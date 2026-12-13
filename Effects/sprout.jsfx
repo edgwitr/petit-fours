@@ -21,6 +21,7 @@ slider18:0<-100,100,1>-LFO to Level (%)
 slider19:0<-100,100,1>-LFO to Cutoff (%)
 slider20:0<-100,100,1>-LFO to Resonance (%)
 slider21:0<-100,100,1>-LFO to Env depth (%)
+import env.jsfx-inc
 import mod.jsfx-inc
 import lfo.jsfx-inc
 import panel.jsfx-inc
@@ -141,10 +142,10 @@ sub_to = slider3*0.01;
 cut_to = slider4;
 damp_to = 2 - slider5*0.020;
 depth_to = slider6;
-attack = 1000/(slider7*srate);
-decay = 1 - exp(-4605/(slider8*srate));
+attack = pf_env_attack(slider7);
+decay = pf_env_decay(slider8);
 sustain_to = slider9*0.01;
-release = exp(-6908/(slider10*srate));
+release = pf_env_release(slider10);
 volume_to = 10 ^ (slider11/20);
 !initialized ? (
   spread = spread_to; sub = sub_to; cut = cut_to;
@@ -207,14 +208,7 @@ sum_l = sum_r = 0;
 loop(voices,
   p = i*stride;
   p[0] ? (
-    env = p[5];
-    p[0] == 1 ? (
-      env = min(1,env+attack);
-      env >= 1 ? p[0] = 2;
-    ) : p[0] == 4 ? (
-      env *= release;
-      env < 0.00001 ? (env = 0; p[0] = 0;);
-    ) : env += (held-env)*decay;
+    env = pf_env_tick(p,p[5],attack,decay,held,release);
     p[5] = env;
     freq = p[12] * 2 ^ (bends[p[2]]/6 + vib*wheel_smooth[p[2]]);
     da = min(0.45,freq/sp_now);
