@@ -1,0 +1,120 @@
+desc:Petit Fours - Helix
+tags: phaser stereo
+slider1:0.23<0.02,4,0.01>-Rate (Hz)
+slider2:850<100,4000,1:log>-Center (Hz)
+slider3:2.7<0,4,0.1>-Sweep (oct)
+slider4:50<0,100,1>-Mix (%)
+import panel.jsfx-inc
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+first = 1;
+slew = 1-exp(-1/(0.008*srate));
+phase = 0;
+zl1 = zl2 = zl3 = zl4 = zr1 = zr2 = zr3 = zr4 = 0;
+
+@block
+// Read GUI and host changes on the audio thread, once per block.
+rate_to = slider1;
+center_to = slider2;
+span_to = slider3;
+wet_to = slider4*0.01;
+first ? (
+  rate = rate_to;
+  center = center_to;
+  span = span_to;
+  wet = wet_to;
+  first = 0;
+);
+
+@sample
+rate += slew*(rate_to-rate);
+center += slew*(center_to-center);
+span += slew*(span_to-span);
+wet += slew*(wet_to-wet);
+phase += rate/srate;
+phase -= floor(phase);
+// Four first-order all-pass stages create two moving notches at 50% mix.
+hz = min(0.44*srate,max(30,center*exp(log(2)*span*sin(2*$pi*phase+0))));
+g = tan($pi*hz/srate);
+coef = (g-1)/(g+1);
+x = spl0;
+y = coef*x+zl1;
+zl1 = x-coef*y;
+x = y;
+y = coef*x+zl2;
+zl2 = x-coef*y;
+x = y;
+y = coef*x+zl3;
+zl3 = x-coef*y;
+x = y;
+y = coef*x+zl4;
+zl4 = x-coef*y;
+x = y;
+spl0 += wet*(x-spl0);
+hz = min(0.44*srate,max(30,center*exp(log(2)*span*sin(2*$pi*phase+0.5*$pi))));
+g = tan($pi*hz/srate);
+coef = (g-1)/(g+1);
+x = spl1;
+y = coef*x+zr1;
+zr1 = x-coef*y;
+x = y;
+y = coef*x+zr2;
+zr2 = x-coef*y;
+x = y;
+y = coef*x+zr3;
+zr3 = x-coef*y;
+x = y;
+y = coef*x+zr4;
+zr4 = x-coef*y;
+x = y;
+spl1 += wet*(x-spl1);
+
+@gfx 480 310
+ui_begin(480,310,"HELIX","STEREO PHASER",0.79,0.66,1);
+// Factory patches follow the slider declaration order.
+ui_pick = ui_factory(480,"Init|Slow Orbit|Funk Keys|Low Tide|Laser Sweep");
+ui_pick > 0 ? (
+  ui_pick == 1 ? ( // Init
+    slider1 = 0.23; slider2 = 850; slider3 = 2.7; slider4 = 50;
+  );
+  ui_pick == 2 ? ( // Slow Orbit
+    slider1 = 0.08; slider2 = 620; slider3 = 2.2; slider4 = 45;
+  );
+  ui_pick == 3 ? ( // Funk Keys
+    slider1 = 0.67; slider2 = 1250; slider3 = 1.6; slider4 = 50;
+  );
+  ui_pick == 4 ? ( // Low Tide
+    slider1 = 0.16; slider2 = 260; slider3 = 1.3; slider4 = 38;
+  );
+  ui_pick == 5 ? ( // Laser Sweep
+    slider1 = 1.8; slider2 = 1700; slider3 = 3.1; slider4 = 52;
+  );
+  sliderchange(15);
+  sliderchange(-1);
+);
+
+ui_panel(14,49,452,105);
+ui_caption(28,67,"SWEEP   /   LOG FREQUENCY");
+ui_dim(); ui_line(28,114,452,114);
+ui_ch=0;
+loop(2,
+  ui_ch ? ui_dim() : ui_color();
+  ui_i=0;
+  loop(213,
+    ui_t=ui_i/212;
+    ui_v=(log(slider2/800)/log(2)+slider3*sin(ui_t*4*$pi+ui_ch*$pi/2))/7;
+    ui_py=114-30*ui_v;
+    ui_i ? ui_line(26+2*ui_i,ui_prev_y,28+2*ui_i,ui_py);
+    ui_prev_y=ui_py;
+    ui_i+=1;
+  );
+  ui_ch+=1;
+);
+ui_knob(1,70,218,"Rate","%.2f Hz",0.02,4,0.01,0.23,0);
+ui_knob(2,184,218,"Center","%.0f Hz",100,4000,1,850,1);
+ui_knob(3,296,218,"Sweep","%.1f oct",0,4,0.1,2.7,0);
+ui_knob(4,410,218,"Mix","%.0f %%",0,100,1,50,0);

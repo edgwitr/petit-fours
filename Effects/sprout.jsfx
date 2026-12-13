@@ -1,0 +1,312 @@
+desc:Petit Fours - Sprout
+tags: instrument synth polyphonic
+slider1:0<0,2,1{Saw,Pulse,Triangle}>-Wave
+slider2:7<0,24,0.1>-Spread (cents)
+slider3:18<0,100,1>-Sub (%)
+slider4:1800<60,18000,1:log>-Cutoff (Hz)
+slider5:20<0,90,1>-Resonance (%)
+slider6:2<-4,6,0.1>-Filter envelope (oct)
+slider7:8<1,2000,1:log>-Attack (ms)
+slider8:330<10,3000,1:log>-Decay (ms)
+slider9:50<0,100,1>-Sustain (%)
+slider10:280<10,6000,1:log>-Release (ms)
+slider11:-12<-48,0,0.1>-Level (dB)
+slider12:5<0.5,12,0.1>-Vibrato rate (Hz)
+slider13:30<0,100,1>-Wheel depth (cents)
+import panel.jsfx-inc
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+@init
+voices = 8;
+stride = 16;
+bends = 256;
+pedals = 280;
+wheel = 304;
+wheel_smooth = 320;
+vib_phase = 0;
+events = 512;
+memset(0, 0, events);
+age = initialized = 0;
+smooth = 1 - exp(-1 / (0.006 * srate));
+tau = 2 * $pi;
+base_hz = 440 / srate;
+ext_tail_size = -1;
+
+// Voice slots: stage, key, channel, age, velocity, envelope, phases A/B/sub,
+// two filter states, held, pitch, three spare values.
+function allocate(note, ch, vel) local(i, p, best, score, low) (
+  low = age + 3;
+  i = 0;
+  loop(voices,
+    p = i*stride;
+    score = p[0] == 0 ? -1 : p[0] == 4 ? p[5] : 2 + p[3];
+    score < low ? (best = p; low = score;);
+    i += 1;
+  );
+  p = best;
+  // Start a stolen voice from its current amplitude and phase.
+  p[0] == 0 ? memset(p,0,stride);
+  p[0] = 1; p[1] = note; p[2] = ch; p[3] = (age += 1);
+  p[4] = sqrt(vel/127); p[11] = 1;
+  p[12] = base_hz * 2 ^ ((note - 69)/12);
+);
+
+function release_notes(ch, note, all) local(i, p) (
+  i = 0;
+  loop(voices,
+    p = i*stride;
+    p[0] && p[2] == ch && (all || p[1] == note) ? (
+      p[11] = 0;
+      !pedals[ch] ? p[0] = 4;
+    );
+    i += 1;
+  );
+);
+
+function sustain(ch, down) local(i,p) (
+  pedals[ch] = down;
+  !down ? (
+    i = 0;
+    loop(voices,
+      p = i*stride;
+      p[0] && p[2] == ch && !p[11] ? p[0] = 4;
+      i += 1;
+    );
+  );
+);
+
+function event(status, d1, d2) local(ch, kind, i, p) (
+  ch = status & 15;
+  kind = status & 240;
+  kind == 144 && d2 > 0 ? allocate(d1,ch,d2) :
+  kind == 128 || kind == 144 ? release_notes(ch,d1,0) :
+  kind == 224 ? bends[ch] = (d1 + d2*128 - 8192) / 8192 :
+  kind == 176 ? (
+    d1 == 1 ? wheel[ch] = d2 / 127 :
+    d1 == 64 ? sustain(ch,d2 >= 64) :
+    d1 == 123 ? release_notes(ch,0,1) :
+    d1 == 121 ? (bends[ch] = wheel[ch] = 0; sustain(ch,0);) :
+    d1 == 120 ? (
+      i = 0;
+      loop(voices,
+        p = i*stride;
+        p[2] == ch ? memset(p,0,stride);
+        i += 1;
+      );
+    );
+  );
+);
+
+// Polynomial correction around saw and pulse discontinuities.
+function blep(t, dt) local(u) (
+  t < dt ? (u = t/dt; 2*u - u*u - 1;) :
+  t > 1-dt ? (u = (t-1)/dt; u*u + 2*u + 1;) : 0;
+);
+function osc(t, dt) local(h) (
+  slider1 == 0 ? 2*t - 1 - blep(t,dt) :
+  slider1 == 1 ? (
+    h = t + 0.5; h -= floor(h);
+    (t < 0.5 ? 1 : -1) + blep(t,dt) - blep(h,dt);
+  ) : 1 - 4*abs(t - 0.5);
+);
+
+@block
+// Read GUI and host changes on the audio thread, once per block.
+vib_step = slider12 / srate;
+vib_depth_to = slider13 / 1200;
+spread_to = 2 ^ (slider2/2400);
+sub_to = slider3*0.01;
+cut_to = slider4;
+damp_to = 2 - slider5*0.020;
+depth_to = slider6;
+attack = 1000/(slider7*srate);
+decay = 1 - exp(-4605/(slider8*srate));
+sustain_to = slider9*0.01;
+release = exp(-6908/(slider10*srate));
+volume_to = 10 ^ (slider11/20);
+!initialized ? (
+  spread = spread_to; sub = sub_to; cut = cut_to;
+  damp = damp_to; depth = depth_to; held = sustain_to; volume = volume_to;
+  vib_depth = vib_depth_to;
+  initialized = 1;
+);
+
+sample_at = 0;
+read_at = write_at = events;
+while(midirecv(offset,status,d1,d2)) (
+  midisend(offset,status,d1,d2);
+  write_at < 131584 ? (
+    write_at[0] = offset; write_at[1] = status;
+    write_at[2] = d1; write_at[3] = d2;
+    write_at += 4;
+  ) : (
+    memset(0,0,events);
+    write_at = events;
+  );
+);
+
+@sample
+while(read_at < write_at && read_at[0] <= sample_at) (
+  event(read_at[1],read_at[2],read_at[3]);
+  read_at += 4;
+);
+sample_at += 1;
+vib_phase += vib_step;
+vib_phase -= floor(vib_phase);
+vib_depth += (vib_depth_to-vib_depth)*smooth;
+vib = sin(tau*vib_phase)*vib_depth;
+// Smooth once per channel, independent of the number of held notes.
+ch_idx = 0;
+loop(16,
+  wheel_smooth[ch_idx] += (wheel[ch_idx]-wheel_smooth[ch_idx])*smooth;
+  ch_idx += 1;
+);
+spread += (spread_to-spread)*smooth;
+sub += (sub_to-sub)*smooth;
+cut += (cut_to-cut)*smooth;
+damp += (damp_to-damp)*smooth;
+depth += (depth_to-depth)*smooth;
+held += (sustain_to-held)*smooth;
+volume += (volume_to-volume)*smooth;
+
+i = 0;
+sum_l = sum_r = 0;
+loop(voices,
+  p = i*stride;
+  p[0] ? (
+    env = p[5];
+    p[0] == 1 ? (
+      env = min(1,env+attack);
+      env >= 1 ? p[0] = 2;
+    ) : p[0] == 4 ? (
+      env *= release;
+      env < 0.00001 ? (env = 0; p[0] = 0;);
+    ) : env += (held-env)*decay;
+    p[5] = env;
+    freq = p[12] * 2 ^ (bends[p[2]]/6 + vib*wheel_smooth[p[2]]);
+    da = min(0.45,freq/spread);
+    db = min(0.45,freq*spread);
+    x = ((osc(p[6],da) + osc(p[7],db))*0.5 + sub*sin(tau*p[8])) / (1+sub);
+    p[6] += da; p[6] -= floor(p[6]);
+    p[7] += db; p[7] -= floor(p[7]);
+    p[8] += freq*0.5; p[8] -= floor(p[8]);
+
+    // Two-pole state variable low-pass, with per-note cutoff.
+    hz = min(0.44*srate,max(25,cut * 2 ^ (depth*env*p[4])));
+    g = tan($pi*hz/srate);
+    band = (p[9] + g*(x - p[10]))/(1+g*(g+damp));
+    lp = p[10]+g*band;
+    p[9] = 2*band - p[9]; p[10] = 2*lp - p[10];
+    sig = lp * env * p[4];
+    pan = ((p[1] % 7)-3)*0.045;
+    sum_l += sig*(1-pan); sum_r += sig*(1+pan);
+  );
+  i += 1;
+);
+spl0 = sum_l * volume * 0.45;
+spl1 = sum_r * volume * 0.45;
+
+@gfx 720 492
+ui_begin(720,492,"SPROUT","POLY SYNTH",0.34,0.89,0.73);
+// Factory patches follow the slider declaration order.
+ui_pick = ui_factory(720,"Init|Glass|Reed|Root|Cloud Choir|Porcelain|Rubber Bass|Neon Lead|Reverse Bloom");
+ui_pick > 0 ? (
+  ui_pick == 1 ? ( // Init
+    slider1 = 0; slider2 = 7; slider3 = 18; slider4 = 1800;
+    slider5 = 20; slider6 = 2; slider7 = 8; slider8 = 330;
+    slider9 = 50; slider10 = 280; slider11 = -12; slider12 = 5;
+    slider13 = 30;
+  );
+  ui_pick == 2 ? ( // Glass
+    slider1 = 2; slider2 = 12; slider3 = 5; slider4 = 1800;
+    slider5 = 18; slider6 = 1; slider7 = 85; slider8 = 730;
+    slider9 = 62; slider10 = 700; slider11 = -13; slider12 = 5;
+    slider13 = 30;
+  );
+  ui_pick == 3 ? ( // Reed
+    slider1 = 1; slider2 = 4; slider3 = 10; slider4 = 720;
+    slider5 = 35; slider6 = 2.8; slider7 = 4; slider8 = 180;
+    slider9 = 16; slider10 = 205; slider11 = -16; slider12 = 5;
+    slider13 = 30;
+  );
+  ui_pick == 4 ? ( // Root
+    slider1 = 0; slider2 = 3; slider3 = 37; slider4 = 240;
+    slider5 = 21; slider6 = 2.5; slider7 = 4; slider8 = 240;
+    slider9 = 48; slider10 = 125; slider11 = -10; slider12 = 5;
+    slider13 = 30;
+  );
+  ui_pick == 5 ? ( // Cloud Choir
+    slider1 = 0; slider2 = 19; slider3 = 8; slider4 = 920;
+    slider5 = 14; slider6 = 1.4; slider7 = 510; slider8 = 1600;
+    slider9 = 74; slider10 = 2450; slider11 = -19; slider12 = 4.2;
+    slider13 = 18;
+  );
+  ui_pick == 6 ? ( // Porcelain
+    slider1 = 2; slider2 = 9; slider3 = 0; slider4 = 3400;
+    slider5 = 40; slider6 = 1.5; slider7 = 2; slider8 = 520;
+    slider9 = 0; slider10 = 520; slider11 = -14; slider12 = 6;
+    slider13 = 12;
+  );
+  ui_pick == 7 ? ( // Rubber Bass
+    slider1 = 1; slider2 = 0; slider3 = 55; slider4 = 165;
+    slider5 = 55; slider6 = 3.6; slider7 = 3; slider8 = 160;
+    slider9 = 22; slider10 = 95; slider11 = -14; slider12 = 5;
+    slider13 = 12;
+  );
+  ui_pick == 8 ? ( // Neon Lead
+    slider1 = 0; slider2 = 11; slider3 = 14; slider4 = 2200;
+    slider5 = 27; slider6 = 1.8; slider7 = 12; slider8 = 290;
+    slider9 = 68; slider10 = 180; slider11 = -17; slider12 = 5.8;
+    slider13 = 55;
+  );
+  ui_pick == 9 ? ( // Reverse Bloom
+    slider1 = 2; slider2 = 21; slider3 = 20; slider4 = 6700;
+    slider5 = 24; slider6 = -3; slider7 = 880; slider8 = 1100;
+    slider9 = 70; slider10 = 1800; slider11 = -16; slider12 = 3.2;
+    slider13 = 35;
+  );
+  sliderchange(8191);
+  sliderchange(-1);
+);
+
+ui_panel(14,49,340,162);
+ui_panel(362,49,344,162);
+ui_choice(1,0,0,25,60,106,"Saw");
+ui_choice(1,1,0,131,60,106,"Pulse");
+ui_choice(1,2,0,237,60,106,"Triangle");
+ui_knob(2,83,151,"Spread","%.1f cents",0,24,0.1,7,0);
+ui_knob(3,185,151,"Sub","%.0f %%",0,100,1,18,0);
+ui_knob(11,288,151,"Level","%.1f dB",-48,0,0.1,-12,0);
+ui_caption(379,76,"LOW PASS");
+ui_knob(4,420,151,"Cutoff","%.0f Hz",60,18000,1,1800,1);
+ui_knob(5,530,151,"Resonance","%.0f %%",0,90,1,20,0);
+ui_knob(6,645,151,"Env depth","%.1f oct",-4,6,0.1,2,0);
+ui_panel(14,219,444,183);
+ui_panel(466,219,240,183);
+ui_caption(29,239,"ENVELOPE");
+ui_a=155+60*sqrt(slider7/2000);
+ui_d=ui_a+68*sqrt(slider8/3000);
+ui_h=256-30*slider9/100;
+ui_line(145,256,ui_a,226); ui_line(ui_a,226,ui_d,ui_h);
+ui_line(ui_d,ui_h,345,ui_h); ui_line(345,ui_h,355+85*sqrt(slider10/6000),256);
+ui_knob(7,73,337,"Attack","%.0f ms",1,2000,1,8,1);
+ui_knob(8,181,337,"Decay","%.0f ms",10,3000,1,330,1);
+ui_knob(9,289,337,"Sustain","%.0f %%",0,100,1,50,0);
+ui_knob(10,397,337,"Release","%.0f ms",10,6000,1,280,1);
+ui_caption(482,239,"VIBRATO   /   MOD WHEEL");
+ui_knob(12,527,337,"Rate","%.1f Hz",0.5,12,0.1,5,0);
+ui_knob(13,644,337,"Depth","%.0f cents",0,100,1,30,0);
+ui_caption(17,435,"VOICES");
+ui_i=0;
+loop(8,
+  ui_p=16*ui_i; ui_cx=125+ui_i*78;
+  ui_panel(ui_cx-29,420,58,30);
+  ui_p[0] ? (
+    ui_p[0]==4 ? gfx_set(0.45,0.71,1,1) : ui_color();
+    gfx_circle((ui_cx-15)*ui_s,435*ui_s,(2+5*ui_p[5])*ui_s,1,1);
+    sprintf(#ui_note,"%d",ui_p[1]); ui_text(ui_cx+8,435,#ui_note,3,1);
+  );
+  ui_i+=1;
+);

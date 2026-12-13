@@ -1,0 +1,89 @@
+desc:Petit Fours - Orbit
+tags: auto-pan tremolo stereo
+slider1:85<0,100,1>-Depth (%)
+slider2:180<0,180,1>-Stereo phase (deg)
+slider3:2<1,12,0.1>-Shape
+slider4:2<0.25,8,0.25>-Cycle (beats)
+import panel.jsfx-inc
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+first = 1;
+slew = 1-exp(-1/(0.008*srate));
+phase = 0;
+
+@block
+// Read GUI and host changes on the audio thread, once per block.
+depth_to = slider1*0.01;
+offset_to = slider2*$pi/180;
+shape_to = slider3;
+first ? (
+  depth = depth_to;
+  offset = offset_to;
+  shape = shape_to;
+  first = 0;
+);
+
+speed = max(1,tempo)/(60*slider4*srate);
+
+@sample
+depth += slew*(depth_to-depth);
+offset += slew*(offset_to-offset);
+shape += slew*(shape_to-shape);
+phase += speed;
+phase -= floor(phase);
+// Normalized soft clipping turns the sine into a rounded square.
+x = sin(2*$pi*phase);
+y = sin(2*$pi*phase+offset);
+spl0 *= 1-depth*0.5*(1+x*sqrt((1+shape*shape)/(1+shape*shape*x*x)));
+spl1 *= 1-depth*0.5*(1+y*sqrt((1+shape*shape)/(1+shape*shape*y*y)));
+
+@gfx 480 310
+ui_begin(480,310,"ORBIT","AUTO PAN",1,0.68,0.37);
+// Factory patches follow the slider declaration order.
+ui_pick = ui_factory(480,"Init|Slow Drift|Eighth Pulse|Hard Switch|Soft Shuffle");
+ui_pick > 0 ? (
+  ui_pick == 1 ? ( // Init
+    slider1 = 85; slider2 = 180; slider3 = 2; slider4 = 2;
+  );
+  ui_pick == 2 ? ( // Slow Drift
+    slider1 = 55; slider2 = 180; slider3 = 1; slider4 = 8;
+  );
+  ui_pick == 3 ? ( // Eighth Pulse
+    slider1 = 80; slider2 = 0; slider3 = 1; slider4 = 0.5;
+  );
+  ui_pick == 4 ? ( // Hard Switch
+    slider1 = 100; slider2 = 180; slider3 = 10; slider4 = 1;
+  );
+  ui_pick == 5 ? ( // Soft Shuffle
+    slider1 = 65; slider2 = 90; slider3 = 3; slider4 = 1.5;
+  );
+  sliderchange(15);
+  sliderchange(-1);
+);
+
+ui_panel(14,49,452,105);
+ui_caption(28,67,"LEFT / RIGHT GAIN");
+ui_dim(); ui_line(28,114,452,114);
+ui_ch=0;
+loop(2,
+  ui_ch ? ui_dim() : ui_color();
+  ui_i=0;
+  loop(213,
+    ui_t=ui_i/212;
+    ui_wave=sin(4*$pi*ui_t+ui_ch*slider2*$pi/180);
+    ui_v=1-slider1/100*(1+ui_wave*sqrt((1+slider3^2)/(1+slider3^2*ui_wave^2)));
+    ui_py=114-30*ui_v;
+    ui_i ? ui_line(26+2*ui_i,ui_prev_y,28+2*ui_i,ui_py);
+    ui_prev_y=ui_py;
+    ui_i+=1;
+  );
+  ui_ch+=1;
+);
+ui_knob(1,70,218,"Depth","%.0f %%",0,100,1,85,0);
+ui_knob(2,184,218,"Phase","%.0f deg",0,180,1,180,0);
+ui_knob(3,296,218,"Shape","%.1f",1,12,0.1,2,0);
+ui_knob(4,410,218,"Cycle","%.2f beats",0.25,8,0.25,2,0);

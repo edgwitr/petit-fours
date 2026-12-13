@@ -1,0 +1,68 @@
+<REAPER_PROJECT 0.1 "7.35/OSX-arm64" 0
+  SAMPLERATE 48000 1 0
+  TEMPO 108 4 4
+  <TRACK
+    NAME "Full mix / choose one FX"
+    VOLPAN 0.7 0 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 1
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS "dotfiles/utility.jsfx" ""
+        0 100 0 0 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "dotfiles/trim.jsfx" ""
+        0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "dotfiles/crumb.jsfx" ""
+        7 6400 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "dotfiles/halo.jsfx" ""
+        24 3.2 5600 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "dotfiles/skipper.jsfx" ""
+        3 42 4200 100 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "dotfiles/orbit.jsfx" ""
+        0 180 2 2 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "dotfiles/helix.jsfx" ""
+        0.23 850 2.7 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "dotfiles/ripple.jsfx" ""
+        0.42 3.5 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "dotfiles/saturator.jsfx" ""
+        6 0 100 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+      >
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 0
+      LENGTH 17.7777708333
+      LOOP 0
+      NAME "Sprout.wav"
+      <SOURCE WAVE
+        FILE "Sprout.wav"
+      >
+    >
+  >
+>

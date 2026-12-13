@@ -1,0 +1,5 @@
+.DS_Store
+*.reapeaks
+*.RPP-bak
+/Examples/Media/
+/Examples/peaks/

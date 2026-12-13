@@ -1,0 +1,139 @@
+# Petit Fours
+
+REAPER 用のシンセとエフェクト全10種。共通パネルと47種類の FACTORY プリセットを収録。
+
+## インストール
+
+REAPER のリソースフォルダの `Effects/dotfiles` から、このリポジトリの `Effects` へシンボリックリンクを張る。
+既存プロジェクトと同梱デモがこのパスを使う。すでにリンクがある場合は参照先を確認する。
+FX ブラウザを更新し、Petit Fours で検索する。
+
+[FXCheck.RPP](Examples/FXCheck.RPP) では曲全体でエフェクトを試せる。
+最初は原音に近い設定。Crumb の FACTORY から Arcade を選んで比較する。
+
+## FACTORY プリセット
+
+各パネル上部中央の FACTORY から選ぶと、その FX の全パラメーターが切り替わる。
+Init は初期値に戻す。現在の設定を残したいときは先に REAPER のプリセットとして保存する。
+更新前の画面が残っている場合は JSFX を再読み込みする。Midnight Send は残響のみのセンド用。
+
+| FX | プリセット |
+| --- | --- |
+| Crumb | Dust, Pocket Radio, Arcade, Broken Clock |
+| Halo | Drum Booth, Velvet Room, Silver Plate, Long Chapel, Midnight Send |
+| Helix | Slow Orbit, Funk Keys, Low Tide, Laser Sweep |
+| Orbit | Slow Drift, Eighth Pulse, Hard Switch, Soft Shuffle |
+| Ripple | Silk Doubler, Sea Glass, Worn Cassette, Deep Water |
+| Saturator | Silk Bus, Warm Keys, Bass Ember, Drum Edge |
+| Skipper | Slapback, Triplet Run, Dotted Tape, Wide Quarter, Half Note Mist |
+| Sprout | Glass, Reed, Root, Cloud Choir, Porcelain, Rubber Bass, Neon Lead, Reverse Bloom |
+| Trim | Soft Trim, Half Level, Headroom, Quiet Check |
+| Utility | Mono Check, Side Check, Wide Glass, Narrow Bass, Swap LR |
+
+## 共通パネル
+
+[Sprout の配置プレビュー](Examples/SproutPanel.svg) は初期値での模式図。全 10 個の JSFX が
+[panel.jsfx-inc](Effects/panel.jsfx-inc) を読み込む。手動でコピーするときも同じフォルダに置く。
+更新前から開いている FX は再読み込みする。
+
+- ノブを上にドラッグすると値が増え、下にドラッグすると減る。Shift を押しながら動かすと変化量が 1/10 になる。
+- 選択肢はクリックで直接切り替える。同じノブや選択肢をダブルクリック（0.4 秒以内）または右クリックするとその項目だけ初期値に戻る。
+- Sprout の折れ線は ADSR の概形。VOICES の数字は MIDI ノート番号で、青はリリース中の音。
+- Ripple、Orbit、Helix の線は左右の変調の概形で、色付きが左、灰色が右。Crumb は正弦波を処理した模式図。
+
+新しい JSFX ではヘッダーに `import panel.jsfx-inc` を置き、標準表示を隠す項目はスライダー名の先頭に
+`-` を付ける。`@gfx` で `ui_begin` を呼び、連続値には `ui_knob`、選択肢ごとに `ui_choice` を使う。
+ノブの最小値・最大値・刻み・初期値は slider 宣言に合わせる。最小構成は [trim.jsfx](Effects/trim.jsfx) を参照。
+
+## Petit Fours - Utility
+
+FX ブラウザで `Petit Fours - Utility` を検索する。見つからない場合は FX 一覧を更新する。
+初期状態はゲイン 0 dB、幅 100%、左右とも正極性で入力をそのまま通す。
+
+- Width は中央の音を保ちながら左右の差を調整する。0% でモノ、100% で原音、200% で差成分が 2 倍になる。
+- Monitor を Mono にすると Width の値を保ったまま左右の平均を聴ける。Stereo に戻すと元の幅に戻る。モノ化は出力にも反映される。
+- Left / Right polarity は入力の極性を個別に反転する。片側だけ反転して Mono にすると左右の差を聴ける。Channels で左右を交換できる。
+- PEAK は出力のサンプルピーク。0 dBFS 以上で数値が約 1 秒赤くなる。リミッターは入っていないので、幅を広げた際は Gain で調整する。
+- CORRELATION は出力の左右相関。+1 は同相、-1 に近いほどモノ化で打ち消しやすい。無音や片側のみのときは「--」を表示する。
+
+## Petit Fours - Saturator
+
+波形の曲線を表示するステレオ用の歪みエフェクト。Drive で入力を押し込み、Mix で原音と混ぜる。
+Compensation は −12 dBFS の基準信号に対するレベル補正で、素材ごとの聴感音量を揃える機能ではない。
+2 倍オーバーサンプリングで折り返しを軽減し、16 サンプルの処理遅延をホストに通知する。
+リミッターは内蔵していないので、赤い表示が出たら Output を下げる。
+
+| Curve | 効果 | 試し始めの値 |
+| --- | --- | --- |
+| Silk | ピークを滑らかに丸める | Drive 6 dB、Mix 35% |
+| Ember | 非対称の歪みで偶数次倍音を加える | Drive 11 dB、Mix 56% |
+| Edge | 強い入力で波形の頂点を平らにする | Drive 15 dB、Mix 25% |
+
+## Petit Fours - Sprout
+
+[Sprout.RPP](Examples/Sprout.RPP) を開くと、108 BPM の 8 小節を聴ける。MIDI はプロジェクト内に保存され、外部音源やサンプルは不要。
+各トラックをソロにして FX の先頭にある Sprout を開く。気に入った音色はそのままトラックテンプレートとして保存できる。
+
+| トラック | 音作り |
+| --- | --- |
+| Glass | 三角波のコード。Attack を長くして Utility で幅を 125% に広げた音 |
+| Reed | パルス波のアルペジオ。Decay を短くして Silk で軽く歪ませた音 |
+| Root | ノコギリ波と 1 オクターブ下の正弦波。Ember を通してモノにまとめたベース |
+
+8 音ポリフォニックで、各音につき主発振器 2 基とサブ 1 基を使う。
+Spread は主発振器間の音程差、Sub はサブの混合量。Cutoff を下げ、Filter envelope をプラスにすると、
+打鍵時に明るくその後に落ち着く。マイナスにすると逆に動く。ADSR は音量とフィルターで共用する。
+MIDI ベロシティ、サステインペダル、ピッチベンド（上下 2 半音）に対応。音が重なる場合は Level を下げる。
+FX ブラウザに見当たらない場合は、一覧を更新して Petit Fours で検索する。
+
+### Sprout でビブラートをかける
+
+Reed をソロにし、MIDI エディタの CC レーンで「01 Mod Wheel」を選び、値を 0 → 127 → 0 と描く。
+ノートと同じ MIDI チャンネルにだけビブラートがかかる。ホイールが 0 のときは元の音程に戻る。
+
+- Vibrato rate は揺れの速さ。初期値は 5 Hz。
+- Wheel depth はホイールを最大まで上げたときの音程の振れ幅。初期値は ±30 セント。0 にすると無効になる。
+
+## Petit Fours - Skipper
+
+[原音](Examples/Sprout.wav) と [Skipper を通した音](Examples/Skipper.wav) をヘッドホンで聴き比べる。
+試聴版は Sprout のステレオミックスに初期設定の処理を C に移して適用し、末尾に 4 秒の余韻を加えたもの。
+REAPER で同じ設定を試すには [Sprout.RPP](Examples/Sprout.RPP) の Master FX に Skipper を追加する。
+アルペジオだけを跳ねさせたいときは、代わりに Reed の Saturator の後ろに置く。
+
+| 操作 | 初期値 | 効果 |
+| --- | --- | --- |
+| Sync | 1/8 dotted | 付点8分。108 BPM では約 417 ms ごとに反響する。最大 8 秒 |
+| Feedback | 42% | 上げるほど長く残る。0% で反響は 1 回 |
+| Tone | 4200 Hz | 繰り返すたびに高域を削る。低いほど柔らかい音 |
+| Ping-pong | 100% | 100% で左右の平均を左から交互に返す。0% で左右独立 |
+| Mix | 24% | 0% で原音のみ。センド先では 100% で反響のみ |
+
+下のグラフは中央の単発音に対する最初の 8 回の反響の目安。上段の水色が左、下段のオレンジが右。
+Sync やテンポが変わると、25 ms かけて新しい間隔に切り替わる。
+
+## Sprout で聴く 4 つのエフェクト
+
+[FourFX.wav](Examples/FourFX.wav) では、Sprout の冒頭 2 小節を 5 回繰り返す。
+各区間の間には 0.25 秒の無音が入る。音量の自動補正はしていない。
+試聴音源は各 JSFX の処理を C に移し、初期値で原音に一つずつ適用したもの。
+
+| 開始 | FX ブラウザで検索 | 聴きどころ |
+| --- | --- | --- |
+| 0.00 秒 | 原音 | Glass の伸びる和音と Reed の短い音 |
+| 4.69 秒 | Petit Fours - Ripple | 左右でタイミングをずらしたコーラス。Depth を上げると音程の揺れが深くなる |
+| 9.39 秒 | Petit Fours - Helix | 4 段のフェイザー。Mix 50% で最も深く音が削れ、Center でその帯域が動く |
+| 14.08 秒 | Petit Fours - Orbit | 2 拍で左右を一往復する。Stereo phase を 0 度にすると両側が同時に脈打つ |
+| 18.78 秒 | Petit Fours - Crumb | 7 ビット、6.4 kHz 相当の粗い粒立ち。Sample rate を下げると折り返し音が目立つ |
+
+[Sprout.RPP](Examples/Sprout.RPP) で試すときは、Glass に Ripple、Reed に Orbit を挿すと、
+ベースを中央に残したまま上のパートだけが動く。Orbit の Cycle は 4 分音符を 1 拍とした周期。
+テンポに速度が追従し、位相はエフェクトの初期化時に始まる。
+Crumb の Sample rate はプロジェクトのサンプルレートが上限。Mix を 0%（Orbit は Depth を 0%）にすると原音に戻る。
+
+## Petit Fours - Halo
+
+[Halo.RPP](Examples/Halo.RPP) では Glass にだけ残響を加える。[試聴版](Examples/Halo.wav) は
+Sprout のミックス全体に同じ初期値の処理を C で適用したもの。8 本の遅延を混ぜて左右に返す。
+Pre-delay は反響までの追加時間。Decay は低域の残響時間の目安で、Damping の周波数を下げると
+高音が早く消える。センド先では Mix を 100% にする。

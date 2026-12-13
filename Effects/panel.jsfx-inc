@@ -1,0 +1,142 @@
+// Shared drawing and input. Coordinates are logical pixels. No DSP memory.
+@init
+function ui_ink() (gfx_set(0.91,0.94,0.96,1););
+function ui_dim() (gfx_set(0.64,0.71,0.77,1););
+function ui_color() (gfx_set(ui_r,ui_g,ui_b,1););
+function ui_box(x,y,w,h) (gfx_rect(x*ui_s,y*ui_s,w*ui_s,h*ui_s););
+function ui_line(x,y,u,v) (gfx_line(x*ui_s,y*ui_s,u*ui_s,v*ui_s,1););
+function ui_text(x,y,label,font,center) local(tw,th) (
+  gfx_setfont(font);
+  gfx_measurestr(label,tw,th);
+  gfx_x = x*ui_s-center*tw/2;
+  gfx_y = y*ui_s-th/2;
+  gfx_drawstr(label);
+);
+function ui_hit(x,y,w,h) (
+  ui_x>=x && ui_x<x+w && ui_y>=y && ui_y<y+h;
+);
+function ui_write(id,value,finish) local(mask) (
+  mask = 2^(id-1);
+  slider(id) = value;
+  sliderchange(mask);
+  slider_automate(mask,finish);
+);
+function ui_begin(width,height,title,subtitle,r,g,b) (
+  ui_r=r; ui_g=g; ui_b=b;
+  ui_s=max(0.01,min(gfx_w/width,gfx_h/height));
+  ui_x=mouse_x/ui_s; ui_y=mouse_y/ui_s;
+  ui_down=mouse_cap&1;
+  ui_click=ui_down && !ui_prev;
+  ui_reset=(mouse_cap&2) && !ui_right;
+  // Only the immediately preceding press can form a double click.
+  ui_click ? (
+    ui_prior=ui_candidate;
+    ui_candidate=0;
+  );
+  ui_reset ? ui_candidate=0;
+  ui_right=mouse_cap&2;
+  ui_prev=ui_down;
+  !ui_down && ui_active ? (
+    slider_automate(2^(ui_active-1),1);
+    ui_active=0;
+  );
+  gfx_setfont(1,"Arial",max(8,14*ui_s));
+  gfx_setfont(2,"Arial",max(9,22*ui_s),'b');
+  gfx_setfont(3,"Arial",max(8,12*ui_s),'b');
+  gfx_set(0.055,0.070,0.094,1);
+  gfx_rect(0,0,gfx_w,gfx_h);
+  ui_color(); ui_box(16,15,4,23);
+  ui_ink(); ui_text(30,26,title,2,0);
+  ui_dim(); ui_text(width-88,26,subtitle,3,1);
+  ui_text(width/2,height-15,"Drag    Shift: fine    Double / right click: reset",1,1);
+);
+function ui_panel(x,y,w,h) (
+  gfx_set(0.098,0.124,0.158,1); ui_box(x,y,w,h);
+);
+function ui_caption(x,y,label) (
+  ui_color(); ui_text(x,y,label,3,0);
+);
+// Distinguish individual buttons sharing one slider.
+function ui_double(id,option) local(now,matched) (
+  now=time_precise();
+  matched=ui_prior==id && ui_option==option && now-ui_when<=0.4
+          && abs(ui_x-ui_press_x)<=5 && abs(ui_y-ui_press_y)<=5;
+  ui_candidate=matched ? 0 : id;
+  ui_option=option; ui_when=now;
+  ui_press_x=ui_x; ui_press_y=ui_y;
+  matched;
+);
+// A discrete choice is a direct target, including both sides of a toggle.
+function ui_choice(id,value,def,x,y,w,label) local(hot,selected) (
+  hot=ui_hit(x,y,w,30);
+  hot && ui_click ? ui_write(id,ui_double(id,value) ? def : value,1);
+  hot && ui_reset ? ui_write(id,def,1);
+  selected=slider(id)==value;
+  selected ? ui_color() : hot ? gfx_set(0.25,0.31,0.38,1) : gfx_set(0.15,0.19,0.24,1);
+  ui_box(x,y,w-2,30);
+  selected ? gfx_set(0.035,0.055,0.08,1) : ui_ink();
+  ui_text(x+(w-2)/2,y+15,label,3,1);
+);
+function ui_knob(id,x,y,label,fmt,lo,hi,tick,def,lg)
+local(v,n,hot,delta,angle,k,a,px,py,q) (
+  hot=ui_hit(x-43,y-49,86,104);
+  hot && ui_reset ? ui_write(id,def,1);
+  v=slider(id);
+  n=lg ? log(v/lo)/log(hi/lo) : (v-lo)/(hi-lo);
+  hot && ui_click ? (
+    ui_double(id,-1) ? (
+      ui_write(id,def,1);
+      v=def;
+      n=lg ? log(def/lo)/log(hi/lo) : (def-lo)/(hi-lo);
+    ) : (ui_active=id; ui_drag=n; ui_last=mouse_y;);
+  );
+  ui_active==id ? (
+    delta=(ui_last-mouse_y)/(ui_s*((mouse_cap&8) ? 1500 : 150));
+    ui_last=mouse_y;
+    delta!=0 ? (
+      ui_candidate=0;
+      ui_drag=min(1,max(0,ui_drag+delta));
+      q=lg ? lo*(hi/lo)^ui_drag : lo+(hi-lo)*ui_drag;
+      v=min(hi,max(lo,lo+tick*floor((q-lo)/tick+0.5)));
+      v!=slider(id) ? ui_write(id,v,0);
+      n=lg ? log(v/lo)/log(hi/lo) : (v-lo)/(hi-lo);
+    );
+  );
+  hot || ui_active==id ? ui_color() : ui_ink();
+  ui_text(x,y-40,label,1,1);
+  // Clockwise arc from seven o'clock to five o'clock.
+  k=0;
+  loop(61,
+    a=(0.75+1.5*k/60)*$pi;
+    k<=60*n ? ui_color() : gfx_set(0.22,0.27,0.34,1);
+    gfx_circle((x+26*cos(a))*ui_s,(y+26*sin(a))*ui_s,1.7*ui_s,1,1);
+    k+=1;
+  );
+  gfx_set(0.035,0.05,0.07,1);
+  gfx_circle(x*ui_s,(y+2)*ui_s,22*ui_s,1,1);
+  gfx_set(0.19,0.235,0.29,1);
+  gfx_circle(x*ui_s,y*ui_s,21*ui_s,1,1);
+  angle=(0.75+1.5*n)*$pi;
+  px=cos(angle); py=sin(angle);
+  ui_ink(); ui_line(x+8*px,y+8*py,x+18*px,y+18*py);
+  ui_color(); sprintf(#ui_value,fmt,v);
+  ui_text(x,y+39,#ui_value,3,1);
+);
+
+// Opening a menu consumes the press. Cancel returns zero.
+function ui_factory(width,items) local(x,hot,pick) (
+  x = width/2-48;
+  hot = ui_hit(x,12,96,28);
+  hot ? ui_color() : gfx_set(0.15,0.19,0.24,1);
+  ui_box(x,12,96,28);
+  hot ? gfx_set(0.035,0.055,0.08,1) : ui_color();
+  ui_text(x+41,26,"FACTORY",3,1);
+  ui_line(x+79,24,x+83,28); ui_line(x+83,28,x+87,24);
+  pick = 0;
+  hot && ui_click ? (
+    gfx_x=x*ui_s; gfx_y=41*ui_s;
+    pick=gfx_showmenu(items);
+    ui_click=0;
+  );
+  pick;
+);
