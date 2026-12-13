@@ -4,6 +4,7 @@ slider1:7<3,16,1>-Bits
 slider2:6400<500,48000,1:log>-Sample rate (Hz)
 slider3:65<0,100,1>-Mix (%)
 slider4:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import math.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
@@ -13,7 +14,7 @@ out_pin:Right
 
 @init
 first = 1;
-slew = 1-exp(-1/(0.008*srate));
+slew = pf_slew(0.008);
 phase = 0;
 hold_l = hold_r = 0;
 phase = 1;

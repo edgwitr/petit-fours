@@ -4,7 +4,9 @@ slider1:0.42<0.05,3,0.01>-Rate (Hz)
 slider2:3.5<0,8,0.1>-Depth (ms)
 slider3:45<0,100,1>-Mix (%)
 slider4:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import math.jsfx-inc
 import lfo.jsfx-inc
+import delay.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
@@ -14,7 +16,7 @@ out_pin:Right
 
 @init
 first = 1;
-slew = 1-exp(-1/(0.008*srate));
+slew = pf_slew(0.008);
 phase = 0;
 size = ceil(0.03*srate)+4;
 memset(0,0,2*size);
@@ -41,22 +43,11 @@ phase = pf_lfo_tick(phase,pf_lfo_step(rate));
 // Quadrature modulation around a 15 ms delay.
 pos[0] = spl0;
 pos[size] = spl1;
-t = pos-0.015*srate-depth*pf_lfo_sine(phase,0);
-t += size*(t<0);
-k = floor(t);
-j = k+1;
-j -= size*(j>=size);
-v = 0[k]+(t-k)*(0[j]-0[k]);
+v = pf_tap(0,pos,size,0.015*srate+depth*pf_lfo_sine(phase,0));
 spl0 += wet*(v-spl0);
-t = pos-0.015*srate-depth*pf_lfo_cosine(phase);
-t += size*(t<0);
-k = floor(t);
-j = k+1;
-j -= size*(j>=size);
-v = size[k]+(t-k)*(size[j]-size[k]);
+v = pf_tap(size,pos,size,0.015*srate+depth*pf_lfo_cosine(phase));
 spl1 += wet*(v-spl1);
-pos += 1;
-pos -= size*(pos>=size);
+pos = pf_advance(pos,size);
 
 @gfx 480 310
 ui_begin(480,310,"RIPPLE","STEREO CHORUS",0.56,0.89,0.79,0.07843,0.39216,0.32941,4);

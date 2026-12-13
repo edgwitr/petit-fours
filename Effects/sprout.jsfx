@@ -26,6 +26,7 @@ slider23:8<1,2000,1:log>-Filter attack (ms)
 slider24:330<10,3000,1:log>-Filter decay (ms)
 slider25:50<0,100,1>-Filter sustain (%)
 slider26:280<10,6000,1:log>-Filter release (ms)
+import math.jsfx-inc
 import env.jsfx-inc
 import mod.jsfx-inc
 import lfo.jsfx-inc
@@ -43,7 +44,7 @@ vib_phase = mod_phase = 0;
 mod_sp.amount = mod_sub.amount = mod_vol.amount = 0;
 mod_cut.amount = mod_res.amount = mod_env.amount = 0;
 initialized = 0;
-smooth = 1 - exp(-1 / (0.006 * srate));
+smooth = pf_slew(0.006);
 tau = 2 * $pi;
 ext_tail_size = -1;
 
@@ -92,7 +93,7 @@ filter_decay = pf_env_decay(slider24);
 filter_hold_to = slider25*0.01;
 filter_release = pf_env_release(slider26);
 filter_mix_to = slider22;
-volume_to = 10 ^ (slider11/20);
+volume_to = pf_gain(slider11);
 !initialized ? (
   spread = spread_to; sub = sub_to; cut = cut_to;
   damp = damp_to; depth = depth_to; held = sustain_to; volume = volume_to;

@@ -6,6 +6,8 @@ slider3:100<0,100,1>-Compensation (%)
 slider4:50<0,100,1>-Mix (%)
 slider5:0<-24,12,0.1>-Output (dB)
 slider6:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import math.jsfx-inc
+import saturation.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
@@ -22,59 +24,22 @@ memset(0, 0, 384);
 pos = 0;
 first = 1;
 left.last = left.dc = right.last = right.dc = 0;
-slew = 1 - exp(-1/(0.005*srate));
+slew = pf_slew(0.005);
 pole = exp(-2*$pi*10/srate);
 decay = exp(-1/(0.35*srate));
 peak = over = 0;
 
-function soft(x) ( x / sqrt(1 + x*x); );
-
-// Blend the modes briefly when switching. Ember biases the transfer curve
-// to add even harmonics; subtract the idle value before the DC filter.
-function shape(x, warmth, edge) local(base, z) (
-  base = soft(x);
-  z = min(1.5, max(-1.5, x));
-  base + warmth * (1.25 * (soft(x * 1.25 + 0.6) - 0.514495755428) - base)
-       + edge * (z - z*z*z * (4/27) - base);
-);
-
-// Odd taps of a normalized Blackman-windowed half-band filter.
-// Mirrored ring buffers keep all 16 samples contiguous across the wrap.
-function fir(p) (
-    0.313274088148 * (p[7] + p[8])
-  - 0.091911008034 * (p[6] + p[9])
-  + 0.042468063439 * (p[5] + p[10])
-  - 0.020170804917 * (p[4] + p[11])
-  + 0.008789360366 * (p[3] + p[12])
-  - 0.003228999568 * (p[2] + p[13])
-  + 0.000853939594 * (p[1] + p[14])
-  - 0.000074639027 * (p[0] + p[15])
-);
-
-function channel(x, offset) instance(last, dc) local(buf, even, odd, wet) (
-  buf = offset + pos;
-  even = buf + 64;
-  odd = buf + 128;
-  buf[32] = buf[0] = x;
-  even[32] = even[0] = shape(buf[8] * drive, warm, hard);
-  odd[32] = odd[0] = shape(2 * fir(buf) * drive, warm, hard);
-  wet = 0.5 * even[8] + fir(odd + 1);
-  dc = wet - last + pole * dc;
-  last = wet;
-  (buf[16] * (1 - mix) + dc * makeup * mix) * trim;
-);
-
 @block
 // Read GUI and host changes on the audio thread, once per block.
-drive_to = 10 ^ (slider1 / 20);
+drive_to = pf_gain(slider1);
 warm_to = slider2 == 1;
 hard_to = slider2 == 2;
 mix_to = slider4 * 0.01;
-trim_to = 10 ^ (slider5 / 20);
+trim_to = pf_gain(slider5);
 // Match half the peak-to-peak span of a -12 dBFS reference, not loudness.
 ref = 0.25118864315;
 v = ref * drive_to;
-span = (shape(v, warm_to, hard_to) - shape(-v, warm_to, hard_to)) * 0.5;
+span = (pf_shape(v, warm_to, hard_to) - pf_shape(-v, warm_to, hard_to)) * 0.5;
 makeup_to = (ref / max(0.001, span)) ^ (slider3 * 0.01);
 first ? (
   drive = drive_to; warm = warm_to; hard = hard_to;
@@ -90,8 +55,8 @@ mix += (mix_to - mix) * slew;
 trim += (trim_to - trim) * slew;
 makeup += (makeup_to - makeup) * slew;
 pos = (pos - 1) & 31;
-spl0 = left.channel(spl0, 0);
-spl1 = right.channel(spl1, 192);
+spl0 = left.pf_sat_channel(spl0,0,pos,drive,warm,hard,pole,mix,makeup,trim);
+spl1 = right.pf_sat_channel(spl1,192,pos,drive,warm,hard,pole,mix,makeup,trim);
 level = max(abs(spl0), abs(spl1));
 peak = max(level, peak * decay);
 over = level >= 1 ? srate : max(0, over - 1);
@@ -130,7 +95,7 @@ ui_line(28,153,310,57);
 ui_color(); ui_i=0;
 loop(283,
   ui_in=ui_i/141-1;
-  ui_out=((1-mix_to)*ui_in+mix_to*makeup_to*shape(ui_in*drive_to,warm_to,hard_to))*trim_to;
+  ui_out=((1-mix_to)*ui_in+mix_to*makeup_to*pf_shape(ui_in*drive_to,warm_to,hard_to))*trim_to;
   ui_py=105-48*min(1,max(-1,ui_out));
   ui_i ? ui_line(27+ui_i,ui_last_y,28+ui_i,ui_py);
   ui_last_y=ui_py; ui_i+=1;

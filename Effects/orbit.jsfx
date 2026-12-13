@@ -5,6 +5,7 @@ slider2:180<0,180,1>-Stereo phase (deg)
 slider3:2<1,12,0.1>-Shape
 slider4:2<0.25,8,0.25>-Cycle (beats)
 slider5:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import math.jsfx-inc
 import lfo.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
@@ -15,7 +16,7 @@ out_pin:Right
 
 @init
 first = 1;
-slew = 1-exp(-1/(0.008*srate));
+slew = pf_slew(0.008);
 phase = 0;
 
 @block

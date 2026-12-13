@@ -5,6 +5,7 @@ slider2:850<100,4000,1:log>-Center (Hz)
 slider3:2.7<0,4,0.1>-Sweep (oct)
 slider4:50<0,100,1>-Mix (%)
 slider5:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import math.jsfx-inc
 import lfo.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
@@ -15,7 +16,7 @@ out_pin:Right
 
 @init
 first = 1;
-slew = 1-exp(-1/(0.008*srate));
+slew = pf_slew(0.008);
 phase = 0;
 zl1 = zl2 = zl3 = zl4 = zr1 = zr2 = zr3 = zr4 = 0;
 

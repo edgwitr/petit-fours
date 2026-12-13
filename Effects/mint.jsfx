@@ -40,6 +40,7 @@ slider37:0<0,8,1{Off,LFO A,LFO B,Mod ADSR,Amp ADSR,Velocity,Wheel,Random,Key}>-R
 slider38:0<0,9,1{Cutoff,Resonance,A tune,B tune,A level,B level,A pan,B pan,Noise,Volume}>-Route 4 Target
 slider39:0<-100,100,1>-Route 4 Amount
 slider40:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import math.jsfx-inc
 import osc.jsfx-inc
 import filter.jsfx-inc
 import env.jsfx-inc
@@ -63,7 +64,7 @@ src = 352;
 dest = 361;
 live = 384;
 initialized = 0;
-smooth = 1 - exp(-1 / (0.006 * srate));
+smooth = pf_slew(0.006);
 ext_tail_size = -1;
 
 // Slots 0..5: stage, note, channel, age, velocity, amp.
@@ -200,7 +201,7 @@ step_a=pf_lfo_step(slider25);
 step_b=pf_lfo_sync(tempo,slider26);
 ratio_a=2^(slider6/1200);
 ratio_b=2^(slider12/1200);
-out_to=10^(slider16/20);
+out_to=pf_gain(slider16);
 !initialized ? (out_gain=out_to; initialized=1;);
 pf_midi_block();
 

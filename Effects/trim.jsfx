@@ -1,6 +1,7 @@
 desc:Petit Fours - Stereo trim
 slider1:0<-36,0,0.1>-Gain (dB)
 slider2:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import math.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
@@ -9,12 +10,12 @@ out_pin:Left
 out_pin:Right
 
 @init
-gain = target = 10 ^ (slider1 / 20);
-smooth = 1 - exp(-1 / (0.01 * srate));
+gain = target = pf_gain(slider1);
+smooth = pf_slew(0.01);
 
 @block
 // Read GUI and host changes on the audio thread, once per block.
-target = 10 ^ (slider1 / 20);
+target = pf_gain(slider1);
 
 @sample
 gain += (target - gain) * smooth;
@@ -44,4 +45,4 @@ ui_factory(360);
 ui_panel(14,50,332,124);
 ui_knob(1,83,111,"Gain","%.1f dB",-36,0,0.1,0,0);
 ui_caption(165,85,"AMPLITUDE");
-ui_ink(); sprintf(#ui_ratio,"%.1f %%",100*10^(slider1/20)); ui_text(222,121,#ui_ratio,2,1);
+ui_ink(); sprintf(#ui_ratio,"%.1f %%",100*pf_gain(slider1)); ui_text(222,121,#ui_ratio,2,1);

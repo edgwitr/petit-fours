@@ -1,0 +1,14 @@
+// Per-channel fractional delay. 0 <= delay < size. The caller owns the write cursor.
+@init
+function pf_tap(base,pos,size,delay) local(t,k,j) (
+  t=pos-delay;
+  t+=size*(t<0);
+  k=floor(t);
+  j=k+1;
+  j-=size*(j>=size);
+  base[k]+(t-k)*(base[j]-base[k]);
+);
+function pf_advance(pos,size) (
+  pos+=1;
+  pos-size*(pos>=size);
+);

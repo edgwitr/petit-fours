@@ -1,0 +1,118 @@
+// Stereo eight-line feedback network. Reserve 10*ceil(0.16*srate) slots at start.
+// Call init, set and tick on the same instance. Read its out_l and out_r.
+@init
+function pf_room_init(start)
+instance(base pos stride slew first pre tone wet pre_to tone_to mix_to n0 n1 n2 n3 n4 n5 n6 n7 g0 g1 g2 g3 g4 g5 g6 g7 t0 t1 t2 t3 t4 t5 t6 t7 f0 f1 f2 f3 f4 f5 f6 f7) (
+  base=start;
+  stride = ceil(0.16*srate);
+  pos = 0;
+  slew = pf_slew(0.01);
+  n0 = floor(1423*srate/48000+0.5);
+  n1 = floor(1601*srate/48000+0.5);
+  n2 = floor(1877*srate/48000+0.5);
+  n3 = floor(2053*srate/48000+0.5);
+  n4 = floor(2341*srate/48000+0.5);
+  n5 = floor(2591*srate/48000+0.5);
+  n6 = floor(2797*srate/48000+0.5);
+  n7 = floor(3163*srate/48000+0.5);
+  memset(base,0,10*stride);
+  f0=0; f1=0; f2=0; f3=0; f4=0; f5=0; f6=0; f7=0;
+  first = 1;
+);
+function pf_room_set(ms,seconds,hz,percent)
+instance(base pos stride slew first pre tone wet pre_to tone_to mix_to n0 n1 n2 n3 n4 n5 n6 n7 g0 g1 g2 g3 g4 g5 g6 g7 t0 t1 t2 t3 t4 t5 t6 t7 f0 f1 f2 f3 f4 f5 f6 f7) (
+  pre_to = ms*srate*0.001;
+  tone_to = pf_lowpass(hz);
+  mix_to = percent*0.01;
+  t0 = exp(-6.907755*n0/(srate*seconds));
+  t1 = exp(-6.907755*n1/(srate*seconds));
+  t2 = exp(-6.907755*n2/(srate*seconds));
+  t3 = exp(-6.907755*n3/(srate*seconds));
+  t4 = exp(-6.907755*n4/(srate*seconds));
+  t5 = exp(-6.907755*n5/(srate*seconds));
+  t6 = exp(-6.907755*n6/(srate*seconds));
+  t7 = exp(-6.907755*n7/(srate*seconds));
+  first ? (
+  pre = pre_to; tone = tone_to; wet = mix_to;
+  g0 = t0;
+  g1 = t1;
+  g2 = t2;
+  g3 = t3;
+  g4 = t4;
+  g5 = t5;
+  g6 = t6;
+  g7 = t7;
+  first = 0;
+  );
+);
+function pf_room_tick(xl,xr)
+instance(base pos stride slew first pre tone wet pre_to tone_to mix_to n0 n1 n2 n3 n4 n5 n6 n7 g0 g1 g2 g3 g4 g5 g6 g7 t0 t1 t2 t3 t4 t5 t6 t7 f0 f1 f2 f3 f4 f5 f6 f7 out_l out_r)
+local(cursor tap il ir k av left right v0 v1 v2 v3 v4 v5 v6 v7) (
+  pre += slew*(pre_to-pre);
+  tone += slew*(tone_to-tone);
+  wet += slew*(mix_to-wet);
+  cursor=base+pos;
+  cursor[0] = xl;
+  cursor[stride] = xr;
+  tap = cursor-floor(pre+0.5);
+  tap += stride*(tap<base);
+  il = tap[0];
+  ir = tap[stride];
+  // Eight unequal delays with a one-pole loss filter per path.
+  k = cursor-n0;
+  k += stride*(k<base);
+  g0 += slew*(t0-g0);
+  f0 += tone*(k[2*stride]-f0);
+  v0 = f0*g0;
+  k = cursor-n1;
+  k += stride*(k<base);
+  g1 += slew*(t1-g1);
+  f1 += tone*(k[3*stride]-f1);
+  v1 = f1*g1;
+  k = cursor-n2;
+  k += stride*(k<base);
+  g2 += slew*(t2-g2);
+  f2 += tone*(k[4*stride]-f2);
+  v2 = f2*g2;
+  k = cursor-n3;
+  k += stride*(k<base);
+  g3 += slew*(t3-g3);
+  f3 += tone*(k[5*stride]-f3);
+  v3 = f3*g3;
+  k = cursor-n4;
+  k += stride*(k<base);
+  g4 += slew*(t4-g4);
+  f4 += tone*(k[6*stride]-f4);
+  v4 = f4*g4;
+  k = cursor-n5;
+  k += stride*(k<base);
+  g5 += slew*(t5-g5);
+  f5 += tone*(k[7*stride]-f5);
+  v5 = f5*g5;
+  k = cursor-n6;
+  k += stride*(k<base);
+  g6 += slew*(t6-g6);
+  f6 += tone*(k[8*stride]-f6);
+  v6 = f6*g6;
+  k = cursor-n7;
+  k += stride*(k<base);
+  g7 += slew*(t7-g7);
+  f7 += tone*(k[9*stride]-f7);
+  v7 = f7*g7;
+  // Householder reflection preserves energy before loss.
+  av = (v0+v1+v2+v3+v4+v5+v6+v7)*0.25;
+  cursor[2*stride] = v0-av+0.5*il;
+  cursor[3*stride] = v1-av+0.5*ir;
+  cursor[4*stride] = v2-av+0.5*il;
+  cursor[5*stride] = v3-av+0.5*ir;
+  cursor[6*stride] = v4-av+0.5*il;
+  cursor[7*stride] = v5-av+0.5*ir;
+  cursor[8*stride] = v6-av+0.5*il;
+  cursor[9*stride] = v7-av+0.5*ir;
+  left = 0.5*(f0+f1-f4-f5);
+  right = 0.5*(f2-f3+f6-f7);
+  out_l = xl + wet*(left-xl);
+  out_r = xr + wet*(right-xr);
+  pos += 1;
+  pos -= stride*(pos>=stride);
+);
