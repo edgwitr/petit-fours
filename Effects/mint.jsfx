@@ -1,0 +1,417 @@
+desc:Petit Fours - Mint
+tags: instrument synth polyphonic stereo
+slider1:3<0,4,1{Off,Sine,Triangle,Saw,Square}>-A Wave
+slider2:0<-24,24,1>-A Tune
+slider3:72<0,100,1>-A Level
+slider4:-18<-100,100,1>-A Pan
+slider5:1<1,3,1>-A Voices
+slider6:9<0,36,0.1>-A Spread
+slider7:2<0,4,1{Off,Sine,Triangle,Saw,Square}>-B Wave
+slider8:0<-24,24,1>-B Tune
+slider9:44<0,100,1>-B Level
+slider10:18<-100,100,1>-B Pan
+slider11:1<1,3,1>-B Voices
+slider12:9<0,36,0.1>-B Spread
+slider13:2400<40,18000,1:log>-Cutoff
+slider14:18<0,90,1>-Resonance
+slider15:0<0,2,1{Low,Band,High}>-Mode
+slider16:-12<-48,0,0.1>-Output
+slider17:10<1,3000,1:log>-Amp Attack
+slider18:450<10,4000,1:log>-Amp Decay
+slider19:65<0,100,1>-Amp Sustain
+slider20:350<10,6000,1:log>-Amp Release
+slider21:10<1,3000,1:log>-Mod Attack
+slider22:450<10,4000,1:log>-Mod Decay
+slider23:65<0,100,1>-Mod Sustain
+slider24:350<10,6000,1:log>-Mod Release
+slider25:0.4<0.05,16,0.01:log>-LFO A (Hz)
+slider26:2<0.25,16,0.25>-LFO B (beats)
+slider27:0<0,100,1>-Noise
+slider28:0<0,8,1{Off,LFO A,LFO B,Mod ADSR,Amp ADSR,Velocity,Wheel,Random,Key}>-Route 1 Source
+slider29:0<0,9,1{Cutoff,Resonance,A tune,B tune,A level,B level,A pan,B pan,Noise,Volume}>-Route 1 Target
+slider30:0<-100,100,1>-Route 1 Amount
+slider31:0<0,8,1{Off,LFO A,LFO B,Mod ADSR,Amp ADSR,Velocity,Wheel,Random,Key}>-Route 2 Source
+slider32:0<0,9,1{Cutoff,Resonance,A tune,B tune,A level,B level,A pan,B pan,Noise,Volume}>-Route 2 Target
+slider33:0<-100,100,1>-Route 2 Amount
+slider34:0<0,8,1{Off,LFO A,LFO B,Mod ADSR,Amp ADSR,Velocity,Wheel,Random,Key}>-Route 3 Source
+slider35:0<0,9,1{Cutoff,Resonance,A tune,B tune,A level,B level,A pan,B pan,Noise,Volume}>-Route 3 Target
+slider36:0<-100,100,1>-Route 3 Amount
+slider37:0<0,8,1{Off,LFO A,LFO B,Mod ADSR,Amp ADSR,Velocity,Wheel,Random,Key}>-Route 4 Source
+slider38:0<0,9,1{Cutoff,Resonance,A tune,B tune,A level,B level,A pan,B pan,Noise,Volume}>-Route 4 Target
+slider39:0<-100,100,1>-Route 4 Amount
+slider40:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import osc.jsfx-inc
+import filter.jsfx-inc
+import env.jsfx-inc
+import lfo.jsfx-inc
+import panel.jsfx-inc
+import mint-bank.jsfx-inc
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+@init
+voices = 8;
+stride = 32;
+bends = 256;
+pedals = 280;
+wheel = 304;
+wheel_smooth = 320;
+phase_a = phase_b = 0;
+// 0..255 voices; 256..335 channel state; 352..370 route scratch;
+// 384..393 live values for the display; 512 onward MIDI queue.
+src = 352;
+dest = 361;
+live = 384;
+events = 512;
+memset(0, 0, events);
+age = initialized = 0;
+smooth = 1 - exp(-1 / (0.006 * srate));
+tau = 2 * $pi;
+base_hz = 440 / srate;
+ext_tail_size = -1;
+
+// Slots 0..5: stage, note, channel, age, velocity, amp.
+// 6..8 / 15..17: oscillator phases. 9..10 / 18..19: filter states.
+// 11..14: key down, pitch, mod stage, mod level. 20: per-note random.
+function allocate(note, ch, vel) local(i, p, best, score, low) (
+  low = age + 3;
+  i = 0;
+  loop(voices,
+    p = i*stride;
+    score = p[0] == 0 ? -1 : p[0] == 4 ? p[5] : 2 + p[3];
+    score < low ? (best = p; low = score;);
+    i += 1;
+  );
+  p = best;
+  // Start a stolen voice from its current amplitude and phase.
+  p[0] == 0 ? memset(p,0,stride);
+  p[0] = p[13] = 1; p[1] = note; p[2] = ch; p[3] = (age += 1);
+  p[4] = sqrt(vel/127); p[11] = 1;
+  p[20] = pf_noise();
+  p[12] = base_hz * 2 ^ ((note - 69)/12);
+);
+
+function release_notes(ch, note, all) local(i, p) (
+  i = 0;
+  loop(voices,
+    p = i*stride;
+    p[0] && p[2] == ch && (all || p[1] == note) ? (
+      p[11] = 0;
+      !pedals[ch] ? p[0] = 4;
+    );
+    i += 1;
+  );
+);
+
+function sustain(ch, down) local(i,p) (
+  pedals[ch] = down;
+  !down ? (
+    i = 0;
+    loop(voices,
+      p = i*stride;
+      p[0] && p[2] == ch && !p[11] ? p[0] = 4;
+      i += 1;
+    );
+  );
+);
+
+function event(status, d1, d2) local(ch, kind, i, p) (
+  ch = status & 15;
+  kind = status & 240;
+  kind == 144 && d2 > 0 ? allocate(d1,ch,d2) :
+  kind == 128 || kind == 144 ? release_notes(ch,d1,0) :
+  kind == 224 ? bends[ch] = (d1 + d2*128 - 8192) / 8192 :
+  kind == 176 ? (
+    d1 == 1 ? wheel[ch] = d2 / 127 :
+    d1 == 64 ? sustain(ch,d2 >= 64) :
+    d1 == 123 ? release_notes(ch,0,1) :
+    d1 == 121 ? (bends[ch] = wheel[ch] = 0; sustain(ch,0);) :
+    d1 == 120 ? (
+      i = 0;
+      loop(voices,
+        p = i*stride;
+        p[2] == ch ? memset(p,0,stride);
+        i += 1;
+      );
+    );
+  );
+);
+
+// Four independent slots. Repeated destinations add before clamping.
+function mint_route(id) local(index) (
+  index=slider(id+1);
+  dest[index]+=src[slider(id)]*slider(id+2)*0.01;
+);
+
+
+// Select a source or destination by name. Right click clears a source.
+function mint_menu(id,x,y,w,items) local(hot,pick) (
+  hot=ui_hit(x,y,w,27);
+  ui_pair(0.94,0.89,0.83,0.245,0.195,0.205);
+  ui_box(x,y,w,27);
+  hot ? ui_color() : ui_ink();
+  ui_text(x+8,y+14,#mint_label,3,0);
+  ui_line(x+w-17,y+11,x+w-13,y+16);
+  ui_line(x+w-13,y+16,x+w-9,y+11);
+  hot && ui_click ? (
+    gfx_x=x*ui_s; gfx_y=(y+27)*ui_s;
+    pick=gfx_showmenu(items);
+    pick>0 ? ui_write(id,pick-1,1);
+    ui_click=0;
+  );
+  hot && ui_reset ? ui_write(id,0,1);
+);
+function mint_wave(id,x,y,w) local(v) (
+  v=slider(id);
+  v==0 ? strcpy(#mint_label,"Off") :
+  v==1 ? strcpy(#mint_label,"Sine") :
+  v==2 ? strcpy(#mint_label,"Triangle") :
+  v==3 ? strcpy(#mint_label,"Saw") :
+  strcpy(#mint_label,"Square");
+  mint_menu(id,x,y,w,"Off|Sine|Triangle|Saw|Square");
+);
+function mint_source(id,x,y,w) local(v) (
+  v=slider(id);
+  v==0 ? strcpy(#mint_label,"Off") :
+  v==1 ? strcpy(#mint_label,"LFO A") :
+  v==2 ? strcpy(#mint_label,"LFO B") :
+  v==3 ? strcpy(#mint_label,"Mod ADSR") :
+  v==4 ? strcpy(#mint_label,"Amp ADSR") :
+  v==5 ? strcpy(#mint_label,"Velocity") :
+  v==6 ? strcpy(#mint_label,"Wheel") :
+  v==7 ? strcpy(#mint_label,"Random") :
+  strcpy(#mint_label,"Key");
+  mint_menu(id,x,y,w,"Off|LFO A|LFO B|Mod ADSR|Amp ADSR|Velocity|Wheel|Random|Key");
+);
+function mint_target(id,x,y,w) local(v) (
+  v=slider(id);
+  v==0 ? strcpy(#mint_label,"Cutoff") :
+  v==1 ? strcpy(#mint_label,"Resonance") :
+  v==2 ? strcpy(#mint_label,"A tune") :
+  v==3 ? strcpy(#mint_label,"B tune") :
+  v==4 ? strcpy(#mint_label,"A level") :
+  v==5 ? strcpy(#mint_label,"B level") :
+  v==6 ? strcpy(#mint_label,"A pan") :
+  v==7 ? strcpy(#mint_label,"B pan") :
+  v==8 ? strcpy(#mint_label,"Noise") :
+  strcpy(#mint_label,"Volume");
+  mint_menu(id,x,y,w,"Cutoff|Resonance|A tune|B tune|A level|B level|A pan|B pan|Noise|Volume");
+);
+
+// With a route armed, a click on a destination assigns it instead of dragging.
+function mint_knob(id,x,y,label,fmt,lo,hi,tick,def,lg,target_id)
+local(hot,slot,linked,k,angle,n,actual) (
+  hot=ui_hit(x-43,y-49,86,104);
+  ui_arm && hot && ui_click ? (
+    ui_write(ui_arm+1,target_id,1);
+    ui_arm=0; ui_click=0;
+  );
+  ui_knob(id,x,y,label,fmt,lo,hi,tick,def,lg);
+  slot=28; linked=0;
+  loop(4,
+    slider(slot)>0 && slider(slot+1)==target_id && slider(slot+2)!=0 ? linked=1;
+    slot+=3;
+  );
+  ui_arm ? (
+    ui_color(); gfx_circle(x*ui_s,y*ui_s,30*ui_s,0,1);
+  );
+  linked ? (
+    ui_orange();
+    ui_box(x-9,y+28,18,2);
+    display_age>0 ? (
+      actual=live[target_id];
+      target_id==4 || target_id==5 || target_id==6 || target_id==7 || target_id==8 ? actual*=100;
+      target_id==9 ? actual=slider16+20*log10(max(0.0001,actual));
+      n=lg ? log(max(lo,actual)/lo)/log(hi/lo) : (actual-lo)/(hi-lo);
+      angle=(0.75+1.5*max(0,min(1,n)))*$pi;
+      gfx_circle((x+30*cos(angle))*ui_s,(y+30*sin(angle))*ui_s,3*ui_s,1,1);
+    );
+  );
+);
+function mint_row(id,x,y) local(hot) (
+  mint_source(id,x,y,106);
+  mint_target(id+1,x+112,y,112);
+  hot=ui_hit(x+230,y,69,27);
+  hot && ui_click ? (
+    ui_arm=ui_arm==id ? 0 : id;
+    ui_click=0;
+  );
+  ui_arm==id || hot ? ui_color() : ui_dim();
+  ui_arm==id ? ui_text(x+264,y+13,"Cancel",3,1) : ui_text(x+264,y+13,"Assign",3,1);
+  ui_knob(id+2,x+354,y+14,"Depth","%.0f %%",-100,100,1,0,0);
+);
+
+@block
+a_inc=pf_env_attack(slider17);
+a_fall=pf_env_decay(slider18);
+a_tail=pf_env_release(slider20);
+m_inc=pf_env_attack(slider21);
+m_fall=pf_env_decay(slider22);
+m_tail=pf_env_release(slider24);
+step_a=pf_lfo_step(slider25);
+step_b=pf_lfo_sync(tempo,slider26);
+ratio_a=2^(slider6/1200);
+ratio_b=2^(slider12/1200);
+out_to=10^(slider16/20);
+!initialized ? (out_gain=out_to; initialized=1;);
+sample_at = 0;
+read_at = write_at = events;
+while(midirecv(offset,status,d1,d2)) (
+  midisend(offset,status,d1,d2);
+  write_at < 131584 ? (
+    write_at[0] = offset; write_at[1] = status;
+    write_at[2] = d1; write_at[3] = d2;
+    write_at += 4;
+  ) : (
+    memset(0,0,events);
+    write_at = events;
+  );
+);
+
+@sample
+while(read_at < write_at && read_at[0] <= sample_at) (
+  event(read_at[1],read_at[2],read_at[3]);
+  read_at += 4;
+);
+sample_at += 1;
+phase_a=pf_lfo_tick(phase_a,step_a);
+phase_b=pf_lfo_tick(phase_b,step_b);
+src[1]=pf_lfo_sine(phase_a,0);
+src[2]=pf_lfo_sine(phase_b,0);
+out_gain+=smooth*(out_to-out_gain);
+ch_idx=0;
+loop(16,
+  wheel_smooth[ch_idx]+=smooth*(wheel[ch_idx]-wheel_smooth[ch_idx]);
+  ch_idx+=1;
+);
+
+sum_l=sum_r=0;
+voice_i=0;
+display_age=0;
+loop(voices,
+  p=voice_i*stride;
+  p[0] ? (
+    p[0]==4 && p[13] ? p[13]=4;
+    p[5]=pf_env_tick(p,p[5],a_inc,a_fall,slider19*0.01,a_tail);
+    p[14]=pf_env_tick(p+13,p[14],m_inc,m_fall,slider23*0.01,m_tail);
+    src[3]=p[14]; src[4]=p[5]; src[5]=p[4]*p[4];
+    src[6]=wheel_smooth[p[2]]; src[7]=p[20]; src[8]=(p[1]-60)/60;
+    memset(dest,0,10);
+    mint_route(28); mint_route(31); mint_route(34); mint_route(37);
+
+    // Smooth each voice separately, including changes to the routing itself.
+    dest[0]=max(40,min(18000,slider13*2^(4*dest[0])));
+    dest[1]=max(0,min(90,slider14+90*dest[1]));
+    dest[2]=slider2+12*dest[2]; dest[3]=slider8+12*dest[3];
+    dest[4]=max(0,min(1,slider3*0.01+dest[4]));
+    dest[5]=max(0,min(1,slider9*0.01+dest[5]));
+    dest[6]=max(-1,min(1,slider4*0.01+dest[6]));
+    dest[7]=max(-1,min(1,slider10*0.01+dest[7]));
+    dest[8]=max(0,min(1,slider27*0.01+dest[8]));
+    dest[9]=max(0,min(1,1+dest[9]));
+    state=p+21;
+    state[0]==0 ? memcpy(state,dest,10);
+    j=0;
+    loop(10,
+      state[j]+=smooth*(dest[j]-state[j]);
+      j+=1;
+    );
+    p[3]>display_age ? (display_age=p[3]; memcpy(live,state,10););
+    fundamental=p[12]*2^(bends[p[2]]/6);
+    va=pf_stack(p+6,slider1,fundamental*2^(state[2]/12),slider5,ratio_a)*state[4];
+    vb=pf_stack(p+15,slider7,fundamental*2^(state[3]/12),slider11,ratio_b)*state[5];
+    vn=state[8]>0 ? pf_noise()*state[8] : 0;
+    xl=va*sqrt(1-state[6])+vb*sqrt(1-state[7])+vn;
+    xr=va*sqrt(1+state[6])+vb*sqrt(1+state[7])+vn;
+    g=tan($pi*min(0.44,state[0]/srate));
+    damping=2-0.02*state[1];
+    amp=p[5]*p[4]*state[9];
+    sum_l+=amp*pf_svf(p+9,xl,g,damping,slider15);
+    sum_r+=amp*pf_svf(p+18,xr,g,damping,slider15);
+  );
+  voice_i+=1;
+);
+// Soft ceiling for stacked chords.
+yl=sum_l*out_gain*0.42; yr=sum_r*out_gain*0.42;
+spl0=yl/sqrt(1+yl*yl);
+spl1=yr/sqrt(1+yr*yr);
+
+@gfx 900 830
+ui_begin(900,830,"MINT","SEMI-MODULAR",0.43,0.93,0.76,0.06,0.38,0.29,40);
+ui_bank();
+ui_pick>0 ? ui_arm=0;
+mint_presets();
+ui_factory(900);
+ui_panel(12,50,548,122);
+ui_panel(12,178,548,122);
+ui_panel(568,50,320,250);
+ui_caption(24,69,"OSC A");
+ui_caption(24,197,"OSC B");
+mint_wave(1,22,97,98);
+mint_wave(7,22,225,98);
+mint_knob(2,169,111,"Tune","%.0f st",-24,24,1,0,0,2);
+mint_knob(3,258,111,"Level","%.0f %%",0,100,1,72,0,4);
+mint_knob(4,346,111,"Pan","%.0f",-100,100,1,-18,0,6);
+ui_knob(5,433,111,"Unison","%.0f",1,3,1,1,0);
+ui_knob(6,518,111,"Spread","%.1f ct",0,36,0.1,9,0);
+mint_knob(8,169,239,"Tune","%.0f st",-24,24,1,0,0,3);
+mint_knob(9,258,239,"Level","%.0f %%",0,100,1,44,0,5);
+mint_knob(10,346,239,"Pan","%.0f",-100,100,1,18,0,7);
+ui_knob(11,433,239,"Unison","%.0f",1,3,1,1,0);
+ui_knob(12,518,239,"Spread","%.1f ct",0,36,0.1,9,0);
+
+ui_caption(583,70,"FILTER");
+ui_choice(15,0,0,642,56,78,"Low");
+ui_choice(15,1,0,720,56,78,"Band");
+ui_choice(15,2,0,798,56,78,"High");
+mint_knob(13,622,146,"Cutoff","%.0f Hz",40,18000,1,2400,1,0);
+mint_knob(14,727,146,"Reso","%.0f %%",0,90,1,18,0,1);
+mint_knob(27,832,146,"Noise","%.0f %%",0,100,1,0,0,8);
+mint_knob(16,832,249,"Output","%.1f dB",-48,0,0.1,-12,0,9);
+ui_caption(588,222,"VOICES");
+ui_i=0;
+loop(8,
+  ui_p=ui_i*32;
+  ui_p[0] ? ui_color() : ui_dim();
+  gfx_circle((595+23*ui_i)*ui_s,254*ui_s,(3+4*ui_p[5])*ui_s,1,1);
+  ui_i+=1;
+);
+ui_panel(12,306,434,120);
+ui_caption(22,365,"AMP");
+ui_knob(17,107,366,"Attack","%.0f ms",1,3000,1,10,1);
+ui_knob(18,202,366,"Decay","%.0f ms",10,4000,1,450,1);
+ui_knob(19,297,366,"Sustain","%.0f %%",0,100,1,65,0);
+ui_knob(20,392,366,"Release","%.0f ms",10,6000,1,350,1);
+ui_panel(450,306,434,120);
+ui_caption(460,365,"MOD");
+ui_knob(21,545,366,"Attack","%.0f ms",1,3000,1,10,1);
+ui_knob(22,640,366,"Decay","%.0f ms",10,4000,1,450,1);
+ui_knob(23,735,366,"Sustain","%.0f %%",0,100,1,65,0);
+ui_knob(24,830,366,"Release","%.0f ms",10,6000,1,350,1);
+
+ui_panel(12,432,876,120);
+ui_knob(25,70,491,"LFO A","%.2f Hz",0.05,16,0.01,0.4,1);
+ui_knob(26,510,491,"LFO B","%.2f beats",0.25,16,0.25,2,0);
+ui_j=0;
+loop(2,
+  ui_x0=136+440*ui_j;
+  ui_dim(); ui_line(ui_x0,492,ui_x0+280,492);
+  ui_color(); ui_i=0;
+  loop(141,
+    ui_yy=492-30*sin(2*$pi*ui_i/140);
+    ui_i ? ui_line(ui_x0+2*ui_i-2,ui_last_y,ui_x0+2*ui_i,ui_yy);
+    ui_last_y=ui_yy; ui_i+=1;
+  );
+  ui_ph=ui_j ? phase_b : phase_a;
+  ui_orange();
+  gfx_circle((ui_x0+280*ui_ph)*ui_s,(492-30*sin(2*$pi*ui_ph))*ui_s,4*ui_s,1,1);
+  ui_j+=1;
+);
+ui_panel(12,558,876,237);
+ui_caption(26,575,"MOD MATRIX");
+ui_dim();
+ui_arm ? ui_text(465,575,"Click a highlighted knob to route modulation",1,1)
+       : ui_text(465,575,"Source   /   Target   /   Assign      +      Signed depth",1,1);
+mint_row(28,28,628); mint_row(31,466,628);
+mint_row(34,28,737); mint_row(37,466,737);
