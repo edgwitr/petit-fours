@@ -1,6 +1,60 @@
 # Petit Fours
 
-REAPER 用のシンセとエフェクト全10種。共通パネルと51種類の FACTORY プリセットを収録。
+REAPER 用のシンセとエフェクト全11種。共通パネルと81種類の FACTORY プリセットを収録。
+
+## Mint を弾く
+
+[Mint Garden を聴く](Examples/MintGarden.wav) · [デモを開く](Examples/MintGarden.RPP) · [全音色を試聴する](Examples/MintAudition.wav)
+
+Mint は 8 音のセミモジュラーシンセ。デモは Peppermint の和音、Lime のアルペジオ、Cocoa のベースを
+Mint だけで演奏する。以前の [Mint.RPP](Examples/Mint.RPP) は Sprout の音色 Mint Sprig のデモ。
+
+### 最初のパッチ
+
+1. FX ブラウザで Petit Fours - Mint を開き、FACTORY から Init を選ぶ。
+2. 下の MOD MATRIX の左上で Off を LFO B に変え、Assign を押す。光った Cutoff ノブをクリックする。
+3. Depth を 45% に上げて鍵盤を押し続ける。LFO B を 2 拍から 0.5 拍に変えて、明るさの揺れを聴く。
+4. 右上のルートで Wheel → Resonance を選び、Depth を 35% にする。ホイールを上げると共鳴が強まる。
+
+オレンジの弧は変調できる範囲の目安。外側の点は直近に発音したボイスの値を示す。
+ルートは 4 本。複数のルートが同じ対象を動かすときは加算してから範囲を制限する。
+Off で接続を休止し、負の Depth で向きを反転できる。Volume は元の音量を上限にするため、
+Velocity や Wheel で音を絞る場合は負の値を使う。
+
+| パート | 使い方 |
+| --- | --- |
+| OSC A / B | Off、正弦波、三角波、ノコギリ波、矩形波。Tune は半音、Spread はセント。Unison を 2 以上にして広げる |
+| FILTER | Low、Band、High を切り替える。Noise は両発振器が Off でも使える |
+| AMP / MOD | AMP は音量、MOD は任意の変調先用。サステインペダルに両方が追従する |
+| LFO A / B | A は Hz、B は 4 分音符単位の周期。テンポに追従し、打鍵で位相をリセットしない |
+| 変調元 | LFO A、LFO B、Mod ADSR、Amp ADSR、Velocity、Wheel、打鍵ごとの Random、中央 C 基準の Key |
+| 変調先 | Cutoff、Resonance、各発振器の Tune・Level・Pan、Noise、Volume |
+
+### 音色ガイド
+
+[試聴 WAV](Examples/MintAudition.wav) は最初の 3 秒が Init。以後は各音色を 3 秒ずつ同じリズムで鳴らす。
+REAPER からステレオで出力し、試聴用に 16 bit に変換した。音色間の音量差はそのまま残している。
+
+| 開始 | 種類 | 再生順 |
+| --- | --- | --- |
+| 0:03 | Pad | Peppermint、Glacier、Linen、Lanterns、Haze |
+| 0:18 | Bass | Cocoa、Rubber、Sub、Bark、Night Bus |
+| 0:33 | Keys | Creme、Tines、Felt、Reed、Organ |
+| 0:48 | Pluck | Lime、Bell、Droplet、Koto、Ice |
+| 1:03 | Lead | Neon、Flute、Brass、Arcade、Ribbon |
+| 1:18 | FX | Rain、Steam、Radar、Drift、Spark |
+
+### 開発と検証
+
+Effects ディレクトリをまとめて導入する。Mint は osc、filter、env、lfo、panel、mint-bank を読み込む。
+音色は [mint-bank.jsfx-inc](Effects/mint-bank.jsfx-inc) で定義する。テーマは音色と独立して保存する。
+次の手順で保存値と実際の発音を検査できる。試聴プロジェクトの出力先には未使用の名前を指定する。
+
+```sh
+python3 tests/mint.py --audition /tmp/MintTest.RPP
+# REAPER で全体を Master mix、48 kHz、24 bit PCM、Tail なしで書き出す
+python3 tests/mint.py --check-wav /tmp/MintTest.wav
+```
 
 ## インストール
 
@@ -22,6 +76,7 @@ FX ブラウザを更新し、Petit Fours で検索する。
 | Crumb | Dust, Pocket Radio, Arcade, Broken Clock |
 | Halo | Drum Booth, Velvet Room, Silver Plate, Long Chapel, Midnight Send |
 | Helix | Slow Orbit, Funk Keys, Low Tide, Laser Sweep |
+| Mint | [6 種類 × 5 音色](#音色ガイド) |
 | Orbit | Slow Drift, Eighth Pulse, Hard Switch, Soft Shuffle |
 | Ripple | Silk Doubler, Sea Glass, Worn Cassette, Deep Water |
 | Saturator | Silk Bus, Warm Keys, Bass Ember, Drum Edge |
@@ -36,7 +91,7 @@ FX ブラウザを更新し、Petit Fours で検索する。
 初期値は Chocolat。テーマは FX ごとにプロジェクトに保存され、FACTORY や Init では変わらない。
 更新前から開いている FX は再読み込みする。
 
-[Sprout の配置プレビュー](Examples/SproutPanel.svg) は初期値での模式図。全 10 個の JSFX が
+[Sprout の配置プレビュー](Examples/SproutPanel.svg) は初期値での模式図。全 11 個の JSFX が
 [panel.jsfx-inc](Effects/panel.jsfx-inc) を読み込む。手動でコピーするときも同じフォルダに置く。
 更新前から開いている FX は再読み込みする。
 

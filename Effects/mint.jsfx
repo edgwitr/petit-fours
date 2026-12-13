@@ -67,7 +67,6 @@ events = 512;
 memset(0, 0, events);
 age = initialized = 0;
 smooth = 1 - exp(-1 / (0.006 * srate));
-tau = 2 * $pi;
 base_hz = 440 / srate;
 ext_tail_size = -1;
 
@@ -200,17 +199,33 @@ function mint_target(id,x,y,w) local(v) (
 );
 
 // With a route armed, a click on a destination assigns it instead of dragging.
+// Convert a modulation sum back to the same dial scale as its base value.
+function mint_position(id,target_id,delta,lo,hi) local(v) (
+  v=slider(id);
+  target_id==0 ? v*=2^(4*delta) :
+  target_id==1 ? v+=90*delta :
+  target_id<=3 ? v+=12*delta :
+  target_id==9 ? v+=20*log10(max(0.0001,min(1,1+delta))) :
+  v+=100*delta;
+  v=max(lo,min(hi,v));
+  target_id==0 ? log(v/lo)/log(hi/lo) : (v-lo)/(hi-lo);
+);
 function mint_knob(id,x,y,label,fmt,lo,hi,tick,def,lg,target_id)
-local(hot,slot,linked,k,angle,n,actual) (
+local(hot,slot,linked,k,angle,n,actual,low,high,amt,source,a,b) (
   hot=ui_hit(x-43,y-49,86,104);
   ui_arm && hot && ui_click ? (
     ui_write(ui_arm+1,target_id,1);
     ui_arm=0; ui_click=0;
   );
   ui_knob(id,x,y,label,fmt,lo,hi,tick,def,lg);
-  slot=28; linked=0;
+  slot=28; linked=low=high=0;
   loop(4,
-    slider(slot)>0 && slider(slot+1)==target_id && slider(slot+2)!=0 ? linked=1;
+    source=slider(slot); amt=0.01*slider(slot+2);
+    source>0 && slider(slot+1)==target_id && amt!=0 ? (
+      linked=1;
+      source<=2 || source>=7 ? (low-=abs(amt); high+=abs(amt);)
+        : (low+=min(0,amt); high+=max(0,amt););
+    );
     slot+=3;
   );
   ui_arm ? (
@@ -218,14 +233,21 @@ local(hot,slot,linked,k,angle,n,actual) (
   );
   linked ? (
     ui_orange();
-    ui_box(x-9,y+28,18,2);
+    a=mint_position(id,target_id,low,lo,hi);
+    b=mint_position(id,target_id,high,lo,hi);
+    k=0;
+    loop(48,
+      angle=(0.75+1.5*(a+(b-a)*k/47))*$pi;
+      gfx_circle((x+30*cos(angle))*ui_s,(y+30*sin(angle))*ui_s,1*ui_s,1,1);
+      k+=1;
+    );
     display_age>0 ? (
       actual=live[target_id];
       target_id==4 || target_id==5 || target_id==6 || target_id==7 || target_id==8 ? actual*=100;
       target_id==9 ? actual=slider16+20*log10(max(0.0001,actual));
       n=lg ? log(max(lo,actual)/lo)/log(hi/lo) : (actual-lo)/(hi-lo);
       angle=(0.75+1.5*max(0,min(1,n)))*$pi;
-      gfx_circle((x+30*cos(angle))*ui_s,(y+30*sin(angle))*ui_s,3*ui_s,1,1);
+      ui_ink(); gfx_circle((x+30*cos(angle))*ui_s,(y+30*sin(angle))*ui_s,3*ui_s,1,1);
     );
   );
 );

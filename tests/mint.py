@@ -47,3 +47,67 @@ if '--demo' in sys.argv:
     demo.write_text(project())
 assert demo.read_text()==project()
 print('31 patches including Init and three MIDI tracks verified')
+
+# Render this temporary RPP as a master mix without normalization, 48 kHz PCM.
+# Each patch has its own three seconds. All Sound Off isolates the tail.
+def audition():
+    song = '<REAPER_PROJECT 0.1 "7.35/OSX-arm64" 0\n  SAMPLERATE 48000 1 0\n  TEMPO 120 4 4\n'
+    for idx,(name,values) in enumerate(patches.items()):
+        state=' '.join(values+['0']+['-']*24)
+        key=45 if name.startswith('Bass') else 60
+        song+=f'''  <TRACK
+    NAME "{name}"
+    VOLPAN 0.8 0 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW {int(idx==1)}
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS "dotfiles/mint.jsfx" ""
+        {state}
+      >
+      WAK 0 0
+    >
+    <ITEM
+      POSITION {idx*3}
+      LENGTH 3
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 {key:02x} 60
+        E 960 90 {key+7:02x} 48
+        E 480 b0 01 50
+        E 480 80 {key:02x} 00
+        E 480 80 {key+7:02x} 00
+        E 2880 b0 78 00
+        E 480 b0 7b 00
+      >
+    >
+  >
+'''
+    return song+'>\n'
+
+if '--audition' in sys.argv:
+    out=Path(sys.argv[sys.argv.index('--audition')+1])
+    with out.open('x') as f:
+        f.write(audition())
+
+if '--check-wav' in sys.argv:
+    import wave
+    with wave.open(sys.argv[sys.argv.index('--check-wav')+1]) as wav:
+        rate=wav.getframerate()
+        width=wav.getsampwidth()
+        assert wav.getnchannels()==2 and width in (2,3)
+        for name in patches:
+            audio=wav.readframes(rate*3)
+            assert len(audio)==rate*6*width
+            # Read the top 16 bits of every eighth stereo frame.
+            def peak(data):
+                return max(abs(int.from_bytes(data[i:i+2],'little',signed=True))
+                           for i in range(width-2,len(data),width*16))
+            left=peak(audio)
+            right=peak(audio[width:])
+            assert min(left,right)>20 and max(left,right)<32767,(name,left,right)
+            assert peak(audio[-rate*width//4:])<8,name
+            print(name,left,right)
