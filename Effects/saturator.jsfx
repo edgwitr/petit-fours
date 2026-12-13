@@ -5,6 +5,7 @@ slider2:0<0,2,1{Silk,Ember,Edge}>-Curve
 slider3:100<0,100,1>-Compensation (%)
 slider4:50<0,100,1>-Mix (%)
 slider5:0<-24,12,0.1>-Output (dB)
+slider6:0<0,1,1{Chocolat,Whipped Cream}>-Theme
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right
@@ -95,7 +96,7 @@ peak = max(level, peak * decay);
 over = level >= 1 ? srate : max(0, over - 1);
 
 @gfx 500 350
-ui_begin(500,350,"SATURATOR","WAVESHAPER",1,0.61,0.44);
+ui_begin(500,350,"SATURATOR","WAVESHAPER",1,0.61,0.44,0.61176,0.21961,0.09412,6);
 ui_bank();
 ui_entry("Init");
   ui_param(6); ui_param(0); ui_param(100); ui_param(50);
@@ -134,7 +135,7 @@ loop(283,
   ui_last_y=ui_py; ui_i+=1;
 );
 ui_caption(348,78,"OUT  /  dBFS");
-over>0 ? gfx_set(1,0.33,0.25,1) : ui_ink();
+over>0 ? ui_warning() : ui_ink();
 peak<0.00001 ? strcpy(#ui_db,"-inf") : sprintf(#ui_db,"%.1f",20*log10(peak));
 ui_text(389,117,#ui_db,2,1);
 ui_knob(1,70,262,"Drive","%.1f dB",0,36,0.1,6,0);

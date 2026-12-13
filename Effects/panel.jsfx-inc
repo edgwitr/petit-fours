@@ -1,7 +1,11 @@
 // Shared drawing and input. Coordinates are logical pixels. No DSP memory.
 @init
-function ui_ink() (gfx_set(1,0.95,0.87,1););
-function ui_dim() (gfx_set(0.82,0.74,0.71,1););
+// Whipped Cream, then Chocolat. Keep color choices out of the audio path.
+function ui_pair(cr,cg,cb,dr,dg,db) (
+  ui_light ? gfx_set(cr,cg,cb,1) : gfx_set(dr,dg,db,1);
+);
+function ui_ink() (ui_pair(0.22353,0.1451,0.12549,1,0.95,0.87););
+function ui_dim() (ui_pair(0.41961,0.31765,0.27843,0.82,0.74,0.71););
 function ui_color() (gfx_set(ui_r,ui_g,ui_b,1););
 function ui_box(x,y,w,h) (gfx_rect(x*ui_s,y*ui_s,w*ui_s,h*ui_s););
 function ui_line(x,y,u,v) (gfx_line(x*ui_s,y*ui_s,u*ui_s,v*ui_s,1););
@@ -21,8 +25,10 @@ function ui_write(id,value,finish) local(mask) (
   sliderchange(mask);
   slider_automate(mask,finish);
 );
-function ui_begin(width,height,title,subtitle,r,g,b) (
-  ui_r=r; ui_g=g; ui_b=b;
+function ui_warning() (ui_light ? gfx_set(0.72,0.11,0.08,1) : gfx_set(1,0.35,0.25,1););
+function ui_orange() (ui_light ? gfx_set(0.66,0.29,0.05,1) : gfx_set(1,0.68,0.37,1););
+function ui_blue() (ui_light ? gfx_set(0.11,0.34,0.64,1) : gfx_set(0.45,0.71,1,1););
+function ui_begin(width,height,title,subtitle,r,g,b,lr,lg,lb,theme_id) local(hot) (
   ui_s=max(0.01,min(gfx_w/width,gfx_h/height));
   ui_x=mouse_x/ui_s; ui_y=mouse_y/ui_s;
   ui_down=mouse_cap&1;
@@ -40,18 +46,33 @@ function ui_begin(width,height,title,subtitle,r,g,b) (
     slider_automate(2^(ui_active-1),1);
     ui_active=0;
   );
+  // The last slider stores appearance separately from the factory bank.
+  hot=ui_hit(width-82,height-27,72,23);
+  ui_light=slider(theme_id)>=0.5;
+  hot && ui_click ? (
+    ui_light=!ui_light;
+    slider(theme_id)=ui_light;
+    sliderchange(2^(theme_id-1));
+    sliderchange(-1);
+    ui_click=0;
+  );
+  ui_light ? (ui_r=lr; ui_g=lg; ui_b=lb;) : (ui_r=r; ui_g=g; ui_b=b;);
   gfx_setfont(1,"Arial",max(8,14*ui_s));
   gfx_setfont(2,"Arial",max(9,22*ui_s),'b');
   gfx_setfont(3,"Arial",max(8,12*ui_s),'b');
-  gfx_set(0.108,0.083,0.094,1);
+  ui_pair(1.0,0.97255,0.92157,0.108,0.083,0.094);
   gfx_rect(0,0,gfx_w,gfx_h);
   ui_color(); ui_box(16,15,4,23);
   ui_ink(); ui_text(30,26,title,2,0);
   ui_dim(); ui_text(width-88,26,subtitle,3,1);
-  ui_text(width/2,height-15,"Drag    Shift: fine    Double / right click: reset",1,1);
+  ui_text(14,height-15,"Shift: fine    Double / right click: reset",1,0);
+  hot ? ui_color() : ui_pair(0.95,0.89,0.82,0.245,0.195,0.205);
+  ui_box(width-82,height-27,72,23);
+  hot ? ui_pair(1,1,1,0.1,0.08,0.09) : ui_color();
+  ui_light ? ui_text(width-46,height-15,"DARK",3,1) : ui_text(width-46,height-15,"LIGHT",3,1);
 );
 function ui_panel(x,y,w,h) (
-  gfx_set(0.17,0.135,0.145,1); ui_box(x,y,w,h);
+  ui_pair(1.0,0.99608,0.99216,0.17,0.135,0.145); ui_box(x,y,w,h);
 );
 function ui_caption(x,y,label) (
   ui_color(); ui_text(x,y,label,3,0);
@@ -72,9 +93,9 @@ function ui_choice(id,value,def,x,y,w,label) local(hot,selected) (
   hot && ui_click ? ui_write(id,ui_double(id,value) ? def : value,1);
   hot && ui_reset ? ui_write(id,def,1);
   selected=slider(id)==value;
-  selected ? ui_color() : hot ? gfx_set(0.25,0.31,0.38,1) : gfx_set(0.245,0.195,0.205,1);
+  selected ? ui_color() : hot ? ui_pair(0.91765,0.82353,0.7098,0.25,0.31,0.38) : ui_pair(0.94902,0.89412,0.81961,0.245,0.195,0.205);
   ui_box(x,y,w-2,30);
-  selected ? gfx_set(0.035,0.055,0.08,1) : ui_ink();
+  selected ? ui_pair(1.0,0.99608,0.99216,0.035,0.055,0.08) : ui_ink();
   ui_text(x+(w-2)/2,y+15,label,3,1);
 );
 function ui_knob(id,x,y,label,fmt,lo,hi,tick,def,lg)
@@ -108,13 +129,13 @@ local(v,n,hot,delta,angle,k,a,px,py,q) (
   k=0;
   loop(61,
     a=(0.75+1.5*k/60)*$pi;
-    k<=60*n ? ui_color() : gfx_set(0.36,0.285,0.29,1);
+    k<=60*n ? ui_color() : ui_pair(0.84706,0.77647,0.67843,0.36,0.285,0.29);
     gfx_circle((x+26*cos(a))*ui_s,(y+26*sin(a))*ui_s,1.7*ui_s,1,1);
     k+=1;
   );
-  gfx_set(0.085,0.063,0.07,1);
+  ui_pair(0.81176,0.73333,0.63922,0.085,0.063,0.07);
   gfx_circle(x*ui_s,(y+2)*ui_s,22*ui_s,1,1);
-  gfx_set(0.29,0.235,0.24,1);
+  ui_pair(0.96471,0.9098,0.83529,0.29,0.235,0.24);
   gfx_circle(x*ui_s,y*ui_s,21*ui_s,1,1);
   angle=(0.75+1.5*n)*$pi;
   px=cos(angle); py=sin(angle);
@@ -157,9 +178,9 @@ function ui_factory(width) local(x,hot) (
   );
   x=width/2-70;
   hot=ui_hit(x,4,140,42);
-  hot ? ui_color() : gfx_set(0.245,0.195,0.205,1);
+  hot ? ui_color() : ui_pair(0.94902,0.89412,0.81961,0.245,0.195,0.205);
   ui_box(x,4,140,42);
-  hot ? gfx_set(0.1,0.08,0.09,1) : ui_color();
+  hot ? ui_pair(1.0,0.99608,0.99216,0.1,0.08,0.09) : ui_color();
   ui_text(x+64,15,"FACTORY",3,1);
   ui_line(x+122,23,x+126,27); ui_line(x+126,27,x+130,23);
   !hot ? ui_ink();

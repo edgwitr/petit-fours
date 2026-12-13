@@ -7,6 +7,7 @@ slider4:0<0,1,1{Normal,Inverted}>-Left polarity
 slider5:0<0,1,1{Normal,Inverted}>-Right polarity
 slider6:0<0,1,1{Normal,Swapped}>-Channels
 slider7:0<0,1,1{On,Muted}>-Output
+slider8:0<0,1,1{Chocolat,Whipped Cream}>-Theme
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right
@@ -62,7 +63,7 @@ power_r += avg * (spl1 * spl1 - power_r);
 cross_lr += avg * (spl0 * spl1 - cross_lr);
 
 @gfx 520 362
-ui_begin(520,362,"UTILITY","STEREO TOOLS",1,0.89,0.69);
+ui_begin(520,362,"UTILITY","STEREO TOOLS",1,0.89,0.69,0.44706,0.28235,0.13333,8);
 ui_bank();
 ui_entry("Init");
   ui_param(0); ui_param(100); ui_param(0); ui_param(0);
@@ -94,11 +95,11 @@ ui_panel(14,49,492,121);
 ui_knob(1,74,108,"Gain","%.1f dB",-60,12,0.1,0,0);
 ui_knob(2,180,108,"Width","%.0f %%",0,200,1,100,0);
 ui_caption(258,70,"PEAK  /  dBFS");
-over_l>0 ? gfx_set(1,0.35,0.25,1) : ui_ink();
+over_l>0 ? ui_warning() : ui_ink();
 peak_l<0.00001 ? strcpy(#ui_db,"-inf") : sprintf(#ui_db,"%.1f",20*log10(peak_l));
 ui_text(262,101,"L",3,0);
 ui_text(320,101,#ui_db,2,1);
-over_r>0 ? gfx_set(1,0.35,0.25,1) : ui_ink();
+over_r>0 ? ui_warning() : ui_ink();
 peak_r<0.00001 ? strcpy(#ui_db,"-inf") : sprintf(#ui_db,"%.1f",20*log10(peak_r));
 ui_text(377,101,"R",3,0);
 ui_text(435,101,#ui_db,2,1);
@@ -106,7 +107,7 @@ ui_dim(); ui_text(258,141,"Correlation",1,0);
 ui_den=sqrt(power_l*power_r);
 ui_den>0.0000000001 ? (
   ui_corr=min(1,max(-1,cross_lr/ui_den));
-  ui_corr<0 ? gfx_set(1,0.53,0.3,1) : ui_color();
+  ui_corr<0 ? ui_orange() : ui_color();
   sprintf(#ui_corr,"%.2f",ui_corr);
 ) : strcpy(#ui_corr,"--");
 ui_text(430,141,#ui_corr,1,1);

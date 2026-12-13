@@ -1,5 +1,6 @@
 desc:Petit Fours - Stereo trim
 slider1:0<-36,0,0.1>-Gain (dB)
+slider2:0<0,1,1{Chocolat,Whipped Cream}>-Theme
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right
@@ -20,7 +21,7 @@ spl0 *= gain;
 spl1 *= gain;
 
 @gfx 360 210
-ui_begin(360,210,"TRIM","STEREO GAIN",1,0.89,0.69);
+ui_begin(360,210,"TRIM","STEREO GAIN",1,0.89,0.69,0.44706,0.28235,0.13333,2);
 ui_bank();
 ui_entry("Init");
   ui_param(0);

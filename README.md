@@ -32,6 +32,10 @@ FX ブラウザを更新し、Petit Fours で検索する。
 
 ## 共通パネル
 
+右下の LIGHT で [Whipped Cream](Examples/SproutCream.svg)、DARK で [Chocolat](Examples/SproutPanel.svg) に切り替える。
+初期値は Chocolat。テーマは FX ごとにプロジェクトに保存され、FACTORY や Init では変わらない。
+更新前から開いている FX は再読み込みする。
+
 [Sprout の配置プレビュー](Examples/SproutPanel.svg) は初期値での模式図。全 10 個の JSFX が
 [panel.jsfx-inc](Effects/panel.jsfx-inc) を読み込む。手動でコピーするときも同じフォルダに置く。
 更新前から開いている FX は再読み込みする。

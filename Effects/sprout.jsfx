@@ -13,6 +13,7 @@ slider10:280<10,6000,1:log>-Release (ms)
 slider11:-12<-48,0,0.1>-Level (dB)
 slider12:5<0.5,12,0.1>-Vibrato rate (Hz)
 slider13:30<0,100,1>-Wheel depth (cents)
+slider14:0<0,1,1{Chocolat,Whipped Cream}>-Theme
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
@@ -209,7 +210,7 @@ spl0 = sum_l * volume * 0.45;
 spl1 = sum_r * volume * 0.45;
 
 @gfx 720 492
-ui_begin(720,492,"SPROUT","POLY SYNTH",0.72,0.88,0.56);
+ui_begin(720,492,"SPROUT","POLY SYNTH",0.72,0.88,0.56,0.27059,0.39608,0.1451,14);
 ui_bank();
 ui_entry("Init");
   ui_param(0); ui_param(7); ui_param(18); ui_param(1800);
@@ -300,7 +301,7 @@ loop(8,
   ui_p=16*ui_i; ui_cx=125+ui_i*78;
   ui_panel(ui_cx-29,420,58,30);
   ui_p[0] ? (
-    ui_p[0]==4 ? gfx_set(0.45,0.71,1,1) : ui_color();
+    ui_p[0]==4 ? ui_blue() : ui_color();
     gfx_circle((ui_cx-15)*ui_s,435*ui_s,(2+5*ui_p[5])*ui_s,1,1);
     sprintf(#ui_note,"%d",ui_p[1]); ui_text(ui_cx+8,435,#ui_note,3,1);
   );

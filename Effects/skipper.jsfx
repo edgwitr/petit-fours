@@ -5,6 +5,7 @@ slider2:42<0,92,1>-Feedback (%)
 slider3:4200<300,16000,1:log>-Tone (Hz)
 slider4:100<0,100,1>-Ping-pong (%)
 slider5:24<0,100,1>-Mix (%)
+slider6:0<0,1,1{Chocolat,Whipped Cream}>-Theme
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right
@@ -72,7 +73,7 @@ spl0 += wet*(lp_l-spl0);
 spl1 += wet*(lp_r-spl1);
 
 @gfx 540 338
-ui_begin(540,338,"SKIPPER","PING-PONG DELAY",0.58,0.83,1);
+ui_begin(540,338,"SKIPPER","PING-PONG DELAY",0.58,0.83,1,0.09412,0.3451,0.51765,6);
 ui_bank();
 ui_entry("Init");
   ui_param(3); ui_param(42); ui_param(4200); ui_param(100);
@@ -106,11 +107,11 @@ sprintf(#ui_time,"%.1f ms",1000*target/srate);
 ui_ink(); ui_text(72,101,#ui_time,1,1);
 sprintf(#ui_bpm,"%.1f BPM",tempo); ui_text(72,125,#ui_bpm,3,1);
 ui_color(); ui_text(140,78,"L",3,1);
-gfx_set(1,0.68,0.37,1); ui_text(140,120,"R",3,1);
+ui_orange(); ui_text(140,120,"R",3,1);
 ui_l=1; ui_rpt=1-ping; ui_i=0;
 loop(8,
   ui_color(); gfx_circle((174+45*ui_i)*ui_s,78*ui_s,15*sqrt(ui_l)*ui_s,1,1);
-  gfx_set(1,0.68,0.37,1); gfx_circle((174+45*ui_i)*ui_s,120*ui_s,15*sqrt(ui_rpt)*ui_s,1,1);
+  ui_orange(); gfx_circle((174+45*ui_i)*ui_s,120*ui_s,15*sqrt(ui_rpt)*ui_s,1,1);
   ui_swap=ping*(ui_rpt-ui_l);
   ui_l=fb*(ui_l+ui_swap); ui_rpt=fb*(ui_rpt-ui_swap);
   ui_i+=1;

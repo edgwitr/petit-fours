@@ -3,6 +3,7 @@ tags: bitcrusher stereo
 slider1:7<3,16,1>-Bits
 slider2:6400<500,48000,1:log>-Sample rate (Hz)
 slider3:65<0,100,1>-Mix (%)
+slider4:0<0,1,1{Chocolat,Whipped Cream}>-Theme
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right
@@ -41,7 +42,7 @@ spl0 += wet*(hold_l-spl0);
 spl1 += wet*(hold_r-spl1);
 
 @gfx 480 310
-ui_begin(480,310,"CRUMB","BIT CRUSHER",1,0.78,0.51);
+ui_begin(480,310,"CRUMB","BIT CRUSHER",1,0.78,0.51,0.52157,0.27843,0.07451,4);
 ui_bank();
 ui_entry("Init");
   ui_param(7); ui_param(6400); ui_param(65);

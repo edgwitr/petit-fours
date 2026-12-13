@@ -4,6 +4,7 @@ slider1:24<0,150,1>-Pre-delay (ms)
 slider2:3.2<0.2,12,0.1>-Decay (s)
 slider3:5600<600,16000,1:log>-Damping (Hz)
 slider4:28<0,100,1>-Mix (%)
+slider5:0<0,1,1{Chocolat,Whipped Cream}>-Theme
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right
@@ -121,7 +122,7 @@ pos += 1;
 pos -= stride*(pos>=stride);
 
 @gfx 480 310
-ui_begin(480,310,"HALO","STEREO REVERB",0.83,0.73,1);
+ui_begin(480,310,"HALO","STEREO REVERB",0.83,0.73,1,0.43922,0.26275,0.57255,5);
 ui_bank();
 ui_entry("Init");
   ui_param(24); ui_param(3.2); ui_param(5600); ui_param(28);
