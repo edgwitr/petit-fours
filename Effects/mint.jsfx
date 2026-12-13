@@ -301,7 +301,10 @@ file_avail(0)<0 ? (
   memset(131584,0,160);
   file_avail(0)>0 ? (
     file_var(0,fmt_version);
-    fmt_version==1 && file_avail(0)>=160 ? file_mem(0,131584,160);
+    // Stream availability may be boolean. Check the actual read count.
+    fmt_version==1 ? (
+      file_mem(0,131584,160)!=160 ? memset(131584,0,160);
+    );
   );
 );
 
