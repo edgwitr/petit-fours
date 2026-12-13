@@ -258,6 +258,26 @@ function mint_depth(j,x,y) local(cell,v,hot,delta) (
   v ? ui_text(x,y+7,#mint_amt,3,1) : ui_text(x,y+7,"--",3,1);
   ui_box(x+min(0,v*0.36),y+20,max(1,abs(v)*0.36),2);
 );
+// Derive labels from the actual links, including after project recall.
+function mint_macro_label(i,n) local(base,j) (
+  base=grid+80+i*10;
+  sprintf(#mint_macro,"Macro %d",i+1);
+  n==1 ? (
+    j=0; loop(10,
+      base[j] ? (
+        mint_target_label(j);
+        j==1 ? strcpy(#mint_label,"Reso");
+        j==9 && base[j]<0 ? strcpy(#mint_label,"Fade");
+        sprintf(#mint_macro,"%d %s",i+1,#mint_label);
+      );
+      j+=1;
+    );
+  ) : n==2 ? (
+    base[0] && base[1] ? sprintf(#mint_macro,"%d Tone",i+1);
+    base[4]*base[5]<0 ? sprintf(#mint_macro,"%d Blend",i+1);
+    base[6]<0 && base[7]>0 ? sprintf(#mint_macro,"%d Width",i+1);
+  );
+);
 function mint_grid() local(i,x,row,hot,j,n) (
   hot=ui_hit(407,561,82,27);
   hot && ui_click ? (ui_arm=!ui_arm; ui_click=0;);
@@ -276,7 +296,7 @@ function mint_grid() local(i,x,row,hot,j,n) (
     row==ui_selected || hot ? ui_color() : ui_dim();
     row==ui_selected ? ui_box(x-40,697,80,2);
     ui_page==2 ? (
-      sprintf(#mint_macro,"Macro %d",i+1);
+      mint_macro_label(i,n);
       ui_knob(41+i,x,642,#mint_macro,"%.1f %%",0,100,0.1,0,0);
     ) : (
       mint_source_label(i+1);
@@ -391,8 +411,8 @@ ui_pick>0 ? (
   ui_i=41; loop(8,slider(ui_i)=0; ui_i+=1;);
   sliderchange(2^48-2^40);
 );
-ui_custom=0;
-ui_i=0; loop(160,grid[ui_i]!=0 ? ui_custom=1; ui_i+=1;);
+ui_links=ui_custom=0;
+ui_i=0; loop(160,grid[ui_i]!=0 ? ui_links+=1; ui_i+=1;);
 ui_i=41; loop(8,slider(ui_i)!=0 ? ui_custom=1; ui_i+=1;);
 mint_presets();
 ui_factory(900);

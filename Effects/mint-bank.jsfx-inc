@@ -15,6 +15,28 @@ function mint_motion_params(v0,v1,v2) (
 function mint_route_params(v0,v1,v2) (
   ui_param(v0); ui_param(v1); ui_param(v2);
 );
+// Offsets from Macro 1. Count links too, so extra user routes never
+// match the factory map. Loading a legacy project never writes its grid.
+function mint_link(offset,depth) local(cell) (
+  cell=grid+80+offset;
+  ui_pick==ui_entry_id ? cell[0]=depth;
+  cell[0]!=depth ? ui_matches=0;
+);
+function mint_perform(tone,reso,a,b,width) (
+  ui_pick==ui_entry_id || ui_matches ? (
+    mint_link(0,tone);
+    width ? (
+      mint_link(1,reso);
+      mint_link(14,a); mint_link(15,b);
+      mint_link(26,-width); mint_link(27,width);
+    ) : (
+      // Noise-only patches have neither oscillator balance nor stereo pan.
+      mint_link(11,reso); mint_link(28,a);
+    );
+    mint_link(39,-100);
+    ui_pick!=ui_entry_id && ui_links!=(width ? 7 : 4) ? ui_matches=0;
+  );
+);
 function mint_presets() (
   ui_entry("Init");
     mint_osc_params(3,0,72,-18,1,9);
@@ -27,6 +49,7 @@ function mint_presets() (
     mint_route_params(0,0,0);
     mint_route_params(0,0,0);
     mint_route_params(0,0,0);
+    ui_links ? ui_matches=0;
   ui_end_entry();
   ui_entry("Pad - Peppermint");
     mint_osc_params(3,0,60,-35,3,14);
@@ -39,6 +62,7 @@ function mint_presets() (
     mint_route_params(1,6,44);
     mint_route_params(1,7,-44);
     mint_route_params(6,0,36);
+    mint_perform(56,12,-36,28,54);
   ui_end_entry();
   ui_entry("Pad - Glacier");
     mint_osc_params(1,0,74,-26,2,7);
@@ -51,6 +75,7 @@ function mint_presets() (
     mint_route_params(7,7,68);
     mint_route_params(1,5,18);
     mint_route_params(5,1,20);
+    mint_perform(42,-18,-41,31,61);
   ui_end_entry();
   ui_entry("Pad - Linen");
     mint_osc_params(2,0,72,-22,3,8);
@@ -63,6 +88,7 @@ function mint_presets() (
     mint_route_params(2,7,34);
     mint_route_params(3,0,-38);
     mint_route_params(0,0,0);
+    mint_perform(-52,18,-38,34,55);
   ui_end_entry();
   ui_entry("Pad - Lanterns");
     mint_osc_params(4,0,44,-20,2,8);
@@ -75,6 +101,7 @@ function mint_presets() (
     mint_route_params(1,5,20);
     mint_route_params(3,0,42);
     mint_route_params(0,0,0);
+    mint_perform(70,10,-24,34,60);
   ui_end_entry();
   ui_entry("Pad - Haze");
     mint_osc_params(3,0,60,-38,3,21);
@@ -87,6 +114,7 @@ function mint_presets() (
     mint_route_params(2,1,17);
     mint_route_params(7,8,9);
     mint_route_params(6,0,40);
+    mint_perform(39,-10,-46,28,48);
   ui_end_entry();
   ui_entry("Bass - Cocoa");
     mint_osc_params(3,0,68,-6,2,4);
@@ -99,6 +127,7 @@ function mint_presets() (
     mint_route_params(5,0,13);
     mint_route_params(0,0,0);
     mint_route_params(0,0,0);
+    mint_perform(72,16,22,-52,28);
   ui_end_entry();
   ui_entry("Bass - Rubber");
     mint_osc_params(4,0,58,0,1,0);
@@ -111,6 +140,7 @@ function mint_presets() (
     mint_route_params(6,1,25);
     mint_route_params(0,0,0);
     mint_route_params(0,0,0);
+    mint_perform(58,-32,30,-45,24);
   ui_end_entry();
   ui_entry("Bass - Sub");
     mint_osc_params(1,-12,85,0,1,0);
@@ -123,6 +153,7 @@ function mint_presets() (
     mint_route_params(5,5,17);
     mint_route_params(0,0,0);
     mint_route_params(0,0,0);
+    mint_perform(-45,14,-22,48,18);
   ui_end_entry();
   ui_entry("Bass - Bark");
     mint_osc_params(3,0,72,-9,3,6);
@@ -135,6 +166,7 @@ function mint_presets() (
     mint_route_params(3,8,16);
     mint_route_params(6,0,33);
     mint_route_params(0,0,0);
+    mint_perform(60,14,-39,30,33);
   ui_end_entry();
   ui_entry("Bass - Night Bus");
     mint_osc_params(3,-12,66,0,2,5);
@@ -147,6 +179,7 @@ function mint_presets() (
     mint_route_params(1,1,16);
     mint_route_params(6,5,30);
     mint_route_params(0,0,0);
+    mint_perform(67,-24,-45,35,29);
   ui_end_entry();
   ui_entry("Keys - Creme");
     mint_osc_params(2,0,76,-15,2,5);
@@ -159,6 +192,7 @@ function mint_presets() (
     mint_route_params(5,0,28);
     mint_route_params(7,6,16);
     mint_route_params(0,0,0);
+    mint_perform(-56,11,-42,38,56);
   ui_end_entry();
   ui_entry("Keys - Tines");
     mint_osc_params(1,0,85,0,1,0);
@@ -171,6 +205,7 @@ function mint_presets() (
     mint_route_params(5,5,15);
     mint_route_params(1,6,13);
     mint_route_params(0,0,0);
+    mint_perform(-62,15,-29,44,54);
   ui_end_entry();
   ui_entry("Keys - Felt");
     mint_osc_params(2,0,80,-15,2,4);
@@ -183,6 +218,7 @@ function mint_presets() (
     mint_route_params(5,0,28);
     mint_route_params(3,8,5);
     mint_route_params(0,0,0);
+    mint_perform(48,18,-34,45,52);
   ui_end_entry();
   ui_entry("Keys - Reed");
     mint_osc_params(4,0,42,-16,1,0);
@@ -195,6 +231,7 @@ function mint_presets() (
     mint_route_params(1,2,1);
     mint_route_params(6,0,44);
     mint_route_params(0,0,0);
+    mint_perform(54,-12,29,-38,53);
   ui_end_entry();
   ui_entry("Keys - Organ");
     mint_osc_params(1,0,77,-10,1,0);
@@ -207,6 +244,7 @@ function mint_presets() (
     mint_route_params(1,7,-34);
     mint_route_params(6,5,27);
     mint_route_params(0,0,0);
+    mint_perform(-68,18,-48,34,62);
   ui_end_entry();
   ui_entry("Pluck - Lime");
     mint_osc_params(3,0,75,-22,2,8);
@@ -219,6 +257,7 @@ function mint_presets() (
     mint_route_params(7,6,41);
     mint_route_params(0,0,0);
     mint_route_params(0,0,0);
+    mint_perform(69,-16,-41,40,60);
   ui_end_entry();
   ui_entry("Pluck - Bell");
     mint_osc_params(1,0,80,-8,1,0);
@@ -231,6 +270,7 @@ function mint_presets() (
     mint_route_params(7,7,46);
     mint_route_params(0,0,0);
     mint_route_params(0,0,0);
+    mint_perform(-75,19,-32,39,65);
   ui_end_entry();
   ui_entry("Pluck - Droplet");
     mint_osc_params(2,0,77,0,1,0);
@@ -243,6 +283,7 @@ function mint_presets() (
     mint_route_params(3,3,95);
     mint_route_params(7,6,50);
     mint_route_params(0,0,0);
+    mint_perform(48,-39,-37,37,68);
   ui_end_entry();
   ui_entry("Pluck - Koto");
     mint_osc_params(3,0,72,-20,2,5);
@@ -255,6 +296,7 @@ function mint_presets() (
     mint_route_params(3,2,4);
     mint_route_params(5,1,18);
     mint_route_params(0,0,0);
+    mint_perform(58,20,-48,42,62);
   ui_end_entry();
   ui_entry("Pluck - Ice");
     mint_osc_params(4,12,38,-40,1,0);
@@ -267,6 +309,7 @@ function mint_presets() (
     mint_route_params(7,7,48);
     mint_route_params(8,0,85);
     mint_route_params(0,0,0);
+    mint_perform(-38,-25,30,-38,47);
   ui_end_entry();
   ui_entry("Lead - Neon");
     mint_osc_params(3,0,71,-16,3,12);
@@ -279,6 +322,7 @@ function mint_presets() (
     mint_route_params(1,3,2);
     mint_route_params(6,0,33);
     mint_route_params(0,0,0);
+    mint_perform(43,20,-39,35,55);
   ui_end_entry();
   ui_entry("Lead - Flute");
     mint_osc_params(1,0,83,0,1,0);
@@ -291,6 +335,7 @@ function mint_presets() (
     mint_route_params(1,2,1);
     mint_route_params(6,5,25);
     mint_route_params(0,0,0);
+    mint_perform(-46,22,-38,46,58);
   ui_end_entry();
   ui_entry("Lead - Brass");
     mint_osc_params(3,0,68,-18,3,7);
@@ -303,6 +348,7 @@ function mint_presets() (
     mint_route_params(5,0,19);
     mint_route_params(6,1,30);
     mint_route_params(0,0,0);
+    mint_perform(68,12,-40,33,49);
   ui_end_entry();
   ui_entry("Lead - Arcade");
     mint_osc_params(4,0,57,0,1,0);
@@ -315,6 +361,7 @@ function mint_presets() (
     mint_route_params(6,3,100);
     mint_route_params(0,0,0);
     mint_route_params(0,0,0);
+    mint_perform(-61,22,-31,43,66);
   ui_end_entry();
   ui_entry("Lead - Ribbon");
     mint_osc_params(2,0,72,-15,3,11);
@@ -327,6 +374,7 @@ function mint_presets() (
     mint_route_params(1,6,27);
     mint_route_params(2,7,-27);
     mint_route_params(0,0,0);
+    mint_perform(47,-14,-46,42,58);
   ui_end_entry();
   ui_entry("FX - Rain");
     mint_osc_params(0,0,0,0,1,0);
@@ -339,6 +387,7 @@ function mint_presets() (
     mint_route_params(7,0,30);
     mint_route_params(2,8,20);
     mint_route_params(0,0,0);
+    mint_perform(-54,-48,-52,0,0);
   ui_end_entry();
   ui_entry("FX - Steam");
     mint_osc_params(0,0,0,0,1,0);
@@ -351,6 +400,7 @@ function mint_presets() (
     mint_route_params(1,8,12);
     mint_route_params(0,0,0);
     mint_route_params(0,0,0);
+    mint_perform(64,42,-61,0,0);
   ui_end_entry();
   ui_entry("FX - Radar");
     mint_osc_params(1,12,82,0,1,0);
@@ -363,6 +413,7 @@ function mint_presets() (
     mint_route_params(1,6,85);
     mint_route_params(3,2,-70);
     mint_route_params(0,0,0);
+    mint_perform(-72,24,-44,52,65);
   ui_end_entry();
   ui_entry("FX - Drift");
     mint_osc_params(3,0,46,-40,3,24);
@@ -375,6 +426,7 @@ function mint_presets() (
     mint_route_params(2,3,15);
     mint_route_params(7,2,9);
     mint_route_params(3,8,25);
+    mint_perform(39,-50,-33,37,49);
   ui_end_entry();
   ui_entry("FX - Spark");
     mint_osc_params(2,12,70,-18,2,8);
@@ -387,5 +439,6 @@ function mint_presets() (
     mint_route_params(3,3,-85);
     mint_route_params(7,6,75);
     mint_route_params(1,0,26);
+    mint_perform(-53,-27,-36,42,54);
   ui_end_entry();
 );

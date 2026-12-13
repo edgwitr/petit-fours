@@ -1,5 +1,8 @@
 """Validate the Mint bank and build a self-contained MIDI demo with --demo."""
 from pathlib import Path
+import base64
+import struct
+import textwrap
 import re
 import sys
 root = Path(__file__).resolve().parents[1]
@@ -17,6 +20,37 @@ assert "grid=131584;" in s
 assert "write_at < 131584" in (fx/'midi.jsfx-inc').read_text()
 assert s.count('file_mem(0,131584,160)') == 2
 patches = {}
+maps = {}
+def performance(name, body, values):
+    grid = [0]*160
+    recipe = re.findall(r'mint_perform\(([^)]+)\)',body)
+    if name == 'Init':
+        assert not recipe
+        return grid
+    assert len(recipe)==1, name
+    tone,reso,a,b,width = map(int,recipe[0].split(','))
+    grid[80] = tone
+    grid[119] = -100
+    if values[0] == values[6] == '0':
+        assert width == b == 0 and 0 < int(values[26])+a < 100
+        grid[91],grid[108] = reso,a
+    else:
+        assert width > 0 and a*b < 0
+        assert 0 < int(values[2])+a <= 100 and 0 < int(values[8])+b <= 100
+        assert -100 <= int(values[3])-width < int(values[9])+width <= 100
+        grid[81],grid[94],grid[95],grid[106],grid[107] = reso,a,b,-width,width
+    assert all(-100 <= x <= 100 for x in grid)
+    assert all(any(grid[i:i+10]) for i in range(80,120,10))
+    assert not any(grid[120:])
+    return grid
+
+def serialized(name):
+    # REAPER 7.35 stores the version and 160 float32 depths as base64.
+    payload = struct.pack('<161f',1,*maps[name])
+    lines = textwrap.wrap(base64.b64encode(payload).decode(),128)
+    return '      <JS_SER\n'+''.join('        '+x+'\n' for x in lines)+'      >'
+
+
 for name,body in re.findall(r'ui_entry\("([^"]+)"\);(.*?)ui_end_entry',bank,re.S):
     rows = re.findall(r'mint_(\w+)_params\(([^)]+)\)',body)
     assert [k for k,v in rows] == ['osc','osc','filter','env','env','motion']+['route']*4
@@ -27,6 +61,7 @@ for name,body in re.findall(r'ui_entry\("([^"]+)"\);(.*?)ui_end_entry',bank,re.S
         tick=(float(v)-float(lo))/float(inc)
         assert abs(tick-round(tick))<1e-6,(name,i,v)
     assert name not in patches and values not in patches.values()
+    maps[name]=performance(name,body,values)
     patches[name]=values
 assert patches['Init']==[p[1] for p in params[:39]]
 assert len(patches)==31
@@ -36,11 +71,12 @@ def project():
     assert len(tracks)==3
     for i,(track,name) in enumerate(zip(tracks,songs)):
         track=re.sub('NAME "[^"]+"',f'NAME "0{i+1}  {name}"',track)
-        state=' '.join(patches[name]+['0']+['-']*24)
+        state=' '.join(patches[name]+['0']*9+['-']*16)
         track=track[:track.index('      BYPASS')]+f'''      BYPASS 0 0 0
       <JS "dotfiles/mint.jsfx" ""
         {state}
       >
+{serialized(name)}
       WAK 0 0
     >
 '''+track[track.index('    <ITEM'):]

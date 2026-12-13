@@ -38,6 +38,23 @@ Velocity や Wheel で音を絞る場合は負の値を使う。
 | 変調元 | LFO A、LFO B、Mod ADSR、Amp ADSR、Velocity、Wheel、打鍵ごとの Random、中央 C 基準の Key |
 | 変調先 | Cutoff、Resonance、各発振器の Tune・Level・Pan、Noise、Volume |
 
+### Factory の Macro を弾く
+
+Mint Garden の最初のトラックで MACROS を開き、和音を伸ばしながら 1 Tone をゆっくり上げる。
+Peppermint のフィルターが開いたところで 2 Blend を上げると、上のオクターブの三角波が前に出る。
+最後に 3 Width で左右を広げ、4 Fade を上げ切ると音が消える。
+
+| Macro | 通常の音色 | Rain / Steam |
+| --- | --- | --- |
+| 1 | Tone でカットオフと共鳴を連動。音色によって明るくも暗くもなる | Cutoff で帯域を移動 |
+| 2 | Blend で A と B の音量を逆方向に動かす | Reso で共鳴を調整 |
+| 3 | Width で A を左、B を右に広げる | Noise でノイズを絞る |
+| 4 | Fade で消音まで絞る | 同左 |
+
+30 音色とも初期値はすべて 0%。5〜8 は自由に割り当てられる。Init は 8 個すべて空。
+以前のプロジェクトには割り当てを自動で追加しない。旧音色が Custom と表示される場合は、
+必要な編集を保存してから FACTORY で同じ音色を選び直すと新しい割り当てが入る。
+
 ### Macro で音色をまとめて動かす
 
 1. FACTORY の Init から始め、下部の MACROS を開いて Macro 1 をクリックする。
