@@ -121,31 +121,27 @@ pos += 1;
 pos -= stride*(pos>=stride);
 
 @gfx 480 310
-ui_begin(480,310,"HALO","STEREO REVERB",0.81,0.68,1);
-// Factory patches follow the slider declaration order.
-ui_pick = ui_factory(480,"Init|Drum Booth|Velvet Room|Silver Plate|Long Chapel|Midnight Send");
-ui_pick > 0 ? (
-  ui_pick == 1 ? ( // Init
-    slider1 = 24; slider2 = 3.2; slider3 = 5600; slider4 = 28;
-  );
-  ui_pick == 2 ? ( // Drum Booth
-    slider1 = 2; slider2 = 0.4; slider3 = 8700; slider4 = 13;
-  );
-  ui_pick == 3 ? ( // Velvet Room
-    slider1 = 9; slider2 = 1.1; slider3 = 3200; slider4 = 20;
-  );
-  ui_pick == 4 ? ( // Silver Plate
-    slider1 = 38; slider2 = 2.4; slider3 = 11300; slider4 = 26;
-  );
-  ui_pick == 5 ? ( // Long Chapel
-    slider1 = 48; slider2 = 6.5; slider3 = 4200; slider4 = 32;
-  );
-  ui_pick == 6 ? ( // Midnight Send
-    slider1 = 65; slider2 = 9; slider3 = 2400; slider4 = 100;
-  );
-  sliderchange(15);
-  sliderchange(-1);
-);
+ui_begin(480,310,"HALO","STEREO REVERB",0.83,0.73,1);
+ui_bank();
+ui_entry("Init");
+  ui_param(24); ui_param(3.2); ui_param(5600); ui_param(28);
+ui_end_entry();
+ui_entry("Drum Booth");
+  ui_param(2); ui_param(0.4); ui_param(8700); ui_param(13);
+ui_end_entry();
+ui_entry("Velvet Room");
+  ui_param(9); ui_param(1.1); ui_param(3200); ui_param(20);
+ui_end_entry();
+ui_entry("Silver Plate");
+  ui_param(38); ui_param(2.4); ui_param(11300); ui_param(26);
+ui_end_entry();
+ui_entry("Long Chapel");
+  ui_param(48); ui_param(6.5); ui_param(4200); ui_param(32);
+ui_end_entry();
+ui_entry("Midnight Send");
+  ui_param(65); ui_param(9); ui_param(2400); ui_param(100);
+ui_end_entry();
+ui_factory(480);
 
 ui_panel(14,49,452,105);
 ui_caption(27,67,"DECAY   /   -60 dB");

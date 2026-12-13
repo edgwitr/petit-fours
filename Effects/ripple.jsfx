@@ -57,28 +57,24 @@ pos += 1;
 pos -= size*(pos>=size);
 
 @gfx 480 310
-ui_begin(480,310,"RIPPLE","STEREO CHORUS",0.34,0.89,0.73);
-// Factory patches follow the slider declaration order.
-ui_pick = ui_factory(480,"Init|Silk Doubler|Sea Glass|Worn Cassette|Deep Water");
-ui_pick > 0 ? (
-  ui_pick == 1 ? ( // Init
-    slider1 = 0.42; slider2 = 3.5; slider3 = 45;
-  );
-  ui_pick == 2 ? ( // Silk Doubler
-    slider1 = 0.18; slider2 = 1.2; slider3 = 32;
-  );
-  ui_pick == 3 ? ( // Sea Glass
-    slider1 = 0.55; slider2 = 4.2; slider3 = 48;
-  );
-  ui_pick == 4 ? ( // Worn Cassette
-    slider1 = 0.73; slider2 = 1.7; slider3 = 100;
-  );
-  ui_pick == 5 ? ( // Deep Water
-    slider1 = 1.2; slider2 = 6.8; slider3 = 42;
-  );
-  sliderchange(7);
-  sliderchange(-1);
-);
+ui_begin(480,310,"RIPPLE","STEREO CHORUS",0.56,0.89,0.79);
+ui_bank();
+ui_entry("Init");
+  ui_param(0.42); ui_param(3.5); ui_param(45);
+ui_end_entry();
+ui_entry("Silk Doubler");
+  ui_param(0.18); ui_param(1.2); ui_param(32);
+ui_end_entry();
+ui_entry("Sea Glass");
+  ui_param(0.55); ui_param(4.2); ui_param(48);
+ui_end_entry();
+ui_entry("Worn Cassette");
+  ui_param(0.73); ui_param(1.7); ui_param(100);
+ui_end_entry();
+ui_entry("Deep Water");
+  ui_param(1.2); ui_param(6.8); ui_param(42);
+ui_end_entry();
+ui_factory(480);
 
 ui_panel(14,49,452,105);
 ui_caption(28,67,"DELAY MODULATION");

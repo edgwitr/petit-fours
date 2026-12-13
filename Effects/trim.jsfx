@@ -20,28 +20,24 @@ spl0 *= gain;
 spl1 *= gain;
 
 @gfx 360 210
-ui_begin(360,210,"TRIM","STEREO GAIN",0.34,0.89,0.73);
-// Factory patches follow the slider declaration order.
-ui_pick = ui_factory(360,"Init|Soft Trim|Half Level|Headroom|Quiet Check");
-ui_pick > 0 ? (
-  ui_pick == 1 ? ( // Init
-    slider1 = 0;
-  );
-  ui_pick == 2 ? ( // Soft Trim
-    slider1 = -3;
-  );
-  ui_pick == 3 ? ( // Half Level
-    slider1 = -6;
-  );
-  ui_pick == 4 ? ( // Headroom
-    slider1 = -12;
-  );
-  ui_pick == 5 ? ( // Quiet Check
-    slider1 = -24;
-  );
-  sliderchange(1);
-  sliderchange(-1);
-);
+ui_begin(360,210,"TRIM","STEREO GAIN",1,0.89,0.69);
+ui_bank();
+ui_entry("Init");
+  ui_param(0);
+ui_end_entry();
+ui_entry("Soft Trim");
+  ui_param(-3);
+ui_end_entry();
+ui_entry("Half Level");
+  ui_param(-6);
+ui_end_entry();
+ui_entry("Headroom");
+  ui_param(-12);
+ui_end_entry();
+ui_entry("Quiet Check");
+  ui_param(-24);
+ui_end_entry();
+ui_factory(360);
 
 ui_panel(14,50,332,124);
 ui_knob(1,83,111,"Gain","%.1f dB",-36,0,0.1,0,0);

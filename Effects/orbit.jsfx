@@ -42,28 +42,24 @@ spl0 *= 1-depth*0.5*(1+x*sqrt((1+shape*shape)/(1+shape*shape*x*x)));
 spl1 *= 1-depth*0.5*(1+y*sqrt((1+shape*shape)/(1+shape*shape*y*y)));
 
 @gfx 480 310
-ui_begin(480,310,"ORBIT","AUTO PAN",1,0.68,0.37);
-// Factory patches follow the slider declaration order.
-ui_pick = ui_factory(480,"Init|Slow Drift|Eighth Pulse|Hard Switch|Soft Shuffle");
-ui_pick > 0 ? (
-  ui_pick == 1 ? ( // Init
-    slider1 = 85; slider2 = 180; slider3 = 2; slider4 = 2;
-  );
-  ui_pick == 2 ? ( // Slow Drift
-    slider1 = 55; slider2 = 180; slider3 = 1; slider4 = 8;
-  );
-  ui_pick == 3 ? ( // Eighth Pulse
-    slider1 = 80; slider2 = 0; slider3 = 1; slider4 = 0.5;
-  );
-  ui_pick == 4 ? ( // Hard Switch
-    slider1 = 100; slider2 = 180; slider3 = 10; slider4 = 1;
-  );
-  ui_pick == 5 ? ( // Soft Shuffle
-    slider1 = 65; slider2 = 90; slider3 = 3; slider4 = 1.5;
-  );
-  sliderchange(15);
-  sliderchange(-1);
-);
+ui_begin(480,310,"ORBIT","AUTO PAN",1,0.58,0.68);
+ui_bank();
+ui_entry("Init");
+  ui_param(85); ui_param(180); ui_param(2); ui_param(2);
+ui_end_entry();
+ui_entry("Slow Drift");
+  ui_param(55); ui_param(180); ui_param(1); ui_param(8);
+ui_end_entry();
+ui_entry("Eighth Pulse");
+  ui_param(80); ui_param(0); ui_param(1); ui_param(0.5);
+ui_end_entry();
+ui_entry("Hard Switch");
+  ui_param(100); ui_param(180); ui_param(10); ui_param(1);
+ui_end_entry();
+ui_entry("Soft Shuffle");
+  ui_param(65); ui_param(90); ui_param(3); ui_param(1.5);
+ui_end_entry();
+ui_factory(480);
 
 ui_panel(14,49,452,105);
 ui_caption(28,67,"LEFT / RIGHT GAIN");

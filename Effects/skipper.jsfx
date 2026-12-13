@@ -72,37 +72,33 @@ spl0 += wet*(lp_l-spl0);
 spl1 += wet*(lp_r-spl1);
 
 @gfx 540 338
-ui_begin(540,338,"SKIPPER","PING-PONG DELAY",0.48,0.78,1);
-// Factory patches follow the slider declaration order.
-ui_pick = ui_factory(540,"Init|Slapback|Triplet Run|Dotted Tape|Wide Quarter|Half Note Mist");
-ui_pick > 0 ? (
-  ui_pick == 1 ? ( // Init
-    slider1 = 3; slider2 = 42; slider3 = 4200; slider4 = 100;
-    slider5 = 24;
-  );
-  ui_pick == 2 ? ( // Slapback
-    slider1 = 0; slider2 = 6; slider3 = 6900; slider4 = 0;
-    slider5 = 18;
-  );
-  ui_pick == 3 ? ( // Triplet Run
-    slider1 = 1; slider2 = 34; slider3 = 5100; slider4 = 80;
-    slider5 = 19;
-  );
-  ui_pick == 4 ? ( // Dotted Tape
-    slider1 = 3; slider2 = 54; slider3 = 2150; slider4 = 60;
-    slider5 = 24;
-  );
-  ui_pick == 5 ? ( // Wide Quarter
-    slider1 = 4; slider2 = 43; slider3 = 6300; slider4 = 100;
-    slider5 = 26;
-  );
-  ui_pick == 6 ? ( // Half Note Mist
-    slider1 = 5; slider2 = 66; slider3 = 1500; slider4 = 95;
-    slider5 = 20;
-  );
-  sliderchange(31);
-  sliderchange(-1);
-);
+ui_begin(540,338,"SKIPPER","PING-PONG DELAY",0.58,0.83,1);
+ui_bank();
+ui_entry("Init");
+  ui_param(3); ui_param(42); ui_param(4200); ui_param(100);
+  ui_param(24);
+ui_end_entry();
+ui_entry("Slapback");
+  ui_param(0); ui_param(6); ui_param(6900); ui_param(0);
+  ui_param(18);
+ui_end_entry();
+ui_entry("Triplet Run");
+  ui_param(1); ui_param(34); ui_param(5100); ui_param(80);
+  ui_param(19);
+ui_end_entry();
+ui_entry("Dotted Tape");
+  ui_param(3); ui_param(54); ui_param(2150); ui_param(60);
+  ui_param(24);
+ui_end_entry();
+ui_entry("Wide Quarter");
+  ui_param(4); ui_param(43); ui_param(6300); ui_param(100);
+  ui_param(26);
+ui_end_entry();
+ui_entry("Half Note Mist");
+  ui_param(5); ui_param(66); ui_param(1500); ui_param(95);
+  ui_param(20);
+ui_end_entry();
+ui_factory(540);
 
 ui_panel(14,49,512,101);
 ui_caption(26,68,"ECHOES");

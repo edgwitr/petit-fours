@@ -41,28 +41,24 @@ spl0 += wet*(hold_l-spl0);
 spl1 += wet*(hold_r-spl1);
 
 @gfx 480 310
-ui_begin(480,310,"CRUMB","BIT CRUSHER",0.48,0.78,1);
-// Factory patches follow the slider declaration order.
-ui_pick = ui_factory(480,"Init|Dust|Pocket Radio|Arcade|Broken Clock");
-ui_pick > 0 ? (
-  ui_pick == 1 ? ( // Init
-    slider1 = 7; slider2 = 6400; slider3 = 65;
-  );
-  ui_pick == 2 ? ( // Dust
-    slider1 = 12; slider2 = 18000; slider3 = 28;
-  );
-  ui_pick == 3 ? ( // Pocket Radio
-    slider1 = 8; slider2 = 9000; slider3 = 65;
-  );
-  ui_pick == 4 ? ( // Arcade
-    slider1 = 5; slider2 = 5500; slider3 = 78;
-  );
-  ui_pick == 5 ? ( // Broken Clock
-    slider1 = 4; slider2 = 1700; slider3 = 48;
-  );
-  sliderchange(7);
-  sliderchange(-1);
-);
+ui_begin(480,310,"CRUMB","BIT CRUSHER",1,0.78,0.51);
+ui_bank();
+ui_entry("Init");
+  ui_param(7); ui_param(6400); ui_param(65);
+ui_end_entry();
+ui_entry("Dust");
+  ui_param(12); ui_param(18000); ui_param(28);
+ui_end_entry();
+ui_entry("Pocket Radio");
+  ui_param(8); ui_param(9000); ui_param(65);
+ui_end_entry();
+ui_entry("Arcade");
+  ui_param(5); ui_param(5500); ui_param(78);
+ui_end_entry();
+ui_entry("Broken Clock");
+  ui_param(4); ui_param(1700); ui_param(48);
+ui_end_entry();
+ui_factory(480);
 
 ui_panel(14,49,452,105);
 ui_caption(28,67,"QUANTIZATION");

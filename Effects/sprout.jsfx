@@ -209,67 +209,63 @@ spl0 = sum_l * volume * 0.45;
 spl1 = sum_r * volume * 0.45;
 
 @gfx 720 492
-ui_begin(720,492,"SPROUT","POLY SYNTH",0.34,0.89,0.73);
-// Factory patches follow the slider declaration order.
-ui_pick = ui_factory(720,"Init|Glass|Reed|Root|Cloud Choir|Porcelain|Rubber Bass|Neon Lead|Reverse Bloom");
-ui_pick > 0 ? (
-  ui_pick == 1 ? ( // Init
-    slider1 = 0; slider2 = 7; slider3 = 18; slider4 = 1800;
-    slider5 = 20; slider6 = 2; slider7 = 8; slider8 = 330;
-    slider9 = 50; slider10 = 280; slider11 = -12; slider12 = 5;
-    slider13 = 30;
-  );
-  ui_pick == 2 ? ( // Glass
-    slider1 = 2; slider2 = 12; slider3 = 5; slider4 = 1800;
-    slider5 = 18; slider6 = 1; slider7 = 85; slider8 = 730;
-    slider9 = 62; slider10 = 700; slider11 = -13; slider12 = 5;
-    slider13 = 30;
-  );
-  ui_pick == 3 ? ( // Reed
-    slider1 = 1; slider2 = 4; slider3 = 10; slider4 = 720;
-    slider5 = 35; slider6 = 2.8; slider7 = 4; slider8 = 180;
-    slider9 = 16; slider10 = 205; slider11 = -16; slider12 = 5;
-    slider13 = 30;
-  );
-  ui_pick == 4 ? ( // Root
-    slider1 = 0; slider2 = 3; slider3 = 37; slider4 = 240;
-    slider5 = 21; slider6 = 2.5; slider7 = 4; slider8 = 240;
-    slider9 = 48; slider10 = 125; slider11 = -10; slider12 = 5;
-    slider13 = 30;
-  );
-  ui_pick == 5 ? ( // Cloud Choir
-    slider1 = 0; slider2 = 19; slider3 = 8; slider4 = 920;
-    slider5 = 14; slider6 = 1.4; slider7 = 510; slider8 = 1600;
-    slider9 = 74; slider10 = 2450; slider11 = -19; slider12 = 4.2;
-    slider13 = 18;
-  );
-  ui_pick == 6 ? ( // Porcelain
-    slider1 = 2; slider2 = 9; slider3 = 0; slider4 = 3400;
-    slider5 = 40; slider6 = 1.5; slider7 = 2; slider8 = 520;
-    slider9 = 0; slider10 = 520; slider11 = -14; slider12 = 6;
-    slider13 = 12;
-  );
-  ui_pick == 7 ? ( // Rubber Bass
-    slider1 = 1; slider2 = 0; slider3 = 55; slider4 = 165;
-    slider5 = 55; slider6 = 3.6; slider7 = 3; slider8 = 160;
-    slider9 = 22; slider10 = 95; slider11 = -14; slider12 = 5;
-    slider13 = 12;
-  );
-  ui_pick == 8 ? ( // Neon Lead
-    slider1 = 0; slider2 = 11; slider3 = 14; slider4 = 2200;
-    slider5 = 27; slider6 = 1.8; slider7 = 12; slider8 = 290;
-    slider9 = 68; slider10 = 180; slider11 = -17; slider12 = 5.8;
-    slider13 = 55;
-  );
-  ui_pick == 9 ? ( // Reverse Bloom
-    slider1 = 2; slider2 = 21; slider3 = 20; slider4 = 6700;
-    slider5 = 24; slider6 = -3; slider7 = 880; slider8 = 1100;
-    slider9 = 70; slider10 = 1800; slider11 = -16; slider12 = 3.2;
-    slider13 = 35;
-  );
-  sliderchange(8191);
-  sliderchange(-1);
-);
+ui_begin(720,492,"SPROUT","POLY SYNTH",0.72,0.88,0.56);
+ui_bank();
+ui_entry("Init");
+  ui_param(0); ui_param(7); ui_param(18); ui_param(1800);
+  ui_param(20); ui_param(2); ui_param(8); ui_param(330);
+  ui_param(50); ui_param(280); ui_param(-12); ui_param(5);
+  ui_param(30);
+ui_end_entry();
+ui_entry("Glass");
+  ui_param(2); ui_param(12); ui_param(5); ui_param(1800);
+  ui_param(18); ui_param(1); ui_param(85); ui_param(730);
+  ui_param(62); ui_param(700); ui_param(-13); ui_param(5);
+  ui_param(30);
+ui_end_entry();
+ui_entry("Reed");
+  ui_param(1); ui_param(4); ui_param(10); ui_param(720);
+  ui_param(35); ui_param(2.8); ui_param(4); ui_param(180);
+  ui_param(16); ui_param(205); ui_param(-16); ui_param(5);
+  ui_param(30);
+ui_end_entry();
+ui_entry("Root");
+  ui_param(0); ui_param(3); ui_param(37); ui_param(240);
+  ui_param(21); ui_param(2.5); ui_param(4); ui_param(240);
+  ui_param(48); ui_param(125); ui_param(-10); ui_param(5);
+  ui_param(30);
+ui_end_entry();
+ui_entry("Cloud Choir");
+  ui_param(0); ui_param(19); ui_param(8); ui_param(920);
+  ui_param(14); ui_param(1.4); ui_param(510); ui_param(1600);
+  ui_param(74); ui_param(2450); ui_param(-19); ui_param(4.2);
+  ui_param(18);
+ui_end_entry();
+ui_entry("Porcelain");
+  ui_param(2); ui_param(9); ui_param(0); ui_param(3400);
+  ui_param(40); ui_param(1.5); ui_param(2); ui_param(520);
+  ui_param(0); ui_param(520); ui_param(-14); ui_param(6);
+  ui_param(12);
+ui_end_entry();
+ui_entry("Rubber Bass");
+  ui_param(1); ui_param(0); ui_param(55); ui_param(165);
+  ui_param(55); ui_param(3.6); ui_param(3); ui_param(160);
+  ui_param(22); ui_param(95); ui_param(-14); ui_param(5);
+  ui_param(12);
+ui_end_entry();
+ui_entry("Neon Lead");
+  ui_param(0); ui_param(11); ui_param(14); ui_param(2200);
+  ui_param(27); ui_param(1.8); ui_param(12); ui_param(290);
+  ui_param(68); ui_param(180); ui_param(-17); ui_param(5.8);
+  ui_param(55);
+ui_end_entry();
+ui_entry("Reverse Bloom");
+  ui_param(2); ui_param(21); ui_param(20); ui_param(6700);
+  ui_param(24); ui_param(-3); ui_param(880); ui_param(1100);
+  ui_param(70); ui_param(1800); ui_param(-16); ui_param(3.2);
+  ui_param(35);
+ui_end_entry();
+ui_factory(720);
 
 ui_panel(14,49,340,162);
 ui_panel(362,49,344,162);

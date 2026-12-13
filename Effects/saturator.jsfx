@@ -95,33 +95,29 @@ peak = max(level, peak * decay);
 over = level >= 1 ? srate : max(0, over - 1);
 
 @gfx 500 350
-ui_begin(500,350,"SATURATOR","WAVESHAPER",1,0.68,0.37);
-// Factory patches follow the slider declaration order.
-ui_pick = ui_factory(500,"Init|Silk Bus|Warm Keys|Bass Ember|Drum Edge");
-ui_pick > 0 ? (
-  ui_pick == 1 ? ( // Init
-    slider1 = 6; slider2 = 0; slider3 = 100; slider4 = 50;
-    slider5 = 0;
-  );
-  ui_pick == 2 ? ( // Silk Bus
-    slider1 = 4; slider2 = 0; slider3 = 100; slider4 = 28;
-    slider5 = -0.5;
-  );
-  ui_pick == 3 ? ( // Warm Keys
-    slider1 = 9; slider2 = 1; slider3 = 100; slider4 = 45;
-    slider5 = -2;
-  );
-  ui_pick == 4 ? ( // Bass Ember
-    slider1 = 14; slider2 = 1; slider3 = 100; slider4 = 62;
-    slider5 = -3;
-  );
-  ui_pick == 5 ? ( // Drum Edge
-    slider1 = 18; slider2 = 2; slider3 = 100; slider4 = 33;
-    slider5 = -3;
-  );
-  sliderchange(31);
-  sliderchange(-1);
-);
+ui_begin(500,350,"SATURATOR","WAVESHAPER",1,0.61,0.44);
+ui_bank();
+ui_entry("Init");
+  ui_param(6); ui_param(0); ui_param(100); ui_param(50);
+  ui_param(0);
+ui_end_entry();
+ui_entry("Silk Bus");
+  ui_param(4); ui_param(0); ui_param(100); ui_param(28);
+  ui_param(-0.5);
+ui_end_entry();
+ui_entry("Warm Keys");
+  ui_param(9); ui_param(1); ui_param(100); ui_param(45);
+  ui_param(-2);
+ui_end_entry();
+ui_entry("Bass Ember");
+  ui_param(14); ui_param(1); ui_param(100); ui_param(62);
+  ui_param(-3);
+ui_end_entry();
+ui_entry("Drum Edge");
+  ui_param(18); ui_param(2); ui_param(100); ui_param(33);
+  ui_param(-3);
+ui_end_entry();
+ui_factory(500);
 
 ui_panel(14,49,472,113);
 ui_choice(2,0,0,16,171,156,"Silk");
