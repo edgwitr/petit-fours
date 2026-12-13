@@ -95,3 +95,13 @@ MintGarden、MintExpression、MintRack はそれぞれ v1、v2、v3 の読み込
 各デモのコピーを REAPER で再保存し、リポジトリのルートから
 `python3 tests/mint.py --check-rack <コピーのパス>` で全パラメータのうち保存領域を照合できる。
 コピーのファイル名は元のデモと同じにする。
+
+### Mint の GUI テスト
+
+リポジトリのルートで `python3 tests/mint_gui.py` を実行し、最後に表示された一時 RPP を
+REAPER の新しいタブで開く。Effects が dotfiles として参照されている環境で使う。
+画面下の QA 27/27 と Fail 欄が空であることを確認する。失敗時は番号をターミナルの一覧と照合する。
+最後に D が Triangle、2 beats、Resonance +25% × M5 になり、E は空き枠、H は残る。
+テスト用 JSFX が入力座標とボタン状態、メニューの返り値を再現する。
+OS のポインター座標や実際のポップアップは別途、通常版で確認する。
+検証タブを閉じてから `python3 tests/mint_gui.py --clean` でテスト用 JSFX を取り除く。
