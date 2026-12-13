@@ -1,0 +1,10 @@
+// Two-integrator state variable filter. Pass two unique slots per channel.
+// g = tan(pi*cutoff/sample_rate); damping must be positive.
+@init
+function pf_svf(buf,x,g,damping,mode) local(bp,lp) (
+  bp=(buf[0]+g*(x-buf[1]))/(1+g*(g+damping));
+  lp=buf[1]+g*bp;
+  buf[0]=2*bp-buf[0];
+  buf[1]=2*lp-buf[1];
+  mode==0 ? lp : mode==1 ? damping*bp : x-damping*bp-lp;
+);

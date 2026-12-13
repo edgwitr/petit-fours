@@ -1,0 +1,33 @@
+// Phase in cycles. Correct the saw wrap and both edges of a square.
+@init
+function pf_blep(t,dt) local(u) (
+  t < dt ? (u=t/dt; 2*u-u*u-1;) :
+  t > 1-dt ? (u=(t-1)/dt; u*u+2*u+1;) : 0;
+);
+
+function pf_wave(kind,t,dt) local(h) (
+  kind == 1 ? sin(2*$pi*t) :
+  kind == 2 ? 1-4*abs(t-0.5) :
+  kind == 3 ? 2*t-1-pf_blep(t,dt) :
+  kind == 4 ? (
+    h=t+0.5; h-=floor(h);
+    (t<0.5 ? 1 : -1)+pf_blep(t,dt)-pf_blep(h,dt);
+  ) : 0;
+);
+
+// A caller owns three consecutive phases. Muting freezes the bank.
+function pf_stack(buf,kind,step,count,ratio) local(i,dt,y,t) (
+  y=0;
+  kind>0 ? (
+    i=0;
+    loop(count,
+      dt=min(0.45,max(0.000001,step*(count==1 ? 1 : i==0 ? 1/ratio : i==1 ? ratio : 1)));
+      t=buf[i];
+      y+=pf_wave(kind,t,dt);
+      t+=dt; buf[i]=t-floor(t);
+      i+=1;
+    );
+  );
+  y/count;
+);
+function pf_noise() (rand(2.0)-1;);
