@@ -1,0 +1,43 @@
+// Six stable LFO slots. A zero rate means absent. Only live slots tick.
+// Persistent arrays: rates, sync (quarters per cycle), shapes. Scratch:
+// phases[6], active[6], steps[6]. No DSP state in the patch payload.
+@init
+function pf_rack_prepare(rates,sync,phases,active,steps,bpm)
+local(i,n,r) (
+  i=n=0;
+  loop(6,
+    r=rates[i];
+    r>0 ? (
+      active[n]=i;
+      steps[n]=sync[i] ? pf_lfo_sync(bpm,max(0.125,min(16,r))) : pf_lfo_step(min(32,r));
+      n+=1;
+    ) : phases[i]=0;
+    i+=1;
+  );
+  n;
+);
+function pf_rack_tick(count,active,steps,phases,shapes,outputs) local(i,j) (
+  j=0;
+  loop(count,
+    i=active[j];
+    phases[i]=pf_lfo_tick(phases[i],steps[j]);
+    outputs[i]=pf_lfo_wave(phases[i],shapes[i]);
+    j+=1;
+  );
+);
+
+// Removing a controller also disconnects routes it gated. Leaving the
+// underlying route at full strength could cause an abrupt level change.
+function pf_rack_remove(i,rates,sync,shapes,grid,via) local(j) (
+  rates[i]=sync[i]=shapes[i]=0;
+  memset(grid+160+i*10,0,10);
+  memset(via+80+i*10,0,10);
+  j=0;
+  loop(140,
+    via[j]==17+i ? (
+      via[j]=0;
+      grid[j<80 ? j : j+80]=0;
+    );
+    j+=1;
+  );
+);

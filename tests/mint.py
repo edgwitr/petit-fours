@@ -18,8 +18,8 @@ for i in range(1,9):
     assert f"slider{40+i}:0<0,100,0.1>-Macro {i}" in s
 assert "grid=131584;" in s
 assert "write_at < 131584" in (fx/'midi.jsfx-inc').read_text()
-assert 'file_mem(0,131584,242)' in s
-assert 'fmt_version==1 ? 160 : fmt_version==2 ? 242 : 0' in s
+assert 'file_mem(0,131584,380)' in s
+assert 'fmt_version==1 ? 160 : fmt_version==2 ? 242 : fmt_version==3 ? 380 : 0' in s
 assert 'file_mem(0,131584,fmt_size)!=fmt_size' in s
 patches = {}
 maps = {}
@@ -51,7 +51,7 @@ def serialized(name):
     return encode_state([1]+maps[name])
 
 def encode_state(values):
-    assert len(values)=={1:161,2:243}[values[0]]
+    assert len(values)=={1:161,2:243,3:381}[values[0]]
     payload = struct.pack(f'<{len(values)}f',*values)
     lines = textwrap.wrap(base64.b64encode(payload).decode(),128)
     return '      <JS_SER\n'+''.join('        '+x+'\n' for x in lines)+'      >'
@@ -90,7 +90,7 @@ def project():
             track=track.replace('SHOW 0','SHOW 1')
         intro+='  <TRACK\n'+track
     return intro
-def expression():
+def expression(rack_state=None):
     # Init with a playable wheel crescendo, independent of the factory bank.
     params = patches['Init'].copy()
     params[24:26] = ['5.25','1']
@@ -107,11 +107,18 @@ def expression():
         for i in range(1,33):
             events.append(f'        E {960 if i==1 else 60} b0 01 {round(i*127/32):02x}')
         events.extend([f'        E 720 80 {note:02x} 00','        E 300 b0 01 00'])
+    name = 'Wheel vibrato and Macro 5 pulse'
+    if rack_state:
+        name = 'Rack - C x E and H'
+        chunk = rack_state
+        events = []
+        for note in [57,60,64,59]:
+            events.extend([f'        E 0 90 {note:02x} 58',f'        E 3540 80 {note:02x} 00','        E 300 b0 01 00'])
     midi = '\n'.join(events)
     return f'''<REAPER_PROJECT 0.1 "7.35/OSX-arm64" 0
   TEMPO 100 4 4
   <TRACK
-    NAME "Mint - Wheel vibrato and Macro 5 pulse"
+    NAME "Mint - {name}"
     VOLPAN 0.72 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
@@ -139,6 +146,23 @@ def expression():
 >
 '''
 
+def rack_demo():
+    # Sparse slots C, E and H. E controls C's filter sweep, H moves the
+    # oscillators in opposite directions. The original A/B remain free.
+    depths, via = [0]*220, [0]*140
+    depths[160], via[80] = 46, 19
+    depths[216], depths[217] = 45, -45
+    shapes = [0,0,1,0,0,0,0,0]
+    rates = [1,0,8,0,0,0.33]
+    sync = [1,0,1,0,0,0]
+    state = encode_state([3]+depths+via+shapes+rates+sync)
+    return expression(state)
+
+rack = root/'Examples/MintRack.RPP'
+if '--demo' in sys.argv:
+    rack.write_text(rack_demo())
+assert rack.read_text()==rack_demo()
+
 motion = root/'Examples/MintExpression.RPP'
 if '--demo' in sys.argv:
     motion.write_text(expression())
@@ -148,7 +172,31 @@ demo=root/'Examples/MintGarden.RPP'
 if '--demo' in sys.argv:
     demo.write_text(project())
 assert demo.read_text()==project()
-print('31 patches including Init and three MIDI tracks verified')
+print('31 patches and three Mint demos verified')
+
+def read_states(text):
+    for chunk in re.findall(r'<JS_SER(.*?)>',text,re.S):
+        buf = base64.b64decode(chunk)
+        yield list(struct.unpack(f'<{len(buf)//4}f',buf))
+
+def migrate(v):
+    if v[0]==1:
+        return [3]+v[1:]+[0]*220
+    if v[0]==2:
+        return [3]+v[1:161]+[0]*60+v[161:241]+[0]*60+v[241:]+[0]*18
+    assert v[0]==3 and len(v)==381
+    return v
+
+for example in (demo,motion,rack):
+    for values in read_states(example.read_text()):
+        assert len(migrate(values))==381
+if '--check-rack' in sys.argv:
+    saved = Path(sys.argv[sys.argv.index('--check-rack')+1])
+    original = root/'Examples'/saved.name
+    assert original in (demo,motion,rack) and not saved.samefile(original)
+    expected = [migrate(v) for v in read_states(original.read_text())]
+    assert expected and list(read_states(saved.read_text()))==expected
+    print(saved.name, 'rack state verified')
 
 # Render this temporary RPP as a master mix without normalization, 48 kHz PCM.
 # Each patch has its own three seconds. All Sound Off isolates the tail.

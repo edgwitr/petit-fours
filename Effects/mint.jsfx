@@ -53,6 +53,7 @@ import osc.jsfx-inc
 import filter.jsfx-inc
 import env.jsfx-inc
 import lfo.jsfx-inc
+import rack.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
 import matrix.jsfx-inc
@@ -66,13 +67,15 @@ out_pin:Right
 @init
 pf_midi_init(8,32,20);
 phase_a = phase_b = 0;
-// 0..255 voices; 256..335 channel state; 352..379 route scratch;
+// 0..255 voices; 256..335 channel state; 344..379 route scratch;
 // 384..393 live values for the display; 512 onward MIDI queue.
 // Keep patch memory beyond the MIDI queue, even across @init.
-grid=131584; via=grid+160; shapes=via+80;
-bias=shapes+2; routes=bias+10;
-ui_arm=ui_active=edit_cell=ui_pick=ui_prev=ui_candidate=0;
-src = 352;
+grid=131584; via=grid+220; shapes=via+140;
+rates=shapes+8; synced=rates+6;
+phases=400; active_slots=406; rack_steps=412;
+bias=synced+6; routes=bias+10;
+rate_edit=ui_arm=ui_active=edit_cell=ui_pick=ui_prev=ui_candidate=0;
+src = 344;
 dest = 370;
 live = 384;
 initialized = 0;
@@ -152,6 +155,7 @@ function mint_position(id,target_id,delta,lo,hi) local(v) (
   v=max(lo,min(hi,v));
   target_id==0 ? log(v/lo)/log(hi/lo) : (v-lo)/(hi-lo);
 );
+function mint_via_index(row,j) ((row>=16 ? row-8 : row)*10+j;);
 function mint_knob(id,x,y,label,fmt,lo,hi,tick,def,lg,target_id)
 local(hot,slot,linked,k,angle,n,actual,low,high,amt,source,a,b) (
   hot=ui_hit(x-43,y-49,86,104);
@@ -159,7 +163,7 @@ local(hot,slot,linked,k,angle,n,actual,low,high,amt,source,a,b) (
     ui_page ? (
       slot=grid+10*ui_selected+target_id;
       slot[0]=slot[0] ? 0 : (target_id==9 ? -25 : 25);
-      !slot[0] && ui_selected<8 ? via[10*ui_selected+target_id]=0;
+      !slot[0] && ui_page!=2 ? via[mint_via_index(ui_selected,target_id)]=0;
       sliderchange(-1);
     ) : ui_write(ui_arm+1,target_id,1);
     ui_arm=0; ui_click=0;
@@ -176,11 +180,11 @@ local(hot,slot,linked,k,angle,n,actual,low,high,amt,source,a,b) (
     slot+=3;
   );
   slot=grid+target_id; source=1;
-  loop(16,
+  loop(22,
     amt=slot[0]*0.01;
     amt!=0 ? (
       linked=1;
-      source<=2 || source==7 || source==8 ? (low-=abs(amt); high+=abs(amt);)
+      source<=2 || source==7 || source==8 || source>16 ? (low-=abs(amt); high+=abs(amt);)
         : (low+=min(0,amt); high+=max(0,amt););
       ui_page && ui_selected==source-1 ? (
         ui_orange(); gfx_circle(x*ui_s,y*ui_s,34*ui_s,0,1);
@@ -225,30 +229,46 @@ function mint_row(id,x,y) local(hot) (
 );
 
 function mint_tab(page,x,label) local(hot) (
-  hot=ui_hit(x,561,119,27);
+  hot=ui_hit(x,561,97,27);
   hot && ui_click ? (
-    ui_page=page; ui_selected=page==2 ? 8 : 0;
+    ui_page=page; ui_selected=page==2 ? 8 : page==3 ? 16 : 0;
     ui_arm=ui_click=0;
   );
   hot || page==ui_page ? ui_color() : ui_dim();
-  ui_text(x+58,575,label,3,1);
-  page==ui_page ? ui_box(x+6,586,106,2);
+  ui_text(x+48,575,label,3,1);
+  page==ui_page ? ui_box(x+3,586,91,2);
 );
-function mint_via(j,x,y) local(idx,k,hot,pick) (
-  idx=ui_selected*10+j;
+function mint_via(j,x,y) local(idx,k,hot,pick,i,n) (
+  idx=mint_via_index(ui_selected,j);
   k=via[idx];
   hot=ui_hit(x-41,y-10,82,20);
   hot && ui_click ? (
     gfx_x=(x-40)*ui_s; gfx_y=y*ui_s;
-    pick=gfx_showmenu("Direct|Macro 1|Macro 2|Macro 3|Macro 4|Macro 5|Macro 6|Macro 7|Macro 8|LFO A|LFO B|Mod ADSR|Amp ADSR|Velocity|Wheel|Random|Key");
+    strcpy(#via_menu,"Direct|Macro 1|Macro 2|Macro 3|Macro 4|Macro 5|Macro 6|Macro 7|Macro 8|LFO A|LFO B|Mod ADSR|Amp ADSR|Velocity|Wheel|Random|Key");
+    i=0;
+    loop(6,
+      rates[i]>0 ? (
+        sprintf(#via_item,"|LFO %c",67+i);
+        strcat(#via_menu,#via_item);
+      );
+      i+=1;
+    );
+    pick=gfx_showmenu(#via_menu);
     pick>0 ? (
-      via[idx]=pick==1 ? 0 : pick<=9 ? pick+7 : pick-9;
+      pick<=17 ? via[idx]=pick==1 ? 0 : pick<=9 ? pick+7 : pick-9 : (
+        i=0; n=17;
+        loop(6,
+          rates[i]>0 ? (n+=1; n==pick ? via[idx]=17+i;);
+          i+=1;
+        );
+      );
       sliderchange(-1);
     );
     ui_click=0;
   );
   hot && ui_reset ? (via[idx]=0; sliderchange(-1););
   hot || k ? ui_color() : ui_dim();
+  k>16 ? sprintf(#mint_label,"LFO %c",50+k) :
   k>8 ? sprintf(#mint_label,"x M%d",k-8) :
   k ? mint_source_label(k) : strcpy(#mint_label,"Direct");
   ui_text(x,y,#mint_label,3,1);
@@ -274,7 +294,7 @@ function mint_depth(j,x,y) local(cell,v,hot,delta) (
   cell=grid+ui_selected*10+j;
   hot=ui_hit(x-41,y-25,82,51);
   hot && (ui_reset || (ui_click && ui_double(100+j,ui_selected))) ? (
-    cell[0]=0; ui_selected<8 ? via[ui_selected*10+j]=0; sliderchange(-1);
+    cell[0]=0; ui_page!=2 ? via[mint_via_index(ui_selected,j)]=0; sliderchange(-1);
   ) : hot && ui_click ? (
     edit_cell=cell; edit_y=mouse_y; edit_start=cell[0];
   );
@@ -283,7 +303,7 @@ function mint_depth(j,x,y) local(cell,v,hot,delta) (
     delta!=0 ? ui_candidate=0;
     cell[0]=max(-100,min(100,floor(edit_start+delta+0.5)));
     !ui_down ? (
-      !cell[0] && ui_selected<8 ? via[ui_selected*10+j]=0;
+      !cell[0] && ui_page!=2 ? via[mint_via_index(ui_selected,j)]=0;
       cell[0]!=edit_start ? sliderchange(-1);
       edit_cell=0;
     );
@@ -303,7 +323,7 @@ function mint_macro_label(i,n) local(base,j) (
   sprintf(#mint_macro,"Macro %d",i+1);
   !n ? (
     j=0;
-    loop(80,
+    loop(140,
       via[j]==9+i ? sprintf(#mint_macro,"%d Depth",i+1);
       j+=1;
     );
@@ -324,40 +344,117 @@ function mint_macro_label(i,n) local(base,j) (
     base[6]<0 && base[7]>0 ? sprintf(#mint_macro,"%d Width",i+1);
   );
 );
-function mint_grid() local(i,x,row,hot,j,n) (
-  hot=ui_hit(407,561,82,27);
-  hot && ui_click ? (ui_arm=!ui_arm; ui_click=0;);
-  ui_arm || hot ? ui_orange() : ui_color();
-  ui_text(448,575,ui_arm ? "Cancel" : "Assign",3,1);
-  ui_dim();
-  ui_text(684,575,ui_arm ? "Click a lit knob to toggle a route" : "Drag depth up / down    •    Double-click to clear",1,1);
+// Slots keep their letter across removals. Values are local to the patch.
+function mint_rack() local(i,x,hot,j,p,y,prev,r,delta,newrate,remove) (
   i=0;
-  loop(8,
-    row=i+(ui_page==2 ? 8 : 0);
-    x=72+108*i;
-    hot=ui_hit(x-43,593,86,104);
-    hot && ui_click ? (ui_selected=row; ui_arm=0;);
-    n=j=0;
-    loop(10, grid[row*10+j]!=0 ? n+=1; j+=1;);
-    row==ui_selected || hot ? ui_color() : ui_dim();
-    row==ui_selected ? ui_box(x-40,697,80,2);
-    ui_page==2 ? (
-      mint_macro_label(i,n);
-      ui_knob(41+i,x,642,#mint_macro,"%.1f %%",0,100,0.1,0,0);
+  loop(6,
+    x=90+144*i;
+    hot=ui_hit(x-68,594,136,103);
+    hot && ui_click ? (ui_selected=16+i; ui_arm=0;);
+    ui_selected==16+i || hot ? ui_color() : ui_dim();
+    ui_selected==16+i ? ui_box(x-63,697,126,2);
+    sprintf(#rack_name,"LFO %c",67+i);
+    rates[i]<=0 ? (
+      ui_text(x,626,#rack_name,3,1);
+      ui_text(x,658,"+ Add",1,1);
+      hot && ui_click ? (
+        rates[i]=1;
+        ui_click=0; sliderchange(-1);
+      );
     ) : (
-      mint_source_label(i+1);
-      ui_text(x,631,#mint_label,3,1);
-      sprintf(#mint_count,"%d linked",n);
-      ui_text(x,656,#mint_count,1,1);
+      ui_text(x-33,606,#rack_name,3,1);
+      remove=ui_hit(x+18,594,46,23);
+      remove ? ui_warning() : ui_dim();
+      ui_text(x+42,606,"Del",3,1);
+      remove && ui_click ? (
+        gfx_x=(x+18)*ui_s; gfx_y=617*ui_s;
+        gfx_showmenu("Delete LFO and its links|Cancel")==1 ? (
+          pf_rack_remove(i,rates,synced,shapes+2,grid,via);
+          sliderchange(-1);
+        );
+        ui_click=0;
+      );
+      ui_color(); j=0;
+      loop(61,
+        p=j/60; y=634-12*pf_lfo_wave(p,shapes[2+i]);
+        j ? ui_line(x-62+j*2,prev,x-60+j*2,y);
+        prev=y; j+=1;
+      );
+      ui_orange();
+      gfx_circle((x-60+120*phases[i])*ui_s,(634-12*pf_lfo_wave(phases[i],shapes[2+i]))*ui_s,3*ui_s,1,1);
+      mint_shape(i+2,x,659);
+      hot=ui_hit(x-62,670,74,23);
+      hot ? ui_color() : ui_ink();
+      sprintf(#rack_rate,"%.3f",rates[i]);
+      ui_text(x-25,681,#rack_rate,1,1);
+      hot && (ui_reset || (ui_click && ui_double(210+i,0))) ? (
+        rates[i]=1; sliderchange(-1);
+      ) : hot && ui_click ? (
+        rate_edit=i+1; rate_start=rates[i]; rate_y=mouse_y;
+      );
+      rate_edit==i+1 ? (
+        delta=(rate_y-mouse_y)/ui_s;
+        delta ? ui_candidate=0;
+        r=rate_start*2^(delta/((mouse_cap&8) ? 400 : 40));
+        newrate=synced[i] ? max(0.125,min(16,floor(r*8+0.5)/8)) : max(0.01,min(32,floor(r*100+0.5)/100));
+        rates[i]=newrate;
+        !ui_down ? (
+          newrate!=rate_start ? sliderchange(-1);
+          rate_edit=0;
+        );
+      );
+      hot=ui_hit(x+13,670,53,23);
+      hot ? ui_orange() : ui_color();
+      ui_text(x+39,681,synced[i] ? "beats" : "Hz",3,1);
+      hot && ui_click ? (
+        synced[i]=!synced[i];
+        rates[i]=synced[i] ? max(0.125,min(16,floor(rates[i]*8+0.5)/8)) : rates[i];
+        sliderchange(-1);
+      );
     );
     i+=1;
   );
-  j=0;
-  loop(10,
-    mint_depth(j,63+86*j,ui_page==1 ? 734 : 746);
-    ui_page==1 && grid[ui_selected*10+j] ? mint_via(j,63+86*j,778);
-    j+=1;
-  );
+);
+
+function mint_grid() local(i,x,row,hot,j,n) (
+  ui_page==3 ? mint_rack();
+  ui_page!=3 || rates[ui_selected-16]>0 ? (
+    hot=ui_hit(407,561,82,27);
+    hot && ui_click ? (ui_arm=!ui_arm; ui_click=0;);
+    ui_arm || hot ? ui_orange() : ui_color();
+    ui_text(448,575,ui_arm ? "Cancel" : "Assign",3,1);
+    ui_dim();
+    ui_text(684,575,ui_arm ? "Click a lit knob to toggle a route" : "Drag depth up / down    •    Double-click to clear",1,1);
+    ui_page!=3 ? (
+      i=0;
+      loop(8,
+        row=i+(ui_page==2 ? 8 : 0);
+        x=72+108*i;
+        hot=ui_hit(x-43,593,86,104);
+        hot && ui_click ? (ui_selected=row; ui_arm=0;);
+        n=j=0;
+        loop(10, grid[row*10+j]!=0 ? n+=1; j+=1;);
+        row==ui_selected || hot ? ui_color() : ui_dim();
+        row==ui_selected ? ui_box(x-40,697,80,2);
+        ui_page==2 ? (
+          mint_macro_label(i,n);
+          ui_knob(41+i,x,642,#mint_macro,"%.1f %%",0,100,0.1,0,0);
+        ) : (
+          mint_source_label(i+1);
+          ui_text(x,631,#mint_label,3,1);
+          sprintf(#mint_count,"%d linked",n);
+          ui_text(x,656,#mint_count,1,1);
+        );
+        i+=1;
+      );
+    );
+    j=0;
+    loop(10,
+      mint_depth(j,63+86*j,ui_page!=2 ? 734 : 746);
+      ui_page!=2 && grid[ui_selected*10+j] ? mint_via(j,63+86*j,778);
+      j+=1;
+    );
+  ) : (ui_dim(); ui_text(450,748,"Click + to add an LFO, or select an existing one",1,1););
 );
 
 @serialize
@@ -365,24 +462,35 @@ function mint_grid() local(i,x,row,hot,j,n) (
 // Load may precede @init. Never depend on the grid pointer here.
 file_avail(0)<0 ? (
   // v2 appends 80 depth controls and two waveform selectors.
-  fmt_version=2;
+  // v3 expands each array to include six stable rack slots.
+  fmt_version=3;
   file_var(0,fmt_version);
-  file_mem(0,131584,242);
+  file_mem(0,131584,380);
 ) : (
-  memset(131584,0,242);
+  memset(131584,0,380);
   file_avail(0)>0 ? (
     file_var(0,fmt_version);
+    rack_recalled=1;
     // Stream availability may be boolean. Check the actual read count.
-    fmt_size=fmt_version==1 ? 160 : fmt_version==2 ? 242 : 0;
+    fmt_size=fmt_version==1 ? 160 : fmt_version==2 ? 242 : fmt_version==3 ? 380 : 0;
     fmt_size ? (
-      file_mem(0,131584,fmt_size)!=fmt_size ? memset(131584,0,242);
+      file_mem(0,131584,fmt_size)!=fmt_size ? memset(131584,0,380)
+      : fmt_version==2 ? (
+        // Move v2 shapes and via rows before clearing the new depth rows.
+        memcpy(131584+360,131584+240,2);
+        memcpy(131584+380,131584+160,80);
+        memset(131584+160,0,200);
+        memcpy(131584+220,131584+380,80);
+      );
     );
   );
 );
 
 @block
-route_count=pf_matrix_compile(grid,via,8,10,41,8,bias,routes);
-src[17]=1;
+route_count=pf_matrix_compile(grid,via,8,10,41,8,6,bias,routes);
+src[23]=1;
+memset(src+17,0,6);
+rack_n=pf_rack_prepare(rates,synced,phases,active_slots,rack_steps,tempo);
 macro_i=0; loop(8,src[9+macro_i]=slider(41+macro_i)*0.01; macro_i+=1;);
 a_inc=pf_env_attack(slider17);
 a_fall=pf_env_decay(slider18);
@@ -404,6 +512,7 @@ phase_a=pf_lfo_tick(phase_a,step_a);
 phase_b=pf_lfo_tick(phase_b,step_b);
 src[1]=pf_lfo_wave(phase_a,shapes[0]);
 src[2]=pf_lfo_wave(phase_b,shapes[1]);
+rack_n ? pf_rack_tick(rack_n,active_slots,rack_steps,phases,shapes+2,src+17);
 out_gain+=smooth*(out_to-out_gain);
 sum_l=sum_r=0;
 voice_i=0;
@@ -458,15 +567,23 @@ spl1=yr/sqrt(1+yr*yr);
 
 @gfx 900 830
 ui_begin(900,830,"MINT","SEMI-MODULAR",0.43,0.93,0.76,0.06,0.38,0.29,40);
+rack_recalled ? (
+  ui_arm=rate_edit=edit_cell=rack_recalled=0;
+  ui_i=5;
+  loop(6,
+    rates[ui_i]>0 ? (ui_page=3; ui_selected=16+ui_i;);
+    ui_i-=1;
+  );
+);
 ui_bank();
 ui_pick>0 ? (
   ui_arm=edit_cell=0;
-  memset(grid,0,242);
+  memset(grid,0,380);
   ui_i=41; loop(8,slider(ui_i)=0; ui_i+=1;);
   sliderchange(2^48-2^40);
 );
 ui_links=ui_custom=0;
-ui_i=0; loop(242,grid[ui_i]!=0 ? ui_links+=1; ui_i+=1;);
+ui_i=0; loop(380,grid[ui_i]!=0 ? ui_links+=1; ui_i+=1;);
 ui_i=41; loop(8,slider(ui_i)!=0 ? ui_custom=1; ui_i+=1;);
 mint_presets();
 ui_factory(900);
@@ -537,9 +654,10 @@ loop(2,
   ui_j+=1;
 );
 ui_panel(12,558,876,237);
-mint_tab(0,26,"MOD MATRIX");
-mint_tab(1,150,"SOURCES");
-mint_tab(2,274,"MACROS");
+mint_tab(0,19,"MOD MATRIX");
+mint_tab(1,116,"SOURCES");
+mint_tab(2,213,"MACROS");
+mint_tab(3,310,"RACK");
 !ui_page ? (
   ui_dim();
   ui_arm ? ui_text(640,575,"Click a highlighted knob to route modulation",1,1)
