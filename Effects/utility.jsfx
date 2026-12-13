@@ -8,6 +8,7 @@ slider5:0<0,1,1{Normal,Inverted}>-Right polarity
 slider6:0<0,1,1{Normal,Swapped}>-Channels
 slider7:0<0,1,1{On,Muted}>-Output
 slider8:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right

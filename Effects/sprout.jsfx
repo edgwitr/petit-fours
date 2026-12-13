@@ -29,94 +29,26 @@ slider26:280<10,6000,1:log>-Filter release (ms)
 import env.jsfx-inc
 import mod.jsfx-inc
 import lfo.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
 out_pin:Right
 
 @init
-voices = 8;
-stride = 16;
-bends = 256;
-pedals = 280;
-wheel = 304;
-wheel_smooth = 320;
+pf_midi_init(8,16,0);
 vib_phase = mod_phase = 0;
 mod_sp.amount = mod_sub.amount = mod_vol.amount = 0;
 mod_cut.amount = mod_res.amount = mod_env.amount = 0;
-events = 512;
-memset(0, 0, events);
-age = initialized = 0;
+initialized = 0;
 smooth = 1 - exp(-1 / (0.006 * srate));
 tau = 2 * $pi;
-base_hz = 440 / srate;
 ext_tail_size = -1;
 
 // Voice slots: stage, key, channel, age, velocity, envelope, phases A/B/sub,
 // two filter states, held, pitch, filter stage, filter level, spare.
-function allocate(note, ch, vel) local(i, p, best, score, low) (
-  low = age + 3;
-  i = 0;
-  loop(voices,
-    p = i*stride;
-    score = p[0] == 0 ? -1 : p[0] == 4 ? p[5] : 2 + p[3];
-    score < low ? (best = p; low = score;);
-    i += 1;
-  );
-  p = best;
-  // Start a stolen voice from its current amplitude and phase.
-  p[0] == 0 ? memset(p,0,stride);
-  p[0] = p[13] = 1; p[1] = note; p[2] = ch; p[3] = (age += 1);
-  p[4] = sqrt(vel/127); p[11] = 1;
-  p[12] = base_hz * 2 ^ ((note - 69)/12);
-);
-
-function release_notes(ch, note, all) local(i, p) (
-  i = 0;
-  loop(voices,
-    p = i*stride;
-    p[0] && p[2] == ch && (all || p[1] == note) ? (
-      p[11] = 0;
-      !pedals[ch] ? p[0] = 4;
-    );
-    i += 1;
-  );
-);
-
-function sustain(ch, down) local(i,p) (
-  pedals[ch] = down;
-  !down ? (
-    i = 0;
-    loop(voices,
-      p = i*stride;
-      p[0] && p[2] == ch && !p[11] ? p[0] = 4;
-      i += 1;
-    );
-  );
-);
-
-function event(status, d1, d2) local(ch, kind, i, p) (
-  ch = status & 15;
-  kind = status & 240;
-  kind == 144 && d2 > 0 ? allocate(d1,ch,d2) :
-  kind == 128 || kind == 144 ? release_notes(ch,d1,0) :
-  kind == 224 ? bends[ch] = (d1 + d2*128 - 8192) / 8192 :
-  kind == 176 ? (
-    d1 == 1 ? wheel[ch] = d2 / 127 :
-    d1 == 64 ? sustain(ch,d2 >= 64) :
-    d1 == 123 ? release_notes(ch,0,1) :
-    d1 == 121 ? (bends[ch] = wheel[ch] = 0; sustain(ch,0);) :
-    d1 == 120 ? (
-      i = 0;
-      loop(voices,
-        p = i*stride;
-        p[2] == ch ? memset(p,0,stride);
-        i += 1;
-      );
-    );
-  );
-);
-
 // Polynomial correction around saw and pulse discontinuities.
 function blep(t, dt) local(u) (
   t < dt ? (u = t/dt; 2*u - u*u - 1;) :
@@ -169,35 +101,13 @@ volume_to = 10 ^ (slider11/20);
   initialized = 1;
 );
 
-sample_at = 0;
-read_at = write_at = events;
-while(midirecv(offset,status,d1,d2)) (
-  midisend(offset,status,d1,d2);
-  write_at < 131584 ? (
-    write_at[0] = offset; write_at[1] = status;
-    write_at[2] = d1; write_at[3] = d2;
-    write_at += 4;
-  ) : (
-    memset(0,0,events);
-    write_at = events;
-  );
-);
+pf_midi_block();
 
 @sample
-while(read_at < write_at && read_at[0] <= sample_at) (
-  event(read_at[1],read_at[2],read_at[3]);
-  read_at += 4;
-);
-sample_at += 1;
+pf_midi_sample(smooth);
 vib_phase = pf_lfo_tick(vib_phase,vib_step);
 vib_depth += (vib_depth_to-vib_depth)*smooth;
 vib = pf_lfo_sine(vib_phase,0)*vib_depth;
-// Smooth once per channel, independent of the number of held notes.
-ch_idx = 0;
-loop(16,
-  wheel_smooth[ch_idx] += (wheel[ch_idx]-wheel_smooth[ch_idx])*smooth;
-  ch_idx += 1;
-);
 spread += (spread_to-spread)*smooth;
 sub += (sub_to-sub)*smooth;
 cut += (cut_to-cut)*smooth;

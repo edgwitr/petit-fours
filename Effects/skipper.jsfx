@@ -6,6 +6,7 @@ slider3:4200<300,16000,1:log>-Tone (Hz)
 slider4:100<0,100,1>-Ping-pong (%)
 slider5:24<0,100,1>-Mix (%)
 slider6:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right

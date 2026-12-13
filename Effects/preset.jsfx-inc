@@ -1,0 +1,28 @@
+// Factory data and recognition. ui_factory in panel renders the prepared menu.
+@init
+// One list supplies both the menu and exact preset recognition.
+// Rebuild from live values so host recall and automation also update the label.
+function ui_bank() (
+  strcpy(#ui_menu,"");
+  strcpy(#ui_patch_name,"Custom");
+  ui_entry_id=0;
+);
+function ui_entry(name) (
+  ui_entry_id+=1;
+  ui_entry_id>1 ? strcat(#ui_menu,"|");
+  strcpy(#ui_entry_name,name);
+  ui_param_id=0;
+  ui_matches=1;
+);
+function ui_param(value) (
+  ui_param_id+=1;
+  ui_pick==ui_entry_id ? slider(ui_param_id)=value;
+  abs(slider(ui_param_id)-value)>0.00001 ? ui_matches=0;
+);
+function ui_end_entry() (
+  ui_matches ? (
+    strcpy(#ui_patch_name,#ui_entry_name);
+    strcat(#ui_menu,"!");
+  );
+  strcat(#ui_menu,#ui_entry_name);
+);

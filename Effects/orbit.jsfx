@@ -6,6 +6,7 @@ slider3:2<1,12,0.1>-Shape
 slider4:2<0.25,8,0.25>-Cycle (beats)
 slider5:0<0,1,1{Chocolat,Whipped Cream}>-Theme
 import lfo.jsfx-inc
+import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right

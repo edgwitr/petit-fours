@@ -4,6 +4,7 @@ slider1:7<3,16,1>-Bits
 slider2:6400<500,48000,1:log>-Sample rate (Hz)
 slider3:65<0,100,1>-Mix (%)
 slider4:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right

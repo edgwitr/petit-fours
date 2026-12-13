@@ -1,0 +1,50 @@
+// Import voice first. Slots 256..335: per-channel controls; 512..131583: up to 32768 events.
+@init
+function pf_midi_init(count,slots,random_slot) (
+  voices=count; stride=slots; pf_random_slot=random_slot;
+  bends=256; pedals=280; wheel=304; wheel_smooth=320;
+  events=512; age=0; base_hz=440/srate;
+  memset(0,0,events);
+);
+function pf_midi_event(status, d1, d2) local(ch, kind) (
+  ch = status & 15;
+  kind = status & 240;
+  kind == 144 && d2 > 0 ? pf_voice_start(d1,ch,d2) :
+  kind == 128 || kind == 144 ? pf_voice_release(ch,d1,0) :
+  kind == 224 ? bends[ch] = (d1 + d2*128 - 8192) / 8192 :
+  kind == 176 ? (
+    d1 == 1 ? wheel[ch] = d2 / 127 :
+    d1 == 64 ? pf_voice_pedal(ch,d2 >= 64) :
+    d1 == 123 ? pf_voice_release(ch,0,1) :
+    d1 == 121 ? (bends[ch] = wheel[ch] = 0; pf_voice_pedal(ch,0);) :
+    d1 == 120 ? pf_voice_silence(ch);
+  );
+);
+
+function pf_midi_block() local(offset,status,d1,d2) (
+  sample_at = 0;
+  read_at = write_at = events;
+  while(midirecv(offset,status,d1,d2)) (
+    midisend(offset,status,d1,d2);
+    write_at < 131584 ? (
+      write_at[0] = offset; write_at[1] = status;
+      write_at[2] = d1; write_at[3] = d2;
+      write_at += 4;
+    ) : (
+      memset(0,0,events);
+      write_at = events;
+    );
+  );
+);
+function pf_midi_sample(smooth) local(ch_idx) (
+  while(read_at < write_at && read_at[0] <= sample_at) (
+    pf_midi_event(read_at[1],read_at[2],read_at[3]);
+    read_at += 4;
+  );
+  sample_at += 1;
+  ch_idx=0;
+  loop(16,
+    wheel_smooth[ch_idx]+=smooth*(wheel[ch_idx]-wheel_smooth[ch_idx]);
+    ch_idx+=1;
+  );
+);

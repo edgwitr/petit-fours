@@ -6,6 +6,7 @@ slider3:2.7<0,4,0.1>-Sweep (oct)
 slider4:50<0,100,1>-Mix (%)
 slider5:0<0,1,1{Chocolat,Whipped Cream}>-Theme
 import lfo.jsfx-inc
+import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right

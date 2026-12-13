@@ -5,6 +5,7 @@ slider2:3.5<0,8,0.1>-Depth (ms)
 slider3:45<0,100,1>-Mix (%)
 slider4:0<0,1,1{Chocolat,Whipped Cream}>-Theme
 import lfo.jsfx-inc
+import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right

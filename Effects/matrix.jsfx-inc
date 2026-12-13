@@ -1,0 +1,13 @@
+// Accumulate one route, using three consecutive host sliders: source, destination, depth (%).
+@init
+function pf_matrix_route(sources,targets,id) local(index) (
+  index=slider(id+1);
+  targets[index]+=sources[slider(id)]*slider(id+2)*0.01;
+);
+function pf_matrix_mix(sources,targets,n_targets,first_id,count) (
+  memset(targets,0,n_targets);
+  loop(count,
+    pf_matrix_route(sources,targets,first_id);
+    first_id+=3;
+  );
+);

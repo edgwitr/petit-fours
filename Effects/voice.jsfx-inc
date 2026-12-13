@@ -1,0 +1,53 @@
+// Voice pool occupies [0,voices*stride). Common slots: 0..5 gate/key/channel/age/velocity/amp, 11 held, 12 pitch, 13 mod gate.
+@init
+function pf_voice_start(note, ch, vel) local(i, p, best, score, low) (
+  low = age + 3;
+  i = 0;
+  loop(voices,
+    p = i*stride;
+    score = p[0] == 0 ? -1 : p[0] == 4 ? p[5] : 2 + p[3];
+    score < low ? (best = p; low = score;);
+    i += 1;
+  );
+  p = best;
+  // Start a stolen voice from its current amplitude and phase.
+  p[0] == 0 ? memset(p,0,stride);
+  p[0] = p[13] = 1; p[1] = note; p[2] = ch; p[3] = (age += 1);
+  p[4] = sqrt(vel/127); p[11] = 1;
+  pf_random_slot ? p[pf_random_slot] = rand(2.0)-1;
+  p[12] = base_hz * 2 ^ ((note - 69)/12);
+);
+
+function pf_voice_release(ch, note, all) local(i, p) (
+  i = 0;
+  loop(voices,
+    p = i*stride;
+    p[0] && p[2] == ch && (all || p[1] == note) ? (
+      p[11] = 0;
+      !pedals[ch] ? p[0] = 4;
+    );
+    i += 1;
+  );
+);
+
+function pf_voice_pedal(ch, down) local(i,p) (
+  pedals[ch] = down;
+  !down ? (
+    i = 0;
+    loop(voices,
+      p = i*stride;
+      p[0] && p[2] == ch && !p[11] ? p[0] = 4;
+      i += 1;
+    );
+  );
+);
+
+
+function pf_voice_silence(ch) local(i,p) (
+  i=0;
+  loop(voices,
+    p=i*stride;
+    p[2]==ch ? memset(p,0,stride);
+    i+=1;
+  );
+);

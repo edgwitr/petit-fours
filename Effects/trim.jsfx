@@ -1,6 +1,7 @@
 desc:Petit Fours - Stereo trim
 slider1:0<-36,0,0.1>-Gain (dB)
 slider2:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right

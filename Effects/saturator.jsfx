@@ -6,6 +6,7 @@ slider3:100<0,100,1>-Compensation (%)
 slider4:50<0,100,1>-Mix (%)
 slider5:0<-24,12,0.1>-Output (dB)
 slider6:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right

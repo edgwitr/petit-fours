@@ -44,6 +44,10 @@ import osc.jsfx-inc
 import filter.jsfx-inc
 import env.jsfx-inc
 import lfo.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import matrix.jsfx-inc
+import preset.jsfx-inc
 import panel.jsfx-inc
 import mint-bank.jsfx-inc
 in_pin:none
@@ -51,99 +55,20 @@ out_pin:Left
 out_pin:Right
 
 @init
-voices = 8;
-stride = 32;
-bends = 256;
-pedals = 280;
-wheel = 304;
-wheel_smooth = 320;
+pf_midi_init(8,32,20);
 phase_a = phase_b = 0;
 // 0..255 voices; 256..335 channel state; 352..370 route scratch;
 // 384..393 live values for the display; 512 onward MIDI queue.
 src = 352;
 dest = 361;
 live = 384;
-events = 512;
-memset(0, 0, events);
-age = initialized = 0;
+initialized = 0;
 smooth = 1 - exp(-1 / (0.006 * srate));
-base_hz = 440 / srate;
 ext_tail_size = -1;
 
 // Slots 0..5: stage, note, channel, age, velocity, amp.
 // 6..8 / 15..17: oscillator phases. 9..10 / 18..19: filter states.
 // 11..14: key down, pitch, mod stage, mod level. 20: per-note random.
-function allocate(note, ch, vel) local(i, p, best, score, low) (
-  low = age + 3;
-  i = 0;
-  loop(voices,
-    p = i*stride;
-    score = p[0] == 0 ? -1 : p[0] == 4 ? p[5] : 2 + p[3];
-    score < low ? (best = p; low = score;);
-    i += 1;
-  );
-  p = best;
-  // Start a stolen voice from its current amplitude and phase.
-  p[0] == 0 ? memset(p,0,stride);
-  p[0] = p[13] = 1; p[1] = note; p[2] = ch; p[3] = (age += 1);
-  p[4] = sqrt(vel/127); p[11] = 1;
-  p[20] = pf_noise();
-  p[12] = base_hz * 2 ^ ((note - 69)/12);
-);
-
-function release_notes(ch, note, all) local(i, p) (
-  i = 0;
-  loop(voices,
-    p = i*stride;
-    p[0] && p[2] == ch && (all || p[1] == note) ? (
-      p[11] = 0;
-      !pedals[ch] ? p[0] = 4;
-    );
-    i += 1;
-  );
-);
-
-function sustain(ch, down) local(i,p) (
-  pedals[ch] = down;
-  !down ? (
-    i = 0;
-    loop(voices,
-      p = i*stride;
-      p[0] && p[2] == ch && !p[11] ? p[0] = 4;
-      i += 1;
-    );
-  );
-);
-
-function event(status, d1, d2) local(ch, kind, i, p) (
-  ch = status & 15;
-  kind = status & 240;
-  kind == 144 && d2 > 0 ? allocate(d1,ch,d2) :
-  kind == 128 || kind == 144 ? release_notes(ch,d1,0) :
-  kind == 224 ? bends[ch] = (d1 + d2*128 - 8192) / 8192 :
-  kind == 176 ? (
-    d1 == 1 ? wheel[ch] = d2 / 127 :
-    d1 == 64 ? sustain(ch,d2 >= 64) :
-    d1 == 123 ? release_notes(ch,0,1) :
-    d1 == 121 ? (bends[ch] = wheel[ch] = 0; sustain(ch,0);) :
-    d1 == 120 ? (
-      i = 0;
-      loop(voices,
-        p = i*stride;
-        p[2] == ch ? memset(p,0,stride);
-        i += 1;
-      );
-    );
-  );
-);
-
-// Four independent slots. Repeated destinations add before clamping.
-function mint_route(id) local(index) (
-  index=slider(id+1);
-  dest[index]+=src[slider(id)]*slider(id+2)*0.01;
-);
-
-
 // Select a source or destination by name. Right click clears a source.
 function mint_menu(id,x,y,w,items) local(hot,pick) (
   hot=ui_hit(x,y,w,27);
@@ -277,37 +202,15 @@ ratio_a=2^(slider6/1200);
 ratio_b=2^(slider12/1200);
 out_to=10^(slider16/20);
 !initialized ? (out_gain=out_to; initialized=1;);
-sample_at = 0;
-read_at = write_at = events;
-while(midirecv(offset,status,d1,d2)) (
-  midisend(offset,status,d1,d2);
-  write_at < 131584 ? (
-    write_at[0] = offset; write_at[1] = status;
-    write_at[2] = d1; write_at[3] = d2;
-    write_at += 4;
-  ) : (
-    memset(0,0,events);
-    write_at = events;
-  );
-);
+pf_midi_block();
 
 @sample
-while(read_at < write_at && read_at[0] <= sample_at) (
-  event(read_at[1],read_at[2],read_at[3]);
-  read_at += 4;
-);
-sample_at += 1;
+pf_midi_sample(smooth);
 phase_a=pf_lfo_tick(phase_a,step_a);
 phase_b=pf_lfo_tick(phase_b,step_b);
 src[1]=pf_lfo_sine(phase_a,0);
 src[2]=pf_lfo_sine(phase_b,0);
 out_gain+=smooth*(out_to-out_gain);
-ch_idx=0;
-loop(16,
-  wheel_smooth[ch_idx]+=smooth*(wheel[ch_idx]-wheel_smooth[ch_idx]);
-  ch_idx+=1;
-);
-
 sum_l=sum_r=0;
 voice_i=0;
 display_age=0;
@@ -319,8 +222,7 @@ loop(voices,
     p[14]=pf_env_tick(p+13,p[14],m_inc,m_fall,slider23*0.01,m_tail);
     src[3]=p[14]; src[4]=p[5]; src[5]=p[4]*p[4];
     src[6]=wheel_smooth[p[2]]; src[7]=p[20]; src[8]=(p[1]-60)/60;
-    memset(dest,0,10);
-    mint_route(28); mint_route(31); mint_route(34); mint_route(37);
+    pf_matrix_mix(src,dest,10,28,4);
 
     // Smooth each voice separately, including changes to the routing itself.
     dest[0]=max(40,min(18000,slider13*2^(4*dest[0])));
