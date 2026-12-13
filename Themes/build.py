@@ -57,6 +57,13 @@ def config(data, roles):
         text, count = re.subn(pattern, lambda m: m[1]+str(value), text, flags=re.M)
         if not count:
             raise ValueError('Unsupported WALTER parameter: '+key)
+    # These labels use fixed gray in Default 7, independent of the status background.
+    for element, role in [('status', 'mint'), ('rate', 'ink')]:
+        rgb = ' '.join(map(str, roles[role]))
+        pattern = rf'^(\s*set trans\.{element}\.color[^\r\n]*)\[160 160 160\]'
+        text, count = re.subn(pattern, lambda m: m[1]+'['+rgb+']', text, flags=re.M)
+        if not count:
+            raise ValueError('Unsupported transport text: '+element)
     return text.encode('latin1')
 
 

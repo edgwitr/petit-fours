@@ -2,6 +2,14 @@
 
 REAPER 用のシンセとエフェクト全11種。共通パネルと81種類の FACTORY プリセットを収録。
 
+| 入口 | 内容 |
+| --- | --- |
+| [Themes](Themes/README.md) | REAPER 7 本体の Chocolat と Whipped Cream |
+| [Actions](Actions/README.md) | 6 色のトラック配色と 4 つの編集操作 |
+| [Effects](Effects/README.md) | JSFX の共通ライブラリと実装例 |
+
+本体テーマ、アクション、音源とエフェクトは個別に導入できる。
+
 ## Mint を弾く
 
 [Mint Garden を聴く](Examples/MintGarden.wav) · [デモを開く](Examples/MintGarden.RPP) · [全音色を試聴する](Examples/MintAudition.wav)
@@ -46,7 +54,7 @@ REAPER からステレオで出力し、試聴用に 16 bit に変換した。�
 
 ### 開発と検証
 
-Effects ディレクトリをまとめて導入する。Mint は osc、filter、env、lfo、panel、mint-bank を読み込む。
+Effects ディレクトリをまとめて導入する。各機種の依存関係は JSFX 冒頭の import を参照する。
 音色は [mint-bank.jsfx-inc](Effects/mint-bank.jsfx-inc) で定義する。テーマは音色と独立して保存する。
 次の手順で保存値と実際の発音を検査できる。試聴プロジェクトの出力先には未使用の名前を指定する。
 
@@ -100,7 +108,7 @@ FX ブラウザを更新し、Petit Fours で検索する。
 - Sprout の折れ線は ADSR の概形。VOICES の数字は MIDI ノート番号で、青はリリース中の音。
 - Ripple、Orbit、Helix の線は左右の変調の概形で、色付きが左、灰色が右。Crumb は正弦波を処理した模式図。
 
-新しい JSFX ではヘッダーに `import panel.jsfx-inc` を置き、標準表示を隠す項目はスライダー名の先頭に
+新しい JSFX ではヘッダーに `import preset.jsfx-inc` と `import panel.jsfx-inc` を置き、標準表示を隠す項目はスライダー名の先頭に
 `-` を付ける。`@gfx` で `ui_begin` を呼び、連続値には `ui_knob`、選択肢ごとに `ui_choice` を使う。
 ノブの最小値・最大値・刻み・初期値は slider 宣言に合わせる。最小構成は [trim.jsfx](Effects/trim.jsfx) を参照。
 
@@ -140,7 +148,7 @@ Linked に戻しても独立設定は保持する。Env depth が 0 のときは
 音量のリリースが終わると発音も終わるため、長いフィルターの余韻を聴くには AMP の Release も伸ばす。
 
 [env.jsfx-inc](Effects/env.jsfx-inc) は音ごとに段階とレベルを独立して保持するための共通関数。
-Sprout には panel、env、lfo、mod の 4 つの jsfx-inc が必要。
+Sprout と Mint は [MIDI とボイス管理](Effects/README.md) を共用する。
 
 [Tide.RPP](Examples/Tide.RPP) を再生し、1、2 トラックを交互にソロで聴く。
 Pistachio Tide は 4 拍かけてフィルターを開閉し、逆向きにサブを動かす。

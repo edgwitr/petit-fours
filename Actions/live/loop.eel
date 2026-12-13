@@ -1,0 +1,18 @@
+// Prefer the time selection, then the span of selected items.
+GetSet_LoopTimeRange(0, 0, a, b, 0);
+GetSet_LoopTimeRange(0, 1, old_a, old_b, 0);
+b <= a ? (
+  i = 0;
+  loop(CountSelectedMediaItems(0),
+    item = GetSelectedMediaItem(0, i);
+    pos = GetMediaItemInfo_Value(item, "D_POSITION");
+    edge = pos + GetMediaItemInfo_Value(item, "D_LENGTH");
+    a = i == 0 ? pos : min(a, pos);
+    b = i == 0 ? edge : max(b, edge);
+    i += 1;
+  );
+);
+b > a && (abs(a-old_a) > 0.000001 || abs(b-old_b) > 0.000001) ? (
+  GetSet_LoopTimeRange(1, 1, a, b, 0);
+  GetSetRepeat(1);
+) : GetSetRepeat(!GetSetRepeat(-1));

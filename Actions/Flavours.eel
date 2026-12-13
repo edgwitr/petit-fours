@@ -1,0 +1,20 @@
+// Cycle through the Petit Fours palette in track order. An empty selection is a no-op.
+count = CountSelectedTracks(0);
+count > 0 ? (
+  palette = 0;
+  palette[0] = ColorToNative(108,218,181); // mint
+  palette[1] = ColorToNative(185,164,235); // lavender
+  palette[2] = ColorToNative(252,179,114); // apricot
+  palette[3] = ColorToNative(236,133,159); // berry
+  palette[4] = ColorToNative(129,191,230); // sky
+  palette[5] = ColorToNative(177,205,126); // pistachio
+  Undo_BeginBlock();
+  i = 0;
+  loop(count,
+    track = GetSelectedTrack(0,i);
+    SetTrackColor(track,palette[i%6]);
+    i += 1;
+  );
+  UpdateArrange();
+  Undo_EndBlock("Petit Fours - Color selected tracks", -1);
+);

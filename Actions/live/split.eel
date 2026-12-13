@@ -1,0 +1,24 @@
+// Split from right to left so both cuts stay inside the original item.
+function cut(item, pos) local(left, right, part) (
+  left = GetMediaItemInfo_Value(item, "D_POSITION");
+  right = left + GetMediaItemInfo_Value(item, "D_LENGTH");
+  pos > left + 0.000001 && pos < right - 0.000001 ? (
+    part = SplitMediaItem(item, pos);
+    part ? SetMediaItemSelected(part, 1);
+  );
+);
+
+GetSet_LoopTimeRange(0, 0, a, b, 0);
+i = CountSelectedMediaItems(0);
+i > 0 ? (
+  Undo_BeginBlock();
+  loop(i,
+    i -= 1;
+    item = GetSelectedMediaItem(0, i);
+    !(GetMediaItemInfo_Value(item, "C_LOCK") & 1) ? (
+      b > a ? (cut(item, b); cut(item, a);) : cut(item, GetCursorPosition());
+    );
+  );
+  UpdateArrange();
+  Undo_EndBlock("Split selected items", -1);
+);
