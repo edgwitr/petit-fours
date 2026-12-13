@@ -4,10 +4,45 @@ function pf_matrix_route(sources,targets,id) local(index) (
   index=slider(id+1);
   targets[index]+=sources[slider(id)]*slider(id+2)*0.01;
 );
-function pf_matrix_mix(sources,targets,n_targets,first_id,count) (
-  memset(targets,0,n_targets);
+function pf_matrix_add(sources,targets,first_id,count) (
   loop(count,
     pf_matrix_route(sources,targets,first_id);
     first_id+=3;
+  );
+);
+
+function pf_matrix_mix(sources,targets,n_targets,first_id,count) (
+  memset(targets,0,n_targets);
+  pf_matrix_add(sources,targets,first_id,count);
+);
+// Dense signed depths in patch memory. Compile only active source routes
+// once per block. Macros are shared by every voice, so fold them into bias.
+function pf_matrix_compile(grid,rows,cols,first_macro,macros,bias,routes)
+local(i,j,d,n,v) (
+  memset(bias,0,cols);
+  i=n=0;
+  loop(rows+macros,
+    i>=rows ? v=slider(first_macro+i-rows)*0.01;
+    j=0;
+    loop(cols,
+      d=grid[0]*0.01;
+      d!=0 ? (
+        i<rows ? (
+          routes[0]=i+1; routes[1]=j; routes[2]=d;
+          routes+=3; n+=1;
+        ) : bias[j]+=v*d;
+      );
+      grid+=1; j+=1;
+    );
+    i+=1;
+  );
+  n;
+);
+function pf_matrix_apply(sources,targets,cols,bias,routes,count) local(j) (
+  memcpy(targets,bias,cols);
+  loop(count,
+    j=routes[1];
+    targets[j]+=sources[routes[0]]*routes[2];
+    routes+=3;
   );
 );

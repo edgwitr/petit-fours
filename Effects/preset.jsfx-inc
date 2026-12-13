@@ -12,7 +12,7 @@ function ui_entry(name) (
   ui_entry_id>1 ? strcat(#ui_menu,"|");
   strcpy(#ui_entry_name,name);
   ui_param_id=0;
-  ui_matches=1;
+  ui_matches=!ui_custom;
 );
 function ui_param(value) (
   ui_param_id+=1;

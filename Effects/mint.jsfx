@@ -40,6 +40,14 @@ slider37:0<0,8,1{Off,LFO A,LFO B,Mod ADSR,Amp ADSR,Velocity,Wheel,Random,Key}>-R
 slider38:0<0,9,1{Cutoff,Resonance,A tune,B tune,A level,B level,A pan,B pan,Noise,Volume}>-Route 4 Target
 slider39:0<-100,100,1>-Route 4 Amount
 slider40:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+slider41:0<0,100,0.1>-Macro 1
+slider42:0<0,100,0.1>-Macro 2
+slider43:0<0,100,0.1>-Macro 3
+slider44:0<0,100,0.1>-Macro 4
+slider45:0<0,100,0.1>-Macro 5
+slider46:0<0,100,0.1>-Macro 6
+slider47:0<0,100,0.1>-Macro 7
+slider48:0<0,100,0.1>-Macro 8
 import math.jsfx-inc
 import osc.jsfx-inc
 import filter.jsfx-inc
@@ -60,6 +68,9 @@ pf_midi_init(8,32,20);
 phase_a = phase_b = 0;
 // 0..255 voices; 256..335 channel state; 352..370 route scratch;
 // 384..393 live values for the display; 512 onward MIDI queue.
+// Keep patch memory beyond the MIDI queue, even across @init.
+grid=131584; bias=grid+160; routes=bias+10;
+ui_arm=ui_active=edit_cell=ui_pick=ui_prev=ui_candidate=0;
 src = 352;
 dest = 361;
 live = 384;
@@ -96,8 +107,7 @@ function mint_wave(id,x,y,w) local(v) (
   strcpy(#mint_label,"Square");
   mint_menu(id,x,y,w,"Off|Sine|Triangle|Saw|Square");
 );
-function mint_source(id,x,y,w) local(v) (
-  v=slider(id);
+function mint_source_label(v) (
   v==0 ? strcpy(#mint_label,"Off") :
   v==1 ? strcpy(#mint_label,"LFO A") :
   v==2 ? strcpy(#mint_label,"LFO B") :
@@ -107,10 +117,12 @@ function mint_source(id,x,y,w) local(v) (
   v==6 ? strcpy(#mint_label,"Wheel") :
   v==7 ? strcpy(#mint_label,"Random") :
   strcpy(#mint_label,"Key");
+);
+function mint_source(id,x,y,w) (
+  mint_source_label(slider(id));
   mint_menu(id,x,y,w,"Off|LFO A|LFO B|Mod ADSR|Amp ADSR|Velocity|Wheel|Random|Key");
 );
-function mint_target(id,x,y,w) local(v) (
-  v=slider(id);
+function mint_target_label(v) (
   v==0 ? strcpy(#mint_label,"Cutoff") :
   v==1 ? strcpy(#mint_label,"Resonance") :
   v==2 ? strcpy(#mint_label,"A tune") :
@@ -121,6 +133,9 @@ function mint_target(id,x,y,w) local(v) (
   v==7 ? strcpy(#mint_label,"B pan") :
   v==8 ? strcpy(#mint_label,"Noise") :
   strcpy(#mint_label,"Volume");
+);
+function mint_target(id,x,y,w) (
+  mint_target_label(slider(id));
   mint_menu(id,x,y,w,"Cutoff|Resonance|A tune|B tune|A level|B level|A pan|B pan|Noise|Volume");
 );
 
@@ -140,7 +155,11 @@ function mint_knob(id,x,y,label,fmt,lo,hi,tick,def,lg,target_id)
 local(hot,slot,linked,k,angle,n,actual,low,high,amt,source,a,b) (
   hot=ui_hit(x-43,y-49,86,104);
   ui_arm && hot && ui_click ? (
-    ui_write(ui_arm+1,target_id,1);
+    ui_page ? (
+      slot=grid+10*ui_selected+target_id;
+      slot[0]=slot[0] ? 0 : (target_id==9 ? -25 : 25);
+      sliderchange(-1);
+    ) : ui_write(ui_arm+1,target_id,1);
     ui_arm=0; ui_click=0;
   );
   ui_knob(id,x,y,label,fmt,lo,hi,tick,def,lg);
@@ -153,6 +172,19 @@ local(hot,slot,linked,k,angle,n,actual,low,high,amt,source,a,b) (
         : (low+=min(0,amt); high+=max(0,amt););
     );
     slot+=3;
+  );
+  slot=grid+target_id; source=1;
+  loop(16,
+    amt=slot[0]*0.01;
+    amt!=0 ? (
+      linked=1;
+      source<=2 || source==7 || source==8 ? (low-=abs(amt); high+=abs(amt);)
+        : (low+=min(0,amt); high+=max(0,amt););
+      ui_page && ui_selected==source-1 ? (
+        ui_orange(); gfx_circle(x*ui_s,y*ui_s,34*ui_s,0,1);
+      );
+    );
+    slot+=10; source+=1;
   );
   ui_arm ? (
     ui_color(); gfx_circle(x*ui_s,y*ui_s,30*ui_s,0,1);
@@ -190,7 +222,91 @@ function mint_row(id,x,y) local(hot) (
   ui_knob(id+2,x+354,y+14,"Depth","%.0f %%",-100,100,1,0,0);
 );
 
+function mint_tab(page,x,label) local(hot) (
+  hot=ui_hit(x,561,119,27);
+  hot && ui_click ? (
+    ui_page=page; ui_selected=page==2 ? 8 : 0;
+    ui_arm=ui_click=0;
+  );
+  hot || page==ui_page ? ui_color() : ui_dim();
+  ui_text(x+58,575,label,3,1);
+  page==ui_page ? ui_box(x+6,586,106,2);
+);
+function mint_depth(j,x,y) local(cell,v,hot,delta) (
+  cell=grid+ui_selected*10+j;
+  hot=ui_hit(x-41,y-25,82,51);
+  hot && (ui_reset || (ui_click && ui_double(100+j,ui_selected))) ? (
+    cell[0]=0; sliderchange(-1);
+  ) : hot && ui_click ? (
+    edit_cell=cell; edit_y=mouse_y; edit_start=cell[0];
+  );
+  edit_cell==cell ? (
+    delta=(edit_y-mouse_y)/ui_s;
+    delta!=0 ? ui_candidate=0;
+    cell[0]=max(-100,min(100,floor(edit_start+delta+0.5)));
+    !ui_down ? (
+      cell[0]!=edit_start ? sliderchange(-1);
+      edit_cell=0;
+    );
+  );
+  v=cell[0];
+  mint_target_label(j);
+  v ? ui_ink() : ui_dim();
+  ui_text(x,y-12,#mint_label,1,1);
+  hot || edit_cell==cell ? ui_color() : v ? ui_orange() : ui_dim();
+  sprintf(#mint_amt,"%+.0f%%",v);
+  v ? ui_text(x,y+7,#mint_amt,3,1) : ui_text(x,y+7,"--",3,1);
+  ui_box(x+min(0,v*0.36),y+20,max(1,abs(v)*0.36),2);
+);
+function mint_grid() local(i,x,row,hot,j,n) (
+  hot=ui_hit(407,561,82,27);
+  hot && ui_click ? (ui_arm=!ui_arm; ui_click=0;);
+  ui_arm || hot ? ui_orange() : ui_color();
+  ui_text(448,575,ui_arm ? "Cancel" : "Assign",3,1);
+  ui_dim();
+  ui_text(684,575,ui_arm ? "Click a lit knob to toggle a route" : "Drag depth up / down    •    Double-click to clear",1,1);
+  i=0;
+  loop(8,
+    row=i+(ui_page==2 ? 8 : 0);
+    x=72+108*i;
+    hot=ui_hit(x-43,593,86,104);
+    hot && ui_click ? (ui_selected=row; ui_arm=0;);
+    n=j=0;
+    loop(10, grid[row*10+j]!=0 ? n+=1; j+=1;);
+    row==ui_selected || hot ? ui_color() : ui_dim();
+    row==ui_selected ? ui_box(x-40,697,80,2);
+    ui_page==2 ? (
+      sprintf(#mint_macro,"Macro %d",i+1);
+      ui_knob(41+i,x,642,#mint_macro,"%.1f %%",0,100,0.1,0,0);
+    ) : (
+      mint_source_label(i+1);
+      ui_text(x,631,#mint_label,3,1);
+      sprintf(#mint_count,"%d linked",n);
+      ui_text(x,656,#mint_count,1,1);
+    );
+    i+=1;
+  );
+  j=0;
+  loop(10,mint_depth(j,63+86*j,746); j+=1;);
+);
+
+@serialize
+// v1: eight modulation sources then eight macros, ten signed depths each.
+// Load may precede @init. Never depend on the grid pointer here.
+file_avail(0)<0 ? (
+  fmt_version=1;
+  file_var(0,fmt_version);
+  file_mem(0,131584,160);
+) : (
+  memset(131584,0,160);
+  file_avail(0)>0 ? (
+    file_var(0,fmt_version);
+    fmt_version==1 && file_avail(0)>=160 ? file_mem(0,131584,160);
+  );
+);
+
 @block
+route_count=pf_matrix_compile(grid,8,10,41,8,bias,routes);
 a_inc=pf_env_attack(slider17);
 a_fall=pf_env_decay(slider18);
 a_tail=pf_env_release(slider20);
@@ -223,7 +339,8 @@ loop(voices,
     p[14]=pf_env_tick(p+13,p[14],m_inc,m_fall,slider23*0.01,m_tail);
     src[3]=p[14]; src[4]=p[5]; src[5]=p[4]*p[4];
     src[6]=wheel_smooth[p[2]]; src[7]=p[20]; src[8]=(p[1]-60)/60;
-    pf_matrix_mix(src,dest,10,28,4);
+    pf_matrix_apply(src,dest,10,bias,routes,route_count);
+    pf_matrix_add(src,dest,28,4);
 
     // Smooth each voice separately, including changes to the routing itself.
     dest[0]=max(40,min(18000,slider13*2^(4*dest[0])));
@@ -265,7 +382,15 @@ spl1=yr/sqrt(1+yr*yr);
 @gfx 900 830
 ui_begin(900,830,"MINT","SEMI-MODULAR",0.43,0.93,0.76,0.06,0.38,0.29,40);
 ui_bank();
-ui_pick>0 ? ui_arm=0;
+ui_pick>0 ? (
+  ui_arm=edit_cell=0;
+  memset(grid,0,160);
+  ui_i=41; loop(8,slider(ui_i)=0; ui_i+=1;);
+  sliderchange(2^48-2^40);
+);
+ui_custom=0;
+ui_i=0; loop(160,grid[ui_i]!=0 ? ui_custom=1; ui_i+=1;);
+ui_i=41; loop(8,slider(ui_i)!=0 ? ui_custom=1; ui_i+=1;);
 mint_presets();
 ui_factory(900);
 ui_panel(12,50,548,122);
@@ -334,9 +459,13 @@ loop(2,
   ui_j+=1;
 );
 ui_panel(12,558,876,237);
-ui_caption(26,575,"MOD MATRIX");
-ui_dim();
-ui_arm ? ui_text(465,575,"Click a highlighted knob to route modulation",1,1)
-       : ui_text(465,575,"Source   /   Target   /   Assign      +      Signed depth",1,1);
-mint_row(28,28,628); mint_row(31,466,628);
-mint_row(34,28,737); mint_row(37,466,737);
+mint_tab(0,26,"MOD MATRIX");
+mint_tab(1,150,"SOURCES");
+mint_tab(2,274,"MACROS");
+!ui_page ? (
+  ui_dim();
+  ui_arm ? ui_text(640,575,"Click a highlighted knob to route modulation",1,1)
+       : ui_text(640,575,"Source   /   Target   /   Assign      +      Signed depth",1,1);
+  mint_row(28,28,628); mint_row(31,466,628);
+  mint_row(34,28,737); mint_row(37,466,737);
+) : mint_grid();

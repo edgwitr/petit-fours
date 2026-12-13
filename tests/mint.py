@@ -9,7 +9,13 @@ bank = (fx / 'mint-bank.jsfx-inc').read_text()
 for name in re.findall(r'^import (.+)',s,re.M):
     assert (fx/name).exists()
 params = re.findall(r'^slider(\d+):([^<]+)<([^,]+),([^,]+),([\d.]+)',s,re.M)
-assert [int(r[0]) for r in params] == list(range(1,41))
+assert [int(r[0]) for r in params] == list(range(1,49))
+assert "slider40:0<0,1,1{Chocolat,Whipped Cream}>-Theme" in s
+for i in range(1,9):
+    assert f"slider{40+i}:0<0,100,0.1>-Macro {i}" in s
+assert "grid=131584;" in s
+assert "write_at < 131584" in (fx/'midi.jsfx-inc').read_text()
+assert s.count('file_mem(0,131584,160)') == 2
 patches = {}
 for name,body in re.findall(r'ui_entry\("([^"]+)"\);(.*?)ui_end_entry',bank,re.S):
     rows = re.findall(r'mint_(\w+)_params\(([^)]+)\)',body)
@@ -22,7 +28,7 @@ for name,body in re.findall(r'ui_entry\("([^"]+)"\);(.*?)ui_end_entry',bank,re.S
         assert abs(tick-round(tick))<1e-6,(name,i,v)
     assert name not in patches and values not in patches.values()
     patches[name]=values
-assert patches['Init']==[p[1] for p in params[:-1]]
+assert patches['Init']==[p[1] for p in params[:39]]
 assert len(patches)==31
 songs=['Pad - Peppermint','Pluck - Lime','Bass - Cocoa']
 def project():
