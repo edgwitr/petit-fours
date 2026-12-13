@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセとエフェクト全10種。共通パネルと47種類の FACTORY プリセットを収録。
+REAPER 用のシンセとエフェクト全10種。共通パネルと49種類の FACTORY プリセットを収録。
 
 ## インストール
 
@@ -26,7 +26,7 @@ FX ブラウザを更新し、Petit Fours で検索する。
 | Ripple | Silk Doubler, Sea Glass, Worn Cassette, Deep Water |
 | Saturator | Silk Bus, Warm Keys, Bass Ember, Drum Edge |
 | Skipper | Slapback, Triplet Run, Dotted Tape, Wide Quarter, Half Note Mist |
-| Sprout | Glass, Reed, Root, Cloud Choir, Porcelain, Rubber Bass, Neon Lead, Reverse Bloom |
+| Sprout | Glass, Reed, Root, Cloud Choir, Porcelain, Rubber Bass, Neon Lead, Reverse Bloom, Pistachio Tide, Sugar Pulse |
 | Trim | Soft Trim, Half Level, Headroom, Quiet Check |
 | Utility | Mono Check, Side Check, Wide Glass, Narrow Bass, Swap LR |
 
@@ -74,6 +74,18 @@ Compensation は −12 dBFS の基準信号に対するレベル補正で、素�
 | Edge | 強い入力で波形の頂点を平らにする | Drive 15 dB、Mix 25% |
 
 ## Petit Fours - Sprout
+
+[Tide.RPP](Examples/Tide.RPP) を再生し、1、2 トラックを交互にソロで聴く。
+Pistachio Tide は 4 拍かけてフィルターを開閉し、逆向きにサブを動かす。
+Sugar Pulse は半拍周期で音量と明るさが連動する。ベースの Root は変調なし。
+
+下段の Cycle は 4 分音符を 1 拍とした正弦波の周期。テンポに追従し、打鍵で位相はリセットされない。
+右の 6 ノブで変調量を個別に指定する。0% で無効、負の値で逆向き。ダブルクリックで 0% に戻る。
+上段のノブが基準値。Level は基準音量から下げる方向だけに動き、Cutoff は最大 ±3 オクターブ動く。
+中央の点は変調元の現在値を示す。モジュレーションホイールのビブラートは独立している。
+
+[mod.jsfx-inc](Effects/mod.jsfx-inc) はルートごとに変調量の変化を滑らかにする。
+各ルートに異なるインスタンス名を付け、線形またはオクターブ単位で基準値に適用する。
 
 [Sprout.RPP](Examples/Sprout.RPP) を開くと、108 BPM の 8 小節を聴ける。MIDI はプロジェクト内に保存され、外部音源やサンプルは不要。
 各トラックをソロにして FX の先頭にある Sprout を開く。気に入った音色はそのままトラックテンプレートとして保存できる。
@@ -145,7 +157,7 @@ Pre-delay は反響までの追加時間。Decay は低域の残響時間の目�
 ## 共通 DSP — LFO
 
 Sprout、Ripple、Helix、Orbit は [lfo.jsfx-inc](Effects/lfo.jsfx-inc) も読み込む。
-手動で導入する場合は Effects 内の両方の jsfx-inc を同じ場所に置く。
+手動で導入する場合は Effects 内のすべての jsfx-inc を同じ場所に置く。
 位相は呼び出し側で 0 以上 1 未満の周期として保持し、1 サンプルにつき一度だけ進める。
 下の例では右が左より 1/4 周期進む。
 

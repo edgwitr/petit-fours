@@ -1,0 +1,12 @@
+// One instance per route. Depth is bipolar; smooth the control, not the LFO.
+@init
+function pf_mod_route(source,percent,slew) instance(amount) (
+  amount += (percent*0.01-amount)*slew;
+  source*amount;
+);
+function pf_mod_linear(base,signal,span,lo,hi) (
+  max(lo,min(hi,base+span*signal));
+);
+function pf_mod_octaves(base,signal,octaves,lo,hi) (
+  max(lo,min(hi,base*2^(signal*octaves)));
+);
