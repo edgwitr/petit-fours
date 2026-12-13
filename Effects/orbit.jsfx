@@ -5,6 +5,7 @@ slider2:180<0,180,1>-Stereo phase (deg)
 slider3:2<1,12,0.1>-Shape
 slider4:2<0.25,8,0.25>-Cycle (beats)
 slider5:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import lfo.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right
@@ -28,19 +29,18 @@ first ? (
   first = 0;
 );
 
-speed = max(1,tempo)/(60*slider4*srate);
+speed = pf_lfo_sync(tempo,slider4);
 
 @sample
 depth += slew*(depth_to-depth);
 offset += slew*(offset_to-offset);
 shape += slew*(shape_to-shape);
-phase += speed;
-phase -= floor(phase);
+phase = pf_lfo_tick(phase,speed);
 // Normalized soft clipping turns the sine into a rounded square.
-x = sin(2*$pi*phase);
-y = sin(2*$pi*phase+offset);
-spl0 *= 1-depth*0.5*(1+x*sqrt((1+shape*shape)/(1+shape*shape*x*x)));
-spl1 *= 1-depth*0.5*(1+y*sqrt((1+shape*shape)/(1+shape*shape*y*y)));
+x = pf_lfo_sine(phase,0);
+y = pf_lfo_sine(phase,offset);
+spl0 *= 1-depth*0.5*(1+pf_lfo_shape(x,shape));
+spl1 *= 1-depth*0.5*(1+pf_lfo_shape(y,shape));
 
 @gfx 480 310
 ui_begin(480,310,"ORBIT","AUTO PAN",1,0.58,0.68,0.62745,0.2,0.32549,5);
@@ -72,7 +72,7 @@ loop(2,
   loop(213,
     ui_t=ui_i/212;
     ui_wave=sin(4*$pi*ui_t+ui_ch*slider2*$pi/180);
-    ui_v=1-slider1/100*(1+ui_wave*sqrt((1+slider3^2)/(1+slider3^2*ui_wave^2)));
+    ui_v=1-slider1/100*(1+pf_lfo_shape(ui_wave,slider3));
     ui_py=114-30*ui_v;
     ui_i ? ui_line(26+2*ui_i,ui_prev_y,28+2*ui_i,ui_py);
     ui_prev_y=ui_py;

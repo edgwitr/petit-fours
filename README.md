@@ -141,3 +141,27 @@ Crumb の Sample rate はプロジェクトのサンプルレートが上限。M
 Sprout のミックス全体に同じ初期値の処理を C で適用したもの。8 本の遅延を混ぜて左右に返す。
 Pre-delay は反響までの追加時間。Decay は低域の残響時間の目安で、Damping の周波数を下げると
 高音が早く消える。センド先では Mix を 100% にする。
+
+## 共通 DSP — LFO
+
+Sprout、Ripple、Helix、Orbit は [lfo.jsfx-inc](Effects/lfo.jsfx-inc) も読み込む。
+手動で導入する場合は Effects 内の両方の jsfx-inc を同じ場所に置く。
+位相は呼び出し側で 0 以上 1 未満の周期として保持し、1 サンプルにつき一度だけ進める。
+下の例では右が左より 1/4 周期進む。
+
+```eel
+import lfo.jsfx-inc
+
+@init
+phase = 0;
+
+@block
+step = pf_lfo_sync(tempo, 2); // 2 拍で一周。固定速度なら pf_lfo_step(0.5) で 0.5 Hz
+
+@sample
+phase = pf_lfo_tick(phase, step);
+mod_l = pf_lfo_sine(phase, 0);
+mod_r = pf_lfo_cosine(phase);
+```
+
+pf_lfo_sine の第 2 引数はラジアン。pf_lfo_shape は振幅 ±1 を保ちながら正弦波を矩形波に近づける。

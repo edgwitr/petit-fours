@@ -1,0 +1,15 @@
+// Petit Fours LFO. The caller owns the phase, in cycles [0,1).
+// Advance once per sample, then read any number of outputs at that phase.
+@init
+function pf_lfo_step(hz) (hz/srate;);
+function pf_lfo_sync(bpm,beats) (max(1,bpm)/(60*beats*srate););
+function pf_lfo_tick(p,step) (
+  p += step;
+  p-floor(p);
+);
+function pf_lfo_sine(p,radians) (sin(2*$pi*p+radians););
+function pf_lfo_cosine(p) (cos(2*$pi*p););
+// Smoothly approach a square wave without changing the peak amplitude.
+function pf_lfo_shape(x,amount) (
+  x*sqrt((1+amount*amount)/(1+amount*amount*x*x));
+);

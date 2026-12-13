@@ -5,6 +5,7 @@ slider2:850<100,4000,1:log>-Center (Hz)
 slider3:2.7<0,4,0.1>-Sweep (oct)
 slider4:50<0,100,1>-Mix (%)
 slider5:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import lfo.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right
@@ -36,10 +37,9 @@ rate += slew*(rate_to-rate);
 center += slew*(center_to-center);
 span += slew*(span_to-span);
 wet += slew*(wet_to-wet);
-phase += rate/srate;
-phase -= floor(phase);
+phase = pf_lfo_tick(phase,pf_lfo_step(rate));
 // Four first-order all-pass stages create two moving notches at 50% mix.
-hz = min(0.44*srate,max(30,center*exp(log(2)*span*sin(2*$pi*phase+0))));
+hz = min(0.44*srate,max(30,center*exp(log(2)*span*pf_lfo_sine(phase,0))));
 g = tan($pi*hz/srate);
 coef = (g-1)/(g+1);
 x = spl0;
@@ -56,7 +56,7 @@ y = coef*x+zl4;
 zl4 = x-coef*y;
 x = y;
 spl0 += wet*(x-spl0);
-hz = min(0.44*srate,max(30,center*exp(log(2)*span*sin(2*$pi*phase+0.5*$pi))));
+hz = min(0.44*srate,max(30,center*exp(log(2)*span*pf_lfo_sine(phase,0.5*$pi))));
 g = tan($pi*hz/srate);
 coef = (g-1)/(g+1);
 x = spl1;

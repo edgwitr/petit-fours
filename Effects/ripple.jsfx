@@ -4,6 +4,7 @@ slider1:0.42<0.05,3,0.01>-Rate (Hz)
 slider2:3.5<0,8,0.1>-Depth (ms)
 slider3:45<0,100,1>-Mix (%)
 slider4:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import lfo.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right
@@ -35,19 +36,18 @@ first ? (
 rate += slew*(rate_to-rate);
 depth += slew*(depth_to-depth);
 wet += slew*(wet_to-wet);
-phase += rate/srate;
-phase -= floor(phase);
+phase = pf_lfo_tick(phase,pf_lfo_step(rate));
 // Quadrature modulation around a 15 ms delay.
 pos[0] = spl0;
 pos[size] = spl1;
-t = pos-0.015*srate-depth*sin(2*$pi*phase);
+t = pos-0.015*srate-depth*pf_lfo_sine(phase,0);
 t += size*(t<0);
 k = floor(t);
 j = k+1;
 j -= size*(j>=size);
 v = 0[k]+(t-k)*(0[j]-0[k]);
 spl0 += wet*(v-spl0);
-t = pos-0.015*srate-depth*cos(2*$pi*phase);
+t = pos-0.015*srate-depth*pf_lfo_cosine(phase);
 t += size*(t<0);
 k = floor(t);
 j = k+1;

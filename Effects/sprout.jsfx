@@ -14,6 +14,7 @@ slider11:-12<-48,0,0.1>-Level (dB)
 slider12:5<0.5,12,0.1>-Vibrato rate (Hz)
 slider13:30<0,100,1>-Wheel depth (cents)
 slider14:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import lfo.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
@@ -115,7 +116,7 @@ function osc(t, dt) local(h) (
 
 @block
 // Read GUI and host changes on the audio thread, once per block.
-vib_step = slider12 / srate;
+vib_step = pf_lfo_step(slider12);
 vib_depth_to = slider13 / 1200;
 spread_to = 2 ^ (slider2/2400);
 sub_to = slider3*0.01;
@@ -154,10 +155,9 @@ while(read_at < write_at && read_at[0] <= sample_at) (
   read_at += 4;
 );
 sample_at += 1;
-vib_phase += vib_step;
-vib_phase -= floor(vib_phase);
+vib_phase = pf_lfo_tick(vib_phase,vib_step);
 vib_depth += (vib_depth_to-vib_depth)*smooth;
-vib = sin(tau*vib_phase)*vib_depth;
+vib = pf_lfo_sine(vib_phase,0)*vib_depth;
 // Smooth once per channel, independent of the number of held notes.
 ch_idx = 0;
 loop(16,
