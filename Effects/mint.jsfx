@@ -66,13 +66,14 @@ out_pin:Right
 @init
 pf_midi_init(8,32,20);
 phase_a = phase_b = 0;
-// 0..255 voices; 256..335 channel state; 352..370 route scratch;
+// 0..255 voices; 256..335 channel state; 352..379 route scratch;
 // 384..393 live values for the display; 512 onward MIDI queue.
 // Keep patch memory beyond the MIDI queue, even across @init.
-grid=131584; bias=grid+160; routes=bias+10;
+grid=131584; via=grid+160; shapes=via+80;
+bias=shapes+2; routes=bias+10;
 ui_arm=ui_active=edit_cell=ui_pick=ui_prev=ui_candidate=0;
 src = 352;
-dest = 361;
+dest = 370;
 live = 384;
 initialized = 0;
 smooth = pf_slew(0.006);
@@ -158,6 +159,7 @@ local(hot,slot,linked,k,angle,n,actual,low,high,amt,source,a,b) (
     ui_page ? (
       slot=grid+10*ui_selected+target_id;
       slot[0]=slot[0] ? 0 : (target_id==9 ? -25 : 25);
+      !slot[0] && ui_selected<8 ? via[10*ui_selected+target_id]=0;
       sliderchange(-1);
     ) : ui_write(ui_arm+1,target_id,1);
     ui_arm=0; ui_click=0;
@@ -232,11 +234,47 @@ function mint_tab(page,x,label) local(hot) (
   ui_text(x+58,575,label,3,1);
   page==ui_page ? ui_box(x+6,586,106,2);
 );
+function mint_via(j,x,y) local(idx,k,hot,pick) (
+  idx=ui_selected*10+j;
+  k=via[idx];
+  hot=ui_hit(x-41,y-10,82,20);
+  hot && ui_click ? (
+    gfx_x=(x-40)*ui_s; gfx_y=y*ui_s;
+    pick=gfx_showmenu("Direct|Macro 1|Macro 2|Macro 3|Macro 4|Macro 5|Macro 6|Macro 7|Macro 8|LFO A|LFO B|Mod ADSR|Amp ADSR|Velocity|Wheel|Random|Key");
+    pick>0 ? (
+      via[idx]=pick==1 ? 0 : pick<=9 ? pick+7 : pick-9;
+      sliderchange(-1);
+    );
+    ui_click=0;
+  );
+  hot && ui_reset ? (via[idx]=0; sliderchange(-1););
+  hot || k ? ui_color() : ui_dim();
+  k>8 ? sprintf(#mint_label,"x M%d",k-8) :
+  k ? mint_source_label(k) : strcpy(#mint_label,"Direct");
+  ui_text(x,y,#mint_label,3,1);
+);
+function mint_shape(i,x,y) local(k,hot,pick) (
+  k=shapes[i];
+  hot=ui_hit(x-44,y-10,88,20);
+  hot && ui_click ? (
+    gfx_x=x*ui_s; gfx_y=y*ui_s;
+    pick=gfx_showmenu("Sine|Triangle|Rise|Fall|Square");
+    pick ? (shapes[i]=pick-1; sliderchange(-1););
+    ui_click=0;
+  );
+  hot && ui_reset ? (shapes[i]=0; sliderchange(-1););
+  hot ? ui_color() : ui_dim();
+  k==1 ? strcpy(#mint_label,"Triangle") :
+  k==2 ? strcpy(#mint_label,"Rise") :
+  k==3 ? strcpy(#mint_label,"Fall") :
+  k==4 ? strcpy(#mint_label,"Square") : strcpy(#mint_label,"Sine");
+  ui_text(x,y,#mint_label,3,1);
+);
 function mint_depth(j,x,y) local(cell,v,hot,delta) (
   cell=grid+ui_selected*10+j;
   hot=ui_hit(x-41,y-25,82,51);
   hot && (ui_reset || (ui_click && ui_double(100+j,ui_selected))) ? (
-    cell[0]=0; sliderchange(-1);
+    cell[0]=0; ui_selected<8 ? via[ui_selected*10+j]=0; sliderchange(-1);
   ) : hot && ui_click ? (
     edit_cell=cell; edit_y=mouse_y; edit_start=cell[0];
   );
@@ -245,6 +283,7 @@ function mint_depth(j,x,y) local(cell,v,hot,delta) (
     delta!=0 ? ui_candidate=0;
     cell[0]=max(-100,min(100,floor(edit_start+delta+0.5)));
     !ui_down ? (
+      !cell[0] && ui_selected<8 ? via[ui_selected*10+j]=0;
       cell[0]!=edit_start ? sliderchange(-1);
       edit_cell=0;
     );
@@ -262,6 +301,13 @@ function mint_depth(j,x,y) local(cell,v,hot,delta) (
 function mint_macro_label(i,n) local(base,j) (
   base=grid+80+i*10;
   sprintf(#mint_macro,"Macro %d",i+1);
+  !n ? (
+    j=0;
+    loop(80,
+      via[j]==9+i ? sprintf(#mint_macro,"%d Depth",i+1);
+      j+=1;
+    );
+  );
   n==1 ? (
     j=0; loop(10,
       base[j] ? (
@@ -307,29 +353,37 @@ function mint_grid() local(i,x,row,hot,j,n) (
     i+=1;
   );
   j=0;
-  loop(10,mint_depth(j,63+86*j,746); j+=1;);
+  loop(10,
+    mint_depth(j,63+86*j,ui_page==1 ? 734 : 746);
+    ui_page==1 && grid[ui_selected*10+j] ? mint_via(j,63+86*j,778);
+    j+=1;
+  );
 );
 
 @serialize
 // v1: eight modulation sources then eight macros, ten signed depths each.
 // Load may precede @init. Never depend on the grid pointer here.
 file_avail(0)<0 ? (
-  fmt_version=1;
+  // v2 appends 80 depth controls and two waveform selectors.
+  fmt_version=2;
   file_var(0,fmt_version);
-  file_mem(0,131584,160);
+  file_mem(0,131584,242);
 ) : (
-  memset(131584,0,160);
+  memset(131584,0,242);
   file_avail(0)>0 ? (
     file_var(0,fmt_version);
     // Stream availability may be boolean. Check the actual read count.
-    fmt_version==1 ? (
-      file_mem(0,131584,160)!=160 ? memset(131584,0,160);
+    fmt_size=fmt_version==1 ? 160 : fmt_version==2 ? 242 : 0;
+    fmt_size ? (
+      file_mem(0,131584,fmt_size)!=fmt_size ? memset(131584,0,242);
     );
   );
 );
 
 @block
-route_count=pf_matrix_compile(grid,8,10,41,8,bias,routes);
+route_count=pf_matrix_compile(grid,via,8,10,41,8,bias,routes);
+src[17]=1;
+macro_i=0; loop(8,src[9+macro_i]=slider(41+macro_i)*0.01; macro_i+=1;);
 a_inc=pf_env_attack(slider17);
 a_fall=pf_env_decay(slider18);
 a_tail=pf_env_release(slider20);
@@ -348,8 +402,8 @@ pf_midi_block();
 pf_midi_sample(smooth);
 phase_a=pf_lfo_tick(phase_a,step_a);
 phase_b=pf_lfo_tick(phase_b,step_b);
-src[1]=pf_lfo_sine(phase_a,0);
-src[2]=pf_lfo_sine(phase_b,0);
+src[1]=pf_lfo_wave(phase_a,shapes[0]);
+src[2]=pf_lfo_wave(phase_b,shapes[1]);
 out_gain+=smooth*(out_to-out_gain);
 sum_l=sum_r=0;
 voice_i=0;
@@ -407,12 +461,12 @@ ui_begin(900,830,"MINT","SEMI-MODULAR",0.43,0.93,0.76,0.06,0.38,0.29,40);
 ui_bank();
 ui_pick>0 ? (
   ui_arm=edit_cell=0;
-  memset(grid,0,160);
+  memset(grid,0,242);
   ui_i=41; loop(8,slider(ui_i)=0; ui_i+=1;);
   sliderchange(2^48-2^40);
 );
 ui_links=ui_custom=0;
-ui_i=0; loop(160,grid[ui_i]!=0 ? ui_links+=1; ui_i+=1;);
+ui_i=0; loop(242,grid[ui_i]!=0 ? ui_links+=1; ui_i+=1;);
 ui_i=41; loop(8,slider(ui_i)!=0 ? ui_custom=1; ui_i+=1;);
 mint_presets();
 ui_factory(900);
@@ -472,13 +526,14 @@ loop(2,
   ui_dim(); ui_line(ui_x0,492,ui_x0+280,492);
   ui_color(); ui_i=0;
   loop(141,
-    ui_yy=492-30*sin(2*$pi*ui_i/140);
+    ui_yy=492-30*pf_lfo_wave(ui_i/140,shapes[ui_j]);
     ui_i ? ui_line(ui_x0+2*ui_i-2,ui_last_y,ui_x0+2*ui_i,ui_yy);
     ui_last_y=ui_yy; ui_i+=1;
   );
+  mint_shape(ui_j,ui_x0+140,539);
   ui_ph=ui_j ? phase_b : phase_a;
   ui_orange();
-  gfx_circle((ui_x0+280*ui_ph)*ui_s,(492-30*sin(2*$pi*ui_ph))*ui_s,4*ui_s,1,1);
+  gfx_circle((ui_x0+280*ui_ph)*ui_s,(492-30*pf_lfo_wave(ui_ph,shapes[ui_j]))*ui_s,4*ui_s,1,1);
   ui_j+=1;
 );
 ui_panel(12,558,876,237);

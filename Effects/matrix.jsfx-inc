@@ -17,8 +17,10 @@ function pf_matrix_mix(sources,targets,n_targets,first_id,count) (
 );
 // Dense signed depths in patch memory. Compile only active source routes
 // once per block. Macros are shared by every voice, so fold them into bias.
-function pf_matrix_compile(grid,rows,cols,first_macro,macros,bias,routes)
-local(i,j,d,n,v) (
+// Via IDs index raw sources then macros. Reserve rows+macros+1 for unity.
+// Reading only raw signals makes reciprocal modulation order-independent.
+function pf_matrix_compile(grid,via,rows,cols,first_macro,macros,bias,routes)
+local(i,j,d,n,v,k) (
   memset(bias,0,cols);
   i=n=0;
   loop(rows+macros,
@@ -29,7 +31,9 @@ local(i,j,d,n,v) (
       d!=0 ? (
         i<rows ? (
           routes[0]=i+1; routes[1]=j; routes[2]=d;
-          routes+=3; n+=1;
+          k=via[i*cols+j];
+          routes[3]=k>=1 && k<=rows+macros ? floor(k) : rows+macros+1;
+          routes+=4; n+=1;
         ) : bias[j]+=v*d;
       );
       grid+=1; j+=1;
@@ -42,7 +46,7 @@ function pf_matrix_apply(sources,targets,cols,bias,routes,count) local(j) (
   memcpy(targets,bias,cols);
   loop(count,
     j=routes[1];
-    targets[j]+=sources[routes[0]]*routes[2];
-    routes+=3;
+    targets[j]+=sources[routes[0]]*routes[2]*sources[routes[3]];
+    routes+=4;
   );
 );

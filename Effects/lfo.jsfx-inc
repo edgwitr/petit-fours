@@ -13,3 +13,11 @@ function pf_lfo_cosine(p) (cos(2*$pi*p););
 function pf_lfo_shape(x,amount) (
   x*sqrt((1+amount*amount)/(1+amount*amount*x*x));
 );
+// Phase stays continuous when switching shapes. Sine is the legacy default.
+function pf_lfo_wave(p,shape) (
+  shape==1 ? 1-4*abs((p+0.25-floor(p+0.25))-0.5) :
+  shape==2 ? 2*p-1 :
+  shape==3 ? 1-2*p :
+  shape==4 ? (p<0.5 ? 1 : -1) :
+  pf_lfo_sine(p,0);
+);

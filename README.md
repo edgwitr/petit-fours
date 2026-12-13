@@ -70,6 +70,20 @@ MOD MATRIX の 4 本は独立しており、同じ組み合わせを追加する
 追加の割り当てと深さはプロジェクトや REAPER の FX プリセットに保存される。
 FACTORY の音色を選ぶと追加分と Macro の値はリセットされるので、自作の設定は先に保存しておく。
 
+### 揺れの深さを演奏する
+
+[Mint Expression](Examples/MintExpression.RPP) を再生すると、4 つの音がそれぞれまっすぐ伸びてから
+ビブラートが深くなる。MIDI のモジュレーションホイールで LFO A から両方の Tune に送る量を変えている。
+MACROS の 5 Depth を上げると、今度は拍に合わせてフィルターも開閉する。
+
+- SOURCES で LFO A を選ぶ。A tune、B tune の深さをそれぞれ +3% にすると最大 ±36 セント。
+- 各深さの下の Direct をクリックして Wheel を選ぶ。代わりに Macro 5 などを選べば REAPER から深さを自動化できる。
+- Direct に戻すには制御元の名前を右クリックする。深さを 0 に戻すと制御元も解除される。
+- LFO グラフ下の波形名から Sine、Triangle、Rise、Fall、Square を選ぶ。右クリックで Sine に戻る。
+
+深さを制御できるのは SOURCES の 80 接続。変調元 × 深さ × 制御元を各ボイスで加算する。
+LFO など負の値も出す制御元は、負の区間で変調方向が反転する。
+
 ### 音色ガイド
 
 [試聴 WAV](Examples/MintAudition.wav) は最初の 3 秒が Init。以後は各音色を 3 秒ずつ同じリズムで鳴らす。

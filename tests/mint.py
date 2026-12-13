@@ -18,7 +18,9 @@ for i in range(1,9):
     assert f"slider{40+i}:0<0,100,0.1>-Macro {i}" in s
 assert "grid=131584;" in s
 assert "write_at < 131584" in (fx/'midi.jsfx-inc').read_text()
-assert s.count('file_mem(0,131584,160)') == 2
+assert 'file_mem(0,131584,242)' in s
+assert 'fmt_version==1 ? 160 : fmt_version==2 ? 242 : 0' in s
+assert 'file_mem(0,131584,fmt_size)!=fmt_size' in s
 patches = {}
 maps = {}
 def performance(name, body, values):
@@ -46,7 +48,11 @@ def performance(name, body, values):
 
 def serialized(name):
     # REAPER 7.35 stores the version and 160 float32 depths as base64.
-    payload = struct.pack('<161f',1,*maps[name])
+    return encode_state([1]+maps[name])
+
+def encode_state(values):
+    assert len(values)=={1:161,2:243}[values[0]]
+    payload = struct.pack(f'<{len(values)}f',*values)
     lines = textwrap.wrap(base64.b64encode(payload).decode(),128)
     return '      <JS_SER\n'+''.join('        '+x+'\n' for x in lines)+'      >'
 
@@ -84,6 +90,60 @@ def project():
             track=track.replace('SHOW 0','SHOW 1')
         intro+='  <TRACK\n'+track
     return intro
+def expression():
+    # Init with a playable wheel crescendo, independent of the factory bank.
+    params = patches['Init'].copy()
+    params[24:26] = ['5.25','1']
+    depths = [0]*160
+    via = [0]*80
+    depths[2] = depths[3] = 3   # 36 cents at full wheel
+    via[2] = via[3] = 6
+    depths[10],via[10] = 32,13  # LFO B cutoff via Macro 5
+    state = ' '.join(params+['0']*9+['-']*16)
+    chunk = encode_state([2]+depths+via+[0,1])
+    events = []
+    for note in [57,60,64,59]:
+        events.extend(['        E 0 b0 01 00',f'        E 0 90 {note:02x} 58'])
+        for i in range(1,33):
+            events.append(f'        E {960 if i==1 else 60} b0 01 {round(i*127/32):02x}')
+        events.extend([f'        E 720 80 {note:02x} 00','        E 300 b0 01 00'])
+    midi = '\n'.join(events)
+    return f'''<REAPER_PROJECT 0.1 "7.35/OSX-arm64" 0
+  TEMPO 100 4 4
+  <TRACK
+    NAME "Mint - Wheel vibrato and Macro 5 pulse"
+    VOLPAN 0.72 0 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 1
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS "dotfiles/mint.jsfx" ""
+        {state}
+      >
+{chunk}
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 0
+      LENGTH 9.6
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+{midi}
+        E 0 b0 7b 00
+      >
+    >
+  >
+>
+'''
+
+motion = root/'Examples/MintExpression.RPP'
+if '--demo' in sys.argv:
+    motion.write_text(expression())
+assert motion.read_text()==expression()
+
 demo=root/'Examples/MintGarden.RPP'
 if '--demo' in sys.argv:
     demo.write_text(project())

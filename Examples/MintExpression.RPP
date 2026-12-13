@@ -1,0 +1,184 @@
+<REAPER_PROJECT 0.1 "7.35/OSX-arm64" 0
+  TEMPO 100 4 4
+  <TRACK
+    NAME "Mint - Wheel vibrato and Macro 5 pulse"
+    VOLPAN 0.72 0 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 1
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS "dotfiles/mint.jsfx" ""
+        3 0 72 -18 1 9 2 0 44 18 1 9 2400 18 0 -12 10 450 65 350 10 450 65 350 5.25 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 - - - - - - - - - - - - - - - -
+      >
+      <JS_SER
+        AAAAQAAAAAAAAAAAAABAQAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwEAAAMBAAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAAAAAAABQQQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAAIA/
+      >
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 0
+      LENGTH 9.6
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 b0 01 00
+        E 0 90 39 58
+        E 960 b0 01 04
+        E 60 b0 01 08
+        E 60 b0 01 0c
+        E 60 b0 01 10
+        E 60 b0 01 14
+        E 60 b0 01 18
+        E 60 b0 01 1c
+        E 60 b0 01 20
+        E 60 b0 01 24
+        E 60 b0 01 28
+        E 60 b0 01 2c
+        E 60 b0 01 30
+        E 60 b0 01 34
+        E 60 b0 01 38
+        E 60 b0 01 3c
+        E 60 b0 01 40
+        E 60 b0 01 43
+        E 60 b0 01 47
+        E 60 b0 01 4b
+        E 60 b0 01 4f
+        E 60 b0 01 53
+        E 60 b0 01 57
+        E 60 b0 01 5b
+        E 60 b0 01 5f
+        E 60 b0 01 63
+        E 60 b0 01 67
+        E 60 b0 01 6b
+        E 60 b0 01 6f
+        E 60 b0 01 73
+        E 60 b0 01 77
+        E 60 b0 01 7b
+        E 60 b0 01 7f
+        E 720 80 39 00
+        E 300 b0 01 00
+        E 0 b0 01 00
+        E 0 90 3c 58
+        E 960 b0 01 04
+        E 60 b0 01 08
+        E 60 b0 01 0c
+        E 60 b0 01 10
+        E 60 b0 01 14
+        E 60 b0 01 18
+        E 60 b0 01 1c
+        E 60 b0 01 20
+        E 60 b0 01 24
+        E 60 b0 01 28
+        E 60 b0 01 2c
+        E 60 b0 01 30
+        E 60 b0 01 34
+        E 60 b0 01 38
+        E 60 b0 01 3c
+        E 60 b0 01 40
+        E 60 b0 01 43
+        E 60 b0 01 47
+        E 60 b0 01 4b
+        E 60 b0 01 4f
+        E 60 b0 01 53
+        E 60 b0 01 57
+        E 60 b0 01 5b
+        E 60 b0 01 5f
+        E 60 b0 01 63
+        E 60 b0 01 67
+        E 60 b0 01 6b
+        E 60 b0 01 6f
+        E 60 b0 01 73
+        E 60 b0 01 77
+        E 60 b0 01 7b
+        E 60 b0 01 7f
+        E 720 80 3c 00
+        E 300 b0 01 00
+        E 0 b0 01 00
+        E 0 90 40 58
+        E 960 b0 01 04
+        E 60 b0 01 08
+        E 60 b0 01 0c
+        E 60 b0 01 10
+        E 60 b0 01 14
+        E 60 b0 01 18
+        E 60 b0 01 1c
+        E 60 b0 01 20
+        E 60 b0 01 24
+        E 60 b0 01 28
+        E 60 b0 01 2c
+        E 60 b0 01 30
+        E 60 b0 01 34
+        E 60 b0 01 38
+        E 60 b0 01 3c
+        E 60 b0 01 40
+        E 60 b0 01 43
+        E 60 b0 01 47
+        E 60 b0 01 4b
+        E 60 b0 01 4f
+        E 60 b0 01 53
+        E 60 b0 01 57
+        E 60 b0 01 5b
+        E 60 b0 01 5f
+        E 60 b0 01 63
+        E 60 b0 01 67
+        E 60 b0 01 6b
+        E 60 b0 01 6f
+        E 60 b0 01 73
+        E 60 b0 01 77
+        E 60 b0 01 7b
+        E 60 b0 01 7f
+        E 720 80 40 00
+        E 300 b0 01 00
+        E 0 b0 01 00
+        E 0 90 3b 58
+        E 960 b0 01 04
+        E 60 b0 01 08
+        E 60 b0 01 0c
+        E 60 b0 01 10
+        E 60 b0 01 14
+        E 60 b0 01 18
+        E 60 b0 01 1c
+        E 60 b0 01 20
+        E 60 b0 01 24
+        E 60 b0 01 28
+        E 60 b0 01 2c
+        E 60 b0 01 30
+        E 60 b0 01 34
+        E 60 b0 01 38
+        E 60 b0 01 3c
+        E 60 b0 01 40
+        E 60 b0 01 43
+        E 60 b0 01 47
+        E 60 b0 01 4b
+        E 60 b0 01 4f
+        E 60 b0 01 53
+        E 60 b0 01 57
+        E 60 b0 01 5b
+        E 60 b0 01 5f
+        E 60 b0 01 63
+        E 60 b0 01 67
+        E 60 b0 01 6b
+        E 60 b0 01 6f
+        E 60 b0 01 73
+        E 60 b0 01 77
+        E 60 b0 01 7b
+        E 60 b0 01 7f
+        E 720 80 3b 00
+        E 300 b0 01 00
+        E 0 b0 7b 00
+      >
+    >
+  >
+>
