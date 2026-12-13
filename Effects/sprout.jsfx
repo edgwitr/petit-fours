@@ -21,6 +21,11 @@ slider18:0<-100,100,1>-LFO to Level (%)
 slider19:0<-100,100,1>-LFO to Cutoff (%)
 slider20:0<-100,100,1>-LFO to Resonance (%)
 slider21:0<-100,100,1>-LFO to Env depth (%)
+slider22:0<0,1,1{Linked,Independent}>-Filter ADSR
+slider23:8<1,2000,1:log>-Filter attack (ms)
+slider24:330<10,3000,1:log>-Filter decay (ms)
+slider25:50<0,100,1>-Filter sustain (%)
+slider26:280<10,6000,1:log>-Filter release (ms)
 import env.jsfx-inc
 import mod.jsfx-inc
 import lfo.jsfx-inc
@@ -48,7 +53,7 @@ base_hz = 440 / srate;
 ext_tail_size = -1;
 
 // Voice slots: stage, key, channel, age, velocity, envelope, phases A/B/sub,
-// two filter states, held, pitch, three spare values.
+// two filter states, held, pitch, filter stage, filter level, spare.
 function allocate(note, ch, vel) local(i, p, best, score, low) (
   low = age + 3;
   i = 0;
@@ -61,7 +66,7 @@ function allocate(note, ch, vel) local(i, p, best, score, low) (
   p = best;
   // Start a stolen voice from its current amplitude and phase.
   p[0] == 0 ? memset(p,0,stride);
-  p[0] = 1; p[1] = note; p[2] = ch; p[3] = (age += 1);
+  p[0] = p[13] = 1; p[1] = note; p[2] = ch; p[3] = (age += 1);
   p[4] = sqrt(vel/127); p[11] = 1;
   p[12] = base_hz * 2 ^ ((note - 69)/12);
 );
@@ -132,6 +137,10 @@ function sprout_routes(beats,sp,sub_amt,level,cutoff,res,env_amt) (
   ui_param(cutoff); ui_param(res); ui_param(env_amt);
 );
 
+function sprout_filter(mode,atk,dec,sus,rel) (
+  ui_param(mode); ui_param(atk); ui_param(dec); ui_param(sus); ui_param(rel);
+);
+
 @block
 // Read GUI and host changes on the audio thread, once per block.
 mod_step = pf_lfo_sync(tempo,slider15);
@@ -146,11 +155,17 @@ attack = pf_env_attack(slider7);
 decay = pf_env_decay(slider8);
 sustain_to = slider9*0.01;
 release = pf_env_release(slider10);
+filter_attack = pf_env_attack(slider23);
+filter_decay = pf_env_decay(slider24);
+filter_hold_to = slider25*0.01;
+filter_release = pf_env_release(slider26);
+filter_mix_to = slider22;
 volume_to = 10 ^ (slider11/20);
 !initialized ? (
   spread = spread_to; sub = sub_to; cut = cut_to;
   damp = damp_to; depth = depth_to; held = sustain_to; volume = volume_to;
   vib_depth = vib_depth_to;
+  filter_hold = filter_hold_to; filter_mix = filter_mix_to;
   initialized = 1;
 );
 
@@ -190,6 +205,8 @@ damp += (damp_to-damp)*smooth;
 depth += (depth_to-depth)*smooth;
 held += (sustain_to-held)*smooth;
 volume += (volume_to-volume)*smooth;
+filter_hold += (filter_hold_to-filter_hold)*smooth;
+filter_mix += (filter_mix_to-filter_mix)*smooth;
 
 // Shared by all voices. Keep the original base values independent of modulation.
 mod_phase = pf_lfo_tick(mod_phase,mod_step);
@@ -208,8 +225,12 @@ sum_l = sum_r = 0;
 loop(voices,
   p = i*stride;
   p[0] ? (
+    // Both gates follow MIDI and the sustain pedal. Only amp frees a voice.
+    p[0] == 4 && p[13] != 0 ? p[13] = 4;
     env = pf_env_tick(p,p[5],attack,decay,held,release);
     p[5] = env;
+    p[14] = pf_env_tick(p+13,p[14],filter_attack,filter_decay,filter_hold,filter_release);
+    filter_env = env + filter_mix*(p[14]-env);
     freq = p[12] * 2 ^ (bends[p[2]]/6 + vib*wheel_smooth[p[2]]);
     da = min(0.45,freq/sp_now);
     db = min(0.45,freq*sp_now);
@@ -219,7 +240,7 @@ loop(voices,
     p[8] += freq*0.5; p[8] -= floor(p[8]);
 
     // Two-pole state variable low-pass, with per-note cutoff.
-    hz = min(0.44*srate,max(25,cut_now * 2 ^ (depth_now*env*p[4])));
+    hz = min(0.44*srate,max(25,cut_now * 2 ^ (depth_now*filter_env*p[4])));
     g = tan($pi*hz/srate);
     band = (p[9] + g*(x - p[10]))/(1+g*(g+damp_now));
     lp = p[10]+g*band;
@@ -233,8 +254,8 @@ loop(voices,
 spl0 = sum_l * vol_now * 0.45;
 spl1 = sum_r * vol_now * 0.45;
 
-@gfx 720 632
-ui_begin(720,632,"SPROUT","POLY SYNTH",0.72,0.88,0.56,0.27059,0.39608,0.1451,14);
+@gfx 720 764
+ui_begin(720,764,"SPROUT","POLY SYNTH",0.72,0.88,0.56,0.27059,0.39608,0.1451,14);
 ui_bank();
 ui_entry("Init");
   ui_param(0); ui_param(7); ui_param(18); ui_param(1800);
@@ -242,6 +263,7 @@ ui_entry("Init");
   ui_param(50); ui_param(280); ui_param(-12); ui_param(5);
   ui_param(30);
   sprout_routes(2,0,0,0,0,0,0);
+  sprout_filter(0,8,330,50,280);
 ui_end_entry();
 ui_entry("Glass");
   ui_param(2); ui_param(12); ui_param(5); ui_param(1800);
@@ -249,6 +271,7 @@ ui_entry("Glass");
   ui_param(62); ui_param(700); ui_param(-13); ui_param(5);
   ui_param(30);
   sprout_routes(2,0,0,0,0,0,0);
+  sprout_filter(0,8,330,50,280);
 ui_end_entry();
 ui_entry("Reed");
   ui_param(1); ui_param(4); ui_param(10); ui_param(720);
@@ -256,6 +279,7 @@ ui_entry("Reed");
   ui_param(16); ui_param(205); ui_param(-16); ui_param(5);
   ui_param(30);
   sprout_routes(2,0,0,0,0,0,0);
+  sprout_filter(0,8,330,50,280);
 ui_end_entry();
 ui_entry("Root");
   ui_param(0); ui_param(3); ui_param(37); ui_param(240);
@@ -263,6 +287,7 @@ ui_entry("Root");
   ui_param(48); ui_param(125); ui_param(-10); ui_param(5);
   ui_param(30);
   sprout_routes(2,0,0,0,0,0,0);
+  sprout_filter(0,8,330,50,280);
 ui_end_entry();
 ui_entry("Cloud Choir");
   ui_param(0); ui_param(19); ui_param(8); ui_param(920);
@@ -270,6 +295,7 @@ ui_entry("Cloud Choir");
   ui_param(74); ui_param(2450); ui_param(-19); ui_param(4.2);
   ui_param(18);
   sprout_routes(2,0,0,0,0,0,0);
+  sprout_filter(0,8,330,50,280);
 ui_end_entry();
 ui_entry("Porcelain");
   ui_param(2); ui_param(9); ui_param(0); ui_param(3400);
@@ -277,6 +303,7 @@ ui_entry("Porcelain");
   ui_param(0); ui_param(520); ui_param(-14); ui_param(6);
   ui_param(12);
   sprout_routes(2,0,0,0,0,0,0);
+  sprout_filter(0,8,330,50,280);
 ui_end_entry();
 ui_entry("Rubber Bass");
   ui_param(1); ui_param(0); ui_param(55); ui_param(165);
@@ -284,6 +311,7 @@ ui_entry("Rubber Bass");
   ui_param(22); ui_param(95); ui_param(-14); ui_param(5);
   ui_param(12);
   sprout_routes(2,0,0,0,0,0,0);
+  sprout_filter(0,8,330,50,280);
 ui_end_entry();
 ui_entry("Neon Lead");
   ui_param(0); ui_param(11); ui_param(14); ui_param(2200);
@@ -291,6 +319,7 @@ ui_entry("Neon Lead");
   ui_param(68); ui_param(180); ui_param(-17); ui_param(5.8);
   ui_param(55);
   sprout_routes(2,0,0,0,0,0,0);
+  sprout_filter(0,8,330,50,280);
 ui_end_entry();
 ui_entry("Reverse Bloom");
   ui_param(2); ui_param(21); ui_param(20); ui_param(6700);
@@ -298,6 +327,7 @@ ui_entry("Reverse Bloom");
   ui_param(70); ui_param(1800); ui_param(-16); ui_param(3.2);
   ui_param(35);
   sprout_routes(2,0,0,0,0,0,0);
+  sprout_filter(0,8,330,50,280);
 ui_end_entry();
 ui_entry("Pistachio Tide");
   ui_param(0); ui_param(11); ui_param(15); ui_param(1300);
@@ -305,6 +335,7 @@ ui_entry("Pistachio Tide");
   ui_param(72); ui_param(800); ui_param(-17); ui_param(5);
   ui_param(30);
   sprout_routes(4,36,-12,15,65,-15,0);
+  sprout_filter(0,8,330,50,280);
 ui_end_entry();
 ui_entry("Sugar Pulse");
   ui_param(1); ui_param(5); ui_param(25); ui_param(950);
@@ -312,6 +343,23 @@ ui_entry("Sugar Pulse");
   ui_param(78); ui_param(180); ui_param(-17); ui_param(5);
   ui_param(30);
   sprout_routes(0.5,0,12,90,42,0,-15);
+  sprout_filter(0,8,330,50,280);
+ui_end_entry();
+ui_entry("Mint Sprig");
+  ui_param(0); ui_param(8); ui_param(15); ui_param(520);
+  ui_param(36); ui_param(3.5); ui_param(8); ui_param(720);
+  ui_param(68); ui_param(600); ui_param(-16); ui_param(5);
+  ui_param(30);
+  sprout_routes(4,16,0,0,12,0,0);
+  sprout_filter(1,3,245,8,110);
+ui_end_entry();
+ui_entry("Slow Blossom");
+  ui_param(1); ui_param(14); ui_param(8); ui_param(410);
+  ui_param(23); ui_param(3.8); ui_param(23); ui_param(960);
+  ui_param(80); ui_param(1250); ui_param(-18); ui_param(4);
+  ui_param(22);
+  sprout_routes(8,24,0,0,16,0,0);
+  sprout_filter(1,920,1600,45,510);
 ui_end_entry();
 ui_factory(720);
 
@@ -329,7 +377,7 @@ ui_knob(5,530,151,"Resonance","%.0f %%",0,90,1,20,0);
 ui_knob(6,645,151,"Env depth","%.1f oct",-4,6,0.1,2,0);
 ui_panel(14,219,444,183);
 ui_panel(466,219,240,183);
-ui_caption(29,239,"ENVELOPE");
+ui_caption(29,239,"AMP ADSR");
 ui_a=155+60*sqrt(slider7/2000);
 ui_d=ui_a+68*sqrt(slider8/3000);
 ui_h=256-30*slider9/100;
@@ -342,26 +390,39 @@ ui_knob(10,397,337,"Release","%.0f ms",10,6000,1,280,1);
 ui_caption(482,239,"VIBRATO   /   MOD WHEEL");
 ui_knob(12,527,337,"Rate","%.1f Hz",0.5,12,0.1,5,0);
 ui_knob(13,644,337,"Depth","%.0f cents",0,100,1,30,0);
-ui_panel(14,410,692,135);
-ui_caption(27,425,"LFO   /   DEPTH");
-ui_dim(); ui_line(171,425,675,425);
-ui_color(); gfx_circle((423+250*mod_signal)*ui_s,425*ui_s,4*ui_s,1,1);
-ui_knob(15,66,489,"Cycle","%.2f beats",0.25,16,0.25,2,0);
-ui_knob(16,164,489,"Spread","%.0f %%",-100,100,1,0,0);
-ui_knob(17,262,489,"Sub","%.0f %%",-100,100,1,0,0);
-ui_knob(18,360,489,"Level","%.0f %%",-100,100,1,0,0);
-ui_knob(19,458,489,"Cutoff","%.0f %%",-100,100,1,0,0);
-ui_knob(20,556,489,"Resonance","%.0f %%",-100,100,1,0,0);
-ui_knob(21,654,489,"Env depth","%.0f %%",-100,100,1,0,0);
-ui_caption(17,575,"VOICES");
+ui_panel(14,410,444,124);
+ui_panel(466,410,240,124);
+ui_caption(482,430,"FILTER ADSR");
+ui_choice(22,0,0,478,448,102,"Linked");
+ui_choice(22,1,0,580,448,116,"Independent");
+ui_dim();
+slider22 ? ui_text(586,505,"Filter follows its own ADSR",1,1)
+         : ui_text(586,505,"Filter follows AMP ADSR",1,1);
+ui_knob(23,73,472,"Filter A","%.0f ms",1,2000,1,8,1);
+ui_knob(24,181,472,"Filter D","%.0f ms",10,3000,1,330,1);
+ui_knob(25,289,472,"Filter S","%.0f %%",0,100,1,50,0);
+ui_knob(26,397,472,"Filter R","%.0f ms",10,6000,1,280,1);
+!slider22 && ui_active>=23 && ui_active<=26 ? ui_write(22,1,1);
+ui_panel(14,542,692,135);
+ui_caption(27,557,"LFO   /   DEPTH");
+ui_dim(); ui_line(171,557,675,557);
+ui_color(); gfx_circle((423+250*mod_signal)*ui_s,557*ui_s,4*ui_s,1,1);
+ui_knob(15,66,621,"Cycle","%.2f beats",0.25,16,0.25,2,0);
+ui_knob(16,164,621,"Spread","%.0f %%",-100,100,1,0,0);
+ui_knob(17,262,621,"Sub","%.0f %%",-100,100,1,0,0);
+ui_knob(18,360,621,"Level","%.0f %%",-100,100,1,0,0);
+ui_knob(19,458,621,"Cutoff","%.0f %%",-100,100,1,0,0);
+ui_knob(20,556,621,"Resonance","%.0f %%",-100,100,1,0,0);
+ui_knob(21,654,621,"Env depth","%.0f %%",-100,100,1,0,0);
+ui_caption(17,707,"VOICES");
 ui_i=0;
 loop(8,
   ui_p=16*ui_i; ui_cx=125+ui_i*78;
-  ui_panel(ui_cx-29,560,58,30);
+  ui_panel(ui_cx-29,692,58,30);
   ui_p[0] ? (
     ui_p[0]==4 ? ui_blue() : ui_color();
-    gfx_circle((ui_cx-15)*ui_s,575*ui_s,(2+5*ui_p[5])*ui_s,1,1);
-    sprintf(#ui_note,"%d",ui_p[1]); ui_text(ui_cx+8,575,#ui_note,3,1);
+    gfx_circle((ui_cx-15)*ui_s,707*ui_s,(2+5*ui_p[5])*ui_s,1,1);
+    sprintf(#ui_note,"%d",ui_p[1]); ui_text(ui_cx+8,707,#ui_note,3,1);
   );
   ui_i+=1;
 );

@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセとエフェクト全10種。共通パネルと49種類の FACTORY プリセットを収録。
+REAPER 用のシンセとエフェクト全10種。共通パネルと51種類の FACTORY プリセットを収録。
 
 ## インストール
 
@@ -26,7 +26,7 @@ FX ブラウザを更新し、Petit Fours で検索する。
 | Ripple | Silk Doubler, Sea Glass, Worn Cassette, Deep Water |
 | Saturator | Silk Bus, Warm Keys, Bass Ember, Drum Edge |
 | Skipper | Slapback, Triplet Run, Dotted Tape, Wide Quarter, Half Note Mist |
-| Sprout | Glass, Reed, Root, Cloud Choir, Porcelain, Rubber Bass, Neon Lead, Reverse Bloom, Pistachio Tide, Sugar Pulse |
+| Sprout | Glass, Reed, Root, Cloud Choir, Porcelain, Rubber Bass, Neon Lead, Reverse Bloom, Pistachio Tide, Sugar Pulse, Mint Sprig, Slow Blossom |
 | Trim | Soft Trim, Half Level, Headroom, Quiet Check |
 | Utility | Mono Check, Side Check, Wide Glass, Narrow Bass, Swap LR |
 
@@ -75,6 +75,18 @@ Compensation は −12 dBFS の基準信号に対するレベル補正で、素�
 
 ## Petit Fours - Sprout
 
+### 2 つのエンベロープ
+
+[Mint.RPP](Examples/Mint.RPP) は同じ和音を 2 回再生する。冒頭の Mint Sprig は打鍵直後に高域が引っ込み、
+20 秒からの Slow Blossom は音量が立ち上がった後でフィルターがゆっくり開く。
+
+FILTER ADSR で Independent を選ぶか、Filter A / D / S / R のノブを操作すると、音量と別の時間設定を使える。
+Linked に戻しても独立設定は保持する。Env depth が 0 のときはフィルターの ADSR は効かない。
+音量のリリースが終わると発音も終わるため、長いフィルターの余韻を聴くには AMP の Release も伸ばす。
+
+[env.jsfx-inc](Effects/env.jsfx-inc) は音ごとに段階とレベルを独立して保持するための共通関数。
+Sprout には panel、env、lfo、mod の 4 つの jsfx-inc が必要。
+
 [Tide.RPP](Examples/Tide.RPP) を再生し、1、2 トラックを交互にソロで聴く。
 Pistachio Tide は 4 拍かけてフィルターを開閉し、逆向きにサブを動かす。
 Sugar Pulse は半拍周期で音量と明るさが連動する。ベースの Root は変調なし。
@@ -98,7 +110,7 @@ Sugar Pulse は半拍周期で音量と明るさが連動する。ベースの R
 
 8 音ポリフォニックで、各音につき主発振器 2 基とサブ 1 基を使う。
 Spread は主発振器間の音程差、Sub はサブの混合量。Cutoff を下げ、Filter envelope をプラスにすると、
-打鍵時に明るくその後に落ち着く。マイナスにすると逆に動く。ADSR は音量とフィルターで共用する。
+打鍵時に明るくその後に落ち着く。マイナスにすると逆に動く。Linked では音量の ADSR をフィルターでも使う。
 MIDI ベロシティ、サステインペダル、ピッチベンド（上下 2 半音）に対応。音が重なる場合は Level を下げる。
 FX ブラウザに見当たらない場合は、一覧を更新して Petit Fours で検索する。
 
