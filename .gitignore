@@ -3,3 +3,7 @@
 *.RPP-bak
 /Examples/Media/
 /Examples/peaks/
+
+# Local REAPER assets
+*.ReaperThemeZip
+__pycache__/
