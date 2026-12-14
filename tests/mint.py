@@ -19,8 +19,7 @@ for i in range(1,9):
 assert "grid=131584;" in s
 assert "write_at < 131584" in (fx/'midi.jsfx-inc').read_text()
 assert 'file_mem(0,131584,812)' in s
-assert 'fmt_version==1 ? 160 : fmt_version==2 ? 242 : fmt_version==3 ? 380 : fmt_version==4 ? 404 : fmt_version==5 ? 812 : 0' in s
-assert 'file_mem(0,131584,fmt_size)!=fmt_size' in s
+assert 'fmt_version==5' in s and 'file_mem(0,131584,812)!=812' in s
 patches = {}
 maps = {}
 def performance(name, body, values):
@@ -47,11 +46,11 @@ def performance(name, body, values):
     return grid
 
 def serialized(name):
-    # REAPER 7.35 stores the version and 160 float32 depths as base64.
-    return encode_state([1]+maps[name])
+    return encode_state(maps[name])
 
-def encode_state(values):
-    assert len(values)=={1:161,2:243,3:381,4:405,5:813}[values[0]]
+def encode_state(grid):
+    assert len(grid)<=812
+    values=[5]+grid+[0]*(812-len(grid))
     payload = struct.pack(f'<{len(values)}f',*values)
     lines = textwrap.wrap(base64.b64encode(payload).decode(),128)
     return '      <JS_SER\n'+''.join('        '+x+'\n' for x in lines)+'      >'
@@ -97,13 +96,13 @@ def expression(rack_state=None,rack_only=False):
         params[0]=params[6]='0'
         assert params[26]=='0'
     params[24:26] = ['5.25','1']
-    depths = [0]*160
-    via = [0]*80
+    depths = [0]*220
+    via = [0]*140
     depths[2] = depths[3] = 3   # 36 cents at full wheel
     via[2] = via[3] = 6
     depths[10],via[10] = 32,13  # LFO B cutoff via Macro 5
     state = ' '.join(params+['0']*9+['-']*16)
-    chunk = encode_state([2]+depths+via+[0,1])
+    chunk = encode_state(depths+via+[0,1])
     events = []
     for note in [57,60,64,59]:
         events.extend(['        E 0 b0 01 00',f'        E 0 90 {note:02x} 58'])
@@ -115,7 +114,7 @@ def expression(rack_state=None,rack_only=False):
         name = 'Rack - C x E and H'
         chunk = rack_state
         events = []
-        for note in [57,60,64,59]:
+        for note in [57,64,60,67]:
             events.extend([f'        E 0 90 {note:02x} 58',f'        E 3540 80 {note:02x} 00','        E 300 b0 01 00'])
     midi = '\n'.join(events)
     return f'''<REAPER_PROJECT 0.1 "7.35/OSX-arm64" 0
@@ -158,7 +157,7 @@ def rack_demo():
     shapes = [0,0,1,0,0,0,0,0]
     rates = [1,0,8,0,0,0.33]
     sync = [1,0,1,0,0,0]
-    state = encode_state([3]+depths+via+shapes+rates+sync)
+    state = encode_state(depths+via+shapes+rates+sync)
     return expression(state)
 
 def envelope_demo():
@@ -166,7 +165,7 @@ def envelope_demo():
     depths, via = [0]*220, [0]*140
     depths[160], depths[2], depths[3] = 48, 3, 3
     via[2] = via[3] = 18
-    payload = [4]+depths+via+[0]*8+[-1,-1]+[0]*10
+    payload = depths+via+[0]*8+[-1,-1]+[0]*10
     payload += [220,560,22,300,870,400,82,240]+[0]*16
     song = expression(encode_state(payload)).replace('Rack - C x E and H','Petals - two envelopes')
     events = []
@@ -198,7 +197,7 @@ def mosaic_demo():
     curve = [.6*math.sin(i*math.pi/32)+.35*math.sin(i*math.pi/8) for i in range(64)]
     mods = (module(1)+module(2,op=8,points=steps)+module(3,op=64,points=curve)
             +module(4,18,19,5)+module(1,19)+module(4,20,13))
-    data = [5]+depths+via+[0]*8+[2,.25,4,1,.75,1]+[0,1,1,0,1,0]+[0]*24+mods
+    data = depths+via+[0]*8+[2,.25,4,1,.75,1]+[0,1,1,0,1,0]+[0]*24+mods
     return expression(encode_state(data)).replace('Rack - C x E and H','Mosaic - play Macro 5')
 
 mosaic=root/'Examples/MintMosaic.RPP'
@@ -217,7 +216,7 @@ def orchard_demo():
             +slot(2,0,0,8,*(x/12 for x in steps))
             +slot(3,0,0,64,*(math.sin(i*math.pi/32) for i in range(64)))
             +slot()+slot(5,0,13,0,1,-12,22,0,12,45,50)+slot())
-    data = [5]+[0]*368+[1,.5,4,-1,1,0]+[0,1,1,0,0,0]+[0]*12+[130,500,74,350]+[0]*8+mods
+    data = [0]*368+[1,.5,4,-1,1,0]+[0,1,1,0,0,0]+[0]*12+[130,500,74,350]+[0]*8+mods
     return expression(encode_state(data),rack_only=True).replace('Rack - C x E and H','Orchard - Macro 5 sub')
 
 orchard=root/'Examples/MintOrchard.RPP'
@@ -253,30 +252,17 @@ assert payload[17*10+9] == -100 and payload[220+9*10+9] == 13
 assert payload[404+5*68:404+5*68+4] == [4,20,13,0] and payload[215] == 35
 assert max(payload[404+68+4:404+68+12]) == 1
 
-def migrate(v):
-    if v[0]==5:
-        assert len(v)==813
-        return v
-    return [5]+to_v4(v)[1:]+[0]*408
-
-def to_v4(v):
-    if v[0]==1:
-        return [4]+v[1:]+[0]*244
-    if v[0]==2:
-        return [4]+v[1:161]+[0]*60+v[161:241]+[0]*60+v[241:]+[0]*42
-    if v[0]==3:
-        return [4]+v[1:]+[0]*24
-    assert v[0]==4 and len(v)==405
-    return v
-
 for example in (demo,motion,rack,petals,mosaic,orchard):
-    for values in read_states(example.read_text()):
-        assert len(migrate(values))==813
+    states=list(read_states(example.read_text()))
+    assert len(states)==(3 if example==demo else 1)
+    assert all(len(v)==813 and v[0]==5 for v in states)
+wheel,=read_states(motion.read_text())
+assert wheel[221+2]==6 and wheel[221+10]==13 and wheel[361+1]==1
 if '--check-rack' in sys.argv:
     saved = Path(sys.argv[sys.argv.index('--check-rack')+1])
     original = root/'Examples'/saved.name
     assert original in (demo,motion,rack,petals,mosaic,orchard) and not saved.samefile(original)
-    expected = [migrate(v) for v in read_states(original.read_text())]
+    expected = list(read_states(original.read_text()))
     assert expected and list(read_states(saved.read_text()))==expected
     print(saved.name, 'rack state verified')
 
@@ -299,6 +285,7 @@ def audition():
       <JS "petit-fours/mint.jsfx" ""
         {state}
       >
+{serialized(name)}
       WAK 0 0
     >
     <ITEM

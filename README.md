@@ -18,7 +18,7 @@ REAPER 用のシンセ、エフェクト、マクロ全16種。共通パネル�
 [Mint Garden を聴く](Examples/MintGarden.wav) · [デモを開く](Examples/MintGarden.RPP) · [全音色を試聴する](Examples/MintAudition.wav)
 
 Mint は 8 音のセミモジュラーシンセ。デモは Peppermint の和音、Lime のアルペジオ、Cocoa のベースを
-Mint だけで演奏する。以前の [Mint.RPP](Examples/Mint.RPP) は Sprout の音色 Mint Sprig のデモ。
+Mint だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は Sprout の音色 Mint Sprig のデモ。
 
 ### 最初のパッチ
 
@@ -273,7 +273,7 @@ Compensation は −12 dBFS の基準信号に対するレベル補正で、素�
 
 ### 2 つのエンベロープ
 
-[Mint.RPP](Examples/Mint.RPP) は同じ和音を 2 回再生する。冒頭の Mint Sprig は打鍵直後に高域が引っ込み、
+[SproutSprig.RPP](Examples/SproutSprig.RPP) は同じ和音を 2 回再生する。冒頭の Mint Sprig は打鍵直後に高域が引っ込み、
 20 秒からの Slow Blossom は音量が立ち上がった後でフィルターがゆっくり開く。
 
 FILTER ADSR で Independent を選ぶか、Filter A / D / S / R のノブを操作すると、音量と別の時間設定を使える。
