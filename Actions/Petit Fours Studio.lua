@@ -6,7 +6,7 @@ local catalog = {
   {"Helix","Phaser","helix","5"}, {"Orbit","Pan + tremolo","orbit","6"},
   {"Ripple","Chorus","ripple","7"}, {"Skipper","Delay","skipper","8"},
   {"Halo","Reverb","halo","9"}, {"Stereo trim","Gain","trim","0"},
-  {"Utility","Stereo + meter","utility","-"}
+  {"Utility","Stereo + meter","utility","-"}, {"Glaze","Macro source","glaze","g"}
 }
 local names={}
 for i,item in ipairs(catalog) do
@@ -70,6 +70,44 @@ local function insert(t,i)
   show(t,ix)
   return ix
 end
+-- Append a self-contained chain. Only touch parameters on newly added FX.
+local function lagoon(t)
+  local start=r.TrackFX_GetCount(t)
+  local function build()
+    for _,i in ipairs({12,7,9}) do
+      if r.TrackFX_AddByName(t,names[i],false,-1)<0 then
+        error("Missing "..catalog[i][1],0)
+      end
+    end
+    local function link(offset,param,source,scale)
+      local fx=start+offset
+      local function set(k,v)
+        assert(r.TrackFX_SetNamedConfigParm(t,fx,"param."..param.."."..k,tostring(v)),
+          "Cannot link "..k)
+      end
+      set("mod.baseline",0)
+      set("plink.effect",start)
+      set("plink.param",source)
+      set("plink.scale",scale)
+      set("plink.active",1)
+    end
+    link(1,2,0,0.8) -- A: both mixes
+    link(2,3,0,0.6)
+    link(1,1,1,1)   -- B: depth
+    link(2,1,2,1)   -- C: decay
+    link(1,0,3,1)   -- D: rate
+  end
+  local ix=change("Add Lagoon rack",function()
+    local ok,err=pcall(build)
+    if not ok then
+      for i=r.TrackFX_GetCount(t)-1,start,-1 do r.TrackFX_Delete(t,i) end
+      error(err,0)
+    end
+    return start
+  end)
+  if ix then show(t,ix) end
+  return ix
+end
 local function bypass(t,i)
   change("Toggle FX bypass",function()
     r.TrackFX_SetEnabled(t,i,not r.TrackFX_GetEnabled(t,i))
@@ -123,6 +161,9 @@ local function frame()
   local rh=math.floor((h-197)/6)
   label(19,117,"INSTRUMENTS",3,4)
   label(19,143+rh,"EFFECTS",3,4)
+  hot=hit(w-178,107,160,30)
+  label(w-174,117,"+ Lagoon rack    R",3,t and (hot and 6 or 5) or 4)
+  local rack=t and (key==114 or hot and click)
   local action
   for i,item in ipairs(catalog) do
     local x=18+((i-1)%2)*cw
@@ -167,8 +208,9 @@ local function frame()
       if g.mouse_x>=w-80 then bypass(t,i) else show(t,i) end
     end
   end
-  if action then
-    local ix=insert(t,action)
+  if rack or action then
+    local ix
+    if rack then ix=lagoon(t) else ix=insert(t,action) end
     if ix then focus,first=ix,math.max(0,ix-rows+1) end
   end
   if r.time_precise()<untilTime then label(18,h-27,status,3,6,w-32)

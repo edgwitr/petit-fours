@@ -57,3 +57,21 @@ assert(not chain[3].on)
 tick("t")
 assert(theme=="cream")
 print("Studio OK")
+
+local links={}
+reaper.TrackFX_Delete=function(t,i) table.remove(t,i+1) end
+reaper.TrackFX_SetNamedConfigParm=function() return false end
+tick("r")
+assert(#chain==3)
+reaper.TrackFX_SetNamedConfigParm=function(t,i,key,value)
+  links[i.."."..key]=value
+  return true
+end
+tick("r")
+assert(#chain==6 and opened=="JS: dotfiles/glaze.jsfx")
+for _,key in ipairs({"4.param.2.","5.param.3."}) do
+  assert(links[key.."plink.effect"]=="3")
+  assert(links[key.."plink.param"]=="0")
+  assert(links[key.."plink.active"]=="1")
+end
+print("Lagoon OK")

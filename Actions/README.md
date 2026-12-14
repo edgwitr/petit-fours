@@ -27,3 +27,13 @@ REAPER 7 で [Petit Fours Studio.lua](Petit%20Fours%20Studio.lua) を登録し�
 
 Studio は REAPER の FX チェーンを直接編集する。挿入とバイパスは Undo 可能。
 音色と接続は各 FX とプロジェクト側で管理され、パネルを閉じても演奏を続けられる。
+
+### Lagoon
+
+音が出ているトラックをひとつ選び Studio で R を押すと、末尾に Glaze → Ripple → Halo を追加する。
+Glaze の A は両方の Mix（最大 80% と 60%）、B は Ripple の Depth、C は Halo の Decay、D は Ripple の Rate。
+Mist と Lagoon を切り替えると浅い揺れと深い残響を比較できる。追加は一度の Undo で戻せる。
+
+G は Glaze だけを追加する。単体では音をそのまま通す。好きな後段 FX のノブを触り、
+Param → Parameter modulation/MIDI link → Link from MIDI or FX parameter で Glaze の A〜D を指定する。
+複数のノブから同じマクロを参照できる。リンクは REAPER が管理するため Studio は閉じてよい。

@@ -1,0 +1,31 @@
+desc:Petit Fours - Glaze
+slider1:35<0,100,0.1>-A
+slider2:40<0,100,0.1>-B
+slider3:25<0,100,0.1>-C
+slider4:20<0,100,0.1>-D
+slider5:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import math.jsfx-inc
+import preset.jsfx-inc
+import panel.jsfx-inc
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@sample
+// Transparent control source.
+spl0=spl0;
+spl1=spl1;
+
+@gfx 480 210
+ui_begin(480,210,"GLAZE","MACROS",0.45,0.91,0.77,0.05,0.40,0.33,5);
+ui_bank();
+ui_entry("Init"); ui_param(35); ui_param(40); ui_param(25); ui_param(20); ui_end_entry();
+ui_entry("Mist"); ui_param(15); ui_param(22); ui_param(10); ui_param(8); ui_end_entry();
+ui_entry("Lagoon"); ui_param(65); ui_param(60); ui_param(40); ui_param(55); ui_end_entry();
+ui_factory(480);
+ui_panel(14,50,452,124);
+ui_knob(1,72,111,"A","%.1f %%",0,100,0.1,35,0);
+ui_knob(2,184,111,"B","%.1f %%",0,100,0.1,40,0);
+ui_knob(3,296,111,"C","%.1f %%",0,100,0.1,25,0);
+ui_knob(4,408,111,"D","%.1f %%",0,100,0.1,20,0);
