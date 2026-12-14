@@ -37,3 +37,9 @@ Mist と Lagoon を切り替えると浅い揺れと深い残響を比較でき�
 G は Glaze だけを追加する。単体では音をそのまま通す。好きな後段 FX のノブを触り、
 Param → Parameter modulation/MIDI link → Link from MIDI or FX parameter で Glaze の A〜D を指定する。
 複数のノブから同じマクロを参照できる。リンクは REAPER が管理するため Studio は閉じてよい。
+
+### Silk
+
+S で Glaze → Sift → Ripple を追加する。A でカットオフとコーラスの Mix を一緒に上げる。
+B はレゾナンス、C はコーラスの深さ、D は速度。F は Sift 単体を追加する。
+単体で低域を残す Velvet、中域を強調する Radio、高域を通す Air を試せる。

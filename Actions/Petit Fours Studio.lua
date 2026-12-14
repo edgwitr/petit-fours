@@ -6,7 +6,8 @@ local catalog = {
   {"Helix","Phaser","helix","5"}, {"Orbit","Pan + tremolo","orbit","6"},
   {"Ripple","Chorus","ripple","7"}, {"Skipper","Delay","skipper","8"},
   {"Halo","Reverb","halo","9"}, {"Stereo trim","Gain","trim","0"},
-  {"Utility","Stereo + meter","utility","-"}, {"Glaze","Macro source","glaze","g"}
+  {"Utility","Stereo + meter","utility","-"}, {"Glaze","Macro source","glaze","g"},
+  {"Sift","Stereo filter","sift","f"}
 }
 local names={}
 for i,item in ipairs(catalog) do
@@ -71,10 +72,17 @@ local function insert(t,i)
   return ix
 end
 -- Append a self-contained chain. Only touch parameters on newly added FX.
-local function lagoon(t)
+local lagoon={name="Lagoon",fx={"glaze","ripple","halo"},
+  links={{1,2,0,0.8},{2,3,0,0.6},{1,1,1,1},{2,1,2,1},{1,0,3,1}}}
+local silk={name="Silk",fx={"glaze","sift","ripple"},
+  links={{1,0,0,0.5},{2,2,0,0.65},{1,1,1,0.75},{2,1,2,1},{2,0,3,1}}}
+local ids={}
+for i,item in ipairs(catalog) do ids[item[3]]=i end
+local function addRack(t,recipe)
   local start=r.TrackFX_GetCount(t)
   local function build()
-    for _,i in ipairs({12,7,9}) do
+    for _,id in ipairs(recipe.fx) do
+      local i=ids[id]
       if r.TrackFX_AddByName(t,names[i],false,-1)<0 then
         error("Missing "..catalog[i][1],0)
       end
@@ -91,13 +99,11 @@ local function lagoon(t)
       set("plink.scale",scale)
       set("plink.active",1)
     end
-    link(1,2,0,0.8) -- A: both mixes
-    link(2,3,0,0.6)
-    link(1,1,1,1)   -- B: depth
-    link(2,1,2,1)   -- C: decay
-    link(1,0,3,1)   -- D: rate
+    for _,route in ipairs(recipe.links) do
+      link(route[1],route[2],route[3],route[4])
+    end
   end
-  local ix=change("Add Lagoon rack",function()
+  local ix=change("Add "..recipe.name.." rack",function()
     local ok,err=pcall(build)
     if not ok then
       for i=r.TrackFX_GetCount(t)-1,start,-1 do r.TrackFX_Delete(t,i) end
@@ -158,12 +164,19 @@ local function frame()
 
   local split=math.floor(w*0.5)
   local cw=math.floor((split-26)/2)
-  local rh=math.floor((h-197)/6)
+  local rh=math.floor((h-197)/7)
   label(19,117,"INSTRUMENTS",3,4)
   label(19,143+rh,"EFFECTS",3,4)
   hot=hit(w-178,107,160,30)
   label(w-174,117,"+ Lagoon rack    R",3,t and (hot and 6 or 5) or 4)
-  local rack=t and (key==114 or hot and click)
+  local rack=t and (key==114 or hot and click) and lagoon
+  local rx,ry=18+cw,165+6*rh
+  hot=hit(rx,ry,cw-6,rh-5)
+  box(rx,ry,cw-6,rh-5,hot and t and 7 or 2)
+  label(rx+9,ry+5,"+ Silk rack",1,t and 5 or 4)
+  label(rx+cw-26,ry+8,"S",3,5)
+  if rh>=50 then label(rx+10,ry+26,"Filter + chorus",3,4) end
+  if t and (key==115 or hot and click) then rack=silk end
   local action
   for i,item in ipairs(catalog) do
     local x=18+((i-1)%2)*cw
@@ -210,14 +223,14 @@ local function frame()
   end
   if rack or action then
     local ix
-    if rack then ix=lagoon(t) else ix=insert(t,action) end
+    if rack then ix=addRack(t,rack) else ix=insert(t,action) end
     if ix then focus,first=ix,math.max(0,ix-rows+1) end
   end
   if r.time_precise()<untilTime then label(18,h-27,status,3,6,w-32)
   else label(18,h-27,"J / K   Select      Enter   Open      B   Bypass      T   Theme      Esc   Close",3,4) end
   g.update(); r.defer(frame)
 end
-g.init("Petit Fours Studio",720,550)
+g.init("Petit Fours Studio",720,610)
 g.setfont(1,"Arial",17)
 g.setfont(2,"Arial",23,98)
 g.setfont(3,"Arial",13)

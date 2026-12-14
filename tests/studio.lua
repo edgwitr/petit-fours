@@ -2,7 +2,7 @@
 local frame,key,selected,opened,theme,blocks=nil,0,0,nil,"",0
 local chain={}
 local function noop() end
-gfx={w=720,h=550,mouse_x=0,mouse_y=0,mouse_cap=0,mouse_wheel=0,
+gfx={w=720,h=610,mouse_x=0,mouse_y=0,mouse_cap=0,mouse_wheel=0,
   init=noop,setfont=noop,rect=noop,drawstr=noop,set=noop,update=noop,
   getchar=function() return key end}
 reaper={
@@ -75,3 +75,10 @@ for _,key in ipairs({"4.param.2.","5.param.3."}) do
   assert(links[key.."plink.active"]=="1")
 end
 print("Lagoon OK")
+tick("s")
+assert(#chain==9 and chain[8].name=="JS: dotfiles/sift.jsfx")
+assert(links["7.param.0.plink.effect"]=="6")
+assert(links["8.param.2.plink.effect"]=="6")
+tick("f")
+assert(#chain==10 and opened==chain[8].name)
+print("Silk OK")
