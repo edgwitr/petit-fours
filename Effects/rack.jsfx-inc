@@ -1,34 +1,88 @@
-// Six stable slots. Positive rate = LFO, zero = empty, negative = ADSR. Only live slots tick.
+// Six stable slots. Positive rate = active non-envelope, zero = empty, negative = ADSR. Only live slots tick.
 // Persistent arrays: rates, sync (quarters per cycle), shapes. Scratch:
 // phases[6], active[6], steps[6]. No DSP state in the patch payload.
 @init
-function pf_rack_prepare(rates,sync,phases,active,steps,bpm)
-local(i,n,r) (
+// Each module record holds kind, input A, input B, operation/length and
+// 64 signed points. Only earlier slots can feed a processor.
+function pf_pattern(q,p) local(n,t,j) (
+  n=q[0]==2 ? max(1,min(16,floor(q[3]))) : 64;
+  t=p*n; j=floor(t);
+  q[0]==2 ? q[4+j] : q[4+j]+(t-j)*(q[4+(j+1)%64]-q[4+j]);
+);
+function pf_math(a,b,op) (
+  max(-1,min(1,op==0 ? a*b : op==1 ? a+b : op==2 ? a-b :
+    op==3 ? min(a,b) : op==4 ? max(a,b) : (a+b)*0.5));
+);
+function pf_rack_prepare(rates,sync,phases,active,steps,bpm,mods)
+local(i,n,r,q) (
   i=n=0;
   loop(6,
-    r=rates[i];
-    r>0 ? (
+    r=rates[i]; q=mods+68*i;
+    r>0 && q[0]!=4 ? (
       active[n]=i;
       steps[n]=sync[i] ? pf_lfo_sync(bpm,max(0.125,min(16,r))) : pf_lfo_step(min(32,r));
+      q[0]==2 ? steps[n]/=max(1,min(16,floor(q[3])));
       n+=1;
     ) : phases[i]=0;
     i+=1;
   );
   n;
 );
-function pf_rack_tick(count,active,steps,phases,shapes,outputs) local(i,j) (
+function pf_rack_tick(count,active,steps,phases,shapes,outputs,mods,clocked)
+local(i,j,q,prev) (
   j=0;
   loop(count,
-    i=active[j];
-    phases[i]=pf_lfo_tick(phases[i],steps[j]);
-    outputs[i]=pf_lfo_wave(phases[i],shapes[i]);
+    i=active[j]; q=mods+68*i;
+    prev=phases[i];
+    phases[i]=pf_lfo_tick(prev,steps[j]);
+    q[0]==1 ? (
+      clocked[i]=phases[i]<prev || prev==0;
+      clocked[i] ? clocked[6+i]=rand(2)-1;
+      outputs[i]=clocked[6+i];
+    ) : q[0]==2 || q[0]==3 ? outputs[i]=pf_pattern(q,phases[i])
+      : outputs[i]=pf_lfo_wave(phases[i],shapes[i]);
     j+=1;
   );
 );
-
+function pf_processors(mods,order,held) local(i,n,q) (
+  i=n=0;
+  loop(6,
+    q=mods+i*68;
+    q[0]==4 || (q[0]==1 && q[1]!=0) ? (
+      order[n]=i; n+=1;
+    ) : memset(held+i*16,0,16);
+    i+=1;
+  );
+  n;
+);
+function pf_process(count,order,mods,src,clocked,held,voice,stamp)
+local(i,j,q,a,b,h) (
+  j=0;
+  loop(count,
+    i=order[j]; q=mods+68*i;
+    a=src[max(0,min(16+i,floor(q[1])))];
+    q[0]==4 ? (
+      b=src[max(0,min(16+i,floor(q[2])))];
+      src[17+i]=pf_math(a,b,q[3]);
+    ) : (
+      h=held+16*i+2*voice;
+      clocked[i] || h[0]!=stamp ? (h[0]=stamp; h[1]=a;);
+      src[17+i]=h[1];
+    );
+    j+=1;
+  );
+);
 // Removing a controller also disconnects routes it gated. Leaving the
 // underlying route at full strength could cause an abrupt level change.
-function pf_rack_remove(i,rates,sync,shapes,grid,via) local(j) (
+function pf_rack_remove(i,rates,sync,shapes,grid,via,mods) local(j,q) (
+  memset(mods+68*i,0,68);
+  j=0;
+  loop(6,
+    q=mods+68*j;
+    q[1]==17+i ? q[1]=(q[0]==1 ? -1 : 0);
+    q[2]==17+i ? q[2]=0;
+    j+=1;
+  );
   rates[i]=sync[i]=shapes[i]=0;
   memset(grid+160+i*10,0,10);
   memset(via+80+i*10,0,10);
