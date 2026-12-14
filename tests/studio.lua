@@ -7,7 +7,6 @@ gfx={w=720,h=668,mouse_x=0,mouse_y=0,mouse_cap=0,mouse_wheel=0,
   getchar=function() return key end}
 reaper={
   defer=function(f) frame=f end, time_precise=os.clock,
-  GetResourcePath=function() return "." end,file_exists=function() return true end,
   GetExtState=function() return theme end,SetExtState=function(_,_,v) theme=v end,
   CountSelectedTracks=function() return selected end,GetSelectedTrack=function() return chain end,
   GetTrackGUID=tostring,GetTrackName=function() return true,"Test" end,
@@ -40,11 +39,11 @@ selected=1
 gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=77,421,1
 tick()
 tick()
-assert(#chain==1 and opened=="JS: dotfiles/halo.jsfx")
+assert(#chain==1 and opened=="JS: petit-fours/halo.jsfx")
 gfx.mouse_cap=0
 tick("1")
 tick("2")
-assert(#chain==2 and opened=="JS: dotfiles/sprout.jsfx")
+assert(#chain==2 and opened=="JS: petit-fours/sprout.jsfx")
 gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=663,198,1
 tick()
 assert(not chain[1].on and chain[2].on)
@@ -68,7 +67,7 @@ reaper.TrackFX_SetNamedConfigParm=function(t,i,key,value)
   return true
 end
 tick("r")
-assert(#chain==6 and opened=="JS: dotfiles/glaze.jsfx")
+assert(#chain==6 and opened=="JS: petit-fours/glaze.jsfx")
 for _,key in ipairs({"4.param.2.","5.param.3."}) do
   assert(links[key.."plink.effect"]=="3")
   assert(links[key.."plink.param"]=="0")
@@ -76,14 +75,14 @@ for _,key in ipairs({"4.param.2.","5.param.3."}) do
 end
 print("Lagoon OK")
 tick("s")
-assert(#chain==9 and chain[8].name=="JS: dotfiles/sift.jsfx")
+assert(#chain==9 and chain[8].name=="JS: petit-fours/sift.jsfx")
 assert(links["7.param.0.plink.effect"]=="6")
 assert(links["8.param.2.plink.effect"]=="6")
 tick("f")
 assert(#chain==10 and opened==chain[8].name)
 print("Silk OK")
 tick("d")
-assert(#chain==13 and chain[12].name=="JS: dotfiles/press.jsfx")
+assert(#chain==13 and chain[12].name=="JS: petit-fours/press.jsfx")
 assert(links["11.param.1.plink.effect"]=="10")
 assert(links["12.param.0.plink.param"]=="2")
 tick("c")
@@ -210,6 +209,6 @@ for id in pairs(ports) do assert(seen[id],id) end
 print("JSFX ports and Studio shortcuts OK")
 tick("l")
 tick("w")
-assert(opened=="JS: dotfiles/swirl.jsfx")
+assert(opened=="JS: petit-fours/swirl.jsfx")
 tick("m")
-assert(opened=="JS: dotfiles/chime.jsfx")
+assert(opened=="JS: petit-fours/chime.jsfx")

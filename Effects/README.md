@@ -121,7 +121,7 @@ MintOrchard は既存の 2 発振器を切った発音テスト。追加発振�
 ### Mint の GUI テスト
 
 リポジトリのルートで `python3 tests/mint_gui.py` を実行し、最後に表示された一時 RPP を
-REAPER の新しいタブで開く。Effects が dotfiles として参照されている環境で使う。
+REAPER の新しいタブで開く。REAPER の Effects/petit-fours に導入しておく。
 画面下の QA 96/96 と Fail 欄が空であることを確認する。失敗時は番号をターミナルの一覧と照合する。
 最後は Osc H の編集画面で、音程に Step F、音量に Macro 5、パンに LFO D が表示される。
 テスト用 JSFX が入力座標とボタン状態、メニューの返り値を再現する。

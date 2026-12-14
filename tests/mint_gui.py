@@ -196,5 +196,5 @@ with fixture.open('x') as f:
     f.write(src)
 project = (root/'Examples/MintRack.RPP').read_text().replace('MAINSEND 1','MAINSEND 0')
 with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='MintGUI',delete=False) as f:
-    f.write(project.replace('dotfiles/mint.jsfx','dotfiles/'+fixture.name))
+    f.write(project.replace('petit-fours/mint.jsfx','petit-fours/'+fixture.name))
     print(f.name)

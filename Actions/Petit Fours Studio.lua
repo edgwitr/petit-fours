@@ -12,12 +12,7 @@ local catalog = {
 }
 local names={}
 for i,item in ipairs(catalog) do
-  local id="dotfiles/"..item[3]..".jsfx"
-  if r.file_exists(r.GetResourcePath().."/Effects/"..id) then
-    names[i]="JS: "..id
-  else
-    names[i]="JS: Petit Fours - "..item[1]
-  end
+  names[i]="JS: petit-fours/"..item[3]..".jsfx"
 end
 local dark={0x20191b,0x30262a,0xffefe0,0xcbb6ac,0x72e9c4,0xffb766,0x48383c}
 local light={0xfff8ec,0xf4e7d8,0x382524,0x715956,0x0c6754,0x9f4915,0xe4cebd}
@@ -383,7 +378,7 @@ local function frame()
     local y=178+(i-first)*41
     local enabled=r.TrackFX_GetEnabled(t,i)
     local _,fx=r.TrackFX_GetFXName(t,i,"")
-    fx=fx:gsub("^JS: Petit Fours %- ",""):gsub("^JS: Dotfiles %- ","")
+    fx=fx:gsub("^JS: Petit Fours %- ","")
     hot=hit(x,y,w-18-x,37)
     box(x,y,w-18-x,37,hot and 7 or 2)
     if i==focus then box(x,y,3,37,5) end

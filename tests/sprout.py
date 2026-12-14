@@ -23,7 +23,7 @@ for name, body in re.findall(r'ui_entry\("([^"]+)"\);(.*?)ui_end_entry', source,
 assert presets['Init'] == [row[1] for row in sliders]
 for demo in (root / 'Examples').glob('*.RPP'):
     for track in demo.read_text().split('<TRACK')[1:]:
-        match = re.search(r'<JS "dotfiles/sprout.jsfx" ""\s+([^\n]+)', track)
+        match = re.search(r'<JS "petit-fours/sprout.jsfx" ""\s+([^\n]+)', track)
         if not match:
             continue
         name = re.search(r'NAME "\d+\s+([^/"]+)', track)[1].strip()

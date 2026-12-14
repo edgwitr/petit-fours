@@ -53,8 +53,6 @@ Peppermint のフィルターが開いたところで 2 Blend を上げると、
 | 4 | Fade で消音まで絞る | 同左 |
 
 30 音色とも初期値はすべて 0%。5〜8 は自由に割り当てられる。Init は 8 個すべて空。
-以前のプロジェクトには割り当てを自動で追加しない。旧音色が Custom と表示される場合は、
-必要な編集を保存してから FACTORY で同じ音色を選び直すと新しい割り当てが入る。
 
 ### Macro で音色をまとめて動かす
 
@@ -184,8 +182,8 @@ python3 tests/mint.py --check-wav /tmp/MintTest.wav
 
 ## インストール
 
-REAPER のリソースフォルダの `Effects/dotfiles` から、このリポジトリの `Effects` へシンボリックリンクを張る。
-既存プロジェクトと同梱デモがこのパスを使う。すでにリンクがある場合は参照先を確認する。
+REAPER のリソースフォルダの `Effects/petit-fours` から、このリポジトリの `Effects` へシンボリックリンクを張る。
+Studio と同梱デモがこのパスを使う。
 FX ブラウザを更新し、Petit Fours で検索する。
 
 [FXCheck.RPP](Examples/FXCheck.RPP) では曲全体でエフェクトを試せる。

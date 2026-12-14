@@ -79,7 +79,7 @@ def project():
         track=re.sub('NAME "[^"]+"',f'NAME "0{i+1}  {name}"',track)
         state=' '.join(patches[name]+['0']*9+['-']*16)
         track=track[:track.index('      BYPASS')]+f'''      BYPASS 0 0 0
-      <JS "dotfiles/mint.jsfx" ""
+      <JS "petit-fours/mint.jsfx" ""
         {state}
       >
 {serialized(name)}
@@ -129,7 +129,7 @@ def expression(rack_state=None,rack_only=False):
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "dotfiles/mint.jsfx" ""
+      <JS "petit-fours/mint.jsfx" ""
         {state}
       >
 {chunk}
@@ -296,7 +296,7 @@ def audition():
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "dotfiles/mint.jsfx" ""
+      <JS "petit-fours/mint.jsfx" ""
         {state}
       >
       WAK 0 0

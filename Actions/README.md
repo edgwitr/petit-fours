@@ -11,8 +11,6 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 | [loop.eel](live/loop.eel) | 時間選択または選択アイテムの範囲でループ |
 | [triplet.eel](live/triplet.eel) | 通常グリッドと三連グリッドを切り替え |
 
-dotfiles の既存ユーザーは live フォルダの互換リンク経由で同じアクション ID を使える。
-
 ## Studio
 
 REAPER 7 で [Petit Fours Studio.lua](Petit%20Fours%20Studio.lua) を登録して Run。
