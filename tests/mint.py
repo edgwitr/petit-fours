@@ -238,7 +238,46 @@ demo=root/'Examples/MintGarden.RPP'
 if '--demo' in sys.argv:
     demo.write_text(project())
 assert demo.read_text()==project()
-print('31 patches and six Mint demos verified')
+def parfait_demo():
+    # Eight bars. The oscillator rack answers a slowly opening pad.
+    header='<REAPER_PROJECT 0.1 "7.35/OSX-arm64" 0\n  TEMPO 100 4 4\n'
+    chords=[(57,60,64),(53,60,64),(55,59,62),(52,59,62),
+            (53,57,64),(55,60,64),(52,59,62),(57,60,64)]
+    for i,(source,name,level) in enumerate([(envelope_demo(),"Petals",0.32),
+                                            (orchard_demo(),"Orchard",0.42)]):
+        track=source[source.index('  <TRACK'):].removesuffix('>\n')
+        track=re.sub('NAME "[^"]+"',f'NAME "Parfait / {name}"',track)
+        track=track.replace('VOLPAN 0.72',f'VOLPAN {level}').replace('LENGTH 9.6','LENGTH 19.2')
+        if i:
+            track=track.replace('SHOW 1','SHOW 0')
+            params=track.split('mint.jsfx" ""\n        ')[1].splitlines()[0]
+            values=params.split()
+            values[44]='48'  # Macro 5 brings in the lower oscillator.
+            track=track.replace(params,' '.join(values))
+        events=[]
+        for bar,chord in enumerate(chords):
+            if not i:
+                notes=[(j*100,n,3380,61) for j,n in enumerate(chord)]
+            else:
+                notes=[(480,chord[0]-12,1440,78),(2400,chord[2]-12,960,67)]
+            for offset,n,duration,velocity in notes:
+                start=bar*3840+offset
+                events.extend([(start,0x90,n,velocity),(start+duration,0x80,n,0)])
+        events.append((8*3840,0xb0,123,0))
+        lines=[]
+        last=0
+        for tick,status,n,v in sorted(events):
+            lines.append(f'        E {tick-last} {status:02x} {n:02x} {v:02x}')
+            last=tick
+        header+=re.sub(r'        E .*?(?=      >\n)', '\n'.join(lines)+'\n',track,flags=re.S)
+    return header+'>\n'
+
+parfait=root/'Examples/MintParfait.RPP'
+if '--demo' in sys.argv:
+    parfait.write_text(parfait_demo())
+assert parfait.read_text()==parfait_demo()
+print('31 patches and seven Mint demos verified')
+
 
 def read_states(text):
     for chunk in re.findall(r'<JS_SER(.*?)>',text,re.S):
@@ -252,16 +291,16 @@ assert payload[17*10+9] == -100 and payload[220+9*10+9] == 13
 assert payload[404+5*68:404+5*68+4] == [4,20,13,0] and payload[215] == 35
 assert max(payload[404+68+4:404+68+12]) == 1
 
-for example in (demo,motion,rack,petals,mosaic,orchard):
+for example in (demo,motion,rack,petals,mosaic,orchard,parfait):
     states=list(read_states(example.read_text()))
-    assert len(states)==(3 if example==demo else 1)
+    assert len(states)==(3 if example==demo else 2 if example==parfait else 1)
     assert all(len(v)==813 and v[0]==5 for v in states)
 wheel,=read_states(motion.read_text())
 assert wheel[221+2]==6 and wheel[221+10]==13 and wheel[361+1]==1
 if '--check-rack' in sys.argv:
     saved = Path(sys.argv[sys.argv.index('--check-rack')+1])
     original = root/'Examples'/saved.name
-    assert original in (demo,motion,rack,petals,mosaic,orchard) and not saved.samefile(original)
+    assert original in (demo,motion,rack,petals,mosaic,orchard,parfait) and not saved.samefile(original)
     expected = list(read_states(original.read_text()))
     assert expected and list(read_states(saved.read_text()))==expected
     print(saved.name, 'rack state verified')

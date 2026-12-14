@@ -15,6 +15,9 @@ REAPER 用のシンセ、エフェクト、マクロ全16種。共通パネル�
 
 ## Mint を弾く
 
+[新作デモ Mint Parfait](Examples/MintParfait.RPP) は 100 BPM の 8 小節。
+Petals の和音に Orchard のステップ音型が応える。2 トラック目の Macro 5 で低音を調整できる。
+
 [Mint Garden を聴く](Examples/MintGarden.wav) · [デモを開く](Examples/MintGarden.RPP) · [全音色を試聴する](Examples/MintAudition.wav)
 
 Mint は 8 音のセミモジュラーシンセ。デモは Peppermint の和音、Lime のアルペジオ、Cocoa のベースを
