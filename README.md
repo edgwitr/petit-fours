@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、マクロ全14種。共通パネルと92種類の FACTORY プリセットを収録。
+REAPER 用のシンセ、エフェクト、マクロ全16種。共通パネルと Init を除く95種類の FACTORY プリセットを収録。
 
 | 入口 | 内容 |
 | --- | --- |
@@ -199,6 +199,11 @@ FX ブラウザを更新し、Petit Fours で検索する。
 
 | FX | プリセット |
 | --- | --- |
+| Chime | Pulse, Copper, Glass |
+| Glaze | Mist, Lagoon |
+| Press | Glue, Snap, Parallel |
+| Sift | Velvet, Radio, Air |
+| Swirl | Lean Left, Lean Right, Side / Mid |
 | Crumb | Dust, Pocket Radio, Arcade, Broken Clock |
 | Halo | Drum Booth, Velvet Room, Silver Plate, Long Chapel, Midnight Send |
 | Helix | Slow Orbit, Funk Keys, Low Tide, Laser Sweep |
@@ -210,6 +215,16 @@ FX ブラウザを更新し、Petit Fours で検索する。
 | Sprout | Glass, Reed, Root, Cloud Choir, Porcelain, Rubber Bass, Neon Lead, Reverse Bloom, Pistachio Tide, Sugar Pulse, Mint Sprig, Slow Blossom |
 | Trim | Soft Trim, Half Level, Headroom, Quiet Check |
 | Utility | Mono Check, Side Check, Wide Glass, Narrow Bass, Swap LR |
+
+## Swirl と Chime
+
+Studio の W で Swirl を追加する。左右の信号を回転させ、モノの素材なら正の角度で右へ寄せる。
+Mix は回転角の割合。Side / Mid は左に差、右に和を出す。左右の二乗和は保たれるが、
+片側のピークは最大約 3 dB 上がり得る。モノに畳んだときの音も確認する。
+
+M で Chime を追加する。左右に同じ正弦波を掛けるリングモジュレーター。
+Pulse は毎秒 4 回の音量変化、Glass は原音を残さず金属的な響きに変える。
+高域の素材では和周波数がナイキスト周波数を超えると折り返しが生じる。
 
 ## 共通パネル
 

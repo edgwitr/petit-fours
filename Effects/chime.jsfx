@@ -1,0 +1,43 @@
+desc:Petit Fours - Chime
+tags: ring modulation stereo
+slider1:110<1,2000,0.1>-Frequency (Hz)
+slider2:30<0,100,1>-Mix (%)
+slider3:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import math.jsfx-inc
+import preset.jsfx-inc
+import panel.jsfx-inc
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+slew=pf_slew(0.005);
+phase=0;
+hz=slider1;
+wet=slider2/100;
+
+@block
+target_hz=slider1;
+target_wet=slider2/100;
+
+@sample
+hz+=(target_hz-hz)*slew;
+wet+=(target_wet-wet)*slew;
+gain=1+wet*(cos(2*$pi*phase)-1);
+spl0*=gain;
+spl1*=gain;
+phase+=hz/srate;
+phase-=floor(phase);
+
+@gfx 380 210
+ui_begin(380,210,"CHIME","RING MOD",1,0.78,0.49,0.51,0.27,0.09,3);
+ui_bank();
+ui_entry("Init"); ui_param(110); ui_param(30); ui_end_entry();
+ui_entry("Pulse"); ui_param(4); ui_param(50); ui_end_entry();
+ui_entry("Copper"); ui_param(220); ui_param(75); ui_end_entry();
+ui_entry("Glass"); ui_param(739.9); ui_param(100); ui_end_entry();
+ui_factory(380);
+ui_panel(14,50,352,124);
+ui_knob(1,104,111,"Frequency","%.1f Hz",1,2000,0.1,110,1);
+ui_knob(2,276,111,"Mix","%.0f %%",0,100,1,30,0);

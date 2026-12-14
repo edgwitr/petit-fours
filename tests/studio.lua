@@ -2,7 +2,7 @@
 local frame,key,selected,opened,theme,blocks=nil,0,0,nil,"",0
 local chain={}
 local function noop() end
-gfx={w=720,h=610,mouse_x=0,mouse_y=0,mouse_cap=0,mouse_wheel=0,
+gfx={w=720,h=668,mouse_x=0,mouse_y=0,mouse_cap=0,mouse_wheel=0,
   init=noop,setfont=noop,rect=noop,drawstr=noop,set=noop,update=noop,
   getchar=function() return key end}
 reaper={
@@ -208,3 +208,8 @@ for _,item in ipairs(catalog) do
 end
 for id in pairs(ports) do assert(seen[id],id) end
 print("JSFX ports and Studio shortcuts OK")
+tick("l")
+tick("w")
+assert(opened=="JS: dotfiles/swirl.jsfx")
+tick("m")
+assert(opened=="JS: dotfiles/chime.jsfx")

@@ -72,7 +72,7 @@ Studio で Silk を追加し、Studio に戻って L を押す。もう一度 L 
 - J/K で行を選ぶ。Source 欄または A で前段の Glaze の A〜D を順番に切り替える。
 - 新規接続は深さ 50% から始まる。− と + で 5 ポイントずつ調整する。
 - Unlink または X で解除する。External は編集対象外。
-- 対応する接続先は Sift、Ripple、Halo、Press、Saturator のラック使用端子。
+- 対応する接続先は Sift、Ripple、Halo、Press、Saturator のラック使用端子に加え、Swirl の Mix と Chime の Frequency、Mix。Swirl の Angle は本体で設定する。
 
 REAPER 側の LFO やオーディオ信号による変調が有効な行、前段の Glaze 以外からの接続、
 深さが 0〜100% の範囲外の接続は External として保護する。

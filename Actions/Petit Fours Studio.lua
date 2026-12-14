@@ -7,7 +7,8 @@ local catalog = {
   {"Ripple","Chorus","ripple","7"}, {"Skipper","Delay","skipper","8"},
   {"Halo","Reverb","halo","9"}, {"Stereo trim","Gain","trim","0"},
   {"Utility","Stereo + meter","utility","-"}, {"Glaze","Macro source","glaze","g"},
-  {"Sift","Stereo filter","sift","f"}, {"Press","Compressor","press","c"}
+  {"Sift","Stereo filter","sift","f"}, {"Press","Compressor","press","c"},
+  {"Swirl","Stereo rotation","swirl","w"}, {"Chime","Ring modulation","chime","m"}
 }
 local names={}
 for i,item in ipairs(catalog) do
@@ -74,6 +75,8 @@ end
 -- Logical ports are stable across layout edits. Only the host adapter uses
 -- zero-based FX/slider numbers. Audio follows node order in this first version.
 local ports={
+  swirl={input={mix=1}},
+  chime={input={frequency=0,mix=1}},
   glaze={out={A=0,B=1,C=2,D=3}},
   ripple={input={rate=0,depth=1,mix=2}},
   halo={input={decay=1,mix=3}},
@@ -336,7 +339,7 @@ local function frame()
   end
   local split=math.floor(w*0.5)
   local cw=math.floor((split-26)/2)
-  local rh=math.floor((h-197)/7)
+  local rh=math.floor((h-197)/math.ceil(#catalog/2))
   label(19,117,"INSTRUMENTS",3,4)
   label(19,143+rh,"EFFECTS",3,4)
   local rack
@@ -401,7 +404,7 @@ local function frame()
   else label(18,h-27,"J / K   Select      Enter   Open      B   Bypass      T   Theme      Esc   Close",3,4) end
   g.update(); r.defer(frame)
 end
-g.init("Petit Fours Studio",720,610)
+g.init("Petit Fours Studio",720,668)
 g.setfont(1,"Arial",17)
 g.setfont(2,"Arial",23,98)
 g.setfont(3,"Arial",13)
