@@ -117,6 +117,100 @@ local fudge={name="Fudge",nodes={node("m","glaze"),node("comp","press"),node("co
 local racks={{lagoon,"R"},{silk,"S"},{fudge,"D"}}
 local ids={}
 for i,item in ipairs(catalog) do ids[item[3]]=i end
+-- Save only the sound controls. Theme and host bypass/wet pseudo-parameters
+-- are not sliders in the rack schema.
+local controls={glaze=4,sift=4,ripple=3,halo=4,press=6,saturator=5,
+  swirl=2,chime=2,crumb=3,helix=4,orbit=4,skipper=5,trim=1,utility=7}
+for kind in pairs(controls) do ports[kind]=ports[kind] or {input={}} end
+local function kindAt(t,i)
+  local _,ident=r.TrackFX_GetNamedConfigParm(t,i,"fx_ident")
+  local path=(ident or ""):lower():gsub("\\","/"):gsub("^js:%s*","")
+  return ("/"..path):match("/petit%-fours/([%w_]+)%.jsfx$")
+end
+local function portName(map,index)
+  for name,id in pairs(map or {}) do if id==index then return name end end
+end
+local function capture(t,focus)
+  local start=focus
+  while start>=0 and kindAt(t,start)~="glaze" do start=start-1 end
+  assert(start>=0,"Select Glaze or an effect after it")
+  local data={}
+  for i=start,r.TrackFX_GetCount(t)-1 do
+    local kind=kindAt(t,i)
+    if i>start and kind=="glaze" then break end
+    assert(controls[kind],"Unsupported FX at "..(i+1)..". Nothing saved")
+    local fields={kind,r.TrackFX_GetEnabled(t,i) and "1" or "0"}
+    for p=0,controls[kind]-1 do
+      local function read(key)
+        local ok,v=r.TrackFX_GetNamedConfigParm(t,i,"param."..p.."."..key)
+        if ok then return tonumber(v) end
+      end
+      assert(read("lfo.active")~=1 and read("acs.active")~=1,"External modulation")
+      local value=string.format("%.12g",r.TrackFX_GetParamNormalized(t,i,p))
+      if read("plink.active")==1 then
+        local output=portName(ports.glaze.out,read("plink.param"))
+        assert(read("plink.effect")==start and output and portName(ports[kind].input,p)
+          and read("plink.offset")==0 and read("mod.baseline")==0,"External link")
+        value=value..":"..output..":"..assert(read("plink.scale"))
+      end
+      fields[#fields+1]=value
+    end
+    data[#data+1]=table.concat(fields,",")
+  end
+  assert(#data>1,"Add an effect after Glaze")
+  return table.concat(data,";")
+end
+-- ExtState holds data only. Decode and validate before touching the track.
+local function decode(data)
+  local graph={name="User",nodes={},links={}}
+  for line in data:gmatch("[^;]+") do
+    local kind,on,values=line:match("^(%w+),([01]),(.+)$")
+    local id=tostring(#graph.nodes+1)
+    assert(controls[kind] and (id=="1")== (kind=="glaze"),"Invalid rack module")
+    local n=node(id,kind)
+    n.enabled,n.values=on=="1",{}
+    for field in values:gmatch("[^,]+") do
+      local raw,output,scale=field:match("^([^:]+):([ABCD]):([^:]+)$")
+      local value=tonumber(raw or field)
+      assert(value and value>=0 and value<=1,"Invalid control")
+      if output then
+        local input=portName(ports[kind].input,#n.values)
+        graph.links[#graph.links+1]=wire("1",output,id,input,tonumber(scale))
+      end
+      n.values[#n.values+1]=value
+    end
+    assert(#n.values==controls[kind],"Incomplete module")
+    graph.nodes[#graph.nodes+1]=n
+  end
+  assert(#graph.nodes>1,"Empty rack")
+  plan(graph)
+  return graph
+end
+local function userRack(t,focus)
+  local menu,slots={},{}
+  for i=1,4 do
+    local data=r.GetExtState("PetitFoursStudio","rack"..i)
+    slots[i]=data
+    local title=data:match("^([^|]+)|")
+    menu[i]=(title and "Load " or "#Empty ")..i.."  "..(title or "")
+    menu[i+4]="Save to "..i.."  "..(title or "")
+  end
+  g.x,g.y=260,48
+  local choice=g.showmenu(table.concat(menu,"|"))
+  if choice==0 then return end
+  if choice<=4 then return decode(assert(slots[choice]:match("|(.+)"))) end
+  local slot=choice-4
+  local data=capture(t,focus)
+  decode(data)
+  local old=slots[slot]:match("^([^|]+)|")
+  local ok,title=r.GetUserInputs((old and "Replace " or "Save ").."rack "..slot,1,"Name",old or "My rack")
+  if not ok then return end
+  assert(title:find("%S") and not title:find("[|<>#!%c]") and #title<=48,"Invalid name")
+  local text=title.."|"..data
+  assert(#text<3500,"Rack too large")
+  r.SetExtState("PetitFoursStudio","rack"..slot,text,true)
+  message("Saved "..title)
+end
 local function addRack(t,recipe)
   local valid,links=pcall(plan,recipe)
   if not valid then message(links); return end
@@ -124,8 +218,15 @@ local function addRack(t,recipe)
   local function build()
     for _,n in ipairs(recipe.nodes) do
       local i=ids[n.kind]
-      if r.TrackFX_AddByName(t,names[i],false,-1)<0 then
+      local fx=r.TrackFX_AddByName(t,names[i],false,-1)
+      if fx<0 then
         error("Missing "..catalog[i][1],0)
+      end
+      if n.values then
+        for p,value in ipairs(n.values) do
+          assert(r.TrackFX_SetParamNormalized(t,fx,p-1,value),"Cannot restore control")
+        end
+        r.TrackFX_SetEnabled(t,fx,n.enabled)
       end
     end
     for _,route in ipairs(links) do
@@ -203,10 +304,7 @@ local editing,cursor=false,1
 local function linkList(t,key,click,w,h)
   local sources,rows={},{}
   for i=0,r.TrackFX_GetCount(t)-1 do
-    local _,ident=r.TrackFX_GetNamedConfigParm(t,i,"fx_ident")
-    -- An unrelated JSFX may have the same filename but different sliders.
-    local path=(ident or ""):lower():gsub("\\","/"):gsub("^js:%s*","")
-    local kind=("/"..path):match("/petit%-fours/([%w_]+)%.jsfx$")
+    local kind=kindAt(t,i)
     local spec=ports[kind]
     if spec and spec.out then
       for j=0,3 do
@@ -340,6 +438,12 @@ local function frame()
   label(19,117,"INSTRUMENTS",3,4)
   label(19,143+rh,"EFFECTS",3,4)
   local rack
+  hot=hit(w-116,106,98,30)
+  label(w-110,117,"My racks  U",3,t and (hot and 6 or 5) or 4)
+  if t and (key==117 or hot and click) then
+    local ok,result=pcall(userRack,t,focus)
+    if ok then rack=result else message(tostring(result):match("[^:]+$")) end
+  end
   local rw=math.floor((w-split-28)/#racks)
   for i,pair in ipairs(racks) do
     local rx=split+10+(i-1)*rw
@@ -406,4 +510,4 @@ g.setfont(1,"Arial",17)
 g.setfont(2,"Arial",23,98)
 g.setfont(3,"Arial",13)
 frame()
-return plan,racks,ports,catalog
+return plan,racks,ports,catalog,controls

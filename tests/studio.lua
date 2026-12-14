@@ -25,7 +25,7 @@ reaper={
   TrackFX_GetEnabled=function(t,i) return t[i+1].on end,
   TrackFX_SetEnabled=function(t,i,on) t[i+1].on=on end
 }
-local plan,racks,ports,catalog=dofile("Actions/Petit Fours Studio.lua")
+local plan,racks,ports,catalog,controls=dofile("Actions/Petit Fours Studio.lua")
 local function tick(k)
   key=k and k:byte() or 0
   frame()
@@ -176,7 +176,7 @@ end
 print("Link rollback and external modulation OK")
 
 -- Verify the actual JSFX headers, independently of mocked REAPER calls.
-local shortcuts={n=true,t=true,l=true,j=true,k=true,b=true}
+local shortcuts={u=true,n=true,t=true,l=true,j=true,k=true,b=true}
 for _,pair in ipairs(racks) do
   local key=pair[2]:lower()
   assert(not shortcuts[key],key)
@@ -195,6 +195,7 @@ for _,item in ipairs(catalog) do
     if id then params[tonumber(id)-1]=label:match("^(%S+)") end
   end
   assert(desc==name,path)
+  if controls[kind] then assert(params[controls[kind]]=="Theme",kind) end
   local spec=ports[kind]
   if spec then
     local taken={}
@@ -228,3 +229,32 @@ assert(probe("petit-fours/glaze.jsfx","other/sift.jsfx")==0)
 assert(probe("petit-fours/glaze.jsfx","not-petit-fours/sift.jsfx")==0)
 assert(probe("petit-fours/glaze.jsfx","petit-fours/sift.jsfx")>0)
 print("Module namespace OK")
+
+tick("l")
+local storage,choice={},5
+gfx.showmenu=function() return choice end
+reaper.GetUserInputs=function() return true,"試作" end
+reaper.GetExtState=function(_,key) return storage[key] or "" end
+reaper.SetExtState=function(_,key,v) storage[key]=v end
+reaper.TrackFX_GetParamNormalized=function(t,i,p) return (i+p+1)/10 end
+reaper.TrackFX_SetParamNormalized=function(t,i,p,v) t[i+1][p]=v; return true end
+chain,links={},{}
+tick("g"); tick("f"); tick("b")
+tick("l"); tick("a"); tick("-"); tick("l")
+tick("u")
+assert(storage.rack1 and storage.rack1:match("試作"))
+choice=1
+tick("u")
+assert(#chain==4 and not chain[4].on and chain[4][0]==0.2)
+assert(links["3.param.0.plink.effect"]=="2")
+assert(tonumber(links["3.param.0.plink.scale"])==0.45)
+local saved=storage.rack1
+choice=5
+links["3.param.0.lfo.active"]="1"
+tick("u")
+assert(storage.rack1==saved)
+storage.rack1=saved:sub(1,-5)
+choice=1
+tick("u")
+assert(#chain==4)
+print("User rack round trip OK")
