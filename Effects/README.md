@@ -96,12 +96,19 @@ MintGarden、MintExpression、MintRack はそれぞれ v1、v2、v3 の読み込
 `python3 tests/mint.py --check-rack <コピーのパス>` で全パラメータのうち保存領域を照合できる。
 コピーのファイル名は元のデモと同じにする。
 
+### v4 の配置
+
+v3 の 380 個の後に C〜H 各 4 個の ADSR 値（ms、ms、%、ms）を追加する。
+速度スロットが正なら LFO、0 なら空、−1 なら ADSR。v1〜v3 は追加領域をゼロで補う。
+波形の位相と同様に、各ボイスのステージ、レベル、発音番号は保存しない。
+MintPetals が v4 の検証用デモ。現在の保存形式は v4 で、旧形式のデモも再保存時に v4 に移行する。
+
 ### Mint の GUI テスト
 
 リポジトリのルートで `python3 tests/mint_gui.py` を実行し、最後に表示された一時 RPP を
 REAPER の新しいタブで開く。Effects が dotfiles として参照されている環境で使う。
-画面下の QA 27/27 と Fail 欄が空であることを確認する。失敗時は番号をターミナルの一覧と照合する。
-最後に D が Triangle、2 beats、Resonance +25% × M5 になり、E は空き枠、H は残る。
+画面下の QA 46/46 と Fail 欄が空であることを確認する。失敗時は番号をターミナルの一覧と照合する。
+最後に D は Triangle、2 beats、E は ADSR（400 / 350 / 60 / 450）で Cutoff +25%、H は残る。
 テスト用 JSFX が入力座標とボタン状態、メニューの返り値を再現する。
 OS のポインター座標や実際のポップアップは別途、通常版で確認する。
 検証タブを閉じてから `python3 tests/mint_gui.py --clean` でテスト用 JSFX を取り除く。

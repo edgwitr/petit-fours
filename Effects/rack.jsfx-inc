@@ -1,4 +1,4 @@
-// Six stable LFO slots. A zero rate means absent. Only live slots tick.
+// Six stable slots. Positive rate = LFO, zero = empty, negative = ADSR. Only live slots tick.
 // Persistent arrays: rates, sync (quarters per cycle), shapes. Scratch:
 // phases[6], active[6], steps[6]. No DSP state in the patch payload.
 @init
@@ -39,5 +39,35 @@ function pf_rack_remove(i,rates,sync,shapes,grid,via) local(j) (
       grid[j<80 ? j : j+80]=0;
     );
     j+=1;
+  );
+);
+
+// One coefficient set per active slot, one stage/level/age per voice and
+// slot. Age changes on voice stealing even when the old gate is still open.
+function pf_rack_env_prepare(rates,params,coeff,states) local(i,n,q) (
+  i=n=0;
+  loop(6,
+    rates[i]<0 ? (
+      q=params+i*4;
+      coeff[0]=i;
+      coeff[1]=pf_env_attack(max(1,q[0]));
+      coeff[2]=pf_env_decay(max(1,q[1]));
+      coeff[3]=max(0,min(1,q[2]*0.01));
+      coeff[4]=pf_env_release(max(1,q[3]));
+      coeff+=5; n+=1;
+    ) : memset(states+i*24,0,24);
+    i+=1;
+  );
+  n;
+);
+function pf_rack_env_tick(count,coeff,states,voice,gate,stamp,outputs)
+local(i,q) (
+  loop(count,
+    i=coeff[0];
+    q=states+i*24+voice*3;
+    q[2]!=stamp ? (q[0]=1; q[1]=0; q[2]=stamp;);
+    gate==4 && q[0] ? q[0]=4;
+    outputs[i]=q[1]=pf_env_tick(q,q[1],coeff[1],coeff[2],coeff[3],coeff[4]);
+    coeff+=5;
   );
 );

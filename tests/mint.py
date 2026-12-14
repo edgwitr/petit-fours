@@ -18,8 +18,8 @@ for i in range(1,9):
     assert f"slider{40+i}:0<0,100,0.1>-Macro {i}" in s
 assert "grid=131584;" in s
 assert "write_at < 131584" in (fx/'midi.jsfx-inc').read_text()
-assert 'file_mem(0,131584,380)' in s
-assert 'fmt_version==1 ? 160 : fmt_version==2 ? 242 : fmt_version==3 ? 380 : 0' in s
+assert 'file_mem(0,131584,404)' in s
+assert 'fmt_version==1 ? 160 : fmt_version==2 ? 242 : fmt_version==3 ? 380 : fmt_version==4 ? 404 : 0' in s
 assert 'file_mem(0,131584,fmt_size)!=fmt_size' in s
 patches = {}
 maps = {}
@@ -51,7 +51,7 @@ def serialized(name):
     return encode_state([1]+maps[name])
 
 def encode_state(values):
-    assert len(values)=={1:161,2:243,3:381}[values[0]]
+    assert len(values)=={1:161,2:243,3:381,4:405}[values[0]]
     payload = struct.pack(f'<{len(values)}f',*values)
     lines = textwrap.wrap(base64.b64encode(payload).decode(),128)
     return '      <JS_SER\n'+''.join('        '+x+'\n' for x in lines)+'      >'
@@ -158,6 +158,28 @@ def rack_demo():
     state = encode_state([3]+depths+via+shapes+rates+sync)
     return expression(state)
 
+def envelope_demo():
+    # Env C opens the filter, Env D fades in vibrato on both oscillators.
+    depths, via = [0]*220, [0]*140
+    depths[160], depths[2], depths[3] = 48, 3, 3
+    via[2] = via[3] = 18
+    payload = [4]+depths+via+[0]*8+[-1,-1]+[0]*10
+    payload += [220,560,22,300,870,400,82,240]+[0]*16
+    song = expression(encode_state(payload)).replace('Rack - C x E and H','Petals - two envelopes')
+    events = []
+    for chord in [(57,60,64),(53,57,64),(55,59,62),(52,59,64)]:
+        for i,note in enumerate(chord):
+            events.append(f'        E {360 if i else 0} 90 {note:02x} 48')
+        for i,note in enumerate(chord):
+            events.append(f'        E {300 if i else 2220} 80 {note:02x} 00')
+        events.append('        E 300 b0 01 00')
+    return re.sub(r'        E .*?(?=        E 0 b0 7b)', '\n'.join(events)+'\n',song,flags=re.S)
+
+petals = root/'Examples/MintPetals.RPP'
+if '--demo' in sys.argv:
+    petals.write_text(envelope_demo())
+assert petals.read_text()==envelope_demo()
+
 rack = root/'Examples/MintRack.RPP'
 if '--demo' in sys.argv:
     rack.write_text(rack_demo())
@@ -172,7 +194,7 @@ demo=root/'Examples/MintGarden.RPP'
 if '--demo' in sys.argv:
     demo.write_text(project())
 assert demo.read_text()==project()
-print('31 patches and three Mint demos verified')
+print('31 patches and four Mint demos verified')
 
 def read_states(text):
     for chunk in re.findall(r'<JS_SER(.*?)>',text,re.S):
@@ -181,19 +203,21 @@ def read_states(text):
 
 def migrate(v):
     if v[0]==1:
-        return [3]+v[1:]+[0]*220
+        return [4]+v[1:]+[0]*244
     if v[0]==2:
-        return [3]+v[1:161]+[0]*60+v[161:241]+[0]*60+v[241:]+[0]*18
-    assert v[0]==3 and len(v)==381
+        return [4]+v[1:161]+[0]*60+v[161:241]+[0]*60+v[241:]+[0]*42
+    if v[0]==3:
+        return [4]+v[1:]+[0]*24
+    assert v[0]==4 and len(v)==405
     return v
 
-for example in (demo,motion,rack):
+for example in (demo,motion,rack,petals):
     for values in read_states(example.read_text()):
-        assert len(migrate(values))==381
+        assert len(migrate(values))==405
 if '--check-rack' in sys.argv:
     saved = Path(sys.argv[sys.argv.index('--check-rack')+1])
     original = root/'Examples'/saved.name
-    assert original in (demo,motion,rack) and not saved.samefile(original)
+    assert original in (demo,motion,rack,petals) and not saved.samefile(original)
     expected = [migrate(v) for v in read_states(original.read_text())]
     assert expected and list(read_states(saved.read_text()))==expected
     print(saved.name, 'rack state verified')
