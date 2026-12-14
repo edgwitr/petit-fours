@@ -26,7 +26,7 @@ reaper={
   TrackFX_GetEnabled=function(t,i) return t[i+1].on end,
   TrackFX_SetEnabled=function(t,i,on) t[i+1].on=on end
 }
-local plan,racks=dofile("Actions/Petit Fours Studio.lua")
+local plan,racks,ports,catalog=dofile("Actions/Petit Fours Studio.lua")
 local function tick(k)
   key=k and k:byte() or 0
   frame()
@@ -115,7 +115,7 @@ print("Rack graph OK")
 reaper.TrackFX_GetNumParams=function() return 10 end
 reaper.TrackFX_GetNamedConfigParm=function(t,i,key)
   if key=="fx_ident" then return true,t[i+1].name end
-  return true,links[i.."."..key]
+  return true,links[i.."."..key] or "0"
 end
 tick("l")
 tick("a")
@@ -134,3 +134,77 @@ print("Links OK")
 gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=598,237,1
 tick()
 assert(tonumber(links["4.param.0.plink.scale"])==0.55)
+
+-- Failed writes must preserve the exact values present before the edit.
+gfx.mouse_cap=0
+local prefix="4.param.0."
+local write=reaper.TrackFX_SetNamedConfigParm
+local original={["mod.baseline"]="0.23",["plink.offset"]="0.12",["plink.scale"]="0.72",
+  ["plink.effect"]="1",["plink.param"]="3",["plink.active"]="0"}
+for field,value in pairs(original) do links[prefix..field]=value end
+for fail=1,6 do
+  local calls=0
+  reaper.TrackFX_SetNamedConfigParm=function(...)
+    calls=calls+1
+    if calls==fail then
+      if fail%2==0 then error("host failure") end
+      return false
+    end
+    return write(...)
+  end
+  tick("a")
+  assert(calls==2*fail-1)
+  for field,value in pairs(original) do assert(links[prefix..field]==value,field) end
+end
+local reads=reaper.TrackFX_GetNamedConfigParm
+local writes=0
+reaper.TrackFX_SetNamedConfigParm=function(...) writes=writes+1; return write(...) end
+reaper.TrackFX_GetNamedConfigParm=function(t,i,key)
+  if key=="param.0.plink.offset" then return false,"" end
+  return reads(t,i,key)
+end
+tick("a")
+assert(writes==0)
+reaper.TrackFX_GetNamedConfigParm=reads
+links[prefix.."plink.active"]="1"
+for _,field in ipairs({"lfo.active","acs.active","plink.scale","plink.effect"}) do
+  links[prefix.."plink.effect"]="3"
+  links[prefix..field]=field=="plink.scale" and "-0.5" or "1"
+  tick("a"); tick("-"); tick("x")
+  assert(writes==0,field)
+  links[prefix..field]=original[field]
+end
+print("Link rollback and external modulation OK")
+
+-- Verify the actual JSFX headers, independently of mocked REAPER calls.
+local shortcuts={n=true,t=true,l=true,j=true,k=true,b=true}
+for _,pair in ipairs(racks) do
+  local key=pair[2]:lower()
+  assert(not shortcuts[key],key)
+  shortcuts[key]=true
+end
+local seen={}
+for _,item in ipairs(catalog) do
+  local name,kind,key=item[1],item[3],item[4]
+  assert(not seen[kind] and not shortcuts[key],kind)
+  seen[kind],shortcuts[key]=true,true
+  local path="Effects/"..kind..".jsfx"
+  local params,desc={},nil
+  for line in io.lines(path) do
+    desc=desc or line:match("^desc:Petit Fours %- (.+)")
+    local id,label=line:match("^slider(%d+):.*>%-?([^%(]+)")
+    if id then params[tonumber(id)-1]=label:match("^(%S+)") end
+  end
+  assert(desc==name,path)
+  local spec=ports[kind]
+  if spec then
+    local taken={}
+    for port,index in pairs(spec.input or spec.out) do
+      assert(not taken[index],kind.." duplicate port")
+      taken[index]=true
+      assert(params[index] and params[index]:lower()==port:lower(),kind.." / "..port)
+    end
+  end
+end
+for id in pairs(ports) do assert(seen[id],id) end
+print("JSFX ports and Studio shortcuts OK")

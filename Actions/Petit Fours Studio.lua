@@ -175,6 +175,32 @@ local function hit(x,y,w,h)
   return g.mouse_x>=x and g.mouse_x<x+w and g.mouse_y>=y and g.mouse_y<y+h
 end
 local previous,first,focus,last=false,0,0,""
+-- Stage all fields before writing. A failed edit must not undo unrelated
+-- project changes or replace the whole track state.
+local function applyLink(t,fx,prefix,fields)
+  local before={}
+  for i,field in ipairs(fields) do
+    local ok,v=r.TrackFX_GetNamedConfigParm(t,fx,prefix..field[1])
+    if not ok or not tonumber(v) then
+      error("Cannot read "..field[1]..". Link unchanged.",0)
+    end
+    before[i]=v
+  end
+  local function write(i,value)
+    local ok,result=pcall(r.TrackFX_SetNamedConfigParm,t,fx,prefix..fields[i][1],tostring(value))
+    return ok and result
+  end
+  for i,field in ipairs(fields) do
+    if not write(i,field[2]) then
+      local restored=true
+      for j=i-1,1,-1 do
+        if not write(j,before[j]) then restored=false end
+      end
+      if not restored then error("Incomplete link edit. Check REAPER Undo.",0) end
+      error("Cannot edit "..field[1]..". Previous settings restored.",0)
+    end
+  end
+end
 local editing,cursor=false,1
 local function linkList(t,key,click,w,h)
   local sources,rows={},{}
@@ -227,7 +253,9 @@ local function linkList(t,key,click,w,h)
     if pressed then cursor=j end
     box(18,y,w-36,38,hot and 7 or 2)
     if cursor==j then box(18,y,3,38,5) end
-    local locked=active and src==0 or not active and (get("lfo.active")==1 or get("acs.active")==1)
+    local locked=(active and (src==0 or depth<0 or depth>1))
+      or get("lfo.active")==1 or get("acs.active")==1
+    if locked then src=0 end
     local title=locked and "External" or src>0 and sources[src].name or row.count>0 and "+ Source" or "No Glaze"
     label(26,y+10,title,1,src>0 and 5 or 4)
     label(192,y+10,row.name,1,3,w-407)
@@ -249,9 +277,8 @@ local function linkList(t,key,click,w,h)
     local adjust=cmd==43 or cmd==61 or cmd==45
     if nextSrc or src>0 and (adjust or cmd==120) then
       change("Edit macro link",function()
-        local function set(k,v)
-          assert(r.TrackFX_SetNamedConfigParm(t,row.fx,prefix..k,tostring(v)),"Cannot edit "..k)
-        end
+        local fields={}
+        local function set(k,v) fields[#fields+1]={k,v} end
         if nextSrc then
           if not active then
             set("mod.baseline",0)
@@ -260,10 +287,11 @@ local function linkList(t,key,click,w,h)
           end
           set("plink.effect",nextSrc.fx)
           set("plink.param",nextSrc.param)
-          set("plink.active",1)
+          if not active then set("plink.active",1) end
         elseif adjust then
           set("plink.scale",math.max(0,math.min(1,depth+(cmd==45 and -0.05 or 0.05))))
         else set("plink.active",0) end
+        applyLink(t,row.fx,prefix,fields)
       end)
       break
     end
@@ -378,4 +406,4 @@ g.setfont(1,"Arial",17)
 g.setfont(2,"Arial",23,98)
 g.setfont(3,"Arial",13)
 frame()
-return plan,racks
+return plan,racks,ports,catalog
