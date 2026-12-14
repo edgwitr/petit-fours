@@ -71,39 +71,76 @@ local function insert(t,i)
   show(t,ix)
   return ix
 end
--- Append a self-contained chain. Only touch parameters on newly added FX.
-local lagoon={name="Lagoon",fx={"glaze","ripple","halo"},
-  links={{1,2,0,0.8},{2,3,0,0.6},{1,1,1,1},{2,1,2,1},{1,0,3,1}}}
-local silk={name="Silk",fx={"glaze","sift","ripple"},
-  links={{1,0,0,0.5},{2,2,0,0.65},{1,1,1,0.75},{2,1,2,1},{2,0,3,1}}}
-local fudge={name="Fudge",fx={"glaze","press","saturator"},
-  links={{1,1,0,0.6},{1,5,1,1},{2,0,2,0.5},{2,3,3,1}}}
+-- Logical ports are stable across layout edits. Only the host adapter uses
+-- zero-based FX/slider numbers. Audio follows node order in this first version.
+local ports={
+  glaze={out={A=0,B=1,C=2,D=3}},
+  ripple={input={rate=0,depth=1,mix=2}},
+  halo={input={decay=1,mix=3}},
+  sift={input={cutoff=0,resonance=1}},
+  press={input={ratio=1,mix=5}},
+  saturator={input={drive=0,mix=3}}
+}
+local function node(id,kind) return {id=id,kind=kind} end
+local function wire(from,output,to,input,scale)
+  return {from=from,output=output,to=to,input=input,scale=scale}
+end
+local function plan(graph)
+  local index,used,links={},{},{}
+  assert(#graph.nodes>0,"Empty rack")
+  for i,n in ipairs(graph.nodes) do
+    assert(type(n.id)=="string" and n.id~="" and not index[n.id],"Invalid node ID")
+    assert(ports[n.kind],"Unknown module")
+    index[n.id]=i
+    used[n.id]={}
+  end
+  for _,w in ipairs(graph.links) do
+    local a,b=index[w.from],index[w.to]
+    assert(a and b,"Missing node")
+    assert(a<b,"Only forward links supported")
+    local src,dst=ports[graph.nodes[a].kind].out,ports[graph.nodes[b].kind].input
+    assert(src and src[w.output] and dst and dst[w.input],"Unknown port")
+    assert(not used[w.to][w.input],"Input already linked")
+    assert(type(w.scale)=="number" and w.scale>=0 and w.scale<=1,"Invalid depth")
+    used[w.to][w.input]=true
+    links[#links+1]={source=a-1,output=src[w.output],target=b-1,input=dst[w.input],scale=w.scale}
+  end
+  return links
+end
+local lagoon={name="Lagoon",nodes={node("m","glaze"),node("wave","ripple"),node("room","halo")},
+  links={wire("m","A","wave","mix",0.8),wire("m","A","room","mix",0.6),
+    wire("m","B","wave","depth",1),wire("m","C","room","decay",1),wire("m","D","wave","rate",1)}}
+local silk={name="Silk",nodes={node("m","glaze"),node("tone","sift"),node("wave","ripple")},
+  links={wire("m","A","tone","cutoff",0.5),wire("m","A","wave","mix",0.65),
+    wire("m","B","tone","resonance",0.75),wire("m","C","wave","depth",1),wire("m","D","wave","rate",1)}}
+local fudge={name="Fudge",nodes={node("m","glaze"),node("comp","press"),node("color","saturator")},
+  links={wire("m","A","comp","ratio",0.6),wire("m","B","comp","mix",1),
+    wire("m","C","color","drive",0.5),wire("m","D","color","mix",1)}}
 local racks={{lagoon,"R"},{silk,"S"},{fudge,"D"}}
 local ids={}
 for i,item in ipairs(catalog) do ids[item[3]]=i end
 local function addRack(t,recipe)
+  local valid,links=pcall(plan,recipe)
+  if not valid then message(links); return end
   local start=r.TrackFX_GetCount(t)
   local function build()
-    for _,id in ipairs(recipe.fx) do
-      local i=ids[id]
+    for _,n in ipairs(recipe.nodes) do
+      local i=ids[n.kind]
       if r.TrackFX_AddByName(t,names[i],false,-1)<0 then
         error("Missing "..catalog[i][1],0)
       end
     end
-    local function link(offset,param,source,scale)
-      local fx=start+offset
+    for _,route in ipairs(links) do
+      local fx,param=start+route.target,route.input
       local function set(k,v)
         assert(r.TrackFX_SetNamedConfigParm(t,fx,"param."..param.."."..k,tostring(v)),
           "Cannot link "..k)
       end
       set("mod.baseline",0)
-      set("plink.effect",start)
-      set("plink.param",source)
-      set("plink.scale",scale)
+      set("plink.effect",start+route.source)
+      set("plink.param",route.output)
+      set("plink.scale",route.scale)
       set("plink.active",1)
-    end
-    for _,route in ipairs(recipe.links) do
-      link(route[1],route[2],route[3],route[4])
     end
   end
   local ix=change("Add "..recipe.name.." rack",function()
@@ -237,3 +274,4 @@ g.setfont(1,"Arial",17)
 g.setfont(2,"Arial",23,98)
 g.setfont(3,"Arial",13)
 frame()
+return plan,racks

@@ -26,7 +26,7 @@ reaper={
   TrackFX_GetEnabled=function(t,i) return t[i+1].on end,
   TrackFX_SetEnabled=function(t,i,on) t[i+1].on=on end
 }
-dofile("Actions/Petit Fours Studio.lua")
+local plan,racks=dofile("Actions/Petit Fours Studio.lua")
 local function tick(k)
   key=k and k:byte() or 0
   frame()
@@ -89,3 +89,26 @@ assert(links["12.param.0.plink.param"]=="2")
 tick("c")
 assert(#chain==14 and opened==chain[12].name)
 print("Fudge OK")
+
+local graph=racks[1][1]
+-- Insert a second copy before both destinations. Existing wires follow IDs.
+table.insert(graph.nodes,2,{id="other",kind="ripple"})
+local routes=plan(graph)
+assert(routes[1].target==2 and routes[2].target==3)
+table.insert(graph.nodes,2,{id="second",kind="glaze"})
+graph.links[1].from="second"
+assert(plan(graph)[1].source==1)
+local function reject(obj,key,value)
+  local prev=obj[key]
+  obj[key]=value
+  assert(not pcall(plan,graph))
+  obj[key]=prev
+end
+reject(graph.nodes[2],"id","m")
+reject(graph.nodes[3],"kind","unknown")
+reject(graph.links[1],"to","missing")
+reject(graph.links[1],"input","missing")
+reject(graph.links[1],"scale",0/0)
+reject(graph.links[1],"from","room")
+reject(graph.links,2,graph.links[1])
+print("Rack graph OK")
