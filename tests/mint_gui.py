@@ -69,6 +69,32 @@ click(448,575,'ui_arm')
 click(622,146,'grid[180]==25')
 click(330,681,'env_params[8]==400',dy=-50)
 
+# Keep C/D/E, fill F and G, replace H, then exercise a processor chain.
+click(522,630,'mods[204]==2 && mods[207]==8',menu=2)
+click(81,480,'mods[207]==16',menu=16)
+click(170,468,'mods[208]==0.5')
+click(170,468,'mods[208]==0',button=2)
+click(81,530,'mods[209]==0')
+click(170,444,'mods[208]==1')
+click(666,630,'mods[272]==3',menu=3)
+click(81,530,'mods[292]==0')
+click(155,516,'mods[276]==-0.5')
+click(852,606,'!rates[5]',menu=1)
+click(810,630,'mods[340]==1 && mods[341]==0',menu=1)
+click(810,658,'mods[341]==21',menu=22)
+click(708,606,'mods[341]==-1 && !rates[4]',menu=1)
+click(666,630,'mods[272]==4',menu=4)
+click(666,632,'mods[273]==20',menu=21)
+click(666,657,'mods[275]==5',menu=6)
+click(666,682,'mods[274]==19',menu=20)
+click(810,658,'mods[341]==21',menu=22)
+click(448,575,'ui_arm')
+click(622,146,'grid[210]==25')
+click(90,606,'rates[0]==1',menu=2)
+click(132,606,'!rates[0]',menu=1)
+click(90,630,'mods[0]==3',menu=3)
+click(171,468,'mods[5]==0.5')
+
 src = (fx/'mint.jsfx').read_text().replace('desc:Petit Fours - Mint','desc:Mint GUI check')
 src = src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
 src = re.sub(r'gfx_showmenu\([^)]*\)', 'qa_menu', src)
@@ -99,12 +125,39 @@ qa_frame==5 ? (
   150080[0]==1 && 150240[0]==150080[4] ? qa_pass+=1 : strcat(#qa_fail," steal");
 );
 """)
+end.append("""
+qa_frame==6 ? (
+  memset(151000,0,800);
+  151000[0]=2; 151000[3]=2; 151000[4]=0.8; 151000[5]=-0.2;
+  pf_pattern(151000,0.75)==-0.2 ? qa_pass+=1 : strcat(#qa_fail," step");
+  151000[0]=3;
+  pf_pattern(151000,0.5/64)==0.3 && pf_pattern(151000,63.5/64)==0.4 ? qa_pass+=1 : strcat(#qa_fail," draw");
+  151000[68]=4; 151000[69]=17; 151000[70]=9;
+  151000[136]=4; 151000[137]=18; 151000[138]=9; 151000[139]=1;
+  151000[204]=1; 151000[205]=19;
+  151500[17]=0.6; 151500[9]=0.5;
+  qa_cnt=pf_processors(151000,151450,151600);
+  pf_process(qa_cnt,151450,151000,151500,151550,151600,0,1);
+  qa_cnt==3 && 151500[19]==0.8 && 151500[20]==0.8 ? qa_pass+=1 : strcat(#qa_fail," chain");
+  151500[9]=0;
+  pf_process(qa_cnt,151450,151000,151500,151550,151600,0,1);
+  151500[20]==0.8 ? qa_pass+=1 : strcat(#qa_fail," hold");
+  151550[3]=1;
+  pf_process(qa_cnt,151450,151000,151500,151550,151600,0,1);
+  151500[20]==0 ? qa_pass+=1 : strcat(#qa_fail," sample");
+  151720[0]=1; 151730[0]=0.25; 151000[68]=1;
+  pf_rack_tick(1,151720,151730,151740,151750,151760,151000,151770);
+  qa_r=151760[1];
+  pf_rack_tick(1,151720,151730,151740,151750,151760,151000,151770);
+  qa_r!=0 && qa_r==151760[1] && !151770[1] ? qa_pass+=1 : strcat(#qa_fail," random");
+);
+""")
 src = src.replace('@gfx 900 830','@gfx 900 830\n'+'\n'.join(start))
 src += '\n'+'\n'.join(end)+'''
 ui_ink();
 sprintf(#qa_msg,"QA %d/%d   Fail%s   Mouse %d,%d  presses %d at %d,%d",qa_pass,TOTAL,#qa_fail,mouse_x,mouse_y,qa_seen,qa_lastx,qa_lasty);
 ui_text(435,813,#qa_msg,3,1);
-'''.replace('TOTAL',str(len(end)+2))
+'''.replace('TOTAL',str(len(end)+7))
 with fixture.open('x') as f:
     f.write(src)
 project = (root/'Examples/MintRack.RPP').read_text().replace('MAINSEND 1','MAINSEND 0')

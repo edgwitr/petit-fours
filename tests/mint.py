@@ -18,8 +18,8 @@ for i in range(1,9):
     assert f"slider{40+i}:0<0,100,0.1>-Macro {i}" in s
 assert "grid=131584;" in s
 assert "write_at < 131584" in (fx/'midi.jsfx-inc').read_text()
-assert 'file_mem(0,131584,404)' in s
-assert 'fmt_version==1 ? 160 : fmt_version==2 ? 242 : fmt_version==3 ? 380 : fmt_version==4 ? 404 : 0' in s
+assert 'file_mem(0,131584,812)' in s
+assert 'fmt_version==1 ? 160 : fmt_version==2 ? 242 : fmt_version==3 ? 380 : fmt_version==4 ? 404 : fmt_version==5 ? 812 : 0' in s
 assert 'file_mem(0,131584,fmt_size)!=fmt_size' in s
 patches = {}
 maps = {}
@@ -51,7 +51,7 @@ def serialized(name):
     return encode_state([1]+maps[name])
 
 def encode_state(values):
-    assert len(values)=={1:161,2:243,3:381,4:405}[values[0]]
+    assert len(values)=={1:161,2:243,3:381,4:405,5:813}[values[0]]
     payload = struct.pack(f'<{len(values)}f',*values)
     lines = textwrap.wrap(base64.b64encode(payload).decode(),128)
     return '      <JS_SER\n'+''.join('        '+x+'\n' for x in lines)+'      >'
@@ -180,6 +180,27 @@ if '--demo' in sys.argv:
     petals.write_text(envelope_demo())
 assert petals.read_text()==envelope_demo()
 
+def mosaic_demo():
+    # C clocks new noise values. D and E are mixed by F. G samples E and
+    # H multiplies F by a macro for a second, performable route.
+    import math
+    depths, via = [0]*220, [0]*140
+    depths[166],depths[167] = -26,26
+    depths[190],depths[201],depths[215] = 44,12,35
+    def module(kind,a=0,b=0,op=0,points=()):
+        return [kind,a,b,op]+list(points)+[0]*(64-len(points))
+    steps = [1,-.6,0,.65,-.35,.3,-.7,.6]
+    curve = [.6*math.sin(i*math.pi/32)+.35*math.sin(i*math.pi/8) for i in range(64)]
+    mods = (module(1)+module(2,op=8,points=steps)+module(3,op=64,points=curve)
+            +module(4,18,19,5)+module(1,19)+module(4,20,13))
+    data = [5]+depths+via+[0]*8+[2,.25,4,1,.75,1]+[0,1,1,0,1,0]+[0]*24+mods
+    return expression(encode_state(data)).replace('Rack - C x E and H','Mosaic - play Macro 5')
+
+mosaic=root/'Examples/MintMosaic.RPP'
+if '--demo' in sys.argv:
+    mosaic.write_text(mosaic_demo())
+assert mosaic.read_text()==mosaic_demo()
+
 rack = root/'Examples/MintRack.RPP'
 if '--demo' in sys.argv:
     rack.write_text(rack_demo())
@@ -194,7 +215,7 @@ demo=root/'Examples/MintGarden.RPP'
 if '--demo' in sys.argv:
     demo.write_text(project())
 assert demo.read_text()==project()
-print('31 patches and four Mint demos verified')
+print('31 patches and five Mint demos verified')
 
 def read_states(text):
     for chunk in re.findall(r'<JS_SER(.*?)>',text,re.S):
@@ -202,6 +223,12 @@ def read_states(text):
         yield list(struct.unpack(f'<{len(buf)//4}f',buf))
 
 def migrate(v):
+    if v[0]==5:
+        assert len(v)==813
+        return v
+    return [5]+to_v4(v)[1:]+[0]*408
+
+def to_v4(v):
     if v[0]==1:
         return [4]+v[1:]+[0]*244
     if v[0]==2:
@@ -211,13 +238,13 @@ def migrate(v):
     assert v[0]==4 and len(v)==405
     return v
 
-for example in (demo,motion,rack,petals):
+for example in (demo,motion,rack,petals,mosaic):
     for values in read_states(example.read_text()):
-        assert len(migrate(values))==405
+        assert len(migrate(values))==813
 if '--check-rack' in sys.argv:
     saved = Path(sys.argv[sys.argv.index('--check-rack')+1])
     original = root/'Examples'/saved.name
-    assert original in (demo,motion,rack,petals) and not saved.samefile(original)
+    assert original in (demo,motion,rack,petals,mosaic) and not saved.samefile(original)
     expected = [migrate(v) for v in read_states(original.read_text())]
     assert expected and list(read_states(saved.read_text()))==expected
     print(saved.name, 'rack state verified')
