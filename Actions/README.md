@@ -43,3 +43,12 @@ Param → Parameter modulation/MIDI link → Link from MIDI or FX parameter で 
 S で Glaze → Sift → Ripple を追加する。A でカットオフとコーラスの Mix を一緒に上げる。
 B はレゾナンス、C はコーラスの深さ、D は速度。F は Sift 単体を追加する。
 単体で低域を残す Velvet、中域を強調する Radio、高域を通す Air を試せる。
+
+### Fudge
+
+D で Glaze → Press → Saturator を追加する。A は圧縮比、B は圧縮音の割合、
+C は Drive、D は歪みの割合。Press の Threshold を下げると小さな音にも圧縮がかかる。
+REDUCTION は原音と混ぜる前の圧縮量を示す。
+
+C で Press 単体を追加する。ステレオの左右で大きい方のピークを使い、両側を同じ量だけ圧縮する。
+Glue は穏やかな圧縮、Snap は立ち上がりを残す設定、Parallel は強く圧縮した音を原音に混ぜる設定。

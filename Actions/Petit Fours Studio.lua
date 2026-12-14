@@ -7,7 +7,7 @@ local catalog = {
   {"Ripple","Chorus","ripple","7"}, {"Skipper","Delay","skipper","8"},
   {"Halo","Reverb","halo","9"}, {"Stereo trim","Gain","trim","0"},
   {"Utility","Stereo + meter","utility","-"}, {"Glaze","Macro source","glaze","g"},
-  {"Sift","Stereo filter","sift","f"}
+  {"Sift","Stereo filter","sift","f"}, {"Press","Compressor","press","c"}
 }
 local names={}
 for i,item in ipairs(catalog) do
@@ -76,6 +76,9 @@ local lagoon={name="Lagoon",fx={"glaze","ripple","halo"},
   links={{1,2,0,0.8},{2,3,0,0.6},{1,1,1,1},{2,1,2,1},{1,0,3,1}}}
 local silk={name="Silk",fx={"glaze","sift","ripple"},
   links={{1,0,0,0.5},{2,2,0,0.65},{1,1,1,0.75},{2,1,2,1},{2,0,3,1}}}
+local fudge={name="Fudge",fx={"glaze","press","saturator"},
+  links={{1,1,0,0.6},{1,5,1,1},{2,0,2,0.5},{2,3,3,1}}}
+local racks={{lagoon,"R"},{silk,"S"},{fudge,"D"}}
 local ids={}
 for i,item in ipairs(catalog) do ids[item[3]]=i end
 local function addRack(t,recipe)
@@ -167,16 +170,15 @@ local function frame()
   local rh=math.floor((h-197)/7)
   label(19,117,"INSTRUMENTS",3,4)
   label(19,143+rh,"EFFECTS",3,4)
-  hot=hit(w-178,107,160,30)
-  label(w-174,117,"+ Lagoon rack    R",3,t and (hot and 6 or 5) or 4)
-  local rack=t and (key==114 or hot and click) and lagoon
-  local rx,ry=18+cw,165+6*rh
-  hot=hit(rx,ry,cw-6,rh-5)
-  box(rx,ry,cw-6,rh-5,hot and t and 7 or 2)
-  label(rx+9,ry+5,"+ Silk rack",1,t and 5 or 4)
-  label(rx+cw-26,ry+8,"S",3,5)
-  if rh>=50 then label(rx+10,ry+26,"Filter + chorus",3,4) end
-  if t and (key==115 or hot and click) then rack=silk end
+  local rack
+  local rw=math.floor((w-split-28)/#racks)
+  for i,pair in ipairs(racks) do
+    local rx=split+10+(i-1)*rw
+    hot=hit(rx,139,rw-4,32)
+    box(rx,139,rw-4,32,hot and t and 7 or 2)
+    label(rx+5,147,pair[1].name.."  "..pair[2],3,t and 5 or 4)
+    if t and (hot and click or key==pair[2]:lower():byte()) then rack=pair[1] end
+  end
   local action
   for i,item in ipairs(catalog) do
     local x=18+((i-1)%2)*cw
@@ -189,10 +191,10 @@ local function frame()
     if t and (hot and click or key==item[4]:byte()) then action=i end
   end
   local count=t and r.TrackFX_GetCount(t) or 0
-  local rows=math.floor((h-173)/41)
+  local rows=math.floor((h-212)/41)
   local x=split+10
-  label(x,117,"FX CHAIN   /   "..count,3,4)
-  if count==0 then label(x,158,t and "No effects yet" or "No single target",1,4) end
+  label(x,117,"FX CHAIN   /   "..count.."      + RACK",3,4)
+  if count==0 then label(x,190,t and "No effects yet" or "No single target",1,4) end
   if g.mouse_wheel~=0 then
     first=first+(g.mouse_wheel>0 and -1 or 1)
     first=math.max(0,math.min(count-rows,first))
@@ -206,7 +208,7 @@ local function frame()
   if count>0 and key==13 then show(t,focus) end
   if count>0 and key==98 then bypass(t,focus) end
   for i=first,math.min(first+rows,count)-1 do
-    local y=139+(i-first)*41
+    local y=178+(i-first)*41
     local enabled=r.TrackFX_GetEnabled(t,i)
     local _,fx=r.TrackFX_GetFXName(t,i,"")
     fx=fx:gsub("^JS: Petit Fours %- ",""):gsub("^JS: Dotfiles %- ","")

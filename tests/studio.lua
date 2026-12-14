@@ -45,7 +45,7 @@ gfx.mouse_cap=0
 tick("1")
 tick("2")
 assert(#chain==2 and opened=="JS: dotfiles/sprout.jsfx")
-gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=663,159,1
+gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=663,198,1
 tick()
 assert(not chain[1].on and chain[2].on)
 gfx.mouse_cap=0
@@ -82,3 +82,10 @@ assert(links["8.param.2.plink.effect"]=="6")
 tick("f")
 assert(#chain==10 and opened==chain[8].name)
 print("Silk OK")
+tick("d")
+assert(#chain==13 and chain[12].name=="JS: dotfiles/press.jsfx")
+assert(links["11.param.1.plink.effect"]=="10")
+assert(links["12.param.0.plink.param"]=="2")
+tick("c")
+assert(#chain==14 and opened==chain[12].name)
+print("Fudge OK")
