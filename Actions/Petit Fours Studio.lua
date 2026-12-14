@@ -175,6 +175,102 @@ local function hit(x,y,w,h)
   return g.mouse_x>=x and g.mouse_x<x+w and g.mouse_y>=y and g.mouse_y<y+h
 end
 local previous,first,focus,last=false,0,0,""
+local editing,cursor=false,1
+local function linkList(t,key,click,w,h)
+  local sources,rows={},{}
+  for i=0,r.TrackFX_GetCount(t)-1 do
+    local _,ident=r.TrackFX_GetNamedConfigParm(t,i,"fx_ident")
+    local kind=(ident or ""):lower():match("([%w_]+)%.jsfx")
+    local spec=ports[kind]
+    if spec and spec.out then
+      for j=0,3 do
+        sources[#sources+1]={fx=i,param=j,name=(i+1).." Glaze "..string.char(65+j)}
+      end
+    elseif spec then
+      local inputs={}
+      for name,param in pairs(spec.input) do inputs[param]=name end
+      for param=0,r.TrackFX_GetNumParams(t,i)-1 do
+        if inputs[param] then
+          rows[#rows+1]={fx=i,param=param,count=#sources,
+            name=(i+1).." "..catalog[ids[kind]][1].." / "..inputs[param]}
+        end
+      end
+    end
+  end
+  label(26,118,"SOURCE",3,4)
+  label(192,118,"DESTINATION",3,4)
+  label(w-198,118,"DEPTH",3,4)
+  if #rows==0 then label(26,162,"Add Glaze followed by Sift or Ripple in Studio.",1,4) end
+  local n=math.floor((h-190)/42)
+  local step=key==106 and 1 or key==107 and -1 or 0
+  if g.mouse_wheel~=0 then step=g.mouse_wheel>0 and -1 or 1; g.mouse_wheel=0 end
+  cursor=math.max(1,math.min(#rows,cursor+step))
+  local top=1+math.floor((cursor-1)/n)*n
+  for j=top,math.min(top+n-1,#rows) do
+    local row=rows[j]
+    local prefix="param."..row.param.."."
+    local function get(k)
+      local ok,v=r.TrackFX_GetNamedConfigParm(t,row.fx,prefix..k)
+      if ok then return tonumber(v) end
+    end
+    local active=get("plink.active")==1
+    local src,depth=0,get("plink.scale") or 1
+    if active then
+      local fx,param=get("plink.effect"),get("plink.param")
+      for a=1,row.count do
+        if sources[a].fx==fx and sources[a].param==param then src=a end
+      end
+    end
+    local y=143+(j-top)*42
+    local hot=hit(18,y,w-36,38)
+    local pressed=hot and click
+    if pressed then cursor=j end
+    box(18,y,w-36,38,hot and 7 or 2)
+    if cursor==j then box(18,y,3,38,5) end
+    local locked=active and src==0 or not active and (get("lfo.active")==1 or get("acs.active")==1)
+    local title=locked and "External" or src>0 and sources[src].name or row.count>0 and "+ Source" or "No Glaze"
+    label(26,y+10,title,1,src>0 and 5 or 4)
+    label(192,y+10,row.name,1,3,w-407)
+    if src>0 then
+      label(w-204,y+10,"-",1,6)
+      label(w-180,y+10,string.format("%.0f%%",100*depth),1,6)
+      label(w-126,y+10,"+",1,6)
+      label(w-86,y+11,"Unlink",3,4)
+    end
+    local cmd=cursor==j and key or 0
+    if pressed then
+      local x=g.mouse_x
+      cmd=x<185 and 97 or x>=w-98 and 120 or x>=w-138 and 43 or x>=w-212 and x<w-174 and 45 or 0
+    end
+    local nextSrc
+    if cmd==97 and row.count>0 and not locked then
+      nextSrc=sources[src%row.count+1]
+    end
+    local adjust=cmd==43 or cmd==61 or cmd==45
+    if nextSrc or src>0 and (adjust or cmd==120) then
+      change("Edit macro link",function()
+        local function set(k,v)
+          assert(r.TrackFX_SetNamedConfigParm(t,row.fx,prefix..k,tostring(v)),"Cannot edit "..k)
+        end
+        if nextSrc then
+          if not active then
+            set("mod.baseline",0)
+            set("plink.offset",0)
+            set("plink.scale",0.5)
+          end
+          set("plink.effect",nextSrc.fx)
+          set("plink.param",nextSrc.param)
+          set("plink.active",1)
+        elseif adjust then
+          set("plink.scale",math.max(0,math.min(1,depth+(cmd==45 and -0.05 or 0.05))))
+        else set("plink.active",0) end
+      end)
+      break
+    end
+  end
+  label(18,h-48,string.format("%d / %d     J K   Select     A   Cycle source     - +   Depth     X   Unlink",math.min(cursor,#rows),#rows),3,4)
+  if r.time_precise()<untilTime then label(18,h-26,status,3,6,w-32) end
+end
 local function frame()
   local key=g.getchar()
   if key<0 or key==27 then return end
@@ -183,7 +279,7 @@ local function frame()
   previous=down
   local t,name=target()
   local id=t and r.GetTrackGUID(t) or ""
-  if id~=last then first,focus,last=0,0,id end
+  if id~=last then first,focus,last,cursor=0,0,id,1 end
   local w,h=g.w,g.h
   box(0,0,w,h,1)
   if w<590 or h<450 then
@@ -202,6 +298,14 @@ local function frame()
   label(w-141,71,"+  New track   N",3,hot and 6 or 5)
   if hot and click or key==110 then newTrack(); return r.defer(frame) end
 
+  hot=hit(269,11,148,33)
+  box(269,11,148,33,hot and 7 or 2)
+  label(282,19,editing and "Back to Studio   L" or "Macro links   L",3,5)
+  if key==108 or hot and click then editing=not editing end
+  if editing and t then
+    linkList(t,key,click,w,h)
+    g.update(); r.defer(frame); return
+  end
   local split=math.floor(w*0.5)
   local cw=math.floor((split-26)/2)
   local rh=math.floor((h-197)/7)

@@ -112,3 +112,25 @@ reject(graph.links[1],"scale",0/0)
 reject(graph.links[1],"from","room")
 reject(graph.links,2,graph.links[1])
 print("Rack graph OK")
+reaper.TrackFX_GetNumParams=function() return 10 end
+reaper.TrackFX_GetNamedConfigParm=function(t,i,key)
+  if key=="fx_ident" then return true,t[i+1].name end
+  return true,links[i.."."..key]
+end
+tick("l")
+tick("a")
+assert(links["1.param.1.plink.active"]==nil)
+tick("j")
+tick("j")
+tick("a")
+assert(links["4.param.0.plink.param"]=="0")
+tick("-")
+assert(tonumber(links["4.param.0.plink.scale"])==0.95)
+tick("x")
+assert(links["4.param.0.plink.active"]=="0")
+tick("a")
+assert(links["4.param.0.plink.scale"]=="0.5")
+print("Links OK")
+gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=598,237,1
+tick()
+assert(tonumber(links["4.param.0.plink.scale"])==0.55)
