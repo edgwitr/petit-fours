@@ -1,6 +1,6 @@
 # Petit Fours Actions
 
-Actions → Show action list → New action → Load ReaScript で使いたい EEL ファイルを登録する。
+Actions → Show action list → New action → Load ReaScript で使いたい Lua または EEL ファイルを登録する。
 ショートカットは任意。既存のキーマップは置き換えない。
 
 | ファイル | 操作 |
@@ -12,3 +12,18 @@ Actions → Show action list → New action → Load ReaScript で使いたい E
 | [triplet.eel](live/triplet.eel) | 通常グリッドと三連グリッドを切り替え |
 
 dotfiles の既存ユーザーは live フォルダの互換リンク経由で同じアクション ID を使える。
+
+## Studio
+
+REAPER 7 で [Petit Fours Studio.lua](Petit%20Fours%20Studio.lua) を登録して Run。
+追加の拡張は不要。左のカードを使うには [JSFX](../Effects/README.md) を先に導入する。
+
+1. トラックをひとつ選ぶか、N で末尾に新規トラックを作る。
+2. 左のカードか右上の数字キーで追加する。例えば 1 で Sprout、9 で Halo。
+   音源は先頭、エフェクトは末尾に入る。REAPER が音源を検出したトラックには音源を追加しない。
+3. 右の一覧には他社製を含む通常のトラック FX が並ぶ。名前で開き、ON/OFF でバイパスする。
+   Studio にフォーカスがある間は J/K で移動、Enter で開く、B でバイパス、Esc で終了。
+4. T または右上のボタンで Studio の配色を切り替える。選択は次回も保持される。
+
+Studio は REAPER の FX チェーンを直接編集する。挿入とバイパスは Undo 可能。
+音色と接続は各 FX とプロジェクト側で管理され、パネルを閉じても演奏を続けられる。

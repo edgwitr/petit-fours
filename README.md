@@ -4,6 +4,7 @@ REAPER 用のシンセとエフェクト全11種。共通パネルと81種類の
 
 | 入口 | 内容 |
 | --- | --- |
+| [Studio](Actions/README.md#studio) | 音源とエフェクトを選び、トラックの FX チェーンを操作する統合パネル |
 | [Themes](Themes/README.md) | REAPER 7 本体の Chocolat と Whipped Cream |
 | [Actions](Actions/README.md) | 6 色のトラック配色と 4 つの編集操作 |
 | [Effects](Effects/README.md) | JSFX の共通ライブラリと実装例 |

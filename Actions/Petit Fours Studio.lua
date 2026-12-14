@@ -1,0 +1,182 @@
+-- Petit Fours Studio. Standalone Lua ReaScript for REAPER 7.
+local r,g = reaper,gfx
+local catalog = {
+  {"Sprout","Poly synth","sprout","1"}, {"Mint","Modular synth","mint","2"},
+  {"Crumb","Bitcrusher","crumb","3"}, {"Saturator","Drive","saturator","4"},
+  {"Helix","Phaser","helix","5"}, {"Orbit","Pan + tremolo","orbit","6"},
+  {"Ripple","Chorus","ripple","7"}, {"Skipper","Delay","skipper","8"},
+  {"Halo","Reverb","halo","9"}, {"Stereo trim","Gain","trim","0"},
+  {"Utility","Stereo + meter","utility","-"}
+}
+local names={}
+for i,item in ipairs(catalog) do
+  local id="dotfiles/"..item[3]..".jsfx"
+  if r.file_exists(r.GetResourcePath().."/Effects/"..id) then
+    names[i]="JS: "..id
+  else
+    names[i]="JS: Petit Fours - "..item[1]
+  end
+end
+local dark={0x20191b,0x30262a,0xffefe0,0xcbb6ac,0x72e9c4,0xffb766,0x48383c}
+local light={0xfff8ec,0xf4e7d8,0x382524,0x715956,0x0c6754,0x9f4915,0xe4cebd}
+local theme=r.GetExtState("PetitFoursStudio","theme")=="cream" and light or dark
+local status,untilTime="",0
+local function message(text)
+  status,untilTime=text,r.time_precise()+3
+end
+local function toggleTheme()
+  theme=theme==dark and light or dark
+  r.SetExtState("PetitFoursStudio","theme",theme==light and "cream" or "cocoa",true)
+end
+
+-- Resolve targets every frame. Never carry track pointers through defer.
+local function target()
+  local n=r.CountSelectedTracks(0)
+  if n~=1 then return nil,n==0 and "Select a track" or "Select just one track" end
+  local t=r.GetSelectedTrack(0,0)
+  local _,name=r.GetTrackName(t)
+  return t,string.format("%02d   %s",r.GetMediaTrackInfo_Value(t,"IP_TRACKNUMBER"),name)
+end
+local function change(label,fn)
+  r.Undo_BeginBlock2(0)
+  local ok,result=pcall(fn)
+  r.Undo_EndBlock2(0,"Petit Fours - "..label,-1)
+  if not ok then message(tostring(result)); return end
+  return result
+end
+local function newTrack()
+  change("Create track",function()
+    local index=r.CountTracks(0)
+    r.InsertTrackAtIndex(index,true)
+    local t=r.GetTrack(0,index)
+    if t then r.SetOnlyTrackSelected(t); r.TrackList_AdjustWindows(false) end
+  end)
+end
+local function show(t,i)
+  r.TrackFX_Show(t,i,3)
+end
+local function insert(t,i)
+  if not t then return end
+  local item=catalog[i]
+  if i<=2 and r.TrackFX_GetInstrument(t)>=0 then
+    message("Instrument already present. Choose a new track.")
+    return
+  end
+  local ix=change("Add "..item[1],function()
+    return r.TrackFX_AddByName(t,names[i],false,i<=2 and -1000 or -1)
+  end)
+  if not ix then return end
+  if ix<0 then message("FX not found: "..item[1]); return end
+  show(t,ix)
+  return ix
+end
+local function bypass(t,i)
+  change("Toggle FX bypass",function()
+    r.TrackFX_SetEnabled(t,i,not r.TrackFX_GetEnabled(t,i))
+  end)
+end
+
+local function color(n)
+  local c=theme[n]
+  g.set(math.floor(c/65536)/255,math.floor(c/256)%256/255,c%256/255,1)
+end
+local function box(x,y,w,h,c)
+  color(c); g.rect(x,y,w,h,1)
+end
+local function label(x,y,s,font,c,width)
+  g.setfont(font); color(c); g.x=x; g.y=y
+  if width then g.drawstr(s,0,x+width,y+32) else g.drawstr(s) end
+end
+local function hit(x,y,w,h)
+  return g.mouse_x>=x and g.mouse_x<x+w and g.mouse_y>=y and g.mouse_y<y+h
+end
+local previous,first,focus,last=false,0,0,""
+local function frame()
+  local key=g.getchar()
+  if key<0 or key==27 then return end
+  local down=g.mouse_cap%2==1
+  local click=down and not previous
+  previous=down
+  local t,name=target()
+  local id=t and r.GetTrackGUID(t) or ""
+  if id~=last then first,focus,last=0,0,id end
+  local w,h=g.w,g.h
+  box(0,0,w,h,1)
+  if w<590 or h<450 then
+    label(16,16,"Resize to 590 x 450 or larger",1,3)
+    g.update(); r.defer(frame); return
+  end
+  label(20,13,"PETIT FOURS",2,5)
+  label(189,21,"STUDIO",3,4)
+  local hot=hit(w-142,11,124,33)
+  box(w-142,11,124,33,hot and 7 or 2)
+  label(w-131,19,theme==dark and "Whipped Cream" or "Chocolat",3,3)
+  if hot and click or key==116 then toggleTheme() end
+  box(18,56,w-36,46,2)
+  label(30,68,name,1,t and 3 or 6,w-185)
+  hot=hit(w-152,56,134,46)
+  label(w-141,71,"+  New track   N",3,hot and 6 or 5)
+  if hot and click or key==110 then newTrack(); return r.defer(frame) end
+
+  local split=math.floor(w*0.5)
+  local cw=math.floor((split-26)/2)
+  local rh=math.floor((h-197)/6)
+  label(19,117,"INSTRUMENTS",3,4)
+  label(19,143+rh,"EFFECTS",3,4)
+  local action
+  for i,item in ipairs(catalog) do
+    local x=18+((i-1)%2)*cw
+    local y=139+math.floor((i-1)/2)*rh+(i>2 and 26 or 0)
+    hot=hit(x,y,cw-6,rh-5)
+    box(x,y,cw-6,rh-5,hot and t and 7 or 2)
+    label(x+9,y+5,item[1],1,t and 3 or 4,cw-35)
+    label(x+cw-26,y+8,item[4],3,i<=2 and 5 or 6)
+    if rh>=50 then label(x+10,y+26,item[2],3,4,cw-15) end
+    if t and (hot and click or key==item[4]:byte()) then action=i end
+  end
+  local count=t and r.TrackFX_GetCount(t) or 0
+  local rows=math.floor((h-173)/41)
+  local x=split+10
+  label(x,117,"FX CHAIN   /   "..count,3,4)
+  if count==0 then label(x,158,t and "No effects yet" or "No single target",1,4) end
+  if g.mouse_wheel~=0 then
+    first=first+(g.mouse_wheel>0 and -1 or 1)
+    first=math.max(0,math.min(count-rows,first))
+    focus=math.max(first,math.min(first+rows-1,focus))
+    g.mouse_wheel=0
+  end
+  local delta=key==106 and 1 or key==107 and -1 or 0
+  focus=math.max(0,math.min(count-1,focus+delta))
+  if delta~=0 then first=math.min(focus,math.max(first,focus-rows+1)) end
+  first=math.max(0,math.min(count-rows,first))
+  if count>0 and key==13 then show(t,focus) end
+  if count>0 and key==98 then bypass(t,focus) end
+  for i=first,math.min(first+rows,count)-1 do
+    local y=139+(i-first)*41
+    local enabled=r.TrackFX_GetEnabled(t,i)
+    local _,fx=r.TrackFX_GetFXName(t,i,"")
+    fx=fx:gsub("^JS: Petit Fours %- ",""):gsub("^JS: Dotfiles %- ","")
+    hot=hit(x,y,w-18-x,37)
+    box(x,y,w-18-x,37,hot and 7 or 2)
+    if i==focus then box(x,y,3,37,5) end
+    label(x+10,y+11,string.format("%02d",i+1),3,4)
+    label(x+39,y+8,fx,1,enabled and 3 or 4,w-x-118)
+    label(w-69,y+11,enabled and "ON" or "OFF",3,enabled and 5 or 6)
+    if hot and click then
+      focus=i
+      if g.mouse_x>=w-80 then bypass(t,i) else show(t,i) end
+    end
+  end
+  if action then
+    local ix=insert(t,action)
+    if ix then focus,first=ix,math.max(0,ix-rows+1) end
+  end
+  if r.time_precise()<untilTime then label(18,h-27,status,3,6,w-32)
+  else label(18,h-27,"J / K   Select      Enter   Open      B   Bypass      T   Theme      Esc   Close",3,4) end
+  g.update(); r.defer(frame)
+end
+g.init("Petit Fours Studio",720,550)
+g.setfont(1,"Arial",17)
+g.setfont(2,"Arial",23,98)
+g.setfont(3,"Arial",13)
+frame()
