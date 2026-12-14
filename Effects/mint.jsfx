@@ -79,6 +79,8 @@ mods=env_params+24; bias=mods+408; routes=bias+10;
 env_coeff=routes+560; env_states=env_coeff+30;
 memset(env_states,0,144);
 clocked=env_states+144; proc_order=clocked+12; held_values=proc_order+6;
+audio_order=held_values+96; audio_states=audio_order+6; stereo=audio_states+240;
+memset(audio_states,0,240); audio_edit=0;
 memset(clocked,0,114); paint=0;
 env_edit=rate_edit=ui_arm=ui_active=edit_cell=ui_pick=ui_prev=ui_candidate=0;
 src = 344;
@@ -247,16 +249,16 @@ function mint_tab(page,x,label) local(hot) (
 function mint_module_name(i) local(t) (
   t=mods[i*68];
   sprintf(#mod_name,t==1 ? "Hold %c" : t==2 ? "Step %c" : t==3 ? "Draw %c" :
-    t==4 ? "Math %c" : rates[i]<0 ? "Env %c" : "LFO %c",67+i);
+    t==5 ? "Osc %c" : t==4 ? "Math %c" : rates[i]<0 ? "Env %c" : "LFO %c",67+i);
 );
 function mint_input(q,i,field,x,y) local(k,hot,j,pick,n) (
   hot=ui_hit(x-63,y-10,126,21);
   hot && ui_click ? (
-    strcpy(#mod_menu,q[0]==1 ? "Random noise" : "Zero");
+    strcpy(#mod_menu,q[0]==1 ? "Random noise" : q[0]==5 ? "Off" : "Zero");
     strcat(#mod_menu,"|LFO A|LFO B|Mod ADSR|Amp ADSR|Velocity|Wheel|Random|Key|Macro 1|Macro 2|Macro 3|Macro 4|Macro 5|Macro 6|Macro 7|Macro 8");
     j=0;
-    loop(i,
-      rates[j] ? (mint_module_name(j); strcat(#mod_menu,"|"); strcat(#mod_menu,#mod_name););
+    loop(q[0]==5 ? 6 : i,
+      rates[j] && mods[j*68]!=5 ? (mint_module_name(j); strcat(#mod_menu,"|"); strcat(#mod_menu,#mod_name););
       j+=1;
     );
     gfx_x=(x-60)*ui_s; gfx_y=y*ui_s;
@@ -264,8 +266,8 @@ function mint_input(q,i,field,x,y) local(k,hot,j,pick,n) (
     pick ? (
       pick<=17 ? q[field]=pick-1 : (
         n=17; j=0;
-        loop(i,
-          rates[j] ? (n+=1; n==pick ? q[field]=17+j;);
+        loop(q[0]==5 ? 6 : i,
+          rates[j] && mods[j*68]!=5 ? (n+=1; n==pick ? q[field]=17+j;);
           j+=1;
         );
       );
@@ -275,12 +277,65 @@ function mint_input(q,i,field,x,y) local(k,hot,j,pick,n) (
   );
   k=q[field];
   k<0 ? strcpy(#mint_label,"Disconnected") :
-  !k ? strcpy(#mint_label,q[0]==1 ? "Noise" : "Zero") :
+  !k ? strcpy(#mint_label,q[0]==1 ? "Noise" : q[0]==5 ? "Off" : "Zero") :
   k<=8 ? mint_source_label(k) :
   k<=16 ? sprintf(#mint_label,"Macro %d",k-8) :
     (mint_module_name(k-17); strcpy(#mint_label,#mod_name););
   hot ? ui_orange() : ui_color();
   ui_text(x,y,#mint_label,3,1);
+);
+function mint_audio_card(q,x) local(hot,pick,j,x0,y,last) (
+  hot=ui_hit(x-64,619,128,51);
+  hot && ui_click ? (
+    gfx_x=(x-60)*ui_s; gfx_y=657*ui_s;
+    pick=gfx_showmenu("Sine|Triangle|Saw|Square");
+    pick ? (q[4]=pick; sliderchange(-1););
+    ui_click=0;
+  );
+  hot ? ui_orange() : ui_color(); j=0;
+  loop(61,
+    x0=j/60; y=633-11*pf_wave(q[4],x0-floor(x0),1/60);
+    j ? ui_line(x-62+2*j,last,x-60+2*j,y);
+    last=y; j+=1;
+  );
+  strcpy(#osc_wave,q[4]==1 ? "Sine" : q[4]==2 ? "Triangle" : q[4]==3 ? "Saw" : "Square");
+  ui_text(x,658,#osc_wave,1,1);
+  sprintf(#osc_note,"%+.0f st    %.0f%%",q[5],q[6]);
+  ui_dim(); ui_text(x,681,#osc_note,3,1);
+);
+function mint_audio_value(cell,x,lo,hi,def,unit) local(hot,delta) (
+  hot=ui_hit(x-39,727,78,56);
+  hot && (ui_reset || (ui_click && ui_double(cell,0))) ? (
+    cell[0]=def; sliderchange(-1);
+  ) : hot && ui_click ? (
+    audio_edit=cell; drag_origin=mouse_y; drag_value=cell[0];
+  );
+  audio_edit==cell ? (
+    delta=(drag_origin-mouse_y)/ui_s/((mouse_cap&8) ? 10 : 1);
+    delta ? ui_candidate=0;
+    cell[0]=min(hi,max(lo,floor(drag_value+delta+0.5)));
+    !ui_down ? (
+      cell[0]!=drag_value ? sliderchange(-1);
+      audio_edit=0;
+    );
+  );
+  hot || audio_edit==cell ? ui_orange() : ui_color();
+  sprintf(#osc_val,"%.0f %s",cell[0],unit);
+  ui_text(x,764,#osc_val,1,1);
+);
+function mint_audio_editor(i) local(q,j,x) (
+  q=mods+i*68;
+  ui_dim(); ui_text(647,575,"Oscillator   /   Click waveform, drag values up or down",1,1);
+  j=0;
+  loop(3,
+    x=23+288*j;
+    ui_ink(); ui_text(x+40,716,j==0 ? "Tune" : j==1 ? "Level" : "Pan",1,1);
+    ui_dim(); ui_text(x+143,716,"Source",3,1); ui_text(x+246,716,"Depth",3,1);
+    mint_audio_value(q+5+j,x+40,j==0 ? -24 : j==1 ? 0 : -100,j==0 ? 24 : 100,j==1 ? 35 : 0,j==0 ? "st" : "%");
+    mint_input(q,i,1+j,x+143,764);
+    mint_audio_value(q+8+j,x+246,j==0 ? -24 : -100,j==0 ? 24 : 100,j==0 ? 12 : 50,j==0 ? "st" : "%");
+    j+=1;
+  );
 );
 function mint_math_card(q,i,x) local(hot,pick,op) (
   mint_input(q,i,1,x,632);
@@ -304,9 +359,10 @@ function mint_extra(i,x) local(q,pick,j,hot) (
   ui_text(x,630,"+ More...",1,1);
   hot && ui_click ? (
     gfx_x=(x-60)*ui_s; gfx_y=630*ui_s;
-    pick=gfx_showmenu("Random / Sample and Hold|Step Sequencer|Draw LFO|Math");
+    pick=gfx_showmenu("Random / Sample and Hold|Step Sequencer|Draw LFO|Math|Oscillator");
     pick ? (
       memset(q,0,68); q[0]=pick;
+      pick==5 ? (q[4]=1; q[6]=35; q[8]=12; q[9]=q[10]=50;);
       pick==4 ? (q[1]=1; q[2]=9;);
       pick==2 || pick==3 ? (
         q[3]=pick==2 ? 8 : 64;
@@ -379,7 +435,7 @@ function mint_via(j,x,y) local(idx,k,hot,pick,i,n) (
     strcpy(#via_menu,"Direct|Macro 1|Macro 2|Macro 3|Macro 4|Macro 5|Macro 6|Macro 7|Macro 8|LFO A|LFO B|Mod ADSR|Amp ADSR|Velocity|Wheel|Random|Key");
     i=0;
     loop(6,
-      rates[i]!=0 ? (
+      rates[i]!=0 && mods[i*68]!=5 ? (
         mint_module_name(i); sprintf(#via_item,"|%s",#mod_name);
         strcat(#via_menu,#via_item);
       );
@@ -390,7 +446,7 @@ function mint_via(j,x,y) local(idx,k,hot,pick,i,n) (
       pick<=17 ? via[idx]=pick==1 ? 0 : pick<=9 ? pick+7 : pick-9 : (
         i=0; n=17;
         loop(6,
-          rates[i]!=0 ? (n+=1; n==pick ? via[idx]=17+i;);
+          rates[i]!=0 && mods[i*68]!=5 ? (n+=1; n==pick ? via[idx]=17+i;);
           i+=1;
         );
       );
@@ -457,7 +513,7 @@ function mint_macro_label(i,n) local(base,j,q) (
     j=0;
     loop(6,
       q=mods+68*j;
-      (q[0]==4 && (q[1]==9+i || q[2]==9+i)) || (q[0]==1 && q[1]==9+i) ? (
+      (q[0]==5 && (q[1]==9+i || q[2]==9+i || q[3]==9+i)) || (q[0]==4 && (q[1]==9+i || q[2]==9+i)) || (q[0]==1 && q[1]==9+i) ? (
         mint_module_name(j);
         sprintf(#mint_macro,"%d %s",i+1,#mod_name);
       );
@@ -562,7 +618,7 @@ function mint_rack() local(i,x,hot,j,p,y,prev,r,delta,newrate,remove,q,v) (
         );
         ui_click=0;
       );
-      rates[i]<0 ? mint_env_card(i,x) : q[0]==4 ? mint_math_card(q,i,x) : rates[i]>0 ? (
+      q[0]==5 ? mint_audio_card(q,x) : rates[i]<0 ? mint_env_card(i,x) : q[0]==4 ? mint_math_card(q,i,x) : rates[i]>0 ? (
         q[0]==1 ? (
           ui_dim(); ui_text(x,632,"Sample + Hold",3,1);
           mint_input(q,i,1,x,658);
@@ -617,7 +673,7 @@ function mint_macro_links(i) local(j,q,k) (
   j=0;
   loop(6,
     q=mods+j*68;
-    (q[0]==4 && (q[1]==9+i || q[2]==9+i)) || (q[0]==1 && q[1]==9+i) ? (
+    (q[0]==5 && (q[1]==9+i || q[2]==9+i || q[3]==9+i)) || (q[0]==4 && (q[1]==9+i || q[2]==9+i)) || (q[0]==1 && q[1]==9+i) ? (
       mint_module_name(j);
       sprintf(#link_hint,"Input to %s",#mod_name);
     );
@@ -639,7 +695,7 @@ function mint_macro_links(i) local(j,q,k) (
 );
 function mint_grid() local(i,x,row,hot,j,n) (
   ui_page==3 ? mint_rack();
-  ui_page!=3 || rates[ui_selected-16]!=0 ? (
+  ui_page==3 && mods[(ui_selected-16)*68]==5 ? mint_audio_editor(ui_selected-16) : ui_page!=3 || rates[ui_selected-16]!=0 ? (
     hot=ui_hit(407,561,82,27);
     hot && ui_click ? (ui_arm=!ui_arm; ui_click=0;);
     ui_arm || hot ? ui_orange() : ui_color();
@@ -718,6 +774,7 @@ src[23]=1;
 memset(src+17,0,6);
 env_n=pf_rack_env_prepare(rates,env_params,env_coeff,env_states);
 rack_n=pf_rack_prepare(rates,synced,phases,active_slots,rack_steps,tempo,mods);
+audio_n=pf_audio_prepare(mods,audio_order,audio_states);
 proc_n=pf_processors(mods,proc_order,held_values);
 macro_i=0; loop(8,src[9+macro_i]=slider(41+macro_i)*0.01; macro_i+=1;);
 a_inc=pf_env_attack(slider17);
@@ -782,6 +839,10 @@ loop(voices,
     vn=state[8]>0 ? pf_noise()*state[8] : 0;
     xl=va*sqrt(1-state[6])+vb*sqrt(1-state[7])+vn;
     xr=va*sqrt(1+state[6])+vb*sqrt(1+state[7])+vn;
+    audio_n ? (
+      pf_audio_mix(audio_n,audio_order,mods,audio_states,src,voice_i,p[3],fundamental,smooth,stereo);
+      xl+=stereo[0]; xr+=stereo[1];
+    );
     g=tan($pi*min(0.44,state[0]/srate));
     damping=2-0.02*state[1];
     amp=p[5]*p[4]*state[9];
@@ -798,7 +859,7 @@ spl1=yr/sqrt(1+yr*yr);
 @gfx 900 830
 ui_begin(900,830,"MINT","SEMI-MODULAR",0.43,0.93,0.76,0.06,0.38,0.29,40);
 rack_recalled ? (
-  paint=ui_arm=env_edit=rate_edit=edit_cell=rack_recalled=0;
+  audio_edit=paint=ui_arm=env_edit=rate_edit=edit_cell=rack_recalled=0;
   ui_i=5;
   loop(6,
     rates[ui_i]!=0 ? (ui_page=3; ui_selected=16+ui_i;);

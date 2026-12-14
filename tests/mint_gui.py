@@ -95,6 +95,23 @@ click(132,606,'!rates[0]',menu=1)
 click(90,630,'mods[0]==3',menu=3)
 click(171,468,'mods[5]==0.5')
 
+click(852,606,'!rates[5]',menu=1)
+click(810,630,'mods[340]==5 && mods[346]==35',menu=5)
+click(810,658,'mods[344]==3',menu=3)
+click(63,764,'mods[345]==12',dy=-12)
+click(166,764,'mods[341]==20',menu=21)
+click(269,764,'mods[348]==7',dy=5)
+click(351,764,'mods[346]==60',dy=-25)
+click(454,764,'mods[342]==13',menu=14)
+click(557,764,'mods[349]==-25',dy=75)
+click(639,764,'mods[347]==-30',dy=30)
+click(742,764,'mods[343]==17',menu=18)
+click(845,764,'mods[350]==80',dy=-30)
+click(639,764,'mods[347]==0',button=2)
+click(132,606,'!mods[343] && mods[341]==20 && mods[342]==13',menu=1)
+click(810,631,'ui_selected==21')
+click(742,764,'mods[343]==18',menu=18)
+
 src = (fx/'mint.jsfx').read_text().replace('desc:Petit Fours - Mint','desc:Mint GUI check')
 src = src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
 src = re.sub(r'gfx_showmenu\([^)]*\)', 'qa_menu', src)
@@ -152,12 +169,29 @@ qa_frame==6 ? (
   qa_r!=0 && qa_r==151760[1] && !151770[1] ? qa_pass+=1 : strcat(#qa_fail," random");
 );
 """)
+end.append("""
+qa_frame==7 ? (
+  memset(152000,0,1000);
+  152000[0]=5; 152000[4]=1; 152000[6]=50; 152000[7]=-100;
+  152000[1]=18; 152000[8]=12; 152500[18]=1;
+  qa_count=pf_audio_prepare(152000,152440,152600);
+  pf_audio_mix(qa_count,152440,152000,152600,152500,0,1,0.125,1,152900);
+  qa_count==1 && 152600[0]==0.25 ? qa_pass+=1 : strcat(#qa_fail," pitch");
+  pf_audio_mix(qa_count,152440,152000,152600,152500,0,1,0.125,1,152900);
+  152900[0]>0.7 && 152900[1]==0 ? qa_pass+=1 : strcat(#qa_fail," pan");
+  pf_audio_mix(qa_count,152440,152000,152600,152500,1,2,0.125,1,152900);
+  152600[0]==0.5 && 152600[5]==0.25 ? qa_pass+=1 : strcat(#qa_fail," phase");
+  152000[2]=13; 152000[9]=-50; 152500[13]=1;
+  pf_audio_mix(qa_count,152440,152000,152600,152500,1,2,0.125,1,152900);
+  152900[0]==0 && 152900[1]==0 ? qa_pass+=1 : strcat(#qa_fail," level");
+);
+""")
 src = src.replace('@gfx 900 830','@gfx 900 830\n'+'\n'.join(start))
 src += '\n'+'\n'.join(end)+'''
 ui_ink();
 sprintf(#qa_msg,"QA %d/%d   Fail%s   Mouse %d,%d  presses %d at %d,%d",qa_pass,TOTAL,#qa_fail,mouse_x,mouse_y,qa_seen,qa_lastx,qa_lasty);
 ui_text(435,813,#qa_msg,3,1);
-'''.replace('TOTAL',str(len(end)+7))
+'''.replace('TOTAL',str(len(end)+10))
 with fixture.open('x') as f:
     f.write(src)
 project = (root/'Examples/MintRack.RPP').read_text().replace('MAINSEND 1','MAINSEND 0')

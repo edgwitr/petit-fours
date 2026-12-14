@@ -90,9 +90,12 @@ def project():
             track=track.replace('SHOW 0','SHOW 1')
         intro+='  <TRACK\n'+track
     return intro
-def expression(rack_state=None):
+def expression(rack_state=None,rack_only=False):
     # Init with a playable wheel crescendo, independent of the factory bank.
     params = patches['Init'].copy()
+    if rack_only:
+        params[0]=params[6]='0'
+        assert params[26]=='0'
     params[24:26] = ['5.25','1']
     depths = [0]*160
     via = [0]*80
@@ -203,6 +206,25 @@ if '--demo' in sys.argv:
     mosaic.write_text(mosaic_demo())
 assert mosaic.read_text()==mosaic_demo()
 
+def orchard_demo():
+    # No fixed oscillator or noise. The two rack oscillators are the only
+    # sound sources. D plays semitone offsets, E pans C and F opens it.
+    import math
+    def slot(*args):
+        return list(args)+[0]*(68-len(args))
+    steps = [0,7,12,7,3,10,7,15]
+    mods = (slot(5,18,20,19,2,0,0,0,12,56,72)
+            +slot(2,0,0,8,*(x/12 for x in steps))
+            +slot(3,0,0,64,*(math.sin(i*math.pi/32) for i in range(64)))
+            +slot()+slot(5,0,13,0,1,-12,22,0,12,45,50)+slot())
+    data = [5]+[0]*368+[1,.5,4,-1,1,0]+[0,1,1,0,0,0]+[0]*12+[130,500,74,350]+[0]*8+mods
+    return expression(encode_state(data),rack_only=True).replace('Rack - C x E and H','Orchard - Macro 5 sub')
+
+orchard=root/'Examples/MintOrchard.RPP'
+if '--demo' in sys.argv:
+    orchard.write_text(orchard_demo())
+assert orchard.read_text()==orchard_demo()
+
 rack = root/'Examples/MintRack.RPP'
 if '--demo' in sys.argv:
     rack.write_text(rack_demo())
@@ -217,7 +239,7 @@ demo=root/'Examples/MintGarden.RPP'
 if '--demo' in sys.argv:
     demo.write_text(project())
 assert demo.read_text()==project()
-print('31 patches and five Mint demos verified')
+print('31 patches and six Mint demos verified')
 
 def read_states(text):
     for chunk in re.findall(r'<JS_SER(.*?)>',text,re.S):
@@ -247,13 +269,13 @@ def to_v4(v):
     assert v[0]==4 and len(v)==405
     return v
 
-for example in (demo,motion,rack,petals,mosaic):
+for example in (demo,motion,rack,petals,mosaic,orchard):
     for values in read_states(example.read_text()):
         assert len(migrate(values))==813
 if '--check-rack' in sys.argv:
     saved = Path(sys.argv[sys.argv.index('--check-rack')+1])
     original = root/'Examples'/saved.name
-    assert original in (demo,motion,rack,petals,mosaic) and not saved.samefile(original)
+    assert original in (demo,motion,rack,petals,mosaic,orchard) and not saved.samefile(original)
     expected = [migrate(v) for v in read_states(original.read_text())]
     assert expected and list(read_states(saved.read_text()))==expected
     print(saved.name, 'rack state verified')
