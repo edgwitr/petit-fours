@@ -2,7 +2,7 @@
 local frame,key,selected,opened,theme,blocks=nil,0,0,nil,"",0
 local chain={}
 local function noop() end
-gfx={w=720,h=668,mouse_x=0,mouse_y=0,mouse_cap=0,mouse_wheel=0,
+gfx={w=720,h=720,mouse_x=0,mouse_y=0,mouse_cap=0,mouse_wheel=0,
   init=noop,setfont=noop,rect=noop,drawstr=noop,set=noop,update=noop,
   getchar=function() return key end}
 reaper={
@@ -258,3 +258,18 @@ choice=1
 tick("u")
 assert(#chain==4)
 print("User rack round trip OK")
+
+-- A fresh REAPER parameter has no readable modulation fields yet.
+chain,links={},{}
+local originalRead=reaper.TrackFX_GetNamedConfigParm
+reaper.TrackFX_GetNamedConfigParm=function(t,i,key)
+  if key:match("^param%.0%.") and not links[i..".param.0.plink.active"] then return false,"" end
+  return originalRead(t,i,key)
+end
+tick("v"); tick("f"); tick("l"); tick("a"); tick("l")
+assert(links["1.param.0.plink.param"]=="5")
+choice=6; tick("u")
+assert(storage.rack2:match("1Out"))
+choice=2; tick("u")
+assert(#chain==4 and links["3.param.0.plink.effect"]=="2" and links["3.param.0.plink.param"]=="5")
+print("Drift first link and recall OK")

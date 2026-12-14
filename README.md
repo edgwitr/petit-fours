@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、マクロ全16種。共通パネルと Init を除く95種類の FACTORY プリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール全17種。共通パネルと Init を除く98種類の FACTORY プリセットを収録。
 
 | 入口 | 内容 |
 | --- | --- |
@@ -202,6 +202,7 @@ FX ブラウザを更新し、Petit Fours で検索する。
 
 | FX | プリセット |
 | --- | --- |
+| Drift | Breath, Tide, Chop |
 | Chime | Pulse, Copper, Glass |
 | Glaze | Mist, Lagoon |
 | Press | Glue, Snap, Parallel |
@@ -218,6 +219,12 @@ FX ブラウザを更新し、Petit Fours で検索する。
 | Sprout | Glass, Reed, Root, Cloud Choir, Porcelain, Rubber Bass, Neon Lead, Reverse Bloom, Pistachio Tide, Sugar Pulse, Mint Sprig, Slow Blossom |
 | Trim | Soft Trim, Half Level, Headroom, Quiet Check |
 | Utility | Mono Check, Side Check, Wide Glass, Narrow Bass, Swap LR |
+
+## Drift
+
+Studio の V で追加する独立 LFO。音声はそのまま通し、Out をブロックごとに 0〜100% で更新する。
+Free は Rate（Hz）、Sync は Cycle（拍数）で周期を決める。再生中の Sync は曲の拍位置に追従する。
+Sine は正弦波、Tri は三角波、Gate は矩形波。Studio なしでも REAPER のパラメータリンクから Out を選べる。
 
 ## Swirl と Chime
 

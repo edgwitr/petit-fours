@@ -8,7 +8,8 @@ local catalog = {
   {"Halo","Reverb","halo","9"}, {"Stereo trim","Gain","trim","0"},
   {"Utility","Stereo + meter","utility","-"}, {"Glaze","Macro source","glaze","g"},
   {"Sift","Stereo filter","sift","f"}, {"Press","Compressor","press","c"},
-  {"Swirl","Stereo rotation","swirl","w"}, {"Chime","Ring modulation","chime","m"}
+  {"Swirl","Stereo rotation","swirl","w"}, {"Chime","Ring modulation","chime","m"},
+  {"Drift","LFO source","drift","v"}
 }
 local names={}
 for i,item in ipairs(catalog) do
@@ -72,6 +73,7 @@ end
 local ports={
   swirl={input={mix=1}},
   chime={input={frequency=0,mix=1}},
+  drift={out={Out=5}},
   glaze={out={A=0,B=1,C=2,D=3}},
   ripple={input={rate=0,depth=1,mix=2}},
   halo={input={decay=1,mix=3}},
@@ -119,7 +121,7 @@ local ids={}
 for i,item in ipairs(catalog) do ids[item[3]]=i end
 -- Save only the sound controls. Theme and host bypass/wet pseudo-parameters
 -- are not sliders in the rack schema.
-local controls={glaze=4,sift=4,ripple=3,halo=4,press=6,saturator=5,
+local controls={drift=4,glaze=4,sift=4,ripple=3,halo=4,press=6,saturator=5,
   swirl=2,chime=2,crumb=3,helix=4,orbit=4,skipper=5,trim=1,utility=7}
 for kind in pairs(controls) do ports[kind]=ports[kind] or {input={}} end
 local function kindAt(t,i)
@@ -132,8 +134,13 @@ local function portName(map,index)
 end
 local function capture(t,focus)
   local start=focus
-  while start>=0 and kindAt(t,start)~="glaze" do start=start-1 end
-  assert(start>=0,"Select Glaze or an effect after it")
+  local drift
+  while start>=0 and kindAt(t,start)~="glaze" do
+    if kindAt(t,start)=="drift" then drift=start end
+    start=start-1
+  end
+  if start<0 and drift then start=drift end
+  assert(start>=0,"Select Glaze, Drift or a following effect")
   local data={}
   for i=start,r.TrackFX_GetCount(t)-1 do
     local kind=kindAt(t,i)
@@ -148,16 +155,18 @@ local function capture(t,focus)
       assert(read("lfo.active")~=1 and read("acs.active")~=1,"External modulation")
       local value=string.format("%.12g",r.TrackFX_GetParamNormalized(t,i,p))
       if read("plink.active")==1 then
-        local output=portName(ports.glaze.out,read("plink.param"))
-        assert(read("plink.effect")==start and output and portName(ports[kind].input,p)
+        local source=read("plink.effect")
+        assert(source and source>=start and source<i,"External link")
+        local output=portName(ports[kindAt(t,source)].out,read("plink.param"))
+        assert(output and portName(ports[kind].input,p)
           and read("plink.offset")==0 and read("mod.baseline")==0,"External link")
-        value=value..":"..output..":"..assert(read("plink.scale"))
+        value=value..":"..(source-start+1)..output..":"..assert(read("plink.scale"))
       end
       fields[#fields+1]=value
     end
     data[#data+1]=table.concat(fields,",")
   end
-  assert(#data>1,"Add an effect after Glaze")
+  assert(#data>1,"Add an effect after the source")
   return table.concat(data,";")
 end
 -- ExtState holds data only. Decode and validate before touching the track.
@@ -166,16 +175,16 @@ local function decode(data)
   for line in data:gmatch("[^;]+") do
     local kind,on,values=line:match("^(%w+),([01]),(.+)$")
     local id=tostring(#graph.nodes+1)
-    assert(controls[kind] and (id=="1")== (kind=="glaze"),"Invalid rack module")
+    assert(controls[kind] and (id=="1" and ports[kind].out or id~="1" and kind~="glaze"),"Invalid rack module")
     local n=node(id,kind)
     n.enabled,n.values=on=="1",{}
     for field in values:gmatch("[^,]+") do
-      local raw,output,scale=field:match("^([^:]+):([ABCD]):([^:]+)$")
+      local raw,source,output,scale=field:match("^([^:]+):(%d*)(%a+):([^:]+)$")
       local value=tonumber(raw or field)
       assert(value and value>=0 and value<=1,"Invalid control")
       if output then
         local input=portName(ports[kind].input,#n.values)
-        graph.links[#graph.links+1]=wire("1",output,id,input,tonumber(scale))
+        graph.links[#graph.links+1]=wire(source=="" and "1" or source,output,id,input,tonumber(scale))
       end
       n.values[#n.values+1]=value
     end
@@ -277,6 +286,13 @@ local previous,first,focus,last=false,0,0,""
 -- Stage all fields before writing. A failed edit must not undo unrelated
 -- project changes or replace the whole track state.
 local function applyLink(t,fx,prefix,fields)
+  -- REAPER creates the modulation record lazily on first write.
+  if fields[1][1]=="mod.baseline" and
+     not r.TrackFX_GetNamedConfigParm(t,fx,prefix.."mod.baseline") and
+     not r.TrackFX_GetNamedConfigParm(t,fx,prefix.."plink.active") then
+    assert(r.TrackFX_SetNamedConfigParm(t,fx,prefix.."plink.active","0"),
+      "Cannot initialize link")
+  end
   local before={}
   for i,field in ipairs(fields) do
     local ok,v=r.TrackFX_GetNamedConfigParm(t,fx,prefix..field[1])
@@ -307,8 +323,9 @@ local function linkList(t,key,click,w,h)
     local kind=kindAt(t,i)
     local spec=ports[kind]
     if spec and spec.out then
-      for j=0,3 do
-        sources[#sources+1]={fx=i,param=j,name=(i+1).." Glaze "..string.char(65+j)}
+      for j=0,r.TrackFX_GetNumParams(t,i)-1 do
+        local port=portName(spec.out,j)
+        if port then sources[#sources+1]={fx=i,param=j,name=(i+1).." "..catalog[ids[kind]][1].." "..port} end
       end
     elseif spec then
       local inputs={}
@@ -324,7 +341,7 @@ local function linkList(t,key,click,w,h)
   label(26,118,"SOURCE",3,4)
   label(192,118,"DESTINATION",3,4)
   label(w-198,118,"DEPTH",3,4)
-  if #rows==0 then label(26,162,"Add Glaze followed by Sift or Ripple in Studio.",1,4) end
+  if #rows==0 then label(26,162,"Add Drift or Glaze followed by Sift or Ripple in Studio.",1,4) end
   local n=math.floor((h-190)/42)
   local step=key==106 and 1 or key==107 and -1 or 0
   if g.mouse_wheel~=0 then step=g.mouse_wheel>0 and -1 or 1; g.mouse_wheel=0 end
@@ -354,7 +371,7 @@ local function linkList(t,key,click,w,h)
     local locked=(active and (src==0 or depth<0 or depth>1))
       or get("lfo.active")==1 or get("acs.active")==1
     if locked then src=0 end
-    local title=locked and "External" or src>0 and sources[src].name or row.count>0 and "+ Source" or "No Glaze"
+    local title=locked and "External" or src>0 and sources[src].name or row.count>0 and "+ Source" or "No source"
     label(26,y+10,title,1,src>0 and 5 or 4)
     label(192,y+10,row.name,1,3,w-407)
     if src>0 then
@@ -426,7 +443,7 @@ local function frame()
 
   hot=hit(269,11,148,33)
   box(269,11,148,33,hot and 7 or 2)
-  label(282,19,editing and "Back to Studio   L" or "Macro links   L",3,5)
+  label(282,19,editing and "Back to Studio   L" or "Mod links   L",3,5)
   if key==108 or hot and click then editing=not editing end
   if editing and t then
     linkList(t,key,click,w,h)
@@ -505,7 +522,7 @@ local function frame()
   else label(18,h-27,"J / K   Select      Enter   Open      B   Bypass      T   Theme      Esc   Close",3,4) end
   g.update(); r.defer(frame)
 end
-g.init("Petit Fours Studio",720,668)
+g.init("Petit Fours Studio",720,720)
 g.setfont(1,"Arial",17)
 g.setfont(2,"Arial",23,98)
 g.setfont(3,"Arial",13)
