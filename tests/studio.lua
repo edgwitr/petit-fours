@@ -212,3 +212,19 @@ tick("w")
 assert(opened=="JS: petit-fours/swirl.jsfx")
 tick("m")
 assert(opened=="JS: petit-fours/chime.jsfx")
+
+-- Third-party files with matching names must never become link targets.
+local function probe(source,dest)
+  chain={{name=source,on=true},{name=dest,on=true}}
+  selected=0; tick()
+  selected=1; tick()
+  writes=0
+  tick("a")
+  return writes
+end
+tick("l")
+assert(probe("other/glaze.jsfx","petit-fours/sift.jsfx")==0)
+assert(probe("petit-fours/glaze.jsfx","other/sift.jsfx")==0)
+assert(probe("petit-fours/glaze.jsfx","not-petit-fours/sift.jsfx")==0)
+assert(probe("petit-fours/glaze.jsfx","petit-fours/sift.jsfx")>0)
+print("Module namespace OK")

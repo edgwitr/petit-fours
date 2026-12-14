@@ -6,10 +6,12 @@ REAPER 用のシンセ、エフェクト、マクロ全16種。共通パネル�
 | --- | --- |
 | [Studio](Actions/README.md#studio) | 音源とエフェクトを選び、トラックの FX チェーンを操作する統合パネル |
 | [Themes](Themes/README.md) | REAPER 7 本体の Chocolat と Whipped Cream |
-| [Actions](Actions/README.md) | 6 色のトラック配色と 4 つの編集操作 |
+| [Actions](Actions/README.md) | Flavours による 6 色のトラック配色 |
 | [Effects](Effects/README.md) | JSFX の共通ライブラリと実装例 |
 
 本体テーマ、アクション、音源とエフェクトは個別に導入できる。
+各 JSFX は必要な共通部品と一緒に単体で使える。Studio は組み合わせと接続を担当し、
+閉じた後も REAPER が処理を続ける。キー割り当てや個人の編集操作は利用者側で管理する。
 
 ## Mint を弾く
 

@@ -7,3 +7,6 @@
 # Local REAPER assets
 *.ReaperThemeZip
 __pycache__/
+
+# Temporary GUI test fixture
+/Effects/mint-gui-check.jsfx

@@ -204,7 +204,9 @@ local function linkList(t,key,click,w,h)
   local sources,rows={},{}
   for i=0,r.TrackFX_GetCount(t)-1 do
     local _,ident=r.TrackFX_GetNamedConfigParm(t,i,"fx_ident")
-    local kind=(ident or ""):lower():match("([%w_]+)%.jsfx")
+    -- An unrelated JSFX may have the same filename but different sliders.
+    local path=(ident or ""):lower():gsub("\\","/"):gsub("^js:%s*","")
+    local kind=("/"..path):match("/petit%-fours/([%w_]+)%.jsfx$")
     local spec=ports[kind]
     if spec and spec.out then
       for j=0,3 do

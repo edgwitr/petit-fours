@@ -1,9 +1,0 @@
-GetSetProjectGrid(0, 0, division, mode, amount);
-division > 0 ? (
-  power = log(division) / log(2);
-  straight = 2 ^ floor(power + 0.5);
-  triplet = 2 ^ ceil(power) * 2 / 3;
-  abs(division - straight) < 0.000001 ? division *= 2/3 :
-    abs(division - triplet) < 0.000001 ? division *= 3/2;
-  GetSetProjectGrid(0, 1, division, mode, amount);
-);
