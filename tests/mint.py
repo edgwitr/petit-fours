@@ -186,6 +186,8 @@ def mosaic_demo():
     import math
     depths, via = [0]*220, [0]*140
     depths[166],depths[167] = -26,26
+    # Macro 5 also gates both oscillators on positive Step D accents.
+    depths[179],via[99] = -100,13
     depths[190],depths[201],depths[215] = 44,12,35
     def module(kind,a=0,b=0,op=0,points=()):
         return [kind,a,b,op]+list(points)+[0]*(64-len(points))
@@ -221,6 +223,13 @@ def read_states(text):
     for chunk in re.findall(r'<JS_SER(.*?)>',text,re.S):
         buf = base64.b64decode(chunk)
         yield list(struct.unpack(f'<{len(buf)//4}f',buf))
+
+# Macro 5 is source 13. Check the two indirect links in the shipped patch.
+mosaic_state, = read_states(mosaic.read_text())
+payload = mosaic_state[1:]
+assert payload[17*10+9] == -100 and payload[220+9*10+9] == 13
+assert payload[404+5*68:404+5*68+4] == [4,20,13,0] and payload[215] == 35
+assert max(payload[404+68+4:404+68+12]) == 1
 
 def migrate(v):
     if v[0]==5:

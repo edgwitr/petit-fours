@@ -450,10 +450,19 @@ function mint_depth(j,x,y) local(cell,v,hot,delta) (
   ui_box(x+min(0,v*0.36),y+20,max(1,abs(v)*0.36),2);
 );
 // Derive labels from the actual links, including after project recall.
-function mint_macro_label(i,n) local(base,j) (
+function mint_macro_label(i,n) local(base,j,q) (
   base=grid+80+i*10;
   sprintf(#mint_macro,"Macro %d",i+1);
   !n ? (
+    j=0;
+    loop(6,
+      q=mods+68*j;
+      (q[0]==4 && (q[1]==9+i || q[2]==9+i)) || (q[0]==1 && q[1]==9+i) ? (
+        mint_module_name(j);
+        sprintf(#mint_macro,"%d %s",i+1,#mod_name);
+      );
+      j+=1;
+    );
     j=0;
     loop(140,
       via[j]==9+i ? sprintf(#mint_macro,"%d Depth",i+1);
@@ -603,6 +612,31 @@ function mint_rack() local(i,x,hot,j,p,y,prev,r,delta,newrate,remove,q,v) (
   );
 );
 
+function mint_macro_links(i) local(j,q,k) (
+  strcpy(#link_hint,"");
+  j=0;
+  loop(6,
+    q=mods+j*68;
+    (q[0]==4 && (q[1]==9+i || q[2]==9+i)) || (q[0]==1 && q[1]==9+i) ? (
+      mint_module_name(j);
+      sprintf(#link_hint,"Input to %s",#mod_name);
+    );
+    j+=1;
+  );
+  j=0;
+  loop(140,
+    via[j]==9+i && strlen(#link_hint)<34 ? (
+      k=floor(j/10);
+      k<8 ? mint_source_label(k+1) : (mint_module_name(k-8); strcpy(#mint_label,#mod_name););
+      strcpy(#link_src,#mint_label);
+      mint_target_label(j%10);
+      strlen(#link_hint) ? strcat(#link_hint,"   /   ");
+      sprintf(#link_item,"%s > %s depth",#link_src,#mint_label);
+      strcat(#link_hint,#link_item);
+    );
+    j+=1;
+  );
+);
 function mint_grid() local(i,x,row,hot,j,n) (
   ui_page==3 ? mint_rack();
   ui_page!=3 || rates[ui_selected-16]!=0 ? (
@@ -611,7 +645,10 @@ function mint_grid() local(i,x,row,hot,j,n) (
     ui_arm || hot ? ui_orange() : ui_color();
     ui_text(448,575,ui_arm ? "Cancel" : "Assign",3,1);
     ui_dim();
-    ui_text(684,575,ui_arm ? "Click a lit knob to toggle a route" : "Drag depth up / down    •    Double-click to clear",1,1);
+    strcpy(#link_hint,"");
+    ui_page==2 ? mint_macro_links(ui_selected-8);
+    !ui_arm && strlen(#link_hint) ? ui_text(684,575,#link_hint,1,1)
+      : ui_text(684,575,ui_arm ? "Click a lit knob to toggle a route" : "Drag depth up / down    •    Double-click to clear",1,1);
     ui_page!=3 ? (
       i=0;
       loop(8,
