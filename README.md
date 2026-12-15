@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール全36種。共通パネルと Init を除く177種類の FACTORY プリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール全36種。共通パネルと Init を除く181種類の FACTORY プリセットを収録。
 
 | 入口 | 内容 |
 | --- | --- |
@@ -19,7 +19,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール全36種。共�
 | 系譜 | 現在の製品 | 音作りの出発点 |
 | --- | --- | --- |
 | 植物のシンセ | Sprout、Mint、Bloom | それぞれの楽器に備わった発振器や変調機能で音色を作る |
-| お菓子の詰め合わせ | Assort | レーンにモジュールを並べ、信号の流れと変調を組み立てる |
+| お菓子の詰め合わせ | Assort、Charlotte Preview | レーンにモジュールを並べ、信号の流れと変調を組み立てる |
 
 今後、Assort の FX ラックにジェネレーターレーンを組み合わせるシンセは、
 Assort 系の新しい楽器として設計する。単体の Assort は引き続きステレオ FX として使えるようにする。
@@ -101,6 +101,28 @@ Position の設定値から 100% に向かう。全域を試すには Position �
 両方とも 8 音ポリの MIDI 音源。前段のステレオ音声に自分の音を加え、MIDI も次段へ渡す。
 ADSR と Level はその層だけに効く。重ねるほどピークが上がるので各 Level を下げて調整する。
 共通のフィルターをかける場合は両方の後に Sift を置く。
+
+## Mint を弾く
+
+[Mint Sorbet](Examples/MintSorbet.RPP) は 128 BPM の 4 小節。Sugar Sky のリード、
+Lime Fizz のパルス波の和音、Velvet Bass の低音、Ice Halo の分散和音を重ねた。
+[Mint Garden](Examples/MintGarden.RPP) では Pad、Pluck、Bass の組み合わせを試せる。
+
+**MAIN** では 8 音ポリの各音に OSC A と B を重ねる。Voices を 2〜5 にすると
+Detune で音程差、Width で左右の広がりを調整できる。Pulse のときだけ Pulse width が現れる。
+Sub は鍵盤の 1 オクターブ下の正弦波。Drive はフィルターの手前にあり、
+音をまとめた後に Ripple のコーラス、Popcorn のテンポ同期ディレイの順に通る。
+
+**MODULATION** の縦が変調元、横が変調先。たとえば Lime Fizz で LFO A 行の A PW 列を
+上下にドラッグするとパルス幅の揺れが変わる。Shift で微調整、ダブルクリックか右クリックでゼロに戻る。
+A/B st は音程、Wid はユニゾンの幅。Random は打鍵ごとに変わる。
+
+両画面の下にある 4 本のマクロは REAPER からも操作できる。FACTORY の 34 音色にはすべて割り当て済み。
+Tone は明るさ、Blend は A/B の混ざり方、Width は広がりを調整する。
+Motion は専用の「4 Motion x B」行に設定した変調の深さを変える。通常の LFO B 行は独立して動く。
+Init では全マスが空になる。音色を選び直すとマクロは 0 に戻り、変調表も置き換わる。
+
+旧 Mint のラックを使ったデモは Charlotte に移した。旧形式のプロジェクトを新 Mint に直接読み込む機能はない。
 
 ## Charlotte Preview を弾く
 
@@ -333,6 +355,7 @@ FX ブラウザを更新し、Petit Fours で検索する。
 | Crumb | Dust, Pocket Radio, Arcade, Broken Clock |
 | Mousse | Drum Booth, Velvet Room, Silver Plate, Long Chapel, Midnight Send |
 | Twist | Slow Orbit, Funk Keys, Low Tide, Laser Sweep |
+| Mint | [30 音色の再調整版と新作 4 音色](#mint-を弾く) |
 | Charlotte | [6 種類 × 5 音色](#音色ガイド) |
 | Turntable | Slow Drift, Eighth Pulse, Hard Switch, Soft Shuffle |
 | Ripple | Silk Doubler, Sea Glass, Worn Cassette, Deep Water |

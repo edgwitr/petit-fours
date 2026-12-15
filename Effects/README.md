@@ -75,6 +75,18 @@ init は先頭アドレスから 10 × ceil(0.16 × srate) スロットを初期
 set はプリディレイ (0〜150 ms)、残響時間 (0.2〜12 秒)、減衰周波数 (Hz)、Mix (%) の順。
 複数の残響を使用するときはインスタンス名と領域の両方を分ける。
 
+## Mint の変調と保存形式
+
+mint-bank は preset の後に読み込む。スライダー 1〜39 は音色、40〜43 は演奏用マクロ、44 はテーマ。
+保存形式はバージョン 6 と pf_midi_end() から始まる 12 行 × 16 列の符号付き深さ。
+先頭 8 行は変調元、次の 3 行はマクロの加算分、最後は LFO B と Motion の積。
+pf_matrix_compile でブロックごとに加算分と有効な経路を分ける。
+osc の pf_unison と pf_pwm、delay の pf_chorus と pf_echo を使用する。
+
+`python3 tests/mint.py --demo` でデモ 2 本を再生成する。
+`python3 tests/mint_gui.py` が出力する RPP を別タブで開き、停止中に GUI 14/14 を確認する。
+テスト用タブを閉じてから `python3 tests/mint_gui.py --clean` で一時 FX を削除する。
+
 ## Charlotte の変調と保存形式
 
 保存形式は v5 のみ。先頭の形式番号に続けてメモリ 131584 から 812 個の値を保存する。

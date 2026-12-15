@@ -78,7 +78,7 @@ ui_factory(540);
 
 ui_panel(14,49,512,101);
 ui_caption(26,68,"ECHOES");
-sprintf(#ui_time,"%.1f ms",1000*target/srate);
+sprintf(#ui_time,"%.1f ms",1000*echo.b/srate);
 ui_ink(); ui_text(72,101,#ui_time,1,1);
 sprintf(#ui_bpm,"%.1f BPM",tempo); ui_text(72,125,#ui_bpm,3,1);
 ui_color(); ui_text(140,78,"L",3,1);

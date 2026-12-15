@@ -8,7 +8,7 @@ local function register(item,role,count,spec)
   roles[item[3]],controls[item[3]],ports[item[3]]=role,count,spec
 end
 register({"Sprout","Poly synth","sprout","1"},"instrument",nil,{})
-register({"Mint","Modular synth","mint","2"},"instrument",nil,{})
+register({"Mint","Stereo synth","mint","2"},"instrument",nil,{})
 register({"Sugar","Oscillator layer","sugar","y"},"layer",7,{input={sustain=4}})
 register({"Dust","Noise layer","dust","i"},"layer",7,{input={sustain=4}})
 register({"Crumb","Bitcrusher","crumb","3"},"fx",3,{input={bits=0,mix=2}})
