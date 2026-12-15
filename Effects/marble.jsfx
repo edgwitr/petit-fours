@@ -25,7 +25,7 @@ out_pin:Right
 
 @init
 pf_layer_init(slider7);
-bank=131584; pf_table_build(bank);
+bank=pf_reserve(pf_table_cells()); pf_table_build(bank);
 position=slider1*0.01;
 control=2^(slider2/12);
 
@@ -35,18 +35,8 @@ target=2^(slider2/12);
 
 @sample
 control+=layer_slew*(target-control);
-pf_layer_begin();
 position+=layer_slew*(slider1*0.01-position);
-p=layer=latest=0; display_pos=position;
-loop(voices,
-  p[0] ? (
-    pos=position+(1-position)*wheel_smooth[p[2]];
-    p[3]>latest ? (latest=p[3]; display_pos=pos;);
-    layer+=pf_table_tick(p+6,bank,p[12]*control*2^(bends[p[2]]/6),pos)*pf_layer_envelope(p);
-  );
-  p+=stride;
-);
-layer*=layer_gain;
+layer=pf_layer_sample(2,0,control,bank,position);
 spl0+=layer;
 spl1+=layer;
 
@@ -64,15 +54,11 @@ ui_dim(); ui_line(150,109,630,109);
 ui_color();
 i=0; last=109;
 loop(240,
-  y=109-33*pf_table_read(bank,(i+1)/240,display_pos);
+  y=109-33*pf_table_read(bank,(i+1)/240,layer_display);
   ui_line(150+2*i,last,152+2*i,y);
   last=y; i+=1;
 );
 ui_caption(150,64,"SINE          /          REED          /          HOLLOW          /          GLASS");
 ui_panel(14,174,632,122);
 ui_knob(2,70,234,"Tune","%.0f st",-24,24,1,0,0);
-ui_knob(3,174,234,"Attack","%.0f ms",1,1500,1,8,1);
-ui_knob(4,278,234,"Decay","%.0f ms",5,2000,1,150,1);
-ui_knob(5,382,234,"Sustain","%.0f %%",0,100,1,70,0);
-ui_knob(6,486,234,"Release","%.0f ms",5,3000,1,240,1);
-ui_knob(7,590,234,"Level","%.0f dB",-60,-6,1,-20,0);
+ui_layer_controls(234,8,150,70,240,-20);

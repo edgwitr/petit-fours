@@ -166,3 +166,12 @@ function ui_factory(width) local(x,hot) (
     ui_click=0;
   );
 );
+
+// Layer sliders 3..7. Each instrument supplies its own reset values.
+function ui_layer_controls(y,a,d,s,r,db) (
+  ui_knob(3,174,y,"Attack","%.0f ms",1,1500,1,a,1);
+  ui_knob(4,278,y,"Decay","%.0f ms",5,2000,1,d,1);
+  ui_knob(5,382,y,"Sustain","%.0f %%",0,100,1,s,0);
+  ui_knob(6,486,y,"Release","%.0f ms",5,3000,1,r,1);
+  ui_knob(7,590,y,"Level","%.0f dB",-60,-6,1,db,0);
+);

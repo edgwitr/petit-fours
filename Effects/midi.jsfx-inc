@@ -1,9 +1,18 @@
 // Import voice first. Slots 256..335: per-channel controls; 512..131583: up to 32768 events.
 @init
+// Pure address calculation: @serialize may run before @init.
+function pf_midi_end() ( 512 + 32768*4; );
+// Fixed layouts only. Reserve in @init after pf_midi_init, never in @sample.
+function pf_reserve(cells) local(start) (
+  start=pf_next_cell;
+  pf_next_cell+=cells;
+  start;
+);
+function pf_pitch(p) ( p[12]*2^(bends[p[2]]/6); );
 function pf_midi_init(count,slots,random_slot) (
   voices=count; stride=slots; pf_random_slot=random_slot;
   bends=256; pedals=280; wheel=304; wheel_smooth=320;
-  events=512; age=0; base_hz=440/srate;
+  events=512; event_limit=pf_next_cell=pf_midi_end(); age=0; base_hz=440/srate;
   memset(0,0,events);
 );
 function pf_midi_event(status, d1, d2) local(ch, kind) (
@@ -26,7 +35,7 @@ function pf_midi_block() local(offset,status,d1,d2) (
   read_at = write_at = events;
   while(midirecv(offset,status,d1,d2)) (
     midisend(offset,status,d1,d2);
-    write_at < 131584 ? (
+    write_at < event_limit ? (
       write_at[0] = offset; write_at[1] = status;
       write_at[2] = d1; write_at[3] = d2;
       write_at += 4;

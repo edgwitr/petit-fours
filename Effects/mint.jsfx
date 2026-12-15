@@ -71,16 +71,16 @@ phase_a = phase_b = 0;
 // 0..255 voices; 256..335 channel state; 344..379 route scratch;
 // 384..393 live values for the display; 512 onward MIDI queue.
 // Keep patch memory beyond the MIDI queue, even across @init.
-grid=131584; via=grid+220; shapes=via+140;
-rates=shapes+8; synced=rates+6;
+grid=pf_reserve(220); via=pf_reserve(140); shapes=pf_reserve(8);
+rates=pf_reserve(6); synced=pf_reserve(6);
 phases=400; active_slots=406; rack_steps=412;
-env_params=synced+6;
-mods=env_params+24; bias=mods+408; routes=bias+10;
+env_params=pf_reserve(24);
+mods=pf_reserve(408); bias=pf_reserve(10); routes=pf_reserve(560);
 // Reserve 140 compiled routes of four cells, then six coefficient sets.
-env_coeff=routes+560; env_states=env_coeff+30;
+env_coeff=pf_reserve(30); env_states=pf_reserve(144);
 memset(env_states,0,144);
-clocked=env_states+144; proc_order=clocked+12; held_values=proc_order+6;
-audio_order=held_values+96; audio_states=audio_order+6; stereo=audio_states+240;
+clocked=pf_reserve(12); proc_order=pf_reserve(6); held_values=pf_reserve(96);
+audio_order=pf_reserve(6); audio_states=pf_reserve(240); stereo=pf_reserve(2);
 memset(audio_states,0,240); audio_edit=0;
 memset(clocked,0,114); paint=0;
 env_edit=rate_edit=ui_arm=ui_active=edit_cell=ui_pick=ui_prev=ui_candidate=0;
@@ -772,15 +772,15 @@ function mint_grid() local(i,x,row,hot,j,n) (
 file_avail(0)<0 ? (
   fmt_version=5;
   file_var(0,fmt_version);
-  file_mem(0,131584,812);
+  file_mem(0,pf_midi_end(),812);
 ) : (
-  memset(131584,0,812);
+  memset(pf_midi_end(),0,812);
   rack_recalled=1;
   file_avail(0)>0 ? (
     fmt_version=0;
     file_var(0,fmt_version);
     fmt_version==5 ? (
-      file_mem(0,131584,812)!=812 ? memset(131584,0,812);
+      file_mem(0,pf_midi_end(),812)!=812 ? memset(pf_midi_end(),0,812);
     );
   );
 );
@@ -850,7 +850,7 @@ loop(voices,
       j+=1;
     );
     p[3]>display_age ? (display_age=p[3]; memcpy(live,state,10););
-    fundamental=p[12]*2^(bends[p[2]]/6);
+    fundamental=pf_pitch(p);
     va=pf_stack(p+6,slider1,fundamental*2^(state[2]/12),slider5,ratio_a)*state[4];
     vb=pf_stack(p+15,slider7,fundamental*2^(state[3]/12),slider11,ratio_b)*state[5];
     vn=state[8]>0 ? pf_noise()*state[8] : 0;

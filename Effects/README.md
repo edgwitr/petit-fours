@@ -10,7 +10,7 @@
 | osc → generator | 発振器間の位相変調、リング変調、ステレオ加算。Mint Pollen で使用 |
 | env / lfo | ADSR と周期変調。各ボイスのエンベロープと共通の位相を分ける |
 | wavetable | pf_table_build(base) で 8208 セルに 4 波形 × 4 帯域を生成。pf_table_tick(state,base,step,pos) でボイスごとの位相を進めて補間する |
-| generator → layer | Sugar、Dust、Marble の共通発音処理。ボイスの 6〜7 番を発振位相またはノイズのフィルター状態に使用 |
+| generator / wavetable → layer | Sugar、Dust、Marble の共通発音処理。ボイスの 6〜7 番を発振位相またはノイズのフィルター状態に使用 |
 | voice → midi | 1 音源につき 1 プール。下記のメモリ配置を共用する |
 | lfo → rack | C〜H の固定 ID、周期計算、位相、関連接続の解除。使用中の LFO だけを毎サンプル進める |
 | mod / matrix | 個別の深さの平滑化と、複数ルートの加算。matrix は順に変調元番号、変調先番号、深さ (%) を読む |
@@ -41,7 +41,13 @@ pf_midi_sample(slew);
 初期化の引数は発音数、ボイス幅、ノートごとの乱数スロット（0 で無効）。
 ボイス幅は最低 14、発音数 × 幅は 256 以下にする。先頭 256 スロットを音源用に使い、
 256〜335 はチャンネル状態、336〜511 は作業用、512〜131583 は MIDI キュー。
-MIDI はそのまま次段へ渡す。他の大きなバッファを併用する場合は 131584 以降に置く。
+MIDI はそのまま次段へ渡す。追加バッファは @init で pf_midi_init の後に pf_reserve(セル数) で順に確保する。
+固定長の正整数を指定し、合計がローカルメモリに収まることを呼び出し側で確認する。
+確保時に内容は消去しない。Mint は @init より先に @serialize が呼ばれても復元できるよう、
+最初の 812 セルを音色専用にし、その先頭を pf_midi_end() で求める。
+
+Sugar、Dust、Marble は pf_layer_sample の第 1 引数で発振器 (0)、ノイズ (1)、テーブル (2) を選ぶ。
+ui_layer_controls(y,a,d,s,r,db) は slider3〜7 のノブを描画する。各初期値は slider 宣言に合わせる。
 
 ## ステレオ残響
 

@@ -1,4 +1,4 @@
-// Shared MIDI layers. Import math, osc, generator, env, voice, midi first.
+// Shared MIDI layers. Import math, osc, generator, env, voice, midi, wavetable first.
 // Slots 6..7 belong to each voice. No input audio passes through the envelope.
 @init
 function pf_layer_init(db) (
@@ -19,18 +19,23 @@ function pf_layer_envelope(p) (
   p[5]=pf_env_tick(p,p[5],layer_attack,layer_decay,layer_hold,layer_release);
   p[5]*p[4];
 );
-function pf_layer_begin() (
+// source: 0 oscillator, 1 noise, 2 wavetable. Only the table uses bank and pos.
+function pf_layer_sample(source,kind,control,bank,pos)
+local(p,y,v,latest,u,step) (
   pf_midi_sample(layer_slew);
   layer_gain+=layer_slew*(layer_target-layer_gain);
-);
-function pf_layer_sample(is_noise,kind,control)
-local(p,y,v) (
-  pf_layer_begin();
-  p=y=0;
+  p=y=latest=0;
+  layer_display=pos;
   loop(voices,
     p[0] ? (
-      v=is_noise ? pf_noise_tick(p+6,kind,control)
-                 : pf_generator_tick(p+6,kind,p[12]*control*2^(bends[p[2]]/6),0,0);
+      source==1 ? v=pf_noise_tick(p+6,kind,control) : (
+        step=pf_pitch(p)*control;
+        source==2 ? (
+          u=pos+(1-pos)*wheel_smooth[p[2]];
+          p[3]>latest ? (latest=p[3]; layer_display=u;);
+          v=pf_table_tick(p+6,bank,step,u);
+        ) : v=pf_generator_tick(p+6,kind,step,0,0);
+      );
       y+=v*pf_layer_envelope(p);
     );
     p+=stride;

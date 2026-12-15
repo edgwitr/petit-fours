@@ -14,6 +14,7 @@ import generator.jsfx-inc
 import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
+import wavetable.jsfx-inc
 import layer.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
@@ -32,7 +33,7 @@ target=pf_lowpass(min(0.45*srate,slider2));
 
 @sample
 control+=layer_slew*(target-control);
-layer=pf_layer_sample(1,slider1,control);
+layer=pf_layer_sample(1,slider1,control,0,0);
 spl0+=layer;
 spl1+=layer;
 
@@ -50,8 +51,4 @@ ui_choice(1,1,2,228,59,198,"White");
 ui_choice(1,2,2,430,59,198,"Air");
 ui_panel(14,106,632,122);
 ui_knob(2,70,166,"Tone","%.0f Hz",100,16000,1,3800,1);
-ui_knob(3,174,166,"Attack","%.0f ms",1,1500,1,2,1);
-ui_knob(4,278,166,"Decay","%.0f ms",5,2000,1,90,1);
-ui_knob(5,382,166,"Sustain","%.0f %%",0,100,1,0,0);
-ui_knob(6,486,166,"Release","%.0f ms",5,3000,1,110,1);
-ui_knob(7,590,166,"Level","%.0f dB",-60,-6,1,-27,0);
+ui_layer_controls(166,2,90,0,110,-27);

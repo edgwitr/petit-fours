@@ -16,10 +16,14 @@ assert [int(r[0]) for r in params] == list(range(1,49))
 assert "slider40:0<0,1,1{Chocolat,Whipped Cream}>-Theme" in s
 for i in range(1,9):
     assert f"slider{40+i}:0<0,100,0.1>-Macro {i}" in s
-assert "grid=131584;" in s
-assert "write_at < 131584" in (fx/'midi.jsfx-inc').read_text()
-assert 'file_mem(0,131584,812)' in s
-assert 'fmt_version==5' in s and 'file_mem(0,131584,812)!=812' in s
+midi = (fx/'midi.jsfx-inc').read_text()
+assert 'event_limit=pf_next_cell=pf_midi_end()' in midi and 'write_at < event_limit' in midi
+layout = re.findall(r'(\w+)=pf_reserve\((\d+)\)',s)
+assert [k for k,n in layout[:7]] == ['grid','via','shapes','rates','synced','env_params','mods']
+assert sum(int(n) for k,n in layout[:7]) == 812 and layout[7][0]=='bias'
+assert 512+32768*4+sum(int(n) for k,n in layout) <= 8388608
+assert s.count('file_mem(0,pf_midi_end(),812)') == 2
+assert 'fmt_version==5' in s and 'file_mem(0,pf_midi_end(),812)!=812' in s
 patches = {}
 maps = {}
 def performance(name, body, values):

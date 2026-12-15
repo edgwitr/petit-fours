@@ -14,6 +14,7 @@ import generator.jsfx-inc
 import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
+import wavetable.jsfx-inc
 import layer.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
@@ -32,7 +33,7 @@ target=2^(slider2/12);
 
 @sample
 control+=layer_slew*(target-control);
-layer=pf_layer_sample(0,slider1+1,control);
+layer=pf_layer_sample(0,slider1+1,control,0,0);
 spl0+=layer;
 spl1+=layer;
 
@@ -51,8 +52,4 @@ ui_choice(1,2,0,330,59,148,"Saw");
 ui_choice(1,3,0,482,59,148,"Pulse");
 ui_panel(14,106,632,122);
 ui_knob(2,70,166,"Tune","%.0f st",-24,24,1,0,0);
-ui_knob(3,174,166,"Attack","%.0f ms",1,1500,1,8,1);
-ui_knob(4,278,166,"Decay","%.0f ms",5,2000,1,150,1);
-ui_knob(5,382,166,"Sustain","%.0f %%",0,100,1,70,0);
-ui_knob(6,486,166,"Release","%.0f ms",5,3000,1,240,1);
-ui_knob(7,590,166,"Level","%.0f dB",-60,-6,1,-20,0);
+ui_layer_controls(166,8,150,70,240,-20);

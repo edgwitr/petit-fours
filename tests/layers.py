@@ -84,3 +84,12 @@ glass_demo=root/'Examples/Marble.RPP'
 if '--demo' in sys.argv: glass_demo.write_text(glass)
 assert glass_demo.read_text()==glass
 print('Marble wheel sweep OK')
+
+for source,name in enumerate(('sugar','dust','marble')):
+    code=(Path(__file__).resolve().parents[1]/'Effects'/f'{name}.jsfx').read_text()
+    defaults=re.findall(r'^slider[3-7]:([^<]+)',code,re.M)
+    row=re.search(r'ui_layer_controls\(([^)]+)\)',code)[1].split(',')
+    assert row[1:]==defaults and len(defaults)==5, name
+    assert f'pf_layer_sample({source},' in code and 'loop(voices' not in code
+assert 'bank=pf_reserve(pf_table_cells())' in code
+print('Layer sources and reset values OK')

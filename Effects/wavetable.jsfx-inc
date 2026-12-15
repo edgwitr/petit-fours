@@ -1,6 +1,7 @@
 // Four frames, four harmonic limits (8, 4, 2, 1), 512 samples + wrap.
 // Reserve 8208 cells. Build once, share across all voices.
 @init
+function pf_table_cells() ( 4*4*513; );
 function pf_table_build(base) local(n,i,t,a,b,c,d,j) (
   n=8;
   loop(4,
