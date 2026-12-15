@@ -1,0 +1,229 @@
+"""Build a temporary REAPER fixture. Replay logical input at the JSFX
+boundary only, then monitor real mouse input and display what JSFX receives.
+Menu results are simulated throughout. No system mouse events. Run with --clean after closing the test project.
+"""
+from pathlib import Path
+import re
+import sys
+import tempfile
+
+root = Path(__file__).resolve().parents[1]
+fx = root / 'Effects'
+fixture = fx / 'charlotte-gui-check.jsfx'
+if '--clean' in sys.argv:
+    if fixture.exists() and fixture.read_text().startswith('desc:Charlotte GUI check\n'):
+        fixture.unlink()
+    sys.exit()
+
+frames = []
+def click(x,y,test='',menu=0,button=1,dy=0):
+    frames.append((x,y,button,menu,''))
+    if dy:
+        frames.append((x,y+dy,button,0,''))
+    frames.append((x,y+dy,0,0,test))
+
+click(164,575,'ui_page==1')
+click(261,575,'ui_page==2')
+click(357,575,'ui_page==3')
+click(234,658,'rates[1]==1 && ui_selected==17')
+click(209,681,'rates[1]==2',dy=-40)
+click(273,681,'synced[1]==1')
+click(234,659,'shapes[3]==4',menu=5)
+click(448,575,'ui_arm')
+click(622,146,'grid[170]==25 && !ui_arm && slider13==2400')
+click(63,734,'grid[170]==45',dy=-20)
+click(63,778,'via[90]==19',menu=20) # C, D, E
+click(276,606,'rates[1]==2 && grid[170]==45',menu=2)
+click(276,606,'!rates[1] && !synced[1] && !shapes[3] && !grid[170] && !via[90]',menu=1)
+click(234,658,'rates[1]==1 && !grid[170]')
+click(209,681,'rates[1]==4',dy=-80)
+click(209,681)
+click(209,681,'rates[1]==1')
+click(448,575,'ui_arm')
+click(727,146,'grid[171]==25')
+click(149,734,'!grid[171]',button=2)
+click(420,606,'!rates[2] && !grid[160] && !via[80] && grid[216]==45 && grid[217]==-45',menu=1)
+click(234,630,'ui_selected==17')
+click(448,575,'ui_arm')
+click(727,146,'grid[171]==25 && rates[1]==1')
+click(149,778,'via[91]==13',menu=6)
+click(273,681,'synced[1]==1')
+click(209,681,'rates[1]==2',dy=-40)
+click(234,659,'shapes[3]==1',menu=2)
+
+click(378,682,'rates[2]==-1 && ui_selected==18 && env_params[8]==100')
+click(330,681,'env_params[8]==200',dy=-25)
+click(362,681,'env_params[9]==700',dy=-25)
+click(394,681,'env_params[10]==40',dy=20)
+click(426,681,'env_params[11]==900',dy=-25)
+click(330,681)
+click(330,681,'env_params[8]==100')
+click(426,681,'env_params[11]==450',button=2)
+click(448,575,'ui_arm')
+click(622,146,'grid[180]==25 && slider13==2400')
+click(234,630,'ui_selected==17')
+click(149,778,'via[91]==19',menu=20)
+click(420,606,'!rates[2] && !grid[171] && !via[91] && !env_params[8]',menu=1)
+click(378,682,'rates[2]==-1 && !grid[180]')
+click(448,575,'ui_arm')
+click(622,146,'grid[180]==25')
+click(330,681,'env_params[8]==400',dy=-50)
+
+# Keep C/D/E, fill F and G, replace H, then exercise a processor chain.
+click(522,630,'mods[204]==2 && mods[207]==8',menu=2)
+click(81,480,'mods[207]==16',menu=16)
+click(170,468,'mods[208]==0.5')
+click(170,468,'mods[208]==0',button=2)
+click(81,530,'mods[209]==0')
+click(170,444,'mods[208]==1')
+click(666,630,'mods[272]==3',menu=3)
+click(81,530,'mods[292]==0')
+click(155,516,'mods[276]==-0.5')
+click(852,606,'!rates[5]',menu=1)
+click(810,630,'mods[340]==1 && mods[341]==0',menu=1)
+click(810,658,'mods[341]==21',menu=22)
+click(708,606,'mods[341]==-1 && !rates[4]',menu=1)
+click(666,630,'mods[272]==4',menu=4)
+click(666,632,'mods[273]==20',menu=21)
+click(666,657,'mods[275]==5',menu=6)
+click(666,682,'mods[274]==19',menu=20)
+click(810,658,'mods[341]==21',menu=22)
+click(448,575,'ui_arm')
+click(622,146,'grid[210]==25')
+click(90,606,'rates[0]==1',menu=2)
+click(132,606,'!rates[0]',menu=1)
+click(90,630,'mods[0]==3',menu=3)
+click(171,468,'mods[5]==0.5')
+
+click(852,606,'!rates[5]',menu=1)
+click(810,630,'mods[340]==5 && mods[346]==35',menu=5)
+click(810,658,'mods[344]==3',menu=3)
+click(63,764,'mods[345]==12',dy=-12)
+click(166,764,'mods[341]==20',menu=21)
+click(269,764,'mods[348]==7',dy=5)
+click(351,764,'mods[346]==60',dy=-25)
+click(454,764,'mods[342]==13',menu=14)
+click(557,764,'mods[349]==-25',dy=75)
+click(639,764,'mods[347]==-30',dy=30)
+click(742,764,'mods[343]==17',menu=18)
+click(845,764,'mods[350]==80',dy=-30)
+click(639,764,'mods[347]==0',button=2)
+click(132,606,'!mods[343] && mods[341]==20 && mods[342]==13',menu=1)
+click(810,631,'ui_selected==21')
+click(742,764,'mods[343]==18',menu=18)
+
+click(90,630,'mods[0]==5',menu=5)
+click(90,681,'mods[13]==1',menu=2)
+click(810,681,'mods[351]==1 && mods[352]==1',menu=3)
+click(810,681,'mods[351]==1 && mods[352]==2',menu=4)
+click(810,681,'mods[351]==1 && mods[352]==3',menu=5)
+click(810,681,'mods[351]==1 && mods[352]==4',menu=6)
+click(132,606,'!mods[351] && !mods[352]',menu=1)
+
+src = (fx/'charlotte.jsfx').read_text().replace('desc:Petit Fours - Charlotte','desc:Charlotte GUI check')
+src = src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
+src = re.sub(r'gfx_showmenu\([^)]*\)', 'qa_menu', src)
+src = src.replace('mouse_x','qa_x').replace('mouse_y','qa_y').replace('mouse_cap','qa_cap')
+start = ['qa_frame+=1; qa_x=mouse_x; qa_y=mouse_y; qa_cap=mouse_cap; qa_menu=0;',
+         'mouse_cap&3 ? (qa_seen+=1; qa_lastx=mouse_x; qa_lasty=mouse_y;);',
+         'qa_s=min(gfx_w/900,gfx_h/830);']
+end = []
+for i,(x,y,b,m,check) in enumerate(frames,10):
+    start.append(f'qa_frame=={i} ? (qa_x={x}*qa_s; qa_y={y}*qa_s; qa_cap={b}; qa_menu={m};);')
+    if check:
+        end.append(f'qa_frame=={i} ? (({check}) ? qa_pass+=1 : strcat(#qa_fail," {i}"););')
+        print(i,check)
+# Exercise the real rack functions on a separate pair of voice states.
+end.append("""
+qa_frame==5 ? (
+  qa_n=pf_rack_env_prepare(150000,150010,150040,150080);
+  150000[0]=-1;
+  150010[0]=100; 150010[1]=350; 150010[2]=60; 150010[3]=450;
+  qa_n=pf_rack_env_prepare(150000,150010,150040,150080);
+  loop(100,pf_rack_env_tick(qa_n,150040,150080,0,1,1,150240););
+  qa_first=150240[0];
+  pf_rack_env_tick(qa_n,150040,150080,1,1,2,150240);
+  qa_n==1 && qa_first>150240[0] && 150240[0]>0 ? qa_pass+=1 : strcat(#qa_fail," poly");
+  pf_rack_env_tick(qa_n,150040,150080,0,4,1,150240);
+  150240[0]<qa_first && 150080[0]==4 && 150080[3]==1 ? qa_pass+=1 : strcat(#qa_fail," off");
+  pf_rack_env_tick(qa_n,150040,150080,0,1,3,150240);
+  150080[0]==1 && 150240[0]==150080[4] ? qa_pass+=1 : strcat(#qa_fail," steal");
+);
+""")
+end.append("""
+qa_frame==6 ? (
+  memset(151000,0,800);
+  151000[0]=2; 151000[3]=2; 151000[4]=0.8; 151000[5]=-0.2;
+  pf_pattern(151000,0.75)==-0.2 ? qa_pass+=1 : strcat(#qa_fail," step");
+  151000[0]=3;
+  pf_pattern(151000,0.5/64)==0.3 && pf_pattern(151000,63.5/64)==0.4 ? qa_pass+=1 : strcat(#qa_fail," draw");
+  151000[68]=4; 151000[69]=17; 151000[70]=9;
+  151000[136]=4; 151000[137]=18; 151000[138]=9; 151000[139]=1;
+  151000[204]=1; 151000[205]=19;
+  151500[17]=0.6; 151500[9]=0.5;
+  qa_cnt=pf_processors(151000,151450,151600);
+  pf_process(qa_cnt,151450,151000,151500,151550,151600,0,1);
+  qa_cnt==3 && 151500[19]==0.8 && 151500[20]==0.8 ? qa_pass+=1 : strcat(#qa_fail," chain");
+  151500[9]=0;
+  pf_process(qa_cnt,151450,151000,151500,151550,151600,0,1);
+  151500[20]==0.8 ? qa_pass+=1 : strcat(#qa_fail," hold");
+  151550[3]=1;
+  pf_process(qa_cnt,151450,151000,151500,151550,151600,0,1);
+  151500[20]==0 ? qa_pass+=1 : strcat(#qa_fail," sample");
+  151720[0]=1; 151730[0]=0.25; 151000[68]=1;
+  pf_rack_tick(1,151720,151730,151740,151750,151760,151000,151770);
+  qa_r=151760[1];
+  pf_rack_tick(1,151720,151730,151740,151750,151760,151000,151770);
+  qa_r!=0 && qa_r==151760[1] && !151770[1] ? qa_pass+=1 : strcat(#qa_fail," random");
+);
+""")
+end.append("""
+qa_frame==7 ? (
+  memset(152000,0,1000);
+  152000[0]=5; 152000[4]=1; 152000[6]=50; 152000[7]=-100;
+  152000[1]=18; 152000[8]=12; 152500[18]=1;
+  qa_count=pf_audio_prepare(152000,152440,152600);
+  pf_audio_mix(qa_count,152440,152000,152600,152500,0,1,0.125,1,152900);
+  qa_count==1 && 152600[0]==0.25 ? qa_pass+=1 : strcat(#qa_fail," pitch");
+  pf_audio_mix(qa_count,152440,152000,152600,152500,0,1,0.125,1,152900);
+  152900[0]>0.7 && 152900[1]==0 ? qa_pass+=1 : strcat(#qa_fail," pan");
+  pf_audio_mix(qa_count,152440,152000,152600,152500,1,2,0.125,1,152900);
+  152600[0]==0.5 && 152600[5]==0.25 ? qa_pass+=1 : strcat(#qa_fail," phase");
+  152000[2]=13; 152000[9]=-50; 152500[13]=1;
+  pf_audio_mix(qa_count,152440,152000,152600,152500,1,2,0.125,1,152900);
+  152900[0]==0 && 152900[1]==0 ? qa_pass+=1 : strcat(#qa_fail," level");
+  memset(152000,0,408);
+  memset(152600,0,240);
+  152000[0]=152000[68]=5;
+  152000[4]=152000[72]=1;
+  152000[6]=50; 152000[74]=100;
+  152000[13]=1; 152000[79]=1; 152000[80]=1;
+  qa_count=pf_audio_prepare(152000,152440,152600);
+  152600[1]=152600[41]=7; 152600[0]=0.25;
+  pf_audio_mix(qa_count,152440,152000,152600,152500,0,7,0.125,1,152900);
+  abs(152900[0]-1)<0.00001 && 152600[40]==0.125 ? qa_pass+=1 : strcat(#qa_fail," PM");
+  152600[0]=152600[40]=0.25; 152000[80]=2;
+  pf_audio_mix(qa_count,152440,152000,152600,152500,0,7,0.125,1,152900);
+  abs(152900[0]-0.5)<0.00001 ? qa_pass+=1 : strcat(#qa_fail," RM");
+  pf_audio_mix(qa_count,152440,152000,152600,152500,1,8,0.125,1,152900);
+  152900[0]==0 && 152900[2]==0 ? qa_pass+=1 : strcat(#qa_fail," isolation");
+  152600[0]=0.25; 152600[40]=0; 152000[80]=3;
+  pf_audio_mix(qa_count,152440,152000,152600,152500,0,7,0.125,1,152900);
+  abs(152600[40]-0.1875)<0.00001 ? qa_pass+=1 : strcat(#qa_fail," FM");
+  152600[0]=0.9375; 152600[40]=0.25; 152000[80]=4;
+  pf_audio_mix(qa_count,152440,152000,152600,152500,0,7,0.125,1,152900);
+  abs(152600[40]-0.0625)<0.00001 ? qa_pass+=1 : strcat(#qa_fail," Sync");
+);
+""")
+src = src.replace('@gfx 900 830','@gfx 900 830\n'+'\n'.join(start))
+src += '\n'+'\n'.join(end)+'''
+ui_ink();
+sprintf(#qa_msg,"QA %d/%d   Fail%s   Mouse %d,%d  presses %d at %d,%d",qa_pass,TOTAL,#qa_fail,mouse_x,mouse_y,qa_seen,qa_lastx,qa_lasty);
+ui_text(435,813,#qa_msg,3,1);
+'''.replace('TOTAL',str(len(end)+15))
+with fixture.open('x') as f:
+    f.write(src)
+project = (root/'Examples/CharlotteRack.RPP').read_text().replace('MAINSEND 1','MAINSEND 0')
+with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='CharlotteGUI',delete=False) as f:
+    f.write(project.replace('petit-fours/charlotte.jsfx','petit-fours/'+fixture.name))
+    print(f.name)

@@ -42,6 +42,7 @@ register({"Peel","MIDI MSEG","peel","]"},"source",8,{out={Out=9}})
 register({"Slice","SAMPLER","slice","/"},"sample",3,{input={position=0,level=2}})
 register({"Dusting","GRANULAR","dusting",";"},"sample",4,{input={position=0,level=2}})
 register({"Assort","Stereo FX rack","assort","'"},"rack",nil,{input={mix=2}})
+register({"Charlotte","Rack preview","charlotte","`"},"instrument",nil,{})
 -- END MODULES
 local names={}
 for i,item in ipairs(catalog) do

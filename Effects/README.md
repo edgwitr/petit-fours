@@ -7,7 +7,7 @@
 | --- | --- |
 | math | dB から振幅、平滑化係数、1 極ローパスの係数 |
 | osc / filter | 発振器、ノイズ、状態変数フィルター。スタックに連続 3 スロット、フィルターにチャンネルごと 2 スロット |
-| osc → generator | 発振器間の位相変調、リング変調、FM、Sync、ステレオ加算（pf_audio_mix の出力領域は 14 セル）。Mint Pollen で使用 |
+| osc → generator | 発振器間の位相変調、リング変調、FM、Sync、ステレオ加算（pf_audio_mix の出力領域は 14 セル）。Charlotte Pollen で使用 |
 | env / lfo | ADSR と周期変調。各ボイスのエンベロープと共通の位相を分ける |
 | wavetable | pf_table_build(base) で 8208 セルに 4 波形 × 4 帯域を生成。pf_table_tick(state,base,step,pos) でボイスごとの位相を進めて補間する |
 | generator / wavetable → layer | Sugar、Dust、Marble の共通発音処理。ボイスの 6〜7 番を発振位相またはノイズのフィルター状態に使用 |
@@ -21,7 +21,7 @@
 | saturation | 3 種のカーブと 2 倍オーバーサンプリング。左右別インスタンスと各 192 スロット、遅延補正 16 サンプル |
 | math → reverb | 8 本の帰還経路とステレオ出力。Mousse が最小例 |
 | preset → panel | 音色の照合・復元と画面部品。テーマは音色から独立させる |
-| mint-bank | Mint 専用のデータ。preset の後に読み込む |
+| charlotte-bank | Charlotte 専用のデータ。preset の後に読み込む |
 
 ## MIDI とボイス
 
@@ -46,7 +46,7 @@ pf_midi_sample(slew);
 256〜335 はチャンネル状態、336〜511 は作業用、512〜131583 は MIDI キュー。
 MIDI はそのまま次段へ渡す。追加バッファは @init で pf_midi_init の後に pf_reserve(セル数) で順に確保する。
 固定長の正整数を指定し、合計がローカルメモリに収まることを呼び出し側で確認する。
-確保時に内容は消去しない。Mint は @init より先に @serialize が呼ばれても復元できるよう、
+確保時に内容は消去しない。Charlotte は @init より先に @serialize が呼ばれても復元できるよう、
 最初の 812 セルを音色専用にし、その先頭を pf_midi_end() で求める。
 
 Sugar、Dust、Marble は pf_layer_sample の第 1 引数で発振器 (0)、ノイズ (1)、テーブル (2) を選ぶ。
@@ -75,7 +75,7 @@ init は先頭アドレスから 10 × ceil(0.16 × srate) スロットを初期
 set はプリディレイ (0〜150 ms)、残響時間 (0.2〜12 秒)、減衰周波数 (Hz)、Mix (%) の順。
 複数の残響を使用するときはインスタンス名と領域の両方を分ける。
 
-## Mint の変調と保存形式
+## Charlotte の変調と保存形式
 
 保存形式は v5 のみ。先頭の形式番号に続けてメモリ 131584 から 812 個の値を保存する。
 形式番号が異なる場合や途中で切れた場合は変調領域をクリアする。
@@ -91,8 +91,8 @@ set はプリディレイ (0〜150 ms)、残響時間 (0.2〜12 秒)、減衰周
 | 380〜403 | C〜H 各 4 個の ADSR 値 |
 | 404〜811 | 68 個 × 6 枠。種類、入力 A、入力 B、演算番号または長さ、64 点 |
 
-位相や発音中のボイスは保存しない。デモは `python3 tests/mint.py --demo` で生成する。
-REAPER で別の場所に同名で保存したコピーは `python3 tests/mint.py --check-rack <コピーのパス>` で照合できる。
+位相や発音中のボイスは保存しない。デモは `python3 tests/charlotte.py --demo` で生成する。
+REAPER で別の場所に同名で保存したコピーは `python3 tests/charlotte.py --check-rack <コピーのパス>` で照合できる。
 
 クロックとパターンを全ボイスで共有する。各ボイスの ADSR を更新してから Hold と Math を
 C〜H の順に処理する。入力はその枠より前の ID に制限する。Hold の Noise は全ボイス共通、
@@ -106,18 +106,18 @@ Oscillator は v5 の 68 セルを再利用する。先頭の種類に続き、�
 同じボイスの前段だけを参照し、削除時は該当する入力を解除する。
 
 共通関数 pf_generator_tick は位相 1 セル、波形、1 サンプルの位相増分、方式、入力値を受け取る。
-Mint の pf_audio_mix では出力先に左右 2 セルと変調用 6 セルが必要。ボイスごとに毎回クリアする。
-MintOrchard は既存の 2 発振器を切った発音テスト。追加発振器には対応版の Mint が必要。
+Charlotte の pf_audio_mix では出力先に左右 2 セルと変調用 6 セルが必要。ボイスごとに毎回クリアする。
+CharlotteOrchard は既存の 2 発振器を切った発音テスト。追加発振器には対応版の Charlotte が必要。
 
-### Mint の GUI テスト
+### Charlotte の GUI テスト
 
-リポジトリのルートで `python3 tests/mint_gui.py` を実行し、最後に表示された一時 RPP を
+リポジトリのルートで `python3 tests/charlotte_gui.py` を実行し、最後に表示された一時 RPP を
 REAPER の新しいタブで開く。REAPER の Effects/petit-fours に導入しておく。
 画面下の QA 96/96 と Fail 欄が空であることを確認する。失敗時は番号をターミナルの一覧と照合する。
 最後は Osc H の編集画面で、音程に Step F、音量に Macro 5、パンに LFO D が表示される。
 テスト用 JSFX が入力座標とボタン状態、メニューの返り値を再現する。
 OS のポインター座標や実際のポップアップは別途、通常版で確認する。
-検証タブを閉じてから `python3 tests/mint_gui.py --clean` でテスト用 JSFX を取り除く。
+検証タブを閉じてから `python3 tests/charlotte_gui.py --clean` でテスト用 JSFX を取り除く。
 
 ## Studio への登録
 

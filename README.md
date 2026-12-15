@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール全35種。共通パネルと Init を除く147種類の FACTORY プリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール全36種。共通パネルと Init を除く177種類の FACTORY プリセットを収録。
 
 | 入口 | 内容 |
 | --- | --- |
@@ -102,19 +102,21 @@ Position の設定値から 100% に向かう。全域を試すには Position �
 ADSR と Level はその層だけに効く。重ねるほどピークが上がるので各 Level を下げて調整する。
 共通のフィルターをかける場合は両方の後に Sift を置く。
 
-## Mint を弾く
+## Charlotte Preview を弾く
 
-[新作デモ Mint Parfait](Examples/MintParfait.RPP) は 100 BPM の 8 小節。
+旧 Mint のラックを継承する試作版。Assort の内蔵は今後の予定。
+
+[新作デモ Charlotte Parfait](Examples/CharlotteParfait.RPP) は 100 BPM の 8 小節。
 Petals の和音に Orchard のステップ音型が応える。2 トラック目の Macro 5 で低音を調整できる。
 
-[Mint Garden を聴く](Examples/MintGarden.wav) · [デモを開く](Examples/MintGarden.RPP) · [全音色を試聴する](Examples/MintAudition.wav)
+[Charlotte Garden を聴く](Examples/MintGarden.wav) · [デモを開く](Examples/CharlotteGarden.RPP) · [全音色を試聴する](Examples/MintAudition.wav)
 
-Mint は 8 音のセミモジュラーシンセ。デモは Peppermint の和音、Lime のアルペジオ、Cocoa のベースを
-Mint だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は Sprout の音色 Mint Sprig のデモ。
+Charlotte は 8 音のセミモジュラーシンセ。デモは Peppermint の和音、Lime のアルペジオ、Cocoa のベースを
+Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は Sprout の音色 Mint Sprig のデモ。
 
 ### 最初のパッチ
 
-1. FX ブラウザで Petit Fours - Mint を開き、FACTORY から Init を選ぶ。
+1. FX ブラウザで Petit Fours - Charlotte を開き、FACTORY から Init を選ぶ。
 2. 下の MOD MATRIX の左上で Off を LFO B に変え、Assign を押す。光った Cutoff ノブをクリックする。
 3. Depth を 45% に上げて鍵盤を押し続ける。LFO B を 2 拍から 0.5 拍に変えて、明るさの揺れを聴く。
 4. 右上のルートで Wheel → Resonance を選び、Depth を 35% にする。ホイールを上げると共鳴が強まる。
@@ -135,7 +137,7 @@ Velocity や Wheel で音を絞る場合は負の値を使う。
 
 ### Factory の Macro を弾く
 
-Mint Garden の最初のトラックで MACROS を開き、和音を伸ばしながら 1 Tone をゆっくり上げる。
+Charlotte Garden の最初のトラックで MACROS を開き、和音を伸ばしながら 1 Tone をゆっくり上げる。
 Peppermint のフィルターが開いたところで 2 Blend を上げると、上のオクターブの三角波が前に出る。
 最後に 3 Width で左右を広げ、4 Fade を上げ切ると音が消える。
 
@@ -165,7 +167,7 @@ FACTORY の音色を選ぶと追加分と Macro の値はリセットされる�
 
 ### 揺れの深さを演奏する
 
-[Mint Expression](Examples/MintExpression.RPP) を再生すると、4 つの音がそれぞれまっすぐ伸びてから
+[Charlotte Expression](Examples/CharlotteExpression.RPP) を再生すると、4 つの音がそれぞれまっすぐ伸びてから
 ビブラートが深くなる。MIDI のモジュレーションホイールで LFO A から両方の Tune に送る量を変えている。
 MACROS の 5 Depth を上げると、今度は拍に合わせてフィルターも開閉する。
 
@@ -179,7 +181,7 @@ LFO など負の値も出す制御元は、負の区間で変調方向が反転�
 
 ### RACK だけで発音する
 
-[Mint Orchard](Examples/MintOrchard.RPP) は OSC A・B と Noise をオフにしている。
+[Charlotte Orchard](Examples/CharlotteOrchard.RPP) は OSC A・B と Noise をオフにしている。
 Osc C の三角波は Step D で音程、Env F で音量、Draw E で左右の位置が変わる。
 表示上の Level が 0% でも Env F が最大 56% を加える。MACROS の 5 番目を上げると、
 1 オクターブ下の Osc G の正弦波が太くなる。
@@ -193,7 +195,7 @@ Osc C の三角波は Step D で音程、Env F で音量、Draw E で左右の�
 
 ### 発振器同士の変調
 
-[Mint Pollen](Examples/MintPollen.RPP) を開いて RACK を選ぶ。
+[Charlotte Pollen](Examples/CharlottePollen.RPP) を開いて RACK を選ぶ。
 Osc C は変調専用で、D の位相変調と E のリング変調に同じ信号を送る。
 Env F が C の Level を時間とともに下げるため、打鍵直後の倍音が引いていく。
 C の Level の Depth を下げると、D は正弦波に近づき、E は静かになる。
@@ -208,7 +210,7 @@ Enable mix output で直接出力を戻せる。入力は各発振器に 1 つ�
 
 ### RACK で変調を組み合わせる
 
-[Mint Mosaic](Examples/MintMosaic.RPP) を開き、再生中に **Step D** を選ぶ。上の編集欄をドラッグして
+[Charlotte Mosaic](Examples/CharlotteMosaic.RPP) を開き、再生中に **Step D** を選ぶ。上の編集欄をドラッグして
 フィルターのリズムを変えたら、**Draw E** を選んで長いカーブを描いてみよう。
 **Math F** が D と E の平均を Cutoff に送る。MACROS の左から 5 番目（**5 Depth**）を
 0% から 100% まで上げると、Step D の正のステップで音全体がリズミカルに途切れる。
@@ -234,7 +236,7 @@ Math と Hold は既存の変調元、Macro、自分より左の枠を入力に�
 
 ### RACK で音ごとに表情をつける
 
-[Mint Petals](Examples/MintPetals.RPP) は少しずつずらして弾く三和音のデモ。
+[Charlotte Petals](Examples/CharlottePetals.RPP) は少しずつずらして弾く三和音のデモ。
 Env C が打鍵から 220 ms でフィルターを開き、Env D が 870 ms かけてビブラートを深くする。
 後から弾いた音は、先に鳴っている音のエンベロープに影響しない。
 
@@ -249,7 +251,7 @@ Del でモジュールを削除すると、そのモジュールが深さを制�
 
 ### RACK で LFO を足す
 
-[Mint Rack](Examples/MintRack.RPP) では、LFO C の三角波が 1 拍ごとに Cutoff を動かす。
+[Charlotte Rack](Examples/CharlotteRack.RPP) では、LFO C の三角波が 1 拍ごとに Cutoff を動かす。
 C の深さを 8 拍周期の E が制御するので、揺れが強まったり弱まったりしながら向きも入れ替わる。
 H はテンポと無関係に 0.33 Hz で 2 つの発振器を左右逆に振る。
 
@@ -279,13 +281,13 @@ REAPER からステレオで出力し、試聴用に 16 bit に変換した。�
 ### 開発と検証
 
 Effects ディレクトリをまとめて導入する。各機種の依存関係は JSFX 冒頭の import を参照する。
-音色は [mint-bank.jsfx-inc](Effects/mint-bank.jsfx-inc) で定義する。テーマは音色と独立して保存する。
+音色は [charlotte-bank.jsfx-inc](Effects/charlotte-bank.jsfx-inc) で定義する。テーマは音色と独立して保存する。
 次の手順で保存値と実際の発音を検査できる。試聴プロジェクトの出力先には未使用の名前を指定する。
 
 ```sh
-python3 tests/mint.py --audition /tmp/MintTest.RPP
+python3 tests/charlotte.py --audition /tmp/CharlotteTest.RPP
 # REAPER で全体を Master mix、48 kHz、24 bit PCM、Tail なしで書き出す
-python3 tests/mint.py --check-wav /tmp/MintTest.wav
+python3 tests/charlotte.py --check-wav /tmp/CharlotteTest.wav
 ```
 
 ## インストール
@@ -331,7 +333,7 @@ FX ブラウザを更新し、Petit Fours で検索する。
 | Crumb | Dust, Pocket Radio, Arcade, Broken Clock |
 | Mousse | Drum Booth, Velvet Room, Silver Plate, Long Chapel, Midnight Send |
 | Twist | Slow Orbit, Funk Keys, Low Tide, Laser Sweep |
-| Mint | [6 種類 × 5 音色](#音色ガイド) |
+| Charlotte | [6 種類 × 5 音色](#音色ガイド) |
 | Turntable | Slow Drift, Eighth Pulse, Hard Switch, Soft Shuffle |
 | Ripple | Silk Doubler, Sea Glass, Worn Cassette, Deep Water |
 | Caramel | Silk Bus, Warm Keys, Bass Ember, Drum Edge |
