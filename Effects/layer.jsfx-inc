@@ -15,17 +15,23 @@ function pf_layer_block(a,d,s,r,db) (
   layer_target=pf_gain(db);
   pf_midi_block();
 );
-function pf_layer_sample(is_noise,kind,control)
-local(p,y,v) (
+function pf_layer_envelope(p) (
+  p[5]=pf_env_tick(p,p[5],layer_attack,layer_decay,layer_hold,layer_release);
+  p[5]*p[4];
+);
+function pf_layer_begin() (
   pf_midi_sample(layer_slew);
   layer_gain+=layer_slew*(layer_target-layer_gain);
+);
+function pf_layer_sample(is_noise,kind,control)
+local(p,y,v) (
+  pf_layer_begin();
   p=y=0;
   loop(voices,
     p[0] ? (
-      p[5]=pf_env_tick(p,p[5],layer_attack,layer_decay,layer_hold,layer_release);
       v=is_noise ? pf_noise_tick(p+6,kind,control)
                  : pf_generator_tick(p+6,kind,p[12]*control*2^(bends[p[2]]/6),0,0);
-      y+=v*p[5]*p[4];
+      y+=v*pf_layer_envelope(p);
     );
     p+=stride;
   );

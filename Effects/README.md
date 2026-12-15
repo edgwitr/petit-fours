@@ -9,7 +9,8 @@
 | osc / filter | 発振器、ノイズ、状態変数フィルター。スタックに連続 3 スロット、フィルターにチャンネルごと 2 スロット |
 | osc → generator | 発振器間の位相変調、リング変調、ステレオ加算。Mint Pollen で使用 |
 | env / lfo | ADSR と周期変調。各ボイスのエンベロープと共通の位相を分ける |
-| generator → layer | Sugar と Dust の共通発音処理。ボイスの 6〜7 番を発振位相またはノイズのフィルター状態に使用 |
+| wavetable | pf_table_build(base) で 8208 セルに 4 波形 × 4 帯域を生成。pf_table_tick(state,base,step,pos) でボイスごとの位相を進めて補間する |
+| generator → layer | Sugar、Dust、Marble の共通発音処理。ボイスの 6〜7 番を発振位相またはノイズのフィルター状態に使用 |
 | voice → midi | 1 音源につき 1 プール。下記のメモリ配置を共用する |
 | lfo → rack | C〜H の固定 ID、周期計算、位相、関連接続の解除。使用中の LFO だけを毎サンプル進める |
 | mod / matrix | 個別の深さの平滑化と、複数ルートの加算。matrix は順に変調元番号、変調先番号、深さ (%) を読む |

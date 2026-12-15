@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール全19種。共通パネルと Init を除く104種類の FACTORY プリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール全20種。共通パネルと Init を除く107種類の FACTORY プリセットを収録。
 
 | 入口 | 内容 |
 | --- | --- |
@@ -12,6 +12,12 @@ REAPER 用のシンセ、エフェクト、変調モジュール全19種。共�
 本体テーマ、アクション、音源とエフェクトは個別に導入できる。
 各 JSFX は必要な共通部品と一緒に単体で使える。Studio は組み合わせと接続を担当し、
 閉じた後も REAPER が処理を続ける。キー割り当てや個人の編集操作は利用者側で管理する。
+
+## Marble で波形を動かす
+
+[Marble](Examples/Marble.RPP) を再生すると、2 つの和音を伸ばしながら MIDI CC1 が波形を往復させる。
+Position は Sine → Reed → Hollow → Glass を連続的に補間する。モジュレーションホイールを上げると
+Position の設定値から 100% に向かう。全域を試すには Position を 0% にして弾く。
 
 ## Sugar と Dust を重ねる
 
@@ -226,6 +232,7 @@ FX ブラウザを更新し、Petit Fours で検索する。
 
 | FX | プリセット |
 | --- | --- |
+| Marble | Opal, Porcelain, Obsidian |
 | Sugar | Marzipan, Toffee, Crystal |
 | Dust | Brush, Fizz, Mist |
 | Drift | Breath, Tide, Chop |

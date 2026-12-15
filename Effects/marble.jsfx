@@ -1,0 +1,78 @@
+desc:Petit Fours - Marble
+tags: instrument synth layer
+slider1:25<0,100,0.1>-Position (%)
+slider2:0<-24,24,1>-Tune (st)
+slider3:8<1,1500,1:log>-Attack (ms)
+slider4:150<5,2000,1:log>-Decay (ms)
+slider5:70<0,100,1>-Sustain (%)
+slider6:240<5,3000,1:log>-Release (ms)
+slider7:-20<-60,-6,1>-Level (dB)
+slider8:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import math.jsfx-inc
+import osc.jsfx-inc
+import generator.jsfx-inc
+import env.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import wavetable.jsfx-inc
+import layer.jsfx-inc
+import preset.jsfx-inc
+import panel.jsfx-inc
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+pf_layer_init(slider7);
+bank=131584; pf_table_build(bank);
+position=slider1*0.01;
+control=2^(slider2/12);
+
+@block
+pf_layer_block(slider3,slider4,slider5,slider6,slider7);
+target=2^(slider2/12);
+
+@sample
+control+=layer_slew*(target-control);
+pf_layer_begin();
+position+=layer_slew*(slider1*0.01-position);
+p=layer=latest=0; display_pos=position;
+loop(voices,
+  p[0] ? (
+    pos=position+(1-position)*wheel_smooth[p[2]];
+    p[3]>latest ? (latest=p[3]; display_pos=pos;);
+    layer+=pf_table_tick(p+6,bank,p[12]*control*2^(bends[p[2]]/6),pos)*pf_layer_envelope(p);
+  );
+  p+=stride;
+);
+layer*=layer_gain;
+spl0+=layer;
+spl1+=layer;
+
+@gfx 660 332
+ui_begin(660,332,"MARBLE","WAVETABLE",0.81,0.7,1,0.35,0.2,0.6,8);
+ui_bank();
+ui_entry("Init"); ui_param(25); ui_param(0); ui_param(8); ui_param(150); ui_param(70); ui_param(240); ui_param(-20); ui_end_entry();
+ui_entry("Opal"); ui_param(9); ui_param(0); ui_param(370); ui_param(620); ui_param(78); ui_param(920); ui_param(-22); ui_end_entry();
+ui_entry("Porcelain"); ui_param(57); ui_param(12); ui_param(3); ui_param(410); ui_param(8); ui_param(220); ui_param(-21); ui_end_entry();
+ui_entry("Obsidian"); ui_param(97); ui_param(-12); ui_param(6); ui_param(230); ui_param(48); ui_param(190); ui_param(-19); ui_end_entry();
+ui_factory(660);
+ui_panel(14,50,632,116);
+ui_knob(1,76,106,"Position","%.1f %%",0,100,0.1,25,0);
+ui_dim(); ui_line(150,109,630,109);
+ui_color();
+i=0; last=109;
+loop(240,
+  y=109-33*pf_table_read(bank,(i+1)/240,display_pos);
+  ui_line(150+2*i,last,152+2*i,y);
+  last=y; i+=1;
+);
+ui_caption(150,64,"SINE          /          REED          /          HOLLOW          /          GLASS");
+ui_panel(14,174,632,122);
+ui_knob(2,70,234,"Tune","%.0f st",-24,24,1,0,0);
+ui_knob(3,174,234,"Attack","%.0f ms",1,1500,1,8,1);
+ui_knob(4,278,234,"Decay","%.0f ms",5,2000,1,150,1);
+ui_knob(5,382,234,"Sustain","%.0f %%",0,100,1,70,0);
+ui_knob(6,486,234,"Release","%.0f ms",5,3000,1,240,1);
+ui_knob(7,590,234,"Level","%.0f dB",-60,-6,1,-20,0);

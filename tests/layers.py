@@ -53,3 +53,34 @@ demo=root/'Examples/Praline.RPP'
 if '--demo' in sys.argv: demo.write_text(song)
 assert demo.read_text()==song
 print('Praline and layer banks OK')
+
+# Sweep each of two sustained chords from Opal to the final frame and back.
+glass = song.split('  <TRACK')[0]+'''  <TRACK
+    NAME "Marble / Wheel"
+    VOLPAN 0.7 0 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 1
+      LASTSEL 0
+      DOCKED 0
+'''+fx('marble','Opal')+'''    >
+    <ITEM
+      POSITION 0
+      LENGTH 9.6
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+'''
+for chord in [(48,55,62,64),(53,60,64,69)]:
+    for note in chord:
+        glass+=f'        E 0 90 {note:02x} 57\n'
+    for i in range(1,129):
+        glass+=f'        E 60 b0 01 {round(127*(1-abs(64-i)/64)):02x}\n'
+        if i==116:
+            for note in chord:
+                glass+=f'        E 0 80 {note:02x} 00\n'
+glass+='      >\n    >\n  >\n>\n'
+glass_demo=root/'Examples/Marble.RPP'
+if '--demo' in sys.argv: glass_demo.write_text(glass)
+assert glass_demo.read_text()==glass
+print('Marble wheel sweep OK')

@@ -1,0 +1,53 @@
+// Four frames, four harmonic limits (8, 4, 2, 1), 512 samples + wrap.
+// Reserve 8208 cells. Build once, share across all voices.
+@init
+function pf_table_build(base) local(n,i,t,a,b,c,d,j) (
+  n=8;
+  loop(4,
+    i=0;
+    loop(512,
+      t=2*$pi*i/512;
+      a=sin(t); b=c=d=a;
+      n>=2 ? (b+=0.74*sin(2*t); d+=0.45*sin(2*t););
+      n>=4 ? (
+        b+=0.28*sin(3*t);
+        c+=0.65*sin(3*t);
+        d+=0.34*sin(3*t)+0.25*sin(4*t);
+      );
+      n>=8 ? (
+        b+=0.33*sin(6*t);
+        c+=0.47*sin(5*t)+0.3*sin(7*t);
+        d+=0.65*sin(5*t)+0.45*sin(8*t);
+      );
+      base[i]=a;
+      base[513+i]=b/(n==1 ? 1 : 1.75);
+      base[1026+i]=c/(n<=2 ? 1 : 1.65);
+      base[1539+i]=d/(n==1 ? 1 : 2);
+      i+=1;
+    );
+    j=0; loop(4,base[j+512]=base[j]; j+=513;);
+    base+=2052; n*=0.5;
+  );
+);
+function pf_table_read(base,phase,pos) local(i,f,j,u,x,y) (
+  phase=(phase-floor(phase))*512; i=floor(phase); f=phase-i;
+  pos=max(0,min(1,pos))*3; j=min(2,floor(pos)); u=pos-j;
+  base+=j*513+i;
+  x=base[0]+f*(base[1]-base[0]);
+  y=base[513]+f*(base[514]-base[513]);
+  x+u*(y-x);
+);
+// Fade the upper harmonics out before they reach Nyquist.
+function pf_table_tick(state,base,step,pos) local(t,x,f,step_for_fade) (
+  t=state[0]; step=max(0,min(0.45,step));
+  step>=0.24 ? (base+=6156; f=0;) : (
+    step>=0.12 ? (base+=4104; step_for_fade=step*0.25;) :
+    step>=0.06 ? (base+=2052; step_for_fade=step*0.5;) :
+    step_for_fade=step;
+    f=max(0,min(1,(step_for_fade-0.045)/0.015));
+  );
+  x=pf_table_read(base,t,pos);
+  f>0 ? x+=f*(pf_table_read(base+2052,t,pos)-x);
+  state[0]=t+step-floor(t+step);
+  x;
+);
