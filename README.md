@@ -4,6 +4,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール全36種。共�
 
 | 入口 | 内容 |
 | --- | --- |
+| [エフェクト一覧と実装計画](Effects/FX.md) | 単体版、Assort、Charlotte の機能差と追加候補 |
 | [Assort](#assort) | ひとつの JSFX 内で FX を組み合わせ、マクロと LFO で変調するステレオラック |
 | [Studio](Actions/README.md#studio) | 音源や FX を単体で追加し、[Lanes](Actions/README.md#lanes) で直列・並列ラックを組める統合パネル |
 | [Themes](Themes/README.md) | REAPER 7 本体の Chocolat と Whipped Cream |
