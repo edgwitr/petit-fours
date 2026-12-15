@@ -19,8 +19,8 @@ out_pin:Right
 @init
 size = min(4000000,ceil(8*srate)+2);
 memset(0,0,2*size);
-pos = a = b = fade = 0;
-lp_l = lp_r = 0;
+echo.pos = echo.a = echo.b = echo.fade = 0;
+echo.lp_l = echo.lp_r = 0;
 slew = pf_slew(0.01);
 step = 1/(0.025*srate);
 ext_tail_size = -1;
@@ -33,38 +33,19 @@ fb_to = slider2*0.01;
 tone_to = pf_lowpass(slider3);
 ping_to = slider4*0.01;
 mix_to = slider5*0.01;
-a == 0 ? (
+echo.a == 0 ? (
   fb = fb_to; tone = tone_to; ping = ping_to; wet = mix_to;
 );
 
-target = max(1,min(size-2,beats*60*srate/max(1,tempo)));
-a == 0 ? a = b = target;
-// Finish the current crossfade before taking the latest tempo.
-a == b && abs(target-a)>0.001 ? b = target;
+echo.pf_echo_time(size,beats,tempo);
 
 @sample
 fb += slew*(fb_to-fb);
 tone += slew*(tone_to-tone);
 ping += slew*(ping_to-ping);
 wet += slew*(mix_to-wet);
-dl = pf_tap(0,pos,size,a);
-dr = pf_tap(size,pos,size,a);
-a != b ? (
-  fade = min(1,fade+step);
-  dl += fade*(pf_tap(0,pos,size,b)-dl);
-  dr += fade*(pf_tap(size,pos,size,b)-dr);
-  fade >= 1 ? (a = b; fade = 0;);
-);
-lp_l += tone*(dl-lp_l);
-lp_r += tone*(dr-lp_r);
-
-// At full ping-pong, send the mid signal left first and swap on each repeat.
-mid = 0.5*(spl0+spl1);
-pos[0] = spl0+ping*(mid-spl0)+fb*(lp_l+ping*(lp_r-lp_l));
-pos[size] = (1-ping)*spl1+fb*(lp_r+ping*(lp_l-lp_r));
-pos = pf_advance(pos,size);
-spl0 += wet*(lp_l-spl0);
-spl1 += wet*(lp_r-spl1);
+echo.pf_echo(0,size,step,fb,tone,ping,wet,spl0,spl1);
+spl0=echo.left; spl1=echo.right;
 
 @gfx 540 338
 ui_begin(540,338,"POPCORN","PING-PONG DELAY",0.58,0.83,1,0.09412,0.3451,0.51765,6);

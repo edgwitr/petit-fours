@@ -21,7 +21,7 @@ slew = pf_slew(0.008);
 phase = 0;
 size = ceil(0.03*srate)+4;
 memset(0,0,2*size);
-pos = 0;
+chorus.pos = chorus.phase = 0;
 ext_tail_size = ceil(0.03*srate);
 
 @block
@@ -40,15 +40,9 @@ first ? (
 rate += slew*(rate_to-rate);
 depth += slew*(depth_to-depth);
 wet += slew*(wet_to-wet);
-phase = pf_lfo_tick(phase,pf_lfo_step(rate));
-// Quadrature modulation around a 15 ms delay.
-pos[0] = spl0;
-pos[size] = spl1;
-v = pf_tap(0,pos,size,0.015*srate+depth*pf_lfo_sine(phase,0));
-spl0 += wet*(v-spl0);
-v = pf_tap(size,pos,size,0.015*srate+depth*pf_lfo_cosine(phase));
-spl1 += wet*(v-spl1);
-pos = pf_advance(pos,size);
+chorus.pf_chorus(0,size,pf_lfo_step(rate),depth,wet,spl0,spl1);
+spl0=chorus.left; spl1=chorus.right;
+phase=chorus.phase;
 
 @gfx 480 310
 ui_begin(480,310,"RIPPLE","STEREO CHORUS",0.56,0.89,0.79,0.07843,0.39216,0.32941,4);

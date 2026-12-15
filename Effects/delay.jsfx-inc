@@ -12,3 +12,36 @@ function pf_advance(pos,size) (
   pos+=1;
   pos-size*(pos>=size);
 );
+
+// Stereo fractional chorus, quarter-cycle offset between channels.
+function pf_chorus(base,size,step,depth,mix,l,r)
+instance(pos,phase,left,right) local(v) (
+  phase+=step; phase-=floor(phase);
+  base[pos]=l; base[pos+size]=r;
+  v=pf_tap(base,pos,size,0.015*srate+depth*sin(2*$pi*phase));
+  left=l+mix*(v-l);
+  v=pf_tap(base+size,pos,size,0.015*srate+depth*cos(2*$pi*phase));
+  right=r+mix*(v-r);
+  pos=pf_advance(pos,size);
+);
+function pf_echo_time(size,beats,bpm) instance(a,b) local(target) (
+  target=max(1,min(size-2,beats*60*srate/max(1,bpm)));
+  !a ? a=b=target;
+  a==b && abs(target-a)>0.001 ? b=target;
+);
+function pf_echo(base,size,step,fb,tone,ping,mix,l,r)
+instance(pos,a,b,fade,lp_l,lp_r,left,right) local(dl,dr,mid) (
+  dl=pf_tap(base,pos,size,a); dr=pf_tap(base+size,pos,size,a);
+  a!=b ? (
+    fade=min(1,fade+step);
+    dl+=fade*(pf_tap(base,pos,size,b)-dl);
+    dr+=fade*(pf_tap(base+size,pos,size,b)-dr);
+    fade>=1 ? (a=b; fade=0;);
+  );
+  lp_l+=tone*(dl-lp_l); lp_r+=tone*(dr-lp_r);
+  mid=0.5*(l+r);
+  base[pos]=l+ping*(mid-l)+fb*(lp_l+ping*(lp_r-lp_l));
+  base[size+pos]=(1-ping)*r+fb*(lp_r+ping*(lp_l-lp_r));
+  pos=pf_advance(pos,size);
+  left=l+mix*(lp_l-l); right=r+mix*(lp_r-r);
+);
