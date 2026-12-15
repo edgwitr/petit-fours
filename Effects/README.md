@@ -102,7 +102,9 @@ osc の pf_unison と pf_pwm、delay の pf_chorus と pf_echo を使用する�
 ## Charlotte の変調と保存形式
 
 保存形式は v5 のみ。先頭の形式番号に続けてメモリ 131584 から 812 個の値を保存する。
-形式番号が異なる場合や途中で切れた場合は変調領域をクリアする。
+その後に Assort の 344 セルを保存する。FX データがない場合は空のラックで始める。
+Assort のオフセット 2 は Charlotte の表示ページ。変調とエフェクトの作業領域は保存しない。
+assort-panel.jsfx-inc の candy_editor に単体版は slider4、Charlotte は slider41 を先頭マクロとして渡す。
 
 | オフセット | 内容 |
 | --- | --- |
@@ -137,8 +139,8 @@ CharlotteOrchard は既存の 2 発振器を切った発音テスト。追加発
 
 リポジトリのルートで `python3 tests/charlotte_gui.py` を実行し、最後に表示された一時 RPP を
 REAPER の新しいタブで開く。REAPER の Effects/petit-fours に導入しておく。
-画面下の QA 96/96 と Fail 欄が空であることを確認する。失敗時は番号をターミナルの一覧と照合する。
-最後は Osc H の編集画面で、音程に Step F、音量に Macro 5、パンに LFO D が表示される。
+画面下の QA 116/116 と Fail 欄が空であることを確認する。失敗時は番号をターミナルの一覧と照合する。
+最後に Assort でレーン、Macro 8、FX Mix を操作してから音源の RACK に戻る。
 テスト用 JSFX が入力座標とボタン状態、メニューの返り値を再現する。
 OS のポインター座標や実際のポップアップは別途、通常版で確認する。
 検証タブを閉じてから `python3 tests/charlotte_gui.py --clean` でテスト用 JSFX を取り除く。

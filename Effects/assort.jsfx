@@ -20,6 +20,7 @@ import route.jsfx-inc
 import assort.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
+import assort-panel.jsfx-inc
 in_pin:Left
 in_pin:Right
 out_pin:Left
@@ -53,137 +54,6 @@ spl0=outg*pf_fade(spl0,box.left,wet);
 spl1=outg*pf_fade(spl1,box.right,wet);
 
 @gfx 860 740
-function candy_button(x,y,w,label,on) local(hot) (
-  hot=ui_hit(x,y,w,25);
-  hot || on ? ui_color() : ui_pair(0.96,0.91,0.85,0.24,0.19,0.21);
-  ui_box(x,y,w,25);
-  hot || on ? ui_pair(1,1,1,0.12,0.07,0.1) : ui_ink();
-  ui_text(x+w/2,y+12,label,3,1);
-  hot && ui_click;
-);
-function candy_menu(x,y,menu) (
-  gfx_x=x*ui_s; gfx_y=y*ui_s; ui_click=0; gfx_showmenu(menu);
-);
-function candy_drag(addr,x,y,w,lo,def,fmt) local(hot,n) (
-  hot=ui_hit(x,y,w,26);
-  hot && (ui_reset || (ui_click && ui_double(100+addr,0))) ? (
-    addr[0]=def; sliderchange(-1);
-  ) : hot && ui_click ? (
-    held=addr; origin=mouse_y; initial=addr[0];
-  );
-  held==addr ? (
-    ui_down ? (
-      abs(mouse_y-origin)>1 ? ui_candidate=0;
-      addr[0]=max(lo,min(1,initial+(1-lo)*(origin-mouse_y)/ui_s/((mouse_cap&8) ? 1200 : 130)));
-    ) : (held=0; sliderchange(-1););
-  );
-  n=(addr[0]-lo)/(1-lo);
-  ui_pair(0.94,0.87,0.79,0.27,0.21,0.22); ui_box(x,y+22,w,3);
-  lo<0 ? ui_orange() : ui_color();
-  ui_box(x+w*(lo<0 ? min(n,0.5) : 0),y+22,w*(lo<0 ? abs(n-0.5) : n),3);
-  hot || held==addr ? ui_color() : ui_ink();
-  fmt==1 ? sprintf(#val,"%.0f Hz",30*600^addr[0]) :
-  fmt==2 ? sprintf(#val,"%.2f Hz",0.05*60^addr[0]) :
-  fmt==3 ? sprintf(#val,"%.1f deg",90*addr[0]-45) :
-  fmt==4 ? sprintf(#val,"%.1f Hz",2000^addr[0]) :
-  fmt==5 ? sprintf(#val,"%.2f Hz",0.05*400^addr[0]) :
-  fmt==6 ? sprintf(#val,"%.1f dB",36*(addr[0]-1)) :
-  fmt==7 ? sprintf(#val,"%.1f ms",8*addr[0]) :
-  sprintf(#val,"%.0f %%",100*addr[0]);
-  ui_text(x+w/2,y+10,#val,3,1);
-);
-function candy_name(t) (
-  t==1 ? "Sift   /   Low pass" : t==2 ? "Ripple   /   Chorus" :
-  t==3 ? "Swirl   /   Rotate" : t==4 ? "Bonbon   /   Ring" :
-  t==5 ? "Turntable   /   Pan" : "Pinch   /   Trim";
-);
-function candy_lane(side,x) local(lane,other,n,i,y,id,q,m,h,dest,linked) (
-  lane=patch+296+6*side; n=pf_lane_count(lane);
-  ui_panel(x,50,202,225);
-  sprintf(#lane,"%c   %d/6",65+side,n); ui_caption(x+8,69,#lane);
-  n<6 ? (
-    candy_button(x+91,56,103,"+ Add effect",0) ? (
-      m=candy_menu(x+91,81,"Sift|Ripple|Swirl|Bonbon|Turntable|Pinch");
-      m ? (pf_lane_add(patch,lane,m); selected=lane[n]; sliderchange(-1););
-    );
-  ) : (ui_dim(); ui_text(x+143,69,"Full",3,1););
-  !n ? (ui_dim(); ui_text(x+101,155,"Empty   /   dry",1,1););
-  i=0;
-  while(i<n) (
-    y=84+i*26; id=lane[i]; q=patch+8+(id-1)*12;
-    strcpy(#fx,q[0]==1 ? "Sift" : q[0]==2 ? "Ripple" : q[0]==3 ? "Swirl" :
-      q[0]==4 ? "Bonbon" : q[0]==5 ? "Turntable" : "Pinch");
-    candy_button(x+8,y,91,#fx,selected==id) ? selected=id;
-    candy_button(x+102,y,43,q[1] ? "Off" : "On",!q[1]) ? (q[1]=!q[1]; sliderchange(-1););
-    candy_button(x+148,y,46,"Edit",0) ? (
-      strcpy(#edit,i ? "Move up|" : "#Move up|");
-      strcat(#edit,i+1<n ? "Move down|" : "#Move down|");
-      h=0;
-      loop(4,
-        h!=side ? (
-          sprintf(#dest,pf_lane_count(patch+296+h*6)<6 ? "Send to %c|" : "#Lane %c full|",65+h);
-          strcat(#edit,#dest);
-        );
-        h+=1;
-      );
-      strcat(#edit,"Remove");
-      m=candy_menu(x+100,y+25,#edit);
-      m ? (
-        dest=m-3; dest+=dest>=side;
-        other=patch+296+6*max(0,min(3,dest));
-        pf_lane_edit(patch,lane,other,i,m==6 ? 4 : min(3,m));
-        selected=m==6 ? lane[0] : id;
-        sliderchange(-1); i=n;
-      );
-    );
-    i+=1;
-  );
-  linked=patch[1] & ((1<<side) | ((1<<side)>>1));
-  linked ? (
-    ui_caption(x+9,256,"Weight"); candy_drag(patch+340+side,x+77,242,114,0,1,0);
-  ) : (ui_dim(); ui_text(x+101,256,"Serial",3,1););
-);
-function candy_slot(id,x,y) local(q,t,j,v,cx,m,k,h,count) (
-  ui_panel(x,y,409,148);
-  id ? (
-    q=patch+8+(id-1)*12; t=q[0];
-    candy_button(x+12,y+7,194,candy_name(t),0) ? (
-      m=candy_menu(x+12,y+32,"Sift|Ripple|Swirl|Bonbon|Turntable|Pinch");
-      m && m!=t ? (pf_box_set(q,m); sliderchange(-1););
-    );
-    ui_dim(); ui_text(x+302,y+19,"Click name to replace",1,1);
-    j=0; loop(3,
-      (j!=1 || t==1 || t==2 || t==5) ? (
-        v=q+2+j*3; cx=x+12+j*132;
-        ui_dim(); ui_text(cx+60,y+50,j==2 ? "Mix" : j==1 ? (t==1 ? "Resonance" : "Depth") :
-          t==1 ? "Cutoff" : t==3 ? "Angle" : t==4 ? "Frequency" : t==6 ? "Gain" : "Rate",1,1);
-        candy_drag(v,cx,y+61,120,0,pf_box_default(t,j),j==0 ? t : j==1 && t==2 ? 7 : 0);
-        k=v[1];
-        k ? (
-          ui_color();
-          ui_box(cx+118*pf_box_value(v,src),y+81,2,8);
-        );
-        k>8 ? sprintf(#from,"LFO %c",56+k) : k ? sprintf(#from,"M%d",k) : strcpy(#from,"+ Mod");
-        candy_button(cx,y+101,k ? 55 : 120,#from,k) ? (
-          strcpy(#sources,"None|Macro 1|Macro 2|Macro 3|Macro 4|Macro 5|Macro 6|Macro 7|Macro 8");
-          h=0; count=0;
-          loop(6,
-            patch[320+h*3] ? (
-              sprintf(#tag,"|LFO %c",65+h); strcat(#sources,#tag);
-              360[count]=10+h; count+=1;
-            );
-            h+=1;
-          );
-          m=candy_menu(cx,y+126,#sources);
-          m>=10 ? m=360[m-10];
-          m ? (v[1]=m-1; !k ? v[2]=v[0]>0.5 ? -0.4 : 0.4; sliderchange(-1););
-        );
-        k ? candy_drag(v+2,cx+60,y+100,60,-1,0,0);
-      );
-      j+=1;
-    );
-  ) : (ui_dim(); ui_text(x+204,y+83,"Add an effect to start",1,1););
-);
 !ui_prev ? held=0;
 ui_local_theme=patch[3];
 ui_begin(860,740,"ASSORT","FX RACK",1,0.68,0.54,0.58,0.21,0.11,0);

@@ -162,9 +162,14 @@ Init では全マスが空になる。音色を選び直すとマクロは 0 に
 
 ## Charlotte Preview を弾く
 
-旧 Mint のラックを継承する試作版。Assort の内蔵は今後の予定。
+上部の **Assort FX** で発音後のステレオ信号を 4 レーンに送る。
+単体版 Assort と同じ操作でエフェクトを追加し、直列と並列を切り替えられる。
+**Back to synth** で音源に戻る。8 個のマクロと Output は両画面で共通。
+FX Mix を 0% にすると原音を確認できる。FX 側の Factory presets はラックだけを入れ替える。
 
 [新作デモ Charlotte Parfait](Examples/CharlotteParfait.RPP) は 100 BPM の 8 小節。
+1 トラック目は Assort を開いた状態で始まる。Macro 1 を上げると Petals のフィルターが開き、
+同時に Ripple のコーラスが深くなる。Mix の表示は基準値の 8% で、M1 の変調で最大 70% になる。
 Petals の和音に Orchard のステップ音型が応える。2 トラック目の Macro 5 で低音を調整できる。
 
 [Charlotte Garden を聴く](Examples/MintGarden.wav) · [デモを開く](Examples/CharlotteGarden.RPP) · [全音色を試聴する](Examples/MintAudition.wav)

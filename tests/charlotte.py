@@ -13,7 +13,7 @@ bank = (fx / 'charlotte-bank.jsfx-inc').read_text()
 for name in re.findall(r'^import (.+)',s,re.M):
     assert (fx/name).exists()
 params = re.findall(r'^slider(\d+):([^<]+)<([^,]+),([^,]+),([\d.]+)',s,re.M)
-assert [int(r[0]) for r in params] == list(range(1,49))
+assert [int(r[0]) for r in params] == list(range(1,50))
 assert "slider40:0<0,1,1{Chocolat,Whipped Cream}>-Theme" in s
 for i in range(1,9):
     assert f"slider{40+i}:0<0,100,0.1>-Macro {i}" in s
@@ -21,8 +21,8 @@ midi = (fx/'midi.jsfx-inc').read_text()
 assert 'event_limit=pf_next_cell=pf_midi_end()' in midi and 'write_at < event_limit' in midi
 layout = re.findall(r'(\w+)=pf_reserve\((\d+)\)',s)
 assert [k for k,n in layout[:7]] == ['grid','via','shapes','rates','synced','env_params','mods']
-assert sum(int(n) for k,n in layout[:7]) == 812 and layout[7][0]=='bias'
-assert 512+32768*4+sum(int(n) for k,n in layout) <= 8388608
+assert sum(int(n) for k,n in layout[:7]) == 812 and layout[7]==('patch','344')
+assert 512+32768*4+512+48*(11520+4)+sum(int(n) for k,n in layout) <= 8388608
 assert s.count('file_mem(0,pf_midi_end(),812)') == 2
 assert 'fmt_version==5' in s and 'file_mem(0,pf_midi_end(),812)!=812' in s
 patches = {}
@@ -53,9 +53,9 @@ def performance(name, body, values):
 def serialized(name):
     return encode_state(maps[name])
 
-def encode_state(grid):
+def encode_state(grid,fx_patch=()):
     assert len(grid)<=812
-    values=[5]+grid+[0]*(812-len(grid))
+    values=[5]+grid+[0]*(812-len(grid))+list(fx_patch)
     payload = struct.pack(f'<{len(values)}f',*values)
     lines = textwrap.wrap(base64.b64encode(payload).decode(),128)
     return '      <JS_SER\n'+''.join('        '+x+'\n' for x in lines)+'      >'
@@ -153,14 +153,24 @@ def rack_demo():
     state = encode_state(depths+via+shapes+rates+sync)
     return expression(state)
 
-def envelope_demo():
+def envelope_demo(parfait=False):
     # Env C opens the filter, Env D fades in vibrato on both oscillators.
     depths, via = [0]*220, [0]*140
     depths[160], depths[2], depths[3] = 48, 3, 3
     via[2] = via[3] = 18
     payload = depths+via+[0]*8+[-1,-1]+[0]*10
     payload += [220,560,22,300,870,400,82,240]+[0]*16
-    song = expression(encode_state(payload)).replace('Rack - C x E and H','Petals - two envelopes')
+    fx_patch = []
+    if parfait:
+        # Macro 1 opens the synth filter and increases Ripple's wet mix.
+        payload[80] = 42
+        fx_patch = [0]*344
+        fx_patch[0] = 3
+        fx_patch[2] = 1
+        fx_patch[8:20] = [2,0,0.52,0,0,0.6,0,0,0.08,1,0.62,1]
+        fx_patch[296] = 1
+        fx_patch[340:344] = [1]*4
+    song = expression(encode_state(payload,fx_patch)).replace('Rack - C x E and H','Petals - two envelopes')
     return song
 
 def check_demo(path,template):
@@ -228,17 +238,20 @@ assert demo.read_text()==project()
 def parfait_demo():
     # Eight bars. The oscillator rack answers a slowly opening pad.
     header='<REAPER_PROJECT 0.1 "7.35/OSX-arm64" 0\n  TEMPO 100 4 4\n'
-    for i,(source,name,level) in enumerate([(envelope_demo(),"Petals",0.32),
+    for i,(source,name,level) in enumerate([(envelope_demo(parfait=True),"Petals",0.32),
                                             (orchard_demo(),"Orchard",0.42)]):
         track=source[source.index('  <TRACK'):].removesuffix('>\n')
         track=re.sub('NAME "[^"]+"',f'NAME "Parfait / {name}"',track)
         track=track.replace('VOLPAN 0.72',f'VOLPAN {level}').replace('LENGTH 9.6','LENGTH 19.2')
+        params=track.split('charlotte.jsfx" ""\n        ')[1].splitlines()[0]
+        values=params.split()
         if i:
             track=track.replace('SHOW 1','SHOW 0')
-            params=track.split('charlotte.jsfx" ""\n        ')[1].splitlines()[0]
-            values=params.split()
             values[44]='48'  # Macro 5 brings in the lower oscillator.
-            track=track.replace(params,' '.join(values))
+        else:
+            values[40]='52'
+            values[48]='100'
+        track=track.replace(params,' '.join(values))
         header+=track
     return header+'>\n'
 
@@ -277,7 +290,14 @@ assert max(payload[404+68+4:404+68+12]) == 1
 for example in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen):
     states=list(read_states(example.read_text()))
     assert len(states)==(3 if example==demo else 2 if example==parfait else 1)
-    assert all(len(v)==813 and v[0]==5 for v in states)
+    for i,v in enumerate(states):
+        assert v[0]==5
+        if example==parfait and i==0:
+            fx=v[813:]
+            assert len(fx)==344 and fx[0]==3 and fx[296]==1
+            assert v[81]==42 and fx[8]==2 and fx[17]==1 and abs(fx[18]-0.62)<1e-6
+        else:
+            assert len(v)==813
 wheel,=read_states(motion.read_text())
 assert wheel[221+2]==6 and wheel[221+10]==13 and wheel[361+1]==1
 if '--check-rack' in sys.argv:
@@ -285,6 +305,9 @@ if '--check-rack' in sys.argv:
     original = root/'Examples'/saved.name
     assert original in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen) and not saved.samefile(original)
     expected = list(read_states(original.read_text()))
+    for state in expected:
+        if len(state)==813:
+            state.extend([3]+[0]*339+[1]*4)
     assert expected and list(read_states(saved.read_text()))==expected
     print(saved.name, 'rack state verified')
 

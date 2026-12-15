@@ -13,6 +13,7 @@ if '--clean' in sys.argv:
     sys.exit()
 
 src = (fx/'assort.jsfx').read_text().replace('desc:Petit Fours - Assort','desc:Assort QA')
+src = src.replace('import assort-panel.jsfx-inc','').replace('@init',(fx/'assort-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('gfx_showmenu(menu)','qa_menu')
 for key in ('x','y','cap'):
