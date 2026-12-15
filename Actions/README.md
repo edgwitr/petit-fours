@@ -13,7 +13,7 @@ REAPER 7 で [Petit Fours Studio.lua](Petit%20Fours%20Studio.lua) を登録し�
 追加の拡張は不要。左のカードを使うには [JSFX](../Effects/README.md) を先に導入する。
 
 1. トラックをひとつ選ぶか、N で末尾に新規トラックを作る。
-2. 左のカードか右上の数字キーで追加する。例えば 1 で Sprout、9 で Halo。
+2. 左のカードか右上の数字キーで追加する。例えば 1 で Sprout、9 で Mousse。
    Sprout と Mint は先頭に入り、既に音源がある場合は追加を止める。Sugar（Y）、Dust（I）、Marble（O）とエフェクトは末尾に追加できる。
 3. 右の一覧には他社製を含む通常のトラック FX が並ぶ。名前で開き、ON/OFF でバイパスする。
    Studio にフォーカスがある間は J/K で移動、Enter で開く、B でバイパス、Esc で終了。
@@ -24,8 +24,8 @@ Studio は REAPER の FX チェーンを直接編集する。挿入とバイパ�
 
 ### Lagoon
 
-音が出ているトラックをひとつ選び Studio で R を押すと、末尾に Glaze → Ripple → Halo を追加する。
-Glaze の A は両方の Mix（最大 80% と 60%）、B は Ripple の Depth、C は Halo の Decay、D は Ripple の Rate。
+音が出ているトラックをひとつ選び Studio で R を押すと、末尾に Glaze → Ripple → Mousse を追加する。
+Glaze の A は両方の Mix（最大 80% と 60%）、B は Ripple の Depth、C は Mousse の Decay、D は Ripple の Rate。
 Mist と Lagoon を切り替えると浅い揺れと深い残響を比較できる。追加は一度の Undo で戻せる。
 
 G は Glaze だけを追加する。単体では音をそのまま通す。好きな後段 FX のノブを触り、
@@ -40,7 +40,7 @@ B はレゾナンス、C はコーラスの深さ、D は速度。F は Sift 単
 
 ### Fudge
 
-D で Glaze → Press → Saturator を追加する。A は圧縮比、B は圧縮音の割合、
+D で Glaze → Press → Caramel を追加する。A は圧縮比、B は圧縮音の割合、
 C は Drive、D は歪みの割合。Press の Threshold を下げると小さな音にも圧縮がかかる。
 REDUCTION は原音と混ぜる前の圧縮量を示す。
 
@@ -62,31 +62,31 @@ Studio は配置と接続の編集を担当し、REAPER は FX の実行とパ�
 
 1. S で Silk を追加するか、G で Glaze を追加してから好きな Petit Fours エフェクトを並べる。
 2. 各 FX の画面で音を調整し、L で接続を編集する。順番は REAPER の FX チェーンで変更できる。
-3. L で Studio に戻り、J/K で保存対象の Glaze または Drift を選択する。U → Save to で 4 枠のいずれかを選び、名前を入力する。使用中の枠は上書きになる。
+3. L で Studio に戻り、J/K で保存対象の Glaze または Whisk を選択する。U → Save to で 4 枠のいずれかを選び、名前を入力する。使用中の枠は上書きになる。
 4. 別のトラックで U → Load を選ぶと末尾に追加される。追加は一度の Undo で戻せる。
 
 選択行から前へたどった最初の Glaze から次の Glaze の直前まで（なければ末尾まで）を保存する。
-前段に Glaze がなければ先頭の Drift から保存する。
+前段に Glaze がなければ先頭の Whisk から保存する。
 音色のパラメータ、個別バイパス、同じラック内の標準マクロ接続が対象。
 テーマ、REAPER の Wet、オートメーション、ピン配線は含まない。Sprout、Mint、他社 FX、外部変調が混ざると保存を中止する。
 保存先はローカルの REAPER ExtState。保存枠の上書きはプロジェクトの Undo 対象外。
 
 ### Mod links
 
-V → F → 7 の順で Drift、Sift、Ripple を追加する。各 FX を開いたら Studio に戻る。
-L で一覧を開き、Sift の cutoff と Ripple の mix の行でそれぞれ A を押して Drift Out を選ぶ。
+V → F → 7 の順で Whisk、Sift、Ripple を追加する。各 FX を開いたら Studio に戻る。
+L で一覧を開き、Sift の cutoff と Ripple の mix の行でそれぞれ A を押して Whisk Out を選ぶ。
 同じ波形で明るさとコーラスの量が変化する。
 
 Studio で Silk を追加し、Studio に戻って L を押す。もう一度 L でカードに戻る。
 選択トラックの対応パラメータが各行に並ぶ。番号は FX の順番を表す。
 
-- J/K で行を選ぶ。Source 欄または A で前段の Glaze A〜D と Drift Out を順番に切り替える。
+- J/K で行を選ぶ。Source 欄または A で前段の Glaze A〜D と Whisk Out を順番に切り替える。
 - 新規接続は深さ 50% から始まる。− と + で 5 ポイントずつ調整する。
 - Unlink または X で解除する。External は編集対象外。
-- 対応する接続先は Sift、Ripple、Halo、Press、Saturator のラック使用端子に加え、Swirl の Mix、Chime の Frequency と Mix、Sugar、Dust、Marble の Sustain と Marble の Position。Swirl の Angle は本体で設定する。
-- 空のトラックで V → O → L → A と押すと Drift の Out で Marble の Position を動かせる。
+- 対応する接続先は Sift、Ripple、Mousse、Press、Caramel のラック使用端子に加え、Swirl の Mix、Bonbon の Frequency と Mix、Sugar、Dust、Marble の Sustain と Marble の Position。Swirl の Angle は本体で設定する。
+- 空のトラックで V → O → L → A と押すと Whisk の Out で Marble の Position を動かせる。
 
-REAPER 側の LFO やオーディオ信号による変調が有効な行、前段の Glaze・Drift 以外からの接続、
+REAPER 側の LFO やオーディオ信号による変調が有効な行、前段の Glaze・Whisk 以外からの接続、
 深さが 0〜100% の範囲外の接続は External として保護する。
 編集対象の値が読み取れないときは書き込まない。途中で失敗した場合は変更済みの項目を逆順で戻す。
 復元にも失敗した場合は REAPER の Undo 履歴を確認する。

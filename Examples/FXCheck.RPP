@@ -10,12 +10,12 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/utility.jsfx" ""
+      <JS "petit-fours/spatula.jsfx" ""
         0 100 0 0 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/trim.jsfx" ""
+      <JS "petit-fours/pinch.jsfx" ""
         0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0
@@ -25,22 +25,22 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/halo.jsfx" ""
+      <JS "petit-fours/mousse.jsfx" ""
         24 3.2 5600 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/skipper.jsfx" ""
+      <JS "petit-fours/popcorn.jsfx" ""
         3 42 4200 100 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/orbit.jsfx" ""
+      <JS "petit-fours/turntable.jsfx" ""
         0 180 2 2 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/helix.jsfx" ""
+      <JS "petit-fours/twist.jsfx" ""
         0.23 850 2.7 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0
@@ -50,7 +50,7 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/saturator.jsfx" ""
+      <JS "petit-fours/caramel.jsfx" ""
         6 0 100 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0

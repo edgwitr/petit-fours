@@ -1,4 +1,4 @@
-desc:Petit Fours - Halo
+desc:Petit Fours - Mousse
 tags: reverb stereo
 slider1:24<0,150,1>-Pre-delay (ms)
 slider2:3.2<0.2,12,0.1>-Decay (s)
@@ -27,7 +27,7 @@ spl0=room.out_l;
 spl1=room.out_r;
 
 @gfx 480 310
-ui_begin(480,310,"HALO","STEREO REVERB",0.83,0.73,1,0.43922,0.26275,0.57255,5);
+ui_begin(480,310,"MOUSSE","STEREO REVERB",0.83,0.73,1,0.43922,0.26275,0.57255,5);
 ui_bank();
 ui_entry("Init");
   ui_param(24); ui_param(3.2); ui_param(5600); ui_param(28);

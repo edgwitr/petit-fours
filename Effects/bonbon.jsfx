@@ -1,4 +1,4 @@
-desc:Petit Fours - Chime
+desc:Petit Fours - Bonbon
 tags: ring modulation stereo
 slider1:110<1,2000,0.1>-Frequency (Hz)
 slider2:30<0,100,1>-Mix (%)
@@ -30,14 +30,14 @@ spl1*=gain;
 phase+=hz/srate;
 phase-=floor(phase);
 
-@gfx 380 210
-ui_begin(380,210,"CHIME","RING MOD",1,0.78,0.49,0.51,0.27,0.09,3);
+@gfx 440 210
+ui_begin(440,210,"BONBON","RING MOD",1,0.78,0.49,0.51,0.27,0.09,3);
 ui_bank();
 ui_entry("Init"); ui_param(110); ui_param(30); ui_end_entry();
 ui_entry("Pulse"); ui_param(4); ui_param(50); ui_end_entry();
 ui_entry("Copper"); ui_param(220); ui_param(75); ui_end_entry();
 ui_entry("Glass"); ui_param(739.9); ui_param(100); ui_end_entry();
-ui_factory(380);
-ui_panel(14,50,352,124);
-ui_knob(1,104,111,"Frequency","%.1f Hz",1,2000,0.1,110,1);
-ui_knob(2,276,111,"Mix","%.0f %%",0,100,1,30,0);
+ui_factory(440);
+ui_panel(14,50,412,124);
+ui_knob(1,119,111,"Frequency","%.1f Hz",1,2000,0.1,110,1);
+ui_knob(2,321,111,"Mix","%.0f %%",0,100,1,30,0);

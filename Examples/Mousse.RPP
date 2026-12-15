@@ -17,12 +17,12 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/utility.jsfx" ""
+      <JS "petit-fours/spatula.jsfx" ""
         0 125 0 0 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/halo.jsfx" ""
+      <JS "petit-fours/mousse.jsfx" ""
         24 3.2 5600 28
       >
       WAK 0 0
@@ -117,7 +117,7 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/saturator.jsfx" ""
+      <JS "petit-fours/caramel.jsfx" ""
         8 0 100 40 -1 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0
@@ -252,12 +252,12 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/saturator.jsfx" ""
+      <JS "petit-fours/caramel.jsfx" ""
         11 1 100 56 -2 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/utility.jsfx" ""
+      <JS "petit-fours/spatula.jsfx" ""
         0 100 1 0 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0

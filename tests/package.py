@@ -12,9 +12,15 @@ for name in files:
 
 fx = root / 'Effects'
 modules = {Path(name).name for name in files if name.endswith('.jsfx')}
+studio = (root/'Actions/Petit Fours Studio.lua').read_text()
+catalog = re.findall(r'\{"(\w+)","[^"]+","(\w+)","."\}', studio.split('local names={}')[0])
+assert {key+'.jsfx' for label,key in catalog} == modules
+assert all(label.lower()==key for label,key in catalog)
 for name in modules:
     source = (fx / name).read_text()
-    assert source.startswith('desc:Petit Fours - '), name
+    label = Path(name).stem.capitalize()
+    assert source.splitlines()[0] == 'desc:Petit Fours - '+label, name
+    assert re.search(r'ui_begin\(\d+,\d+,"'+label.upper()+'"', source), name
     for part in re.findall(r'^import (\S+)', source, re.M):
         assert part.endswith('.jsfx-inc') and 'Effects/' + part in files, (name, part)
 for demo in (root / 'Examples').glob('*.RPP'):

@@ -3,14 +3,14 @@ local r,g = reaper,gfx
 local catalog = {
   {"Sprout","Poly synth","sprout","1"}, {"Mint","Modular synth","mint","2"},
   {"Sugar","Oscillator layer","sugar","y"}, {"Dust","Noise layer","dust","i"},
-  {"Crumb","Bitcrusher","crumb","3"}, {"Saturator","Drive","saturator","4"},
-  {"Helix","Phaser","helix","5"}, {"Orbit","Pan + tremolo","orbit","6"},
-  {"Ripple","Chorus","ripple","7"}, {"Skipper","Delay","skipper","8"},
-  {"Halo","Reverb","halo","9"}, {"Stereo trim","Gain","trim","0"},
-  {"Utility","Stereo + meter","utility","-"}, {"Glaze","Macro source","glaze","g"},
+  {"Crumb","Bitcrusher","crumb","3"}, {"Caramel","Drive","caramel","4"},
+  {"Twist","Phaser","twist","5"}, {"Turntable","Pan + tremolo","turntable","6"},
+  {"Ripple","Chorus","ripple","7"}, {"Popcorn","Delay","popcorn","8"},
+  {"Mousse","Reverb","mousse","9"}, {"Pinch","Gain","pinch","0"},
+  {"Spatula","Stereo + meter","spatula","-"}, {"Glaze","Macro source","glaze","g"},
   {"Sift","Stereo filter","sift","f"}, {"Press","Compressor","press","c"},
-  {"Swirl","Stereo rotation","swirl","w"}, {"Chime","Ring modulation","chime","m"},
-  {"Drift","LFO source","drift","v"}, {"Marble","Wavetable","marble","o"}
+  {"Swirl","Stereo rotation","swirl","w"}, {"Bonbon","Ring modulation","bonbon","m"},
+  {"Whisk","LFO source","whisk","v"}, {"Marble","Wavetable","marble","o"}
 }
 local names={}
 for i,item in ipairs(catalog) do
@@ -75,14 +75,14 @@ local ports={
   marble={input={position=0,sustain=4}},
   sugar={input={sustain=4}}, dust={input={sustain=4}},
   swirl={input={mix=1}},
-  chime={input={frequency=0,mix=1}},
-  drift={out={Out=5}},
+  bonbon={input={frequency=0,mix=1}},
+  whisk={out={Out=5}},
   glaze={out={A=0,B=1,C=2,D=3}},
   ripple={input={rate=0,depth=1,mix=2}},
-  halo={input={decay=1,mix=3}},
+  mousse={input={decay=1,mix=3}},
   sift={input={cutoff=0,resonance=1}},
   press={input={ratio=1,mix=5}},
-  saturator={input={drive=0,mix=3}}
+  caramel={input={drive=0,mix=3}}
 }
 local function node(id,kind) return {id=id,kind=kind} end
 local function wire(from,output,to,input,scale)
@@ -110,13 +110,13 @@ local function plan(graph)
   end
   return links
 end
-local lagoon={name="Lagoon",nodes={node("m","glaze"),node("wave","ripple"),node("room","halo")},
+local lagoon={name="Lagoon",nodes={node("m","glaze"),node("wave","ripple"),node("room","mousse")},
   links={wire("m","A","wave","mix",0.8),wire("m","A","room","mix",0.6),
     wire("m","B","wave","depth",1),wire("m","C","room","decay",1),wire("m","D","wave","rate",1)}}
 local silk={name="Silk",nodes={node("m","glaze"),node("tone","sift"),node("wave","ripple")},
   links={wire("m","A","tone","cutoff",0.5),wire("m","A","wave","mix",0.65),
     wire("m","B","tone","resonance",0.75),wire("m","C","wave","depth",1),wire("m","D","wave","rate",1)}}
-local fudge={name="Fudge",nodes={node("m","glaze"),node("comp","press"),node("color","saturator")},
+local fudge={name="Fudge",nodes={node("m","glaze"),node("comp","press"),node("color","caramel")},
   links={wire("m","A","comp","ratio",0.6),wire("m","B","comp","mix",1),
     wire("m","C","color","drive",0.5),wire("m","D","color","mix",1)}}
 local racks={{lagoon,"R"},{silk,"S"},{fudge,"D"}}
@@ -124,8 +124,8 @@ local ids={}
 for i,item in ipairs(catalog) do ids[item[3]]=i end
 -- Save only the sound controls. Theme and host bypass/wet pseudo-parameters
 -- are not sliders in the rack schema.
-local controls={marble=7,sugar=7,dust=7,drift=4,glaze=4,sift=4,ripple=3,halo=4,press=6,saturator=5,
-  swirl=2,chime=2,crumb=3,helix=4,orbit=4,skipper=5,trim=1,utility=7}
+local controls={marble=7,sugar=7,dust=7,whisk=4,glaze=4,sift=4,ripple=3,mousse=4,press=6,caramel=5,
+  swirl=2,bonbon=2,crumb=3,twist=4,turntable=4,popcorn=5,pinch=1,spatula=7}
 for kind in pairs(controls) do ports[kind]=ports[kind] or {input={}} end
 local function kindAt(t,i)
   local _,ident=r.TrackFX_GetNamedConfigParm(t,i,"fx_ident")
@@ -137,13 +137,13 @@ local function portName(map,index)
 end
 local function capture(t,focus)
   local start=focus
-  local drift
+  local whisk
   while start>=0 and kindAt(t,start)~="glaze" do
-    if kindAt(t,start)=="drift" then drift=start end
+    if kindAt(t,start)=="whisk" then whisk=start end
     start=start-1
   end
-  if start<0 and drift then start=drift end
-  assert(start>=0,"Select Glaze, Drift or a following effect")
+  if start<0 and whisk then start=whisk end
+  assert(start>=0,"Select Glaze, Whisk or a following effect")
   local data={}
   for i=start,r.TrackFX_GetCount(t)-1 do
     local kind=kindAt(t,i)
@@ -344,7 +344,7 @@ local function linkList(t,key,click,w,h)
   label(26,118,"SOURCE",3,4)
   label(192,118,"DESTINATION",3,4)
   label(w-198,118,"DEPTH",3,4)
-  if #rows==0 then label(26,162,"Add Drift or Glaze followed by Sift or Ripple in Studio.",1,4) end
+  if #rows==0 then label(26,162,"Add Whisk or Glaze followed by Sift or Ripple in Studio.",1,4) end
   local n=math.floor((h-190)/42)
   local step=key==106 and 1 or key==107 and -1 or 0
   if g.mouse_wheel~=0 then step=g.mouse_wheel>0 and -1 or 1; g.mouse_wheel=0 end

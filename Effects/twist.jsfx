@@ -1,4 +1,4 @@
-desc:Petit Fours - Helix
+desc:Petit Fours - Twist
 tags: phaser stereo
 slider1:0.23<0.02,4,0.01>-Rate (Hz)
 slider2:850<100,4000,1:log>-Center (Hz)
@@ -77,7 +77,7 @@ x = y;
 spl1 += wet*(x-spl1);
 
 @gfx 480 310
-ui_begin(480,310,"HELIX","STEREO PHASER",0.95,0.68,0.91,0.53333,0.21569,0.46275,5);
+ui_begin(480,310,"TWIST","STEREO PHASER",0.95,0.68,0.91,0.53333,0.21569,0.46275,5);
 ui_bank();
 ui_entry("Init");
   ui_param(0.23); ui_param(850); ui_param(2.7); ui_param(50);

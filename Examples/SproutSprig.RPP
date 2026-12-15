@@ -17,7 +17,7 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/utility.jsfx" ""
+      <JS "petit-fours/spatula.jsfx" ""
         0 125 0 0 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0
@@ -112,7 +112,7 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/utility.jsfx" ""
+      <JS "petit-fours/spatula.jsfx" ""
         0 125 0 0 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0

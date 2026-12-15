@@ -39,7 +39,7 @@ selected=1
 gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=77,440,1
 tick()
 tick()
-assert(#chain==1 and opened=="JS: petit-fours/halo.jsfx")
+assert(#chain==1 and opened=="JS: petit-fours/mousse.jsfx")
 gfx.mouse_cap=0
 tick("1")
 tick("2")
@@ -212,7 +212,7 @@ tick("l")
 tick("w")
 assert(opened=="JS: petit-fours/swirl.jsfx")
 tick("m")
-assert(opened=="JS: petit-fours/chime.jsfx")
+assert(opened=="JS: petit-fours/bonbon.jsfx")
 
 -- Third-party files with matching names must never become link targets.
 local function probe(source,dest)
@@ -272,7 +272,7 @@ choice=6; tick("u")
 assert(storage.rack2:match("1Out"))
 choice=2; tick("u")
 assert(#chain==4 and links["3.param.0.plink.effect"]=="2" and links["3.param.0.plink.param"]=="5")
-print("Drift first link and recall OK")
+print("Whisk first link and recall OK")
 
 chain,links={},{}
 tick("y"); tick("i")
@@ -284,4 +284,4 @@ tick("v"); tick("o")
 assert(opened=="JS: petit-fours/marble.jsfx")
 tick("l"); tick("a"); tick("l")
 assert(links["1.param.0.plink.param"]=="5")
-print("Drift to Marble OK")
+print("Whisk to Marble OK")

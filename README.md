@@ -235,37 +235,37 @@ FX ブラウザを更新し、Petit Fours で検索する。
 | Marble | Opal, Porcelain, Obsidian |
 | Sugar | Marzipan, Toffee, Crystal |
 | Dust | Brush, Fizz, Mist |
-| Drift | Breath, Tide, Chop |
-| Chime | Pulse, Copper, Glass |
+| Whisk | Breath, Tide, Chop |
+| Bonbon | Pulse, Copper, Glass |
 | Glaze | Mist, Lagoon |
 | Press | Glue, Snap, Parallel |
 | Sift | Velvet, Radio, Air |
 | Swirl | Lean Left, Lean Right, Side / Mid |
 | Crumb | Dust, Pocket Radio, Arcade, Broken Clock |
-| Halo | Drum Booth, Velvet Room, Silver Plate, Long Chapel, Midnight Send |
-| Helix | Slow Orbit, Funk Keys, Low Tide, Laser Sweep |
+| Mousse | Drum Booth, Velvet Room, Silver Plate, Long Chapel, Midnight Send |
+| Twist | Slow Orbit, Funk Keys, Low Tide, Laser Sweep |
 | Mint | [6 種類 × 5 音色](#音色ガイド) |
-| Orbit | Slow Drift, Eighth Pulse, Hard Switch, Soft Shuffle |
+| Turntable | Slow Drift, Eighth Pulse, Hard Switch, Soft Shuffle |
 | Ripple | Silk Doubler, Sea Glass, Worn Cassette, Deep Water |
-| Saturator | Silk Bus, Warm Keys, Bass Ember, Drum Edge |
-| Skipper | Slapback, Triplet Run, Dotted Tape, Wide Quarter, Half Note Mist |
+| Caramel | Silk Bus, Warm Keys, Bass Ember, Drum Edge |
+| Popcorn | Slapback, Triplet Run, Dotted Tape, Wide Quarter, Half Note Mist |
 | Sprout | Glass, Reed, Root, Cloud Choir, Porcelain, Rubber Bass, Neon Lead, Reverse Bloom, Pistachio Tide, Sugar Pulse, Mint Sprig, Slow Blossom |
-| Trim | Soft Trim, Half Level, Headroom, Quiet Check |
-| Utility | Mono Check, Side Check, Wide Glass, Narrow Bass, Swap LR |
+| Pinch | Soft Trim, Half Level, Headroom, Quiet Check |
+| Spatula | Mono Check, Side Check, Wide Glass, Narrow Bass, Swap LR |
 
-## Drift
+## Whisk
 
 Studio の V で追加する独立 LFO。音声はそのまま通し、Out をブロックごとに 0〜100% で更新する。
 Free は Rate（Hz）、Sync は Cycle（拍数）で周期を決める。再生中の Sync は曲の拍位置に追従する。
 Sine は正弦波、Tri は三角波、Gate は矩形波。Studio なしでも REAPER のパラメータリンクから Out を選べる。
 
-## Swirl と Chime
+## Swirl と Bonbon
 
 Studio の W で Swirl を追加する。左右の信号を回転させ、モノの素材なら正の角度で右へ寄せる。
 Mix は回転角の割合。Side / Mid は左に差、右に和を出す。左右の二乗和は保たれるが、
 片側のピークは最大約 3 dB 上がり得る。モノに畳んだときの音も確認する。
 
-M で Chime を追加する。左右に同じ正弦波を掛けるリングモジュレーター。
+M で Bonbon を追加する。左右に同じ正弦波を掛けるリングモジュレーター。
 Pulse は毎秒 4 回の音量変化、Glass は原音を残さず金属的な響きに変える。
 高域の素材では和周波数がナイキスト周波数を超えると折り返しが生じる。
 
@@ -282,15 +282,15 @@ Pulse は毎秒 4 回の音量変化、Glass は原音を残さず金属的な�
 - ノブを上にドラッグすると値が増え、下にドラッグすると減る。Shift を押しながら動かすと変化量が 1/10 になる。
 - 選択肢はクリックで直接切り替える。同じノブや選択肢をダブルクリック（0.4 秒以内）または右クリックするとその項目だけ初期値に戻る。
 - Sprout の折れ線は ADSR の概形。VOICES の数字は MIDI ノート番号で、青はリリース中の音。
-- Ripple、Orbit、Helix の線は左右の変調の概形で、色付きが左、灰色が右。Crumb は正弦波を処理した模式図。
+- Ripple、Turntable、Twist の線は左右の変調の概形で、色付きが左、灰色が右。Crumb は正弦波を処理した模式図。
 
 新しい JSFX ではヘッダーに `import preset.jsfx-inc` と `import panel.jsfx-inc` を置き、標準表示を隠す項目はスライダー名の先頭に
 `-` を付ける。`@gfx` で `ui_begin` を呼び、連続値には `ui_knob`、選択肢ごとに `ui_choice` を使う。
-ノブの最小値・最大値・刻み・初期値は slider 宣言に合わせる。最小構成は [trim.jsfx](Effects/trim.jsfx) を参照。
+ノブの最小値・最大値・刻み・初期値は slider 宣言に合わせる。最小構成は [pinch.jsfx](Effects/pinch.jsfx) を参照。
 
-## Petit Fours - Utility
+## Petit Fours - Spatula
 
-FX ブラウザで `Petit Fours - Utility` を検索する。見つからない場合は FX 一覧を更新する。
+FX ブラウザで `Petit Fours - Spatula` を検索する。見つからない場合は FX 一覧を更新する。
 初期状態はゲイン 0 dB、幅 100%、左右とも正極性で入力をそのまま通す。
 
 - Width は中央の音を保ちながら左右の差を調整する。0% でモノ、100% で原音、200% で差成分が 2 倍になる。
@@ -299,7 +299,7 @@ FX ブラウザで `Petit Fours - Utility` を検索する。見つからない�
 - PEAK は出力のサンプルピーク。0 dBFS 以上で数値が約 1 秒赤くなる。リミッターは入っていないので、幅を広げた際は Gain で調整する。
 - CORRELATION は出力の左右相関。+1 は同相、-1 に近いほどモノ化で打ち消しやすい。無音や片側のみのときは「--」を表示する。
 
-## Petit Fours - Saturator
+## Petit Fours - Caramel
 
 波形の曲線を表示するステレオ用の歪みエフェクト。Drive で入力を押し込み、Mix で原音と混ぜる。
 Compensation は −12 dBFS の基準信号に対するレベル補正で、素材ごとの聴感音量を揃える機能ではない。
@@ -343,7 +343,7 @@ Sugar Pulse は半拍周期で音量と明るさが連動する。ベースの R
 
 | トラック | 音作り |
 | --- | --- |
-| Glass | 三角波のコード。Attack を長くして Utility で幅を 125% に広げた音 |
+| Glass | 三角波のコード。Attack を長くして Spatula で幅を 125% に広げた音 |
 | Reed | パルス波のアルペジオ。Decay を短くして Silk で軽く歪ませた音 |
 | Root | ノコギリ波と 1 オクターブ下の正弦波。Ember を通してモノにまとめたベース |
 
@@ -361,12 +361,12 @@ Reed をソロにし、MIDI エディタの CC レーンで「01 Mod Wheel」を
 - Vibrato rate は揺れの速さ。初期値は 5 Hz。
 - Wheel depth はホイールを最大まで上げたときの音程の振れ幅。初期値は ±30 セント。0 にすると無効になる。
 
-## Petit Fours - Skipper
+## Petit Fours - Popcorn
 
-[原音](Examples/Sprout.wav) と [Skipper を通した音](Examples/Skipper.wav) をヘッドホンで聴き比べる。
+[原音](Examples/Sprout.wav) と [Popcorn を通した音](Examples/Popcorn.wav) をヘッドホンで聴き比べる。
 試聴版は Sprout のステレオミックスに初期設定の処理を C に移して適用し、末尾に 4 秒の余韻を加えたもの。
-REAPER で同じ設定を試すには [Sprout.RPP](Examples/Sprout.RPP) の Master FX に Skipper を追加する。
-アルペジオだけを跳ねさせたいときは、代わりに Reed の Saturator の後ろに置く。
+REAPER で同じ設定を試すには [Sprout.RPP](Examples/Sprout.RPP) の Master FX に Popcorn を追加する。
+アルペジオだけを跳ねさせたいときは、代わりに Reed の Caramel の後ろに置く。
 
 | 操作 | 初期値 | 効果 |
 | --- | --- | --- |
@@ -389,25 +389,25 @@ Sync やテンポが変わると、25 ms かけて新しい間隔に切り替わ
 | --- | --- | --- |
 | 0.00 秒 | 原音 | Glass の伸びる和音と Reed の短い音 |
 | 4.69 秒 | Petit Fours - Ripple | 左右でタイミングをずらしたコーラス。Depth を上げると音程の揺れが深くなる |
-| 9.39 秒 | Petit Fours - Helix | 4 段のフェイザー。Mix 50% で最も深く音が削れ、Center でその帯域が動く |
-| 14.08 秒 | Petit Fours - Orbit | 2 拍で左右を一往復する。Stereo phase を 0 度にすると両側が同時に脈打つ |
+| 9.39 秒 | Petit Fours - Twist | 4 段のフェイザー。Mix 50% で最も深く音が削れ、Center でその帯域が動く |
+| 14.08 秒 | Petit Fours - Turntable | 2 拍で左右を一往復する。Stereo phase を 0 度にすると両側が同時に脈打つ |
 | 18.78 秒 | Petit Fours - Crumb | 7 ビット、6.4 kHz 相当の粗い粒立ち。Sample rate を下げると折り返し音が目立つ |
 
-[Sprout.RPP](Examples/Sprout.RPP) で試すときは、Glass に Ripple、Reed に Orbit を挿すと、
-ベースを中央に残したまま上のパートだけが動く。Orbit の Cycle は 4 分音符を 1 拍とした周期。
+[Sprout.RPP](Examples/Sprout.RPP) で試すときは、Glass に Ripple、Reed に Turntable を挿すと、
+ベースを中央に残したまま上のパートだけが動く。Turntable の Cycle は 4 分音符を 1 拍とした周期。
 テンポに速度が追従し、位相はエフェクトの初期化時に始まる。
-Crumb の Sample rate はプロジェクトのサンプルレートが上限。Mix を 0%（Orbit は Depth を 0%）にすると原音に戻る。
+Crumb の Sample rate はプロジェクトのサンプルレートが上限。Mix を 0%（Turntable は Depth を 0%）にすると原音に戻る。
 
-## Petit Fours - Halo
+## Petit Fours - Mousse
 
-[Halo.RPP](Examples/Halo.RPP) では Glass にだけ残響を加える。[試聴版](Examples/Halo.wav) は
+[Mousse.RPP](Examples/Mousse.RPP) では Glass にだけ残響を加える。[試聴版](Examples/Mousse.wav) は
 Sprout のミックス全体に同じ初期値の処理を C で適用したもの。8 本の遅延を混ぜて左右に返す。
 Pre-delay は反響までの追加時間。Decay は低域の残響時間の目安で、Damping の周波数を下げると
 高音が早く消える。センド先では Mix を 100% にする。
 
 ## 共通 DSP — LFO
 
-Sprout、Ripple、Helix、Orbit は [lfo.jsfx-inc](Effects/lfo.jsfx-inc) も読み込む。
+Sprout、Ripple、Twist、Turntable は [lfo.jsfx-inc](Effects/lfo.jsfx-inc) も読み込む。
 手動で導入する場合は Effects 内のすべての jsfx-inc を同じ場所に置く。
 位相は呼び出し側で 0 以上 1 未満の周期として保持し、1 サンプルにつき一度だけ進める。
 下の例では右が左より 1/4 周期進む。

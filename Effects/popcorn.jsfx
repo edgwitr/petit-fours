@@ -1,4 +1,4 @@
-desc:Petit Fours - Skipper
+desc:Petit Fours - Popcorn
 tags: delay stereo ping-pong
 slider1:3<0,5,1{1/16,1/8 triplet,1/8,1/8 dotted,1/4,1/2}>-Sync
 slider2:42<0,92,1>-Feedback (%)
@@ -66,7 +66,7 @@ spl0 += wet*(lp_l-spl0);
 spl1 += wet*(lp_r-spl1);
 
 @gfx 540 338
-ui_begin(540,338,"SKIPPER","PING-PONG DELAY",0.58,0.83,1,0.09412,0.3451,0.51765,6);
+ui_begin(540,338,"POPCORN","PING-PONG DELAY",0.58,0.83,1,0.09412,0.3451,0.51765,6);
 ui_bank();
 ui_entry("Init");
   ui_param(3); ui_param(42); ui_param(4200); ui_param(100);

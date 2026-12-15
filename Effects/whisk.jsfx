@@ -1,4 +1,4 @@
-desc:Petit Fours - Drift
+desc:Petit Fours - Whisk
 tags: modulation LFO
 slider1:0.5<0.05,8,0.01>-Rate (Hz)
 slider2:4<0.25,16,0.25>-Cycle (beats)
@@ -32,7 +32,7 @@ spl0=spl0;
 spl1=spl1;
 
 @gfx 480 274
-ui_begin(480,274,"DRIFT","LFO",0.45,0.91,0.77,0.05,0.40,0.33,5);
+ui_begin(480,274,"WHISK","LFO",0.45,0.91,0.77,0.05,0.40,0.33,5);
 ui_bank();
 ui_entry("Init"); ui_param(0.5); ui_param(4); ui_param(0); ui_param(0); ui_end_entry();
 ui_entry("Breath"); ui_param(0.12); ui_param(8); ui_param(0); ui_param(0); ui_end_entry();

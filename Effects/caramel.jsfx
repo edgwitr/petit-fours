@@ -1,4 +1,4 @@
-desc:Petit Fours - Saturator
+desc:Petit Fours - Caramel
 tags: saturation distortion waveshaper stereo
 slider1:6<0,36,0.1>-Drive (dB)
 slider2:0<0,2,1{Silk,Ember,Edge}>-Curve
@@ -62,7 +62,7 @@ peak = max(level, peak * decay);
 over = level >= 1 ? srate : max(0, over - 1);
 
 @gfx 500 350
-ui_begin(500,350,"SATURATOR","WAVESHAPER",1,0.61,0.44,0.61176,0.21961,0.09412,6);
+ui_begin(500,350,"CARAMEL","WAVESHAPER",1,0.61,0.44,0.61176,0.21961,0.09412,6);
 ui_bank();
 ui_entry("Init");
   ui_param(6); ui_param(0); ui_param(100); ui_param(50);

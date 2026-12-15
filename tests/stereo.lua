@@ -1,4 +1,4 @@
--- Numerical checks of the arithmetic subset used by Swirl and Chime.
+-- Numerical checks of the arithmetic subset used by Swirl and Bonbon.
 -- Execute the actual section expressions under Lua, not a JSFX host.
 local function compile(section,env)
   local src=section:gsub("//[^\n]*",""):gsub("%$pi","pi")
@@ -36,7 +36,7 @@ for _,rate in ipairs({44100,48000,96000}) do
   local dry=effect("swirl",rate,-45,0)
   l,r=dry(0.2,0.7)
   near(l,0.2); near(r,0.7)
-  local ring,adjust=effect("chime",rate,220,100)
+  local ring,adjust=effect("bonbon",rate,220,100)
   local bins={[780]=0,[1000]=0,[1220]=0}
   for i=0,rate/10-1 do
     local t=2*math.pi*i/rate
@@ -49,5 +49,5 @@ for _,rate in ipairs({44100,48000,96000}) do
   adjust(2000,0)
   for i=1,rate/4 do l,r=ring(0.5,-0.25) end
   near(l,0.5); near(r,-0.25)
-  print(rate,"Swirl and Chime OK")
+  print(rate,"Swirl and Bonbon OK")
 end

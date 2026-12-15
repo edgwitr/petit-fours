@@ -1,4 +1,4 @@
-desc:Petit Fours - Utility
+desc:Petit Fours - Spatula
 tags: utility stereo gain meter
 slider1:0<-60,12,0.1>-Gain (dB)
 slider2:100<0,200,1>-Width (%)
@@ -65,7 +65,7 @@ power_r += avg * (spl1 * spl1 - power_r);
 cross_lr += avg * (spl0 * spl1 - cross_lr);
 
 @gfx 520 362
-ui_begin(520,362,"UTILITY","STEREO TOOLS",1,0.89,0.69,0.44706,0.28235,0.13333,8);
+ui_begin(520,362,"SPATULA","STEREO TOOLS",1,0.89,0.69,0.44706,0.28235,0.13333,8);
 ui_bank();
 ui_entry("Init");
   ui_param(0); ui_param(100); ui_param(0); ui_param(0);
