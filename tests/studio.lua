@@ -111,7 +111,7 @@ reject(graph.links[1],"scale",0/0)
 reject(graph.links[1],"from","room")
 reject(graph.links,2,graph.links[1])
 print("Rack graph OK")
-reaper.TrackFX_GetNumParams=function() return 10 end
+reaper.TrackFX_GetNumParams=function() return 40 end
 reaper.TrackFX_GetNamedConfigParm=function(t,i,key)
   if key=="fx_ident" then return true,t[i+1].name end
   return true,links[i.."."..key] or "0"
@@ -294,3 +294,14 @@ tick("v"); tick("p"); assert(channels==4)
 channels=8; tick("e"); tick("x"); tick("a"); assert(channels==8)
 assert(chain[5].name=="JS: petit-fours/ribbon.jsfx")
 print("Parallel routing channels OK")
+for _,item in ipairs({{"h",5},{"q",10},{"=",34}}) do
+  chain,links={},{}
+  tick(item[1]); tick("a"); tick("l"); tick("a"); tick("l")
+  assert(links["1.param.0.plink.param"]==tostring(item[2]))
+end
+chain,links={},{}
+tick("v"); tick("z"); tick(","); tick("a"); tick("l")
+tick("a"); tick("j"); tick("a"); tick("a")
+assert(links["1.param.1.plink.effect"]=="0" and links["2.param.0.plink.effect"]=="1")
+tick("l")
+print("Standalone envelopes, steps, curves and chained modulators OK")

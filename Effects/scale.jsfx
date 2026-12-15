@@ -1,0 +1,38 @@
+desc:Petit Fours - Scale
+tags: modulation
+slider1:50<0,100,0.1>-A
+slider2:50<0,100,0.1>-B
+slider3:0<0,5,1{Multiply,Add,Subtract,Min,Max,Average}>-Operation
+slider4:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+slider5:0<0,100,0.01>-Out (%)
+import math.jsfx-inc
+import pattern.jsfx-inc
+import preset.jsfx-inc
+import panel.jsfx-inc
+in_pin:A Left
+in_pin:A Right
+out_pin:A Left
+out_pin:A Right
+@block
+value=max(0,pf_math(slider1*0.01,slider2*0.01,slider3));
+slider5=100*value; sliderchange(16);
+@sample
+spl0=spl0;
+
+@gfx 520 268
+ui_begin(520,268,"SCALE","MATH",0.96,0.70,0.53,0.56,0.23,0.09,4);
+ui_bank();
+ui_entry("Init"); ui_param(50); ui_param(50); ui_param(0); ui_end_entry();
+ui_entry("Sum"); ui_param(20); ui_param(30); ui_param(1); ui_end_entry();
+ui_entry("Average"); ui_param(20); ui_param(70); ui_param(5); ui_end_entry();
+ui_factory(520);
+ui_panel(14,50,492,122);
+ui_knob(1,137,110,"A","%.1f %%",0,100,0.1,50,0);
+ui_knob(2,383,110,"B","%.1f %%",0,100,0.1,50,0);
+ui_dim(); ui_box(18,180,484,5); ui_color(); ui_box(18,180,484*value,5);
+ui_choice(3,0,0,18,194,80,"A x B");
+ui_choice(3,1,0,99,194,80,"A + B");
+ui_choice(3,2,0,180,194,80,"A - B");
+ui_choice(3,3,0,261,194,80,"Min");
+ui_choice(3,4,0,342,194,80,"Max");
+ui_choice(3,5,0,423,194,80,"Mean");

@@ -1,0 +1,13 @@
+// Shared cyclic steps, drawn curves and bounded arithmetic.
+@init
+// Each module record holds kind, input A, input B, operation/length and
+// 64 signed points. Only earlier slots can feed a processor.
+function pf_pattern(q,p) local(n,t,j) (
+  n=q[0]==2 ? max(1,min(16,floor(q[3]))) : 64;
+  t=p*n; j=floor(t);
+  q[0]==2 ? q[4+j] : q[4+j]+(t-j)*(q[4+(j+1)%64]-q[4+j]);
+);
+function pf_math(a,b,op) (
+  max(-1,min(1,op==0 ? a*b : op==1 ? a+b : op==2 ? a-b :
+    op==3 ? min(a,b) : op==4 ? max(a,b) : (a+b)*0.5));
+);

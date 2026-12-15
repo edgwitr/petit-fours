@@ -54,6 +54,7 @@ import generator.jsfx-inc
 import filter.jsfx-inc
 import env.jsfx-inc
 import lfo.jsfx-inc
+import pattern.jsfx-inc
 import rack.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc

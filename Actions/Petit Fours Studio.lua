@@ -14,7 +14,12 @@ local catalog = {
   {"Ribbon","VCA","ribbon","a"},
   {"Flake","Split","flake","p"},
   {"Batter","Mixer","batter","e"},
-  {"Fold","Crossfade","fold","x"}
+  {"Fold","Crossfade","fold","x"},
+  {"Souffle","MIDI ADSR","souffle","h"},
+  {"Sprinkle","Random / hold","sprinkle","z"},
+  {"Wafer","Step","wafer","q"},
+  {"Icing","Draw LFO","icing","="},
+  {"Scale","Math","scale",","}
 }
 local names={}
 for i,item in ipairs(catalog) do
@@ -83,6 +88,11 @@ end
 -- Logical ports are stable across layout edits. Only the host adapter uses
 -- zero-based FX/slider numbers. Audio follows node order in this first version.
 local ports={
+  souffle={out={Out=5}},
+  sprinkle={input={input=1},out={Out=4}},
+  wafer={out={Out=10}},
+  icing={out={Out=34}},
+  scale={input={a=0,b=1},out={Out=4}},
   ribbon={input={gain=0}},
   flake={input={copy=0}},
   batter={input={a=0,b=1}},
@@ -139,7 +149,8 @@ local ids={}
 for i,item in ipairs(catalog) do ids[item[3]]=i end
 -- Save only the sound controls. Theme and host bypass/wet pseudo-parameters
 -- are not sliders in the rack schema.
-local controls={ribbon=1,flake=1,batter=2,fold=1,
+local controls={souffle=4,sprinkle=3,wafer=9,icing=33,scale=3,
+  ribbon=1,flake=1,batter=2,fold=1,
   marble=7,sugar=7,dust=7,whisk=4,glaze=4,sift=4,ripple=3,mousse=4,press=6,caramel=5,
   swirl=2,bonbon=2,crumb=3,twist=4,turntable=4,popcorn=5,pinch=1,spatula=7}
 for kind in pairs(controls) do ports[kind]=ports[kind] or {input={}} end
@@ -153,13 +164,14 @@ local function portName(map,index)
 end
 local function capture(t,focus)
   local start=focus
-  local whisk
+  local sourceIndex
   while start>=0 and kindAt(t,start)~="glaze" do
-    if kindAt(t,start)=="whisk" then whisk=start end
+    local spec=ports[kindAt(t,start)]
+    if spec and spec.out then sourceIndex=start end
     start=start-1
   end
-  if start<0 and whisk then start=whisk end
-  assert(start>=0,"Select Glaze, Whisk or a following effect")
+  if start<0 and sourceIndex then start=sourceIndex end
+  assert(start>=0,"Select a modulation source or following effect")
   local data={}
   for i=start,r.TrackFX_GetCount(t)-1 do
     local kind=kindAt(t,i)
@@ -342,17 +354,19 @@ local function linkList(t,key,click,w,h)
   for i=0,r.TrackFX_GetCount(t)-1 do
     local kind=kindAt(t,i)
     local spec=ports[kind]
+    local previousSources=#sources
     if spec and spec.out then
       for j=0,r.TrackFX_GetNumParams(t,i)-1 do
         local port=portName(spec.out,j)
         if port then sources[#sources+1]={fx=i,param=j,name=(i+1).." "..catalog[ids[kind]][1].." "..port} end
       end
-    elseif spec then
+    end
+    if spec and spec.input then
       local inputs={}
       for name,param in pairs(spec.input) do inputs[param]=name end
       for param=0,r.TrackFX_GetNumParams(t,i)-1 do
         if inputs[param] then
-          rows[#rows+1]={fx=i,param=param,count=#sources,
+          rows[#rows+1]={fx=i,param=param,count=previousSources,
             name=(i+1).." "..catalog[ids[kind]][1].." / "..inputs[param]}
         end
       end
@@ -361,7 +375,7 @@ local function linkList(t,key,click,w,h)
   label(26,118,"SOURCE",3,4)
   label(192,118,"DESTINATION",3,4)
   label(w-198,118,"DEPTH",3,4)
-  if #rows==0 then label(26,162,"Add Whisk or Glaze followed by Sift or Ripple in Studio.",1,4) end
+  if #rows==0 then label(26,162,"Add a source and a destination such as Sift.",1,4) end
   local n=math.floor((h-190)/42)
   local step=key==106 and 1 or key==107 and -1 or 0
   if g.mouse_wheel~=0 then step=g.mouse_wheel>0 and -1 or 1; g.mouse_wheel=0 end
