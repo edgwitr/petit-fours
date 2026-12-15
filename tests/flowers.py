@@ -30,10 +30,26 @@ if '--demo' in sys.argv:
     out.write_text(demo)
 assert out.read_text()==demo
 bloom=(root/'Effects/bloom.jsfx').read_text()
-for name in ('Borage','Lilac'):
-    song=(examples/('Bloom.RPP' if name=='Borage' else 'Lilac.RPP')).read_text()
-    values=re.search(r'bloom.jsfx" ""\s+([^\n]+)',song)[1].split()
-    preset=bloom.split('ui_entry("'+name+'");')[1].split('ui_end_entry')[0]
-    patch=re.findall(r'ui_param\(([^)]+)\)',preset)
-    assert values[:len(patch)]==patch
-print('Prism sample data and Bloom demo presets OK')
+params=re.findall(r'^slider(\d+):[^<]+<([^,]+),([^,]+),([\d.]+)',bloom,re.M)
+assert len(params)==53
+patches={}
+for name,body in re.findall(r'ui_entry\("([^"]+)"\);(.*?)ui_end_entry',bloom,re.S):
+    patch=re.findall(r'ui_param\(([^)]+)\)',body)
+    assert len(patch)==52
+    for value,(i,lo,hi,step) in zip(patch,params):
+        assert float(lo)<=float(value)<=float(hi),(name,i)
+        tick=(float(value)-float(lo))/float(step)
+        assert abs(tick-round(tick))<1e-6
+    patches[name]=patch
+assert set(int(v[4]) for v in patches.values())==set(range(6))
+for title,name in [('Bloom','Borage'),('Lilac','Lilac'),('Unfold','Init')]:
+    path=examples/(title+'.RPP')
+    template=(examples/'Bloom.RPP').read_text()
+    song=template.replace('Bloom / Borage','Bloom / '+('Unfold' if name=='Init' else name))
+    state=' '.join(patches[name]+['0']+['-']*11)
+    song=re.sub(r'(bloom.jsfx" ""\n        )[^\n]+',lambda m:m[1]+state,song)
+    song=scores.arrange(title,song)
+    if '--demo' in sys.argv:
+        path.write_text(song)
+    assert path.read_text()==song,title
+print('Prism, Bloom presets, six algorithms and three demos OK')

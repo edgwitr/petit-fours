@@ -1,0 +1,32 @@
+// Three feed-forward operators. The three edge gains never depend on the
+// audible levels. Reserve 9 cells per voice (3 phases, 3 sync phases, 3 wraps).
+@init
+function pf_edge(algo,k) (
+  k==0 ? (algo==1 || algo==3 || algo==4) :
+  k==1 ? (algo==2 || algo==4) :
+         (algo==1 || algo==2 || algo==5);
+);
+function pf_petal(buf,bank,wave,step,pos,mode,a,b,ab,bb,wa,wb)
+local(input,amount,dt,phase,reset,y,synced) (
+  input=a*ab+b*bb;
+  amount=min(1,ab+bb);
+  dt=max(0.000001,min(0.45,step*(mode==3 ? 1+input : 1)));
+  phase=buf[0];
+  buf[6]=wave>0 && wave<6 ? pf_wrap_fraction(phase,dt) : -1;
+  !wave ? 0 : wave==6 ? pf_noise() : (
+    mode==5 ? pos+=0.5*input;
+    mode==1 ? buf[0]+=input*0.5;
+    y=wave==5 ? pf_table_tick(buf,bank,dt,pos) :
+      pf_wave(wave,buf[0]-floor(buf[0]),dt);
+    buf[0]=phase+dt-floor(phase+dt);
+    mode==2 ? y*=1-amount+input :
+    mode==4 ? (
+      reset=max(ab>0 ? wa : -1,bb>0 ? wb : -1);
+      synced=wave==5 ? pf_table_tick(buf+3,bank,dt,pos) :
+        pf_generator_tick(buf+3,wave,dt,0,0);
+      reset>=0 ? buf[3]=dt*reset;
+      y+=(synced-y)*amount;
+    ) : buf[3]=buf[0];
+    y;
+  );
+);

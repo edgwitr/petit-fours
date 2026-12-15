@@ -1,46 +1,59 @@
 desc:Petit Fours - Bloom
-// Studio 30 . instrument cutoff level macro drive blend wet | Modular synth
+// Studio 30 . instrument cutoff level bloom drive blend wet | Morph synth
 tags: instrument synth modular
 slider1:1<0,6,1{Off,Sine,Tri,Saw,Pulse,Table,Noise}>-Wave A
 slider2:0<-24,24,1>-Tune A
-slider3:65<0,100,1>-Level A
+slider3:0<0,100,1>-Level A
 slider4:25<0,100,1>-Position A
-slider5:0<0,5,1{Direct,Phase,Ring,FM,Sync,Scan}>-Route A
-slider6:0<0,1,1{Mix,Mod}>-Output A
-slider7:0<0,6,1{Off,Sine,Tri,Saw,Pulse,Table,Noise}>-Wave B
+slider5:1<0,5,1{Mix,Cascade,Parallel,Split,Fan,Pair}>-Algorithm
+slider6:0<0,100,1>-Bud A to B
+slider7:1<0,6,1{Off,Sine,Tri,Saw,Pulse,Table,Noise}>-Wave B
 slider8:0<-24,24,1>-Tune B
-slider9:50<0,100,1>-Level B
+slider9:0<0,100,1>-Level B
 slider10:50<0,100,1>-Position B
-slider11:1<0,5,1{Direct,Phase,Ring,FM,Sync,Scan}>-Route B
-slider12:0<0,1,1{Mix,Mod}>-Output B
-slider13:0<0,6,1{Off,Sine,Tri,Saw,Pulse,Table,Noise}>-Wave C
+slider11:3<1,5,1>-B Mode
+slider12:0<0,100,1>-Bud A to C
+slider13:5<0,6,1{Off,Sine,Tri,Saw,Pulse,Table,Noise}>-Wave C
 slider14:0<-24,24,1>-Tune C
-slider15:40<0,100,1>-Level C
-slider16:75<0,100,1>-Position C
-slider17:2<0,5,1{Direct,Phase,Ring,FM,Sync,Scan}>-Route C
-slider18:0<0,1,1{Mix,Mod}>-Output C
+slider15:70<0,100,1>-Level C
+slider16:0<0,100,1>-Position C
+slider17:5<1,5,1>-C Mode
+slider18:0<0,100,1>-Bud B to C
 slider19:8<1,1500,1:log>-Attack
 slider20:260<5,2000,1:log>-Decay
 slider21:65<0,100,1>-Sustain
 slider22:360<5,3000,1:log>-Release
 slider23:8000<40,18000,1:log>-Cutoff
 slider24:-18<-60,-6,1>-Level
-slider25:0<0,6,1{Off,LFO,Envelope,Velocity,Wheel,Hold,Macro}>-Source A
+slider25:0<0,6,1{Off,LFO,Envelope,Velocity,Wheel,Hold,Bloom}>-Source A
 slider26:0<0,2,1{Level,Tune,Position}>-Target A
 slider27:0<-100,100,1>-Depth A
-slider28:0<0,6,1{Off,LFO,Envelope,Velocity,Wheel,Hold,Macro}>-Source B
+slider28:0<0,6,1{Off,LFO,Envelope,Velocity,Wheel,Hold,Bloom}>-Source B
 slider29:0<0,2,1{Level,Tune,Position}>-Target B
 slider30:0<-100,100,1>-Depth B
-slider31:0<0,6,1{Off,LFO,Envelope,Velocity,Wheel,Hold,Macro}>-Source C
+slider31:0<0,6,1{Off,LFO,Envelope,Velocity,Wheel,Hold,Bloom}>-Source C
 slider32:0<0,2,1{Level,Tune,Position}>-Target C
 slider33:0<-100,100,1>-Depth C
 slider34:2<0.05,16,0.05>-Rate
-slider35:0<0,100,1>-Macro
+slider35:0<0,100,1>-Bloom
 slider36:0<0,24,0.1>-Drive
 slider37:220<10,750,1>-Delay
 slider38:0<0,100,1>-Blend
 slider39:0<0,100,1>-Wet
-slider40:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+slider40:0<0,100,1>-Open Level A
+slider41:0<0,100,1>-Open Level B
+slider42:70<0,100,1>-Open Level C
+slider43:25<0,100,1>-Open Position A
+slider44:50<0,100,1>-Open Position B
+slider45:100<0,100,1>-Open Position C
+slider46:86<0,100,1>-Open A to B
+slider47:0<0,100,1>-Open A to C
+slider48:90<0,100,1>-Open B to C
+slider49:14000<40,18000,1:log>-Open Cutoff
+slider50:100<-100,100,1>-Wheel to Bloom
+slider51:0<-100,100,1>-Envelope to Bloom
+slider52:0<-100,100,1>-LFO to Bloom
+slider53:0<0,1,1{Chocolat,Whipped Cream}>-Theme
 import lfo.jsfx-inc
 import delay.jsfx-inc
 import route.jsfx-inc
@@ -55,6 +68,7 @@ import wavetable.jsfx-inc
 import layer.jsfx-inc
 import filter.jsfx-inc
 import preset.jsfx-inc
+import petal.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
@@ -63,82 +77,60 @@ out_pin:Right
 @init
 pf_layer_init(slider24);
 bank=pf_reserve(pf_table_cells()); pf_table_build(bank);
-// Each voice owns three phases and two filter states. Reset on a new note.
-states=pf_reserve(8*6); memset(states,0,48);
-controls=pf_reserve(18);
-i=0; loop(18,controls[i]=slider(i+1); i+=1;);
-cut=slider23;
+// Voice layout: 9 oscillator cells, 2 SVF cells, stamp, smoothed morph.
+states=pf_reserve(8*13); memset(states,0,104);
+controls=pf_reserve(52);
+i=0; loop(52,controls[i]=slider(i+1); i+=1;);
 delay_size=min(524288,ceil(0.76*srate)+2);
 echo=pf_reserve(delay_size); memset(echo,0,delay_size);
-cursor=0; time_samples=slider37*srate*0.001;
-drive=pf_gain(slider36); blend=slider38*0.01; wet=slider39*0.01;
-lfo_phase=0; random_hold=rand(2)-1;
-mods=pf_reserve(9); memset(mods,0,9);
-
-// The flower menu moves all six sound parameters as a unit.
-function bloom_edit(row,action) local(first,other,j,v) (
-  first=1+row*6;
-  other=first+(action==1 ? -6 : 6);
-  // Modulation moves with the selected row.
-  action==3 ? (
-    j=0; loop(3,ui_write(25+3*row+j,0,1); j+=1;);
-    ui_write(first,0,1);
-    ui_write(first+1,0,1); ui_write(first+2,50,1); ui_write(first+3,50,1);
-    ui_write(first+4,0,1); ui_write(first+5,0,1);
-  ) : action>0 && other>=1 && other<=13 ? (
-    j=0;
-    loop(3,
-      v=slider(25+3*row+j);
-      action!=4 ? ui_write(25+3*row+j,slider(25+(other-1)/2+j),1);
-      ui_write(25+(other-1)/2+j,v,1); j+=1;
-    );
-    j=0;
-    loop(6,
-      v=slider(first+j);
-      action!=4 ? ui_write(first+j,slider(other+j),1);
-      ui_write(other+j,v,1);
-      j+=1;
-    );
-  );
+drive=pf_gain(slider36); cursor=lfo_phase=0; random_hold=rand(2)-1;
+function bloom_amt(first,last,f) (
+  (controls[first-1]*(1-f)+controls[last-1]*f)*0.01;
 );
-function bloom_voice(p,t) local(step,i,c,w,mode,x,dt,signal,wrap,prev,sum,position,src,depth,dest,delta) (
-  t[5]!=p[3] ? (memset(t,0,5); t[5]=p[3];);
+function bloom_voice(p,t) local(step,k,c,w,mode,x,dt,aa,bb,vol,total,pos,src,mod,dst,delta,f,amp,cut,ab,ac,bc,a,b) (
+  amp=pf_layer_envelope(p);
+  f=max(0,min(1,(controls[34]+controls[49]*wheel_smooth[p[2]]+
+    controls[50]*p[5]+controls[51]*lfo_value)*0.01));
+  t[11]!=p[3] ? (memset(t,0,11); t[11]=p[3]; t[12]=f;);
+  t[12]+=layer_slew*(f-t[12]); f=t[12];
+  display_morph=f;
   step=pf_pitch(p);
-  i=signal=sum=0; wrap=-1;
+  ab=edge_ab*bloom_amt(6,46,f);
+  ac=edge_ac*bloom_amt(12,47,f);
+  bc=edge_bc*bloom_amt(18,48,f);
+  k=total=a=b=0;
   loop(3,
-    c=controls+i*6; w=c[0];
-    mode=i && controls[i*6-6] ? c[4] : 0;
-    w==5 && mode!=3 && mode!=5 ? mode=0;
-    w!=5 && mode==5 ? mode=0;
-    src=mods[3*i]; dest=mods[3*i+1]; depth=mods[3*i+2];
-    delta=depth*(src==1 ? lfo_value : src==2 ? p[5] : src==3 ? p[4] :
-      src==4 ? wheel_smooth[p[2]] : src==5 ? random_hold : src==6 ? slider35*0.01 : 0);
-    dt=min(0.45,step*2^(c[1]/12+(dest==1 ? delta : 0)));
-    prev=wrap; wrap=-1;
-    w==0 ? x=0 : w==6 ? x=pf_noise() : (
-      mode==3 ? dt=max(0.000001,min(0.45,dt*(1+signal)));
-      wrap=pf_wrap_fraction(t[i],dt);
-      w==5 ? (
-        position=c[3]*0.01+(dest==2 ? delta : 0)+(mode==5 ? signal*0.5 : 0);
-        x=pf_table_tick(t+i,bank,dt,position);
-      ) : x=pf_generator_tick(t+i,w,dt,mode==3 ? 0 : mode,mode==4 ? prev : signal);
-    );
-    signal=x*max(0,min(1,c[2]*0.01+(dest==0 ? delta : 0)));
-    (i==2 || !c[5]) ? sum+=signal;
-    i+=1;
+    c=controls+k*6; w=c[0]; mode=k ? c[4] : 0;
+    src=controls[24+k*3]; dst=controls[25+k*3];
+    mod=src==1 ? lfo_value : src==2 ? p[5] : src==3 ? p[4] :
+        src==4 ? wheel_smooth[p[2]] : src==5 ? random_hold : src==6 ? f : 0;
+    delta=controls[26+k*3]*mod*0.01;
+    dt=step*2^(c[1]/12+(dst==1 ? delta : 0));
+    vol=max(0,min(1,bloom_amt(3+6*k,40+k,f)+(dst==0 ? delta : 0)));
+    pos=bloom_amt(4+6*k,43+k,f)+(dst==2 ? delta : 0);
+    aa=k==1 ? ab : k==2 ? ac : 0; bb=k==2 ? bc : 0;
+    x=pf_petal(t+k,bank,w,dt,pos,mode,a,b,aa,bb,t[6],t[7]);
+    k==0 ? a=x : k==1 ? b=x;
+    total+=vol*x; k+=1;
   );
-  pf_svf(t+3,sum,coef,1.4,0)*pf_layer_envelope(p);
+  cut=controls[22]*(controls[48]/controls[22])^f;
+  pf_svf(t+9,total,tan($pi*min(0.44,cut/srate)),1.4,0)*amp;
 );
 
 @block
-drive_to=pf_gain(slider36);
 pf_layer_block(slider19,slider20,slider21,slider22,slider24);
 i=0; loop(3,
-  mods[3*i]=slider(25+3*i); mods[3*i+1]=slider(26+3*i);
-  c=controls+6*i;
-  c[0]=slider(1+6*i); c[4]=slider(5+6*i); c[5]=slider(6+6*i);
+  controls[6*i]=slider(1+6*i);
+  controls[4+6*i]=slider(5+6*i);
+  controls[24+3*i]=slider(25+3*i); controls[25+3*i]=slider(26+3*i);
   i+=1;
 );
+edge_ab=pf_edge(slider5,0) && slider1 && slider7;
+edge_ac=pf_edge(slider5,1) && slider1 && slider13;
+edge_bc=pf_edge(slider5,2) && slider7 && slider13;
+slider1==6 ? (slider11==4 ? edge_ab=0; slider17==4 ? edge_ac=0;);
+slider7==6 && slider17==4 ? edge_bc=0;
+drive_to=pf_gain(slider36);
 
 @sample
 pf_midi_sample(layer_slew);
@@ -146,186 +138,267 @@ lfo_phase+=slider34/srate;
 lfo_phase>=1 ? (lfo_phase-=1; random_hold=rand(2)-1;);
 lfo_value=pf_lfo_sine(lfo_phase,0);
 layer_gain+=layer_slew*(layer_target-layer_gain);
-cut+=layer_slew*(slider23-cut);
-coef=tan($pi*min(0.45,cut/srate));
-i=0; loop(3,
-  mods[3*i+2]+=layer_slew*(slider(27+3*i)*0.01-mods[3*i+2]);
-  j=1+i*6;
-  loop(3,controls[j]+=layer_slew*(slider(j+1)-controls[j]); j+=1;);
-  i+=1;
-);
-p=y=0; t=states;
+i=0; loop(52,controls[i]+=layer_slew*(slider(i+1)-controls[i]); i+=1;);
+p=y=0; t=states; display_morph=controls[34]*0.01;
 loop(voices,
   p[0] ? y+=bloom_voice(p,t);
-  p+=stride; t+=6;
+  p+=stride; t+=13;
 );
-// Split the summed voices. The two branches never feed each other.
 dry=y*layer_gain;
 drive+=layer_slew*(drive_to-drive);
-blend+=layer_slew*(slider38*0.01-blend);
-wet+=layer_slew*(slider39*0.01-wet);
-time_samples+=layer_slew*(slider37*0.001*srate-time_samples);
 echo[cursor]=dry;
-delayed=pf_tap(echo,cursor,delay_size,min(delay_size-1,time_samples));
+delayed=pf_tap(echo,cursor,delay_size,min(delay_size-1,controls[36]*0.001*srate));
 cursor=pf_advance(cursor,delay_size);
-parallel=pf_fade(pf_soft(dry*drive),delayed,blend);
-spl0=spl1=max(-0.9,min(0.9,pf_fade(dry,parallel,wet)));
+parallel=pf_fade(pf_soft(dry*drive),delayed,controls[37]*0.01);
+spl0=spl1=max(-0.9,min(0.9,pf_fade(dry,parallel,controls[38]*0.01)));
 
-@gfx 780 606
-ui_begin(780,606,"BLOOM","PETIT FOURS",1,0.66,0.73,0.61,0.16,0.32,40);
+@gfx 1000 730
+function bl_button(xx,yy,ww,label,on) local(hot) (
+  hot=ui_hit(xx,yy,ww,30);
+  on ? ui_color() : hot ? ui_pair(0.91,0.79,0.75,0.35,0.23,0.25) :
+    ui_pair(0.95,0.89,0.82,0.245,0.195,0.205);
+  ui_box(xx,yy,ww-2,30);
+  on ? ui_pair(1,1,1,0.1,0.08,0.09) : ui_ink();
+  ui_text(xx+ww/2,yy+15,label,3,1);
+  hot && ui_click;
+);
+function bl_algo(num,label) local(xx,selected) (
+  xx=14+162*num; selected=slider5==num;
+  ui_panel(xx,52,158,85);
+  selected ? ui_color() : ui_dim();
+  pf_edge(num,0) ? ui_line(xx+35,80,xx+70,80);
+  pf_edge(num,2) ? ui_line(xx+88,80,xx+123,80);
+  pf_edge(num,1) ? (
+    ui_line(xx+26,72,xx+26,62); ui_line(xx+26,62,xx+132,62); ui_line(xx+132,62,xx+132,72);
+  );
+  ui_text(xx+26,80,"A",3,1); ui_text(xx+79,80,"B",3,1); ui_text(xx+132,80,"C",3,1);
+  bl_button(xx+4,102,152,label,selected);
+  ui_hit(xx,52,158,85) && ui_click ? ui_write(5,num,1);
+);
+function bl_osc(row,yy) local(sid,w,jj,ph,val,xx,old,pyy,mode,pos) (
+  sid=1+6*row; w=slider(sid);
+  ui_panel(12,yy,976,120);
+  ui_color(); ui_text(39,yy+58,row==0 ? "A" : row==1 ? "B" : "C",2,1);
+  jj=0; loop(7,
+    ui_choice(sid,jj,row==2 ? 5 : 1,66+jj*53,yy+14,53,
+      jj==0 ? "Off" : jj==1 ? "Sine" : jj==2 ? "Tri" : jj==3 ? "Saw" :
+      jj==4 ? "Pulse" : jj==5 ? "Table" : "Noise");
+    jj+=1;
+  );
+  row ? (
+    jj=1; loop(5,
+      ui_choice(sid+4,jj,row==1 ? 3 : 5,66+(jj-1)*74,yy+69,74,
+        jj==1 ? "Phase" : jj==2 ? "Ring" : jj==3 ? "FM" : jj==4 ? "Sync" : "Scan");
+      jj+=1;
+    );
+    mode=slider(sid+4);
+    ui_dim(); ui_text(66,yy+56,w==6 ? "Noise ignores incoming modulation" :
+      mode==5 && w!=5 ? "Scan needs Table" : mode==4 ? "Sync needs a periodic source" :
+      row==1 ? (pf_edge(slider5,0) ? "Input from A" : "No input") :
+      pf_edge(slider5,1) ? (pf_edge(slider5,2) ? "Input from A + B" : "Input from A") :
+      pf_edge(slider5,2) ? "Input from B" : "No input",3,0);
+  ) : (
+    ui_dim(); ui_text(66,yy+70,"Level sets the audible mix. Sends are independent.",1,0);
+    ui_text(66,yy+95,"Edit both endpoints on the Bloom page.",1,0);
+  );
+  pos=(slider(sid+3)*(1-display_morph)+slider(43+row)*display_morph)*0.01;
+  ui_color(); jj=0; loop(145,
+    ph=jj/144;
+    val=w==5 ? pf_table_read(bank,ph,pos) : w==6 ? sin(jj*31.72)*cos(jj*1.27) : pf_wave(w,ph,1/144);
+    pyy=yy+58-29*val;
+    jj ? ui_line(453+jj,old,454+jj,pyy);
+    old=pyy; jj+=1;
+  );
+  ui_dim(); ui_text(526,yy+104,"BASE WAVE",3,1);
+  ui_knob(sid+1,669,yy+58,"Tune","%.0f st",-24,24,1,0,0);
+  ui_knob(sid+2,776,yy+58,"Bud level","%.0f %%",0,100,1,row==2 ? 70 : 0,0);
+  w==5 ? ui_knob(sid+3,905,yy+58,"Bud position","%.0f %%",0,100,1,row==0 ? 25 : row==1 ? 50 : 0,0)
+       : (ui_dim(); ui_text(905,yy+58,"Table only",3,1););
+);
+function bl_route(row,yy) local(sid,jj) (
+  sid=25+row*3;
+  ui_panel(12,yy,976,111);
+  ui_color(); ui_text(40,yy+54,row==0 ? "A" : row==1 ? "B" : "C",2,1);
+  jj=0; loop(7,
+    ui_choice(sid,jj,0,74+jj*108,yy+17,108,jj==0 ? "Off" : jj==1 ? "LFO" :
+      jj==2 ? "Envelope" : jj==3 ? "Velocity" : jj==4 ? "Wheel" : jj==5 ? "Hold" : "Bloom");
+    jj+=1;
+  );
+  ui_choice(sid+1,0,0,74,yy+63,108,"Level");
+  ui_choice(sid+1,1,0,182,yy+63,108,"Tune");
+  ui_choice(sid+1,2,0,290,yy+63,108,"Position");
+  ui_dim(); ui_text(420,yy+78,"Position needs Table. Tune spans +/- 12 st.",1,0);
+  ui_knob(sid+2,909,yy+54,"Depth","%+.0f %%",-100,100,1,0,0);
+);
+function bl_id(jj,opened) (
+  opened ? 40+jj : jj<3 ? 3+6*jj : jj<6 ? 4+6*(jj-3) : jj<9 ? 6+6*(jj-6) : 23;
+);
+function bl_end(opened,yy) local(jj,xx,def,label,sel) (
+  ui_panel(12,yy,976,142);
+  ui_caption(25,yy+16,opened ? "OPEN   /   100%" : "BUD   /   0%");
+  jj=0; loop(10,
+    xx=62+97*jj;
+    label=jj==0 ? "A Mix" : jj==1 ? "B Mix" : jj==2 ? "C Mix" :
+      jj==3 ? "A Table" : jj==4 ? "B Table" : jj==5 ? "C Table" :
+      jj==6 ? "A > B" : jj==7 ? "A > C" : jj==8 ? "B > C" : "Cutoff";
+    def=jj==2 ? 70 : jj==3 ? 25 : jj==4 ? 50 : opened ? (jj==5 ? 100 : jj==6 ? 86 : jj==8 ? 90 : 0) : 0;
+    sel=jj<3 || jj==9 || (jj<6 ? slider(1+6*(jj-3))==5 : pf_edge(slider5,jj-6));
+    jj==9 ? ui_knob(bl_id(jj,opened),xx,yy+82,label,"%.0f Hz",40,18000,1,opened ? 14000 : 8000,1) :
+    sel ? ui_knob(bl_id(jj,opened),xx,yy+82,label,"%.0f %%",0,100,1,def,0) :
+      (ui_dim(); ui_text(xx,yy+42,label,1,1); ui_text(xx,yy+82,"--",1,1););
+    jj+=1;
+  );
+);
+function bl_copy(opened) local(jj) (
+  jj=0; loop(10,ui_write(bl_id(jj,!opened),slider(bl_id(jj,opened)),1); jj+=1;);
+);
+function bl_flower(xx,yy,f) local(jj,ang,rr,hh,pxx,pyy,u,vv,theta,rad) (
+  jj=0;
+  loop(10,
+    ang=jj*$pi/5+f*0.32;
+    jj%2 ? ui_color() : ui_orange();
+    u=0; loop(33,
+      theta=2*$pi*u/32;
+      rr=32+(1-cos(theta))*(9+12*f);
+      hh=sin(theta)*(6+10*f)*(1-0.22*cos(theta));
+      vv=xx+rr*cos(ang)-hh*sin(ang); rad=yy+rr*sin(ang)+hh*cos(ang);
+      u ? ui_line(pxx,pyy,vv,rad);
+      pxx=vv; pyy=rad; u+=1;
+    );
+    jj+=1;
+  );
+);
+ui_begin(1000,730,"BLOOM","PETIT FOURS",1,0.66,0.73,0.61,0.16,0.32,53);
+bl_button(129,11,91,"Garden",page==0) ? page=0;
+bl_button(220,11,91,"Motion",page==1) ? page=1;
+bl_button(311,11,91,"Bloom",page==2) ? page=2;
 ui_bank();
 ui_entry("Init");
-  ui_param(1); ui_param(0); ui_param(65); ui_param(25); ui_param(0); ui_param(0);
-  ui_param(0); ui_param(0); ui_param(50); ui_param(50); ui_param(1); ui_param(0);
-  ui_param(0); ui_param(0); ui_param(40); ui_param(75); ui_param(2); ui_param(0);
+  ui_param(1); ui_param(0); ui_param(0); ui_param(25); ui_param(1); ui_param(0);
+  ui_param(1); ui_param(0); ui_param(0); ui_param(50); ui_param(3); ui_param(0);
+  ui_param(5); ui_param(0); ui_param(70); ui_param(0); ui_param(5); ui_param(0);
   ui_param(8); ui_param(260); ui_param(65); ui_param(360); ui_param(8000); ui_param(-18);
-  ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(2); ui_param(0);
-  ui_param(0); ui_param(220); ui_param(0); ui_param(0);
+  ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0);
+  ui_param(0); ui_param(0); ui_param(0); ui_param(2); ui_param(0); ui_param(0);
+  ui_param(220); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(70);
+  ui_param(25); ui_param(50); ui_param(100); ui_param(86); ui_param(0); ui_param(90);
+  ui_param(14000); ui_param(100); ui_param(0); ui_param(0);
 ui_end_entry();
 ui_entry("Viola");
-  ui_param(1); ui_param(12); ui_param(48); ui_param(25); ui_param(0); ui_param(1);
-  ui_param(1); ui_param(0); ui_param(65); ui_param(50); ui_param(2); ui_param(0);
-  ui_param(5); ui_param(-12); ui_param(25); ui_param(40); ui_param(0); ui_param(0);
-  ui_param(24); ui_param(390); ui_param(55); ui_param(580); ui_param(6600); ui_param(-18);
-  ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(2); ui_param(0);
-  ui_param(0); ui_param(220); ui_param(0); ui_param(0);
+  ui_param(1); ui_param(12); ui_param(0); ui_param(25); ui_param(3); ui_param(0);
+  ui_param(1); ui_param(0); ui_param(59); ui_param(50); ui_param(2); ui_param(0);
+  ui_param(1); ui_param(-12); ui_param(20); ui_param(0); ui_param(5); ui_param(0);
+  ui_param(24); ui_param(390); ui_param(55); ui_param(580); ui_param(3100); ui_param(-18);
+  ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0);
+  ui_param(0); ui_param(0); ui_param(0); ui_param(2); ui_param(0); ui_param(0);
+  ui_param(220); ui_param(0); ui_param(0); ui_param(0); ui_param(76); ui_param(15);
+  ui_param(25); ui_param(50); ui_param(100); ui_param(100); ui_param(0); ui_param(0);
+  ui_param(9200); ui_param(100); ui_param(22); ui_param(0);
 ui_end_entry();
 ui_entry("Rose");
-  ui_param(5); ui_param(0); ui_param(62); ui_param(15); ui_param(0); ui_param(0);
-  ui_param(5); ui_param(7); ui_param(38); ui_param(70); ui_param(0); ui_param(0);
-  ui_param(6); ui_param(0); ui_param(6); ui_param(75); ui_param(0); ui_param(0);
-  ui_param(420); ui_param(540); ui_param(75); ui_param(850); ui_param(3400); ui_param(-20);
-  ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(2); ui_param(0);
-  ui_param(0); ui_param(220); ui_param(0); ui_param(0);
+  ui_param(5); ui_param(0); ui_param(48); ui_param(0); ui_param(0); ui_param(0);
+  ui_param(5); ui_param(7); ui_param(20); ui_param(50); ui_param(3); ui_param(0);
+  ui_param(5); ui_param(-12); ui_param(18); ui_param(0); ui_param(5); ui_param(0);
+  ui_param(420); ui_param(540); ui_param(75); ui_param(850); ui_param(1200); ui_param(-20);
+  ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0);
+  ui_param(0); ui_param(0); ui_param(0); ui_param(0.2); ui_param(0); ui_param(0);
+  ui_param(220); ui_param(0); ui_param(0); ui_param(40); ui_param(46); ui_param(29);
+  ui_param(93); ui_param(20); ui_param(58); ui_param(0); ui_param(0); ui_param(0);
+  ui_param(7100); ui_param(100); ui_param(62); ui_param(12);
 ui_end_entry();
 ui_entry("Pansy");
-  ui_param(1); ui_param(0); ui_param(35); ui_param(25); ui_param(0); ui_param(1);
-  ui_param(3); ui_param(19); ui_param(60); ui_param(50); ui_param(4); ui_param(0);
-  ui_param(1); ui_param(-12); ui_param(35); ui_param(75); ui_param(0); ui_param(0);
-  ui_param(4); ui_param(280); ui_param(15); ui_param(220); ui_param(2900); ui_param(-19);
-  ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(2); ui_param(0);
-  ui_param(0); ui_param(220); ui_param(0); ui_param(0);
+  ui_param(1); ui_param(0); ui_param(0); ui_param(25); ui_param(4); ui_param(0);
+  ui_param(3); ui_param(19); ui_param(34); ui_param(50); ui_param(4); ui_param(0);
+  ui_param(1); ui_param(-12); ui_param(31); ui_param(0); ui_param(1); ui_param(0);
+  ui_param(4); ui_param(280); ui_param(15); ui_param(220); ui_param(1800); ui_param(-19);
+  ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0);
+  ui_param(0); ui_param(0); ui_param(0); ui_param(2); ui_param(0); ui_param(0);
+  ui_param(220); ui_param(0); ui_param(0); ui_param(0); ui_param(60); ui_param(35);
+  ui_param(25); ui_param(50); ui_param(100); ui_param(100); ui_param(40); ui_param(0);
+  ui_param(14000); ui_param(100); ui_param(84); ui_param(0);
 ui_end_entry();
 ui_entry("Borage");
-  ui_param(1); ui_param(19); ui_param(95); ui_param(25); ui_param(0); ui_param(1);
-  ui_param(1); ui_param(0); ui_param(65); ui_param(50); ui_param(3); ui_param(0);
-  ui_param(5); ui_param(0); ui_param(30); ui_param(10); ui_param(5); ui_param(0);
-  ui_param(12); ui_param(450); ui_param(48); ui_param(290); ui_param(5600); ui_param(-19);
-  ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(2); ui_param(0);
-  ui_param(0); ui_param(220); ui_param(0); ui_param(0);
+  ui_param(1); ui_param(19); ui_param(0); ui_param(25); ui_param(1); ui_param(0);
+  ui_param(1); ui_param(0); ui_param(16); ui_param(50); ui_param(3); ui_param(0);
+  ui_param(5); ui_param(0); ui_param(60); ui_param(0); ui_param(5); ui_param(0);
+  ui_param(12); ui_param(450); ui_param(48); ui_param(290); ui_param(2100); ui_param(-19);
+  ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0);
+  ui_param(0); ui_param(0); ui_param(0); ui_param(2); ui_param(0); ui_param(0);
+  ui_param(220); ui_param(0); ui_param(0); ui_param(0); ui_param(25); ui_param(50);
+  ui_param(25); ui_param(50); ui_param(78); ui_param(95); ui_param(0); ui_param(88);
+  ui_param(10400); ui_param(100); ui_param(22); ui_param(0);
 ui_end_entry();
 ui_entry("Lilac");
-  ui_param(5); ui_param(0); ui_param(58); ui_param(50); ui_param(0); ui_param(0);
-  ui_param(1); ui_param(7); ui_param(35); ui_param(50); ui_param(0); ui_param(0);
-  ui_param(1); ui_param(-12); ui_param(34); ui_param(75); ui_param(0); ui_param(0);
-  ui_param(40); ui_param(300); ui_param(65); ui_param(460); ui_param(5200); ui_param(-21);
-  ui_param(1); ui_param(2); ui_param(44); ui_param(5); ui_param(0); ui_param(25);
-  ui_param(2); ui_param(0); ui_param(28); ui_param(2); ui_param(0); ui_param(12);
-  ui_param(300); ui_param(55); ui_param(40);
+  ui_param(5); ui_param(0); ui_param(40); ui_param(16); ui_param(2); ui_param(0);
+  ui_param(1); ui_param(7); ui_param(12); ui_param(50); ui_param(3); ui_param(0);
+  ui_param(5); ui_param(-12); ui_param(35); ui_param(0); ui_param(5); ui_param(0);
+  ui_param(40); ui_param(300); ui_param(65); ui_param(460); ui_param(2400); ui_param(-21);
+  ui_param(1); ui_param(2); ui_param(24); ui_param(5); ui_param(0); ui_param(10);
+  ui_param(2); ui_param(0); ui_param(18); ui_param(0.5); ui_param(30); ui_param(12);
+  ui_param(300); ui_param(55); ui_param(40); ui_param(24); ui_param(20); ui_param(50);
+  ui_param(74); ui_param(50); ui_param(100); ui_param(0); ui_param(65); ui_param(40);
+  ui_param(7300); ui_param(100); ui_param(25); ui_param(30);
 ui_end_entry();
-ui_factory(780);
-ui_hit(155,8,150,34) && ui_click ? (page=!page; ui_click=0;);
-ui_color(); ui_text(228,25,page ? "< Generators" : "Modulation + FX >",1,1);
-page ? (
-  row=0;
-  loop(3,
-    top=52+row*94; sid=25+3*row;
-    ui_panel(14,top,752,88);
-    sprintf(#lane,"%c",65+row); ui_ink(); ui_text(43,top+44,#lane,2,1);
-    sel=slider(sid);
-    ui_color(); ui_text(141,top+42,sel==0 ? "+ Source" : sel==1 ? "LFO" : sel==2 ? "Envelope" :
-      sel==3 ? "Velocity" : sel==4 ? "Wheel" : sel==5 ? "Hold" : "Macro",1,1);
-    ui_hit(72,top+15,138,55) && ui_click ? (
-      gfx_x=72*ui_s; gfx_y=(top+55)*ui_s;
-      pick=gfx_showmenu("Off|LFO|Envelope|Velocity|Wheel|Hold|Macro");
-      pick ? ui_write(sid,pick-1,1);
-    );
-    ui_choice(sid+1,0,0,222,top+28,83,"Level");
-    ui_choice(sid+1,1,0,307,top+28,83,"Tune");
-    ui_choice(sid+1,2,0,392,top+28,83,"Position");
-    ui_dim(); ui_text(620,top+19,"DEPTH",3,1);
-    ui_hit(502,top+32,234,44) && ui_click ? depth_drag=sid+2;
-    depth_drag==sid+2 ? (
-      ui_write(depth_drag,max(-100,min(100,floor((ui_x-619)/1.17+0.5))),!ui_down);
-      !ui_down ? depth_drag=0;
-    );
-    ui_dim(); ui_line(502,top+44,736,top+44);
-    ui_color(); ui_box(616+1.17*slider(sid+2),top+37,6,14);
-    sprintf(#d,"%+.0f %%",slider(sid+2)); ui_text(619,top+68,#d,1,1);
-    row+=1;
-  );
-  ui_panel(14,338,752,222);
-  ui_dim(); ui_text(145,370,"MODULATION",3,1);
-  ui_color(); ui_text(509,370,"DRIVE    /    DELAY      •      PARALLEL",3,1);
-  ui_knob(36,330,450,"Drive","%.1f dB",0,24,0.1,0,0);
-  ui_knob(37,452,450,"Delay","%.0f ms",10,750,1,220,0);
-  ui_knob(38,574,450,"Blend","%.0f %%",0,100,1,0,0);
-  ui_knob(39,696,450,"Wet","%.0f %%",0,100,1,0,0);
-  ui_dim(); ui_text(514,531,"Blend   0% Drive   /   100% Delay",3,1);
-  ui_knob(34,83,450,"Rate","%.2f Hz",0.05,16,0.05,2,0);
-  ui_knob(35,205,450,"Macro","%.0f %%",0,100,1,0,0);
+ui_entry("Hibiscus");
+  ui_param(1); ui_param(12); ui_param(0); ui_param(25); ui_param(1); ui_param(0);
+  ui_param(1); ui_param(19); ui_param(0); ui_param(50); ui_param(1); ui_param(0);
+  ui_param(5); ui_param(0); ui_param(70); ui_param(0); ui_param(3); ui_param(0);
+  ui_param(3); ui_param(310); ui_param(84); ui_param(160); ui_param(680); ui_param(-19);
+  ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0);
+  ui_param(0); ui_param(0); ui_param(0); ui_param(2); ui_param(45); ui_param(9);
+  ui_param(220); ui_param(0); ui_param(35); ui_param(0); ui_param(0); ui_param(70);
+  ui_param(25); ui_param(50); ui_param(95); ui_param(87); ui_param(0); ui_param(94);
+  ui_param(8200); ui_param(100); ui_param(0); ui_param(40);
+ui_end_entry();
+ui_entry("Jasmine");
+  ui_param(1); ui_param(0); ui_param(0); ui_param(25); ui_param(5); ui_param(0);
+  ui_param(1); ui_param(24); ui_param(0); ui_param(50); ui_param(3); ui_param(0);
+  ui_param(5); ui_param(0); ui_param(70); ui_param(0); ui_param(1); ui_param(0);
+  ui_param(1); ui_param(870); ui_param(10); ui_param(760); ui_param(4000); ui_param(-18);
+  ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0);
+  ui_param(0); ui_param(0); ui_param(0); ui_param(2); ui_param(0); ui_param(0);
+  ui_param(345); ui_param(100); ui_param(18); ui_param(0); ui_param(0); ui_param(70);
+  ui_param(25); ui_param(50); ui_param(100); ui_param(0); ui_param(0); ui_param(71);
+  ui_param(12600); ui_param(100); ui_param(72); ui_param(0);
+ui_end_entry();
+ui_factory(1000);
+page==0 ? (
+  bl_algo(0,"Mix"); bl_algo(1,"Cascade"); bl_algo(2,"Parallel");
+  bl_algo(3,"Split"); bl_algo(4,"Fan"); bl_algo(5,"Pair");
+  bl_osc(0,144); bl_osc(1,271); bl_osc(2,398);
+) : page==1 ? (
+  bl_route(0,52); bl_route(1,170); bl_route(2,288);
+  ui_panel(12,406,976,112);
+  ui_knob(34,78,462,"LFO / Hold","%.2f Hz",0.05,16,0.05,2,1);
+  ui_knob(50,211,462,"Wheel > Bloom","%+.0f %%",-100,100,1,100,0);
+  ui_knob(51,343,462,"Env > Bloom","%+.0f %%",-100,100,1,0,0);
+  ui_knob(52,468,462,"LFO > Bloom","%+.0f %%",-100,100,1,0,0);
+  ui_knob(36,600,462,"Drive","%.1f dB",0,24,0.1,0,0);
+  ui_knob(37,713,462,"Delay","%.0f ms",10,750,1,220,0);
+  ui_knob(38,822,462,"Blend","%.0f %%",0,100,1,0,0);
+  ui_knob(39,930,462,"Wet","%.0f %%",0,100,1,0,0);
 ) : (
-
-panel_i=0;
-loop(3,
-  id=1+6*panel_i; panel_y=52+panel_i*131;
-  ui_panel(14,panel_y,752,124);
-  panel_i==1 ? ui_pair(0.16,0.36,0.64,0.54,0.74,1) : panel_i==2 ? ui_pair(0.07,0.43,0.32,0.51,0.89,0.70) : ui_color();
-  ui_hit(16,panel_y+10,55,105) ? (
-    ui_orange();
-    ui_click ? (
-      gfx_x=54*ui_s; gfx_y=(panel_y+60)*ui_s;
-      bloom_edit(panel_i,gfx_showmenu(panel_i==0 ? "#Move up|Move down|Clear|Copy down" :
-        panel_i==2 ? "Move up|#Move down|Clear|#Copy down" : "Move up|Move down|Clear|Copy down"));
-      ui_click=0;
-    );
-  );
-  panel_j=0;
-  loop(5,
-    ang=panel_j*2*$pi/5-$pi/2;
-    gfx_circle((44+10*cos(ang))*ui_s,(panel_y+42+10*sin(ang))*ui_s,7*ui_s,1,1);
-    panel_j+=1;
-  );
-  ui_orange(); gfx_circle(44*ui_s,(panel_y+42)*ui_s,5*ui_s,1,1);
-  sprintf(#slot,"%c  v",65+panel_i); ui_ink(); ui_text(44,panel_y+84,#slot,2,1);
-  panel_j=0;
-  loop(7,
-    ui_choice(id,panel_j,panel_i==0 ? 1 : 0,76+(panel_j%4)*66,panel_y+23+40*floor(panel_j/4),64,
-      panel_j==0 ? "Off" : panel_j==1 ? "Sine" : panel_j==2 ? "Tri" : panel_j==3 ? "Saw" :
-      panel_j==4 ? "Pulse" : panel_j==5 ? "Table" : "Noise");
-    panel_j+=1;
-  );
-  w=slider(id);
-  w ? (
-    w!=6 ? ui_knob(id+1,383,panel_y+61,"Tune","%.0f st",-24,24,1,0,0);
-    ui_knob(id+2,479,panel_y+61,"Level","%.0f %%",0,100,1,panel_i==0 ? 65 : panel_i==1 ? 50 : 40,0);
-    w==5 ? ui_knob(id+3,575,panel_y+61,"Position","%.0f %%",0,100,1,25+25*panel_i,0);
-    panel_i<2 ? ui_choice(id+5,!slider(id+5),0,274,panel_y+63,64,slider(id+5) ? "Mod" : "Mix");
-    panel_i && w!=6 ? (
-      sprintf(#from,"FROM %c",64+panel_i); ui_dim(); ui_text(691,panel_y+23,#from,3,1);
-      mode=slider(id+4);
-      w==5 && mode!=3 && mode!=5 ? mode=0;
-      w!=5 && mode==5 ? mode=0;
-      hot=ui_hit(628,panel_y+46,126,34);
-      hot ? ui_color() : ui_dim(); ui_box(628,panel_y+46,126,34);
-      ui_light ? gfx_set(1,1,1) : gfx_set(0.13,0.09,0.11);
-      ui_text(691,panel_y+63,mode==1 ? "Phase" : mode==2 ? "Ring" : mode==3 ? "FM" : mode==4 ? "Sync" : mode==5 ? "Scan" : "Direct",1,1);
-      hot && ui_click ? (
-        gfx_x=628*ui_s; gfx_y=(panel_y+80)*ui_s;
-        pick=gfx_showmenu(w==5 ? "Direct|FM|Scan" : "Direct|Phase|Ring|FM|Sync");
-        pick ? ui_write(id+4,w==5 ? (pick==1 ? 0 : pick==2 ? 3 : 5) : pick-1,1);
-      );
-      !slider(id-6) ? (ui_orange(); ui_text(691,panel_y+101,"Source off",3,1););
-    );
-  );
-  panel_i+=1;
+  bl_end(0,52); bl_end(1,202);
+  ui_panel(12,352,976,166);
+  bl_button(34,370,157,"Copy Bud to Open",0) ? bl_copy(0);
+  bl_button(198,370,157,"Copy Open to Bud",0) ? bl_copy(1);
+  ui_ink(); ui_text(34,430,"Mix sets output level. Table sets wavetable position. Arrows set the modulation sent between oscillators.",1,0);
+  ui_dim(); ui_text(34,460,"Choose the algorithm and waves in Garden. Both endpoints share tuning and routing.",1,0);
+  ui_text(34,490,"Wheel, envelope and LFO add to the knob. The flower follows a sounding voice.",1,0);
 );
-ui_panel(14,446,752,124);
-ui_knob(19,78,507,"Attack","%.0f ms",1,1500,1,8,1);
-ui_knob(20,203,507,"Decay","%.0f ms",5,2000,1,260,1);
-ui_knob(21,328,507,"Sustain","%.0f %%",0,100,1,65,0);
-ui_knob(22,453,507,"Release","%.0f ms",5,3000,1,360,1);
-ui_knob(23,578,507,"Cutoff","%.0f Hz",40,18000,1,8000,1);
-ui_knob(24,703,507,"Level","%.0f dB",-60,-6,1,-18,0);
-
-);
+ui_panel(12,526,976,166);
+ui_caption(26,544,"AMPLITUDE");
+ui_knob(19,67,610,"Attack","%.0f ms",1,1500,1,8,1);
+ui_knob(20,161,610,"Decay","%.0f ms",5,2000,1,260,1);
+ui_knob(21,255,610,"Sustain","%.0f %%",0,100,1,65,0);
+ui_knob(22,349,610,"Release","%.0f ms",5,3000,1,360,1);
+bl_flower(500,609,display_morph);
+ui_knob(35,500,609,"","",0,100,1,0,0);
+sprintf(#bl_read,"BLOOM   %.0f %%",slider35);
+ui_caption(605,564,#bl_read);
+sprintf(#bl_live,"Voice   %.0f %%",100*display_morph);
+ui_dim(); ui_text(780,564,#bl_live,3,0);
+bl_button(605,595,86,"Bud",slider35==0) ? ui_write(35,0,1);
+bl_button(693,595,86,"Open",slider35==100) ? ui_write(35,100,1);
+ui_dim(); ui_text(605,650,"Drag the center knob",1,0);
+ui_knob(24,911,609,"Output","%.0f dB",-60,-6,1,-18,0);

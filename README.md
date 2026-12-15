@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール全36種。共通パネルと Init を除く181種類の FACTORY プリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール全36種。共通パネルと Init を除く183種類の FACTORY プリセットを収録。
 
 | 入口 | 内容 |
 | --- | --- |
@@ -58,29 +58,46 @@ Factory presets で Carousel（A の後で B と C を並列処理）、Sugar Gl
 Whisk は Fold の Blend を周期的に動かし、Caramel を通した音と原音を行き来する。
 [Studio の手順](Actions/README.md#単体の変調元) から同じ接続を作れる。
 
-## Bloom の最初の 3 枠
+## Bloom を弾く
 
-[Bloom.RPP](Examples/Bloom.RPP) では Borage で和音を弾く。Studio からはピリオドで追加する。
-8 声それぞれに A → B → C の順で 3 つの発振器とフィルター、音量 ADSR がある。
-Mix は直接出力にも送る。Mod は次の枠だけに送る。最後の C は常に Mix。
-B と C の右端で直前の枠からの入力を選ぶ。Off の枠は飛び越えない。
+[Unfold.RPP](Examples/Unfold.RPP) の冒頭は D を 1 音だけ伸ばす。
+MIDI CC1 で花が開閉し、正弦波に近い音から複雑な倍音が現れて戻る。
+手で試すときは Motion の Wheel > Bloom を 0 にして、中央のノブを上下にドラッグする。
+Bud と Open で両端を選べる。BLOOM はノブの値、Voice と花は変調を足した発音中の 1 声の値を示す。
+REAPER では Bloom パラメーターを自動化できる。Studio からはピリオドで追加する。
 
-- 基本波形では Phase、Ring、FM、Sync を選べる。Sync には周期のある入力を使う。
-- Table では FM と Scan が使える。Scan は Position に直前の信号の半分を加える。
-- Borage では A の Level を下げると B の FM が浅くなる。B の Level は C の Scan の深さも変える。
-- 出力は左右同一。ピークは ±0.9 に制限するため、強く重ねる場合は Level を下げる。
+### Garden
 
-### Lilac で変調と並列処理を試す
+8 音ポリ。A、B、C の波形と音程を決め、上の図から変調経路を選ぶ。
+各発振器の Mix が 0 でも他の発振器に変調を送れる。
+波形表示は変調を入力する前の基本波形。出力は左右同一。
 
-[Lilac.RPP](Examples/Lilac.RPP) の上部で Modulation + FX を開く。
-A の LFO は Table の Position、B の Hold は Level、C の Envelope は Level を動かす。
-各行の左で変調元、中央で変調先を選び、右の Depth を左右にドラッグする。
-Tune の最大変化は上下 1 オクターブ。Position は Table 専用。
-Rate は LFO と Hold、Macro は Macro を選んだ行で共有する。
-Blend は左端が歪み、右端が単発ディレイ。Wet はこの並列処理と原音のバランス。
+| 図 | 変調の向き |
+| --- | --- |
+| Mix | 独立した 3 基を混ぜる |
+| Cascade | A → B → C |
+| Parallel | A と B がそれぞれ C を変調 |
+| Split | A → B、C は独立 |
+| Fan | A が B と C を変調 |
+| Pair | B → C、A は独立 |
 
-Generators に戻り、花を押すと移動、下の枠への上書きコピー、クリアができる。
-変調設定も一緒に移る。音声変調の入力は移動後の直前の枠になる。
+受け側で Phase、Ring、FM、Sync、Scan を選ぶ。Sync の送り側には周期波形が必要。
+Scan は Table の Position を動かす。Noise は入力を受けない。
+[Bloom.RPP](Examples/Bloom.RPP) の Borage は A から B に FM、B から C に Scan をかける。
+
+### Bloom
+
+Bud と Open にそれぞれ 3 基の出力音量、テーブル位置、3 経路の変調量、Cutoff を保存する。
+ノブを上げると音量、位置、変調量が直線的に変わり、Cutoff は対数で変わる。
+波形、音程、配線は共通。Copy はコピー先の 10 個の値をすべて置き換える。
+Garden の Bud level と Bud position は 0% 側の値を編集する。
+
+### Motion
+
+各発振器に 1 本ずつ、変調元と宛先、符号付きの深さを指定する。Tune は最大 ±12 半音。
+[Lilac.RPP](Examples/Lilac.RPP) では LFO、Hold、Envelope の動きを聴ける。
+下段の Wheel、Env、LFO は Bloom に加算される。Blend は歪みとディレイの配分、Wet は原音との配分。
+旧 Bloom のパラメーター配置とは互換性がない。
 
 ## 録った音を弾く
 
@@ -339,7 +356,7 @@ FX ブラウザを更新し、Petit Fours で検索する。
 
 | FX | プリセット |
 | --- | --- |
-| Bloom | Viola, Rose, Pansy, Borage, Lilac |
+| Bloom | Viola, Rose, Pansy, Borage, Lilac, Hibiscus, Jasmine |
 | Syrup | Snap, Silk |
 | Peel | Double, Swell |
 | Slice | Low, Skip |

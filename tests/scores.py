@@ -175,7 +175,11 @@ parfait=[
  line('8/50/6/76','4/52/4/65 10/47/5/74','6/50/9/82','4/45/3/67 8/48/6/73',
       '8/43/7/77','2/48/5/70 10/43/4/59','4/50/10/80','4/52/4/68 10/47/4/58')]
 
-scores={'CandyRush':candy*2,'MintSorbet':sorbet,'MintGarden':mint,'Sprout':sprout,
+# Hold a single key through the first opening, then answer an octave higher.
+unfold=line('0/50/30/92','','0/62/6/75 7/65/5/82 13/64/2/64','0/57/15/88',
+            wheel=[(3,17,127,29),(33,42,90,47),(49,56,127,63)])
+
+scores={'Unfold':[unfold],'CandyRush':candy*2,'MintSorbet':sorbet,'MintGarden':mint,'Sprout':sprout,
         'Mousse':mousse,'Tide':tide,'SproutSprig':[sprig]*2,'CharlotteGarden':garden,
         'Assort':[assort],'Bloom':[bloom],'Lilac':[lilac],'Souffle':[souffle],
         'Prism':[prism]*2,'Praline':[praline]*4,'Marble':[marble],
