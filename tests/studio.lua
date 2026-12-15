@@ -310,3 +310,10 @@ chain,links={},{}
 tick("."); tick("1")
 assert(#chain==1 and chain[1].name=="JS: petit-fours/bloom.jsfx")
 print("Bloom instrument OK")
+
+for _,pair in ipairs({{"[",4},{"]",9}}) do
+  chain,links={},{}
+  tick(pair[1]); tick("f"); tick("l"); tick("a"); tick("l")
+  assert(links["1.param.0.plink.param"]==tostring(pair[2]))
+end
+print("Follower and MSEG ports OK")
