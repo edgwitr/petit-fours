@@ -1,0 +1,42 @@
+<REAPER_PROJECT 0.1 "7.35" 0
+  TEMPO 100 4 4
+  <TRACK
+    NAME "Bloom / Lilac"
+    VOLPAN 0.7 0 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 1
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS "petit-fours/bloom.jsfx" ""
+        5 0 58 50 0 0 1 7 35 50 0 0 1 -12 34 75 0 0 40 300 65 460 5200 -21 1 2 44 5 0 25 2 0 28 2 0 12 300 55 40 0 - - - - - - - - - - - - - - - - - - - - - - - -
+      >
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 0
+      LENGTH 9.6
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 30 57
+        E 0 90 37 57
+        E 0 90 3e 57
+        E 0 90 40 57
+        E 6960 80 30 00
+        E 0 80 37 00
+        E 0 80 3e 00
+        E 0 80 40 00
+        E 720 90 35 57
+        E 0 90 3c 57
+        E 0 90 40 57
+        E 0 90 45 57
+        E 6960 80 35 00
+        E 0 80 3c 00
+        E 0 80 40 00
+        E 0 80 45 00
+      >
+    >
+  >
+>

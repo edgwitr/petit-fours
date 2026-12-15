@@ -94,7 +94,7 @@ end
 local ports={
   syrup={out={Out=4}},
   peel={out={Out=9}},
-  bloom={input={cutoff=22,level=23}},
+  bloom={input={cutoff=22,level=23,macro=34,drive=35,blend=37,wet=38}},
   souffle={out={Out=5}},
   sprinkle={input={input=1},out={Out=4}},
   wafer={out={Out=10}},
