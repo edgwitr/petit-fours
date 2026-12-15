@@ -1,10 +1,13 @@
 """Check independent JSFX installation and the tracked distribution."""
+import base64
 from pathlib import Path
+import struct
 import re
 import subprocess
 
 root = Path(__file__).resolve().parents[1]
 subprocess.run(["python3", "tools/catalog.py", "--check"], cwd=root, check=True)
+subprocess.run(["python3", "tools/rack.py", "--check"], cwd=root, check=True)
 files = set(subprocess.check_output(
     ['git', 'ls-files', '-z'], cwd=root, text=True).split('\0'))
 for name in files:
@@ -27,6 +30,14 @@ for name in modules:
 for demo in (root / 'Examples').glob('*.RPP'):
     for ref in re.findall(r'<JS "([^"]+)"', demo.read_text()):
         assert ref in {'petit-fours/' + name for name in modules}, (demo, ref)
+# The example must recall the intended rack, not silently fall back to Peach Melba.
+demo = (root / 'Examples/Coulis.RPP').read_text().split('<JS "petit-fours/assort.jsfx"')[1]
+chunk = demo.split('<JS_SER')[1].split('>')[0]
+patch = struct.unpack('<584f', base64.b64decode(chunk))
+assert patch[0] == 4 and patch[296:300] == (1, 2, 3, 0)
+assert patch[8:44:12] == (1, 7, 11)  # Sift, Coulis, Twist
+assert patch[344] == patch[354] == 2  # High pass and High shelf
+assert patch[11] == 1 and patch[26] == 2  # Cutoff and Gain macros
 print(len(modules), 'standalone JSFX, dependencies and demo references checked')
 
 # The gfx thread must not reuse audio accumulators or loop indices.

@@ -43,6 +43,7 @@ register({"Slice","SAMPLER","slice","/"},"sample",3,{input={position=0,level=2}}
 register({"Dusting","GRANULAR","dusting",";"},"sample",4,{input={position=0,level=2}})
 register({"Assort","Stereo FX rack","assort","'"},"rack",nil,{input={mix=2}})
 register({"Charlotte","Rack preview","charlotte","`"},"instrument",nil,{})
+register({"Coulis","Single-band EQ","coulis","!"},"fx",4,{input={frequency=0,gain=1,q=2}})
 -- END MODULES
 local names={}
 for i,item in ipairs(catalog) do
@@ -572,7 +573,7 @@ local function frame()
   if id~=last then first,focus,last,cursor=0,0,id,1 end
   local w,h=g.w,g.h
   box(0,0,w,h,1)
-  local minHeight=197+28*math.ceil(#catalog/2)
+  local minHeight=197+27*math.ceil(#catalog/2)
   if w<590 or h<minHeight then
     label(16,16,"Resize to 590 x "..minHeight.." or larger",1,3)
     g.update(); r.defer(frame); return

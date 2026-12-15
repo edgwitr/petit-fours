@@ -13,8 +13,8 @@ slider9:44<0,100,1>-B Level
 slider10:18<-100,100,1>-B Pan
 slider11:1<1,3,1>-B Voices
 slider12:9<0,36,0.1>-B Spread
-slider13:2400<40,18000,1:log>-Cutoff
-slider14:18<0,90,1>-Resonance
+slider13:2400<30,18000,1:log>-Cutoff
+slider14:18<0,100,1>-Resonance
 slider15:0<0,2,1{Low,Band,High}>-Mode
 slider16:-12<-48,0,0.1>-Output
 slider17:10<1,3000,1:log>-Amp Attack
@@ -67,6 +67,7 @@ import panel.jsfx-inc
 import charlotte-bank.jsfx-inc
 import delay.jsfx-inc
 import route.jsfx-inc
+import rack-catalog.jsfx-inc
 import assort.jsfx-inc
 import assort-panel.jsfx-inc
 in_pin:none
@@ -85,14 +86,14 @@ phases=400; active_slots=406; rack_steps=412;
 env_params=pf_reserve(24);
 mods=pf_reserve(408);
 // The FX patch follows the 812 synth cells. Only the patch persists.
-patch=pf_reserve(344);
+patch=pf_reserve(584);
 lane=pf_reserve(184);
 lane_plan=pf_reserve(144); lane_states=pf_reserve(1365);
 memset(lane_states,0,1365);
 fx_src=pf_reserve(15);
 fx_size=ceil(0.03*srate)+4;
 fx_state=pf_reserve(512+48*fx_size);
-patch[0]!=3 ? pf_box_patch(patch,4);
+patch[0]!=4 ? pf_box_patch(patch,4);
 reset_state=1; fx_mix=slider49*0.01;
 bias=pf_reserve(10); routes=pf_reserve(560);
 // Reserve 140 compiled routes of four cells, then six coefficient sets.
@@ -176,7 +177,7 @@ function charlotte_target(id,x,y,w) (
 function charlotte_position(id,target_id,delta,lo,hi) local(v) (
   v=slider(id);
   target_id==0 ? v*=2^(4*delta) :
-  target_id==1 ? v+=90*delta :
+  target_id==1 ? v+=100*delta :
   target_id<=3 ? v+=12*delta :
   target_id==9 ? v+=20*log10(max(0.0001,min(1,1+delta))) :
   v+=100*delta;
@@ -791,7 +792,7 @@ function charlotte_grid() local(i,x,row,hot,j,n) (
 // The first pair, noise and filter reuse the named matrix destinations.
 // Additional rows keep their parameters with the module, independent of order.
 function charlotte_add(kind) local(id,q,k,n) (
-  id=kind==1 ? 1 : kind==2 ? 3 : kind==3 ? 4 : 5;
+  id=kind==1 ? 1 : kind==2 ? 3 : kind==3 ? 4 : kind==4 ? 5 : 6;
   q=pf_stack_row(lane,id);
   while(id<=21 && q[0]) (
     id=kind==4 ? 22 : id==1 ? 2 : max(6,id+1);
@@ -817,8 +818,8 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
   sprintf(#gen_count,"GENERATORS   %d",n); ui_caption(24,72,#gen_count);
   n<16 && candy_button(196,59,105,"+ Add",0) ? (
     q=pf_stack_row(lane,5);
-    m=candy_menu(196,84,!n ? "Oscillator|Noise|#Filter|Rack input" :
-      q[0] ? "Oscillator|Noise|Filter" : "Oscillator|Noise|Filter|Rack input");
+    m=candy_menu(196,84,!n ? "Oscillator|Noise|#Sift|Rack input|#Coulis" :
+      q[0] ? "Oscillator|Noise|Sift|#Rack input|Coulis" : "Oscillator|Noise|Sift|Rack input|Coulis");
     m ? charlotte_add(m);
     n=pf_stack_count(lane);
   );
@@ -832,7 +833,7 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
     i=j+gen_scroll; y=92+j*33;
     id=lane[i]; q=pf_stack_row(lane,id); k=q[0];
     sprintf(#gen_name,"%02d    %s",i+1,id==1 ? "Osc A" : id==2 ? "Osc B" :
-      id==5 ? "Rack input" : k==1 ? "Oscillator" : k==2 ? "Noise" : "Filter");
+      id==5 ? "Rack input" : k==1 ? "Oscillator" : k==2 ? "Noise" : k==5 ? "Coulis" : "Sift");
     candy_button(23,y,165,#gen_name,gen_sel==i) ? gen_sel=i;
     i>0 && candy_button(193,y,33,"Up",0) ? (act=-1; first=i;);
     i<n-1 && candy_button(228,y,43,"Down",0) ? (act=1; first=i;);
@@ -854,7 +855,7 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
   n ? (
     id=lane[gen_sel]; q=pf_stack_row(lane,id); k=q[0];
     ui_caption(334,72,id==1 ? "OSC A" : id==2 ? "OSC B" : k==1 ? "OSCILLATOR" :
-      k==2 ? "NOISE" : k==3 ? "FILTER" : "RACK INPUT");
+      k==2 ? "NOISE" : k==3 ? "SIFT" : k==5 ? "COULIS" : "RACK INPUT");
     k==1 ? (
       base=id==1 ? 1 : id==2 ? 7 : -q-1;
       charlotte_wave(base,494,57,146);
@@ -879,6 +880,14 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
       id==3 ? charlotte_knob(27,410,160,"Level","%.0f %%",0,100,1,20,0,8)
             : ui_knob(-q-1,410,160,"Level","%.0f %%",0,100,1,20,0);
       ui_dim(); ui_text(500,160,"White noise added at this point in the lane.",1,0);
+    ) : k==5 ? (
+      j=0; loop(4,
+        candy_button(460+101*j,58,99,pf_eq_label(j),q[4]==j) ? ui_dial_write(-q-4,j,1);
+        j+=1;
+      );
+      ui_knob(-q-1,460,160,"Frequency","%.0f Hz",20,20000,1,1000,1);
+      q[4]!=3 ? ui_knob(-q-2,610,160,"Gain","%.1f dB",-18,18,0.1,0,0);
+      ui_knob(-q-3,760,160,"Q","%.2f",0.25,16,0.01,1,1);
     ) : k==3 ? (
       j=0; loop(3,
         candy_button(490+96*j,58,94,j==0 ? "Low" : j==1 ? "Band" : "High",
@@ -886,16 +895,19 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
         j+=1;
       );
       id==4 ? (
-        charlotte_knob(13,480,160,"Cutoff","%.0f Hz",40,18000,1,2400,1,0);
-        charlotte_knob(14,610,160,"Reso","%.0f %%",0,90,1,18,0,1);
+        charlotte_knob(13,480,160,"Cutoff","%.0f Hz",30,18000,1,2400,1,0);
+        charlotte_knob(14,610,160,"Reso","%.0f %%",0,100,1,18,0,1);
       ) : (
-        ui_knob(-q-1,480,160,"Cutoff","%.0f Hz",40,18000,1,2400,1);
-        ui_knob(-q-2,610,160,"Reso","%.0f %%",0,90,1,18,0);
+        ui_knob(-q-1,480,160,"Cutoff","%.0f Hz",30,18000,1,2400,1);
+        ui_knob(-q-2,610,160,"Reso","%.0f %%",0,100,1,18,0);
       );
-      found=j=0; loop(gen_sel,b=pf_stack_row(lane,lane[j]); b[0]!=3 ? found=1; j+=1;);
+      ui_knob(-q-4,740,160,"Mix","%.0f %%",0,100,1,100,0);
+    );
+    k==3 || k==5 ? (
+      found=j=0; loop(gen_sel,b=pf_stack_row(lane,lane[j]); b[0]!=3 && b[0]!=5 ? found=1; j+=1;);
       found ? ui_dim() : ui_warning();
       ui_text(600,253,found ? "Processes only the sources above this row." : "No input. Move a source above this filter.",1,1);
-    ) : (
+    ) : k==4 ? (
       ui_dim(); ui_text(600,157,"Adds the stereo sum of the RACK oscillators here.",1,1);
       candy_button(522,192,156,"Open rack",0) ? (ui_page=3; ui_selected=16; ui_arm=0;);
     );
@@ -918,25 +930,25 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
 @serialize
 // Load can precede @init. Only accept a complete current-format grid.
 file_avail(0)<0 ? (
-  fmt_version=6;
+  fmt_version=7;
   file_var(0,fmt_version);
   file_mem(0,pf_midi_end(),812);
-  file_mem(0,pf_midi_end()+812,344);
-  file_mem(0,pf_midi_end()+1156,184);
+  file_mem(0,pf_midi_end()+812,584);
+  file_mem(0,pf_midi_end()+1396,184);
 ) : (
   memset(pf_midi_end(),0,812);
-  memset(pf_midi_end()+1156,0,184);
+  memset(pf_midi_end()+1396,0,184);
   rack_recalled=reset_state=lane_reset=1; selected=0;
   pf_box_patch(pf_midi_end()+812,4);
   file_avail(0)>0 ? (
     fmt_version=0;
     file_var(0,fmt_version);
-    fmt_version==6 ? (
+    fmt_version==7 ? (
       file_mem(0,pf_midi_end(),812)!=812 ? memset(pf_midi_end(),0,812) :
       file_avail(0)>0 ? (
-        file_mem(0,pf_midi_end()+812,344)!=344 || (pf_midi_end()+812)[0]!=3 ?
+        file_mem(0,pf_midi_end()+812,584)!=584 || (pf_midi_end()+812)[0]!=4 ?
           pf_box_patch(pf_midi_end()+812,4);
-        file_mem(0,pf_midi_end()+1156,184)!=184 || !pf_stack_valid(pf_midi_end()+1156) ? memset(pf_midi_end()+1156,0,184);
+        file_mem(0,pf_midi_end()+1396,184)!=184 || !pf_stack_valid(pf_midi_end()+1396) ? memset(pf_midi_end()+1396,0,184);
       );
     );
   );
@@ -1005,8 +1017,8 @@ loop(voices,
     pf_matrix_add(src,dest,28,4);
 
     // Smooth each voice separately, including changes to the routing itself.
-    dest[0]=max(40,min(18000,slider13*2^(4*dest[0])));
-    dest[1]=max(0,min(90,slider14+90*dest[1]));
+    dest[0]=max(30,min(18000,slider13*2^(4*dest[0])));
+    dest[1]=max(0,min(100,slider14+100*dest[1]));
     dest[2]=slider2+12*dest[2]; dest[3]=slider8+12*dest[3];
     dest[4]=max(0,min(1,slider3*0.01+dest[4]));
     dest[5]=max(0,min(1,slider9*0.01+dest[5]));
@@ -1048,7 +1060,7 @@ fx_page=patch[2];
 fx_page ? (
   !ui_prev ? held=0;
   ui_begin(900,830,"ASSORT","CHARLOTTE",1,0.68,0.54,0.58,0.21,0.11,40);
-  candy_editor(41,fx_state);
+  candy_editor(41,fx_state,fx_src);
   patch[2]=1;
   ui_knob(49,510,662,"FX Mix","%.1f %%",0,100,0.1,100,0);
   ui_knob(16,740,662,"Output","%.1f dB",-48,0,0.1,-12,0);

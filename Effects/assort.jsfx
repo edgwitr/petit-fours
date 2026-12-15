@@ -17,6 +17,7 @@ import lfo.jsfx-inc
 import filter.jsfx-inc
 import delay.jsfx-inc
 import route.jsfx-inc
+import rack-catalog.jsfx-inc
 import assort.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
@@ -27,18 +28,18 @@ out_pin:Left
 out_pin:Right
 
 @init
-patch=0; src=344; state=368;
+patch=0; src=584; state=608;
 size=ceil(0.03*srate)+4;
 memset(state,0,512+48*size);
-patch[0]!=3 ? pf_box_patch(patch,1);
+patch[0]!=4 ? pf_box_patch(patch,1);
 memcpy(state+6,patch+340,4);
 smooth=pf_slew(0.008);
 ing=pf_gain(slider1); outg=pf_gain(slider2); wet=slider3*0.01;
 ext_tail_size=24*size;
 
 @serialize
-file_avail(0)<0 ? file_mem(0,0,344) : (
-  file_mem(0,0,344)!=344 || 0[0]!=3 ? pf_box_patch(0,1);
+file_avail(0)<0 ? file_mem(0,0,584) : (
+  file_mem(0,0,584)!=584 || 0[0]!=4 ? pf_box_patch(0,1);
   reset_state=1;
 );
 
@@ -58,64 +59,7 @@ spl1=outg*pf_fade(spl1,box.right,wet);
 ui_local_theme=patch[3];
 ui_begin(860,740,"ASSORT","FX RACK",1,0.68,0.54,0.58,0.21,0.11,0);
 patch[3]=ui_local_theme;
-gu=0; strcpy(#flow,"A");
-loop(3,
-  flag=1<<gu;
-  sprintf(#link,patch[1]&flag ? "%c + %c   Parallel" : "%c > %c   Serial",65+gu,66+gu);
-  candy_button(150+210*gu,13,148,#link,patch[1]&flag) ? (
-    patch[1]=patch[1]~flag; sliderchange(-1);
-  );
-  sprintf(#part,patch[1]&flag ? " + %c" : "   >   %c",66+gu);
-  strcat(#flow,#part); gu+=1;
-);
-!selected || !patch[8+(selected-1)*12] ? (
-  selected=gu=0; loop(4,!selected ? selected=patch[296+6*gu]; gu+=1;);
-);
-gu=0; loop(4,candy_lane(gu,14+210*gu); gu+=1;);
-candy_slot(selected,14,284);
-ui_panel(14,439,409,65);
-ui_caption(26,456,"MODULATION");
-ui_dim(); ui_text(26,477,"Select a row to edit. Drag values vertically.",1,0);
-ui_text(26,494,"+ Mod connects a macro or LFO with signed depth.",1,0);
-ui_panel(437,284,409,220);
-ui_caption(449,303,"MODULATORS");
-free_lfo=-1; gu=0; gy=321;
-loop(6,
-  gp=patch+320+gu*3;
-  gp[0] ? (
-    sprintf(#lfo,"LFO %c",65+gu); ui_caption(449,gy+12,#lfo);
-    candy_button(503,gy,87,gp[2]==1 ? "Triangle" : gp[2]==2 ? "Rise" : gp[2]==3 ? "Fall" : gp[2]==4 ? "Square" : "Sine",0) ? (
-      gm=candy_menu(503,gy+25,"Sine|Triangle|Rise|Fall|Square");
-      gm ? (gp[2]=gm-1; sliderchange(-1););
-    );
-    candy_drag(gp+1,600,gy,82,0,0.4,5);
-    ui_color(); gj=0; loop(104,
-      ui_box(695+gj,gy+12-10*pf_lfo_wave(gj/104,gp[2]),1.6,2); gj+=1;
-    );
-    ui_orange(); ui_box(695+103*state[gu],gy,2,24);
-    candy_button(807,gy,27,"x",0) ? (
-      candy_menu(675,gy+25,"Remove LFO and its links")==1 ? (pf_box_lfo(patch,gu,0); sliderchange(-1););
-    );
-    gy+=30;
-  ) : free_lfo<0 ? free_lfo=gu;
-  gu+=1;
-);
-free_lfo>=0 && candy_button(702,290,132,"+ Add LFO",0) ? (
-  pf_box_lfo(patch,free_lfo,1); sliderchange(-1);
-);
-gu=0; loop(8,
-  sprintf(#mac,"Macro %d",gu+1);
-  ui_knob(4+gu,66+104*gu,561,#mac,"%.1f %%",0,100,0.1,0,0);
-  gu+=1;
-);
-ui_panel(14,615,832,93);
-candy_button(17,622,147,"Factory presets",0) ? (
-  menu_pick=candy_menu(17,647,"Peach Melba|Carousel|Sugar Glass||Empty rack");
-  menu_pick ? (pf_box_patch(patch,menu_pick); selected=0; reset_state=1; sliderchange(-1););
-);
-ui_caption(180,635,"SIGNAL FLOW");
-ui_dim(); ui_text(33,666,#flow,1,0);
-ui_text(33,689,"Edit moves or removes an effect.",1,0);
+candy_editor(4,state,src);
 ui_knob(1,471,662,"Input","%.1f dB",-36,12,0.1,0,0);
 ui_knob(3,626,662,"Mix","%.1f %%",0,100,0.1,100,0);
 ui_knob(2,781,662,"Output","%.1f dB",-36,12,0.1,0,0);

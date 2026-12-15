@@ -1,16 +1,15 @@
-// Patch[344]: version, three parallel link bits (AB, BC, CD), reserved,
+// Patch[584]: version, three parallel link bits (AB, BC, CD), reserved,
 // theme, 24 FX records at +8, four lists of six IDs at +296,
-// six LFOs at +320 and four parallel weights at +340.
+// six LFOs at +320 and four parallel weights at +340. At +344 each ID
+// owns a mode and three more value/source/depth triples.
 // Sources[15]: none, macros 1..8, LFOs 9..14. State[512+48*size]
 // follows FX identity, so moving a chorus preserves its delay line.
 @init
-function pf_box_default(t,j) (
-  j==2 ? (t==2 ? 0.45 : t==4 ? 0.3 : 1) :
-  j==1 ? (t==1 ? 0.15 : t==2 ? 0.4375 : t==5 ? 0.6 : 0) :
-  t==1 ? log(80)/log(600) : t==2 ? log(8.4)/log(60) :
-  t==3 ? 0.5 : t==4 ? log(110)/log(2000) : t==5 ? 0.5 : 1;
-);
-function pf_box_set(q,t) local(j,generation) (
+function pf_box_extra(p,id) (p+344+10*(id-1););
+function pf_box_set(p,id,t) local(j,generation,q,e) (
+  q=p+8+12*(id-1); e=pf_box_extra(p,id);
+  memset(e,0,10);
+  j=3; loop(3,e[1+(j-3)*3]=pf_box_default(t,j); j+=1;);
   generation=q[11]+1;
   memset(q,0,12); q[11]=generation; q[0]=t;
   j=0; loop(3,q[2+3*j]=pf_box_default(t,j); j+=1;);
@@ -23,7 +22,7 @@ function pf_lane_add(p,lane,t) local(n,id,q) (
   n<6 ? (
     id=1; q=p+8;
     while(id<=24 && q[0]) (id+=1; q+=12;);
-    id<=24 ? (pf_box_set(q,t); lane[n]=id;);
+    id<=24 ? (pf_box_set(p,id,t); lane[n]=id;);
   );
 );
 function pf_lane_remove(lane,i) local(j) (
@@ -43,12 +42,14 @@ function pf_box_lfo(p,i,enable) local(q,j,v) (
     j=0; loop(24,
       v=p+11+j*12;
       loop(3,v[0]==9+i ? (v[0]=v[1]=0;); v+=3;);
+      v=pf_box_extra(p,j+1)+2;
+      loop(3,v[0]==9+i ? (v[0]=v[1]=0;); v+=3;);
       j+=1;
     );
   );
 );
 function pf_box_patch(p,n) local(theme,a,b) (
-  theme=p[3]; memset(p,0,344); p[3]=theme; p[340]=p[341]=p[342]=p[343]=1;
+  theme=p[3]; memset(p,0,584); p[3]=theme; p[340]=p[341]=p[342]=p[343]=1;
   a=p+296; b=a+6;
   n!=4 ? (pf_box_lfo(p,0,1); pf_box_lfo(p,1,1); p[324]=0.6; p[325]=1;);
   n==1 ? (
@@ -64,14 +65,14 @@ function pf_box_patch(p,n) local(theme,a,b) (
     pf_lane_add(p,a,4); pf_lane_add(p,a,1); pf_lane_add(p,b,5);
     p[11]=1; p[12]=0.24; p[23]=9; p[24]=0.24; p[35]=2; p[36]=0.42;
   );
-  p[0]=3;
+  p[0]=4;
 );
 function pf_box_value(v,src) (
   max(0,min(1,v[0]+src[max(0,min(14,floor(v[1])))]*v[2]));
 );
 function pf_box_tick(p,st,src,size,k,l,r)
 instance(left,right)
-local(i,id,lane,j,q,b,t,a,d,w,f,x,y,z,pos,buf,u,v,al,ar,links,idx,weight,total,gl,gr,joined) (
+local(i,id,lane,j,q,b,t,a,d,w,f,x,y,z,pos,buf,u,v,al,ar,links,idx,weight,total,gl,gr,joined,e,mode,h1,h2,h3,step,phase,levels,over,wanted) (
   i=0;
   loop(6,
     q=p+320+i*3;
@@ -100,11 +101,17 @@ local(i,id,lane,j,q,b,t,a,d,w,f,x,y,z,pos,buf,u,v,al,ar,links,idx,weight,total,g
         a=b[2]+=f*(pf_box_value(q+2,src)-b[2]);
         d=b[3]+=f*(pf_box_value(q+5,src)-b[3]);
         w=b[4]+=f*(pf_box_value(q+8,src)-b[4]);
+        e=pf_box_extra(p,id+1); mode=e[0];
+        pf_fx_extended(t) ? (
+          h1=b[16]+=f*(pf_box_value(e+1,src)-b[16]);
+          h2=b[17]+=f*(pf_box_value(e+4,src)-b[17]);
+          h3=b[18]+=f*(pf_box_value(e+7,src)-b[18]);
+        );
         u=x; v=y;
         t==1 ? (
-          z=tan($pi*min(0.45,30*600^a/srate));
-          u=pf_svf(b+6,x,z,1.5-1.2*d,0);
-          v=pf_svf(b+8,y,z,1.5-1.2*d,0);
+          z=pf_sift_g(30*600^a);
+          u=pf_svf(b+6,x,z,pf_sift_d(100*d),mode);
+          v=pf_svf(b+8,y,z,pf_sift_d(100*d),mode);
         ) : t==2 ? (
           buf=st+512+id*2*size; pos=b[6];
           buf[pos]=x; buf[size+pos]=y;
@@ -118,13 +125,36 @@ local(i,id,lane,j,q,b,t,a,d,w,f,x,y,z,pos,buf,u,v,al,ar,links,idx,weight,total,g
           z=(a-0.5)*$pi*0.5*w;
           u=cos(z)*x-sin(z)*y; v=sin(z)*x+cos(z)*y; w=1;
         ) : t==4 ? (
-          b[5]=pf_lfo_tick(b[5],pf_lfo_step(2000^a));
           z=pf_lfo_cosine(b[5]); u=x*z; v=y*z;
+          b[5]=pf_lfo_tick(b[5],pf_lfo_step(2000^a));
         ) : t==5 ? (
-          b[5]=pf_lfo_tick(b[5],pf_lfo_step(0.05*400^a));
-          u=x*(1-d*0.5*(1+pf_lfo_sine(b[5],0)));
-          v=y*(1-d*0.5*(1+pf_lfo_sine(b[5],$pi)));
-        ) : t==6 ? (z=pf_gain(36*(a-1)); u=x*z; v=y*z;);
+          step=mode ? pf_lfo_sync(tempo,0.25*(1+floor(31*h3+0.5))) : pf_lfo_step(0.05*400^a);
+          b[5]=pf_lfo_tick(b[5],step);
+          u=x*(1-d*0.5*(1+pf_lfo_shape(pf_lfo_sine(b[5],0),1+11*h2)));
+          v=y*(1-d*0.5*(1+pf_lfo_shape(pf_lfo_sine(b[5],h1*$pi),1+11*h2)));
+        ) : t==6 ? (z=pf_gain(36*(a-1)); u=x*z; v=y*z;)
+        : t==7 ? (
+          pf_eq_prepare(b+10,20*1000^a,36*d-18,0.25*64^w,mode);
+          u=pf_eq_tick(b+10,b+6,x); v=pf_eq_tick(b+10,b+8,y); w=1;
+        ) : t==8 ? (u=x*a; v=y*a; w=1;)
+        : t==9 ? (
+          f==1 && b[15]==0 ? (b[5]=1; b[15]=1;);
+          phase=floor(b[5]); b[5]+=min(1,500*96^d/srate)-phase;
+          phase ? (
+            levels=2^(2+floor(13*a+0.5));
+            b[6]=floor(x*levels+0.5)/levels; b[7]=floor(y*levels+0.5)/levels;
+          );
+          u=b[6]; v=b[7];
+        ) : t==10 ? (
+          over=20*log10(max(0.000000001,max(abs(x),abs(y))))+48*(1-a);
+          wanted=(1-1/(1+11*d))*(over < -3 ? 0 : over > 3 ? over : (over+3)*(over+3)/12);
+          b[5]+=(wanted-b[5])*pf_slew(wanted>b[5] ? 0.0002*400^h1 : 0.02*40^h2);
+          z=pf_gain(24*h3-12-b[5]); u=x*z; v=y*z;
+        ) : t==11 ? (
+          b[5]=pf_lfo_tick(b[5],pf_lfo_step(0.02*200^a));
+          u=pf_phaser_channel(b+6,x,100*40^d,4*h1,pf_lfo_sine(b[5],0));
+          v=pf_phaser_channel(b+10,y,100*40^d,4*h1,pf_lfo_cosine(b[5]));
+        );
         x=pf_fade(x,u,w); y=pf_fade(y,v,w);
       );
       j+=1;

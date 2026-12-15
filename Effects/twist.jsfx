@@ -7,6 +7,7 @@ slider3:2.7<0,4,0.1>-Sweep (oct)
 slider4:50<0,100,1>-Mix (%)
 slider5:0<0,1,1{Chocolat,Whipped Cream}>-Theme
 import math.jsfx-inc
+import filter.jsfx-inc
 import lfo.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
@@ -19,7 +20,7 @@ out_pin:Right
 first = 1;
 slew = pf_slew(0.008);
 phase = 0;
-zl1 = zl2 = zl3 = zl4 = zr1 = zr2 = zr3 = zr4 = 0;
+memset(0,0,8);
 
 @block
 // Read GUI and host changes on the audio thread, once per block.
@@ -41,41 +42,8 @@ center += slew*(center_to-center);
 span += slew*(span_to-span);
 wet += slew*(wet_to-wet);
 phase = pf_lfo_tick(phase,pf_lfo_step(rate));
-// Four first-order all-pass stages create two moving notches at 50% mix.
-hz = min(0.44*srate,max(30,center*exp(log(2)*span*pf_lfo_sine(phase,0))));
-g = tan($pi*hz/srate);
-coef = (g-1)/(g+1);
-x = spl0;
-y = coef*x+zl1;
-zl1 = x-coef*y;
-x = y;
-y = coef*x+zl2;
-zl2 = x-coef*y;
-x = y;
-y = coef*x+zl3;
-zl3 = x-coef*y;
-x = y;
-y = coef*x+zl4;
-zl4 = x-coef*y;
-x = y;
-spl0 += wet*(x-spl0);
-hz = min(0.44*srate,max(30,center*exp(log(2)*span*pf_lfo_sine(phase,0.5*$pi))));
-g = tan($pi*hz/srate);
-coef = (g-1)/(g+1);
-x = spl1;
-y = coef*x+zr1;
-zr1 = x-coef*y;
-x = y;
-y = coef*x+zr2;
-zr2 = x-coef*y;
-x = y;
-y = coef*x+zr3;
-zr3 = x-coef*y;
-x = y;
-y = coef*x+zr4;
-zr4 = x-coef*y;
-x = y;
-spl1 += wet*(x-spl1);
+spl0+=wet*(pf_phaser_channel(0,spl0,center,span,pf_lfo_sine(phase,0))-spl0);
+spl1+=wet*(pf_phaser_channel(4,spl1,center,span,pf_lfo_cosine(phase))-spl1);
 
 @gfx 480 310
 ui_begin(480,310,"TWIST","STEREO PHASER",0.95,0.68,0.91,0.53333,0.21569,0.46275,5);

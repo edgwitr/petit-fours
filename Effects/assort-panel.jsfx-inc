@@ -35,14 +35,25 @@ function candy_drag(addr,x,y,w,lo,def,fmt) local(hot,n) (
   fmt==4 ? sprintf(#val,"%.1f Hz",2000^addr[0]) :
   fmt==5 ? sprintf(#val,"%.2f Hz",0.05*400^addr[0]) :
   fmt==6 ? sprintf(#val,"%.1f dB",36*(addr[0]-1)) :
+  fmt==8 ? sprintf(#val,"%.0f Hz",20*1000^addr[0]) :
+  fmt==9 ? sprintf(#val,"%+.1f dB",36*addr[0]-18) :
+  fmt==10 ? sprintf(#val,"%.2f",0.25*64^addr[0]) :
+  fmt==11 ? sprintf(#val,"%.0f deg",180*addr[0]) :
+  fmt==12 ? sprintf(#val,"%.1f",1+11*addr[0]) :
+  fmt==13 ? sprintf(#val,"%.2f beats",0.25*(1+floor(31*addr[0]+0.5))) :
+  fmt==14 ? sprintf(#val,"%.0f bits",3+floor(13*addr[0]+0.5)) :
+  fmt==15 ? sprintf(#val,"%.0f Hz",500*96^addr[0]) :
+  fmt==16 ? sprintf(#val,"%.1f dB",48*(addr[0]-1)) :
+  fmt==17 ? sprintf(#val,"%.1f : 1",1+11*addr[0]) :
+  fmt==18 ? sprintf(#val,"%.1f ms",0.2*400^addr[0]) :
+  fmt==19 ? sprintf(#val,"%.0f ms",20*40^addr[0]) :
+  fmt==20 ? sprintf(#val,"%.1f dB",24*addr[0]-12) :
+  fmt==21 ? sprintf(#val,"%.2f Hz",0.02*200^addr[0]) :
+  fmt==22 ? sprintf(#val,"%.0f Hz",100*40^addr[0]) :
+  fmt==23 ? sprintf(#val,"%.1f oct",4*addr[0]) :
   fmt==7 ? sprintf(#val,"%.1f ms",8*addr[0]) :
   sprintf(#val,"%.0f %%",100*addr[0]);
   ui_text(x+w/2,y+10,#val,3,1);
-);
-function candy_name(t) (
-  t==1 ? "Sift   /   Low pass" : t==2 ? "Ripple   /   Chorus" :
-  t==3 ? "Swirl   /   Rotate" : t==4 ? "Bonbon   /   Ring" :
-  t==5 ? "Turntable   /   Pan" : "Pinch   /   Trim";
 );
 function candy_lane(side,x) local(lane,other,n,i,y,id,q,m,h,dest,linked) (
   lane=patch+296+6*side; n=pf_lane_count(lane);
@@ -50,17 +61,16 @@ function candy_lane(side,x) local(lane,other,n,i,y,id,q,m,h,dest,linked) (
   sprintf(#lane,"%c   %d/6",65+side,n); ui_caption(x+8,69,#lane);
   n<6 ? (
     candy_button(x+91,56,103,"+ Add effect",0) ? (
-      m=candy_menu(x+91,81,"Sift|Ripple|Swirl|Bonbon|Turntable|Pinch");
-      m ? (pf_lane_add(patch,lane,m); selected=lane[n]; sliderchange(-1););
+      m=candy_menu(x+91,81,pf_fx_menu());
+      m ? (pf_lane_add(patch,lane,m); selected=lane[n]; candy_page=0; sliderchange(-1););
     );
   ) : (ui_dim(); ui_text(x+143,69,"Full",3,1););
   !n ? (ui_dim(); ui_text(x+101,155,"Empty   /   dry",1,1););
   i=0;
   while(i<n) (
     y=84+i*26; id=lane[i]; q=patch+8+(id-1)*12;
-    strcpy(#fx,q[0]==1 ? "Sift" : q[0]==2 ? "Ripple" : q[0]==3 ? "Swirl" :
-      q[0]==4 ? "Bonbon" : q[0]==5 ? "Turntable" : "Pinch");
-    candy_button(x+8,y,91,#fx,selected==id) ? selected=id;
+    strcpy(#fx,pf_fx_short(q[0]));
+    candy_button(x+8,y,91,#fx,selected==id) ? (selected=id; candy_page=0;);
     candy_button(x+102,y,43,q[1] ? "Off" : "On",!q[1]) ? (q[1]=!q[1]; sliderchange(-1););
     candy_button(x+148,y,46,"Edit",0) ? (
       strcpy(#edit,i ? "Move up|" : "#Move up|");
@@ -90,39 +100,56 @@ function candy_lane(side,x) local(lane,other,n,i,y,id,q,m,h,dest,linked) (
     ui_caption(x+9,256,"Weight"); candy_drag(patch+340+side,x+77,242,114,0,1,0);
   ) : (ui_dim(); ui_text(x+101,256,"Serial",3,1););
 );
-function candy_slot(id,x,y) local(q,t,j,v,cx,m,k,h,count) (
+function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,h,count,e,mode,label,skip) (
   ui_panel(x,y,409,148);
   id ? (
-    q=patch+8+(id-1)*12; t=q[0];
-    candy_button(x+12,y+7,194,candy_name(t),0) ? (
-      m=candy_menu(x+12,y+32,"Sift|Ripple|Swirl|Bonbon|Turntable|Pinch");
-      m && m!=t ? (pf_box_set(q,m); sliderchange(-1););
+    q=patch+8+(id-1)*12; t=q[0]; e=pf_box_extra(patch,id);
+    candy_button(x+12,y+7,194,pf_fx_title(t),0) ? (
+      m=candy_menu(x+12,y+32,pf_fx_menu());
+      m && m!=t ? (pf_box_set(patch,id,m); t=m; candy_page=0; sliderchange(-1););
     );
-    ui_dim(); ui_text(x+302,y+19,"Click name to replace",1,1);
-    j=0; loop(3,
-      (j!=1 || t==1 || t==2 || t==5) ? (
-        v=q+2+j*3; cx=x+12+j*132;
-        ui_dim(); ui_text(cx+60,y+50,j==2 ? "Mix" : j==1 ? (t==1 ? "Resonance" : "Depth") :
-          t==1 ? "Cutoff" : t==3 ? "Angle" : t==4 ? "Frequency" : t==6 ? "Gain" : "Rate",1,1);
-        candy_drag(v,cx,y+61,120,0,pf_box_default(t,j),j==0 ? t : j==1 && t==2 ? 7 : 0);
+    mode=e[0];
+    t==1 || t==7 ? (
+      label=t==7 ? pf_eq_label(mode) : mode==0 ? "Low pass" : mode==1 ? "Band pass" : "High pass";
+      candy_button(x+213,y+7,184,label,1) ? (
+        m=candy_menu(x+213,y+32,t==1 ? "Low pass|Band pass|High pass" : "Bell|Low shelf|High shelf|Notch");
+        m ? (mode=e[0]=m-1; sliderchange(-1););
+      );
+    ) : pf_fx_extended(t) ? (
+      t==5 && candy_button(x+213,y+7,84,mode ? "Sync" : "Free",mode) ? (mode=e[0]=!mode; sliderchange(-1););
+      candy_button(x+302,y+7,95,candy_page ? "< Main" : "More >",candy_page) ? candy_page=!candy_page;
+    ) : (ui_dim(); ui_text(x+302,y+19,"Click name to replace",1,1););
+    j=pf_fx_extended(t) && candy_page ? 3 : 0;
+    loop(3,
+      label=pf_box_label(t,j);
+      skip=(t==7 && mode==3 && j==1) || (t==5 && (mode ? j==0 : j==5));
+      strlen(label) && !skip ? (
+        v=j<3 ? q+2+j*3 : e+1+(j-3)*3; cx=x+12+(j%3)*132;
+        ui_dim(); ui_text(cx+60,y+50,label,1,1);
+        candy_drag(v,cx,y+61,120,0,pf_box_default(t,j),pf_box_format(t,j));
         k=v[1];
         k ? (
           ui_color();
-          ui_box(cx+118*pf_box_value(v,src),y+81,2,8);
+          ui_box(cx+118*pf_box_value(v,sources),y+81,2,8);
         );
         k>8 ? sprintf(#from,"LFO %c",56+k) : k ? sprintf(#from,"M%d",k) : strcpy(#from,"+ Mod");
         candy_button(cx,y+101,k ? 55 : 120,#from,k) ? (
           strcpy(#sources,"None|Macro 1|Macro 2|Macro 3|Macro 4|Macro 5|Macro 6|Macro 7|Macro 8");
-          h=0; count=0;
+          h=0;
           loop(6,
             patch[320+h*3] ? (
               sprintf(#tag,"|LFO %c",65+h); strcat(#sources,#tag);
-              360[count]=10+h; count+=1;
             );
             h+=1;
           );
           m=candy_menu(cx,y+126,#sources);
-          m>=10 ? m=360[m-10];
+          m>=10 ? (
+            count=m-9; h=m=0;
+            loop(6,
+              patch[320+h*3] ? (count-=1; !count ? m=10+h;);
+              h+=1;
+            );
+          );
           m ? (v[1]=m-1; !k ? v[2]=v[0]>0.5 ? -0.4 : 0.4; sliderchange(-1););
         );
         k ? candy_drag(v+2,cx+60,y+100,60,-1,0,0);
@@ -131,7 +158,7 @@ function candy_slot(id,x,y) local(q,t,j,v,cx,m,k,h,count) (
     );
   ) : (ui_dim(); ui_text(x+204,y+83,"Add an effect to start",1,1););
 );
-function candy_editor(first_macro,fx_state)
+function candy_editor(first_macro,fx_state,sources)
 local(gu,flag,free_lfo,gy,gp,gm,gj,menu_pick) (
   gu=0; strcpy(#flow,"A");
   loop(3,
@@ -147,7 +174,7 @@ local(gu,flag,free_lfo,gy,gp,gm,gj,menu_pick) (
     selected=gu=0; loop(4,!selected ? selected=patch[296+6*gu]; gu+=1;);
   );
   gu=0; loop(4,candy_lane(gu,14+210*gu); gu+=1;);
-  candy_slot(selected,14,284);
+  candy_slot(selected,14,284,sources);
   ui_panel(14,439,409,65);
   ui_caption(26,456,"MODULATION");
   ui_dim(); ui_text(26,477,"Select a row to edit. Drag values vertically.",1,0);
@@ -186,7 +213,7 @@ local(gu,flag,free_lfo,gy,gp,gm,gj,menu_pick) (
   ui_panel(14,615,832,93);
   candy_button(17,622,147,"Factory presets",0) ? (
     menu_pick=candy_menu(17,647,"Peach Melba|Carousel|Sugar Glass||Empty rack");
-    menu_pick ? (pf_box_patch(patch,menu_pick); selected=0; reset_state=1; sliderchange(-1););
+    menu_pick ? (pf_box_patch(patch,menu_pick); selected=candy_page=0; reset_state=1; sliderchange(-1););
   );
   ui_caption(180,635,"SIGNAL FLOW");
   ui_dim(); ui_text(33,666,#flow,1,0);

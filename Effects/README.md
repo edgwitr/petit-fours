@@ -101,10 +101,10 @@ osc の pf_unison と pf_pwm、delay の pf_chorus と pf_echo を使用する�
 
 ## Charlotte の変調と保存形式
 
-保存形式は v6 のみ。先頭の形式番号に続けてメモリ 131584 から 812 個の値を保存する。
-その後に Assort の 344 セルとジェネレーターの 184 セルを保存する。
+保存形式は v7 のみ。先頭の形式番号に続けてメモリ 131584 から 812 個の値を保存する。
+その後に Assort の 584 セルとジェネレーターの 184 セルを保存する。
 stack.jsfx-inc は先頭 16 セルに処理順、その後に 21 枠 × 8 セルの設定を持つ。
-ID 1〜5 は Osc A、Osc B、Noise、Filter、Rack input。6〜21 は自由枠。
+ID 1〜5 は Osc A、Osc B、Noise、Sift、Rack input。6〜21 は自由枠。
 ブロック先頭で順序を読み取り、位相とフィルター履歴を ID とボイスごとに分離する。
 Assort のオフセット 2 は Charlotte の表示ページ。変調とエフェクトの作業領域は保存しない。
 assort-panel.jsfx-inc の candy_editor に単体版は slider4、Charlotte は slider41 を先頭マクロとして渡す。
@@ -142,7 +142,7 @@ CharlotteOrchard は既存の 2 発振器を切った発音テスト。追加発
 
 リポジトリのルートで `python3 tests/charlotte_gui.py` を実行し、最後に表示された一時 RPP を
 REAPER の新しいタブで開く。REAPER の Effects/petit-fours に導入しておく。
-画面下の QA 135/135 と Fail 欄が空であることを確認する。失敗時は番号をターミナルの一覧と照合する。
+画面下の QA 147/147 と Fail 欄が空であることを確認する。失敗時は番号をターミナルの一覧と照合する。
 最後に発振器の追加、移動、削除、プリセット切り替えを試し、空の Init に戻る。
 テスト用 JSFX が入力座標とボタン状態、メニューの返り値を再現する。
 OS のポインター座標や実際のポップアップは別途、通常版で確認する。
@@ -155,3 +155,12 @@ OS のポインター座標や実際のポップアップは別途、通常版�
 端子名はスライダー名に対応し、役割が `fx` のものは Lanes でも選べる。
 リポジトリのルートで `python3 tools/catalog.py` を実行して Studio 内の一覧を更新し、
 `python3 tools/catalog.py --check` で同期を確認する。REAPER での実行に Python は不要。
+
+## Assort 共通ラック
+
+`tools/rack.py` の並びが保存 ID になる。定義を変更したら `python3 tools/rack.py` で
+`rack-catalog.jsfx-inc` を再生成し、`python3 tests/package.py` で整合性を確認する。
+v4 の先頭 344 セルには基本設定、レーン、LFO、並列ウェイトを格納する。
+後続の 24 × 10 セルは各 FX のモードと、追加 3 項目の値・変調元・深さ。
+`python3 tests/assort_gui.py` が出力する RPP を別タブで開き、QA 79/79 と空の Fail 欄を確認する。
+タブを保存せずに閉じ、`python3 tests/assort_gui.py --clean` で検証用ファイルを片付ける。

@@ -17,12 +17,12 @@ out_pin:Right
 
 @init
 slew=pf_slew(0.008);
-g=tan($pi*min(0.45,slider1/srate));
-d=1.5-0.012*slider2;
+g=pf_sift_g(slider1);
+d=pf_sift_d(slider2);
 wet=slider3*0.01;
 @block
-tg=tan($pi*min(0.45,slider1/srate));
-td=1.5-0.012*slider2;
+tg=pf_sift_g(slider1);
+td=pf_sift_d(slider2);
 twet=slider3*0.01;
 @sample
 g+=(tg-g)*slew;

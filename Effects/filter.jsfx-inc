@@ -8,3 +8,44 @@ function pf_svf(buf,x,g,damping,mode) local(bp,lp) (
   buf[1]=2*lp-buf[1];
   mode==0 ? lp : mode==1 ? damping*bp : x-damping*bp-lp;
 );
+
+// Sift hosts supply Hz and resonance in percent.
+function pf_sift_g(hz) (tan($pi*min(0.45,max(30,hz)/srate)););
+function pf_sift_d(percent) (1.5-0.012*percent;);
+
+// TPT state-variable EQ. The coefficients are shared by both channels.
+// out[0..4] = integrator gain, damping, dry, band and low weights.
+function pf_eq_prepare(out,hz,db,q,mode) local(g,a,k) (
+  g=tan($pi*min(0.45,max(20,hz)/srate));
+  a=10^(db/40); k=1/max(0.25,q);
+  mode==0 ? (
+    k/=a; out[2]=1; out[3]=k*(a*a-1); out[4]=0;
+  ) : mode==1 ? (
+    g/=sqrt(a); out[2]=1; out[3]=k*(a-1); out[4]=a*a-1;
+  ) : mode==2 ? (
+    g*=sqrt(a); out[2]=a*a; out[3]=k*a*(1-a); out[4]=1-a*a;
+  ) : (
+    out[2]=1; out[3]=-k; out[4]=0;
+  );
+  out[0]=g; out[1]=k;
+);
+function pf_eq_tick(c,b,x) local(g,bp,lp) (
+  g=c[0];
+  bp=(b[0]+g*(x-b[1]))/(1+g*(g+c[1]));
+  lp=b[1]+g*bp;
+  b[0]=2*bp-b[0]; b[1]=2*lp-b[1];
+  c[2]*x+c[3]*bp+c[4]*lp;
+);
+function pf_eq_label(mode) (
+  mode==0 ? "Bell" : mode==1 ? "Low shelf" : mode==2 ? "High shelf" : "Notch";
+);
+
+// Four all-pass stages per channel. Blend with dry for two moving notches.
+function pf_phaser_channel(b,x,center,span,lfo) local(hz,g,coef,y) (
+  hz=max(30,center*2^(span*lfo));
+  g=pf_sift_g(hz); coef=(g-1)/(g+1);
+  loop(4,
+    y=coef*x+b[0]; b[0]=x-coef*y; x=y; b+=1;
+  );
+  x;
+);

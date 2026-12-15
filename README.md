@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール全36種。共通パネルと Init を除く185種類の FACTORY プリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール全37種。共通パネルと Init を除く189種類の FACTORY プリセットを収録。
 
 | 入口 | 内容 |
 | --- | --- |
@@ -38,13 +38,20 @@ Assort 系の新しい楽器として設計する。単体の Assort は引き�
 
 ## Assort
 
+[Coulis.RPP](Examples/Coulis.RPP) では Bloom → 単体 EQ の Coulis → Assort の順に通す。
+FX チェーンで Assort を選び、Macro 1 で低域を削り、Macro 2 で高域の明るさを調整できる。
+Sift を選ぶと左下の名前の右にモードが出る。ここで **High pass** を選べる。
+Coulis は Bell、Low shelf、High shelf、Notch を切り替えられる。複数帯域を調整するときは必要な数だけ並べる。
+Turntable、Press、Twist の追加パラメーターは **More >** から開く。
+保存形式は v4。旧形式を読み込むと初期パッチに戻る。
+
 [Assort.RPP](Examples/Assort.RPP) を再生すると Bloom の後段に Assort が入る。
 初期設定の Peach Melba では Macro 1 を上げると Sift のフィルターが開き、
 Macro 2 を上げるとフィルターの原音が混ざる。Ripple の Depth は LFO A で動く。
 Factory presets で Carousel（A の後で B と C を並列処理）、Sugar Glass（リング変調）、Empty rack も選べる。
 プリセットを切り替えても外部のノブと配色は維持する。
 
-- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Bonbon、Turntable、Pinch の主要機能を収録。同じ種類も複数挿せる。
+- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Bonbon、Turntable、Pinch、Coulis、Ribbon、Crumb、Press、Twist の 11 種。同じ種類も複数挿せる。
 - 行を選ぶと左下で調整できる。左下の FX 名で置き換え、On でバイパス、**Edit** で上下移動、別レーンの末尾への移動、削除。移動時は変調設定も保持する。
 - A〜D の 4 レーンは左から右へ、各レーン内は上から下へ進む。上部の境界ボタンをクリックすると、その左右が **Serial**（直列）と **Parallel**（並列）で切り替わる。左下の SIGNAL FLOW で全体を確認できる。
 - 並列で結んだレーンは同じ入力を受け、次の直列レーンの手前で合流する。たとえば B+C と C+D を選ぶと A の出力が B、C、D に分かれる。空のレーンは原音を通す。
@@ -181,16 +188,16 @@ Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は S
 ### 最初のパッチ
 
 1. FACTORY → Init は空のレーンから始まる。**+ Saw oscillator** を押して鍵盤を弾く。
-2. **+ Add → Filter** でフィルターを加えて Cutoff を下げる。さらに **+ Add → Oscillator** で 2 基目を加える。
+2. **+ Add → Sift** でフィルターを加えて Cutoff を下げる。さらに **+ Add → Oscillator** で 2 基目を加える。
 3. Osc B の **Up** を押すと B もフィルターを通る。**Down** で元に戻す。**x** はその行を削除する。
-4. Filter の行を選び、下の MOD MATRIX の左上で Off を LFO B に変える。Assign を押し、Cutoff をクリックして Depth を 45% に上げる。
+4. Sift の行を選び、下の MOD MATRIX の左上で Off を LFO B に変える。Assign を押し、Cutoff をクリックして Depth を 45% に上げる。
 
 1 レーンに最大 16 個。音源はそこまでの信号に加算され、フィルターは上の音だけを加工する。
 末尾の音量 ADSR と Output はレーン全体で共有する。6 行目以降は Next / Previous で移動する。
-変調表は Osc A・B、最初の Noise と Filter、Output に対応する。追加分は各行で直接調整する。
+変調表は Osc A・B、最初の Noise と Sift、Output に対応する。追加分は各行で直接調整する。
 行を移動しても変調先は変わらない。名前付きの行を削除して同じ枠を追加すると、変調の割り当ては復帰する。
 
-保存形式は v6。旧版の Charlotte の保存データを開くとレーンは空になる。同梱の 8 デモは v6 に更新済み。
+保存形式は v7。旧版の Charlotte の保存データを開くとレーンは空になる。同梱の 8 デモは v7 に更新済み。
 
 オレンジの弧は変調できる範囲の目安。外側の点は直近に発音したボイスの値を示す。
 MOD MATRIX には従来の 4 本がある。複数のルートが同じ対象を動かすときは加算してから範囲を制限する。
@@ -223,7 +230,7 @@ Peppermint のフィルターが開いたところで 2 Blend を上げると、
 
 ### Macro で音色をまとめて動かす
 
-1. Init に Oscillator を 2 個と Filter をこの順に追加し、下部の MACROS を開いて Macro 1 をクリックする。
+1. Init に Oscillator を 2 個と Sift をこの順に追加し、下部の MACROS を開いて Macro 1 をクリックする。
 2. Assign を押し、上の Cutoff をクリックする。下段の Cutoff に +25% と表示される。
 3. 下段の B level を下にドラッグして −40% にする。鍵盤を押しながら Macro 1 を上げると、フィルターが開きながら OSC B が引っ込む。
 4. REAPER の FX パラメータ一覧から Macro 1 を選んでオートメーションを描く。Macro 1〜8 はそれぞれ独立して制御できる。
@@ -252,7 +259,7 @@ LFO など負の値も出す制御元は、負の区間で変調方向が反転�
 
 ### RACK だけで発音する
 
-[Charlotte Orchard](Examples/CharlotteOrchard.RPP) は Rack input → Filter の 2 行で鳴る。
+[Charlotte Orchard](Examples/CharlotteOrchard.RPP) は Rack input → Sift の 2 行で鳴る。
 Osc C の三角波は Step D で音程、Env F で音量、Draw E で左右の位置が変わる。
 表示上の Level が 0% でも Env F が最大 56% を加える。MACROS の 5 番目を上げると、
 1 オクターブ下の Osc G の正弦波が太くなる。
@@ -399,6 +406,7 @@ FX ブラウザを更新し、Petit Fours で検索する。
 | Bonbon | Pulse, Copper, Glass |
 | Glaze | Mist, Lagoon |
 | Press | Glue, Snap, Parallel |
+| Coulis | Body, Clear, Glisten, Hollow |
 | Sift | Velvet, Radio, Air |
 | Swirl | Lean Left, Lean Right, Side / Mid |
 | Crumb | Dust, Pocket Radio, Arcade, Broken Clock |

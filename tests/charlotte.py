@@ -21,10 +21,10 @@ midi = (fx/'midi.jsfx-inc').read_text()
 assert 'event_limit=pf_next_cell=pf_midi_end()' in midi and 'write_at < event_limit' in midi
 layout = re.findall(r'(\w+)=pf_reserve\((\d+)\)',s)
 assert [k for k,n in layout[:7]] == ['grid','via','shapes','rates','synced','env_params','mods']
-assert sum(int(n) for k,n in layout[:7]) == 812 and layout[7]==('patch','344')
+assert sum(int(n) for k,n in layout[:7]) == 812 and layout[7]==('patch','584')
 assert 512+32768*4+512+48*(11520+4)+sum(int(n) for k,n in layout) <= 8388608
 assert s.count('file_mem(0,pf_midi_end(),812)') == 2
-assert 'fmt_version==6' in s and 'file_mem(0,pf_midi_end(),812)!=812' in s
+assert 'fmt_version==7' in s and 'file_mem(0,pf_midi_end(),812)!=812' in s
 patches = {}
 maps = {}
 def performance(name, body, values):
@@ -60,8 +60,8 @@ def encode_state(grid,fx_patch=(),order=(1,2,4)):
     lane=list(order)+[0]*(184-len(order))
     for i in order:
         lane[16+8*(i-1):16+8*i]=[[1,3,0,50,0,1,9,1],[2,20,0,0,0,0,0,1],
-                                  [3,2400,18,0,0,0,0,1],[4,0,0,0,0,0,0,1]][max(0,i-2)]
-    values=[6]+grid+[0]*(812-len(grid))+list(fx_patch or [3]+[0]*339+[1]*4)+lane
+                                  [3,2400,18,0,100,0,0,1],[4,0,0,0,0,0,0,1]][max(0,i-2)]
+    values=[7]+grid+[0]*(812-len(grid))+list(fx_patch or [4]+[0]*339+[1]*4+[0]*240)+lane
     payload = struct.pack(f'<{len(values)}f',*values)
     lines = textwrap.wrap(base64.b64encode(payload).decode(),128)
     return '      <JS_SER\n'+''.join('        '+x+'\n' for x in lines)+'      >'
@@ -170,8 +170,8 @@ def envelope_demo(parfait=False):
     if parfait:
         # Macro 1 opens the synth filter and increases Ripple's wet mix.
         payload[80] = 42
-        fx_patch = [0]*344
-        fx_patch[0] = 3
+        fx_patch = [0]*584
+        fx_patch[0] = 4
         fx_patch[2] = 1
         fx_patch[8:20] = [2,0,0.52,0,0,0.6,0,0,0.08,1,0.62,1]
         fx_patch[296] = 1
@@ -297,14 +297,14 @@ for example in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen):
     states=list(read_states(example.read_text()))
     assert len(states)==(3 if example==demo else 2 if example==parfait else 1)
     for i,v in enumerate(states):
-        assert v[0]==6 and len(v)==1341
+        assert v[0]==7 and len(v)==1581
         if example==parfait and i==0:
-            fx=v[813:1157]
-            assert len(fx)==344 and fx[0]==3 and fx[296]==1
+            fx=v[813:1397]
+            assert len(fx)==584 and fx[0]==4 and fx[296]==1
             assert v[81]==42 and fx[8]==2 and fx[17]==1 and abs(fx[18]-0.62)<1e-6
         else:
-            assert v[813]==3
-        assert v[1157] in (1,3,5)
+            assert v[813]==4
+        assert v[1397] in (1,3,5)
 wheel,=read_states(motion.read_text())
 assert wheel[221+2]==6 and wheel[221+10]==13 and wheel[361+1]==1
 if '--check-rack' in sys.argv:
