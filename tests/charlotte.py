@@ -1,5 +1,6 @@
 """Validate the Charlotte bank and build a self-contained MIDI demo with --demo."""
 from pathlib import Path
+import scores
 import base64
 import struct
 import textwrap
@@ -92,7 +93,7 @@ def project():
         if not i:
             track=track.replace('SHOW 0','SHOW 1')
         intro+='  <TRACK\n'+track
-    return intro
+    return scores.arrange("CharlotteGarden",intro)
 def expression(rack_state=None,rack_only=False):
     # Init with a playable wheel crescendo, independent of the factory bank.
     params = patches['Init'].copy()
@@ -107,20 +108,10 @@ def expression(rack_state=None,rack_only=False):
     depths[10],via[10] = 32,13  # LFO B cutoff via Macro 5
     state = ' '.join(params+['0']*9+['-']*16)
     chunk = encode_state(depths+via+[0,1])
-    events = []
-    for note in [57,60,64,59]:
-        events.extend(['        E 0 b0 01 00',f'        E 0 90 {note:02x} 58'])
-        for i in range(1,33):
-            events.append(f'        E {960 if i==1 else 60} b0 01 {round(i*127/32):02x}')
-        events.extend([f'        E 720 80 {note:02x} 00','        E 300 b0 01 00'])
     name = 'Wheel vibrato and Macro 5 pulse'
     if rack_state:
         name = 'Rack - C x E and H'
         chunk = rack_state
-        events = []
-        for note in [57,64,60,67]:
-            events.extend([f'        E 0 90 {note:02x} 58',f'        E 3540 80 {note:02x} 00','        E 300 b0 01 00'])
-    midi = '\n'.join(events)
     return f'''<REAPER_PROJECT 0.1 "7.35/OSX-arm64" 0
   TEMPO 100 4 4
   <TRACK
@@ -144,8 +135,6 @@ def expression(rack_state=None,rack_only=False):
       LOOP 0
       <SOURCE MIDI
         HASDATA 1 960 QN
-{midi}
-        E 0 b0 7b 00
       >
     >
   >
@@ -172,19 +161,17 @@ def envelope_demo():
     payload = depths+via+[0]*8+[-1,-1]+[0]*10
     payload += [220,560,22,300,870,400,82,240]+[0]*16
     song = expression(encode_state(payload)).replace('Rack - C x E and H','Petals - two envelopes')
-    events = []
-    for chord in [(57,60,64),(53,57,64),(55,59,62),(52,59,64)]:
-        for i,note in enumerate(chord):
-            events.append(f'        E {360 if i else 0} 90 {note:02x} 48')
-        for i,note in enumerate(chord):
-            events.append(f'        E {300 if i else 2220} 80 {note:02x} 00')
-        events.append('        E 300 b0 01 00')
-    return re.sub(r'        E .*?(?=        E 0 b0 7b)', '\n'.join(events)+'\n',song,flags=re.S)
+    return song
+
+def check_demo(path,template):
+    song=scores.arrange(path.stem,template)
+    if '--demo' in sys.argv:
+        path.write_text(song)
+    assert path.read_text()==song
 
 petals = root/'Examples/CharlottePetals.RPP'
-if '--demo' in sys.argv:
-    petals.write_text(envelope_demo())
-assert petals.read_text()==envelope_demo()
+check_demo(petals,envelope_demo())
+
 
 def mosaic_demo():
     # C clocks new noise values. D and E are mixed by F. G samples E and
@@ -205,9 +192,8 @@ def mosaic_demo():
     return expression(encode_state(data)).replace('Rack - C x E and H','Mosaic - play Macro 5')
 
 mosaic=root/'Examples/CharlotteMosaic.RPP'
-if '--demo' in sys.argv:
-    mosaic.write_text(mosaic_demo())
-assert mosaic.read_text()==mosaic_demo()
+check_demo(mosaic,mosaic_demo())
+
 
 def orchard_demo():
     # No fixed oscillator or noise. The two rack oscillators are the only
@@ -224,19 +210,16 @@ def orchard_demo():
     return expression(encode_state(data),rack_only=True).replace('Rack - C x E and H','Orchard - Macro 5 sub')
 
 orchard=root/'Examples/CharlotteOrchard.RPP'
-if '--demo' in sys.argv:
-    orchard.write_text(orchard_demo())
-assert orchard.read_text()==orchard_demo()
+check_demo(orchard,orchard_demo())
+
 
 rack = root/'Examples/CharlotteRack.RPP'
-if '--demo' in sys.argv:
-    rack.write_text(rack_demo())
-assert rack.read_text()==rack_demo()
+check_demo(rack,rack_demo())
+
 
 motion = root/'Examples/CharlotteExpression.RPP'
-if '--demo' in sys.argv:
-    motion.write_text(expression())
-assert motion.read_text()==expression()
+check_demo(motion,expression())
+
 
 demo=root/'Examples/CharlotteGarden.RPP'
 if '--demo' in sys.argv:
@@ -245,8 +228,6 @@ assert demo.read_text()==project()
 def parfait_demo():
     # Eight bars. The oscillator rack answers a slowly opening pad.
     header='<REAPER_PROJECT 0.1 "7.35/OSX-arm64" 0\n  TEMPO 100 4 4\n'
-    chords=[(57,60,64),(53,60,64),(55,59,62),(52,59,62),
-            (53,57,64),(55,60,64),(52,59,62),(57,60,64)]
     for i,(source,name,level) in enumerate([(envelope_demo(),"Petals",0.32),
                                             (orchard_demo(),"Orchard",0.42)]):
         track=source[source.index('  <TRACK'):].removesuffix('>\n')
@@ -258,28 +239,12 @@ def parfait_demo():
             values=params.split()
             values[44]='48'  # Macro 5 brings in the lower oscillator.
             track=track.replace(params,' '.join(values))
-        events=[]
-        for bar,chord in enumerate(chords):
-            if not i:
-                notes=[(j*100,n,3380,61) for j,n in enumerate(chord)]
-            else:
-                notes=[(480,chord[0]-12,1440,78),(2400,chord[2]-12,960,67)]
-            for offset,n,duration,velocity in notes:
-                start=bar*3840+offset
-                events.extend([(start,0x90,n,velocity),(start+duration,0x80,n,0)])
-        events.append((8*3840,0xb0,123,0))
-        lines=[]
-        last=0
-        for tick,status,n,v in sorted(events):
-            lines.append(f'        E {tick-last} {status:02x} {n:02x} {v:02x}')
-            last=tick
-        header+=re.sub(r'        E .*?(?=      >\n)', '\n'.join(lines)+'\n',track,flags=re.S)
+        header+=track
     return header+'>\n'
 
 parfait=root/'Examples/CharlotteParfait.RPP'
-if '--demo' in sys.argv:
-    parfait.write_text(parfait_demo())
-assert parfait.read_text()==parfait_demo()
+check_demo(parfait,parfait_demo())
+
 def pollen_demo():
     # C feeds D and E but is not mixed directly. F fades the modulator.
     def slot(*cells):
@@ -292,9 +257,8 @@ def pollen_demo():
     return expression(encode_state(data),rack_only=True).replace('Rack - C x E and H','Pollen - phase and ring')
 
 pollen=root/'Examples/CharlottePollen.RPP'
-if '--demo' in sys.argv:
-    pollen.write_text(pollen_demo())
-assert pollen.read_text()==pollen_demo()
+check_demo(pollen,pollen_demo())
+
 print('31 patches and eight Charlotte demos verified')
 
 

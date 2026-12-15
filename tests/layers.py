@@ -1,5 +1,6 @@
 """Rebuild the playable layer demo with --demo; otherwise check it."""
 from pathlib import Path
+import scores
 import re
 import sys
 
@@ -44,8 +45,7 @@ for i,parts in enumerate([layers[:1],layers[1:],layers]):
       <SOURCE MIDI
         HASDATA 1 960 QN
 '''
-        for note,vel in zip([60,67,71,74,72,67,64,67],[100,60,82,60,96,64,82,60]):
-            song+=f'        E 0 90 {note:02x} {vel:02x}\n        E 480 80 {note:02x} 00\n'
+        song+=scores.praline
         song+='      >\n    >\n'
     song+='  >\n'
 song+='>\n'
@@ -71,14 +71,7 @@ glass = song.split('  <TRACK')[0]+'''  <TRACK
       <SOURCE MIDI
         HASDATA 1 960 QN
 '''
-for chord in [(48,55,62,64),(53,60,64,69)]:
-    for note in chord:
-        glass+=f'        E 0 90 {note:02x} 57\n'
-    for i in range(1,129):
-        glass+=f'        E 60 b0 01 {round(127*(1-abs(64-i)/64)):02x}\n'
-        if i==116:
-            for note in chord:
-                glass+=f'        E 0 80 {note:02x} 00\n'
+glass+=scores.marble
 glass+='      >\n    >\n  >\n>\n'
 glass_demo=root/'Examples/Marble.RPP'
 if '--demo' in sys.argv: glass_demo.write_text(glass)

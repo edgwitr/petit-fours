@@ -1,5 +1,6 @@
 """Validate the Mint bank and build a self-contained MIDI demo with --demo."""
 from pathlib import Path
+import scores
 import base64
 import struct
 import textwrap
@@ -57,6 +58,7 @@ def demo(source,title,names):
         intro+='  <TRACK\n'+track
     if len(names)<len(tracks):
         intro+='>\n'
+    intro=scores.arrange(title,intro)
     output=path/(title+'.RPP')
     if '--demo' in sys.argv:
         output.write_text(intro)

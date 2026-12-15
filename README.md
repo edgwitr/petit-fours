@@ -25,6 +25,16 @@ REAPER 用のシンセ、エフェクト、変調モジュール全36種。共�
 Assort 系の新しい楽器として設計する。単体の Assort は引き続きステレオ FX として使えるようにする。
 発振器、エフェクト、変調などの共通部品は両系譜で再利用する。
 
+## デモを聴く
+
+[Mint Sorbet](Examples/MintSorbet.RPP) は低音とリードの掛け合い、
+[Bloom](Examples/Bloom.RPP) は低い単音に高い和音が重なる瞬間、
+[Candy Rush](Examples/CandyRush.RPP) は同じ演奏をラックに通したときの変化を聴ける。
+同梱の WAV は以前の演奏。新しい MIDI は各 RPP に埋め込んである。
+
+開発用の譜面は [scores.py](tests/scores.py) にある。
+`python3 tests/scores.py` で全曲を照合する。`--demo` を付けると各 RPP の MIDI を書き直す。
+
 ## Assort
 
 [Assort.RPP](Examples/Assort.RPP) を再生すると Bloom の後段に Assort が入る。
@@ -189,7 +199,7 @@ FACTORY の音色を選ぶと追加分と Macro の値はリセットされる�
 
 ### 揺れの深さを演奏する
 
-[Charlotte Expression](Examples/CharlotteExpression.RPP) を再生すると、4 つの音がそれぞれまっすぐ伸びてから
+[Charlotte Expression](Examples/CharlotteExpression.RPP) を再生すると、4 つの長い音がそれぞれまっすぐ伸びてから
 ビブラートが深くなる。MIDI のモジュレーションホイールで LFO A から両方の Tune に送る量を変えている。
 MACROS の 5 Depth を上げると、今度は拍に合わせてフィルターも開閉する。
 

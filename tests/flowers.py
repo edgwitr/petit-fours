@@ -1,5 +1,6 @@
 """Generate or verify a paired sampler demo with an embedded plucked C4."""
 from pathlib import Path
+import scores
 import base64, math, re, struct, sys, textwrap
 
 root=Path(__file__).resolve().parents[1]
@@ -21,8 +22,7 @@ def track(name,values,offset):
     text+=' '.join(map(str,values+['-']*(64-len(values))))+'\n      >\n'+chunk+'      WAK 0 0\n    >\n'
     text+=base[base.index('    <ITEM'):base.index('        E ')]
     text=text.replace('POSITION 0',f'POSITION {offset}').replace('LENGTH 9.6','LENGTH 4.8')
-    for i,key in enumerate([60,67,63,70,67,63,65,60]):
-        text+=f'        E {0 if not i else 240} 90 {key:02x} 60\n        E 720 80 {key:02x} 00\n'
+    text+=scores.prism
     return text+'      >\n    >\n  >\n'
 demo=base[:base.index('  <TRACK')]+track('Slice',[0,60,-12],0)+track('Dusting',[8,60,-12,80],4.8)+'>\n'
 out=examples/'Prism.RPP'
