@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール全36種。共通パネルと Init を除く183種類の FACTORY プリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール全36種。共通パネルと Init を除く185種類の FACTORY プリセットを収録。
 
 | 入口 | 内容 |
 | --- | --- |
@@ -60,17 +60,21 @@ Whisk は Fold の Blend を周期的に動かし、Caramel を通した音と�
 
 ## Bloom を弾く
 
-[Unfold.RPP](Examples/Unfold.RPP) の冒頭は D を 1 音だけ伸ばす。
-MIDI CC1 で花が開閉し、正弦波に近い音から複雑な倍音が現れて戻る。
-手で試すときは Motion の Wheel > Bloom を 0 にして、中央のノブを上下にドラッグする。
-Bud と Open で両端を選べる。BLOOM はノブの値、Voice と花は変調を足した発音中の 1 声の値を示す。
-REAPER では Bloom パラメーターを自動化できる。Studio からはピリオドで追加する。
+[Bloom.RPP](Examples/Bloom.RPP) の Borage で和音を鳴らし、Routing で Cascade と Mix を切り替える。
+Cascade では A が B に FM をかけ、その出力で C のウェーブテーブルを走査する。
+Mix では 3 基の音量を保ったまま発振器間の変調が止まる。Studio ではピリオドで追加できる。
 
-### Garden
+### Main
 
-8 音ポリ。A、B、C の波形と音程を決め、上の図から変調経路を選ぶ。
-各発振器の Mix が 0 でも他の発振器に変調を送れる。
-波形表示は変調を入力する前の基本波形。出力は左右同一。
+Init は Mint と同じ 2 基の音から始まる。OSC C の波形を選んで 3 基目を加える。
+各発振器は最大 5 声のステレオユニゾン。Voices を 2 以上にして Detune と Width で広がりを調整する。
+Pulse ではパルス幅、Table では波形の位置を編集できる。波形表示は変調前の基本波形。
+同時発音は 8 音。Amp ADSR、フィルター、出力と 4 本のマクロは Mint と共通。
+
+### Routing
+
+発振器の Level は直接聴こえる音量、矢印のノブは別の発振器に送る深さを決める。
+Level が 0 でも変調を送れる。Off にすると送信も止まる。
 
 | 図 | 変調の向き |
 | --- | --- |
@@ -83,20 +87,15 @@ REAPER では Bloom パラメーターを自動化できる。Studio からは�
 
 受け側で Phase、Ring、FM、Sync、Scan を選ぶ。Sync の送り側には周期波形が必要。
 Scan は Table の Position を動かす。Noise は入力を受けない。
-[Bloom.RPP](Examples/Bloom.RPP) の Borage は A から B に FM、B から C に Scan をかける。
+下段には Sub、Noise、Drive、コーラス、テンポ同期ディレイがある。
 
-### Bloom
+### Modulation
 
-Bud と Open にそれぞれ 3 基の出力音量、テーブル位置、3 経路の変調量、Cutoff を保存する。
-ノブを上げると音量、位置、変調量が直線的に変わり、Cutoff は対数で変わる。
-波形、音程、配線は共通。Copy はコピー先の 10 個の値をすべて置き換える。
-Garden の Bud level と Bud position は 0% 側の値を編集する。
-
-### Motion
-
-各発振器に 1 本ずつ、変調元と宛先、符号付きの深さを指定する。Tune は最大 ±12 半音。
-[Lilac.RPP](Examples/Lilac.RPP) では LFO、Hold、Envelope の動きを聴ける。
-下段の Wheel、Env、LFO は Bloom に加算される。Blend は歪みとディレイの配分、Wet は原音との配分。
+Main は Mint と同じ 16 列。OSC C + Routing で C の 5 項目、各 Table の位置、経路ごとの深さを編集する。
+どちらも交点を上下にドラッグし、ダブルクリックでゼロに戻せる。
+[Unfold.RPP](Examples/Unfold.RPP) は Wheel 行から Cut、C Tbl、A > B、B > C を同時に動かす。
+[Lilac.RPP](Examples/Lilac.RPP) は Parallel で 2 基から C に変調を送る例。
+Tone、Blend、Width、Motion は全画面で操作でき、Motion は LFO B の深さを専用の行で調整する。
 旧 Bloom のパラメーター配置とは互換性がない。
 
 ## 録った音を弾く
@@ -356,7 +355,7 @@ FX ブラウザを更新し、Petit Fours で検索する。
 
 | FX | プリセット |
 | --- | --- |
-| Bloom | Viola, Rose, Pansy, Borage, Lilac, Hibiscus, Jasmine |
+| Bloom | Viola, Rose, Pansy, Borage, Lilac, Hibiscus, Jasmine, Unfold, Glass Current |
 | Syrup | Snap, Silk |
 | Peel | Double, Swell |
 | Slice | Low, Skip |

@@ -36,7 +36,7 @@ register({"Sprinkle","Random / hold","sprinkle","z"},"source",3,{input={input=1}
 register({"Wafer","Step","wafer","q"},"source",9,{out={Out=10}})
 register({"Icing","Draw LFO","icing","="},"source",33,{out={Out=34}})
 register({"Scale","Math","scale",","},"source",3,{input={a=0,b=1},out={Out=4}})
-register({"Bloom","Morph synth","bloom","."},"instrument",nil,{input={cutoff=22,level=23,bloom=34,drive=35,blend=37,wet=38}})
+register({"Bloom","Stereo FM synth","bloom","."},"instrument",nil,{input={cutoff=12,output=15,drive=32,chorus=33,delay=34}})
 register({"Syrup","Follower","syrup","["},"source",3,{out={Out=4}})
 register({"Peel","MIDI MSEG","peel","]"},"source",8,{out={Out=9}})
 register({"Slice","SAMPLER","slice","/"},"sample",3,{input={position=0,level=2}})

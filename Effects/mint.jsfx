@@ -56,6 +56,7 @@ import midi.jsfx-inc
 import matrix.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
+import poly.jsfx-inc
 import mint-bank.jsfx-inc
 in_pin:none
 out_pin:Left
@@ -67,16 +68,7 @@ pf_midi_init(8,32,20);
 grid=pf_reserve(192); factory=pf_reserve(192);
 via=pf_reserve(144); bias=pf_reserve(16); routes=pf_reserve(576);
 src=pf_reserve(14); dest=pf_reserve(16); steps=pf_reserve(128);
-fan_a=pf_reserve(10); fan_b=pf_reserve(10);
-chorus_size=ceil(0.03*srate)+4; chorus_buf=pf_reserve(2*chorus_size);
-echo_size=min(3000000,ceil(4*srate)+2); echo_buf=pf_reserve(2*echo_size);
-memset(factory,0,pf_next_cell-factory);
-chorus.phase=chorus.pos=echo.pos=echo.a=echo.b=echo.fade=echo.lp_l=echo.lp_r=0;
-phase_a=phase_b=initialized=0;
-smooth=pf_slew(0.005); ext_tail_size=-1;
-function mint_drive(x,g) (
-  x*g/sqrt(1+(g*g-1)*x*x);
-);
+pf_poly_init();
 
 @serialize
 file_avail(0)<0 ? (
@@ -88,90 +80,28 @@ file_avail(0)<0 ? (
 );
 
 @block
-// Macro 4 adds a tempo-synced LFO B sweep to its signed destinations.
-route_count=pf_matrix_compile(grid,via,8,16,40,3,1,bias,routes);
-src[13]=1;
-a_inc=pf_env_attack(slider17); a_fall=pf_env_decay(slider18); a_tail=pf_env_release(slider20);
-m_inc=pf_env_attack(slider21); m_fall=pf_env_decay(slider22); m_tail=pf_env_release(slider24);
-step_a=pf_lfo_step(slider25); step_b=pf_lfo_sync(tempo,slider26);
-count_a=slider5; count_b=slider11;
-pf_fan(fan_a,count_a,slider6); pf_fan(fan_b,count_b,slider12);
-out_to=pf_gain(slider16);
-echo.pf_echo_time(echo_size,slider36,tempo);
-tone=pf_lowpass(4800);
-!initialized ? (
-  out_gain=out_to; wet_c=slider34*0.01; wet_d=slider35*0.01;
-  feedback=slider37*0.01; initialized=1;
-);
-pf_midi_block();
+pf_poly_block(16);
 
 @sample
-pf_midi_sample(smooth);
-phase_a=pf_lfo_tick(phase_a,step_a);
-phase_b=pf_lfo_tick(phase_b,step_b);
-src[1]=pf_lfo_wave(phase_a,slider38);
-src[2]=pf_lfo_wave(phase_b,slider39);
-src[12]=src[2]*slider43*0.01;
-out_gain+=smooth*(out_to-out_gain);
-sum_l=sum_r=voice_i=0;
+pf_poly_sample();
 loop(voices,
   p=voice_i*stride;
   state=steps+voice_i*16;
   p[0] ? (
-    p[0]==4 && p[13] ? p[13]=4;
-    p[5]=pf_env_tick(p,p[5],a_inc,a_fall,slider19*0.01,a_tail);
-    p[14]=pf_env_tick(p+13,p[14],m_inc,m_fall,slider23*0.01,m_tail);
-    src[3]=p[14]; src[4]=p[5]; src[5]=p[4]*p[4];
-    src[6]=wheel_smooth[p[2]]; src[7]=p[20]; src[8]=(p[1]-60)/60;
-    pf_matrix_apply(src,dest,16,bias,routes,route_count);
-    dest[0]=max(40,min(18000,slider13*2^(4*dest[0])));
-    dest[1]=max(0,min(90,slider14+90*dest[1]));
-    dest[2]=slider2+12*dest[2]; dest[3]=slider8+12*dest[3];
-    dest[4]=max(0,min(1,slider3*0.01+dest[4]));
-    dest[5]=max(0,min(1,slider9*0.01+dest[5]));
-    dest[6]=max(-1,min(1,slider4*0.01+dest[6]));
-    dest[7]=max(-1,min(1,slider10*0.01+dest[7]));
-    dest[8]=max(0,min(1,slider27*0.01+dest[8]));
-    dest[9]=max(0,min(1,1+dest[9]));
-    dest[10]=max(0,min(1,slider28*0.01+dest[10]));
-    dest[11]=max(0,min(1,slider29*0.01+dest[11]));
-    dest[12]=max(0.05,min(0.95,slider30*0.01+dest[12]));
-    dest[13]=max(0.05,min(0.95,slider31*0.01+dest[13]));
-    dest[14]=max(0,min(1,slider32*0.01+dest[14]));
-    dest[15]=pf_gain(max(0,min(24,slider33+24*dest[15])));
+    pf_poly_note(p,16);
     !state[0] ? memcpy(state,dest,16);
     j=0; loop(16,state[j]+=smooth*(dest[j]-state[j]); j+=1;);
     fundamental=pf_pitch(p);
     // Slots 6..10 and 15..19 are the two phase banks. 21..24 are filters.
     ua.pf_unison(p+6,fan_a,slider1,fundamental*2^(state[2]/12),count_a,state[4],state[6],state[10],state[12]);
     ub.pf_unison(p+15,fan_b,slider7,fundamental*2^(state[3]/12),count_b,state[5],state[7],state[11],state[13]);
-    mono=state[8]>0 ? pf_noise()*state[8] : 0;
-    mono+=state[14]*pf_lfo_sine(p[25],0);
-    p[25]=pf_lfo_tick(p[25],fundamental*0.5);
-    g=tan($pi*min(0.44,state[0]/srate));
-    damping=2-0.019*state[1];
-    amp=p[5]*p[4]*state[9];
-    sum_l+=amp*pf_svf(p+21,mint_drive(ua.left+ub.left+mono,state[15]),g,damping,slider15);
-    sum_r+=amp*pf_svf(p+23,mint_drive(ua.right+ub.right+mono,state[15]),g,damping,slider15);
+    pf_poly_output(p,state,ua.left+ub.left,ua.right+ub.right,fundamental);
   ) : state[0]=0;
   voice_i+=1;
 );
-wet_c+=smooth*(slider34*0.01-wet_c); wet_d+=smooth*(slider35*0.01-wet_d);
-feedback+=smooth*(slider37*0.01-feedback);
-chorus.pf_chorus(chorus_buf,chorus_size,0.42/srate,0.0035*srate,wet_c,sum_l,sum_r);
-echo.pf_echo(echo_buf,echo_size,1/(0.025*srate),feedback,tone,1,wet_d,chorus.left,chorus.right);
-yl=echo.left*out_gain*0.40; yr=echo.right*out_gain*0.40;
-spl0=yl/sqrt(1+yl*yl); spl1=yr/sqrt(1+yr*yr);
+pf_poly_fx();
 
 @gfx 940 780
-function mint_tab(x,id,label) local(hot) (
-  hot=ui_hit(x,11,112,30);
-  hot && ui_click ? page=id;
-  page==id ? ui_color() : ui_pair(0.95,0.89,0.82,0.245,0.195,0.205);
-  ui_box(x,11,112,30);
-  page==id ? ui_pair(1,1,1,0.1,0.08,0.09) : ui_ink();
-  ui_text(x+56,26,label,3,1);
-);
 function mint_osc(i,y) local(id,x) (
   id=1+6*i;
   ui_panel(12,y,916,120);
@@ -192,50 +122,6 @@ function mint_osc(i,y) local(id,x) (
   slider(id)==4 ? ui_knob(30+i,860,y+60,"Pulse width","%.0f %%",5,95,1,50,0)
     : (ui_dim(); ui_text(860,y+60,"Pulse only",3,1););
 );
-function mint_adsr(x,y,id,name) (
-  ui_panel(x,y,450,126);
-  ui_caption(x+13,y+18,name);
-  ui_knob(id,x+61,y+72,"Attack","%.0f ms",1,3000,1,10,1);
-  ui_knob(id+1,x+170,y+72,"Decay","%.0f ms",10,4000,1,450,1);
-  ui_knob(id+2,x+279,y+72,"Sustain","%.0f %%",0,100,1,65,0);
-  ui_knob(id+3,x+388,y+72,"Release","%.0f ms",10,6000,1,350,1);
-);
-function mint_lfo(i,y) local(j,x,shape) (
-  shape=38+i;
-  i ? ui_knob(26,526,y+51,"LFO B","%.2f beats",0.25,16,0.25,2,0)
-    : ui_knob(25,526,y+51,"LFO A","%.2f Hz",0.05,16,0.01,0.4,1);
-  j=0; loop(5,
-    x=578+68*j;
-    ui_choice(shape,j,0,x,y+8,68,j==0 ? "Sine" : j==1 ? "Tri" : j==2 ? "Rise" : j==3 ? "Fall" : "Square");
-    j+=1;
-  );
-  ui_color(); j=0; loop(336,
-    ui_box(578+j,y+69-18*pf_lfo_wave(j/336,slider(shape)),1.5,2); j+=1;
-  );
-  ui_orange(); ui_box(578+335*(i ? phase_b : phase_a),y+46,2,46);
-);
-function mint_cell(idx,x,y) local(cell,hot,v) (
-  cell=grid+idx; hot=ui_hit(x,y,49,24);
-  hot && (ui_reset || (ui_click && ui_double(100+idx,0))) ? (
-    cell[0]=0; sliderchange(-1);
-  ) : hot && ui_click ? (
-    editing=idx+1; origin=mouse_y; initial=cell[0];
-  );
-  editing==idx+1 ? (
-    ui_down ? (
-      abs(mouse_y-origin)>1 ? ui_candidate=0;
-      cell[0]=min(100,max(-100,initial+floor(0.5+(origin-mouse_y)/ui_s*((mouse_cap&8) ? 0.1 : 1))));
-    ) : (editing=0; sliderchange(-1););
-  );
-  v=cell[0];
-  hot ? ui_pair(0.86,0.84,0.77,0.31,0.27,0.29) : ui_pair(0.96,0.92,0.86,0.22,0.18,0.19);
-  ui_box(x,y,47,22);
-  v ? (
-    v>0 ? ui_color() : ui_orange();
-    ui_box(x+23+min(0,v)*0.23,y+19,abs(v)*0.23,3);
-    sprintf(#amt,"%+.0f",v); ui_text(x+23,y+10,#amt,3,1);
-  ) : (ui_dim(); ui_box(x+22,y+10,2,2););
-);
 function mint_matrix() local(i,j,x,y) (
   ui_panel(12,280,916,339);
   ui_caption(25,297,"SOURCE");
@@ -254,47 +140,26 @@ function mint_matrix() local(i,j,x,y) (
     ui_text(25,y+11,i==0 ? "LFO A" : i==1 ? "LFO B" : i==2 ? "Mod ADSR" :
       i==3 ? "Amp ADSR" : i==4 ? "Velocity" : i==5 ? "Wheel" : i==6 ? "Random" :
       i==7 ? "Key" : i==8 ? "1  Tone" : i==9 ? "2  Blend" : i==10 ? "3  Width" : "4  Motion x B",3,0);
-    j=0; loop(16,mint_cell(i*16+j,131+j*49,y); j+=1;);
+    j=0; loop(16,pf_poly_cell(i*16+j,131+j*49,y); j+=1;);
     i+=1;
   );
 );
 ui_begin(940,780,"MINT","STEREO SYNTH",0.43,0.93,0.76,0.06,0.38,0.29,44);
-mint_tab(116,0,"MAIN"); mint_tab(232,1,"MODULATION");
+pf_poly_tab(116,0,"MAIN"); pf_poly_tab(232,1,"MODULATION");
 ui_bank(); ui_custom=0;
 ui_pick ? (editing=0; ui_i=40; loop(4,slider(ui_i)=0; ui_i+=1;); sliderchange(2^43-2^39););
 mint_presets(); ui_factory(940);
 !page ? (
   mint_osc(0,52); mint_osc(1,178);
-  ui_panel(12,304,916,124);
-  ui_caption(25,323,"FILTER");
-  ui_choice(15,0,0,24,340,62,"Low"); ui_choice(15,1,0,86,340,62,"Band");
-  ui_choice(15,2,0,24,373,124,"High");
-  ui_knob(13,210,366,"Cutoff","%.0f Hz",40,18000,1,2400,1);
-  ui_knob(14,320,366,"Resonance","%.0f %%",0,90,1,18,0);
-  ui_knob(33,430,366,"Drive","%.1f dB",0,24,0.1,0,0);
-  ui_knob(32,550,366,"Sub","%.0f %%",0,100,1,0,0);
-  ui_knob(27,662,366,"Noise","%.0f %%",0,100,1,0,0);
-  ui_knob(16,844,366,"Output","%.1f dB",-48,0,0.1,-12,0);
-  mint_adsr(12,436,17,"AMP");
-  ui_panel(470,436,458,126);
-  ui_caption(483,454,"RIPPLE"); ui_caption(599,454,"POPCORN");
-  ui_knob(34,530,508,"Chorus","%.0f %%",0,100,1,0,0);
-  ui_knob(35,638,508,"Delay","%.0f %%",0,70,1,0,0);
-  ui_knob(36,752,508,"Time","%.2f beats",0.25,2,0.25,0.75,0);
-  ui_knob(37,865,508,"Feedback","%.0f %%",0,80,1,34,0);
+  pf_filter_panel();
   ui_dim(); ui_text(22,591,"Width and Detune use 2+ voices. Select Pulse to adjust its width.",1,0);
 ) : (
-  mint_adsr(12,52,21,"MOD ENV");
+  pf_poly_adsr(12,52,21,"MOD ENV");
   ui_panel(470,52,458,220);
-  mint_lfo(0,54); mint_lfo(1,162);
+  pf_poly_lfo(0,54); pf_poly_lfo(1,162);
   ui_caption(24,204,"MODULATION MATRIX");
   ui_dim(); ui_text(24,229,"Drag a cell up or down. Double-click to clear.",1,0);
   ui_text(24,252,"Motion scales LFO B. PW controls the Pulse wave.",1,0);
   mint_matrix();
 );
-ui_panel(12,624,916,118);
-ui_caption(30,679,"MACROS");
-ui_knob(40,190,681,"1   Tone","%.1f %%",0,100,0.1,0,0);
-ui_knob(41,380,681,"2   Blend","%.1f %%",0,100,0.1,0,0);
-ui_knob(42,570,681,"3   Width","%.1f %%",0,100,0.1,0,0);
-ui_knob(43,760,681,"4   Motion","%.1f %%",0,100,0.1,0,0);
+pf_macro_panel();
