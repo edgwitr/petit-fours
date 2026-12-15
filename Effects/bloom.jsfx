@@ -1,0 +1,188 @@
+desc:Petit Fours - Bloom
+tags: instrument synth modular
+slider1:1<0,6,1{Off,Sine,Tri,Saw,Pulse,Table,Noise}>-Wave A
+slider2:0<-24,24,1>-Tune A
+slider3:65<0,100,1>-Level A
+slider4:25<0,100,1>-Position A
+slider5:0<0,5,1{Direct,Phase,Ring,FM,Sync,Scan}>-Route A
+slider6:0<0,1,1{Mix,Mod}>-Output A
+slider7:0<0,6,1{Off,Sine,Tri,Saw,Pulse,Table,Noise}>-Wave B
+slider8:0<-24,24,1>-Tune B
+slider9:50<0,100,1>-Level B
+slider10:50<0,100,1>-Position B
+slider11:1<0,5,1{Direct,Phase,Ring,FM,Sync,Scan}>-Route B
+slider12:0<0,1,1{Mix,Mod}>-Output B
+slider13:0<0,6,1{Off,Sine,Tri,Saw,Pulse,Table,Noise}>-Wave C
+slider14:0<-24,24,1>-Tune C
+slider15:40<0,100,1>-Level C
+slider16:75<0,100,1>-Position C
+slider17:2<0,5,1{Direct,Phase,Ring,FM,Sync,Scan}>-Route C
+slider18:0<0,1,1{Mix,Mod}>-Output C
+slider19:8<1,1500,1:log>-Attack
+slider20:260<5,2000,1:log>-Decay
+slider21:65<0,100,1>-Sustain
+slider22:360<5,3000,1:log>-Release
+slider23:8000<40,18000,1:log>-Cutoff
+slider24:-18<-60,-6,1>-Level
+slider25:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import math.jsfx-inc
+import osc.jsfx-inc
+import generator.jsfx-inc
+import env.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import wavetable.jsfx-inc
+import layer.jsfx-inc
+import filter.jsfx-inc
+import preset.jsfx-inc
+import panel.jsfx-inc
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+@init
+pf_layer_init(slider24);
+bank=pf_reserve(pf_table_cells()); pf_table_build(bank);
+// Each voice owns three phases and two filter states. Reset on a new note.
+states=pf_reserve(8*6); memset(states,0,48);
+controls=pf_reserve(18);
+i=0; loop(18,controls[i]=slider(i+1); i+=1;);
+cut=slider23;
+
+function bloom_voice(p,t) local(step,i,c,w,mode,x,dt,signal,wrap,prev,sum,position) (
+  t[5]!=p[3] ? (memset(t,0,5); t[5]=p[3];);
+  step=pf_pitch(p);
+  i=signal=sum=0; wrap=-1;
+  loop(3,
+    c=controls+i*6; w=c[0];
+    mode=i && controls[i*6-6] ? c[4] : 0;
+    w==5 && mode!=3 && mode!=5 ? mode=0;
+    w!=5 && mode==5 ? mode=0;
+    dt=min(0.45,step*2^(c[1]/12));
+    prev=wrap; wrap=-1;
+    w==0 ? x=0 : w==6 ? x=pf_noise() : (
+      mode==3 ? dt=max(0.000001,min(0.45,dt*(1+signal)));
+      wrap=pf_wrap_fraction(t[i],dt);
+      w==5 ? (
+        position=c[3]*0.01+(mode==5 ? signal*0.5 : 0);
+        x=pf_table_tick(t+i,bank,dt,position);
+      ) : x=pf_generator_tick(t+i,w,dt,mode==3 ? 0 : mode,mode==4 ? prev : signal);
+    );
+    signal=x*c[2]*0.01;
+    (i==2 || !c[5]) ? sum+=signal;
+    i+=1;
+  );
+  pf_svf(t+3,sum,coef,1.4,0)*pf_layer_envelope(p);
+);
+
+@block
+pf_layer_block(slider19,slider20,slider21,slider22,slider24);
+i=0; loop(3,
+  c=controls+6*i;
+  c[0]=slider(1+6*i); c[4]=slider(5+6*i); c[5]=slider(6+6*i);
+  i+=1;
+);
+
+@sample
+pf_midi_sample(layer_slew);
+layer_gain+=layer_slew*(layer_target-layer_gain);
+cut+=layer_slew*(slider23-cut);
+coef=tan($pi*min(0.45,cut/srate));
+i=0; loop(3,
+  j=1+i*6;
+  loop(3,controls[j]+=layer_slew*(slider(j+1)-controls[j]); j+=1;);
+  i+=1;
+);
+p=y=0; t=states;
+loop(voices,
+  p[0] ? y+=bloom_voice(p,t);
+  p+=stride; t+=6;
+);
+spl0=spl1=max(-0.9,min(0.9,y*layer_gain));
+
+@gfx 780 606
+ui_begin(780,606,"BLOOM","PETIT FOURS",1,0.66,0.73,0.61,0.16,0.32,25);
+ui_bank();
+ui_entry("Init");
+  ui_param(1); ui_param(0); ui_param(65); ui_param(25); ui_param(0); ui_param(0);
+  ui_param(0); ui_param(0); ui_param(50); ui_param(50); ui_param(1); ui_param(0);
+  ui_param(0); ui_param(0); ui_param(40); ui_param(75); ui_param(2); ui_param(0);
+  ui_param(8); ui_param(260); ui_param(65); ui_param(360); ui_param(8000); ui_param(-18);
+ui_end_entry();
+ui_entry("Viola");
+  ui_param(1); ui_param(12); ui_param(48); ui_param(25); ui_param(0); ui_param(1);
+  ui_param(1); ui_param(0); ui_param(65); ui_param(50); ui_param(2); ui_param(0);
+  ui_param(5); ui_param(-12); ui_param(25); ui_param(40); ui_param(0); ui_param(0);
+  ui_param(24); ui_param(390); ui_param(55); ui_param(580); ui_param(6600); ui_param(-18);
+ui_end_entry();
+ui_entry("Rose");
+  ui_param(5); ui_param(0); ui_param(62); ui_param(15); ui_param(0); ui_param(0);
+  ui_param(5); ui_param(7); ui_param(38); ui_param(70); ui_param(0); ui_param(0);
+  ui_param(6); ui_param(0); ui_param(6); ui_param(75); ui_param(0); ui_param(0);
+  ui_param(420); ui_param(540); ui_param(75); ui_param(850); ui_param(3400); ui_param(-20);
+ui_end_entry();
+ui_entry("Pansy");
+  ui_param(1); ui_param(0); ui_param(35); ui_param(25); ui_param(0); ui_param(1);
+  ui_param(3); ui_param(19); ui_param(60); ui_param(50); ui_param(4); ui_param(0);
+  ui_param(1); ui_param(-12); ui_param(35); ui_param(75); ui_param(0); ui_param(0);
+  ui_param(4); ui_param(280); ui_param(15); ui_param(220); ui_param(2900); ui_param(-19);
+ui_end_entry();
+ui_entry("Borage");
+  ui_param(1); ui_param(19); ui_param(95); ui_param(25); ui_param(0); ui_param(1);
+  ui_param(1); ui_param(0); ui_param(65); ui_param(50); ui_param(3); ui_param(0);
+  ui_param(5); ui_param(0); ui_param(30); ui_param(10); ui_param(5); ui_param(0);
+  ui_param(12); ui_param(450); ui_param(48); ui_param(290); ui_param(5600); ui_param(-19);
+ui_end_entry();
+ui_factory(780);
+panel_i=0;
+loop(3,
+  id=1+6*panel_i; panel_y=52+panel_i*131;
+  ui_panel(14,panel_y,752,124);
+  panel_i==1 ? ui_pair(0.16,0.36,0.64,0.54,0.74,1) : panel_i==2 ? ui_pair(0.07,0.43,0.32,0.51,0.89,0.70) : ui_color();
+  panel_j=0;
+  loop(5,
+    ang=panel_j*2*$pi/5-$pi/2;
+    gfx_circle((44+10*cos(ang))*ui_s,(panel_y+42+10*sin(ang))*ui_s,7*ui_s,1,1);
+    panel_j+=1;
+  );
+  ui_orange(); gfx_circle(44*ui_s,(panel_y+42)*ui_s,5*ui_s,1,1);
+  sprintf(#slot,"%c",65+panel_i); ui_ink(); ui_text(44,panel_y+84,#slot,2,1);
+  panel_j=0;
+  loop(7,
+    ui_choice(id,panel_j,panel_i==0 ? 1 : 0,76+(panel_j%4)*66,panel_y+23+40*floor(panel_j/4),64,
+      panel_j==0 ? "Off" : panel_j==1 ? "Sine" : panel_j==2 ? "Tri" : panel_j==3 ? "Saw" :
+      panel_j==4 ? "Pulse" : panel_j==5 ? "Table" : "Noise");
+    panel_j+=1;
+  );
+  w=slider(id);
+  w ? (
+    w!=6 ? ui_knob(id+1,383,panel_y+61,"Tune","%.0f st",-24,24,1,0,0);
+    ui_knob(id+2,479,panel_y+61,"Level","%.0f %%",0,100,1,panel_i==0 ? 65 : panel_i==1 ? 50 : 40,0);
+    w==5 ? ui_knob(id+3,575,panel_y+61,"Position","%.0f %%",0,100,1,25+25*panel_i,0);
+    panel_i<2 ? ui_choice(id+5,!slider(id+5),0,274,panel_y+63,64,slider(id+5) ? "Mod" : "Mix");
+    panel_i && w!=6 ? (
+      sprintf(#from,"FROM %c",64+panel_i); ui_dim(); ui_text(691,panel_y+23,#from,3,1);
+      mode=slider(id+4);
+      w==5 && mode!=3 && mode!=5 ? mode=0;
+      w!=5 && mode==5 ? mode=0;
+      hot=ui_hit(628,panel_y+46,126,34);
+      hot ? ui_color() : ui_dim(); ui_box(628,panel_y+46,126,34);
+      ui_light ? gfx_set(1,1,1) : gfx_set(0.13,0.09,0.11);
+      ui_text(691,panel_y+63,mode==1 ? "Phase" : mode==2 ? "Ring" : mode==3 ? "FM" : mode==4 ? "Sync" : mode==5 ? "Scan" : "Direct",1,1);
+      hot && ui_click ? (
+        gfx_x=628*ui_s; gfx_y=(panel_y+80)*ui_s;
+        pick=gfx_showmenu(w==5 ? "Direct|FM|Scan" : "Direct|Phase|Ring|FM|Sync");
+        pick ? ui_write(id+4,w==5 ? (pick==1 ? 0 : pick==2 ? 3 : 5) : pick-1,1);
+      );
+      !slider(id-6) ? (ui_orange(); ui_text(691,panel_y+101,"Source off",3,1););
+    );
+  );
+  panel_i+=1;
+);
+ui_panel(14,446,752,124);
+ui_knob(19,78,507,"Attack","%.0f ms",1,1500,1,8,1);
+ui_knob(20,203,507,"Decay","%.0f ms",5,2000,1,260,1);
+ui_knob(21,328,507,"Sustain","%.0f %%",0,100,1,65,0);
+ui_knob(22,453,507,"Release","%.0f ms",5,3000,1,360,1);
+ui_knob(23,578,507,"Cutoff","%.0f Hz",40,18000,1,8000,1);
+ui_knob(24,703,507,"Level","%.0f dB",-60,-6,1,-18,0);

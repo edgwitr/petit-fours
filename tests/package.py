@@ -27,3 +27,20 @@ for demo in (root / 'Examples').glob('*.RPP'):
     for ref in re.findall(r'<JS "([^"]+)"', demo.read_text()):
         assert ref in {'petit-fours/' + name for name in modules}, (demo, ref)
 print(len(modules), 'standalone JSFX, dependencies and demo references checked')
+
+# The gfx thread must not reuse audio accumulators or loop indices.
+for name in ('bloom','icing','wafer'):
+    dsp,gui=(fx/(name+'.jsfx')).read_text().split('@gfx')
+    def writes(code):
+        return set(re.findall(r'\b(\w+)\s*[+*/-]?=(?!=)',code))
+    shared=writes(dsp.split('@block')[-1])&writes(gui)
+    assert not shared,(name,shared)
+for name in ('bloom','icing','wafer','souffle','sprinkle','scale','ribbon','flake','batter','fold'):
+    source=(fx/(name+'.jsfx')).read_text()
+    defaults=re.findall(r'^slider\d+:([^<]+)<',source.split('>-Theme')[0],re.M)[:-1]
+    for preset,body in re.findall(r'ui_entry\("([^"]+)"\);(.*?)ui_end_entry',source,re.S):
+        params=re.findall(r'ui_param\(([^)]+)\)',body)
+        assert len(params)==len(defaults),(name,preset)
+        if preset=='Init':
+            assert params==defaults,name
+print('New factory defaults and GUI variable isolation OK')

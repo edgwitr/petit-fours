@@ -52,18 +52,18 @@ painting ? (
   col=min(7,max(0,floor((ui_x-20)*8/480)));
   v=floor(max(0,min(100,(292-ui_y)*100/96))+0.5);
   ui_click ? (oldcol=col; oldval=v;);
-  j=oldcol;
+  panel_j=oldcol;
   loop(abs(col-oldcol)+1,
-    ui_write(2+j,floor(oldval+(v-oldval)*abs(j-oldcol)/max(1,abs(col-oldcol))+0.5),1);
-    j+=sign(col-oldcol);
+    ui_write(2+panel_j,floor(oldval+(v-oldval)*abs(panel_j-oldcol)/max(1,abs(col-oldcol))+0.5),1);
+    panel_j+=sign(col-oldcol);
   );
   oldcol=col; oldval=v;
 );
 ui_panel(16,192,488,104);
-i=0;
+panel_i=0;
 loop(8,
-  i==floor(phase*8) ? ui_orange() : ui_color();
-  x0=20+i*60; height=slider(i+2)*0.96;
+  panel_i==floor(phase*8) ? ui_orange() : ui_color();
+  x0=20+panel_i*60; height=slider(panel_i+2)*0.96;
   ui_box(x0,292-height,57,max(1,height));
-  i+=1;
+  panel_i+=1;
 );

@@ -19,7 +19,8 @@ local catalog = {
   {"Sprinkle","Random / hold","sprinkle","z"},
   {"Wafer","Step","wafer","q"},
   {"Icing","Draw LFO","icing","="},
-  {"Scale","Math","scale",","}
+  {"Scale","Math","scale",","},
+  {"Bloom","Modular synth","bloom","."}
 }
 local names={}
 for i,item in ipairs(catalog) do
@@ -71,12 +72,13 @@ end
 local function insert(t,i)
   if not t then return end
   local item=catalog[i]
-  if i<=2 and r.TrackFX_GetInstrument(t)>=0 then
+  local instrument=i<=2 or item[3]=="bloom"
+  if instrument and r.TrackFX_GetInstrument(t)>=0 then
     message("Instrument already present. Choose a new track.")
     return
   end
   local ix=change("Add "..item[1],function()
-    local index=r.TrackFX_AddByName(t,names[i],false,i<=2 and -1000 or -1)
+    local index=r.TrackFX_AddByName(t,names[i],false,instrument and -1000 or -1)
     if index>=0 then ensureChannels(t,item[3]) end
     return index
   end)
@@ -88,6 +90,7 @@ end
 -- Logical ports are stable across layout edits. Only the host adapter uses
 -- zero-based FX/slider numbers. Audio follows node order in this first version.
 local ports={
+  bloom={input={cutoff=22,level=23}},
   souffle={out={Out=5}},
   sprinkle={input={input=1},out={Out=4}},
   wafer={out={Out=10}},

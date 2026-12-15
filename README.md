@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール全20種。共通パネルと Init を除く107種類の FACTORY プリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール全30種。共通パネルと Init を除く129種類の FACTORY プリセットを収録。
 
 | 入口 | 内容 |
 | --- | --- |
@@ -12,6 +12,24 @@ REAPER 用のシンセ、エフェクト、変調モジュール全20種。共�
 本体テーマ、アクション、音源とエフェクトは個別に導入できる。
 各 JSFX は必要な共通部品と一緒に単体で使える。Studio は組み合わせと接続を担当し、
 閉じた後も REAPER が処理を続ける。キー割り当てや個人の編集操作は利用者側で管理する。
+
+## 変調を試す
+
+[Souffle.RPP](Examples/Souffle.RPP) では MIDI に反応する Souffle が Marble の Position を動かす。
+Whisk は Fold の Blend を周期的に動かし、Caramel を通した音と原音を行き来する。
+[Studio の手順](Actions/README.md#単体の変調元) から同じ接続を作れる。
+
+## Bloom の最初の 3 枠
+
+[Bloom.RPP](Examples/Bloom.RPP) では Borage で和音を弾く。Studio からはピリオドで追加する。
+8 声それぞれに A → B → C の順で 3 つの発振器とフィルター、音量 ADSR がある。
+Mix は直接出力にも送る。Mod は次の枠だけに送る。最後の C は常に Mix。
+B と C の右端で直前の枠からの入力を選ぶ。Off の枠は飛び越えない。
+
+- 基本波形では Phase、Ring、FM、Sync を選べる。Sync には周期のある入力を使う。
+- Table では FM と Scan が使える。Scan は Position に直前の信号の半分を加える。
+- Borage では A の Level を下げると B の FM が浅くなる。B の Level は C の Scan の深さも変える。
+- 出力は左右同一。ピークは ±0.9 に制限するため、強く重ねる場合は Level を下げる。
 
 ## Marble で波形を動かす
 
@@ -234,6 +252,16 @@ FX ブラウザを更新し、Petit Fours で検索する。
 
 | FX | プリセット |
 | --- | --- |
+| Bloom | Viola, Rose, Pansy, Borage |
+| Souffle | Puff, Rise |
+| Sprinkle | Scatter, Sample |
+| Wafer | Ramp, Gate |
+| Icing | Ramp, Gate |
+| Scale | Sum, Average |
+| Ribbon | Silence, Half |
+| Flake | Dry, Light |
+| Batter | Dry, Parallel |
+| Fold | Center, Branch B |
 | Marble | Opal, Porcelain, Obsidian |
 | Sugar | Marzipan, Toffee, Crystal |
 | Dust | Brush, Fizz, Mist |

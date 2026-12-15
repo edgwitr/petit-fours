@@ -305,3 +305,8 @@ tick("a"); tick("j"); tick("a"); tick("a")
 assert(links["1.param.1.plink.effect"]=="0" and links["2.param.0.plink.effect"]=="1")
 tick("l")
 print("Standalone envelopes, steps, curves and chained modulators OK")
+
+chain,links={},{}
+tick("."); tick("1")
+assert(#chain==1 and chain[1].name=="JS: petit-fours/bloom.jsfx")
+print("Bloom instrument OK")
