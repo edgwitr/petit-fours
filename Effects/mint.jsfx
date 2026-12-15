@@ -81,7 +81,7 @@ mods=pf_reserve(408); bias=pf_reserve(10); routes=pf_reserve(560);
 env_coeff=pf_reserve(30); env_states=pf_reserve(144);
 memset(env_states,0,144);
 clocked=pf_reserve(12); proc_order=pf_reserve(6); held_values=pf_reserve(96);
-audio_order=pf_reserve(6); audio_states=pf_reserve(240); stereo=pf_reserve(2);
+audio_order=pf_reserve(6); audio_states=pf_reserve(240); stereo=pf_reserve(14);
 memset(audio_states,0,240); audio_edit=0;
 memset(clocked,0,114); paint=0;
 env_edit=rate_edit=ui_arm=ui_active=edit_cell=ui_pick=ui_prev=ui_candidate=0;
@@ -310,7 +310,7 @@ function mint_audio_card(q,x) local(hot,pick,j,x0,y,last,slot,n) (
     slot=(q-mods)/68; j=0;
     loop(slot,
       mods[j*68]==5 ? (
-        sprintf(#osc_pair,"|Phase from %c|Ring from %c",67+j,67+j);
+        sprintf(#osc_pair,"|Phase from %c|Ring from %c|FM from %c|Sync from %c",67+j,67+j,67+j,67+j);
         strcat(#osc_menu,#osc_pair);
       );
       j+=1;
@@ -320,8 +320,8 @@ function mint_audio_card(q,x) local(hot,pick,j,x0,y,last,slot,n) (
       j=0; n=3;
       loop(slot,
         mods[j*68]==5 ? (
-          pick==n || pick==n+1 ? (q[11]=j+1; q[12]=pick-n+1;);
-          n+=2;
+          pick>=n && pick<n+4 ? (q[11]=j+1; q[12]=pick-n+1;);
+          n+=4;
         );
         j+=1;
       );
@@ -329,7 +329,7 @@ function mint_audio_card(q,x) local(hot,pick,j,x0,y,last,slot,n) (
     pick ? sliderchange(-1);
     ui_click=0;
   );
-  q[11] ? sprintf(#osc_note,q[12]==1 ? "Phase %c" : "Ring %c",66+q[11])
+  q[11] ? sprintf(#osc_note,q[12]==1 ? "Phase %c" : q[12]==2 ? "Ring %c" : q[12]==3 ? "FM %c" : "Sync %c",66+q[11])
         : strcpy(#osc_note,"Direct");
   strcat(#osc_note,q[13] ? " / Mod" : " / Mix");
   hot ? ui_orange() : ui_dim(); ui_text(x,681,#osc_note,3,1);

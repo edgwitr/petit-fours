@@ -1,13 +1,19 @@
 // Import osc first. One sample of a generator with a mono audio input.
 // Input is post-level, pre-pan. Phase modulation offsets read position only.
 @init
+function pf_wrap_fraction(phase,dt) (
+  phase+dt>=1 ? (phase+dt-1)/dt : -1;
+);
 function pf_generator_tick(buf,wave,step,mode,input_sample)
 local(dt,phase,read_phase,value) (
+  // Linear FM, bounded to forward motion. Sync receives the fraction of
+  // this sample left after the upstream oscillator wrapped, or -1.
+  mode==3 ? step*=1+input_sample;
   dt=max(0.000001,min(0.45,step));
   phase=buf[0];
   read_phase=phase+(mode==1 ? 0.5*input_sample : 0);
   value=pf_wave(wave,read_phase-floor(read_phase),dt);
-  buf[0]=phase+dt-floor(phase+dt);
+  buf[0]=mode==4 && input_sample>=0 ? dt*input_sample : phase+dt-floor(phase+dt);
   mode==2 ? value*input_sample : value;
 );
 
@@ -22,9 +28,9 @@ function pf_audio_prepare(mods,order,states) local(i,n) (
   n;
 );
 function pf_audio_mix(count,order,mods,states,src,voice,stamp,hzstep,slew,out)
-local(j,i,q,t,pitch,level,pan,y,source,mode,signal) (
+local(j,i,q,t,pitch,level,pan,y,source,mode,signal,dt) (
   // Two stereo sums and six per-sample taps. Never share taps across voices.
-  memset(out,0,8);
+  memset(out,0,8); // out[8..13] hold wrap fractions for the live taps.
   j=0;
   loop(count,
     i=order[j]; q=mods+68*i; t=states+40*i+5*voice;
@@ -38,9 +44,11 @@ local(j,i,q,t,pitch,level,pan,y,source,mode,signal) (
     source=floor(q[11])-1;
     mode=0; signal=0;
     source>=0 && source<i ? (
-      mods[source*68]==5 ? (mode=q[12]; signal=out[2+source];);
+      mods[source*68]==5 ? (mode=q[12]; signal=mode==4 ? out[8+source] : out[2+source];);
     );
-    y=pf_generator_tick(t,q[4],hzstep*2^(t[2]/12),mode,signal)*t[3];
+    dt=hzstep*2^(t[2]/12);
+    out[8+i]=pf_wrap_fraction(t[0],max(0.000001,min(0.45,dt*(mode==3 ? 1+signal : 1))));
+    y=pf_generator_tick(t,q[4],dt,mode,signal)*t[3];
     out[2+i]=y;
     !q[13] ? (
       out[0]+=y*sqrt(1-t[4]); out[1]+=y*sqrt(1+t[4]);

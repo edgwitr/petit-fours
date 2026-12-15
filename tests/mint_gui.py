@@ -116,6 +116,8 @@ click(90,630,'mods[0]==5',menu=5)
 click(90,681,'mods[13]==1',menu=2)
 click(810,681,'mods[351]==1 && mods[352]==1',menu=3)
 click(810,681,'mods[351]==1 && mods[352]==2',menu=4)
+click(810,681,'mods[351]==1 && mods[352]==3',menu=5)
+click(810,681,'mods[351]==1 && mods[352]==4',menu=6)
 click(132,606,'!mods[351] && !mods[352]',menu=1)
 
 src = (fx/'mint.jsfx').read_text().replace('desc:Petit Fours - Mint','desc:Mint GUI check')
@@ -205,6 +207,12 @@ qa_frame==7 ? (
   abs(152900[0]-0.5)<0.00001 ? qa_pass+=1 : strcat(#qa_fail," RM");
   pf_audio_mix(qa_count,152440,152000,152600,152500,1,8,0.125,1,152900);
   152900[0]==0 && 152900[2]==0 ? qa_pass+=1 : strcat(#qa_fail," isolation");
+  152600[0]=0.25; 152600[40]=0; 152000[80]=3;
+  pf_audio_mix(qa_count,152440,152000,152600,152500,0,7,0.125,1,152900);
+  abs(152600[40]-0.1875)<0.00001 ? qa_pass+=1 : strcat(#qa_fail," FM");
+  152600[0]=0.9375; 152600[40]=0.25; 152000[80]=4;
+  pf_audio_mix(qa_count,152440,152000,152600,152500,0,7,0.125,1,152900);
+  abs(152600[40]-0.0625)<0.00001 ? qa_pass+=1 : strcat(#qa_fail," Sync");
 );
 """)
 src = src.replace('@gfx 900 830','@gfx 900 830\n'+'\n'.join(start))
@@ -212,7 +220,7 @@ src += '\n'+'\n'.join(end)+'''
 ui_ink();
 sprintf(#qa_msg,"QA %d/%d   Fail%s   Mouse %d,%d  presses %d at %d,%d",qa_pass,TOTAL,#qa_fail,mouse_x,mouse_y,qa_seen,qa_lastx,qa_lasty);
 ui_text(435,813,#qa_msg,3,1);
-'''.replace('TOTAL',str(len(end)+13))
+'''.replace('TOTAL',str(len(end)+15))
 with fixture.open('x') as f:
     f.write(src)
 project = (root/'Examples/MintRack.RPP').read_text().replace('MAINSEND 1','MAINSEND 0')
