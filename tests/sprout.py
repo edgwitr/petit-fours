@@ -5,14 +5,12 @@ import re
 root = Path(__file__).resolve().parents[1]
 source = (root / 'Effects/sprout.jsfx').read_text()
 sliders = re.findall(r'^slider(\d+):([^<]+)<([^,]+),([^,]+),([\d.]+)', source, re.M)
-assert [int(row[0]) for row in sliders] == list(range(1, 27))
+assert [int(row[0]) for row in sliders] == list(range(1, 16))
 presets = {}
 for name, body in re.findall(r'ui_entry\("([^"]+)"\);(.*?)ui_end_entry', source, re.S):
     values = re.findall(r'ui_param\((.*?)\)', body)
-    assert len(values) == 13
+    assert len(values) == 14
     values.append('0')  # the theme is outside the sound preset
-    for group in ('sprout_routes', 'sprout_filter'):
-        values.extend(re.search(group + r'\((.*?)\)', body)[1].split(','))
     assert len(values) == len(sliders)
     for value, (index, _, lo, hi, tick) in zip(values, sliders):
         assert float(lo) <= float(value) <= float(hi), (name, index)
@@ -21,12 +19,16 @@ for name, body in re.findall(r'ui_entry\("([^"]+)"\);(.*?)ui_end_entry', source,
     assert name not in presets
     presets[name] = values
 assert presets['Init'] == [row[1] for row in sliders]
+assert len(presets)==13
+assert {int(v[11]) for v in presets.values() if float(v[13])}==set(range(4))
+assert {int(i) for i in re.findall(r'ui_(?:knob|choice)\((\d+),',source)}==set(range(1,15))
 for demo in (root / 'Examples').glob('*.RPP'):
     for track in demo.read_text().split('<TRACK')[1:]:
         match = re.search(r'<JS "petit-fours/sprout.jsfx" ""\s+([^\n]+)', track)
         if not match:
             continue
         name = re.search(r'NAME "\d+\s+([^/"]+)', track)[1].strip()
+        assert len(match[1].split()) == 64
         for actual, expected, row in zip(match[1].split(), presets[name], sliders):
             assert float(row[1] if actual == '-' else actual) == float(expected), (demo, name, row)
 print(len(presets), 'Sprout presets including Init checked')

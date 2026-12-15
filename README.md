@@ -358,12 +358,9 @@ Pulse は毎秒 4 回の音量変化、Glass は原音を残さず金属的な�
 
 ## 共通パネル
 
-右下の LIGHT で [Whipped Cream](Examples/SproutCream.svg)、DARK で [Chocolat](Examples/SproutPanel.svg) に切り替える。
+右下の LIGHT で Whipped Cream、DARK で Chocolat に切り替える。
 初期値は Chocolat。テーマは FX ごとにプロジェクトに保存され、FACTORY や Init では変わらない。
-更新前から開いている FX は再読み込みする。
-
-[Sprout の配置プレビュー](Examples/SproutPanel.svg) は初期値での模式図。全 11 個の JSFX が
-[panel.jsfx-inc](Effects/panel.jsfx-inc) を読み込む。手動でコピーするときも同じフォルダに置く。
+手動でコピーするときは [共通パネル](Effects/panel.jsfx-inc) など、各 JSFX の import にあるファイルも同じフォルダに置く。
 更新前から開いている FX は再読み込みする。
 
 - ノブを上にドラッグすると値が増え、下にドラッグすると減る。Shift を押しながら動かすと変化量が 1/10 になる。
@@ -401,29 +398,24 @@ Compensation は −12 dBFS の基準信号に対するレベル補正で、素�
 
 ## Petit Fours - Sprout
 
-### 2 つのエンベロープ
+鍵盤を弾きながら一画面で音色を決める 8 音ポリシンセ。まず Init で和音を伸ばし、
+Motion の Amount を 70% ほどに上げてボタンを切り替える。Rate は変化にかける拍数で、
+値を大きくするとゆっくり動く。Amount を 0% にすると Motion が止まる。
 
-[SproutSprig.RPP](Examples/SproutSprig.RPP) は同じ和音を 2 回再生する。冒頭の Mint Sprig は打鍵直後に高域が引っ込み、
-20 秒からの Slow Blossom は音量が立ち上がった後でフィルターがゆっくり開く。
+| Motion | 動き | 試せる音色 |
+| --- | --- | --- |
+| Breeze | ピッチと 2 波の間隔が少しずれて揺れる | Neon Lead |
+| Sway | フィルターが開閉する | Pistachio Tide |
+| Pulse | 音量が下がると同時に高域がやわらぐ | Sugar Pulse |
+| Drift | 各音の 2 波がそれぞれ違う目標音程へ滑らかに揺れる | Cloud Choir |
 
-FILTER ADSR で Independent を選ぶか、Filter A / D / S / R のノブを操作すると、音量と別の時間設定を使える。
-Linked に戻しても独立設定は保持する。Env depth が 0 のときはフィルターの ADSR は効かない。
-音量のリリースが終わると発音も終わるため、長いフィルターの余韻を聴くには AMP の Release も伸ばす。
+中央の線は動きの模式図。Drift の Rate は次のランダムな目標へ向かう時間の目安。
+[SproutSprig.RPP](Examples/SproutSprig.RPP) は同じ和音を 2 回再生する。Mint Sprig の短い立ち上がりと、
+20 秒からの Slow Blossom のゆっくり開く音を比較できる。
+[Tide.RPP](Examples/Tide.RPP) の 1、2 トラックを交互にソロにすると 4 拍の Sway と半拍の Pulse を聴き比べられる。
 
-[env.jsfx-inc](Effects/env.jsfx-inc) は音ごとに段階とレベルを独立して保持するための共通関数。
-Sprout と Mint は [MIDI とボイス管理](Effects/README.md) を共用する。
-
-[Tide.RPP](Examples/Tide.RPP) を再生し、1、2 トラックを交互にソロで聴く。
-Pistachio Tide は 4 拍かけてフィルターを開閉し、逆向きにサブを動かす。
-Sugar Pulse は半拍周期で音量と明るさが連動する。ベースの Root は変調なし。
-
-下段の Cycle は 4 分音符を 1 拍とした正弦波の周期。テンポに追従し、打鍵で位相はリセットされない。
-右の 6 ノブで変調量を個別に指定する。0% で無効、負の値で逆向き。ダブルクリックで 0% に戻る。
-上段のノブが基準値。Level は基準音量から下げる方向だけに動き、Cutoff は最大 ±3 オクターブ動く。
-中央の点は変調元の現在値を示す。モジュレーションホイールのビブラートは独立している。
-
-[mod.jsfx-inc](Effects/mod.jsfx-inc) はルートごとに変調量の変化を滑らかにする。
-各ルートに異なるインスタンス名を付け、線形またはオクターブ単位で基準値に適用する。
+旧版の独立フィルター ADSR と個別 LFO 設定は引き継がない。音色は更新済みの RPP か FACTORY から呼び出す。
+既存の WAV 試聴例は旧版で収録したもの。
 
 [Sprout.RPP](Examples/Sprout.RPP) を開くと、108 BPM の 8 小節を聴ける。MIDI はプロジェクト内に保存され、外部音源やサンプルは不要。
 各トラックをソロにして FX の先頭にある Sprout を開く。気に入った音色はそのままトラックテンプレートとして保存できる。
@@ -436,7 +428,7 @@ Sugar Pulse は半拍周期で音量と明るさが連動する。ベースの R
 
 8 音ポリフォニックで、各音につき主発振器 2 基とサブ 1 基を使う。
 Spread は主発振器間の音程差、Sub はサブの混合量。Cutoff を下げ、Filter envelope をプラスにすると、
-打鍵時に明るくその後に落ち着く。マイナスにすると逆に動く。Linked では音量の ADSR をフィルターでも使う。
+打鍵時に明るくその後に落ち着く。マイナスにすると逆に動く。音量とフィルターは同じ ADSR を使う。強く弾くと音量と明るさが増す。
 MIDI ベロシティ、サステインペダル、ピッチベンド（上下 2 半音）に対応。音が重なる場合は Level を下げる。
 FX ブラウザに見当たらない場合は、一覧を更新して Petit Fours で検索する。
 
@@ -445,8 +437,7 @@ FX ブラウザに見当たらない場合は、一覧を更新して Petit Four
 Reed をソロにし、MIDI エディタの CC レーンで「01 Mod Wheel」を選び、値を 0 → 127 → 0 と描く。
 ノートと同じ MIDI チャンネルにだけビブラートがかかる。ホイールが 0 のときは元の音程に戻る。
 
-- Vibrato rate は揺れの速さ。初期値は 5 Hz。
-- Wheel depth はホイールを最大まで上げたときの音程の振れ幅。初期値は ±30 セント。0 にすると無効になる。
+ビブラートは Motion と独立しており、5 Hz、ホイール最大で ±30 セント。
 
 ## Petit Fours - Popcorn
 
