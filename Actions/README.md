@@ -14,7 +14,7 @@ REAPER 7 で [Petit Fours Studio.lua](Petit%20Fours%20Studio.lua) を登録し�
 
 1. トラックをひとつ選ぶか、N で末尾に新規トラックを作る。
 2. 左のカードか右上の数字キーで追加する。例えば 1 で Sprout、9 で Halo。
-   音源は先頭、エフェクトは末尾に入る。REAPER が音源を検出したトラックには音源を追加しない。
+   Sprout と Mint は先頭に入り、既に音源がある場合は追加を止める。Sugar（Y）、Dust（I）とエフェクトは末尾に追加できる。
 3. 右の一覧には他社製を含む通常のトラック FX が並ぶ。名前で開き、ON/OFF でバイパスする。
    Studio にフォーカスがある間は J/K で移動、Enter で開く、B でバイパス、Esc で終了。
 4. T または右上のボタンで Studio の配色を切り替える。選択は次回も保持される。
@@ -68,7 +68,7 @@ Studio は配置と接続の編集を担当し、REAPER は FX の実行とパ�
 選択行から前へたどった最初の Glaze から次の Glaze の直前まで（なければ末尾まで）を保存する。
 前段に Glaze がなければ先頭の Drift から保存する。
 音色のパラメータ、個別バイパス、同じラック内の標準マクロ接続が対象。
-テーマ、REAPER の Wet、オートメーション、ピン配線は含まない。音源、他社 FX、外部変調が混ざると保存を中止する。
+テーマ、REAPER の Wet、オートメーション、ピン配線は含まない。Sprout、Mint、他社 FX、外部変調が混ざると保存を中止する。
 保存先はローカルの REAPER ExtState。保存枠の上書きはプロジェクトの Undo 対象外。
 
 ### Mod links
@@ -83,7 +83,7 @@ Studio で Silk を追加し、Studio に戻って L を押す。もう一度 L 
 - J/K で行を選ぶ。Source 欄または A で前段の Glaze A〜D と Drift Out を順番に切り替える。
 - 新規接続は深さ 50% から始まる。− と + で 5 ポイントずつ調整する。
 - Unlink または X で解除する。External は編集対象外。
-- 対応する接続先は Sift、Ripple、Halo、Press、Saturator のラック使用端子に加え、Swirl の Mix と Chime の Frequency、Mix。Swirl の Angle は本体で設定する。
+- 対応する接続先は Sift、Ripple、Halo、Press、Saturator のラック使用端子に加え、Swirl の Mix、Chime の Frequency と Mix、Sugar と Dust の Sustain。Swirl の Angle は本体で設定する。
 
 REAPER 側の LFO やオーディオ信号による変調が有効な行、前段の Glaze・Drift 以外からの接続、
 深さが 0〜100% の範囲外の接続は External として保護する。

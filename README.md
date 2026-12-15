@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール全17種。共通パネルと Init を除く98種類の FACTORY プリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール全19種。共通パネルと Init を除く104種類の FACTORY プリセットを収録。
 
 | 入口 | 内容 |
 | --- | --- |
@@ -12,6 +12,18 @@ REAPER 用のシンセ、エフェクト、変調モジュール全17種。共�
 本体テーマ、アクション、音源とエフェクトは個別に導入できる。
 各 JSFX は必要な共通部品と一緒に単体で使える。Studio は組み合わせと接続を担当し、
 閉じた後も REAPER が処理を続ける。キー割り当てや個人の編集操作は利用者側で管理する。
+
+## Sugar と Dust を重ねる
+
+[Praline](Examples/Praline.RPP) は 100 BPM の 4 小節。同じフレーズを Sugar 単体、Dust 単体、
+両方の順に再生する。3 トラック目で Dust をバイパスすると、打鍵時の粒だけが消える。
+
+- Sugar（Studio の Y）は Sine、Tri、Saw、Pulse の基本波形。Tune は半音単位。
+- Dust（I）は低域を残す Soft、全帯域の White、高域を残す Air。Tone は Soft と Air に効く。
+
+両方とも 8 音ポリの MIDI 音源。前段のステレオ音声に自分の音を加え、MIDI も次段へ渡す。
+ADSR と Level はその層だけに効く。重ねるほどピークが上がるので各 Level を下げて調整する。
+共通のフィルターをかける場合は両方の後に Sift を置く。
 
 ## Mint を弾く
 
@@ -214,6 +226,8 @@ FX ブラウザを更新し、Petit Fours で検索する。
 
 | FX | プリセット |
 | --- | --- |
+| Sugar | Marzipan, Toffee, Crystal |
+| Dust | Brush, Fizz, Mist |
 | Drift | Breath, Tide, Chop |
 | Chime | Pulse, Copper, Glass |
 | Glaze | Mist, Lagoon |

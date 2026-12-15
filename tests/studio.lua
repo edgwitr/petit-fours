@@ -36,7 +36,7 @@ selected=2
 tick("9")
 assert(#chain==0)
 selected=1
-gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=77,421,1
+gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=77,440,1
 tick()
 tick()
 assert(#chain==1 and opened=="JS: petit-fours/halo.jsfx")
@@ -273,3 +273,9 @@ assert(storage.rack2:match("1Out"))
 choice=2; tick("u")
 assert(#chain==4 and links["3.param.0.plink.effect"]=="2" and links["3.param.0.plink.param"]=="5")
 print("Drift first link and recall OK")
+
+chain,links={},{}
+tick("y"); tick("i")
+assert(chain[1].name=="JS: petit-fours/sugar.jsfx")
+assert(chain[2].name=="JS: petit-fours/dust.jsfx")
+print("Generator stacking OK")

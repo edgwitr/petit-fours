@@ -48,3 +48,11 @@ local(j,i,q,t,pitch,level,pan,y,source,mode,signal) (
     j+=1;
   );
 );
+
+// Two filter states per noise voice. color: 0 low, 1 full, 2 high.
+function pf_noise_tick(buf,color,coefficient) local(x) (
+  x=pf_noise();
+  buf[0]+=coefficient*(x-buf[0]);
+  buf[1]+=coefficient*(buf[0]-buf[1]);
+  color==0 ? buf[1] : color==1 ? x : x-buf[0];
+);

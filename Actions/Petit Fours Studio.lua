@@ -2,6 +2,7 @@
 local r,g = reaper,gfx
 local catalog = {
   {"Sprout","Poly synth","sprout","1"}, {"Mint","Modular synth","mint","2"},
+  {"Sugar","Oscillator layer","sugar","y"}, {"Dust","Noise layer","dust","i"},
   {"Crumb","Bitcrusher","crumb","3"}, {"Saturator","Drive","saturator","4"},
   {"Helix","Phaser","helix","5"}, {"Orbit","Pan + tremolo","orbit","6"},
   {"Ripple","Chorus","ripple","7"}, {"Skipper","Delay","skipper","8"},
@@ -71,6 +72,7 @@ end
 -- Logical ports are stable across layout edits. Only the host adapter uses
 -- zero-based FX/slider numbers. Audio follows node order in this first version.
 local ports={
+  sugar={input={sustain=4}}, dust={input={sustain=4}},
   swirl={input={mix=1}},
   chime={input={frequency=0,mix=1}},
   drift={out={Out=5}},
@@ -121,7 +123,7 @@ local ids={}
 for i,item in ipairs(catalog) do ids[item[3]]=i end
 -- Save only the sound controls. Theme and host bypass/wet pseudo-parameters
 -- are not sliders in the rack schema.
-local controls={drift=4,glaze=4,sift=4,ripple=3,halo=4,press=6,saturator=5,
+local controls={sugar=7,dust=7,drift=4,glaze=4,sift=4,ripple=3,halo=4,press=6,saturator=5,
   swirl=2,chime=2,crumb=3,helix=4,orbit=4,skipper=5,trim=1,utility=7}
 for kind in pairs(controls) do ports[kind]=ports[kind] or {input={}} end
 local function kindAt(t,i)
@@ -425,8 +427,8 @@ local function frame()
   if id~=last then first,focus,last,cursor=0,0,id,1 end
   local w,h=g.w,g.h
   box(0,0,w,h,1)
-  if w<590 or h<450 then
-    label(16,16,"Resize to 590 x 450 or larger",1,3)
+  if w<590 or h<500 then
+    label(16,16,"Resize to 590 x 500 or larger",1,3)
     g.update(); r.defer(frame); return
   end
   label(20,13,"PETIT FOURS",2,5)
@@ -453,7 +455,7 @@ local function frame()
   local cw=math.floor((split-26)/2)
   local rh=math.floor((h-197)/math.ceil(#catalog/2))
   label(19,117,"INSTRUMENTS",3,4)
-  label(19,143+rh,"EFFECTS",3,4)
+  label(19,143+2*rh,"EFFECTS",3,4)
   local rack
   hot=hit(w-116,106,98,30)
   label(w-110,117,"My racks  U",3,t and (hot and 6 or 5) or 4)
@@ -472,11 +474,11 @@ local function frame()
   local action
   for i,item in ipairs(catalog) do
     local x=18+((i-1)%2)*cw
-    local y=139+math.floor((i-1)/2)*rh+(i>2 and 26 or 0)
+    local y=139+math.floor((i-1)/2)*rh+(i>4 and 26 or 0)
     hot=hit(x,y,cw-6,rh-5)
     box(x,y,cw-6,rh-5,hot and t and 7 or 2)
     label(x+9,y+5,item[1],1,t and 3 or 4,cw-35)
-    label(x+cw-26,y+8,item[4],3,i<=2 and 5 or 6)
+    label(x+cw-26,y+8,item[4],3,i<=4 and 5 or 6)
     if rh>=50 then label(x+10,y+26,item[2],3,4,cw-15) end
     if t and (hot and click or key==item[4]:byte()) then action=i end
   end

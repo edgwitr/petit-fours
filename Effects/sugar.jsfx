@@ -1,0 +1,58 @@
+desc:Petit Fours - Sugar
+tags: instrument synth layer
+slider1:0<0,3,1{Sine,Tri,Saw,Pulse}>-Shape
+slider2:0<-24,24,1>-Tune (st)
+slider3:8<1,1500,1:log>-Attack (ms)
+slider4:150<5,2000,1:log>-Decay (ms)
+slider5:70<0,100,1>-Sustain (%)
+slider6:240<5,3000,1:log>-Release (ms)
+slider7:-20<-60,-6,1>-Level (dB)
+slider8:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import math.jsfx-inc
+import osc.jsfx-inc
+import generator.jsfx-inc
+import env.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import layer.jsfx-inc
+import preset.jsfx-inc
+import panel.jsfx-inc
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+pf_layer_init(slider7);
+control=2^(slider2/12);
+
+@block
+pf_layer_block(slider3,slider4,slider5,slider6,slider7);
+target=2^(slider2/12);
+
+@sample
+control+=layer_slew*(target-control);
+layer=pf_layer_sample(0,slider1+1,control);
+spl0+=layer;
+spl1+=layer;
+
+@gfx 660 264
+ui_begin(660,264,"SUGAR","OSCILLATOR",0.53,0.89,0.77,0.05,0.40,0.33,8);
+ui_bank();
+ui_entry("Init"); ui_param(0); ui_param(0); ui_param(8); ui_param(150); ui_param(70); ui_param(240); ui_param(-20); ui_end_entry();
+ui_entry("Marzipan"); ui_param(1); ui_param(0); ui_param(3); ui_param(340); ui_param(15); ui_param(210); ui_param(-18); ui_end_entry();
+ui_entry("Toffee"); ui_param(2); ui_param(-12); ui_param(8); ui_param(180); ui_param(55); ui_param(160); ui_param(-22); ui_end_entry();
+ui_entry("Crystal"); ui_param(3); ui_param(12); ui_param(2); ui_param(160); ui_param(0); ui_param(110); ui_param(-28); ui_end_entry();
+ui_factory(660);
+ui_panel(14,50,632,48);
+ui_choice(1,0,0,26,59,148,"Sine");
+ui_choice(1,1,0,178,59,148,"Tri");
+ui_choice(1,2,0,330,59,148,"Saw");
+ui_choice(1,3,0,482,59,148,"Pulse");
+ui_panel(14,106,632,122);
+ui_knob(2,70,166,"Tune","%.0f st",-24,24,1,0,0);
+ui_knob(3,174,166,"Attack","%.0f ms",1,1500,1,8,1);
+ui_knob(4,278,166,"Decay","%.0f ms",5,2000,1,150,1);
+ui_knob(5,382,166,"Sustain","%.0f %%",0,100,1,70,0);
+ui_knob(6,486,166,"Release","%.0f ms",5,3000,1,240,1);
+ui_knob(7,590,166,"Level","%.0f dB",-60,-6,1,-20,0);

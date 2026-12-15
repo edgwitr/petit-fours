@@ -1,0 +1,149 @@
+<REAPER_PROJECT 0.1 "7.35" 0
+  TEMPO 100 4 4
+  <TRACK
+    NAME "Praline / Sugar"
+    VOLPAN 0.7 0 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 0
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS "petit-fours/sugar.jsfx" ""
+        1 0 3 340 15 210 -18 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+      >
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 0.0
+      LENGTH 2.4
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 3c 64
+        E 480 80 3c 00
+        E 0 90 43 3c
+        E 480 80 43 00
+        E 0 90 47 52
+        E 480 80 47 00
+        E 0 90 4a 3c
+        E 480 80 4a 00
+        E 0 90 48 60
+        E 480 80 48 00
+        E 0 90 43 40
+        E 480 80 43 00
+        E 0 90 40 52
+        E 480 80 40 00
+        E 0 90 43 3c
+        E 480 80 43 00
+      >
+    >
+  >
+  <TRACK
+    NAME "Praline / Dust"
+    VOLPAN 0.7 0 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 0
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS "petit-fours/dust.jsfx" ""
+        2 3800 2 90 0 110 -27 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+      >
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 2.4
+      LENGTH 2.4
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 3c 64
+        E 480 80 3c 00
+        E 0 90 43 3c
+        E 480 80 43 00
+        E 0 90 47 52
+        E 480 80 47 00
+        E 0 90 4a 3c
+        E 480 80 4a 00
+        E 0 90 48 60
+        E 480 80 48 00
+        E 0 90 43 40
+        E 480 80 43 00
+        E 0 90 40 52
+        E 480 80 40 00
+        E 0 90 43 3c
+        E 480 80 43 00
+      >
+    >
+  >
+  <TRACK
+    NAME "Praline / Sugar + Dust"
+    VOLPAN 0.7 0 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 1
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS "petit-fours/sugar.jsfx" ""
+        1 0 3 340 15 210 -18 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/dust.jsfx" ""
+        2 3800 2 90 0 110 -27 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+      >
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 4.8
+      LENGTH 2.4
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 3c 64
+        E 480 80 3c 00
+        E 0 90 43 3c
+        E 480 80 43 00
+        E 0 90 47 52
+        E 480 80 47 00
+        E 0 90 4a 3c
+        E 480 80 4a 00
+        E 0 90 48 60
+        E 480 80 48 00
+        E 0 90 43 40
+        E 480 80 43 00
+        E 0 90 40 52
+        E 480 80 40 00
+        E 0 90 43 3c
+        E 480 80 43 00
+      >
+    >
+    <ITEM
+      POSITION 7.2
+      LENGTH 2.4
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 3c 64
+        E 480 80 3c 00
+        E 0 90 43 3c
+        E 480 80 43 00
+        E 0 90 47 52
+        E 480 80 47 00
+        E 0 90 4a 3c
+        E 480 80 4a 00
+        E 0 90 48 60
+        E 480 80 48 00
+        E 0 90 43 40
+        E 480 80 43 00
+        E 0 90 40 52
+        E 480 80 40 00
+        E 0 90 43 3c
+        E 480 80 43 00
+      >
+    >
+  >
+>
