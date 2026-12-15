@@ -38,11 +38,25 @@ Assort 系の新しい楽器として設計する。単体の Assort は引き�
 
 ## Assort
 
+[PralineSundae.RPP](Examples/PralineSundae.RPP) では Caramel で歪ませた音を Popcorn と Mousse に並列で送り、Spatula でステレオ幅を整える。
+**Factory presets → Praline Sundae** から同じラックを呼び出せる。マクロの位置はホスト側に残る。
+
+| マクロ | 操作先 | デモの初期値 |
+| --- | --- | --- |
+| 1 | Caramel の Drive | 15% |
+| 2 | Popcorn の Mix | 45% |
+| 3 | Mousse の Mix | 35% |
+| 4 | Spatula の Width | 12% |
+
+Popcorn は音符ボタンで拍を選ぶ。ラック版では片側 159998 サンプルまで（48 kHz で約 3.33 秒）。
+上限に達すると **Rack time limit** と実際の時間を表示する。長い反響には単体版を使える。
+Spatula ではピークと相関を確認できる。Caramel の遅延は並列レーンと全体の Mix で自動補正する。
+
 [Coulis.RPP](Examples/Coulis.RPP) では Bloom → 単体 EQ の Coulis → Assort の順に通す。
 FX チェーンで Assort を選び、Macro 1 で低域を削り、Macro 2 で高域の明るさを調整できる。
 Sift を選ぶと左下の名前の右にモードが出る。ここで **High pass** を選べる。
 Coulis は Bell、Low shelf、High shelf、Notch を切り替えられる。複数帯域を調整するときは必要な数だけ並べる。
-Turntable、Press、Twist の追加パラメーターは **More >** から開く。
+Turntable、Press、Twist、Popcorn、Mousse、Caramel の追加パラメーターは **More >** から開く。
 保存形式は v4。旧形式を読み込むと初期パッチに戻る。
 
 [Assort.RPP](Examples/Assort.RPP) を再生すると Bloom の後段に Assort が入る。
@@ -51,7 +65,7 @@ Macro 2 を上げるとフィルターの原音が混ざる。Ripple の Depth �
 Factory presets で Carousel（A の後で B と C を並列処理）、Sugar Glass（リング変調）、Empty rack も選べる。
 プリセットを切り替えても外部のノブと配色は維持する。
 
-- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Bonbon、Turntable、Pinch、Coulis、Ribbon、Crumb、Press、Twist の 11 種。同じ種類も複数挿せる。
+- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Bonbon、Turntable、Pinch、Coulis、Ribbon、Crumb、Press、Twist、Spatula、Popcorn、Mousse、Caramel の 15 種。同じ種類も複数挿せる。
 - 行を選ぶと左下で調整できる。左下の FX 名で置き換え、On でバイパス、**Edit** で上下移動、別レーンの末尾への移動、削除。移動時は変調設定も保持する。
 - A〜D の 4 レーンは左から右へ、各レーン内は上から下へ進む。上部の境界ボタンをクリックすると、その左右が **Serial**（直列）と **Parallel**（並列）で切り替わる。左下の SIGNAL FLOW で全体を確認できる。
 - 並列で結んだレーンは同じ入力を受け、次の直列レーンの手前で合流する。たとえば B+C と C+D を選ぶと A の出力が B、C、D に分かれる。空のレーンは原音を通す。

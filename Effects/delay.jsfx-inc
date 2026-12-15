@@ -24,21 +24,27 @@ instance(pos,phase,left,right) local(v) (
   right=r+mix*(v-r);
   pos=pf_advance(pos,size);
 );
+function pf_echo_beats(n) (n==0 ? 0.25 : n==1 ? 1/3 : n==2 ? 0.5 : n==3 ? 0.75 : n==4 ? 1 : 2;);
+// Suppress old contents on slot reuse, including fractional delays.
+function pf_echo_read(base,pos,size,t,age) (
+  t<=age ? pf_tap(base,pos,size,t) : t<age+1 ? (age+1-t)*pf_tap(base,pos,size,age) : 0;
+);
 function pf_echo_time(size,beats,bpm) instance(a,b) local(target) (
   target=max(1,min(size-2,beats*60*srate/max(1,bpm)));
   !a ? a=b=target;
   a==b && abs(target-a)>0.001 ? b=target;
 );
 function pf_echo(base,size,step,fb,tone,ping,mix,l,r)
-instance(pos,a,b,fade,lp_l,lp_r,left,right) local(dl,dr,mid) (
-  dl=pf_tap(base,pos,size,a); dr=pf_tap(base+size,pos,size,a);
+instance(pos,a,b,fade,lp_l,lp_r,left,right,age) local(dl,dr,mid) (
+  dl=pf_echo_read(base,pos,size,a,age); dr=pf_echo_read(base+size,pos,size,a,age);
   a!=b ? (
     fade=min(1,fade+step);
-    dl+=fade*(pf_tap(base,pos,size,b)-dl);
-    dr+=fade*(pf_tap(base+size,pos,size,b)-dr);
+    dl+=fade*(pf_echo_read(base,pos,size,b,age)-dl);
+    dr+=fade*(pf_echo_read(base+size,pos,size,b,age)-dr);
     fade>=1 ? (a=b; fade=0;);
   );
   lp_l+=tone*(dl-lp_l); lp_r+=tone*(dr-lp_r);
+  age=min(size,age+1);
   mid=0.5*(l+r);
   base[pos]=l+ping*(mid-l)+fb*(lp_l+ping*(lp_r-lp_l));
   base[size+pos]=(1-ping)*r+fb*(lp_r+ping*(lp_l-lp_r));

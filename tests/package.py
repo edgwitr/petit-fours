@@ -20,6 +20,9 @@ studio = (root/'Actions/Petit Fours Studio.lua').read_text()
 catalog = re.findall(r'\{"(\w+)","[^"]+","(\w+)","."\}', studio.split('local names={}')[0])
 assert {key+'.jsfx' for label,key in catalog} == modules
 assert all(label.lower()==key for label,key in catalog)
+rack = (fx/'rack-catalog.jsfx-inc').read_text()
+menu = re.search(r'pf_fx_menu\(\) \("([^"]+)', rack)[1].split('|')
+assert set(menu) == set(re.findall(r'register\(\{"(\w+)"[^}]+\},"fx"',studio))
 for name in modules:
     source = (fx / name).read_text()
     label = Path(name).stem.capitalize()
@@ -38,6 +41,11 @@ assert patch[0] == 4 and patch[296:300] == (1, 2, 3, 0)
 assert patch[8:44:12] == (1, 7, 11)  # Sift, Coulis, Twist
 assert patch[344] == patch[354] == 2  # High pass and High shelf
 assert patch[11] == 1 and patch[26] == 2  # Cutoff and Gain macros
+demo = (root / 'Examples/PralineSundae.RPP').read_text().split('<JS "petit-fours/assort.jsfx"')[1]
+patch = struct.unpack('<584f',base64.b64decode(demo.split('<JS_SER')[1].split('>')[0]))
+assert patch[0:2]==(4,2) and patch[296:320:6]==(1,2,3,4)
+assert [menu[int(t)-1] for t in patch[8:56:12]]==['Caramel','Popcorn','Mousse','Spatula']
+assert [patch[k] for k in (11,29,41,50)]==[1,2,3,4]
 print(len(modules), 'standalone JSFX, dependencies and demo references checked')
 
 # The gfx thread must not reuse audio accumulators or loop indices.

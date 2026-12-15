@@ -2,7 +2,7 @@
 // Call init, set and tick on the same instance. Read its out_l and out_r.
 @init
 function pf_room_init(start)
-instance(base pos stride slew first pre tone wet pre_to tone_to mix_to n0 n1 n2 n3 n4 n5 n6 n7 g0 g1 g2 g3 g4 g5 g6 g7 t0 t1 t2 t3 t4 t5 t6 t7 f0 f1 f2 f3 f4 f5 f6 f7) (
+instance(age base pos stride slew first pre tone wet pre_to tone_to mix_to n0 n1 n2 n3 n4 n5 n6 n7 g0 g1 g2 g3 g4 g5 g6 g7 t0 t1 t2 t3 t4 t5 t6 t7 f0 f1 f2 f3 f4 f5 f6 f7) (
   base=start;
   stride = ceil(0.16*srate);
   pos = 0;
@@ -15,13 +15,13 @@ instance(base pos stride slew first pre tone wet pre_to tone_to mix_to n0 n1 n2 
   n5 = floor(2591*srate/48000+0.5);
   n6 = floor(2797*srate/48000+0.5);
   n7 = floor(3163*srate/48000+0.5);
-  memset(base,0,10*stride);
+  age=0;
   f0=0; f1=0; f2=0; f3=0; f4=0; f5=0; f6=0; f7=0;
   first = 1;
 );
 function pf_room_set(ms,seconds,hz,percent)
-instance(base pos stride slew first pre tone wet pre_to tone_to mix_to n0 n1 n2 n3 n4 n5 n6 n7 g0 g1 g2 g3 g4 g5 g6 g7 t0 t1 t2 t3 t4 t5 t6 t7 f0 f1 f2 f3 f4 f5 f6 f7) (
-  pre_to = ms*srate*0.001;
+instance(age base pos stride slew first pre tone wet pre_to tone_to mix_to n0 n1 n2 n3 n4 n5 n6 n7 g0 g1 g2 g3 g4 g5 g6 g7 t0 t1 t2 t3 t4 t5 t6 t7 f0 f1 f2 f3 f4 f5 f6 f7) (
+  pre_to = min(stride-1,ms*srate*0.001);
   tone_to = pf_lowpass(hz);
   mix_to = percent*0.01;
   t0 = exp(-6.907755*n0/(srate*seconds));
@@ -46,7 +46,7 @@ instance(base pos stride slew first pre tone wet pre_to tone_to mix_to n0 n1 n2 
   );
 );
 function pf_room_tick(xl,xr)
-instance(base pos stride slew first pre tone wet pre_to tone_to mix_to n0 n1 n2 n3 n4 n5 n6 n7 g0 g1 g2 g3 g4 g5 g6 g7 t0 t1 t2 t3 t4 t5 t6 t7 f0 f1 f2 f3 f4 f5 f6 f7 out_l out_r)
+instance(age base pos stride slew first pre tone wet pre_to tone_to mix_to n0 n1 n2 n3 n4 n5 n6 n7 g0 g1 g2 g3 g4 g5 g6 g7 t0 t1 t2 t3 t4 t5 t6 t7 f0 f1 f2 f3 f4 f5 f6 f7 out_l out_r)
 local(cursor tap il ir k av left right v0 v1 v2 v3 v4 v5 v6 v7) (
   pre += slew*(pre_to-pre);
   tone += slew*(tone_to-tone);
@@ -56,48 +56,48 @@ local(cursor tap il ir k av left right v0 v1 v2 v3 v4 v5 v6 v7) (
   cursor[stride] = xr;
   tap = cursor-floor(pre+0.5);
   tap += stride*(tap<base);
-  il = tap[0];
-  ir = tap[stride];
+  il = age>=floor(pre+0.5) ? tap[0] : 0;
+  ir = age>=floor(pre+0.5) ? tap[stride] : 0;
   // Eight unequal delays with a one-pole loss filter per path.
   k = cursor-n0;
   k += stride*(k<base);
   g0 += slew*(t0-g0);
-  f0 += tone*(k[2*stride]-f0);
+  f0 += tone*((age>=n0 ? k[2*stride] : 0)-f0);
   v0 = f0*g0;
   k = cursor-n1;
   k += stride*(k<base);
   g1 += slew*(t1-g1);
-  f1 += tone*(k[3*stride]-f1);
+  f1 += tone*((age>=n1 ? k[3*stride] : 0)-f1);
   v1 = f1*g1;
   k = cursor-n2;
   k += stride*(k<base);
   g2 += slew*(t2-g2);
-  f2 += tone*(k[4*stride]-f2);
+  f2 += tone*((age>=n2 ? k[4*stride] : 0)-f2);
   v2 = f2*g2;
   k = cursor-n3;
   k += stride*(k<base);
   g3 += slew*(t3-g3);
-  f3 += tone*(k[5*stride]-f3);
+  f3 += tone*((age>=n3 ? k[5*stride] : 0)-f3);
   v3 = f3*g3;
   k = cursor-n4;
   k += stride*(k<base);
   g4 += slew*(t4-g4);
-  f4 += tone*(k[6*stride]-f4);
+  f4 += tone*((age>=n4 ? k[6*stride] : 0)-f4);
   v4 = f4*g4;
   k = cursor-n5;
   k += stride*(k<base);
   g5 += slew*(t5-g5);
-  f5 += tone*(k[7*stride]-f5);
+  f5 += tone*((age>=n5 ? k[7*stride] : 0)-f5);
   v5 = f5*g5;
   k = cursor-n6;
   k += stride*(k<base);
   g6 += slew*(t6-g6);
-  f6 += tone*(k[8*stride]-f6);
+  f6 += tone*((age>=n6 ? k[8*stride] : 0)-f6);
   v6 = f6*g6;
   k = cursor-n7;
   k += stride*(k<base);
   g7 += slew*(t7-g7);
-  f7 += tone*(k[9*stride]-f7);
+  f7 += tone*((age>=n7 ? k[9*stride] : 0)-f7);
   v7 = f7*g7;
   // Householder reflection preserves energy before loss.
   av = (v0+v1+v2+v3+v4+v5+v6+v7)*0.25;
@@ -113,6 +113,108 @@ local(cursor tap il ir k av left right v0 v1 v2 v3 v4 v5 v6 v7) (
   right = 0.5*(f2-f3+f6-f7);
   out_l = xl + wet*(left-xl);
   out_r = xr + wet*(right-xr);
+  age=min(stride,age+1);
   pos += 1;
   pos -= stride*(pos>=stride);
+);
+
+// Save the room instance between calls from different rack slots.
+function pf_room_load(slot,fresh)
+instance(age base pos stride slew first pre tone wet pre_to tone_to mix_to n0 n1 n2 n3 n4 n5 n6 n7 g0 g1 g2 g3 g4 g5 g6 g7 t0 t1 t2 t3 t4 t5 t6 t7 f0 f1 f2 f3 f4 f5 f6 f7) (
+  fresh ? (
+    this.pf_room_init(slot+512);
+    stride=min(32000,stride);
+  ) : (
+    age=slot[0];
+    base=slot[1];
+    pos=slot[2];
+    stride=slot[3];
+    slew=slot[4];
+    first=slot[5];
+    pre=slot[6];
+    tone=slot[7];
+    wet=slot[8];
+    pre_to=slot[9];
+    tone_to=slot[10];
+    mix_to=slot[11];
+    n0=slot[12];
+    n1=slot[13];
+    n2=slot[14];
+    n3=slot[15];
+    n4=slot[16];
+    n5=slot[17];
+    n6=slot[18];
+    n7=slot[19];
+    g0=slot[20];
+    g1=slot[21];
+    g2=slot[22];
+    g3=slot[23];
+    g4=slot[24];
+    g5=slot[25];
+    g6=slot[26];
+    g7=slot[27];
+    t0=slot[28];
+    t1=slot[29];
+    t2=slot[30];
+    t3=slot[31];
+    t4=slot[32];
+    t5=slot[33];
+    t6=slot[34];
+    t7=slot[35];
+    f0=slot[36];
+    f1=slot[37];
+    f2=slot[38];
+    f3=slot[39];
+    f4=slot[40];
+    f5=slot[41];
+    f6=slot[42];
+    f7=slot[43];
+  );
+);
+function pf_room_store(slot)
+instance(age base pos stride slew first pre tone wet pre_to tone_to mix_to n0 n1 n2 n3 n4 n5 n6 n7 g0 g1 g2 g3 g4 g5 g6 g7 t0 t1 t2 t3 t4 t5 t6 t7 f0 f1 f2 f3 f4 f5 f6 f7) (
+  slot[0]=age;
+  slot[1]=base;
+  slot[2]=pos;
+  slot[3]=stride;
+  slot[4]=slew;
+  slot[5]=first;
+  slot[6]=pre;
+  slot[7]=tone;
+  slot[8]=wet;
+  slot[9]=pre_to;
+  slot[10]=tone_to;
+  slot[11]=mix_to;
+  slot[12]=n0;
+  slot[13]=n1;
+  slot[14]=n2;
+  slot[15]=n3;
+  slot[16]=n4;
+  slot[17]=n5;
+  slot[18]=n6;
+  slot[19]=n7;
+  slot[20]=g0;
+  slot[21]=g1;
+  slot[22]=g2;
+  slot[23]=g3;
+  slot[24]=g4;
+  slot[25]=g5;
+  slot[26]=g6;
+  slot[27]=g7;
+  slot[28]=t0;
+  slot[29]=t1;
+  slot[30]=t2;
+  slot[31]=t3;
+  slot[32]=t4;
+  slot[33]=t5;
+  slot[34]=t6;
+  slot[35]=t7;
+  slot[36]=f0;
+  slot[37]=f1;
+  slot[38]=f2;
+  slot[39]=f3;
+  slot[40]=f4;
+  slot[41]=f5;
+  slot[42]=f6;
+  slot[43]=f7;
 );

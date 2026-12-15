@@ -4,7 +4,7 @@
 REAPER 標準 FX や外部プラグインは含めない。下の番号は開発順の提案。未実装の項目は製品名を決めていない。
 
 - **単体**は REAPER の FX チェーンに挿せる JSFX。Studio での分類が fx のものは 15 種。
-- **ラック**は Assort と Charlotte の Assort FX の共通メニュー。現在は 11 種。Charlotte では全ボイスを合算した後に処理する。
+- **ラック**は Assort と Charlotte の Assort FX の共通メニュー。単体 FX 全 15 種に対応。Charlotte では全ボイスを合算した後に処理する。
 - **発音部**は Charlotte の GENERATORS 内。音ごとに処理できる。現時点で音声を加工する行は Sift と Coulis。
 - **未搭載**はその場所で直接選べないという意味。ノブの有無と信号処理を確認した。単体版とラック版の波形一致は未検証。
 
@@ -15,18 +15,18 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 | ローパス・バンドパス・ハイパス | [Sift](sift.jsfx) | LP / BP / HP、Cutoff、Resonance、Mix | 同左 |
 | 1 バンド EQ | [Coulis](coulis.jsfx) | Bell、Low shelf、High shelf、Notch | 同左 |
 | コンプレッサー | [Press](press.jsfx) 左右連動のピーク検出、パラレル対応 | Threshold、Ratio、Mix、Attack、Release、Output | 未搭載 |
-| 歪み・サチュレーション | [Caramel](caramel.jsfx) 3 曲線、音量補正 | 未搭載 | 未搭載 |
+| 歪み・サチュレーション | [Caramel](caramel.jsfx) 3 曲線、音量補正 | 3 曲線、Drive、Compensation、Mix、Output | 未搭載 |
 | ビット深度・サンプルレート低減 | [Crumb](crumb.jsfx) | Bits、Sample rate、Mix | 未搭載 |
 | コーラス | [Ripple](ripple.jsfx) | Rate、Depth、Mix。単体版と同じ操作項目 | 未搭載 |
 | フェイザー | [Twist](twist.jsfx) | Rate、Center、Mix、Sweep | 未搭載 |
 | オートパン・トレモロ | [Turntable](turntable.jsfx) 拍同期、左右位相、波形調整 | 拍同期、左右位相、波形調整、Mix | 未搭載 |
 | リング変調 | [Bonbon](bonbon.jsfx) | Frequency、Mix | RACK の発振器間で RM が可能。音声処理用の行は未搭載 |
-| ディレイ・ピンポン | [Popcorn](popcorn.jsfx) 拍同期、Tone、Feedback | 未搭載 | 未搭載 |
-| リバーブ | [Mousse](mousse.jsfx) プリディレイ、減衰時間、高域減衰 | 未搭載 | 未搭載 |
+| ディレイ・ピンポン | [Popcorn](popcorn.jsfx) 拍同期、Tone、Feedback | 拍同期、Feedback、Tone、Ping-pong、Mix。最大 159998 サンプル | 未搭載 |
+| リバーブ | [Mousse](mousse.jsfx) プリディレイ、減衰時間、高域減衰 | Pre-delay、Decay、Damping、Mix | 未搭載 |
 | ゲイン調整 | [Pinch](pinch.jsfx) −36〜0 dB | 同じ減衰範囲に Mix を追加 | 発振器の Level と共通 Output あり。独立したゲイン行は未搭載 |
 | VCA | [Ribbon](ribbon.jsfx) 0〜100% | 0〜100% | 共通の音量 ADSR あり |
 | ステレオ回転 | [Swirl](swirl.jsfx) | Angle、Mix | 未搭載 |
-| 増幅・幅・モノ確認・極性反転・左右交換・ミュート・ピークと相関の計測 | [Spatula](spatula.jsfx) | 未搭載。ラック全体の入出力ゲインは別機能 | 未搭載 |
+| 増幅・幅・モノ確認・極性反転・左右交換・ミュート・ピークと相関の計測 | [Spatula](spatula.jsfx) | Gain、Width、Mono、左右極性、左右交換、Mute、ピーク・相関表示 | 未搭載 |
 
 ### 組み合わせて使えるもの
 
@@ -39,7 +39,7 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 
 ## 追加候補と順序
 
-1、2 は実装済み。3〜5 は進行中。5 以降は用途別に独立して追加できる。単体版のある項目はラックへの移植を優先する。
+1、2、5 は実装済み。3、4 は進行中。6 以降は用途別に独立して追加できる。単体版のある項目はラックへの移植を優先する。
 発音部には音ごとに処理する意味のあるものを選ぶ。すべてを各ボイスに複製すると、特に残響や長いディレイでメモリ消費が増える。
 
 | 順 | テーマ | 実装・検証すること |
@@ -48,7 +48,7 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 | 2 | パラメトリック EQ | Coulis を 3 か所に実装。4 モードの中心周波数での応答を検証済み |
 | 3 | 既存 FX の差分解消 | Turntable の同期・位相・Shape を追加。Pinch の Mix は維持。Bonbon の位相を修正。Ripple、Swirl、Bonbon の単体との波形比較は残る |
 | 4 | モジュール登録の共通化 | [定義表](../tools/rack.py) から追加・置換メニュー、名称、初期値、表示形式を生成。単体・発音部との範囲や変調先の一元化は未完了 |
-| 5 | 既存 8 種のラック対応 | Ribbon、Crumb、Twist、Press を追加済み。残りは Spatula、Popcorn、Mousse、Caramel。Caramel の 16 サンプル遅延は並列経路の時間合わせも確認 |
+| 5 | 既存 8 種のラック対応 | Ribbon、Crumb、Twist、Press、Spatula、Popcorn、Mousse、Caramel を追加済み。Caramel の 16 サンプル遅延は並列経路の時間合わせも確認 |
 | 6 | 基本ダイナミクス | ノイズゲート / エキスパンダー、ピークリミッター、クリッパー、外部サイドチェイン対応の Press とダッキング |
 | 7 | 音色と動き | フランジャー、ビブラート、コームフィルター、ウェーブフォルダー、ウォウ・フラッター、テープサチュレーション |
 | 8 | 帯域とステレオ | クロスオーバー、マルチバンドコンプ、ダイナミック EQ、ディエッサー、トランジェントシェイパー、M/S エンコード・デコード、低域モノ化、左右の時間差調整 |

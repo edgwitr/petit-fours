@@ -78,6 +78,23 @@ click(115,305,'patch[8]==10',10)
 click(350,305,'candy_page')
 click(70,355,'patch[345]>0.8',dy=-45)
 click(115,305,'patch[8]==7',7)
+click(100,635,'patch[8]==15 && patch[20]==13 && patch[32]==14 && patch[44]==12 && patch[1]==2',5)
+click(55,95,'selected==1')
+click(252,305,'patch[344]==1',2)
+click(350,305,'candy_page')
+click(272,95,'selected==2 && patch[354]==3')
+click(252,305,'patch[354]==4',5)
+click(350,305,'candy_page')
+click(480,95,'selected==3')
+click(350,305,'candy_page')
+click(70,355,'patch[365]>0.85',dy=-45)
+click(690,95,'selected==4')
+click(252,305,'patch[374]==1')
+click(350,305,'patch[374]==17')
+click(350,335,'patch[374]==19')
+click(350,365,'patch[374]==23')
+click(350,395,'patch[374]==31')
+click(100,635,'!patch[374]',5)
 src = src.replace('@gfx 860 740','@gfx 860 740\n'+'\n'.join(start))
 src += '\n'+'\n'.join(end)+'''
 qa_frame==4 ? (
@@ -166,9 +183,42 @@ qa_frame==3 ? (
   qa.pf_box_tick(100000,100608,100584,size,1,1,-1);
   !qa.left && !qa.right ? qa_pass+=1 : strcat(#qa_fail," zero");
 );
+qa_frame==5 ? (
+  pf_box_patch(100000,4); memset(100608,0,512);
+  pf_lane_add(100000,100296,12); 100344[0]=8;
+  qa.pf_box_tick(100000,100608,100584,size,1,0.7,-0.2);
+  abs(qa.left+0.2)<0.00001 && abs(qa.right-0.7)<0.00001 ? qa_pass+=1 : strcat(#qa_fail," swap");
+  pf_box_set(100000,1,15); 100000[16]=0; 100000[1]=1;
+  pf_lane_add(100000,100308,15); 100000[28]=0;
+  pf_box_plan(100000,100608)==32 && 100608[497]==16 ? qa_pass+=1 : strcat(#qa_fail," plan");
+  qa_i=qa_err=0;
+  loop(70,
+    qa.pf_box_tick(100000,100608,100584,size,1,qa_i==0,0);
+    qa_dry.pf_align(100608,4,qa_i==0,0);
+    qa_err+=abs(qa.left-(qa_i==32))+abs(qa_dry.left-qa.left);
+    qa_i+=1;
+  );
+  qa_err<0.00001 ? qa_pass+=1 : strcat(#qa_fail," align");
+  100000[9]=1;
+  pf_box_plan(100000,100608)==16 ? qa_pass+=1 : strcat(#qa_fail," bypass");
+);
+qa_frame==6 || qa_frame==7 ? (
+  pf_box_patch(100000,4); memset(100608,0,512);
+  pf_lane_add(100000,100296,qa_frame==6 ? 13 : 14);
+  100000[16]=1; 100344[0]=0; 100000[10]=0;
+  qa_i=qa_peak=0;
+  qa_at=qa_frame==6 ? floor(srate*15/max(1,tempo)) : floor(1423*srate/48000+0.5);
+  qa_early=0;
+  loop(min(qa_at+50,180000),
+    qa.pf_box_tick(100000,100608,100584,size,1,qa_i==0,0);
+    qa_i<qa_at ? qa_early+=abs(qa.left) : qa_peak=max(qa_peak,abs(qa.left));
+    qa_i+=1;
+  );
+  !qa_early && qa_peak>0.001 ? qa_pass+=1 : strcat(#qa_fail,qa_frame==6 ? " echo" : " room");
+);
 ui_ink(); sprintf(#qa_msg,"QA %d/TOTAL   Fail%s",qa_pass,#qa_fail);
 ui_text(480,725,#qa_msg,1,1);
-'''.replace('TOTAL',str(len(end)+26))
+'''.replace('TOTAL',str(len(end)+32))
 with fixture.open('x') as f:
     f.write(src)
 with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='AssortQA',delete=False) as f:

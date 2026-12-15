@@ -182,7 +182,12 @@ parfait=[
 unfold=line('0/50/30/92','','0/62/6/75 7/65/5/82 13/64/2/64','0/57/15/88',
             wheel=[(3,17,127,29),(33,42,90,47),(49,56,127,63)])
 
-scores={'Unfold':[unfold],'CandyRush':candy*2,'MintSorbet':sorbet,'MintGarden':mint,'Sprout':sprout,
+sundae=part([[(0,2,(46,53,62),77),(5,1,69,64),(8,2,65,73),(14,1,60,49)],
+             [(0,4,(45,55,60,64),72),(7,1,67,59),(10,2,64,68)],
+             [(0,3,(50,57,65),81),(5,1,72,62),(8,2,69,76),(11,1,64,51)],
+             [(1,2,(43,53,60,65),69),(6,2,62,60),(9,2,57,53)]],swing=24,roll=18)
+
+scores={'PralineSundae':[sundae],'Unfold':[unfold],'CandyRush':candy*2,'MintSorbet':sorbet,'MintGarden':mint,'Sprout':sprout,
         'Mousse':mousse,'Tide':tide,'SproutSprig':[sprig]*2,'CharlotteGarden':garden,
         'Assort':[assort],'Coulis':[coulis],'Bloom':[bloom],'Lilac':[lilac],'Souffle':[souffle],
         'Prism':[prism]*2,'Praline':[praline]*4,'Marble':[marble],

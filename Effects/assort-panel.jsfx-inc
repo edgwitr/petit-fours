@@ -51,6 +51,15 @@ function candy_drag(addr,x,y,w,lo,def,fmt) local(hot,n) (
   fmt==21 ? sprintf(#val,"%.2f Hz",0.02*200^addr[0]) :
   fmt==22 ? sprintf(#val,"%.0f Hz",100*40^addr[0]) :
   fmt==23 ? sprintf(#val,"%.1f oct",4*addr[0]) :
+  fmt==24 ? sprintf(#val,"%+.1f dB",72*addr[0]-60) :
+  fmt==25 ? sprintf(#val,"%.0f %%",200*addr[0]) :
+  fmt==26 ? sprintf(#val,"%.0f %%",92*addr[0]) :
+  fmt==27 ? sprintf(#val,"%.0f Hz",300*(160/3)^addr[0]) :
+  fmt==28 ? sprintf(#val,"%.0f ms",150*addr[0]) :
+  fmt==29 ? sprintf(#val,"%.1f s",0.2+11.8*addr[0]) :
+  fmt==30 ? sprintf(#val,"%.0f Hz",600*(80/3)^addr[0]) :
+  fmt==31 ? sprintf(#val,"%.1f dB",36*addr[0]) :
+  fmt==32 ? sprintf(#val,"%+.1f dB",36*addr[0]-24) :
   fmt==7 ? sprintf(#val,"%.1f ms",8*addr[0]) :
   sprintf(#val,"%.0f %%",100*addr[0]);
   ui_text(x+w/2,y+10,#val,3,1);
@@ -116,8 +125,26 @@ function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,h,count,e,mode,label,sk
         m ? (mode=e[0]=m-1; sliderchange(-1););
       );
     ) : pf_fx_extended(t) ? (
+      t==13 || t==15 ? (
+        label=t==15 ? (mode==0 ? "Silk" : mode==1 ? "Ember" : "Edge") :
+          mode==0 ? "1/16" : mode==1 ? "1/8 T" : mode==2 ? "1/8" : mode==3 ? "1/8 dot" : mode==4 ? "1/4" : "1/2";
+        candy_button(x+213,y+7,84,label,1) ? (
+          m=candy_menu(x+213,y+32,t==15 ? "Silk|Ember|Edge" : "1/16|1/8 triplet|1/8|1/8 dotted|1/4|1/2");
+          m ? (mode=e[0]=m-1; sliderchange(-1););
+        );
+      );
       t==5 && candy_button(x+213,y+7,84,mode ? "Sync" : "Free",mode) ? (mode=e[0]=!mode; sliderchange(-1););
       candy_button(x+302,y+7,95,candy_page ? "< Main" : "More >",candy_page) ? candy_page=!candy_page;
+    ) : t==12 ? (
+      candy_button(x+213,y+7,89,mode&1 ? "Mono" : "Stereo",mode&1) ? (mode=e[0]=mode~1; sliderchange(-1););
+      candy_button(x+308,y+7,89,mode&16 ? "Muted" : "Mute",mode&16) ? (mode=e[0]=mode~16; sliderchange(-1););
+      j=0; loop(3,
+        k=2<<j;
+        candy_button(x+276,y+41+30*j,120,j==0 ? "Invert L" : j==1 ? "Invert R" : "Swap L/R",mode&k) ? (
+          mode=e[0]=mode~k; sliderchange(-1);
+        );
+        j+=1;
+      );
     ) : (ui_dim(); ui_text(x+302,y+19,"Click name to replace",1,1););
     j=pf_fx_extended(t) && candy_page ? 3 : 0;
     loop(3,
@@ -159,7 +186,7 @@ function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,h,count,e,mode,label,sk
   ) : (ui_dim(); ui_text(x+204,y+83,"Add an effect to start",1,1););
 );
 function candy_editor(first_macro,fx_state,sources)
-local(gu,flag,free_lfo,gy,gp,gm,gj,menu_pick) (
+local(gu,flag,free_lfo,gy,gp,gm,gj,menu_pick,meter,kind,seconds) (
   gu=0; strcpy(#flow,"A");
   loop(3,
     flag=1<<gu;
@@ -176,9 +203,25 @@ local(gu,flag,free_lfo,gy,gp,gm,gj,menu_pick) (
   gu=0; loop(4,candy_lane(gu,14+210*gu); gu+=1;);
   candy_slot(selected,14,284,sources);
   ui_panel(14,439,409,65);
+  kind=selected ? patch[8+(selected-1)*12] : 0;
+  kind==12 ? (
+    meter=fx_state+16+(selected-1)*20;
+    ui_caption(26,456,"OUTPUT");
+    sprintf(#stats,"L %.1f dB     R %.1f dB     Correlation %+.2f",
+      20*log10(max(0.000001,meter[9])),20*log10(max(0.000001,meter[10])),
+      meter[13]/sqrt(max(10^-24,meter[11]*meter[12])));
+    ui_dim(); ui_text(26,482,#stats,1,0);
+  ) : kind==13 ? (
+    seconds=pf_echo_beats(pf_box_extra(patch,selected)[0])*60/max(1,tempo);
+    ui_caption(26,456,"TEMPO SYNC");
+    sprintf(#stats,"%.1f ms   %s",1000*min(seconds,(pf_echo_limit()-2)/srate),
+      seconds*srate>pf_echo_limit()-2 ? "Rack time limit" : "");
+    ui_dim(); ui_text(26,482,#stats,1,0);
+  ) : (
   ui_caption(26,456,"MODULATION");
   ui_dim(); ui_text(26,477,"Select a row to edit. Drag values vertically.",1,0);
   ui_text(26,494,"+ Mod connects a macro or LFO with signed depth.",1,0);
+  );
   ui_panel(437,284,409,220);
   ui_caption(449,303,"MODULATORS");
   free_lfo=-1; gu=0; gy=321;
@@ -212,7 +255,7 @@ local(gu,flag,free_lfo,gy,gp,gm,gj,menu_pick) (
   );
   ui_panel(14,615,832,93);
   candy_button(17,622,147,"Factory presets",0) ? (
-    menu_pick=candy_menu(17,647,"Peach Melba|Carousel|Sugar Glass||Empty rack");
+    menu_pick=candy_menu(17,647,"Peach Melba|Carousel|Sugar Glass||Empty rack|Praline Sundae");
     menu_pick ? (pf_box_patch(patch,menu_pick); selected=candy_page=0; reset_state=1; sliderchange(-1););
   );
   ui_caption(180,635,"SIGNAL FLOW");

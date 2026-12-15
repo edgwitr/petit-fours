@@ -66,6 +66,8 @@ import preset.jsfx-inc
 import panel.jsfx-inc
 import charlotte-bank.jsfx-inc
 import delay.jsfx-inc
+import reverb.jsfx-inc
+import saturation.jsfx-inc
 import route.jsfx-inc
 import rack-catalog.jsfx-inc
 import assort.jsfx-inc
@@ -92,7 +94,7 @@ lane_plan=pf_reserve(144); lane_states=pf_reserve(1365);
 memset(lane_states,0,1365);
 fx_src=pf_reserve(15);
 fx_size=ceil(0.03*srate)+4;
-fx_state=pf_reserve(512+48*fx_size);
+fx_state=pf_reserve(pf_box_cells());
 patch[0]!=4 ? pf_box_patch(patch,4);
 reset_state=1; fx_mix=slider49*0.01;
 bias=pf_reserve(10); routes=pf_reserve(560);
@@ -959,6 +961,7 @@ reset_state ? (
   memset(fx_state,0,512); memcpy(fx_state+6,patch+340,4);
   reset_state=0;
 );
+pdc_bot_ch=0; pdc_top_ch=2; pdc_delay=pf_box_plan(patch,fx_state);
 fx_run=patch[296] || patch[302] || patch[308] || patch[314] || patch[1];
 fx_target=slider49*0.01;
 route_count=pf_matrix_compile(grid,via,8,10,41,8,6,bias,routes);
@@ -1048,6 +1051,7 @@ yl=sum_l*out_gain*0.42; yr=sum_r*out_gain*0.42;
 fx_mix+=smooth*(fx_target-fx_mix);
 fx_run ? (
   box.pf_box_tick(patch,fx_state,fx_src,fx_size,smooth,yl,yr);
+  pdc_delay ? (dry.pf_align(fx_state,4,yl,yr); yl=dry.left; yr=dry.right;) : fx_state[510]=0;
   yl=pf_fade(yl,box.left,fx_mix);
   yr=pf_fade(yr,box.right,fx_mix);
 );
