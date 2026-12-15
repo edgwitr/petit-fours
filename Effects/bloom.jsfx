@@ -25,6 +25,10 @@ slider22:360<5,3000,1:log>-Release
 slider23:8000<40,18000,1:log>-Cutoff
 slider24:-18<-60,-6,1>-Level
 slider25:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import lfo.jsfx-inc
+import contour.jsfx-inc
+import route.jsfx-inc
+import saturation.jsfx-inc
 import math.jsfx-inc
 import osc.jsfx-inc
 import generator.jsfx-inc
@@ -49,6 +53,24 @@ controls=pf_reserve(18);
 i=0; loop(18,controls[i]=slider(i+1); i+=1;);
 cut=slider23;
 
+// The flower menu moves all six sound parameters as a unit.
+function bloom_edit(row,action) local(first,other,j,v) (
+  first=1+row*6;
+  other=first+(action==1 ? -6 : 6);
+  action==3 ? (
+    ui_write(first,0,1);
+    ui_write(first+1,0,1); ui_write(first+2,50,1); ui_write(first+3,50,1);
+    ui_write(first+4,0,1); ui_write(first+5,0,1);
+  ) : action>0 && other>=1 && other<=13 ? (
+    j=0;
+    loop(6,
+      v=slider(first+j);
+      action!=4 ? ui_write(first+j,slider(other+j),1);
+      ui_write(other+j,v,1);
+      j+=1;
+    );
+  );
+);
 function bloom_voice(p,t) local(step,i,c,w,mode,x,dt,signal,wrap,prev,sum,position) (
   t[5]!=p[3] ? (memset(t,0,5); t[5]=p[3];);
   step=pf_pitch(p);
@@ -139,6 +161,15 @@ loop(3,
   id=1+6*panel_i; panel_y=52+panel_i*131;
   ui_panel(14,panel_y,752,124);
   panel_i==1 ? ui_pair(0.16,0.36,0.64,0.54,0.74,1) : panel_i==2 ? ui_pair(0.07,0.43,0.32,0.51,0.89,0.70) : ui_color();
+  ui_hit(16,panel_y+10,55,105) ? (
+    ui_orange();
+    ui_click ? (
+      gfx_x=54*ui_s; gfx_y=(panel_y+60)*ui_s;
+      bloom_edit(panel_i,gfx_showmenu(panel_i==0 ? "#Move up|Move down|Clear|Copy down" :
+        panel_i==2 ? "Move up|#Move down|Clear|#Copy down" : "Move up|Move down|Clear|Copy down"));
+      ui_click=0;
+    );
+  );
   panel_j=0;
   loop(5,
     ang=panel_j*2*$pi/5-$pi/2;
@@ -146,7 +177,7 @@ loop(3,
     panel_j+=1;
   );
   ui_orange(); gfx_circle(44*ui_s,(panel_y+42)*ui_s,5*ui_s,1,1);
-  sprintf(#slot,"%c",65+panel_i); ui_ink(); ui_text(44,panel_y+84,#slot,2,1);
+  sprintf(#slot,"%c  v",65+panel_i); ui_ink(); ui_text(44,panel_y+84,#slot,2,1);
   panel_j=0;
   loop(7,
     ui_choice(id,panel_j,panel_i==0 ? 1 : 0,76+(panel_j%4)*66,panel_y+23+40*floor(panel_j/4),64,
