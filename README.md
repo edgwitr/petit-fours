@@ -1,9 +1,10 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール全34種。共通パネルと Init を除く138種類の FACTORY プリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール全35種。共通パネルと Init を除く141種類の FACTORY プリセットを収録。
 
 | 入口 | 内容 |
 | --- | --- |
+| [Assort](#assort) | ひとつの JSFX 内で FX を組み合わせ、マクロと LFO で変調するステレオラック |
 | [Studio](Actions/README.md#studio) | 音源や FX を単体で追加し、[Lanes](Actions/README.md#lanes) で直列・並列ラックを組める統合パネル |
 | [Themes](Themes/README.md) | REAPER 7 本体の Chocolat と Whipped Cream |
 | [Actions](Actions/README.md) | Flavours による 6 色のトラック配色 |
@@ -12,6 +13,19 @@ REAPER 用のシンセ、エフェクト、変調モジュール全34種。共�
 本体テーマ、アクション、音源とエフェクトは個別に導入できる。
 各 JSFX は必要な共通部品と一緒に単体で使える。Studio は組み合わせと接続を担当し、
 閉じた後も REAPER が処理を続ける。キー割り当てや個人の編集操作は利用者側で管理する。
+
+## Assort
+
+[Assort.RPP](Examples/Assort.RPP) を再生すると Bloom の後段に Assort が入る。
+初期設定の Peach Melba では Macro 1 を上げると Sift のフィルターが開き、
+Macro 2 を上げるとフィルターの原音が混ざる。Ripple の Depth は LFO A で動く。
+Factory presets で Carousel（並列）、Sugar Glass（リング変調）、Empty rack も選べる。
+プリセットを切り替えても外部のノブと配色は維持する。
+
+- **+ Add effect** または FX 名で選択。Sift、Ripple、Swirl、Bonbon、Turntable、Pinch の主要機能を収録。On でバイパス、Move to で枠を交換する。
+- **Serial** は A1 → A2 → B1 → B2。**Parallel** は A と B に同じ入力を送り、上部の B の割合で混ぜる。空き枠は原音を通す。
+- **+ Mod** で各パラメータに変調元を 1 つ選ぶ。深さは正負の両方向。短い縦線は変調後の値を示す。数値は上下ドラッグ、Shift で微調整、右クリックかダブルクリックで初期化。
+- REAPER には Input、Output、Mix、Macro 1〜8 を公開。内部設定はプロジェクトまたは REAPER の FX プリセットに保存する。Studio の My racks は対象外。
 
 ## 変調を試す
 

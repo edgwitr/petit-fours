@@ -13,7 +13,7 @@ def definition(path):
     spec, caption = lines[1].split(" | ")
     _, marker, order, key, role, *ports = spec.split()
     assert marker == "Studio" and name.lower() == path.stem, path
-    assert role in ("instrument", "layer", "source", "fx", "bus", "sample")
+    assert role in ("instrument", "layer", "source", "fx", "bus", "sample", "rack")
     assert len(key) == 1 and '"' not in key + caption
     sliders = {}
     for line in lines:
@@ -37,7 +37,7 @@ def definition(path):
             pairs.append(f"{label}={indices[0]}")
         if pairs:
             fields.append(field+"={"+",".join(pairs)+"}")
-    controls = sliders["theme"][0] if role != "instrument" else None
+    controls = sliders["theme"][0] if role not in ("instrument", "rack") else None
     return int(order), name, caption, path.stem, key, role, controls, ",".join(fields)
 
 

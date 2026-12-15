@@ -1,0 +1,86 @@
+// Assort stereo engine. Caller owns patch[64], sources[11], state[96+8*size].
+// Patch: version, parallel, blend, theme, two (rate,shape) pairs.
+// Four slots at +8, stride 12: type, bypass, then 3 (base,source,depth) triples.
+// All controls normalized. Source 0 = none, 1..8 macro, 9..10 bipolar LFO.
+@init
+function pf_box_default(t,j) (
+  j==2 ? (t==2 ? 0.45 : t==4 ? 0.3 : 1) :
+  j==1 ? (t==1 ? 0.15 : t==2 ? 0.4375 : t==5 ? 0.6 : 0) :
+  t==1 ? log(80)/log(600) : t==2 ? log(8.4)/log(60) :
+  t==3 ? 0.5 : t==4 ? log(110)/log(2000) : t==5 ? 0.5 : 1;
+);
+function pf_box_set(q,t) local(j) (
+  memset(q,0,12); q[0]=t;
+  j=0; loop(3,q[2+3*j]=pf_box_default(t,j); j+=1;);
+);
+function pf_box_patch(p,n) local(theme) (
+  theme=p[3]; memset(p,0,64); p[3]=theme; p[2]=0.5;
+  p[4]=0.4; p[6]=0.6; p[7]=1;
+  n==1 ? (
+    pf_box_set(p+8,1); pf_box_set(p+20,2);
+    p[11]=1; p[12]=0.31; p[17]=2; p[18]=-0.5;
+    p[26]=9; p[27]=0.23;
+  ) : n==2 ? (
+    p[1]=1; pf_box_set(p+8,5); pf_box_set(p+32,2); pf_box_set(p+44,3);
+    p[11]=1; p[12]=0.35; p[47]=10; p[48]=0.42;
+    p[41]=2; p[42]=0.5;
+  ) : n==3 ? (
+    pf_box_set(p+8,4); pf_box_set(p+20,1); pf_box_set(p+32,5);
+    p[11]=1; p[12]=0.24; p[23]=9; p[24]=0.24; p[35]=2; p[36]=0.42;
+  );
+  p[0]=1;
+);
+function pf_box_value(v,src) (
+  max(0,min(1,v[0]+src[max(0,min(10,floor(v[1])))]*v[2]));
+);
+function pf_box_tick(p,st,src,size,k,l,r)
+instance(left,right)
+local(i,q,b,t,a,d,w,f,x,y,z,pos,buf,u,v,al,ar) (
+  i=0;
+  loop(2,
+    st[i]=pf_lfo_tick(st[i],pf_lfo_step(0.05*400^p[4+i*2]));
+    src[9+i]=pf_lfo_wave(st[i],p[5+i*2]); i+=1;
+  );
+  st[2]+=k*(p[2]-st[2]);
+  x=l; y=r; i=0;
+  loop(4,
+    q=p+8+i*12; b=st+8+i*20; t=q[1] ? 0 : q[0];
+    t!=b[0] ? (memset(b,0,20); b[0]=t; b[1]=1;);
+    t ? (
+      f=b[1] ? 1 : k; b[1]=0;
+      a=b[2]+=f*(pf_box_value(q+2,src)-b[2]);
+      d=b[3]+=f*(pf_box_value(q+5,src)-b[3]);
+      w=b[4]+=f*(pf_box_value(q+8,src)-b[4]);
+      u=x; v=y;
+      t==1 ? (
+        z=tan($pi*min(0.45,30*600^a/srate));
+        u=pf_svf(b+6,x,z,1.5-1.2*d,0);
+        v=pf_svf(b+8,y,z,1.5-1.2*d,0);
+      ) : t==2 ? (
+        buf=st+96+i*2*size; pos=b[6];
+        buf[pos]=x; buf[size+pos]=y;
+        b[5]=pf_lfo_tick(b[5],pf_lfo_step(0.05*60^a));
+        // Gate stale delay samples until overwritten after a type change.
+        b[7]=min(size,b[7]+1);
+        u=b[7]<size ? 0 : pf_tap(buf,pos,size,srate*(0.015+0.008*d*pf_lfo_sine(b[5],0)));
+        v=b[7]<size ? 0 : pf_tap(buf+size,pos,size,srate*(0.015+0.008*d*pf_lfo_cosine(b[5])));
+        b[6]=pf_advance(pos,size);
+      ) : t==3 ? (
+        z=(a-0.5)*$pi*0.5*w;
+        u=cos(z)*x-sin(z)*y; v=sin(z)*x+cos(z)*y; w=1;
+      ) : t==4 ? (
+        b[5]=pf_lfo_tick(b[5],pf_lfo_step(2000^a));
+        z=pf_lfo_cosine(b[5]); u=x*z; v=y*z;
+      ) : t==5 ? (
+        b[5]=pf_lfo_tick(b[5],pf_lfo_step(0.05*400^a));
+        u=x*(1-d*0.5*(1+pf_lfo_sine(b[5],0)));
+        v=y*(1-d*0.5*(1+pf_lfo_sine(b[5],$pi)));
+      ) : t==6 ? (z=pf_gain(36*(a-1)); u=x*z; v=y*z;);
+      x=pf_fade(x,u,w); y=pf_fade(y,v,w);
+    );
+    i==1 && p[1] ? (al=x; ar=y; x=l; y=r;);
+    i+=1;
+  );
+  left=p[1] ? pf_fade(al,x,st[2]) : x;
+  right=p[1] ? pf_fade(ar,y,st[2]) : y;
+);

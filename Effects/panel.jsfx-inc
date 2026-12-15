@@ -48,11 +48,11 @@ function ui_begin(width,height,title,subtitle,r,g,b,lr,lg,lb,theme_id) local(hot
   );
   // The last slider stores appearance separately from the factory bank.
   hot=ui_hit(width-82,height-27,72,23);
-  ui_light=slider(theme_id)>=0.5;
+  ui_light=theme_id ? slider(theme_id)>=0.5 : ui_local_theme;
   hot && ui_click ? (
     ui_light=!ui_light;
-    slider(theme_id)=ui_light;
-    sliderchange(2^(theme_id-1));
+    theme_id ? slider(theme_id)=ui_light : ui_local_theme=ui_light;
+    theme_id ? sliderchange(2^(theme_id-1));
     sliderchange(-1);
     ui_click=0;
   );

@@ -1,0 +1,47 @@
+<REAPER_PROJECT 0.1 "7.35" 0
+  TEMPO 100 4 4
+  <TRACK
+    NAME "Assort / Peach Melba"
+    VOLPAN 0.7 0 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 2
+      LASTSEL 1
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS "petit-fours/bloom.jsfx" ""
+        1 19 95 25 0 1 1 0 65 50 3 0 5 0 30 10 5 0 12 450 48 290 5600 -19 0 0 0 0 0 0 0 0 0 2 0 0 220 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - -
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/assort.jsfx" ""
+        0 -6 100 0 0 0 0 0 0 0 0
+      >
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 0
+      LENGTH 9.6
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 30 57
+        E 0 90 37 57
+        E 0 90 3e 57
+        E 0 90 40 57
+        E 6960 80 30 00
+        E 0 80 37 00
+        E 0 80 3e 00
+        E 0 80 40 00
+        E 720 90 35 57
+        E 0 90 3c 57
+        E 0 90 40 57
+        E 0 90 45 57
+        E 6960 80 35 00
+        E 0 80 3c 00
+        E 0 80 40 00
+        E 0 80 45 00
+      >
+    >
+  >
+>
