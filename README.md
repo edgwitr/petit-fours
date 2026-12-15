@@ -128,6 +128,16 @@ Position の設定値から 100% に向かう。全域を試すには Position �
 ADSR と Level はその層だけに効く。重ねるほどピークが上がるので各 Level を下げて調整する。
 共通のフィルターをかける場合は両方の後に Sift を置く。
 
+## トラックから Mint と Bloom を操作する
+
+[MintGarden.RPP](Examples/MintGarden.RPP) と [Lilac.RPP](Examples/Lilac.RPP) では、
+FX ウィンドウを閉じたまま Tone、Blend、Width、Motion を上下にドラッグできる。
+Shift で微調整、ダブルクリックで 0% に戻る。各マクロの効き方は音色の変調設定によって変わる。
+
+自分のプロジェクトでは FX チェーンで Mint または Bloom を右クリックし、
+Show embedded UI in TCP（トラック）または MCP（ミキサー）を有効にする。
+表示が小さいときはトラックやミキサーの高さを広げる。枠に合わせて横一列、2 × 2、縦一列に切り替わる。
+
 ## Mint を弾く
 
 [Mint Sorbet](Examples/MintSorbet.RPP) は 128 BPM の 4 小節。Sugar Sky のリード、

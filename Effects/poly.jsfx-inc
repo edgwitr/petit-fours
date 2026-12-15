@@ -164,3 +164,74 @@ ui_knob(41,380,681,"2   Blend","%.1f %%",0,100,0.1,0,0);
 ui_knob(42,570,681,"3   Width","%.1f %%",0,100,0.1,0,0);
 ui_knob(43,760,681,"4   Motion","%.1f %%",0,100,0.1,0,0);
 );
+
+// Embedded views can be drawn between full-editor frames. Keep pointer
+// capture and double-click state separate from ui_begin and the matrix.
+function pf_embed_macros(theme,red,green,blue,lr,lg,lb)
+local(cols,cw,ch,n,id,x0,y0,cx,cy,rad,hot,down,delta,v,angle,j,label,sz,space,tw,th) (
+  ui_light=slider(theme)>=0.5;
+  ui_light ? (ui_r=lr; ui_g=lg; ui_b=lb;) : (ui_r=red; ui_g=green; ui_b=blue;);
+  ui_pair(1,0.97255,0.92157,0.108,0.083,0.094);
+  gfx_rect(0,0,gfx_w,gfx_h);
+  cols=gfx_w>=gfx_h*2 ? 4 : gfx_h>=gfx_w*2 ? 1 : 2;
+  cw=gfx_w/cols; ch=gfx_h*cols/4;
+  down=mouse_cap&1;
+  !down && em_active ? (
+    slider_automate(2^(em_active-1),1);
+    em_active=0;
+  );
+  n=0; loop(4,
+    id=40+n;
+    x0=floor(n%cols)*cw; y0=floor(n/cols)*ch;
+    hot=mouse_x>=x0 && mouse_x<x0+cw && mouse_y>=y0 && mouse_y<y0+ch;
+    hot && down && !em_down ? (
+      em_last_id==id && time_precise()-em_time<=0.4 &&
+      abs(em_x-mouse_x)<=5 && abs(em_y-mouse_y)<=5 ? (
+        ui_write(id,0,1); em_last_id=0;
+      ) : (
+        em_last_id=em_active=id; em_time=time_precise();
+        em_x=mouse_x; em_y=em_last_y=mouse_y; em_value=slider(id);
+      );
+    );
+    em_active==id && down ? (
+      delta=(em_last_y-mouse_y)/((mouse_cap&8) ? 12 : 1.2);
+      em_last_y=mouse_y;
+      delta!=0 ? (
+        em_last_id=0; em_value=max(0,min(100,em_value+delta));
+        v=floor(em_value*10+0.5)*0.1;
+        abs(v-slider(id))>0.00001 ? ui_write(id,v,0);
+      );
+    );
+    v=slider(id);
+    hot || em_active==id ? ui_pair(0.93,0.87,0.8,0.26,0.2,0.21) :
+      ui_pair(1,0.996,0.992,0.17,0.135,0.145);
+    gfx_rect(x0+1,y0+1,max(0,cw-2),max(0,ch-2));
+    cx=x0+cw/2;
+    sz=max(8,min(13,min(floor(cw/4),floor(ch/3))));
+    gfx_setfont(1,"Arial",sz,'b');
+    label=n==0 ? "Tone" : n==1 ? "Blend" : n==2 ? "Width" : "Motion";
+    em_active==id || hot ? (sprintf(#em_val,"%.0f%%",v); label=#em_val;);
+    gfx_measurestr(label,tw,th);
+    tw>cw-3 ? (sprintf(#em_idx,"%d",n+1); label=#em_idx; gfx_measurestr(label,tw,th););
+    space=ch-th-5;
+    rad=min(23,min(cw*0.5-5,space/2-2));
+    rad>=7 ? (
+      cy=y0+space/2+3;
+      ui_dim(); gfx_circle(cx,cy,rad,0,1);
+      ui_color(); j=0; loop(1+floor(v*0.48),
+        angle=(0.75+1.5*j/48)*$pi;
+        gfx_circle(cx+rad*cos(angle),cy+rad*sin(angle),max(1,rad*0.09),1,1);
+        j+=1;
+      );
+      angle=(0.75+1.5*v/100)*$pi;
+      gfx_line(cx,cy,cx+0.75*rad*cos(angle),cy+0.75*rad*sin(angle),1);
+      gfx_y=y0+ch-th-2;
+    ) : (
+      ui_color(); gfx_rect(x0+2,y0+ch-4,max(0,cw-4)*v/100,2);
+      gfx_y=y0+(ch-th-2)/2;
+    );
+    th<=ch-3 && tw<=cw-2 ? (ui_ink(); gfx_x=cx-tw/2; gfx_drawstr(label););
+    n+=1;
+  );
+  em_down=down;
+);

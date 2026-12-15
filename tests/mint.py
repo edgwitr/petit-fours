@@ -53,7 +53,9 @@ def demo(source,title,names):
       WAK 0 0
     >
 '''+track[track.index('    <ITEM'):]
-        if not i:
+        if title=='MintGarden':
+            track=track.replace('    MAINSEND','    TRACKHEIGHT 154 0 0\n    MAINSEND').replace('WAK 0 0','WAK 0 3')
+        elif not i:
             track=track.replace('SHOW 0','SHOW 1')
         intro+='  <TRACK\n'+track
     if len(names)<len(tracks):

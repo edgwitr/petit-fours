@@ -244,6 +244,7 @@ function bl_matrix(extra) local(rr,cc,xx,yy,cols) (
     ui_text(694,486,"Enable the path in Routing.",1,0);
   );
 );
+gfx_ext_flags&1 ? pf_embed_macros(61,1,0.66,0.73,0.61,0.16,0.32) : (
 ui_begin(940,780,"BLOOM","STEREO SYNTH",1,0.66,0.73,0.61,0.16,0.32,61);
 bl_button(119,11,84,"MAIN",page==0) ? page=0;
 bl_button(204,11,87,"ROUTING",page==1) ? page=1;
@@ -284,3 +285,4 @@ page==0 ? (
   bl_matrix(extended);
 );
 pf_macro_panel();
+);

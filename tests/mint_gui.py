@@ -39,6 +39,21 @@ click(440,25,'!slider43 && !grid[191] && slider1==3 && slider5==1',1)
 click(440,25,'slider1==4 && grid[176]==55',33)
 click(440,25,'slider5==5 && slider11==5 && grid[176]==55',32)
 click(275,25,'page')
+# Drive the embedded branch at three aspect ratios inside REAPER.
+src=src.replace('gfx_ext_flags&1 ?', 'qa_embed ?')
+start.append('qa_embed=0;')
+for w,h,cols in [(320,64,4),(128,128,2),(72,180,1)]:
+    for n in range(4):
+        x=(n%cols+.5)*w/cols
+        y=(n//cols+.5)*h*cols/4
+        i=len(start)+5
+        for cap,offset in [(1,0),(1,-36),(0,-36)]:
+            start.append(f'qa_frame=={i} ? (qa_embed=1; qa_w={w}; qa_h={h}; qa_x={x}; qa_y={y+offset}; qa_cap={cap};);')
+            i+=1
+        end.append(f'qa_frame=={i-1} ? (abs(slider({40+n})-30)<0.01 ? qa_pass+=1 : strcat(#qa_fail," {i-1}"); slider({40+n})=0;);')
+before,embedded=src.split('function pf_embed_macros',1)
+embedded,after=embedded.split('\npf_midi_init',1)
+src=before+'function pf_embed_macros'+embedded.replace('gfx_w','qa_w').replace('gfx_h','qa_h')+'\npf_midi_init'+after
 src=src.replace('@gfx 940 780','@gfx 940 780\n'+'\n'.join(start))
 src+='\n'+'\n'.join(end)+'''
 ui_ink(); sprintf(#qa_msg,"GUI %d/TOTAL  failed %s",qa_pass,#qa_fail);

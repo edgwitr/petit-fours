@@ -144,6 +144,7 @@ function mint_matrix() local(i,j,x,y) (
     i+=1;
   );
 );
+gfx_ext_flags&1 ? pf_embed_macros(44,0.43,0.93,0.76,0.06,0.38,0.29) : (
 ui_begin(940,780,"MINT","STEREO SYNTH",0.43,0.93,0.76,0.06,0.38,0.29,44);
 pf_poly_tab(116,0,"MAIN"); pf_poly_tab(232,1,"MODULATION");
 ui_bank(); ui_custom=0;
@@ -163,3 +164,4 @@ mint_presets(); ui_factory(940);
   mint_matrix();
 );
 pf_macro_panel();
+);

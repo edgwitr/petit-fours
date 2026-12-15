@@ -69,6 +69,9 @@ for title,name in [('Bloom','Borage'),('Lilac','Lilac'),('Unfold','Unfold'),('As
     data=base64.b64encode(struct.pack('<325f',7,*grid)).decode()
     chunk='      <JS_SER\n'+''.join('        '+x+'\n' for x in textwrap.wrap(data,128))+'      >\n'
     song=song[:song.index('bloom.jsfx" ""')]+ 'bloom.jsfx" ""\n        '+state+'\n      >\n'+chunk+song[song.index('      WAK'):]
+    if title=='Lilac':
+        song=song.replace('    MAINSEND','    TRACKHEIGHT 154 0 0\n    MAINSEND')
+        song=song.replace('SHOW 1','SHOW 0').replace('WAK 0 0','WAK 0 3')
     song=scores.arrange(title,song)
     if '--demo' in sys.argv:
         path.write_text(song)

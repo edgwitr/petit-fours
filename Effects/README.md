@@ -96,7 +96,7 @@ pf_matrix_compile でブロックごとに加算分と有効な経路を分け�
 osc の pf_unison と pf_pwm、delay の pf_chorus と pf_echo を使用する。
 
 `python3 tests/mint.py --demo` でデモ 2 本を再生成する。
-`python3 tests/mint_gui.py` が出力する RPP を別タブで開き、停止中に GUI 14/14 を確認する。
+`python3 tests/mint_gui.py` が出力する RPP を別タブで開き、停止中に GUI 26/26（通常画面 14 件、埋め込み 3 配置 × 4 マクロ） を確認する。
 テスト用タブを閉じてから `python3 tests/mint_gui.py --clean` で一時 FX を削除する。
 
 ## Charlotte の変調と保存形式
