@@ -10,7 +10,11 @@ local catalog = {
   {"Spatula","Stereo + meter","spatula","-"}, {"Glaze","Macro source","glaze","g"},
   {"Sift","Stereo filter","sift","f"}, {"Press","Compressor","press","c"},
   {"Swirl","Stereo rotation","swirl","w"}, {"Bonbon","Ring modulation","bonbon","m"},
-  {"Whisk","LFO source","whisk","v"}, {"Marble","Wavetable","marble","o"}
+  {"Whisk","LFO source","whisk","v"}, {"Marble","Wavetable","marble","o"},
+  {"Ribbon","VCA","ribbon","a"},
+  {"Flake","Split","flake","p"},
+  {"Batter","Mixer","batter","e"},
+  {"Fold","Crossfade","fold","x"}
 }
 local names={}
 for i,item in ipairs(catalog) do
@@ -54,6 +58,11 @@ end
 local function show(t,i)
   r.TrackFX_Show(t,i,3)
 end
+local function ensureChannels(t,kind)
+  if (kind=="flake" or kind=="batter" or kind=="fold") and r.GetMediaTrackInfo_Value(t,"I_NCHAN")<4 then
+    assert(r.SetMediaTrackInfo_Value(t,"I_NCHAN",4),"Cannot enable channels 3/4")
+  end
+end
 local function insert(t,i)
   if not t then return end
   local item=catalog[i]
@@ -62,7 +71,9 @@ local function insert(t,i)
     return
   end
   local ix=change("Add "..item[1],function()
-    return r.TrackFX_AddByName(t,names[i],false,i<=2 and -1000 or -1)
+    local index=r.TrackFX_AddByName(t,names[i],false,i<=2 and -1000 or -1)
+    if index>=0 then ensureChannels(t,item[3]) end
+    return index
   end)
   if not ix then return end
   if ix<0 then message("FX not found: "..item[1]); return end
@@ -72,6 +83,10 @@ end
 -- Logical ports are stable across layout edits. Only the host adapter uses
 -- zero-based FX/slider numbers. Audio follows node order in this first version.
 local ports={
+  ribbon={input={gain=0}},
+  flake={input={copy=0}},
+  batter={input={a=0,b=1}},
+  fold={input={blend=0}},
   marble={input={position=0,sustain=4}},
   sugar={input={sustain=4}}, dust={input={sustain=4}},
   swirl={input={mix=1}},
@@ -124,7 +139,8 @@ local ids={}
 for i,item in ipairs(catalog) do ids[item[3]]=i end
 -- Save only the sound controls. Theme and host bypass/wet pseudo-parameters
 -- are not sliders in the rack schema.
-local controls={marble=7,sugar=7,dust=7,whisk=4,glaze=4,sift=4,ripple=3,mousse=4,press=6,caramel=5,
+local controls={ribbon=1,flake=1,batter=2,fold=1,
+  marble=7,sugar=7,dust=7,whisk=4,glaze=4,sift=4,ripple=3,mousse=4,press=6,caramel=5,
   swirl=2,bonbon=2,crumb=3,twist=4,turntable=4,popcorn=5,pinch=1,spatula=7}
 for kind in pairs(controls) do ports[kind]=ports[kind] or {input={}} end
 local function kindAt(t,i)
@@ -234,6 +250,7 @@ local function addRack(t,recipe)
       if fx<0 then
         error("Missing "..catalog[i][1],0)
       end
+      ensureChannels(t,n.kind)
       if n.values then
         for p,value in ipairs(n.values) do
           assert(r.TrackFX_SetParamNormalized(t,fx,p-1,value),"Cannot restore control")
@@ -428,8 +445,9 @@ local function frame()
   if id~=last then first,focus,last,cursor=0,0,id,1 end
   local w,h=g.w,g.h
   box(0,0,w,h,1)
-  if w<590 or h<500 then
-    label(16,16,"Resize to 590 x 500 or larger",1,3)
+  local minHeight=197+30*math.ceil(#catalog/2)
+  if w<590 or h<minHeight then
+    label(16,16,"Resize to 590 x "..minHeight.." or larger",1,3)
     g.update(); r.defer(frame); return
   end
   label(20,13,"PETIT FOURS",2,5)

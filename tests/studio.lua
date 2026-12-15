@@ -36,7 +36,7 @@ selected=2
 tick("9")
 assert(#chain==0)
 selected=1
-gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=77,440,1
+gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=77,175+5*math.floor((gfx.h-197)/math.ceil(#catalog/2)),1
 tick()
 tick()
 assert(#chain==1 and opened=="JS: petit-fours/mousse.jsfx")
@@ -285,3 +285,12 @@ assert(opened=="JS: petit-fours/marble.jsfx")
 tick("l"); tick("a"); tick("l")
 assert(links["1.param.0.plink.param"]=="5")
 print("Whisk to Marble OK")
+
+local channels=2
+reaper.GetMediaTrackInfo_Value=function(_,key) return key=="I_NCHAN" and channels or 1 end
+reaper.SetMediaTrackInfo_Value=function(_,key,n) assert(key=="I_NCHAN"); channels=n; return true end
+chain,links={},{}
+tick("v"); tick("p"); assert(channels==4)
+channels=8; tick("e"); tick("x"); tick("a"); assert(channels==8)
+assert(chain[5].name=="JS: petit-fours/ribbon.jsfx")
+print("Parallel routing channels OK")

@@ -1,0 +1,27 @@
+desc:Petit Fours - Ribbon
+tags: routing
+slider1:100<0,100,0.1>-Gain
+slider2:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import math.jsfx-inc
+import route.jsfx-inc
+import preset.jsfx-inc
+import panel.jsfx-inc
+in_pin:A Left
+in_pin:A Right
+out_pin:A Left
+out_pin:A Right
+@init
+k=pf_slew(0.005); x=slider1*0.01;
+@sample
+x+=k*(slider1*0.01-x);
+spl0*=x; spl1*=x;
+
+@gfx 520 210
+ui_begin(520,210,"RIBBON","VCA",0.96,0.70,0.53,0.56,0.23,0.09,2);
+ui_bank();
+ui_entry("Init"); ui_param(100); ui_end_entry();
+ui_entry("Silence"); ui_param(0); ui_end_entry();
+ui_entry("Half"); ui_param(50); ui_end_entry();
+ui_factory(520);
+ui_panel(14,50,492,122);
+ui_knob(1,260,110,"Gain","%.1f %%",0,100,0.1,100,0);
