@@ -22,8 +22,10 @@ Macro 2 を上げるとフィルターの原音が混ざる。Ripple の Depth �
 Factory presets で Carousel（並列）、Sugar Glass（リング変調）、Empty rack も選べる。
 プリセットを切り替えても外部のノブと配色は維持する。
 
-- **+ Add effect** または FX 名で選択。Sift、Ripple、Swirl、Bonbon、Turntable、Pinch の主要機能を収録。On でバイパス、Move to で枠を交換する。
-- **Serial** は A1 → A2 → B1 → B2。**Parallel** は A と B に同じ入力を送り、上部の B の割合で混ぜる。空き枠は原音を通す。
+- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Bonbon、Turntable、Pinch の主要機能を収録。同じ種類も複数挿せる。
+- 行を選ぶと左下で調整できる。左下の FX 名で置き換え、On でバイパス、**Edit ...** で上下移動、別レーンの末尾への移動、削除。移動時は変調設定も保持する。
+- **Serial** は A の上から下、続いて B の上から下へ通す。**Parallel** は A と B に同じ入力を送り、上部の B の割合で混ぜる。空のレーンには原音が通る。
+- **+ Add LFO** で最大 6 基。各行で波形と速度を調整できる。波形上の縦線は現在の位相。x で削除すると、その LFO の接続だけが解除される。
 - **+ Mod** で各パラメータに変調元を 1 つ選ぶ。深さは正負の両方向。短い縦線は変調後の値を示す。数値は上下ドラッグ、Shift で微調整、右クリックかダブルクリックで初期化。
 - REAPER には Input、Output、Mix、Macro 1〜8 を公開。内部設定はプロジェクトまたは REAPER の FX プリセットに保存する。Studio の My racks は対象外。
 
