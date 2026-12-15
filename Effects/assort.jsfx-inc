@@ -1,7 +1,8 @@
-// Patch[184]: header, 12 stable FX records at +8, two packed lists of
-// six one-based FX IDs at +152, six (enabled, rate, shape) LFOs at +164.
-// Sources[15]: none, macros 1..8, LFOs 9..14. State[256+24*size] is
-// indexed by FX identity so moving a chorus keeps its delay line.
+// Patch[344]: version, three parallel link bits (AB, BC, CD), reserved,
+// theme, 24 FX records at +8, four lists of six IDs at +296,
+// six LFOs at +320 and four parallel weights at +340.
+// Sources[15]: none, macros 1..8, LFOs 9..14. State[512+48*size]
+// follows FX identity, so moving a chorus preserves its delay line.
 @init
 function pf_box_default(t,j) (
   j==2 ? (t==2 ? 0.45 : t==4 ? 0.3 : 1) :
@@ -21,8 +22,8 @@ function pf_lane_add(p,lane,t) local(n,id,q) (
   n=pf_lane_count(lane);
   n<6 ? (
     id=1; q=p+8;
-    while(id<=12 && q[0]) (id+=1; q+=12;);
-    id<=12 ? (pf_box_set(q,t); lane[n]=id;);
+    while(id<=24 && q[0]) (id+=1; q+=12;);
+    id<=24 ? (pf_box_set(q,t); lane[n]=id;);
   );
 );
 function pf_lane_remove(lane,i) local(j) (
@@ -37,9 +38,9 @@ function pf_lane_edit(p,lane,other,i,cmd) local(id,n,q) (
   ) : cmd==4 ? (pf_lane_remove(lane,i); memset(q,0,11););
 );
 function pf_box_lfo(p,i,enable) local(q,j,v) (
-  q=p+164+i*3; q[0]=enable; q[1]=0.4; q[2]=0;
+  q=p+320+i*3; q[0]=enable; q[1]=0.4; q[2]=0;
   !enable ? (
-    j=0; loop(12,
+    j=0; loop(24,
       v=p+11+j*12;
       loop(3,v[0]==9+i ? (v[0]=v[1]=0;); v+=3;);
       j+=1;
@@ -47,45 +48,49 @@ function pf_box_lfo(p,i,enable) local(q,j,v) (
   );
 );
 function pf_box_patch(p,n) local(theme,a,b) (
-  theme=p[3]; memset(p,0,184); p[3]=theme; p[2]=0.5;
-  a=p+152; b=a+6;
-  n!=4 ? (pf_box_lfo(p,0,1); pf_box_lfo(p,1,1); p[168]=0.6; p[169]=1;);
+  theme=p[3]; memset(p,0,344); p[3]=theme; p[340]=p[341]=p[342]=p[343]=1;
+  a=p+296; b=a+6;
+  n!=4 ? (pf_box_lfo(p,0,1); pf_box_lfo(p,1,1); p[324]=0.6; p[325]=1;);
   n==1 ? (
     pf_lane_add(p,a,1); pf_lane_add(p,a,2);
     p[11]=1; p[12]=0.31; p[17]=2; p[18]=-0.5;
     p[26]=9; p[27]=0.23;
   ) : n==2 ? (
-    p[1]=1; pf_lane_add(p,a,5); pf_lane_add(p,b,2); pf_lane_add(p,b,3);
+    pf_lane_add(p,a,5); pf_lane_add(p,b,2); pf_lane_add(p,b+6,3);
+    p[1]=2;
     p[11]=1; p[12]=0.35; p[35]=10; p[36]=0.42;
     p[29]=2; p[30]=0.5;
   ) : n==3 ? (
     pf_lane_add(p,a,4); pf_lane_add(p,a,1); pf_lane_add(p,b,5);
     p[11]=1; p[12]=0.24; p[23]=9; p[24]=0.24; p[35]=2; p[36]=0.42;
   );
-  p[0]=2;
+  p[0]=3;
 );
 function pf_box_value(v,src) (
   max(0,min(1,v[0]+src[max(0,min(14,floor(v[1])))]*v[2]));
 );
 function pf_box_tick(p,st,src,size,k,l,r)
 instance(left,right)
-local(i,id,lane,j,q,b,t,a,d,w,f,x,y,z,pos,buf,u,v,al,ar) (
+local(i,id,lane,j,q,b,t,a,d,w,f,x,y,z,pos,buf,u,v,al,ar,links,idx,weight,total,gl,gr,joined) (
   i=0;
   loop(6,
-    q=p+164+i*3;
+    q=p+320+i*3;
     q[0] ? (
       st[i]=pf_lfo_tick(st[i],pf_lfo_step(0.05*400^q[1]));
       src[9+i]=pf_lfo_wave(st[i],q[2]);
     ) : st[i]=src[9+i]=0;
     i+=1;
   );
-  st[6]+=k*(p[2]-st[6]);
-  x=l; y=r; lane=p+152;
-  loop(2,
+  // Each maximal connected run shares one input. Close the run before
+  // starting the next serial stage. Capture all links once per sample.
+  links=p[1]&7; idx=0; lane=p+296;
+  gl=l; gr=r; al=ar=total=0;
+  loop(4,
+    x=gl; y=gr;
     j=0;
     while(j<6 && lane[j]) (
-      id=max(0,min(11,floor(lane[j])-1));
-      q=p+8+id*12; b=st+8+id*20; t=q[1] ? 0 : q[0];
+      id=max(0,min(23,floor(lane[j])-1));
+      q=p+8+id*12; b=st+16+id*20; t=q[1] ? 0 : q[0];
       // Reusing a removed ID starts fresh even for the same FX type.
       t!=b[0] || q[11]!=b[19] ? (
         memset(b,0,20); b[0]=t; b[1]=1; b[19]=q[11];
@@ -101,7 +106,7 @@ local(i,id,lane,j,q,b,t,a,d,w,f,x,y,z,pos,buf,u,v,al,ar) (
           u=pf_svf(b+6,x,z,1.5-1.2*d,0);
           v=pf_svf(b+8,y,z,1.5-1.2*d,0);
         ) : t==2 ? (
-          buf=st+256+id*2*size; pos=b[6];
+          buf=st+512+id*2*size; pos=b[6];
           buf[pos]=x; buf[size+pos]=y;
           b[5]=pf_lfo_tick(b[5],pf_lfo_step(0.05*60^a));
           // Gate stale delay samples until overwritten after a type change.
@@ -124,9 +129,16 @@ local(i,id,lane,j,q,b,t,a,d,w,f,x,y,z,pos,buf,u,v,al,ar) (
       );
       j+=1;
     );
-    lane==p+152 && p[1] ? (al=x; ar=y; x=l; y=r;);
-    lane+=6;
+    joined=links & (1<<idx);
+    st[6+idx]+=k*(p[340+idx]-st[6+idx]);
+    weight=joined || (links & ((1<<idx)>>1)) ? st[6+idx] : 1;
+    al+=x*weight; ar+=y*weight; total+=weight;
+    !joined ? (
+      gl=total>0 ? al/total : 0;
+      gr=total>0 ? ar/total : 0;
+      al=ar=total=0;
+    );
+    lane+=6; idx+=1;
   );
-  left=p[1] ? pf_fade(al,x,st[6]) : x;
-  right=p[1] ? pf_fade(ar,y,st[6]) : y;
+  left=gl; right=gr;
 );
