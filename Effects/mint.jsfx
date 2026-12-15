@@ -50,6 +50,7 @@ slider47:0<0,100,0.1>-Macro 7
 slider48:0<0,100,0.1>-Macro 8
 import math.jsfx-inc
 import osc.jsfx-inc
+import generator.jsfx-inc
 import filter.jsfx-inc
 import env.jsfx-inc
 import lfo.jsfx-inc
@@ -284,7 +285,7 @@ function mint_input(q,i,field,x,y) local(k,hot,j,pick,n) (
   hot ? ui_orange() : ui_color();
   ui_text(x,y,#mint_label,3,1);
 );
-function mint_audio_card(q,x) local(hot,pick,j,x0,y,last) (
+function mint_audio_card(q,x) local(hot,pick,j,x0,y,last,slot,n) (
   hot=ui_hit(x-64,619,128,51);
   hot && ui_click ? (
     gfx_x=(x-60)*ui_s; gfx_y=657*ui_s;
@@ -300,8 +301,37 @@ function mint_audio_card(q,x) local(hot,pick,j,x0,y,last) (
   );
   strcpy(#osc_wave,q[4]==1 ? "Sine" : q[4]==2 ? "Triangle" : q[4]==3 ? "Saw" : "Square");
   ui_text(x,658,#osc_wave,1,1);
-  sprintf(#osc_note,"%+.0f st    %.0f%%",q[5],q[6]);
-  ui_dim(); ui_text(x,681,#osc_note,3,1);
+  hot=ui_hit(x-64,671,128,24);
+  hot && ui_click ? (
+    gfx_x=(x-60)*ui_s; gfx_y=694*ui_s;
+    strcpy(#osc_menu,"Direct input|");
+    strcat(#osc_menu,q[13] ? "Enable mix output" : "Mod only");
+    slot=(q-mods)/68; j=0;
+    loop(slot,
+      mods[j*68]==5 ? (
+        sprintf(#osc_pair,"|Phase from %c|Ring from %c",67+j,67+j);
+        strcat(#osc_menu,#osc_pair);
+      );
+      j+=1;
+    );
+    pick=gfx_showmenu(#osc_menu);
+    pick==1 ? q[11]=q[12]=0 : pick==2 ? q[13]=!q[13] : pick>2 ? (
+      j=0; n=3;
+      loop(slot,
+        mods[j*68]==5 ? (
+          pick==n || pick==n+1 ? (q[11]=j+1; q[12]=pick-n+1;);
+          n+=2;
+        );
+        j+=1;
+      );
+    );
+    pick ? sliderchange(-1);
+    ui_click=0;
+  );
+  q[11] ? sprintf(#osc_note,q[12]==1 ? "Phase %c" : "Ring %c",66+q[11])
+        : strcpy(#osc_note,"Direct");
+  strcat(#osc_note,q[13] ? " / Mod" : " / Mix");
+  hot ? ui_orange() : ui_dim(); ui_text(x,681,#osc_note,3,1);
 );
 function mint_audio_value(cell,x,lo,hi,def,unit) local(hot,delta) (
   hot=ui_hit(x-39,727,78,56);

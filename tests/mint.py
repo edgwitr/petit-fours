@@ -276,7 +276,22 @@ parfait=root/'Examples/MintParfait.RPP'
 if '--demo' in sys.argv:
     parfait.write_text(parfait_demo())
 assert parfait.read_text()==parfait_demo()
-print('31 patches and seven Mint demos verified')
+def pollen_demo():
+    # C feeds D and E but is not mixed directly. F fades the modulator.
+    def slot(*cells):
+        return list(cells)+[0]*(68-len(cells))
+    mods=(slot(5,0,20,0,1,12,0,0,0,48,0,0,0,1)
+          +slot(5,0,0,0,1,0,42,-35,0,0,0,1,1)
+          +slot(5,0,0,0,1,7,46,35,0,0,0,1,2)
+          +slot()+slot()+slot())
+    data=[0]*368+[1,1,1,-1,0,0]+[0]*6+[0]*12+[8,760,14,310]+[0]*8+mods
+    return expression(encode_state(data),rack_only=True).replace('Rack - C x E and H','Pollen - phase and ring')
+
+pollen=root/'Examples/MintPollen.RPP'
+if '--demo' in sys.argv:
+    pollen.write_text(pollen_demo())
+assert pollen.read_text()==pollen_demo()
+print('31 patches and eight Mint demos verified')
 
 
 def read_states(text):
@@ -291,7 +306,7 @@ assert payload[17*10+9] == -100 and payload[220+9*10+9] == 13
 assert payload[404+5*68:404+5*68+4] == [4,20,13,0] and payload[215] == 35
 assert max(payload[404+68+4:404+68+12]) == 1
 
-for example in (demo,motion,rack,petals,mosaic,orchard,parfait):
+for example in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen):
     states=list(read_states(example.read_text()))
     assert len(states)==(3 if example==demo else 2 if example==parfait else 1)
     assert all(len(v)==813 and v[0]==5 for v in states)
@@ -300,7 +315,7 @@ assert wheel[221+2]==6 and wheel[221+10]==13 and wheel[361+1]==1
 if '--check-rack' in sys.argv:
     saved = Path(sys.argv[sys.argv.index('--check-rack')+1])
     original = root/'Examples'/saved.name
-    assert original in (demo,motion,rack,petals,mosaic,orchard,parfait) and not saved.samefile(original)
+    assert original in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen) and not saved.samefile(original)
     expected = list(read_states(original.read_text()))
     assert expected and list(read_states(saved.read_text()))==expected
     print(saved.name, 'rack state verified')

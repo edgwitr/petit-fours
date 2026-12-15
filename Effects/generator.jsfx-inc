@@ -1,0 +1,50 @@
+// Import osc first. One sample of a generator with a mono audio input.
+// Input is post-level, pre-pan. Phase modulation offsets read position only.
+@init
+function pf_generator_tick(buf,wave,step,mode,input_sample)
+local(dt,phase,read_phase,value) (
+  dt=max(0.000001,min(0.45,step));
+  phase=buf[0];
+  read_phase=phase+(mode==1 ? 0.5*input_sample : 0);
+  value=pf_wave(wave,read_phase-floor(read_phase),dt);
+  buf[0]=phase+dt-floor(phase+dt);
+  mode==2 ? value*input_sample : value;
+);
+
+// Audio generators run after all modulation, so their inputs may reference
+// any non-audio slot. One phase, note stamp and three smoothed values per voice.
+function pf_audio_prepare(mods,order,states) local(i,n) (
+  i=n=0;
+  loop(6,
+    mods[i*68]==5 ? (order[n]=i; n+=1;) : memset(states+i*40,0,40);
+    i+=1;
+  );
+  n;
+);
+function pf_audio_mix(count,order,mods,states,src,voice,stamp,hzstep,slew,out)
+local(j,i,q,t,pitch,level,pan,y,source,mode,signal) (
+  // Two stereo sums and six per-sample taps. Never share taps across voices.
+  memset(out,0,8);
+  j=0;
+  loop(count,
+    i=order[j]; q=mods+68*i; t=states+40*i+5*voice;
+    pitch=q[5]+q[8]*src[max(0,min(22,q[1]))];
+    level=max(0,min(1,(q[6]+q[9]*src[max(0,min(22,q[2]))])*0.01));
+    pan=max(-1,min(1,(q[7]+q[10]*src[max(0,min(22,q[3]))])*0.01));
+    t[1]!=stamp ? (
+      t[0]=0; t[1]=stamp; t[2]=pitch; t[3]=level; t[4]=pan;
+    );
+    t[2]+=slew*(pitch-t[2]); t[3]+=slew*(level-t[3]); t[4]+=slew*(pan-t[4]);
+    source=floor(q[11])-1;
+    mode=0; signal=0;
+    source>=0 && source<i ? (
+      mods[source*68]==5 ? (mode=q[12]; signal=out[2+source];);
+    );
+    y=pf_generator_tick(t,q[4],hzstep*2^(t[2]/12),mode,signal)*t[3];
+    out[2+i]=y;
+    !q[13] ? (
+      out[0]+=y*sqrt(1-t[4]); out[1]+=y*sqrt(1+t[4]);
+    );
+    j+=1;
+  );
+);
