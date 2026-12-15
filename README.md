@@ -4,7 +4,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール全34種。共�
 
 | 入口 | 内容 |
 | --- | --- |
-| [Studio](Actions/README.md#studio) | 音源とエフェクトを選び、トラックの FX チェーンを操作する統合パネル |
+| [Studio](Actions/README.md#studio) | 音源や FX を単体で追加し、[Lanes](Actions/README.md#lanes) で直列・並列ラックを組める統合パネル |
 | [Themes](Themes/README.md) | REAPER 7 本体の Chocolat と Whipped Cream |
 | [Actions](Actions/README.md) | Flavours による 6 色のトラック配色 |
 | [Effects](Effects/README.md) | JSFX の共通ライブラリと実装例 |

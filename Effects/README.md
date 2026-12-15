@@ -118,3 +118,11 @@ REAPER の新しいタブで開く。REAPER の Effects/petit-fours に導入し
 テスト用 JSFX が入力座標とボタン状態、メニューの返り値を再現する。
 OS のポインター座標や実際のポップアップは別途、通常版で確認する。
 検証タブを閉じてから `python3 tests/mint_gui.py --clean` でテスト用 JSFX を取り除く。
+
+## Studio への登録
+
+各 JSFX の 2 行目に表示順、キー、役割、変調端子名、短い説明を書く。
+たとえば Press は `// Studio 16 c fx ratio mix | Compressor`。
+端子名はスライダー名に対応し、役割が `fx` のものは Lanes でも選べる。
+リポジトリのルートで `python3 tools/catalog.py` を実行して Studio 内の一覧を更新し、
+`python3 tools/catalog.py --check` で同期を確認する。REAPER での実行に Python は不要。

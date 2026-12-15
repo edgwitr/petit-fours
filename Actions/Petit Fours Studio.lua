@@ -114,9 +114,13 @@ end
 local function plan(graph)
   local index,used,links={},{},{}
   assert(#graph.nodes>0,"Empty rack")
+  local split=false
   for i,n in ipairs(graph.nodes) do
     assert(type(n.id)=="string" and n.id~="" and not index[n.id],"Invalid node ID")
     assert(ports[n.kind],"Unknown module")
+    if n.kind=="flake" then split=true end
+    if n.laneB then assert(split and roles[n.kind]=="fx","Invalid lane B") end
+    if n.kind=="fold" or n.kind=="batter" then split=false end
     index[n.id]=i
     used[n.id]={}
   end
@@ -153,6 +157,48 @@ end
 local function portName(map,index)
   for name,id in pairs(map or {}) do if id==index then return name end end
 end
+-- Compile the two lists into the same nodes used by saved and factory racks.
+-- A parallel pair owns 3/4 between Flake and Fold. Empty lanes pass dry audio.
+local function compileLanes(lanes,parallel)
+  local graph={name=parallel and "Parallel" or "Serial",nodes={},links={}}
+  local function append(kind,b)
+    local n=node(tostring(#graph.nodes+1),kind)
+    n.laneB=b
+    graph.nodes[#graph.nodes+1]=n
+    return n
+  end
+  append("glaze")
+  if parallel then append("flake") end
+  for index,list in ipairs(lanes) do
+    for _,kind in ipairs(list) do
+      assert(roles[kind]=="fx","Stereo effects only")
+      append(kind,parallel and index==2)
+    end
+  end
+  if parallel then append("fold").values={0.5} end
+  return graph
+end
+local function onLaneB(t,i)
+  if not r.TrackFX_GetPinMappings then return false end
+  local onB
+  for side=0,1 do
+    for pin=0,1 do
+      local low,high=r.TrackFX_GetPinMappings(t,i,side,pin)
+      if onB==nil then onB=low==4 end
+      assert(high==0 and low==(onB and 4 or 1)*2^pin,"Unsupported pin routing")
+    end
+  end
+  return onB
+end
+local function routeB(t,i)
+  for side=0,1 do
+    for pin=0,1 do
+      assert(r.TrackFX_SetPinMappings(t,i,side,pin,4*2^pin,0),"Cannot route lane B")
+    end
+  end
+  assert(onLaneB(t,i),"Lane B mapping failed")
+end
+
 local function capture(t,focus)
   local start=focus
   local sourceIndex
@@ -168,7 +214,8 @@ local function capture(t,focus)
     local kind=kindAt(t,i)
     if i>start and kind=="glaze" then break end
     assert(controls[kind],"Unsupported FX at "..(i+1)..". Nothing saved")
-    local fields={kind,r.TrackFX_GetEnabled(t,i) and "1" or "0"}
+    local laneB=roles[kind]=="fx" and onLaneB(t,i)
+    local fields={kind..(laneB and "@B" or ""),r.TrackFX_GetEnabled(t,i) and "1" or "0"}
     for p=0,controls[kind]-1 do
       local function read(key)
         local ok,v=r.TrackFX_GetNamedConfigParm(t,i,"param."..p.."."..key)
@@ -195,10 +242,13 @@ end
 local function decode(data)
   local graph={name="User",nodes={},links={}}
   for line in data:gmatch("[^;]+") do
-    local kind,on,values=line:match("^(%w+),([01]),(.+)$")
+    local tag,on,values=line:match("^([^,]+),([01]),(.+)$")
+    local kind=tag:match("^(%w+)@B$") or tag
+    local laneB=kind~=tag
     local id=tostring(#graph.nodes+1)
     assert(controls[kind] and (id=="1" and ports[kind].out or id~="1" and kind~="glaze"),"Invalid rack module")
     local n=node(id,kind)
+    n.laneB=laneB
     n.enabled,n.values=on=="1",{}
     for field in values:gmatch("[^,]+") do
       local raw,source,output,scale=field:match("^([^:]+):(%d*)(%a+):([^:]+)$")
@@ -246,6 +296,13 @@ local function addRack(t,recipe)
   local valid,links=pcall(plan,recipe)
   if not valid then message(links); return end
   local start=r.TrackFX_GetCount(t)
+  local channels=r.GetMediaTrackInfo_Value(t,"I_NCHAN")
+  for _,n in ipairs(recipe.nodes) do
+    if roles[n.kind]=="bus" and channels>2 then
+      message("Use a stereo track. Channels 3/4 may already be in use.")
+      return
+    end
+  end
   local function build()
     for _,n in ipairs(recipe.nodes) do
       local i=ids[n.kind]
@@ -254,11 +311,12 @@ local function addRack(t,recipe)
         error("Missing "..catalog[i][1],0)
       end
       ensureChannels(t,n.kind)
+      if n.laneB then routeB(t,fx) end
       if n.values then
         for p,value in ipairs(n.values) do
           assert(r.TrackFX_SetParamNormalized(t,fx,p-1,value),"Cannot restore control")
         end
-        r.TrackFX_SetEnabled(t,fx,n.enabled)
+        if n.enabled~=nil then r.TrackFX_SetEnabled(t,fx,n.enabled) end
       end
     end
     for _,route in ipairs(links) do
@@ -278,6 +336,9 @@ local function addRack(t,recipe)
     local ok,err=pcall(build)
     if not ok then
       for i=r.TrackFX_GetCount(t)-1,start,-1 do r.TrackFX_Delete(t,i) end
+      if channels==2 and r.GetMediaTrackInfo_Value(t,"I_NCHAN")==4 then
+        r.SetMediaTrackInfo_Value(t,"I_NCHAN",channels)
+      end
       error(err,0)
     end
     return start
@@ -439,6 +500,65 @@ local function linkList(t,key,click,w,h)
   label(18,h-48,string.format("%d / %d     J K   Select     A   Cycle source     - +   Depth     X   Unlink",math.min(cursor,#rows),#rows),3,4)
   if r.time_precise()<untilTime then label(18,h-26,status,3,6,w-32) end
 end
+local designing,parallel=false,true
+local lanes={{"sift","ripple"},{"mousse"}}
+local function laneEditor(t,key,click,w,h)
+  local function button(x,y,width,title,active)
+    local hover=hit(x,y,width,34)
+    box(x,y,width,34,hover and 7 or 2)
+    label(x+10,y+7,title,1,active and 5 or 3,width-16)
+    return hover and click
+  end
+  if button(18,119,100,"Serial",not parallel) then parallel=false end
+  if button(124,119,120,"Parallel",parallel) then parallel=true end
+  if button(w-131,119,112,"Clear",false) then lanes={{},{}} end
+  local width=math.floor((w-48)/2)
+  local choices,kinds={},{}
+  for _,item in ipairs(catalog) do
+    if roles[item[3]]=="fx" then
+      choices[#choices+1]=item[1].."   /   "..item[2]
+      kinds[#kinds+1]=item[3]
+    end
+  end
+  for lane,list in ipairs(lanes) do
+    local x=18+(lane-1)*(width+12)
+    label(x,177,lane==1 and "LANE A" or "LANE B",2,lane==1 and 5 or 6)
+    label(x+105,183,parallel and (lane==1 and "1 / 2" or "3 / 4") or (lane==1 and "First" or "After A"),3,4)
+    for j,kind in ipairs(list) do
+      local y=218+(j-1)*47
+      if button(x,y,width,("%02d    %s     /     %s"):format(j,catalog[ids[kind]][1],catalog[ids[kind]][2]),false) then
+        g.x,g.y=x,y+34
+        local cmd=g.showmenu("Move up|Move down|Send to other lane|Remove")
+        if cmd==1 and j>1 then list[j],list[j-1]=list[j-1],kind
+        elseif cmd==2 and j<#list then list[j],list[j+1]=list[j+1],kind
+        elseif cmd==3 and #lanes[3-lane]<6 then
+          table.insert(lanes[3-lane],table.remove(list,j))
+        elseif cmd==4 then table.remove(list,j) end
+        return
+      end
+    end
+    local y=218+#list*47
+    if #list<6 and button(x,y,width,"+ Add effect",true) then
+      g.x,g.y=x,y+34
+      local kind=kinds[g.showmenu(table.concat(choices,"|"))]
+      if kind then list[#list+1]=kind end
+      return
+    end
+  end
+  label(18,h-133,parallel and "Glaze   /   Flake splits A + B   /   Fold blends both lanes at 50%" or
+    "Glaze   /   Lane A   /   Lane B",1,3,w-36)
+  label(18,h-104,"Click a row to reorder, switch lanes or remove. Empty lanes pass dry audio.",3,4,w-36)
+  if button(18,h-75,142,"Back    Tab",false) then designing=false end
+  if button(w-221,h-75,203,"Insert rack    Enter",true) or key==13 then
+    if #lanes[1]+#lanes[2]==0 then message("Add at least one effect")
+    else
+      local ix=addRack(t,compileLanes(lanes,parallel))
+      if ix then designing=false; focus,first=ix,ix end
+    end
+  end
+  if r.time_precise()<untilTime then label(18,h-30,status,3,6,w-36) end
+end
+
 local function frame()
   local key=g.getchar()
   if key<0 or key==27 then return end
@@ -470,7 +590,12 @@ local function frame()
   hot=hit(269,11,148,33)
   box(269,11,148,33,hot and 7 or 2)
   label(282,19,editing and "Back to Studio   L" or "Mod links   L",3,5)
-  if key==108 or hot and click then editing=not editing end
+  if key==108 or hot and click then editing=not editing; designing=false end
+  if t and not editing and (key==9 or click and hit(151,106,122,30) and not designing) then designing=not designing end
+  if designing and t then
+    laneEditor(t,key,click,w,h)
+    g.update(); r.defer(frame); return
+  end
   if editing and t then
     linkList(t,key,click,w,h)
     g.update(); r.defer(frame); return
@@ -479,6 +604,7 @@ local function frame()
   local cw=math.floor((split-26)/2)
   local rh=math.floor((h-197)/math.ceil(#catalog/2))
   label(19,117,"INSTRUMENTS",3,4)
+  label(155,117,"+ Lanes   Tab",3,5)
   label(19,143+2*rh,"EFFECTS & MODULES",3,4)
   local rack
   hot=hit(w-116,106,98,30)
@@ -553,4 +679,4 @@ g.setfont(1,"Arial",17)
 g.setfont(2,"Arial",23,98)
 g.setfont(3,"Arial",13)
 frame()
-return plan,racks,ports,catalog,controls
+return plan,racks,ports,catalog,controls,compileLanes

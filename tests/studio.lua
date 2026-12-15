@@ -25,7 +25,7 @@ reaper={
   TrackFX_GetEnabled=function(t,i) return t[i+1].on end,
   TrackFX_SetEnabled=function(t,i,on) t[i+1].on=on end
 }
-local plan,racks,ports,catalog,controls=dofile("Actions/Petit Fours Studio.lua")
+local plan,racks,ports,catalog,controls,compileLanes=dofile("Actions/Petit Fours Studio.lua")
 local function tick(k)
   key=k and k:byte() or 0
   frame()
@@ -319,3 +319,50 @@ for _,pair in ipairs({{"[",4},{"]",9}}) do
   assert(links["1.param.0.plink.param"]==tostring(pair[2]))
 end
 print("Follower and MSEG ports OK")
+
+local function pins(t,i,side,pin,low,high)
+  local slot=side*2+pin+1
+  local fx=t[i+1]
+  fx.maps=fx.maps or {1,2,1,2}
+  if low then fx.maps[slot]=low; return true end
+  return fx.maps[slot],0
+end
+reaper.TrackFX_GetPinMappings=pins
+reaper.TrackFX_SetPinMappings=pins
+local graph2=compileLanes({{"sift","ripple"},{"mousse"}},false)
+assert(#graph2.nodes==4 and not graph2.nodes[4].laneB)
+graph2.nodes[4].laneB=true
+assert(not pcall(plan,graph2))
+assert(not pcall(compileLanes,{{"bloom"},{}},true))
+chain,links,channels={},{},2
+local function enter() tick(string.char(13)) end
+tick("\t"); enter()
+assert(channels==4 and #chain==6 and chain[6][0]==0.5)
+assert(table.concat(chain[5].maps,",")=="4,8,4,8")
+choice=7; tick("u")
+assert(storage.rack3 and storage.rack3:find("mousse@B"))
+chain,links,channels={},{},2
+choice=3; tick("u")
+assert(channels==4 and #chain==6 and chain[5].maps[2]==8)
+tick("\t"); enter()
+assert(#chain==6 and channels==4)
+chain,links,channels={},{},2
+reaper.TrackFX_SetPinMappings=function() return false end
+enter()
+assert(#chain==0 and channels==2)
+local function press(x,y)
+  gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=x,y,1
+  tick(); gfx.mouse_cap=0; tick()
+end
+press(45,134); enter()
+assert(#chain==4 and channels==2)
+print("Lane routing, recall, channel protection and rollback OK")
+chain,links,channels={},{},2
+tick("\t")
+choice=2; press(35,230) -- move Sift below Ripple
+choice=3; press(35,230) -- move Ripple to B after Mousse
+choice=4; press(425,230) -- remove Mousse
+choice=1; press(35,275) -- add first effect after Sift
+enter()
+assert(#chain==4 and chain[2].name:find("sift") and chain[3].name:find("crumb") and chain[4].name:find("ripple"))
+print("Lane editing OK")
