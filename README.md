@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール全35種。共通パネルと Init を除く141種類の FACTORY プリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール全35種。共通パネルと Init を除く147種類の FACTORY プリセットを収録。
 
 | 入口 | 内容 |
 | --- | --- |
@@ -336,7 +336,7 @@ FX ブラウザを更新し、Petit Fours で検索する。
 | Ripple | Silk Doubler, Sea Glass, Worn Cassette, Deep Water |
 | Caramel | Silk Bus, Warm Keys, Bass Ember, Drum Edge |
 | Popcorn | Slapback, Triplet Run, Dotted Tape, Wide Quarter, Half Note Mist |
-| Sprout | Glass, Reed, Root, Cloud Choir, Porcelain, Rubber Bass, Neon Lead, Reverse Bloom, Pistachio Tide, Sugar Pulse, Mint Sprig, Slow Blossom |
+| Sprout | Glass, Reed, Root, Cloud Choir, Porcelain, Rubber Bass, Neon Lead, Reverse Bloom, Pistachio Tide, Sugar Pulse, Mint Sprig, Slow Blossom, Candy Rush, Fizzy Keys, Berry Wobble, Sugar Shards, Acid Peel, Prism Stack |
 | Pinch | Soft Trim, Half Level, Headroom, Quiet Check |
 | Spatula | Mono Check, Side Check, Wide Glass, Narrow Bass, Swap LR |
 
@@ -408,6 +408,19 @@ Motion の Amount を 70% ほどに上げてボタンを切り替える。Rate �
 | Sway | フィルターが開閉する | Pistachio Tide |
 | Pulse | 音量が下がると同時に高域がやわらぐ | Sugar Pulse |
 | Drift | 各音の 2 波がそれぞれ違う目標音程へ滑らかに揺れる | Cloud Choir |
+
+[CandyRush.RPP](Examples/CandyRush.RPP) は 128 BPM、15 秒の比較デモ。
+前半は Sprout 単体、7.5 秒から同じ 4 小節を Assort のフィルターとコーラスに通す。
+1〜4 と 5〜8 のトラックは同じ順で並ぶ。ベースは低域の芯を残すため Assort の Mix を 32% に抑えた。
+
+| FACTORY | 弾き方 |
+| --- | --- |
+| Candy Rush | 高音域でメロディーを弾く。Spread を下げると輪郭が締まる |
+| Fizzy Keys | 和音を伸ばす。Pulse の Rate を 1 拍から半拍にすると刻みが倍になる |
+| Berry Wobble | 低音を伸ばす。Sway の Rate を半拍から 1 拍にするとゆったりうねる |
+| Sugar Shards | 高い音を短く刻んで三角波のアタックを聴く |
+| Acid Peel | 短いベースフレーズを反復しながら Cutoff を上げる |
+| Prism Stack | 和音を長く伸ばし、Drift の Amount で揺れを調整する |
 
 中央の線は動きの模式図。Drift の Rate は次のランダムな目標へ向かう時間の目安。
 [SproutSprig.RPP](Examples/SproutSprig.RPP) は同じ和音を 2 回再生する。Mint Sprig の短い立ち上がりと、
