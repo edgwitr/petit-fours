@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール全30種。共通パネルと Init を除く129種類の FACTORY プリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール全34種。共通パネルと Init を除く138種類の FACTORY プリセットを収録。
 
 | 入口 | 内容 |
 | --- | --- |
@@ -30,6 +30,30 @@ B と C の右端で直前の枠からの入力を選ぶ。Off の枠は飛び�
 - Table では FM と Scan が使える。Scan は Position に直前の信号の半分を加える。
 - Borage では A の Level を下げると B の FM が浅くなる。B の Level は C の Scan の深さも変える。
 - 出力は左右同一。ピークは ±0.9 に制限するため、強く重ねる場合は Level を下げる。
+
+### Lilac で変調と並列処理を試す
+
+[Lilac.RPP](Examples/Lilac.RPP) の上部で Modulation + FX を開く。
+A の LFO は Table の Position、B の Hold は Level、C の Envelope は Level を動かす。
+各行の左で変調元、中央で変調先を選び、右の Depth を左右にドラッグする。
+Tune の最大変化は上下 1 オクターブ。Position は Table 専用。
+Rate は LFO と Hold、Macro は Macro を選んだ行で共有する。
+Blend は左端が歪み、右端が単発ディレイ。Wet はこの並列処理と原音のバランス。
+
+Generators に戻り、花を押すと移動、下の枠への上書きコピー、クリアができる。
+変調設定も一緒に移る。音声変調の入力は移動後の直前の枠になる。
+
+## 録った音を弾く
+
+[Prism.RPP](Examples/Prism.RPP) は前半が Slice、後半が Dusting。同じ短い弦の音を内蔵している。
+Slice は Position から一度だけ再生し、Dusting は Position 付近を 2 粒ずつ重ねる。
+Grain は 1 粒の長さ、Root は録音した音の基準 MIDI 番号。両方とも 8 声。
+
+自分の音を使う場合は音源の後段に追加し、再生中に Capture を押す。
+現在のサンプルを置き換えるので、残したい場合は先にプロジェクトを別名保存する。
+Stop または最長 4 秒（上限 768000 サンプル）で録音が終わる。
+録音中は原音を通し、終了後は新しい MIDI ノートで録音を鳴らす。
+録音はモノラルで REAPER プロジェクトに保存する。Factory はノブだけを変更する。
 
 ## Marble で波形を動かす
 
@@ -252,7 +276,11 @@ FX ブラウザを更新し、Petit Fours で検索する。
 
 | FX | プリセット |
 | --- | --- |
-| Bloom | Viola, Rose, Pansy, Borage |
+| Bloom | Viola, Rose, Pansy, Borage, Lilac |
+| Syrup | Snap, Silk |
+| Peel | Double, Swell |
+| Slice | Low, Skip |
+| Dusting | Cloud, Frost |
 | Souffle | Puff, Rise |
 | Sprinkle | Scatter, Sample |
 | Wafer | Ramp, Gate |

@@ -22,7 +22,9 @@ local catalog = {
   {"Scale","Math","scale",","},
   {"Bloom","Modular synth","bloom","."},
   {"Syrup","Follower","syrup","["},
-  {"Peel","MIDI MSEG","peel","]"}
+  {"Peel","MIDI MSEG","peel","]"},
+  {"Slice","SAMPLER","slice","/"},
+  {"Dusting","GRANULAR","dusting",";"}
 }
 local names={}
 for i,item in ipairs(catalog) do
@@ -92,6 +94,8 @@ end
 -- Logical ports are stable across layout edits. Only the host adapter uses
 -- zero-based FX/slider numbers. Audio follows node order in this first version.
 local ports={
+  dusting={input={position=0,level=2}},
+  slice={input={position=0,level=2}},
   syrup={out={Out=4}},
   peel={out={Out=9}},
   bloom={input={cutoff=22,level=23,macro=34,drive=35,blend=37,wet=38}},
@@ -156,7 +160,9 @@ local ids={}
 for i,item in ipairs(catalog) do ids[item[3]]=i end
 -- Save only the sound controls. Theme and host bypass/wet pseudo-parameters
 -- are not sliders in the rack schema.
-local controls={syrup=3,peel=8,
+local controls={dusting=4,
+  slice=3,
+  syrup=3,peel=8,
   souffle=4,sprinkle=3,wafer=9,icing=33,scale=3,
   ribbon=1,flake=1,batter=2,fold=1,
   marble=7,sugar=7,dust=7,whisk=4,glaze=4,sift=4,ripple=3,mousse=4,press=6,caramel=5,

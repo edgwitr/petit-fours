@@ -35,7 +35,7 @@ for name in ('bloom','icing','wafer'):
         return set(re.findall(r'\b(\w+)\s*[+*/-]?=(?!=)',code))
     shared=writes(dsp.split('@block')[-1])&writes(gui)
     assert not shared,(name,shared)
-for name in ('bloom','icing','wafer','souffle','sprinkle','scale','ribbon','flake','batter','fold'):
+for name in ('syrup','peel','slice','dusting','bloom','icing','wafer','souffle','sprinkle','scale','ribbon','flake','batter','fold'):
     source=(fx/(name+'.jsfx')).read_text()
     defaults=re.findall(r'^slider\d+:([^<]+)<',source.split('>-Theme')[0],re.M)[:-1]
     for preset,body in re.findall(r'ui_entry\("([^"]+)"\);(.*?)ui_end_entry',source,re.S):

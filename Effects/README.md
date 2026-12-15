@@ -14,6 +14,8 @@
 | voice → midi | 1 音源につき 1 プール。下記のメモリ配置を共用する |
 | env / lfo / pattern → rack | C〜H の固定 ID、周期計算、位相、関連接続の解除。使用中の LFO だけを毎サンプル進める |
 | mod / matrix | 個別の深さの平滑化と、複数ルートの加算。matrix は順に変調元番号、変調先番号、深さ (%) を読む |
+| contour | pf_follow で振幅を平滑化し、pf_segments は時間と到達値の組を線形補間する |
+| env / voice / midi / panel → capture | Slice と Dusting の共通録音、補間、8 声の再生、保存。MIDI キュー直後に 768002 セルを確保する |
 | route | 線形ミックス、クロスフェード、3/4 への複製 |
 | delay | 書き込み位置とバッファを指定して小数サンプルの遅延を補間。Popcorn と Ripple を参照 |
 | saturation | 3 種のカーブと 2 倍オーバーサンプリング。左右別インスタンスと各 192 スロット、遅延補正 16 サンプル |
