@@ -43,7 +43,7 @@ function ui_begin(width,height,title,subtitle,r,g,b,lr,lg,lb,theme_id) local(hot
   ui_right=mouse_cap&2;
   ui_prev=ui_down;
   !ui_down && ui_active ? (
-    slider_automate(2^(ui_active-1),1);
+    ui_active<0 ? sliderchange(-1) : slider_automate(2^(ui_active-1),1);
     ui_active=0;
   );
   // The last slider stores appearance separately from the factory bank.
@@ -98,15 +98,20 @@ function ui_choice(id,value,def,x,y,w,label) local(hot,selected) (
   selected ? ui_pair(1.0,0.99608,0.99216,0.035,0.055,0.08) : ui_ink();
   ui_text(x+(w-2)/2,y+15,label,3,1);
 );
+// Negative knob IDs address serialized module cells, never host parameters.
+function ui_dial_value(id) (id<0 ? 0[-id] : slider(id););
+function ui_dial_write(id,v,finish) (
+  id<0 ? (0[-id]=v; finish ? sliderchange(-1);) : ui_write(id,v,finish);
+);
 function ui_knob(id,x,y,label,fmt,lo,hi,tick,def,lg)
 local(v,n,hot,delta,angle,k,a,px,py,q) (
   hot=ui_hit(x-43,y-49,86,104);
-  hot && ui_reset ? ui_write(id,def,1);
-  v=slider(id);
+  hot && ui_reset ? ui_dial_write(id,def,1);
+  v=ui_dial_value(id);
   n=lg ? log(v/lo)/log(hi/lo) : (v-lo)/(hi-lo);
   hot && ui_click ? (
     ui_double(id,-1) ? (
-      ui_write(id,def,1);
+      ui_dial_write(id,def,1);
       v=def;
       n=lg ? log(def/lo)/log(hi/lo) : (def-lo)/(hi-lo);
     ) : (ui_active=id; ui_drag=n; ui_last=mouse_y;);
@@ -119,7 +124,7 @@ local(v,n,hot,delta,angle,k,a,px,py,q) (
       ui_drag=min(1,max(0,ui_drag+delta));
       q=lg ? lo*(hi/lo)^ui_drag : lo+(hi-lo)*ui_drag;
       v=min(hi,max(lo,lo+tick*floor((q-lo)/tick+0.5)));
-      v!=slider(id) ? ui_write(id,v,0);
+      v!=ui_dial_value(id) ? ui_dial_write(id,v,0);
       n=lg ? log(v/lo)/log(hi/lo) : (v-lo)/(hi-lo);
     );
   );

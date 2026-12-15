@@ -24,7 +24,7 @@ assert [k for k,n in layout[:7]] == ['grid','via','shapes','rates','synced','env
 assert sum(int(n) for k,n in layout[:7]) == 812 and layout[7]==('patch','344')
 assert 512+32768*4+512+48*(11520+4)+sum(int(n) for k,n in layout) <= 8388608
 assert s.count('file_mem(0,pf_midi_end(),812)') == 2
-assert 'fmt_version==5' in s and 'file_mem(0,pf_midi_end(),812)!=812' in s
+assert 'fmt_version==6' in s and 'file_mem(0,pf_midi_end(),812)!=812' in s
 patches = {}
 maps = {}
 def performance(name, body, values):
@@ -51,11 +51,17 @@ def performance(name, body, values):
     return grid
 
 def serialized(name):
-    return encode_state(maps[name])
+    vals=patches[name]
+    order=[i for i,j in [(1,0),(2,6),(3,26)] if float(vals[j])]+[4]
+    return encode_state(maps[name],order=[] if name=='Init' else order)
 
-def encode_state(grid,fx_patch=()):
+def encode_state(grid,fx_patch=(),order=(1,2,4)):
     assert len(grid)<=812
-    values=[5]+grid+[0]*(812-len(grid))+list(fx_patch)
+    lane=list(order)+[0]*(184-len(order))
+    for i in order:
+        lane[16+8*(i-1):16+8*i]=[[1,3,0,50,0,1,9,1],[2,20,0,0,0,0,0,1],
+                                  [3,2400,18,0,0,0,0,1],[4,0,0,0,0,0,0,1]][max(0,i-2)]
+    values=[6]+grid+[0]*(812-len(grid))+list(fx_patch or [3]+[0]*339+[1]*4)+lane
     payload = struct.pack(f'<{len(values)}f',*values)
     lines = textwrap.wrap(base64.b64encode(payload).decode(),128)
     return '      <JS_SER\n'+''.join('        '+x+'\n' for x in lines)+'      >'
@@ -217,7 +223,7 @@ def orchard_demo():
             +slot(3,0,0,64,*(math.sin(i*math.pi/32) for i in range(64)))
             +slot()+slot(5,0,13,0,1,-12,22,0,12,45,50)+slot())
     data = [0]*368+[1,.5,4,-1,1,0]+[0,1,1,0,0,0]+[0]*12+[130,500,74,350]+[0]*8+mods
-    return expression(encode_state(data),rack_only=True).replace('Rack - C x E and H','Orchard - Macro 5 sub')
+    return expression(encode_state(data,order=(5,4)),rack_only=True).replace('Rack - C x E and H','Orchard - Macro 5 sub')
 
 orchard=root/'Examples/CharlotteOrchard.RPP'
 check_demo(orchard,orchard_demo())
@@ -267,7 +273,7 @@ def pollen_demo():
           +slot(5,0,0,0,1,7,46,35,0,0,0,1,2)
           +slot()+slot()+slot())
     data=[0]*368+[1,1,1,-1,0,0]+[0]*6+[0]*12+[8,760,14,310]+[0]*8+mods
-    return expression(encode_state(data),rack_only=True).replace('Rack - C x E and H','Pollen - phase and ring')
+    return expression(encode_state(data,order=(5,4)),rack_only=True).replace('Rack - C x E and H','Pollen - phase and ring')
 
 pollen=root/'Examples/CharlottePollen.RPP'
 check_demo(pollen,pollen_demo())
@@ -291,13 +297,14 @@ for example in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen):
     states=list(read_states(example.read_text()))
     assert len(states)==(3 if example==demo else 2 if example==parfait else 1)
     for i,v in enumerate(states):
-        assert v[0]==5
+        assert v[0]==6 and len(v)==1341
         if example==parfait and i==0:
-            fx=v[813:]
+            fx=v[813:1157]
             assert len(fx)==344 and fx[0]==3 and fx[296]==1
             assert v[81]==42 and fx[8]==2 and fx[17]==1 and abs(fx[18]-0.62)<1e-6
         else:
-            assert len(v)==813
+            assert v[813]==3
+        assert v[1157] in (1,3,5)
 wheel,=read_states(motion.read_text())
 assert wheel[221+2]==6 and wheel[221+10]==13 and wheel[361+1]==1
 if '--check-rack' in sys.argv:
@@ -305,9 +312,6 @@ if '--check-rack' in sys.argv:
     original = root/'Examples'/saved.name
     assert original in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen) and not saved.samefile(original)
     expected = list(read_states(original.read_text()))
-    for state in expected:
-        if len(state)==813:
-            state.extend([3]+[0]*339+[1]*4)
     assert expected and list(read_states(saved.read_text()))==expected
     print(saved.name, 'rack state verified')
 
@@ -372,6 +376,9 @@ if '--check-wav' in sys.argv:
                            for i in range(width-2,len(data),width*16))
             left=peak(audio)
             right=peak(audio[width:])
+            if name=="Init":
+                assert left==right==0
+                continue
             assert min(left,right)>20 and max(left,right)<32767,(name,left,right)
             assert peak(audio[-rate*width//4:])<8,name
             print(name,left,right)

@@ -22,6 +22,7 @@ def click(x,y,test='',menu=0,button=1,dy=0):
         frames.append((x,y+dy,button,0,''))
     frames.append((x,y+dy,0,0,test))
 
+click(85,170,'lane[gen_sel]==4')
 click(164,575,'ui_page==1')
 click(261,575,'ui_page==2')
 click(357,575,'ui_page==3')
@@ -30,7 +31,7 @@ click(209,681,'rates[1]==2',dy=-40)
 click(273,681,'synced[1]==1')
 click(234,659,'shapes[3]==4',menu=5)
 click(448,575,'ui_arm')
-click(622,146,'grid[170]==25 && !ui_arm && slider13==2400')
+click(480,160,'grid[170]==25 && !ui_arm && slider13==2400')
 click(63,734,'grid[170]==45',dy=-20)
 click(63,778,'via[90]==19',menu=20) # C, D, E
 click(276,606,'rates[1]==2 && grid[170]==45',menu=2)
@@ -40,12 +41,12 @@ click(209,681,'rates[1]==4',dy=-80)
 click(209,681)
 click(209,681,'rates[1]==1')
 click(448,575,'ui_arm')
-click(727,146,'grid[171]==25')
+click(610,160,'grid[171]==25')
 click(149,734,'!grid[171]',button=2)
 click(420,606,'!rates[2] && !grid[160] && !via[80] && grid[216]==45 && grid[217]==-45',menu=1)
 click(234,630,'ui_selected==17')
 click(448,575,'ui_arm')
-click(727,146,'grid[171]==25 && rates[1]==1')
+click(610,160,'grid[171]==25 && rates[1]==1')
 click(149,778,'via[91]==13',menu=6)
 click(273,681,'synced[1]==1')
 click(209,681,'rates[1]==2',dy=-40)
@@ -60,13 +61,13 @@ click(330,681)
 click(330,681,'env_params[8]==100')
 click(426,681,'env_params[11]==450',button=2)
 click(448,575,'ui_arm')
-click(622,146,'grid[180]==25 && slider13==2400')
+click(480,160,'grid[180]==25 && slider13==2400')
 click(234,630,'ui_selected==17')
 click(149,778,'via[91]==19',menu=20)
 click(420,606,'!rates[2] && !grid[171] && !via[91] && !env_params[8]',menu=1)
 click(378,682,'rates[2]==-1 && !grid[180]')
 click(448,575,'ui_arm')
-click(622,146,'grid[180]==25')
+click(480,160,'grid[180]==25')
 click(330,681,'env_params[8]==400',dy=-50)
 
 # Keep C/D/E, fill F and G, replace H, then exercise a processor chain.
@@ -89,7 +90,7 @@ click(666,657,'mods[275]==5',menu=6)
 click(666,682,'mods[274]==19',menu=20)
 click(810,658,'mods[341]==21',menu=22)
 click(448,575,'ui_arm')
-click(622,146,'grid[210]==25')
+click(480,160,'grid[210]==25')
 click(90,606,'rates[0]==1',menu=2)
 click(132,606,'!rates[0]',menu=1)
 click(90,630,'mods[0]==3',menu=3)
@@ -128,6 +129,23 @@ click(795,560,'slider48>40',dy=-80)
 click(510,662,'slider49<80',dy=58)
 click(100,635,'!patch[8] && !patch[302] && slider48>40',menu=4)
 click(95,745,'!patch[2] && ui_page==3')
+
+click(450,25,menu=1)
+click(130,181,'lane[0]==1 && !lane[1] && slider1==3')
+click(238,72,'lane[1]==4',menu=3)
+click(238,72,'lane[2]==2',menu=1)
+click(210,170,'lane[1]==2 && lane[2]==4')
+click(245,135,'lane[1]==4 && lane[2]==2')
+click(238,72,'lane[3]==6',menu=1)
+click(518,70,'lane[57]==1',menu=2)
+click(380,160,'lane[58]>0',dy=-30)
+click(380,160,'!lane[58]',button=2)
+click(238,72,'lane[4]==3',menu=2)
+click(289,236,'!lane[4] && lane[3]==6')
+click(450,25,menu=2)
+click(80,169,'lane[0]==1 && lane[1]==2 && lane[2]==4 && grid[80]==56')
+click(450,25,menu=1)
+click(80,220,'!lane[0]')
 
 src = (fx/'charlotte.jsfx').read_text().replace('desc:Petit Fours - Charlotte','desc:Charlotte GUI check')
 src = src.replace('import assort-panel.jsfx-inc','').replace('@init',(fx/'assort-panel.jsfx-inc').read_text()+'\n',1)
@@ -225,12 +243,38 @@ qa_frame==7 ? (
   abs(1152600[40]-0.0625)<0.00001 ? qa_pass+=1 : strcat(#qa_fail," Sync");
 );
 """)
+# Exercise actual stereo signal flow and stable identities outside live memory.
+end.append("""
+qa_frame==8 ? (
+  memset(1200000,0,4000);
+  qa_lane=1200000; qa_plan=1200200; qa_states=1200400;
+  qa_ext=1202000; qa_ctrl=1202010;
+  qa_ext[0]=1; qa_ext[1]=-1; qa_ctrl[0]=400;
+  pf_stack_insert(qa_lane,5,4); pf_stack_insert(qa_lane,4,3);
+  qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states);
+  qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext);
+  qa_gen.left>0 && qa_gen.left<0.1 && qa_gen.left==-qa_gen.right ?
+    qa_pass+=1 : strcat(#qa_fail," filtered");
+  pf_stack_edit(qa_lane,1,-1);
+  qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states);
+  qa_gen.pf_stack_render(qa_plan,qa_n,1,2,0.01,qa_ctrl,qa_ext);
+  qa_gen.left==1 && qa_gen.right==-1 ? qa_pass+=1 : strcat(#qa_fail," dry");
+  qa_j=6; loop(16,pf_stack_insert(qa_lane,qa_j,1); qa_j+=1;);
+  pf_stack_count(qa_lane)==16 && pf_stack_valid(qa_lane) ? qa_pass+=1 : strcat(#qa_fail," capacity");
+  qa_lane[1]=4;
+  !pf_stack_valid(qa_lane) ? qa_pass+=1 : strcat(#qa_fail," duplicate");
+  memset(qa_lane,0,184);
+  qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states);
+  qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext);
+  !qa_gen.left && !qa_gen.right ? qa_pass+=1 : strcat(#qa_fail," empty");
+);
+""")
 src = src.replace('@gfx 900 830','@gfx 900 830\n'+'\n'.join(start))
 src += '\n'+'\n'.join(end)+'''
 ui_ink();
 sprintf(#qa_msg,"QA %d/%d   Fail%s   Mouse %d,%d  presses %d at %d,%d",qa_pass,TOTAL,#qa_fail,mouse_x,mouse_y,qa_seen,qa_lastx,qa_lasty);
 ui_text(435,813,#qa_msg,3,1);
-'''.replace('TOTAL',str(len(end)+15))
+'''.replace('TOTAL',str(len(end)+19))
 with fixture.open('x') as f:
     f.write(src)
 project = (root/'Examples/CharlotteRack.RPP').read_text().replace('MAINSEND 1','MAINSEND 0')

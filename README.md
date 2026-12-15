@@ -179,10 +179,17 @@ Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は S
 
 ### 最初のパッチ
 
-1. FX ブラウザで Petit Fours - Charlotte を開き、FACTORY から Init を選ぶ。
-2. 下の MOD MATRIX の左上で Off を LFO B に変え、Assign を押す。光った Cutoff ノブをクリックする。
-3. Depth を 45% に上げて鍵盤を押し続ける。LFO B を 2 拍から 0.5 拍に変えて、明るさの揺れを聴く。
-4. 右上のルートで Wheel → Resonance を選び、Depth を 35% にする。ホイールを上げると共鳴が強まる。
+1. FACTORY → Init は空のレーンから始まる。**+ Saw oscillator** を押して鍵盤を弾く。
+2. **+ Add → Filter** でフィルターを加えて Cutoff を下げる。さらに **+ Add → Oscillator** で 2 基目を加える。
+3. Osc B の **Up** を押すと B もフィルターを通る。**Down** で元に戻す。**x** はその行を削除する。
+4. Filter の行を選び、下の MOD MATRIX の左上で Off を LFO B に変える。Assign を押し、Cutoff をクリックして Depth を 45% に上げる。
+
+1 レーンに最大 16 個。音源はそこまでの信号に加算され、フィルターは上の音だけを加工する。
+末尾の音量 ADSR と Output はレーン全体で共有する。6 行目以降は Next / Previous で移動する。
+変調表は Osc A・B、最初の Noise と Filter、Output に対応する。追加分は各行で直接調整する。
+行を移動しても変調先は変わらない。名前付きの行を削除して同じ枠を追加すると、変調の割り当ては復帰する。
+
+保存形式は v6。旧版の Charlotte の保存データを開くとレーンは空になる。同梱の 8 デモは v6 に更新済み。
 
 オレンジの弧は変調できる範囲の目安。外側の点は直近に発音したボイスの値を示す。
 MOD MATRIX には従来の 4 本がある。複数のルートが同じ対象を動かすときは加算してから範囲を制限する。
@@ -193,7 +200,7 @@ Velocity や Wheel で音を絞る場合は負の値を使う。
 | --- | --- |
 | OSC A / B | Off、正弦波、三角波、ノコギリ波、矩形波。Tune は半音、Spread はセント。Unison を 2 以上にして広げる |
 | FILTER | Low、Band、High を切り替える。Noise は両発振器が Off でも使える |
-| AMP / MOD | AMP は音量、MOD は任意の変調先用。サステインペダルに両方が追従する |
+| Output / MOD | 左の ADSR は音量、MOD は任意の変調先用。サステインペダルに両方が追従する |
 | LFO A / B | A は Hz、B は 4 分音符単位の周期。テンポに追従し、打鍵で位相をリセットしない |
 | 変調元 | LFO A、LFO B、Mod ADSR、Amp ADSR、Velocity、Wheel、打鍵ごとの Random、中央 C 基準の Key |
 | 変調先 | Cutoff、Resonance、各発振器の Tune・Level・Pan、Noise、Volume |
@@ -215,7 +222,7 @@ Peppermint のフィルターが開いたところで 2 Blend を上げると、
 
 ### Macro で音色をまとめて動かす
 
-1. FACTORY の Init から始め、下部の MACROS を開いて Macro 1 をクリックする。
+1. Init に Oscillator を 2 個と Filter をこの順に追加し、下部の MACROS を開いて Macro 1 をクリックする。
 2. Assign を押し、上の Cutoff をクリックする。下段の Cutoff に +25% と表示される。
 3. 下段の B level を下にドラッグして −40% にする。鍵盤を押しながら Macro 1 を上げると、フィルターが開きながら OSC B が引っ込む。
 4. REAPER の FX パラメータ一覧から Macro 1 を選んでオートメーションを描く。Macro 1〜8 はそれぞれ独立して制御できる。
@@ -244,7 +251,7 @@ LFO など負の値も出す制御元は、負の区間で変調方向が反転�
 
 ### RACK だけで発音する
 
-[Charlotte Orchard](Examples/CharlotteOrchard.RPP) は OSC A・B と Noise をオフにしている。
+[Charlotte Orchard](Examples/CharlotteOrchard.RPP) は Rack input → Filter の 2 行で鳴る。
 Osc C の三角波は Step D で音程、Env F で音量、Draw E で左右の位置が変わる。
 表示上の Level が 0% でも Env F が最大 56% を加える。MACROS の 5 番目を上げると、
 1 オクターブ下の Osc G の正弦波が太くなる。
@@ -254,7 +261,7 @@ Osc C の三角波は Step D で音程、Env F で音量、Draw E で左右の�
 3. 下段の Tune（半音）、Level、Pan の値を上下にドラッグする。Shift で微調整、ダブルクリックか右クリックで初期値に戻る。
 4. 各 Source の Off をクリックして変調元を選び、Depth で方向と量を調整する。オシレーターは左右どちらの枠の変調も受け取れる。
 
-追加オシレーターは最大 6 個。各音の位相は独立し、全オシレーターの出力は同じ FILTER と AMP を通る。
+RACK 内の発振器は最大 6 個。レーンの Rack input で合流する。削除した場合は + Add → Rack input で戻せる。
 
 ### 発振器同士の変調
 
@@ -309,7 +316,7 @@ Env C が打鍵から 220 ms でフィルターを開き、Env D が 870 ms か�
 3. **Assign** から Cutoff などを選ぶ。別の変調の深さを動かすには、その接続の **Direct** から Env C などを選ぶ。
    Petals では SOURCES の LFO A を選ぶと A tune と B tune に Env D が表示される。
 
-サステインペダルを踏んでいる間は離鍵後も保持される。音の長さは AMP が決めるので、長い変化を聴くには AMP の Release も延ばす。
+サステインペダルを踏んでいる間は離鍵後も保持される。音の長さは左側の ADSR が決めるので、長い変化を聴くには左側の Release も延ばす。
 Del でモジュールを削除すると、そのモジュールが深さを制御する接続も外れる。
 
 ### RACK で LFO を足す
@@ -329,7 +336,7 @@ FACTORY で音色を選び直すとラックも初期化される。自作の構
 
 ### 音色ガイド
 
-[試聴 WAV](Examples/MintAudition.wav) は最初の 3 秒が Init。以後は各音色を 3 秒ずつ同じリズムで鳴らす。
+[試聴 WAV](Examples/MintAudition.wav) は旧版の録音で、最初の 3 秒が旧 Init。現行の Init は無音。以後は各音色を 3 秒ずつ同じリズムで鳴らす。
 REAPER からステレオで出力し、試聴用に 16 bit に変換した。音色間の音量差はそのまま残している。
 
 | 開始 | 種類 | 再生順 |

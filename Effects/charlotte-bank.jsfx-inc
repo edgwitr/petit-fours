@@ -23,6 +23,7 @@ function charlotte_link(offset,depth) local(cell) (
   cell[0]!=depth ? ui_matches=0;
 );
 function charlotte_perform(tone,reso,a,b,width) (
+  !pf_stack_count(lane) ? ui_matches=0;
   ui_pick==ui_entry_id || ui_matches ? (
     charlotte_link(0,tone);
     width ? (
@@ -49,7 +50,7 @@ function charlotte_presets() (
     charlotte_route_params(0,0,0);
     charlotte_route_params(0,0,0);
     charlotte_route_params(0,0,0);
-    ui_links ? ui_matches=0;
+    ui_links || pf_stack_count(lane) ? ui_matches=0;
   ui_end_entry();
   ui_entry("Pad - Peppermint");
     charlotte_osc_params(3,0,60,-35,3,14);
