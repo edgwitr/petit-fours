@@ -1,4 +1,5 @@
 desc:Petit Fours - Swirl
+// Studio 17 w fx mix | Stereo rotation
 tags: stereo utility
 slider1:0<-45,45,0.1>-Angle (deg)
 slider2:100<0,100,1>-Mix (%)

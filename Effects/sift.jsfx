@@ -1,4 +1,5 @@
 desc:Petit Fours - Sift
+// Studio 15 f fx cutoff resonance | Stereo filter
 tags: filter stereo
 slider1:2400<30,18000,1>-Cutoff (Hz)
 slider2:15<0,100,1>-Resonance (%)

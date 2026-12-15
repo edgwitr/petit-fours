@@ -1,4 +1,5 @@
 desc:Petit Fours - Mousse
+// Studio 11 9 fx decay mix | Reverb
 tags: reverb stereo
 slider1:24<0,150,1>-Pre-delay (ms)
 slider2:3.2<0.2,12,0.1>-Decay (s)

@@ -1,4 +1,5 @@
 desc:Petit Fours - Wafer
+// Studio 27 q source +Out | Step
 tags: modulation
 slider1:2<0.25,16,0.25>-Cycle
 slider2:100<0,100,1>-Point 1

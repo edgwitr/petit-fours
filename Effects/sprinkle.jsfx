@@ -1,4 +1,5 @@
 desc:Petit Fours - Sprinkle
+// Studio 26 z source input +Out | Random / hold
 tags: modulation
 slider1:2<0.05,16,0.05>-Rate
 slider2:50<0,100,0.1>-Input

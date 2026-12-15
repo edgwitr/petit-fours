@@ -1,4 +1,5 @@
 desc:Petit Fours - Ripple
+// Studio 9 7 fx rate depth mix | Chorus
 tags: chorus stereo
 slider1:0.42<0.05,3,0.01>-Rate (Hz)
 slider2:3.5<0,8,0.1>-Depth (ms)

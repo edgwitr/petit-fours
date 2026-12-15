@@ -1,4 +1,5 @@
 desc:Petit Fours - Pinch
+// Studio 12 0 fx gain | Gain
 slider1:0<-36,0,0.1>-Gain (dB)
 slider2:0<0,1,1{Chocolat,Whipped Cream}>-Theme
 import math.jsfx-inc

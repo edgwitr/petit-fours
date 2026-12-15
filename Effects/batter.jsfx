@@ -1,4 +1,5 @@
 desc:Petit Fours - Batter
+// Studio 23 e bus a b | Mixer
 tags: routing
 slider1:50<0,100,0.1>-A
 slider2:50<0,100,0.1>-B

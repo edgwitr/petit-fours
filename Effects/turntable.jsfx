@@ -1,4 +1,5 @@
 desc:Petit Fours - Turntable
+// Studio 8 6 fx depth cycle | Pan + tremolo
 tags: auto-pan tremolo stereo
 slider1:85<0,100,1>-Depth (%)
 slider2:180<0,180,1>-Stereo phase (deg)

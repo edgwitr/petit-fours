@@ -119,6 +119,8 @@ end
 tick("l")
 tick("a")
 assert(links["1.param.1.plink.active"]==nil)
+-- Skip Popcorn feedback, tone and mix before the first linked rack.
+tick("j"); tick("j"); tick("j")
 tick("j")
 tick("j")
 tick("a")
@@ -130,7 +132,7 @@ assert(links["4.param.0.plink.active"]=="0")
 tick("a")
 assert(links["4.param.0.plink.scale"]=="0.5")
 print("Links OK")
-gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=598,237,1
+gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=598,363,1
 tick()
 assert(tonumber(links["4.param.0.plink.scale"])==0.55)
 
@@ -199,7 +201,7 @@ for _,item in ipairs(catalog) do
   local spec=ports[kind]
   if spec then
     local taken={}
-    for port,index in pairs(spec.input or spec.out) do
+    for port,index in pairs(spec.input or spec.out or {}) do
       assert(not taken[index],kind.." duplicate port")
       taken[index]=true
       assert(params[index] and params[index]:lower()==port:lower(),kind.." / "..port)

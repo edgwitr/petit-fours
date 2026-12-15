@@ -1,4 +1,5 @@
 desc:Petit Fours - Whisk
+// Studio 19 v source +Out | LFO source
 tags: modulation LFO
 slider1:0.5<0.05,8,0.01>-Rate (Hz)
 slider2:4<0.25,16,0.25>-Cycle (beats)

@@ -1,4 +1,5 @@
 desc:Petit Fours - Ribbon
+// Studio 21 a fx gain | VCA
 tags: routing
 slider1:100<0,100,0.1>-Gain
 slider2:0<0,1,1{Chocolat,Whipped Cream}>-Theme

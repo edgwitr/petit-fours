@@ -1,4 +1,5 @@
 desc:Petit Fours - Peel
+// Studio 32 ] source +Out | MIDI MSEG
 tags: modulation
 slider1:120<1,4000,1:log>-Rise
 slider2:260<1,4000,1:log>-Fall

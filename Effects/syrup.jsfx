@@ -1,4 +1,5 @@
 desc:Petit Fours - Syrup
+// Studio 31 [ source +Out | Follower
 tags: modulation
 slider1:8<1,4000,1:log>-Attack
 slider2:180<1,4000,1:log>-Release

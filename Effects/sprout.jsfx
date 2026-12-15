@@ -1,4 +1,5 @@
 desc:Petit Fours - Sprout
+// Studio 1 1 instrument | Poly synth
 tags: instrument synth polyphonic
 slider1:0<0,2,1{Saw,Pulse,Triangle}>-Wave
 slider2:7<0,24,0.1>-Spread (cents)

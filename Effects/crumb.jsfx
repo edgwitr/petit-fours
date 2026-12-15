@@ -1,4 +1,5 @@
 desc:Petit Fours - Crumb
+// Studio 5 3 fx bits mix | Bitcrusher
 tags: bitcrusher stereo
 slider1:7<3,16,1>-Bits
 slider2:6400<500,48000,1:log>-Sample rate (Hz)

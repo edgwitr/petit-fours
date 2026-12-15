@@ -1,4 +1,5 @@
 desc:Petit Fours - Slice
+// Studio 33 / sample position level | SAMPLER
 tags: instrument sampler
 slider1:0<0,100,0.1>-Position
 slider2:60<0,127,1>-Root

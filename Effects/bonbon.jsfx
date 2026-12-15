@@ -1,4 +1,5 @@
 desc:Petit Fours - Bonbon
+// Studio 18 m fx frequency mix | Ring modulation
 tags: ring modulation stereo
 slider1:110<1,2000,0.1>-Frequency (Hz)
 slider2:30<0,100,1>-Mix (%)

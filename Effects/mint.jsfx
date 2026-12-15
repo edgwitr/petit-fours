@@ -1,4 +1,5 @@
 desc:Petit Fours - Mint
+// Studio 2 2 instrument | Modular synth
 tags: instrument synth polyphonic stereo
 slider1:3<0,4,1{Off,Sine,Triangle,Saw,Square}>-A Wave
 slider2:0<-24,24,1>-A Tune

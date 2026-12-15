@@ -1,4 +1,5 @@
 desc:Petit Fours - Glaze
+// Studio 14 g source +A +B +C +D | Macro source
 slider1:35<0,100,0.1>-A
 slider2:40<0,100,0.1>-B
 slider3:25<0,100,0.1>-C

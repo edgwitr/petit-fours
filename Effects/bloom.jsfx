@@ -1,4 +1,5 @@
 desc:Petit Fours - Bloom
+// Studio 30 . instrument cutoff level macro drive blend wet | Modular synth
 tags: instrument synth modular
 slider1:1<0,6,1{Off,Sine,Tri,Saw,Pulse,Table,Noise}>-Wave A
 slider2:0<-24,24,1>-Tune A
