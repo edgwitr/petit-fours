@@ -10,6 +10,7 @@ in_pin:A Left
 in_pin:A Right
 out_pin:A Left
 out_pin:A Right
+
 @init
 k=pf_slew(0.005); x=slider1*0.01;
 @sample

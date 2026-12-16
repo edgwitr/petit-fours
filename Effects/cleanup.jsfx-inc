@@ -1,39 +1,43 @@
-// 48: subsonic high-pass. 49: mains notches. 50: linked multiband expander.
-// The complementary splits telescope to the exact input at unity gain.
 @init
-function pf_clean(t,b,l,r,a,d,m,h,j,k) instance(left,right)
-local(i,g,q,hz,lo,hi,x,y,s,up,down,thresh,env,gain,min_gain) (
+
+function pf_dc_cut(b,l,r,hz,mix) instance(left,right)
+local(g) (
+  g=pf_warp(hz,0.45);
+  left=pf_svf(b,l,g,sqrt(2),2); right=pf_svf(b+2,r,g,sqrt(2),2);
+  this.pf_wet(l,r,mix);
+);
+
+function pf_hum_notch(b,l,r,mains,focus,mix,harmonics) instance(left,right)
+local(q,i,s,g,gain) (
   left=l; right=r;
-  t==48 ? (
-    g=pf_warp(a,0.45);
-    left=pf_svf(b,l,g,sqrt(2),2); right=pf_svf(b+2,r,g,sqrt(2),2);
-    m=d;
-  ) : t==49 ? (
-    q=1/d; i=0;
-    loop(6,
-      s=b+4*i; g=pf_sift_g(a*(i+1));
-      gain=i ? h*0.01 : 1;
-      left-=gain*pf_svf(s,left,g,q,1);
-      right-=gain*pf_svf(s+2,right,g,q,1);
-      i+=1;
-    );
-  ) : (
-    up=pf_slew(0.0008); down=pf_slew(h*0.001);
-    thresh=pf_gain(a); min_gain=pf_gain(-d);
-    i=0; hz=125; x=l; y=r; left=right=0;
-    loop(8,
-      s=b+8*i;
-      i<7 ? (
-        !s[4] ? s[4]=pf_band_coeff(hz);
-        lo=pf_band_lp(s,x,s[4]); hi=pf_band_lp(s+1,y,s[4]);
-      ) : (lo=x; hi=y;);
-      x-=lo; y-=hi;
-      env=s[2]=pf_follow(s[2],pf_peak(lo,hi),up,down);
-      gain=max(min_gain,min(1,env/thresh));
-      gain=s[3]=max(min_gain,pf_follow(s[3],gain,up,down));
-      left+=lo*gain; right+=hi*gain;
-      hz*=2; i+=1;
-    );
+  q=1/focus; i=0;
+  loop(6,
+    s=b+4*i; g=pf_sift_g(mains*(i+1));
+    gain=i ? harmonics*0.01 : 1;
+    left-=gain*pf_svf(s,left,g,q,1);
+    right-=gain*pf_svf(s+2,right,g,q,1);
+    i+=1;
   );
-  left=pf_fade(l,left,m*0.01); right=pf_fade(r,right,m*0.01);
+  this.pf_wet(l,r,mix);
+);
+
+function pf_multiband_expander(b,l,r,threshold,range_db,mix,release) instance(left,right)
+local(i,hz,s,x,y,lo,hi,up,down,env,gain,min_gain,thresh) (
+  up=pf_slew(0.0008); down=pf_slew(release*0.001);
+  thresh=pf_gain(threshold); min_gain=pf_gain(-range_db);
+  i=0; hz=125; x=l; y=r; left=right=0;
+  loop(8,
+    s=b+8*i;
+    i<7 ? (
+      !s[4] ? s[4]=pf_band_coeff(hz);
+      lo=pf_band_lp(s,x,s[4]); hi=pf_band_lp(s+1,y,s[4]);
+    ) : (lo=x; hi=y;);
+    x-=lo; y-=hi;
+    env=s[2]=pf_follow(s[2],pf_peak(lo,hi),up,down);
+    gain=max(min_gain,min(1,env/thresh));
+    gain=s[3]=max(min_gain,pf_follow(s[3],gain,up,down));
+    left+=lo*gain; right+=hi*gain;
+    hz*=2; i+=1;
+  );
+  this.pf_wet(l,r,mix);
 );

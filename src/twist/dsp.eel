@@ -1,0 +1,28 @@
+@init
+first = 1;
+slew = pf_slew(0.008);
+phase = 0;
+memset(0,0,8);
+
+@block
+// Read GUI and host changes on the audio thread, once per block.
+rate_to = slider1;
+center_to = slider2;
+span_to = slider3;
+wet_to = slider4*0.01;
+first ? (
+  rate = rate_to;
+  center = center_to;
+  span = span_to;
+  wet = wet_to;
+  first = 0;
+);
+
+@sample
+rate += slew*(rate_to-rate);
+center += slew*(center_to-center);
+span += slew*(span_to-span);
+wet += slew*(wet_to-wet);
+phase = pf_lfo_tick(phase,pf_lfo_step(rate));
+spl0=pf_fade(spl0,pf_phaser_channel(0,spl0,center,span,pf_lfo_sine(phase,0)),wet);
+spl1=pf_fade(spl1,pf_phaser_channel(4,spl1,center,span,pf_lfo_cosine(phase)),wet);

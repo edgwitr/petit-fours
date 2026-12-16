@@ -22,3 +22,7 @@ function pf_hann(phase) (0.5-0.5*cos(phase*2*$pi););
 
 // Unipolar linear VCA. A disconnected control input is zero.
 function pf_vca(signal,cv) (signal*max(0,cv););
+
+function pf_wet(l,r,mix) instance(left,right) (
+  left=pf_fade(l,left,mix*0.01); right=pf_fade(r,right,mix*0.01);
+);

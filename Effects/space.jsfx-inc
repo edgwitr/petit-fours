@@ -26,57 +26,71 @@ function pf_amp(b,x,pos,gain,tone,makeup,bias) local(g,y) (
   y=pf_svf(b+195,y,pf_sift_g(tone),1.24,0);
   pf_svf(b+197,y,pf_sift_g(6100),1.5,0);
 );
-function pf_space(t,b,l,r,a,d,m,h,j,k,key)
-instance(left,right)
-local(i,g,q,gain,weight,hz,low,high,step,carrier,up,down,env,p,s,x,y) (
-  left=right=0;
-  t==42 || t==43 ? (
-    // Three unit-peak bandpasses: root/fifth/octave or a continuous vowel.
-    q=1/d; i=0;
-    loop(3,
-      hz=t==42 ? a*(i==0 ? 1 : i==1 ? 1.5 : 2) : pf_vowel(i,a*0.04)*pf_semitones(h);
-      g=pf_sift_g(hz);
-      weight=i==0 ? 1 : i==1 ? 0.74 : 0.44;
-      left+=weight*pf_svf(b+4*i,l,g,q,1);
-      right+=weight*pf_svf(b+4*i+2,r,g,q,1);
-      i+=1;
-    );
-    gain=t==42 ? sqrt(d)*0.65 : 1.65;
-    left*=gain; right*=gain;
-  ) : t==44 ? (
-    g=pf_band_coeff(h); low=pf_band_lp(b,l,g); high=pf_band_lp(b+1,r,g);
-    drum.pf_rotor(b+4,b+512,low,high,a*0.73,d*0.007);
-    horn.pf_rotor(b+8,b+160512,l-low,r-high,a,d*0.01);
-    left=drum.left+horn.left; right=drum.right+horn.right;
-  ) : t==45 ? (
-    p=b[0]=(b[0]-1)&31; gain=pf_gain(a);
-    weight=h*0.01; x=pf_sat_makeup(gain,weight,0,1)*pf_gain(j);
-    left=pf_amp(b+64,l,p,gain,d,x,weight);
-    right=pf_amp(b+264,r,p,gain,d,x,weight);
-    // Match the 16 samples of oversampling delay even at fully dry Mix.
-    b[4+p]=l; b[36+p]=r;
-    l=b[4+((p+16)&31)]; r=b[36+((p+16)&31)];
-  ) : (
-    // With Key at 100%, inputs 1/2 are the carrier and 3/4 articulate it.
-    step=pf_lfo_step(a); carrier=pf_wave(3,b[0],step);
-    b[0]=pf_lfo_tick(b[0],step);
-    weight=h*0.01;
-    x=pf_fade(carrier,l,weight); y=pf_fade(carrier,r,weight);
-    up=pf_slew(0.003); down=pf_slew(0.001*d);
-    i=0; hz=115;
-    loop(12,
-      s=b+8+10*i;
-      !b[1] ? (s[9]=pf_sift_g(hz););
-      g=s[9];
-      low=pf_svf(s,l,g,0.38,1); high=pf_svf(s+2,r,g,0.38,1);
-      env=pf_fade(pf_peak(low,high),abs(pf_svf(s+4,key,g,0.38,1)),weight);
-      env=s[8]=pf_follow(s[8],env,up,down);
-      left+=env*pf_svf(s+6,x,g,0.38,1);
-      right+=env*pf_svf(b+132+2*i,y,g,0.38,1);
-      i+=1; hz*=1.47;
-    );
-    b[1]=1;
-    gain=pf_gain(j); left*=gain; right*=gain;
+
+function pf_three_bands(b,l,r,q,first,second,third,gain) instance(left,right) local(i,g,weight) (
+  left=right=i=0;
+  loop(3,
+    g=pf_sift_g(i==0 ? first : i==1 ? second : third);
+    weight=i==0 ? 1 : i==1 ? 0.74 : 0.44;
+    left+=weight*pf_svf(b+4*i,l,g,q,1);
+    right+=weight*pf_svf(b+4*i+2,r,g,q,1);
+    i+=1;
   );
-  left=pf_fade(l,left,m*0.01); right=pf_fade(r,right,m*0.01);
+  left*=gain; right*=gain;
+);
+function pf_resonator(b,l,r,root,focus,mix) instance(left,right) (
+  this.pf_three_bands(b,l,r,1/focus,root,root*1.5,root*2,sqrt(focus)*0.65);
+  this.pf_wet(l,r,mix);
+);
+function pf_formant(b,l,r,vowel,focus,mix,shift) instance(left,right) local(v,pitch) (
+  v=vowel*0.04; pitch=pf_semitones(shift);
+  this.pf_three_bands(b,l,r,1/focus,pf_vowel(0,v)*pitch,pf_vowel(1,v)*pitch,pf_vowel(2,v)*pitch,1.65);
+  this.pf_wet(l,r,mix);
+);
+
+function pf_rotary(b,l,r,speed,depth,mix,split) instance(left,right)
+local(g,low,high) (
+  g=pf_band_coeff(split); low=pf_band_lp(b,l,g); high=pf_band_lp(b+1,r,g);
+  drum.pf_rotor(b+4,b+512,low,high,speed*0.73,depth*0.007);
+  horn.pf_rotor(b+8,b+160512,l-low,r-high,speed,depth*0.01);
+  left=drum.left+horn.left; right=drum.right+horn.right;
+  this.pf_wet(l,r,mix);
+);
+
+function pf_amplifier(b,l,r,drive,tone,mix,bias,trim) instance(left,right)
+local(p,gain,weight,x) (
+  p=b[0]=(b[0]-1)&31; gain=pf_gain(drive);
+  weight=bias*0.01; x=pf_sat_makeup(gain,weight,0,1)*pf_gain(trim);
+  left=pf_amp(b+64,l,p,gain,tone,x,weight);
+  right=pf_amp(b+264,r,p,gain,tone,x,weight);
+  // Match the 16 samples of oversampling delay even at fully dry Mix.
+  b[4+p]=l; b[36+p]=r;
+  l=b[4+((p+16)&31)]; r=b[36+((p+16)&31)];
+  this.pf_wet(l,r,mix);
+);
+
+function pf_vocoder(b,l,r,pitch,release,mix,blend,trim,key) instance(left,right)
+local(step,carrier,weight,x,y,up,down,i,hz,s,g,low,high,env,gain) (
+  left=right=0;
+  // With Key at 100%, inputs 1/2 are the carrier and 3/4 articulate it.
+  step=pf_lfo_step(pitch); carrier=pf_wave(3,b[0],step);
+  b[0]=pf_lfo_tick(b[0],step);
+  weight=blend*0.01;
+  x=pf_fade(carrier,l,weight); y=pf_fade(carrier,r,weight);
+  up=pf_slew(0.003); down=pf_slew(0.001*release);
+  i=0; hz=115;
+  loop(12,
+    s=b+8+10*i;
+    !b[1] ? (s[9]=pf_sift_g(hz););
+    g=s[9];
+    low=pf_svf(s,l,g,0.38,1); high=pf_svf(s+2,r,g,0.38,1);
+    env=pf_fade(pf_peak(low,high),abs(pf_svf(s+4,key,g,0.38,1)),weight);
+    env=s[8]=pf_follow(s[8],env,up,down);
+    left+=env*pf_svf(s+6,x,g,0.38,1);
+    right+=env*pf_svf(b+132+2*i,y,g,0.38,1);
+    i+=1; hz*=1.47;
+  );
+  b[1]=1;
+  gain=pf_gain(trim); left*=gain; right*=gain;
+  this.pf_wet(l,r,mix);
 );

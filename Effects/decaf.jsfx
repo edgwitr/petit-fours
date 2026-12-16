@@ -33,7 +33,7 @@ v1+=k*(slider1-v1);
 v2+=k*(slider2-v2);
 v3+=k*(slider3-v3);
 v4+=k*(slider4-v4);
-fx.pf_clean(49,0,spl0,spl1,v1,v2,v3,v4,0,0);
+fx.pf_hum_notch(0,spl0,spl1,v1,v2,v3,v4);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304

@@ -1,0 +1,16 @@
+@init
+slew=pf_slew(0.005);
+phase=0;
+hz=slider1;
+wet=slider2/100;
+
+@block
+target_hz=slider1;
+target_wet=slider2/100;
+
+@sample
+hz+=(target_hz-hz)*slew;
+wet+=(target_wet-wet)*slew;
+gain=pf_ring_gain(phase,wet);
+spl0*=gain; spl1*=gain;
+phase=pf_lfo_tick(phase,pf_lfo_step(hz));

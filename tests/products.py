@@ -1,6 +1,7 @@
 """Rebuild generated standalone files in isolation and check all consumers."""
 from dataclasses import replace
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -9,13 +10,29 @@ import tempfile
 root = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(root/'tools'))
-from fx import products
-from product import sift, filters, render_filter
+from fx import products, mapped, processors
+from product import sift, panels, render_panel
+
+# Each generated rack call and standalone must reference the same DSP entry
+# point, with no dummy arguments or serialized IDs passed to the processor.
+assert set(processors) == {p.name for p in mapped}
+assert len(set(processors.values())) == len(mapped)
+fx = root/'Effects'
+slots = (fx/'fx-map.jsfx-inc').read_text()
+for i,p in enumerate(mapped,33):
+    fn = processors[p.name]
+    source = (fx/(p.name.lower()+'.jsfx')).read_text()
+    imports = re.findall(r'^import (\S+)', source, re.M)
+    lib = '\n'.join((fx/name).read_text() for name in imports)
+    params = re.findall(r'function '+fn+r'\(([^)]+)\)',lib)
+    assert len(params) == 1 and len(params[0].split(',')) == 3+p.count+p.sidechain, p.name
+    assert f'fx.{fn}(0,spl0,spl1,' in source, p.name
+    assert f't=={i} ? this.{fn}(b,l,r,' in slots, p.name
 
 for change in (dict(inputs=(1,1)), dict(presets=(('Invalid',0,15,100,0),)),
                dict(presets=(('Invalid',2400,15,100,3),))):
     try:
-        render_filter(replace(sift, **change), filters[0][1])
+        render_panel(replace(sift, **change), panels[0][1])
     except AssertionError:
         continue
     raise AssertionError(change)

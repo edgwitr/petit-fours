@@ -61,19 +61,19 @@ frame>32 && frame<=52 ? (
 frame>=53 && frame<=72 ? (
   frame==53 ? (memset(0,0,2048); i=err=0;);
   loop(n,
-    test.pf_clean(48,0,1,0,8,100,0,0,0,0);
-    hum.pf_clean(49,512,sin(2*$pi*50*i/srate),sin(2*$pi*100*i/srate),50,30,100,100,0,0);
-    noise.pf_clean(50,1024,0.0001,0,-50,18,100,80,0,0);
+    test.pf_dc_cut(0,1,0,8,100);
+    hum.pf_hum_notch(512,sin(2*$pi*50*i/srate),sin(2*$pi*100*i/srate),50,30,100,100);
+    noise.pf_multiband_expander(1024,0.0001,0,-50,18,100,80);
     i+=1;
     frame>=71 ? err=max(err,pf_peak(hum.left,hum.right));
   );
   frame==72 ? (
-    unity.pf_clean(50,1536,0.25,-0.75,-50,0,100,80,0,0);
+    unity.pf_multiband_expander(1536,0.25,-0.75,-50,0,100,80);
     check(abs(unity.left-0.25)+abs(unity.right+0.75)<0.000001,"unity");
     check(abs(test.left)<0.000001 && !test.right,"DC");
     check(err<0.001,"hum");
     check(abs(pf_db(noise.left)+98)<0.1 && !noise.right,"noise");
-    loop(n,noise.pf_clean(50,1024,0.5,0,-50,18,100,80,0,0););
+    loop(n,noise.pf_multiband_expander(1024,0.5,0,-50,18,100,80););
     check(abs(noise.left-0.5)<0.0001,"open");
   );
 );

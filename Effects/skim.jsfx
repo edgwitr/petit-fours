@@ -29,7 +29,7 @@ ext_tail_size=-1;
 k=first ? 1 : slew; first=0;
 v1+=k*(slider1-v1);
 v2+=k*(slider2-v2);
-fx.pf_clean(48,0,spl0,spl1,v1,v2,0,0,0,0);
+fx.pf_dc_cut(0,spl0,spl1,v1,v2);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304

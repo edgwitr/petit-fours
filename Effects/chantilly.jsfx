@@ -41,7 +41,7 @@ v2+=k*(slider2-v2);
 v3+=k*(slider3-v3);
 v4+=k*(slider4-v4);
 v5+=k*(slider5-v5);
-fx.pf_space(46,0,spl0,spl1,v1,v2,v3,v4,v5,0,(spl2+spl3)*0.5);
+fx.pf_vocoder(0,spl0,spl1,v1,v2,v3,v4,v5,(spl2+spl3)*0.5);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304

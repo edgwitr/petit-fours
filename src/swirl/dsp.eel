@@ -1,0 +1,12 @@
+@init
+slew=pf_slew(0.008);
+angle=slider1*slider2*$pi/18000;
+
+@block
+target=slider1*slider2*$pi/18000;
+
+@sample
+// Rotate the stereo vector. Mix scales the angle to preserve stereo energy.
+angle+=(target-angle)*slew;
+rot.pf_rotate(spl0,spl1,angle);
+spl0=rot.left; spl1=rot.right;

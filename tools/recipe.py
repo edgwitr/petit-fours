@@ -13,14 +13,15 @@ root = Path(__file__).resolve().parents[1] / "Effects"
 
 
 # The host automation curve and rack drag curve are deliberately independent.
-log_dials={('Ripple',1),('Bonbon',1),('Press',3),('Press',4),('Twist',1)}
+log_dials={('Ripple',1),('Press',3),('Press',4),('Twist',1)}
 extras={'rate':Dial('Rate',1,0.05,20,0.01,'Hz',True),
         'mix':Dial('Mix',100,0,100,1,'%')}
 slider=re.compile(r'^slider(\d+):([-\d.]+)<([-\d.]+),([-\d.]+),([\d.]+)(:log)?>-([^()\n]+?)(?: \(([^)]+)\))?$',re.M)
 
 def read_dials(name):
     if recipes[name].product:
-        return dict(enumerate(recipes[name].product.dials,1))
+        return {i:replace(d,log=True) if (name,i) in log_dials else d
+                for i,d in enumerate(recipes[name].product.dials,1)}
     text=recipes[name].text
     result={}
     for idx,default,lo,hi,step,log,label,unit in slider.findall(text):

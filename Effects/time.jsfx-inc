@@ -53,89 +53,144 @@ function pf_repeat_read(base,pos,age,len,index,fade) local(v) (
 function pf_scatter(b,depth) (
   b[0]=b[0]*17.37+0.391; b[0]-=floor(b[0]); depth*b[0];
 );
-function pf_time(t,b,l,r,a,d,m,h,j,spread) instance(left,right)
-local(base,n,pos,age,delay,fb,ratio,span,phase,w,k,idx,v,head,hold,fade,period,c,s) (
+
+function pf_time_write(b,l,r,fb) instance(left,right) local(base,pos,n) (
+  base=b+64; pos=b[0]; n=pf_time_size();
+  base[pos]=l+fb*left; base[n+pos]=r+fb*right;
+  b[0]=pf_advance(pos,n); b[1]=min(n,b[1]+1);
+);
+
+function pf_delay(b,l,r,ms,feedback,mix) instance(left,right)
+local(base,n,pos,age,delay) (
   n=pf_time_size(); base=b+64; pos=b[0]; age=b[1];
-  left=right=fb=hold=0;
-  t==33 || t==34 ? (
-    delay=pf_time_ms(a); fb=d*0.01;
-    t==33 ? (
-      left=pf_time_read(base,pos,age,delay);
-      right=pf_time_read(base+n,pos,age,delay);
-    ) : (
-      // Three independent offsets. Positive Spread fans the outer taps apart.
-      k=0;
-      loop(3,
-        v=k==0 ? delay : pf_time_ms(k==1 ? h : j);
-        w=(k-1)*spread*0.01;
-        left+=pf_time_read(base,pos,age,v)*(1-w)/3;
-        right+=pf_time_read(base+n,pos,age,v)*(1+w)/3;
-        k+=1;
-      );
-    );
-  ) : t==35 ? (
-    span=min(pf_time_ms(a),(n-4)*0.5);
-    this.pf_heads(base,pos,age,b[2],2*span,1,1);
-    b[2]=pf_lfo_tick(b[2],1/span); fb=d*0.01;
-  ) : t==36 || t==38 ? (
-    span=pf_time_ms(t==36 ? d : h);
-    this.pf_transpose(b+2,base,pos,age,span,pf_semitones(a),l,r);
-    t==38 ? (
-      other.pf_transpose(b+3,base,pos,age,span,pf_semitones(d),l,r);
-      left=pf_fade(left,other.left,j*0.01);
-      right=pf_fade(right,other.right,j*0.01);
-    );
-  ) : t==37 ? (
-    m=d; c=pf_lfo_cosine(b[2]); s=pf_lfo_sine(b[2],0);
-    left=pf_shift_hz(b+8,l,c,s);
-    right=pf_shift_hz(b+25,r,c,s);
-    b[2]=pf_lfo_tick(b[2],pf_lfo_step(a));
-  ) : t==39 || t==40 ? (
-    // Quantize length on capture, never scrub a held buffer.
-    period=t==39 ? srate*60/max(1,tempo)*a : pf_time_ms(a);
-    fade=max(1,floor(min(0.003*srate,period*0.08)));
-    period=max(8,min(n-2-fade,floor(period+0.5)));
-    d>=50 && !b[4] && age>=period+fade ? (
-      b[4]=period+fade; b[5]=fade; b[2]=0;
-    );
-    b[4] ? (
-      hold=1; span=b[4]; fade=b[5];
-      t==39 ? (
-        idx=b[2];
-        left=pf_repeat_read(base,pos,age,span,idx,fade);
-        right=pf_repeat_read(base+n,pos,age,span,idx,fade);
-        b[2]=idx+1>=span ? fade : idx+1;
-      ) : (
-        // Two staggered grains repeatedly traverse the same frozen region.
-        this.pf_heads(base,pos,age,b[2],1-span,span,span);
-        b[2]=pf_lfo_tick(b[2],pf_semitones(h)/(span-1));
-      );
-      b[3]=min(1,max(0,b[3]+(d>=50 ? 1 : -1)/(0.003*srate)));
-      !b[3] ? (b[4]=0; hold=0; age=0;);
-    );
-    m*=b[3];
-  ) : (
-    // Live grains: latch pitch, and lookback for each head.
-    phase=b[2]; k=0;
-    loop(2,
-      head=b+8+4*k;
-      w=phase+0.5*k; w-=floor(w);
-      !head[0] || w<head[1] ? (
-        head[0]=1; head[2]=1-pf_semitones(d);
-        head[3]=pf_time_ms(h+pf_scatter(b+6,j));
-        head[3]=max(head[3],2-min(0,head[2])*pf_time_ms(a));
-        head[3]=min(head[3],n-2-max(0,head[2])*pf_time_ms(a));
-      );
-      head[1]=w;
-      left+=pf_hann(w)*pf_time_read(base,pos,age,head[3]);
-      right+=pf_hann(w)*pf_time_read(base+n,pos,age,head[3]);
-      head[3]+=head[2]; k+=1;
-    );
-    b[2]=pf_lfo_tick(phase,1/pf_time_ms(a));
+  delay=pf_time_ms(ms);
+  left=pf_time_read(base,pos,age,delay);
+  right=pf_time_read(base+n,pos,age,delay);
+  this.pf_time_write(b,l,r,feedback*0.01);
+  this.pf_wet(l,r,mix);
+);
+
+function pf_multitap(b,l,r,early,feedback,mix,middle,late,spread) instance(left,right)
+local(base,n,pos,age,delay,k,v,w) (
+  n=pf_time_size(); base=b+64; pos=b[0]; age=b[1];
+  delay=pf_time_ms(early); left=right=0;
+  // Three independent offsets. Positive Spread fans the outer taps apart.
+  k=0;
+  loop(3,
+    v=k==0 ? delay : pf_time_ms(k==1 ? middle : late);
+    w=(k-1)*spread*0.01;
+    left+=pf_time_read(base,pos,age,v)*(1-w)/3;
+    right+=pf_time_read(base+n,pos,age,v)*(1+w)/3;
+    k+=1;
   );
-  !hold && t!=37 ? (
-    base[pos]=l+fb*left; base[n+pos]=r+fb*right;
-    b[0]=pf_advance(pos,n); b[1]=min(n,age+1);
+  this.pf_time_write(b,l,r,feedback*0.01);
+  this.pf_wet(l,r,mix);
+);
+
+function pf_reverse(b,l,r,ms,feedback,mix) instance(left,right)
+local(base,n,pos,age,span) (
+  n=pf_time_size(); base=b+64; pos=b[0]; age=b[1];
+  span=min(pf_time_ms(ms),(n-4)*0.5);
+  this.pf_heads(base,pos,age,b[2],2*span,1,1);
+  b[2]=pf_lfo_tick(b[2],1/span);
+  this.pf_time_write(b,l,r,feedback*0.01);
+  this.pf_wet(l,r,mix);
+);
+
+function pf_pitch_shift(b,l,r,pitch,window,mix) instance(left,right)
+local(base,n,pos,age,span) (
+  n=pf_time_size(); base=b+64; pos=b[0]; age=b[1];
+  span=pf_time_ms(window);
+  this.pf_transpose(b+2,base,pos,age,span,pf_semitones(pitch),l,r);
+  this.pf_time_write(b,l,r,0);
+  this.pf_wet(l,r,mix);
+);
+
+function pf_frequency_shift(b,l,r,hz,mix) instance(left,right)
+local(c,s) (
+  c=pf_lfo_cosine(b[2]); s=pf_lfo_sine(b[2],0);
+  left=pf_shift_hz(b+8,l,c,s);
+  right=pf_shift_hz(b+25,r,c,s);
+  b[2]=pf_lfo_tick(b[2],pf_lfo_step(hz));
+  this.pf_wet(l,r,mix);
+);
+
+function pf_harmony(b,l,r,pitch,second,mix,window,balance) instance(left,right)
+local(base,n,pos,age,span) (
+  n=pf_time_size(); base=b+64; pos=b[0]; age=b[1];
+  span=pf_time_ms(window);
+  this.pf_transpose(b+2,base,pos,age,span,pf_semitones(pitch),l,r);
+  other.pf_transpose(b+3,base,pos,age,span,pf_semitones(second),l,r);
+  left=pf_fade(left,other.left,balance*0.01);
+  right=pf_fade(right,other.right,balance*0.01);
+  this.pf_time_write(b,l,r,0);
+  this.pf_wet(l,r,mix);
+);
+
+// Latch length on capture. The write head stays still until the release fades out.
+function pf_hold_capture(b,hold,period) local(fade) (
+  fade=max(1,floor(min(0.003*srate,period*0.08)));
+  period=max(8,min(pf_time_size()-2-fade,floor(period+0.5)));
+  hold>=50 && !b[4] && b[1]>=period+fade ? (
+    b[4]=period+fade; b[5]=fade; b[2]=0;
   );
-  left=pf_fade(l,left,m*0.01); right=pf_fade(r,right,m*0.01);
+  b[4];
+);
+function pf_hold_mix(b,l,r,hold,mix) instance(left,right) (
+  b[4] ? (
+    b[3]=min(1,max(0,b[3]+(hold>=50 ? 1 : -1)/(0.003*srate)));
+    !b[3] ? (b[4]=0; b[1]=0;);
+  );
+  !b[4] ? this.pf_time_write(b,l,r,0);
+  this.pf_wet(l,r,mix*b[3]);
+);
+
+function pf_repeat(b,l,r,beats,hold,mix) instance(left,right)
+local(base,n,pos,age,span,idx,fade) (
+  n=pf_time_size(); base=b+64; pos=b[0]; age=b[1];
+  left=right=0;
+  span=pf_hold_capture(b,hold,srate*60/max(1,tempo)*beats);
+  span ? (
+    fade=b[5]; idx=b[2];
+    left=pf_repeat_read(base,pos,age,span,idx,fade);
+    right=pf_repeat_read(base+n,pos,age,span,idx,fade);
+    b[2]=idx+1>=span ? fade : idx+1;
+  );
+  this.pf_hold_mix(b,l,r,hold,mix);
+);
+
+function pf_freeze(b,l,r,ms,hold,mix,pitch) instance(left,right)
+local(span) (
+  left=right=0;
+  span=pf_hold_capture(b,hold,pf_time_ms(ms));
+  span ? (
+    this.pf_heads(b+64,b[0],b[1],b[2],1-span,span,span);
+    b[2]=pf_lfo_tick(b[2],pf_semitones(pitch)/(span-1));
+  );
+  this.pf_hold_mix(b,l,r,hold,mix);
+);
+
+function pf_live_grains(b,l,r,ms,pitch,mix,lookback,scatter) instance(left,right)
+local(base,n,pos,age,phase,k,head,w) (
+  n=pf_time_size(); base=b+64; pos=b[0]; age=b[1];
+  left=right=0;
+  // Live grains: latch pitch, and lookback for each head.
+  phase=b[2]; k=0;
+  loop(2,
+    head=b+8+4*k;
+    w=phase+0.5*k; w-=floor(w);
+    !head[0] || w<head[1] ? (
+      head[0]=1; head[2]=1-pf_semitones(pitch);
+      head[3]=pf_time_ms(lookback+pf_scatter(b+6,scatter));
+      head[3]=max(head[3],2-min(0,head[2])*pf_time_ms(ms));
+      head[3]=min(head[3],n-2-max(0,head[2])*pf_time_ms(ms));
+    );
+    head[1]=w;
+    left+=pf_hann(w)*pf_time_read(base,pos,age,head[3]);
+    right+=pf_hann(w)*pf_time_read(base+n,pos,age,head[3]);
+    head[3]+=head[2]; k+=1;
+  );
+  b[2]=pf_lfo_tick(phase,1/pf_time_ms(ms));
+  this.pf_time_write(b,l,r,0);
+  this.pf_wet(l,r,mix);
 );

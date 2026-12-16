@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 
 sys.dont_write_bytecode=True
-from product import Dial, Product, filters, render_filter
+from product import Dial, Product, panels, render_panel
 
 root=Path(__file__).resolve().parents[1]/'Effects'
 # Low, high, increment, unit, logarithmic.
@@ -62,16 +62,37 @@ items=[
  ('Clarify','Noise reduction','Threshold:floor Range:range Mix:percent Release:release',
   [-52,12,100,125],[('Room Tone',-60,8,100,180),('Amp Hiss',-46,16,95,100),('Short Tails',-38,24,100,40)]),
 ]
-def family(i):
-    return 'time' if i<=41 else 'space' if i<=46 else 'impulse' if i==47 else 'clean'
+
+# Only the rack dispatcher needs the serialized FX number.
+processors = {
+    'Madeleine': 'pf_delay',
+    'Millefeuille': 'pf_multitap',
+    'Tatin': 'pf_reverse',
+    'Macaron': 'pf_pitch_shift',
+    'Fizz': 'pf_frequency_shift',
+    'Opera': 'pf_harmony',
+    'Pralinette': 'pf_repeat',
+    'Gelato': 'pf_freeze',
+    'Confetti': 'pf_live_grains',
+    'Chime': 'pf_resonator',
+    'Eclair': 'pf_formant',
+    'Roulade': 'pf_rotary',
+    'Brioche': 'pf_amplifier',
+    'Chantilly': 'pf_vocoder',
+    'Ganache': 'pf_impulse',
+    'Skim': 'pf_dc_cut',
+    'Decaf': 'pf_hum_notch',
+    'Clarify': 'pf_multiband_expander',
+}
+
 
 def call(i,args,rack=True):
-    inputs=['b','l','r'] if rack else ['0','spl0','spl1']
-    if i==47:
-        return 'pf_impulse('+','.join(inputs+args)+')'
-    if 42<=i<=46:
-        args=args+['0']*(6-len(args))+['key' if rack else '(spl2+spl3)*0.5' if i==46 else '0']
-    return f'pf_{family(i)}('+','.join(['t' if rack else str(i)]+inputs+args+['0']*(6-len(args)))+')'
+    p = mapped[i-33]
+    assert len(args) == p.count
+    inputs = ['b','l','r'] if rack else ['0','spl0','spl1']
+    if p.sidechain:
+        args = args + ['key' if rack else '(spl2+spl3)*0.5']
+    return processors[p.name]+'('+','.join(inputs+args)+')'
 
 def controls(spec):
     return [s.split(':') for s in spec.split()]
@@ -127,7 +148,7 @@ def product(i,item):
 
 
 mapped = [product(i,item) for i,item in enumerate(items,33)]
-products = [p for p,_ in filters]+mapped
+products = [p for p,_ in panels]+mapped
 
 
 def standalone(i,p):
@@ -176,8 +197,8 @@ def standalone(i,p):
 
 if __name__=='__main__':
     outputs={'fx-map.jsfx-inc':mapping()}
-    for p,panel in filters:
-        outputs[p.name.lower()+'.jsfx']=render_filter(p,panel)
+    for p,panel in panels:
+        outputs[p.name.lower()+'.jsfx']=render_panel(p,panel)
     for i,p in enumerate(mapped,33):
         outputs[p.name.lower()+'.jsfx']=standalone(i,p)
     for name,code in outputs.items():

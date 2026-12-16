@@ -186,9 +186,11 @@ OS のポインター座標や実際のポップアップは別途、通常版�
 
 ## 単体 JSFX の生成
 
-[Product](../tools/product.py) に製品名、Studio の端子、パラメータ、プリセットを定義する。Sift と Coulis のパネルは同じ生成処理を使う。Sift の Cutoff はノブが対数、REAPER のオートメーションが線形。音声処理は [Sift](../src/sift/dsp.eel) と [Coulis](../src/coulis/dsp.eel)、周波数応答の描画は [plot.eel](../src/coulis/plot.eel) で編集する。
+[Product](../tools/product.py) に製品名、Studio の端子、パラメータ、プリセットを定義する。Sift、Coulis、Salt、Swirl、Bonbon、Ripple、Twist のパネルは共通の生成処理を使う。Ripple と Twist は [グラフの描画処理](../src/modulation.eel) も共有する。Sift の Cutoff はノブが対数、REAPER のオートメーションが線形。音声処理は [Sift](../src/sift/dsp.eel) と [Coulis](../src/coulis/dsp.eel)、周波数応答の描画は [plot.eel](../src/coulis/plot.eel) で編集する。
 
-ID 33〜50 の 18 製品も Product を通してヘッダー、ピン、プリセットを生成する。これら 20 製品は生成済みの JSFX を解析せず、同じ定義を各ホストが参照する。単体版だけの生成は `python3 tools/fx.py`。配布用の JSFX は生成後にコミットし、REAPER での実行には Python も src ディレクトリも不要。
+ID 33〜50 の 18 製品も Product を通してヘッダー、ピン、プリセットを生成する。これら 25 製品は生成済みの JSFX を解析せず、同じ定義を各ホストが参照する。単体版だけの生成は `python3 tools/fx.py`。配布用の JSFX は生成後にコミットし、REAPER での実行には Python も src ディレクトリも不要。
+
+ID 33〜50 の音声処理は [fx.py](../tools/fx.py) の processors で製品名と関数名を対応させる。単体版とラックは同じ関数を呼び、引数は状態の先頭、左右の入力、各パラメータ、必要な場合のみ外部キーの順。製品ごとの処理を変えるときは time、space、cleanup、impulse の該当関数を編集する。ディレイの書き込み、保持と解除、3 帯域の合成、ドライとウェットの混合は個別の共通関数にまとめている。
 
 ## Recipe への登録
 

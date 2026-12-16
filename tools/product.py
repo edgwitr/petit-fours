@@ -58,6 +58,9 @@ class Product:
     clear: int = 0
     latency: int = 0
     sidechain: bool = False
+    deps: tuple = ()
+    pins: tuple = ('Left','Right')
+    unitless_sliders: tuple = ()
 
     @property
     def ports(self):
@@ -84,7 +87,7 @@ class Product:
         for i,d in enumerate(self.dials,1):
             assert d.lo <= d.default <= d.hi and d.lo < d.hi and d.step > 0
             assert not d.log or d.lo > 0
-            unit = f' ({d.unit})' if d.unit else ''
+            unit = f' ({d.unit})' if d.unit and i not in self.unitless_sliders else ''
             curve = ':log' if d.log and i not in self.linear_sliders else ''
             lines.append(f'slider{i}:{d.default}<{d.lo},{d.hi},{d.step}{curve}>-{d.label}{unit}')
         if self.mode:
@@ -94,10 +97,10 @@ class Product:
 
     def wiring(self, deps):
         lines = [f'import {dep}.jsfx-inc' for dep in deps]
-        lines.extend(['in_pin:Left','in_pin:Right'])
+        lines.extend('in_pin:'+label for label in self.pins)
         if self.sidechain:
             lines.extend(['in_pin:Key L','in_pin:Key R'])
-        return lines+['out_pin:Left','out_pin:Right','']
+        return lines+['out_pin:'+label for label in self.pins]+['']
 
     def bank(self):
         defaults = tuple(d.default for d in self.dials) + ((0,) if self.mode else ())
@@ -118,7 +121,7 @@ sift = Product('Sift',15,'f','Stereo filter','filter stereo',(
     Dial('Mix',100,0,100,1,'%'),
 ), (1,2), (
     ('Velvet',850,32,92,0), ('Radio',1450,65,100,1), ('Air',3500,8,75,2),
-), 'Pass', ('Low','Band','High'), suffix=' pass', linear_sliders=(1,))
+), 'Pass', ('Low','Band','High'), suffix=' pass', linear_sliders=(1,), deps=('filter',))
 
 coulis = Product('Coulis',37,'!','Single-band EQ','filter eq stereo',(
     Dial('Frequency',1000,20,20000,1,'Hz',True),
@@ -127,7 +130,36 @@ coulis = Product('Coulis',37,'!','Single-band EQ','filter eq stereo',(
 ), (1,2,3), (
     ('Body',110,3,0.71,1), ('Clear',340,-4,1.25,0),
     ('Glisten',7800,3,0.71,2), ('Hollow',920,0,4,3),
-), 'Mode', ('Bell','Low shelf','High shelf','Notch'))
+), 'Mode', ('Bell','Low shelf','High shelf','Notch'), deps=('filter',))
+
+
+salt = Product('Salt',21,'a','VCA','routing',(
+    Dial('Gain',100,0,100,0.1,'%'),
+), (1,), (('Silence',0),('Half',50)), pins=('A Left','A Right'), unitless_sliders=(1,))
+
+swirl = Product('Swirl',17,'w','Stereo rotation','stereo utility',(
+    Dial('Angle',0,-45,45,0.1,'deg'), Dial('Mix',100,0,100,1,'%'),
+), (2,), (('Lean Left',-15,100),('Lean Right',15,100),('Side / Mid',45,100)), deps=('stereo',))
+
+bonbon = Product('Bonbon',18,'m','Ring modulation','ring modulation stereo',(
+    Dial('Frequency',110,1,2000,0.1,'Hz',True), Dial('Mix',30,0,100,1,'%'),
+), (1,2), (('Pulse',4,50),('Copper',220,75),('Glass',739.9,100)), linear_sliders=(1,), deps=('lfo',))
+
+ripple = Product('Ripple',9,'7','Chorus','chorus stereo',(
+    Dial('Rate',0.42,0.05,3,0.01,'Hz'), Dial('Depth',3.5,0,8,0.1,'ms'),
+    Dial('Mix',45,0,100,1,'%'),
+), (1,2,3), (
+    ('Silk Doubler',0.18,1.2,32), ('Sea Glass',0.55,4.2,48),
+    ('Worn Cassette',0.73,1.7,100), ('Deep Water',1.2,6.8,42),
+), deps=('lfo','delay'))
+
+twist = Product('Twist',7,'5','Phaser','phaser stereo',(
+    Dial('Rate',0.23,0.02,4,0.01,'Hz'), Dial('Center',850,100,4000,1,'Hz',True),
+    Dial('Sweep',2.7,0,4,0.1,'oct'), Dial('Mix',50,0,100,1,'%'),
+), (1,2,3,4), (
+    ('Slow Orbit',0.08,620,2.2,45), ('Funk Keys',0.67,1250,1.6,50),
+    ('Low Tide',0.16,260,1.3,38), ('Laser Sweep',1.8,1700,3.1,52),
+), deps=('filter','lfo'))
 
 
 @dataclass(frozen=True)
@@ -141,32 +173,46 @@ class Panel:
     knobs: tuple
     plot: str = ''
     hide: tuple = ()
+    modulation: tuple = ()
 
 
-filters = (
+panels = (
     (sift, Panel(480,250,'FILTER','1,0.78,0.49,0.51,0.27,0.09',
-                 (50,162),(29,60,134,144),(96,149,144))),
+                 (50,162),(29,60,134,144),(149,96,240,384))),
     (coulis, Panel(500,328,'EQUALIZER','1,0.51,0.63,0.65,0.12,0.29',
-                   (51,244),(24,59,113,113),(95,232,155),'plot.eel',(2,3))),
+                   (51,244),(24,59,113,113),(232,95,250,405),'plot.eel',(2,3))),
+    (salt, Panel(520,210,'VCA','0.96,0.70,0.53,0.56,0.23,0.09',(50,122),(),(110,260))),
+    (swirl, Panel(380,210,'ROTATE','0.56,0.85,1,0.11,0.32,0.53',(50,124),(),(111,104,276))),
+    (bonbon, Panel(440,210,'RING MOD','1,0.78,0.49,0.51,0.27,0.09',(50,124),(),(111,119,321))),
+    (ripple, Panel(480,310,'STEREO CHORUS','0.56,0.89,0.79,0.07843,0.39216,0.32941',
+                   (49,105),(),(218,89,240,391),
+                   modulation=('DELAY MODULATION','slider2/8*sin(ui_t*4*$pi+ui_ch*$pi/2)'))),
+    (twist, Panel(480,310,'STEREO PHASER','0.95,0.68,0.91,0.53333,0.21569,0.46275',
+                  (49,105),(),(218,70,184,296,410),
+                  modulation=('SWEEP   /   LOG FREQUENCY','(log(slider2/800)/log(2)+slider3*sin(ui_t*4*$pi+ui_ch*$pi/2))/7'))),
 )
 
 
-def render_filter(product, panel):
+def render_panel(product, panel):
     folder = src/product.name.lower()
-    out = product.header()+product.wiring(('math','filter','preset','panel'))
+    out = product.header()+product.wiring(('math',*product.deps,'preset','panel'))
     w,h = panel.width,panel.height
     top,height = panel.frame
     out.extend([(folder/'dsp.eel').read_text().rstrip(),'',f'@gfx {w} {h}',
                 f'ui_begin({w},{h},"{product.name.upper()}","{panel.title}",{panel.color},{product.count+1});',
                 *product.bank(),f'ui_factory({w});',f'ui_panel(14,{top},{w-28},{height});'])
-    x,y,width,gap = panel.buttons
     for i,label in enumerate(product.buttons):
+        x,y,width,gap = panel.buttons
         out.append(f'ui_choice({product.count},{i},0,{x+gap*i},{y},{width},"{label}");')
     if panel.plot:
         out.append((folder/panel.plot).read_text().rstrip())
-    left,y,gap = panel.knobs
+    if panel.modulation:
+        caption,expr = panel.modulation
+        out.append((src/'modulation.eel').read_text().format(caption=caption,expr=expr).rstrip())
+    y,*positions = panel.knobs
+    assert len(positions)==len(product.dials)
     for i,d in enumerate(product.dials,1):
-        x = left+(i-1)*gap
+        x = positions[i-1]
         fmt = d.display().replace('%+','%')
         knob = f'ui_knob({i},{x},{y},"{d.label}","{fmt}",{d.lo},{d.hi},{d.step},{d.default},{int(d.log)})'
         if panel.hide and i == panel.hide[0]:
