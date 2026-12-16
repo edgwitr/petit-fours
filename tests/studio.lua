@@ -377,3 +377,9 @@ press(270,200)
 press(230,669)
 assert(opened=="JS: petit-fours/palmier.jsfx",opened)
 print("Catalog scrolling OK")
+chain={}
+gfx.mouse_x,gfx.mouse_y,gfx.mouse_wheel=80,420,-120
+tick(); gfx.mouse_wheel=-120; tick()
+press(77,669)
+assert(#chain==1 and opened=="JS: petit-fours/biscuit.jsfx",opened)
+print("Biscuit instrument OK")

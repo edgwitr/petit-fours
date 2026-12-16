@@ -1,0 +1,84 @@
+// Original one-shots. Ten mono voices per kit at a fixed internal rate.
+// 0..9 = kick, snare, clap, closed/open hats, low/high tom, rim, bell, crash.
+@init
+function biscuit_note(n) (
+  n==36 || n==35 ? 0 : n==38 || n==40 ? 1 : n==39 ? 2 :
+  n==42 || n==44 ? 3 : n==46 ? 4 : n==41 || n==43 || n==45 ? 5 :
+  n==47 || n==48 || n==50 ? 6 : n==37 ? 7 : n==56 ? 8 :
+  n==49 || n==57 ? 9 : -1;
+);
+function biscuit_label(i) (
+  i==0 ? "KICK" : i==1 ? "SNARE" : i==2 ? "CLAP" : i==3 ? "CH" :
+  i==4 ? "OH" : i==5 ? "TOM L" : i==6 ? "TOM H" : i==7 ? "RIM" :
+  i==8 ? "BELL" : "CRASH";
+);
+function biscuit_length(i,kit) (
+  i==0 ? (kit ? 36000 : 14400) : i==3 || i==7 ? 4800 :
+  i==9 ? 43200 : i==4 || i==5 || i==6 ? 24000 : 14400;
+);
+function biscuit_base(i,kit) (4096+(kit*10+i)*44000;);
+function biscuit_square(t,hz) (2*(sin(t*hz)>=0)-1;);
+function biscuit_build(i,kit) local(base,n,j,t,p,x,u,v,seed,low,high,metal,body,hz,tail,burst) (
+  base=biscuit_base(i,kit); n=biscuit_length(i,kit);
+  seed=173+i*79+kit*101; low=j=0;
+  loop(n,
+    t=j/24000; p=2*$pi*t;
+    seed=seed*16807; seed-=2147483647*floor(seed/2147483647);
+    u=seed/1073741824-1; low+=0.64*(u-low); high=u-low;
+    i==0 ? (
+      hz=kit ? 48 : 59;
+      body=sin(2*$pi*(hz*t+(kit ? 1.05 : 1.52)*(1-exp(-t*115))));
+      x=0.91*body*exp(-t*(kit ? 4.3 : 11))+0.34*high*exp(-t*420);
+    ) : i==1 ? (
+      hz=kit ? 174 : 194;
+      body=sin(p*hz+0.65*(1-exp(-t*70)))+0.44*sin(p*hz*1.59);
+      x=0.48*body*exp(-t*25)+(kit ? 0.76 : 1.05)*(u-0.52*low)*exp(-t*(kit ? 15 : 21));
+    ) : i==2 ? (
+      burst=t<0.033 ? exp(-260*(t-0.011*floor(t/0.011))) : 0;
+      x=(u-0.42*low)*(burst+0.58*exp(-t*12));
+    ) : i==3 || i==4 || i==9 ? (
+      metal=(biscuit_square(p,3187)+biscuit_square(p,4231)+biscuit_square(p,5347)
+            +biscuit_square(p,6029)+biscuit_square(p,7193)+biscuit_square(p,8377))/6;
+      tail=i==3 ? (kit ? 64 : 87) : i==4 ? 10 : 4;
+      x=((kit ? 0.64 : 1.15)*high+(kit ? 0.63 : 0.24)*metal)*exp(-tail*t);
+    ) : i==5 || i==6 ? (
+      hz=(i==5 ? 105 : 163)*(kit ? 0.88 : 1);
+      x=(0.8*sin(p*hz+3*(1-exp(-45*t)))+0.15*sin(p*hz*1.53))*exp(-t*(kit ? 8 : 13))
+        +0.24*u*exp(-t*120);
+    ) : i==7 ? (
+      x=(0.45*sin(p*476)+0.34*sin(p*1660)+0.3*sin(p*2390)+0.22*u)*exp(-t*91);
+    ) : (
+      v=kit ? 1 : 1.08;
+      x=(0.36*sin(p*540*v)+0.32*sin(p*800*v)+0.13*sin(p*1620*v))*exp(-t*14)
+        +0.25*high*exp(-t*190);
+    );
+    x=max(-1,min(1,x))*min(1,(n-1-j)/120);
+    base[j]=kit ? x : floor(x*127+0.5)/127;
+    j+=1;
+  );
+);
+function biscuit_hit(i,vel,kit) local(b) (
+  i>=0 && i<10 ? (
+    // Both hats share a choke group. A new strike replaces the previous tail.
+    i==3 || i==4 ? (48[0]=64[0]=0;);
+    b=16*i;
+    b[0]=vel/127; b[1]=0; b[2]=biscuit_base(i,kit); b[3]=biscuit_length(i,kit);
+    b[4]=1;
+  );
+);
+function biscuit_render(increment,smooth) instance(left,right) local(i,b,idx,src,v,pan) (
+  i=b=left=right=0;
+  loop(10,
+    b[5]+=smooth*(slider(i+1)*0.01-b[5]);
+    b[4]*=0.9995;
+    b[0] ? (
+      idx=floor(b[1]); src=b[2]+idx;
+      v=(src[0]+(b[1]-idx)*(src[1]-src[0]))*b[0]*b[5];
+      pan=i==3 || i==4 ? 0.17 : i==5 ? -0.24 : i==6 ? 0.24 : i==8 ? -0.15 : 0;
+      left+=v*(1-pan); right+=v*(1+pan);
+      b[1]+=increment;
+      b[1]>=b[3]-1 ? b[0]=0;
+    );
+    b+=16; i+=1;
+  );
+);

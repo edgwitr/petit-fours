@@ -1,0 +1,188 @@
+desc:Petit Fours - Biscuit
+// Studio 47 + instrument kick snare clap tune level | Drum machine
+tags: instrument drums percussion sequencer
+slider1:93<0,100,1>-Kick (%)
+slider2:79<0,100,1>-Snare (%)
+slider3:57<0,100,1>-Clap (%)
+slider4:50<0,100,1>-Closed hat (%)
+slider5:49<0,100,1>-Open hat (%)
+slider6:77<0,100,1>-Low tom (%)
+slider7:71<0,100,1>-High tom (%)
+slider8:57<0,100,1>-Rim (%)
+slider9:46<0,100,1>-Bell (%)
+slider10:47<0,100,1>-Crash (%)
+slider11:0<0,1,1{Crisp,Deep}>-Kit
+slider12:0<-7,7,0.1>-Tune (st)
+slider13:-9<-36,0,0.1>-Level (dB)
+slider14:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+slider15:0<0,1,1{MIDI,Pattern}>-Source
+slider16:0<0,40,1>-Swing (%)
+import math.jsfx-inc
+import preset.jsfx-inc
+import panel.jsfx-inc
+import biscuit-kit.jsfx-inc
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+@init
+// 0..159 voices, 256..415 editable velocities, 512..521 pad requests.
+// The one-shot bank starts at 4096. The MIDI queue follows it at 900000.
+function biscuit_pattern(p,n) local(i) (
+  memset(p,0,160);
+  i=0;
+  loop(4,
+    p[i*4]=112;
+    p[48+i*4]=58; p[50+i*4]=89;
+    i+=1;
+  );
+  p[20]=p[28]=110; p[44]=72;
+  n==2 ? (
+    p[4]=p[12]=0; p[6]=87; p[11]=96;
+    p[23]=45; p[51]=p[59]=48; p[54]=0; p[70]=92;
+    p[131]=68; p[138]=78;
+  );
+  n==3 ? memset(p,0,160);
+);
+function biscuit_step(p,step,kit) local(i) (
+  i=0;
+  loop(10,
+    p[step]>0 ? biscuit_hit(i,p[step],kit);
+    i+=1; p+=16;
+  );
+);
+function biscuit_clock(pos,swing) local(pair,within) (
+  pair=floor(pos*2); within=pos*2-pair;
+  (2*pair+(within>=0.5+swing*0.005))&15;
+);
+memset(0,0,160); memset(512,0,10);
+!pattern_ready ? (biscuit_pattern(256,2); pattern_ready=1;);
+540[0]=93; 540[1]=79; 540[2]=57; 540[3]=50; 540[4]=49; 540[5]=77; 540[6]=71; 540[7]=57; 540[8]=46; 540[9]=47;
+voice=0;
+loop(10,
+  biscuit_build(voice,0); biscuit_build(voice,1);
+  0[voice*16+5]=slider(voice+1)*0.01;
+  voice+=1;
+);
+smooth=pf_slew(0.004);
+gain=pf_gain(slider13); pitch=24000/srate*2^(slider12/12);
+last_step=-1; ext_tail_size=-1;
+
+@serialize
+file_avail(0)<0 ? file_mem(0,256,160) : (
+  file_mem(0,256,160)!=160 ? biscuit_pattern(256,2);
+  pattern_ready=1;
+);
+
+@block
+rd=wr=900000; frame=0;
+while(midirecv(offset,status,note,vel)) (
+  midisend(offset,status,note,vel);
+  kind=status&240;
+  drum=kind==144 && vel>0 ? biscuit_note(note) :
+    kind==176 && (note==120 || note==123) ? 10 : -1;
+  drum>=0 && wr<998304 ? (
+    wr[0]=offset; wr[1]=drum; wr[2]=vel; wr+=3;
+  );
+);
+running=slider15 && (play_state&1);
+!running ? last_step=-1;
+beat=beat_position; beat_inc=tempo/(60*srate);
+gain_to=pf_gain(slider13); pitch_to=24000/srate*2^(slider12/12);
+voice=0;
+loop(10,
+  512[voice] ? (biscuit_hit(voice,112,slider11); 512[voice]=0;);
+  voice+=1;
+);
+
+@sample
+while(rd<wr && rd[0]<=frame) (
+  rd[1]==10 ? (
+    voice=0; loop(10,0[voice*16]=0; voice+=1;);
+  ) : !slider15 ? biscuit_hit(rd[1],rd[2],slider11);
+  rd+=3;
+);
+frame+=1;
+running ? (
+  step=biscuit_clock(beat,slider16);
+  step!=last_step ? (biscuit_step(256,step,slider11); last_step=step;);
+  beat+=beat_inc;
+);
+gain+=smooth*(gain_to-gain); pitch+=smooth*(pitch_to-pitch);
+kit.biscuit_render(pitch,smooth);
+spl0=gain*kit.left; spl1=gain*kit.right;
+
+@gfx 782 464
+ui_begin(782,464,"BISCUIT","DRUM MACHINE",1,0.61,0.34,0.61,0.22,0.07,14);
+ui_bank();
+ui_entry("Init"); ui_param(93); ui_param(79); ui_param(57); ui_param(50); ui_param(49); ui_param(77); ui_param(71); ui_param(57); ui_param(46); ui_param(47); ui_param(0); ui_param(0); ui_param(-9); ui_end_entry();
+ui_entry("Arcade"); ui_param(98); ui_param(86); ui_param(69); ui_param(58); ui_param(51); ui_param(80); ui_param(75); ui_param(68); ui_param(55); ui_param(55); ui_param(0); ui_param(1); ui_param(-9); ui_end_entry();
+ui_entry("Neon Room"); ui_param(95); ui_param(91); ui_param(76); ui_param(42); ui_param(55); ui_param(71); ui_param(69); ui_param(55); ui_param(48); ui_param(47); ui_param(0); ui_param(-2); ui_param(-9); ui_end_entry();
+ui_entry("Deep Pocket"); ui_param(94); ui_param(77); ui_param(63); ui_param(53); ui_param(48); ui_param(74); ui_param(74); ui_param(61); ui_param(50); ui_param(50); ui_param(1); ui_param(0); ui_param(-10); ui_end_entry();
+ui_entry("Night Drive"); ui_param(99); ui_param(68); ui_param(78); ui_param(60); ui_param(48); ui_param(68); ui_param(68); ui_param(66); ui_param(48); ui_param(53); ui_param(1); ui_param(-2); ui_param(-10); ui_end_entry();
+ui_factory(782);
+ui_panel(14,52,754,132);
+ui_choice(11,0,0,25,67,104,"Crisp");
+ui_choice(11,1,0,129,67,104,"Deep");
+ui_choice(15,0,0,25,110,104,"MIDI");
+ui_choice(15,1,0,129,110,104,"Pattern");
+ui_dim(); ui_text(25,161,slider15 ? "Sync to REAPER playback" : "Play pads or send MIDI",1,0);
+ui_knob(12,312,115,"Tune","%+.1f st",-7,7,0.1,0,0);
+ui_knob(16,438,115,"Swing","%.0f %%",0,40,1,0,0);
+ui_knob(13,564,115,"Level","%.1f dB",-36,0,0.1,-9,0);
+ui_caption(649,80,"PATTERNS");
+ui_hot=ui_hit(646,97,108,36);
+ui_hot ? ui_color() : ui_pair(0.95,0.89,0.82,0.28,0.22,0.23);
+ui_box(646,97,108,36); ui_ink(); ui_text(700,115,"Load ...",3,1);
+ui_hot && ui_click ? (
+  gfx_x=646*ui_s; gfx_y=133*ui_s; ui_click=0;
+  pick_pattern=gfx_showmenu("Four Floor|Pocket|Clear");
+  pick_pattern ? (biscuit_pattern(256,pick_pattern); ui_write(15,1,1); sliderchange(-1););
+);
+ui_panel(14,192,754,157);
+ui_i=0;
+loop(10,
+  ui_x0=24+74*ui_i; ui_id=ui_i+1;
+  ui_hot=ui_hit(ui_x0,199,66,97);
+  ui_hot && (ui_reset || (ui_click && ui_double(ui_id,0))) ? (
+    ui_write(ui_id,0[540+ui_i],1);
+  ) : ui_hot && ui_click ? ui_active=ui_id;
+  ui_active==ui_id && ui_down ? ui_write(ui_id,max(0,min(100,floor((289-ui_y)*1.25+0.5))),0);
+  ui_dim(); ui_box(ui_x0+32,209,2,80);
+  ui_j=0; loop(5,
+    ui_box(ui_x0+19,209+20*ui_j,8,1); ui_box(ui_x0+39,209+20*ui_j,8,1);
+    ui_j+=1;
+  );
+  ui_i==selected ? ui_color() : ui_ink();
+  ui_box(ui_x0+12,284-slider(ui_id)*0.8,42,10);
+  ui_pair(1,1,1,0.12,0.08,0.09); ui_box(ui_x0+15,289-slider(ui_id)*0.8,36,1);
+  ui_hot=ui_hit(ui_x0,300,66,40);
+  ui_hot && ui_click ? (selected=ui_i; 512[ui_i]=1;);
+  selected==ui_i ? ui_color() : ui_pair(0.95,0.89,0.82,0.28,0.22,0.23);
+  ui_box(ui_x0,300,66,40);
+  selected==ui_i ? ui_pair(1,1,1,0.1,0.1,0.1) : ui_ink();
+  ui_text(ui_x0+33,321,biscuit_label(ui_i),3,1);
+  0[16*ui_i+4]>0.035 ? (ui_color(); ui_box(ui_x0+3,295,60,3););
+  ui_i+=1;
+);
+ui_panel(14,356,754,74);
+ui_caption(25,373,biscuit_label(selected));
+ui_dim(); ui_text(108,373,"Click: hit / accent / off     Right: clear",3,0);
+ui_text(562,373,slider15 ? "16 STEPS" : "Edit to enable Pattern",3,0);
+ui_i=0;
+loop(16,
+  ui_x0=24+46*ui_i+2*floor(ui_i/4);
+  cell=256+selected*16+ui_i;
+  ui_hit(ui_x0,386,42,34) && (ui_click || ui_reset) ? (
+    cell[0]=ui_reset || cell[0]>95 ? 0 : cell[0] ? 116 : 76;
+    !slider15 ? ui_write(15,1,1);
+    sliderchange(-1);
+  );
+  cell[0]>95 ? ui_color() : cell[0] ? ui_blue() :
+    ui_i%4==0 ? ui_pair(0.86,0.78,0.7,0.38,0.3,0.28) : ui_pair(0.94,0.88,0.81,0.25,0.2,0.2);
+  ui_box(ui_x0,386,42,34);
+  cell[0] ? ui_pair(1,1,1,0.09,0.06,0.05) : ui_dim();
+  sprintf(#step_num,"%d",ui_i+1); ui_text(ui_x0+21,403,#step_num,3,1);
+  last_step==ui_i ? (ui_color(); ui_box(ui_x0,423,42,3););
+  ui_i+=1;
+);

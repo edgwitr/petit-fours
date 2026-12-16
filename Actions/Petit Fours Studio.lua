@@ -53,6 +53,7 @@ register({"Honeycomb","Comb","honeycomb","&"},"fx",3,{input={frequency=0,feedbac
 register({"Palmier","Wavefolder","palmier","*"},"fx",4,{input={drive=0,round=1,mix=2,tone=3}})
 register({"Cassata","Wow + Flutter","cassata","("},"fx",4,{input={rate=0,wow=1,mix=2,flutter=3}})
 register({"Toffee","Tape","toffee",")"},"fx",4,{input={drive=0,emphasis=1,mix=2,tone=3}})
+register({"Biscuit","Drum machine","biscuit","+"},"instrument",nil,{input={kick=0,snare=1,clap=2,tune=11,level=12}})
 -- END MODULES
 local names={}
 for i,item in ipairs(catalog) do

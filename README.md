@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール全46種。Init を除く215種類の FACTORY プリセットと、7種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール全47種。Init を除く219種類の FACTORY プリセットと、7種類の共有ラックプリセットを収録。
 
 | 入口 | 内容 |
 | --- | --- |
@@ -19,6 +19,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール全46種。Init 
 
 | 系譜 | 現在の製品 | 音作りの出発点 |
 | --- | --- | --- |
+| ドラムマシン | Biscuit | MIDI や内蔵の 16 ステップでリズムを作る |
 | 植物のシンセ | Sprout、Mint、Bloom | それぞれの楽器に備わった発振器や変調機能で音色を作る |
 | お菓子の詰め合わせ | Assort、Charlotte Preview | レーンにモジュールを並べ、信号の流れと変調を組み立てる |
 
@@ -35,6 +36,14 @@ Assort 系の新しい楽器として設計する。単体の Assort は引き�
 
 開発用の譜面は [scores.py](tests/scores.py) にある。
 `python3 tests/scores.py` で全曲を照合する。`--demo` を付けると各 RPP の MIDI を書き直す。
+
+## Biscuit
+
+[Biscuit.RPP](Examples/Biscuit.RPP) を再生し、Crisp と Deep を切り替える。同じビートで、TR-707 をイメージした短いキックと粗い 8 ビットの質感、TR-808 をイメージした長く丸い低音を聴き比べられる。どちらも独自に合成した音で、外部サンプルは不要。
+
+- **Pattern** は REAPER のテンポに同期する。パッドを押して音を選び、下のステップをクリックすると通常、アクセント、休符の順に変わる。右クリックで休符。ステップを編集すると自動で Pattern に切り替わる。
+- **Load** で Four Floor、Pocket または Clear を選ぶと全パートを書き換える。FACTORY の音色変更では打ち込みを保持する。Swing は内蔵パターンにだけ効く。
+- **MIDI** が新規挿入時の初期設定。パッドの左から順に 36、38、39、42、46、43、50、37、56、49。CH で OH の余韻を止められる。
 
 ## ダイナミクス
 
@@ -57,7 +66,7 @@ Assort の Press を選び、REDUCTION で圧縮量を確認できる。Macro 1 
 
 ## 音色と動き
 
-[HoneyTwist.RPP](Examples/HoneyTwist.RPP) は 100 BPM の 4 小節。各トラックをソロにすると、短いフレーズと和音で揺れの違いを聴き比べられる。
+[HoneyTwist.RPP](Examples/HoneyTwist.RPP) は 100 BPM の 4 小節。3 本目の Biscuit をミュートするとリズムを外せる。最初の 2 本を順にソロにすると、短いフレーズと和音で揺れの違いを聴き比べられる。
 Assort と Charlotte の **Factory presets** からも両方のラックを呼び出せる。
 
 | トラック | Macro 1 | Macro 2 | Macro 3 | Macro 4 |
@@ -438,6 +447,7 @@ Assort と Charlotte の FX ページでは左下の Factory presets から Peac
 
 | FX | プリセット |
 | --- | --- |
+| Biscuit | Arcade, Neon Room, Deep Pocket, Night Drive |
 | Bloom | Viola, Rose, Pansy, Borage, Lilac, Hibiscus, Jasmine, Unfold, Glass Current |
 | Syrup | Snap, Silk |
 | Peel | Double, Swell |

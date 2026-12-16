@@ -204,7 +204,27 @@ reel_cream=part([[(2,8,(53,60,64,69),61),(12,3,(60,65,72),54)],
                  [(2,10,(53,58,62,69),60),(13,2,(58,65,70),51)],
                  [(1,6,(55,61,64,70),62),(8,6,(55,61,64,69),53)]],roll=27)
 
-scores={'HoneyTwist':[honey_twist,reel_cream],'SugarDip' :[dip_key,dip_pad],'PralineSundae' :[sundae],'Unfold':[unfold],'CandyRush':candy*2,'MintSorbet':sorbet,'MintGarden':mint,'Sprout':sprout,
+def beats(kicks, swing, style):
+    bars=[]
+    for i,bar in enumerate(kicks):
+        hits=[(pos,.4,36,112 if pos==0 else 96 if pos%2==0 else 83) for pos in bar]
+        hits+=[(4,.45,38,104),(12,.45,38,110)]
+        if style!='light':
+            hits+=[(12.06,.4,39,74),(3 if i%2==0 else 10,.35,56,62)]
+        for pos in range(0,16,2):
+            opened=pos==14 and i%2==0 or pos==6 and i==1
+            hits.append((pos,.35,46 if opened else 42,76 if pos%4 else 50))
+        if i%2: hits.extend([(3,.3,42,43),(7,.3,38,39),(11,.3,42,58)])
+        if i==3: hits.extend([(13,.3,50,78),(14,.4,43,87),(15,.3,37,73)])
+        if i==0 and style=='break': hits.append((0,.4,49,61))
+        bars.append(hits)
+    return part(bars,swing=swing)
+
+honey_beat=beats([[0,6,8,11],[0,6,9,14],[0,6,8,10],[0,5,8,11]],28,'break')
+dip_beat=beats([[0,6,8,14],[0,7,10],[0,6,8,11],[0,5,8,14]],20,'pocket')
+sundae_beat=beats([[0,7,10],[0,6,11],[0,5,8],[0,6,9]],24,'light')
+
+scores={'HoneyTwist':[honey_twist,reel_cream,honey_beat],'SugarDip' :[dip_key,dip_pad,dip_beat],'PralineSundae' :[sundae,sundae_beat],'Unfold':[unfold],'CandyRush':candy*2,'MintSorbet':sorbet,'MintGarden':mint,'Sprout':sprout,
         'Mousse':mousse,'Tide':tide,'SproutSprig':[sprig]*2,'CharlotteGarden':garden,
         'Assort':[assort],'Coulis':[coulis],'Bloom':[bloom],'Lilac':[lilac],'Souffle':[souffle],
         'Prism':[prism]*2,'Praline':[praline]*4,'Marble':[marble],

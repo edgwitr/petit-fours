@@ -1,0 +1,18 @@
+<REAPER_PROJECT 0.1 "7.35" 0
+  TEMPO 112 4 4
+  <TRACK
+    NAME "Biscuit / Crisp"
+    VOLPAN 0.75 0 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 1
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS "petit-fours/biscuit.jsfx" ""
+        93 79 57 50 49 77 71 57 46 47 0 0 -9 0 1 15
+      >
+      WAK 0 0
+    >
+  >
+>

@@ -24,8 +24,8 @@ REAPER 7 で [Petit Fours Studio.lua](Petit%20Fours%20Studio.lua) を登録し�
 追加の拡張は不要。左のカードを使うには [JSFX](../Effects/README.md) を先に導入する。
 
 1. トラックをひとつ選ぶか、N で末尾に新規トラックを作る。
-2. 左のカードか右上の数字キーで追加する。例えば 1 で Sprout、9 で Mousse。
-   Sprout、Mint、Bloom（ピリオド）は先頭に入り、既に音源がある場合は追加を止める。Sugar（Y）、Dust（I）、Marble（O）とエフェクトは末尾に追加できる。
+2. 左のカードか右上に示すキーで追加する。例えば 1 で Sprout、9 で Mousse。
+   Sprout、Mint、Bloom（ピリオド）、Biscuit（+）は先頭に入り、既に音源がある場合は追加を止める。Sugar（Y）、Dust（I）、Marble（O）とエフェクトは末尾に追加できる。
 3. 右の一覧には他社製を含む通常のトラック FX が並ぶ。名前で開き、ON/OFF でバイパスする。
    Studio にフォーカスがある間は J/K で移動、Enter で開く、B でバイパス、Esc で終了。
 4. T または右上のボタンで Studio の配色を切り替える。選択は次回も保持される。
