@@ -55,7 +55,7 @@ qa_frame==1 ? (
 
   check(pastry_valid(model),"emptyModel");
   qa_kind=1;
-  loop(6,
+  loop(7,
     qa_i=1; qa_ok=1;
     loop(12,qa_ok*=pastry_add(qa_kind)==qa_i; qa_i+=1;);
     check(qa_ok && !pastry_add(1) && pastry_count(model)==12 && pastry_valid(model),"capacity");
@@ -167,6 +167,27 @@ steps=[
     (0,0,0,'pf_midi_event(128,69,0); render(ceil(srate*0.03)); check(!0[14] && render(512)>0.01,"release");'),
     (0,0,0,'check(pastry_try(4,1,1,1) && pastry_try(3,1,4,1) && pastry_try(15,1,3,1),"vcaSift");'),
     (0,0,0,'check(!direct_gate[3] && render(512)>0.01 && pastry_valid(model),"tailSift");'),
+    (0,0,0,'pf_midi_event(176,120,0); pastry_empty(model); selected=13; page=0; pastry_add(2); pastry_add(2); a[7]=80; b[7]=50; a[6]=b[6]=1;'),
+    (175,83,1,''),
+    (100,348,1,'check(selected==3 && c[0]==10 && !c[5] && c[6]==100 && c[7]==100,"ratio");'),
+    (855,165,1,'check(c[1]==1 && !c[2],"inputA");',2),
+    (855,211,1,'pf_midi_event(144,69,127); render(ceil(srate*0.1)); check(c[2]==2 && abs(signals[3]-0.4)<0.001 && !audio[3],"multiply");',3),
+    (450,168,1,'render(1); check(c[5]==1 && signals[3]==1,"addClip");'),
+    (580,168,1,'render(1); check(c[5]==2 && abs(signals[3]-0.3)<0.001,"subtract");'),
+    (320,202,1,'render(1); check(c[5]==3 && abs(signals[3]-0.5)<0.001,"min");'),
+    (450,202,1,'render(1); check(c[5]==4 && abs(signals[3]-0.8)<0.001,"max");'),
+    (580,202,1,'render(1); check(c[5]==5 && abs(signals[3]-0.65)<0.001,"mean"); c[6]=-100;'),
+    (320,168,1,'render(ceil(srate*0.1)); check(abs(signals[3]+0.4)<0.001,"signed");'),
+    (367,393,2,'check(c[6]==100 && !pastry_try(15,1,3,0) && !pastry_try(13,3,3,0) && !pastry_try(3,2,14,0),"cvOnly");'),
+    (0,0,0,'check(pastry_add(10)==4 && pastry_try(4,1,3,1) && pastry_try(4,2,2,1) && !pastry_try(3,2,4,0),"cascade");'),
+    (0,0,0,'render(ceil(srate*0.1)); check(abs(signals[4]-0.2)<0.001,"chain"); d[5]=6; check(!pastry_valid(model),"badOp"); d[5]=0;'),
+    (855,211,1,'render(1); check(!c[2] && !signals[3] && !signals[4],"offZero");',1),
+    (0,0,0,'pastry_add(1); pastry_add(9); pastry_add(3); e[7]=1; pastry_try(3,2,5,1); pastry_try(6,2,3,1); pastry_try(7,2,4,1); check(!pastry_try(5,2,4,0) && !pastry_try(3,1,6,0),"noFeedback");'),
+    (0,0,0,'render(ceil(srate*0.15)); check(abs(signals[3]+0.8)<0.002 && coeff[68]<810 && coeff[68]>780,"sweep");'),
+    (0,0,0,'pf_midi_event(128,69,0); render(ceil(srate*0.03)); check(!vca_cv[4] && abs(signals[4])>0.0001 && pastry_valid(model),"gateTail");'),
+    (0,0,0,'pastry_remove(4); check(!c[2] && c[1]==1 && d[1]==3,"pruneRatio");'),
+    (0,0,0,'pastry_add(1); e[7]=1; pastry_try(3,2,5,1); pf_midi_event(176,120,0); pf_midi_event(144,69,127);'),
+    (0,0,0,'render(ceil(srate*0.15)); check(patch_ok && pastry_valid(model),"ratioRecall");'),
 ]
 checks=[]
 for i,(x,y,cap,test,*pick) in enumerate(steps):
