@@ -27,24 +27,19 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全7
 
 ## Patisserie
 
-新規挿入時は Mixer → Output の直結（DIRECT）で、発振器・ADSR・VCA は空。どの空き枠からでも **+ Oscillator A → Connect → Test A3** で最初の音を鳴らせる。
-試聴音は Tune が 0 st のとき 220 Hz。MIDI では和音も弾ける。
-4 枠には Oscillator A、Oscillator B、ADSR、VCA を各 1 基まで置ける。**Move** を押して空き枠を選ぶと移動し、別の部品を選ぶと位置を交換する。元の枠を選ぶとキャンセル。配置はプロジェクトに保存される。表示順を変えても配線と処理順は変わらない。
+新規挿入時は Mixer と Output が直結している。中央の **+ Oscillator A** を押し、右の Mixer で **Connect**、下の **Test A3** で最初の音を鳴らそう。Tune が 0 st なら 220 Hz。MIDI では和音も弾ける。
 
-各発振器の Mix A / Mix B でミキサーへの音量を調整できる。端子をクリックしてつなぎ、線をクリックして外す。
-Disconnect は波形と Tune を保つ。Remove で取り除いてから追加すると Sine、0 st に戻る。
+- **Objects** で編集する部品を選ぶ。+ Add から Oscillator A、Oscillator B、ADSR、VCA を各 1 基まで追加できる。Up / Down で一覧の並びを変えても音と配線は変わらない。表示順はプロジェクトに保存される。
+- **Parameters** で選んだ部品を調整する。発振器なら波形と音程、ADSR ならカーブを見ながら時間や持続レベルを編集できる。Mixer では A と B の音量をまとめて調整できる。
+- **I/O** で端子か Connect / Disconnect を押す。発振器の出力と Mixer の入力はどちらからでもつなげる。Disconnect は設定を保つ。Remove で発振器を取り除き、追加し直すと Sine、0 st、未接続に戻る。
 
-**+ ADSR** で音程だけに変化を付けられる。**+ VCA** は Mixer と Output の間に入り、ADSR があれば ADSR、なければ Gate を選ぶ。VCA の Control から **+ ADSR** で追加すると音量制御にもつながる。ADSR を外すと、その ADSR を使っていた VCA は Gate に戻る。VCA を外すと DIRECT に戻り、鍵盤とペダルで音を開閉する。デモには両方を配置済み。
+[Patisserie.RPP](Examples/Patisserie.RPP) では B の 5 Hz の正弦波が A の三角波を ±0.5 半音揺らす。B を選び、I/O の **Pitch Routing** で Off と B > A を聴き比べよう。B を Mixer から外しても変調は効く。変調は同時に片方向だけで、深さは最大 24 半音。
 
-**VCA** は音声に制御信号（CV）を掛ける。Control で **ADSR** を選ぶと各音の立ち上がり、減衰、持続レベル、余韻を調整できる。**Gate** は鍵盤とペダルで直接開閉し、**Off** は閉じたままにする。Mixer → VCA と VCA → Output は個別に外せる。
+発振器ごとに **Note**（鍵盤追従）、**Free**（Hz 指定）、**Sync**（1 周の拍数）を選べる。Sync はテンポに追従し、位相はボイスごとに進む。Free / Sync で基準周波数が 20 Hz 未満のときは変調専用になる。
 
-**ADSR** は音量と音程の両方に使える。デモで VCA を Gate にして **ADSR > Note Pitch** を +12 st にすると、音量を保ちながら音程が上がって下がる。Sustain を 0% にすると元の音程まで戻る。MIDI Gate → ADSR の線を外すと Release を経て変調が止まり、Gate で開いた VCA はそのまま鳴る。Test A3 も同じ経路を通る。
+**VCA** を追加すると Mixer と Output の間に入り、ADSR があれば ADSR、なければ Gate で音量を制御する。Gate は鍵盤とペダルで直接開閉し、Off は閉じたままにする。VCA を外すと直結に戻る。
 
-A と B はそれぞれ **Note**（鍵盤追従）、**Free**（Hz 指定）、**Sync**（1 周の拍数）を選べる。Sync はテンポに追従し、位相はボイスごとに進む。Free / Sync で基準周波数が 20 Hz 未満のときは MOD ONLY と表示し、Mixer への音声を止める。
-
-[Patisserie.RPP](Examples/Patisserie.RPP) では B の 5 Hz の正弦波が A の三角波を ±0.5 半音揺らす。
-Pitch Modulation の Off と B > A を聴き比べ、B の Rate を上げてみよう。B を Mixer から外したままでも変調は効く。
-Depth は半音単位で最大 24。変調は同時に片方向だけ使える。Off にして B を Note に戻し、Connect すると 1 オクターブ下の正弦波が重なる。
+**ADSR** は音程にも使える。デモで VCA を Gate にして、ADSR の Sustain を 0%、I/O の Note Pitch を +12 st にする。Test A3 で音量を保ったまま音程が上下する。MIDI Gate を ADSR から外すと Release を経て変調が止まる。
 
 ## デモを聴く
 
