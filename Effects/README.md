@@ -192,7 +192,7 @@ OS のポインター座標や実際のポップアップは別途、通常版�
 - `Generator` は Charlotte 発音部。処理行では単体ノブの値を格納するセルを順に指定する。Sift はモード用の 3 番を空けて 1・2・4 番を使う。
 - `Module` は Patisserie の端子、Audio・CV・Gate の組み合わせ、初期配線とパラメータを指定する。固定端子は製品一覧から独立している。
 
-対応するホストの DSP 呼び出し、状態領域、専用 GUI は個別に実装する。Charlotte の行追加メニューは手書きで、3 通りの接続条件を登録表と照合する。
+発音部と Patisserie の DSP 呼び出し、ボイスの状態管理、専用 GUI は個別に実装する。Charlotte の行追加メニューは手書きで、3 通りの接続条件を登録表と照合する。
 
 ### Studio への登録
 
@@ -203,6 +203,12 @@ OS のポインター座標や実際のポップアップは別途、通常版�
 `python3 tools/build.py --check` で同期を確認する。REAPER での実行に Python は不要。
 
 ## Assort 共通ラック
+
+Assort と Charlotte が読み込む assort.jsfx-inc は生成物。レーン処理は [assort.eel](../tools/assort.eel)、各 FX の呼び出しは [processors.eel](../tools/processors.eel) に置く。[生成処理](../tools/dispatch.py) は保存 ID 順に分岐を作り、同じ処理を使う連続 ID をまとめる。
+
+1. 単体版を検証後、Recipe の Rack に登録する。専用処理は製品名と同名の `// @processor` 節に書く。共用処理は `processor` を指定する。入力は x・y、出力は u・v。内部で Mix 済みなら w を 1 にする。
+2. スロットの交換時は共通の 20 セルを初期化する。別途 slot 先頭を単体版と同じ範囲だけ消去する場合は `shared_state=True` を指定する。単体版の @init にある定数長の memset から取得し、512 セル以内に制限する。インスタンス間でメモリを共有する設定ではない。
+3. 単体版の固定 pdc_delay から経路の補正とサイドチェインの読み出し位置を生成する。24 段直列の合計は 400 サンプル未満。外部キーは key、IR は ir で宣言する。
 
 定義を変更したら `python3 tools/build.py` で
 `rack-catalog.jsfx-inc`、`filter-map.jsfx-inc`、`filter-panel.jsfx-inc` を再生成し、`python3 tests/package.py` で整合性を確認する。

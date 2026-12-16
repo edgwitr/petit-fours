@@ -99,6 +99,13 @@ class Rack:
     mode: int = 0
     # FX generated from fx.py already supply normalized controls and format IDs.
     fields: tuple = ()
+    processor: str = ''  # Defaults to the product's own adapter.
+    shared_state: bool = False  # Reuse standalone initialization for the private slot.
+    # Derived by bind_rack from the standalone, never specified in register().
+    clear: int = 0
+    latency: int = 0
+    key: str = ''  # External sidechain: mode-selected peak or audio.
+    ir: bool = False
 
 
 @dataclass(frozen=True)
@@ -178,11 +185,30 @@ def discover(directory):
 recipes = discover(root)
 
 
+def bind_rack(item, rack):
+    """Read fixed latency and opt-in private slot initialization from the standalone."""
+    source = re.sub(r'//[^\n]*|/\*.*?\*/', '', item.text, flags=re.S)
+    init = source.split('@init', 1)[1].split('@', 1)[0]
+    delays = re.findall(r'\bpdc_delay\s*=\s*([^;]+);', source)
+    assert len(delays) <= 1, item.name
+    latency = int(delays[0]) if delays else 0
+    clear = 0
+    if rack.shared_state:
+        resets = re.findall(r'memset\(0,\s*0,\s*(\d+)\);', init)
+        assert len(resets) == 1, f'{item.name}: ambiguous standalone state'
+        clear = int(resets[0])
+        assert clear > 0, item.name
+    assert ('in_pin:Key L' in source) == ('in_pin:Key R' in source) == bool(rack.key), item.name
+    return replace(rack, clear=clear, latency=latency)
+
+
 def register(name, *, rack=None, generator=None, pastry_id=0, pastry=None):
     assert name in recipes, f"Build standalone {name} before registration"
     item = recipes[name]
     assert not (item.rack or item.generator or item.pastry), f"Duplicate registration: {name}"
     assert rack or generator or pastry, name
+    if rack:
+        rack = bind_rack(item, rack)
     recipes[name] = replace(item, rack=rack, generator=generator, pastry_id=pastry_id,
                             pastry=replace(pastry, name=name) if pastry else None)
 
@@ -299,32 +325,34 @@ register('Turntable', rack=Rack(5, 'Pan', ('rate', 1, 'mix', 2, 3, 4)))
 register('Pinch', rack=Rack(6, 'Trim', (1, None, 'mix')))
 register('Coulis', rack=Rack(7, 'EQ', (1, 2, 3), mode=4), generator=Generator(5, 'Coulis', (1, 2, 3)))
 register('Crumb', rack=Rack(9, 'Crusher', (1, 2, 3)))
-register('Press', rack=Rack(10, 'Compressor', (1, 2, 6, 3, 4, 5), mode=7))
+register('Press', rack=Rack(10, 'Compressor', (1, 2, 6, 3, 4, 5), mode=7, key='peak'))
 register('Twist', rack=Rack(11, 'Phaser', (1, 2, 4, 3)))
 register('Spatula', rack=Rack(12, 'Stereo', (1, 2)))
 register('Popcorn', rack=Rack(13, 'Sync delay', (2, 3, 5, 4), mode=1))
 register('Mousse', rack=Rack(14, 'Reverb', (1, 2, 4, 3)))
-register('Caramel', rack=Rack(15, 'Drive', (1, 3, 4, 5), mode=2))
+register('Caramel', rack=Rack(15, 'Drive', (1, 3, 4, 5), mode=2, shared_state=True))
 register('Shell', rack=Rack(16, 'Gate', (1, 2, 3, 4, 5, 6), mode=7))
-register('Crown', rack=Rack(17, 'Limiter', (1, 2, 3)))
-register('Shard', rack=Rack(18, 'Clipper', (1, 2, 3)))
-register('Flan', rack=Rack(19, 'Flanger', (1, 2, 3, 4)))
-register('Jelly', rack=Rack(20, 'Vibrato', (1, 2, 3)))
-register('Honeycomb', rack=Rack(21, 'Comb', (1, 2, 3)))
-register('Palmier', rack=Rack(22, 'Wavefolder', (1, 2, 3, 4)))
-register('Cassata', rack=Rack(23, 'Wow + Flutter', (1, 2, 3, 4)))
-register('Toffee', rack=Rack(24, 'Tape', (1, 2, 3, 4)))
-register('Strudel', rack=Rack(25, 'Crossover', (1, 2, 3)))
-register('Nougat', rack=Rack(26, 'Two-band comp', (1, 2, 3, 4, 5)))
-register('Quince', rack=Rack(27, 'Dynamic EQ', (1, 2, 3, 4)))
-register('Sherbet', rack=Rack(28, 'De-esser', (1, 2, 3)))
-register('Brittle', rack=Rack(29, 'Transient', (1, 2, 3)))
-register('Domino', rack=Rack(30, 'M/S matrix', (1, 2)))
-register('Fondant', rack=Rack(31, 'Mono bass', (1, 2)))
-register('Taffy', rack=Rack(32, 'Stereo delay', (1, 2)))
+register('Crown', rack=Rack(17, 'Limiter', (1, 2, 3), processor='limit'))
+register('Shard', rack=Rack(18, 'Clipper', (1, 2, 3), processor='limit'))
+register('Flan', rack=Rack(19, 'Flanger', (1, 2, 3, 4), processor='motion', shared_state=True))
+register('Jelly', rack=Rack(20, 'Vibrato', (1, 2, 3), processor='motion', shared_state=True))
+register('Honeycomb', rack=Rack(21, 'Comb', (1, 2, 3), processor='motion', shared_state=True))
+register('Palmier', rack=Rack(22, 'Wavefolder', (1, 2, 3, 4), processor='motion', shared_state=True))
+register('Cassata', rack=Rack(23, 'Wow + Flutter', (1, 2, 3, 4), processor='motion', shared_state=True))
+register('Toffee', rack=Rack(24, 'Tape', (1, 2, 3, 4), processor='motion', shared_state=True))
+register('Strudel', rack=Rack(25, 'Crossover', (1, 2, 3), processor='bands', shared_state=True))
+register('Nougat', rack=Rack(26, 'Two-band comp', (1, 2, 3, 4, 5), processor='bands', shared_state=True))
+register('Quince', rack=Rack(27, 'Dynamic EQ', (1, 2, 3, 4), processor='bands', shared_state=True))
+register('Sherbet', rack=Rack(28, 'De-esser', (1, 2, 3), processor='bands', shared_state=True))
+register('Brittle', rack=Rack(29, 'Transient', (1, 2, 3), processor='bands', shared_state=True))
+register('Domino', rack=Rack(30, 'M/S matrix', (1, 2), processor='bands', shared_state=True))
+register('Fondant', rack=Rack(31, 'Mono bass', (1, 2), processor='bands', shared_state=True))
+register('Taffy', rack=Rack(32, 'Stereo delay', (1, 2), processor='bands', shared_state=True))
 
 for index, (name, title, fields) in enumerate(rack_rows(), 33):
-    register(name, rack=Rack(index, title, fields=tuple(fields)))
+    register(name, rack=Rack(index, title, fields=tuple(fields), processor='mapped',
+        shared_state=True,
+        key='audio' if name == 'Chantilly' else '', ir=name == 'Ganache'))
 
 # These are wiring endpoints, not standalone products.
 rack_input = Generator(4, 'Rack input')
@@ -342,6 +370,12 @@ def validate(items):
         r, g, m = item.rack, item.generator, item.pastry
         assert bool(r) == (item.role == 'fx'), f"Missing or incompatible stereo rack: {item.name}"
         if r:
+            assert isinstance(r.clear, int) and 0 <= r.clear <= 512, item.name
+            # 24 serial slots must fit the 400-sample alignment ring.
+            assert isinstance(r.latency, int) and 0 <= r.latency * 24 < 400, item.name
+            assert r.key in ('', 'peak', 'audio'), item.name
+            assert r.key != 'peak' or r.mode, item.name
+            assert bool(r.fields) == (r.processor == 'mapped'), item.name
             assert r.id > 0 and bool(r.fields) != bool(r.slots), item.name
             assert 1 <= len(r.fields or r.slots) <= 6, item.name
         if g:

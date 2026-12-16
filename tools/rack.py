@@ -4,6 +4,7 @@ import sys
 from dataclasses import replace
 
 sys.dont_write_bytecode = True
+import dispatch
 from recipe import root, recipes, racks, read_choice, read_dials, extras
 
 
@@ -153,6 +154,7 @@ def render():
 if __name__=='__main__':
     core,ui=filters()
     outputs={'rack-catalog.jsfx-inc':render(),
+             'assort.jsfx-inc':dispatch.render(racks),
              'filter-map.jsfx-inc':'\n'.join(core)+'\n',
              'filter-panel.jsfx-inc':'\n'.join(ui)+'\n'}
     for name,code in outputs.items():
