@@ -30,7 +30,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全7
 
 新規挿入時は Bowl と Plate が直結している。中央の **+ Sugar / OSC** を押し、右の Bowl で **Connect**、下の **Test A3** で最初の音を鳴らそう。Tune が 0 st なら 220 Hz。MIDI では 8 音まで弾ける。
 
-- **Objects** の + Add で Sugar（発振器）、Yeast（ADSR）、Salt（VCA）、Flour（ノイズ）、Cinnamon（ウェーブテーブル）、Sift（フィルター）、Ratio（変調演算）、Wafer（ステップ）、Icing（描画 LFO）、Fold（クロスフェード）を合計 12 個まで自由に組み合わせる。7 個目から下のボタンでページを切り替える。文字 A〜L は部品の ID。Up / Down で並べ替えても音と配線は変わらない。
+- **Objects** の + Add で Sugar（発振器）、Yeast（ADSR）、Salt（VCA）、Flour（ノイズ）、Cinnamon（ウェーブテーブル）、Sift（フィルター）、Ratio（変調演算）、Wafer（ステップ）、Icing（描画 LFO）、Fold（クロスフェード）、Pearl（音階クオンタイザー）を合計 12 個まで自由に組み合わせる。7 個目から下のボタンでページを切り替える。文字 A〜L は部品の ID。Up / Down で並べ替えても音と配線は変わらない。
 - **Parameters** は選択した部品の設定。ノブは Shift で微調整、ダブルクリックまたは右クリックで初期値に戻す。
 - **I/O** の入力名を押すと接続元を選べる。Off で切断する。送り手の **Route to...** からも複数の宛先に接続できる。チェック付きの項目を選び直すと切断、replace はその端子の接続元を置換する。循環する候補は表示されない。
 - **Bowl** で各部品の送信を切り替える。部品側の Connect / Disconnect も同じ操作。Plate の Audio には Bowl、Sugar、Flour、Cinnamon、Salt、Sift、Fold のいずれかを選べる。Remove で部品を削除すると、その部品に関わる接続だけが消える。
@@ -43,6 +43,14 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全7
 - **Auto** は再生中に 1 声で動作する。停止中の **Run / Stop** はパッチだけの試聴用。モードは保存され、試聴状態は保存されない。MIDI に戻すと 8 声の鍵盤演奏になる。
 - **Yeast の Gate** に Wafer を選ぶ。中央線より上で開き、中央以下で閉じる。正のステップを並べると音がつながる。間にゼロを置くと次の山で再発音する。Icing、Sugar、Ratio などの CV も使える。
 - Auto では MIDI の 3 出力がゼロになる。Yeast の Gate や Salt の Control が MIDI Gate のままだと開かない。Note 発振の基準は A3（220 Hz）。デモでは Cinnamon C の Tune を −12 st、Pitch を 12 st にしている。
+
+### 線を描いてメロディーにする
+
+[PearlDrift.RPP](Examples/PearlDrift.RPP) の Wafer B を自由に描き替えてみよう。Pearl A が A マイナーペンタトニックに合わせた音を Cinnamon D と 1 オクターブ下の Sugar E に送る。音程は 15 ステップ、発音は Wafer C の 16 ステップなので、同じリズムに別の音が重なる。
+
+1. **Pearl** の CV に Wafer や Icing をつなぐ。Center は中央の MIDI ノート番号（60 が C4）、Span は上下の幅（半音単位）。入力なしなら Center から固定音を作れる。
+2. Root と音階を選ぶ。Chromatic は半音刻み、Major は長音階、Minor は自然短音階、Min pent は短調の五音音階。Root は使える音を決める。音域をずらすには Center を動かす。
+3. Sugar または Cinnamon で **Absolute** を選び、Pitch に Pearl を接続する。未接続なら無音。Tune は受け取った音からの移調量。MIDI Pitch を直接つなぐこともできる。
 
 ### 2 つの音をステップで混ぜる
 

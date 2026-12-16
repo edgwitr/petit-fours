@@ -5,6 +5,7 @@ slider1:-18<-60,-9,0.1>-Plate (dB)
 slider2:0<0,1,1{Chocolat,Whipped Cream}>-Theme
 slider3:0<0,1,1{MIDI,Auto}>-Voice mode
 import math.jsfx-inc
+import pitch.jsfx-inc
 import filter.jsfx-inc
 import mod.jsfx-inc
 import pattern.jsfx-inc
@@ -87,6 +88,7 @@ function pastry_plan() local(i,j,r,s,c,k,dirty,reset,row) (
   loop(12,
     r=pastry_row(model,i); s=pastry_row(snapshot,i); c=coeff+10*i;
     reset=rebuild || c[9]!=edits[i] || s[0]!=r[0];
+    r[0]==14 && (s[5]!=r[5] || s[6]!=r[6]) ? reset=1;
     dirty|=reset || s[1]!=r[1] || s[2]!=r[2] || s[3]!=r[3];
     reset ? (
       row=states+3*(i-1);
@@ -95,11 +97,13 @@ function pastry_plan() local(i,j,r,s,c,k,dirty,reset,row) (
     );
     memcpy(s,r,12); k=s[0];
     pastry_tonal(k) ? (
-      c[0]=s[7]==0 ? 0 : s[7]==1 ? pf_lfo_step(s[8]) : pf_lfo_sync(tempo,s[9]);
+      c[0]=(s[7]==0 || s[7]==3) ? 0 : s[7]==1 ? pf_lfo_step(s[8]) : pf_lfo_sync(tempo,s[9]);
       c[1]=pf_semitones(s[6]);
       reset ? c[2]=c[1];
-      c[3]=c[0]==0 || c[0]*srate>=20;
+      c[3]=s[7]==3 ? s[1]!=0 : c[0]==0 || c[0]*srate>=20;
       reset && k==8 ? c[7]=s[5]*0.01;
+    ) : k==14 ? (
+      c[0]=pf_scale_mask(s[5]);
     ) : k==13 ? (
       c[2]=pastry_input(snapshot,i,3);
       reset ? (c[4]=s[4]*0.01; c[5]=s[5]*0.01;);
@@ -156,7 +160,7 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,mixed,cv
   p[14]<0.00001 ? p[14]=0 : p[14]>0.99999 ? p[14]=1;
   signals[14]=vca_cv[14]=auto_mode ? 0 : p[14];
   // Key position spans MIDI 0..127. Recover linear velocity from the voice gain.
-  signals[30]=p[1]/127; signals[46]=auto_mode ? 0 : p[4]*p[4];
+  signals[30]=pf_note_cv(p[1]); signals[46]=auto_mode ? 0 : p[4]*p[4];
   vca_cv[30]=signals[30]*p[14]; vca_cv[46]=signals[46]*p[14];
   alive=gate || p[14]; raw=mixed=j=0;
   loop(count,
@@ -164,13 +168,23 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,mixed,cv
     i==13 ? (signals[i]=raw; audio[i]=mixed;) : (
       r=pastry_row(snapshot,i); c=coeff+10*i; b=row+3*(i-1); k=r[0];
       pastry_tonal(k) ? (
-        dt=c[0] ? c[0] : step*c[2];
-        r[1] || (k==1 && r[2]) ? dt*=pf_semitones(signals[r[1]]*c[5]+(k==1 ? signals[r[2]]*c[6] : 0));
+        r[7]==3 ? (
+          dt=pf_note_step(pf_cv_note(signals[r[1]]),base_hz)*c[2];
+          k==1 && r[2] ? dt*=pf_semitones(signals[r[2]]*c[6]);
+        ) : (
+          dt=c[0] ? c[0] : step*c[2];
+          r[1] || (k==1 && r[2]) ? dt*=pf_semitones(signals[r[1]]*c[5]+(k==1 ? signals[r[2]]*c[6] : 0));
+        );
         k==8 ? (
           c[8]=max(0,min(1,c[7]+signals[r[2]]*c[6]*0.01));
           signals[i]=pf_table_tick(b,table_base,dt,c[8]);
         ) : signals[i]=pf_osc_tick(b,r[5]+1,dt);
+        r[7]==3 && !r[1] ? signals[i]=0;
         audio[i]=c[3] ? signals[i]*c[4] : 0;
+      ) : k==14 ? (
+        c[8]=pf_pearl_tick(b,r[7]+r[8]*signals[r[1]],r[6],c[0]);
+        signals[i]=pf_note_cv(c[8]);
+        vca_cv[i]=signals[i]*p[14]; audio[i]=0;
       ) : k==13 ? (
         c[8]=max(0,min(1,c[4]+c[5]*signals[c[2]]));
         // Keep an ungated pair raw for downstream Salt. When only one branch
@@ -324,7 +338,7 @@ function object_add(k) (
   selected=pastry_add(k); page=floor((pastry_count(model)-1)/6);
   adding=ui_click=0;
 );
-function object_list() local(n,i,id,pos,j) (
+function object_list() local(n,i,id,pos,j,h) (
   n=pastry_count(model);
   selected<1 || !pastry_kind(model,selected) ? selected=n ? model[2] : 13;
   page=n>6 ? page : 0;
@@ -334,10 +348,11 @@ function object_list() local(n,i,id,pos,j) (
   ) : (adding=0; ui_dim(); ui_text(182,83,"12 / 12",3,1););
   pos=-1;
   adding ? (
+    h=floor(370/pastry_menu_size());
     j=0; loop(pastry_menu_size(),
       i=pastry_menu_kind(j);
       sprintf(#item,"+ %s%s",module_name(i),module_role(i));
-      ui_button(30,109+37*j,194,34,#item,0) ? object_add(i);
+      ui_button(30,109+h*j,194,h-2,#item,0) ? object_add(i);
       j+=1;
     );
   ) : (
@@ -546,12 +561,33 @@ function flour_view(id,r) local(i,t,y,prev) (
   ui_dim(); ui_text(700,165,"Independent noise per voice",1,0);
   meter(700,212,240,meters[id]);
 );
-function osc_view(id,r) local(i,t,v,prev,wt,pos,nx,ny) (
+function pearl_note(note,str) (
+  sprintf(str,"%s%d",pastry_choice(14,6,note%12),floor(note/12)-1);
+);
+function pearl_view(id,r) local(i,note,mask,x,live) (
+  i=0; loop(4,option(r,5,i,274+93*i,154,93); i+=1;);
+  ui_caption(278,212,"ROOT");
+  i=0; loop(12,option(r,6,i,274+31*i,228,31); i+=1;);
+  mask=pf_scale_mask(r[5]); live=voice_active;
+  note=live ? (coeff+10*id)[8] : pf_snap_note(r[7],r[6],mask);
+  i=0; loop(12,
+    x=275+i*31;
+    i==note%12 ? ui_color() : pf_scale_has(mask,r[6],i) ? ui_ink() : ui_dim();
+    ui_box(x,271,27,i==note%12 ? 18 : pf_scale_has(mask,r[6],i) ? 9 : 2);
+    i+=1;
+  );
+  pastry_knob(14,r,7,344,383);
+  pastry_knob(14,r,8,575,383);
+  ui_color(); ui_text(460,380,pearl_note(note,#pitched),2,1);
+  ui_dim(); ui_text(460,411,live ? "OUT" : "CENTER",3,1);
+  ui_dim(); ui_text(700,211,"Center + CV x Span",1,0);
+  ui_text(700,330,"Pitch to Absolute",1,0);
+);
+function osc_view(id,r) local(i,t,v,prev,wt,pos,nx,ny,absolute) (
+  absolute=r[7]==3;
   wt=r[0]==8;
   wt ? pos=r[2] && meters[id]>0.0001 ? (coeff+10*id)[8] : r[5]*0.01;
-  option(r,7,0,274,154,124);
-  option(r,7,1,398,154,124);
-  option(r,7,2,522,154,124);
+  i=0; loop(4,option(r,7,i,274+93*i,154,93); i+=1;);
   ui_dim(); ui_line(278,240,wt ? 514 : 640,240);
   ui_color(); i=0; loop(wt ? 237 : 362,
     t=i/241; v=240-39*(wt ? pf_table_read(table_base,t,pos) : pf_wave(1+r[5],t-floor(t),1/241));
@@ -563,22 +599,23 @@ function osc_view(id,r) local(i,t,v,prev,wt,pos,nx,ny) (
     ui_color(); ui_box(276+236*pos,291,4,10);
     pastry_knob(r[0],r,5,315,388);
     pastry_knob(r[0],r,11,411,388);
-    pastry_knob(r[0],r,10,507,388);
+    !absolute ? pastry_knob(r[0],r,10,507,388);
     pastry_knob(r[0],r,4,603,388);
   ) : (
     option(r,5,0,274,295,93); option(r,5,1,367,295,93);
     option(r,5,2,460,295,93); option(r,5,3,553,295,93);
   );
   nx=wt ? 579 : 317; ny=wt ? 247 : 405;
-  !r[7] ? pastry_knob(r[0],r,6,nx,ny) :
+  (!r[7] || absolute) ? pastry_knob(r[0],r,6,nx,ny) :
   r[7]==1 ? pastry_knob(r[0],r,8,nx,ny) :
     pastry_knob(r[0],r,9,nx,ny);
   !wt ? (
     pastry_knob(r[0],r,4,411,405);
-    pastry_knob(r[0],r,10,507,405);
+    !absolute ? pastry_knob(r[0],r,10,507,405);
     pastry_knob(r[0],r,11,602,405);
   );
-  ui_dim(); ui_text(700,253,r[7] && !((coeff+id*10)[3]) ? "Below 20 Hz: CV only" : wt ? "Scan sets position depth" : "Depth in semitones",1,0);
+  absolute ? (ui_dim(); ui_text(507,wt ? 388 : 405,"ABS",3,1););
+  ui_dim(); ui_text(700,253,absolute ? (r[1] ? "Tune offsets absolute pitch" : "Connect Pitch to play") : r[7] && !((coeff+id*10)[3]) ? "Below 20 Hz: CV only" : wt ? "Scan sets position depth" : "Depth in semitones",1,0);
 );
 function env_view(id,r) local(x1,x2,x3,h) (
   x1=289+66*sqrt(r[5]/2000); x2=x1+26+74*sqrt(r[6]/3000);
@@ -630,6 +667,7 @@ ui_caption(700,83,"I/O"); ui_caption(700,122,"INPUTS"); ui_caption(700,286,"OUTP
 view_kind=pastry_kind(model,selected);
 view_row=pastry_row(model,selected);
 selected==14 ? keyboard_view() :
+view_kind==14 ? pearl_view(selected,view_row) :
 view_kind==13 ? fold_view(selected,view_row) :
 pastry_has_pattern(view_kind) ? pattern_view(selected,view_row) :
 view_kind==10 ? ratio_view(selected,view_row) :
