@@ -1,0 +1,32 @@
+// Standalone Wafer and Icing. Record at 1, factory comparison buffer at 69.
+@init
+function pattern_recall(kind) (
+  file_avail(0)<0 ? file_mem(0,1,68) : (
+    file_mem(0,1,68)!=68 || !pf_pattern_valid(1,kind) ? pf_pattern_init(1,kind,1);
+    paint=0;
+  );
+);
+function pattern_entry(q) local(j) (
+  pf_pattern_init(69,q[0],ui_entry_id);
+  ui_pick==ui_entry_id ? memcpy(q,69,68);
+  j=3; loop(65,
+    abs(q[j]-69[j])>0.00001 ? ui_matches=0;
+    j+=1;
+  );
+  ui_end_entry();
+);
+function pattern_panel(q,phase,value) (
+  ui_bank();
+  ui_entry("Init"); ui_param(2); pattern_entry(q);
+  ui_entry("Ramp"); ui_param(4); pattern_entry(q);
+  ui_entry("Gate"); ui_param(1); pattern_entry(q);
+  ui_factory(520);
+  ui_panel(14,55,492,116);
+  ui_knob(1,109,110,"Cycle","%.2f beats",0.25,16,0.25,2,0);
+  ui_pattern_length(q,213,76,130);
+  ui_pattern_clear(q,364,76,116);
+  ui_dim(); ui_text(213,127,"Out",1,0); ui_box(252,125,228,5);
+  ui_color(); ui_box(252,125,228*value,5);
+  ui_panel(16,182,488,116);
+  ui_pattern_editor(q,phase,20,188,480,104);
+);

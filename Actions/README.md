@@ -137,7 +137,7 @@ Out は各オーディオブロックで更新され、同じトラックの後�
 Cinnamon を鳴らすには MIDI ノートが必要。
 
 - Z の Sprinkle は Random または Input のサンプル＆ホールド。後者では前段の Milk などを Input に接続する。
-- Q の Wafer は 8 ステップ、= の Icing は 32 点の補間曲線。下段をドラッグして編集する。Cycle は 1 周の拍数。
+- Q の Wafer は 1〜16 ステップ、= の Icing は 64 点の補間曲線。下段をドラッグして編集する。Cycle は 1 周の拍数。
 - カンマの Ratio は A と B を掛ける、足す、引く、最小、最大、平均の 6 種。出力は 0〜100% に制限する。
 - [Wafer.RPP](../Examples/Wafer.RPP) は Wafer → Position と Milk → Fold の接続例。Flake で分岐して Caramel と原音を混ぜる。
 

@@ -2,94 +2,36 @@ desc:Petit Fours - Icing
 // Studio 28 = source +Out | Draw LFO
 tags: modulation
 slider1:2<0.25,16,0.25>-Cycle
-slider2:0<0,100,1>-Point 1
-slider3:6<0,100,1>-Point 2
-slider4:12<0,100,1>-Point 3
-slider5:19<0,100,1>-Point 4
-slider6:25<0,100,1>-Point 5
-slider7:31<0,100,1>-Point 6
-slider8:38<0,100,1>-Point 7
-slider9:44<0,100,1>-Point 8
-slider10:50<0,100,1>-Point 9
-slider11:56<0,100,1>-Point 10
-slider12:62<0,100,1>-Point 11
-slider13:69<0,100,1>-Point 12
-slider14:75<0,100,1>-Point 13
-slider15:81<0,100,1>-Point 14
-slider16:88<0,100,1>-Point 15
-slider17:94<0,100,1>-Point 16
-slider18:100<0,100,1>-Point 17
-slider19:94<0,100,1>-Point 18
-slider20:88<0,100,1>-Point 19
-slider21:81<0,100,1>-Point 20
-slider22:75<0,100,1>-Point 21
-slider23:69<0,100,1>-Point 22
-slider24:62<0,100,1>-Point 23
-slider25:56<0,100,1>-Point 24
-slider26:50<0,100,1>-Point 25
-slider27:44<0,100,1>-Point 26
-slider28:38<0,100,1>-Point 27
-slider29:31<0,100,1>-Point 28
-slider30:25<0,100,1>-Point 29
-slider31:19<0,100,1>-Point 30
-slider32:12<0,100,1>-Point 31
-slider33:6<0,100,1>-Point 32
-slider34:0<0,1,1{Chocolat,Whipped Cream}>-Theme
-slider35:0<0,100,0.01>-Out (%)
+slider2:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+slider3:0<0,100,0.01>-Out (%)
 import math.jsfx-inc
 import lfo.jsfx-inc
 import pattern.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
+import pattern-panel.jsfx-inc
+import pattern-source.jsfx-inc
 in_pin:A Left
 in_pin:A Right
 out_pin:A Left
 out_pin:A Right
+
 @init
-q=0; q[0]=3; q[3]=32;
+!pf_pattern_valid(1,3) ? pf_pattern_init(1,3,1);
+
+@serialize
+pattern_recall(3);
+
 @block
 play_state&1 ? (phase=beat_position/slider1; phase-=floor(phase););
-i=0;
-loop(32,
-  q[4+2*i]=slider(i+2)*0.01;
-  q[5+2*i]=(slider(i+2)+slider(2+(i+1)%32))*0.005;
-  i+=1;
-);
-value=pf_pattern(q,phase);
-slider35=100*value; sliderchange(17179869184);
+value=0.5+0.5*pf_pattern(1,phase);
+slider3=100*value; sliderchange(4);
 phase=pf_lfo_tick(phase,samplesblock*pf_lfo_sync(tempo,slider1));
+
 @sample
 spl0=spl0;
 
 @gfx 520 334
-ui_begin(520,334,"ICING","DRAW LFO",0.96,0.70,0.53,0.56,0.23,0.09,34);
-ui_bank();
-ui_entry("Init"); ui_param(2); ui_param(0); ui_param(6); ui_param(12); ui_param(19); ui_param(25); ui_param(31); ui_param(38); ui_param(44); ui_param(50); ui_param(56); ui_param(62); ui_param(69); ui_param(75); ui_param(81); ui_param(88); ui_param(94); ui_param(100); ui_param(94); ui_param(88); ui_param(81); ui_param(75); ui_param(69); ui_param(62); ui_param(56); ui_param(50); ui_param(44); ui_param(38); ui_param(31); ui_param(25); ui_param(19); ui_param(12); ui_param(6); ui_end_entry();
-ui_entry("Ramp"); ui_param(4); ui_param(0); ui_param(3); ui_param(6); ui_param(10); ui_param(13); ui_param(16); ui_param(19); ui_param(23); ui_param(26); ui_param(29); ui_param(32); ui_param(35); ui_param(39); ui_param(42); ui_param(45); ui_param(48); ui_param(52); ui_param(55); ui_param(58); ui_param(61); ui_param(65); ui_param(68); ui_param(71); ui_param(74); ui_param(77); ui_param(81); ui_param(84); ui_param(87); ui_param(90); ui_param(94); ui_param(97); ui_param(100); ui_end_entry();
-ui_entry("Gate"); ui_param(1); ui_param(100); ui_param(100); ui_param(100); ui_param(100); ui_param(100); ui_param(100); ui_param(100); ui_param(100); ui_param(100); ui_param(100); ui_param(100); ui_param(100); ui_param(100); ui_param(100); ui_param(100); ui_param(100); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_param(0); ui_end_entry();
-ui_factory(520);
-ui_panel(14,50,492,122);
-ui_knob(1,260,110,"Cycle","%.2f beats",0.25,16,0.25,2,0);
-ui_dim(); ui_box(18,180,484,5); ui_color(); ui_box(18,180,484*value,5);
-
-ui_click && ui_hit(20,196,480,96) ? painting=1;
-!ui_down ? painting=0;
-painting ? (
-  col=min(31,max(0,floor((ui_x-20)*32/480)));
-  v=floor(max(0,min(100,(292-ui_y)*100/96))+0.5);
-  ui_click ? (oldcol=col; oldval=v;);
-  panel_j=oldcol;
-  loop(abs(col-oldcol)+1,
-    ui_write(2+panel_j,floor(oldval+(v-oldval)*abs(panel_j-oldcol)/max(1,abs(col-oldcol))+0.5),1);
-    panel_j+=sign(col-oldcol);
-  );
-  oldcol=col; oldval=v;
-);
-ui_panel(16,192,488,104);
-panel_i=0;
-loop(32,
-  panel_i==floor(phase*32) ? ui_orange() : ui_color();
-  x0=20+panel_i*15; height=slider(panel_i+2)*0.96;
-  ui_line(x0,292-height,x0+15,292-slider(2+(panel_i+1)%32)*0.96); ui_box(x0,290-height,3,4);
-  panel_i+=1;
-);
+strcpy(#ui_hint,"Drag to draw    Right click: center");
+ui_begin(520,334,"ICING","DRAW LFO",0.96,0.70,0.53,0.56,0.23,0.09,2);
+pattern_panel(1,phase,value);

@@ -1,0 +1,51 @@
+// Common editor. q is a nonzero address. Import pattern and panel first.
+@init
+function ui_pattern_length(q,x,y,w) local(pick) (
+  q[0]==2 ? (
+    sprintf(#mod_len,"%d steps",pf_pattern_length(q));
+    ui_button(x,y,w,24,#mod_len,0) ? (
+      gfx_x=x*ui_s; gfx_y=(y+24)*ui_s;
+      pick=gfx_showmenu("1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16");
+      pick ? (q[3]=pick; sliderchange(-1););
+      ui_click=0;
+    );
+  ) : (ui_dim(); ui_text(x+w/2,y+12,"64 points",3,1););
+);
+function ui_pattern_clear(q,x,y,w) (
+  ui_button(x,y,w,24,"Clear",0) ? (
+    memset(q+4,0,64); ui_click=0; sliderchange(-1);
+  );
+);
+function ui_pattern_editor(q,phase,left,top,width,height)
+local(n,j,x,y,mid,amp,hot,v,w,k,dir) (
+  n=pf_pattern_length(q); w=width/n;
+  mid=top+height/2; amp=height/2-4;
+  hot=ui_hit(left,top,width,height);
+  hot && ui_click ? (paint=q; paint_last=-1; ui_click=0;);
+  j=max(0,min(n-1,floor((ui_x-left)/w)));
+  paint==q ? (
+    ui_down ? (
+      v=max(-1,min(1,(mid-ui_y)/amp));
+      abs(v)<0.035 ? v=0;
+      paint_last>=0 && j!=paint_last ? (
+        dir=sign(j-paint_last); k=paint_last;
+        loop(abs(j-paint_last),
+          k+=dir;
+          q[4+k]=paint_v+(v-paint_v)*(k-paint_last)/(j-paint_last);
+        );
+      );
+      q[4+j]=v; paint_v=v; paint_last=j;
+    ) : (paint=0; sliderchange(-1););
+  );
+  hot && ui_reset ? (q[4+j]=0; sliderchange(-1););
+  ui_dim(); ui_line(left,mid,left+width,mid);
+  j=0; loop(n,
+    x=left+w*j; y=mid-amp*q[4+j]; ui_color();
+    q[0]==2 ? (
+      ui_box(x+1,min(y,mid),w-2,max(1,abs(y-mid)));
+      ui_ink(); ui_line(x+1,y,x+w-1,y);
+    ) : ui_line(x,y,x+w,mid-amp*q[4+(j+1)%64]);
+    j+=1;
+  );
+  x=left+width*phase; ui_orange(); ui_line(x,top,x,top+height);
+);

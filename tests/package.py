@@ -55,7 +55,9 @@ for demo in (root / 'Examples').glob('*.RPP'):
         assert ref in {'petit-fours/' + name for name in modules}, (demo, ref)
 demo=(root/'Examples/Wafer.RPP').read_text()
 assert re.findall(r'<JS "petit-fours/(\w+)\.jsfx"',demo)==['wafer','cinnamon','flake','caramel','milk','fold']
-assert re.findall(r'PLINK 1 (\d+):-1 (\d+) 0',demo)==[('0','10'),('4','5')]
+assert re.findall(r'PLINK 1 (\d+):-1 (\d+) 0',demo)==[('0','2'),('4','5')]
+wafer=struct.unpack('<68f',base64.b64decode(demo.split('<JS_SER')[1].split('>')[0]))
+assert wafer[:4]==(2,0,0,8) and [round(50*(v+1)) for v in wafer[4:12]]==[10,85,35,60,15,95,45,70]
 demo=(root/'Examples/SugarYeast.RPP').read_text()
 assert re.findall(r'<JS "petit-fours/(\w+)\.jsfx"',demo)==['sugar','cinnamon','flake','caramel','yeast','fold']
 assert re.findall(r'PLINK 1 (\d+):-1 (\d+) 0',demo)==[('0','5'),('4','5')]

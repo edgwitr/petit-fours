@@ -199,6 +199,8 @@ Factory presets で Carousel（A の後で B と C を並列処理）、Sugar Gl
 
 ## 変調を試す
 
+Wafer は 1〜16 ステップ、Icing は 64 点を直接編集できる。単体版の Cycle は 1 周の拍数。右クリックで 1 点、Clear で全体を中央（Out 50%）に戻す。点はプロジェクト内に保存する。旧版の各点のオートメーションは引き継がない。旧版からのリンクは新しい Out につなぎ直す。
+
 [Wafer.RPP](Examples/Wafer.RPP) では Wafer が 2 拍を 8 ステップに分けて Cinnamon の Position を動かす。
 Milk は Fold の Blend を周期的に動かし、Caramel を通した音と原音を行き来する。
 [Studio の手順](Actions/README.md#単体の変調元) から同じ接続を作れる。

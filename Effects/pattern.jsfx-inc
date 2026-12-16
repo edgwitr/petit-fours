@@ -1,9 +1,25 @@
 // Shared cyclic steps, drawn curves and bounded arithmetic.
 @init
 // Each module record holds kind, input A, input B, operation/length and
-// 64 signed points. Only earlier slots can feed a processor.
+// 64 signed points. Hosts own routing and clock state.
+function pf_pattern_length(q) (q[0]==2 ? max(1,min(16,floor(q[3]))) : 64;);
+function pf_pattern_valid(q,kind) local(i,ok) (
+  ok=q[0]==kind && q[3]==pf_pattern_length(q);
+  i=0; loop(64,ok &= abs(q[4+i])<=1; i+=1;);
+  ok;
+);
+// Signed storage. Standalone Out maps -1..1 to 0..100%.
+function pf_pattern_init(q,kind,preset) local(i,n,v) (
+  memset(q,0,68); q[0]=kind; n=q[3]=kind==2 ? 8 : 64;
+  i=0; loop(n,
+    v=preset==2 ? i/(n-1) : preset==3 ? (i<n/2) :
+      kind==3 ? 1-abs(2*i/n-1) :
+      i==0 ? 1 : i==2 ? 0.65 : i==4 ? 0.85 : i==6 ? 0.55 : i==7 ? 0.35 : 0.2;
+    q[4+i]=2*v-1; i+=1;
+  );
+);
 function pf_pattern(q,p) local(n,t,j) (
-  n=q[0]==2 ? max(1,min(16,floor(q[3]))) : 64;
+  n=pf_pattern_length(q);
   t=p*n; j=floor(t);
   q[0]==2 ? q[4+j] : q[4+j]+(t-j)*(q[4+(j+1)%64]-q[4+j]);
 );

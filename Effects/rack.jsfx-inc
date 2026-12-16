@@ -11,7 +11,7 @@ local(i,n,r,q) (
     r>0 && q[0]<4 ? (
       active[n]=i;
       steps[n]=sync[i] ? pf_lfo_sync(bpm,max(0.125,min(16,r))) : pf_lfo_step(min(32,r));
-      q[0]==2 ? steps[n]/=max(1,min(16,floor(q[3])));
+      q[0]==2 ? steps[n]/=pf_pattern_length(q);
       n+=1;
     ) : phases[i]=0;
     i+=1;

@@ -296,7 +296,7 @@ tick("v"); tick("p"); assert(channels==4)
 channels=8; tick("e"); tick("x"); tick("a"); assert(channels==8)
 assert(chain[5].name=="JS: petit-fours/salt.jsfx")
 print("Parallel routing channels OK")
-for _,item in ipairs({{"y",5},{"h",5},{"q",10},{"=",34}}) do
+for _,item in ipairs({{"y",5},{"h",5},{"q",2},{"=",2}}) do
   chain,links={},{}
   tick(item[1]); tick("a"); tick("l"); tick("a"); tick("l")
   assert(links["1.param.0.plink.param"]==tostring(item[2]))

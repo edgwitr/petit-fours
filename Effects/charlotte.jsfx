@@ -69,6 +69,7 @@ import matrix.jsfx-inc
 import stereo.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
+import pattern-panel.jsfx-inc
 import filter-panel.jsfx-inc
 import charlotte-bank.jsfx-inc
 import delay.jsfx-inc
@@ -432,55 +433,14 @@ function charlotte_extra(i,x) local(q,pick,j,hot) (
     ui_click=0;
   );
 );
-function charlotte_pattern_editor(i) local(q,n,j,x,y,px,py,hot,v,w,k,a,b,dir,pick) (
+function charlotte_pattern_editor(i) local(q) (
   q=mods+68*i;
   charlotte_module_name(i);
   ui_color(); ui_text(82,455,#mod_name,1,1);
-  q[0]==2 ? (
-    sprintf(#mod_len,"%d steps",q[3]);
-    ui_hit(22,469,120,22) && ui_click ? (
-      gfx_x=32*ui_s; gfx_y=490*ui_s;
-      pick=gfx_showmenu("1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16");
-      pick ? (q[3]=pick; sliderchange(-1););
-      ui_click=0;
-    );
-    ui_ink(); ui_text(82,480,#mod_len,1,1);
-  ) : (ui_dim(); ui_text(82,480,"64 points",3,1););
+  ui_pattern_length(q,24,468,116);
   ui_dim(); ui_text(82,504,"Drag to paint",3,1);
-  hot=ui_hit(24,518,116,25);
-  hot ? ui_warning() : ui_dim(); ui_text(82,530,"Clear",3,1);
-  hot && ui_click ? (memset(q+4,0,64); ui_click=0; sliderchange(-1););
-  n=q[0]==2 ? max(1,min(16,floor(q[3]))) : 64;
-  w=720/n;
-  hot=ui_hit(152,440,720,104);
-  hot && ui_click ? (paint=q; paint_last=-1; ui_click=0;);
-  paint==q ? (
-    j=max(0,min(n-1,floor((ui_x-152)/w)));
-    v=max(-1,min(1,(492-ui_y)/48));
-    abs(v)<0.035 ? v=0;
-    paint_last>=0 && j!=paint_last ? (
-      dir=j>paint_last ? 1 : -1; k=paint_last;
-      loop(abs(j-paint_last),
-        k+=dir;
-        q[4+k]=paint_v+(v-paint_v)*(k-paint_last)/(j-paint_last);
-      );
-    );
-    q[4+j]=v; paint_v=v; paint_last=j;
-    !ui_down ? (paint=0; sliderchange(-1););
-  );
-  hot && ui_reset ? (q[4+floor((ui_x-152)/w)]=0; sliderchange(-1););
-  ui_dim(); ui_line(152,492,872,492);
-  j=0;
-  loop(n,
-    x=152+w*j; y=492-48*q[4+j];
-    ui_color();
-    q[0]==2 ? (
-      ui_box(x+1,min(y,492),w-2,max(1,abs(y-492)));
-      ui_ink(); ui_line(x+1,y,x+w-1,y);
-    ) : ui_line(x,y,x+w,492-48*q[4+(j+1)%64]);
-    j+=1;
-  );
-  x=152+720*phases[i]; ui_orange(); ui_line(x,440,x,544);
+  ui_pattern_clear(q,24,518,116);
+  ui_pattern_editor(q,phases[i],152,440,720,104);
 );
 
 function charlotte_via(j,x,y) local(idx,k,hot,pick,i,n) (
