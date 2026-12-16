@@ -18,6 +18,10 @@ function pf_warp(hz,limit) (tan($pi*min(limit,hz/srate)););
 function pf_sift_g(hz) (pf_warp(max(30,hz),0.45););
 function pf_sift_d(percent) (1.5-0.012*percent;);
 
+function pf_sift_tick(buf,x,g,damping,mode,wet) (
+  pf_fade(x,pf_svf(buf,x,g,damping,mode),wet);
+);
+
 // TPT state-variable EQ. The coefficients are shared by both channels.
 // out[0..4] = integrator gain, damping, dry, band and low weights.
 function pf_eq_prepare(out,hz,db,q,mode) local(g,a,k) (

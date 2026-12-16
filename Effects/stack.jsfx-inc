@@ -92,8 +92,8 @@ local(q,id,b,k,y,pan,step,g,damp,mode) (
       g=id==4 ? pf_sift_g(controls[0]) : q[1];
       damp=id==4 ? pf_sift_d(controls[1]) : q[2];
       mode=q[3];
-      left=pf_fade(left,pf_svf(b,left,g,damp,mode),q[4]);
-      right=pf_fade(right,pf_svf(b+2,right,g,damp,mode),q[4]);
+      left=pf_sift_tick(b,left,g,damp,mode,q[4]);
+      right=pf_sift_tick(b+2,right,g,damp,mode,q[4]);
     ) : k==5 ? (
       left=pf_eq_tick(q+1,b,left); right=pf_eq_tick(q+1,b+2,right);
     ) : k==4 ? (left+=external[0]; right+=external[1];);

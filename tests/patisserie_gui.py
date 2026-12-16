@@ -55,7 +55,7 @@ qa_frame==1 ? (
 
   check(pastry_valid(model),"emptyModel");
   qa_kind=1;
-  loop(5,
+  loop(6,
     qa_i=1; qa_ok=1;
     loop(12,qa_ok*=pastry_add(qa_kind)==qa_i; qa_i+=1;);
     check(qa_ok && !pastry_add(1) && pastry_count(model)==12 && pastry_valid(model),"capacity");
@@ -93,18 +93,18 @@ steps=[
     (350,180,1,'check(!a[3] && !render(512),"cut");'),
     (350,180,1,'check(a[3] && render(512)>0.05,"restore");'),
     (175,83,1,''),
-    (100,173,1,'b=pastry_row(model,2); check(b[0]==2 && b[1]==14,"env");'),
+    (100,163,1,'b=pastry_row(model,2); check(b[0]==2 && b[1]==14,"env");'),
     (175,83,1,''),
-    (100,218,1,'c=pastry_row(model,3); check(c[0]==3 && c[2]==14,"vca");'),
+    (100,200,1,'c=pastry_row(model,3); check(c[0]==3 && c[2]==14,"vca");'),
     (855,165,1,'check(c[1]==1,"audioMenu");',2),
     (855,211,1,'check(c[2]==2,"cvMenu");',3),
     (862,330,1,'check(c[3] && !pastry_try(3,1,13,1) && c[1]==1,"noLoop");'),
     (120,123,1,''),
     (860,330,1,'check(!a[3] && render(4096)>0.05,"viaVCA");'),
     (175,83,1,''),
-    (100,173,1,'d=pastry_row(model,4); check(d[0]==2 && d[5]==4,"env2"); d[5]=900;'),
+    (100,163,1,'d=pastry_row(model,4); check(d[0]==2 && d[5]==4,"env2"); d[5]=900;'),
     (175,83,1,''),
-    (100,218,1,'e=pastry_row(model,5); check(e[0]==3 && !e[1] && e[2]==14,"vca2");'),
+    (100,200,1,'e=pastry_row(model,5); check(e[0]==3 && !e[1] && e[2]==14,"vca2");'),
     (175,83,1,''),
     (100,128,1,'f=pastry_row(model,6); check(f[0]==1 && !f[5],"osc2");'),
     (0,0,0,'check(pastry_try(5,1,6,1) && pastry_try(5,2,4,1) && pastry_try(13,5,5,1),"parallel");'),
@@ -132,7 +132,7 @@ steps=[
     (120,123,1,'check(selected==1,"first");'),
     (0,0,0,'pastry_empty(model); selected=13; page=0;'),
     (175,83,1,''),
-    (100,260,1,'check(a[0]==7 && a[5]==2 && !pastry_try(1,1,14,0),"flour");'),
+    (100,237,1,'check(a[0]==7 && a[5]==2 && !pastry_try(1,1,14,0),"flour");'),
     (320,165,1,'check(!a[5],"soft");'),
     (862,330,1,'pf_midi_event(144,69,127); check(a[3] && render(4096)>0.001 && states[1]!=0,"noise");'),
     (450,165,1,'check(a[5]==1 && render(512)>0.01,"white");'),
@@ -141,7 +141,7 @@ steps=[
     (0,0,0,'check(render(512)>0.01 && pastry_add(7)==3,"noise2");'),
     (0,0,0,'render(512); check(states[1]!=states[7],"noiseState");'),
     (175,83,1,''),
-    (100,304,1,'check(d[0]==8 && d[5]==25 && d[11]==50,"table");'),
+    (100,274,1,'check(d[0]==8 && d[5]==25 && d[11]==50,"table");'),
     (0,0,0,'check(pastry_try(15,1,4,1),"direct");'),
     (0,0,0,'check(render(4096)>0.05,"tableAudio");'),
     (450,165,1,'check(d[7]==1 && !render(512),"slow");'),
@@ -151,6 +151,22 @@ steps=[
     (0,0,0,'check(pastry_add(8)==5 && pastry_try(4,2,5,1) && !pastry_try(5,1,4,0),"scan"); e[5]=0; e[7]=1; e[4]=0; d[11]=-50;'),
     (0,0,0,'render(ceil(srate*0.15)); check(coeff[48]>0.6 && states[9]!=states[12],"depth"); d[11]=101; check(!pastry_valid(model),"range"); d[11]=50;'),
     (0,0,0,'check(pastry_valid(model) && patch_ok && render(512)>0.05,"mixed");'),
+    (0,0,0,'pastry_empty(model); selected=13; page=0; pastry_add(1); pastry_add(2); a[4]=100; b[8]=500;'),
+    (175,83,1,''),
+    (100,311,1,'check(selected==3 && c[0]==9 && c[6]==2400 && c[7]==15 && !render(512),"sift");'),
+    (855,165,1,'check(c[1]==1 && !pastry_try(3,1,2,0),"siftIn");',2),
+    (862,330,1,'check(c[3] && direct_gate[3] && !pastry_try(3,1,13,0) && render(4096)>0.05,"siftSend"); c[6]=30;'),
+    (0,0,0,'render(ceil(srate*0.15)); check(render(2048)<0.005,"low");'),
+    (450,165,1,'check(c[5]==1 && render(2048)>0.005,"band");'),
+    (570,165,1,'check(c[5]==2 && render(2048)>0.05,"high"); c[4]=0;'),
+    (320,165,1,'render(ceil(srate*0.1)); check(!c[5] && abs(audio[3]-audio[1])<0.0001,"dry"); c[4]=100;'),
+    (315,388,2,'check(c[6]==2400,"cutReset");'),
+    (855,211,1,'render(ceil(srate*0.12)); check(c[2]==2 && abs(coeff[38]-9600)<1,"envCut"); c[8]=-2;',3),
+    (0,0,0,'render(ceil(srate*0.12)); check(abs(coeff[38]-600)<1,"negative"); c[8]=5; check(!pastry_valid(model),"cutRange"); c[8]=2;'),
+    (0,0,0,'check(pastry_add(3)==4 && pastry_try(4,1,3,1) && pastry_try(4,2,2,1) && pastry_try(15,1,4,1) && !pastry_try(3,1,4,0),"siftVca");'),
+    (0,0,0,'pf_midi_event(128,69,0); render(ceil(srate*0.03)); check(!0[14] && render(512)>0.01,"release");'),
+    (0,0,0,'check(pastry_try(4,1,1,1) && pastry_try(3,1,4,1) && pastry_try(15,1,3,1),"vcaSift");'),
+    (0,0,0,'check(!direct_gate[3] && render(512)>0.01 && pastry_valid(model),"tailSift");'),
 ]
 checks=[]
 for i,(x,y,cap,test,*pick) in enumerate(steps):
