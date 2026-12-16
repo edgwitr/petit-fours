@@ -236,7 +236,7 @@ Factory presets で Carousel（A の後で B と C を並列処理）、Sugar Gl
 
 ### Mille Stripe で試す
 
-Assort または Charlotte の Assort FX で **Factory presets → Mille Stripe** を選ぶ。音を通して Macro 1 をゆっくり上げる。Wafer A の 8 ステップと Macro 1 を Ratio B で掛けた値が Sift の Cutoff を動かす。Macro 1 を 0 に戻すとカットオフの動きだけが止まり、Icing C の曲線による Resonance の変化は残る。
+Assort の **Factory presets** または Charlotte 右上の **FX + Mods presets** から **Mille Stripe** を選ぶ。音を通して Macro 1 をゆっくり上げる。Wafer A の 8 ステップと Macro 1 を Ratio B で掛けた値が Sift の Cutoff を動かす。Macro 1 を 0 に戻すとカットオフの動きだけが止まり、Icing C の曲線による Resonance の変化は残る。
 
 ## 変調を試す
 
@@ -360,13 +360,18 @@ Init では全マスが空になる。音色を選び直すとマクロは 0 に
 
 ## Charlotte Preview を弾く
 
-上部の **Assort FX** で発音後のステレオ信号を 4 レーンに送る。
-単体版 Assort と同じ操作でエフェクトを追加し、直列と並列を切り替えられる。
-**Back to synth** で音源に戻る。8 個のマクロと Output は両画面で共通。
-FX Mix を 0% にすると原音を確認できる。FX 側の Factory presets はラックだけを入れ替える。
+[Charlotte Ribbon](Examples/CharlotteRibbon.RPP) は Biscuit と組んだ 100 BPM の 4 小節。**MACROS → Macro 1** を 78% から 0% まで下げてみよう。Wafer A と Macro 1 を掛け合わせた Ratio B が、左の Cinnamon の Position、ボイスごとの Sift の Cutoff、右の FX の Sift の Cutoff を一緒に動かす。0% でも Icing C による共振の変化は残る。
+
+左の音源を編集しながら、右の **FX LANES** で発音後のステレオ信号を処理する。**A / B** と **C / D** は表示する 2 列の切り替え。4 レーンすべてが動作し、境目ごとに **>**（直列）と **+**（並列）を選べる。FX Mix を 0% にすると原音を確認できる。
+
+1. 右下の **GLOBAL → + Add mod** から LFO、Wafer、Icing、Ratio を最大 6 個置く。
+2. 追加行と FX は各パラメータの **+ Mod** で同じ変調元を選ぶ。右隣の深さを上下にドラッグする。
+3. Osc A・B、最初の Flour と Sift、Output には左下の **MOD MATRIX** で **G: Ratio B** などを選び、行ごとに変調先と Depth を指定する。
+
+GLOBAL と 8 個のマクロは音源と FX で共有する。左の LFO A・B、RACK やノート別のエンベロープは音源側で使う。**FX + Mods presets** は FX と GLOBAL をまとめて交換し、音源から旧 GLOBAL への割り当ても解除する。音源のマクロ割り当ては残る。
 
 [新作デモ Charlotte Parfait](Examples/CharlotteParfait.RPP) は 100 BPM の 8 小節。
-1 トラック目は Assort を開いた状態で始まる。Macro 1 を上げると Petals のフィルターが開き、
+1 トラック目の右側に Ripple がある。Macro 1 を上げると Petals のフィルターが開き、
 同時に Ripple のコーラスが深くなる。Mix の表示は基準値の 8% で、M1 の変調で最大 70% になる。
 Petals の和音に Orchard のステップ音型が応える。2 トラック目の Macro 5 で低音を調整できる。
 
@@ -396,7 +401,7 @@ Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は S
 2. M5 の右の数字を上下にドラッグして深さを調整する。初期値の +25% では Macro 5 を 0 から 100% にすると 2 台目の Cutoff が 1 オクターブ上がる。負の値なら下がる。
 3. M5 をクリックして **None** で解除する。追加行を削除するとその行の接続も消える。
 
-追加 Oscillator は Tune・Level・Pan、追加 Flour は Level・Tone、Palmier は Drive・Round・Mix、追加 Sift は Cutoff・Reso・Mix、Coulis は Frequency・Gain・Q に対応する。Notch では Gain を使わない。各項目にマクロを 1 個ずつ割り当てられる。
+追加 Oscillator は Tune・Level・Pan、追加 Flour は Level・Tone、Palmier は Drive・Round・Mix、追加 Sift は Cutoff・Reso・Mix、Coulis は Frequency・Gain・Q に対応する。Notch では Gain を使わない。各項目にマクロまたは GLOBAL の変調元を 1 個ずつ割り当てられる。
 
 行を移動しても変調先は変わらない。名前付きの行を削除して同じ枠を追加すると、変調の割り当ては復帰する。
 
@@ -582,7 +587,7 @@ FX ブラウザを更新し、Petit Fours で検索する。
 
 ## FACTORY プリセット
 
-Assort と Charlotte の FX ページでは左下の Factory presets から Peach Melba、Carousel、Sugar Glass、Praline Sundae、Sugar Dip、Honey Twist、Reel Cream、Ginger Snap、Sugar Rush、Cafe Creme を選べる。Empty rack は全レーンを空にする。
+Assort 左下の Factory presets と Charlotte 右上の FX + Mods presets から Peach Melba、Carousel、Sugar Glass、Praline Sundae、Sugar Dip、Honey Twist、Reel Cream、Ginger Snap、Sugar Rush、Cafe Creme、Mille Stripe を選べる。Empty rack は全レーンを空にする。
 
 各パネル上部中央の FACTORY から選ぶと、その FX の全パラメーターが切り替わる。
 現在の設定と一致するプリセット名をボタンに表示し、メニューではチェックを付ける。どれにも一致しないときは Custom と表示する。Init は初期値に戻す。現在の設定を残したいときは先に REAPER のプリセットとして保存する。

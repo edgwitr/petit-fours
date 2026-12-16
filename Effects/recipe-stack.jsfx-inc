@@ -23,7 +23,7 @@ function stack_menu(empty,occupied) local(i) (
 );
 ?>
 <?
-// Three (macro, signed depth) pairs per free row. The slot is a saved key.
+// Three (source, signed depth) pairs per free row. The slot is a saved key.
 // kind, slot, parameter cell, knob x, span, low, high, logarithmic
 function destination(k,j,cell,x,span,lo,hi,octaves) local(r) (
   r=9000+(k*3+j)*8;
@@ -53,7 +53,7 @@ function stack_targets(panel) local(k,j,r) (
       r[0] ? (
         printf("k==%d ? ",k);
         panel ? printf("%scharlotte_link_button(links+%d,%d);\n",k==5 && j==1 ? "q[4]!=3 ? " : k==2 && j==1 ? "q[3]!=1 ? " : "",2*j,r[1]) :
-          printf("p[%d]=pf_mod_%s(p[%d],pf_stack_amount(links+%d,macros),%g,%g,%g);\n",
+          printf("p[%d]=pf_mod_%s(p[%d],pf_stack_amount(links+%d,sources),%g,%g,%g);\n",
             r[0],r[5]?"octaves":"linear",r[0],2*j,r[2],r[3],r[4]);
       );
       j+=1;

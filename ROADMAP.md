@@ -11,7 +11,7 @@
 | 製品 | できること | 次に解きたい制約 |
 | --- | --- | --- |
 | Patisserie | 14 種を共通 12 枠に配置。MIDI 8 声と Auto 1 声。CV Gate、絶対音程、音階補正 | 外部操作は Plate、Theme、Voice mode |
-| Charlotte Preview | 16 行の GENERATORS、6 枠の RACK、発音後の Assort FX | 変調表の対象は Osc A・B、最初の Flour（Noise）と Sift、Output。追加行は各対象に Macro 1 個まで |
+| Charlotte Preview | 16 行の GENERATORS、6 枠の RACK、FX と共有する GLOBAL 6 枠 | 追加行の各項目は変調元 1 個まで。音源側の RACK と GLOBAL の使い分け |
 | Assort | 50 FX、4 レーン、直列・並列、8 マクロ、変調 6 枠 | Ratio の入力はマクロと先行枠。FX の各項目に直接指定できる変調元は 1 つ |
 
 ## 次の開発順案
@@ -25,6 +25,7 @@
    追加行の Macro 対応は完了。2 台目の Sift だけに Macro 5 を割り当て、移動・削除・再読込を確認。Cinnamon の複数配置と Position・Tune・Level のマクロ変調も実装済み。Flour の Soft / White / Air と Tone、ボイス別の Palmier を追加した。Slice と Granita はサンプルの保存と共有を設計してから。RACK 側の発振器と GENERATORS の役割も整理する。
 4. **完了 ｜ Assort と Charlotte の FX 変調を広げる**
    共通ラックに Wafer、Icing、Ratio を導入。Mille Stripe で Wafer × Macro 1 を Sift の Cutoff、Icing を Resonance に接続。両ホストで再保存し、配色以外のラックデータが一致することを確認した。
+   [Charlotte Ribbon](Examples/CharlotteRibbon.RPP) では GLOBAL の Ratio B で Cinnamon、ボイス別の Sift、合算後の Sift を同時に変調する。音源と FX を左右に並べ、同じ変調元を選べるようにした。
 5. **作った音を演奏・共有する**
    Patisserie のマクロ割り当てと少数の FACTORY パッチを検討する。空の Init を残し、各パッチで一つの配線技法を聴き取れるようにする。単体版、各ホスト、Studio の接続をデモで検証する。
 

@@ -2,6 +2,12 @@
 
 手元のマウス、ディスプレイ、耳で確認したらチェックを入れる。デモを保存するときは別名で。
 
+## Charlotte ｜ GLOBAL
+
+- [x] REAPER 7.35 で Charlotte 218/218、Assort 236/236、負荷試験 600/600、単体との比較 50/50。途中の枠を削除した後の選択と、プリセット交換後のリンク解除を含む。
+- [x] 通常版で [Charlotte Ribbon](Examples/CharlotteRibbon.RPP) の両トラックの出力をメーターで確認。再保存した Charlotte の 2085 セルは一致。
+- [ ] Macro 1 を上下して音色の動きを聴く。画面を縮小し、Cinnamon と FX の + Mod から同じ変調元を選ぶ操作と、負の深さの読みやすさを確認する。
+
 ## Assort と Charlotte ｜ 共通ラック変調
 
 - [x] REAPER の模擬操作と DSP 検査で Assort 236/236、Charlotte 204/204。両ホストの Mille Stripe を通常版で再保存し、変調設定が一致した。

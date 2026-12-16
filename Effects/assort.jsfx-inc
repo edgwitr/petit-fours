@@ -142,7 +142,7 @@ function pf_align(st,i,x,y) instance(left,right) local(buf,pos,n,r) (
   st[506+i]=min(400,st[506+i]+1);
   st[501+i]=pf_advance(pos,400);
 );
-function pf_box_tick(p,st,src,size,k,l,r)
+function pf_box_audio(p,st,src,size,k,l,r)
 instance(left,right)
 local(i,id,lane,j,q,b,t,a,d,w,f,x,y,z,pos,buf,u,v,al,ar,links,idx,weight,total,gl,gr,joined,e,mode,h1,h2,h3,step,elapsed,lag,keypos,detector,slot,fresh,gain,trim,warm,hard,pole,makeup) (
   // Key peaks follow the latency of preceding drive stages, even across joins.
@@ -152,7 +152,6 @@ local(i,id,lane,j,q,b,t,a,d,w,f,x,y,z,pos,buf,u,v,al,ar,links,idx,weight,total,g
     st[4912+keypos]=(spl2+spl3)*0.5;
     st[11]=pf_advance(keypos,400); st[12]=min(400,st[12]+1);
   ) : st[12]=0;
-  pf_box_mod_tick(p,st,src);
   // Each maximal connected run shares one input. Close the run before
   // starting the next serial stage. Capture all links once per sample.
   links=p[1]&7; idx=0; lane=p+296;
@@ -204,4 +203,9 @@ local(i,id,lane,j,q,b,t,a,d,w,f,x,y,z,pos,buf,u,v,al,ar,links,idx,weight,total,g
     lane+=6; idx+=1;
   );
   left=gl; right=gr;
+);
+// Standalone hosts can clock and render together.
+function pf_box_tick(p,st,src,size,k,l,r) (
+  pf_box_mod_tick(p,st,src);
+  this.pf_box_audio(p,st,src,size,k,l,r);
 );

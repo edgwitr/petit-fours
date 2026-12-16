@@ -173,8 +173,8 @@ CharlotteOrchard は既存の 2 発振器を切った発音テスト。追加発
 
 リポジトリのルートで `python3 tests/charlotte_gui.py` を実行し、最後に表示された一時 RPP を
 REAPER の新しいタブで開く。REAPER の Effects/petit-fours に導入しておく。
-画面下の QA 159/159 と Fail 欄が空であることを確認する。失敗時は番号をターミナルの一覧と照合する。
-最後に発振器の追加、移動、削除、プリセット切り替えを試し、空の Init に戻る。
+画面下の QA 218/218 と Fail 欄が空であることを確認する。失敗時は番号をターミナルの一覧と照合する。
+最後に Ratio B が Cinnamon、MOD MATRIX と FX の Sift に表示される。
 テスト用 JSFX が入力座標とボタン状態、メニューの返り値を再現する。
 OS のポインター座標や実際のポップアップは別途、通常版で確認する。
 検証タブを閉じてから `python3 tests/charlotte_gui.py --clean` でテスト用 JSFX を取り除く。
@@ -198,7 +198,9 @@ OS のポインター座標や実際のポップアップは別途、通常版�
 
 ### Charlotte の変調先
 
-[recipe-targets.jsfx-inc](recipe-targets.jsfx-inc) が保存列、表示名、スライダー番号を定義する。列順は保存形式の一部。追加行は [recipe-stack.jsfx-inc](recipe-stack.jsfx-inc) の destination でパラメータ位置、ノブ位置と変調範囲を指定する。自由枠 ID ごとに 3 組のマクロ番号と深さを持ち、ブロックごとに元の値をコピーしてから変調する。
+[recipe-targets.jsfx-inc](recipe-targets.jsfx-inc) が保存列、表示名、スライダー番号を定義する。列順は保存形式の一部。追加行は [recipe-stack.jsfx-inc](recipe-stack.jsfx-inc) の destination でパラメータ位置、ノブ位置と変調範囲を指定する。自由枠 ID ごとに 3 組の変調元と深さを持つ。1〜8 はマクロ、9〜14 は GLOBAL。ブロックごとに元の値と接続を読み、GLOBAL を使う行だけをサンプルごとに全ボイス共通で再計算する。
+
+Charlotte は発音前に pf_box_mod_tick を 1 回呼び、追加行と MOD MATRIX に値を渡す。ボイスの合算後は pf_box_audio が同じ値で FX を処理する。MOD MATRIX の 9〜14 は GLOBAL を参照し、別の配列を使う SOURCES の Via や RACK のマクロ番号には影響しない。Assort は両処理をまとめた pf_box_tick を使う。
 
 ### Studio への登録
 

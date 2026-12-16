@@ -58,13 +58,19 @@ def serialized(name):
     order=[i for i,j in [(1,0),(2,6),(3,26)] if float(vals[j])]+[4]
     return encode_state(maps[name],order=[] if name=='Init' else order)
 
-def encode_state(grid,fx_patch=(),order=(1,2,4)):
+def encode_state(grid,fx_patch=(),order=(1,2,4),rows=None,tail=()):
     assert len(grid)<=812
     lane=list(order)+[0]*(184-len(order))
     for i in order:
+        if i>=6:
+            assert rows and i in rows
+            continue
         lane[16+8*(i-1):16+8*i]=[[1,3,0,50,0,1,9,1],[2,20,3800,1,0,0,0,1],
                                   [3,2400,18,0,100,0,0,1],[4,0,0,0,0,0,0,1]][max(0,i-2)]
-    values=[7]+grid+[0]*(812-len(grid))+list(fx_patch or [4]+[0]*339+[1]*4+[0]*240)+lane
+    for i,row in (rows or {}).items():
+        assert i>=6 and len(row)==8
+        lane[16+8*(i-1):16+8*i]=row
+    values=[7]+grid+[0]*(812-len(grid))+list(fx_patch or [4]+[0]*339+[1]*4+[0]*240)+lane+list(tail)
     payload = struct.pack(f'<{len(values)}f',*values)
     lines = textwrap.wrap(base64.b64encode(payload).decode(),128)
     return '      <JS_SER\n'+''.join('        '+x+'\n' for x in lines)+'      >'
@@ -175,7 +181,6 @@ def envelope_demo(parfait=False):
         payload[80] = 42
         fx_patch = [0]*584
         fx_patch[0] = 4
-        fx_patch[2] = 1
         fx_patch[8:20] = [2,0,0.52,0,0,0.6,0,0,0.08,1,0.62,1]
         fx_patch[296] = 1
         fx_patch[340:344] = [1]*4
@@ -281,7 +286,33 @@ def pollen_demo():
 pollen=root/'Examples/CharlottePollen.RPP'
 check_demo(pollen,pollen_demo())
 
-print('31 patches and eight Charlotte demos verified')
+def ribbon_demo():
+    # One clock drives wavetable position, the synth filter and post-voice Sift.
+    rack=[0]*584
+    rack[0]=4
+    rack[8:20]=[1,0,0.56,10,0.34,0.32,11,0.16,1,0,0,1]
+    rack[296]=1
+    rack[320:329]=[2,7/63,0,4,7/63,0,3,31/63,0]
+    rack[340:344]=[1]*4
+    mods=[0]*408
+    mods[:12]=[2,0,0,8,1,-0.45,0.35,-0.6,0.72,0.1,-0.4,0.55]
+    mods[68:72]=[4,9,1,0]
+    mods[136:204]=[3,0,0,64]+[1-abs(2*i/32-2) for i in range(64)]
+    state=encode_state([],rack,(6,4),{6:[6,43,0,70,0,0,0,1]},[10,0.46]+[0]*94+mods)
+    song=expression(state,True).replace('Rack - C x E and H','Ribbon / Ratio B')
+    params=song.split('charlotte.jsfx" ""\n        ')[1].splitlines()[0]
+    v=params.split()
+    v[12:20]=['3600','16','0','-10','6','410','73','170']
+    v[27:30]=['10','0','22']
+    v[40]='78'
+    v[48]='100'
+    drums=(root/'Examples/Marbling.RPP').read_text().split('  <TRACK\n')[-1]
+    return song.replace(params,' '.join(v)).removesuffix('>\n')+'  <TRACK\n'+drums
+
+ribbon=root/'Examples/CharlotteRibbon.RPP'
+check_demo(ribbon,ribbon_demo())
+print('31 patches and nine Charlotte demos verified')
+
 
 
 def read_states(text):
@@ -289,6 +320,9 @@ def read_states(text):
         buf = base64.b64decode(chunk)
         yield list(struct.unpack(f'<{len(buf)//4}f',buf))
 
+shared,=read_states(ribbon.read_text())
+assert len(shared)==2085 and shared[1397:1399]==[6,4]
+assert shared[1581]==shared[813+11]==10 and shared[1745:1749]==[4,9,1,0]
 # Macro 5 is source 13. Check the two indirect links in the shipped patch.
 mosaic_state, = read_states(mosaic.read_text())
 payload = mosaic_state[1:]
@@ -314,10 +348,10 @@ if '--check-links' in sys.argv:
     # Save the GUI fixture after its last frame, reopen with Charlotte, then resave.
     saved = Path(sys.argv[sys.argv.index('--check-links')+1])
     state, = read_states(saved.read_text())
-    assert len(state)==2085 and state[1397:1401]==[1,4,6,7]
+    assert len(state)==2085 and state[1397:1402]==[1,4,6,7,8]
     assert state[1397+16+6*8]==3
-    assert state[1581:1677]==[0]*6+[5,0.25]+[0]*88
-    print('Second Sift retained Macro 5 and +25% depth')
+    assert state[1581:1677]==[0]*6+[5,0.25]+[0]*4+[10,0.25]+[0]*82
+    print('Second Sift retained Macro 5 and Cinnamon retained Ratio B')
 if '--check-shared' in sys.argv:
     # Save Assort QA and Charlotte GUI check together after both finish.
     saved = Path(sys.argv[sys.argv.index('--check-shared')+1])
@@ -327,13 +361,18 @@ if '--check-shared' in sys.argv:
     assert standalone[:3]==embedded[:3] and standalone[4:]==embedded[4:]
     assert standalone[320:329:3]==[2,4,3] and standalone[652:656]==[4,9,1,0]
     assert standalone[11]==10 and standalone[14]==11
+    assert synth[1593:1595]==[standalone[11],0.25]
     print('Shared Mille Stripe modulation verified')
 if '--check-rack' in sys.argv:
     saved = Path(sys.argv[sys.argv.index('--check-rack')+1])
     original = root/'Examples'/saved.name
-    assert original in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen) and not saved.samefile(original)
-    expected = [v + [0]*(96+408) for v in read_states(original.read_text())]
-    assert expected and list(read_states(saved.read_text()))==expected
+    assert original in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen,ribbon) and not saved.samefile(original)
+    expected = [v + [0]*(2085-len(v)) for v in read_states(original.read_text())]
+    actual=list(read_states(saved.read_text()))
+    if original==ribbon:
+        # REAPER adds Biscuit's initial pattern to the MIDI drum track.
+        assert len(actual)==2 and len(actual.pop())==160
+    assert expected and actual==expected
     print(saved.name, 'rack state verified')
 
 # Render this temporary RPP as a master mix without normalization, 48 kHz PCM.
