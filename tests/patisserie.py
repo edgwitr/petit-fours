@@ -53,3 +53,28 @@ if '--demo' in sys.argv:
     out.write_text(demo)
 assert out.read_text()==demo
 print('Marbling keyboard outputs and three-input Fold OK')
+
+# Clockwork: only Biscuit needs a MIDI item. Wafer A gates Yeast, B plays
+# Cinnamon in semitones relative to A2. Yeast shapes both Salt and Sift.
+rows=[
+    [11,0,0,0,75,1,4,0,0,0,0,0],
+    [11,0,0,0,75,1,8,0,0,0,0,0],
+    [8,2,4,0,84,22,-12,0,5,1,12,47],
+    [2,1,0,0,75,3,168,22,85,0,0,0],
+    [9,3,4,0,100,0,440,36,3,0,0,0],
+    [3,5,4,1,100,0,0,0,0,0,0,0],
+]
+gate=[1,0,0,1,0,0,1,0,0,0,1,0,0,1,1,0]
+notes=[0,0,3,3,7,10,7,7,-5,-5,0,0,10,7,3,3]
+payload=[1,13,*range(1,7),*[0]*6]+sum(rows,[])+[0]*72
+for points in (gate,[n/12 for n in notes]):
+    payload += [2,0,0,16,*points,*[0]*48]
+encoded=base64.b64encode(struct.pack('<294f',*payload)).decode()
+block='        -16 0 1\n      >\n      <JS_SER\n'+''.join('        '+s+'\n' for s in textwrap.wrap(encoded,128))+'      >\n'
+shell=project[:start]+block+project[end:project.index('    <ITEM')]+'  >\n'+project[project.index('  <TRACK',project.index('    <ITEM')):]
+demo=scores.arrange('Clockwork',shell)
+out=path.with_name('Clockwork.RPP')
+if '--demo' in sys.argv:
+    out.write_text(demo)
+assert out.read_text()==demo and '<ITEM' not in demo.split('  <TRACK')[1]
+print('Clockwork autonomous patch and drums OK')

@@ -250,9 +250,11 @@ Ratio はセル 5 に pf_math の演算番号、6 と 7 に符号付きの入力
 
 単体版、Charlotte、Patisserie は pattern.jsfx-inc の読み出しと pattern-panel.jsfx-inc の描画・編集を共有する。レコードは種類（2 または 3）、予約 2 セル、長さ、符号付き 64 点。単体版は pattern-source.jsfx-inc で保存とプリセットを扱い、Out を 0〜100% に変換する。Patisserie の Song は全ボイス共通で 1 サンプルにつき 1 回だけ進み、Note は発音 ID ごとにリセットする。Charlotte の Step は 1 ステップ単位で速度を指定する。
 
+slider3 は MIDI（0）と Auto（1）を切り替える。Auto は試聴と排他的に同じ DSP 状態行を使い、MIDI の 3 出力をゼロにする。再生または手動 Run で始まり、停止時は出力を短くフェードする。Yeast は CV の正負を毎サンプル判定する。MIDI モードでは鍵盤を離すと CV が正でもリリースに入り、余韻中に再起動しない。
+
 基本パッチは pf_midi_end() から 158 セル。先頭は版番号、Plate の入力元、表示順 12 件。続く 12 件のレコードは各 12 セルで、種類、入力元 2 件、Bowl 送信、Level、種類別設定 7 件を持つ。@serialize では数値範囲と ID の一意性を検査する。第 3 入力以降を部品 ID 順に追記する（Fold 1 台につき 1 セル）。続いて Wafer と Icing は使用中の部品の ID 順に 68 セルずつ追記する。ボイス状態は保存しない。旧スライダーの移行は行わない。
 
-リポジトリ直下で `python3 tests/patisserie_gui.py` を実行し、表示された一時 RPP を REAPER で開く。GUI の入力とメニュー選択を模擬して DSP を検査する。正常なら QA 183/183。タブを閉じて `python3 tests/patisserie_gui.py --clean` でテスト用 JSFX を削除する。`python3 tests/patisserie.py --demo` はPatisserie のパッチを更新し、Marbling を生成する。
+リポジトリ直下で `python3 tests/patisserie_gui.py` を実行し、表示された一時 RPP を REAPER で開く。GUI の入力とメニュー選択を模擬して DSP を検査する。正常なら QA 196/196。タブを閉じて `python3 tests/patisserie_gui.py --clean` でテスト用 JSFX を削除する。`python3 tests/patisserie.py --demo` はPatisserie のパッチを更新し、Marbling と Clockwork を生成する。
 
 ### 配線表と実行順
 

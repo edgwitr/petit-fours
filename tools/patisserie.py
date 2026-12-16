@@ -60,7 +60,7 @@ modules = {
         11: Dial('Contour', 0, -24, 24, 0.01, 'st'),
     }),
     # Per-voice ADSR times and defaults differ from standalone Yeast.
-    2: Module('Yeast', 'ADSR', CV, (Port('Gate', GATE, 14),), {
+    2: Module('Yeast', 'ADSR', CV, (Port('Gate', GATE | CV, 14),), {
         5: Dial('Attack', 4, 1, 2000, 1, 'ms', True),
         6: Dial('Decay', 120, 1, 3000, 1, 'ms', True),
         7: Dial('Sustain', 100, 0, 100, 1, '%'),

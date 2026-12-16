@@ -36,6 +36,14 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全7
 - **Bowl** で各部品の送信を切り替える。部品側の Connect / Disconnect も同じ操作。Plate の Audio には Bowl、Sugar、Flour、Cinnamon、Salt、Sift、Fold のいずれかを選べる。Remove で部品を削除すると、その部品に関わる接続だけが消える。
 - **MIDI / Keyboard** は 12 枠の外にある。Gate、Pitch、Velocity を選んで **Route to...** から配線する。Pitch は鍵盤の位置、Velocity は打鍵の強さを各音ごとに 0〜1 で送る。発振器の Note モードは配線なしでも鍵盤の音程を追う。
 
+### 鍵盤なしで演奏する
+
+[Clockwork.RPP](Examples/Clockwork.RPP) を再生すると、Wafer A がリズム、Wafer B が音程を決める。Patisserie のトラックには MIDI アイテムがない。Biscuit だけがドラム用の MIDI を読む。
+
+- **Auto** は再生中に 1 声で動作する。停止中の **Run / Stop** はパッチだけの試聴用。モードは保存され、試聴状態は保存されない。MIDI に戻すと 8 声の鍵盤演奏になる。
+- **Yeast の Gate** に Wafer を選ぶ。中央線より上で開き、中央以下で閉じる。正のステップを並べると音がつながる。間にゼロを置くと次の山で再発音する。Icing、Sugar、Ratio などの CV も使える。
+- Auto では MIDI の 3 出力がゼロになる。Yeast の Gate や Salt の Control が MIDI Gate のままだと開かない。Note 発振の基準は A3（220 Hz）。デモでは Cinnamon C の Tune を −12 st、Pitch を 12 st にしている。
+
 ### 2 つの音をステップで混ぜる
 
 [Marbling.RPP](Examples/Marbling.RPP) を再生し、Fold A の縦線を見てみよう。Wafer D の 8 ステップで Cinnamon B と Flour C の比率が変わる。Depth を 0% にすると比率が止まり、Blend を左右に回すと両端の音を確認できる。MIDI の Pitch は Sift E のカットオフ、Velocity は Cinnamon B の Position、Gate は Yeast F につながっている。

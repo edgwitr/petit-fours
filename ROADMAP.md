@@ -6,7 +6,7 @@
 
 | 製品 | できること | 次に解きたい制約 |
 | --- | --- | --- |
-| Patisserie | 10 種を共通 12 枠に配置。Fold の 3 入力と鍵盤の 3 出力を個別に配線 | 外部から触れるのは Plate と Theme |
+| Patisserie | 10 種を共通 12 枠に配置。MIDI 8 声と Auto 1 声。CV で Yeast を起動 | Pitch は基準音からの相対変調。外部操作は Plate、Theme、Voice mode |
 | Charlotte Preview | 16 行の GENERATORS、6 枠の RACK、発音後の Assort FX | 変調表の対象は Osc A・B、最初の Noise と Sift、Output。追加した行の個別変調が限られる |
 | Assort | 50 FX、4 レーン、直列・並列、8 マクロ、最大 6 LFO | FX パラメータごとに変調元を 1 つ選ぶ。ステップや演算をラック内で組めない |
 
@@ -16,6 +16,7 @@
    [9 種の部品定義](tools/patisserie.py) から追加メニュー、入出力の信号種別、入力名、ノブと選択肢、初期値、保存値の検査を生成。REAPER で 159 項目と 11 部品のデモの再保存を確認した。
 2. **完了 ｜ Patisserie の入出力を端子ごとに配線**
    [Marbling](Examples/Marbling.RPP) で Fold の音声 A・B と Blend、鍵盤の Gate・Pitch・Velocity を使用。REAPER で 183 項目と新旧デモの再保存を確認した。枠数の変更は実例と負荷を見て決める。
+   [Clockwork](Examples/Clockwork.RPP) で MIDI に依存しない発音と CV Gate を追加。次の候補は絶対音程の指定、Quantizer、Clock、Comparator、Sample & Hold。
 3. **Charlotte の追加行も演奏できるようにする**
    安定した行 ID とパラメータで変調先を指定する。2 台目の Sift だけに Macro を割り当て、移動・削除・再読込で別の行に移らないことを確認する。その後 Cinnamon、Flour の色と Tone、Palmier を候補にする。Slice と Granita はサンプルの保存と共有を設計してから。RACK 側の発振器と GENERATORS の役割も整理する。
 4. **Assort と Charlotte の FX 変調を広げる**

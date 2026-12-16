@@ -19,6 +19,7 @@ src=re.sub(r'gfx_showmenu\([^)]*\)','qa_pick',src)
 for key in ('x','y','cap'):
     src=src.replace('mouse_'+key,'qa_'+key)
 # Keep all test voice state on the drawing thread. No host MIDI or output.
+src=src.replace('play_state','qa_play')
 src,tail=src.split('@block')
 block,tail=tail.split('@sample')
 panel=tail.split('@gfx 974 540')[1]
@@ -125,7 +126,7 @@ steps=[
     (50,450,1,'check(selected==6 && model[6]==6 && e[1]==6,"move");'),
     (100,450,1,'check(model[7]==6 && selected==6,"back");'),
     (0,0,0,'check(pastry_try(1,1,6,1) && !pastry_try(6,2,1,1) && pastry_try(1,2,4,1),"fm");'),
-    (0,0,0,'check(!pastry_try(2,1,1,1) && !pastry_try(15,1,2,1),"types");'),
+    (0,0,0,'check(pastry_try(2,1,1,0) && !pastry_try(15,1,2,1),"types");'),
     (175,83,1,''),
     (100,128,1,'check(selected==7 && page==1,"page");'),
     (65,313,1,'check(!page && selected==1,"backPage");'),
@@ -244,6 +245,16 @@ steps=[
     (0,0,0,'pastry_add(2); pastry_add(3); pastry_try(5,1,1,1); pastry_try(5,2,3,1); pastry_try(4,1,5,1); check(!pastry_try(5,1,4,1),"foldCycle");'),
     (0,0,0,'render(4096); pf_midi_event(128,60,0); render(ceil(srate*0.015)); check(!direct_gate[4] && abs(audio[4]-0.5*audio[5])<0.0001 && render(256)>0.001,"foldTail");'),
     (100,185,1,'check(selected==4 && patch_ok && pastry_valid(model),"foldFinal");'),
+    (0,0,0,'pastry_empty(model); pastry_add(1); pastry_add(2); pastry_add(3); pastry_add(11); selected=2; pastry_try(3,1,1,1); pastry_try(3,2,2,1); pastry_try(13,3,3,1); pf_midi_event(144,57,127);'),
+    (730,25,1,'check(auto_mode && !0[0] && !running && !render(128),"idle");'),
+    (740,515,1,'check(running && !render(4096) && !signals[14] && !signals[30] && !signals[46],"noKeys");'),
+    (855,165,1,'check(b[1]==4 && !pastry_try(2,1,3,0) && pastry_valid(model),"gateRoute");',3),
+    (0,0,0,'coeff[41]=0; check(render(ceil(srate*0.012))>0.01 && signals[2]>0.99,"attack"); coeff[41]=0.125; render(128); check(signals[2]<0.99 && signals[2]>0,"release"); coeff[41]=0.25; render(ceil(srate*0.01)); check(signals[2]>0.99,"again");'),
+    (740,515,1,'render(ceil(srate*0.03)); check(!running && !solo[0] && !render(64),"stop"); qa_play=1;'),
+    (0,0,0,'coeff[41]=0; check(running && !manual_run && render(4096)>0.01,"transport"); qa_play=0;'),
+    (0,0,0,'render(ceil(srate*0.03)); check(!running && !render(64),"transportStop");'),
+    (655,25,1,'check(!auto_mode && !render(128),"backMidi"); pf_midi_event(144,57,127); coeff[41]=0; check(render(1024)>0.01,"keyCV"); pf_midi_event(128,57,0); render(ceil(srate*0.25)); check(!0[0] && !render(128),"keyEnd");'),
+    (730,25,1,'check(auto_mode && !running && patch_ok,"autoFinal");'),
 ]
 checks=[]
 for i,(x,y,cap,test,*pick) in enumerate(steps):

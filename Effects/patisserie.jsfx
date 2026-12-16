@@ -3,6 +3,7 @@ desc:Petit Fours - Patisserie
 tags: instrument modular synth
 slider1:-18<-60,-9,0.1>-Plate (dB)
 slider2:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+slider3:0<0,1,1{MIDI,Auto}>-Voice mode
 import math.jsfx-inc
 import filter.jsfx-inc
 import mod.jsfx-inc
@@ -44,10 +45,12 @@ audio=pf_reserve(pastry_endpoints());
 meters=pf_reserve(15);
 states=pf_reserve(36*(voices+1));
 preview=pf_reserve(stride);
+solo=pf_reserve(stride);
 table_base=pf_reserve(pf_table_cells());
 pf_table_build(table_base);
-memset(snapshot,0,preview+stride-snapshot);
+memset(snapshot,0,solo+stride-snapshot);
 preview[4]=0.75; preview[1]=57; midi_port=1;
+auto_mode=manual_run=running=0;
 selected=model[2] ? model[2] : 13;
 adding=page=audition=remaining=peak=0;
 slew=pf_slew(0.005); gate_slew=pf_slew(0.001);
@@ -55,6 +58,23 @@ meter_decay=exp(-1/(0.18*srate));
 gain=pf_gain(slider1);
 rebuild=1;
 
+// Auto owns the audition state row exclusively. It never asserts a MIDI port.
+function pastry_transport(playing) local(start) (
+  auto_mode!=(slider3>=0.5) ? (
+    auto_mode=slider3>=0.5;
+    memset(0,0,events);
+    preview[0]=preview[6]=remaining=audition=manual_run=0;
+    solo[0]=running=0;
+  );
+  playing || !auto_mode ? manual_run=0;
+  start=auto_mode && (playing || manual_run);
+  start && !running ? (
+    memset(solo,0,stride);
+    solo[0]=solo[3]=solo[4]=1;
+  );
+  running && !start ? solo[0]=4;
+  running=start;
+);
 // Snapshot on the block boundary. Never dereference GUI routing in @sample.
 // State is indexed by (voice, stable ID), independent of sorting and display.
 function pastry_plan() local(i,j,r,s,c,k,dirty,reset,row) (
@@ -89,7 +109,8 @@ function pastry_plan() local(i,j,r,s,c,k,dirty,reset,row) (
     ) : pastry_has_pattern(k) ? (
       memcpy(pastry_pattern(snapshot,i),pastry_pattern(model,i),68);
       c[0]=pf_lfo_sync(tempo,s[6]);
-      play_state&1 ? c[1]=pf_lfo_tick(0,beat_position/s[6]);
+      play_state&1 ? c[1]=pf_lfo_tick(0,beat_position/s[6]) :
+        running && !solo[6] ? c[1]=0;
     ) : k==10 ? (
       reset ? (c[0]=s[6]*0.01; c[1]=s[7]*0.01;);
     ) : k==9 ? (
@@ -103,7 +124,7 @@ function pastry_plan() local(i,j,r,s,c,k,dirty,reset,row) (
   dirty ? (
     // Only connections and kinds affect ranks. Reordering never changes sums.
     patch_ok=graph.pastry_compile(snapshot);
-    !patch_ok ? (memset(0,0,voices*stride); preview[0]=0;);
+    !patch_ok ? (memset(0,0,voices*stride); preview[0]=solo[0]=running=0;);
     count=0; i=1;
     patch_ok ? loop(13,
       pastry_kind(snapshot,i) ? (
@@ -133,9 +154,9 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,mixed,cv
   !p[6] ? (memset(row,0,36); p[6]=1;);
   p[14]+=gate_slew*(gate-p[14]);
   p[14]<0.00001 ? p[14]=0 : p[14]>0.99999 ? p[14]=1;
-  signals[14]=vca_cv[14]=p[14];
+  signals[14]=vca_cv[14]=auto_mode ? 0 : p[14];
   // Key position spans MIDI 0..127. Recover linear velocity from the voice gain.
-  signals[30]=p[1]/127; signals[46]=p[4]*p[4];
+  signals[30]=p[1]/127; signals[46]=auto_mode ? 0 : p[4]*p[4];
   vca_cv[30]=signals[30]*p[14]; vca_cv[46]=signals[46]*p[14];
   alive=gate || p[14]; raw=mixed=j=0;
   loop(count,
@@ -183,7 +204,10 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,mixed,cv
         dt=r[2] ? pf_sift_g(c[8]) : c[2];
         signals[i]=audio[i]=pf_sift_tick(b,audio[r[1]],dt,c[1],r[5],c[4]);
       ) : k==2 ? (
-        signals[i]=vca_cv[i]=pf_adsr_gate(b,gate && r[1],p[3],c[0],c[1],c[2],c[3]);
+        // A positive CV opens the gate. Note-off prevents new attacks during release.
+        src=r[1];
+        cv=src==14 ? !auto_mode : signals[src]>0;
+        signals[i]=vca_cv[i]=pf_adsr_gate(b,gate && cv,p[3],c[0],c[1],c[2],c[3]);
         alive|=b[0]!=0;
         audio[i]=0;
       ) : (
@@ -205,7 +229,7 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,mixed,cv
   v*p[4];
 );
 function pastry_tick() local(y,p,row,i,j,r,c) (
-  pf_midi_sample(slew);
+  !auto_mode ? pf_midi_sample(slew);
   gain+=slew*(target-gain);
   j=0; loop(count,
     i=order[j]; j+=1;
@@ -233,26 +257,36 @@ function pastry_tick() local(y,p,row,i,j,r,c) (
     );
   );
   active_now=y=p=0; row=states;
-  loop(voices,
-    p[0] && patch_ok ? y+=pastry_voice(p,row,pf_pitch(p));
-    p+=stride; row+=36;
-  );
-  preview[0] && patch_ok ? (
-    remaining>0 ? remaining-=1 : preview[0]=4;
-    y+=pastry_voice(preview,row,220/srate);
+  auto_mode ? (
+    solo[0] && patch_ok ? (
+      y=pastry_voice(solo,states+36*voices,220/srate);
+      // Fade even patches that bypass the direct-output gate via Salt.
+      y*=solo[14];
+      !running && !solo[14] ? solo[0]=0;
+    );
+  ) : (
+    loop(voices,
+      p[0] && patch_ok ? y+=pastry_voice(p,row,pf_pitch(p));
+      p+=stride; row+=36;
+    );
+    preview[0] && patch_ok ? (
+      remaining>0 ? remaining-=1 : preview[0]=4;
+      y+=pastry_voice(preview,row,220/srate);
+    );
   );
   voice_active=active_now;
   y*=gain; peak=pf_peak_hold(peak,y,meter_decay); y;
 );
 
 @serialize
-file_avail(0)>=0 ? (rebuild=1; selected=-1; adding=page=paint=0;);
+file_avail(0)>=0 ? (rebuild=1; selected=-1; adding=page=paint=manual_run=running=0; solo ? solo[0]=0;);
 pastry_file(pf_midi_end());
 
 @block
 pf_midi_block();
+pastry_transport(play_state&1);
 pastry_plan();
-audition ? (
+audition && !auto_mode ? (
   preview[0]=1; preview[3]+=1;
   remaining=floor(0.45*srate);
 );
@@ -430,7 +464,7 @@ function keyboard_view() local(j,out) (
   );
   ui_dim(); ui_text(278,391,"Pitch follows key number (0 to 127).",1,0);
   ui_text(278,419,"Velocity follows the force of each note.",1,0);
-  ui_text(700,165,"From REAPER MIDI",1,0);
+  ui_text(700,165,slider3 ? "Inactive in Auto" : "From REAPER MIDI",1,0);
   ui_ink(); ui_text(700,330,source_name(pastry_endpoint(14,midi_port),#midi),1,0);
 );
 function pattern_view(id,r) local(q,c,ph) (
@@ -444,7 +478,7 @@ function pattern_view(id,r) local(q,c,ph) (
   pastry_knob(r[0],r,6,545,388);
   ui_dim(); ui_text(700,165,r[5] ? "One clock for all notes" : "Restart on each note",1,0);
   ui_text(700,204,"Drag to draw",1,0); ui_text(700,232,"Right click to center",1,0);
-  ui_text(700,330,"Modulation only",1,0);
+  ui_text(700,330,"CV / Gate above zero",1,0);
 );
 function ratio_meter(y,label,v) local(span) (
   span=122*max(-1,min(1,v));
@@ -467,7 +501,7 @@ function ratio_view(id,r) local(c) (
   pastry_knob(r[0],r,6,367,393);
   pastry_knob(r[0],r,7,538,393);
   ui_dim(); ui_text(700,253,"Off = 0",1,0);
-  ui_text(700,330,"Modulation only",1,0);
+  ui_text(700,330,"CV / Gate above zero",1,0);
 );
 // Digital SVF magnitude including the dry path, evaluated at warped frequencies.
 function sift_view(id,r) local(hz,g,d,w,i,t,x,y,u,v,prev,wet) (
@@ -553,6 +587,7 @@ function env_view(id,r) local(x1,x2,x3,h) (
   ui_color(); ui_line(278,243,x1,167); ui_line(x1,167,x2,h);
   ui_line(x2,h,x3,h); ui_line(x3,h,639,243);
   meter(278,262,361,meters[id]);
+  ui_dim(); ui_text(278,432, r[1]==14 && slider3 ? "Auto: connect a CV source to Gate." : "Gate opens above zero. Return to zero to retrigger.",1,0);
   pastry_knob(r[0],r,5,316,350);
   pastry_knob(r[0],r,6,412,350);
   pastry_knob(r[0],r,7,508,350);
@@ -581,11 +616,14 @@ function mixer_view() local(n,i,id,r,x,y) (
   meter(700,227,242,meters[13]);
 );
 strcpy(#ui_hint,!patch_ok ? "Invalid patch. Check connections." :
+  slider3 && !model[2] ? "Add Sugar, connect it to Bowl, then press Run." :
+  slider3 ? "Auto uses one voice. Play the project or use Run. MIDI outputs are idle." :
   !model[2] ? "Add Sugar, connect it to Bowl, then tap Test A3." :
   !model[1] ? "Select Plate and choose an audio input." :
   "Select a source in I/O or use Route to... for multiple destinations.");
 ui_begin(974,540,"PATISSERIE","MODULAR SYNTH",1,0.61,0.68,0.65,0.16,0.27,2);
 ui_panel(16,58,222,430); ui_panel(250,58,418,430); ui_panel(680,58,278,430);
+ui_choice(3,0,0,620,11,80,"MIDI"); ui_choice(3,1,0,700,11,80,"Auto");
 object_list();
 ui_caption(274,83,"PARAMETERS"); ui_ink(); ui_text(274,121,object_label(selected,#title),2,0);
 ui_caption(700,83,"I/O"); ui_caption(700,122,"INPUTS"); ui_caption(700,286,"OUTPUTS");
@@ -612,5 +650,8 @@ port_index=1; loop(pastry_inputs(view_kind),
   port_index+=1;
 );
 selected!=15 ? outputs(selected);
-ui_button(690,501,118,32,"Test A3",remaining>0) ? audition=1;
+slider3 ? (
+  play_state&1 ? (ui_color(); ui_text(749,517,"PLAYING",3,1);) :
+  ui_button(690,501,118,32,manual_run ? "Stop" : "Run",manual_run) ? manual_run=!manual_run;
+) : ui_button(690,501,118,32,"Test A3",remaining>0) ? audition=1;
 meter(819,515,54,1+pf_db(peak)/60);

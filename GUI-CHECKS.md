@@ -4,10 +4,12 @@
 
 ## Patisserie ｜ 動的な部品と配線
 
-REAPER 上の模擬操作は 183/183。新旧デモの一時コピーは再生と再保存後のパッチ一致を確認済み。
+REAPER 上の模擬操作は 196/196。新旧デモの一時コピーは再生と再保存後のパッチ一致を確認済み。
 
 - [ ] 新規挿入で + Sugar / OSC → Bowl の Connect → Test A3。Tune のドラッグとダブルクリックを試す。
 - [ ] + Add で Yeast と Salt を追加。Salt の Audio に Sugar、Control に Yeast を選ぶ。Sugar から Bowl への直結を切り、Salt を Bowl へ送る。Release の違いを聴く。
+- [ ] [Clockwork.RPP](Examples/Clockwork.RPP) を停止中に Run で試聴し、Stop で消音する。再生中は Biscuit と同期し、停止後に試聴が勝手に再開しないことを確認する。
+- [ ] Wafer A の 14・15 段目をつないだ音と、14 段目を右クリックでゼロにした音を比べる。Wafer B で音程だけを変える。
 - [ ] [Marbling.RPP](Examples/Marbling.RPP) で Fold の Depth を 0% にしてステップの動きが止まるのを聴く。Blend の両端で Cinnamon と Flour を聴き分ける。
 - [ ] 同じデモで MIDI Pitch と Velocity を片方ずつ外し、音域による明るさと打鍵による音色の変化を比べる。
 - [ ] [デモ](Examples/Patisserie.RPP) で Bowl の C と F を交互に切り、Flour の短い打鍵音と Cinnamon の余韻を確認する。
