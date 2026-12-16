@@ -23,13 +23,13 @@
   ],
   "family": "motion",
   "tail": "size",
-  "panel": ["\"TAPE\"", "1", "0.63", "0.43", "0.55", "0.21", "0.08"],
-  "plot": "ui_motion(24,0,slider1,slider2*0.01,slider4);",
+  "colors": [1, 0.63, 0.43, 0.55, 0.21, 0.08],
+  "graph": 24,
   "knobs": [
-    ["81", "Drive", "%.1f dB", "0"],
-    ["204", "Emphasis", "%.0f %%", "0"],
-    ["326", "Mix", "%.0f %%", "0"],
-    ["449", "Tone", "%.0f Hz", "1"]
+    [81, "Drive", "%.1f dB", 0],
+    [204, "Emphasis", "%.0f %%", 0],
+    [326, "Mix", "%.0f %%", 0],
+    [449, "Tone", "%.0f Hz", 1]
   ],
-  "call": "pf_motion(24,0,16,size,spl0,spl1,v1,v2,v4)"
+  "processor": "pf_tape"
 }

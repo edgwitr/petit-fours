@@ -22,12 +22,11 @@
   ],
   "family": "bands",
   "tail": "",
-  "panel": ["\"DE-ESSER\"", "0.62", "0.85", "1", "0.12", "0.35", "0.55"],
-  "plot": "ui_ink(); ui_text(265,72,\"Only the band above Split is attenuated\",1,1);",
+  "hint": "Only the band above Split is attenuated",
   "knobs": [
-    ["98", "Split", "%.0f Hz", "1"],
-    ["265", "Threshold", "%.1f dB", "0"],
-    ["432", "Range", "%.1f dB", "0"]
+    [98, "Split", "%.0f Hz", 1],
+    [265, "Threshold", "%.1f dB", 0],
+    [432, "Range", "%.1f dB", 0]
   ],
-  "call": "pf_bands(28,0,size,spl0,spl1,v1,v2,v3,0,0)"
+  "processor": "pf_deess"
 }

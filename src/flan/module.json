@@ -23,13 +23,14 @@
   ],
   "family": "motion",
   "tail": "-1",
-  "panel": ["\"FLANGER\"", "1", "0.77", "0.4", "0.56", "0.29", "0.08"],
-  "plot": "ui_motion(19,0,slider1,slider2*0.01,slider4*0.01);",
+  "colors": [1, 0.77, 0.4, 0.56, 0.29, 0.08],
+  "graph": 19,
   "knobs": [
-    ["81", "Rate", "%.2f Hz", "1"],
-    ["204", "Depth", "%.0f %%", "0"],
-    ["326", "Mix", "%.0f %%", "0"],
-    ["449", "Feedback", "%.0f %%", "0"]
+    [81, "Rate", "%.2f Hz", 1],
+    [204, "Depth", "%.0f %%", 0],
+    [326, "Mix", "%.0f %%", 0],
+    [449, "Feedback", "%.0f %%", 0]
   ],
-  "call": "pf_motion(19,0,16,size,spl0,spl1,v1,v2,v4)"
+  "memory": "rings",
+  "processor": "pf_flanger"
 }

@@ -22,12 +22,13 @@
   ],
   "family": "motion",
   "tail": "size",
-  "panel": ["\"VIBRATO\"", "1", "0.58", "0.78", "0.66", "0.13", "0.37"],
-  "plot": "ui_motion(20,0,slider1,slider2,0);",
+  "colors": [1, 0.58, 0.78, 0.66, 0.13, 0.37],
+  "graph": 20,
   "knobs": [
-    ["102", "Rate", "%.2f Hz", "1"],
-    ["265", "Depth", "%.0f ct", "0"],
-    ["428", "Mix", "%.0f %%", "0"]
+    [102, "Rate", "%.2f Hz", 1],
+    [265, "Depth", "%.0f ct", 0],
+    [428, "Mix", "%.0f %%", 0]
   ],
-  "call": "pf_motion(20,0,16,size,spl0,spl1,v1,v2,0)"
+  "memory": "rings",
+  "processor": "pf_vibrato"
 }

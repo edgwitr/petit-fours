@@ -7,52 +7,64 @@ function pf_band_lp(b,x,g) local(v) (
 function pf_band_coeff(hz) local(g) (
   g=pf_sift_g(hz); g/(1+g);
 );
-// a,d,w,h,j are normalized rack values. First 16 cells are private.
-// All dynamics use stereo-linked detection. Taffy owns two extra rings.
-function pf_bands(t,b,size,l,r,a,d,w,h,j) instance(left,right)
-local(g,ll,lr,hl,hr,lo,hi,atk,rel,slope,peak,amount,gain,pos,age) (
-  t<=26 ? (
-    g=pf_band_coeff(30*600^a);
-    ll=pf_band_lp(b,l,g); lr=pf_band_lp(b+1,r,g);
-    hl=l-ll; hr=r-lr;
-    t==25 ? (lo=2*d; hi=2*w;) : (
-      atk=pf_slew(0.006); rel=pf_slew(0.020*40^j); slope=1-1/(1+11*h);
-      b[2]=pf_press(b[2],pf_peak(ll,lr),48*(d-1),slope,atk,rel);
-      b[3]=pf_press(b[3],pf_peak(hl,hr),48*(w-1),slope,atk,rel);
-      lo=pf_gain(-b[2]); hi=pf_gain(-b[3]);
-    );
-    left=lo*ll+hi*hl; right=lo*lr+hi*hr;
-  ) : t<=28 ? (
-    t==27 ? (
-      g=pf_sift_g(30*600^a);
-      hl=pf_svf(b,l,g,1/(0.25*64^h),1);
-      hr=pf_svf(b+2,r,g,1/(0.25*64^h),1);
-    ) : (
-      g=pf_band_coeff(2000*6^a);
-      hl=l-pf_band_lp(b,l,g); hr=r-pf_band_lp(b+1,r,g);
-    );
-    peak=pf_peak(hl,hr);
-    b[4]=pf_press(b[4],peak,48*(d-1),0.8,pf_slew(t==27 ? 0.003 : 0.00035),pf_slew(0.075));
-    gain=pf_gain(-min(18*w,b[4]))-1;
-    left=l+gain*hl; right=r+gain*hr;
-  ) : t==29 ? (
-    peak=pf_peak(l,r);
-    rel=pf_slew(0.055);
-    b[0]=pf_follow(b[0],peak,pf_slew(0.0005),rel);
-    b[1]=pf_follow(b[1],peak,pf_slew(0.018),rel);
-    amount=max(0,min(1,(b[0]-b[1])/max(0.0001,b[0])));
-    gain=1+w*(pf_gain(24*(d+(a-d)*amount)-12)-1);
-    left=l*gain; right=r*gain;
-  ) : t==30 ? (
-    // Orthonormal Hadamard: the same matrix converts in either direction.
-    left=(l+r)*0.7071067811865476*pf_gain(24*a-12);
-    right=(l-r)*0.7071067811865476*pf_gain(24*d-12);
-  ) : t==31 ? (
-    lo=d*pf_band_lp(b,(l-r)*0.5,pf_band_coeff(30*20^a));
-    left=l-lo; right=r+lo;
-  ) : (
-    pos=b[0]; age=b[1];
-    this.pf_delay_pair(b+16,size,pos,age,l,r,0.02*srate*a,0.02*srate*d);
-    b[0]=pf_advance(pos,size); b[1]=min(size,age+1);
-  );
+
+// All controls normalized. Dynamics use stereo-linked detection.
+function pf_band_split(b,l,r,a) instance(ll,lr,hl,hr) local(g) (
+  g=pf_band_coeff(30*600^a);
+  ll=pf_band_lp(b,l,g); lr=pf_band_lp(b+1,r,g);
+  hl=l-ll; hr=r-lr;
+);
+function pf_band_sum(lo,hi) instance(ll,lr,hl,hr,left,right) (
+  left=lo*ll+hi*hl; right=lo*lr+hi*hr;
+);
+function pf_crossover(b,l,r,a,d,w) (
+  this.pf_band_split(b,l,r,a);
+  this.pf_band_sum(2*d,2*w);
+);
+function pf_two_band(b,l,r,a,d,w,h,j) instance(ll,lr,hl,hr) local(atk,rel,slope) (
+  this.pf_band_split(b,l,r,a);
+  atk=pf_slew(0.006); rel=pf_slew(0.020*40^j); slope=1-1/(1+11*h);
+  b[2]=pf_press(b[2],pf_peak(ll,lr),48*(d-1),slope,atk,rel);
+  b[3]=pf_press(b[3],pf_peak(hl,hr),48*(w-1),slope,atk,rel);
+  this.pf_band_sum(pf_gain(-b[2]),pf_gain(-b[3]));
+);
+function pf_band_reduce(b,l,r,hl,hr,d,w,attack) instance(left,right) local(peak,gain) (
+  peak=pf_peak(hl,hr);
+  b[4]=pf_press(b[4],peak,48*(d-1),0.8,pf_slew(attack),pf_slew(0.075));
+  gain=pf_gain(-min(18*w,b[4]))-1;
+  left=l+gain*hl; right=r+gain*hr;
+);
+function pf_dynamic_eq(b,l,r,a,d,w,h) local(g,hl,hr) (
+  g=pf_sift_g(30*600^a);
+  hl=pf_svf(b,l,g,1/(0.25*64^h),1);
+  hr=pf_svf(b+2,r,g,1/(0.25*64^h),1);
+  this.pf_band_reduce(b,l,r,hl,hr,d,w,0.003);
+);
+function pf_deess(b,l,r,a,d,w) local(g,hl,hr) (
+  g=pf_band_coeff(2000*6^a);
+  hl=l-pf_band_lp(b,l,g); hr=r-pf_band_lp(b+1,r,g);
+  this.pf_band_reduce(b,l,r,hl,hr,d,w,0.00035);
+);
+function pf_transient(b,l,r,a,d,w) instance(left,right) local(peak,rel,amount,gain) (
+  peak=pf_peak(l,r);
+  rel=pf_slew(0.055);
+  b[0]=pf_follow(b[0],peak,pf_slew(0.0005),rel);
+  b[1]=pf_follow(b[1],peak,pf_slew(0.018),rel);
+  amount=max(0,min(1,(b[0]-b[1])/max(0.0001,b[0])));
+  gain=1+w*(pf_gain(24*(d+(a-d)*amount)-12)-1);
+  left=l*gain; right=r*gain;
+);
+function pf_mid_side(l,r,a,d) instance(left,right) (
+  // Orthonormal Hadamard: the same matrix converts in either direction.
+  left=(l+r)*0.7071067811865476*pf_gain(24*a-12);
+  right=(l-r)*0.7071067811865476*pf_gain(24*d-12);
+);
+function pf_mono_bass(b,l,r,a,d) instance(left,right) local(lo) (
+  lo=d*pf_band_lp(b,(l-r)*0.5,pf_band_coeff(30*20^a));
+  left=l-lo; right=r+lo;
+);
+function pf_stereo_delay(b,size,l,r,a,d) instance(left,right) local(pos,age) (
+  pos=b[0]; age=b[1];
+  this.pf_delay_pair(b+16,size,pos,age,l,r,0.02*srate*a,0.02*srate*d);
+  b[0]=pf_advance(pos,size); b[1]=min(size,age+1);
 );

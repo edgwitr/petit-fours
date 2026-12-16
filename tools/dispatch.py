@@ -54,6 +54,10 @@ def dispatch(items):
     parts = re.split(r'^// @processor (\w+)\n', source, flags=re.M)
     adapters = dict(zip(parts[1::2], parts[2::2]))
     assert len(adapters) == len(parts)//2, 'Duplicate processor'
+    for item in items:
+        if getattr(item.product,'family',None):
+            assert item.name not in adapters
+            adapters[item.name] = item.product.adapter()
     required = {processor(item) for item in items}
     assert required == adapters.keys(), required ^ adapters.keys()
     branches = []

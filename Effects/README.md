@@ -195,6 +195,8 @@ ID 33〜50 の 18 製品も Product を通してヘッダー、ピン、プリ�
 - 専用の処理と GUI は [body.eel](../src/press/body.eel) で編集する。`{{range:1}}` は slider1 の下限、上限、刻み、初期値に展開する。ID 19〜32 は family に応じてスムージングとパネルも生成する。
 - Charlotte と Patisserie は [voice.py](../tools/voice.py) が最後に発音部を組み込む。生成済みの .jsfx を直接編集すると再生成時に上書きされる。
 
+ID 19〜32 は module.json の processor が単体版とラック共通の関数名。memory は状態領域のみなら省略し、独立した左右のリングを渡す場合は rings、状態領域の後ろにリングを取る場合は inline、状態を使わない場合は none を指定する。motion は物理単位に変換してから呼び出して外側で Mix を適用する。bands は正規化した値を受け取る。
+
 ID 33〜50 の音声処理は [fx.py](../tools/fx.py) の processors で製品名と関数名を対応させる。単体版とラックは同じ関数を呼び、引数は状態の先頭、左右の入力、各パラメータ、必要な場合のみ外部キーの順。製品ごとの処理を変えるときは time、space、cleanup、impulse の該当関数を編集する。ディレイの書き込み、保持と解除、3 帯域の合成、ドライとウェットの混合は個別の共通関数にまとめている。
 
 ## Recipe への登録
@@ -229,7 +231,7 @@ ID 33〜50 の音声処理は [fx.py](../tools/fx.py) の processors で製品�
 
 ## Assort 共通ラック
 
-Assort と Charlotte が読み込む assort.jsfx-inc は生成物。レーン処理は [assort.eel](../tools/assort.eel)、各 FX の呼び出しは [processors.eel](../tools/processors.eel) に置く。[生成処理](../tools/dispatch.py) は保存 ID 順に分岐を作り、同じ処理を使う連続 ID をまとめる。
+Assort と Charlotte が読み込む assort.jsfx-inc は生成物。レーン処理は [assort.eel](../tools/assort.eel)、ID 19〜32 以外の FX の呼び出しは [processors.eel](../tools/processors.eel) に置く。[生成処理](../tools/dispatch.py) は保存 ID 順に分岐を作り、同じ処理を使う連続 ID をまとめる。
 
 1. 単体版を検証後、Recipe の Rack に登録する。専用処理は製品名と同名の `// @processor` 節に書く。共用処理は `processor` を指定する。入力は x・y、出力は u・v。内部で Mix 済みなら w を 1 にする。
 2. スロットの交換時は共通の 20 セルを初期化する。別途 slot 先頭を単体版と同じ範囲だけ消去する場合は `shared_state=True` を指定する。製品定義の clear から取得し、512 セル以内に制限する。インスタンス間でメモリを共有する設定ではない。

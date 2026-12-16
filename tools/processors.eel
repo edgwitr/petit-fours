@@ -103,19 +103,6 @@ t=={Crown} ? (
 );
 w=1;
 
-// @processor motion
-t=={Flan} ? (a=0.02*250^a; h1=1.9*h1-0.95;) :
-t=={Jelly} ? (a=0.6*20^a; d*=60; h1=0;) :
-t=={Honeycomb} ? (a=40*50^a; d=1.9*d-0.95; h1=0;) :
-t=={Cassata} ? a=0.1*15^a :
-(a*=36; h1=600*(80/3)^h1;);
-motion.pf_motion(t,slot,slot+512,size,x,y,a,d,h1);
-u=motion.left; v=motion.right;
-
-// @processor bands
-bands.pf_bands(t,slot,size,x,y,a,d,w,h1,h2);
-u=bands.left; v=bands.right; w=1;
-
 // @processor mapped
 detector={sidechain} && st[10] && st[12]>lag ? st[4912+(keypos-lag+400)%400] : 0;
 unit.pf_fx_slot(t,slot,x,y,{ir} ? q[2] : a,d,w,h1,h2,h3,detector);

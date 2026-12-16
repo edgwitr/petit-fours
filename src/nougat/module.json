@@ -24,14 +24,13 @@
   ],
   "family": "bands",
   "tail": "",
-  "panel": ["\"TWO-BAND COMP\"", "0.62", "0.85", "1", "0.12", "0.35", "0.55"],
-  "plot": "ui_ink(); ui_text(265,72,\"Bass and Treble set independent thresholds\",1,1);",
+  "hint": "Bass and Treble set independent thresholds",
   "knobs": [
-    ["64", "Split", "%.0f Hz", "1"],
-    ["165", "Bass", "%.1f dB", "0"],
-    ["265", "Treble", "%.1f dB", "0"],
-    ["365", "Ratio", "%.1f : 1", "0"],
-    ["466", "Release", "%.0f ms", "1"]
+    [64, "Split", "%.0f Hz", 1],
+    [165, "Bass", "%.1f dB", 0],
+    [265, "Treble", "%.1f dB", 0],
+    [365, "Ratio", "%.1f : 1", 0],
+    [466, "Release", "%.0f ms", 1]
   ],
-  "call": "pf_bands(26,0,size,spl0,spl1,v1,v2,v3,v4,v5)"
+  "processor": "pf_two_band"
 }

@@ -306,13 +306,13 @@ qa_frame==15 ? (
   memset(190000,0,10); memset(190016,1,size*2);
   qa_i=qa_early=0;
   loop(101,
-    comb.pf_motion(21,190000,190016,size,qa_i==0,0,srate/100,-0.75,0);
+    comb.pf_comb(190000,190016,size,qa_i==0,0,srate/100,-0.75);
     qa_i<100 ? qa_early+=abs(comb.left)+abs(comb.right);
     qa_i+=1;
   );
   qa_early<0.000001 && abs(comb.left-1)<0.000001 && !comb.right ?
     qa_pass+=1 : strcat(#qa_fail," comb");
-  loop(100,comb.pf_motion(21,190000,190016,size,0,0,srate/100,-0.75,0););
+  loop(100,comb.pf_comb(190000,190016,size,0,0,srate/100,-0.75););
   abs(comb.left+0.75*pf_soft(1))<0.000001 ? qa_pass+=1 : strcat(#qa_fail," feedback");
 );
 qa_frame==16 ? (
@@ -320,20 +320,20 @@ qa_frame==16 ? (
   qa_err=qa_i=0;
   loop(512,
     qa_l=sin(qa_i*0.39); qa_r=cos(qa_i*0.18);
-    qa_low.pf_bands(25,190000,size,qa_l,qa_r,qa_i/512,0.5,0,0,0);
-    qa_high.pf_bands(25,190016,size,qa_l,qa_r,qa_i/512,0,0.5,0,0);
+    qa_low.pf_crossover(190000,qa_l,qa_r,qa_i/512,0.5,0);
+    qa_high.pf_crossover(190016,qa_l,qa_r,qa_i/512,0,0.5);
     qa_err=max(qa_err,pf_peak(qa_low.left+qa_high.left-qa_l,qa_low.right+qa_high.right-qa_r));
     qa_i+=1;
   );
   qa_err<0.000001 ? qa_pass+=1 : strcat(#qa_fail," split");
-  qa_enc.pf_bands(30,190032,size,0.71,-0.3,0.5,0.5,0,0,0);
-  qa_dec.pf_bands(30,190048,size,qa_enc.left,qa_enc.right,0.5,0.5,0,0,0);
+  qa_enc.pf_mid_side(0.71,-0.3,0.5,0.5);
+  qa_dec.pf_mid_side(qa_enc.left,qa_enc.right,0.5,0.5);
   pf_peak(qa_dec.left-0.71,qa_dec.right+0.3)<0.000001 ? qa_pass+=1 : strcat(#qa_fail," MS");
-  qa_test.pf_bands(29,190064,size,0.5,0,0.8,0.5,1,0,0);
+  qa_test.pf_transient(190064,0.5,0,0.8,0.5,1);
   qa_test.left>0.7 && !qa_test.right ? qa_pass+=1 : strcat(#qa_fail," onset");
   qa_i=0; qa_err=0; memset(190096,1,size*2);
   loop(10,
-    qa_test.pf_bands(32,190080,size,!qa_i,!qa_i,0,375/srate,0,0,0);
+    qa_test.pf_stereo_delay(190080,size,!qa_i,!qa_i,0,375/srate);
     qa_err+=pf_peak(qa_test.left-(!qa_i),qa_test.right-0.5*(qa_i==7 || qa_i==8));
     qa_i+=1;
   );
@@ -343,10 +343,10 @@ qa_frame==17 ? (
   memset(190000,0,128); qa_i=0;
   loop(ceil(srate*0.1),
     qa_sig=sin(2*$pi*3000*qa_i/srate);
-    qa_b.pf_bands(26,190000,size,0.7,0.7,0.5,0.5,1,0.5,0.4);
-    qa_q.pf_bands(27,190016,size,qa_sig,0,log(100)/log(600),0.4,0.5,1/3,0);
-    qa_s.pf_bands(28,190032,size,qa_sig,0,0,0.5,0.5,0,0);
-    qa_mono.pf_bands(31,190048,size,1,0,0.5,1,0,0,0);
+    qa_b.pf_two_band(190000,0.7,0.7,0.5,0.5,1,0.5,0.4);
+    qa_q.pf_dynamic_eq(190016,qa_sig,0,log(100)/log(600),0.4,0.5,1/3);
+    qa_s.pf_deess(190032,qa_sig,0,0,0.5,0.5);
+    qa_mono.pf_mono_bass(190048,1,0,0.5,1);
     qa_i+=1;
   );
   qa_b.left<0.3 && qa_b.left>0.01 && qa_b.left==qa_b.right ? qa_pass+=1 : strcat(#qa_fail," comp");

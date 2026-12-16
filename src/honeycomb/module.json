@@ -22,12 +22,13 @@
   ],
   "family": "motion",
   "tail": "-1",
-  "panel": ["\"COMB\"", "1", "0.84", "0.44", "0.54", "0.33", "0.05"],
-  "plot": "ui_motion(21,0,slider1,slider2*0.01,0);",
+  "colors": [1, 0.84, 0.44, 0.54, 0.33, 0.05],
+  "graph": 21,
   "knobs": [
-    ["102", "Frequency", "%.0f Hz", "1"],
-    ["265", "Feedback", "%.0f %%", "0"],
-    ["428", "Mix", "%.0f %%", "0"]
+    [102, "Frequency", "%.0f Hz", 1],
+    [265, "Feedback", "%.0f %%", 0],
+    [428, "Mix", "%.0f %%", 0]
   ],
-  "call": "pf_motion(21,0,16,size,spl0,spl1,v1,v2,0)"
+  "memory": "rings",
+  "processor": "pf_comb"
 }

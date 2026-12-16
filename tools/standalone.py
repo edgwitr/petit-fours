@@ -24,10 +24,12 @@ class Standalone:
     presets: tuple = ()
     family: str = ''
     tail: str = ''
-    panel: tuple = ()
-    plot: str = ''
+    colors: tuple = ()
+    graph: int = 0
+    hint: str = ''
     knobs: tuple = ()
-    call: str = ''
+    processor: str = ''
+    memory: str = 'state'
 
     @property
     def sidechain(self):
@@ -91,10 +93,19 @@ class Standalone:
 
     def bank(self, multiline=False):
         lines = []
+        if not self.presets:
+            return ''
+        count = self.controls
+        if count is None:
+            # Instrument banks may cover only the first page of controls.
+            count = next((len(row)-1 for row in self.presets if len(row)>1),0)
+        assert count and count<=len(self.sliders), self.name
         for label,*values in self.presets:
             if label=='Init' and not values:
-                values = [row[1] for row in self.sliders[:len(self.presets[1])-1]]
-            assert len(values)==len(self.presets[1])-1, self.name
+                values = [row[1] for row in self.sliders[:count]]
+            assert len(values)==count, self.name
+            for value,row in zip(values,self.sliders):
+                assert row[2]<=value<=row[3], (self.name,label,row[0],value)
             if multiline:
                 lines.append(f'ui_entry("{label}");')
                 for start in range(0,len(values),4):
@@ -120,6 +131,40 @@ class Standalone:
         assert '{{' not in body and body.startswith('@'), self.name
         return self.header()+body
 
+    def arguments(self, rack=False):
+        # Motion uses physical units and an external wet mix. Band processors
+        # consume normalized values and handle any mix internally.
+        args = []
+        for i,d in self.dials().items():
+            if self.family=='motion' and i==3:
+                continue
+            v = ('a','d','w','h1','h2')[i-1] if rack else f'v{i}'
+            if rack and self.family=='motion':
+                if d.log:
+                    v = f'{d.lo}*({d.hi}/{d.lo})^{v}'
+                else:
+                    scale = 100 if d.unit=='%' else 1
+                    v = f'{(d.hi-d.lo)/scale:g}*{v}{d.lo/scale:+g}'
+            args.append(v)
+        return args
+
+    def call(self, rack=False):
+        state = ['slot' if rack else '0']
+        assert self.memory in ('state','rings','inline','none')
+        if self.memory=='rings':
+            state.extend(['slot+512' if rack else '16','size'])
+        elif self.memory=='inline':
+            state.append('size')
+        elif self.memory=='none':
+            state = []
+        audio = ['x','y'] if rack else ['spl0','spl1']
+        return self.processor+'('+','.join(state+audio+self.arguments(rack))+');'
+
+    def adapter(self):
+        unit = self.family
+        return (unit+'.'+self.call(True)+'\n'+f'u={unit}.left; v={unit}.right;'
+                + (' w=1;' if unit=='bands' else ''))
+
     def stereo(self):
         assert self.family in ('motion','bands')
         motion = self.family=='motion'
@@ -142,20 +187,24 @@ class Standalone:
             lines.append(f'target{i}={expr};')
         lines.extend(['','@sample','k=first ? 1 : slew; first=0;'])
         lines.extend(f'v{i}+=k*(target{i}-v{i});' for i in dials)
-        lines.append('fx.'+self.call+';')
+        lines.append('fx.'+self.call())
         if motion:
             lines.extend(['spl0=pf_fade(spl0,fx.left,v3);','spl1=pf_fade(spl1,fx.right,v3);'])
         else:
             lines.extend(['spl0=fx.left; spl1=fx.right;',
                           'peak_l=pf_peak_hold(peak_l,spl0,decay); peak_r=pf_peak_hold(peak_r,spl1,decay);'])
         height,y = (310,217) if motion else (280,186)
+        colors = ','.join(map(str,self.colors)) if motion else '0.62,0.85,1,0.12,0.35,0.55'
         lines.extend(['',f'@gfx 530 {height}',
-            f'ui_begin(530,{height},"{self.name.upper()}",{",".join(self.panel)},{self.controls+1});',
+            f'ui_begin(530,{height},"{self.name.upper()}","{self.studio[3].upper()}",{colors},{self.controls+1});',
             'ui_bank();','{{presets}}','ui_factory(530);'])
         if motion:
-            lines.extend([self.plot,'ui_panel(14,155,502,120);'])
+            plot = [f'slider{i}'+('*0.01' if d.unit=='%' else '') for i,d in dials.items() if i!=3]
+            if len(plot)==2:
+                plot.append('0')
+            lines.extend([f'ui_motion({self.graph},0,{",".join(plot)});','ui_panel(14,155,502,120);'])
         else:
-            lines.extend(['ui_panel(14,52,502,64);',self.plot,
+            lines.extend(['ui_panel(14,52,502,64);',f'ui_ink(); ui_text(265,72,"{self.hint}",1,1);',
                 'ui_color(); ui_box(26,91,478*min(1,peak_l),5);',
                 'ui_orange(); ui_box(26,100,478*min(1,peak_r),5);','ui_panel(14,125,502,118);'])
         for i,(x,label,fmt,log) in enumerate(self.knobs,1):

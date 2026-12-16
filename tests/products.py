@@ -30,6 +30,18 @@ for i,p in enumerate(mapped,33):
     assert f'fx.{fn}(0,spl0,spl1,' in source, p.name
     assert f't=={i} ? this.{fn}(b,l,r,' in slots, p.name
 
+# The generated stereo panels and rack share a single call signature.
+rack = (fx/'assort.jsfx-inc').read_text()
+for p in sources.values():
+    if not p.family:
+        continue
+    lib = (fx/(p.family+'.jsfx-inc')).read_text()
+    params = re.findall(r'function '+p.processor+r'\(([^)]+)\)',lib)
+    assert len(params)==1, p.name
+    assert len(params[0].split(','))==len(p.call().split(',')), p.name
+    assert 'fx.'+p.call() in p.render(), p.name
+    assert p.family+'.'+p.call(True) in rack, p.name
+
 for change in (dict(inputs=(1,1)), dict(presets=(('Invalid',0,15,100,0),)),
                dict(presets=(('Invalid',2400,15,100,3),))):
     try:
