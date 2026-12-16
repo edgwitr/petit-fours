@@ -277,7 +277,7 @@ assert(#chain==4 and links["3.param.0.plink.effect"]=="2" and links["3.param.0.p
 print("Whisk first link and recall OK")
 
 chain,links={},{}
-tick("y")
+tick("y"); tick("h")
 assert(#chain==0)
 tick("o"); tick("i")
 assert(chain[1].name=="JS: petit-fours/marble.jsfx")
@@ -298,7 +298,7 @@ tick("v"); tick("p"); assert(channels==4)
 channels=8; tick("e"); tick("x"); tick("a"); assert(channels==8)
 assert(chain[5].name=="JS: petit-fours/ribbon.jsfx")
 print("Parallel routing channels OK")
-for _,item in ipairs({{"h",5},{"q",10},{"=",34}}) do
+for _,item in ipairs({{"q",10},{"=",34}}) do
   chain,links={},{}
   tick(item[1]); tick("a"); tick("l"); tick("a"); tick("l")
   assert(links["1.param.0.plink.param"]==tostring(item[2]))
@@ -308,7 +308,7 @@ tick("v"); tick("z"); tick(","); tick("a"); tick("l")
 tick("a"); tick("j"); tick("a"); tick("a")
 assert(links["1.param.1.plink.effect"]=="0" and links["2.param.0.plink.effect"]=="1")
 tick("l")
-print("Standalone envelopes, steps, curves and chained modulators OK")
+print("Standalone steps, curves and chained modulators OK")
 
 chain,links={},{}
 tick("."); tick("1")
@@ -373,31 +373,31 @@ print("Lane editing OK")
 chain={}
 gfx.mouse_x,gfx.mouse_y=80,420
 for i=1,3 do gfx.mouse_wheel=-120; tick() end
-press(230,669)
+press(77,669)
 assert(opened=="JS: petit-fours/toffee.jsfx",opened)
 press(270,200)
-press(230,669)
+press(77,669)
 assert(opened=="JS: petit-fours/palmier.jsfx",opened)
 print("Catalog scrolling OK")
 chain={}
 gfx.mouse_x,gfx.mouse_y,gfx.mouse_wheel=80,420,-120
-tick(); gfx.mouse_wheel=-120; tick()
-press(77,669)
+tick()
+press(230,669)
 assert(#chain==1 and opened=="JS: petit-fours/biscuit.jsfx",opened)
 print("Biscuit instrument OK")
 
 chain={}
 for i=1,20 do gfx.mouse_wheel=-120; tick() end
-press(77,669)
+press(230,669)
 assert(opened=="JS: petit-fours/meringue.jsfx",opened)
-press(230,642)
+press(77,669)
 assert(opened=="JS: petit-fours/parfait.jsfx",opened)
 print("Both meters reachable")
 
 local hint
 gfx.drawstr=function(text) if gfx.y==gfx.h-27 then hint=text end end
 reaper.time_precise=function() return 1e6 end
-gfx.mouse_x,gfx.mouse_y=77,669
+gfx.mouse_x,gfx.mouse_y=230,669
 tick()
 assert(hint=="Meringue   /   LUFS + true peak",hint)
 print("Compact catalog hover hint OK")

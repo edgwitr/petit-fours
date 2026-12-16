@@ -19,6 +19,10 @@ REAPER 上で模擬入力による QA 113/113 を確認済み。以下は手動�
 - [ ] [Praline.RPP](Examples/Praline.RPP) の 2 小節目で Marble の Position が Whisk の周期で動き、最初の小節との音色の違いが聴き取れる。
 - [ ] 3〜4 小節目で Dust をバイパスし、打鍵に重ねたノイズだけが消える。
 
+## Wafer ｜ ステップ変調
+
+- [ ] [Wafer.RPP](Examples/Wafer.RPP) で Marble の Position が 2 拍で 8 段階を巡り、Fold の Blend が滑らかに動く。Wafer の 1 段目を変えると次の周回で音色が変わる。
+
 ## ほかの保留分
 
 - [ ] [Soundcheck](Examples/Soundcheck.RPP) の Biscuit でキットを切り替える。Kick は Deep、Snare は Crisp を保ち、ほかは追従する。パッドを選んで固定を変更し、All follow kit で下線が消える。

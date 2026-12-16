@@ -9,7 +9,7 @@
 | シンセ、ラック、ドラム | Sprout、Mint、Bloom、Charlotte、Assort、Biscuit、Patisserie |
 | 発振、録音素材 | Dust、Marble、Slice、Granita |
 | 分岐、合流 | Flake、Batter、Fold |
-| 変調、演算 | Glaze、Whisk、Souffle、Sprinkle、Wafer、Icing、Recipe、Syrup、Peel |
+| 変調、演算 | Glaze、Whisk、Sprinkle、Wafer、Icing、Recipe、Syrup、Peel |
 | フィルター、EQ、補正 | Sift、Coulis、Strudel、Quince、Sherbet、Skim、Decaf、Clarify |
 | 音量、ダイナミクス | Pinch、Ribbon、Press、Shell、Crown、Shard、Nougat、Brittle |
 | ステレオ、定位 | Swirl、Spatula、Domino、Fondant、Taffy、Turntable |

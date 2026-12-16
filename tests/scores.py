@@ -155,7 +155,7 @@ assort=chords([(50,57,60,64),(53,60,64,69),(48,55,59,64),(43,53,57,62)],
 coulis=chords([(46,53,57,62,65),(45,52,55,60,64),(50,57,60,64,65),(43,53,57,60,64)],
               [[(0,5,84),(7,2,61),(11,3,73)],[(2,4,71),(8,3,64),(14,2,54)],
                [(0,7,81),(10,2,65),(13,2,52)],[(1,4,76),(7,5,67)]],14)
-souffle=line('0/48/6/93 7/55/1/64 10/62/4/75','0/63/3/84 5/58/6/72 13/55/2/56',
+wafer=line('0/48/6/93 7/55/1/64 10/62/4/75','0/63/3/84 5/58/6/72 13/55/2/56',
              '0/48/4/92 6/55/2/64 9/65/4/82 14/63/1/66','0/62/6/78 8/55/2/59 11/50/4/67',swing=26)
 prism=line('0/60/2/93 3/67/1/63 5/70/3/82 9/74/1/67 11/75/4/98',
            '1/74/2/78 4/70/2/69 7/67/3/86 12/62/2/60',swing=38)
@@ -259,7 +259,7 @@ scores={'Patisserie':[pastry,beats([[0,6,9],[0,5,10],[0,6,9,14],[0,6,11]],27,'li
         'Soundcheck':[beats([[0,6,9,14],[0,3,8,10],[0,6,11,14],[0,7,9,11]],26,'break')],
         'CafeCreme':[cafe_keys,cafe_low,cafe_drums],'SugarRush':[rush_lead,rush_bass,rush_beat],'HoneyTwist':[honey_twist,reel_cream,honey_beat],'SugarDip' :[dip_key,dip_pad,dip_beat],'PralineSundae' :[sundae,sundae_beat],'Unfold':[unfold],'CandyRush':candy*2,'MintSorbet':sorbet,'MintGarden':mint,'Sprout':sprout,
         'Mousse':mousse,'Tide':tide,'SproutSprig':[sprig]*2,'CharlotteGarden':garden,
-        'Assort':[assort],'Coulis':[coulis],'Bloom':[bloom],'Lilac':[lilac],'Souffle':[souffle],
+        'Assort':[assort],'Coulis':[coulis],'Bloom':[bloom],'Lilac':[lilac],'Wafer':[wafer],
         'Prism':[prism]*2,'Praline':[praline]*4,'Marble':[marble],
         'CharlotteExpression':[expression],'CharlotteRack':[rack],'CharlotteOrchard':[orchard],
         'CharlottePetals':[petals],'CharlotteMosaic':[mosaic],'CharlottePollen':[pollen],

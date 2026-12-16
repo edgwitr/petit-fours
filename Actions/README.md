@@ -129,16 +129,15 @@ A（Ribbon）は 1/2 の振幅を 0〜100% で制御する。L の画面では A
 
 ### 単体の変調元
 
-H で Souffle、O で Marble を順に追加し、L で Mod links を開く。
-Position の行で A を押すと Souffle Out がつながる。初期の深さは 50%、+ で 5% ずつ増やせる。
-MIDI ノートが必要。V の Whisk に置き換えれば周期変調になる。
+Q で Wafer、O で Marble を順に追加し、L で Mod links を開く。
+Position の行で A を押すと Wafer Out がつながる。初期の深さは 50%、+ で 5% ずつ増やせる。
 Out は各オーディオブロックで更新され、同じトラックの後段で共有される。
-Souffle はペダル対応の 8 声のうち最大の ADSR 値を送る。
+Marble を鳴らすには MIDI ノートが必要。
 
 - Z の Sprinkle は Random または Input のサンプル＆ホールド。後者では前段の Whisk などを Input に接続する。
 - Q の Wafer は 8 ステップ、= の Icing は 32 点の補間曲線。下段をドラッグして編集する。Cycle は 1 周の拍数。
 - カンマの Recipe は A と B を掛ける、足す、引く、最小、最大、平均の 6 種。出力は 0〜100% に制限する。
-- [Souffle.RPP](../Examples/Souffle.RPP) は ADSR → Position と Whisk → Fold の接続例。Flake で分岐して Caramel と原音を混ぜる。
+- [Wafer.RPP](../Examples/Wafer.RPP) は Wafer → Position と Whisk → Fold の接続例。Flake で分岐して Caramel と原音を混ぜる。
 
 ### 音声と MIDI に反応する変調元
 

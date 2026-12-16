@@ -1,7 +1,7 @@
 <REAPER_PROJECT 0.1 "7.35" 0
   TEMPO 100 4 4
   <TRACK
-    NAME "Souffle / Position + Whisk / Blend"
+    NAME "Wafer / Position + Whisk / Blend"
     NCHAN 4
     VOLPAN 0.7 0 -1 -1 1
     MAINSEND 1 0
@@ -10,8 +10,8 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/souffle.jsfx" ""
-        550 400 12 200 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+      <JS "petit-fours/wafer.jsfx" ""
+        2 10 85 35 60 15 95 45 70 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0
       BYPASS 0 0 0
@@ -20,7 +20,7 @@
       >
       <PROGRAMENV 0 0
         PARAMBASE 0
-        PLINK 1 0:-1 5 0
+        PLINK 1 0:-1 10 0
       >
       WAK 0 0
       BYPASS 0 0 0

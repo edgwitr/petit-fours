@@ -5,7 +5,7 @@ import base64, math, re, struct, sys, textwrap
 
 root=Path(__file__).resolve().parents[1]
 examples=root/'Examples'
-base=(examples/'Souffle.RPP').read_text()
+base=(examples/'Wafer.RPP').read_text()
 rate=16000
 n=rate//2
 def pluck(i):

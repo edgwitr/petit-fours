@@ -53,6 +53,9 @@ for name in modules:
 for demo in (root / 'Examples').glob('*.RPP'):
     for ref in re.findall(r'<JS "([^"]+)"', demo.read_text()):
         assert ref in {'petit-fours/' + name for name in modules}, (demo, ref)
+demo=(root/'Examples/Wafer.RPP').read_text()
+assert re.findall(r'<JS "petit-fours/(\w+)\.jsfx"',demo)==['wafer','marble','flake','caramel','whisk','fold']
+assert re.findall(r'PLINK 1 (\d+):-1 (\d+) 0',demo)==[('0','10'),('4','5')]
 # The example must recall the intended rack, not silently fall back to Peach Melba.
 demo = (root / 'Examples/Coulis.RPP').read_text().split('<JS "petit-fours/assort.jsfx"')[1]
 chunk = demo.split('<JS_SER')[1].split('>')[0]
@@ -129,7 +132,7 @@ for name in ('bloom','icing','wafer'):
         return set(re.findall(r'\b(\w+)\s*[+*/-]?=(?!=)',code))
     shared=writes(dsp.split('@block')[-1])&writes(gui)
     assert not shared,(name,shared)
-for name in ('syrup','peel','slice','granita','bloom','icing','wafer','souffle','sprinkle','recipe','ribbon','flake','batter','biscuit','fold','press','shell','crown','shard','flan','jelly','honeycomb','palmier','cassata','toffee','strudel','nougat','quince','sherbet','brittle','domino','fondant','taffy',*(n.lower() for n in menu[32:])):
+for name in ('syrup','peel','slice','granita','bloom','icing','wafer','sprinkle','recipe','ribbon','flake','batter','biscuit','fold','press','shell','crown','shard','flan','jelly','honeycomb','palmier','cassata','toffee','strudel','nougat','quince','sherbet','brittle','domino','fondant','taffy',*(n.lower() for n in menu[32:])):
     source=(fx/(name+'.jsfx')).read_text()
     defaults=re.findall(r'^slider\d+:([^<]+)<',source.split('>-Theme')[0],re.M)[:-1]
     for preset,body in re.findall(r'ui_entry\("([^"]+)"\);(.*?)ui_end_entry',source,re.S):

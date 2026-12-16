@@ -191,7 +191,7 @@ Factory presets で Carousel（A の後で B と C を並列処理）、Sugar Gl
 
 ## 変調を試す
 
-[Souffle.RPP](Examples/Souffle.RPP) では MIDI に反応する Souffle が Marble の Position を動かす。
+[Wafer.RPP](Examples/Wafer.RPP) では Wafer が 2 拍を 8 ステップに分けて Marble の Position を動かす。
 Whisk は Fold の Blend を周期的に動かし、Caramel を通した音と原音を行き来する。
 [Studio の手順](Actions/README.md#単体の変調元) から同じ接続を作れる。
 
@@ -257,7 +257,7 @@ Position の設定値から 100% に向かう。全域を試すには Position �
 
 [Praline](Examples/Praline.RPP) は 100 BPM の 4 小節。最初の小節は Marble 単体、次は Whisk の Out で Marble の Position を動かす。最後の 2 小節では Dust が打鍵に短いノイズを重ねる。3 トラック目で Dust をバイパスして聴き比べられる。
 
-単体の Sugar は廃止し、発振処理を共通の osc.jsfx-inc に集約した。MIDI で弾く場合は Sprout、発振器から組む場合は Patisserie を使う。旧 Sugar の設定は自動変換されない。
+単体の Sugar は廃止し、発振処理を共通の osc.jsfx-inc に集約した。MIDI で弾く場合は Sprout、発振器から組む場合は Patisserie を使う。単体 ADSR の Souffle も廃止し、各音のエンベロープは env.jsfx-inc で処理する。旧 Sugar と Souffle の設定は自動変換されない。
 
 ## トラックから Mint と Bloom を操作する
 
@@ -516,7 +516,6 @@ Assort と Charlotte の FX ページでは左下の Factory presets から Peac
 | Peel | Double, Swell |
 | Slice | Low, Skip |
 | Granita | Cloud, Frost |
-| Souffle | Puff, Rise |
 | Sprinkle | Scatter, Sample |
 | Wafer | Ramp, Gate |
 | Icing | Ramp, Gate |
