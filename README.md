@@ -378,7 +378,14 @@ Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は S
 
 1 レーンに最大 16 個。音源はそこまでの信号に加算され、フィルターは上の音だけを加工する。
 末尾の音量 ADSR と Output はレーン全体で共有する。6 行目以降は Next / Previous で移動する。
-変調表は Osc A・B、最初の Noise と Sift、Output に対応する。追加分は各行で直接調整する。
+変調表は Osc A・B、最初の Noise と Sift、Output に対応する。追加行にはノブの下に **+ Mod** がある。
+
+1. **+ Add → Sift** で 2 台目を置き、Cutoff の **+ Mod → Macro 5** を選ぶ。下の **MACROS** で Macro 5 を選んで **Assign → Cutoff** でも接続できる。
+2. M5 の右の数字を上下にドラッグして深さを調整する。初期値の +25% では Macro 5 を 0 から 100% にすると 2 台目の Cutoff が 1 オクターブ上がる。負の値なら下がる。
+3. M5 をクリックして **None** で解除する。追加行を削除するとその行の接続も消える。
+
+追加 Oscillator は Tune・Level・Pan、追加 Noise は Level、追加 Sift は Cutoff・Reso・Mix、Coulis は Frequency・Gain・Q に対応する。Notch では Gain を使わない。各項目にマクロを 1 個ずつ割り当てられる。
+
 行を移動しても変調先は変わらない。名前付きの行を削除して同じ枠を追加すると、変調の割り当ては復帰する。
 
 保存形式は v7。旧版の Charlotte の保存データを開くとレーンは空になる。同梱の 8 デモは v7 に更新済み。

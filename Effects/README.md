@@ -133,7 +133,7 @@ osc の pf_unison と pf_pwm、delay の pf_chorus と pf_echo を使用する�
 ## Charlotte の変調と保存形式
 
 保存形式は v7 のみ。先頭の形式番号に続けてメモリ 131584 から 812 個の値を保存する。
-その後に Assort の 584 セルとジェネレーターの 184 セルを保存する。
+その後に Assort の 584 セル、ジェネレーターの 184 セル、追加行の Macro 96 セルを保存する。末尾がないデモは未接続で開く。
 stack.jsfx-inc は先頭 16 セルに処理順、その後に 21 枠 × 8 セルの設定を持つ。
 ID 1〜5 は Osc A、Osc B、Noise、Sift、Rack input。6〜21 は自由枠。
 ブロック先頭で順序を読み取り、位相とフィルター履歴を ID とボイスごとに分離する。
@@ -198,7 +198,7 @@ OS のポインター座標や実際のポップアップは別途、通常版�
 
 ### Charlotte の変調先
 
-[recipe-targets.jsfx-inc](recipe-targets.jsfx-inc) が保存列、表示名、スライダー番号を定義する。列順は保存形式の一部。追加行の個別変調はまだ保存できない。
+[recipe-targets.jsfx-inc](recipe-targets.jsfx-inc) が保存列、表示名、スライダー番号を定義する。列順は保存形式の一部。追加行は [recipe-stack.jsfx-inc](recipe-stack.jsfx-inc) の destination でパラメータ位置、ノブ位置と変調範囲を指定する。自由枠 ID ごとに 3 組のマクロ番号と深さを持ち、ブロックごとに元の値をコピーしてから変調する。
 
 ### Studio への登録
 

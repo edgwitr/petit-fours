@@ -308,11 +308,19 @@ for example in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen):
         assert v[1397] in (1,3,5)
 wheel,=read_states(motion.read_text())
 assert wheel[221+2]==6 and wheel[221+10]==13 and wheel[361+1]==1
+if '--check-links' in sys.argv:
+    # Save the GUI fixture after its last frame, reopen with Charlotte, then resave.
+    saved = Path(sys.argv[sys.argv.index('--check-links')+1])
+    state, = read_states(saved.read_text())
+    assert len(state)==1677 and state[1397:1401]==[1,4,6,7]
+    assert state[1397+16+6*8]==3
+    assert state[1581:]==[0]*6+[5,0.25]+[0]*88
+    print('Second Sift retained Macro 5 and +25% depth')
 if '--check-rack' in sys.argv:
     saved = Path(sys.argv[sys.argv.index('--check-rack')+1])
     original = root/'Examples'/saved.name
     assert original in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen) and not saved.samefile(original)
-    expected = list(read_states(original.read_text()))
+    expected = [v + [0]*96 for v in read_states(original.read_text())]
     assert expected and list(read_states(saved.read_text()))==expected
     print(saved.name, 'rack state verified')
 
