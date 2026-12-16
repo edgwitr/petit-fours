@@ -10,7 +10,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/patisserie.jsfx" ""
-        2 1 0 -16 0 2 0 -12 70 45 1
+        2 1 0 -16 0 1 0 -12 70 45 1 0 5 1 1 5 1 2 0.5
       >
       WAK 0 0
     >

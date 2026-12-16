@@ -230,8 +230,9 @@ Meringue の K 特性と 4 倍補間は [ITU-R BS.1770-5](https://www.itu.int/re
 
 各発振器の空 (0)、未接続 (1)、Mixer に接続済み (2) を slider1 と slider6 に保存する。slider9 と slider10 は独立した入力ゲイン、slider11 は Mixer から Output への接続。各ボイスの位相は隣接するスロット 6、7 に置き、MIDI とエンベロープは 1 サンプルにつき 1 回だけ進める。
 MIDI は共通の layer を使い、接続の切り替えを平滑化する。発音の立ち上がりは 4 ms、リリースは 85 ms 固定。
+slider12〜17 は A / B のモード、Hz、拍数。slider18 で変調方向を選び、slider19 で深さを指定する。変調元の波形は各サンプルで一度だけ読み、Mixer に入る前の値を変調先の音程に使う。
 Test A3 は独立した位相で同じ波形を鳴らすため、演奏中の MIDI ボイスを奪わない。
 
 リポジトリ直下で `python3 tests/patisserie_gui.py` を実行し、表示された一時 RPP を REAPER で開く。
-テスト用 JSFX がパネルへの入力を模擬し、内部で出力を検査する。正常なら QA 23/23 で Fail の後は空欄。
+テスト用 JSFX がパネルへの入力を模擬し、内部で出力を検査する。正常なら QA 36/36 で Fail の後は空欄。
 タブを閉じて `python3 tests/patisserie_gui.py --clean` でテスト用 JSFX を削除する。

@@ -17,7 +17,7 @@ for key in ('x','y','cap'):
 # Keep all test voice state on the drawing thread. No host MIDI or output.
 src,tail=src.split('@block')
 block,tail=tail.split('@sample')
-panel=tail.split('@gfx 804 500')[1]
+panel=tail.split('@gfx 804 620')[1]
 block=block.replace('pf_layer_block(4,10,100,85,slider4);','''layer_attack=pf_env_attack(4); layer_decay=pf_env_decay(10);
 layer_hold=1; layer_release=pf_env_release(85); layer_target=pf_gain(slider4);''')
 src+='''
@@ -32,8 +32,8 @@ function render(n) local(v,maximum) (
 );
 @sample
 spl0=spl1=0;
-@gfx 804 500
-qa_frame+=1; qa_cap=0; qa_scale=min(gfx_w/804,gfx_h/500);
+@gfx 804 620
+qa_frame+=1; qa_cap=0; qa_scale=min(gfx_w/804,gfx_h/620);
 '''
 steps=[
     (0,0,0,'pf_midi_event(144,69,127); check(!slider1 && !render(2048),"empty");'),
@@ -50,14 +50,29 @@ steps=[
     (719,263,1,'check(slider11 && render(4096)>0.035,"outOn");'),
     (0,0,0,'slider10=12;'),
     (524,368,2,'check(slider10==50,"resetB");'),
-    (265,290,1,'render(ceil(srate*0.1)); check(!slider6 && !render(200),"removeB");'),
+    (211,324,1,'render(ceil(srate*0.1)); check(slider15==1 && !render(256) && !pastry_live(),"low");'),
+    (385,156,1,'check(slider1==2 && render(4096)>0.04,"carrier");'),
+    (385,368,1,'check(slider6==1,"dryB");'),
+    (254,550,1,'render(ceil(srate*0.1)); check(slider18==2 && depth>0.49 && !b.gain,"modB");'),
+    (0,0,0,'preview[0]=0; preview[1]=0.5; pastry_pair(preview,440/srate); check(abs(preview[0]*srate-440*pf_semitones(0.5))<0.01 && abs((preview[1]-0.5)*srate-5)<0.01,"pitch");'),
+    (272,324,1,'check(slider15==2 && abs(b.fixed*srate-tempo/60)<0.001,"sync");'),
+    (212,112,1,'check(slider12==1 && !pastry_live(),"freeA");'),
+    (150,324,1,'check(slider15==0,"noteB");'),
+    (385,368,1,'check(slider6==2 && render(4096)>0.03,"hearB");'),
+    # A is a rising saw. At phase 0.75 its value is +0.5, so depth 0.5 adds 0.25 st.
+    (153,550,1,'preview[0]=0.75; preview[1]=0; pastry_pair(preview,440/srate); check(slider18==1 && abs(preview[1]*srate-440*pf_semitones(0.25))<0.01,"pitchB");'),
+    (0,0,0,'slider13=220;'),
+    (0,0,0,'check(abs(a.fixed*srate-220)<0.01 && a.volume>0,"fast");'),
+    (150,112,1,'check(!slider12,"noteA");'),
+    (385,156,1,'check(slider1==1,"dryA");'),
+    (265,290,1,'render(ceil(srate*0.1)); check(!slider18 && !slider6 && !render(200),"removeB");'),
     (385,156,1,'check(slider1==2 && render(4096)>0.05,"soloA");'),
     (265,82,1,'render(ceil(0.1*srate)); check(!slider1 && !render(200),"remove"); pf_midi_event(128,69,0);'),
     (165,175,1,'check(slider1==1 && !slider2 && !slider3,"reset"); render(ceil(0.25*srate));'),
     (385,115,1,'check(slider1==2 && !render(2048),"quiet");'),
     (719,368,1,'check(render(4096)>0.05,"test"); render(ceil(srate)); check(!render(64),"tail");'),
     (385,115,1,'check(slider1==1,"button");'),
-    (760,484,1,'check(slider5,"light");'),
+    (760,604,1,'check(slider5,"light");'),
     (385,115,1,'check(slider1==2,"restore");'),
 ]
 checks=[]

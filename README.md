@@ -32,7 +32,11 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全7
 発振器は A と B の 2 基。Mixer でそれぞれの音量を調整できる。端子をクリックしてつなぎ、線をクリックして外す。
 Disconnect は波形と Tune を保つ。Remove で取り除いてから追加すると Sine、0 st に戻る。
 
-[Patisserie.RPP](Examples/Patisserie.RPP) は A の三角波に B の 1 オクターブ下の正弦波を重ねたデモ。100 BPM の 4 小節を再生しながら B の線を外すと低音が抜ける。Mixer と Output の間を切ると、Biscuit のリズムだけを聴ける。
+A と B はそれぞれ **Note**（鍵盤追従）、**Free**（Hz 指定）、**Sync**（1 周の拍数）を選べる。Sync はテンポに追従し、位相はボイスごとに進む。Free / Sync で基準周波数が 20 Hz 未満のときは MOD ONLY と表示し、Mixer への音声を止める。
+
+[Patisserie.RPP](Examples/Patisserie.RPP) では B の 5 Hz の正弦波が A の三角波を ±0.5 半音揺らす。
+Pitch Modulation の Off と B > A を聴き比べ、B の Rate を上げてみよう。B を Mixer から外したままでも変調は効く。
+Depth は半音単位で最大 24。変調は同時に片方向だけ使える。Off にして B を Note に戻し、Connect すると 1 オクターブ下の正弦波が重なる。
 
 ## デモを聴く
 

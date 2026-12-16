@@ -12,7 +12,16 @@ slider8:0<-24,24,1>-Tune B (st)
 slider9:75<0,100,1>-Mix A (%)
 slider10:50<0,100,1>-Mix B (%)
 slider11:1<0,1,1{Open,Connected}>-Mixer to Output
+slider12:0<0,2,1{Note,Free,Sync}>-Mode A
+slider13:5<0.01,20000,0.01>-Rate A (Hz)
+slider14:1<0.125,8,0.125>-Beats A
+slider15:0<0,2,1{Note,Free,Sync}>-Mode B
+slider16:5<0.01,20000,0.01>-Rate B (Hz)
+slider17:1<0.125,8,0.125>-Beats B
+slider18:0<0,2,1{Off,A to B,B to A}>-Pitch modulation
+slider19:0.5<0,24,0.01>-Depth (st)
 import math.jsfx-inc
+import lfo.jsfx-inc
 import osc.jsfx-inc
 import generator.jsfx-inc
 import env.jsfx-inc
@@ -34,15 +43,18 @@ audition=remaining=level=peak=0;
 fall=pf_env_release(85);
 meter_decay=exp(-1/(0.18*srate));
 
-function pastry_setup(tune)
-instance(ratio,gain) (
-  ratio=pf_semitones(tune); gain=0;
+// Note follows the voice. Free and Sync use a fixed increment per block.
+// Keep sub-audio signals available for pitch even with the mixer disconnected.
+function pastry_rate(mode,hz,beats) (
+  mode<0.5 ? 0 : mode<1.5 ? pf_lfo_step(hz) : pf_lfo_sync(tempo,beats);
 );
-function pastry_block(patch,shape,tune,amount)
-instance(wave,target,volume) (
+function pastry_audio(rate) (rate==0 || rate*srate>=20;);
+function pastry_block(patch,shape,tune,amount,rate)
+instance(wave,target,volume,fixed) (
   wave=1+floor(shape+0.5);
+  fixed=rate;
   target=pf_semitones(tune);
-  volume=patch>=1.5 && slider11>=0.5 ? amount*0.01 : 0;
+  volume=patch>=1.5 && slider11>=0.5 && pastry_audio(rate) ? amount*0.01 : 0;
 );
 function pastry_smooth()
 instance(ratio,gain,target,volume) (
@@ -50,16 +62,33 @@ instance(ratio,gain,target,volume) (
   gain+=layer_slew*(volume-gain);
   gain<0.000001 ? gain=0;
 );
-a.pastry_setup(slider3); b.pastry_setup(slider8);
-// Each voice owns two adjacent phases, including the independent preview.
+a.ratio=pf_semitones(slider3); b.ratio=pf_semitones(slider8);
+a.gain=b.gain=depth=0;
+// One phase per oscillator per voice. Read the source once before the target.
+function pastry_osc(buf,step,modulation)
+instance(fixed,ratio,wave) local(dt,value) (
+  dt=fixed>0 ? fixed : step*ratio;
+  modulation ? dt*=pf_semitones(modulation);
+  dt=min(0.45,dt);
+  value=pf_wave(wave,buf[0],dt);
+  buf[0]=pf_lfo_tick(buf[0],dt);
+  value;
+);
 function pastry_pair(buf,step) local(x,y) (
-  x=a.gain ? pf_generator_tick(buf,a.wave,step*a.ratio,0,0) : 0;
-  y=b.gain ? pf_generator_tick(buf+1,b.wave,step*b.ratio,0,0) : 0;
+  direction==2 && depth ? (
+    y=b.pastry_osc(buf+1,step,0);
+    x=a.pastry_osc(buf,step,y*depth);
+  ) : (
+    x=a.gain || depth ? a.pastry_osc(buf,step,0) : 0;
+    y=b.gain || depth ? b.pastry_osc(buf+1,step,x*depth) : 0;
+  );
   pf_mix(x,y,a.gain,b.gain);
 );
 function pastry_tick() local(y,p) (
   pf_layer_begin();
   a.pastry_smooth(); b.pastry_smooth();
+  depth+=layer_slew*(depth_target-depth);
+  depth<0.000001 ? depth=0;
   p=y=0;
   loop(voices,
     p[0] ? y+=pastry_pair(p+6,pf_pitch(p))*pf_layer_envelope(p);
@@ -73,13 +102,17 @@ function pastry_tick() local(y,p) (
   y;
 );
 function pastry_live() (
-  slider11>=0.5 && ((slider1>=1.5 && slider9>0) || (slider6>=1.5 && slider10>0));
+  slider11>=0.5 && ((slider1>=1.5 && slider9>0 && pastry_audio(pastry_rate(slider12,slider13,slider14))) ||
+    (slider6>=1.5 && slider10>0 && pastry_audio(pastry_rate(slider15,slider16,slider17))));
 );
 
 @block
 pf_layer_block(4,10,100,85,slider4);
-a.pastry_block(slider1,slider2,slider3,slider9);
-b.pastry_block(slider6,slider7,slider8,slider10);
+a.pastry_block(slider1,slider2,slider3,slider9,pastry_rate(slider12,slider13,slider14));
+b.pastry_block(slider6,slider7,slider8,slider10,pastry_rate(slider15,slider16,slider17));
+slider18 && slider1>=0.5 && slider6>=0.5 ? (
+  direction=slider18; depth_target=slider19;
+) : depth_target=0;
 audition && pastry_live() ? remaining=floor(0.45*srate);
 audition=0;
 !pastry_live() ? remaining=0;
@@ -87,7 +120,7 @@ audition=0;
 @sample
 spl0=spl1=pastry_tick();
 
-@gfx 804 500
+@gfx 804 620
 function pastry_wire(x,y,endx,linked) (
   linked ? (
     ui_color();
@@ -98,43 +131,51 @@ function pastry_wire(x,y,endx,linked) (
   gfx_circle(endx*ui_s,y*ui_s,6*ui_s,linked,1);
   ui_hit(x-10,y-15,endx-x+20,30) && ui_click;
 );
-function pastry_row(top,id,mixid,title,label,def)
-local(linked,i,t,v,prev) (
+function pastry_row(top,id,mixid,title,label,def,mode)
+local(linked,i,t,v,prev,low) (
   ui_panel(16,top,300,198);
   ui_caption(32,top+21,title);
   ui_knob(mixid,524,top+98,label,"%.0f %%",0,100,1,def,0);
   slider(id)>=0.5 ? (
-    ui_button(224,top+8,76,26,"Remove",0) ? ui_write(id,0,1);
-    ui_knob(id+2,78,top+94,"Tune","%.0f st",-24,24,1,0,0);
-    ui_dim(); ui_line(143,top+94,286,top+94);
+    ui_button(224,top+8,76,26,"Remove",0) ? (ui_write(18,0,1); ui_write(id,0,1););
+    ui_choice(mode,0,0,122,top+40,60,"Note");
+    ui_choice(mode,1,0,182,top+40,60,"Free");
+    ui_choice(mode,2,0,242,top+40,60,"Sync");
+    slider(mode)==0 ? ui_knob(id+2,78,top+94,"Tune","%.0f st",-24,24,1,0,0) :
+    slider(mode)==1 ? ui_knob(mode+1,78,top+94,"Rate","%.2f Hz",0.01,20000,0.01,5,1) :
+      ui_knob(mode+2,78,top+94,"Beats","%.3f",0.125,8,0.125,1,1);
+    low=!pastry_audio(pastry_rate(slider(mode),slider(mode+1),slider(mode+2)));
+    ui_dim(); ui_line(143,top+110,286,top+110);
     ui_color(); i=0;
     loop(144,
       t=i/96;
-      v=top+94-32*pf_wave(1+slider(id+1),t-floor(t),1/96);
+      v=top+110-26*pf_wave(1+slider(id+1),t-floor(t),1/96);
       i ? ui_line(142+i,prev,143+i,v);
       prev=v; i+=1;
     );
     ui_choice(id+1,0,0,30,top+155,68,"Sine"); ui_choice(id+1,1,0,98,top+155,68,"Tri");
     ui_choice(id+1,2,0,166,top+155,68,"Saw"); ui_choice(id+1,3,0,234,top+155,68,"Pulse");
+    low ? (ui_dim(); ui_text(387,top+134,"MOD ONLY",3,1););
     linked=slider(id)>=1.5;
     pastry_wire(316,top+98,458,linked) ||
       ui_button(331,top+42,112,30,linked ? "Disconnect" : "Connect",!linked)
       ? ui_write(id,linked ? 1 : 2,1);
   ) : (
     ui_button(65,top+78,202,40,"+ Add oscillator",1) ? (
+      ui_write(mode,0,1); ui_write(mode+1,5,1); ui_write(mode+2,1,1);
       ui_write(id+1,0,1); ui_write(id+2,0,1); ui_write(id,1,1);
     );
   );
 );
 strcpy(#ui_hint,slider1<0.5 && slider6<0.5 ? "Add an oscillator to get started." :
   slider11<0.5 ? "Connect Mixer to Output." :
-  !pastry_live() ? "Connect an oscillator and raise its mixer level." :
+  !pastry_live() ? "Connect a Note or 20+ Hz oscillator and raise its mixer level." :
   "Play MIDI or tap Test A3. Click a cable to disconnect.");
-ui_begin(804,500,"PATISSERIE","MODULAR SYNTH",1,0.61,0.68,0.65,0.16,0.27,5);
+ui_begin(804,620,"PATISSERIE","MODULAR SYNTH",1,0.61,0.68,0.65,0.16,0.27,5);
 ui_panel(458,58,132,410); ui_caption(492,79,"MIXER");
 ui_dim(); ui_line(474,263,574,263);
-pastry_row(58,1,9,"OSCILLATOR   A","A",75);
-pastry_row(270,6,10,"OSCILLATOR   B","B",50);
+pastry_row(58,1,9,"OSCILLATOR   A","A",75,12);
+pastry_row(270,6,10,"OSCILLATOR   B","B",50,15);
 ui_panel(650,58,138,410); ui_caption(685,79,"OUTPUT");
 ui_knob(4,719,156,"Level","%.1f dB",-60,-9,0.1,-18,0);
 pastry_wire(590,263,650,slider11>=0.5) ? ui_write(11,slider11>=0.5 ? 0 : 1,1);
@@ -146,3 +187,15 @@ ui_box(667,314,104*max(0,min(1,1+pf_db(peak)/60)),4);
 pastry_live() ? (
   ui_button(667,351,104,34,"Test A3",remaining>0) ? audition=1;
 ) : (ui_dim(); ui_text(719,368,"NO INPUT",3,1););
+ui_panel(16,478,772,110);
+ui_caption(34,505,"PITCH MODULATION");
+slider1>=0.5 && slider6>=0.5 ? (
+  ui_choice(18,0,0,34,536,72,"Off");
+  ui_choice(18,1,0,106,536,102,"A  >  B");
+  ui_choice(18,2,0,208,536,102,"B  >  A");
+  ui_knob(19,387,531,"Depth","%.2f st",0,24,0.01,0.5,0);
+  ui_dim();
+  ui_text(466,519,slider18==1 ? "A controls the pitch of B." :
+    slider18==2 ? "B controls the pitch of A." : "Choose a source and target.",1,0);
+  ui_text(466,547,"Below 20 Hz: modulation only.",1,0);
+) : (ui_dim(); ui_text(34,548,"Add both oscillators to modulate pitch.",1,0););
