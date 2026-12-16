@@ -242,9 +242,11 @@ Sift は単体版、Charlotte と同じ pf_sift_tick を呼ぶ。ボイスと ID
 
 Ratio はセル 5 に pf_math の演算番号、6 と 7 に符号付きの入力倍率（%）を保存する。変調にはボイスごとの符号付き出力を使う。Salt の Control に届く経路では発振器成分だけに MIDI ゲートを掛けてから演算し、Yeast の余韻を残す。
 
-保存領域は pf_midi_end() から 158 セル。先頭は版番号、Plate の入力元、表示順 12 件。続く 12 件のレコードは各 12 セルで、種類、入力元 2 件、Bowl 送信、Level、種類別設定 7 件を持つ。@serialize では数値範囲と ID の一意性を検査する。ボイス状態は保存しない。旧スライダーの移行は行わない。
+単体版、Charlotte、Patisserie は pattern.jsfx-inc の読み出しと pattern-panel.jsfx-inc の描画・編集を共有する。レコードは種類（2 または 3）、予約 2 セル、長さ、符号付き 64 点。単体版は pattern-source.jsfx-inc で保存とプリセットを扱い、Out を 0〜100% に変換する。Patisserie の Song は全ボイス共通で 1 サンプルにつき 1 回だけ進み、Note は発音 ID ごとにリセットする。Charlotte の Step は 1 ステップ単位で速度を指定する。
 
-リポジトリ直下で `python3 tests/patisserie_gui.py` を実行し、表示された一時 RPP を REAPER で開く。GUI の入力とメニュー選択を模擬して DSP を検査する。正常なら QA 129/129。タブを閉じて `python3 tests/patisserie_gui.py --clean` でテスト用 JSFX を削除する。`python3 tests/patisserie.py --demo` はデモのパッチだけを更新する。
+基本パッチは pf_midi_end() から 158 セル。先頭は版番号、Plate の入力元、表示順 12 件。続く 12 件のレコードは各 12 セルで、種類、入力元 2 件、Bowl 送信、Level、種類別設定 7 件を持つ。@serialize では数値範囲と ID の一意性を検査する。Wafer と Icing のみ、使用中の部品の ID 順に 68 セルずつ追記する。ボイス状態は保存しない。旧スライダーの移行は行わない。
+
+リポジトリ直下で `python3 tests/patisserie_gui.py` を実行し、表示された一時 RPP を REAPER で開く。GUI の入力とメニュー選択を模擬して DSP を検査する。正常なら QA 153/153。タブを閉じて `python3 tests/patisserie_gui.py --clean` でテスト用 JSFX を削除する。`python3 tests/patisserie.py --demo` はデモのパッチだけを更新する。
 
 ### 配線表と実行順
 

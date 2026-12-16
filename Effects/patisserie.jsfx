@@ -18,6 +18,7 @@ import patch.jsfx-inc
 import patisserie-patch.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
+import pattern-panel.jsfx-inc
 in_pin:none
 out_pin:Left
 out_pin:Right
@@ -28,7 +29,7 @@ ext_tail_size=-1;
 model=pf_reserve(pastry_size());
 model[0]!=1 ? pastry_empty(model);
 snapshot=pf_reserve(pastry_size());
-candidate=pf_reserve(pastry_size());
+candidate=pf_reserve(pastry_header());
 graph.store=pf_reserve(pf_patch_size(15,37));
 trial.store=pf_reserve(pf_patch_size(15,37));
 edits=pf_reserve(13);
@@ -78,6 +79,10 @@ function pastry_plan() local(i,j,r,s,c,k,dirty,reset,row) (
     ) : k==7 ? (
       c[0]=pf_lowpass(min(0.45*srate,s[6]));
       reset ? c[1]=c[0];
+    ) : pastry_has_pattern(k) ? (
+      memcpy(pastry_pattern(snapshot,i),pastry_pattern(model,i),68);
+      c[0]=pf_lfo_sync(tempo,s[6]);
+      play_state&1 ? c[1]=pf_lfo_tick(0,beat_position/s[6]);
     ) : k==10 ? (
       reset ? (c[0]=s[6]*0.01; c[1]=s[7]*0.01;);
     ) : k==9 ? (
@@ -136,6 +141,13 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,mixed,cv
       ) : k==7 ? (
         signals[i]=pf_noise_tick(b,r[5],c[1]);
         audio[i]=signals[i]*c[4];
+      ) : pastry_has_pattern(k) ? (
+        b[1]!=p[3] ? (b[0]=0; b[1]=p[3];);
+        r[5] ? signals[i]=c[7] : (
+          c[8]=b[0]; signals[i]=pf_pattern(pastry_pattern(snapshot,i),b[0]);
+        );
+        b[0]=pf_lfo_tick(b[0],c[0]);
+        audio[i]=0;
       ) : k==10 ? (
         c[6]=signals[r[1]]*c[0]; c[7]=signals[r[2]]*c[1];
         signals[i]=c[8]=pf_math(c[6],c[7],r[5]);
@@ -156,7 +168,7 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,mixed,cv
         src=r[1]; cv=vca_cv[r[2]];
         signals[i]=audio[i]=pf_vca(src==13 ? raw : audio[src],cv)*c[4];
       );
-      pastry_generator(k) ? vca_cv[i]=signals[i]*p[14];
+      pastry_generator(k) || pastry_has_pattern(k) ? vca_cv[i]=signals[i]*p[14];
       r[3] ? (
         raw+=audio[i];
         mixed+=audio[i]*(direct_gate[i] ? p[14] : 1);
@@ -179,7 +191,11 @@ function pastry_tick() local(y,p,row,i,j,r,c) (
     i!=13 ? (
       c=coeff+10*i; r=pastry_row(snapshot,i);
       c[4]+=slew*(r[4]*0.01-c[4]);
-      r[0]==10 ? (
+      pastry_has_pattern(r[0]) ? (
+        // Shared phase advances once per sample even between notes.
+        r[5] ? (c[8]=c[1]; c[7]=pf_pattern(pastry_pattern(snapshot,i),c[1]););
+        c[1]=pf_lfo_tick(c[1],c[0]);
+      ) : r[0]==10 ? (
         c[0]+=slew*(r[6]*0.01-c[0]); c[1]+=slew*(r[7]*0.01-c[1]);
       ) : r[0]==9 ? (
         c[0]+=slew*(r[6]-c[0]); c[1]+=slew*(pf_sift_d(r[7])-c[1]);
@@ -207,11 +223,8 @@ function pastry_tick() local(y,p,row,i,j,r,c) (
 );
 
 @serialize
-file_avail(0)<0 ? file_mem(0,pf_midi_end(),pastry_size()) : (
-  file_avail(0)<=0 || file_mem(0,pf_midi_end(),pastry_size())!=pastry_size() ||
-    !pastry_valid(pf_midi_end()) ? pastry_empty(pf_midi_end());
-  rebuild=1; selected=-1; adding=page=0;
-);
+file_avail(0)>=0 ? (rebuild=1; selected=-1; adding=page=paint=0;);
+pastry_file(pf_midi_end());
 
 @block
 pf_midi_block();
@@ -227,10 +240,10 @@ spl0=spl1=pastry_tick();
 
 @gfx 974 540
 function module_name(k) (
-  k==1 ? "Sugar" : k==2 ? "Yeast" : k==3 ? "Salt" : k==7 ? "Flour" : k==8 ? "Cinnamon" : k==9 ? "Sift" : "Ratio";
+  k==1 ? "Sugar" : k==2 ? "Yeast" : k==3 ? "Salt" : k==7 ? "Flour" : k==8 ? "Cinnamon" : k==9 ? "Sift" : k==10 ? "Ratio" : k==11 ? "Wafer" : "Icing";
 );
 function module_role(k) (
-  k==1 ? " / OSC" : k==2 ? " / ADSR" : k==3 ? " / VCA" : k==7 ? " / Noise" : k==8 ? " / Wavetable" : k==9 ? " / Filter" : " / Math";
+  k==1 ? " / OSC" : k==2 ? " / ADSR" : k==3 ? " / VCA" : k==7 ? " / Noise" : k==8 ? " / Wavetable" : k==9 ? " / Filter" : k==10 ? " / Math" : k==11 ? " / Step" : " / Draw LFO";
 );
 function object_name(id,str) local(k) (
   k=pastry_kind(model,id);
@@ -263,7 +276,7 @@ function object_list() local(n,i,id,pos,j) (
   ) : (adding=0; ui_dim(); ui_text(182,83,"12 / 12",3,1););
   pos=-1;
   adding ? (
-    i=1; j=0; loop(10,
+    i=1; j=0; loop(12,
       pastry_module(i) ? (
         sprintf(#item,"+ %s%s",module_name(i),module_role(i));
         ui_button(30,109+37*j,194,34,#item,0) ? object_add(i);
@@ -369,6 +382,19 @@ function outputs(id) local(i,p,k,r,n,linked,src,mask,show) (
 );
 function option(ptr,value,x,y,w,label) (
   ui_button(x,y,w-2,30,label,ptr[0]==value) ? (ptr[0]=value; sliderchange(-1););
+);
+function pattern_view(id,r) local(q,c,ph) (
+  q=pastry_pattern(model,id); c=coeff+10*id;
+  option(r+5,0,274,154,186,"Note");
+  option(r+5,1,460,154,186,"Song");
+  ph=r[5] || voice_active ? c[8] : 0;
+  ui_pattern_editor(q,ph,278,202,364,104);
+  ui_pattern_length(q,283,351,142);
+  ui_pattern_clear(q,283,393,142);
+  ui_knob(-r-6,545,388,"Cycle","%.2f beats",0.25,16,0.25,2,0);
+  ui_dim(); ui_text(700,165,r[5] ? "One clock for all notes" : "Restart on each note",1,0);
+  ui_text(700,204,"Drag to draw",1,0); ui_text(700,232,"Right click to center",1,0);
+  ui_text(700,330,"Modulation only",1,0);
 );
 function ratio_meter(y,label,v) local(span) (
   span=122*max(-1,min(1,v));
@@ -520,6 +546,7 @@ ui_caption(274,83,"PARAMETERS"); ui_ink(); ui_text(274,121,object_label(selected
 ui_caption(700,83,"I/O"); ui_caption(700,122,"INPUTS"); ui_caption(700,286,"OUTPUTS");
 view_kind=pastry_kind(model,selected);
 view_row=pastry_row(model,selected);
+pastry_has_pattern(view_kind) ? pattern_view(selected,view_row) :
 view_kind==10 ? ratio_view(selected,view_row) :
 view_kind==9 ? sift_view(selected,view_row) :
 view_kind==7 ? flour_view(selected,view_row) :

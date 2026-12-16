@@ -1,5 +1,6 @@
 """Exercise the real panel and audio methods in an isolated REAPER tab."""
 from pathlib import Path
+import re
 import sys
 import tempfile
 
@@ -11,7 +12,9 @@ if '--clean' in sys.argv:
         fixture.unlink()
     sys.exit()
 src=(fx/'patisserie.jsfx').read_text().replace('desc:Petit Fours - Patisserie',header)
+src=src.replace('import pattern-panel.jsfx-inc','').replace('@init',(fx/'pattern-panel.jsfx-inc').read_text()+'\n',1)
 src=src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
+src=re.sub(r'gfx_showmenu\([^)]*\)','qa_pick',src)
 for key in ('x','y','cap'):
     src=src.replace('mouse_'+key,'qa_'+key)
 # Keep all test voice state on the drawing thread. No host MIDI or output.
@@ -19,7 +22,6 @@ src,tail=src.split('@block')
 block,tail=tail.split('@sample')
 panel=tail.split('@gfx 974 540')[1]
 block=block.replace('pf_midi_block();','')
-panel=panel.replace('gfx_showmenu(#routes)','qa_pick')
 src,serialize=src.split('@serialize')
 src+='''
 
@@ -55,7 +57,7 @@ qa_frame==1 ? (
 
   check(pastry_valid(model),"emptyModel");
   qa_kind=1;
-  loop(7,
+  loop(9,
     qa_i=1; qa_ok=1;
     loop(12,qa_ok*=pastry_add(qa_kind)==qa_i; qa_i+=1;);
     check(qa_ok && !pastry_add(1) && pastry_count(model)==12 && pastry_valid(model),"capacity");
@@ -188,6 +190,26 @@ steps=[
     (0,0,0,'pastry_remove(4); check(!c[2] && c[1]==1 && d[1]==3,"pruneRatio");'),
     (0,0,0,'pastry_add(1); e[7]=1; pastry_try(3,2,5,1); pf_midi_event(176,120,0); pf_midi_event(144,69,127);'),
     (0,0,0,'render(ceil(srate*0.15)); check(patch_ok && pastry_valid(model),"ratioRecall");'),
+    (0,0,0,'pf_midi_event(176,120,0); pastry_empty(model); selected=13; page=0;'),
+    (175,83,1,''),
+    (100,385,1,'qa_step=pastry_pattern(model,1); check(selected==1 && a[0]==11 && a[5] && qa_step[3]==8,"wafer");'),
+    (342,364,1,'check(qa_step[3]==16,"length");',16),
+    (342,405,1,'check(!qa_step[4] && !qa_step[11],"clearStep");'),
+    (632,206,1,'check(qa_step[19]==1,"lastStep");'),
+    (632,206,2,'check(!qa_step[19],"resetStep");'),
+    (282,206,1,'check(qa_step[4]==1 && !pastry_try(15,1,1,0) && !pastry_try(1,1,2,0),"stepCV");'),
+    (175,83,1,''),
+    (100,421,1,'qa_curve=pastry_pattern(model,2); check(selected==2 && b[0]==12 && !b[5] && qa_curve[3]==64,"icing");'),
+    (638,302,1,'check(qa_curve[67]==-1 && qa_step[4]==1,"lastPoint");'),
+    (0,0,0,'qa_curve[67]=1.1; check(!pastry_valid(model),"badCurve"); qa_curve[67]=-1; qa_step[3]=17; check(!pastry_valid(model),"badStep"); qa_step[3]=16;'),
+    (0,0,0,'pastry_add(8); check(pastry_try(3,1,1,1) && pastry_try(3,2,2,1) && pastry_try(13,3,3,1),"patternRoutes");'),
+    (0,0,0,'pf_midi_event(144,69,127); check(render(4096)>0.01 && states[3]>0,"playPattern"); pf_midi_event(144,72,127); render(1); check(states[39]<states[3] && coeff[28]==0 && signals[2]==-1,"retrigger");'),
+    (558,168,1,'coeff[21]=0.5; render(1); check(b[5] && coeff[28]==0.5 && signals[2]==1 && coeff[21]<0.5001,"shared");'),
+    (335,168,1,'render(1); check(!b[5] && coeff[28]<0.01 && signals[2]<-0.9,"backNote");'),
+    (50,450,1,'check(model[2]==2 && c[2]==2 && qa_curve[67]==-1,"movePattern");'),
+    (175,450,1,'check(!c[2] && c[1]==1 && qa_step[3]==16,"removePattern");'),
+    (175,83,1,''),
+    (100,421,1,'check(selected==2 && qa_curve[67]>-1 && pastry_valid(model) && patch_ok,"reusePattern");'),
 ]
 checks=[]
 for i,(x,y,cap,test,*pick) in enumerate(steps):

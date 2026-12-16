@@ -4,7 +4,7 @@
 
 ## Patisserie ｜ 動的な部品と配線
 
-REAPER 上の模擬操作は 129/129。デモの一時コピーは再生と再保存後のパッチ一致を確認済み。
+REAPER 上の模擬操作は 153/153。デモの一時コピーは再生と再保存後のパッチ一致を確認済み。
 
 - [ ] 新規挿入で + Sugar / OSC → Bowl の Connect → Test A3。Tune のドラッグとダブルクリックを試す。
 - [ ] + Add で Yeast と Salt を追加。Salt の Audio に Sugar、Control に Yeast を選ぶ。Sugar から Bowl への直結を切り、Salt を Bowl へ送る。Release の違いを聴く。
@@ -14,6 +14,7 @@ REAPER 上の模擬操作は 129/129。デモの一時コピーは再生と再�
 - [ ] 6 番目の部品を Down で次のページに移し、Up で戻す。選択が維持され、音と配線が変わらないことを確認する。別名保存して開き直す。
 - [ ] 2 ページ目の Sift H で Mix を 0% と 100% に切り替える。Depth の符号を反転し、和音をずらして弾いて各音の明るさの変化を聴く。
 - [ ] Ratio I の Amount B を +100%、0%、−100% と動かす。0% では Sift H の揺れだけが止まり、負の値では揺れの向きが反転する。A × B と A + B でも聴き比べる。
+- [ ] Wafer J の Song と Note を切り替え、打鍵をずらした和音でステップの開始位置を聴き比べる。Icing K の波形を描き換え、Cinnamon A の Pitch で深さを変える。
 - [ ] B を削除すると C の Control と I の Input A が外れ、I から H の Cutoff への接続と Audio の接続は残る。別の種類を追加しても古い配線や値を引き継がない。
 
 ## Praline ｜ 変調とレイヤー
@@ -26,7 +27,9 @@ REAPER 上の模擬操作は 129/129。デモの一時コピーは再生と再�
 - [ ] [SugarYeast.RPP](Examples/SugarYeast.RPP) で Cinnamon の Position が周期的に動き、Fold の Blend が打鍵に追従する。Yeast の Release を延ばして変化を聴く。
 - [ ] 空トラックで Sugar の A3 Tone を小音量で確認し、Ctrl に戻して音が止まることを確認する。
 
-## Wafer ｜ ステップ変調
+## Wafer・Icing ｜ 単体エディタ
+
+- [ ] Wafer を 16 ステップに変更し、Icing でも右端までドラッグする。右クリックで 1 点を中央に戻し、別名保存して開き直す。
 
 - [ ] [Wafer.RPP](Examples/Wafer.RPP) で Cinnamon の Position が 2 拍で 8 段階を巡り、Fold の Blend が滑らかに動く。Wafer の 1 段目を変えると次の周回で音色が変わる。
 
