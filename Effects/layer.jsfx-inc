@@ -23,7 +23,7 @@ function pf_layer_begin() (
   pf_midi_sample(layer_slew);
   layer_gain+=layer_slew*(layer_target-layer_gain);
 );
-// source: 0 oscillator, 1 noise, 2 wavetable. Only the table uses bank and pos.
+// source: 1 noise, 2 wavetable. Only the table uses bank and pos.
 function pf_layer_sample(source,kind,control,bank,pos)
 local(p,y,v,latest,u,step) (
   pf_layer_begin();
@@ -33,11 +33,9 @@ local(p,y,v,latest,u,step) (
     p[0] ? (
       source==1 ? v=pf_noise_tick(p+6,kind,control) : (
         step=pf_pitch(p)*control;
-        source==2 ? (
-          u=pos+(1-pos)*wheel_smooth[p[2]];
-          p[3]>latest ? (latest=p[3]; layer_display=u;);
-          v=pf_table_tick(p+6,bank,step,u);
-        ) : v=pf_generator_tick(p+6,kind,step,0,0);
+        u=pos+(1-pos)*wheel_smooth[p[2]];
+        p[3]>latest ? (latest=p[3]; layer_display=u;);
+        v=pf_table_tick(p+6,bank,step,u);
       );
       y+=v*pf_layer_envelope(p);
     );

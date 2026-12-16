@@ -17,7 +17,7 @@
 | osc → generator | 発振器間の位相変調、リング変調、FM、Sync、ステレオ加算（pf_audio_mix の出力領域は 14 セル）。Charlotte Pollen で使用 |
 | env / lfo | ADSR と周期変調。各ボイスのエンベロープと共通の位相を分ける |
 | wavetable | pf_table_build(base) で 8208 セルに 4 波形 × 4 帯域を生成。pf_table_tick(state,base,step,pos) でボイスごとの位相を進めて補間する |
-| generator / wavetable → layer | Sugar、Dust、Marble の共通発音処理。ボイスの 6〜7 番を発振位相またはノイズのフィルター状態に使用 |
+| generator / wavetable → layer | Dust、Marble の共通発音処理。ボイスの 6〜7 番を発振位相またはノイズのフィルター状態に使用 |
 | math → voice → midi | 1 音源につき 1 プール。下記のメモリ配置を共用する |
 | env / lfo / pattern → rack | C〜H の固定 ID、周期計算、位相、関連接続の解除。使用中の LFO だけを毎サンプル進める |
 | mod / matrix | 個別の深さの平滑化と、複数ルートの加算。matrix は順に変調元番号、変調先番号、深さ (%) を読む |
@@ -79,8 +79,14 @@ MIDI はそのまま次段へ渡す。追加バッファは @init で pf_midi_in
 確保時に内容は消去しない。Charlotte は @init より先に @serialize が呼ばれても復元できるよう、
 最初の 812 セルを音色専用にし、その先頭を pf_midi_end() で求める。
 
-Sugar、Dust、Marble は pf_layer_sample の第 1 引数で発振器 (0)、ノイズ (1)、テーブル (2) を選ぶ。
+Dust、Marble は pf_layer_sample の第 1 引数でノイズ (1)、テーブル (2) を選ぶ。
 ui_layer_controls(y,a,d,s,r,db) は slider3〜7 のノブを描画する。各初期値は slider 宣言に合わせる。
+
+### 発振器とエンベロープ
+
+- `pf_osc_tick(buf,kind,step)` は 1 セルの位相から現在のサンプルを返し、位相を進める。step は 1 サンプル当たりの周期数。波形は 1〜4 が正弦、三角、鋸歯、矩形。位相を進めずに読む場合は `pf_wave` を使う。
+- `pf_env_tick` は ADSR の段階とレベルを更新する。Gate と再トリガーが必要なら `pf_adsr_gate` に独立した 3 セル（段階、レベル、トリガー ID）を渡す。新しい声を無音から始めるかは呼び出し側が決める。
+- どちらも MIDI、ボイス確保、出力先を持たない。REAPER に変調値を渡す役割は Whisk と Souffle が担う。
 
 ## ステレオ残響
 

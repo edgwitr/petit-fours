@@ -1,5 +1,5 @@
 desc:Petit Fours - Patisserie
-// Studio 76 J instrument | Modular synth
+// Studio 3 J instrument | Modular synth
 tags: instrument modular synth
 slider1:0<0,2,1{Empty,Oscillator,Oscillator to Mixer}>-Patch A
 slider2:0<0,3,1{Sine,Triangle,Saw,Pulse}>-Wave A

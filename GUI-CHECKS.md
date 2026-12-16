@@ -14,6 +14,11 @@ REAPER 上で模擬入力による QA 113/113 を確認済み。以下は手動�
 - [ ] VCA の Gate と ADSR を切り替えて余韻を聴く。Off ではドラムだけが残る。Gate で ADSR の Sustain を 0%、Note Pitch を +12 st にして音程の変化を聴く。
 - [ ] 並べ替えて別名保存し、開き直して表示順、配線、音を確認する。A を Remove して再追加すると Sine、0 st、未接続に戻る。
 
+## Praline ｜ 変調とレイヤー
+
+- [ ] [Praline.RPP](Examples/Praline.RPP) の 2 小節目で Marble の Position が Whisk の周期で動き、最初の小節との音色の違いが聴き取れる。
+- [ ] 3〜4 小節目で Dust をバイパスし、打鍵に重ねたノイズだけが消える。
+
 ## ほかの保留分
 
 - [ ] [Soundcheck](Examples/Soundcheck.RPP) の Biscuit でキットを切り替える。Kick は Deep、Snare は Crisp を保ち、ほかは追従する。パッドを選んで固定を変更し、All follow kit で下線が消える。

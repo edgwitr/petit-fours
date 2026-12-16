@@ -65,17 +65,14 @@ function pf_bank_smooth(slew) instance(records,n) local(q) (
 // One pass for one voice. Read each source before its consumers, even
 // if its mixer gain is zero. Scratch samples expire at the end of the pass.
 function pf_bank_tick(buf,step) instance(n,order)
-local(i,q,src,dt,phase,y) (
+local(i,q,src,dt,y) (
   i=y=0;
   loop(n,
     q=order[i]; src=q[6];
     q[5] || q[12] ? (
       dt=q[1]>0 ? q[1] : step*q[3];
       src && q[11] ? dt*=pf_semitones(src[7]*q[11]);
-      dt=min(0.45,dt);
-      phase=buf[q[8]];
-      q[7]=pf_wave(q[0],phase,dt);
-      buf[q[8]]=pf_lfo_tick(phase,dt);
+      q[7]=pf_osc_tick(buf+q[8],q[0],dt);
       y+=q[7]*q[5];
     ) : q[7]=0;
     i+=1;

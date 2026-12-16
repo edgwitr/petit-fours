@@ -9,12 +9,17 @@ local(dt,phase,read_phase,value) (
   // Linear FM, bounded to forward motion. Sync receives the fraction of
   // this sample left after the upstream oscillator wrapped, or -1.
   mode==3 ? step*=1+input_sample;
-  dt=max(0.000001,min(0.45,step));
-  phase=buf[0];
-  read_phase=phase+(mode==1 ? 0.5*input_sample : 0);
-  value=pf_wave(wave,read_phase-floor(read_phase),dt);
-  buf[0]=mode==4 && input_sample>=0 ? dt*input_sample : phase+dt-floor(phase+dt);
-  mode==2 ? value*input_sample : value;
+  mode!=1 && mode!=4 ? (
+    value=pf_osc_tick(buf,wave,max(0.000001,step));
+    mode==2 ? value*input_sample : value;
+  ) : (
+    dt=max(0.000001,min(0.45,step));
+    phase=buf[0];
+    read_phase=phase+(mode==1 ? 0.5*input_sample : 0);
+    value=pf_wave(wave,read_phase-floor(read_phase),dt);
+    buf[0]=mode==4 && input_sample>=0 ? dt*input_sample : phase+dt-floor(phase+dt);
+    value;
+  );
 );
 
 // Audio generators run after all modulation, so their inputs may reference

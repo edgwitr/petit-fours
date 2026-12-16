@@ -277,8 +277,10 @@ assert(#chain==4 and links["3.param.0.plink.effect"]=="2" and links["3.param.0.p
 print("Whisk first link and recall OK")
 
 chain,links={},{}
-tick("y"); tick("i")
-assert(chain[1].name=="JS: petit-fours/sugar.jsfx")
+tick("y")
+assert(#chain==0)
+tick("o"); tick("i")
+assert(chain[1].name=="JS: petit-fours/marble.jsfx")
 assert(chain[2].name=="JS: petit-fours/dust.jsfx")
 print("Generator stacking OK")
 chain,links={},{}

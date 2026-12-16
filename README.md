@@ -253,17 +253,11 @@ Stop または最長 4 秒（上限 768000 サンプル）で録音が終わる�
 Position は Sine → Reed → Hollow → Glass を連続的に補間する。モジュレーションホイールを上げると
 Position の設定値から 100% に向かう。全域を試すには Position を 0% にして弾く。
 
-## Sugar と Dust を重ねる
+## Whisk で Marble の音色を動かす
 
-[Praline](Examples/Praline.RPP) は 100 BPM の 4 小節。同じフレーズを Sugar 単体、Dust 単体、
-両方の順に再生する。3 トラック目で Dust をバイパスすると、打鍵時の粒だけが消える。
+[Praline](Examples/Praline.RPP) は 100 BPM の 4 小節。最初の小節は Marble 単体、次は Whisk の Out で Marble の Position を動かす。最後の 2 小節では Dust が打鍵に短いノイズを重ねる。3 トラック目で Dust をバイパスして聴き比べられる。
 
-- Sugar（Studio の Y）は Sine、Tri、Saw、Pulse の基本波形。Tune は半音単位。
-- Dust（I）は低域を残す Soft、全帯域の White、高域を残す Air。Tone は Soft と Air に効く。
-
-両方とも 8 音ポリの MIDI 音源。前段のステレオ音声に自分の音を加え、MIDI も次段へ渡す。
-ADSR と Level はその層だけに効く。重ねるほどピークが上がるので各 Level を下げて調整する。
-共通のフィルターをかける場合は両方の後に Sift を置く。
+単体の Sugar は廃止し、発振処理を共通の osc.jsfx-inc に集約した。MIDI で弾く場合は Sprout、発振器から組む場合は Patisserie を使う。旧 Sugar の設定は自動変換されない。
 
 ## トラックから Mint と Bloom を操作する
 

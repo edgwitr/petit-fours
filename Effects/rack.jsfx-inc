@@ -111,9 +111,9 @@ local(i,q) (
   loop(count,
     i=coeff[0];
     q=states+i*24+voice*3;
-    q[2]!=stamp ? (q[0]=1; q[1]=0; q[2]=stamp;);
-    gate==4 && q[0] ? q[0]=4;
-    outputs[i]=q[1]=pf_env_tick(q,q[1],coeff[1],coeff[2],coeff[3],coeff[4]);
+    // A new voice starts from silence, unlike a live gate retrigger.
+    q[2]!=stamp ? (q[0]=q[1]=0; q[2]=stamp;);
+    outputs[i]=pf_adsr_gate(q,gate!=4,stamp,coeff[1],coeff[2],coeff[3],coeff[4]);
     coeff+=5;
   );
 );

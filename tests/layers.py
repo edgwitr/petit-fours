@@ -11,6 +11,7 @@ def fx(kind, preset):
     controls = re.findall(r'^slider\d+:([^<]+)<([^,]+),([^,]+),',code,re.M)
     for name,body in bank.items():
         values = re.findall(r'ui_param\((.*?)\)',body)+['0']
+        if kind=='whisk': values+=['50']
         assert len(values)==len(controls)
         for v,(default,lo,hi) in zip(values,controls):
             assert float(lo)<=float(v)<=float(hi)
@@ -24,9 +25,15 @@ def fx(kind, preset):
 '''
 
 song='<REAPER_PROJECT 0.1 "7.35" 0\n  TEMPO 100 4 4\n'
-layers=[('sugar','Marzipan'),('dust','Init')]
-for i,parts in enumerate([layers[:1],layers[1:],layers]):
-    title=['Sugar','Dust','Sugar + Dust'][i]
+# Whisk Out (parameter 5) moves Marble Position. No continuous test tone.
+marble=fx('marble','Init')
+moving=fx('whisk','Tide')+marble.replace('      WAK', '''      <PROGRAMENV 0 0
+        PARAMBASE 0
+        PLINK 1 0:-1 5 0
+      >
+      WAK''')
+for i,parts in enumerate([marble,moving,moving+fx('dust','Init')]):
+    title=['Marble','Whisk to Marble','Whisk to Marble + Dust'][i]
     song+=f'''  <TRACK
     NAME "Praline / {title}"
     VOLPAN 0.7 0 -1 -1 1
@@ -35,7 +42,7 @@ for i,parts in enumerate([layers[:1],layers[1:],layers]):
       SHOW {1 if i==2 else 0}
       LASTSEL 0
       DOCKED 0
-'''+''.join(fx(*part) for part in parts)+'''    >
+'''+parts+'''    >
 '''
     for bar in range(2 if i==2 else 1):
         song+=f'''    <ITEM
@@ -78,7 +85,7 @@ if '--demo' in sys.argv: glass_demo.write_text(glass)
 assert glass_demo.read_text()==glass
 print('Marble wheel sweep OK')
 
-for source,name in enumerate(('sugar','dust','marble')):
+for source,name in enumerate(('dust','marble'),1):
     code=(Path(__file__).resolve().parents[1]/'Effects'/f'{name}.jsfx').read_text()
     defaults=re.findall(r'^slider[3-7]:([^<]+)',code,re.M)
     row=re.search(r'ui_layer_controls\(([^)]+)\)',code)[1].split(',')

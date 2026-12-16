@@ -25,7 +25,7 @@ REAPER 7 で [Petit Fours Studio.lua](Petit%20Fours%20Studio.lua) を登録し�
 
 1. トラックをひとつ選ぶか、N で末尾に新規トラックを作る。
 2. 左のカードか右上に示すキーで追加する。例えば 1 で Sprout、9 で Mousse。
-   Sprout、Mint、Bloom（ピリオド）、Biscuit（+）、Patisserie（Shift+J）は先頭に入り、既に音源がある場合は追加を止める。Sugar（Y）、Dust（I）、Marble（O）とエフェクトは末尾に追加できる。
+   Sprout、Mint、Bloom（ピリオド）、Biscuit（+）、Patisserie（Shift+J）は先頭に入り、既に音源がある場合は追加を止める。Dust（I）、Marble（O）とエフェクトは末尾に追加できる。
 3. 右の一覧には他社製を含む通常のトラック FX が並ぶ。名前で開き、ON/OFF でバイパスする。
    Studio にフォーカスがある間は J/K で移動、Enter で開く、B でバイパス、Esc で終了。
 4. T または右上のボタンで Studio の配色を切り替える。選択は次回も保持される。
@@ -107,7 +107,7 @@ Studio で Silk を追加し、Studio に戻って L を押す。もう一度 L 
 - J/K で行を選ぶ。Source 欄または A で前段の Glaze A〜D と各変調元の Out を順番に切り替える。
 - 新規接続は深さ 50% から始まる。− と + で 5 ポイントずつ調整する。
 - Unlink または X で解除する。External は編集対象外。
-- 対応する接続先は Sift、Ripple、Mousse、Press、Caramel のラック使用端子に加え、Swirl の Mix、Bonbon の Frequency と Mix、Sugar、Dust、Marble の Sustain と Marble の Position。Swirl の Angle は本体で設定する。
+- 対応する接続先は Sift、Ripple、Mousse、Press、Caramel のラック使用端子に加え、Swirl の Mix、Bonbon の Frequency と Mix、Dust、Marble の Sustain と Marble の Position。Swirl の Angle は本体で設定する。
 - 空のトラックで V → O → L → A と押すと Whisk の Out で Marble の Position を動かせる。
 
 REAPER 側の LFO やオーディオ信号による変調が有効な行、前段の 対応する変調元以外からの接続、

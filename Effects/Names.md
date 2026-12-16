@@ -7,7 +7,7 @@
 | 役割 | モジュール |
 | --- | --- |
 | シンセ、ラック、ドラム | Sprout、Mint、Bloom、Charlotte、Assort、Biscuit、Patisserie |
-| 発振、録音素材 | Sugar、Dust、Marble、Slice、Granita |
+| 発振、録音素材 | Dust、Marble、Slice、Granita |
 | 分岐、合流 | Flake、Batter、Fold |
 | 変調、演算 | Glaze、Whisk、Souffle、Sprinkle、Wafer、Icing、Recipe、Syrup、Peel |
 | フィルター、EQ、補正 | Sift、Coulis、Strudel、Quince、Sherbet、Skim、Decaf、Clarify |
