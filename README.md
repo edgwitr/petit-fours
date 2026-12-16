@@ -29,10 +29,10 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全7
 
 新規挿入時は Bowl と Plate が直結している。中央の **+ Sugar / OSC** を押し、右の Bowl で **Connect**、下の **Test A3** で最初の音を鳴らそう。Tune が 0 st なら 220 Hz。MIDI では 8 音まで弾ける。
 
-- **Objects** の + Add で Sugar（発振器）、Yeast（ADSR）、Salt（VCA）を合計 12 個まで自由に組み合わせる。7 個目から下のボタンでページを切り替える。文字 A〜L は部品の ID。Up / Down で並べ替えても音と配線は変わらない。
+- **Objects** の + Add で Sugar（発振器）、Yeast（ADSR）、Salt（VCA）、Flour（ノイズ）、Cinnamon（ウェーブテーブル）を合計 12 個まで自由に組み合わせる。7 個目から下のボタンでページを切り替える。文字 A〜L は部品の ID。Up / Down で並べ替えても音と配線は変わらない。
 - **Parameters** は選択した部品の設定。ノブは Shift で微調整、ダブルクリックまたは右クリックで初期値に戻す。
 - **I/O** の入力名を押すと接続元を選べる。Off で切断する。送り手の **Route to...** からも複数の宛先に接続できる。チェック付きの項目を選び直すと切断、replace はその端子の接続元を置換する。循環する候補は表示されない。
-- **Bowl** で各部品の送信を切り替える。部品側の Connect / Disconnect も同じ操作。Plate の Audio には Bowl、Sugar、Salt のいずれかを選べる。Remove で部品を削除すると、その部品に関わる接続だけが消える。
+- **Bowl** で各部品の送信を切り替える。部品側の Connect / Disconnect も同じ操作。Plate の Audio には Bowl、Sugar、Flour、Cinnamon、Salt のいずれかを選べる。Remove で部品を削除すると、その部品に関わる接続だけが消える。
 
 ### ひとつの音を ADSR で鳴らす
 
@@ -40,11 +40,14 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全7
 2. Yeast B と Salt C を追加する。Yeast の Gate は最初から MIDI Gate につながっている。
 3. Salt C の Audio に Sugar A、Control に Yeast B を選び、Bowl を Connect。Test A3 を押し、Yeast B の Release を延ばして聴き比べる。
 
-[Patisserie.RPP](Examples/Patisserie.RPP) はこの組を 2 つ重ねた例。Salt C は余韻のある三角波、Salt F は 1 オクターブ上の短い正弦波を Bowl に送る。Bowl で C と F を交互に外すとそれぞれを聴ける。2 ページ目の Sugar G は 5 Hz で A を ±0.5 半音揺らす。
+[Patisserie.RPP](Examples/Patisserie.RPP) では Salt C が Cinnamon A の余韻を、Salt F が Flour D の短い打鍵音を Bowl に送る。Bowl で C と F を交互に外して聴き比べよう。2 ページ目の Sugar G は 5 Hz で A の Position を 5〜75% の間で動かす。
 
-Sugar は Note（鍵盤追従）、Free（Hz 指定）、Sync（1 周の拍数）を選べる。20 Hz 未満の Free / Sync は変調専用。Pitch と Contour は別々の変調入力で、Sugar または Yeast を選び、中央の同名ノブで深さを半音単位で指定する。Contour の初期値は 0 st。
+- **Sugar と Cinnamon** は Note（鍵盤追従）、Free（Hz 指定）、Sync（1 周の拍数）を選べる。20 Hz 未満の Free / Sync は変調専用。Pitch で音程の変調幅を半音単位で指定する。Sugar の Contour は 2 つ目の音程入力で初期値は 0 st。
+- **Cinnamon** の Position は波形の位置。右の Position 入力で変調元を選び、Scan で深さと方向を調整する。デモでは Scan を 0% にすると波形が止まる。
+- **Flour** は Soft、White、Air の 3 色。Soft と Air は Tone で帯域を調整できる。White は全帯域を通す。
+- Sugar、Cinnamon、Flour は Level を下げても変調に使える。音量にエンベロープを付けるには Yeast と Salt を組み合わせる。
 
-部品と配線はプロジェクトに保存する。旧固定枠のパッチは自動変換されない。外部スライダーは Plate と Theme のみ。[次の部品](ROADMAP.md)
+部品と配線はプロジェクトに保存する。旧固定枠のパッチは自動変換されない。外部スライダーは Plate と Theme のみ。[部品の実装状況](ROADMAP.md)
 
 ## デモを聴く
 

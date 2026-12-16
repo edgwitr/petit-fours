@@ -6,6 +6,8 @@ slider2:0<0,1,1{Chocolat,Whipped Cream}>-Theme
 import math.jsfx-inc
 import lfo.jsfx-inc
 import osc.jsfx-inc
+import generator.jsfx-inc
+import wavetable.jsfx-inc
 import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
@@ -35,6 +37,8 @@ audio=pf_reserve(15);
 meters=pf_reserve(15);
 states=pf_reserve(36*(voices+1));
 preview=pf_reserve(stride);
+table_base=pf_reserve(pf_table_cells());
+pf_table_build(table_base);
 memset(snapshot,0,preview+stride-snapshot);
 preview[4]=0.75;
 selected=model[2] ? model[2] : 13;
@@ -60,11 +64,15 @@ function pastry_plan() local(i,j,r,s,c,k,dirty,reset,row) (
       memset(c,0,10); c[9]=edits[i]; meters[i]=0;
     );
     memcpy(s,r,12); k=s[0];
-    k==1 ? (
+    pastry_tonal(k) ? (
       c[0]=s[7]==0 ? 0 : s[7]==1 ? pf_lfo_step(s[8]) : pf_lfo_sync(tempo,s[9]);
       c[1]=pf_semitones(s[6]);
       reset ? c[2]=c[1];
       c[3]=c[0]==0 || c[0]*srate>=20;
+      reset && k==8 ? c[7]=s[5]*0.01;
+    ) : k==7 ? (
+      c[0]=pf_lowpass(min(0.45*srate,s[6]));
+      reset ? c[1]=c[0];
     ) : k==2 ? (
       c[0]=pf_env_attack(s[5]); c[1]=pf_env_decay(s[6]);
       c[2]=s[7]*0.01; c[3]=pf_env_release(s[8]);
@@ -99,30 +107,36 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,mixed,cv
     i=order[j]; j+=1;
     i==13 ? (signals[i]=raw; audio[i]=mixed;) : (
       r=pastry_row(snapshot,i); c=coeff+10*i; b=row+3*(i-1); k=r[0];
-      k==1 ? (
+      pastry_tonal(k) ? (
         dt=c[0] ? c[0] : step*c[2];
-        r[1] || r[2] ? dt*=pf_semitones(signals[r[1]]*c[5]+signals[r[2]]*c[6]);
-        signals[i]=pf_osc_tick(b,r[5]+1,dt);
+        r[1] || (k==1 && r[2]) ? dt*=pf_semitones(signals[r[1]]*c[5]+(k==1 ? signals[r[2]]*c[6] : 0));
+        k==8 ? (
+          c[8]=max(0,min(1,c[7]+signals[r[2]]*c[6]*0.01));
+          signals[i]=pf_table_tick(b,table_base,dt,c[8]);
+        ) : signals[i]=pf_osc_tick(b,r[5]+1,dt);
         audio[i]=c[3] ? signals[i]*c[4] : 0;
+      ) : k==7 ? (
+        signals[i]=pf_noise_tick(b,r[5],c[1]);
+        audio[i]=signals[i]*c[4];
       ) : k==2 ? (
         signals[i]=pf_adsr_gate(b,gate && r[1],p[3],c[0],c[1],c[2],c[3]);
         alive|=b[0]!=0;
         audio[i]=0;
       ) : (
         src=r[1]; cv=signals[r[2]];
-        // A periodic CV has no release of its own.
-        pastry_kind(snapshot,r[2])==1 ? cv*=p[14];
+        // A generator CV has no release of its own.
+        pastry_generator(pastry_kind(snapshot,r[2])) ? cv*=p[14];
         signals[i]=audio[i]=pf_vca(src==13 ? raw : audio[src],cv)*c[4];
       );
       r[3] ? (
         raw+=audio[i];
-        mixed+=audio[i]*(k==1 ? p[14] : 1);
+        mixed+=audio[i]*(pastry_generator(k) ? p[14] : 1);
       );
     );
     meters[i]=max(meters[i],abs(signals[i]));
   );
   src=snapshot[1];
-  v=audio[src]*(pastry_kind(snapshot,src)==1 ? p[14] : 1);
+  v=audio[src]*(pastry_generator(pastry_kind(snapshot,src)) ? p[14] : 1);
   p[5]=abs(v);
   !alive ? p[0]=0;
   v*p[4];
@@ -136,7 +150,9 @@ function pastry_tick() local(y,p,row,i,j,r,c) (
     i!=13 ? (
       c=coeff+10*i; r=pastry_row(snapshot,i);
       c[4]+=slew*(r[4]*0.01-c[4]);
-      r[0]==1 ? (
+      r[0]==7 ? c[1]+=slew*(c[0]-c[1]) :
+      pastry_tonal(r[0]) ? (
+        r[0]==8 ? c[7]+=slew*(r[5]*0.01-c[7]);
         c[2]+=slew*(c[1]-c[2]);
         c[5]+=slew*(r[10]-c[5]); c[6]+=slew*(r[11]-c[6]);
       );
@@ -174,16 +190,22 @@ audition=0;
 spl0=spl1=pastry_tick();
 
 @gfx 974 540
+function module_name(k) (
+  k==1 ? "Sugar" : k==2 ? "Yeast" : k==3 ? "Salt" : k==7 ? "Flour" : "Cinnamon";
+);
+function module_role(k) (
+  k==1 ? " / OSC" : k==2 ? " / ADSR" : k==3 ? " / VCA" : k==7 ? " / Noise" : " / Wavetable";
+);
 function object_name(id,str) local(k) (
   k=pastry_kind(model,id);
   id==0 ? strcpy(str,"Off") :
   id>12 ? strcpy(str,id==13 ? "Bowl" : id==14 ? "MIDI Gate" : "Plate") :
-  sprintf(str,"%s %c",k==1 ? "Sugar" : k==2 ? "Yeast" : "Salt",64+id);
+  sprintf(str,"%s %c",module_name(k),64+id);
   str;
 );
 function object_label(id,str) local(k) (
   object_name(id,str); k=pastry_kind(model,id);
-  id<=12 ? strcat(str,k==1 ? " / OSC" : k==2 ? " / ADSR" : " / VCA");
+  id<=12 ? strcat(str,module_role(k));
   id==13 ? strcat(str," / Mixer") : id==15 ? strcat(str," / Output");
   str;
 );
@@ -195,7 +217,7 @@ function object_add(k) (
   selected=pastry_add(k); page=floor((pastry_count(model)-1)/6);
   adding=ui_click=0;
 );
-function object_list() local(n,i,id,pos) (
+function object_list() local(n,i,id,pos,j) (
   n=pastry_count(model);
   selected<1 || !pastry_kind(model,selected) ? selected=n ? model[2] : 13;
   page=n>6 ? page : 0;
@@ -205,9 +227,14 @@ function object_list() local(n,i,id,pos) (
   ) : (adding=0; ui_dim(); ui_text(182,83,"12 / 12",3,1););
   pos=-1;
   adding ? (
-    ui_button(30,109,194,38,"+ Sugar / OSC",0) ? object_add(1);
-    ui_button(30,154,194,38,"+ Yeast / ADSR",0) ? object_add(2);
-    ui_button(30,199,194,38,"+ Salt / VCA",0) ? object_add(3);
+    i=1; j=0; loop(8,
+      pastry_module(i) ? (
+        sprintf(#item,"+ %s%s",module_name(i),module_role(i));
+        ui_button(30,109+44*j,194,38,#item,0) ? object_add(i);
+        j+=1;
+      );
+      i+=1;
+    );
   ) : (
     i=0; loop(n,
       id=model[2+i];
@@ -285,7 +312,7 @@ function outputs(id) local(i,p,k,r,n,linked,src,mask,show) (
         src=i==15 ? model[1] : (pastry_row(model,i))[p];
         linked=src==id;
         object_name(i,#dest);
-        k==1 ? strcat(#dest,p==1 ? " pitch" : " contour") :
+        pastry_tonal(k) ? strcat(#dest,p==1 ? " pitch" : k==8 ? " position" : " contour") :
         k==3 ? strcat(#dest,p==1 ? " audio" : " control");
         linked ? (
           !n ? strcpy(#links,#dest); n+=1;
@@ -305,27 +332,60 @@ function outputs(id) local(i,p,k,r,n,linked,src,mask,show) (
 function option(ptr,value,x,y,w,label) (
   ui_button(x,y,w-2,30,label,ptr[0]==value) ? (ptr[0]=value; sliderchange(-1););
 );
-function osc_view(id,r) local(i,t,v,prev) (
+function flour_view(id,r) local(i,t,y,prev) (
+  option(r+5,0,274,154,124,"Soft");
+  option(r+5,1,398,154,124,"White");
+  option(r+5,2,522,154,124,"Air");
+  // Magnitude of the two low-pass stages, flat white or complementary high-pass.
+  ui_dim(); ui_line(278,280,640,280);
+  ui_color(); i=0;
+  loop(362,
+    t=20*(min(20000,0.45*srate)/20)^(i/361);
+    y=280-72*pf_noise_response(r[5],r[6],t);
+    i ? ui_line(277+i,prev,278+i,y);
+    prev=y; i+=1;
+  );
+  ui_dim(); ui_text(278,297,"20 Hz",3,0); ui_text(599,297,"High",3,0);
+  r[5]!=1 ? ui_knob(-r-6,367,393,"Tone","%.0f Hz",100,16000,1,3800,1);
+  ui_knob(-r-4,538,393,"Level","%.0f %%",0,100,1,20,0);
+  ui_dim(); ui_text(700,165,"Independent noise per voice",1,0);
+  meter(700,212,240,meters[id]);
+);
+function osc_view(id,r) local(i,t,v,prev,wt,pos,nx,ny) (
+  wt=r[0]==8;
+  wt ? pos=r[2] && meters[id]>0.0001 ? (coeff+10*id)[8] : r[5]*0.01;
   option(r+7,0,274,154,124,"Note");
   option(r+7,1,398,154,124,"Free");
   option(r+7,2,522,154,124,"Sync");
-  ui_dim(); ui_line(278,240,640,240);
-  ui_color(); i=0; loop(362,
-    t=i/241; v=240-39*pf_wave(1+r[5],t-floor(t),1/241);
+  ui_dim(); ui_line(278,240,wt ? 514 : 640,240);
+  ui_color(); i=0; loop(wt ? 237 : 362,
+    t=i/241; v=240-39*(wt ? pf_table_read(table_base,t,pos) : pf_wave(1+r[5],t-floor(t),1/241));
     i ? ui_line(277+i,prev,278+i,v);
     prev=v; i+=1;
   );
-  option(r+5,0,274,295,93,"Sine"); option(r+5,1,367,295,93,"Tri");
-  option(r+5,2,460,295,93,"Saw"); option(r+5,3,553,295,93,"Pulse");
-  !r[7] ? ui_knob(-r-6,317,405,"Tune","%.0f st",-24,24,1,0,0) :
-  r[7]==1 ? ui_knob(-r-8,317,405,"Rate","%.2f Hz",0.01,20000,0.01,5,1) :
-    ui_knob(-r-9,317,405,"Beats","%.3f",0.125,8,0.125,1,1);
-  ui_knob(-r-4,411,405,"Level","%.0f %%",0,100,1,75,0);
-  ui_knob(-r-10,507,405,"Pitch","%.2f st",0,24,0.01,0.5,0);
-  ui_knob(-r-11,602,405,"Contour","%.2f st",-24,24,0.01,0,0);
+  wt ? (
+    ui_dim(); ui_line(278,296,514,296);
+    ui_color(); ui_box(276+236*pos,291,4,10);
+    ui_knob(-r-5,315,388,"Position","%.1f %%",0,100,0.1,25,0);
+    ui_knob(-r-11,411,388,"Scan","%+.0f %%",-100,100,1,50,0);
+    ui_knob(-r-10,507,388,"Pitch","%.2f st",0,24,0.01,0.5,0);
+    ui_knob(-r-4,603,388,"Level","%.0f %%",0,100,1,75,0);
+  ) : (
+    option(r+5,0,274,295,93,"Sine"); option(r+5,1,367,295,93,"Tri");
+    option(r+5,2,460,295,93,"Saw"); option(r+5,3,553,295,93,"Pulse");
+  );
+  nx=wt ? 579 : 317; ny=wt ? 247 : 405;
+  !r[7] ? ui_knob(-r-6,nx,ny,"Tune","%.0f st",-24,24,1,0,0) :
+  r[7]==1 ? ui_knob(-r-8,nx,ny,"Rate","%.2f Hz",0.01,20000,0.01,5,1) :
+    ui_knob(-r-9,nx,ny,"Beats","%.3f",0.125,8,0.125,1,1);
+  !wt ? (
+    ui_knob(-r-4,411,405,"Level","%.0f %%",0,100,1,75,0);
+    ui_knob(-r-10,507,405,"Pitch","%.2f st",0,24,0.01,0.5,0);
+    ui_knob(-r-11,602,405,"Contour","%.2f st",-24,24,0.01,0,0);
+  );
   input_port(id,1,165,"Pitch");
-  input_port(id,2,211,"Contour");
-  ui_dim(); ui_text(700,253,r[7] && !((coeff+id*10)[3]) ? "Below 20 Hz: CV only" : "Depth in semitones",1,0);
+  input_port(id,2,211,wt ? "Position" : "Contour");
+  ui_dim(); ui_text(700,253,r[7] && !((coeff+id*10)[3]) ? "Below 20 Hz: CV only" : wt ? "Scan sets position depth" : "Depth in semitones",1,0);
 );
 function env_view(id,r) local(x1,x2,x3,h) (
   x1=289+66*sqrt(r[5]/2000); x2=x1+26+74*sqrt(r[6]/3000);
@@ -373,7 +433,8 @@ ui_caption(274,83,"PARAMETERS"); ui_ink(); ui_text(274,121,object_label(selected
 ui_caption(700,83,"I/O"); ui_caption(700,122,"INPUTS"); ui_caption(700,286,"OUTPUTS");
 view_kind=pastry_kind(model,selected);
 view_row=pastry_row(model,selected);
-view_kind==1 ? osc_view(selected,view_row) :
+view_kind==7 ? flour_view(selected,view_row) :
+pastry_tonal(view_kind) ? osc_view(selected,view_row) :
 view_kind==2 ? env_view(selected,view_row) :
 view_kind==3 ? (
   input_port(selected,1,165,"Audio"); input_port(selected,2,211,"Control");

@@ -4,12 +4,13 @@
 
 ## Patisserie ｜ 動的な部品と配線
 
-REAPER 上の模擬操作は 64/64。デモの一時コピーは再生と再保存後のパッチ一致を確認済み。
+REAPER 上の模擬操作は 89/89。デモの一時コピーは再生と再保存後のパッチ一致を確認済み。
 
 - [ ] 新規挿入で + Sugar / OSC → Bowl の Connect → Test A3。Tune のドラッグとダブルクリックを試す。
 - [ ] + Add で Yeast と Salt を追加。Salt の Audio に Sugar、Control に Yeast を選ぶ。Sugar から Bowl への直結を切り、Salt を Bowl へ送る。Release の違いを聴く。
-- [ ] [デモ](Examples/Patisserie.RPP) で Bowl の C と F を交互に切り、短い上の音と余韻のある下の音を確認する。
-- [ ] G の Route to... で A の Pitch を外し、A の入力側からつなぎ直す。循環する配線は選べない。
+- [ ] [デモ](Examples/Patisserie.RPP) で Bowl の C と F を交互に切り、Flour の短い打鍵音と Cinnamon の余韻を確認する。
+- [ ] Flour D の Soft / White / Air を切り替え、White で Tone が隠れることを確認する。
+- [ ] Cinnamon A の Scan を 0 にして波形が止まることを確認する。G の Route to... で A の Position を外し、A の入力側からつなぎ直す。循環する配線は選べない。
 - [ ] 6 番目の部品を Down で次のページに移し、Up で戻す。選択が維持され、音と配線が変わらないことを確認する。別名保存して開き直す。
 - [ ] B を削除すると C の Control だけが外れる。別の種類を追加しても古い配線や値を引き継がない。
 

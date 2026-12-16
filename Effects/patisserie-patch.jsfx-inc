@@ -2,6 +2,9 @@
 // 15 Plate. Header: version, output source, display IDs[12]. Each record:
 // kind, input 1, input 2, send, level, shape/A, tune/D, clock/S, Hz/R,
 // beats, pitch depth, envelope depth. Unused display entries are zero.
+// Object kinds 1 Sugar, 2 Yeast, 3 Salt, 7 Flour, 8 Cinnamon.
+// Flour: shape, tone in cells 5..6. Cinnamon: position in cell 5,
+// pitch and position depths in cells 10..11. Cells 6..9 match Sugar.
 @init
 function pastry_size() (158;);
 function pastry_row(base,id) (base+14+12*(id-1););
@@ -11,9 +14,12 @@ function pastry_empty(base) (
 function pastry_kind(base,id) (
   id>=1 && id<=12 ? (pastry_row(base,id))[0] : id==13 ? 4 : id==14 ? 5 : id==15 ? 6 : 0;
 );
-function pastry_cap(k) (k==1 ? 3 : k==2 ? 2 : k==3 || k==4 ? 1 : k==5 ? 4 : 0;);
+function pastry_tonal(k) (k==1 || k==8;);
+function pastry_generator(k) (pastry_tonal(k) || k==7;);
+function pastry_module(k) (pastry_generator(k) || k==2 || k==3;);
+function pastry_cap(k) (pastry_generator(k) ? 3 : k==2 ? 2 : k==3 || k==4 ? 1 : k==5 ? 4 : 0;);
 function pastry_accept(k,p) (
-  k==1 ? 2 : k==2 && p==1 ? 4 : k==3 ? (p==1 ? 1 : 6) : k==6 && p==1 ? 1 : 0;
+  pastry_tonal(k) ? 2 : k==2 && p==1 ? 4 : k==3 ? (p==1 ? 1 : 6) : k==6 && p==1 ? 1 : 0;
 );
 function pastry_valid(base) local(i,r,k,id,seen,used,ok,p,v) (
   ok=base[0]==1 && base[1]>=0 && base[1]<=13 && floor(base[1])==base[1];
@@ -27,15 +33,17 @@ function pastry_valid(base) local(i,r,k,id,seen,used,ok,p,v) (
     r=pastry_row(base,i); k=r[0];
     k ? (
       used|=1<<i;
-      ok &= k==floor(k) && k>=1 && k<=3 && (r[3]==0 || r[3]==1) && r[4]>=0 && r[4]<=100;
+      ok &= k==floor(k) && pastry_module(k) && (r[3]==0 || r[3]==1) && r[4]>=0 && r[4]<=100;
       p=1; loop(2,
         v=r[p]; ok &= v==floor(v) && v>=0 && v<=14;
         p+=1;
       );
-      k==1 ? (
-        ok &= r[5]>=0 && r[5]<=3 && floor(r[5])==r[5] && abs(r[6])<=24 &&
+      pastry_tonal(k) ? (
+        ok &= r[5]>=0 && (k==8 ? r[5]<=100 : r[5]<=3 && floor(r[5])==r[5]) && abs(r[6])<=24 &&
           r[7]>=0 && r[7]<=2 && floor(r[7])==r[7] && r[8]>=0.00999 && r[8]<=20000 &&
-          r[9]>=0.125 && r[9]<=8 && r[10]>=0 && r[10]<=24 && abs(r[11])<=24;
+          r[9]>=0.125 && r[9]<=8 && r[10]>=0 && r[10]<=24 && abs(r[11])<=(k==8 ? 100 : 24);
+      ) : k==7 ? (
+        ok &= r[5]>=0 && r[5]<=2 && floor(r[5])==r[5] && r[6]>=100 && r[6]<=16000;
       ) : k==2 ? (
         ok &= r[5]>=1 && r[5]<=2000 && r[6]>=1 && r[6]<=3000 &&
           r[7]>=0 && r[7]<=100 && r[8]>=1 && r[8]<=4000;
@@ -84,12 +92,15 @@ function pastry_count(base) local(n) (
 );
 function pastry_add(k) local(i,n,r) (
   n=pastry_count(model);
-  n<12 && k>=1 && k<=3 ? (
+  n<12 && pastry_module(k) ? (
     i=1; while(i<=12 && pastry_kind(model,i)) (i+=1;);
     i<=12 ? (
       r=pastry_row(model,i); memset(r,0,12);
-      r[4]=k==3 ? 100 : 75;
-      k==1 ? (r[8]=5; r[9]=1; r[10]=0.5;) :
+      r[4]=k==3 ? 100 : k==7 ? 20 : 75;
+      pastry_tonal(k) ? (
+        r[8]=5; r[9]=1; r[10]=0.5;
+        k==8 ? (r[5]=25; r[11]=50;);
+      ) : k==7 ? (r[5]=2; r[6]=3800;) :
       k==2 ? (r[1]=14; r[5]=4; r[6]=120; r[7]=100; r[8]=85;) :
         r[2]=14;
       r[0]=k; model[2+n]=i;

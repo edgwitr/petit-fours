@@ -55,13 +55,13 @@ qa_frame==1 ? (
 
   check(pastry_valid(model),"emptyModel");
   qa_kind=1;
-  loop(3,
+  loop(5,
     qa_i=1; qa_ok=1;
     loop(12,qa_ok*=pastry_add(qa_kind)==qa_i; qa_i+=1;);
     check(qa_ok && !pastry_add(1) && pastry_count(model)==12 && pastry_valid(model),"capacity");
     model[3]=1; check(!pastry_valid(model),"dup"); model[3]=2;
     model[13]=13; check(!pastry_valid(model),"id"); model[13]=12;
-    pastry_empty(model); qa_kind+=1;
+    pastry_empty(model); qa_kind==3 ? qa_kind=7 : qa_kind+=1;
   );
   // Four pitch sources: exactly 125 of the 625 possible graphs are DAGs.
   loop(4,pastry_add(1););
@@ -130,6 +130,27 @@ steps=[
     (855,165,1,'check(model[1]==13,"reconnect");',7),
     (930,524,1,'check(slider2,"light");'),
     (120,123,1,'check(selected==1,"first");'),
+    (0,0,0,'pastry_empty(model); selected=13; page=0;'),
+    (175,83,1,''),
+    (100,260,1,'check(a[0]==7 && a[5]==2 && !pastry_try(1,1,14,0),"flour");'),
+    (320,165,1,'check(!a[5],"soft");'),
+    (862,330,1,'pf_midi_event(144,69,127); check(a[3] && render(4096)>0.001 && states[1]!=0,"noise");'),
+    (450,165,1,'check(a[5]==1 && render(512)>0.01,"white");'),
+    (585,165,1,'check(a[5]==2 && render(512)>0.01,"air");'),
+    (0,0,0,'check(pastry_add(3)==2 && pastry_try(2,1,1,1) && pastry_try(13,2,2,1) && pastry_try(13,1,0,1),"noiseSalt");'),
+    (0,0,0,'check(render(512)>0.01 && pastry_add(7)==3,"noise2");'),
+    (0,0,0,'render(512); check(states[1]!=states[7],"noiseState");'),
+    (175,83,1,''),
+    (100,304,1,'check(d[0]==8 && d[5]==25 && d[11]==50,"table");'),
+    (0,0,0,'check(pastry_try(15,1,4,1),"direct");'),
+    (0,0,0,'check(render(4096)>0.05,"tableAudio");'),
+    (450,165,1,'check(d[7]==1 && !render(512),"slow");'),
+    (585,165,1,'check(d[7]==2 && !render(512),"sync");'),
+    (320,165,1,'check(!d[7] && render(512)>0.05,"note"); d[5]=88;'),
+    (315,388,2,'check(d[5]==25,"position");'),
+    (0,0,0,'check(pastry_add(8)==5 && pastry_try(4,2,5,1) && !pastry_try(5,1,4,0),"scan"); e[5]=0; e[7]=1; e[4]=0; d[11]=-50;'),
+    (0,0,0,'render(ceil(srate*0.15)); check(coeff[48]>0.6 && states[9]!=states[12],"depth"); d[11]=101; check(!pastry_valid(model),"range"); d[11]=50;'),
+    (0,0,0,'check(pastry_valid(model) && patch_ok && render(512)>0.05,"mixed");'),
 ]
 checks=[]
 for i,(x,y,cap,test,*pick) in enumerate(steps):

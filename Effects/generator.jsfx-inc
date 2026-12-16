@@ -69,3 +69,11 @@ function pf_noise_tick(buf,color,coefficient) local(x) (
   buf[1]+=coefficient*(buf[0]-buf[1]);
   color==0 ? buf[1] : color==1 ? x : x-buf[0];
 );
+
+// Magnitude at hz for the same coefficient and color as pf_noise_tick.
+function pf_noise_response(color,tone,hz) local(a,b,d,mag2) (
+  a=pf_lowpass(min(0.45*srate,tone)); b=1-a;
+  d=2*(1-cos(2*$pi*hz/srate));
+  mag2=a*a+b*d;
+  color==0 ? a*a/mag2 : color==1 ? 1 : b*sqrt(d/mag2);
+);
