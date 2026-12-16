@@ -109,9 +109,12 @@ click(100,635,'patch[8]==22 && patch[20]==19 && patch[32]==21 && patch[44]==24 &
 click(350,305,'candy_page')
 click(70,355,'patch[345]<0.75',dy=40)
 click(100,635,'patch[8]==20 && patch[20]==23 && patch[32]==24 && patch[356]==3',8)
-for t in range(19,33):
+for t in range(19,42):
     click(115,305,f'patch[8]=={t}',t)
 click(100,635,'patch[8]==29 && patch[20]==26 && patch[32]==28 && patch[44]==31 && patch[50]==4',9)
+click(100,635,'patch[8]==34 && patch[20]==35 && patch[32]==41 && patch[44]==39 && patch[50]==4',10)
+click(379,560,"slider7>50 && pf_box_value(patch+49,src)>=0.5",dy=-110)
+click(379,560,"slider7<50 && pf_box_value(patch+49,src)<0.5",dy=110)
 src = src.replace('@gfx 860 740','@gfx 860 740\n'+'\n'.join(start))
 src += '\n'+'\n'.join(end)+'''
 qa_frame==4 ? (
@@ -347,9 +350,71 @@ qa_frame==17 ? (
   190032[4]>6 && !qa_s.right ? qa_pass+=1 : strcat(#qa_fail," ess");
   pf_peak(qa_mono.left-0.5,qa_mono.right-0.5)<0.00001 ? qa_pass+=1 : strcat(#qa_fail," bass");
 );
+// Verify actual sample positions and shifted spectral bins, independently
+// of the standalone/rack parity test. Dirty history must remain inaudible.
+qa_frame==18 ? (
+  qa_bf=210000; memset(qa_bf,0,64); memset(qa_bf+64,1,320000);
+  qa_i=qa_err=0;
+  loop(130,
+    qa_tm.pf_time(33,qa_bf,!qa_i,0,64.5*1000/srate,0,100,0,0,0);
+    qa_err+=pf_peak(qa_tm.left-0.5*(qa_i==64 || qa_i==65),qa_tm.right);
+    qa_i+=1;
+  );
+  qa_err<0.00001 ? qa_pass+=1 : strcat(#qa_fail," delay");
+  memset(qa_bf,0,64); qa_i=qa_err=0;
+  loop(200,
+    qa_tm.pf_time(34,qa_bf,!qa_i,!qa_i,50*1000/srate,0,100,100*1000/srate,150*1000/srate,100);
+    qa_err+=pf_peak(qa_tm.left-(2*(qa_i==50)+(qa_i==100))/3,
+                    qa_tm.right-(2*(qa_i==150)+(qa_i==100))/3);
+    qa_i+=1;
+  );
+  qa_err<0.00001 ? qa_pass+=1 : strcat(#qa_fail," taps3");
+  memset(qa_bf,0,64); qa_i=qa_err=0;
+  loop(512,
+    qa_tm.pf_time(35,qa_bf,qa_i/512,0,128*1000/srate,0,100,0,0,0);
+    qa_i==320 ? qa_err=abs(qa_tm.left-191/512);
+    qa_i+=1;
+  );
+  qa_err<0.00001 ? qa_pass+=1 : strcat(#qa_fail," reverse");
+);
+qa_frame>=19 && qa_frame<=22 ? (
+  qa_bf=210000; memset(qa_bf,0,64);
+  qa_i=qa_re=qa_im=qa_other=qa_quadrature=0;
+  qa_t=qa_frame==19 ? 36 : qa_frame==20 ? 37 : qa_frame==21 ? 38 : 41;
+  qa_freq=qa_t==37 ? 1100 : 2000;
+  loop(floor(srate*0.2),
+    qa_x=sin(2*$pi*1000*qa_i/srate);
+    qa_t==36 ? qa_tm.pf_time(36,qa_bf,qa_x,0,12,20,100,0,0,0) :
+    qa_t==37 ? qa_tm.pf_time(37,qa_bf,qa_x,0,100,100,0,0,0,0) :
+    qa_t==38 ? qa_tm.pf_time(38,qa_bf,qa_x,0,12,-12,100,20,50,0) :
+      qa_tm.pf_time(41,qa_bf,qa_x,0,20,12,100,40,0,0);
+    qa_i>=srate*0.1 ? (
+      qa_ang=2*$pi*qa_i/srate;
+      qa_re+=qa_tm.left*cos(qa_ang*qa_freq); qa_im+=qa_tm.left*sin(qa_ang*qa_freq);
+      qa_freq2=qa_t==38 ? 500 : 900;
+      qa_other+=qa_tm.left*cos(qa_ang*qa_freq2); qa_quadrature+=qa_tm.left*sin(qa_ang*qa_freq2);
+    );
+    qa_i+=1;
+  );
+  qa_energy=sqrt(qa_re*qa_re+qa_im*qa_im)*20/srate;
+  qa_side=sqrt(qa_other*qa_other+qa_quadrature*qa_quadrature)*20/srate;
+  qa_energy>(qa_t==38 ? 0.45 : 0.9) && (qa_t==38 ? qa_side>0.45 : qa_side<0.04) &&
+    !qa_tm.right ? qa_pass+=1 : (sprintf(#qa_bad," hz%d",qa_t); strcat(#qa_fail,#qa_bad););
+);
+qa_frame==23 || qa_frame==24 ? (
+  qa_t=qa_frame==23 ? 39 : 40; qa_bf=210000; memset(qa_bf,0,64);
+  qa_i=qa_err=0; qa_len=ceil(0.1*srate);
+  loop(3*qa_len,
+    qa_tm.pf_time(qa_t,qa_bf,qa_i<qa_len ? 0.4 : 0,0,qa_t==39 ? 0.125 : 40,
+      qa_i>=qa_len && qa_i<2.5*qa_len ? 100 : 0,100,0,0,0);
+    qa_i==2*qa_len ? qa_err=abs(qa_tm.left-0.4);
+    qa_i+=1;
+  );
+  qa_err<0.00001 && !qa_tm.left && !qa_bf[4] ? qa_pass+=1 : strcat(#qa_fail," hold");
+);
 ui_ink(); sprintf(#qa_msg,"QA %d/TOTAL   Fail%s",qa_pass,#qa_fail);
 ui_text(480,725,#qa_msg,1,1);
-'''.replace('TOTAL',str(len(end)+67))
+'''.replace('TOTAL',str(len(end)+76))
 with fixture.open('x') as f:
     f.write(src)
 with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='AssortQA',delete=False) as f:

@@ -224,7 +224,19 @@ honey_beat=beats([[0,6,8,11],[0,6,9,14],[0,6,8,10],[0,5,8,11]],28,'break')
 dip_beat=beats([[0,6,8,14],[0,7,10],[0,6,8,11],[0,5,8,14]],20,'pocket')
 sundae_beat=beats([[0,7,10],[0,6,11],[0,5,8],[0,6,9]],24,'light')
 
-scores={'HoneyTwist':[honey_twist,reel_cream,honey_beat],'SugarDip' :[dip_key,dip_pad,dip_beat],'PralineSundae' :[sundae,sundae_beat],'Unfold':[unfold],'CandyRush':candy*2,'MintSorbet':sorbet,'MintGarden':mint,'Sprout':sprout,
+rush_lead=line(
+    '0/76/1.4/98 3/71/.7/78 5/74/1/93 7/78/2/102 11/76/.7/84',
+    '2/71/1/88 5/69/.7/78 6/67/2/97 10/64/1.5/81 15/71/.7/72',
+    '0/76/1.4/98 3/71/.7/78 5/74/1/92 7/81/2.5/104 11/78/.7/84 13/76/1/89',
+    '2/74/1/92 5/71/.7/81 6/69/2/92 10/66/1.5/79',swing=22)
+rush_bass=line(
+    '0/40/4.3/108 6/40/1/90 9/47/1.5/93 12/38/2/84',
+    '0/36/5/110 7/36/1/84 9/43/2/95 14/35/1/75',
+    '0/33/4.3/112 6/45/1/83 9/40/1.5/95 12/43/2/91',
+    '0/38/4.5/110 6/38/1/93 8/35/3/103 11/47/1/81',swing=22)
+rush_beat=beats([[0,6,9,14],[0,3,9,11],[0,6,9,13],[0,6,8,11]],22,'break')
+
+scores={'SugarRush':[rush_lead,rush_bass,rush_beat],'HoneyTwist':[honey_twist,reel_cream,honey_beat],'SugarDip' :[dip_key,dip_pad,dip_beat],'PralineSundae' :[sundae,sundae_beat],'Unfold':[unfold],'CandyRush':candy*2,'MintSorbet':sorbet,'MintGarden':mint,'Sprout':sprout,
         'Mousse':mousse,'Tide':tide,'SproutSprig':[sprig]*2,'CharlotteGarden':garden,
         'Assort':[assort],'Coulis':[coulis],'Bloom':[bloom],'Lilac':[lilac],'Souffle':[souffle],
         'Prism':[prism]*2,'Praline':[praline]*4,'Marble':[marble],

@@ -28,6 +28,8 @@ settings={
     'Ribbon':([60],'p[10]=0.6;'),
     'Spatula':([-6,150,0,1,0,1,0],'p[10]=0.75; p[13]=0.75; p[344]=10;'),
     'Strudel':([220,100,0],'p[16]=0;'),
+    'Pralinette':([0.125,100,100],'p[10]=0; p[13]=1;'),
+    'Gelato':([60,100,100,0],'p[10]=log(3)/log(37.5); p[13]=1;'),
     'Domino':([0,-6],'p[13]=0.25;'),
 }
 src='''desc:FX Parity QA
@@ -57,6 +59,8 @@ for i,name in enumerate(names,1):
         setup=setup.replace('pf_echo_beats((3))','pf_echo_beats(0)')
         patch='p[344]=0;'
     duration='min(160100,ceil(15*srate/max(1,tempo))+512)' if name=='Popcorn' else 'ceil(0.07*srate)'
+    if i>=33:
+        duration='ceil(0.52*srate)'
     src+=f'''
 qa_frame=={i} ? (
   memset(0,0,400000); memset(p,0,1120);

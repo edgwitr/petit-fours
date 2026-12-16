@@ -17,3 +17,4 @@ function pf_quantize(x,levels) (floor(x*levels+0.5)/levels;);
 function pf_follow(level,x,up,down) (
   level+(x-level)*(x>level ? up : down);
 );
+function pf_hann(phase) (0.5-0.5*cos(phase*2*$pi););

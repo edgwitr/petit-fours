@@ -90,6 +90,13 @@ function pf_box_patch(p,n) local(theme,a,b) (
     p[25]=0.8; p[26]=2; p[27]=-0.55;
     p[37]=0.65; p[38]=3; p[39]=-0.55;
     p[49]=0; p[50]=4; p[51]=1;
+  ) : n==10 ? (
+    pf_lane_add(p,a,34); pf_lane_add(p,b,35); pf_lane_add(p,b+6,41); pf_lane_add(p,b+12,39);
+    p[1]=2;
+    p[16]=0.12; p[17]=1; p[18]=0.55;
+    p[28]=0.1; p[29]=2; p[30]=0.65;
+    p[40]=0.1; p[41]=3; p[42]=0.7;
+    p[50]=4; p[51]=1;
   );
   p[0]=4;
 );
@@ -276,6 +283,10 @@ local(i,id,lane,j,q,b,t,a,d,w,f,x,y,z,pos,buf,u,v,al,ar,links,idx,weight,total,g
           fresh ? memset(slot,0,16);
           bands.pf_bands(t,slot,size,x,y,a,d,w,h1,h2);
           u=bands.left; v=bands.right; w=1;
+        ) : t>=33 && t<=41 ? (
+          fresh ? memset(slot,0,64);
+          temporal.pf_time_slot(t,slot,x,y,a,d,w,h1,h2,h3);
+          u=temporal.left; v=temporal.right; w=1;
         );
         x=pf_fade(x,u,w); y=pf_fade(y,v,w);
       );

@@ -27,6 +27,15 @@ for demo in (root / 'Examples').glob('*.RPP'):
         match = re.search(r'<JS "petit-fours/sprout.jsfx" ""\s+([^\n]+)', track)
         if not match:
             continue
+        if demo.stem == 'SugarRush':
+            # Two custom voices, independent of the factory preset bank.
+            values = match[1].split()
+            assert len(values) == len(sliders)
+            for value, (_, _, lo, hi, tick) in zip(values, sliders):
+                assert float(lo) <= float(value) <= float(hi)
+                steps = (float(value) - float(lo)) / float(tick)
+                assert abs(steps - round(steps)) < 1e-6
+            continue
         name = re.search(r'NAME "\d+\s+([^/"]+)', track)[1].strip()
         assert len(match[1].split()) == 64
         for actual, expected, row in zip(match[1].split(), presets[name], sliders):

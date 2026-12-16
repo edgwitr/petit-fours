@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール全55種。Init を除く243種類の FACTORY プリセットと、8種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール全64種。Init を除く270種類の FACTORY プリセットと、9種類の共有ラックプリセットを収録。
 
 | 入口 | 内容 |
 | --- | --- |
@@ -60,6 +60,15 @@ Assort 系の新しい楽器として設計する。単体の Assort は引き�
 - Nougat は 2 帯域で独立に圧縮し、Ratio と Release は共有する。Quince は Frequency 付近がしきい値を超えたときに最大 Range だけ下げる。More で Q を調整できる。Sherbet は高域だけを同様に抑える。
 - Domino は L/R と M/S を相互変換する。1 台目の First は Mid、Second は Side の出力ゲイン。2 台目ではそれぞれ L、R になる。両方を Init で直列にすると原音に戻る。
 - Taffy は左右を個別に 0〜20 ms 遅らせる。広げた音はモノでも確認する。
+
+## 時間と音程
+
+[SugarRush.RPP](Examples/SugarRush.RPP) は 120 BPM の 4 小節。Sprout のリードだけが **Sugar Rush** を通る。Macro 1 で 3 本のタップ、2 で逆再生、3 で粒状の残響を増やす。音が鳴った直後に Macro 4 を 50% 以上にすると直前の 16 分音符を反復する。ダブルクリックで解除。デモではラックの Output を +12 dB にしている。
+
+- Madeleine は ms 指定のディレイ。Millefeuille の More で 2、3 本目の時刻と左右の広がりを調整できる。Tatin は短い区間を逆向きに重ねる。Feedback は最大 92%。遅延の上限は 159998 サンプル、Tatin の Slice は最大 79998 サンプルなので、高いサンプルレートでは設定より短くなることがある。
+- Macaron は半音単位の移調、Duet はその 2 声版。短い窓を重ねる方式で、フォルマント補正や調性の自動判定は行わない。Fizz は各周波数に同じ Hz を足す。
+- Pralinette は 1 拍を四分音符として区間を反復。Gelato は固定した断片を重ねて音を伸ばす。どちらも Hold が 50% 以上で録音済みの区間を保持する。履歴が短いときは必要な長さを待つ。長さの変更は次の捕捉時に反映。保持した音声はプロジェクトに保存されない。
+- Confetti は入力を録音し続け、Lookback で指定した過去の位置から音の粒を取り出す。Scatter で読み出す時刻をばらつかせる。
 
 ## ダイナミクス
 
@@ -127,7 +136,7 @@ Macro 2 を上げるとフィルターの原音が混ざる。Ripple の Depth �
 Factory presets で Carousel（A の後で B と C を並列処理）、Sugar Glass（リング変調）、Empty rack も選べる。
 プリセットを切り替えても外部のノブと配色は維持する。
 
-- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Bonbon、Turntable、Pinch、Coulis、Ribbon、Crumb、Press、Twist、Spatula、Popcorn、Mousse、Caramel、Shell、Crown、Shard、Flan、Jelly、Honeycomb、Palmier、Cassata、Toffee、Strudel、Nougat、Quince、Sherbet、Brittle、Domino、Fondant、Taffy の 32 種。同じ種類も複数挿せる。
+- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Bonbon、Turntable、Pinch、Coulis、Ribbon、Crumb、Press、Twist、Spatula、Popcorn、Mousse、Caramel、Shell、Crown、Shard、Flan、Jelly、Honeycomb、Palmier、Cassata、Toffee、Strudel、Nougat、Quince、Sherbet、Brittle、Domino、Fondant、Taffy、Madeleine、Millefeuille、Tatin、Macaron、Fizz、Duet、Pralinette、Gelato、Confetti の 41 種。同じ種類も複数挿せる。
 - 行を選ぶと左下で調整できる。左下の FX 名で置き換え、On でバイパス、**Edit** で上下移動、別レーンの末尾への移動、削除。移動時は変調設定も保持する。
 - A〜D の 4 レーンは左から右へ、各レーン内は上から下へ進む。上部の境界ボタンをクリックすると、その左右が **Serial**（直列）と **Parallel**（並列）で切り替わる。左下の SIGNAL FLOW で全体を確認できる。
 - 並列で結んだレーンは同じ入力を受け、次の直列レーンの手前で合流する。たとえば B+C と C+D を選ぶと A の出力が B、C、D に分かれる。空のレーンは原音を通す。
@@ -455,7 +464,7 @@ FX ブラウザを更新し、Petit Fours で検索する。
 
 ## FACTORY プリセット
 
-Assort と Charlotte の FX ページでは左下の Factory presets から Peach Melba、Carousel、Sugar Glass、Praline Sundae、Sugar Dip、Honey Twist、Reel Cream を選べる。Empty rack は全レーンを空にする。
+Assort と Charlotte の FX ページでは左下の Factory presets から Peach Melba、Carousel、Sugar Glass、Praline Sundae、Sugar Dip、Honey Twist、Reel Cream、Ginger Snap、Sugar Rush を選べる。Empty rack は全レーンを空にする。
 
 各パネル上部中央の FACTORY から選ぶと、その FX の全パラメーターが切り替わる。
 現在の設定と一致するプリセット名をボタンに表示し、メニューではチェックを付ける。どれにも一致しないときは Custom と表示する。Init は初期値に戻す。現在の設定を残したいときは先に REAPER のプリセットとして保存する。
@@ -500,6 +509,15 @@ Assort と Charlotte の FX ページでは左下の Factory presets から Peac
 | Domino | Mid Focus, Side Lift, Narrow |
 | Fondant | Sub Lock, Club, Soft Center |
 | Taffy | Early Left, Early Right, Fine Align |
+| Madeleine | Slap, Dotted, Last Train |
+| Millefeuille | Triplet, Pan Parade, Courtyard |
+| Tatin | Turn Back, Glass Rain, Inhale |
+| Macaron | Octave, Velvet Bass, Double |
+| Fizz | Slow Spin, Tin Roof, Low Orbit |
+| Duet | Minor, Open Fifth, Wide |
+| Pralinette | Flutter, Skip, Bar Half |
+| Gelato | Ice Bell, Snow, Deep Frost |
+| Confetti | Sparks, Paper Sky, Dust |
 | Toffee | Honey Reel, Hot Print, Soft Cassette |
 | Shard | Sugar Glass, Round Edge, Crackle |
 | Coulis | Body, Clear, Glisten, Hollow |

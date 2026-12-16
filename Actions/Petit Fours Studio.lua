@@ -62,6 +62,15 @@ register({"Brittle","Transient","brittle","?"},"fx",3,{input={attack=0,sustain=1
 register({"Domino","M/S matrix","domino","{"},"fx",2,{input={first=0,second=1}})
 register({"Fondant","Mono bass","fondant","}"},"fx",2,{input={split=0,amount=1}})
 register({"Taffy","Stereo delay","taffy","~"},"fx",2,{input={left=0,right=1}})
+register({"Madeleine","Delay","madeleine","M"},"fx",3,{input={time=0,feedback=1,mix=2}})
+register({"Millefeuille","Multi tap","millefeuille","L"},"fx",6,{input={early=0,feedback=1,mix=2,middle=3,late=4,spread=5}})
+register({"Tatin","Reverse","tatin","T"},"fx",3,{input={slice=0,feedback=1,mix=2}})
+register({"Macaron","Pitch shift","macaron","A"},"fx",3,{input={pitch=0,window=1,mix=2}})
+register({"Fizz","Freq shift","fizz","F"},"fx",2,{input={shift=0,mix=1}})
+register({"Duet","Harmony","duet","D"},"fx",5,{input={voicea=0,voiceb=1,mix=2,window=3,balance=4}})
+register({"Pralinette","Repeat","pralinette","P"},"fx",3,{input={length=0,hold=1,mix=2}})
+register({"Gelato","Freeze","gelato","G"},"fx",4,{input={slice=0,hold=1,mix=2,pitch=3}})
+register({"Confetti","Granular","confetti","C"},"fx",5,{input={size=0,pitch=1,mix=2,lookback=3,scatter=4}})
 -- END MODULES
 local names={}
 for i,item in ipairs(catalog) do

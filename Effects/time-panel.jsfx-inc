@@ -1,0 +1,45 @@
+// The top strip shows the current parameters and the active read window.
+@init
+function ui_time(t) local(i,x,y,u,v,span,phase,at,n,ms,sign,shift,range) (
+  ui_panel(14,52,576,90);
+  ui_dim(); ui_line(32,118,572,118);
+  i=0; n=pf_time_size();
+  t==33 || t==34 ? (
+    span=t==33 ? slider1*4 : max(slider1,max(slider4,slider5))*1.1;
+    loop(t==33 ? 4 : 3,
+      ms=t==33 ? slider1*(i+1) : i==0 ? slider1 : i==1 ? slider4 : slider5;
+      x=32+526*ms/span;
+      i==1 ? ui_orange() : ui_color();
+      y=t==33 ? 42*(slider2*0.01)^i : 34;
+      ui_box(x-2,118-y,4,y);
+      i+=1;
+    );
+    ui_ink(); ui_text(32,67,t==33 ? "ECHOES" : "THREE TAPS",3,0);
+    ms*srate*0.001>n-2 && t==34 || slider1*srate*0.001>n-2 || t==34 && slider4*srate*0.001>n-2 ? (
+      ui_warning(); sprintf(#limit,"Buffer limit %.1f ms",(n-2)*1000/srate);
+      ui_text(475,67,#limit,3,1);
+    );
+  ) : t==39 || t==40 ? (
+    ui_color(); ui_box(32,91,540*min(1,0[1]/max(1,0[4] ? 0[4] :
+      t==39 ? slider1*srate*60/max(1,tempo) : slider1*srate*0.001)),24);
+    0[4] ? (
+      at=t==39 ? 0[2]/0[4] : 0[2];
+      ui_orange(); ui_box(32+536*at,86,4,33);
+    );
+    ui_ink(); ui_text(32,69,0[4] ? "HELD" : slider2>=50 ? "FILLING" : "LIVE   /   Press Hold to capture",3,0);
+  ) : t==37 ? (
+    ui_color(); ui_box(301,78,2,41);
+    ui_orange(); ui_box(300+slider1*0.53,86,4,32);
+    ui_ink(); ui_text(302,67,"FREQUENCY OFFSET",3,1);
+  ) : (
+    ui_color();
+    loop(181,
+      u=i/180; x=32+3*i; y=118-40*pf_hann(u);
+      i ? ui_line(x-3,v,x,y);
+      v=y; i+=1;
+    );
+    phase=0[2]; ui_orange(); ui_box(31+540*phase,78,3,42);
+    ui_blue(); ui_box(31+540*(phase+0.5-floor(phase+0.5)),78,3,42);
+    ui_ink(); ui_text(32,67,t==35 ? "REVERSE" : t==41 ? "GRAINS" : "PITCH WINDOW",3,0);
+  );
+);

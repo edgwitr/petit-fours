@@ -39,7 +39,7 @@ function pf_read_sample(pos,n) local(j) (
 );
 function pf_grain(start,phase,len,ratio,n) local(x) (
   x=start+phase*len*ratio;
-  pf_read_sample(x-floor(x/n)*n,n)*(0.5-0.5*cos(phase*2*$pi));
+  pf_read_sample(x-floor(x/n)*n,n)*pf_hann(phase);
 );
 function pf_capture_tick(granular,position,size,root,level)
 local(p,v,ratio,n,sum,span,start,phase,second) (

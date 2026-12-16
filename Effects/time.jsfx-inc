@@ -1,0 +1,141 @@
+// One slot per instance: 64 state cells, then two independent 160000-sample rings.
+// No buffer clearing on slot reuse. Age always counts valid history before pos.
+@init
+function pf_time_size() (160000;);
+function pf_time_ms(ms) (max(1,min(pf_time_size()-2,0.001*srate*ms)););
+function pf_time_read(base,pos,age,d) (
+  pf_echo_read(base,pos,pf_time_size(),min(pf_time_size()-2,max(1,d)),age);
+);
+// Two overlapping heads. With a moving write cursor, delay slope 1-ratio
+// gives playback speed ratio. Each reset happens at zero window weight.
+function pf_heads(base,pos,age,phase,span,start1,start2)
+instance(left,right) local(q,w,d,e,n) (
+  n=pf_time_size(); q=phase+0.5; q-=floor(q);
+  w=pf_hann(phase);
+  d=start1+phase*span; e=start2+q*span;
+  left=pf_fade(pf_time_read(base,pos,age,e),pf_time_read(base,pos,age,d),w);
+  right=pf_fade(pf_time_read(base+n,pos,age,e),pf_time_read(base+n,pos,age,d),w);
+);
+function pf_transpose(state,base,pos,age,span,ratio,l,r)
+instance(left,right) local(start) (
+  ratio==1 ? (
+    left=l; right=r;
+  ) : (
+    start=ratio>1 ? span+1 : 1;
+    this.pf_heads(base,pos,age,state[0],ratio>1 ? -span : span,start,start);
+    state[0]=pf_lfo_tick(state[0],abs(1-ratio)/span);
+  );
+);
+// Two quadrature branches. Each second-order all-pass owns two cells.
+function pf_allpass2(b,x,c) local(y) (
+  y=c*x+b[0]; b[0]=b[1]; b[1]=c*y-x; y;
+);
+function pf_shift_hz(b,x,c,s) local(i,q,y) (
+  i=pf_allpass2(b,x,0.47940086);
+  i=pf_allpass2(b+2,i,0.87621849);
+  i=pf_allpass2(b+4,i,0.97659759);
+  i=pf_allpass2(b+6,i,0.99749926);
+  q=pf_allpass2(b+8,x,0.16175850);
+  q=pf_allpass2(b+10,q,0.73302893);
+  q=pf_allpass2(b+12,q,0.94534970);
+  q=pf_allpass2(b+14,q,0.99059916);
+  y=b[16]*c+q*s; b[16]=i; y;
+);
+// Hold the most recent complete slice. Overlap the tail with the next start.
+function pf_repeat_read(base,pos,age,len,index,fade) local(v) (
+  v=pf_time_read(base,pos,age,len-index);
+  index>=len-fade ? v=pf_fade(v,pf_time_read(base,pos,age,2*len-fade-index),
+    (index-len+fade)/fade);
+  v;
+);
+// Positions sampled only at grain boundaries. A deterministic scatter sequence
+// keeps stereo heads locked and allows reproducible offline renders.
+function pf_scatter(b,depth) (
+  b[0]=b[0]*17.37+0.391; b[0]-=floor(b[0]); depth*b[0];
+);
+function pf_time(t,b,l,r,a,d,m,h,j,spread) instance(left,right)
+local(base,n,pos,age,delay,fb,ratio,span,phase,w,k,idx,v,head,hold,fade,period,c,s) (
+  n=pf_time_size(); base=b+64; pos=b[0]; age=b[1];
+  left=right=fb=hold=0;
+  t==33 || t==34 ? (
+    delay=pf_time_ms(a); fb=d*0.01;
+    t==33 ? (
+      left=pf_time_read(base,pos,age,delay);
+      right=pf_time_read(base+n,pos,age,delay);
+    ) : (
+      // Three independent offsets. Positive Spread fans the outer taps apart.
+      k=0;
+      loop(3,
+        v=k==0 ? delay : pf_time_ms(k==1 ? h : j);
+        w=(k-1)*spread*0.01;
+        left+=pf_time_read(base,pos,age,v)*(1-w)/3;
+        right+=pf_time_read(base+n,pos,age,v)*(1+w)/3;
+        k+=1;
+      );
+    );
+  ) : t==35 ? (
+    span=min(pf_time_ms(a),(n-4)*0.5);
+    this.pf_heads(base,pos,age,b[2],2*span,1,1);
+    b[2]=pf_lfo_tick(b[2],1/span); fb=d*0.01;
+  ) : t==36 || t==38 ? (
+    span=pf_time_ms(t==36 ? d : h);
+    this.pf_transpose(b+2,base,pos,age,span,pf_semitones(a),l,r);
+    t==38 ? (
+      other.pf_transpose(b+3,base,pos,age,span,pf_semitones(d),l,r);
+      left=pf_fade(left,other.left,j*0.01);
+      right=pf_fade(right,other.right,j*0.01);
+    );
+  ) : t==37 ? (
+    m=d; c=pf_lfo_cosine(b[2]); s=pf_lfo_sine(b[2],0);
+    left=pf_shift_hz(b+8,l,c,s);
+    right=pf_shift_hz(b+25,r,c,s);
+    b[2]=pf_lfo_tick(b[2],pf_lfo_step(a));
+  ) : t==39 || t==40 ? (
+    // Quantize length on capture, never scrub a held buffer.
+    period=t==39 ? srate*60/max(1,tempo)*a : pf_time_ms(a);
+    fade=max(1,floor(min(0.003*srate,period*0.08)));
+    period=max(8,min(n-2-fade,floor(period+0.5)));
+    d>=50 && !b[4] && age>=period+fade ? (
+      b[4]=period+fade; b[5]=fade; b[2]=0;
+    );
+    b[4] ? (
+      hold=1; span=b[4]; fade=b[5];
+      t==39 ? (
+        idx=b[2];
+        left=pf_repeat_read(base,pos,age,span,idx,fade);
+        right=pf_repeat_read(base+n,pos,age,span,idx,fade);
+        b[2]=idx+1>=span ? fade : idx+1;
+      ) : (
+        // Two staggered grains repeatedly traverse the same frozen region.
+        this.pf_heads(base,pos,age,b[2],1-span,span,span);
+        b[2]=pf_lfo_tick(b[2],pf_semitones(h)/(span-1));
+      );
+      b[3]=min(1,max(0,b[3]+(d>=50 ? 1 : -1)/(0.003*srate)));
+      !b[3] ? (b[4]=0; hold=0; age=0;);
+    );
+    m*=b[3];
+  ) : (
+    // Live grains: latch pitch, and lookback for each head.
+    phase=b[2]; k=0;
+    loop(2,
+      head=b+8+4*k;
+      w=phase+0.5*k; w-=floor(w);
+      !head[0] || w<head[1] ? (
+        head[0]=1; head[2]=1-pf_semitones(d);
+        head[3]=pf_time_ms(h+pf_scatter(b+6,j));
+        head[3]=max(head[3],2-min(0,head[2])*pf_time_ms(a));
+        head[3]=min(head[3],n-2-max(0,head[2])*pf_time_ms(a));
+      );
+      head[1]=w;
+      left+=pf_hann(w)*pf_time_read(base,pos,age,head[3]);
+      right+=pf_hann(w)*pf_time_read(base+n,pos,age,head[3]);
+      head[3]+=head[2]; k+=1;
+    );
+    b[2]=pf_lfo_tick(phase,1/pf_time_ms(a));
+  );
+  !hold && t!=37 ? (
+    base[pos]=l+fb*left; base[n+pos]=r+fb*right;
+    b[0]=pf_advance(pos,n); b[1]=min(n,age+1);
+  );
+  left=pf_fade(l,left,m*0.01); right=pf_fade(r,right,m*0.01);
+);
