@@ -13,7 +13,7 @@ if '--clean' in sys.argv:
 with probe.open('x') as f:
     f.write(header+'''
 slider1:0<0,100,0.01>Sugar
-slider2:0<0,100,0.01>Souffle
+slider2:0<0,100,0.01>Yeast
 @init
 lo1=lo2=100;
 hi1=hi2=peak=0;
@@ -29,11 +29,11 @@ gfx_set(1,1,1);
 gfx_x=30; gfx_y=50;
 gfx_printf("Sugar      %.2f .. %.2f     now %.2f",lo1,hi1,slider1);
 gfx_x=30; gfx_y=100;
-gfx_printf("Souffle    %.2f .. %.2f     now %.2f",lo2,hi2,slider2);
+gfx_printf("Yeast    %.2f .. %.2f     now %.2f",lo2,hi2,slider2);
 gfx_x=30; gfx_y=150;
 gfx_printf("Audio peak %.5f",peak);
 ''')
-project=(root/'Examples/Wafer.RPP').read_text().replace('Wafer / Position + Whisk / Blend','Source links QA')
+project=(root/'Examples/Wafer.RPP').read_text().replace('Wafer / Position + Milk / Blend','Source links QA')
 chain='''      SHOW 3
       LASTSEL 2
       BYPASS 0 0 0
@@ -42,7 +42,7 @@ chain='''      SHOW 3
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/souffle.jsfx" ""
+      <JS "petit-fours/yeast.jsfx" ""
         -
       >
       WAK 0 0

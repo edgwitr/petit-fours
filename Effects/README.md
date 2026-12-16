@@ -17,7 +17,7 @@
 | osc → generator | 発振器間の位相変調、リング変調、FM、Sync、ステレオ加算（pf_audio_mix の出力領域は 14 セル）。Charlotte Pollen で使用 |
 | env / lfo | ADSR と周期変調。各ボイスのエンベロープと共通の位相を分ける |
 | wavetable | pf_table_build(base) で 8208 セルに 4 波形 × 4 帯域を生成。pf_table_tick(state,base,step,pos) でボイスごとの位相を進めて補間する |
-| generator / wavetable → layer | Dust、Marble の共通発音処理。ボイスの 6〜7 番を発振位相またはノイズのフィルター状態に使用 |
+| generator / wavetable → layer | Flour、Cinnamon の共通発音処理。ボイスの 6〜7 番を発振位相またはノイズのフィルター状態に使用 |
 | math → voice → midi | 1 音源につき 1 プール。下記のメモリ配置を共用する |
 | env / lfo / pattern → rack | C〜H の固定 ID、周期計算、位相、関連接続の解除。使用中の LFO だけを毎サンプル進める |
 | mod / matrix | 個別の深さの平滑化と、複数ルートの加算。matrix は順に変調元番号、変調先番号、深さ (%) を読む |
@@ -79,14 +79,14 @@ MIDI はそのまま次段へ渡す。追加バッファは @init で pf_midi_in
 確保時に内容は消去しない。Charlotte は @init より先に @serialize が呼ばれても復元できるよう、
 最初の 812 セルを音色専用にし、その先頭を pf_midi_end() で求める。
 
-Dust、Marble は pf_layer_sample の第 1 引数でノイズ (1)、テーブル (2) を選ぶ。
+Flour、Cinnamon は pf_layer_sample の第 1 引数でノイズ (1)、テーブル (2) を選ぶ。
 ui_layer_controls(y,a,d,s,r,db) は slider3〜7 のノブを描画する。各初期値は slider 宣言に合わせる。
 
 ### 発振器とエンベロープ
 
 - `pf_osc_tick(buf,kind,step)` は 1 セルの位相から現在のサンプルを返し、位相を進める。step は 1 サンプル当たりの周期数。波形は 1〜4 が正弦、三角、鋸歯、矩形。位相を進めずに読む場合は `pf_wave` を使う。
 - `pf_env_tick` は ADSR の段階とレベルを更新する。Gate と再トリガーが必要なら `pf_adsr_gate` に独立した 3 セル（段階、レベル、トリガー ID）を渡す。新しい声を無音から始めるかは呼び出し側が決める。
-- どちらも MIDI、ボイス確保、出力先を持たない。Patisserie はボイス別に処理する。単体の Sugar は pf_osc_tick、Souffle は pf_env_tick を呼び、REAPER への Out はブロック末に更新する。Souffle が各声の最大値を取るのは単体版だけ。
+- どちらも MIDI、ボイス確保、出力先を持たない。Patisserie はボイス別に処理する。単体の Sugar は pf_osc_tick、Yeast は pf_env_tick を呼び、REAPER への Out はブロック末に更新する。Yeast が各声の最大値を取るのは単体版だけ。
 
 ## ステレオ残響
 
@@ -234,9 +234,9 @@ Meringue の K 特性と 4 倍補間は [ITU-R BS.1770-5](https://www.itu.int/re
 
 ## Patisserie
 
-[patisserie-patch.jsfx-inc](patisserie-patch.jsfx-inc) がオブジェクトの追加・削除、接続候補と保存形式を管理する。ID 1〜12 は共通枠、13 は Mixer、14 は MIDI Gate、15 は Output。0 は未接続。表示順と実行順は別に管理する。
+[patisserie-patch.jsfx-inc](patisserie-patch.jsfx-inc) がオブジェクトの追加・削除、接続候補と保存形式を管理する。ID 1〜12 は共通枠、13 は Bowl、14 は MIDI Gate、15 は Plate。0 は未接続。表示順と実行順は別に管理する。
 
-保存領域は pf_midi_end() から 158 セル。先頭は版番号、Output の入力元、表示順 12 件。続く 12 件のレコードは各 12 セルで、種類、入力元 2 件、Mixer 送信、Level、種類別設定 7 件を持つ。@serialize では数値範囲と ID の一意性を検査する。ボイス状態は保存しない。旧スライダーの移行は行わない。
+保存領域は pf_midi_end() から 158 セル。先頭は版番号、Plate の入力元、表示順 12 件。続く 12 件のレコードは各 12 セルで、種類、入力元 2 件、Bowl 送信、Level、種類別設定 7 件を持つ。@serialize では数値範囲と ID の一意性を検査する。ボイス状態は保存しない。旧スライダーの移行は行わない。
 
 リポジトリ直下で `python3 tests/patisserie_gui.py` を実行し、表示された一時 RPP を REAPER で開く。GUI の入力とメニュー選択を模擬して DSP を検査する。正常なら QA 64/64。タブを閉じて `python3 tests/patisserie_gui.py --clean` でテスト用 JSFX を削除する。`python3 tests/patisserie.py --demo` はデモのパッチだけを更新する。
 
@@ -246,16 +246,16 @@ Meringue の K 特性と 4 倍補間は [ITU-R BS.1770-5](https://www.itu.int/re
 
 | 信号 | ビット | 出力の例 | 受け取る端子の例 |
 | --- | --- | --- | --- |
-| Audio | 1 | 発振器、Mixer、VCA | Mixer、VCA の音声入力、Output |
+| Audio | 1 | 発振器、Bowl、VCA | Bowl、VCA の音声入力、Plate |
 | CV | 2 | 発振器、ADSR | 発振器の音程、VCA の制御入力 |
 | Gate | 4 | MIDI Gate | ADSR、VCA の制御入力 |
 
 発振器は 3、VCA の制御入力は 6 のように複数の種別を許せる。各ノードの出力値は 1 つ。接続時は種別の共通部分を調べ、自己接続、入力の重複、範囲外の ID を拒否する。
 全接続を登録してから `pf_patch_compile` で上流からの最長距離を求める。ノード数と同じ回数だけ走査しても距離が伸びる場合は循環なので採用しない。接続に失敗した場合も呼び出し側で候補全体を無効にする。
 
-入力 24、Mixer 送信 12、Output 入力 1 の計 37 端子。候補の検査用と音声処理用に別々の表を持つ。ブロック先頭で接続と種類の変更を検出し、依存順に実行リストを作り直す。同順位は ID 順。ノブの調整や並べ替えでは再構築しない。無効な配線では音声を止める。
+入力 24、Bowl 送信 12、Plate 入力 1 の計 37 端子。候補の検査用と音声処理用に別々の表を持つ。ブロック先頭で接続と種類の変更を検出し、依存順に実行リストを作り直す。同順位は ID 順。ノブの調整や並べ替えでは再構築しない。無効な配線では音声を止める。
 
-8 声と試聴用 1 声に各 12 × 3 セルを確保する。Sugar は位相、Souffle は段階・値・トリガー ID を持つ。追加・削除時に対象 ID の状態を初期化する。Sugar の出力を直接聴く場合は平滑化した MIDI Gate を掛ける。Mixer から Ribbon に送るときは Gate を掛ける前のミックスを使い、Souffle の Release が残るようにする。
+8 声と試聴用 1 声に各 12 × 3 セルを確保する。Sugar は位相、Yeast は段階・値・トリガー ID を持つ。追加・削除時に対象 ID の状態を初期化する。Sugar の出力を直接聴く場合は平滑化した MIDI Gate を掛ける。Bowl から Salt に送るときは Gate を掛ける前のミックスを使い、Yeast の Release が残るようにする。
 
 ### Biscuit の拡張候補
 

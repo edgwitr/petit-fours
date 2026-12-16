@@ -160,7 +160,7 @@ wafer=line('0/48/6/93 7/55/1/64 10/62/4/75','0/63/3/84 5/58/6/72 13/55/2/56',
 prism=line('0/60/2/93 3/67/1/63 5/70/3/82 9/74/1/67 11/75/4/98',
            '1/74/2/78 4/70/2/69 7/67/3/86 12/62/2/60',swing=38)
 praline=line('0/60/2/101 3/67/1/69 5/71/2/88 8/76/3/97 12/74/1/65 14/67/1/73',swing=28)
-marble=part([[(0,29,(43,50,58,65),73)],[],[(0,29,(39,50,55,62),69)],[]],
+cinnamon=part([[(0,29,(43,50,58,65),73)],[],[(0,29,(39,50,55,62),69)],[]],
             roll=48,wheel=[(0,16,127,32),(32,48,127,64)])
 # Four held notes acquire vibrato after the pickup.
 expression=line('0/60/2/69 3/64/11/90','0/67/2/76 3/69/10/98 14/67/1/58',
@@ -259,8 +259,8 @@ scores={'Patisserie':[pastry,beats([[0,6,9],[0,5,10],[0,6,9,14],[0,6,11]],27,'li
         'Soundcheck':[beats([[0,6,9,14],[0,3,8,10],[0,6,11,14],[0,7,9,11]],26,'break')],
         'CafeCreme':[cafe_keys,cafe_low,cafe_drums],'SugarRush':[rush_lead,rush_bass,rush_beat],'HoneyTwist':[honey_twist,reel_cream,honey_beat],'SugarDip' :[dip_key,dip_pad,dip_beat],'PralineSundae' :[sundae,sundae_beat],'Unfold':[unfold],'CandyRush':candy*2,'MintSorbet':sorbet,'MintGarden':mint,'Sprout':sprout,
         'Mousse':mousse,'Tide':tide,'SproutSprig':[sprig]*2,'CharlotteGarden':garden,
-        'Assort':[assort],'Coulis':[coulis],'Bloom':[bloom],'Lilac':[lilac],'Wafer':[wafer],'SugarSouffle':[wafer],
-        'Prism':[prism]*2,'Praline':[praline]*4,'Marble':[marble],
+        'Assort':[assort],'Coulis':[coulis],'Bloom':[bloom],'Lilac':[lilac],'Wafer':[wafer],'SugarYeast':[wafer],
+        'Prism':[prism]*2,'Praline':[praline]*4,'Cinnamon':[cinnamon],
         'CharlotteExpression':[expression],'CharlotteRack':[rack],'CharlotteOrchard':[orchard],
         'CharlottePetals':[petals],'CharlotteMosaic':[mosaic],'CharlottePollen':[pollen],
         'CharlotteParfait':parfait}

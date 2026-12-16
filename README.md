@@ -27,24 +27,24 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全7
 
 ## Patisserie
 
-新規挿入時は Mixer と Output が直結している。中央の **+ Sugar / OSC** を押し、右の Mixer で **Connect**、下の **Test A3** で最初の音を鳴らそう。Tune が 0 st なら 220 Hz。MIDI では 8 音まで弾ける。
+新規挿入時は Bowl と Plate が直結している。中央の **+ Sugar / OSC** を押し、右の Bowl で **Connect**、下の **Test A3** で最初の音を鳴らそう。Tune が 0 st なら 220 Hz。MIDI では 8 音まで弾ける。
 
-- **Objects** の + Add で Sugar（発振器）、Souffle（ADSR）、Ribbon（VCA）を合計 12 個まで自由に組み合わせる。7 個目から下のボタンでページを切り替える。文字 A〜L は部品の ID。Up / Down で並べ替えても音と配線は変わらない。
+- **Objects** の + Add で Sugar（発振器）、Yeast（ADSR）、Salt（VCA）を合計 12 個まで自由に組み合わせる。7 個目から下のボタンでページを切り替える。文字 A〜L は部品の ID。Up / Down で並べ替えても音と配線は変わらない。
 - **Parameters** は選択した部品の設定。ノブは Shift で微調整、ダブルクリックまたは右クリックで初期値に戻す。
 - **I/O** の入力名を押すと接続元を選べる。Off で切断する。送り手の **Route to...** からも複数の宛先に接続できる。チェック付きの項目を選び直すと切断、replace はその端子の接続元を置換する。循環する候補は表示されない。
-- **Mixer** で各部品の送信を切り替える。部品側の Connect / Disconnect も同じ操作。Output の Audio には Mixer、Sugar、Ribbon のいずれかを選べる。Remove で部品を削除すると、その部品に関わる接続だけが消える。
+- **Bowl** で各部品の送信を切り替える。部品側の Connect / Disconnect も同じ操作。Plate の Audio には Bowl、Sugar、Salt のいずれかを選べる。Remove で部品を削除すると、その部品に関わる接続だけが消える。
 
 ### ひとつの音を ADSR で鳴らす
 
-1. Sugar A を追加する。すでに Mixer に直結していたら Disconnect で外す。
-2. Souffle B と Ribbon C を追加する。Souffle の Gate は最初から MIDI Gate につながっている。
-3. Ribbon C の Audio に Sugar A、Control に Souffle B を選び、Mixer を Connect。Test A3 を押し、Souffle B の Release を延ばして聴き比べる。
+1. Sugar A を追加する。すでに Bowl に直結していたら Disconnect で外す。
+2. Yeast B と Salt C を追加する。Yeast の Gate は最初から MIDI Gate につながっている。
+3. Salt C の Audio に Sugar A、Control に Yeast B を選び、Bowl を Connect。Test A3 を押し、Yeast B の Release を延ばして聴き比べる。
 
-[Patisserie.RPP](Examples/Patisserie.RPP) はこの組を 2 つ重ねた例。Ribbon C は余韻のある三角波、Ribbon F は 1 オクターブ上の短い正弦波を Mixer に送る。Mixer で C と F を交互に外すとそれぞれを聴ける。2 ページ目の Sugar G は 5 Hz で A を ±0.5 半音揺らす。
+[Patisserie.RPP](Examples/Patisserie.RPP) はこの組を 2 つ重ねた例。Salt C は余韻のある三角波、Salt F は 1 オクターブ上の短い正弦波を Bowl に送る。Bowl で C と F を交互に外すとそれぞれを聴ける。2 ページ目の Sugar G は 5 Hz で A を ±0.5 半音揺らす。
 
-Sugar は Note（鍵盤追従）、Free（Hz 指定）、Sync（1 周の拍数）を選べる。20 Hz 未満の Free / Sync は変調専用。Pitch と Contour は別々の変調入力で、Sugar または Souffle を選び、中央の同名ノブで深さを半音単位で指定する。Contour の初期値は 0 st。
+Sugar は Note（鍵盤追従）、Free（Hz 指定）、Sync（1 周の拍数）を選べる。20 Hz 未満の Free / Sync は変調専用。Pitch と Contour は別々の変調入力で、Sugar または Yeast を選び、中央の同名ノブで深さを半音単位で指定する。Contour の初期値は 0 st。
 
-部品と配線はプロジェクトに保存する。旧固定枠のパッチは自動変換されない。外部スライダーは Output と Theme のみ。[次の部品](ROADMAP.md)
+部品と配線はプロジェクトに保存する。旧固定枠のパッチは自動変換されない。外部スライダーは Plate と Theme のみ。[次の部品](ROADMAP.md)
 
 ## デモを聴く
 
@@ -183,7 +183,7 @@ Macro 2 を上げるとフィルターの原音が混ざる。Ripple の Depth �
 Factory presets で Carousel（A の後で B と C を並列処理）、Sugar Glass（リング変調）、Empty rack も選べる。
 プリセットを切り替えても外部のノブと配色は維持する。
 
-- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Bonbon、Turntable、Pinch、Coulis、Ribbon、Crumb、Press、Twist、Spatula、Popcorn、Mousse、Caramel、Shell、Crown、Shard、Flan、Jelly、Honeycomb、Palmier、Cassata、Toffee、Strudel、Nougat、Quince、Sherbet、Brittle、Domino、Fondant、Taffy、Madeleine、Millefeuille、Tatin、Macaron、Fizz、Opera、Pralinette、Gelato、Confetti、Chime、Eclair、Roulade、Brioche、Chantilly、Ganache、Skim、Decaf、Clarify の 50 種。同じ種類も複数挿せる。
+- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Bonbon、Turntable、Pinch、Coulis、Salt、Crumb、Press、Twist、Spatula、Popcorn、Mousse、Caramel、Shell、Crown、Shard、Flan、Jelly、Honeycomb、Palmier、Cassata、Toffee、Strudel、Nougat、Quince、Sherbet、Brittle、Domino、Fondant、Taffy、Madeleine、Millefeuille、Tatin、Macaron、Fizz、Opera、Pralinette、Gelato、Confetti、Chime、Eclair、Roulade、Brioche、Chantilly、Ganache、Skim、Decaf、Clarify の 50 種。同じ種類も複数挿せる。
 - 行を選ぶと左下で調整できる。左下の FX 名で置き換え、On でバイパス、**Edit** で上下移動、別レーンの末尾への移動、削除。移動時は変調設定も保持する。
 - A〜D の 4 レーンは左から右へ、各レーン内は上から下へ進む。上部の境界ボタンをクリックすると、その左右が **Serial**（直列）と **Parallel**（並列）で切り替わる。左下の SIGNAL FLOW で全体を確認できる。
 - 並列で結んだレーンは同じ入力を受け、次の直列レーンの手前で合流する。たとえば B+C と C+D を選ぶと A の出力が B、C、D に分かれる。空のレーンは原音を通す。
@@ -194,8 +194,8 @@ Factory presets で Carousel（A の後で B と C を並列処理）、Sugar Gl
 
 ## 変調を試す
 
-[Wafer.RPP](Examples/Wafer.RPP) では Wafer が 2 拍を 8 ステップに分けて Marble の Position を動かす。
-Whisk は Fold の Blend を周期的に動かし、Caramel を通した音と原音を行き来する。
+[Wafer.RPP](Examples/Wafer.RPP) では Wafer が 2 拍を 8 ステップに分けて Cinnamon の Position を動かす。
+Milk は Fold の Blend を周期的に動かし、Caramel を通した音と原音を行き来する。
 [Studio の手順](Actions/README.md#単体の変調元) から同じ接続を作れる。
 
 ## Bloom を弾く
@@ -250,22 +250,22 @@ Stop または最長 4 秒（上限 768000 サンプル）で録音が終わる�
 録音中は原音を通し、終了後は新しい MIDI ノートで録音を鳴らす。
 録音はモノラルで REAPER プロジェクトに保存する。Factory はノブだけを変更する。
 
-## Marble で波形を動かす
+## Cinnamon で波形を動かす
 
-[Marble](Examples/Marble.RPP) を再生すると、2 つの和音を伸ばしながら MIDI CC1 が波形を往復させる。
+[Cinnamon](Examples/Cinnamon.RPP) を再生すると、2 つの和音を伸ばしながら MIDI CC1 が波形を往復させる。
 Position は Sine → Reed → Hollow → Glass を連続的に補間する。モジュレーションホイールを上げると
 Position の設定値から 100% に向かう。全域を試すには Position を 0% にして弾く。
 
-## Whisk で Marble の音色を動かす
+## Milk で Cinnamon の音色を動かす
 
-[Praline](Examples/Praline.RPP) は 100 BPM の 4 小節。最初の小節は Marble 単体、次は Whisk の Out で Marble の Position を動かす。最後の 2 小節では Dust が打鍵に短いノイズを重ねる。3 トラック目で Dust をバイパスして聴き比べられる。
+[Praline](Examples/Praline.RPP) は 100 BPM の 4 小節。最初の小節は Cinnamon 単体、次は Milk の Out で Cinnamon の Position を動かす。最後の 2 小節では Flour が打鍵に短いノイズを重ねる。3 トラック目で Flour をバイパスして聴き比べられる。
 
-## Sugar と Souffle を変調に使う
+## Sugar と Yeast を変調に使う
 
-[SugarSouffle.RPP](Examples/SugarSouffle.RPP) では Sugar の三角波が Marble の Position を動かし、MIDI で起動した Souffle が Fold の Blend を動かす。各変調元の Out は同じトラックの後段 FX から REAPER の Parameter Modulation/MIDI Link で選べる。Studio なら [Mod links](Actions/README.md#mod-links) を使う。
+[SugarYeast.RPP](Examples/SugarYeast.RPP) では Sugar の三角波が Cinnamon の Position を動かし、MIDI で起動した Yeast が Fold の Blend を動かす。各変調元の Out は同じトラックの後段 FX から REAPER の Parameter Modulation/MIDI Link で選べる。Studio なら [Mod links](Actions/README.md#mod-links) を使う。
 
 - Sugar（Y）は鍵盤や ADSR を持たない発振器。初期状態の Ctrl は入力音をそのまま通す。+ Audio を選び 20 Hz 以上にすると同じ波を左右に加算する。Level は音声だけに効く。A3 Tone は 220 Hz の連続音。旧 MIDI 音源版の設定とは互換性がない。
-- Souffle（H）は各 MIDI ノートの ADSR を計算し、最大値を Out に送る。ノートごとに変調先を分けるなら Patisserie の Souffle を使う。
+- Yeast（H）は各 MIDI ノートの ADSR を計算し、最大値を Out に送る。ノートごとに変調先を分けるなら Patisserie の Yeast を使う。
 - 単体版の Out は 0〜100% で、オーディオブロックごとに更新する。速い変調には Patisserie の内部配線を使う。
 
 ## トラックから Mint と Bloom を操作する
@@ -522,7 +522,7 @@ Assort と Charlotte の FX ページでは左下の Factory presets から Peac
 | Biscuit | Arcade, Neon Room, Deep Pocket, Night Drive |
 | Bloom | Viola, Rose, Pansy, Borage, Lilac, Hibiscus, Jasmine, Unfold, Glass Current |
 | Sugar | Ramp, Pulse, A3 Tone |
-| Souffle | Puff, Rise |
+| Yeast | Puff, Rise |
 | Syrup | Snap, Silk |
 | Peel | Double, Swell |
 | Slice | Low, Skip |
@@ -530,15 +530,15 @@ Assort と Charlotte の FX ページでは左下の Factory presets から Peac
 | Sprinkle | Scatter, Sample |
 | Wafer | Ramp, Gate |
 | Icing | Ramp, Gate |
-| Recipe | Sum, Average |
-| Ribbon | Silence, Half |
+| Ratio | Sum, Average |
+| Salt | Silence, Half |
 | Flake | Dry, Light |
 | Batter | Dry, Parallel |
 | Fold | Center, Branch B |
-| Marble | Opal, Porcelain, Obsidian |
+| Cinnamon | Opal, Porcelain, Obsidian |
 | Sugar | Marzipan, Toffee, Crystal |
-| Dust | Brush, Fizz, Mist |
-| Whisk | Breath, Tide, Chop |
+| Flour | Brush, Fizz, Mist |
+| Milk | Breath, Tide, Chop |
 | Bonbon | Pulse, Copper, Glass |
 | Glaze | Mist, Lagoon |
 | Press | Glue, Snap, Parallel, Duck |
@@ -593,7 +593,7 @@ Assort と Charlotte の FX ページでは左下の Factory presets から Peac
 | Pinch | Soft Trim, Half Level, Headroom, Quiet Check |
 | Spatula | Mono Check, Side Check, Wide Glass, Narrow Bass, Swap LR |
 
-## Whisk
+## Milk
 
 Studio の V で追加する独立 LFO。音声はそのまま通し、Out をブロックごとに 0〜100% で更新する。
 Free は Rate（Hz）、Sync は Cycle（拍数）で周期を決める。再生中の Sync は曲の拍位置に追従する。

@@ -1,7 +1,7 @@
 <REAPER_PROJECT 0.1 "7.35" 0
   TEMPO 100 4 4
   <TRACK
-    NAME "Wafer / Position + Whisk / Blend"
+    NAME "Wafer / Position + Milk / Blend"
     NCHAN 4
     VOLPAN 0.7 0 -1 -1 1
     MAINSEND 1 0
@@ -15,7 +15,7 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/marble.jsfx" ""
+      <JS "petit-fours/cinnamon.jsfx" ""
         0 0 5 80 95 180 -18 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       <PROGRAMENV 0 0
@@ -34,7 +34,7 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/whisk.jsfx" ""
+      <JS "petit-fours/milk.jsfx" ""
         - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0

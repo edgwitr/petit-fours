@@ -274,19 +274,19 @@ choice=6; tick("u")
 assert(storage.rack2:match("1Out"))
 choice=2; tick("u")
 assert(#chain==4 and links["3.param.0.plink.effect"]=="2" and links["3.param.0.plink.param"]=="5")
-print("Whisk first link and recall OK")
+print("Milk first link and recall OK")
 
 chain,links={},{}
 tick("o"); tick("i")
-assert(chain[1].name=="JS: petit-fours/marble.jsfx")
-assert(chain[2].name=="JS: petit-fours/dust.jsfx")
+assert(chain[1].name=="JS: petit-fours/cinnamon.jsfx")
+assert(chain[2].name=="JS: petit-fours/flour.jsfx")
 print("Generator stacking OK")
 chain,links={},{}
 tick("v"); tick("o")
-assert(opened=="JS: petit-fours/marble.jsfx")
+assert(opened=="JS: petit-fours/cinnamon.jsfx")
 tick("l"); tick("a"); tick("l")
 assert(links["1.param.0.plink.param"]=="5")
-print("Whisk to Marble OK")
+print("Milk to Cinnamon OK")
 
 local channels=2
 reaper.GetMediaTrackInfo_Value=function(_,key) return key=="I_NCHAN" and channels or 1 end
@@ -294,7 +294,7 @@ reaper.SetMediaTrackInfo_Value=function(_,key,n) assert(key=="I_NCHAN"); channel
 chain,links={},{}
 tick("v"); tick("p"); assert(channels==4)
 channels=8; tick("e"); tick("x"); tick("a"); assert(channels==8)
-assert(chain[5].name=="JS: petit-fours/ribbon.jsfx")
+assert(chain[5].name=="JS: petit-fours/salt.jsfx")
 print("Parallel routing channels OK")
 for _,item in ipairs({{"y",5},{"h",5},{"q",10},{"=",34}}) do
   chain,links={},{}

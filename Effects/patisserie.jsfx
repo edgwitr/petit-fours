@@ -1,7 +1,7 @@
 desc:Petit Fours - Patisserie
 // Studio 3 J instrument | Modular synth
 tags: instrument modular synth
-slider1:-18<-60,-9,0.1>-Output (dB)
+slider1:-18<-60,-9,0.1>-Plate (dB)
 slider2:0<0,1,1{Chocolat,Whipped Cream}>-Theme
 import math.jsfx-inc
 import lfo.jsfx-inc
@@ -177,13 +177,14 @@ spl0=spl1=pastry_tick();
 function object_name(id,str) local(k) (
   k=pastry_kind(model,id);
   id==0 ? strcpy(str,"Off") :
-  id>12 ? strcpy(str,id==13 ? "Mixer" : id==14 ? "MIDI Gate" : "Output") :
-  sprintf(str,"%s %c",k==1 ? "Sugar" : k==2 ? "Souffle" : "Ribbon",64+id);
+  id>12 ? strcpy(str,id==13 ? "Bowl" : id==14 ? "MIDI Gate" : "Plate") :
+  sprintf(str,"%s %c",k==1 ? "Sugar" : k==2 ? "Yeast" : "Salt",64+id);
   str;
 );
 function object_label(id,str) local(k) (
   object_name(id,str); k=pastry_kind(model,id);
   id<=12 ? strcat(str,k==1 ? " / OSC" : k==2 ? " / ADSR" : " / VCA");
+  id==13 ? strcat(str," / Mixer") : id==15 ? strcat(str," / Output");
   str;
 );
 function meter(x,y,w,v) (
@@ -205,8 +206,8 @@ function object_list() local(n,i,id,pos) (
   pos=-1;
   adding ? (
     ui_button(30,109,194,38,"+ Sugar / OSC",0) ? object_add(1);
-    ui_button(30,154,194,38,"+ Souffle / ADSR",0) ? object_add(2);
-    ui_button(30,199,194,38,"+ Ribbon / VCA",0) ? object_add(3);
+    ui_button(30,154,194,38,"+ Yeast / ADSR",0) ? object_add(2);
+    ui_button(30,199,194,38,"+ Salt / VCA",0) ? object_add(3);
   ) : (
     i=0; loop(n,
       id=model[2+i];
@@ -221,8 +222,8 @@ function object_list() local(n,i,id,pos) (
       ui_button(129,303,95,24,"7 - 12",page) ? (page=1; selected=model[8]; pos=6;);
     );
   );
-  ui_button(30,334,194,32,"Mixer",selected==13) ? (selected=13; adding=0;);
-  ui_button(30,371,194,32,"Output",selected==15) ? (selected=15; adding=0;);
+  ui_button(30,334,194,32,"Bowl / Mixer",selected==13) ? (selected=13; adding=0;);
+  ui_button(30,371,194,32,"Plate / Output",selected==15) ? (selected=15; adding=0;);
   pos>=0 && !adding ? (
     ui_button(30,433,46,34,"Up",0) ? (pastry_move(pos,-1); page=floor(max(0,pos-1)/6););
     ui_button(80,433,56,34,"Down",0) ? (pastry_move(pos,1); page=floor(min(n-1,pos+1)/6););
@@ -268,7 +269,7 @@ function input_port(dst,p,y,label) local(src,r) (
 function outputs(id) local(i,p,k,r,n,linked,src,mask,show) (
   r=pastry_row(model,id);
   id<=12 && r[0]!=2 ? (
-    ui_ink(); ui_text(700,330,"Mixer",1,0);
+    ui_ink(); ui_text(700,330,"Bowl",1,0);
     r[3] || pastry_try(13,id,id,0) ? (
       ui_button(792,314,150,32,r[3] ? "Disconnect" : "Connect",!r[3]) ?
         pastry_try(13,id,r[3] ? 0 : id,1);
@@ -362,8 +363,8 @@ function mixer_view() local(n,i,id,r,x,y) (
   meter(700,227,242,meters[13]);
 );
 strcpy(#ui_hint,!patch_ok ? "Invalid patch. Check connections." :
-  !model[2] ? "Add Sugar, connect it to Mixer, then tap Test A3." :
-  !model[1] ? "Select Output and choose an audio input." :
+  !model[2] ? "Add Sugar, connect it to Bowl, then tap Test A3." :
+  !model[1] ? "Select Plate and choose an audio input." :
   "Select a source in I/O or use Route to... for multiple destinations.");
 ui_begin(974,540,"PATISSERIE","MODULAR SYNTH",1,0.61,0.68,0.65,0.16,0.27,2);
 ui_panel(16,58,222,430); ui_panel(250,58,418,430); ui_panel(680,58,278,430);

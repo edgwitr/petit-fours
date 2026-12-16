@@ -19,7 +19,7 @@ layout=[
     ('Turntable', 'Pan', ['rate', 1, 'mix', 2, 3, 4]),
     ('Pinch', 'Trim', [1, None, 'mix']),
     ('Coulis', 'EQ', [1, 2, 3]),
-    ('Ribbon', 'VCA', [1]),
+    ('Salt', 'VCA', [1]),
     ('Crumb', 'Crusher', [1, 2, 3]),
     ('Press', 'Compressor', [1, 2, 6, 3, 4, 5]),
     ('Twist', 'Phaser', [1, 2, 4, 3]),

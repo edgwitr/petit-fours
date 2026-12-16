@@ -1,4 +1,4 @@
-desc:Petit Fours - Souffle
+desc:Petit Fours - Yeast
 // Studio 25 h source +Out | MIDI ADSR
 tags: modulation
 slider1:80<1,5000,1:log>-Attack
@@ -38,7 +38,7 @@ remaining-=1;
 remaining==0 ? (slider6=100*value; sliderchange(32););
 
 @gfx 520 230
-ui_begin(520,230,"SOUFFLE","MIDI ADSR",0.96,0.70,0.53,0.56,0.23,0.09,5);
+ui_begin(520,230,"YEAST","MIDI ADSR",0.96,0.70,0.53,0.56,0.23,0.09,5);
 ui_bank();
 ui_entry("Init"); ui_param(80); ui_param(320); ui_param(40); ui_param(400); ui_end_entry();
 ui_entry("Puff"); ui_param(4); ui_param(180); ui_param(0); ui_param(140); ui_end_entry();

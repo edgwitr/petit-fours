@@ -1,7 +1,7 @@
 <REAPER_PROJECT 0.1 "7.35" 0
   TEMPO 100 4 4
   <TRACK
-    NAME "Marble / Wheel"
+    NAME "Cinnamon / Wheel"
     VOLPAN 0.7 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
@@ -9,7 +9,7 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/marble.jsfx" ""
+      <JS "petit-fours/cinnamon.jsfx" ""
         9 0 370 620 78 920 -22 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0

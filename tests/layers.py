@@ -11,7 +11,7 @@ def fx(kind, preset):
     controls = re.findall(r'^slider\d+:([^<]+)<([^,]+),([^,]+),',code,re.M)
     for name,body in bank.items():
         values = re.findall(r'ui_param\((.*?)\)',body)+['0']
-        if kind=='whisk': values+=['50']
+        if kind=='milk': values+=['50']
         assert len(values)==len(controls)
         for v,(default,lo,hi) in zip(values,controls):
             assert float(lo)<=float(v)<=float(hi)
@@ -25,15 +25,15 @@ def fx(kind, preset):
 '''
 
 song='<REAPER_PROJECT 0.1 "7.35" 0\n  TEMPO 100 4 4\n'
-# Whisk Out (parameter 5) moves Marble Position. No continuous test tone.
-marble=fx('marble','Init')
-moving=fx('whisk','Tide')+marble.replace('      WAK', '''      <PROGRAMENV 0 0
+# Milk Out (parameter 5) moves Cinnamon Position. No continuous test tone.
+cinnamon=fx('cinnamon','Init')
+moving=fx('milk','Tide')+cinnamon.replace('      WAK', '''      <PROGRAMENV 0 0
         PARAMBASE 0
         PLINK 1 0:-1 5 0
       >
       WAK''')
-for i,parts in enumerate([marble,moving,moving+fx('dust','Init')]):
-    title=['Marble','Whisk to Marble','Whisk to Marble + Dust'][i]
+for i,parts in enumerate([cinnamon,moving,moving+fx('flour','Init')]):
+    title=['Cinnamon','Milk to Cinnamon','Milk to Cinnamon + Flour'][i]
     song+=f'''  <TRACK
     NAME "Praline / {title}"
     VOLPAN 0.7 0 -1 -1 1
@@ -63,14 +63,14 @@ print('Praline and layer banks OK')
 
 # Sweep each of two sustained chords from Opal to the final frame and back.
 glass = song.split('  <TRACK')[0]+'''  <TRACK
-    NAME "Marble / Wheel"
+    NAME "Cinnamon / Wheel"
     VOLPAN 0.7 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
       SHOW 1
       LASTSEL 0
       DOCKED 0
-'''+fx('marble','Opal')+'''    >
+'''+fx('cinnamon','Opal')+'''    >
     <ITEM
       POSITION 0
       LENGTH 9.6
@@ -78,14 +78,14 @@ glass = song.split('  <TRACK')[0]+'''  <TRACK
       <SOURCE MIDI
         HASDATA 1 960 QN
 '''
-glass+=scores.marble
+glass+=scores.cinnamon
 glass+='      >\n    >\n  >\n>\n'
-glass_demo=root/'Examples/Marble.RPP'
+glass_demo=root/'Examples/Cinnamon.RPP'
 if '--demo' in sys.argv: glass_demo.write_text(glass)
 assert glass_demo.read_text()==glass
-print('Marble wheel sweep OK')
+print('Cinnamon wheel sweep OK')
 
-for source,name in enumerate(('dust','marble'),1):
+for source,name in enumerate(('flour','cinnamon'),1):
     code=(Path(__file__).resolve().parents[1]/'Effects'/f'{name}.jsfx').read_text()
     defaults=re.findall(r'^slider[3-7]:([^<]+)',code,re.M)
     row=re.search(r'ui_layer_controls\(([^)]+)\)',code)[1].split(',')

@@ -1,5 +1,5 @@
-// Persistent model. IDs 1..12 are stable across edits. 13 Mixer, 14 Gate,
-// 15 Output. Header: version, output source, display IDs[12]. Each record:
+// Persistent model. IDs 1..12 are stable across edits. 13 Bowl, 14 Gate,
+// 15 Plate. Header: version, output source, display IDs[12]. Each record:
 // kind, input 1, input 2, send, level, shape/A, tune/D, clock/S, Hz/R,
 // beats, pitch depth, envelope depth. Unused display entries are zero.
 @init

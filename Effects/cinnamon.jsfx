@@ -1,4 +1,4 @@
-desc:Petit Fours - Marble
+desc:Petit Fours - Cinnamon
 // Studio 20 o layer position sustain | Wavetable
 tags: instrument synth layer
 slider1:25<0,100,0.1>-Position (%)
@@ -42,7 +42,7 @@ spl0+=layer;
 spl1+=layer;
 
 @gfx 660 332
-ui_begin(660,332,"MARBLE","WAVETABLE",0.81,0.7,1,0.35,0.2,0.6,8);
+ui_begin(660,332,"CINNAMON","WAVETABLE",0.81,0.7,1,0.35,0.2,0.6,8);
 ui_bank();
 ui_entry("Init"); ui_param(25); ui_param(0); ui_param(8); ui_param(150); ui_param(70); ui_param(240); ui_param(-20); ui_end_entry();
 ui_entry("Opal"); ui_param(9); ui_param(0); ui_param(370); ui_param(620); ui_param(78); ui_param(920); ui_param(-22); ui_end_entry();

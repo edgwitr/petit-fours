@@ -25,7 +25,7 @@ REAPER 7 で [Petit Fours Studio.lua](Petit%20Fours%20Studio.lua) を登録し�
 
 1. トラックをひとつ選ぶか、N で末尾に新規トラックを作る。
 2. 左のカードか右上に示すキーで追加する。例えば 1 で Sprout、9 で Mousse。
-   Sprout、Mint、Bloom（ピリオド）、Biscuit（+）、Patisserie（Shift+J）は先頭に入り、既に音源がある場合は追加を止める。Dust（I）、Marble（O）とエフェクトは末尾に追加できる。
+   Sprout、Mint、Bloom（ピリオド）、Biscuit（+）、Patisserie（Shift+J）は先頭に入り、既に音源がある場合は追加を止める。Flour（I）、Cinnamon（O）とエフェクトは末尾に追加できる。
 3. 右の一覧には他社製を含む通常のトラック FX が並ぶ。名前で開き、ON/OFF でバイパスする。
    Studio にフォーカスがある間は J/K で移動、Enter で開く、B でバイパス、Esc で終了。
 4. T または右上のボタンで Studio の配色を切り替える。選択は次回も保持される。
@@ -97,8 +97,8 @@ Lanes の B 側の 3/4ch 配線も復元する。任意のピン配線、テー�
 
 ### Mod links
 
-V → F → 7 の順で Whisk、Sift、Ripple を追加する。各 FX を開いたら Studio に戻る。
-L で一覧を開き、Sift の cutoff と Ripple の mix の行でそれぞれ A を押して Whisk Out を選ぶ。
+V → F → 7 の順で Milk、Sift、Ripple を追加する。各 FX を開いたら Studio に戻る。
+L で一覧を開き、Sift の cutoff と Ripple の mix の行でそれぞれ A を押して Milk Out を選ぶ。
 同じ波形で明るさとコーラスの量が変化する。
 
 Studio で Silk を追加し、Studio に戻って L を押す。もう一度 L でカードに戻る。
@@ -107,8 +107,8 @@ Studio で Silk を追加し、Studio に戻って L を押す。もう一度 L 
 - J/K で行を選ぶ。Source 欄または A で前段の Glaze A〜D と各変調元の Out を順番に切り替える。
 - 新規接続は深さ 50% から始まる。− と + で 5 ポイントずつ調整する。
 - Unlink または X で解除する。External は編集対象外。
-- 対応する接続先は Sift、Ripple、Mousse、Press、Caramel のラック使用端子に加え、Swirl の Mix、Bonbon の Frequency と Mix、Dust、Marble の Sustain と Marble の Position。Swirl の Angle は本体で設定する。
-- 空のトラックで V → O → L → A と押すと Whisk の Out で Marble の Position を動かせる。
+- 対応する接続先は Sift、Ripple、Mousse、Press、Caramel のラック使用端子に加え、Swirl の Mix、Bonbon の Frequency と Mix、Flour、Cinnamon の Sustain と Cinnamon の Position。Swirl の Angle は本体で設定する。
+- 空のトラックで V → O → L → A と押すと Milk の Out で Cinnamon の Position を動かせる。
 
 REAPER 側の LFO やオーディオ信号による変調が有効な行、前段の 対応する変調元以外からの接続、
 深さが 0〜100% の範囲外の接続は External として保護する。
@@ -125,21 +125,21 @@ Flake が 1/2 を 3/4 に複製し、Caramel は 1/2 だけを加工する。Fol
 0% から 100% に上げると原音に戻る。独立した音量で足す場合は X の代わりに E（Batter）。
 合流後の 3/4 は無音になる。Studio は必要ならトラックを 4ch に拡張する。
 3/4 をサイドチェインなどに使うトラックではこの構成を避ける。
-A（Ribbon）は 1/2 の振幅を 0〜100% で制御する。L の画面では A は接続元の切り替え。
+A（Salt）は 1/2 の振幅を 0〜100% で制御する。L の画面では A は接続元の切り替え。
 
 ### 単体の変調元
 
-Y で Sugar（発振器）、H で Souffle（MIDI ADSR）を追加できる。空のトラックでどちらかを追加し、O で Marble、L で Mod links、Position の行で A を押す。前段の Out が音色を動かす。複数の変調元がある場合は A で選ぶ。
+Y で Sugar（発振器）、H で Yeast（MIDI ADSR）を追加できる。空のトラックでどちらかを追加し、O で Cinnamon、L で Mod links、Position の行で A を押す。前段の Out が音色を動かす。複数の変調元がある場合は A で選ぶ。
 
-Q で Wafer、O で Marble を順に追加し、L で Mod links を開く。
+Q で Wafer、O で Cinnamon を順に追加し、L で Mod links を開く。
 Position の行で A を押すと Wafer Out がつながる。初期の深さは 50%、+ で 5% ずつ増やせる。
 Out は各オーディオブロックで更新され、同じトラックの後段で共有される。
-Marble を鳴らすには MIDI ノートが必要。
+Cinnamon を鳴らすには MIDI ノートが必要。
 
-- Z の Sprinkle は Random または Input のサンプル＆ホールド。後者では前段の Whisk などを Input に接続する。
+- Z の Sprinkle は Random または Input のサンプル＆ホールド。後者では前段の Milk などを Input に接続する。
 - Q の Wafer は 8 ステップ、= の Icing は 32 点の補間曲線。下段をドラッグして編集する。Cycle は 1 周の拍数。
-- カンマの Recipe は A と B を掛ける、足す、引く、最小、最大、平均の 6 種。出力は 0〜100% に制限する。
-- [Wafer.RPP](../Examples/Wafer.RPP) は Wafer → Position と Whisk → Fold の接続例。Flake で分岐して Caramel と原音を混ぜる。
+- カンマの Ratio は A と B を掛ける、足す、引く、最小、最大、平均の 6 種。出力は 0〜100% に制限する。
+- [Wafer.RPP](../Examples/Wafer.RPP) は Wafer → Position と Milk → Fold の接続例。Flake で分岐して Caramel と原音を混ぜる。
 
 ### 音声と MIDI に反応する変調元
 

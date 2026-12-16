@@ -1,4 +1,4 @@
-desc:Petit Fours - Ribbon
+desc:Petit Fours - Salt
 // Studio 21 a fx gain | VCA
 tags: routing
 slider1:100<0,100,0.1>-Gain
@@ -17,7 +17,7 @@ x+=k*(slider1*0.01-x);
 spl0=pf_vca(spl0,x); spl1=pf_vca(spl1,x);
 
 @gfx 520 210
-ui_begin(520,210,"RIBBON","VCA",0.96,0.70,0.53,0.56,0.23,0.09,2);
+ui_begin(520,210,"SALT","VCA",0.96,0.70,0.53,0.56,0.23,0.09,2);
 ui_bank();
 ui_entry("Init"); ui_param(100); ui_end_entry();
 ui_entry("Silence"); ui_param(0); ui_end_entry();

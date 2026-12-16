@@ -1,4 +1,4 @@
-desc:Petit Fours - Dust
+desc:Petit Fours - Flour
 // Studio 4 i layer sustain | Noise layer
 tags: instrument synth layer
 slider1:2<0,2,1{Soft,White,Air}>-Shape
@@ -39,7 +39,7 @@ spl0+=layer;
 spl1+=layer;
 
 @gfx 660 264
-ui_begin(660,264,"DUST","NOISE",0.53,0.89,0.77,0.05,0.40,0.33,8);
+ui_begin(660,264,"FLOUR","NOISE",0.53,0.89,0.77,0.05,0.40,0.33,8);
 ui_bank();
 ui_entry("Init"); ui_param(2); ui_param(3800); ui_param(2); ui_param(90); ui_param(0); ui_param(110); ui_param(-27); ui_end_entry();
 ui_entry("Brush"); ui_param(0); ui_param(2100); ui_param(8); ui_param(230); ui_param(0); ui_param(130); ui_param(-20); ui_end_entry();

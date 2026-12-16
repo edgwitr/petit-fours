@@ -41,7 +41,7 @@ function pf_mode_default(t) (
   t==16 ? 0 :
   0;
 );
-function pf_fx_menu() ("Sift|Ripple|Swirl|Bonbon|Turntable|Pinch|Coulis|Ribbon|Crumb|Press|Twist|Spatula|Popcorn|Mousse|Caramel|Shell|Crown|Shard|Flan|Jelly|Honeycomb|Palmier|Cassata|Toffee|Strudel|Nougat|Quince|Sherbet|Brittle|Domino|Fondant|Taffy|Madeleine|Millefeuille|Tatin|Macaron|Fizz|Opera|Pralinette|Gelato|Confetti|Chime|Eclair|Roulade|Brioche|Chantilly|Ganache|Skim|Decaf|Clarify";);
+function pf_fx_menu() ("Sift|Ripple|Swirl|Bonbon|Turntable|Pinch|Coulis|Salt|Crumb|Press|Twist|Spatula|Popcorn|Mousse|Caramel|Shell|Crown|Shard|Flan|Jelly|Honeycomb|Palmier|Cassata|Toffee|Strudel|Nougat|Quince|Sherbet|Brittle|Domino|Fondant|Taffy|Madeleine|Millefeuille|Tatin|Macaron|Fizz|Opera|Pralinette|Gelato|Confetti|Chime|Eclair|Roulade|Brioche|Chantilly|Ganache|Skim|Decaf|Clarify";);
 function pf_fx_short(t) (
   t==1 ? "Sift" :
   t==2 ? "Ripple" :
@@ -50,7 +50,7 @@ function pf_fx_short(t) (
   t==5 ? "Turntable" :
   t==6 ? "Pinch" :
   t==7 ? "Coulis" :
-  t==8 ? "Ribbon" :
+  t==8 ? "Salt" :
   t==9 ? "Crumb" :
   t==10 ? "Press" :
   t==11 ? "Twist" :
@@ -103,7 +103,7 @@ function pf_fx_title(t) (
   t==5 ? "Turntable   /   Pan" :
   t==6 ? "Pinch   /   Trim" :
   t==7 ? "Coulis   /   EQ" :
-  t==8 ? "Ribbon   /   VCA" :
+  t==8 ? "Salt   /   VCA" :
   t==9 ? "Crumb   /   Crusher" :
   t==10 ? "Press   /   Compressor" :
   t==11 ? "Twist   /   Phaser" :

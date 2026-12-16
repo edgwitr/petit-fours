@@ -1,4 +1,4 @@
-desc:Petit Fours - Recipe
+desc:Petit Fours - Ratio
 // Studio 29 , source a b +Out | Mod math
 tags: modulation
 slider1:50<0,100,0.1>-A
@@ -21,7 +21,7 @@ slider5=100*value; sliderchange(16);
 spl0=spl0;
 
 @gfx 520 268
-ui_begin(520,268,"RECIPE","MATH",0.96,0.70,0.53,0.56,0.23,0.09,4);
+ui_begin(520,268,"RATIO","MATH",0.96,0.70,0.53,0.56,0.23,0.09,4);
 ui_bank();
 ui_entry("Init"); ui_param(50); ui_param(50); ui_param(0); ui_end_entry();
 ui_entry("Sum"); ui_param(20); ui_param(30); ui_param(1); ui_end_entry();

@@ -1,7 +1,7 @@
 <REAPER_PROJECT 0.1 "7.35" 0
   TEMPO 100 4 4
   <TRACK
-    NAME "Praline / Marble"
+    NAME "Praline / Cinnamon"
     VOLPAN 0.7 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
@@ -9,7 +9,7 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/marble.jsfx" ""
+      <JS "petit-fours/cinnamon.jsfx" ""
         25 0 8 150 70 240 -20 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0
@@ -37,7 +37,7 @@
     >
   >
   <TRACK
-    NAME "Praline / Whisk to Marble"
+    NAME "Praline / Milk to Cinnamon"
     VOLPAN 0.7 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
@@ -45,12 +45,12 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/whisk.jsfx" ""
+      <JS "petit-fours/milk.jsfx" ""
         0.5 4 1 1 0 50 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/marble.jsfx" ""
+      <JS "petit-fours/cinnamon.jsfx" ""
         25 0 8 150 70 240 -20 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       <PROGRAMENV 0 0
@@ -82,7 +82,7 @@
     >
   >
   <TRACK
-    NAME "Praline / Whisk to Marble + Dust"
+    NAME "Praline / Milk to Cinnamon + Flour"
     VOLPAN 0.7 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
@@ -90,12 +90,12 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/whisk.jsfx" ""
+      <JS "petit-fours/milk.jsfx" ""
         0.5 4 1 1 0 50 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/marble.jsfx" ""
+      <JS "petit-fours/cinnamon.jsfx" ""
         25 0 8 150 70 240 -20 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       <PROGRAMENV 0 0
@@ -104,7 +104,7 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/dust.jsfx" ""
+      <JS "petit-fours/flour.jsfx" ""
         2 3800 2 90 0 110 -27 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0

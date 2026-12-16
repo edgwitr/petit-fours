@@ -61,7 +61,7 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 | 畳み込み・キャビネットIR | [Ganache](ganache.jsfx) | Model、Trim、Mix | 未搭載 |
 | リバーブ | [Mousse](mousse.jsfx) プリディレイ、減衰時間、高域減衰 | Pre-delay、Decay、Damping、Mix | 未搭載 |
 | ゲイン調整 | [Pinch](pinch.jsfx) −36〜0 dB | 同じ減衰範囲に Mix を追加 | 発振器の Level と共通 Output あり。独立したゲイン行は未搭載 |
-| VCA | [Ribbon](ribbon.jsfx) 0〜100% | 0〜100% | 共通の音量 ADSR あり |
+| VCA | [Salt](salt.jsfx) 0〜100% | 0〜100% | 共通の音量 ADSR あり |
 | ステレオ回転 | [Swirl](swirl.jsfx) | Angle、Mix | 未搭載 |
 | 増幅・幅・モノ確認・極性反転・左右交換・ミュート・ピークと相関の計測 | [Spatula](spatula.jsfx) | Gain、Width、Mono、左右極性、左右交換、Mute、ピーク・相関表示 | 未搭載 |
 
@@ -69,8 +69,8 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 
 | 用途 | 現在の方法 | 専用モジュールとの違い |
 | --- | --- | --- |
-| 音量の周期変調、リズムゲート | Whisk、Wafer、Icing などで Ribbon を変調 | 入力音量に追従するゲートには Shell を使う |
-| オートフィルター、エンベロープワウ | Whisk や Syrup で Sift の Cutoff を変調 | 単体 FX 間のリンクが必要。Assort 内では 全モードの Cutoff を LFO で動かせる |
+| 音量の周期変調、リズムゲート | Milk、Wafer、Icing などで Salt を変調 | 入力音量に追従するゲートには Shell を使う |
+| オートフィルター、エンベロープワウ | Milk や Syrup で Sift の Cutoff を変調 | 単体 FX 間のリンクが必要。Assort 内では 全モードの Cutoff を LFO で動かせる |
 | 並列処理、原音とのブレンド | Flake で分岐し、Batter で加算または Fold でクロスフェード。Assort はレーン間の並列と Weight を使う | 3 種は Studio では bus 分類。帯域分割は並列レーンに Strudel を置く |
 | サンプル再生・グラニュラー | Slice、Granita で録音した音を MIDI 演奏 | 連続入力には Confetti を使用 |
 
@@ -85,7 +85,7 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 | 2 | パラメトリック EQ | Coulis を 3 か所に実装。4 モードの中心周波数での応答を検証済み |
 | 3 | 既存 FX の差分解消 | Turntable の同期・位相・Shape を追加。Pinch の Mix は維持。Bonbon の位相を修正。Ripple の初期遅延を修正し、Swirl、Bonbon を含めた全 FX で代表設定の波形を照合 |
 | 4 | モジュール登録の共通化 | [定義表](../tools/rack.py) から追加・置換メニュー、名称、初期値、表示形式を生成。全 50 種のラック設定を単体と共有。発音部は Sift と Coulis の連続値、Charlotte の変調先表示を共通化。6 種のモード名と初期値も単体から生成。ラック固有の切り替えは各ホストで管理 |
-| 5 | 既存 8 種のラック対応 | Ribbon、Crumb、Twist、Press、Spatula、Popcorn、Mousse、Caramel を追加済み。Caramel の 16 サンプル遅延は並列経路の時間合わせも確認 |
+| 5 | 既存 8 種のラック対応 | Salt、Crumb、Twist、Press、Spatula、Popcorn、Mousse、Caramel を追加済み。Caramel の 16 サンプル遅延は並列経路の時間合わせも確認 |
 | 6 | 基本ダイナミクス | ノイズゲート / エキスパンダー、ピークリミッター、クリッパー、外部サイドチェイン対応の Press とダッキング |
 | 7 | 音色と動き | フランジャー、ビブラート、コームフィルター、ウェーブフォルダー、ウォウ・フラッター、テープサチュレーション |
 | 8 | 帯域とステレオ | クロスオーバー、マルチバンドコンプ、ダイナミック EQ、ディエッサー、トランジェントシェイパー、M/S エンコード・デコード、低域モノ化、左右の時間差調整 |
