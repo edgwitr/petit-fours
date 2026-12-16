@@ -1,32 +1,35 @@
 desc:Petit Fours - Biscuit
 // Studio 47 + instrument kick snare clap tune level | Drum machine
 tags: instrument drums percussion sequencer
-slider1:93<0,100,1>-Kick (%)
-slider2:79<0,100,1>-Snare (%)
-slider3:57<0,100,1>-Clap (%)
-slider4:50<0,100,1>-Closed hat (%)
-slider5:49<0,100,1>-Open hat (%)
-slider6:77<0,100,1>-Low tom (%)
-slider7:71<0,100,1>-High tom (%)
-slider8:57<0,100,1>-Rim (%)
-slider9:46<0,100,1>-Bell (%)
-slider10:47<0,100,1>-Crash (%)
-slider11:0<0,1,1{Crisp,Deep}>-Kit
-slider12:0<-7,7,0.1>-Tune (st)
-slider13:-9<-36,0,0.1>-Level (dB)
-slider14:0<0,1,1{Chocolat,Whipped Cream}>-Theme
-slider15:0<0,1,1{MIDI,Pattern}>-Source
-slider16:0<0,40,1>-Swing (%)
-slider17:0<0,2,1{Kit,Crisp,Deep}>-Sound Kick
-slider18:0<0,2,1{Kit,Crisp,Deep}>-Sound Snare
-slider19:0<0,2,1{Kit,Crisp,Deep}>-Sound Clap
-slider20:0<0,2,1{Kit,Crisp,Deep}>-Sound Closed hat
-slider21:0<0,2,1{Kit,Crisp,Deep}>-Sound Open hat
-slider22:0<0,2,1{Kit,Crisp,Deep}>-Sound Low tom
-slider23:0<0,2,1{Kit,Crisp,Deep}>-Sound High tom
-slider24:0<0,2,1{Kit,Crisp,Deep}>-Sound Rim
-slider25:0<0,2,1{Kit,Crisp,Deep}>-Sound Bell
-slider26:0<0,2,1{Kit,Crisp,Deep}>-Sound Crash
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Kick (%)",93,0,100,1,"");
+control(2,"Snare (%)",79,0,100,1,"");
+control(3,"Clap (%)",57,0,100,1,"");
+control(4,"Closed hat (%)",50,0,100,1,"");
+control(5,"Open hat (%)",49,0,100,1,"");
+control(6,"Low tom (%)",77,0,100,1,"");
+control(7,"High tom (%)",71,0,100,1,"");
+control(8,"Rim (%)",57,0,100,1,"");
+control(9,"Bell (%)",46,0,100,1,"");
+control(10,"Crash (%)",47,0,100,1,"");
+control(11,"Kit",0,0,1,1,"{Crisp,Deep}");
+control(12,"Tune (st)",0,-7,7,0.1,"");
+control(13,"Level (dB)",-9,-36,0,0.1,"");
+theme(14);
+control(15,"Source",0,0,1,1,"{MIDI,Pattern}");
+control(16,"Swing (%)",0,0,40,1,"");
+control(17,"Sound Kick",0,0,2,1,"{Kit,Crisp,Deep}");
+control(18,"Sound Snare",0,0,2,1,"{Kit,Crisp,Deep}");
+control(19,"Sound Clap",0,0,2,1,"{Kit,Crisp,Deep}");
+control(20,"Sound Closed hat",0,0,2,1,"{Kit,Crisp,Deep}");
+control(21,"Sound Open hat",0,0,2,1,"{Kit,Crisp,Deep}");
+control(22,"Sound Low tom",0,0,2,1,"{Kit,Crisp,Deep}");
+control(23,"Sound High tom",0,0,2,1,"{Kit,Crisp,Deep}");
+control(24,"Sound Rim",0,0,2,1,"{Kit,Crisp,Deep}");
+control(25,"Sound Bell",0,0,2,1,"{Kit,Crisp,Deep}");
+control(26,"Sound Crash",0,0,2,1,"{Kit,Crisp,Deep}");
+?>
 import math.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
@@ -133,7 +136,7 @@ spl0=gain*kit.left; spl1=gain*kit.right;
 @gfx 782 464
 ui_begin(782,464,"BISCUIT","DRUM MACHINE",1,0.61,0.34,0.61,0.22,0.07,14);
 ui_bank();
-ui_entry("Init"); ui_param(93); ui_param(79); ui_param(57); ui_param(50); ui_param(49); ui_param(77); ui_param(71); ui_param(57); ui_param(46); ui_param(47); ui_param(0); ui_param(0); ui_param(-9); ui_end_entry();
+<? initial(13); ?>
 ui_entry("Arcade"); ui_param(98); ui_param(86); ui_param(69); ui_param(58); ui_param(51); ui_param(80); ui_param(75); ui_param(68); ui_param(55); ui_param(55); ui_param(0); ui_param(1); ui_param(-9); ui_end_entry();
 ui_entry("Neon Room"); ui_param(95); ui_param(91); ui_param(76); ui_param(42); ui_param(55); ui_param(71); ui_param(69); ui_param(55); ui_param(48); ui_param(47); ui_param(0); ui_param(-2); ui_param(-9); ui_end_entry();
 ui_entry("Deep Pocket"); ui_param(94); ui_param(77); ui_param(63); ui_param(53); ui_param(48); ui_param(74); ui_param(74); ui_param(61); ui_param(50); ui_param(50); ui_param(1); ui_param(0); ui_param(-10); ui_end_entry();
@@ -145,9 +148,9 @@ ui_choice(11,1,0,129,67,104,"Deep");
 ui_choice(15,0,0,25,110,104,"MIDI");
 ui_choice(15,1,0,129,110,104,"Pattern");
 ui_dim(); ui_text(25,161,slider15 ? "Sync to REAPER playback" : "Play pads or send MIDI",1,0);
-ui_knob(12,312,115,"Tune","%+.1f st",-7,7,0.1,0,0);
-ui_knob(16,438,115,"Swing","%.0f %%",0,40,1,0,0);
-ui_knob(13,564,115,"Level","%.1f dB",-36,0,0.1,-9,0);
+<? knob(12,312,115,"Tune","%+.1f st",0); ?>;
+<? knob(16,438,115,"Swing","%.0f %%",0); ?>;
+<? knob(13,564,115,"Level","%.1f dB",0); ?>;
 ui_caption(649,80,"PATTERNS");
 ui_hot=ui_hit(646,97,108,36);
 ui_hot ? ui_color() : ui_pair(0.95,0.89,0.82,0.28,0.22,0.23);

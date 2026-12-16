@@ -1,6 +1,6 @@
 # Petit Fours の部品を使う
 
-単体の JSFX を移すときはヘッダーにある import のファイルも同じディレクトリに置く。
+単体の JSFX を移すときはimport と include が参照するファイル（参照先の依存も含む）も同じディレクトリに置く。
 他の音源を作る場合も同じ順序で必要な部品を読み込める。各ファイルは関数を定義し、音声処理の呼び出しは親が行う。
 
 | 部品 | 役割と条件 |
@@ -34,16 +34,11 @@
 
 ## 共通処理の追加と検証
 
-ID 1〜32 は製品定義の連続値スライダーからラックの名前、初期値、単位、範囲を取得する。[Recipe](../tools/recipe.py) の Rack は保存 ID とノブの配置を指定し、数字は単体のスライダー番号、None は空き枠を示す。Press の Mix は単体の 6 番をラックの 3 番に配置する。ラック専用の Rate と Mix、Turntable の Depth 初期値 60%、ラック側の対数カーブは別途指定する。単体ノブの範囲、刻み、リセット値も生成時に検査する。
-
-Sift と Coulis は製品定義から選択肢とボタンを生成する。Press、Popcorn、Caramel、Shell のモードは単体の選択肢と ui_choice の順番・初期値・表示名を照合する。ラック固有の Turntable の Free / Sync と Spatula のビットフラグは別に扱う。
+全 50 種で単体とラックのパラメータ定義を共有する。Press の Mix は単体の 6 番をラックの 3 番に配置する。ラック独自の初期値には override を使う。ホストのオートメーションとラックのドラッグには別々のカーブを指定できる。
 
 mod を filter-map より先に読み込む。pf_mod_linear は線形、pf_mod_octaves はオクターブ単位の変調を範囲内に制限する。pf_mod_span は表示用の low / high をゼロにしてから各経路の符号付きの深さを加算する。単極は 0 から深さまで、双極は正負の両側に広がる。
 
 Sift と Coulis は filter-map でラックの値を実単位へ変換し、Charlotte の発音部の初期値も生成する。発音部の Sift は Charlotte の slider14 に合わせて Resonance を 18% にする。単体とラックは 15%。変調範囲の描画と音声処理は同じ関数を呼ぶ。filter-panel は発音部のノブと、4 本の Route の Target リストから作る変調先表示を含む。
-
-ID 33〜50 のパラメーターとプリセットは [tools/fx.py](../tools/fx.py) に定義する。リポジトリのルートで `python3 tools/build.py` を実行し、単体版と変換表、ラックの登録表、Studio を更新する。
-
 
 音の計算は単体、ラック、発音部から同じ関数を呼ぶ。ホスト側でスライダーの単位換算、変調、処理順、保存、バッファの割り当てを行う。状態は各ボイス・各 FX ごとに分ける。たとえば Ripple と Mint のコーラスは同じ pf_chorus を呼び、インスタンスの pos、phase、age を初期化する。ラック内で複数の Ripple を扱うときは各 ID の状態を呼び出し前に復元し、直後に保存する。
 
@@ -186,59 +181,36 @@ OS のポインター座標や実際のポップアップは別途、通常版�
 
 ## 単体 JSFX の生成
 
-[Product](../tools/product.py) に製品名、Studio の端子、パラメータ、プリセットを定義する。Sift、Coulis、Salt、Swirl、Bonbon、Ripple、Twist のパネルは共通の生成処理を使う。Ripple と Twist は [グラフの描画処理](../src/modulation.eel) も共有する。Sift の Cutoff はノブが対数、REAPER のオートメーションが線形。音声処理は [Sift](../src/sift/dsp.eel) と [Coulis](../src/coulis/dsp.eel)、周波数応答の描画は [plot.eel](../src/coulis/plot.eel) で編集する。
+全 79 製品のソースはこのディレクトリにある。REAPER が読み込み時に EEL2 の `<? ... ?>` を展開する。編集後は FX を再読み込みする。外部のビルド手順はない。
 
-ID 33〜50 の 18 製品も Product を通してヘッダー、ピン、プリセットを生成する。残る 54 製品は [standalone.py](../tools/standalone.py) が src/製品名/module.json を読み込む。各ホストも同じ定義を参照する。全 79 製品を `python3 tools/build.py` で生成し、`python3 tools/build.py --check` で検証する。配布用の JSFX は生成後にコミットし、REAPER での実行には Python も src ディレクトリも不要。
-
-- [Press](../src/press/module.json) の studio は表示順、ショートカット、分類、説明。inputs と outputs の値は REAPER の 0 始まりのパラメータ番号。
-- sliders は表示名、初期値、下限、上限、刻みの順。末尾に log または選択肢を追加できる。Theme は共通定義。presets の Init は名前だけなら各初期値を使う。
-- 専用の処理と GUI は [body.eel](../src/press/body.eel) で編集する。`{{range:1}}` は slider1 の下限、上限、刻み、初期値に展開する。ID 19〜32 は family に応じてスムージングとパネルも生成する。
-- Charlotte と Patisserie は [voice.py](../tools/voice.py) が最後に発音部を組み込む。生成済みの .jsfx を直接編集すると再生成時に上書きされる。
-
-ID 19〜32 は module.json の processor が単体版とラック共通の関数名。memory は状態領域のみなら省略し、独立した左右のリングを渡す場合は rings、状態領域の後ろにリングを取る場合は inline、状態を使わない場合は none を指定する。motion は物理単位に変換してから呼び出して外側で Mix を適用する。bands は正規化した値を受け取る。
-
-ID 33〜50 の音声処理は [fx.py](../tools/fx.py) の processors で製品名と関数名を対応させる。単体版とラックは同じ関数を呼び、引数は状態の先頭、左右の入力、各パラメータ、必要な場合のみ外部キーの順。製品ごとの処理を変えるときは time、space、cleanup、impulse の該当関数を編集する。ディレイの書き込み、保持と解除、3 帯域の合成、ドライとウェットの混合は個別の共通関数にまとめている。
+1. [Sift](sift.jsfx) のように desc、ピン、import、各処理セクションを JSFX に書く。[共通関数](recipe.jsfx-inc) の include は独立したブロックに置き、次のブロックから関数を使う。
+2. `control(番号,名前,初期値,下限,上限,刻み,選択肢)` と `theme(番号)` がスライダーを出力する。単体専用なら JSFX に直接書ける。共通ラックで使う場合は [recipe-sift.jsfx-inc](recipe-sift.jsfx-inc) のように切り出す。
+3. `initial(項目数)` は先頭から指定数の初期値で Init を作る。`knob(番号,x,y,表示名,書式,カーブ)` は同じ値域とリセット値を使う。特殊な操作やプリセットは各製品の EEL2 で記述する。
 
 ## Recipe への登録
 
-[対応表](Recipe.md) は [Recipe](../tools/recipe.py) から生成する。単体版を先に作り、音と操作を確認してから、製品ごとに一度だけ `register` で対応するホストを指定する。
-
-- `Rack` は Assort と Charlotte の共有 FX。たとえば Sift は ID 1、ノブに単体の 1・2・3 番、モードに 4 番を使う。ID 33〜50 は fx.py の定義順を維持する。
-- `Generator` は Charlotte 発音部。処理行では単体ノブの値を格納するセルを順に指定する。Sift はモード用の 3 番を空けて 1・2・4 番を使う。
-- `Module` は Patisserie の端子、Audio・CV・Gate の組み合わせ、初期配線とパラメータを指定する。固定端子は製品一覧から独立している。
+[対応表](Recipe.md) に掲載する前に、単体版で音と操作を確認する。共通の演算は import で読み込む。ホストごとの接続方法は以下に定義する。
 
 ### 発音部の追加と状態管理
 
-[voice.py](../tools/voice.py) が両ホストの DSP 分岐、状態領域の確保とリセット、Charlotte の追加メニューを生成する。ホスト内の BEGIN Recipe から END Recipe までと stack.jsfx-inc は自動生成。専用 GUI、変調先、信号処理本体は別途実装する。
-
-- Recipe の state は 1 音・1 部品が保持するセル数。Sugar は単音の位相に 1、Charlotte のユニゾンでは 3 を使う。Sift はモノラルで 2、ステレオで 4。状態は表示順に依存しない。
-- Patisserie は [voices.eel](../tools/voices.eel) に部品の処理を置く。係数の準備、平滑化、ゲートの伝播は [pastry.eel](../tools/pastry.eel) で行う。各音に 12 個分の領域を確保し、試聴と Auto が末尾の 1 音分を共用する。
-- Charlotte は [generators.eel](../tools/generators.eel) に初期値、ブロックごとの準備、発音処理を置く。フィルター初期値は単体版から生成する。[stack.eel](../tools/stack.eel) は 21 個の ID ごとに世代番号と 8 音の領域を持つ。各音の末尾は発音開始の識別用に予約する。
+- [Patisserie](recipe-pastry.jsfx-inc) の定義から端子とパラメータの検索関数を展開する。詳しくは下の Patisserie 節を参照。
+- [Charlotte](recipe-stack.jsfx-inc) の generator には保存 ID、表示名、状態セル数、入力が必要かを指定する。最大幅と声数から行の領域を確保する。各発音部の初期化と演算はホストの JSFX に書く。
 
 ### Charlotte の変調先
 
-[targets.py](../tools/targets.py) に v7 の 10 列を定義する。表示順を変えても、保存列と対象の行 ID・セル・スライダー番号の対応を維持する。Route の選択肢、変調先ノブ、変調範囲の弧、実際の値の表示、音声処理の換算を生成する。
-
-起動時の A/B の音量は 72% と 44%。新規追加とダブルクリックでは両方とも 50% にそろえる。追加オシレーターも同じノブ定義を使う。追加行の個別変調はまだ保存できない。
+[recipe-targets.jsfx-inc](recipe-targets.jsfx-inc) が保存列、表示名、スライダー番号を定義する。列順は保存形式の一部。追加行の個別変調はまだ保存できない。
 
 ### Studio への登録
 
-生成対象は製品定義から Studio に登録する。手書きの JSFX は 2 行目に表示順、キー、役割、変調端子名、短い説明を書く。
-たとえば Press は `// Studio 16 c fx ratio mix | Compressor`。
-端子名はスライダー名に対応し、役割が `fx` のものは Lanes でも選べる。
-リポジトリのルートで `python3 tools/build.py` を実行して 単体版、各カタログ、対応表を更新し、
-`python3 tools/build.py --check` で同期を確認する。REAPER での実行に Python は不要。
+Lua 側の [Studio](../Actions/Petit%20Fours%20Studio.lua) の register に表示名、説明、製品キー、ショートカット、役割と端子を登録する。製品ヘッダーの Studio 行と[対応表](Recipe.md)も更新する。`python3 tests/package.py` は開発用の検査で、配布や実行には不要。
 
 ## Assort 共通ラック
 
-Assort と Charlotte が読み込む assort.jsfx-inc は生成物。レーン処理は [assort.eel](../tools/assort.eel)、ID 19〜32 以外の FX の呼び出しは [processors.eel](../tools/processors.eel) に置く。[生成処理](../tools/dispatch.py) は保存 ID 順に分岐を作り、同じ処理を使う連続 ID をまとめる。
+1. [一覧](recipe-rack.jsfx-inc) に製品の include を保存 ID 順に追加する。unit は ID、名前、分類、初期化セル数、遅延、外部キー、IR を指定する。
+2. field はラックの枠（0〜5）を単体のスライダーに結びつける。modes と option は選択肢を定義する。
+3. rack_pass が 0 の単体ではスライダー、1 の [カタログ](rack-catalog.jsfx-inc) では表示用の情報、2 の [ラック](assort.jsfx-inc) では処理分岐を展開する。入力は x・y、出力は u・v。内部で Mix 済みなら w を 1 にする。登録処理はサンプルごとに走らない。
+4. 交換時にスロット固有の状態を最大 512 セル初期化する。24 段直列の遅延は合計 400 サンプル未満に収める。
 
-1. 単体版を検証後、Recipe の Rack に登録する。専用処理は製品名と同名の `// @processor` 節に書く。共用処理は `processor` を指定する。入力は x・y、出力は u・v。内部で Mix 済みなら w を 1 にする。
-2. スロットの交換時は共通の 20 セルを初期化する。別途 slot 先頭を単体版と同じ範囲だけ消去する場合は `shared_state=True` を指定する。製品定義の clear から取得し、512 セル以内に制限する。インスタンス間でメモリを共有する設定ではない。
-3. 製品定義の latency から経路の補正とサイドチェインの読み出し位置を生成する。24 段直列の合計は 400 サンプル未満。外部キーは key、IR は ir で宣言する。
-
-定義を変更したら `python3 tools/build.py` で
-`rack-catalog.jsfx-inc`、`filter-map.jsfx-inc`、`filter-panel.jsfx-inc` を再生成し、`python3 tests/package.py` で整合性を確認する。
 v4 の先頭 344 セルには基本設定、レーン、LFO、並列ウェイトを格納する。
 後続の 24 × 10 セルは各 FX のモードと、追加 3 項目の値・変調元・深さ。
 `python3 tests/assort_gui.py` が出力する RPP を別タブで開き、QA 211/211 と空の Fail 欄を確認する。
@@ -285,11 +257,7 @@ Meringue の K 特性と 4 倍補間は [ITU-R BS.1770-5](https://www.itu.int/re
 
 ## Patisserie
 
-[Recipe](../tools/recipe.py) に部品を登録する。pastry_id は保存用の種類 ID、入力は 1 から始まる端子番号、パラメータのキーは保存レコード内の位置。追加メニューは ID 順。既存の ID と端子の順番は保存データの一部。端子数と信号種別は部品ごとに定義する。Fold は音声 2 入力と Blend 変調を受け、pf_fade で混ぜる。
-
-単体版と同じノブは tools/recipe.py の read_dials で取得する。例として Sift の共振は単体版と Patisserie が 15%、Charlotte は 18%。Sugar の Rate は単体版が 1 Hz、Patisserie は 5 Hz。部品固有の描画と DSP は patisserie.jsfx に残す。
-
-定義を変更したらリポジトリ直下で `python3 tools/build.py` を実行し、生成された patisserie-catalog.jsfx-inc もコミットする。`python3 tests/package.py` が生成漏れを検査する。REAPER での使用時には Python は不要。
+[部品定義](recipe-pastry.jsfx-inc) の node に保存 ID、名前、役割、声ごとの状態セル数、追加可否を書く。inlet と outlet の端子番号は 1 から始まり、信号種別は Audio 1、CV 2、Gate 4 のビット和で表す。dial と choice の番号は保存レコード内の位置。部品固有の描画と DSP は patisserie.jsfx に置く。
 
 [patisserie-patch.jsfx-inc](patisserie-patch.jsfx-inc) がオブジェクトの追加・削除、接続候補と保存形式を管理する。ID 1〜12 は共通枠、13 は Bowl、14 は MIDI Keyboard、15 は Plate。0 は未接続。表示順と実行順は別に管理する。送信元は ID + 16 × (出力番号 − 1) で表す。MIDI の Gate は 14、Pitch は 30、Velocity は 46。接続の可否は端子ごとに判定し、循環は部品 ID で検査する。
 

@@ -1,11 +1,8 @@
 desc:Petit Fours - Coulis
 // Studio 37 ! fx frequency gain q | Single-band EQ
 tags: filter eq stereo
-slider1:1000<20,20000,1:log>-Frequency (Hz)
-slider2:0<-18,18,0.1>-Gain (dB)
-slider3:1<0.25,16,0.01:log>-Q
-slider4:0<0,3,1{Bell,Low shelf,High shelf,Notch}>-Mode
-slider5:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+<? include("recipe.jsfx-inc"); ?>
+<? include("recipe-coulis.jsfx-inc"); ?>
 import math.jsfx-inc
 import filter.jsfx-inc
 import preset.jsfx-inc
@@ -29,7 +26,7 @@ spl1=pf_eq_tick(0,7,spl1);
 @gfx 500 328
 ui_begin(500,328,"COULIS","EQUALIZER",1,0.51,0.63,0.65,0.12,0.29,5);
 ui_bank();
-ui_entry("Init"); ui_param(1000); ui_param(0); ui_param(1); ui_param(0); ui_end_entry();
+<? initial(4); ?>
 ui_entry("Body"); ui_param(110); ui_param(3); ui_param(0.71); ui_param(1); ui_end_entry();
 ui_entry("Clear"); ui_param(340); ui_param(-4); ui_param(1.25); ui_param(0); ui_end_entry();
 ui_entry("Glisten"); ui_param(7800); ui_param(3); ui_param(0.71); ui_param(2); ui_end_entry();
@@ -53,7 +50,7 @@ loop(222,
   i ? ui_line(27+2*i,prev,29+2*i,yy);
   prev=yy; i+=1;
 );
-ui_knob(1,95,232,"Frequency","%.0f Hz",20,20000,1,1000,1);
-slider4!=3 ? ui_knob(2,250,232,"Gain","%.1f dB",-18,18,0.1,0,0) :
+<? knob(1,95,232,"Frequency","%.0f Hz",1); ?>;
+slider4!=3 ? <? knob(2,250,232,"Gain","%.1f dB",0); ?> :
   (ui_dim(); ui_text(250,232,"Notch",1,1););
-ui_knob(3,405,232,"Q","%.2f",0.25,16,0.01,1,1);
+<? knob(3,405,232,"Q","%.2f",1); ?>;

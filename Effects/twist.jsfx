@@ -1,11 +1,8 @@
 desc:Petit Fours - Twist
 // Studio 7 5 fx rate center sweep mix | Phaser
 tags: phaser stereo
-slider1:0.23<0.02,4,0.01>-Rate (Hz)
-slider2:850<100,4000,1:log>-Center (Hz)
-slider3:2.7<0,4,0.1>-Sweep (oct)
-slider4:50<0,100,1>-Mix (%)
-slider5:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+<? include("recipe.jsfx-inc"); ?>
+<? include("recipe-twist.jsfx-inc"); ?>
 import math.jsfx-inc
 import filter.jsfx-inc
 import lfo.jsfx-inc
@@ -48,7 +45,7 @@ spl1=pf_fade(spl1,pf_phaser_channel(4,spl1,center,span,pf_lfo_cosine(phase)),wet
 @gfx 480 310
 ui_begin(480,310,"TWIST","STEREO PHASER",0.95,0.68,0.91,0.53333,0.21569,0.46275,5);
 ui_bank();
-ui_entry("Init"); ui_param(0.23); ui_param(850); ui_param(2.7); ui_param(50); ui_end_entry();
+<? initial(4); ?>
 ui_entry("Slow Orbit"); ui_param(0.08); ui_param(620); ui_param(2.2); ui_param(45); ui_end_entry();
 ui_entry("Funk Keys"); ui_param(0.67); ui_param(1250); ui_param(1.6); ui_param(50); ui_end_entry();
 ui_entry("Low Tide"); ui_param(0.16); ui_param(260); ui_param(1.3); ui_param(38); ui_end_entry();
@@ -71,7 +68,7 @@ loop(2,
   );
   ui_ch+=1;
 );
-ui_knob(1,70,218,"Rate","%.2f Hz",0.02,4,0.01,0.23,0);
-ui_knob(2,184,218,"Center","%.0f Hz",100,4000,1,850,1);
-ui_knob(3,296,218,"Sweep","%.1f oct",0,4,0.1,2.7,0);
-ui_knob(4,410,218,"Mix","%.0f %%",0,100,1,50,0);
+<? knob(1,70,218,"Rate","%.2f Hz",0); ?>;
+<? knob(2,184,218,"Center","%.0f Hz",1); ?>;
+<? knob(3,296,218,"Sweep","%.1f oct",0); ?>;
+<? knob(4,410,218,"Mix","%.0f %%",0); ?>;

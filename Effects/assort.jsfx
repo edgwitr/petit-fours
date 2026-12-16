@@ -1,17 +1,20 @@
 desc:Petit Fours - Assort
 // Studio 35 ' rack mix | Stereo FX rack
 tags: stereo modulation rack
-slider1:0<-36,12,0.1>-Input (dB)
-slider2:0<-36,12,0.1>-Output (dB)
-slider3:100<0,100,0.1>-Mix (%)
-slider4:0<0,100,0.1>-Macro 1 (%)
-slider5:0<0,100,0.1>-Macro 2 (%)
-slider6:0<0,100,0.1>-Macro 3 (%)
-slider7:0<0,100,0.1>-Macro 4 (%)
-slider8:0<0,100,0.1>-Macro 5 (%)
-slider9:0<0,100,0.1>-Macro 6 (%)
-slider10:0<0,100,0.1>-Macro 7 (%)
-slider11:0<0,100,0.1>-Macro 8 (%)
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Input (dB)",0,-36,12,0.1,"");
+control(2,"Output (dB)",0,-36,12,0.1,"");
+control(3,"Mix (%)",100,0,100,0.1,"");
+control(4,"Macro 1 (%)",0,0,100,0.1,"");
+control(5,"Macro 2 (%)",0,0,100,0.1,"");
+control(6,"Macro 3 (%)",0,0,100,0.1,"");
+control(7,"Macro 4 (%)",0,0,100,0.1,"");
+control(8,"Macro 5 (%)",0,0,100,0.1,"");
+control(9,"Macro 6 (%)",0,0,100,0.1,"");
+control(10,"Macro 7 (%)",0,0,100,0.1,"");
+control(11,"Macro 8 (%)",0,0,100,0.1,"");
+?>
 slider12:/amp_models:none:-Ganache IR file
 import math.jsfx-inc
 import stereo.jsfx-inc
@@ -87,6 +90,6 @@ ui_local_theme=patch[3];
 ui_begin(860,740,"ASSORT","FX RACK",1,0.68,0.54,0.58,0.21,0.11,0);
 patch[3]=ui_local_theme;
 candy_editor(4,state,src);
-ui_knob(1,471,662,"Input","%.1f dB",-36,12,0.1,0,0);
-ui_knob(3,626,662,"Mix","%.1f %%",0,100,0.1,100,0);
-ui_knob(2,781,662,"Output","%.1f dB",-36,12,0.1,0,0);
+<? knob(1,471,662,"Input","%.1f dB",0); ?>;
+<? knob(3,626,662,"Mix","%.1f %%",0); ?>;
+<? knob(2,781,662,"Output","%.1f dB",0); ?>;

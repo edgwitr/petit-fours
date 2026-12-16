@@ -1,9 +1,10 @@
 """Check Sprout preset layout and saved demo values with Python 3."""
 from pathlib import Path
+import native_source
 import re
 
 root = Path(__file__).resolve().parents[1]
-source = (root / 'Effects/sprout.jsfx').read_text()
+source = native_source.source(root / 'Effects/sprout.jsfx')
 sliders = re.findall(r'^slider(\d+):([^<]+)<([^,]+),([^,]+),([\d.]+)', source, re.M)
 assert [int(row[0]) for row in sliders] == list(range(1, 16))
 presets = {}
@@ -21,7 +22,7 @@ for name, body in re.findall(r'ui_entry\("([^"]+)"\);(.*?)ui_end_entry', source,
 assert presets['Init'] == [row[1] for row in sliders]
 assert len(presets)==20
 assert {int(v[11]) for v in presets.values() if float(v[13])}==set(range(4))
-assert {int(i) for i in re.findall(r'ui_(?:knob|choice)\((\d+),',source)}==set(range(1,15))
+assert {int(i) for i in re.findall(r'(?:ui_|<\? )(?:knob|choice)\((\d+),',source)}==set(range(1,15))
 for demo in (root / 'Examples').glob('*.RPP'):
     for track in demo.read_text().split('<TRACK')[1:]:
         match = re.search(r'<JS "petit-fours/sprout.jsfx" ""\s+([^\n]+)', track)

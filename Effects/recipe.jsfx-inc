@@ -1,0 +1,45 @@
+<?
+// Preprocessor memory only. One row per host parameter, indexed from 1.
+// Keep the host automation curve separate from the rack drag curve.
+function control(n,label,def,lo,hi,step,options) local(row) (
+  row=n*8;
+  row[0]=label; row[1]=def; row[2]=lo; row[3]=hi; row[4]=step;
+  !rack_pass ? printf("slider%d:%g<%g,%g,%g%s>-%s\n",n,def,lo,hi,step,options,label);
+);
+function theme(n) (control(n,"Theme",0,0,1,1,"{Chocolat,Whipped Cream}"););
+function knob(n,x,y,label,fmt,curve) local(row) (
+  row=n*8;
+  printf("ui_knob(%d,%g,%g,\"%s\",\"%s\",%g,%g,%g,%g,%d)",n,x,y,label,fmt,row[2],row[3],row[4],row[1],curve);
+);
+function initial(count) local(i) (
+  printf("ui_entry(\"Init\"); ");
+  i=1; loop(count,printf("ui_param(%g); ",(i*8)[1]); i+=1;);
+  printf("ui_end_entry();");
+);
+?>
+<?
+// A rack row has six fields and up to seven mode labels.
+// The master list is loaded only by rack hosts, once per compilation.
+function unit(id,name,title,clear,latency,key,ir) (
+  current=1024+id*48;
+  current[0]=name; current[1]=title; current[2]=clear; current[3]=latency;
+  current[4]=key; current[5]=ir;
+  count=max(count,id);
+  rack_pass==2 ? (
+    printf("t==%d ? (\n",id);
+    clear ? printf("fresh ? memset(slot,0,%d);\n",clear);
+    latency ? printf("lag+=%d;\n",latency);
+  );
+);
+function override(n,value) (rack_pass ? (n*8)[1]=value;);
+function field(j,n,label,fmt,curve) local(src,dest,v,lo,hi) (
+  src=n*8; dest=current+16+5*j;
+  v=src[1]; lo=src[2]; hi=src[3];
+  dest[0]=label; dest[1]=fmt;
+  dest[2]=curve ? log(v/lo)/log(hi/lo) : (v-lo)/(hi-lo);
+  j>=3 ? current[6]=1;
+);
+function modes(n,labels) (current[7]=labels; current[8]=(n*8)[1];);
+function option(index,label) (current[9+index]=label; current[47]=index+1;);
+function finish() (rack_pass==2 ? printf(") :\n"););
+?>

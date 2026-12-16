@@ -1,5 +1,0 @@
-@init
-k=pf_slew(0.005); x=slider1*0.01;
-@sample
-x+=k*(slider1*0.01-x);
-spl0=pf_vca(spl0,x); spl1=pf_vca(spl1,x);

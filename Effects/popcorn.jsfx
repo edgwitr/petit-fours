@@ -1,12 +1,8 @@
 desc:Petit Fours - Popcorn
 // Studio 10 8 fx feedback tone mix | Sync delay
 tags: delay stereo ping-pong
-slider1:3<0,5,1{1/16,1/8 triplet,1/8,1/8 dotted,1/4,1/2}>-Sync
-slider2:42<0,92,1>-Feedback (%)
-slider3:4200<300,16000,1:log>-Tone (Hz)
-slider4:100<0,100,1>-Ping-pong (%)
-slider5:24<0,100,1>-Mix (%)
-slider6:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+<? include("recipe.jsfx-inc"); ?>
+<? include("recipe-popcorn.jsfx-inc"); ?>
 import math.jsfx-inc
 import delay.jsfx-inc
 import preset.jsfx-inc
@@ -49,10 +45,7 @@ spl0=echo.left; spl1=echo.right;
 @gfx 540 338
 ui_begin(540,338,"POPCORN","PING-PONG DELAY",0.58,0.83,1,0.09412,0.3451,0.51765,6);
 ui_bank();
-ui_entry("Init");
-  ui_param(3); ui_param(42); ui_param(4200); ui_param(100);
-  ui_param(24);
-ui_end_entry();
+<? initial(5); ?>
 ui_entry("Slapback");
   ui_param(0); ui_param(6); ui_param(6900); ui_param(0);
   ui_param(18);
@@ -96,7 +89,7 @@ ui_choice(1,2,3,185,160,85,"1/8");
 ui_choice(1,3,3,270,160,85,"1/8 dotted");
 ui_choice(1,4,3,355,160,85,"1/4");
 ui_choice(1,5,3,440,160,85,"1/2");
-ui_knob(2,78,250,"Feedback","%.0f %%",0,92,1,42,0);
-ui_knob(3,206,250,"Tone","%.0f Hz",300,16000,1,4200,1);
-ui_knob(4,334,250,"Ping-pong","%.0f %%",0,100,1,100,0);
-ui_knob(5,462,250,"Mix","%.0f %%",0,100,1,24,0);
+<? knob(2,78,250,"Feedback","%.0f %%",0); ?>;
+<? knob(3,206,250,"Tone","%.0f Hz",1); ?>;
+<? knob(4,334,250,"Ping-pong","%.0f %%",0); ?>;
+<? knob(5,462,250,"Mix","%.0f %%",0); ?>;

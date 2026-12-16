@@ -1,4 +1,4 @@
-<? stage=0; include("recipe.jsfx-inc"); ?>
+<? stage=0; include("lab-recipe.jsfx-inc"); ?>
 import math.jsfx-inc
 import filter.jsfx-inc
 in_pin:Left
@@ -23,8 +23,8 @@ function reset_filter(hz,res,mix) instance(g,d,wet,slew) (
 function smooth_filter() instance(g,d,wet,tg,td,twet,slew) (
   g+=(tg-g)*slew; d+=(td-d)*slew; wet+=(twet-wet)*slew;
 );
-<? stage=1; include("recipe.jsfx-inc"); ?>
+<? stage=1; include("lab-recipe.jsfx-inc"); ?>
 @block
-<? stage=2; include("recipe.jsfx-inc"); ?>
+<? stage=2; include("lab-recipe.jsfx-inc"); ?>
 @sample
-<? stage=3; include("recipe.jsfx-inc"); ?>
+<? stage=3; include("lab-recipe.jsfx-inc"); ?>

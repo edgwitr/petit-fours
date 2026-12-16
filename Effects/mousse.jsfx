@@ -1,11 +1,8 @@
 desc:Petit Fours - Mousse
 // Studio 11 9 fx decay mix | Reverb
 tags: reverb stereo
-slider1:24<0,150,1>-Pre-delay (ms)
-slider2:3.2<0.2,12,0.1>-Decay (s)
-slider3:5600<600,16000,1:log>-Damping (Hz)
-slider4:28<0,100,1>-Mix (%)
-slider5:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+<? include("recipe.jsfx-inc"); ?>
+<? include("recipe-mousse.jsfx-inc"); ?>
 import math.jsfx-inc
 import reverb.jsfx-inc
 import preset.jsfx-inc
@@ -30,9 +27,7 @@ spl1=room.out_r;
 @gfx 480 310
 ui_begin(480,310,"MOUSSE","STEREO REVERB",0.83,0.73,1,0.43922,0.26275,0.57255,5);
 ui_bank();
-ui_entry("Init");
-  ui_param(24); ui_param(3.2); ui_param(5600); ui_param(28);
-ui_end_entry();
+<? initial(4); ?>
 ui_entry("Drum Booth");
   ui_param(2); ui_param(0.4); ui_param(8700); ui_param(13);
 ui_end_entry();
@@ -61,7 +56,7 @@ loop(180,
   ui_line(ui_xp,140,ui_xp,140-ui_amp);
   ui_i+=1;
 );
-ui_knob(1,70,218,"Pre-delay","%.0f ms",0,150,1,24,0);
-ui_knob(2,182,218,"Decay","%.1f s",0.2,12,0.1,3.2,0);
-ui_knob(3,294,218,"Damping","%.0f Hz",600,16000,1,5600,1);
-ui_knob(4,406,218,"Mix","%.0f %%",0,100,1,28,0);
+<? knob(1,70,218,"Pre-delay","%.0f ms",0); ?>;
+<? knob(2,182,218,"Decay","%.1f s",0); ?>;
+<? knob(3,294,218,"Damping","%.0f Hz",1); ?>;
+<? knob(4,406,218,"Mix","%.0f %%",0); ?>;

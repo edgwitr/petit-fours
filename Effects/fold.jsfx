@@ -1,8 +1,11 @@
 desc:Petit Fours - Fold
 // Studio 24 x bus blend | Crossfade
 tags: routing
-slider1:0<0,100,0.1>-Blend
-slider2:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Blend",0,0,100,0.1,"");
+theme(2);
+?>
 import math.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
@@ -25,9 +28,9 @@ spl2=spl3=0;
 @gfx 520 210
 ui_begin(520,210,"FOLD","CROSSFADE",0.96,0.70,0.53,0.56,0.23,0.09,2);
 ui_bank();
-ui_entry("Init"); ui_param(0); ui_end_entry();
+<? initial(1); ?>
 ui_entry("Center"); ui_param(50); ui_end_entry();
 ui_entry("Branch B"); ui_param(100); ui_end_entry();
 ui_factory(520);
 ui_panel(14,50,492,122);
-ui_knob(1,260,110,"Blend","%.1f %%",0,100,0.1,0,0);
+<? knob(1,260,110,"Blend","%.1f %%",0); ?>;

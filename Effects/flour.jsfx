@@ -1,14 +1,17 @@
 desc:Petit Fours - Flour
 // Studio 4 i layer sustain | Noise layer
 tags: instrument synth layer
-slider1:2<0,2,1{Soft,White,Air}>-Shape
-slider2:3800<100,16000,1:log>-Tone (Hz)
-slider3:2<1,1500,1:log>-Attack (ms)
-slider4:90<5,2000,1:log>-Decay (ms)
-slider5:0<0,100,1>-Sustain (%)
-slider6:110<5,3000,1:log>-Release (ms)
-slider7:-27<-60,-6,1>-Level (dB)
-slider8:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Shape",2,0,2,1,"{Soft,White,Air}");
+control(2,"Tone (Hz)",3800,100,16000,1,":log");
+control(3,"Attack (ms)",2,1,1500,1,":log");
+control(4,"Decay (ms)",90,5,2000,1,":log");
+control(5,"Sustain (%)",0,0,100,1,"");
+control(6,"Release (ms)",110,5,3000,1,":log");
+control(7,"Level (dB)",-27,-60,-6,1,"");
+theme(8);
+?>
 import math.jsfx-inc
 import osc.jsfx-inc
 import generator.jsfx-inc
@@ -41,7 +44,7 @@ spl1+=layer;
 @gfx 660 264
 ui_begin(660,264,"FLOUR","NOISE",0.53,0.89,0.77,0.05,0.40,0.33,8);
 ui_bank();
-ui_entry("Init"); ui_param(2); ui_param(3800); ui_param(2); ui_param(90); ui_param(0); ui_param(110); ui_param(-27); ui_end_entry();
+<? initial(7); ?>
 ui_entry("Brush"); ui_param(0); ui_param(2100); ui_param(8); ui_param(230); ui_param(0); ui_param(130); ui_param(-20); ui_end_entry();
 ui_entry("Fizz"); ui_param(1); ui_param(3800); ui_param(1); ui_param(50); ui_param(0); ui_param(45); ui_param(-32); ui_end_entry();
 ui_entry("Mist"); ui_param(0); ui_param(900); ui_param(320); ui_param(800); ui_param(75); ui_param(1200); ui_param(-22); ui_end_entry();
@@ -51,5 +54,5 @@ ui_choice(1,0,2,26,59,198,"Soft");
 ui_choice(1,1,2,228,59,198,"White");
 ui_choice(1,2,2,430,59,198,"Air");
 ui_panel(14,106,632,122);
-ui_knob(2,70,166,"Tone","%.0f Hz",100,16000,1,3800,1);
+<? knob(2,70,166,"Tone","%.0f Hz",1); ?>;
 ui_layer_controls(166,2,90,0,110,-27);

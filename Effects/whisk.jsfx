@@ -1,11 +1,14 @@
 desc:Petit Fours - Whisk
 // Studio 78 W source cycle width +Out | Clock
 tags: modulation
-slider1:0.5<0.125,8,0.125>-Cycle (beats)
-slider2:50<1,99,1>-Width (%)
-slider3:1<0,1,1{Free,Song}>-Clock
-slider4:0<0,1,1{Chocolat,Whipped Cream}>-Theme
-slider5:0<0,100,1>-Out (%)
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Cycle (beats)",0.5,0.125,8,0.125,"");
+control(2,"Width (%)",50,1,99,1,"");
+control(3,"Clock",1,0,1,1,"{Free,Song}");
+theme(4);
+control(5,"Out (%)",0,0,100,1,"");
+?>
 import lfo.jsfx-inc
 import trigger.jsfx-inc
 import preset.jsfx-inc
@@ -31,12 +34,12 @@ spl0=spl0; spl1=spl1;
 @gfx 520 272
 ui_begin(520,272,"WHISK","CLOCK",0.96,0.70,0.53,0.56,0.23,0.09,4);
 ui_bank();
-ui_entry("Init"); ui_param(0.5); ui_param(50); ui_param(1); ui_end_entry();
+<? initial(3); ?>
 ui_entry("Quick Whip"); ui_param(0.25); ui_param(35); ui_param(1); ui_end_entry();
 ui_entry("Slow Fold"); ui_param(2); ui_param(75); ui_param(0); ui_end_entry();
 ui_factory(520);
 ui_panel(14,50,492,180);
 ui_choice(3,0,1,21,60,240,"Free"); ui_choice(3,1,1,261,60,240,"Song");
-ui_knob(1,79,159,"Cycle","%.3f beats",0.125,8,0.125,0.5,0);
-ui_knob(2,440,159,"Width","%.0f %%",1,99,1,50,0);
+<? knob(1,79,159,"Cycle","%.3f beats",0); ?>;
+<? knob(2,440,159,"Width","%.0f %%",0); ?>;
 ui_pulse(145,128,230,63,slider2*0.01,position);

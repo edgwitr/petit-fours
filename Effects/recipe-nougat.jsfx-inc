@@ -1,0 +1,18 @@
+<?
+control(1,"Split (Hz)",220,30,18000,1,":log");
+control(2,"Bass (dB)",-18,-48,0,0.1,"");
+control(3,"Treble (dB)",-15,-48,0,0.1,"");
+control(4,"Ratio (: 1)",3,1,12,0.1,"");
+control(5,"Release (ms)",140,20,800,1,":log");
+theme(6);
+unit(26,"Nougat","Two-band comp",16,0,0,0);
+field(0,1,"Split",-1,1);
+field(1,2,"Bass",-18,0);
+field(2,3,"Treble",-18,0);
+field(3,4,"Ratio",-19,0);
+field(4,5,"Release",-21,1);
+_suppress=rack_pass!=2;
+?>
+bands.pf_two_band(slot,x,y,a,d,w,h1,h2);
+u=bands.left; v=bands.right; w=1;
+<? _suppress=0; finish(); ?>

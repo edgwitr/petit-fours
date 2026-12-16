@@ -1,14 +1,17 @@
 desc:Petit Fours - Cinnamon
 // Studio 20 o layer position sustain tune | Wavetable
 tags: instrument synth layer
-slider1:25<0,100,0.1>-Position (%)
-slider2:0<-24,24,1>-Tune (st)
-slider3:8<1,1500,1:log>-Attack (ms)
-slider4:150<5,2000,1:log>-Decay (ms)
-slider5:70<0,100,1>-Sustain (%)
-slider6:240<5,3000,1:log>-Release (ms)
-slider7:-20<-60,-6,1>-Level (dB)
-slider8:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Position (%)",25,0,100,0.1,"");
+control(2,"Tune (st)",0,-24,24,1,"");
+control(3,"Attack (ms)",8,1,1500,1,":log");
+control(4,"Decay (ms)",150,5,2000,1,":log");
+control(5,"Sustain (%)",70,0,100,1,"");
+control(6,"Release (ms)",240,5,3000,1,":log");
+control(7,"Level (dB)",-20,-60,-6,1,"");
+theme(8);
+?>
 import math.jsfx-inc
 import osc.jsfx-inc
 import generator.jsfx-inc
@@ -44,13 +47,13 @@ spl1+=layer;
 @gfx 660 332
 ui_begin(660,332,"CINNAMON","WAVETABLE",0.81,0.7,1,0.35,0.2,0.6,8);
 ui_bank();
-ui_entry("Init"); ui_param(25); ui_param(0); ui_param(8); ui_param(150); ui_param(70); ui_param(240); ui_param(-20); ui_end_entry();
+<? initial(7); ?>
 ui_entry("Opal"); ui_param(9); ui_param(0); ui_param(370); ui_param(620); ui_param(78); ui_param(920); ui_param(-22); ui_end_entry();
 ui_entry("Porcelain"); ui_param(57); ui_param(12); ui_param(3); ui_param(410); ui_param(8); ui_param(220); ui_param(-21); ui_end_entry();
 ui_entry("Obsidian"); ui_param(97); ui_param(-12); ui_param(6); ui_param(230); ui_param(48); ui_param(190); ui_param(-19); ui_end_entry();
 ui_factory(660);
 ui_panel(14,50,632,116);
-ui_knob(1,76,106,"Position","%.1f %%",0,100,0.1,25,0);
+<? knob(1,76,106,"Position","%.1f %%",0); ?>;
 ui_dim(); ui_line(150,109,630,109);
 ui_color();
 i=0; last=109;
@@ -61,5 +64,5 @@ loop(240,
 );
 ui_caption(150,64,"SINE          /          REED          /          HOLLOW          /          GLASS");
 ui_panel(14,174,632,122);
-ui_knob(2,70,234,"Tune","%.0f st",-24,24,1,0,0);
+<? knob(2,70,234,"Tune","%.0f st",0); ?>;
 ui_layer_controls(234,8,150,70,240,-20);

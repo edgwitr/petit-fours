@@ -1,0 +1,17 @@
+<?
+control(1,"Input (dB)",0,-12,24,0.1,"");
+control(2,"Ceiling (dB)",-1,-24,0,0.1,"");
+control(3,"Release (ms)",100,5,1000,1,":log");
+theme(4);
+unit(17,"Crown","Limiter",0,0,0,0);
+field(0,1,"Input",-41,0);
+field(1,2,"Ceiling",-42,0);
+field(2,3,"Release",-40,1);
+_suppress=rack_pass!=2;
+?>
+gain=pf_gain(36*a-12); trim=pf_gain(24*d-24);
+u=x*gain; v=y*gain;
+b[5]=pf_crown(fresh ? 1 : b[5],pf_peak(u,v),trim,pf_slew(0.005*200^w));
+b[14]=-pf_db(b[5]); u*=b[5]; v*=b[5];
+w=1;
+<? _suppress=0; finish(); ?>

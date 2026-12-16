@@ -1,0 +1,22 @@
+<?
+// Stable kind, display name, per-voice state cells, requires upstream signal.
+function generator(id,label,cells,processor) (
+  kinds=max(kinds,id);
+  voice_cells=max(voice_cells,cells+1);
+  labels[id]=label; needs_audio[id]=processor;
+);
+labels=8192; needs_audio=8448;
+kinds=0; voice_cells=8; polyphony=8;
+generator(1,"Oscillator",3,0);
+generator(2,"Noise",0,0);
+generator(3,"Sift",4,1);
+generator(4,"Rack input",0,0);
+generator(5,"Coulis",4,1);
+row_cells=1+voice_cells*polyphony;
+function stack_menu(empty,occupied) local(i) (
+  i=1; loop(kinds,
+    printf("%s%s%s",i==1?"":"|",(empty && needs_audio[i]) || (occupied && i==4) ? "#" : "",labels[i]);
+    i+=1;
+  );
+);
+?>

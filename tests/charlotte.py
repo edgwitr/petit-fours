@@ -1,5 +1,6 @@
 """Validate the Charlotte bank and build a self-contained MIDI demo with --demo."""
 from pathlib import Path
+import native_source
 import scores
 import base64
 import struct
@@ -8,7 +9,7 @@ import re
 import sys
 root = Path(__file__).resolve().parents[1]
 fx = root / 'Effects'
-s = (fx / 'charlotte.jsfx').read_text()
+s = native_source.source(fx / 'charlotte.jsfx')
 bank = (fx / 'charlotte-bank.jsfx-inc').read_text()
 for name in re.findall(r'^import (.+)',s,re.M):
     assert (fx/name).exists()

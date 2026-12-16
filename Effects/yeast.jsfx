@@ -1,12 +1,15 @@
 desc:Petit Fours - Yeast
 // Studio 25 h source +Out | MIDI ADSR
 tags: modulation
-slider1:80<1,5000,1:log>-Attack
-slider2:320<1,5000,1:log>-Decay
-slider3:40<0,100,0.1>-Sustain
-slider4:400<1,5000,1:log>-Release
-slider5:0<0,1,1{Chocolat,Whipped Cream}>-Theme
-slider6:0<0,100,0.01>-Out (%)
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Attack",80,1,5000,1,":log");
+control(2,"Decay",320,1,5000,1,":log");
+control(3,"Sustain",40,0,100,0.1,"");
+control(4,"Release",400,1,5000,1,":log");
+theme(5);
+control(6,"Out (%)",0,0,100,0.01,"");
+?>
 import math.jsfx-inc
 import env.jsfx-inc
 import voice.jsfx-inc
@@ -41,13 +44,13 @@ remaining==0 ? (slider6=100*value; sliderchange(32););
 @gfx 520 230
 ui_begin(520,230,"YEAST","MIDI ADSR",0.96,0.70,0.53,0.56,0.23,0.09,5);
 ui_bank();
-ui_entry("Init"); ui_param(80); ui_param(320); ui_param(40); ui_param(400); ui_end_entry();
+<? initial(4); ?>
 ui_entry("Puff"); ui_param(4); ui_param(180); ui_param(0); ui_param(140); ui_end_entry();
 ui_entry("Rise"); ui_param(950); ui_param(600); ui_param(78); ui_param(950); ui_end_entry();
 ui_factory(520);
 ui_panel(14,50,492,122);
-ui_knob(1,76,110,"Attack","%.0f ms",1,5000,1,80,1);
-ui_knob(2,198,110,"Decay","%.0f ms",1,5000,1,320,1);
-ui_knob(3,322,110,"Sustain","%.1f %%",0,100,0.1,40,0);
-ui_knob(4,444,110,"Release","%.0f ms",1,5000,1,400,1);
+<? knob(1,76,110,"Attack","%.0f ms",1); ?>;
+<? knob(2,198,110,"Decay","%.0f ms",1); ?>;
+<? knob(3,322,110,"Sustain","%.1f %%",0); ?>;
+<? knob(4,444,110,"Release","%.0f ms",1); ?>;
 ui_dim(); ui_box(18,180,484,5); ui_color(); ui_box(18,180,484*value,5);

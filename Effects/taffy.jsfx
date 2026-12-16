@@ -1,9 +1,8 @@
 desc:Petit Fours - Taffy
 // Studio 55 ~ fx left right | Stereo delay
 tags: stereo stereo delay
-slider1:0<0,20,0.01>-Left (ms)
-slider2:7<0,20,0.01>-Right (ms)
-slider3:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+<? include("recipe.jsfx-inc"); ?>
+<? include("recipe-taffy.jsfx-inc"); ?>
 import math.jsfx-inc
 import dynamics.jsfx-inc
 import filter.jsfx-inc
@@ -17,7 +16,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-memset(0,0,16);
+memset(0,0,<? printf("%d",current[2]); ?>);
 size=ceil(0.03*srate)+4;
 slew=pf_slew(0.008); first=1;
 ext_tail_size=size;
@@ -37,7 +36,7 @@ peak_l=pf_peak_hold(peak_l,spl0,decay); peak_r=pf_peak_hold(peak_r,spl1,decay);
 @gfx 530 280
 ui_begin(530,280,"TAFFY","STEREO DELAY",0.62,0.85,1,0.12,0.35,0.55,3);
 ui_bank();
-ui_entry("Init"); ui_param(0); ui_param(7); ui_end_entry();
+<? initial(2); ?>
 ui_entry("Early Left"); ui_param(0); ui_param(12); ui_end_entry();
 ui_entry("Early Right"); ui_param(9); ui_param(0); ui_end_entry();
 ui_entry("Fine Align"); ui_param(0); ui_param(0.35); ui_end_entry();
@@ -47,5 +46,5 @@ ui_ink(); ui_text(265,72,"Independent channel delay   •   no feedback",1,1);
 ui_color(); ui_box(26,91,478*min(1,peak_l),5);
 ui_orange(); ui_box(26,100,478*min(1,peak_r),5);
 ui_panel(14,125,502,118);
-ui_knob(1,140,186,"Left","%.2f ms",0,20,0.01,0,0);
-ui_knob(2,390,186,"Right","%.2f ms",0,20,0.01,7,0);
+<? knob(1,140,186,"Left","%.2f ms",0); ?>;
+<? knob(2,390,186,"Right","%.2f ms",0); ?>;

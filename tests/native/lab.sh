@@ -25,5 +25,7 @@ done
 if [ "${1:-}" != --clean ]; then
   dir=$(mktemp -d "${TMPDIR:-/tmp}/recipe-lab.XXXXXX")
   cp RecipeLab.RPP.in "$dir/RecipeLab.RPP"
+  cp Slots.RPP.in "$dir/Slots.RPP"
   echo "$dir/RecipeLab.RPP"
+  echo "$dir/Slots.RPP"
 fi

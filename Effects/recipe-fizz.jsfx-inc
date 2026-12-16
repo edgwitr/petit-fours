@@ -1,0 +1,12 @@
+<?
+control(1,"Shift (Hz)",32,-500,500,0.1,"");
+control(2,"Mix (%)",55,0,100,1,"");
+theme(3);
+unit(37,"Fizz","Freq shift",64,0,0,0);
+field(0,1,"Shift",57,0);
+field(1,2,"Mix",53,0);
+_suppress=rack_pass!=2;
+?>
+unit.pf_frequency_shift(slot,x,y,pf_fx_hz_value(a),pf_fx_percent_value(d));
+u=unit.left; v=unit.right; w=1;
+<? _suppress=0; finish(); ?>

@@ -1,0 +1,20 @@
+<?
+control(1,"Early (ms)",125,1,1500,0.1,":log");
+control(2,"Feedback (%)",24,0,92,1,"");
+control(3,"Mix (%)",42,0,100,1,"");
+control(4,"Middle (ms)",250,1,1500,0.1,":log");
+control(5,"Late (ms)",375,1,1500,0.1,":log");
+control(6,"Spread (%)",80,0,100,1,"");
+theme(7);
+unit(34,"Millefeuille","Multi tap",64,0,0,0);
+field(0,1,"Early",51,1);
+field(1,2,"Feedback",52,0);
+field(2,3,"Mix",53,0);
+field(3,4,"Middle",51,1);
+field(4,5,"Late",51,1);
+field(5,6,"Spread",53,0);
+_suppress=rack_pass!=2;
+?>
+unit.pf_multitap(slot,x,y,pf_fx_ms_value(a),pf_fx_feedback_value(d),pf_fx_percent_value(w),pf_fx_ms_value(h1),pf_fx_ms_value(h2),pf_fx_percent_value(h3));
+u=unit.left; v=unit.right; w=1;
+<? _suppress=0; finish(); ?>

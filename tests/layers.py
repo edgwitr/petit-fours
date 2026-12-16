@@ -1,12 +1,13 @@
 """Rebuild the playable layer demo with --demo; otherwise check it."""
 from pathlib import Path
+import native_source
 import scores
 import re
 import sys
 
 root = Path(__file__).resolve().parents[1]
 def fx(kind, preset):
-    code = (root/'Effects'/f'{kind}.jsfx').read_text()
+    code = native_source.source(root/'Effects'/f'{kind}.jsfx')
     bank = dict(re.findall(r'ui_entry\("([^"]+)"\);(.*?)ui_end_entry',code))
     controls = re.findall(r'^slider\d+:([^<]+)<([^,]+),([^,]+),',code,re.M)
     for name,body in bank.items():
@@ -86,7 +87,7 @@ assert glass_demo.read_text()==glass
 print('Cinnamon wheel sweep OK')
 
 for source,name in enumerate(('flour','cinnamon'),1):
-    code=(Path(__file__).resolve().parents[1]/'Effects'/f'{name}.jsfx').read_text()
+    code=native_source.source(Path(__file__).resolve().parents[1]/'Effects'/f'{name}.jsfx')
     defaults=re.findall(r'^slider[3-7]:([^<]+)',code,re.M)
     row=re.search(r'ui_layer_controls\(([^)]+)\)',code)[1].split(',')
     assert row[1:]==defaults and len(defaults)==5, name

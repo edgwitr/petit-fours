@@ -1,50 +1,53 @@
 desc:Petit Fours - Mint
 // Studio 2 2 instrument | Stereo synth
 tags: instrument synth polyphonic stereo
-slider1:3<0,4,1{Off,Sine,Triangle,Saw,Pulse}>-A Wave
-slider2:0<-24,24,1>-A Tune
-slider3:72<0,100,1>-A Level
-slider4:-18<-100,100,1>-A Pan
-slider5:1<1,5,1>-A Voices
-slider6:9<0,36,0.1>-A Detune
-slider7:2<0,4,1{Off,Sine,Triangle,Saw,Pulse}>-B Wave
-slider8:0<-24,24,1>-B Tune
-slider9:44<0,100,1>-B Level
-slider10:18<-100,100,1>-B Pan
-slider11:1<1,5,1>-B Voices
-slider12:9<0,36,0.1>-B Detune
-slider13:2400<40,18000,1:log>-Cutoff
-slider14:18<0,90,1>-Resonance
-slider15:0<0,2,1{Low,Band,High}>-Mode
-slider16:-12<-48,0,0.1>-Output
-slider17:10<1,3000,1:log>-Amp Attack
-slider18:450<10,4000,1:log>-Amp Decay
-slider19:65<0,100,1>-Amp Sustain
-slider20:350<10,6000,1:log>-Amp Release
-slider21:10<1,3000,1:log>-Mod Attack
-slider22:450<10,4000,1:log>-Mod Decay
-slider23:65<0,100,1>-Mod Sustain
-slider24:350<10,6000,1:log>-Mod Release
-slider25:0.4<0.05,16,0.01:log>-LFO A (Hz)
-slider26:2<0.25,16,0.25>-LFO B (beats)
-slider27:0<0,100,1>-Noise
-slider28:60<0,100,1>-A Width
-slider29:60<0,100,1>-B Width
-slider30:50<5,95,1>-A Pulse width
-slider31:50<5,95,1>-B Pulse width
-slider32:0<0,100,1>-Sub
-slider33:0<0,24,0.1>-Drive (dB)
-slider34:0<0,100,1>-Chorus
-slider35:0<0,70,1>-Delay
-slider36:0.75<0.25,2,0.25>-Time (beats)
-slider37:34<0,80,1>-Feedback
-slider38:0<0,4,1{Sine,Triangle,Rise,Fall,Square}>-LFO A shape
-slider39:0<0,4,1{Sine,Triangle,Rise,Fall,Square}>-LFO B shape
-slider40:0<0,100,0.1>-Macro 1 Tone
-slider41:0<0,100,0.1>-Macro 2 Blend
-slider42:0<0,100,0.1>-Macro 3 Width
-slider43:0<0,100,0.1>-Macro 4 Motion
-slider44:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"A Wave",3,0,4,1,"{Off,Sine,Triangle,Saw,Pulse}");
+control(2,"A Tune",0,-24,24,1,"");
+control(3,"A Level",72,0,100,1,"");
+control(4,"A Pan",-18,-100,100,1,"");
+control(5,"A Voices",1,1,5,1,"");
+control(6,"A Detune",9,0,36,0.1,"");
+control(7,"B Wave",2,0,4,1,"{Off,Sine,Triangle,Saw,Pulse}");
+control(8,"B Tune",0,-24,24,1,"");
+control(9,"B Level",44,0,100,1,"");
+control(10,"B Pan",18,-100,100,1,"");
+control(11,"B Voices",1,1,5,1,"");
+control(12,"B Detune",9,0,36,0.1,"");
+control(13,"Cutoff",2400,40,18000,1,":log");
+control(14,"Resonance",18,0,90,1,"");
+control(15,"Mode",0,0,2,1,"{Low,Band,High}");
+control(16,"Output",-12,-48,0,0.1,"");
+control(17,"Amp Attack",10,1,3000,1,":log");
+control(18,"Amp Decay",450,10,4000,1,":log");
+control(19,"Amp Sustain",65,0,100,1,"");
+control(20,"Amp Release",350,10,6000,1,":log");
+control(21,"Mod Attack",10,1,3000,1,":log");
+control(22,"Mod Decay",450,10,4000,1,":log");
+control(23,"Mod Sustain",65,0,100,1,"");
+control(24,"Mod Release",350,10,6000,1,":log");
+control(25,"LFO A (Hz)",0.4,0.05,16,0.01,":log");
+control(26,"LFO B (beats)",2,0.25,16,0.25,"");
+control(27,"Noise",0,0,100,1,"");
+control(28,"A Width",60,0,100,1,"");
+control(29,"B Width",60,0,100,1,"");
+control(30,"A Pulse width",50,5,95,1,"");
+control(31,"B Pulse width",50,5,95,1,"");
+control(32,"Sub",0,0,100,1,"");
+control(33,"Drive (dB)",0,0,24,0.1,"");
+control(34,"Chorus",0,0,100,1,"");
+control(35,"Delay",0,0,70,1,"");
+control(36,"Time (beats)",0.75,0.25,2,0.25,"");
+control(37,"Feedback",34,0,80,1,"");
+control(38,"LFO A shape",0,0,4,1,"{Sine,Triangle,Rise,Fall,Square}");
+control(39,"LFO B shape",0,0,4,1,"{Sine,Triangle,Rise,Fall,Square}");
+control(40,"Macro 1 Tone",0,0,100,0.1,"");
+control(41,"Macro 2 Blend",0,0,100,0.1,"");
+control(42,"Macro 3 Width",0,0,100,0.1,"");
+control(43,"Macro 4 Motion",0,0,100,0.1,"");
+theme(44);
+?>
 import math.jsfx-inc
 import osc.jsfx-inc
 import filter.jsfx-inc

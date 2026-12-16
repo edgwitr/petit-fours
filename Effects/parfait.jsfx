@@ -1,9 +1,12 @@
 desc:Petit Fours - Parfait
 // Studio 74 I meter floor | Spectrum
 tags: meter stereo fft spectrum
-slider1:-96<-120,-60,1>-Floor (dB)
-slider2:0<0,1,1{Live,Hold}>-View
-slider3:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Floor (dB)",-96,-120,-60,1,"");
+control(2,"View",0,0,1,1,"{Live,Hold}");
+theme(3);
+?>
 import math.jsfx-inc
 import fft.jsfx-inc
 import panel.jsfx-inc

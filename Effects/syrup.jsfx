@@ -1,11 +1,14 @@
 desc:Petit Fours - Syrup
 // Studio 31 [ source +Out | Follower
 tags: modulation
-slider1:8<1,4000,1:log>-Attack
-slider2:180<1,4000,1:log>-Release
-slider3:6<0,36,0.1>-Boost
-slider4:0<0,1,1{Chocolat,Whipped Cream}>-Theme
-slider5:0<0,100,0.01>-Out (%)
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Attack",8,1,4000,1,":log");
+control(2,"Release",180,1,4000,1,":log");
+control(3,"Boost",6,0,36,0.1,"");
+theme(4);
+control(5,"Out (%)",0,0,100,0.01,"");
+?>
 import math.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
@@ -28,12 +31,12 @@ remaining-=1;
 @gfx 520 236
 ui_begin(520,236,"SYRUP","FOLLOWER",0.96,0.70,0.53,0.56,0.23,0.09,4);
 ui_bank();
-ui_entry("Init"); ui_param(8); ui_param(180); ui_param(6); ui_end_entry();
+<? initial(3); ?>
 ui_entry("Snap"); ui_param(1); ui_param(60); ui_param(12); ui_end_entry();
 ui_entry("Silk"); ui_param(100); ui_param(550); ui_param(9); ui_end_entry();
 ui_factory(520);
 ui_panel(14,50,492,122);
-ui_knob(1,96,110,"Attack","%.0f ms",1,4000,1,8,1);
-ui_knob(2,260,110,"Release","%.0f ms",1,4000,1,180,1);
-ui_knob(3,424,110,"Boost","%.1f dB",0,36,0.1,6,0);
+<? knob(1,96,110,"Attack","%.0f ms",1); ?>;
+<? knob(2,260,110,"Release","%.0f ms",1); ?>;
+<? knob(3,424,110,"Boost","%.1f dB",0); ?>;
 ui_dim(); ui_box(18,180,484,5); ui_color(); ui_box(18,180,484*value,5);

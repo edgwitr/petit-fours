@@ -1,0 +1,18 @@
+<?
+control(1,"Gain (dB)",0,-60,12,0.1,"");
+control(2,"Width (%)",100,0,200,1,"");
+control(3,"Monitor",0,0,1,1,"{Stereo,Mono}");
+control(4,"Left polarity",0,0,1,1,"{Normal,Inverted}");
+control(5,"Right polarity",0,0,1,1,"{Normal,Inverted}");
+control(6,"Channels",0,0,1,1,"{Normal,Swapped}");
+control(7,"Output",0,0,1,1,"{On,Muted}");
+theme(8);
+unit(12,"Spatula","Stereo",0,0,0,0);
+field(0,1,"Gain",-26,0);
+field(1,2,"Width",-27,0);
+_suppress=rack_pass!=2;
+?>
+matrix.pf_stereo(b+5,x,y,pf_gain(72*a-60),2*d,mode,f);
+u=matrix.left; v=matrix.right; w=1;
+pf_meter(b+9,u,v,exp(-1/(0.35*srate)),pf_slew(0.15));
+<? _suppress=0; finish(); ?>

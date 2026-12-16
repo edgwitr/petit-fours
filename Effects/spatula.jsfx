@@ -1,14 +1,8 @@
 desc:Petit Fours - Spatula
 // Studio 13 - fx gain width | Stereo + meter
 tags: utility stereo gain meter
-slider1:0<-60,12,0.1>-Gain (dB)
-slider2:100<0,200,1>-Width (%)
-slider3:0<0,1,1{Stereo,Mono}>-Monitor
-slider4:0<0,1,1{Normal,Inverted}>-Left polarity
-slider5:0<0,1,1{Normal,Inverted}>-Right polarity
-slider6:0<0,1,1{Normal,Swapped}>-Channels
-slider7:0<0,1,1{On,Muted}>-Output
-slider8:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+<? include("recipe.jsfx-inc"); ?>
+<? include("recipe-spatula.jsfx-inc"); ?>
 import math.jsfx-inc
 import stereo.jsfx-inc
 import preset.jsfx-inc
@@ -42,10 +36,7 @@ over_r=abs(spl1)>=1 ? srate : max(0,over_r-1);
 peak_l=0[4]; peak_r=0[5]; power_l=0[6]; power_r=0[7]; cross_lr=0[8];
 ui_begin(520,362,"SPATULA","STEREO TOOLS",1,0.89,0.69,0.44706,0.28235,0.13333,8);
 ui_bank();
-ui_entry("Init");
-  ui_param(0); ui_param(100); ui_param(0); ui_param(0);
-  ui_param(0); ui_param(0); ui_param(0);
-ui_end_entry();
+<? initial(7); ?>
 ui_entry("Mono Check");
   ui_param(0); ui_param(100); ui_param(1); ui_param(0);
   ui_param(0); ui_param(0); ui_param(0);
@@ -69,8 +60,8 @@ ui_end_entry();
 ui_factory(520);
 
 ui_panel(14,49,492,121);
-ui_knob(1,74,108,"Gain","%.1f dB",-60,12,0.1,0,0);
-ui_knob(2,180,108,"Width","%.0f %%",0,200,1,100,0);
+<? knob(1,74,108,"Gain","%.1f dB",0); ?>;
+<? knob(2,180,108,"Width","%.0f %%",0); ?>;
 ui_caption(258,70,"PEAK  /  dBFS");
 over_l>0 ? ui_warning() : ui_ink();
 peak_l<0.00001 ? strcpy(#ui_db,"-inf") : sprintf(#ui_db,"%.1f",pf_db(peak_l));

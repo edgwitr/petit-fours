@@ -1,9 +1,8 @@
 desc:Petit Fours - Domino
 // Studio 53 { fx first second | M/S matrix
 tags: stereo m/s matrix
-slider1:0<-12,12,0.1>-First (dB)
-slider2:0<-12,12,0.1>-Second (dB)
-slider3:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+<? include("recipe.jsfx-inc"); ?>
+<? include("recipe-domino.jsfx-inc"); ?>
 import math.jsfx-inc
 import dynamics.jsfx-inc
 import filter.jsfx-inc
@@ -17,7 +16,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-memset(0,0,16);
+memset(0,0,<? printf("%d",current[2]); ?>);
 size=ceil(0.03*srate)+4;
 slew=pf_slew(0.008); first=1;
 
@@ -37,7 +36,7 @@ peak_l=pf_peak_hold(peak_l,spl0,decay); peak_r=pf_peak_hold(peak_r,spl1,decay);
 @gfx 530 280
 ui_begin(530,280,"DOMINO","M/S MATRIX",0.62,0.85,1,0.12,0.35,0.55,3);
 ui_bank();
-ui_entry("Init"); ui_param(0); ui_param(0); ui_end_entry();
+<? initial(2); ?>
 ui_entry("Mid Focus"); ui_param(0); ui_param(-10); ui_end_entry();
 ui_entry("Side Lift"); ui_param(0); ui_param(3); ui_end_entry();
 ui_entry("Narrow"); ui_param(0); ui_param(-6); ui_end_entry();
@@ -47,5 +46,5 @@ ui_ink(); ui_text(265,72,"L/R to M/S or M/S to L/R   •   trims after conversio
 ui_color(); ui_box(26,91,478*min(1,peak_l),5);
 ui_orange(); ui_box(26,100,478*min(1,peak_r),5);
 ui_panel(14,125,502,118);
-ui_knob(1,140,186,"First","%.1f dB",-12,12,0.1,0,0);
-ui_knob(2,390,186,"Second","%.1f dB",-12,12,0.1,0,0);
+<? knob(1,140,186,"First","%.1f dB",0); ?>;
+<? knob(2,390,186,"Second","%.1f dB",0); ?>;

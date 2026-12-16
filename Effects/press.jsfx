@@ -1,14 +1,8 @@
 desc:Petit Fours - Press
 // Studio 16 c fx ratio mix | Compressor
 tags: compressor stereo
-slider1:-18<-48,0,0.1>-Threshold (dB)
-slider2:3<1,12,0.1>-Ratio
-slider3:12<0.2,80,0.1>-Attack (ms)
-slider4:140<20,800,1>-Release (ms)
-slider5:0<-12,12,0.1>-Output (dB)
-slider6:100<0,100,1>-Mix (%)
-slider7:0<0,1,1{Main,External 3/4}>-Detector
-slider8:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+<? include("recipe.jsfx-inc"); ?>
+<? include("recipe-press.jsfx-inc"); ?>
 import math.jsfx-inc
 import dynamics.jsfx-inc
 import preset.jsfx-inc
@@ -43,7 +37,7 @@ spl1*=gain;
 @gfx 660 302
 ui_begin(660,302,"PRESS","COMPRESSOR",1,0.69,0.72,0.6,0.16,0.23,8);
 ui_bank();
-ui_entry("Init"); ui_param(-18); ui_param(3); ui_param(12); ui_param(140); ui_param(0); ui_param(100); ui_param(0); ui_end_entry();
+<? initial(7); ?>
 ui_entry("Glue"); ui_param(-14); ui_param(2); ui_param(30); ui_param(220); ui_param(1); ui_param(100); ui_param(0); ui_end_entry();
 ui_entry("Snap"); ui_param(-24); ui_param(6); ui_param(24); ui_param(75); ui_param(2); ui_param(75); ui_param(0); ui_end_entry();
 ui_entry("Parallel"); ui_param(-32); ui_param(9); ui_param(2); ui_param(110); ui_param(6); ui_param(35); ui_param(0); ui_end_entry();
@@ -51,12 +45,12 @@ ui_entry("Duck"); ui_param(-32); ui_param(8); ui_param(1); ui_param(210); ui_par
 ui_factory(660);
 ui_reduction(660,gr);
 ui_panel(14,106,632,122);
-ui_knob(1,70,166,"Threshold","%.1f dB",-48,0,0.1,-18,0);
-ui_knob(2,174,166,"Ratio","%.1f:1",1,12,0.1,3,0);
-ui_knob(3,278,166,"Attack","%.1f ms",0.2,80,0.1,12,1);
-ui_knob(4,382,166,"Release","%.0f ms",20,800,1,140,1);
-ui_knob(5,486,166,"Output","%.1f dB",-12,12,0.1,0,0);
-ui_knob(6,590,166,"Mix","%.0f %%",0,100,1,100,0);
+<? knob(1,70,166,"Threshold","%.1f dB",0); ?>;
+<? knob(2,174,166,"Ratio","%.1f:1",0); ?>;
+<? knob(3,278,166,"Attack","%.1f ms",1); ?>;
+<? knob(4,382,166,"Release","%.0f ms",1); ?>;
+<? knob(5,486,166,"Output","%.1f dB",0); ?>;
+<? knob(6,590,166,"Mix","%.0f %%",0); ?>;
 ui_choice(7,0,0,14,236,150,"Main");
 ui_choice(7,1,0,164,236,150,"External 3/4");
 ui_dim(); ui_text(330,251,slider7 ? "Send the key signal to channels 3/4." : "Detector follows the stereo input.",1,0);

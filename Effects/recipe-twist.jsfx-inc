@@ -1,0 +1,17 @@
+<?
+control(1,"Rate (Hz)",0.23,0.02,4,0.01,"");
+control(2,"Center (Hz)",850,100,4000,1,":log");
+control(3,"Sweep (oct)",2.7,0,4,0.1,"");
+control(4,"Mix (%)",50,0,100,1,"");
+theme(5);
+unit(11,"Twist","Phaser",0,0,0,0);
+field(0,1,"Rate",-23,1);
+field(1,2,"Center",-24,1);
+field(2,4,"Mix",-2,0);
+field(3,3,"Sweep",-25,0);
+_suppress=rack_pass!=2;
+?>
+b[5]=pf_lfo_tick(b[5],pf_lfo_step(0.02*200^a));
+u=pf_phaser_channel(b+6,x,100*40^d,4*h1,pf_lfo_sine(b[5],0));
+v=pf_phaser_channel(b+10,y,100*40^d,4*h1,pf_lfo_cosine(b[5]));
+<? _suppress=0; finish(); ?>

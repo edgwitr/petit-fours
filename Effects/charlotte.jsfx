@@ -1,55 +1,60 @@
 desc:Petit Fours - Charlotte
 // Studio 36 ` instrument | Rack synth
 tags: instrument synth polyphonic stereo
-slider1:3<0,4,1{Off,Sine,Triangle,Saw,Square}>-A Wave
-slider2:0<-24,24,1>-A Tune
-slider3:72<0,100,1>-A Level
-slider4:-18<-100,100,1>-A Pan
-slider5:1<1,3,1>-A Voices
-slider6:9<0,36,0.1>-A Spread
-slider7:2<0,4,1{Off,Sine,Triangle,Saw,Square}>-B Wave
-slider8:0<-24,24,1>-B Tune
-slider9:44<0,100,1>-B Level
-slider10:18<-100,100,1>-B Pan
-slider11:1<1,3,1>-B Voices
-slider12:9<0,36,0.1>-B Spread
-slider13:2400<30,18000,1:log>-Cutoff
-slider14:18<0,100,1>-Resonance
-slider15:0<0,2,1{Low,Band,High}>-Mode
-slider16:-12<-48,0,0.1>-Output
-slider17:10<1,3000,1:log>-Amp Attack
-slider18:450<10,4000,1:log>-Amp Decay
-slider19:65<0,100,1>-Amp Sustain
-slider20:350<10,6000,1:log>-Amp Release
-slider21:10<1,3000,1:log>-Mod Attack
-slider22:450<10,4000,1:log>-Mod Decay
-slider23:65<0,100,1>-Mod Sustain
-slider24:350<10,6000,1:log>-Mod Release
-slider25:0.4<0.05,16,0.01:log>-LFO A (Hz)
-slider26:2<0.25,16,0.25>-LFO B (beats)
-slider27:0<0,100,1>-Noise
-slider28:0<0,8,1{Off,LFO A,LFO B,Mod ADSR,Amp ADSR,Velocity,Wheel,Random,Key}>-Route 1 Source
-slider29:0<0,9,1{Cutoff,Resonance,A tune,B tune,A level,B level,A pan,B pan,Noise,Volume}>-Route 1 Target
-slider30:0<-100,100,1>-Route 1 Amount
-slider31:0<0,8,1{Off,LFO A,LFO B,Mod ADSR,Amp ADSR,Velocity,Wheel,Random,Key}>-Route 2 Source
-slider32:0<0,9,1{Cutoff,Resonance,A tune,B tune,A level,B level,A pan,B pan,Noise,Volume}>-Route 2 Target
-slider33:0<-100,100,1>-Route 2 Amount
-slider34:0<0,8,1{Off,LFO A,LFO B,Mod ADSR,Amp ADSR,Velocity,Wheel,Random,Key}>-Route 3 Source
-slider35:0<0,9,1{Cutoff,Resonance,A tune,B tune,A level,B level,A pan,B pan,Noise,Volume}>-Route 3 Target
-slider36:0<-100,100,1>-Route 3 Amount
-slider37:0<0,8,1{Off,LFO A,LFO B,Mod ADSR,Amp ADSR,Velocity,Wheel,Random,Key}>-Route 4 Source
-slider38:0<0,9,1{Cutoff,Resonance,A tune,B tune,A level,B level,A pan,B pan,Noise,Volume}>-Route 4 Target
-slider39:0<-100,100,1>-Route 4 Amount
-slider40:0<0,1,1{Chocolat,Whipped Cream}>-Theme
-slider41:0<0,100,0.1>-Macro 1
-slider42:0<0,100,0.1>-Macro 2
-slider43:0<0,100,0.1>-Macro 3
-slider44:0<0,100,0.1>-Macro 4
-slider45:0<0,100,0.1>-Macro 5
-slider46:0<0,100,0.1>-Macro 6
-slider47:0<0,100,0.1>-Macro 7
-slider48:0<0,100,0.1>-Macro 8
-slider49:100<0,100,0.1>-Assort Mix (%)
+<? include("recipe.jsfx-inc"); ?>
+<? include("recipe-stack.jsfx-inc"); ?>
+<? include("recipe-targets.jsfx-inc"); ?>
+<?
+control(1,"A Wave",3,0,4,1,"{Off,Sine,Triangle,Saw,Square}");
+control(2,"A Tune",0,-24,24,1,"");
+control(3,"A Level",72,0,100,1,"");
+control(4,"A Pan",-18,-100,100,1,"");
+control(5,"A Voices",1,1,3,1,"");
+control(6,"A Spread",9,0,36,0.1,"");
+control(7,"B Wave",2,0,4,1,"{Off,Sine,Triangle,Saw,Square}");
+control(8,"B Tune",0,-24,24,1,"");
+control(9,"B Level",44,0,100,1,"");
+control(10,"B Pan",18,-100,100,1,"");
+control(11,"B Voices",1,1,3,1,"");
+control(12,"B Spread",9,0,36,0.1,"");
+control(13,"Cutoff",2400,30,18000,1,":log");
+control(14,"Resonance",18,0,100,1,"");
+control(15,"Mode",0,0,2,1,"{Low,Band,High}");
+control(16,"Output",-12,-48,0,0.1,"");
+control(17,"Amp Attack",10,1,3000,1,":log");
+control(18,"Amp Decay",450,10,4000,1,":log");
+control(19,"Amp Sustain",65,0,100,1,"");
+control(20,"Amp Release",350,10,6000,1,":log");
+control(21,"Mod Attack",10,1,3000,1,":log");
+control(22,"Mod Decay",450,10,4000,1,":log");
+control(23,"Mod Sustain",65,0,100,1,"");
+control(24,"Mod Release",350,10,6000,1,":log");
+control(25,"LFO A (Hz)",0.4,0.05,16,0.01,":log");
+control(26,"LFO B (beats)",2,0.25,16,0.25,"");
+control(27,"Noise",0,0,100,1,"");
+control(28,"Route 1 Source",0,0,8,1,"{Off,LFO A,LFO B,Mod ADSR,Amp ADSR,Velocity,Wheel,Random,Key}");
+route(29,1);
+control(30,"Route 1 Amount",0,-100,100,1,"");
+control(31,"Route 2 Source",0,0,8,1,"{Off,LFO A,LFO B,Mod ADSR,Amp ADSR,Velocity,Wheel,Random,Key}");
+route(32,2);
+control(33,"Route 2 Amount",0,-100,100,1,"");
+control(34,"Route 3 Source",0,0,8,1,"{Off,LFO A,LFO B,Mod ADSR,Amp ADSR,Velocity,Wheel,Random,Key}");
+route(35,3);
+control(36,"Route 3 Amount",0,-100,100,1,"");
+control(37,"Route 4 Source",0,0,8,1,"{Off,LFO A,LFO B,Mod ADSR,Amp ADSR,Velocity,Wheel,Random,Key}");
+route(38,4);
+control(39,"Route 4 Amount",0,-100,100,1,"");
+theme(40);
+control(41,"Macro 1",0,0,100,0.1,"");
+control(42,"Macro 2",0,0,100,0.1,"");
+control(43,"Macro 3",0,0,100,0.1,"");
+control(44,"Macro 4",0,0,100,0.1,"");
+control(45,"Macro 5",0,0,100,0.1,"");
+control(46,"Macro 6",0,0,100,0.1,"");
+control(47,"Macro 7",0,0,100,0.1,"");
+control(48,"Macro 8",0,0,100,0.1,"");
+control(49,"Assort Mix (%)",100,0,100,0.1,"");
+?>
 slider50:/amp_models:none:-Ganache IR file
 import math.jsfx-inc
 import dynamics.jsfx-inc
@@ -96,7 +101,7 @@ out_pin:Right
 
 @init
 pf_ir_last=-999;
-pf_midi_init(8,32,20);
+pf_midi_init(<? printf("%d",polyphony); ?>,32,20);
 phase_a = phase_b = 0;
 // 0..255 voices; 256..335 channel state; 344..379 route scratch;
 // 384..393 live values for the display; 512 onward MIDI queue.
@@ -109,10 +114,8 @@ mods=pf_reserve(408);
 // The FX patch follows the 812 synth cells. Only the patch persists.
 patch=pf_reserve(584);
 lane=pf_reserve(184);
-// BEGIN Recipe state
-lane_plan=pf_reserve(144); lane_states=pf_reserve(1365);
-memset(lane_states,0,1365);
-// END Recipe state
+lane_plan=pf_reserve(144); lane_states=pf_reserve(<? printf("%d",21*row_cells); ?>);
+memset(lane_states,0,<? printf("%d",21*row_cells); ?>);
 fx_src=pf_reserve(15);
 fx_size=ceil(0.03*srate)+4;
 fx_state=pf_reserve(pf_box_cells());
@@ -187,15 +190,13 @@ function charlotte_target(id,x,y,w) (
 // Convert a modulation sum back to the same dial scale as its base value.
 function charlotte_position(id,target_id,delta,lo,hi) local(v) (
   v=slider(id);
-// BEGIN Recipe arc
   target_id==0 ? v=pf_sift_cutoff_mod(v,delta) :
   target_id==1 ? v=pf_sift_resonance_mod(v,delta) :
-  target_id<=3 ? v+=12*delta :
+  target_id<=3 ? v+=<? printf("%d",pitch_span); ?>*delta :
   target_id==9 ? v+=20*log10(max(0.0001,min(1,1+delta))) :
   v+=100*delta;
   v=max(lo,min(hi,v));
   target_id==0 ? log(v/lo)/log(hi/lo) : (v-lo)/(hi-lo);
-// END Recipe arc
 );
 function charlotte_via_index(row,j) ((row>=16 ? row-8 : row)*10+j;);
 function charlotte_knob(id,x,y,label,fmt,lo,hi,tick,def,lg,target_id)
@@ -247,10 +248,8 @@ local(hot,slot,linked,k,angle,n,actual,amt,source,a,b) (
     );
     display_age>0 ? (
       actual=live[target_id];
-// BEGIN Recipe live
       target_id==4 || target_id==5 || target_id==6 || target_id==7 || target_id==8 ? actual*=100;
       target_id==9 ? actual=slider16+20*log10(max(0.0001,actual));
-// END Recipe live
       n=lg ? log(max(lo,actual)/lo)/log(hi/lo) : (actual-lo)/(hi-lo);
       angle=(0.75+1.5*max(0,min(1,n)))*$pi;
       ui_ink(); gfx_circle((x+30*cos(angle))*ui_s,(y+30*sin(angle))*ui_s,3*ui_s,1,1);
@@ -774,12 +773,10 @@ function charlotte_add(kind) local(id,q,k,n) (
   id<=21 && n<16 ? (
     id<=2 ? (
       k=id==1 ? 1 : 7;
-// BEGIN Recipe defaults
       ui_write(k,3,1); ui_write(k+1,0,1); ui_write(k+2,50,1);
       ui_write(k+3,0,1); ui_write(k+4,1,1); ui_write(k+5,9,1);
     ) : id==3 ? ui_write(27,20,1) : id==4 ? (
       ui_write(13,pf_sift_cutoff_init(),1); ui_write(14,pf_sift_resonance_init(),1); ui_write(15,0,1);
-// END Recipe defaults
     );
     pf_stack_insert(lane,id,kind);
     gen_sel=n; gen_scroll=max(0,n-4); sliderchange(-1);
@@ -792,10 +789,8 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
   sprintf(#gen_count,"GENERATORS   %d",n); ui_caption(24,72,#gen_count);
   n<16 && candy_button(196,59,105,"+ Add",0) ? (
     q=pf_stack_row(lane,5);
-// BEGIN Recipe menu
-    m=candy_menu(196,84,!n ? "Oscillator|Noise|#Sift|Rack input|#Coulis" :
-      q[0] ? "Oscillator|Noise|Sift|#Rack input|Coulis" : "Oscillator|Noise|Sift|Rack input|Coulis");
-// END Recipe menu
+    m=candy_menu(196,84,!n ? "<? stack_menu(1,0); ?>" :
+      q[0] ? "<? stack_menu(0,1); ?>" : "<? stack_menu(0,0); ?>");
     m ? charlotte_add(m);
     n=pf_stack_count(lane);
   );
@@ -809,7 +804,7 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
     i=j+gen_scroll; y=92+j*33;
     id=lane[i]; q=pf_stack_row(lane,id); k=q[0];
     sprintf(#gen_name,"%02d    %s",i+1,id==1 ? "Osc A" : id==2 ? "Osc B" :
-      id==5 ? "Rack input" : k==1 ? "Oscillator" : k==2 ? "Noise" : k==5 ? "Coulis" : "Sift");
+      pf_stack_name(k));
     candy_button(23,y,165,#gen_name,gen_sel==i) ? gen_sel=i;
     i>0 && candy_button(193,y,33,"Up",0) ? (act=-1; first=i;);
     i<n-1 && candy_button(228,y,43,"Down",0) ? (act=1; first=i;);
@@ -835,7 +830,6 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
     k==1 ? (
       base=id==1 ? 1 : id==2 ? 7 : -q-1;
       charlotte_wave(base,494,57,146);
-// BEGIN Recipe osc
       id<=2 ? (
         charlotte_knob(base+1,380,160,"Tune","%.0f st",-24,24,1,0,0,id+1);
         charlotte_knob(base+2,487,160,"Level","%.0f %%",0,100,1,50,0,id+3);
@@ -847,7 +841,6 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
       );
       ui_knob(base+(id<=2 ? 4 : -4),701,160,"Unison","%.0f",1,3,1,1,0);
       ui_knob(base+(id<=2 ? 5 : -5),808,160,"Spread","%.1f ct",0,36,0.1,9,0);
-// END Recipe osc
       ui_color(); j=0;
       loop(241,
         y=254-22*pf_wave(ui_dial_value(base),(j%120)/120,1/120);
@@ -855,10 +848,8 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
         a=y; j+=1;
       );
     ) : k==2 ? (
-// BEGIN Recipe noise
       id==3 ? charlotte_knob(27,410,160,"Level","%.0f %%",0,100,1,20,0,8)
             : ui_knob(-q-1,410,160,"Level","%.0f %%",0,100,1,20,0);
-// END Recipe noise
       ui_dim(); ui_text(500,160,"White noise added at this point in the lane.",1,0);
     ) : k==5 ? (
       j=0; loop(4,
@@ -875,10 +866,8 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
         j+=1;
       );
       id==4 ? (
-// BEGIN Recipe sift
         charlotte_knob(13,480,160,"Cutoff","%.0f Hz",pf_sift_cutoff_min(),pf_sift_cutoff_max(),1,pf_sift_cutoff_init(),1,0);
         charlotte_knob(14,610,160,"Reso","%.0f %%",pf_sift_resonance_min(),pf_sift_resonance_max(),1,pf_sift_resonance_init(),0,1);
-// END Recipe sift
       ) : (
         pf_sift_cutoff_knob(-q-1,480,160);
         pf_sift_resonance_knob(-q-2,610,160);
@@ -901,13 +890,11 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
   ui_panel(12,306,434,120);
   n ? (
     ui_color(); ui_box(12,306,434,3);
-    ui_knob(17,55,366,"Attack","%.0f ms",1,3000,1,10,1);
-    ui_knob(18,141,366,"Decay","%.0f ms",10,4000,1,450,1);
-    ui_knob(19,227,366,"Sustain","%.0f %%",0,100,1,65,0);
-    ui_knob(20,313,366,"Release","%.0f ms",10,6000,1,350,1);
-// BEGIN Recipe output
+    <? knob(17,55,366,"Attack","%.0f ms",1); ?>;
+    <? knob(18,141,366,"Decay","%.0f ms",1); ?>;
+    <? knob(19,227,366,"Sustain","%.0f %%",0); ?>;
+    <? knob(20,313,366,"Release","%.0f ms",1); ?>;
     charlotte_knob(16,399,366,"Output","%.1f dB",-48,0,0.1,-12,0,9);
-// END Recipe output
   ) : (ui_dim(); ui_text(229,366,"No output",1,1););
 );
 
@@ -957,9 +944,7 @@ src[23]=1;
 memset(src+17,0,6);
 env_n=pf_rack_env_prepare(rates,env_params,env_coeff,env_states);
 rack_n=pf_rack_prepare(rates,synced,phases,active_slots,rack_steps,tempo,mods);
-// BEGIN Recipe reset
-lane_reset ? (memset(lane_states,0,1365); lane_reset=0;);
-// END Recipe reset
+lane_reset ? (memset(lane_states,0,<? printf("%d",21*row_cells); ?>); lane_reset=0;);
 lane_n=pf_stack_compile(lane,lane_plan,lane_states);
 audio_n=pf_audio_prepare(mods,audio_order,audio_states);
 proc_n=pf_processors(mods,proc_order,held_values);
@@ -1010,18 +995,13 @@ loop(voices,
     pf_matrix_add(src,dest,28,4);
 
     // Smooth each voice separately, including changes to the routing itself.
-// BEGIN Recipe destinations
-    dest[0]=pf_sift_cutoff_mod(slider13,dest[0]);
-    dest[1]=pf_sift_resonance_mod(slider14,dest[1]);
-    dest[2]=slider2+12*dest[2];
-    dest[3]=slider8+12*dest[3];
-    dest[4]=max(0,min(1,slider3*0.01+dest[4]));
-    dest[5]=max(0,min(1,slider9*0.01+dest[5]));
-    dest[6]=max(-1,min(1,slider4*0.01+dest[6]));
-    dest[7]=max(-1,min(1,slider10*0.01+dest[7]));
-    dest[8]=max(0,min(1,slider27*0.01+dest[8]));
+    <?
+      printf("dest[0]=pf_sift_cutoff_mod(slider%d,dest[0]);\n",ids[0]);
+      printf("dest[1]=pf_sift_resonance_mod(slider%d,dest[1]);\n",ids[1]);
+      i=2;loop(2,printf("dest[%d]=slider%d+%d*dest[%d];\n",i,ids[i],pitch_span,i);i+=1;);
+      i=4;loop(5,printf("dest[%d]=max(%d,min(1,slider%d*0.01+dest[%d]));\n",i,i==6 || i==7 ? -1 : 0,ids[i],i);i+=1;);
+    ?>
     dest[9]=max(0,min(1,1+dest[9]));
-// END Recipe destinations
     state=p+21;
     state[0]==0 ? memcpy(state,dest,10);
     j=0;
@@ -1060,8 +1040,8 @@ fx_page ? (
   ui_begin(900,830,"ASSORT","CHARLOTTE",1,0.68,0.54,0.58,0.21,0.11,40);
   candy_editor(41,fx_state,fx_src);
   patch[2]=1;
-  ui_knob(49,510,662,"FX Mix","%.1f %%",0,100,0.1,100,0);
-  ui_knob(16,740,662,"Output","%.1f dB",-48,0,0.1,-12,0);
+  <? knob(49,510,662,"FX Mix","%.1f %%",0); ?>;
+  <? knob(16,740,662,"Output","%.1f dB",0); ?>;
   candy_button(14,735,154,"<  Back to synth",0) ? patch[2]=0;
   ui_dim(); ui_text(193,748,"Macros 1-8 also control the synth. Rack presets change effects only.",1,0);
 ) : (
@@ -1108,16 +1088,16 @@ ui_factory(900);
 charlotte_lane();
 ui_panel(450,306,434,120);
 ui_caption(460,365,"MOD");
-ui_knob(21,545,366,"Attack","%.0f ms",1,3000,1,10,1);
-ui_knob(22,640,366,"Decay","%.0f ms",10,4000,1,450,1);
-ui_knob(23,735,366,"Sustain","%.0f %%",0,100,1,65,0);
-ui_knob(24,830,366,"Release","%.0f ms",10,6000,1,350,1);
+<? knob(21,545,366,"Attack","%.0f ms",1); ?>;
+<? knob(22,640,366,"Decay","%.0f ms",1); ?>;
+<? knob(23,735,366,"Sustain","%.0f %%",0); ?>;
+<? knob(24,830,366,"Release","%.0f ms",1); ?>;
 
 ui_panel(12,432,876,120);
 ui_kind=ui_page==3 ? mods[(ui_selected-16)*68] : 0;
 ui_kind==2 || ui_kind==3 ? charlotte_pattern_editor(ui_selected-16) : (
-  ui_knob(25,70,491,"LFO A","%.2f Hz",0.05,16,0.01,0.4,1);
-  ui_knob(26,510,491,"LFO B","%.2f beats",0.25,16,0.25,2,0);
+  <? knob(25,70,491,"LFO A","%.2f Hz",1); ?>;
+  <? knob(26,510,491,"LFO B","%.2f beats",0); ?>;
   ui_j=0;
   loop(2,
     ui_x0=136+440*ui_j;

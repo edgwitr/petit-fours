@@ -1,0 +1,9 @@
+<?
+control(1,"Gain",100,0,100,0.1,"");
+theme(2);
+unit(8,"Salt","VCA",0,0,0,0);
+field(0,1,"Gain",-15,0);
+_suppress=rack_pass!=2;
+?>
+u=x*a; v=y*a; w=1;
+<? _suppress=0; finish(); ?>

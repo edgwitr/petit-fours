@@ -1,0 +1,14 @@
+<?
+control(1,"Slice (ms)",240,20,750,1,":log");
+control(2,"Feedback (%)",24,0,92,1,"");
+control(3,"Mix (%)",44,0,100,1,"");
+theme(4);
+unit(35,"Tatin","Reverse",64,0,0,0);
+field(0,1,"Slice",54,1);
+field(1,2,"Feedback",52,0);
+field(2,3,"Mix",53,0);
+_suppress=rack_pass!=2;
+?>
+unit.pf_reverse(slot,x,y,pf_fx_slice_value(a),pf_fx_feedback_value(d),pf_fx_percent_value(w));
+u=unit.left; v=unit.right; w=1;
+<? _suppress=0; finish(); ?>

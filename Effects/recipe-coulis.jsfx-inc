@@ -1,0 +1,20 @@
+<?
+control(1,"Frequency (Hz)",1000,20,20000,1,":log");
+control(2,"Gain (dB)",0,-18,18,0.1,"");
+control(3,"Q",1,0.25,16,0.01,":log");
+control(4,"Mode",0,0,3,1,"{Bell,Low shelf,High shelf,Notch}");
+theme(5);
+unit(7,"Coulis","EQ",0,0,0,0);
+field(0,1,"Frequency",-12,1);
+field(1,2,"Gain",-13,0);
+field(2,3,"Q",-14,1);
+modes(4,"Bell|Low shelf|High shelf|Notch");
+option(0,"Bell");
+option(1,"Low shelf");
+option(2,"High shelf");
+option(3,"Notch");
+_suppress=rack_pass!=2;
+?>
+pf_eq_prepare(b+10,pf_coulis_frequency_value(a),pf_coulis_gain_value(d),pf_coulis_q_value(w),mode);
+u=pf_eq_tick(b+10,b+6,x); v=pf_eq_tick(b+10,b+8,y); w=1;
+<? _suppress=0; finish(); ?>

@@ -1,12 +1,8 @@
 desc:Petit Fours - Caramel
 // Studio 6 4 fx drive mix | Drive
 tags: saturation distortion waveshaper stereo
-slider1:6<0,36,0.1>-Drive (dB)
-slider2:0<0,2,1{Silk,Ember,Edge}>-Curve
-slider3:100<0,100,1>-Compensation (%)
-slider4:50<0,100,1>-Mix (%)
-slider5:0<-24,12,0.1>-Output (dB)
-slider6:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+<? include("recipe.jsfx-inc"); ?>
+<? include("recipe-caramel.jsfx-inc"); ?>
 import math.jsfx-inc
 import saturation.jsfx-inc
 import preset.jsfx-inc
@@ -18,10 +14,10 @@ out_pin:Right
 
 @init
 // 2x polyphase FIR. Two 16-sample delays at 2x = 16 host samples.
-pdc_delay = 16;
+pdc_delay=<? printf("%d",current[3]); ?>;
 pdc_bot_ch = 0;
 pdc_top_ch = 2;
-memset(0, 0, 384);
+memset(0,0,<? printf("%d",current[2]); ?>);
 pos = 0;
 first = 1;
 left.last = left.dc = right.last = right.dc = 0;
@@ -61,10 +57,7 @@ over = level >= 1 ? srate : max(0, over - 1);
 @gfx 500 350
 ui_begin(500,350,"CARAMEL","WAVESHAPER",1,0.61,0.44,0.61176,0.21961,0.09412,6);
 ui_bank();
-ui_entry("Init");
-  ui_param(6); ui_param(0); ui_param(100); ui_param(50);
-  ui_param(0);
-ui_end_entry();
+<? initial(5); ?>
 ui_entry("Silk Bus");
   ui_param(4); ui_param(0); ui_param(100); ui_param(28);
   ui_param(-0.5);
@@ -101,7 +94,7 @@ ui_caption(348,78,"OUT  /  dBFS");
 over>0 ? ui_warning() : ui_ink();
 peak<0.00001 ? strcpy(#ui_db,"-inf") : sprintf(#ui_db,"%.1f",pf_db(peak));
 ui_text(389,117,#ui_db,2,1);
-ui_knob(1,70,262,"Drive","%.1f dB",0,36,0.1,6,0);
-ui_knob(3,190,262,"Comp.","%.0f %%",0,100,1,100,0);
-ui_knob(4,310,262,"Mix","%.0f %%",0,100,1,50,0);
-ui_knob(5,430,262,"Output","%.1f dB",-24,12,0.1,0,0);
+<? knob(1,70,262,"Drive","%.1f dB",0); ?>;
+<? knob(3,190,262,"Comp.","%.0f %%",0); ?>;
+<? knob(4,310,262,"Mix","%.0f %%",0); ?>;
+<? knob(5,430,262,"Output","%.1f dB",0); ?>;

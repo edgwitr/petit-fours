@@ -1,0 +1,16 @@
+<?
+control(1,"Rate (Hz)",0.42,0.05,3,0.01,"");
+control(2,"Depth (ms)",3.5,0,8,0.1,"");
+control(3,"Mix (%)",45,0,100,1,"");
+theme(4);
+unit(2,"Ripple","Chorus",0,0,0,0);
+field(0,1,"Rate",-3,1);
+field(1,2,"Depth",-4,0);
+field(2,3,"Mix",-2,0);
+_suppress=rack_pass!=2;
+?>
+chorus.phase=b[5]; chorus.pos=b[6]; chorus.age=b[7];
+chorus.pf_chorus(slot+512,size,pf_lfo_step(0.05*60^a),0.008*srate*d,w,x,y);
+b[5]=chorus.phase; b[6]=chorus.pos; b[7]=chorus.age;
+u=chorus.left; v=chorus.right; w=1;
+<? _suppress=0; finish(); ?>

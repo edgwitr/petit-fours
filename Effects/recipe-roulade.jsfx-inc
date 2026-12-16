@@ -1,0 +1,16 @@
+<?
+control(1,"Speed (Hz)",4.6,0.2,9,0.1,":log");
+control(2,"Depth (%)",70,0,100,1,"");
+control(3,"Mix (%)",85,0,100,1,"");
+control(4,"Split (Hz)",800,250,1600,1,":log");
+theme(5);
+unit(44,"Roulade","Rotary",512,0,0,0);
+field(0,1,"Speed",63,1);
+field(1,2,"Depth",53,0);
+field(2,3,"Mix",53,0);
+field(3,4,"Split",64,1);
+_suppress=rack_pass!=2;
+?>
+unit.pf_rotary(slot,x,y,pf_fx_speed_value(a),pf_fx_percent_value(d),pf_fx_percent_value(w),pf_fx_split_value(h1));
+u=unit.left; v=unit.right; w=1;
+<? _suppress=0; finish(); ?>

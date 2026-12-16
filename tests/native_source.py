@@ -1,0 +1,42 @@
+"""Read declarative Recipe rows for offline tests and demo fixtures only."""
+from pathlib import Path
+import re
+
+fx = Path(__file__).resolve().parents[1]/'Effects'
+
+
+def racks():
+    names = []
+    for lib in re.findall(r'include\("([^"]+)"\)', (fx/'recipe-rack.jsfx-inc').read_text()):
+        definition = (fx/lib).read_text()
+        number,name = re.findall(r'^unit\((\d+),"([^"]+)"',definition,re.M)[0]
+        assert int(number)==len(names)+1 and name not in names, lib
+        names.append(name)
+    return names
+
+
+def source(path):
+    """Expose parameters and Init to the existing MIDI and parity oracles."""
+    code = path.read_text()
+    ref = re.search(r'include\("(recipe-[^"]+)"\)',code)
+    if ref and ref[1] != 'recipe-'+path.stem+'.jsfx-inc': ref = None
+    body = (fx/ref[1]).read_text() if ref else code
+    body = re.sub(r'^theme\((\d+)\);',r'control(\1,"Theme",0,0,1,1,"{Chocolat,Whipped Cream}");',body,flags=re.M)
+    if path.stem=='charlotte':
+        labels=re.findall(r'^target\(\d+,"([^"]+)"',(fx/'recipe-targets.jsfx-inc').read_text(),re.M)
+        assert len(labels)==10
+        body=re.sub(r'^route\((\d+),(\d+)\);',r'control(\1,"Route \2 Target",0,0,9,1,"{'+','.join(labels)+'}");',body,flags=re.M)
+    rows = re.findall(r'^control\((\d+),"([^"]+)",([-.\d]+),([-.\d]+),([-.\d]+),([-.\d]+),"([^"]*)"\);',body,re.M)
+    assert rows and [int(r[0]) for r in rows]==list(range(1,len(rows)+1)), path
+    header = []
+    for i,label,v,lo,hi,step,choices in rows:
+        assert float(lo)<=float(v)<=float(hi) and float(step)>0, (path,i)
+        header.append(f'slider{i}:{v}<{lo},{hi},{step}{choices}>-{label}')
+    def init(m):
+        return 'ui_entry("Init"); '+''.join(f'ui_param({r[2]}); ' for r in rows[:int(m[1])])+'ui_end_entry();'
+    code = re.sub(r'<\? initial\((\d+)\); \?>',init,code)
+    if ref:
+        props = re.search(r'^unit\(\d+,"[^"]+","[^"]+",(\d+),(\d+),',body,re.M)
+        for j in (2,3):
+            code = code.replace('<? printf("%d",current['+str(j)+']); ?>',props[j-1])
+    return code.replace('<? include("recipe.jsfx-inc");','\n'.join(header)+'\n<?',1)

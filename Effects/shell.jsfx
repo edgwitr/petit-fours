@@ -1,14 +1,8 @@
 desc:Petit Fours - Shell
 // Studio 38 @ fx threshold range attack release | Gate / Expander
 tags: dynamics stereo gate / expander
-slider1:-42<-72,0,0.1>-Threshold (dB)
-slider2:60<0,90,0.1>-Range (dB)
-slider3:2<1,10,0.1>-Ratio
-slider4:1<0.1,50,0.1:log>-Attack (ms)
-slider5:40<0,300,1>-Hold (ms)
-slider6:120<5,1000,1:log>-Release (ms)
-slider7:0<0,1,1{Gate,Expand}>-Mode
-slider8:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+<? include("recipe.jsfx-inc"); ?>
+<? include("recipe-shell.jsfx-inc"); ?>
 import math.jsfx-inc
 import dynamics.jsfx-inc
 import preset.jsfx-inc
@@ -31,19 +25,19 @@ spl0*=gain; spl1*=gain;
 @gfx 660 302
 ui_begin(660,302,"SHELL","GATE / EXPANDER",0.52,0.88,0.79,0.14,0.44,0.35,8);
 ui_bank();
-ui_entry("Init"); ui_param(-42); ui_param(60); ui_param(2); ui_param(1); ui_param(40); ui_param(120); ui_param(0); ui_end_entry();
+<? initial(7); ?>
 ui_entry("Tight Kit"); ui_param(-30); ui_param(80); ui_param(3); ui_param(0.2); ui_param(28); ui_param(54); ui_param(0); ui_end_entry();
 ui_entry("Soft Room"); ui_param(-48); ui_param(18); ui_param(2); ui_param(3); ui_param(70); ui_param(240); ui_param(1); ui_end_entry();
 ui_entry("Breath"); ui_param(-38); ui_param(12); ui_param(1.6); ui_param(2); ui_param(50); ui_param(160); ui_param(1); ui_end_entry();
 ui_factory(660);
 ui_reduction(660,gr);
 ui_panel(14,106,632,122);
-ui_knob(1,70,166,"Threshold","%.1f dB",-72,0,0.1,-42,0);
-ui_knob(2,174,166,"Range","%.1f dB",0,90,0.1,60,0);
-ui_knob(3,278,166,"Ratio","%.1f:1",1,10,0.1,2,0);
-ui_knob(4,382,166,"Attack","%.1f ms",0.1,50,0.1,1,1);
-ui_knob(5,486,166,"Hold","%.0f ms",0,300,1,40,0);
-ui_knob(6,590,166,"Release","%.0f ms",5,1000,1,120,1);
+<? knob(1,70,166,"Threshold","%.1f dB",0); ?>;
+<? knob(2,174,166,"Range","%.1f dB",0); ?>;
+<? knob(3,278,166,"Ratio","%.1f:1",0); ?>;
+<? knob(4,382,166,"Attack","%.1f ms",1); ?>;
+<? knob(5,486,166,"Hold","%.0f ms",0); ?>;
+<? knob(6,590,166,"Release","%.0f ms",1); ?>;
 ui_choice(7,0,0,14,236,150,"Gate");
 ui_choice(7,1,0,164,236,150,"Expand");
 ui_dim(); ui_text(330,251,slider7 ? "Ratio controls downward expansion." : "Gate uses Range. Ratio applies to Expand.",1,0);

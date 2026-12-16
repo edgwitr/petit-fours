@@ -1,0 +1,13 @@
+<REAPER_PROJECT 0.1 "7.35" 0
+  <TRACK
+    MAINSEND 0
+    <FXCHAIN
+      SHOW 1
+      LASTSEL 0
+      BYPASS 0 0 0
+      <JS "petit-fours/lab-slots-check.jsfx" ""
+        -
+      >
+    >
+  >
+>

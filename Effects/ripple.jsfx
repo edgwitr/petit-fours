@@ -1,10 +1,8 @@
 desc:Petit Fours - Ripple
 // Studio 9 7 fx rate depth mix | Chorus
 tags: chorus stereo
-slider1:0.42<0.05,3,0.01>-Rate (Hz)
-slider2:3.5<0,8,0.1>-Depth (ms)
-slider3:45<0,100,1>-Mix (%)
-slider4:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+<? include("recipe.jsfx-inc"); ?>
+<? include("recipe-ripple.jsfx-inc"); ?>
 import math.jsfx-inc
 import lfo.jsfx-inc
 import delay.jsfx-inc
@@ -44,7 +42,7 @@ spl0=chorus.left; spl1=chorus.right;
 @gfx 480 310
 ui_begin(480,310,"RIPPLE","STEREO CHORUS",0.56,0.89,0.79,0.07843,0.39216,0.32941,4);
 ui_bank();
-ui_entry("Init"); ui_param(0.42); ui_param(3.5); ui_param(45); ui_end_entry();
+<? initial(3); ?>
 ui_entry("Silk Doubler"); ui_param(0.18); ui_param(1.2); ui_param(32); ui_end_entry();
 ui_entry("Sea Glass"); ui_param(0.55); ui_param(4.2); ui_param(48); ui_end_entry();
 ui_entry("Worn Cassette"); ui_param(0.73); ui_param(1.7); ui_param(100); ui_end_entry();
@@ -67,6 +65,6 @@ loop(2,
   );
   ui_ch+=1;
 );
-ui_knob(1,89,218,"Rate","%.2f Hz",0.05,3,0.01,0.42,0);
-ui_knob(2,240,218,"Depth","%.1f ms",0,8,0.1,3.5,0);
-ui_knob(3,391,218,"Mix","%.0f %%",0,100,1,45,0);
+<? knob(1,89,218,"Rate","%.2f Hz",0); ?>;
+<? knob(2,240,218,"Depth","%.1f ms",0); ?>;
+<? knob(3,391,218,"Mix","%.0f %%",0); ?>;

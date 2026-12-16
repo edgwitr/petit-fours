@@ -1,9 +1,8 @@
 desc:Petit Fours - Swirl
 // Studio 17 w fx mix | Stereo rotation
 tags: stereo utility
-slider1:0<-45,45,0.1>-Angle (deg)
-slider2:100<0,100,1>-Mix (%)
-slider3:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+<? include("recipe.jsfx-inc"); ?>
+<? include("recipe-swirl.jsfx-inc"); ?>
 import math.jsfx-inc
 import stereo.jsfx-inc
 import preset.jsfx-inc
@@ -29,11 +28,11 @@ spl0=rot.left; spl1=rot.right;
 @gfx 380 210
 ui_begin(380,210,"SWIRL","ROTATE",0.56,0.85,1,0.11,0.32,0.53,3);
 ui_bank();
-ui_entry("Init"); ui_param(0); ui_param(100); ui_end_entry();
+<? initial(2); ?>
 ui_entry("Lean Left"); ui_param(-15); ui_param(100); ui_end_entry();
 ui_entry("Lean Right"); ui_param(15); ui_param(100); ui_end_entry();
 ui_entry("Side / Mid"); ui_param(45); ui_param(100); ui_end_entry();
 ui_factory(380);
 ui_panel(14,50,352,124);
-ui_knob(1,104,111,"Angle","%.1f deg",-45,45,0.1,0,0);
-ui_knob(2,276,111,"Mix","%.0f %%",0,100,1,100,0);
+<? knob(1,104,111,"Angle","%.1f deg",0); ?>;
+<? knob(2,276,111,"Mix","%.0f %%",0); ?>;

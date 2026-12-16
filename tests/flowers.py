@@ -1,5 +1,6 @@
 """Generate or verify a paired sampler demo with an embedded plucked C4."""
 from pathlib import Path
+import native_source
 import scores
 import base64, math, re, struct, sys, textwrap
 
@@ -29,10 +30,10 @@ out=examples/'Prism.RPP'
 if '--demo' in sys.argv:
     out.write_text(demo)
 assert out.read_text()==demo
-bloom=(root/'Effects/bloom.jsfx').read_text()
+bloom=native_source.source(root/'Effects/bloom.jsfx')
 params=re.findall(r'^slider(\d+):([^<]+)<([^,]+),([^,]+),([\d.]+)',bloom,re.M)
 assert len(params)==61
-mint=(root/'Effects/mint.jsfx').read_text()
+mint=native_source.source(root/'Effects/mint.jsfx')
 common=re.findall(r'^slider(\d+):([^<]+)<([^,]+),([^,]+),([\d.]+)',mint,re.M)
 for i in range(43):
     if i not in (0,6):

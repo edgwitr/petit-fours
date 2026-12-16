@@ -3,7 +3,7 @@
 単体版と Studio にある全製品。数字はホストごとの保存 ID。共通ラックは Assort と Charlotte で使える。
 Charlotte 発音部は対応する行の種類を示す。Oscillator と Noise は単体版と設定範囲が異なる。固定端子の Rack input、Bowl、MIDI、Plate は表から除く。
 
-[登録表](../tools/recipe.py) から `python3 tools/build.py` で自動生成。
+登録方法は [Recipe への登録](README.md#recipe-への登録) を参照。ホストの対応を変えたらこの表も更新する。
 
 | 単体版 | 役割 | 共通ラック | Charlotte 発音部 | Patisserie 入力 → 出力 |
 | --- | --- | --- | --- | --- |

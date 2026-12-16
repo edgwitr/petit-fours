@@ -1,11 +1,14 @@
 desc:Petit Fours - Granita
 // Studio 34 ; sample position level | Grain sampler
 tags: instrument sampler
-slider1:0<0,100,0.1>-Position
-slider2:60<0,127,1>-Root
-slider3:-15<-60,-6,1>-Level
-slider4:90<10,500,1:log>-Grain
-slider5:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Position",0,0,100,0.1,"");
+control(2,"Root",60,0,127,1,"");
+control(3,"Level",-15,-60,-6,1,"");
+control(4,"Grain",90,10,500,1,":log");
+theme(5);
+?>
 import math.jsfx-inc
 import env.jsfx-inc
 import voice.jsfx-inc
@@ -32,13 +35,13 @@ pf_capture_tick(1,slider1*0.01,slider4,slider2,cap_gain);
 @gfx 520 316
 ui_begin(520,316,"GRANITA","GRANULAR",0.96,0.70,0.53,0.56,0.23,0.09,5);
 ui_bank();
-ui_entry("Init"); ui_param(0); ui_param(60); ui_param(-15); ui_param(90); ui_end_entry();
+<? initial(4); ?>
 ui_entry("Cloud"); ui_param(30); ui_param(60); ui_param(-18); ui_param(180); ui_end_entry();
 ui_entry("Frost"); ui_param(65); ui_param(72); ui_param(-20); ui_param(32); ui_end_entry();
 ui_factory(520);
 ui_panel(14,50,492,122);
-ui_knob(1,76,110,"Position","%.1f %%",0,100,0.1,0,0);
-ui_knob(2,198,110,"Root","%.0f",0,127,1,60,0);
-ui_knob(3,322,110,"Level","%.0f dB",-60,-6,1,-15,0);
-ui_knob(4,444,110,"Grain","%.0f ms",10,500,1,90,1);
+<? knob(1,76,110,"Position","%.1f %%",0); ?>;
+<? knob(2,198,110,"Root","%.0f",0); ?>;
+<? knob(3,322,110,"Level","%.0f dB",0); ?>;
+<? knob(4,444,110,"Grain","%.0f ms",1); ?>;
 ui_capture();

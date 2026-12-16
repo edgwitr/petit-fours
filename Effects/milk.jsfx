@@ -1,12 +1,15 @@
 desc:Petit Fours - Milk
 // Studio 19 v source +Out | LFO source
 tags: modulation LFO
-slider1:0.5<0.05,8,0.01>-Rate (Hz)
-slider2:4<0.25,16,0.25>-Cycle (beats)
-slider3:0<0,1,1{Free,Sync}>-Clock
-slider4:0<0,2,1{Sine,Triangle,Square}>-Shape
-slider5:0<0,1,1{Chocolat,Whipped Cream}>-Theme
-slider6:50<0,100,0.01>-Out (%)
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Rate (Hz)",0.5,0.05,8,0.01,"");
+control(2,"Cycle (beats)",4,0.25,16,0.25,"");
+control(3,"Clock",0,0,1,1,"{Free,Sync}");
+control(4,"Shape",0,0,2,1,"{Sine,Triangle,Square}");
+theme(5);
+control(6,"Out (%)",50,0,100,0.01,"");
+?>
 import lfo.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
@@ -35,7 +38,7 @@ spl1=spl1;
 @gfx 480 274
 ui_begin(480,274,"MILK","LFO",0.45,0.91,0.77,0.05,0.40,0.33,5);
 ui_bank();
-ui_entry("Init"); ui_param(0.5); ui_param(4); ui_param(0); ui_param(0); ui_end_entry();
+<? initial(4); ?>
 ui_entry("Breath"); ui_param(0.12); ui_param(8); ui_param(0); ui_param(0); ui_end_entry();
 ui_entry("Tide"); ui_param(0.5); ui_param(4); ui_param(1); ui_param(1); ui_end_entry();
 ui_entry("Chop"); ui_param(2); ui_param(0.5); ui_param(1); ui_param(2); ui_end_entry();
@@ -50,8 +53,8 @@ loop(160,
 ui_ink(); ui_line(26+320*phase,56,26+320*phase,106);
 sprintf(#reading,"%.1f %%",slider6); ui_text(406,81,#reading,2,1);
 ui_panel(14,118,452,122);
-ui_knob(1,71,178,"Rate","%.2f Hz",0.05,8,0.01,0.5,1);
-ui_knob(2,185,178,"Cycle","%.2f beats",0.25,16,0.25,4,0);
+<? knob(1,71,178,"Rate","%.2f Hz",1); ?>;
+<? knob(2,185,178,"Cycle","%.2f beats",0); ?>;
 ui_choice(3,0,0,248,133,95,"Free");
 ui_choice(3,1,0,349,133,95,"Sync");
 ui_choice(4,0,0,248,186,60,"Sine");

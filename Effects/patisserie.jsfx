@@ -1,9 +1,12 @@
 desc:Petit Fours - Patisserie
 // Studio 3 J instrument | Modular synth
 tags: instrument modular synth
-slider1:-18<-60,-9,0.1>-Plate (dB)
-slider2:0<0,1,1{Chocolat,Whipped Cream}>-Theme
-slider3:0<0,1,1{MIDI,Auto}>-Voice mode
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Plate (dB)",-18,-60,-9,0.1,"");
+theme(2);
+control(3,"Voice mode",0,0,1,1,"{MIDI,Auto}");
+?>
 import math.jsfx-inc
 import trigger.jsfx-inc
 import pitch.jsfx-inc
@@ -47,9 +50,8 @@ signals=pf_reserve(pastry_endpoints());
 vca_cv=pf_reserve(pastry_endpoints());
 audio=pf_reserve(pastry_endpoints());
 meters=pf_reserve(15);
-// BEGIN Recipe state
-states=pf_reserve(36*(voices+1));
-// END Recipe state
+object_width=pastry_state_width(); voice_width=12*object_width;
+states=pf_reserve(voice_width*(voices+1));
 preview=pf_reserve(stride);
 solo=pf_reserve(stride);
 table_base=pf_reserve(pf_table_cells());
@@ -81,7 +83,6 @@ function pastry_transport(playing) local(start) (
   running && !start ? solo[0]=4;
   running=start;
 );
-// BEGIN Recipe voice
 // Snapshot on the block boundary. Never dereference GUI routing in @sample.
 // State is indexed by (voice, stable ID), independent of sorting and display.
 function pastry_plan() local(i,j,r,s,c,k,dirty,reset,row) (
@@ -99,8 +100,8 @@ function pastry_plan() local(i,j,r,s,c,k,dirty,reset,row) (
     r[0]==17 && (s[1]!=r[1] || s[2]!=r[2] || s[5]!=r[5]) ? reset=1;
     dirty|=reset || s[1]!=r[1] || s[2]!=r[2] || s[3]!=r[3];
     reset ? (
-      row=states+3*(i-1);
-      loop(voices+1,memset(row,0,3); row+=36;);
+      row=states+object_width*(i-1);
+      loop(voices+1,memset(row,0,object_width); row+=voice_width;);
       memset(c,0,10); c[9]=edits[i]; meters[i]=0;
     );
     memcpy(s,r,12); k=s[0];
@@ -164,7 +165,7 @@ function pastry_plan() local(i,j,r,s,c,k,dirty,reset,row) (
 );
 function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,mixed,cv,src) (
   active_now=1; gate=p[0]!=4;
-  !p[6] ? (memset(row,0,36); p[6]=1;);
+  !p[6] ? (memset(row,0,voice_width); p[6]=1;);
   p[14]+=gate_slew*(gate-p[14]);
   p[14]<0.00001 ? p[14]=0 : p[14]>0.99999 ? p[14]=1;
   signals[14]=vca_cv[14]=auto_mode ? 0 : p[14];
@@ -175,7 +176,7 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,mixed,cv
   loop(count,
     i=order[j]; j+=1;
     i==13 ? (signals[i]=raw; audio[i]=mixed;) : (
-      r=pastry_row(snapshot,i); c=coeff+10*i; b=row+3*(i-1); k=r[0];
+      r=pastry_row(snapshot,i); c=coeff+10*i; b=row+object_width*(i-1); k=r[0];
       pastry_tonal(k) ? (
         r[7]==3 ? (
           dt=pf_note_step(pf_cv_note(signals[r[1]]),base_hz)*c[2];
@@ -291,7 +292,7 @@ function pastry_tick() local(y,p,row,i,j,r,c) (
   active_now=y=p=0; row=states;
   auto_mode ? (
     solo[0] && patch_ok ? (
-      y=pastry_voice(solo,states+36*voices,220/srate);
+      y=pastry_voice(solo,states+voice_width*voices,220/srate);
       // Fade even patches that bypass the direct-output gate via Salt.
       y*=solo[14];
       !running && !solo[14] ? solo[0]=0;
@@ -299,7 +300,7 @@ function pastry_tick() local(y,p,row,i,j,r,c) (
   ) : (
     loop(voices,
       p[0] && patch_ok ? y+=pastry_voice(p,row,pf_pitch(p));
-      p+=stride; row+=36;
+      p+=stride; row+=voice_width;
     );
     preview[0] && patch_ok ? (
       remaining>0 ? remaining-=1 : preview[0]=4;
@@ -309,7 +310,6 @@ function pastry_tick() local(y,p,row,i,j,r,c) (
   voice_active=active_now;
   y*=gain; peak=pf_peak_hold(peak,y,meter_decay); y;
 );
-// END Recipe voice
 
 @serialize
 file_avail(0)>=0 ? (rebuild=1; selected=-1; adding=page=paint=manual_run=running=0; solo ? solo[0]=0;);
@@ -706,7 +706,7 @@ view_kind==3 ? (
   pastry_knob(view_row[0],view_row,4,459,310);
   ui_caption(278,179,"SIGNAL LEVEL"); meter(278,218,362,meters[selected]);
 ) : selected==13 ? mixer_view() : (
-  ui_knob(1,459,235,"Level","%.1f dB",-60,-9,0.1,-18,0);
+  <? knob(1,459,235,"Level","%.1f dB",0); ?>;
   meter(278,340,362,1+pf_db(peak)/60);
   ui_dim(); ui_text(700,350,"REAPER     L + R",1,0);
 );

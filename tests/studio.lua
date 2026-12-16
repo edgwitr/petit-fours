@@ -191,10 +191,17 @@ for _,item in ipairs(catalog) do
   seen[kind],shortcuts[key]=true,true
   local path="Effects/"..kind..".jsfx"
   local params,desc={},nil
+  local function readControl(line)
+    local id,label=line:match('^control%((%d+),"([^"]+)"')
+    if id then params[tonumber(id)-1]=label:match("^(%S+)") end
+    local theme=line:match("^theme%((%d+)%)")
+    if theme then params[tonumber(theme)-1]="Theme" end
+  end
   for line in io.lines(path) do
     desc=desc or line:match("^desc:Petit Fours %- (.+)")
-    local id,label=line:match("^slider(%d+):.*>%-?([^%(]+)")
-    if id then params[tonumber(id)-1]=label:match("^(%S+)") end
+    readControl(line)
+    local lib=line:match('include%("(recipe%-[^"]+)"')
+    if lib=="recipe-"..kind..".jsfx-inc" then for row in io.lines("Effects/"..lib) do readControl(row) end end
   end
   assert(desc==name,path)
   if controls[kind] then assert(params[controls[kind]]=="Theme",kind) end

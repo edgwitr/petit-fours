@@ -1,10 +1,8 @@
 desc:Petit Fours - Crumb
 // Studio 5 3 fx bits mix | Bitcrusher
 tags: bitcrusher stereo
-slider1:7<3,16,1>-Bits
-slider2:6400<500,48000,1:log>-Sample rate (Hz)
-slider3:65<0,100,1>-Mix (%)
-slider4:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+<? include("recipe.jsfx-inc"); ?>
+<? include("recipe-crumb.jsfx-inc"); ?>
 import math.jsfx-inc
 import stereo.jsfx-inc
 import preset.jsfx-inc
@@ -42,9 +40,7 @@ spl1=pf_fade(spl1,crusher.right,wet);
 @gfx 480 310
 ui_begin(480,310,"CRUMB","BIT CRUSHER",1,0.78,0.51,0.52157,0.27843,0.07451,4);
 ui_bank();
-ui_entry("Init");
-  ui_param(7); ui_param(6400); ui_param(65);
-ui_end_entry();
+<? initial(3); ?>
 ui_entry("Dust");
   ui_param(12); ui_param(18000); ui_param(28);
 ui_end_entry();
@@ -77,6 +73,6 @@ loop(1,
   );
   ui_ch+=1;
 );
-ui_knob(1,89,218,"Bits","%.0f",3,16,1,7,0);
-ui_knob(2,240,218,"Rate","%.0f Hz",500,48000,1,6400,1);
-ui_knob(3,391,218,"Mix","%.0f %%",0,100,1,65,0);
+<? knob(1,89,218,"Bits","%.0f",0); ?>;
+<? knob(2,240,218,"Rate","%.0f Hz",1); ?>;
+<? knob(3,391,218,"Mix","%.0f %%",0); ?>;

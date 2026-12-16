@@ -1,9 +1,8 @@
 desc:Petit Fours - Fondant
 // Studio 54 } fx split amount | Mono bass
 tags: stereo mono bass
-slider1:130<30,600,1:log>-Split (Hz)
-slider2:100<0,100,1>-Amount (%)
-slider3:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+<? include("recipe.jsfx-inc"); ?>
+<? include("recipe-fondant.jsfx-inc"); ?>
 import math.jsfx-inc
 import dynamics.jsfx-inc
 import filter.jsfx-inc
@@ -17,7 +16,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-memset(0,0,16);
+memset(0,0,<? printf("%d",current[2]); ?>);
 size=ceil(0.03*srate)+4;
 slew=pf_slew(0.008); first=1;
 
@@ -37,7 +36,7 @@ peak_l=pf_peak_hold(peak_l,spl0,decay); peak_r=pf_peak_hold(peak_r,spl1,decay);
 @gfx 530 280
 ui_begin(530,280,"FONDANT","MONO BASS",0.62,0.85,1,0.12,0.35,0.55,3);
 ui_bank();
-ui_entry("Init"); ui_param(130); ui_param(100); ui_end_entry();
+<? initial(2); ?>
 ui_entry("Sub Lock"); ui_param(85); ui_param(100); ui_end_entry();
 ui_entry("Club"); ui_param(180); ui_param(100); ui_end_entry();
 ui_entry("Soft Center"); ui_param(280); ui_param(60); ui_end_entry();
@@ -47,5 +46,5 @@ ui_ink(); ui_text(265,72,"Reduce low-frequency Side without changing Mid",1,1);
 ui_color(); ui_box(26,91,478*min(1,peak_l),5);
 ui_orange(); ui_box(26,100,478*min(1,peak_r),5);
 ui_panel(14,125,502,118);
-ui_knob(1,140,186,"Split","%.0f Hz",30,600,1,130,1);
-ui_knob(2,390,186,"Amount","%.0f %%",0,100,1,100,0);
+<? knob(1,140,186,"Split","%.0f Hz",1); ?>;
+<? knob(2,390,186,"Amount","%.0f %%",0); ?>;

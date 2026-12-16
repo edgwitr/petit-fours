@@ -1,0 +1,12 @@
+<?
+control(1,"Split (Hz)",130,30,600,1,":log");
+control(2,"Amount (%)",100,0,100,1,"");
+theme(3);
+unit(31,"Fondant","Mono bass",16,0,0,0);
+field(0,1,"Split",-51,1);
+field(1,2,"Amount",-2,0);
+_suppress=rack_pass!=2;
+?>
+bands.pf_mono_bass(slot,x,y,a,d);
+u=bands.left; v=bands.right; w=1;
+<? _suppress=0; finish(); ?>

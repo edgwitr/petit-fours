@@ -1,0 +1,20 @@
+<?
+control(1,"Cutoff (Hz)",2400,30,18000,1,"");
+control(2,"Resonance (%)",15,0,100,1,"");
+control(3,"Mix (%)",100,0,100,1,"");
+control(4,"Pass",0,0,2,1,"{Low,Band,High}");
+theme(5);
+unit(1,"Sift","Filter",0,0,0,0);
+field(0,1,"Cutoff",-1,1);
+field(1,2,"Resonance",-2,0);
+field(2,3,"Mix",-2,0);
+modes(4,"Low pass|Band pass|High pass");
+option(0,"Low pass");
+option(1,"Band pass");
+option(2,"High pass");
+_suppress=rack_pass!=2;
+?>
+z=pf_sift_g(pf_sift_cutoff_value(a));
+u=pf_svf(b+6,x,z,pf_sift_d(pf_sift_resonance_value(d)),mode);
+v=pf_svf(b+8,y,z,pf_sift_d(pf_sift_resonance_value(d)),mode);
+<? _suppress=0; finish(); ?>

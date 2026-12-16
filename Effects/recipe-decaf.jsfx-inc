@@ -1,0 +1,16 @@
+<?
+control(1,"Mains (Hz)",50,45,65,0.1,"");
+control(2,"Focus (Q)",42,2,80,0.1,":log");
+control(3,"Mix (%)",100,0,100,1,"");
+control(4,"Harmonics (%)",75,0,100,1,"");
+theme(5);
+unit(49,"Decaf","Hum removal",512,0,0,0);
+field(0,1,"Mains",72,0);
+field(1,2,"Focus",62,1);
+field(2,3,"Mix",53,0);
+field(3,4,"Harmonics",53,0);
+_suppress=rack_pass!=2;
+?>
+unit.pf_hum_notch(slot,x,y,pf_fx_mains_value(a),pf_fx_quality_value(d),pf_fx_percent_value(w),pf_fx_percent_value(h1));
+u=unit.left; v=unit.right; w=1;
+<? _suppress=0; finish(); ?>

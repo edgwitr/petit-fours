@@ -2,6 +2,8 @@
 
 REAPER 用のシンセ、エフェクト、変調モジュール、計測器全79種。Init を除く303種類の FACTORY プリセットと、10種類の共有ラックプリセットを収録。
 
+導入は Effects ディレクトリの中身をまとめて REAPER の `Effects/petit-fours` に置く。REAPER 7.35 で動作確認。JSFX の編集・使用に Python や事前ビルドは不要。
+
 | 入口 | 内容 |
 | --- | --- |
 | [Recipe](Effects/Recipe.md) | 単体版、共通ラック、Charlotte 発音部、Patisserie の対応と端子一覧 |
@@ -666,7 +668,7 @@ Pulse は毎秒 4 回の音量変化、Glass は原音を残さず金属的な�
 
 右下の LIGHT で Whipped Cream、DARK で Chocolat に切り替える。
 初期値は Chocolat。テーマは FX ごとにプロジェクトに保存され、FACTORY や Init では変わらない。
-手動でコピーするときは [共通パネル](Effects/panel.jsfx-inc) など、各 JSFX の import にあるファイルも同じフォルダに置く。
+手動でコピーするときは [共通パネル](Effects/panel.jsfx-inc) など、各 JSFX の import と include が参照するファイルも同じフォルダに置く。
 更新前から開いている FX は再読み込みする。
 
 - ノブを上にドラッグすると値が増え、下にドラッグすると減る。Shift を押しながら動かすと変化量が 1/10 になる。
@@ -674,9 +676,7 @@ Pulse は毎秒 4 回の音量変化、Glass は原音を残さず金属的な�
 - Sprout の折れ線は ADSR の概形。VOICES の数字は MIDI ノート番号で、青はリリース中の音。
 - Ripple、Turntable、Twist の線は左右の変調の概形で、色付きが左、灰色が右。Crumb は正弦波を処理した模式図。
 
-新しい JSFX ではヘッダーに `import preset.jsfx-inc` と `import panel.jsfx-inc` を置き、標準表示を隠す項目はスライダー名の先頭に
-`-` を付ける。`@gfx` で `ui_begin` を呼び、連続値には `ui_knob`、選択肢ごとに `ui_choice` を使う。
-ノブの最小値・最大値・刻み・初期値は slider 宣言に合わせる。最小構成は [pinch.jsfx](Effects/pinch.jsfx) を参照。
+新しい JSFX では [Recipe](Effects/README.md#単体-jsfx-の生成) の control と knob でスライダーと GUI の値域を共有する。最小構成は [pinch.jsfx](Effects/pinch.jsfx) を参照。
 
 ## Petit Fours - Spatula
 

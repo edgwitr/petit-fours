@@ -1,0 +1,23 @@
+<?
+control(1,"Depth (%)",85,0,100,1,"");
+control(2,"Stereo phase (deg)",180,0,180,1,"");
+control(3,"Shape",2,1,12,0.1,"");
+control(4,"Cycle (beats)",2,0.25,8,0.25,"");
+theme(5);
+unit(5,"Turntable","Pan",0,0,0,0);
+rack_pass ? control(60,"Rate",1,0.05,20,0.01,"");
+field(0,60,"Rate",-7,1);
+override(1,60);
+field(1,1,"Depth",-2,0);
+rack_pass ? control(62,"Mix",100,0,100,1,"");
+field(2,62,"Mix",-2,0);
+field(3,2,"Phase",-8,0);
+field(4,3,"Shape",-9,0);
+field(5,4,"Cycle",-10,0);
+_suppress=rack_pass!=2;
+?>
+step=mode ? pf_lfo_sync(tempo,0.25*(1+floor(31*h3+0.5))) : pf_lfo_step(0.05*400^a);
+b[5]=pf_lfo_tick(b[5],step);
+u=x*pf_pan_lfo(b[5],0,1+11*h2,d);
+v=y*pf_pan_lfo(b[5],h1*$pi,1+11*h2,d);
+<? _suppress=0; finish(); ?>

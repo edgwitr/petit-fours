@@ -1,0 +1,12 @@
+<?
+control(1,"Frequency (Hz)",110,1,2000,0.1,"");
+control(2,"Mix (%)",30,0,100,1,"");
+theme(3);
+unit(4,"Bonbon","Ring",0,0,0,0);
+field(0,1,"Frequency",-6,1);
+field(2,2,"Mix",-2,0);
+_suppress=rack_pass!=2;
+?>
+z=pf_ring_gain(b[5],w); u=x*z; v=y*z; w=1;
+b[5]=pf_lfo_tick(b[5],pf_lfo_step(2000^a));
+<? _suppress=0; finish(); ?>

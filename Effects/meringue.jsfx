@@ -1,8 +1,11 @@
 desc:Petit Fours - Meringue
 // Studio 75 U meter target | LUFS + true peak
 tags: meter stereo loudness peak
-slider1:-14<-30,-8,1>-Target (LUFS)
-slider2:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Target (LUFS)",-14,-30,-8,1,"");
+theme(2);
+?>
 import math.jsfx-inc
 import filter.jsfx-inc
 import delay.jsfx-inc

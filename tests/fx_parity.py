@@ -3,6 +3,7 @@ Open the printed RPP, read the summary, close the tab, then run with --clean.
 No master send. Each frame runs one pair, using independent memory regions.
 """
 from pathlib import Path
+import native_source
 import re
 import sys
 import tempfile
@@ -15,10 +16,10 @@ if '--clean' in sys.argv:
         fixture.unlink()
     sys.exit()
 
-rack=(fx/'assort.jsfx').read_text()
+rack=native_source.source(fx/'assort.jsfx')
 imports=rack[rack.index('import '):rack.index('import preset')]
 catalog=(fx/'rack-catalog.jsfx-inc').read_text()
-names=re.search(r'pf_fx_menu\(\) \("([^"]+)',catalog)[1].split('|')
+names=native_source.racks()
 # Use audible settings where Init is neutral. Turntable is tempo-synced.
 settings={
     'Swirl':([27,70],'p[10]=0.8; p[16]=0.7;'),
@@ -44,7 +45,7 @@ gfx_setfont(1,"Arial",17);
 qa_frame+=1;
 '''
 for i,name in enumerate(names,1):
-    standalone=(fx/(name.lower()+'.jsfx')).read_text()
+    standalone=native_source.source(fx/(name.lower()+'.jsfx'))
     sliders=re.findall(r'^slider\d+:([^<]+)<',standalone,re.M)
     values,patch=settings.get(name,(sliders,''))
     code=standalone.split('@init')[1].split('@gfx')[0]

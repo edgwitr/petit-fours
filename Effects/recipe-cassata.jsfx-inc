@@ -1,0 +1,16 @@
+<?
+control(1,"Rate (Hz)",0.45,0.1,1.5,0.01,":log");
+control(2,"Wow (%)",28,0,100,1,"");
+control(3,"Mix (%)",100,0,100,1,"");
+control(4,"Flutter (%)",16,0,100,1,"");
+theme(5);
+unit(23,"Cassata","Wow + Flutter",10,0,0,0);
+field(0,1,"Rate",-48,1);
+field(1,2,"Wow",-2,0);
+field(2,3,"Mix",-2,0);
+field(3,4,"Flutter",-2,0);
+_suppress=rack_pass!=2;
+?>
+motion.pf_wow(slot,slot+512,size,x,y,0.1*(1.5/0.1)^a,d,h1);
+u=motion.left; v=motion.right;
+<? _suppress=0; finish(); ?>

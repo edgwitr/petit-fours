@@ -1,11 +1,8 @@
 desc:Petit Fours - Quince
 // Studio 50 < fx frequency threshold range q | Dynamic EQ
 tags: stereo dynamic eq
-slider1:2800<30,18000,1:log>-Frequency (Hz)
-slider2:-22<-48,0,0.1>-Threshold (dB)
-slider3:6<0,18,0.1>-Range (dB)
-slider4:1.4<0.25,16,0.01:log>-Q
-slider5:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+<? include("recipe.jsfx-inc"); ?>
+<? include("recipe-quince.jsfx-inc"); ?>
 import math.jsfx-inc
 import dynamics.jsfx-inc
 import filter.jsfx-inc
@@ -19,7 +16,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-memset(0,0,16);
+memset(0,0,<? printf("%d",current[2]); ?>);
 size=ceil(0.03*srate)+4;
 slew=pf_slew(0.008); first=1;
 
@@ -43,7 +40,7 @@ peak_l=pf_peak_hold(peak_l,spl0,decay); peak_r=pf_peak_hold(peak_r,spl1,decay);
 @gfx 530 280
 ui_begin(530,280,"QUINCE","DYNAMIC EQ",0.62,0.85,1,0.12,0.35,0.55,5);
 ui_bank();
-ui_entry("Init"); ui_param(2800); ui_param(-22); ui_param(6); ui_param(1.4); ui_end_entry();
+<? initial(4); ?>
 ui_entry("Box Control"); ui_param(380); ui_param(-24); ui_param(5); ui_param(1.8); ui_end_entry();
 ui_entry("Pick Edge"); ui_param(3400); ui_param(-28); ui_param(7); ui_param(2); ui_end_entry();
 ui_entry("Ring Out"); ui_param(880); ui_param(-26); ui_param(9); ui_param(6); ui_end_entry();
@@ -53,7 +50,7 @@ ui_ink(); ui_text(265,72,"Range limits the cut around Frequency",1,1);
 ui_color(); ui_box(26,91,478*min(1,peak_l),5);
 ui_orange(); ui_box(26,100,478*min(1,peak_r),5);
 ui_panel(14,125,502,118);
-ui_knob(1,77,186,"Frequency","%.0f Hz",30,18000,1,2800,1);
-ui_knob(2,202,186,"Threshold","%.1f dB",-48,0,0.1,-22,0);
-ui_knob(3,328,186,"Range","%.1f dB",0,18,0.1,6,0);
-ui_knob(4,453,186,"Q","%.2f ",0.25,16,0.01,1.4,1);
+<? knob(1,77,186,"Frequency","%.0f Hz",1); ?>;
+<? knob(2,202,186,"Threshold","%.1f dB",0); ?>;
+<? knob(3,328,186,"Range","%.1f dB",0); ?>;
+<? knob(4,453,186,"Q","%.2f ",1); ?>;

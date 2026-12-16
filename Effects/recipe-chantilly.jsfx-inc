@@ -1,0 +1,19 @@
+<?
+control(1,"Pitch (Hz)",110,55,440,0.1,":log");
+control(2,"Release (ms)",68,10,350,1,":log");
+control(3,"Mix (%)",90,0,100,1,"");
+control(4,"Key (%)",0,0,100,1,"");
+control(5,"Output (dB)",6,-24,12,0.1,"");
+theme(6);
+unit(46,"Chantilly","Vocoder",512,0,2,0);
+field(0,1,"Pitch",68,1);
+field(1,2,"Release",69,1);
+field(2,3,"Mix",53,0);
+field(3,4,"Key",53,0);
+field(4,5,"Output",67,0);
+_suppress=rack_pass!=2;
+?>
+detector=st[10] && st[12]>lag ? st[4912+(keypos-lag+400)%400] : 0;
+unit.pf_vocoder(slot,x,y,pf_fx_carrier_value(a),pf_fx_release_value(d),pf_fx_percent_value(w),pf_fx_percent_value(h1),pf_fx_trim_value(h2),detector);
+u=unit.left; v=unit.right; w=1;
+<? _suppress=0; finish(); ?>

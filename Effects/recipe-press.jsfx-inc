@@ -1,0 +1,26 @@
+<?
+control(1,"Threshold (dB)",-18,-48,0,0.1,"");
+control(2,"Ratio",3,1,12,0.1,"");
+control(3,"Attack (ms)",12,0.2,80,0.1,"");
+control(4,"Release (ms)",140,20,800,1,"");
+control(5,"Output (dB)",0,-12,12,0.1,"");
+control(6,"Mix (%)",100,0,100,1,"");
+control(7,"Detector",0,0,1,1,"{Main,External 3/4}");
+theme(8);
+unit(10,"Press","Compressor",0,0,1,0);
+field(0,1,"Threshold",-18,0);
+field(1,2,"Ratio",-19,0);
+field(2,6,"Mix",-2,0);
+field(3,3,"Attack",-20,1);
+field(4,4,"Release",-21,1);
+field(5,5,"Output",-22,0);
+modes(7,"Main|External 3/4");
+option(0,"Main");
+option(1,"Key 3/4");
+_suppress=rack_pass!=2;
+?>
+detector=mode ? (st[10] && st[12]>lag ? st[4512+(keypos-lag+400)%400] : 0) : pf_peak(x,y);
+b[5]=pf_press(b[5],detector,48*(a-1),1-1/(1+11*d),pf_slew(0.0002*400^h1),pf_slew(0.02*40^h2));
+b[14]=b[5];
+z=pf_gain(24*h3-12-b[5]); u=x*z; v=y*z;
+<? _suppress=0; finish(); ?>

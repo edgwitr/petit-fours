@@ -1,0 +1,16 @@
+<?
+control(1,"Frequency (Hz)",2800,30,18000,1,":log");
+control(2,"Threshold (dB)",-22,-48,0,0.1,"");
+control(3,"Range (dB)",6,0,18,0.1,"");
+control(4,"Q",1.4,0.25,16,0.01,":log");
+theme(5);
+unit(27,"Quince","Dynamic EQ",16,0,0,0);
+field(0,1,"Frequency",-1,1);
+field(1,2,"Threshold",-18,0);
+field(2,3,"Range",-49,0);
+field(3,4,"Q",-14,1);
+_suppress=rack_pass!=2;
+?>
+bands.pf_dynamic_eq(slot,x,y,a,d,w,h1);
+u=bands.left; v=bands.right; w=1;
+<? _suppress=0; finish(); ?>

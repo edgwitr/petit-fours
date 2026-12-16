@@ -1,0 +1,16 @@
+<?
+control(1,"Threshold (dB)",-52,-90,-18,1,"");
+control(2,"Range (dB)",12,0,36,1,"");
+control(3,"Mix (%)",100,0,100,1,"");
+control(4,"Release (ms)",125,10,350,1,":log");
+theme(5);
+unit(50,"Clarify","Noise reduction",512,0,0,0);
+field(0,1,"Threshold",73,0);
+field(1,2,"Range",74,0);
+field(2,3,"Mix",53,0);
+field(3,4,"Release",69,1);
+_suppress=rack_pass!=2;
+?>
+unit.pf_multiband_expander(slot,x,y,pf_fx_floor_value(a),pf_fx_range_value(d),pf_fx_percent_value(w),pf_fx_release_value(h1));
+u=unit.left; v=unit.right; w=1;
+<? _suppress=0; finish(); ?>

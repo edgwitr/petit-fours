@@ -1,0 +1,18 @@
+<?
+control(1,"Size (ms)",85,15,150,1,":log");
+control(2,"Pitch (st)",7,-12,12,0.1,"");
+control(3,"Mix (%)",45,0,100,1,"");
+control(4,"Lookback (ms)",160,20,750,1,":log");
+control(5,"Scatter (ms)",180,0,450,1,"");
+theme(6);
+unit(41,"Confetti","Live grains",64,0,0,0);
+field(0,1,"Size",56,1);
+field(1,2,"Pitch",55,0);
+field(2,3,"Mix",53,0);
+field(3,4,"Lookback",54,1);
+field(4,5,"Scatter",60,0);
+_suppress=rack_pass!=2;
+?>
+unit.pf_live_grains(slot,x,y,pf_fx_window_value(a),pf_fx_pitch_value(d),pf_fx_percent_value(w),pf_fx_slice_value(h1),pf_fx_scatter_value(h2));
+u=unit.left; v=unit.right; w=1;
+<? _suppress=0; finish(); ?>

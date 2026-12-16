@@ -1,17 +1,20 @@
 """Check independent JSFX installation and the tracked distribution."""
 import base64
 from pathlib import Path
+import native_source
 import struct
 import re
 import subprocess
 
 root = Path(__file__).resolve().parents[1]
-subprocess.run(["python3", "tools/build.py", "--check"], cwd=root, check=True)
 subprocess.run(["python3", "tests/recipes.py"], cwd=root, check=True)
 subprocess.run(["python3", "tests/products.py"], cwd=root, check=True)
 files = set(subprocess.check_output(
     ['git', 'ls-files', '-z'], cwd=root, text=True).split('\0'))
 for name in files:
+    if name.startswith('Effects/') and name.endswith(('.jsfx','.jsfx-inc')):
+        for lib in re.findall(r'include\("([^"]+)"\)', (root/name).read_text()):
+            assert 'Effects/'+lib in files, (name,lib)
     assert not name.endswith(('.ini', '.ReaperThemeZip', '-check.jsfx')), name
     assert not name.startswith('Actions/live/'), name
 
@@ -24,12 +27,12 @@ assert all(label.lower()==key for label,key in catalog)
 index = (fx/'Names.md').read_text().split('## 現在の名前')[1].split('## 改名候補')[0]
 assert sorted(word for row in index.splitlines() if row.startswith('|') for word in re.findall(r'[A-Za-z]+',row.split('|')[2])) == sorted(label for label,key in catalog)
 for key in ('parfait','meringue'):
-    assert not re.search(r'spl[01]\s*[-+*/]?=',(fx/(key+'.jsfx')).read_text())
+    assert not re.search(r'spl[01]\s*[-+*/]?=',native_source.source(fx/(key+'.jsfx')))
 rack = (fx/'rack-catalog.jsfx-inc').read_text()
-menu = re.search(r'pf_fx_menu\(\) \("([^"]+)', rack)[1].split('|')
+menu = native_source.racks()
 assert set(menu) == set(re.findall(r'register\(\{"(\w+)","[^"]+","\w+","."\},"fx"',studio))
 for name in modules:
-    source = (fx / name).read_text()
+    source = native_source.source(fx / name)
     label = Path(name).stem.capitalize()
     assert source.splitlines()[0] == 'desc:Petit Fours - '+label, name
     assert re.search(r'ui_begin\(\d+,\d+,"'+label.upper()+'"', source), name
@@ -44,6 +47,9 @@ for name in modules:
         assert len(provided)==len(set(provided)), origin
         assert not defined.intersection(provided), (name,origin,defined.intersection(provided))
         defined.update(provided)
+        if origin=='rack-catalog.jsfx-inc':
+            defined.update('pf_'+n for n in re.findall(r'^lookup\("(\w+)"',body,re.M))
+            defined.update('pf_box_'+n for n in re.findall(r'^fields\("(\w+)"',body,re.M))
         missing = set(re.findall(r'\b(pf_\w+)\s*\(',code))-defined
         assert not missing, (name,origin,missing)
     for part in re.findall(r'^import (\S+)', source, re.M):
@@ -137,13 +143,13 @@ print(len(modules), 'standalone JSFX, dependencies and demo references checked')
 
 # The gfx thread must not reuse audio accumulators or loop indices.
 for name in ('bloom','icing','wafer'):
-    dsp,gui=(fx/(name+'.jsfx')).read_text().split('@gfx')
+    dsp,gui=native_source.source(fx/(name+'.jsfx')).split('@gfx')
     def writes(code):
         return set(re.findall(r'\b(\w+)\s*[+*/-]?=(?!=)',code))
     shared=writes(dsp.split('@block')[-1])&writes(gui)
     assert not shared,(name,shared)
 for name in ('sugar','yeast','syrup','peel','slice','granita','bloom','icing','wafer','pearl','whisk','cutter','sprinkle','ratio','salt','flake','batter','biscuit','fold','press','shell','crown','shard','flan','jelly','honeycomb','palmier','cassata','toffee','strudel','nougat','quince','sherbet','brittle','domino','fondant','taffy',*(n.lower() for n in menu[32:])):
-    source=(fx/(name+'.jsfx')).read_text()
+    source=native_source.source(fx/(name+'.jsfx'))
     defaults=re.findall(r'^slider\d+:([^<]+)<',source.split('>-Theme')[0],re.M)[:-1]
     for preset,body in re.findall(r'ui_entry\("([^"]+)"\);(.*?)ui_end_entry',source,re.S):
         params=re.findall(r'ui_param\(([^)]+)\)',body)

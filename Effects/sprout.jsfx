@@ -1,21 +1,24 @@
 desc:Petit Fours - Sprout
 // Studio 1 1 instrument | Poly synth
 tags: instrument synth polyphonic
-slider1:0<0,2,1{Saw,Pulse,Triangle}>-Wave
-slider2:7<0,24,0.1>-Spread (cents)
-slider3:18<0,100,1>-Sub (%)
-slider4:1800<60,18000,1:log>-Cutoff (Hz)
-slider5:20<0,90,1>-Resonance (%)
-slider6:2<-4,6,0.1>-Filter envelope (oct)
-slider7:8<1,2000,1:log>-Attack (ms)
-slider8:330<10,3000,1:log>-Decay (ms)
-slider9:50<0,100,1>-Sustain (%)
-slider10:280<10,6000,1:log>-Release (ms)
-slider11:-12<-48,0,0.1>-Level (dB)
-slider12:0<0,3,1{Breeze,Sway,Pulse,Drift}>-Motion
-slider13:4<0.25,16,0.25>-Rate (beats)
-slider14:24<0,100,1>-Amount (%)
-slider15:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Wave",0,0,2,1,"{Saw,Pulse,Triangle}");
+control(2,"Spread (cents)",7,0,24,0.1,"");
+control(3,"Sub (%)",18,0,100,1,"");
+control(4,"Cutoff (Hz)",1800,60,18000,1,":log");
+control(5,"Resonance (%)",20,0,90,1,"");
+control(6,"Filter envelope (oct)",2,-4,6,0.1,"");
+control(7,"Attack (ms)",8,1,2000,1,":log");
+control(8,"Decay (ms)",330,10,3000,1,":log");
+control(9,"Sustain (%)",50,0,100,1,"");
+control(10,"Release (ms)",280,10,6000,1,":log");
+control(11,"Level (dB)",-12,-48,0,0.1,"");
+control(12,"Motion",0,0,3,1,"{Breeze,Sway,Pulse,Drift}");
+control(13,"Rate (beats)",4,0.25,16,0.25,"");
+control(14,"Amount (%)",24,0,100,1,"");
+theme(15);
+?>
 import math.jsfx-inc
 import env.jsfx-inc
 import osc.jsfx-inc
@@ -125,12 +128,7 @@ spl1=sum_r*gain;
 @gfx 720 486
 ui_begin(720,486,"SPROUT","8 VOICE POLY",0.72,0.88,0.56,0.27059,0.39608,0.1451,15);
 ui_bank();
-ui_entry("Init");
-  ui_param(0); ui_param(7); ui_param(18); ui_param(1800);
-  ui_param(20); ui_param(2); ui_param(8); ui_param(330);
-  ui_param(50); ui_param(280); ui_param(-12); ui_param(0);
-  ui_param(4); ui_param(24);
-ui_end_entry();
+<? initial(14); ?>
 ui_entry("Glass");
   ui_param(2); ui_param(12); ui_param(5); ui_param(1800);
   ui_param(18); ui_param(1); ui_param(85); ui_param(730);
@@ -252,14 +250,14 @@ ui_panel(362,52,344,145);
 ui_choice(1,0,0,24,60,107,"Saw");
 ui_choice(1,1,0,131,60,107,"Pulse");
 ui_choice(1,2,0,238,60,107,"Triangle");
-ui_knob(2,75,141,"Spread","%.1f ct",0,24,0.1,7,0);
-ui_knob(3,184,141,"Sub","%.0f %%",0,100,1,18,0);
-ui_knob(11,293,141,"Level","%.1f dB",-48,0,0.1,-12,0);
+<? knob(2,75,141,"Spread","%.1f ct",0); ?>;
+<? knob(3,184,141,"Sub","%.0f %%",0); ?>;
+<? knob(11,293,141,"Level","%.1f dB",0); ?>;
 ui_caption(377,75,"LOW PASS");
 ui_dim(); ui_text(588,75,"Velocity opens the filter",1,1);
-ui_knob(4,422,141,"Cutoff","%.0f Hz",60,18000,1,1800,1);
-ui_knob(5,534,141,"Resonance","%.0f %%",0,90,1,20,0);
-ui_knob(6,646,141,"Env depth","%.1f oct",-4,6,0.1,2,0);
+<? knob(4,422,141,"Cutoff","%.0f Hz",1); ?>;
+<? knob(5,534,141,"Resonance","%.0f %%",0); ?>;
+<? knob(6,646,141,"Env depth","%.1f oct",0); ?>;
 
 ui_panel(14,205,370,188);
 ui_caption(27,224,"AMP + FILTER");
@@ -268,10 +266,10 @@ ui_d=ui_a+64*sqrt(slider8/3000);
 ui_h=255-36*slider9/100;
 ui_color(); ui_line(123,255,ui_a,219); ui_line(ui_a,219,ui_d,ui_h);
 ui_line(ui_d,ui_h,278,ui_h); ui_line(278,ui_h,288+78*sqrt(slider10/6000),255);
-ui_knob(7,64,329,"Attack","%.0f ms",1,2000,1,8,1);
-ui_knob(8,154,329,"Decay","%.0f ms",10,3000,1,330,1);
-ui_knob(9,244,329,"Sustain","%.0f %%",0,100,1,50,0);
-ui_knob(10,334,329,"Release","%.0f ms",10,6000,1,280,1);
+<? knob(7,64,329,"Attack","%.0f ms",1); ?>;
+<? knob(8,154,329,"Decay","%.0f ms",1); ?>;
+<? knob(9,244,329,"Sustain","%.0f %%",0); ?>;
+<? knob(10,334,329,"Release","%.0f ms",1); ?>;
 
 ui_panel(392,205,314,188);
 ui_caption(404,225,"MOTION");
@@ -281,8 +279,8 @@ ui_choice(12,0,0,402,242,74,"Breeze");
 ui_choice(12,1,0,476,242,74,"Sway");
 ui_choice(12,2,0,550,242,74,"Pulse");
 ui_choice(12,3,0,624,242,74,"Drift");
-ui_knob(13,457,329,"Rate","%.2f beats",0.25,16,0.25,4,0);
-ui_knob(14,643,329,"Amount","%.0f %%",0,100,1,24,0);
+<? knob(13,457,329,"Rate","%.2f beats",0); ?>;
+<? knob(14,643,329,"Amount","%.0f %%",0); ?>;
 ui_dim(); ui_line(509,329,590,329);
 ui_color(); ui_i=0;
 loop(80,

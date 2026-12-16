@@ -2,6 +2,7 @@
 DSP uses the production source with srate replaced locally, never the device rate.
 """
 from pathlib import Path
+import native_source
 import re
 import sys
 import tempfile
@@ -14,14 +15,18 @@ if '--clean' in sys.argv:
         fixture.unlink()
     sys.exit()
 
-host=(fx/'assort.jsfx').read_text().split('import preset')[0]
+host=native_source.source(fx/'assort.jsfx').split('import preset')[0]
 parts=[]
 for name in re.findall(r'^import (\S+)',host,re.M):
     source=(fx/name).read_text()
     assert source.count('@init')==1,name
+    if name=='assort.jsfx-inc':
+        # Include the branch sources inline so the simulated rate reaches adapters.
+        defs = '\n'.join((fx/('recipe-'+n.lower()+'.jsfx-inc')).read_text() for n in native_source.racks())
+        source=source.replace('rack_pass=2; include("recipe-rack.jsfx-inc"); rack_pass=0;', 'rack_pass=2; ?>\n'+defs+'\n<? rack_pass=0;')
     parts.append(source.split('@init')[1])
 dsp=re.sub(r'\bsrate\b','qa_rate','\n'.join(parts))
-count=re.search(r'pf_fx_menu\(\) \("([^"]+)',dsp)[1].count('|')+1
+count=len(native_source.racks())
 src=header+'options:maxmem=8388608\n@init\n'+dsp+'''
 qa_total=COUNT*12;
 qa_p=0; qa_src=584; qa_st=608;

@@ -4,9 +4,7 @@
 
 新しいモジュールは[単体版で動作を確認してから各ホストへ組み込む](Effects/README.md#モジュールは単体版から作る)。Patisserie の追加可能な 14 種はすべて単体でも使用できる。
 
-[Recipe](Effects/Recipe.md) に全製品の登録情報を集約済み。Studio、共通ラック、Patisserie のカタログと Charlotte のフィルター設定を生成する。共通ラック全 50 種の DSP 分岐、スロット初期化、遅延補正と外部入力の判定を生成。Patisserie と Charlotte の発音処理の分岐、音ごとの状態確保・初期化、Charlotte の行追加メニューも生成済み。Charlotte の既存 10 列はノブ、メニュー、変調の計算と範囲表示を共通定義から生成。追加行の個別変調とその保存は次の段階。
-
-[単体版の生成](Effects/README.md#単体-jsfx-の生成) は全 79 種を移行済み。製品定義と EEL2 から配布版を再構築できる。
+[Recipe](Effects/Recipe.md) を REAPER の EEL2 プリプロセッサに移行。全 79 種の[単体版](Effects/README.md#単体-jsfx-の生成)、共通ラック 50 種の登録と処理分岐、Patisserie の端子とパラメータ、Charlotte の行メニュー、状態領域と変調先を読み込み時に展開する。Studio は Lua で登録する。
 
 ## いまの到達点
 
@@ -19,7 +17,7 @@
 ## 次の開発順案
 
 1. **完了 ｜ Patisserie の登録・端子・パラメータ定義を共通化**
-   [9 種の部品定義](tools/recipe.py) から追加メニュー、入出力の信号種別、入力名、ノブと選択肢、初期値、保存値の検査を生成。REAPER で 159 項目と 11 部品のデモの再保存を確認した。
+   [部品定義](Effects/recipe-pastry.jsfx-inc) から追加メニュー、入出力の信号種別、入力名、ノブと選択肢、初期値、保存値の検査を生成。REAPER で 159 項目と 11 部品のデモの再保存を確認した。
 2. **完了 ｜ Patisserie の入出力を端子ごとに配線**
    [Marbling](Examples/Marbling.RPP) で Fold の音声 A・B と Blend、鍵盤の Gate・Pitch・Velocity を使用。REAPER で 183 項目と新旧デモの再保存を確認した。枠数の変更は実例と負荷を見て決める。
    [Clockwork](Examples/Clockwork.RPP) で MIDI に依存しない発音と CV Gate を追加。[PearlDrift](Examples/PearlDrift.RPP) で絶対音程と Quantizer を追加。[SugarPulse](Examples/SugarPulse.RPP) で Clock、Comparator、Sample & Hold を組み合わせた。

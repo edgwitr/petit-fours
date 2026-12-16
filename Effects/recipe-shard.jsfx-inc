@@ -1,0 +1,18 @@
+<?
+control(1,"Input (dB)",0,-12,24,0.1,"");
+control(2,"Ceiling (dB)",-1,-24,0,0.1,"");
+control(3,"Softness (%)",0,0,100,1,"");
+theme(4);
+unit(18,"Shard","Clipper",0,0,0,0);
+field(0,1,"Input",-41,0);
+field(1,2,"Ceiling",-42,0);
+field(2,3,"Softness",-2,0);
+_suppress=rack_pass!=2;
+?>
+gain=pf_gain(36*a-12); trim=pf_gain(24*d-24);
+u=x*gain; v=y*gain;
+z=pf_peak(u,v);
+u=pf_shard(u,trim,w); v=pf_shard(v,trim,w);
+b[14]=max(b[14]*exp(-4/srate),pf_db(z)-pf_db(pf_peak(u,v)));
+w=1;
+<? _suppress=0; finish(); ?>
