@@ -20,6 +20,10 @@ function pf_fx_trim_value(v) (-24+36*v;);
 function pf_fx_carrier_value(v) (55*(440/55)^v;);
 function pf_fx_release_value(v) (10*(350/10)^v;);
 function pf_fx_model_value(v) (floor(3*v+0.5););
+function pf_fx_dc_value(v) (2*(40/2)^v;);
+function pf_fx_mains_value(v) (45+20*v;);
+function pf_fx_floor_value(v) (-90+72*v;);
+function pf_fx_range_value(v) (0+36*v;);
 function pf_fx_label(fmt,v) (
   fmt==51 ? sprintf(#val,"%.1f ms",pf_fx_ms_value(v)) :
   fmt==52 ? sprintf(#val,"%.0f %%",pf_fx_feedback_value(v)) :
@@ -41,6 +45,10 @@ function pf_fx_label(fmt,v) (
   fmt==68 ? sprintf(#val,"%.1f Hz",pf_fx_carrier_value(v)) :
   fmt==69 ? sprintf(#val,"%.0f ms",pf_fx_release_value(v)) :
   fmt==70 ? strcpy(#val,pf_ir_name(pf_fx_model_value(v))) :
+  fmt==71 ? sprintf(#val,"%.1f Hz",pf_fx_dc_value(v)) :
+  fmt==72 ? sprintf(#val,"%.1f Hz",pf_fx_mains_value(v)) :
+  fmt==73 ? sprintf(#val,"%.0f dB",pf_fx_floor_value(v)) :
+  fmt==74 ? sprintf(#val,"%.0f dB",pf_fx_range_value(v)) :
   strcpy(#val,"");
 );
 function pf_fx_slot(t,b,l,r,a,d,m,h,j,k,key) instance(left,right) (
@@ -58,5 +66,8 @@ function pf_fx_slot(t,b,l,r,a,d,m,h,j,k,key) instance(left,right) (
   t==44 ? this.pf_space(t,b,l,r,pf_fx_speed_value(a),pf_fx_percent_value(d),pf_fx_percent_value(m),pf_fx_split_value(h),0,0,key) :
   t==45 ? this.pf_space(t,b,l,r,pf_fx_drive_value(a),pf_fx_tone_value(d),pf_fx_percent_value(m),pf_fx_percent_value(h),pf_fx_trim_value(j),0,key) :
   t==46 ? this.pf_space(t,b,l,r,pf_fx_carrier_value(a),pf_fx_release_value(d),pf_fx_percent_value(m),pf_fx_percent_value(h),pf_fx_trim_value(j),0,key) :
-  t==47 ? this.pf_impulse(b,l,r,pf_fx_model_value(a),pf_fx_trim_value(d),pf_fx_percent_value(m));
+  t==47 ? this.pf_impulse(b,l,r,pf_fx_model_value(a),pf_fx_trim_value(d),pf_fx_percent_value(m)) :
+  t==48 ? this.pf_clean(t,b,l,r,pf_fx_dc_value(a),pf_fx_percent_value(d),0,0,0,0) :
+  t==49 ? this.pf_clean(t,b,l,r,pf_fx_mains_value(a),pf_fx_quality_value(d),pf_fx_percent_value(m),pf_fx_percent_value(h),0,0) :
+  t==50 ? this.pf_clean(t,b,l,r,pf_fx_floor_value(a),pf_fx_range_value(d),pf_fx_percent_value(m),pf_fx_release_value(h),0,0);
 );

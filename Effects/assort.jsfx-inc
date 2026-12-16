@@ -293,7 +293,7 @@ local(i,id,lane,j,q,b,t,a,d,w,f,x,y,z,pos,buf,u,v,al,ar,links,idx,weight,total,g
           fresh ? memset(slot,0,16);
           bands.pf_bands(t,slot,size,x,y,a,d,w,h1,h2);
           u=bands.left; v=bands.right; w=1;
-        ) : t>=33 && t<=47 ? (
+        ) : t>=33 && t<=50 ? (
           fresh ? memset(slot,0,t<=41 ? 64 : 512);
           detector=t==46 && st[10] && st[12]>lag ? st[4912+(keypos-lag+400)%400] : 0;
           unit.pf_fx_slot(t,slot,x,y,t==47 ? q[2] : a,d,w,h1,h2,h3,detector);

@@ -7,3 +7,20 @@ function pf_fft_mul_add(acc,x,h,tmp,n) local(i) (
   convolve_c(tmp,h,n);
   i=0; loop(n*2,acc[i]+=tmp[i]; i+=1;);
 );
+// One complex transform of L+iR. Opposite bins cancel the cross terms
+// in the channel-mean power, even when the channels have opposite phase.
+// work: 2N aligned cells. ring: 2N interleaved cells, pos points to oldest.
+function pf_spectrum(work,ring,pos,n,out) local(i,j,w,a,b) (
+  i=0; j=pos;
+  loop(n,
+    w=pf_hann(i/n);
+    work[2*i]=ring[2*j]*w; work[2*i+1]=ring[2*j+1]*w;
+    i+=1; j=(j+1)%n;
+  );
+  fft(work,n); fft_permute(work,n);
+  i=1; loop(n/2-1,
+    a=work+2*i; b=work+2*(n-i);
+    out[i]=sqrt(a[0]^2+a[1]^2+b[0]^2+b[1]^2)*2/n;
+    i+=1;
+  );
+);

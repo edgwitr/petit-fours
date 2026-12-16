@@ -1,5 +1,5 @@
 desc:Petit Fours - Dusting
-// Studio 34 ; sample position level | GRANULAR
+// Studio 34 ; sample position level | Grain sampler
 tags: instrument sampler
 slider1:0<0,100,0.1>-Position
 slider2:60<0,127,1>-Root

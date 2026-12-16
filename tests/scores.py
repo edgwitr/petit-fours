@@ -249,7 +249,8 @@ cafe_low=line(
     '0/36/3/110 5/43/2.4/92 8/36/3.4/94 14/39/.8/76 15/40/.7/84',swing=29)
 cafe_drums=beats([[0,6,9],[0,5,8,14],[0,7,10],[0,5,8,11]],29,'break')
 
-scores={'CafeCreme':[cafe_keys,cafe_low,cafe_drums],'SugarRush':[rush_lead,rush_bass,rush_beat],'HoneyTwist':[honey_twist,reel_cream,honey_beat],'SugarDip' :[dip_key,dip_pad,dip_beat],'PralineSundae' :[sundae,sundae_beat],'Unfold':[unfold],'CandyRush':candy*2,'MintSorbet':sorbet,'MintGarden':mint,'Sprout':sprout,
+scores={'Soundcheck':[beats([[0,6,9,14],[0,3,8,10],[0,6,11,14],[0,7,9,11]],26,'break')],
+        'CafeCreme':[cafe_keys,cafe_low,cafe_drums],'SugarRush':[rush_lead,rush_bass,rush_beat],'HoneyTwist':[honey_twist,reel_cream,honey_beat],'SugarDip' :[dip_key,dip_pad,dip_beat],'PralineSundae' :[sundae,sundae_beat],'Unfold':[unfold],'CandyRush':candy*2,'MintSorbet':sorbet,'MintGarden':mint,'Sprout':sprout,
         'Mousse':mousse,'Tide':tide,'SproutSprig':[sprig]*2,'CharlotteGarden':garden,
         'Assort':[assort],'Coulis':[coulis],'Bloom':[bloom],'Lilac':[lilac],'Souffle':[souffle],
         'Prism':[prism]*2,'Praline':[praline]*4,'Marble':[marble],

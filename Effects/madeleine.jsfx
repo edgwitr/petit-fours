@@ -1,6 +1,6 @@
 desc:Petit Fours - Madeleine
-// Studio 56 M fx time feedback mix | Delay
-tags: stereo delay
+// Studio 56 M fx time feedback mix | ms delay
+tags: stereo ms delay
 slider1:320<1,1500,0.1:log>-Time (ms)
 slider2:35<0,92,1>-Feedback (%)
 slider3:32<0,100,1>-Mix (%)
@@ -32,7 +32,7 @@ fx.pf_time(33,0,spl0,spl1,v1,v2,v3,0,0,0);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
-ui_begin(604,304,"MADELEINE","DELAY",0.88,0.68,1,0.48,0.20,0.57,4);
+ui_begin(604,304,"MADELEINE","MS DELAY",0.88,0.68,1,0.48,0.20,0.57,4);
 ui_bank();
 ui_entry("Init"); ui_param(320); ui_param(35); ui_param(32); ui_end_entry();
 ui_entry("Slap"); ui_param(92); ui_param(12); ui_param(24); ui_end_entry();

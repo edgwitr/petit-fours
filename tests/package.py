@@ -20,6 +20,10 @@ studio = (root/'Actions/Petit Fours Studio.lua').read_text()
 catalog = re.findall(r'\{"(\w+)","[^"]+","(\w+)","."\}', studio.split('local names={}')[0])
 assert {key+'.jsfx' for label,key in catalog} == modules
 assert all(label.lower()==key for label,key in catalog)
+index = (fx/'Names.md').read_text().split('## 現在の名前')[1].split('## 改名候補')[0]
+assert sorted(word for row in index.splitlines() if row.startswith('|') for word in re.findall(r'[A-Za-z]+',row.split('|')[2])) == sorted(label for label,key in catalog)
+for key in ('parfait','meringue'):
+    assert not re.search(r'spl[01]\s*[-+*/]?=',(fx/(key+'.jsfx')).read_text())
 rack = (fx/'rack-catalog.jsfx-inc').read_text()
 menu = re.search(r'pf_fx_menu\(\) \("([^"]+)', rack)[1].split('|')
 assert set(menu) == set(re.findall(r'register\(\{"(\w+)","[^"]+","\w+","."\},"fx"',studio))
@@ -94,11 +98,13 @@ for track, effects, links, sources in zip(tracks,
     assert patch[0:2]==(4,links)
     assert [menu[int(patch[8+12*(int(i)-1)])-1] for i in patch[296:320] if i]==effects
     assert [patch[i] for i in sources]==[1,2,3,4]
-for project, kit in [('Biscuit',0), ('SugarRush',0), ('CafeCreme',0), ('HoneyTwist',0), ('SugarDip',0), ('PralineSundae',1)]:
+for project, kit in [('Biscuit',0), ('Soundcheck',0), ('SugarRush',0), ('CafeCreme',0), ('HoneyTwist',0), ('SugarDip',0), ('PralineSundae',1)]:
     demo = (root/'Examples'/f'{project}.RPP').read_text()
     _, drums = demo.split('<JS "petit-fours/biscuit.jsfx"')
     settings = list(map(float, drums.splitlines()[1].split()))
     assert settings[10]==kit and settings[14]==(project=='Biscuit'), project
+    if project=='Soundcheck':
+        assert re.findall(r'<JS "petit-fours/(\w+)\.jsfx"',demo)==['biscuit','skim','decaf','clarify','parfait','meringue']
     if project=='Biscuit':
         continue
     tick = 0

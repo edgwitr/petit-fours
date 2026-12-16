@@ -13,7 +13,7 @@ def definition(path):
     spec, caption = lines[1].split(" | ")
     _, marker, order, key, role, *ports = spec.split()
     assert marker == "Studio" and name.lower() == path.stem, path
-    assert role in ("instrument", "layer", "source", "fx", "bus", "sample", "rack")
+    assert role in ("instrument", "layer", "source", "fx", "bus", "sample", "rack", "meter")
     assert len(key) == 1 and '"' not in key + caption
     sliders = {}
     for line in lines:

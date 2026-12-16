@@ -1,0 +1,42 @@
+desc:Petit Fours - Meringue
+// Studio 75 U meter target | LUFS + true peak
+tags: meter stereo loudness peak
+slider1:-14<-30,-8,1>-Target (LUFS)
+slider2:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import math.jsfx-inc
+import filter.jsfx-inc
+import delay.jsfx-inc
+import loudness.jsfx-inc
+import panel.jsfx-inc
+import meter-panel.jsfx-inc
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+pf_loud_init(0);
+@block
+clear_meter ? (pf_loud_init(0); clear_meter=0;);
+@sample
+pf_loud_tick(0,spl0,spl1);
+
+@gfx 636 332
+strcpy(#ui_hint,"Target is a visual reference only");
+ui_begin(636,332,"MERINGUE","LOUDNESS",0.98,0.72,0.49,0.58,0.25,0.1,2);
+ui_meter_action(260,11,116,"Reset meter") ? clear_meter=1;
+ui_panel(14,54,608,142);
+ui_readout(32,76,0[20],"MOMENTARY","LUFS",0);
+ui_readout(235,76,0[21],"SHORT TERM","LUFS",0);
+ui_readout(436,76,0[22],"INTEGRATED","LUFS",0);
+ui_dim(); ui_box(32,138,570,2);
+ui_color(); ui_box(32,133,570*max(0,min(1,1+0[20]/48)),12);
+ui_ink(); ui_box(32+570*(1+slider1/48),126,2,26);
+ui_dim(); i=0; loop(5,sprintf(#tick,"%d",12*i-48); ui_text(40+138*i,172,#tick,3,1);i+=1;);
+ui_panel(14,204,608,92);
+ui_readout(32,228,pf_db(0[23]),"TRUE PEAK   /   L","dBTP",0[23]>=1);
+ui_readout(235,228,pf_db(0[24]),"TRUE PEAK   /   R","dBTP",0[24]>=1);
+ui_caption(426,228,"TARGET");
+ui_choice(1,-23,-14,426,244,55,"-23");
+ui_choice(1,-16,-14,484,244,55,"-16");
+ui_choice(1,-14,-14,542,244,55,"-14");

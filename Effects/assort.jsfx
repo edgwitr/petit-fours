@@ -28,6 +28,7 @@ import bands.jsfx-inc
 import space.jsfx-inc
 import fft.jsfx-inc
 import impulse.jsfx-inc
+import cleanup.jsfx-inc
 import fx-map.jsfx-inc
 import rack-catalog.jsfx-inc
 import assort.jsfx-inc

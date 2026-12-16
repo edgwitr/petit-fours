@@ -1,0 +1,23 @@
+@init
+function ui_cleanup(t) local(i,x,y,f,q,u,v,prev_y) (
+  ui_panel(14,52,576,90);
+  ui_caption(32,68,t==48 ? "HIGH PASS    /    12 dB per octave" :
+    t==49 ? "MAINS    /    FUNDAMENTAL + 5 HARMONICS" : "GAIN    /    LOW TO HIGH");
+  ui_dim(); ui_line(32,122,572,122);
+  i=0; ui_color();
+  t==50 ? (
+    loop(8,y=40*0[8*i+3]; ui_box(34+i*67,122-y,62,y); i+=1;);
+  ) : (
+    loop(271,
+      f=t==48 ? 0.5*300^(i/270) : 420*i/270;
+      t==48 ? u=1/sqrt(1+(slider1/f)^4) : (
+        q=max(1,min(6,floor(f/slider1+0.5)));
+        v=(f-q*slider1)*2*slider2/(q*slider1);
+        u=1-(q==1 ? 1 : slider4*0.01)*(1-abs(v)/sqrt(1+v*v));
+      );
+      x=32+i*2; y=122-40*pf_fade(1,u,0.01*(t==48 ? slider2 : slider3));
+      i ? ui_line(x-2,prev_y,x,y);
+      prev_y=y; i+=1;
+    );
+  );
+);

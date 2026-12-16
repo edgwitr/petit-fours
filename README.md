@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール全70種。Init を除く288種類の FACTORY プリセットと、10種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全75種。Init を除く297種類の FACTORY プリセットと、10種類の共有ラックプリセットを収録。
 
 | 入口 | 内容 |
 | --- | --- |
@@ -71,6 +71,16 @@ Assort 系の新しい楽器として設計する。単体の Assort は引き�
 - Brioche は 2 倍オーバーサンプリングのアンプ。Bias で非対称な歪みを加える。単体とラックの両方で 16 サンプルを遅延補償する。
 - Chantilly は 12 帯域のボコーダー。Key 0% では入力 1/2 の音量変化で内蔵のノコギリ波を鳴らす。別トラックの声を 3/4 に送り、Key を 100% にすると、声で 1/2 のシンセを喋らせられる。ラックでは **More > Key** を使う。3/4 が無音のときは外部キーの処理音も無音になる。
 - Ganache は合成した Cab、Room、Hall と外部 IR の File を切り替える。モデルの変更時は残響をリセットする。ラックでは Model ボタンから選択し、変調先には Trim と Mix を使う。
+
+### 音を測る、整える
+
+[Soundcheck.RPP](Examples/Soundcheck.RPP) を再生すると Biscuit のドラムが 4 小節鳴る。FX チェーンの Parfait と Meringue を切り替えて確認する。どちらも音を変更しない単体メーターで、曲全体ならマスターの最後に挿す。
+
+- **Parfait** は左右のパワーを平均したスペクトラム。グラフにカーソルを置いて周波数とレベルを読む。Hold で表示を止め、Live で戻る。下限は −120、−96、−60 dBFS から選ぶ。
+- **Meringue** は直近 400 ms、3 秒、積算の LUFS と左右の最大トゥルーピークを表示する。曲頭で Reset meter を押す。Target は目印で、音量は変わらない。積算には 0.1 LU 刻みの近似を使う。規格適合試験は未実施。
+- **Skim** は直流や超低域をカットする。**Decaf** は電源ハムの基本波とその倍音を狙う。**Clarify** は左右を連動させた 8 帯域のエキスパンダーで、小さな音を抑える。余韻が途切れる場合は Range を下げる。3 種とも単体、Assort、Charlotte で使える。
+
+[名前と役割の一覧](Effects/Names.md) ・ [FX の対応表](Effects/FX.md)
 
 ### Ganache で外部 IR を使う
 
@@ -153,7 +163,7 @@ Macro 2 を上げるとフィルターの原音が混ざる。Ripple の Depth �
 Factory presets で Carousel（A の後で B と C を並列処理）、Sugar Glass（リング変調）、Empty rack も選べる。
 プリセットを切り替えても外部のノブと配色は維持する。
 
-- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Bonbon、Turntable、Pinch、Coulis、Ribbon、Crumb、Press、Twist、Spatula、Popcorn、Mousse、Caramel、Shell、Crown、Shard、Flan、Jelly、Honeycomb、Palmier、Cassata、Toffee、Strudel、Nougat、Quince、Sherbet、Brittle、Domino、Fondant、Taffy、Madeleine、Millefeuille、Tatin、Macaron、Fizz、Duet、Pralinette、Gelato、Confetti、Chime、Eclair、Roulette、Brioche、Chantilly、Ganache の 47 種。同じ種類も複数挿せる。
+- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Bonbon、Turntable、Pinch、Coulis、Ribbon、Crumb、Press、Twist、Spatula、Popcorn、Mousse、Caramel、Shell、Crown、Shard、Flan、Jelly、Honeycomb、Palmier、Cassata、Toffee、Strudel、Nougat、Quince、Sherbet、Brittle、Domino、Fondant、Taffy、Madeleine、Millefeuille、Tatin、Macaron、Fizz、Duet、Pralinette、Gelato、Confetti、Chime、Eclair、Roulette、Brioche、Chantilly、Ganache、Skim、Decaf、Clarify の 50 種。同じ種類も複数挿せる。
 - 行を選ぶと左下で調整できる。左下の FX 名で置き換え、On でバイパス、**Edit** で上下移動、別レーンの末尾への移動、削除。移動時は変調設定も保持する。
 - A〜D の 4 レーンは左から右へ、各レーン内は上から下へ進む。上部の境界ボタンをクリックすると、その左右が **Serial**（直列）と **Parallel**（並列）で切り替わる。左下の SIGNAL FLOW で全体を確認できる。
 - 並列で結んだレーンは同じ入力を受け、次の直列レーンの手前で合流する。たとえば B+C と C+D を選ぶと A の出力が B、C、D に分かれる。空のレーンは原音を通す。
@@ -541,6 +551,9 @@ Assort と Charlotte の FX ページでは左下の Factory presets から Peac
 | Brioche | Clean, Crust, Char |
 | Chantilly | Choir, Robot, Key 3+4 |
 | Ganache | Cab, Parlour, Gallery |
+| Skim | Offset, Subsonic, Rumble |
+| Decaf | East Japan, West Japan, Fundamental |
+| Clarify | Room Tone, Amp Hiss, Short Tails |
 | Toffee | Honey Reel, Hot Print, Soft Cassette |
 | Shard | Sugar Glass, Round Edge, Crackle |
 | Coulis | Body, Clear, Glisten, Hollow |

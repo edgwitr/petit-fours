@@ -1,4 +1,4 @@
-"""Single source for the time and space FX, rack controls and standalone wrappers."""
+"""Single source for the time, space and cleanup FX, rack controls and standalone wrappers."""
 from pathlib import Path
 import sys
 
@@ -17,10 +17,12 @@ ranges.update({
     'drive':(0,36,0.1,'dB',False), 'tone':(800,9000,1,'Hz',True),
     'trim':(-24,12,0.1,'dB',False), 'carrier':(55,440,0.1,'Hz',True),
     'release':(10,350,1,'ms',True), 'model':(0,3,1,'',False),
+    'dc':(2,40,0.1,'Hz',True), 'mains':(45,65,0.1,'Hz',False),
+    'floor':(-90,-18,1,'dB',False), 'range':(0,36,1,'dB',False),
 })
-# IDs 33..47 are stable in saved rack patches.
+# IDs 33..50 are stable in saved rack patches.
 items=[
- ('Madeleine','Delay','Time:ms Feedback:feedback Mix:percent',
+ ('Madeleine','ms delay','Time:ms Feedback:feedback Mix:percent',
   [320,35,32],[('Slap',92,12,24),('Dotted',375,46,34),('Last Train',720,64,38)]),
  ('Millefeuille','Multi tap','Early:ms Feedback:feedback Mix:percent Middle:ms Late:ms Spread:percent',
   [125,24,42,250,375,80],[('Triplet',167,35,40,333,500,72),('Pan Parade',75,28,48,225,450,100),('Courtyard',29,18,30,51,83,45)]),
@@ -36,7 +38,7 @@ items=[
   [0.25,0,100],[('Flutter',0.125,100,90),('Skip',0.5,100,100),('Bar Half',2,100,85)]),
  ('Gelato','Freeze','Slice:slice Hold:hold Mix:percent Pitch:pitch',
   [180,0,100,0],[('Ice Bell',260,100,90,12),('Snow',90,100,100,0),('Deep Frost',420,100,94,-12)]),
- ('Confetti','Granular','Size:window Pitch:pitch Mix:percent Lookback:slice Scatter:scatter',
+ ('Confetti','Live grains','Size:window Pitch:pitch Mix:percent Lookback:slice Scatter:scatter',
   [85,7,45,160,180],[('Sparks',36,12,52,110,260),('Paper Sky',120,-5,65,240,375),('Dust',18,3,55,55,75)]),
  ('Chime','Resonator','Root:root Focus:quality Mix:percent',
   [220,28,42],[('Porcelain',440,65,55),('Bronze',110,48,60),('Tinkle',880,36,35)]),
@@ -50,15 +52,21 @@ items=[
   [110,68,90,0,6],[('Choir',220,160,85,0,8),('Robot',82.4,34,100,0,6),('Key 3+4',110,85,100,100,9)]),
  ('Ganache','Convolution','Model:model Trim:trim Mix:percent',
   [1,-6,30],[('Cab',0,-9,100),('Parlour',1,-4,42),('Gallery',2,-7,55)]),
+ ('Skim','DC cut','Cutoff:dc Mix:percent',
+  [8,100],[('Offset',3,100),('Subsonic',16,100),('Rumble',35,100)]),
+ ('Decaf','Hum removal','Mains:mains Focus:quality Mix:percent Harmonics:percent',
+  [50,42,100,75],[('East Japan',50,50,100,95),('West Japan',60,50,100,95),('Fundamental',60,35,100,0)]),
+ ('Clarify','Noise reduction','Threshold:floor Range:range Mix:percent Release:release',
+  [-52,12,100,125],[('Room Tone',-60,8,100,180),('Amp Hiss',-46,16,95,100),('Short Tails',-38,24,100,40)]),
 ]
 def family(i):
-    return 'time' if i<=41 else 'space' if i<=46 else 'impulse'
+    return 'time' if i<=41 else 'space' if i<=46 else 'impulse' if i==47 else 'clean'
 
 def call(i,args,rack=True):
     inputs=['b','l','r'] if rack else ['0','spl0','spl1']
     if i==47:
         return 'pf_impulse('+','.join(inputs+args)+')'
-    if i>=42:
+    if 42<=i<=46:
         args=args+['0']*(6-len(args))+['key' if rack else '(spl2+spl3)*0.5' if i==46 else '0']
     return f'pf_{family(i)}('+','.join(['t' if rack else str(i)]+inputs+args+['0']*(6-len(args)))+')'
 
@@ -111,7 +119,7 @@ def standalone(i,item):
     n=len(fields)
     ports=' '.join(label.lower() for label,_ in fields)
     out=[]
-    out.extend([f'desc:Petit Fours - {name}',f'// Studio {i+23} {"MLTAFDPGCHERBVO"[i-33]} fx {ports} | {title}',f'tags: stereo {title.lower()}'])
+    out.extend([f'desc:Petit Fours - {name}',f'// Studio {i+23} {"MLTAFDPGCHERBVOSKQ"[i-33]} fx {ports} | {title}',f'tags: stereo {title.lower()}'])
     sliders=[];knobs=[];args=[]
     for idx,((label,key),value) in enumerate(zip(fields,defaults),1):
         lo,hi,step,unit,lg=ranges[key]
@@ -135,10 +143,12 @@ def standalone(i,item):
         out.append('slider5:/amp_models:none:IR file (File model)')
     deps=['math','lfo','delay']
     if i<=41: deps+=['time']
+    elif i>47: deps+=['filter','dynamics','bands','cleanup']
     else:
         # The strip uses both the vowel and the impulse helpers.
         deps=['math','lfo','delay','osc','filter','dynamics','bands','saturation','space','fft','impulse']
-    deps+=['preset','panel','time-panel' if i<=41 else 'space-panel']
+    panel='time' if i<=41 else 'space' if i<=47 else 'cleanup'
+    deps+=['preset','panel',panel+'-panel']
     out.extend('import '+dep+'.jsfx-inc' for dep in deps)
     out.extend(['in_pin:Left','in_pin:Right'])
     if i==46: out.extend(['in_pin:Key L','in_pin:Key R'])
@@ -154,7 +164,7 @@ def standalone(i,item):
     for preset,*vals in [('Init',*defaults)]+presets:
         assert len(vals)==n
         out.append(f'ui_entry("{preset}"); '+''.join(f'ui_param({v}); ' for v in vals)+'ui_end_entry();')
-    return '\n'.join(out+['ui_factory(604);',f'ui_{"time" if i<=41 else "space"}({i});','ui_panel(14,150,576,120);',*knobs,''])
+    return '\n'.join(out+['ui_factory(604);',f'ui_{panel}({i});','ui_panel(14,150,576,120);',*knobs,''])
 
 if __name__=='__main__':
     outputs={'fx-map.jsfx-inc':mapping()}

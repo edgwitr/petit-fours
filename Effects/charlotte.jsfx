@@ -1,5 +1,5 @@
 desc:Petit Fours - Charlotte
-// Studio 36 ` instrument | Rack preview
+// Studio 36 ` instrument | Rack synth
 tags: instrument synth polyphonic stereo
 slider1:3<0,4,1{Off,Sine,Triangle,Saw,Square}>-A Wave
 slider2:0<-24,24,1>-A Tune
@@ -77,6 +77,7 @@ import bands.jsfx-inc
 import space.jsfx-inc
 import fft.jsfx-inc
 import impulse.jsfx-inc
+import cleanup.jsfx-inc
 import fx-map.jsfx-inc
 import rack-catalog.jsfx-inc
 import assort.jsfx-inc

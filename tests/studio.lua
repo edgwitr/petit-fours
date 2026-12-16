@@ -386,6 +386,8 @@ print("Biscuit instrument OK")
 
 chain={}
 for i=1,20 do gfx.mouse_wheel=-120; tick() end
-press(230,669)
-assert(opened=="JS: petit-fours/ganache.jsfx",opened)
-print("Last stereo effect reachable")
+press(77,669)
+assert(opened=="JS: petit-fours/meringue.jsfx",opened)
+press(230,642)
+assert(opened=="JS: petit-fours/parfait.jsfx",opened)
+print("Both meters reachable")

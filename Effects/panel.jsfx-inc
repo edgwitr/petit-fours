@@ -65,7 +65,7 @@ function ui_begin(width,height,title,subtitle,r,g,b,lr,lg,lb,theme_id) local(hot
   ui_color(); ui_box(16,15,4,23);
   ui_ink(); ui_text(30,26,title,2,0);
   ui_dim(); ui_text(width-88,26,subtitle,3,1);
-  ui_text(14,height-15,"Shift: fine    Double / right click: reset",1,0);
+  ui_text(14,height-15,strlen(#ui_hint) ? #ui_hint : "Shift: fine    Double / right click: reset",1,0);
   hot ? ui_color() : ui_pair(0.95,0.89,0.82,0.245,0.195,0.205);
   ui_box(width-82,height-27,72,23);
   hot ? ui_pair(1,1,1,0.1,0.08,0.09) : ui_color();

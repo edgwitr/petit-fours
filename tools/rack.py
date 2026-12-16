@@ -19,7 +19,7 @@ effects=[
  ('Press','Compressor',[('Threshold','0.625',16),('Ratio','2/11',17),mix,('Attack','log(60)/log(400)',18),('Release','log(7)/log(40)',19),('Output','0.5',20)]),
  ('Twist','Phaser',[('Rate','log(11.5)/log(200)',21),('Center','log(8.5)/log(40)',22),('Mix','0.5',0),('Sweep','0.675',23)]),
  ('Spatula','Stereo',[('Gain','5/6',24),('Width','0.5',25)]),
- ('Popcorn','Delay',[('Feedback','42/92',26),('Tone','log(14)/log(160/3)',27),('Mix','0.24',0),('Ping-pong','1',0)]),
+ ('Popcorn','Sync delay',[('Feedback','42/92',26),('Tone','log(14)/log(160/3)',27),('Mix','0.24',0),('Ping-pong','1',0)]),
  ('Mousse','Reverb',[('Pre-delay','0.16',28),('Decay','3/11.8',29),('Mix','0.28',0),('Damping','log(28/3)/log(80/3)',30)]),
  ('Caramel','Drive',[('Drive','1/6',31),('Compensation','1',0),('Mix','0.5',0),('Output','2/3',32)]),
  ('Shell','Gate',[('Threshold','30/72',33),('Range','2/3',34),('Ratio','1/9',35),('Attack','log(10)/log(500)',36),('Hold','40/300',37),('Release','log(24)/log(200)',38)]),

@@ -1,0 +1,60 @@
+// Stereo programme meter. ITU-R BS.1770-5 Annexes 1 and 2.
+// Matched K weighting using the shared TPT integrators. The high-pass
+// numerator is [1,-2,1] before the normalized denominator is applied.
+@init
+function pf_loud_init(b) local(g,k,v,i,c) (
+  memset(b,0,2304);
+  g=pf_warp(1681.974450955532,0.45); k=1/0.7071752369554193;
+  v=pf_gain(3.99984385397);
+  b[0]=g; b[1]=k; b[2]=v; b[3]=k*(v^0.4996667741545416-v); b[4]=1-v;
+  g=pf_warp(38.13547087614,0.45); k=1/0.5003270373253953;
+  b[5]=g; b[6]=k; b[7]=1+g*(g+k);
+  b[8]=floor(0.1*srate+0.5);
+  b[20]=b[21]=b[22]=-180;
+  // Four 12-tap interpolation phases, mirrored in pairs. Units of 1/8192.
+  c=b+64;
+  c[0]=14;c[1]=90;c[2]=-161;c[3]=272;c[4]=-487;c[5]=1125;
+  c[6]=7964;c[7]=-838;c[8]=390;c[9]=-218;c[10]=122;c[11]=-68;
+  c[12]=-239;c[13]=240;c[14]=-424;c[15]=730;c[16]=-1364;c[17]=3810;
+  c[18]=6388;c[19]=-1641;c[20]=832;c[21]=-477;c[22]=271;c[23]=-155;
+  i=0; loop(24,c[i]/=8192; c[47-i]=c[i]; i+=1;);
+);
+function pf_k_weight(b,s,x) (
+  pf_svf(s+2,pf_eq_tick(b,s,x),b[5],b[6],2)*b[7];
+);
+function pf_true_peak(c,p,x) local(y) (
+  p[0]=p[12]=x;
+  y=pf_peak(mem_multiply_sum(c,p,12),mem_multiply_sum(c+12,p,12));
+  max(abs(x),max(y,pf_peak(mem_multiply_sum(c+24,p,12),mem_multiply_sum(c+36,p,12))));
+);
+function pf_lufs(power) (power>0 ? -0.691+10*log10(power) : -180;);
+// 100 ms hops, 400 ms overlapping blocks. Group by 0.1 LU for bounded
+// storage, retaining the actual energy sum within each bin.
+function pf_loud_hop(b) local(r,i,short,moment,loud,threshold,sum,count) (
+  r=b+160; b[12]=min(30,b[12]+1);
+  i=b[13]; r[i]=b[10]/b[8]; b[10]=b[9]=0;
+  b[13]=pf_advance(i,30);
+  b[12]>=4 ? (
+    moment=(r[i]+r[(i+29)%30]+r[(i+28)%30]+r[(i+27)%30])*0.25;
+    loud=b[20]=pf_lufs(moment);
+    loud>-70 ? (
+      i=min(999,floor(10*(loud+70)));
+      b[256+i]+=moment; b[1256+i]+=1;
+      b[14]+=moment; b[15]+=1;
+      threshold=pf_lufs(b[14]/b[15])-10;
+      i=max(0,min(999,floor(10*(threshold+70)+0.5)));
+      sum=mem_multiply_sum(-3,b+256+i,1000-i);
+      count=mem_multiply_sum(-3,b+1256+i,1000-i);
+      count ? b[22]=pf_lufs(sum/count);
+    );
+  );
+  b[12]==30 ? b[21]=pf_lufs(mem_multiply_sum(-3,r,30)/30);
+);
+function pf_loud_tick(b,l,r) local(x,y,p) (
+  x=pf_k_weight(b,b+32,l); y=pf_k_weight(b,b+36,r);
+  b[10]+=x*x+y*y;
+  p=b[11]=b[11]>0 ? b[11]-1 : 11;
+  b[23]=max(b[23],pf_true_peak(b+64,b+112+p,l));
+  b[24]=max(b[24],pf_true_peak(b+64,b+136+p,r));
+  b[9]+=1; b[9]>=b[8] ? pf_loud_hop(b);
+);

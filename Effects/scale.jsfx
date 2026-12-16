@@ -1,5 +1,5 @@
 desc:Petit Fours - Scale
-// Studio 29 , source a b +Out | Math
+// Studio 29 , source a b +Out | Mod math
 tags: modulation
 slider1:50<0,100,0.1>-A
 slider2:50<0,100,0.1>-B
