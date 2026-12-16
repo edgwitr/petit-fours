@@ -1,9 +1,10 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全75種。Init を除く297種類の FACTORY プリセットと、10種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全76種。Init を除く297種類の FACTORY プリセットと、10種類の共有ラックプリセットを収録。
 
 | 入口 | 内容 |
 | --- | --- |
+| [GUI 確認リスト](GUI-CHECKS.md) | REAPER で試す操作と期待する結果 |
 | [エフェクト一覧と実装計画](Effects/FX.md) | 単体版、Assort、Charlotte の機能差と追加候補 |
 | [Assort](#assort) | ひとつの JSFX 内で FX を組み合わせ、マクロと LFO で変調するステレオラック |
 | [Studio](Actions/README.md#studio) | 音源や FX を単体で追加し、[Lanes](Actions/README.md#lanes) で直列・並列ラックを組める統合パネル |
@@ -15,17 +16,23 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全7
 各 JSFX は必要な共通部品と一緒に単体で使える。Studio は組み合わせと接続を担当し、
 閉じた後も REAPER が処理を続ける。キー割り当てや個人の編集操作は利用者側で管理する。
 
-## ふたつの系譜
+## 楽器とラック
 
 | 系譜 | 現在の製品 | 音作りの出発点 |
 | --- | --- | --- |
+| モジュラーシンセ | [Patisserie](#patisserie) | 空のパネルに発振器を置き、出力につなぐ |
 | ドラムマシン | Biscuit | MIDI や内蔵の 16 ステップでリズムを作る |
 | 植物のシンセ | Sprout、Mint、Bloom | それぞれの楽器に備わった発振器や変調機能で音色を作る |
 | お菓子の詰め合わせ | Assort、Charlotte Preview | レーンにモジュールを並べ、信号の流れと変調を組み立てる |
 
-今後、Assort の FX ラックにジェネレーターレーンを組み合わせるシンセは、
-Assort 系の新しい楽器として設計する。単体の Assort は引き続きステレオ FX として使えるようにする。
-発振器、エフェクト、変調などの共通部品は両系譜で再利用する。
+## Patisserie
+
+新規挿入時は Output だけがある。**+ Add oscillator → Connect → Test A3** で最初の音を鳴らせる。
+試聴音は Tune が 0 st のとき 220 Hz。MIDI では和音も弾ける。
+発振器は今のところ 1 基。端子をクリックしてつなぎ、線をクリックして外す。
+Disconnect は波形と Tune を保つ。Remove で取り除いてから追加すると Sine、0 st に戻る。
+
+[Patisserie.RPP](Examples/Patisserie.RPP) は三角波を接続済み。100 BPM の 4 小節を再生しながら線を外すと、Biscuit のリズムだけを聴ける。
 
 ## デモを聴く
 

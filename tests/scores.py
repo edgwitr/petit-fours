@@ -249,7 +249,14 @@ cafe_low=line(
     '0/36/3/110 5/43/2.4/92 8/36/3.4/94 14/39/.8/76 15/40/.7/84',swing=29)
 cafe_drums=beats([[0,6,9],[0,5,8,14],[0,7,10],[0,5,8,11]],29,'break')
 
-scores={'Soundcheck':[beats([[0,6,9,14],[0,3,8,10],[0,6,11,14],[0,7,9,11]],26,'break')],
+pastry=part([
+    [(0,2,45,102),(3,0.8,52,72),(6,1.5,(60,64,71),83),(9,2,45,100),(13,1,55,70),(15,0.7,56,65)],
+    [(0,3,41,98),(5,1.5,(57,60,64),90),(8,1,48,75),(10,2,52,85),(14,1.5,55,76)],
+    [(0,1.5,43,102),(3,1,50,75),(6,2,(59,62,69),85),(9,1.5,43,94),(12,1,55,72),(14,1,54,61)],
+    [(0,2,40,102),(4,1,47,68),(6,2,(56,62,65),87),(10,1,47,79),(13,1,52,84),(15,0.6,44,70)]
+],swing=27,roll=14)
+scores={'Patisserie':[pastry,beats([[0,6,9],[0,5,10],[0,6,9,14],[0,6,11]],27,'light')],
+        'Soundcheck':[beats([[0,6,9,14],[0,3,8,10],[0,6,11,14],[0,7,9,11]],26,'break')],
         'CafeCreme':[cafe_keys,cafe_low,cafe_drums],'SugarRush':[rush_lead,rush_bass,rush_beat],'HoneyTwist':[honey_twist,reel_cream,honey_beat],'SugarDip' :[dip_key,dip_pad,dip_beat],'PralineSundae' :[sundae,sundae_beat],'Unfold':[unfold],'CandyRush':candy*2,'MintSorbet':sorbet,'MintGarden':mint,'Sprout':sprout,
         'Mousse':mousse,'Tide':tide,'SproutSprig':[sprig]*2,'CharlotteGarden':garden,
         'Assort':[assort],'Coulis':[coulis],'Bloom':[bloom],'Lilac':[lilac],'Souffle':[souffle],

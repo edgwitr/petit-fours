@@ -82,6 +82,7 @@ register({"Decaf","Hum removal","decaf","K"},"fx",4,{input={mains=0,focus=1,mix=
 register({"Clarify","Noise reduction","clarify","Q"},"fx",4,{input={threshold=0,range=1,mix=2,release=3}})
 register({"Parfait","Spectrum","parfait","I"},"meter",2,{input={floor=0}})
 register({"Meringue","LUFS + true peak","meringue","U"},"meter",1,{input={target=0}})
+register({"Patisserie","Modular synth","patisserie","J"},"instrument",nil,{})
 -- END MODULES
 local names={}
 for i,item in ipairs(catalog) do

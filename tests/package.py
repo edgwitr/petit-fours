@@ -98,8 +98,11 @@ for track, effects, links, sources in zip(tracks,
     assert patch[0:2]==(4,links)
     assert [menu[int(patch[8+12*(int(i)-1)])-1] for i in patch[296:320] if i]==effects
     assert [patch[i] for i in sources]==[1,2,3,4]
-for project, kit in [('Biscuit',0), ('Soundcheck',0), ('SugarRush',0), ('CafeCreme',0), ('HoneyTwist',0), ('SugarDip',0), ('PralineSundae',1)]:
+for project, kit in [('Biscuit',0), ('Patisserie',0), ('Soundcheck',0), ('SugarRush',0), ('CafeCreme',0), ('HoneyTwist',0), ('SugarDip',0), ('PralineSundae',1)]:
     demo = (root/'Examples'/f'{project}.RPP').read_text()
+    if project == 'Patisserie':
+        patch = demo.split('<JS "petit-fours/patisserie.jsfx"')[1].splitlines()[1]
+        assert list(map(float, patch.split())) == [2, 1, 0, -16, 0]
     _, drums = demo.split('<JS "petit-fours/biscuit.jsfx"')
     settings = list(map(float, drums.splitlines()[1].split()))
     assert settings[10]==kit and settings[14]==(project=='Biscuit'), project

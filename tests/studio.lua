@@ -399,3 +399,9 @@ gfx.mouse_x,gfx.mouse_y=77,669
 tick()
 assert(hint=="Meringue   /   LUFS + true peak",hint)
 print("Compact catalog hover hint OK")
+chain={}
+tick("J")
+assert(#chain==1 and opened=="JS: petit-fours/patisserie.jsfx" and chain[1].instrument)
+tick("J")
+assert(#chain==1)
+print("Patisserie insertion and instrument guard OK")
