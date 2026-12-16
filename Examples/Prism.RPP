@@ -380,7 +380,7 @@
     >
   >
   <TRACK
-    NAME "Dusting"
+    NAME "Granita"
     NCHAN 4
     VOLPAN 0.7 0 -1 -1 1
     MAINSEND 1 0
@@ -389,7 +389,7 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/dusting.jsfx" ""
+      <JS "petit-fours/granita.jsfx" ""
         8 60 -12 80 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       <JS_SER

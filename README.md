@@ -67,7 +67,7 @@ Assort 系の新しい楽器として設計する。単体の Assort は引き�
 
 - Chime は Root とその 1.5 倍、2 倍の周波数に共鳴する。短い打音で Focus を上げると余韻を聴き取りやすい。
 - Eclair の Vowel は 0、25、50、75、100% で A、E、I、O、U を通る。Shift で 3 つの共鳴点をまとめて移動する。
-- Roulette は Split の上下でドラムとホーンを別々の速度で回す。Depth は左右の音量と到達時間の揺れを変える。
+- Roulade は Split の上下でドラムとホーンを別々の速度で回す。Depth は左右の音量と到達時間の揺れを変える。
 - Brioche は 2 倍オーバーサンプリングのアンプ。Bias で非対称な歪みを加える。単体とラックの両方で 16 サンプルを遅延補償する。
 - Chantilly は 12 帯域のボコーダー。Key 0% では入力 1/2 の音量変化で内蔵のノコギリ波を鳴らす。別トラックの声を 3/4 に送り、Key を 100% にすると、声で 1/2 のシンセを喋らせられる。ラックでは **More > Key** を使う。3/4 が無音のときは外部キーの処理音も無音になる。
 - Ganache は合成した Cab、Room、Hall と外部 IR の File を切り替える。モデルの変更時は残響をリセットする。ラックでは Model ボタンから選択し、変調先には Trim と Mix を使う。
@@ -93,7 +93,7 @@ REAPER リソースフォルダの `Data/amp_models` に WAV を置き、FX の�
 [SugarRush.RPP](Examples/SugarRush.RPP) は 120 BPM の 4 小節。Sprout のリードだけが **Sugar Rush** を通る。Macro 1 で 3 本のタップ、2 で逆再生、3 で粒状の残響を増やす。音が鳴った直後に Macro 4 を 50% 以上にすると直前の 16 分音符を反復する。ダブルクリックで解除。デモではラックの Output を +12 dB にしている。
 
 - Madeleine は ms 指定のディレイ。Millefeuille の More で 2、3 本目の時刻と左右の広がりを調整できる。Tatin は短い区間を逆向きに重ねる。Feedback は最大 92%。遅延の上限は 159998 サンプル、Tatin の Slice は最大 79998 サンプルなので、高いサンプルレートでは設定より短くなることがある。
-- Macaron は半音単位の移調、Duet はその 2 声版。短い窓を重ねる方式で、フォルマント補正や調性の自動判定は行わない。Fizz は各周波数に同じ Hz を足す。
+- Macaron は半音単位の移調、Opera はその 2 声版。短い窓を重ねる方式で、フォルマント補正や調性の自動判定は行わない。Fizz は各周波数に同じ Hz を足す。
 - Pralinette は 1 拍を四分音符として区間を反復。Gelato は固定した断片を重ねて音を伸ばす。どちらも Hold が 50% 以上で録音済みの区間を保持する。履歴が短いときは必要な長さを待つ。長さの変更は次の捕捉時に反映。保持した音声はプロジェクトに保存されない。
 - Confetti は入力を録音し続け、Lookback で指定した過去の位置から音の粒を取り出す。Scatter で読み出す時刻をばらつかせる。
 
@@ -163,7 +163,7 @@ Macro 2 を上げるとフィルターの原音が混ざる。Ripple の Depth �
 Factory presets で Carousel（A の後で B と C を並列処理）、Sugar Glass（リング変調）、Empty rack も選べる。
 プリセットを切り替えても外部のノブと配色は維持する。
 
-- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Bonbon、Turntable、Pinch、Coulis、Ribbon、Crumb、Press、Twist、Spatula、Popcorn、Mousse、Caramel、Shell、Crown、Shard、Flan、Jelly、Honeycomb、Palmier、Cassata、Toffee、Strudel、Nougat、Quince、Sherbet、Brittle、Domino、Fondant、Taffy、Madeleine、Millefeuille、Tatin、Macaron、Fizz、Duet、Pralinette、Gelato、Confetti、Chime、Eclair、Roulette、Brioche、Chantilly、Ganache、Skim、Decaf、Clarify の 50 種。同じ種類も複数挿せる。
+- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Bonbon、Turntable、Pinch、Coulis、Ribbon、Crumb、Press、Twist、Spatula、Popcorn、Mousse、Caramel、Shell、Crown、Shard、Flan、Jelly、Honeycomb、Palmier、Cassata、Toffee、Strudel、Nougat、Quince、Sherbet、Brittle、Domino、Fondant、Taffy、Madeleine、Millefeuille、Tatin、Macaron、Fizz、Opera、Pralinette、Gelato、Confetti、Chime、Eclair、Roulade、Brioche、Chantilly、Ganache、Skim、Decaf、Clarify の 50 種。同じ種類も複数挿せる。
 - 行を選ぶと左下で調整できる。左下の FX 名で置き換え、On でバイパス、**Edit** で上下移動、別レーンの末尾への移動、削除。移動時は変調設定も保持する。
 - A〜D の 4 レーンは左から右へ、各レーン内は上から下へ進む。上部の境界ボタンをクリックすると、その左右が **Serial**（直列）と **Parallel**（並列）で切り替わる。左下の SIGNAL FLOW で全体を確認できる。
 - 並列で結んだレーンは同じ入力を受け、次の直列レーンの手前で合流する。たとえば B+C と C+D を選ぶと A の出力が B、C、D に分かれる。空のレーンは原音を通す。
@@ -220,8 +220,8 @@ Tone、Blend、Width、Motion は全画面で操作でき、Motion は LFO B の
 
 ## 録った音を弾く
 
-[Prism.RPP](Examples/Prism.RPP) は前半が Slice、後半が Dusting。同じ短い弦の音を内蔵している。
-Slice は Position から一度だけ再生し、Dusting は Position 付近を 2 粒ずつ重ねる。
+[Prism.RPP](Examples/Prism.RPP) は前半が Slice、後半が Granita。同じ短い弦の音を内蔵している。
+Slice は Position から一度だけ再生し、Granita は Position 付近を 2 粒ずつ重ねる。
 Grain は 1 粒の長さ、Root は録音した音の基準 MIDI 番号。両方とも 8 声。
 
 自分の音を使う場合は音源の後段に追加し、再生中に Capture を押す。
@@ -504,12 +504,12 @@ Assort と Charlotte の FX ページでは左下の Factory presets から Peac
 | Syrup | Snap, Silk |
 | Peel | Double, Swell |
 | Slice | Low, Skip |
-| Dusting | Cloud, Frost |
+| Granita | Cloud, Frost |
 | Souffle | Puff, Rise |
 | Sprinkle | Scatter, Sample |
 | Wafer | Ramp, Gate |
 | Icing | Ramp, Gate |
-| Scale | Sum, Average |
+| Recipe | Sum, Average |
 | Ribbon | Silence, Half |
 | Flake | Dry, Light |
 | Batter | Dry, Parallel |
@@ -541,13 +541,13 @@ Assort と Charlotte の FX ページでは左下の Factory presets から Peac
 | Tatin | Turn Back, Glass Rain, Inhale |
 | Macaron | Octave, Velvet Bass, Double |
 | Fizz | Slow Spin, Tin Roof, Low Orbit |
-| Duet | Minor, Open Fifth, Wide |
+| Opera | Minor, Open Fifth, Wide |
 | Pralinette | Flutter, Skip, Bar Half |
 | Gelato | Ice Bell, Snow, Deep Frost |
 | Confetti | Sparks, Paper Sky, Dust |
 | Chime | Porcelain, Bronze, Tinkle |
 | Eclair | Ah, Icy, Ooh |
-| Roulette | Chorale, Fast, Wobble |
+| Roulade | Chorale, Fast, Wobble |
 | Brioche | Clean, Crust, Char |
 | Chantilly | Choir, Robot, Key 3+4 |
 | Ganache | Cab, Parlour, Gallery |

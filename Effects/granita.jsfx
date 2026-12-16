@@ -1,4 +1,4 @@
-desc:Petit Fours - Dusting
+desc:Petit Fours - Granita
 // Studio 34 ; sample position level | Grain sampler
 tags: instrument sampler
 slider1:0<0,100,0.1>-Position
@@ -29,7 +29,7 @@ cap_gain=pf_gain(slider3);
 pf_capture_tick(1,slider1*0.01,slider4,slider2,cap_gain);
 
 @gfx 520 316
-ui_begin(520,316,"DUSTING","GRANULAR",0.96,0.70,0.53,0.56,0.23,0.09,5);
+ui_begin(520,316,"GRANITA","GRANULAR",0.96,0.70,0.53,0.56,0.23,0.09,5);
 ui_bank();
 ui_entry("Init"); ui_param(0); ui_param(60); ui_param(-15); ui_param(90); ui_end_entry();
 ui_entry("Cloud"); ui_param(30); ui_param(60); ui_param(-18); ui_param(180); ui_end_entry();

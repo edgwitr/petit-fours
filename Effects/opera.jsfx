@@ -1,4 +1,4 @@
-desc:Petit Fours - Duet
+desc:Petit Fours - Opera
 // Studio 61 D fx voicea voiceb mix window balance | Harmony
 tags: stereo harmony
 slider1:4<-12,12,0.1>-VoiceA (st)
@@ -36,7 +36,7 @@ fx.pf_time(38,0,spl0,spl1,v1,v2,v3,v4,v5,0);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
-ui_begin(604,304,"DUET","HARMONY",0.88,0.68,1,0.48,0.20,0.57,6);
+ui_begin(604,304,"OPERA","HARMONY",0.88,0.68,1,0.48,0.20,0.57,6);
 ui_bank();
 ui_entry("Init"); ui_param(4); ui_param(7); ui_param(45); ui_param(70); ui_param(50); ui_end_entry();
 ui_entry("Minor"); ui_param(3); ui_param(7); ui_param(50); ui_param(65); ui_param(50); ui_end_entry();

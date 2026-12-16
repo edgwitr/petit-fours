@@ -1,4 +1,4 @@
-desc:Petit Fours - Roulette
+desc:Petit Fours - Roulade
 // Studio 67 R fx speed depth mix split | Rotary
 tags: stereo rotary
 slider1:4.6<0.2,9,0.1:log>-Speed (Hz)
@@ -41,7 +41,7 @@ fx.pf_space(44,0,spl0,spl1,v1,v2,v3,v4,0,0,0);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
-ui_begin(604,304,"ROULETTE","ROTARY",0.88,0.68,1,0.48,0.20,0.57,5);
+ui_begin(604,304,"ROULADE","ROTARY",0.88,0.68,1,0.48,0.20,0.57,5);
 ui_bank();
 ui_entry("Init"); ui_param(4.6); ui_param(70); ui_param(85); ui_param(800); ui_end_entry();
 ui_entry("Chorale"); ui_param(0.7); ui_param(52); ui_param(100); ui_param(720); ui_end_entry();

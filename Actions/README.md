@@ -137,11 +137,11 @@ Souffle はペダル対応の 8 声のうち最大の ADSR 値を送る。
 
 - Z の Sprinkle は Random または Input のサンプル＆ホールド。後者では前段の Whisk などを Input に接続する。
 - Q の Wafer は 8 ステップ、= の Icing は 32 点の補間曲線。下段をドラッグして編集する。Cycle は 1 周の拍数。
-- カンマの Scale は A と B を掛ける、足す、引く、最小、最大、平均の 6 種。出力は 0〜100% に制限する。
+- カンマの Recipe は A と B を掛ける、足す、引く、最小、最大、平均の 6 種。出力は 0〜100% に制限する。
 - [Souffle.RPP](../Examples/Souffle.RPP) は ADSR → Position と Whisk → Fold の接続例。Flake で分岐して Caramel と原音を混ぜる。
 
 ### 音声と MIDI に反応する変調元
 
 - `[` の Syrup は左右の大きい方の振幅を追う。Attack と Release で追従時間、Boost で感度を変える。
 - `]` の Peel は MIDI ノートごとに 4 区間を一度再生する。各区間の長さは上のノブ、終点の高さは下のグラフを上下にドラッグして調整する。ノートオフ後も最後まで進む。
-- `/` の Slice と `;` の Dusting は前段を録音する。My racks に録音データは含まれないため、素材はプロジェクトで保存する。
+- `/` の Slice と `;` の Granita は前段を録音する。My racks に録音データは含まれないため、素材はプロジェクトで保存する。

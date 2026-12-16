@@ -7,7 +7,7 @@
 | --- | --- |
 | math、dynamics、filter、delay → bands | ID 25〜32 の単体・ラック共通処理。正規化した値を渡す。状態は 16 セル、Taffy は続けて左右のリング 2 本を使う |
 | time、fx-map | ID 33〜41。time は実単位の値を受け取り、fx-map がラックの値を変換。先頭 64 セルが状態、続く左右各 160000 セルが録音領域 |
-| space、fx-map | ID 42〜46。各枠の先頭 512 セルを初期化。Roulette は +512 と +160512 から 2 組のステレオリングを使う |
+| space、fx-map | ID 42〜46。各枠の先頭 512 セルを初期化。Roulade は +512 と +160512 から 2 組のステレオリングを使う |
 | cleanup、fx-map | ID 48〜50。DC カット、ハム除去、8 帯域のエキスパンダー |
 | fft、impulse、fx-map | ID 47。先頭 512 タップは直接計算。残りは 512 サンプルずつ分割して 1024 点の複素 FFT で計算し、次のブロックに加算する |
 | biscuit-kit | 10 音 × 2 キットの 24 kHz 波形を生成。声部は 0〜159、波形は 4096 から。親の Biscuit は 256〜415 にステップを保存し、900000 から MIDI キューを置く |
@@ -22,7 +22,7 @@
 | env / lfo / pattern → rack | C〜H の固定 ID、周期計算、位相、関連接続の解除。使用中の LFO だけを毎サンプル進める |
 | mod / matrix | 個別の深さの平滑化と、複数ルートの加算。matrix は順に変調元番号、変調先番号、深さ (%) を読む |
 | contour | pf_segments は時間と到達値の組を線形補間する |
-| env / voice / midi / panel → capture | Slice と Dusting の共通録音、補間、8 声の再生、保存。MIDI キュー直後に 768002 セルを確保する |
+| env / voice / midi / panel → capture | Slice と Granita の共通録音、補間、8 声の再生、保存。MIDI キュー直後に 768002 セルを確保する |
 | route | REAPER の 3/4 への複製 |
 | math → delay | 書き込み位置とバッファを指定して小数サンプルの遅延を補間。Popcorn と Ripple を参照 |
 | math → saturation | 3 種のカーブと 2 倍オーバーサンプリング。左右別インスタンスと各 192 スロット、遅延補正 16 サンプル |

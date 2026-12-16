@@ -81,7 +81,7 @@ assert [patch[i] for i in (11,26,38,50)]==[1,2,3,4]
 demo = (root/'Examples/CafeCreme.RPP').read_text()
 patch=struct.unpack('<584f',base64.b64decode(demo.split('<JS_SER')[1].split('>')[0]))
 assert patch[0:2]==(4,0) and patch[296:320:6]==(1,2,3,4)
-assert [menu[int(t)-1] for t in patch[8:56:12]]==['Brioche','Eclair','Roulette','Ganache']
+assert [menu[int(t)-1] for t in patch[8:56:12]]==['Brioche','Eclair','Roulade','Ganache']
 assert [patch[i] for i in (11,23,35,53)]==[1,2,3,4]
 demo = (root/'Examples/SugarRush.RPP').read_text()
 patch=struct.unpack('<584f',base64.b64decode(demo.split('<JS_SER')[1].split('>')[0]))
@@ -124,7 +124,7 @@ for name in ('bloom','icing','wafer'):
         return set(re.findall(r'\b(\w+)\s*[+*/-]?=(?!=)',code))
     shared=writes(dsp.split('@block')[-1])&writes(gui)
     assert not shared,(name,shared)
-for name in ('syrup','peel','slice','dusting','bloom','icing','wafer','souffle','sprinkle','scale','ribbon','flake','batter','biscuit','fold','press','shell','crown','shard','flan','jelly','honeycomb','palmier','cassata','toffee','strudel','nougat','quince','sherbet','brittle','domino','fondant','taffy',*(n.lower() for n in menu[32:])):
+for name in ('syrup','peel','slice','granita','bloom','icing','wafer','souffle','sprinkle','recipe','ribbon','flake','batter','biscuit','fold','press','shell','crown','shard','flan','jelly','honeycomb','palmier','cassata','toffee','strudel','nougat','quince','sherbet','brittle','domino','fondant','taffy',*(n.lower() for n in menu[32:])):
     source=(fx/(name+'.jsfx')).read_text()
     defaults=re.findall(r'^slider\d+:([^<]+)<',source.split('>-Theme')[0],re.M)[:-1]
     for preset,body in re.findall(r'ui_entry\("([^"]+)"\);(.*?)ui_end_entry',source,re.S):

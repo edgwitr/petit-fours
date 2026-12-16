@@ -24,7 +24,7 @@ def track(name,values,offset):
     text=text.replace('POSITION 0',f'POSITION {offset}').replace('LENGTH 9.6','LENGTH 4.8')
     text+=scores.prism
     return text+'      >\n    >\n  >\n'
-demo=base[:base.index('  <TRACK')]+track('Slice',[0,60,-12],0)+track('Dusting',[8,60,-12,80],4.8)+'>\n'
+demo=base[:base.index('  <TRACK')]+track('Slice',[0,60,-12],0)+track('Granita',[8,60,-12,80],4.8)+'>\n'
 out=examples/'Prism.RPP'
 if '--demo' in sys.argv:
     out.write_text(demo)

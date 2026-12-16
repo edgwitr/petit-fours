@@ -44,13 +44,13 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 | 逆再生 | [Tatin](tatin.jsfx) | Slice、Feedback、Mix | 未搭載 |
 | 移調 | [Macaron](macaron.jsfx) | Pitch、Window、Mix | 未搭載 |
 | 周波数シフト | [Fizz](fizz.jsfx) | Shift、Mix | 未搭載 |
-| ハーモナイザー | [Duet](duet.jsfx) | VoiceA、VoiceB、Mix、Window、Balance | 未搭載 |
+| ハーモナイザー | [Opera](opera.jsfx) | VoiceA、VoiceB、Mix、Window、Balance | 未搭載 |
 | リピート | [Pralinette](pralinette.jsfx) | Length、Hold、Mix | 未搭載 |
 | フリーズ | [Gelato](gelato.jsfx) | Slice、Hold、Mix、Pitch | 未搭載 |
 | グラニュラー | [Confetti](confetti.jsfx) | Size、Pitch、Mix、Lookback、Scatter | 未搭載 |
 | レゾネーター | [Chime](chime.jsfx) | Root、Focus、Mix | 未搭載 |
 | フォルマントフィルター | [Eclair](eclair.jsfx) | Vowel、Focus、Mix、Shift | 未搭載 |
-| ロータリースピーカー | [Roulette](roulette.jsfx) | Speed、Depth、Mix、Split | 未搭載 |
+| ロータリースピーカー | [Roulade](roulade.jsfx) | Speed、Depth、Mix、Split | 未搭載 |
 | アンプシミュレーター | [Brioche](brioche.jsfx) | Drive、Tone、Mix、Bias、Output | 未搭載 |
 | ボコーダー | [Chantilly](chantilly.jsfx) | Pitch、Release、Mix、Key、Output | 未搭載 |
 | DC カット | [Skim](skim.jsfx) | Cutoff、Mix | 未搭載 |
@@ -72,7 +72,7 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 | 音量の周期変調、リズムゲート | Whisk、Wafer、Icing などで Ribbon を変調 | 入力音量に追従するゲートには Shell を使う |
 | オートフィルター、エンベロープワウ | Whisk や Syrup で Sift の Cutoff を変調 | 単体 FX 間のリンクが必要。Assort 内では 全モードの Cutoff を LFO で動かせる |
 | 並列処理、原音とのブレンド | Flake で分岐し、Batter で加算または Fold でクロスフェード。Assort はレーン間の並列と Weight を使う | 3 種は Studio では bus 分類。帯域分割は並列レーンに Strudel を置く |
-| サンプル再生・グラニュラー | Slice、Dusting で録音した音を MIDI 演奏 | 連続入力には Confetti を使用 |
+| サンプル再生・グラニュラー | Slice、Granita で録音した音を MIDI 演奏 | 連続入力には Confetti を使用 |
 
 ## 追加候補と順序
 
