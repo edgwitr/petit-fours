@@ -228,11 +228,12 @@ Meringue の K 特性と 4 倍補間は [ITU-R BS.1770-5](https://www.itu.int/re
 
 ## Patisserie
 
-各発振器の空 (0)、未接続 (1)、Mixer に接続済み (2) を slider1 と slider6 に保存する。slider9 と slider10 は独立した入力ゲイン、slider11 は Mixer から Output への接続。各ボイスの位相は隣接するスロット 6、7 に置き、MIDI とエンベロープは 1 サンプルにつき 1 回だけ進める。
-MIDI は共通の layer を使い、接続の切り替えを平滑化する。発音の立ち上がりは 4 ms、リリースは 85 ms 固定。
+各発振器の空 (0)、未接続 (1)、Mixer に接続済み (2) を slider1 と slider6 に保存する。slider9 と slider10 は独立した入力ゲイン、slider11 は Mixer から VCA への接続。各ボイスの位相は隣接するスロット 6、7 に置き、MIDI とエンベロープは 1 サンプルにつき 1 回だけ進める。
+MIDI は共通の layer を使い、接続の切り替えを平滑化する。Gate 直結時だけ開閉に時定数 1 ms の平滑化を使う。
 slider12〜17 は A / B のモード、Hz、拍数。slider18 で変調方向を選び、slider19 で深さを指定する。変調元の波形は各サンプルで一度だけ読み、Mixer に入る前の値を変調先の音程に使う。
-Test A3 は独立した位相で同じ波形を鳴らすため、演奏中の MIDI ボイスを奪わない。
+slider20〜23 は ADSR、24 は Gate → ADSR、25 は VCA の制御元、26 は VCA → Output、27 は Note モードの音程への変調量。音声の接続は CV に影響しない。
+各ボイスの 8〜10 に pf_adsr_gate の段階、値、トリガー ID を保持し、14 に平滑化した Gate を置く。pf_vca は音声と非負の CV を掛ける。Test A3 は専用ボイスで 450 ms のゲートを作り、MIDI と同じ処理を通る。
 
 リポジトリ直下で `python3 tests/patisserie_gui.py` を実行し、表示された一時 RPP を REAPER で開く。
-テスト用 JSFX がパネルへの入力を模擬し、内部で出力を検査する。正常なら QA 36/36 で Fail の後は空欄。
+テスト用 JSFX がパネルへの入力を模擬し、内部で出力を検査する。正常なら QA 57/57 で Fail の後は空欄。
 タブを閉じて `python3 tests/patisserie_gui.py --clean` でテスト用 JSFX を削除する。

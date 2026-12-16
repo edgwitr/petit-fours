@@ -6,10 +6,13 @@
 
 [4 小節のデモ](Examples/Patisserie.RPP) を開く。1 トラック目が Patisserie、2 トラック目が Biscuit。
 
+- [ ] 再生しながら VCA の ADSR と Gate を切り替える。Gate では音量の減衰と余韻がなくなる。Off ではドラムだけが残り、ADSR のメーターは動く。
+- [ ] Gate にして ADSR > Note Pitch を +12 st、Sustain を 0% にする。Test A3 で音程だけが下がる。MIDI Gate → ADSR を外すと次の試聴で音程の曲線が消える。線を戻し、Amount をダブルクリックで戻す。
+- [ ] VCA を ADSR にして Release を延ばす。Test A3 と MIDI の両方で余韻が延びる。MIDI Gate → ADSR を外すと余韻の後にシンセが止まる。再接続する。
 - [ ] 再生中に B > A と Off を交互に選ぶ。B は Mixer から外れたまま、A のビブラートだけが変わる。
 - [ ] B > A にして B の Rate を 5 Hz から 100 Hz 付近へ上げ、音程の揺れが音色の変化に移るのを聴く。Sync で Beats を変え、テンポに合わせて周期が変わるか試す。
 - [ ] Off にして B を Note に戻し、Connect すると低音が加わる。Mixer の A と B を交互に 0% にすると、片方ずつ聴ける。
-- [ ] Mixer と Output の間の線をクリック。ドラムだけが残る。端子をひとつ押すと線が戻り、シンセがまた鳴る。Connect / Disconnect でも同じ操作ができる。
+- [ ] Mixer → VCA、VCA → Output の線を一本ずつ外す。CV メーターは動き続ける。ドラムだけが残る。端子をひとつ押すと線が戻り、シンセがまた鳴る。Connect / Disconnect でも同じ操作ができる。
 - [ ] 停止して Test A3 を押す。短い音が自然に止まる。4 波形を切り替え、波形の絵と聴こえ方が対応するか確かめる。
 - [ ] Remove → + Add oscillator で Sine、0 st、未接続に戻る。Output の Level は変わらない。Connect してもう一度試聴する。
 
@@ -17,11 +20,11 @@
 
 - [ ] 新規挿入時は発振器が両方とも空。Tune と Level をドラッグしたあとダブルクリックすると、それぞれ 0 st と −18 dB に戻る。
 - [ ] MIDI 鍵盤を押したまま切断しても大きなクリック音が出ない。切断中に鍵盤を離し、少し待って再接続しても音が残らない。
-- [ ] B を Free、Pulse にして Rate、B > A、Depth と Mixer の両ノブを変更し、Mixer と Output を切断したまま別名保存。開き直すと設定が残り、接続するまで無音。
+- [ ] B を Free、Pulse にして Rate、B > A、Depth と Mixer の両ノブを変更し、ADSR の各値と VCA の制御元を変更し、VCA → Output を切断したまま別名保存。開き直すと設定が残り、接続するまで無音。
 - [ ] LIGHT / DARK を切り替え、普段の表示倍率で端子と線を狙いやすいか、文字や値が欠けないかを見る。
 - [ ] Studio で空のトラックを選び、Shift+J で先頭に挿入。もう一度押しても音源が重複しない。一覧の説明とフッターが重ならない。
 
-REAPER 7.35 で入力を模擬した 36 項目は通過済み。デモ読み込み時の 2 基の波形、B の 5 Hz、B > A、Depth と配線を確認済み。
+REAPER 7.35 で入力を模擬した 57 項目は通過済み。デモ読み込み時の 2 基の波形、B の 5 Hz、B > A、Depth、ADSR、VCA と配線を確認済み。
 
 ## ほかの保留分
 
