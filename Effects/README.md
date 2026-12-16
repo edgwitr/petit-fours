@@ -192,7 +192,13 @@ OS のポインター座標や実際のポップアップは別途、通常版�
 - `Generator` は Charlotte 発音部。処理行では単体ノブの値を格納するセルを順に指定する。Sift はモード用の 3 番を空けて 1・2・4 番を使う。
 - `Module` は Patisserie の端子、Audio・CV・Gate の組み合わせ、初期配線とパラメータを指定する。固定端子は製品一覧から独立している。
 
-発音部と Patisserie の DSP 呼び出し、ボイスの状態管理、専用 GUI は個別に実装する。Charlotte の行追加メニューは手書きで、3 通りの接続条件を登録表と照合する。
+### 発音部の追加と状態管理
+
+[voice.py](../tools/voice.py) が両ホストの DSP 分岐、状態領域の確保とリセット、Charlotte の追加メニューを生成する。ホスト内の BEGIN Recipe から END Recipe までと stack.jsfx-inc は自動生成。専用 GUI、変調先、信号処理本体は別途実装する。
+
+- Recipe の state は 1 音・1 部品が保持するセル数。Sugar は単音の位相に 1、Charlotte のユニゾンでは 3 を使う。Sift はモノラルで 2、ステレオで 4。状態は表示順に依存しない。
+- Patisserie は [voices.eel](../tools/voices.eel) に部品の処理を置く。係数の準備、平滑化、ゲートの伝播は [pastry.eel](../tools/pastry.eel) で行う。各音に 12 個分の領域を確保し、試聴と Auto が末尾の 1 音分を共用する。
+- Charlotte は [generators.eel](../tools/generators.eel) に初期値、ブロックごとの準備、発音処理を置く。フィルター初期値は単体版から生成する。[stack.eel](../tools/stack.eel) は 21 個の ID ごとに世代番号と 8 音の領域を持つ。各音の末尾は発音開始の識別用に予約する。
 
 ### Studio への登録
 

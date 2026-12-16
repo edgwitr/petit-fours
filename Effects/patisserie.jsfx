@@ -47,7 +47,9 @@ signals=pf_reserve(pastry_endpoints());
 vca_cv=pf_reserve(pastry_endpoints());
 audio=pf_reserve(pastry_endpoints());
 meters=pf_reserve(15);
+// BEGIN Recipe state
 states=pf_reserve(36*(voices+1));
+// END Recipe state
 preview=pf_reserve(stride);
 solo=pf_reserve(stride);
 table_base=pf_reserve(pf_table_cells());
@@ -79,6 +81,7 @@ function pastry_transport(playing) local(start) (
   running && !start ? solo[0]=4;
   running=start;
 );
+// BEGIN Recipe voice
 // Snapshot on the block boundary. Never dereference GUI routing in @sample.
 // State is indexed by (voice, stable ID), independent of sorting and display.
 function pastry_plan() local(i,j,r,s,c,k,dirty,reset,row) (
@@ -306,6 +309,7 @@ function pastry_tick() local(y,p,row,i,j,r,c) (
   voice_active=active_now;
   y*=gain; peak=pf_peak_hold(peak,y,meter_decay); y;
 );
+// END Recipe voice
 
 @serialize
 file_avail(0)>=0 ? (rebuild=1; selected=-1; adding=page=paint=manual_run=running=0; solo ? solo[0]=0;);

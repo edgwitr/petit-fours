@@ -109,8 +109,10 @@ mods=pf_reserve(408);
 // The FX patch follows the 812 synth cells. Only the patch persists.
 patch=pf_reserve(584);
 lane=pf_reserve(184);
+// BEGIN Recipe state
 lane_plan=pf_reserve(144); lane_states=pf_reserve(1365);
 memset(lane_states,0,1365);
+// END Recipe state
 fx_src=pf_reserve(15);
 fx_size=ceil(0.03*srate)+4;
 fx_state=pf_reserve(pf_box_cells());
@@ -784,8 +786,10 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
   sprintf(#gen_count,"GENERATORS   %d",n); ui_caption(24,72,#gen_count);
   n<16 && candy_button(196,59,105,"+ Add",0) ? (
     q=pf_stack_row(lane,5);
+// BEGIN Recipe menu
     m=candy_menu(196,84,!n ? "Oscillator|Noise|#Sift|Rack input|#Coulis" :
       q[0] ? "Oscillator|Noise|Sift|#Rack input|Coulis" : "Oscillator|Noise|Sift|Rack input|Coulis");
+// END Recipe menu
     m ? charlotte_add(m);
     n=pf_stack_count(lane);
   );
@@ -939,7 +943,9 @@ src[23]=1;
 memset(src+17,0,6);
 env_n=pf_rack_env_prepare(rates,env_params,env_coeff,env_states);
 rack_n=pf_rack_prepare(rates,synced,phases,active_slots,rack_steps,tempo,mods);
+// BEGIN Recipe reset
 lane_reset ? (memset(lane_states,0,1365); lane_reset=0;);
+// END Recipe reset
 lane_n=pf_stack_compile(lane,lane_plan,lane_states);
 audio_n=pf_audio_prepare(mods,audio_order,audio_states);
 proc_n=pf_processors(mods,proc_order,held_values);

@@ -38,7 +38,7 @@ if __name__ == '__main__':
     parser.add_argument('--check', action='store_true', help='verify without writing')
     check = parser.parse_args().check
     sys.dont_write_bytecode = True
-    for tool in ('fx', 'catalog', 'rack', 'patisserie'):
+    for tool in ('fx', 'catalog', 'rack', 'patisserie', 'voice'):
         command = [sys.executable, '-B', str(Path(__file__).with_name(tool+'.py'))]
         subprocess.run(command + (['--check'] if check else []), check=True)
 

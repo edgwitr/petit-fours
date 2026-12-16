@@ -1,0 +1,36 @@
+// @defaults Sugar
+(q[1]=3; q[3]=50; q[5]=1; q[6]=9;)
+// @prepare Sugar
+plan[5]=max(1,min(3,floor(q[5])));
+plan[6]=pf_cents(q[6]);
+plan[2]=pf_semitones(q[2]); plan[3]=q[3]*0.01; plan[4]=q[4]*0.01;
+// @voice Sugar
+step=id<=2 ? pf_semitones(controls[1+id]) : q[2];
+pan=id<=2 ? controls[5+id] : q[4];
+y=pf_stack(b,q[1],hzstep*step,q[5],q[6])*(id<=2 ? controls[3+id] : q[3]);
+left+=y*pf_pan_gain(-pan); right+=y*pf_pan_gain(pan);
+
+// @defaults Flour
+q[1]=20
+// @prepare Flour
+plan[1]=q[1]*0.01
+// @voice Flour
+y=pf_noise()*(id==3 ? controls[8] : q[1]);
+left+=y; right+=y;
+
+// @prepare Sift
+plan[1]=pf_sift_g(q[1]); plan[2]=pf_sift_d(q[2]); plan[4]=q[4]*0.01;
+// @voice Sift
+g=id==4 ? pf_sift_g(controls[0]) : q[1];
+damp=id==4 ? pf_sift_d(controls[1]) : q[2];
+mode=q[3];
+left=pf_sift_tick(b,left,g,damp,mode,q[4]);
+right=pf_sift_tick(b+2,right,g,damp,mode,q[4]);
+
+// @prepare Coulis
+pf_eq_prepare(plan+1,q[1],q[2],q[3],q[4]);
+// @voice Coulis
+left=pf_eq_tick(q+1,b,left); right=pf_eq_tick(q+1,b+2,right);
+
+// @voice RackInput
+left+=external[0]; right+=external[1];

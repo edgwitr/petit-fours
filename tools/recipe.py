@@ -80,6 +80,8 @@ class Module:
     params: dict  # Saved cell ID -> dial or choice.
     extra_outputs: tuple = ()
     name: str = ""
+    state: int = 0
+    processor: str = ""
 
 
 def read_choice(name, index):
@@ -113,6 +115,7 @@ class Generator:
     kind: int
     label: str
     cells: tuple = ()  # Audio processors need an upstream signal.
+    state: int = 0
 
 
 @dataclass(frozen=True)
@@ -236,24 +239,24 @@ def pattern(name, role, song):
     return Module(role, CV, (), {
         5: Choice(('Note', 'Song'), song),
         6: replace(read_dials(name)[1], unit='beats'),
-    })
+    }, state=2, processor='clock')
 
 
 # One entry per hosted product. IDs belong to the saved host format, never
 # to the order of the files or Studio shortcuts. Keep menu order independent.
-register('Sugar', generator=Generator(1, 'Oscillator'),
+register('Sugar', generator=Generator(1, 'Oscillator', state=3),
     pastry_id=1,
     pastry=Module('OSC', AUDIO | CV, (pitch, Port('Contour', CV)), {
         **tonal, 5: Choice(('Sine', 'Tri', 'Saw', 'Pulse')),
         11: Dial('Contour', 0, -24, 24, 0.01, 'st'),
-    }))
+    }, state=1, processor='tonal'))
 register('Yeast', pastry_id=2,
     pastry=Module('ADSR', CV, (Port('Gate', GATE | CV, 14),), {
         5: Dial('Attack', 4, 1, 2000, 1, 'ms', True),
         6: Dial('Decay', 120, 1, 3000, 1, 'ms', True),
         7: Dial('Sustain', 100, 0, 100, 1, '%'),
         8: Dial('Release', 85, 1, 4000, 1, 'ms', True),
-    }))
+    }, state=3))
 register('Salt', rack=Rack(8, 'VCA', (1,)),
     pastry_id=3,
     pastry=Module('VCA', AUDIO, (audio, Port('Control', CV | GATE, 14)), {
@@ -265,19 +268,19 @@ register('Flour', generator=Generator(2, 'Noise'),
         4: replace(tonal[4], default=20),
         5: Choice(('Soft', 'White', 'Air'), 2),
         6: read_dials('Flour')[2],
-    }))
+    }, state=2))
 register('Cinnamon', pastry_id=8,
     pastry=Module('Wavetable', AUDIO | CV, (pitch, Port('Position', CV)), {
         **tonal, 5: cinnamon[1], 11: Dial('Scan', 50, -100, 100, 1, '%'),
-    }))
+    }, state=1, processor='tonal'))
 register('Sift', rack=Rack(1, 'Filter', (1, 2, 3), mode=4),
-    generator=Generator(3, 'Sift', (1, 2, 4)),
+    generator=Generator(3, 'Sift', (1, 2, 4), state=4),
     pastry_id=9,
     pastry=Module('Filter', AUDIO, (audio, Port('Cutoff', CV)), {
         4: sift[3], 5: Choice(('Low pass', 'Band pass', 'High pass')),
         6: sift[1], 7: replace(sift[2], label='Reso'),
         8: Dial('Depth', 2, -4, 4, 0.01, 'oct'),
-    }))
+    }, state=2))
 register('Ratio', pastry_id=10,
     pastry=Module('Math', CV, (Port('Input A', CV), Port('Input B', CV)), {
         5: Choice(('A x B', 'A + B', 'A - B', 'Min', 'Max', 'Mean')),
@@ -300,13 +303,13 @@ register('Pearl', pastry_id=14,
         6: read_choice('Pearl', 5),
         7: pearl[2],
         8: pearl[3],
-    }))
+    }, state=3))
 register('Whisk', pastry_id=15,
     pastry=Module('Clock', CV | GATE, (), {
         5: Choice(('Note', 'Song'), 1),
         6: whisk[1],
         7: whisk[2],
-    }))
+    }, state=2, processor='clock'))
 register('Cutter', pastry_id=16,
     pastry=Module('Comparator', CV | GATE, (
         Port('Signal', CV | GATE), Port('Ref', CV | GATE)), {
@@ -317,13 +320,13 @@ register('Sprinkle', pastry_id=17,
     pastry=Module('S&H', CV, (
         Port('Input', CV | GATE), Port('Clock', CV | GATE)), {
         5: Choice(('Random', 'Hold'), 1),
-    }))
+    }, state=3))
 register('Ripple', rack=Rack(2, 'Chorus', (1, 2, 3)))
 register('Swirl', rack=Rack(3, 'Rotate', (1, None, 2)))
 register('Bonbon', rack=Rack(4, 'Ring', (1, None, 2)))
 register('Turntable', rack=Rack(5, 'Pan', ('rate', 1, 'mix', 2, 3, 4)))
 register('Pinch', rack=Rack(6, 'Trim', (1, None, 'mix')))
-register('Coulis', rack=Rack(7, 'EQ', (1, 2, 3), mode=4), generator=Generator(5, 'Coulis', (1, 2, 3)))
+register('Coulis', rack=Rack(7, 'EQ', (1, 2, 3), mode=4), generator=Generator(5, 'Coulis', (1, 2, 3), state=4))
 register('Crumb', rack=Rack(9, 'Crusher', (1, 2, 3)))
 register('Press', rack=Rack(10, 'Compressor', (1, 2, 6, 3, 4, 5), mode=7, key='peak'))
 register('Twist', rack=Rack(11, 'Phaser', (1, 2, 4, 3)))
@@ -379,7 +382,7 @@ def validate(items):
             assert r.id > 0 and bool(r.fields) != bool(r.slots), item.name
             assert 1 <= len(r.fields or r.slots) <= 6, item.name
         if g:
-            assert g.kind > 0, item.name
+            assert g.kind > 0 and type(g.state) is int and g.state >= 0, item.name
         if g and not g.cells:
             assert item.role in ('source', 'layer', 'sample'), item.name
             if m:
@@ -389,6 +392,7 @@ def validate(items):
             assert r and len(set(g.cells)) == len(g.cells) and all(1 <= i <= 6 for i in g.cells), item.name
         assert bool(m) == bool(item.pastry_id), item.name
         if m:
+            assert type(m.state) is int and m.state >= 0, item.name
             assert m.name == item.name and m.name not in names, item.name
             names.add(m.name)
             assert item.pastry_id > 0 and item.pastry_id not in fixed, item.name

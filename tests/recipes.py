@@ -1,4 +1,4 @@
-"""Exercise registration errors and compare Charlotte's hand-written menu with Recipe."""
+"""Exercise registration errors and compare Charlotte's generated menu with Recipe."""
 from dataclasses import replace
 from pathlib import Path
 import sys
@@ -71,3 +71,30 @@ reject(bind_rack, replace(drive, text=source.replace('memset', 'missing')), chan
 reject(bind_rack, recipes['Press'], replace(recipes['Press'].rack, key=''))
 reject(compile_with, drive, replace(changed, processor='missing'))
 print('Rack dispatch, standalone reset sizes, sidechains and latency OK')
+
+from recipe import modules
+from voice import layout, outputs
+
+invalid(sift, pastry=replace(sift.pastry, state=-1))
+invalid(sift, generator=replace(sift.generator, state=1.5))
+# Simulate a wider filter without changing any production registration.
+wide = dict(modules)
+wide[9] = replace(wide[9], state=5)
+rows = [replace(g, state=9) if g.kind == 3 else g for g in generators]
+pastry, stack = layout(wide, rows, 8)
+assert pastry == dict(width=5, stride=60)
+assert stack == dict(width=10, stamp=9, row=81, total=1701)
+built = dict(outputs(wide, rows))
+patch = built['patisserie.jsfx']
+assert 'states=pf_reserve(60*(voices+1))' in patch and 'states+60*voices' in patch
+assert 'b=row+5*(i-1)' in patch and 'row=states+5*(i-1)' in patch
+assert 'memset(row,0,5)' in patch and 'memset(row,0,60)' in patch and patch.count('row+=60') == 2
+host, lane = built['charlotte.jsfx'], built['stack.jsfx-inc']
+assert 'lane_states=pf_reserve(1701)' in host and host.count('memset(lane_states,0,1701)') == 2
+assert 'states+(id-1)*81' in lane and 'memset(b,0,81)' in lane
+assert 'b=q[7]+10*voice' in lane and 'memset(b,0,9); b[9]=stamp' in lane
+for module in range(21):
+    for voice in range(8):
+        start = module*stack['row']+1+voice*stack['width']
+        assert start+stack['stamp'] < (module+1)*stack['row'] <= stack['total']
+print('Wider module layout, per-voice resets and audition row OK')
