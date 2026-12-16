@@ -86,7 +86,7 @@ ui_layer_controls(y,a,d,s,r,db) は slider3〜7 のノブを描画する。各�
 
 - `pf_osc_tick(buf,kind,step)` は 1 セルの位相から現在のサンプルを返し、位相を進める。step は 1 サンプル当たりの周期数。波形は 1〜4 が正弦、三角、鋸歯、矩形。位相を進めずに読む場合は `pf_wave` を使う。
 - `pf_env_tick` は ADSR の段階とレベルを更新する。Gate と再トリガーが必要なら `pf_adsr_gate` に独立した 3 セル（段階、レベル、トリガー ID）を渡す。新しい声を無音から始めるかは呼び出し側が決める。
-- どちらも MIDI、ボイス確保、出力先を持たない。ADSR の出力は各ボイス内で使う。全ボイスを一つの REAPER パラメータにまとめる処理は含めない。
+- どちらも MIDI、ボイス確保、出力先を持たない。Patisserie はボイス別に処理する。単体の Sugar は pf_osc_tick、Souffle は pf_env_tick を呼び、REAPER への Out はブロック末に更新する。Souffle が各声の最大値を取るのは単体版だけ。
 
 ## ステレオ残響
 

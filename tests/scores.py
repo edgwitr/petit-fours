@@ -259,7 +259,7 @@ scores={'Patisserie':[pastry,beats([[0,6,9],[0,5,10],[0,6,9,14],[0,6,11]],27,'li
         'Soundcheck':[beats([[0,6,9,14],[0,3,8,10],[0,6,11,14],[0,7,9,11]],26,'break')],
         'CafeCreme':[cafe_keys,cafe_low,cafe_drums],'SugarRush':[rush_lead,rush_bass,rush_beat],'HoneyTwist':[honey_twist,reel_cream,honey_beat],'SugarDip' :[dip_key,dip_pad,dip_beat],'PralineSundae' :[sundae,sundae_beat],'Unfold':[unfold],'CandyRush':candy*2,'MintSorbet':sorbet,'MintGarden':mint,'Sprout':sprout,
         'Mousse':mousse,'Tide':tide,'SproutSprig':[sprig]*2,'CharlotteGarden':garden,
-        'Assort':[assort],'Coulis':[coulis],'Bloom':[bloom],'Lilac':[lilac],'Wafer':[wafer],
+        'Assort':[assort],'Coulis':[coulis],'Bloom':[bloom],'Lilac':[lilac],'Wafer':[wafer],'SugarSouffle':[wafer],
         'Prism':[prism]*2,'Praline':[praline]*4,'Marble':[marble],
         'CharlotteExpression':[expression],'CharlotteRack':[rack],'CharlotteOrchard':[orchard],
         'CharlottePetals':[petals],'CharlotteMosaic':[mosaic],'CharlottePollen':[pollen],

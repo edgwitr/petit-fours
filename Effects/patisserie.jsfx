@@ -193,9 +193,9 @@ function board_place(slot,kind) local(i,id,mode) (
   selected=kind; adding=ui_click=0;
 );
 function object_name(kind) (
-  kind==0 ? "Oscillator A" : kind==1 ? "Oscillator B" :
-  kind==2 ? "Oscillator C" : kind==3 ? "Oscillator D" :
-  kind==4 ? "ADSR" : kind==5 ? "VCA" : kind==6 ? "Mixer" : "Output";
+  kind==0 ? "Sugar A / OSC" : kind==1 ? "Sugar B / OSC" :
+  kind==2 ? "Sugar C / OSC" : kind==3 ? "Sugar D / OSC" :
+  kind==4 ? "Souffle / ADSR" : kind==5 ? "Ribbon / VCA" : kind==6 ? "Mixer" : "Output";
 );
 function object_move(from,delta) local(j) (
   j=from+delta;
@@ -326,7 +326,7 @@ function env_view() local(x1,x2,x3,h) (
   ui_caption(700,218,"NOTE PITCH");
   ui_knob(27,820,292,"Amount","%.2f st",-24,24,0.01,0,0);
   slider29 ? (
-    ui_ink(); ui_text(700,394,"VCA control",1,0);
+    ui_ink(); ui_text(700,394,"Ribbon / VCA",1,0);
     ui_button(838,378,104,32,slider25==2 ? "Use Gate" : "Use ADSR",slider25!=2) ? ui_write(25,slider25==2 ? 1 : 2,1);
     ui_dim(); ui_text(700,443,slider25==2 ? "ADSR controls the VCA" : "ADSR not routed to VCA",1,0);
   ) : (ui_dim(); ui_text(700,395,"Add VCA for amplitude control",1,0););
@@ -340,8 +340,8 @@ function vca_view() (
   ui_caption(700,230,"CONTROL");
   ui_choice(25,0,slider28 ? 2 : 1,700,252,76,"Off");
   ui_choice(25,1,slider28 ? 2 : 1,776,252,76,"Gate");
-  slider28 ? ui_choice(25,2,2,852,252,92,"ADSR") :
-    ui_button(852,252,90,30,"+ ADSR",0) ? (ui_write(24,1,1); ui_write(28,1,1); ui_write(25,2,1););
+  slider28 ? ui_choice(25,2,2,852,252,92,"Souffle") :
+    ui_button(852,252,90,30,"+ Souffle",0) ? (ui_write(24,1,1); ui_write(28,1,1); ui_write(25,2,1););
   port(394,"Output",26,1);
 );
 function mixer_view() local(i,n) (
@@ -356,7 +356,7 @@ function mixer_view() local(i,n) (
   );
   !n ? (
     ui_dim(); ui_text(700,170,"No oscillators",1,0); ui_text(460,220,"Start with an oscillator",1,1);
-    ui_button(345,252,230,38,"+ Oscillator A",1) ? board_place(first_empty,0);
+    ui_button(345,252,230,38,"+ Sugar A / OSC",1) ? board_place(first_empty,0);
   );
   slider29 ? port(394,"VCA",11,1) : port(394,"Output",26,1);
 );

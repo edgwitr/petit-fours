@@ -27,9 +27,9 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全7
 
 ## Patisserie
 
-新規挿入時は Mixer と Output が直結している。中央の **+ Oscillator A** を押し、右の Mixer で **Connect**、下の **Test A3** で最初の音を鳴らそう。Tune が 0 st なら 220 Hz。MIDI では和音も弾ける。
+新規挿入時は Mixer と Output が直結している。中央の **+ Sugar A / OSC** を押し、右の Mixer で **Connect**、下の **Test A3** で最初の音を鳴らそう。Tune が 0 st なら 220 Hz。MIDI では和音も弾ける。
 
-- **Objects** で編集する部品を選ぶ。+ Add から 発振器を最大 4 基（A〜D）、ADSR と VCA を各 1 基まで追加できる。Up / Down で一覧の並びを変えても音と配線は変わらない。表示順はプロジェクトに保存される。
+- **Objects** で編集する部品を選ぶ。+ Add から Sugar（OSC）を最大 4 基（A〜D）、Souffle（ADSR）と Ribbon（VCA）を各 1 基まで追加できる。Up / Down で一覧の並びを変えても音と配線は変わらない。表示順はプロジェクトに保存される。
 - **Parameters** で選んだ部品を調整する。発振器なら波形と音程、ADSR ならカーブを見ながら時間や持続レベルを編集できる。Mixer では A〜D の音量をまとめて調整できる。
 - **I/O** で端子か Connect / Disconnect を押す。発振器の出力と Mixer の入力はどちらからでもつなげる。Disconnect は設定を保つ。Remove で発振器を取り除き、追加し直すと Sine、0 st、未接続に戻る。
 
@@ -257,7 +257,13 @@ Position の設定値から 100% に向かう。全域を試すには Position �
 
 [Praline](Examples/Praline.RPP) は 100 BPM の 4 小節。最初の小節は Marble 単体、次は Whisk の Out で Marble の Position を動かす。最後の 2 小節では Dust が打鍵に短いノイズを重ねる。3 トラック目で Dust をバイパスして聴き比べられる。
 
-単体の Sugar は廃止し、発振処理を共通の osc.jsfx-inc に集約した。MIDI で弾く場合は Sprout、発振器から組む場合は Patisserie を使う。単体 ADSR の Souffle も廃止し、各音のエンベロープは env.jsfx-inc で処理する。旧 Sugar と Souffle の設定は自動変換されない。
+## Sugar と Souffle を変調に使う
+
+[SugarSouffle.RPP](Examples/SugarSouffle.RPP) では Sugar の三角波が Marble の Position を動かし、MIDI で起動した Souffle が Fold の Blend を動かす。各変調元の Out は同じトラックの後段 FX から REAPER の Parameter Modulation/MIDI Link で選べる。Studio なら [Mod links](Actions/README.md#mod-links) を使う。
+
+- Sugar（Y）は鍵盤や ADSR を持たない発振器。初期状態の Ctrl は入力音をそのまま通す。+ Audio を選び 20 Hz 以上にすると同じ波を左右に加算する。Level は音声だけに効く。A3 Tone は 220 Hz の連続音。旧 MIDI 音源版の設定とは互換性がない。
+- Souffle（H）は各 MIDI ノートの ADSR を計算し、最大値を Out に送る。ノートごとに変調先を分けるなら Patisserie の Souffle を使う。
+- 単体版の Out は 0〜100% で、オーディオブロックごとに更新する。速い変調には Patisserie の内部配線を使う。
 
 ## トラックから Mint と Bloom を操作する
 
@@ -512,6 +518,8 @@ Assort と Charlotte の FX ページでは左下の Factory presets から Peac
 | --- | --- |
 | Biscuit | Arcade, Neon Room, Deep Pocket, Night Drive |
 | Bloom | Viola, Rose, Pansy, Borage, Lilac, Hibiscus, Jasmine, Unfold, Glass Current |
+| Sugar | Ramp, Pulse, A3 Tone |
+| Souffle | Puff, Rise |
 | Syrup | Snap, Silk |
 | Peel | Double, Swell |
 | Slice | Low, Skip |

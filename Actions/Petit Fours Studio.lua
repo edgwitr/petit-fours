@@ -31,6 +31,7 @@ register({"Ribbon","VCA","ribbon","a"},"fx",1,{input={gain=0}})
 register({"Flake","Split","flake","p"},"bus",1,{input={copy=0}})
 register({"Batter","Mixer","batter","e"},"bus",2,{input={a=0,b=1}})
 register({"Fold","Crossfade","fold","x"},"bus",1,{input={blend=0}})
+register({"Souffle","MIDI ADSR","souffle","h"},"source",4,{out={Out=5}})
 register({"Sprinkle","Random / hold","sprinkle","z"},"source",3,{input={input=1},out={Out=4}})
 register({"Wafer","Step","wafer","q"},"source",9,{out={Out=10}})
 register({"Icing","Draw LFO","icing","="},"source",33,{out={Out=34}})
@@ -81,6 +82,7 @@ register({"Decaf","Hum removal","decaf","K"},"fx",4,{input={mains=0,focus=1,mix=
 register({"Clarify","Noise reduction","clarify","Q"},"fx",4,{input={threshold=0,range=1,mix=2,release=3}})
 register({"Parfait","Spectrum","parfait","I"},"meter",2,{input={floor=0}})
 register({"Meringue","LUFS + true peak","meringue","U"},"meter",1,{input={target=0}})
+register({"Sugar","Oscillator","sugar","y"},"source",4,{out={Out=5}})
 -- END MODULES
 local names={}
 for i,item in ipairs(catalog) do

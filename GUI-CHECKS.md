@@ -6,7 +6,7 @@
 
 REAPER 上で模擬入力による QA 113/113 を確認済み。以下は手動での確認用。
 
-- [ ] 新規挿入で + Oscillator A → Mixer の Connect → Test A3 で鳴る。Tune をドラッグし、ダブルクリックで 0 st に戻す。
+- [ ] 新規挿入で + Sugar A / OSC → Mixer の Connect → Test A3 で鳴る。Tune をドラッグし、ダブルクリックで 0 st に戻す。
 - [ ] Mixer を選び、A の端子をクリックして切る。A を選ぶと出力側も切れている。Connect で戻し、試聴する。
 - [ ] + Add を開いて Cancel。再度開き ADSR を追加する。中央がカーブに切り替わり、右に MIDI Gate が見える。ライトとダーク両方で文字やノブが重ならない。
 - [ ] [デモ](Examples/Patisserie.RPP) で B を選び Up / Down。選択が B のまま、5 Hz と C → B → A が保たれる。再生中に Pitch From の C を切り替え、ビブラートの速さを聴き比べる。
@@ -18,6 +18,11 @@ REAPER 上で模擬入力による QA 113/113 を確認済み。以下は手動�
 
 - [ ] [Praline.RPP](Examples/Praline.RPP) の 2 小節目で Marble の Position が Whisk の周期で動き、最初の小節との音色の違いが聴き取れる。
 - [ ] 3〜4 小節目で Dust をバイパスし、打鍵に重ねたノイズだけが消える。
+
+## Sugar と Souffle
+
+- [ ] [SugarSouffle.RPP](Examples/SugarSouffle.RPP) で Marble の Position が周期的に動き、Fold の Blend が打鍵に追従する。Souffle の Release を延ばして変化を聴く。
+- [ ] 空トラックで Sugar の A3 Tone を小音量で確認し、Ctrl に戻して音が止まることを確認する。
 
 ## Wafer ｜ ステップ変調
 

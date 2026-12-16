@@ -129,6 +129,8 @@ A（Ribbon）は 1/2 の振幅を 0〜100% で制御する。L の画面では A
 
 ### 単体の変調元
 
+Y で Sugar（発振器）、H で Souffle（MIDI ADSR）を追加できる。空のトラックでどちらかを追加し、O で Marble、L で Mod links、Position の行で A を押す。前段の Out が音色を動かす。複数の変調元がある場合は A で選ぶ。
+
 Q で Wafer、O で Marble を順に追加し、L で Mod links を開く。
 Position の行で A を押すと Wafer Out がつながる。初期の深さは 50%、+ で 5% ずつ増やせる。
 Out は各オーディオブロックで更新され、同じトラックの後段で共有される。
