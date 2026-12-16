@@ -15,10 +15,11 @@ import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
 import patch.jsfx-inc
-import patisserie-patch.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
 import pattern-panel.jsfx-inc
+import patisserie-catalog.jsfx-inc
+import patisserie-patch.jsfx-inc
 in_pin:none
 out_pin:Left
 out_pin:Right
@@ -239,23 +240,16 @@ audition=0;
 spl0=spl1=pastry_tick();
 
 @gfx 974 540
-function module_name(k) (
-  k==1 ? "Sugar" : k==2 ? "Yeast" : k==3 ? "Salt" : k==7 ? "Flour" : k==8 ? "Cinnamon" : k==9 ? "Sift" : k==10 ? "Ratio" : k==11 ? "Wafer" : "Icing";
-);
-function module_role(k) (
-  k==1 ? " / OSC" : k==2 ? " / ADSR" : k==3 ? " / VCA" : k==7 ? " / Noise" : k==8 ? " / Wavetable" : k==9 ? " / Filter" : k==10 ? " / Math" : k==11 ? " / Step" : " / Draw LFO";
-);
 function object_name(id,str) local(k) (
   k=pastry_kind(model,id);
   id==0 ? strcpy(str,"Off") :
-  id>12 ? strcpy(str,id==13 ? "Bowl" : id==14 ? "MIDI Gate" : "Plate") :
+  id>12 ? strcpy(str,module_name(k)) :
   sprintf(str,"%s %c",module_name(k),64+id);
   str;
 );
 function object_label(id,str) local(k) (
   object_name(id,str); k=pastry_kind(model,id);
-  id<=12 ? strcat(str,module_role(k));
-  id==13 ? strcat(str," / Mixer") : id==15 ? strcat(str," / Output");
+  strcat(str,module_role(k));
   str;
 );
 function meter(x,y,w,v) (
@@ -276,13 +270,11 @@ function object_list() local(n,i,id,pos,j) (
   ) : (adding=0; ui_dim(); ui_text(182,83,"12 / 12",3,1););
   pos=-1;
   adding ? (
-    i=1; j=0; loop(12,
-      pastry_module(i) ? (
-        sprintf(#item,"+ %s%s",module_name(i),module_role(i));
-        ui_button(30,109+37*j,194,34,#item,0) ? object_add(i);
-        j+=1;
-      );
-      i+=1;
+    j=0; loop(pastry_menu_size(),
+      i=pastry_menu_kind(j);
+      sprintf(#item,"+ %s%s",module_name(i),module_role(i));
+      ui_button(30,109+37*j,194,34,#item,0) ? object_add(i);
+      j+=1;
     );
   ) : (
     i=0; loop(n,
@@ -336,10 +328,10 @@ function input_menu(dst,p,src) local(i,k) (
   );
   route_pick();
 );
-function input_port(dst,p,y,label) local(src,r) (
+function input_port(dst,p,y) local(src,r) (
   r=pastry_row(model,dst);
   src=dst==15 ? model[1] : r[p];
-  ui_ink(); ui_text(700,y,label,1,0);
+  ui_ink(); ui_text(700,y,pastry_input_name(pastry_kind(model,dst),p),1,0);
   ui_button(792,y-16,150,32,object_name(src,#port),src!=0) ? input_menu(dst,p,src);
 );
 function outputs(id) local(i,p,k,r,n,linked,src,mask,show) (
@@ -356,15 +348,12 @@ function outputs(id) local(i,p,k,r,n,linked,src,mask,show) (
   mask=pastry_cap(pastry_kind(model,id));
   i=1; loop(15,
     k=pastry_kind(model,i);
-    p=1; loop(2,
+    p=1; loop(pastry_inputs(k),
       i!=id && (mask & pastry_accept(k,p)) ? (
         src=i==15 ? model[1] : (pastry_row(model,i))[p];
         linked=src==id;
         object_name(i,#dest);
-        pastry_tonal(k) ? strcat(#dest,p==1 ? " pitch" : k==8 ? " position" : " contour") :
-        k==10 ? strcat(#dest,p==1 ? " input A" : " input B") :
-        k==9 ? strcat(#dest,p==1 ? " audio" : " cutoff") :
-        k==3 ? strcat(#dest,p==1 ? " audio" : " control");
+        strcat(#dest," "); strcat(#dest,pastry_input_name(k,p));
         linked ? (
           !n ? strcpy(#links,#dest); n+=1;
         ) : src ? (
@@ -380,18 +369,19 @@ function outputs(id) local(i,p,k,r,n,linked,src,mask,show) (
   show ? route_pick();
   ui_dim(); ui_text(700,428,n ? #links : "No other connections",1,0);
 );
-function option(ptr,value,x,y,w,label) (
+function option(r,cell,value,x,y,w) local(ptr,label) (
+  ptr=r+cell; label=pastry_choice(r[0],cell,value);
   ui_button(x,y,w-2,30,label,ptr[0]==value) ? (ptr[0]=value; sliderchange(-1););
 );
 function pattern_view(id,r) local(q,c,ph) (
   q=pastry_pattern(model,id); c=coeff+10*id;
-  option(r+5,0,274,154,186,"Note");
-  option(r+5,1,460,154,186,"Song");
+  option(r,5,0,274,154,186);
+  option(r,5,1,460,154,186);
   ph=r[5] || voice_active ? c[8] : 0;
   ui_pattern_editor(q,ph,278,202,364,104);
   ui_pattern_length(q,283,351,142);
   ui_pattern_clear(q,283,393,142);
-  ui_knob(-r-6,545,388,"Cycle","%.2f beats",0.25,16,0.25,2,0);
+  pastry_knob(r[0],r,6,545,388);
   ui_dim(); ui_text(700,165,r[5] ? "One clock for all notes" : "Restart on each note",1,0);
   ui_text(700,204,"Drag to draw",1,0); ui_text(700,232,"Right click to center",1,0);
   ui_text(700,330,"Modulation only",1,0);
@@ -404,27 +394,26 @@ function ratio_meter(y,label,v) local(span) (
   sprintf(#pct,"%+.1f %%",100*v); ui_text(610,y,#pct,3,1);
 );
 function ratio_view(id,r) local(c) (
-  option(r+5,0,274,154,124,"A x B");
-  option(r+5,1,398,154,124,"A + B");
-  option(r+5,2,522,154,124,"A - B");
-  option(r+5,3,274,190,124,"Min");
-  option(r+5,4,398,190,124,"Max");
-  option(r+5,5,522,190,124,"Mean");
+  option(r,5,0,274,154,124);
+  option(r,5,1,398,154,124);
+  option(r,5,2,522,154,124);
+  option(r,5,3,274,190,124);
+  option(r,5,4,398,190,124);
+  option(r,5,5,522,190,124);
   c=coeff+10*id;
   ratio_meter(249,"A",voice_active ? c[6] : 0);
   ratio_meter(279,"B",voice_active ? c[7] : 0);
   ratio_meter(309,"Out",voice_active ? c[8] : 0);
-  ui_knob(-r-6,367,393,"Amount A","%+.1f %%",-100,100,0.1,100,0);
-  ui_knob(-r-7,538,393,"Amount B","%+.1f %%",-100,100,0.1,100,0);
-  input_port(id,1,165,"Input A"); input_port(id,2,211,"Input B");
+  pastry_knob(r[0],r,6,367,393);
+  pastry_knob(r[0],r,7,538,393);
   ui_dim(); ui_text(700,253,"Off = 0",1,0);
   ui_text(700,330,"Modulation only",1,0);
 );
 // Digital SVF magnitude including the dry path, evaluated at warped frequencies.
 function sift_view(id,r) local(hz,g,d,w,i,t,x,y,u,v,prev,wet) (
-  option(r+5,0,274,154,124,"Low pass");
-  option(r+5,1,398,154,124,"Band pass");
-  option(r+5,2,522,154,124,"High pass");
+  option(r,5,0,274,154,124);
+  option(r,5,1,398,154,124);
+  option(r,5,2,522,154,124);
   hz=r[2] && meters[id]>0.0001 ? max(30,(coeff+10*id)[8]) : r[6];
   g=pf_sift_g(hz); d=pf_sift_d(r[7]); wet=r[4]*0.01;
   ui_dim(); ui_line(278,230,640,230);
@@ -438,17 +427,16 @@ function sift_view(id,r) local(hz,g,d,w,i,t,x,y,u,v,prev,wet) (
     i ? ui_line(277+i,prev,278+i,t);
     prev=t; i+=1;
   );
-  ui_knob(-r-6,315,388,"Cutoff","%.0f Hz",30,18000,1,2400,1);
-  ui_knob(-r-7,411,388,"Reso","%.0f %%",0,100,1,15,0);
-  ui_knob(-r-8,507,388,"Depth","%+.2f oct",-4,4,0.01,2,0);
-  ui_knob(-r-4,603,388,"Mix","%.0f %%",0,100,1,100,0);
-  input_port(id,1,165,"Audio"); input_port(id,2,211,"Cutoff");
+  pastry_knob(r[0],r,6,315,388);
+  pastry_knob(r[0],r,7,411,388);
+  pastry_knob(r[0],r,8,507,388);
+  pastry_knob(r[0],r,4,603,388);
   ui_dim(); sprintf(#cut,"Cutoff   %.0f Hz",hz); ui_text(700,253,#cut,1,0);
 );
 function flour_view(id,r) local(i,t,y,prev) (
-  option(r+5,0,274,154,124,"Soft");
-  option(r+5,1,398,154,124,"White");
-  option(r+5,2,522,154,124,"Air");
+  option(r,5,0,274,154,124);
+  option(r,5,1,398,154,124);
+  option(r,5,2,522,154,124);
   // Magnitude of the two low-pass stages, flat white or complementary high-pass.
   ui_dim(); ui_line(278,280,640,280);
   ui_color(); i=0;
@@ -459,17 +447,17 @@ function flour_view(id,r) local(i,t,y,prev) (
     prev=y; i+=1;
   );
   ui_dim(); ui_text(278,297,"20 Hz",3,0); ui_text(599,297,"High",3,0);
-  r[5]!=1 ? ui_knob(-r-6,367,393,"Tone","%.0f Hz",100,16000,1,3800,1);
-  ui_knob(-r-4,538,393,"Level","%.0f %%",0,100,1,20,0);
+  r[5]!=1 ? pastry_knob(r[0],r,6,367,393);
+  pastry_knob(r[0],r,4,538,393);
   ui_dim(); ui_text(700,165,"Independent noise per voice",1,0);
   meter(700,212,240,meters[id]);
 );
 function osc_view(id,r) local(i,t,v,prev,wt,pos,nx,ny) (
   wt=r[0]==8;
   wt ? pos=r[2] && meters[id]>0.0001 ? (coeff+10*id)[8] : r[5]*0.01;
-  option(r+7,0,274,154,124,"Note");
-  option(r+7,1,398,154,124,"Free");
-  option(r+7,2,522,154,124,"Sync");
+  option(r,7,0,274,154,124);
+  option(r,7,1,398,154,124);
+  option(r,7,2,522,154,124);
   ui_dim(); ui_line(278,240,wt ? 514 : 640,240);
   ui_color(); i=0; loop(wt ? 237 : 362,
     t=i/241; v=240-39*(wt ? pf_table_read(table_base,t,pos) : pf_wave(1+r[5],t-floor(t),1/241));
@@ -479,25 +467,23 @@ function osc_view(id,r) local(i,t,v,prev,wt,pos,nx,ny) (
   wt ? (
     ui_dim(); ui_line(278,296,514,296);
     ui_color(); ui_box(276+236*pos,291,4,10);
-    ui_knob(-r-5,315,388,"Position","%.1f %%",0,100,0.1,25,0);
-    ui_knob(-r-11,411,388,"Scan","%+.0f %%",-100,100,1,50,0);
-    ui_knob(-r-10,507,388,"Pitch","%.2f st",0,24,0.01,0.5,0);
-    ui_knob(-r-4,603,388,"Level","%.0f %%",0,100,1,75,0);
+    pastry_knob(r[0],r,5,315,388);
+    pastry_knob(r[0],r,11,411,388);
+    pastry_knob(r[0],r,10,507,388);
+    pastry_knob(r[0],r,4,603,388);
   ) : (
-    option(r+5,0,274,295,93,"Sine"); option(r+5,1,367,295,93,"Tri");
-    option(r+5,2,460,295,93,"Saw"); option(r+5,3,553,295,93,"Pulse");
+    option(r,5,0,274,295,93); option(r,5,1,367,295,93);
+    option(r,5,2,460,295,93); option(r,5,3,553,295,93);
   );
   nx=wt ? 579 : 317; ny=wt ? 247 : 405;
-  !r[7] ? ui_knob(-r-6,nx,ny,"Tune","%.0f st",-24,24,1,0,0) :
-  r[7]==1 ? ui_knob(-r-8,nx,ny,"Rate","%.2f Hz",0.01,20000,0.01,5,1) :
-    ui_knob(-r-9,nx,ny,"Beats","%.3f",0.125,8,0.125,1,1);
+  !r[7] ? pastry_knob(r[0],r,6,nx,ny) :
+  r[7]==1 ? pastry_knob(r[0],r,8,nx,ny) :
+    pastry_knob(r[0],r,9,nx,ny);
   !wt ? (
-    ui_knob(-r-4,411,405,"Level","%.0f %%",0,100,1,75,0);
-    ui_knob(-r-10,507,405,"Pitch","%.2f st",0,24,0.01,0.5,0);
-    ui_knob(-r-11,602,405,"Contour","%.2f st",-24,24,0.01,0,0);
+    pastry_knob(r[0],r,4,411,405);
+    pastry_knob(r[0],r,10,507,405);
+    pastry_knob(r[0],r,11,602,405);
   );
-  input_port(id,1,165,"Pitch");
-  input_port(id,2,211,wt ? "Position" : "Contour");
   ui_dim(); ui_text(700,253,r[7] && !((coeff+id*10)[3]) ? "Below 20 Hz: CV only" : wt ? "Scan sets position depth" : "Depth in semitones",1,0);
 );
 function env_view(id,r) local(x1,x2,x3,h) (
@@ -507,11 +493,10 @@ function env_view(id,r) local(x1,x2,x3,h) (
   ui_color(); ui_line(278,243,x1,167); ui_line(x1,167,x2,h);
   ui_line(x2,h,x3,h); ui_line(x3,h,639,243);
   meter(278,262,361,meters[id]);
-  ui_knob(-r-5,316,350,"Attack","%.0f ms",1,2000,1,4,1);
-  ui_knob(-r-6,412,350,"Decay","%.0f ms",1,3000,1,120,1);
-  ui_knob(-r-7,508,350,"Sustain","%.0f %%",0,100,1,100,0);
-  ui_knob(-r-8,604,350,"Release","%.0f ms",1,4000,1,85,1);
-  input_port(id,1,165,"Gate");
+  pastry_knob(r[0],r,5,316,350);
+  pastry_knob(r[0],r,6,412,350);
+  pastry_knob(r[0],r,7,508,350);
+  pastry_knob(r[0],r,8,604,350);
 );
 function mixer_view() local(n,i,id,r,x,y) (
   n=i=0; loop(12,
@@ -553,14 +538,16 @@ view_kind==7 ? flour_view(selected,view_row) :
 pastry_tonal(view_kind) ? osc_view(selected,view_row) :
 view_kind==2 ? env_view(selected,view_row) :
 view_kind==3 ? (
-  input_port(selected,1,165,"Audio"); input_port(selected,2,211,"Control");
-  ui_knob(-view_row-4,459,310,"Level","%.0f %%",0,100,1,100,0);
+  pastry_knob(view_row[0],view_row,4,459,310);
   ui_caption(278,179,"SIGNAL LEVEL"); meter(278,218,362,meters[selected]);
 ) : selected==13 ? mixer_view() : (
   ui_knob(1,459,235,"Level","%.1f dB",-60,-9,0.1,-18,0);
   meter(278,340,362,1+pf_db(peak)/60);
-  input_port(15,1,165,"Audio");
   ui_dim(); ui_text(700,350,"REAPER     L + R",1,0);
+);
+port_index=1; loop(pastry_inputs(view_kind),
+  input_port(selected,port_index,165+46*(port_index-1));
+  port_index+=1;
 );
 selected!=15 ? outputs(selected);
 ui_button(690,501,118,32,"Test A3",remaining>0) ? audition=1;

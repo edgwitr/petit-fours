@@ -4,7 +4,7 @@
 
 ## Patisserie ｜ 動的な部品と配線
 
-REAPER 上の模擬操作は 153/153。デモの一時コピーは再生と再保存後のパッチ一致を確認済み。
+REAPER 上の模擬操作は 159/159。デモの一時コピーは再生と再保存後のパッチ一致を確認済み。
 
 - [ ] 新規挿入で + Sugar / OSC → Bowl の Connect → Test A3。Tune のドラッグとダブルクリックを試す。
 - [ ] + Add で Yeast と Salt を追加。Salt の Audio に Sugar、Control に Yeast を選ぶ。Sugar から Bowl への直結を切り、Salt を Bowl へ送る。Release の違いを聴く。

@@ -178,7 +178,7 @@ CharlotteOrchard は既存の 2 発振器を切った発音テスト。追加発
 
 リポジトリのルートで `python3 tests/charlotte_gui.py` を実行し、最後に表示された一時 RPP を
 REAPER の新しいタブで開く。REAPER の Effects/petit-fours に導入しておく。
-画面下の QA 153/153 と Fail 欄が空であることを確認する。失敗時は番号をターミナルの一覧と照合する。
+画面下の QA 159/159 と Fail 欄が空であることを確認する。失敗時は番号をターミナルの一覧と照合する。
 最後に発振器の追加、移動、削除、プリセット切り替えを試し、空の Init に戻る。
 テスト用 JSFX が入力座標とボタン状態、メニューの返り値を再現する。
 OS のポインター座標や実際のポップアップは別途、通常版で確認する。
@@ -234,6 +234,12 @@ Meringue の K 特性と 4 倍補間は [ITU-R BS.1770-5](https://www.itu.int/re
 
 ## Patisserie
 
+[tools/patisserie.py](../tools/patisserie.py) に部品を登録する。辞書のキーは保存用の種類 ID、入力は 1 から始まる端子番号、パラメータのキーは保存レコード内の位置。登録順は追加メニューにだけ使う。既存の ID と端子の順番は保存データの一部。現行形式は入力 2 個まで、出力は 1 個で複数の信号種別を兼ねられる。
+
+単体版と同じノブは tools/rack.py の read_dials で取得する。例として Sift の共振は単体版と Patisserie が 15%、Charlotte は 18%。Sugar の Rate は単体版が 1 Hz、Patisserie は 5 Hz。部品固有の描画と DSP は patisserie.jsfx に残す。
+
+定義を変更したらリポジトリ直下で `python3 tools/patisserie.py` を実行し、生成された patisserie-catalog.jsfx-inc もコミットする。`python3 tests/package.py` が生成漏れを検査する。REAPER での使用時には Python は不要。
+
 [patisserie-patch.jsfx-inc](patisserie-patch.jsfx-inc) がオブジェクトの追加・削除、接続候補と保存形式を管理する。ID 1〜12 は共通枠、13 は Bowl、14 は MIDI Gate、15 は Plate。0 は未接続。表示順と実行順は別に管理する。
 
 Flour は pf_noise_tick のフィルター状態 2 セル、Cinnamon は pf_table_tick の位相 1 セルをボイスと ID ごとに持つ。波形テーブルはインスタンス内で共有する。変調には Level 適用前の値を使う。
@@ -246,7 +252,7 @@ Ratio はセル 5 に pf_math の演算番号、6 と 7 に符号付きの入力
 
 基本パッチは pf_midi_end() から 158 セル。先頭は版番号、Plate の入力元、表示順 12 件。続く 12 件のレコードは各 12 セルで、種類、入力元 2 件、Bowl 送信、Level、種類別設定 7 件を持つ。@serialize では数値範囲と ID の一意性を検査する。Wafer と Icing のみ、使用中の部品の ID 順に 68 セルずつ追記する。ボイス状態は保存しない。旧スライダーの移行は行わない。
 
-リポジトリ直下で `python3 tests/patisserie_gui.py` を実行し、表示された一時 RPP を REAPER で開く。GUI の入力とメニュー選択を模擬して DSP を検査する。正常なら QA 153/153。タブを閉じて `python3 tests/patisserie_gui.py --clean` でテスト用 JSFX を削除する。`python3 tests/patisserie.py --demo` はデモのパッチだけを更新する。
+リポジトリ直下で `python3 tests/patisserie_gui.py` を実行し、表示された一時 RPP を REAPER で開く。GUI の入力とメニュー選択を模擬して DSP を検査する。正常なら QA 159/159。タブを閉じて `python3 tests/patisserie_gui.py --clean` でテスト用 JSFX を削除する。`python3 tests/patisserie.py --demo` はデモのパッチだけを更新する。
 
 ### 配線表と実行順
 

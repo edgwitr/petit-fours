@@ -12,8 +12,9 @@ if '--clean' in sys.argv:
         fixture.unlink()
     sys.exit()
 src=(fx/'patisserie.jsfx').read_text().replace('desc:Petit Fours - Patisserie',header)
-src=src.replace('import pattern-panel.jsfx-inc','').replace('@init',(fx/'pattern-panel.jsfx-inc').read_text()+'\n',1)
-src=src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
+for part in ('patisserie-patch','patisserie-catalog','pattern-panel','panel'):
+    name=part+'.jsfx-inc'
+    src=src.replace('import '+name,'').replace('@init',(fx/name).read_text()+'\n',1)
 src=re.sub(r'gfx_showmenu\([^)]*\)','qa_pick',src)
 for key in ('x','y','cap'):
     src=src.replace('mouse_'+key,'qa_'+key)
@@ -56,15 +57,25 @@ qa_frame==1 ? (
   check(!g.pf_patch_source(1) && g.pf_patch_compile(),"clear");
 
   check(pastry_valid(model),"emptyModel");
-  qa_kind=1;
-  loop(9,
+  check(pastry_menu_size()==9 && !pastry_module(4) && !pastry_module(5) && !pastry_module(6),"catalog");
+  qa_idx=0;
+  loop(pastry_menu_size(),
+    qa_kind=pastry_menu_kind(qa_idx);
     qa_i=1; qa_ok=1;
     loop(12,qa_ok*=pastry_add(qa_kind)==qa_i; qa_i+=1;);
     check(qa_ok && !pastry_add(1) && pastry_count(model)==12 && pastry_valid(model),"capacity");
     model[3]=1; check(!pastry_valid(model),"dup"); model[3]=2;
     model[13]=13; check(!pastry_valid(model),"id"); model[13]=12;
-    pastry_empty(model); qa_kind==3 ? qa_kind=7 : qa_kind+=1;
+    pastry_empty(model); qa_idx+=1;
   );
+  pastry_add(1); pastry_add(2);
+  check(!pastry_try(1,3,2,1) && !pastry_try(2,2,14,1) && !pastry_try(13,0,0,1),"unknownPort");
+  qa_r=pastry_row(model,1);
+  qa_r[8]=0.009999999776; check(pastry_valid(model),"floatRate");
+  qa_r[7]=1.5; check(!pastry_valid(model),"choice"); qa_r[7]=0;
+  qa_r[1]=14; check(!pastry_valid(model),"savedType"); qa_r[1]=0;
+  model[1]=2; check(!pastry_valid(model),"savedPlate");
+  pastry_empty(model);
   // Four pitch sources: exactly 125 of the 625 possible graphs are DAGs.
   loop(4,pastry_add(1););
   qa_i=qa_ok=0;
