@@ -1,66 +1,14 @@
 desc:Petit Fours - Patisserie
 // Studio 3 J instrument | Modular synth
 tags: instrument modular synth
-slider1:0<0,2,1{Empty,Oscillator,Oscillator to Mixer}>-Patch A
-slider2:0<0,3,1{Sine,Triangle,Saw,Pulse}>-Wave A
-slider3:0<-24,24,1>-Tune A (st)
-slider4:-18<-60,-9,0.1>-Output (dB)
-slider5:0<0,1,1{Chocolat,Whipped Cream}>-Theme
-slider6:0<0,2,1{Empty,Oscillator,Oscillator to Mixer}>-Patch B
-slider7:0<0,3,1{Sine,Triangle,Saw,Pulse}>-Wave B
-slider8:0<-24,24,1>-Tune B (st)
-slider9:75<0,100,1>-Mix A (%)
-slider10:50<0,100,1>-Mix B (%)
-slider11:1<0,1,1{Open,Connected}>-Mixer to VCA
-slider12:0<0,2,1{Note,Free,Sync}>-Mode A
-slider13:5<0.01,20000,0.01>-Rate A (Hz)
-slider14:1<0.125,8,0.125>-Beats A
-slider15:0<0,2,1{Note,Free,Sync}>-Mode B
-slider16:5<0.01,20000,0.01>-Rate B (Hz)
-slider17:1<0.125,8,0.125>-Beats B
-slider18:0<0,4,1{Off,A,B,C,D}>-Pitch source A
-slider19:0.5<0,24,0.01>-Depth A (st)
-slider20:4<1,2000,1>-Attack (ms)
-slider21:120<1,3000,1>-Decay (ms)
-slider22:100<0,100,1>-Sustain (%)
-slider23:85<1,4000,1>-Release (ms)
-slider24:1<0,1,1{Open,Connected}>-Gate to ADSR
-slider25:2<0,2,1{Off,Gate,ADSR}>-VCA control
-slider26:1<0,1,1{Open,Connected}>-Output connection
-slider27:0<-24,24,0.01>-ADSR to pitch (st)
-slider28:0<0,1,1{Empty,ADSR}>-Envelope slot
-slider29:0<0,1,1{Empty,VCA}>-Amplifier slot
-slider30:0<0,719,1>-Board layout
-slider31:0<0,4,1{Off,A,B,C,D}>-Pitch source B
-slider32:0<0,4,1{Off,A,B,C,D}>-Pitch source C
-slider33:0<0,4,1{Off,A,B,C,D}>-Pitch source D
-slider34:0<0,2,1{Empty,Oscillator,Oscillator to Mixer}>-Patch C
-slider35:0<0,3,1{Sine,Triangle,Saw,Pulse}>-Wave C
-slider36:0<-24,24,1>-Tune C (st)
-slider37:0<0,2,1{Note,Free,Sync}>-Mode C
-slider38:5<0.01,20000,0.01>-Rate C (Hz)
-slider39:1<0.125,8,0.125>-Beats C
-slider40:50<0,100,1>-Mix C (%)
-slider41:0<0,2,1{Empty,Oscillator,Oscillator to Mixer}>-Patch D
-slider42:0<0,3,1{Sine,Triangle,Saw,Pulse}>-Wave D
-slider43:0<-24,24,1>-Tune D (st)
-slider44:0<0,2,1{Note,Free,Sync}>-Mode D
-slider45:5<0.01,20000,0.01>-Rate D (Hz)
-slider46:1<0.125,8,0.125>-Beats D
-slider47:50<0,100,1>-Mix D (%)
-slider48:0.5<0,24,0.01>-Depth B (st)
-slider49:0.5<0,24,0.01>-Depth C (st)
-slider50:0.5<0,24,0.01>-Depth D (st)
+slider1:-18<-60,-9,0.1>-Output (dB)
+slider2:0<0,1,1{Chocolat,Whipped Cream}>-Theme
 import math.jsfx-inc
 import lfo.jsfx-inc
 import osc.jsfx-inc
-import generator.jsfx-inc
 import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
-import wavetable.jsfx-inc
-import layer.jsfx-inc
-import osc-bank.jsfx-inc
 import patch.jsfx-inc
 import patisserie-patch.jsfx-inc
 import preset.jsfx-inc
@@ -70,321 +18,372 @@ out_pin:Left
 out_pin:Right
 
 @init
-pf_layer_init(slider4);
-bank.pf_bank_init(pf_reserve(pf_bank_size(4,voices+1)),4,voices+1);
-i=0; loop(bank.n,pf_bank_tune(bank.pf_bank_slot(i),slider(osc_id(i)+2)); i+=1;);
-preview_phase=bank.pf_bank_voice(voices);
-pastry_init_patch();
-board=pf_reserve(6); pool=pf_reserve(6); selected=-1; adding=0;
+pf_midi_init(8,16,0);
+ext_tail_size=-1;
+model=pf_reserve(pastry_size());
+model[0]!=1 ? pastry_empty(model);
+snapshot=pf_reserve(pastry_size());
+candidate=pf_reserve(pastry_size());
+graph.store=pf_reserve(pf_patch_size(15,37));
+trial.store=pf_reserve(pf_patch_size(15,37));
+edits=pf_reserve(13);
+options=pf_reserve(32);
+order=pf_reserve(13);
+coeff=pf_reserve(13*10);
+signals=pf_reserve(15);
+audio=pf_reserve(15);
+meters=pf_reserve(15);
+states=pf_reserve(36*(voices+1));
 preview=pf_reserve(stride);
-memset(preview,0,stride);
+memset(snapshot,0,preview+stride-snapshot);
 preview[4]=0.75;
-audition=remaining=peak=cv_meter=env_meter=0;
-gate_slew=pf_slew(0.001);
-gate_slew_tail=pf_env_release(12);
-pitch_amt=slider27;
-env_mix=gate_mix=audio_mix=0;
+selected=model[2] ? model[2] : 13;
+adding=page=audition=remaining=peak=0;
+slew=pf_slew(0.005); gate_slew=pf_slew(0.001);
 meter_decay=exp(-1/(0.18*srate));
+gain=pf_gain(slider1);
+rebuild=1;
 
-// Slots 8..10 hold the independent generator. Slot 14 smooths raw gate
-// edges. The voice allocator reads the actual VCA level from slot 5.
-function pastry_voice(p,phases,step) local(gate,env,signal,cv) (
+// Snapshot on the block boundary. Never dereference GUI routing in @sample.
+// State is indexed by (voice, stable ID), independent of sorting and display.
+function pastry_plan() local(i,j,r,s,c,k,dirty,reset,row) (
+  dirty=rebuild || snapshot[1]!=model[1];
+  snapshot[1]=model[1];
+  i=1;
+  loop(12,
+    r=pastry_row(model,i); s=pastry_row(snapshot,i); c=coeff+10*i;
+    reset=rebuild || c[9]!=edits[i] || s[0]!=r[0];
+    dirty|=reset || s[1]!=r[1] || s[2]!=r[2] || s[3]!=r[3];
+    reset ? (
+      row=states+3*(i-1);
+      loop(voices+1,memset(row,0,3); row+=36;);
+      memset(c,0,10); c[9]=edits[i]; meters[i]=0;
+    );
+    memcpy(s,r,12); k=s[0];
+    k==1 ? (
+      c[0]=s[7]==0 ? 0 : s[7]==1 ? pf_lfo_step(s[8]) : pf_lfo_sync(tempo,s[9]);
+      c[1]=pf_semitones(s[6]);
+      reset ? c[2]=c[1];
+      c[3]=c[0]==0 || c[0]*srate>=20;
+    ) : k==2 ? (
+      c[0]=pf_env_attack(s[5]); c[1]=pf_env_decay(s[6]);
+      c[2]=s[7]*0.01; c[3]=pf_env_release(s[8]);
+    );
+    i+=1;
+  );
+  dirty ? (
+    // Only connections and kinds affect ranks. Reordering never changes sums.
+    patch_ok=graph.pastry_compile(snapshot);
+    !patch_ok ? (memset(0,0,voices*stride); preview[0]=0;);
+    count=0; i=1;
+    patch_ok ? loop(13,
+      pastry_kind(snapshot,i) ? (
+        j=count;
+        while(j>0 && graph.rank[order[j-1]]>graph.rank[i]) (order[j]=order[j-1]; j-=1;);
+        order[j]=i; count+=1;
+      );
+      i+=1;
+    );
+    rebuild=0;
+  );
+  target=pf_gain(slider1);
+);
+function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,mixed,cv,src) (
   gate=p[0]!=4;
-  env=env_gate || p[8] ? pf_adsr_gate(p+8,gate && env_gate,p[3],layer_attack,layer_decay,layer_hold,
-    slider28 ? layer_release : gate_slew_tail) : 0;
-  env_max=max(env_max,env);
+  !p[6] ? (memset(row,0,36); p[6]=1;);
   p[14]+=gate_slew*(gate-p[14]);
   p[14]<0.00001 ? p[14]=0;
-  pitch_amt ? step*=pf_semitones(env*pitch_amt);
-  // The MIDI allocator clears slot 6 on a fresh voice, but preserves
-  // it on a steal so oscillators can continue at their current phase.
-  !p[6] ? (memset(phases,0,bank.n); p[6]=1;);
-  signal=bank.pf_bank_tick(phases,step);
-  cv=env*env_mix+p[14]*gate_mix;
-  cv_max=max(cv_max,cv);
-  p[5]=cv;
-  !gate && !p[8] && !p[14] ? p[0]=0;
-  pf_vca(signal,cv)*p[4];
+  signals[14]=p[14];
+  alive=gate || p[14]; raw=mixed=j=0;
+  loop(count,
+    i=order[j]; j+=1;
+    i==13 ? (signals[i]=raw; audio[i]=mixed;) : (
+      r=pastry_row(snapshot,i); c=coeff+10*i; b=row+3*(i-1); k=r[0];
+      k==1 ? (
+        dt=c[0] ? c[0] : step*c[2];
+        r[1] || r[2] ? dt*=pf_semitones(signals[r[1]]*c[5]+signals[r[2]]*c[6]);
+        signals[i]=pf_osc_tick(b,r[5]+1,dt);
+        audio[i]=c[3] ? signals[i]*c[4] : 0;
+      ) : k==2 ? (
+        signals[i]=pf_adsr_gate(b,gate && r[1],p[3],c[0],c[1],c[2],c[3]);
+        alive|=b[0]!=0;
+        audio[i]=0;
+      ) : (
+        src=r[1]; cv=signals[r[2]];
+        // A periodic CV has no release of its own.
+        pastry_kind(snapshot,r[2])==1 ? cv*=p[14];
+        signals[i]=audio[i]=pf_vca(src==13 ? raw : audio[src],cv)*c[4];
+      );
+      r[3] ? (
+        raw+=audio[i];
+        mixed+=audio[i]*(k==1 ? p[14] : 1);
+      );
+    );
+    meters[i]=max(meters[i],abs(signals[i]));
+  );
+  src=snapshot[1];
+  v=audio[src]*(pastry_kind(snapshot,src)==1 ? p[14] : 1);
+  p[5]=abs(v);
+  !alive ? p[0]=0;
+  v*p[4];
 );
-function pastry_tick() local(y,p,row) (
-  pf_layer_begin();
-  bank.pf_bank_smooth(layer_slew);
-  audio_mix+=layer_slew*(audio_target-audio_mix);
-  audio_mix<0.000001 ? audio_mix=0;
-  env_mix+=layer_slew*(env_target-env_mix);
-  gate_mix+=layer_slew*(gate_target-gate_mix);
-  env_mix<0.000001 ? env_mix=0;
-  gate_mix<0.000001 ? gate_mix=0;
-  pitch_amt+=layer_slew*(pitch_target-pitch_amt);
-  abs(pitch_amt)<0.000001 ? pitch_amt=0;
-  cv_max=env_max=p=y=0;
-  row=bank.phases;
+function pastry_tick() local(y,p,row,i,j,r,c) (
+  pf_midi_sample(slew);
+  gain+=slew*(target-gain);
+  j=0; loop(count,
+    i=order[j]; j+=1;
+    meters[i]*=meter_decay;
+    i!=13 ? (
+      c=coeff+10*i; r=pastry_row(snapshot,i);
+      c[4]+=slew*(r[4]*0.01-c[4]);
+      r[0]==1 ? (
+        c[2]+=slew*(c[1]-c[2]);
+        c[5]+=slew*(r[10]-c[5]); c[6]+=slew*(r[11]-c[6]);
+      );
+    );
+  );
+  y=p=0; row=states;
   loop(voices,
-    p[0] ? y+=pastry_voice(p,row,pf_pitch(p));
-    p+=stride; row+=bank.n;
+    p[0] && patch_ok ? y+=pastry_voice(p,row,pf_pitch(p));
+    p+=stride; row+=36;
   );
-  preview[0] ? (
+  preview[0] && patch_ok ? (
     remaining>0 ? remaining-=1 : preview[0]=4;
-    y+=pastry_voice(preview,preview_phase,220/srate);
+    y+=pastry_voice(preview,row,220/srate);
   );
-  cv_meter=pf_peak_hold(cv_meter,cv_max,meter_decay);
-  env_meter=pf_peak_hold(env_meter,env_max,meter_decay);
-  y*=layer_gain*audio_mix;
-  peak=pf_peak_hold(peak,y,meter_decay);
-  y;
+  y*=gain; peak=pf_peak_hold(peak,y,meter_decay); y;
 );
-function pastry_live() (
-  audio_target && (gate_target || (env_target && env_gate)) && audible;
+
+@serialize
+file_avail(0)<0 ? file_mem(0,pf_midi_end(),pastry_size()) : (
+  file_avail(0)<=0 || file_mem(0,pf_midi_end(),pastry_size())!=pastry_size() ||
+    !pastry_valid(pf_midi_end()) ? pastry_empty(pf_midi_end());
+  rebuild=1; selected=-1; adding=page=0;
 );
 
 @block
-pf_layer_block(slider20,slider21,slider22,slider23,slider4);
+pf_midi_block();
 pastry_plan();
-pitch_target=env_pitch ? slider27 : 0;
-audition && pastry_live() ? (
+audition ? (
   preview[0]=1; preview[3]+=1;
   remaining=floor(0.45*srate);
 );
 audition=0;
 
-
 @sample
 spl0=spl1=pastry_tick();
 
 @gfx 974 540
-// Four oscillators, ADSR and VCA have stable IDs independent of display order.
-function board_swap(i,j) local(tmp) (
-  tmp=board[i]; board[i]=board[j]; board[j]=tmp;
+function object_name(id,str) local(k) (
+  k=pastry_kind(model,id);
+  id==0 ? strcpy(str,"Off") :
+  id>12 ? strcpy(str,id==13 ? "Mixer" : id==14 ? "MIDI Gate" : "Output") :
+  sprintf(str,"%s %c",k==1 ? "Sugar" : k==2 ? "Souffle" : "Ribbon",64+id);
+  str;
 );
-function board_load(code) local(i) (
-  i=0; loop(6,board[i]=i; i+=1;);
-  i=0; loop(5,
-    board_swap(i,i+code%(6-i));
-    code=floor(code/(6-i)); i+=1;
-  );
-);
-function board_save() local(i,j,code,factor) (
-  i=0; loop(6,pool[i]=i; i+=1;);
-  code=0; factor=1; i=0;
-  loop(5,
-    j=i; while(pool[j]!=board[i]) (j+=1;);
-    code+=(j-i)*factor; factor*=6-i;
-    pool[j]=pool[i]; i+=1;
-  );
-  ui_write(30,code,1);
-);
-function board_present(kind) (
-  kind<4 ? osc_present(kind) : kind==4 ? slider28 : slider29;
-);
-function board_place(slot,kind) local(i,id,mode) (
-  i=0; while(board[i]!=kind) (i+=1;);
-  board_swap(slot,i); board_save();
-  kind<4 ? (
-    id=osc_id(kind); mode=osc_mode(kind);
-    ui_write(osc_mix(kind),kind ? 50 : 75,1);
-    ui_write(osc_source(kind),0,1); ui_write(osc_depth(kind),0.5,1);
-    ui_write(mode,0,1); ui_write(mode+1,5,1); ui_write(mode+2,1,1);
-    ui_write(id+1,0,1); ui_write(id+2,0,1); ui_write(id,1,1);
-  ) : kind==4 ? (
-    ui_write(24,1,1); ui_write(28,1,1);
-  ) : (
-    ui_write(11,1,1); ui_write(25,slider28 ? 2 : 1,1); ui_write(29,1,1);
-  );
-  selected=kind; adding=ui_click=0;
-);
-function object_name(kind) (
-  kind==0 ? "Sugar A / OSC" : kind==1 ? "Sugar B / OSC" :
-  kind==2 ? "Sugar C / OSC" : kind==3 ? "Sugar D / OSC" :
-  kind==4 ? "Souffle / ADSR" : kind==5 ? "Ribbon / VCA" : kind==6 ? "Mixer" : "Output";
-);
-function object_move(from,delta) local(j) (
-  j=from+delta;
-  while(j>=0 && j<6 && !board_present(board[j])) (j+=delta;);
-  j>=0 && j<6 ? (board_swap(from,j); board_save(););
-);
-function object_list() local(i,k,n,first,empty,pos) (
-  board_load(min(719,max(0,floor(slider30+0.5))));
-  i=n=0; first=6; empty=-1;
-  loop(6,
-    k=board[i];
-    board_present(k) ? (
-      !n ? (first=k; pos=i;);
-      k==selected ? pos=i;
-      n+=1;
-    ) : empty<0 ? empty=i;
-    i+=1;
-  );
-  first_empty=empty;
-  selected<0 || (selected<6 && !board_present(selected)) ? selected=first;
-  ui_caption(34,83,"OBJECTS");
-  empty>=0 ? (
-    ui_button(128,68,96,30,adding ? "Cancel" : "+ Add",adding) ? adding=!adding;
-  ) : (adding=0; ui_dim(); ui_text(181,83,"6 / 6",3,1););
-  i=n=0; menu_open=adding;
-  loop(6,
-    k=menu_open ? i : board[i];
-    menu_open ? (
-      !board_present(k) ? (
-        sprintf(#item,"+  %s",object_name(k));
-        ui_button(30,109+32*i,194,29,#item,0) ? board_place(empty,k);
-      ) : (ui_dim(); ui_text(127,123+32*i,object_name(k),1,1););
-    ) : board_present(k) ? (
-      ui_button(30,109+32*n,194,29,object_name(k),selected==k) ? (selected=k; pos=i;);
-      n+=1;
-    );
-    i+=1;
-  );
-  !menu_open && !n ? (ui_dim(); ui_text(127,183,"Add your first object",1,1););
-  ui_dim(); ui_line(30,306,224,306);
-  ui_button(30,317,194,39,"Mixer",selected==6) ? (selected=6; adding=0;);
-  ui_button(30,363,194,39,"Output",selected==7) ? (selected=7; adding=0;);
-  selected<6 && !adding ? (
-    ui_button(30,433,46,34,"Up",0) ? object_move(pos,-1);
-    ui_button(80,433,56,34,"Down",0) ? object_move(pos,1);
-    ui_button(140,433,84,34,"Remove",0) ? (
-      selected<4 ? (
-        i=0; loop(bank.n,
-          i==selected || slider(osc_source(i))==selected+1 ? ui_write(osc_source(i),0,1);
-          i+=1;
-        );
-        ui_write(osc_id(selected),0,1);
-      ) : selected==4 ? (slider25==2 ? ui_write(25,1,1); ui_write(28,0,1);) : ui_write(29,0,1);
-      selected=6;
-    );
-  );
-);
-function port(y,label,id,on) local(linked) (
-  linked=slider(id)==on;
-  linked ? ui_color() : ui_dim();
-  gfx_circle(706*ui_s,y*ui_s,5*ui_s,linked,1);
-  ui_ink(); ui_text(721,y,label,1,0);
-  ui_button(838,y-16,104,32,linked ? "Disconnect" : "Connect",!linked)
-    || (ui_click && ui_hit(691,y-16,145,32)) ? ui_write(id,linked ? on-1 : on,1);
+function object_label(id,str) local(k) (
+  object_name(id,str); k=pastry_kind(model,id);
+  id<=12 ? strcat(str,k==1 ? " / OSC" : k==2 ? " / ADSR" : " / VCA");
+  str;
 );
 function meter(x,y,w,v) (
   ui_dim(); ui_box(x,y,w,4); v>=1 ? ui_warning() : ui_color();
   ui_box(x,y,w*max(0,min(1,v)),4);
 );
-function pitch_ports(k,out,y) local(i,n,dst,src,id,linked,x,label) (
-  i=n=0;
-  loop(bank.n,
-    i!=k ? (
-      dst=out ? i : k; src=out ? k : i;
-      id=osc_source(dst); linked=slider(id)==src+1;
-      x=700+82*n; label=i==0 ? "A" : i==1 ? "B" : i==2 ? "C" : "D";
-      osc_present(i) && (linked || !pastry_cycle(dst,src)) ? (
-        ui_button(x,y,78,30,label,linked) ? ui_write(id,linked ? 0 : src+1,1);
-      ) : (ui_dim(); ui_text(x+39,y+15,label,3,1););
-      n+=1;
+function object_add(k) (
+  selected=pastry_add(k); page=floor((pastry_count(model)-1)/6);
+  adding=ui_click=0;
+);
+function object_list() local(n,i,id,pos) (
+  n=pastry_count(model);
+  selected<1 || !pastry_kind(model,selected) ? selected=n ? model[2] : 13;
+  page=n>6 ? page : 0;
+  ui_caption(30,83,"OBJECTS");
+  n<12 ? (
+    ui_button(142,68,82,30,adding ? "Cancel" : "+ Add",adding) ? adding=!adding;
+  ) : (adding=0; ui_dim(); ui_text(182,83,"12 / 12",3,1););
+  pos=-1;
+  adding ? (
+    ui_button(30,109,194,38,"+ Sugar / OSC",0) ? object_add(1);
+    ui_button(30,154,194,38,"+ Souffle / ADSR",0) ? object_add(2);
+    ui_button(30,199,194,38,"+ Ribbon / VCA",0) ? object_add(3);
+  ) : (
+    i=0; loop(n,
+      id=model[2+i];
+      floor(i/6)==page ? (
+        ui_button(30,109+32*(i%6),194,29,object_label(id,#item),selected==id) ? selected=id;
+      );
+      selected==id ? pos=i;
+      i+=1;
+    );
+    n>6 ? (
+      ui_button(30,303,95,24,"1 - 6",!page) ? (page=0; selected=model[2]; pos=0;);
+      ui_button(129,303,95,24,"7 - 12",page) ? (page=1; selected=model[8]; pos=6;);
+    );
+  );
+  ui_button(30,334,194,32,"Mixer",selected==13) ? (selected=13; adding=0;);
+  ui_button(30,371,194,32,"Output",selected==15) ? (selected=15; adding=0;);
+  pos>=0 && !adding ? (
+    ui_button(30,433,46,34,"Up",0) ? (pastry_move(pos,-1); page=floor(max(0,pos-1)/6););
+    ui_button(80,433,56,34,"Down",0) ? (pastry_move(pos,1); page=floor(min(n-1,pos+1)/6););
+    ui_button(140,433,84,34,"Remove",0) ? (pastry_remove(pos); selected=13; ui_click=0;);
+  );
+);
+// Input and output menus both edit the same destination record.
+function route_item(dst,p,src,label,active) (
+  pastry_try(dst,p,src,0) ? (
+    choices ? strcat(#routes,"|");
+    active ? strcat(#routes,"!");
+    strcat(#routes,label);
+    options[choices]=dst*256+p*16+src; choices+=1;
+  );
+);
+function route_pick() local(choice,key) (
+  gfx_x=mouse_x; gfx_y=mouse_y;
+  choices==0 ? strcpy(#routes,"#No compatible destination");
+  choice=gfx_showmenu(#routes);
+  choice>0 && choice<=choices ? (
+    key=options[choice-1];
+    pastry_try(floor(key/256),floor(key/16)%16,key%16,1);
+  );
+  ui_click=0;
+);
+function input_menu(dst,p,src) local(i,k) (
+  choices=0; strcpy(#routes,"");
+  route_item(dst,p,0,"Off",!src);
+  i=1; loop(14,
+    k=pastry_kind(model,i);
+    pastry_cap(k)&pastry_accept(pastry_kind(model,dst),p) ?
+      route_item(dst,p,i,object_name(i,#dest),i==src);
+    i+=1;
+  );
+  route_pick();
+);
+function input_port(dst,p,y,label) local(src,r) (
+  r=pastry_row(model,dst);
+  src=dst==15 ? model[1] : r[p];
+  ui_ink(); ui_text(700,y,label,1,0);
+  ui_button(792,y-16,150,32,object_name(src,#port),src!=0) ? input_menu(dst,p,src);
+);
+function outputs(id) local(i,p,k,r,n,linked,src,mask,show) (
+  r=pastry_row(model,id);
+  id<=12 && r[0]!=2 ? (
+    ui_ink(); ui_text(700,330,"Mixer",1,0);
+    r[3] || pastry_try(13,id,id,0) ? (
+      ui_button(792,314,150,32,r[3] ? "Disconnect" : "Connect",!r[3]) ?
+        pastry_try(13,id,r[3] ? 0 : id,1);
+    ) : (ui_dim(); ui_text(867,330,"Would loop",3,1););
+  );
+  show=ui_button(700,370,242,34,"Route to...",0);
+  choices=n=0; strcpy(#routes,""); strcpy(#links,"");
+  mask=pastry_cap(pastry_kind(model,id));
+  i=1; loop(15,
+    k=pastry_kind(model,i);
+    p=1; loop(2,
+      i!=id && (mask & pastry_accept(k,p)) ? (
+        src=i==15 ? model[1] : (pastry_row(model,i))[p];
+        linked=src==id;
+        object_name(i,#dest);
+        k==1 ? strcat(#dest,p==1 ? " pitch" : " contour") :
+        k==3 ? strcat(#dest,p==1 ? " audio" : " control");
+        linked ? (
+          !n ? strcpy(#links,#dest); n+=1;
+        ) : src ? (
+          strcat(#dest,"  (replace "); strcat(#dest,object_name(src,#old)); strcat(#dest,")");
+        );
+        show ? route_item(i,p,linked ? 0 : id,#dest,linked);
+      );
+      p+=1;
     );
     i+=1;
   );
+  n>1 ? sprintf(#links,"%d destinations",n);
+  show ? route_pick();
+  ui_dim(); ui_text(700,428,n ? #links : "No other connections",1,0);
 );
-function osc_view(k) local(id,mode,i,t,v,prev,low) (
-  id=osc_id(k); mode=osc_mode(k);
-  ui_choice(mode,0,0,274,154,124,"Note");
-  ui_choice(mode,1,0,398,154,124,"Free");
-  ui_choice(mode,2,0,522,154,124,"Sync");
-  ui_dim(); ui_line(278,244,640,244);
-  ui_color(); i=0;
-  loop(362,
-    t=i/241; v=244-39*pf_wave(1+slider(id+1),t-floor(t),1/241);
+function option(ptr,value,x,y,w,label) (
+  ui_button(x,y,w-2,30,label,ptr[0]==value) ? (ptr[0]=value; sliderchange(-1););
+);
+function osc_view(id,r) local(i,t,v,prev) (
+  option(r+7,0,274,154,124,"Note");
+  option(r+7,1,398,154,124,"Free");
+  option(r+7,2,522,154,124,"Sync");
+  ui_dim(); ui_line(278,240,640,240);
+  ui_color(); i=0; loop(362,
+    t=i/241; v=240-39*pf_wave(1+r[5],t-floor(t),1/241);
     i ? ui_line(277+i,prev,278+i,v);
     prev=v; i+=1;
   );
-  ui_choice(id+1,0,0,274,310,93,"Sine"); ui_choice(id+1,1,0,367,310,93,"Tri");
-  ui_choice(id+1,2,0,460,310,93,"Saw"); ui_choice(id+1,3,0,553,310,93,"Pulse");
-  slider(mode)==0 ? ui_knob(id+2,334,414,"Tune","%.0f st",-24,24,1,0,0) :
-  slider(mode)==1 ? ui_knob(mode+1,334,414,"Rate","%.2f Hz",0.01,20000,0.01,5,1) :
-    ui_knob(mode+2,334,414,"Beats","%.3f",0.125,8,0.125,1,1);
-  ui_knob(osc_mix(k),459,414,"Mix","%.0f %%",0,100,1,k ? 50 : 75,0);
-  slider(osc_source(k)) ? ui_knob(osc_depth(k),584,414,"FM depth","%.2f st",0,24,0.01,0.5,0);
-  ui_dim(); ui_text(700,159,slider(mode)==0 ? "MIDI Note" : slider(mode)==1 ? "Fixed frequency" : "Host tempo",1,0);
-  slider(mode)==0 && slider28 ? (
-    sprintf(#eg,"ADSR    %+.2f st",slider27); ui_text(700,190,#eg,1,0);
-  );
-  ui_caption(700,223,"PITCH FROM");
-  pitch_ports(k,0,245);
-  ui_caption(700,300,"PITCH TO");
-  pitch_ports(k,1,315);
-  port(394,"Mixer",id,2);
-  low=!pf_bank_audio(pf_bank_rate(slider(mode),slider(mode+1),slider(mode+2)));
-  low ? (ui_dim(); ui_text(700,446,"Below 20 Hz: modulation only",1,0););
+  option(r+5,0,274,295,93,"Sine"); option(r+5,1,367,295,93,"Tri");
+  option(r+5,2,460,295,93,"Saw"); option(r+5,3,553,295,93,"Pulse");
+  !r[7] ? ui_knob(-r-6,317,405,"Tune","%.0f st",-24,24,1,0,0) :
+  r[7]==1 ? ui_knob(-r-8,317,405,"Rate","%.2f Hz",0.01,20000,0.01,5,1) :
+    ui_knob(-r-9,317,405,"Beats","%.3f",0.125,8,0.125,1,1);
+  ui_knob(-r-4,411,405,"Level","%.0f %%",0,100,1,75,0);
+  ui_knob(-r-10,507,405,"Pitch","%.2f st",0,24,0.01,0.5,0);
+  ui_knob(-r-11,602,405,"Contour","%.2f st",-24,24,0.01,0,0);
+  input_port(id,1,165,"Pitch");
+  input_port(id,2,211,"Contour");
+  ui_dim(); ui_text(700,253,r[7] && !((coeff+id*10)[3]) ? "Below 20 Hz: CV only" : "Depth in semitones",1,0);
 );
-function env_view() local(x1,x2,x3,h) (
-  x1=289+66*sqrt(slider20/2000); x2=x1+26+74*sqrt(slider21/3000);
-  x3=620-85*sqrt(slider23/4000); h=243-76*slider22*0.01;
+function env_view(id,r) local(x1,x2,x3,h) (
+  x1=289+66*sqrt(r[5]/2000); x2=x1+26+74*sqrt(r[6]/3000);
+  x3=620-85*sqrt(r[8]/4000); h=243-76*r[7]*0.01;
   ui_dim(); ui_line(278,243,639,243);
   ui_color(); ui_line(278,243,x1,167); ui_line(x1,167,x2,h);
   ui_line(x2,h,x3,h); ui_line(x3,h,639,243);
-  meter(278,262,361,env_meter);
-  ui_knob(20,316,350,"Attack","%.0f ms",1,2000,1,4,1);
-  ui_knob(21,412,350,"Decay","%.0f ms",1,3000,1,120,1);
-  ui_knob(22,508,350,"Sustain","%.0f %%",0,100,1,100,0);
-  ui_knob(23,604,350,"Release","%.0f ms",1,4000,1,85,1);
-  port(170,"MIDI Gate",24,1);
-  ui_caption(700,218,"NOTE PITCH");
-  ui_knob(27,820,292,"Amount","%.2f st",-24,24,0.01,0,0);
-  slider29 ? (
-    ui_ink(); ui_text(700,394,"Ribbon / VCA",1,0);
-    ui_button(838,378,104,32,slider25==2 ? "Use Gate" : "Use ADSR",slider25!=2) ? ui_write(25,slider25==2 ? 1 : 2,1);
-    ui_dim(); ui_text(700,443,slider25==2 ? "ADSR controls the VCA" : "ADSR not routed to VCA",1,0);
-  ) : (ui_dim(); ui_text(700,395,"Add VCA for amplitude control",1,0););
+  meter(278,262,361,meters[id]);
+  ui_knob(-r-5,316,350,"Attack","%.0f ms",1,2000,1,4,1);
+  ui_knob(-r-6,412,350,"Decay","%.0f ms",1,3000,1,120,1);
+  ui_knob(-r-7,508,350,"Sustain","%.0f %%",0,100,1,100,0);
+  ui_knob(-r-8,604,350,"Release","%.0f ms",1,4000,1,85,1);
+  input_port(id,1,165,"Gate");
 );
-function vca_view() (
-  ui_caption(278,179,"CONTROL LEVEL");
-  meter(278,218,362,cv_meter);
-  ui_dim(); ui_text(278,276,"Audio level follows the selected control.",1,0);
-  ui_text(278,314,slider25==0 ? "Off closes the VCA." : slider25==1 ? "Gate follows MIDI notes and pedal." : "ADSR shapes each note.",1,0);
-  port(170,"Mixer",11,1);
-  ui_caption(700,230,"CONTROL");
-  ui_choice(25,0,slider28 ? 2 : 1,700,252,76,"Off");
-  ui_choice(25,1,slider28 ? 2 : 1,776,252,76,"Gate");
-  slider28 ? ui_choice(25,2,2,852,252,92,"Souffle") :
-    ui_button(852,252,90,30,"+ Souffle",0) ? (ui_write(24,1,1); ui_write(28,1,1); ui_write(25,2,1););
-  port(394,"Output",26,1);
-);
-function mixer_view() local(i,n) (
-  i=n=0; loop(bank.n,
-    osc_present(i) ? (
-      sprintf(#mix,"Mix %c",65+i);
-      ui_knob(osc_mix(i),370+180*(i%2),222+147*floor(i/2),#mix,"%.0f %%",0,100,1,i ? 50 : 75,0);
-      port(161+49*i,object_name(i),osc_id(i),2);
-      n+=1;
+function mixer_view() local(n,i,id,r,x,y) (
+  n=i=0; loop(12,
+    id=model[2+i];
+    id ? (
+      r=pastry_row(model,id);
+      r[0]!=2 ? (
+        x=274+188*(n%2); y=160+48*floor(n/2);
+        ui_button(x,y,180,36,object_name(id,#mix),r[3]) ?
+          pastry_try(13,id,r[3] ? 0 : id,1);
+        n+=1;
+      );
     );
     i+=1;
   );
   !n ? (
-    ui_dim(); ui_text(700,170,"No oscillators",1,0); ui_text(460,220,"Start with an oscillator",1,1);
-    ui_button(345,252,230,38,"+ Sugar A / OSC",1) ? board_place(first_empty,0);
+    ui_dim(); ui_text(460,220, pastry_count(model)<12 ? "Start with an oscillator" : "Remove an object to make room for Sugar",1,1);
+    pastry_count(model)<12 ? ui_button(345,252,230,38,"+ Sugar / OSC",1) ? object_add(1);
   );
-  slider29 ? port(394,"VCA",11,1) : port(394,"Output",26,1);
+  ui_dim(); ui_text(700,165,"Toggle sends in the middle.",1,0);
+  ui_text(700,192,"Set levels on each object.",1,0);
+  meter(700,227,242,meters[13]);
 );
-strcpy(#ui_hint,adding ? "Choose a new object in the list." :
-  !patch_ok ? "Patch unavailable." :
-  !slider1 && !slider6 && !slider34 && !slider41 ? "Add an oscillator to get started." :
-  slider29 && !slider11 ? "Connect Mixer to VCA." :
-  !slider26 ? "Select Output and connect its input." :
-  slider29 && !slider25 ? "Select Gate or ADSR to open the VCA." :
-  slider29 && slider25==2 && !slider28 ? "Add an ADSR or choose Gate on the VCA." :
-  slider29 && slider25==2 && !slider24 ? "Connect Gate to ADSR or choose Gate on the VCA." :
-  !pastry_live() ? "Connect a Note or 20+ Hz oscillator and raise its mixer level." :
-  "Play MIDI or tap Test A3. Edit connections in I/O.");
-ui_begin(974,540,"PATISSERIE","MODULAR SYNTH",1,0.61,0.68,0.65,0.16,0.27,5);
+strcpy(#ui_hint,!patch_ok ? "Invalid patch. Check connections." :
+  !model[2] ? "Add Sugar, connect it to Mixer, then tap Test A3." :
+  !model[1] ? "Select Output and choose an audio input." :
+  "Select a source in I/O or use Route to... for multiple destinations.");
+ui_begin(974,540,"PATISSERIE","MODULAR SYNTH",1,0.61,0.68,0.65,0.16,0.27,2);
 ui_panel(16,58,222,430); ui_panel(250,58,418,430); ui_panel(680,58,278,430);
 object_list();
-ui_caption(274,83,"PARAMETERS"); ui_ink(); ui_text(274,121,object_name(selected),2,0);
-ui_caption(700,83,"I/O"); ui_caption(700,122,"INPUTS"); selected<4 ? ui_caption(700,365,"OUTPUTS") : ui_caption(700,352,"OUTPUTS");
-selected<4 ? osc_view(selected) :
-selected==4 ? env_view() :
-selected==5 ? vca_view() :
-selected==6 ? mixer_view() : (
-  ui_knob(4,459,235,"Level","%.1f dB",-60,-9,0.1,-18,0);
+ui_caption(274,83,"PARAMETERS"); ui_ink(); ui_text(274,121,object_label(selected,#title),2,0);
+ui_caption(700,83,"I/O"); ui_caption(700,122,"INPUTS"); ui_caption(700,286,"OUTPUTS");
+view_kind=pastry_kind(model,selected);
+view_row=pastry_row(model,selected);
+view_kind==1 ? osc_view(selected,view_row) :
+view_kind==2 ? env_view(selected,view_row) :
+view_kind==3 ? (
+  input_port(selected,1,165,"Audio"); input_port(selected,2,211,"Control");
+  ui_knob(-view_row-4,459,310,"Level","%.0f %%",0,100,1,100,0);
+  ui_caption(278,179,"SIGNAL LEVEL"); meter(278,218,362,meters[selected]);
+) : selected==13 ? mixer_view() : (
+  ui_knob(1,459,235,"Level","%.1f dB",-60,-9,0.1,-18,0);
   meter(278,340,362,1+pf_db(peak)/60);
-  port(170,slider29 ? "VCA" : "Mixer",26,1);
-  ui_dim(); ui_text(700,394,"REAPER     L + R",1,0);
+  input_port(15,1,165,"Audio");
+  ui_dim(); ui_text(700,350,"REAPER     L + R",1,0);
 );
-pastry_live() ? (
-  ui_button(690,501,118,32,"Test A3",remaining>0) ? audition=1;
-) : (ui_dim(); ui_text(749,517,"NO INPUT",3,1););
+selected!=15 ? outputs(selected);
+ui_button(690,501,118,32,"Test A3",remaining>0) ? audition=1;
 meter(819,515,54,1+pf_db(peak)/60);

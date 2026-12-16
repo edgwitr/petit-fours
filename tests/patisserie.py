@@ -1,0 +1,25 @@
+"""Build and verify the serialized two-voice-path example."""
+from pathlib import Path
+import sys,struct,base64,textwrap
+path=Path(__file__).resolve().parents[1]/'Examples/Patisserie.RPP'
+project=path.read_text()
+start=project.index('\n',project.index('<JS "petit-fours/patisserie.jsfx"'))+1
+end=project.index('      WAK',start)
+# A and D feed separate VCAs. G modulates A but has no mixer send.
+rows=[
+    [1,7,0,0,70,1,0,0,5,1,0.5,0],
+    [2,14,0,0,75,5,180,35,220,0,0,0],
+    [3,1,2,1,100,0,0,0,0,0,0,0],
+    [1,0,0,0,35,0,12,0,5,1,0.5,0],
+    [2,14,0,0,75,2,85,0,70,0,0,0],
+    [3,4,5,1,100,0,0,0,0,0,0,0],
+    [1,0,0,0,50,0,0,1,5,1,0.5,0],
+]
+values=[1,13,*range(1,8),*[0]*5]+sum(rows,[])+[0]*60
+encoded=base64.b64encode(struct.pack('<158f',*values)).decode()
+block='        -16 0\n      >\n      <JS_SER\n'+''.join('        '+s+'\n' for s in textwrap.wrap(encoded,128))+'      >\n'
+if '--demo' in sys.argv:
+    path.write_text(project[:start]+block+project[end:])
+else:
+    assert project[start:end]==block
+print('Patisserie dual path and seven module records OK')

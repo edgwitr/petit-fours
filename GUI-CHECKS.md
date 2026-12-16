@@ -2,17 +2,16 @@
 
 手元のマウス、ディスプレイ、耳で確認したらチェックを入れる。デモを保存するときは別名で。
 
-## Patisserie ｜ 3 パネル
+## Patisserie ｜ 動的な部品と配線
 
-REAPER 上で模擬入力による QA 113/113 を確認済み。以下は手動での確認用。
+REAPER 上の模擬操作は 64/64。デモの一時コピーは再生と再保存後のパッチ一致を確認済み。
 
-- [ ] 新規挿入で + Sugar A / OSC → Mixer の Connect → Test A3 で鳴る。Tune をドラッグし、ダブルクリックで 0 st に戻す。
-- [ ] Mixer を選び、A の端子をクリックして切る。A を選ぶと出力側も切れている。Connect で戻し、試聴する。
-- [ ] + Add を開いて Cancel。再度開き ADSR を追加する。中央がカーブに切り替わり、右に MIDI Gate が見える。ライトとダーク両方で文字やノブが重ならない。
-- [ ] [デモ](Examples/Patisserie.RPP) で B を選び Up / Down。選択が B のまま、5 Hz と C → B → A が保たれる。再生中に Pitch From の C を切り替え、ビブラートの速さを聴き比べる。
-- [ ] D を追加し Mixer に接続。C の Pitch To で D も選び、B と D の FM depth を別々に調整。C の Pitch From では A を選べない。B を削除しても C → D は残る。
-- [ ] VCA の Gate と ADSR を切り替えて余韻を聴く。Off ではドラムだけが残る。Gate で ADSR の Sustain を 0%、Note Pitch を +12 st にして音程の変化を聴く。
-- [ ] 並べ替えて別名保存し、開き直して表示順、配線、音を確認する。A を Remove して再追加すると Sine、0 st、未接続に戻る。
+- [ ] 新規挿入で + Sugar / OSC → Mixer の Connect → Test A3。Tune のドラッグとダブルクリックを試す。
+- [ ] + Add で Souffle と Ribbon を追加。Ribbon の Audio に Sugar、Control に Souffle を選ぶ。Sugar から Mixer への直結を切り、Ribbon を Mixer へ送る。Release の違いを聴く。
+- [ ] [デモ](Examples/Patisserie.RPP) で Mixer の C と F を交互に切り、短い上の音と余韻のある下の音を確認する。
+- [ ] G の Route to... で A の Pitch を外し、A の入力側からつなぎ直す。循環する配線は選べない。
+- [ ] 6 番目の部品を Down で次のページに移し、Up で戻す。選択が維持され、音と配線が変わらないことを確認する。別名保存して開き直す。
+- [ ] B を削除すると C の Control だけが外れる。別の種類を追加しても古い配線や値を引き継がない。
 
 ## Praline ｜ 変調とレイヤー
 

@@ -27,21 +27,24 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全7
 
 ## Patisserie
 
-新規挿入時は Mixer と Output が直結している。中央の **+ Sugar A / OSC** を押し、右の Mixer で **Connect**、下の **Test A3** で最初の音を鳴らそう。Tune が 0 st なら 220 Hz。MIDI では和音も弾ける。
+新規挿入時は Mixer と Output が直結している。中央の **+ Sugar / OSC** を押し、右の Mixer で **Connect**、下の **Test A3** で最初の音を鳴らそう。Tune が 0 st なら 220 Hz。MIDI では 8 音まで弾ける。
 
-- **Objects** で編集する部品を選ぶ。+ Add から Sugar（OSC）を最大 4 基（A〜D）、Souffle（ADSR）と Ribbon（VCA）を各 1 基まで追加できる。Up / Down で一覧の並びを変えても音と配線は変わらない。表示順はプロジェクトに保存される。
-- **Parameters** で選んだ部品を調整する。発振器なら波形と音程、ADSR ならカーブを見ながら時間や持続レベルを編集できる。Mixer では A〜D の音量をまとめて調整できる。
-- **I/O** で端子か Connect / Disconnect を押す。発振器の出力と Mixer の入力はどちらからでもつなげる。Disconnect は設定を保つ。Remove で発振器を取り除き、追加し直すと Sine、0 st、未接続に戻る。
+- **Objects** の + Add で Sugar（発振器）、Souffle（ADSR）、Ribbon（VCA）を合計 12 個まで自由に組み合わせる。7 個目から下のボタンでページを切り替える。文字 A〜L は部品の ID。Up / Down で並べ替えても音と配線は変わらない。
+- **Parameters** は選択した部品の設定。ノブは Shift で微調整、ダブルクリックまたは右クリックで初期値に戻す。
+- **I/O** の入力名を押すと接続元を選べる。Off で切断する。送り手の **Route to...** からも複数の宛先に接続できる。チェック付きの項目を選び直すと切断、replace はその端子の接続元を置換する。循環する候補は表示されない。
+- **Mixer** で各部品の送信を切り替える。部品側の Connect / Disconnect も同じ操作。Output の Audio には Mixer、Sugar、Ribbon のいずれかを選べる。Remove で部品を削除すると、その部品に関わる接続だけが消える。
 
-[Patisserie.RPP](Examples/Patisserie.RPP) は **C → B → A** の二段変調。A の三角波を B の正弦波が ±0.5 半音揺らし、C がそのビブラートの速さを半拍周期で変える。B を選び、I/O の **Pitch From** で C を押すと一定の 5 Hz に戻る。もう一度押すと再接続する。
+### ひとつの音を ADSR で鳴らす
 
-**Pitch From** で変調元を 1 基選び、受け手の FM depth で深さを 0〜24 半音に調整する。**Pitch To** からは複数の送り先を選べる。送り先に別の変調元がある場合は置き換える。循環する接続は選べない。変調専用の発振器は Mixer につなぐ必要がない。
+1. Sugar A を追加する。すでに Mixer に直結していたら Disconnect で外す。
+2. Souffle B と Ribbon C を追加する。Souffle の Gate は最初から MIDI Gate につながっている。
+3. Ribbon C の Audio に Sugar A、Control に Souffle B を選び、Mixer を Connect。Test A3 を押し、Souffle B の Release を延ばして聴き比べる。
 
-発振器ごとに **Note**（鍵盤追従）、**Free**（Hz 指定）、**Sync**（1 周の拍数）を選べる。Sync はテンポに追従し、位相はボイスごとに進む。Free / Sync で基準周波数が 20 Hz 未満のときは変調専用になる。
+[Patisserie.RPP](Examples/Patisserie.RPP) はこの組を 2 つ重ねた例。Ribbon C は余韻のある三角波、Ribbon F は 1 オクターブ上の短い正弦波を Mixer に送る。Mixer で C と F を交互に外すとそれぞれを聴ける。2 ページ目の Sugar G は 5 Hz で A を ±0.5 半音揺らす。
 
-**VCA** を追加すると Mixer と Output の間に入り、ADSR があれば ADSR、なければ Gate で音量を制御する。Gate は鍵盤とペダルで直接開閉し、Off は閉じたままにする。VCA を外すと直結に戻る。
+Sugar は Note（鍵盤追従）、Free（Hz 指定）、Sync（1 周の拍数）を選べる。20 Hz 未満の Free / Sync は変調専用。Pitch と Contour は別々の変調入力で、Sugar または Souffle を選び、中央の同名ノブで深さを半音単位で指定する。Contour の初期値は 0 st。
 
-**ADSR** は音程にも使える。デモで VCA を Gate にして、ADSR の Sustain を 0%、I/O の Note Pitch を +12 st にする。Test A3 で音量を保ったまま音程が上下する。MIDI Gate を ADSR から外すと Release を経て変調が止まる。
+部品と配線はプロジェクトに保存する。旧固定枠のパッチは自動変換されない。外部スライダーは Output と Theme のみ。[次の部品](ROADMAP.md)
 
 ## デモを聴く
 

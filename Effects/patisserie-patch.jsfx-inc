@@ -1,88 +1,122 @@
-// Oscillator IDs are zero based. Source selectors store 0 (off) or ID + 1.
+// Persistent model. IDs 1..12 are stable across edits. 13 Mixer, 14 Gate,
+// 15 Output. Header: version, output source, display IDs[12]. Each record:
+// kind, input 1, input 2, send, level, shape/A, tune/D, clock/S, Hz/R,
+// beats, pitch depth, envelope depth. Unused display entries are zero.
 @init
-function osc_id(i) (i<2 ? 1+5*i : 34+7*(i-2););
-function osc_mode(i) (i<2 ? 12+3*i : osc_id(i)+3;);
-function osc_mix(i) (i<2 ? 9+i : osc_id(i)+6;);
-function osc_source(i) (i ? 30+i : 18;);
-function osc_depth(i) (i ? 47+i : 19;);
-function osc_present(i) (slider(osc_id(i))>0;);
-function pastry_init_patch() (
-  node_gate=1; node_env=2; node_osc=3;
-  node_mix=7; node_vca=8; node_out=9;
-  in_gate=1; in_fm=2; in_mix=6; in_env=10;
-  in_signal=14; in_cv=15; in_out=16;
-  patch_store=pf_reserve(pf_patch_size(9,16));
-  patch_key=-1;
+function pastry_size() (158;);
+function pastry_row(base,id) (base+14+12*(id-1););
+function pastry_empty(base) (
+  memset(base,0,pastry_size()); base[0]=1; base[1]=13;
 );
-// Follow the proposed source upstream. Do not replace a working patch with a cycle.
-function pastry_cycle(dst,src) local(i) (
-  i=0;
-  while(src>=0 && src!=dst && i<bank.n) (src=slider(osc_source(src))-1; i+=1;);
-  src>=0;
+function pastry_kind(base,id) (
+  id>=1 && id<=12 ? (pastry_row(base,id))[0] : id==13 ? 4 : id==14 ? 5 : id==15 ? 6 : 0;
 );
-function pastry_compile() local(ok,i,src) (
-  patch.pf_patch_init(patch_store,9,16);
-  patch.pf_patch_node(node_gate,4);
-  patch.pf_patch_node(node_env,slider28 ? 2 : 0);
-  patch.pf_patch_node(node_mix,1);
-  patch.pf_patch_node(node_vca,slider29 ? 1 : 0);
-  patch.pf_patch_port(in_gate,node_env,4);
-  patch.pf_patch_port(in_signal,node_vca,1);
-  patch.pf_patch_port(in_cv,node_vca,6);
-  patch.pf_patch_port(in_out,node_out,1);
-  i=0; loop(bank.n,
-    patch.pf_patch_node(node_osc+i,osc_present(i) ? 3 : 0);
-    patch.pf_patch_port(in_fm+i,node_osc+i,2);
-    patch.pf_patch_port(in_env+i,node_osc+i,2);
-    patch.pf_patch_port(in_mix+i,node_mix,1);
-    i+=1;
-  );
-  ok=1;
-  slider28 && slider24 ? ok*=patch.pf_patch_link(node_gate,in_gate);
-  i=0; loop(bank.n,
-    osc_present(i) ? (
-      slider28 ? ok*=patch.pf_patch_link(node_env,in_env+i);
-      src=slider(osc_source(i))-1;
-      src>=0 && osc_present(src) ? ok*=patch.pf_patch_link(node_osc+src,in_fm+i);
-      slider(osc_id(i))==2 ? ok*=patch.pf_patch_link(node_osc+i,in_mix+i);
+function pastry_cap(k) (k==1 ? 3 : k==2 ? 2 : k==3 || k==4 ? 1 : k==5 ? 4 : 0;);
+function pastry_accept(k,p) (
+  k==1 ? 2 : k==2 && p==1 ? 4 : k==3 ? (p==1 ? 1 : 6) : k==6 && p==1 ? 1 : 0;
+);
+function pastry_valid(base) local(i,r,k,id,seen,used,ok,p,v) (
+  ok=base[0]==1 && base[1]>=0 && base[1]<=13 && floor(base[1])==base[1];
+  i=1; seen=used=0;
+  loop(12,
+    id=base[i+1];
+    id ? (
+      id==floor(id) && id>=1 && id<=12 && !(seen & (1<<id)) && (i==1 || base[i]) ?
+        seen|=1<<id : ok=0;
     );
+    r=pastry_row(base,i); k=r[0];
+    k ? (
+      used|=1<<i;
+      ok &= k==floor(k) && k>=1 && k<=3 && (r[3]==0 || r[3]==1) && r[4]>=0 && r[4]<=100;
+      p=1; loop(2,
+        v=r[p]; ok &= v==floor(v) && v>=0 && v<=14;
+        p+=1;
+      );
+      k==1 ? (
+        ok &= r[5]>=0 && r[5]<=3 && floor(r[5])==r[5] && abs(r[6])<=24 &&
+          r[7]>=0 && r[7]<=2 && floor(r[7])==r[7] && r[8]>=0.00999 && r[8]<=20000 &&
+          r[9]>=0.125 && r[9]<=8 && r[10]>=0 && r[10]<=24 && abs(r[11])<=24;
+      ) : k==2 ? (
+        ok &= r[5]>=1 && r[5]<=2000 && r[6]>=1 && r[6]<=3000 &&
+          r[7]>=0 && r[7]<=100 && r[8]>=1 && r[8]<=4000;
+      );
+    ) : (r[1] || r[2] || r[3]) ? ok=0;
     i+=1;
   );
-  slider29 && slider11 ? ok*=patch.pf_patch_link(node_mix,in_signal);
-  slider29 && slider25 && (slider25==1 || slider28) ? ok*=patch.pf_patch_link(slider25==1 ? node_gate : node_env,in_cv);
-  slider26 ? ok*=patch.pf_patch_link(slider29 ? node_vca : node_mix,in_out);
-  ok && patch.pf_patch_compile();
+  ok && used==seen;
 );
-function pastry_plan() local(key,cv,i,q,src,id,mode) (
-  key=slider11+2*slider24+4*slider25+12*slider26+24*slider28+48*slider29;
-  i=0; loop(bank.n,
-    key=key*15+slider(osc_id(i))*5+slider(osc_source(i)); i+=1;
+// Shared compiler for the audio snapshot and the GUI's candidate graph.
+// 24 input ports, 12 mixer sends, 1 output. No DSP or GUI state in the model.
+function pastry_compile(base) local(i,k,r,p,ok) (
+  this.pf_patch_init(this.store,15,37);
+  i=1; loop(15,
+    this.pf_patch_node(i,pastry_cap(pastry_kind(base,i))); i+=1;
   );
-  patch_key!=key ? (
-    patch_key=key;
-    patch_ok=pastry_compile();
-    env_gate=patch_ok && patch.pf_patch_source(in_gate);
-    direct=patch_ok && patch.pf_patch_source(in_out)==node_mix;
-    audio_target=direct || (patch_ok && patch.pf_patch_source(in_signal) && patch.pf_patch_source(in_out)==node_vca);
-    cv=patch.pf_patch_source(in_cv);
-    env_target=patch_ok && cv==node_env;
-    gate_target=direct || (patch_ok && cv==node_gate);
-    env_pitch=i=0;
-    loop(bank.n,
-      env_pitch|=patch_ok && patch.pf_patch_source(in_env+i);
-      src=patch_ok ? patch.pf_patch_source(in_fm+i) : 0;
-      pf_bank_route(bank.pf_bank_slot(i),src ? bank.pf_bank_slot(src-node_osc) : 0,patch.rank[node_osc+i]);
+  i=1; ok=1; loop(12,
+    r=pastry_row(base,i); k=r[0];
+    p=1; loop(2,
+      this.pf_patch_port(2*i-2+p,i,pastry_accept(k,p));
+      r[p] ? ok*=this.pf_patch_link(r[p],2*i-2+p);
+      p+=1;
+    );
+    this.pf_patch_port(24+i,13,1);
+    r[3] ? ok*=this.pf_patch_link(i,24+i);
+    i+=1;
+  );
+  this.pf_patch_port(37,15,1);
+  base[1] ? ok*=this.pf_patch_link(base[1],37);
+  ok && this.pf_patch_compile();
+);
+function pastry_wire(base,dst,p,src) local(r) (
+  dst==15 ? base[1]=src :
+  dst==13 ? (r=pastry_row(base,p); r[3]=src!=0;) :
+  (r=pastry_row(base,dst); r[p]=src;);
+);
+function pastry_try(dst,p,src,apply) local(ok) (
+  memcpy(candidate,model,pastry_size());
+  pastry_wire(candidate,dst,p,src);
+  ok=trial.pastry_compile(candidate);
+  ok && apply ? (pastry_wire(model,dst,p,src); sliderchange(-1););
+  ok;
+);
+function pastry_count(base) local(n) (
+  n=0; while(n<12 && base[2+n]) (n+=1;); n;
+);
+function pastry_add(k) local(i,n,r) (
+  n=pastry_count(model);
+  n<12 && k>=1 && k<=3 ? (
+    i=1; while(i<=12 && pastry_kind(model,i)) (i+=1;);
+    i<=12 ? (
+      r=pastry_row(model,i); memset(r,0,12);
+      r[4]=k==3 ? 100 : 75;
+      k==1 ? (r[8]=5; r[9]=1; r[10]=0.5;) :
+      k==2 ? (r[1]=14; r[5]=4; r[6]=120; r[7]=100; r[8]=85;) :
+        r[2]=14;
+      r[0]=k; model[2+n]=i;
+      edits[i]+=1;
+      sliderchange(-1); i;
+    ) : 0;
+  ) : 0;
+);
+function pastry_remove(pos) local(i,r,id) (
+  id=model[2+pos];
+  id ? (
+    memset(pastry_row(model,id),0,12);
+    model[1]==id ? model[1]=0;
+    i=1; loop(12,
+      r=pastry_row(model,i);
+      r[1]==id ? r[1]=0;
+      r[2]==id ? r[2]=0;
       i+=1;
     );
-    bank.pf_bank_sort();
+    i=pos; loop(11-pos,model[2+i]=model[3+i]; i+=1;);
+    model[13]=0; edits[id]+=1;
+    sliderchange(-1);
   );
-  audible=i=0;
-  loop(bank.n,
-    q=bank.pf_bank_slot(i); id=osc_id(i); mode=osc_mode(i);
-    pf_bank_set(q,patch_ok && patch.pf_patch_source(in_mix+i),slider(id+1),slider(id+2),
-      slider(osc_mix(i)),pf_bank_rate(slider(mode),slider(mode+1),slider(mode+2)));
-    pf_bank_depth(q,slider(osc_depth(i)));
-    audible|=pf_bank_audible(q);
-    i+=1;
+);
+function pastry_move(pos,delta) local(j,tmp) (
+  j=pos+delta;
+  j>=0 && j<12 && model[2+j] ? (
+    tmp=model[2+j]; model[2+j]=model[2+pos]; model[2+pos]=tmp; sliderchange(-1);
   );
 );
