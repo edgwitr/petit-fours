@@ -236,8 +236,14 @@ slider28 と 29 は ADSR と VCA の有無。VCA を外すと Output の接続�
 各ボイスの 8〜10 に pf_adsr_gate の段階、値、トリガー ID を保持し、14 に平滑化した Gate を置く。pf_vca は音声と非負の CV を掛ける。Test A3 は専用ボイスで 450 ms のゲートを作り、MIDI と同じ処理を通る。
 
 リポジトリ直下で `python3 tests/patisserie_gui.py` を実行し、表示された一時 RPP を REAPER で開く。
-テスト用 JSFX がパネルへの入力を模擬し、内部で出力を検査する。正常なら QA 83/83 で Fail の後は空欄。
+テスト用 JSFX がパネルへの入力を模擬し、内部で出力を検査する。正常なら QA 92/92 で Fail の後は空欄。
 タブを閉じて `python3 tests/patisserie_gui.py --clean` でテスト用 JSFX を削除する。
+
+### ボードの表示順
+
+4 枠の内容は Oscillator A、Oscillator B、ADSR、VCA の ID を並べた順列。空き枠にも未使用の ID があり、追加時は選んだ部品の ID と交換する。先頭から順に残り 4、3、2 個の候補から選ぶ位置を記録し、24 通りを slider30 の 0〜23 に格納する。0 は A、B、ADSR、VCA の順。
+
+Move が変更するのは slider30 だけ。表示位置は DSP のスロットや配線表のキーに含めない。出力と変調量は共通操作として固定し、Mixer の入力ゲインは各発振器に表示する。
 
 ### 配線表と実行順
 
