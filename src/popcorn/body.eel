@@ -1,0 +1,61 @@
+@init
+size = min(4000000,ceil(8*srate)+2);
+memset(0,0,2*size);
+echo.age = echo.pos = echo.a = echo.b = echo.fade = 0;
+echo.lp_l = echo.lp_r = 0;
+slew = pf_slew(0.01);
+step = 1/(0.025*srate);
+ext_tail_size = -1;
+
+@block
+// Read GUI and host changes on the audio thread, once per block.
+beats = pf_echo_beats(slider1);
+fb_to = slider2*0.01;
+tone_to = pf_lowpass(slider3);
+ping_to = slider4*0.01;
+mix_to = slider5*0.01;
+echo.a == 0 ? (
+  fb = fb_to; tone = tone_to; ping = ping_to; wet = mix_to;
+);
+
+echo.pf_echo_time(size,beats,tempo);
+
+@sample
+fb += slew*(fb_to-fb);
+tone += slew*(tone_to-tone);
+ping += slew*(ping_to-ping);
+wet += slew*(mix_to-wet);
+echo.pf_echo(0,size,step,fb,tone,ping,wet,spl0,spl1);
+spl0=echo.left; spl1=echo.right;
+
+@gfx 540 338
+ui_begin(540,338,"POPCORN","PING-PONG DELAY",0.58,0.83,1,0.09412,0.3451,0.51765,6);
+ui_bank();
+{{bank}}
+ui_factory(540);
+
+ui_panel(14,49,512,101);
+ui_caption(26,68,"ECHOES");
+sprintf(#ui_time,"%.1f ms",1000*echo.b/srate);
+ui_ink(); ui_text(72,101,#ui_time,1,1);
+sprintf(#ui_bpm,"%.1f BPM",tempo); ui_text(72,125,#ui_bpm,3,1);
+ui_color(); ui_text(140,78,"L",3,1);
+ui_orange(); ui_text(140,120,"R",3,1);
+ui_l=1; ui_rpt=1-ping; ui_i=0;
+loop(8,
+  ui_color(); gfx_circle((174+45*ui_i)*ui_s,78*ui_s,15*sqrt(ui_l)*ui_s,1,1);
+  ui_orange(); gfx_circle((174+45*ui_i)*ui_s,120*ui_s,15*sqrt(ui_rpt)*ui_s,1,1);
+  ui_swap=ping*(ui_rpt-ui_l);
+  ui_l=fb*(ui_l+ui_swap); ui_rpt=fb*(ui_rpt-ui_swap);
+  ui_i+=1;
+);
+ui_choice(1,0,{{default:1}},15,160,85,{{label:1:0}});
+ui_choice(1,1,{{default:1}},100,160,85,{{label:1:1}});
+ui_choice(1,2,{{default:1}},185,160,85,{{label:1:2}});
+ui_choice(1,3,{{default:1}},270,160,85,{{label:1:3}});
+ui_choice(1,4,{{default:1}},355,160,85,{{label:1:4}});
+ui_choice(1,5,{{default:1}},440,160,85,{{label:1:5}});
+ui_knob(2,78,250,"Feedback","%.0f %%",{{range:2}},0);
+ui_knob(3,206,250,"Tone","%.0f Hz",{{range:3}},1);
+ui_knob(4,334,250,"Ping-pong","%.0f %%",{{range:4}},0);
+ui_knob(5,462,250,"Mix","%.0f %%",{{range:5}},0);

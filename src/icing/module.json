@@ -1,0 +1,15 @@
+{
+  "name": "Icing",
+  "studio": [28, "=", "source", "Draw LFO"],
+  "inputs": {},
+  "outputs": {"Out": 2},
+  "tags": "modulation",
+  "in_pin": ["A Left", "A Right"],
+  "out_pin": ["A Left", "A Right"],
+  "imports": ["math", "lfo", "pattern", "preset", "panel", "pattern-panel", "pattern-source"],
+  "sliders": [
+    ["Cycle", 2, 0.25, 16, 0.25],
+    ["Theme"],
+    ["Out (%)", 0, 0, 100, 0.01]
+  ]
+}

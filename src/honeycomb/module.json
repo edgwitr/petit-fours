@@ -1,0 +1,33 @@
+{
+  "name": "Honeycomb",
+  "studio": [43, "&", "fx", "Comb"],
+  "inputs": {"frequency": 0, "feedback": 1, "mix": 2},
+  "outputs": {},
+  "tags": "stereo comb",
+  "in_pin": ["Left", "Right"],
+  "out_pin": ["Left", "Right"],
+  "imports": ["math", "lfo", "delay", "saturation", "motion", "preset", "panel", "motion-panel"],
+  "sliders": [
+    ["Frequency (Hz)", 220, 40, 2000, 1, "log"],
+    ["Feedback (%)", 55, -95, 95, 1],
+    ["Mix (%)", 40, 0, 100, 1],
+    ["Theme"]
+  ],
+  "clear": 10,
+  "presets": [
+    ["Init"],
+    ["Amber Strings", 110, 86, 42],
+    ["Glass Teeth", 740, -78, 48],
+    ["Hollow Key", 330, 68, 57]
+  ],
+  "family": "motion",
+  "tail": "-1",
+  "panel": ["\"COMB\"", "1", "0.84", "0.44", "0.54", "0.33", "0.05"],
+  "plot": "ui_motion(21,0,slider1,slider2*0.01,0);",
+  "knobs": [
+    ["102", "Frequency", "%.0f Hz", "1"],
+    ["265", "Feedback", "%.0f %%", "0"],
+    ["428", "Mix", "%.0f %%", "0"]
+  ],
+  "call": "pf_motion(21,0,16,size,spl0,spl1,v1,v2,0)"
+}

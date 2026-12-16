@@ -1,0 +1,14 @@
+{
+  "name": "Meringue",
+  "studio": [75, "U", "meter", "LUFS + true peak"],
+  "inputs": {"target": 0},
+  "outputs": {},
+  "tags": "meter stereo loudness peak",
+  "in_pin": ["Left", "Right"],
+  "out_pin": ["Left", "Right"],
+  "imports": ["math", "filter", "delay", "loudness", "panel", "meter-panel"],
+  "sliders": [
+    ["Target (LUFS)", -14, -30, -8, 1],
+    ["Theme"]
+  ]
+}

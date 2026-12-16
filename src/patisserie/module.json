@@ -1,0 +1,15 @@
+{
+  "name": "Patisserie",
+  "studio": [3, "J", "instrument", "Modular synth"],
+  "inputs": {},
+  "outputs": {},
+  "tags": "instrument modular synth",
+  "in_pin": ["none"],
+  "out_pin": ["Left", "Right"],
+  "imports": ["math", "trigger", "pitch", "filter", "mod", "pattern", "lfo", "osc", "generator", "wavetable", "env", "voice", "midi", "patch", "preset", "panel", "pitch-panel", "pulse-panel", "pattern-panel", "patisserie-catalog", "patisserie-patch"],
+  "sliders": [
+    ["Plate (dB)", -18, -60, -9, 0.1],
+    ["Theme"],
+    ["Voice mode", 0, 0, 1, 1, ["MIDI", "Auto"]]
+  ]
+}

@@ -1,11 +1,11 @@
-"""Recipe: register product definitions and legacy standalone headers before hosts."""
+"""Recipe: register standalone products before hosts."""
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Optional
-import re
+from typing import Optional, Union
 import sys
 
 sys.dont_write_bytecode = True
+from standalone import Standalone, sources
 from fx import rack_rows, products
 from product import Dial, Choice, Product
 
@@ -16,20 +16,12 @@ root = Path(__file__).resolve().parents[1] / "Effects"
 log_dials={('Ripple',1),('Press',3),('Press',4),('Twist',1)}
 extras={'rate':Dial('Rate',1,0.05,20,0.01,'Hz',True),
         'mix':Dial('Mix',100,0,100,1,'%')}
-slider=re.compile(r'^slider(\d+):([-\d.]+)<([-\d.]+),([-\d.]+),([\d.]+)(:log)?>-([^()\n]+?)(?: \(([^)]+)\))?$',re.M)
 
 def read_dials(name):
-    if recipes[name].product:
-        return {i:replace(d,log=True) if (name,i) in log_dials else d
-                for i,d in enumerate(recipes[name].product.dials,1)}
-    text=recipes[name].text
-    result={}
-    for idx,default,lo,hi,step,log,label,unit in slider.findall(text):
-        idx=int(idx)
-        label={'Stereo phase':'Phase'}.get(label,label)
-        unit=unit or {'Ratio':': 1','Gain':'%','Bits':'bits'}.get(label,'')
-        result[idx]=Dial(label,*map(float,(default,lo,hi,step)),unit,bool(log) or (name,idx) in log_dials)
-    return result
+    p = recipes[name].product
+    dials = p.dials() if isinstance(p,Standalone) else dict(enumerate(p.dials,1))
+    return {i:replace(d,log=True) if (name,i) in log_dials else d for i,d in dials.items()}
+
 
 AUDIO, CV, GATE = 1, 2, 4
 
@@ -55,15 +47,10 @@ class Module:
 
 def read_choice(name, index):
     product = recipes[name].product
-    if product:
-        assert index == product.count and product.choices, name
-        return Choice(product.choices)
-    text = recipes[name].text
-    spec = re.search(f'^slider{index}' + r':(\d+)<0,(\d+),1[{]([^}]+)[}]>', text, re.M)
-    assert spec, (name, index)
-    labels = tuple(spec[3].split(','))
-    assert len(labels) == int(spec[2])+1 and int(spec[1]) < len(labels)
-    return Choice(labels, int(spec[1]))
+    if isinstance(product,Standalone):
+        return product.choice(index)
+    assert index == product.count and product.choices, name
+    return Choice(product.choices)
 
 
 @dataclass(frozen=True)
@@ -101,93 +88,39 @@ class Recipe:
     controls: Optional[int]
     inputs: dict
     outputs: dict
-    text: str
-    product: Optional[Product] = None
+    product: Union[Product, Standalone]
     rack: Optional[Rack] = None
     generator: Optional[Generator] = None
     pastry_id: int = 0
     pastry: Optional[Module] = None
 
 
-def definition(path):
-    text = path.read_text()
-    lines = text.splitlines()
-    name = lines[0].split(" - ")[1]
-    spec, caption = lines[1].split(" | ")
-    _, marker, order, key, role, *ports = spec.split()
-    assert marker == "Studio" and name.lower() == path.stem, path
-    assert role in ("instrument", "layer", "source", "fx", "bus", "sample", "rack", "meter")
-    assert len(key) == 1 and '"' not in key + caption
-    sliders = {}
-    for line in lines:
-        m = re.match(r"slider(\d+):.*>-(\w+)", line)
-        if m:
-            sliders.setdefault(m[2].lower(), []).append(int(m[1])-1)
-    links = {}
-    for prefix, field in (("", "input"), ("+", "out")):
-        pairs = {}
-        for port in ports:
-            if port.startswith("+") != bool(prefix):
-                continue
-            label = port.lstrip("+")
-            indices = sliders[label.lower()]
-            # A repeated label can be disambiguated by its complete slider name.
-            if len(indices) > 1:
-                indices = [i for i in indices if any(
-                    line.startswith(f"slider{i+1}:") and line.lower().endswith(">-"+label.lower())
-                    for line in lines)]
-            assert len(indices) == 1, (path, port)
-            assert label not in pairs, (path, label)
-            pairs[label] = indices[0]
-        links[field] = pairs
-    controls = sliders["theme"][0] if role not in ("instrument", "rack") else None
-    return Recipe(int(order), name, caption, key, role, controls, links["input"], links["out"], text)
-
-
-def discover(directory):
+def discover():
     result = {}
     orders, keys = set(), set()
-    generated = {p.name.lower():p for p in products}
-    assert len(generated) == len(products)
-    paths = {p.stem:p for p in directory.glob("*.jsfx") if not p.name.endswith("-check.jsfx")}
-    for stem in sorted(paths.keys() | generated.keys()):
-        product = generated.get(stem)
-        if product:
-            item = Recipe(product.order, product.name, product.caption, product.key, 'fx',
-                          product.count, product.ports, {}, '', product=product)
+    for p in sorted([*products,*sources.values()],key=lambda p:p.name.lower()):
+        if isinstance(p,Standalone):
+            order,key,role,caption = p.studio
+            item = Recipe(order,p.name,caption,key,role,p.controls,p.inputs,p.outputs,p)
         else:
-            item = definition(paths[stem])
-        path = stem+'.jsfx'
-        assert item.name not in result and item.order not in orders, path
-        assert item.shortcut not in keys, (path, item.shortcut)
+            item = Recipe(p.order,p.name,p.caption,p.key,'fx',p.count,p.ports,{},p)
+        assert item.role in ('instrument','layer','source','fx','bus','sample','rack','meter')
+        assert len(item.shortcut)==1 and '"' not in item.shortcut+item.caption
+        assert item.name not in result and item.order not in orders, item.name
+        assert item.shortcut not in keys, (item.name,item.shortcut)
         orders.add(item.order)
         keys.add(item.shortcut)
         result[item.name] = item
     return result
 
 
-recipes = discover(root)
+recipes = discover()
 
 
 def bind_rack(item, rack):
-    """Read fixed latency and opt-in private slot initialization from the standalone."""
-    if item.product:
-        p = item.product
-        assert p.sidechain == bool(rack.key) and bool(p.clear) == rack.shared_state, item.name
-        return replace(rack, clear=p.clear, latency=p.latency)
-    source = re.sub(r'//[^\n]*|/\*.*?\*/', '', item.text, flags=re.S)
-    init = source.split('@init', 1)[1].split('@', 1)[0]
-    delays = re.findall(r'\bpdc_delay\s*=\s*([^;]+);', source)
-    assert len(delays) <= 1, item.name
-    latency = int(delays[0]) if delays else 0
-    clear = 0
-    if rack.shared_state:
-        resets = re.findall(r'memset\(0,\s*0,\s*(\d+)\);', init)
-        assert len(resets) == 1, f'{item.name}: ambiguous standalone state'
-        clear = int(resets[0])
-        assert clear > 0, item.name
-    assert ('in_pin:Key L' in source) == ('in_pin:Key R' in source) == bool(rack.key), item.name
-    return replace(rack, clear=clear, latency=latency)
+    p = item.product
+    assert p.sidechain == bool(rack.key) and bool(p.clear) == rack.shared_state, item.name
+    return replace(rack, clear=p.clear, latency=p.latency)
 
 
 def register(name, *, rack=None, generator=None, pastry_id=0, pastry=None):

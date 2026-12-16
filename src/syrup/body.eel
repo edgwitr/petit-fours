@@ -1,0 +1,21 @@
+@init
+value=0;
+@block
+up=pf_slew(slider1*0.001); down=pf_slew(slider2*0.001);
+gain=pf_gain(slider3);
+remaining=samplesblock;
+@sample
+value=pf_follow(value,min(1,pf_peak(spl0,spl1)*gain),up,down);
+remaining-=1;
+!remaining ? (slider5=100*value; sliderchange(16););
+
+@gfx 520 236
+ui_begin(520,236,"SYRUP","FOLLOWER",0.96,0.70,0.53,0.56,0.23,0.09,4);
+ui_bank();
+{{presets}}
+ui_factory(520);
+ui_panel(14,50,492,122);
+ui_knob(1,96,110,"Attack","%.0f ms",{{range:1}},1);
+ui_knob(2,260,110,"Release","%.0f ms",{{range:2}},1);
+ui_knob(3,424,110,"Boost","%.1f dB",{{range:3}},0);
+ui_dim(); ui_box(18,180,484,5); ui_color(); ui_box(18,180,484*value,5);

@@ -13,6 +13,7 @@ in_pin:A Left
 in_pin:A Right
 out_pin:A Left
 out_pin:A Right
+
 @init
 value=0;
 @block

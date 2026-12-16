@@ -1,0 +1,20 @@
+{
+  "name": "Batter",
+  "studio": [23, "e", "bus", "Mixer"],
+  "inputs": {"a": 0, "b": 1},
+  "outputs": {},
+  "tags": "routing",
+  "in_pin": ["A Left", "A Right", "B Left", "B Right"],
+  "out_pin": ["A Left", "A Right", "B Left", "B Right"],
+  "imports": ["math", "preset", "panel"],
+  "sliders": [
+    ["A", 50, 0, 100, 0.1],
+    ["B", 50, 0, 100, 0.1],
+    ["Theme"]
+  ],
+  "presets": [
+    ["Init"],
+    ["Dry", 100, 0],
+    ["Parallel", 80, 20]
+  ]
+}

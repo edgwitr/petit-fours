@@ -17,6 +17,7 @@ in_pin:A Left
 in_pin:A Right
 out_pin:A Left
 out_pin:A Right
+
 @init
 pf_midi_init(8,16,0);
 ext_tail_size=-1;

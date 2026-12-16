@@ -10,6 +10,7 @@ import tempfile
 root = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(root/'tools'))
+from standalone import sources
 from fx import products, mapped, processors
 from product import sift, panels, render_panel
 
@@ -39,16 +40,17 @@ for change in (dict(inputs=(1,1)), dict(presets=(('Invalid',0,15,100,0),)),
 
 with tempfile.TemporaryDirectory() as tmp:
     work = Path(tmp)
-    filenames = {p.name.lower()+'.jsfx' for p in products}
+    filenames = {p.name.lower()+'.jsfx' for p in [*products,*sources.values()]}
+    assert filenames == {p.name for p in fx.glob("*.jsfx") if not p.name.endswith("-check.jsfx")}
     for name in ('tools', 'src', 'Effects'):
         shutil.copytree(root/name, work/name, ignore=shutil.ignore_patterns(*filenames, '*-check.jsfx'))
     (work/'Actions').mkdir()
     studio = Path('Actions/Petit Fours Studio.lua')
     shutil.copyfile(root/studio, work/studio)
     # Even without the distribution files, all downstream generators must work.
-    for tool in ('catalog','rack','patisserie','voice'):
+    for tool in ('catalog','rack','patisserie'):
         subprocess.run([sys.executable,'-B',f'tools/{tool}.py','--check'], cwd=work, check=True)
     subprocess.run([sys.executable,'-B','tools/build.py'],cwd=work,check=True)
     for name in filenames:
         assert (work/'Effects'/name).read_bytes() == (root/'Effects'/name).read_bytes(), name
-print(len(products), 'standalones rebuilt byte-for-byte from source')
+print(len(filenames), 'standalones rebuilt byte-for-byte from source')

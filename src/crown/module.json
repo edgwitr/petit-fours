@@ -1,0 +1,22 @@
+{
+  "name": "Crown",
+  "studio": [39, "#", "fx", "Peak Limiter"],
+  "inputs": {"input": 0, "ceiling": 1, "release": 2},
+  "outputs": {},
+  "tags": "dynamics stereo peak limiter",
+  "in_pin": ["Left", "Right"],
+  "out_pin": ["Left", "Right"],
+  "imports": ["math", "dynamics", "preset", "panel", "dynamics-panel"],
+  "sliders": [
+    ["Input (dB)", 0, -12, 24, 0.1],
+    ["Ceiling (dB)", -1, -24, 0, 0.1],
+    ["Release (ms)", 100, 5, 1000, 1, "log"],
+    ["Theme"]
+  ],
+  "presets": [
+    ["Init"],
+    ["Catch", 3, -1, 60],
+    ["Velvet Bus", 5, -2, 210],
+    ["Loud Bite", 9, -1, 38]
+  ]
+}

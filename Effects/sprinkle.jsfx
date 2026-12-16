@@ -14,6 +14,7 @@ in_pin:A Left
 in_pin:A Right
 out_pin:A Left
 out_pin:A Right
+
 @init
 phase=1;
 @block

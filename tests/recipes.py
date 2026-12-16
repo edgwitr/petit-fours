@@ -41,7 +41,8 @@ invalid(sift, pastry=replace(sift.pastry, inputs=(Port('Wrong', 8),)))
 invalid(sift, pastry=replace(sift.pastry, inputs=(Port('Wrong', AUDIO, 14),)))
 invalid(sift, pastry=replace(sift.pastry, inputs=sift.pastry.inputs*2))
 
-host = recipes['Charlotte'].text
+from voice import layout, outputs
+host = dict(outputs())['charlotte.jsfx']
 for empty, occupied in [(True, False), (False, True), (False, False)]:
     menu = '|'.join(('#' if (empty and g.cells) or (occupied and g == rack_input) else '') + g.label
                     for g in generators)
@@ -50,8 +51,9 @@ print('Recipe registration and generator menus OK')
 
 # Check that one change to a standalone reaches the plan and the sample loop.
 drive = recipes['Caramel']
-source = drive.text.replace('pdc_delay = 16;', 'pdc_delay = 8;').replace('0, 384);', '0, 320);')
-changed = bind_rack(replace(drive, text=source), drive.rack)
+source = replace(drive.product, latency=8, clear=320)
+assert 'pdc_delay = 8;' in source.render() and '0, 320);' in source.render()
+changed = bind_rack(replace(drive, product=source), drive.rack)
 assert (changed.latency, changed.clear) == (8, 320)
 
 
@@ -67,13 +69,12 @@ assert recipes['Twist'].rack.clear == 0
 assert recipes['Madeleine'].rack.clear == 64 and recipes['Ganache'].rack.clear == 512
 invalid(drive, rack=replace(changed, latency=17))
 invalid(drive, rack=replace(changed, clear=513))
-reject(bind_rack, replace(drive, text=source.replace('memset', 'missing')), changed)
+reject(bind_rack, replace(drive, product=replace(source, clear=0)), changed)
 reject(bind_rack, recipes['Press'], replace(recipes['Press'].rack, key=''))
 reject(compile_with, drive, replace(changed, processor='missing'))
 print('Rack dispatch, standalone reset sizes, sidechains and latency OK')
 
 from recipe import modules
-from voice import layout, outputs
 
 invalid(sift, pastry=replace(sift.pastry, state=-1))
 invalid(sift, generator=replace(sift.generator, state=1.5))

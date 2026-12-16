@@ -34,7 +34,7 @@
 
 ## 共通処理の追加と検証
 
-ID 1〜32 は製品定義または単体 JSFX の連続値スライダーからラックの名前、初期値、単位、範囲を取得する。[Recipe](../tools/recipe.py) の Rack は保存 ID とノブの配置を指定し、数字は単体のスライダー番号、None は空き枠を示す。Press の Mix は単体の 6 番をラックの 3 番に配置する。ラック専用の Rate と Mix、Turntable の Depth 初期値 60%、ラック側の対数カーブは別途指定する。単体ノブの範囲、刻み、リセット値も生成時に検査する。
+ID 1〜32 は製品定義の連続値スライダーからラックの名前、初期値、単位、範囲を取得する。[Recipe](../tools/recipe.py) の Rack は保存 ID とノブの配置を指定し、数字は単体のスライダー番号、None は空き枠を示す。Press の Mix は単体の 6 番をラックの 3 番に配置する。ラック専用の Rate と Mix、Turntable の Depth 初期値 60%、ラック側の対数カーブは別途指定する。単体ノブの範囲、刻み、リセット値も生成時に検査する。
 
 Sift と Coulis は製品定義から選択肢とボタンを生成する。Press、Popcorn、Caramel、Shell のモードは単体の選択肢と ui_choice の順番・初期値・表示名を照合する。ラック固有の Turntable の Free / Sync と Spatula のビットフラグは別に扱う。
 
@@ -188,7 +188,12 @@ OS のポインター座標や実際のポップアップは別途、通常版�
 
 [Product](../tools/product.py) に製品名、Studio の端子、パラメータ、プリセットを定義する。Sift、Coulis、Salt、Swirl、Bonbon、Ripple、Twist のパネルは共通の生成処理を使う。Ripple と Twist は [グラフの描画処理](../src/modulation.eel) も共有する。Sift の Cutoff はノブが対数、REAPER のオートメーションが線形。音声処理は [Sift](../src/sift/dsp.eel) と [Coulis](../src/coulis/dsp.eel)、周波数応答の描画は [plot.eel](../src/coulis/plot.eel) で編集する。
 
-ID 33〜50 の 18 製品も Product を通してヘッダー、ピン、プリセットを生成する。これら 25 製品は生成済みの JSFX を解析せず、同じ定義を各ホストが参照する。単体版だけの生成は `python3 tools/fx.py`。配布用の JSFX は生成後にコミットし、REAPER での実行には Python も src ディレクトリも不要。
+ID 33〜50 の 18 製品も Product を通してヘッダー、ピン、プリセットを生成する。残る 54 製品は [standalone.py](../tools/standalone.py) が src/製品名/module.json を読み込む。各ホストも同じ定義を参照する。全 79 製品を `python3 tools/build.py` で生成し、`python3 tools/build.py --check` で検証する。配布用の JSFX は生成後にコミットし、REAPER での実行には Python も src ディレクトリも不要。
+
+- [Press](../src/press/module.json) の studio は表示順、ショートカット、分類、説明。inputs と outputs の値は REAPER の 0 始まりのパラメータ番号。
+- sliders は表示名、初期値、下限、上限、刻みの順。末尾に log または選択肢を追加できる。Theme は共通定義。presets の Init は名前だけなら各初期値を使う。
+- 専用の処理と GUI は [body.eel](../src/press/body.eel) で編集する。`{{range:1}}` は slider1 の下限、上限、刻み、初期値に展開する。ID 19〜32 は family に応じてスムージングとパネルも生成する。
+- Charlotte と Patisserie は [voice.py](../tools/voice.py) が最後に発音部を組み込む。生成済みの .jsfx を直接編集すると再生成時に上書きされる。
 
 ID 33〜50 の音声処理は [fx.py](../tools/fx.py) の processors で製品名と関数名を対応させる。単体版とラックは同じ関数を呼び、引数は状態の先頭、左右の入力、各パラメータ、必要な場合のみ外部キーの順。製品ごとの処理を変えるときは time、space、cleanup、impulse の該当関数を編集する。ディレイの書き込み、保持と解除、3 帯域の合成、ドライとウェットの混合は個別の共通関数にまとめている。
 
@@ -227,8 +232,8 @@ ID 33〜50 の音声処理は [fx.py](../tools/fx.py) の processors で製品�
 Assort と Charlotte が読み込む assort.jsfx-inc は生成物。レーン処理は [assort.eel](../tools/assort.eel)、各 FX の呼び出しは [processors.eel](../tools/processors.eel) に置く。[生成処理](../tools/dispatch.py) は保存 ID 順に分岐を作り、同じ処理を使う連続 ID をまとめる。
 
 1. 単体版を検証後、Recipe の Rack に登録する。専用処理は製品名と同名の `// @processor` 節に書く。共用処理は `processor` を指定する。入力は x・y、出力は u・v。内部で Mix 済みなら w を 1 にする。
-2. スロットの交換時は共通の 20 セルを初期化する。別途 slot 先頭を単体版と同じ範囲だけ消去する場合は `shared_state=True` を指定する。製品定義の clear または手書きの @init にある定数長の memset から取得し、512 セル以内に制限する。インスタンス間でメモリを共有する設定ではない。
-3. 単体版の固定 pdc_delay から経路の補正とサイドチェインの読み出し位置を生成する。24 段直列の合計は 400 サンプル未満。外部キーは key、IR は ir で宣言する。
+2. スロットの交換時は共通の 20 セルを初期化する。別途 slot 先頭を単体版と同じ範囲だけ消去する場合は `shared_state=True` を指定する。製品定義の clear から取得し、512 セル以内に制限する。インスタンス間でメモリを共有する設定ではない。
+3. 製品定義の latency から経路の補正とサイドチェインの読み出し位置を生成する。24 段直列の合計は 400 サンプル未満。外部キーは key、IR は ir で宣言する。
 
 定義を変更したら `python3 tools/build.py` で
 `rack-catalog.jsfx-inc`、`filter-map.jsfx-inc`、`filter-panel.jsfx-inc` を再生成し、`python3 tests/package.py` で整合性を確認する。

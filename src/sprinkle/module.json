@@ -1,0 +1,22 @@
+{
+  "name": "Sprinkle",
+  "studio": [26, "z", "source", "Random / hold"],
+  "inputs": {"input": 1},
+  "outputs": {"Out": 4},
+  "tags": "modulation",
+  "in_pin": ["A Left", "A Right"],
+  "out_pin": ["A Left", "A Right"],
+  "imports": ["trigger", "math", "preset", "panel"],
+  "sliders": [
+    ["Rate", 2, 0.05, 16, 0.05],
+    ["Input", 50, 0, 100, 0.1],
+    ["Mode", 0, 0, 1, 1, ["Random", "Hold"]],
+    ["Theme"],
+    ["Out (%)", 0, 0, 100, 0.01]
+  ],
+  "presets": [
+    ["Init"],
+    ["Scatter", 6, 50, 0],
+    ["Sample", 3, 50, 1]
+  ]
+}

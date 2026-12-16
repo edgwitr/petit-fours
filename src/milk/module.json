@@ -1,0 +1,24 @@
+{
+  "name": "Milk",
+  "studio": [19, "v", "source", "LFO source"],
+  "inputs": {},
+  "outputs": {"Out": 5},
+  "tags": "modulation LFO",
+  "in_pin": ["Left", "Right"],
+  "out_pin": ["Left", "Right"],
+  "imports": ["lfo", "preset", "panel"],
+  "sliders": [
+    ["Rate (Hz)", 0.5, 0.05, 8, 0.01],
+    ["Cycle (beats)", 4, 0.25, 16, 0.25],
+    ["Clock", 0, 0, 1, 1, ["Free", "Sync"]],
+    ["Shape", 0, 0, 2, 1, ["Sine", "Triangle", "Square"]],
+    ["Theme"],
+    ["Out (%)", 50, 0, 100, 0.01]
+  ],
+  "presets": [
+    ["Init"],
+    ["Breath", 0.12, 8, 0, 0],
+    ["Tide", 0.5, 4, 1, 1],
+    ["Chop", 2, 0.5, 1, 2]
+  ]
+}

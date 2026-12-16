@@ -1,0 +1,31 @@
+{
+  "name": "Fondant",
+  "studio": [54, "}", "fx", "Mono bass"],
+  "inputs": {"split": 0, "amount": 1},
+  "outputs": {},
+  "tags": "stereo mono bass",
+  "in_pin": ["Left", "Right"],
+  "out_pin": ["Left", "Right"],
+  "imports": ["math", "dynamics", "filter", "delay", "bands", "preset", "panel"],
+  "sliders": [
+    ["Split (Hz)", 130, 30, 600, 1, "log"],
+    ["Amount (%)", 100, 0, 100, 1],
+    ["Theme"]
+  ],
+  "clear": 16,
+  "presets": [
+    ["Init"],
+    ["Sub Lock", 85, 100],
+    ["Club", 180, 100],
+    ["Soft Center", 280, 60]
+  ],
+  "family": "bands",
+  "tail": "",
+  "panel": ["\"MONO BASS\"", "0.62", "0.85", "1", "0.12", "0.35", "0.55"],
+  "plot": "ui_ink(); ui_text(265,72,\"Reduce low-frequency Side without changing Mid\",1,1);",
+  "knobs": [
+    ["140", "Split", "%.0f Hz", "1"],
+    ["390", "Amount", "%.0f %%", "0"]
+  ],
+  "call": "pf_bands(31,0,size,spl0,spl1,v1,v2,0,0,0)"
+}

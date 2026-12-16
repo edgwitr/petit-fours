@@ -1,0 +1,26 @@
+{
+  "name": "Shell",
+  "studio": [38, "@", "fx", "Gate / Expander"],
+  "inputs": {"threshold": 0, "range": 1, "attack": 3, "release": 5},
+  "outputs": {},
+  "tags": "dynamics stereo gate / expander",
+  "in_pin": ["Left", "Right"],
+  "out_pin": ["Left", "Right"],
+  "imports": ["math", "dynamics", "preset", "panel", "dynamics-panel"],
+  "sliders": [
+    ["Threshold (dB)", -42, -72, 0, 0.1],
+    ["Range (dB)", 60, 0, 90, 0.1],
+    ["Ratio", 2, 1, 10, 0.1],
+    ["Attack (ms)", 1, 0.1, 50, 0.1, "log"],
+    ["Hold (ms)", 40, 0, 300, 1],
+    ["Release (ms)", 120, 5, 1000, 1, "log"],
+    ["Mode", 0, 0, 1, 1, ["Gate", "Expand"]],
+    ["Theme"]
+  ],
+  "presets": [
+    ["Init"],
+    ["Tight Kit", -30, 80, 3, 0.2, 28, 54, 0],
+    ["Soft Room", -48, 18, 2, 3, 70, 240, 1],
+    ["Breath", -38, 12, 1.6, 2, 50, 160, 1]
+  ]
+}

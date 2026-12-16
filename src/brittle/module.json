@@ -1,0 +1,33 @@
+{
+  "name": "Brittle",
+  "studio": [52, "?", "fx", "Transient"],
+  "inputs": {"attack": 0, "sustain": 1, "mix": 2},
+  "outputs": {},
+  "tags": "stereo transient",
+  "in_pin": ["Left", "Right"],
+  "out_pin": ["Left", "Right"],
+  "imports": ["math", "dynamics", "filter", "delay", "bands", "preset", "panel"],
+  "sliders": [
+    ["Attack (dB)", 5, -12, 12, 0.1],
+    ["Sustain (dB)", 0, -12, 12, 0.1],
+    ["Mix (%)", 100, 0, 100, 1],
+    ["Theme"]
+  ],
+  "clear": 16,
+  "presets": [
+    ["Init"],
+    ["Snap", 8, -3, 85],
+    ["Round", -7, 1, 100],
+    ["Short Room", 3, -9, 90]
+  ],
+  "family": "bands",
+  "tail": "",
+  "panel": ["\"TRANSIENT\"", "0.62", "0.85", "1", "0.12", "0.35", "0.55"],
+  "plot": "ui_ink(); ui_text(265,72,\"Attack shapes the onset, Sustain the tail\",1,1);",
+  "knobs": [
+    ["98", "Attack", "%.1f dB", "0"],
+    ["265", "Sustain", "%.1f dB", "0"],
+    ["432", "Mix", "%.0f %%", "0"]
+  ],
+  "call": "pf_bands(29,0,size,spl0,spl1,v1,v2,v3,0,0)"
+}

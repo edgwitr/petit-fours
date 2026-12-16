@@ -1,0 +1,35 @@
+{
+  "name": "Flan",
+  "studio": [41, "%", "fx", "Flanger"],
+  "inputs": {"rate": 0, "depth": 1, "mix": 2, "feedback": 3},
+  "outputs": {},
+  "tags": "stereo flanger",
+  "in_pin": ["Left", "Right"],
+  "out_pin": ["Left", "Right"],
+  "imports": ["math", "lfo", "delay", "saturation", "motion", "preset", "panel", "motion-panel"],
+  "sliders": [
+    ["Rate (Hz)", 0.25, 0.02, 5, 0.01, "log"],
+    ["Depth (%)", 65, 0, 100, 1],
+    ["Mix (%)", 50, 0, 100, 1],
+    ["Feedback (%)", 30, -95, 95, 1],
+    ["Theme"]
+  ],
+  "clear": 10,
+  "presets": [
+    ["Init"],
+    ["Lemon Jet", 0.12, 90, 55, 72],
+    ["Hollow Sweep", 0.38, 72, 48, -68],
+    ["Quick Whip", 2.1, 32, 40, 24]
+  ],
+  "family": "motion",
+  "tail": "-1",
+  "panel": ["\"FLANGER\"", "1", "0.77", "0.4", "0.56", "0.29", "0.08"],
+  "plot": "ui_motion(19,0,slider1,slider2*0.01,slider4*0.01);",
+  "knobs": [
+    ["81", "Rate", "%.2f Hz", "1"],
+    ["204", "Depth", "%.0f %%", "0"],
+    ["326", "Mix", "%.0f %%", "0"],
+    ["449", "Feedback", "%.0f %%", "0"]
+  ],
+  "call": "pf_motion(19,0,16,size,spl0,spl1,v1,v2,v4)"
+}

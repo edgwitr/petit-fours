@@ -17,6 +17,7 @@ in_pin:A Left
 in_pin:A Right
 out_pin:A Left
 out_pin:A Right
+
 @init
 pf_capture_init();
 cap_attack=pf_env_attack(4); cap_release=pf_env_release(160);

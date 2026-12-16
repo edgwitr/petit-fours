@@ -1,0 +1,33 @@
+{
+  "name": "Jelly",
+  "studio": [42, "^", "fx", "Vibrato"],
+  "inputs": {"rate": 0, "depth": 1, "mix": 2},
+  "outputs": {},
+  "tags": "stereo vibrato",
+  "in_pin": ["Left", "Right"],
+  "out_pin": ["Left", "Right"],
+  "imports": ["math", "lfo", "delay", "saturation", "motion", "preset", "panel", "motion-panel"],
+  "sliders": [
+    ["Rate (Hz)", 5, 0.6, 12, 0.01, "log"],
+    ["Depth (ct)", 16, 0, 60, 1],
+    ["Mix (%)", 100, 0, 100, 1],
+    ["Theme"]
+  ],
+  "clear": 10,
+  "presets": [
+    ["Init"],
+    ["Silk Bow", 4.5, 9, 100],
+    ["Wiggle", 7.2, 32, 100],
+    ["Slow Bend", 1.2, 46, 100]
+  ],
+  "family": "motion",
+  "tail": "size",
+  "panel": ["\"VIBRATO\"", "1", "0.58", "0.78", "0.66", "0.13", "0.37"],
+  "plot": "ui_motion(20,0,slider1,slider2,0);",
+  "knobs": [
+    ["102", "Rate", "%.2f Hz", "1"],
+    ["265", "Depth", "%.0f ct", "0"],
+    ["428", "Mix", "%.0f %%", "0"]
+  ],
+  "call": "pf_motion(20,0,16,size,spl0,spl1,v1,v2,0)"
+}

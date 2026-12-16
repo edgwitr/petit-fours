@@ -1,5 +1,4 @@
 """Generate rack menus and parameter metadata. List position is the saved FX ID."""
-import re
 import sys
 from dataclasses import replace
 
@@ -9,19 +8,8 @@ from targets import targets, by_cell
 from recipe import root, recipes, racks, read_choice, read_dials, extras
 
 
-def check_knobs(name,sliders):
-    # The custom panels are hand positioned. Check each reset and range against
-    # the host slider, allowing a different drag curve from host automation.
-    text=recipes[name].text
-    pattern=r'ui_knob\((\d+),[^,]+,[^,]+,"[^"]+","[^"]+",([-\d.,]+)\)'
-    knobs={int(i):list(map(float,values.split(','))) for i,values in re.findall(pattern,text)}
-    for i,dial in sliders.items():
-        assert knobs.get(i,[])[:4]==[dial.lo,dial.hi,dial.step,dial.default],(name,i,'knob range/reset')
-
 def slots(name,order):
     sliders=read_dials(name)
-    if not recipes[name].product:
-        check_knobs(name,sliders)
     assert sorted(i for i in order if isinstance(i,int))==sorted(sliders),name
     for key in order:
         if key is None:
@@ -86,15 +74,9 @@ def modes(lines,effects):
         idx=recipes[name].rack.mode
         if not idx:
             continue
-        text=recipes[name].text
         mode=read_choice(name,idx)
         default=str(mode.default)
-        choices=list(mode.labels)
-        if recipes[name].product:
-            choices=recipes[name].product.buttons
-        else:
-            buttons=re.findall(rf'ui_choice\({idx},(\d+),(\d+),[^;]*?"([^"]+)"\)',text)
-            assert buttons==[(str(j),default,label) for j,label in enumerate(choices)],name
+        choices=getattr(recipes[name].product,'buttons',mode.labels)
         menus.append(f'  t=={t} ? "{"|".join(choices)}" :')
         defaults.append(f'  t=={t} ? {default} :')
         for j,label in enumerate(choices):

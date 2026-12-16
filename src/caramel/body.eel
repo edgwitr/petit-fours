@@ -1,0 +1,70 @@
+@init
+// 2x polyphase FIR. Two 16-sample delays at 2x = 16 host samples.
+pdc_delay = {{latency}};
+pdc_bot_ch = 0;
+pdc_top_ch = 2;
+memset(0, 0, {{clear}});
+pos = 0;
+first = 1;
+left.last = left.dc = right.last = right.dc = 0;
+slew = pf_slew(0.005);
+pole = 1-pf_lowpass(10);
+decay = exp(-1/(0.35*srate));
+peak = over = 0;
+
+@block
+// Read GUI and host changes on the audio thread, once per block.
+drive_to = pf_gain(slider1);
+warm_to = slider2 == 1;
+hard_to = slider2 == 2;
+mix_to = slider4 * 0.01;
+trim_to = pf_gain(slider5);
+makeup_to=pf_sat_makeup(drive_to,warm_to,hard_to,slider3*0.01);
+first ? (
+  drive = drive_to; warm = warm_to; hard = hard_to;
+  mix = mix_to; trim = trim_to; makeup = makeup_to;
+  first = 0;
+);
+
+@sample
+drive += (drive_to - drive) * slew;
+warm += (warm_to - warm) * slew;
+hard += (hard_to - hard) * slew;
+mix += (mix_to - mix) * slew;
+trim += (trim_to - trim) * slew;
+makeup += (makeup_to - makeup) * slew;
+pos = (pos - 1) & 31;
+spl0 = left.pf_sat_channel(spl0,0,pos,drive,warm,hard,pole,mix,makeup,trim);
+spl1 = right.pf_sat_channel(spl1,192,pos,drive,warm,hard,pole,mix,makeup,trim);
+level = pf_peak(spl0,spl1);
+peak = pf_peak_hold(peak,level,decay);
+over = level >= 1 ? srate : max(0, over - 1);
+
+@gfx 500 350
+ui_begin(500,350,"CARAMEL","WAVESHAPER",1,0.61,0.44,0.61176,0.21961,0.09412,6);
+ui_bank();
+{{bank}}
+ui_factory(500);
+
+ui_panel(14,49,472,113);
+ui_choice(2,0,{{default:2}},16,171,156,{{label:2:0}});
+ui_choice(2,1,{{default:2}},172,171,156,{{label:2:1}});
+ui_choice(2,2,{{default:2}},328,171,156,{{label:2:2}});
+ui_dim(); ui_line(28,105,310,105); ui_line(169,57,169,153);
+ui_line(28,153,310,57);
+ui_color(); ui_i=0;
+loop(283,
+  ui_in=ui_i/141-1;
+  ui_out=((1-mix_to)*ui_in+mix_to*makeup_to*pf_shape(ui_in*drive_to,warm_to,hard_to))*trim_to;
+  ui_py=105-48*min(1,max(-1,ui_out));
+  ui_i ? ui_line(27+ui_i,ui_last_y,28+ui_i,ui_py);
+  ui_last_y=ui_py; ui_i+=1;
+);
+ui_caption(348,78,"OUT  /  dBFS");
+over>0 ? ui_warning() : ui_ink();
+peak<0.00001 ? strcpy(#ui_db,"-inf") : sprintf(#ui_db,"%.1f",pf_db(peak));
+ui_text(389,117,#ui_db,2,1);
+ui_knob(1,70,262,"Drive","%.1f dB",{{range:1}},0);
+ui_knob(3,190,262,"Comp.","%.0f %%",{{range:3}},0);
+ui_knob(4,310,262,"Mix","%.0f %%",{{range:4}},0);
+ui_knob(5,430,262,"Output","%.1f dB",{{range:5}},0);

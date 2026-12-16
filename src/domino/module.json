@@ -1,0 +1,31 @@
+{
+  "name": "Domino",
+  "studio": [53, "{", "fx", "M/S matrix"],
+  "inputs": {"first": 0, "second": 1},
+  "outputs": {},
+  "tags": "stereo m/s matrix",
+  "in_pin": ["Left", "Right"],
+  "out_pin": ["Left", "Right"],
+  "imports": ["math", "dynamics", "filter", "delay", "bands", "preset", "panel"],
+  "sliders": [
+    ["First (dB)", 0, -12, 12, 0.1],
+    ["Second (dB)", 0, -12, 12, 0.1],
+    ["Theme"]
+  ],
+  "clear": 16,
+  "presets": [
+    ["Init"],
+    ["Mid Focus", 0, -10],
+    ["Side Lift", 0, 3],
+    ["Narrow", 0, -6]
+  ],
+  "family": "bands",
+  "tail": "",
+  "panel": ["\"M/S MATRIX\"", "0.62", "0.85", "1", "0.12", "0.35", "0.55"],
+  "plot": "ui_ink(); ui_text(265,72,\"L/R to M/S or M/S to L/R   •   trims after conversion\",1,1);",
+  "knobs": [
+    ["140", "First", "%.1f dB", "0"],
+    ["390", "Second", "%.1f dB", "0"]
+  ],
+  "call": "pf_bands(30,0,size,spl0,spl1,v1,v2,0,0,0)"
+}

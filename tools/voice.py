@@ -90,10 +90,10 @@ def menu(empty=False, occupied=False):
 
 
 def outputs(pastries=modules, layout_rows=generators):
-    charlotte = targets.headers(recipes['Charlotte'].text)
+    charlotte = targets.headers(recipes['Charlotte'].product.render())
     for key, value in (*targets.panels(), *targets.arcs(), *targets.defaults()):
         charlotte = region(charlotte, key, value)
-    voices = int(re.search(r'pf_midi_init\((\d+),', charlotte)[1])
+    voices = recipes['Charlotte'].product.voices
     pastry, stack = layout(pastries, layout_rows, voices)
     ids = {m.name:k for k,m in pastries.items()}
     conditions = {}
@@ -107,7 +107,7 @@ def outputs(pastries=modules, layout_rows=generators):
     tests.update(tonal='pastry_tonal(k)', clock=f'k=={ids["Whisk"]} || pastry_has_pattern(k)', Salt='')
     body = (tools/'pastry.eel').read_text().format(**ids, **pastry)
     body = insert(body, '      // @voices', cases(sections('voices.eel')['voice'], tests, ids, 6))
-    host = region(recipes['Patisserie'].text, 'voice', body)
+    host = region(recipes['Patisserie'].product.render(), 'voice', body)
     yield 'patisserie.jsfx', region(host, 'state', f"states=pf_reserve({pastry['stride']}*(voices+1));")
 
     ids = {r.name:r.generator.kind for r in recipes.values() if r.generator}
@@ -126,7 +126,7 @@ memset(lane_states,0,{total});''')
 if __name__ == '__main__':
     for name, code in list(outputs()):
         path = root/name
-        if code != path.read_text():
+        if not path.exists() or code != path.read_text():
             if '--check' in sys.argv:
                 sys.exit(f'Stale {name}. Run python3 tools/build.py')
             path.write_text(code)

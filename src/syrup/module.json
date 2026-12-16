@@ -1,0 +1,22 @@
+{
+  "name": "Syrup",
+  "studio": [31, "[", "source", "Follower"],
+  "inputs": {},
+  "outputs": {"Out": 4},
+  "tags": "modulation",
+  "in_pin": ["A Left", "A Right"],
+  "out_pin": ["A Left", "A Right"],
+  "imports": ["math", "preset", "panel"],
+  "sliders": [
+    ["Attack", 8, 1, 4000, 1, "log"],
+    ["Release", 180, 1, 4000, 1, "log"],
+    ["Boost", 6, 0, 36, 0.1],
+    ["Theme"],
+    ["Out (%)", 0, 0, 100, 0.01]
+  ],
+  "presets": [
+    ["Init"],
+    ["Snap", 1, 60, 12],
+    ["Silk", 100, 550, 9]
+  ]
+}

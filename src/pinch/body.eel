@@ -1,0 +1,23 @@
+@init
+gain = target = pf_gain(slider1);
+smooth = pf_slew(0.01);
+
+@block
+// Read GUI and host changes on the audio thread, once per block.
+target = pf_gain(slider1);
+
+@sample
+gain += (target - gain) * smooth;
+spl0 *= gain;
+spl1 *= gain;
+
+@gfx 440 210
+ui_begin(440,210,"PINCH","STEREO GAIN",1,0.89,0.69,0.44706,0.28235,0.13333,2);
+ui_bank();
+{{bank}}
+ui_factory(440);
+
+ui_panel(14,50,412,124);
+ui_knob(1,103,111,"Gain","%.1f dB",{{range:1}},0);
+ui_caption(225,85,"AMPLITUDE");
+ui_ink(); sprintf(#ui_ratio,"%.1f %%",100*pf_gain(slider1)); ui_text(282,121,#ui_ratio,2,1);

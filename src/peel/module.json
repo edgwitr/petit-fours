@@ -1,0 +1,27 @@
+{
+  "name": "Peel",
+  "studio": [32, "]", "source", "MIDI MSEG"],
+  "inputs": {},
+  "outputs": {"Out": 9},
+  "tags": "modulation",
+  "in_pin": ["A Left", "A Right"],
+  "out_pin": ["A Left", "A Right"],
+  "imports": ["math", "contour", "voice", "midi", "preset", "panel"],
+  "sliders": [
+    ["Rise", 120, 1, 4000, 1, "log"],
+    ["Fall", 260, 1, 4000, 1, "log"],
+    ["Lift", 300, 1, 4000, 1, "log"],
+    ["Tail", 400, 1, 4000, 1, "log"],
+    ["Point 0", 100, 0, 100, 1],
+    ["Point 1", 30, 0, 100, 1],
+    ["Point 2", 80, 0, 100, 1],
+    ["Point 3", 0, 0, 100, 1],
+    ["Theme"],
+    ["Out (%)", 0, 0, 100, 0.01]
+  ],
+  "presets": [
+    ["Init"],
+    ["Double", 50, 100, 100, 250, 100, 0, 100, 0],
+    ["Swell", 700, 500, 800, 900, 50, 35, 100, 0]
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Spatula",
+  "studio": [13, "-", "fx", "Stereo + meter"],
+  "inputs": {"gain": 0, "width": 1},
+  "outputs": {},
+  "tags": "utility stereo gain meter",
+  "in_pin": ["Left", "Right"],
+  "out_pin": ["Left", "Right"],
+  "imports": ["math", "stereo", "preset", "panel"],
+  "sliders": [
+    ["Gain (dB)", 0, -60, 12, 0.1],
+    ["Width (%)", 100, 0, 200, 1],
+    ["Monitor", 0, 0, 1, 1, ["Stereo", "Mono"]],
+    ["Left polarity", 0, 0, 1, 1, ["Normal", "Inverted"]],
+    ["Right polarity", 0, 0, 1, 1, ["Normal", "Inverted"]],
+    ["Channels", 0, 0, 1, 1, ["Normal", "Swapped"]],
+    ["Output", 0, 0, 1, 1, ["On", "Muted"]],
+    ["Theme"]
+  ],
+  "presets": [
+    ["Init"],
+    ["Mono Check", 0, 100, 1, 0, 0, 0, 0],
+    ["Side Check", -3, 100, 1, 0, 1, 0, 0],
+    ["Wide Glass", -2, 125, 0, 0, 0, 0, 0],
+    ["Narrow Bass", 0, 45, 0, 0, 0, 0, 0],
+    ["Swap LR", 0, 100, 0, 0, 0, 1, 0]
+  ]
+}

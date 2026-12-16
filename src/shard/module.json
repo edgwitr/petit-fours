@@ -1,0 +1,22 @@
+{
+  "name": "Shard",
+  "studio": [40, "$", "fx", "Clipper"],
+  "inputs": {"input": 0, "ceiling": 1, "softness": 2},
+  "outputs": {},
+  "tags": "dynamics stereo clipper",
+  "in_pin": ["Left", "Right"],
+  "out_pin": ["Left", "Right"],
+  "imports": ["math", "dynamics", "preset", "panel", "dynamics-panel"],
+  "sliders": [
+    ["Input (dB)", 0, -12, 24, 0.1],
+    ["Ceiling (dB)", -1, -24, 0, 0.1],
+    ["Softness (%)", 0, 0, 100, 1],
+    ["Theme"]
+  ],
+  "presets": [
+    ["Init"],
+    ["Sugar Glass", 6, -1, 0],
+    ["Round Edge", 4, -2, 60],
+    ["Crackle", 12, -3, 20]
+  ]
+}

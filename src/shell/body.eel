@@ -1,0 +1,25 @@
+@init
+memset(0,0,4); 0[2]=pf_gain(-slider2);
+@block
+attack=pf_slew(slider4/1000); hold=slider5*srate/1000; release=pf_slew(slider6/1000);
+@sample
+gain=pf_shell(0,pf_peak(spl0,spl1),slider1,slider2,slider3,attack,hold,release,slider7);
+gr=-pf_db(gain);
+spl0*=gain; spl1*=gain;
+
+@gfx 660 302
+ui_begin(660,302,"SHELL","GATE / EXPANDER",0.52,0.88,0.79,0.14,0.44,0.35,8);
+ui_bank();
+{{presets}}
+ui_factory(660);
+ui_reduction(660,gr);
+ui_panel(14,106,632,122);
+ui_knob(1,70,166,"Threshold","%.1f dB",{{range:1}},0);
+ui_knob(2,174,166,"Range","%.1f dB",{{range:2}},0);
+ui_knob(3,278,166,"Ratio","%.1f:1",{{range:3}},0);
+ui_knob(4,382,166,"Attack","%.1f ms",{{range:4}},1);
+ui_knob(5,486,166,"Hold","%.0f ms",{{range:5}},0);
+ui_knob(6,590,166,"Release","%.0f ms",{{range:6}},1);
+ui_choice(7,0,{{default:7}},14,236,150,{{label:7:0}});
+ui_choice(7,1,{{default:7}},164,236,150,{{label:7:1}});
+ui_dim(); ui_text(330,251,slider7 ? "Ratio controls downward expansion." : "Gate uses Range. Ratio applies to Expand.",1,0);

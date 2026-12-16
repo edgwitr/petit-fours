@@ -1,0 +1,33 @@
+{
+  "name": "Strudel",
+  "studio": [48, "_", "fx", "Crossover"],
+  "inputs": {"split": 0, "low": 1, "high": 2},
+  "outputs": {},
+  "tags": "stereo crossover",
+  "in_pin": ["Left", "Right"],
+  "out_pin": ["Left", "Right"],
+  "imports": ["math", "dynamics", "filter", "delay", "bands", "preset", "panel"],
+  "sliders": [
+    ["Split (Hz)", 220, 30, 18000, 1, "log"],
+    ["Low (%)", 100, 0, 200, 1],
+    ["High (%)", 100, 0, 200, 1],
+    ["Theme"]
+  ],
+  "clear": 16,
+  "presets": [
+    ["Init"],
+    ["Bass Only", 220, 100, 0],
+    ["Air Only", 5500, 0, 100],
+    ["Warm Shelf", 420, 115, 85]
+  ],
+  "family": "bands",
+  "tail": "",
+  "panel": ["\"CROSSOVER\"", "0.62", "0.85", "1", "0.12", "0.35", "0.55"],
+  "plot": "ui_ink(); ui_text(265,72,\"Low + High at 100% restores the input\",1,1);",
+  "knobs": [
+    ["98", "Split", "%.0f Hz", "1"],
+    ["265", "Low", "%.0f %%", "0"],
+    ["432", "High", "%.0f %%", "0"]
+  ],
+  "call": "pf_bands(25,0,size,spl0,spl1,v1,v2,v3,0,0)"
+}

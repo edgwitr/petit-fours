@@ -1,6 +1,5 @@
 """Charlotte's ten saved matrix columns and their generator controls."""
 from dataclasses import dataclass, replace
-import re
 
 from recipe import read_dials
 
@@ -63,10 +62,8 @@ validate(targets)
 def headers(code):
     # Keep all four host automation lists identical to the in-plugin menu.
     labels = ','.join(t.name for t in targets)
-    code, count = re.subn(r'(?m)^(slider\d+:0<0,9,1\{)[^}]+(\}>-Route \d+ Target)$',
-                          lambda m: m[1]+labels+m[2], code)
-    assert count == 4
-    return code
+    assert code.count('@targets') == 4
+    return code.replace('@targets',labels)
 
 
 def modulation(t):

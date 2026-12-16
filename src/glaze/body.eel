@@ -1,0 +1,15 @@
+@sample
+// Transparent control source.
+spl0=spl0;
+spl1=spl1;
+
+@gfx 480 210
+ui_begin(480,210,"GLAZE","MACROS",0.45,0.91,0.77,0.05,0.40,0.33,5);
+ui_bank();
+{{presets}}
+ui_factory(480);
+ui_panel(14,50,452,124);
+ui_knob(1,72,111,"A","%.1f %%",{{range:1}},0);
+ui_knob(2,184,111,"B","%.1f %%",{{range:2}},0);
+ui_knob(3,296,111,"C","%.1f %%",{{range:3}},0);
+ui_knob(4,408,111,"D","%.1f %%",{{range:4}},0);

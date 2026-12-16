@@ -1,0 +1,35 @@
+{
+  "name": "Toffee",
+  "studio": [46, ")", "fx", "Tape"],
+  "inputs": {"drive": 0, "emphasis": 1, "mix": 2, "tone": 3},
+  "outputs": {},
+  "tags": "stereo tape",
+  "in_pin": ["Left", "Right"],
+  "out_pin": ["Left", "Right"],
+  "imports": ["math", "lfo", "delay", "saturation", "motion", "preset", "panel", "motion-panel"],
+  "sliders": [
+    ["Drive (dB)", 6, 0, 36, 0.1],
+    ["Emphasis (%)", 35, 0, 100, 1],
+    ["Mix (%)", 80, 0, 100, 1],
+    ["Tone (Hz)", 11000, 600, 16000, 1, "log"],
+    ["Theme"]
+  ],
+  "clear": 10,
+  "presets": [
+    ["Init"],
+    ["Honey Reel", 9, 45, 88, 7400],
+    ["Hot Print", 18, 75, 75, 5600],
+    ["Soft Cassette", 4, 20, 100, 4200]
+  ],
+  "family": "motion",
+  "tail": "size",
+  "panel": ["\"TAPE\"", "1", "0.63", "0.43", "0.55", "0.21", "0.08"],
+  "plot": "ui_motion(24,0,slider1,slider2*0.01,slider4);",
+  "knobs": [
+    ["81", "Drive", "%.1f dB", "0"],
+    ["204", "Emphasis", "%.0f %%", "0"],
+    ["326", "Mix", "%.0f %%", "0"],
+    ["449", "Tone", "%.0f Hz", "1"]
+  ],
+  "call": "pf_motion(24,0,16,size,spl0,spl1,v1,v2,v4)"
+}

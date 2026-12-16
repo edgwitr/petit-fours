@@ -1,0 +1,26 @@
+{
+  "name": "Popcorn",
+  "studio": [10, "8", "fx", "Sync delay"],
+  "inputs": {"feedback": 1, "tone": 2, "mix": 4},
+  "outputs": {},
+  "tags": "delay stereo ping-pong",
+  "in_pin": ["Left", "Right"],
+  "out_pin": ["Left", "Right"],
+  "imports": ["math", "delay", "preset", "panel"],
+  "sliders": [
+    ["Sync", 3, 0, 5, 1, ["1/16", "1/8 triplet", "1/8", "1/8 dotted", "1/4", "1/2"]],
+    ["Feedback (%)", 42, 0, 92, 1],
+    ["Tone (Hz)", 4200, 300, 16000, 1, "log"],
+    ["Ping-pong (%)", 100, 0, 100, 1],
+    ["Mix (%)", 24, 0, 100, 1],
+    ["Theme"]
+  ],
+  "presets": [
+    ["Init"],
+    ["Slapback", 0, 6, 6900, 0, 18],
+    ["Triplet Run", 1, 34, 5100, 80, 19],
+    ["Dotted Tape", 3, 54, 2150, 60, 24],
+    ["Wide Quarter", 4, 43, 6300, 100, 26],
+    ["Half Note Mist", 5, 66, 1500, 95, 20]
+  ]
+}

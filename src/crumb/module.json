@@ -1,0 +1,23 @@
+{
+  "name": "Crumb",
+  "studio": [5, "3", "fx", "Bitcrusher"],
+  "inputs": {"bits": 0, "mix": 2},
+  "outputs": {},
+  "tags": "bitcrusher stereo",
+  "in_pin": ["Left", "Right"],
+  "out_pin": ["Left", "Right"],
+  "imports": ["math", "stereo", "preset", "panel"],
+  "sliders": [
+    ["Bits", 7, 3, 16, 1],
+    ["Sample rate (Hz)", 6400, 500, 48000, 1, "log"],
+    ["Mix (%)", 65, 0, 100, 1],
+    ["Theme"]
+  ],
+  "presets": [
+    ["Init"],
+    ["Dust", 12, 18000, 28],
+    ["Pocket Radio", 8, 9000, 65],
+    ["Arcade", 5, 5500, 78],
+    ["Broken Clock", 4, 1700, 48]
+  ]
+}

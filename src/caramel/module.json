@@ -1,0 +1,27 @@
+{
+  "name": "Caramel",
+  "studio": [6, "4", "fx", "Drive"],
+  "inputs": {"drive": 0, "mix": 3},
+  "outputs": {},
+  "tags": "saturation distortion waveshaper stereo",
+  "in_pin": ["Left", "Right"],
+  "out_pin": ["Left", "Right"],
+  "imports": ["math", "saturation", "preset", "panel"],
+  "sliders": [
+    ["Drive (dB)", 6, 0, 36, 0.1],
+    ["Curve", 0, 0, 2, 1, ["Silk", "Ember", "Edge"]],
+    ["Compensation (%)", 100, 0, 100, 1],
+    ["Mix (%)", 50, 0, 100, 1],
+    ["Output (dB)", 0, -24, 12, 0.1],
+    ["Theme"]
+  ],
+  "clear": 384,
+  "latency": 16,
+  "presets": [
+    ["Init"],
+    ["Silk Bus", 4, 0, 100, 28, -0.5],
+    ["Warm Keys", 9, 1, 100, 45, -2],
+    ["Bass Ember", 14, 1, 100, 62, -3],
+    ["Drum Edge", 18, 2, 100, 33, -3]
+  ]
+}

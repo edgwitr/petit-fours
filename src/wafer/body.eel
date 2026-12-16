@@ -1,0 +1,19 @@
+@init
+!pf_pattern_valid(1,2) ? pf_pattern_init(1,2,1);
+
+@serialize
+pattern_recall(2);
+
+@block
+play_state&1 ? (phase=beat_position/slider1; phase-=floor(phase););
+value=0.5+0.5*pf_pattern(1,phase);
+slider3=100*value; sliderchange(4);
+phase=pf_lfo_tick(phase,samplesblock*pf_lfo_sync(tempo,slider1));
+
+@sample
+spl0=spl0;
+
+@gfx 520 334
+strcpy(#ui_hint,"Drag to draw    Right click: center");
+ui_begin(520,334,"WAFER","STEP",0.96,0.70,0.53,0.56,0.23,0.09,2);
+pattern_panel(1,phase,value);

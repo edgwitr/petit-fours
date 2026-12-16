@@ -1,0 +1,13 @@
+@init
+k=pf_slew(0.005); x=slider1*0.01;
+@sample
+x+=k*(slider1*0.01-x);
+pf_split(spl0,spl1,x);
+
+@gfx 520 210
+ui_begin(520,210,"FLAKE","SPLITTER",0.96,0.70,0.53,0.56,0.23,0.09,2);
+ui_bank();
+{{presets}}
+ui_factory(520);
+ui_panel(14,50,492,122);
+ui_knob(1,260,110,"Copy","%.1f %%",{{range:1}},0);

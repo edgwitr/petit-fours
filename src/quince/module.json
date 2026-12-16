@@ -1,0 +1,35 @@
+{
+  "name": "Quince",
+  "studio": [50, "<", "fx", "Dynamic EQ"],
+  "inputs": {"frequency": 0, "threshold": 1, "range": 2, "q": 3},
+  "outputs": {},
+  "tags": "stereo dynamic eq",
+  "in_pin": ["Left", "Right"],
+  "out_pin": ["Left", "Right"],
+  "imports": ["math", "dynamics", "filter", "delay", "bands", "preset", "panel"],
+  "sliders": [
+    ["Frequency (Hz)", 2800, 30, 18000, 1, "log"],
+    ["Threshold (dB)", -22, -48, 0, 0.1],
+    ["Range (dB)", 6, 0, 18, 0.1],
+    ["Q", 1.4, 0.25, 16, 0.01, "log"],
+    ["Theme"]
+  ],
+  "clear": 16,
+  "presets": [
+    ["Init"],
+    ["Box Control", 380, -24, 5, 1.8],
+    ["Pick Edge", 3400, -28, 7, 2],
+    ["Ring Out", 880, -26, 9, 6]
+  ],
+  "family": "bands",
+  "tail": "",
+  "panel": ["\"DYNAMIC EQ\"", "0.62", "0.85", "1", "0.12", "0.35", "0.55"],
+  "plot": "ui_ink(); ui_text(265,72,\"Range limits the cut around Frequency\",1,1);",
+  "knobs": [
+    ["77", "Frequency", "%.0f Hz", "1"],
+    ["202", "Threshold", "%.1f dB", "0"],
+    ["328", "Range", "%.1f dB", "0"],
+    ["453", "Q", "%.2f ", "1"]
+  ],
+  "call": "pf_bands(27,0,size,spl0,spl1,v1,v2,v3,v4,0)"
+}

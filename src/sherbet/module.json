@@ -1,0 +1,33 @@
+{
+  "name": "Sherbet",
+  "studio": [51, ">", "fx", "De-esser"],
+  "inputs": {"split": 0, "threshold": 1, "range": 2},
+  "outputs": {},
+  "tags": "stereo de-esser",
+  "in_pin": ["Left", "Right"],
+  "out_pin": ["Left", "Right"],
+  "imports": ["math", "dynamics", "filter", "delay", "bands", "preset", "panel"],
+  "sliders": [
+    ["Split (Hz)", 6200, 2000, 12000, 1, "log"],
+    ["Threshold (dB)", -28, -48, 0, 0.1],
+    ["Range (dB)", 6, 0, 18, 0.1],
+    ["Theme"]
+  ],
+  "clear": 16,
+  "presets": [
+    ["Init"],
+    ["Soft S", 7500, -32, 5],
+    ["Dark Hats", 4900, -30, 9],
+    ["Silk Air", 9200, -36, 4]
+  ],
+  "family": "bands",
+  "tail": "",
+  "panel": ["\"DE-ESSER\"", "0.62", "0.85", "1", "0.12", "0.35", "0.55"],
+  "plot": "ui_ink(); ui_text(265,72,\"Only the band above Split is attenuated\",1,1);",
+  "knobs": [
+    ["98", "Split", "%.0f Hz", "1"],
+    ["265", "Threshold", "%.1f dB", "0"],
+    ["432", "Range", "%.1f dB", "0"]
+  ],
+  "call": "pf_bands(28,0,size,spl0,spl1,v1,v2,v3,0,0)"
+}
