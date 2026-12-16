@@ -91,6 +91,7 @@ import impulse.jsfx-inc
 import cleanup.jsfx-inc
 import fx-map.jsfx-inc
 import rack-catalog.jsfx-inc
+import assort-mod.jsfx-inc
 import assort.jsfx-inc
 import assort-panel.jsfx-inc
 in_pin:Unused L
@@ -113,7 +114,7 @@ phases=400; active_slots=406; rack_steps=412;
 env_params=pf_reserve(24);
 mods=pf_reserve(408);
 // The FX patch follows the 812 synth cells. Only the patch persists.
-patch=pf_reserve(584);
+patch=pf_reserve(992);
 lane=pf_reserve(280); // 184 order/rows + 16 free rows x 3 macro pairs
 lane_plan=pf_reserve(144); lane_states=pf_reserve(<? printf("%d",21*row_cells); ?>);
 memset(lane_states,0,<? printf("%d",21*row_cells); ?>);
@@ -974,11 +975,13 @@ file_avail(0)<0 ? (
   file_var(0,fmt_version);
   file_mem(0,pf_midi_end(),812);
   file_mem(0,pf_midi_end()+812,584);
-  file_mem(0,pf_midi_end()+1396,184);
-  file_mem(0,pf_midi_end()+1580,96);
+  file_mem(0,pf_midi_end()+1804,184);
+  file_mem(0,pf_midi_end()+1988,96);
+  file_mem(0,pf_midi_end()+1396,408);
 ) : (
   memset(pf_midi_end(),0,812);
-  memset(pf_midi_end()+1396,0,280);
+  memset(pf_midi_end()+1804,0,280);
+  box_edit=paint=held=0;
   rack_recalled=reset_state=lane_reset=1; selected=0;
   pf_box_patch(pf_midi_end()+812,4);
   file_avail(0)>0 ? (
@@ -989,11 +992,12 @@ file_avail(0)<0 ? (
       file_avail(0)>0 ? (
         file_mem(0,pf_midi_end()+812,584)!=584 || (pf_midi_end()+812)[0]!=4 ?
           pf_box_patch(pf_midi_end()+812,4);
-        file_mem(0,pf_midi_end()+1396,184)!=184 || !pf_stack_valid(pf_midi_end()+1396) ?
-          memset(pf_midi_end()+1396,0,280) :
+        file_mem(0,pf_midi_end()+1804,184)!=184 || !pf_stack_valid(pf_midi_end()+1804) ?
+          memset(pf_midi_end()+1804,0,280) :
           file_avail(0)>0 ? (
-            file_mem(0,pf_midi_end()+1580,96)!=96 || !pf_stack_links_valid(pf_midi_end()+1396) ?
-              memset(pf_midi_end()+1580,0,96);
+            file_mem(0,pf_midi_end()+1988,96)!=96 || !pf_stack_links_valid(pf_midi_end()+1804) ?
+              memset(pf_midi_end()+1988,0,96);
+            pf_box_load_mods(pf_midi_end()+812);
           );
       );
     );
@@ -1012,7 +1016,7 @@ pf_ir_needed && pf_ir_last!=slider50 ? (
     pf_ir_length=pf_ir_load(file_open(slider50));
     pf_ir_version+=1;
   );
-fx_run=patch[296] || patch[302] || patch[308] || patch[314] || patch[1];
+fx_run=fx_state[5318] || patch[296] || patch[302] || patch[308] || patch[314] || patch[1];
 fx_target=slider49*0.01;
 route_count=pf_matrix_compile(grid,via,8,10,41,8,6,bias,routes);
 src[23]=1;

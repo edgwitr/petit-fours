@@ -1,8 +1,8 @@
-// Patch[584]: version, three parallel link bits (AB, BC, CD), reserved,
+// Patch[992]: version, three parallel link bits (AB, BC, CD), reserved,
 // theme, 24 FX records at +8, four lists of six IDs at +296,
-// six LFOs at +320 and four parallel weights at +340. At +344 each ID
+// six modulator headers at +320 and four parallel weights at +340. At +344 each ID
 // owns a mode and three more value/source/depth triples.
-// Sources[15]: none, macros 1..8, LFOs 9..14. State[pf_box_cells()]
+// Sources[15]: none, macros 1..8, modulators 9..14. State[pf_box_cells()]
 // follows FX identity, so moving a chorus preserves its delay line.
 @init
 function pf_box_extra(p,id) (p+344+10*(id-1););
@@ -36,22 +36,10 @@ function pf_lane_edit(p,lane,other,i,cmd) local(id,n,q) (
     pf_lane_remove(lane,i); other[n]=id;
   ) : cmd==4 ? (pf_lane_remove(lane,i); memset(q,0,11););
 );
-function pf_box_lfo(p,i,enable) local(q,j,v) (
-  q=p+320+i*3; q[0]=enable; q[1]=0.4; q[2]=0;
-  !enable ? (
-    j=0; loop(24,
-      v=p+11+j*12;
-      loop(3,v[0]==9+i ? (v[0]=v[1]=0;); v+=3;);
-      v=pf_box_extra(p,j+1)+2;
-      loop(3,v[0]==9+i ? (v[0]=v[1]=0;); v+=3;);
-      j+=1;
-    );
-  );
-);
 function pf_box_patch(p,n) local(theme,a,b) (
-  theme=p[3]; memset(p,0,584); p[3]=theme; p[340]=p[341]=p[342]=p[343]=1;
+  theme=p[3]; memset(p,0,992); p[3]=theme; p[340]=p[341]=p[342]=p[343]=1;
   a=p+296; b=a+6;
-  n<4 ? (pf_box_lfo(p,0,1); pf_box_lfo(p,1,1); p[324]=0.6; p[325]=1;);
+  n<4 ? (pf_box_mod(p,0,1); pf_box_mod(p,1,1); p[324]=0.6; p[325]=1;);
   n==1 ? (
     pf_lane_add(p,a,1); pf_lane_add(p,a,2);
     p[11]=1; p[12]=0.31; p[17]=2; p[18]=-0.5;
@@ -103,6 +91,12 @@ function pf_box_patch(p,n) local(theme,a,b) (
     p[22]=0; p[23]=2; p[24]=1;
     p[34]=0.22; p[35]=3; p[36]=0.68;
     p[52]=0.08; p[53]=4; p[54]=0.6;
+  ) : n==12 ? (
+    // Mille Stripe: Wafer A x Macro 1 -> Sift, Icing C -> resonance.
+    pf_lane_add(p,a,1);
+    pf_box_mod(p,0,2); pf_box_mod(p,1,4); pf_box_mod(p,2,3);
+    p[10]=0.53; p[11]=10; p[12]=0.37;
+    p[13]=0.3; p[14]=11; p[15]=0.2;
   );
   p[0]=4;
 );
@@ -135,6 +129,7 @@ function pf_box_plan(p,st) local(i,j,q,n,peak,first,total,links,lane,external) (
     );
     i+=1;
   );
+  pf_box_clock(p,st);
   st[500]=total; st[10]=external;
   total;
 );
@@ -157,15 +152,7 @@ local(i,id,lane,j,q,b,t,a,d,w,f,x,y,z,pos,buf,u,v,al,ar,links,idx,weight,total,g
     st[4912+keypos]=(spl2+spl3)*0.5;
     st[11]=pf_advance(keypos,400); st[12]=min(400,st[12]+1);
   ) : st[12]=0;
-  i=0;
-  loop(6,
-    q=p+320+i*3;
-    q[0] ? (
-      st[i]=pf_lfo_tick(st[i],pf_lfo_step(0.05*400^q[1]));
-      src[9+i]=pf_lfo_wave(st[i],q[2]);
-    ) : st[i]=src[9+i]=0;
-    i+=1;
-  );
+  pf_box_mod_tick(p,st,src);
   // Each maximal connected run shares one input. Close the run before
   // starting the next serial stage. Capture all links once per sample.
   links=p[1]&7; idx=0; lane=p+296;

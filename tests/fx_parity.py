@@ -37,7 +37,7 @@ src='''desc:FX Parity QA
 options:maxmem=8388608
 '''+imports+'''
 @init
-p=4200000; rs=p+608; sources=p+584;
+p=4200000; rs=p+1016; sources=p+992;
 ring_size=ceil(0.03*srate)+4;
 @gfx 640 280
 gfx_set(0.11,0.08,0.09); gfx_rect(0,0,gfx_w,gfx_h);

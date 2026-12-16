@@ -24,6 +24,7 @@ function candy_drag(addr,x,y,w,lo,def,fmt) local(hot,n) (
   hot || held==addr ? ui_color() : ui_ink();
   fmt<0 ? pf_rack_label(fmt,addr[0]) :
   fmt>=51 ? pf_fx_label(fmt,addr[0]) :
+  fmt==6 ? sprintf(#val,"%.2f beats",pf_box_cycle(addr[0])) :
   fmt==5 ? sprintf(#val,"%.2f Hz",0.05*400^addr[0]) :
   sprintf(#val,"%.0f %%",100*addr[0]);
   ui_text(x+w/2,y+10,#val,3,1);
@@ -73,7 +74,107 @@ function candy_lane(side,x) local(lane,other,n,i,y,id,q,m,h,dest,linked) (
     ui_caption(x+9,256,"Weight"); candy_drag(patch+340+side,x+77,242,114,0,1,0);
   ) : (ui_dim(); ui_text(x+101,256,"Serial",3,1););
 );
-function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,h,count,e,mode,label,skip) (
+function candy_source_label(n) local(k) (
+  n>8 ? (
+    k=pf_box_kind(patch,n-9);
+    sprintf(#from,"%s %c",k==2 ? "Wafer" : k==3 ? "Icing" : k==4 ? "Ratio" : "LFO",56+n);
+  ) : n ? sprintf(#from,"M%d",n) : strcpy(#from,"Zero");
+);
+function candy_source_menu(x,y,limit) local(j,m,n) (
+  strcpy(#sources,limit==6 ? "None" : "Zero");
+  strcat(#sources,"|Macro 1|Macro 2|Macro 3|Macro 4|Macro 5|Macro 6|Macro 7|Macro 8");
+  j=0; loop(limit,
+    pf_box_kind(patch,j) ? (candy_source_label(9+j); strcat(#sources,"|"); strcat(#sources,#from););
+    j+=1;
+  );
+  m=candy_menu(x,y,#sources);
+  m>=10 ? (
+    n=m-9; j=m=0;
+    loop(limit,pf_box_kind(patch,j) ? (n-=1; !n ? m=10+j;); j+=1;);
+  );
+  m-1;
+);
+function candy_mod_editor(fx_state,sources) local(i,q,r,k,j,x,m) (
+  i=box_edit-1; q=patch+320+i*3; r=pf_box_record(patch,i); k=q[0];
+  candy_source_label(9+i); ui_caption(449,303,#from);
+  candy_button(749,290,84,"Done",1) ? (box_edit=paint=held=0; ui_click=0;);
+  k==4 ? (
+    j=0; loop(2,
+      x=449+198*j;
+      ui_dim(); ui_text(x,343,j ? "INPUT B" : "INPUT A",1,0);
+      candy_source_label(r[1+j]);
+      candy_button(x,357,186,#from,0) ? (
+        m=candy_source_menu(x,382,i);
+        m>=0 ? (r[1+j]=m; sliderchange(-1););
+      );
+      j+=1;
+    );
+    j=0; loop(6,
+      candy_button(449+130*(j%3),395+31*floor(j/3),124,
+        j==0 ? "Multiply" : j==1 ? "Add" : j==2 ? "Subtract" :
+        j==3 ? "Min" : j==4 ? "Max" : "Average",r[3]==j) ? (r[3]=j; sliderchange(-1););
+      j+=1;
+    );
+    sprintf(#ratio_read,"A  %+.2f       B  %+.2f       Out  %+.2f",sources[r[1]],sources[r[2]],sources[9+i]);
+    ui_ink(); ui_text(640,477,#ratio_read,3,1);
+  ) : (
+    ui_pattern_length(r,449,327,107);
+    candy_drag(q+1,569,327,140,0,7/63,6);
+    ui_pattern_clear(r,724,327,109);
+    ui_pattern_editor(r,fx_state[i],449,364,384,103);
+    ui_dim(); ui_text(641,486,"Drag to draw   /   Right click to center",1,1);
+  );
+);
+function candy_modulators(fx_state,sources) local(i,q,r,k,j,y,m,available,v) (
+  ui_panel(437,284,409,220);
+  box_edit && pf_box_kind(patch,box_edit-1)<2 ? box_edit=0;
+  box_edit ? candy_mod_editor(fx_state,sources) : (
+    ui_caption(449,303,"MODULATORS");
+    available=-1; i=0; y=321;
+    loop(6,
+      q=patch+320+i*3; k=q[0];
+      k ? (
+        candy_source_label(9+i);
+        k==1 ? (
+          ui_caption(449,y+12,#from);
+          candy_button(503,y,87,q[2]==1 ? "Triangle" : q[2]==2 ? "Rise" : q[2]==3 ? "Fall" : q[2]==4 ? "Square" : "Sine",0) ? (
+            m=candy_menu(503,y+25,"Sine|Triangle|Rise|Fall|Square");
+            m ? (q[2]=m-1; sliderchange(-1););
+          );
+          candy_drag(q+1,600,y,82,0,0.4,5);
+        ) : (
+          r=pf_box_record(patch,i);
+          candy_button(449,y,141,#from,0) ? (box_edit=i+1; ui_click=0;);
+          k==4 ? (
+            sprintf(#result,"%+.2f",sources[9+i]); ui_ink(); ui_text(641,y+12,#result,3,1);
+          ) : candy_drag(q+1,600,y,82,0,7/63,6);
+        );
+        k==4 ? (
+          ui_dim(); ui_line(695,y+12,799,y+12); ui_color();
+          v=51*sources[9+i]; ui_box(747+min(0,v),y+8,abs(v),8);
+        ) : (
+          ui_color(); j=0; loop(104,
+            v=k==1 ? pf_lfo_wave(j/104,q[2]) : pf_pattern(r,j/104);
+            ui_box(695+j,y+12-10*v,1.6,2); j+=1;
+          );
+          ui_orange(); ui_box(695+103*fx_state[i],y,2,24);
+        );
+        candy_button(807,y,27,"x",0) ? (
+          candy_menu(675,y+25,"Remove modulator and its links")==1 ? (
+            pf_box_mod(patch,i,0); sliderchange(-1);
+          );
+        );
+        y+=30;
+      ) : available<0 ? available=i;
+      i+=1;
+    );
+    available>=0 && candy_button(702,290,132,"+ Add mod",0) ? (
+      m=candy_menu(702,315,"LFO|Wafer|Icing|Ratio");
+      m ? (pf_box_mod(patch,available,m); m>1 ? box_edit=available+1; sliderchange(-1););
+    );
+  );
+);
+function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,e,mode,label,skip,has_mode) (
   ui_panel(x,y,409,148);
   id ? (
     q=patch+8+(id-1)*12; t=q[0]; e=pf_box_extra(patch,id);
@@ -82,7 +183,8 @@ function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,h,count,e,mode,label,sk
       m && m!=t ? (pf_box_set(patch,id,m); t=m; candy_page=0; sliderchange(-1););
     );
     mode=e[0];
-    t==1 || t==7 || t==13 || t==15 ? (
+    has_mode=t==1 || t==7 || t==13 || t==15;
+    has_mode ? (
       candy_button(x+213,y+7,pf_fx_extended(t) ? 84 : 184,pf_mode_label(t,mode),1) ? (
         m=candy_menu(x+213,y+32,pf_mode_menu(t));
         m ? (mode=e[0]=m-1; sliderchange(-1););
@@ -105,7 +207,7 @@ function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,h,count,e,mode,label,sk
         );
         j+=1;
       );
-    ) : (ui_dim(); ui_text(x+302,y+19,"Click name to replace",1,1););
+    ) : !has_mode ? (ui_dim(); ui_text(x+302,y+19,"Click name to replace",1,1););
     j=pf_fx_extended(t) && candy_page ? 3 : 0;
     loop(3,
       label=pf_box_label(t,j);
@@ -126,27 +228,12 @@ function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,h,count,e,mode,label,sk
             ui_color();
             ui_box(cx+118*pf_box_value(v,sources),y+81,2,8);
           );
-          k>8 ? sprintf(#from,"LFO %c",56+k) : k ? sprintf(#from,"M%d",k) : strcpy(#from,"+ Mod");
-          candy_button(cx,y+101,k ? 55 : 120,#from,k) ? (
-            strcpy(#sources,"None|Macro 1|Macro 2|Macro 3|Macro 4|Macro 5|Macro 6|Macro 7|Macro 8");
-            h=0;
-            loop(6,
-              patch[320+h*3] ? (
-                sprintf(#tag,"|LFO %c",65+h); strcat(#sources,#tag);
-              );
-              h+=1;
-            );
-            m=candy_menu(cx,y+126,#sources);
-            m>=10 ? (
-              count=m-9; h=m=0;
-              loop(6,
-                patch[320+h*3] ? (count-=1; !count ? m=10+h;);
-                h+=1;
-              );
-            );
-            m ? (v[1]=m-1; !k ? v[2]=v[0]>0.5 ? -0.4 : 0.4; sliderchange(-1););
+          k ? candy_source_label(k) : strcpy(#from,"+ Mod");
+          candy_button(cx,y+101,k ? 62 : 120,#from,k) ? (
+            m=candy_source_menu(cx,y+126,6);
+            m>=0 ? (v[1]=m; !k ? v[2]=v[0]>0.5 ? -0.4 : 0.4; sliderchange(-1););
           );
-          k ? candy_drag(v+2,cx+60,y+100,60,-1,0,0);
+          k ? candy_drag(v+2,cx+64,y+100,56,-1,0,0);
         );
       );
       j+=1;
@@ -154,7 +241,7 @@ function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,h,count,e,mode,label,sk
   ) : (ui_dim(); ui_text(x+204,y+83,"Add an effect to start",1,1););
 );
 function candy_editor(first_macro,fx_state,sources)
-local(gu,flag,free_lfo,gy,gp,gm,gj,menu_pick,meter,kind,seconds) (
+local(gu,flag,gm,menu_pick,meter,kind,seconds) (
   gu=0; strcpy(#flow,"A");
   loop(3,
     flag=1<<gu;
@@ -200,34 +287,9 @@ local(gu,flag,free_lfo,gy,gp,gm,gj,menu_pick,meter,kind,seconds) (
   ) : (
   ui_caption(26,456,"MODULATION");
   ui_dim(); ui_text(26,477,"Select a row to edit. Drag values vertically.",1,0);
-  ui_text(26,494,"+ Mod connects a macro or LFO with signed depth.",1,0);
+  ui_text(26,494,"+ Mod connects a macro or modulator.",1,0);
   );
-  ui_panel(437,284,409,220);
-  ui_caption(449,303,"MODULATORS");
-  free_lfo=-1; gu=0; gy=321;
-  loop(6,
-    gp=patch+320+gu*3;
-    gp[0] ? (
-      sprintf(#lfo,"LFO %c",65+gu); ui_caption(449,gy+12,#lfo);
-      candy_button(503,gy,87,gp[2]==1 ? "Triangle" : gp[2]==2 ? "Rise" : gp[2]==3 ? "Fall" : gp[2]==4 ? "Square" : "Sine",0) ? (
-        gm=candy_menu(503,gy+25,"Sine|Triangle|Rise|Fall|Square");
-        gm ? (gp[2]=gm-1; sliderchange(-1););
-      );
-      candy_drag(gp+1,600,gy,82,0,0.4,5);
-      ui_color(); gj=0; loop(104,
-        ui_box(695+gj,gy+12-10*pf_lfo_wave(gj/104,gp[2]),1.6,2); gj+=1;
-      );
-      ui_orange(); ui_box(695+103*fx_state[gu],gy,2,24);
-      candy_button(807,gy,27,"x",0) ? (
-        candy_menu(675,gy+25,"Remove LFO and its links")==1 ? (pf_box_lfo(patch,gu,0); sliderchange(-1););
-      );
-      gy+=30;
-    ) : free_lfo<0 ? free_lfo=gu;
-    gu+=1;
-  );
-  free_lfo>=0 && candy_button(702,290,132,"+ Add LFO",0) ? (
-    pf_box_lfo(patch,free_lfo,1); sliderchange(-1);
-  );
+  candy_modulators(fx_state,sources);
   gu=0; loop(8,
     sprintf(#mac,"Macro %d",gu+1);
     ui_knob(first_macro+gu,66+104*gu,561,#mac,"%.1f %%",0,100,0.1,0,0);
@@ -235,8 +297,8 @@ local(gu,flag,free_lfo,gy,gp,gm,gj,menu_pick,meter,kind,seconds) (
   );
   ui_panel(14,615,832,93);
   candy_button(17,622,147,"Factory presets",0) ? (
-    menu_pick=candy_menu(17,647,"Peach Melba|Carousel|Sugar Glass||Empty rack|Praline Sundae|Sugar Dip (key 3/4)|Honey Twist|Reel Cream|Ginger Snap|Sugar Rush|Cafe Creme");
-    menu_pick ? (pf_box_patch(patch,menu_pick); selected=candy_page=0; reset_state=1; sliderchange(-1););
+    menu_pick=candy_menu(17,647,"Peach Melba|Carousel|Sugar Glass||Empty rack|Praline Sundae|Sugar Dip (key 3/4)|Honey Twist|Reel Cream|Ginger Snap|Sugar Rush|Cafe Creme|Mille Stripe");
+    menu_pick ? (pf_box_patch(patch,menu_pick); selected=candy_page=box_edit=paint=held=0; reset_state=1; sliderchange(-1););
   );
   ui_caption(180,635,"SIGNAL FLOW");
   ui_dim(); ui_text(33,666,#flow,1,0);

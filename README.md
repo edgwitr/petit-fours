@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全79種。Init を除く303種類の FACTORY プリセットと、10種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全79種。Init を除く303種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
 
 導入は Effects ディレクトリの中身をまとめて REAPER の `Effects/petit-fours` に置く。REAPER 7.35 で動作確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -10,7 +10,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全7
 | [開発ロードマップ](ROADMAP.md) | 各製品の到達点、次の開発順案、保留事項 |
 | [GUI 確認リスト](GUI-CHECKS.md) | REAPER で試す操作と期待する結果 |
 | [エフェクト一覧と実装計画](Effects/FX.md) | 単体版、Assort、Charlotte の機能差と追加候補 |
-| [Assort](#assort) | ひとつの JSFX 内で FX を組み合わせ、マクロと LFO で変調するステレオラック |
+| [Assort](#assort) | ひとつの JSFX 内で FX を組み合わせ、マクロ、LFO、ステップ、描画、演算で変調するステレオラック |
 | [Studio](Actions/README.md#studio) | 音源や FX を単体で追加し、[Lanes](Actions/README.md#lanes) で直列・並列ラックを組める統合パネル |
 | [Themes](Themes/README.md) | REAPER 7 本体の Chocolat と Whipped Cream |
 | [Actions](Actions/README.md) | Flavours による 6 色のトラック配色 |
@@ -228,9 +228,15 @@ Factory presets で Carousel（A の後で B と C を並列処理）、Sugar Gl
 - A〜D の 4 レーンは左から右へ、各レーン内は上から下へ進む。上部の境界ボタンをクリックすると、その左右が **Serial**（直列）と **Parallel**（並列）で切り替わる。左下の SIGNAL FLOW で全体を確認できる。
 - 並列で結んだレーンは同じ入力を受け、次の直列レーンの手前で合流する。たとえば B+C と C+D を選ぶと A の出力が B、C、D に分かれる。空のレーンは原音を通す。
 - **Weight** は並列グループ内の混合比。100 と 100 は半々、100 と 50 は 2 対 1。全て 0 ならそのグループは無音。旧 2 レーン形式の内部設定は読み込めない。
-- **+ Add LFO** で最大 6 基。各行で波形と速度を調整できる。波形上の縦線は現在の位相。x で削除すると、その LFO の接続だけが解除される。
+- **+ Add mod** で LFO、Wafer、Icing、Ratio を合計 6 基まで追加できる。A〜F の空き枠を順に使う。x で削除すると、その枠を参照する FX と Ratio の接続も外れる。
+- **Wafer** は 1〜16 ステップ、**Icing** は 64 点の曲線。名前で編集画面を開き、ドラッグで描く。右クリックで 1 点、Clear で全体を中央に戻す。beats を上下にドラッグして 1 周を 0.25〜16 拍に設定する。再生中は曲位置に同期し、停止中も進む。Done で一覧に戻る。
+- **Ratio** の A と B は Zero、Macro 1〜8、自分より前の枠から選ぶ。掛け算、足し算、引き算、最小、最大、平均に対応。マクロは 0〜1、波形と演算結果は −1〜1。Ratio を重ねて複数の変調元を 1 つのノブに送れる。
 - **+ Mod** で各パラメータに変調元を 1 つ選ぶ。深さは正負の両方向。短い縦線は変調後の値を示す。数値は上下ドラッグ、Shift で微調整、右クリックかダブルクリックで初期化。
 - REAPER には Input、Output、Mix、Macro 1〜8 を公開。内部設定はプロジェクトまたは REAPER の FX プリセットに保存する。Studio の My racks は対象外。
+
+### Mille Stripe で試す
+
+Assort または Charlotte の Assort FX で **Factory presets → Mille Stripe** を選ぶ。音を通して Macro 1 をゆっくり上げる。Wafer A の 8 ステップと Macro 1 を Ratio B で掛けた値が Sift の Cutoff を動かす。Macro 1 を 0 に戻すとカットオフの動きだけが止まり、Icing C の曲線による Resonance の変化は残る。
 
 ## 変調を試す
 

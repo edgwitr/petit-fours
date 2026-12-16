@@ -2,6 +2,11 @@
 
 手元のマウス、ディスプレイ、耳で確認したらチェックを入れる。デモを保存するときは別名で。
 
+## Assort と Charlotte ｜ 共通ラック変調
+
+- [x] REAPER の模擬操作と DSP 検査で Assort 236/236、Charlotte 204/204。両ホストの Mille Stripe を通常版で再保存し、変調設定が一致した。
+- [ ] 実マウスで Wafer と Icing を描き、Ratio の入力を変更する。再生途中の移動で曲位置に同期するか、Macro 1 を下げたとき共振だけが動くかを確認する。
+
 ## Charlotte ｜ Flour と Palmier
 
 - [x] REAPER の模擬操作と DSP 検査 199/199。Flour の色変更と Tone、Palmier の出力と左右・ボイス別の状態を検査。

@@ -29,7 +29,7 @@ dsp=re.sub(r'\bsrate\b','qa_rate','\n'.join(parts))
 count=len(native_source.racks())
 src=header+'options:maxmem=8388608\n@init\n'+dsp+'''
 qa_total=COUNT*12;
-qa_p=0; qa_src=584; qa_st=608;
+qa_p=0; qa_src=992; qa_st=1016;
 qa_slot=pf_slot(qa_st,0);
 @gfx 710 280
 loop(min(5,qa_total-qa_done),

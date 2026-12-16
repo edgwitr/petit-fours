@@ -20,6 +20,7 @@ import math.jsfx-inc
 import stereo.jsfx-inc
 import dynamics.jsfx-inc
 import lfo.jsfx-inc
+import pattern.jsfx-inc
 import osc.jsfx-inc
 import filter.jsfx-inc
 import mod.jsfx-inc
@@ -36,9 +37,11 @@ import impulse.jsfx-inc
 import cleanup.jsfx-inc
 import fx-map.jsfx-inc
 import rack-catalog.jsfx-inc
+import assort-mod.jsfx-inc
 import assort.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
+import pattern-panel.jsfx-inc
 import assort-panel.jsfx-inc
 in_pin:Left
 in_pin:Right
@@ -49,7 +52,7 @@ out_pin:Right
 
 @init
 pf_ir_last=-999;
-patch=0; src=584; state=608;
+patch=0; src=992; state=1016;
 size=ceil(0.03*srate)+4;
 memset(state,0,512);
 patch[0]!=4 ? pf_box_patch(patch,1);
@@ -59,9 +62,9 @@ ing=pf_gain(slider1); outg=pf_gain(slider2); wet=slider3*0.01;
 ext_tail_size=-1;
 
 @serialize
-file_avail(0)<0 ? file_mem(0,0,584) : (
-  file_mem(0,0,584)!=584 || 0[0]!=4 ? pf_box_patch(0,1);
-  reset_state=1;
+file_avail(0)<0 ? file_mem(0,0,992) : (
+  file_mem(0,0,584)!=584 || 0[0]!=4 ? pf_box_patch(0,1) : pf_box_load_mods(0);
+  box_edit=paint=held=selected=0; reset_state=1;
 );
 
 @block

@@ -22,7 +22,7 @@ midi = (fx/'midi.jsfx-inc').read_text()
 assert 'event_limit=pf_next_cell=pf_midi_end()' in midi and 'write_at < event_limit' in midi
 layout = re.findall(r'(\w+)=pf_reserve\((\d+)\)',s)
 assert [k for k,n in layout[:7]] == ['grid','via','shapes','rates','synced','env_params','mods']
-assert sum(int(n) for k,n in layout[:7]) == 812 and layout[7]==('patch','584')
+assert sum(int(n) for k,n in layout[:7]) == 812 and layout[7]==('patch','992')
 stack = (fx/'recipe-stack.jsfx-inc').read_text()
 width = max(8, 1+max(map(int,re.findall(r'^generator\(\d+,"[^"]+",(\d+),',stack,re.M))))
 assert 4*4*513+21*(1+8*width)+512+32768*4+5376+24*320512+sum(int(n) for k,n in layout) <= 8000000
@@ -314,15 +314,25 @@ if '--check-links' in sys.argv:
     # Save the GUI fixture after its last frame, reopen with Charlotte, then resave.
     saved = Path(sys.argv[sys.argv.index('--check-links')+1])
     state, = read_states(saved.read_text())
-    assert len(state)==1677 and state[1397:1401]==[1,4,6,7]
+    assert len(state)==2085 and state[1397:1401]==[1,4,6,7]
     assert state[1397+16+6*8]==3
-    assert state[1581:]==[0]*6+[5,0.25]+[0]*88
+    assert state[1581:1677]==[0]*6+[5,0.25]+[0]*88
     print('Second Sift retained Macro 5 and +25% depth')
+if '--check-shared' in sys.argv:
+    # Save Assort QA and Charlotte GUI check together after both finish.
+    saved = Path(sys.argv[sys.argv.index('--check-shared')+1])
+    standalone, synth = read_states(saved.read_text())
+    assert len(standalone)==992 and len(synth)==2085
+    embedded = synth[813:1397] + synth[1677:]
+    assert standalone[:3]==embedded[:3] and standalone[4:]==embedded[4:]
+    assert standalone[320:329:3]==[2,4,3] and standalone[652:656]==[4,9,1,0]
+    assert standalone[11]==10 and standalone[14]==11
+    print('Shared Mille Stripe modulation verified')
 if '--check-rack' in sys.argv:
     saved = Path(sys.argv[sys.argv.index('--check-rack')+1])
     original = root/'Examples'/saved.name
     assert original in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen) and not saved.samefile(original)
-    expected = [v + [0]*96 for v in read_states(original.read_text())]
+    expected = [v + [0]*(96+408) for v in read_states(original.read_text())]
     assert expected and list(read_states(saved.read_text()))==expected
     print(saved.name, 'rack state verified')
 

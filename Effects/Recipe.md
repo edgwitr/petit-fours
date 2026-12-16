@@ -40,7 +40,7 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Noise �
 | [Glaze](glaze.jsfx) | Macro source | — | — | — |
 | [Granita](granita.jsfx) | Grain sampler | — | — | — |
 | [Honeycomb](honeycomb.jsfx) | Comb | 21 Comb | — | — |
-| [Icing](icing.jsfx) | Draw LFO | — | — | 12 · なし → CV |
+| [Icing](icing.jsfx) | Draw LFO | 変調 | — | 12 · なし → CV |
 | [Jelly](jelly.jsfx) | Vibrato | 20 Vibrato | — | — |
 | [Macaron](macaron.jsfx) | Pitch shift | 36 Pitch shift | — | — |
 | [Madeleine](madeleine.jsfx) | ms delay | 33 ms delay | — | — |
@@ -61,7 +61,7 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Noise �
 | [Pralinette](pralinette.jsfx) | Repeat | 39 Repeat | — | — |
 | [Press](press.jsfx) | Compressor | 10 Compressor | — | — |
 | [Quince](quince.jsfx) | Dynamic EQ | 27 Dynamic EQ | — | — |
-| [Ratio](ratio.jsfx) | Mod math | — | — | 10 · Input A (CV), Input B (CV) → CV |
+| [Ratio](ratio.jsfx) | Mod math | 変調 | — | 10 · Input A (CV), Input B (CV) → CV |
 | [Ripple](ripple.jsfx) | Chorus | 2 Chorus | — | — |
 | [Roulade](roulade.jsfx) | Rotary | 44 Rotary | — | — |
 | [Salt](salt.jsfx) | VCA | 8 VCA | — | 3 · Audio (Audio), Control (CV/Gate) → Audio |
@@ -83,6 +83,6 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Noise �
 | [Toffee](toffee.jsfx) | Tape | 24 Tape | — | — |
 | [Turntable](turntable.jsfx) | Pan + tremolo | 5 Pan | — | — |
 | [Twist](twist.jsfx) | Phaser | 11 Phaser | — | — |
-| [Wafer](wafer.jsfx) | Step | — | — | 11 · なし → CV |
+| [Wafer](wafer.jsfx) | Step | 変調 | — | 11 · なし → CV |
 | [Whisk](whisk.jsfx) | Clock | — | — | 15 · なし → CV/Gate |
 | [Yeast](yeast.jsfx) | MIDI ADSR | — | — | 2 · Gate (CV/Gate) → CV |
