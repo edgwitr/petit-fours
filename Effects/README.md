@@ -36,6 +36,10 @@
 
 ID 1〜32 は単体 JSFX の連続値スライダーからラックの名前、初期値、単位、範囲を取得する。[tools/rack.py](../tools/rack.py) の layout は保存順を表し、数字は単体のスライダー番号、None は空き枠を示す。Press の Mix は単体の 6 番をラックの 3 番に配置する。ラック専用の Rate と Mix、Turntable の Depth 初期値 60%、ラック側の対数カーブは別途指定する。単体ノブの範囲、刻み、リセット値も生成時に検査する。
 
+Sift、Coulis、Press、Popcorn、Caramel、Shell のモードは単体の選択肢と ui_choice の順番・初期値・表示名を照合する。ラック固有の Turntable の Free / Sync と Spatula のビットフラグは別に扱う。
+
+mod を filter-map より先に読み込む。pf_mod_linear は線形、pf_mod_octaves はオクターブ単位の変調を範囲内に制限する。pf_mod_span は表示用の low / high をゼロにしてから各経路の符号付きの深さを加算する。単極は 0 から深さまで、双極は正負の両側に広がる。
+
 Sift と Coulis は filter-map でラックの値を実単位へ変換し、Charlotte の発音部の初期値も生成する。発音部の Sift は Charlotte の slider14 に合わせて Resonance を 18% にする。単体とラックは 15%。変調範囲の描画と音声処理は同じ関数を呼ぶ。filter-panel は発音部のノブと、4 本の Route の Target リストから作る変調先表示を含む。
 
 ID 33〜50 のパラメーターとプリセットは [tools/fx.py](../tools/fx.py) に定義する。リポジトリのルートで `python3 tools/fx.py`、`python3 tools/rack.py`、`python3 tools/catalog.py` の順に実行し、単体版と変換表、ラックの登録表、Studio を更新する。
@@ -168,7 +172,7 @@ CharlotteOrchard は既存の 2 発振器を切った発音テスト。追加発
 
 リポジトリのルートで `python3 tests/charlotte_gui.py` を実行し、最後に表示された一時 RPP を
 REAPER の新しいタブで開く。REAPER の Effects/petit-fours に導入しておく。
-画面下の QA 152/152 と Fail 欄が空であることを確認する。失敗時は番号をターミナルの一覧と照合する。
+画面下の QA 153/153 と Fail 欄が空であることを確認する。失敗時は番号をターミナルの一覧と照合する。
 最後に発振器の追加、移動、削除、プリセット切り替えを試し、空の Init に戻る。
 テスト用 JSFX が入力座標とボタン状態、メニューの返り値を再現する。
 OS のポインター座標や実際のポップアップは別途、通常版で確認する。
@@ -188,7 +192,7 @@ OS のポインター座標や実際のポップアップは別途、通常版�
 `rack-catalog.jsfx-inc`、`filter-map.jsfx-inc`、`filter-panel.jsfx-inc` を再生成し、`python3 tests/package.py` で整合性を確認する。
 v4 の先頭 344 セルには基本設定、レーン、LFO、並列ウェイトを格納する。
 後続の 24 × 10 セルは各 FX のモードと、追加 3 項目の値・変調元・深さ。
-`python3 tests/assort_gui.py` が出力する RPP を別タブで開き、QA 208/208 と空の Fail 欄を確認する。
+`python3 tests/assort_gui.py` が出力する RPP を別タブで開き、QA 211/211 と空の Fail 欄を確認する。
 タブを保存せずに閉じ、`python3 tests/assort_gui.py --clean` で検証用ファイルを片付ける。
 
 各 FX の ID に 320512 セルのアドレス範囲を割り当てる。先頭 512 は小さな状態、残りを
@@ -213,3 +217,11 @@ Parfait は 4096 点の Hann 窓を 1024 サンプルずつ移動する。左右
 Meringue の K 特性と 4 倍補間は [ITU-R BS.1770-5](https://www.itu.int/rec/R-REC-BS.1770/en) の Annex 1、2 を参照。積算は −70 LUFS と相対 −10 LU のゲートを使い、再集計用のエネルギーを 0.1 LU 刻みでまとめる。
 
 48 kHz で `python3 tests/meter_gui.py` の一時 RPP を別タブで開き、72 フレーム以降に 14 of 14 と空の Failed 欄を確認する。逆相正弦波、997 Hz の基準音、無音、サンプル間ピーク、DC、ハム、微小信号、Range 0 の初期出力を検査する。閉じて `python3 tests/meter_gui.py --clean` を実行する。
+
+### ラックの安定性検査
+
+`python3 tests/rack_stress.py` が表示する一時 RPP を別タブで開く。600 / 600、Failed 0 を確認し、閉じて同じコマンドに `--clean` を付ける。単体とラックの比較には別途 fx_parity.py を使う。
+
+- 50 種 × 3 レート × 4 条件。検査用のコード内だけで srate を 44100、48000、96000 に切り替える。ホストのレート変更やデバイス再初期化は対象外。
+- 各 4096 サンプルで無音、全ノブ下限、全ノブ上限、マクロ急変を試す。無音時の残留、絶対値 1000 以上や非数、隣接スロットの先頭への書き込みを検出する。長い残響や複数枠の組み合わせは別途検証する。
+- 最大所要時間は初回の DSP 初期化と検査コードを含む。描画スレッドでの目安で、再生時の CPU 使用率とは異なる。

@@ -37,9 +37,6 @@ function pf_eq_prepare(out,hz,db,q,mode) local(g,a,k) (
 function pf_eq_tick(c,b,x) (
   pf_svf_mix(b,x,c[0],c[1],c[2],c[3],c[4]);
 );
-function pf_eq_label(mode) (
-  mode==0 ? "Bell" : mode==1 ? "Low shelf" : mode==2 ? "High shelf" : "Notch";
-);
 
 // Four all-pass stages per channel. Blend with dry for two moving notches.
 function pf_phaser_channel(b,x,center,span,lfo) local(hz,g,coef,y) (

@@ -35,6 +35,18 @@ click(690,115,'!256[0] && !256[20]',3)
 click(690,115,'256[131]==68 && 256[6]==87',2)
 click(60,78,'!slider11 && 256[6]==87')
 click(55,320,'!selected')
+click(565,370,'slider17==2 && biscuit_sound(0,0)==1 && !biscuit_sound(1,0)')
+click(125,320,'selected==1')
+click(485,370,'slider18==1 && !biscuit_sound(1,1) && biscuit_sound(0,0)')
+click(174,81,'slider11 && !biscuit_sound(1,slider11) && biscuit_sound(2,slider11)')
+click(665,369,'!slider17 && !slider18 && biscuit_sound(1,1) && 256[6]==87')
+# Trigger the same code used by the sequencer and MIDI, with a mixed kit.
+after.append(f"""qa_frame=={len(before)+1} ? (
+  biscuit_pattern(600,1); 600[16]=112;
+  biscuit_step(600,0,0);
+  0[2]==biscuit_base(0,1) && 0[3]==36000 && 16[2]==biscuit_base(1,0) ?
+    qa_pass+=1 : strcat(#qa_fail," mixed");
+);""")
 s=s.replace('@gfx 782 464','@gfx 782 464\n'+'\n'.join(before))
 s+='\n'+'\n'.join(after)+'''
 qa_frame==2 ? (

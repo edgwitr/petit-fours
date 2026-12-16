@@ -288,6 +288,9 @@ qa_frame==8 ? (
     qa_eq[1]==1000 && !qa_eq[2] && qa_eq[3]==1 && !qa_eq[4] ? qa_pass+=1 : strcat(#qa_fail," init");
   pf_sift_cutoff_mod(2400,1)==18000 && pf_sift_cutoff_mod(30,-1)==30 &&
     pf_sift_resonance_mod(18,-1)==0 && pf_sift_resonance_mod(18,1)==100 ? qa_pass+=1 : strcat(#qa_fail," limits");
+  qa_span.low=qa_span.high=0;
+  qa_span.pf_mod_span(-0.5,0); qa_span.pf_mod_span(0.2,0); qa_span.pf_mod_span(-0.25,1);
+  qa_span.low==-0.75 && abs(qa_span.high-0.45)<0.000001 ? qa_pass+=1 : strcat(#qa_fail," span");
   !qa_gen.left && !qa_gen.right ? qa_pass+=1 : strcat(#qa_fail," empty");
 );
 """)
@@ -296,7 +299,7 @@ src += '\n'+'\n'.join(end)+'''
 ui_ink();
 sprintf(#qa_msg,"QA %d/%d   Fail%s   Mouse %d,%d  presses %d at %d,%d",qa_pass,TOTAL,#qa_fail,mouse_x,mouse_y,qa_seen,qa_lastx,qa_lasty);
 ui_text(435,813,#qa_msg,3,1);
-'''.replace('TOTAL',str(len(end)+21))
+'''.replace('TOTAL',str(len(end)+22))
 with fixture.open('x') as f:
     f.write(src)
 project = (root/'Examples/CharlotteRack.RPP').read_text().replace('MAINSEND 1','MAINSEND 0')

@@ -56,6 +56,7 @@ import dynamics.jsfx-inc
 import osc.jsfx-inc
 import generator.jsfx-inc
 import filter.jsfx-inc
+import mod.jsfx-inc
 import filter-map.jsfx-inc
 import stack.jsfx-inc
 import env.jsfx-inc
@@ -192,7 +193,7 @@ function charlotte_position(id,target_id,delta,lo,hi) local(v) (
 );
 function charlotte_via_index(row,j) ((row>=16 ? row-8 : row)*10+j;);
 function charlotte_knob(id,x,y,label,fmt,lo,hi,tick,def,lg,target_id)
-local(hot,slot,linked,k,angle,n,actual,low,high,amt,source,a,b) (
+local(hot,slot,linked,k,angle,n,actual,amt,source,a,b) (
   hot=ui_hit(x-43,y-49,86,104);
   ui_arm && hot && ui_click ? (
     ui_page ? (
@@ -204,13 +205,12 @@ local(hot,slot,linked,k,angle,n,actual,low,high,amt,source,a,b) (
     ui_arm=0; ui_click=0;
   );
   ui_knob(id,x,y,label,fmt,lo,hi,tick,def,lg);
-  slot=28; linked=low=high=0;
+  slot=28; linked=arc.low=arc.high=0;
   loop(4,
     source=slider(slot); amt=0.01*slider(slot+2);
     source>0 && slider(slot+1)==target_id && amt!=0 ? (
       linked=1;
-      source<=2 || source>=7 ? (low-=abs(amt); high+=abs(amt);)
-        : (low+=min(0,amt); high+=max(0,amt););
+      arc.pf_mod_span(amt,source<=2 || source>=7);
     );
     slot+=3;
   );
@@ -219,8 +219,7 @@ local(hot,slot,linked,k,angle,n,actual,low,high,amt,source,a,b) (
     amt=slot[0]*0.01;
     amt!=0 ? (
       linked=1;
-      source<=2 || source==7 || source==8 || (source>16 && rates[source-17]>0) ? (low-=abs(amt); high+=abs(amt);)
-        : (low+=min(0,amt); high+=max(0,amt););
+      arc.pf_mod_span(amt,source<=2 || source==7 || source==8 || (source>16 && rates[source-17]>0));
       ui_page && ui_selected==source-1 ? (
         ui_orange(); gfx_circle(x*ui_s,y*ui_s,34*ui_s,0,1);
       );
@@ -232,8 +231,8 @@ local(hot,slot,linked,k,angle,n,actual,low,high,amt,source,a,b) (
   );
   linked ? (
     ui_orange();
-    a=charlotte_position(id,target_id,low,lo,hi);
-    b=charlotte_position(id,target_id,high,lo,hi);
+    a=charlotte_position(id,target_id,arc.low,lo,hi);
+    b=charlotte_position(id,target_id,arc.high,lo,hi);
     k=0;
     loop(48,
       angle=(0.75+1.5*(a+(b-a)*k/47))*$pi;
@@ -888,7 +887,7 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
       ui_dim(); ui_text(500,160,"White noise added at this point in the lane.",1,0);
     ) : k==5 ? (
       j=0; loop(4,
-        candy_button(460+101*j,58,99,pf_eq_label(j),q[4]==j) ? ui_dial_write(-q-4,j,1);
+        candy_button(460+101*j,58,99,pf_mode_label(7,j),q[4]==j) ? ui_dial_write(-q-4,j,1);
         j+=1;
       );
       pf_coulis_frequency_knob(-q-1,460,160);

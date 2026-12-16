@@ -24,7 +24,7 @@ pf_loud_tick(0,spl0,spl1);
 @gfx 636 332
 strcpy(#ui_hint,"Target is a visual reference only");
 ui_begin(636,332,"MERINGUE","LOUDNESS",0.98,0.72,0.49,0.58,0.25,0.1,2);
-ui_meter_action(260,11,116,"Reset meter") ? clear_meter=1;
+ui_button(260,11,116,30,"Reset meter",0) ? clear_meter=1;
 ui_panel(14,54,608,142);
 ui_readout(32,76,0[20],"MOMENTARY","LUFS",0);
 ui_readout(235,76,0[21],"SHORT TERM","LUFS",0);

@@ -39,6 +39,7 @@ function ui_space(t) local(i,x,y,u,v,w,z,peak) (
     );
   ) : (
     sprintf(#response,"%s    /    %.1f ms",pf_ir_name(slider1),1000*0[2]/srate);
+    slider1==3 && pf_ir_truncated ? strcat(#response,"    /    TRUNCATED");
     ui_caption(32,68,slider1==3 && !pf_ir_length ? "NO IR    /    DRY" : #response);
     ui_color(); loop(135,
       x=floor(i*0[2]/135); y=floor((i+1)*0[2]/135);

@@ -681,7 +681,7 @@ local function frame()
     label(rx+5,147,pair[1].name.."  "..pair[2],3,t and 5 or 4)
     if t and (hot and click or key==pair[2]:lower():byte()) then rack=pair[1] end
   end
-  local action
+  local action,description
   for i,item in ipairs(catalog) do
     local x=18+((i-1)%2)*cw
     local row=math.floor((i-1)/2)-(i>4 and catalogOffset or 0)
@@ -693,6 +693,7 @@ local function frame()
       label(x+9,y+5,item[1],1,t and 3 or 4,cw-35)
       label(x+cw-26,y+8,item[4],3,i<=4 and 5 or 6)
       if rh>=50 then label(x+10,y+26,item[2],3,4,cw-15) end
+      if hot then description=item[1].."   /   "..item[2] end
       if t and hot and click then action=i end
     end
   end
@@ -735,6 +736,7 @@ local function frame()
     if ix then focus,first=ix,math.max(0,ix-rows+1) end
   end
   if r.time_precise()<untilTime then label(18,h-27,status,3,6,w-32)
+  elseif description then label(18,h-27,description,3,5,w-32)
   else label(18,h-27,"J / K   Select      Enter   Open      B   Bypass      T   Theme      Esc   Close",3,4) end
   g.update(); r.defer(frame)
 end

@@ -391,3 +391,11 @@ assert(opened=="JS: petit-fours/meringue.jsfx",opened)
 press(230,642)
 assert(opened=="JS: petit-fours/parfait.jsfx",opened)
 print("Both meters reachable")
+
+local hint
+gfx.drawstr=function(text) if gfx.y==gfx.h-27 then hint=text end end
+reaper.time_precise=function() return 1e6 end
+gfx.mouse_x,gfx.mouse_y=77,669
+tick()
+assert(hint=="Meringue   /   LUFS + true peak",hint)
+print("Compact catalog hover hint OK")

@@ -1,13 +1,6 @@
 // Both hosts provide patch, reset_state and the panel helpers.
 @init
-function candy_button(x,y,w,label,on) local(hot) (
-  hot=ui_hit(x,y,w,25);
-  hot || on ? ui_color() : ui_pair(0.96,0.91,0.85,0.24,0.19,0.21);
-  ui_box(x,y,w,25);
-  hot || on ? ui_pair(1,1,1,0.12,0.07,0.1) : ui_ink();
-  ui_text(x+w/2,y+12,label,3,1);
-  hot && ui_click;
-);
+function candy_button(x,y,w,label,on) (ui_button(x,y,w,25,label,on););
 function candy_menu(x,y,menu) (
   gfx_x=x*ui_s; gfx_y=y*ui_s; ui_click=0; gfx_showmenu(menu);
 );
@@ -89,23 +82,15 @@ function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,h,count,e,mode,label,sk
       m && m!=t ? (pf_box_set(patch,id,m); t=m; candy_page=0; sliderchange(-1););
     );
     mode=e[0];
-    t==1 || t==7 ? (
-      label=t==7 ? pf_eq_label(mode) : mode==0 ? "Low pass" : mode==1 ? "Band pass" : "High pass";
-      candy_button(x+213,y+7,184,label,1) ? (
-        m=candy_menu(x+213,y+32,t==1 ? "Low pass|Band pass|High pass" : "Bell|Low shelf|High shelf|Notch");
+    t==1 || t==7 || t==13 || t==15 ? (
+      candy_button(x+213,y+7,pf_fx_extended(t) ? 84 : 184,pf_mode_label(t,mode),1) ? (
+        m=candy_menu(x+213,y+32,pf_mode_menu(t));
         m ? (mode=e[0]=m-1; sliderchange(-1););
       );
-    ) : pf_fx_extended(t) ? (
-      t==13 || t==15 ? (
-        label=t==15 ? (mode==0 ? "Silk" : mode==1 ? "Ember" : "Edge") :
-          mode==0 ? "1/16" : mode==1 ? "1/8 T" : mode==2 ? "1/8" : mode==3 ? "1/8 dot" : mode==4 ? "1/4" : "1/2";
-        candy_button(x+213,y+7,84,label,1) ? (
-          m=candy_menu(x+213,y+32,t==15 ? "Silk|Ember|Edge" : "1/16|1/8 triplet|1/8|1/8 dotted|1/4|1/2");
-          m ? (mode=e[0]=m-1; sliderchange(-1););
-        );
-      );
+    );
+    pf_fx_extended(t) ? (
       t==10 || t==16 ? (
-        label=t==10 ? (mode ? "Key 3/4" : "Main") : (mode ? "Expand" : "Gate");
+        label=pf_mode_label(t,mode);
         candy_button(x+213,y+7,84,label,mode) ? (mode=e[0]=!mode; sliderchange(-1););
       );
       t==5 && candy_button(x+213,y+7,84,mode ? "Sync" : "Free",mode) ? (mode=e[0]=!mode; sliderchange(-1););
@@ -202,7 +187,7 @@ local(gu,flag,free_lfo,gy,gp,gm,gj,menu_pick,meter,kind,seconds) (
     ui_dim(); ui_text(26,482,#stats,1,0);
   ) : kind==47 ? (
     ui_caption(26,456,"CAB    /    ROOM    /    HALL    /    FILE");
-    ui_dim(); ui_text(26,482,pf_ir_length ? "File uses the shared Ganache IR above." : "File needs an IR above. Empty file passes dry.",1,0);
+    ui_dim(); ui_text(26,482,pf_ir_length ? (pf_ir_truncated ? "File truncated to 32768 samples." : "File uses the shared Ganache IR above.") : "File needs an IR above. Empty file passes dry.",1,0);
   ) : kind==46 ? (
     ui_caption(26,456,"12 BANDS    /    MORE > KEY");
     ui_dim(); ui_text(26,482,"0%: saw     100%: carrier 1+2, voice 3+4",1,0);

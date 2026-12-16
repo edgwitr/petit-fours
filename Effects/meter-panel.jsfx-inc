@@ -5,11 +5,3 @@ function ui_readout(x,y,z,title,unit,alert) (
   alert ? ui_warning() : ui_color(); ui_text(x,y+29,#reading,2,0);
   ui_dim(); ui_text(x+81,y+29,unit,3,0);
 );
-function ui_meter_action(x,y,w,title) local(hot) (
-  hot=ui_hit(x,y,w,30);
-  hot ? ui_color() : ui_pair(0.93,0.88,0.82,0.24,0.19,0.21);
-  ui_box(x,y,w,30);
-  hot ? ui_pair(1,1,1,0.1,0.08,0.09) : ui_ink();
-  ui_text(x+w/2,y+15,title,3,1);
-  hot && ui_click;
-);

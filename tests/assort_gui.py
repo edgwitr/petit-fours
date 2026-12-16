@@ -449,6 +449,13 @@ qa_frame==26 ? (
     qa_err+=abs(qa_unit.left-(qa_i==16)); qa_i+=1;
   );
   !qa_err ? qa_pass+=1 : strcat(#qa_fail," dryamp");
+  qa_len=pf_ir_size(32769);
+  qa_len==32768 && pf_ir_truncated ? qa_pass+=1 : strcat(#qa_fail," trunc");
+  qa_len=pf_ir_size(32768);
+  qa_len==32768 && !pf_ir_truncated ? qa_pass+=1 : strcat(#qa_fail," exact");
+  !strcmp(pf_mode_menu(1),"Low pass|Band pass|High pass") && pf_mode_default(13)==3 &&
+    !strcmp(pf_mode_label(13,3),"1/8 dot") && !strcmp(pf_mode_label(16,1),"Expand") ?
+    qa_pass+=1 : strcat(#qa_fail," mode");
   pf_rack_label(pf_box_format(1,0),pf_box_default(1,0));
   !strcmp(#val,"2400 Hz") ? qa_pass+=1 : strcat(#qa_fail," cutoff");
   pf_rack_label(pf_box_format(5,5),pf_box_default(5,5));
@@ -458,7 +465,7 @@ qa_frame==26 ? (
 );
 ui_ink(); sprintf(#qa_msg,"QA %d/TOTAL   Fail%s",qa_pass,#qa_fail);
 ui_text(480,725,#qa_msg,1,1);
-'''.replace('TOTAL',str(len(end)+84))
+'''.replace('TOTAL',str(len(end)+87))
 with fixture.open('x') as f:
     f.write(src)
 with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='AssortQA',delete=False) as f:

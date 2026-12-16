@@ -2,12 +2,12 @@
 @init
 function pf_sift_cutoff_value(v) (30*(18000/30)^v;);
 function pf_sift_cutoff_init() (2400;);
-function pf_sift_cutoff_mod(base,amount) (max(30,min(18000,base*2^(4*amount))););
+function pf_sift_cutoff_mod(base,amount) (pf_mod_octaves(base,amount,4,30,18000););
 function pf_sift_cutoff_min() (30;);
 function pf_sift_cutoff_max() (18000;);
 function pf_sift_resonance_value(v) (0+100*v;);
 function pf_sift_resonance_init() (18;);
-function pf_sift_resonance_mod(base,amount) (max(0,min(100,base+100*amount)););
+function pf_sift_resonance_mod(base,amount) (pf_mod_linear(base,amount,100,0,100););
 function pf_sift_resonance_min() (0;);
 function pf_sift_resonance_max() (100;);
 function pf_sift_mix_value(v) (0+100*v;);

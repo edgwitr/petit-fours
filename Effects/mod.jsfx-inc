@@ -1,5 +1,10 @@
 // One instance per route. Depth is bipolar; smooth the control, not the LFO.
 @init
+// Accumulate the min/max offsets of a signed route, before destination clamping.
+function pf_mod_span(depth,bipolar) instance(low,high) (
+  low+=bipolar ? -abs(depth) : min(0,depth);
+  high+=bipolar ? abs(depth) : max(0,depth);
+);
 function pf_mod_route(source,percent,slew) instance(amount) (
   amount += (percent*0.01-amount)*slew;
   source*amount;

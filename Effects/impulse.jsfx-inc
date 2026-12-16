@@ -2,12 +2,16 @@
 @init
 function pf_ir_name(v) (v==0 ? "Cab" : v==1 ? "Room" : v==2 ? "Hall" : "File";);
 function pf_ir_pool() (8000000;);
+function pf_ir_size(frames) (
+  pf_ir_truncated=frames>32768;
+  min(32768,max(0,frames));
+);
 function pf_ir_load(fd) local(ch,rate,n,i,raw,dst,energy,scale) (
-  n=0; dst=pf_ir_pool(); raw=dst+32768;
+  pf_ir_truncated=n=0; dst=pf_ir_pool(); raw=dst+32768;
   fd>=0 ? (
     ch='rqsr'; rate=srate; file_riff(fd,ch,rate);
     ch==1 || ch==2 ? (
-      n=min(32768,floor(file_avail(fd)/ch));
+      n=pf_ir_size(floor(file_avail(fd)/ch));
       n=floor(file_mem(fd,raw,n*ch)/ch);
       i=0; loop(n,dst[i]=ch==1 ? raw[i] : (raw[i*2]+raw[i*2+1])*0.5; i+=1;);
       energy=mem_multiply_sum(-1,dst,n);

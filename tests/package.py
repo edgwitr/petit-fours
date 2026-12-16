@@ -104,6 +104,7 @@ for project, kit in [('Biscuit',0), ('Soundcheck',0), ('SugarRush',0), ('CafeCre
     settings = list(map(float, drums.splitlines()[1].split()))
     assert settings[10]==kit and settings[14]==(project=='Biscuit'), project
     if project=='Soundcheck':
+        assert settings[16:]==[2,1]+[0]*8
         assert re.findall(r'<JS "petit-fours/(\w+)\.jsfx"',demo)==['biscuit','skim','decaf','clarify','parfait','meringue']
     if project=='Biscuit':
         continue
