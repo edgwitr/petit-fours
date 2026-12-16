@@ -37,6 +37,8 @@ import voice.jsfx-inc
 import midi.jsfx-inc
 import wavetable.jsfx-inc
 import layer.jsfx-inc
+import patch.jsfx-inc
+import patisserie-patch.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
@@ -45,6 +47,7 @@ out_pin:Right
 
 @init
 pf_layer_init(slider4);
+pastry_init_patch();
 preview=pf_reserve(stride);
 memset(preview,0,stride);
 preview[4]=0.75;
@@ -60,12 +63,12 @@ function pastry_rate(mode,hz,beats) (
   mode<0.5 ? 0 : mode<1.5 ? pf_lfo_step(hz) : pf_lfo_sync(tempo,beats);
 );
 function pastry_audio(rate) (rate==0 || rate*srate>=20;);
-function pastry_block(patch,shape,tune,amount,rate)
+function pastry_block(connected,shape,tune,amount,rate)
 instance(wave,target,volume,fixed) (
   wave=1+floor(shape+0.5);
   fixed=rate;
   target=pf_semitones(tune);
-  volume=patch>=1.5 && pastry_audio(rate) ? amount*0.01 : 0;
+  volume=connected && pastry_audio(rate) ? amount*0.01 : 0;
 );
 function pastry_smooth()
 instance(ratio,gain,target,volume) (
@@ -86,7 +89,7 @@ instance(fixed,ratio,wave) local(dt,value) (
   value;
 );
 function pastry_pair(buf,step) local(x,y) (
-  direction==2 && depth ? (
+  b_first && depth ? (
     y=b.pastry_osc(buf+1,step,0);
     x=a.pastry_osc(buf,step,y*depth);
   ) : (
@@ -99,7 +102,7 @@ function pastry_pair(buf,step) local(x,y) (
 // edges. The voice allocator reads the actual VCA level from slot 5.
 function pastry_voice(p,step) local(gate,env,signal,cv) (
   gate=p[0]!=4;
-  env=pf_adsr_gate(p+8,gate && slider24,p[3],layer_attack,layer_decay,layer_hold,layer_release);
+  env=pf_adsr_gate(p+8,gate && env_gate,p[3],layer_attack,layer_decay,layer_hold,layer_release);
   env_max=max(env_max,env);
   p[14]+=gate_slew*(gate-p[14]);
   p[14]<0.00001 ? p[14]=0;
@@ -122,7 +125,7 @@ function pastry_tick() local(y,p) (
   gate_mix+=layer_slew*(gate_target-gate_mix);
   env_mix<0.000001 ? env_mix=0;
   gate_mix<0.000001 ? gate_mix=0;
-  pitch_amt+=layer_slew*(slider27-pitch_amt);
+  pitch_amt+=layer_slew*(pitch_target-pitch_amt);
   abs(pitch_amt)<0.000001 ? pitch_amt=0;
   cv_max=env_max=p=y=0;
   loop(voices,
@@ -140,20 +143,16 @@ function pastry_tick() local(y,p) (
   y;
 );
 function pastry_live() (
-  slider11 && slider26 && (slider25==1 || (slider25==2 && slider24)) && ((slider1>=1.5 && slider9>0 && pastry_audio(pastry_rate(slider12,slider13,slider14))) ||
-    (slider6>=1.5 && slider10>0 && pastry_audio(pastry_rate(slider15,slider16,slider17))));
+  audio_target && (gate_target || (env_target && env_gate)) && (a.volume || b.volume);
 );
 
 @block
 pf_layer_block(slider20,slider21,slider22,slider23,slider4);
-audio_target=slider11 && slider26;
-env_target=slider25==2;
-gate_target=slider25==1;
-a.pastry_block(slider1,slider2,slider3,slider9,pastry_rate(slider12,slider13,slider14));
-b.pastry_block(slider6,slider7,slider8,slider10,pastry_rate(slider15,slider16,slider17));
-slider18 && slider1>=0.5 && slider6>=0.5 ? (
-  direction=slider18; depth_target=slider19;
-) : depth_target=0;
+pastry_plan();
+a.pastry_block(mix_a,slider2,slider3,slider9,pastry_rate(slider12,slider13,slider14));
+b.pastry_block(mix_b,slider7,slider8,slider10,pastry_rate(slider15,slider16,slider17));
+pitch_target=env_pitch ? slider27 : 0;
+depth_target=fm_active ? slider19 : 0;
 audition && pastry_live() ? (
   preview[0]=1; preview[3]+=1;
   remaining=floor(0.45*srate);
@@ -211,7 +210,8 @@ local(linked,i,t,v,prev,low) (
     );
   );
 );
-strcpy(#ui_hint,slider1<0.5 && slider6<0.5 ? "Add an oscillator to get started." :
+strcpy(#ui_hint,!patch_ok ? "Patch unavailable." :
+  slider1<0.5 && slider6<0.5 ? "Add an oscillator to get started." :
   !slider11 ? "Connect Mixer to VCA." :
   !slider26 ? "Connect VCA to Output." :
   !slider25 ? "Select Gate or ADSR to open the VCA." :

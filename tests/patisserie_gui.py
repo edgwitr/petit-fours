@@ -21,6 +21,7 @@ panel=tail.split('@gfx 974 774')[1]
 block=block.replace('pf_layer_block(slider20,slider21,slider22,slider23,slider4);','''layer_attack=pf_env_attack(slider20); layer_decay=pf_env_decay(slider21);
 layer_hold=slider22*0.01; layer_release=pf_env_release(slider23); layer_target=pf_gain(slider4);''')
 src+='''
+qa_store=pf_reserve(pf_patch_size(4,5));
 function check(ok,tag) (
   qa_total+=1;
   ok ? qa_pass+=1 : (strcat(#fail," "); strcat(#fail,tag););
@@ -33,7 +34,41 @@ function render(n) local(v,maximum) (
 @sample
 spl0=spl1=0;
 @gfx 974 774
-qa_frame+=1; qa_cap=0; qa_scale=min(gfx_w/974,gfx_h/774);
+qa_frame+=1;
+// Test the port contract independently of the product adapter.
+qa_frame==1 ? (
+  g.pf_patch_init(qa_store,4,5);
+  g.pf_patch_node(1,3); g.pf_patch_node(2,2); g.pf_patch_node(3,2);
+  g.pf_patch_port(1,1,2); g.pf_patch_port(2,2,2); g.pf_patch_port(3,3,2);
+  g.pf_patch_port(4,4,1); g.pf_patch_port(5,4,4);
+  check(!g.pf_patch_link(1,1) && !g.pf_patch_link(1,5) && !g.pf_patch_link(2,4),"type");
+  check(!g.pf_patch_link(0,1) && !g.pf_patch_link(5,1) && !g.pf_patch_link(1,6) && !g.pf_patch_link(1,2.5),"ids");
+  check(g.pf_patch_link(1,4) && g.pf_patch_link(1,3),"fan");
+  check(!g.pf_patch_link(2,3) && g.pf_patch_source(3)==1,"busy");
+  check(g.pf_patch_link(3,2) && g.pf_patch_compile() && g.rank[2]>g.rank[3] && g.rank[3]>g.rank[1],"order");
+  check(g.pf_patch_link(2,1) && !g.pf_patch_compile(),"cycle");
+  g.pf_patch_init(qa_store,4,5);
+  check(!g.pf_patch_source(1) && g.pf_patch_compile(),"clear");
+
+  // Enumerate every discrete host state. Keep the oracle independent
+  // of the cache key and restore the initial instrument before clicking.
+  qa_bad=qa_i=0;
+  loop(648,
+    slider26=qa_i%2; slider25=floor(qa_i/2)%3; slider24=floor(qa_i/6)%2;
+    slider18=floor(qa_i/12)%3; slider11=floor(qa_i/36)%2;
+    slider6=floor(qa_i/72)%3; slider1=floor(qa_i/216);
+    pastry_plan();
+    qa_fm=slider1 && slider6 && slider18;
+    !patch_ok || mix_a!=(slider1==2) || mix_b!=(slider6==2) ||
+      audio_target!=(slider11 && slider26) || env_target!=(slider25==2) ||
+      gate_target!=(slider25==1) || env_gate!=slider24 || fm_active!=qa_fm ||
+      (qa_fm && b_first!=(slider18==2)) ? qa_bad+=1;
+    qa_i+=1;
+  );
+  check(!qa_bad,"states");
+  slider1=slider6=slider18=0; slider11=slider24=slider26=1; slider25=2;
+);
+qa_cap=0; qa_scale=min(gfx_w/974,gfx_h/774);
 '''
 steps=[
     (0,0,0,'pf_midi_event(144,69,127); check(!slider1 && !render(2048),"empty");'),

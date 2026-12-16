@@ -1,0 +1,65 @@
+// Translate the current REAPER parameters to a typed patch. No voice state.
+// Node IDs are private to this adapter. Output is a sink.
+@init
+function pastry_init_patch() (
+  node_gate=1; node_env=2; node_a=3; node_b=4;
+  node_mix=5; node_vca=6; node_out=7;
+  in_gate=1; in_fm_a=2; in_fm_b=3; in_mix_a=4; in_mix_b=5;
+  in_signal=6; in_cv=7; in_out=8; in_env_a=9; in_env_b=10;
+  patch_store=pf_reserve(pf_patch_size(7,10));
+  patch_key=-1;
+);
+function pastry_compile() local(ok) (
+  patch.pf_patch_init(patch_store,7,10);
+  patch.pf_patch_node(node_gate,4);
+  patch.pf_patch_node(node_env,2);
+  patch.pf_patch_node(node_a,slider1 ? 3 : 0);
+  patch.pf_patch_node(node_b,slider6 ? 3 : 0);
+  patch.pf_patch_node(node_mix,1);
+  patch.pf_patch_node(node_vca,1);
+  patch.pf_patch_port(in_gate,node_env,4);
+  patch.pf_patch_port(in_fm_a,node_a,2);
+  patch.pf_patch_port(in_fm_b,node_b,2);
+  patch.pf_patch_port(in_env_a,node_a,2);
+  patch.pf_patch_port(in_env_b,node_b,2);
+  patch.pf_patch_port(in_mix_a,node_mix,1);
+  patch.pf_patch_port(in_mix_b,node_mix,1);
+  patch.pf_patch_port(in_signal,node_vca,1);
+  patch.pf_patch_port(in_cv,node_vca,6);
+  patch.pf_patch_port(in_out,node_out,1);
+
+  ok=1;
+  slider24 ? ok*=patch.pf_patch_link(node_gate,in_gate);
+  slider1 ? ok*=patch.pf_patch_link(node_env,in_env_a);
+  slider6 ? ok*=patch.pf_patch_link(node_env,in_env_b);
+  slider1 && slider6 ? (
+    slider18==1 ? ok*=patch.pf_patch_link(node_a,in_fm_b);
+    slider18==2 ? ok*=patch.pf_patch_link(node_b,in_fm_a);
+  );
+  slider1==2 ? ok*=patch.pf_patch_link(node_a,in_mix_a);
+  slider6==2 ? ok*=patch.pf_patch_link(node_b,in_mix_b);
+  slider11 ? ok*=patch.pf_patch_link(node_mix,in_signal);
+  slider25 ? ok*=patch.pf_patch_link(slider25==1 ? node_gate : node_env,in_cv);
+  slider26 ? ok*=patch.pf_patch_link(node_vca,in_out);
+  ok && patch.pf_patch_compile();
+);
+function pastry_plan() local(key,cv) (
+  // Mixed radix over discrete controls only. Rate, gain and modulation
+  // depths stay continuous and never invalidate the execution plan.
+  key=slider1+3*slider6+9*slider11+18*slider18+54*slider24+108*slider25+324*slider26;
+  patch_key!=key ? (
+    patch_key=key;
+    patch_ok=pastry_compile();
+    mix_a=patch_ok && patch.pf_patch_source(in_mix_a);
+    mix_b=patch_ok && patch.pf_patch_source(in_mix_b);
+    env_gate=patch_ok && patch.pf_patch_source(in_gate);
+    env_pitch=patch_ok && (patch.pf_patch_source(in_env_a) || patch.pf_patch_source(in_env_b));
+    audio_target=patch_ok && patch.pf_patch_source(in_signal) && patch.pf_patch_source(in_out);
+    cv=patch.pf_patch_source(in_cv);
+    env_target=patch_ok && cv==node_env;
+    gate_target=patch_ok && cv==node_gate;
+    fm_active=patch_ok && (patch.pf_patch_source(in_fm_a) || patch.pf_patch_source(in_fm_b));
+    // Preserve the previous order during the fade to zero.
+    fm_active ? b_first=patch.rank[node_b]<patch.rank[node_a];
+  );
+);

@@ -1,0 +1,51 @@
+// A bounded patch with one output per node and one source per input.
+// IDs start at 1. Zero means disconnected. Output capabilities and accepted
+// signals are bit masks: audio 1, control 2, gate 4. Fan-out is unrestricted.
+// Storage: capabilities, topological ranks, then (owner, accepts, source).
+@init
+function pf_patch_size(nodes,ports) (2*nodes+3*ports;);
+function pf_patch_init(base,nodes,ports)
+instance(caps,rank,inputs,n,m) (
+  n=nodes; m=ports;
+  caps=base-1; rank=caps+n; inputs=base+2*n-3;
+  memset(base,0,pf_patch_size(n,m));
+);
+function pf_patch_node(id,mask) instance(caps,n) (
+  id>=1 && id<=n && id==floor(id) ? caps[id]=mask : 0;
+);
+function pf_patch_port(id,owner,mask) instance(inputs,n,m) local(q) (
+  id>=1 && id<=m && id==floor(id) && owner>=1 && owner<=n && owner==floor(owner) ? (
+    q=inputs+3*id; q[0]=owner; q[1]=mask; q[2]=0; 1;
+  ) : 0;
+);
+function pf_patch_source(id) instance(inputs,m) (
+  id>=1 && id<=m && id==floor(id) ? inputs[3*id+2] : 0;
+);
+// Build a candidate. Reject unknown endpoints, occupied inputs and type
+// mismatches before writing. Compile before publishing any DSP parameters.
+function pf_patch_link(src,id) instance(inputs,caps,n,m) local(q) (
+  src>=1 && src<=n && src==floor(src) && id>=1 && id<=m && id==floor(id) ? (
+    q=inputs+3*id;
+    q[0] && q[0]!=src && !q[2] && (caps[src]&q[1]) ? (q[2]=src; 1;) : 0;
+  ) : 0;
+);
+// Longest upstream path gives a processing layer. In a DAG the longest
+// path has at most n-1 edges. A change on pass n implies a cycle.
+function pf_patch_compile() instance(inputs,rank,n,m)
+local(pass,changed,q,src,dst) (
+  memset(rank+1,0,n);
+  pass=0;
+  while(
+    changed=0; q=inputs+3;
+    loop(m,
+      src=q[2]; dst=q[0];
+      src && rank[dst]<=rank[src] ? (
+        rank[dst]=rank[src]+1; changed=1;
+      );
+      q+=3;
+    );
+    pass+=1;
+    changed && pass<n;
+  );
+  !changed;
+);
