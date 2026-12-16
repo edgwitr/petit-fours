@@ -1,0 +1,53 @@
+desc:Petit Fours - Pearl
+// Studio 77 Y source input center span +Out +Tune | Quantizer
+tags: modulation
+slider1:50<0,100,0.1>-Input (%)
+slider2:60<0,127,1>-Center
+slider3:12<1,48,1>-Span (st)
+slider4:0<0,3,1{Chromatic,Major,Minor,Min pent}>-Scale
+slider5:0<0,11,1{C,C#,D,D#,E,F,F#,G,G#,A,A#,B}>-Root
+slider6:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+slider7:0<0,100,0.0001>-Out (%)
+slider8:0<-24,24,1>-Tune (st)
+import math.jsfx-inc
+import pitch.jsfx-inc
+import preset.jsfx-inc
+import panel.jsfx-inc
+import pitch-panel.jsfx-inc
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@block
+note=pf_snap_note(slider2+(slider1*0.02-1)*slider3,slider5,pf_scale_mask(slider4));
+slider7=100*pf_note_cv(note);
+slider8=max(-24,min(24,note-60));
+sliderchange(192);
+
+@sample
+spl0=spl0; spl1=spl1;
+
+@gfx 520 344
+function key_label(n) (
+  n==0 ? "C" : n==1 ? "C#" : n==2 ? "D" : n==3 ? "D#" :
+  n==4 ? "E" : n==5 ? "F" : n==6 ? "F#" : n==7 ? "G" :
+  n==8 ? "G#" : n==9 ? "A" : n==10 ? "A#" : "B";
+);
+ui_begin(520,344,"PEARL","QUANTIZER",0.96,0.70,0.53,0.56,0.23,0.09,6);
+ui_bank();
+ui_entry("Init"); ui_param(50); ui_param(60); ui_param(12); ui_param(0); ui_param(0); ui_end_entry();
+ui_entry("Rose Major"); ui_param(50); ui_param(60); ui_param(7); ui_param(1); ui_param(0); ui_end_entry();
+ui_entry("Black Sesame"); ui_param(50); ui_param(57); ui_param(14); ui_param(3); ui_param(9); ui_end_entry();
+ui_factory(520);
+ui_panel(14,50,492,252);
+ui_choice(4,0,0,21,60,120,"Chromatic"); ui_choice(4,1,0,141,60,120,"Major");
+ui_choice(4,2,0,261,60,120,"Minor"); ui_choice(4,3,0,381,60,120,"Min pent");
+i=0; loop(12,ui_choice(5,i,0,21+40*i,98,40,key_label(i)); i+=1;);
+ui_pitch_strip(22,137,40,pf_scale_mask(slider4),slider5,note);
+ui_knob(1,80,225,"Input","%.1f %%",0,100,0.1,50,0);
+ui_knob(2,190,225,"Center","%.0f",0,127,1,60,0);
+ui_knob(3,300,225,"Span","%.0f st",1,48,1,12,0);
+ui_color(); ui_text(430,207,ui_note_name(note,key_label(note%12),#name),2,1);
+sprintf(#tune,"Tune %+.0f st",slider8);
+ui_dim(); ui_text(430,242,#tune,3,1);

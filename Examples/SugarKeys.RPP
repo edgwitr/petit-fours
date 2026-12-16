@@ -1,0 +1,226 @@
+<REAPER_PROJECT 0.1 "7.35" 0
+  TEMPO 100 4 4
+  <TRACK
+    NAME "Pearl / Whisk / Cutter"
+    VOLPAN 0.7 0 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 2
+      LASTSEL 1
+      BYPASS 0 0 0
+      <JS "petit-fours/wafer.jsfx" ""
+        4 0 -
+      >
+      <JS_SER
+        AAAAQAAAAAAAAAAAAACAQQAAAAAAAIA+9igcPwAAgD7NzEw9CtejvrgeBb6PwvU9CtejPFK4nj5mZiY/9ihcP4XrET8pXI8+KVwPPuxROL4AAAAAAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/pearl.jsfx" ""
+        50 57 14 3 9 0 - -
+      >
+      <PROGRAMENV 0 0
+        PARAMBASE 0
+        PLINK 1 0:-1 2 0
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/whisk.jsfx" ""
+        0.25 57 1 0 -
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/cutter.jsfx" ""
+        0 50 12 0 0 -
+      >
+      <PROGRAMENV 0 0
+        PARAMBASE 0
+        PLINK 1 2:-1 4 0
+      >
+      <PROGRAMENV 1 0
+        PARAMBASE 0
+        PLINK 1 0:-3 2 0
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/cinnamon.jsfx" ""
+        44 0 6 140 85 80 -16 0
+      >
+      <PROGRAMENV 1 0
+        PARAMBASE -24
+        PLINK 1 1:-3 7 0
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/salt.jsfx" ""
+        0 0
+      >
+      <PROGRAMENV 0 0
+        PARAMBASE 0
+        PLINK 1 3:-2 5 0
+      >
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 0
+      LENGTH 9.6
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 3c 66
+        E 15240 80 3c 00
+        E 120 b0 7b 00
+      >
+    >
+  >
+  <TRACK
+    NAME "Biscuit"
+    VOLPAN 0.48 0 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 0
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS "petit-fours/biscuit.jsfx" ""
+        93 79 57 50 49 77 71 57 46 47 0 0 -9 0 0 0
+      >
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 0
+      LENGTH 9.6
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 24 70
+        E 0 90 2a 32
+        E 84 80 2a 00
+        E 12 80 24 00
+        E 384 90 2a 4c
+        E 84 80 2a 00
+        E 396 90 26 68
+        E 0 90 2a 32
+        E 84 80 2a 00
+        E 24 80 26 00
+        E 372 90 24 60
+        E 0 90 2a 4c
+        E 84 80 2a 00
+        E 12 80 24 00
+        E 384 90 2a 32
+        E 84 80 2a 00
+        E 396 90 2a 4c
+        E 84 80 2a 00
+        E 176 90 24 53
+        E 96 80 24 00
+        E 124 90 26 6e
+        E 0 90 2a 32
+        E 84 80 2a 00
+        E 24 80 26 00
+        E 372 90 2e 4c
+        E 84 80 2e 00
+        E 396 90 24 70
+        E 0 90 2a 32
+        E 84 80 2a 00
+        E 12 80 24 00
+        E 384 90 2a 4c
+        E 84 80 2a 00
+        E 176 90 2a 2b
+        E 72 80 2a 00
+        E 148 90 26 68
+        E 0 90 2a 32
+        E 84 80 2a 00
+        E 24 80 26 00
+        E 152 90 24 53
+        E 96 80 24 00
+        E 124 90 2e 4c
+        E 84 80 2e 00
+        E 176 90 26 27
+        E 72 80 26 00
+        E 148 90 2a 32
+        E 84 80 2a 00
+        E 396 90 24 60
+        E 0 90 2a 4c
+        E 84 80 2a 00
+        E 12 80 24 00
+        E 164 90 2a 3a
+        E 72 80 2a 00
+        E 148 90 26 6e
+        E 0 90 2a 32
+        E 84 80 2a 00
+        E 24 80 26 00
+        E 372 90 2a 4c
+        E 84 80 2a 00
+        E 396 90 24 70
+        E 0 90 2a 32
+        E 84 80 2a 00
+        E 12 80 24 00
+        E 384 90 2a 4c
+        E 84 80 2a 00
+        E 396 90 26 68
+        E 0 90 2a 32
+        E 84 80 2a 00
+        E 24 80 26 00
+        E 372 90 2a 4c
+        E 84 80 2a 00
+        E 176 90 24 53
+        E 96 80 24 00
+        E 124 90 2a 32
+        E 84 80 2a 00
+        E 396 90 24 60
+        E 0 90 2a 4c
+        E 84 80 2a 00
+        E 12 80 24 00
+        E 384 90 26 6e
+        E 0 90 2a 32
+        E 84 80 2a 00
+        E 24 80 26 00
+        E 372 90 2e 4c
+        E 84 80 2e 00
+        E 396 90 24 70
+        E 0 90 2a 32
+        E 84 80 2a 00
+        E 12 80 24 00
+        E 384 90 2a 4c
+        E 84 80 2a 00
+        E 176 90 24 53
+        E 0 90 2a 2b
+        E 72 80 2a 00
+        E 24 80 24 00
+        E 124 90 26 68
+        E 0 90 2a 32
+        E 84 80 2a 00
+        E 24 80 26 00
+        E 372 90 2a 4c
+        E 84 80 2a 00
+        E 176 90 26 27
+        E 72 80 26 00
+        E 148 90 2a 32
+        E 84 80 2a 00
+        E 396 90 2a 4c
+        E 84 80 2a 00
+        E 176 90 24 53
+        E 0 90 2a 3a
+        E 72 80 2a 00
+        E 24 80 24 00
+        E 124 90 26 6e
+        E 0 90 2a 32
+        E 84 80 2a 00
+        E 24 80 26 00
+        E 152 90 32 4e
+        E 72 80 32 00
+        E 148 90 24 60
+        E 0 90 2a 4c
+        E 0 90 2b 57
+        E 84 80 2a 00
+        E 12 80 24 00
+        E 0 80 2b 00
+        E 164 90 25 49
+        E 72 80 25 00
+        E 148 b0 7b 00
+      >
+    >
+  >
+>

@@ -54,6 +54,13 @@ for name in modules:
 for demo in (root / 'Examples').glob('*.RPP'):
     for ref in re.findall(r'<JS "([^"]+)"', demo.read_text()):
         assert ref in {'petit-fours/' + name for name in modules}, (demo, ref)
+# RPP PARAMBASE uses the target's native units. Zero adds two octaves to Tune.
+demo=(root/'Examples/SugarKeys.RPP').read_text()
+assert re.findall(r'<JS "petit-fours/(\w+)\.jsfx"',demo)==[
+    'wafer','pearl','whisk','cutter','cinnamon','salt','biscuit']
+assert re.findall(r'<PROGRAMENV (\d+) 0\s+PARAMBASE (-?\d+)\s+PLINK 1 (\d+:-\d+) (\d+) 0',demo)==[
+    ('0','0','0:-1','2'),('0','0','2:-1','4'),('1','0','0:-3','2'),
+    ('1','-24','1:-3','7'),('0','0','3:-2','5')]
 demo=(root/'Examples/Wafer.RPP').read_text()
 assert re.findall(r'<JS "petit-fours/(\w+)\.jsfx"',demo)==['wafer','cinnamon','flake','caramel','milk','fold']
 assert re.findall(r'PLINK 1 (\d+):-1 (\d+) 0',demo)==[('0','2'),('4','5')]
@@ -136,7 +143,7 @@ for name in ('bloom','icing','wafer'):
         return set(re.findall(r'\b(\w+)\s*[+*/-]?=(?!=)',code))
     shared=writes(dsp.split('@block')[-1])&writes(gui)
     assert not shared,(name,shared)
-for name in ('sugar','yeast','syrup','peel','slice','granita','bloom','icing','wafer','sprinkle','ratio','salt','flake','batter','biscuit','fold','press','shell','crown','shard','flan','jelly','honeycomb','palmier','cassata','toffee','strudel','nougat','quince','sherbet','brittle','domino','fondant','taffy',*(n.lower() for n in menu[32:])):
+for name in ('sugar','yeast','syrup','peel','slice','granita','bloom','icing','wafer','pearl','whisk','cutter','sprinkle','ratio','salt','flake','batter','biscuit','fold','press','shell','crown','shard','flan','jelly','honeycomb','palmier','cassata','toffee','strudel','nougat','quince','sherbet','brittle','domino','fondant','taffy',*(n.lower() for n in menu[32:])):
     source=(fx/(name+'.jsfx')).read_text()
     defaults=re.findall(r'^slider\d+:([^<]+)<',source.split('>-Theme')[0],re.M)[:-1]
     for preset,body in re.findall(r'ui_entry\("([^"]+)"\);(.*?)ui_end_entry',source,re.S):

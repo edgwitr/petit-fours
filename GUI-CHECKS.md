@@ -2,6 +2,11 @@
 
 手元のマウス、ディスプレイ、耳で確認したらチェックを入れる。デモを保存するときは別名で。
 
+## 単体の Pearl・Whisk・Cutter
+
+- [x] REAPER で 3 つのパネルと後段の受信値、パルスの間引き、音声出力を確認した。
+- [ ] [SugarKeys.RPP](Examples/SugarKeys.RPP) で Pearl の音階、Whisk の Width、Cutter の Threshold を順に動かして聴き比べる。両テーマの表示と各 FACTORY の切り替えを確認する。
+
 ## Patisserie ｜ 動的な部品と配線
 
 REAPER 上の模擬操作は 246/246。新旧デモの一時コピーは再生と再保存後のパッチ一致を確認済み。

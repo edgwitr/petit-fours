@@ -1,0 +1,13 @@
+// Import pitch and panel first.
+@init
+function ui_pitch_strip(x,y,step,mask,root,note) local(i,current,enabled) (
+  i=0; loop(12,
+    current=i==note%12; enabled=pf_scale_has(mask,root,i);
+    current ? ui_color() : enabled ? ui_ink() : ui_dim();
+    ui_box(x+i*step,y,step-4,current ? 18 : enabled ? 9 : 2);
+    i+=1;
+  );
+);
+function ui_note_name(note,label,str) (
+  sprintf(str,"%s%d",label,floor(note/12)-1);
+);

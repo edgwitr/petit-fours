@@ -1,0 +1,40 @@
+desc:Petit Fours - Cutter
+// Studio 79 X source signal ref threshold +Out | Comparator
+tags: modulation
+slider1:0<0,100,0.1>-Signal (%)
+slider2:50<0,100,0.1>-Ref (%)
+slider3:0<-100,100,1>-Threshold (%)
+slider4:0<0,1,1{Above,Below}>-Mode
+slider5:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+slider6:0<0,100,1>-Out (%)
+import trigger.jsfx-inc
+import preset.jsfx-inc
+import panel.jsfx-inc
+import pulse-panel.jsfx-inc
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@block
+slider6=100*pf_compare(slider1,slider2+slider3,slider4);
+sliderchange(32);
+
+@sample
+spl0=spl0; spl1=spl1;
+
+@gfx 520 332
+ui_begin(520,332,"CUTTER","COMPARATOR",0.96,0.70,0.53,0.56,0.23,0.09,5);
+ui_bank();
+ui_entry("Init"); ui_param(0); ui_param(50); ui_param(0); ui_param(0); ui_end_entry();
+ui_entry("High Shelf"); ui_param(0); ui_param(75); ui_param(0); ui_param(0); ui_end_entry();
+ui_entry("Low Slice"); ui_param(0); ui_param(25); ui_param(0); ui_param(1); ui_end_entry();
+ui_factory(520);
+ui_panel(14,50,492,244);
+ui_choice(4,0,0,21,60,240,"Above"); ui_choice(4,1,0,261,60,240,"Below");
+ui_signed_meter(79,111,"In",slider1*0.01);
+ui_signed_meter(79,136,"Ref",(slider2+slider3)*0.01);
+ui_signed_meter(79,161,"Out",slider6*0.01);
+ui_knob(1,95,232,"Signal","%.1f %%",0,100,0.1,0,0);
+ui_knob(2,260,232,"Ref","%.1f %%",0,100,0.1,50,0);
+ui_knob(3,425,232,"Threshold","%+.0f %%",-100,100,1,0,0);

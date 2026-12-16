@@ -97,6 +97,8 @@ Lanes の B 側の 3/4ch 配線も復元する。任意のピン配線、テー�
 
 ### Mod links
 
+Shift + Y は Pearl、Shift + W は Whisk、Shift + X は Cutter。Pearl の Out と Tune は別の出力として選べる。Cinnamon の tune に Pearl の Tune を割り当てる場合は深さを 100% にする。[SugarKeys.RPP](../Examples/SugarKeys.RPP) に設定例がある。
+
 V → F → 7 の順で Milk、Sift、Ripple を追加する。各 FX を開いたら Studio に戻る。
 L で一覧を開き、Sift の cutoff と Ripple の mix の行でそれぞれ A を押して Milk Out を選ぶ。
 同じ波形で明るさとコーラスの量が変化する。
@@ -107,7 +109,7 @@ Studio で Silk を追加し、Studio に戻って L を押す。もう一度 L 
 - J/K で行を選ぶ。Source 欄または A で前段の Glaze A〜D と各変調元の Out を順番に切り替える。
 - 新規接続は深さ 50% から始まる。− と + で 5 ポイントずつ調整する。
 - Unlink または X で解除する。External は編集対象外。
-- 対応する接続先は Sift、Ripple、Mousse、Press、Caramel のラック使用端子に加え、Swirl の Mix、Bonbon の Frequency と Mix、Flour、Cinnamon の Sustain と Cinnamon の Position。Swirl の Angle は本体で設定する。
+- 対応する接続先は Sift、Ripple、Mousse、Press、Caramel のラック使用端子に加え、Swirl の Mix、Bonbon の Frequency と Mix、Flour、Cinnamon の Sustain と Cinnamon の Position と Tune。Swirl の Angle は本体で設定する。
 - 空のトラックで V → O → L → A と押すと Milk の Out で Cinnamon の Position を動かせる。
 
 REAPER 側の LFO やオーディオ信号による変調が有効な行、前段の 対応する変調元以外からの接続、

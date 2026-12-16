@@ -385,7 +385,10 @@ assert(#chain==1 and opened=="JS: petit-fours/biscuit.jsfx",opened)
 print("Biscuit instrument OK")
 
 chain={}
-for i=1,20 do gfx.mouse_wheel=-120; tick() end
+for i=1,#catalog do gfx.mouse_wheel=-120; tick() end
+press(77,669)
+assert(opened=="JS: petit-fours/cutter.jsfx",opened)
+for i=1,2 do gfx.mouse_wheel=120; tick() end
 press(77,669)
 assert(opened=="JS: petit-fours/meringue.jsfx",opened)
 press(230,642)
@@ -405,3 +408,13 @@ assert(#chain==1 and opened=="JS: petit-fours/patisserie.jsfx" and chain[1].inst
 tick("J")
 assert(#chain==1)
 print("Patisserie insertion and instrument guard OK")
+
+local lines=plan({
+  nodes={{id="p",kind="pearl"},{id="w",kind="whisk"},{id="c",kind="cutter"},{id="o",kind="cinnamon"},{id="a",kind="salt"}},
+  links={{from="p",output="Tune",to="o",input="tune",scale=1},
+         {from="w",output="Out",to="c",input="signal",scale=1},
+         {from="c",output="Out",to="a",input="gain",scale=1}}})
+assert(lines[1].output==7 and lines[1].input==1)
+assert(lines[2].output==4 and lines[2].input==0)
+assert(lines[3].output==5 and lines[3].input==0)
+print("Standalone pitch and gate links OK")

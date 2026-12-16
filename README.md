@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全76種。Init を除く297種類の FACTORY プリセットと、10種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全79種。Init を除く303種類の FACTORY プリセットと、10種類の共有ラックプリセットを収録。
 
 | 入口 | 内容 |
 | --- | --- |
@@ -299,6 +299,16 @@ Position の設定値から 100% に向かう。全域を試すには Position �
 
 [Praline](Examples/Praline.RPP) は 100 BPM の 4 小節。最初の小節は Cinnamon 単体、次は Milk の Out で Cinnamon の Position を動かす。最後の 2 小節では Flour が打鍵に短いノイズを重ねる。3 トラック目で Flour をバイパスして聴き比べられる。
 
+## 単体 FX で音程とリズムを組む
+
+[SugarKeys.RPP](Examples/SugarKeys.RPP) では 1 本の長い C4 を REAPER のパラメータリンクで演奏する。Wafer のステップを描き替えると、音程とリズムが一緒に変わる。Biscuit は別トラックでドラムを担当する。
+
+- **Pearl** は Input の 50% を Center とし、0〜100% を ±Span の範囲に変換して音階に合わせる。Out は MIDI ノート番号を 127 で割った値を百分率で出す。Tune は C4（60）からの差を ±24 半音に収めて Cinnamon の Tune に送る。MIDI ノートは生成しない。
+- **Whisk** の Cycle は拍単位。Song は再生位置に同期し、Free はテンポに合わせて位相を進め続ける。Width を上げると音が長くなる。
+- **Cutter** は Signal と Ref + Threshold を比較し、条件を満たす間だけ Out が 100% になる。デモでは Whisk を Signal、Wafer を Ref に接続し、Out で Salt の Gain を開閉する。Threshold を 12% から 40% に上げると休符が増える。
+
+3 つとも入力音はそのまま通す。Out の更新はオーディオブロック単位。ブロックより短いパルスは取りこぼすことがある。サンプル単位での配線には Patisserie を使える。
+
 ## Sugar と Yeast を変調に使う
 
 [SugarYeast.RPP](Examples/SugarYeast.RPP) では Sugar の三角波が Cinnamon の Position を動かし、MIDI で起動した Yeast が Fold の Blend を動かす。各変調元の Out は同じトラックの後段 FX から REAPER の Parameter Modulation/MIDI Link で選べる。Studio なら [Mod links](Actions/README.md#mod-links) を使う。
@@ -570,6 +580,9 @@ Assort と Charlotte の FX ページでは左下の Factory presets から Peac
 | Wafer | Ramp, Gate |
 | Icing | Ramp, Gate |
 | Ratio | Sum, Average |
+| Pearl | Rose Major, Black Sesame |
+| Whisk | Quick Whip, Slow Fold |
+| Cutter | High Shelf, Low Slice |
 | Salt | Silence, Half |
 | Flake | Dry, Light |
 | Batter | Dry, Parallel |

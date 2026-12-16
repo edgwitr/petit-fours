@@ -1,0 +1,15 @@
+// Shared geometry. Import panel first.
+@init
+function ui_pulse(x,y,width,height,duty,phase) local(edge) (
+  edge=x+width*duty;
+  ui_dim(); ui_line(edge,y+height,x+width,y+height);
+  ui_color(); ui_line(x,y+height,x,y); ui_line(x,y,edge,y); ui_line(edge,y,edge,y+height);
+  ui_ink(); ui_box(x-1+width*phase,y-12,3,height+26);
+);
+function ui_signed_meter(x,y,label,v) local(span) (
+  span=122*max(-1,min(1,v));
+  ui_ink(); ui_text(x,y,label,1,0);
+  ui_dim(); ui_box(x+44,y-2,244,4); ui_box(x+165,y-7,2,14);
+  ui_color(); ui_box(x+166+min(0,span),y-3,abs(span),6);
+  sprintf(#pct,"%+.1f %%",100*v); ui_text(x+332,y,#pct,3,1);
+);

@@ -12,7 +12,7 @@ if '--clean' in sys.argv:
         fixture.unlink()
     sys.exit()
 src=(fx/'patisserie.jsfx').read_text().replace('desc:Petit Fours - Patisserie',header)
-for part in ('patisserie-patch','patisserie-catalog','pattern-panel','panel'):
+for part in ('patisserie-patch','patisserie-catalog','pattern-panel','pulse-panel','pitch-panel','panel'):
     name=part+'.jsfx-inc'
     src=src.replace('import '+name,'').replace('@init',(fx/name).read_text()+'\n',1)
 src=re.sub(r'gfx_showmenu\([^)]*\)','qa_pick',src)

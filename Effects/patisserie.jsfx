@@ -20,6 +20,8 @@ import midi.jsfx-inc
 import patch.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
+import pitch-panel.jsfx-inc
+import pulse-panel.jsfx-inc
 import pattern-panel.jsfx-inc
 import patisserie-catalog.jsfx-inc
 import patisserie-patch.jsfx-inc
@@ -508,20 +510,10 @@ function pattern_view(id,r) local(q,c,ph) (
   ui_text(700,204,"Drag to draw",1,0); ui_text(700,232,"Right click to center",1,0);
   ui_text(700,330,"CV / Gate above zero",1,0);
 );
-function ratio_meter(y,label,v) local(span) (
-  span=122*max(-1,min(1,v));
-  ui_ink(); ui_text(278,y,label,1,0);
-  ui_dim(); ui_box(322,y-2,244,4); ui_box(443,y-7,2,14);
-  ui_color(); ui_box(444+min(0,span),y-3,abs(span),6);
-  sprintf(#pct,"%+.1f %%",100*v); ui_text(610,y,#pct,3,1);
-);
-function clock_view(id,r) local(c,x,w,ph) (
+function clock_view(id,r) local(c,ph) (
   c=coeff+10*id; ph=r[5] || voice_active ? c[8] : 0;
   option(r,5,0,274,154,186); option(r,5,1,460,154,186);
-  x=279; w=360*r[7]*0.01;
-  ui_dim(); ui_line(x+w,292,x+360,292);
-  ui_color(); ui_line(x,292,x,224); ui_line(x,224,x+w,224); ui_line(x+w,224,x+w,292);
-  ui_ink(); ui_box(278+360*ph,212,3,94);
+  ui_pulse(279,224,360,68,r[7]*0.01,ph);
   pastry_knob(15,r,6,366,391); pastry_knob(15,r,7,548,391);
   ui_dim(); ui_text(700,165,r[5] ? "Follow song position" : "Restart on each note",1,0);
   ui_text(700,330,"Pulse / Gate",1,0);
@@ -529,9 +521,9 @@ function clock_view(id,r) local(c,x,w,ph) (
 function trigger_view(id,r) local(c,cut) (
   c=coeff+10*id; cut=r[0]==16;
   option(r,5,0,274,154,186); option(r,5,1,460,154,186);
-  ratio_meter(226,"In",voice_active ? c[6] : 0);
-  ratio_meter(263,cut ? "Ref" : "Clk",voice_active ? c[7] : 0);
-  ratio_meter(300,"Out",voice_active ? c[8] : 0);
+  ui_signed_meter(278,226,"In",voice_active ? c[6] : 0);
+  ui_signed_meter(278,263,cut ? "Ref" : "Clk",voice_active ? c[7] : 0);
+  ui_signed_meter(278,300,"Out",voice_active ? c[8] : 0);
   cut ? pastry_knob(16,r,6,459,393) : (
     ui_ink(); ui_text(459,379,r[5] ? "Sample Input on each rising edge" : "Pick a random value on each rising edge",1,1);
     ui_dim(); ui_text(459,409,"Connect Whisk or a CV to Clock.",1,1);
@@ -547,9 +539,9 @@ function ratio_view(id,r) local(c) (
   option(r,5,4,398,190,124);
   option(r,5,5,522,190,124);
   c=coeff+10*id;
-  ratio_meter(249,"A",voice_active ? c[6] : 0);
-  ratio_meter(279,"B",voice_active ? c[7] : 0);
-  ratio_meter(309,"Out",voice_active ? c[8] : 0);
+  ui_signed_meter(278,249,"A",voice_active ? c[6] : 0);
+  ui_signed_meter(278,279,"B",voice_active ? c[7] : 0);
+  ui_signed_meter(278,309,"Out",voice_active ? c[8] : 0);
   pastry_knob(r[0],r,6,367,393);
   pastry_knob(r[0],r,7,538,393);
   ui_dim(); ui_text(700,253,"Off = 0",1,0);
@@ -598,24 +590,16 @@ function flour_view(id,r) local(i,t,y,prev) (
   ui_dim(); ui_text(700,165,"Independent noise per voice",1,0);
   meter(700,212,240,meters[id]);
 );
-function pearl_note(note,str) (
-  sprintf(str,"%s%d",pastry_choice(14,6,note%12),floor(note/12)-1);
-);
-function pearl_view(id,r) local(i,note,mask,x,live) (
+function pearl_view(id,r) local(i,note,mask,live) (
   i=0; loop(4,option(r,5,i,274+93*i,154,93); i+=1;);
   ui_caption(278,212,"ROOT");
   i=0; loop(12,option(r,6,i,274+31*i,228,31); i+=1;);
   mask=pf_scale_mask(r[5]); live=voice_active;
   note=live ? (coeff+10*id)[8] : pf_snap_note(r[7],r[6],mask);
-  i=0; loop(12,
-    x=275+i*31;
-    i==note%12 ? ui_color() : pf_scale_has(mask,r[6],i) ? ui_ink() : ui_dim();
-    ui_box(x,271,27,i==note%12 ? 18 : pf_scale_has(mask,r[6],i) ? 9 : 2);
-    i+=1;
-  );
+  ui_pitch_strip(275,271,31,mask,r[6],note);
   pastry_knob(14,r,7,344,383);
   pastry_knob(14,r,8,575,383);
-  ui_color(); ui_text(460,380,pearl_note(note,#pitched),2,1);
+  ui_color(); ui_text(460,380,ui_note_name(note,pastry_choice(14,6,note%12),#pitched),2,1);
   ui_dim(); ui_text(460,411,live ? "OUT" : "CENTER",3,1);
   ui_dim(); ui_text(700,211,"Center + CV x Span",1,0);
   ui_text(700,330,"Pitch to Absolute",1,0);

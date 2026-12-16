@@ -26,7 +26,7 @@ register({"Press","Compressor","press","c"},"fx",7,{input={ratio=1,mix=5}})
 register({"Swirl","Stereo rotation","swirl","w"},"fx",2,{input={mix=1}})
 register({"Bonbon","Ring modulation","bonbon","m"},"fx",2,{input={frequency=0,mix=1}})
 register({"Milk","LFO source","milk","v"},"source",4,{out={Out=5}})
-register({"Cinnamon","Wavetable","cinnamon","o"},"layer",7,{input={position=0,sustain=4}})
+register({"Cinnamon","Wavetable","cinnamon","o"},"layer",7,{input={position=0,sustain=4,tune=1}})
 register({"Salt","VCA","salt","a"},"fx",1,{input={gain=0}})
 register({"Flake","Split","flake","p"},"bus",1,{input={copy=0}})
 register({"Batter","Mixer","batter","e"},"bus",2,{input={a=0,b=1}})
@@ -83,6 +83,9 @@ register({"Clarify","Noise reduction","clarify","Q"},"fx",4,{input={threshold=0,
 register({"Parfait","Spectrum","parfait","I"},"meter",2,{input={floor=0}})
 register({"Meringue","LUFS + true peak","meringue","U"},"meter",1,{input={target=0}})
 register({"Sugar","Oscillator","sugar","y"},"source",4,{out={Out=5}})
+register({"Pearl","Quantizer","pearl","Y"},"source",5,{input={input=0,center=1,span=2},out={Out=6,Tune=7}})
+register({"Whisk","Clock","whisk","W"},"source",3,{input={cycle=0,width=1},out={Out=4}})
+register({"Cutter","Comparator","cutter","X"},"source",4,{input={signal=0,ref=1,threshold=2},out={Out=5}})
 -- END MODULES
 local names={}
 for i,item in ipairs(catalog) do

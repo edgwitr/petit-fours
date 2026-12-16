@@ -232,6 +232,14 @@ Meringue の K 特性と 4 倍補間は [ITU-R BS.1770-5](https://www.itu.int/re
 - 各 4096 サンプルで無音、全ノブ下限、全ノブ上限、マクロ急変を試す。無音時の残留、絶対値 1000 以上や非数、隣接スロットの先頭への書き込みを検出する。長い残響や複数枠の組み合わせは別途検証する。
 - 最大所要時間は初回の DSP 初期化と検査コードを含む。描画スレッドでの目安で、再生時の CPU 使用率とは異なる。
 
+## モジュールは単体版から作る
+
+1. 新しいモジュールは共通 DSP と単体 JSFX を先に作る。入出力、FACTORY、両テーマ、Studio の登録を整える。
+2. 単体で REAPER に読み込み、変調元は後段 FX で受信値を測る。音声を加工しない部品は入出力をそのまま通す。
+3. 動作を確認してから Patisserie、Charlotte、Assort などに組み込む。共通のノブや選択肢は単体の slider 宣言から取得し、DSP と描画を共有する。Patisserie の追加メニューに登録する部品は、同名の単体版がないと生成検査に通らない。
+
+単体の Pearl・Whisk・Cutter は `python3 tests/keys_gui.py` で作る一時プロジェクトを再生し、末尾の計測用 FX で PASS を確認する。タブを閉じたら `python3 tests/keys_gui.py --clean` を実行する。RPP の PARAMBASE は接続先の実単位で指定する。Cinnamon の Tune は下限が −24 なので、全域を使うには −24 を指定する。
+
 ## Patisserie
 
 [tools/patisserie.py](../tools/patisserie.py) に部品を登録する。辞書のキーは保存用の種類 ID、入力は 1 から始まる端子番号、パラメータのキーは保存レコード内の位置。登録順は追加メニューにだけ使う。既存の ID と端子の順番は保存データの一部。端子数と信号種別は部品ごとに定義する。Fold は音声 2 入力と Blend 変調を受け、pf_fade で混ぜる。
@@ -252,7 +260,7 @@ Ratio はセル 5 に pf_math の演算番号、6 と 7 に符号付きの入力
 
 slider3 は MIDI（0）と Auto（1）を切り替える。Auto は試聴と排他的に同じ DSP 状態行を使い、MIDI の 3 出力をゼロにする。再生または手動 Run で始まり、停止時は出力を短くフェードする。Yeast は CV の正負を毎サンプル判定する。MIDI モードでは鍵盤を離すと CV が正でもリリースに入り、余韻中に再起動しない。
 
-[pitch.jsfx-inc](pitch.jsfx-inc) は MIDI ノート番号と正規化 CV の変換、音階の判定、Pearl の量子化を共有する。Pearl（種類 14）のセル 5〜8 は音階、ルート、中心音、幅。中心音 + CV × 幅から範囲内の最寄りの音を選び、同距離なら上を取る。音階かルートが変わったら各声のキャッシュをクリアする。Sugar と Cinnamon のセル 7 が 3 のときは Absolute。鍵盤追従と Pitch 深度を通さず、入力を MIDI ノート番号に戻し、voice.jsfx-inc と同じ pf_note_step で位相増分を求める。Pearl のような内部専用部品は standalone=False で登録する。
+[pitch.jsfx-inc](pitch.jsfx-inc) は MIDI ノート番号と正規化 CV の変換、音階の判定、Pearl の量子化を共有する。Pearl（種類 14）のセル 5〜8 は音階、ルート、中心音、幅。中心音 + CV × 幅から範囲内の最寄りの音を選び、同距離なら上を取る。音階かルートが変わったら各声のキャッシュをクリアする。Sugar と Cinnamon のセル 7 が 3 のときは Absolute。鍵盤追従と Pitch 深度を通さず、入力を MIDI ノート番号に戻し、voice.jsfx-inc と同じ pf_note_step で位相増分を求める。音名と音階の表示は pitch-panel、パルスと符号付きメーターは pulse-panel を共有する。
 
 [trigger.jsfx-inc](trigger.jsfx-inc) にパルス判定、比較、立ち上がり検出、値の保持をまとめた。Whisk（種類 15）は Wafer と Icing の Note / Song 位相処理を使い、パターン用の保存領域は使わない。Cutter（16）は Signal 未接続時に 0 を出す。Sprinkle（17）は各声の 3 セルに前のゲート、保持値、発音 ID を持つ。入力の配線とモードの変更時には状態をクリアする。pf_sample_hold は単体版、Charlotte、Patisserie で共有し、各ホストが更新のタイミングを決める。単体版はブロック単位で 0〜100% を出力する。
 
