@@ -193,9 +193,9 @@ local(i,id,lane,j,q,b,t,a,d,w,f,x,y,z,pos,buf,u,v,al,ar,links,idx,weight,total,g
         );
         u=x; v=y; slot=pf_slot(st,id);
         t==1 ? (
-          z=pf_sift_g(30*600^a);
-          u=pf_svf(b+6,x,z,pf_sift_d(100*d),mode);
-          v=pf_svf(b+8,y,z,pf_sift_d(100*d),mode);
+          z=pf_sift_g(pf_sift_cutoff_value(a));
+          u=pf_svf(b+6,x,z,pf_sift_d(pf_sift_resonance_value(d)),mode);
+          v=pf_svf(b+8,y,z,pf_sift_d(pf_sift_resonance_value(d)),mode);
         ) : t==2 ? (
           chorus.phase=b[5]; chorus.pos=b[6]; chorus.age=b[7];
           chorus.pf_chorus(slot+512,size,pf_lfo_step(0.05*60^a),0.008*srate*d,w,x,y);
@@ -214,7 +214,7 @@ local(i,id,lane,j,q,b,t,a,d,w,f,x,y,z,pos,buf,u,v,al,ar,links,idx,weight,total,g
           v=y*pf_pan_lfo(b[5],h1*$pi,1+11*h2,d);
         ) : t==6 ? (z=pf_gain(36*(a-1)); u=x*z; v=y*z;)
         : t==7 ? (
-          pf_eq_prepare(b+10,20*1000^a,36*d-18,0.25*64^w,mode);
+          pf_eq_prepare(b+10,pf_coulis_frequency_value(a),pf_coulis_gain_value(d),pf_coulis_q_value(w),mode);
           u=pf_eq_tick(b+10,b+6,x); v=pf_eq_tick(b+10,b+8,y); w=1;
         ) : t==8 ? (u=x*a; v=y*a; w=1;)
         : t==9 ? (

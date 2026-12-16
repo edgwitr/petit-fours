@@ -56,6 +56,7 @@ import dynamics.jsfx-inc
 import osc.jsfx-inc
 import generator.jsfx-inc
 import filter.jsfx-inc
+import filter-map.jsfx-inc
 import stack.jsfx-inc
 import env.jsfx-inc
 import lfo.jsfx-inc
@@ -67,6 +68,7 @@ import matrix.jsfx-inc
 import stereo.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
+import filter-panel.jsfx-inc
 import charlotte-bank.jsfx-inc
 import delay.jsfx-inc
 import time.jsfx-inc
@@ -171,29 +173,17 @@ function charlotte_source(id,x,y,w) (
   charlotte_source_label(slider(id));
   charlotte_menu(id,x,y,w,"Off|LFO A|LFO B|Mod ADSR|Amp ADSR|Velocity|Wheel|Random|Key");
 );
-function charlotte_target_label(v) (
-  v==0 ? strcpy(#charlotte_label,"Cutoff") :
-  v==1 ? strcpy(#charlotte_label,"Resonance") :
-  v==2 ? strcpy(#charlotte_label,"A tune") :
-  v==3 ? strcpy(#charlotte_label,"B tune") :
-  v==4 ? strcpy(#charlotte_label,"A level") :
-  v==5 ? strcpy(#charlotte_label,"B level") :
-  v==6 ? strcpy(#charlotte_label,"A pan") :
-  v==7 ? strcpy(#charlotte_label,"B pan") :
-  v==8 ? strcpy(#charlotte_label,"Noise") :
-  strcpy(#charlotte_label,"Volume");
-);
 function charlotte_target(id,x,y,w) (
   charlotte_target_label(slider(id));
-  charlotte_menu(id,x,y,w,"Cutoff|Resonance|A tune|B tune|A level|B level|A pan|B pan|Noise|Volume");
+  charlotte_menu(id,x,y,w,charlotte_targets());
 );
 
 // With a route armed, a click on a destination assigns it instead of dragging.
 // Convert a modulation sum back to the same dial scale as its base value.
 function charlotte_position(id,target_id,delta,lo,hi) local(v) (
   v=slider(id);
-  target_id==0 ? v*=2^(4*delta) :
-  target_id==1 ? v+=100*delta :
+  target_id==0 ? v=pf_sift_cutoff_mod(v,delta) :
+  target_id==1 ? v=pf_sift_resonance_mod(v,delta) :
   target_id<=3 ? v+=12*delta :
   target_id==9 ? v+=20*log10(max(0.0001,min(1,1+delta))) :
   v+=100*delta;
@@ -821,7 +811,7 @@ function charlotte_add(kind) local(id,q,k,n) (
       ui_write(k,3,1); ui_write(k+1,0,1); ui_write(k+2,50,1);
       ui_write(k+3,0,1); ui_write(k+4,1,1); ui_write(k+5,9,1);
     ) : id==3 ? ui_write(27,20,1) : id==4 ? (
-      ui_write(13,2400,1); ui_write(14,18,1); ui_write(15,0,1);
+      ui_write(13,pf_sift_cutoff_init(),1); ui_write(14,pf_sift_resonance_init(),1); ui_write(15,0,1);
     );
     pf_stack_insert(lane,id,kind);
     gen_sel=n; gen_scroll=max(0,n-4); sliderchange(-1);
@@ -901,9 +891,9 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
         candy_button(460+101*j,58,99,pf_eq_label(j),q[4]==j) ? ui_dial_write(-q-4,j,1);
         j+=1;
       );
-      ui_knob(-q-1,460,160,"Frequency","%.0f Hz",20,20000,1,1000,1);
-      q[4]!=3 ? ui_knob(-q-2,610,160,"Gain","%.1f dB",-18,18,0.1,0,0);
-      ui_knob(-q-3,760,160,"Q","%.2f",0.25,16,0.01,1,1);
+      pf_coulis_frequency_knob(-q-1,460,160);
+      q[4]!=3 ? pf_coulis_gain_knob(-q-2,610,160);
+      pf_coulis_q_knob(-q-3,760,160);
     ) : k==3 ? (
       j=0; loop(3,
         candy_button(490+96*j,58,94,j==0 ? "Low" : j==1 ? "Band" : "High",
@@ -911,13 +901,13 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
         j+=1;
       );
       id==4 ? (
-        charlotte_knob(13,480,160,"Cutoff","%.0f Hz",30,18000,1,2400,1,0);
-        charlotte_knob(14,610,160,"Reso","%.0f %%",0,100,1,18,0,1);
+        charlotte_knob(13,480,160,"Cutoff","%.0f Hz",pf_sift_cutoff_min(),pf_sift_cutoff_max(),1,pf_sift_cutoff_init(),1,0);
+        charlotte_knob(14,610,160,"Reso","%.0f %%",pf_sift_resonance_min(),pf_sift_resonance_max(),1,pf_sift_resonance_init(),0,1);
       ) : (
-        ui_knob(-q-1,480,160,"Cutoff","%.0f Hz",30,18000,1,2400,1);
-        ui_knob(-q-2,610,160,"Reso","%.0f %%",0,100,1,18,0);
+        pf_sift_cutoff_knob(-q-1,480,160);
+        pf_sift_resonance_knob(-q-2,610,160);
       );
-      ui_knob(-q-4,740,160,"Mix","%.0f %%",0,100,1,100,0);
+      pf_sift_mix_knob(-q-4,740,160);
     );
     k==3 || k==5 ? (
       found=j=0; loop(gen_sel,b=pf_stack_row(lane,lane[j]); b[0]!=3 && b[0]!=5 ? found=1; j+=1;);
@@ -1040,8 +1030,8 @@ loop(voices,
     pf_matrix_add(src,dest,28,4);
 
     // Smooth each voice separately, including changes to the routing itself.
-    dest[0]=max(30,min(18000,slider13*2^(4*dest[0])));
-    dest[1]=max(0,min(100,slider14+100*dest[1]));
+    dest[0]=pf_sift_cutoff_mod(slider13,dest[0]);
+    dest[1]=pf_sift_resonance_mod(slider14,dest[1]);
     dest[2]=slider2+12*dest[2]; dest[3]=slider8+12*dest[3];
     dest[4]=max(0,min(1,slider3*0.01+dest[4]));
     dest[5]=max(0,min(1,slider9*0.01+dest[5]));

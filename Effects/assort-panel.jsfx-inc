@@ -29,57 +29,9 @@ function candy_drag(addr,x,y,w,lo,def,fmt) local(hot,n) (
   lo<0 ? ui_orange() : ui_color();
   ui_box(x+w*(lo<0 ? min(n,0.5) : 0),y+22,w*(lo<0 ? abs(n-0.5) : n),3);
   hot || held==addr ? ui_color() : ui_ink();
+  fmt<0 ? pf_rack_label(fmt,addr[0]) :
   fmt>=51 ? pf_fx_label(fmt,addr[0]) :
-  fmt==1 ? sprintf(#val,"%.0f Hz",30*600^addr[0]) :
-  fmt==2 ? sprintf(#val,"%.2f Hz",0.05*60^addr[0]) :
-  fmt==3 ? sprintf(#val,"%.1f deg",90*addr[0]-45) :
-  fmt==4 ? sprintf(#val,"%.1f Hz",2000^addr[0]) :
   fmt==5 ? sprintf(#val,"%.2f Hz",0.05*400^addr[0]) :
-  fmt==6 ? sprintf(#val,"%.1f dB",36*(addr[0]-1)) :
-  fmt==8 ? sprintf(#val,"%.0f Hz",20*1000^addr[0]) :
-  fmt==9 ? sprintf(#val,"%+.1f dB",36*addr[0]-18) :
-  fmt==10 ? sprintf(#val,"%.2f",0.25*64^addr[0]) :
-  fmt==11 ? sprintf(#val,"%.0f deg",180*addr[0]) :
-  fmt==12 ? sprintf(#val,"%.1f",1+11*addr[0]) :
-  fmt==13 ? sprintf(#val,"%.2f beats",0.25*(1+floor(31*addr[0]+0.5))) :
-  fmt==14 ? sprintf(#val,"%.0f bits",3+floor(13*addr[0]+0.5)) :
-  fmt==15 ? sprintf(#val,"%.0f Hz",500*96^addr[0]) :
-  fmt==16 ? sprintf(#val,"%.1f dB",48*(addr[0]-1)) :
-  fmt==17 ? sprintf(#val,"%.1f : 1",1+11*addr[0]) :
-  fmt==18 ? sprintf(#val,"%.1f ms",0.2*400^addr[0]) :
-  fmt==19 ? sprintf(#val,"%.0f ms",20*40^addr[0]) :
-  fmt==20 ? sprintf(#val,"%.1f dB",24*addr[0]-12) :
-  fmt==21 ? sprintf(#val,"%.2f Hz",0.02*200^addr[0]) :
-  fmt==22 ? sprintf(#val,"%.0f Hz",100*40^addr[0]) :
-  fmt==23 ? sprintf(#val,"%.1f oct",4*addr[0]) :
-  fmt==24 ? sprintf(#val,"%+.1f dB",72*addr[0]-60) :
-  fmt==25 ? sprintf(#val,"%.0f %%",200*addr[0]) :
-  fmt==26 ? sprintf(#val,"%.0f %%",92*addr[0]) :
-  fmt==27 ? sprintf(#val,"%.0f Hz",300*(160/3)^addr[0]) :
-  fmt==28 ? sprintf(#val,"%.0f ms",150*addr[0]) :
-  fmt==29 ? sprintf(#val,"%.1f s",0.2+11.8*addr[0]) :
-  fmt==30 ? sprintf(#val,"%.0f Hz",600*(80/3)^addr[0]) :
-  fmt==31 ? sprintf(#val,"%.1f dB",36*addr[0]) :
-  fmt==32 ? sprintf(#val,"%+.1f dB",36*addr[0]-24) :
-  fmt==33 ? sprintf(#val,"%.1f dB",72*(addr[0]-1)) :
-  fmt==34 ? sprintf(#val,"%.1f dB",90*addr[0]) :
-  fmt==35 ? sprintf(#val,"%.1f : 1",1+9*addr[0]) :
-  fmt==36 ? sprintf(#val,"%.1f ms",0.1*500^addr[0]) :
-  fmt==37 ? sprintf(#val,"%.0f ms",300*addr[0]) :
-  fmt==38 ? sprintf(#val,"%.0f ms",5*200^addr[0]) :
-  fmt==39 ? sprintf(#val,"%+.1f dB",36*addr[0]-12) :
-  fmt==40 ? sprintf(#val,"%.1f dB",24*addr[0]-24) :
-  fmt==41 ? sprintf(#val,"%.2f Hz",0.02*250^addr[0]) :
-  fmt==42 ? sprintf(#val,"%.2f Hz",0.6*20^addr[0]) :
-  fmt==43 ? sprintf(#val,"%+.0f %%",190*addr[0]-95) :
-  fmt==44 ? sprintf(#val,"%.0f ct",60*addr[0]) :
-  fmt==45 ? sprintf(#val,"%.0f Hz",40*50^addr[0]) :
-  fmt==46 ? sprintf(#val,"%.2f Hz",0.1*15^addr[0]) :
-  fmt==47 ? sprintf(#val,"%.1f dB",18*addr[0]) :
-  fmt==48 ? sprintf(#val,"%.0f Hz",2000*6^addr[0]) :
-  fmt==49 ? sprintf(#val,"%.0f Hz",30*20^addr[0]) :
-  fmt==50 ? sprintf(#val,"%.2f ms",20*addr[0]) :
-  fmt==7 ? sprintf(#val,"%.1f ms",8*addr[0]) :
   sprintf(#val,"%.0f %%",100*addr[0]);
   ui_text(x+w/2,y+10,#val,3,1);
 );

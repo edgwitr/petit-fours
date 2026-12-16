@@ -1,49 +1,180 @@
 """Generate rack menus and parameter metadata. List position is the saved FX ID."""
 from pathlib import Path
+import re
 import sys
+from dataclasses import dataclass, replace
+
 sys.dont_write_bytecode=True
 from fx import rack_rows
 
-# Controls use (label, normalized default, display format). Empty slots stay hidden.
-mix=('Mix','1',0)
-effects=[
- ('Sift','Filter', [('Cutoff','log(80)/log(600)',1),('Resonance','0.15',0),mix]),
- ('Ripple','Chorus',[('Rate','log(8.4)/log(60)',2),('Depth','0.4375',7),('Mix','0.45',0)]),
- ('Swirl','Rotate',[('Angle','0.5',3),None,mix]),
- ('Bonbon','Ring',[('Frequency','log(110)/log(2000)',4),None,('Mix','0.3',0)]),
- ('Turntable','Pan',[('Rate','0.5',5),('Depth','0.6',0),mix,('Phase','1',11),('Shape','1/11',12),('Cycle','7/31',13)]),
- ('Pinch','Trim',[('Gain','1',6),None,mix]),
- ('Coulis','EQ',[('Frequency','log(50)/log(1000)',8),('Gain','0.5',9),('Q','1/3',10)]),
- ('Ribbon','VCA',[('Gain','1',0)]),
- ('Crumb','Crusher',[('Bits','4/13',14),('Sample rate','log(12.8)/log(96)',15),('Mix','0.65',0)]),
- ('Press','Compressor',[('Threshold','0.625',16),('Ratio','2/11',17),mix,('Attack','log(60)/log(400)',18),('Release','log(7)/log(40)',19),('Output','0.5',20)]),
- ('Twist','Phaser',[('Rate','log(11.5)/log(200)',21),('Center','log(8.5)/log(40)',22),('Mix','0.5',0),('Sweep','0.675',23)]),
- ('Spatula','Stereo',[('Gain','5/6',24),('Width','0.5',25)]),
- ('Popcorn','Sync delay',[('Feedback','42/92',26),('Tone','log(14)/log(160/3)',27),('Mix','0.24',0),('Ping-pong','1',0)]),
- ('Mousse','Reverb',[('Pre-delay','0.16',28),('Decay','3/11.8',29),('Mix','0.28',0),('Damping','log(28/3)/log(80/3)',30)]),
- ('Caramel','Drive',[('Drive','1/6',31),('Compensation','1',0),('Mix','0.5',0),('Output','2/3',32)]),
- ('Shell','Gate',[('Threshold','30/72',33),('Range','2/3',34),('Ratio','1/9',35),('Attack','log(10)/log(500)',36),('Hold','40/300',37),('Release','log(24)/log(200)',38)]),
- ('Crown','Limiter',[('Input','1/3',39),('Ceiling','23/24',40),('Release','log(20)/log(200)',38)]),
- ('Shard','Clipper',[('Input','1/3',39),('Ceiling','23/24',40),('Softness','0',0)]),
- ('Flan','Flanger',[('Rate','log(0.25/0.02)/log(5/0.02)',41),('Depth','65/100',0),('Mix','50/100',0),('Feedback','125/190',43)]),
- ('Jelly','Vibrato',[('Rate','log(5/0.6)/log(12/0.6)',42),('Depth','16/60',44),('Mix','100/100',0)]),
- ('Honeycomb','Comb',[('Frequency','log(220/40)/log(2000/40)',45),('Feedback','150/190',43),('Mix','40/100',0)]),
- ('Palmier','Wavefolder',[('Drive','12/36',31),('Round','20/100',0),('Mix','45/100',0),('Tone','log(12000/600)/log(16000/600)',30)]),
- ('Cassata','Wow + Flutter',[('Rate','log(0.45/0.1)/log(1.5/0.1)',46),('Wow','28/100',0),('Mix','100/100',0),('Flutter','16/100',0)]),
- ('Toffee','Tape',[('Drive','6/36',31),('Emphasis','35/100',0),('Mix','80/100',0),('Tone','log(11000/600)/log(16000/600)',30)]),
- ('Strudel', 'Crossover', [('Split', 'log(220/30)/log(18000/30)', 1), ('Low', '(100-(0))/200', 25), ('High', '(100-(0))/200', 25)]),
- ('Nougat', 'Two-band comp', [('Split', 'log(220/30)/log(18000/30)', 1), ('Bass', '(-18-(-48))/48', 16), ('Treble', '(-15-(-48))/48', 16), ('Ratio', '(3-(1))/11', 17), ('Release', 'log(140/20)/log(800/20)', 19)]),
- ('Quince', 'Dynamic EQ', [('Frequency', 'log(2800/30)/log(18000/30)', 1), ('Threshold', '(-22-(-48))/48', 16), ('Range', '(6-(0))/18', 47), ('Q', 'log(1.4/0.25)/log(16/0.25)', 10)]),
- ('Sherbet', 'De-esser', [('Split', 'log(6200/2000)/log(12000/2000)', 48), ('Threshold', '(-28-(-48))/48', 16), ('Range', '(6-(0))/18', 47)]),
- ('Brittle', 'Transient', [('Attack', '(5-(-12))/24', 20), ('Sustain', '(0-(-12))/24', 20), ('Mix', '(100-(0))/100', 0)]),
- ('Domino', 'M/S matrix', [('First', '(0-(-12))/24', 20), ('Second', '(0-(-12))/24', 20)]),
- ('Fondant', 'Mono bass', [('Split', 'log(130/30)/log(600/30)', 49), ('Amount', '(100-(0))/100', 0)]),
- ('Taffy', 'Stereo delay', [('Left', '(0-(0))/20', 50), ('Right', '(7-(0))/20', 50)]),
-]
-effects.extend(rack_rows())
 root=Path(__file__).resolve().parents[1]/'Effects'
+
+# Saved order of effects and modulation slots. Numbers are standalone slider IDs.
+# None preserves a hole. 'rate' and 'mix' exist only in the rack.
+layout=[
+    ('Sift', 'Filter', [1, 2, 3]),
+    ('Ripple', 'Chorus', [1, 2, 3]),
+    ('Swirl', 'Rotate', [1, None, 2]),
+    ('Bonbon', 'Ring', [1, None, 2]),
+    ('Turntable', 'Pan', ['rate', 1, 'mix', 2, 3, 4]),
+    ('Pinch', 'Trim', [1, None, 'mix']),
+    ('Coulis', 'EQ', [1, 2, 3]),
+    ('Ribbon', 'VCA', [1]),
+    ('Crumb', 'Crusher', [1, 2, 3]),
+    ('Press', 'Compressor', [1, 2, 6, 3, 4, 5]),
+    ('Twist', 'Phaser', [1, 2, 4, 3]),
+    ('Spatula', 'Stereo', [1, 2]),
+    ('Popcorn', 'Sync delay', [2, 3, 5, 4]),
+    ('Mousse', 'Reverb', [1, 2, 4, 3]),
+    ('Caramel', 'Drive', [1, 3, 4, 5]),
+    ('Shell', 'Gate', [1, 2, 3, 4, 5, 6]),
+    ('Crown', 'Limiter', [1, 2, 3]),
+    ('Shard', 'Clipper', [1, 2, 3]),
+    ('Flan', 'Flanger', [1, 2, 3, 4]),
+    ('Jelly', 'Vibrato', [1, 2, 3]),
+    ('Honeycomb', 'Comb', [1, 2, 3]),
+    ('Palmier', 'Wavefolder', [1, 2, 3, 4]),
+    ('Cassata', 'Wow + Flutter', [1, 2, 3, 4]),
+    ('Toffee', 'Tape', [1, 2, 3, 4]),
+    ('Strudel', 'Crossover', [1, 2, 3]),
+    ('Nougat', 'Two-band comp', [1, 2, 3, 4, 5]),
+    ('Quince', 'Dynamic EQ', [1, 2, 3, 4]),
+    ('Sherbet', 'De-esser', [1, 2, 3]),
+    ('Brittle', 'Transient', [1, 2, 3]),
+    ('Domino', 'M/S matrix', [1, 2]),
+    ('Fondant', 'Mono bass', [1, 2]),
+    ('Taffy', 'Stereo delay', [1, 2]),
+]
+
+@dataclass(frozen=True)
+class Dial:
+    label: str
+    default: float
+    lo: float
+    hi: float
+    step: float
+    unit: str
+    log: bool = False
+
+    def normalized(self):
+        assert self.lo <= self.default <= self.hi and self.hi > self.lo, self
+        if self.log:
+            assert self.lo > 0
+            return f'log({self.default:g}/{self.lo:g})/log({self.hi:g}/{self.lo:g})'
+        return f'{self.default-self.lo:g}/{self.hi-self.lo:g}'
+
+    def value(self):
+        if self.unit in ('bits','beats'):
+            return f'{self.lo:g}+{self.step:g}*floor({(self.hi-self.lo)/self.step:g}*v+0.5)'
+        if self.log:
+            return f'{self.lo:g}*({self.hi:g}/{self.lo:g})^v'
+        return f'{self.lo:g}+{self.hi-self.lo:g}*v'
+
+    def display(self):
+        digits={1:0,0.1:1,0.01:2,0.25:2}[self.step]
+        sign='+' if self.lo < 0 < self.hi and self.label != 'Angle' else ''
+        return f'%{sign}.{digits}f {self.unit.replace("%","%%")}'.rstrip()
+
+# The host automation curve and rack drag curve are deliberately independent.
+log_dials={('Sift',1),('Ripple',1),('Bonbon',1),('Press',3),('Press',4),('Twist',1)}
+extras={'rate':Dial('Rate',1,0.05,20,0.01,'Hz',True),
+        'mix':Dial('Mix',100,0,100,1,'%')}
+slider=re.compile(r'^slider(\d+):([-\d.]+)<([-\d.]+),([-\d.]+),([\d.]+)(:log)?>-([^()\n]+?)(?: \(([^)]+)\))?$',re.M)
+
+def read_dials(name):
+    text=(root/(name.lower()+'.jsfx')).read_text()
+    result={}
+    for idx,default,lo,hi,step,log,label,unit in slider.findall(text):
+        idx=int(idx)
+        label={'Stereo phase':'Phase'}.get(label,label)
+        unit=unit or {'Ratio':': 1','Gain':'%','Bits':'bits'}.get(label,'')
+        result[idx]=Dial(label,*map(float,(default,lo,hi,step)),unit,bool(log) or (name,idx) in log_dials)
+    return result
+
+def check_knobs(name,sliders):
+    # The custom panels are hand positioned. Check each reset and range against
+    # the host slider, allowing a different drag curve from host automation.
+    text=(root/(name.lower()+'.jsfx')).read_text()
+    pattern=r'ui_knob\((\d+),[^,]+,[^,]+,"[^"]+","[^"]+",([-\d.,]+)\)'
+    knobs={int(i):list(map(float,values.split(','))) for i,values in re.findall(pattern,text)}
+    for i,dial in sliders.items():
+        assert knobs.get(i,[])[:4]==[dial.lo,dial.hi,dial.step,dial.default],(name,i,'knob range/reset')
+
+def slots(name,order):
+    sliders=read_dials(name)
+    check_knobs(name,sliders)
+    assert sorted(i for i in order if isinstance(i,int))==sorted(sliders),name
+    for key in order:
+        if key is None:
+            yield None
+            continue
+        dial=extras[key] if isinstance(key,str) else sliders[key]
+        # The free-running rack pan starts more gently than the synced standalone.
+        if name=='Turntable' and key==1:
+            dial=replace(dial,default=60)
+        yield dial
+
+# Charlotte stores Sift mode before Mix. Its exposed resonance starts at 18%.
+def filters():
+    lines=['// Generated by tools/rack.py from Sift and Coulis.','@init']
+    ui=lines.copy()
+    host=(root/'charlotte.jsfx').read_text()
+    targets=re.findall(r'^slider\d+:.*?\{([^}]+)\}>-Route \d+ Target$',host,re.M)
+    assert len(targets)==4 and len(set(targets))==1
+    names=targets[0].split(',')
+    sift=read_dials('Sift')
+    assert len(names)==10 and names[:2]==[sift[i].label for i in (1,2)]
+    ui.append('function charlotte_targets() ("'+'|'.join(names)+'";);')
+    ui.append('function charlotte_target_label(v) (')
+    for j,label in enumerate(names):
+        ui.append(f'  v=={j} ? strcpy(#charlotte_label,"{label}") :')
+    ui.extend(['  strcpy(#charlotte_label,"");',');'])
+    exposed=read_dials('Charlotte')
+    for name,indices in [('Sift',(1,2,4)),('Coulis',(1,2,3))]:
+        dials=read_dials(name)
+        for i,cell in enumerate(indices,1):
+            d=dials[i]
+            if name=='Sift' and i<3:
+                host_dial=exposed[12+i]
+                d=replace(d,default=host_dial.default)
+                assert replace(d,unit='')==host_dial, (d,host_dial)
+            key=name.lower()+'_'+d.label.lower()
+            lines.append(f'function pf_{key}_value(v) ({d.value()};);')
+            lines.append(f'function pf_{key}_init() ({d.default:g};);')
+            if name=='Sift' and i<3:
+                expr='base*2^(4*amount)' if i==1 else f'base+{d.hi-d.lo:g}*amount'
+                lines.append(f'function pf_{key}_mod(base,amount) (max({d.lo:g},min({d.hi:g},{expr})););')
+            label='Reso' if d.label=='Resonance' else d.label
+            if name=='Sift' and i<3:
+                lines.append(f'function pf_{key}_min() ({d.lo:g};);')
+                lines.append(f'function pf_{key}_max() ({d.hi:g};);')
+            ui.append(f'function pf_{key}_knob(id,x,y) (ui_knob(id,x,y,"{label}","{d.display()}",'
+                         f'{d.lo:g},{d.hi:g},{d.step:g},pf_{key}_init(),{int(d.log)}););')
+        lines.append(f'function pf_{name.lower()}_row(q) (')
+        for i,cell in enumerate(indices,1):
+            lines.append(f'  q[{cell}]=pf_{name.lower()}_{dials[i].label.lower()}_init();')
+        lines.append(');')
+    return lines,ui
+
 def render():
     lines=['// Generated by tools/rack.py. IDs are one-based.','@init']
+    effects=[]
+    formats=[]
+    # Negative format IDs belong to these dials. Positive ones are owned by
+    # fx-map or by the panel itself. Format IDs are never serialized.
+    for name,title,order in layout:
+        row=[]
+        for dial in slots(name,order):
+            if not dial:
+                row.append(None)
+                continue
+            fmt=(dial.display(),dial.value())
+            if fmt not in formats:
+                formats.append(fmt)
+            row.append((dial.label,dial.normalized(),-1-formats.index(fmt)))
+        effects.append((name,title,row))
+    effects.extend(rack_rows())
+
     def lookup(name, pairs, fallback, param='t'):
         lines.append(f'function {name}({param}) (')
         lines.extend(f'  {test} ? {value} :' for test,value in pairs)
@@ -66,10 +197,19 @@ def render():
                     value=control[field]
                     pairs.append((f't=={i} && j=={j}',f'"{value}"' if field==0 else value))
         lookup('pf_box_'+key,pairs,'""' if field==0 else '0','t,j')
+    lines.append('function pf_rack_label(fmt,v) (')
+    for i,(label,value) in enumerate(formats,1):
+        lines.append(f'  fmt==-{i} ? sprintf(#val,"{label}",{value}) :')
+    lines.extend(['  strcpy(#val,"");',');'])
     return '\n'.join(lines)+'\n'
 if __name__=='__main__':
-    path=root/'rack-catalog.jsfx-inc'
-    if '--check' in sys.argv:
-        assert path.read_text()==render(), 'Run python3 tools/rack.py'
-    else:
-        path.write_text(render())
+    core,ui=filters()
+    outputs={'rack-catalog.jsfx-inc':render(),
+             'filter-map.jsfx-inc':'\n'.join(core)+'\n',
+             'filter-panel.jsfx-inc':'\n'.join(ui)+'\n'}
+    for name,code in outputs.items():
+        path=root/name
+        if '--check' in sys.argv:
+            assert path.read_text()==code, 'Run python3 tools/rack.py'
+        else:
+            path.write_text(code)

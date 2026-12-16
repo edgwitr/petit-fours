@@ -34,6 +34,10 @@
 
 ## 共通処理の追加と検証
 
+ID 1〜32 は単体 JSFX の連続値スライダーからラックの名前、初期値、単位、範囲を取得する。[tools/rack.py](../tools/rack.py) の layout は保存順を表し、数字は単体のスライダー番号、None は空き枠を示す。Press の Mix は単体の 6 番をラックの 3 番に配置する。ラック専用の Rate と Mix、Turntable の Depth 初期値 60%、ラック側の対数カーブは別途指定する。単体ノブの範囲、刻み、リセット値も生成時に検査する。
+
+Sift と Coulis は filter-map でラックの値を実単位へ変換し、Charlotte の発音部の初期値も生成する。発音部の Sift は Charlotte の slider14 に合わせて Resonance を 18% にする。単体とラックは 15%。変調範囲の描画と音声処理は同じ関数を呼ぶ。filter-panel は発音部のノブと、4 本の Route の Target リストから作る変調先表示を含む。
+
 ID 33〜50 のパラメーターとプリセットは [tools/fx.py](../tools/fx.py) に定義する。リポジトリのルートで `python3 tools/fx.py`、`python3 tools/rack.py`、`python3 tools/catalog.py` の順に実行し、単体版と変換表、ラックの登録表、Studio を更新する。
 
 
@@ -164,7 +168,7 @@ CharlotteOrchard は既存の 2 発振器を切った発音テスト。追加発
 
 リポジトリのルートで `python3 tests/charlotte_gui.py` を実行し、最後に表示された一時 RPP を
 REAPER の新しいタブで開く。REAPER の Effects/petit-fours に導入しておく。
-画面下の QA 150/150 と Fail 欄が空であることを確認する。失敗時は番号をターミナルの一覧と照合する。
+画面下の QA 152/152 と Fail 欄が空であることを確認する。失敗時は番号をターミナルの一覧と照合する。
 最後に発振器の追加、移動、削除、プリセット切り替えを試し、空の Init に戻る。
 テスト用 JSFX が入力座標とボタン状態、メニューの返り値を再現する。
 OS のポインター座標や実際のポップアップは別途、通常版で確認する。
@@ -181,10 +185,10 @@ OS のポインター座標や実際のポップアップは別途、通常版�
 ## Assort 共通ラック
 
 `tools/rack.py` の並びが保存 ID になる。定義を変更したら `python3 tools/rack.py` で
-`rack-catalog.jsfx-inc` を再生成し、`python3 tests/package.py` で整合性を確認する。
+`rack-catalog.jsfx-inc`、`filter-map.jsfx-inc`、`filter-panel.jsfx-inc` を再生成し、`python3 tests/package.py` で整合性を確認する。
 v4 の先頭 344 セルには基本設定、レーン、LFO、並列ウェイトを格納する。
 後続の 24 × 10 セルは各 FX のモードと、追加 3 項目の値・変調元・深さ。
-`python3 tests/assort_gui.py` が出力する RPP を別タブで開き、QA 205/205 と空の Fail 欄を確認する。
+`python3 tests/assort_gui.py` が出力する RPP を別タブで開き、QA 208/208 と空の Fail 欄を確認する。
 タブを保存せずに閉じ、`python3 tests/assort_gui.py --clean` で検証用ファイルを片付ける。
 
 各 FX の ID に 320512 セルのアドレス範囲を割り当てる。先頭 512 は小さな状態、残りを

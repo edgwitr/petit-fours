@@ -449,10 +449,16 @@ qa_frame==26 ? (
     qa_err+=abs(qa_unit.left-(qa_i==16)); qa_i+=1;
   );
   !qa_err ? qa_pass+=1 : strcat(#qa_fail," dryamp");
+  pf_rack_label(pf_box_format(1,0),pf_box_default(1,0));
+  !strcmp(#val,"2400 Hz") ? qa_pass+=1 : strcat(#qa_fail," cutoff");
+  pf_rack_label(pf_box_format(5,5),pf_box_default(5,5));
+  !strcmp(#val,"2.00 beats") ? qa_pass+=1 : strcat(#qa_fail," cycle");
+  pf_rack_label(pf_box_format(7,2),pf_box_default(7,2));
+  !strcmp(#val,"1.00") ? qa_pass+=1 : strcat(#qa_fail," Q");
 );
 ui_ink(); sprintf(#qa_msg,"QA %d/TOTAL   Fail%s",qa_pass,#qa_fail);
 ui_text(480,725,#qa_msg,1,1);
-'''.replace('TOTAL',str(len(end)+81))
+'''.replace('TOTAL',str(len(end)+84))
 with fixture.open('x') as f:
     f.write(src)
 with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='AssortQA',delete=False) as f:

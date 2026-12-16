@@ -19,6 +19,7 @@ import dynamics.jsfx-inc
 import lfo.jsfx-inc
 import osc.jsfx-inc
 import filter.jsfx-inc
+import filter-map.jsfx-inc
 import delay.jsfx-inc
 import time.jsfx-inc
 import reverb.jsfx-inc

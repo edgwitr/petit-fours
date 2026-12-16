@@ -164,6 +164,7 @@ click(95,745,'!patch[2]')
 
 src = (fx/'charlotte.jsfx').read_text().replace('desc:Petit Fours - Charlotte','desc:Charlotte GUI check')
 src = src.replace('import assort-panel.jsfx-inc','').replace('@init',(fx/'assort-panel.jsfx-inc').read_text()+'\n',1)
+src = src.replace('import filter-panel.jsfx-inc','').replace('@init',(fx/'filter-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
 src = re.sub(r'gfx_showmenu\([^)]*\)', 'qa_menu', src)
 src = src.replace('mouse_x','qa_x').replace('mouse_y','qa_y').replace('mouse_cap','qa_cap')
@@ -281,6 +282,12 @@ qa_frame==8 ? (
   memset(qa_lane,0,184);
   qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states);
   qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext);
+  pf_stack_insert(qa_lane,4,3); pf_stack_insert(qa_lane,6,5);
+  qa_filter=pf_stack_row(qa_lane,4); qa_eq=pf_stack_row(qa_lane,6);
+  qa_filter[1]==2400 && qa_filter[2]==18 && qa_filter[3]==0 && qa_filter[4]==100 &&
+    qa_eq[1]==1000 && !qa_eq[2] && qa_eq[3]==1 && !qa_eq[4] ? qa_pass+=1 : strcat(#qa_fail," init");
+  pf_sift_cutoff_mod(2400,1)==18000 && pf_sift_cutoff_mod(30,-1)==30 &&
+    pf_sift_resonance_mod(18,-1)==0 && pf_sift_resonance_mod(18,1)==100 ? qa_pass+=1 : strcat(#qa_fail," limits");
   !qa_gen.left && !qa_gen.right ? qa_pass+=1 : strcat(#qa_fail," empty");
 );
 """)
@@ -289,7 +296,7 @@ src += '\n'+'\n'.join(end)+'''
 ui_ink();
 sprintf(#qa_msg,"QA %d/%d   Fail%s   Mouse %d,%d  presses %d at %d,%d",qa_pass,TOTAL,#qa_fail,mouse_x,mouse_y,qa_seen,qa_lastx,qa_lasty);
 ui_text(435,813,#qa_msg,3,1);
-'''.replace('TOTAL',str(len(end)+19))
+'''.replace('TOTAL',str(len(end)+21))
 with fixture.open('x') as f:
     f.write(src)
 project = (root/'Examples/CharlotteRack.RPP').read_text().replace('MAINSEND 1','MAINSEND 0')
