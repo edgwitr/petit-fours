@@ -3,10 +3,10 @@
 音作りやミックスで使う処理を、どこから呼び出せるかで整理した。対象は Petit Fours 内の実装。
 REAPER 標準 FX や外部プラグインは含めない。下の番号は開発順の提案。未実装の項目は製品名を決めていない。
 
-- **単体**は REAPER の FX チェーンに挿せる JSFX。Studio での分類が fx のものは 41 種。
-- **ラック**は Assort と Charlotte の Assort FX の共通メニュー。単体 FX 全 41 種に対応。Charlotte では全ボイスを合算した後に処理する。
+- **単体**は REAPER の FX チェーンに挿せる JSFX。Studio での分類が fx のものは 47 種。
+- **ラック**は Assort と Charlotte の Assort FX の共通メニュー。単体 FX 全 47 種に対応。Charlotte では全ボイスを合算した後に処理する。
 - **発音部**は Charlotte の GENERATORS 内。音ごとに処理できる。現時点で音声を加工する行は Sift と Coulis。
-- **未搭載**はその場所で直接選べないという意味。ノブの有無と信号処理を確認した。単体版とラック版は全 41 種の代表設定で波形を比較済み。条件は [共通処理の検証](README.md#共通処理の追加と検証) を参照。
+- **未搭載**はその場所で直接選べないという意味。ノブの有無と信号処理を確認した。単体版とラック版は全 47 種の代表設定で波形を比較済み。条件は [共通処理の検証](README.md#共通処理の追加と検証) を参照。
 
 ## 単体 FX 全32種とラックの差
 
@@ -48,6 +48,12 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 | リピート | [Pralinette](pralinette.jsfx) | Length、Hold、Mix | 未搭載 |
 | フリーズ | [Gelato](gelato.jsfx) | Slice、Hold、Mix、Pitch | 未搭載 |
 | グラニュラー | [Confetti](confetti.jsfx) | Size、Pitch、Mix、Lookback、Scatter | 未搭載 |
+| レゾネーター | [Chime](chime.jsfx) | Root、Focus、Mix | 未搭載 |
+| フォルマントフィルター | [Eclair](eclair.jsfx) | Vowel、Focus、Mix、Shift | 未搭載 |
+| ロータリースピーカー | [Roulette](roulette.jsfx) | Speed、Depth、Mix、Split | 未搭載 |
+| アンプシミュレーター | [Brioche](brioche.jsfx) | Drive、Tone、Mix、Bias、Output | 未搭載 |
+| ボコーダー | [Chantilly](chantilly.jsfx) | Pitch、Release、Mix、Key、Output | 未搭載 |
+| 畳み込み・キャビネットIR | [Ganache](ganache.jsfx) | Model、Trim、Mix | 未搭載 |
 | リバーブ | [Mousse](mousse.jsfx) プリディレイ、減衰時間、高域減衰 | Pre-delay、Decay、Damping、Mix | 未搭載 |
 | ゲイン調整 | [Pinch](pinch.jsfx) −36〜0 dB | 同じ減衰範囲に Mix を追加 | 発振器の Level と共通 Output あり。独立したゲイン行は未搭載 |
 | VCA | [Ribbon](ribbon.jsfx) 0〜100% | 0〜100% | 共通の音量 ADSR あり |
@@ -65,7 +71,7 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 
 ## 追加候補と順序
 
-1〜3、5〜9 は実装済み。4 は進行中。10 以降は用途別に独立して追加できる。単体版のある項目はラックへの移植を優先する。
+1〜3、5〜10 は実装済み。4 は進行中。11 以降は用途別に独立して追加できる。単体版のある項目はラックへの移植を優先する。
 発音部には音ごとに処理する意味のあるものを選ぶ。すべてを各ボイスに複製すると、特に残響や長いディレイでメモリ消費が増える。
 
 | 順 | テーマ | 実装・検証すること |

@@ -29,7 +29,7 @@ function candy_drag(addr,x,y,w,lo,def,fmt) local(hot,n) (
   lo<0 ? ui_orange() : ui_color();
   ui_box(x+w*(lo<0 ? min(n,0.5) : 0),y+22,w*(lo<0 ? abs(n-0.5) : n),3);
   hot || held==addr ? ui_color() : ui_ink();
-  fmt>=51 ? pf_time_label(fmt,addr[0]) :
+  fmt>=51 ? pf_fx_label(fmt,addr[0]) :
   fmt==1 ? sprintf(#val,"%.0f Hz",30*600^addr[0]) :
   fmt==2 ? sprintf(#val,"%.2f Hz",0.05*60^addr[0]) :
   fmt==3 ? sprintf(#val,"%.1f deg",90*addr[0]-45) :
@@ -176,33 +176,41 @@ function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,h,count,e,mode,label,sk
       strlen(label) && !skip ? (
         v=j<3 ? q+2+j*3 : e+1+(j-3)*3; cx=x+12+(j%3)*132;
         ui_dim(); ui_text(cx+60,y+50,label,1,1);
-        candy_drag(v,cx,y+61,120,0,pf_box_default(t,j),pf_box_format(t,j));
-        k=v[1];
-        k ? (
-          ui_color();
-          ui_box(cx+118*pf_box_value(v,sources),y+81,2,8);
-        );
-        k>8 ? sprintf(#from,"LFO %c",56+k) : k ? sprintf(#from,"M%d",k) : strcpy(#from,"+ Mod");
-        candy_button(cx,y+101,k ? 55 : 120,#from,k) ? (
-          strcpy(#sources,"None|Macro 1|Macro 2|Macro 3|Macro 4|Macro 5|Macro 6|Macro 7|Macro 8");
-          h=0;
-          loop(6,
-            patch[320+h*3] ? (
-              sprintf(#tag,"|LFO %c",65+h); strcat(#sources,#tag);
-            );
-            h+=1;
+        t==47 && j==0 ? (
+          // A new IR rebuilds the partitions. Expose a choice, never an LFO target.
+          candy_button(cx,y+61,120,pf_ir_name(pf_fx_model_value(v[0])),1) ? (
+            m=candy_menu(cx,y+86,"Cab|Room|Hall|File");
+            m ? (v[0]=(m-1)/3; sliderchange(-1););
           );
-          m=candy_menu(cx,y+126,#sources);
-          m>=10 ? (
-            count=m-9; h=m=0;
+        ) : (
+          candy_drag(v,cx,y+61,120,0,pf_box_default(t,j),pf_box_format(t,j));
+          k=v[1];
+          k ? (
+            ui_color();
+            ui_box(cx+118*pf_box_value(v,sources),y+81,2,8);
+          );
+          k>8 ? sprintf(#from,"LFO %c",56+k) : k ? sprintf(#from,"M%d",k) : strcpy(#from,"+ Mod");
+          candy_button(cx,y+101,k ? 55 : 120,#from,k) ? (
+            strcpy(#sources,"None|Macro 1|Macro 2|Macro 3|Macro 4|Macro 5|Macro 6|Macro 7|Macro 8");
+            h=0;
             loop(6,
-              patch[320+h*3] ? (count-=1; !count ? m=10+h;);
+              patch[320+h*3] ? (
+                sprintf(#tag,"|LFO %c",65+h); strcat(#sources,#tag);
+              );
               h+=1;
             );
+            m=candy_menu(cx,y+126,#sources);
+            m>=10 ? (
+              count=m-9; h=m=0;
+              loop(6,
+                patch[320+h*3] ? (count-=1; !count ? m=10+h;);
+                h+=1;
+              );
+            );
+            m ? (v[1]=m-1; !k ? v[2]=v[0]>0.5 ? -0.4 : 0.4; sliderchange(-1););
           );
-          m ? (v[1]=m-1; !k ? v[2]=v[0]>0.5 ? -0.4 : 0.4; sliderchange(-1););
+          k ? candy_drag(v+2,cx+60,y+100,60,-1,0,0);
         );
-        k ? candy_drag(v+2,cx+60,y+100,60,-1,0,0);
       );
       j+=1;
     );
@@ -240,6 +248,12 @@ local(gu,flag,free_lfo,gy,gp,gm,gj,menu_pick,meter,kind,seconds) (
       pf_db(max(0.000001,meter[9])),pf_db(max(0.000001,meter[10])),
       meter[13]/sqrt(max(10^-24,meter[11]*meter[12])));
     ui_dim(); ui_text(26,482,#stats,1,0);
+  ) : kind==47 ? (
+    ui_caption(26,456,"CAB    /    ROOM    /    HALL    /    FILE");
+    ui_dim(); ui_text(26,482,pf_ir_length ? "File uses the shared Ganache IR above." : "File needs an IR above. Empty file passes dry.",1,0);
+  ) : kind==46 ? (
+    ui_caption(26,456,"12 BANDS    /    MORE > KEY");
+    ui_dim(); ui_text(26,482,"0%: saw     100%: carrier 1+2, voice 3+4",1,0);
   ) : kind==13 ? (
     seconds=pf_echo_beats(pf_box_extra(patch,selected)[0])*60/max(1,tempo);
     ui_caption(26,456,"TEMPO SYNC");
@@ -284,7 +298,7 @@ local(gu,flag,free_lfo,gy,gp,gm,gj,menu_pick,meter,kind,seconds) (
   );
   ui_panel(14,615,832,93);
   candy_button(17,622,147,"Factory presets",0) ? (
-    menu_pick=candy_menu(17,647,"Peach Melba|Carousel|Sugar Glass||Empty rack|Praline Sundae|Sugar Dip (key 3/4)|Honey Twist|Reel Cream|Ginger Snap|Sugar Rush");
+    menu_pick=candy_menu(17,647,"Peach Melba|Carousel|Sugar Glass||Empty rack|Praline Sundae|Sugar Dip (key 3/4)|Honey Twist|Reel Cream|Ginger Snap|Sugar Rush|Cafe Creme");
     menu_pick ? (pf_box_patch(patch,menu_pick); selected=candy_page=0; reset_state=1; sliderchange(-1););
   );
   ui_caption(180,635,"SIGNAL FLOW");

@@ -109,9 +109,13 @@ click(100,635,'patch[8]==22 && patch[20]==19 && patch[32]==21 && patch[44]==24 &
 click(350,305,'candy_page')
 click(70,355,'patch[345]<0.75',dy=40)
 click(100,635,'patch[8]==20 && patch[20]==23 && patch[32]==24 && patch[356]==3',8)
-for t in range(19,42):
+for t in range(19,48):
     click(115,305,f'patch[8]=={t}',t)
 click(100,635,'patch[8]==29 && patch[20]==26 && patch[32]==28 && patch[44]==31 && patch[50]==4',9)
+click(100,635,'patch[8]==45 && patch[20]==43 && patch[32]==44 && patch[44]==47 && patch[53]==4',menu=11)
+click(740,95,'selected==4')
+click(85,355,'patch[46]==1',4)
+click(85,355,'patch[46]==0',1)
 click(100,635,'patch[8]==34 && patch[20]==35 && patch[32]==41 && patch[44]==39 && patch[50]==4',10)
 click(379,560,"slider7>50 && pf_box_value(patch+49,src)>=0.5",dy=-110)
 click(379,560,"slider7<50 && pf_box_value(patch+49,src)<0.5",dy=110)
@@ -412,9 +416,43 @@ qa_frame==23 || qa_frame==24 ? (
   );
   qa_err<0.00001 && !qa_tm.left && !qa_bf[4] ? qa_pass+=1 : strcat(#qa_fail," hold");
 );
+// Compare the hybrid engine against direct taps across boundaries and wrap.
+qa_frame==25 ? (
+  qa_bf=210003; memset(qa_bf,0,512);
+  qa_i=qa_err=qa_leak=0;
+  loop(22000,
+    qa_conv.pf_impulse(qa_bf,qa_i==511,qa_i==517,1,0,100);
+    qa_l=qa_i>=511 && qa_i<511+qa_bf[2] ? qa_bf[64+qa_i-511] : 0;
+    qa_r=qa_i>=517 && qa_i<517+qa_bf[2] ? qa_bf[64+qa_i-517] : 0;
+    qa_err=max(qa_err,pf_peak(qa_l-qa_conv.left,qa_r-qa_conv.right));
+    qa_i+=1;
+  );
+  qa_err<0.000001 && qa_bf[6]>1 ? qa_pass+=1 : strcat(#qa_fail," fft");
+  qa_conv.pf_impulse(qa_bf,0.35,-0.45,0,0,100);
+  abs(qa_conv.left)<0.000001 && abs(qa_conv.right)<0.000001 ? qa_pass+=1 : strcat(#qa_fail," reset");
+);
+qa_frame==26 ? (
+  qa_bf=210003; memset(qa_bf,0,512);
+  qa_i=qa_peak=qa_err=0;
+  loop(4096,
+    qa_v=sin(qa_i*2*$pi*220/srate);
+    qa_unit.pf_space(46,qa_bf,qa_v,0,110,68,100,100,6,0,qa_i<1024 ? 0 : qa_v);
+    qa_i<1024 ? qa_err+=abs(qa_unit.left);
+    qa_peak=max(qa_peak,abs(qa_unit.left)); qa_i+=1;
+  );
+  !qa_err && qa_peak>0.01 && !qa_unit.right ? qa_pass+=1 : strcat(#qa_fail," vocoder");
+  pf_box_patch(100000,11); memset(100608,0,512);
+  pf_box_plan(100000,100608)==16 && 100608[13] ? qa_pass+=1 : strcat(#qa_fail," amp");
+  memset(qa_bf,0,512); qa_i=qa_err=0;
+  loop(50,
+    qa_unit.pf_space(45,qa_bf,!qa_i,0,12,3200,0,45,0,0,0);
+    qa_err+=abs(qa_unit.left-(qa_i==16)); qa_i+=1;
+  );
+  !qa_err ? qa_pass+=1 : strcat(#qa_fail," dryamp");
+);
 ui_ink(); sprintf(#qa_msg,"QA %d/TOTAL   Fail%s",qa_pass,#qa_fail);
 ui_text(480,725,#qa_msg,1,1);
-'''.replace('TOTAL',str(len(end)+76))
+'''.replace('TOTAL',str(len(end)+81))
 with fixture.open('x') as f:
     f.write(src)
 with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='AssortQA',delete=False) as f:

@@ -1,0 +1,49 @@
+// The strip reads state only. No scratch cells are borrowed from the audio path.
+@init
+function ui_space(t) local(i,x,y,u,v,w,z,peak) (
+  ui_panel(14,52,576,90); ui_dim(); ui_line(32,121,572,121);
+  i=0;
+  t==42 || t==43 ? (
+    ui_caption(32,68,t==42 ? "ROOT    /    FIFTH    /    OCTAVE" : "A     >     E     >     I     >     O     >     U");
+    loop(3,
+      u=t==42 ? slider1*(i==0 ? 1 : i==1 ? 1.5 : 2) : pf_vowel(i,slider1*0.04)*pf_semitones(slider4);
+      x=32+540*log(u/30)/log(300);
+      i==0 ? ui_color() : i==1 ? ui_orange() : ui_blue();
+      w=120/slider2;
+      z=-18; loop(37,
+        y=121-(40-i*8)/(1+(z/6)^2);
+        z>-18 ? ui_line(max(32,x+(z-1)*w/6),v,max(32,x+z*w/6),y);
+        v=y; z+=1;
+      ); i+=1;
+    );
+  ) : t==44 ? (
+    ui_caption(32,68,"DRUM    /    HORN");
+    loop(2,
+      i ? ui_orange() : ui_color();
+      y=94+18*i; ui_line(32,y,572,y);
+      x=302+251*slider2*0.01*pf_lfo_sine(i ? 0[10] : 0[6],0);
+      gfx_circle(x*ui_s,y*ui_s,6*ui_s,1); i+=1;
+    );
+  ) : t==45 ? (
+    ui_caption(32,68,"PREAMP    /    2x");
+    ui_color(); loop(181,
+      y=101-19*pf_shape((i/90-1)*pf_gain(slider1),slider4*0.01,0);
+      i ? ui_line(29+i*3,v,32+i*3,y); v=y; i+=1;
+    );
+  ) : t==46 ? (
+    ui_caption(32,68,slider4==0 ? "12 BANDS    /    INTERNAL SAW" :
+      slider4==100 ? "CARRIER 1+2    /    VOICE 3+4" : "BLEND    /    INTERNAL + KEY 3+4");
+    loop(12,
+      i%3 ? ui_color() : ui_orange(); y=40*min(1,sqrt(6*0[16+10*i]));
+      ui_box(33+i*45,121-y,39,y); i+=1;
+    );
+  ) : (
+    sprintf(#response,"%s    /    %.1f ms",pf_ir_name(slider1),1000*0[2]/srate);
+    ui_caption(32,68,slider1==3 && !pf_ir_length ? "NO IR    /    DRY" : #response);
+    ui_color(); loop(135,
+      x=floor(i*0[2]/135); y=floor((i+1)*0[2]/135);
+      peak=sqrt(max(0,mem_multiply_sum(-1,64+x,y-x)));
+      u=min(40,78*peak); ui_box(32+4*i,121-u,3,u); i+=1;
+    );
+  );
+);

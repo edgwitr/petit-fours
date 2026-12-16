@@ -1,0 +1,92 @@
+// One host file pool beyond all 24 rack slots. Downmix IR, not program audio.
+@init
+function pf_ir_name(v) (v==0 ? "Cab" : v==1 ? "Room" : v==2 ? "Hall" : "File";);
+function pf_ir_pool() (8000000;);
+function pf_ir_load(fd) local(ch,rate,n,i,raw,dst,energy,scale) (
+  n=0; dst=pf_ir_pool(); raw=dst+32768;
+  fd>=0 ? (
+    ch='rqsr'; rate=srate; file_riff(fd,ch,rate);
+    ch==1 || ch==2 ? (
+      n=min(32768,floor(file_avail(fd)/ch));
+      n=floor(file_mem(fd,raw,n*ch)/ch);
+      i=0; loop(n,dst[i]=ch==1 ? raw[i] : (raw[i*2]+raw[i*2+1])*0.5; i+=1;);
+      energy=mem_multiply_sum(-1,dst,n);
+      energy>0.000000001 ? (
+        scale=1/sqrt(energy); i=0; loop(n,dst[i]*=scale; i+=1;);
+      ) : n=0;
+    );
+    file_close(fd);
+  );
+  n;
+);
+// First 512 taps run directly. Block k computes the contribution from
+// taps 512 onward for block k+1. Pack L+iR into one FFT with a real IR.
+// b+64: kernel, b+32832: mirrored direct histories, then aligned spectra.
+function pf_ir_prepare(b,model) local(ir,n,i,v,t,seed,energy,scale,f,p,q) (
+  ir=b+64;
+  n=model==3 ? pf_ir_length : model==0 ? min(512,ceil(0.01*srate)) :
+    min(32768,ceil(srate*(model==1 ? 0.18 : 0.48)));
+  b[0]=model+1; b[1]=pf_ir_version; b[2]=n;
+  b[3]=b[4]=b[5]=0;
+  b[6]=max(0,ceil(n/512)-1);
+  memset(ir,0,32768+2048);
+  model==3 ? memcpy(ir,pf_ir_pool(),n) : (
+    seed=317; i=0;
+    loop(n,
+      t=i/srate;
+      model==0 ? (
+        v=exp(-t*1850)*sin(2*$pi*3600*t)+0.14*exp(-t*410)*sin(2*$pi*900*t);
+      ) : (
+        seed=(seed*16807)%2147483647;
+        v=(seed/1073741824-1)*exp(-6.8*i/n);
+        t<0.005 ? v=0;
+        i==floor(0.008*srate) ? v=0.07*sqrt(n);
+        i==floor(0.014*srate) ? v=-0.045*sqrt(n);
+      );
+      ir[i]=v; i+=1;
+    );
+    energy=mem_multiply_sum(-1,ir,n);
+    scale=1/sqrt(max(0.000001,energy)); i=0; loop(n,ir[i]*=scale; i+=1;);
+  );
+  f=pf_fft_base(b+34880,1024);
+  b[7]=f; memset(f,0,6144);
+  p=0; loop(b[6],
+    q=f+6144+p*2048; i=0; memset(q,0,2048);
+    loop(512,q[2*i]=ir[512+512*p+i]/1024; i+=1;);
+    fft(q,1024); p+=1;
+  );
+);
+// f: accumulated output, f+2048: scratch, f+4096: overlap.
+function pf_ir_block(b) local(f,h,hist,parts,p,idx,x,i) (
+  f=b[7]; parts=b[6]; h=f+6144; hist=h+parts*2048;
+  idx=b[4]; x=hist+idx*2048;
+  memset(x+1024,0,1024); fft(x,1024);
+  b[5]=min(parts,b[5]+1); memset(f,0,2048);
+  p=0; loop(b[5],
+    pf_fft_mul_add(f,hist+2048*idx,h+2048*p,f+2048,1024);
+    idx-=1; idx<0 ? idx=parts-1; p+=1;
+  );
+  ifft(f,1024);
+  i=0; loop(1024,f[i]+=f[4096+i]; i+=1;);
+  memcpy(f+4096,f+1024,1024);
+  b[4]=pf_advance(b[4],parts);
+);
+function pf_impulse(b,l,r,model,trim,mix)
+instance(left,right) local(i,p,h,f,x,n,gain) (
+  b[0]!=model+1 || (model==3 && b[1]!=pf_ir_version) ? pf_ir_prepare(b,model);
+  n=min(512,b[2]);
+  n ? (
+    i=b[3]; p=511-i; h=b+32832+p;
+    h[0]=h[512]=l; h[1024]=h[1536]=r;
+    left=mem_multiply_sum(b+64,h,n); right=mem_multiply_sum(b+64,h+1024,n);
+    b[6] ? (
+      f=b[7]; x=f+6144+2048*(b[6]+b[4]);
+      x[2*i]=l; x[2*i+1]=r;
+      left+=f[2*i]; right+=f[2*i+1];
+      i==511 ? pf_ir_block(b);
+    );
+    b[3]=(i+1)&511;
+    gain=pf_gain(trim);
+    left=pf_fade(l,left*gain,mix*0.01); right=pf_fade(r,right*gain,mix*0.01);
+  ) : (left=l; right=r;);
+);

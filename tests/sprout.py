@@ -27,7 +27,7 @@ for demo in (root / 'Examples').glob('*.RPP'):
         match = re.search(r'<JS "petit-fours/sprout.jsfx" ""\s+([^\n]+)', track)
         if not match:
             continue
-        if demo.stem == 'SugarRush':
+        if demo.stem in ('SugarRush','CafeCreme'):
             # Two custom voices, independent of the factory preset bank.
             values = match[1].split()
             assert len(values) == len(sliders)

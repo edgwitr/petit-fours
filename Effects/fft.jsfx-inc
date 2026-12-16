@@ -1,0 +1,9 @@
+// Complex buffers hold interleaved pairs. Align each 2N-cell buffer so a
+// native FFT never straddles a JSFX 65536-cell page. Keep native bin order.
+@init
+function pf_fft_base(addr,n) (ceil(addr/(2*n))*2*n;);
+function pf_fft_mul_add(acc,x,h,tmp,n) local(i) (
+  memcpy(tmp,x,2*n);
+  convolve_c(tmp,h,n);
+  i=0; loop(n*2,acc[i]+=tmp[i]; i+=1;);
+);

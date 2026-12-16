@@ -122,6 +122,7 @@ click(810,681,'mods[351]==1 && mods[352]==4',menu=6)
 click(132,606,'!mods[351] && !mods[352]',menu=1)
 
 click(251,24,'patch[2]')
+click(100,635,'patch[8]==45 && patch[20]==43 && patch[32]==44 && patch[44]==47 && patch[53]==4',menu=11)
 click(100,635,'patch[8]==34 && patch[20]==35 && patch[32]==41 && patch[44]==39 && patch[50]==4',menu=10)
 click(100,635,'patch[8]==29 && patch[20]==26 && patch[32]==28 && patch[44]==31',menu=9)
 click(100,635,'patch[8]==1 && patch[20]==2',menu=1)

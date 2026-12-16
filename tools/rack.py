@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys
 sys.dont_write_bytecode=True
-from time_fx import rack_rows
+from fx import rack_rows
 
 # Controls use (label, normalized default, display format). Empty slots stay hidden.
 mix=('Mix','1',0)

@@ -12,18 +12,23 @@ slider8:0<0,100,0.1>-Macro 5 (%)
 slider9:0<0,100,0.1>-Macro 6 (%)
 slider10:0<0,100,0.1>-Macro 7 (%)
 slider11:0<0,100,0.1>-Macro 8 (%)
+slider12:/amp_models:none:-Ganache IR file
 import math.jsfx-inc
 import stereo.jsfx-inc
 import dynamics.jsfx-inc
 import lfo.jsfx-inc
+import osc.jsfx-inc
 import filter.jsfx-inc
 import delay.jsfx-inc
 import time.jsfx-inc
-import time-map.jsfx-inc
 import reverb.jsfx-inc
 import saturation.jsfx-inc
 import motion.jsfx-inc
 import bands.jsfx-inc
+import space.jsfx-inc
+import fft.jsfx-inc
+import impulse.jsfx-inc
+import fx-map.jsfx-inc
 import rack-catalog.jsfx-inc
 import assort.jsfx-inc
 import preset.jsfx-inc
@@ -37,6 +42,7 @@ out_pin:Left
 out_pin:Right
 
 @init
+pf_ir_last=-999;
 patch=0; src=584; state=608;
 size=ceil(0.03*srate)+4;
 memset(state,0,512);
@@ -55,6 +61,12 @@ file_avail(0)<0 ? file_mem(0,0,584) : (
 @block
 reset_state ? (memset(state,0,512); memcpy(state+6,patch+340,4); reset_state=0;);
 pdc_bot_ch=0; pdc_top_ch=2; pdc_delay=pf_box_plan(patch,state);
+pf_ir_needed=state[13];
+pf_ir_needed && pf_ir_last!=slider12 ? (
+    pf_ir_last=slider12;
+    pf_ir_length=pf_ir_load(file_open(slider12));
+    pf_ir_version+=1;
+  );
 in_to=pf_gain(slider1); out_to=pf_gain(slider2); wet_to=slider3*0.01;
 mi=1; loop(8,src[mi]=slider(3+mi)*0.01; mi+=1;);
 
@@ -66,6 +78,7 @@ spl0=outg*pf_fade(spl0,box.left,wet);
 spl1=outg*pf_fade(spl1,box.right,wet);
 
 @gfx 860 740
+slider_show(slider12,pf_ir_needed);
 !ui_prev ? held=0;
 ui_local_theme=patch[3];
 ui_begin(860,740,"ASSORT","FX RACK",1,0.68,0.54,0.58,0.21,0.11,0);

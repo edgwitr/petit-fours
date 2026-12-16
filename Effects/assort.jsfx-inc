@@ -97,6 +97,12 @@ function pf_box_patch(p,n) local(theme,a,b) (
     p[28]=0.1; p[29]=2; p[30]=0.65;
     p[40]=0.1; p[41]=3; p[42]=0.7;
     p[50]=4; p[51]=1;
+  ) : n==11 ? (
+    pf_lane_add(p,a,45); pf_lane_add(p,b,43); pf_lane_add(p,b+6,44); pf_lane_add(p,b+12,47);
+    p[11]=1; p[12]=0.46;
+    p[22]=0; p[23]=2; p[24]=1;
+    p[34]=0.22; p[35]=3; p[36]=0.68;
+    p[52]=0.08; p[53]=4; p[54]=0.6;
   );
   p[0]=4;
 );
@@ -105,16 +111,19 @@ function pf_box_value(v,src) (
 );
 // 24 fixed slots. The first 512 cells of each hold small DSP state.
 // Five stereo rings cover four lane joins and the global dry signal.
-function pf_box_cells() (5120+24*320512;);
-function pf_slot(st,id) (st+5120+id*320512;);
+function pf_box_cells() (5376+24*320512;);
+function pf_slot(st,id) (st+5376+id*320512;);
 function pf_echo_limit() (min(160000,ceil(8*srate)+2););
 function pf_box_plan(p,st) local(i,j,q,n,peak,first,total,links,lane,external) (
+  st[13]=0;
   links=p[1]&7; i=first=peak=total=0;
   loop(4,
     lane=p+296+6*i; n=j=0;
     while(j<6 && lane[j]) (
       q=p+8+12*(lane[j]-1);
-      q[0]==15 && !q[1] ? n+=16;
+      (q[0]==15 || q[0]==45) && !q[1] ? n+=16;
+      q[0]==47 && !q[1] ? st[13]=1;
+      q[0]==46 && !q[1] ? external=1;
       q[0]==10 && !q[1] && pf_box_extra(p,lane[j])[0] ? external=1;
       j+=1;
     );
@@ -144,6 +153,7 @@ local(i,id,lane,j,q,b,t,a,d,w,f,x,y,z,pos,buf,u,v,al,ar,links,idx,weight,total,g
   elapsed=0;
   st[10] ? (
     keypos=st[11]; st[4512+keypos]=pf_peak(spl2,spl3);
+    st[4912+keypos]=(spl2+spl3)*0.5;
     st[11]=pf_advance(keypos,400); st[12]=min(400,st[12]+1);
   ) : st[12]=0;
   i=0;
@@ -283,10 +293,12 @@ local(i,id,lane,j,q,b,t,a,d,w,f,x,y,z,pos,buf,u,v,al,ar,links,idx,weight,total,g
           fresh ? memset(slot,0,16);
           bands.pf_bands(t,slot,size,x,y,a,d,w,h1,h2);
           u=bands.left; v=bands.right; w=1;
-        ) : t>=33 && t<=41 ? (
-          fresh ? memset(slot,0,64);
-          temporal.pf_time_slot(t,slot,x,y,a,d,w,h1,h2,h3);
-          u=temporal.left; v=temporal.right; w=1;
+        ) : t>=33 && t<=47 ? (
+          fresh ? memset(slot,0,t<=41 ? 64 : 512);
+          detector=t==46 && st[10] && st[12]>lag ? st[4912+(keypos-lag+400)%400] : 0;
+          unit.pf_fx_slot(t,slot,x,y,t==47 ? q[2] : a,d,w,h1,h2,h3,detector);
+          t==45 ? lag+=16;
+          u=unit.left; v=unit.right; w=1;
         );
         x=pf_fade(x,u,w); y=pf_fade(y,v,w);
       );

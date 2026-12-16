@@ -236,7 +236,20 @@ rush_bass=line(
     '0/38/4.5/110 6/38/1/93 8/35/3/103 11/47/1/81',swing=22)
 rush_beat=beats([[0,6,9,14],[0,3,9,11],[0,6,9,13],[0,6,8,11]],22,'break')
 
-scores={'SugarRush':[rush_lead,rush_bass,rush_beat],'HoneyTwist':[honey_twist,reel_cream,honey_beat],'SugarDip' :[dip_key,dip_pad,dip_beat],'PralineSundae' :[sundae,sundae_beat],'Unfold':[unfold],'CandyRush':candy*2,'MintSorbet':sorbet,'MintGarden':mint,'Sprout':sprout,
+# Cafe Creme: swung minor ninth stabs, a chromatic pickup and a bar of space.
+cafe_keys=chords([(56,60,63,67),(55,58,62,65),(53,56,60,63),(55,59,62,68)],
+    [[(0,2.4,88),(5.1,1.2,69),(7.1,3.2,96),(14,1,67)],
+     [(2,1.6,76),(5.1,3.3,94),(11.1,1.8,73)],
+     [(0,2.4,86),(5.1,1.2,70),(7.1,3.2,95),(12,2.6,80)],
+     [(2,1.5,76),(5.1,2.6,93),(10,1.4,81)]],roll=10)
+cafe_low=line(
+    '0/41/4.4/108 6/41/.7/73 7/48/2/94 11/39/1/78 14/40/1/84',
+    '0/39/3/105 5/46/1.6/93 8/39/3/102 13/38/.8/79 15/37/.7/81',
+    '0/37/4/108 6/44/.7/90 7/49/2/82 11/44/2/88 14/37/1/87',
+    '0/36/3/110 5/43/2.4/92 8/36/3.4/94 14/39/.8/76 15/40/.7/84',swing=29)
+cafe_drums=beats([[0,6,9],[0,5,8,14],[0,7,10],[0,5,8,11]],29,'break')
+
+scores={'CafeCreme':[cafe_keys,cafe_low,cafe_drums],'SugarRush':[rush_lead,rush_bass,rush_beat],'HoneyTwist':[honey_twist,reel_cream,honey_beat],'SugarDip' :[dip_key,dip_pad,dip_beat],'PralineSundae' :[sundae,sundae_beat],'Unfold':[unfold],'CandyRush':candy*2,'MintSorbet':sorbet,'MintGarden':mint,'Sprout':sprout,
         'Mousse':mousse,'Tide':tide,'SproutSprig':[sprig]*2,'CharlotteGarden':garden,
         'Assort':[assort],'Coulis':[coulis],'Bloom':[bloom],'Lilac':[lilac],'Souffle':[souffle],
         'Prism':[prism]*2,'Praline':[praline]*4,'Marble':[marble],

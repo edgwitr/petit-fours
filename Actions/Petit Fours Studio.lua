@@ -71,6 +71,12 @@ register({"Duet","Harmony","duet","D"},"fx",5,{input={voicea=0,voiceb=1,mix=2,wi
 register({"Pralinette","Repeat","pralinette","P"},"fx",3,{input={length=0,hold=1,mix=2}})
 register({"Gelato","Freeze","gelato","G"},"fx",4,{input={slice=0,hold=1,mix=2,pitch=3}})
 register({"Confetti","Granular","confetti","C"},"fx",5,{input={size=0,pitch=1,mix=2,lookback=3,scatter=4}})
+register({"Chime","Resonator","chime","H"},"fx",3,{input={root=0,focus=1,mix=2}})
+register({"Eclair","Formant","eclair","E"},"fx",4,{input={vowel=0,focus=1,mix=2,shift=3}})
+register({"Roulette","Rotary","roulette","R"},"fx",4,{input={speed=0,depth=1,mix=2,split=3}})
+register({"Brioche","Amp","brioche","B"},"fx",5,{input={drive=0,tone=1,mix=2,bias=3,output=4}})
+register({"Chantilly","Vocoder","chantilly","V"},"fx",5,{input={pitch=0,release=1,mix=2,key=3,output=4}})
+register({"Ganache","Convolution","ganache","O"},"fx",3,{input={model=0,trim=1,mix=2}})
 -- END MODULES
 local names={}
 for i,item in ipairs(catalog) do

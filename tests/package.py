@@ -23,7 +23,7 @@ assert all(label.lower()==key for label,key in catalog)
 rack = (fx/'rack-catalog.jsfx-inc').read_text()
 menu = re.search(r'pf_fx_menu\(\) \("([^"]+)', rack)[1].split('|')
 assert set(menu) == set(re.findall(r'register\(\{"(\w+)","[^"]+","\w+","."\},"fx"',studio))
-subprocess.run(["python3","tools/time_fx.py","--check"],cwd=root,check=True)
+subprocess.run(["python3","tools/fx.py","--check"],cwd=root,check=True)
 for name in modules:
     source = (fx / name).read_text()
     label = Path(name).stem.capitalize()
@@ -74,6 +74,11 @@ patch=struct.unpack('<584f',base64.b64decode(demo.split('<JS_SER')[1].split('>')
 assert patch[0:2]==(4,0) and patch[296:320:6]==(1,2,3,4)
 assert [menu[int(t)-1] for t in patch[8:56:12]]==['Brittle','Nougat','Sherbet','Fondant']
 assert [patch[i] for i in (11,26,38,50)]==[1,2,3,4]
+demo = (root/'Examples/CafeCreme.RPP').read_text()
+patch=struct.unpack('<584f',base64.b64decode(demo.split('<JS_SER')[1].split('>')[0]))
+assert patch[0:2]==(4,0) and patch[296:320:6]==(1,2,3,4)
+assert [menu[int(t)-1] for t in patch[8:56:12]]==['Brioche','Eclair','Roulette','Ganache']
+assert [patch[i] for i in (11,23,35,53)]==[1,2,3,4]
 demo = (root/'Examples/SugarRush.RPP').read_text()
 patch=struct.unpack('<584f',base64.b64decode(demo.split('<JS_SER')[1].split('>')[0]))
 assert patch[0:2]==(4,2) and patch[296:320:6]==(1,2,3,4)
@@ -89,7 +94,7 @@ for track, effects, links, sources in zip(tracks,
     assert patch[0:2]==(4,links)
     assert [menu[int(patch[8+12*(int(i)-1)])-1] for i in patch[296:320] if i]==effects
     assert [patch[i] for i in sources]==[1,2,3,4]
-for project, kit in [('Biscuit',0), ('SugarRush',0), ('HoneyTwist',0), ('SugarDip',0), ('PralineSundae',1)]:
+for project, kit in [('Biscuit',0), ('SugarRush',0), ('CafeCreme',0), ('HoneyTwist',0), ('SugarDip',0), ('PralineSundae',1)]:
     demo = (root/'Examples'/f'{project}.RPP').read_text()
     _, drums = demo.split('<JS "petit-fours/biscuit.jsfx"')
     settings = list(map(float, drums.splitlines()[1].split()))

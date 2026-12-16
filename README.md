@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール全64種。Init を除く270種類の FACTORY プリセットと、9種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール全70種。Init を除く288種類の FACTORY プリセットと、10種類の共有ラックプリセットを収録。
 
 | 入口 | 内容 |
 | --- | --- |
@@ -60,6 +60,23 @@ Assort 系の新しい楽器として設計する。単体の Assort は引き�
 - Nougat は 2 帯域で独立に圧縮し、Ratio と Release は共有する。Quince は Frequency 付近がしきい値を超えたときに最大 Range だけ下げる。More で Q を調整できる。Sherbet は高域だけを同様に抑える。
 - Domino は L/R と M/S を相互変換する。1 台目の First は Mid、Second は Side の出力ゲイン。2 台目ではそれぞれ L、R になる。両方を Init で直列にすると原音に戻る。
 - Taffy は左右を個別に 0〜20 ms 遅らせる。広げた音はモノでも確認する。
+
+## 空間と特殊処理
+
+[CafeCreme.RPP](Examples/CafeCreme.RPP) は 100 BPM の 4 小節。ベースと Biscuit のビートを残し、Sprout のコードだけを共有ラック **Cafe Creme** に通す。まず Macro 2 をゆっくり動かすと母音が変わる。Macro 1 はアンプの歪み、3 は回転速度、4 は残響の量。デモは内蔵 Room を使い、外部ファイルに依存しない。
+
+- Chime は Root とその 1.5 倍、2 倍の周波数に共鳴する。短い打音で Focus を上げると余韻を聴き取りやすい。
+- Eclair の Vowel は 0、25、50、75、100% で A、E、I、O、U を通る。Shift で 3 つの共鳴点をまとめて移動する。
+- Roulette は Split の上下でドラムとホーンを別々の速度で回す。Depth は左右の音量と到達時間の揺れを変える。
+- Brioche は 2 倍オーバーサンプリングのアンプ。Bias で非対称な歪みを加える。単体とラックの両方で 16 サンプルを遅延補償する。
+- Chantilly は 12 帯域のボコーダー。Key 0% では入力 1/2 の音量変化で内蔵のノコギリ波を鳴らす。別トラックの声を 3/4 に送り、Key を 100% にすると、声で 1/2 のシンセを喋らせられる。ラックでは **More > Key** を使う。3/4 が無音のときは外部キーの処理音も無音になる。
+- Ganache は合成した Cab、Room、Hall と外部 IR の File を切り替える。モデルの変更時は残響をリセットする。ラックでは Model ボタンから選択し、変調先には Trim と Mix を使う。
+
+### Ganache で外部 IR を使う
+
+REAPER リソースフォルダの `Data/amp_models` に WAV を置き、FX の上部にある IR ファイル欄で選んで Model を File にする。ラック内ではすべての Ganache が同じファイルを参照する。プロジェクトを移すときは IR も同じ場所にコピーする。読み込めない場合は原音を通す。
+
+プロジェクトのサンプルレートに変換後、先頭 32768 サンプルまでを使う（48 kHz で約 683 ms）。ステレオ IR は左右を平均し、エネルギーを正規化した同じ IR を左右の入力に独立して適用する。長いホールの余韻には Mousse も試せる。
 
 ## 時間と音程
 
@@ -136,7 +153,7 @@ Macro 2 を上げるとフィルターの原音が混ざる。Ripple の Depth �
 Factory presets で Carousel（A の後で B と C を並列処理）、Sugar Glass（リング変調）、Empty rack も選べる。
 プリセットを切り替えても外部のノブと配色は維持する。
 
-- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Bonbon、Turntable、Pinch、Coulis、Ribbon、Crumb、Press、Twist、Spatula、Popcorn、Mousse、Caramel、Shell、Crown、Shard、Flan、Jelly、Honeycomb、Palmier、Cassata、Toffee、Strudel、Nougat、Quince、Sherbet、Brittle、Domino、Fondant、Taffy、Madeleine、Millefeuille、Tatin、Macaron、Fizz、Duet、Pralinette、Gelato、Confetti の 41 種。同じ種類も複数挿せる。
+- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Bonbon、Turntable、Pinch、Coulis、Ribbon、Crumb、Press、Twist、Spatula、Popcorn、Mousse、Caramel、Shell、Crown、Shard、Flan、Jelly、Honeycomb、Palmier、Cassata、Toffee、Strudel、Nougat、Quince、Sherbet、Brittle、Domino、Fondant、Taffy、Madeleine、Millefeuille、Tatin、Macaron、Fizz、Duet、Pralinette、Gelato、Confetti、Chime、Eclair、Roulette、Brioche、Chantilly、Ganache の 47 種。同じ種類も複数挿せる。
 - 行を選ぶと左下で調整できる。左下の FX 名で置き換え、On でバイパス、**Edit** で上下移動、別レーンの末尾への移動、削除。移動時は変調設定も保持する。
 - A〜D の 4 レーンは左から右へ、各レーン内は上から下へ進む。上部の境界ボタンをクリックすると、その左右が **Serial**（直列）と **Parallel**（並列）で切り替わる。左下の SIGNAL FLOW で全体を確認できる。
 - 並列で結んだレーンは同じ入力を受け、次の直列レーンの手前で合流する。たとえば B+C と C+D を選ぶと A の出力が B、C、D に分かれる。空のレーンは原音を通す。
@@ -464,7 +481,7 @@ FX ブラウザを更新し、Petit Fours で検索する。
 
 ## FACTORY プリセット
 
-Assort と Charlotte の FX ページでは左下の Factory presets から Peach Melba、Carousel、Sugar Glass、Praline Sundae、Sugar Dip、Honey Twist、Reel Cream、Ginger Snap、Sugar Rush を選べる。Empty rack は全レーンを空にする。
+Assort と Charlotte の FX ページでは左下の Factory presets から Peach Melba、Carousel、Sugar Glass、Praline Sundae、Sugar Dip、Honey Twist、Reel Cream、Ginger Snap、Sugar Rush、Cafe Creme を選べる。Empty rack は全レーンを空にする。
 
 各パネル上部中央の FACTORY から選ぶと、その FX の全パラメーターが切り替わる。
 現在の設定と一致するプリセット名をボタンに表示し、メニューではチェックを付ける。どれにも一致しないときは Custom と表示する。Init は初期値に戻す。現在の設定を残したいときは先に REAPER のプリセットとして保存する。
@@ -518,6 +535,12 @@ Assort と Charlotte の FX ページでは左下の Factory presets から Peac
 | Pralinette | Flutter, Skip, Bar Half |
 | Gelato | Ice Bell, Snow, Deep Frost |
 | Confetti | Sparks, Paper Sky, Dust |
+| Chime | Porcelain, Bronze, Tinkle |
+| Eclair | Ah, Icy, Ooh |
+| Roulette | Chorale, Fast, Wobble |
+| Brioche | Clean, Crust, Char |
+| Chantilly | Choir, Robot, Key 3+4 |
+| Ganache | Cab, Parlour, Gallery |
 | Toffee | Honey Reel, Hot Print, Soft Cassette |
 | Shard | Sugar Glass, Round Edge, Crackle |
 | Coulis | Body, Clear, Glisten, Hollow |
