@@ -376,17 +376,21 @@ Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は S
 3. Osc B の **Up** を押すと B もフィルターを通る。**Down** で元に戻す。**x** はその行を削除する。
 4. Sift の行を選び、下の MOD MATRIX の左上で Off を LFO B に変える。Assign を押し、Cutoff をクリックして Depth を 45% に上げる。
 
+**+ Add → Flour** でノイズを重ねる。最初の Flour は White、2 台目以降は Air で始まる。Soft は高域を、Air は低域を削る。Tone で境目を調整すると右の周波数特性も変わる。White は全帯域を通すため Tone を表示しない。
+
+**+ Add → Palmier** は上の行の音をボイスごとに折り返す。Drive で倍音を増やし、Round で角を丸め、Tone で高域を抑える。Mix で原音を混ぜる。和音全体をまとめて加工する場合は Assort FX に Palmier を置く。
+
 **+ Add → Cinnamon** でウェーブテーブルを追加する。Position で Sine → Reed → Hollow → Glass を連続的に移動する。Position を 25% にして **+ Mod → Macro 5** を選び、深さを +75% にすると、Macro 5 を回すにつれて波形が Glass まで変わる。Tune と Level にも別々のマクロを割り当てられる。Pan は手動で調整する。
 
 1 レーンに最大 16 個。音源はそこまでの信号に加算され、フィルターは上の音だけを加工する。
 末尾の音量 ADSR と Output はレーン全体で共有する。6 行目以降は Next / Previous で移動する。
-変調表は Osc A・B、最初の Noise と Sift、Output に対応する。追加行にはノブの下に **+ Mod** がある。
+変調表は Osc A・B、最初の Flour（Noise）と Sift、Output に対応する。追加行にはノブの下に **+ Mod** がある。
 
 1. **+ Add → Sift** で 2 台目を置き、Cutoff の **+ Mod → Macro 5** を選ぶ。下の **MACROS** で Macro 5 を選んで **Assign → Cutoff** でも接続できる。
 2. M5 の右の数字を上下にドラッグして深さを調整する。初期値の +25% では Macro 5 を 0 から 100% にすると 2 台目の Cutoff が 1 オクターブ上がる。負の値なら下がる。
 3. M5 をクリックして **None** で解除する。追加行を削除するとその行の接続も消える。
 
-追加 Oscillator は Tune・Level・Pan、追加 Noise は Level、追加 Sift は Cutoff・Reso・Mix、Coulis は Frequency・Gain・Q に対応する。Notch では Gain を使わない。各項目にマクロを 1 個ずつ割り当てられる。
+追加 Oscillator は Tune・Level・Pan、追加 Flour は Level・Tone、Palmier は Drive・Round・Mix、追加 Sift は Cutoff・Reso・Mix、Coulis は Frequency・Gain・Q に対応する。Notch では Gain を使わない。各項目にマクロを 1 個ずつ割り当てられる。
 
 行を移動しても変調先は変わらない。名前付きの行を削除して同じ枠を追加すると、変調の割り当ては復帰する。
 

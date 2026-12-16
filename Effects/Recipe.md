@@ -32,7 +32,7 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Noise �
 | [Fizz](fizz.jsfx) | Freq shift | 37 Freq shift | — | — |
 | [Flake](flake.jsfx) | Split | — | — | — |
 | [Flan](flan.jsfx) | Flanger | 19 Flanger | — | — |
-| [Flour](flour.jsfx) | Noise layer | — | 2 Noise | 7 · なし → Audio/CV |
+| [Flour](flour.jsfx) | Noise layer | — | 2 Flour | 7 · なし → Audio/CV |
 | [Fold](fold.jsfx) | Crossfade | — | — | 13 · Audio A (Audio), Audio B (Audio), Blend (CV) → Audio |
 | [Fondant](fondant.jsfx) | Mono bass | 31 Mono bass | — | — |
 | [Ganache](ganache.jsfx) | Convolution | 47 Convolution | — | — |
@@ -51,7 +51,7 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Noise �
 | [Mousse](mousse.jsfx) | Reverb | 14 Reverb | — | — |
 | [Nougat](nougat.jsfx) | Two-band comp | 26 Two-band comp | — | — |
 | [Opera](opera.jsfx) | Harmony | 38 Harmony | — | — |
-| [Palmier](palmier.jsfx) | Wavefolder | 22 Wavefolder | — | — |
+| [Palmier](palmier.jsfx) | Wavefolder | 22 Wavefolder | 7 Palmier | — |
 | [Parfait](parfait.jsfx) | Spectrum | — | — | — |
 | [Patisserie](patisserie.jsfx) | Modular synth | — | — | — |
 | [Pearl](pearl.jsfx) | Quantizer | — | — | 14 · CV (CV) → CV |

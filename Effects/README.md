@@ -135,7 +135,7 @@ osc の pf_unison と pf_pwm、delay の pf_chorus と pf_echo を使用する�
 保存形式は v7 のみ。先頭の形式番号に続けてメモリ 131584 から 812 個の値を保存する。
 その後に Assort の 584 セル、ジェネレーターの 184 セル、追加行の Macro 96 セルを保存する。末尾がないデモは未接続で開く。
 stack.jsfx-inc は先頭 16 セルに処理順、その後に 21 枠 × 8 セルの設定を持つ。
-ID 1〜5 は Osc A、Osc B、Noise、Sift、Rack input。6〜21 は自由枠。
+ID 1〜5 は Osc A、Osc B、Flour（Noise）、Sift、Rack input。6〜21 は自由枠。
 ブロック先頭で順序を読み取り、位相とフィルター履歴を ID とボイスごとに分離する。
 Assort のオフセット 2 は Charlotte の表示ページ。変調とエフェクトの作業領域は保存しない。
 assort-panel.jsfx-inc の candy_editor に単体版は slider4、Charlotte は slider41 を先頭マクロとして渡す。

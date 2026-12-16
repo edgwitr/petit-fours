@@ -1,8 +1,12 @@
 // Ordered list of stable IDs. Cells 0..15 are the order, followed by
 // 21 records (five named ports and 16 general slots) of 8 cells: type, six settings, generation. Output is implicit.
-// Types: oscillator, noise, filter, external stereo source, EQ, wavetable.
+// Types: oscillator, noise, filter, external stereo source, EQ, wavetable, wavefolder.
 @init
 <? include("recipe-stack.jsfx-inc"); ?>
+function pf_stack_processor(k) (
+<? i=1; loop(kinds,needs_audio[i] ? printf("k==%d || ",i); i+=1;); ?>
+  0;
+);
 function pf_stack_name(k) (
 <? i=1; loop(kinds,printf("k==%d ? \"%s\" :\n",i,labels[i]);i+=1;); ?>
   "";
@@ -35,10 +39,11 @@ function pf_stack_insert(base,id,kind) local(n,q,rev) (
     id>=6 ? memset(pf_stack_links(base,id),0,6);
     q[0]=kind;
     kind==1 ? (q[1]=3; q[3]=50; q[5]=1; q[6]=9;) :
-    kind==2 ? q[1]=20 :
+    kind==2 ? (q[1]=20; q[2]=3800; q[3]=id==3 ? 1 : 2;) :
     kind==3 ? pf_sift_row(q) :
     kind==5 ? pf_coulis_row(q) :
-    kind==6 ? (q[1]=25; q[3]=50;);
+    kind==6 ? (q[1]=25; q[3]=50;) :
+    kind==7 ? (q[1]=12; q[2]=20; q[3]=45; q[4]=12000;);
     base[n]=id;
   );
 );
@@ -90,7 +95,14 @@ function pf_stack_compile(base,plan,states,macros) local(n,id,q,b,kind) (
       );
       plan[2]=pf_semitones(plan[2]); plan[3]=plan[3]*0.01; plan[4]=plan[4]*0.01;
     ) :
-    kind==2 ? plan[1]=plan[1]*0.01 :
+    kind==2 ? (
+      plan[1]*=0.01;
+      plan[2]=pf_lowpass(min(0.45*srate,plan[2]));
+    ) :
+    kind==7 ? (
+      plan[1]=pf_gain(plan[1]); plan[2]*=0.01; plan[3]*=0.01;
+      plan[4]=pf_lowpass(plan[4]);
+    ) :
     kind==3 ? (
       plan[1]=pf_sift_g(plan[1]); plan[2]=pf_sift_d(plan[2]); plan[4]=plan[4]*0.01;
     ) :
@@ -101,8 +113,8 @@ function pf_stack_compile(base,plan,states,macros) local(n,id,q,b,kind) (
   );
   n;
 );
-// Each voice owns 8 cells per module. The host supplies the modulation
-// values for the first two oscillators, first noise and first filter.
+// Recipe sizes each voice for the largest module plus its note stamp.
+// The host modulates the first two oscillators, first noise and first filter.
 function pf_stack_render(plan,n,voice,stamp,hzstep,controls,external,bank,slew)
 instance(left,right)
 local(q,id,b,k,y,pan,step,g,damp,mode,fresh) (
@@ -120,7 +132,8 @@ local(q,id,b,k,y,pan,step,g,damp,mode,fresh) (
       y*=id<=2 ? controls[3+id] : q[3];
       left+=y*pf_pan_gain(-pan); right+=y*pf_pan_gain(pan);
     ) : k==2 ? (
-      y=pf_noise()*(id==3 ? controls[8] : q[1]);
+      fresh ? b[2]=q[2] : b[2]+=slew*(q[2]-b[2]);
+      y=pf_noise_tick(b,q[3],b[2])*(id==3 ? controls[8] : q[1]);
       left+=y; right+=y;
     ) : k==3 ? (
       g=id==4 ? pf_sift_g(controls[0]) : q[1];
@@ -130,6 +143,9 @@ local(q,id,b,k,y,pan,step,g,damp,mode,fresh) (
       right=pf_sift_tick(b+2,right,g,damp,mode,q[4]);
     ) : k==5 ? (
       left=pf_eq_tick(q+1,b,left); right=pf_eq_tick(q+1,b+2,right);
+    ) : k==7 ? (
+      left=pf_fade(left,pf_fold_channel(b,left,q[1],q[2],q[4]),q[3]);
+      right=pf_fade(right,pf_fold_channel(b+5,right,q[1],q[2],q[4]),q[3]);
     ) : k==4 ? (left+=external[0]; right+=external[1];);
     q+=9;
   );

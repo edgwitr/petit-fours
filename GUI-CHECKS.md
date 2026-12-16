@@ -2,6 +2,11 @@
 
 手元のマウス、ディスプレイ、耳で確認したらチェックを入れる。デモを保存するときは別名で。
 
+## Charlotte ｜ Flour と Palmier
+
+- [x] REAPER の模擬操作と DSP 検査 199/199。Flour の色変更と Tone、Palmier の出力と左右・ボイス別の状態を検査。
+- [ ] Flour の Tone をマクロで動かし、Soft と Air の違いを聴く。和音で GENERATORS と Assort FX の Palmier を聴き比べる。
+
 ## Charlotte ｜ Cinnamon
 
 - [x] REAPER の模擬操作と DSP 検査 181/181。通常版で 2 台の波形設定と Macro 5 の割り当てを読み込み、再保存した値を確認した。

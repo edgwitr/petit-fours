@@ -64,7 +64,6 @@ import filter.jsfx-inc
 import mod.jsfx-inc
 import filter-map.jsfx-inc
 import wavetable.jsfx-inc
-import stack.jsfx-inc
 import env.jsfx-inc
 import lfo.jsfx-inc
 import pattern.jsfx-inc
@@ -78,12 +77,13 @@ import preset.jsfx-inc
 import panel.jsfx-inc
 import pattern-panel.jsfx-inc
 import filter-panel.jsfx-inc
-import charlotte-bank.jsfx-inc
 import delay.jsfx-inc
 import time.jsfx-inc
 import reverb.jsfx-inc
 import saturation.jsfx-inc
 import motion.jsfx-inc
+import stack.jsfx-inc
+import charlotte-bank.jsfx-inc
 import bands.jsfx-inc
 import space.jsfx-inc
 import fft.jsfx-inc
@@ -862,7 +862,7 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
   n ? (
     id=lane[gen_sel]; q=pf_stack_row(lane,id); k=q[0];
     ui_caption(334,72,id==1 ? "OSC A" : id==2 ? "OSC B" : k==1 ? "OSCILLATOR" :
-      k==2 ? "NOISE" : k==3 ? "SIFT" : k==5 ? "COULIS" : k==6 ? "CINNAMON" : "RACK INPUT");
+      k==2 ? "FLOUR" : k==3 ? "SIFT" : k==5 ? "COULIS" : k==6 ? "CINNAMON" : k==7 ? "PALMIER" : "RACK INPUT");
     id>=6 ? charlotte_row_links(id,k,q);
     k==1 ? (
       base=id==1 ? 1 : id==2 ? 7 : -q-1;
@@ -901,7 +901,25 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
     ) : k==2 ? (
       id==3 ? charlotte_knob(27,410,160,"Level","%.0f %%",0,100,1,20,0,8)
             : ui_knob(-q-1,410,160,"Level","%.0f %%",0,100,1,20,0);
-      ui_dim(); ui_text(500,160,"White noise added at this point in the lane.",1,0);
+      j=0; loop(3,
+        candy_button(490+96*j,58,94,j==0 ? "Soft" : j==1 ? "White" : "Air",q[3]==j) ?
+          ui_dial_write(-q-3,j,1);
+        j+=1;
+      );
+      q[3]!=1 ? ui_knob(-q-2,545,160,"Tone","%.0f Hz",100,16000,1,3800,1)
+              : (ui_dim(); ui_text(545,160,"Full band",1,1););
+      a=q[2]; id>=6 ? a=pf_mod_octaves(a,pf_stack_amount(pf_stack_links(lane,id)+2,src+9),4,100,16000);
+      ui_dim(); ui_line(635,201,850,201); ui_color();
+      j=0; loop(216,
+        y=201-73*pf_noise_response(q[3],a,30*600^(j/215));
+        j ? ui_line(634+j,b,635+j,y);
+        b=y; j+=1;
+      );
+    ) : k==7 ? (
+      ui_knob(-q-1,408,160,"Drive","%.1f dB",0,36,0.1,12,0);
+      ui_knob(-q-2,532,160,"Round","%.0f %%",0,100,1,20,0);
+      ui_knob(-q-3,656,160,"Mix","%.0f %%",0,100,1,45,0);
+      ui_knob(-q-4,780,160,"Tone","%.0f Hz",600,16000,1,12000,1);
     ) : k==5 ? (
       j=0; loop(4,
         candy_button(460+101*j,58,99,pf_mode_label(7,j),q[4]==j) ? ui_dial_write(-q-4,j,1);
@@ -925,10 +943,10 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
       );
       pf_sift_mix_knob(-q-4,740,160);
     );
-    k==3 || k==5 ? (
-      found=j=0; loop(gen_sel,b=pf_stack_row(lane,lane[j]); b[0]!=3 && b[0]!=5 ? found=1; j+=1;);
+    pf_stack_processor(k) ? (
+      found=j=0; loop(gen_sel,b=pf_stack_row(lane,lane[j]); !pf_stack_processor(b[0]) ? found=1; j+=1;);
       found ? ui_dim() : ui_warning();
-      ui_text(600,id>=6 ? 273 : 253,found ? "Processes only the sources above this row." : "No input. Move a source above this filter.",1,1);
+      ui_text(600,id>=6 ? 273 : 253,found ? "Processes only the sources above this row." : "No input. Move a source above this row.",1,1);
     ) : k==4 ? (
       ui_dim(); ui_text(600,157,"Adds the stereo sum of the RACK oscillators here.",1,1);
       candy_button(522,192,156,"Open rack",0) ? (ui_page=3; ui_selected=16; ui_arm=0;);
@@ -1126,7 +1144,7 @@ gen_expected=0;
 pf_stack_count(lane) ? (
   slider1 ? (lane[gen_expected]!=1 ? ui_custom=1; gen_expected+=1;);
   slider7 ? (lane[gen_expected]!=2 ? ui_custom=1; gen_expected+=1;);
-  slider27 ? (lane[gen_expected]!=3 ? ui_custom=1; gen_expected+=1;);
+  slider27 ? (lane[gen_expected]!=3 || lane[35]!=1 ? ui_custom=1; gen_expected+=1;);
   lane[gen_expected]!=4 || pf_stack_count(lane)!=gen_expected+1 ? ui_custom=1;
 );
 ui_i=0; loop(812,grid[ui_i]!=0 ? ui_links+=1; ui_i+=1;);

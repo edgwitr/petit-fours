@@ -175,6 +175,20 @@ click(532,233,'lane[198]==2',menu=3)
 click(656,233,'lane[200]==8',menu=9)
 click(210,236,'lane[3]==8 && lane[196]==5 && lane[190]==5')
 click(289,202,'lane[3]==7 && !lane[196] && lane[190]==5')
+click(238,72,'lane[4]==3 && lane[35]==1',menu=2)
+click(526,70,'!lane[35]')
+click(545,160,'lane[34]>3800',dy=-25)
+click(545,160,'lane[34]==3800',button=2)
+click(238,72,'lane[5]==8 && lane[75]==2',menu=2)
+click(545,233,'lane[198]==5',menu=6)
+click(625,70,'lane[75]==1')
+click(722,70,'lane[75]==2 && lane[198]==5')
+click(289,234,'!lane[5] && !lane[198]')
+click(289,234,'!lane[4]')
+click(238,72,'lane[4]==8 && lane[72]==7 && lane[73]==12',menu=7)
+click(408,233,'lane[196]==2',menu=3)
+click(780,160,'lane[76]<12000',dy=25)
+click(289,234,'!lane[4] && !lane[196]')
 click(260,24,'patch[2]')
 click(140,70,'patch[8]==1',menu=1)
 click(311,305,'patch[344]==2',menu=3)
@@ -285,7 +299,7 @@ end.append("""
 qa_frame==8 ? (
   memset(1200000,0,4000);
   qa_lane=1200000; qa_plan=1200300; qa_states=1200500;
-  qa_ext=1202000; qa_ctrl=1202010;
+  qa_ext=1203000; qa_ctrl=1203010;
   qa_ext[0]=1; qa_ext[1]=-1; qa_ctrl[0]=400;
   pf_stack_insert(qa_lane,5,4); pf_stack_insert(qa_lane,4,3);
   qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext);
@@ -329,7 +343,7 @@ qa_frame==8 ? (
   pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext);
   qa_plan[20]==0.5 && qa_plan[21]==1 && qa_plan[22]==-1 ? qa_pass+=1 : strcat(#qa_fail," osc");
   !qa_gen.left && !qa_gen.right ? qa_pass+=1 : strcat(#qa_fail," empty");
-  memset(qa_lane,0,280); memset(qa_states,0,1365);
+  memset(qa_lane,0,280); memset(qa_states,0,<? printf("%d",21*row_cells); ?>);
   pf_stack_insert(qa_lane,6,6); pf_stack_insert(qa_lane,7,6);
   qa_links=pf_stack_links(qa_lane,6);
   qa_links[0]=qa_links[2]=qa_links[4]=5;
@@ -337,7 +351,7 @@ qa_frame==8 ? (
   qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext);
   pf_stack_valid(qa_lane) && qa_plan[1]==1 && qa_plan[2]==2 && qa_plan[3]==0.25 &&
     qa_plan[10]==0.25 ? qa_pass+=1 : strcat(#qa_fail," table links");
-  qa_error=qa_energy=0; qa_a=1202100; qa_b=1202110;
+  qa_error=qa_energy=0; qa_a=1203100; qa_b=1203110;
   loop(128,
     qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext,table_base,smooth);
     qa_ref=0.25*pf_table_tick(qa_a,table_base,0.02,1)+0.5*pf_table_tick(qa_b,table_base,0.01,0.25);
@@ -347,7 +361,30 @@ qa_frame==8 ? (
   qa_energy>1 && qa_error<0.00001 ? qa_pass+=1 : strcat(#qa_fail," table audio");
   qa_gen.pf_stack_render(qa_plan,qa_n,1,2,0.01,qa_ctrl,qa_ext,table_base,smooth);
   qa_plan[7][0]==qa_a[0] && qa_plan[16][0]==qa_b[0] &&
-    qa_plan[7][8]==0.02 && qa_plan[16][8]==0.01 ? qa_pass+=1 : strcat(#qa_fail," table voices");
+    qa_plan[7][<? printf("%d",voice_cells); ?>]==0.02 && qa_plan[16][<? printf("%d",voice_cells); ?>]==0.01 ? qa_pass+=1 : strcat(#qa_fail," table voices");
+  memset(qa_lane,0,280); memset(qa_states,0,<? printf("%d",21*row_cells); ?>);
+  pf_stack_insert(qa_lane,5,4); pf_stack_insert(qa_lane,6,7);
+  qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext);
+  qa_fold=1203200; qa_error=0; qa_energy=0;
+  loop(64,
+    qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext,table_base,smooth);
+    qa_fx.pf_wavefolder(qa_fold,1,-1,12,0.2,12000);
+    qa_error+=abs(qa_gen.left-pf_fade(1,qa_fx.left,0.45))+abs(qa_gen.right-pf_fade(-1,qa_fx.right,0.45));
+    qa_energy+=abs(qa_gen.left-1);
+  );
+  qa_error<0.00001 && qa_energy>1 ? qa_pass+=1 : strcat(#qa_fail," fold");
+  qa_gen.pf_stack_render(qa_plan,qa_n,1,2,0.01,qa_ctrl,qa_ext,table_base,smooth);
+  qa_plan[16][0]==1 && qa_plan[16][5]==-1 && qa_plan[16][10]==1 ? qa_pass+=1 : strcat(#qa_fail," channels");
+  pf_stack_edit(qa_lane,1,0); pf_stack_edit(qa_lane,0,0);
+  pf_stack_insert(qa_lane,6,2);
+  qa_links=pf_stack_links(qa_lane,6); qa_links[2]=5; qa_links[3]=-0.25;
+  qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext);
+  qa_plan[2]==pf_lowpass(1900) && qa_plan[3]==2 ? qa_pass+=1 : strcat(#qa_fail," tone");
+  qa_energy=0; loop(64,
+    qa_gen.pf_stack_render(qa_plan,qa_n,0,3,0.01,qa_ctrl,qa_ext,table_base,smooth);
+    qa_energy+=abs(qa_gen.left);
+  );
+  qa_energy>0 && qa_gen.left==qa_gen.right ? qa_pass+=1 : strcat(#qa_fail," flour");
 );
 """)
 src = src.replace('@gfx 900 830','@gfx 900 830\n'+'\n'.join(start))
@@ -355,7 +392,7 @@ src += '\n'+'\n'.join(end)+'''
 ui_ink();
 sprintf(#qa_msg,"QA %d/%d   Fail%s   Mouse %d,%d  presses %d at %d,%d",qa_pass,TOTAL,#qa_fail,mouse_x,mouse_y,qa_seen,qa_lastx,qa_lasty);
 ui_text(435,813,#qa_msg,3,1);
-'''.replace('TOTAL',str(len(end)+30))
+'''.replace('TOTAL',str(len(end)+34))
 with fixture.open('x') as f:
     f.write(src)
 project = (root/'Examples/CharlotteRack.RPP').read_text().replace('MAINSEND 1','MAINSEND 0')

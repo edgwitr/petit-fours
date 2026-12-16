@@ -1,6 +1,6 @@
 # Petit Fours 開発ロードマップ
 
-2026-12-16 棚卸し。以下の順序は提案。実装済みの機能と未決定の候補を分けて記録する。
+2026-12-17 棚卸し。以下の順序は提案。実装済みの機能と未決定の候補を分けて記録する。
 
 新しいモジュールは[単体版で動作を確認してから各ホストへ組み込む](Effects/README.md#モジュールは単体版から作る)。Patisserie の追加可能な 14 種はすべて単体でも使用できる。
 
@@ -11,7 +11,7 @@
 | 製品 | できること | 次に解きたい制約 |
 | --- | --- | --- |
 | Patisserie | 14 種を共通 12 枠に配置。MIDI 8 声と Auto 1 声。CV Gate、絶対音程、音階補正 | 外部操作は Plate、Theme、Voice mode |
-| Charlotte Preview | 16 行の GENERATORS、6 枠の RACK、発音後の Assort FX | 変調表の対象は Osc A・B、最初の Noise と Sift、Output。追加行は各対象に Macro 1 個まで |
+| Charlotte Preview | 16 行の GENERATORS、6 枠の RACK、発音後の Assort FX | 変調表の対象は Osc A・B、最初の Flour（Noise）と Sift、Output。追加行は各対象に Macro 1 個まで |
 | Assort | 50 FX、4 レーン、直列・並列、8 マクロ、最大 6 LFO | FX パラメータごとに変調元を 1 つ選ぶ。ステップや演算をラック内で組めない |
 
 ## 次の開発順案
@@ -22,7 +22,7 @@
    [Marbling](Examples/Marbling.RPP) で Fold の音声 A・B と Blend、鍵盤の Gate・Pitch・Velocity を使用。REAPER で 183 項目と新旧デモの再保存を確認した。枠数の変更は実例と負荷を見て決める。
    [Clockwork](Examples/Clockwork.RPP) で MIDI に依存しない発音と CV Gate を追加。[PearlDrift](Examples/PearlDrift.RPP) で絶対音程と Quantizer を追加。[SugarPulse](Examples/SugarPulse.RPP) で Clock、Comparator、Sample & Hold を組み合わせた。
 3. **Charlotte の追加行も演奏できるようにする**
-   追加行の Macro 対応は完了。2 台目の Sift だけに Macro 5 を割り当て、移動・削除・再読込を確認。Cinnamon の複数配置と Position・Tune・Level のマクロ変調も実装済み。次は Flour の色と Tone、Palmier を候補にする。Slice と Granita はサンプルの保存と共有を設計してから。RACK 側の発振器と GENERATORS の役割も整理する。
+   追加行の Macro 対応は完了。2 台目の Sift だけに Macro 5 を割り当て、移動・削除・再読込を確認。Cinnamon の複数配置と Position・Tune・Level のマクロ変調も実装済み。Flour の Soft / White / Air と Tone、ボイス別の Palmier を追加した。Slice と Granita はサンプルの保存と共有を設計してから。RACK 側の発振器と GENERATORS の役割も整理する。
 4. **Assort と Charlotte の FX 変調を広げる**
    両方が使うラックに Wafer、Icing、Ratio を導入する。最初の目標は、Wafer と Macro の積で Sift の Cutoff を動かし、両ホストで同じラックを再現すること。Random / Hold の保持処理は単体版・Charlotte・Patisserie で共通化済み。
 5. **作った音を演奏・共有する**
@@ -32,6 +32,7 @@
 
 | 対象 | 現状と判断材料 |
 | --- | --- |
+| Cinnamon | 発振器ごとにウェーブテーブルを選べるようにする。同じテーブルのデータは共有し、Position と位相は独立させる。内蔵バンクの選択と保存を先に、ユーザー波形の読み込みは別途検討する |
 | Biscuit | Crisp / Deep とパッド別指定は実装済み。追加音色やキットを検討。MIDI と Pattern の区別を維持する |
 | Ganache | IR は変換後 32768 サンプル、ステレオ素材はモノ合成。長い IR とステレオ対応を別々に計測する |
 | Waffle / Studio | Waffle は [レイアウト案](Themes/README.md) まで。Touch & Assign と Mod links は実装済み。新しい操作に価値がある場面を選び、短ループの格子 UI は低優先に置く |

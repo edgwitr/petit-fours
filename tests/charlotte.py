@@ -23,7 +23,9 @@ assert 'event_limit=pf_next_cell=pf_midi_end()' in midi and 'write_at < event_li
 layout = re.findall(r'(\w+)=pf_reserve\((\d+)\)',s)
 assert [k for k,n in layout[:7]] == ['grid','via','shapes','rates','synced','env_params','mods']
 assert sum(int(n) for k,n in layout[:7]) == 812 and layout[7]==('patch','584')
-assert 4*4*513+21*65+512+32768*4+5376+24*320512+sum(int(n) for k,n in layout) <= 8000000
+stack = (fx/'recipe-stack.jsfx-inc').read_text()
+width = max(8, 1+max(map(int,re.findall(r'^generator\(\d+,"[^"]+",(\d+),',stack,re.M))))
+assert 4*4*513+21*(1+8*width)+512+32768*4+5376+24*320512+sum(int(n) for k,n in layout) <= 8000000
 assert s.count('file_mem(0,pf_midi_end(),812)') == 2
 assert 'fmt_version==7' in s and 'file_mem(0,pf_midi_end(),812)!=812' in s
 patches = {}
@@ -60,7 +62,7 @@ def encode_state(grid,fx_patch=(),order=(1,2,4)):
     assert len(grid)<=812
     lane=list(order)+[0]*(184-len(order))
     for i in order:
-        lane[16+8*(i-1):16+8*i]=[[1,3,0,50,0,1,9,1],[2,20,0,0,0,0,0,1],
+        lane[16+8*(i-1):16+8*i]=[[1,3,0,50,0,1,9,1],[2,20,3800,1,0,0,0,1],
                                   [3,2400,18,0,100,0,0,1],[4,0,0,0,0,0,0,1]][max(0,i-2)]
     values=[7]+grid+[0]*(812-len(grid))+list(fx_patch or [4]+[0]*339+[1]*4+[0]*240)+lane
     payload = struct.pack(f'<{len(values)}f',*values)
