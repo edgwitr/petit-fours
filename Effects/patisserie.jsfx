@@ -5,6 +5,7 @@ slider1:-18<-60,-9,0.1>-Plate (dB)
 slider2:0<0,1,1{Chocolat,Whipped Cream}>-Theme
 slider3:0<0,1,1{MIDI,Auto}>-Voice mode
 import math.jsfx-inc
+import trigger.jsfx-inc
 import pitch.jsfx-inc
 import filter.jsfx-inc
 import mod.jsfx-inc
@@ -89,6 +90,8 @@ function pastry_plan() local(i,j,r,s,c,k,dirty,reset,row) (
     r=pastry_row(model,i); s=pastry_row(snapshot,i); c=coeff+10*i;
     reset=rebuild || c[9]!=edits[i] || s[0]!=r[0];
     r[0]==14 && (s[5]!=r[5] || s[6]!=r[6]) ? reset=1;
+    // Do not keep a captured note after disconnecting or replacing its source.
+    r[0]==17 && (s[1]!=r[1] || s[2]!=r[2] || s[5]!=r[5]) ? reset=1;
     dirty|=reset || s[1]!=r[1] || s[2]!=r[2] || s[3]!=r[3];
     reset ? (
       row=states+3*(i-1);
@@ -110,8 +113,9 @@ function pastry_plan() local(i,j,r,s,c,k,dirty,reset,row) (
     ) : k==7 ? (
       c[0]=pf_lowpass(min(0.45*srate,s[6]));
       reset ? c[1]=c[0];
-    ) : pastry_has_pattern(k) ? (
-      memcpy(pastry_pattern(snapshot,i),pastry_pattern(model,i),68);
+    ) : k==15 || pastry_has_pattern(k) ? (
+      k==15 ? c[2]=s[7]*0.01 :
+        memcpy(pastry_pattern(snapshot,i),pastry_pattern(model,i),68);
       c[0]=pf_lfo_sync(tempo,s[6]);
       play_state&1 ? c[1]=pf_lfo_tick(0,beat_position/s[6]) :
         running && !solo[6] ? c[1]=0;
@@ -198,10 +202,19 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,mixed,cv
       ) : k==7 ? (
         signals[i]=pf_noise_tick(b,r[5],c[1]);
         audio[i]=signals[i]*c[4];
-      ) : pastry_has_pattern(k) ? (
+      ) : k==16 ? (
+        c[6]=signals[r[1]]; c[7]=signals[r[2]]+r[6]*0.01;
+        signals[i]=c[8]=r[1] && pf_compare(c[6],c[7],r[5]);
+        audio[i]=0;
+      ) : k==17 ? (
+        b[2]!=p[3] ? (b[0]=b[1]=0; b[2]=p[3];);
+        c[6]=signals[r[1]]; c[7]=signals[r[2]];
+        b[1]=pf_sample_hold(b[1],pf_rising(b,c[7]),c[6],!r[5]);
+        signals[i]=c[8]=b[1]; audio[i]=0;
+      ) : k==15 || pastry_has_pattern(k) ? (
         b[1]!=p[3] ? (b[0]=0; b[1]=p[3];);
         r[5] ? signals[i]=c[7] : (
-          c[8]=b[0]; signals[i]=pf_pattern(pastry_pattern(snapshot,i),b[0]);
+          c[8]=b[0]; signals[i]=k==15 ? pf_clock_gate(c[8],c[2]) : pf_pattern(pastry_pattern(snapshot,i),b[0]);
         );
         b[0]=pf_lfo_tick(b[0],c[0]);
         audio[i]=0;
@@ -228,7 +241,7 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,mixed,cv
         src=r[1]; cv=vca_cv[r[2]];
         signals[i]=audio[i]=pf_vca(src==13 ? raw : audio[src],cv)*c[4];
       );
-      pastry_generator(k) || pastry_has_pattern(k) ? vca_cv[i]=signals[i]*p[14];
+      pastry_generator(k) || pastry_has_pattern(k) || k==15 || k==16 || k==17 ? vca_cv[i]=signals[i]*p[14];
       r[3] ? (
         raw+=audio[i];
         mixed+=audio[i]*(direct_gate[i] ? p[14] : 1);
@@ -252,9 +265,9 @@ function pastry_tick() local(y,p,row,i,j,r,c) (
       c=coeff+10*i; r=pastry_row(snapshot,i);
       c[4]+=slew*(r[4]*0.01-c[4]);
       r[0]==13 ? c[5]+=slew*(r[5]*0.01-c[5]) :
-      pastry_has_pattern(r[0]) ? (
+      r[0]==15 || pastry_has_pattern(r[0]) ? (
         // Shared phase advances once per sample even between notes.
-        r[5] ? (c[8]=c[1]; c[7]=pf_pattern(pastry_pattern(snapshot,i),c[1]););
+        r[5] ? (c[8]=c[1]; c[7]=r[0]==15 ? pf_clock_gate(c[1],c[2]) : pf_pattern(pastry_pattern(snapshot,i),c[1]););
         c[1]=pf_lfo_tick(c[1],c[0]);
       ) : r[0]==10 ? (
         c[0]+=slew*(r[6]*0.01-c[0]); c[1]+=slew*(r[7]*0.01-c[1]);
@@ -502,6 +515,30 @@ function ratio_meter(y,label,v) local(span) (
   ui_color(); ui_box(444+min(0,span),y-3,abs(span),6);
   sprintf(#pct,"%+.1f %%",100*v); ui_text(610,y,#pct,3,1);
 );
+function clock_view(id,r) local(c,x,w,ph) (
+  c=coeff+10*id; ph=r[5] || voice_active ? c[8] : 0;
+  option(r,5,0,274,154,186); option(r,5,1,460,154,186);
+  x=279; w=360*r[7]*0.01;
+  ui_dim(); ui_line(x+w,292,x+360,292);
+  ui_color(); ui_line(x,292,x,224); ui_line(x,224,x+w,224); ui_line(x+w,224,x+w,292);
+  ui_ink(); ui_box(278+360*ph,212,3,94);
+  pastry_knob(15,r,6,366,391); pastry_knob(15,r,7,548,391);
+  ui_dim(); ui_text(700,165,r[5] ? "Follow song position" : "Restart on each note",1,0);
+  ui_text(700,330,"Pulse / Gate",1,0);
+);
+function trigger_view(id,r) local(c,cut) (
+  c=coeff+10*id; cut=r[0]==16;
+  option(r,5,0,274,154,186); option(r,5,1,460,154,186);
+  ratio_meter(226,"In",voice_active ? c[6] : 0);
+  ratio_meter(263,cut ? "Ref" : "Clk",voice_active ? c[7] : 0);
+  ratio_meter(300,"Out",voice_active ? c[8] : 0);
+  cut ? pastry_knob(16,r,6,459,393) : (
+    ui_ink(); ui_text(459,379,r[5] ? "Sample Input on each rising edge" : "Pick a random value on each rising edge",1,1);
+    ui_dim(); ui_text(459,409,"Connect Whisk or a CV to Clock.",1,1);
+  );
+  ui_dim(); ui_text(700,252,cut ? "Ref + Threshold" : r[5] ? "Clock opens above zero" : "Random ignores Input",1,0);
+  ui_text(700,330,cut ? "Gate / 0 or 1" : "Held CV",1,0);
+);
 function ratio_view(id,r) local(c) (
   option(r,5,0,274,154,124);
   option(r,5,1,398,154,124);
@@ -667,6 +704,8 @@ ui_caption(700,83,"I/O"); ui_caption(700,122,"INPUTS"); ui_caption(700,286,"OUTP
 view_kind=pastry_kind(model,selected);
 view_row=pastry_row(model,selected);
 selected==14 ? keyboard_view() :
+view_kind==15 ? clock_view(selected,view_row) :
+(view_kind==16 || view_kind==17) ? trigger_view(selected,view_row) :
 view_kind==14 ? pearl_view(selected,view_row) :
 view_kind==13 ? fold_view(selected,view_row) :
 pastry_has_pattern(view_kind) ? pattern_view(selected,view_row) :

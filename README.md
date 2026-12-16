@@ -30,7 +30,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全7
 
 新規挿入時は Bowl と Plate が直結している。中央の **+ Sugar / OSC** を押し、右の Bowl で **Connect**、下の **Test A3** で最初の音を鳴らそう。Tune が 0 st なら 220 Hz。MIDI では 8 音まで弾ける。
 
-- **Objects** の + Add で Sugar（発振器）、Yeast（ADSR）、Salt（VCA）、Flour（ノイズ）、Cinnamon（ウェーブテーブル）、Sift（フィルター）、Ratio（変調演算）、Wafer（ステップ）、Icing（描画 LFO）、Fold（クロスフェード）、Pearl（音階クオンタイザー）を合計 12 個まで自由に組み合わせる。7 個目から下のボタンでページを切り替える。文字 A〜L は部品の ID。Up / Down で並べ替えても音と配線は変わらない。
+- **Objects** の + Add で Sugar（発振器）、Yeast（ADSR）、Salt（VCA）、Flour（ノイズ）、Cinnamon（ウェーブテーブル）、Sift（フィルター）、Ratio（変調演算）、Wafer（ステップ）、Icing（描画 LFO）、Fold（クロスフェード）、Pearl（音階クオンタイザー）、Whisk（クロック）、Cutter（比較器）、Sprinkle（サンプル＆ホールド）を合計 12 個まで自由に組み合わせる。7 個目から下のボタンでページを切り替える。文字 A〜L は部品の ID。Up / Down で並べ替えても音と配線は変わらない。
 - **Parameters** は選択した部品の設定。ノブは Shift で微調整、ダブルクリックまたは右クリックで初期値に戻す。
 - **I/O** の入力名を押すと接続元を選べる。Off で切断する。送り手の **Route to...** からも複数の宛先に接続できる。チェック付きの項目を選び直すと切断、replace はその端子の接続元を置換する。循環する候補は表示されない。
 - **Bowl** で各部品の送信を切り替える。部品側の Connect / Disconnect も同じ操作。Plate の Audio には Bowl、Sugar、Flour、Cinnamon、Salt、Sift、Fold のいずれかを選べる。Remove で部品を削除すると、その部品に関わる接続だけが消える。
@@ -51,6 +51,14 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全7
 1. **Pearl** の CV に Wafer や Icing をつなぐ。Center は中央の MIDI ノート番号（60 が C4）、Span は上下の幅（半音単位）。入力なしなら Center から固定音を作れる。
 2. Root と音階を選ぶ。Chromatic は半音刻み、Major は長音階、Minor は自然短音階、Min pent は短調の五音音階。Root は使える音を決める。音域をずらすには Center を動かす。
 3. Sugar または Cinnamon で **Absolute** を選び、Pitch に Pearl を接続する。未接続なら無音。Tune は受け取った音からの移調量。MIDI Pitch を直接つなぐこともできる。
+
+### 拍を間引いて音程を拾う
+
+[SugarPulse.RPP](Examples/SugarPulse.RPP) を再生して **Cutter B** の Threshold を 30% から 70% に上げてみよう。ドラムはそのまま、シンセの音数が減る。0% まで下げると 16 分音符が全部通る。
+
+- **Whisk A** は 0.25 拍ごとにパルスを送る。Cycle で間隔、Width で 1 周のうちゲートが開く割合を調整する。Song は曲の拍に同期し、Note は打鍵ごとに先頭から始まる。
+- **Cutter B** は Signal と「Ref + Threshold」を比べる。Above は上回る間、Below は下回る間だけ 1 を出す。同値なら 0。Ref を外すと Threshold だけで判定する。デモでは Wafer C が Ref を動かす。
+- **Sprinkle E** は Clock がゼロ以下から正に変わった瞬間に、Hold なら Input の値、Random なら新しい乱数を取り込む。デモでは Sugar D の三角波から拾った値を Pearl F が D マイナーペンタトニックに合わせる。Random に替えるとリズムを保ったまま音程が変わる。
 
 ### 2 つの音をステップで混ぜる
 

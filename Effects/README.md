@@ -254,9 +254,11 @@ slider3 は MIDI（0）と Auto（1）を切り替える。Auto は試聴と排�
 
 [pitch.jsfx-inc](pitch.jsfx-inc) は MIDI ノート番号と正規化 CV の変換、音階の判定、Pearl の量子化を共有する。Pearl（種類 14）のセル 5〜8 は音階、ルート、中心音、幅。中心音 + CV × 幅から範囲内の最寄りの音を選び、同距離なら上を取る。音階かルートが変わったら各声のキャッシュをクリアする。Sugar と Cinnamon のセル 7 が 3 のときは Absolute。鍵盤追従と Pitch 深度を通さず、入力を MIDI ノート番号に戻し、voice.jsfx-inc と同じ pf_note_step で位相増分を求める。Pearl のような内部専用部品は standalone=False で登録する。
 
+[trigger.jsfx-inc](trigger.jsfx-inc) にパルス判定、比較、立ち上がり検出、値の保持をまとめた。Whisk（種類 15）は Wafer と Icing の Note / Song 位相処理を使い、パターン用の保存領域は使わない。Cutter（16）は Signal 未接続時に 0 を出す。Sprinkle（17）は各声の 3 セルに前のゲート、保持値、発音 ID を持つ。入力の配線とモードの変更時には状態をクリアする。pf_sample_hold は単体版、Charlotte、Patisserie で共有し、各ホストが更新のタイミングを決める。単体版はブロック単位で 0〜100% を出力する。
+
 基本パッチは pf_midi_end() から 158 セル。先頭は版番号、Plate の入力元、表示順 12 件。続く 12 件のレコードは各 12 セルで、種類、入力元 2 件、Bowl 送信、Level、種類別設定 7 件を持つ。@serialize では数値範囲と ID の一意性を検査する。第 3 入力以降を部品 ID 順に追記する（Fold 1 台につき 1 セル）。続いて Wafer と Icing は使用中の部品の ID 順に 68 セルずつ追記する。ボイス状態は保存しない。旧スライダーの移行は行わない。
 
-リポジトリ直下で `python3 tests/patisserie_gui.py` を実行し、表示された一時 RPP を REAPER で開く。GUI の入力とメニュー選択を模擬して DSP を検査する。正常なら QA 216/216。タブを閉じて `python3 tests/patisserie_gui.py --clean` でテスト用 JSFX を削除する。`python3 tests/patisserie.py --demo` は Patisserie のパッチを更新し、Marbling、Clockwork、PearlDrift を生成する。
+リポジトリ直下で `python3 tests/patisserie_gui.py` を実行し、表示された一時 RPP を REAPER で開く。GUI の入力とメニュー選択を模擬して DSP を検査する。正常なら QA 246/246。タブを閉じて `python3 tests/patisserie_gui.py --clean` でテスト用 JSFX を削除する。`python3 tests/patisserie.py --demo` は Patisserie のパッチを更新し、Marbling、Clockwork、PearlDrift、SugarPulse を生成する。
 
 ### 配線表と実行順
 

@@ -1,0 +1,18 @@
+// Signed control signals. A gate is high strictly above zero.
+@init
+function pf_clock_gate(phase,width) (phase<width;);
+function pf_compare(input,threshold,below) (
+  below ? input<threshold : input>threshold;
+);
+// One previous-gate cell per independent signal. An initially high gate fires.
+function pf_rising(state,gate) local(high,edge) (
+  high=gate>0;
+  edge=high && !state[0];
+  state[0]=high;
+  edge;
+);
+// Callers own the held value and decide what constitutes a sampling event.
+// Random is bipolar and advances the random generator only on a capture.
+function pf_sample_hold(previous,capture,input,randomize) (
+  capture ? (randomize ? rand(2)-1 : input) : previous;
+);

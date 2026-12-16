@@ -6,6 +6,7 @@ slider2:50<0,100,0.1>-Input
 slider3:0<0,1,1{Random,Hold}>-Mode
 slider4:0<0,1,1{Chocolat,Whipped Cream}>-Theme
 slider5:0<0,100,0.01>-Out (%)
+import trigger.jsfx-inc
 import math.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
@@ -16,8 +17,9 @@ out_pin:A Right
 @init
 phase=1;
 @block
-phase>=1 ? (phase-=floor(phase); value=slider3 ? slider2*0.01 : rand(1););
-slider5=100*value; sliderchange(16);
+value=pf_sample_hold(value,phase>=1,slider2*0.02-1,!slider3);
+phase-=floor(phase);
+slider5=50*(value+1); sliderchange(16);
 phase+=samplesblock*slider1/srate;
 @sample
 spl0=spl0;
@@ -32,5 +34,5 @@ ui_factory(520);
 ui_panel(14,50,492,122);
 ui_knob(1,137,110,"Rate","%.2f Hz",0.05,16,0.05,2,0);
 ui_knob(2,383,110,"Input","%.1f %%",0,100,0.1,50,0);
-ui_dim(); ui_box(18,180,484,5); ui_color(); ui_box(18,180,484*value,5);
+ui_dim(); ui_box(18,180,484,5); ui_color(); ui_box(18,180,484*slider5*0.01,5);
 ui_choice(3,0,0,130,194,125,"Random"); ui_choice(3,1,0,265,194,125,"Hold");

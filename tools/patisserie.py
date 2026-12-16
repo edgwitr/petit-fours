@@ -101,6 +101,20 @@ modules = {
         7: Dial('Center', 60, 0, 127, 1, ''),
         8: Dial('Span', 12, 1, 48, 1, 'st'),
     }, standalone=False),
+    15: Module('Whisk', 'Clock', CV | GATE, (), {
+        5: Choice(('Note', 'Song'), 1),
+        6: Dial('Cycle', 0.5, 0.125, 8, 0.125, 'beats'),
+        7: Dial('Width', 50, 1, 99, 1, '%'),
+    }, standalone=False),
+    16: Module('Cutter', 'Comparator', CV | GATE, (
+        Port('Signal', CV | GATE), Port('Ref', CV | GATE)), {
+        5: Choice(('Above', 'Below')),
+        6: Dial('Threshold', 0, -100, 100, 1, '%'),
+    }, standalone=False),
+    17: Module('Sprinkle', 'S&H', CV, (
+        Port('Input', CV | GATE), Port('Clock', CV | GATE)), {
+        5: Choice(('Random', 'Hold'), 1),
+    }),
 }
 # Bowl sends use the dedicated send bit, outside the ordinary input ports.
 fixed = {
