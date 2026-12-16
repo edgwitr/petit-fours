@@ -4,6 +4,8 @@
 
 新しいモジュールは[単体版で動作を確認してから各ホストへ組み込む](Effects/README.md#モジュールは単体版から作る)。Patisserie の追加可能な 14 種はすべて単体でも使用できる。
 
+[Recipe](Effects/Recipe.md) に全製品の登録情報を集約済み。Studio、共通ラック、Patisserie のカタログと Charlotte のフィルター設定を生成する。次は Charlotte の行ごとの変調先を扱う。DSP の呼び出し、ボイスの状態管理、専用パネルの自動生成は未対応。
+
 ## いまの到達点
 
 | 製品 | できること | 次に解きたい制約 |
@@ -15,7 +17,7 @@
 ## 次の開発順案
 
 1. **完了 ｜ Patisserie の登録・端子・パラメータ定義を共通化**
-   [9 種の部品定義](tools/patisserie.py) から追加メニュー、入出力の信号種別、入力名、ノブと選択肢、初期値、保存値の検査を生成。REAPER で 159 項目と 11 部品のデモの再保存を確認した。
+   [9 種の部品定義](tools/recipe.py) から追加メニュー、入出力の信号種別、入力名、ノブと選択肢、初期値、保存値の検査を生成。REAPER で 159 項目と 11 部品のデモの再保存を確認した。
 2. **完了 ｜ Patisserie の入出力を端子ごとに配線**
    [Marbling](Examples/Marbling.RPP) で Fold の音声 A・B と Blend、鍵盤の Gate・Pitch・Velocity を使用。REAPER で 183 項目と新旧デモの再保存を確認した。枠数の変更は実例と負荷を見て決める。
    [Clockwork](Examples/Clockwork.RPP) で MIDI に依存しない発音と CV Gate を追加。[PearlDrift](Examples/PearlDrift.RPP) で絶対音程と Quantizer を追加。[SugarPulse](Examples/SugarPulse.RPP) で Clock、Comparator、Sample & Hold を組み合わせた。

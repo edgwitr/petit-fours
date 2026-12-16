@@ -6,9 +6,8 @@ import re
 import subprocess
 
 root = Path(__file__).resolve().parents[1]
-subprocess.run(["python3", "tools/catalog.py", "--check"], cwd=root, check=True)
-subprocess.run(["python3", "tools/rack.py", "--check"], cwd=root, check=True)
-subprocess.run(["python3", "tools/patisserie.py", "--check"], cwd=root, check=True)
+subprocess.run(["python3", "tools/build.py", "--check"], cwd=root, check=True)
+subprocess.run(["python3", "tests/recipes.py"], cwd=root, check=True)
 files = set(subprocess.check_output(
     ['git', 'ls-files', '-z'], cwd=root, text=True).split('\0'))
 for name in files:
@@ -28,7 +27,6 @@ for key in ('parfait','meringue'):
 rack = (fx/'rack-catalog.jsfx-inc').read_text()
 menu = re.search(r'pf_fx_menu\(\) \("([^"]+)', rack)[1].split('|')
 assert set(menu) == set(re.findall(r'register\(\{"(\w+)","[^"]+","\w+","."\},"fx"',studio))
-subprocess.run(["python3","tools/fx.py","--check"],cwd=root,check=True)
 for name in modules:
     source = (fx / name).read_text()
     label = Path(name).stem.capitalize()

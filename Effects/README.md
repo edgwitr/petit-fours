@@ -34,7 +34,7 @@
 
 ## 共通処理の追加と検証
 
-ID 1〜32 は単体 JSFX の連続値スライダーからラックの名前、初期値、単位、範囲を取得する。[tools/rack.py](../tools/rack.py) の layout は保存順を表し、数字は単体のスライダー番号、None は空き枠を示す。Press の Mix は単体の 6 番をラックの 3 番に配置する。ラック専用の Rate と Mix、Turntable の Depth 初期値 60%、ラック側の対数カーブは別途指定する。単体ノブの範囲、刻み、リセット値も生成時に検査する。
+ID 1〜32 は単体 JSFX の連続値スライダーからラックの名前、初期値、単位、範囲を取得する。[Recipe](../tools/recipe.py) の Rack は保存 ID とノブの配置を指定し、数字は単体のスライダー番号、None は空き枠を示す。Press の Mix は単体の 6 番をラックの 3 番に配置する。ラック専用の Rate と Mix、Turntable の Depth 初期値 60%、ラック側の対数カーブは別途指定する。単体ノブの範囲、刻み、リセット値も生成時に検査する。
 
 Sift、Coulis、Press、Popcorn、Caramel、Shell のモードは単体の選択肢と ui_choice の順番・初期値・表示名を照合する。ラック固有の Turntable の Free / Sync と Spatula のビットフラグは別に扱う。
 
@@ -42,7 +42,7 @@ mod を filter-map より先に読み込む。pf_mod_linear は線形、pf_mod_o
 
 Sift と Coulis は filter-map でラックの値を実単位へ変換し、Charlotte の発音部の初期値も生成する。発音部の Sift は Charlotte の slider14 に合わせて Resonance を 18% にする。単体とラックは 15%。変調範囲の描画と音声処理は同じ関数を呼ぶ。filter-panel は発音部のノブと、4 本の Route の Target リストから作る変調先表示を含む。
 
-ID 33〜50 のパラメーターとプリセットは [tools/fx.py](../tools/fx.py) に定義する。リポジトリのルートで `python3 tools/fx.py`、`python3 tools/rack.py`、`python3 tools/catalog.py` の順に実行し、単体版と変換表、ラックの登録表、Studio を更新する。
+ID 33〜50 のパラメーターとプリセットは [tools/fx.py](../tools/fx.py) に定義する。リポジトリのルートで `python3 tools/build.py` を実行し、単体版と変換表、ラックの登録表、Studio を更新する。
 
 
 音の計算は単体、ラック、発音部から同じ関数を呼ぶ。ホスト側でスライダーの単位換算、変調、処理順、保存、バッファの割り当てを行う。状態は各ボイス・各 FX ごとに分ける。たとえば Ripple と Mint のコーラスは同じ pf_chorus を呼び、インスタンスの pos、phase、age を初期化する。ラック内で複数の Ripple を扱うときは各 ID の状態を呼び出し前に復元し、直後に保存する。
@@ -184,17 +184,27 @@ REAPER の新しいタブで開く。REAPER の Effects/petit-fours に導入し
 OS のポインター座標や実際のポップアップは別途、通常版で確認する。
 検証タブを閉じてから `python3 tests/charlotte_gui.py --clean` でテスト用 JSFX を取り除く。
 
-## Studio への登録
+## Recipe への登録
+
+[対応表](Recipe.md) は [Recipe](../tools/recipe.py) から生成する。単体版を先に作り、音と操作を確認してから、製品ごとに一度だけ `register` で対応するホストを指定する。
+
+- `Rack` は Assort と Charlotte の共有 FX。たとえば Sift は ID 1、ノブに単体の 1・2・3 番、モードに 4 番を使う。ID 33〜50 は fx.py の定義順を維持する。
+- `Generator` は Charlotte 発音部。処理行では単体ノブの値を格納するセルを順に指定する。Sift はモード用の 3 番を空けて 1・2・4 番を使う。
+- `Module` は Patisserie の端子、Audio・CV・Gate の組み合わせ、初期配線とパラメータを指定する。固定端子は製品一覧から独立している。
+
+対応するホストの DSP 呼び出し、状態領域、専用 GUI は個別に実装する。Charlotte の行追加メニューは手書きで、3 通りの接続条件を登録表と照合する。
+
+### Studio への登録
 
 各 JSFX の 2 行目に表示順、キー、役割、変調端子名、短い説明を書く。
 たとえば Press は `// Studio 16 c fx ratio mix | Compressor`。
 端子名はスライダー名に対応し、役割が `fx` のものは Lanes でも選べる。
-リポジトリのルートで `python3 tools/catalog.py` を実行して Studio 内の一覧を更新し、
-`python3 tools/catalog.py --check` で同期を確認する。REAPER での実行に Python は不要。
+リポジトリのルートで `python3 tools/build.py` を実行して 単体版、各カタログ、対応表を更新し、
+`python3 tools/build.py --check` で同期を確認する。REAPER での実行に Python は不要。
 
 ## Assort 共通ラック
 
-`tools/rack.py` の並びが保存 ID になる。定義を変更したら `python3 tools/rack.py` で
+定義を変更したら `python3 tools/build.py` で
 `rack-catalog.jsfx-inc`、`filter-map.jsfx-inc`、`filter-panel.jsfx-inc` を再生成し、`python3 tests/package.py` で整合性を確認する。
 v4 の先頭 344 セルには基本設定、レーン、LFO、並列ウェイトを格納する。
 後続の 24 × 10 セルは各 FX のモードと、追加 3 項目の値・変調元・深さ。
@@ -242,11 +252,11 @@ Meringue の K 特性と 4 倍補間は [ITU-R BS.1770-5](https://www.itu.int/re
 
 ## Patisserie
 
-[tools/patisserie.py](../tools/patisserie.py) に部品を登録する。辞書のキーは保存用の種類 ID、入力は 1 から始まる端子番号、パラメータのキーは保存レコード内の位置。登録順は追加メニューにだけ使う。既存の ID と端子の順番は保存データの一部。端子数と信号種別は部品ごとに定義する。Fold は音声 2 入力と Blend 変調を受け、pf_fade で混ぜる。
+[Recipe](../tools/recipe.py) に部品を登録する。pastry_id は保存用の種類 ID、入力は 1 から始まる端子番号、パラメータのキーは保存レコード内の位置。追加メニューは ID 順。既存の ID と端子の順番は保存データの一部。端子数と信号種別は部品ごとに定義する。Fold は音声 2 入力と Blend 変調を受け、pf_fade で混ぜる。
 
-単体版と同じノブは tools/rack.py の read_dials で取得する。例として Sift の共振は単体版と Patisserie が 15%、Charlotte は 18%。Sugar の Rate は単体版が 1 Hz、Patisserie は 5 Hz。部品固有の描画と DSP は patisserie.jsfx に残す。
+単体版と同じノブは tools/recipe.py の read_dials で取得する。例として Sift の共振は単体版と Patisserie が 15%、Charlotte は 18%。Sugar の Rate は単体版が 1 Hz、Patisserie は 5 Hz。部品固有の描画と DSP は patisserie.jsfx に残す。
 
-定義を変更したらリポジトリ直下で `python3 tools/patisserie.py` を実行し、生成された patisserie-catalog.jsfx-inc もコミットする。`python3 tests/package.py` が生成漏れを検査する。REAPER での使用時には Python は不要。
+定義を変更したらリポジトリ直下で `python3 tools/build.py` を実行し、生成された patisserie-catalog.jsfx-inc もコミットする。`python3 tests/package.py` が生成漏れを検査する。REAPER での使用時には Python は不要。
 
 [patisserie-patch.jsfx-inc](patisserie-patch.jsfx-inc) がオブジェクトの追加・削除、接続候補と保存形式を管理する。ID 1〜12 は共通枠、13 は Bowl、14 は MIDI Keyboard、15 は Plate。0 は未接続。表示順と実行順は別に管理する。送信元は ID + 16 × (出力番号 − 1) で表す。MIDI の Gate は 14、Pitch は 30、Velocity は 46。接続の可否は端子ごとに判定し、循環は部品 ID で検査する。
 

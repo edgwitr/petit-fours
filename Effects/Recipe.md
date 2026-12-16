@@ -1,0 +1,88 @@
+# Recipe ｜ モジュール対応表
+
+単体版と Studio にある全製品。数字はホストごとの保存 ID。共通ラックは Assort と Charlotte で使える。
+Charlotte 発音部は対応する行の種類を示す。Oscillator と Noise は単体版と設定範囲が異なる。固定端子の Rack input、Bowl、MIDI、Plate は表から除く。
+
+[登録表](../tools/recipe.py) から `python3 tools/build.py` で自動生成。
+
+| 単体版 | 役割 | 共通ラック | Charlotte 発音部 | Patisserie 入力 → 出力 |
+| --- | --- | --- | --- | --- |
+| [Assort](assort.jsfx) | Stereo FX rack | — | — | — |
+| [Batter](batter.jsfx) | Mixer | — | — | — |
+| [Biscuit](biscuit.jsfx) | Drum machine | — | — | — |
+| [Bloom](bloom.jsfx) | Stereo FM synth | — | — | — |
+| [Bonbon](bonbon.jsfx) | Ring modulation | 4 Ring | — | — |
+| [Brioche](brioche.jsfx) | Amp | 45 Amp | — | — |
+| [Brittle](brittle.jsfx) | Transient | 29 Transient | — | — |
+| [Caramel](caramel.jsfx) | Drive | 15 Drive | — | — |
+| [Cassata](cassata.jsfx) | Wow + Flutter | 23 Wow + Flutter | — | — |
+| [Chantilly](chantilly.jsfx) | Vocoder | 46 Vocoder | — | — |
+| [Charlotte](charlotte.jsfx) | Rack synth | — | — | — |
+| [Chime](chime.jsfx) | Resonator | 42 Resonator | — | — |
+| [Cinnamon](cinnamon.jsfx) | Wavetable | — | — | 8 · Pitch (CV), Position (CV) → Audio/CV |
+| [Clarify](clarify.jsfx) | Noise reduction | 50 Noise reduction | — | — |
+| [Confetti](confetti.jsfx) | Live grains | 41 Live grains | — | — |
+| [Coulis](coulis.jsfx) | Single-band EQ | 7 EQ | 5 Coulis | — |
+| [Crown](crown.jsfx) | Peak Limiter | 17 Limiter | — | — |
+| [Crumb](crumb.jsfx) | Bitcrusher | 9 Crusher | — | — |
+| [Cutter](cutter.jsfx) | Comparator | — | — | 16 · Signal (CV/Gate), Ref (CV/Gate) → CV/Gate |
+| [Decaf](decaf.jsfx) | Hum removal | 49 Hum removal | — | — |
+| [Domino](domino.jsfx) | M/S matrix | 30 M/S matrix | — | — |
+| [Eclair](eclair.jsfx) | Formant | 43 Formant | — | — |
+| [Fizz](fizz.jsfx) | Freq shift | 37 Freq shift | — | — |
+| [Flake](flake.jsfx) | Split | — | — | — |
+| [Flan](flan.jsfx) | Flanger | 19 Flanger | — | — |
+| [Flour](flour.jsfx) | Noise layer | — | 2 Noise | 7 · なし → Audio/CV |
+| [Fold](fold.jsfx) | Crossfade | — | — | 13 · Audio A (Audio), Audio B (Audio), Blend (CV) → Audio |
+| [Fondant](fondant.jsfx) | Mono bass | 31 Mono bass | — | — |
+| [Ganache](ganache.jsfx) | Convolution | 47 Convolution | — | — |
+| [Gelato](gelato.jsfx) | Freeze | 40 Freeze | — | — |
+| [Glaze](glaze.jsfx) | Macro source | — | — | — |
+| [Granita](granita.jsfx) | Grain sampler | — | — | — |
+| [Honeycomb](honeycomb.jsfx) | Comb | 21 Comb | — | — |
+| [Icing](icing.jsfx) | Draw LFO | — | — | 12 · なし → CV |
+| [Jelly](jelly.jsfx) | Vibrato | 20 Vibrato | — | — |
+| [Macaron](macaron.jsfx) | Pitch shift | 36 Pitch shift | — | — |
+| [Madeleine](madeleine.jsfx) | ms delay | 33 ms delay | — | — |
+| [Meringue](meringue.jsfx) | LUFS + true peak | — | — | — |
+| [Milk](milk.jsfx) | LFO source | — | — | — |
+| [Millefeuille](millefeuille.jsfx) | Multi tap | 34 Multi tap | — | — |
+| [Mint](mint.jsfx) | Stereo synth | — | — | — |
+| [Mousse](mousse.jsfx) | Reverb | 14 Reverb | — | — |
+| [Nougat](nougat.jsfx) | Two-band comp | 26 Two-band comp | — | — |
+| [Opera](opera.jsfx) | Harmony | 38 Harmony | — | — |
+| [Palmier](palmier.jsfx) | Wavefolder | 22 Wavefolder | — | — |
+| [Parfait](parfait.jsfx) | Spectrum | — | — | — |
+| [Patisserie](patisserie.jsfx) | Modular synth | — | — | — |
+| [Pearl](pearl.jsfx) | Quantizer | — | — | 14 · CV (CV) → CV |
+| [Peel](peel.jsfx) | MIDI MSEG | — | — | — |
+| [Pinch](pinch.jsfx) | Gain | 6 Trim | — | — |
+| [Popcorn](popcorn.jsfx) | Sync delay | 13 Sync delay | — | — |
+| [Pralinette](pralinette.jsfx) | Repeat | 39 Repeat | — | — |
+| [Press](press.jsfx) | Compressor | 10 Compressor | — | — |
+| [Quince](quince.jsfx) | Dynamic EQ | 27 Dynamic EQ | — | — |
+| [Ratio](ratio.jsfx) | Mod math | — | — | 10 · Input A (CV), Input B (CV) → CV |
+| [Ripple](ripple.jsfx) | Chorus | 2 Chorus | — | — |
+| [Roulade](roulade.jsfx) | Rotary | 44 Rotary | — | — |
+| [Salt](salt.jsfx) | VCA | 8 VCA | — | 3 · Audio (Audio), Control (CV/Gate) → Audio |
+| [Shard](shard.jsfx) | Clipper | 18 Clipper | — | — |
+| [Shell](shell.jsfx) | Gate / Expander | 16 Gate | — | — |
+| [Sherbet](sherbet.jsfx) | De-esser | 28 De-esser | — | — |
+| [Sift](sift.jsfx) | Stereo filter | 1 Filter | 3 Sift | 9 · Audio (Audio), Cutoff (CV) → Audio |
+| [Skim](skim.jsfx) | DC cut | 48 DC cut | — | — |
+| [Slice](slice.jsfx) | SAMPLER | — | — | — |
+| [Spatula](spatula.jsfx) | Stereo + meter | 12 Stereo | — | — |
+| [Sprinkle](sprinkle.jsfx) | Random / hold | — | — | 17 · Input (CV/Gate), Clock (CV/Gate) → CV |
+| [Sprout](sprout.jsfx) | Poly synth | — | — | — |
+| [Strudel](strudel.jsfx) | Crossover | 25 Crossover | — | — |
+| [Sugar](sugar.jsfx) | Oscillator | — | 1 Oscillator | 1 · Pitch (CV), Contour (CV) → Audio/CV |
+| [Swirl](swirl.jsfx) | Stereo rotation | 3 Rotate | — | — |
+| [Syrup](syrup.jsfx) | Follower | — | — | — |
+| [Taffy](taffy.jsfx) | Stereo delay | 32 Stereo delay | — | — |
+| [Tatin](tatin.jsfx) | Reverse | 35 Reverse | — | — |
+| [Toffee](toffee.jsfx) | Tape | 24 Tape | — | — |
+| [Turntable](turntable.jsfx) | Pan + tremolo | 5 Pan | — | — |
+| [Twist](twist.jsfx) | Phaser | 11 Phaser | — | — |
+| [Wafer](wafer.jsfx) | Step | — | — | 11 · なし → CV |
+| [Whisk](whisk.jsfx) | Clock | — | — | 15 · なし → CV/Gate |
+| [Yeast](yeast.jsfx) | MIDI ADSR | — | — | 2 · Gate (CV/Gate) → CV |

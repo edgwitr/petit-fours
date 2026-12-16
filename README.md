@@ -4,6 +4,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全7
 
 | 入口 | 内容 |
 | --- | --- |
+| [Recipe](Effects/Recipe.md) | 単体版、共通ラック、Charlotte 発音部、Patisserie の対応と端子一覧 |
 | [開発ロードマップ](ROADMAP.md) | 各製品の到達点、次の開発順案、保留事項 |
 | [GUI 確認リスト](GUI-CHECKS.md) | REAPER で試す操作と期待する結果 |
 | [エフェクト一覧と実装計画](Effects/FX.md) | 単体版、Assort、Charlotte の機能差と追加候補 |
