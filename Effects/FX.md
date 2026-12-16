@@ -3,18 +3,21 @@
 音作りやミックスで使う処理を、どこから呼び出せるかで整理した。対象は Petit Fours 内の実装。
 REAPER 標準 FX や外部プラグインは含めない。下の番号は開発順の提案。未実装の項目は製品名を決めていない。
 
-- **単体**は REAPER の FX チェーンに挿せる JSFX。Studio での分類が fx のものは 15 種。
-- **ラック**は Assort と Charlotte の Assort FX の共通メニュー。単体 FX 全 15 種に対応。Charlotte では全ボイスを合算した後に処理する。
+- **単体**は REAPER の FX チェーンに挿せる JSFX。Studio での分類が fx のものは 18 種。
+- **ラック**は Assort と Charlotte の Assort FX の共通メニュー。単体 FX 全 18 種に対応。Charlotte では全ボイスを合算した後に処理する。
 - **発音部**は Charlotte の GENERATORS 内。音ごとに処理できる。現時点で音声を加工する行は Sift と Coulis。
 - **未搭載**はその場所で直接選べないという意味。ノブの有無と信号処理を確認した。単体版とラック版の波形一致は未検証。
 
-## 単体 FX 全15種とラックの差
+## 単体 FX 全18種とラックの差
 
 | 用途 | 単体 | ラック | 発音部 |
 | --- | --- | --- | --- |
 | ローパス・バンドパス・ハイパス | [Sift](sift.jsfx) | LP / BP / HP、Cutoff、Resonance、Mix | 同左 |
 | 1 バンド EQ | [Coulis](coulis.jsfx) | Bell、Low shelf、High shelf、Notch | 同左 |
-| コンプレッサー | [Press](press.jsfx) 左右連動のピーク検出、パラレル対応 | Threshold、Ratio、Mix、Attack、Release、Output | 未搭載 |
+| コンプレッサー | [Press](press.jsfx) 左右連動、外部キー 3/4 | Main / Key 3/4、Threshold、Ratio、Mix、Attack、Release、Output | 未搭載 |
+| ノイズゲート・エキスパンダー | [Shell](shell.jsfx) | Gate / Expand、Threshold、Range、Ratio、Attack、Hold、Release | 未搭載 |
+| ピークリミッター | [Crown](crown.jsfx) | Input、Ceiling、Release | 未搭載 |
+| クリッパー | [Shard](shard.jsfx) | Input、Ceiling、Softness | 未搭載 |
 | 歪み・サチュレーション | [Caramel](caramel.jsfx) 3 曲線、音量補正 | 3 曲線、Drive、Compensation、Mix、Output | 未搭載 |
 | ビット深度・サンプルレート低減 | [Crumb](crumb.jsfx) | Bits、Sample rate、Mix | 未搭載 |
 | コーラス | [Ripple](ripple.jsfx) | Rate、Depth、Mix。単体版と同じ操作項目 | 未搭載 |
@@ -32,14 +35,14 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 
 | 用途 | 現在の方法 | 専用モジュールとの違い |
 | --- | --- | --- |
-| 音量の周期変調、リズムゲート | Whisk、Wafer、Icing などで Ribbon を変調 | 入力音量で開閉するノイズゲートは未実装 |
+| 音量の周期変調、リズムゲート | Whisk、Wafer、Icing などで Ribbon を変調 | 入力音量に追従するゲートには Shell を使う |
 | オートフィルター、エンベロープワウ | Whisk や Syrup で Sift の Cutoff を変調 | 単体 FX 間のリンクが必要。Assort 内では 全モードの Cutoff を LFO で動かせる |
 | 並列処理、原音とのブレンド | Flake で分岐し、Batter で加算または Fold でクロスフェード。Assort はレーン間の並列と Weight を使う | 3 種は Studio では bus 分類。周波数帯域による分割は未実装 |
 | サンプル再生・グラニュラー | Slice、Dusting で録音した音を MIDI 演奏 | 連続入力にかけるグラニュラー FX は未実装 |
 
 ## 追加候補と順序
 
-1、2、5 は実装済み。3、4 は進行中。6 以降は用途別に独立して追加できる。単体版のある項目はラックへの移植を優先する。
+1、2、5、6 は実装済み。3、4 は進行中。7 以降は用途別に独立して追加できる。単体版のある項目はラックへの移植を優先する。
 発音部には音ごとに処理する意味のあるものを選ぶ。すべてを各ボイスに複製すると、特に残響や長いディレイでメモリ消費が増える。
 
 | 順 | テーマ | 実装・検証すること |

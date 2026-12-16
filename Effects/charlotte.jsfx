@@ -51,6 +51,7 @@ slider47:0<0,100,0.1>-Macro 7
 slider48:0<0,100,0.1>-Macro 8
 slider49:100<0,100,0.1>-Assort Mix (%)
 import math.jsfx-inc
+import dynamics.jsfx-inc
 import osc.jsfx-inc
 import generator.jsfx-inc
 import filter.jsfx-inc
@@ -72,7 +73,10 @@ import route.jsfx-inc
 import rack-catalog.jsfx-inc
 import assort.jsfx-inc
 import assort-panel.jsfx-inc
-in_pin:none
+in_pin:Unused L
+in_pin:Unused R
+in_pin:Key L
+in_pin:Key R
 out_pin:Left
 out_pin:Right
 

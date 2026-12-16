@@ -187,7 +187,15 @@ sundae=part([[(0,2,(46,53,62),77),(5,1,69,64),(8,2,65,73),(14,1,60,49)],
              [(0,3,(50,57,65),81),(5,1,72,62),(8,2,69,76),(11,1,64,51)],
              [(1,2,(43,53,60,65),69),(6,2,62,60),(9,2,57,53)]],swing=24,roll=18)
 
-scores={'PralineSundae':[sundae],'Unfold':[unfold],'CandyRush':candy*2,'MintSorbet':sorbet,'MintGarden':mint,'Sprout':sprout,
+dip_key=part([[(i,0.75,n,vel) for i,n,vel in hits] for hits in [
+    [(0,34,112),(6,34,81),(8,34,106),(14,41,76)],
+    [(0,33,110),(7,33,88),(10,40,94)],
+    [(0,38,114),(6,38,79),(8,38,103),(11,45,74)],
+    [(0,36,109),(5,36,72),(8,36,99),(14,33,78)]]],swing=20)
+dip_pad=part([[(0,15,(53,57,60,64),78)],[(0,14,(52,55,60,64),74),(14,2,67,46)],
+              [(0,15,(53,57,60,65),79)],[(0,10,(52,55,58,62),73),(11,4,(55,60,64),64)]],roll=12)
+
+scores={'SugarDip':[dip_key,dip_pad],'PralineSundae' :[sundae],'Unfold':[unfold],'CandyRush':candy*2,'MintSorbet':sorbet,'MintGarden':mint,'Sprout':sprout,
         'Mousse':mousse,'Tide':tide,'SproutSprig':[sprig]*2,'CharlotteGarden':garden,
         'Assort':[assort],'Coulis':[coulis],'Bloom':[bloom],'Lilac':[lilac],'Souffle':[souffle],
         'Prism':[prism]*2,'Praline':[praline]*4,'Marble':[marble],

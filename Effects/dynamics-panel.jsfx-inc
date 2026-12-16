@@ -1,0 +1,9 @@
+@init
+function ui_reduction(width,db) local(w,n) (
+  ui_panel(14,50,width-28,48);
+  ui_caption(26,74,"REDUCTION");
+  w=width-266; n=w*min(1,max(0,db)/24);
+  ui_dim(); ui_box(134,71,w,5);
+  ui_color(); ui_box(134+w-n,68,n,11);
+  sprintf(#reduction,"%.1f dB",db); ui_text(width-74,74,#reduction,2,1);
+);

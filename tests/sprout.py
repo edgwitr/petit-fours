@@ -19,7 +19,7 @@ for name, body in re.findall(r'ui_entry\("([^"]+)"\);(.*?)ui_end_entry', source,
     assert name not in presets
     presets[name] = values
 assert presets['Init'] == [row[1] for row in sliders]
-assert len(presets)==19
+assert len(presets)==20
 assert {int(v[11]) for v in presets.values() if float(v[13])}==set(range(4))
 assert {int(i) for i in re.findall(r'ui_(?:knob|choice)\((\d+),',source)}==set(range(1,15))
 for demo in (root / 'Examples').glob('*.RPP'):

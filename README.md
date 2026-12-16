@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール全37種。共通パネルと Init を除く189種類の FACTORY プリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール全40種。Init を除く197種類の FACTORY プリセットと、5種類の共有ラックプリセットを収録。
 
 | 入口 | 内容 |
 | --- | --- |
@@ -36,6 +36,25 @@ Assort 系の新しい楽器として設計する。単体の Assort は引き�
 開発用の譜面は [scores.py](tests/scores.py) にある。
 `python3 tests/scores.py` で全曲を照合する。`--demo` を付けると各 RPP の MIDI を書き直す。
 
+## ダイナミクス
+
+[SugarDip.RPP](Examples/SugarDip.RPP) を再生すると、Key の短い低音に合わせて Chords の和音が沈む。
+Assort の Press を選び、REDUCTION で圧縮量を確認できる。Macro 1 を 0% から 100% へ上げると
+原音に戻り、Macro 2 を上げると後段の Shard に強く入力する。REDUCTION は Mix で原音を戻す前の値。
+ラックの **Factory presets → Sugar Dip (key 3/4)** にも同じ設定を収録した。
+
+自分のトラックで試す手順
+
+1. 和音を鳴らすトラックを 4 チャンネルにする。低音側の 1/2 から和音側の 3/4 に音声を送り、MIDI は送らない。
+2. 単体の Press で **Duck** を選ぶ。Assort と Charlotte では Press の名前の右にある **Main** を **Key 3/4** に切り替える。
+3. Threshold を下げて沈み込みを深くし、Release で戻る速さを決める。デモの単体 Press は比較用にバイパスしてある。試すときはラック側の Press をオフにする。
+
+| モジュール | 使いどころ |
+| --- | --- |
+| Shell | Gate は小さい音を Range の分だけ下げる。Expand はしきい値を下回るほど Ratio に従って下げる。Hold で短い隙間をつなぐ |
+| Crown | 左右連動でサンプルピークを Ceiling 以下に抑える。先読みなし。トゥルーピークは保証しない |
+| Shard | 左右独立で波形をクリップする。Softness が 0% なら硬く、上げるほど早く丸め始める。オーバーサンプリングなし |
+
 ## Assort
 
 [PralineSundae.RPP](Examples/PralineSundae.RPP) では Caramel で歪ませた音を Popcorn と Mousse に並列で送り、Spatula でステレオ幅を整える。
@@ -56,7 +75,7 @@ Spatula ではピークと相関を確認できる。Caramel の遅延は並列�
 FX チェーンで Assort を選び、Macro 1 で低域を削り、Macro 2 で高域の明るさを調整できる。
 Sift を選ぶと左下の名前の右にモードが出る。ここで **High pass** を選べる。
 Coulis は Bell、Low shelf、High shelf、Notch を切り替えられる。複数帯域を調整するときは必要な数だけ並べる。
-Turntable、Press、Twist、Popcorn、Mousse、Caramel の追加パラメーターは **More >** から開く。
+Turntable、Press、Twist、Popcorn、Mousse、Caramel、Shell の追加パラメーターは **More >** から開く。
 保存形式は v4。旧形式を読み込むと初期パッチに戻る。
 
 [Assort.RPP](Examples/Assort.RPP) を再生すると Bloom の後段に Assort が入る。
@@ -65,7 +84,7 @@ Macro 2 を上げるとフィルターの原音が混ざる。Ripple の Depth �
 Factory presets で Carousel（A の後で B と C を並列処理）、Sugar Glass（リング変調）、Empty rack も選べる。
 プリセットを切り替えても外部のノブと配色は維持する。
 
-- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Bonbon、Turntable、Pinch、Coulis、Ribbon、Crumb、Press、Twist、Spatula、Popcorn、Mousse、Caramel の 15 種。同じ種類も複数挿せる。
+- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Bonbon、Turntable、Pinch、Coulis、Ribbon、Crumb、Press、Twist、Spatula、Popcorn、Mousse、Caramel、Shell、Crown、Shard の 18 種。同じ種類も複数挿せる。
 - 行を選ぶと左下で調整できる。左下の FX 名で置き換え、On でバイパス、**Edit** で上下移動、別レーンの末尾への移動、削除。移動時は変調設定も保持する。
 - A〜D の 4 レーンは左から右へ、各レーン内は上から下へ進む。上部の境界ボタンをクリックすると、その左右が **Serial**（直列）と **Parallel**（並列）で切り替わる。左下の SIGNAL FLOW で全体を確認できる。
 - 並列で結んだレーンは同じ入力を受け、次の直列レーンの手前で合流する。たとえば B+C と C+D を選ぶと A の出力が B、C、D に分かれる。空のレーンは原音を通す。
@@ -393,6 +412,8 @@ FX ブラウザを更新し、Petit Fours で検索する。
 
 ## FACTORY プリセット
 
+Assort と Charlotte の FX ページでは左下の Factory presets から Peach Melba、Carousel、Sugar Glass、Praline Sundae、Sugar Dip を選べる。Empty rack は全レーンを空にする。
+
 各パネル上部中央の FACTORY から選ぶと、その FX の全パラメーターが切り替わる。
 現在の設定と一致するプリセット名をボタンに表示し、メニューではチェックを付ける。どれにも一致しないときは Custom と表示する。Init は初期値に戻す。現在の設定を残したいときは先に REAPER のプリセットとして保存する。
 更新前の画面が残っている場合は JSFX を再読み込みする。Midnight Send は残響のみのセンド用。
@@ -419,7 +440,10 @@ FX ブラウザを更新し、Petit Fours で検索する。
 | Whisk | Breath, Tide, Chop |
 | Bonbon | Pulse, Copper, Glass |
 | Glaze | Mist, Lagoon |
-| Press | Glue, Snap, Parallel |
+| Press | Glue, Snap, Parallel, Duck |
+| Shell | Tight Kit, Soft Room, Breath |
+| Crown | Catch, Velvet Bus, Loud Bite |
+| Shard | Sugar Glass, Round Edge, Crackle |
 | Coulis | Body, Clear, Glisten, Hollow |
 | Sift | Velvet, Radio, Air |
 | Swirl | Lean Left, Lean Right, Side / Mid |
@@ -432,7 +456,7 @@ FX ブラウザを更新し、Petit Fours で検索する。
 | Ripple | Silk Doubler, Sea Glass, Worn Cassette, Deep Water |
 | Caramel | Silk Bus, Warm Keys, Bass Ember, Drum Edge |
 | Popcorn | Slapback, Triplet Run, Dotted Tape, Wide Quarter, Half Note Mist |
-| Sprout | Glass, Reed, Root, Cloud Choir, Porcelain, Rubber Bass, Neon Lead, Reverse Bloom, Pistachio Tide, Sugar Pulse, Mint Sprig, Slow Blossom, Candy Rush, Fizzy Keys, Berry Wobble, Sugar Shards, Acid Peel, Prism Stack |
+| Sprout | Glass, Reed, Root, Cloud Choir, Porcelain, Rubber Bass, Neon Lead, Reverse Bloom, Pistachio Tide, Sugar Pulse, Mint Sprig, Slow Blossom, Candy Rush, Fizzy Keys, Berry Wobble, Sugar Shards, Acid Peel, Prism Stack, Cocoa Drop |
 | Pinch | Soft Trim, Half Level, Headroom, Quiet Check |
 | Spatula | Mono Check, Side Check, Wide Glass, Narrow Bass, Swap LR |
 
@@ -516,6 +540,7 @@ Motion の Amount を 70% ほどに上げてボタンを切り替える。Rate �
 | Berry Wobble | 低音を伸ばす。Sway の Rate を半拍から 1 拍にするとゆったりうねる |
 | Sugar Shards | 高い音を短く刻んで三角波のアタックを聴く |
 | Acid Peel | 短いベースフレーズを反復しながら Cutoff を上げる |
+| Cocoa Drop | Sugar Dip のキー信号に使った短い三角波のベース |
 | Prism Stack | 和音を長く伸ばし、Drift の Amount で揺れを調整する |
 
 中央の線は動きの模式図。Drift の Rate は次のランダムな目標へ向かう時間の目安。

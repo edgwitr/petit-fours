@@ -28,6 +28,8 @@ for name in modules:
     label = Path(name).stem.capitalize()
     assert source.splitlines()[0] == 'desc:Petit Fours - '+label, name
     assert re.search(r'ui_begin\(\d+,\d+,"'+label.upper()+'"', source), name
+    if "import dynamics-panel.jsfx-inc" in source:
+        assert source.index("import panel.jsfx-inc") < source.index("import dynamics-panel.jsfx-inc"), name
     for part in re.findall(r'^import (\S+)', source, re.M):
         assert part.endswith('.jsfx-inc') and 'Effects/' + part in files, (name, part)
 for demo in (root / 'Examples').glob('*.RPP'):
@@ -46,6 +48,12 @@ patch = struct.unpack('<584f',base64.b64decode(demo.split('<JS_SER')[1].split('>
 assert patch[0:2]==(4,2) and patch[296:320:6]==(1,2,3,4)
 assert [menu[int(t)-1] for t in patch[8:56:12]]==['Caramel','Popcorn','Mousse','Spatula']
 assert [patch[k] for k in (11,29,41,50)]==[1,2,3,4]
+demo = (root/'Examples/SugarDip.RPP').read_text()
+assert 'NCHAN 4' in demo and 'AUXRECV 0 0 1 0 0 0 0 0 2 -1:U' in demo
+chunk = demo.split('<JS "petit-fours/assort.jsfx"')[1].split('<JS_SER')[1].split('>')[0]
+patch = struct.unpack('<584f',base64.b64decode(chunk))
+assert patch[344]==1 and patch[17:19]==(1,-1)
+assert [menu[int(t)-1] for t in patch[8:44:12]]==['Press','Shard','Crown']
 print(len(modules), 'standalone JSFX, dependencies and demo references checked')
 
 # The gfx thread must not reuse audio accumulators or loop indices.
@@ -55,7 +63,7 @@ for name in ('bloom','icing','wafer'):
         return set(re.findall(r'\b(\w+)\s*[+*/-]?=(?!=)',code))
     shared=writes(dsp.split('@block')[-1])&writes(gui)
     assert not shared,(name,shared)
-for name in ('syrup','peel','slice','dusting','bloom','icing','wafer','souffle','sprinkle','scale','ribbon','flake','batter','fold'):
+for name in ('syrup','peel','slice','dusting','bloom','icing','wafer','souffle','sprinkle','scale','ribbon','flake','batter','fold','press','shell','crown','shard'):
     source=(fx/(name+'.jsfx')).read_text()
     defaults=re.findall(r'^slider\d+:([^<]+)<',source.split('>-Theme')[0],re.M)[:-1]
     for preset,body in re.findall(r'ui_entry\("([^"]+)"\);(.*?)ui_end_entry',source,re.S):

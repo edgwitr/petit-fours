@@ -242,6 +242,12 @@ ui_entry("Prism Stack");
   ui_param(88); ui_param(620); ui_param(-19); ui_param(3);
   ui_param(2); ui_param(95);
 ui_end_entry();
+ui_entry("Cocoa Drop");
+  ui_param(2); ui_param(0); ui_param(10); ui_param(420);
+  ui_param(15); ui_param(3); ui_param(1); ui_param(95);
+  ui_param(5); ui_param(45); ui_param(-6); ui_param(0);
+  ui_param(4); ui_param(0);
+ui_end_entry();
 ui_factory(720);
 
 ui_panel(14,52,340,145);

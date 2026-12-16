@@ -7,12 +7,17 @@ slider3:12<0.2,80,0.1>-Attack (ms)
 slider4:140<20,800,1>-Release (ms)
 slider5:0<-12,12,0.1>-Output (dB)
 slider6:100<0,100,1>-Mix (%)
-slider7:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+slider7:0<0,1,1{Main,External 3/4}>-Detector
+slider8:0<0,1,1{Chocolat,Whipped Cream}>-Theme
 import math.jsfx-inc
+import dynamics.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
+import dynamics-panel.jsfx-inc
 in_pin:Left
 in_pin:Right
+in_pin:Key L
+in_pin:Key R
 out_pin:Left
 out_pin:Right
 
@@ -27,29 +32,24 @@ release=pf_slew(slider4/1000);
 slope=1-1/slider2;
 target=pf_gain(slider5);
 @sample
-// Linked peak detector and 6 dB soft knee.
-over=20*log10(max(0.000000001,max(abs(spl0),abs(spl1))))-slider1;
-wanted=slope*(over < -3 ? 0 : over > 3 ? over : (over+3)*(over+3)/12);
-gr+=(wanted-gr)*(wanted>gr ? attack : release);
+key_peak=slider7 ? pf_peak(spl2,spl3) : pf_peak(spl0,spl1);
+gr=pf_press(gr,key_peak,slider1,slope,attack,release);
 outgain+=(target-outgain)*smooth;
 mix+=(slider6/100-mix)*smooth;
 gain=1+mix*(outgain*pf_gain(-gr)-1);
 spl0*=gain;
 spl1*=gain;
 
-@gfx 660 264
-ui_begin(660,264,"PRESS","COMPRESSOR",1,0.69,0.72,0.6,0.16,0.23,7);
+@gfx 660 302
+ui_begin(660,302,"PRESS","COMPRESSOR",1,0.69,0.72,0.6,0.16,0.23,8);
 ui_bank();
-ui_entry("Init"); ui_param(-18); ui_param(3); ui_param(12); ui_param(140); ui_param(0); ui_param(100); ui_end_entry();
-ui_entry("Glue"); ui_param(-14); ui_param(2); ui_param(30); ui_param(220); ui_param(1); ui_param(100); ui_end_entry();
-ui_entry("Snap"); ui_param(-24); ui_param(6); ui_param(24); ui_param(75); ui_param(2); ui_param(75); ui_end_entry();
-ui_entry("Parallel"); ui_param(-32); ui_param(9); ui_param(2); ui_param(110); ui_param(6); ui_param(35); ui_end_entry();
+ui_entry("Init"); ui_param(-18); ui_param(3); ui_param(12); ui_param(140); ui_param(0); ui_param(100); ui_param(0); ui_end_entry();
+ui_entry("Glue"); ui_param(-14); ui_param(2); ui_param(30); ui_param(220); ui_param(1); ui_param(100); ui_param(0); ui_end_entry();
+ui_entry("Snap"); ui_param(-24); ui_param(6); ui_param(24); ui_param(75); ui_param(2); ui_param(75); ui_param(0); ui_end_entry();
+ui_entry("Parallel"); ui_param(-32); ui_param(9); ui_param(2); ui_param(110); ui_param(6); ui_param(35); ui_param(0); ui_end_entry();
+ui_entry("Duck"); ui_param(-32); ui_param(8); ui_param(1); ui_param(210); ui_param(0); ui_param(100); ui_param(1); ui_end_entry();
 ui_factory(660);
-ui_panel(14,50,632,48);
-ui_caption(26,74,"REDUCTION");
-ui_dim(); ui_box(134,71,394,5);
-ui_color(); meter=394*min(1,gr/24); ui_box(528-meter,68,meter,11);
-sprintf(#reading,"%.1f dB",gr); ui_text(586,74,#reading,2,1);
+ui_reduction(660,gr);
 ui_panel(14,106,632,122);
 ui_knob(1,70,166,"Threshold","%.1f dB",-48,0,0.1,-18,0);
 ui_knob(2,174,166,"Ratio","%.1f:1",1,12,0.1,3,0);
@@ -57,3 +57,6 @@ ui_knob(3,278,166,"Attack","%.1f ms",0.2,80,0.1,12,1);
 ui_knob(4,382,166,"Release","%.0f ms",20,800,1,140,1);
 ui_knob(5,486,166,"Output","%.1f dB",-12,12,0.1,0,0);
 ui_knob(6,590,166,"Mix","%.0f %%",0,100,1,100,0);
+ui_choice(7,0,0,14,236,150,"Main");
+ui_choice(7,1,0,164,236,150,"External 3/4");
+ui_dim(); ui_text(330,251,slider7 ? "Send the key signal to channels 3/4." : "Detector follows the stereo input.",1,0);

@@ -60,6 +60,14 @@ function candy_drag(addr,x,y,w,lo,def,fmt) local(hot,n) (
   fmt==30 ? sprintf(#val,"%.0f Hz",600*(80/3)^addr[0]) :
   fmt==31 ? sprintf(#val,"%.1f dB",36*addr[0]) :
   fmt==32 ? sprintf(#val,"%+.1f dB",36*addr[0]-24) :
+  fmt==33 ? sprintf(#val,"%.1f dB",72*(addr[0]-1)) :
+  fmt==34 ? sprintf(#val,"%.1f dB",90*addr[0]) :
+  fmt==35 ? sprintf(#val,"%.1f : 1",1+9*addr[0]) :
+  fmt==36 ? sprintf(#val,"%.1f ms",0.1*500^addr[0]) :
+  fmt==37 ? sprintf(#val,"%.0f ms",300*addr[0]) :
+  fmt==38 ? sprintf(#val,"%.0f ms",5*200^addr[0]) :
+  fmt==39 ? sprintf(#val,"%+.1f dB",36*addr[0]-12) :
+  fmt==40 ? sprintf(#val,"%.1f dB",24*addr[0]-24) :
   fmt==7 ? sprintf(#val,"%.1f ms",8*addr[0]) :
   sprintf(#val,"%.0f %%",100*addr[0]);
   ui_text(x+w/2,y+10,#val,3,1);
@@ -133,6 +141,10 @@ function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,h,count,e,mode,label,sk
           m ? (mode=e[0]=m-1; sliderchange(-1););
         );
       );
+      t==10 || t==16 ? (
+        label=t==10 ? (mode ? "Key 3/4" : "Main") : (mode ? "Expand" : "Gate");
+        candy_button(x+213,y+7,84,label,mode) ? (mode=e[0]=!mode; sliderchange(-1););
+      );
       t==5 && candy_button(x+213,y+7,84,mode ? "Sync" : "Free",mode) ? (mode=e[0]=!mode; sliderchange(-1););
       candy_button(x+302,y+7,95,candy_page ? "< Main" : "More >",candy_page) ? candy_page=!candy_page;
     ) : t==12 ? (
@@ -149,7 +161,7 @@ function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,h,count,e,mode,label,sk
     j=pf_fx_extended(t) && candy_page ? 3 : 0;
     loop(3,
       label=pf_box_label(t,j);
-      skip=(t==7 && mode==3 && j==1) || (t==5 && (mode ? j==0 : j==5));
+      skip=(t==16 && !mode && j==2) || (t==7 && mode==3 && j==1) || (t==5 && (mode ? j==0 : j==5));
       strlen(label) && !skip ? (
         v=j<3 ? q+2+j*3 : e+1+(j-3)*3; cx=x+12+(j%3)*132;
         ui_dim(); ui_text(cx+60,y+50,label,1,1);
@@ -204,7 +216,13 @@ local(gu,flag,free_lfo,gy,gp,gm,gj,menu_pick,meter,kind,seconds) (
   candy_slot(selected,14,284,sources);
   ui_panel(14,439,409,65);
   kind=selected ? patch[8+(selected-1)*12] : 0;
-  kind==12 ? (
+  kind==10 || (kind>=16 && kind<=18) ? (
+    meter=fx_state+16+(selected-1)*20;
+    ui_caption(26,456,"REDUCTION");
+    sprintf(#stats,"%.1f dB",meter[14]); ui_ink(); ui_text(375,456,#stats,3,1);
+    ui_dim(); ui_box(26,478,382,5);
+    gm=min(382,max(0,meter[14]*382/24)); ui_color(); ui_box(408-gm,475,gm,11);
+  ) : kind==12 ? (
     meter=fx_state+16+(selected-1)*20;
     ui_caption(26,456,"OUTPUT");
     sprintf(#stats,"L %.1f dB     R %.1f dB     Correlation %+.2f",
@@ -255,7 +273,7 @@ local(gu,flag,free_lfo,gy,gp,gm,gj,menu_pick,meter,kind,seconds) (
   );
   ui_panel(14,615,832,93);
   candy_button(17,622,147,"Factory presets",0) ? (
-    menu_pick=candy_menu(17,647,"Peach Melba|Carousel|Sugar Glass||Empty rack|Praline Sundae");
+    menu_pick=candy_menu(17,647,"Peach Melba|Carousel|Sugar Glass||Empty rack|Praline Sundae|Sugar Dip (key 3/4)");
     menu_pick ? (pf_box_patch(patch,menu_pick); selected=candy_page=0; reset_state=1; sliderchange(-1););
   );
   ui_caption(180,635,"SIGNAL FLOW");

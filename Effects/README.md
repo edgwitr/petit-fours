@@ -19,6 +19,7 @@
 | route | 線形ミックス、クロスフェード、3/4 への複製 |
 | delay | 書き込み位置とバッファを指定して小数サンプルの遅延を補間。Popcorn と Ripple を参照 |
 | saturation | 3 種のカーブと 2 倍オーバーサンプリング。左右別インスタンスと各 192 スロット、遅延補正 16 サンプル |
+| math → dynamics | Press、Shell、Crown、Shard の共通処理。単体のメーターは panel の後に dynamics-panel を読み込む |
 | math → reverb | 8 本の帰還経路とステレオ出力。Mousse が最小例 |
 | preset → panel | 音色の照合・復元と画面部品。テーマは音色から独立させる |
 | charlotte-bank | Charlotte 専用のデータ。preset の後に読み込む |
@@ -162,7 +163,7 @@ OS のポインター座標や実際のポップアップは別途、通常版�
 `rack-catalog.jsfx-inc` を再生成し、`python3 tests/package.py` で整合性を確認する。
 v4 の先頭 344 セルには基本設定、レーン、LFO、並列ウェイトを格納する。
 後続の 24 × 10 セルは各 FX のモードと、追加 3 項目の値・変調元・深さ。
-`python3 tests/assort_gui.py` が出力する RPP を別タブで開き、QA 102/102 と空の Fail 欄を確認する。
+`python3 tests/assort_gui.py` が出力する RPP を別タブで開き、QA 124/124 と空の Fail 欄を確認する。
 タブを保存せずに閉じ、`python3 tests/assort_gui.py --clean` で検証用ファイルを片付ける。
 
 各 FX の ID に 320512 セルのアドレス範囲を割り当てる。先頭 512 は小さな状態、残りを
@@ -170,3 +171,6 @@ Ripple、Popcorn または Mousse のバッファに使う。交換時は書き�
 古い音が混ざらないようにする。Mousse の各ラインは最大 32000 サンプル。
 ブロックの先頭で有効な Caramel の数からレーンごとの遅延を求める。並列部分では最長レーンとの差を
 補い、直列部分の合計を原音と REAPER の PDC に適用する。全 24 段を直列にした場合は 384 サンプル。
+
+外部キーは 3/4 の左右ピークを合成し、状態領域の 4512〜4911 に 400 サンプル保存する。
+Press は手前の Caramel の累積遅延ぶん過去のピークを参照する。並列合流後は最長経路に合わせる。

@@ -13,6 +13,7 @@ slider9:0<0,100,0.1>-Macro 6 (%)
 slider10:0<0,100,0.1>-Macro 7 (%)
 slider11:0<0,100,0.1>-Macro 8 (%)
 import math.jsfx-inc
+import dynamics.jsfx-inc
 import lfo.jsfx-inc
 import filter.jsfx-inc
 import delay.jsfx-inc
@@ -26,6 +27,8 @@ import panel.jsfx-inc
 import assort-panel.jsfx-inc
 in_pin:Left
 in_pin:Right
+in_pin:Key L
+in_pin:Key R
 out_pin:Left
 out_pin:Right
 

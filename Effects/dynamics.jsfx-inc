@@ -1,0 +1,35 @@
+// Stereo-linked detectors. Reduction is positive dB.
+@init
+function pf_peak(l,r) (max(abs(l),abs(r)););
+function pf_db(v) (20*log10(max(0.000000001,v)););
+function pf_press(gr,peak,threshold,slope,attack,release) local(over,wanted) (
+  over=pf_db(peak)-threshold;
+  wanted=slope*(over < -3 ? 0 : over > 3 ? over : (over+3)*(over+3)/12);
+  gr+(wanted-gr)*(wanted>gr ? attack : release);
+);
+// State: held peak, remaining hold samples, gain. A 3 dB hysteresis
+// prevents the gate from toggling between successive waveform peaks.
+function pf_shell(b,peak,threshold,range,ratio,attack,hold,release,expand)
+local(target,opening) (
+  peak>=b[0] ? (b[0]=peak; b[1]=hold;)
+    : b[1]>0 ? b[1]-=1 : b[0]=peak;
+  expand ? target=pf_gain(-min(range,max(0,threshold-pf_db(b[0]))*(ratio-1))) : (
+    opening=pf_db(b[0])>=threshold-3*b[3];
+    b[3]=opening;
+    target=opening ? 1 : pf_gain(-range);
+  );
+  b[2]+=(target-b[2])*(target>b[2] ? attack : release);
+  b[2];
+);
+// Zero lookahead, sample peaks only. Clamp even while recovering.
+function pf_crown(g,peak,ceiling,release) (
+  min(g+release*(1-g),ceiling/max(0.000000001,peak));
+);
+// Linear to the knee, then a quadratic arc with continuous slope.
+function pf_shard(x,ceiling,softness) local(v,k,u) (
+  v=abs(x)/ceiling; k=softness;
+  v<=1-k ? x : v>=1+k ? sign(x)*ceiling : (
+    u=1+k-v;
+    sign(x)*ceiling*(1-u*u/(4*k));
+  );
+);

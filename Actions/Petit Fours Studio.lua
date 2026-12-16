@@ -22,7 +22,7 @@ register({"Pinch","Gain","pinch","0"},"fx",1,{input={gain=0}})
 register({"Spatula","Stereo + meter","spatula","-"},"fx",7,{input={gain=0,width=1}})
 register({"Glaze","Macro source","glaze","g"},"source",4,{out={A=0,B=1,C=2,D=3}})
 register({"Sift","Stereo filter","sift","f"},"fx",4,{input={cutoff=0,resonance=1}})
-register({"Press","Compressor","press","c"},"fx",6,{input={ratio=1,mix=5}})
+register({"Press","Compressor","press","c"},"fx",7,{input={ratio=1,mix=5}})
 register({"Swirl","Stereo rotation","swirl","w"},"fx",2,{input={mix=1}})
 register({"Bonbon","Ring modulation","bonbon","m"},"fx",2,{input={frequency=0,mix=1}})
 register({"Whisk","LFO source","whisk","v"},"source",4,{out={Out=5}})
@@ -44,6 +44,9 @@ register({"Dusting","GRANULAR","dusting",";"},"sample",4,{input={position=0,leve
 register({"Assort","Stereo FX rack","assort","'"},"rack",nil,{input={mix=2}})
 register({"Charlotte","Rack preview","charlotte","`"},"instrument",nil,{})
 register({"Coulis","Single-band EQ","coulis","!"},"fx",4,{input={frequency=0,gain=1,q=2}})
+register({"Shell","Gate / Expander","shell","@"},"fx",7,{input={threshold=0,range=1,attack=3,release=5}})
+register({"Crown","Peak Limiter","crown","#"},"fx",3,{input={input=0,ceiling=1,release=2}})
+register({"Shard","Clipper","shard","$"},"fx",3,{input={input=0,ceiling=1,softness=2}})
 -- END MODULES
 local names={}
 for i,item in ipairs(catalog) do
@@ -573,7 +576,7 @@ local function frame()
   if id~=last then first,focus,last,cursor=0,0,id,1 end
   local w,h=g.w,g.h
   box(0,0,w,h,1)
-  local minHeight=197+27*math.ceil(#catalog/2)
+  local minHeight=197+26*math.ceil(#catalog/2)
   if w<590 or h<minHeight then
     label(16,16,"Resize to 590 x "..minHeight.." or larger",1,3)
     g.update(); r.defer(frame); return

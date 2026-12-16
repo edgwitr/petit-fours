@@ -95,6 +95,16 @@ click(350,335,'patch[374]==19')
 click(350,365,'patch[374]==23')
 click(350,395,'patch[374]==31')
 click(100,635,'!patch[374]',5)
+click(100,635,'patch[8]==10 && patch[344]==1 && patch[20]==18 && patch[32]==17',6)
+click(252,305,'!patch[344]')
+click(252,305,'patch[344]')
+click(115,305,'patch[8]==16 && !patch[344]',16)
+click(252,305,'patch[344]')
+click(350,305,'candy_page')
+click(205,355,'patch[348]>0.4',dy=-50)
+click(115,305,'patch[8]==17 && !candy_page',17)
+click(115,305,'patch[8]==18',18)
+click(100,635,'patch[344]==1',6)
 src = src.replace('@gfx 860 740','@gfx 860 740\n'+'\n'.join(start))
 src += '\n'+'\n'.join(end)+'''
 qa_frame==4 ? (
@@ -216,9 +226,47 @@ qa_frame==6 || qa_frame==7 ? (
   );
   !qa_early && qa_peak>0.001 ? qa_pass+=1 : strcat(#qa_fail,qa_frame==6 ? " echo" : " room");
 );
+qa_frame==8 ? (
+  memset(100608,0,512); memset(100584,0,15);
+  pf_box_patch(100000,4); pf_lane_add(100000,100296,16);
+  qa.pf_box_tick(100000,100608,100584,size,1,0.0001,0);
+  abs(qa.left-0.0000001)<0.00000001 ? qa_pass+=1 : strcat(#qa_fail," floor");
+  loop(1000,qa.pf_box_tick(100000,100608,100584,size,1,0.1,-0.5););
+  qa.right< -0.49 && abs(qa.right+5*qa.left)<0.00001 ? qa_pass+=1 : strcat(#qa_fail," gate");
+  qa.pf_box_tick(100000,100608,100584,size,1,0.0001,0);
+  qa.left>0.000099 ? qa_pass+=1 : strcat(#qa_fail," hold");
+  memset(190000,0,4);
+  abs(pf_shell(190000,0.01,-20,60,2,1,0,1,1)-0.1)<0.000001 ? qa_pass+=1 : strcat(#qa_fail," expand");
+  pf_box_set(100000,1,17);
+  qa.pf_box_tick(100000,100608,100584,size,1,4,-2);
+  abs(qa.left-pf_gain(-1))<0.00001 && qa.left==-2*qa.right ? qa_pass+=1 : strcat(#qa_fail," limit");
+  qa.pf_box_tick(100000,100608,100584,size,1,0.4,0);
+  qa.left>0.08 && qa.left<0.1 ? qa_pass+=1 : strcat(#qa_fail," release");
+  pf_box_set(100000,1,18);
+  qa.pf_box_tick(100000,100608,100584,size,1,4,-0.2);
+  abs(qa.left-pf_gain(-1))<0.00001 && qa.right==-0.2 ? qa_pass+=1 : strcat(#qa_fail," hard");
+  abs(pf_shard(-1,1,0.5)+0.875)<0.00001 && pf_shard(2,1,1)==1 ? qa_pass+=1 : strcat(#qa_fail," soft");
+  pf_box_set(100000,1,10); 100344[0]=1;
+  pf_box_plan(100000,100608);
+  spl2=spl3=0;
+  qa.pf_box_tick(100000,100608,100584,size,1,1,-1);
+  qa.left==1 ? qa_pass+=1 : strcat(#qa_fail," silentkey");
+  spl3=1;
+  loop(4096,qa.pf_box_tick(100000,100608,100584,size,1,0.1,-0.1););
+  qa.left<0.03 && qa.right==-qa.left ? qa_pass+=1 : strcat(#qa_fail," duck");
+  pf_box_set(100000,1,15); pf_lane_add(100000,100302,10);
+  100354[0]=1; 100000[1]=1; pf_lane_edit(100000,100302,100308,0,3);
+  memset(100608,0,512); pf_box_plan(100000,100608);
+  qa.pf_box_tick(100000,100608,100584,size,1,0,0);
+  spl3=0;
+  loop(15,qa.pf_box_tick(100000,100608,100584,size,1,0,0););
+  !100608[41] ? qa_pass+=1 : strcat(#qa_fail," earlykey");
+  qa.pf_box_tick(100000,100608,100584,size,1,0,0);
+  100608[41]>0 && !qa.left && !qa.right ? qa_pass+=1 : strcat(#qa_fail," keydelay");
+);
 ui_ink(); sprintf(#qa_msg,"QA %d/TOTAL   Fail%s",qa_pass,#qa_fail);
 ui_text(480,725,#qa_msg,1,1);
-'''.replace('TOTAL',str(len(end)+32))
+'''.replace('TOTAL',str(len(end)+44))
 with fixture.open('x') as f:
     f.write(src)
 with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='AssortQA',delete=False) as f:
