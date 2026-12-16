@@ -4,7 +4,7 @@
 
 新しいモジュールは[単体版で動作を確認してから各ホストへ組み込む](Effects/README.md#モジュールは単体版から作る)。Patisserie の追加可能な 14 種はすべて単体でも使用できる。
 
-[Recipe](Effects/Recipe.md) に全製品の登録情報を集約済み。Studio、共通ラック、Patisserie のカタログと Charlotte のフィルター設定を生成する。共通ラック全 50 種の DSP 分岐、スロット初期化、遅延補正と外部入力の判定を生成。Patisserie と Charlotte の発音処理の分岐、音ごとの状態確保・初期化、Charlotte の行追加メニューも生成済み。専用パネルと行ごとの変調先は個別対応。
+[Recipe](Effects/Recipe.md) に全製品の登録情報を集約済み。Studio、共通ラック、Patisserie のカタログと Charlotte のフィルター設定を生成する。共通ラック全 50 種の DSP 分岐、スロット初期化、遅延補正と外部入力の判定を生成。Patisserie と Charlotte の発音処理の分岐、音ごとの状態確保・初期化、Charlotte の行追加メニューも生成済み。Charlotte の既存 10 列はノブ、メニュー、変調の計算と範囲表示を共通定義から生成。追加行の個別変調とその保存は次の段階。
 
 ## いまの到達点
 

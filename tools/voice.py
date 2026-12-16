@@ -5,6 +5,7 @@ import re
 import sys
 
 sys.dont_write_bytecode = True
+import targets
 from recipe import generators, modules, rack_input, recipes, root
 
 tools = Path(__file__).resolve().parent
@@ -55,6 +56,9 @@ def insert(code, marker, block):
 
 def stack_phases(code, ids):
     parts = sections('generators.eel')
+    defaults = targets.row_defaults()
+    assert not defaults.keys() & parts['defaults'].keys()
+    parts['defaults'].update(defaults)
     for r in recipes.values():
         if r.generator and r.generator.cells:
             assert r.name not in parts['defaults']
@@ -70,7 +74,7 @@ def stack_phases(code, ids):
             branches.append(f'kind=={ids[name]} ? '+value)
         code = insert(code, '    // @'+phase, '    '+' :\n    '.join(branches)+';')
     tests = {key:f'k=={value}' for key,value in ids.items()}
-    return insert(code, '    // @voices', cases(parts['voice'], tests, ids, 4))
+    return insert(code, '    // @voices', cases(parts['voice'], tests, dict(ids, **targets.control_indices()), 4))
 
 
 def region(code, name, generated):
@@ -86,7 +90,9 @@ def menu(empty=False, occupied=False):
 
 
 def outputs(pastries=modules, layout_rows=generators):
-    charlotte = recipes['Charlotte'].text
+    charlotte = targets.headers(recipes['Charlotte'].text)
+    for key, value in (*targets.panels(), *targets.arcs(), *targets.defaults()):
+        charlotte = region(charlotte, key, value)
     voices = int(re.search(r'pf_midi_init\((\d+),', charlotte)[1])
     pastry, stack = layout(pastries, layout_rows, voices)
     ids = {m.name:k for k,m in pastries.items()}

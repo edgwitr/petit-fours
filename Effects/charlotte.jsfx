@@ -187,6 +187,7 @@ function charlotte_target(id,x,y,w) (
 // Convert a modulation sum back to the same dial scale as its base value.
 function charlotte_position(id,target_id,delta,lo,hi) local(v) (
   v=slider(id);
+// BEGIN Recipe arc
   target_id==0 ? v=pf_sift_cutoff_mod(v,delta) :
   target_id==1 ? v=pf_sift_resonance_mod(v,delta) :
   target_id<=3 ? v+=12*delta :
@@ -194,6 +195,7 @@ function charlotte_position(id,target_id,delta,lo,hi) local(v) (
   v+=100*delta;
   v=max(lo,min(hi,v));
   target_id==0 ? log(v/lo)/log(hi/lo) : (v-lo)/(hi-lo);
+// END Recipe arc
 );
 function charlotte_via_index(row,j) ((row>=16 ? row-8 : row)*10+j;);
 function charlotte_knob(id,x,y,label,fmt,lo,hi,tick,def,lg,target_id)
@@ -245,8 +247,10 @@ local(hot,slot,linked,k,angle,n,actual,amt,source,a,b) (
     );
     display_age>0 ? (
       actual=live[target_id];
+// BEGIN Recipe live
       target_id==4 || target_id==5 || target_id==6 || target_id==7 || target_id==8 ? actual*=100;
       target_id==9 ? actual=slider16+20*log10(max(0.0001,actual));
+// END Recipe live
       n=lg ? log(max(lo,actual)/lo)/log(hi/lo) : (actual-lo)/(hi-lo);
       angle=(0.75+1.5*max(0,min(1,n)))*$pi;
       ui_ink(); gfx_circle((x+30*cos(angle))*ui_s,(y+30*sin(angle))*ui_s,3*ui_s,1,1);
@@ -770,10 +774,12 @@ function charlotte_add(kind) local(id,q,k,n) (
   id<=21 && n<16 ? (
     id<=2 ? (
       k=id==1 ? 1 : 7;
+// BEGIN Recipe defaults
       ui_write(k,3,1); ui_write(k+1,0,1); ui_write(k+2,50,1);
       ui_write(k+3,0,1); ui_write(k+4,1,1); ui_write(k+5,9,1);
     ) : id==3 ? ui_write(27,20,1) : id==4 ? (
       ui_write(13,pf_sift_cutoff_init(),1); ui_write(14,pf_sift_resonance_init(),1); ui_write(15,0,1);
+// END Recipe defaults
     );
     pf_stack_insert(lane,id,kind);
     gen_sel=n; gen_scroll=max(0,n-4); sliderchange(-1);
@@ -829,6 +835,7 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
     k==1 ? (
       base=id==1 ? 1 : id==2 ? 7 : -q-1;
       charlotte_wave(base,494,57,146);
+// BEGIN Recipe osc
       id<=2 ? (
         charlotte_knob(base+1,380,160,"Tune","%.0f st",-24,24,1,0,0,id+1);
         charlotte_knob(base+2,487,160,"Level","%.0f %%",0,100,1,50,0,id+3);
@@ -840,6 +847,7 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
       );
       ui_knob(base+(id<=2 ? 4 : -4),701,160,"Unison","%.0f",1,3,1,1,0);
       ui_knob(base+(id<=2 ? 5 : -5),808,160,"Spread","%.1f ct",0,36,0.1,9,0);
+// END Recipe osc
       ui_color(); j=0;
       loop(241,
         y=254-22*pf_wave(ui_dial_value(base),(j%120)/120,1/120);
@@ -847,8 +855,10 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
         a=y; j+=1;
       );
     ) : k==2 ? (
+// BEGIN Recipe noise
       id==3 ? charlotte_knob(27,410,160,"Level","%.0f %%",0,100,1,20,0,8)
             : ui_knob(-q-1,410,160,"Level","%.0f %%",0,100,1,20,0);
+// END Recipe noise
       ui_dim(); ui_text(500,160,"White noise added at this point in the lane.",1,0);
     ) : k==5 ? (
       j=0; loop(4,
@@ -865,8 +875,10 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
         j+=1;
       );
       id==4 ? (
+// BEGIN Recipe sift
         charlotte_knob(13,480,160,"Cutoff","%.0f Hz",pf_sift_cutoff_min(),pf_sift_cutoff_max(),1,pf_sift_cutoff_init(),1,0);
         charlotte_knob(14,610,160,"Reso","%.0f %%",pf_sift_resonance_min(),pf_sift_resonance_max(),1,pf_sift_resonance_init(),0,1);
+// END Recipe sift
       ) : (
         pf_sift_cutoff_knob(-q-1,480,160);
         pf_sift_resonance_knob(-q-2,610,160);
@@ -893,7 +905,9 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
     ui_knob(18,141,366,"Decay","%.0f ms",10,4000,1,450,1);
     ui_knob(19,227,366,"Sustain","%.0f %%",0,100,1,65,0);
     ui_knob(20,313,366,"Release","%.0f ms",10,6000,1,350,1);
+// BEGIN Recipe output
     charlotte_knob(16,399,366,"Output","%.1f dB",-48,0,0.1,-12,0,9);
+// END Recipe output
   ) : (ui_dim(); ui_text(229,366,"No output",1,1););
 );
 
@@ -996,15 +1010,18 @@ loop(voices,
     pf_matrix_add(src,dest,28,4);
 
     // Smooth each voice separately, including changes to the routing itself.
+// BEGIN Recipe destinations
     dest[0]=pf_sift_cutoff_mod(slider13,dest[0]);
     dest[1]=pf_sift_resonance_mod(slider14,dest[1]);
-    dest[2]=slider2+12*dest[2]; dest[3]=slider8+12*dest[3];
+    dest[2]=slider2+12*dest[2];
+    dest[3]=slider8+12*dest[3];
     dest[4]=max(0,min(1,slider3*0.01+dest[4]));
     dest[5]=max(0,min(1,slider9*0.01+dest[5]));
     dest[6]=max(-1,min(1,slider4*0.01+dest[6]));
     dest[7]=max(-1,min(1,slider10*0.01+dest[7]));
     dest[8]=max(0,min(1,slider27*0.01+dest[8]));
     dest[9]=max(0,min(1,1+dest[9]));
+// END Recipe destinations
     state=p+21;
     state[0]==0 ? memcpy(state,dest,10);
     j=0;

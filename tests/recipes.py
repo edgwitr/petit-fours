@@ -98,3 +98,25 @@ for module in range(21):
         start = module*stack['row']+1+voice*stack['width']
         assert start+stack['stamp'] < (module+1)*stack['row'] <= stack['total']
 print('Wider module layout, per-voice resets and audition row OK')
+
+import targets
+from unittest.mock import patch as override
+
+columns = targets.targets
+assert [t.slider for t in columns] == [13,14,2,8,3,9,4,10,27,16]
+assert [t.name for t in columns] == ['Cutoff','Resonance','A tune','B tune','A level',
+                                      'B level','A pan','B pan','Noise','Volume']
+for change in (dict(column=1), dict(slider=14), dict(name='bad|name'), dict(cell=2), dict(span=0)):
+    reject(targets.validate, (replace(columns[0], **change), *columns[1:]))
+
+# A changed pitch range reaches DSP and the displayed arc together.
+wider = tuple(replace(t,span=24) if t.scale == 'pitch' else t for t in columns)
+targets.validate(wider)
+with override.object(targets, 'targets', wider):
+    host = dict(outputs())['charlotte.jsfx']
+    assert 'slider2+24*dest[2]' in host and 'slider8+24*dest[3]' in host
+    assert 'v+=24*delta' in host
+assert targets.host[3].default == 72 and targets.host[9].default == 44
+assert targets.osc[1].default == 50 and targets.noise.default == 20
+assert 'q[3]=50;' in targets.row_defaults()['Sugar']
+print('Charlotte v7 targets, modulation arcs and neutral resets OK')
