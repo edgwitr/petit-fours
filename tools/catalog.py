@@ -1,4 +1,4 @@
-"""Regenerate Studio's embedded catalog from standalone JSFX headers."""
+"""Regenerate Studio's embedded catalog from Recipe."""
 from pathlib import Path
 import sys
 

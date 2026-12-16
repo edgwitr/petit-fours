@@ -20,7 +20,8 @@ def check_knobs(name,sliders):
 
 def slots(name,order):
     sliders=read_dials(name)
-    check_knobs(name,sliders)
+    if not recipes[name].product:
+        check_knobs(name,sliders)
     assert sorted(i for i in order if isinstance(i,int))==sorted(sliders),name
     for key in order:
         if key is None:
@@ -89,10 +90,11 @@ def modes(lines,effects):
         mode=read_choice(name,idx)
         default=str(mode.default)
         choices=list(mode.labels)
-        if name=='Sift':
-            choices=[x+' pass' for x in choices]
-        buttons=re.findall(rf'ui_choice\({idx},(\d+),(\d+),[^;]*?"([^"]+)"\)',text)
-        assert buttons==[(str(j),default,label) for j,label in enumerate(choices)],name
+        if recipes[name].product:
+            choices=recipes[name].product.buttons
+        else:
+            buttons=re.findall(rf'ui_choice\({idx},(\d+),(\d+),[^;]*?"([^"]+)"\)',text)
+            assert buttons==[(str(j),default,label) for j,label in enumerate(choices)],name
         menus.append(f'  t=={t} ? "{"|".join(choices)}" :')
         defaults.append(f'  t=={t} ? {default} :')
         for j,label in enumerate(choices):
@@ -129,7 +131,7 @@ def render():
         lines.extend(['  '+fallback+';',');'])
     lines.append('function pf_fx_menu() ("'+'|'.join(x[0] for x in effects)+'";);')
     for name,_,controls in effects:
-        assert (root/(name.lower()+'.jsfx')).exists() and len(controls)<=6
+        assert name in recipes and len(controls)<=6
     for key in ('short','title','extended'):
         pairs=[]
         for i,(name,title,controls) in enumerate(effects,1):

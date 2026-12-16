@@ -1,0 +1,10 @@
+@init
+slew=pf_slew(0.008);
+hz=slider1; db=slider2; quality=slider3;
+@sample
+hz+=slew*(slider1-hz);
+db+=slew*(slider2-db);
+quality+=slew*(slider3-quality);
+pf_eq_prepare(0,hz,db,quality,slider4);
+spl0=pf_eq_tick(0,5,spl0);
+spl1=pf_eq_tick(0,7,spl1);

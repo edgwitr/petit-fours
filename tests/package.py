@@ -8,6 +8,7 @@ import subprocess
 root = Path(__file__).resolve().parents[1]
 subprocess.run(["python3", "tools/build.py", "--check"], cwd=root, check=True)
 subprocess.run(["python3", "tests/recipes.py"], cwd=root, check=True)
+subprocess.run(["python3", "tests/products.py"], cwd=root, check=True)
 files = set(subprocess.check_output(
     ['git', 'ls-files', '-z'], cwd=root, text=True).split('\0'))
 for name in files:

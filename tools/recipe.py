@@ -1,4 +1,4 @@
-"""Recipe: read standalone JSFX first, then attach each supported host contract."""
+"""Recipe: register product definitions and legacy standalone headers before hosts."""
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Optional
@@ -6,47 +6,21 @@ import re
 import sys
 
 sys.dont_write_bytecode = True
-from fx import rack_rows
+from fx import rack_rows, products
+from product import Dial, Choice, Product
 
 root = Path(__file__).resolve().parents[1] / "Effects"
 
 
-@dataclass(frozen=True)
-class Dial:
-    label: str
-    default: float
-    lo: float
-    hi: float
-    step: float
-    unit: str
-    log: bool = False
-
-    def normalized(self):
-        assert self.lo <= self.default <= self.hi and self.hi > self.lo, self
-        if self.log:
-            assert self.lo > 0
-            return f'log({self.default:g}/{self.lo:g})/log({self.hi:g}/{self.lo:g})'
-        return f'{self.default-self.lo:g}/{self.hi-self.lo:g}'
-
-    def value(self):
-        if self.unit in ('bits','beats'):
-            return f'{self.lo:g}+{self.step:g}*floor({(self.hi-self.lo)/self.step:g}*v+0.5)'
-        if self.log:
-            return f'{self.lo:g}*({self.hi:g}/{self.lo:g})^v'
-        return f'{self.lo:g}+{self.hi-self.lo:g}*v'
-
-    def display(self):
-        digits={1:0,0.1:1,0.01:2,0.25:2}[self.step]
-        sign='+' if self.lo < 0 < self.hi and self.label != 'Angle' else ''
-        return f'%{sign}.{digits}f {self.unit.replace("%","%%")}'.rstrip()
-
 # The host automation curve and rack drag curve are deliberately independent.
-log_dials={('Sift',1),('Ripple',1),('Bonbon',1),('Press',3),('Press',4),('Twist',1)}
+log_dials={('Ripple',1),('Bonbon',1),('Press',3),('Press',4),('Twist',1)}
 extras={'rate':Dial('Rate',1,0.05,20,0.01,'Hz',True),
         'mix':Dial('Mix',100,0,100,1,'%')}
 slider=re.compile(r'^slider(\d+):([-\d.]+)<([-\d.]+),([-\d.]+),([\d.]+)(:log)?>-([^()\n]+?)(?: \(([^)]+)\))?$',re.M)
 
 def read_dials(name):
+    if recipes[name].product:
+        return dict(enumerate(recipes[name].product.dials,1))
     text=recipes[name].text
     result={}
     for idx,default,lo,hi,step,log,label,unit in slider.findall(text):
@@ -67,12 +41,6 @@ class Port:
 
 
 @dataclass(frozen=True)
-class Choice:
-    labels: tuple
-    default: int = 0
-
-
-@dataclass(frozen=True)
 class Module:
     role: str
     output: int  # Primary output, also the default Bowl send.
@@ -85,6 +53,10 @@ class Module:
 
 
 def read_choice(name, index):
+    product = recipes[name].product
+    if product:
+        assert index == product.count and product.choices, name
+        return Choice(product.choices)
     text = recipes[name].text
     spec = re.search(f'^slider{index}' + r':(\d+)<0,(\d+),1[{]([^}]+)[}]>', text, re.M)
     assert spec, (name, index)
@@ -129,6 +101,7 @@ class Recipe:
     inputs: dict
     outputs: dict
     text: str
+    product: Optional[Product] = None
     rack: Optional[Rack] = None
     generator: Optional[Generator] = None
     pastry_id: int = 0
@@ -173,10 +146,17 @@ def definition(path):
 def discover(directory):
     result = {}
     orders, keys = set(), set()
-    for path in sorted(directory.glob("*.jsfx")):
-        if path.name.endswith("-check.jsfx"):
-            continue
-        item = definition(path)
+    generated = {p.name.lower():p for p in products}
+    assert len(generated) == len(products)
+    paths = {p.stem:p for p in directory.glob("*.jsfx") if not p.name.endswith("-check.jsfx")}
+    for stem in sorted(paths.keys() | generated.keys()):
+        product = generated.get(stem)
+        if product:
+            item = Recipe(product.order, product.name, product.caption, product.key, 'fx',
+                          product.count, product.ports, {}, '', product=product)
+        else:
+            item = definition(paths[stem])
+        path = stem+'.jsfx'
         assert item.name not in result and item.order not in orders, path
         assert item.shortcut not in keys, (path, item.shortcut)
         orders.add(item.order)
@@ -190,6 +170,10 @@ recipes = discover(root)
 
 def bind_rack(item, rack):
     """Read fixed latency and opt-in private slot initialization from the standalone."""
+    if item.product:
+        p = item.product
+        assert p.sidechain == bool(rack.key) and bool(p.clear) == rack.shared_state, item.name
+        return replace(rack, clear=p.clear, latency=p.latency)
     source = re.sub(r'//[^\n]*|/\*.*?\*/', '', item.text, flags=re.S)
     init = source.split('@init', 1)[1].split('@', 1)[0]
     delays = re.findall(r'\bpdc_delay\s*=\s*([^;]+);', source)
@@ -277,7 +261,7 @@ register('Sift', rack=Rack(1, 'Filter', (1, 2, 3), mode=4),
     generator=Generator(3, 'Sift', (1, 2, 4), state=4),
     pastry_id=9,
     pastry=Module('Filter', AUDIO, (audio, Port('Cutoff', CV)), {
-        4: sift[3], 5: Choice(('Low pass', 'Band pass', 'High pass')),
+        4: sift[3], 5: Choice(recipes['Sift'].product.buttons),
         6: sift[1], 7: replace(sift[2], label='Reso'),
         8: Dial('Depth', 2, -4, 4, 0.01, 'oct'),
     }, state=2))

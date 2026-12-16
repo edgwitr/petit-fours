@@ -1,0 +1,15 @@
+@init
+slew=pf_slew(0.008);
+g=pf_sift_g(slider1);
+d=pf_sift_d(slider2);
+wet=slider3*0.01;
+@block
+tg=pf_sift_g(slider1);
+td=pf_sift_d(slider2);
+twet=slider3*0.01;
+@sample
+g+=(tg-g)*slew;
+d+=(td-d)*slew;
+wet+=(twet-wet)*slew;
+spl0=pf_sift_tick(0,spl0,g,d,slider4,wet);
+spl1=pf_sift_tick(2,spl1,g,d,slider4,wet);
