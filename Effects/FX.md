@@ -3,12 +3,12 @@
 音作りやミックスで使う処理を、どこから呼び出せるかで整理した。対象は Petit Fours 内の実装。
 REAPER 標準 FX や外部プラグインは含めない。下の番号は開発順の提案。未実装の項目は製品名を決めていない。
 
-- **単体**は REAPER の FX チェーンに挿せる JSFX。Studio での分類が fx のものは 24 種。
-- **ラック**は Assort と Charlotte の Assort FX の共通メニュー。単体 FX 全 24 種に対応。Charlotte では全ボイスを合算した後に処理する。
+- **単体**は REAPER の FX チェーンに挿せる JSFX。Studio での分類が fx のものは 32 種。
+- **ラック**は Assort と Charlotte の Assort FX の共通メニュー。単体 FX 全 32 種に対応。Charlotte では全ボイスを合算した後に処理する。
 - **発音部**は Charlotte の GENERATORS 内。音ごとに処理できる。現時点で音声を加工する行は Sift と Coulis。
 - **未搭載**はその場所で直接選べないという意味。ノブの有無と信号処理を確認した。単体版とラック版の波形一致は未検証。
 
-## 単体 FX 全24種とラックの差
+## 単体 FX 全32種とラックの差
 
 | 用途 | 単体 | ラック | 発音部 |
 | --- | --- | --- | --- |
@@ -26,6 +26,14 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 | コームフィルター | [Honeycomb](honeycomb.jsfx) | Frequency、Feedback、Mix | 未搭載 |
 | ウェーブフォルダー | [Palmier](palmier.jsfx) | Drive、Round、Mix、Tone | 未搭載 |
 | ワウ・フラッター | [Cassata](cassata.jsfx) | Rate、Wow、Mix、Flutter | 未搭載 |
+| クロスオーバー | [Strudel](strudel.jsfx) | Split、Low、High | 未搭載 |
+| 2 バンドコンプ | [Nougat](nougat.jsfx) | Split、Bass、Treble、Ratio、Release | 未搭載 |
+| ダイナミック EQ | [Quince](quince.jsfx) | Frequency、Threshold、Range、Q | 未搭載 |
+| ディエッサー | [Sherbet](sherbet.jsfx) | Split、Threshold、Range | 未搭載 |
+| トランジェントシェイパー | [Brittle](brittle.jsfx) | Attack、Sustain、Mix | 未搭載 |
+| M/S 相互変換 | [Domino](domino.jsfx) | First、Second | 未搭載 |
+| 低域モノ化 | [Fondant](fondant.jsfx) | Split、Amount | 未搭載 |
+| 左右の時間差調整 | [Taffy](taffy.jsfx) | Left、Right | 未搭載 |
 | テープ風サチュレーション | [Toffee](toffee.jsfx) | Drive、Emphasis、Mix、Tone | 未搭載 |
 | フェイザー | [Twist](twist.jsfx) | Rate、Center、Mix、Sweep | 未搭載 |
 | オートパン・トレモロ | [Turntable](turntable.jsfx) 拍同期、左右位相、波形調整 | 拍同期、左右位相、波形調整、Mix | 未搭載 |
@@ -43,12 +51,12 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 | --- | --- | --- |
 | 音量の周期変調、リズムゲート | Whisk、Wafer、Icing などで Ribbon を変調 | 入力音量に追従するゲートには Shell を使う |
 | オートフィルター、エンベロープワウ | Whisk や Syrup で Sift の Cutoff を変調 | 単体 FX 間のリンクが必要。Assort 内では 全モードの Cutoff を LFO で動かせる |
-| 並列処理、原音とのブレンド | Flake で分岐し、Batter で加算または Fold でクロスフェード。Assort はレーン間の並列と Weight を使う | 3 種は Studio では bus 分類。周波数帯域による分割は未実装 |
+| 並列処理、原音とのブレンド | Flake で分岐し、Batter で加算または Fold でクロスフェード。Assort はレーン間の並列と Weight を使う | 3 種は Studio では bus 分類。帯域分割は並列レーンに Strudel を置く |
 | サンプル再生・グラニュラー | Slice、Dusting で録音した音を MIDI 演奏 | 連続入力にかけるグラニュラー FX は未実装 |
 
 ## 追加候補と順序
 
-1、2、5、6、7 は実装済み。3、4 は進行中。8 以降は用途別に独立して追加できる。単体版のある項目はラックへの移植を優先する。
+1、2、5、6、7、8 は実装済み。3、4 は進行中。9 以降は用途別に独立して追加できる。単体版のある項目はラックへの移植を優先する。
 発音部には音ごとに処理する意味のあるものを選ぶ。すべてを各ボイスに複製すると、特に残響や長いディレイでメモリ消費が増える。
 
 | 順 | テーマ | 実装・検証すること |

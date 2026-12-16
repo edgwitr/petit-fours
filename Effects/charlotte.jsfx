@@ -70,6 +70,7 @@ import delay.jsfx-inc
 import reverb.jsfx-inc
 import saturation.jsfx-inc
 import motion.jsfx-inc
+import bands.jsfx-inc
 import route.jsfx-inc
 import rack-catalog.jsfx-inc
 import assort.jsfx-inc

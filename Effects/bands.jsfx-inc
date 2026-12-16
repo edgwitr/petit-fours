@@ -1,0 +1,61 @@
+// Complementary first-order split. Two TPT low-pass states per stereo pair.
+// Each band pair sums to its input even during cutoff changes.
+@init
+function pf_band_lp(b,x,g) local(v) (
+  v=(x-b[0])*g; b[0]+=2*v; b[0]-v;
+);
+function pf_band_coeff(hz) local(g) (
+  g=pf_sift_g(hz); g/(1+g);
+);
+// a,d,w,h,j are normalized rack values. First 16 cells are private.
+// All dynamics use stereo-linked detection. Taffy owns two extra rings.
+function pf_bands(t,b,size,l,r,a,d,w,h,j) instance(left,right)
+local(g,ll,lr,hl,hr,lo,hi,atk,rel,slope,peak,amount,gain,buf,pos,dl,dr,age) (
+  t<=26 ? (
+    g=pf_band_coeff(30*600^a);
+    ll=pf_band_lp(b,l,g); lr=pf_band_lp(b+1,r,g);
+    hl=l-ll; hr=r-lr;
+    t==25 ? (lo=2*d; hi=2*w;) : (
+      atk=pf_slew(0.006); rel=pf_slew(0.020*40^j); slope=1-1/(1+11*h);
+      b[2]=pf_press(b[2],pf_peak(ll,lr),48*(d-1),slope,atk,rel);
+      b[3]=pf_press(b[3],pf_peak(hl,hr),48*(w-1),slope,atk,rel);
+      lo=pf_gain(-b[2]); hi=pf_gain(-b[3]);
+    );
+    left=lo*ll+hi*hl; right=lo*lr+hi*hr;
+  ) : t<=28 ? (
+    t==27 ? (
+      g=pf_sift_g(30*600^a);
+      hl=pf_svf(b,l,g,1/(0.25*64^h),1);
+      hr=pf_svf(b+2,r,g,1/(0.25*64^h),1);
+    ) : (
+      g=pf_band_coeff(2000*6^a);
+      hl=l-pf_band_lp(b,l,g); hr=r-pf_band_lp(b+1,r,g);
+    );
+    peak=pf_peak(hl,hr);
+    b[4]=pf_press(b[4],peak,48*(d-1),0.8,pf_slew(t==27 ? 0.003 : 0.00035),pf_slew(0.075));
+    gain=pf_gain(-min(18*w,b[4]))-1;
+    left=l+gain*hl; right=r+gain*hr;
+  ) : t==29 ? (
+    peak=pf_peak(l,r);
+    rel=pf_slew(0.055);
+    b[0]+=(peak-b[0])*(peak>b[0] ? pf_slew(0.0005) : rel);
+    b[1]+=(peak-b[1])*(peak>b[1] ? pf_slew(0.018) : rel);
+    amount=max(0,min(1,(b[0]-b[1])/max(0.0001,b[0])));
+    gain=1+w*(pf_gain(24*(d+(a-d)*amount)-12)-1);
+    left=l*gain; right=r*gain;
+  ) : t==30 ? (
+    // Orthonormal Hadamard: the same matrix converts in either direction.
+    left=(l+r)*0.7071067811865476*pf_gain(24*a-12);
+    right=(l-r)*0.7071067811865476*pf_gain(24*d-12);
+  ) : t==31 ? (
+    lo=d*pf_band_lp(b,(l-r)*0.5,pf_band_coeff(30*20^a));
+    left=l-lo; right=r+lo;
+  ) : (
+    buf=b+16; pos=b[0]; age=b[1];
+    buf[pos]=l; buf[size+pos]=r;
+    dl=0.02*srate*a; dr=0.02*srate*d;
+    left=age>=dl ? pf_tap(buf,pos,size,dl) : age+1>dl ? buf[0]*(age+1-dl) : 0;
+    right=age>=dr ? pf_tap(buf+size,pos,size,dr) : age+1>dr ? buf[size]*(age+1-dr) : 0;
+    b[0]=pf_advance(pos,size); b[1]=min(size,age+1);
+  );
+);

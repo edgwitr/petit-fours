@@ -109,8 +109,9 @@ click(100,635,'patch[8]==22 && patch[20]==19 && patch[32]==21 && patch[44]==24 &
 click(350,305,'candy_page')
 click(70,355,'patch[345]<0.75',dy=40)
 click(100,635,'patch[8]==20 && patch[20]==23 && patch[32]==24 && patch[356]==3',8)
-for t in range(19,25):
+for t in range(19,33):
     click(115,305,f'patch[8]=={t}',t)
+click(100,635,'patch[8]==29 && patch[20]==26 && patch[32]==28 && patch[44]==31 && patch[50]==4',9)
 src = src.replace('@gfx 860 740','@gfx 860 740\n'+'\n'.join(start))
 src += '\n'+'\n'.join(end)+'''
 qa_frame==4 ? (
@@ -307,9 +308,48 @@ qa_frame==15 ? (
   loop(100,comb.pf_motion(21,190000,190016,size,0,0,srate/100,-0.75,0););
   abs(comb.left+0.75*pf_soft(1))<0.000001 ? qa_pass+=1 : strcat(#qa_fail," feedback");
 );
+qa_frame==16 ? (
+  memset(190000,0,128);
+  qa_err=qa_i=0;
+  loop(512,
+    qa_l=sin(qa_i*0.39); qa_r=cos(qa_i*0.18);
+    qa_low.pf_bands(25,190000,size,qa_l,qa_r,qa_i/512,0.5,0,0,0);
+    qa_high.pf_bands(25,190016,size,qa_l,qa_r,qa_i/512,0,0.5,0,0);
+    qa_err=max(qa_err,pf_peak(qa_low.left+qa_high.left-qa_l,qa_low.right+qa_high.right-qa_r));
+    qa_i+=1;
+  );
+  qa_err<0.000001 ? qa_pass+=1 : strcat(#qa_fail," split");
+  qa_enc.pf_bands(30,190032,size,0.71,-0.3,0.5,0.5,0,0,0);
+  qa_dec.pf_bands(30,190048,size,qa_enc.left,qa_enc.right,0.5,0.5,0,0,0);
+  pf_peak(qa_dec.left-0.71,qa_dec.right+0.3)<0.000001 ? qa_pass+=1 : strcat(#qa_fail," MS");
+  qa_test.pf_bands(29,190064,size,0.5,0,0.8,0.5,1,0,0);
+  qa_test.left>0.7 && !qa_test.right ? qa_pass+=1 : strcat(#qa_fail," onset");
+  qa_i=0; qa_err=0; memset(190096,1,size*2);
+  loop(10,
+    qa_test.pf_bands(32,190080,size,!qa_i,!qa_i,0,375/srate,0,0,0);
+    qa_err+=pf_peak(qa_test.left-(!qa_i),qa_test.right-0.5*(qa_i==7 || qa_i==8));
+    qa_i+=1;
+  );
+  qa_err<0.000001 ? qa_pass+=1 : strcat(#qa_fail," taps");
+);
+qa_frame==17 ? (
+  memset(190000,0,128); qa_i=0;
+  loop(ceil(srate*0.1),
+    qa_sig=sin(2*$pi*3000*qa_i/srate);
+    qa_b.pf_bands(26,190000,size,0.7,0.7,0.5,0.5,1,0.5,0.4);
+    qa_q.pf_bands(27,190016,size,qa_sig,0,log(100)/log(600),0.4,0.5,1/3,0);
+    qa_s.pf_bands(28,190032,size,qa_sig,0,0,0.5,0.5,0,0);
+    qa_mono.pf_bands(31,190048,size,1,0,0.5,1,0,0,0);
+    qa_i+=1;
+  );
+  qa_b.left<0.3 && qa_b.left>0.01 && qa_b.left==qa_b.right ? qa_pass+=1 : strcat(#qa_fail," comp");
+  190016[4]>6 && !qa_q.right ? qa_pass+=1 : strcat(#qa_fail," bell");
+  190032[4]>6 && !qa_s.right ? qa_pass+=1 : strcat(#qa_fail," ess");
+  pf_peak(qa_mono.left-0.5,qa_mono.right-0.5)<0.00001 ? qa_pass+=1 : strcat(#qa_fail," bass");
+);
 ui_ink(); sprintf(#qa_msg,"QA %d/TOTAL   Fail%s",qa_pass,#qa_fail);
 ui_text(480,725,#qa_msg,1,1);
-'''.replace('TOTAL',str(len(end)+59))
+'''.replace('TOTAL',str(len(end)+67))
 with fixture.open('x') as f:
     f.write(src)
 with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='AssortQA',delete=False) as f:

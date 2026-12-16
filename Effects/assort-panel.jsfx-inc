@@ -74,6 +74,10 @@ function candy_drag(addr,x,y,w,lo,def,fmt) local(hot,n) (
   fmt==44 ? sprintf(#val,"%.0f ct",60*addr[0]) :
   fmt==45 ? sprintf(#val,"%.0f Hz",40*50^addr[0]) :
   fmt==46 ? sprintf(#val,"%.2f Hz",0.1*15^addr[0]) :
+  fmt==47 ? sprintf(#val,"%.1f dB",18*addr[0]) :
+  fmt==48 ? sprintf(#val,"%.0f Hz",2000*6^addr[0]) :
+  fmt==49 ? sprintf(#val,"%.0f Hz",30*20^addr[0]) :
+  fmt==50 ? sprintf(#val,"%.2f ms",20*addr[0]) :
   fmt==7 ? sprintf(#val,"%.1f ms",8*addr[0]) :
   sprintf(#val,"%.0f %%",100*addr[0]);
   ui_text(x+w/2,y+10,#val,3,1);
@@ -279,7 +283,7 @@ local(gu,flag,free_lfo,gy,gp,gm,gj,menu_pick,meter,kind,seconds) (
   );
   ui_panel(14,615,832,93);
   candy_button(17,622,147,"Factory presets",0) ? (
-    menu_pick=candy_menu(17,647,"Peach Melba|Carousel|Sugar Glass||Empty rack|Praline Sundae|Sugar Dip (key 3/4)|Honey Twist|Reel Cream");
+    menu_pick=candy_menu(17,647,"Peach Melba|Carousel|Sugar Glass||Empty rack|Praline Sundae|Sugar Dip (key 3/4)|Honey Twist|Reel Cream|Ginger Snap");
     menu_pick ? (pf_box_patch(patch,menu_pick); selected=candy_page=0; reset_state=1; sliderchange(-1););
   );
   ui_caption(180,635,"SIGNAL FLOW");

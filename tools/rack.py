@@ -29,6 +29,14 @@ effects=[
  ('Palmier','Wavefolder',[('Drive','12/36',31),('Round','20/100',0),('Mix','45/100',0),('Tone','log(12000/600)/log(16000/600)',30)]),
  ('Cassata','Wow + Flutter',[('Rate','log(0.45/0.1)/log(1.5/0.1)',46),('Wow','28/100',0),('Mix','100/100',0),('Flutter','16/100',0)]),
  ('Toffee','Tape',[('Drive','6/36',31),('Emphasis','35/100',0),('Mix','80/100',0),('Tone','log(11000/600)/log(16000/600)',30)]),
+ ('Strudel', 'Crossover', [('Split', 'log(220/30)/log(18000/30)', 1), ('Low', '(100-(0))/200', 25), ('High', '(100-(0))/200', 25)]),
+ ('Nougat', 'Two-band comp', [('Split', 'log(220/30)/log(18000/30)', 1), ('Bass', '(-18-(-48))/48', 16), ('Treble', '(-15-(-48))/48', 16), ('Ratio', '(3-(1))/11', 17), ('Release', 'log(140/20)/log(800/20)', 19)]),
+ ('Quince', 'Dynamic EQ', [('Frequency', 'log(2800/30)/log(18000/30)', 1), ('Threshold', '(-22-(-48))/48', 16), ('Range', '(6-(0))/18', 47), ('Q', 'log(1.4/0.25)/log(16/0.25)', 10)]),
+ ('Sherbet', 'De-esser', [('Split', 'log(6200/2000)/log(12000/2000)', 48), ('Threshold', '(-28-(-48))/48', 16), ('Range', '(6-(0))/18', 47)]),
+ ('Brittle', 'Transient', [('Attack', '(5-(-12))/24', 20), ('Sustain', '(0-(-12))/24', 20), ('Mix', '(100-(0))/100', 0)]),
+ ('Domino', 'M/S matrix', [('First', '(0-(-12))/24', 20), ('Second', '(0-(-12))/24', 20)]),
+ ('Fondant', 'Mono bass', [('Split', 'log(130/30)/log(600/30)', 49), ('Amount', '(100-(0))/100', 0)]),
+ ('Taffy', 'Stereo delay', [('Left', '(0-(0))/20', 50), ('Right', '(7-(0))/20', 50)]),
 ]
 root=Path(__file__).resolve().parents[1]/'Effects'
 def render():

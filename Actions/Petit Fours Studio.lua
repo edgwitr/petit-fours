@@ -54,6 +54,14 @@ register({"Palmier","Wavefolder","palmier","*"},"fx",4,{input={drive=0,round=1,m
 register({"Cassata","Wow + Flutter","cassata","("},"fx",4,{input={rate=0,wow=1,mix=2,flutter=3}})
 register({"Toffee","Tape","toffee",")"},"fx",4,{input={drive=0,emphasis=1,mix=2,tone=3}})
 register({"Biscuit","Drum machine","biscuit","+"},"instrument",nil,{input={kick=0,snare=1,clap=2,tune=11,level=12}})
+register({"Strudel","Crossover","strudel","_"},"fx",3,{input={split=0,low=1,high=2}})
+register({"Nougat","Two-band comp","nougat",":"},"fx",5,{input={split=0,bass=1,treble=2,ratio=3,release=4}})
+register({"Quince","Dynamic EQ","quince","<"},"fx",4,{input={frequency=0,threshold=1,range=2,q=3}})
+register({"Sherbet","De-esser","sherbet",">"},"fx",3,{input={split=0,threshold=1,range=2}})
+register({"Brittle","Transient","brittle","?"},"fx",3,{input={attack=0,sustain=1,mix=2}})
+register({"Domino","M/S matrix","domino","{"},"fx",2,{input={first=0,second=1}})
+register({"Fondant","Mono bass","fondant","}"},"fx",2,{input={split=0,amount=1}})
+register({"Taffy","Stereo delay","taffy","~"},"fx",2,{input={left=0,right=1}})
 -- END MODULES
 local names={}
 for i,item in ipairs(catalog) do

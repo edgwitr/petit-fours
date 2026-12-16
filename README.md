@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール全47種。Init を除く219種類の FACTORY プリセットと、7種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール全55種。Init を除く243種類の FACTORY プリセットと、8種類の共有ラックプリセットを収録。
 
 | 入口 | 内容 |
 | --- | --- |
@@ -44,6 +44,22 @@ Assort 系の新しい楽器として設計する。単体の Assort は引き�
 - **Pattern** は REAPER のテンポに同期する。パッドを押して音を選び、下のステップをクリックすると通常、アクセント、休符の順に変わる。右クリックで休符。ステップを編集すると自動で Pattern に切り替わる。
 - **Load** で Four Floor、Pocket または Clear を選ぶと全パートを書き換える。FACTORY の音色変更では打ち込みを保持する。Swing は内蔵パターンにだけ効く。
 - **MIDI** が新規挿入時の初期設定。パッドの左から順に 36、38、39、42、46、43、50、37、56、49。CH で OH の余韻を止められる。
+
+## 帯域とステレオ
+
+[GingerSnap.RPP](Examples/GingerSnap.RPP) は Biscuit のビートに Assort の **Ginger Snap** をかけたデモ。再生しながら Mix を 0% と 100% で切り替えて聴き比べる。Assort と Charlotte の **Factory presets** からも呼び出せる。
+
+| マクロ | 上げるとどうなるか |
+| --- | --- |
+| 1 | Brittle が打音の立ち上がりを強める |
+| 2 | Nougat の低域のしきい値が下がり、キックの胴鳴りを抑える |
+| 3 | Sherbet がハイハットなどの強い高域を抑える |
+| 4 | Fondant が 130 Hz を境に低域の左右差を減らす。広がりのある素材で試すと分かりやすい |
+
+- Strudel は 1 次のクロスオーバー。Low と High が各 100% で原音になる。Assort で低域と高域を別々に加工するには、同じ Split の Strudel を並列 2 レーンの先頭に置く。等ウェイトの平均を補うため、片方は Low 200%、High 0%、もう片方は Low 0%、High 200% にする。
+- Nougat は 2 帯域で独立に圧縮し、Ratio と Release は共有する。Quince は Frequency 付近がしきい値を超えたときに最大 Range だけ下げる。More で Q を調整できる。Sherbet は高域だけを同様に抑える。
+- Domino は L/R と M/S を相互変換する。1 台目の First は Mid、Second は Side の出力ゲイン。2 台目ではそれぞれ L、R になる。両方を Init で直列にすると原音に戻る。
+- Taffy は左右を個別に 0〜20 ms 遅らせる。広げた音はモノでも確認する。
 
 ## ダイナミクス
 
@@ -102,7 +118,7 @@ Spatula ではピークと相関を確認できる。Caramel の遅延は並列�
 FX チェーンで Assort を選び、Macro 1 で低域を削り、Macro 2 で高域の明るさを調整できる。
 Sift を選ぶと左下の名前の右にモードが出る。ここで **High pass** を選べる。
 Coulis は Bell、Low shelf、High shelf、Notch を切り替えられる。複数帯域を調整するときは必要な数だけ並べる。
-Turntable、Press、Twist、Popcorn、Mousse、Caramel、Shell、Flan、Palmier、Cassata、Toffee の追加パラメーターは **More >** から開く。
+Turntable、Press、Twist、Popcorn、Mousse、Caramel、Shell、Flan、Palmier、Cassata、Toffee、Nougat、Quince の追加パラメーターは **More >** から開く。
 保存形式は v4。旧形式を読み込むと初期パッチに戻る。
 
 [Assort.RPP](Examples/Assort.RPP) を再生すると Bloom の後段に Assort が入る。
@@ -111,7 +127,7 @@ Macro 2 を上げるとフィルターの原音が混ざる。Ripple の Depth �
 Factory presets で Carousel（A の後で B と C を並列処理）、Sugar Glass（リング変調）、Empty rack も選べる。
 プリセットを切り替えても外部のノブと配色は維持する。
 
-- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Bonbon、Turntable、Pinch、Coulis、Ribbon、Crumb、Press、Twist、Spatula、Popcorn、Mousse、Caramel、Shell、Crown、Shard、Flan、Jelly、Honeycomb、Palmier、Cassata、Toffee の 24 種。同じ種類も複数挿せる。
+- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Bonbon、Turntable、Pinch、Coulis、Ribbon、Crumb、Press、Twist、Spatula、Popcorn、Mousse、Caramel、Shell、Crown、Shard、Flan、Jelly、Honeycomb、Palmier、Cassata、Toffee、Strudel、Nougat、Quince、Sherbet、Brittle、Domino、Fondant、Taffy の 32 種。同じ種類も複数挿せる。
 - 行を選ぶと左下で調整できる。左下の FX 名で置き換え、On でバイパス、**Edit** で上下移動、別レーンの末尾への移動、削除。移動時は変調設定も保持する。
 - A〜D の 4 レーンは左から右へ、各レーン内は上から下へ進む。上部の境界ボタンをクリックすると、その左右が **Serial**（直列）と **Parallel**（並列）で切り替わる。左下の SIGNAL FLOW で全体を確認できる。
 - 並列で結んだレーンは同じ入力を受け、次の直列レーンの手前で合流する。たとえば B+C と C+D を選ぶと A の出力が B、C、D に分かれる。空のレーンは原音を通す。
@@ -476,6 +492,14 @@ Assort と Charlotte の FX ページでは左下の Factory presets から Peac
 | Honeycomb | Amber Strings, Glass Teeth, Hollow Key |
 | Palmier | Butter Fold, Origami, Brass Leaf |
 | Cassata | Porch Radio, Loose Reel, Frost |
+| Strudel | Bass Only, Air Only, Warm Shelf |
+| Nougat | Kick Tamer, Silky Tops, Bus Glue |
+| Quince | Box Control, Pick Edge, Ring Out |
+| Sherbet | Soft S, Dark Hats, Silk Air |
+| Brittle | Snap, Round, Short Room |
+| Domino | Mid Focus, Side Lift, Narrow |
+| Fondant | Sub Lock, Club, Soft Center |
+| Taffy | Early Left, Early Right, Fine Align |
 | Toffee | Honey Reel, Hot Print, Soft Cassette |
 | Shard | Sugar Glass, Round Edge, Crackle |
 | Coulis | Body, Clear, Glisten, Hollow |

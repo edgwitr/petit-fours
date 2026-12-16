@@ -383,3 +383,9 @@ tick(); gfx.mouse_wheel=-120; tick()
 press(77,669)
 assert(#chain==1 and opened=="JS: petit-fours/biscuit.jsfx",opened)
 print("Biscuit instrument OK")
+
+chain={}
+for i=1,10 do gfx.mouse_wheel=-120; tick() end
+press(77,669)
+assert(opened=="JS: petit-fours/taffy.jsfx",opened)
+print("Last stereo effect reachable")
