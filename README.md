@@ -27,12 +27,12 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全7
 
 ## Patisserie
 
-新規挿入時は Output だけがある。**+ Add oscillator → Connect → Test A3** で最初の音を鳴らせる。
+新規挿入時は Mixer と Output が接続済み。**+ Add oscillator → Connect → Test A3** で最初の音を鳴らせる。
 試聴音は Tune が 0 st のとき 220 Hz。MIDI では和音も弾ける。
-発振器は今のところ 1 基。端子をクリックしてつなぎ、線をクリックして外す。
+発振器は A と B の 2 基。Mixer でそれぞれの音量を調整できる。端子をクリックしてつなぎ、線をクリックして外す。
 Disconnect は波形と Tune を保つ。Remove で取り除いてから追加すると Sine、0 st に戻る。
 
-[Patisserie.RPP](Examples/Patisserie.RPP) は三角波を接続済み。100 BPM の 4 小節を再生しながら線を外すと、Biscuit のリズムだけを聴ける。
+[Patisserie.RPP](Examples/Patisserie.RPP) は A の三角波に B の 1 オクターブ下の正弦波を重ねたデモ。100 BPM の 4 小節を再生しながら B の線を外すと低音が抜ける。Mixer と Output の間を切ると、Biscuit のリズムだけを聴ける。
 
 ## デモを聴く
 

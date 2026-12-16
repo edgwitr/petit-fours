@@ -1,11 +1,17 @@
 desc:Petit Fours - Patisserie
 // Studio 76 J instrument | Modular synth
 tags: instrument modular synth
-slider1:0<0,2,1{Empty,Oscillator,Oscillator to Output}>-Patch
-slider2:0<0,3,1{Sine,Triangle,Saw,Pulse}>-Wave
-slider3:0<-24,24,1>-Tune (st)
+slider1:0<0,2,1{Empty,Oscillator,Oscillator to Mixer}>-Patch A
+slider2:0<0,3,1{Sine,Triangle,Saw,Pulse}>-Wave A
+slider3:0<-24,24,1>-Tune A (st)
 slider4:-18<-60,-9,0.1>-Output (dB)
 slider5:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+slider6:0<0,2,1{Empty,Oscillator,Oscillator to Mixer}>-Patch B
+slider7:0<0,3,1{Sine,Triangle,Saw,Pulse}>-Wave B
+slider8:0<-24,24,1>-Tune B (st)
+slider9:75<0,100,1>-Mix A (%)
+slider10:50<0,100,1>-Mix B (%)
+slider11:1<0,1,1{Open,Connected}>-Mixer to Output
 import math.jsfx-inc
 import osc.jsfx-inc
 import generator.jsfx-inc
@@ -21,87 +27,122 @@ out_pin:Left
 out_pin:Right
 
 @init
-// The three legal patches fit in one host parameter. A dangling link cannot
-// be restored. The audition voice has its own phase outside the MIDI pool.
 pf_layer_init(slider4);
-preview=pf_reserve(1);
-preview[0]=audition=remaining=level=route=peak=0;
-ratio=pf_semitones(slider3);
+preview=pf_reserve(2);
+memset(preview,0,2);
+audition=remaining=level=peak=0;
 fall=pf_env_release(85);
 meter_decay=exp(-1/(0.18*srate));
-function pastry_tick() local(y,test) (
-  ratio+=layer_slew*(target_ratio-ratio);
-  y=pf_layer_sample(0,wave,ratio,0,0);
+
+function pastry_setup(tune)
+instance(ratio,gain) (
+  ratio=pf_semitones(tune); gain=0;
+);
+function pastry_block(patch,shape,tune,amount)
+instance(wave,target,volume) (
+  wave=1+floor(shape+0.5);
+  target=pf_semitones(tune);
+  volume=patch>=1.5 && slider11>=0.5 ? amount*0.01 : 0;
+);
+function pastry_smooth()
+instance(ratio,gain,target,volume) (
+  ratio+=layer_slew*(target-ratio);
+  gain+=layer_slew*(volume-gain);
+  gain<0.000001 ? gain=0;
+);
+a.pastry_setup(slider3); b.pastry_setup(slider8);
+// Each voice owns two adjacent phases, including the independent preview.
+function pastry_pair(buf,step) local(x,y) (
+  x=a.gain ? pf_generator_tick(buf,a.wave,step*a.ratio,0,0) : 0;
+  y=b.gain ? pf_generator_tick(buf+1,b.wave,step*b.ratio,0,0) : 0;
+  pf_mix(x,y,a.gain,b.gain);
+);
+function pastry_tick() local(y,p) (
+  pf_layer_begin();
+  a.pastry_smooth(); b.pastry_smooth();
+  p=y=0;
+  loop(voices,
+    p[0] ? y+=pastry_pair(p+6,pf_pitch(p))*pf_layer_envelope(p);
+    p+=stride;
+  );
   remaining>0 ? (remaining-=1; level=min(1,level+layer_attack);)
     : level*=fall;
-  level>0.00001 ? (
-    test=pf_generator_tick(preview,wave,220*ratio/srate,0,0);
-    y+=test*level*layer_gain*0.75;
-  ) : level=0;
-  route+=layer_slew*(connected-route);
-  route<0.000001 ? route=0;
-  y*=route;
+  level>0.00001 ? y+=pastry_pair(preview,220/srate)*level*0.75 : level=0;
+  y*=layer_gain;
   peak=pf_peak_hold(peak,y,meter_decay);
   y;
 );
-function pastry_connect() (ui_write(1,slider1==2 ? 1 : 2,1););
+function pastry_live() (
+  slider11>=0.5 && ((slider1>=1.5 && slider9>0) || (slider6>=1.5 && slider10>0));
+);
 
 @block
 pf_layer_block(4,10,100,85,slider4);
-target_ratio=pf_semitones(slider3);
-wave=1+floor(slider2+0.5);
-connected=slider1>=1.5;
-audition && connected ? remaining=floor(0.45*srate);
+a.pastry_block(slider1,slider2,slider3,slider9);
+b.pastry_block(slider6,slider7,slider8,slider10);
+audition && pastry_live() ? remaining=floor(0.45*srate);
 audition=0;
-!connected ? remaining=0;
+!pastry_live() ? remaining=0;
 
 @sample
 spl0=spl1=pastry_tick();
 
-@gfx 740 344
-strcpy(#ui_hint,slider1<0.5 ? "Start with an oscillator." :
-  slider1<1.5 ? "Connect the oscillator to Output." : "Play MIDI or tap Test A3. Click the cable to disconnect.");
-ui_begin(740,344,"PATISSERIE","MODULAR SYNTH",1,0.61,0.68,0.65,0.16,0.27,5);
-ui_panel(16,58,300,248);
-ui_panel(508,58,216,248);
-present=slider1>=0.5; linked=slider1>=1.5;
-ui_caption(528,82,"OUTPUT");
-ui_knob(4,615,175,"Level","%.1f dB",-60,-9,0.1,-18,0);
-ui_dim(); ui_box(531,247,170,4);
-peak>=1 ? ui_warning() : ui_color();
-ui_box(531,247,170*max(0,min(1,1+pf_db(peak)/60)),4);
-ui_dim(); ui_text(616,276,linked ? "MONO   /   L + R" : "NO INPUT",3,1);
-present ? (
-  ui_caption(34,82,"01    OSCILLATOR");
-  ui_button(224,69,76,26,"Remove",0) ? (
-    ui_write(1,0,1); ui_click=0;
-  );
-  ui_knob(3,82,174,"Tune","%.0f st",-24,24,1,0,0);
-  ui_dim(); ui_line(143,174,286,174);
-  ui_color(); plot_i=0;
-  loop(144,
-    plot_t=plot_i/96;
-    plot_y=174-32*pf_wave(1+slider2,plot_t-floor(plot_t),1/96);
-    plot_i ? ui_line(142+plot_i,plot_prev,143+plot_i,plot_y);
-    plot_prev=plot_y; plot_i+=1;
-  );
-  ui_choice(2,0,0,30,250,68,"Sine"); ui_choice(2,1,0,98,250,68,"Tri");
-  ui_choice(2,2,0,166,250,68,"Saw"); ui_choice(2,3,0,234,250,68,"Pulse");
-  linked ? ui_color() : ui_dim();
+@gfx 804 500
+function pastry_wire(x,y,endx,linked) (
   linked ? (
-    ui_line(316,174,508,174); ui_line(316,175,508,175);
-    ui_line(491,169,498,174); ui_line(491,179,498,174);
-  ) : (ui_line(316,174,338,174); ui_line(486,174,508,174););
-  gfx_circle(316*ui_s,174*ui_s,6*ui_s,linked,1);
-  gfx_circle(508*ui_s,174*ui_s,6*ui_s,linked,1);
-  ui_button(351,112,122,32,linked ? "Disconnect" : "Connect",!linked)
-    || (ui_hit(306,159,212,30) && ui_click) ? pastry_connect();
-  linked ? (
-    ui_button(351,215,122,34,"Test A3",remaining>0) ? audition=1;
-  ) : (ui_dim(); ui_text(412,230,"UNPATCHED",3,1););
-) : (
-  ui_caption(34,82,"EMPTY SLOT");
-  ui_button(65,154,202,40,"+ Add oscillator",1) ? (
-    ui_write(2,0,1); ui_write(3,0,1); ui_write(1,1,1);
+    ui_color();
+    ui_line(x,y,endx,y); ui_line(x,y+1,endx,y+1);
+    ui_line(endx-17,y-5,endx-10,y); ui_line(endx-17,y+5,endx-10,y);
+  ) : (ui_dim(); ui_line(x,y,x+12,y); ui_line(endx-12,y,endx,y););
+  gfx_circle(x*ui_s,y*ui_s,6*ui_s,linked,1);
+  gfx_circle(endx*ui_s,y*ui_s,6*ui_s,linked,1);
+  ui_hit(x-10,y-15,endx-x+20,30) && ui_click;
+);
+function pastry_row(top,id,mixid,title,label,def)
+local(linked,i,t,v,prev) (
+  ui_panel(16,top,300,198);
+  ui_caption(32,top+21,title);
+  ui_knob(mixid,524,top+98,label,"%.0f %%",0,100,1,def,0);
+  slider(id)>=0.5 ? (
+    ui_button(224,top+8,76,26,"Remove",0) ? ui_write(id,0,1);
+    ui_knob(id+2,78,top+94,"Tune","%.0f st",-24,24,1,0,0);
+    ui_dim(); ui_line(143,top+94,286,top+94);
+    ui_color(); i=0;
+    loop(144,
+      t=i/96;
+      v=top+94-32*pf_wave(1+slider(id+1),t-floor(t),1/96);
+      i ? ui_line(142+i,prev,143+i,v);
+      prev=v; i+=1;
+    );
+    ui_choice(id+1,0,0,30,top+155,68,"Sine"); ui_choice(id+1,1,0,98,top+155,68,"Tri");
+    ui_choice(id+1,2,0,166,top+155,68,"Saw"); ui_choice(id+1,3,0,234,top+155,68,"Pulse");
+    linked=slider(id)>=1.5;
+    pastry_wire(316,top+98,458,linked) ||
+      ui_button(331,top+42,112,30,linked ? "Disconnect" : "Connect",!linked)
+      ? ui_write(id,linked ? 1 : 2,1);
+  ) : (
+    ui_button(65,top+78,202,40,"+ Add oscillator",1) ? (
+      ui_write(id+1,0,1); ui_write(id+2,0,1); ui_write(id,1,1);
+    );
   );
 );
+strcpy(#ui_hint,slider1<0.5 && slider6<0.5 ? "Add an oscillator to get started." :
+  slider11<0.5 ? "Connect Mixer to Output." :
+  !pastry_live() ? "Connect an oscillator and raise its mixer level." :
+  "Play MIDI or tap Test A3. Click a cable to disconnect.");
+ui_begin(804,500,"PATISSERIE","MODULAR SYNTH",1,0.61,0.68,0.65,0.16,0.27,5);
+ui_panel(458,58,132,410); ui_caption(492,79,"MIXER");
+ui_dim(); ui_line(474,263,574,263);
+pastry_row(58,1,9,"OSCILLATOR   A","A",75);
+pastry_row(270,6,10,"OSCILLATOR   B","B",50);
+ui_panel(650,58,138,410); ui_caption(685,79,"OUTPUT");
+ui_knob(4,719,156,"Level","%.1f dB",-60,-9,0.1,-18,0);
+pastry_wire(590,263,650,slider11>=0.5) ? ui_write(11,slider11>=0.5 ? 0 : 1,1);
+ui_button(667,248,104,30,slider11>=0.5 ? "Disconnect" : "Connect",slider11<0.5)
+  ? ui_write(11,slider11>=0.5 ? 0 : 1,1);
+ui_dim(); ui_box(667,314,104,4);
+peak>=1 ? ui_warning() : ui_color();
+ui_box(667,314,104*max(0,min(1,1+pf_db(peak)/60)),4);
+pastry_live() ? (
+  ui_button(667,351,104,34,"Test A3",remaining>0) ? audition=1;
+) : (ui_dim(); ui_text(719,368,"NO INPUT",3,1););

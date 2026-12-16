@@ -17,7 +17,7 @@ for key in ('x','y','cap'):
 # Keep all test voice state on the drawing thread. No host MIDI or output.
 src,tail=src.split('@block')
 block,tail=tail.split('@sample')
-panel=tail.split('@gfx 740 344')[1]
+panel=tail.split('@gfx 804 500')[1]
 block=block.replace('pf_layer_block(4,10,100,85,slider4);','''layer_attack=pf_env_attack(4); layer_decay=pf_env_decay(10);
 layer_hold=1; layer_release=pf_env_release(85); layer_target=pf_gain(slider4);''')
 src+='''
@@ -32,23 +32,33 @@ function render(n) local(v,maximum) (
 );
 @sample
 spl0=spl1=0;
-@gfx 740 344
-qa_frame+=1; qa_cap=0; qa_scale=min(gfx_w/740,gfx_h/344);
+@gfx 804 500
+qa_frame+=1; qa_cap=0; qa_scale=min(gfx_w/804,gfx_h/500);
 '''
 steps=[
     (0,0,0,'pf_midi_event(144,69,127); check(!slider1 && !render(2048),"empty");'),
     (165,175,1,'check(slider1==1 && !render(2048),"add");'),
-    (195,263,1,'check(slider2==2,"wave");'),
-    (410,126,1,'check(slider1==2 && render(2048)>0.08,"link");'),
-    (412,173,1,'render(ceil(0.1*srate)); check(slider1==1 && !render(200),"unlink");'),
-    (508,174,1,'check(slider1==2 && render(2048)>0.08,"relink");'),
+    (195,228,1,'check(slider2==2,"wave");'),
+    (385,115,1,'check(slider1==2 && render(4096)>0.05,"link");'),
+    (380,156,1,'render(ceil(0.1*srate)); check(slider1==1 && !render(200),"unlink");'),
+    (458,156,1,'check(slider1==2 && render(4096)>0.05,"relink");'),
+    (165,368,1,'check(slider6==1 && slider1==2,"addB");'),
+    (125,441,1,'check(slider7==1 && slider2==2,"waveB");'),
+    (385,323,1,'check(slider6==2 && render(4096)>0.05,"mix");'),
+    (385,156,1,'check(slider1==1 && render(4096)>0.03,"soloB");'),
+    (620,263,1,'render(ceil(srate*0.1)); check(!slider11 && !render(512),"outOff");'),
+    (719,263,1,'check(slider11 && render(4096)>0.035,"outOn");'),
+    (0,0,0,'slider10=12;'),
+    (524,368,2,'check(slider10==50,"resetB");'),
+    (265,290,1,'render(ceil(srate*0.1)); check(!slider6 && !render(200),"removeB");'),
+    (385,156,1,'check(slider1==2 && render(4096)>0.05,"soloA");'),
     (265,82,1,'render(ceil(0.1*srate)); check(!slider1 && !render(200),"remove"); pf_midi_event(128,69,0);'),
     (165,175,1,'check(slider1==1 && !slider2 && !slider3,"reset"); render(ceil(0.25*srate));'),
-    (411,130,1,'check(slider1==2 && !render(2048),"quiet");'),
-    (410,230,1,'check(render(4096)>0.05,"test"); render(ceil(srate)); check(!render(64),"tail");'),
-    (410,128,1,'check(slider1==1,"button");'),
-    (694,328,1,'check(slider5,"light");'),
-    (410,128,1,'check(slider1==2,"restore");'),
+    (385,115,1,'check(slider1==2 && !render(2048),"quiet");'),
+    (719,368,1,'check(render(4096)>0.05,"test"); render(ceil(srate)); check(!render(64),"tail");'),
+    (385,115,1,'check(slider1==1,"button");'),
+    (760,484,1,'check(slider5,"light");'),
+    (385,115,1,'check(slider1==2,"restore");'),
 ]
 checks=[]
 for i,(x,y,cap,test) in enumerate(steps):
