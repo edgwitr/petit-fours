@@ -255,7 +255,14 @@ pastry=part([
     [(0,1.5,43,102),(3,1,50,75),(6,2,(59,62,69),85),(9,1.5,43,94),(12,1,55,72),(14,1,54,61)],
     [(0,2,40,102),(4,1,47,68),(6,2,(56,62,65),87),(10,1,47,79),(13,1,52,84),(15,0.6,44,70)]
 ],swing=27,roll=14)
-scores={'Patisserie':[pastry,beats([[0,6,9],[0,5,10],[0,6,9,14],[0,6,11]],27,'light')],
+marbling=part([
+    [(0,4,45,104),(5,1,52,62),(6,3,(60,64),91),(10,2,47,73),(13,2.5,52,113)],
+    [(0,3,41,100),(4,1,48,62),(6,4,(57,60,64),93),(11,1,52,68),(13,2,55,99)],
+    [(0,5,43,108),(6,2,50,71),(9,3,(59,62),87),(13,1,54,62),(14,1,55,91)],
+    [(0,3,40,105),(4,2,47,65),(7,4,(56,62,64),100),(12,1,52,67),(14,1.5,44,88)]
+],swing=19,roll=12)
+scores={'Marbling':[marbling,beats([[0,6,10],[0,5,11],[0,6,9],[0,7,10,14]],19,'light')],
+        'Patisserie':[pastry,beats([[0,6,9],[0,5,10],[0,6,9,14],[0,6,11]],27,'light')],
         'Soundcheck':[beats([[0,6,9,14],[0,3,8,10],[0,6,11,14],[0,7,9,11]],26,'break')],
         'CafeCreme':[cafe_keys,cafe_low,cafe_drums],'SugarRush':[rush_lead,rush_bass,rush_beat],'HoneyTwist':[honey_twist,reel_cream,honey_beat],'SugarDip' :[dip_key,dip_pad,dip_beat],'PralineSundae' :[sundae,sundae_beat],'Unfold':[unfold],'CandyRush':candy*2,'MintSorbet':sorbet,'MintGarden':mint,'Sprout':sprout,
         'Mousse':mousse,'Tide':tide,'SproutSprig':[sprig]*2,'CharlotteGarden':garden,

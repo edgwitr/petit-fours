@@ -31,23 +31,23 @@ model=pf_reserve(pastry_size());
 model[0]!=1 ? pastry_empty(model);
 snapshot=pf_reserve(pastry_size());
 candidate=pf_reserve(pastry_header());
-graph.store=pf_reserve(pf_patch_size(15,37));
-trial.store=pf_reserve(pf_patch_size(15,37));
+graph.store=pf_reserve(pf_patch_size(15,pastry_ports()));
+trial.store=pf_reserve(pf_patch_size(15,pastry_ports()));
 edits=pf_reserve(13);
-options=pf_reserve(32);
+options=pf_reserve(3*max(pastry_ports(),pastry_endpoints()));
 order=pf_reserve(13);
 coeff=pf_reserve(13*10);
-direct_gate=pf_reserve(14);
-signals=pf_reserve(15);
-vca_cv=pf_reserve(15);
-audio=pf_reserve(15);
+direct_gate=pf_reserve(pastry_endpoints());
+signals=pf_reserve(pastry_endpoints());
+vca_cv=pf_reserve(pastry_endpoints());
+audio=pf_reserve(pastry_endpoints());
 meters=pf_reserve(15);
 states=pf_reserve(36*(voices+1));
 preview=pf_reserve(stride);
 table_base=pf_reserve(pf_table_cells());
 pf_table_build(table_base);
 memset(snapshot,0,preview+stride-snapshot);
-preview[4]=0.75;
+preview[4]=0.75; preview[1]=57; midi_port=1;
 selected=model[2] ? model[2] : 13;
 adding=page=audition=remaining=peak=0;
 slew=pf_slew(0.005); gate_slew=pf_slew(0.001);
@@ -60,6 +60,9 @@ rebuild=1;
 function pastry_plan() local(i,j,r,s,c,k,dirty,reset,row) (
   dirty=rebuild || snapshot[1]!=model[1];
   snapshot[1]=model[1];
+  j=158; loop(pastry_header()-158,
+    dirty|=snapshot[j]!=model[j]; snapshot[j]=model[j]; j+=1;
+  );
   i=1;
   loop(12,
     r=pastry_row(model,i); s=pastry_row(snapshot,i); c=coeff+10*i;
@@ -77,6 +80,9 @@ function pastry_plan() local(i,j,r,s,c,k,dirty,reset,row) (
       reset ? c[2]=c[1];
       c[3]=c[0]==0 || c[0]*srate>=20;
       reset && k==8 ? c[7]=s[5]*0.01;
+    ) : k==13 ? (
+      c[2]=pastry_input(snapshot,i,3);
+      reset ? (c[4]=s[4]*0.01; c[5]=s[5]*0.01;);
     ) : k==7 ? (
       c[0]=pf_lowpass(min(0.45*srate,s[6]));
       reset ? c[1]=c[0];
@@ -113,7 +119,9 @@ function pastry_plan() local(i,j,r,s,c,k,dirty,reset,row) (
       i=order[j]; j+=1;
       i!=13 ? (
         s=pastry_row(snapshot,i);
-        direct_gate[i]=s[0]==9 ? direct_gate[s[1]] : pastry_generator(s[0]);
+        direct_gate[i]=s[0]==9 ? direct_gate[s[1]] :
+          s[0]==13 ? (!s[1] || direct_gate[s[1]]) && (!s[2] || direct_gate[s[2]]) :
+          pastry_generator(s[0]);
       );
     );
     rebuild=0;
@@ -126,6 +134,9 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,mixed,cv
   p[14]+=gate_slew*(gate-p[14]);
   p[14]<0.00001 ? p[14]=0 : p[14]>0.99999 ? p[14]=1;
   signals[14]=vca_cv[14]=p[14];
+  // Key position spans MIDI 0..127. Recover linear velocity from the voice gain.
+  signals[30]=p[1]/127; signals[46]=p[4]*p[4];
+  vca_cv[30]=signals[30]*p[14]; vca_cv[46]=signals[46]*p[14];
   alive=gate || p[14]; raw=mixed=j=0;
   loop(count,
     i=order[j]; j+=1;
@@ -139,6 +150,16 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,mixed,cv
           signals[i]=pf_table_tick(b,table_base,dt,c[8]);
         ) : signals[i]=pf_osc_tick(b,r[5]+1,dt);
         audio[i]=c[3] ? signals[i]*c[4] : 0;
+      ) : k==13 ? (
+        c[8]=max(0,min(1,c[4]+c[5]*signals[c[2]]));
+        // Keep an ungated pair raw for downstream Salt. When only one branch
+        // has a release, gate the other branch before mixing.
+        v=audio[r[1]]; cv=audio[r[2]];
+        !direct_gate[i] ? (
+          direct_gate[r[1]] ? v*=p[14];
+          direct_gate[r[2]] ? cv*=p[14];
+        );
+        signals[i]=audio[i]=pf_fade(v,cv,c[8]);
       ) : k==7 ? (
         signals[i]=pf_noise_tick(b,r[5],c[1]);
         audio[i]=signals[i]*c[4];
@@ -192,6 +213,7 @@ function pastry_tick() local(y,p,row,i,j,r,c) (
     i!=13 ? (
       c=coeff+10*i; r=pastry_row(snapshot,i);
       c[4]+=slew*(r[4]*0.01-c[4]);
+      r[0]==13 ? c[5]+=slew*(r[5]*0.01-c[5]) :
       pastry_has_pattern(r[0]) ? (
         // Shared phase advances once per sample even between notes.
         r[5] ? (c[8]=c[1]; c[7]=pf_pattern(pastry_pattern(snapshot,i),c[1]););
@@ -247,6 +269,14 @@ function object_name(id,str) local(k) (
   sprintf(str,"%s %c",module_name(k),64+id);
   str;
 );
+function source_name(src,str) local(owner,k) (
+  owner=pastry_owner(src); k=pastry_kind(model,owner);
+  object_name(owner,str);
+  pastry_outputs(k)>1 ? (
+    strcat(str," "); strcat(str,pastry_output_name(k,pastry_outlet(src)));
+  );
+  str;
+);
 function object_label(id,str) local(k) (
   object_name(id,str); k=pastry_kind(model,id);
   strcat(str,module_role(k));
@@ -291,6 +321,7 @@ function object_list() local(n,i,id,pos,j) (
     );
     ui_button(30,334,194,32,"Bowl / Mixer",selected==13) ? selected=13;
     ui_button(30,371,194,32,"Plate / Output",selected==15) ? selected=15;
+    ui_button(30,408,194,23,"MIDI / Keyboard",selected==14) ? selected=14;
   );
   pos>=0 && !adding ? (
     ui_button(30,433,46,34,"Up",0) ? (pastry_move(pos,-1); page=floor(max(0,pos-1)/6););
@@ -304,7 +335,8 @@ function route_item(dst,p,src,label,active) (
     choices ? strcat(#routes,"|");
     active ? strcat(#routes,"!");
     strcat(#routes,label);
-    options[choices]=dst*256+p*16+src; choices+=1;
+    options[3*choices]=dst; options[3*choices+1]=p;
+    options[3*choices+2]=src; choices+=1;
   );
 );
 function route_pick() local(choice,key) (
@@ -312,29 +344,33 @@ function route_pick() local(choice,key) (
   choices==0 ? strcpy(#routes,"#No compatible destination");
   choice=gfx_showmenu(#routes);
   choice>0 && choice<=choices ? (
-    key=options[choice-1];
-    pastry_try(floor(key/256),floor(key/16)%16,key%16,1);
+    key=options+3*(choice-1);
+    pastry_try(key[0],key[1],key[2],1);
   );
   ui_click=0;
 );
-function input_menu(dst,p,src) local(i,k) (
+function input_menu(dst,p,src) local(i,k,j,out,mask) (
   choices=0; strcpy(#routes,"");
   route_item(dst,p,0,"Off",!src);
+  mask=pastry_accept(pastry_kind(model,dst),p);
   i=1; loop(14,
     k=pastry_kind(model,i);
-    pastry_cap(k)&pastry_accept(pastry_kind(model,dst),p) ?
-      route_item(dst,p,i,object_name(i,#dest),i==src);
+    j=1; loop(pastry_outputs(k),
+      out=pastry_endpoint(i,j);
+      pastry_output_mask(k,j)&mask ?
+        route_item(dst,p,out,source_name(out,#dest),out==src);
+      j+=1;
+    );
     i+=1;
   );
   route_pick();
 );
-function input_port(dst,p,y) local(src,r) (
-  r=pastry_row(model,dst);
-  src=dst==15 ? model[1] : r[p];
+function input_port(dst,p,y) local(src) (
+  src=pastry_input(model,dst,p);
   ui_ink(); ui_text(700,y,pastry_input_name(pastry_kind(model,dst),p),1,0);
-  ui_button(792,y-16,150,32,object_name(src,#port),src!=0) ? input_menu(dst,p,src);
+  ui_button(792,y-16,150,32,source_name(src,#port),src!=0) ? input_menu(dst,p,src);
 );
-function outputs(id) local(i,p,k,r,n,linked,src,mask,show) (
+function outputs(id) local(i,p,k,r,n,linked,src,mask,show,out) (
   r=pastry_row(model,id);
   id<=12 && (pastry_cap(r[0])&1) ? (
     ui_ink(); ui_text(700,330,"Bowl",1,0);
@@ -345,21 +381,22 @@ function outputs(id) local(i,p,k,r,n,linked,src,mask,show) (
   );
   show=ui_button(700,370,242,34,"Route to...",0);
   choices=n=0; strcpy(#routes,""); strcpy(#links,"");
-  mask=pastry_cap(pastry_kind(model,id));
+  out=pastry_endpoint(id,id==14 ? midi_port : 1);
+  mask=pastry_mask(model,out);
   i=1; loop(15,
     k=pastry_kind(model,i);
     p=1; loop(pastry_inputs(k),
       i!=id && (mask & pastry_accept(k,p)) ? (
-        src=i==15 ? model[1] : (pastry_row(model,i))[p];
-        linked=src==id;
+        src=pastry_input(model,i,p);
+        linked=src==out;
         object_name(i,#dest);
         strcat(#dest," "); strcat(#dest,pastry_input_name(k,p));
         linked ? (
           !n ? strcpy(#links,#dest); n+=1;
         ) : src ? (
-          strcat(#dest,"  (replace "); strcat(#dest,object_name(src,#old)); strcat(#dest,")");
+          strcat(#dest,"  (replace "); strcat(#dest,source_name(src,#old)); strcat(#dest,")");
         );
-        show ? route_item(i,p,linked ? 0 : id,#dest,linked);
+        show ? route_item(i,p,linked ? 0 : out,#dest,linked);
       );
       p+=1;
     );
@@ -372,6 +409,29 @@ function outputs(id) local(i,p,k,r,n,linked,src,mask,show) (
 function option(r,cell,value,x,y,w) local(ptr,label) (
   ptr=r+cell; label=pastry_choice(r[0],cell,value);
   ui_button(x,y,w-2,30,label,ptr[0]==value) ? (ptr[0]=value; sliderchange(-1););
+);
+function fold_view(id,r) local(x) (
+  x=voice_active ? (coeff+10*id)[8] : r[4]*0.01;
+  ui_dim(); ui_line(302,193,616,267); ui_line(302,267,616,193);
+  ui_ink(); ui_text(290,193,"A",1,1); ui_text(628,193,"B",1,1);
+  ui_color(); ui_box(300+314*x,183,4,94);
+  sprintf(#blend,"A %.1f %%     B %.1f %%",100-100*x,100*x);
+  ui_text(459,299,#blend,1,1);
+  pastry_knob(r[0],r,4,367,393);
+  pastry_knob(r[0],r,5,538,393);
+);
+function keyboard_view() local(j,out) (
+  ui_caption(278,164,"SELECT AN OUTPUT");
+  j=1; loop(pastry_outputs(5),
+    out=pastry_endpoint(14,j);
+    ui_button(278,191+60*(j-1),120,36,pastry_output_name(5,j),midi_port==j) ? midi_port=j;
+    meter(418,207+60*(j-1),218,voice_active ? signals[out] : 0);
+    j+=1;
+  );
+  ui_dim(); ui_text(278,391,"Pitch follows key number (0 to 127).",1,0);
+  ui_text(278,419,"Velocity follows the force of each note.",1,0);
+  ui_text(700,165,"From REAPER MIDI",1,0);
+  ui_ink(); ui_text(700,330,source_name(pastry_endpoint(14,midi_port),#midi),1,0);
 );
 function pattern_view(id,r) local(q,c,ph) (
   q=pastry_pattern(model,id); c=coeff+10*id;
@@ -531,6 +591,8 @@ ui_caption(274,83,"PARAMETERS"); ui_ink(); ui_text(274,121,object_label(selected
 ui_caption(700,83,"I/O"); ui_caption(700,122,"INPUTS"); ui_caption(700,286,"OUTPUTS");
 view_kind=pastry_kind(model,selected);
 view_row=pastry_row(model,selected);
+selected==14 ? keyboard_view() :
+view_kind==13 ? fold_view(selected,view_row) :
 pastry_has_pattern(view_kind) ? pattern_view(selected,view_row) :
 view_kind==10 ? ratio_view(selected,view_row) :
 view_kind==9 ? sift_view(selected,view_row) :

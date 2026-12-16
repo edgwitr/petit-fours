@@ -30,10 +30,15 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全7
 
 新規挿入時は Bowl と Plate が直結している。中央の **+ Sugar / OSC** を押し、右の Bowl で **Connect**、下の **Test A3** で最初の音を鳴らそう。Tune が 0 st なら 220 Hz。MIDI では 8 音まで弾ける。
 
-- **Objects** の + Add で Sugar（発振器）、Yeast（ADSR）、Salt（VCA）、Flour（ノイズ）、Cinnamon（ウェーブテーブル）、Sift（フィルター）、Ratio（変調演算）、Wafer（ステップ）、Icing（描画 LFO）を合計 12 個まで自由に組み合わせる。7 個目から下のボタンでページを切り替える。文字 A〜L は部品の ID。Up / Down で並べ替えても音と配線は変わらない。
+- **Objects** の + Add で Sugar（発振器）、Yeast（ADSR）、Salt（VCA）、Flour（ノイズ）、Cinnamon（ウェーブテーブル）、Sift（フィルター）、Ratio（変調演算）、Wafer（ステップ）、Icing（描画 LFO）、Fold（クロスフェード）を合計 12 個まで自由に組み合わせる。7 個目から下のボタンでページを切り替える。文字 A〜L は部品の ID。Up / Down で並べ替えても音と配線は変わらない。
 - **Parameters** は選択した部品の設定。ノブは Shift で微調整、ダブルクリックまたは右クリックで初期値に戻す。
 - **I/O** の入力名を押すと接続元を選べる。Off で切断する。送り手の **Route to...** からも複数の宛先に接続できる。チェック付きの項目を選び直すと切断、replace はその端子の接続元を置換する。循環する候補は表示されない。
-- **Bowl** で各部品の送信を切り替える。部品側の Connect / Disconnect も同じ操作。Plate の Audio には Bowl、Sugar、Flour、Cinnamon、Salt、Sift のいずれかを選べる。Remove で部品を削除すると、その部品に関わる接続だけが消える。
+- **Bowl** で各部品の送信を切り替える。部品側の Connect / Disconnect も同じ操作。Plate の Audio には Bowl、Sugar、Flour、Cinnamon、Salt、Sift、Fold のいずれかを選べる。Remove で部品を削除すると、その部品に関わる接続だけが消える。
+- **MIDI / Keyboard** は 12 枠の外にある。Gate、Pitch、Velocity を選んで **Route to...** から配線する。Pitch は鍵盤の位置、Velocity は打鍵の強さを各音ごとに 0〜1 で送る。発振器の Note モードは配線なしでも鍵盤の音程を追う。
+
+### 2 つの音をステップで混ぜる
+
+[Marbling.RPP](Examples/Marbling.RPP) を再生し、Fold A の縦線を見てみよう。Wafer D の 8 ステップで Cinnamon B と Flour C の比率が変わる。Depth を 0% にすると比率が止まり、Blend を左右に回すと両端の音を確認できる。MIDI の Pitch は Sift E のカットオフ、Velocity は Cinnamon B の Position、Gate は Yeast F につながっている。
 
 ### ひとつの音を ADSR で鳴らす
 

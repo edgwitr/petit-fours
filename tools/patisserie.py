@@ -25,9 +25,10 @@ class Choice:
 class Module:
     name: str
     role: str
-    output: int  # One source per node in patch v1, possibly both audio and CV.
+    output: int  # Primary output, also the default Bowl send.
     inputs: tuple
     params: dict  # Saved cell ID -> dial or choice.
+    extra_outputs: tuple = ()
 
 
 # Read compatible dials from the same slider declarations as Assort.
@@ -88,11 +89,16 @@ modules = {
     }),
     11: pattern('Wafer', 'Step', 1),
     12: pattern('Icing', 'Draw LFO', 0),
+    13: Module('Fold', 'Crossfade', AUDIO, (
+        Port('Audio A', AUDIO), Port('Audio B', AUDIO), Port('Blend', CV)), {
+        4: replace(read_dials('Fold')[1], unit='%'),
+        5: Dial('Depth', 50, -100, 100, 0.1, '%'),
+    }),
 }
-# Bowl sends use the dedicated send bit, not the two patch input cells.
+# Bowl sends use the dedicated send bit, outside the ordinary input ports.
 fixed = {
     4: Module('Bowl', 'Mixer', AUDIO, (), {}),
-    5: Module('MIDI Gate', '', GATE, (), {}),
+    5: Module('MIDI', 'Keyboard', GATE, (), {}, (Port('Pitch', CV), Port('Velocity', CV))),
     6: Module('Plate', 'Output', 0, (audio,), {}),
 }
 nodes = {**fixed, **modules}
@@ -127,7 +133,14 @@ def render():
     lookup('pastry_module(k)', [(f'k=={k}', 1) for k in modules])
     lookup('module_name(k)', [(f'k=={k}', f'"{m.name}"') for k,m in nodes.items()], '""')
     lookup('module_role(k)', [(f'k=={k}', f'" / {m.role}"') for k,m in nodes.items() if m.role], '""')
-    lookup('pastry_cap(k)', [(f'k=={k}', m.output) for k,m in nodes.items()])
+    lines.append(f'function pastry_max_inputs() ({max(len(m.inputs) for m in nodes.values())};);')
+    lines.append(f'function pastry_max_outputs() ({1+max(len(m.extra_outputs) for m in nodes.values())};);')
+    outputs = [(f'k=={k} && p=={i}',port) for k,m in nodes.items() if m.output
+               for i,port in enumerate((Port('Gate' if m.output==GATE else 'Out',m.output),*m.extra_outputs),1)]
+    lookup('pastry_outputs(k)', [(f'k=={k}', 1+len(m.extra_outputs)) for k,m in nodes.items() if m.output])
+    lookup('pastry_output_mask(k,p)', [(test,port.mask) for test,port in outputs])
+    lookup('pastry_output_name(k,p)', [(test,f'"{port.name}"') for test,port in outputs], '""')
+    lines.append('function pastry_cap(k) (pastry_output_mask(k,1););')
     lookup('pastry_inputs(k)', [(f'k=={k}', len(m.inputs)) for k,m in nodes.items() if m.inputs])
     ports = [(f'k=={k} && p=={i}', port) for k,m in nodes.items()
              for i,port in enumerate(m.inputs, 1)]
@@ -136,8 +149,9 @@ def render():
 
     defaults, checks, knobs, labels = [], [], [], []
     for k,m in modules.items():
-        assert len(m.inputs)<=2 and all(4<=i<=11 for i in m.params), m
+        assert all(4<=i<=11 for i in m.params), m
         init = {i:p.source for i,p in enumerate(m.inputs,1) if p.source}
+        assert all(i<=2 for i in init), "Only the first two inputs have automatic connections"
         # Preserve the unused level cell of control-only records in v1.
         init[4] = 75
         tests = []

@@ -234,13 +234,13 @@ Meringue の K 特性と 4 倍補間は [ITU-R BS.1770-5](https://www.itu.int/re
 
 ## Patisserie
 
-[tools/patisserie.py](../tools/patisserie.py) に部品を登録する。辞書のキーは保存用の種類 ID、入力は 1 から始まる端子番号、パラメータのキーは保存レコード内の位置。登録順は追加メニューにだけ使う。既存の ID と端子の順番は保存データの一部。現行形式は入力 2 個まで、出力は 1 個で複数の信号種別を兼ねられる。
+[tools/patisserie.py](../tools/patisserie.py) に部品を登録する。辞書のキーは保存用の種類 ID、入力は 1 から始まる端子番号、パラメータのキーは保存レコード内の位置。登録順は追加メニューにだけ使う。既存の ID と端子の順番は保存データの一部。端子数と信号種別は部品ごとに定義する。Fold は音声 2 入力と Blend 変調を受け、pf_fade で混ぜる。
 
 単体版と同じノブは tools/rack.py の read_dials で取得する。例として Sift の共振は単体版と Patisserie が 15%、Charlotte は 18%。Sugar の Rate は単体版が 1 Hz、Patisserie は 5 Hz。部品固有の描画と DSP は patisserie.jsfx に残す。
 
 定義を変更したらリポジトリ直下で `python3 tools/patisserie.py` を実行し、生成された patisserie-catalog.jsfx-inc もコミットする。`python3 tests/package.py` が生成漏れを検査する。REAPER での使用時には Python は不要。
 
-[patisserie-patch.jsfx-inc](patisserie-patch.jsfx-inc) がオブジェクトの追加・削除、接続候補と保存形式を管理する。ID 1〜12 は共通枠、13 は Bowl、14 は MIDI Gate、15 は Plate。0 は未接続。表示順と実行順は別に管理する。
+[patisserie-patch.jsfx-inc](patisserie-patch.jsfx-inc) がオブジェクトの追加・削除、接続候補と保存形式を管理する。ID 1〜12 は共通枠、13 は Bowl、14 は MIDI Keyboard、15 は Plate。0 は未接続。表示順と実行順は別に管理する。送信元は ID + 16 × (出力番号 − 1) で表す。MIDI の Gate は 14、Pitch は 30、Velocity は 46。接続の可否は端子ごとに判定し、循環は部品 ID で検査する。
 
 Flour は pf_noise_tick のフィルター状態 2 セル、Cinnamon は pf_table_tick の位相 1 セルをボイスと ID ごとに持つ。波形テーブルはインスタンス内で共有する。変調には Level 適用前の値を使う。
 
@@ -250,9 +250,9 @@ Ratio はセル 5 に pf_math の演算番号、6 と 7 に符号付きの入力
 
 単体版、Charlotte、Patisserie は pattern.jsfx-inc の読み出しと pattern-panel.jsfx-inc の描画・編集を共有する。レコードは種類（2 または 3）、予約 2 セル、長さ、符号付き 64 点。単体版は pattern-source.jsfx-inc で保存とプリセットを扱い、Out を 0〜100% に変換する。Patisserie の Song は全ボイス共通で 1 サンプルにつき 1 回だけ進み、Note は発音 ID ごとにリセットする。Charlotte の Step は 1 ステップ単位で速度を指定する。
 
-基本パッチは pf_midi_end() から 158 セル。先頭は版番号、Plate の入力元、表示順 12 件。続く 12 件のレコードは各 12 セルで、種類、入力元 2 件、Bowl 送信、Level、種類別設定 7 件を持つ。@serialize では数値範囲と ID の一意性を検査する。Wafer と Icing のみ、使用中の部品の ID 順に 68 セルずつ追記する。ボイス状態は保存しない。旧スライダーの移行は行わない。
+基本パッチは pf_midi_end() から 158 セル。先頭は版番号、Plate の入力元、表示順 12 件。続く 12 件のレコードは各 12 セルで、種類、入力元 2 件、Bowl 送信、Level、種類別設定 7 件を持つ。@serialize では数値範囲と ID の一意性を検査する。第 3 入力以降を部品 ID 順に追記する（Fold 1 台につき 1 セル）。続いて Wafer と Icing は使用中の部品の ID 順に 68 セルずつ追記する。ボイス状態は保存しない。旧スライダーの移行は行わない。
 
-リポジトリ直下で `python3 tests/patisserie_gui.py` を実行し、表示された一時 RPP を REAPER で開く。GUI の入力とメニュー選択を模擬して DSP を検査する。正常なら QA 159/159。タブを閉じて `python3 tests/patisserie_gui.py --clean` でテスト用 JSFX を削除する。`python3 tests/patisserie.py --demo` はデモのパッチだけを更新する。
+リポジトリ直下で `python3 tests/patisserie_gui.py` を実行し、表示された一時 RPP を REAPER で開く。GUI の入力とメニュー選択を模擬して DSP を検査する。正常なら QA 183/183。タブを閉じて `python3 tests/patisserie_gui.py --clean` でテスト用 JSFX を削除する。`python3 tests/patisserie.py --demo` はPatisserie のパッチを更新し、Marbling を生成する。
 
 ### 配線表と実行順
 

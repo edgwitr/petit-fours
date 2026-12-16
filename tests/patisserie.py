@@ -30,3 +30,26 @@ if '--demo' in sys.argv:
 else:
     assert project[start:end]==block
 print('Patisserie dual path and eleven module records OK')
+
+# Fold A receives Cinnamon B and Flour C. Wafer D controls Blend.
+# MIDI Pitch -> Sift E, Velocity -> Cinnamon position, Gate -> Yeast F.
+import scores
+rows=[
+    [13,2,3,0,38,35,0,0,0,0,0,0],
+    [8,0,46,0,76,8,0,0,5,1,0.5,85],
+    [7,0,0,0,18,2,2400,0,0,0,0,0],
+    [11,0,0,0,75,1,2,0,0,0,0,0],
+    [9,1,30,0,100,0,650,38,3,0,0,0],
+    [2,14,0,0,75,3,180,55,180,0,0,0],
+    [3,5,6,1,100,0,0,0,0,0,0,0],
+]
+payload=[1,13,*range(1,8),*[0]*5]+sum(rows,[])+[0]*60
+payload += [4] + [2,0,0,8,-1,0.7,-0.6,1,-0.8,0.2,1,-0.5]+[0]*56
+encoded=base64.b64encode(struct.pack('<227f',*payload)).decode()
+block='        -16 0\n      >\n      <JS_SER\n'+''.join('        '+s+'\n' for s in textwrap.wrap(encoded,128))+'      >\n'
+demo=scores.arrange('Marbling',project[:start]+block+project[end:])
+out=path.with_name('Marbling.RPP')
+if '--demo' in sys.argv:
+    out.write_text(demo)
+assert out.read_text()==demo
+print('Marbling keyboard outputs and three-input Fold OK')

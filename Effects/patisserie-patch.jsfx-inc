@@ -1,4 +1,4 @@
-// Persistent model. IDs 1..12 are stable across edits. 13 Bowl, 14 Gate,
+// Persistent model. IDs 1..12 are stable across edits. 13 Bowl, 14 MIDI,
 // 15 Plate. Header: version, output source, display IDs[12]. Each record:
 // kind, input 1, input 2, send, level, shape/A, tune/D, clock/S, Hz/R,
 // beats, pitch depth, envelope depth. Unused display entries are zero.
@@ -9,7 +9,15 @@
 // Flour: shape, tone in cells 5..6. Cinnamon: position in cell 5,
 // pitch and position depths in cells 10..11. Cells 6..9 match Sugar.
 @init
-function pastry_header() (158;);
+// Endpoint = stable node + 16 * (output number - 1). Output 1 keeps its node ID.
+// Extra inputs are stored separately so existing records and parameter IDs stay stable.
+function pastry_endpoint(id,p) (id+16*(p-1););
+function pastry_owner(src) (src%16;);
+function pastry_outlet(src) (1+floor(src/16););
+function pastry_endpoints() (16*pastry_max_outputs(););
+function pastry_ports() (12*pastry_max_inputs()+13;);
+function pastry_header() (158+12*(pastry_max_inputs()-2););
+function pastry_extra(base,id) (base+158+(id-1)*(pastry_max_inputs()-2););
 function pastry_size() (pastry_header()+12*68;);
 function pastry_pattern(base,id) (base+pastry_header()+68*(id-1););
 function pastry_has_pattern(k) (k==11 || k==12;);
@@ -20,10 +28,17 @@ function pastry_empty(base) (
 function pastry_kind(base,id) (
   id>=1 && id<=12 ? (pastry_row(base,id))[0] : id==13 ? 4 : id==14 ? 5 : id==15 ? 6 : 0;
 );
+function pastry_mask(base,src) (
+  src>0 && src<pastry_endpoints() && src==floor(src) ?
+    pastry_output_mask(pastry_kind(base,pastry_owner(src)),pastry_outlet(src)) : 0;
+);
+function pastry_input(base,id,p) (
+  id==15 ? base[1] : p<=2 ? (pastry_row(base,id))[p] : (pastry_extra(base,id))[p-3];
+);
 function pastry_tonal(k) (k==1 || k==8;);
 function pastry_generator(k) (pastry_tonal(k) || k==7;);
 function pastry_valid(base) local(i,r,k,id,seen,used,ok,p,v) (
-  ok=base[0]==1 && base[1]>=0 && base[1]<=13 && floor(base[1])==base[1];
+  ok=base[0]==1 && base[1]>=0 && base[1]<pastry_endpoints() && floor(base[1])==base[1];
   i=1; seen=used=0;
   loop(12,
     id=base[i+1];
@@ -36,24 +51,29 @@ function pastry_valid(base) local(i,r,k,id,seen,used,ok,p,v) (
       used|=1<<i;
       ok &= pastry_params_valid(k,r) && r[4]>=0 && r[4]<=100;
       ok &= r[3]==0 || (r[3]==1 && (pastry_cap(k)&1));
-      p=1; loop(2,
-        v=r[p];
-        ok &= v==0 || (v==floor(v) && v>=1 && v<=14 && v!=i &&
-          (pastry_cap(pastry_kind(base,v)) & pastry_accept(k,p)));
+      p=1; loop(pastry_max_inputs(),
+        v=pastry_input(base,i,p);
+        ok &= v==0 || (pastry_owner(v)!=i &&
+          (pastry_mask(base,v) & pastry_accept(k,p)));
         p+=1;
       );
       pastry_has_pattern(k) ? ok &= pf_pattern_valid(pastry_pattern(base,i),k-9);
     ) : (r[1] || r[2] || r[3]) ? ok=0;
     i+=1;
   );
-  ok && used==seen && (!base[1] || (pastry_cap(pastry_kind(base,base[1])) & pastry_accept(6,1)));
+  ok && used==seen && (!base[1] || (pastry_mask(base,base[1]) & pastry_accept(6,1)));
 );
 // Append only live patterns in stable ID order. Routing probes need the header only.
-function pastry_file(base) local(i,k,ok,writing) (
+function pastry_file(base) local(i,k,ok,writing,extra) (
   writing=file_avail(0)<0;
-  ok=file_mem(0,base,pastry_header())==pastry_header();
+  !writing ? memset(base+158,0,pastry_header()-158);
+  ok=file_mem(0,base,158)==158;
   i=1; loop(12,
     k=pastry_kind(base,i);
+    extra=pastry_inputs(k)-2;
+    (writing || ok) && extra>0 ? (
+      file_mem(0,pastry_extra(base,i),extra)!=extra ? ok=0;
+    );
     (writing || ok) && pastry_has_pattern(k) ? (
       file_mem(0,pastry_pattern(base,i),68)!=68 ? ok=0;
     );
@@ -62,31 +82,35 @@ function pastry_file(base) local(i,k,ok,writing) (
   !writing && (!ok || !pastry_valid(base)) ? pastry_empty(base);
 );
 // Shared compiler for the audio snapshot and the GUI's candidate graph.
-// 24 input ports, 12 mixer sends, 1 output. No DSP or GUI state in the model.
-function pastry_compile(base) local(i,k,r,p,ok) (
-  this.pf_patch_init(this.store,15,37);
+// Validate output types at the endpoint, then sort dependencies by owner node.
+function pastry_compile(base) local(i,k,r,p,ok,slot,src) (
+  this.pf_patch_init(this.store,15,pastry_ports());
   i=1; loop(15,
     this.pf_patch_node(i,pastry_cap(pastry_kind(base,i))); i+=1;
   );
-  i=1; ok=1; loop(12,
+  i=1; ok=1; slot=0;
+  loop(12,
     r=pastry_row(base,i); k=r[0];
-    p=1; loop(2,
-      this.pf_patch_port(2*i-2+p,i,pastry_accept(k,p));
-      r[p] ? ok*=this.pf_patch_link(r[p],2*i-2+p);
+    p=1; loop(pastry_max_inputs(),
+      slot+=1; this.pf_patch_port(slot,i,pastry_accept(k,p));
+      src=pastry_input(base,i,p);
+      src ? ok*=this.pf_patch_link_from(pastry_owner(src),pastry_mask(base,src),slot);
       p+=1;
     );
-    this.pf_patch_port(24+i,13,1);
-    r[3] ? ok*=this.pf_patch_link(i,24+i);
+    slot+=1; this.pf_patch_port(slot,13,1);
+    r[3] ? ok*=this.pf_patch_link(i,slot);
     i+=1;
   );
-  this.pf_patch_port(37,15,pastry_accept(6,1));
-  base[1] ? ok*=this.pf_patch_link(base[1],37);
+  slot+=1; this.pf_patch_port(slot,15,pastry_accept(6,1));
+  src=base[1];
+  src ? ok*=this.pf_patch_link_from(pastry_owner(src),pastry_mask(base,src),slot);
   ok && this.pf_patch_compile();
 );
 function pastry_wire(base,dst,p,src) local(r) (
   dst==15 ? base[1]=src :
   dst==13 ? (r=pastry_row(base,p); r[3]=src!=0;) :
-  (r=pastry_row(base,dst); r[p]=src;);
+  p<=2 ? (r=pastry_row(base,dst); r[p]=src;) :
+    (r=pastry_extra(base,dst); r[p-3]=src;);
 );
 function pastry_try(dst,p,src,apply) local(ok) (
   // Reject nonexistent ports before indexing the packed patch record.
@@ -109,6 +133,7 @@ function pastry_add(k) local(i,n,r) (
     i=1; while(i<=12 && pastry_kind(model,i)) (i+=1;);
     i<=12 ? (
       r=pastry_row(model,i); memset(r,0,12);
+      memset(pastry_extra(model,i),0,pastry_max_inputs()-2);
       pastry_defaults(k,r);
       pastry_has_pattern(k) ? pf_pattern_init(pastry_pattern(model,i),k-9,1);
       r[0]=k; model[2+n]=i;
@@ -117,15 +142,17 @@ function pastry_add(k) local(i,n,r) (
     ) : 0;
   ) : 0;
 );
-function pastry_remove(pos) local(i,r,id) (
+function pastry_remove(pos) local(i,p,id) (
   id=model[2+pos];
   id ? (
     memset(pastry_row(model,id),0,12);
-    model[1]==id ? model[1]=0;
+    memset(pastry_extra(model,id),0,pastry_max_inputs()-2);
+    pastry_owner(model[1])==id ? model[1]=0;
     i=1; loop(12,
-      r=pastry_row(model,i);
-      r[1]==id ? r[1]=0;
-      r[2]==id ? r[2]=0;
+      p=1; loop(pastry_inputs(pastry_kind(model,i)),
+        pastry_owner(pastry_input(model,i,p))==id ? pastry_wire(model,i,p,0);
+        p+=1;
+      );
       i+=1;
     );
     i=pos; loop(11-pos,model[2+i]=model[3+i]; i+=1;);

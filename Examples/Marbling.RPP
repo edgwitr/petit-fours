@@ -1,0 +1,239 @@
+<REAPER_PROJECT 0.1 "7.35" 0
+  TEMPO 100 4 4
+  <TRACK
+    NAME "Patisserie"
+    VOLPAN 0.85 0 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 1
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS "petit-fours/patisserie.jsfx" ""
+        -16 0
+      >
+      <JS_SER
+        AACAPwAAUEEAAIA/AAAAQAAAQEAAAIBAAACgQAAAwEAAAOBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFBBAAAAQAAAQEAAAAAAAAAYQgAADEIAAAAAAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAAABBAAAAAAAAOEIAAAAAAACYQgAAAEEAAAAAAAAAAAAAoEAAAIA/AAAAPwAAqkIAAOBAAAAAAAAAAAAAAAAAAACQQQAAAEAAABZFAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAADBBAAAAAAAAAAAAAAAAAACWQgAAgD8AAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBAACAPwAA8EEAAAAAAADIQgAAAAAAgCJEAAAYQgAAQEAAAAAA
+        AAAAAAAAAAAAAABAAABgQQAAAAAAAAAAAACWQgAAQEAAADRDAABcQgAANEMAAAAAAAAAAAAAAAAAAEBAAACgQAAAwEAAAIA/AADIQgAAAAAAAAAAAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIBAAAAAQAAAAAAAAAAAAAAAQQAAgL8zMzM/mpkZvwAAgD/NzEy/
+        zcxMPgAAgD8AAAC/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+        AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      >
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 0
+      LENGTH 9.6
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 2d 68
+        E 960 80 2d 00
+        E 259 90 34 3e
+        E 221 90 3c 5b
+        E 12 90 40 5b
+        E 7 80 34 00
+        E 701 80 3c 00
+        E 0 80 40 00
+        E 240 90 2f 49
+        E 480 80 2f 00
+        E 259 90 34 71
+        E 600 80 34 00
+        E 101 90 29 64
+        E 720 80 29 00
+        E 240 90 30 3e
+        E 240 80 30 00
+        E 240 90 39 5d
+        E 12 90 3c 59
+        E 12 90 40 5d
+        E 936 80 39 00
+        E 0 80 3c 00
+        E 0 80 40 00
+        E 259 90 34 44
+        E 240 80 34 00
+        E 240 90 37 63
+        E 480 80 37 00
+        E 221 90 2b 6c
+        E 1200 80 2b 00
+        E 240 90 32 47
+        E 480 80 32 00
+        E 259 90 3b 57
+        E 12 90 3e 57
+        E 708 80 3b 00
+        E 0 80 3e 00
+        E 240 90 36 3e
+        E 221 90 37 5b
+        E 19 80 36 00
+        E 221 80 37 00
+        E 240 90 28 69
+        E 720 80 28 00
+        E 240 90 2f 41
+        E 480 80 2f 00
+        E 259 90 38 64
+        E 12 90 3e 60
+        E 12 90 40 64
+        E 936 80 38 00
+        E 0 80 3e 00
+        E 0 80 40 00
+        E 221 90 34 43
+        E 240 80 34 00
+        E 240 90 2c 58
+        E 360 80 2c 00
+        E 120 b0 7b 00
+      >
+    >
+  >
+  <TRACK
+    NAME "Biscuit"
+    VOLPAN 0.48 0 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 0
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS "petit-fours/biscuit.jsfx" ""
+        93 79 57 50 49 77 71 57 46 47 0 0 -9 0 0 0
+      >
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 0
+      LENGTH 9.6
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 24 70
+        E 0 90 2a 32
+        E 84 80 2a 00
+        E 12 80 24 00
+        E 384 90 2a 4c
+        E 84 80 2a 00
+        E 396 90 26 68
+        E 0 90 2a 32
+        E 84 80 2a 00
+        E 24 80 26 00
+        E 372 90 24 60
+        E 0 90 2a 4c
+        E 84 80 2a 00
+        E 12 80 24 00
+        E 384 90 2a 32
+        E 84 80 2a 00
+        E 396 90 24 60
+        E 0 90 2a 4c
+        E 84 80 2a 00
+        E 12 80 24 00
+        E 384 90 26 6e
+        E 0 90 2a 32
+        E 84 80 2a 00
+        E 24 80 26 00
+        E 372 90 2e 4c
+        E 84 80 2e 00
+        E 396 90 24 70
+        E 0 90 2a 32
+        E 84 80 2a 00
+        E 12 80 24 00
+        E 384 90 2a 4c
+        E 84 80 2a 00
+        E 175 90 2a 2b
+        E 72 80 2a 00
+        E 149 90 26 68
+        E 0 90 2a 32
+        E 84 80 2a 00
+        E 24 80 26 00
+        E 151 90 24 53
+        E 96 80 24 00
+        E 125 90 2e 4c
+        E 84 80 2e 00
+        E 175 90 26 27
+        E 72 80 26 00
+        E 149 90 2a 32
+        E 84 80 2a 00
+        E 396 90 2a 4c
+        E 84 80 2a 00
+        E 175 90 24 53
+        E 0 90 2a 3a
+        E 72 80 2a 00
+        E 24 80 24 00
+        E 125 90 26 6e
+        E 0 90 2a 32
+        E 84 80 2a 00
+        E 24 80 26 00
+        E 372 90 2a 4c
+        E 84 80 2a 00
+        E 396 90 24 70
+        E 0 90 2a 32
+        E 84 80 2a 00
+        E 12 80 24 00
+        E 384 90 2a 4c
+        E 84 80 2a 00
+        E 396 90 26 68
+        E 0 90 2a 32
+        E 84 80 2a 00
+        E 24 80 26 00
+        E 372 90 24 60
+        E 0 90 2a 4c
+        E 84 80 2a 00
+        E 12 80 24 00
+        E 384 90 2a 32
+        E 84 80 2a 00
+        E 175 90 24 53
+        E 96 80 24 00
+        E 125 90 2a 4c
+        E 84 80 2a 00
+        E 396 90 26 6e
+        E 0 90 2a 32
+        E 84 80 2a 00
+        E 24 80 26 00
+        E 372 90 2e 4c
+        E 84 80 2e 00
+        E 396 90 24 70
+        E 0 90 2a 32
+        E 84 80 2a 00
+        E 12 80 24 00
+        E 384 90 2a 4c
+        E 84 80 2a 00
+        E 175 90 2a 2b
+        E 72 80 2a 00
+        E 149 90 26 68
+        E 0 90 2a 32
+        E 84 80 2a 00
+        E 24 80 26 00
+        E 372 90 2a 4c
+        E 84 80 2a 00
+        E 175 90 24 53
+        E 0 90 26 27
+        E 72 80 26 00
+        E 24 80 24 00
+        E 125 90 2a 32
+        E 84 80 2a 00
+        E 396 90 24 60
+        E 0 90 2a 4c
+        E 84 80 2a 00
+        E 12 80 24 00
+        E 163 90 2a 3a
+        E 72 80 2a 00
+        E 149 90 26 6e
+        E 0 90 2a 32
+        E 84 80 2a 00
+        E 24 80 26 00
+        E 151 90 32 4e
+        E 72 80 32 00
+        E 149 90 24 60
+        E 0 90 2a 4c
+        E 0 90 2b 57
+        E 84 80 2a 00
+        E 12 80 24 00
+        E 0 80 2b 00
+        E 163 90 25 49
+        E 72 80 25 00
+        E 149 b0 7b 00
+      >
+    >
+  >
+>

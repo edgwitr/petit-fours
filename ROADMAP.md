@@ -6,16 +6,16 @@
 
 | 製品 | できること | 次に解きたい制約 |
 | --- | --- | --- |
-| Patisserie | 9 種を共通 12 枠に配置。表示順から独立した配線。Note / Song 対応の Wafer と Icing | 1 部品の入力は最大 2 つ。MIDI Gate と音程は鍵盤に依存し、外部から触れるのは Plate と Theme |
+| Patisserie | 10 種を共通 12 枠に配置。Fold の 3 入力と鍵盤の 3 出力を個別に配線 | 外部から触れるのは Plate と Theme |
 | Charlotte Preview | 16 行の GENERATORS、6 枠の RACK、発音後の Assort FX | 変調表の対象は Osc A・B、最初の Noise と Sift、Output。追加した行の個別変調が限られる |
 | Assort | 50 FX、4 レーン、直列・並列、8 マクロ、最大 6 LFO | FX パラメータごとに変調元を 1 つ選ぶ。ステップや演算をラック内で組めない |
 
 ## 次の開発順案
 
 1. **完了 ｜ Patisserie の登録・端子・パラメータ定義を共通化**
-   [9 種の部品定義](tools/patisserie.py) から追加メニュー、入出力の信号種別、入力名、ノブと選択肢、初期値、保存値の検査を生成。REAPER で 159 項目と 11 部品のデモの再保存を確認した。配線は引き続き現行の 2 入力・1 出力形式。
-2. **Patisserie で入出力を自由化する**
-   部品ごとの端子定義に沿って、配線を送信元と受信先の部品 ID・端子 ID で管理する。最初の検証は Fold の音声 A・B と変調用 Blend の 3 入力。Cinnamon と Flour を混ぜ、Wafer で比率を動かす。複数出力は鍵盤の Pitch・Gate・Velocity で試す。並べ替え、削除、循環検査、保存と再読込を検証する。枠数の変更は実例と負荷を見て決める。
+   [9 種の部品定義](tools/patisserie.py) から追加メニュー、入出力の信号種別、入力名、ノブと選択肢、初期値、保存値の検査を生成。REAPER で 159 項目と 11 部品のデモの再保存を確認した。
+2. **完了 ｜ Patisserie の入出力を端子ごとに配線**
+   [Marbling](Examples/Marbling.RPP) で Fold の音声 A・B と Blend、鍵盤の Gate・Pitch・Velocity を使用。REAPER で 183 項目と新旧デモの再保存を確認した。枠数の変更は実例と負荷を見て決める。
 3. **Charlotte の追加行も演奏できるようにする**
    安定した行 ID とパラメータで変調先を指定する。2 台目の Sift だけに Macro を割り当て、移動・削除・再読込で別の行に移らないことを確認する。その後 Cinnamon、Flour の色と Tone、Palmier を候補にする。Slice と Granita はサンプルの保存と共有を設計してから。RACK 側の発振器と GENERATORS の役割も整理する。
 4. **Assort と Charlotte の FX 変調を広げる**
@@ -40,6 +40,7 @@
 - [x] **Flour / Noise**　Soft、White、Air を切り替え、ボイスごとに独立したフィルターでノイズを生成する。
 - [x] **Cinnamon / Wavetable**　テーブルを共有し、位相をボイスと部品ごとに分ける。Pitch と Position を個別に変調できる。
 - [x] **Sift / Filter**　音声とカットオフ変調を受け、鍵盤の各音を独立して処理する。
+- [x] **Fold / Crossfade**　2 音の混合比をボイスごとに変調する。
 - [x] **Ratio / Math**　2 つの変調を符号付きで演算し、複数の変調先や別の Ratio に送る。
 - [x] **Wafer / Step・Icing / Draw LFO**　単体版と Charlotte の共通エディタで 1〜16 ステップと 64 点を編集し、Note / Song を選択する。
 

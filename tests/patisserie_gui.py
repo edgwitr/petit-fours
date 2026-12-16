@@ -57,7 +57,7 @@ qa_frame==1 ? (
   check(!g.pf_patch_source(1) && g.pf_patch_compile(),"clear");
 
   check(pastry_valid(model),"emptyModel");
-  check(pastry_menu_size()==9 && !pastry_module(4) && !pastry_module(5) && !pastry_module(6),"catalog");
+  check(pastry_menu_size()==10 && !pastry_module(4) && !pastry_module(5) && !pastry_module(6),"catalog");
   qa_idx=0;
   loop(pastry_menu_size(),
     qa_kind=pastry_menu_kind(qa_idx);
@@ -221,6 +221,29 @@ steps=[
     (175,450,1,'check(!c[2] && c[1]==1 && qa_step[3]==16,"removePattern");'),
     (175,83,1,''),
     (100,421,1,'check(selected==2 && qa_curve[67]>-1 && pastry_valid(model) && patch_ok,"reusePattern");'),
+    (0,0,0,'pf_midi_event(176,120,0); pastry_empty(model); selected=13; page=0; pastry_add(8); pastry_add(7); pastry_add(11);'),
+    (175,83,1,''),
+    (100,459,1,'check(selected==4 && d[0]==13 && !d[4] && d[5]==50,"fold");'),
+    (855,165,1,'check(d[1]==1,"foldA");',2),
+    (855,211,1,'check(d[2]==2,"foldB");',3),
+    (862,330,1,'pf_midi_event(144,60,80); check(render(4096)>0.01 && audio[4]==audio[1],"left"); d[4]=100;'),
+    (0,0,0,'render(ceil(srate*0.1)); check(abs(audio[4]-audio[2])<0.00001,"right"); d[4]=50;'),
+    (855,257,1,'check(pastry_input(model,4,3)==3 && !pastry_try(4,3,14,1) && !pastry_try(4,1,13,1),"foldCV");',4),
+    (0,0,0,'render(ceil(srate*0.1)); check(abs(coeff[48]-(0.5+signals[3]*0.5))<0.0001 && pastry_valid(model),"waferMix");'),
+    (855,257,1,'render(1); check(pastry_input(snapshot,4,3)==46 && abs(signals[46]-80/127)<0.0001 && abs(coeff[48]-(0.5+40/127))<0.0001,"vel");',6),
+    (100,419,1,'check(selected==14 && midi_port==1,"keyboard");'),
+    (330,265,1,'check(midi_port==2 && abs(signals[30]-60/127)<0.0001,"key");'),
+    (828,387,1,'check(a[1]==30 && !pastry_try(15,1,30,0) && !pastry_try(1,2,17,0),"keySend");',1),
+    (330,322,1,'check(midi_port==3,"velocity");'),
+    (828,387,1,'check(!pastry_input(model,4,3) && a[1]==30,"velOff");',3),
+    (0,0,0,'check(pastry_try(4,3,3,1) && !pastry_try(4,3,62,1) && !pastry_try(4,4,3,1),"badOut");'),
+    (100,220,1,'check(selected==4,"pickFold");'),
+    (50,450,1,'check(selected==4 && model[4]==4 && pastry_input(model,4,3)==3,"moveFold");'),
+    (100,220,1,'check(selected==3,"pickWafer");'),
+    (175,450,1,'check(!pastry_input(model,4,3) && d[1]==1 && d[2]==2 && pastry_valid(model),"dropWafer");'),
+    (0,0,0,'pastry_add(2); pastry_add(3); pastry_try(5,1,1,1); pastry_try(5,2,3,1); pastry_try(4,1,5,1); check(!pastry_try(5,1,4,1),"foldCycle");'),
+    (0,0,0,'render(4096); pf_midi_event(128,60,0); render(ceil(srate*0.015)); check(!direct_gate[4] && abs(audio[4]-0.5*audio[5])<0.0001 && render(256)>0.001,"foldTail");'),
+    (100,185,1,'check(selected==4 && patch_ok && pastry_valid(model),"foldFinal");'),
 ]
 checks=[]
 for i,(x,y,cap,test,*pick) in enumerate(steps):
