@@ -1,0 +1,16 @@
+desc:Recipe Lab - Keep reference
+in_pin:L
+in_pin:R
+in_pin:Source L
+in_pin:Source R
+in_pin:Ref L
+in_pin:Ref R
+out_pin:L
+out_pin:R
+out_pin:Source L
+out_pin:Source R
+out_pin:Ref L
+out_pin:Ref R
+@sample
+spl4=spl0; spl5=spl1;
+spl0=spl2; spl1=spl3;

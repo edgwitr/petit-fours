@@ -1,0 +1,30 @@
+<? stage=0; include("recipe.jsfx-inc"); ?>
+import math.jsfx-inc
+import filter.jsfx-inc
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+function reset_gain(gain) instance(level,k) (
+  k=pf_slew(0.005); level=gain*0.01;
+);
+function smooth_gain(gain) instance(level,k) (
+  level+=k*(gain*0.01-level);
+);
+function targets(hz,res,mix) instance(tg,td,twet) (
+  tg=pf_sift_g(hz); td=pf_sift_d(res); twet=mix*0.01;
+);
+function reset_filter(hz,res,mix) instance(g,d,wet,slew) (
+  slew=pf_slew(0.008);
+  g=pf_sift_g(hz); d=pf_sift_d(res); wet=mix*0.01;
+);
+function smooth_filter() instance(g,d,wet,tg,td,twet,slew) (
+  g+=(tg-g)*slew; d+=(td-d)*slew; wet+=(twet-wet)*slew;
+);
+<? stage=1; include("recipe.jsfx-inc"); ?>
+@block
+<? stage=2; include("recipe.jsfx-inc"); ?>
+@sample
+<? stage=3; include("recipe.jsfx-inc"); ?>

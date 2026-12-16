@@ -1,0 +1,131 @@
+<REAPER_PROJECT 0.1 "7.35" 0
+  <TRACK
+    NAME "Recipe Lab"
+    NCHAN 6
+    MAINSEND 0
+    <FXCHAIN
+      SHOW 5
+      LASTSEL 4
+      BYPASS 0 0 0
+      <JS "petit-fours/lab-signal-check.jsfx" "01 / Input"
+        -
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/salt.jsfx" "Salt original"
+        63.5 0
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/lab-save-check.jsfx" "Save Salt"
+        -
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/lab-salt-check.jsfx" "Salt native"
+        63.5
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/lab-compare-check.jsfx" "A / Salt"
+        -
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/sift.jsfx" "Sift original"
+        850 32 92 0 0
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/lab-save-check.jsfx" "Save Sift"
+        -
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/lab-sift-check.jsfx" "Sift native"
+        850 32 92 0
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/lab-compare-check.jsfx" "B / Sift"
+        -
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/salt.jsfx" "Salt ref 0"
+        42.5 0
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/sift.jsfx" "Sift ref 0"
+        1450 65 83 0 0
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/lab-save-check.jsfx" "Save chain 0"
+        -
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/lab-rack-check.jsfx" "Rack 0"
+        42.5 1450 65 83 0
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/lab-compare-check.jsfx" "C / Rack 0"
+        -
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/salt.jsfx" "Salt ref 1"
+        42.5 0
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/sift.jsfx" "Sift ref 1"
+        1450 65 83 1 0
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/lab-save-check.jsfx" "Save chain 1"
+        -
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/lab-rack-check.jsfx" "Rack 1"
+        42.5 1450 65 83 1
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/lab-compare-check.jsfx" "C / Rack 1"
+        -
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/salt.jsfx" "Salt ref 2"
+        42.5 0
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/sift.jsfx" "Sift ref 2"
+        1450 65 83 2 0
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/lab-save-check.jsfx" "Save chain 2"
+        -
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/lab-rack-check.jsfx" "Rack 2"
+        42.5 1450 65 83 2
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/lab-compare-check.jsfx" "C / Rack 2"
+        -
+      >
+      WAK 0 0
+    >
+  >
+>

@@ -1,0 +1,30 @@
+desc:Recipe Lab - Compare
+in_pin:L
+in_pin:R
+in_pin:Source L
+in_pin:Source R
+in_pin:Ref L
+in_pin:Ref R
+out_pin:L
+out_pin:R
+out_pin:Source L
+out_pin:Source R
+out_pin:Ref L
+out_pin:Ref R
+@init
+err_l=err_r=peak_l=peak_r=bad=n=0;
+@sample
+dl=abs(spl0-spl4); dr=abs(spl1-spl5);
+!(dl<0.000000001 && dr<0.000000001) ? bad+=1;
+err_l=max(err_l,dl); err_r=max(err_r,dr);
+peak_l=max(peak_l,abs(spl4)); peak_r=max(peak_r,abs(spl5));
+n+=1;
+spl0=spl2; spl1=spl3;
+@gfx 560 150
+gfx_set(0.11,0.08,0.09); gfx_rect(0,0,gfx_w,gfx_h);
+ok=n>=4096 && !bad && peak_l>0.001 && peak_r>0.001;
+gfx_set(1,0.8,0.6); gfx_setfont(1,"Arial",18);
+gfx_x=15; gfx_y=14; gfx_printf("RECIPE   /   %s      %d samples   /   %d Hz",ok?"PASS":"CHECK",n,srate);
+gfx_x=15; gfx_y=48; gfx_printf("Reference peaks        %.5f   /   %.5f",peak_l,peak_r);
+gfx_x=15; gfx_y=80; gfx_printf("Max error L/R             %.12f   /   %.12f",err_l,err_r);
+gfx_x=15; gfx_y=112; gfx_printf("Samples outside tolerance    %d",bad);

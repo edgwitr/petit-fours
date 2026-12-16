@@ -1,0 +1,15 @@
+desc:Recipe Lab - Test signal
+in_pin:none
+out_pin:L
+out_pin:R
+out_pin:Source L
+out_pin:Source R
+out_pin:Ref L
+out_pin:Ref R
+@init
+i=0;
+@sample
+spl0=spl2=0.3*sin(i*0.051)+0.1*cos(i*0.9);
+spl1=spl3=0.25*cos(i*0.072)-0.2*sin(i*0.31);
+spl4=spl5=0;
+i+=1;

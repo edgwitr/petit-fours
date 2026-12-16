@@ -1,0 +1,45 @@
+<?
+// Each pass walks the same list. Host 0 selects the whole rack.
+// Stage 0 emits the REAPER interface, 1 initializes, 2 updates, 3 processes.
+function module(id, label, cells) (
+  selected = !host || host==id;
+  selected ? (
+    prefix = host ? "" : label;
+    base = cursor;
+    cursor += cells;
+    first = param+1;
+  );
+);
+function control(label, initial, lo, hi, step, options) (
+  selected ? (
+    param+=1;
+    !stage ? printf("slider%d:%g<%g,%g,%g%s>%s%s\n",
+      param,initial,lo,hi,step,options,prefix,label);
+  );
+);
+function emit(when, code) (
+  selected && stage==when ? printf(code,first,first+1,first+2,first+3,base,base+2);
+);
+
+param=cursor=0;
+module(8,"Salt / ",0);
+control("Gain",100,0,100,0.1,"");
+emit(1,"salt.reset_gain(slider%d);\n");
+emit(3,"salt.smooth_gain(slider%d); spl0=pf_vca(spl0,salt.level); spl1=pf_vca(spl1,salt.level);\n");
+
+module(1,"Sift / ",4);
+control("Cutoff (Hz)",2400,30,18000,1,"");
+control("Resonance (%)",15,0,100,1,"");
+control("Mix (%)",100,0,100,1,"");
+control("Pass",0,0,2,1,"{Low,Band,High}");
+emit(1,"sift.reset_filter(slider%d,slider%d,slider%d);\n");
+emit(2,"sift.targets(slider%d,slider%d,slider%d);\n");
+selected && stage==3 ? (
+  printf("sift.smooth_filter();\n");
+  loop(ch=0;2,
+    printf("spl%d=pf_sift_tick(%d,spl%d,sift.g,sift.d,slider%d,sift.wet);\n",
+      ch,base+ch*2,ch,first+3);
+    ch+=1;
+  );
+);
+?>
