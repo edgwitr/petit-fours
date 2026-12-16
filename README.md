@@ -29,11 +29,13 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全7
 
 新規挿入時は Mixer と Output が直結している。中央の **+ Oscillator A** を押し、右の Mixer で **Connect**、下の **Test A3** で最初の音を鳴らそう。Tune が 0 st なら 220 Hz。MIDI では和音も弾ける。
 
-- **Objects** で編集する部品を選ぶ。+ Add から Oscillator A、Oscillator B、ADSR、VCA を各 1 基まで追加できる。Up / Down で一覧の並びを変えても音と配線は変わらない。表示順はプロジェクトに保存される。
-- **Parameters** で選んだ部品を調整する。発振器なら波形と音程、ADSR ならカーブを見ながら時間や持続レベルを編集できる。Mixer では A と B の音量をまとめて調整できる。
+- **Objects** で編集する部品を選ぶ。+ Add から 発振器を最大 4 基（A〜D）、ADSR と VCA を各 1 基まで追加できる。Up / Down で一覧の並びを変えても音と配線は変わらない。表示順はプロジェクトに保存される。
+- **Parameters** で選んだ部品を調整する。発振器なら波形と音程、ADSR ならカーブを見ながら時間や持続レベルを編集できる。Mixer では A〜D の音量をまとめて調整できる。
 - **I/O** で端子か Connect / Disconnect を押す。発振器の出力と Mixer の入力はどちらからでもつなげる。Disconnect は設定を保つ。Remove で発振器を取り除き、追加し直すと Sine、0 st、未接続に戻る。
 
-[Patisserie.RPP](Examples/Patisserie.RPP) では B の 5 Hz の正弦波が A の三角波を ±0.5 半音揺らす。B を選び、I/O の **Pitch Routing** で Off と B > A を聴き比べよう。B を Mixer から外しても変調は効く。変調は同時に片方向だけで、深さは最大 24 半音。
+[Patisserie.RPP](Examples/Patisserie.RPP) は **C → B → A** の二段変調。A の三角波を B の正弦波が ±0.5 半音揺らし、C がそのビブラートの速さを半拍周期で変える。B を選び、I/O の **Pitch From** で C を押すと一定の 5 Hz に戻る。もう一度押すと再接続する。
+
+**Pitch From** で変調元を 1 基選び、受け手の FM depth で深さを 0〜24 半音に調整する。**Pitch To** からは複数の送り先を選べる。送り先に別の変調元がある場合は置き換える。循環する接続は選べない。変調専用の発振器は Mixer につなぐ必要がない。
 
 発振器ごとに **Note**（鍵盤追従）、**Free**（Hz 指定）、**Sync**（1 周の拍数）を選べる。Sync はテンポに追従し、位相はボイスごとに進む。Free / Sync で基準周波数が 20 Hz 未満のときは変調専用になる。
 

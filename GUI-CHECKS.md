@@ -4,12 +4,13 @@
 
 ## Patisserie ｜ 3 パネル
 
-REAPER 上で模擬入力による QA 97/97 を確認済み。以下は手動での確認用。
+REAPER 上で模擬入力による QA 113/113 を確認済み。以下は手動での確認用。
 
 - [ ] 新規挿入で + Oscillator A → Mixer の Connect → Test A3 で鳴る。Tune をドラッグし、ダブルクリックで 0 st に戻す。
 - [ ] Mixer を選び、A の端子をクリックして切る。A を選ぶと出力側も切れている。Connect で戻し、試聴する。
 - [ ] + Add を開いて Cancel。再度開き ADSR を追加する。中央がカーブに切り替わり、右に MIDI Gate が見える。ライトとダーク両方で文字やノブが重ならない。
-- [ ] [デモ](Examples/Patisserie.RPP) で B を選び Up / Down。選択が B のまま、5 Hz と B > A が保たれる。再生中に Off と B > A を交互に選び、ビブラートの違いを聴く。
+- [ ] [デモ](Examples/Patisserie.RPP) で B を選び Up / Down。選択が B のまま、5 Hz と C → B → A が保たれる。再生中に Pitch From の C を切り替え、ビブラートの速さを聴き比べる。
+- [ ] D を追加し Mixer に接続。C の Pitch To で D も選び、B と D の FM depth を別々に調整。C の Pitch From では A を選べない。B を削除しても C → D は残る。
 - [ ] VCA の Gate と ADSR を切り替えて余韻を聴く。Off ではドラムだけが残る。Gate で ADSR の Sustain を 0%、Note Pitch を +12 st にして音程の変化を聴く。
 - [ ] 並べ替えて別名保存し、開き直して表示順、配線、音を確認する。A を Remove して再追加すると Sine、0 st、未接続に戻る。
 

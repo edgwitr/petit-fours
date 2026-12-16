@@ -1,70 +1,88 @@
-// Translate the current REAPER parameters to a typed patch. No voice state.
-// Node IDs are private to this adapter. Output is a sink.
+// Oscillator IDs are zero based. Source selectors store 0 (off) or ID + 1.
 @init
+function osc_id(i) (i<2 ? 1+5*i : 34+7*(i-2););
+function osc_mode(i) (i<2 ? 12+3*i : osc_id(i)+3;);
+function osc_mix(i) (i<2 ? 9+i : osc_id(i)+6;);
+function osc_source(i) (i ? 30+i : 18;);
+function osc_depth(i) (i ? 47+i : 19;);
+function osc_present(i) (slider(osc_id(i))>0;);
 function pastry_init_patch() (
-  node_gate=1; node_env=2; node_a=3; node_b=4;
-  node_mix=5; node_vca=6; node_out=7;
-  in_gate=1; in_fm_a=2; in_fm_b=3; in_mix_a=4; in_mix_b=5;
-  in_signal=6; in_cv=7; in_out=8; in_env_a=9; in_env_b=10;
-  patch_store=pf_reserve(pf_patch_size(7,10));
+  node_gate=1; node_env=2; node_osc=3;
+  node_mix=7; node_vca=8; node_out=9;
+  in_gate=1; in_fm=2; in_mix=6; in_env=10;
+  in_signal=14; in_cv=15; in_out=16;
+  patch_store=pf_reserve(pf_patch_size(9,16));
   patch_key=-1;
 );
-function pastry_compile() local(ok) (
-  patch.pf_patch_init(patch_store,7,10);
+// Follow the proposed source upstream. Do not replace a working patch with a cycle.
+function pastry_cycle(dst,src) local(i) (
+  i=0;
+  while(src>=0 && src!=dst && i<bank.n) (src=slider(osc_source(src))-1; i+=1;);
+  src>=0;
+);
+function pastry_compile() local(ok,i,src) (
+  patch.pf_patch_init(patch_store,9,16);
   patch.pf_patch_node(node_gate,4);
   patch.pf_patch_node(node_env,slider28 ? 2 : 0);
-  patch.pf_patch_node(node_a,slider1 ? 3 : 0);
-  patch.pf_patch_node(node_b,slider6 ? 3 : 0);
   patch.pf_patch_node(node_mix,1);
   patch.pf_patch_node(node_vca,slider29 ? 1 : 0);
   patch.pf_patch_port(in_gate,node_env,4);
-  patch.pf_patch_port(in_fm_a,node_a,2);
-  patch.pf_patch_port(in_fm_b,node_b,2);
-  patch.pf_patch_port(in_env_a,node_a,2);
-  patch.pf_patch_port(in_env_b,node_b,2);
-  patch.pf_patch_port(in_mix_a,node_mix,1);
-  patch.pf_patch_port(in_mix_b,node_mix,1);
   patch.pf_patch_port(in_signal,node_vca,1);
   patch.pf_patch_port(in_cv,node_vca,6);
   patch.pf_patch_port(in_out,node_out,1);
-
+  i=0; loop(bank.n,
+    patch.pf_patch_node(node_osc+i,osc_present(i) ? 3 : 0);
+    patch.pf_patch_port(in_fm+i,node_osc+i,2);
+    patch.pf_patch_port(in_env+i,node_osc+i,2);
+    patch.pf_patch_port(in_mix+i,node_mix,1);
+    i+=1;
+  );
   ok=1;
   slider28 && slider24 ? ok*=patch.pf_patch_link(node_gate,in_gate);
-  slider28 && slider1 ? ok*=patch.pf_patch_link(node_env,in_env_a);
-  slider28 && slider6 ? ok*=patch.pf_patch_link(node_env,in_env_b);
-  slider1 && slider6 ? (
-    slider18==1 ? ok*=patch.pf_patch_link(node_a,in_fm_b);
-    slider18==2 ? ok*=patch.pf_patch_link(node_b,in_fm_a);
+  i=0; loop(bank.n,
+    osc_present(i) ? (
+      slider28 ? ok*=patch.pf_patch_link(node_env,in_env+i);
+      src=slider(osc_source(i))-1;
+      src>=0 && osc_present(src) ? ok*=patch.pf_patch_link(node_osc+src,in_fm+i);
+      slider(osc_id(i))==2 ? ok*=patch.pf_patch_link(node_osc+i,in_mix+i);
+    );
+    i+=1;
   );
-  slider1==2 ? ok*=patch.pf_patch_link(node_a,in_mix_a);
-  slider6==2 ? ok*=patch.pf_patch_link(node_b,in_mix_b);
   slider29 && slider11 ? ok*=patch.pf_patch_link(node_mix,in_signal);
   slider29 && slider25 && (slider25==1 || slider28) ? ok*=patch.pf_patch_link(slider25==1 ? node_gate : node_env,in_cv);
   slider26 ? ok*=patch.pf_patch_link(slider29 ? node_vca : node_mix,in_out);
   ok && patch.pf_patch_compile();
 );
-function pastry_plan() local(key,cv) (
-  // Mixed radix over discrete controls only. Rate, gain and modulation
-  // depths stay continuous and never invalidate the execution plan.
-  key=slider1+3*slider6+9*slider11+18*slider18+54*slider24+108*slider25+324*slider26+648*slider28+1296*slider29;
+function pastry_plan() local(key,cv,i,q,src,id,mode) (
+  key=slider11+2*slider24+4*slider25+12*slider26+24*slider28+48*slider29;
+  i=0; loop(bank.n,
+    key=key*15+slider(osc_id(i))*5+slider(osc_source(i)); i+=1;
+  );
   patch_key!=key ? (
     patch_key=key;
     patch_ok=pastry_compile();
-    mix_a=patch_ok && patch.pf_patch_source(in_mix_a);
-    mix_b=patch_ok && patch.pf_patch_source(in_mix_b);
     env_gate=patch_ok && patch.pf_patch_source(in_gate);
-    env_pitch=patch_ok && (patch.pf_patch_source(in_env_a) || patch.pf_patch_source(in_env_b));
     direct=patch_ok && patch.pf_patch_source(in_out)==node_mix;
     audio_target=direct || (patch_ok && patch.pf_patch_source(in_signal) && patch.pf_patch_source(in_out)==node_vca);
     cv=patch.pf_patch_source(in_cv);
     env_target=patch_ok && cv==node_env;
     gate_target=direct || (patch_ok && cv==node_gate);
-    fm_active=patch_ok && (patch.pf_patch_source(in_fm_a) || patch.pf_patch_source(in_fm_b));
-    // Preserve the previous order during the fade to zero.
-    fm_active ? (
-      pf_bank_route(osc_a,patch.pf_patch_source(in_fm_a) ? osc_b : 0,patch.rank[node_a]);
-      pf_bank_route(osc_b,patch.pf_patch_source(in_fm_b) ? osc_a : 0,patch.rank[node_b]);
-      bank.pf_bank_sort();
+    env_pitch=i=0;
+    loop(bank.n,
+      env_pitch|=patch_ok && patch.pf_patch_source(in_env+i);
+      src=patch_ok ? patch.pf_patch_source(in_fm+i) : 0;
+      pf_bank_route(bank.pf_bank_slot(i),src ? bank.pf_bank_slot(src-node_osc) : 0,patch.rank[node_osc+i]);
+      i+=1;
     );
+    bank.pf_bank_sort();
+  );
+  audible=i=0;
+  loop(bank.n,
+    q=bank.pf_bank_slot(i); id=osc_id(i); mode=osc_mode(i);
+    pf_bank_set(q,patch_ok && patch.pf_patch_source(in_mix+i),slider(id+1),slider(id+2),
+      slider(osc_mix(i)),pf_bank_rate(slider(mode),slider(mode+1),slider(mode+2)));
+    pf_bank_depth(q,slider(osc_depth(i)));
+    audible|=pf_bank_audible(q);
+    i+=1;
   );
 );
