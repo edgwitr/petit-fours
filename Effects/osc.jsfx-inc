@@ -43,7 +43,7 @@ function pf_fan(table,count,cents) local(i,pos) (
   i=0;
   loop(count,
     pos=count==1 ? 0 : 2*i/(count-1)-1;
-    table[i]=2^(pos*cents/1200); table[5+i]=pos;
+    table[i]=pf_cents(pos*cents); table[5+i]=pos;
     i+=1;
   );
 );
@@ -57,8 +57,8 @@ instance(left,right) local(i,dt,t,x,lr) (
       dt=max(0.000001,min(0.45,step*table[i]));
       t=buf[i];
       x=level*(kind==4 ? 0.64*pf_pwm(t,dt,duty) : pf_wave(kind,t,dt));
-      lr=pan+(1-abs(pan))*width*table[5+i];
-      left+=x*sqrt(1-lr); right+=x*sqrt(1+lr);
+      lr=pf_fan_pan(pan,width,table[5+i]);
+      left+=x*pf_pan_gain(-lr); right+=x*pf_pan_gain(lr);
       t+=dt; buf[i]=t-floor(t);
       i+=1;
     );

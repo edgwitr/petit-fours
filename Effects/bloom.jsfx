@@ -129,9 +129,9 @@ loop(voices,
     !state[0] ? (memcpy(state,dest,27); memset(ops,0,45););
     k=0; loop(27,state[k]+=smooth*(dest[k]-state[k]); k+=1;);
     fundamental=pf_pitch(p);
-    ua.pf_operator(ops,bank,fan_a,slider1,fundamental*2^(state[2]/12),slider5,state[4],state[6],state[10],state[12],state[21],0,0,0,0,0,-1,-1);
-    ub.pf_operator(ops+1,bank,fan_b,slider7,fundamental*2^(state[3]/12),slider11,state[5],state[7],state[11],state[13],state[22],slider56,ua.tap,0,edge_ab*state[24],0,ua.wrap,-1);
-    uc.pf_operator(ops+2,bank,fan_c,slider44,fundamental*2^(state[16]/12),slider48,state[17],state[18],state[19],state[20],state[23],slider57,ua.tap,ub.tap,edge_ac*state[25],edge_bc*state[26],ua.wrap,ub.wrap);
+    ua.pf_operator(ops,bank,fan_a,slider1,fundamental*pf_semitones(state[2]),slider5,state[4],state[6],state[10],state[12],state[21],0,0,0,0,0,-1,-1);
+    ub.pf_operator(ops+1,bank,fan_b,slider7,fundamental*pf_semitones(state[3]),slider11,state[5],state[7],state[11],state[13],state[22],slider56,ua.tap,0,edge_ab*state[24],0,ua.wrap,-1);
+    uc.pf_operator(ops+2,bank,fan_c,slider44,fundamental*pf_semitones(state[16]),slider48,state[17],state[18],state[19],state[20],state[23],slider57,ua.tap,ub.tap,edge_ac*state[25],edge_bc*state[26],ua.wrap,ub.wrap);
     pf_poly_output(p,state,ua.left+ub.left+uc.left,ua.right+ub.right+uc.right,fundamental);
   ) : state[0]=0;
   voice_i+=1;

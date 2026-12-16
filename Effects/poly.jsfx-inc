@@ -6,7 +6,7 @@ fan_a=pf_reserve(10); fan_b=pf_reserve(10);
 chorus_size=ceil(0.03*srate)+4; chorus_buf=pf_reserve(2*chorus_size);
 echo_size=min(3000000,ceil(4*srate)+2); echo_buf=pf_reserve(2*echo_size);
 memset(factory,0,pf_next_cell-factory);
-chorus.phase=chorus.pos=echo.pos=echo.a=echo.b=echo.fade=echo.lp_l=echo.lp_r=0;
+chorus.age=echo.age=chorus.phase=chorus.pos=echo.pos=echo.a=echo.b=echo.fade=echo.lp_l=echo.lp_r=0;
 phase_a=phase_b=initialized=0;
 smooth=pf_slew(0.005); ext_tail_size=-1;
 );
@@ -70,7 +70,7 @@ function pf_poly_output(p,state,left,right,fundamental) local(mono,g,damping,amp
     mono=state[8]>0 ? pf_noise()*state[8] : 0;
     mono+=state[14]*pf_lfo_sine(p[25],0);
     p[25]=pf_lfo_tick(p[25],fundamental*0.5);
-    g=tan($pi*min(0.44,state[0]/srate));
+    g=pf_warp(state[0],0.44);
     damping=2-0.019*state[1];
     amp=p[5]*p[4]*state[9];
     sum_l+=amp*pf_svf(p+21,pf_poly_drive(left+mono,state[15]),g,damping,slider15);
@@ -82,7 +82,7 @@ feedback+=smooth*(slider37*0.01-feedback);
 chorus.pf_chorus(chorus_buf,chorus_size,0.42/srate,0.0035*srate,wet_c,sum_l,sum_r);
 echo.pf_echo(echo_buf,echo_size,1/(0.025*srate),feedback,tone,1,wet_d,chorus.left,chorus.right);
 yl=echo.left*out_gain*0.40; yr=echo.right*out_gain*0.40;
-spl0=yl/sqrt(1+yl*yl); spl1=yr/sqrt(1+yr*yr);
+spl0=pf_soft(yl); spl1=pf_soft(yr);
 
 );
 function pf_poly_tab(x,id,label) local(hot) (

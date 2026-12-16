@@ -32,7 +32,7 @@ v1+=k*(target1-v1);
 v2+=k*(target2-v2);
 fx.pf_bands(30,0,size,spl0,spl1,v1,v2,0,0,0);
 spl0=fx.left; spl1=fx.right;
-peak_l=max(abs(spl0),peak_l*decay); peak_r=max(abs(spl1),peak_r*decay);
+peak_l=pf_peak_hold(peak_l,spl0,decay); peak_r=pf_peak_hold(peak_r,spl1,decay);
 
 @gfx 530 280
 ui_begin(530,280,"DOMINO","M/S MATRIX",0.62,0.85,1,0.12,0.35,0.55,3);

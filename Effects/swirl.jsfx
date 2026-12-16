@@ -5,6 +5,7 @@ slider1:0<-45,45,0.1>-Angle (deg)
 slider2:100<0,100,1>-Mix (%)
 slider3:0<0,1,1{Chocolat,Whipped Cream}>-Theme
 import math.jsfx-inc
+import stereo.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
@@ -22,11 +23,8 @@ target=slider1*slider2*$pi/18000;
 @sample
 // Rotate the stereo vector. Mix scales the angle to preserve stereo energy.
 angle+=(target-angle)*slew;
-ca=cos(angle);
-sa=sin(angle);
-left_in=spl0;
-spl0=ca*left_in-sa*spl1;
-spl1=sa*left_in+ca*spl1;
+rot.pf_rotate(spl0,spl1,angle);
+spl0=rot.left; spl1=rot.right;
 
 @gfx 380 210
 ui_begin(380,210,"SWIRL","ROTATE",0.56,0.85,1,0.11,0.32,0.53,3);

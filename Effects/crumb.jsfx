@@ -6,6 +6,7 @@ slider2:6400<500,48000,1:log>-Sample rate (Hz)
 slider3:65<0,100,1>-Mix (%)
 slider4:0<0,1,1{Chocolat,Whipped Cream}>-Theme
 import math.jsfx-inc
+import stereo.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
@@ -16,9 +17,7 @@ out_pin:Right
 @init
 first = 1;
 slew = pf_slew(0.008);
-phase = 0;
-hold_l = hold_r = 0;
-phase = 1;
+0[0]=1;
 
 @block
 // Read GUI and host changes on the audio thread, once per block.
@@ -36,13 +35,9 @@ first ? (
 bits += slew*(bits_to-bits);
 rate += slew*(rate_to-rate);
 wet += slew*(wet_to-wet);
-capture = floor(phase);
-phase += min(1,rate/srate)-capture;
-levels = exp(log(2)*(bits-1));
-hold_l += capture*(floor(spl0*levels+0.5)/levels-hold_l);
-hold_r += capture*(floor(spl1*levels+0.5)/levels-hold_r);
-spl0 += wet*(hold_l-spl0);
-spl1 += wet*(hold_r-spl1);
+crusher.pf_crush(0,spl0,spl1,bits,rate);
+spl0=pf_fade(spl0,crusher.left,wet);
+spl1=pf_fade(spl1,crusher.right,wet);
 
 @gfx 480 310
 ui_begin(480,310,"CRUMB","BIT CRUSHER",1,0.78,0.51,0.52157,0.27843,0.07451,4);
@@ -74,7 +69,7 @@ loop(1,
   ui_i=0;
   loop(213,
     ui_t=ui_i/212;
-    ui_v=(1-slider3/100)*sin(ui_t*4*$pi)+slider3/100*floor(sin(floor(ui_t*ui_steps)/ui_steps*4*$pi)*ui_levels+0.5)/ui_levels;
+    ui_v=(1-slider3/100)*sin(ui_t*4*$pi)+slider3/100*pf_quantize(sin(floor(ui_t*ui_steps)/ui_steps*4*$pi),ui_levels);
     ui_py=114-30*ui_v;
     ui_i ? ui_line(26+2*ui_i,ui_prev_y,28+2*ui_i,ui_py);
     ui_prev_y=ui_py;

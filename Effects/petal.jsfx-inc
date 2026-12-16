@@ -42,8 +42,8 @@ instance(left,right,tap,wrap) local(i,x,lr) (
     loop(count,
       x=pf_petal(buf+9*i,bank,wave,step*fan[i],pos,duty,mode,a,b,ab,bb,wa,wb);
       tap+=x;
-      lr=pan+(1-abs(pan))*width*fan[5+i];
-      left+=level*x*sqrt(1-lr); right+=level*x*sqrt(1+lr);
+      lr=pf_fan_pan(pan,width,fan[5+i]);
+      left+=level*x*pf_pan_gain(-lr); right+=level*x*pf_pan_gain(lr);
       i+=1;
     );
     tap/=count; wrap=buf[6];

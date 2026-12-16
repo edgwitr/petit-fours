@@ -39,11 +39,8 @@ depth += slew*(depth_to-depth);
 offset += slew*(offset_to-offset);
 shape += slew*(shape_to-shape);
 phase = pf_lfo_tick(phase,speed);
-// Normalized soft clipping turns the sine into a rounded square.
-x = pf_lfo_sine(phase,0);
-y = pf_lfo_sine(phase,offset);
-spl0 *= 1-depth*0.5*(1+pf_lfo_shape(x,shape));
-spl1 *= 1-depth*0.5*(1+pf_lfo_shape(y,shape));
+spl0*=pf_pan_lfo(phase,0,shape,depth);
+spl1*=pf_pan_lfo(phase,offset,shape,depth);
 
 @gfx 480 310
 ui_begin(480,310,"TURNTABLE","AUTO PAN",1,0.58,0.68,0.62745,0.2,0.32549,5);

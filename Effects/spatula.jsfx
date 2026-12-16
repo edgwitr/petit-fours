@@ -10,6 +10,7 @@ slider6:0<0,1,1{Normal,Swapped}>-Channels
 slider7:0<0,1,1{On,Muted}>-Output
 slider8:0<0,1,1{Chocolat,Whipped Cream}>-Theme
 import math.jsfx-inc
+import stereo.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
@@ -23,49 +24,22 @@ first = 1;
 slew = pf_slew(0.003);
 release = exp(-1 / (0.35 * srate));
 avg = pf_slew(0.15);
-peak_l = peak_r = over_l = over_r = 0;
-power_l = power_r = cross_lr = 0;
+memset(0,0,9); over_l=over_r=0;
 
 @block
-// Read GUI and host changes on the audio thread, once per block.
-volume = slider7 ? 0 : pf_gain(slider1);
-side = slider3 ? 0 : slider2 * 0.01;
-slider6 ? side = -side;
-left_gain = slider4 ? -volume : volume;
-right_gain = slider5 ? -volume : volume;
-// Input polarity, then mid/side width, then optional channel swap.
-ll_to = (1 + side) * 0.5 * left_gain;
-lr_to = (1 - side) * 0.5 * right_gain;
-rl_to = (1 - side) * 0.5 * left_gain;
-rr_to = (1 + side) * 0.5 * right_gain;
-first ? (
-  ll = ll_to; lr = lr_to;
-  rl = rl_to; rr = rr_to;
-  first = 0;
-);
+volume=pf_gain(slider1); width=slider2*0.01;
+mode=slider3+2*slider4+4*slider5+8*slider6+16*slider7;
 
 @sample
-function approach(x, target) (
-  abs(target - x) < 0.000000000001 ? target : x + (target - x) * slew;
-);
-ll = approach(ll, ll_to);
-lr = approach(lr, lr_to);
-rl = approach(rl, rl_to);
-rr = approach(rr, rr_to);
-l = spl0; r = spl1;
-spl0 = l * ll + r * lr;
-spl1 = l * rl + r * rr;
-
-// Output sample peaks, one-second overload lights and stereo correlation.
-peak_l = max(abs(spl0), peak_l * release);
-peak_r = max(abs(spl1), peak_r * release);
-over_l = abs(spl0) >= 1 ? srate : max(0, over_l - 1);
-over_r = abs(spl1) >= 1 ? srate : max(0, over_r - 1);
-power_l += avg * (spl0 * spl0 - power_l);
-power_r += avg * (spl1 * spl1 - power_r);
-cross_lr += avg * (spl0 * spl1 - cross_lr);
+matrix.pf_stereo(0,spl0,spl1,volume,width,mode,first ? 1 : slew);
+first=0;
+spl0=matrix.left; spl1=matrix.right;
+pf_meter(4,spl0,spl1,release,avg);
+over_l=abs(spl0)>=1 ? srate : max(0,over_l-1);
+over_r=abs(spl1)>=1 ? srate : max(0,over_r-1);
 
 @gfx 520 362
+peak_l=0[4]; peak_r=0[5]; power_l=0[6]; power_r=0[7]; cross_lr=0[8];
 ui_begin(520,362,"SPATULA","STEREO TOOLS",1,0.89,0.69,0.44706,0.28235,0.13333,8);
 ui_bank();
 ui_entry("Init");
@@ -99,11 +73,11 @@ ui_knob(1,74,108,"Gain","%.1f dB",-60,12,0.1,0,0);
 ui_knob(2,180,108,"Width","%.0f %%",0,200,1,100,0);
 ui_caption(258,70,"PEAK  /  dBFS");
 over_l>0 ? ui_warning() : ui_ink();
-peak_l<0.00001 ? strcpy(#ui_db,"-inf") : sprintf(#ui_db,"%.1f",20*log10(peak_l));
+peak_l<0.00001 ? strcpy(#ui_db,"-inf") : sprintf(#ui_db,"%.1f",pf_db(peak_l));
 ui_text(262,101,"L",3,0);
 ui_text(320,101,#ui_db,2,1);
 over_r>0 ? ui_warning() : ui_ink();
-peak_r<0.00001 ? strcpy(#ui_db,"-inf") : sprintf(#ui_db,"%.1f",20*log10(peak_r));
+peak_r<0.00001 ? strcpy(#ui_db,"-inf") : sprintf(#ui_db,"%.1f",pf_db(peak_r));
 ui_text(377,101,"R",3,0);
 ui_text(435,101,#ui_db,2,1);
 ui_dim(); ui_text(258,141,"Correlation",1,0);

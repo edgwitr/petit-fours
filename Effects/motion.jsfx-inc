@@ -14,7 +14,7 @@ local(pos,age,dl,dr,phase,slow,fast,ms,travel,fb) (
       fb=feedback;
     ) : t==20 ? (
       // Delay derivative sets pitch excursion. Keep the read head behind the writer.
-      travel=min(0.010,(2^(depth/1200)-1)/(2*$pi*rate));
+      travel=min(0.010,(pf_cents(depth)-1)/(2*$pi*rate));
       dl=dr=srate*(0.011+travel*pf_lfo_sine(phase,0));
     ) : (
       slow=b[3]=pf_lfo_tick(b[3],pf_lfo_step(rate*1.61));

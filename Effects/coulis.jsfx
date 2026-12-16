@@ -46,7 +46,7 @@ ui_dim(); ui_line(29,137,471,137);
 i=0; ui_color();
 loop(222,
   freq=20*1000^(i/221);
-  z=tan($pi*min(0.499,freq/srate))/16[0];
+  z=pf_warp(freq,0.499)/16[0];
   re=1-z*z; im=16[1]*z;
   mag=((16[2]*re+16[4])^2+(16[2]*im+16[3]*z)^2)/(re*re+im*im);
   yy=137-1.7*max(-22,min(22,10*log10(max(0.000001,mag))));

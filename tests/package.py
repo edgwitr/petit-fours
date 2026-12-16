@@ -30,8 +30,21 @@ for name in modules:
     assert re.search(r'ui_begin\(\d+,\d+,"'+label.upper()+'"', source), name
     if "import dynamics-panel.jsfx-inc" in source:
         assert source.index("import panel.jsfx-inc") < source.index("import dynamics-panel.jsfx-inc"), name
+    # JSFX resolves shared DSP calls in import order. Detect missing or
+    # shadowed functions even when the affected instrument has no demo.
+    defined = set()
+    def check_functions(body, origin):
+        code = re.sub(r'//.*', '', body)
+        provided = re.findall(r'function\s+(pf_\w+)\s*\(',code)
+        assert len(provided)==len(set(provided)), origin
+        assert not defined.intersection(provided), (name,origin,defined.intersection(provided))
+        defined.update(provided)
+        missing = set(re.findall(r'\b(pf_\w+)\s*\(',code))-defined
+        assert not missing, (name,origin,missing)
     for part in re.findall(r'^import (\S+)', source, re.M):
         assert part.endswith('.jsfx-inc') and 'Effects/' + part in files, (name, part)
+        check_functions((fx/part).read_text(), part)
+    check_functions(source, name)
 for demo in (root / 'Examples').glob('*.RPP'):
     for ref in re.findall(r'<JS "([^"]+)"', demo.read_text()):
         assert ref in {'petit-fours/' + name for name in modules}, (demo, ref)

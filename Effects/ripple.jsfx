@@ -18,10 +18,8 @@ out_pin:Right
 @init
 first = 1;
 slew = pf_slew(0.008);
-phase = 0;
 size = ceil(0.03*srate)+4;
-memset(0,0,2*size);
-chorus.pos = chorus.phase = 0;
+chorus.age = chorus.pos = chorus.phase = 0;
 ext_tail_size = ceil(0.03*srate);
 
 @block
@@ -42,7 +40,6 @@ depth += slew*(depth_to-depth);
 wet += slew*(wet_to-wet);
 chorus.pf_chorus(0,size,pf_lfo_step(rate),depth,wet,spl0,spl1);
 spl0=chorus.left; spl1=chorus.right;
-phase=chorus.phase;
 
 @gfx 480 310
 ui_begin(480,310,"RIPPLE","STEREO CHORUS",0.56,0.89,0.79,0.07843,0.39216,0.32941,4);

@@ -4,7 +4,6 @@ tags: routing
 slider1:0<0,100,0.1>-Blend
 slider2:0<0,1,1{Chocolat,Whipped Cream}>-Theme
 import math.jsfx-inc
-import route.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:A Left

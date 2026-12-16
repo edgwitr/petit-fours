@@ -46,12 +46,12 @@ local(j,i,q,t,pitch,level,pan,y,source,mode,signal,dt) (
     source>=0 && source<i ? (
       mods[source*68]==5 ? (mode=q[12]; signal=mode==4 ? out[8+source] : out[2+source];);
     );
-    dt=hzstep*2^(t[2]/12);
+    dt=hzstep*pf_semitones(t[2]);
     out[8+i]=pf_wrap_fraction(t[0],max(0.000001,min(0.45,dt*(mode==3 ? 1+signal : 1))));
     y=pf_generator_tick(t,q[4],dt,mode,signal)*t[3];
     out[2+i]=y;
     !q[13] ? (
-      out[0]+=y*sqrt(1-t[4]); out[1]+=y*sqrt(1+t[4]);
+      out[0]+=y*pf_pan_gain(-t[4]); out[1]+=y*pf_pan_gain(t[4]);
     );
     j+=1;
   );

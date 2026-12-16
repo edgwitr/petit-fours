@@ -93,8 +93,8 @@ loop(voices,
     j=0; loop(16,state[j]+=smooth*(dest[j]-state[j]); j+=1;);
     fundamental=pf_pitch(p);
     // Slots 6..10 and 15..19 are the two phase banks. 21..24 are filters.
-    ua.pf_unison(p+6,fan_a,slider1,fundamental*2^(state[2]/12),count_a,state[4],state[6],state[10],state[12]);
-    ub.pf_unison(p+15,fan_b,slider7,fundamental*2^(state[3]/12),count_b,state[5],state[7],state[11],state[13]);
+    ua.pf_unison(p+6,fan_a,slider1,fundamental*pf_semitones(state[2]),count_a,state[4],state[6],state[10],state[12]);
+    ub.pf_unison(p+15,fan_b,slider7,fundamental*pf_semitones(state[3]),count_b,state[5],state[7],state[11],state[13]);
     pf_poly_output(p,state,ua.left+ub.left,ua.right+ub.right,fundamental);
   ) : state[0]=0;
   voice_i+=1;

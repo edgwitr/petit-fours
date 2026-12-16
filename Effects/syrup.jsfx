@@ -7,7 +7,6 @@ slider3:6<0,36,0.1>-Boost
 slider4:0<0,1,1{Chocolat,Whipped Cream}>-Theme
 slider5:0<0,100,0.01>-Out (%)
 import math.jsfx-inc
-import contour.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:A Left
@@ -21,7 +20,7 @@ up=pf_slew(slider1*0.001); down=pf_slew(slider2*0.001);
 gain=pf_gain(slider3);
 remaining=samplesblock;
 @sample
-value=pf_follow(value,min(1,max(abs(spl0),abs(spl1))*gain),up,down);
+value=pf_follow(value,min(1,pf_peak(spl0,spl1)*gain),up,down);
 remaining-=1;
 !remaining ? (slider5=100*value; sliderchange(16););
 

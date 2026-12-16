@@ -65,7 +65,7 @@ loop(10,
   voice+=1;
 );
 smooth=pf_slew(0.004);
-gain=pf_gain(slider13); pitch=24000/srate*2^(slider12/12);
+gain=pf_gain(slider13); pitch=24000/srate*pf_semitones(slider12);
 last_step=-1; ext_tail_size=-1;
 
 @serialize
@@ -88,7 +88,7 @@ while(midirecv(offset,status,note,vel)) (
 running=slider15 && (play_state&1);
 !running ? last_step=-1;
 beat=beat_position; beat_inc=tempo/(60*srate);
-gain_to=pf_gain(slider13); pitch_to=24000/srate*2^(slider12/12);
+gain_to=pf_gain(slider13); pitch_to=24000/srate*pf_semitones(slider12);
 voice=0;
 loop(10,
   512[voice] ? (biscuit_hit(voice,112,slider11); 512[voice]=0;);

@@ -38,7 +38,7 @@ v3+=k*(target3-v3);
 v4+=k*(target4-v4);
 fx.pf_bands(27,0,size,spl0,spl1,v1,v2,v3,v4,0);
 spl0=fx.left; spl1=fx.right;
-peak_l=max(abs(spl0),peak_l*decay); peak_r=max(abs(spl1),peak_r*decay);
+peak_l=pf_peak_hold(peak_l,spl0,decay); peak_r=pf_peak_hold(peak_r,spl1,decay);
 
 @gfx 530 280
 ui_begin(530,280,"QUINCE","DYNAMIC EQ",0.62,0.85,1,0.12,0.35,0.55,5);

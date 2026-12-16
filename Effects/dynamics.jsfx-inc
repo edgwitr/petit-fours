@@ -1,11 +1,9 @@
 // Stereo-linked detectors. Reduction is positive dB.
 @init
-function pf_peak(l,r) (max(abs(l),abs(r)););
-function pf_db(v) (20*log10(max(0.000000001,v)););
 function pf_press(gr,peak,threshold,slope,attack,release) local(over,wanted) (
   over=pf_db(peak)-threshold;
   wanted=slope*(over < -3 ? 0 : over > 3 ? over : (over+3)*(over+3)/12);
-  gr+(wanted-gr)*(wanted>gr ? attack : release);
+  pf_follow(gr,wanted,attack,release);
 );
 // State: held peak, remaining hold samples, gain. A 3 dB hysteresis
 // prevents the gate from toggling between successive waveform peaks.
@@ -18,7 +16,7 @@ local(target,opening) (
     b[3]=opening;
     target=opening ? 1 : pf_gain(-range);
   );
-  b[2]+=(target-b[2])*(target>b[2] ? attack : release);
+  b[2]=pf_follow(b[2],target,attack,release);
   b[2];
 );
 // Zero lookahead, sample peaks only. Clamp even while recovering.

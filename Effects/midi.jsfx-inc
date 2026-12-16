@@ -8,7 +8,9 @@ function pf_reserve(cells) local(start) (
   pf_next_cell+=cells;
   start;
 );
-function pf_pitch(p) ( p[12]*2^(bends[p[2]]/6); );
+function pf_bend(ch) (2*bends[ch];);
+function pf_pitch_offset(p,st) (p[12]*pf_semitones(pf_bend(p[2])+st););
+function pf_pitch(p) (pf_pitch_offset(p,0););
 function pf_midi_init(count,slots,random_slot) (
   voices=count; stride=slots; pf_random_slot=random_slot;
   bends=256; pedals=280; wheel=304; wheel_smooth=320;

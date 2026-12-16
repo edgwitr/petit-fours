@@ -26,11 +26,11 @@ out_pin:Right
 
 @init
 pf_layer_init(slider7);
-control=2^(slider2/12);
+control=pf_semitones(slider2);
 
 @block
 pf_layer_block(slider3,slider4,slider5,slider6,slider7);
-target=2^(slider2/12);
+target=pf_semitones(slider2);
 
 @sample
 control+=layer_slew*(target-control);

@@ -1,8 +1,5 @@
-// Linear gains. A split duplicates a correlated stereo pair, so a linear
-// crossfade preserves unity at every position. A mixer can exceed unity.
+// REAPER channel routing. Linear mixing and crossfades live in math.
 @init
-function pf_mix(a,b,ga,gb) (a*ga+b*gb;);
-function pf_fade(a,b,x) (pf_mix(a,b,1-x,x););
 function pf_split(left,right,amount) (
   spl2=left*amount;
   spl3=right*amount;

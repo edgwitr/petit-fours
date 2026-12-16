@@ -21,3 +21,8 @@ function pf_lfo_wave(p,shape) (
   shape==4 ? (p<0.5 ? 1 : -1) :
   pf_lfo_sine(p,0);
 );
+
+function pf_ring_gain(phase,wet) (1+wet*(pf_lfo_cosine(phase)-1););
+function pf_pan_lfo(phase,offset,shape,depth) (
+  1-depth*0.5*(1+pf_lfo_shape(pf_lfo_sine(phase,offset),shape));
+);

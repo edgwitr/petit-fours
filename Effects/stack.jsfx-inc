@@ -59,8 +59,8 @@ function pf_stack_compile(base,plan,states) local(n,id,q,b,kind) (
     memcpy(plan,q,7); plan[7]=b+1; plan[8]=id;
     kind==1 ? (
       plan[5]=max(1,min(3,floor(q[5])));
-      plan[6]=2^(q[6]/1200);
-      plan[2]=2^(q[2]/12); plan[3]=q[3]*0.01; plan[4]=q[4]*0.01;
+      plan[6]=pf_cents(q[6]);
+      plan[2]=pf_semitones(q[2]); plan[3]=q[3]*0.01; plan[4]=q[4]*0.01;
     ) : kind==2 ? plan[1]=q[1]*0.01 :
     kind==3 ? (
       plan[1]=pf_sift_g(q[1]); plan[2]=pf_sift_d(q[2]); plan[4]=q[4]*0.01;
@@ -81,10 +81,10 @@ local(q,id,b,k,y,pan,step,g,damp,mode) (
     id=q[8]; k=q[0]; b=q[7]+8*voice;
     b[7]!=stamp ? (memset(b,0,7); b[7]=stamp;);
     k==1 ? (
-      step=id<=2 ? 2^(controls[1+id]/12) : q[2];
+      step=id<=2 ? pf_semitones(controls[1+id]) : q[2];
       pan=id<=2 ? controls[5+id] : q[4];
       y=pf_stack(b,q[1],hzstep*step,q[5],q[6])*(id<=2 ? controls[3+id] : q[3]);
-      left+=y*sqrt(1-pan); right+=y*sqrt(1+pan);
+      left+=y*pf_pan_gain(-pan); right+=y*pf_pan_gain(pan);
     ) : k==2 ? (
       y=pf_noise()*(id==3 ? controls[8] : q[1]);
       left+=y; right+=y;
@@ -92,8 +92,8 @@ local(q,id,b,k,y,pan,step,g,damp,mode) (
       g=id==4 ? pf_sift_g(controls[0]) : q[1];
       damp=id==4 ? pf_sift_d(controls[1]) : q[2];
       mode=q[3];
-      left+=q[4]*(pf_svf(b,left,g,damp,mode)-left);
-      right+=q[4]*(pf_svf(b+2,right,g,damp,mode)-right);
+      left=pf_fade(left,pf_svf(b,left,g,damp,mode),q[4]);
+      right=pf_fade(right,pf_svf(b+2,right,g,damp,mode),q[4]);
     ) : k==5 ? (
       left=pf_eq_tick(q+1,b,left); right=pf_eq_tick(q+1,b+2,right);
     ) : k==4 ? (left+=external[0]; right+=external[1];);

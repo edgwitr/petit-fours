@@ -1,5 +1,19 @@
-// Decibels, one-pole smoothing time (seconds), and low-pass coefficients.
+// Stateless audio primitives. Pitch inputs are intervals, pan is bipolar.
 @init
 function pf_gain(db) (10^(db/20););
 function pf_slew(seconds) (1-exp(-1/(seconds*srate)););
 function pf_lowpass(hz) (1-exp(-2*$pi*hz/srate););
+function pf_db(v) (20*log10(max(0.000000001,v)););
+function pf_peak(l,r) (max(abs(l),abs(r)););
+function pf_semitones(st) (2^(st/12););
+function pf_cents(ct) (2^(ct/1200););
+function pf_pan_gain(p) (sqrt(1+p););
+function pf_fan_pan(p,width,offset) (p+(1-abs(p))*width*offset;);
+function pf_mix(a,b,ga,gb) (a*ga+b*gb;);
+function pf_fade(a,b,x) (pf_mix(a,b,1-x,x););
+function pf_peak_hold(peak,sample,decay) (max(abs(sample),peak*decay););
+function pf_soft(x) (x/sqrt(1+x*x););
+function pf_quantize(x,levels) (floor(x*levels+0.5)/levels;);
+function pf_follow(level,x,up,down) (
+  level+(x-level)*(x>level ? up : down);
+);

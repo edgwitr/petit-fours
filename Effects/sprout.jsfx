@@ -52,7 +52,7 @@ vib_step=pf_lfo_step(5);
 kind=slider1==0 ? 3 : slider1==1 ? 4 : 2;
 // Match pulse RMS to saw/triangle. Sub has a comparable level at full blend.
 wave_gain=kind==4 ? 0.58 : 1;
-spread_to=2^(slider2/2400);
+spread_to=pf_cents(slider2*0.5);
 sub_to=slider3*0.01;
 cut_to=slider4;
 res_to=slider5/90;
@@ -100,7 +100,7 @@ loop(voices,
   p=i*stride;
   p[0] ? (
     env=p[5]=pf_env_tick(p,p[5],attack,decay,held,release);
-    freq=wheel_smooth[p[2]]>0.00001 ? p[12]*2^(bends[p[2]]/6+vib*wheel_smooth[p[2]]) : pf_pitch(p);
+    freq=wheel_smooth[p[2]]>0.00001 ? pf_pitch_offset(p,12*vib*wheel_smooth[p[2]]) : pf_pitch(p);
     freq*=pitch;
     da=freq/width; db=freq*width;
     drift>0.00001 ? (
@@ -115,7 +115,7 @@ loop(voices,
     p[8]+=freq*0.5; p[8]-=floor(p[8]);
     // Stronger attacks brighten even negative-envelope patches.
     hz=min(0.44*srate,max(25,color*2^(depth*env+1.6*(p[4]-0.8))));
-    lp=pf_svf(p+9,x,tan($pi*hz/srate),damping,0);
+    lp=pf_svf(p+9,x,pf_warp(hz,0.44),damping,0);
     sig=lp*env*p[4];
     pan=((p[1]%7)-3)*0.045;
     sum_l+=sig*(1-pan); sum_r+=sig*(1+pan);

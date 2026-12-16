@@ -28,8 +28,8 @@ twet=slider3*0.01;
 g+=(tg-g)*slew;
 d+=(td-d)*slew;
 wet+=(twet-wet)*slew;
-spl0+=wet*(pf_svf(0,spl0,g,d,slider4)-spl0);
-spl1+=wet*(pf_svf(2,spl1,g,d,slider4)-spl1);
+spl0=pf_fade(spl0,pf_svf(0,spl0,g,d,slider4),wet);
+spl1=pf_fade(spl1,pf_svf(2,spl1,g,d,slider4),wet);
 
 @gfx 480 250
 ui_begin(480,250,"SIFT","FILTER",1,0.78,0.49,0.51,0.27,0.09,5);

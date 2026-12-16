@@ -63,6 +63,7 @@ import rack.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
 import matrix.jsfx-inc
+import stereo.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
 import charlotte-bank.jsfx-inc
@@ -71,7 +72,6 @@ import reverb.jsfx-inc
 import saturation.jsfx-inc
 import motion.jsfx-inc
 import bands.jsfx-inc
-import route.jsfx-inc
 import rack-catalog.jsfx-inc
 import assort.jsfx-inc
 import assort-panel.jsfx-inc
@@ -993,7 +993,7 @@ lane_j=0; loop(lane_n,
   lane_q=lane_plan+9*lane_j; lane_id=lane_q[8];
   lane_id<=2 ? (
     lane_s=1+6*(lane_id-1);
-    lane_q[1]=slider(lane_s); lane_q[5]=slider(lane_s+4); lane_q[6]=2^(slider(lane_s+5)/1200);
+    lane_q[1]=slider(lane_s); lane_q[5]=slider(lane_s+4); lane_q[6]=pf_cents(slider(lane_s+5));
   ) : lane_id==4 ? lane_q[3]=slider15;
   lane_j+=1;
 );
@@ -1061,8 +1061,8 @@ fx_run ? (
   yl=pf_fade(yl,box.left,fx_mix);
   yr=pf_fade(yr,box.right,fx_mix);
 );
-spl0=yl/sqrt(1+yl*yl);
-spl1=yr/sqrt(1+yr*yr);
+spl0=pf_soft(yl);
+spl1=pf_soft(yr);
 
 @gfx 900 830
 // Open saved racks on the FX page when the user left them there.

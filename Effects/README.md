@@ -7,35 +7,46 @@
 | --- | --- |
 | math、dynamics、filter、delay → bands | ID 25〜32 の単体・ラック共通処理。正規化した値を渡す。状態は 16 セル、Taffy は続けて左右のリング 2 本を使う |
 | biscuit-kit | 10 音 × 2 キットの 24 kHz 波形を生成。声部は 0〜159、波形は 4096 から。親の Biscuit は 256〜415 にステップを保存し、900000 から MIDI キューを置く |
-| math | dB から振幅、平滑化係数、1 極ローパスの係数 |
-| osc / filter | 発振器、ノイズ、状態変数フィルター。スタックに連続 3 スロット、フィルターにチャンネルごと 2 スロット |
+| math | dB と振幅、半音・セントと周波数比、パン、線形ミックス、クロスフェード、ソフトクリップ、量子化、平滑化、振幅追従、ピーク検出 |
+| math → stereo | pf_rotate はステレオ回転。pf_stereo は幅・極性・左右入替用に 4 セル。pf_meter はピークと相関の計算に 5 セル。pf_crush は 3 セルで先頭を 1 に初期化 |
+| math → osc / filter | 発振器、ノイズ、状態変数フィルター。スタックに連続 3 スロット、フィルターにチャンネルごと 2 スロット |
 | osc → generator | 発振器間の位相変調、リング変調、FM、Sync、ステレオ加算（pf_audio_mix の出力領域は 14 セル）。Charlotte Pollen で使用 |
 | env / lfo | ADSR と周期変調。各ボイスのエンベロープと共通の位相を分ける |
 | wavetable | pf_table_build(base) で 8208 セルに 4 波形 × 4 帯域を生成。pf_table_tick(state,base,step,pos) でボイスごとの位相を進めて補間する |
 | generator / wavetable → layer | Sugar、Dust、Marble の共通発音処理。ボイスの 6〜7 番を発振位相またはノイズのフィルター状態に使用 |
-| voice → midi | 1 音源につき 1 プール。下記のメモリ配置を共用する |
+| math → voice → midi | 1 音源につき 1 プール。下記のメモリ配置を共用する |
 | env / lfo / pattern → rack | C〜H の固定 ID、周期計算、位相、関連接続の解除。使用中の LFO だけを毎サンプル進める |
 | mod / matrix | 個別の深さの平滑化と、複数ルートの加算。matrix は順に変調元番号、変調先番号、深さ (%) を読む |
-| contour | pf_follow で振幅を平滑化し、pf_segments は時間と到達値の組を線形補間する |
+| contour | pf_segments は時間と到達値の組を線形補間する |
 | env / voice / midi / panel → capture | Slice と Dusting の共通録音、補間、8 声の再生、保存。MIDI キュー直後に 768002 セルを確保する |
-| route | 線形ミックス、クロスフェード、3/4 への複製 |
-| delay | 書き込み位置とバッファを指定して小数サンプルの遅延を補間。Popcorn と Ripple を参照 |
-| saturation | 3 種のカーブと 2 倍オーバーサンプリング。左右別インスタンスと各 192 スロット、遅延補正 16 サンプル |
+| route | REAPER の 3/4 への複製 |
+| math → delay | 書き込み位置とバッファを指定して小数サンプルの遅延を補間。Popcorn と Ripple を参照 |
+| math → saturation | 3 種のカーブと 2 倍オーバーサンプリング。左右別インスタンスと各 192 スロット、遅延補正 16 サンプル |
 | math、lfo、delay、saturation → motion | ラック ID 19〜24 の共通処理。ホストは物理単位で値を渡し、Mix を適用する。状態は 10 セル、可変遅延用の 2 本のリングは別領域 |
 | math → dynamics | Press、Shell、Crown、Shard の共通処理。単体のメーターは panel の後に dynamics-panel を読み込む |
 | math → reverb | 8 本の帰還経路とステレオ出力。Mousse が最小例 |
 | preset → panel | 音色の照合・復元と画面部品。テーマは音色から独立させる |
 | charlotte-bank | Charlotte 専用のデータ。preset の後に読み込む |
 
+## 共通処理の追加と検証
+
+音の計算は単体、ラック、発音部から同じ関数を呼ぶ。ホスト側でスライダーの単位換算、変調、処理順、保存、バッファの割り当てを行う。状態は各ボイス・各 FX ごとに分ける。たとえば Ripple と Mint のコーラスは同じ pf_chorus を呼び、インスタンスの pos、phase、age を初期化する。ラック内で複数の Ripple を扱うときは各 ID の状態を呼び出し前に復元し、直後に保存する。
+
+- pf_delay_pair は入力を書いてから読み、0 サンプルの遅延にも対応する。age は今回の書き込みより前の有効サンプル数。再利用時は 0 に戻す。帰還系の読み出しには書き込み前に pf_echo_read を使う。
+- pf_semitones と pf_cents は比率を返す。pf_pan_gain は左右にそれぞれ -pan と pan を渡す。中央で各チャンネルが 1 になる。
+- ルートで `python3 tests/package.py` を実行すると import 順に pf_ 関数の未定義と重複を検査する。
+- `python3 tests/fx_parity.py` が表示する一時 RPP を REAPER の別タブで開く。全件終了後に 32 of 32 を確認し、閉じて `python3 tests/fx_parity.py --clean` を実行する。単体の初期化・ブロック・サンプル処理を抽出し、代表値を固定してラック 1 枠と左右の出力を先頭から比較する。最大絶対誤差の許容値は 0.000001 未満。Popcorn は同じ短いタップとバッファ長で比較する。オートメーション時の平滑化と長い残響の一致はこの検査の対象外。
+
 ## MIDI とボイス
 
 ```eel
+import math.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
 
 @init
 pf_midi_init(8,16,0);
-slew = 1-exp(-1/(0.006*srate));
+slew = pf_slew(0.006);
 
 @block
 pf_midi_block();

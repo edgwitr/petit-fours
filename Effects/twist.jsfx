@@ -42,8 +42,8 @@ center += slew*(center_to-center);
 span += slew*(span_to-span);
 wet += slew*(wet_to-wet);
 phase = pf_lfo_tick(phase,pf_lfo_step(rate));
-spl0+=wet*(pf_phaser_channel(0,spl0,center,span,pf_lfo_sine(phase,0))-spl0);
-spl1+=wet*(pf_phaser_channel(4,spl1,center,span,pf_lfo_cosine(phase))-spl1);
+spl0=pf_fade(spl0,pf_phaser_channel(0,spl0,center,span,pf_lfo_sine(phase,0)),wet);
+spl1=pf_fade(spl1,pf_phaser_channel(4,spl1,center,span,pf_lfo_cosine(phase)),wet);
 
 @gfx 480 310
 ui_begin(480,310,"TWIST","STEREO PHASER",0.95,0.68,0.91,0.53333,0.21569,0.46275,5);

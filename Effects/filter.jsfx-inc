@@ -1,22 +1,27 @@
 // Two-integrator state variable filter. Pass two unique slots per channel.
 // g = tan(pi*cutoff/sample_rate); damping must be positive.
 @init
-function pf_svf(buf,x,g,damping,mode) local(bp,lp) (
+function pf_svf_mix(buf,x,g,damping,dry,band,low) local(bp,lp) (
   bp=(buf[0]+g*(x-buf[1]))/(1+g*(g+damping));
   lp=buf[1]+g*bp;
   buf[0]=2*bp-buf[0];
   buf[1]=2*lp-buf[1];
-  mode==0 ? lp : mode==1 ? damping*bp : x-damping*bp-lp;
+  dry*x+band*bp+low*lp;
+);
+function pf_svf(buf,x,g,damping,mode) (
+  pf_svf_mix(buf,x,g,damping,mode==2,mode==0 ? 0 : mode==1 ? damping : -damping,
+    mode==0 ? 1 : mode==1 ? 0 : -1);
 );
 
 // Sift hosts supply Hz and resonance in percent.
-function pf_sift_g(hz) (tan($pi*min(0.45,max(30,hz)/srate)););
+function pf_warp(hz,limit) (tan($pi*min(limit,hz/srate)););
+function pf_sift_g(hz) (pf_warp(max(30,hz),0.45););
 function pf_sift_d(percent) (1.5-0.012*percent;);
 
 // TPT state-variable EQ. The coefficients are shared by both channels.
 // out[0..4] = integrator gain, damping, dry, band and low weights.
 function pf_eq_prepare(out,hz,db,q,mode) local(g,a,k) (
-  g=tan($pi*min(0.45,max(20,hz)/srate));
+  g=pf_warp(max(20,hz),0.45);
   a=10^(db/40); k=1/max(0.25,q);
   mode==0 ? (
     k/=a; out[2]=1; out[3]=k*(a*a-1); out[4]=0;
@@ -29,12 +34,8 @@ function pf_eq_prepare(out,hz,db,q,mode) local(g,a,k) (
   );
   out[0]=g; out[1]=k;
 );
-function pf_eq_tick(c,b,x) local(g,bp,lp) (
-  g=c[0];
-  bp=(b[0]+g*(x-b[1]))/(1+g*(g+c[1]));
-  lp=b[1]+g*bp;
-  b[0]=2*bp-b[0]; b[1]=2*lp-b[1];
-  c[2]*x+c[3]*bp+c[4]*lp;
+function pf_eq_tick(c,b,x) (
+  pf_svf_mix(b,x,c[0],c[1],c[2],c[3],c[4]);
 );
 function pf_eq_label(mode) (
   mode==0 ? "Bell" : mode==1 ? "Low shelf" : mode==2 ? "High shelf" : "Notch";

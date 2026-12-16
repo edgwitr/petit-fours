@@ -1,6 +1,6 @@
 // Each channel needs a distinct instance and 192 zeroed slots. Wrap pos downward modulo 32. PDC: 16 samples.
 @init
-function pf_soft(x) ( x / sqrt(1 + x*x); );
+
 
 // Blend the modes briefly when switching. Ember biases the transfer curve
 // to add even harmonics; subtract the idle value before the DC filter.
@@ -9,6 +9,13 @@ function pf_shape(x, warmth, edge) local(base, z) (
   z = min(1.5, max(-1.5, x));
   base + warmth * (1.25 * (pf_soft(x * 1.25 + 0.6) - 0.514495755428) - base)
        + edge * (z - z*z*z * (4/27) - base);
+);
+
+// Match the peak-to-peak span of a -12 dBFS reference.
+function pf_sat_makeup(gain,warm,hard,amount) local(ref,v,span) (
+  ref=0.25118864315; v=ref*gain;
+  span=(pf_shape(v,warm,hard)-pf_shape(-v,warm,hard))*0.5;
+  (ref/max(0.001,span))^amount;
 );
 
 // Odd taps of a normalized Blackman-windowed half-band filter.

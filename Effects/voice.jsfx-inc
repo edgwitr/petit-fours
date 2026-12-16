@@ -15,7 +15,7 @@ function pf_voice_start(note, ch, vel) local(i, p, best, score, low) (
   p[0] = p[13] = 1; p[1] = note; p[2] = ch; p[3] = (age += 1);
   p[4] = sqrt(vel/127); p[11] = 1;
   pf_random_slot ? p[pf_random_slot] = rand(2.0)-1;
-  p[12] = base_hz * 2 ^ ((note - 69)/12);
+  p[12] = base_hz * pf_semitones(note-69);
 );
 
 function pf_voice_release(ch, note, all) local(i, p) (

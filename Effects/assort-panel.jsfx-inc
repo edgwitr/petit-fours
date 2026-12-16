@@ -236,7 +236,7 @@ local(gu,flag,free_lfo,gy,gp,gm,gj,menu_pick,meter,kind,seconds) (
     meter=fx_state+16+(selected-1)*20;
     ui_caption(26,456,"OUTPUT");
     sprintf(#stats,"L %.1f dB     R %.1f dB     Correlation %+.2f",
-      20*log10(max(0.000001,meter[9])),20*log10(max(0.000001,meter[10])),
+      pf_db(max(0.000001,meter[9])),pf_db(max(0.000001,meter[10])),
       meter[13]/sqrt(max(10^-24,meter[11]*meter[12])));
     ui_dim(); ui_text(26,482,#stats,1,0);
   ) : kind==13 ? (

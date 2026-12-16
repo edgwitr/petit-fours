@@ -10,7 +10,7 @@ function pf_band_coeff(hz) local(g) (
 // a,d,w,h,j are normalized rack values. First 16 cells are private.
 // All dynamics use stereo-linked detection. Taffy owns two extra rings.
 function pf_bands(t,b,size,l,r,a,d,w,h,j) instance(left,right)
-local(g,ll,lr,hl,hr,lo,hi,atk,rel,slope,peak,amount,gain,buf,pos,dl,dr,age) (
+local(g,ll,lr,hl,hr,lo,hi,atk,rel,slope,peak,amount,gain,pos,age) (
   t<=26 ? (
     g=pf_band_coeff(30*600^a);
     ll=pf_band_lp(b,l,g); lr=pf_band_lp(b+1,r,g);
@@ -38,8 +38,8 @@ local(g,ll,lr,hl,hr,lo,hi,atk,rel,slope,peak,amount,gain,buf,pos,dl,dr,age) (
   ) : t==29 ? (
     peak=pf_peak(l,r);
     rel=pf_slew(0.055);
-    b[0]+=(peak-b[0])*(peak>b[0] ? pf_slew(0.0005) : rel);
-    b[1]+=(peak-b[1])*(peak>b[1] ? pf_slew(0.018) : rel);
+    b[0]=pf_follow(b[0],peak,pf_slew(0.0005),rel);
+    b[1]=pf_follow(b[1],peak,pf_slew(0.018),rel);
     amount=max(0,min(1,(b[0]-b[1])/max(0.0001,b[0])));
     gain=1+w*(pf_gain(24*(d+(a-d)*amount)-12)-1);
     left=l*gain; right=r*gain;
@@ -51,11 +51,8 @@ local(g,ll,lr,hl,hr,lo,hi,atk,rel,slope,peak,amount,gain,buf,pos,dl,dr,age) (
     lo=d*pf_band_lp(b,(l-r)*0.5,pf_band_coeff(30*20^a));
     left=l-lo; right=r+lo;
   ) : (
-    buf=b+16; pos=b[0]; age=b[1];
-    buf[pos]=l; buf[size+pos]=r;
-    dl=0.02*srate*a; dr=0.02*srate*d;
-    left=age>=dl ? pf_tap(buf,pos,size,dl) : age+1>dl ? buf[0]*(age+1-dl) : 0;
-    right=age>=dr ? pf_tap(buf+size,pos,size,dr) : age+1>dr ? buf[size]*(age+1-dr) : 0;
+    pos=b[0]; age=b[1];
+    this.pf_delay_pair(b+16,size,pos,age,l,r,0.02*srate*a,0.02*srate*d);
     b[0]=pf_advance(pos,size); b[1]=min(size,age+1);
   );
 );

@@ -1,0 +1,32 @@
+// Shared stereo transforms. Spatula owns 4 matrix cells then 5 meter cells.
+@init
+function pf_rotate(l,r,angle) instance(left,right) local(c,s) (
+  c=cos(angle); s=sin(angle);
+  left=c*l-s*r; right=s*l+c*r;
+);
+function pf_approach(x,target,k) (
+  abs(target-x)<0.000000000001 ? target : x+k*(target-x);
+);
+function pf_stereo(b,l,r,gain,width,mode,k) instance(left,right) local(side,ll,rr) (
+  mode&16 ? gain=0;
+  side=mode&1 ? 0 : width*(mode&8 ? -1 : 1);
+  ll=(mode&2 ? -gain : gain)*0.5; rr=(mode&4 ? -gain : gain)*0.5;
+  b[0]=pf_approach(b[0],ll*(1+side),k);
+  b[1]=pf_approach(b[1],rr*(1-side),k);
+  b[2]=pf_approach(b[2],ll*(1-side),k);
+  b[3]=pf_approach(b[3],rr*(1+side),k);
+  left=pf_mix(l,r,b[0],b[1]); right=pf_mix(l,r,b[2],b[3]);
+);
+function pf_meter(b,l,r,decay,avg) (
+  b[0]=pf_peak_hold(b[0],l,decay); b[1]=pf_peak_hold(b[1],r,decay);
+  b[2]+=avg*(l*l-b[2]); b[3]+=avg*(r*r-b[3]); b[4]+=avg*(l*r-b[4]);
+);
+// Three state cells. Set phase to one on the first sample to capture immediately.
+function pf_crush(b,l,r,bits,rate) instance(left,right) local(capture,levels) (
+  capture=floor(b[0]); b[0]+=min(1,rate/srate)-capture;
+  capture ? (
+    levels=2^(bits-1);
+    b[1]=pf_quantize(l,levels); b[2]=pf_quantize(r,levels);
+  );
+  left=b[1]; right=b[2];
+);

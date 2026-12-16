@@ -36,8 +36,8 @@ v1+=k*(target1-v1);
 v2+=k*(target2-v2);
 v3+=k*(target3-v3);
 fx.pf_motion(21,0,16,size,spl0,spl1,v1,v2,0);
-spl0+=v3*(fx.left-spl0);
-spl1+=v3*(fx.right-spl1);
+spl0=pf_fade(spl0,fx.left,v3);
+spl1=pf_fade(spl1,fx.right,v3);
 
 @gfx 530 310
 ui_begin(530,310,"HONEYCOMB","COMB",1,0.84,0.44,0.54,0.33,0.05,4);

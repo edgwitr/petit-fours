@@ -52,7 +52,7 @@ local(p,v,ratio,n,sum,span,start,phase,second) (
     n=tape[0]; sum=p=0;
     n>1 ? loop(voices,
       p[0] ? (
-        ratio=tape[1]/srate*2^((p[1]-root+2*bends[p[2]])/12);
+        ratio=tape[1]/srate*pf_semitones(p[1]-root+pf_bend(p[2]));
         p[6]!=p[3] ? (
           p[6]=p[3]; p[7]=granular ? 0 : position*(n-2);
           p[8]=p[9]=position*(n-2);

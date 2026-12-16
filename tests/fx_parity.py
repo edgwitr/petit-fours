@@ -1,0 +1,108 @@
+"""Compare real standalone sections against a one-slot rack in REAPER.
+Open the printed RPP, read the summary, close the tab, then run with --clean.
+No master send. Each frame runs one pair, using independent memory regions.
+"""
+from pathlib import Path
+import re
+import sys
+import tempfile
+
+root=Path(__file__).resolve().parents[1]
+fx=root/'Effects'
+fixture=fx/'parity-check.jsfx'
+if '--clean' in sys.argv:
+    if fixture.exists() and fixture.read_text().startswith('desc:FX Parity QA\n'):
+        fixture.unlink()
+    sys.exit()
+
+rack=(fx/'assort.jsfx').read_text()
+imports=rack[rack.index('import '):rack.index('import preset')]
+catalog=(fx/'rack-catalog.jsfx-inc').read_text()
+names=re.search(r'pf_fx_menu\(\) \("([^"]+)',catalog)[1].split('|')
+# Use audible settings where Init is neutral. Turntable is tempo-synced.
+settings={
+    'Swirl':([27,70],'p[10]=0.8; p[16]=0.7;'),
+    'Turntable':([85,180,2,2],'p[13]=0.85; p[344]=1;'),
+    'Pinch':([-9],'p[10]=0.75;'),
+    'Coulis':([1000,6,1,0],'p[13]=2/3;'),
+    'Ribbon':([60],'p[10]=0.6;'),
+    'Spatula':([-6,150,0,1,0,1,0],'p[10]=0.75; p[13]=0.75; p[344]=10;'),
+    'Strudel':([220,100,0],'p[16]=0;'),
+    'Domino':([0,-6],'p[13]=0.25;'),
+}
+src='''desc:FX Parity QA
+options:maxmem=8388608
+'''+imports+'''
+@init
+p=4200000; rs=p+608; sources=p+584;
+ring_size=ceil(0.03*srate)+4;
+@gfx 640 280
+gfx_set(0.11,0.08,0.09); gfx_rect(0,0,gfx_w,gfx_h);
+gfx_setfont(1,"Arial",17);
+qa_frame+=1;
+'''
+for i,name in enumerate(names,1):
+    standalone=(fx/(name.lower()+'.jsfx')).read_text()
+    sliders=re.findall(r'^slider\d+:([^<]+)<',standalone,re.M)
+    values,patch=settings.get(name,(sliders,''))
+    code=standalone.split('@init')[1].split('@gfx')[0]
+    code=re.sub(r'//[^\n]*','',code).replace('@block','')
+    code=re.sub(r'\bslider(\d+)\b',lambda m:'('+str(values[int(m[1])-1])+')',code)
+    code=re.sub(r'\bspl([0123])\b',r'qa_s\1',code)
+    code=re.sub(r'\b(ext_tail_size|pdc_\w+)\b',r'qa_\1',code)
+    setup,sample=code.split('@sample')
+    # Popcorn's separate host buffer is larger. Test one short, shared tap.
+    if name=='Popcorn':
+        setup=setup.replace('min(4000000,ceil(8*srate)+2)','pf_echo_limit()')
+        setup=setup.replace('pf_echo_beats((3))','pf_echo_beats(0)')
+        patch='p[344]=0;'
+    duration='min(160100,ceil(15*srate/max(1,tempo))+512)' if name=='Popcorn' else 'ceil(0.07*srate)'
+    src+=f'''
+qa_frame=={i} ? (
+  memset(0,0,400000); memset(p,0,1120);
+  pf_box_patch(p,4); pf_lane_add(p,p+296,{i}); {patch}
+  memset(pf_slot(rs,0),0.7,320512);
+  pf_box_plan(p,rs);
+  {setup}
+  qa_i=qa_diff=qa_peak=0;
+  loop({duration},
+    qa_s0=qa_l=qa_i==0 ? 1 : 0.53*sin(qa_i*0.17)+0.26*cos(qa_i*0.49);
+    qa_s1=qa_r=qa_i==0 ? -0.7 : 0.72*cos(qa_i*0.053);
+    {sample}
+    qa_box.pf_box_tick(p,rs,sources,ring_size,0.01,qa_l,qa_r);
+    qa_diff=max(qa_diff,pf_peak(qa_s0-qa_box.left,qa_s1-qa_box.right));
+    qa_peak=max(qa_peak,pf_peak(qa_s0,qa_s1));
+    qa_i+=1;
+  );
+  qa_worst=max(qa_worst,qa_diff);
+  qa_diff<0.000001 && qa_peak>0.001 && qa_peak<10 ? qa_pass+=1 : (
+    sprintf(#err," {name} %.8f",qa_diff); strcat(#errors,#err);
+  );
+);
+'''
+src+='''
+gfx_set(1,0.94,0.86); gfx_x=20; gfx_y=20;
+gfx_printf("Standalone / rack   %d of TOTAL   |   %d Hz",qa_pass,srate);
+gfx_x=20; gfx_y=60; gfx_printf("Max absolute error  %.10f",qa_worst);
+gfx_x=20; gfx_y=100; gfx_drawstr(#errors);
+gfx_x=20; gfx_y=160; gfx_printf("Frames %d",qa_frame);
+'''.replace('TOTAL',str(len(names)))
+with fixture.open('x') as f:
+    f.write(src)
+with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='ParityQA',delete=False) as f:
+    f.write('''<REAPER_PROJECT 0.1 "7.35" 0
+  TEMPO 120 4 4
+  <TRACK
+    MAINSEND 0
+    <FXCHAIN
+      SHOW 1
+      LASTSEL 0
+      BYPASS 0 0 0
+      <JS "petit-fours/parity-check.jsfx" ""
+        -
+      >
+    >
+  >
+>
+''')
+    print(f.name)

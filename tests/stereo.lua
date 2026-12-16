@@ -2,16 +2,39 @@
 -- Execute the actual section expressions under Lua, not a JSFX host.
 local function compile(section,env)
   local src=section:gsub("//[^\n]*",""):gsub("%$pi","pi")
-  src=src:gsub("(%w+)([+*/%-])=([^;]+);","%1=%1%2(%3);")
+  src=src:gsub("(%w+)%s*([+*/%-])=([^;]+);","%1=%1%2(%3);")
   if setfenv then return setfenv(assert(loadstring(src)),env) end
   return assert(load(src,"dsp","t",env))
+end
+-- Read the shared arithmetic functions directly. The matrix output goes
+-- into a separate instance, just like the two instance fields in JSFX.
+local function bind(env,module,name,instance)
+  local file=assert(io.open("Effects/"..module..".jsfx-inc"))
+  local suffix=instance and " instance%b() local%b() " or "%s*"
+  local args,body=file:read("*a"):match("function "..name.."%((.-)%)"..suffix.."(%b())")
+  file:close()
+  local code=body:sub(2,-2):gsub("^%s+",""):gsub("%s+$","")
+  if instance then
+    code="local c,s,left,right; "..code.." return left,right"
+  else
+    code=code:gsub("([^;]+);$"," return %1;")
+  end
+  local fn=compile("return function("..args..") "..code.." end",env)()
+  if instance then
+    env[instance]={[name]=function(...) env[instance].left,env[instance].right=fn(...) end}
+  else env[name]=fn end
 end
 local function effect(name,rate,a,b)
   local file=assert(io.open("Effects/"..name..".jsfx"))
   local text=file:read("*a")
   file:close()
   local env={srate=rate,slider1=a,slider2=b,cos=math.cos,sin=math.sin,
-    pi=math.pi,floor=math.floor,pf_slew=function(t) return 1-math.exp(-1/(rate*t)) end}
+    pi=math.pi,floor=math.floor,exp=math.exp}
+  bind(env,"math","pf_slew")
+  bind(env,"stereo","pf_rotate","rot")
+  for _,fn in ipairs({"pf_lfo_step","pf_lfo_tick","pf_lfo_cosine","pf_ring_gain"}) do
+    bind(env,"lfo",fn)
+  end
   compile(text:match("@init(.-)@block"),env)()
   local block=compile(text:match("@block(.-)@sample"),env)
   local sample=compile(text:match("@sample(.-)@gfx"),env)

@@ -5,6 +5,7 @@ slider1:110<1,2000,0.1>-Frequency (Hz)
 slider2:30<0,100,1>-Mix (%)
 slider3:0<0,1,1{Chocolat,Whipped Cream}>-Theme
 import math.jsfx-inc
+import lfo.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
@@ -25,11 +26,9 @@ target_wet=slider2/100;
 @sample
 hz+=(target_hz-hz)*slew;
 wet+=(target_wet-wet)*slew;
-gain=1+wet*(cos(2*$pi*phase)-1);
-spl0*=gain;
-spl1*=gain;
-phase+=hz/srate;
-phase-=floor(phase);
+gain=pf_ring_gain(phase,wet);
+spl0*=gain; spl1*=gain;
+phase=pf_lfo_tick(phase,pf_lfo_step(hz));
 
 @gfx 440 210
 ui_begin(440,210,"BONBON","RING MOD",1,0.78,0.49,0.51,0.27,0.09,3);

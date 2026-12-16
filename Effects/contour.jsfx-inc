@@ -1,8 +1,5 @@
 // Linear, time-weighted segments. Each point stores duration (ms) and target (0..1).
 @init
-function pf_follow(level,x,up,down) (
-  level+(x-level)*(x>level ? up : down);
-);
 function pf_segments(points,count,ms) local(i,level,duration) (
   i=level=0;
   while(i<count) (

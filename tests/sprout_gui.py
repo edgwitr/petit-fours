@@ -1,4 +1,5 @@
-"""Open the printed RPP in a new REAPER tab, play for 6 seconds, check footer.
+"""Open the fresh RPP in a new REAPER tab. Check GUI 12/12 before playback.
+Play for 6 seconds and check DSP 12/12. Transport start resets GUI counters.
 The test track has no master send. Close the tab before running --clean.
 """
 from pathlib import Path

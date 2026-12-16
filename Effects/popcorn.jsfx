@@ -19,7 +19,7 @@ out_pin:Right
 @init
 size = min(4000000,ceil(8*srate)+2);
 memset(0,0,2*size);
-echo.pos = echo.a = echo.b = echo.fade = 0;
+echo.age = echo.pos = echo.a = echo.b = echo.fade = 0;
 echo.lp_l = echo.lp_r = 0;
 slew = pf_slew(0.01);
 step = 1/(0.025*srate);
