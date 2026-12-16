@@ -63,6 +63,7 @@ import generator.jsfx-inc
 import filter.jsfx-inc
 import mod.jsfx-inc
 import filter-map.jsfx-inc
+import wavetable.jsfx-inc
 import stack.jsfx-inc
 import env.jsfx-inc
 import lfo.jsfx-inc
@@ -116,6 +117,7 @@ patch=pf_reserve(584);
 lane=pf_reserve(280); // 184 order/rows + 16 free rows x 3 macro pairs
 lane_plan=pf_reserve(144); lane_states=pf_reserve(<? printf("%d",21*row_cells); ?>);
 memset(lane_states,0,<? printf("%d",21*row_cells); ?>);
+table_base=pf_reserve(pf_table_cells()); pf_table_build(table_base);
 fx_src=pf_reserve(15);
 fx_size=ceil(0.03*srate)+4;
 fx_state=pf_reserve(pf_box_cells());
@@ -860,7 +862,7 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
   n ? (
     id=lane[gen_sel]; q=pf_stack_row(lane,id); k=q[0];
     ui_caption(334,72,id==1 ? "OSC A" : id==2 ? "OSC B" : k==1 ? "OSCILLATOR" :
-      k==2 ? "NOISE" : k==3 ? "SIFT" : k==5 ? "COULIS" : "RACK INPUT");
+      k==2 ? "NOISE" : k==3 ? "SIFT" : k==5 ? "COULIS" : k==6 ? "CINNAMON" : "RACK INPUT");
     id>=6 ? charlotte_row_links(id,k,q);
     k==1 ? (
       base=id==1 ? 1 : id==2 ? 7 : -q-1;
@@ -881,6 +883,20 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
         y=(id>=6 ? 273 : 254)-(id>=6 ? 15 : 22)*pf_wave(ui_dial_value(base),(j%120)/120,1/120);
         j ? ui_line(344+2*j-2,a,344+2*j,y);
         a=y; j+=1;
+      );
+    ) : k==6 ? (
+      ui_knob(-q-1,408,160,"Position","%.1f %%",0,100,0.1,25,0);
+      ui_knob(-q-2,532,160,"Tune","%.0f st",-24,24,1,0,0);
+      ui_knob(-q-3,656,160,"Level","%.0f %%",0,100,1,50,0);
+      ui_knob(-q-4,780,160,"Pan","%.0f",-100,100,1,0,0);
+      b=pf_stack_links(lane,id);
+      a=max(0,min(1,q[1]*0.01+pf_stack_amount(b,src+9)));
+      ui_dim(); ui_text(676,72,"SINE    /    REED    /    HOLLOW    /    GLASS",1,1);
+      ui_line(344,273,844,273); ui_color();
+      j=0; loop(251,
+        y=273-16*pf_table_read(table_base,j/250,a);
+        j ? ui_line(342+2*j,first,344+2*j,y);
+        first=y; j+=1;
       );
     ) : k==2 ? (
       id==3 ? charlotte_knob(27,410,160,"Level","%.0f %%",0,100,1,20,0,8)
@@ -1054,7 +1070,7 @@ loop(voices,
     fundamental=pf_pitch(p);
     audio_n ? pf_audio_mix(audio_n,audio_order,mods,audio_states,src,voice_i,p[3],fundamental,smooth,stereo)
             : (stereo[0]=stereo[1]=0;);
-    gen.pf_stack_render(lane_plan,lane_n,voice_i,p[3],fundamental,state,stereo);
+    gen.pf_stack_render(lane_plan,lane_n,voice_i,p[3],fundamental,state,stereo,table_base,smooth);
     amp=p[5]*p[4]*state[9];
     sum_l+=amp*gen.left; sum_r+=amp*gen.right;
   );

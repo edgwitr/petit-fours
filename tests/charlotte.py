@@ -23,7 +23,7 @@ assert 'event_limit=pf_next_cell=pf_midi_end()' in midi and 'write_at < event_li
 layout = re.findall(r'(\w+)=pf_reserve\((\d+)\)',s)
 assert [k for k,n in layout[:7]] == ['grid','via','shapes','rates','synced','env_params','mods']
 assert sum(int(n) for k,n in layout[:7]) == 812 and layout[7]==('patch','584')
-assert 512+32768*4+5376+24*320512+sum(int(n) for k,n in layout) <= 8000000
+assert 4*4*513+21*65+512+32768*4+5376+24*320512+sum(int(n) for k,n in layout) <= 8000000
 assert s.count('file_mem(0,pf_midi_end(),812)') == 2
 assert 'fmt_version==7' in s and 'file_mem(0,pf_midi_end(),812)!=812' in s
 patches = {}

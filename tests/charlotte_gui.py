@@ -167,6 +167,14 @@ click(580,233,'!lane[192] && !lane[193]',menu=1)
 click(286,170,'!lane[190] && !lane[191] && lane[2]==6')
 click(238,72,'lane[3]==7 && !lane[190]',menu=3)
 click(480,233,'lane[190]==5',menu=6)
+click(238,72,'lane[4]==8 && lane[72]==6 && lane[73]==25',menu=6)
+click(408,160,'lane[73]>25',dy=-35)
+click(408,160,'lane[73]==25',button=2)
+click(408,233,'lane[196]==5 && lane[197]==0.25',menu=6)
+click(532,233,'lane[198]==2',menu=3)
+click(656,233,'lane[200]==8',menu=9)
+click(210,236,'lane[3]==8 && lane[196]==5 && lane[190]==5')
+click(289,202,'lane[3]==7 && !lane[196] && lane[190]==5')
 click(260,24,'patch[2]')
 click(140,70,'patch[8]==1',menu=1)
 click(311,305,'patch[344]==2',menu=3)
@@ -281,12 +289,12 @@ qa_frame==8 ? (
   qa_ext[0]=1; qa_ext[1]=-1; qa_ctrl[0]=400;
   pf_stack_insert(qa_lane,5,4); pf_stack_insert(qa_lane,4,3);
   qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext);
-  qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext);
+  qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext,table_base,smooth);
   qa_gen.left>0 && qa_gen.left<0.1 && qa_gen.left==-qa_gen.right ?
     qa_pass+=1 : strcat(#qa_fail," filtered");
   pf_stack_edit(qa_lane,1,-1);
   qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext);
-  qa_gen.pf_stack_render(qa_plan,qa_n,1,2,0.01,qa_ctrl,qa_ext);
+  qa_gen.pf_stack_render(qa_plan,qa_n,1,2,0.01,qa_ctrl,qa_ext,table_base,smooth);
   qa_gen.left==1 && qa_gen.right==-1 ? qa_pass+=1 : strcat(#qa_fail," dry");
   qa_j=6; loop(16,pf_stack_insert(qa_lane,qa_j,1); qa_j+=1;);
   pf_stack_count(qa_lane)==16 && pf_stack_valid(qa_lane) ? qa_pass+=1 : strcat(#qa_fail," capacity");
@@ -294,7 +302,7 @@ qa_frame==8 ? (
   !pf_stack_valid(qa_lane) ? qa_pass+=1 : strcat(#qa_fail," duplicate");
   memset(qa_lane,0,184);
   qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext);
-  qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext);
+  qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext,table_base,smooth);
   pf_stack_insert(qa_lane,4,3); pf_stack_insert(qa_lane,6,5);
   qa_filter=pf_stack_row(qa_lane,4); qa_eq=pf_stack_row(qa_lane,6);
   qa_filter[1]==2400 && qa_filter[2]==18 && qa_filter[3]==0 && qa_filter[4]==100 &&
@@ -321,6 +329,25 @@ qa_frame==8 ? (
   pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext);
   qa_plan[20]==0.5 && qa_plan[21]==1 && qa_plan[22]==-1 ? qa_pass+=1 : strcat(#qa_fail," osc");
   !qa_gen.left && !qa_gen.right ? qa_pass+=1 : strcat(#qa_fail," empty");
+  memset(qa_lane,0,280); memset(qa_states,0,1365);
+  pf_stack_insert(qa_lane,6,6); pf_stack_insert(qa_lane,7,6);
+  qa_links=pf_stack_links(qa_lane,6);
+  qa_links[0]=qa_links[2]=qa_links[4]=5;
+  qa_links[1]=0.75; qa_links[3]=1; qa_links[5]=-0.25;
+  qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext);
+  pf_stack_valid(qa_lane) && qa_plan[1]==1 && qa_plan[2]==2 && qa_plan[3]==0.25 &&
+    qa_plan[10]==0.25 ? qa_pass+=1 : strcat(#qa_fail," table links");
+  qa_error=qa_energy=0; qa_a=1202100; qa_b=1202110;
+  loop(128,
+    qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext,table_base,smooth);
+    qa_ref=0.25*pf_table_tick(qa_a,table_base,0.02,1)+0.5*pf_table_tick(qa_b,table_base,0.01,0.25);
+    qa_energy+=abs(qa_ref);
+    qa_error+=abs(qa_gen.left-qa_ref)+abs(qa_gen.right-qa_ref);
+  );
+  qa_energy>1 && qa_error<0.00001 ? qa_pass+=1 : strcat(#qa_fail," table audio");
+  qa_gen.pf_stack_render(qa_plan,qa_n,1,2,0.01,qa_ctrl,qa_ext,table_base,smooth);
+  qa_plan[7][0]==qa_a[0] && qa_plan[16][0]==qa_b[0] &&
+    qa_plan[7][8]==0.02 && qa_plan[16][8]==0.01 ? qa_pass+=1 : strcat(#qa_fail," table voices");
 );
 """)
 src = src.replace('@gfx 900 830','@gfx 900 830\n'+'\n'.join(start))
@@ -328,7 +355,7 @@ src += '\n'+'\n'.join(end)+'''
 ui_ink();
 sprintf(#qa_msg,"QA %d/%d   Fail%s   Mouse %d,%d  presses %d at %d,%d",qa_pass,TOTAL,#qa_fail,mouse_x,mouse_y,qa_seen,qa_lastx,qa_lasty);
 ui_text(435,813,#qa_msg,3,1);
-'''.replace('TOTAL',str(len(end)+27))
+'''.replace('TOTAL',str(len(end)+30))
 with fixture.open('x') as f:
     f.write(src)
 project = (root/'Examples/CharlotteRack.RPP').read_text().replace('MAINSEND 1','MAINSEND 0')

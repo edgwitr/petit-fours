@@ -376,6 +376,8 @@ Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は S
 3. Osc B の **Up** を押すと B もフィルターを通る。**Down** で元に戻す。**x** はその行を削除する。
 4. Sift の行を選び、下の MOD MATRIX の左上で Off を LFO B に変える。Assign を押し、Cutoff をクリックして Depth を 45% に上げる。
 
+**+ Add → Cinnamon** でウェーブテーブルを追加する。Position で Sine → Reed → Hollow → Glass を連続的に移動する。Position を 25% にして **+ Mod → Macro 5** を選び、深さを +75% にすると、Macro 5 を回すにつれて波形が Glass まで変わる。Tune と Level にも別々のマクロを割り当てられる。Pan は手動で調整する。
+
 1 レーンに最大 16 個。音源はそこまでの信号に加算され、フィルターは上の音だけを加工する。
 末尾の音量 ADSR と Output はレーン全体で共有する。6 行目以降は Next / Previous で移動する。
 変調表は Osc A・B、最初の Noise と Sift、Output に対応する。追加行にはノブの下に **+ Mod** がある。

@@ -59,7 +59,7 @@ for block in nodes:
 assert len(kinds)==17
 stack = (fx/'recipe-stack.jsfx-inc').read_text()
 rows = re.findall(r'^generator\((\d+),"([^"]+)",(\d+),([01])\);',stack,re.M)
-assert [int(row[0]) for row in rows]==list(range(1,6))
+assert [int(row[0]) for row in rows]==list(range(1,7))
 assert len({row[1] for row in rows})==len(rows)
 targets = (fx/'recipe-targets.jsfx-inc').read_text()
 columns = re.findall(r'^target\((\d+),"([^"]+)",(\d+)\);',targets,re.M)

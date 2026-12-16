@@ -19,7 +19,7 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Noise �
 | [Chantilly](chantilly.jsfx) | Vocoder | 46 Vocoder | — | — |
 | [Charlotte](charlotte.jsfx) | Rack synth | — | — | — |
 | [Chime](chime.jsfx) | Resonator | 42 Resonator | — | — |
-| [Cinnamon](cinnamon.jsfx) | Wavetable | — | — | 8 · Pitch (CV), Position (CV) → Audio/CV |
+| [Cinnamon](cinnamon.jsfx) | Wavetable | — | 6 Cinnamon | 8 · Pitch (CV), Position (CV) → Audio/CV |
 | [Clarify](clarify.jsfx) | Noise reduction | 50 Noise reduction | — | — |
 | [Confetti](confetti.jsfx) | Live grains | 41 Live grains | — | — |
 | [Coulis](coulis.jsfx) | Single-band EQ | 7 EQ | 5 Coulis | — |

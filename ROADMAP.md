@@ -22,7 +22,7 @@
    [Marbling](Examples/Marbling.RPP) で Fold の音声 A・B と Blend、鍵盤の Gate・Pitch・Velocity を使用。REAPER で 183 項目と新旧デモの再保存を確認した。枠数の変更は実例と負荷を見て決める。
    [Clockwork](Examples/Clockwork.RPP) で MIDI に依存しない発音と CV Gate を追加。[PearlDrift](Examples/PearlDrift.RPP) で絶対音程と Quantizer を追加。[SugarPulse](Examples/SugarPulse.RPP) で Clock、Comparator、Sample & Hold を組み合わせた。
 3. **Charlotte の追加行も演奏できるようにする**
-   追加行の Macro 対応は完了。2 台目の Sift だけに Macro 5 を割り当て、移動・削除・再読込を確認。次は Cinnamon、Flour の色と Tone、Palmier を候補にする。Slice と Granita はサンプルの保存と共有を設計してから。RACK 側の発振器と GENERATORS の役割も整理する。
+   追加行の Macro 対応は完了。2 台目の Sift だけに Macro 5 を割り当て、移動・削除・再読込を確認。Cinnamon の複数配置と Position・Tune・Level のマクロ変調も実装済み。次は Flour の色と Tone、Palmier を候補にする。Slice と Granita はサンプルの保存と共有を設計してから。RACK 側の発振器と GENERATORS の役割も整理する。
 4. **Assort と Charlotte の FX 変調を広げる**
    両方が使うラックに Wafer、Icing、Ratio を導入する。最初の目標は、Wafer と Macro の積で Sift の Cutoff を動かし、両ホストで同じラックを再現すること。Random / Hold の保持処理は単体版・Charlotte・Patisserie で共通化済み。
 5. **作った音を演奏・共有する**

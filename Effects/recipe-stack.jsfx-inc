@@ -12,6 +12,7 @@ generator(2,"Noise",0,0);
 generator(3,"Sift",4,1);
 generator(4,"Rack input",0,0);
 generator(5,"Coulis",4,1);
+generator(6,"Cinnamon",2,0);
 row_cells=1+voice_cells*polyphony;
 function stack_menu(empty,occupied) local(i) (
   i=1; loop(kinds,
@@ -37,6 +38,9 @@ destination(3,2,4,740,100,0,100,0);
 destination(5,0,1,460,4,20,20000,1);
 destination(5,1,2,610,18,-18,18,0);
 destination(5,2,3,760,3,0.25,16,1);
+destination(6,0,1,408,100,0,100,0);
+destination(6,1,2,532,12,-24,24,0);
+destination(6,2,3,656,100,0,100,0);
 function stack_targets(panel) local(k,j,r) (
   k=1; loop(kinds,
     j=0; loop(3,
