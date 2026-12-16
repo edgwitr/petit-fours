@@ -18,13 +18,15 @@
 
 ## Patisserie ｜ 操作感と保存
 
-- [ ] 新規挿入時は発振器が両方とも空。Tune と Level をドラッグしたあとダブルクリックすると、それぞれ 0 st と −18 dB に戻る。
+- [ ] 新規挿入時は発振器、VCA、ADSR が空。+ Add oscillator → Connect → Test A3 で DIRECT のまま音が鳴る。Tune と Level をドラッグしたあとダブルクリックすると、それぞれ 0 st と −18 dB に戻る。
+- [ ] + Add ADSR だけを追加して Amount を +12 st、Sustain を 0% にする。音程だけが下がる。+ Add VCA で音量にも同じ変化が付く。
+- [ ] ADSR の Remove で VCA が Gate に戻る。VCA の Remove で DIRECT に戻る。別名保存して開き直しても両方が空のまま。
 - [ ] MIDI 鍵盤を押したまま切断しても大きなクリック音が出ない。切断中に鍵盤を離し、少し待って再接続しても音が残らない。
 - [ ] B を Free、Pulse にして Rate、B > A、Depth と Mixer の両ノブを変更し、ADSR の各値と VCA の制御元を変更し、VCA → Output を切断したまま別名保存。開き直すと設定が残り、接続するまで無音。
 - [ ] LIGHT / DARK を切り替え、普段の表示倍率で端子と線を狙いやすいか、文字や値が欠けないかを見る。
 - [ ] Studio で空のトラックを選び、Shift+J で先頭に挿入。もう一度押しても音源が重複しない。一覧の説明とフッターが重ならない。
 
-REAPER 7.35 で入力を模擬した 73 項目は通過済み。デモ読み込み時の 2 基の波形、B の 5 Hz、B > A、Depth、ADSR、VCA と配線を確認済み。
+REAPER 7.35 で入力を模擬した 83 項目は通過済み。デモ読み込み時の 2 基の波形、B の 5 Hz、B > A、Depth、ADSR、VCA と配線を確認済み。
 
 ## ほかの保留分
 

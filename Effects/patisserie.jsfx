@@ -26,8 +26,10 @@ slider22:100<0,100,1>-Sustain (%)
 slider23:85<1,4000,1>-Release (ms)
 slider24:1<0,1,1{Open,Connected}>-Gate to ADSR
 slider25:2<0,2,1{Off,Gate,ADSR}>-VCA control
-slider26:1<0,1,1{Open,Connected}>-VCA to Output
+slider26:1<0,1,1{Open,Connected}>-Output connection
 slider27:0<-24,24,0.01>-ADSR to pitch (st)
+slider28:0<0,1,1{Empty,ADSR}>-Envelope slot
+slider29:0<0,1,1{Empty,VCA}>-Amplifier slot
 import math.jsfx-inc
 import lfo.jsfx-inc
 import osc.jsfx-inc
@@ -59,6 +61,7 @@ memset(preview,0,stride);
 preview[4]=0.75;
 audition=remaining=peak=cv_meter=env_meter=0;
 gate_slew=pf_slew(0.001);
+gate_slew_tail=pf_env_release(12);
 pitch_amt=slider27;
 env_mix=gate_mix=audio_mix=0;
 meter_decay=exp(-1/(0.18*srate));
@@ -67,7 +70,8 @@ meter_decay=exp(-1/(0.18*srate));
 // edges. The voice allocator reads the actual VCA level from slot 5.
 function pastry_voice(p,phases,step) local(gate,env,signal,cv) (
   gate=p[0]!=4;
-  env=pf_adsr_gate(p+8,gate && env_gate,p[3],layer_attack,layer_decay,layer_hold,layer_release);
+  env=env_gate || p[8] ? pf_adsr_gate(p+8,gate && env_gate,p[3],layer_attack,layer_decay,layer_hold,
+    slider28 ? layer_release : gate_slew_tail) : 0;
   env_max=max(env_max,env);
   p[14]+=gate_slew*(gate-p[14]);
   p[14]<0.00001 ? p[14]=0;
@@ -147,8 +151,8 @@ function pastry_row(top,id,mixid,title,label,def,mode)
 local(linked,i,t,v,prev,low) (
   ui_panel(16,top,300,198);
   ui_caption(32,top+21,title);
-  ui_knob(mixid,524,top+98,label,"%.0f %%",0,100,1,def,0);
   slider(id)>=0.5 ? (
+    ui_knob(mixid,524,top+98,label,"%.0f %%",0,100,1,def,0);
     ui_button(224,top+8,76,26,"Remove",0) ? (ui_write(18,0,1); ui_write(id,0,1););
     ui_choice(mode,0,0,122,top+40,60,"Note");
     ui_choice(mode,1,0,182,top+40,60,"Free");
@@ -173,6 +177,7 @@ local(linked,i,t,v,prev,low) (
       ui_button(331,top+42,112,30,linked ? "Disconnect" : "Connect",!linked)
       ? ui_write(id,linked ? 1 : 2,1);
   ) : (
+    ui_dim(); ui_text(524,top+98,"EMPTY",3,1);
     ui_button(65,top+78,202,40,"+ Add oscillator",1) ? (
       ui_write(mode,0,1); ui_write(mode+1,5,1); ui_write(mode+2,1,1);
       ui_write(id+1,0,1); ui_write(id+2,0,1); ui_write(id,1,1);
@@ -181,10 +186,11 @@ local(linked,i,t,v,prev,low) (
 );
 strcpy(#ui_hint,!patch_ok ? "Patch unavailable." :
   slider1<0.5 && slider6<0.5 ? "Add an oscillator to get started." :
-  !slider11 ? "Connect Mixer to VCA." :
-  !slider26 ? "Connect VCA to Output." :
-  !slider25 ? "Select Gate or ADSR to open the VCA." :
-  slider25==2 && !slider24 ? "Connect Gate to ADSR or choose Gate on the VCA." :
+  slider29 && !slider11 ? "Connect Mixer to VCA." :
+  !slider26 ? "Reconnect the cable to Output." :
+  slider29 && !slider25 ? "Select Gate or ADSR to open the VCA." :
+  slider29 && slider25==2 && !slider28 ? "Add an ADSR or choose Gate on the VCA." :
+  slider29 && slider25==2 && !slider24 ? "Connect Gate to ADSR or choose Gate on the VCA." :
   !pastry_live() ? "Connect a Note or 20+ Hz oscillator and raise its mixer level." :
   "Play MIDI or tap Test A3. Click a cable to disconnect.");
 ui_begin(974,774,"PATISSERIE","MODULAR SYNTH",1,0.61,0.68,0.65,0.16,0.27,5);
@@ -192,18 +198,27 @@ ui_panel(458,58,132,410); ui_caption(492,79,"MIXER");
 ui_dim(); ui_line(474,263,574,263);
 pastry_row(58,1,9,"OSCILLATOR   A","A",75,12);
 pastry_row(270,6,10,"OSCILLATOR   B","B",50,15);
-ui_panel(650,58,110,410); ui_caption(690,79,"VCA");
-ui_dim(); ui_text(705,121,"CONTROL",3,1);
-ui_choice(25,0,2,662,138,88,"Off");
-ui_choice(25,1,2,662,171,88,"Gate");
-ui_choice(25,2,2,662,204,88,"ADSR");
-pastry_wire(590,263,650,slider11) ? ui_write(11,!slider11,1);
-ui_button(661,289,88,28,slider11 ? "Disconnect" : "Connect",!slider11) ? ui_write(11,!slider11,1);
-ui_dim(); ui_text(705,372,"CV",3,1); ui_box(666,396,78,4);
-ui_color(); ui_box(666,396,78*cv_meter,4);
+slider29 ? (
+  ui_panel(650,58,110,410); ui_caption(690,79,"VCA");
+  ui_dim(); ui_text(705,121,"CONTROL",3,1);
+  ui_choice(25,0,slider28 ? 2 : 1,662,138,88,"Off");
+  ui_choice(25,1,slider28 ? 2 : 1,662,171,88,"Gate");
+  slider28 ? ui_choice(25,2,2,662,204,88,"ADSR") :
+    ui_button(662,204,86,30,"+ ADSR",0) ? (ui_write(24,1,1); ui_write(28,1,1); ui_write(25,2,1););
+  pastry_wire(590,263,650,slider11) ? ui_write(11,!slider11,1);
+  ui_button(661,289,88,28,slider11 ? "Disconnect" : "Connect",!slider11) ? ui_write(11,!slider11,1);
+  ui_dim(); ui_text(705,372,"CV",3,1); ui_box(666,396,78,4);
+  ui_color(); ui_box(666,396,78*cv_meter,4);
+  ui_button(662,424,86,28,"Remove",0) ? ui_write(29,0,1);
+) : (
+  ui_caption(678,226,"DIRECT");
+  ui_button(650,295,110,32,"+ Add VCA",0) ? (
+    ui_write(11,1,1); ui_write(25,slider28 ? 2 : 1,1); ui_write(29,1,1);
+  );
+);
 ui_panel(820,58,138,410); ui_caption(855,79,"OUTPUT");
 ui_knob(4,889,156,"Level","%.1f dB",-60,-9,0.1,-18,0);
-pastry_wire(760,263,820,slider26) ? ui_write(26,!slider26,1);
+pastry_wire(slider29 ? 760 : 590,263,820,slider26) ? ui_write(26,!slider26,1);
 ui_button(837,248,104,30,slider26 ? "Disconnect" : "Connect",!slider26)
   ? ui_write(26,!slider26,1);
 ui_dim(); ui_box(837,314,104,4);
@@ -212,9 +227,9 @@ ui_box(837,314,104*max(0,min(1,1+pf_db(peak)/60)),4);
 pastry_live() ? (
   ui_button(837,351,104,34,"Test A3",remaining>0) ? audition=1;
 ) : (ui_dim(); ui_text(889,368,"NO INPUT",3,1););
-ui_panel(16,478,942,110);
-ui_caption(34,505,"PITCH MODULATION");
 slider1>=0.5 && slider6>=0.5 ? (
+  ui_panel(16,478,942,110);
+  ui_caption(34,505,"PITCH MODULATION");
   ui_choice(18,0,0,34,536,72,"Off");
   ui_choice(18,1,0,106,536,102,"A  >  B");
   ui_choice(18,2,0,208,536,102,"B  >  A");
@@ -223,19 +238,34 @@ slider1>=0.5 && slider6>=0.5 ? (
   ui_text(466,519,slider18==1 ? "A controls the pitch of B." :
     slider18==2 ? "B controls the pitch of A." : "Choose a source and target.",1,0);
   ui_text(466,547,"Below 20 Hz: modulation only.",1,0);
-) : (ui_dim(); ui_text(34,548,"Add both oscillators to modulate pitch.",1,0););
-ui_panel(16,598,128,144);
-ui_caption(39,620,"MIDI GATE");
-ui_button(30,654,100,32,slider24 ? "Disconnect" : "Connect",!slider24) ? ui_write(24,!slider24,1);
-ui_panel(202,598,556,144);
-pastry_wire(144,670,202,slider24) ? ui_write(24,!slider24,1);
-ui_caption(222,620,"ADSR");
-ui_dim(); ui_box(300,618,432,4);
-ui_color(); ui_box(300,618,432*env_meter,4);
-ui_knob(20,274,684,"Attack","%.0f ms",1,2000,1,4,1);
-ui_knob(21,412,684,"Decay","%.0f ms",1,3000,1,120,1);
-ui_knob(22,550,684,"Sustain","%.0f %%",0,100,1,100,0);
-ui_knob(23,688,684,"Release","%.0f ms",1,4000,1,85,1);
-ui_panel(768,598,190,144);
-ui_caption(794,620,"ADSR  >  NOTE PITCH");
-ui_knob(27,863,684,"Amount","%.2f st",-24,24,0.01,0,0);
+) : (
+  ui_dim(); ui_line(16,531,320,531); ui_line(654,531,958,531);
+  ui_text(487,531,"Add both oscillators for pitch modulation",1,1);
+);
+slider28 ? (
+  ui_panel(16,598,128,144);
+  ui_caption(39,620,"MIDI GATE");
+  ui_button(30,654,100,32,slider24 ? "Disconnect" : "Connect",!slider24) ? ui_write(24,!slider24,1);
+  ui_panel(202,598,556,144);
+  pastry_wire(144,670,202,slider24) ? ui_write(24,!slider24,1);
+  ui_caption(222,620,"ADSR");
+  ui_dim(); ui_box(300,618,338,4);
+  ui_color(); ui_box(300,618,338*env_meter,4);
+  ui_knob(20,274,684,"Attack","%.0f ms",1,2000,1,4,1);
+  ui_knob(21,412,684,"Decay","%.0f ms",1,3000,1,120,1);
+  ui_knob(22,550,684,"Sustain","%.0f %%",0,100,1,100,0);
+  ui_knob(23,688,684,"Release","%.0f ms",1,4000,1,85,1);
+  ui_panel(768,598,190,144);
+  ui_caption(794,620,"ADSR  >  NOTE PITCH");
+  ui_knob(27,863,684,"Amount","%.2f st",-24,24,0.01,0,0);
+  ui_button(658,603,86,26,"Remove",0) ? (
+    slider25==2 ? ui_write(25,1,1);
+    ui_write(28,0,1);
+  );
+) : (
+  ui_panel(16,598,942,144);
+  ui_button(42,647,180,42,"+ Add ADSR",1) ? (
+    ui_write(24,1,1); ui_write(28,1,1);
+  );
+  ui_dim(); ui_text(254,668,"Shape note pitch or control a VCA.",1,0);
+);

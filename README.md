@@ -27,10 +27,12 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全7
 
 ## Patisserie
 
-新規挿入時は Mixer → VCA → Output と MIDI Gate → ADSR が接続済み。**+ Add oscillator → Connect → Test A3** で最初の音を鳴らせる。
+新規挿入時は Mixer → Output の直結（DIRECT）で、発振器・ADSR・VCA は空。**+ Add oscillator → Connect → Test A3** で最初の音を鳴らせる。
 試聴音は Tune が 0 st のとき 220 Hz。MIDI では和音も弾ける。
 発振器は A と B の 2 基。Mixer でそれぞれの音量を調整できる。端子をクリックしてつなぎ、線をクリックして外す。
 Disconnect は波形と Tune を保つ。Remove で取り除いてから追加すると Sine、0 st に戻る。
+
+**+ Add ADSR** で音程だけに変化を付けられる。**+ Add VCA** は Mixer と Output の間に入り、ADSR があれば ADSR、なければ Gate を選ぶ。VCA から **+ ADSR** で追加すると音量制御にもつながる。ADSR を外すと、その ADSR を使っていた VCA は Gate に戻る。VCA を外すと DIRECT に戻り、鍵盤とペダルで音を開閉する。デモには両方を配置済み。
 
 **VCA** は音声に制御信号（CV）を掛ける。Control で **ADSR** を選ぶと各音の立ち上がり、減衰、持続レベル、余韻を調整できる。**Gate** は鍵盤とペダルで直接開閉し、**Off** は閉じたままにする。Mixer → VCA と VCA → Output は個別に外せる。
 

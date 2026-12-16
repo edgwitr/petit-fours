@@ -12,11 +12,11 @@ function pastry_init_patch() (
 function pastry_compile() local(ok) (
   patch.pf_patch_init(patch_store,7,10);
   patch.pf_patch_node(node_gate,4);
-  patch.pf_patch_node(node_env,2);
+  patch.pf_patch_node(node_env,slider28 ? 2 : 0);
   patch.pf_patch_node(node_a,slider1 ? 3 : 0);
   patch.pf_patch_node(node_b,slider6 ? 3 : 0);
   patch.pf_patch_node(node_mix,1);
-  patch.pf_patch_node(node_vca,1);
+  patch.pf_patch_node(node_vca,slider29 ? 1 : 0);
   patch.pf_patch_port(in_gate,node_env,4);
   patch.pf_patch_port(in_fm_a,node_a,2);
   patch.pf_patch_port(in_fm_b,node_b,2);
@@ -29,24 +29,24 @@ function pastry_compile() local(ok) (
   patch.pf_patch_port(in_out,node_out,1);
 
   ok=1;
-  slider24 ? ok*=patch.pf_patch_link(node_gate,in_gate);
-  slider1 ? ok*=patch.pf_patch_link(node_env,in_env_a);
-  slider6 ? ok*=patch.pf_patch_link(node_env,in_env_b);
+  slider28 && slider24 ? ok*=patch.pf_patch_link(node_gate,in_gate);
+  slider28 && slider1 ? ok*=patch.pf_patch_link(node_env,in_env_a);
+  slider28 && slider6 ? ok*=patch.pf_patch_link(node_env,in_env_b);
   slider1 && slider6 ? (
     slider18==1 ? ok*=patch.pf_patch_link(node_a,in_fm_b);
     slider18==2 ? ok*=patch.pf_patch_link(node_b,in_fm_a);
   );
   slider1==2 ? ok*=patch.pf_patch_link(node_a,in_mix_a);
   slider6==2 ? ok*=patch.pf_patch_link(node_b,in_mix_b);
-  slider11 ? ok*=patch.pf_patch_link(node_mix,in_signal);
-  slider25 ? ok*=patch.pf_patch_link(slider25==1 ? node_gate : node_env,in_cv);
-  slider26 ? ok*=patch.pf_patch_link(node_vca,in_out);
+  slider29 && slider11 ? ok*=patch.pf_patch_link(node_mix,in_signal);
+  slider29 && slider25 && (slider25==1 || slider28) ? ok*=patch.pf_patch_link(slider25==1 ? node_gate : node_env,in_cv);
+  slider26 ? ok*=patch.pf_patch_link(slider29 ? node_vca : node_mix,in_out);
   ok && patch.pf_patch_compile();
 );
 function pastry_plan() local(key,cv) (
   // Mixed radix over discrete controls only. Rate, gain and modulation
   // depths stay continuous and never invalidate the execution plan.
-  key=slider1+3*slider6+9*slider11+18*slider18+54*slider24+108*slider25+324*slider26;
+  key=slider1+3*slider6+9*slider11+18*slider18+54*slider24+108*slider25+324*slider26+648*slider28+1296*slider29;
   patch_key!=key ? (
     patch_key=key;
     patch_ok=pastry_compile();
@@ -54,10 +54,11 @@ function pastry_plan() local(key,cv) (
     mix_b=patch_ok && patch.pf_patch_source(in_mix_b);
     env_gate=patch_ok && patch.pf_patch_source(in_gate);
     env_pitch=patch_ok && (patch.pf_patch_source(in_env_a) || patch.pf_patch_source(in_env_b));
-    audio_target=patch_ok && patch.pf_patch_source(in_signal) && patch.pf_patch_source(in_out);
+    direct=patch_ok && patch.pf_patch_source(in_out)==node_mix;
+    audio_target=direct || (patch_ok && patch.pf_patch_source(in_signal) && patch.pf_patch_source(in_out)==node_vca);
     cv=patch.pf_patch_source(in_cv);
     env_target=patch_ok && cv==node_env;
-    gate_target=patch_ok && cv==node_gate;
+    gate_target=direct || (patch_ok && cv==node_gate);
     fm_active=patch_ok && (patch.pf_patch_source(in_fm_a) || patch.pf_patch_source(in_fm_b));
     // Preserve the previous order during the fade to zero.
     fm_active ? (

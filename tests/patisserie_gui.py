@@ -80,20 +80,22 @@ qa_frame==1 ? (
   // Enumerate every discrete host state. Keep the oracle independent
   // of the cache key and restore the initial instrument before clicking.
   qa_bad=qa_i=0;
-  loop(648,
+  loop(2592,
+    slider28=floor(qa_i/648)%2; slider29=floor(qa_i/1296);
     slider26=qa_i%2; slider25=floor(qa_i/2)%3; slider24=floor(qa_i/6)%2;
     slider18=floor(qa_i/12)%3; slider11=floor(qa_i/36)%2;
-    slider6=floor(qa_i/72)%3; slider1=floor(qa_i/216);
+    slider6=floor(qa_i/72)%3; slider1=floor(qa_i/216)%3;
     pastry_plan();
     qa_fm=slider1 && slider6 && slider18;
     !patch_ok || mix_a!=(slider1==2) || mix_b!=(slider6==2) ||
-      audio_target!=(slider11 && slider26) || env_target!=(slider25==2) ||
-      gate_target!=(slider25==1) || env_gate!=slider24 || fm_active!=qa_fm ||
+      direct!=(!slider29 && slider26) || audio_target!=(slider26 && (!slider29 || slider11)) ||
+      env_pitch!=(slider28 && (slider1 || slider6)) || env_target!=(slider28 && slider29 && slider25==2) ||
+      gate_target!=(slider29 ? slider25==1 : slider26) || env_gate!=(slider28 && slider24) || fm_active!=qa_fm ||
       (qa_fm && (bank.order[0]==osc_b)!=(slider18==2)) ? qa_bad+=1;
     qa_i+=1;
   );
   check(!qa_bad,"states");
-  slider1=slider6=slider18=0; slider11=slider24=slider26=1; slider25=2;
+  slider1=slider6=slider18=slider28=slider29=0; slider11=slider24=slider26=1; slider25=2;
 );
 qa_cap=0; qa_scale=min(gfx_w/974,gfx_h/774);
 '''
@@ -102,6 +104,17 @@ steps=[
     (165,175,1,'check(slider1==1 && !render(2048),"add");'),
     (195,228,1,'check(slider2==2,"wave");'),
     (385,115,1,'check(slider1==2 && render(4096)>0.05,"link");'),
+    (705,263,1,'render(ceil(srate*0.1)); check(!slider26 && !render(256),"cutDirect");'),
+    (705,263,1,'check(direct && !env_gate && render(4096)>0.05,"direct");'),
+    (705,310,1,'check(slider29 && !slider28 && gate_target && !direct && render(4096)>0.05,"addVCA");'),
+    (705,218,1,'check(slider28 && env_target && render(4096)>0.05,"addEnv");'),
+    (703,618,1,'render(ceil(srate*0.1)); check(!slider28 && gate_target && !env_max && render(512)>0.05,"dropEnv");'),
+    (705,437,1,'check(!slider29 && direct && render(4096)>0.05,"dropVCA");'),
+    (0,0,0,'pf_midi_event(128,69,0); render(ceil(srate*0.1)); check(!render(256) && !0[0],"directEnd"); pf_midi_event(144,69,127);'),
+    (130,670,1,'check(slider28 && env_pitch && direct && render(4096)>0.05,"pitchOnly");'),
+    (0,0,0,'slider27=12;'),
+    (0,0,0,'render(ceil(srate*0.1)); qa_before=bank.phases[0]; render(1); check(abs((bank.phases[0]-qa_before+1-floor(bank.phases[0]-qa_before+1))*srate-880)<0.01,"directPitch"); slider27=0;'),
+    (705,310,1,'check(slider29 && env_target && !direct && render(4096)>0.05,"insert");'),
     (380,156,1,'render(ceil(0.1*srate)); check(slider1==1 && !render(200),"unlink");'),
     (458,156,1,'check(slider1==2 && render(4096)>0.05,"relink");'),
     (165,368,1,'check(slider6==1 && slider1==2,"addB");'),
