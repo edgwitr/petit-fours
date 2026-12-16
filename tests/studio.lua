@@ -36,7 +36,7 @@ selected=2
 tick("9")
 assert(#chain==0)
 selected=1
-gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=77,175+5*math.floor((gfx.h-197)/math.ceil(#catalog/2)),1
+gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=77,175+5*math.max(26,math.floor((gfx.h-197)/math.ceil(#catalog/2))),1
 tick()
 tick()
 assert(#chain==1 and opened=="JS: petit-fours/mousse.jsfx")
@@ -366,3 +366,14 @@ choice=1; press(35,275) -- add first effect after Sift
 enter()
 assert(#chain==4 and chain[2].name:find("sift") and chain[3].name:find("crumb") and chain[4].name:find("ripple"))
 print("Lane editing OK")
+
+-- The last catalog row must be reachable without enlarging a 720px window.
+chain={}
+gfx.mouse_x,gfx.mouse_y=80,420
+for i=1,3 do gfx.mouse_wheel=-120; tick() end
+press(230,669)
+assert(opened=="JS: petit-fours/toffee.jsfx",opened)
+press(270,200)
+press(230,669)
+assert(opened=="JS: petit-fours/palmier.jsfx",opened)
+print("Catalog scrolling OK")

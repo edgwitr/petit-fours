@@ -54,6 +54,16 @@ chunk = demo.split('<JS "petit-fours/assort.jsfx"')[1].split('<JS_SER')[1].split
 patch = struct.unpack('<584f',base64.b64decode(chunk))
 assert patch[344]==1 and patch[17:19]==(1,-1)
 assert [menu[int(t)-1] for t in patch[8:44:12]]==['Press','Shard','Crown']
+demo = (root/'Examples/HoneyTwist.RPP').read_text()
+tracks = demo.split('<JS "petit-fours/assort.jsfx"')[1:]
+assert len(tracks)==2
+for track, effects, links, sources in zip(tracks,
+        (['Palmier','Flan','Honeycomb','Toffee'],['Jelly','Cassata','Toffee']),
+        (2,0), ((11,26,35,47),(14,26,356,35))):
+    patch=struct.unpack('<584f',base64.b64decode(track.split('<JS_SER')[1].split('>')[0]))
+    assert patch[0:2]==(4,links)
+    assert [menu[int(patch[8+12*(int(i)-1)])-1] for i in patch[296:320] if i]==effects
+    assert [patch[i] for i in sources]==[1,2,3,4]
 print(len(modules), 'standalone JSFX, dependencies and demo references checked')
 
 # The gfx thread must not reuse audio accumulators or loop indices.
@@ -63,7 +73,7 @@ for name in ('bloom','icing','wafer'):
         return set(re.findall(r'\b(\w+)\s*[+*/-]?=(?!=)',code))
     shared=writes(dsp.split('@block')[-1])&writes(gui)
     assert not shared,(name,shared)
-for name in ('syrup','peel','slice','dusting','bloom','icing','wafer','souffle','sprinkle','scale','ribbon','flake','batter','fold','press','shell','crown','shard'):
+for name in ('syrup','peel','slice','dusting','bloom','icing','wafer','souffle','sprinkle','scale','ribbon','flake','batter','fold','press','shell','crown','shard','flan','jelly','honeycomb','palmier','cassata','toffee'):
     source=(fx/(name+'.jsfx')).read_text()
     defaults=re.findall(r'^slider\d+:([^<]+)<',source.split('>-Theme')[0],re.M)[:-1]
     for preset,body in re.findall(r'ui_entry\("([^"]+)"\);(.*?)ui_end_entry',source,re.S):

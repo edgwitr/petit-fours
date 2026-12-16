@@ -3,12 +3,12 @@
 音作りやミックスで使う処理を、どこから呼び出せるかで整理した。対象は Petit Fours 内の実装。
 REAPER 標準 FX や外部プラグインは含めない。下の番号は開発順の提案。未実装の項目は製品名を決めていない。
 
-- **単体**は REAPER の FX チェーンに挿せる JSFX。Studio での分類が fx のものは 18 種。
-- **ラック**は Assort と Charlotte の Assort FX の共通メニュー。単体 FX 全 18 種に対応。Charlotte では全ボイスを合算した後に処理する。
+- **単体**は REAPER の FX チェーンに挿せる JSFX。Studio での分類が fx のものは 24 種。
+- **ラック**は Assort と Charlotte の Assort FX の共通メニュー。単体 FX 全 24 種に対応。Charlotte では全ボイスを合算した後に処理する。
 - **発音部**は Charlotte の GENERATORS 内。音ごとに処理できる。現時点で音声を加工する行は Sift と Coulis。
 - **未搭載**はその場所で直接選べないという意味。ノブの有無と信号処理を確認した。単体版とラック版の波形一致は未検証。
 
-## 単体 FX 全18種とラックの差
+## 単体 FX 全24種とラックの差
 
 | 用途 | 単体 | ラック | 発音部 |
 | --- | --- | --- | --- |
@@ -21,6 +21,12 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 | 歪み・サチュレーション | [Caramel](caramel.jsfx) 3 曲線、音量補正 | 3 曲線、Drive、Compensation、Mix、Output | 未搭載 |
 | ビット深度・サンプルレート低減 | [Crumb](crumb.jsfx) | Bits、Sample rate、Mix | 未搭載 |
 | コーラス | [Ripple](ripple.jsfx) | Rate、Depth、Mix。単体版と同じ操作項目 | 未搭載 |
+| フランジャー | [Flan](flan.jsfx) | Rate、Depth、Mix、Feedback | 未搭載 |
+| ビブラート | [Jelly](jelly.jsfx) | Rate、Depth、Mix | 未搭載 |
+| コームフィルター | [Honeycomb](honeycomb.jsfx) | Frequency、Feedback、Mix | 未搭載 |
+| ウェーブフォルダー | [Palmier](palmier.jsfx) | Drive、Round、Mix、Tone | 未搭載 |
+| ワウ・フラッター | [Cassata](cassata.jsfx) | Rate、Wow、Mix、Flutter | 未搭載 |
+| テープ風サチュレーション | [Toffee](toffee.jsfx) | Drive、Emphasis、Mix、Tone | 未搭載 |
 | フェイザー | [Twist](twist.jsfx) | Rate、Center、Mix、Sweep | 未搭載 |
 | オートパン・トレモロ | [Turntable](turntable.jsfx) 拍同期、左右位相、波形調整 | 拍同期、左右位相、波形調整、Mix | 未搭載 |
 | リング変調 | [Bonbon](bonbon.jsfx) | Frequency、Mix | RACK の発振器間で RM が可能。音声処理用の行は未搭載 |
@@ -42,7 +48,7 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 
 ## 追加候補と順序
 
-1、2、5、6 は実装済み。3、4 は進行中。7 以降は用途別に独立して追加できる。単体版のある項目はラックへの移植を優先する。
+1、2、5、6、7 は実装済み。3、4 は進行中。8 以降は用途別に独立して追加できる。単体版のある項目はラックへの移植を優先する。
 発音部には音ごとに処理する意味のあるものを選ぶ。すべてを各ボイスに複製すると、特に残響や長いディレイでメモリ消費が増える。
 
 | 順 | テーマ | 実装・検証すること |

@@ -1,0 +1,58 @@
+desc:Petit Fours - Flan
+// Studio 41 % fx rate depth mix feedback | Flanger
+tags: stereo flanger
+slider1:0.25<0.02,5,0.01:log>-Rate (Hz)
+slider2:65<0,100,1>-Depth (%)
+slider3:50<0,100,1>-Mix (%)
+slider4:30<-95,95,1>-Feedback (%)
+slider5:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import math.jsfx-inc
+import lfo.jsfx-inc
+import delay.jsfx-inc
+import saturation.jsfx-inc
+import motion.jsfx-inc
+import preset.jsfx-inc
+import panel.jsfx-inc
+import motion-panel.jsfx-inc
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+memset(0,0,10);
+size=ceil(0.03*srate)+4;
+slew=pf_slew(0.008);
+first=1;
+ext_tail_size=-1;
+
+@block
+target1=slider1;
+target2=slider2*0.01;
+target3=slider3*0.01;
+target4=slider4*0.01;
+
+@sample
+k=first ? 1 : slew; first=0;
+v1+=k*(target1-v1);
+v2+=k*(target2-v2);
+v3+=k*(target3-v3);
+v4+=k*(target4-v4);
+fx.pf_motion(19,0,16,size,spl0,spl1,v1,v2,v4);
+spl0+=v3*(fx.left-spl0);
+spl1+=v3*(fx.right-spl1);
+
+@gfx 530 310
+ui_begin(530,310,"FLAN","FLANGER",1,0.77,0.4,0.56,0.29,0.08,5);
+ui_bank();
+ui_entry("Init"); ui_param(0.25); ui_param(65); ui_param(50); ui_param(30); ui_end_entry();
+ui_entry("Lemon Jet"); ui_param(0.12); ui_param(90); ui_param(55); ui_param(72); ui_end_entry();
+ui_entry("Hollow Sweep"); ui_param(0.38); ui_param(72); ui_param(48); ui_param(-68); ui_end_entry();
+ui_entry("Quick Whip"); ui_param(2.1); ui_param(32); ui_param(40); ui_param(24); ui_end_entry();
+ui_factory(530);
+ui_motion(19,0,slider1,slider2*0.01,slider4*0.01);
+ui_panel(14,155,502,120);
+ui_knob(1,81,217,"Rate","%.2f Hz",0.02,5,0.01,0.25,1);
+ui_knob(2,204,217,"Depth","%.0f %%",0,100,1,65,0);
+ui_knob(3,326,217,"Mix","%.0f %%",0,100,1,50,0);
+ui_knob(4,449,217,"Feedback","%.0f %%",-95,95,1,30,0);

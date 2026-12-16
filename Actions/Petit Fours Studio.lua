@@ -47,6 +47,12 @@ register({"Coulis","Single-band EQ","coulis","!"},"fx",4,{input={frequency=0,gai
 register({"Shell","Gate / Expander","shell","@"},"fx",7,{input={threshold=0,range=1,attack=3,release=5}})
 register({"Crown","Peak Limiter","crown","#"},"fx",3,{input={input=0,ceiling=1,release=2}})
 register({"Shard","Clipper","shard","$"},"fx",3,{input={input=0,ceiling=1,softness=2}})
+register({"Flan","Flanger","flan","%"},"fx",4,{input={rate=0,depth=1,mix=2,feedback=3}})
+register({"Jelly","Vibrato","jelly","^"},"fx",3,{input={rate=0,depth=1,mix=2}})
+register({"Honeycomb","Comb","honeycomb","&"},"fx",3,{input={frequency=0,feedback=1,mix=2}})
+register({"Palmier","Wavefolder","palmier","*"},"fx",4,{input={drive=0,round=1,mix=2,tone=3}})
+register({"Cassata","Wow + Flutter","cassata","("},"fx",4,{input={rate=0,wow=1,mix=2,flutter=3}})
+register({"Toffee","Tape","toffee",")"},"fx",4,{input={drive=0,emphasis=1,mix=2,tone=3}})
 -- END MODULES
 local names={}
 for i,item in ipairs(catalog) do
@@ -372,6 +378,7 @@ end
 local function hit(x,y,w,h)
   return g.mouse_x>=x and g.mouse_x<x+w and g.mouse_y>=y and g.mouse_y<y+h
 end
+local catalogOffset=0
 local previous,first,focus,last=false,0,0,""
 -- Stage all fields before writing. A failed edit must not undo unrelated
 -- project changes or replace the whole track state.
@@ -576,7 +583,7 @@ local function frame()
   if id~=last then first,focus,last,cursor=0,0,id,1 end
   local w,h=g.w,g.h
   box(0,0,w,h,1)
-  local minHeight=197+26*math.ceil(#catalog/2)
+  local minHeight=197+26*math.min(20,math.ceil(#catalog/2))
   if w<590 or h<minHeight then
     label(16,16,"Resize to 590 x "..minHeight.." or larger",1,3)
     g.update(); r.defer(frame); return
@@ -608,7 +615,25 @@ local function frame()
   end
   local split=math.floor(w*0.5)
   local cw=math.floor((split-26)/2)
-  local rh=math.floor((h-197)/math.ceil(#catalog/2))
+  local lines=math.ceil(#catalog/2)
+  local visible=math.min(lines,math.floor((h-197)/26))
+  local rh=math.floor((h-197)/visible)
+  local overflow=lines-visible
+  if overflow>0 then
+    local top=139+2*rh
+    if g.mouse_wheel~=0 and hit(18,top,split-26,h-top) then
+      catalogOffset=catalogOffset+(g.mouse_wheel>0 and -1 or 1)
+      g.mouse_wheel=0
+    end
+    for i,arrow in ipairs({"Up","Down"}) do
+      local x=split-96+(i-1)*43
+      local hover=hit(x,top,40,23)
+      box(x,top,40,23,hover and 7 or 2)
+      label(x+4,top+4,arrow,3,5)
+      if hover and click then catalogOffset=catalogOffset+(i==1 and -1 or 1) end
+    end
+  end
+  catalogOffset=math.max(0,math.min(overflow,catalogOffset))
   label(19,117,"INSTRUMENTS",3,4)
   label(155,117,"+ Lanes   Tab",3,5)
   label(19,143+2*rh,"EFFECTS & MODULES",3,4)
@@ -630,13 +655,17 @@ local function frame()
   local action
   for i,item in ipairs(catalog) do
     local x=18+((i-1)%2)*cw
-    local y=139+math.floor((i-1)/2)*rh+(i>4 and 26 or 0)
-    hot=hit(x,y,cw-6,rh-5)
-    box(x,y,cw-6,rh-5,hot and t and 7 or 2)
-    label(x+9,y+5,item[1],1,t and 3 or 4,cw-35)
-    label(x+cw-26,y+8,item[4],3,i<=4 and 5 or 6)
-    if rh>=50 then label(x+10,y+26,item[2],3,4,cw-15) end
-    if t and (hot and click or key==item[4]:byte()) then action=i end
+    local row=math.floor((i-1)/2)-(i>4 and catalogOffset or 0)
+    if t and key==item[4]:byte() then action=i end
+    if i<=4 or row>=2 and row<visible then
+      local y=139+row*rh+(i>4 and 26 or 0)
+      hot=hit(x,y,cw-6,rh-5)
+      box(x,y,cw-6,rh-5,hot and t and 7 or 2)
+      label(x+9,y+5,item[1],1,t and 3 or 4,cw-35)
+      label(x+cw-26,y+8,item[4],3,i<=4 and 5 or 6)
+      if rh>=50 then label(x+10,y+26,item[2],3,4,cw-15) end
+      if t and hot and click then action=i end
+    end
   end
   local count=t and r.TrackFX_GetCount(t) or 0
   local rows=math.floor((h-212)/41)

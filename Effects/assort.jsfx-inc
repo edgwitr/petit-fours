@@ -74,6 +74,16 @@ function pf_box_patch(p,n) local(theme,a,b) (
     p[344]=1; p[10]=1/3; p[13]=7/11;
     p[345]=log(5)/log(400); p[348]=log(10.5)/log(40);
     p[17]=1; p[18]=-1; p[23]=2; p[24]=0.4; p[28]=0.55;
+  ) : n==7 ? (
+    pf_lane_add(p,a,22); pf_lane_add(p,b,19); pf_lane_add(p,b+6,21);
+    pf_lane_add(p,b+12,24); p[1]=2;
+    p[11]=1; p[12]=0.5; p[26]=2; p[27]=0.35;
+    p[35]=3; p[36]=0.45; p[47]=4; p[48]=0.4;
+  ) : n==8 ? (
+    pf_lane_add(p,a,20); pf_lane_add(p,b,23); pf_lane_add(p,b+6,24);
+    p[13]=0.1; p[14]=1; p[15]=0.55;
+    p[26]=2; p[27]=0.55; p[356]=3; p[357]=0.55;
+    p[35]=4; p[36]=0.45;
   );
   p[0]=4;
 );
@@ -263,6 +273,15 @@ local(i,id,lane,j,q,b,t,a,d,w,f,x,y,z,pos,buf,u,v,al,ar,links,idx,weight,total,g
             b[14]=max(b[14]*exp(-4/srate),pf_db(z)-pf_db(pf_peak(u,v)));
           );
           w=1;
+        ) : t>=19 && t<=24 ? (
+          fresh ? memset(slot,0,10);
+          t==19 ? (a=0.02*250^a; h1=1.9*h1-0.95;) :
+          t==20 ? (a=0.6*20^a; d*=60; h1=0;) :
+          t==21 ? (a=40*50^a; d=1.9*d-0.95; h1=0;) :
+          t==23 ? a=0.1*15^a :
+          (a*=36; h1=600*(80/3)^h1;);
+          motion.pf_motion(t,slot,slot+512,size,x,y,a,d,h1);
+          u=motion.left; v=motion.right;
         );
         x=pf_fade(x,u,w); y=pf_fade(y,v,w);
       );

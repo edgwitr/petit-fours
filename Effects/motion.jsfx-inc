@@ -1,0 +1,67 @@
+// Slots 0..7 are local to one effect. Delay memory is two rings of size samples.
+// Read only history written by this generation, including fractional taps.
+@init
+function pf_motion_delay(t,b,buf,size,l,r,rate,depth,feedback) instance(left,right)
+local(pos,age,dl,dr,phase,slow,fast,ms,travel,fb) (
+  pos=b[0]; age=b[1]; fb=0;
+  t==21 ? (
+    dl=dr=srate/rate; fb=depth;
+  ) : (
+    phase=b[2]=pf_lfo_tick(b[2],pf_lfo_step(rate));
+    t==19 ? (
+      dl=srate*(0.0004+0.004*depth*(1+pf_lfo_sine(phase,0)));
+      dr=srate*(0.0004+0.004*depth*(1+pf_lfo_cosine(phase)));
+      fb=feedback;
+    ) : t==20 ? (
+      // Delay derivative sets pitch excursion. Keep the read head behind the writer.
+      travel=min(0.010,(2^(depth/1200)-1)/(2*$pi*rate));
+      dl=dr=srate*(0.011+travel*pf_lfo_sine(phase,0));
+    ) : (
+      slow=b[3]=pf_lfo_tick(b[3],pf_lfo_step(rate*1.61));
+      fast=b[4]=pf_lfo_tick(b[4],pf_lfo_step(7.37+0.6*pf_lfo_cosine(slow)));
+      ms=4+depth*(2*pf_lfo_sine(phase,0)+0.7*pf_lfo_cosine(slow));
+      dl=dr=srate*0.001*(ms+0.52*feedback*pf_lfo_sine(fast,0));
+    );
+  );
+  dl=max(1,min(size-2,dl)); dr=max(1,min(size-2,dr));
+  left=pf_echo_read(buf,pos,size,dl,age);
+  right=pf_echo_read(buf+size,pos,size,dr,age);
+  // Bounded feedback keeps a resonant comb from building up indefinitely.
+  buf[pos]=l+fb*pf_soft(left); buf[size+pos]=r+fb*pf_soft(right);
+  b[0]=pf_advance(pos,size); b[1]=min(size,age+1);
+  b[5]=dl; b[6]=dr;
+);
+function pf_wavefold(x) (
+  1-abs(x+1-4*floor((x+1)/4)-2);
+);
+// Two evaluations per sample, midpoint interpolation, triangular decimation.
+function pf_color_channel(t,b,x,drive,amount,tone) local(mid,y,a,c) (
+  mid=(x+b[0])*0.5; b[0]=x;
+  t==22 ? (
+    a=pf_wavefold(mid*drive); c=pf_wavefold(x*drive);
+    a+=amount*(sin(a*$pi*0.5)-a); c+=amount*(sin(c*$pi*0.5)-c);
+    y=(b[1]+2*a+c)*0.25/sqrt(drive);
+  ) : (
+    // Emphasize high frequencies into the saturator, then de-emphasize.
+    b[2]+=pf_lowpass(2200)*(x-b[2]);
+    a=pf_soft((mid+amount*(mid-b[2]))*drive);
+    c=pf_soft((x+amount*(x-b[2]))*drive);
+    y=(b[1]+2*a+c)*0.25/(drive^0.72);
+    b[3]+=pf_lowpass(2200)*(y-b[3]);
+    y=(y+amount*b[3])/(1+amount);
+  );
+  b[1]=c;
+  b[4]+=tone*(y-b[4]);
+  b[4];
+);
+// Arguments are in physical units. The host supplies the dry/wet blend.
+function pf_motion(t,b,buf,size,l,r,first,second,third)
+instance(left,right) local(drive,tone) (
+  t==22 || t==24 ? (
+    drive=pf_gain(first); tone=pf_lowpass(third);
+    left=pf_color_channel(t,b,l,drive,second,tone);
+    right=pf_color_channel(t,b+5,r,drive,second,tone);
+  ) : (
+    this.pf_motion_delay(t,b,buf,size,l,r,first,second,third);
+  );
+);

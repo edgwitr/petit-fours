@@ -19,6 +19,7 @@
 | route | 線形ミックス、クロスフェード、3/4 への複製 |
 | delay | 書き込み位置とバッファを指定して小数サンプルの遅延を補間。Popcorn と Ripple を参照 |
 | saturation | 3 種のカーブと 2 倍オーバーサンプリング。左右別インスタンスと各 192 スロット、遅延補正 16 サンプル |
+| math、lfo、delay、saturation → motion | ラック ID 19〜24 の共通処理。ホストは物理単位で値を渡し、Mix を適用する。状態は 10 セル、可変遅延用の 2 本のリングは別領域 |
 | math → dynamics | Press、Shell、Crown、Shard の共通処理。単体のメーターは panel の後に dynamics-panel を読み込む |
 | math → reverb | 8 本の帰還経路とステレオ出力。Mousse が最小例 |
 | preset → panel | 音色の照合・復元と画面部品。テーマは音色から独立させる |
@@ -163,7 +164,7 @@ OS のポインター座標や実際のポップアップは別途、通常版�
 `rack-catalog.jsfx-inc` を再生成し、`python3 tests/package.py` で整合性を確認する。
 v4 の先頭 344 セルには基本設定、レーン、LFO、並列ウェイトを格納する。
 後続の 24 × 10 セルは各 FX のモードと、追加 3 項目の値・変調元・深さ。
-`python3 tests/assort_gui.py` が出力する RPP を別タブで開き、QA 124/124 と空の Fail 欄を確認する。
+`python3 tests/assort_gui.py` が出力する RPP を別タブで開き、QA 149/149 と空の Fail 欄を確認する。
 タブを保存せずに閉じ、`python3 tests/assort_gui.py --clean` で検証用ファイルを片付ける。
 
 各 FX の ID に 320512 セルのアドレス範囲を割り当てる。先頭 512 は小さな状態、残りを

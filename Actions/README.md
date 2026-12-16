@@ -30,6 +30,8 @@ REAPER 7 で [Petit Fours Studio.lua](Petit%20Fours%20Studio.lua) を登録し�
    Studio にフォーカスがある間は J/K で移動、Enter で開く、B でバイパス、Esc で終了。
 4. T または右上のボタンで Studio の配色を切り替える。選択は次回も保持される。
 
+一覧に収まらない FX は左側のホイールか **Up / Down** でスクロールできる。先頭の楽器は固定され、隠れた行のショートカットも使える。
+
 Studio は REAPER の FX チェーンを直接編集する。挿入とバイパスは Undo 可能。
 音色と接続は各 FX とプロジェクト側で管理され、パネルを閉じても演奏を続けられる。
 

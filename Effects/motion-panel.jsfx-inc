@@ -1,0 +1,24 @@
+@init
+function ui_motion(t,b,first,second,third) local(i,x,y,prev,phase,v,drive) (
+  ui_panel(14,51,502,96);
+  ui_dim(); ui_line(26,99,503,99);
+  drive=pf_gain(first); i=0;
+  loop(240,
+    x=i/239; phase=x*2*$pi;
+    t==19 ? v=second*sin(phase) :
+    t==20 ? v=second/60*sin(phase) :
+    t==21 ? v=cos(phase*8)*abs(second)^floor(8*x)*(second<0 && (floor(8*x)&1) ? -1 : 1) :
+    t==22 ? (
+      v=pf_wavefold((2*x-1)*drive);
+      v+=second*(sin(v*$pi*0.5)-v);
+    ) :
+    t==23 ? v=0.64*second*sin(phase)+0.2*second*cos(1.61*phase)+0.16*third*sin(phase*13) :
+    v=pf_soft((2*x-1)*drive);
+    y=99-37*v;
+    ui_color(); i ? ui_line(24+i*2,prev,26+i*2,y);
+    prev=y; i+=1;
+  );
+  t==19 || t==20 || t==23 ? (
+    ui_ink(); ui_box(26+478*b[2],60,2,78);
+  );
+);

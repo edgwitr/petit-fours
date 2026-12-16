@@ -195,7 +195,16 @@ dip_key=part([[(i,0.75,n,vel) for i,n,vel in hits] for hits in [
 dip_pad=part([[(0,15,(53,57,60,64),78)],[(0,14,(52,55,60,64),74),(14,2,67,46)],
               [(0,15,(53,57,60,65),79)],[(0,10,(52,55,58,62),73),(11,4,(55,60,64),64)]],roll=12)
 
-scores={'SugarDip':[dip_key,dip_pad],'PralineSundae' :[sundae],'Unfold':[unfold],'CandyRush':candy*2,'MintSorbet':sorbet,'MintGarden':mint,'Sprout':sprout,
+honey_twist=part([[(0,1.5,50,88),(3,1,62,64),(6,2,57,77),(11,1,65,59),(14,1,64,63)],
+                  [(0,3,46,85),(6,1,53,72),(9,2,60,68),(14,1,57,53)],
+                  [(0,2,43,86),(3,1,55,63),(6,2,62,78),(10,1,65,58),(13,2,64,64)],
+                  [(0,3,45,85),(5,1,52,61),(8,2,61,71),(11,1,64,65),(14,1,55,51)]],swing=28)
+reel_cream=part([[(2,8,(53,60,64,69),61),(12,3,(60,65,72),54)],
+                 [(1,9,(53,57,62,65),64),(12,3,(57,60,69),52)],
+                 [(2,10,(53,58,62,69),60),(13,2,(58,65,70),51)],
+                 [(1,6,(55,61,64,70),62),(8,6,(55,61,64,69),53)]],roll=27)
+
+scores={'HoneyTwist':[honey_twist,reel_cream],'SugarDip' :[dip_key,dip_pad],'PralineSundae' :[sundae],'Unfold':[unfold],'CandyRush':candy*2,'MintSorbet':sorbet,'MintGarden':mint,'Sprout':sprout,
         'Mousse':mousse,'Tide':tide,'SproutSprig':[sprig]*2,'CharlotteGarden':garden,
         'Assort':[assort],'Coulis':[coulis],'Bloom':[bloom],'Lilac':[lilac],'Souffle':[souffle],
         'Prism':[prism]*2,'Praline':[praline]*4,'Marble':[marble],

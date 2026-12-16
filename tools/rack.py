@@ -23,6 +23,12 @@ effects=[
  ('Shell','Gate',[('Threshold','30/72',33),('Range','2/3',34),('Ratio','1/9',35),('Attack','log(10)/log(500)',36),('Hold','40/300',37),('Release','log(24)/log(200)',38)]),
  ('Crown','Limiter',[('Input','1/3',39),('Ceiling','23/24',40),('Release','log(20)/log(200)',38)]),
  ('Shard','Clipper',[('Input','1/3',39),('Ceiling','23/24',40),('Softness','0',0)]),
+ ('Flan','Flanger',[('Rate','log(0.25/0.02)/log(5/0.02)',41),('Depth','65/100',0),('Mix','50/100',0),('Feedback','125/190',43)]),
+ ('Jelly','Vibrato',[('Rate','log(5/0.6)/log(12/0.6)',42),('Depth','16/60',44),('Mix','100/100',0)]),
+ ('Honeycomb','Comb',[('Frequency','log(220/40)/log(2000/40)',45),('Feedback','150/190',43),('Mix','40/100',0)]),
+ ('Palmier','Wavefolder',[('Drive','12/36',31),('Round','20/100',0),('Mix','45/100',0),('Tone','log(12000/600)/log(16000/600)',30)]),
+ ('Cassata','Wow + Flutter',[('Rate','log(0.45/0.1)/log(1.5/0.1)',46),('Wow','28/100',0),('Mix','100/100',0),('Flutter','16/100',0)]),
+ ('Toffee','Tape',[('Drive','6/36',31),('Emphasis','35/100',0),('Mix','80/100',0),('Tone','log(11000/600)/log(16000/600)',30)]),
 ]
 root=Path(__file__).resolve().parents[1]/'Effects'
 def render():

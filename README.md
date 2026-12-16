@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール全40種。Init を除く197種類の FACTORY プリセットと、5種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール全46種。Init を除く215種類の FACTORY プリセットと、7種類の共有ラックプリセットを収録。
 
 | 入口 | 内容 |
 | --- | --- |
@@ -55,6 +55,24 @@ Assort の Press を選び、REDUCTION で圧縮量を確認できる。Macro 1 
 | Crown | 左右連動でサンプルピークを Ceiling 以下に抑える。先読みなし。トゥルーピークは保証しない |
 | Shard | 左右独立で波形をクリップする。Softness が 0% なら硬く、上げるほど早く丸め始める。オーバーサンプリングなし |
 
+## 音色と動き
+
+[HoneyTwist.RPP](Examples/HoneyTwist.RPP) は 100 BPM の 4 小節。各トラックをソロにすると、短いフレーズと和音で揺れの違いを聴き比べられる。
+Assort と Charlotte の **Factory presets** からも両方のラックを呼び出せる。
+
+| トラック | Macro 1 | Macro 2 | Macro 3 | Macro 4 |
+| --- | --- | --- | --- | --- |
+| Honey Twist | Palmier の Drive | Flan の Depth | Honeycomb の Frequency | Toffee の Drive |
+| Reel Cream | Jelly の Depth | Cassata の Wow | Cassata の Flutter | Toffee の Drive |
+
+Honey Twist は Palmier の後で Flan と Honeycomb に分岐する。Macro 3 をゆっくり上げると共鳴する音程が動く。
+Reel Cream は Jelly → Cassata → Toffee の直列。Macro 2 で緩いうねりを作り、Macro 3 で速い揺れを重ねる。
+
+- Flan と Honeycomb は Feedback を負にすると帰還の極性が反転する。
+- Jelly は Mix 100% でビブラート、原音を混ぜるとコーラスのように響く。Depth はセント単位の目安。遅延の振れ幅は最大 10 ms なので、低速で深く設定すると頭打ちになる。
+- Palmier は Drive で波形を折り返し、Round で角を丸める。Toffee は高域を強調してから飽和させ、強調分を戻す。どちらも Tone で高域を調整できる。
+- 単体画面のグラフは変調や波形変換の模式図。音声の実測波形とは異なる。
+
 ## Assort
 
 [PralineSundae.RPP](Examples/PralineSundae.RPP) では Caramel で歪ませた音を Popcorn と Mousse に並列で送り、Spatula でステレオ幅を整える。
@@ -75,7 +93,7 @@ Spatula ではピークと相関を確認できる。Caramel の遅延は並列�
 FX チェーンで Assort を選び、Macro 1 で低域を削り、Macro 2 で高域の明るさを調整できる。
 Sift を選ぶと左下の名前の右にモードが出る。ここで **High pass** を選べる。
 Coulis は Bell、Low shelf、High shelf、Notch を切り替えられる。複数帯域を調整するときは必要な数だけ並べる。
-Turntable、Press、Twist、Popcorn、Mousse、Caramel、Shell の追加パラメーターは **More >** から開く。
+Turntable、Press、Twist、Popcorn、Mousse、Caramel、Shell、Flan、Palmier、Cassata、Toffee の追加パラメーターは **More >** から開く。
 保存形式は v4。旧形式を読み込むと初期パッチに戻る。
 
 [Assort.RPP](Examples/Assort.RPP) を再生すると Bloom の後段に Assort が入る。
@@ -84,7 +102,7 @@ Macro 2 を上げるとフィルターの原音が混ざる。Ripple の Depth �
 Factory presets で Carousel（A の後で B と C を並列処理）、Sugar Glass（リング変調）、Empty rack も選べる。
 プリセットを切り替えても外部のノブと配色は維持する。
 
-- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Bonbon、Turntable、Pinch、Coulis、Ribbon、Crumb、Press、Twist、Spatula、Popcorn、Mousse、Caramel、Shell、Crown、Shard の 18 種。同じ種類も複数挿せる。
+- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Bonbon、Turntable、Pinch、Coulis、Ribbon、Crumb、Press、Twist、Spatula、Popcorn、Mousse、Caramel、Shell、Crown、Shard、Flan、Jelly、Honeycomb、Palmier、Cassata、Toffee の 24 種。同じ種類も複数挿せる。
 - 行を選ぶと左下で調整できる。左下の FX 名で置き換え、On でバイパス、**Edit** で上下移動、別レーンの末尾への移動、削除。移動時は変調設定も保持する。
 - A〜D の 4 レーンは左から右へ、各レーン内は上から下へ進む。上部の境界ボタンをクリックすると、その左右が **Serial**（直列）と **Parallel**（並列）で切り替わる。左下の SIGNAL FLOW で全体を確認できる。
 - 並列で結んだレーンは同じ入力を受け、次の直列レーンの手前で合流する。たとえば B+C と C+D を選ぶと A の出力が B、C、D に分かれる。空のレーンは原音を通す。
@@ -412,7 +430,7 @@ FX ブラウザを更新し、Petit Fours で検索する。
 
 ## FACTORY プリセット
 
-Assort と Charlotte の FX ページでは左下の Factory presets から Peach Melba、Carousel、Sugar Glass、Praline Sundae、Sugar Dip を選べる。Empty rack は全レーンを空にする。
+Assort と Charlotte の FX ページでは左下の Factory presets から Peach Melba、Carousel、Sugar Glass、Praline Sundae、Sugar Dip、Honey Twist、Reel Cream を選べる。Empty rack は全レーンを空にする。
 
 各パネル上部中央の FACTORY から選ぶと、その FX の全パラメーターが切り替わる。
 現在の設定と一致するプリセット名をボタンに表示し、メニューではチェックを付ける。どれにも一致しないときは Custom と表示する。Init は初期値に戻す。現在の設定を残したいときは先に REAPER のプリセットとして保存する。
@@ -443,6 +461,12 @@ Assort と Charlotte の FX ページでは左下の Factory presets から Peac
 | Press | Glue, Snap, Parallel, Duck |
 | Shell | Tight Kit, Soft Room, Breath |
 | Crown | Catch, Velvet Bus, Loud Bite |
+| Flan | Lemon Jet, Hollow Sweep, Quick Whip |
+| Jelly | Silk Bow, Wiggle, Slow Bend |
+| Honeycomb | Amber Strings, Glass Teeth, Hollow Key |
+| Palmier | Butter Fold, Origami, Brass Leaf |
+| Cassata | Porch Radio, Loose Reel, Frost |
+| Toffee | Honey Reel, Hot Print, Soft Cassette |
 | Shard | Sugar Glass, Round Edge, Crackle |
 | Coulis | Body, Clear, Glisten, Hollow |
 | Sift | Velvet, Radio, Air |

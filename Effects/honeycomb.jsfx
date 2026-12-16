@@ -1,0 +1,54 @@
+desc:Petit Fours - Honeycomb
+// Studio 43 & fx frequency feedback mix | Comb
+tags: stereo comb
+slider1:220<40,2000,1:log>-Frequency (Hz)
+slider2:55<-95,95,1>-Feedback (%)
+slider3:40<0,100,1>-Mix (%)
+slider4:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import math.jsfx-inc
+import lfo.jsfx-inc
+import delay.jsfx-inc
+import saturation.jsfx-inc
+import motion.jsfx-inc
+import preset.jsfx-inc
+import panel.jsfx-inc
+import motion-panel.jsfx-inc
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+memset(0,0,10);
+size=ceil(0.03*srate)+4;
+slew=pf_slew(0.008);
+first=1;
+ext_tail_size=-1;
+
+@block
+target1=slider1;
+target2=slider2*0.01;
+target3=slider3*0.01;
+
+@sample
+k=first ? 1 : slew; first=0;
+v1+=k*(target1-v1);
+v2+=k*(target2-v2);
+v3+=k*(target3-v3);
+fx.pf_motion(21,0,16,size,spl0,spl1,v1,v2,0);
+spl0+=v3*(fx.left-spl0);
+spl1+=v3*(fx.right-spl1);
+
+@gfx 530 310
+ui_begin(530,310,"HONEYCOMB","COMB",1,0.84,0.44,0.54,0.33,0.05,4);
+ui_bank();
+ui_entry("Init"); ui_param(220); ui_param(55); ui_param(40); ui_end_entry();
+ui_entry("Amber Strings"); ui_param(110); ui_param(86); ui_param(42); ui_end_entry();
+ui_entry("Glass Teeth"); ui_param(740); ui_param(-78); ui_param(48); ui_end_entry();
+ui_entry("Hollow Key"); ui_param(330); ui_param(68); ui_param(57); ui_end_entry();
+ui_factory(530);
+ui_motion(21,0,slider1,slider2*0.01,0);
+ui_panel(14,155,502,120);
+ui_knob(1,102,217,"Frequency","%.0f Hz",40,2000,1,220,1);
+ui_knob(2,265,217,"Feedback","%.0f %%",-95,95,1,55,0);
+ui_knob(3,428,217,"Mix","%.0f %%",0,100,1,40,0);

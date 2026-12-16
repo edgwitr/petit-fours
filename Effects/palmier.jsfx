@@ -1,0 +1,58 @@
+desc:Petit Fours - Palmier
+// Studio 44 * fx drive round mix tone | Wavefolder
+tags: stereo wavefolder
+slider1:12<0,36,0.1>-Drive (dB)
+slider2:20<0,100,1>-Round (%)
+slider3:45<0,100,1>-Mix (%)
+slider4:12000<600,16000,1:log>-Tone (Hz)
+slider5:0<0,1,1{Chocolat,Whipped Cream}>-Theme
+import math.jsfx-inc
+import lfo.jsfx-inc
+import delay.jsfx-inc
+import saturation.jsfx-inc
+import motion.jsfx-inc
+import preset.jsfx-inc
+import panel.jsfx-inc
+import motion-panel.jsfx-inc
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+memset(0,0,10);
+size=ceil(0.03*srate)+4;
+slew=pf_slew(0.008);
+first=1;
+ext_tail_size=size;
+
+@block
+target1=slider1;
+target2=slider2*0.01;
+target3=slider3*0.01;
+target4=slider4;
+
+@sample
+k=first ? 1 : slew; first=0;
+v1+=k*(target1-v1);
+v2+=k*(target2-v2);
+v3+=k*(target3-v3);
+v4+=k*(target4-v4);
+fx.pf_motion(22,0,16,size,spl0,spl1,v1,v2,v4);
+spl0+=v3*(fx.left-spl0);
+spl1+=v3*(fx.right-spl1);
+
+@gfx 530 310
+ui_begin(530,310,"PALMIER","WAVEFOLDER",0.84,0.67,1,0.45,0.24,0.62,5);
+ui_bank();
+ui_entry("Init"); ui_param(12); ui_param(20); ui_param(45); ui_param(12000); ui_end_entry();
+ui_entry("Butter Fold"); ui_param(9); ui_param(75); ui_param(38); ui_param(6800); ui_end_entry();
+ui_entry("Origami"); ui_param(24); ui_param(0); ui_param(56); ui_param(9600); ui_end_entry();
+ui_entry("Brass Leaf"); ui_param(18); ui_param(45); ui_param(70); ui_param(4200); ui_end_entry();
+ui_factory(530);
+ui_motion(22,0,slider1,slider2*0.01,slider4);
+ui_panel(14,155,502,120);
+ui_knob(1,81,217,"Drive","%.1f dB",0,36,0.1,12,0);
+ui_knob(2,204,217,"Round","%.0f %%",0,100,1,20,0);
+ui_knob(3,326,217,"Mix","%.0f %%",0,100,1,45,0);
+ui_knob(4,449,217,"Tone","%.0f Hz",600,16000,1,12000,1);

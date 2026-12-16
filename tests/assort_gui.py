@@ -105,6 +105,12 @@ click(205,355,'patch[348]>0.4',dy=-50)
 click(115,305,'patch[8]==17 && !candy_page',17)
 click(115,305,'patch[8]==18',18)
 click(100,635,'patch[344]==1',6)
+click(100,635,'patch[8]==22 && patch[20]==19 && patch[32]==21 && patch[44]==24 && patch[1]==2',7)
+click(350,305,'candy_page')
+click(70,355,'patch[345]<0.75',dy=40)
+click(100,635,'patch[8]==20 && patch[20]==23 && patch[32]==24 && patch[356]==3',8)
+for t in range(19,25):
+    click(115,305,f'patch[8]=={t}',t)
 src = src.replace('@gfx 860 740','@gfx 860 740\n'+'\n'.join(start))
 src += '\n'+'\n'.join(end)+'''
 qa_frame==4 ? (
@@ -264,9 +270,46 @@ qa_frame==8 ? (
   qa.pf_box_tick(100000,100608,100584,size,1,0,0);
   100608[41]>0 && !qa.left && !qa.right ? qa_pass+=1 : strcat(#qa_fail," keydelay");
 );
+qa_frame>=9 && qa_frame<=14 ? (
+  qa_type=qa_frame+10;
+  pf_box_patch(100000,4); memset(100608,0,512); memset(100584,0,15);
+  pf_lane_add(100000,100296,qa_type);
+  100000[16]=0;
+  qa.pf_box_tick(100000,100608,100584,size,1,0.3,-0.2);
+  qa.left==0.3 && qa.right==-0.2 ? qa_pass+=1 : strcat(#qa_fail," dryFX");
+  pf_box_set(100000,1,qa_type); 100000[16]=1;
+  qa_peak=qa_diff=qa_i=0;
+  loop(ceil(0.05*srate),
+    qa_signal=sin(qa_i*2*$pi*337/srate)*0.65;
+    qa.pf_box_tick(100000,100608,100584,size,1,qa_signal,-qa_signal);
+    qa_i>0.025*srate ? (
+      qa_peak=max(qa_peak,abs(qa.left));
+      qa_diff=max(qa_diff,abs(qa.left-qa_signal));
+    );
+    qa_i+=1;
+  );
+  qa_peak>0.01 && qa_peak<2 && qa_diff>0.01 ? qa_pass+=1 : (
+    sprintf(#qa_bad," wet%d",qa_type); strcat(#qa_fail,#qa_bad);
+  );
+);
+qa_frame==15 ? (
+  pf_wavefold(1.5)==0.5 && pf_wavefold(-2.5)==0.5 && pf_wavefold(4)==0 ?
+    qa_pass+=1 : strcat(#qa_fail," fold");
+  memset(190000,0,10); memset(190016,1,size*2);
+  qa_i=qa_early=0;
+  loop(101,
+    comb.pf_motion(21,190000,190016,size,qa_i==0,0,srate/100,-0.75,0);
+    qa_i<100 ? qa_early+=abs(comb.left)+abs(comb.right);
+    qa_i+=1;
+  );
+  qa_early<0.000001 && abs(comb.left-1)<0.000001 && !comb.right ?
+    qa_pass+=1 : strcat(#qa_fail," comb");
+  loop(100,comb.pf_motion(21,190000,190016,size,0,0,srate/100,-0.75,0););
+  abs(comb.left+0.75*pf_soft(1))<0.000001 ? qa_pass+=1 : strcat(#qa_fail," feedback");
+);
 ui_ink(); sprintf(#qa_msg,"QA %d/TOTAL   Fail%s",qa_pass,#qa_fail);
 ui_text(480,725,#qa_msg,1,1);
-'''.replace('TOTAL',str(len(end)+44))
+'''.replace('TOTAL',str(len(end)+59))
 with fixture.open('x') as f:
     f.write(src)
 with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='AssortQA',delete=False) as f:
