@@ -1,0 +1,76 @@
+// Indexed oscillators. Import math, osc and lfo first. Slots are stable,
+// zero-based IDs; only the execution list moves when routing changes.
+// Per-slot record: wave, fixed step, pitch target, ratio, volume, gain,
+// pitch source (record address or 0), last sample, phase offset, rank.
+@init
+function pf_bank_size(count,lanes) (count*(11+lanes););
+function pf_bank_init(base,count,lanes)
+instance(records,order,phases,n,rows) local(i,q) (
+  n=count; rows=lanes;
+  records=base; order=base+10*n; phases=order+n;
+  memset(base,0,pf_bank_size(n,rows));
+  i=0;
+  loop(n,
+    q=records+10*i;
+    q[0]=q[2]=q[3]=1; q[8]=i; order[i]=q;
+    i+=1;
+  );
+);
+function pf_bank_slot(id) instance(records,n) (
+  id>=0 && id<n && id==floor(id) ? records+10*id : -1;
+);
+function pf_bank_voice(id) instance(phases,n,rows) (
+  id>=0 && id<rows && id==floor(id) ? phases+n*id : -1;
+);
+// Call only with validated record addresses from the same bank.
+function pf_bank_audible(q) (q[4]>0;);
+function pf_bank_tune(q,tune) (q[3]=pf_semitones(tune););
+function pf_bank_route(q,src,rank) (q[6]=src; q[9]=rank;);
+function pf_bank_sort() instance(records,n,order) local(i,j,q,prev) (
+  i=0;
+  loop(n,
+    q=records+10*i; j=i;
+    while(j>0 && (prev=order[j-1]; prev[9]>q[9];)) (
+      order[j]=order[j-1]; j-=1;
+    );
+    order[j]=q; i+=1;
+  );
+);
+function pf_bank_rate(mode,hz,beats) (
+  mode<0.5 ? 0 : mode<1.5 ? pf_lfo_step(hz) : pf_lfo_sync(tempo,beats);
+);
+function pf_bank_audio(rate) (rate==0 || rate*srate>=20;);
+function pf_bank_set(q,connected,shape,tune,amount,rate) (
+  q[0]=1+floor(shape+0.5); q[1]=rate;
+  q[2]=pf_semitones(tune);
+  q[4]=connected && pf_bank_audio(rate) ? amount*0.01 : 0;
+);
+function pf_bank_smooth(slew) instance(records,n) local(q) (
+  q=records;
+  loop(n,
+    q[3]+=slew*(q[2]-q[3]);
+    q[5]+=slew*(q[4]-q[5]);
+    q[5]<0.000001 ? q[5]=0;
+    q+=10;
+  );
+);
+// One pass for one voice. Read each source before its consumers, even
+// if its mixer gain is zero. Scratch samples expire at the end of the pass.
+function pf_bank_tick(buf,step,depth) instance(n,order)
+local(i,q,src,dt,phase,y) (
+  i=y=0;
+  loop(n,
+    q=order[i]; src=q[6];
+    q[5] || depth ? (
+      dt=q[1]>0 ? q[1] : step*q[3];
+      src && depth ? dt*=pf_semitones(src[7]*depth);
+      dt=min(0.45,dt);
+      phase=buf[q[8]];
+      q[7]=pf_wave(q[0],phase,dt);
+      buf[q[8]]=pf_lfo_tick(phase,dt);
+      y+=q[7]*q[5];
+    ) : q[7]=0;
+    i+=1;
+  );
+  y;
+);

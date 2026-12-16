@@ -21,6 +21,7 @@ panel=tail.split('@gfx 974 774')[1]
 block=block.replace('pf_layer_block(slider20,slider21,slider22,slider23,slider4);','''layer_attack=pf_env_attack(slider20); layer_decay=pf_env_decay(slider21);
 layer_hold=slider22*0.01; layer_release=pf_env_release(slider23); layer_target=pf_gain(slider4);''')
 src+='''
+qa_bank=pf_reserve(pf_bank_size(3,2)+1);
 qa_store=pf_reserve(pf_patch_size(4,5));
 function check(ok,tag) (
   qa_total+=1;
@@ -50,6 +51,32 @@ qa_frame==1 ? (
   g.pf_patch_init(qa_store,4,5);
   check(!g.pf_patch_source(1) && g.pf_patch_compile(),"clear");
 
+  // Three instances, two independent voices, one reversed C -> B -> A chain.
+  qa_bank[pf_bank_size(3,2)]=123;
+  trio.pf_bank_init(qa_bank,3,2);
+  qa_a=trio.pf_bank_slot(0); qa_b=trio.pf_bank_slot(1); qa_c=trio.pf_bank_slot(2);
+  qa_v=trio.pf_bank_voice(0); qa_w=trio.pf_bank_voice(1);
+  check(trio.pf_bank_slot(3)==-1 && trio.pf_bank_voice(-1)==-1,"bounds");
+  pf_bank_set(qa_a,1,0,12,25,0);
+  pf_bank_set(qa_b,0,1,0,0,0);
+  pf_bank_set(qa_c,0,0,0,0,5/srate);
+  trio.pf_bank_smooth(1);
+  pf_bank_route(qa_a,qa_b,2); pf_bank_route(qa_b,qa_c,1); pf_bank_route(qa_c,0,0);
+  trio.pf_bank_sort();
+  check(trio.order[0]==qa_c && trio.order[1]==qa_b && trio.order[2]==qa_a,"trio");
+  qa_v[0]=0.25; qa_v[1]=0.5; qa_v[2]=0.25;
+  qa_y=trio.pf_bank_tick(qa_v,110/srate,12);
+  check(abs(qa_y-0.25)<0.000001 && abs((qa_v[0]-0.25)*srate-440)<0.001,"chain");
+  check(abs((qa_v[1]-0.5)*srate-220)<0.001 && abs((qa_v[2]-0.25)*srate-5)<0.001,"once");
+  check(!qa_w[0] && !qa_w[1] && !qa_w[2],"isolate");
+  qa_old=qa_v[0];
+  trio.pf_bank_tick(qa_w,220/srate,12);
+  check(qa_v[0]==qa_old && abs(qa_w[0]*srate-220)<0.001,"voices");
+  pf_bank_route(qa_a,0,0); pf_bank_route(qa_b,qa_a,1); pf_bank_route(qa_c,qa_a,1);
+  trio.pf_bank_sort();
+  check(trio.order[0]==qa_a && trio.order[1]==qa_b && trio.order[2]==qa_c && qa_v[0]==qa_old,"stable");
+  check(qa_bank[pf_bank_size(3,2)]==123,"size");
+
   // Enumerate every discrete host state. Keep the oracle independent
   // of the cache key and restore the initial instrument before clicking.
   qa_bad=qa_i=0;
@@ -62,7 +89,7 @@ qa_frame==1 ? (
     !patch_ok || mix_a!=(slider1==2) || mix_b!=(slider6==2) ||
       audio_target!=(slider11 && slider26) || env_target!=(slider25==2) ||
       gate_target!=(slider25==1) || env_gate!=slider24 || fm_active!=qa_fm ||
-      (qa_fm && b_first!=(slider18==2)) ? qa_bad+=1;
+      (qa_fm && (bank.order[0]==osc_b)!=(slider18==2)) ? qa_bad+=1;
     qa_i+=1;
   );
   check(!qa_bad,"states");
@@ -96,7 +123,7 @@ steps=[
     (412,684,2,'check(slider21==120,"resetDec");'),
     (550,684,2,'check(slider22==100,"resetSus");'),
     (688,684,2,'check(slider23==85,"resetRel"); slider27=12;'),
-    (705,185,1,'pf_midi_event(144,69,127); render(ceil(srate*0.1)); qa_before=0[7]; render(1); check(abs((0[7]-qa_before+1-floor(0[7]-qa_before+1))*srate-880)<0.01,"envPitch");'),
+    (705,185,1,'pf_midi_event(144,69,127); render(ceil(srate*0.1)); qa_before=bank.phases[1]; render(1); check(abs((bank.phases[1]-qa_before+1-floor(bank.phases[1]-qa_before+1))*srate-880)<0.01,"envPitch");'),
     (863,684,2,'check(!slider27,"resetPitch");'),
     (705,218,1,'render(ceil(srate*0.1)); check(slider25==2 && cv_max>0.99,"envCV");'),
     (0,0,0,'slider10=12;'),
@@ -104,16 +131,16 @@ steps=[
     (211,324,1,'render(ceil(srate*0.1)); check(slider15==1 && !render(256) && !pastry_live(),"low");'),
     (385,156,1,'check(slider1==2 && render(4096)>0.04,"carrier");'),
     (385,368,1,'check(slider6==1,"dryB");'),
-    (254,550,1,'render(ceil(srate*0.1)); check(slider18==2 && depth>0.49 && !b.gain,"modB");'),
-    (0,0,0,'preview[0]=0; preview[1]=0.5; pastry_pair(preview,440/srate); check(abs(preview[0]*srate-440*pf_semitones(0.5))<0.01 && abs((preview[1]-0.5)*srate-5)<0.01,"pitch");'),
-    (272,324,1,'check(slider15==2 && abs(b.fixed*srate-tempo/60)<0.001,"sync");'),
+    (254,550,1,'render(ceil(srate*0.1)); check(slider18==2 && depth>0.49 && !osc_b[5],"modB");'),
+    (0,0,0,'preview_phase[0]=0; preview_phase[1]=0.5; bank.pf_bank_tick(preview_phase,440/srate,depth); check(abs(preview_phase[0]*srate-440*pf_semitones(0.5))<0.01 && abs((preview_phase[1]-0.5)*srate-5)<0.01,"pitch");'),
+    (272,324,1,'check(slider15==2 && abs(osc_b[1]*srate-tempo/60)<0.001,"sync");'),
     (212,112,1,'check(slider12==1 && !pastry_live(),"freeA");'),
     (150,324,1,'check(slider15==0,"noteB");'),
     (385,368,1,'check(slider6==2 && render(4096)>0.03,"hearB");'),
     # A is a rising saw. At phase 0.75 its value is +0.5, so depth 0.5 adds 0.25 st.
-    (153,550,1,'preview[0]=0.75; preview[1]=0; pastry_pair(preview,440/srate); check(slider18==1 && abs(preview[1]*srate-440*pf_semitones(0.25))<0.01,"pitchB");'),
+    (153,550,1,'preview_phase[0]=0.75; preview_phase[1]=0; bank.pf_bank_tick(preview_phase,440/srate,depth); check(slider18==1 && abs(preview_phase[1]*srate-440*pf_semitones(0.25))<0.01,"pitchB");'),
     (0,0,0,'slider13=220;'),
-    (0,0,0,'check(abs(a.fixed*srate-220)<0.01 && a.volume>0,"fast");'),
+    (0,0,0,'check(abs(osc_a[1]*srate-220)<0.01 && osc_a[4]>0,"fast");'),
     (150,112,1,'check(!slider12,"noteA");'),
     (385,156,1,'check(slider1==1,"dryA");'),
     (265,290,1,'render(ceil(srate*0.1)); check(!slider18 && !slider6 && !render(200),"removeB");'),

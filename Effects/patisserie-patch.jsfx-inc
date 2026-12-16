@@ -60,6 +60,10 @@ function pastry_plan() local(key,cv) (
     gate_target=patch_ok && cv==node_gate;
     fm_active=patch_ok && (patch.pf_patch_source(in_fm_a) || patch.pf_patch_source(in_fm_b));
     // Preserve the previous order during the fade to zero.
-    fm_active ? b_first=patch.rank[node_b]<patch.rank[node_a];
+    fm_active ? (
+      pf_bank_route(osc_a,patch.pf_patch_source(in_fm_a) ? osc_b : 0,patch.rank[node_a]);
+      pf_bank_route(osc_b,patch.pf_patch_source(in_fm_b) ? osc_a : 0,patch.rank[node_b]);
+      bank.pf_bank_sort();
+    );
   );
 );
