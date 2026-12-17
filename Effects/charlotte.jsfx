@@ -75,6 +75,7 @@ import matrix.jsfx-inc
 import stereo.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
+import link-panel.jsfx-inc
 import wavetable-panel.jsfx-inc
 import pattern-panel.jsfx-inc
 import filter-panel.jsfx-inc
@@ -806,28 +807,15 @@ function charlotte_add(kind) local(id,q,k,n) (
     gen_sel=n; gen_scroll=max(0,n-4); sliderchange(-1);
   );
 );
-function charlotte_link_button(v,x) local(m,active,hot) (
-  active=v[0]; hot=ui_hit(x-49,111,98,104);
+function charlotte_link_button(v,x) (
   ui_page==2 && ui_arm ? (
     ui_orange(); ui_box(x-35,215,70,2);
-    hot && ui_click ? (
-      m=ui_selected-7;
-      v[0]==m ? memset(v,0,2) : (v[0]=m; !active ? v[1]=0.25;);
-      ui_arm=ui_click=0; sliderchange(-1);
+    ui_hit(x-49,111,98,104) && ui_click ? (
+      ui_link_assign(v,ui_selected-7,0.25,1);
+      ui_arm=0;
     );
   );
-  active=v[0];
-  active>8 ? (candy_source_label(active); strcpy(#row_from,#from);) :
-    active ? sprintf(#row_from,"M%d",active) : strcpy(#row_from,"+ Mod");
-  candy_button(x-49,221,active>8 ? 58 : active ? 38 : 98,#row_from,active) ? (
-    m=candy_source_menu(x-49,246,6);
-    m>=0 ? (
-      !m ? memset(v,0,2) : (v[0]=m; !active ? v[1]=0.25;);
-      sliderchange(-1);
-    );
-  );
-  active>8 ? candy_drag(v+1,x+11,221,38,-1,0,0) :
-  active ? candy_drag(v+1,x-9,221,58,-1,0,0);
+  candy_link(v,x-49,221,98,0.25);
 );
 function charlotte_row_links(id,k,q) local(links) (
   links=pf_stack_links(lane,id);
@@ -935,9 +923,9 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
         candy_button(460+101*j,58,99,pf_mode_label(7,j),q[4]==j) ? ui_dial_write(-q-4,j,1);
         j+=1;
       );
-      pf_coulis_frequency_knob(-q-1,460,160);
-      q[4]!=3 ? pf_coulis_gain_knob(-q-2,610,160);
-      pf_coulis_q_knob(-q-3,760,160);
+      <? stack_knob(5,0,160,0,0); ?>;
+      q[4]!=3 ? <? stack_knob(5,1,160,0,0); ?>;
+      <? stack_knob(5,2,160,0,0); ?>;
     ) : k==3 ? (
       j=0; loop(3,
         candy_button(490+96*j,58,94,j==0 ? "Low" : j==1 ? "Band" : "High",

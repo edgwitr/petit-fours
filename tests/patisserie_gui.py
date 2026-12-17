@@ -12,7 +12,7 @@ if '--clean' in sys.argv:
         fixture.unlink()
     sys.exit()
 src=(fx/'patisserie.jsfx').read_text().replace('desc:Petit Fours - Patisserie',header)
-for part in ('patisserie-patch','patisserie-catalog','wavetable-panel','pattern-panel','pulse-panel','pitch-panel','panel'):
+for part in ('patisserie-patch','patisserie-catalog','wavetable-panel','pattern-panel','pulse-panel','pitch-panel','link-panel','panel'):
     name=part+'.jsfx-inc'
     src=src.replace('import '+name,'').replace('@init',(fx/name).read_text()+'\n',1)
 src=re.sub(r'gfx_showmenu\([^)]*\)','qa_pick',src)
@@ -309,6 +309,8 @@ steps=[
     (806,607,1,'check(!qa_link[0] && !qa_link[1],"unlink");'),
     (59,515,1,''),
     (315,388,1,'check(qa_link[0]==1 && qa_link[1]==25,"newDepth");'),
+    (148,515,1,'qa_link[1]=0;'),
+    (315,388,1,'check(qa_link[0]==2 && !qa_link[1],"zeroDepth");'),
     (175,450,1,'check(!qa_link[0] && pastry_add(8)==1 && !qa_link[0],"macroReuse");'),
     (490,25,1,'check(!pastry_count(model) && !pastry_check_links(model) && !slider11,"reset");',1),
     (490,25,1,'check(pastry_check_links(model)==4 && patch_ok,"recall"); qa_bad=pastry_link(model,1,7); qa_bad[0]=1; qa_bad[1]=50; check(pastry_check_links(model)==4 && !qa_bad[0],"ignoreChoice");',2),

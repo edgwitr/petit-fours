@@ -1,13 +1,14 @@
 <?
-control(1,"Frequency (Hz)",1000,20,20000,1,":log");
-control(2,"Gain (dB)",0,-18,18,0.1,"");
-control(3,"Q",1,0.25,16,0.01,":log");
+include("recipe-voice.jsfx-inc");
+voice_slider(1,eq_freq,"Frequency (Hz)",":log",eq_freq[2]);
+voice_slider(2,eq_gain,"Gain (dB)","",eq_gain[2]);
+voice_slider(3,eq_q,"Q",":log",eq_q[2]);
 control(4,"Mode",0,0,3,1,"{Bell,Low shelf,High shelf,Notch}");
 theme(5);
 unit(7,"Coulis","EQ",0,0,0,0);
-field(0,1,"Frequency",-12,1);
-field(1,2,"Gain",-13,0);
-field(2,3,"Q",-14,1);
+field(0,1,"Frequency",-12,eq_freq[6]);
+field(1,2,"Gain",-13,eq_gain[6]);
+field(2,3,"Q",-14,eq_q[6]);
 modes(4,"Bell|Low shelf|High shelf|Notch");
 option(0,"Bell");
 option(1,"Low shelf");

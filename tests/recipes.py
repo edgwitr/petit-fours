@@ -76,7 +76,7 @@ assert [int(row[0]) for row in rows]==list(range(1,8))
 assert len({row[1] for row in rows})==len(rows)
 # The fourth knob has no modulation pair in the saved patch.
 slots, cells = set(), set()
-for binding,args in re.findall(r'^(stack_field|destination)\(([^)]+)\);',stack,re.M):
+for args in re.findall(r'^stack_field\(([^)]+)\);',stack,re.M):
     parts = args.split(',')
     kind,slot,cell,x,span = map(int,parts[:5])
     assert 1<=kind<=len(rows) and 1<=cell<=6 and 0<=slot<4
@@ -84,11 +84,10 @@ for binding,args in re.findall(r'^(stack_field|destination)\(([^)]+)\);',stack,r
     assert (span>0 if slot<3 else span==0)
     cells.add((kind,cell))
     slots.add((kind,slot))
-    if binding=='stack_field':
-        key,default = parts[5:]
-        field = voices[key]
-        value = field[2] if default==key+'[2]' else default
-        assert float(field[3])<=float(value)<=float(field[4]),args
+    key,default = parts[5:]
+    field = voices[key]
+    value = field[2] if default==key+'[2]' else default
+    assert float(field[3])<=float(value)<=float(field[4]),args
 assert len(slots)==19 and {(k,s) for k,s in slots if s==3}=={(6,3),(7,3)}
 targets = (fx/'recipe-targets.jsfx-inc').read_text()
 columns = re.findall(r'^target\((\d+),"([^"]+)",(\d+)\);',targets,re.M)

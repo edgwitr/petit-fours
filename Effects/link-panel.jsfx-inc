@@ -1,0 +1,13 @@
+// The host supplies a contiguous (source, depth) pair in its native units.
+// A cancelled menu returns -1. Zero means unlink, including its depth.
+@init
+function ui_link_assign(pair,source,initial_depth,toggle) (
+  source>=0 ? (
+    !source || (toggle && pair[0]==source) ? memset(pair,0,2) : (
+      !pair[0] ? pair[1]=initial_depth;
+      pair[0]=source;
+    );
+    ui_click=0;
+    sliderchange(-1);
+  );
+);

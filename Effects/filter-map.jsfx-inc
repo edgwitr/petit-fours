@@ -8,14 +8,6 @@ function pf_sift_resonance_mod(base,amount) (pf_mod_linear(base,amount,100,<? pr
 function pf_sift_mix_value(v) (<? printf("%g+%g*v",24[2],24[3]-24[2]); ?>;);
 <? include("recipe-coulis.jsfx-inc"); ?>
 function pf_coulis_frequency_value(v) (<? printf("%g*(%g/%g)^v",8[2],8[3],8[2]); ?>;);
-function pf_coulis_frequency_init() (<? printf("%g",8[1]); ?>;);
 function pf_coulis_gain_value(v) (<? printf("%g+%g*v",16[2],16[3]-16[2]); ?>;);
-function pf_coulis_gain_init() (<? printf("%g",16[1]); ?>;);
 function pf_coulis_q_value(v) (<? printf("%g*(%g/%g)^v",24[2],24[3],24[2]); ?>;);
-function pf_coulis_q_init() (<? printf("%g",24[1]); ?>;);
-function pf_coulis_row(q) (
-  q[1]=pf_coulis_frequency_init();
-  q[2]=pf_coulis_gain_init();
-  q[3]=pf_coulis_q_init();
-);
 <? rack_pass=0; ?>

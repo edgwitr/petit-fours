@@ -94,6 +94,17 @@ function candy_source_menu(x,y,limit) local(j,m,n) (
   );
   m-1;
 );
+// The narrow generator strip gives macros a short badge and globals more room.
+function candy_link(pair,x,y,w,initial_depth) local(src,badge,m) (
+  src=pair[0];
+  badge=!src ? w : w>=120 ? 62 : src>8 ? 58 : 38;
+  src ? candy_source_label(src) : strcpy(#from,"+ Mod");
+  candy_button(x,y,badge,#from,src) ? (
+    m=candy_source_menu(x,y+25,6);
+    ui_link_assign(pair,m,initial_depth,0);
+  );
+  pair[0] && badge<w ? candy_drag(pair+1,x+badge+2,y,w-badge-2,-1,0,0);
+);
 function candy_mod_editor(fx_state,sources,left,top) local(i,q,r,k,j,x,m) (
   i=box_edit-1; q=patch+320+i*3; r=pf_box_record(patch,i); k=q[0];
   candy_source_label(9+i); ui_caption(left+12,top+19,#from);
@@ -228,12 +239,7 @@ function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,e,mode,label,skip,has_m
             ui_color();
             ui_box(cx+118*pf_box_value(v,sources),y+81,2,8);
           );
-          k ? candy_source_label(k) : strcpy(#from,"+ Mod");
-          candy_button(cx,y+101,k ? 62 : 120,#from,k) ? (
-            m=candy_source_menu(cx,y+126,6);
-            m>=0 ? (v[1]=m; !k ? v[2]=v[0]>0.5 ? -0.4 : 0.4; sliderchange(-1););
-          );
-          k ? candy_drag(v+2,cx+64,y+100,56,-1,0,0);
+          candy_link(v+1,cx,y+101,120,v[0]>0.5 ? -0.4 : 0.4);
         );
       );
       j+=1;

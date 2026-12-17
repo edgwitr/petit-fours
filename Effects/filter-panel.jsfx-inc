@@ -5,6 +5,3 @@ function charlotte_target_label(v) (
 <? i=0;loop(10,printf("v==%d ? strcpy(#charlotte_label,\"%s\") :\n",i,names[i]);i+=1;); ?>
   strcpy(#charlotte_label,"");
 );
-function pf_coulis_frequency_knob(id,x,y) (ui_knob(id,x,y,"Frequency","%.0f Hz",20,20000,1,pf_coulis_frequency_init(),1););
-function pf_coulis_gain_knob(id,x,y) (ui_knob(id,x,y,"Gain","%+.1f dB",-18,18,0.1,pf_coulis_gain_init(),0););
-function pf_coulis_q_knob(id,x,y) (ui_knob(id,x,y,"Q","%.2f",0.25,16,0.01,pf_coulis_q_init(),1););

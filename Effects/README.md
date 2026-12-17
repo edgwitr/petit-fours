@@ -39,7 +39,7 @@
 
 mod を filter-map より先に読み込む。pf_mod_linear は線形、pf_mod_octaves はオクターブ単位の変調を範囲内に制限する。pf_mod_span は表示用の low / high をゼロにしてから各経路の符号付きの深さを加算する。単極は 0 から深さまで、双極は正負の両側に広がる。
 
-Sift と Coulis は filter-map でラックの値を実単位へ変換し、Charlotte の発音部の初期値も生成する。発音部の Sift は Charlotte の slider14 に合わせて Resonance を 18% にする。単体とラックは 15%。変調範囲の描画と音声処理は同じ関数を呼ぶ。filter-panel は発音部のノブと、4 本の Route の Target リストから作る変調先表示を含む。
+Sift と Coulis は filter-map でラックの値を実単位へ変換する。Charlotte の発音部の初期値は stack_defaults で生成する。発音部の Sift は Charlotte の slider14 に合わせて Resonance を 18% にする。単体とラックは 15%。変調範囲の描画と音声処理は同じ関数を呼ぶ。filter-panel は 4 本の Route の Target リストから作る変調先表示を含む。
 
 音の計算は単体、ラック、発音部から同じ関数を呼ぶ。ホスト側でスライダーの単位換算、変調、処理順、保存、バッファの割り当てを行う。状態は各ボイス・各 FX ごとに分ける。たとえば Ripple と Mint のコーラスは同じ pf_chorus を呼び、インスタンスの pos、phase、age を初期化する。ラック内で複数の Ripple を扱うときは各 ID の状態を呼び出し前に復元し、直後に保存する。
 
@@ -196,7 +196,7 @@ OS のポインター座標や実際のポップアップは別途、通常版�
 
 [recipe-voice.jsfx-inc](recipe-voice.jsfx-inc) の voice_field に表示名、書式、初期値、下限、上限、刻み、カーブを登録する。レコードはプリプロセッサ内だけで使う。各製品が保存番号と配置を決める。
 
-- 単体版は voice_slider にスライダー番号、定義、ホスト表示名、オートメーションのオプション、初期値を渡す。通常は定義の [2] を使う。voice_knob は GUI 用のカーブを参照する。Sift の Cutoff はホストでは線形、ノブとラックでは対数。Sift と Palmier のラックも同じ定義から初期位置を求める。
+- 単体版は voice_slider にスライダー番号、定義、ホスト表示名、オートメーションのオプション、初期値を渡す。通常は定義の [2] を使う。voice_knob は GUI 用のカーブを参照する。Sift の Cutoff はホストでは線形、ノブとラックでは対数。Sift、Coulis、Palmier のラックも同じ定義から初期位置を求める。
 - Charlotte は stack_field に種類、スロット、保存セル、横位置、変調幅、定義、初期値を渡す。stack_defaults が挿入時の値、stack_fields がノブ列を生成する。マトリクス対象や条件付きのノブは stack_knob で個別に配置する。スロット 0〜2 に変調を割り当てられる。スロット 3 は手動専用で Cinnamon の Pan と Palmier の Tone に使う。
 - Patisserie は voice_dial で保存セルに結び付ける。既存の dial と同じ経路でマクロや保存値の検査にも反映される。Sugar と Cinnamon の Rate は 5 Hz、単体 Sugar は 1 Hz。Sift の Resonance は単体版と Patisserie で 15%、Charlotte で 18%。
 - Flour と Cinnamon の単体出力は dB。両者の layer_controls はスライダー 3〜7 の値域と初期値から ADSR と出力ノブを生成する。シンセ内の発振器は % で、Flour は 20%、Cinnamon は Charlotte で 50%、Patisserie で 75%。
@@ -206,9 +206,15 @@ OS のポインター座標や実際のポップアップは別途、通常版�
 - [Patisserie](recipe-pastry.jsfx-inc) の定義から端子とパラメータの検索関数を展開する。詳しくは下の Patisserie 節を参照。
 - [Charlotte](recipe-stack.jsfx-inc) の generator には保存 ID、表示名、状態セル数、入力が必要かを指定する。最大幅と声数から行の領域を確保する。各発音部の初期化と演算はホストの JSFX に書く。
 
+### 変調元の割り当て
+
+[link-panel.jsfx-inc](link-panel.jsfx-inc) の ui_link_assign は変調元と深さの 2 セルを更新する。キャンセル（−1）は何も変更せず、解除（0）は両方を消す。新規接続時だけ初期の深さを使い、変調元の差し替えでは 0 や負の深さも保つ。Charlotte の追加行で Assign を使った場合は、同じマクロを再指定すると解除する。
+
+Charlotte の追加行と Assort の FX は candy_link で変調元メニューと深さのドラッグを表示する。初期の深さは追加行で +25%、FX では現在値が中央を超えると −40%、それ以外で +40%。どちらも内部値は −1〜1。Patisserie は −100〜100 で保存し、Assign と Unlink から同じ更新処理を呼ぶ。
+
 ### Charlotte の変調先
 
-[recipe-targets.jsfx-inc](recipe-targets.jsfx-inc) が保存列、表示名、スライダー番号を定義する。列順は保存形式の一部。追加行は [recipe-stack.jsfx-inc](recipe-stack.jsfx-inc) の stack_field または destination でパラメータ位置、ノブ位置と変調範囲を指定する。自由枠 ID ごとに 3 組の変調元と深さを持つ。1〜8 はマクロ、9〜14 は GLOBAL。ブロックごとに元の値と接続を読み、GLOBAL を使う行だけをサンプルごとに全ボイス共通で再計算する。
+[recipe-targets.jsfx-inc](recipe-targets.jsfx-inc) が保存列、表示名、スライダー番号を定義する。列順は保存形式の一部。追加行は [recipe-stack.jsfx-inc](recipe-stack.jsfx-inc) の stack_field でパラメータ位置、ノブ位置と変調範囲を指定する。自由枠 ID ごとに 3 組の変調元と深さを持つ。1〜8 はマクロ、9〜14 は GLOBAL。ブロックごとに元の値と接続を読み、GLOBAL を使う行だけをサンプルごとに全ボイス共通で再計算する。
 
 Charlotte は発音前に pf_box_mod_tick を 1 回呼び、追加行と MOD MATRIX に値を渡す。ボイスの合算後は pf_box_audio が同じ値で FX を処理する。MOD MATRIX の 9〜14 は GLOBAL を参照し、別の配列を使う SOURCES の Via や RACK のマクロ番号には影響しない。Assort は両処理をまとめた pf_box_tick を使う。
 

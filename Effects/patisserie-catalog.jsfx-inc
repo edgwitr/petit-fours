@@ -89,8 +89,8 @@ function pastry_dial(r,cell,x,y,label,fmt,lo,hi,tick,def,curve) local(v,hot,n,a)
   hot && ui_click ? (
     focus_id=selected; focus_cell=cell;
     macro_arm ? (
-      v[0]=macro_arm; !v[1] ? v[1]=25;
-      macro_arm=ui_click=0; sliderchange(-1);
+      ui_link_assign(v,macro_arm,25,0);
+      macro_arm=0;
     );
   );
   ui_knob(-r-cell,x,y,label,fmt,lo,hi,tick,def,curve);

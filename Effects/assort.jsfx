@@ -41,6 +41,7 @@ import assort-mod.jsfx-inc
 import assort.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
+import link-panel.jsfx-inc
 import pattern-panel.jsfx-inc
 import assort-panel.jsfx-inc
 in_pin:Left

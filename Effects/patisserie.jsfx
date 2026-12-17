@@ -31,6 +31,7 @@ import midi.jsfx-inc
 import patch.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
+import link-panel.jsfx-inc
 import wavetable-panel.jsfx-inc
 import pitch-panel.jsfx-inc
 import pulse-panel.jsfx-inc
@@ -744,7 +745,7 @@ function macro_panel() local(i,x,v,k) (
   ) : focus_id ? (
     sprintf(#tip,"M%d   /   %c   %s",v[0],64+focus_id,pastry_dial_name(k,focus_cell));
     ui_caption(750,568,#tip);
-    ui_button(763,592,90,30,"Unlink",0) ? (memset(v,0,2); focus_id=0; sliderchange(-1););
+    ui_button(763,592,90,30,"Unlink",0) ? (ui_link_assign(v,0,0,0); focus_id=0;);
     ui_knob(-v-1,907,591,"Depth","%+.0f %%",-100,100,1,25,0);
   ) : (
     ui_caption(762,579,"MACROS"); ui_dim();

@@ -23,4 +23,8 @@ voice_field(palm_drive,"Drive","%.1f dB",12,0,36,0.1,0);
 voice_field(palm_round,"Round","%.0f %%",20,0,100,1,0);
 voice_field(palm_mix,"Mix","%.0f %%",45,0,100,1,0);
 voice_field(palm_tone,"Tone","%.0f Hz",12000,600,16000,1,1);
+eq_freq=10112; eq_gain=10120; eq_q=10128;
+voice_field(eq_freq,"Frequency","%.0f Hz",1000,20,20000,1,1);
+voice_field(eq_gain,"Gain","%+.1f dB",0,-18,18,0.1,0);
+voice_field(eq_q,"Q","%.2f",1,0.25,16,0.01,1);
 ?>
