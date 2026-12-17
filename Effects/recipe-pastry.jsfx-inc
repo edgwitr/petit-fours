@@ -2,21 +2,21 @@
 // Stable IDs. Inputs and outputs use Audio=1, CV=2, Gate=4.
 
 node(4,"Bowl","Mixer",0,0);
-adapter("fixed","mixer");
+adapter(engine_fixed,"mixer");
 outlet(1,"Out",1);
 
 node(5,"MIDI","Keyboard",0,0);
-adapter("fixed","keyboard");
+adapter(engine_fixed,"keyboard");
 outlet(1,"Gate",4);
 outlet(2,"Pitch",2);
 outlet(3,"Velocity",2);
 
 node(6,"Plate","Output",0,0);
-adapter("fixed","plate");
+adapter(engine_fixed,"plate");
 inlet(1,"Audio",1,0);
 
 node(1,"Sugar","OSC",1,1);
-adapter("oscillator","osc");
+adapter(engine_oscillator,"osc");
 inlet(1,"Pitch",2,0);
 inlet(2,"Contour",2,0);
 outlet(1,"Out",3);
@@ -38,7 +38,7 @@ dial(10,"Pitch","%.2f st",0.5,0,24,0.01,0);
 dial(11,"Contour","%.2f st",0,-24,24,0.01,0);
 
 node(2,"Yeast","ADSR",3,1);
-adapter("envelope","env");
+adapter(engine_envelope,"env");
 inlet(1,"Gate",6,midi_source);
 outlet(1,"Out",2);
 dial(5,"Attack","%.0f ms",4,1,2000,1,1);
@@ -47,14 +47,14 @@ dial(7,"Sustain","%.0f %%",100,0,100,1,0);
 dial(8,"Release","%.0f ms",85,1,4000,1,1);
 
 node(3,"Salt","VCA",0,1);
-adapter("vca","salt");
+adapter(engine_vca,"salt");
 inlet(1,"Audio",1,0);
 inlet(2,"Control",6,midi_source);
 outlet(1,"Out",1);
 dial(4,"Level","%.0f %%",100,0,100,1,0);
 
 node(7,"Flour","Noise",2,1);
-adapter("noise","flour");
+adapter(engine_noise,"flour");
 outlet(1,"Out",3);
 voice_dial(4,flour_level);
 choice(5,2);
@@ -64,7 +64,7 @@ item("Air");
 voice_dial(6,flour_tone);
 
 node(8,"Cinnamon","Wavetable",1,1);
-adapter("oscillator","osc");
+adapter(engine_oscillator,"osc");
 inlet(1,"Pitch",2,0);
 inlet(2,"Position",2,0);
 outlet(1,"Out",3);
@@ -82,7 +82,7 @@ dial(10,"Pitch","%.2f st",0.5,0,24,0.01,0);
 dial(11,"Scan","%+.0f %%",50,-100,100,1,0);
 
 node(9,"Sift","Filter",2,1);
-adapter("filter","sift");
+adapter(engine_filter,"sift");
 inlet(1,"Audio",1,0);
 inlet(2,"Cutoff",2,0);
 outlet(1,"Out",1);
@@ -96,7 +96,7 @@ voice_dial(7,sift_reso);
 dial(8,"Depth","%+.2f oct",2,-4,4,0.01,0);
 
 node(10,"Ratio","Math",0,1);
-adapter("math","ratio");
+adapter(engine_math,"ratio");
 inlet(1,"Input A",2,0);
 inlet(2,"Input B",2,0);
 outlet(1,"Out",2);
@@ -111,7 +111,7 @@ dial(6,"Amount A","%+.1f %%",100,-100,100,0.1,0);
 dial(7,"Amount B","%+.1f %%",100,-100,100,0.1,0);
 
 node(11,"Wafer","Step",2,1);
-adapter("cycle","pattern");
+adapter(engine_cycle,"pattern");
 outlet(1,"Out",2);
 choice(5,1);
 item("Note");
@@ -119,7 +119,7 @@ item("Song");
 dial(6,"Cycle","%.2f beats",2,0.25,16,0.25,0);
 
 node(12,"Icing","Draw LFO",2,1);
-adapter("cycle","pattern");
+adapter(engine_cycle,"pattern");
 outlet(1,"Out",2);
 choice(5,0);
 item("Note");
@@ -127,7 +127,7 @@ item("Song");
 dial(6,"Cycle","%.2f beats",2,0.25,16,0.25,0);
 
 node(13,"Fold","Crossfade",0,1);
-adapter("fade","fold");
+adapter(engine_fade,"fold");
 inlet(1,"Audio A",1,0);
 inlet(2,"Audio B",1,0);
 inlet(3,"Blend",2,0);
@@ -136,7 +136,7 @@ dial(4,"Blend","%.1f %%",0,0,100,0.1,0);
 dial(5,"Depth","%+.1f %%",50,-100,100,0.1,0);
 
 node(14,"Pearl","Quantizer",3,1);
-adapter("scale","pearl");
+adapter(engine_scale,"pearl");
 inlet(1,"CV",2,0);
 outlet(1,"Out",2);
 choice(5,0);
@@ -161,7 +161,7 @@ dial(7,"Center","%.0f",60,0,127,1,0);
 dial(8,"Span","%.0f st",12,1,48,1,0);
 
 node(15,"Whisk","Clock",2,1);
-adapter("cycle","clock");
+adapter(engine_cycle,"clock");
 outlet(1,"Out",6);
 choice(5,1);
 item("Note");
@@ -170,7 +170,7 @@ dial(6,"Cycle","%.3f",0.5,0.125,8,0.125,0);
 dial(7,"Width","%.0f %%",50,1,99,1,0);
 
 node(16,"Cutter","Comparator",0,1);
-adapter("compare","trigger");
+adapter(engine_compare,"trigger");
 inlet(1,"Signal",6,0);
 inlet(2,"Ref",6,0);
 outlet(1,"Out",6);
@@ -180,7 +180,7 @@ item("Below");
 dial(6,"Threshold","%+.0f %%",0,-100,100,1,0);
 
 node(17,"Sprinkle","S&H",3,1);
-adapter("hold","trigger");
+adapter(engine_hold,"trigger");
 inlet(1,"Input",6,0);
 inlet(2,"Clock",6,0);
 outlet(1,"Out",2);

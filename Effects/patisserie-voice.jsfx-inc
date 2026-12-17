@@ -12,7 +12,7 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,mixed,cv
     i=order[j]; j+=1;
     i==pastry_bowl() ? (signals[i]=raw; audio[i]=mixed;) : (
       r=pastry_row(snapshot,i); c=coeff+10*i; b=row+object_width*(i-1); k=r[0];
-      <? handles("oscillator"); ?> ? (
+      <? handles(engine_oscillator); ?> ? (
         r[7]==3 ? (
           dt=pf_note_step(pf_cv_note(signals[r[1]]),base_hz)*c[2];
           k==1 && r[2] ? dt*=pf_semitones(signals[r[2]]*c[6]);
@@ -26,11 +26,11 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,mixed,cv
         ) : signals[i]=pf_osc_tick(b,r[5]+1,dt);
         r[7]==3 && !r[1] ? signals[i]=0;
         audio[i]=c[3] ? signals[i]*c[4] : 0;
-      ) : <? handles("scale"); ?> ? (
+      ) : <? handles(engine_scale); ?> ? (
         c[8]=pf_pearl_tick(b,r[7]+r[8]*signals[r[1]],r[6],c[0]);
         signals[i]=pf_note_cv(c[8]);
         vca_cv[i]=signals[i]*p[14]; audio[i]=0;
-      ) : <? handles("fade"); ?> ? (
+      ) : <? handles(engine_fade); ?> ? (
         c[8]=max(0,min(1,c[4]+c[5]*signals[c[2]]));
         // Keep an ungated pair raw for downstream Salt. When only one branch
         // has a release, gate the other branch before mixing.
@@ -40,26 +40,26 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,mixed,cv
           direct_gate[r[2]] ? cv*=p[14];
         );
         signals[i]=audio[i]=pf_fade(v,cv,c[8]);
-      ) : <? handles("noise"); ?> ? (
+      ) : <? handles(engine_noise); ?> ? (
         signals[i]=pf_noise_tick(b,r[5],c[1]);
         audio[i]=signals[i]*c[4];
-      ) : <? handles("compare"); ?> ? (
+      ) : <? handles(engine_compare); ?> ? (
         c[6]=signals[r[1]]; c[7]=signals[r[2]]+r[6]*0.01;
         signals[i]=c[8]=r[1] && pf_compare(c[6],c[7],r[5]);
         audio[i]=0;
-      ) : <? handles("hold"); ?> ? (
+      ) : <? handles(engine_hold); ?> ? (
         b[2]!=p[3] ? (b[0]=b[1]=0; b[2]=p[3];);
         c[6]=signals[r[1]]; c[7]=signals[r[2]];
         b[1]=pf_sample_hold(b[1],pf_rising(b,c[7]),c[6],!r[5]);
         signals[i]=c[8]=b[1]; audio[i]=0;
-      ) : <? handles("cycle"); ?> ? (
+      ) : <? handles(engine_cycle); ?> ? (
         b[1]!=p[3] ? (b[0]=0; b[1]=p[3];);
         r[5] ? signals[i]=c[7] : (
           c[8]=b[0]; signals[i]=k==15 ? pf_clock_gate(c[8],c[2]) : pf_pattern(pastry_pattern(snapshot,i),b[0]);
         );
         b[0]=pf_lfo_tick(b[0],c[0]);
         audio[i]=0;
-      ) : <? handles("math"); ?> ? (
+      ) : <? handles(engine_math); ?> ? (
         c[6]=signals[r[1]]*c[0]; c[7]=signals[r[2]]*c[1];
         signals[i]=c[8]=pf_math(c[6],c[7],r[5]);
         // Gate oscillator contributions only on paths ending at Salt.
@@ -67,18 +67,18 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,mixed,cv
         vca_cv[i]=p[14]==1 ? signals[i] :
           pf_math(vca_cv[r[1]]*c[0],vca_cv[r[2]]*c[1],r[5]);
         audio[i]=0;
-      ) : <? handles("filter"); ?> ? (
+      ) : <? handles(engine_filter); ?> ? (
         c[8]=r[2] ? pf_mod_octaves(c[0],signals[r[2]],c[5],30,18000) : c[0];
         dt=r[2] ? pf_sift_g(c[8]) : c[2];
         signals[i]=audio[i]=pf_sift_tick(b,audio[r[1]],dt,c[1],r[5],c[4]);
-      ) : <? handles("envelope"); ?> ? (
+      ) : <? handles(engine_envelope); ?> ? (
         // A positive CV opens the gate. Note-off prevents new attacks during release.
         src=r[1];
         cv=src==pastry_midi() ? !auto_mode : signals[src]>0;
         signals[i]=vca_cv[i]=pf_adsr_gate(b,gate && cv,p[3],c[0],c[1],c[2],c[3]);
         alive|=b[0]!=0;
         audio[i]=0;
-      ) : <? handles("vca"); ?> ? (
+      ) : <? handles(engine_vca); ?> ? (
         src=r[1]; cv=vca_cv[r[2]];
         signals[i]=audio[i]=pf_vca(src==pastry_bowl() ? raw : audio[src],cv)*c[4];
       );

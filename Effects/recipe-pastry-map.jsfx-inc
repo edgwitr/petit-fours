@@ -1,5 +1,17 @@
 <?
 pastry_map_ready=1;
+engine_fixed=0;
+engine_oscillator=1;
+engine_envelope=2;
+engine_vca=3;
+engine_noise=4;
+engine_filter=5;
+engine_math=6;
+engine_cycle=7;
+engine_fade=8;
+engine_scale=9;
+engine_compare=10;
+engine_hold=11;
 midi_source=pastry_slots+2;
 // Replay the same declarations for each lookup. No table survives into audio memory.
 function node(id,name,role,cells,addable) (
@@ -13,7 +25,7 @@ function node(id,name,role,cells,addable) (
 );
 function adapter(engine,view) (
   stage==16 ? printf("view_kind==%d ? %s_view(selected,view_row) :\n",kind,view);
-  stage==17 && !strcmp(engine,requested) ? printf("k==%d || ",kind);
+  stage==17 && engine==requested ? printf("k==%d || ",kind);
 );
 function handles(engine) (
   requested=engine; printf("("); stage=17; include("recipe-pastry.jsfx-inc"); printf("0)");

@@ -52,9 +52,13 @@ pastry = re.sub(r'^voice_dial\((\d+),(\w+)\);',
 nodes = re.split(r'^node\(', pastry, flags=re.M)[1:]
 voice = (fx/'patisserie-voice.jsfx-inc').read_text()
 views = (fx/'patisserie-views.jsfx-inc').read_text()
-engines = re.findall(r'handles\("(\w+)"\)',voice)
+engines = re.findall(r'handles\(engine_(\w+)\)',voice)
 panels = re.findall(r'^function (\w+)_view\(',views,re.M)
 assert len(engines)==len(set(engines)) and len(panels)==len(set(panels))
+mapping = (fx/'recipe-pastry-map.jsfx-inc').read_text()
+constants = re.findall(r'^engine_(\w+)=(\d+);',mapping,re.M)
+assert {key for key,_ in constants}==set(engines)|{'fixed'}
+assert len({int(value) for _,value in constants})==len(constants)
 used_engines,used_panels = set(),set()
 kinds = set()
 for block in nodes:
@@ -62,7 +66,7 @@ for block in nodes:
     kind, name, role, width, addable = header.split(',')
     assert kind not in kinds and 0 < int(kind) < 256
     kinds.add(kind)
-    [(engine,view)] = re.findall(r'^adapter\("(\w+)","(\w+)"\);',body,re.M)
+    [(engine,view)] = re.findall(r'^adapter\(engine_(\w+),"(\w+)"\);',body,re.M)
     assert (engine in engines if int(addable) else engine=='fixed') and view in panels, name
     used_engines.add(engine)
     used_panels.add(view)
