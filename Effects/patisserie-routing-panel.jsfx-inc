@@ -112,16 +112,17 @@ function input_port(dst,p,y) local(src) (
   ui_ink(); ui_text(700,y,pastry_input_name(pastry_kind(model,dst),p),1,0);
   ui_button(792,y-16,150,32,source_name(src,#port),src!=0) ? input_menu(dst,p,src);
 );
-function outputs(id) local(i,p,k,r,n,linked,src,mask,show,out) (
+function outputs(id) local(i,p,k,r,n,linked,src,mask,show,out,dy) (
+  dy=dense_ports ? 42 : 0;
   r=id<=pastry_capacity() ? pastry_row(model,id) : 0;
   id<=pastry_capacity() && (pastry_cap(r[0])&1) ? (
-    ui_ink(); ui_text(700,330,"Bowl",1,0);
+    ui_ink(); ui_text(700,330+dy,"Bowl",1,0);
     r[3] || pastry_try(pastry_bowl(),id,id,0) ? (
-      ui_button(792,314,150,32,r[3] ? "Disconnect" : "Connect",!r[3]) ?
+      ui_button(792,314+dy,150,32,r[3] ? "Disconnect" : "Connect",!r[3]) ?
         pastry_try(pastry_bowl(),id,r[3] ? 0 : id,1);
-    ) : (ui_dim(); ui_text(867,330,"Would loop",3,1););
+    ) : (ui_dim(); ui_text(867,330+dy,"Would loop",3,1););
   );
-  show=ui_button(700,370,242,34,"Route to...",0);
+  show=ui_button(700,370+dy,242,34,"Route to...",0);
   choices=n=0; strcpy(#routes,""); strcpy(#links,"");
   out=pastry_endpoint(id,id==pastry_midi() ? midi_port : 1);
   mask=pastry_mask(model,out);
@@ -146,5 +147,5 @@ function outputs(id) local(i,p,k,r,n,linked,src,mask,show,out) (
   );
   n>1 ? sprintf(#links,"%d destinations",n);
   show ? route_pick();
-  ui_dim(); ui_text(700,428,n ? #links : "No other connections",1,0);
+  ui_dim(); ui_text(700,428+dy,n ? #links : "No other connections",1,0);
 );

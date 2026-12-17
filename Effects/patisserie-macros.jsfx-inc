@@ -3,7 +3,7 @@ function pastry_bind(id,cell,source,depth) local(v) (
   v=pastry_link(model,id,cell); v[0]=source; v[1]=depth;
 );
 function pastry_factory(pick) local(i,a,b,c,d,r) (
-  archived_cells=load_error=0; pastry_empty(model);
+  pf_clip_clear(); archived_cells=load_error=0; pastry_empty(model);
   mix_page=page=adding=paint=manual_run=audition=targets_macro=targets_page=macro_arm=focus_id=ui_active=0;
   ui_patch_value(3,0);
   i=4; loop(8,ui_patch_value(i,0); i+=1;);

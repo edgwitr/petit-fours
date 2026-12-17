@@ -76,7 +76,7 @@ for block in nodes:
         assert (fx/(name.strip('"').lower()+'.jsfx')).is_file(), name
     for port in ('inlet','outlet'):
         ports = re.findall(r'^'+port+r'\((\d+),"[^"]+",(\d+)', body, re.M)
-        assert len(ports) <= 3 and len(ports) == body.count(port+'(')
+        assert len(ports) <= (5 if port=="inlet" else 3) and len(ports) == body.count(port+'(')
         for i,(number,mask) in enumerate(ports,1):
             assert int(number)==i and 0<int(mask)<=7, (name,port)
     fields = re.findall(r'^(?:dial|choice)\((\d+),',body,re.M)
@@ -121,16 +121,16 @@ slots, cells = set(), set()
 for args in re.findall(r'^stack_field\(([^)]+)\);',stack,re.M):
     parts = args.split(',')
     kind,slot,cell,x,span = map(int,parts[:5])
-    assert 1<=kind<=len(rows) and 1<=cell<=6 and 0<=slot<4
+    assert 1<=kind<=len(rows) and 1<=cell<=6 and 0<=slot<5
     assert (kind,cell) not in cells and (kind,slot) not in slots
-    assert (span>0 if slot<3 else span==0)
+    assert (span>0 if slot<3 or kind==8 else span==0)
     cells.add((kind,cell))
     slots.add((kind,slot))
     key,default = parts[5:]
     field = voices[key]
     value = field[2] if default==key+'[2]' else default
     assert float(field[3])<=float(value)<=float(field[4]),args
-assert len(slots)==22 and {(k,s) for k,s in slots if s==3}=={(6,3),(7,3)}
+assert len(slots)==24 and {(k,s) for k,s in slots if s==3}=={(6,3),(7,3),(8,3)}
 for rule in ('stack_named','stack_hide'):
     seen = set()
     for k,j in re.findall('^'+rule+r'\((\d+),(\d+),',stack,re.M):

@@ -15,7 +15,7 @@ function charlotte_targets_view() local(source,i,j,q,id,k,v,row,inputs) (
       id=lane[i];
       id>=6 ? (
         k=pf_stack_row(lane,id)[0]; v=pf_stack_links(lane,id); j=0;
-        loop(3,
+        loop(5,
           v[0]==source ? (
             sprintf(#target_gen,"Row %02d   /   %s",i+1,pf_stack_name(k));
             ui_target_percent(#target_gen,pf_stack_field_name(k,j),100*v[1]) ? gen_sel=i;

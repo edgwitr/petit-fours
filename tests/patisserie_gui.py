@@ -141,8 +141,8 @@ steps=[
     (0,0,0,'check(!pastry_try(15,1,1,0),"missing");'),
     (175,83,1,'check(adding,"menu");'),
     (100,457,1,'qa_slice=pastry_row(model,1); check(qa_slice[0]==18 && qa_slice[1]==midi_gate,"sliceAdd");'),
-    (383,165,1,'check(qa_slice[8]==1,"slotA");'),
-    (511,238,1,'check(qa_slice[7]==1,"loop");'),
+    (603,231,1,'check(qa_slice[7]==4,"scrub");'),
+    (385,232,1,'check(qa_slice[7]==1,"loop");'),
     (490,25,1,'check(pastry_input(model,1,3)==midi_pitch && qa_slice[3],"cup");',4),
     (490,25,1,'check(!pastry_count(model),"emptyAgain");',1),
     (175,83,1,''),
@@ -386,7 +386,7 @@ steps=[
 ]
 if wide:
     src=common+'''
-  check(qa_n==64 && pastry_ports()==257 && pastry_fixed()==834,"wide");
+  check(qa_n==64 && pastry_ports()==385 && pastry_fixed()==834,"wide");
   loop(63,pastry_add(1);); pastry_add(2);
   check(pastry_input(model,64,1)==66 && pastry_valid(model),"defaultGate");
   model[65]=32; check(!pastry_valid(model),"highDuplicate"); model[65]=64;

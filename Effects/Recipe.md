@@ -70,7 +70,7 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Noise �
 | [Sherbet](sherbet.jsfx) | De-esser | 28 De-esser | — | — |
 | [Sift](sift.jsfx) | Stereo filter | 1 Filter | 3 Sift | 9 · Audio (Audio), Cutoff (CV) → Audio |
 | [Skim](skim.jsfx) | DC cut | 48 DC cut | — | — |
-| [Slice](slice.jsfx) | SAMPLER | — | 8 Slice | 18 · Trigger (CV/Gate), Speed (CV), Pitch (CV) → Audio/CV |
+| [Slice](slice.jsfx) | SAMPLER | — | 8 Slice | 18 · Trigger (CV/Gate), Speed (CV), Pitch (CV), Start (CV), Position (CV) → Audio/CV |
 | [Spatula](spatula.jsfx) | Stereo + meter | 12 Stereo | — | — |
 | [Sprinkle](sprinkle.jsfx) | Random / hold | — | — | 17 · Input (CV/Gate), Clock (CV/Gate) → CV |
 | [Sprout](sprout.jsfx) | Poly synth | — | — | — |

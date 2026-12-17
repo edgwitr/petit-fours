@@ -30,7 +30,7 @@ function pastry_plan(playing) local(i,j,r,s,c,k,dirty,reset,row) (
     r[0]==14 && (s[5]!=r[5] || s[6]!=r[6]) ? reset=1;
     // Do not keep a captured note after disconnecting or replacing its source.
     r[0]==17 && (s[1]!=r[1] || s[2]!=r[2] || s[5]!=r[5]) ? reset=1;
-    r[0]==18 && (s[1]!=r[1] || s[7]!=r[7] || s[8]!=r[8]) ? reset=1;
+    r[0]==18 && (s[1]!=r[1] || s[7]!=r[7]) ? reset=1;
     dirty|=reset || s[1]!=r[1] || s[2]!=r[2] || s[3]!=r[3];
     reset ? (
       row=states+object_width*(i-1);

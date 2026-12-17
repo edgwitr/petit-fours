@@ -9,45 +9,79 @@ function pf_clip_init() local(t,i,x,a) (
     x=i/48000; a=x*261.625565*2*$pi;
     t[4+i]=pf_cup(a,x); i+=1;
   );
-  clip_pending=clip_error=0;
+  clip_pending=clip_error=0; clip_pole=1-exp(-2*$pi*12/srate);
 );
-function pf_clip_file() local(w,id,t,n,h,c,ok) (
-  w=file_avail(0)<0; id=1; ok=1;
-  !w ? clip_pending=clip_error=0;
-  loop(4,
-    t=pf_clip(id); n=w ? t[0] : 0;
-    w || (ok && file_avail(0)>0) ? file_var(0,n);
-    n ? (
-      h=t[1]; c=t[2]; file_var(0,h); file_var(0,c);
-      ok=n>=2 && n<=pf_clip_limit() && floor(n)==n && (c==1 || c==2) && h>=8000 && h<=768000;
-      ok ? ok=file_mem(0,t+4,n*c)==n*c;
-      !w && ok ? (t[1]=h; t[2]=c;);
+// Stable host IDs own references. Zero is Cup. No address is serialized.
+function pf_clip_refs() (8388480;);
+function pf_clip_drop(id) (
+  pf_clip_refs()[id]=0;
+  clip_pending==id ? clip_pending=0;
+);
+function pf_clip_clear() (memset(pf_clip_refs(),0,65); clip_pending=0;);
+function pf_clip_used(id,except) local(i,n) (
+  i=1; n=0; loop(64,i!=except && pf_clip_refs()[i]==id ? n+=1; i+=1;); n;
+);
+function pf_clip_file() local(w,id,t,n,h,c,ok,i,tag,refs) (
+  w=file_avail(0)<0; refs=pf_clip_refs(); tag=-1801;
+  !w ? (pf_clip_clear(); clip_error=0;);
+  ok=1; i=1; n=0;
+  w ? loop(64,n+=refs[i]>0; i+=1;);
+  (w ? n : file_avail(0)>0) ? (
+    file_var(0,tag); ok=tag==-1801 && file_mem(0,refs+1,64)==64;
+    i=1; loop(64,ok &= refs[i]>=0 && refs[i]<=4 && refs[i]==floor(refs[i]); i+=1;);
+    id=1; loop(4,
+      t=pf_clip(id);
+      ok && pf_clip_used(id,0) ? (
+        n=t[0]; h=t[1]; c=t[2];
+        file_var(0,n); file_var(0,h); file_var(0,c);
+        ok=n>=2 && n<=pf_clip_limit() && floor(n)==n && (c==1 || c==2) && h>=8000 && h<=768000;
+        ok ? ok=file_mem(0,t+4,n*c)==n*c;
+        !w && ok ? (t[0]=n; t[1]=h; t[2]=c; t[3]+=1;);
+      ); id+=1;
     );
-    !w ? (t[0]=ok ? n : 0; t[3]+=1;);
-    id+=1;
+    !ok && !w ? (pf_clip_clear(); clip_error=1;);
   );
+);
+// Compare only on import, off the audio thread.
+function pf_clip_match(s) local(id,t,i,match) (
+  id=1; match=0;
+  while(id<=4 && !match) (
+    t=pf_clip(id);
+    t[0]==s[0] && t[1]==s[1] && t[2]==s[2] ? (
+      i=4; while(i<4+s[0]*s[2] && t[i]===s[i])(i+=1;);
+      i==4+s[0]*s[2] ? match=id;
+    ); id+=1;
+  ); match;
 );
 function pf_clip_stage(id,fd) local(t,n) (
   t=pf_clip(5);
   n=clip_io.pf_media_load(fd,t+4,t+4,pf_clip_limit(),0,1);
   clip_error=clip_io.truncated ? 2 : n<2 ? 1 : 0;
-  !clip_error ? (t[0]=n; t[1]=clip_io.rate; t[2]=clip_io.channels; clip_pending=id;);
+  !clip_error ? (t[0]=n; t[1]=clip_io.rate; t[2]=clip_io.channels; clip_match=pf_clip_match(t); clip_pending=id;);
 );
-function pf_clip_commit() local(t,s) (
+function pf_clip_commit() local(t,s,id,owner) (
   clip_pending ? (
-    t=pf_clip(clip_pending); s=pf_clip(5);
-    memcpy(t+4,s+4,s[0]*s[2]); memcpy(t,s,3); t[3]+=1;
-    clip_pending=0; sliderchange(-1);
+    owner=clip_pending; id=clip_match;
+    !id ? (
+      id=1; while(id<=4 && pf_clip_used(id,owner))(id+=1;);
+      id<=4 ? (
+        t=pf_clip(id); s=pf_clip(5);
+        memcpy(t+4,s+4,s[0]*s[2]); memcpy(t,s,3); t[3]+=1;
+      );
+    );
+    id<=4 ? (pf_clip_refs()[owner]=id; sliderchange(-1);) : clip_error=3;
+    clip_pending=0;
   );
 );
-// Voice cells 0..7 reader, 8 source, 9 generation. Stale readers stop.
-function pf_clip_start(b,id,looped) local(t) (
-  t=pf_clip(min(4,max(0,floor(id))));
-  b[8]=t; b[9]=t[3];
-  pf_sampler_start(b,t+4,t[0],t[2],t[1]/srate) && looped ? pf_sampler_loop(b,0);
+// Cells 0..7 reader, 8 source, 9 generation, 10..11 scrub DC.
+function pf_clip_start(b,owner,mode,start,lo,hi) local(t) (
+  t=pf_clip(pf_clip_refs()[owner]);
+  b[8]=t; b[9]=t[3]; b[10]=b[11]=0;
+  pf_sampler_start(b,t+4,t[0],t[2],t[1]/srate);
+  pf_sampler_region(b,mode==4 ? 0 : mode,start,lo,hi);
 );
-function pf_clip_tick(b,speed) instance(left,right) (
+function pf_clip_tick(b,speed,mode,pos) instance(left,right) (
   b[0] && b[8][3]!=b[9] ? b[0]=0;
-  this.pf_sampler_tick(b,speed);
+  mode==4 ? this.pf_sampler_scrub(b,b+10,pos,clip_pole) : this.pf_sampler_tick(b,speed);
   (left+right)*0.5;
 );

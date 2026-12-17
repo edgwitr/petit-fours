@@ -91,8 +91,9 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全8
 [Patisserie.RPP](Examples/Patisserie.RPP) では Salt C が Cinnamon A の余韻を、Salt F が Flour D の短い打鍵音を Bowl に送る。Bowl で C と F を交互に外して聴き比べよう。2 ページ目の Sugar G は 5 Hz で A の Position を 5〜75% の間で動かす。隣の **Sift H** は Cinnamon A と Salt C の間にある。**Ratio I** で Yeast B と Wafer J を掛け合わせ、Sift H の Cutoff を動かす。打鍵直後はフィルターの刻みが深く、音量とともに変化が小さくなる。Ratio I の Amount B を 0% にすると、Cinnamon の波形は動いたままカットオフが 1250 Hz に戻る。
 
 - **Sugar と Cinnamon** は Note（鍵盤追従）、Free（Hz 指定）、Sync（1 周の拍数）を選べる。20 Hz 未満の Free / Sync は変調専用。Pitch で音程の変調幅を半音単位で指定する。Sugar の Contour は 2 つ目の音程入力で初期値は 0 st。
-- **Slice** は Trigger が正に変わるたびに先頭から再生する。初期値は MIDI Gate。Auto では Whisk などをつなぐ。Pitch 未接続なら原速、MIDI Pitch なら C4 を原速にして鍵盤追従。Speed には LFO などをつなぎ、Speed CV で変化幅を半音単位で指定する。Once は末尾で停止、Loop は全体を反復する。音量の形は Yeast と Salt で作れる。Patisserie の出力はモノ。
-- **Slice の素材** は Cup が内蔵音。A〜D の一つを選び、ボタン下の Drop 表示に WAV を落とす。各枠 192,000 フレームまで（48 kHz で 4 秒）。同じインスタンスの全 Slice で共有し、差し替え時はその枠の再生が止まる。各枠は部品を削除した後も RPP に一度ずつ保存される。
+- **Slice** は 1 台につき 1 素材。Trigger の立ち上がりで In〜Out の範囲を再生する。初期値は MIDI Gate。Auto では Whisk などをつなぐ。Pitch 未接続なら原速、MIDI Pitch なら C4 が原速。Speed CV は変化幅を半音単位で指定する。出力はモノ。音量の形は Yeast と Salt で作れる。
+- **Start** は発音時に読む開始位置。Once / Loop では先頭から、Reverse / Rev loop では末尾からの距離。**Scrub** では **Position** が読み取り位置そのものになる。Cup Keys を選び、Icing → Position をつないで鍵盤を押すと、描いた線に沿って波形をたどる。位置を止めると音も止まる。Start と Position の入力はノブに加算される。
+- **素材の変更** は波形に WAV をドロップ。Cup で内蔵音に戻す。Patisserie、Charlotte とも各インスタンスで異なる WAV は最大 4 種類、各 192,000 フレームまで（48 kHz で 4 秒）。同じ音声は内部で共有し、RPP には使用中の素材だけを一度ずつ保存する。差し替えは選んだ Slice だけに効く。旧 A〜D 方式の Slice パッチは作り直しが必要。
 - **Cinnamon** の Position は波形の位置。右の Position 入力で変調元を選び、Scan で深さと方向を調整する。デモでは Scan を 0% にすると波形が止まる。
 - **Flour** は Soft、White、Air の 3 色。Soft と Air は Tone で帯域を調整できる。White は全帯域を通す。
 - **Sift** の Audio に音声、Cutoff に変調元を選ぶ。Low pass / Band pass / High pass を切り替え、Depth で変調幅を ±4 オクターブまで指定できる。たとえば 600 Hz に Depth +2 で Yeast をつなぐと、最大 2400 Hz まで開く。曲線と右の周波数は発音中の 1 ボイスを表示する。
@@ -325,7 +326,7 @@ Tone、Blend、Width、Motion は全画面で操作でき、Motion は LFO B の
 - 右の **Show macros** から Gain、Pan、Tune にそれぞれ M1〜M8 を一つ選び、右隣で変化量を指定する。下の M1〜M8 は全ゾーン共通で REAPER からも操作できる。次の打鍵から反映。
 
 [Prism.RPP](Examples/Prism.RPP) は前半が Slice、後半が Granita。同じ短い弦の音を内蔵している。
-Slice は Position から一度だけ再生し、Granita は Position 付近を 2 粒ずつ重ねる。
+Slice は In〜Out の範囲で Start から順再生・逆再生・反復できる。Scrub を選んで打鍵し、Position を動かすと波形を直接たどれる。Granita は Position 付近を 2 粒ずつ重ねる。
 Grain は 1 粒の長さ、Root は録音した音の基準 MIDI 番号。両方とも 8 声。
 
 音声ファイルを FX 画面にドロップすると先頭の 1 ファイルを取り込む。ステレオは左右を平均する。元のレートで先頭 768000 フレームまで（48 kHz で 16 秒）。上限を超えた場合は長さに trim と表示する。読み込めないファイルで差し替えた場合は元の音を維持する。
@@ -435,7 +436,7 @@ Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は S
 
 **+ Add → Flour** でノイズを重ねる。最初の Flour は White、2 台目以降は Air で始まる。Soft は高域を、Air は低域を削る。Tone で境目を調整すると右の周波数特性も変わる。White は全帯域を通すため Tone を表示しない。
 
-**+ Add → Slice** で鍵盤に追従するステレオサンプラーを追加する。C4 が原速。Cup または共有枠 A〜D を選び、下の Drop 表示に WAV を落とす。枠の仕様は Patisserie と同じで、素材はインスタンスごとに独立する。Once / Loop と素材選択は次の打鍵から反映。Tune・Level・Pan はそれぞれ **+ Mod** で変調できる。
+**+ Add → Slice** でステレオサンプラーを追加する。波形に WAV を落とすとその行だけが切り替わる。C4 が原速で、素材全体を順再生・逆再生・反復できる。Tune・Level・Pan・Start・Position の **+ Mod** で変調元を選ぶ。打鍵ごとに頭出しを変えるなら Start、発音中に波形を往復するなら Scrub にして Position に LFO を割り当てる。
 
 **+ Add → Palmier** は上の行の音をボイスごとに折り返す。Drive で倍音を増やし、Round で角を丸め、Tone で高域を抑える。Mix で原音を混ぜる。和音全体をまとめて加工する場合は Assort FX に Palmier を置く。
 
@@ -453,7 +454,7 @@ Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は S
 
 行を移動しても変調先は変わらない。名前付きの行を削除して同じ枠を追加すると、変調の割り当ては復帰する。
 
-保存形式は v7。旧版の Charlotte の保存データを開くとレーンは空になる。同梱の 8 デモは v7 に更新済み。
+保存形式は v8。同梱デモの v7 も読み込める。
 
 オレンジの弧は変調できる範囲の目安。外側の点は直近に発音したボイスの値を示す。
 MOD MATRIX には従来の 4 本がある。複数のルートが同じ対象を動かすときは加算してから範囲を制限する。

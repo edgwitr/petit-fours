@@ -1,6 +1,9 @@
 // Slice generator. Import media first. Interleaved PCM, one cursor per voice.
 // No file I/O, key mapping, gain or envelope. speed is a positive multiplier.
 @init
+function pf_slice_mode(i) (
+  i==0 ? "Once" : i==1 ? "Loop" : i==2 ? "Reverse" : i==3 ? "Rev loop" : "Scrub";
+);
 function pf_reader_width() (8;);
 function pf_sampler_start(v,data,frames,channels,step) (
   v[0]=0;
@@ -14,6 +17,31 @@ function pf_sampler_start(v,data,frames,channels,step) (
 function pf_sampler_loop(v,fade_frames) (
   v[7]=fade_frames<0 ? -1 : min(floor(v[0]*0.5),floor(fade_frames));
 );
+// Modes 0..3: once, loop, reverse, reverse loop. Bounds are fractions.
+// Start is a distance from the leading edge in the playback direction.
+function pf_sampler_region(v,mode,start,lo,hi) local(n,a,z) (
+  n=v[0];
+  n>=2 ? (
+    a=min(n-2,max(0,floor(lo*n))); z=min(n,max(a+2,ceil(hi*n)));
+    v[3]+=a*v[6]; n=v[0]=z-a;
+    v[4]=min(1,max(0,start))*(n-1);
+    mode>=2 ? (v[4]=n-1-v[4]; v[5]=-abs(v[5]););
+    pf_sampler_loop(v,mode&1 ? 0 : -1);
+  );
+);
+// Scrub is absolute, independent of pitch. Block DC when the head stands still.
+// Two scratch cells per voice track the local mean of each channel.
+function pf_sampler_scrub(v,dc,pos,pole) instance(left,right) local(c,d) (
+  left=right=0;
+  v[0] ? (
+    v[4]=min(1,max(0,pos))*(v[0]-1); c=v[6]; d=v[3];
+    left=pf_sample_channel(d,v[4],v[0],c,0);
+    right=c==1 ? left : pf_sample_channel(d+1,v[4],v[0],c,0);
+    dc[0]+=pole*(left-dc[0]); dc[1]+=pole*(right-dc[1]);
+    left-=dc[0]; right-=dc[1];
+  );
+  left;
+);
 function pf_sampler_tick(v,speed) instance(left,right) local(n,p,d,c,f,mix,q,period) (
   left=right=0; n=v[0];
   n && speed>0 ? (
@@ -26,7 +54,7 @@ function pf_sampler_tick(v,speed) instance(left,right) local(n,p,d,c,f,mix,q,per
       right=c==1 ? left : right+(pf_sample_channel(d+1,q,n,c,0)-right)*mix;
     );
     p+=v[5]*speed;
-    p>=n ? (
+    p<0 ? (f<0 ? v[0]=0 : p-=floor(p/n)*n;) : p>=n ? (
       f<0 ? v[0]=0 : (period=n-f; p-=floor((p-f)/period)*period;);
     );
     v[4]=p;

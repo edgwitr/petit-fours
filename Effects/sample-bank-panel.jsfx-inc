@@ -1,20 +1,26 @@
-// The selected slot is shared. Drop only on the labelled source strip.
+// Drop targets own one source. The host keeps the backing pool private.
 @init
-function ui_clip(ptr,x,y,w) local(i,t,id) (
-  i=0; loop(5,
-    i ? sprintf(#clip_label,"%c%s",64+i,pf_clip(i)[0] ? "" : "  -") : strcpy(#clip_label,"Cup");
-    ui_button(x+i*w/5,y,w/5-2,26,#clip_label,ptr[0]==i) && ptr[0]!=i ? (
-      ptr[0]=i; clip_error=0; ui_changed();
-    ); i+=1;
+function ui_clip(owner,x,y,w,h,mark) local(t,id,j,a,c,peak,k,mid) (
+  id=pf_clip_refs()[owner]; t=pf_clip(id);
+  ui_dim(); mid=y+h/2; ui_line(x,mid,x+w,mid);
+  ui_color(); j=0; c=t[2];
+  loop(w,
+    k=0; peak=0;
+    loop(6,
+      a=4+floor((j+k/6)*t[0]/w)*c;
+      peak=max(peak,max(abs(t[a]),abs(t[a+c-1]))); k+=1;
+    );
+    peak=min(1,peak)*h*0.48;
+    ui_line(x+j,mid-peak,x+j,mid+peak); j+=1;
   );
-  id=ptr[0]; t=pf_clip(id);
-  !id ? strcpy(#clip_info,"Ceramic Cup   /   Select A-D to import") :
-    clip_error ? strcpy(#clip_info,clip_error==2 ? "Too long  /  Max 192000 frames" : "Cannot read audio") :
-    t[0] ? sprintf(#clip_info,"%s  %.2f s   /   Drop to replace shared %c",t[2]==2?"ST":"M",t[0]/t[1],64+id) :
-    sprintf(#clip_info,"Drop WAV here   /   Shared %c",64+id);
-  ui_dim(); ui_text(x+w/2,y+43,#clip_info,3,1);
+  ui_ink(); a=x+min(1,max(0,mark))*w; ui_box(a,y,2,h);
+  sprintf(#clip_info,"%s   %.2f s   /   Drop WAV",id ? (c==2?"Stereo":"Mono") : "Ceramic Cup",t[0]/max(1,t[1]));
+  clip_error==3 ? strcpy(#clip_info,"4 distinct WAVs in use") :
+    clip_error ? strcpy(#clip_info,clip_error==2 ? "Too long  /  Max 192000 frames" : "Cannot read audio");
+  ui_dim(); ui_text(x,y+h+11,#clip_info,3,0);
+  id && ui_button(x+w-58,y+h+1,58,21,"Cup",0) ? (pf_clip_drop(owner); clip_error=0; ui_changed(););
   !clip_pending && gfx_getdropfile(0,#clip_path) ? (
-    id && ui_hit(x,y,w,60) ? pf_clip_stage(id,file_open(#clip_path));
+    ui_hit(x,y,w,h+22) ? pf_clip_stage(owner,file_open(#clip_path));
     gfx_getdropfile(-1);
   );
 );

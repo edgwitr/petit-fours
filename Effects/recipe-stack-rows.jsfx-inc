@@ -94,16 +94,18 @@ left=pf_fade(left,pf_fold_channel(b,left,q[1],q[2],q[4]),q[3]);
 right=pf_fade(right,pf_fold_channel(b+5,right,q[1],q[2],q[4]),q[3]);
 <? stack_end();
 
-generator(8,"Slice",10,0,"SLICE","slice");
-stack_field(8,0,1,418,12,osc_tune,osc_tune[2]);
-stack_field(8,1,2,598,100,osc_level,osc_level[2]);
-stack_field(8,2,3,778,100,osc_pan,osc_pan[2]);
+generator(8,"Slice",12,0,"SLICE","slice");
+stack_field(8,0,1,384,12,osc_tune,osc_tune[2]);
+stack_field(8,1,2,492,100,osc_level,osc_level[2]);
+stack_field(8,2,3,600,100,osc_pan,osc_pan[2]);
+stack_field(8,3,5,708,100,slice_start,0);
+stack_field(8,4,6,816,100,slice_pos,0);
 stack_section(stack_prepare_pass); ?>
 q[1]=pf_semitones(q[1])/pf_note_step(60,base_hz); q[2]*=0.01; q[3]*=0.01;
 <? stack_end(); stack_section(stack_voice_pass); ?>
-fresh ? pf_clip_start(b,q[5],q[4]);
+fresh || b[1]!=q[4] ? (pf_clip_start(b,id,q[4],q[5]*0.01,0,1); b[1]=q[4];);
 b[0] ? (
-  clip_out.pf_clip_tick(b,hzstep*q[1]);
+  clip_out.pf_clip_tick(b,hzstep*q[1],q[4],q[6]*0.01);
   left+=clip_out.left*q[2]*pf_pan_gain(-q[3]);
   right+=clip_out.right*q[2]*pf_pan_gain(q[3]);
 );

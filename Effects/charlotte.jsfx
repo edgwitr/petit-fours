@@ -128,13 +128,13 @@ env_params=pf_reserve(24);
 mods=pf_reserve(408);
 // The FX patch follows the 812 synth cells. Only the patch persists.
 patch=pf_reserve(pf_box_size());
-lane=pf_reserve(280); // 184 order/rows + 16 free rows x 3 source/depth pairs
+lane=pf_reserve(344); // 184 order/rows + 16 free rows x 5 source/depth pairs
 lane_plan=pf_reserve(144); lane_states=pf_reserve(<? printf("%d",21*row_cells); ?>);
 memset(lane_states,0,<? printf("%d",21*row_cells); ?>);
 table_base=pf_reserve(pf_table_cells()); pf_table_build(table_base);
 fx_src=pf_reserve(15);
 route_src=pf_reserve(15);
-lane_watch=pf_reserve(225); // count + 16 records of 14 cells
+lane_watch=pf_reserve(289); // count + 16 records of 18 cells
 fx_size=ceil(0.03*srate)+4;
 fx_state=pf_reserve(pf_box_cells());
 patch[0]!=pf_box_version() ? pf_box_patch(patch,4);
@@ -167,31 +167,35 @@ ext_tail_size = -1;
 file_box=pf_midi_end()+812; file_lane=file_box+pf_box_size();
 // Load can precede @init. Only accept a complete current-format grid.
 file_avail(0)<0 ? (
-  fmt_version=7;
+  fmt_version=8;
   file_var(0,fmt_version);
   file_mem(0,pf_midi_end(),812);
   pf_box_file_main(file_box,4);
   file_mem(0,file_lane,184);
-  file_mem(0,file_lane+184,96);
+  file_mem(0,file_lane+184,160);
   pf_box_file_mods(file_box);
 ) : (
   memset(pf_midi_end(),0,812);
-  memset(file_lane,0,280);
+  memset(file_lane,0,344);
   fx_pair=box_edit=paint=ui_cell=0;
   rack_recalled=reset_state=lane_reset=1; selected=0;
   pf_box_patch(file_box,4);
   file_avail(0)>0 ? (
     fmt_version=0;
     file_var(0,fmt_version);
-    fmt_version==7 ? (
+    fmt_version==7 || fmt_version==8 ? (
       file_mem(0,pf_midi_end(),812)!=812 ? memset(pf_midi_end(),0,812) :
       file_avail(0)>0 ? (
         pf_box_file_main(file_box,4);
         file_mem(0,file_lane,184)!=184 || !pf_stack_valid(file_lane) ?
-          memset(file_lane,0,280) :
+          memset(file_lane,0,344) :
           file_avail(0)>0 ? (
-            file_mem(0,file_lane+184,96)!=96 || !pf_stack_links_valid(file_lane) ?
-              memset(file_lane+184,0,96);
+            link_ok=1; link_row=6; link_size=fmt_version==7 ? 6 : 10;
+            loop(16,
+              link_ok &= file_mem(0,pf_stack_links(file_lane,link_row),link_size)==link_size;
+              link_row+=1;
+            );
+            !link_ok || !pf_stack_links_valid(file_lane) ? memset(file_lane+184,0,160);
             pf_box_file_mods(file_box);
           );
       );
@@ -336,7 +340,7 @@ pf_stack_count(lane) ? (
 ui_i=0; loop(812,grid[ui_i]!=0 ? ui_links+=1; ui_i+=1;);
 ui_i=41; loop(8,slider(ui_i)!=0 ? ui_custom=1; ui_i+=1;);
 ui_pick ? (
-  memset(lane,0,280); gen_sel=table_zoom=0; lane_reset=1;
+  pf_clip_clear(); memset(lane,0,344); gen_sel=table_zoom=0; lane_reset=1;
 );
 charlotte_presets();
 ui_pick>1 ? (

@@ -39,7 +39,7 @@ register({"Ratio","Mod math","ratio",","},"source",3,{input={a=0,b=1},out={Out=4
 register({"Bloom","Stereo FM synth","bloom","."},"instrument",nil,{input={cutoff=12,output=15,drive=32,chorus=33,delay=34}})
 register({"Syrup","Follower","syrup","["},"source",3,{out={Out=4}})
 register({"Peel","MIDI MSEG","peel","]"},"source",8,{out={Out=9}})
-register({"Slice","SAMPLER","slice","/"},"sample",3,{input={position=0,level=2}})
+register({"Slice","SAMPLER","slice","/"},"sample",3,{input={start=0,position=4,level=2}})
 register({"Granita","Grain sampler","granita",";"},"sample",4,{input={position=0,level=2}})
 register({"Assort","Stereo FX rack","assort","'"},"rack",nil,{input={mix=2}})
 register({"Charlotte","Rack synth","charlotte","`"},"instrument",nil,{})

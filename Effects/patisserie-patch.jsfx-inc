@@ -146,6 +146,7 @@ function pastry_add(k) local(i,r,n) (
 function pastry_remove(pos) local(i,p,id) (
   id=pf_order_remove(model+2,pastry_capacity(),pos);
   id ? (
+    pf_clip_drop(id);
     pf_pool_clear(pastry_row(model,id),pastry_record_width(),0);
     memset(pastry_links(model,id),0,pastry_link_width());
     pastry_tables(model)[id-1]=0;

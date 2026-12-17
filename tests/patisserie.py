@@ -19,7 +19,7 @@ def records(rows,patterns=(),output=BOWL,links=(),tables=None,ids=None):
     patterns=iter(patterns)
     for i,row in enumerate(rows,1):
         k=row[0]
-        inputs=0 if k in (7,11,12,15) else 1 if k in (2,14) else 3 if k in (13,18) else 2
+        inputs=0 if k in (7,11,12,15) else 1 if k in (2,14) else 5 if k==18 else 3 if k==13 else 2
         assert len(row)==12+max(0,inputs-2)
         values += [k,*row[3:12]]
         for src in (row[1:3]+row[12:])[:inputs]:

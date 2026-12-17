@@ -24,7 +24,7 @@
 | 2. パラメータ操作 | 実装済み | Recipe で平滑化を展開。縦ドラッグ、微調整、操作終了を共通化 |
 | 3. モジュレーション接続管理 | 実装済み | 接続の更新、解除、一覧を共有。3 製品でマクロから編集先へ移動 |
 | 4. ホストの内部構造分割 | 初回分割済み | Charlotte の画面を 5 ファイルに分割。Patisserie は実行計画、発音、配線 UI、部品表示、マクロ・プリセットを分離 |
-| 5. Recipe の実行・描画登録 | 実装済み | Patisserie 全 18 種の実行・描画、係数準備・平滑化・共有クロック、共通 FX のモード別表示を登録。Charlotte 全 8 種の表示・22 項目のノブ・初期化・係数準備・発音を[行定義](Effects/recipe-stack-rows.jsfx-inc)に集約 |
+| 5. Recipe の実行・描画登録 | 実装済み | Patisserie 全 18 種の実行・描画、係数準備・平滑化・共有クロック、共通 FX のモード別表示を登録。Charlotte 全 8 種の表示・24 項目のノブ・初期化・係数準備・発音を[行定義](Effects/recipe-stack-rows.jsfx-inc)に集約 |
 | 6. 素材管理・検証基盤 | 初回実装済み | Ganache と 2 ホストの IR 再読込、Slice と Granita の埋め込み・外部参照・欠損復旧を共通化。[素材検証](tests/media.py) と[一括検証](tests/hosts.py)を整備。実マウスの確認は [GUI-CHECKS](GUI-CHECKS.md) に記録 |
 
 ### [Tiramisu ／ Multisampler の設計案](Design/Tiramisu.md)
@@ -35,7 +35,7 @@
 - A 実装済み。単体 Tiramisu の内蔵音、鍵域・強弱分割、レイヤー、ペダル、8打鍵と試奏。共用の zones、voice、Yeast を使用。
 - B 初回実装済み。モノ素材の埋め込みとリンクの混在、欠損復旧、Sources、安定したゾーン ID、打鍵時の8マクロ、波形トリム。Undo と別レートでの復元を検証。実マウスでの確認は [GUI-CHECKS](GUI-CHECKS.md) に記録。ゾーン編集は右パネルに集約済み。マップは選択と試奏用。拡大と Follow が残る。
 - C ステレオ、ループと継ぎ目のフェード、鍵別のラウンドロビン、ワンショット、鍵域・強弱クロスフェード、リリースサンプルを実装。分割時のフェード幅の自動調整は今後検討。
-- D 実装済み。Slice を Patisserie と Charlotte の Recipe に登録。内蔵 Cup とインスタンスごとの共有 4 枠。[両ホストの検証](tests/slice_hosts.py) を追加。
+- D 実装済み。Slice を Patisserie と Charlotte の Recipe に登録。1 台 1 素材。Start と Scrub の Position を独立して変調できる。[両ホストの検証](tests/slice_hosts.py) を追加。
 - 長いステレオ素材の読込負荷とメモリ使用量を測り、相対パスと移動時の復旧方法を検討する。
 
 ## 次の開発順案
@@ -46,7 +46,7 @@
    [Marbling](Examples/Marbling.RPP) で Fold の音声 A・B と Blend、鍵盤の Gate・Pitch・Velocity を使用。REAPER で 183 項目と新旧デモの再保存を確認した。枠数の変更は実例と負荷を見て決める。
    [Clockwork](Examples/Clockwork.RPP) で MIDI に依存しない発音と CV Gate を追加。[PearlDrift](Examples/PearlDrift.RPP) で絶対音程と Quantizer を追加。[SugarPulse](Examples/SugarPulse.RPP) で Clock、Comparator、Sample & Hold を組み合わせた。
 3. **Charlotte の追加行も演奏できるようにする**
-   追加行の Macro 対応は完了。2 台目の Sift だけに Macro 5 を割り当て、移動・削除・再読込を確認。Cinnamon の複数配置と Position・Tune・Level のマクロ変調も実装済み。Flour の Soft / White / Air と Tone、ボイス別の Palmier を追加した。Slice と Granita は単体版の保存に対応。鍵域の共有部品を実装済み。Slice の行をまたぐ素材共有を実装。未使用枠の明示的な解放と波形表示は今後検討。RACK 側の発振器と GENERATORS の役割も整理する。
+   追加行の Macro 対応は完了。2 台目の Sift だけに Macro 5 を割り当て、移動・削除・再読込を確認。Cinnamon の複数配置と Position・Tune・Level のマクロ変調も実装済み。Flour の Soft / White / Air と Tone、ボイス別の Palmier を追加した。Slice と Granita は単体版の保存に対応。鍵域の共有部品を実装済み。Slice の行をまたぐ素材共有を実装。未使用素材の自動解放と波形表示を実装済み。RACK 側の発振器と GENERATORS の役割も整理する。
 4. **完了 ｜ Assort と Charlotte の FX 変調を広げる**
    共通ラックに Wafer、Icing、Ratio を導入。Mille Stripe で Wafer × Macro 1 を Sift の Cutoff、Icing を Resonance に接続。両ホストで再保存し、配色以外のラックデータが一致することを確認した。
    [Charlotte Ribbon](Examples/CharlotteRibbon.RPP) では GLOBAL の Ratio B で Cinnamon、ボイス別の Sift、合算後の Sift を同時に変調する。音源と FX を左右に並べ、同じ変調元を選べるようにした。

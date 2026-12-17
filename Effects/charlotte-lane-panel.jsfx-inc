@@ -82,9 +82,14 @@ function charlotte_cinnamon_view(id,q,base) local(a,b) (
     ui_table_view(table_base,q[5],a,345,251,500,44);
   table_zoom==id;
 );
-function charlotte_slice_view(id,q,base) (
-  ui_clip(q+5,342,249,504);
-  candy_button(702,58,152,q[4] ? "Loop" : "Once",q[4]) ? ui_dial_write(-q-4,!q[4],1);
+function charlotte_slice_view(id,q,base) local(j,b,mark) (
+  b=pf_stack_links(lane,id);
+  mark=q[4]==4 ? q[6]*0.01+pf_stack_amount(b+8,fx_src+1) : q[5]*0.01+pf_stack_amount(b+6,fx_src+1);
+  ui_clip(id,342,249,504,24,q[4]==2 || q[4]==3 ? 1-mark : mark);
+  j=0; loop(5,
+    candy_button(448+85*j,58,83,pf_slice_mode(j),q[4]==j) ? ui_dial_write(-q-4,j,1);
+    j+=1;
+  );
   0;
 );
 function charlotte_plain_view(id,q,base) (0;);
@@ -120,6 +125,7 @@ local(n,i,j,id,q,k,y,m,act,first,base,links,b,found,rows,p,start) (
     candy_button(274,y,27,"x",0) ? (act=2; first=i;);
     j+=1;
   );
+  act==2 ? pf_clip_drop(lane[first]);
   act && pf_stack_edit(lane,first,act==2 ? 0 : act) ? (
     n=pf_stack_count(lane);
     gen_sel=max(0,min(n-1,first+(act==2 ? 0 : act)));

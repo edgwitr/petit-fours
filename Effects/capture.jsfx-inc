@@ -7,6 +7,7 @@ function pf_capture_init() (
   tape=pf_reserve(2+pf_tape_limit());
   samples=tape+2;
   staging=pf_reserve(2*pf_tape_limit());
+  cap_out=1; cap_pole=1-exp(-2*$pi*12/srate);
   cap_readers=pf_reserve(voices*pf_reader_width());
   recording=request=pending=0;
   ext_tail_size=-1;
@@ -92,7 +93,11 @@ local(p,v,ratio,n,sum,span,start,phase,second,r) (
         p[6]!=p[3] ? (
           p[6]=p[3]; p[7]=granular ? 0 : position*(n-2);
           p[8]=p[9]=position*(n-2);
-          !granular ? (pf_sampler_start(r,samples,n,1,1); r[4]=p[7];);
+          !granular ? (
+            pf_sampler_start(r,samples,n,1,1);
+            p[10]=cap_mode; p[8]=p[9]=0;
+            pf_sampler_region(r,cap_mode==4 ? 0 : cap_mode,position,cap_in,cap_out);
+          );
         );
         granular ? (
           span=size*0.001*srate;
@@ -102,7 +107,10 @@ local(p,v,ratio,n,sum,span,start,phase,second,r) (
           p[7]>=1 ? (p[7]-=1; p[8]=position*(n-2););
           phase<0.5 && p[7]>=0.5 ? p[9]=position*(n-2);
         ) : (
-          v=min(1,(n-r[4])/max(1,ratio*0.004*srate))*cap.pf_sampler_tick(r,ratio);
+          p[10]==4 ? v=cap.pf_sampler_scrub(r,p+8,size,cap_pole) : (
+            v=r[7]>=0 ? 1 : min(1,(r[5]<0 ? r[4]+1 : r[0]-r[4])/max(1,ratio*0.004*srate));
+            v*=cap.pf_sampler_tick(r,ratio);
+          );
           p[7]=r[4]; !r[0] ? p[0]=0;
         );
         p[5]=pf_env_tick(p,p[5],cap_attack,0,1,cap_release);
@@ -113,8 +121,8 @@ local(p,v,ratio,n,sum,span,start,phase,second,r) (
     spl0=spl1=max(-0.9,min(0.9,sum*level));
   );
 );
-function ui_capture() local(n,j,x,y,prev,ready) (
-  ui_panel(14,178,492,100);
+function ui_capture() local(n,j,x,y,prev,ready,w) (
+  w=cap_slice ? 448 : 348; ui_panel(14,178,w+144,100);
   ready=!pending && !request && !restore_link;
   ready && gfx_getdropfile(0,#drop_path) ? (
     !recording ? rejected=!pf_tape_stage(#drop_path);
@@ -124,15 +132,15 @@ function ui_capture() local(n,j,x,y,prev,ready) (
   ui_button(24,188,108,29,recording ? "Stop" : "Capture",recording) && ready && !pending ? request=1;
   n>1 ? (
     ui_color(); j=0; prev=228;
-    loop(348,
-      y=228-40*max(-1,min(1,samples[floor(n*j/348)]));
+    loop(w,
+      y=228-40*max(-1,min(1,samples[floor(n*j/w)]));
       ui_line(145+j,prev,146+j,y); prev=y; j+=1;
     );
-    x=146+slider1*3.46;
+    x=cap_slice ? 146+(w-2)*(slider7+(slider8-slider7)*(slider6==4 ? slider5 : slider6>=2 ? 100-slider1 : slider1)*0.01)*0.01 : 146+slider1*3.46;
     ui_ink(); ui_line(x,188,x,268);
   ) : (
     linked ? ui_warning() : ui_dim();
-    ui_text(320,228,linked ? "Missing file   /   Drop a replacement" : "Drop audio here or capture the previous FX",1,1);
+    ui_text(146+w/2,228,linked ? "Missing file   /   Drop a replacement" : "Drop audio here or capture the previous FX",1,1);
   );
   sprintf(#duration,"%.2f s%s",n/max(1,tape[1]),shortened ? "  (trim)" : "");
   ui_dim(); ui_text(78,244,#duration,3,1);

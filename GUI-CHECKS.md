@@ -4,8 +4,8 @@
 
 ## Slice ｜ Patisserie と Charlotte
 
-- [x] REAPER 7.35、48 kHz で初回 7/7 と 7/7、再読込 6/6 と 7/7。両製品の出力、再生速度、素材世代、WAV 埋め込みを確認。模擬入力を含む回帰検査は Patisserie 329/329、Charlotte 309/309、Tiramisu 65/65。
-- [ ] 実マウスで + Add → Slice、A を選んで WAV をドロップ。2 台目も A にして Tune を変え、差し替えと Undo、再読込後の音を確認。Charlotte は左右、Patisserie は Whisk → Trigger と Icing → Speed も試す。
+- [x] REAPER 7.35 で Patisserie と Charlotte は初回各 14/14、復元 11/11 と 12/12。共有、独立した参照解除、逆再生、ループ、Scrub、音程、WAV 埋め込みを確認。GUI 模擬入力 329/329 と 311/311、素材 27/27。単体版の模擬クリックとドラッグで Scrub 選択、Position 50% を確認。
+- [ ] 実マウスで単体版の Scrub と Position を試す。両ホストで + Add → Slice の波形に WAV をドロップ。2 台目にも同じ音を読み、片方だけ差し替えて Undo と再読込後の音を確認。Charlotte は左右と + Mod、Patisserie は Whisk → Trigger、Icing → Position と Start を試す。
 
 検証用の `python3 -B tests/slice_hosts.py` が出力する RPP を別タブで開く。先頭の QA 2 台を順に表示して保存し、開き直して両方を確認。閉じてから同じコマンドに `--clean` を付けて実行する。
 

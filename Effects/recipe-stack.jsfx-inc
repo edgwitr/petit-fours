@@ -16,8 +16,8 @@ function stack_menu(empty,occupied) local(i) (
 );
 ?>
 <?
-// Three (source, signed depth) pairs per free row. The slot is a saved key.
-function stack_slot(k,j) (9000+(k*4+j)*10;);
+// Five (source, signed depth) pairs per free row. The slot is a saved key.
+function stack_slot(k,j) (9000+(k*5+j)*10;);
 include("recipe-voice.jsfx-inc");
 // Keep the saved slot, modulation span and layout in Charlotte.
 // The same binding drives insert, reset, drag, label and modulation limits.
@@ -29,7 +29,7 @@ function stack_init(code) (stack_extra[stack_kind]=code;);
 function stack_defaults() local(k,j,r) (
   k=1; loop(kinds,
     printf("k==%d ? (0; ",k);
-    j=0; loop(4,
+    j=0; loop(5,
       r=stack_slot(k,j);
       r[3] ? printf("q[%d]=%g; ",r[0],r[4]);
       j+=1;
@@ -77,11 +77,11 @@ stack_emit(0);
 row_cells=1+voice_cells*polyphony;
 
 function stack_fields(k,y) local(j,r) (
-  j=0; loop(4,
+  j=0; loop(5,
     r=stack_slot(k,j);
     r[3] ? (
       r[8] ? printf("q[%d]!=%d ? (\n",r[8],r[9]);
-      j<3 ? printf("id>=6 ? charlotte_link_button(links+%d,%d);\n",2*j,r[1]);
+      r[2]>0 ? printf("id>=6 ? charlotte_link_button(links+%d,%d);\n",2*j,r[1]);
       r[5] ? (
         printf("%s ? ",r[5]); stack_knob(k,j,y,r[6],r[7]); printf(" : ");
       );
@@ -105,9 +105,9 @@ function stack_views() local(k) (
 );
 function stack_targets() local(k,j,r,p) (
   k=1; loop(kinds,
-    j=0; loop(3,
+    j=0; loop(5,
       r=stack_slot(k,j); p=r[3];
-      p ? printf("k==%d ? p[%d]=pf_mod_%s(p[%d],pf_stack_amount(links+%d,sources),%g,%g,%g);\n",
+      p && r[2]>0 ? printf("k==%d ? p[%d]=pf_mod_%s(p[%d],pf_stack_amount(links+%d,sources),%g,%g,%g);\n",
         k,r[0],p[6]?"octaves":"linear",r[0],2*j,r[2],p[3],p[4]);
       j+=1;
     );

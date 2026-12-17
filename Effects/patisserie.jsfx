@@ -97,7 +97,7 @@ midi_gate=pastry_midi(); midi_pitch=pastry_endpoint(midi_gate,2); midi_velocity=
 file_avail(0)>=0 ? (rebuild=1; selected=-1; targets_macro=targets_page=macro_arm=focus_id=focus_cell=adding=mix_page=page=paint=manual_run=running=0; solo ? solo[0]=0;);
 pastry_file(pf_midi_end());
 
-pf_clip_file();
+!archived_cells ? pf_clip_file() : file_avail(0)>=0 ? pf_clip_clear();
 
 @block
 pf_clip_commit();
@@ -144,13 +144,14 @@ load_error ? (
   targets_macro ? macro_targets() : (
     object_list();
     ui_caption(274,83,"PARAMETERS"); ui_ink(); ui_text(274,121,object_label(selected,#title),2,0);
-    ui_caption(700,83,"I/O"); ui_caption(700,122,"INPUTS"); ui_caption(700,286,"OUTPUTS");
+    ui_caption(700,83,"I/O"); ui_caption(700,122,"INPUTS");
     view_kind=pastry_kind(model,selected);
     view_row=selected<=pastry_capacity() ? pastry_row(model,selected) : 0;
     selected<=pastry_capacity() ? (memcpy(shown,view_row,pastry_record_width()); pastry_apply(model,selected,shown););
     <? emit_nodes(16); ?> 0;
+    dense_ports=pastry_inputs(view_kind)>3; ui_caption(700,dense_ports ? 330 : 286,"OUTPUTS");
     port_index=1; loop(pastry_inputs(view_kind),
-      input_port(selected,port_index,165+46*(port_index-1));
+      input_port(selected,port_index,dense_ports ? 155+34*(port_index-1) : 165+46*(port_index-1));
       port_index+=1;
     );
     selected!=pastry_plate() ? outputs(selected);

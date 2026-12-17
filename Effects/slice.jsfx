@@ -1,12 +1,16 @@
 desc:Petit Fours - Slice
-// Studio 33 / sample position level | SAMPLER
+// Studio 33 / sample start position level | SAMPLER
 tags: instrument sampler
 <? include("recipe.jsfx-inc"); ?>
 <?
-control(1,"Position",0,0,100,0.1,"");
+control(1,"Start",0,0,100,0.1,"");
 control(2,"Root",60,0,127,1,"");
 control(3,"Level",-15,-60,-6,1,"");
 theme(4);
+control(5,"Position",0,0,100,0.01,"");
+control(6,"Mode",0,0,4,1,"{Once,Loop,Reverse,Rev loop,Scrub}");
+control(7,"In",0,0,99.9,0.1,"");
+control(8,"Out",100,0.1,100,0.1,"");
 ?>
 import math.jsfx-inc
 import env.jsfx-inc
@@ -23,26 +27,34 @@ out_pin:A Left
 out_pin:A Right
 
 @init
-pf_capture_init();
+pf_capture_init(); cap_slice=1; cap_pos=slider5*0.01; cap_slew=1-exp(-1/(0.003*srate));
 cap_attack=pf_env_attack(4); cap_release=pf_env_release(160);
 @serialize
 pf_capture_save();
 @block
 pf_capture_block();
 cap_gain=pf_gain(slider3);
+cap_mode=slider6; cap_in=slider7*0.01; cap_out=slider8*0.01;
 @sample
-pf_capture_tick(0,slider1*0.01,0,slider2,cap_gain);
+cap_pos+=cap_slew*(slider5*0.01-cap_pos);
+pf_capture_tick(0,slider1*0.01,cap_pos,slider2,cap_gain);
 
-@gfx 520 316
+@gfx 620 402
 strcpy(#ui_hint," ");
-ui_begin(520,316,"SLICE","SAMPLER",0.96,0.70,0.53,0.56,0.23,0.09,4);
+ui_begin(620,402,"SLICE","SAMPLER",0.96,0.70,0.53,0.56,0.23,0.09,4);
+ui_custom=slider5 || slider6 || slider7 || slider8!=100;
+ui_pick ? (slider5=slider6=slider7=0; slider8=100; sliderchange(240); ui_custom=0;);
 ui_bank();
 <? initial(3); ?>
 ui_entry("Low"); ui_param(0); ui_param(72); ui_param(-18); ui_end_entry();
 ui_entry("Skip"); ui_param(25); ui_param(60); ui_param(-15); ui_end_entry();
-ui_factory(520);
-ui_panel(14,50,492,122);
-<? knob(1,96,110,"Position","%.1f %%",0); ?>;
-<? knob(2,260,110,"Root","%.0f",0); ?>;
-<? knob(3,424,110,"Level","%.0f dB",0); ?>;
+ui_factory(620);
+ui_panel(14,50,592,122);
+<? knob(1,65,110,"Start","%.1f %%",0); ?>;
+<? knob(5,163,110,"Position","%.1f %%",0); ?>;
+<? knob(7,261,110,"In","%.1f %%",0); ?>;
+<? knob(8,359,110,"Out","%.1f %%",0); ?>;
+<? knob(2,457,110,"Root","%.0f",0); ?>;
+<? knob(3,555,110,"Level","%.0f dB",0); ?>;
+j=0; loop(5,ui_choice(6,j,0,15+118*j,323,118,pf_slice_mode(j)); j+=1;);
 ui_capture();
