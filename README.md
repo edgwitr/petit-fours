@@ -411,7 +411,7 @@ Init では全マスが空になる。音色を選び直すとマクロは 0 に
 
 左の音源を編集しながら、右の **FX LANES** で発音後のステレオ信号を処理する。**A / B** と **C / D** は表示する 2 列の切り替え。4 レーンすべてが動作し、境目ごとに **>**（直列）と **+**（並列）を選べる。FX Mix を 0% にすると原音を確認できる。
 
-1. 右下の **GLOBAL → + Add mod** から LFO、Wafer、Icing、Ratio を最大 6 個置く。
+1. 右下の **GLOBAL + FX → + Slot** から LFO、Wafer、Icing、Ratio を最大 6 個置く。
 2. 追加行と FX は各パラメータの **+ Mod** で同じ変調元を選ぶ。右隣の深さを上下にドラッグする。
 3. Osc A・B、最初の Flour と Sift、Output には左下の **MOD MATRIX** で **G: Ratio B** などを選び、行ごとに変調先と Depth を指定する。
 
@@ -444,14 +444,20 @@ Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は S
 
 ### グループで音を重ねる
 
-[CharlotteDuo.RPP](Examples/CharlotteDuo.RPP) では A の Slice を Sift に通し、短い陶器音にした。B の Cinnamon は 155 ms で立ち上がり、鍵を離しても余韻が続く。Biscuit がリズムを刻む。B を選び **AMP B +** を開いて Release を短くすると違いが分かる。Macro 1 で B の波形を動かせる。
+[CharlotteDuo.RPP](Examples/CharlotteDuo.RPP) では A の Slice を Sift に通し、短い陶器音にした。B の Cinnamon は 155 ms で立ち上がり、鍵を離しても余韻が続く。Biscuit がリズムを刻む。B を選び **AMP / GROUP B** の Release を短くすると違いが分かる。Macro 1 で B の波形を動かせる。
 
 - **+ Add** は選択中のグループ末尾へ追加。**+ Group** は音源を選んで別のグループを作る。全体で最大 16 行。各グループの Envelope Out は行数に含めない。
 - 各行の左端の文字から移動先を選ぶ。移動先の末尾に入る。Up / Down で同じグループ内の順序を変える。最後の行を取り除くとグループが消える。6 行目以降はページを切り替える。
-- フィルターは同じグループ内で上にある行だけを加工する。**AMP A +** などで選択グループの ADSR、Gain、Pan を編集する。**MOD +** は変調用 ADSR。拡大グラフは時間軸を圧縮して表示し、下のノブで操作する。
+- フィルターは同じグループ内で上にある行だけを加工する。中央の **AMP** で選択グループの ADSR と Gain を編集する。Pan は上の数値を上下にドラッグ。隣の **MOD ADSR** は打鍵ごとの変調用。両グラフの時間軸は圧縮表示。
 - 変調元 **Amp A** はグループ A 用の ADSR を参照する。A に音源がなくても変調用に動作する。全グループを合算して共通の Output と FX へ送る。
 
 ### 変調を割り当てる
+
+右下の一覧から変調元を選ぶと、左下の編集欄が切り替わる。例えば **Charlotte Duo** の Cinnamon を選び、右下の **Mod ADSR → Assign → Position** を順に押す。既存の Macro 1 接続は置き換わり、深さは引き継ぐ。MOD の Attack を長くすると、和音でも鍵を押した時点から音色が変わる。同じ変調元をもう一度 Assign すると解除する。
+
+- **SYNTH** の LFO A/B は下段で速さと波形を設定する。**RACK** の空き枠から LFO、ADSR などを追加できる。Step と Draw の編集中は MOD の位置に描画欄が出る。Done で戻る。
+- **GLOBAL + FX** と **MACROS** は FX にも使える。Assign の後に FX の + Mod または変調元名を押す。音源専用の変調元は全声を合算した後の FX には送れない。
+- Global を名前付きのノブへ Assign すると MOD MATRIX の空き行を使う。4 行とも使用中なら既存の接続は保持される。
 
 変調表は Osc A・B、最初の Flour（Noise）と Sift、Output に対応する。追加行にはノブの下に **+ Mod** がある。
 
@@ -459,7 +465,7 @@ Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は S
 2. M5 の右の数字を上下にドラッグして深さを調整する。初期値の +25% では Macro 5 を 0 から 100% にすると 2 台目の Cutoff が 1 オクターブ上がる。負の値なら下がる。
 3. M5 をクリックして **None** で解除する。追加行を削除するとその行の接続も消える。
 
-追加 Oscillator は Tune・Level・Pan、追加 Flour は Level・Tone、Palmier は Drive・Round・Mix、追加 Sift は Cutoff・Reso・Mix、Coulis は Frequency・Gain・Q に対応する。Notch では Gain を使わない。各項目にマクロまたは GLOBAL の変調元を 1 個ずつ割り当てられる。
+追加 Oscillator は Tune・Level・Pan、追加 Flour は Level・Tone、Palmier は Drive・Round・Mix、追加 Sift は Cutoff・Reso・Mix、Coulis は Frequency・Gain・Q に対応する。Notch では Gain を使わない。追加行の各項目には変調元を 1 個ずつ割り当てられる。
 
 行を移動しても変調先は変わらない。名前付きの行を削除して同じ枠を追加すると、変調の割り当ては復帰する。
 

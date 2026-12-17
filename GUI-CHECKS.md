@@ -2,6 +2,11 @@
 
 手元のマウス、ディスプレイ、耳で確認したらチェックを入れる。デモを保存するときは別名で。
 
+## Charlotte ｜ 変調元の一覧と割り当て
+
+- [x] 2026-12-18 REAPER 7.35 で模擬入力と計算 363/363、グループ発音 9/9。通常版で再保存し、Cinnamon の Position に Mod ADSR +25%、Global LFO A、グループ B の Attack 188 ms を確認。
+- [ ] 実マウスで Charlotte Duo の Cinnamon を選び、Mod ADSR → Assign → Position を試す。外部の自動クリックでは Slice のままになった。Pan の上下ドラッグ、Undo、Step / Draw から Done で戻る操作、和音での聴感と CPU 負荷も確認する。
+
 ## Charlotte ｜ グループと Envelope Out
 
 - [x] REAPER 7.35 で模擬操作 343/343。グループ追加・行移動・削除後の再利用・独立したパラメータ・AMP / MOD の拡大を検査。[発音検査](tests/charlotte_groups.py) は初回と再読込後に各 9/9。保存した Duo の音色データを照合。

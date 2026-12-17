@@ -71,7 +71,15 @@ function charlotte_knob(id,x,y,label,fmt,lo,hi,tick,def,lg,target_id)
 local(hot,slot,linked,n,actual,amt,source,a,b) (
   hot=ui_knob_hit(x,y,0);
   ui_arm && hot && ui_click ? (
-    ui_page ? (
+    ui_page==4 ? (
+      matrix_full=0; slot=28;
+      while(slot<40 && slider(slot)>0) (slot+=3;);
+      slot<40 ? (
+        ui_patch_value(slot,ui_selected); ui_patch_value(slot+1,target_id);
+        ui_patch_value(slot+2,target_id==9 ? -25 : 25);
+      ) : matrix_full=1;
+      ui_page=0; ui_selected=0;
+    ) : ui_page ? (
       slot=grid+10*ui_selected+target_id;
       slot[0]=slot[0] ? 0 : (target_id==9 ? -25 : 25);
       !slot[0] && ui_page!=2 ? via[charlotte_via_index(ui_selected,target_id)]=0;
@@ -95,7 +103,7 @@ local(hot,slot,linked,n,actual,amt,source,a,b) (
     amt!=0 ? (
       linked=1;
       arc.pf_mod_span(amt,source<=2 || source==7 || source==8 || (source>16 && rates[source-17]>0));
-      ui_page && ui_selected==source-1 ? (
+      ui_page && ui_page!=4 && ui_selected==source-1 ? (
         ui_orange(); gfx_circle(x*ui_s,y*ui_s,34*ui_s,0,1);
       );
     );
@@ -121,6 +129,7 @@ local(hot,slot,linked,n,actual,amt,source,a,b) (
 );
 function charlotte_row(id,x,y) local(hot) (
   charlotte_source(id,x,y,106);
+  !slider(id) ? matrix_full=0;
   charlotte_target(id+1,x+112,y,112);
   hot=ui_hit(x+230,y,69,27);
   hot && ui_click ? (
@@ -135,7 +144,7 @@ function charlotte_row(id,x,y) local(hot) (
 function charlotte_tab(page,x,label) local(hot) (
   hot=ui_hit(x,561,97,27);
   hot && ui_click ? (
-    ui_page=page; ui_selected=page==2 ? 8 : page==3 ? 16 : 0;
+    matrix_full=0; ui_page=page; ui_selected=page==2 ? 8 : page==3 ? 16 : 0;
     ui_arm=ui_click=0;
   );
   hot || page==ui_page ? ui_color() : ui_dim();

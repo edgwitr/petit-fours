@@ -11,7 +11,7 @@ function charlotte_insert(kind,g) local(id,q,k,n) (
     ) : id==3 ? ui_patch_value(27,q[1]) : id==4 ? (
       ui_patch_value(13,q[1]); ui_patch_value(14,q[2]); ui_patch_value(15,q[3]);
     );
-    gen_sel=pf_group_move(groups,lane,n,g); env_view=0; ui_changed();
+    gen_sel=pf_group_move(groups,lane,n,g); ui_changed();
   );
 );
 function charlotte_add(kind) (
@@ -32,30 +32,39 @@ function charlotte_group_menu(pos) local(mask,i,m,g) (
     i=0; g=pf_group_free(groups,lane);
     loop(16,mask & (1<<i) ? (m-=1; !m ? g=i;); i+=1;);
     g<16 && g!=groups[lane[pos]] ? (
-      gen_sel=pf_group_move(groups,lane,pos,g); env_view=0; ui_changed();
+      gen_sel=pf_group_move(groups,lane,pos,g); ui_changed();
     );
   );
 );
-function charlotte_range(v,x,y,value,lo,hi,span,lg) local(n,d,a,b,live_pos) (
+function charlotte_range(v,x,y,value,lo,hi,span,lg) local(n,d,a,b,live_pos,bipolar) (
   v[0] ? (
     n=lg ? log(value/lo)/log(hi/lo) : (value-lo)/(hi-lo);
     d=lg ? span/log(hi/lo)*log(2) : span/(hi-lo);
-    a=n+(v[0]>8 ? -abs(v[1]) : min(0,v[1]))*d;
-    b=n+(v[0]>8 ? abs(v[1]) : max(0,v[1]))*d;
-    live_pos=n+d*pf_stack_amount(v,fx_src+1);
+    bipolar=v[0]>=23 ? rates[v[0]-23]>0 : (v[0]>=9 && v[0]<=16) || v[0]>=21;
+    a=n+(bipolar ? -abs(v[1]) : min(0,v[1]))*d;
+    b=n+(bipolar ? abs(v[1]) : max(0,v[1]))*d;
+    live_pos=n+d*pf_stack_amount(v,lane_live+1);
     ui_knob_range(x,y,1,max(0,a),min(1,b),max(0,live_pos));
   );
 );
-function charlotte_link_button(v,x,y,size) local(top) (
+function charlotte_link_button(v,x,y,size) local(top,id,badge) (
   top=y+(size ? 44 : 61);
-  ui_page==2 && ui_arm ? (
+  id=ui_arm ? charlotte_source_id() : 0;
+  id && charlotte_available(id) ? (
     ui_orange(); ui_box(x-35,top-4,70,2);
     ui_knob_hit(x,y,size) && ui_click ? (
-      ui_link_assign(v,ui_selected-7,0.25,1);
-      ui_arm=ui_click=0;
+      ui_link_assign(v,id,0.25,1);
+      ui_arm=0;
     );
   );
-  candy_link(v,x-49,top,98,0.25);
+  badge=!v[0] ? 98 : v[0]<=8 ? 38 : 58;
+  v[0] ? charlotte_name(v[0]) : strcpy(#from,"+ Mod");
+  v[0]==17 ? strcpy(#from,"Mod Env");
+  candy_button(x-49,top,badge,#from,v[0]) ? (
+    id ? (ui_link_assign(v,id,0.25,1); ui_arm=0;) :
+      ui_link_assign(v,charlotte_link_menu(x-49,top+25),0.25,0);
+  );
+  v[0] ? candy_drag(v+1,x-47+badge,top,96-badge,-1,0,0);
 );
 function charlotte_osc_view(id,q,base) local(j,y,a) (
   charlotte_wave(base,494,57,146);
@@ -76,7 +85,7 @@ function charlotte_flour_view(id,q,base) local(j,y,a,b) (
     j+=1;
   );
   q[3]==1 ? (ui_dim(); ui_text(545,160,"Full band",1,1););
-  a=q[2]; id>=6 ? a=pf_mod_octaves(a,pf_stack_amount(pf_stack_links(lane,id)+2,fx_src+1),4,<? printf("%g,%g",flour_tone[3],flour_tone[4]); ?>);
+  a=q[2]; id>=6 ? a=pf_mod_octaves(a,pf_stack_amount(pf_stack_links(lane,id)+2,lane_live+1),4,<? printf("%g,%g",flour_tone[3],flour_tone[4]); ?>);
   ui_dim(); ui_line(635,201,850,201); ui_color();
   j=0; loop(216,
     y=201-73*pf_noise_response(q[3],a,30*600^(j/215));
@@ -110,14 +119,14 @@ function charlotte_cinnamon_view(id,q,base) local(a,b) (
   candy_button(703,58,153,table_zoom==id ? "Controls" : "Expand table",table_zoom==id) ?
     table_zoom=table_zoom==id ? 0 : id;
   b=pf_stack_links(lane,id);
-  a=max(0,min(1,q[1]*0.01+pf_stack_amount(b,fx_src+1)));
+  a=max(0,min(1,q[1]*0.01+pf_stack_amount(b,lane_live+1)));
   table_zoom==id ? ui_table_view(table_base,q[5],a,350,92,500,193) :
     ui_table_view(table_base,q[5],a,345,207,500,84);
   table_zoom==id;
 );
 function charlotte_slice_view(id,q,base) local(j,b,mark) (
   b=pf_stack_links(lane,id);
-  mark=q[4]==4 ? q[6]*0.01+pf_stack_amount(b+8,fx_src+1) : q[5]*0.01+pf_stack_amount(b+6,fx_src+1);
+  mark=q[4]==4 ? q[6]*0.01+pf_stack_amount(b+8,lane_live+1) : q[5]*0.01+pf_stack_amount(b+6,lane_live+1);
   ui_clip(id,342,205,504,68,q[4]==2 || q[4]==3 ? 1-mark : mark);
   j=0; loop(5,
     candy_button(448+85*j,58,83,pf_slice_mode(j),q[4]==j) ? ui_dial_write(-q-4,j,1);
@@ -127,7 +136,7 @@ function charlotte_slice_view(id,q,base) local(j,b,mark) (
 );
 function charlotte_plain_view(id,q,base) (0;);
 // Group A and MOD use host sliders. Other groups use signed memory IDs.
-function charlotte_adsr_controls(g,modulation,x,y,dx,expanded)
+function charlotte_adsr_controls(g,modulation,x,y,dx)
 local(v,first,step,a,d,s,r) (
   v=pf_group_params(groups,g);
   first=modulation ? 21 : g ? -v : 17; step=first<0 ? -1 : 1;
@@ -137,13 +146,13 @@ local(v,first,step,a,d,s,r) (
   ui_knob_sized(first+3*step,x+3*dx,y,"Release","%.0f ms",10,6000,1,350,1,1);
   a=ui_dial_value(first); d=ui_dial_value(first+step);
   s=ui_dial_value(first+2*step); r=ui_dial_value(first+3*step);
-  expanded ? (
-    ui_adsr(342,94,522,106,a,d,s,r);
-    !modulation ? (
-      ui_knob_sized(-v-4,735,y,"Gain","%.0f dB",-24,24,1,0,0,1);
-      ui_knob_sized(-v-5,825,y,"Pan","%.0f",-100,100,1,0,0,1);
-    );
-  ) : modulation ? ui_adsr(526,314,341,23,a,d,s,r) : ui_adsr(100,314,240,23,a,d,s,r);
+  modulation ? ui_adsr(468,350,398,100,a,d,s,r) : (
+    ui_adsr(28,350,311,100,a,d,s,r);
+    ui_knob_sized(-v-4,397,503,"Gain","%.0f dB",-24,24,1,0,0,1);
+    ui_pair(0.94,0.89,0.83,0.245,0.195,0.205); ui_box(212,313,127,27);
+    ui_integer_drag(v+5,ui_hit(212,313,127,27),0,-100,100,0);
+    sprintf(#pan,"Pan    %+.0f",v[5]); ui_color(); ui_text(279,327,#pan,1,1);
+  );
 );
 function charlotte_lane()
 local(n,i,j,id,q,k,y,m,act,first,base,links,b,found,rows,p,start,g,move,old) (
@@ -166,7 +175,7 @@ local(n,i,j,id,q,k,y,m,act,first,base,links,b,found,rows,p,start,g,move,old) (
   );
   gen_sel=max(0,min(n-1,gen_sel)); p=ui_page_for(gen_sel,rows);
   start=rows*ui_pager(23,265,278,n,rows,p);
-  start!=p*rows ? (gen_sel=start; env_view=0;);
+  start!=p*rows ? (gen_sel=start;);
   !n ? (
     ui_dim(); ui_text(162,149,"Start with a sound source",1,1);
     candy_button(72,169,180,"+ Saw oscillator",0) ? charlotte_add(1);
@@ -180,7 +189,7 @@ local(n,i,j,id,q,k,y,m,act,first,base,links,b,found,rows,p,start,g,move,old) (
     g=groups[id]; sprintf(#group_badge,"%c",65+g);
     candy_button(23,y,37,#group_badge,groups[lane[gen_sel]]==g) ? move=i+1;
     groups[lane[gen_sel]]==g ? ui_pair(1,1,1,0.035,0.055,0.08) : ui_dim(); ui_line(49,y+11,52,y+14); ui_line(52,y+14,55,y+11);
-    candy_button(63,y,125,#gen_name,gen_sel==i && !env_view) ? (gen_sel=i; env_view=0;);
+    candy_button(63,y,125,#gen_name,gen_sel==i) ? (gen_sel=i;);
     i>0 && groups[lane[i-1]]==g && candy_button(193,y,33,"Up",0) ? (act=-1; first=i;);
     i<n-1 && groups[lane[i+1]]==g && candy_button(228,y,43,"Down",0) ? (act=1; first=i;);
     candy_button(274,y,27,"x",0) ? (act=2; first=i;);
@@ -191,20 +200,13 @@ local(n,i,j,id,q,k,y,m,act,first,base,links,b,found,rows,p,start,g,move,old) (
   act && pf_stack_edit(lane,first,act==2 ? 0 : act) ? (
     n=pf_stack_count(lane);
     act==2 && !(pf_group_mask(groups,lane) & (1<<old)) ? pf_group_default(groups,old);
-    env_view=0;
     gen_sel=max(0,min(n-1,first+(act==2 ? 0 : act)));
     ui_changed();
   );
-  n && n<=rows ? (ui_dim(); ui_text(162,278,"Letter: move to group   /   AMP: edit",3,1););
+  n && n<=rows ? (ui_dim(); ui_text(162,278,"Click a letter to move to another group",3,1););
   ui_panel(318,50,570,250);
   g=n ? groups[lane[gen_sel]] : 0;
-  env_view && (n || env_view==2) ? (
-    sprintf(#group_title,"GROUP %c   /   ENVELOPE OUT",65+g);
-    ui_caption(338,72,env_view==2 ? "MOD ENVELOPE" : #group_title);
-    ui_dim(); ui_text(632,72,"Time compressed",3,1);
-    candy_button(780,58,85,"Done",0) ? (env_view=0; ui_click=0;);
-    env_view ? charlotte_adsr_controls(g,env_view==2,374,253,env_view==2 ? 144 : 90,1);
-  ) : n ? (
+  n ? (
     id=lane[gen_sel]; q=pf_stack_row(lane,id); k=q[0];
     base=id==1 ? 1 : id==2 ? 7 : -q-1;
     links=id>=6 ? pf_stack_links(lane,id) : 0;
@@ -219,13 +221,11 @@ local(n,i,j,id,q,k,y,m,act,first,base,links,b,found,rows,p,start,g,move,old) (
     ui_dim(); ui_text(603,158,"Add an oscillator or noise to hear a note.",1,1);
     ui_text(603,185,"An envelope output will be added automatically.",1,1);
   );
-  ui_panel(12,306,434,120);
+  ui_panel(12,306,434,246);
   n ? (
-    sprintf(#group_amp,"AMP %c +",65+g);
-    ui_button(20,313,74,26,#group_amp,env_view==1) ? env_view=env_view==1 ? 0 : 1;
-    env_view!=1 ? charlotte_adsr_controls(g,0,55,383,86,0) : (
-      ui_dim(); ui_text(180,377,"Editing Envelope Out above",1,1);
-    );
-    charlotte_knob(16,399,366,"Output","%.1f dB",-48,0,0.1,-12,0,9);
-  ) : (ui_dim(); ui_text(229,366,"No output",1,1););
+    sprintf(#group_amp,"AMP   /   GROUP %c",65+g);
+    ui_caption(28,327,#group_amp);
+    charlotte_adsr_controls(g,0,55,503,86);
+    charlotte_knob(16,399,382,"Output","%.1f dB",-48,0,0.1,-12,0,9);
+  ) : (ui_dim(); ui_text(229,426,"No output",1,1););
 );

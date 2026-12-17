@@ -1,0 +1,81 @@
+// Stack source IDs stay stable when the visible list skips empty slots.
+function charlotte_source_id() (
+  ui_page==1 ? 15+ui_selected : ui_page==2 ? ui_selected-7 :
+  ui_page==3 ? 23+ui_selected-16 : ui_page==4 ? ui_selected : 0;
+);
+function charlotte_available(id) (
+  id<=8 || (id>=15 && id<=22) ? 1 :
+  id<=14 ? pf_box_kind(patch,id-9) :
+  rates[id-23]!=0 && mods[(id-23)*68]!=5;
+);
+function charlotte_name(id) (
+  id<=14 ? candy_source_label(id) :
+  id<=22 ? (charlotte_source_label(id-14); strcpy(#from,#charlotte_label);) :
+  (charlotte_module_name(id-23); strcpy(#from,#mod_name););
+);
+function charlotte_link_menu(x,y) local(id,n,m) (
+  strcpy(#sources,"None"); id=1; n=0;
+  loop(28,
+    charlotte_available(id) ? (
+      charlotte_name(id);
+      id<=8 ? sprintf(#entry,"|Macro %d",id) :
+        sprintf(#entry,"|%s    /    %s",#from,id<=14 ? "Global" : id<=22 ? "Synth" : "Rack");
+      strcat(#sources,#entry); n+=1; source_map[n]=id;
+    );
+    id+=1;
+  );
+  m=candy_menu(x,y,#sources);
+  m>1 && m<=n+1 ? source_map[m-1] : m==1 ? 0 : -1;
+);
+function charlotte_index() local(i,j,id,x,y,on,k) (
+  ui_panel(904,575,412,220);
+  ui_caption(916,592,"SYNTH"); ui_caption(1048,592,"RACK"); ui_caption(1180,592,"GLOBAL + FX");
+  i=0; loop(3,
+    x=916+132*i; j=0;
+    loop(i ? 6 : 8,
+      id=(i==0 ? 15 : i==1 ? 23 : 9)+j;
+      y=606+23*j;
+      k=i==2 ? pf_box_kind(patch,j) : i==1 ? rates[j] : 1;
+      k ? charlotte_name(id) : sprintf(#from,"+ Slot %c",(i==1 ? 67 : 65)+j);
+      on=charlotte_source_id()==id;
+      ui_button(x,y,124,21,#from,on) ? (
+        ui_page=i==0 ? 1 : i==1 ? 3 : 4;
+        ui_selected=i==0 ? j : i==1 ? 16+j : id;
+        ui_click=ui_arm=paint=box_edit=0;
+        i==2 ? (
+          !k ? (
+            k=candy_menu(x,y+21,"LFO|Wafer|Icing|Ratio");
+            k ? (pf_box_mod(patch,j,k); ui_changed(););
+          );
+          k>1 ? box_edit=j+1;
+        );
+      );
+      j+=1;
+    );
+    i+=1;
+  );
+  ui_dim(); ui_text(1110,759,"Select a source to edit",3,1);
+  ui_text(1110,781,"FX accepts Global and Macros",3,1);
+);
+function charlotte_shared() local(i,y) (
+  candy_modulators(fx_state,fx_src,20,590,"GLOBAL   /   SYNTH + FX");
+  box_edit && ui_selected!=8+box_edit ? (ui_arm=0; ui_selected=8+box_edit;);
+  ui_caption(461,611,"GLOBAL   /   SELECT SOURCE");
+  i=0; loop(6,
+    y=630+27*i;
+    pf_box_kind(patch,i) ? (
+      candy_source_label(9+i);
+      candy_button(461,y,178,#from,ui_selected==9+i) ? (
+        ui_selected=9+i; ui_arm=ui_click=0;
+        box_edit=pf_box_kind(patch,i)>1 ? i+1 : 0;
+      );
+      candy_button(655,y,192,ui_selected==9+i && ui_arm ? "Cancel" : "Assign",0) ? (
+        ui_arm=ui_selected!=9+i || !ui_arm;
+        ui_selected=9+i; ui_click=0;
+        box_edit=pf_box_kind(patch,i)>1 ? i+1 : 0;
+      );
+    );
+    i+=1;
+  );
+  ui_dim(); ui_text(642,575,ui_arm ? "Choose a synth knob or FX badge" : "Named controls use a free Matrix row",1,1);
+);

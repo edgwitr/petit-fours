@@ -173,7 +173,7 @@ ID 1〜5 は Osc A、Osc B、Flour（Noise）、Sift、Rack input。6〜21 は�
 
 [行定義](recipe-stack-rows.jsfx-inc) を [Recipe](recipe-stack.jsfx-inc) が読み込み時に展開する。ノブの初期値は stack_field から取得し、波形やモードなどの追加設定だけ stack_init で補う。
 
-- stack_prepare_pass は変調を加えた作業用の行 q を係数へ変換する。Osc A/B の波形・声数・Spread と固定 Sift のモードはここでスライダーから読む。GLOBAL を使う自由枠は変換前の値から毎サンプル再計算する。
+- stack_prepare_pass は変調を加えた作業用の行 q を係数へ変換する。Osc A/B の波形・声数・Spread と固定 Sift のモードはここでスライダーから読む。自由枠の変調元 ID は 1〜8 が Macro、9〜14 が Global、15〜22 が Synth、23〜28 が Rack。Macro のみならブロックごと、Global と LFO A/B まではサンプルごと、17 以上を含む行は声ごとに変換前の値から再計算する。
 - stack_voice_pass はボイスごとの状態 b を使って left と right に加算するか、そこまでの出力を加工する。共通の実行ループが発音開始時に状態をクリアし、fresh を渡す。Rack input は外部入力を加算するだけなので、この段階だけを登録する。
 
 Assort のオフセット 2 は Charlotte の表示ページ。変調とエフェクトの作業領域は保存しない。
@@ -212,8 +212,8 @@ CharlotteOrchard は既存の 2 発振器を切った発音テスト。追加発
 
 リポジトリのルートで `python3 tests/charlotte_gui.py` を実行し、最後に表示された一時 RPP を
 REAPER の新しいタブで開く。REAPER の Effects/petit-fours に導入しておく。
-画面下の QA 218/218 と Fail 欄が空であることを確認する。失敗時は番号をターミナルの一覧と照合する。
-最後に Ratio B が Cinnamon、MOD MATRIX と FX の Sift に表示される。
+画面下の QA の分子と分母が一致し と Fail 欄が空であることを確認する。失敗時は番号をターミナルの一覧と照合する。
+最後に Cinnamon の Position に Mod Env、右下の GLOBAL + FX に LFO A が表示される。
 テスト用 JSFX が入力座標とボタン状態、メニューの返り値を再現する。
 OS のポインター座標や実際のポップアップは別途、通常版で確認する。
 検証タブを閉じてから `python3 tests/charlotte_gui.py --clean` でテスト用 JSFX を取り除く。

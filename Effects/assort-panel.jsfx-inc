@@ -95,8 +95,12 @@ function candy_link(pair,x,y,w,initial_depth) local(src,badge,m) (
   badge=!src ? w : w>=120 ? 62 : src>8 ? 58 : 38;
   src ? candy_source_label(src) : strcpy(#from,"+ Mod");
   candy_button(x,y,badge,#from,src) ? (
-    m=candy_source_menu(x,y+25,6);
-    ui_link_assign(pair,m,initial_depth,0);
+    candy_assign ? (
+      ui_link_assign(pair,candy_assign,initial_depth,1); candy_assign=0;
+    ) : (
+      m=candy_source_menu(x,y+25,6);
+      ui_link_assign(pair,m,initial_depth,0);
+    );
   );
   pair[0] && badge<w ? candy_drag(pair+1,x+badge+2,y,w-badge-2,-1,0,0);
 );

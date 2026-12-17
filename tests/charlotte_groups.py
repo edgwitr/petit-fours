@@ -63,7 +63,7 @@ function expect(ok,msg) (
   loop(1, SAMPLE );
   expect(!spl0 && !spl1,"silence");
   qa_a[5]=-22; qa_b[5]=20;
-  gen_sel=2; env_view=1; sliderchange(-1);
+  gen_sel=2; sliderchange(-1);
 );
 '''
 with probe.open('x') as out:

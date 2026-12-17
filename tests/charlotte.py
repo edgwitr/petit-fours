@@ -384,7 +384,8 @@ if '--check-links' in sys.argv:
     assert len(state)==2267 and state[1397:1401]==[6,4,7,0]
     assert state[2149:2171]==[0]*7+[1]+[0]*14
     assert state[2177:2183]==[188,450,65,350,0,0]
-    print('Group B retained its independent attack after reassignment')
+    assert state[1591:1593]==[17,0.25] and state[1133]==1
+    print('Group B attack, Cinnamon Mod ADSR and shared LFO retained')
 if '--check-shared' in sys.argv:
     # Save Assort QA and Charlotte GUI check together after both finish.
     saved = Path(sys.argv[sys.argv.index('--check-shared')+1])

@@ -148,11 +148,11 @@ function charlotte_extra(i,x) local(q,pick,j,hot) (
 function charlotte_pattern_editor(i) local(q) (
   q=mods+68*i;
   charlotte_module_name(i);
-  ui_color(); ui_text(82,455,#mod_name,1,1);
-  ui_pattern_length(q,24,468,116);
-  ui_dim(); ui_text(82,504,"Drag to paint",3,1);
-  ui_pattern_clear(q,24,518,116);
-  ui_pattern_editor(q,phases[i],152,440,720,104);
+  ui_caption(462,329,#mod_name);
+  ui_pattern_length(q,570,317,104);
+  ui_pattern_clear(q,690,317,88);
+  candy_button(790,317,80,"Done",0) ? (ui_page=1; ui_selected=2; ui_arm=ui_click=paint=0;);
+  ui_pattern_editor(q,phases[i],462,360,408,184);
 );
 
 function charlotte_via(j,x,y) local(idx,k,hot,pick,i,n) (
@@ -314,6 +314,8 @@ function charlotte_rack() local(i,x,hot,j,p,y,prev,r,remove,q,v) (
         gfx_x=(x+18)*ui_s; gfx_y=617*ui_s;
         gfx_showmenu("Delete module and its links|Cancel")==1 ? (
           memset(env_params+i*4,0,4);
+          pf_links_clear(pf_stack_links(lane,6),80,2,23+i,23+i);
+          ui_arm=0;
           pf_rack_remove(i,rates,synced,shapes+2,grid,via,mods);
           ui_changed();
         );

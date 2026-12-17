@@ -18,7 +18,7 @@ function charlotte_targets_view() local(source,i,j,q,id,k,v,row,inputs) (
         loop(5,
           v[0]==source ? (
             sprintf(#target_gen,"Row %02d   /   %s",i+1,pf_stack_name(k));
-            ui_target_percent(#target_gen,pf_stack_field_name(k,j),100*v[1]) ? (gen_sel=i; env_view=0;);
+            ui_target_percent(#target_gen,pf_stack_field_name(k,j),100*v[1]) ? (gen_sel=i;);
           );
           v+=2; j+=1;
         );
@@ -72,13 +72,13 @@ function charlotte_grid() local(i,x,row,hot,j,n) (
       candy_button(660,562,206,#browse,0) ? (
         targets_macro=ui_selected-7; targets_page=table_zoom=0;
       );
-    ) : ui_text(684,575,ui_arm ? "Click a lit knob to toggle a route" : "Drag depth up / down    •    Double-click to clear",1,1);
+    ) : ui_text(684,575,ui_arm ? (ui_page==2 ? "Choose a synth knob or FX badge" : "Synth only   /   FX receives Macros + Global") : "Drag depth up / down    •    Double-click to clear",1,1);
     ui_page!=3 ? (
       i=0;
       loop(8,
         row=i+(ui_page==2 ? 8 : 0);
         x=72+108*i;
-        hot=ui_knob_hit(x,642,0);
+        hot=ui_hit(x-48,594,96,103);
         hot && ui_click ? (ui_selected=row; ui_arm=0;);
         n=j=0;
         loop(10, grid[row*10+j]!=0 ? n+=1; j+=1;);
@@ -87,9 +87,14 @@ function charlotte_grid() local(i,x,row,hot,j,n) (
         ui_page==2 ? (
           charlotte_macro_label(i,n);
           ui_knob(41+i,x,642,#charlotte_macro,"%.1f %%",0,100,0.1,0,0);
+        ) : i<2 ? (
+          i ? (<? sized_knob(26,180,634,"LFO B","%.2f beats",0,1); ?>;) :
+              (<? sized_knob(25,72,634,"LFO A","%.2f Hz",1,1); ?>;);
+          charlotte_shape(i,x,684);
         ) : (
           charlotte_source_label(i+1);
           ui_text(x,631,#charlotte_label,3,1);
+          n+=pf_links_count(pf_stack_links(lane,6),80,2,15+i);
           sprintf(#charlotte_count,"%d linked",n);
           ui_text(x,656,#charlotte_count,1,1);
         );
