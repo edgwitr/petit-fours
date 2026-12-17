@@ -192,6 +192,14 @@ OS のポインター座標や実際のポップアップは別途、通常版�
 
 [対応表](Recipe.md) に掲載する前に、単体版で音と操作を確認する。共通の演算は import で読み込む。ホストごとの接続方法は以下に定義する。
 
+### 発振器のノブを共有する
+
+[recipe-voice.jsfx-inc](recipe-voice.jsfx-inc) の voice_field に表示名、書式、初期値、下限、上限、刻み、カーブを登録する。レコードはプリプロセッサ内だけで使う。各製品が保存番号と配置を決める。
+
+- 単体 Cinnamon は voice_slider で Position と Tune をホストに公開し、voice_knob で同じ定義を描画する。出力は dB。Cinnamon と Flour の layer_controls はスライダー 3〜7 の値域と初期値から ADSR と出力ノブを生成する。
+- Charlotte は stack_field に行の種類、変調スロット、保存セル、横位置、変調幅、定義と初期値を渡す。stack_fields の第 2 引数に 0 を渡すと挿入時の初期化、縦位置を渡すとノブを生成する。Cinnamon の Level は 50% に上書きする。
+- Patisserie は voice_dial で保存セルに結び付ける。既存の dial と同じ経路でマクロや保存値の検査にも反映される。Cinnamon と Sugar は Tune と Level（75%）を共有する。
+
 ### 発音部の追加と状態管理
 
 - [Patisserie](recipe-pastry.jsfx-inc) の定義から端子とパラメータの検索関数を展開する。詳しくは下の Patisserie 節を参照。

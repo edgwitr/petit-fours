@@ -2,6 +2,11 @@
 
 手元のマウス、ディスプレイ、耳で確認したらチェックを入れる。デモを保存するときは別名で。
 
+## 発振器の共通ノブ
+
+- [x] REAPER 7.35 で JSFX への入力を再現。Charlotte 228/228、Patisserie 266/266、単体 Cinnamon 8/8、Flour 5/5。Cinnamon の Position は 25%、Tune は 0 st に戻る。Level は単体で −20 dB、Charlotte で 50%、Patisserie で 75%。
+- [ ] 単体 Cinnamon の Position を実マウスでドラッグし、ダブルクリックで 25% に戻す。画面操作の自動化では押下を確認できなかった。
+
 ## Cinnamon ｜ Candles
 
 - [x] REAPER 7.35 で Charlotte 224/224、Patisserie 264/264。メニューの選択結果はテストで指定。両方の Petit Fours 選択を通常版で再読込・再保存して確認。

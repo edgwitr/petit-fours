@@ -1,5 +1,5 @@
 """Check rack routing, native adapters and state limits before opening REAPER."""
-from native_source import fx, racks, source
+from native_source import fx, racks, source, voice_fields
 import re
 
 registry = racks()
@@ -33,6 +33,12 @@ for i,name in enumerate(registry,1):
 print(len(registry),'rack definitions, processors, reset sizes, sidechains and latency OK')
 
 pastry = (fx/'recipe-pastry.jsfx-inc').read_text()
+fields = voice_fields()
+assert fields['wt_position'][2:]==['25','0','100','0.1','0']
+assert fields['osc_tune'][2:]==['0','-24','24','1','0']
+assert fields['osc_level'][2:]==['75','0','100','1','0']
+pastry = re.sub(r'^voice_dial\((\d+),(\w+)\);',
+                lambda m: 'dial('+m[1]+','+','.join(fields[m[2]])+');',pastry,flags=re.M)
 nodes = re.split(r'^node\(', pastry, flags=re.M)[1:]
 kinds = set()
 for block in nodes:

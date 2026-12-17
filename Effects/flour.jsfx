@@ -55,4 +55,4 @@ ui_choice(1,1,2,228,59,198,"White");
 ui_choice(1,2,2,430,59,198,"Air");
 ui_panel(14,106,632,122);
 <? knob(2,70,166,"Tone","%.0f Hz",1); ?>;
-ui_layer_controls(166,2,90,0,110,-27);
+<? layer_controls(166); ?>;

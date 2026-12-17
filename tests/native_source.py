@@ -15,6 +15,11 @@ def racks():
     return names
 
 
+def voice_fields():
+    rows = (fx/'recipe-voice.jsfx-inc').read_text()
+    return {key: args.split(',') for key,args in re.findall(r'^voice_field\((\w+),(.+)\);', rows, re.M)}
+
+
 def source(path):
     """Expose parameters and Init to the existing MIDI and parity oracles."""
     code = path.read_text()
@@ -22,6 +27,12 @@ def source(path):
     if ref and ref[1] != 'recipe-'+path.stem+'.jsfx-inc': ref = None
     body = (fx/ref[1]).read_text() if ref else code
     body = re.sub(r'^theme\((\d+)\);',r'control(\1,"Theme",0,0,1,1,"{Chocolat,Whipped Cream}");',body,flags=re.M)
+    if 'voice_slider(' in body:
+        fields = voice_fields()
+        def slider(m):
+            specs = ','.join(fields[m[2]][2:6])
+            return f'control({m[1]},{m[3]},{specs},"");'
+        body = re.sub(r'^voice_slider\((\d+),(\w+),("[^"]+")\);',slider,body,flags=re.M)
     if path.stem=='charlotte':
         labels=re.findall(r'^target\(\d+,"([^"]+)"',(fx/'recipe-targets.jsfx-inc').read_text(),re.M)
         assert len(labels)==10

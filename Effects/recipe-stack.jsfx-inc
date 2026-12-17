@@ -29,6 +29,25 @@ function destination(k,j,cell,x,span,lo,hi,octaves) local(r) (
   r=9000+(k*3+j)*8;
   r[0]=cell; r[1]=x; r[2]=span; r[3]=lo; r[4]=hi; r[5]=octaves;
 );
+include("recipe-voice.jsfx-inc");
+// Keep the saved slot, modulation span and layout in Charlotte.
+// The same binding drives insert, reset, drag, label and modulation limits.
+function stack_field(k,j,cell,x,span,p,def) local(r) (
+  destination(k,j,cell,x,span,p[3],p[4],p[6]);
+  r=9000+(k*3+j)*8;
+  r[6]=p; r[7]=def;
+);
+function stack_fields(k,y) local(j,r,p) (
+  j=0; loop(3,
+    r=9000+(k*3+j)*8; p=r[6];
+    p ? (
+      y ? printf("ui_knob(-q-%d,%d,%d,\"%s\",\"%s\",%g,%g,%g,%g,%d);\n",
+        r[0],r[1],y,p[0],p[1],p[3],p[4],p[5],r[7],p[6]) :
+        printf("q[%d]=%g; ",r[0],r[7]);
+    );
+    j+=1;
+  );
+);
 destination(1,0,2,380,12,-24,24,0);
 destination(1,1,3,487,100,0,100,0);
 destination(1,2,4,594,100,-100,100,0);
@@ -40,9 +59,9 @@ destination(3,2,4,740,100,0,100,0);
 destination(5,0,1,460,4,20,20000,1);
 destination(5,1,2,610,18,-18,18,0);
 destination(5,2,3,760,3,0.25,16,1);
-destination(6,0,1,408,100,0,100,0);
-destination(6,1,2,532,12,-24,24,0);
-destination(6,2,3,656,100,0,100,0);
+stack_field(6,0,1,408,100,wt_position,wt_position[2]);
+stack_field(6,1,2,532,12,osc_tune,osc_tune[2]);
+stack_field(6,2,3,656,100,osc_level,50);
 destination(7,0,1,408,36,0,36,0);
 destination(7,1,2,532,100,0,100,0);
 destination(7,2,3,656,100,0,100,0);

@@ -1,0 +1,11 @@
+<?
+// Preprocessor records shared by generator hosts. No runtime allocation.
+// Label, display format, default, limits, increment and drag curve.
+function voice_field(p,label,fmt,def,lo,hi,tick,curve) (
+  p[0]=label; p[1]=fmt; p[2]=def; p[3]=lo; p[4]=hi; p[5]=tick; p[6]=curve;
+);
+wt_position=10000; osc_tune=10008; osc_level=10016;
+voice_field(wt_position,"Position","%.1f %%",25,0,100,0.1,0);
+voice_field(osc_tune,"Tune","%.0f st",0,-24,24,1,0);
+voice_field(osc_level,"Level","%.0f %%",75,0,100,1,0);
+?>

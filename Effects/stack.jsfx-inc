@@ -42,7 +42,7 @@ function pf_stack_insert(base,id,kind) local(n,q,rev) (
     kind==2 ? (q[1]=20; q[2]=3800; q[3]=id==3 ? 1 : 2;) :
     kind==3 ? pf_sift_row(q) :
     kind==5 ? pf_coulis_row(q) :
-    kind==6 ? (q[1]=25; q[3]=50;) :
+    kind==6 ? (<? stack_fields(6,0); ?>) :
     kind==7 ? (q[1]=12; q[2]=20; q[3]=45; q[4]=12000;);
     base[n]=id;
   );

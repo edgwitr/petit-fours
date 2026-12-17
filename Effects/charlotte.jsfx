@@ -912,9 +912,7 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
       b=pf_stack_links(lane,id);
       a=max(0,min(1,q[1]*0.01+pf_stack_amount(b,fx_src+1)));
       table_zoom==id ? ui_table_view(table_base,q[5],a,350,92,500,193) : (
-        ui_knob(-q-1,408,160,"Position","%.1f %%",0,100,0.1,25,0);
-        ui_knob(-q-2,532,160,"Tune","%.0f st",-24,24,1,0,0);
-        ui_knob(-q-3,656,160,"Level","%.0f %%",0,100,1,50,0);
+        <? stack_fields(6,160); ?>
         ui_knob(-q-4,780,160,"Pan","%.0f",-100,100,1,0,0);
         ui_table_view(table_base,q[5],a,345,251,500,44);
       );

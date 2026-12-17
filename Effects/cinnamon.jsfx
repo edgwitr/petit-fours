@@ -3,8 +3,9 @@ desc:Petit Fours - Cinnamon
 tags: instrument synth layer
 <? include("recipe.jsfx-inc"); ?>
 <?
-control(1,"Position (%)",25,0,100,0.1,"");
-control(2,"Tune (st)",0,-24,24,1,"");
+include("recipe-voice.jsfx-inc");
+voice_slider(1,wt_position,"Position (%)");
+voice_slider(2,osc_tune,"Tune (st)");
 control(3,"Attack (ms)",8,1,1500,1,":log");
 control(4,"Decay (ms)",150,5,2000,1,":log");
 control(5,"Sustain (%)",70,0,100,1,"");
@@ -60,10 +61,10 @@ ui_factory(660);
 ui_panel(14,50,632,270);
 ui_caption(30,77,"TABLE");
 ui_table_select(9,25,92,135);
-<? knob(1,91,201,"Position","%.1f %%",0); ?>;
+<? voice_knob(1,91,201); ?>;
 ui_orange(); sprintf(#scan,"LIVE   %.1f %%",100*layer_display);
 ui_text(91,282,#scan,3,1);
 ui_table_view(bank,slider9,layer_display,178,69,444,226);
 ui_panel(14,328,632,122);
-<? knob(2,70,388,"Tune","%.0f st",0); ?>;
-ui_layer_controls(388,8,150,70,240,-20);
+<? voice_knob(2,70,388); ?>;
+<? layer_controls(388); ?>;

@@ -11,6 +11,21 @@ function knob(n,x,y,label,fmt,curve) local(row) (
   row=n*8;
   printf("ui_knob(%d,%g,%g,\"%s\",\"%s\",%g,%g,%g,%g,%d)",n,x,y,label,fmt,row[2],row[3],row[4],row[1],curve);
 );
+function voice_slider(n,p,title) (
+  control(n,title,p[2],p[3],p[4],p[5],"");
+  (n*8)[5]=p;
+);
+function voice_knob(n,x,y) local(p) (
+  p=(n*8)[5];
+  knob(n,x,y,p[0],p[1],p[6]);
+);
+function layer_controls(y) (
+  knob(3,174,y,"Attack","%.0f ms",1); printf("; ");
+  knob(4,278,y,"Decay","%.0f ms",1); printf("; ");
+  knob(5,382,y,"Sustain","%.0f %%",0); printf("; ");
+  knob(6,486,y,"Release","%.0f ms",1); printf("; ");
+  knob(7,590,y,"Level","%.0f dB",0);
+);
 function initial(count) local(i) (
   printf("ui_entry(\"Init\"); ");
   i=1; loop(count,printf("ui_param(%g); ",(i*8)[1]); i+=1;);
