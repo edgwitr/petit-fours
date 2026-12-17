@@ -1,0 +1,18 @@
+// Fixed-width records, one-based stable IDs. Cell zero is the kind (0 = free).
+// Search only during edits. No free list to rebuild after a patch load.
+@init
+function pf_pool_row(records,width,id) (records+width*(id-1););
+function pf_pool_free(records,width,first,last) local(id,q) (
+  id=first; q=pf_pool_row(records,width,id);
+  while(id<=last && q[0]) (id+=1; q+=width;);
+  id<=last ? id : 0;
+);
+// Hosts with per-slot DSP state reserve the final cell for a generation.
+// Keep it through deletion so reusing the same kind invalidates stale state.
+function pf_pool_clear(q,width,versioned) (
+  memset(q,0,width-versioned);
+);
+function pf_pool_reset(q,width,versioned) (
+  pf_pool_clear(q,width,versioned);
+  versioned ? q[width-1]+=1;
+);

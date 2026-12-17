@@ -65,6 +65,9 @@ qa_frame==1 ? (
     qa_i=1; qa_ok=1;
     loop(12,qa_ok*=pastry_add(qa_kind)==qa_i; qa_i+=1;);
     check(qa_ok && !pastry_add(1) && pastry_count(model)==12 && pastry_valid(model),"capacity");
+    qa_last=pastry_row(model,12); qa_last[11]=71;
+    pastry_remove(11);
+    check(!qa_last[0] && !qa_last[11] && pastry_add(qa_kind)==12 && pastry_valid(model),"lastSlot");
     model[3]=1; check(!pastry_valid(model),"dup"); model[3]=2;
     model[13]=13; check(!pastry_valid(model),"id"); model[13]=12;
     pastry_empty(model); qa_idx+=1;

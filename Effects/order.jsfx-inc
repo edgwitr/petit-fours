@@ -5,9 +5,14 @@
 function pf_order_count(ids,capacity) local(n) (
   n=0; while(n<capacity && ids[n]) (n+=1;); n;
 );
-function pf_order_add(ids,capacity,id) local(n) (
+// Check before preparing the record, then publish its ID last.
+function pf_order_tail(ids,capacity,id) local(n) (
   n=0; while(n<capacity && ids[n] && ids[n]!=id) (n+=1;);
-  id>0 && id==floor(id) && n<capacity && !ids[n] ? (ids[n]=id;) : 0;
+  id>0 && id==floor(id) && n<capacity && !ids[n] ? n : -1;
+);
+function pf_order_add(ids,capacity,id) local(n) (
+  n=pf_order_tail(ids,capacity,id);
+  n>=0 ? (ids[n]=id;) : 0;
 );
 function pf_order_move(ids,capacity,pos,delta) local(to,id) (
   to=pos+delta;

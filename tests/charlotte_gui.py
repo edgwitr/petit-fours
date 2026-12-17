@@ -377,6 +377,14 @@ qa_frame==8 ? (
   qa_lane=1200000; qa_plan=1200300; qa_states=1200500;
   qa_ext=1203000; qa_ctrl=1203010;
   qa_ext[0]=1; qa_ext[1]=-1; qa_ctrl[0]=400;
+  !pf_stack_insert(qa_lane,1,2) && !pf_stack_insert(qa_lane,6,4) &&
+    !pf_stack_add(qa_lane,0) && !pf_stack_count(qa_lane) ? qa_pass+=1 : strcat(#qa_fail," reserved");
+  pf_stack_add(qa_lane,1)==1 && pf_stack_add(qa_lane,1)==2 && pf_stack_add(qa_lane,1)==6 &&
+    pf_stack_add(qa_lane,4)==5 && !pf_stack_add(qa_lane,4) ? qa_pass+=1 : strcat(#qa_fail," named");
+  qa_q=pf_stack_row(qa_lane,2); qa_q[3]=71;
+  pf_stack_edit(qa_lane,1,0)==2 && !qa_q[3] && qa_q[7]==1 && pf_stack_add(qa_lane,1)==2 &&
+    qa_q[7]==2 && qa_lane[3]==2 && pf_stack_valid(qa_lane) ? qa_pass+=1 : strcat(#qa_fail," recycle");
+  memset(qa_lane,0,280);
   pf_stack_insert(qa_lane,5,4); pf_stack_insert(qa_lane,4,3);
   qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1203400);
   qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext,table_base,smooth);
@@ -480,7 +488,7 @@ src += '\n'+'\n'.join(end)+'''
 ui_ink();
 sprintf(#qa_msg,"QA %d/%d   Fail%s   Mouse %d,%d  presses %d at %d,%d",qa_pass,TOTAL,#qa_fail,mouse_x,mouse_y,qa_seen,qa_lastx,qa_lasty);
 ui_text(435,813,#qa_msg,3,1);
-'''.replace('TOTAL',str(len(end)+36))
+'''.replace('TOTAL',str(len(end)+39))
 with fixture.open('x') as f:
     f.write(src)
 project = (root/'Examples/CharlotteRack.RPP').read_text().replace('MAINSEND 1','MAINSEND 0')

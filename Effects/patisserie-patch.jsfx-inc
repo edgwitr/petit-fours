@@ -22,7 +22,7 @@ function pastry_tables(base) (pastry_links(base,13););
 function pastry_size() (pastry_tables(0)+12;);
 function pastry_pattern(base,id) (base+pastry_header()+68*(id-1););
 function pastry_has_pattern(k) (k==11 || k==12;);
-function pastry_row(base,id) (base+14+12*(id-1););
+function pastry_row(base,id) (pf_pool_row(base+14,12,id););
 function pastry_empty(base) (
   memset(base,0,pastry_size()); base[0]=1; base[1]=13;
 );
@@ -155,16 +155,18 @@ function pastry_try(dst,p,src,apply) local(ok) (
   ok;
 );
 function pastry_count(base) (pf_order_count(base+2,12););
-function pastry_add(k) local(i,r) (
+function pastry_add(k) local(i,r,n) (
   pastry_module(k) ? (
-    i=1; while(i<=12 && pastry_kind(model,i)) (i+=1;);
-    i<=12 && pf_order_add(model+2,12,i) ? (
-      r=pastry_row(model,i); memset(r,0,12);
+    i=pf_pool_free(model+14,12,1,12);
+    n=pf_order_tail(model+2,12,i);
+    n>=0 ? (
+      r=pastry_row(model,i); pf_pool_reset(r,12,0);
       memset(pastry_extra(model,i),0,pastry_max_inputs()-2);
       pastry_defaults(k,r);
       pastry_has_pattern(k) ? pf_pattern_init(pastry_pattern(model,i),k-9,1);
       r[0]=k;
       edits[i]+=1;
+      model[2+n]=i;
       sliderchange(-1); i;
     ) : 0;
   ) : 0;
@@ -172,7 +174,7 @@ function pastry_add(k) local(i,r) (
 function pastry_remove(pos) local(i,p,id) (
   id=pf_order_remove(model+2,12,pos);
   id ? (
-    memset(pastry_row(model,id),0,12);
+    pf_pool_clear(pastry_row(model,id),12,0);
     memset(pastry_links(model,id),0,16);
     pastry_tables(model)[id-1]=0;
     memset(pastry_extra(model,id),0,pastry_max_inputs()-2);

@@ -57,6 +57,7 @@ control(49,"Assort Mix (%)",100,0,100,0.1,"");
 ?>
 slider50:/amp_models:none:-Ganache IR file
 import order.jsfx-inc
+import pool.jsfx-inc
 import math.jsfx-inc
 import dynamics.jsfx-inc
 import osc.jsfx-inc
@@ -790,14 +791,10 @@ function charlotte_grid() local(i,x,row,hot,j,n) (
 // The first pair, noise and filter reuse the named matrix destinations.
 // Additional rows keep their parameters with the module, independent of order.
 function charlotte_add(kind) local(id,q,k,n) (
-  id=kind==1 ? 1 : kind==2 ? 3 : kind==3 ? 4 : kind==4 ? 5 : 6;
-  q=pf_stack_row(lane,id);
-  while(id<=21 && q[0]) (
-    id=kind==4 ? 22 : id==1 ? 2 : max(6,id+1);
-    q=pf_stack_row(lane,id);
-  );
   n=pf_stack_count(lane);
-  id<=21 && pf_stack_insert(lane,id,kind) ? (
+  id=pf_stack_add(lane,kind);
+  id ? (
+    q=pf_stack_row(lane,id);
     id<=2 ? (
       k=id==1 ? 1 : 7;
       loop(6,ui_write(k,q[1],1); k+=1; q+=1;);

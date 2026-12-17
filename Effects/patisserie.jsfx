@@ -16,6 +16,7 @@ control(10,"Macro 7",0,0,100,0.1,"");
 control(11,"Macro 8",0,0,100,0.1,"");
 ?>
 import order.jsfx-inc
+import pool.jsfx-inc
 import math.jsfx-inc
 import trigger.jsfx-inc
 import pitch.jsfx-inc

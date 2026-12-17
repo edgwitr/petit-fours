@@ -210,6 +210,8 @@ qa_frame==3 ? (
   100000[1]=0; 100000[70]=0.5;
   qa.pf_box_tick(100000,101016,100992,size,1,1,-1);
   abs(qa.left-pf_gain(-18))<0.00001 ? qa_pass+=1 : strcat(#qa_fail," sixth");
+  !pf_lane_add(100000,100302,0) && !pf_lane_add(100000,100302,pf_fx_count()+1) &&
+    !100302[0] && !100000[80] ? qa_pass+=1 : strcat(#qa_fail," invalid");
   qa_id=pf_lane_add(100000,100302,6);
   !pf_lane_edit(100000,100302,100296,0,3) && qa_id==7 && 100302[0]==7 &&
     100296[5]==6 && !pf_lane_add(100000,100296,1) ? qa_pass+=1 : strcat(#qa_fail," full");
@@ -220,8 +222,10 @@ qa_frame==3 ? (
   100000[1]=1; 100000[340]=0;
   qa.pf_box_tick(100000,101016,100992,size,1,1,-1);
   abs(qa.left-pf_gain(-18))<0.00001 ? qa_pass+=1 : strcat(#qa_fail," send");
+  qa_rev=100000[79]; 100394[9]=1;
   pf_lane_edit(100000,100302,100296,0,4);
-  pf_lane_add(100000,100302,6);
+  !100394[9] && !100000[68] && 100000[79]==qa_rev && pf_lane_add(100000,100302,6)==6 &&
+    100000[79]==qa_rev+1 ? qa_pass+=1 : strcat(#qa_fail," revision");
   qa.pf_box_tick(100000,101016,100992,size,0.001,1,-1);
   qa.left==1 ? qa_pass+=1 : strcat(#qa_fail," reuse");
   pf_box_patch(100000,4);
@@ -510,7 +514,7 @@ qa_frame==26 ? (
 );
 ui_ink(); sprintf(#qa_msg,"QA %d/TOTAL   Fail%s",qa_pass,#qa_fail);
 ui_text(480,725,#qa_msg,1,1);
-'''.replace('TOTAL',str(len(end)+92))
+'''.replace('TOTAL',str(len(end)+94))
 with fixture.open('x') as f:
     f.write(src)
 with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='AssortQA',delete=False) as f:

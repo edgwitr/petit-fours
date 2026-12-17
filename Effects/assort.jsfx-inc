@@ -5,27 +5,30 @@
 // Sources[15]: none, macros 1..8, modulators 9..14. State[pf_box_cells()]
 // follows FX identity, so moving a chorus preserves its delay line.
 @init
+function pf_box_row(p,id) (pf_pool_row(p+8,12,id););
 function pf_box_extra(p,id) (p+344+10*(id-1););
-function pf_box_set(p,id,t) local(j,generation,q,e) (
-  q=p+8+12*(id-1); e=pf_box_extra(p,id);
+function pf_box_set(p,id,t) local(j,q,e) (
+  q=pf_box_row(p,id); e=pf_box_extra(p,id);
   memset(e,0,10); e[0]=pf_mode_default(t);
   j=3; loop(3,e[1+(j-3)*3]=pf_box_default(t,j); j+=1;);
-  generation=q[11]+1;
-  memset(q,0,12); q[11]=generation; q[0]=t;
+  pf_pool_reset(q,12,1);
   j=0; loop(3,q[2+3*j]=pf_box_default(t,j); j+=1;);
+  q[0]=t;
 );
 function pf_lane_count(lane) (pf_order_count(lane,6););
-function pf_lane_add(p,lane,t) local(id,q) (
-  id=1; q=p+8;
-  while(id<=24 && q[0]) (id+=1; q+=12;);
-  id<=24 && pf_order_add(lane,6,id) ? (pf_box_set(p,id,t); id;) : 0;
+function pf_lane_add(p,lane,t) local(id,n) (
+  id=pf_pool_free(p+8,12,1,24);
+  n=pf_order_tail(lane,6,id);
+  n>=0 && t>=1 && t<=pf_fx_count() && t==floor(t) ? (
+    pf_box_set(p,id,t); lane[n]=id;
+  ) : 0;
 );
 function pf_lane_edit(p,lane,other,i,cmd) local(id) (
   cmd==1 || cmd==2 ? pf_order_move(lane,6,i,cmd==1 ? -1 : 1) :
   cmd==3 ? pf_order_send(lane,other,6,i) :
   cmd==4 ? (
     id=pf_order_remove(lane,6,i);
-    id ? (memset(p+8+(id-1)*12,0,11); memset(pf_box_extra(p,id),0,10););
+    id ? (pf_pool_clear(pf_box_row(p,id),12,1); memset(pf_box_extra(p,id),0,10););
     id;
   ) : 0;
 );
@@ -107,7 +110,7 @@ function pf_box_plan(p,st) local(i,j,q,n,peak,first,total,links,lane,external) (
   loop(4,
     lane=p+296+6*i; n=j=0;
     while(j<6 && lane[j]) (
-      q=p+8+12*(lane[j]-1);
+      q=pf_box_row(p,lane[j]);
       !q[1] ? (
         n+=pf_fx_latency(q[0]);
         pf_fx_ir(q[0]) ? st[13]=1;

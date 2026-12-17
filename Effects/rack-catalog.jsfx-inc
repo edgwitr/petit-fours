@@ -20,6 +20,7 @@ lookup("fx_latency",3);
 lookup("fx_key",4);
 lookup("fx_ir",5);
 ?>
+function pf_fx_count() (<? printf("%d",count); ?>;);
 function pf_fx_menu() ("<? i=1; loop(count,printf("%s%s",i>1?"|":"",row(i)[0]); i+=1;); ?>";);
 function pf_fx_short(t) (
 <? i=1; loop(count,printf("t==%d ? \"%s\" :\n",i,row(i)[0]); i+=1;); ?>
