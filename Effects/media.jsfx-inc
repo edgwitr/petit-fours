@@ -1,0 +1,25 @@
+// Read a bounded mono clip. raw holds 2*limit cells and may equal dst.
+// No partial publish on short reads. IR requests the host rate, tape keeps pitch metadata.
+@init
+function pf_media_read(fd,dst,raw,limit,target)
+instance(rate,truncated) local(ch,n,i,hz) (
+  rate=truncated=n=0;
+  fd>=0 ? (
+    ch=target ? 'rqsr' : 0; hz=target;
+    file_riff(fd,ch,hz);
+    (ch==1 || ch==2) && hz>=8000 && hz<=768000 ? (
+      n=floor(file_avail(fd)/ch);
+      truncated=n>limit;
+      n=min(n,limit);
+      n>0 && file_mem(fd,raw,n*ch)==n*ch ? (
+        ch==1 ? (raw!=dst ? memcpy(dst,raw,n);) : (
+          i=0; loop(n,dst[i]=(raw[i*2]+raw[i*2+1])*0.5; i+=1;);
+        );
+        rate=hz;
+      ) : n=0;
+    );
+    file_close(fd);
+  );
+  !n ? truncated=0;
+  n;
+);

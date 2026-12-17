@@ -2,6 +2,13 @@
 
 手元のマウス、ディスプレイ、耳で確認したらチェックを入れる。デモを保存するときは別名で。
 
+## 素材の保存と復旧
+
+`python3 -B tests/media.py` の出力先を別タブで開き、Media QA を表示する。検証プロジェクトを保存して閉じ、`python3 -B tests/media.py --check 保存先.RPP` を実行する。同じプロジェクトを再度開き、Media QA を選ぶ。検証用の berry cake.wav を一時移動した場合も試す。終了後にタブを閉じて `python3 -B tests/media.py --clean` を実行する。
+
+- [x] REAPER 7.35 で初回 14/14、復元 2/2、欠損 2/2、Assort 264/264。保存後の埋め込み PCM、リンク、壊れた録音の除外を確認。Slice の Missing file と素材復旧後の Granita の波形を確認。
+- [ ] Finder から Slice と Granita に WAV をドロップし、Embedded と Linked を切り替える。再生中の差し替え、Undo、Reload、Capture 後の保存を実マウスと耳で確認する。
+
 ## Charlotte のジェネレータ処理
 
 - [x] REAPER 7.35 の模擬入力と DSP 検査で 305/305。固定行のスライダーと自由枠の分離、Oscillator のパンと再発音、Rack input から Coulis へのステレオ処理を確認。配布版の初期表示も確認。

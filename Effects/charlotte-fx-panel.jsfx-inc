@@ -41,6 +41,7 @@ function charlotte_effects() local(i,flag,side,k,meter) (
   k=selected ? pf_box_row(patch,selected)[0] : 0;
   meter=fx_state+16+(selected-1)*20;
   ui_caption(916,488,"SIGNAL FLOW");
+  k==47 && candy_button(1060,476,102,"Reload IR",0) ? pf_ir_reload=1;
   strcpy(#flow,"A"); i=0; loop(3,
     sprintf(#join,patch[1]&(1<<i) ? " + %c" : "   >   %c",66+i);
     strcat(#flow,#join); i+=1;

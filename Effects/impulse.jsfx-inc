@@ -3,32 +3,23 @@
 function pf_ir_name(v) (v==0 ? "Cab" : v==1 ? "Room" : v==2 ? "Hall" : "File";);
 function pf_ir_pool() (8000000;);
 function pf_ir_limit() (32768;);
-function pf_ir_size(frames) (
-  pf_ir_truncated=frames>pf_ir_limit();
-  min(pf_ir_limit(),max(0,frames));
-);
-function pf_ir_load(fd) local(ch,rate,n,i,raw,dst,energy,scale) (
-  pf_ir_truncated=n=0; dst=pf_ir_pool(); raw=dst+pf_ir_limit();
-  fd>=0 ? (
-    ch='rqsr'; rate=srate; file_riff(fd,ch,rate);
-    ch==1 || ch==2 ? (
-      n=pf_ir_size(floor(file_avail(fd)/ch));
-      n=floor(file_mem(fd,raw,n*ch)/ch);
-      i=0; loop(n,dst[i]=ch==1 ? raw[i] : (raw[i*2]+raw[i*2+1])*0.5; i+=1;);
-      energy=mem_multiply_sum(-1,dst,n);
-      energy>0.000000001 ? (
-        scale=1/sqrt(energy); i=0; loop(n,dst[i]*=scale; i+=1;);
-      ) : n=0;
-    );
-    file_close(fd);
+function pf_ir_load(fd) local(n,i,dst,energy,scale) (
+  dst=pf_ir_pool();
+  n=ir_file.pf_media_read(fd,dst,dst+pf_ir_limit(),pf_ir_limit(),srate);
+  pf_ir_truncated=ir_file.truncated;
+  n ? (
+    energy=mem_multiply_sum(-1,dst,n);
+    energy>0.000000001 ? (
+      scale=1/sqrt(energy); i=0; loop(n,dst[i]*=scale; i+=1;);
+    ) : n=pf_ir_truncated=0;
   );
   n;
 );
 // Keep file_open on the actual path slider. A numeric copy is a file index.
-function pf_ir_reset() (pf_ir_last=-999; pf_ir_length=pf_ir_truncated=0;);
-function pf_ir_changed(index) (pf_ir_last!=index;);
+function pf_ir_reset() (pf_ir_reload=1; pf_ir_length=pf_ir_truncated=0;);
+function pf_ir_changed(index) (pf_ir_reload || pf_ir_last!=index;);
 function pf_ir_select(index,fd) (
-  pf_ir_last=index;
+  pf_ir_reload=0; pf_ir_last=index;
   pf_ir_length=pf_ir_load(fd);
   pf_ir_version+=1;
 );

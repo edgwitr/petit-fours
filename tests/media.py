@@ -1,0 +1,118 @@
+"""Create a muted REAPER fixture. Select QA, save the project, run --check PATH.
+Reopen after moving the test WAV to check offline links. Close before --clean.
+"""
+import base64
+from pathlib import Path
+import re
+import struct
+import sys
+import tempfile
+import wave
+
+fx=Path(__file__).resolve().parents[1]/'Effects'
+probe=fx/'media-check.jsfx'
+title='desc:Media QA'
+if '--clean' in sys.argv:
+    if probe.exists() and probe.read_text().startswith(title):
+        probe.unlink()
+    sys.exit()
+
+def pcm(values):
+    return struct.pack(f'<{len(values)}f',*values)
+
+def wav(path,rate,frame,size):
+    with wave.open(str(path),'wb') as w:
+        w.setparams((len(frame),2,rate,0,'NONE',''))
+        w.writeframes(struct.pack('<'+'h'*len(frame),*frame)*size)
+
+if '--check' in sys.argv:
+    path=Path(sys.argv[sys.argv.index('--check')+1])
+    chunks=[base64.b64decode(x) for x in re.findall(r'<JS_SER\s+([^>]+)>',path.read_text())]
+    assert chunks[0].startswith(pcm([-1])) and b'berry' in chunks[0] and len(chunks[0])<512
+    assert chunks[1]==pcm([4,32000,0.5,-0.5,0.25,-0.25])
+    assert chunks[2]==pcm([0,0])
+    print('Reference, embedded PCM and rejected short record OK')
+    sys.exit()
+
+folder=Path(tempfile.mkdtemp(prefix='PetitMedia-'))
+wav(folder/'berry cake.wav',32000,(24576,-8192),256)
+wav(folder/'long.wav',48000,(16384,),240000)
+wav(folder/'silence.wav',48000,(0,),20)
+wav(folder/'surround.wav',48000,(1,2,3),20)
+source=title+'\n'+(fx/'slice.jsfx').read_text().split('\n',1)[1]
+source=source.replace('import media.jsfx-inc','''import media.jsfx-inc
+import delay.jsfx-inc
+import fft.jsfx-inc
+import impulse.jsfx-inc''')
+# The probe owns its audio state. Run the production block handler on demand.
+source=source.split('@block')[0]+'''@block
+spl0=spl1=0;
+@sample
+spl0=spl1=0;
+@gfx 640 260
+function check(ok,tag) (
+  total+=1;
+  ok ? passed+=1 : (strcat(#errors," "); strcat(#errors,tag););
+);
+!ran ? (
+  ran=1;
+  strcpy(#berry,"FOLDER/berry cake.wav");
+  strcpy(#missing,"FOLDER/absent.wav");
+  linked ? (
+    check(!strcmp(#tape_path,#berry),"path");
+    pf_capture_block();
+    file=file_open(#berry);
+    file>=0 ? (
+      file_close(file);
+      check(tape[0]==256 && tape[1]==32000 && samples[0]==0.25,"restored");
+    ) : check(!tape[0] && linked,"offline");
+  ) : (
+    check(exact.pf_media_read(file_open(#berry),staging,staging,256,0)==256 && !exact.truncated,"exact");
+    check(shorter.pf_media_read(file_open(#berry),staging,staging,255,0)==255 && shorter.truncated,"limit");
+    check(pf_tape_stage(#berry) && !tape[0],"stage");
+    pf_capture_block();
+    check(tape[0]==256 && tape[1]==32000 && samples[0]==0.25 && samples[255]==0.25,"stereo");
+    check(!pf_tape_stage(#missing) && tape[0]==256 && !pending,"keep");
+    check(!pf_tape_stage("FOLDER/surround.wav") && samples[0]==0.25,"channels");
+    check(pf_read_sample(1.5,256)==0.25 && !pf_read_sample(256,256),"bounds");
+    pf_voice_start(60,0,127);
+    pf_capture_tick(0,0,0,60,1);
+    check(abs(0[7]-32000/srate)<0.00001 && 0[5]>0,"pitch");
+    linked=1;
+    sliderchange(-1);
+    pf_ir_reset();
+    pf_ir_select(0,file_open("FOLDER/long.wav"));
+    check(pf_ir_length==32768 && pf_ir_truncated && !pf_ir_changed(0),"long");
+    ver=pf_ir_version;
+    pf_ir_reload=1;
+    pf_ir_changed(0) ? pf_ir_select(0,file_open(#berry));
+    check(pf_ir_length>0 && !pf_ir_truncated && pf_ir_version==ver+1,"reload");
+    check(abs(mem_multiply_sum(-1,pf_ir_pool(),pf_ir_length)-1)<0.00001,"energy");
+    conv.pf_impulse(3000000,1,-1,3,0,100);
+    check(conv.left>0 && conv.left<1 && conv.right==-conv.left,"wet");
+    pf_ir_select(0,file_open(#missing));
+    conv.pf_impulse(3000000,0.3,-0.2,3,0,100);
+    check(!pf_ir_length && !pf_ir_truncated && conv.left==0.3 && conv.right==-0.2,"dry");
+    pf_ir_select(2,file_open("FOLDER/silence.wav"));
+    check(!pf_ir_length,"silence");
+  );
+);
+gfx_set(1,1,1); gfx_setfont(1,"Arial",18);
+gfx_x=12; gfx_y=28;
+gfx_printf("Media QA %d/%d   Fail%s",passed,total,#errors);
+gfx_x=12; gfx_y=72;
+gfx_printf("Linked %d    Frames %d    Rate %d",linked,tape[0],tape[1]);
+gfx_x=12; gfx_y=112; gfx_drawstr(#tape_path);
+'''.replace('FOLDER',folder.as_posix())
+with probe.open('x') as out:
+    out.write(source)
+def block(name,values=None):
+    chunk='      BYPASS 0 0 0\n      <JS "petit-fours/'+name+'.jsfx" ""\n        -\n      >\n'
+    if values:
+        chunk+='      <JS_SER\n        '+base64.b64encode(pcm(values)).decode()+'\n      >\n'
+    return chunk+'      WAK 0 0\n'
+project=folder/'Media.RPP'
+project.write_text('<REAPER_PROJECT 0.1 "7.35" 0\n  <TRACK\n    MAINSEND 0 0\n    <FXCHAIN\n      SHOW 1\n      LASTSEL 0\n'+
+    block('media-check')+block('slice',[4,32000,0.5,-0.5,0.25,-0.25])+block('granita',[8,44100,1])+
+    ''.join(block(name) for name in ('ganache','assort','charlotte'))+'    >\n  >\n>\n')
+print(project)

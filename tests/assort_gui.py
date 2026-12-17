@@ -525,10 +525,11 @@ qa_frame==26 ? (
   pf_ir_changed(0) ? pf_ir_select(0,-1);
   !pf_ir_changed(0) && pf_ir_changed(1) && !pf_ir_length && !pf_ir_truncated &&
     pf_ir_version==qa_version+1 ? qa_pass+=1 : strcat(#qa_fail," irSelect");
-  qa_len=pf_ir_size(32769);
-  qa_len==32768 && pf_ir_truncated ? qa_pass+=1 : strcat(#qa_fail," trunc");
-  qa_len=pf_ir_size(32768);
-  qa_len==32768 && !pf_ir_truncated ? qa_pass+=1 : strcat(#qa_fail," exact");
+  pf_ir_reload=1;
+  pf_ir_changed(0) ? qa_pass+=1 : strcat(#qa_fail," reload");
+  pf_ir_select(0,-1);
+  !pf_ir_changed(0) && pf_ir_version==qa_version+2 && !pf_ir_length ? qa_pass+=1 : strcat(#qa_fail," missing");
+
   !strcmp(pf_mode_menu(1),"Low pass|Band pass|High pass") && pf_mode_default(13)==3 &&
     !strcmp(pf_mode_label(13,3),"1/8 dot") && !strcmp(pf_mode_label(16,1),"Expand") ?
     qa_pass+=1 : strcat(#qa_fail," mode");

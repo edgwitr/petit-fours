@@ -15,6 +15,7 @@ import voice.jsfx-inc
 import midi.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
+import media.jsfx-inc
 import capture.jsfx-inc
 in_pin:A Left
 in_pin:A Right
@@ -33,6 +34,7 @@ cap_gain=pf_gain(slider3);
 pf_capture_tick(1,slider1*0.01,slider4,slider2,cap_gain);
 
 @gfx 520 316
+strcpy(#ui_hint," ");
 ui_begin(520,316,"GRANITA","GRANULAR",0.96,0.70,0.53,0.56,0.23,0.09,5);
 ui_bank();
 <? initial(4); ?>

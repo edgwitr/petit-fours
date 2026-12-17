@@ -334,6 +334,7 @@ local(gu,flag,gm,meter,kind,seconds) (
     ui_dim(); ui_text(26,482,#stats,1,0);
   ) : kind==47 ? (
     ui_caption(26,456,"CAB    /    ROOM    /    HALL    /    FILE");
+    candy_button(302,442,104,"Reload IR",0) ? pf_ir_reload=1;
     ui_dim(); ui_text(26,482,pf_ir_length ? (pf_ir_truncated ? "File truncated to 32768 samples." : "File uses the shared Ganache IR above.") : "File needs an IR above. Empty file passes dry.",1,0);
   ) : kind==46 ? (
     ui_caption(26,456,"12 BANDS    /    MORE > KEY");

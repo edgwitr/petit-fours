@@ -14,6 +14,7 @@ import bands.jsfx-inc
 import saturation.jsfx-inc
 import space.jsfx-inc
 import fft.jsfx-inc
+import media.jsfx-inc
 import impulse.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
@@ -46,6 +47,7 @@ ui_entry("Parlour"); ui_param(1); ui_param(-4); ui_param(42); ui_end_entry();
 ui_entry("Gallery"); ui_param(2); ui_param(-7); ui_param(55); ui_end_entry();
 ui_factory(604);
 ui_space(47);
+slider1==3 && ui_button(470,56,102,24,"Reload IR",0) ? pf_ir_reload=1;
 ui_panel(14,150,576,120);
 ui_choice(1,0,1,32,178,78,"Cab");
 ui_choice(1,1,1,112,178,78,"Room");

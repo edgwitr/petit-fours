@@ -1,33 +1,72 @@
-// Mono sample at its original rate. Persistent data follows the MIDI queue.
-// Header: sample count, sample rate. Only the audio thread writes the buffer.
+// Mono tape at source rate. Embedded snapshots carry PCM, links carry a path.
+// Only the audio thread commits a staged drop to the playing buffer.
 @init
+function pf_tape_limit() (768000;);
 function pf_capture_init() (
   pf_midi_init(8,16,0);
-  tape=pf_reserve(2+768000);
+  tape=pf_reserve(2+pf_tape_limit());
   samples=tape+2;
-  recording=request=0;
+  staging=pf_reserve(2*pf_tape_limit());
+  recording=request=pending=0;
   ext_tail_size=-1;
+);
+function pf_tape_stage(path) local(n) (
+  n=drop.pf_media_read(file_open(path),staging,staging,pf_tape_limit(),0);
+  n>1 ? (
+    strcpy(#staged_path,path);
+    pending=n;
+  );
+  n>1;
+);
+function pf_tape_restore() local(n) (
+  n=recall.pf_media_read(file_open(#tape_path),samples,staging,pf_tape_limit(),0);
+  tape[0]=n>1 ? n : 0; tape[1]=recall.rate;
+  shortened=recall.truncated;
+  restore_link=0;
 );
 function pf_capture_block() (
   pf_midi_block();
+  restore_link ? pf_tape_restore();
+  pending ? (
+    memset(0,0,voices*stride);
+    memcpy(samples,staging,pending);
+    tape[0]=pending; tape[1]=drop.rate;
+    shortened=drop.truncated;
+    strcpy(#tape_path,#staged_path);
+    recording=rejected=pending=0;
+    sliderchange(-1);
+  );
   request ? (
     recording=!recording;
-    recording ? (tape[0]=0; tape[1]=srate; memset(0,0,voices*stride););
+    recording ? (
+      tape[0]=0; tape[1]=srate; memset(0,0,voices*stride);
+      linked=shortened=rejected=0; strcpy(#tape_path,"");
+    ) : sliderchange(-1);
     request=0;
   );
 );
 function pf_capture_save() local(base,n,rate) (
   base=pf_midi_end();
   file_avail(0)<0 ? (
-    n=base[0]; rate=base[1];
-    file_var(0,n); file_var(0,rate);
-    n>0 ? file_mem(0,base+2,n);
+    n=linked ? -1 : base[0]; file_var(0,n);
+    linked ? file_string(0,#tape_path) : (
+      rate=base[1]; file_var(0,rate);
+      n>0 ? file_mem(0,base+2,n);
+    );
   ) : (
-    base[0]=0;
+    memset(0,0,8*16);
+    recording=request=pending=linked=restore_link=shortened=rejected=0;
+    strcpy(#tape_path,"");
+    base[0]=base[1]=0;
     file_avail(0)>0 ? (
-      file_var(0,n); file_var(0,rate);
-      n>0 && n<=768000 && n==floor(n) && rate>=8000 && rate<=768000 ? (
-        file_mem(0,base+2,n)==n ? (base[0]=n; base[1]=rate;);
+      file_var(0,n);
+      n==-1 ? (
+        file_string(0,#tape_path);
+        linked=restore_link=strlen(#tape_path)>0;
+      ) : n>1 && n<=pf_tape_limit() && n==floor(n) ? (
+        file_var(0,rate);
+        rate>=8000 && rate<=768000 && file_mem(0,base+2,n)==n ?
+          (base[0]=n; base[1]=rate;);
       );
     );
   );
@@ -47,7 +86,7 @@ local(p,v,ratio,n,sum,span,start,phase,second) (
   recording ? (
     samples[tape[0]]=max(-1,min(1,(spl0+spl1)*0.5));
     tape[0]+=1;
-    tape[0]>=min(768000,4*srate) ? recording=0;
+    tape[0]>=min(pf_tape_limit(),4*srate) ? (recording=0; sliderchange(-1););
   ) : (
     n=tape[0]; sum=p=0;
     n>1 ? loop(voices,
@@ -77,22 +116,43 @@ local(p,v,ratio,n,sum,span,start,phase,second) (
     spl0=spl1=max(-0.9,min(0.9,sum*level));
   );
 );
-function ui_capture() local(n,j,x,y,prev,hot) (
+function ui_capture() local(n,j,x,y,prev,ready) (
   ui_panel(14,178,492,100);
-  hot=ui_hit(24,189,111,37);
-  hot && ui_click ? (request=1; sliderchange(-1););
-  recording ? ui_orange() : ui_color();
-  ui_text(80,208,recording ? "Stop" : "Capture",1,1);
+  ready=!pending && !request && !restore_link;
+  ready && gfx_getdropfile(0,#drop_path) ? (
+    !recording ? rejected=!pf_tape_stage(#drop_path);
+    gfx_getdropfile(-1);
+  );
   n=tape[0];
-  n>0 ? (
-    sprintf(#duration,"%.2f s",n/max(1,tape[1]));
-    ui_text(80,245,#duration,3,1);
-    j=0; prev=228;
+  ui_button(24,188,108,29,recording ? "Stop" : "Capture",recording) && ready && !pending ? request=1;
+  n>1 ? (
+    ui_color(); j=0; prev=228;
     loop(348,
-      y=228-40*samples[floor(n*j/348)];
+      y=228-40*max(-1,min(1,samples[floor(n*j/348)]));
       ui_line(145+j,prev,146+j,y); prev=y; j+=1;
     );
     x=146+slider1*3.46;
     ui_ink(); ui_line(x,188,x,268);
-  ) : (ui_dim(); ui_text(320,228,"Capture audio from the previous FX",1,1););
+  ) : (
+    linked ? ui_warning() : ui_dim();
+    ui_text(320,228,linked ? "Missing file   /   Drop a replacement" : "Drop audio here or capture the previous FX",1,1);
+  );
+  sprintf(#duration,"%.2f s%s",n/max(1,tape[1]),shortened ? "  (trim)" : "");
+  ui_dim(); ui_text(78,244,#duration,3,1);
+  !recording && strlen(#tape_path) ? (
+    ui_button(14,285,96,24,linked ? "Linked" : "Embedded",linked) && ready && n>1 && !pending ?
+      (linked=!linked; ui_changed(););
+    ui_button(116,285,70,24,"Reload",0) && ready && !pending ?
+      rejected=!pf_tape_stage(#tape_path);
+    j=strlen(#tape_path);
+    while(j>0 && str_getchar(#tape_path,j-1)!=47 && str_getchar(#tape_path,j-1)!=92) (j-=1;);
+    strcpy_substr(#clip_label,#tape_path,j);
+    rejected ? ui_warning() : ui_dim();
+    gfx_setfont(3); gfx_x=196*ui_s; gfx_y=285*ui_s;
+    gfx_drawstr(rejected ? "Load failed" : #clip_label,4,430*ui_s,309*ui_s);
+  ) : (
+    rejected ? ui_warning() : ui_dim();
+    ui_text(14,300,rejected ? "Load failed. Drop a mono or stereo audio file." :
+      recording ? "Recording input" : "Audio saved in project   /   Drop to replace",1,0);
+  );
 );
