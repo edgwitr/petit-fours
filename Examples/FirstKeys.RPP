@@ -1,0 +1,55 @@
+<REAPER_PROJECT 0.1 "7.35" 0
+  TEMPO 100 4 4
+  <TRACK
+    NAME "First Keys - Sugar and Salt"
+    VOLPAN 0.85 0 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 1
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS "petit-fours/patisserie.jsfx" ""
+        -18 0 0
+      >
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 0
+      LENGTH 9.6
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 39 5c
+        E 480 80 39 00
+        E 240 90 3c 46
+        E 240 80 3c 00
+        E 480 90 40 56
+        E 720 80 40 00
+        E 240 90 43 50
+        E 960 80 43 00
+        E 480 90 41 56
+        E 1440 80 41 00
+        E 480 90 40 4c
+        E 480 80 40 00
+        E 240 90 3c 48
+        E 720 80 3c 00
+        E 480 90 39 3c
+        E 480 80 39 00
+        E 240 90 3c 46
+        E 240 80 3c 00
+        E 480 90 40 5a
+        E 720 80 40 00
+        E 240 90 45 62
+        E 960 80 45 00
+        E 480 90 43 50
+        E 720 80 43 00
+        E 240 90 40 4a
+        E 480 80 40 00
+        E 480 90 39 56
+        E 1440 80 39 00
+        E 480 b0 7b 00
+      >
+    >
+  >
+>

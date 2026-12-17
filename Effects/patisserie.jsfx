@@ -121,7 +121,7 @@ load_error ? strcpy(#ui_hint,"Invalid or unsupported patch. Check the original b
 strcpy(#ui_hint,!patch_ok ? "Invalid patch. Check connections." :
   slider3 && !model[2] ? "Add Sugar, connect it to Bowl, then press Run." :
   slider3 ? "Auto uses one voice. Play the project or use Run. MIDI outputs are idle." :
-  !model[2] ? "Add Sugar, connect it to Bowl, then tap Test A3." :
+  can_start_keys() ? "Select Bowl, add Sugar and Salt, then tap Test A3." :
   !model[1] ? "Select Plate and choose an audio input." :
   "Select a source in I/O or use Route to... for multiple destinations.");
 ui_edit_begin();

@@ -14,7 +14,7 @@ if '--clean' in sys.argv:
         probe.unlink()
     sys.exit()
 
-from patisserie import records, patch, key_rows, links, path
+from patisserie import GATE, records, patch, key_rows, links, path
 
 def chunks(project):
     return [base64.b64decode(s) for s in re.findall(r'<JS_SER\s+([^>]+)>',project)]
@@ -33,6 +33,14 @@ small=records(key_rows,links=links,tables={1:4},ids=[7,2,11,1])
 large=records([key_rows[0]]*13)
 full=records([[11,0,0,0,75,1,2,0,0,0,0,0]]*64,[[1,-1]*8]*64)
 cases.extend([empty,small,sparse,large,full])
+# Direct MIDI starter, then a manually disconnected or re-routed Gate.
+sugar=[1,0,0,0,75,0,0,0,5,1,0.5,0]
+salt=[3,1,GATE,1,100,0,0,0,0,0,0,0]
+cases.extend([records([sugar,salt]), records([sugar,[3,1,0,*salt[3:]]])])
+for gate in (0,4):
+    yeast=[2,gate,0,0,75,4,120,100,500,0,0,0]
+    wafer=[11,0,0,0,75,1,2,0,0,0,0,0]
+    cases.append(records([sugar,[3,1,3,*salt[3:]],yeast,wafer],[[1,-1]],ids=[1,3,2,4]))
 # Invalid IDs, broken final record, unknown version and invalid outlet.
 broken=[small[:2]+[2]+small[3:],small[:-2],[99]+small[1:],small[:7]+[9]+small[8:]]
 expected=[]

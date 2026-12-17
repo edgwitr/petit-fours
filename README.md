@@ -30,7 +30,10 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全8
 
 ## Patisserie
 
-新規挿入時は Bowl と Plate が直結している。中央の **+ Sugar / OSC** を押し、右の Bowl で **Connect**、下の **Test A3** で最初の音を鳴らそう。Tune が 0 st なら 220 Hz。MIDI では 8 音まで弾ける。
+[FirstKeys.RPP](Examples/FirstKeys.RPP) は、空の Init と 4 小節の MIDI から始まる。最初は Bowl と Plate だけがつながっていて無音。MIDI モードの Bowl で作り方を選ぼう。
+
+- **+ Sugar and Salt** は 2 枠。Sugar → Salt → Bowl と MIDI Gate → Salt Control がつながる。再生または **Test A3** で試奏し、Salt の Control を Off にすると音が止まる。
+- **+ Sugar only** は 1 枠。出力は未接続なので、右の Bowl で **Connect** を押して直結する。Tune が 0 st なら **Test A3** は 220 Hz。
 
 - **Objects** の + Add で Sugar（発振器）、Yeast（ADSR）、Salt（VCA）、Flour（ノイズ）、Cinnamon（ウェーブテーブル）、Sift（フィルター）、Ratio（変調演算）、Wafer（ステップ）、Icing（描画 LFO）、Fold（クロスフェード）、Pearl（音階クオンタイザー）、Whisk（クロック）、Cutter（比較器）、Sprinkle（サンプル＆ホールド）、Slice（サンプラー）を合計 12 個まで自由に組み合わせる。7 個目から下のボタンでページを切り替える。文字 A〜L は部品の ID。Up / Down で並べ替えても音と配線は変わらない。
 - **Parameters** は選択した部品の設定。ノブは Shift で微調整、ダブルクリックまたは右クリックで初期値に戻す。

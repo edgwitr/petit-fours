@@ -9,6 +9,8 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 [ロードマップ](ROADMAP.md) の初期配線と操作統一に向けて、現行版の挙動を記録する。変更後も同じ手順を使い、意図した差と既存曲への影響を確認する。
 
 - [x] 2026-12-18 REAPER 7.35、48 kHz。通常版 339/339、64 枠検証版 114/114。模擬入力と出力値で [Sugar 直結と Yeast → Salt](Design/Patisserie.md) を比較。離鍵 30 ms 後の無音と余韻、未配線の Velocity による音量変化、Gate を外して並べ替えた後の MIDI / Auto での無音を確認。
+- [x] 2026-12-18 REAPER 7.35、通常版 349/349、64 枠検証版 117/117。模擬操作で 2 枠追加の Undo 通知が 1 回、Salt の Control 切断後に並べ替えても無音。Bowl で同じ Sugar の直結と Salt 経由を合流させ、離鍵 30 ms 後から 256 サンプルは Salt 側だけが出力されることを確認。保存・再読込後の再保存も 38/38。
+- [ ] [FirstKeys](Examples/FirstKeys.RPP) で + Sugar and Salt を選び、再生。Undo 1 回で空に戻り、Redo で配線が戻る。
 - [ ] 同じ 2 経路を同一の打鍵強度で聴き比べる。Yeast の Gate を外した状態と Wafer に差し替えた状態で、保存・再読込と Undo 後の入力表示と音を確認する。
 - [ ] Charlotte で同じグループに Sift を 2 台置き、各 Cutoff に Macro 1 を逆方向の深さで割り当てる。移動後も接続が同じ部品を追うか、削除からの Undo と新規追加でどの接続が戻るかを比較する。元の曲のコピーで Cutoff のオートメーションも確認する。
 
@@ -195,7 +197,7 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 
 REAPER 上の模擬操作は 246/246。新旧デモの一時コピーは再生と再保存後のパッチ一致を確認済み。
 
-- [ ] 新規挿入で + Sugar / OSC → Bowl の Connect → Test A3。Tune のドラッグとダブルクリックを試す。
+- [ ] 新規挿入で + Sugar only → Bowl の Connect → Test A3。Tune のドラッグとダブルクリックを試す。
 - [ ] + Add で Yeast と Salt を追加。Salt の Audio に Sugar、Control に Yeast を選ぶ。Sugar から Bowl への直結を切り、Salt を Bowl へ送る。Release の違いを聴く。
 - [ ] [SugarPulse.RPP](Examples/SugarPulse.RPP) の Cutter B で Threshold を 0%、30%、70% と変え、シンセだけが間引かれるのを聴く。Sprinkle E を Hold から Random に切り替え、発音位置が変わらないことを確認する。
 - [ ] [PearlDrift.RPP](Examples/PearlDrift.RPP) で Wafer B を描き替え、Pearl A の Major と Min pent を聴き比べる。Sugar E の Tune を −12 から 0 に戻すと Cinnamon D と同じ音程になる。

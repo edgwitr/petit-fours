@@ -208,7 +208,15 @@ function mixer_view(selected_id,selected_row) local(n,i,id,r,x,y,first,j,rows) (
     );
     i+=1;
   );
-  !n ? (
+  !n && can_start_keys() ? (
+    ui_caption(275,165,"PLAY FROM MIDI");
+    ui_ink(); ui_text(275,193,"Sugar  >  Salt  >  Bowl  >  Plate",3,0);
+    ui_dim(); ui_text(275,218,"MIDI Gate  >  Salt Control",1,0);
+    ui_button(275,246,368,42,"+ Sugar and Salt    /    2 slots",1) ? start_keys();
+    ui_caption(275,344,"WIRE BY HAND");
+    ui_dim(); ui_text(275,370,"Add an oscillator with no output connected.",1,0);
+    ui_button(275,394,368,38,"+ Sugar only    /    1 slot",0) ? object_add(1);
+  ) : !n ? (
     ui_dim(); ui_text(460,220, pastry_count(model)<pastry_capacity() ? "Start with an oscillator" : "Remove an object to make room for Sugar",1,1);
     pastry_count(model)<pastry_capacity() ? ui_button(345,252,230,38,"+ Sugar / OSC",1) ? object_add(1);
   );

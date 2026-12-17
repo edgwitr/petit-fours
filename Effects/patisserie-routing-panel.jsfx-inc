@@ -32,6 +32,20 @@ function object_add(k) local(id) (
   id ? (selected=id; page=ui_page_for(pastry_count(model)-1,object_rows()););
   adding=ui_click=0;
 );
+// Only offer the two-object shortcut on a fresh MIDI path to Plate.
+// Both wires are ordinary patch records. No runtime fallback on disconnect.
+function can_start_keys() (
+  !slider3 && !model[2] && model[1]==pastry_bowl() && pastry_capacity()>=2;
+);
+function start_keys() local(osc,amp) (
+  can_start_keys() ? (
+    osc=pastry_add(1); amp=pastry_add(3);
+    pastry_wire(model,amp,1,osc);
+    pastry_wire(model,amp,2,midi_gate);
+    pastry_wire(model,pastry_bowl(),amp,amp);
+    selected=amp; page=mix_page=adding=ui_click=0;
+  );
+);
 function object_list() local(n,i,id,pos,j,h,rows,p) (
   rows=object_rows();
   n=pastry_count(model);

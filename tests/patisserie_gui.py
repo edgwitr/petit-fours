@@ -133,8 +133,22 @@ qa_frame==1 ? (
   pf_midi_event(128,69,0); render(ceil(srate*0.03));
   check(!signals[midi_gate] && !direct_gate[4] && 0[0]==4 &&
     signals[3]>0.5 && render(ceil(srate*0.01))>0.01,"bowlRelease");
+  // Split the same oscillator before key-up. The direct branch must
+  // disappear without cutting the filtered envelope branch at the join.
   pf_midi_event(176,120,0);
-  check(pastry_try(3,1,0,1),"unplugGate");
+  check(pastry_try(pastry_bowl(),1,1,1),"splitBowl");
+  pastry_plan(0); pf_midi_event(144,69,127); render(ceil(srate*0.06));
+  check(abs(audio[pastry_bowl()]-audio[1]-audio[4])<0.00001,"bothHeld");
+  pf_midi_event(128,69,0); render(ceil(srate*0.03));
+  qa_err=qa_raw=qa_tail=0;
+  loop(256,
+    render(1);
+    qa_raw+=abs(audio[1]); qa_tail+=abs(audio[4]);
+    qa_err+=abs(audio[pastry_bowl()]-audio[4]);
+  );
+  check(qa_raw>1 && qa_tail>1 && qa_err<0.00001,"splitBowlRelease");
+  pf_midi_event(176,120,0);
+  check(pastry_try(pastry_bowl(),1,0,1) && pastry_try(3,1,0,1),"unplugGate");
   pastry_move(2,-1); pastry_plan(0);
   pf_midi_event(144,69,127);
   check(model[3]==3 && !qa_env[1] && !render(ceil(srate*0.03)) &&
@@ -182,7 +196,14 @@ steps=[
     (490,25,1,'check(!pastry_count(model),"emptyAgain");',1),
     (175,83,1,''),
     (175,83,1,'check(!adding,"cancel");'),
-    (430,270,1,'a=pastry_row(model,1); check(a[0]==1 && !render(256),"sugar");'),
+    (430,270,1,'check(qa_undo==1 && selected==2 && pastry_count(model)==2 && pastry_input(model,2,1)==1 && pastry_input(model,2,2)==midi_gate && !pastry_row(model,1)[3] && pastry_row(model,2)[3] && render(4096)>0.05,"startKeys");'),
+    (855,211,1,'check(!pastry_input(model,2,2) && !render(256),"saltOff");',1),
+    (55,450,1,'check(model[2]==2 && !pastry_input(model,2,2) && !render(256),"saltOffMove");'),
+    (120,350,1,'check(!can_start_keys(),"protectPatch");'),
+    (490,25,1,'check(can_start_keys(),"backToInit");',1),
+    (730,25,1,'check(!can_start_keys(),"noAutoKeys");'),
+    (655,25,1,'check(can_start_keys(),"midiKeys"); pf_midi_event(144,69,127);'),
+    (430,410,1,'a=pastry_row(model,1); check(a[0]==1 && pastry_count(model)==1 && !render(256),"sugar");'),
     (505,310,1,'check(a[5]==2,"wave");'),
     (860,330,1,'check(a[3] && render(4096)>0.05,"sound");'),
     (0,0,0,'a[6]=12;'),
