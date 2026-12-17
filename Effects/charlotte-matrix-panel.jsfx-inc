@@ -102,7 +102,7 @@ local(hot,slot,linked,n,actual,amt,source,a,b) (
     amt=slot[0]*0.01;
     amt!=0 ? (
       linked=1;
-      arc.pf_mod_span(amt,source<=2 || source==7 || source==8 || (source>16 && rates[source-17]>0));
+      arc.pf_mod_span(amt,source<=2 || source==7 || source==8 || (source>16 && pf_rack_bipolar(rates,mods,source-17)));
       ui_page && ui_page!=4 && ui_selected==source-1 ? (
         ui_orange(); gfx_circle(x*ui_s,y*ui_s,34*ui_s,0,1);
       );

@@ -40,7 +40,7 @@ function charlotte_range(v,x,y,value,lo,hi,span,lg) local(n,d,a,b,live_pos,bipol
   v[0] ? (
     n=lg ? log(value/lo)/log(hi/lo) : (value-lo)/(hi-lo);
     d=lg ? span/log(hi/lo)*log(2) : span/(hi-lo);
-    bipolar=v[0]>=23 ? rates[v[0]-23]>0 : (v[0]>=9 && v[0]<=16) || v[0]>=21;
+    bipolar=v[0]>=23 ? pf_rack_bipolar(rates,mods,v[0]-23) : (v[0]>=9 && v[0]<=16) || v[0]>=21;
     a=n+(bipolar ? -abs(v[1]) : min(0,v[1]))*d;
     b=n+(bipolar ? abs(v[1]) : max(0,v[1]))*d;
     live_pos=n+d*pf_stack_amount(v,lane_live+1);

@@ -348,6 +348,24 @@ click(720,642,'ui_arm')
 click(399,382,'!ui_page && slider28==9 && slider29==9 && slider30==-25')
 click(1240,616,'ui_page==4')
 
+# Changing wave must retain the drawing, route and phase offset.
+click(1100,616,'ui_page==3 && ui_selected==16')
+click(90,655,'rates[0]==1')
+click(565,575,'mods[1]==18',dy=-18)
+click(234,655,'rates[1]==1')
+click(276,606,'!rates[1] && mods[1]==18',menu=1)
+click(1100,616,'ui_selected==16')
+click(565,575,'mods[1]==90',dy=-72)
+click(680,575,'mods[2]==1')
+click(810,575,'mods[2]==3 && !pf_rack_bipolar(rates,mods,0)')
+click(90,659,'mods[0]==3 && mods[3]==64 && mods[20]==1 && abs(mods[12]-sqrt(0.5))<0.00001',menu=6)
+click(463,496,'mods[4]==-0.5')
+click(90,659,'!mods[0] && shapes[2]==1',menu=2)
+click(90,659,'mods[0]==3 && mods[4]==-0.5 && mods[2]==3',menu=6)
+click(448,575,'ui_arm')
+click(532,131,'lane[196]==23 && !ui_arm')
+click(130,681,'synced[0]==1')
+
 src = native_source.host_sections(fx/'charlotte.jsfx').replace('desc:Petit Fours - Charlotte','desc:Charlotte GUI check')
 src = src.replace('import sample-bank-panel.jsfx-inc','').replace('@init',(fx/'sample-bank-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import assort-panel.jsfx-inc','').replace('@init',(fx/'assort-panel.jsfx-inc').read_text()+'\n',1)
@@ -408,6 +426,25 @@ qa_frame==6 ? (
   pf_rack_tick(1,1151720,1151730,1151740,1151750,1151760,1151000,1151770);
   qa_r=1151760[1];
   pf_rack_tick(1,1151720,1151730,1151740,1151750,1151760,1151000,1151770);
+  memset(1220000,0,800);
+  qa_mod=1220000; qa_rate=1220410; qa_sync=1220420;
+  qa_note=1220430; qa_states=1220450; qa_shapes=1220560; qa_o=1220570; qa_p=1220580;
+  qa_rate[0]=qa_rate[1]=1; qa_sync[0]=1; qa_mod[1]=90; qa_mod[2]=3;
+  qa_n=pf_rack_notes(qa_rate,qa_sync,qa_mod,120,qa_note,qa_states);
+  qa_free=pf_rack_prepare(qa_rate,qa_sync,1220590,1220600,1220610,120,qa_mod);
+  qa_n==1 && qa_free==1 && 1220600[0]==1 && qa_note[1]==2/srate && 1220610[0]==1/srate ?
+    qa_pass+=1 : strcat(#qa_fail," clocks");
+  qa_note[1]=0.25;
+  pf_rack_note_tick(1,qa_note,qa_states,0,1,qa_mod,qa_shapes,qa_o,qa_p);
+  qa_o[0]==1 && qa_p[0]==0.25 ? qa_pass+=1 : strcat(#qa_fail," offset");
+  pf_rack_note_tick(1,qa_note,qa_states,0,1,qa_mod,qa_shapes,qa_o,qa_p);
+  qa_first=qa_o[0];
+  pf_rack_note_tick(1,qa_note,qa_states,1,2,qa_mod,qa_shapes,qa_o,qa_p);
+  qa_first==0.5 && qa_o[0]==1 ? qa_pass+=1 : strcat(#qa_fail," chord");
+  pf_rack_note_tick(1,qa_note,qa_states,0,1,qa_mod,qa_shapes,qa_o,qa_p);
+  qa_first=qa_o[0];
+  pf_rack_note_tick(1,qa_note,qa_states,0,3,qa_mod,qa_shapes,qa_o,qa_p);
+  !qa_first && qa_o[0]==1 ? qa_pass+=1 : strcat(#qa_fail," restart");
   qa_r!=0 && qa_r==1151760[1] && !1151770[1] ? qa_pass+=1 : strcat(#qa_fail," random");
 );
 """)
@@ -611,7 +648,7 @@ src += '\n'+'\n'.join(end)+'''
 ui_ink();
 sprintf(#qa_msg,"QA %d/%d   Fail%s   Mouse %d,%d  presses %d at %d,%d",qa_pass,TOTAL,#qa_fail,mouse_x,mouse_y,qa_seen,qa_lastx,qa_lasty);
 ui_text(435,813,#qa_msg,3,1);
-'''.replace('TOTAL',str(len(end)+45))
+'''.replace('TOTAL',str(len(end)+49))
 with fixture.open('x') as f:
     f.write(src)
 project = (root/'Examples/CharlotteRack.RPP').read_text().replace('MAINSEND 1','MAINSEND 0')

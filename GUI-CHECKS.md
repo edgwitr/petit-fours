@@ -2,6 +2,11 @@
 
 手元のマウス、ディスプレイ、耳で確認したらチェックを入れる。デモを保存するときは別名で。
 
+## Charlotte と Icing ｜ LFO
+
+- [x] 2026-12-18 REAPER 7.35 で単体 Icing 18/18、Charlotte 383/383。模擬操作、打鍵ごとの位相、発音枠の再利用、描画の保持、隣の枠の削除を確認。通常版で Charlotte Sorbet を開き、再保存後の設定を照合。
+- [ ] Charlotte Sorbet で Note / Free を聴き比べる。実マウスで Phase の微調整、Draw の編集と Undo を試す。単体 Icing の MIDI 通過と Note のタイミングを異なるバッファサイズで確認。
+
 ## Charlotte ｜ 変調元の一覧と割り当て
 
 - [x] 2026-12-18 REAPER 7.35 で模擬入力と計算 363/363、グループ発音 9/9。通常版で再保存し、Cinnamon の Position に Mod ADSR +25%、Global LFO A、グループ B の Attack 188 ms を確認。

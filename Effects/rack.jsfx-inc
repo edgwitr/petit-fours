@@ -2,15 +2,47 @@
 // Persistent arrays: rates, sync (quarters per cycle), shapes. Scratch:
 // phases[6], active[6], steps[6]. No DSP state in the patch payload.
 @init
-// Import pattern.jsfx-inc and trigger.jsfx-inc before rack.
+// LFO (0) and Draw (3) share a record. q[1] is offset in degrees,
+// q[2] holds Note (1) and Uni (2), q[3]==64 marks a retained drawing.
+function pf_rack_curve(q) (q[0]==0 || q[0]==3;);
+function pf_rack_bipolar(rates,mods,i) local(q) (
+  q=mods+i*68;
+  rates[i]>0 && !(pf_rack_curve(q) && (q[2]&2));
+);
+function pf_rack_read(q,shape,p) (
+  pf_curve_read(q,q[0]==3 ? 5 : shape,p,q[2]&2);
+);
+// Compile Note clocks separately. Each slot owns eight pairs of stamp/phase.
+function pf_rack_notes(rates,sync,mods,bpm,plan,states) local(i,n,q) (
+  i=n=0;
+  loop(6,
+    q=mods+68*i;
+    rates[i]>0 && pf_rack_curve(q) && (q[2]&1) ? (
+      plan[0]=i; plan[1]=pf_curve_step(rates[i],sync[i],bpm);
+      plan+=2; n+=1;
+    ) : memset(states+16*i,0,16);
+    i+=1;
+  );
+  n;
+);
+function pf_rack_note_tick(n,plan,states,voice,stamp,mods,shapes,outputs,phases)
+local(i,q,p) (
+  loop(n,
+    i=plan[0]; q=mods+68*i;
+    p=pf_curve_note(states+16*i+2*voice,stamp,plan[1]);
+    phases[i]=pf_curve_phase(p,q[1]);
+    outputs[i]=pf_rack_read(q,shapes[i],phases[i]);
+    plan+=2;
+  );
+);
 function pf_rack_prepare(rates,sync,phases,active,steps,bpm,mods)
 local(i,n,r,q) (
   i=n=0;
   loop(6,
     r=rates[i]; q=mods+68*i;
-    r>0 && q[0]<4 ? (
+    r>0 && q[0]<4 && !(pf_rack_curve(q) && (q[2]&1)) ? (
       active[n]=i;
-      steps[n]=sync[i] ? pf_lfo_sync(bpm,max(0.125,min(16,r))) : pf_lfo_step(min(32,r));
+      steps[n]=pf_curve_step(r,sync[i],bpm);
       q[0]==2 ? steps[n]/=pf_pattern_length(q);
       n+=1;
     ) : phases[i]=0;
@@ -29,8 +61,8 @@ local(i,j,q,prev) (
       clocked[i]=phases[i]<prev || prev==0;
       clocked[6+i]=pf_sample_hold(clocked[6+i],clocked[i],0,1);
       outputs[i]=clocked[6+i];
-    ) : q[0]==2 || q[0]==3 ? outputs[i]=pf_pattern(q,phases[i])
-      : outputs[i]=pf_lfo_wave(phases[i],shapes[i]);
+    ) : q[0]==2 ? outputs[i]=pf_pattern(q,phases[i])
+      : outputs[i]=pf_rack_read(q,shapes[i],pf_curve_phase(phases[i],q[1]));
     j+=1;
   );
 );
@@ -70,8 +102,8 @@ function pf_rack_remove(i,rates,sync,shapes,grid,via,mods) local(j,q) (
   j=0;
   loop(6,
     q=mods+68*j;
-    q[1]==17+i ? q[1]=(q[0]==1 ? -1 : 0);
-    q[2]==17+i ? q[2]=0;
+    (q[0]==1 || q[0]==4 || q[0]==5) && q[1]==17+i ? q[1]=(q[0]==1 ? -1 : 0);
+    (q[0]==4 || q[0]==5) && q[2]==17+i ? q[2]=0;
     q[0]==5 && q[3]==17+i ? q[3]=0;
     q[0]==5 && q[11]==i+1 ? q[11]=q[12]=0;
     j+=1;

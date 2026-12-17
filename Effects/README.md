@@ -193,7 +193,9 @@ assort-panel.jsfx-inc の candy_editor に単体版は slider4、Charlotte は s
 位相や発音中のボイスは保存しない。デモは `python3 tests/charlotte.py --demo` で生成する。
 REAPER で別の場所に同名で保存したコピーは `python3 tests/charlotte.py --check-rack <コピーのパス>` で照合できる。
 
-クロックとパターンを全ボイスで共有する。各ボイスの ADSR を更新してから Hold と Math を
+[curve.jsfx-inc](curve.jsfx-inc) で Icing と追加 LFO の速度、位相、波形の読み出しを共有する。Charlotte の LFO / Draw は 68 セルの先頭に種類（0 / 3）、位相角、フラグ（1 は Note、2 は Uni）、描画長（未作成なら 0、作成後は 64）を置く。残りは符号付きの描画点。Free は全声共通、Note は 6 枠 × 8 声に発音番号と位相を保持する。Note の実行状態は保存しない。
+
+Step のクロックとパターンを全ボイスで共有する。各ボイスの ADSR を更新してから Hold と Math を
 C〜H の順に処理する。入力はその枠より前の ID に制限する。Hold の Noise は全ボイス共通、
 入力信号の保持はボイス別で、発音番号が変わると直ちに取り直す。
 
@@ -213,7 +215,7 @@ CharlotteOrchard は既存の 2 発振器を切った発音テスト。追加発
 リポジトリのルートで `python3 tests/charlotte_gui.py` を実行し、最後に表示された一時 RPP を
 REAPER の新しいタブで開く。REAPER の Effects/petit-fours に導入しておく。
 画面下の QA の分子と分母が一致し と Fail 欄が空であることを確認する。失敗時は番号をターミナルの一覧と照合する。
-最後に Cinnamon の Position に Mod Env、右下の GLOBAL + FX に LFO A が表示される。
+最後に Cinnamon の Position に Mod Env、Tune に Draw C、右下の GLOBAL + FX に LFO A が表示される。
 テスト用 JSFX が入力座標とボタン状態、メニューの返り値を再現する。
 OS のポインター座標や実際のポップアップは別途、通常版で確認する。
 検証タブを閉じてから `python3 tests/charlotte_gui.py --clean` でテスト用 JSFX を取り除く。

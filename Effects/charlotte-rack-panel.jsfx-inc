@@ -145,6 +145,19 @@ function charlotte_extra(i,x) local(q,pick,j,hot) (
     ui_click=0;
   );
 );
+function charlotte_curve_phase(i) local(q) (
+  q=mods+68*i;
+  !pf_rack_curve(q) ? phases[i] : q[2]&1 ?
+    (display_age ? note_phases[i] : pf_curve_phase(0,q[1])) : pf_curve_phase(phases[i],q[1]);
+);
+function charlotte_curve_options(i) local(q) (
+  q=mods+68*i;
+  ui_pair(0.94,0.89,0.83,0.245,0.195,0.205); ui_box(504,562,124,25);
+  ui_integer_drag(q+1,ui_hit(504,562,124,25),0,0,359,0);
+  sprintf(#phase_label,"Phase   %d deg",q[1]); ui_ink(); ui_text(566,575,#phase_label,3,1);
+  candy_button(634,562,105,q[2]&1 ? "Note" : "Free",q[2]&1) ? (q[2]=q[2]~1; ui_changed(););
+  candy_button(745,562,126,q[2]&2 ? "Uni   0 ... 1" : "Bi   -1 ... 1",q[2]&2) ? (q[2]=q[2]~2; ui_changed(););
+);
 function charlotte_pattern_editor(i) local(q) (
   q=mods+68*i;
   charlotte_module_name(i);
@@ -152,7 +165,7 @@ function charlotte_pattern_editor(i) local(q) (
   ui_pattern_length(q,570,317,104);
   ui_pattern_clear(q,690,317,88);
   candy_button(790,317,80,"Done",0) ? (ui_page=1; ui_selected=2; ui_arm=ui_click=paint=0;);
-  ui_pattern_editor(q,phases[i],462,360,408,184);
+  ui_pattern_editor(q,charlotte_curve_phase(i),462,360,408,184);
 );
 
 function charlotte_via(j,x,y) local(idx,k,hot,pick,i,n) (
@@ -190,23 +203,33 @@ function charlotte_via(j,x,y) local(idx,k,hot,pick,i,n) (
   k ? charlotte_source_label(k) : strcpy(#charlotte_label,"Direct");
   ui_text(x,y,#charlotte_label,3,1);
 );
-function charlotte_shape(i,x,y) local(k,hot,pick) (
-  k=shapes[i];
+function charlotte_shape(i,x,y) local(k,hot,pick,q,j) (
+  pick=0; // EEL locals persist across slots and frames.
+  q=i>=2 ? mods+68*(i-2) : 0;
   hot=ui_hit(x-44,y-10,88,20);
   i<2 ? (ui_pair(0.949,0.894,0.82,0.245,0.195,0.205); ui_box(x-44,y-10,88,20););
   hot && ui_click ? (
     gfx_x=x*ui_s; gfx_y=y*ui_s;
-    pick=gfx_showmenu("Sine|Triangle|Rise|Fall|Square");
-    pick ? (shapes[i]=pick-1; ui_changed(););
+    strcpy(#curve_menu,pf_curve_menu());
+    pick=gfx_showmenu(q ? #curve_menu : "Sine|Triangle|Rise|Fall|Square");
     ui_click=0;
+  ) : hot && ui_reset ? pick=1;
+  pick ? (
+    pick==6 ? (
+      q[3]!=64 ? (
+        j=0; loop(64,q[4+j]=pf_lfo_wave(j/64,shapes[i]); j+=1;);
+        q[3]=64;
+      );
+      q[0]=3;
+    ) : (
+      q ? q[0]=0;
+      shapes[i]=pick-1;
+    );
+    ui_changed();
   );
-  hot && ui_reset ? (shapes[i]=0; ui_changed(););
   hot ? ui_color() : ui_dim();
-  k==1 ? strcpy(#charlotte_label,"Triangle") :
-  k==2 ? strcpy(#charlotte_label,"Rise") :
-  k==3 ? strcpy(#charlotte_label,"Fall") :
-  k==4 ? strcpy(#charlotte_label,"Square") : strcpy(#charlotte_label,"Sine");
-  ui_text(x,y,#charlotte_label,3,1);
+  k=q && q[0]==3 ? 5 : shapes[i];
+  ui_text(x,y,pf_curve_label(k),3,1);
 );
 function charlotte_depth(j,x,y) local(cell,v,hot,idx) (
   cell=grid+ui_selected*10+j;
@@ -333,9 +356,10 @@ function charlotte_rack() local(i,x,hot,j,p,y,prev,r,remove,q,v) (
             prev=y; j+=1;
           );
           ui_orange();
-          v=q[0] ? pf_pattern(q,phases[i]) : pf_lfo_wave(phases[i],shapes[2+i]);
-          gfx_circle((x-60+120*phases[i])*ui_s,(634-12*v)*ui_s,3*ui_s,1,1);
-          q[0] ? ui_text(x,659,q[0]==2 ? "Per step" : "Per cycle",3,1) : charlotte_shape(i+2,x,659);
+          p=charlotte_curve_phase(i);
+          v=q[0] ? pf_pattern(q,p) : pf_lfo_wave(p,shapes[2+i]);
+          gfx_circle((x-60+120*p)*ui_s,(634-12*v)*ui_s,3*ui_s,1,1);
+          q[0]==2 ? ui_text(x,659,"Per step",3,1) : charlotte_shape(i+2,x,659);
         );
         hot=ui_hit(x-62,670,74,23);
         hot ? ui_color() : ui_ink();

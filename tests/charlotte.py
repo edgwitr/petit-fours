@@ -336,7 +336,31 @@ def duo_demo():
 
 duo=root/'Examples/CharlotteDuo.RPP'
 check_demo(duo,duo_demo())
-print('31 patches and ten Charlotte demos verified')
+def sorbet_demo():
+    # Independent note clocks sweep Cinnamon and open Sift. Integer
+    # breakpoints keep the curve reproducible after a float32 round-trip.
+    data=[0]*812
+    data[160]=46
+    data[368]=1.5
+    data[374]=1
+    data[404:408]=[3,0,3,64]
+    peaks=[16,4,-8,-14,2,-6,-12,-15,-16,-16,-15,-16,-16,-16,-15,-9,16]
+    for j in range(64):
+        k,r=divmod(j,4)
+        data[408+j]=((4-r)*peaks[k]+r*peaks[k+1])/64
+    links=[23,0.75]+[0]*158
+    state=encode_state(data,order=(6,4),rows={6:[6,8,0,57,0,0,0,1]},
+                       tail=links+[0]*408,groups=[0]*22+[10,450,65,350,0,0]*16)
+    song=expression(state,True).replace('Rack - C x E and H','Sorbet / Draw C - Note vs Free')
+    params=song.split('charlotte.jsfx" ""\n        ')[1].splitlines()[0]
+    v=params.split()
+    v[12:20]=['980','19','0','-10','4','490','70','410']
+    drums=(root/'Examples/Marbling.RPP').read_text().split('  <TRACK\n')[-1]
+    return song.replace(params,' '.join(v)).removesuffix('>\n')+'  <TRACK\n'+drums
+
+sorbet=root/'Examples/CharlotteSorbet.RPP'
+check_demo(sorbet,sorbet_demo())
+print('31 patches and eleven Charlotte demos verified')
 
 
 
@@ -385,6 +409,7 @@ if '--check-links' in sys.argv:
     assert state[2149:2171]==[0]*7+[1]+[0]*14
     assert state[2177:2183]==[188,450,65,350,0,0]
     assert state[1591:1593]==[17,0.25] and state[1133]==1
+    assert state[405:410]==[3,90,3,64,-0.5] and state[1593:1595]==[23,0.25]
     print('Group B attack, Cinnamon Mod ADSR and shared LFO retained')
 if '--check-shared' in sys.argv:
     # Save Assort QA and Charlotte GUI check together after both finish.
@@ -400,10 +425,10 @@ if '--check-shared' in sys.argv:
 if '--check-rack' in sys.argv:
     saved = Path(sys.argv[sys.argv.index('--check-rack')+1])
     original = root/'Examples'/saved.name
-    assert original in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen,ribbon,duo) and not saved.samefile(original)
+    assert original in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen,ribbon,duo,sorbet) and not saved.samefile(original)
     expected = [current_state(v) for v in read_states(original.read_text())]
     actual=list(read_states(saved.read_text()))
-    if original in (ribbon,duo):
+    if original in (ribbon,duo,sorbet):
         # REAPER adds Biscuit's initial pattern to the MIDI drum track.
         assert len(actual)==2 and len(actual.pop())==160
     assert expected and actual==expected
