@@ -124,3 +124,27 @@ rows=[
 ]
 reference=[0.1,0.95,0.55,0.15,0.9,0.4,0.92,0.18,0.85,0.52,0.14,0.88,0.32,0.82,0.25,0.95]
 autonomous('SugarPulse',rows,reference,output=10)
+
+# Praline Keys. The factory patch shares a contour between Sift and Salt.
+keys=header([
+    [8,0,0,0,75,25,0,0,5,1,0.5,50],
+    [2,14,0,0,75,4,440,25,330,0,0,0],
+    [9,1,2,0,100,0,600,15,2.5,0,0,0],
+    [3,3,2,1,100,0,0,0,0,0,0,0],
+])
+links=[0]*192
+for node,cell,macro,amount in [(1,5,1,64),(3,6,1,24),(2,6,2,20),(2,8,2,24)]:
+    offset=(node-1)*16+2*(cell-4)
+    links[offset:offset+2]=[macro,amount]
+keys+=links
+target=path.with_name('PralineKeys.RPP')
+chunk=patch(keys).replace('-16 0','-16 0 0 35 20 0 0 0 0 0 0')
+song=scores.arrange(target.stem,project[:start]+chunk+project[end:]).replace('NAME "Patisserie"','NAME "Praline Keys"')
+if '--demo' in sys.argv:
+    target.write_text(song)
+assert target.read_text()==song
+if '--check-keys' in sys.argv:
+    for saved in sys.argv[sys.argv.index('--check-keys')+1:]:
+        raw=Path(saved).read_text().split('<JS_SER')[1].split('>')[0]
+        assert list(struct.unpack('<350f',base64.b64decode(raw)))==keys
+    print('Praline Keys macro assignments and object data verified')

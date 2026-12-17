@@ -22,8 +22,10 @@ function outlet(i,label,mask) (
   stage==8 ? printf("k==%d && p==%d ? \"%s\" :\n",kind,i,label);
 );
 function dial(i,label,fmt,def,lo,hi,step,curve) (
-  stage==9 ? printf("k==%d && cell==%d ? ui_knob(-r-cell,x,y,\"%s\",\"%s\",%g,%g,%g,%g,%d) :\n",
+  stage==9 ? printf("k==%d && cell==%d ? pastry_dial(r,cell,x,y,\"%s\",\"%s\",%g,%g,%g,%g,%d) :\n",
     kind,i,label,fmt,lo,hi,step,def,curve);
+  stage==14 ? printf("k==%d && cell==%d ? \"%s\" :\n",kind,i,label);
+  stage==15 ? printf("k==%d && cell==%d ? pastry_offset(v,d,%g,%g,%g,%d) :\n",kind,i,lo,hi,step,curve);
   stage==11 ? printf("k==%d ? r[%d]=%g;\n",kind,i,def);
   stage==12 ? printf(" && (k!=%d || (r[%d]>=%g && r[%d]<=%g))\n",kind,i,lo==0.01?0.00999:lo,i,hi);
 );
@@ -60,6 +62,45 @@ function pastry_input_name(k,p) (<? emit_nodes(6); ?> "";);
 function pastry_output_mask(k,p) (<? emit_nodes(7); ?> 0;);
 function pastry_output_name(k,p) (<? emit_nodes(8); ?> "";);
 function pastry_cap(k) (pastry_output_mask(k,1););
+function pastry_dial_name(k,cell) (<? emit_nodes(14); ?> "";);
+function pastry_offset(v,d,lo,hi,tick,curve) local(value) (
+  value=curve ? v*(hi/lo)^d : v+(hi-lo)*d;
+  max(lo,min(hi,lo+tick*floor((value-lo)/tick+0.5)));
+);
+function pastry_effective(k,cell,v,d) (<? emit_nodes(15); ?> v;);
+
+// Stable IDs and parameter cells own the link even when a dial is hidden.
+function pastry_header() (158+12*(pastry_max_inputs()-2););
+function pastry_links(base,id) (base+pastry_header()+12*68+(id-1)*16;);
+function pastry_link(base,id,cell) (pastry_links(base,id)+2*(cell-4););
+function pastry_apply(base,id,row) local(v,j,m) (
+  v=pastry_links(base,id); j=4;
+  loop(8,
+    m=v[0];
+    m>=1 && m<=8 ? row[j]=pastry_effective(row[0],j,row[j],slider(3+m)*v[1]*0.0001);
+    j+=1; v+=2;
+  );
+);
+function pastry_dial(r,cell,x,y,label,fmt,lo,hi,tick,def,curve) local(v,hot,n,a) (
+  v=pastry_link(model,selected,cell);
+  hot=ui_hit(x-43,y-49,86,104);
+  hot && ui_click ? (
+    focus_id=selected; focus_cell=cell;
+    macro_arm ? (
+      v[0]=macro_arm; !v[1] ? v[1]=25;
+      macro_arm=ui_click=0; sliderchange(-1);
+    );
+  );
+  ui_knob(-r-cell,x,y,label,fmt,lo,hi,tick,def,curve);
+  macro_arm ? (ui_orange(); gfx_circle(x*ui_s,y*ui_s,31*ui_s,0,1););
+  v[0] ? (
+    sprintf(#badge,"M%d",v[0]); ui_orange(); ui_text(x+32,y-24,#badge,3,1);
+    n=shown[cell];
+    n=curve ? log(n/lo)/log(hi/lo) : (n-lo)/(hi-lo);
+    a=(0.75+1.5*n)*$pi;
+    gfx_circle((x+30*cos(a))*ui_s,(y+30*sin(a))*ui_s,3*ui_s,1,1);
+  );
+);
 function pastry_knob(k,r,cell,x,y) (<? emit_nodes(9); ?> 0;);
 function pastry_choice(k,cell,v) (<? emit_nodes(10); ?> "";);
 function pastry_defaults(k,r) (<? emit_nodes(11); ?>);

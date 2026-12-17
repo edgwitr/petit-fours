@@ -22,7 +22,7 @@ for key in ('x','y','cap'):
 src=src.replace('play_state','qa_play')
 src,tail=src.split('@block')
 block,tail=tail.split('@sample')
-panel=tail.split('@gfx 974 540')[1]
+panel=tail.split('@gfx 974 668')[1]
 block=block.replace('pf_midi_block();','')
 src,serialize=src.split('@serialize')
 src+='''
@@ -40,7 +40,7 @@ function render(n) local(v,maximum) (
 '''+ '@serialize'+serialize+'''
 @sample
 spl0=spl1=0;
-@gfx 974 540
+@gfx 974 668
 qa_frame+=1;
 // Test the port contract independently of the product adapter.
 qa_frame==1 ? (
@@ -88,7 +88,7 @@ qa_frame==1 ? (
   check(qa_ok==125,"forest");
   pastry_empty(model); selected=13;
 );
-qa_cap=qa_pick=0; qa_scale=min(gfx_w/974,gfx_h/540);
+qa_cap=qa_pick=0; qa_scale=min(gfx_w/974,gfx_h/668);
 '''
 steps=[
     (0,0,0,'pf_midi_event(144,69,127); check(!render(256) && patch_ok,"empty");'),
@@ -138,11 +138,11 @@ steps=[
     (100,122,1,'check(selected==4 && d[0]==1 && !d[1] && d[8]==5 && !states[10],"reuse");'),
     (0,0,0,'check(pastry_valid(model) && patch_ok,"valid"); pf_midi_event(176,64,127); pf_midi_event(128,69,0); check(render(2048)>0.02,"pedal");'),
     (0,0,0,'pf_midi_event(176,64,0); render(ceil(srate*0.25)); check(!render(128) && !0[0],"end");'),
-    (745,517,1,'check(render(4096)>0.03,"preview"); render(ceil(srate)); check(!preview[0],"tail");'),
+    (804,515,1,'check(render(4096)>0.03,"preview"); render(ceil(srate)); check(!preview[0],"tail");'),
     (120,387,1,'check(selected==15,"output");'),
     (855,165,1,'check(!model[1],"off");',1),
     (855,165,1,'check(model[1]==13,"reconnect");',7),
-    (930,524,1,'check(slider2,"light");'),
+    (930,652,1,'check(slider2,"light");'),
     (120,123,1,'check(selected==1,"first");'),
     (0,0,0,'pastry_empty(model); selected=13; page=0;'),
     (175,83,1,''),
@@ -247,10 +247,10 @@ steps=[
     (100,185,1,'check(selected==4 && patch_ok && pastry_valid(model),"foldFinal");'),
     (0,0,0,'pastry_empty(model); pastry_add(1); pastry_add(2); pastry_add(3); pastry_add(11); selected=2; pastry_try(3,1,1,1); pastry_try(3,2,2,1); pastry_try(13,3,3,1); pf_midi_event(144,57,127);'),
     (730,25,1,'check(auto_mode && !0[0] && !running && !render(128),"idle");'),
-    (740,515,1,'check(running && !render(4096) && !signals[14] && !signals[30] && !signals[46],"noKeys");'),
+    (804,515,1,'check(running && !render(4096) && !signals[14] && !signals[30] && !signals[46],"noKeys");'),
     (855,165,1,'check(b[1]==4 && !pastry_try(2,1,3,0) && pastry_valid(model),"gateRoute");',3),
     (0,0,0,'coeff[41]=0; check(render(ceil(srate*0.012))>0.01 && signals[2]>0.99,"attack"); coeff[41]=0.125; render(128); check(signals[2]<0.99 && signals[2]>0,"release"); coeff[41]=0.25; render(ceil(srate*0.01)); check(signals[2]>0.99,"again");'),
-    (740,515,1,'render(ceil(srate*0.03)); check(!running && !solo[0] && !render(64),"stop"); qa_play=1;'),
+    (804,515,1,'render(ceil(srate*0.03)); check(!running && !solo[0] && !render(64),"stop"); qa_play=1;'),
     (0,0,0,'coeff[41]=0; check(running && !manual_run && render(4096)>0.01,"transport"); qa_play=0;'),
     (0,0,0,'render(ceil(srate*0.03)); check(!running && !render(64),"transportStop");'),
     (655,25,1,'check(!auto_mode && !render(128),"backMidi"); pf_midi_event(144,57,127); coeff[41]=0; check(render(1024)>0.01,"keyCV"); pf_midi_event(128,57,0); render(ceil(srate*0.25)); check(!0[0] && !render(128),"keyEnd");'),
@@ -262,7 +262,7 @@ steps=[
     (410,168,1,'check(d[5]==1,"major");'),
     (100,156,1,'check(selected==2 && pastry_try(13,2,2,1),"sugarPitch");'),
     (600,168,1,'check(b[7]==3,"absolute");'),
-    (740,515,1,'check(!render(1024) && !signals[2],"noPitch");'),
+    (804,515,1,'check(!render(1024) && !signals[2],"noPitch");'),
     (855,165,1,'coeff[11]=0; check(b[1]==4 && !pastry_try(4,1,2,0) && render(512)>0.01 && coeff[48]==62 && abs(pf_cv_note(signals[4])-62)<0.0001,"pearlOut");',4),
     (100,220,1,'check(selected==4,"returnPearl");'),
     (600,168,1,'coeff[11]=0; render(1); check(d[5]==3 && coeff[48]==60,"scaleChange");'),
@@ -285,14 +285,30 @@ steps=[
     (855,165,1,'check(d[1]==1,"holdInput");',2),
     (855,211,1,'check(d[2]==3 && !pastry_try(3,2,4,0) && !pastry_try(13,4,4,0),"holdClock");',4),
     (730,25,1,''),
-    (740,515,1,'coeff[11]=coeff[21]=0; render(1); check(signals[3]==1 && signals[4]==0.6,"capture"); coeff[11]=0.125; render(1); check(signals[1]==-0.4 && signals[4]==0.6,"sustain"); coeff[21]=0.5; render(1); check(!signals[3] && signals[4]==0.6,"fall"); coeff[21]=0; render(1); check(signals[4]==-0.4,"rise");'),
+    (804,515,1,'coeff[11]=coeff[21]=0; render(1); check(signals[3]==1 && signals[4]==0.6,"capture"); coeff[11]=0.125; render(1); check(signals[1]==-0.4 && signals[4]==0.6,"sustain"); coeff[21]=0.5; render(1); check(!signals[3] && signals[4]==0.6,"fall"); coeff[21]=0; render(1); check(signals[4]==-0.4,"rise");'),
     (330,165,1,'coeff[21]=0; render(1); qa_value=signals[4]; render(128); check(!d[5] && abs(qa_value)<=1 && signals[4]==qa_value,"random");'),
     (560,165,1,'coeff[21]=0.7; render(1); check(!signals[4],"clearHeld");'),
     (100,186,1,'check(selected==3 && pastry_try(3,2,1,1),"ref");'),
     (560,165,1,'coeff[21]=0.7; coeff[11]=0; render(1); check(c[5] && signals[3] && signals[4]==0.6,"below"); c[6]=-60;'),
     (0,0,0,'coeff[21]=0.7; coeff[11]=0; render(1); check(!signals[3] && !pf_compare(0,0,0) && !pf_compare(0,0,1),"equal"); c[6]=0;'),
-    (740,515,1,'check(!running && pastry_valid(model) && patch_ok,"triggers");'),
+    (804,515,1,'check(!running && pastry_valid(model) && patch_ok,"triggers");'),
     (100,220,1,'check(selected==4 && d[2]==3,"finalHold");'),
+    (490,25,1,'check(!pastry_count(model) && !slider3 && patch_ok,"init");',1),
+    (490,25,1,'check(pastry_valid(model) && patch_ok && selected==4 && pastry_input(model,4,3)==3 && pastry_check_links(model)==2,"swirl");',3),
+    (804,515,1,'check(render(4096)>0.001,"swirlAudio");'),
+    (490,25,1,'check(pastry_valid(model) && patch_ok && selected==1 && pastry_check_links(model)==4,"keys");',2),
+    (804,515,1,'check(render(4096)>0.001 && a[5]==25 && pastry_row(snapshot,1)[5]>47 && pastry_row(snapshot,3)[6]>600,"keysAudio");'),
+    (682,515,1,'check(macro_arm==8,"arm");'),
+    (315,388,1,'qa_link=pastry_link(model,1,5); check(!macro_arm && qa_link[0]==8 && qa_link[1]==64,"assign"); slider11=100;'),
+    (0,0,0,'check(pastry_row(snapshot,1)[5]==89 && a[5]==25,"macroMax"); qa_link[1]=-60;'),
+    (0,0,0,'check(!pastry_row(snapshot,1)[5] && a[5]==25,"negativeClamp");'),
+    (108,450,1,'check(model[3]==1 && qa_link[0]==8,"macroMove");'),
+    (806,607,1,'check(!qa_link[0] && !qa_link[1],"unlink");'),
+    (59,515,1,''),
+    (315,388,1,'check(qa_link[0]==1 && qa_link[1]==25,"newDepth");'),
+    (175,450,1,'check(!qa_link[0] && pastry_add(8)==1 && !qa_link[0],"macroReuse");'),
+    (490,25,1,'check(!pastry_count(model) && !pastry_check_links(model) && !slider11,"reset");',1),
+    (490,25,1,'check(pastry_check_links(model)==4 && patch_ok,"recall"); qa_bad=pastry_link(model,1,7); qa_bad[0]=1; qa_bad[1]=50; check(pastry_check_links(model)==4 && !qa_bad[0],"ignoreChoice");',2),
 ]
 checks=[]
 for i,(x,y,cap,test,*pick) in enumerate(steps):

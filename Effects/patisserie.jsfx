@@ -6,6 +6,14 @@ tags: instrument modular synth
 control(1,"Plate (dB)",-18,-60,-9,0.1,"");
 theme(2);
 control(3,"Voice mode",0,0,1,1,"{MIDI,Auto}");
+control(4,"Macro 1",0,0,100,0.1,"");
+control(5,"Macro 2",0,0,100,0.1,"");
+control(6,"Macro 3",0,0,100,0.1,"");
+control(7,"Macro 4",0,0,100,0.1,"");
+control(8,"Macro 5",0,0,100,0.1,"");
+control(9,"Macro 6",0,0,100,0.1,"");
+control(10,"Macro 7",0,0,100,0.1,"");
+control(11,"Macro 8",0,0,100,0.1,"");
 ?>
 import math.jsfx-inc
 import trigger.jsfx-inc
@@ -38,6 +46,7 @@ ext_tail_size=-1;
 model=pf_reserve(pastry_size());
 model[0]!=1 ? pastry_empty(model);
 snapshot=pf_reserve(pastry_size());
+shown=pf_reserve(12);
 candidate=pf_reserve(pastry_header());
 graph.store=pf_reserve(pf_patch_size(15,pastry_ports()));
 trial.store=pf_reserve(pf_patch_size(15,pastry_ports()));
@@ -60,7 +69,7 @@ memset(snapshot,0,solo+stride-snapshot);
 preview[4]=0.75; preview[1]=57; midi_port=1;
 auto_mode=manual_run=running=0;
 selected=model[2] ? model[2] : 13;
-adding=page=audition=remaining=peak=0;
+macro_arm=focus_id=focus_cell=adding=page=audition=remaining=peak=0;
 slew=pf_slew(0.005); gate_slew=pf_slew(0.001);
 meter_decay=exp(-1/(0.18*srate));
 gain=pf_gain(slider1);
@@ -105,6 +114,7 @@ function pastry_plan() local(i,j,r,s,c,k,dirty,reset,row) (
       memset(c,0,10); c[9]=edits[i]; meters[i]=0;
     );
     memcpy(s,r,12); k=s[0];
+    k ? pastry_apply(model,i,s);
     pastry_tonal(k) ? (
       c[0]=(s[7]==0 || s[7]==3) ? 0 : s[7]==1 ? pf_lfo_step(s[8]) : pf_lfo_sync(tempo,s[9]);
       c[1]=pf_semitones(s[6]);
@@ -312,7 +322,7 @@ function pastry_tick() local(y,p,row,i,j,r,c) (
 );
 
 @serialize
-file_avail(0)>=0 ? (rebuild=1; selected=-1; adding=page=paint=manual_run=running=0; solo ? solo[0]=0;);
+file_avail(0)>=0 ? (rebuild=1; selected=-1; macro_arm=focus_id=focus_cell=adding=page=paint=manual_run=running=0; solo ? solo[0]=0;);
 pastry_file(pf_midi_end());
 
 @block
@@ -328,7 +338,7 @@ audition=0;
 @sample
 spl0=spl1=pastry_tick();
 
-@gfx 974 540
+@gfx 974 668
 function object_name(id,str) local(k) (
   k=pastry_kind(model,id);
   id==0 ? strcpy(str,"Off") :
@@ -479,7 +489,7 @@ function option(r,cell,value,x,y,w) local(ptr,label) (
   ui_button(x,y,w-2,30,label,ptr[0]==value) ? (ptr[0]=value; sliderchange(-1););
 );
 function fold_view(id,r) local(x) (
-  x=voice_active ? (coeff+10*id)[8] : r[4]*0.01;
+  x=voice_active ? (coeff+10*id)[8] : shown[4]*0.01;
   ui_dim(); ui_line(302,193,616,267); ui_line(302,267,616,193);
   ui_ink(); ui_text(290,193,"A",1,1); ui_text(628,193,"B",1,1);
   ui_color(); ui_box(300+314*x,183,4,94);
@@ -517,7 +527,7 @@ function pattern_view(id,r) local(q,c,ph) (
 function clock_view(id,r) local(c,ph) (
   c=coeff+10*id; ph=r[5] || voice_active ? c[8] : 0;
   option(r,5,0,274,154,186); option(r,5,1,460,154,186);
-  ui_pulse(279,224,360,68,r[7]*0.01,ph);
+  ui_pulse(279,224,360,68,shown[7]*0.01,ph);
   pastry_knob(15,r,6,366,391); pastry_knob(15,r,7,548,391);
   ui_dim(); ui_text(700,165,r[5] ? "Follow song position" : "Restart on each note",1,0);
   ui_text(700,330,"Pulse / Gate",1,0);
@@ -556,8 +566,8 @@ function sift_view(id,r) local(hz,g,d,w,i,t,x,y,u,v,prev,wet) (
   option(r,5,0,274,154,124);
   option(r,5,1,398,154,124);
   option(r,5,2,522,154,124);
-  hz=r[2] && meters[id]>0.0001 ? max(30,(coeff+10*id)[8]) : r[6];
-  g=pf_sift_g(hz); d=pf_sift_d(r[7]); wet=r[4]*0.01;
+  hz=r[2] && meters[id]>0.0001 ? max(30,(coeff+10*id)[8]) : shown[6];
+  g=pf_sift_g(hz); d=pf_sift_d(shown[7]); wet=shown[4]*0.01;
   ui_dim(); ui_line(278,230,640,230);
   ui_color(); i=0;
   loop(362,
@@ -584,7 +594,7 @@ function flour_view(id,r) local(i,t,y,prev) (
   ui_color(); i=0;
   loop(362,
     t=20*(min(20000,0.45*srate)/20)^(i/361);
-    y=280-72*pf_noise_response(r[5],r[6],t);
+    y=280-72*pf_noise_response(r[5],shown[6],t);
     i ? ui_line(277+i,prev,278+i,y);
     prev=y; i+=1;
   );
@@ -599,7 +609,7 @@ function pearl_view(id,r) local(i,note,mask,live) (
   ui_caption(278,212,"ROOT");
   i=0; loop(12,option(r,6,i,274+31*i,228,31); i+=1;);
   mask=pf_scale_mask(r[5]); live=voice_active;
-  note=live ? (coeff+10*id)[8] : pf_snap_note(r[7],r[6],mask);
+  note=live ? (coeff+10*id)[8] : pf_snap_note(shown[7],r[6],mask);
   ui_pitch_strip(275,271,31,mask,r[6],note);
   pastry_knob(14,r,7,344,383);
   pastry_knob(14,r,8,575,383);
@@ -611,7 +621,7 @@ function pearl_view(id,r) local(i,note,mask,live) (
 function osc_view(id,r) local(i,t,v,prev,wt,pos,nx,ny,absolute) (
   absolute=r[7]==3;
   wt=r[0]==8;
-  wt ? pos=r[2] && meters[id]>0.0001 ? (coeff+10*id)[8] : r[5]*0.01;
+  wt ? pos=r[2] && voice_active ? (coeff+10*id)[8] : shown[5]*0.01;
   i=0; loop(4,option(r,7,i,274+93*i,154,93); i+=1;);
   ui_dim(); ui_line(278,240,wt ? 514 : 640,240);
   ui_color(); i=0; loop(wt ? 237 : 362,
@@ -643,8 +653,8 @@ function osc_view(id,r) local(i,t,v,prev,wt,pos,nx,ny,absolute) (
   ui_dim(); ui_text(700,253,absolute ? (r[1] ? "Tune offsets absolute pitch" : "Connect Pitch to play") : r[7] && !((coeff+id*10)[3]) ? "Below 20 Hz: CV only" : wt ? "Scan sets position depth" : "Depth in semitones",1,0);
 );
 function env_view(id,r) local(x1,x2,x3,h) (
-  x1=289+66*sqrt(r[5]/2000); x2=x1+26+74*sqrt(r[6]/3000);
-  x3=620-85*sqrt(r[8]/4000); h=243-76*r[7]*0.01;
+  x1=289+66*sqrt(shown[5]/2000); x2=x1+26+74*sqrt(shown[6]/3000);
+  x3=620-85*sqrt(shown[8]/4000); h=243-76*shown[7]*0.01;
   ui_dim(); ui_line(278,243,639,243);
   ui_color(); ui_line(278,243,x1,167); ui_line(x1,167,x2,h);
   ui_line(x2,h,x3,h); ui_line(x3,h,639,243);
@@ -677,20 +687,87 @@ function mixer_view() local(n,i,id,r,x,y) (
   ui_text(700,192,"Set levels on each object.",1,0);
   meter(700,227,242,meters[13]);
 );
+// Build factory patches with the same defaults, stable IDs and ports as hand edits.
+function pastry_bind(id,cell,source,depth) local(v) (
+  v=pastry_link(model,id,cell); v[0]=source; v[1]=depth;
+);
+function pastry_factory(pick) local(i,a,b,c,d,r) (
+  pastry_empty(model);
+  page=adding=paint=manual_run=audition=macro_arm=focus_id=ui_active=0;
+  ui_write(3,0,1);
+  i=4; loop(8,ui_write(i,0,1); i+=1;);
+  pick==2 ? (
+    // Praline Keys: a single envelope controls both brightness and loudness.
+    a=pastry_add(8); b=pastry_add(2); c=pastry_add(9); d=pastry_add(3);
+    r=pastry_row(model,b); r[6]=440; r[7]=25; r[8]=330;
+    r=pastry_row(model,c); r[6]=600; r[8]=2.5;
+    pastry_wire(model,c,1,a); pastry_wire(model,c,2,b);
+    pastry_wire(model,d,1,c); pastry_wire(model,d,2,b); pastry_wire(model,13,d,d);
+    pastry_bind(a,5,1,64); pastry_bind(c,6,1,24);
+    pastry_bind(b,6,2,20); pastry_bind(b,8,2,24);
+    ui_write(4,35,1); ui_write(5,20,1);
+  ) : pick==3 ? (
+    // Marble Swirl: complementary oscillators share a moving crossfade.
+    a=pastry_add(1); b=pastry_add(8); c=pastry_add(12); d=pastry_add(13);
+    r=pastry_row(model,b); r[5]=70; r[6]=12;
+    r=pastry_row(model,c); r[5]=1; r[6]=4;
+    r=pastry_row(model,d); r[4]=10; r[5]=0;
+    pastry_wire(model,d,1,a); pastry_wire(model,d,2,b); pastry_wire(model,d,3,c);
+    pastry_wire(model,13,d,d);
+    pastry_bind(d,4,1,80); pastry_bind(d,5,2,24);
+    ui_write(4,50,1); ui_write(5,65,1);
+  );
+  selected=pick==2 ? a : pick==3 ? d : 13;
+  rebuild=1; sliderchange(-1);
+);
+function macro_panel() local(i,x,v,k) (
+  ui_panel(16,545,942,96);
+  i=1; loop(8,
+    x=59+89*(i-1);
+    sprintf(#mac,"Macro %d",i);
+    ui_knob(3+i,x,592,#mac,"%.1f %%",0,100,0.1,0,0);
+    ui_button(x-38,499,76,30,macro_arm==i ? "Cancel" : "Assign",macro_arm==i) ?
+      macro_arm=macro_arm==i ? 0 : i;
+    i+=1;
+  );
+  focus_id && focus_id<=12 ? (
+    k=pastry_kind(model,focus_id); v=pastry_link(model,focus_id,focus_cell);
+    !k || !v[0] ? focus_id=0;
+  );
+  macro_arm ? (
+    sprintf(#tip,"M%d   /   Choose a dial",macro_arm);
+    ui_caption(764,579,#tip); ui_dim(); ui_text(764,607,"Select any object first.",1,0);
+  ) : focus_id ? (
+    sprintf(#tip,"M%d   /   %c   %s",v[0],64+focus_id,pastry_dial_name(k,focus_cell));
+    ui_caption(750,568,#tip);
+    ui_button(763,592,90,30,"Unlink",0) ? (memset(v,0,2); focus_id=0; sliderchange(-1););
+    ui_knob(-v-1,907,591,"Depth","%+.0f %%",-100,100,1,25,0);
+  ) : (
+    ui_caption(762,579,"MACROS"); ui_dim();
+    ui_text(762,606,"Assign, then click a dial.",1,0);
+  );
+);
 strcpy(#ui_hint,!patch_ok ? "Invalid patch. Check connections." :
   slider3 && !model[2] ? "Add Sugar, connect it to Bowl, then press Run." :
   slider3 ? "Auto uses one voice. Play the project or use Run. MIDI outputs are idle." :
   !model[2] ? "Add Sugar, connect it to Bowl, then tap Test A3." :
   !model[1] ? "Select Plate and choose an audio input." :
   "Select a source in I/O or use Route to... for multiple destinations.");
-ui_begin(974,540,"PATISSERIE","MODULAR SYNTH",1,0.61,0.68,0.65,0.16,0.27,2);
+ui_begin(974,668,"PATISSERIE","MODULAR SYNTH",1,0.61,0.68,0.65,0.16,0.27,2);
 ui_panel(16,58,222,430); ui_panel(250,58,418,430); ui_panel(680,58,278,430);
 ui_choice(3,0,0,620,11,80,"MIDI"); ui_choice(3,1,0,700,11,80,"Auto");
+ui_button(454,11,142,30,"FACTORY",0) ? (
+  gfx_x=454*ui_s; gfx_y=41*ui_s;
+  bank_pick=gfx_showmenu("Init|Praline Keys|Marble Swirl");
+  bank_pick ? pastry_factory(bank_pick);
+  ui_click=0;
+);
 object_list();
 ui_caption(274,83,"PARAMETERS"); ui_ink(); ui_text(274,121,object_label(selected,#title),2,0);
 ui_caption(700,83,"I/O"); ui_caption(700,122,"INPUTS"); ui_caption(700,286,"OUTPUTS");
 view_kind=pastry_kind(model,selected);
 view_row=pastry_row(model,selected);
+selected<=12 ? (memcpy(shown,view_row,12); pastry_apply(model,selected,shown););
 selected==14 ? keyboard_view() :
 view_kind==15 ? clock_view(selected,view_row) :
 (view_kind==16 || view_kind==17) ? trigger_view(selected,view_row) :
@@ -716,7 +793,8 @@ port_index=1; loop(pastry_inputs(view_kind),
 );
 selected!=15 ? outputs(selected);
 slider3 ? (
-  play_state&1 ? (ui_color(); ui_text(749,517,"PLAYING",3,1);) :
-  ui_button(690,501,118,32,manual_run ? "Stop" : "Run",manual_run) ? manual_run=!manual_run;
-) : ui_button(690,501,118,32,"Test A3",remaining>0) ? audition=1;
-meter(819,515,54,1+pf_db(peak)/60);
+  play_state&1 ? (ui_color(); ui_text(808,514,"PLAYING",3,1);) :
+  ui_button(752,499,112,30,manual_run ? "Stop" : "Run",manual_run) ? manual_run=!manual_run;
+) : ui_button(752,499,112,30,"Test A3",remaining>0) ? audition=1;
+meter(879,512,68,1+pf_db(peak)/60);
+macro_panel();

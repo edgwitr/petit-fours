@@ -2,6 +2,11 @@
 
 手元のマウス、ディスプレイ、耳で確認したらチェックを入れる。デモを保存するときは別名で。
 
+## Patisserie ｜ マクロと FACTORY
+
+- [x] REAPER 7.35 の模擬操作と DSP 検査 262/262。両音色の発音、負の深さ、移動と削除、空の Init、テーマ変更を確認。通常版で再保存した [PralineKeys.RPP](Examples/PralineKeys.RPP) の 350 セルも一致。
+- [ ] 実マウスで Macro 3 の Assign → Cinnamon の Level を押し、Depth を負にして音量を確認。Unlink と REAPER のオートメーションも試す。通常版への自動クリックでは Assign の反応を確認できなかった。
+
 ## Charlotte ｜ GLOBAL
 
 - [x] REAPER 7.35 で Charlotte 218/218、Assort 236/236、負荷試験 600/600、単体との比較 50/50。途中の枠を削除した後の選択と、プリセット交換後のリンク解除を含む。

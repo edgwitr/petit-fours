@@ -39,6 +39,20 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全7
 - **Bowl** で各部品の送信を切り替える。部品側の Connect / Disconnect も同じ操作。Plate の Audio には Bowl、Sugar、Flour、Cinnamon、Salt、Sift、Fold のいずれかを選べる。Remove で部品を削除すると、その部品に関わる接続だけが消える。
 - **MIDI / Keyboard** は 12 枠の外にある。Gate、Pitch、Velocity を選んで **Route to...** から配線する。Pitch は鍵盤の位置、Velocity は打鍵の強さを各音ごとに 0〜1 で送る。発振器の Note モードは配線なしでも鍵盤の音程を追う。
 
+### マクロで演奏する
+
+[PralineKeys.RPP](Examples/PralineKeys.RPP) を開いて **Macro 1** を上げると、Cinnamon の Position と Sift の Cutoff が一緒に動く。**Macro 2** は Yeast の Decay と Release を延ばす。Biscuit のリズムに合わせて音の長さを変えてみよう。
+
+1. 下段のマクロの **Assign** を押し、部品のノブをクリックする。別の部品を選んでからでもよい。Cancel で中止できる。
+2. 右下の **Depth** で変化量を設定する。初期値は +25%。負の値ならマクロを上げるほど対象の値は下がる。ノブの数字は基準値、橙の点はマクロを反映した位置。
+3. 割り当て済みのノブをクリックすると Depth を再編集できる。**Unlink** でそのノブだけ解除する。1 つのマクロで複数のノブを動かせる。各ノブのマクロは 1 個まで。モード選択と配線は対象外。
+
+**FACTORY** を選ぶと現在の配線とマクロを置き換え、MIDI モードに戻る。Plate の音量とテーマは維持する。
+
+- **Init** は空のパネル。
+- **Praline Keys** は Yeast の出力を Salt と Sift で共有する鍵盤音。
+- **Marble Swirl** は Sugar と Cinnamon を Fold で混ぜる。Macro 1 で混合比、Macro 2 で Icing による揺れの深さを調整する。
+
 ### 鍵盤なしで演奏する
 
 [Clockwork.RPP](Examples/Clockwork.RPP) を再生すると、Wafer A がリズム、Wafer B が音程を決める。Patisserie のトラックには MIDI アイテムがない。Biscuit だけがドラム用の MIDI を読む。
@@ -84,7 +98,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全7
 - Wafer の段数は 1〜16、Icing は 64 点。グラフをドラッグして描き、右クリックで 1 点、Clear で全体を中央の 0 に戻す。新しい接続先は **Route to...** から選ぶ。
 - Sugar、Cinnamon、Flour は Level を下げても変調に使える。音量にエンベロープを付けるには Yeast と Salt を組み合わせる。
 
-部品と配線はプロジェクトに保存する。旧固定枠のパッチは自動変換されない。外部スライダーは Plate と Theme のみ。[開発ロードマップ](ROADMAP.md)
+部品と配線はプロジェクトに保存する。旧固定枠のパッチは自動変換されない。REAPER から Plate、Theme、Voice mode、Macro 1〜8 を操作できる。[開発ロードマップ](ROADMAP.md)
 
 ## デモを聴く
 

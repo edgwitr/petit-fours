@@ -16,9 +16,8 @@ function pastry_owner(src) (src%16;);
 function pastry_outlet(src) (1+floor(src/16););
 function pastry_endpoints() (16*pastry_max_outputs(););
 function pastry_ports() (12*pastry_max_inputs()+13;);
-function pastry_header() (158+12*(pastry_max_inputs()-2););
 function pastry_extra(base,id) (base+158+(id-1)*(pastry_max_inputs()-2););
-function pastry_size() (pastry_header()+12*68;);
+function pastry_size() (pastry_links(0,13););
 function pastry_pattern(base,id) (base+pastry_header()+68*(id-1););
 function pastry_has_pattern(k) (k==11 || k==12;);
 function pastry_row(base,id) (base+14+12*(id-1););
@@ -64,6 +63,20 @@ function pastry_valid(base) local(i,r,k,id,seen,used,ok,p,v) (
   ok && used==seen && (!base[1] || (pastry_mask(base,base[1]) & pastry_accept(6,1)));
 );
 // Append only live patterns in stable ID order. Routing probes need the header only.
+// Optional tail, 12 stable IDs x eight dial cells x (macro, signed percent).
+function pastry_check_links(base) local(i,j,v,k,n) (
+  i=1; n=0;
+  loop(12,
+    v=pastry_links(base,i); k=pastry_kind(base,i); j=4;
+    loop(8,
+      v[0]>=1 && v[0]<=8 && floor(v[0])==v[0] && abs(v[1])<=100 &&
+        strlen(pastry_dial_name(k,j)) ? n+=1 : memset(v,0,2);
+      j+=1; v+=2;
+    );
+    i+=1;
+  );
+  n;
+);
 function pastry_file(base) local(i,k,ok,writing,extra) (
   writing=file_avail(0)<0;
   !writing ? memset(base+158,0,pastry_header()-158);
@@ -79,7 +92,12 @@ function pastry_file(base) local(i,k,ok,writing,extra) (
     );
     i+=1;
   );
-  !writing && (!ok || !pastry_valid(base)) ? pastry_empty(base);
+  writing ? (
+    pastry_check_links(base) ? file_mem(0,pastry_links(base,1),192);
+  ) : !ok || !pastry_valid(base) ? pastry_empty(base) : (
+    file_avail(0)>0 && file_mem(0,pastry_links(base,1),192)==192 ?
+      pastry_check_links(base) : memset(pastry_links(base,1),0,192);
+  );
 );
 // Shared compiler for the audio snapshot and the GUI's candidate graph.
 // Validate output types at the endpoint, then sort dependencies by owner node.
@@ -146,6 +164,7 @@ function pastry_remove(pos) local(i,p,id) (
   id=model[2+pos];
   id ? (
     memset(pastry_row(model,id),0,12);
+    memset(pastry_links(model,id),0,16);
     memset(pastry_extra(model,id),0,pastry_max_inputs()-2);
     pastry_owner(model[1])==id ? model[1]=0;
     i=1; loop(12,
