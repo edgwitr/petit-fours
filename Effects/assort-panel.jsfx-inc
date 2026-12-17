@@ -247,6 +247,57 @@ function candy_factory(x,y,label) local(menu_pick) (
     menu_pick ? (pf_box_patch(patch,menu_pick); box_removed=-1; selected=candy_page=box_edit=paint=ui_cell=0; reset_state=1; ui_changed(););
   );
 );
+// Both rack hosts use the same selector, list and navigation. Charlotte
+// emits its voice destinations before calling candy_targets().
+function candy_targets_begin(x,y) local(i) (
+  ui_panel(x,y,832,452);
+  ui_caption(x+16,y+26,"TARGETS");
+  i=1; loop(8,
+    sprintf(#target_button,"M%d",i);
+    candy_button(x+40+60*i,y+14,54,#target_button,targets_macro==i) ? (
+      targets_macro=i; targets_page=0;
+    );
+    i+=1;
+  );
+  candy_button(x+730,y+14,86,"Close",0) ? targets_macro=0;
+  ui_targets_begin(x+16,y+68,800,8);
+);
+function candy_targets(source) local(side,order,i,id,t,j,v,r) (
+  side=0; loop(4,
+    order=pf_box_lane(patch,side); i=0;
+    loop(pf_lane_count(order),
+      id=order[i]; t=pf_box_row(patch,id)[0];
+      j=0; loop(pf_fx_extended(t) ? 6 : 3,
+        v=j<3 ? pf_box_row(patch,id)+3+j*3 : pf_box_extra(patch,id)+2+(j-3)*3;
+        v[0]==source ? (
+          sprintf(#target_fx,"FX %c%d   /   %s",65+side,i+1,pf_fx_short(t));
+          ui_target_percent(#target_fx,pf_box_label(t,j),100*v[1]) ? (
+            selected=id; candy_page=j>=3; fx_pair=side&2; box_edit=0;
+          );
+        );
+        j+=1;
+      );
+      i+=1;
+    );
+    side+=1;
+  );
+  i=0; loop(6,
+    pf_box_kind(patch,i)==4 ? (
+      r=pf_box_record(patch,i); j=1;
+      loop(2,
+        r[j]==source ? (
+          candy_source_label(9+i);
+          ui_target(#from,j==1 ? "Input A" : "Input B","Source") ? box_edit=i+1;
+        );
+        j+=1;
+      );
+    );
+    i+=1;
+  );
+  ui_targets_end("No targets for this macro.");
+  sprintf(#target_total,"%d linked",target_count);
+  ui_dim(); ui_text(target_x+640,target_y-41,#target_total,3,1);
+);
 function candy_editor(first_macro,fx_state,sources)
 local(gu,flag,gm,meter,kind,seconds) (
   gu=0; strcpy(#flow,"A");
@@ -304,7 +355,7 @@ local(gu,flag,gm,meter,kind,seconds) (
   );
   ui_panel(14,615,832,93);
   candy_factory(17,622,"Factory presets");
-  ui_caption(180,635,"SIGNAL FLOW");
+  candy_button(180,622,138,"Macro targets",0) ? (targets_macro=1; targets_page=0;);
   ui_dim(); ui_text(33,666,#flow,1,0);
   ui_text(33,689,"Edit moves or removes an effect.",1,0);
 );

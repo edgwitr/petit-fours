@@ -526,6 +526,7 @@ function charlotte_depth(j,x,y) local(cell,v,hot,idx) (
   ui_box(x+min(0,v*0.36),y+20,max(1,abs(v)*0.36),2);
 );
 // Derive labels from the actual links, including after project recall.
+function charlotte_inputs(kind) (kind==5 ? 3 : kind==4 ? 2 : kind==1 ? 1 : 0;);
 function charlotte_macro_label(i,n) local(base,j,q) (
   base=grid+80+i*10;
   sprintf(#charlotte_macro,"Macro %d",i+1);
@@ -533,7 +534,7 @@ function charlotte_macro_label(i,n) local(base,j,q) (
     j=0;
     loop(6,
       q=mods+68*j;
-      (q[0]==5 && (q[1]==9+i || q[2]==9+i || q[3]==9+i)) || (q[0]==4 && (q[1]==9+i || q[2]==9+i)) || (q[0]==1 && q[1]==9+i) ? (
+      pf_links_count(q+1,charlotte_inputs(q[0]),1,9+i) ? (
         charlotte_module_name(j);
         sprintf(#charlotte_macro,"%d %s",i+1,#mod_name);
       );
@@ -664,38 +665,65 @@ function charlotte_rack() local(i,x,hot,j,p,y,prev,r,remove,q,v) (
   );
 );
 
-function charlotte_macro_links(i) local(j,q,k,id) (
-  strcpy(#link_hint,"");
-  j=0; loop(pf_stack_count(lane),
-    id=lane[j];
-    id>=6 && !strlen(#link_hint) ? (
-      q=pf_stack_links(lane,id);
-      pf_links_count(q,3,2,i+1) ?
-        sprintf(#link_hint,"Row %02d / %s",j+1,pf_stack_name(pf_stack_row(lane,id)[0]));
+function charlotte_targets_view() local(source,i,j,q,id,k,v,row,inputs) (
+  candy_targets_begin(249,170);
+  source=targets_macro;
+  source ? (
+    row=7+source; j=0;
+    loop(10,
+      v=grid[row*10+j];
+      v ? (
+        charlotte_target_label(j);
+        ui_target_percent("Synth",#charlotte_label,v) ? (ui_page=2; ui_selected=row;);
+      );
+      j+=1;
     );
-    j+=1;
-  );
-  j=0;
-  loop(6,
-    q=mods+j*68;
-    (q[0]==5 && (q[1]==9+i || q[2]==9+i || q[3]==9+i)) || (q[0]==4 && (q[1]==9+i || q[2]==9+i)) || (q[0]==1 && q[1]==9+i) ? (
-      charlotte_module_name(j);
-      sprintf(#link_hint,"Input to %s",#mod_name);
+    i=0; loop(pf_stack_count(lane),
+      id=lane[i];
+      id>=6 ? (
+        k=pf_stack_row(lane,id)[0]; v=pf_stack_links(lane,id); j=0;
+        loop(3,
+          v[0]==source ? (
+            sprintf(#target_gen,"Row %02d   /   %s",i+1,pf_stack_name(k));
+            ui_target_percent(#target_gen,pf_stack_field_name(k,j),100*v[1]) ? gen_sel=i;
+          );
+          v+=2; j+=1;
+        );
+      );
+      i+=1;
     );
-    j+=1;
-  );
-  j=0;
-  loop(140,
-    via[j]==9+i && strlen(#link_hint)<34 ? (
-      k=floor(j/10);
-      k<8 ? charlotte_source_label(k+1) : (charlotte_module_name(k-8); strcpy(#charlotte_label,#mod_name););
-      strcpy(#link_src,#charlotte_label);
-      charlotte_target_label(j%10);
-      strlen(#link_hint) ? strcat(#link_hint,"   /   ");
-      sprintf(#link_item,"%s > %s depth",#link_src,#charlotte_label);
-      strcat(#link_hint,#link_item);
+    // Local rack and Via use 9..16 for macros. FX use 1..8.
+    i=0; loop(6,
+      q=mods+68*i; inputs=charlotte_inputs(q[0]); j=1;
+      loop(inputs,
+        q[j]==source+8 ? (
+          charlotte_module_name(i);
+          inputs==3 ? (
+            strcpy(#target_field,j==1 ? "Tune" : j==2 ? "Level" : "Pan");
+            sprintf(#target_value,j==1 ? "%+.0f st" : "%+.0f %%",q[7+j]);
+          ) : (
+            strcpy(#target_field,inputs==1 ? "Sample" : j==1 ? "Input A" : "Input B");
+            strcpy(#target_value,"Source");
+          );
+          ui_target(#mod_name,#target_field,#target_value) ? (ui_page=3; ui_selected=16+i;);
+        );
+        j+=1;
+      );
+      i+=1;
     );
-    j+=1;
+    j=0; loop(140,
+      via[j]==source+8 ? (
+        k=floor(j/10); row=k<8 ? k : k+8;
+        k<8 ? charlotte_source_label(k+1) : (charlotte_module_name(k-8); strcpy(#charlotte_label,#mod_name););
+        sprintf(#target_via,"Via   /   %s",#charlotte_label);
+        charlotte_target_label(j%10);
+        ui_target_percent(#target_via,#charlotte_label,grid[row*10+j%10]) ? (
+          ui_page=k<8 ? 1 : 3; ui_selected=row;
+        );
+      );
+      j+=1;
+    );
+    candy_targets(source);
   );
 );
 function charlotte_grid() local(i,x,row,hot,j,n) (
@@ -706,10 +734,12 @@ function charlotte_grid() local(i,x,row,hot,j,n) (
     ui_arm || hot ? ui_orange() : ui_color();
     ui_text(448,575,ui_arm ? "Cancel" : "Assign",3,1);
     ui_dim();
-    strcpy(#link_hint,"");
-    ui_page==2 ? charlotte_macro_links(ui_selected-8);
-    !ui_arm && strlen(#link_hint) ? ui_text(684,575,#link_hint,1,1)
-      : ui_text(684,575,ui_arm ? "Click a lit knob to toggle a route" : "Drag depth up / down    •    Double-click to clear",1,1);
+    ui_page==2 && !ui_arm ? (
+      sprintf(#browse,"Macro %d targets",ui_selected-7);
+      candy_button(660,562,206,#browse,0) ? (
+        targets_macro=ui_selected-7; targets_page=table_zoom=0;
+      );
+    ) : ui_text(684,575,ui_arm ? "Click a lit knob to toggle a route" : "Drag depth up / down    •    Double-click to clear",1,1);
     ui_page!=3 ? (
       i=0;
       loop(8,
@@ -1126,7 +1156,7 @@ slider_show(slider50,pf_ir_needed);
 ui_edit_begin();
 ui_begin(1330,830,"CHARLOTTE","ASSORT",0.43,0.93,0.76,0.06,0.38,0.29,40);
 rack_recalled ? (
-  paint=ui_arm=ui_cell=rack_recalled=0;
+  targets_macro=targets_page=paint=ui_arm=ui_cell=rack_recalled=0;
   gen_sel=table_zoom=0;
   ui_i=5;
   loop(6,
@@ -1134,6 +1164,7 @@ rack_recalled ? (
     ui_i-=1;
   );
 );
+targets_macro ? charlotte_targets_view() : (
 ui_dim(); ui_text(206,26,"SYNTH",3,0);
 ui_bank();
 ui_pick>0 ? (
@@ -1207,4 +1238,5 @@ charlotte_tab(3,310,"RACK");
   charlotte_row(34,28,737); charlotte_row(37,466,737);
 ) : charlotte_grid();
 charlotte_effects();
+);
 ui_edit_end();

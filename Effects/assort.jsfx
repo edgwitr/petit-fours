@@ -70,7 +70,7 @@ box_read=file_avail(0)>=0;
 pf_box_file_main(0,1);
 pf_box_file_mods(0);
 box_read ? (
-  box_edit=paint=ui_cell=selected=0; reset_state=1;
+  targets_macro=targets_page=box_edit=paint=ui_cell=selected=0; reset_state=1;
 );
 
 @block
@@ -99,8 +99,13 @@ ui_local_theme=patch[3];
 ui_edit_begin();
 ui_begin(860,740,"ASSORT","FX RACK",1,0.68,0.54,0.58,0.21,0.11,0);
 patch[3]=ui_local_theme;
+targets_macro ? (
+  candy_targets_begin(14,50);
+  targets_macro ? candy_targets(targets_macro);
+) : (
 candy_editor(4,state,src);
 <? knob(1,471,662,"Input","%.1f dB",0); ?>;
 <? knob(3,626,662,"Mix","%.1f %%",0); ?>;
 <? knob(2,781,662,"Output","%.1f dB",0); ?>;
+);
 ui_edit_end();

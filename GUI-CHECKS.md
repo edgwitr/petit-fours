@@ -4,6 +4,9 @@
 
 ## マクロの接続先
 
+- [x] REAPER 7.35 で入力を再現。Assort 263/263、Charlotte 289/289、Patisserie 312/312。Ratio B の入力、More、移動後の Sift、Synth と FX C1 の Mousse に同じマクロを割り当てた一覧と編集先を確認。
+- [ ] 通常版で Charlotte の MACROS から Via と RACK 入力を開き、Assort で Macro targets から Ratio を開く。画面移動だけでは Undo が増えないことを確認する。
+
 - [x] REAPER 7.35 の模擬入力で Patisserie 312/312、Assort 252/252、Charlotte 274/274。並べ替え後と 2 ページ目からの移動、深さ 0% と負値、閲覧時の変更通知 0 回、解除時 1 回を確認。Praline Keys の Macro 1 の一覧に Position +64% と Cutoff +24% が表示された。
 - [ ] 通常版の Praline Keys で Macro 1 の右の件数を押し、Sift C を選び、Depth を変更して Unlink。Undo で接続が戻ることを実マウスで確認する。
 

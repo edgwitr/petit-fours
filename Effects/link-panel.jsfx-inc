@@ -7,3 +7,32 @@ function ui_link_assign(pair,source,initial_depth,toggle) (
     pf_link_set(pair,source,initial_depth,toggle) ? ui_changed();
   );
 );
+
+// Stream rows in display order. Each host handles its own jump immediately,
+// so the view needs neither an address table nor a second copy of the patch.
+function ui_targets_begin(x,y,w,rows) (
+  target_x=x; target_y=y; target_width=w; target_rows=rows;
+  target_count=0;
+);
+function ui_target(owner,label,amount) local(j,y,hit) (
+  j=target_count-targets_page*target_rows; target_count+=1; hit=0;
+  j>=0 && j<target_rows ? (
+    y=target_y+40*j;
+    hit=ui_button(target_x,y,target_width,35,"",0);
+    ui_text(target_x+18,y+17,owner,1,0);
+    ui_text(target_x+0.35*target_width,y+17,label,1,0);
+    ui_text(target_x+0.77*target_width,y+17,amount,1,1);
+    ui_text(target_x+target_width-50,y+17,"Edit  >",3,1);
+    hit ? (targets_macro=0; ui_click=0;);
+  );
+  hit;
+);
+function ui_target_percent(owner,label,depth) (
+  sprintf(#target_depth,"%+.0f %%",depth);
+  ui_target(owner,label,#target_depth);
+);
+function ui_targets_end(hint) local(cx) (
+  cx=target_x+target_width/2;
+  !target_count ? (ui_dim(); ui_text(cx,target_y+140,hint,1,1););
+  targets_page=ui_pager(cx-133,target_y+40*target_rows+10,266,target_count,target_rows,targets_page);
+);

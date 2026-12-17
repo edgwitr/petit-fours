@@ -747,38 +747,27 @@ function pastry_factory(pick) local(i,a,b,c,d,r) (
 function macro_count(source) (
   pf_links_count(pastry_links(model,1),pastry_capacity()*pastry_link_width()/2,2,source);
 );
-function macro_targets() local(source,n,rows,i,id,k,cell,v,j,y) (
-  source=targets_macro; n=macro_count(source); rows=8;
+function macro_targets() local(source,i,id,k,cell,v) (
+  source=targets_macro;
   ui_panel(16,58,942,430);
-  sprintf(#heading,"MACRO %d    /    TARGETS  (%d)",source,n);
-  ui_caption(36,86,#heading);
   ui_button(850,70,86,30,"Close",0) ? targets_macro=0;
-  targets_page=ui_pager(354,447,266,n,rows,targets_page);
-  !n ? (
-    ui_dim(); ui_text(487,260,"No targets. Choose Assign, then click a dial.",1,1);
-  );
-  i=0; j=-targets_page*rows;
+  ui_targets_begin(36,114,900,8);
+  i=0;
   loop(pastry_count(model),
     id=model[2+i]; k=pastry_kind(model,id); v=pastry_links(model,id); cell=4;
     loop(pastry_link_width()/2,
       v[0]==source ? (
-        j>=0 && j<rows ? (
-          y=114+40*j;
-          ui_button(36,y,900,35,"",0) ? (
-            selected=focus_id=id; focus_cell=cell; page=ui_page_for(i,object_rows());
-            targets_macro=0; ui_click=0;
-          );
-          ui_text(55,y+17,object_name(id,#target),1,0);
-          ui_text(350,y+17,pastry_dial_name(k,cell),1,0);
-          sprintf(#amount,"%+.0f %%",v[1]); ui_text(730,y+17,#amount,1,1);
-          ui_text(886,y+17,"Edit  >",3,1);
+        ui_target_percent(object_name(id,#target),pastry_dial_name(k,cell),v[1]) ? (
+          selected=focus_id=id; focus_cell=cell; page=ui_page_for(i,object_rows());
         );
-        j+=1;
       );
       cell+=1; v+=2;
     );
     i+=1;
   );
+  sprintf(#heading,"MACRO %d    /    TARGETS  (%d)",source,target_count);
+  ui_caption(36,86,#heading);
+  ui_targets_end("No targets. Choose Assign, then click a dial.");
 );
 function macro_panel() local(i,x,v,k,n) (
   ui_panel(16,545,942,96);

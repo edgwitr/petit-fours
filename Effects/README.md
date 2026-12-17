@@ -239,6 +239,8 @@ OS のポインター座標や実際のポップアップは別途、通常版�
 
 [links.jsfx-inc](links.jsfx-inc) は変調元と深さの組を扱う。接続の更新、値の検査、指定した変調元の件数集計、削除した変調元の一括解除を行う。組の間隔は追加ジェネレータと Patisserie が 2 セル、ラックが 3 セル。ラックでは隣のパラメータ値を残す。
 
+Assort は Factory presets 横の Macro targets、Charlotte は MACROS タブの Macro N targets から M1〜M8 を選ぶ。FX はレーン順に並び、行を選ぶと C/D の切り替えや More の選択も行う。Ratio の入力は Source と表示し、演算後の接続は件数に含めない。Charlotte では Synth、追加ジェネレータ、RACK の入力、Via も表示する。Via の数字はマクロが制御する変調経路の深さ。
+
 Patisserie の Assign 右の数字を押すと、そのマクロの接続先をオブジェクトの表示順で 8 件ずつ確認できる。行を押すと対象のページに移り、Depth と Unlink が開く。深さ 0% も接続として数える。名前は Recipe から、深さは現在のパッチから読み取る。一覧専用の保存データはない。
 
 [link-panel.jsfx-inc](link-panel.jsfx-inc) の ui_link_assign は変調元と深さの 2 セルを更新する。キャンセル（−1）は何も変更せず、解除（0）は両方を消す。新規接続時だけ初期の深さを使い、変調元の差し替えでは 0 や負の深さも保つ。Charlotte の追加行で Assign を使った場合は、同じマクロを再指定すると解除する。
