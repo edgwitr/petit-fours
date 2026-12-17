@@ -84,6 +84,7 @@ function stack_fields(k,y) local(j,r,p) (
       r[8] ? printf("q[%d]!=%d ? (\n",r[8],r[9]);
       r[2]>0 ? printf("id>=6 ? charlotte_link_button(links+%d,%d,%d,%d);\n",2*j,r[1],y,compact[k]);
       r[5] ? (
+        printf("%s ? named_badge(%s,%d,%d);\n",r[5],r[7],r[1]-49,y+61);
         printf("%s ? ",r[5]); stack_knob(k,j,y,r[6],r[7]); printf(" : ");
       );
       stack_knob(k,j,y,0,0); printf(";\n");

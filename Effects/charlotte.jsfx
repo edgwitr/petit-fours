@@ -138,7 +138,7 @@ lane_plan=pf_reserve(144); lane_states=pf_reserve(<? printf("%d",21*row_cells); 
 memset(lane_states,0,<? printf("%d",21*row_cells); ?>);
 table_base=pf_reserve(pf_table_cells()); pf_table_build(table_base);
 source_map=pf_reserve(29);
-sift_list=pf_reserve(26); sift_drag=pf_reserve(80); sift_editor=0;
+named_list=pf_reserve(26); named_drag=pf_reserve(9*40); named_editor=0;
 fx_src=pf_reserve(29);
 lane_live=pf_reserve(29);
 route_src=pf_reserve(15);
@@ -171,8 +171,8 @@ ext_tail_size = -1;
 <? include("charlotte-matrix-panel.jsfx-inc"); ?>
 <? include("charlotte-rack-panel.jsfx-inc"); ?>
 <? include("charlotte-mod-panel.jsfx-inc"); ?>
+<? include("charlotte-named-panel.jsfx-inc"); ?>
 <? include("charlotte-targets-panel.jsfx-inc"); ?>
-<? include("charlotte-sift-panel.jsfx-inc"); ?>
 <? include("charlotte-lane-panel.jsfx-inc"); ?>
 <? include("charlotte-fx-panel.jsfx-inc"); ?>
 @serialize
@@ -193,7 +193,7 @@ file_avail(0)<0 ? (
   pf_groups_init(file_groups);
   memset(pf_midi_end(),0,812);
   memset(file_lane,0,pf_stack_size());
-  sift_editor=layer_pair=fx_pair=box_edit=paint=ui_cell=0;
+  named_editor=layer_pair=fx_pair=box_edit=paint=ui_cell=0;
   rack_recalled=reset_state=lane_reset=1; selected=0;
   pf_box_patch(file_box,4);
   file_avail(0)>0 ? (
@@ -363,7 +363,7 @@ rack_recalled ? (
     ui_i-=1;
   );
 );
-sift_editor ? sift_editor_view(395,235) : layer_pair ? (
+named_editor ? named_editor_view(395,235) : layer_pair ? (
   layer_synth ? charlotte_layers(395,235) : candy_fx_layers(395,235);
 ) : targets_macro ? charlotte_targets_view() : (
 ui_dim(); ui_text(206,26,"SYNTH",3,0);

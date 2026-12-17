@@ -26,18 +26,20 @@
 - [x] 余韻の途中で Yeast を移動しても波形と声の解放時刻が一致。REAPER の [Undo と Redo](tests/patisserie_undo.py) で 2 枠追加、Salt Control の切断、Velocity への差し替えを往復し、各段階の保存内容を照合した。
 - [x] v2 も配線どおりに鳴らし、v3 で保存する。旧曲の自動ゲートと強弱は維持しない。
 
-### 2. Charlotte ｜ 同じ部品は同じ手順で編集する
+### 2. Charlotte ｜ 同じ部品は同じ手順で編集する（共通項目は完了）
 
 **実装**　[Prism](Examples/CharlottePrism.RPP) の 2 台の Sift は、どちらも Cutoff・Reso のノブ下から変調を編集できる。専用枠では既存の変調表と MATRIX を直接編集し、追加枠では従来の最大 4 本を使う。保存形式とスライダー番号は維持する。
 
 - [x] ノブから接続を追加・調整・解除し、複数の接続を一覧で確認する。マクロの接続先から該当する Sift に移動できる。
 - [x] 移動では接続を保持し、削除後に置き直すと接続は空になる。[Undo](tests/charlotte_sift_undo.py) では接続も戻る。専用枠のパラメーターとオートメーションは枠に残す。
-- [ ] 旧曲を再読込し、専用枠にオートメーションを書いた曲で移動・削除・再追加後の再生を確認する。
-- [ ] Oscillator と Flour に広げる。Voice と Global、グループ出力と変調用 ADSR の違いは画面で伝える。
+- [x] Duo の Cutoff で移動・削除・再追加の前後にオートメーションを再生。Sorbet・Ribbon・Glaze と合わせて[再保存を検査](tests/charlotte_automation.py)。
+- [x] Osc A・B の Tune・Level・Pan と最初の Flour の Level に広げた。変調元の Voice・Global と AMP / GROUP・MOD ADSR / VOICE を区別する。追加行だけにある Flour の Tone と Sift の Mix の変調は従来どおり。
 
-### 3. Assort と共通部品 ｜ 実演で確かめる
+### 3. Assort と共通部品 ｜ 実演で確かめる（保存・復元を確認）
 
-[Charlotte Glaze](Examples/CharlotteGlaze.RPP) と Assort の Mille Stripe で、マクロから接続先へ移動し、深さを変えて保存・復元する。現行の複数接続は[実機確認](GUI-CHECKS.md)が残る。新しい部品や増枠は、既存の組み合わせで作れない音や具体的な制約が見つかったときに検討する。
+[Charlotte Glaze](Examples/CharlotteGlaze.RPP) と Assort の Mille Stripe で、マクロから接続先へ移動し、深さを変えて[通常版で保存・復元を確認](tests/macro_restore.py)。両ホストで FX の 2 本目以降が消える読み込み処理を修正した。
+
+新しい部品や増枠は、既存の組み合わせで作れない音や具体的な制約が見つかったときに検討する。
 
 ## REAPER との連携
 

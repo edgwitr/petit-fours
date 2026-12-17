@@ -26,7 +26,7 @@ if '--check' in sys.argv:
         values=re.search(r'<JS [^\n]+\n([^\n]+)',text)[1].split()
         data=base64.b64decode(re.search(r'<JS_SER\s+([^>]+)>',text)[1])
         v=struct.unpack(f'<{len(data)//4}f',data)
-        assert v[0]==10 and v[1397:1400]==((1,4,6) if present else (1,6,0)),file
+        assert v[0]==10 and v[1397:1402]==((1,2,3,4,6) if present else (1,2,3,6,0)),file
         assert v[81]==(62 if present else 0) and float(values[12])==760,file
         assert tuple(map(float,values[27:30]))==((3,0,15) if present else (0,0,0)),file
         assert v[1581]==1 and abs(v[1582]+0.55)<1e-6,file
@@ -35,8 +35,8 @@ if '--check' in sys.argv:
 
 src=(root/'Effects/charlotte.jsfx').read_text().replace('desc:Petit Fours - Charlotte',header)
 src=src.replace('charlotte_lane();','''qa_frame+=1;
-qa_frame==1 ? gen_sel=1;
-qa_frame==120 && lane[1]==4 ? (ui_x=286; ui_y=136; ui_click=1;);
+qa_frame==1 ? gen_sel=3;
+qa_frame==120 && lane[3]==4 ? (ui_x=286; ui_y=202; ui_click=1;);
 charlotte_lane();''')
 with fixture.open('x') as f:
     f.write(src)

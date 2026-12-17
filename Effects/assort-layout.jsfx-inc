@@ -18,7 +18,8 @@ function pf_box_size() (pf_box_more(0,25,0););
 function pf_box_file_layers(p) local(addr,id,j,v,e) (
   addr=pf_box_more(p,1,0);
   file_avail(0)<0 ? file_mem(0,addr,864) : (
-    file_avail(0)<864 || file_mem(0,addr,864)!=864 ? memset(addr,0,864);
+    // The project stream may only signal availability. Check the actual read count.
+    file_avail(0)<=0 || file_mem(0,addr,864)!=864 ? memset(addr,0,864);
     id=1; loop(24,
       j=0; loop(6,
         v=pf_box_field(p,id,j)+1; e=pf_box_more(p,id,j);

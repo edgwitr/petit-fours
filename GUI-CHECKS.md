@@ -20,19 +20,21 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 - [x] [履歴テスト](tests/patisserie_undo.py) で REAPER の Edit FX が 3 件。Undo で Off → MIDI Gate → 空、Redo で MIDI Gate → Off → MIDI Velocity。各段階の保存データが期待値とバイト単位で一致。FX ウィンドウを閉じた操作は別の履歴になる。
 - [ ] [FirstKeys](Examples/FirstKeys.RPP) で + Sugar and Salt を選び、再生。Undo 1 回で空に戻り、Redo で配線が戻る。
 - [ ] 同じ 2 経路を同一の打鍵強度で聴き比べる。Yeast の Gate を外した状態と Wafer に差し替えた状態で、保存・再読込と Undo 後の入力表示と音を確認する。
-## Charlotte ｜ 2 台の Sift
+
+## Charlotte ｜ 専用枠と追加行
 
 - [x] 4 トラック版 Prism を REAPER 7.35 で全 48 秒再生。6 個のマーカーと各トラックの出力を確認。初期設定でマスターのピークは左 −5.4 dB、右 −6.0 dB。
 
 - [x] 2026-12-18 REAPER 7.35、48 kHz。模擬入力 426/426。マクロから各 Sift への移動、順序交換、削除・再追加を検査。[Prism](Examples/CharlottePrism.RPP) の再生出力を確認。
 - [x] [検証用コピー](tests/charlotte_sift_undo.py) の削除・Undo・Redo を保存して照合。最初の Sift の Macro 1 と MATRIX が Undo で戻り、2 台目は −55% を維持。
-- [ ] 既存曲のコピーで専用枠の Cutoff オートメーションを再生し、移動と削除・再追加の前後を聴き比べる。
+- [x] REAPER 7.35、48 kHz。Charlotte 446/446。Osc A・B と Flour の 7 本の変調を同一マクロから操作し、行の移動と削除後の割り当てを確認。新版 Prism の Sift でも削除・Undo・Redo を保存して照合。
+- [x] [Duo の検証用コピー](tests/charlotte_automation.py) を先頭から再生。Cutoff の 400 Hz〜12 kHz のカーブで移動前・移動後・削除中・再追加後に low 15/15、high 15/15。各ビットは 1 区間を示す。検証用トラックはマスター出力を切ってパラメーター値を記録。
 
 ## Charlotte と Assort ｜ 複数の変調
 
-- [ ] Glaze の Position で 4 本、Sift Cutoff で 2 本を確認。Macro 1 を上げて逆方向に動くことを確認する。Position の 2 本目を削除し、Undo で順序と深さが戻るか試す。
-- [ ] Glaze のコピーを同名で別の場所に保存し、`python3 tests/charlotte.py --check-rack <コピーのパス>` で比較する。旧版の Duo、Sorbet、Ribbon も試す。
-- [ ] Charlotte と Assort の模擬入力を実行する。Charlotte の単独保存は `--check-links`、Assort と `charlotte_gui.py --shared` の順に並べて保存したプロジェクトは `--check-shared` で照合する。
+- [x] Glaze の FX で 2 本目が消える現象を再現。読み込み時に実際に読めたセル数で判定するよう修正し、Duo・Sorbet・Ribbon・Glaze を再保存して全セルを照合。Duo は置き直した Sift の世代番号だけ 1 増える。
+- [x] Assort 282/282 と Charlotte の `--shared` 335/335 を保存。通常版で開き直し `tests/charlotte.py --check-shared` で一致。Charlotte 単独の `--check-links` も合格。
+- [x] [Glaze](tests/charlotte_gui.py) の `--glaze` 67/67。Macro 1 の一覧から Slice Position −32%、FX Sift Cutoff +45% に変更。Position の 2 本目を削除し、REAPER の Undo で 4 本の順序と深さを復元。[Mille Stripe](tests/assort_gui.py) の `--stripe` 288/288。追加した Macro 2 から Sift Cutoff を −40% → −60% に変更。両方を[通常版で再読込・再保存](tests/macro_restore.py)して一致。
 
 ## Charlotte と Icing ｜ LFO
 

@@ -81,7 +81,7 @@ function charlotte_osc_view(id,q,base) local(j,y,a) (
   ui_knob(base+(id<=2 ? 5 : -5),808,160,"Spread","%.1f ct",0,36,0.1,9,0);
   ui_color(); j=0;
   loop(241,
-    y=(id>=6 ? 273 : 254)-(id>=6 ? 15 : 22)*pf_wave(ui_dial_value(base),(j%120)/120,1/120);
+    y=273-15*pf_wave(ui_dial_value(base),(j%120)/120,1/120);
     j ? ui_line(344+2*j-2,a,344+2*j,y);
     a=y; j+=1;
   );
@@ -104,7 +104,6 @@ function charlotte_flour_view(id,q,base) local(j,y,a,b) (
   0;
 );
 function charlotte_sift_view(id,q,base) local(j) (
-  id==4 ? (sift_badge(0,431,221); sift_badge(1,561,221););
   j=0; loop(3,
     candy_button(490+96*j,58,94,j==0 ? "Low" : j==1 ? "Band" : "High",
       (id==4 ? slider15 : q[3])==j) ? ui_dial_write(id==4 ? 15 : -q-3,j,1);
@@ -206,7 +205,7 @@ local(n,i,j,id,q,k,y,m,act,first,base,links,b,found,rows,p,start,g,move,old) (
     j+=1;
   );
   move ? charlotte_group_menu(move-1);
-  act==2 ? (lane[first]==4 ? sift_clear(); pf_clip_drop(lane[first]); old=groups[lane[first]]; groups[lane[first]]=0;);
+  act==2 ? (lane[first]<=4 ? named_clear(lane[first]); pf_clip_drop(lane[first]); old=groups[lane[first]]; groups[lane[first]]=0;);
   act && pf_stack_edit(lane,first,act==2 ? 0 : act) ? (
     n=pf_stack_count(lane);
     act==2 && !(pf_group_mask(groups,lane) & (1<<old)) ? pf_group_default(groups,old);

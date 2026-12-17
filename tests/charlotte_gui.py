@@ -10,7 +10,8 @@ import tempfile
 
 root = Path(__file__).resolve().parents[1]
 fx = root / 'Effects'
-fixture = fx / 'charlotte-gui-check.jsfx'
+glaze='--glaze' in sys.argv
+fixture = fx / ('charlotte-glaze-check.jsfx' if glaze else 'charlotte-gui-check.jsfx')
 if '--clean' in sys.argv:
     if fixture.exists() and fixture.read_text().startswith('desc:Charlotte GUI check\n'):
         fixture.unlink()
@@ -135,21 +136,43 @@ click(1265,518,'slider49<80',dy=58)
 click(1070,25,'!patch[8] && !patch[302] && slider48>40',menu=4)
 
 click(450,25,menu=1)
+# Use the same macro on A, B and Flour. Only the removed row loses it.
+click(130,181,'lane[0]==1')
+click(380,233,'grid[82]==25',menu=2)
+click(487,233,'grid[84]==25',menu=2)
+click(594,233,'grid[86]==25',menu=2)
+click(238,72,'lane[1]==2',menu=1)
+click(380,233,'grid[83]==25',menu=2)
+click(487,233,'grid[85]==25',menu=2)
+click(594,233,'grid[87]==25',menu=2)
+click(238,72,'lane[2]==3',menu=2)
+click(410,233,'grid[88]==25',menu=2)
+click(210,170,'lane[1]==3 && lane[2]==2 && grid[88]==25')
+click(261,575,'ui_page==2')
+click(747,574,'targets_macro==1 && target_count==7')
+click(450,294,'gen_sel==2 && !targets_macro')
+click(747,574,'target_count==7')
+click(450,495,'gen_sel==1 && !targets_macro')
+click(287,103,'!grid[82] && !grid[84] && !grid[86] && grid[83] && grid[85] && grid[87] && grid[88]')
+click(287,103,'!grid[88] && grid[83] && lane[0]==2')
+click(287,103,'!grid[83] && !grid[85] && !grid[87]')
+click(238,72,'lane[0]==3 && !named_collect(8)',menu=2)
+click(450,25,menu=1)
 # Named Sift and a second Sift share gestures but keep independent routes.
 click(130,181,'lane[0]==1 && !lane[1] && slider1==3')
 click(238,72,'lane[1]==4',menu=3)
-click(480,233,'grid[80]==25 && sift_collect(0)==1',menu=2)
+click(480,233,'grid[80]==25 && named_collect(0)==1',menu=2)
 click(505,233,'grid[80]>25 && slider13==2400',dy=-12)
-click(520,233,'sift_editor==1')
-click(500,374,'layer_warning==2 && sift_collect(0)==1',menu=2)
-click(500,374,'grid[90]==25 && sift_collect(0)==2',menu=3)
+click(520,233,'named_editor==1')
+click(500,374,'layer_warning==2 && named_collect(0)==1',menu=2)
+click(500,374,'grid[90]==25 && named_collect(0)==2',menu=3)
 click(885,375,'!grid[90] && grid[80]>25')
-click(855,262,'!sift_editor')
+click(855,262,'!named_editor')
 click(61,575,'!ui_page')
 click(80,640,'slider28==1 && !slider29',menu=2)
-click(480,233,'sift_editor && sift_collect(0)==2')
+click(480,233,'named_editor && named_collect(0)==2')
 click(740,377,'slider30<0 && grid[80]>25',dy=24)
-click(855,262,'!sift_editor')
+click(855,262,'!named_editor')
 click(238,72,'lane[2]==6',menu=3)
 click(480,233,'lane[184]==1',menu=2)
 click(505,233,'lane[185]<0 && grid[80]>25',dy=36)
@@ -160,7 +183,7 @@ click(450,250,'gen_sel==2 && !targets_macro')
 click(747,574,'targets_macro==1 && target_count==2')
 click(450,294,'gen_sel==1 && !targets_macro')
 click(286,170,'!lane[2] && !grid[80] && !slider28 && !slider30 && lane[185]<0')
-click(238,72,'lane[2]==4 && !sift_collect(0) && lane[185]<0',menu=3)
+click(238,72,'lane[2]==4 && !named_collect(0) && lane[185]<0',menu=3)
 click(450,25,menu=1)
 click(130,181,'lane[0]==1 && !lane[1] && slider1==3')
 click(238,72,'lane[1]==4',menu=3)
@@ -422,6 +445,25 @@ click(408,187,'layer_pair==lane+194')
 
 if '--shared' in sys.argv:
     frames=frames[:shared_end]
+
+if glaze:
+    # Edit both halves of Macro 1, then remove the second Position source.
+    # Undo the last edit in REAPER before reloading the saved project.
+    frames.clear()
+    click(261,575,'ui_page==2')
+    click(747,574,'target_count==2 && targets_macro==1')
+    click(450,250,'gen_sel==0 && !targets_macro')
+    click(816,187,'layer_pair==lane+192 && layer_extra[4]==19')
+    click(730,420,'layer_extra[3]<-0.28',dy=13)
+    click(855,262,'!layer_pair')
+    click(747,574,'target_count==2')
+    click(450,294,'selected==1 && !targets_macro')
+    click(980,427,'layer_pair==patch+11 && layer_extra[0]==1')
+    click(730,377,'layer_extra[1]>0.42',dy=-13)
+    click(855,262,'!layer_pair')
+    click(816,187,'layer_pair==lane+192')
+    frames.extend([(0,0,0,0,'')]*45)
+    click(885,375,'layer_extra[0]==1 && layer_extra[2]==19 && !layer_extra[4]')
 
 src = native_source.host_sections(fx/'charlotte.jsfx').replace('desc:Petit Fours - Charlotte','desc:Charlotte GUI check')
 src = src.replace('import sample-bank-panel.jsfx-inc','').replace('@init',(fx/'sample-bank-panel.jsfx-inc').read_text()+'\n',1)
@@ -716,7 +758,7 @@ ui_text(435,813,#qa_msg,3,1);
 '''.replace('TOTAL',str(len(end)+50))
 with fixture.open('x') as f:
     f.write(src)
-project = (root/'Examples/CharlotteRack.RPP').read_text().replace('MAINSEND 1','MAINSEND 0')
+project = (root/'Examples'/('CharlotteGlaze.RPP' if glaze else 'CharlotteRack.RPP')).read_text().replace('MAINSEND 1','MAINSEND 0')
 with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='CharlotteGUI',delete=False) as f:
     f.write(project.replace('petit-fours/charlotte.jsfx','petit-fours/'+fixture.name))
     print(f.name)

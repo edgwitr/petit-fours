@@ -427,6 +427,8 @@ Init では全マスが空になる。音色を選び直すとマクロは 0 に
 2. 追加行と FX は各パラメータの **+ Mod** で同じ変調元を選ぶ。右隣の深さを上下にドラッグする。
 3. Osc A・B、最初の Flour と Sift、Output には左下の **MOD MATRIX** で **G: Ratio B** などを選び、行ごとに変調先と Depth を指定する。
 
+**旧版で保存した曲を開くとき**　Charlotte と Assort で FX の同じノブに重ねた 2 本目以降の変調が読み込み時に消える不具合を修正した。消えた状態で上書きした場合は、接続が残るバックアップを開く。
+
 GLOBAL と 8 個のマクロは音源と FX で共有する。左の LFO A・B、RACK やノート別のエンベロープは音源側で使う。**FX + Mods presets** は FX と GLOBAL をまとめて交換し、音源から旧 GLOBAL への割り当ても解除する。音源のマクロ割り当ては残る。
 
 [新作デモ Charlotte Parfait](Examples/CharlotteParfait.RPP) は 100 BPM の 8 小節。
@@ -471,7 +473,7 @@ Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は S
 - **GLOBAL + FX** と **MACROS** は FX にも使える。Assign の後に FX の + Mod または変調元名を押す。音源専用の変調元は全声を合算した後の FX には送れない。
 - Global を名前付きのノブへ Assign すると MOD MATRIX の空き行を使う。4 行とも使用中なら既存の接続は保持される。
 
-変調表は Osc A・B、最初の Flour（Noise）と Sift、Output に対応する。最初の Sift の Cutoff・Reso と追加行では、ノブ下の **+ Mod** から接続できる。最初の Sift の **Edit** は変調表と MATRIX の接続をまとめて表示し、元の値を直接編集する。変調表では深さ 0 で接続が消える。
+変調表は Osc A・B、最初の Flour（Noise）と Sift、Output に対応する。Osc A・B の Tune・Level・Pan、最初の Flour の Level、最初の Sift の Cutoff・Reso は、追加行と同じくノブ下の **+ Mod** から接続できる。専用枠の **Edit** は変調表と MATRIX の接続をまとめて表示し、元の値を直接編集する。変調表では深さ 0 で接続が消える。
 
 1. **+ Add → Sift** で 2 台目を置き、Cutoff の **+ Mod → Macro 5** を選ぶ。下の **MACROS** で Macro 5 を選んで **Assign → Cutoff** でも接続できる。
 2. M5 の右の数字を上下にドラッグして深さを調整する。初期値の +25% では Macro 5 を 0 から 100% にすると 2 台目の Cutoff が 1 オクターブ上がる。負の値なら下がる。
@@ -481,11 +483,13 @@ Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は S
 
 深さの右の **+** から 2 本目を追加する。接続が複数ある場合は **Edit** で一覧を開く。各行の深さは上下ドラッグで変更、ダブルクリックで 0、**Del** で解除。**Assign** で同じ変調元をもう一度割り当てるとその接続だけ外れる。4 本あるときに別の変調元を追加しようとすると、一覧が開いて既存の接続を選び直せる。
 
-行を移動しても変調先は変わらない。Sift はどちらも削除すると変調が外れ、置き直すと空の状態で始まる。Undo なら接続ごと戻る。最初の Sift のノブ値と REAPER のオートメーションは専用枠に残る。ほかの名前付きの行は再追加すると変調の割り当ても復帰する。
+行を移動しても変調先は変わらない。Oscillator・Flour・Sift は行を削除するとその行の変調だけが外れる。置き直すと初期値から始まり、Undo なら接続ごと戻る。REAPER のオートメーションは専用枠に残り、置き直した行にも効く。
 
 [Charlotte Prism](Examples/CharlottePrism.RPP) は 120 BPM、24 小節のエレクトロファンク。Charlotte の主旋律に Popcorn の付点 8 分ディレイをかけ、Sprout のベースとコード、Biscuit のビートを重ねた。13 小節目の **Half time** から 17 小節目の **Full band** に戻るところで、4 本目をミュートするとタムのフィルが作る勢いを聴き比べられる。
 
-1 本目の Charlotte で **MACROS → Macro 1** を上げると、02 のローパスと 03 のハイパスが逆方向に開く。02 の Cutoff で **Edit** を押すと Macro 1（+62%）と Mod ADSR（+15%）を個別に調整できる。03 の Cutoff は Macro 1（−55%）だけを受ける。
+1 本目の Charlotte で **MACROS → Macro 1** を上げると、04 のローパスと 05 のハイパスが逆方向に開く。04 の Cutoff で **Edit** を押すと Macro 1（+62%）と Mod ADSR（+15%）を個別に調整できる。05 の Cutoff は Macro 1（−55%）だけを受ける。
+
+**Macro 2** を上げると、左に Osc A、右に 1 オクターブ上の Osc B が広がり、Flour のノイズが混ざる。**Macro 2 targets** から 5 本の接続を選んで各行へ移動できる。
 
 保存形式は v10。v7〜9 の接続は各項目の 1 本目に読み込む。v7 と v8 の行はすべてグループ A に入る。
 

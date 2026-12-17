@@ -6,7 +6,8 @@ import sys
 import tempfile
 
 fx = Path(__file__).resolve().parents[1]/'Effects'
-fixture = fx/'assort-check.jsfx'
+stripe='--stripe' in sys.argv
+fixture = fx/('assort-stripe-check.jsfx' if stripe else 'assort-check.jsfx')
 if '--clean' in sys.argv:
     if fixture.exists() and fixture.read_text().startswith('desc:Assort QA\n'):
         fixture.unlink()
@@ -173,6 +174,13 @@ click(134,395,'layer_pair==11')
 click(280,331,'layer_extra[0]==2',3)
 click(631,218,'!layer_pair')
 click(70,395,'layer_pair==11')
+if stripe:
+    click(631,218,'!layer_pair')
+    click(236,634,'targets_macro==1')
+    click(196,75,'targets_macro==2 && target_count==1')
+    click(353,136,'!targets_macro && selected==1')
+    click(70,395,'layer_pair==11 && layer_extra[0]==2')
+    click(510,332,'layer_extra[1]<-0.56',dy=13)
 src = src.replace('@gfx 860 740','@gfx 860 740\n'+'\n'.join(start))
 src += '\n'+'\n'.join(end)+'''
 qa_frame==4 ? (
@@ -586,5 +594,5 @@ with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='AssortQA',delete
     >
   >
 >
-""")
+""".replace("assort-check.jsfx",fixture.name))
     print(f.name)
