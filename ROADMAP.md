@@ -40,7 +40,7 @@
 
 ## 次の開発順案 ｜ Slice 実装後
 
-次の重点は Charlotte で「音を動かす」操作を揃えること。まず 1 画面で試し、使い勝手を確認した部品から共通化する。第 1 段階を試作中。第 2 段階以降は提案。
+次の重点は Charlotte で「音を動かす」操作を揃えること。まず 1 画面で試し、使い勝手を確認した部品から共通化する。第 2A 段階まで初回実装済み。次は 2B。
 
 ### 1. 共通 GUI の密度を Charlotte で試す
 
@@ -48,22 +48,22 @@
 - Charlotte の Slice、Cinnamon、LFO A/B、AMP・MOD の ADSR に適用。波形の高さは順に 24 → 68、44 → 84、60 → 88。実マウスでの微調整、Undo、見やすさの比較は [GUI-CHECKS](GUI-CHECKS.md) で追跡する。
 - 結果を見て Assort、Patisserie、Tiramisu と単体 FX に必要な箇所だけ展開する。Sprout のように操作数が少ない画面は個別に判断する。
 
-### 2A. Charlotte のグループと音量出力（調査・設計案）
+### 2A. Charlotte のグループと音量出力（初回実装済み）
 
-2026-12-17。実装前に音声経路を決める。参考にした [Phase Plant の Generator Groups / Envelope Output](https://kilohearts.com/docs/phase_plant) ではグループ境界で自動加算が切れ、出力モジュールが受け取った音に音量カーブを掛けて送り出す。変調用の [Envelope](https://kilohearts.com/docs/modulation) とは別の役割。
+2026-12-17。参考にした [Phase Plant の Generator Groups / Envelope Output](https://kilohearts.com/docs/phase_plant) ではグループ境界で自動加算が切れ、出力モジュールが受け取った音に音量カーブを掛けて送り出す。変調用の [Envelope](https://kilohearts.com/docs/modulation) とは別の役割。
 
-**現状**　[Charlotte](Effects/charlotte.jsfx) は打鍵ごとに [全行](Effects/stack.jsfx-inc) をステレオ 1 組にまとめ、AMP、ベロシティ、音量変調を掛けてから全声を合算し、共通 FX に送る。和音の各音は独立。同じ鍵の各層は AMP と後続の処理を共有する。MOD や RACK の Env で一部の Level を変調しても、AMP が閉じた後の余韻は残せない。
+**変更前**　[Charlotte](Effects/charlotte.jsfx) は打鍵ごとに [全行](Effects/stack.jsfx-inc) をステレオ 1 組にまとめ、AMP、ベロシティ、音量変調を掛けてから全声を合算し、共通 FX に送る。和音の各音は独立。同じ鍵の各層は AMP と後続の処理を共有する。MOD や RACK の Env で一部の Level を変調しても、AMP が閉じた後の余韻は残せない。
 
 | 案 | 操作と音の違い | 判断 |
 | --- | --- | --- |
 | 各音源に ADSR を内蔵 | 個別に鳴らせるが、2 台の合計を歪ませてからまとめて音量を絞る用途には別の段が要る | 見送り |
-| 同じ縦リスト内にグループを置き、出力に ADSR を持たせる | 共有したい音は同じグループ、分離したい音だけ新規グループ。処理の順序も見える | 第一候補 |
+| 同じ縦リスト内にグループを置き、出力に ADSR を持たせる | 共有したい音は同じグループ、分離したい音だけ新規グループ。処理の順序も見える | 採用 |
 | 任意の端子間を配線 | 分岐と再合流に強い。接続の手数が増える | Patisserie で扱う |
 
-- **操作案**　最初の音源でグループと Envelope Out を自動作成。「+ Generator」は選択グループに追加。「+ Group」で独立した出力を作る。まず各グループ末尾に 1 出力を常設し、全出力を既存 FX の入口で合算する。共通 AMP の二重掛けは避け、マスター Output は残す。任意位置の複数出力、FX 送信先指定、Curve Out、グループ間の経路は別途検討。
-- **表示案**　現行の AMP / MOD の高さ 23 の概形は縦方向の差を読み取りづらい。選択した Envelope Out または変調用 Env の編集面に高さ 100〜120 程度のグラフと数値を置く。非選択時はグループ名と短い要約を残す。時間軸の圧縮は明示し、減衰と余韻は実際のカーブに近づける。常時 2 面の拡大との比較も行う。
-- **内部設計**　既存の Yeast を再利用。各声 × 出力 ID で状態を持つ。現在は [発音管理](Effects/voice.jsfx-inc) の発音中フラグと AMP の段階が同じセル。ゲート、ペダル、消音、声の再割り当てを分離し、全出力の余韻が終わるまで声を維持する。従来の Amp ADSR を参照する変調はどの出力を指すか明示する。グループと出力の安定 ID、保存、Undo、削除時の接続解除を先に定義。上限と 16 行の数え方は負荷と表示を見て決める。
-- **検証案**　Slice の短い打音と Cinnamon の長いパッドを同時に鳴らし、打音だけに Sift を掛ける。和音、ペダル、連打、発音数超過でもパッドの余韻が途中で切れないこと。同じグループに移すと 2 音を一緒に処理できること。保存・並べ替え後も設定が別の層へ移らないこと。
+- [グループ出力](Effects/group-output.jsfx-inc) を導入。16 行をグループに分け、各グループ末尾に 1 出力を常設。Yeast を共用し、声ごと・グループごとに余韻を保持する。変調元 Amp A は A を参照する。
+- AMP / MOD から高さ 106 の編集画面に展開できる。時間軸は圧縮し、減衰と余韻は指数曲線で示す。
+- [Charlotte Duo](Examples/CharlotteDuo.RPP) と [検証](tests/charlotte_groups.py) で Slice と Sift、Cinnamon の分離を確認。実マウスの Undo、発音数上限での聴感、負荷比較は [確認リスト](GUI-CHECKS.md) に残す。
+- 任意位置の複数出力、グループ単位の FX 送信先、Curve Out、グループ間の経路は保留。
 
 ### 2B. Charlotte のモジュレーターと LFO（調査・設計案）
 

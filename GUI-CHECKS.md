@@ -2,6 +2,11 @@
 
 手元のマウス、ディスプレイ、耳で確認したらチェックを入れる。デモを保存するときは別名で。
 
+## Charlotte ｜ グループと Envelope Out
+
+- [x] REAPER 7.35 で模擬操作 343/343。グループ追加・行移動・削除後の再利用・独立したパラメータ・AMP / MOD の拡大を検査。[発音検査](tests/charlotte_groups.py) は初回と再読込後に各 9/9。保存した Duo の音色データを照合。
+- [ ] [CharlotteDuo.RPP](Examples/CharlotteDuo.RPP) で Sift を A から B へ移動し、グループと音の変化を聴く。Undo / Redo、ペダル、連打、9 音目の切り替えと最大負荷を確認する。
+
 ## Charlotte ｜ 中型ノブと波形
 
 - [x] REAPER 7.35 で [操作テスト](tests/charlotte_gui.py) を実行。Chocolat 等倍、Whipped Cream 80%（検査用に 1064 × 664 で開き slider40 を 1 に固定）とも模擬入力 326/326。Slice、Cinnamon、AMP / MOD、LFO の表示を確認。

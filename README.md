@@ -442,8 +442,17 @@ Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は S
 
 **+ Add → Cinnamon** でウェーブテーブルを追加する。Classic の Position で Sine → Reed → Hollow → Glass を連続的に移動する。Position を 25% にして **+ Mod → Macro 5** を選び、深さを +75% にすると、Macro 5 を回すにつれて波形が Glass まで変わる。Tune と Level にも別々のマクロを割り当てられる。Pan は手動で調整する。
 
-1 レーンに最大 16 個。音源はそこまでの信号に加算され、フィルターは上の音だけを加工する。
-末尾の音量 ADSR と Output はレーン全体で共有する。6 行目以降は Next / Previous で移動する。
+### グループで音を重ねる
+
+[CharlotteDuo.RPP](Examples/CharlotteDuo.RPP) では A の Slice を Sift に通し、短い陶器音にした。B の Cinnamon は 155 ms で立ち上がり、鍵を離しても余韻が続く。Biscuit がリズムを刻む。B を選び **AMP B +** を開いて Release を短くすると違いが分かる。Macro 1 で B の波形を動かせる。
+
+- **+ Add** は選択中のグループ末尾へ追加。**+ Group** は音源を選んで別のグループを作る。全体で最大 16 行。各グループの Envelope Out は行数に含めない。
+- 各行の左端の文字から移動先を選ぶ。移動先の末尾に入る。Up / Down で同じグループ内の順序を変える。最後の行を取り除くとグループが消える。6 行目以降はページを切り替える。
+- フィルターは同じグループ内で上にある行だけを加工する。**AMP A +** などで選択グループの ADSR、Gain、Pan を編集する。**MOD +** は変調用 ADSR。拡大グラフは時間軸を圧縮して表示し、下のノブで操作する。
+- 変調元 **Amp A** はグループ A 用の ADSR を参照する。A に音源がなくても変調用に動作する。全グループを合算して共通の Output と FX へ送る。
+
+### 変調を割り当てる
+
 変調表は Osc A・B、最初の Flour（Noise）と Sift、Output に対応する。追加行にはノブの下に **+ Mod** がある。
 
 1. **+ Add → Sift** で 2 台目を置き、Cutoff の **+ Mod → Macro 5** を選ぶ。下の **MACROS** で Macro 5 を選んで **Assign → Cutoff** でも接続できる。
@@ -454,7 +463,7 @@ Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は S
 
 行を移動しても変調先は変わらない。名前付きの行を削除して同じ枠を追加すると、変調の割り当ては復帰する。
 
-保存形式は v8。同梱デモの v7 も読み込める。
+保存形式は v9。v7 と v8 の行はすべてグループ A に入る。
 
 オレンジの弧は変調できる範囲の目安。外側の点は直近に発音したボイスの値を示す。
 MOD MATRIX には従来の 4 本がある。複数のルートが同じ対象を動かすときは加算してから範囲を制限する。
@@ -467,7 +476,7 @@ Velocity や Wheel で音を絞る場合は負の値を使う。
 | FILTER | Low、Band、High を切り替える。Noise は両発振器が Off でも使える |
 | Output / MOD | 左の ADSR は音量、MOD は任意の変調先用。サステインペダルに両方が追従する |
 | LFO A / B | A は Hz、B は 4 分音符単位の周期。テンポに追従し、打鍵で位相をリセットしない |
-| 変調元 | LFO A、LFO B、Mod ADSR、Amp ADSR、Velocity、Wheel、打鍵ごとの Random、中央 C 基準の Key |
+| 変調元 | LFO A、LFO B、Mod ADSR、Amp A、Velocity、Wheel、打鍵ごとの Random、中央 C 基準の Key |
 | 変調先 | Cutoff、Resonance、各発振器の Tune・Level・Pan、Noise、Volume |
 
 ### Factory の Macro を弾く

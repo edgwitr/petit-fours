@@ -1,0 +1,90 @@
+// Row ID -> output ID (0=A). 22 map cells, then 16 x [A,D,S,R,gain dB,pan].
+// Output A uses the host's four automated envelope parameters.
+@init
+function pf_groups_size() (22+16*6;);
+function pf_group_params(map,g) (map+22+6*g;);
+function pf_group_default(map,g) local(v) (
+  v=pf_group_params(map,g);
+  v[0]=10; v[1]=450; v[2]=65; v[3]=350; v[4]=v[5]=0;
+);
+function pf_groups_init(map) local(g) (
+  memset(map,0,22); g=0; loop(16,pf_group_default(map,g); g+=1;);
+);
+function pf_groups_valid(map,lane) local(i,g,prev,seen,v,ok) (
+  i=1; ok=1; loop(21,
+    g=map[i]; ok &= g>=0 && g<16 && g==floor(g) && (!g || pf_stack_row(lane,i)[0]);
+    i+=1;
+  );
+  i=seen=0; prev=-1;
+  ok ? loop(pf_stack_count(lane),
+    g=map[lane[i]]; g!=prev ? (seen & (1<<g) ? ok=0; seen|=1<<g; prev=g;);
+    i+=1;
+  );
+  g=0; loop(16,
+    v=pf_group_params(map,g);
+    ok &= v[0]>=1 && v[0]<=3000 && v[1]>=10 && v[1]<=4000 &&
+          v[2]>=0 && v[2]<=100 && v[3]>=10 && v[3]<=6000 &&
+          abs(v[4])<=24 && abs(v[5])<=100;
+    g+=1;
+  ); ok;
+);
+function pf_group_mask(map,lane) local(i,bits) (
+  i=bits=0; loop(pf_stack_count(lane),bits|=1<<map[lane[i]]; i+=1;); bits;
+);
+function pf_group_free(map,lane) local(bits,g) (
+  bits=pf_group_mask(map,lane); g=0; while(g<16 && (bits & (1<<g)))(g+=1;); g;
+);
+// Append to the target run, keeping all other rows in order.
+function pf_group_move(map,lane,pos,g) local(id,n,i,to,old) (
+  n=pf_stack_count(lane);
+  pos>=0 && pos<n && g>=0 && g<16 ? (
+    id=lane[pos]; old=map[id];
+    i=0; to=-1;
+    loop(n,i!=pos && map[lane[i]]==g ? to=i; i+=1;);
+    to<0 ? to=n-1 : to<pos ? to+=1;
+    while(pos!=to)(i=pos<to ? 1 : -1; pf_order_move(lane,16,pos,i); pos+=i;);
+    map[id]=g;
+    !(pf_group_mask(map,lane) & (1<<old)) ? pf_group_default(map,old);
+  ); pos;
+);
+// Snapshot runs once per block. Each record has a plan pointer, row count,
+// stable ID, four envelope coefficients and stereo gain. State is per ID.
+function pf_groups_compile(map,plan,n,runs,states) local(g,last,r,v,i,count,mask) (
+  last=-1; count=mask=i=0;
+  loop(n,
+    g=map[plan[8]];
+    g!=last ? (
+      r=runs+9*count; count+=1; r[0]=plan; r[1]=0; r[2]=g;
+      v=pf_group_params(map,g);
+      r[3]=pf_env_attack(v[0]); r[4]=pf_env_decay(v[1]);
+      r[5]=v[2]*0.01; r[6]=pf_env_release(v[3]);
+      r[7]=pf_gain(v[4])*pf_pan_gain(-v[5]*0.01);
+      r[8]=pf_gain(v[4])*pf_pan_gain(v[5]*0.01);
+      mask|=1<<g; last=g;
+    );
+    r[1]+=1; plan+=9;
+  );
+  i=1; loop(15,!(mask & (1<<i)) ? memset(states+24*i,0,24); i+=1;);
+  count;
+);
+function pf_group_env(buf,stage,stamp,inc,fall,hold,tail) (
+  buf[2]!=stamp ? (buf[0]=buf[1]=0; buf[2]=stamp;);
+  pf_adsr_gate(buf,stage!=4,stamp,inc,fall,hold,tail);
+);
+// The MIDI gate outlives any individual output. Use the loudest envelope
+// for voice stealing and retire a released voice only after the final tail.
+function pf_groups_render(runs,n,states,voice,p,amp_a,hz,controls,external,bank,slew)
+instance(left,right) local(g,v,peak,buf) (
+  peak=left=right=0;
+  loop(n,
+    g=runs[2]; buf=states+24*g+3*voice;
+    v=g ? pf_group_env(buf,p[0],p[3],runs[3],runs[4],runs[5],runs[6]) : amp_a;
+    peak=max(peak,v);
+    buf[0] ? (
+      this.layer.pf_stack_render(runs[0],runs[1],voice,p[3],hz,controls,external,bank,slew);
+      left+=this.layer.left*v*runs[7]; right+=this.layer.right*v*runs[8];
+    );
+    runs+=9;
+  );
+  p[5]=peak; p[0]==4 && !peak ? p[0]=0;
+);

@@ -190,14 +190,28 @@ function ui_dial_write(id,v,finish) (
 );
 // Schematic time axis. Reserve 30% for sustain so long tails remain legible.
 function ui_adsr(x,y,w,h,attack,decay,sustain,release)
-local(a,d,r,scale,hold) (
+local(a,d,r,scale,hold,i,t,b,c) (
   a=sqrt(attack); d=sqrt(decay); r=sqrt(release);
   scale=0.7*w/max(1,a+d+r);
   a=x+a*scale; d=a+d*scale; r=x+w-r*scale;
   hold=y+h*(1-sustain*0.01);
   ui_dim(); gfx_a=0.28; ui_line(x,y+h,x+w,y+h);
-  ui_color(); ui_line(x,y+h,a,y); ui_line(a,y,d,hold);
-  ui_line(d,hold,r,hold); ui_line(r,hold,x+w,y+h);
+  ui_color(); ui_line(x,y+h,a,y); ui_line(d,hold,r,hold);
+  h<64 ? (ui_line(a,y,d,hold); ui_line(r,hold,x+w,y+h);) : (
+    // Match Yeast's -40 dB decay residual and -60 dB release.
+    i=0; b=y; c=hold;
+    loop(64,
+      t=(i+1)/64;
+      ui_line(a+(d-a)*i/64,b,a+(d-a)*t,hold-(hold-y)*exp(-4.605*t));
+      ui_line(r+(x+w-r)*i/64,c,r+(x+w-r)*t,y+h-(y+h-hold)*exp(-6.908*t));
+      b=hold-(hold-y)*exp(-4.605*t); c=y+h-(y+h-hold)*exp(-6.908*t); i+=1;
+    );
+    ui_dim(); gfx_a=0.3;
+    ui_line(a,y,a,y+h); ui_line(d,y,d,y+h); ui_line(r,y,r,y+h);
+    ui_orange(); gfx_circle(a*ui_s,y*ui_s,3*ui_s,1,1);
+    gfx_circle(d*ui_s,hold*ui_s,3*ui_s,1,1);
+    gfx_circle(r*ui_s,hold*ui_s,3*ui_s,1,1);
+  );
 );
 // Standard (0) and compact (1) share fonts and logical drag travel.
 function ui_knob_radius(size) (size ? 17 : 26;);

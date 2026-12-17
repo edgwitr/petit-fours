@@ -7,7 +7,7 @@ function charlotte_input(q,i,field,x,y) local(k,hot,j,pick,n) (
   hot=ui_hit(x-63,y-10,126,21);
   hot && ui_click ? (
     strcpy(#mod_menu,q[0]==1 ? "Random noise" : q[0]==5 ? "Off" : "Zero");
-    strcat(#mod_menu,"|LFO A|LFO B|Mod ADSR|Amp ADSR|Velocity|Wheel|Random|Key|Macro 1|Macro 2|Macro 3|Macro 4|Macro 5|Macro 6|Macro 7|Macro 8");
+    strcat(#mod_menu,"|LFO A|LFO B|Mod ADSR|Amp A|Velocity|Wheel|Random|Key|Macro 1|Macro 2|Macro 3|Macro 4|Macro 5|Macro 6|Macro 7|Macro 8");
     j=0;
     loop(q[0]==5 ? 6 : i,
       rates[j] && mods[j*68]!=5 ? (charlotte_module_name(j); strcat(#mod_menu,"|"); strcat(#mod_menu,#mod_name););
@@ -161,7 +161,7 @@ function charlotte_via(j,x,y) local(idx,k,hot,pick,i,n) (
   hot=ui_hit(x-41,y-10,82,20);
   hot && ui_click ? (
     gfx_x=(x-40)*ui_s; gfx_y=y*ui_s;
-    strcpy(#via_menu,"Direct|Macro 1|Macro 2|Macro 3|Macro 4|Macro 5|Macro 6|Macro 7|Macro 8|LFO A|LFO B|Mod ADSR|Amp ADSR|Velocity|Wheel|Random|Key");
+    strcpy(#via_menu,"Direct|Macro 1|Macro 2|Macro 3|Macro 4|Macro 5|Macro 6|Macro 7|Macro 8|LFO A|LFO B|Mod ADSR|Amp A|Velocity|Wheel|Random|Key");
     i=0;
     loop(6,
       rates[i]!=0 && mods[i*68]!=5 ? (

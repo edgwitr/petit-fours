@@ -29,7 +29,7 @@ function charlotte_source_label(v) (
   v==1 ? strcpy(#charlotte_label,"LFO A") :
   v==2 ? strcpy(#charlotte_label,"LFO B") :
   v==3 ? strcpy(#charlotte_label,"Mod ADSR") :
-  v==4 ? strcpy(#charlotte_label,"Amp ADSR") :
+  v==4 ? strcpy(#charlotte_label,"Amp A") :
   v==5 ? strcpy(#charlotte_label,"Velocity") :
   v==6 ? strcpy(#charlotte_label,"Wheel") :
   v==7 ? strcpy(#charlotte_label,"Random") :
@@ -39,7 +39,7 @@ function charlotte_source_label(v) (
   );
 );
 function charlotte_source(id,x,y,w) local(i) (
-  strcpy(#route_choices,"Off|LFO A|LFO B|Mod ADSR|Amp ADSR|Velocity|Wheel|Random|Key");
+  strcpy(#route_choices,"Off|LFO A|LFO B|Mod ADSR|Amp A|Velocity|Wheel|Random|Key");
   i=0; loop(6,
     strcat(#route_choices,"|");
     !pf_box_kind(patch,i) ? strcat(#route_choices,"#");

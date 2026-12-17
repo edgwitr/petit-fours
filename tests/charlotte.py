@@ -59,7 +59,7 @@ def serialized(name):
     order=[i for i,j in [(1,0),(2,6),(3,26)] if float(vals[j])]+[4]
     return encode_state(maps[name],order=[] if name=='Init' else order)
 
-def encode_state(grid,fx_patch=(),order=(1,2,4),rows=None,tail=()):
+def encode_state(grid,fx_patch=(),order=(1,2,4),rows=None,tail=(),groups=None):
     assert len(grid)<=812
     lane=list(order)+[0]*(184-len(order))
     for i in order:
@@ -72,6 +72,10 @@ def encode_state(grid,fx_patch=(),order=(1,2,4),rows=None,tail=()):
         assert i>=6 and len(row)==8
         lane[16+8*(i-1):16+8*i]=row
     values=[7]+grid+[0]*(812-len(grid))+list(fx_patch or [4]+[0]*339+[1]*4+[0]*240)+lane+list(tail)
+    if groups is not None:
+        assert len(values)==2149 and len(groups)==118
+        values[0]=9
+        values+=groups
     payload = struct.pack(f'<{len(values)}f',*values)
     lines = textwrap.wrap(base64.b64encode(payload).decode(),128)
     return '      <JS_SER\n'+''.join('        '+x+'\n' for x in lines)+'      >'
@@ -312,7 +316,27 @@ def ribbon_demo():
 
 ribbon=root/'Examples/CharlotteRibbon.RPP'
 check_demo(ribbon,ribbon_demo())
-print('31 patches and nine Charlotte demos verified')
+def duo_demo():
+    # A short ceramic strike through Sift over a slowly blooming wavetable.
+    groups=[0]*22+[10,450,65,350,0,0]*16
+    groups[7]=1
+    groups[27]=-22
+    groups[28:34]=[155,640,72,1150,-3,20]
+    rows={6:[8,0,90,0,0,0,0,1],7:[6,28,0,46,0,0,0,1]}
+    links=[0]*160
+    links[10:12]=[1,0.55]
+    state=encode_state([],order=(6,4,7),rows=rows,tail=links+[0]*408,groups=groups)
+    song=expression(state,True).replace('Rack - C x E and H','Duo / A Cup + B Cinnamon')
+    params=song.split('charlotte.jsfx" ""\n        ')[1].splitlines()[0]
+    v=params.split()
+    v[12:20]=['5200','12','0','-10','1','145','0','60']
+    v[40]='35'
+    drums=(root/'Examples/Marbling.RPP').read_text().split('  <TRACK\n')[-1]
+    return song.replace(params,' '.join(v)).removesuffix('>\n')+'  <TRACK\n'+drums
+
+duo=root/'Examples/CharlotteDuo.RPP'
+check_demo(duo,duo_demo())
+print('31 patches and ten Charlotte demos verified')
 
 
 
@@ -345,32 +369,40 @@ for example in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen):
         assert v[1397] in (1,3,5)
 wheel,=read_states(motion.read_text())
 assert wheel[221+2]==6 and wheel[221+10]==13 and wheel[361+1]==1
+def current_state(v):
+    if v[0]==9:
+        return v
+    assert v[0]==7
+    v=v+[0]*(2085-len(v))
+    links=sum((v[i:i+6]+[0]*4 for i in range(1581,1677,6)),[])
+    return [9]+v[1:1581]+links+v[1677:]+[0]*22+[10,450,65,350,0,0]*16
+
 if '--check-links' in sys.argv:
     # Save the GUI fixture after its last frame, reopen with Charlotte, then resave.
     saved = Path(sys.argv[sys.argv.index('--check-links')+1])
     state, = read_states(saved.read_text())
-    assert len(state)==2085 and state[1397:1402]==[1,4,6,7,8]
-    assert state[1397+16+6*8]==3
-    assert state[1581:1677]==[0]*6+[5,0.25]+[0]*4+[10,0.25]+[0]*82
-    print('Second Sift retained Macro 5 and Cinnamon retained Ratio B')
+    assert len(state)==2267 and state[1397:1401]==[6,4,7,0]
+    assert state[2149:2171]==[0]*7+[1]+[0]*14
+    assert state[2177:2183]==[188,450,65,350,0,0]
+    print('Group B retained its independent attack after reassignment')
 if '--check-shared' in sys.argv:
     # Save Assort QA and Charlotte GUI check together after both finish.
     saved = Path(sys.argv[sys.argv.index('--check-shared')+1])
     standalone, synth = read_states(saved.read_text())
-    assert len(standalone)==992 and len(synth)==2085
-    embedded = synth[813:1397] + synth[1677:]
+    assert len(standalone)==992 and len(synth)==2267
+    embedded = synth[813:1397] + synth[1741:2149]
     assert standalone[:3]==embedded[:3] and standalone[4:]==embedded[4:]
     assert standalone[320:329:3]==[2,4,3] and standalone[652:656]==[4,9,1,0]
     assert standalone[11]==10 and standalone[14]==11
-    assert synth[1593:1595]==[standalone[11],0.25]
+    assert synth[1601:1603]==[standalone[11],0.25]
     print('Shared Mille Stripe modulation verified')
 if '--check-rack' in sys.argv:
     saved = Path(sys.argv[sys.argv.index('--check-rack')+1])
     original = root/'Examples'/saved.name
-    assert original in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen,ribbon) and not saved.samefile(original)
-    expected = [v + [0]*(2085-len(v)) for v in read_states(original.read_text())]
+    assert original in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen,ribbon,duo) and not saved.samefile(original)
+    expected = [current_state(v) for v in read_states(original.read_text())]
     actual=list(read_states(saved.read_text()))
-    if original==ribbon:
+    if original in (ribbon,duo):
         # REAPER adds Biscuit's initial pattern to the MIDI drum track.
         assert len(actual)==2 and len(actual.pop())==160
     assert expected and actual==expected

@@ -1,6 +1,6 @@
 // The first pair, noise and filter reuse the named matrix destinations.
 // Additional rows keep their parameters with the module, independent of order.
-function charlotte_add(kind) local(id,q,k,n) (
+function charlotte_insert(kind,g) local(id,q,k,n) (
   n=pf_stack_count(lane);
   id=pf_stack_add(lane,kind);
   id ? (
@@ -11,7 +11,29 @@ function charlotte_add(kind) local(id,q,k,n) (
     ) : id==3 ? ui_patch_value(27,q[1]) : id==4 ? (
       ui_patch_value(13,q[1]); ui_patch_value(14,q[2]); ui_patch_value(15,q[3]);
     );
-    gen_sel=n; ui_changed();
+    gen_sel=pf_group_move(groups,lane,n,g); env_view=0; ui_changed();
+  );
+);
+function charlotte_add(kind) (
+  charlotte_insert(kind,lane[0] ? groups[lane[gen_sel]] : 0);
+);
+function charlotte_group_menu(pos) local(mask,i,m,g) (
+  mask=pf_group_mask(groups,lane); i=0; strcpy(#group_menu,"");
+  loop(16,
+    mask & (1<<i) ? (
+      sprintf(#group_item,"%s%sGroup %c",strlen(#group_menu) ? "|" : "",groups[lane[pos]]==i ? "!" : "",65+i);
+      strcat(#group_menu,#group_item);
+    );
+    i+=1;
+  );
+  pf_group_free(groups,lane)<16 ? strcat(#group_menu,"|+ New group");
+  m=candy_menu(24,ui_y,#group_menu);
+  m ? (
+    i=0; g=pf_group_free(groups,lane);
+    loop(16,mask & (1<<i) ? (m-=1; !m ? g=i;); i+=1;);
+    g<16 && g!=groups[lane[pos]] ? (
+      gen_sel=pf_group_move(groups,lane,pos,g); env_view=0; ui_changed();
+    );
   );
 );
 function charlotte_range(v,x,y,value,lo,hi,span,lg) local(n,d,a,b,live_pos) (
@@ -104,12 +126,37 @@ function charlotte_slice_view(id,q,base) local(j,b,mark) (
   0;
 );
 function charlotte_plain_view(id,q,base) (0;);
+// Group A and MOD use host sliders. Other groups use signed memory IDs.
+function charlotte_adsr_controls(g,modulation,x,y,dx,expanded)
+local(v,first,step,a,d,s,r) (
+  v=pf_group_params(groups,g);
+  first=modulation ? 21 : g ? -v : 17; step=first<0 ? -1 : 1;
+  ui_knob_sized(first,x,y,"Attack","%.0f ms",1,3000,1,10,1,1);
+  ui_knob_sized(first+step,x+dx,y,"Decay","%.0f ms",10,4000,1,450,1,1);
+  ui_knob_sized(first+2*step,x+2*dx,y,"Sustain","%.0f %%",0,100,1,65,0,1);
+  ui_knob_sized(first+3*step,x+3*dx,y,"Release","%.0f ms",10,6000,1,350,1,1);
+  a=ui_dial_value(first); d=ui_dial_value(first+step);
+  s=ui_dial_value(first+2*step); r=ui_dial_value(first+3*step);
+  expanded ? (
+    ui_adsr(342,94,522,106,a,d,s,r);
+    !modulation ? (
+      ui_knob_sized(-v-4,735,y,"Gain","%.0f dB",-24,24,1,0,0,1);
+      ui_knob_sized(-v-5,825,y,"Pan","%.0f",-100,100,1,0,0,1);
+    );
+  ) : modulation ? ui_adsr(526,314,341,23,a,d,s,r) : ui_adsr(100,314,240,23,a,d,s,r);
+);
 function charlotte_lane()
-local(n,i,j,id,q,k,y,m,act,first,base,links,b,found,rows,p,start) (
+local(n,i,j,id,q,k,y,m,act,first,base,links,b,found,rows,p,start,g,move,old) (
   rows=5;
   n=pf_stack_count(lane);
   ui_panel(12,50,300,250);
-  sprintf(#gen_count,"GENERATORS   %d",n); ui_caption(24,72,#gen_count);
+  sprintf(#gen_count,"GEN   %d/16",n); ui_caption(24,72,#gen_count);
+  n && n<16 && candy_button(106,59,86,"+ Group",0) ? (
+    q=pf_stack_row(lane,5);
+    m=candy_menu(106,84,q[0] ? "<? stack_menu(1,1); ?>" : "<? stack_menu(1,0); ?>");
+    m ? charlotte_insert(m,pf_group_free(groups,lane));
+    n=pf_stack_count(lane);
+  );
   n<16 && candy_button(196,59,105,"+ Add",0) ? (
     q=pf_stack_row(lane,5);
     m=candy_menu(196,84,!n ? "<? stack_menu(1,0); ?>" :
@@ -119,40 +166,53 @@ local(n,i,j,id,q,k,y,m,act,first,base,links,b,found,rows,p,start) (
   );
   gen_sel=max(0,min(n-1,gen_sel)); p=ui_page_for(gen_sel,rows);
   start=rows*ui_pager(23,265,278,n,rows,p);
-  start!=p*rows ? gen_sel=start;
+  start!=p*rows ? (gen_sel=start; env_view=0;);
   !n ? (
     ui_dim(); ui_text(162,149,"Start with a sound source",1,1);
     candy_button(72,169,180,"+ Saw oscillator",0) ? charlotte_add(1);
   );
-  j=0; act=0;
+  j=0; act=move=0;
   loop(min(rows,n-start),
     i=j+start; y=92+j*33;
     id=lane[i]; q=pf_stack_row(lane,id); k=q[0];
     sprintf(#gen_name,"%02d    %s",i+1,id==1 ? "Osc A" : id==2 ? "Osc B" :
       pf_stack_name(k));
-    candy_button(23,y,165,#gen_name,gen_sel==i) ? gen_sel=i;
-    i>0 && candy_button(193,y,33,"Up",0) ? (act=-1; first=i;);
-    i<n-1 && candy_button(228,y,43,"Down",0) ? (act=1; first=i;);
+    g=groups[id]; sprintf(#group_badge,"%c",65+g);
+    candy_button(23,y,37,#group_badge,groups[lane[gen_sel]]==g) ? move=i+1;
+    groups[lane[gen_sel]]==g ? ui_pair(1,1,1,0.035,0.055,0.08) : ui_dim(); ui_line(49,y+11,52,y+14); ui_line(52,y+14,55,y+11);
+    candy_button(63,y,125,#gen_name,gen_sel==i && !env_view) ? (gen_sel=i; env_view=0;);
+    i>0 && groups[lane[i-1]]==g && candy_button(193,y,33,"Up",0) ? (act=-1; first=i;);
+    i<n-1 && groups[lane[i+1]]==g && candy_button(228,y,43,"Down",0) ? (act=1; first=i;);
     candy_button(274,y,27,"x",0) ? (act=2; first=i;);
     j+=1;
   );
-  act==2 ? pf_clip_drop(lane[first]);
+  move ? charlotte_group_menu(move-1);
+  act==2 ? (pf_clip_drop(lane[first]); old=groups[lane[first]]; groups[lane[first]]=0;);
   act && pf_stack_edit(lane,first,act==2 ? 0 : act) ? (
     n=pf_stack_count(lane);
+    act==2 && !(pf_group_mask(groups,lane) & (1<<old)) ? pf_group_default(groups,old);
+    env_view=0;
     gen_sel=max(0,min(n-1,first+(act==2 ? 0 : act)));
     ui_changed();
   );
-  n && n<=rows ? (ui_dim(); ui_text(162,278,"Top to bottom   /   Envelope Out",3,1););
+  n && n<=rows ? (ui_dim(); ui_text(162,278,"Letter: move to group   /   AMP: edit",3,1););
   ui_panel(318,50,570,250);
-  n ? (
+  g=n ? groups[lane[gen_sel]] : 0;
+  env_view && (n || env_view==2) ? (
+    sprintf(#group_title,"GROUP %c   /   ENVELOPE OUT",65+g);
+    ui_caption(338,72,env_view==2 ? "MOD ENVELOPE" : #group_title);
+    ui_dim(); ui_text(632,72,"Time compressed",3,1);
+    candy_button(780,58,85,"Done",0) ? (env_view=0; ui_click=0;);
+    env_view ? charlotte_adsr_controls(g,env_view==2,374,253,env_view==2 ? 144 : 90,1);
+  ) : n ? (
     id=lane[gen_sel]; q=pf_stack_row(lane,id); k=q[0];
     base=id==1 ? 1 : id==2 ? 7 : -q-1;
     links=id>=6 ? pf_stack_links(lane,id) : 0;
     <? stack_views(); ?>
     pf_stack_processor(k) ? (
-      found=j=0; loop(gen_sel,b=pf_stack_row(lane,lane[j]); !pf_stack_processor(b[0]) ? found=1; j+=1;);
+      found=j=0; loop(gen_sel,b=pf_stack_row(lane,lane[j]); groups[lane[j]]==g && !pf_stack_processor(b[0]) ? found=1; j+=1;);
       found ? ui_dim() : ui_warning();
-      ui_text(600,id>=6 ? 273 : 253,found ? "Processes only the sources above this row." : "No input. Move a source above this row.",1,1);
+      ui_text(600,id>=6 ? 273 : 253,found ? "Processes the rows above in this group." : "No input. Move a source above this row.",1,1);
     );
   ) : (
     ui_caption(338,76,"EMPTY LANE");
@@ -161,12 +221,11 @@ local(n,i,j,id,q,k,y,m,act,first,base,links,b,found,rows,p,start) (
   );
   ui_panel(12,306,434,120);
   n ? (
-    ui_caption(24,326,"AMP");
-    ui_adsr(72,314,268,23,slider17,slider18,slider19,slider20);
-    <? sized_knob(17,55,383,"Attack","%.0f ms",1,1); ?>;
-    <? sized_knob(18,141,383,"Decay","%.0f ms",1,1); ?>;
-    <? sized_knob(19,227,383,"Sustain","%.0f %%",0,1); ?>;
-    <? sized_knob(20,313,383,"Release","%.0f ms",1,1); ?>;
+    sprintf(#group_amp,"AMP %c +",65+g);
+    ui_button(20,313,74,26,#group_amp,env_view==1) ? env_view=env_view==1 ? 0 : 1;
+    env_view!=1 ? charlotte_adsr_controls(g,0,55,383,86,0) : (
+      ui_dim(); ui_text(180,377,"Editing Envelope Out above",1,1);
+    );
     charlotte_knob(16,399,366,"Output","%.1f dB",-48,0,0.1,-12,0,9);
   ) : (ui_dim(); ui_text(229,366,"No output",1,1););
 );
