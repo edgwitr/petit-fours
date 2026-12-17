@@ -10,6 +10,8 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 
 - [x] 2026-12-18 REAPER 7.35、48 kHz。通常版 339/339、64 枠検証版 114/114。模擬入力と出力値で [Sugar 直結と Yeast → Salt](Design/Patisserie.md) を比較。離鍵 30 ms 後の無音と余韻、未配線の Velocity による音量変化、Gate を外して並べ替えた後の MIDI / Auto での無音を確認。
 - [x] 2026-12-18 REAPER 7.35、通常版 349/349、64 枠検証版 117/117。模擬操作で 2 枠追加の Undo 通知が 1 回、Salt の Control 切断後に並べ替えても無音。Bowl で同じ Sugar の直結と Salt 経由を合流させ、離鍵 30 ms 後から 256 サンプルは Salt 側だけが出力されることを確認。保存・再読込後の再保存も 38/38。
+- [x] 2026-12-18 REAPER 7.35、48 kHz。通常版 351/351、64 枠検証版 119/119。離鍵 125 ms 後に Yeast と Sift の表示順を入れ替えても、離鍵後 1 秒間の各サンプルの絶対差が 1e-9 未満で、声を解放したサンプルも一致した。
+- [x] [履歴テスト](tests/patisserie_undo.py) で REAPER の Edit FX が 3 件。Undo で Off → MIDI Gate → 空、Redo で MIDI Gate → Off → MIDI Velocity。各段階の保存データが期待値とバイト単位で一致。FX ウィンドウを閉じた操作は別の履歴になる。
 - [ ] [FirstKeys](Examples/FirstKeys.RPP) で + Sugar and Salt を選び、再生。Undo 1 回で空に戻り、Redo で配線が戻る。
 - [ ] 同じ 2 経路を同一の打鍵強度で聴き比べる。Yeast の Gate を外した状態と Wafer に差し替えた状態で、保存・再読込と Undo 後の入力表示と音を確認する。
 - [ ] Charlotte で同じグループに Sift を 2 台置き、各 Cutoff に Macro 1 を逆方向の深さで割り当てる。移動後も接続が同じ部品を追うか、削除からの Undo と新規追加でどの接続が戻るかを比較する。元の曲のコピーで Cutoff のオートメーションも確認する。

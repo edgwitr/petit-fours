@@ -34,6 +34,7 @@ block=block.replace('pf_midi_block();','')
 src,serialize=src.rsplit('@serialize',1)
 src+='''
 
+qa_reference=pf_reserve(ceil(srate));
 qa_store=pf_reserve(pf_patch_size(4,5));
 function check(ok,tag) (
   qa_total+=1;
@@ -148,6 +149,30 @@ qa_frame==1 ? (
   );
   check(qa_raw>1 && qa_tail>1 && qa_err<0.00001,"splitBowlRelease");
   pf_midi_event(176,120,0);
+  // Repeat the same note, moving Yeast past Sift during the second tail.
+  // Capture one second: 500 ms to -60 dB, then down to the voice cutoff.
+  qa_pass_index=0; qa_max_error=0;
+  loop(2,
+    rebuild=1; pastry_plan(0);
+    pf_midi_event(144,69,127); render(ceil(srate*0.06));
+    pf_midi_event(128,69,0); qa_i=qa_end=0;
+    loop(ceil(srate),
+      qa_i==ceil(srate*0.125) ? (
+        qa_pass_index ? pastry_move(2,-1);
+        pastry_plan(0);
+      );
+      qa_v=pastry_tick();
+      qa_pass_index ? qa_max_error=max(qa_max_error,abs(qa_reference[qa_i]-qa_v))
+                    : qa_reference[qa_i]=qa_v;
+      !0[0] && !qa_end ? qa_end=qa_i+1;
+      qa_i+=1;
+    );
+    !qa_pass_index ? qa_first_end=qa_end;
+    qa_pass_index+=1;
+  );
+  check(model[3]==3 && qa_first_end>srate*0.75 && qa_first_end==qa_end,"sameLifetime");
+  check(qa_max_error<0.000000001,"sameRelease");
+  pastry_move(1,1);
   check(pastry_try(pastry_bowl(),1,0,1) && pastry_try(3,1,0,1),"unplugGate");
   pastry_move(2,-1); pastry_plan(0);
   pf_midi_event(144,69,127);

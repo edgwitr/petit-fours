@@ -23,7 +23,7 @@
 - [x] [初期配線と発音管理の設計](Design/Patisserie.md) に鍵盤追従、Gate、Velocity、声の解放の分担を記録。REAPER で Sugar → Bowl と Sugar → Sift → Salt → Bowl の離鍵を比較した。
 - [x] [FirstKeys](Examples/FirstKeys.RPP) で空の Init から Sugar 単体と Sugar ＋ Salt を選べる。Bowl で直結音と Release が合流したときの出力を検証した。
 - [x] Yeast の Gate が Off の場合と Wafer から受ける場合を MIDI と Auto で検証。並べ替えたパッチの端子を保存・再読込して比較した。
-- [ ] 同じパッチの並べ替え前後で Release 全体の出力を比較し、実際の Undo で切断と差し替えが戻ることを確認する。
+- [x] 余韻の途中で Yeast を移動しても波形と声の解放時刻が一致。REAPER の [Undo と Redo](tests/patisserie_undo.py) で 2 枠追加、Salt Control の切断、Velocity への差し替えを往復し、各段階の保存内容を照合した。
 - [ ] 既存曲の鳴り方を先に記録し、旧パッチの扱いを決めてから既定動作を変更する。[Patisserie](Examples/Patisserie.RPP) と [Clockwork](Examples/Clockwork.RPP) で保存・再読込と Undo を確認する。
 
 ### 2. Charlotte ｜ 同じ部品は同じ手順で編集する
