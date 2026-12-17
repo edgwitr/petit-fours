@@ -7,7 +7,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全8
 | 入口 | 内容 |
 | --- | --- |
 | [Recipe](Effects/Recipe.md) | 単体版、共通ラック、Charlotte 発音部、Patisserie の対応と端子一覧 |
-| [開発ロードマップ](ROADMAP.md) | 製品ごとの設計方針、次の開発順、実装記録 |
+| [開発ロードマップ](ROADMAP.md) | 製品ごとの設計方針、開発順、完了条件、[実装記録](DEVELOPMENT-HISTORY.md) |
 | [GUI 確認リスト](GUI-CHECKS.md) | REAPER で試す操作と期待する結果 |
 | [エフェクト一覧と実装計画](Effects/FX.md) | 単体版、Assort、Charlotte の機能差と追加候補 |
 | [Assort](#assort) | ひとつの JSFX 内で FX を組み合わせ、マクロ、LFO、ステップ、描画、演算で変調するステレオラック |

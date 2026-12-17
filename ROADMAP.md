@@ -1,163 +1,103 @@
 # Petit Fours 開発ロードマップ
 
-2026-12-18 方針見直し。次の開発では、演奏者が画面から音の流れを説明でき、編集した結果が保存後も保たれることを優先する。以下の順序は提案。実装済みの範囲と検証状況は後半に記録する。
+2026-12-18 更新。**次は Charlotte の RACK と GENERATORS の役割を整理する。** 続いて Cinnamon、Biscuit を優先する。長い IR も Ganache の実装計画に入れた。以下の長さや試作方法は検証用の目安で、配布仕様は実測と試奏で決める。
 
-## Petit Fours の設計方針
+[実装記録と設計の経緯](DEVELOPMENT-HISTORY.md) ｜ [REAPER 実機確認](GUI-CHECKS.md) ｜ [制作・試奏のルール](AGENTS.md)
 
-小さな部品を単体で使い、組み合わせて別の楽器を作れるようにする。新しい部品は[単体版で動作を確認してから各ホストへ組み込む](Effects/README.md#モジュールは単体版から作る)。DSP、値の単位、ノブ操作、Undo、保存の検証は共有する。音作りの手順は各製品の目的に合わせる。
+## 開発順
 
-| 製品 | 音を作るときの約束 | 現状 |
+| 優先度 | 対象 | 最初に確かめること |
 | --- | --- | --- |
-| Patisserie | 端子をつないで楽器を作る。表示順を変えても音は変わらない | 15 種、12 枠。MIDI 8 声、Auto 1 声。8 マクロ、各ノブに直接 1 個 |
-| Charlotte | 行を重ねてグループごとに鳴らす。行を動かすと処理順が変わり、接続は部品についていく | 16 行、RACK 6 枠、GLOBAL 6 枠。追加行と FX は各項目に最大 4 本 |
-| Assort | エフェクトの順序と並列処理を組み、マクロで演奏する | 50 FX、4 レーン、8 マクロ、変調 6 枠。Charlotte と合算後の FX 処理を共有 |
+| 最優先 1 | Charlotte | 音源をどこに置き、どの声やグループを動かすか迷わないか |
+| 最優先 2 | Cinnamon | 自作波形を読み込んで弾き、曲を開き直して同じ音が出るか |
+| 最優先 3 | Biscuit | ドラム単体でも、ベースと組んでも使いたいキットになるか |
+| 次の実装 4 | Ganache | 長い IR の最後まで、音切れや他の FX への干渉なく鳴らせるか |
+| 次の実装 5 | Tiramisu | 多数のゾーンから弾いた層を見つけ、境界を編集できるか |
+| 試作 6 | Waffle | トラック操作と短いループの編集で、それぞれ何が楽になるか |
+| 独自性の検討 | Bloom・旧 Studio | 既存の楽器や REAPER 標準機能で手間のかかる演奏を一つ示せるか |
+| 各段階と配布前 | プリセット・デモ・導入 | 新しい環境で開き、演奏・編集・保存まで再現できるか |
 
-## 次の開発順
+上から順に進める。最優先の 3 件を先に仕上げる。Bloom は機能追加を凍結中。Studio は削除済み。どちらも企画の比較まで進め、再開は試奏結果で判断する。
 
-### 1. Patisserie ｜ 初期配線と演奏中の動作を分ける（完了）
+## 設計の軸と現在地
 
-**実装**　すべてのパッチで Gate と Velocity をつないだ場所で音量を作る。[Madeleine](Examples/Madeleine.RPP) で 2 本の経路を弾き比べられる。
+- **Patisserie** は端子をつないだとおりに鳴る。表示順で音を変えない。初期配線は見えて外せる。Gate・Velocity の暗黙処理は廃止済み。複数の CV は Ratio などで組む。[設計](Design/Patisserie.md) と [Madeleine](Examples/Madeleine.RPP) を回帰確認に使う。12 枠の拡張は具体的に収まらないパッチと負荷を見て判断する。
+- **Charlotte** は行の順に音を作り、グループごとに音量と余韻を持つ。移動しても接続は部品を追う。Osc A・B、Flour、Sift の共通項目はノブから編集できる。[Prism](Examples/CharlottePrism.RPP) で Macro 1 と 2 を試せる。
+- **Assort** は 50 種の FX を 4 レーンに組み、8 マクロで演奏する。Charlotte と合算後の FX 処理を共有する。両ホストで FX の 2 本目以降の変調が消える問題を修正し、[保存・復元を検証済み](tests/macro_restore.py)。
+- 新しい部品は[単体版から作る](Effects/README.md#モジュールは単体版から作る)。DSP、単位、ノブ、Undo、保存の検査を共有する。配置と接続は製品ごとの操作に合わせる。
 
-**方針**　すぐ鳴らせる入口は残す。補助が必要なら部品の追加時や初期パッチの作成時に、見えて外せる配線または明示されたモードとして設定する。利用者が外した線は、並べ替えや再読込で復活させない。複数の CV は Ratio などで組み合わせる。Charlotte の 4 本式エディタは持ち込まない。
+## 1. Charlotte の音源と変調
 
-- [x] [初期配線と発音管理の設計](Design/Patisserie.md) に鍵盤追従、Gate、Velocity、声の解放の分担を記録。REAPER で Sugar → Bowl と Sugar → Sift → Salt → Bowl の離鍵を比較した。
-- [x] [FirstKeys](Examples/FirstKeys.RPP) で空の Init から Sugar 単体と Sugar ＋ Salt を選べる。Bowl で直結音と Release が合流したときの出力を検証した。
-- [x] Yeast の Gate が Off の場合と Wafer から受ける場合を MIDI と Auto で検証。並べ替えたパッチの端子を保存・再読込して比較した。
-- [x] 余韻の途中で Yeast を移動しても波形と声の解放時刻が一致。REAPER の [Undo と Redo](tests/patisserie_undo.py) で 2 枠追加、Salt Control の切断、Velocity への差し替えを往復し、各段階の保存内容を照合した。
-- [x] v2 も配線どおりに鳴らし、v3 で保存する。旧曲の自動ゲートと強弱は維持しない。
+- [ ] **役割を決める。** 同じ音を GENERATORS の Oscillator と RACK の発振器＋Rack input で作る。音声の流れ、変調に使える出力、打鍵ごとの発音、グループ、消費枠を比較する。音声を出す入口は GENERATORS に集める案と、RACK 独自の用途を明示する案を試す。既存曲の Rack input を読み込める手段を残す。
+- [ ] **LFO の編集を揃える。** 固定 A/B、追加 C〜H、FX 共有 Global の周期・同期・位相・波形・極性・打鍵リセットの対応表を作る。共通項目は同じ操作にし、Voice・Free・Global の違いと FX に送れる範囲を表示する。[Sorbet](Examples/CharlotteSorbet.RPP) の和音で全体同期と再打鍵を比較する。
+- [ ] **専用枠と追加行の差を詰める。** 最初の Flour の Tone と Sift の Mix にも変調を付ける。White で Tone を隠しても接続を保持。既存 MATRIX と重複加算せず、既存スライダー番号と保存済みの深さを守る。移動、削除、再追加、Undo、オートメーションを [Duo の検査](tests/charlotte_automation.py) に加える。
+- [ ] **グループ送信を試す。** [Duo](Examples/CharlotteDuo.RPP) の短い打音だけを乾いたままにして、持続音だけに残響を掛ける。送信量、合算位置、二重出力、遅延補正、最大発音時の負荷を確認。任意位置の出力、Curve Out、グループ間経路はこの例で不足が判明してから設計する。
+- [ ] **変調元同士の接続を広げる。** LFO で別の LFO の速さを動かす例から始める。自己参照・間接循環を接続時と再読込時に検出し、声ごとの更新負荷を計測してから外部トリガーへ進む。
 
-### 2. Charlotte ｜ 同じ部品は同じ手順で編集する（共通項目は完了）
+完了の目安は、音を作る場所、変調の範囲、最終出力が画面で追え、既存デモを開き直しても経路と音が保たれること。[Glaze](Examples/CharlotteGlaze.RPP) では和音中の編集も試す。
 
-**実装**　[Prism](Examples/CharlottePrism.RPP) の 2 台の Sift は、どちらも Cutoff・Reso のノブ下から変調を編集できる。専用枠では既存の変調表と MATRIX を直接編集し、追加枠では従来の最大 4 本を使う。保存形式とスライダー番号は維持する。
+## 2. Cinnamon のユーザーウェーブテーブル
 
-- [x] ノブから接続を追加・調整・解除し、複数の接続を一覧で確認する。マクロの接続先から該当する Sift に移動できる。
-- [x] 移動では接続を保持し、削除後に置き直すと接続は空になる。[Undo](tests/charlotte_sift_undo.py) では接続も戻る。専用枠のパラメーターとオートメーションは枠に残す。
-- [x] Duo の Cutoff で移動・削除・再追加の前後にオートメーションを再生。Sorbet・Ribbon・Glaze と合わせて[再保存を検査](tests/charlotte_automation.py)。
-- [x] Osc A・B の Tune・Level・Pan と最初の Flour の Level に広げた。変調元の Voice・Global と AMP / GROUP・MOD ADSR / VOICE を区別する。追加行だけにある Flour の Tone と Sift の Mix の変調は従来どおり。
+- [ ] **単体版で一周期を弾く。** モノ WAV の一周期を読み、元の長さと波形をプレビューする。無音・不正ファイルは理由を表示し、直前の音を保持する。DC 成分、継ぎ目、高音域の折り返しを確認する。
+- [ ] **複数フレームを走査する。** 一周期の長さを指定し、フレーム数と余りを表示する。Position の両端、隣接波形の補間、速い変調を試す。内蔵 6 種の選択番号を維持する。
+- [ ] **保存して持ち運ぶ。** 埋め込みと外部参照の容量・復元時間を比べ、欠損時の再指定と差し替えの Undo を実装する。別レートで開いても音程とフレーム順が変わらないことを確認する。
+- [ ] **両ホストへ展開する。** Charlotte と Patisserie で同じ素材を共有し、選択・Position・位相は各発振器で独立させる。片方を消しても他方が鳴ることを確認する。配布可能な自作素材で短いデモを作る。
 
-### 3. Assort と共通部品 ｜ 実演で確かめる（保存・復元を確認）
+## 3. Biscuit のキットと演奏性
 
-[Charlotte Glaze](Examples/CharlotteGlaze.RPP) と Assort の Mille Stripe で、マクロから接続先へ移動し、深さを変えて[通常版で保存・復元を確認](tests/macro_restore.py)。両ホストで FX の 2 本目以降が消える読み込み処理を修正した。
+- [ ] 同じ MIDI を現行の Crisp、Deep と新キット案で鳴らす。候補は短い生打楽器風の音と、金属的な電子音。キックとベース、スネアとクラップ、ハットの強弱を合わせたときに違いが出るものを採用する。
+- [ ] キックの減衰、スネアの胴鳴り、ハットの明るさをパッド単位で試す。既存の Kit 追従と固定指定、開閉ハットの消音、MIDI ノート番号を維持する。キット変更で打ち込みを消さない。
+- [ ] MIDI と内蔵 Pattern の両方でゴーストノート、スウィング、フィル、停止・再開を検証。パッド別の指定を保存・復元し、過去の [Biscuit](Examples/Biscuit.RPP) と Prism が同じ設定で鳴ることを確認する。
+- [ ] キットだけを替えて聴き比べられる短い曲と、ベースとドラムだけでも成立する新しい曲を用意する。
 
-新しい部品や増枠は、既存の組み合わせで作れない音や具体的な制約が見つかったときに検討する。
+## 4. Ganache の長い IR とステレオ
 
-## REAPER との連携
+**現在の制約**　[読み込みと畳み込み](Effects/impulse.jsfx-inc) はプロジェクトのレートに変換後、先頭 32,768 サンプルまで。48 kHz で約 0.683 秒、96 kHz で約 0.341 秒。ステレオ IR は左右平均で、入力音声の左右は独立。ホールの後半が切れ、左右の異なる反射も失われる。
 
-単体版の配置や接続には REAPER 標準の FX チェーンとパラメータリンクを使う。[Touch & Assign と Flavours](Actions/README.md) はそれぞれ独立したアクションとして維持する。
+先頭 512 サンプルは直接計算し、残りは 512 サンプルずつ 1,024 点 FFT で処理する。係数、入力履歴、作業領域の位置は現行上限に依存する。[共通ラック](Effects/assort.jsfx-inc) は 24 枠それぞれに 320,512 セルを確保し、[Charlotte の検査](tests/charlotte.py) はファイル領域の開始位置 8,000,000 との衝突を監視する。上限だけを増やすと履歴や隣の FX の領域に重なる。
 
-統合パネルは配布対象から外した。将来必要になったら、標準機能で手間のかかる音作りを具体例にして、Petit Fours らしい操作を改めて設計する。ラックの保存を扱う場合は描画波形、ステップ、録音素材まで含めて音を再現できるか確認する。
+たとえば 48 kHz・2 秒は 96,000 サンプル。現行の分割幅のままでは後半が 187 区間になり、係数と入力履歴だけで 187 × 2,048 × 2 ＝ 765,952 セルを使う。これが 1 枠の容量を超えるため、G2 では処理時間と一緒に必要セル数も比較する。
 
-## 実装記録
-
-[Recipe](Effects/Recipe.md) を REAPER の EEL2 プリプロセッサに移行。全 80 種の[単体版](Effects/README.md#単体-jsfx-の生成)、共通ラック 50 種の登録と処理分岐、Patisserie の端子とパラメータ、Charlotte の行メニュー、状態領域、行別表示、変調先と発音処理を読み込み時に展開する。
-
-### 共通化の棚卸し（2026-12-17）
-
-調査で見つかった課題は次の実装に入る前にここへ追記する。製品の機能計画とは別に進捗を管理する。
-
-| 段階 | 進捗 | 内容 |
+| 段階 | 実装・比較 | 合格条件 |
 | --- | --- | --- |
-| 1. 保存・配置と素材定義 | 実装済み | ラックの配置・保存・復元時の ID 検査、内蔵テーブル名と範囲を共有 |
-| 2. パラメータ操作 | 実装済み | Recipe で平滑化を展開。縦ドラッグ、微調整、操作終了を共通化 |
-| 3. モジュレーション接続管理 | 実装済み | 接続の更新、解除、一覧を共有。3 製品でマクロから編集先へ移動 |
-| 4. ホストの内部構造分割 | 初回分割済み | Charlotte の画面を 5 ファイルに分割。Patisserie は実行計画、発音、配線 UI、部品表示、マクロ・プリセットを分離 |
-| 5. Recipe の実行・描画登録 | 実装済み | Patisserie 全 18 種の実行・描画、係数準備・平滑化・共有クロック、共通 FX のモード別表示を登録。Charlotte 全 8 種の表示・24 項目のノブ・初期化・係数準備・発音を[行定義](Effects/recipe-stack-rows.jsfx-inc)に集約 |
-| 6. 素材管理・検証基盤 | 初回実装済み | Ganache と 2 ホストの IR 再読込、Slice と Granita の埋め込み・外部参照・欠損復旧を共通化。[素材検証](tests/media.py) と[一括検証](tests/hosts.py)を整備。実マウスの確認は [GUI-CHECKS](GUI-CHECKS.md) に記録 |
+| G1 基準測定 | 44.1 / 48 / 96 kHz で現行版と 1・2・4 秒のテスト IR を比較。末尾にも既知の反射を置く | 読込時間、メモリ、最大処理時間、報告遅延、末尾の欠落を記録 |
+| G2 長いモノ IR | 単体版で 48 kHz・2 秒を最初の目標にする。先頭の直接処理を保ち、後半ほど FFT の区間を長くする案と固定長案を比較 | インパルス応答が参照計算と許容誤差内で一致。区間境界に欠落・重複がなく、短い Cab の負荷と遅延も比較できる |
+| G3 ラック | 読み込んだ係数の共有と、インスタンスごとの入力履歴の分離を試す。複数配置・並列レーン・バイパス・Reload を検査 | Assort と Charlotte で他の FX を壊さず再生。容量不足時は使える長さと短縮の有無を表示し、読込失敗時は原音を通す |
+| G4 ステレオ IR | 左右に異なる反射を持つ素材で L→L、R→R を検証。旧曲の左右平均を再現する方法を用意する | 左右の入れ替わり・混入がなく、再保存後も一致。4 経路の True Stereo は別途計測して判断 |
 
-### [Tiramisu ／ Multisampler の設計案](Design/Tiramisu.md)
+- [ ] G1 → G2 を実施し、末尾の反射を確認できるテスト素材と計測結果を残す。
+- [ ] G3 → G4 を実施し、[素材検査](tests/media.py)、[ラック負荷](tests/rack_stress.py)、[単体版との比較](tests/fx_parity.py)を更新する。ファイル欠損、同名差し替え、レート変更、再読込時の音切れも記録する。
 
-[操作見本](Design/Tiramisu.html) は音を出さずに打鍵の強さと発音する層の関係を確認できる。単体版の試奏は [AfterDinner.RPP](Examples/AfterDinner.RPP)。
+## 5. Tiramisu と素材管理
 
-- Slice は 1 素材をすぐ弾ける軽量機として維持する。Granita は粒状合成を担当する。
-- A 実装済み。単体 Tiramisu の内蔵音、鍵域・強弱分割、レイヤー、ペダル、8打鍵と試奏。共用の zones、voice、Yeast を使用。
-- B 初回実装済み。モノ素材の埋め込みとリンクの混在、欠損復旧、Sources、安定したゾーン ID、打鍵時の8マクロ、波形トリム。Undo と別レートでの復元を検証。実マウスでの確認は [GUI-CHECKS](GUI-CHECKS.md) に記録。ゾーン編集は右パネルに集約済み。マップは選択と試奏用。拡大と Follow が残る。
-- C ステレオ、ループと継ぎ目のフェード、鍵別のラウンドロビン、ワンショット、鍵域・強弱クロスフェード、リリースサンプルを実装。分割時のフェード幅の自動調整は今後検討。
-- D 実装済み。Slice を Patisserie と Charlotte の Recipe に登録。1 台 1 素材。Start と Scrub の Position を独立して変調できる。[両ホストの検証](tests/slice_hosts.py) を追加。
-- 長いステレオ素材の読込負荷とメモリ使用量を測り、相対パスと移動時の復旧方法を検討する。
+- [ ] [マップ](Design/Tiramisu.md)の拡大、スクロール、Follow を追加。和音と連打で発音中の鍵域・強弱層を追い、手動選択と編集中のゾーンを奪わないようにする。
+- [ ] 分割時にクロスフェード幅を隣接ゾーンの範囲に収める。境界の音量、ラウンドロビン、離鍵音、Undo を [After Dinner](Examples/AfterDinner.RPP) で確認する。
+- [ ] 長いステレオ素材の読込時間とメモリを測り、相対パスと移動先での再指定を試す。Slice・Granita との素材管理の共通部分も検査する。
 
-## Charlotte の設計と実装記録
+## 6. Waffle の画面と短いループ
 
-以下の 1・2A・2B は従来の開発段階。2B の複数接続は追加行と FX まで実装済み。専用枠との操作統一は上記の「次の開発順」で扱う。
+- [ ] [原寸モック](Themes/README.md#waffle-レイアウト案)から REAPER のトラック部分だけを別レイアウトで試作。階層、録音入力、縮小時、100・150・200% 表示を確認し、ミキサーとトランスポートへ進む。
+- [ ] 短いループの格子編集は別の試作にする。Biscuit の 1 小節にベースと和音を重ね、4 小節の変化を作る。既存アイテムを壊さず、同期・停止・Undo が成立し、標準編集より手順が減るかを比べる。
 
-### 1. 共通 GUI の密度を Charlotte で試す
+## 7. Bloom と旧 Studio の独自性を探る
 
-- 実装済み。[panel](Effects/panel.jsfx-inc) に外径約 37 の中型ノブ、サイズ別の操作範囲、変調幅と現在値、ADSR の概形表示を追加。標準ノブは外径約 55。Macro と Output は標準のまま。
-- Charlotte の Slice、Cinnamon、LFO A/B、AMP・MOD の ADSR に適用。波形の高さは順に 24 → 68、44 → 84、60 → 88。実マウスでの微調整、Undo、見やすさの比較は [GUI-CHECKS](GUI-CHECKS.md) で追跡する。
-- 結果を見て Assort、Patisserie、Tiramisu と単体 FX に必要な箇所だけ展開する。Sprout のように操作数が少ない画面は個別に判断する。
+### Bloom ｜ 和音の弾き方で音色を育てる案
 
-### 2A. Charlotte のグループと音量出力（初回実装済み）
+[現行の Bloom](README.md#bloom-を弾く) には既に 3 基の発振器と Cascade、Parallel、FM、Scan などがある。Sprout の軽さと Mint の即応性を保ちつつ、Bloom では**押さえている音同士の関係**を演奏に使う案を試す。
 
-2026-12-17。参考にした [Phase Plant の Generator Groups / Envelope Output](https://kilohearts.com/docs/phase_plant) ではグループ境界で自動加算が切れ、出力モジュールが受け取った音に音量カーブを掛けて送り出す。変調用の [Envelope](https://kilohearts.com/docs/modulation) とは別の役割。
+- [ ] 同じ 3 音を一斉に弾く場合と、低音を保持して上声を足す場合を比較。最低音を芯に残し、後から加えた音だけに倍音や走査の動きが開く案と、音程間隔で変調量が変わる案を聴き比べる。
+- [ ] [Bloom.RPP](Examples/Bloom.RPP) と同じ MIDI で Mint と比較する。ペダル、同音連打、最低音の交代、8 声超過でも音量が跳ねず、奏者が狙って変化を再現できるかを確認。既存の音色を保てる案だけを再開候補にする。
 
-**変更前**　[Charlotte](Effects/charlotte.jsfx) は打鍵ごとに [全行](Effects/stack.jsfx-inc) をステレオ 1 組にまとめ、AMP、ベロシティ、音量変調を掛けてから全声を合算し、共通 FX に送る。和音の各音は独立。同じ鍵の各層は AMP と後続の処理を共有する。MOD や RACK の Env で一部の Level を変調しても、AMP が閉じた後の余韻は残せない。
+### 旧 Studio ｜ お菓子の詰め合わせを試聴する案
 
-| 案 | 操作と音の違い | 判断 |
-| --- | --- | --- |
-| 各音源に ADSR を内蔵 | 個別に鳴らせるが、2 台の合計を歪ませてからまとめて音量を絞る用途には別の段が要る | 見送り |
-| 同じ縦リスト内にグループを置き、出力に ADSR を持たせる | 共有したい音は同じグループ、分離したい音だけ新規グループ。処理の順序も見える | 採用 |
-| 任意の端子間を配線 | 分岐と再合流に強い。接続の手数が増える | Patisserie で扱う |
+統合パネルは削除済み。[Touch & Assign と Flavours](Actions/README.md) は単独で維持する。再検討する役割は、**同じフレーズのまま、楽器・変調・ビートを一緒に聴き比べること**。仮称は Bonbonnière（菓子箱）。
 
-- [グループ出力](Effects/group-output.jsfx-inc) を導入。16 行をグループに分け、各グループ末尾に 1 出力を常設。Yeast を共用し、声ごと・グループごとに余韻を保持する。変調元 Amp A は A を参照する。
-- AMP / MOD は中央に高さ 100 で並べる。時間軸は圧縮し、減衰と余韻は指数曲線で示す。
-- [Charlotte Duo](Examples/CharlotteDuo.RPP) と [検証](tests/charlotte_groups.py) で Slice と Sift、Cinnamon の分離を確認。実マウスの Undo、発音数上限での聴感、負荷比較は [確認リスト](GUI-CHECKS.md) に残す。
-- 任意位置の複数出力、グループ単位の FX 送信先、Curve Out、グループ間の経路は保留。
+- [ ] 「一粒」に Charlotte または Patisserie の音色、Assort、Biscuit のパターン、試奏 MIDI、聴きどころのマクロをまとめる。まず既存 RPP のコピーで 3 粒を作り、音量を揃え、同じフレーズで切り替えて試す。
+- [ ] REAPER のトラックテンプレート・FX チェーン・プロジェクトタブと手順を比較。元の曲へ戻れること、描画波形・ステップ・録音素材・外部参照まで復元できることを検証する。
+- [ ] 標準機能で十分ならデモ集として配布する。独自の操作が必要な場合だけ独立した試作へ進む。各楽器は単独で動作し、旧 Studio への依存は復活させない。
 
-### 2B. Charlotte のモジュレーターと LFO（進行中）
+## 8. 演奏・導入・リリース
 
-統合する対象は変調元の追加・編集、接続先の指定、深さの調整と解除。音量出力は 2A に置き、打鍵ごとの状態と全体の状態は別に保つ。先に変調先を「対象 ID と項目」で識別できるようにし、追加行の全声共通の計算と各声固有の計算を切り分ける。複数の変調を加算する機能はその後の段階。
-
-[Phase Plant](https://kilohearts.com/docs/phase_plant) と[変調の仕様](https://kilohearts.com/docs/modulation)を参考に、追加、一覧、波形編集、割り当てを一続きにする。配線はリストと + Mod を活かす。
-
-2026-12-18。右下の[変調元一覧](Effects/charlotte-mod-panel.jsfx-inc)と Assign を実装。追加行の接続は行 ID と項目に紐づき、Macro はブロックごと、Global と LFO A/B はサンプルごと、打鍵に依存する変調元や RACK を含む行は声ごとに更新。FX に割り当てられるのは Macro と Global。グループ出力と変調用 ADSR は独立させ、Patisserie は端子を自由に接続する構成のまま。
-
-1. **変調元を一か所に集める（初回実装済み）。** 固定 LFO A/B、音源 RACK、GLOBAL、MOD MATRIX に分かれた操作を下段の一覧と選択中の編集部に整理。Macro は演奏と外部制御の入口に残す。RACK の発振器は GENERATORS との役割を再検討する。
-2. **追加 LFO（C〜H 実装済み）。** Hz / 拍同期、位相、連続 / 打鍵リセット、単極 / 双極、基本波形 / 自由描画を実装。[単体 Icing](Effects/icing.jsfx) と [共通処理](Effects/curve.jsfx-inc) を先に検証。[Charlotte Sorbet](Examples/CharlotteSorbet.RPP) で Note と Free を比較できる。固定 A/B と FX 共有 Global の編集項目をどこまで揃えるかは別途検討。
-3. **全体と各声の違いを明示する（初回実装済み）。** Global は音源と合算後の FX で共有、Voice は各打鍵で独立させる。Voice から合算後の FX を選べない理由を UI に表示する。プリセット交換時にどの割り当てが残るかも定義する。
-4. **一つのノブに複数の変調を重ねる（追加行と FX で最大 4 本を初回実装）。** 変調元からも変調先からも接続を確認でき、符号付きの深さを個別に調整・解除できるようにする。基準値、変化幅、現在値を区別する。共有部分は Assort にも反映する。変調元同士の接続や外部トリガーは循環検査と負荷計測の後に検討する。
-
-[Charlotte Glaze](Examples/CharlotteGlaze.RPP) では 1 台の LFO で Slice の Scrub Position と FX の Sift Cutoff を同時に動かす。Position だけに打鍵ごとのエンベロープとベロシティを重ね、Macro 1 で両方を動かす。和音、並べ替え、削除、Undo、再読込で意図した接続と音が保たれるか確認する。
-
-### 3. 演奏・共有と実機確認
-
-[実機確認リスト](GUI-CHECKS.md) は各変更に関係する項目から消化する。Glaze はリズム付きで Macro 1 の動きを試せる。Patisserie の増枠や長い IR は実例と計測を基に別途判断する。
-
-## これまでの開発と継続課題
-
-1. **完了 ｜ Patisserie の登録・端子・パラメータ定義を共通化**
-   [部品定義](Effects/recipe-pastry.jsfx-inc) から追加メニュー、入出力の信号種別、入力名、ノブと選択肢、初期値、保存値の検査を生成。REAPER で 159 項目と 11 部品のデモの再保存を確認した。
-2. **完了 ｜ Patisserie の入出力を端子ごとに配線**
-   [Marbling](Examples/Marbling.RPP) で Fold の音声 A・B と Blend、鍵盤の Gate・Pitch・Velocity を使用。REAPER で 183 項目と新旧デモの再保存を確認した。枠数の変更は実例と負荷を見て決める。
-   [Clockwork](Examples/Clockwork.RPP) で MIDI に依存しない発音と CV Gate を追加。[PearlDrift](Examples/PearlDrift.RPP) で絶対音程と Quantizer を追加。[SugarPulse](Examples/SugarPulse.RPP) で Clock、Comparator、Sample & Hold を組み合わせた。
-3. **Charlotte の追加行も演奏できるようにする**
-   追加行の Macro 対応は完了。2 台目の Sift だけに Macro 5 を割り当て、移動・削除・再読込を確認。Cinnamon の複数配置と Position・Tune・Level のマクロ変調も実装済み。Flour の Soft / White / Air と Tone、ボイス別の Palmier を追加した。Slice と Granita は単体版の保存に対応。鍵域の共有部品を実装済み。Slice の行をまたぐ素材共有を実装。未使用素材の自動解放と波形表示を実装済み。RACK 側の発振器と GENERATORS の役割も整理する。
-4. **完了 ｜ Assort と Charlotte の FX 変調を広げる**
-   共通ラックに Wafer、Icing、Ratio を導入。Mille Stripe で Wafer × Macro 1 を Sift の Cutoff、Icing を Resonance に接続。両ホストで再保存し、配色以外のラックデータが一致することを確認した。
-   [Charlotte Ribbon](Examples/CharlotteRibbon.RPP) では GLOBAL の Ratio B で Cinnamon、ボイス別の Sift、合算後の Sift を同時に変調する。音源と FX を左右に並べ、同じ変調元を選べるようにした。
-5. **作った音を演奏・共有する**
-   Patisserie のマクロ 8 個、空の Init、Praline Keys、Marble Swirl、Cup Keys を実装。[PralineKeys](Examples/PralineKeys.RPP) で音色と余韻を独立に操作できる。マクロごとの割り当て先一覧と対象への移動を実装。単体版と各ホストの接続をデモで検証する。
-
-## 別枠の候補と保留事項
-
-| 対象 | 現状と判断材料 |
-| --- | --- |
-| Cinnamon | 内蔵 6 種の共有、発振器ごとの選択と保存、立体表示は実装済み。次はユーザー波形の読み込みと保存方法を検討する |
-| Biscuit | Crisp / Deep とパッド別指定は実装済み。追加音色やキットを検討。MIDI と Pattern の区別を維持する |
-| Ganache | IR は変換後 32768 サンプル、ステレオ素材はモノ合成。長い IR とステレオ対応を別々に計測する |
-| Waffle | [レイアウト案](Themes/README.md) まで。短ループの格子 UI は保留 |
-| Sprout / Mint / Bloom | Sprout の軽さを維持。Bloom は Mint と異なる演奏・音作りの軸が決まるまで凍結 |
-| 導入と検証 | [実機確認リスト](GUI-CHECKS.md) を消化する。作業用 RPP と配布デモを分け、現行の配線を再読込して比較する |
-
-[FX 計画](Effects/FX.md) の第 1〜11 段階は基本機能を実装済み。音ごとの処理は発音部、長い残響などは発音後のラックを優先する。
-
-## Patisserie で完了した部品
-
-- [x] **Flour / Noise**　Soft、White、Air を切り替え、ボイスごとに独立したフィルターでノイズを生成する。
-- [x] **Cinnamon / Wavetable**　テーブルを共有し、位相をボイスと部品ごとに分ける。Pitch と Position を個別に変調できる。
-- [x] **Sift / Filter**　音声とカットオフ変調を受け、鍵盤の各音を独立して処理する。
-- [x] **Whisk / Clock・Cutter / Comparator・Sprinkle / S&H**　拍や CV で値を取り込んで次の立ち上がりまで保つ。
-- [x] **Pearl / Quantizer**　CV を 4 種の音階に合わせ、Sugar と Cinnamon の Absolute に送る。
-- [x] **Fold / Crossfade**　2 音の混合比をボイスごとに変調する。
-- [x] **Ratio / Math**　2 つの変調を符号付きで演算し、複数の変調先や別の Ratio に送る。
-- [x] **Wafer / Step・Icing / Draw LFO**　単体版と Charlotte の共通エディタで 1〜16 ステップと 64 点を編集し、Note / Song を選択する。
-
-Flour と Cinnamon の単体版は MIDI と ADSR を残し、Patisserie では共通の発音処理だけを使う。聴き比べは [GUI-CHECKS.md](GUI-CHECKS.md) にまとめた。
+- [ ] 各機能の完成時に短い曲を本気で作る。冒頭のフック、展開、締めまで作り、ビートが合う曲は Biscuit とベースを組む。主役の変化が聴き取れるか REAPER で通して確認する。
+- [ ] 単体版と各ホストの接続、マクロ操作、プリセットの切り替えをデモで確認。実マウスの微調整、Undo / Redo、ペダル、最大発音、負荷、表示倍率は [GUI-CHECKS](GUI-CHECKS.md) に記録する。
+- [ ] [一括検査](tests/hosts.py)と配布物の検査を行い、作業用 RPP を除外する。新しい環境で導入、デモ再生、素材の復旧、保存・再読込を確認し、既知の制約と旧曲の扱いを明記する。
