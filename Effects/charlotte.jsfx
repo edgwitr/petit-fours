@@ -221,14 +221,6 @@ m_fall=pf_env_decay(slider22);
 m_tail=pf_env_release(slider24);
 step_a=pf_lfo_step(slider25);
 step_b=pf_lfo_sync(tempo,slider26);
-lane_j=0; loop(lane_n,
-  lane_q=lane_plan+9*lane_j; lane_id=lane_q[8];
-  lane_id<=2 ? (
-    lane_s=1+6*(lane_id-1);
-    lane_q[1]=slider(lane_s); lane_q[5]=slider(lane_s+4); lane_q[6]=pf_cents(slider(lane_s+5));
-  ) : lane_id==4 ? lane_q[3]=slider15;
-  lane_j+=1;
-);
 out_to=pf_gain(slider16);
 !initialized ? (out_gain=out_to; initialized=1;);
 pf_midi_block();

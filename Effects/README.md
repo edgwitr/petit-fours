@@ -167,6 +167,12 @@ Charlotte と Assort はこの順に音を処理し、Patisserie は表示順に
 stack.jsfx-inc は先頭 16 セルに処理順、その後に 21 枠 × 8 セルの設定を持つ。
 ID 1〜5 は Osc A、Osc B、Flour（Noise）、Sift、Rack input。6〜21 は自由枠。
 ブロック先頭で順序を読み取り、位相とフィルター履歴を ID とボイスごとに分離する。
+
+[行定義](recipe-stack-rows.jsfx-inc) を [Recipe](recipe-stack.jsfx-inc) が読み込み時に展開する。ノブの初期値は stack_field から取得し、波形やモードなどの追加設定だけ stack_init で補う。
+
+- stack_prepare_pass は変調を加えた作業用の行 q を係数へ変換する。Osc A/B の波形・声数・Spread と固定 Sift のモードはここでスライダーから読む。GLOBAL を使う自由枠は変換前の値から毎サンプル再計算する。
+- stack_voice_pass はボイスごとの状態 b を使って left と right に加算するか、そこまでの出力を加工する。共通の実行ループが発音開始時に状態をクリアし、fresh を渡す。Rack input は外部入力を加算するだけなので、この段階だけを登録する。
+
 Assort のオフセット 2 は Charlotte の表示ページ。変調とエフェクトの作業領域は保存しない。
 assort-panel.jsfx-inc の candy_editor に単体版は slider4、Charlotte は slider41 を先頭マクロとして渡す。
 
@@ -233,7 +239,7 @@ OS のポインター座標や実際のポップアップは別途、通常版�
 ### 発音部の追加と状態管理
 
 - [Patisserie](recipe-pastry.jsfx-inc) の定義から端子とパラメータの検索関数を展開する。詳しくは下の Patisserie 節を参照。
-- [Charlotte](recipe-stack.jsfx-inc) の generator には保存 ID、表示名、状態セル数、入力の要否、見出し、描画関数名の一部を指定する。標準ノブだけなら plain を使う。波形やモードボタンなどは [行ごとの描画関数](charlotte-lane-panel.jsfx-inc) に置く。関数が 0 を返すと Recipe がノブと変調ボタンを描く。Cinnamon の拡大中は 1 を返し、背面の操作も止める。最大幅と声数から行の領域を確保する。各発音部の初期化と演算はホストの JSFX に書く。
+- [Charlotte の行定義](recipe-stack-rows.jsfx-inc) の generator には保存 ID、表示名、状態セル数、入力の要否、見出し、描画関数名の一部を指定する。標準ノブだけなら plain を使う。波形やモードボタンなどは [行ごとの描画関数](charlotte-lane-panel.jsfx-inc) に置く。関数が 0 を返すと Recipe がノブと変調ボタンを描く。Cinnamon の拡大中は 1 を返し、背面の操作も止める。最大幅と声数から行の領域を確保する。
 
 ### 変調元の割り当て
 
@@ -249,7 +255,7 @@ Charlotte の追加行と Assort の FX は candy_link で変調元メニュー�
 
 ### Charlotte の変調先
 
-[recipe-targets.jsfx-inc](recipe-targets.jsfx-inc) が保存列、表示名、スライダー番号を定義する。列順は保存形式の一部。追加行は [recipe-stack.jsfx-inc](recipe-stack.jsfx-inc) の stack_field でパラメータ位置、ノブ位置と変調範囲を指定する。自由枠 ID ごとに 3 組の変調元と深さを持つ。1〜8 はマクロ、9〜14 は GLOBAL。ブロックごとに元の値と接続を読み、GLOBAL を使う行だけをサンプルごとに全ボイス共通で再計算する。
+[recipe-targets.jsfx-inc](recipe-targets.jsfx-inc) が保存列、表示名、スライダー番号を定義する。列順は保存形式の一部。追加行は [recipe-stack-rows.jsfx-inc](recipe-stack-rows.jsfx-inc) の stack_field でパラメータ位置、ノブ位置と変調範囲を指定する。自由枠 ID ごとに 3 組の変調元と深さを持つ。1〜8 はマクロ、9〜14 は GLOBAL。ブロックごとに元の値と接続を読み、GLOBAL を使う行だけをサンプルごとに全ボイス共通で再計算する。
 
 Charlotte は発音前に pf_box_mod_tick を 1 回呼び、追加行と MOD MATRIX に値を渡す。ボイスの合算後は pf_box_audio が同じ値で FX を処理する。MOD MATRIX の 9〜14 は GLOBAL を参照し、別の配列を使う SOURCES の Via や RACK のマクロ番号には影響しない。Assort は両処理をまとめた pf_box_tick を使う。
 

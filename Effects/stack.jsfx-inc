@@ -45,18 +45,13 @@ function pf_stack_accepts(id,k) (
   id>=1 && id<=21 && id==floor(id) &&
     (id<=5 ? k==max(1,id-1) : k>=1 && k!=4 && k<=<? printf("%d",kinds); ?> && k==floor(k));
 );
-function pf_stack_insert(base,id,kind) local(q,n) (
+function pf_stack_insert(base,id,k) local(q,n) (
   n=pf_order_tail(base,16,id);
-  n>=0 && pf_stack_accepts(id,kind) && !(pf_stack_row(base,id))[0] ? (
+  n>=0 && pf_stack_accepts(id,k) && !(pf_stack_row(base,id))[0] ? (
     q=pf_stack_row(base,id); pf_pool_reset(q,8,1);
     id>=6 ? memset(pf_stack_links(base,id),0,6);
-    kind==1 ? (q[1]=3; <? stack_defaults(1); ?> q[5]=1; q[6]=9;) :
-    kind==2 ? (<? stack_defaults(2); ?> q[3]=id==3 ? 1 : 2;) :
-    kind==3 ? (<? stack_defaults(3); ?>) :
-    kind==5 ? (<? stack_defaults(5); ?>) :
-    kind==6 ? (<? stack_defaults(6); ?>) :
-    kind==7 ? (<? stack_defaults(7); ?>);
-    q[0]=kind; base[n]=id;
+    <? stack_defaults(); ?>
+    q[0]=k; base[n]=id;
   ) : 0;
 );
 // Prefer named ports A/B, noise, filter and the unique external input.
@@ -94,28 +89,9 @@ function pf_stack_valid(base) local(i,id,seen,ok,finished,q,t) (
   );
   ok;
 );
-function pf_stack_prepare(plan,kind) (
-  kind==1 || kind==6 ? (
-    kind==6 ? plan[1]*=0.01 : (
-      plan[5]=max(1,min(3,floor(plan[5])));
-      plan[6]=pf_cents(plan[6]);
-    );
-    plan[2]=pf_semitones(plan[2]); plan[3]=plan[3]*0.01; plan[4]=plan[4]*0.01;
-  ) :
-  kind==2 ? (
-    plan[1]*=0.01;
-    plan[2]=pf_lowpass(min(0.45*srate,plan[2]));
-  ) :
-  kind==7 ? (
-    plan[1]=pf_gain(plan[1]); plan[2]*=0.01; plan[3]*=0.01;
-    plan[4]=pf_lowpass(plan[4]);
-  ) :
-  kind==3 ? (
-    plan[1]=pf_sift_g(plan[1]); plan[2]=pf_sift_d(plan[2]); plan[4]=plan[4]*0.01;
-  ) :
-  kind==5 ? (
-    pf_eq_prepare(plan+1,plan[1],plan[2],plan[3],plan[4]);
-  );
+function pf_stack_prepare(q,k) local(id,src) (
+  id=q[8];
+  <? stack_emit(stack_prepare_pass); ?>
 );
 // Snapshot once per block. Do not follow a partially edited list in @sample.
 // The watch list snapshots only rows with moving sources. Each record
@@ -154,36 +130,12 @@ function pf_stack_refresh(watch,sources) local(w,plan) (
 // The host modulates the first two oscillators, first noise and first filter.
 function pf_stack_render(plan,n,voice,stamp,hzstep,controls,external,bank,slew)
 instance(left,right)
-local(q,id,b,k,y,pan,step,g,damp,mode,fresh) (
+local(q,id,b,k,y,pan,step,g,damp,fresh) (
   left=right=0; q=plan;
   loop(n,
     id=q[8]; k=q[0]; b=q[7]+<? printf("%d",voice_cells); ?>*voice;
     <? last=voice_cells-1; printf("fresh=b[%d]!=stamp; fresh ? (memset(b,0,%d); b[%d]=stamp;);",last,last,last); ?>
-    k==1 || k==6 ? (
-      step=id<=2 ? pf_semitones(controls[1+id]) : q[2];
-      pan=id<=2 ? controls[5+id] : q[4];
-      k==6 ? (
-        fresh ? b[1]=q[1] : b[1]+=slew*(q[1]-b[1]);
-        y=pf_table_tick(b,pf_table_bank(bank,q[5]),hzstep*step,b[1]);
-      ) : y=pf_stack(b,q[1],hzstep*step,q[5],q[6]);
-      y*=id<=2 ? controls[3+id] : q[3];
-      left+=y*pf_pan_gain(-pan); right+=y*pf_pan_gain(pan);
-    ) : k==2 ? (
-      fresh ? b[2]=q[2] : b[2]+=slew*(q[2]-b[2]);
-      y=pf_noise_tick(b,q[3],b[2])*(id==3 ? controls[8] : q[1]);
-      left+=y; right+=y;
-    ) : k==3 ? (
-      g=id==4 ? pf_sift_g(controls[0]) : q[1];
-      damp=id==4 ? pf_sift_d(controls[1]) : q[2];
-      mode=q[3];
-      left=pf_sift_tick(b,left,g,damp,mode,q[4]);
-      right=pf_sift_tick(b+2,right,g,damp,mode,q[4]);
-    ) : k==5 ? (
-      left=pf_eq_tick(q+1,b,left); right=pf_eq_tick(q+1,b+2,right);
-    ) : k==7 ? (
-      left=pf_fade(left,pf_fold_channel(b,left,q[1],q[2],q[4]),q[3]);
-      right=pf_fade(right,pf_fold_channel(b+5,right,q[1],q[2],q[4]),q[3]);
-    ) : k==4 ? (left+=external[0]; right+=external[1];);
+    <? stack_emit(stack_voice_pass); ?>
     q+=9;
   );
 );

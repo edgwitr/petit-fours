@@ -99,7 +99,7 @@ for block in nodes:
         assert int(default)<items.count('item('), name
 assert len(kinds)==17
 assert used_engines==set(engines)|{'fixed'} and used_panels==set(panels)
-stack = (fx/'recipe-stack.jsfx-inc').read_text()
+stack = (fx/'recipe-stack-rows.jsfx-inc').read_text()
 rows = re.findall(r'^generator\((\d+),"([^"]+)",(\d+),([01]),"([^"]+)","(\w+)"\);',stack,re.M)
 assert [int(row[0]) for row in rows]==list(range(1,8))
 assert len({row[1] for row in rows})==len(rows)
@@ -107,6 +107,15 @@ lane = (fx/'charlotte-lane-panel.jsfx-inc').read_text()
 views = re.findall(r'^function charlotte_(\w+)_view\(id,q,base\)',lane,re.M)
 assert {r[5] for r in rows}==set(views) and len(views)==len(set(views))
 assert all(r[1].upper()==r[4] for r in rows)
+for row,block in zip(rows,re.split(r'^generator\(',stack,flags=re.M)[1:]):
+    kind,label,width = row[:3]
+    sections = re.findall(r'stack_section\(stack_(\w+)_pass\);',block)
+    assert sections==(['voice'] if label=='Rack input' else ['prepare','voice']), label
+    assert block.count('stack_end();')==len(sections), label
+    assert all(k==kind for k in re.findall(r'^stack_(?:field|named|hide)\((\d+),',block,re.M)), label
+    voice_code = block.split('stack_section(stack_voice_pass);')[1]
+    assert 'slider' not in voice_code and 'pf_stack_row' not in voice_code, label
+    assert all(int(i)<int(width) for i in re.findall(r'\bb\[(\d+)\]',voice_code)), label
 # The fourth knob has no modulation pair in the saved patch.
 slots, cells = set(), set()
 for args in re.findall(r'^stack_field\(([^)]+)\);',stack,re.M):

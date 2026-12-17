@@ -2,6 +2,11 @@
 
 手元のマウス、ディスプレイ、耳で確認したらチェックを入れる。デモを保存するときは別名で。
 
+## Charlotte のジェネレータ処理
+
+- [x] REAPER 7.35 の模擬入力と DSP 検査で 305/305。固定行のスライダーと自由枠の分離、Oscillator のパンと再発音、Rack input から Coulis へのステレオ処理を確認。配布版の初期表示も確認。
+- [ ] Charlotte Ribbon で和音を伸ばし、Cinnamon と Sift の変調や再発音時の音を確認する。
+
 ## Charlotte のジェネレータ表示
 
 - [x] REAPER 7.35 で JSFX 内の模擬入力を含む 300/300。Coulis の Notch と Flour の White で非表示のノブと割り当てが操作されず、モードを戻すと接続が残る。Cinnamon の拡大中も背面の Position と変調先が変わらない。配布版は Osc A の初期画面を確認。

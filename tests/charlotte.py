@@ -24,7 +24,7 @@ assert 'patch=pf_reserve(pf_box_size());' in s
 layout = re.findall(r'(\w+)=pf_reserve\((\d+)\)',s.replace('pf_box_size()', '992'))
 assert [k for k,n in layout[:7]] == ['grid','via','shapes','rates','synced','env_params','mods']
 assert sum(int(n) for k,n in layout[:7]) == 812 and layout[7]==('patch','992')
-stack = (fx/'recipe-stack.jsfx-inc').read_text()
+stack = (fx/'recipe-stack-rows.jsfx-inc').read_text()
 width = max(8, 1+max(map(int,re.findall(r'^generator\(\d+,"[^"]+",(\d+),',stack,re.M))))
 assert 6*25*5*129+21*(1+8*width)+512+32768*4+5376+24*320512+sum(int(n) for k,n in layout) <= 8000000
 assert s.count('file_mem(0,pf_midi_end(),812)') == 2

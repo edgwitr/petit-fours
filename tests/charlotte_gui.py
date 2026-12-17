@@ -509,6 +509,31 @@ qa_frame==8 ? (
     qa_energy+=abs(qa_gen.left);
   );
   qa_energy>0 && qa_gen.left==qa_gen.right ? qa_pass+=1 : strcat(#qa_fail," flour");
+  // Named slider overrides must not leak into the free row or its saved controls.
+  memset(qa_lane,0,280);
+  pf_stack_insert(qa_lane,2,1); pf_stack_insert(qa_lane,6,1);
+  pf_stack_insert(qa_lane,4,3); pf_stack_insert(qa_lane,7,3);
+  qa_q=pf_stack_row(qa_lane,6); qa_q[2]=12; qa_q[4]=-100;
+  pf_stack_row(qa_lane,7)[3]=2;
+  qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1203400);
+  qa_plan[1]==slider7 && qa_plan[5]==slider11 && qa_plan[6]==pf_cents(slider12) &&
+    qa_plan[21]==slider15 && qa_plan[30]==2 ? qa_pass+=1 : strcat(#qa_fail," named plan");
+  qa_plan[10]==3 && qa_plan[11]==2 && qa_plan[12]==0.5 && qa_plan[13]==-1 &&
+    qa_plan[14]==1 && qa_plan[15]==pf_cents(9) && qa_q[2]==12 && qa_q[4]==-100 ?
+    qa_pass+=1 : strcat(#qa_fail," free plan");
+  qa_gen.pf_stack_render(qa_plan+9,1,0,9,0.01,qa_ctrl,qa_ext,table_base,smooth);
+  qa_gen.pf_stack_render(qa_plan+9,1,0,9,0.01,qa_ctrl,qa_ext,table_base,smooth);
+  qa_plan[16][0]==0.04 && abs(qa_gen.left)>0.1 && !qa_gen.right ?
+    qa_pass+=1 : strcat(#qa_fail," osc pan");
+  qa_gen.pf_stack_render(qa_plan+9,1,0,10,0.01,qa_ctrl,qa_ext,table_base,smooth);
+  qa_plan[16][0]==0.02 ? qa_pass+=1 : strcat(#qa_fail," retrigger");
+  memset(qa_lane,0,280);
+  pf_stack_insert(qa_lane,5,4); pf_stack_insert(qa_lane,6,5);
+  qa_q=pf_stack_row(qa_lane,6); qa_q[2]=9;
+  qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1203400);
+  qa_gen.pf_stack_render(qa_plan,qa_n,0,11,0.01,qa_ctrl,qa_ext,table_base,smooth);
+  qa_gen.left>1 && qa_gen.left==-qa_gen.right && qa_q[2]==9 ?
+    qa_pass+=1 : strcat(#qa_fail," eq stereo");
 );
 """)
 src = src.replace('@gfx 1330 830','@gfx 1330 830\n'+'\n'.join(start))
@@ -516,7 +541,7 @@ src += '\n'+'\n'.join(end)+'''
 ui_ink();
 sprintf(#qa_msg,"QA %d/%d   Fail%s   Mouse %d,%d  presses %d at %d,%d",qa_pass,TOTAL,#qa_fail,mouse_x,mouse_y,qa_seen,qa_lastx,qa_lasty);
 ui_text(435,813,#qa_msg,3,1);
-'''.replace('TOTAL',str(len(end)+39))
+'''.replace('TOTAL',str(len(end)+44))
 with fixture.open('x') as f:
     f.write(src)
 project = (root/'Examples/CharlotteRack.RPP').read_text().replace('MAINSEND 1','MAINSEND 0')
