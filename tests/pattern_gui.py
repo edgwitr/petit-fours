@@ -13,6 +13,7 @@ src=(fx/'icing.jsfx').read_text().replace('desc:Petit Fours - Icing',header)
 for name in ('pattern-source','pattern-panel','panel'):
     part=name+'.jsfx-inc'
     src=src.replace('import '+part,'').replace('@init',(fx/part).read_text()+'\n',1)
+src=src.replace('gfx_showmenu(pf_curve_menu())','qa_menu')
 src=re.sub(r'gfx_showmenu\([^)]*\)','qa_menu',src)
 for key in ('x','y','cap'):
     src=src.replace('mouse_'+key,'qa_'+key)
@@ -25,6 +26,16 @@ actions=[
     (260,20,1,2,'slider1==4 && 1[4]==-1 && 1[67]==1'),
     (260,20,1,3,'slider1==1 && 1[35]==1 && 1[36]==-1'),
     (260,20,1,1,'slider1==2 && 1[36]==1'),
+    (250,88,1,1,'slider6==0 && 1[36]==1'),
+    (401,88,1,0,'slider6==5 && 1[36]==1'),
+    (250,118,1,0,'slider8 && slider4==1'),
+    (400,118,1,0,'slider4==2'),
+    (260,20,1,1,'!slider8 && !slider4 && slider6==5'),
+    (0,0,0,0,'pf_curve_phase(0.75,180)==0.25 && pf_curve_read(1,0,0.25,1)==1'),
+    (0,0,0,0,'pf_curve_read(1,5,0,1)==0 && pf_curve_read(1,5,0,0)==-1'),
+    (0,0,0,0,'pf_curve_note(160,1,0.25)==0'),
+    (0,0,0,0,'pf_curve_note(160,1,0.25)==0.25 && !pf_curve_note(162,2,0.25)'),
+    (0,0,0,0,'pf_curve_note(160,3,0.25)==0 && pf_curve_note(162,2,0.25)==0.25'),
 ]
 script=['qa_frame+=1; qa_s=min(gfx_w/520,gfx_h/334); qa_cap=qa_menu=0;']
 checks=[]

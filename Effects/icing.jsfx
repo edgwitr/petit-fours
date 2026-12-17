@@ -6,10 +6,16 @@ tags: modulation
 control(1,"Cycle",2,0.25,16,0.25,"");
 theme(2);
 control(3,"Out (%)",0,0,100,0.01,"");
+control(4,"Clock",0,0,2,1,"{Song,Free,Note}");
+control(5,"Phase",0,0,359,1,"");
+control(6,"Shape",5,0,5,1,"{Sine,Triangle,Rise,Fall,Square,Draw}");
+control(7,"Rate (Hz)",1,0.01,32,0.01,":log");
+control(8,"Unit",0,0,1,1,"{Beats,Hz}");
 ?>
 import math.jsfx-inc
 import lfo.jsfx-inc
 import pattern.jsfx-inc
+import curve.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
 import pattern-panel.jsfx-inc
@@ -26,17 +32,63 @@ out_pin:A Right
 pattern_recall(3);
 
 @block
-play_state&1 ? (phase=beat_position/slider1; phase-=floor(phase););
-value=0.5+0.5*pf_pattern(1,phase);
+// Keep MIDI intact. Out is a single block-rate control, so the last
+// note-on in a block determines the clock for the following block.
+note_offset=-1;
+while(midirecv(offset,msg,data)) (
+  (msg&240)==144 && (data&65280) ? note_offset=offset;
+  midisend(offset,msg,data);
+);
+step=pf_curve_step(slider8 ? slider7 : slider1,!slider8,tempo);
+!slider4 && !slider8 && play_state&1 ? clock=pf_lfo_tick(0,beat_position/slider1);
+slider4==2 && note_offset>=0 ? clock=0;
+phase=pf_curve_phase(clock,slider5);
+value=pf_curve_read(1,slider6,phase,1);
 slider3=100*value; sliderchange(4);
-phase=pf_lfo_tick(phase,samplesblock*pf_lfo_sync(tempo,slider1));
+clock=pf_lfo_tick(clock,(samplesblock-(slider4==2 ? max(0,note_offset) : 0))*step);
 
 @sample
 spl0=spl0;
 
 @gfx 520 334
-strcpy(#ui_hint,"Drag to draw    Right click: center");
+strcpy(#ui_hint,"Out 0-100%    /    Note resets on last key");
 ui_edit_begin();
 ui_begin(520,334,"ICING","DRAW LFO",0.96,0.70,0.53,0.56,0.23,0.09,2);
-pattern_panel(1,phase,value);
+ui_pick ? (
+  ui_patch_value(4,0); ui_patch_value(5,0); ui_patch_value(6,5);
+  ui_patch_value(7,1); ui_patch_value(8,0);
+);
+ui_custom=slider4 || slider5 || slider6!=5 || slider7!=1 || slider8;
+pattern_bank(1);
+ui_panel(14,55,492,116);
+slider8 ? ui_knob_sized(7,67,111,"Rate","%.2f Hz",0.01,32,0.01,1,1,1)
+        : ui_knob_sized(1,67,111,"Cycle","%.2f beats",0.25,16,0.25,2,0,1);
+ui_knob_sized(5,158,111,"Phase","%.0f deg",0,359,1,0,0,1);
+ui_button(213,76,130,24,pf_curve_label(slider6),0) ? (
+  gfx_x=213*ui_s; gfx_y=100*ui_s;
+  ui_shape=gfx_showmenu(pf_curve_menu());
+  ui_shape ? ui_write(6,ui_shape-1,1);
+);
+slider6==5 ? ui_pattern_clear(1,364,76,116) : (
+  ui_button(364,76,116,24,"Edit drawing",0) ? ui_write(6,5,1);
+);
+ui_button(213,108,130,24,slider8 ? "Hz" : "Beats",0) ? (
+  ui_patch_value(8,!slider8);
+  slider8 && !slider4 ? ui_patch_value(4,1);
+);
+ui_button(364,108,116,24,slider4==2 ? "Note" : slider4 || slider8 ? "Free" : "Song",0) ? (
+  ui_write(4,slider4==2 ? (slider8 ? 1 : 0) : !slider4 && !slider8 ? 1 : 2,1);
+);
+ui_dim(); ui_text(213,150,"Out",1,0); ui_box(252,148,228,5);
+ui_color(); ui_box(252,148,228*value,5);
+ui_panel(16,182,488,116);
+slider6==5 ? ui_pattern_editor(1,phase,20,188,480,104) : (
+  ui_i=0; ui_color();
+  loop(241,
+    ui_y0=240-48*pf_curve_read(1,slider6,ui_i/240,0);
+    ui_i ? ui_line(18+2*ui_i,ui_y1,20+2*ui_i,ui_y0);
+    ui_y1=ui_y0; ui_i+=1;
+  );
+  ui_orange(); ui_line(20+480*phase,188,20+480*phase,292);
+);
 ui_edit_end();

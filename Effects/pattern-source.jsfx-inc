@@ -15,12 +15,15 @@ function pattern_entry(q) local(j) (
   );
   ui_end_entry();
 );
-function pattern_panel(q,phase,value) (
+function pattern_bank(q) (
   ui_bank();
   ui_entry("Init"); ui_param(2); pattern_entry(q);
   ui_entry("Ramp"); ui_param(4); pattern_entry(q);
   ui_entry("Gate"); ui_param(1); pattern_entry(q);
   ui_factory(520);
+);
+function pattern_panel(q,phase,value) (
+  pattern_bank(q);
   ui_panel(14,55,492,116);
   ui_knob(1,109,110,"Cycle","%.2f beats",0.25,16,0.25,2,0);
   ui_pattern_length(q,213,76,130);

@@ -1,0 +1,22 @@
+// Basic shapes and Icing share a cycle. Shape 5 reads the 64 signed points.
+// Phase offset is applied at readout only so edits cannot accumulate drift.
+@init
+function pf_curve_step(rate,sync,bpm) (
+  sync ? pf_lfo_sync(bpm,max(0.125,min(16,rate))) : pf_lfo_step(max(0.01,min(32,rate)));
+);
+function pf_curve_phase(clock,degrees) (pf_lfo_tick(clock,degrees/360););
+function pf_curve_read(q,shape,phase,unipolar) local(v) (
+  v=shape==5 ? pf_pattern(q,phase) : pf_lfo_wave(phase,shape);
+  unipolar ? 0.5+0.5*v : v;
+);
+// State is (note stamp, next phase). A new note starts exactly at zero.
+function pf_curve_note(state,stamp,step) local(p) (
+  p=state[0]==stamp ? state[1] : 0;
+  state[0]=stamp; state[1]=pf_lfo_tick(p,step);
+  p;
+);
+function pf_curve_label(shape) (
+  shape==1 ? "Triangle" : shape==2 ? "Rise" : shape==3 ? "Fall" :
+  shape==4 ? "Square" : shape==5 ? "Draw" : "Sine";
+);
+function pf_curve_menu() ("Sine|Triangle|Rise|Fall|Square|Draw";);
