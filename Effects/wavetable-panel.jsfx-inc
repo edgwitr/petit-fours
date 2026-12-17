@@ -7,7 +7,7 @@ function ui_table_select(id,x,y,w) local(k,m) (
   ui_button(x,y,w,26,#table_label,0) ? (
     gfx_x=x*ui_s; gfx_y=(y+26)*ui_s;
     strcpy(#table_menu,""); m=0;
-    loop(6,
+    loop(pf_table_count(),
       m ? strcat(#table_menu,"|");
       k==m ? strcat(#table_menu,"!");
       strcat(#table_menu,pf_table_name(m)); m+=1;

@@ -77,7 +77,7 @@ function pf_stack_valid(base) local(i,id,seen,ok,finished,q,t) (
     q=pf_stack_row(base,id); t=q[0];
     seen & (1<<id) ? (
       !pf_stack_accepts(id,t) ? ok=0;
-      t==6 && (q[5]<0 || q[5]>5 || q[5]!=floor(q[5])) ? ok=0;
+      t==6 && !pf_table_valid(q[5]) ? ok=0;
     ) : t ? ok=0;
     id+=1;
   );

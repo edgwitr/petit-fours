@@ -308,6 +308,8 @@ Meringue の K 特性と 4 倍補間は [ITU-R BS.1770-5](https://www.itu.int/re
 
 [patisserie-patch.jsfx-inc](patisserie-patch.jsfx-inc) がオブジェクトの追加・削除、接続候補とメモリ上の配置を管理する。通常版の ID 1〜12 は共通枠、13 は Bowl、14 は MIDI Keyboard、15 は Plate。0 は未接続。表示順と実行順は別に管理する。送信元は ID + 16 × (出力番号 − 1) で表す。MIDI の Gate は 14、Pitch は 30、Velocity は 46。接続の可否は端子ごとに判定し、循環は部品 ID で検査する。
 
+[recipe-tables.jsfx-inc](recipe-tables.jsfx-inc) の table_entry が Cinnamon、Charlotte、Patisserie の名前、選択範囲、必要なメモリ量、保存 ID の検査を決める。既存の ID を維持して末尾に追加し、波形そのものは wavetable.jsfx-inc の pf_partial などに実装する。
+
 Flour は pf_noise_tick のフィルター状態 2 セル、Cinnamon は pf_table_tick の位相 1 セルをボイスと ID ごとに持つ。波形テーブルはインスタンス内で共有する。変調には Level 適用前の値を使う。
 
 Sift は単体版、Charlotte と同じ pf_sift_tick を呼ぶ。ボイスと ID ごとに 2 セルの積分器を持つ。発振器から Sift を通って Bowl や Plate に直結する経路には出力時に MIDI ゲートを掛ける。Salt の前後では Salt 側が余韻を管理する。

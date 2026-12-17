@@ -35,6 +35,13 @@ def source(path):
             if default==key+'[2]': default=field[2]
             return f'control({n},{label},{default},{",".join(field[3:6])},{options});'
         body = re.sub(r'^voice_slider\((\d+),(\w+),("[^"]+"),("[^"]*"),([^)]+)\);',slider,body,flags=re.M)
+    if path.stem=='cinnamon':
+        entries=re.findall(r'^table_entry\((\d+),"([^"]+)"\);',(fx/'recipe-tables.jsfx-inc').read_text(),re.M)
+        assert [int(i) for i,_ in entries]==list(range(len(entries)))
+        names=[name for _,name in entries]
+        assert names[:6]==['Classic','Mille Crepe','Caramel','Rock Candy','Raspberry','Petit Fours']
+        assert 'printf("slider9:0<0,%d,1{",table_count-1);' in body
+        body+='\ncontrol(9,"Table",0,0,'+str(len(names)-1)+',1,"{'+','.join(names)+'}");'
     if path.stem=='charlotte':
         labels=re.findall(r'^target\(\d+,"([^"]+)"',(fx/'recipe-targets.jsfx-inc').read_text(),re.M)
         assert len(labels)==10

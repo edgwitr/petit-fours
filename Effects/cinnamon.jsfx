@@ -12,7 +12,10 @@ control(5,"Sustain (%)",70,0,100,1,"");
 control(6,"Release (ms)",240,5,3000,1,":log");
 control(7,"Level (dB)",-20,-60,-6,1,"");
 theme(8);
-control(9,"Table",0,0,5,1,"{Classic,Mille Crepe,Caramel,Rock Candy,Raspberry,Petit Fours}");
+include("recipe-tables.jsfx-inc");
+printf("slider9:0<0,%d,1{",table_count-1);
+i=0; loop(table_count,printf("%s%s",i ? "," : "",table_names[i]); i+=1;);
+printf("}>-Table\n");
 ?>
 import math.jsfx-inc
 import osc.jsfx-inc

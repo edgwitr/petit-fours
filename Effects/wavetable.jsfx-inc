@@ -1,11 +1,15 @@
 // Each instrument builds one immutable library. Frames are consecutive,
 // followed by the same shapes limited to 8, 4, 2 and 1 harmonics.
 @init
-function pf_table_cells() (6*25*5*129;);
-function pf_table_bank(base,k) (base+min(5,max(0,floor(k)))*16125;);
+<? include("recipe-tables.jsfx-inc"); ?>
+function pf_table_count() (<? printf("%d",table_count); ?>;);
+function pf_table_valid(k) (k>=0 && k<pf_table_count() && k==floor(k););
+function pf_table_stride() (25*5*129;);
+function pf_table_cells() (pf_table_count()*pf_table_stride(););
+function pf_table_bank(base,k) (base+min(pf_table_count()-1,max(0,floor(k)))*pf_table_stride(););
 function pf_table_name(k) (
-  k==1 ? "Mille Crepe" : k==2 ? "Caramel" : k==3 ? "Rock Candy" :
-  k==4 ? "Raspberry" : k==5 ? "Petit Fours" : "Classic";
+  <? i=0; loop(table_count,printf("k==%d ? \"%s\" : ",i,table_names[i]); i+=1;); ?>
+  "";
 );
 // Horizontal slices of the cake. Use the actual profile for the waveform.
 // Smooth shoulders keep a little icing around the edge of each tier.
@@ -41,7 +45,7 @@ function pf_partial(k,j,h) local(p,a,b,c,d,z,i) (
   );
 );
 function pf_table_build(base) local(k,j,h,i,t,a,v,f,b,peak,g) (
-  k=0; loop(6,
+  k=0; loop(pf_table_count(),
     j=0; loop(25,
       f=base+129*j; b=f;
       loop(5,memset(b,0,129); b+=3225;);
@@ -69,7 +73,7 @@ function pf_table_build(base) local(k,j,h,i,t,a,v,f,b,peak,g) (
       );
       j+=1;
     );
-    base+=16125; k+=1;
+    base+=pf_table_stride(); k+=1;
   );
 );
 function pf_table_read(base,phase,pos) local(i,f,j,u,x,y) (
