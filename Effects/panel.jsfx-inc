@@ -64,6 +64,11 @@ function ui_patch_value(id,value) (
 function ui_edit_end() (
   ui_batch=0;
   ui_refresh ? sliderchange(ui_refresh);
+  // A page change can hide the active field before its release frame.
+  !ui_down && ui_cell ? (
+    ui_cell[0]!=ui_cell_start ? ui_dirty=1;
+    ui_cell=0;
+  );
   ui_dirty ? sliderchange(-1);
   ui_dirty=ui_refresh=0;
 );
@@ -134,6 +139,38 @@ function ui_double(id,option) local(now,matched) (
   ui_option=option; ui_when=now;
   ui_press_x=ui_x; ui_press_y=ui_y;
   matched;
+);
+// Serialized vertical fields. The host owns the scale and rounding.
+// Return true on reset or release so it can clear dependent assignments.
+function ui_cell_drag(addr,hot,def) local(done) (
+  done=0;
+  hot && (ui_reset || (ui_click && ui_double(-addr,-2))) ? (
+    ui_cell=0; done=1;
+    addr[0]!=def ? (addr[0]=def; ui_changed(););
+  ) : hot && ui_click ? (
+    ui_cell=addr; ui_cell_y=mouse_y; ui_cell_start=addr[0];
+  );
+  ui_cell==addr ? (
+    ui_down ? (
+      ui_cell_delta=(ui_cell_y-mouse_y)/ui_s;
+      ui_cell_delta ? ui_candidate=0;
+      ui_cell_fine=mouse_cap&8;
+    ) : (
+      ui_cell=0; done=1;
+      addr[0]!=ui_cell_start ? ui_changed();
+    );
+  );
+  done;
+);
+// Integer fields use one unit per pixel or one octave per given distance.
+function ui_integer_drag(addr,hot,def,lo,hi,octave) local(done,d,v) (
+  done=ui_cell_drag(addr,hot,def);
+  ui_cell==addr && ui_cell_delta ? (
+    d=ui_cell_delta/(ui_cell_fine ? 10 : 1);
+    v=octave ? ui_cell_start*2^(d/octave) : ui_cell_start+d;
+    addr[0]=min(hi,max(lo,floor(v+0.5)));
+  ) : ui_cell==addr ? addr[0]=ui_cell_start;
+  done;
 );
 // A discrete choice is a direct target, including both sides of a toggle.
 function ui_choice(id,value,def,x,y,w,label) local(hot,selected) (

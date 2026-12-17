@@ -101,7 +101,7 @@ file_avail(0)<0 ? (
 ) : (
   version=0; file_var(0,version);
   version!=7 || file_mem(0,pf_midi_end(),324)!=324 ? memset(pf_midi_end(),0,324);
-  editing=0;
+  ui_cell=0;
 );
 
 @block
@@ -254,7 +254,7 @@ bl_button(119,11,84,"MAIN",page==0) ? page=0;
 bl_button(204,11,87,"ROUTING",page==1) ? page=1;
 bl_button(292,11,99,"MODULATION",page==2) ? page=2;
 ui_bank(); ui_custom=0;
-ui_pick ? (editing=0; ui_i=40; loop(4,slider(ui_i)=0; ui_i+=1;); sliderchange(2^43-2^39););
+ui_pick ? (ui_cell=0; ui_i=40; loop(4,slider(ui_i)=0; ui_i+=1;); sliderchange(2^43-2^39););
 bl_presets(); ui_factory(940);
 page==0 ? (
   bl_osc(0,52); bl_osc(1,178); bl_osc(2,304);

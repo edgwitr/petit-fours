@@ -6,22 +6,16 @@ function candy_menu(x,y,menu) (
 );
 function candy_drag(addr,x,y,w,lo,def,fmt) local(hot,n) (
   hot=ui_hit(x,y,w,26);
-  hot && (ui_reset || (ui_click && ui_double(100+addr,0))) ? (
-    addr[0]!=def ? (addr[0]=def; ui_changed(););
-  ) : hot && ui_click ? (
-    held=addr; origin=mouse_y; initial=addr[0];
-  );
-  held==addr ? (
-    ui_down ? (
-      abs(mouse_y-origin)>1 ? ui_candidate=0;
-      addr[0]=max(lo,min(1,initial+(1-lo)*(origin-mouse_y)/ui_s/((mouse_cap&8) ? 1200 : 130)));
-    ) : (held=0; addr[0]!=initial ? ui_changed(););
+  ui_cell_drag(addr,hot,def);
+  ui_cell==addr ? (
+    n=ui_cell_start+(1-lo)*ui_cell_delta/(ui_cell_fine ? 1200 : 130);
+    addr[0]=max(lo,min(1,n));
   );
   n=(addr[0]-lo)/(1-lo);
   ui_pair(0.94,0.87,0.79,0.27,0.21,0.22); ui_box(x,y+22,w,3);
   lo<0 ? ui_orange() : ui_color();
   ui_box(x+w*(lo<0 ? min(n,0.5) : 0),y+22,w*(lo<0 ? abs(n-0.5) : n),3);
-  hot || held==addr ? ui_color() : ui_ink();
+  hot || ui_cell==addr ? ui_color() : ui_ink();
   fmt<0 ? pf_rack_label(fmt,addr[0]) :
   fmt>=51 ? pf_fx_label(fmt,addr[0]) :
   fmt==6 ? sprintf(#val,"%.2f beats",pf_box_cycle(addr[0])) :
@@ -109,7 +103,7 @@ function candy_link(pair,x,y,w,initial_depth) local(src,badge,m) (
 function candy_mod_editor(fx_state,sources,left,top) local(i,q,r,k,j,x,m) (
   i=box_edit-1; q=pf_box_header(patch,i); r=pf_box_record(patch,i); k=q[0];
   candy_source_label(9+i); ui_caption(left+12,top+19,#from);
-  candy_button(left+312,top+6,84,"Done",1) ? (box_edit=paint=held=0; ui_click=0;);
+  candy_button(left+312,top+6,84,"Done",1) ? (box_edit=paint=ui_cell=0; ui_click=0;);
   k==4 ? (
     j=0; loop(2,
       x=left+12+198*j;
@@ -250,7 +244,7 @@ function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,e,mode,label,skip,has_m
 function candy_factory(x,y,label) local(menu_pick) (
   candy_button(x,y,147,label,0) ? (
     menu_pick=candy_menu(x,y+25,"Peach Melba|Carousel|Sugar Glass||Empty rack|Praline Sundae|Sugar Dip (key 3/4)|Honey Twist|Reel Cream|Ginger Snap|Sugar Rush|Cafe Creme|Mille Stripe");
-    menu_pick ? (pf_box_patch(patch,menu_pick); box_removed=-1; selected=candy_page=box_edit=paint=held=0; reset_state=1; ui_changed(););
+    menu_pick ? (pf_box_patch(patch,menu_pick); box_removed=-1; selected=candy_page=box_edit=paint=ui_cell=0; reset_state=1; ui_changed(););
   );
 );
 function candy_editor(first_macro,fx_state,sources)

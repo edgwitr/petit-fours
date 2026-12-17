@@ -26,6 +26,9 @@ def click(x,y,check,menu=0,dy=0,button=1):
     end.append(f'!qa_time && qa_frame=={i} ? (({check}) ? qa_pass+=1 : strcat(#qa_fail," {i}"););')
 
 click(275,25,'page && slider5==5 && slider11==5 && grid[176]==55')
+click(150,323,'grid[0]==4 && !ui_cell',dy=-40,button=9)
+click(150,323,'grid[0]==4 && !ui_cell')
+click(150,323,'!grid[0] && !ui_cell')
 click(150,323,'grid[0]==35',dy=-35)
 click(150,323,'!grid[0]',button=2)
 click(885,598,'grid[191]==-40',dy=40)

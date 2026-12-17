@@ -79,7 +79,7 @@ file_avail(0)<0 ? (
 ) : (
   version=0; file_var(0,version);
   version!=6 || file_mem(0,pf_midi_end(),192)!=192 ? memset(pf_midi_end(),0,192);
-  editing=0;
+  ui_cell=0;
 );
 
 @block
@@ -152,7 +152,7 @@ ui_edit_begin();
 ui_begin(940,780,"MINT","STEREO SYNTH",0.43,0.93,0.76,0.06,0.38,0.29,44);
 pf_poly_tab(116,0,"MAIN"); pf_poly_tab(232,1,"MODULATION");
 ui_bank(); ui_custom=0;
-ui_pick ? (editing=0; ui_i=40; loop(4,slider(ui_i)=0; ui_i+=1;); sliderchange(2^43-2^39););
+ui_pick ? (ui_cell=0; ui_i=40; loop(4,slider(ui_i)=0; ui_i+=1;); sliderchange(2^43-2^39););
 mint_presets(); ui_factory(940);
 !page ? (
   mint_osc(0,52); mint_osc(1,178);

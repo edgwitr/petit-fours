@@ -137,9 +137,9 @@ env_coeff=pf_reserve(30); env_states=pf_reserve(144);
 memset(env_states,0,144);
 clocked=pf_reserve(12); proc_order=pf_reserve(6); held_values=pf_reserve(96);
 audio_order=pf_reserve(6); audio_states=pf_reserve(240); stereo=pf_reserve(14);
-memset(audio_states,0,240); audio_edit=0;
+memset(audio_states,0,240);
 memset(clocked,0,114); paint=0;
-env_edit=rate_edit=ui_arm=ui_active=edit_cell=ui_pick=ui_prev=ui_candidate=0;
+ui_cell=ui_arm=ui_active=ui_pick=ui_prev=ui_candidate=0;
 src = 344;
 dest = 370;
 live = 384;
@@ -385,23 +385,10 @@ function charlotte_audio_card(q,x) local(hot,pick,j,x0,y,last,slot,n) (
   strcat(#osc_note,q[13] ? " / Mod" : " / Mix");
   hot ? ui_orange() : ui_dim(); ui_text(x,681,#osc_note,3,1);
 );
-function charlotte_audio_value(cell,x,lo,hi,def,unit) local(hot,delta) (
+function charlotte_audio_value(cell,x,lo,hi,def,unit) local(hot) (
   hot=ui_hit(x-39,727,78,56);
-  hot && (ui_reset || (ui_click && ui_double(cell,0))) ? (
-    cell[0]=def; ui_changed();
-  ) : hot && ui_click ? (
-    audio_edit=cell; drag_origin=mouse_y; drag_value=cell[0];
-  );
-  audio_edit==cell ? (
-    delta=(drag_origin-mouse_y)/ui_s/((mouse_cap&8) ? 10 : 1);
-    delta ? ui_candidate=0;
-    cell[0]=min(hi,max(lo,floor(drag_value+delta+0.5)));
-    !ui_down ? (
-      cell[0]!=drag_value ? ui_changed();
-      audio_edit=0;
-    );
-  );
-  hot || audio_edit==cell ? ui_orange() : ui_color();
+  ui_integer_drag(cell,hot,def,lo,hi,0);
+  hot || ui_cell==cell ? ui_orange() : ui_color();
   sprintf(#osc_val,"%.0f %s",cell[0],unit);
   ui_text(x,764,#osc_val,1,1);
 );
@@ -521,29 +508,18 @@ function charlotte_shape(i,x,y) local(k,hot,pick) (
   k==4 ? strcpy(#charlotte_label,"Square") : strcpy(#charlotte_label,"Sine");
   ui_text(x,y,#charlotte_label,3,1);
 );
-function charlotte_depth(j,x,y) local(cell,v,hot,delta) (
+function charlotte_depth(j,x,y) local(cell,v,hot,idx) (
   cell=grid+ui_selected*10+j;
   hot=ui_hit(x-41,y-25,82,51);
-  hot && (ui_reset || (ui_click && ui_double(100+j,ui_selected))) ? (
-    cell[0]=0; ui_page!=2 ? via[charlotte_via_index(ui_selected,j)]=0; ui_changed();
-  ) : hot && ui_click ? (
-    edit_cell=cell; edit_y=mouse_y; edit_start=cell[0];
-  );
-  edit_cell==cell ? (
-    delta=(edit_y-mouse_y)/ui_s;
-    delta!=0 ? ui_candidate=0;
-    cell[0]=max(-100,min(100,floor(edit_start+delta+0.5)));
-    !ui_down ? (
-      !cell[0] && ui_page!=2 ? via[charlotte_via_index(ui_selected,j)]=0;
-      cell[0]!=edit_start ? ui_changed();
-      edit_cell=0;
-    );
+  ui_integer_drag(cell,hot,0,-100,100,0) && !cell[0] && ui_page!=2 ? (
+    idx=charlotte_via_index(ui_selected,j);
+    via[idx] ? (via[idx]=0; ui_changed(););
   );
   v=cell[0];
   charlotte_target_label(j);
   v ? ui_ink() : ui_dim();
   ui_text(x,y-12,#charlotte_label,1,1);
-  hot || edit_cell==cell ? ui_color() : v ? ui_orange() : ui_dim();
+  hot || ui_cell==cell ? ui_color() : v ? ui_orange() : ui_dim();
   sprintf(#charlotte_amt,"%+.0f%%",v);
   v ? ui_text(x,y+7,#charlotte_amt,3,1) : ui_text(x,y+7,"--",3,1);
   ui_box(x+min(0,v*0.36),y+20,max(1,abs(v)*0.36),2);
@@ -584,25 +560,11 @@ function charlotte_macro_label(i,n) local(base,j,q) (
     base[6]<0 && base[7]>0 ? sprintf(#charlotte_macro,"%d Width",i+1);
   );
 );
-function charlotte_env_field(i,j,x,label,def,limit) local(q,hot,delta,v) (
+function charlotte_env_field(i,j,x,label,def,limit) local(q,hot) (
   q=env_params+i*4+j;
   hot=ui_hit(x-16,649,32,45);
-  hot && (ui_reset || (ui_click && ui_double(300+i*4+j,0))) ? (
-    q[0]=def; ui_changed();
-  ) : hot && ui_click ? (
-    env_edit=q; env_y=mouse_y; env_start=q[0];
-  );
-  env_edit==q ? (
-    delta=(env_y-mouse_y)/ui_s/((mouse_cap&8) ? 10 : 1);
-    delta ? ui_candidate=0;
-    v=j==2 ? env_start+delta : env_start*2^(delta/25);
-    q[0]=min(limit,max(j==2 ? 0 : 1,floor(v+0.5)));
-    !ui_down ? (
-      q[0]!=env_start ? ui_changed();
-      env_edit=0;
-    );
-  );
-  hot || env_edit==q ? ui_orange() : ui_dim();
+  ui_integer_drag(q,hot,def,j==2 ? 0 : 1,limit,j==2 ? 0 : 25);
+  hot || ui_cell==q ? ui_orange() : ui_dim();
   ui_text(x,659,label,3,1);
   sprintf(#env_value,"%d",q[0]);
   ui_color(); ui_text(x,681,#env_value,3,1);
@@ -622,7 +584,7 @@ function charlotte_env_card(i,x) local(q,a,d,r,h,f) (
 );
 
 // Slots keep their letter across removals. Values are local to the patch.
-function charlotte_rack() local(i,x,hot,j,p,y,prev,r,delta,newrate,remove,q,v) (
+function charlotte_rack() local(i,x,hot,j,p,y,prev,r,remove,q,v) (
   i=0;
   loop(6,
     x=90+144*i;
@@ -681,21 +643,11 @@ function charlotte_rack() local(i,x,hot,j,p,y,prev,r,delta,newrate,remove,q,v) (
         hot ? ui_color() : ui_ink();
         sprintf(#rack_rate,"%.3f",rates[i]);
         ui_text(x-25,681,#rack_rate,1,1);
-        hot && (ui_reset || (ui_click && ui_double(210+i,0))) ? (
-          rates[i]=1; ui_changed();
-        ) : hot && ui_click ? (
-          rate_edit=i+1; rate_start=rates[i]; rate_y=mouse_y;
-        );
-        rate_edit==i+1 ? (
-          delta=(rate_y-mouse_y)/ui_s;
-          delta ? ui_candidate=0;
-          r=rate_start*2^(delta/((mouse_cap&8) ? 400 : 40));
-          newrate=synced[i] ? max(0.125,min(16,floor(r*8+0.5)/8)) : max(0.01,min(32,floor(r*100+0.5)/100));
-          rates[i]=newrate;
-          !ui_down ? (
-            newrate!=rate_start ? ui_changed();
-            rate_edit=0;
-          );
+        ui_cell_drag(rates+i,hot,1);
+        ui_cell==rates+i ? (
+          r=ui_cell_start*2^(ui_cell_delta/(ui_cell_fine ? 400 : 40));
+          rates[i]=!ui_cell_delta ? ui_cell_start : synced[i] ?
+            max(0.125,min(16,floor(r*8+0.5)/8)) : max(0.01,min(32,floor(r*100+0.5)/100));
         );
         hot=ui_hit(x+13,670,53,23);
         hot ? ui_orange() : ui_color();
@@ -1037,7 +989,7 @@ file_avail(0)<0 ? (
 ) : (
   memset(pf_midi_end(),0,812);
   memset(file_lane,0,280);
-  fx_pair=box_edit=paint=held=0;
+  fx_pair=box_edit=paint=ui_cell=0;
   rack_recalled=reset_state=lane_reset=1; selected=0;
   pf_box_patch(file_box,4);
   file_avail(0)>0 ? (
@@ -1172,11 +1124,11 @@ spl1=pf_soft(yr);
 
 @gfx 1330 830
 slider_show(slider50,pf_ir_needed);
-!ui_prev ? held=0;
+!ui_prev ? ui_cell=0;
 ui_edit_begin();
 ui_begin(1330,830,"CHARLOTTE","ASSORT",0.43,0.93,0.76,0.06,0.38,0.29,40);
 rack_recalled ? (
-  audio_edit=paint=ui_arm=env_edit=rate_edit=edit_cell=rack_recalled=0;
+  paint=ui_arm=ui_cell=rack_recalled=0;
   gen_sel=table_zoom=0;
   ui_i=5;
   loop(6,
@@ -1187,7 +1139,7 @@ rack_recalled ? (
 ui_dim(); ui_text(206,26,"SYNTH",3,0);
 ui_bank();
 ui_pick>0 ? (
-  paint=ui_arm=edit_cell=0;
+  paint=ui_arm=ui_cell=0;
   memset(grid,0,812);
   ui_i=41; loop(8,slider(ui_i)=0; ui_i+=1;);
   sliderchange(2^48-2^40);

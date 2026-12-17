@@ -119,9 +119,15 @@ Bloom の保存形式はバージョン 7 と 12 行 × 27 列。追加の 11 �
 `python3 tests/bloom_gui.py` が出力する一時 RPP で GUI 24/24 を確認し、
 タブを閉じてから `python3 tests/bloom_gui.py --clean` で一時 FX を削除する。
 
+## 単体 FX の平滑化
+
+Recipe の smooth_sliders(n) は slider1〜n、smooth_targets(n) は @block で換算した target1〜n を使う。@init で first=1 と slew を設定し、@sample の冒頭で一度だけ展開する。初回は目標値へ直接移動し、以降は係数 slew を使う。smooth_range("slider",1,4,2) は 2 番を除く 1〜4 番を処理する。Hold など即時に切り替える値は DSP に直接渡す。検証は tests/fx_parity.py で出力の一致と Smoothing step 1/1 を確認する。
+
 ## GUI 編集と Undo
 
 複数の値をまとめて編集する画面では、@gfx の ui_begin より前に ui_edit_begin()、最後に ui_edit_end() を 1 回ずつ呼ぶ。内部状態の変更は ui_changed() で知らせる。同じ描画中の通知を最後にまとめるため、プリセットから複数の部品を追加しても履歴は 1 件になる。ドラッグは値を随時更新し、通知だけをボタンを離すまで待つ。選択、ページ移動、試聴には通知しない。
+
+内部の数値欄は ui_cell_drag で押下、移動量、Shift、リセット、終了通知を共有する。正のセルアドレスを渡し、編集中だけ値を更新する。整数欄は ui_integer_drag で範囲と 2 倍になるまでの移動距離を指定する（0 は線形）。読み込みや音色変更では ui_cell を 0 に戻す。
 
 プリセットに含める公開スライダーはこの区間内で ui_patch_value(id,value) を使う。公開ノブの直接操作にはオートメーション用の ui_write を使う。履歴の保持と復元は REAPER と各 JSFX の @serialize が担当する。
 
@@ -134,7 +140,7 @@ pf_matrix_compile でブロックごとに加算分と有効な経路を分け�
 osc の pf_unison と pf_pwm、delay の pf_chorus と pf_echo を使用する。
 
 `python3 tests/mint.py --demo` でデモ 2 本を再生成する。
-`python3 tests/mint_gui.py` が出力する RPP を別タブで開き、停止中に GUI 26/26（通常画面 14 件、埋め込み 3 配置 × 4 マクロ） を確認する。
+`python3 tests/mint_gui.py` が出力する RPP を別タブで開き、停止中に GUI 29/29（通常画面 17 件、埋め込み 3 配置 × 4 マクロ） を確認する。
 テスト用タブを閉じてから `python3 tests/mint_gui.py --clean` で一時 FX を削除する。
 
 ## Charlotte の変調と保存形式

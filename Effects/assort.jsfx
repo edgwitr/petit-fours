@@ -69,7 +69,7 @@ box_read=file_avail(0)>=0;
 pf_box_file_main(0,1);
 pf_box_file_mods(0);
 box_read ? (
-  box_edit=paint=held=selected=0; reset_state=1;
+  box_edit=paint=ui_cell=selected=0; reset_state=1;
 );
 
 @block
@@ -93,7 +93,7 @@ spl1=outg*pf_fade(spl1,box.right,wet);
 
 @gfx 860 740
 slider_show(slider12,pf_ir_needed);
-!ui_prev ? held=0;
+!ui_prev ? ui_cell=0;
 ui_local_theme=patch[3];
 ui_edit_begin();
 ui_begin(860,740,"ASSORT","FX RACK",1,0.68,0.54,0.58,0.21,0.11,0);
