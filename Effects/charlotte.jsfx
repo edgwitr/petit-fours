@@ -352,31 +352,38 @@ ui_pick>1 ? (
 ui_factory(900);
 charlotte_lane();
 ui_panel(450,306,434,120);
-ui_caption(460,365,"MOD");
-<? knob(21,545,366,"Attack","%.0f ms",1); ?>;
-<? knob(22,640,366,"Decay","%.0f ms",1); ?>;
-<? knob(23,735,366,"Sustain","%.0f %%",0); ?>;
-<? knob(24,830,366,"Release","%.0f ms",1); ?>;
+ui_caption(462,326,"MOD");
+ui_adsr(510,314,357,23,slider21,slider22,slider23,slider24);
+<? sized_knob(21,508,383,"Attack","%.0f ms",1,1); ?>;
+<? sized_knob(22,614,383,"Decay","%.0f ms",1,1); ?>;
+<? sized_knob(23,720,383,"Sustain","%.0f %%",0,1); ?>;
+<? sized_knob(24,826,383,"Release","%.0f ms",1,1); ?>;
 
 ui_panel(12,432,876,120);
 ui_kind=ui_page==3 ? mods[(ui_selected-16)*68] : 0;
 ui_kind==2 || ui_kind==3 ? charlotte_pattern_editor(ui_selected-16) : (
-  <? knob(25,70,491,"LFO A","%.2f Hz",1); ?>;
-  <? knob(26,510,491,"LFO B","%.2f beats",0); ?>;
+  <? sized_knob(25,68,478,"LFO A","%.2f Hz",1,1); ?>;
+  <? sized_knob(26,508,478,"LFO B","%.2f beats",0,1); ?>;
   ui_j=0;
   loop(2,
-    ui_x0=136+440*ui_j;
-    ui_dim(); ui_line(ui_x0,492,ui_x0+280,492);
+    ui_x0=120+440*ui_j;
+    ui_dim(); gfx_a=0.25; ui_line(ui_x0,492,ui_x0+312,492);
+    ui_i=0; gfx_a=0.12;
+    loop(5,
+      ui_gx=ui_x0+78*ui_i; ui_line(ui_gx,448,ui_gx,536); ui_i+=1;
+    );
     ui_color(); ui_i=0;
-    loop(141,
-      ui_yy=492-30*pf_lfo_wave(ui_i/140,shapes[ui_j]);
+    loop(157,
+      ui_yy=492-44*pf_lfo_wave(ui_i/156,shapes[ui_j]);
       ui_i ? ui_line(ui_x0+2*ui_i-2,ui_last_y,ui_x0+2*ui_i,ui_yy);
       ui_last_y=ui_yy; ui_i+=1;
     );
-    charlotte_shape(ui_j,ui_x0+140,539);
+    charlotte_shape(ui_j,ui_x0-52,533);
     ui_ph=ui_j ? phase_b : phase_a;
+    ui_orange(); gfx_a=0.5;
+    ui_line(ui_x0+312*ui_ph,448,ui_x0+312*ui_ph,536);
     ui_orange();
-    gfx_circle((ui_x0+280*ui_ph)*ui_s,(492-30*pf_lfo_wave(ui_ph,shapes[ui_j]))*ui_s,4*ui_s,1,1);
+    gfx_circle((ui_x0+312*ui_ph)*ui_s,(492-44*pf_lfo_wave(ui_ph,shapes[ui_j]))*ui_s,4*ui_s,1,1);
     ui_j+=1;
   );
 );

@@ -14,15 +14,26 @@ function charlotte_add(kind) local(id,q,k,n) (
     gen_sel=n; ui_changed();
   );
 );
-function charlotte_link_button(v,x) (
+function charlotte_range(v,x,y,value,lo,hi,span,lg) local(n,d,a,b,live_pos) (
+  v[0] ? (
+    n=lg ? log(value/lo)/log(hi/lo) : (value-lo)/(hi-lo);
+    d=lg ? span/log(hi/lo)*log(2) : span/(hi-lo);
+    a=n+(v[0]>8 ? -abs(v[1]) : min(0,v[1]))*d;
+    b=n+(v[0]>8 ? abs(v[1]) : max(0,v[1]))*d;
+    live_pos=n+d*pf_stack_amount(v,fx_src+1);
+    ui_knob_range(x,y,1,max(0,a),min(1,b),max(0,live_pos));
+  );
+);
+function charlotte_link_button(v,x,y,size) local(top) (
+  top=y+(size ? 44 : 61);
   ui_page==2 && ui_arm ? (
-    ui_orange(); ui_box(x-35,215,70,2);
-    ui_hit(x-49,111,98,104) && ui_click ? (
+    ui_orange(); ui_box(x-35,top-4,70,2);
+    ui_knob_hit(x,y,size) && ui_click ? (
       ui_link_assign(v,ui_selected-7,0.25,1);
-      ui_arm=0;
+      ui_arm=ui_click=0;
     );
   );
-  candy_link(v,x-49,221,98,0.25);
+  candy_link(v,x-49,top,98,0.25);
 );
 function charlotte_osc_view(id,q,base) local(j,y,a) (
   charlotte_wave(base,494,57,146);
@@ -79,13 +90,13 @@ function charlotte_cinnamon_view(id,q,base) local(a,b) (
   b=pf_stack_links(lane,id);
   a=max(0,min(1,q[1]*0.01+pf_stack_amount(b,fx_src+1)));
   table_zoom==id ? ui_table_view(table_base,q[5],a,350,92,500,193) :
-    ui_table_view(table_base,q[5],a,345,251,500,44);
+    ui_table_view(table_base,q[5],a,345,207,500,84);
   table_zoom==id;
 );
 function charlotte_slice_view(id,q,base) local(j,b,mark) (
   b=pf_stack_links(lane,id);
   mark=q[4]==4 ? q[6]*0.01+pf_stack_amount(b+8,fx_src+1) : q[5]*0.01+pf_stack_amount(b+6,fx_src+1);
-  ui_clip(id,342,249,504,24,q[4]==2 || q[4]==3 ? 1-mark : mark);
+  ui_clip(id,342,205,504,68,q[4]==2 || q[4]==3 ? 1-mark : mark);
   j=0; loop(5,
     candy_button(448+85*j,58,83,pf_slice_mode(j),q[4]==j) ? ui_dial_write(-q-4,j,1);
     j+=1;
@@ -150,11 +161,12 @@ local(n,i,j,id,q,k,y,m,act,first,base,links,b,found,rows,p,start) (
   );
   ui_panel(12,306,434,120);
   n ? (
-    ui_color(); ui_box(12,306,434,3);
-    <? knob(17,55,366,"Attack","%.0f ms",1); ?>;
-    <? knob(18,141,366,"Decay","%.0f ms",1); ?>;
-    <? knob(19,227,366,"Sustain","%.0f %%",0); ?>;
-    <? knob(20,313,366,"Release","%.0f ms",1); ?>;
+    ui_caption(24,326,"AMP");
+    ui_adsr(72,314,268,23,slider17,slider18,slider19,slider20);
+    <? sized_knob(17,55,383,"Attack","%.0f ms",1,1); ?>;
+    <? sized_knob(18,141,383,"Decay","%.0f ms",1,1); ?>;
+    <? sized_knob(19,227,383,"Sustain","%.0f %%",0,1); ?>;
+    <? sized_knob(20,313,383,"Release","%.0f ms",1,1); ?>;
     charlotte_knob(16,399,366,"Output","%.1f dB",-48,0,0.1,-12,0,9);
   ) : (ui_dim(); ui_text(229,366,"No output",1,1););
 );

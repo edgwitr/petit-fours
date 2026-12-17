@@ -78,7 +78,7 @@ function charlotte_grid() local(i,x,row,hot,j,n) (
       loop(8,
         row=i+(ui_page==2 ? 8 : 0);
         x=72+108*i;
-        hot=ui_hit(x-43,593,86,104);
+        hot=ui_knob_hit(x,642,0);
         hot && ui_click ? (ui_selected=row; ui_arm=0;);
         n=j=0;
         loop(10, grid[row*10+j]!=0 ? n+=1; j+=1;);

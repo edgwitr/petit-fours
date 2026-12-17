@@ -2,6 +2,12 @@
 
 手元のマウス、ディスプレイ、耳で確認したらチェックを入れる。デモを保存するときは別名で。
 
+## Charlotte ｜ 中型ノブと波形
+
+- [x] REAPER 7.35 で [操作テスト](tests/charlotte_gui.py) を実行。Chocolat 等倍、Whipped Cream 80%（検査用に 1064 × 664 で開き slider40 を 1 に固定）とも模擬入力 326/326。Slice、Cinnamon、AMP / MOD、LFO の表示を確認。
+- [ ] Charlotte Ribbon を開いて Cinnamon を選び、Position の変調範囲と現在位置を確認する。Slice を追加し、Position と直下の + Mod を交互に操作する。Shift 微調整、ダブルクリック、Undo / Redo が 1 操作ずつ効くか確認する。
+- [ ] いつもの表示倍率で、AMP と MOD の概形、LFO の波形選択、Macro とのサイズ差が見やすいか比較する。
+
 ## Slice ｜ Patisserie と Charlotte
 
 - [x] REAPER 7.35 で Patisserie と Charlotte は初回各 14/14、復元 11/11 と 12/12。共有、独立した参照解除、逆再生、ループ、Scrub、音程、WAV 埋め込みを確認。GUI 模擬入力 329/329 と 311/311、素材 27/27。単体版の模擬クリックとドラッグで Scrub 選択、Position 50% を確認。

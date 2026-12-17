@@ -70,6 +70,7 @@ left=pf_eq_tick(q+1,b,left); right=pf_eq_tick(q+1,b+2,right);
 <? stack_end();
 
 generator(6,"Cinnamon",2,0,"CINNAMON","cinnamon");
+stack_compact();
 stack_field(6,0,1,408,100,wt_position,wt_position[2]);
 stack_field(6,1,2,532,12,osc_tune,osc_tune[2]);
 stack_field(6,2,3,656,100,osc_level,50);
@@ -95,6 +96,7 @@ right=pf_fade(right,pf_fold_channel(b+5,right,q[1],q[2],q[4]),q[3]);
 <? stack_end();
 
 generator(8,"Slice",12,0,"SLICE","slice");
+stack_compact();
 stack_field(8,0,1,384,12,osc_tune,osc_tune[2]);
 stack_field(8,1,2,492,100,osc_level,osc_level[2]);
 stack_field(8,2,3,600,100,osc_pan,osc_pan[2]);

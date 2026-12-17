@@ -193,6 +193,7 @@ function charlotte_via(j,x,y) local(idx,k,hot,pick,i,n) (
 function charlotte_shape(i,x,y) local(k,hot,pick) (
   k=shapes[i];
   hot=ui_hit(x-44,y-10,88,20);
+  i<2 ? (ui_pair(0.949,0.894,0.82,0.245,0.195,0.205); ui_box(x-44,y-10,88,20););
   hot && ui_click ? (
     gfx_x=x*ui_s; gfx_y=y*ui_s;
     pick=gfx_showmenu("Sine|Triangle|Rise|Fall|Square");
@@ -269,14 +270,9 @@ function charlotte_env_field(i,j,x,label,def,limit) local(q,hot) (
   sprintf(#env_value,"%d",q[0]);
   ui_color(); ui_text(x,681,#env_value,3,1);
 );
-function charlotte_env_card(i,x) local(q,a,d,r,h,f) (
+function charlotte_env_card(i,x) local(q) (
   q=env_params+4*i;
-  a=sqrt(q[0]); d=sqrt(q[1]); r=sqrt(q[3]);
-  f=84/max(1,a+d+r);
-  a=x-60+a*f; d=a+d*f; r=x+60-r*f; h=646-24*q[2]*0.01;
-  ui_color();
-  ui_line(x-60,646,a,622); ui_line(a,622,d,h);
-  ui_line(d,h,r,h); ui_line(r,h,x+60,646);
+  ui_adsr(x-60,622,120,24,q[0],q[1],q[2],q[3]);
   charlotte_env_field(i,0,x-48,"A",100,3000);
   charlotte_env_field(i,1,x-16,"D",350,4000);
   charlotte_env_field(i,2,x+16,"S",60,100);

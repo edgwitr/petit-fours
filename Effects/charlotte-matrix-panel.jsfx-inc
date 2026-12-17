@@ -68,8 +68,8 @@ function charlotte_position(id,target_id,delta,lo,hi) local(v) (
 );
 function charlotte_via_index(row,j) ((row>=16 ? row-8 : row)*10+j;);
 function charlotte_knob(id,x,y,label,fmt,lo,hi,tick,def,lg,target_id)
-local(hot,slot,linked,k,angle,n,actual,amt,source,a,b) (
-  hot=ui_hit(x-43,y-49,86,104);
+local(hot,slot,linked,n,actual,amt,source,a,b) (
+  hot=ui_knob_hit(x,y,0);
   ui_arm && hot && ui_click ? (
     ui_page ? (
       slot=grid+10*ui_selected+target_id;
@@ -108,20 +108,15 @@ local(hot,slot,linked,k,angle,n,actual,amt,source,a,b) (
     ui_orange();
     a=charlotte_position(id,target_id,arc.low,lo,hi);
     b=charlotte_position(id,target_id,arc.high,lo,hi);
-    k=0;
-    loop(48,
-      angle=(0.75+1.5*(a+(b-a)*k/47))*$pi;
-      gfx_circle((x+30*cos(angle))*ui_s,(y+30*sin(angle))*ui_s,1*ui_s,1,1);
-      k+=1;
-    );
+    n=-1;
     display_age>0 ? (
       actual=live[target_id];
       target_id==4 || target_id==5 || target_id==6 || target_id==7 || target_id==8 ? actual*=100;
       target_id==9 ? actual=slider16+20*log10(max(0.0001,actual));
       n=lg ? log(max(lo,actual)/lo)/log(hi/lo) : (actual-lo)/(hi-lo);
-      angle=(0.75+1.5*max(0,min(1,n)))*$pi;
-      ui_ink(); gfx_circle((x+30*cos(angle))*ui_s,(y+30*sin(angle))*ui_s,3*ui_s,1,1);
+      n=max(0,min(1,n));
     );
+    ui_knob_range(x,y,0,a,b,n);
   );
 );
 function charlotte_row(id,x,y) local(hot) (

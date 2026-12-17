@@ -1,12 +1,12 @@
 <?
 // Stable kind, display name, per-voice state cells, requires upstream signal, heading, custom view.
 function generator(id,label,cells,processor,heading,view) (
-  stack_kind=id; stack_extra[id]=0;
+  stack_kind=id; compact[id]=0; stack_extra[id]=0;
   kinds=max(kinds,id);
   voice_cells=max(voice_cells,cells+1);
   labels[id]=label; needs_audio[id]=processor; headings[id]=heading; views[id]=view;
 );
-labels=8192; needs_audio=8448; headings=8704; views=8752; stack_extra=8850;
+compact=8900; labels=8192; needs_audio=8448; headings=8704; views=8752; stack_extra=8850;
 kinds=0; voice_cells=8; polyphony=8;
 function stack_menu(empty,occupied) local(i) (
   i=1; loop(kinds,
@@ -25,6 +25,7 @@ function stack_field(k,j,cell,x,span,p,def) local(r) (
   r=stack_slot(k,j);
   r[0]=cell; r[1]=x; r[2]=span; r[3]=p; r[4]=def; r[5]=r[6]=r[7]=r[8]=r[9]=0;
 );
+function stack_compact() (compact[stack_kind]=1;);
 function stack_init(code) (stack_extra[stack_kind]=code;);
 function stack_defaults() local(k,j,r) (
   k=1; loop(kinds,
@@ -42,9 +43,9 @@ function stack_defaults() local(k,j,r) (
 // Named rows expose matrix targets. Free rows address their saved cells.
 function stack_knob(k,j,y,slider_id,target_id) local(r,p) (
   r=stack_slot(k,j); p=r[3];
-  slider_id ? printf("charlotte_knob(%s",slider_id) : printf("ui_knob(-q-%d",r[0]);
+  slider_id ? printf("charlotte_knob(%s",slider_id) : printf("ui_knob_sized(-q-%d",r[0]);
   printf(",%d,%d,\"%s\",\"%s\",%g,%g,%g,%g,%d",r[1],y,p[0],p[1],p[3],p[4],p[5],r[4],p[6]);
-  slider_id ? printf(",%s",target_id);
+  slider_id ? printf(",%s",target_id) : printf(",%d",compact[k]);
   printf(")");
 );
 // Optional matrix binding for a named row, and one visibility rule shared by
@@ -76,16 +77,20 @@ function stack_emit(pass) (
 stack_emit(0);
 row_cells=1+voice_cells*polyphony;
 
-function stack_fields(k,y) local(j,r) (
+function stack_fields(k,y) local(j,r,p) (
   j=0; loop(5,
     r=stack_slot(k,j);
     r[3] ? (
       r[8] ? printf("q[%d]!=%d ? (\n",r[8],r[9]);
-      r[2]>0 ? printf("id>=6 ? charlotte_link_button(links+%d,%d);\n",2*j,r[1]);
+      r[2]>0 ? printf("id>=6 ? charlotte_link_button(links+%d,%d,%d,%d);\n",2*j,r[1],y,compact[k]);
       r[5] ? (
         printf("%s ? ",r[5]); stack_knob(k,j,y,r[6],r[7]); printf(" : ");
       );
       stack_knob(k,j,y,0,0); printf(";\n");
+      compact[k] && r[2]>0 ? (
+        p=r[3];
+        printf("charlotte_range(links+%d,%d,%d,q[%d],%g,%g,%g,%d);\n",2*j,r[1],y,r[0],p[3],p[4],r[2],p[6]);
+      );
       r[8] ? printf(");\n");
     );
     j+=1;
@@ -97,7 +102,7 @@ function stack_views() local(k) (
     printf("k==%d ? (\n",k);
     printf("ui_caption(334,72,id==1 ? \"OSC A\" : id==2 ? \"OSC B\" : \"%s\");\n",headings[k]);
     printf("!charlotte_%s_view(id,q,base) ? (table_zoom=0;\n",views[k]);
-    stack_fields(k,160);
+    stack_fields(k,compact[k] ? 131 : 160);
     printf(");\n) :\n");
     k+=1;
   );

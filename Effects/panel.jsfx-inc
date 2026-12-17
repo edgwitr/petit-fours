@@ -188,9 +188,39 @@ function ui_dial_value(id) (id<0 ? 0[-id] : slider(id););
 function ui_dial_write(id,v,finish) (
   id<0 ? (0[-id]!=v ? (0[-id]=v; finish ? ui_changed(););) : ui_write(id,v,finish);
 );
-function ui_knob(id,x,y,label,fmt,lo,hi,tick,def,lg)
-local(v,n,hot,delta,angle,k,a,px,py,q) (
-  hot=ui_hit(x-43,y-49,86,104);
+// Schematic time axis. Reserve 30% for sustain so long tails remain legible.
+function ui_adsr(x,y,w,h,attack,decay,sustain,release)
+local(a,d,r,scale,hold) (
+  a=sqrt(attack); d=sqrt(decay); r=sqrt(release);
+  scale=0.7*w/max(1,a+d+r);
+  a=x+a*scale; d=a+d*scale; r=x+w-r*scale;
+  hold=y+h*(1-sustain*0.01);
+  ui_dim(); gfx_a=0.28; ui_line(x,y+h,x+w,y+h);
+  ui_color(); ui_line(x,y+h,a,y); ui_line(a,y,d,hold);
+  ui_line(d,hold,r,hold); ui_line(r,hold,x+w,y+h);
+);
+// Standard (0) and compact (1) share fonts and logical drag travel.
+function ui_knob_radius(size) (size ? 17 : 26;);
+function ui_knob_hit(x,y,size) (
+  size ? ui_hit(x-40,y-40,80,80) : ui_hit(x-43,y-49,86,104);
+);
+function ui_knob_range(x,y,size,low,high,now) local(r,j,a) (
+  r=ui_knob_radius(size)+4;
+  ui_orange(); j=0;
+  loop(48,
+    a=(0.75+1.5*(low+(high-low)*j/47))*$pi;
+    gfx_circle((x+r*cos(a))*ui_s,(y+r*sin(a))*ui_s,ui_s,1,1);
+    j+=1;
+  );
+  now>=0 ? (
+    a=(0.75+1.5*min(1,now))*$pi;
+    ui_ink(); gfx_circle((x+r*cos(a))*ui_s,(y+r*sin(a))*ui_s,(size ? 2 : 3)*ui_s,1,1);
+  );
+);
+function ui_knob_sized(id,x,y,label,fmt,lo,hi,tick,def,lg,size)
+local(v,n,hot,delta,angle,k,a,px,py,q,r) (
+  r=ui_knob_radius(size);
+  hot=ui_knob_hit(x,y,size);
   hot && ui_reset ? ui_dial_write(id,def,1);
   v=ui_dial_value(id);
   n=lg ? log(v/lo)/log(hi/lo) : (v-lo)/(hi-lo);
@@ -214,24 +244,27 @@ local(v,n,hot,delta,angle,k,a,px,py,q) (
     );
   );
   hot || ui_active==id ? ui_color() : ui_ink();
-  ui_text(x,y-40,label,1,1);
+  ui_text(x,y-r-14,label,1,1);
   // Clockwise arc from seven o'clock to five o'clock.
   k=0;
   loop(61,
     a=(0.75+1.5*k/60)*$pi;
     k<=60*n ? ui_color() : ui_pair(0.84706,0.77647,0.67843,0.36,0.285,0.29);
-    gfx_circle((x+26*cos(a))*ui_s,(y+26*sin(a))*ui_s,1.7*ui_s,1,1);
+    gfx_circle((x+r*cos(a))*ui_s,(y+r*sin(a))*ui_s,1.7*ui_s,1,1);
     k+=1;
   );
   ui_pair(0.81176,0.73333,0.63922,0.085,0.063,0.07);
-  gfx_circle(x*ui_s,(y+2)*ui_s,22*ui_s,1,1);
+  gfx_circle(x*ui_s,(y+2)*ui_s,(r-4)*ui_s,1,1);
   ui_pair(0.96471,0.9098,0.83529,0.29,0.235,0.24);
-  gfx_circle(x*ui_s,y*ui_s,21*ui_s,1,1);
+  gfx_circle(x*ui_s,y*ui_s,(r-5)*ui_s,1,1);
   angle=(0.75+1.5*n)*$pi;
   px=cos(angle); py=sin(angle);
-  ui_ink(); ui_line(x+8*px,y+8*py,x+18*px,y+18*py);
+  ui_ink(); ui_line(x+(r*0.31)*px,y+(r*0.31)*py,x+(r-8)*px,y+(r-8)*py);
   ui_color(); sprintf(#ui_value,fmt,v);
-  ui_text(x,y+39,#ui_value,3,1);
+  ui_text(x,y+r+13,#ui_value,3,1);
+);
+function ui_knob(id,x,y,label,fmt,lo,hi,tick,def,lg) (
+  ui_knob_sized(id,x,y,label,fmt,lo,hi,tick,def,lg,0);
 );
 
 function ui_factory(width) local(x,hot) (

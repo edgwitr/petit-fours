@@ -7,9 +7,12 @@ function control(n,label,def,lo,hi,step,options) local(row) (
   !rack_pass ? printf("slider%d:%g<%g,%g,%g%s>-%s\n",n,def,lo,hi,step,options,label);
 );
 function theme(n) (control(n,"Theme",0,0,1,1,"{Chocolat,Whipped Cream}"););
-function knob(n,x,y,label,fmt,curve) local(row) (
+function sized_knob(n,x,y,label,fmt,curve,size) local(row) (
   row=n*8;
-  printf("ui_knob(%d,%g,%g,\"%s\",\"%s\",%g,%g,%g,%g,%d)",n,x,y,label,fmt,row[2],row[3],row[4],row[1],curve);
+  printf("ui_knob%s(%d,%g,%g,\"%s\",\"%s\",%g,%g,%g,%g,%d%s)",size?"_sized":"",n,x,y,label,fmt,row[2],row[3],row[4],row[1],curve,size?",1":"");
+);
+function knob(n,x,y,label,fmt,curve) (
+  sized_knob(n,x,y,label,fmt,curve,0);
 );
 function voice_slider(n,p,title,options,def) (
   control(n,title,def,p[3],p[4],p[5],options);
