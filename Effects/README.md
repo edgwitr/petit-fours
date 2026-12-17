@@ -17,7 +17,7 @@
 | osc → generator | 発振器間の位相変調、リング変調、FM、Sync、ステレオ加算（pf_audio_mix の出力領域は 14 セル）。Charlotte Pollen で使用 |
 | env / lfo | ADSR と周期変調。各ボイスのエンベロープと共通の位相を分ける |
 | wavetable | pf_table_build(base) が 6 種 × 25 フレーム × 5 帯域（第 16 / 8 / 4 / 2 / 1 倍音まで）× 129 セルを生成する。各楽器内で 96,750 セルを共有し、pf_table_bank(base,k) の戻り値を pf_table_tick に渡す。位相はボイスごとに保持する |
-| wavetable-panel | ui_table_select と ui_table_view で発音用テーブルを選択・表示する。Charlotte は行の q[5]、Patisserie はマクロ 192 セルの後のオブジェクト別 12 セルに選択を保存する。全て Classic ならこの 12 セルを省略する |
+| wavetable-panel | ui_table_select と ui_table_view で発音用テーブルを選択・表示する。Charlotte は行の q[5]、Patisserie は Cinnamon のレコードに選択を保存する |
 | generator / wavetable → layer | Flour、Cinnamon の共通発音処理。ボイスの 6〜7 番を発振位相またはノイズのフィルター状態に使用 |
 | math → voice → midi | 1 音源につき 1 プール。下記のメモリ配置を共用する |
 | env / lfo / pattern → rack | C〜H の固定 ID、周期計算、位相、関連接続の解除。使用中の LFO だけを毎サンプル進める |
@@ -302,9 +302,9 @@ Meringue の K 特性と 4 倍補間は [ITU-R BS.1770-5](https://www.itu.int/re
 
 [patisserie-catalog.jsfx-inc](patisserie-catalog.jsfx-inc) の `pastry_slots` が収容数 N を決める。Bowl、MIDI、Plate は順に N+1、N+2、N+3。出力ごとの間隔は N+4。各領域の位置は初期化前にも計算できる。オブジェクト一覧は 6 件、Bowl は音声出力のある部品を 12 件ずつ表示する。
 
-通常版は N=12。異なる収容数では保存形式の識別値と端子番号が変わり、読み込み時に形式が合わないパッチは空に戻る。別容量を試すには `python3 tests/patisserie_gui.py --wide` で独立した 64 枠の検証用 FX と RPP を作る。テスト後は同じコマンドに `--clean` を追加して FX を片付ける。
+通常版は N=12。保存形式は収容数に依存しない。別容量を試すには `python3 tests/patisserie_gui.py --wide` で独立した 64 枠の検証用 FX と RPP を作る。テスト後は同じコマンドに `--clean` を追加して FX を片付ける。
 
-[patisserie-patch.jsfx-inc](patisserie-patch.jsfx-inc) がオブジェクトの追加・削除、接続候補と保存形式を管理する。ID 1〜12 は共通枠、13 は Bowl、14 は MIDI Keyboard、15 は Plate。0 は未接続。表示順と実行順は別に管理する。送信元は ID + 16 × (出力番号 − 1) で表す。MIDI の Gate は 14、Pitch は 30、Velocity は 46。接続の可否は端子ごとに判定し、循環は部品 ID で検査する。
+[patisserie-patch.jsfx-inc](patisserie-patch.jsfx-inc) がオブジェクトの追加・削除、接続候補とメモリ上の配置を管理する。通常版の ID 1〜12 は共通枠、13 は Bowl、14 は MIDI Keyboard、15 は Plate。0 は未接続。表示順と実行順は別に管理する。送信元は ID + 16 × (出力番号 − 1) で表す。MIDI の Gate は 14、Pitch は 30、Velocity は 46。接続の可否は端子ごとに判定し、循環は部品 ID で検査する。
 
 Flour は pf_noise_tick のフィルター状態 2 セル、Cinnamon は pf_table_tick の位相 1 セルをボイスと ID ごとに持つ。波形テーブルはインスタンス内で共有する。変調には Level 適用前の値を使う。
 
@@ -320,11 +320,19 @@ slider3 は MIDI（0）と Auto（1）を切り替える。Auto は試聴と排�
 
 [trigger.jsfx-inc](trigger.jsfx-inc) にパルス判定、比較、立ち上がり検出、値の保持をまとめた。Whisk（種類 15）は Wafer と Icing の Note / Song 位相処理を使い、パターン用の保存領域は使わない。Cutter（16）は Signal 未接続時に 0 を出す。Sprinkle（17）は各声の 3 セルに前のゲート、保持値、発音 ID を持つ。入力の配線とモードの変更時には状態をクリアする。pf_sample_hold は単体版、Charlotte、Patisserie で共有し、各ホストが更新のタイミングを決める。単体版はブロック単位で 0〜100% を出力する。
 
-基本パッチは pf_midi_end() から 2 + N × (1 + 12) セル。通常版は 158 セル。先頭は版番号、Plate の入力元、表示順 12 件。続く 12 件のレコードは各 12 セルで、種類、入力元 2 件、Bowl 送信、Level、種類別設定 7 件を持つ。@serialize では数値範囲と ID の一意性を検査する。第 3 入力以降を部品 ID 順に追記する（Fold 1 台につき 1 セル）。続いて Wafer と Icing は使用中の部品の ID 順に 68 セルずつ追記する。マクロ割り当てかテーブル指定がある場合はマクロ用に 16 × N セルを追加する。テーブル指定があればさらに N セルを追加する。各部品 ID のセル 4〜11 にマクロ番号と符号付きの深さを保存する。ボイス状態は保存しない。
+### パッチの保存形式 v2
+
+[patisserie-file.jsfx-inc](patisserie-file.jsfx-inc) が @serialize で使用中の部品だけを読み書きする。先頭は版番号、部品数、一覧順の格納 ID、Plate の入力元。格納 ID は表示名を維持するために使い、収まらない ID があれば一覧順に 1 から振り直す。入力元は「一覧の位置と出力番号」の組で、位置 0 は未接続、−1 は Bowl、−2 は MIDI。出力番号は 1 から始まる。空き枠、実行順、ボイス状態は保存しない。
+
+各部品を一覧順に書く。種類、Bowl 送信、Level、設定 7 値、Recipe にある入力端子ごとの配線が続く。Wafer と Icing は 68 セルのパターン、Cinnamon はテーブル番号を追加する。最後にセル 4〜11 の割り当てを 8 ビットで示し、割り当てたノブだけマクロ番号と符号付きの深さを記録する。全レコードの後に終端値 −2 を置く。
+
+部品数が上限を超える場合と旧形式では発音と編集を止める。8192 セル以内なら元のデータを保持したまま再保存できる。Factory を選ぶと置き換わる。破損や退避領域を超える場合は上書きせずに閉じる。旧形式からの変換は行わない。
+
+容量間の検証は `python3 tests/patisserie_file.py` で作った一時 RPP を REAPER で開き、保存して閉じる。`python3 tests/patisserie_file.py --check <保存したRPP>` で各 JS_SER を照合し、`python3 tests/patisserie_file.py --clean` で検証用 FX を片付ける。
 
 Recipe の dial がマクロの対象。pastry_apply はブロックごとにオーディオ用のコピーへ変化量を加え、表示用にも同じ計算を行う。深さはノブの可動範囲に対する割合で、対数ノブは比率で変化する。上下限と刻みは dial の定義に従う。choice や入力端子は割り当てられない。部品を消すと該当 ID の割り当ても消える。
 
-リポジトリ直下で `python3 tests/patisserie_gui.py` を実行し、表示された一時 RPP を REAPER で開く。GUI の入力とメニュー選択を模擬して DSP を検査する。正常なら QA 246/246。タブを閉じて `python3 tests/patisserie_gui.py --clean` でテスト用 JSFX を削除する。`python3 tests/patisserie.py --demo` は Patisserie のパッチを更新し、Marbling、Clockwork、PearlDrift、SugarPulse を生成する。
+リポジトリ直下で `python3 tests/patisserie_gui.py` を実行し、表示された一時 RPP を REAPER で開く。GUI の入力とメニュー選択を模擬して DSP を検査する。正常なら QA 301/301。タブを閉じて `python3 tests/patisserie_gui.py --clean` でテスト用 JSFX を削除する。`python3 tests/patisserie.py --demo` は Patisserie のパッチを更新し、Marbling、Clockwork、PearlDrift、SugarPulse を生成する。
 
 ### 配線表と実行順
 

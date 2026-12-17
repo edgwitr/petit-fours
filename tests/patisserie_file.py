@@ -1,0 +1,80 @@
+"""Round trip a muted RPP through both sizes in REAPER. Run --check on the saved copy."""
+import base64
+from pathlib import Path
+import re
+import struct
+import sys
+import tempfile
+
+fx=Path(__file__).resolve().parents[1]/'Effects'
+probe=fx/'pastry-file-check.jsfx'
+title='desc:Patisserie 64 File QA'
+if '--clean' in sys.argv:
+    if probe.exists() and probe.read_text().startswith(title):
+        probe.unlink()
+    sys.exit()
+
+from patisserie import records, patch, key_rows, links, path
+
+def chunks(project):
+    return [base64.b64decode(s) for s in re.findall(r'<JS_SER\s+([^>]+)>',project)]
+
+def unpack(raw):
+    return list(struct.unpack(f'<{len(raw)//4}f',raw))
+
+def pack(data):
+    return struct.pack(f'<{len(data)}f',*data)
+
+demos=['PralineKeys','Marbling','Patisserie','Clockwork','PearlDrift','SugarPulse']
+cases=[unpack(chunks(path.with_name(name+'.RPP').read_text())[0]) for name in demos]
+empty=records([])
+sparse=records(key_rows,links=links+[(4,4,8,-55)],tables={1:5},ids=[64,2,31,1])
+small=records(key_rows,links=links,tables={1:4},ids=[7,2,11,1])
+large=records([key_rows[0]]*13)
+full=records([[11,0,0,0,75,1,2,0,0,0,0,0]]*64,[[1,-1]*8]*64)
+cases.extend([empty,small,sparse,large,full])
+# Invalid IDs, broken final record, unknown version and invalid outlet.
+broken=[small[:2]+[2]+small[3:],small[:-2],[99]+small[1:],small[:7]+[9]+small[8:]]
+expected=[]
+chain=''
+for wide in (False,True):
+    for values in cases+broken:
+        saved=values.copy()
+        if values in broken and values[0]==2:
+            saved=empty
+        elif not wide and values==sparse:
+            saved[2:6]=[1,2,3,4]
+        expected.append(pack(saved))
+        name=probe.name if wide else 'patisserie.jsfx'
+        chain+=f'      BYPASS 0 0 0\n      <JS "petit-fours/{name}" ""\n'+patch(values)+'      WAK 0 0\n'
+
+if '--check' in sys.argv:
+    results=chunks(Path(sys.argv[sys.argv.index('--check')+1]).read_text())
+    assert len(results)==len(expected),len(results)
+    for i,(got,want) in enumerate(zip(results,expected)):
+        assert got==want,(i,unpack(got)[:12],unpack(want)[:12],len(got),len(want))
+    print(len(results),'REAPER round trips OK')
+    sys.exit()
+
+src=(fx/'patisserie.jsfx').read_text().replace('desc:Petit Fours - Patisserie',title)
+catalog=(fx/'patisserie-catalog.jsfx-inc').read_text().replace('pastry_slots=12;', 'pastry_slots=64;')
+# Keep function declaration order when inlining the capacity-dependent catalog.
+for part in ('patisserie-file','patisserie-patch','patisserie-catalog'):
+    name=part+'.jsfx-inc'
+    body=catalog if part=='patisserie-catalog' else (fx/name).read_text()
+    src=src.replace('import '+name,'').replace('@init',body+'\n',1)
+with probe.open('x') as f:
+    f.write(src)
+with tempfile.NamedTemporaryFile(mode='w',prefix='PastryFile',suffix='.RPP',delete=False) as f:
+    f.write('''<REAPER_PROJECT 0.1 "7.35" 0
+  <TRACK
+    NAME "File round trip"
+    MAINSEND 0 0
+    <FXCHAIN
+      SHOW 1
+      LASTSEL 0
+'''+chain+'''    >
+  >
+>
+''')
+    print(f.name)

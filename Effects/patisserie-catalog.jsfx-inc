@@ -86,7 +86,6 @@ function pastry_fixed() (pastry_records()+pastry_capacity()*pastry_record_width(
 function pastry_header() (pastry_fixed()+pastry_capacity()*(pastry_max_inputs()-2););
 function pastry_pattern_width() (68;);
 function pastry_link_width() (2*(pastry_record_width()-4););
-function pastry_link_cells() (pastry_capacity()*pastry_link_width(););
 function pastry_links(base,id) (base+pastry_header()+pastry_capacity()*pastry_pattern_width()+(id-1)*pastry_link_width(););
 function pastry_link(base,id,cell) (pastry_links(base,id)+2*(cell-4););
 function pastry_apply(base,id,row) local(v,j,m) (

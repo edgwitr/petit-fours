@@ -1,0 +1,99 @@
+// File v2. Only display positions are referenced by wires. Slot IDs are
+// preferences for restoring labels and DSP evaluation order on larger hosts.
+@init
+// Reserve a bounded opaque copy for patches this build cannot play.
+// The address must be valid even when REAPER restores before @init.
+function pastry_archive_size() (8192;);
+function pastry_file_port(base,n,src,writing) local(id,pos,p) (
+  writing ? (
+    id=pastry_owner(src); p=pastry_outlet(src);
+    pos=!src ? 0 : id==pastry_bowl() ? -1 : id==pastry_midi() ? -2 : 1;
+    pos>0 ? while(pos<=n && base[1+pos]!=id) (pos+=1;);
+  );
+  file_var(0,pos); file_var(0,p);
+  pos!=floor(pos) || pos < -2 || pos>n || p!=floor(p) || p<1 || p>pastry_max_outputs() ? -1 :
+  !pos ? (p==1 ? 0 : -1) :
+  pastry_endpoint(pos==-1 ? pastry_bowl() : pos==-2 ? pastry_midi() : base[1+pos],p);
+);
+// File order: kind, send and controls, connected or empty input ports,
+// pattern or table selection, then a bit mask and live macro pairs.
+function pastry_file_row(base,n,id,writing) local(r,k,p,src,ok,v,mask,bit,t) (
+  r=pastry_row(base,id);
+  ok=file_mem(0,r,1)==1;
+  k=r[0];
+  ok &= pastry_module(k) && file_mem(0,r+3,pastry_record_width()-3)==pastry_record_width()-3;
+  ok ? (
+    p=1; loop(pastry_inputs(k),
+      src=pastry_file_port(base,n,pastry_input(base,id,p),writing);
+      !writing ? pastry_wire(base,id,p,src);
+      p+=1;
+    );
+    pastry_has_pattern(k) ? ok=file_mem(0,pastry_pattern(base,id),pastry_pattern_width())==pastry_pattern_width();
+    k==8 ? (
+      t=pastry_tables(base)+id-1;
+      ok=file_mem(0,t,1)==1 && t[0]>=0 && t[0]<=5 && t[0]==floor(t[0]);
+    );
+    v=pastry_links(base,id); mask=0;
+    writing ? (
+      bit=1; loop(8,v[0] ? mask+=bit; v+=2; bit*=2;);
+      v=pastry_links(base,id);
+    );
+    file_var(0,mask);
+    ok &= mask==floor(mask) && mask>=0 && mask<=255;
+    bit=1; loop(8,
+      mask&bit ? ok &= file_mem(0,v,2)==2;
+      v+=2; bit*=2;
+    );
+  );
+  ok;
+);
+function pastry_file(base) local(writing,version,n,ok,i,j,id,compact,src,tail,archive) (
+  writing=file_avail(0)<0;
+  archive=base+pastry_size();
+  writing && archived_cells ? file_mem(0,archive,archived_cells) : (
+    writing ? (version=2; n=pastry_count(base);) : (
+      pastry_empty(base); version=n=load_error=archived_cells=0;
+    );
+    writing || file_avail(0)>0 ? (
+      file_var(0,version); file_var(0,n);
+      !writing && (version!=2 || n>pastry_capacity()) ? (
+        load_error=version==2 ? n : -1;
+        archive[0]=version; archive[1]=n;
+        archived_cells=2+file_mem(0,archive+2,pastry_archive_size()-2);
+        file_avail(0)>0 ? archived_cells=0;
+      ) : (
+        ok=n>=0 && n==floor(n) && n<=pastry_capacity();
+        ok && n ? ok=file_mem(0,base+2,n)==n;
+        // Never use untrusted IDs as offsets before validating the whole list.
+        !writing && ok ? (
+          i=0; compact=0;
+          loop(n,
+            id=base[2+i];
+            ok &= id>=1 && id==floor(id);
+            j=0; loop(i,base[2+j]==id ? ok=0; j+=1;);
+            id>pastry_capacity() ? compact=1;
+            i+=1;
+          );
+          compact ? (i=0; loop(n,base[2+i]=i+1; i+=1;););
+        );
+        ok ? (
+          src=pastry_file_port(base,n,base[1],writing);
+          !writing ? base[1]=src;
+          i=0; loop(n,
+            ok ? ok=pastry_file_row(base,n,base[2+i],writing);
+            i+=1;
+          );
+          // An explicit terminator catches a truncated final zero-valued mask.
+          tail=writing ? -2 : 0; file_var(0,tail);
+          ok &= tail==-2;
+        );
+        !writing ? (
+          ok && pastry_valid(base) ? pastry_check_links(base) : (
+            load_error=-1;
+            pastry_empty(base);
+          );
+        );
+      );
+    );
+  );
+);

@@ -7,22 +7,44 @@ project=path.read_text()
 start=project.index('\n',project.index('<JS "petit-fours/patisserie.jsfx"'))+1
 end=project.index('      WAK',start)
 
-def header(rows):
-    assert len(rows)<=12 and all(len(row)==12 for row in rows)
-    unused=12-len(rows)
-    return [1,13,*range(1,len(rows)+1),*[0]*unused]+sum(rows,[])+[0]*(12*unused)
+# The demo rows use display positions. Negative IDs identify permanent sources.
+BOWL,GATE,PITCH,VELOCITY=-1,-2,-3,-4
+def port(src):
+    return [-2,-src-1] if src<=GATE else [src,1]
+
+def records(rows,patterns=(),output=BOWL,links=(),tables=None,ids=None):
+    ids=list(range(1,len(rows)+1)) if ids is None else ids
+    assert len(rows)==len(ids)==len(set(ids)) and all(i>0 for i in ids)
+    values=[2,len(rows),*ids,*port(output)]
+    patterns=iter(patterns)
+    for i,row in enumerate(rows,1):
+        k=row[0]
+        inputs=0 if k in (7,11,12,15) else 1 if k in (2,14) else 3 if k==13 else 2
+        assert len(row)==12+max(0,inputs-2)
+        values += [k,*row[3:12]]
+        for src in (row[1:3]+row[12:])[:inputs]:
+            assert VELOCITY<=src<=len(rows)
+            values+=port(src)
+        if k in (11,12):
+            points=next(patterns)
+            assert 1<=len(points)<=16 if k==11 else len(points)==64
+            values += [k-9,0,0,len(points),*points,*[0]*(64-len(points))]
+        if k==8:
+            values.append((tables or {}).get(i,0))
+        assigned=sorted((cell,macro,amount) for node,cell,macro,amount in links if node==i)
+        values.append(sum(1<<(cell-4) for cell,_,_ in assigned))
+        for _,macro,amount in assigned:
+            values += [macro,amount]
+    assert next(patterns,None) is None
+    return values+[-2]
 
 def patch(values,auto=False):
     encoded=base64.b64encode(struct.pack(f'<{len(values)}f',*values)).decode()
     settings='-16 0 1' if auto else '-16 0'
     return f'        {settings}\n      >\n      <JS_SER\n'+''.join('        '+s+'\n' for s in textwrap.wrap(encoded,128))+'      >\n'
 
-def autonomous(name,rows,*patterns,output=13):
-    payload=header(rows)
-    payload[1]=output
-    for points in patterns:
-        assert 1<=len(points)<=16
-        payload += [2,0,0,len(points),*points,*[0]*(64-len(points))]
+def autonomous(name,rows,*patterns,output=BOWL):
+    payload=records(rows,patterns,output)
     item=project.index('    <ITEM')
     shell=project[:start]+patch(payload,True)+project[end:item]+'  >\n'+project[project.index('  <TRACK',item):]
     demo=scores.arrange(name,shell)
@@ -35,10 +57,10 @@ def autonomous(name,rows,*patterns,output=13):
 # A and D feed separate VCAs. G moves A, J shapes the filter rhythm via I, K bends the attack.
 rows=[
     [8,11,7,0,65,40,0,0,5,1,0.35,35],
-    [2,14,0,0,75,5,180,35,220,0,0,0],
+    [2,GATE,0,0,75,5,180,35,220,0,0,0],
     [3,8,2,1,100,0,0,0,0,0,0,0],
     [7,0,0,0,12,2,3800,0,0,0,0,0],
-    [2,14,0,0,75,1,60,0,60,0,0,0],
+    [2,GATE,0,0,75,1,60,0,60,0,0,0],
     [3,4,5,1,100,0,0,0,0,0,0,0],
     [1,0,0,0,50,0,0,1,5,1,0.5,0],
     [9,1,9,0,100,0,1250,38,2.5,0,0,0],
@@ -46,10 +68,10 @@ rows=[
     [11,0,0,0,75,1,2,0,0,0,0,0],
     [12,0,0,0,75,0,1,0,0,0,0,0],
 ]
-values=header(rows)
-assert len(values)==158
-values += [2,0,0,16,1,-0.3,0.2,0.7,-0.5,0.1,0.8,-0.4,0.6,0,-0.2,0.9,-0.3,0.45,-0.1,0.25]+[0]*48
-values += [3,0,0,64]+[math.cos(i*math.pi/9)*math.exp(-i/7) for i in range(64)]
+values=records(rows,[
+    [1,-0.3,0.2,0.7,-0.5,0.1,0.8,-0.4,0.6,0,-0.2,0.9,-0.3,0.45,-0.1,0.25],
+    [math.cos(i*math.pi/9)*math.exp(-i/7) for i in range(64)],
+])
 block=patch(values)
 if '--demo' in sys.argv:
     path.write_text(project[:start]+block+project[end:])
@@ -60,16 +82,15 @@ print('Patisserie dual path and eleven module records OK')
 # Fold A receives Cinnamon B and Flour C. Wafer D controls Blend.
 # MIDI Pitch -> Sift E, Velocity -> Cinnamon position, Gate -> Yeast F.
 rows=[
-    [13,2,3,0,38,35,0,0,0,0,0,0],
-    [8,0,46,0,76,8,0,0,5,1,0.5,85],
+    [13,2,3,0,38,35,0,0,0,0,0,0,4],
+    [8,0,VELOCITY,0,76,8,0,0,5,1,0.5,85],
     [7,0,0,0,18,2,2400,0,0,0,0,0],
     [11,0,0,0,75,1,2,0,0,0,0,0],
-    [9,1,30,0,100,0,650,38,3,0,0,0],
-    [2,14,0,0,75,3,180,55,180,0,0,0],
+    [9,1,PITCH,0,100,0,650,38,3,0,0,0],
+    [2,GATE,0,0,75,3,180,55,180,0,0,0],
     [3,5,6,1,100,0,0,0,0,0,0,0],
 ]
-payload=header(rows)
-payload += [4] + [2,0,0,8,-1,0.7,-0.6,1,-0.8,0.2,1,-0.5]+[0]*56
+payload=records(rows,[[-1,0.7,-0.6,1,-0.8,0.2,1,-0.5]])
 block=patch(payload)
 demo=scores.arrange('Marbling',project[:start]+block+project[end:])
 out=path.with_name('Marbling.RPP')
@@ -101,7 +122,7 @@ rows=[
     [8,1,6,1,69,21,0,3,5,1,1,58],
     [1,1,0,1,52,1,-12,3,5,1,1,0],
     [2,3,0,0,75,4,155,24,98,0,0,0],
-    [9,13,6,0,100,0,670,25,3,0,0,0],
+    [9,BOWL,6,0,100,0,670,25,3,0,0,0],
     [3,7,6,0,100,0,0,0,0,0,0,0],
 ]
 contour=[0.04,0.04,0.24,0.44,0.48,-0.13,-0.1,0.65,0.68,0.81,0.45,0.2,-0.39,-0.35,-0.12]
@@ -126,17 +147,14 @@ reference=[0.1,0.95,0.55,0.15,0.9,0.4,0.92,0.18,0.85,0.52,0.14,0.88,0.32,0.82,0.
 autonomous('SugarPulse',rows,reference,output=10)
 
 # Praline Keys. The factory patch shares a contour between Sift and Salt.
-keys=header([
+key_rows=[
     [8,0,0,0,75,25,0,0,5,1,0.5,50],
-    [2,14,0,0,75,4,440,25,330,0,0,0],
+    [2,GATE,0,0,75,4,440,25,330,0,0,0],
     [9,1,2,0,100,0,600,15,2.5,0,0,0],
     [3,3,2,1,100,0,0,0,0,0,0,0],
-])
-links=[0]*192
-for node,cell,macro,amount in [(1,5,1,64),(3,6,1,24),(2,6,2,20),(2,8,2,24)]:
-    offset=(node-1)*16+2*(cell-4)
-    links[offset:offset+2]=[macro,amount]
-keys+=links
+]
+links=[(1,5,1,64),(3,6,1,24),(2,6,2,20),(2,8,2,24)]
+keys=records(key_rows,links=links)
 target=path.with_name('PralineKeys.RPP')
 chunk=patch(keys).replace('-16 0','-16 0 0 35 20 0 0 0 0 0 0')
 song=scores.arrange(target.stem,project[:start]+chunk+project[end:]).replace('NAME "Patisserie"','NAME "Praline Keys"')
@@ -147,6 +165,9 @@ if '--check-keys' in sys.argv:
     for saved in sys.argv[sys.argv.index('--check-keys')+1:]:
         raw=Path(saved).read_text().split('<JS_SER')[1].split('>')[0]
         data=base64.b64decode(raw)
-        expected=keys if len(data)==350*4 else keys+[5]+[0]*11
-        assert list(struct.unpack(f'<{len(expected)}f',data))==expected
+        # The GUI suite ends with a Position drag from 25 to 57 percent.
+        dragged=[row.copy() for row in key_rows]
+        dragged[0][5]=57
+        variants=[keys,records(key_rows,links=links,tables={1:5}),records(dragged,links=links,tables={1:5})]
+        assert data in [struct.pack(f'<{len(v)}f',*v) for v in variants]
     print('Praline Keys macro assignments and object data verified')

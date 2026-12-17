@@ -40,6 +40,7 @@ import pulse-panel.jsfx-inc
 import pattern-panel.jsfx-inc
 import patisserie-catalog.jsfx-inc
 import patisserie-patch.jsfx-inc
+import patisserie-file.jsfx-inc
 in_pin:none
 out_pin:Left
 out_pin:Right
@@ -48,7 +49,8 @@ out_pin:Right
 pf_midi_init(8,16,0);
 ext_tail_size=-1;
 model=pf_reserve(pastry_size());
-model[0]!=pastry_version() ? pastry_empty(model);
+model[0]!=pastry_layout() ? pastry_empty(model);
+archive_base=pf_reserve(pastry_archive_size());
 snapshot=pf_reserve(pastry_size());
 shown=pf_reserve(pastry_record_width());
 candidate=pf_reserve(pastry_header());
@@ -712,7 +714,7 @@ function pastry_bind(id,cell,source,depth) local(v) (
   v=pastry_link(model,id,cell); v[0]=source; v[1]=depth;
 );
 function pastry_factory(pick) local(i,a,b,c,d,r) (
-  pastry_empty(model);
+  archived_cells=load_error=0; pastry_empty(model);
   mix_page=page=adding=paint=manual_run=audition=macro_arm=focus_id=ui_active=0;
   ui_patch_value(3,0);
   i=4; loop(8,ui_patch_value(i,0); i+=1;);
@@ -767,6 +769,8 @@ function macro_panel() local(i,x,v,k) (
     ui_text(762,606,"Assign, then click a dial.",1,0);
   );
 );
+load_error>0 ? sprintf(#ui_hint,"Patch needs %d slots. Reopen in a larger build.",load_error) :
+load_error ? strcpy(#ui_hint,"Invalid or unsupported patch. Check the original before saving.") :
 strcpy(#ui_hint,!patch_ok ? "Invalid patch. Check connections." :
   slider3 && !model[2] ? "Add Sugar, connect it to Bowl, then press Run." :
   slider3 ? "Auto uses one voice. Play the project or use Run. MIDI outputs are idle." :
@@ -783,40 +787,47 @@ ui_button(454,11,142,30,"FACTORY",0) ? (
   bank_pick ? pastry_factory(bank_pick);
   ui_click=0;
 );
-object_list();
-ui_caption(274,83,"PARAMETERS"); ui_ink(); ui_text(274,121,object_label(selected,#title),2,0);
-ui_caption(700,83,"I/O"); ui_caption(700,122,"INPUTS"); ui_caption(700,286,"OUTPUTS");
-view_kind=pastry_kind(model,selected);
-view_row=selected<=pastry_capacity() ? pastry_row(model,selected) : 0;
-selected<=pastry_capacity() ? (memcpy(shown,view_row,pastry_record_width()); pastry_apply(model,selected,shown););
-selected==pastry_midi() ? keyboard_view() :
-view_kind==15 ? clock_view(selected,view_row) :
-(view_kind==16 || view_kind==17) ? trigger_view(selected,view_row) :
-view_kind==14 ? pearl_view(selected,view_row) :
-view_kind==13 ? fold_view(selected,view_row) :
-pastry_has_pattern(view_kind) ? pattern_view(selected,view_row) :
-view_kind==10 ? ratio_view(selected,view_row) :
-view_kind==9 ? sift_view(selected,view_row) :
-view_kind==7 ? flour_view(selected,view_row) :
-pastry_tonal(view_kind) ? osc_view(selected,view_row) :
-view_kind==2 ? env_view(selected,view_row) :
-view_kind==3 ? (
-  pastry_knob(view_row[0],view_row,4,459,310);
-  ui_caption(278,179,"SIGNAL LEVEL"); meter(278,218,362,meters[selected]);
-) : selected==pastry_bowl() ? mixer_view() : (
-  <? knob(1,459,235,"Level","%.1f dB",0); ?>;
-  meter(278,340,362,1+pf_db(peak)/60);
-  ui_dim(); ui_text(700,350,"REAPER     L + R",1,0);
+load_error ? (
+  ui_caption(274,90,"PATCH UNAVAILABLE");
+  load_error>0 ? sprintf(#needed,"This patch needs %d slots. This build has %d.",load_error,pastry_capacity());
+  ui_ink(); ui_text(460,190,load_error>0 ? #needed : "Unsupported or invalid patch.",1,1);
+  ui_text(460,220,archived_cells ? "Original data retained. Factory replaces it." : "Reopen the original without saving.",1,1);
+) : (
+  object_list();
+  ui_caption(274,83,"PARAMETERS"); ui_ink(); ui_text(274,121,object_label(selected,#title),2,0);
+  ui_caption(700,83,"I/O"); ui_caption(700,122,"INPUTS"); ui_caption(700,286,"OUTPUTS");
+  view_kind=pastry_kind(model,selected);
+  view_row=selected<=pastry_capacity() ? pastry_row(model,selected) : 0;
+  selected<=pastry_capacity() ? (memcpy(shown,view_row,pastry_record_width()); pastry_apply(model,selected,shown););
+  selected==pastry_midi() ? keyboard_view() :
+  view_kind==15 ? clock_view(selected,view_row) :
+  (view_kind==16 || view_kind==17) ? trigger_view(selected,view_row) :
+  view_kind==14 ? pearl_view(selected,view_row) :
+  view_kind==13 ? fold_view(selected,view_row) :
+  pastry_has_pattern(view_kind) ? pattern_view(selected,view_row) :
+  view_kind==10 ? ratio_view(selected,view_row) :
+  view_kind==9 ? sift_view(selected,view_row) :
+  view_kind==7 ? flour_view(selected,view_row) :
+  pastry_tonal(view_kind) ? osc_view(selected,view_row) :
+  view_kind==2 ? env_view(selected,view_row) :
+  view_kind==3 ? (
+    pastry_knob(view_row[0],view_row,4,459,310);
+    ui_caption(278,179,"SIGNAL LEVEL"); meter(278,218,362,meters[selected]);
+  ) : selected==pastry_bowl() ? mixer_view() : (
+    <? knob(1,459,235,"Level","%.1f dB",0); ?>;
+    meter(278,340,362,1+pf_db(peak)/60);
+    ui_dim(); ui_text(700,350,"REAPER     L + R",1,0);
+  );
+  port_index=1; loop(pastry_inputs(view_kind),
+    input_port(selected,port_index,165+46*(port_index-1));
+    port_index+=1;
+  );
+  selected!=pastry_plate() ? outputs(selected);
+  slider3 ? (
+    play_state&1 ? (ui_color(); ui_text(808,514,"PLAYING",3,1);) :
+    ui_button(752,499,112,30,manual_run ? "Stop" : "Run",manual_run) ? manual_run=!manual_run;
+  ) : ui_button(752,499,112,30,"Test A3",remaining>0) ? audition=1;
+  meter(879,512,68,1+pf_db(peak)/60);
+  macro_panel();
 );
-port_index=1; loop(pastry_inputs(view_kind),
-  input_port(selected,port_index,165+46*(port_index-1));
-  port_index+=1;
-);
-selected!=pastry_plate() ? outputs(selected);
-slider3 ? (
-  play_state&1 ? (ui_color(); ui_text(808,514,"PLAYING",3,1);) :
-  ui_button(752,499,112,30,manual_run ? "Stop" : "Run",manual_run) ? manual_run=!manual_run;
-) : ui_button(752,499,112,30,"Test A3",remaining>0) ? audition=1;
-meter(879,512,68,1+pf_db(peak)/60);
-macro_panel();
 ui_edit_end();

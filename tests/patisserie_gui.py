@@ -13,7 +13,7 @@ if '--clean' in sys.argv:
         fixture.unlink()
     sys.exit()
 src=(fx/'patisserie.jsfx').read_text().replace('desc:Petit Fours - Patisserie',header)
-for part in ('patisserie-patch','patisserie-catalog','wavetable-panel','pattern-panel','pulse-panel','pitch-panel','link-panel','panel'):
+for part in ('patisserie-file','patisserie-patch','patisserie-catalog','wavetable-panel','pattern-panel','pulse-panel','pitch-panel','link-panel','panel'):
     name=part+'.jsfx-inc'
     src=src.replace('import '+name,'').replace('@init',(fx/name).read_text()+'\n',1)
 if wide:
@@ -68,7 +68,7 @@ qa_frame==1 ? (
     pastry_extra(model,qa_n)+pastry_max_inputs()-2==pastry_pattern(model,1) &&
     pastry_pattern(model,qa_n)+68==pastry_links(model,1) &&
     pastry_link(model,qa_n,11)+2==pastry_tables(model) &&
-    pastry_tables(model)+qa_n==snapshot && states+(voices+1)*voice_width==preview,"layout");
+    pastry_tables(model)+qa_n==archive_base && archive_base+pastry_archive_size()==snapshot && states+(voices+1)*voice_width==preview,"layout");
   check(midi_gate==qa_n+2 && midi_pitch==2*qa_n+6 && midi_velocity==3*qa_n+10,"midiIds");
   snapshot[0]=5347;
   check(pastry_valid(model),"emptyModel");
