@@ -1,0 +1,150 @@
+function object_tag(id,str) (
+  id<=26 ? sprintf(str,"%c",64+id) : sprintf(str,"%d",id);
+  str;
+);
+function object_name(id,str) local(k) (
+  k=pastry_kind(model,id);
+  id==0 ? strcpy(str,"Off") :
+  id>pastry_capacity() ? strcpy(str,module_name(k)) :
+  sprintf(str,"%s %s",module_name(k),object_tag(id,#tag));
+  str;
+);
+function source_name(src,str) local(owner,k) (
+  owner=pastry_owner(src); k=pastry_kind(model,owner);
+  object_name(owner,str);
+  pastry_outputs(k)>1 ? (
+    strcat(str," "); strcat(str,pastry_output_name(k,pastry_outlet(src)));
+  );
+  str;
+);
+function object_label(id,str) local(k) (
+  object_name(id,str); k=pastry_kind(model,id);
+  strcat(str,module_role(k));
+  str;
+);
+function meter(x,y,w,v) (
+  ui_dim(); ui_box(x,y,w,4); v>=1 ? ui_warning() : ui_color();
+  ui_box(x,y,w*max(0,min(1,v)),4);
+);
+function object_rows() (6;);
+function object_add(k) local(id) (
+  id=pastry_add(k);
+  id ? (selected=id; page=ui_page_for(pastry_count(model)-1,object_rows()););
+  adding=ui_click=0;
+);
+function object_list() local(n,i,id,pos,j,h,rows,p) (
+  rows=object_rows();
+  n=pastry_count(model);
+  selected<1 || !pastry_kind(model,selected) ? selected=n ? model[2] : pastry_bowl();
+  ui_caption(30,83,"OBJECTS");
+  n<pastry_capacity() ? (
+    ui_button(142,68,82,30,adding ? "Cancel" : "+ Add",adding) ? adding=!adding;
+  ) : (adding=0; ui_dim(); sprintf(#full,"%d / %d",n,n); ui_text(182,83,#full,3,1););
+  pos=-1;
+  adding ? (
+    h=floor(370/pastry_menu_size());
+    j=0; loop(pastry_menu_size(),
+      i=pastry_menu_kind(j);
+      sprintf(#item,"+ %s%s",module_name(i),module_role(i));
+      ui_button(30,109+h*j,194,h-2,#item,0) ? object_add(i);
+      j+=1;
+    );
+  ) : (
+    page=min(page,ui_page_for(n-1,rows));
+    p=ui_pager(30,303,194,n,rows,page);
+    i=p*rows;
+    p!=page ? selected=model[2+i];
+    page=p;
+    j=0; loop(min(rows,n-i),
+      id=model[2+i];
+      ui_button(30,109+32*j,194,29,object_label(id,#item),selected==id) ? selected=id;
+      selected==id ? pos=i;
+      i+=1; j+=1;
+    );
+    ui_button(30,334,194,32,"Bowl / Mixer",selected==pastry_bowl()) ? selected=pastry_bowl();
+    ui_button(30,371,194,32,"Plate / Output",selected==pastry_plate()) ? selected=pastry_plate();
+    ui_button(30,408,194,23,"MIDI / Keyboard",selected==pastry_midi()) ? selected=pastry_midi();
+  );
+  pos>=0 && !adding ? (
+    ui_button(30,433,46,34,"Up",0) ? (pastry_move(pos,-1); page=ui_page_for(pos-1,rows););
+    ui_button(80,433,56,34,"Down",0) ? (pastry_move(pos,1); page=ui_page_for(min(n-1,pos+1),rows););
+    ui_button(140,433,84,34,"Remove",0) ? (pastry_remove(pos); selected=pastry_bowl(); ui_click=0;);
+  );
+);
+// Input and output menus both edit the same destination record.
+function route_item(dst,p,src,label,active) (
+  pastry_try(dst,p,src,0) ? (
+    choices ? strcat(#routes,"|");
+    active ? strcat(#routes,"!");
+    strcat(#routes,label);
+    options[3*choices]=dst; options[3*choices+1]=p;
+    options[3*choices+2]=src; choices+=1;
+  );
+);
+function route_pick() local(choice,key) (
+  gfx_x=mouse_x; gfx_y=mouse_y;
+  choices==0 ? strcpy(#routes,"#No compatible destination");
+  choice=gfx_showmenu(#routes);
+  choice>0 && choice<=choices ? (
+    key=options+3*(choice-1);
+    pastry_try(key[0],key[1],key[2],1);
+  );
+  ui_click=0;
+);
+function input_menu(dst,p,src) local(i,k,j,out,mask) (
+  choices=0; strcpy(#routes,"");
+  route_item(dst,p,0,"Off",!src);
+  mask=pastry_accept(pastry_kind(model,dst),p);
+  i=1; loop(pastry_midi(),
+    k=pastry_kind(model,i);
+    j=1; loop(pastry_outputs(k),
+      out=pastry_endpoint(i,j);
+      pastry_output_mask(k,j)&mask ?
+        route_item(dst,p,out,source_name(out,#dest),out==src);
+      j+=1;
+    );
+    i+=1;
+  );
+  route_pick();
+);
+function input_port(dst,p,y) local(src) (
+  src=pastry_input(model,dst,p);
+  ui_ink(); ui_text(700,y,pastry_input_name(pastry_kind(model,dst),p),1,0);
+  ui_button(792,y-16,150,32,source_name(src,#port),src!=0) ? input_menu(dst,p,src);
+);
+function outputs(id) local(i,p,k,r,n,linked,src,mask,show,out) (
+  r=id<=pastry_capacity() ? pastry_row(model,id) : 0;
+  id<=pastry_capacity() && (pastry_cap(r[0])&1) ? (
+    ui_ink(); ui_text(700,330,"Bowl",1,0);
+    r[3] || pastry_try(pastry_bowl(),id,id,0) ? (
+      ui_button(792,314,150,32,r[3] ? "Disconnect" : "Connect",!r[3]) ?
+        pastry_try(pastry_bowl(),id,r[3] ? 0 : id,1);
+    ) : (ui_dim(); ui_text(867,330,"Would loop",3,1););
+  );
+  show=ui_button(700,370,242,34,"Route to...",0);
+  choices=n=0; strcpy(#routes,""); strcpy(#links,"");
+  out=pastry_endpoint(id,id==pastry_midi() ? midi_port : 1);
+  mask=pastry_mask(model,out);
+  i=1; loop(pastry_plate(),
+    k=pastry_kind(model,i);
+    p=1; loop(pastry_inputs(k),
+      i!=id && (mask & pastry_accept(k,p)) ? (
+        src=pastry_input(model,i,p);
+        linked=src==out;
+        object_name(i,#dest);
+        strcat(#dest," "); strcat(#dest,pastry_input_name(k,p));
+        linked ? (
+          !n ? strcpy(#links,#dest); n+=1;
+        ) : src ? (
+          strcat(#dest,"  (replace "); strcat(#dest,source_name(src,#old)); strcat(#dest,")");
+        );
+        show ? route_item(i,p,linked ? 0 : out,#dest,linked);
+      );
+      p+=1;
+    );
+    i+=1;
+  );
+  n>1 ? sprintf(#links,"%d destinations",n);
+  show ? route_pick();
+  ui_dim(); ui_text(700,428,n ? #links : "No other connections",1,0);
+);

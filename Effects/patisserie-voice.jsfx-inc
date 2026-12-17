@@ -1,0 +1,147 @@
+function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,mixed,cv,src) (
+  active_now=1; gate=p[0]!=4;
+  !p[6] ? (memset(row,0,voice_width); p[6]=1;);
+  p[14]+=gate_slew*(gate-p[14]);
+  p[14]<0.00001 ? p[14]=0 : p[14]>0.99999 ? p[14]=1;
+  signals[midi_gate]=vca_cv[midi_gate]=auto_mode ? 0 : p[14];
+  // Key position spans MIDI 0..127. Recover linear velocity from the voice gain.
+  signals[midi_pitch]=pf_note_cv(p[1]); signals[midi_velocity]=auto_mode ? 0 : p[4]*p[4];
+  vca_cv[midi_pitch]=signals[midi_pitch]*p[14]; vca_cv[midi_velocity]=signals[midi_velocity]*p[14];
+  alive=gate || p[14]; raw=mixed=j=0;
+  loop(count,
+    i=order[j]; j+=1;
+    i==pastry_bowl() ? (signals[i]=raw; audio[i]=mixed;) : (
+      r=pastry_row(snapshot,i); c=coeff+10*i; b=row+object_width*(i-1); k=r[0];
+      pastry_tonal(k) ? (
+        r[7]==3 ? (
+          dt=pf_note_step(pf_cv_note(signals[r[1]]),base_hz)*c[2];
+          k==1 && r[2] ? dt*=pf_semitones(signals[r[2]]*c[6]);
+        ) : (
+          dt=c[0] ? c[0] : step*c[2];
+          r[1] || (k==1 && r[2]) ? dt*=pf_semitones(signals[r[1]]*c[5]+(k==1 ? signals[r[2]]*c[6] : 0));
+        );
+        k==8 ? (
+          c[8]=max(0,min(1,c[7]+signals[r[2]]*c[6]*0.01));
+          signals[i]=pf_table_tick(b,pastry_tables(snapshot)[i-1],dt,c[8]);
+        ) : signals[i]=pf_osc_tick(b,r[5]+1,dt);
+        r[7]==3 && !r[1] ? signals[i]=0;
+        audio[i]=c[3] ? signals[i]*c[4] : 0;
+      ) : k==14 ? (
+        c[8]=pf_pearl_tick(b,r[7]+r[8]*signals[r[1]],r[6],c[0]);
+        signals[i]=pf_note_cv(c[8]);
+        vca_cv[i]=signals[i]*p[14]; audio[i]=0;
+      ) : k==13 ? (
+        c[8]=max(0,min(1,c[4]+c[5]*signals[c[2]]));
+        // Keep an ungated pair raw for downstream Salt. When only one branch
+        // has a release, gate the other branch before mixing.
+        v=audio[r[1]]; cv=audio[r[2]];
+        !direct_gate[i] ? (
+          direct_gate[r[1]] ? v*=p[14];
+          direct_gate[r[2]] ? cv*=p[14];
+        );
+        signals[i]=audio[i]=pf_fade(v,cv,c[8]);
+      ) : k==7 ? (
+        signals[i]=pf_noise_tick(b,r[5],c[1]);
+        audio[i]=signals[i]*c[4];
+      ) : k==16 ? (
+        c[6]=signals[r[1]]; c[7]=signals[r[2]]+r[6]*0.01;
+        signals[i]=c[8]=r[1] && pf_compare(c[6],c[7],r[5]);
+        audio[i]=0;
+      ) : k==17 ? (
+        b[2]!=p[3] ? (b[0]=b[1]=0; b[2]=p[3];);
+        c[6]=signals[r[1]]; c[7]=signals[r[2]];
+        b[1]=pf_sample_hold(b[1],pf_rising(b,c[7]),c[6],!r[5]);
+        signals[i]=c[8]=b[1]; audio[i]=0;
+      ) : k==15 || pastry_has_pattern(k) ? (
+        b[1]!=p[3] ? (b[0]=0; b[1]=p[3];);
+        r[5] ? signals[i]=c[7] : (
+          c[8]=b[0]; signals[i]=k==15 ? pf_clock_gate(c[8],c[2]) : pf_pattern(pastry_pattern(snapshot,i),b[0]);
+        );
+        b[0]=pf_lfo_tick(b[0],c[0]);
+        audio[i]=0;
+      ) : k==10 ? (
+        c[6]=signals[r[1]]*c[0]; c[7]=signals[r[2]]*c[1];
+        signals[i]=c[8]=pf_math(c[6],c[7],r[5]);
+        // Gate oscillator contributions only on paths ending at Salt.
+        // During release, envelope inputs must still follow their own tails.
+        vca_cv[i]=p[14]==1 ? signals[i] :
+          pf_math(vca_cv[r[1]]*c[0],vca_cv[r[2]]*c[1],r[5]);
+        audio[i]=0;
+      ) : k==9 ? (
+        c[8]=r[2] ? pf_mod_octaves(c[0],signals[r[2]],c[5],30,18000) : c[0];
+        dt=r[2] ? pf_sift_g(c[8]) : c[2];
+        signals[i]=audio[i]=pf_sift_tick(b,audio[r[1]],dt,c[1],r[5],c[4]);
+      ) : k==2 ? (
+        // A positive CV opens the gate. Note-off prevents new attacks during release.
+        src=r[1];
+        cv=src==pastry_midi() ? !auto_mode : signals[src]>0;
+        signals[i]=vca_cv[i]=pf_adsr_gate(b,gate && cv,p[3],c[0],c[1],c[2],c[3]);
+        alive|=b[0]!=0;
+        audio[i]=0;
+      ) : (
+        src=r[1]; cv=vca_cv[r[2]];
+        signals[i]=audio[i]=pf_vca(src==pastry_bowl() ? raw : audio[src],cv)*c[4];
+      );
+      pastry_generator(k) || pastry_has_pattern(k) || k==15 || k==16 || k==17 ? vca_cv[i]=signals[i]*p[14];
+      r[3] ? (
+        raw+=audio[i];
+        mixed+=audio[i]*(direct_gate[i] ? p[14] : 1);
+      );
+    );
+    meters[i]=max(meters[i],abs(signals[i]));
+  );
+  src=snapshot[1];
+  v=audio[src]*(direct_gate[src] ? p[14] : 1);
+  p[5]=abs(v);
+  !alive ? p[0]=0;
+  v*p[4];
+);
+function pastry_tick() local(y,p,row,i,j,r,c) (
+  !auto_mode ? pf_midi_sample(slew);
+  gain+=slew*(target-gain);
+  j=0; loop(count,
+    i=order[j]; j+=1;
+    meters[i]*=meter_decay;
+    i!=pastry_bowl() ? (
+      c=coeff+10*i; r=pastry_row(snapshot,i);
+      c[4]+=slew*(r[4]*0.01-c[4]);
+      r[0]==13 ? c[5]+=slew*(r[5]*0.01-c[5]) :
+      r[0]==15 || pastry_has_pattern(r[0]) ? (
+        // Shared phase advances once per sample even between notes.
+        r[5] ? (c[8]=c[1]; c[7]=r[0]==15 ? pf_clock_gate(c[1],c[2]) : pf_pattern(pastry_pattern(snapshot,i),c[1]););
+        c[1]=pf_lfo_tick(c[1],c[0]);
+      ) : r[0]==10 ? (
+        c[0]+=slew*(r[6]*0.01-c[0]); c[1]+=slew*(r[7]*0.01-c[1]);
+      ) : r[0]==9 ? (
+        c[0]+=slew*(r[6]-c[0]); c[1]+=slew*(pf_sift_d(r[7])-c[1]);
+        c[5]+=slew*(r[8]-c[5]);
+        !r[2] ? c[2]=pf_sift_g(c[0]);
+      ) : r[0]==7 ? c[1]+=slew*(c[0]-c[1]) :
+      pastry_tonal(r[0]) ? (
+        r[0]==8 ? c[7]+=slew*(r[5]*0.01-c[7]);
+        c[2]+=slew*(c[1]-c[2]);
+        c[5]+=slew*(r[10]-c[5]); c[6]+=slew*(r[11]-c[6]);
+      );
+    );
+  );
+  active_now=y=p=0; row=states;
+  auto_mode ? (
+    solo[0] && patch_ok ? (
+      y=pastry_voice(solo,states+voice_width*voices,220/srate);
+      // Fade even patches that bypass the direct-output gate via Salt.
+      y*=solo[14];
+      !running && !solo[14] ? solo[0]=0;
+    );
+  ) : (
+    loop(voices,
+      p[0] && patch_ok ? y+=pastry_voice(p,row,pf_pitch(p));
+      p+=stride; row+=voice_width;
+    );
+    preview[0] && patch_ok ? (
+      remaining>0 ? remaining-=1 : preview[0]=4;
+      y+=pastry_voice(preview,row,220/srate);
+    );
+  );
+  voice_active=active_now;
+  y*=gain; peak=pf_peak_hold(peak,y,meter_decay); y;
+);

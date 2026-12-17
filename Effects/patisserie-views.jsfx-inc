@@ -1,0 +1,210 @@
+function option(r,cell,value,x,y,w) local(ptr,label) (
+  ptr=r+cell; label=pastry_choice(r[0],cell,value);
+  ui_button(x,y,w-2,30,label,ptr[0]==value) && ptr[0]!=value ? (ptr[0]=value; ui_changed(););
+);
+function fold_view(id,r) local(x) (
+  x=voice_active ? (coeff+10*id)[8] : shown[4]*0.01;
+  ui_dim(); ui_line(302,193,616,267); ui_line(302,267,616,193);
+  ui_ink(); ui_text(290,193,"A",1,1); ui_text(628,193,"B",1,1);
+  ui_color(); ui_box(300+314*x,183,4,94);
+  sprintf(#blend,"A %.1f %%     B %.1f %%",100-100*x,100*x);
+  ui_text(459,299,#blend,1,1);
+  pastry_knob(r[0],r,4,367,393);
+  pastry_knob(r[0],r,5,538,393);
+);
+function keyboard_view() local(j,out) (
+  ui_caption(278,164,"SELECT AN OUTPUT");
+  j=1; loop(pastry_outputs(5),
+    out=pastry_endpoint(pastry_midi(),j);
+    ui_button(278,191+60*(j-1),120,36,pastry_output_name(5,j),midi_port==j) ? midi_port=j;
+    meter(418,207+60*(j-1),218,voice_active ? signals[out] : 0);
+    j+=1;
+  );
+  ui_dim(); ui_text(278,391,"Pitch follows key number (0 to 127).",1,0);
+  ui_text(278,419,"Velocity follows the force of each note.",1,0);
+  ui_text(700,165,slider3 ? "Inactive in Auto" : "From REAPER MIDI",1,0);
+  ui_ink(); ui_text(700,330,source_name(pastry_endpoint(pastry_midi(),midi_port),#midi),1,0);
+);
+function pattern_view(id,r) local(q,c,ph) (
+  q=pastry_pattern(model,id); c=coeff+10*id;
+  option(r,5,0,274,154,186);
+  option(r,5,1,460,154,186);
+  ph=r[5] || voice_active ? c[8] : 0;
+  ui_pattern_editor(q,ph,278,202,364,104);
+  ui_pattern_length(q,283,351,142);
+  ui_pattern_clear(q,283,393,142);
+  pastry_knob(r[0],r,6,545,388);
+  ui_dim(); ui_text(700,165,r[5] ? "One clock for all notes" : "Restart on each note",1,0);
+  ui_text(700,204,"Drag to draw",1,0); ui_text(700,232,"Right click to center",1,0);
+  ui_text(700,330,"CV / Gate above zero",1,0);
+);
+function clock_view(id,r) local(c,ph) (
+  c=coeff+10*id; ph=r[5] || voice_active ? c[8] : 0;
+  option(r,5,0,274,154,186); option(r,5,1,460,154,186);
+  ui_pulse(279,224,360,68,shown[7]*0.01,ph);
+  pastry_knob(15,r,6,366,391); pastry_knob(15,r,7,548,391);
+  ui_dim(); ui_text(700,165,r[5] ? "Follow song position" : "Restart on each note",1,0);
+  ui_text(700,330,"Pulse / Gate",1,0);
+);
+function trigger_view(id,r) local(c,cut) (
+  c=coeff+10*id; cut=r[0]==16;
+  option(r,5,0,274,154,186); option(r,5,1,460,154,186);
+  ui_signed_meter(278,226,"In",voice_active ? c[6] : 0);
+  ui_signed_meter(278,263,cut ? "Ref" : "Clk",voice_active ? c[7] : 0);
+  ui_signed_meter(278,300,"Out",voice_active ? c[8] : 0);
+  cut ? pastry_knob(16,r,6,459,393) : (
+    ui_ink(); ui_text(459,379,r[5] ? "Sample Input on each rising edge" : "Pick a random value on each rising edge",1,1);
+    ui_dim(); ui_text(459,409,"Connect Whisk or a CV to Clock.",1,1);
+  );
+  ui_dim(); ui_text(700,252,cut ? "Ref + Threshold" : r[5] ? "Clock opens above zero" : "Random ignores Input",1,0);
+  ui_text(700,330,cut ? "Gate / 0 or 1" : "Held CV",1,0);
+);
+function ratio_view(id,r) local(c) (
+  option(r,5,0,274,154,124);
+  option(r,5,1,398,154,124);
+  option(r,5,2,522,154,124);
+  option(r,5,3,274,190,124);
+  option(r,5,4,398,190,124);
+  option(r,5,5,522,190,124);
+  c=coeff+10*id;
+  ui_signed_meter(278,249,"A",voice_active ? c[6] : 0);
+  ui_signed_meter(278,279,"B",voice_active ? c[7] : 0);
+  ui_signed_meter(278,309,"Out",voice_active ? c[8] : 0);
+  pastry_knob(r[0],r,6,367,393);
+  pastry_knob(r[0],r,7,538,393);
+  ui_dim(); ui_text(700,253,"Off = 0",1,0);
+  ui_text(700,330,"CV / Gate above zero",1,0);
+);
+// Digital SVF magnitude including the dry path, evaluated at warped frequencies.
+function sift_view(id,r) local(hz,g,d,w,i,t,x,y,u,v,prev,wet) (
+  option(r,5,0,274,154,124);
+  option(r,5,1,398,154,124);
+  option(r,5,2,522,154,124);
+  hz=r[2] && meters[id]>0.0001 ? max(30,(coeff+10*id)[8]) : shown[6];
+  g=pf_sift_g(hz); d=pf_sift_d(shown[7]); wet=shown[4]*0.01;
+  ui_dim(); ui_line(278,230,640,230);
+  ui_color(); i=0;
+  loop(362,
+    t=20*(min(20000,0.49*srate)/20)^(i/361);
+    w=pf_warp(t,0.49)/g; x=1-w*w; y=d*w;
+    u=pf_fade(x,r[5]==0 ? 1 : r[5]==2 ? -w*w : 0,wet);
+    v=r[5]==1 ? y : y*(1-wet);
+    t=min(302,230-2*pf_db(sqrt((u*u+v*v)/(x*x+y*y))));
+    i ? ui_line(277+i,prev,278+i,t);
+    prev=t; i+=1;
+  );
+  pastry_knob(r[0],r,6,315,388);
+  pastry_knob(r[0],r,7,411,388);
+  pastry_knob(r[0],r,8,507,388);
+  pastry_knob(r[0],r,4,603,388);
+  ui_dim(); sprintf(#cut,"Cutoff   %.0f Hz",hz); ui_text(700,253,#cut,1,0);
+);
+function flour_view(id,r) local(i,t,y,prev) (
+  option(r,5,0,274,154,124);
+  option(r,5,1,398,154,124);
+  option(r,5,2,522,154,124);
+  // Magnitude of the two low-pass stages, flat white or complementary high-pass.
+  ui_dim(); ui_line(278,280,640,280);
+  ui_color(); i=0;
+  loop(362,
+    t=20*(min(20000,0.45*srate)/20)^(i/361);
+    y=280-72*pf_noise_response(r[5],shown[6],t);
+    i ? ui_line(277+i,prev,278+i,y);
+    prev=y; i+=1;
+  );
+  ui_dim(); ui_text(278,297,"20 Hz",3,0); ui_text(599,297,"High",3,0);
+  r[5]!=1 ? pastry_knob(r[0],r,6,367,393);
+  pastry_knob(r[0],r,4,538,393);
+  ui_dim(); ui_text(700,165,"Independent noise per voice",1,0);
+  meter(700,212,240,meters[id]);
+);
+function pearl_view(id,r) local(i,note,mask,live) (
+  i=0; loop(4,option(r,5,i,274+93*i,154,93); i+=1;);
+  ui_caption(278,212,"ROOT");
+  i=0; loop(12,option(r,6,i,274+31*i,228,31); i+=1;);
+  mask=pf_scale_mask(r[5]); live=voice_active;
+  note=live ? (coeff+10*id)[8] : pf_snap_note(shown[7],r[6],mask);
+  ui_pitch_strip(275,271,31,mask,r[6],note);
+  pastry_knob(14,r,7,344,383);
+  pastry_knob(14,r,8,575,383);
+  ui_color(); ui_text(460,380,ui_note_name(note,pastry_choice(14,6,note%12),#pitched),2,1);
+  ui_dim(); ui_text(460,411,live ? "OUT" : "CENTER",3,1);
+  ui_dim(); ui_text(700,211,"Center + CV x Span",1,0);
+  ui_text(700,330,"Pitch to Absolute",1,0);
+);
+function osc_view(id,r) local(i,t,v,prev,wt,pos,nx,ny,absolute) (
+  absolute=r[7]==3;
+  wt=r[0]==8;
+  wt ? pos=r[2] && voice_active ? (coeff+10*id)[8] : shown[5]*0.01;
+  i=0; loop(4,option(r,7,i,274+93*i,154,93); i+=1;);
+  wt ? (
+    ui_table_select(-pastry_tables(model)-id+1,483,70,165);
+    ui_table_view(table_base,pastry_tables(model)[id-1],pos,276,196,235,127);
+    pastry_knob(r[0],r,5,315,388);
+    pastry_knob(r[0],r,11,411,388);
+    !absolute ? pastry_knob(r[0],r,10,507,388);
+    pastry_knob(r[0],r,4,603,388);
+  ) : (
+    ui_dim(); ui_line(278,240,640,240);
+    ui_color(); i=0; loop(362,
+      t=i/241; v=240-39*pf_wave(1+r[5],t-floor(t),1/241);
+      i ? ui_line(277+i,prev,278+i,v);
+      prev=v; i+=1;
+    );
+    option(r,5,0,274,295,93); option(r,5,1,367,295,93);
+    option(r,5,2,460,295,93); option(r,5,3,553,295,93);
+  );
+  nx=wt ? 579 : 317; ny=wt ? 247 : 405;
+  (!r[7] || absolute) ? pastry_knob(r[0],r,6,nx,ny) :
+  r[7]==1 ? pastry_knob(r[0],r,8,nx,ny) :
+    pastry_knob(r[0],r,9,nx,ny);
+  !wt ? (
+    pastry_knob(r[0],r,4,411,405);
+    !absolute ? pastry_knob(r[0],r,10,507,405);
+    pastry_knob(r[0],r,11,602,405);
+  );
+  absolute ? (ui_dim(); ui_text(507,wt ? 388 : 405,"ABS",3,1););
+  ui_dim(); ui_text(700,253,absolute ? (r[1] ? "Tune offsets absolute pitch" : "Connect Pitch to play") : r[7] && !((coeff+id*10)[3]) ? "Below 20 Hz: CV only" : wt ? "Scan sets position depth" : "Depth in semitones",1,0);
+);
+function env_view(id,r) local(x1,x2,x3,h) (
+  x1=289+66*sqrt(shown[5]/2000); x2=x1+26+74*sqrt(shown[6]/3000);
+  x3=620-85*sqrt(shown[8]/4000); h=243-76*shown[7]*0.01;
+  ui_dim(); ui_line(278,243,639,243);
+  ui_color(); ui_line(278,243,x1,167); ui_line(x1,167,x2,h);
+  ui_line(x2,h,x3,h); ui_line(x3,h,639,243);
+  meter(278,262,361,meters[id]);
+  ui_dim(); ui_text(278,432, r[1]==pastry_midi() && slider3 ? "Auto: connect a CV source to Gate." : "Gate opens above zero. Return to zero to retrigger.",1,0);
+  pastry_knob(r[0],r,5,316,350);
+  pastry_knob(r[0],r,6,412,350);
+  pastry_knob(r[0],r,7,508,350);
+  pastry_knob(r[0],r,8,604,350);
+);
+function mixer_view() local(n,i,id,r,x,y,first,j,rows) (
+  rows=12; n=i=0; loop(pastry_count(model),
+    id=model[2+i];
+    pastry_cap(pastry_kind(model,id))&1 ? n+=1;
+    i+=1;
+  );
+  mix_page=ui_pager(274,454,368,n,rows,mix_page);
+  first=rows*mix_page;
+  i=0; j=-first;
+  loop(pastry_count(model),
+    id=model[2+i]; r=pastry_row(model,id);
+    pastry_cap(r[0])&1 ? (
+      j>=0 && j<rows ? (
+        x=274+188*(j%2); y=160+48*floor(j/2);
+        ui_button(x,y,180,36,object_name(id,#mix),r[3]) ?
+          pastry_try(pastry_bowl(),id,r[3] ? 0 : id,1);
+      );
+      j+=1;
+    );
+    i+=1;
+  );
+  !n ? (
+    ui_dim(); ui_text(460,220, pastry_count(model)<pastry_capacity() ? "Start with an oscillator" : "Remove an object to make room for Sugar",1,1);
+    pastry_count(model)<pastry_capacity() ? ui_button(345,252,230,38,"+ Sugar / OSC",1) ? object_add(1);
+  );
+  ui_dim(); ui_text(700,165,"Toggle sends in the middle.",1,0);
+  ui_text(700,192,"Set levels on each object.",1,0);
+  meter(700,227,242,meters[pastry_bowl()]);
+);

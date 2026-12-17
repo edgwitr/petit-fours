@@ -60,3 +60,9 @@ def source(path):
         for j in (2,3):
             code = code.replace('<? printf("%d",current['+str(j)+']); ?>',props[j-1])
     return code.replace('<? include("recipe.jsfx-inc");','\n'.join(header)+'\n<?',1)
+
+
+def host_sections(path):
+    """Expose native host sections to simulated input and block instrumentation."""
+    pattern = r'<\? include\("(' + path.stem + r'-[a-z-]+\.jsfx-inc)"\); \?>'
+    return re.sub(pattern, lambda match: (path.parent / match[1]).read_text(), path.read_text())

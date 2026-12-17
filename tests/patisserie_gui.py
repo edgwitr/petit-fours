@@ -1,6 +1,7 @@
 """Exercise the real panel and audio methods in an isolated REAPER tab."""
 from pathlib import Path
 import re
+import native_source
 import sys
 import tempfile
 
@@ -12,7 +13,7 @@ if '--clean' in sys.argv:
     if fixture.exists() and fixture.read_text().startswith(header):
         fixture.unlink()
     sys.exit()
-src=(fx/'patisserie.jsfx').read_text().replace('desc:Petit Fours - Patisserie',header)
+src=native_source.host_sections(fx/'patisserie.jsfx').replace('desc:Petit Fours - Patisserie',header)
 for part in ('patisserie-file','patisserie-patch','patisserie-catalog','wavetable-panel','pattern-panel','pulse-panel','pitch-panel','link-panel','panel'):
     name=part+'.jsfx-inc'
     src=src.replace('import '+name,'').replace('@init',(fx/name).read_text()+'\n',1)

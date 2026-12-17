@@ -4,6 +4,7 @@ Menu results are simulated throughout. No system mouse events. Run with --clean 
 """
 from pathlib import Path
 import re
+import native_source
 import sys
 import tempfile
 
@@ -275,7 +276,7 @@ click(450,250,'!targets_macro && ui_page==2 && ui_selected==10')
 click(747,574,'target_count==2')
 click(450,294,'!targets_macro && fx_pair==2 && selected==3')
 click(747,574,'target_count==2')
-src = (fx/'charlotte.jsfx').read_text().replace('desc:Petit Fours - Charlotte','desc:Charlotte GUI check')
+src = native_source.host_sections(fx/'charlotte.jsfx').replace('desc:Petit Fours - Charlotte','desc:Charlotte GUI check')
 src = src.replace('import assort-panel.jsfx-inc','').replace('@init',(fx/'assort-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import filter-panel.jsfx-inc','').replace('@init',(fx/'filter-panel.jsfx-inc').read_text()+'\n',1)
 src=src.replace('import pattern-panel.jsfx-inc','').replace('@init',(fx/'pattern-panel.jsfx-inc').read_text()+'\n',1)

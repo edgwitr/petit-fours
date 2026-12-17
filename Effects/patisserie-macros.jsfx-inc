@@ -1,0 +1,93 @@
+// Build factory patches with the same defaults, stable IDs and ports as hand edits.
+function pastry_bind(id,cell,source,depth) local(v) (
+  v=pastry_link(model,id,cell); v[0]=source; v[1]=depth;
+);
+function pastry_factory(pick) local(i,a,b,c,d,r) (
+  archived_cells=load_error=0; pastry_empty(model);
+  mix_page=page=adding=paint=manual_run=audition=targets_macro=targets_page=macro_arm=focus_id=ui_active=0;
+  ui_patch_value(3,0);
+  i=4; loop(8,ui_patch_value(i,0); i+=1;);
+  pick==2 ? (
+    // Praline Keys: a single envelope controls both brightness and loudness.
+    a=pastry_add(8); b=pastry_add(2); c=pastry_add(9); d=pastry_add(3);
+    r=pastry_row(model,b); r[6]=440; r[7]=25; r[8]=330;
+    r=pastry_row(model,c); r[6]=600; r[8]=2.5;
+    pastry_wire(model,c,1,a); pastry_wire(model,c,2,b);
+    pastry_wire(model,d,1,c); pastry_wire(model,d,2,b); pastry_wire(model,pastry_bowl(),d,d);
+    pastry_bind(a,5,1,64); pastry_bind(c,6,1,24);
+    pastry_bind(b,6,2,20); pastry_bind(b,8,2,24);
+    ui_patch_value(4,35); ui_patch_value(5,20);
+  ) : pick==3 ? (
+    // Marble Swirl: complementary oscillators share a moving crossfade.
+    a=pastry_add(1); b=pastry_add(8); c=pastry_add(12); d=pastry_add(13);
+    r=pastry_row(model,b); r[5]=70; r[6]=12;
+    r=pastry_row(model,c); r[5]=1; r[6]=4;
+    r=pastry_row(model,d); r[4]=10; r[5]=0;
+    pastry_wire(model,d,1,a); pastry_wire(model,d,2,b); pastry_wire(model,d,3,c);
+    pastry_wire(model,pastry_bowl(),d,d);
+    pastry_bind(d,4,1,80); pastry_bind(d,5,2,24);
+    ui_patch_value(4,50); ui_patch_value(5,65);
+  );
+  selected=pick==2 ? a : pick==3 ? d : pastry_bowl();
+  rebuild=1; ui_changed();
+);
+// Read the patch directly, in visible object order. No reverse index to save.
+function macro_count(source) (
+  pf_links_count(pastry_links(model,1),pastry_capacity()*pastry_link_width()/2,2,source);
+);
+function macro_targets() local(source,i,id,k,cell,v) (
+  source=targets_macro;
+  ui_panel(16,58,942,430);
+  ui_button(850,70,86,30,"Close",0) ? targets_macro=0;
+  ui_targets_begin(36,114,900,8);
+  i=0;
+  loop(pastry_count(model),
+    id=model[2+i]; k=pastry_kind(model,id); v=pastry_links(model,id); cell=4;
+    loop(pastry_link_width()/2,
+      v[0]==source ? (
+        ui_target_percent(object_name(id,#target),pastry_dial_name(k,cell),v[1]) ? (
+          selected=focus_id=id; focus_cell=cell; page=ui_page_for(i,object_rows());
+        );
+      );
+      cell+=1; v+=2;
+    );
+    i+=1;
+  );
+  sprintf(#heading,"MACRO %d    /    TARGETS  (%d)",source,target_count);
+  ui_caption(36,86,#heading);
+  ui_targets_end("No targets. Choose Assign, then click a dial.");
+);
+function macro_panel() local(i,x,v,k,n) (
+  ui_panel(16,545,942,96);
+  i=1; loop(8,
+    x=59+89*(i-1);
+    sprintf(#mac,"Macro %d",i);
+    ui_knob(3+i,x,592,#mac,"%.1f %%",0,100,0.1,0,0);
+    ui_button(x-41,499,55,30,macro_arm==i ? "Cancel" : "Assign",macro_arm==i) ? (
+      targets_macro=0; macro_arm=macro_arm==i ? 0 : i;
+    );
+    n=macro_count(i); sprintf(#total,"%d",n);
+    ui_button(x+16,499,26,30,#total,targets_macro==i) ? (
+      targets_macro=targets_macro==i ? 0 : i;
+      targets_page=macro_arm=adding=focus_id=0;
+    );
+    i+=1;
+  );
+  focus_id && focus_id<=pastry_capacity() ? (
+    k=pastry_kind(model,focus_id); v=pastry_link(model,focus_id,focus_cell);
+    !k || !v[0] ? focus_id=0;
+  );
+  macro_arm ? (
+    sprintf(#tip,"M%d   /   Choose a dial",macro_arm);
+    ui_caption(764,579,#tip); ui_dim(); ui_text(764,607,"Select any object first.",1,0);
+  ) : focus_id ? (
+    sprintf(#tip,"M%d   /   %s   %s",v[0],object_tag(focus_id,#tag),pastry_dial_name(k,focus_cell));
+    ui_caption(750,568,#tip);
+    ui_button(763,592,90,30,"Unlink",0) ? (ui_link_assign(v,0,0,0); focus_id=0;);
+    ui_knob(-v-1,907,591,"Depth","%+.0f %%",-100,100,1,25,0);
+  ) : (
+    ui_caption(762,570,"MACROS"); ui_dim();
+    ui_text(762,595,"Assign, then click a dial.",1,0);
+    ui_text(762,616,"Click a count for targets.",1,0);
+  );
+);
