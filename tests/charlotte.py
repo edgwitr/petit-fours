@@ -25,7 +25,7 @@ assert [k for k,n in layout[:7]] == ['grid','via','shapes','rates','synced','env
 assert sum(int(n) for k,n in layout[:7]) == 812 and layout[7]==('patch','992')
 stack = (fx/'recipe-stack.jsfx-inc').read_text()
 width = max(8, 1+max(map(int,re.findall(r'^generator\(\d+,"[^"]+",(\d+),',stack,re.M))))
-assert 4*4*513+21*(1+8*width)+512+32768*4+5376+24*320512+sum(int(n) for k,n in layout) <= 8000000
+assert 6*25*5*129+21*(1+8*width)+512+32768*4+5376+24*320512+sum(int(n) for k,n in layout) <= 8000000
 assert s.count('file_mem(0,pf_midi_end(),812)') == 2
 assert 'fmt_version==7' in s and 'file_mem(0,pf_midi_end(),812)!=812' in s
 patches = {}

@@ -168,6 +168,9 @@ click(286,170,'!lane[190] && !lane[191] && lane[2]==6')
 click(238,72,'lane[3]==7 && !lane[190]',menu=3)
 click(480,233,'lane[190]==5',menu=6)
 click(238,72,'lane[4]==8 && lane[72]==6 && lane[73]==25',menu=6)
+click(550,70,'lane[77]==3',menu=4)
+click(770,70,'table_zoom==8')
+click(770,70,'!table_zoom')
 click(408,160,'lane[73]>25',dy=-35)
 click(408,160,'lane[73]==25',button=2)
 click(408,233,'lane[196]==5 && lane[197]==0.25',menu=6)
@@ -217,11 +220,14 @@ click(72,642,'slider41>40',dy=-90)
 click(61,575,'ui_page==0')
 click(1010,62,'fx_pair==2')
 click(934,62,'!fx_pair && selected==1')
+click(550,70,'lane[77]==5',menu=6)
+click(770,70,'table_zoom==8')
 
 src = (fx/'charlotte.jsfx').read_text().replace('desc:Petit Fours - Charlotte','desc:Charlotte GUI check')
 src = src.replace('import assort-panel.jsfx-inc','').replace('@init',(fx/'assort-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import filter-panel.jsfx-inc','').replace('@init',(fx/'filter-panel.jsfx-inc').read_text()+'\n',1)
 src=src.replace('import pattern-panel.jsfx-inc','').replace('@init',(fx/'pattern-panel.jsfx-inc').read_text()+'\n',1)
+src = src.replace('import wavetable-panel.jsfx-inc','').replace('@init',(fx/'wavetable-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
 src = re.sub(r'gfx_showmenu\([^)]*\)', 'qa_menu', src)
 src = src.replace('mouse_x','qa_x').replace('mouse_y','qa_y').replace('mouse_cap','qa_cap')
@@ -319,6 +325,17 @@ qa_frame==7 ? (
 # Exercise actual stereo signal flow and stable identities outside live memory.
 end.append("""
 qa_frame==8 ? (
+  // Verify every frame and harmonic limit, including wrap and DC.
+  qa_tab=table_base; qa_ok=1;
+  loop(6*5*25,
+    qa_dc=qa_amp=qa_j=0;
+    loop(128,
+      qa_dc+=qa_tab[qa_j]; qa_amp=max(qa_amp,abs(qa_tab[qa_j])); qa_j+=1;
+    );
+    qa_ok &= abs(qa_dc)<0.0001 && qa_amp>0.05 && qa_amp<=1 && qa_tab[128]==qa_tab[0];
+    qa_tab+=129;
+  );
+  qa_ok && qa_tab==table_base+pf_table_cells() ? qa_pass+=1 : strcat(#qa_fail," frames");
   memset(1200000,0,4000);
   qa_lane=1200000; qa_plan=1200300; qa_states=1200500;
   qa_ext=1203000; qa_ctrl=1203010;
@@ -383,10 +400,11 @@ qa_frame==8 ? (
   1203400[0]==1 && qa_plan[1]==0.0625 && qa_plan[1]==pf_box_value(qa_shared+16,qa_shared) &&
     qa_plan[10]==0.25 ? qa_pass+=1 : strcat(#qa_fail," shared");
   qa_links[0]=5; pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1203400);
+  pf_stack_row(qa_lane,7)[5]=4; pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1203400);
   qa_error=qa_energy=0; qa_a=1203100; qa_b=1203110;
   loop(128,
     qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext,table_base,smooth);
-    qa_ref=0.25*pf_table_tick(qa_a,table_base,0.02,1)+0.5*pf_table_tick(qa_b,table_base,0.01,0.25);
+    qa_ref=0.25*pf_table_tick(qa_a,table_base,0.02,1)+0.5*pf_table_tick(qa_b,pf_table_bank(table_base,4),0.01,0.25);
     qa_energy+=abs(qa_ref);
     qa_error+=abs(qa_gen.left-qa_ref)+abs(qa_gen.right-qa_ref);
   );
@@ -424,7 +442,7 @@ src += '\n'+'\n'.join(end)+'''
 ui_ink();
 sprintf(#qa_msg,"QA %d/%d   Fail%s   Mouse %d,%d  presses %d at %d,%d",qa_pass,TOTAL,#qa_fail,mouse_x,mouse_y,qa_seen,qa_lastx,qa_lasty);
 ui_text(435,813,#qa_msg,3,1);
-'''.replace('TOTAL',str(len(end)+35))
+'''.replace('TOTAL',str(len(end)+36))
 with fixture.open('x') as f:
     f.write(src)
 project = (root/'Examples/CharlotteRack.RPP').read_text().replace('MAINSEND 1','MAINSEND 0')

@@ -11,6 +11,7 @@ control(5,"Sustain (%)",70,0,100,1,"");
 control(6,"Release (ms)",240,5,3000,1,":log");
 control(7,"Level (dB)",-20,-60,-6,1,"");
 theme(8);
+control(9,"Table",0,0,5,1,"{Classic,Mille Crepe,Caramel,Rock Candy,Raspberry,Petit Fours}");
 ?>
 import math.jsfx-inc
 import osc.jsfx-inc
@@ -22,6 +23,7 @@ import wavetable.jsfx-inc
 import layer.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
+import wavetable-panel.jsfx-inc
 in_pin:Left
 in_pin:Right
 out_pin:Left
@@ -36,33 +38,32 @@ control=pf_semitones(slider2);
 @block
 pf_layer_block(slider3,slider4,slider5,slider6,slider7);
 target=pf_semitones(slider2);
+active_bank=pf_table_bank(bank,slider9);
 
 @sample
 control+=layer_slew*(target-control);
 position+=layer_slew*(slider1*0.01-position);
-layer=pf_layer_sample(2,0,control,bank,position);
+layer=pf_layer_sample(2,0,control,active_bank,position);
 spl0+=layer;
 spl1+=layer;
 
-@gfx 660 332
-ui_begin(660,332,"CINNAMON","WAVETABLE",0.81,0.7,1,0.35,0.2,0.6,8);
+@gfx 660 486
+ui_begin(660,486,"CINNAMON","WAVETABLE",0.81,0.7,1,0.35,0.2,0.6,8);
 ui_bank();
+ui_custom=slider9!=0;
+ui_pick ? (slider9=0; sliderchange(256););
 <? initial(7); ?>
 ui_entry("Opal"); ui_param(9); ui_param(0); ui_param(370); ui_param(620); ui_param(78); ui_param(920); ui_param(-22); ui_end_entry();
 ui_entry("Porcelain"); ui_param(57); ui_param(12); ui_param(3); ui_param(410); ui_param(8); ui_param(220); ui_param(-21); ui_end_entry();
 ui_entry("Obsidian"); ui_param(97); ui_param(-12); ui_param(6); ui_param(230); ui_param(48); ui_param(190); ui_param(-19); ui_end_entry();
 ui_factory(660);
-ui_panel(14,50,632,116);
-<? knob(1,76,106,"Position","%.1f %%",0); ?>;
-ui_dim(); ui_line(150,109,630,109);
-ui_color();
-i=0; last=109;
-loop(240,
-  y=109-33*pf_table_read(bank,(i+1)/240,layer_display);
-  ui_line(150+2*i,last,152+2*i,y);
-  last=y; i+=1;
-);
-ui_caption(150,64,"SINE          /          REED          /          HOLLOW          /          GLASS");
-ui_panel(14,174,632,122);
-<? knob(2,70,234,"Tune","%.0f st",0); ?>;
-ui_layer_controls(234,8,150,70,240,-20);
+ui_panel(14,50,632,270);
+ui_caption(30,77,"TABLE");
+ui_table_select(9,25,92,135);
+<? knob(1,91,201,"Position","%.1f %%",0); ?>;
+ui_orange(); sprintf(#scan,"LIVE   %.1f %%",100*layer_display);
+ui_text(91,282,#scan,3,1);
+ui_table_view(bank,slider9,layer_display,178,69,444,226);
+ui_panel(14,328,632,122);
+<? knob(2,70,388,"Tune","%.0f st",0); ?>;
+ui_layer_controls(388,8,150,70,240,-20);

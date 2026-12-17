@@ -12,7 +12,7 @@ if '--clean' in sys.argv:
         fixture.unlink()
     sys.exit()
 src=(fx/'patisserie.jsfx').read_text().replace('desc:Petit Fours - Patisserie',header)
-for part in ('patisserie-patch','patisserie-catalog','pattern-panel','pulse-panel','pitch-panel','panel'):
+for part in ('patisserie-patch','patisserie-catalog','wavetable-panel','pattern-panel','pulse-panel','pitch-panel','panel'):
     name=part+'.jsfx-inc'
     src=src.replace('import '+name,'').replace('@init',(fx/name).read_text()+'\n',1)
 src=re.sub(r'gfx_showmenu\([^)]*\)','qa_pick',src)
@@ -156,6 +156,7 @@ steps=[
     (0,0,0,'render(512); check(states[1]!=states[7],"noiseState");'),
     (175,83,1,''),
     (100,226,1,'check(d[0]==8 && d[5]==25 && d[11]==50,"table");'),
+    (537,85,1,'check(pastry_tables(model)[3]==2 && pastry_tables(snapshot)[3]==pf_table_bank(table_base,2),"bank");',3),
     (0,0,0,'check(pastry_try(15,1,4,1),"direct");'),
     (0,0,0,'check(render(4096)>0.05,"tableAudio");'),
     (410,165,1,'check(d[7]==1 && !render(512),"slow");'),
@@ -163,7 +164,7 @@ steps=[
     (320,165,1,'check(!d[7] && render(512)>0.05,"note"); d[5]=88;'),
     (315,388,2,'check(d[5]==25,"position");'),
     (0,0,0,'check(pastry_add(8)==5 && pastry_try(4,2,5,1) && !pastry_try(5,1,4,0),"scan"); e[5]=0; e[7]=1; e[4]=0; d[11]=-50;'),
-    (0,0,0,'render(ceil(srate*0.15)); check(coeff[48]>0.6 && states[9]!=states[12],"depth"); d[11]=101; check(!pastry_valid(model),"range"); d[11]=50;'),
+    (0,0,0,'render(ceil(srate*0.15)); check(coeff[48]>0.6 && states[9]!=states[12] && pastry_tables(snapshot)[4]==table_base,"depth"); d[11]=101; check(!pastry_valid(model),"range"); d[11]=50;'),
     (0,0,0,'check(pastry_valid(model) && patch_ok && render(512)>0.05,"mixed");'),
     (0,0,0,'pastry_empty(model); selected=13; page=0; pastry_add(1); pastry_add(2); a[4]=100; b[8]=500;'),
     (175,83,1,''),
@@ -309,6 +310,7 @@ steps=[
     (175,450,1,'check(!qa_link[0] && pastry_add(8)==1 && !qa_link[0],"macroReuse");'),
     (490,25,1,'check(!pastry_count(model) && !pastry_check_links(model) && !slider11,"reset");',1),
     (490,25,1,'check(pastry_check_links(model)==4 && patch_ok,"recall"); qa_bad=pastry_link(model,1,7); qa_bad[0]=1; qa_bad[1]=50; check(pastry_check_links(model)==4 && !qa_bad[0],"ignoreChoice");',2),
+    (537,85,1,'check(pastry_tables(model)[0]==5 && pastry_check_links(model)==4,"cake");',6),
 ]
 checks=[]
 for i,(x,y,cap,test,*pick) in enumerate(steps):

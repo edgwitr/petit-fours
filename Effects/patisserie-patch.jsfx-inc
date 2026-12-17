@@ -17,7 +17,9 @@ function pastry_outlet(src) (1+floor(src/16););
 function pastry_endpoints() (16*pastry_max_outputs(););
 function pastry_ports() (12*pastry_max_inputs()+13;);
 function pastry_extra(base,id) (base+158+(id-1)*(pastry_max_inputs()-2););
-function pastry_size() (pastry_links(0,13););
+// Cinnamon has no unused dial cells. Its bank follows the macro tail by ID.
+function pastry_tables(base) (pastry_links(base,13););
+function pastry_size() (pastry_tables(0)+12;);
 function pastry_pattern(base,id) (base+pastry_header()+68*(id-1););
 function pastry_has_pattern(k) (k==11 || k==12;);
 function pastry_row(base,id) (base+14+12*(id-1););
@@ -77,7 +79,7 @@ function pastry_check_links(base) local(i,j,v,k,n) (
   );
   n;
 );
-function pastry_file(base) local(i,k,ok,writing,extra) (
+function pastry_file(base) local(i,k,ok,writing,extra,tables,used) (
   writing=file_avail(0)<0;
   !writing ? memset(base+158,0,pastry_header()-158);
   ok=file_mem(0,base,158)==158;
@@ -92,11 +94,21 @@ function pastry_file(base) local(i,k,ok,writing,extra) (
     );
     i+=1;
   );
+  tables=pastry_tables(base);
   writing ? (
-    pastry_check_links(base) ? file_mem(0,pastry_links(base,1),192);
+    used=i=0; loop(12,used|=tables[i]; i+=1;);
+    pastry_check_links(base) || used ? file_mem(0,pastry_links(base,1),192);
+    used ? file_mem(0,tables,12);
   ) : !ok || !pastry_valid(base) ? pastry_empty(base) : (
     file_avail(0)>0 && file_mem(0,pastry_links(base,1),192)==192 ?
       pastry_check_links(base) : memset(pastry_links(base,1),0,192);
+    file_avail(0)>0 && file_mem(0,tables,12)==12 ? (
+      i=0; loop(12,
+        k=tables[i];
+        pastry_kind(base,i+1)!=8 || k<0 || k>5 || k!=floor(k) ? tables[i]=0;
+        i+=1;
+      );
+    ) : memset(tables,0,12);
   );
 );
 // Shared compiler for the audio snapshot and the GUI's candidate graph.
@@ -165,6 +177,7 @@ function pastry_remove(pos) local(i,p,id) (
   id ? (
     memset(pastry_row(model,id),0,12);
     memset(pastry_links(model,id),0,16);
+    pastry_tables(model)[id-1]=0;
     memset(pastry_extra(model,id),0,pastry_max_inputs()-2);
     pastry_owner(model[1])==id ? model[1]=0;
     i=1; loop(12,

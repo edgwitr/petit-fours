@@ -2,6 +2,12 @@
 
 手元のマウス、ディスプレイ、耳で確認したらチェックを入れる。デモを保存するときは別名で。
 
+## Cinnamon ｜ Candles
+
+- [x] REAPER 7.35 で Charlotte 224/224、Patisserie 264/264。メニューの選択結果はテストで指定。両方の Petit Fours 選択を通常版で再読込・再保存して確認。
+- [x] [Candles.RPP](Examples/Candles.RPP) のコピーで CC1 に追従する LIVE、オレンジの線、出力メーターを確認。
+- [ ] TABLE をマウスで開き、6 種を聴き比べる。特にケーキの段とろうそくの境目で音量が急に変わらないか確認する。
+
 ## Patisserie ｜ マクロと FACTORY
 
 - [x] REAPER 7.35 の模擬操作と DSP 検査 262/262。両音色の発音、負の深さ、移動と削除、空の Init、テーマ変更を確認。通常版で再保存した [PralineKeys.RPP](Examples/PralineKeys.RPP) の 350 セルも一致。

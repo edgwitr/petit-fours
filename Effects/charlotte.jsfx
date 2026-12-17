@@ -75,6 +75,7 @@ import matrix.jsfx-inc
 import stereo.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
+import wavetable-panel.jsfx-inc
 import pattern-panel.jsfx-inc
 import filter-panel.jsfx-inc
 import delay.jsfx-inc
@@ -878,7 +879,15 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
     id=lane[gen_sel]; q=pf_stack_row(lane,id); k=q[0];
     ui_caption(334,72,id==1 ? "OSC A" : id==2 ? "OSC B" : k==1 ? "OSCILLATOR" :
       k==2 ? "FLOUR" : k==3 ? "SIFT" : k==5 ? "COULIS" : k==6 ? "CINNAMON" : k==7 ? "PALMIER" : "RACK INPUT");
-    id>=6 ? charlotte_row_links(id,k,q);
+    k==6 ? (
+      ui_table_select(-q-5,487,58,192);
+      candy_button(703,58,153,table_zoom==id ? "Controls" : "Expand table",table_zoom==id) ?
+        table_zoom=table_zoom==id ? 0 : id;
+    );
+    k!=6 || table_zoom!=id ? (
+      table_zoom=0;
+      id>=6 ? charlotte_row_links(id,k,q);
+    );
     k==1 ? (
       base=id==1 ? 1 : id==2 ? 7 : -q-1;
       charlotte_wave(base,494,57,146);
@@ -900,18 +909,14 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
         a=y; j+=1;
       );
     ) : k==6 ? (
-      ui_knob(-q-1,408,160,"Position","%.1f %%",0,100,0.1,25,0);
-      ui_knob(-q-2,532,160,"Tune","%.0f st",-24,24,1,0,0);
-      ui_knob(-q-3,656,160,"Level","%.0f %%",0,100,1,50,0);
-      ui_knob(-q-4,780,160,"Pan","%.0f",-100,100,1,0,0);
       b=pf_stack_links(lane,id);
       a=max(0,min(1,q[1]*0.01+pf_stack_amount(b,fx_src+1)));
-      ui_dim(); ui_text(676,72,"SINE    /    REED    /    HOLLOW    /    GLASS",1,1);
-      ui_line(344,273,844,273); ui_color();
-      j=0; loop(251,
-        y=273-16*pf_table_read(table_base,j/250,a);
-        j ? ui_line(342+2*j,first,344+2*j,y);
-        first=y; j+=1;
+      table_zoom==id ? ui_table_view(table_base,q[5],a,350,92,500,193) : (
+        ui_knob(-q-1,408,160,"Position","%.1f %%",0,100,0.1,25,0);
+        ui_knob(-q-2,532,160,"Tune","%.0f st",-24,24,1,0,0);
+        ui_knob(-q-3,656,160,"Level","%.0f %%",0,100,1,50,0);
+        ui_knob(-q-4,780,160,"Pan","%.0f",-100,100,1,0,0);
+        ui_table_view(table_base,q[5],a,345,251,500,44);
       );
     ) : k==2 ? (
       id==3 ? charlotte_knob(27,410,160,"Level","%.0f %%",0,100,1,20,0,8)
@@ -1199,7 +1204,7 @@ slider_show(slider50,pf_ir_needed);
 ui_begin(1330,830,"CHARLOTTE","ASSORT",0.43,0.93,0.76,0.06,0.38,0.29,40);
 rack_recalled ? (
   audio_edit=paint=ui_arm=env_edit=rate_edit=edit_cell=rack_recalled=0;
-  gen_sel=gen_scroll=0;
+  gen_sel=gen_scroll=table_zoom=0;
   ui_i=5;
   loop(6,
     rates[ui_i]!=0 ? (ui_page=3; ui_selected=16+ui_i;);
@@ -1226,7 +1231,7 @@ pf_stack_count(lane) ? (
 ui_i=0; loop(812,grid[ui_i]!=0 ? ui_links+=1; ui_i+=1;);
 ui_i=41; loop(8,slider(ui_i)!=0 ? ui_custom=1; ui_i+=1;);
 ui_pick ? (
-  memset(lane,0,280); gen_sel=gen_scroll=0; lane_reset=1;
+  memset(lane,0,280); gen_sel=gen_scroll=table_zoom=0; lane_reset=1;
 );
 charlotte_presets();
 ui_pick>1 ? (

@@ -74,6 +74,7 @@ function pf_stack_valid(base) local(i,id,seen,ok,finished,q,t) (
     q=pf_stack_row(base,id); t=q[0];
     seen & (1<<id) ? (
       (id<=5 ? t!=max(1,id-1) : t<1 || t==4 || t><? printf("%d",kinds); ?> || t!=floor(t)) ? ok=0;
+      t==6 && (q[5]<0 || q[5]>5 || q[5]!=floor(q[5])) ? ok=0;
     ) : t ? ok=0;
     id+=1;
   );
@@ -149,7 +150,7 @@ local(q,id,b,k,y,pan,step,g,damp,mode,fresh) (
       pan=id<=2 ? controls[5+id] : q[4];
       k==6 ? (
         fresh ? b[1]=q[1] : b[1]+=slew*(q[1]-b[1]);
-        y=pf_table_tick(b,bank,hzstep*step,b[1]);
+        y=pf_table_tick(b,pf_table_bank(bank,q[5]),hzstep*step,b[1]);
       ) : y=pf_stack(b,q[1],hzstep*step,q[5],q[6]);
       y*=id<=2 ? controls[3+id] : q[3];
       left+=y*pf_pan_gain(-pan); right+=y*pf_pan_gain(pan);

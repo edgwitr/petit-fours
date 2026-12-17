@@ -1,0 +1,49 @@
+// The foreground is the same interpolated cycle the oscillator reads.
+// Back to front, with the live slice drawn last so it stays visible.
+@init
+function ui_table_select(id,x,y,w) local(k,m) (
+  k=ui_dial_value(id);
+  strcpy(#table_label,pf_table_name(k));
+  ui_button(x,y,w,26,#table_label,0) ? (
+    gfx_x=x*ui_s; gfx_y=(y+26)*ui_s;
+    strcpy(#table_menu,""); m=0;
+    loop(6,
+      m ? strcat(#table_menu,"|");
+      k==m ? strcat(#table_menu,"!");
+      strcat(#table_menu,pf_table_name(m)); m+=1;
+    );
+    m=gfx_showmenu(#table_menu);
+    m ? ui_dial_write(id,m-1,1);
+    ui_click=0;
+  );
+  ui_dim(); ui_line(x+w-17,y+11,x+w-13,y+15); ui_line(x+w-13,y+15,x+w-9,y+11);
+  ui_dial_value(id);
+);
+function ui_table_view(base,k,pos,x,y,w,h) local(j,p,i,dx,dy,a,b,last,t,v,live,amp,rows) (
+  base=pf_table_bank(base,k);
+  rows=h<65 ? 8 : 24; amp=h*(k==5 ? 0.105 : 0.18);
+  j=rows;
+  loop(rows+2,
+    live=j<0; p=live ? pos : j/rows;
+    dx=x+w*(k==5 ? 0.09 : 0.19)*p;
+    dy=y+amp+(1-p)*(h-2*amp);
+    a=w*(k==5 ? 0.91 : 0.81)/128;
+    live ? ui_orange() : ui_color();
+    gfx_a=live ? 1 : 0.24+0.46*(1-p);
+    i=0; loop(129,
+      v=live ? pf_table_read(base,i/128,p) : base[129*floor(p*24+0.5)+i];
+      b=dy-amp*v;
+      !live && k==5 ? (
+        gfx_a=0.13+0.85*max(0,min(1,0.27+v));
+      );
+      i ? (
+        t=dx+a*i;
+        ui_line(t-a,last,t,b);
+        (live || (k==5 && v>0.24)) && h>65 ? ui_line(t-a,last+1,t,b+1);
+      );
+      last=b; i+=1;
+    );
+    j-=1;
+  );
+  gfx_a=1;
+);

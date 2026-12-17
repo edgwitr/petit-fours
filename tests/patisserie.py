@@ -146,5 +146,7 @@ assert target.read_text()==song
 if '--check-keys' in sys.argv:
     for saved in sys.argv[sys.argv.index('--check-keys')+1:]:
         raw=Path(saved).read_text().split('<JS_SER')[1].split('>')[0]
-        assert list(struct.unpack('<350f',base64.b64decode(raw)))==keys
+        data=base64.b64decode(raw)
+        expected=keys if len(data)==350*4 else keys+[5]+[0]*11
+        assert list(struct.unpack(f'<{len(expected)}f',data))==expected
     print('Praline Keys macro assignments and object data verified')

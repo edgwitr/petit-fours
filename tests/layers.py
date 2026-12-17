@@ -6,18 +6,21 @@ import re
 import sys
 
 root = Path(__file__).resolve().parents[1]
-def fx(kind, preset):
+def fx(kind, preset, table=0):
     code = native_source.source(root/'Effects'/f'{kind}.jsfx')
     bank = dict(re.findall(r'ui_entry\("([^"]+)"\);(.*?)ui_end_entry',code))
     controls = re.findall(r'^slider\d+:([^<]+)<([^,]+),([^,]+),',code,re.M)
     for name,body in bank.items():
         values = re.findall(r'ui_param\((.*?)\)',body)+['0']
+        if kind=='cinnamon': values+=['0']
         if kind=='milk': values+=['50']
         assert len(values)==len(controls)
         for v,(default,lo,hi) in zip(values,controls):
             assert float(lo)<=float(v)<=float(hi)
             if name=='Init': assert v==default
-        if name==preset: patch=' '.join(values+['-']*(64-len(values)))
+        if name==preset:
+            if kind=='cinnamon': values[8]=str(table)
+            patch=' '.join(values+['-']*(64-len(values)))
     return f'''      BYPASS 0 0 0
       <JS "petit-fours/{kind}.jsfx" ""
         {patch}
@@ -94,3 +97,13 @@ for source,name in enumerate(('flour','cinnamon'),1):
     assert f'pf_layer_sample({source},' in code and 'loop(voices' not in code
 assert 'bank=pf_reserve(pf_table_cells())' in code
 print('Layer sources and reset values OK')
+
+# The cake is the oscillator itself. Sweep the whole shape with MIDI CC1.
+cake=glass.replace('Cinnamon / Wheel','Petit Fours / Candles')
+cake=cake.replace(fx('cinnamon','Opal'),fx('cinnamon','Opal',5).replace('9 0 370','0 0 370'))
+drums=(root/'Examples/Marbling.RPP').read_text().split('  <TRACK\n')[-1]
+cake=scores.arrange('Candles',cake.removesuffix('>\n')+'  <TRACK\n'+drums)
+cake_demo=root/'Examples/Candles.RPP'
+if '--demo' in sys.argv: cake_demo.write_text(cake)
+assert cake_demo.read_text()==cake
+print('Candles bank and wheel sweep OK')

@@ -315,8 +315,12 @@ Stop または最長 4 秒（上限 768000 サンプル）で録音が終わる�
 ## Cinnamon で波形を動かす
 
 [Cinnamon](Examples/Cinnamon.RPP) を再生すると、2 つの和音を伸ばしながら MIDI CC1 が波形を往復させる。
-Position は Sine → Reed → Hollow → Glass を連続的に補間する。モジュレーションホイールを上げると
+Classic の Position は Sine → Reed → Hollow → Glass を連続的に補間する。モジュレーションホイールを上げると
 Position の設定値から 100% に向かう。全域を試すには Position を 0% にして弾く。
+
+[Candles.RPP](Examples/Candles.RPP) では **TABLE → Petit Fours** を選んである。25 枚の波形を斜め上から見ると、二段のケーキと 3 本のろうそくになる。再生するとオレンジの線が CC1 に合わせて動く。線はその位置の波形を示し、高音域では発音時に倍音を減らす。
+
+TABLE から Classic、Mille Crepe、Caramel、Rock Candy、Raspberry、Petit Fours を選べる。単体版で FACTORY を選ぶと Classic に戻る。Charlotte では Cinnamon の行ごとに選び、**Expand table** で拡大し、**Controls** でノブに戻る。Patisserie では各 Cinnamon の PARAMETERS 右上で選ぶ。
 
 ## Milk で Cinnamon の音色を動かす
 
@@ -405,7 +409,7 @@ Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は S
 
 **+ Add → Palmier** は上の行の音をボイスごとに折り返す。Drive で倍音を増やし、Round で角を丸め、Tone で高域を抑える。Mix で原音を混ぜる。和音全体をまとめて加工する場合は Assort FX に Palmier を置く。
 
-**+ Add → Cinnamon** でウェーブテーブルを追加する。Position で Sine → Reed → Hollow → Glass を連続的に移動する。Position を 25% にして **+ Mod → Macro 5** を選び、深さを +75% にすると、Macro 5 を回すにつれて波形が Glass まで変わる。Tune と Level にも別々のマクロを割り当てられる。Pan は手動で調整する。
+**+ Add → Cinnamon** でウェーブテーブルを追加する。Classic の Position で Sine → Reed → Hollow → Glass を連続的に移動する。Position を 25% にして **+ Mod → Macro 5** を選び、深さを +75% にすると、Macro 5 を回すにつれて波形が Glass まで変わる。Tune と Level にも別々のマクロを割り当てられる。Pan は手動で調整する。
 
 1 レーンに最大 16 個。音源はそこまでの信号に加算され、フィルターは上の音だけを加工する。
 末尾の音量 ADSR と Output はレーン全体で共有する。6 行目以降は Next / Previous で移動する。
