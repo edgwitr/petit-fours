@@ -17,7 +17,7 @@ function pastry_transport(playing) local(start) (
 );
 // Snapshot on the block boundary. Never dereference GUI routing in @sample.
 // State is indexed by (voice, stable ID), independent of sorting and display.
-function pastry_plan() local(i,j,r,s,c,k,dirty,reset,row) (
+function pastry_plan(playing) local(i,j,r,s,c,k,dirty,reset,row) (
   dirty=rebuild || snapshot[1]!=model[1];
   snapshot[1]=model[1];
   j=pastry_fixed(); loop(pastry_header()-pastry_fixed(),
@@ -38,37 +38,7 @@ function pastry_plan() local(i,j,r,s,c,k,dirty,reset,row) (
     );
     memcpy(s,r,pastry_record_width()); k=s[0];
     k ? pastry_apply(model,i,s);
-    pastry_tonal(k) ? (
-      c[0]=(s[7]==0 || s[7]==3) ? 0 : s[7]==1 ? pf_lfo_step(s[8]) : pf_lfo_sync(tempo,s[9]);
-      c[1]=pf_semitones(s[6]);
-      reset ? c[2]=c[1];
-      c[3]=s[7]==3 ? s[1]!=0 : c[0]==0 || c[0]*srate>=20;
-      k==8 ? (
-        reset ? c[7]=s[5]*0.01;
-        pastry_tables(snapshot)[i-1]=pf_table_bank(table_base,pastry_tables(model)[i-1]);
-      );
-    ) : k==14 ? (
-      c[0]=pf_scale_mask(s[5]);
-    ) : k==13 ? (
-      c[2]=pastry_input(snapshot,i,3);
-      reset ? (c[4]=s[4]*0.01; c[5]=s[5]*0.01;);
-    ) : k==7 ? (
-      c[0]=pf_lowpass(min(0.45*srate,s[6]));
-      reset ? c[1]=c[0];
-    ) : k==15 || pastry_has_pattern(k) ? (
-      k==15 ? c[2]=s[7]*0.01 :
-        memcpy(pastry_pattern(snapshot,i),pastry_pattern(model,i),pastry_pattern_width());
-      c[0]=pf_lfo_sync(tempo,s[6]);
-      play_state&1 ? c[1]=pf_lfo_tick(0,beat_position/s[6]) :
-        running && !solo[6] ? c[1]=0;
-    ) : k==10 ? (
-      reset ? (c[0]=s[6]*0.01; c[1]=s[7]*0.01;);
-    ) : k==9 ? (
-      reset ? (c[0]=s[6]; c[1]=pf_sift_d(s[7]); c[4]=s[4]*0.01; c[5]=s[8];);
-    ) : k==2 ? (
-      c[0]=pf_env_attack(s[5]); c[1]=pf_env_decay(s[6]);
-      c[2]=s[7]*0.01; c[3]=pf_env_release(s[8]);
-    );
+    <? emit_coefficients(block_pass); ?>
     i+=1;
   );
   dirty ? (

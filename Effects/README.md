@@ -314,7 +314,13 @@ Meringue の K 特性と 4 倍補間は [ITU-R BS.1770-5](https://www.itu.int/re
 
 [部品定義](recipe-pastry.jsfx-inc) の node に保存 ID、名前、役割、声ごとの状態セル数、追加可否を書く。inlet と outlet の端子番号は 1 から始まり、信号種別は Audio 1、CV 2、Gate 4 のビット和で表す。dial と choice の番号は保存レコード内の位置。node に続く adapter で発音処理と描画関数を指定する。たとえば Sugar と Cinnamon はどちらも `adapter(engine_oscillator,"osc")` を使い、Wafer、Icing と Whisk は同じ engine_cycle で異なる画面を持てる。
 
-[実行と描画の対応](recipe-pastry-map.jsfx-inc) は読み込み時に展開する。[ボイス](patisserie-voice.jsfx-inc) の handles が実行対象を決め、描画時には [各部品の画面](patisserie-views.jsfx-inc) の関数を呼ぶ。新しい処理を追加するときは [ブロックごとの準備](patisserie-plan.jsfx-inc)、平滑化、ゲートの扱いも確認する。固定端子は engine_fixed を使う。
+[実行と描画の対応](recipe-pastry-map.jsfx-inc) は読み込み時に展開する。[ボイス](patisserie-voice.jsfx-inc) の handles が実行対象を決め、描画時には [各部品の画面](patisserie-views.jsfx-inc) の関数を呼ぶ。固定端子は engine_fixed を使う。
+
+[部品の登録](recipe-pastry.jsfx-inc) で adapter の後に係数処理を宣言する。各段階の中では宣言順に実行する。係数 c[0]〜c[7] は部品ごとに使え、c[8] は表示用、c[9] は編集世代用に予約している。
+
+- `prepare` は [ブロックごとの準備](patisserie-plan.jsfx-inc) でマクロ適用後の行 s を読む。Sift はここで共振量を減衰係数に換算する。
+- `smooth(4,"s[4]*0.01",fade_from_zero)` はリセット時にゼロから音量を上げる。Cutoff などは `start_at_target` で目標値から始める。以降はどちらも毎サンプル、同じ式で求めた目標値に追従する。
+- `per_sample` は平滑化後の値を使う処理などに使う。サンプル処理は編集用 model を参照せず、全ボイスの前に一度だけ走る。共有クロックは無音時も進む。
 
 共通 FX ラックでは `hidden_in(フィールド番号,モード番号)` で特定のモードだけ使わない項目を登録できる。編集画面では隠れ、マクロ一覧には inactive と表示される。モードの切り替えで割り当ては消えない。
 

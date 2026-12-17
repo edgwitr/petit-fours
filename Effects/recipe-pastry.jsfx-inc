@@ -17,6 +17,7 @@ inlet(1,"Audio",1,0);
 
 node(1,"Sugar","OSC",1,1);
 adapter(engine_oscillator,"osc");
+oscillator_coefficients();
 inlet(1,"Pitch",2,0);
 inlet(2,"Contour",2,0);
 outlet(1,"Out",3);
@@ -39,6 +40,8 @@ dial(11,"Contour","%.2f st",0,-24,24,0.01,0);
 
 node(2,"Yeast","ADSR",3,1);
 adapter(engine_envelope,"env");
+prepare("c[0]=pf_env_attack(s[5]); c[1]=pf_env_decay(s[6]);");
+prepare("c[2]=s[7]*0.01; c[3]=pf_env_release(s[8]);");
 inlet(1,"Gate",6,midi_source);
 outlet(1,"Out",2);
 dial(5,"Attack","%.0f ms",4,1,2000,1,1);
@@ -48,6 +51,7 @@ dial(8,"Release","%.0f ms",85,1,4000,1,1);
 
 node(3,"Salt","VCA",0,1);
 adapter(engine_vca,"salt");
+smooth(4,"s[4]*0.01",fade_from_zero);
 inlet(1,"Audio",1,0);
 inlet(2,"Control",6,midi_source);
 outlet(1,"Out",1);
@@ -55,6 +59,9 @@ dial(4,"Level","%.0f %%",100,0,100,1,0);
 
 node(7,"Flour","Noise",2,1);
 adapter(engine_noise,"flour");
+prepare("c[0]=pf_lowpass(min(0.45*srate,s[6]));");
+smooth(1,"c[0]",start_at_target);
+smooth(4,"s[4]*0.01",fade_from_zero);
 outlet(1,"Out",3);
 voice_dial(4,flour_level);
 choice(5,2);
@@ -65,6 +72,9 @@ voice_dial(6,flour_tone);
 
 node(8,"Cinnamon","Wavetable",1,1);
 adapter(engine_oscillator,"osc");
+oscillator_coefficients();
+smooth(7,"s[5]*0.01",start_at_target);
+prepare("pastry_tables(snapshot)[i-1]=pf_table_bank(table_base,pastry_tables(model)[i-1]);");
 inlet(1,"Pitch",2,0);
 inlet(2,"Position",2,0);
 outlet(1,"Out",3);
@@ -83,6 +93,12 @@ dial(11,"Scan","%+.0f %%",50,-100,100,1,0);
 
 node(9,"Sift","Filter",2,1);
 adapter(engine_filter,"sift");
+smooth(0,"s[6]",start_at_target);
+prepare("c[3]=pf_sift_d(s[7]);");
+smooth(1,"c[3]",start_at_target);
+smooth(4,"s[4]*0.01",start_at_target);
+smooth(5,"s[8]",start_at_target);
+per_sample("!s[2] ? c[2]=pf_sift_g(c[0]);");
 inlet(1,"Audio",1,0);
 inlet(2,"Cutoff",2,0);
 outlet(1,"Out",1);
@@ -97,6 +113,8 @@ dial(8,"Depth","%+.2f oct",2,-4,4,0.01,0);
 
 node(10,"Ratio","Math",0,1);
 adapter(engine_math,"ratio");
+smooth(0,"s[6]*0.01",start_at_target);
+smooth(1,"s[7]*0.01",start_at_target);
 inlet(1,"Input A",2,0);
 inlet(2,"Input B",2,0);
 outlet(1,"Out",2);
@@ -112,6 +130,7 @@ dial(7,"Amount B","%+.1f %%",100,-100,100,0.1,0);
 
 node(11,"Wafer","Step",2,1);
 adapter(engine_cycle,"pattern");
+pattern_coefficients();
 outlet(1,"Out",2);
 choice(5,1);
 item("Note");
@@ -120,6 +139,7 @@ dial(6,"Cycle","%.2f beats",2,0.25,16,0.25,0);
 
 node(12,"Icing","Draw LFO",2,1);
 adapter(engine_cycle,"pattern");
+pattern_coefficients();
 outlet(1,"Out",2);
 choice(5,0);
 item("Note");
@@ -128,6 +148,9 @@ dial(6,"Cycle","%.2f beats",2,0.25,16,0.25,0);
 
 node(13,"Fold","Crossfade",0,1);
 adapter(engine_fade,"fold");
+prepare("c[2]=pastry_input(snapshot,i,3);");
+smooth(4,"s[4]*0.01",start_at_target);
+smooth(5,"s[5]*0.01",start_at_target);
 inlet(1,"Audio A",1,0);
 inlet(2,"Audio B",1,0);
 inlet(3,"Blend",2,0);
@@ -137,6 +160,7 @@ dial(5,"Depth","%+.1f %%",50,-100,100,0.1,0);
 
 node(14,"Pearl","Quantizer",3,1);
 adapter(engine_scale,"pearl");
+prepare("c[0]=pf_scale_mask(s[5]);");
 inlet(1,"CV",2,0);
 outlet(1,"Out",2);
 choice(5,0);
@@ -162,6 +186,8 @@ dial(8,"Span","%.0f st",12,1,48,1,0);
 
 node(15,"Whisk","Clock",2,1);
 adapter(engine_cycle,"clock");
+prepare("c[2]=s[7]*0.01;");
+cycle_coefficients("pf_clock_gate(c[1],c[2])");
 outlet(1,"Out",6);
 choice(5,1);
 item("Note");

@@ -14,8 +14,55 @@ engine_compare=10;
 engine_hold=11;
 midi_source=pastry_slots+2;
 // Replay the same declarations for each lookup. No table survives into audio memory.
+// Emit only populated branches. s is the post-macro snapshot in both passes.
+// c[8] is metering and c[9] is the edit generation, never smoothing targets.
+block_pass=18; sample_pass=19;
+start_at_target=1; fade_from_zero=0;
+function finish_coefficients() (
+  branch_open ? (printf(") :\n"); branch_open=0;);
+);
+function begin_coefficients() (
+  !branch_open ? (printf("k==%d ? (\n",kind); branch_open=1;);
+);
+function prepare(code) (
+  stage==block_pass ? (begin_coefficients(); printf("%s\n",code););
+);
+function per_sample(code) (
+  stage==sample_pass ? (begin_coefficients(); printf("%s\n",code););
+);
+function smooth(slot,expr,initial) (
+  stage==block_pass && initial ? (
+    begin_coefficients(); printf("reset ? c[%d]=%s;\n",slot,expr);
+  );
+  stage==sample_pass ? (
+    begin_coefficients(); printf("c[%d]+=slew*((%s)-c[%d]);\n",slot,expr,slot);
+  );
+);
+function oscillator_coefficients() (
+  prepare("c[0]=(s[7]==0 || s[7]==3) ? 0 : s[7]==1 ? pf_lfo_step(s[8]) : pf_lfo_sync(tempo,s[9]);");
+  prepare("c[1]=pf_semitones(s[6]);");
+  prepare("c[3]=s[7]==3 ? s[1]!=0 : c[0]==0 || c[0]*srate>=20;");
+  smooth(2,"c[1]",start_at_target);
+  smooth(4,"s[4]*0.01",fade_from_zero);
+  smooth(5,"s[10]",fade_from_zero);
+  smooth(6,"s[11]",fade_from_zero);
+);
+function cycle_coefficients(wave) (
+  prepare("c[0]=pf_lfo_sync(tempo,s[6]);");
+  prepare("playing ? c[1]=pf_lfo_tick(0,beat_position/s[6]) : running && !solo[6] ? c[1]=0;");
+  // Sample the shared phase before advancing, including between notes.
+  stage==sample_pass ? (
+    begin_coefficients();
+    printf("s[5] ? (c[8]=c[1]; c[7]=%s;);\n",wave);
+    printf("c[1]=pf_lfo_tick(c[1],c[0]);\n");
+  );
+);
+function pattern_coefficients() (
+  prepare("memcpy(pastry_pattern(snapshot,i),pastry_pattern(model,i),pastry_pattern_width());");
+  cycle_coefficients("pf_pattern(pastry_pattern(snapshot,i),c[1])");
+);
 function node(id,name,role,cells,addable) (
-  kind=id;
+  finish_coefficients(); kind=id;
   stage==0 ? width=max(width,cells);
   stage==1 && addable ? (printf("j==%d ? %d :\n",menu,id); menu+=1;);
   stage==2 && addable ? printf("k==%d ? 1 :\n",id);
@@ -63,6 +110,9 @@ function item(label) (
   stage==0 ? lengths[kind*12+cell]=index;
 );
 function emit_nodes(pass) (stage=pass; include("recipe-pastry.jsfx-inc"););
+function emit_coefficients(pass) (
+  emit_nodes(pass); finish_coefficients(); printf("0;");
+);
 ins=4096; outs=4352; lengths=4608; width=max_in=max_out=menu=0;
 emit_nodes(0);
 function sizes(addr) local(i) (

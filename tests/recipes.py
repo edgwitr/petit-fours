@@ -60,6 +60,7 @@ constants = re.findall(r'^engine_(\w+)=(\d+);',mapping,re.M)
 assert {key for key,_ in constants}==set(engines)|{'fixed'}
 assert len({int(value) for _,value in constants})==len(constants)
 used_engines,used_panels = set(),set()
+oscillator = mapping.split('function oscillator_coefficients() (',1)[1].split('\n);',1)[0]
 kinds = set()
 for block in nodes:
     header, body = block.split(');', 1)
@@ -80,6 +81,16 @@ for block in nodes:
             assert int(number)==i and 0<int(mask)<=7, (name,port)
     fields = re.findall(r'^(?:dial|choice)\((\d+),',body,re.M)
     assert len(set(fields))==len(fields) and all(4<=int(n)<12 for n in fields)
+    # Check shared and local declarations together. Cells 8 and 9 are reserved.
+    profile = body.replace('oscillator_coefficients();',oscillator)
+    smoothing = re.findall(r'^[ ]*smooth\((\d+),"([^"]+)",(start_at_target|fade_from_zero)\);',profile,re.M)
+    slots = [int(slot) for slot,_,_ in smoothing]
+    assert len(set(slots))==len(slots)==profile.count('smooth(') and all(i<8 for i in slots), name
+    for _,expr,_ in smoothing:
+        assert set(re.findall(r'\bs\[(\d+)\]',expr)) <= set(fields), (name,expr)
+    for line in profile.splitlines():
+        if line.lstrip().startswith(('smooth(','per_sample(')):
+            assert 'model' not in line, (name,line)
     for line in body.splitlines():
         if line.startswith('dial('):
             v,lo,hi,step,curve = map(float,line[:-2].rsplit(',',5)[1:])

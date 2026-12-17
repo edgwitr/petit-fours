@@ -96,32 +96,15 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,mixed,cv
   !alive ? p[0]=0;
   v*p[4];
 );
-function pastry_tick() local(y,p,row,i,j,r,c) (
+function pastry_tick() local(y,p,row,i,j,s,c,k) (
   !auto_mode ? pf_midi_sample(slew);
   gain+=slew*(target-gain);
   j=0; loop(count,
     i=order[j]; j+=1;
     meters[i]*=meter_decay;
     i!=pastry_bowl() ? (
-      c=coeff+10*i; r=pastry_row(snapshot,i);
-      c[4]+=slew*(r[4]*0.01-c[4]);
-      r[0]==13 ? c[5]+=slew*(r[5]*0.01-c[5]) :
-      r[0]==15 || pastry_has_pattern(r[0]) ? (
-        // Shared phase advances once per sample even between notes.
-        r[5] ? (c[8]=c[1]; c[7]=r[0]==15 ? pf_clock_gate(c[1],c[2]) : pf_pattern(pastry_pattern(snapshot,i),c[1]););
-        c[1]=pf_lfo_tick(c[1],c[0]);
-      ) : r[0]==10 ? (
-        c[0]+=slew*(r[6]*0.01-c[0]); c[1]+=slew*(r[7]*0.01-c[1]);
-      ) : r[0]==9 ? (
-        c[0]+=slew*(r[6]-c[0]); c[1]+=slew*(pf_sift_d(r[7])-c[1]);
-        c[5]+=slew*(r[8]-c[5]);
-        !r[2] ? c[2]=pf_sift_g(c[0]);
-      ) : r[0]==7 ? c[1]+=slew*(c[0]-c[1]) :
-      pastry_tonal(r[0]) ? (
-        r[0]==8 ? c[7]+=slew*(r[5]*0.01-c[7]);
-        c[2]+=slew*(c[1]-c[2]);
-        c[5]+=slew*(r[10]-c[5]); c[6]+=slew*(r[11]-c[6]);
-      );
+      c=coeff+10*i; s=pastry_row(snapshot,i); k=s[0];
+      <? emit_coefficients(sample_pass); ?>
     );
   );
   active_now=y=p=0; row=states;

@@ -93,7 +93,7 @@ pastry_file(pf_midi_end());
 @block
 pf_midi_block();
 pastry_transport(play_state&1);
-pastry_plan();
+pastry_plan(play_state&1);
 audition && !auto_mode ? (
   preview[0]=1; preview[3]+=1;
   remaining=floor(0.45*srate);

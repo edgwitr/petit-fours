@@ -88,6 +88,28 @@ qa_frame==1 ? (
     pastry_empty(model); qa_idx+=1;
   );
   check(snapshot[0]==5347,"guard"); snapshot[0]=0;
+  // Run between notes. Block targets follow the macro snapshot, not live edits.
+  pastry_add(8); pastry_add(9); pastry_add(10); pastry_add(15);
+  qa_osc=pastry_row(model,1); qa_filter=pastry_row(model,2);
+  qa_ratio=pastry_row(model,3); qa_osc[5]=25; qa_filter[6]=1200;
+  qa_ratio[6]=-50; qa_ratio[7]=80;
+  pastry_plan(0);
+  check(coeff[12]==1 && !coeff[14] && coeff[17]==0.25,"oscInit");
+  check(coeff[20]==1200 && coeff[21]==pf_sift_d(qa_filter[7]) &&
+    coeff[24]==qa_filter[4]*0.01 && coeff[25]==qa_filter[8],"siftInit");
+  check(coeff[30]==-0.5 && coeff[31]==0.8 && coeff[42]==0.5,"ratioInit");
+  qa_osc[6]=12; qa_filter[6]=2400; qa_filter[7]=60; qa_ratio[6]=50;
+  qa_pair=pastry_link(model,1,5); qa_pair[0]=1; qa_pair[1]=50; slider4=100;
+  pastry_plan(0); qa_ratio[6]=-100;
+  check(coeff[12]==1 && coeff[17]==0.25 && coeff[20]==1200 && coeff[30]==-0.5,"keepState");
+  qa_phase=coeff[41]; render(1);
+  check(abs(coeff[12]-1-slew)<0.000001 && abs(coeff[14]-0.75*slew)<0.000001 &&
+    abs(coeff[17]-0.25-0.5*slew)<0.000001,"macroSlew");
+  check(abs(coeff[20]-1200-1200*slew)<0.000001 && coeff[22]==pf_sift_g(coeff[20]) &&
+    abs(coeff[21]-pf_sift_d(15)-(pf_sift_d(60)-pf_sift_d(15))*slew)<0.000001,"siftSlew");
+  check(abs(coeff[30]+0.5-slew)<0.000001 && coeff[31]==0.8,"snapshotSlew");
+  check(coeff[41]==pf_lfo_tick(qa_phase,coeff[40]) && coeff[48]==qa_phase,"idleClock");
+  slider4=0; pastry_empty(model); rebuild=1; pastry_plan(0);
 '''
 common=src
 src+='''
