@@ -36,5 +36,7 @@ spl0=spl0;
 
 @gfx 520 334
 strcpy(#ui_hint,"Drag to draw    Right click: center");
+ui_edit_begin();
 ui_begin(520,334,"ICING","DRAW LFO",0.96,0.70,0.53,0.56,0.23,0.09,2);
 pattern_panel(1,phase,value);
+ui_edit_end();

@@ -6,14 +6,14 @@ function ui_pattern_length(q,x,y,w) local(pick) (
     ui_button(x,y,w,24,#mod_len,0) ? (
       gfx_x=x*ui_s; gfx_y=(y+24)*ui_s;
       pick=gfx_showmenu("1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16");
-      pick ? (q[3]=pick; sliderchange(-1););
+      pick && pick!=q[3] ? (q[3]=pick; ui_changed(););
       ui_click=0;
     );
   ) : (ui_dim(); ui_text(x+w/2,y+12,"64 points",3,1););
 );
 function ui_pattern_clear(q,x,y,w) (
   ui_button(x,y,w,24,"Clear",0) ? (
-    memset(q+4,0,64); ui_click=0; sliderchange(-1);
+    memset(q+4,0,64); ui_click=0; ui_changed();
   );
 );
 function ui_pattern_editor(q,phase,left,top,width,height)
@@ -35,9 +35,9 @@ local(n,j,x,y,mid,amp,hot,v,w,k,dir) (
         );
       );
       q[4+j]=v; paint_v=v; paint_last=j;
-    ) : (paint=0; sliderchange(-1););
+    ) : (paint=0; ui_changed(););
   );
-  hot && ui_reset ? (q[4+j]=0; sliderchange(-1););
+  hot && ui_reset && q[4+j] ? (q[4+j]=0; ui_changed(););
   ui_dim(); ui_line(left,mid,left+width,mid);
   j=0; loop(n,
     x=left+w*j; y=mid-amp*q[4+j]; ui_color();

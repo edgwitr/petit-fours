@@ -24,6 +24,8 @@ for key in ('x','y','cap'):
     src=src.replace('mouse_'+key,'qa_'+key)
 # Keep all test voice state on the drawing thread. No host MIDI or output.
 src=src.replace('play_state','qa_play')
+# Count explicit host notifications independently of REAPER's own coalescing.
+src=src.replace('sliderchange(-1)', '(qa_undo+=1;)')
 src,tail=src.split('@block')
 block,tail=tail.split('@sample')
 panel=tail.split('@gfx 974 668')[1]
@@ -323,12 +325,12 @@ steps=[
     (804,515,1,'check(!running && pastry_valid(model) && patch_ok,"triggers");'),
     (100,220,1,'check(selected==4 && d[2]==3,"finalHold");'),
     (490,25,1,'check(!pastry_count(model) && !slider3 && patch_ok,"init");',1),
-    (490,25,1,'check(pastry_valid(model) && patch_ok && selected==4 && pastry_input(model,4,3)==3 && pastry_check_links(model)==2,"swirl");',3),
-    (804,515,1,'check(render(4096)>0.001,"swirlAudio");'),
+    (490,25,1,'check(qa_undo==1,"oneFactory"); check(pastry_valid(model) && patch_ok && selected==4 && pastry_input(model,4,3)==3 && pastry_check_links(model)==2,"swirl");',3),
+    (804,515,1,'check(!qa_undo,"noAuditionUndo"); check(render(4096)>0.001,"swirlAudio");'),
     (490,25,1,'check(pastry_valid(model) && patch_ok && selected==1 && pastry_check_links(model)==4,"keys");',2),
     (804,515,1,'check(render(4096)>0.001 && a[5]==25 && pastry_row(snapshot,1)[5]>47 && pastry_row(snapshot,3)[6]>600,"keysAudio");'),
     (682,515,1,'check(macro_arm==8,"arm");'),
-    (315,388,1,'qa_link=pastry_link(model,1,5); check(!macro_arm && qa_link[0]==8 && qa_link[1]==64,"assign"); slider11=100;'),
+    (315,388,1,'qa_link=pastry_link(model,1,5); check(qa_undo==1,"oneLink"); check(!macro_arm && qa_link[0]==8 && qa_link[1]==64,"assign"); slider11=100;'),
     (0,0,0,'check(pastry_row(snapshot,1)[5]==89 && a[5]==25,"macroMax"); qa_link[1]=-60;'),
     (0,0,0,'check(!pastry_row(snapshot,1)[5] && a[5]==25,"negativeClamp");'),
     (108,450,1,'check(model[3]==1 && qa_link[0]==8,"macroMove");'),
@@ -365,11 +367,17 @@ qa_cap=qa_pick=0; qa_scale=min(gfx_w/974,gfx_h/668);
         (0,0,0,'check(pastry_valid(model) && patch_ok,"end");'),
     ]
 checks=[]
+if not wide:
+    # One uninterrupted gesture, including a no-op press and two movements.
+    frame=6+len(steps)*3
+    for offset,(y,cap) in enumerate([(388,1),(388,0),(388,0),(388,1),(360,1),(340,1),(340,0),(340,0)]):
+        src+=f'qa_frame=={frame+offset} ? (qa_x=315*qa_scale; qa_y={y}*qa_scale; qa_cap={cap}; ui_candidate=0;);\n'
+        checks.append(f'qa_frame=={frame+offset} ? check(qa_undo=={int(offset==6)},"drag{offset}");')
 for i,(x,y,cap,test,*pick) in enumerate(steps):
     frame=6+i*3
     src+=f'qa_frame=={frame} ? (qa_x={x}*qa_scale; qa_y={y}*qa_scale; qa_cap={cap}; qa_pick={pick[0] if pick else 0};);\n'
     if test: checks.append(f'qa_frame=={frame} ? ({test});')
-src+=panel+'\n'+block+'\n'+'\n'.join(checks)+'''
+src+='qa_undo=0;\n'+panel+'\n'+block+'\n'+'\n'.join(checks)+'''
 ui_ink(); sprintf(#result,"QA %d/%d   Fail%s",qa_pass,qa_total,#fail);
 ui_text(362,26,#result,3,1);
 '''

@@ -118,7 +118,7 @@ function pf_poly_lfo(i,y) local(j,x,shape) (
 function pf_poly_cell(idx,x,y) local(cell,hot,v) (
   cell=grid+idx; hot=ui_hit(x,y,49,24);
   hot && (ui_reset || (ui_click && ui_double(100+idx,0))) ? (
-    cell[0]=0; sliderchange(-1);
+    cell[0] ? (cell[0]=0; ui_changed(););
   ) : hot && ui_click ? (
     editing=idx+1; origin=mouse_y; initial=cell[0];
   );
@@ -126,7 +126,7 @@ function pf_poly_cell(idx,x,y) local(cell,hot,v) (
     ui_down ? (
       abs(mouse_y-origin)>1 ? ui_candidate=0;
       cell[0]=min(100,max(-100,initial+floor(0.5+(origin-mouse_y)/ui_s*((mouse_cap&8) ? 0.1 : 1))));
-    ) : (editing=0; sliderchange(-1););
+    ) : (editing=0; cell[0]!=initial ? ui_changed(););
   );
   v=cell[0];
   hot ? ui_pair(0.86,0.84,0.77,0.31,0.27,0.29) : ui_pair(0.96,0.92,0.86,0.22,0.18,0.19);

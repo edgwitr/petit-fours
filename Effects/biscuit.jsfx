@@ -134,6 +134,7 @@ kit.biscuit_render(pitch,smooth);
 spl0=gain*kit.left; spl1=gain*kit.right;
 
 @gfx 782 464
+ui_edit_begin();
 ui_begin(782,464,"BISCUIT","DRUM MACHINE",1,0.61,0.34,0.61,0.22,0.07,14);
 ui_bank();
 <? initial(13); ?>
@@ -158,7 +159,7 @@ ui_box(646,97,108,36); ui_ink(); ui_text(700,115,"Load ...",3,1);
 ui_hot && ui_click ? (
   gfx_x=646*ui_s; gfx_y=133*ui_s; ui_click=0;
   pick_pattern=gfx_showmenu("Four Floor|Pocket|Clear");
-  pick_pattern ? (biscuit_pattern(256,pick_pattern); ui_write(15,1,1); sliderchange(-1););
+  pick_pattern ? (biscuit_pattern(256,pick_pattern); ui_patch_value(15,1); ui_changed(););
 );
 ui_panel(14,192,754,157);
 ui_i=0;
@@ -196,7 +197,7 @@ ui_choice(17+selected,0,0,374,354,76,"Kit");
 ui_choice(17+selected,1,0,451,354,76,"Crisp");
 ui_choice(17+selected,2,0,528,354,76,"Deep");
 ui_button(615,355,138,28,"All follow kit",0) ? (
-  ui_i=0; loop(10,ui_write(17+ui_i,0,1); ui_i+=1;);
+  ui_i=0; loop(10,ui_patch_value(17+ui_i,0); ui_i+=1;);
 );
 ui_dim(); ui_text(101,370,"Hit / accent / off     Right: clear",3,0);
 ui_i=0;
@@ -205,8 +206,8 @@ loop(16,
   cell=256+selected*16+ui_i;
   ui_hit(ui_x0,386,42,34) && (ui_click || ui_reset) ? (
     cell[0]=ui_reset || cell[0]>95 ? 0 : cell[0] ? 116 : 76;
-    !slider15 ? ui_write(15,1,1);
-    sliderchange(-1);
+    !slider15 ? ui_patch_value(15,1);
+    ui_changed();
   );
   cell[0]>95 ? ui_color() : cell[0] ? ui_blue() :
     ui_i%4==0 ? ui_pair(0.86,0.78,0.7,0.38,0.3,0.28) : ui_pair(0.94,0.88,0.81,0.25,0.2,0.2);
@@ -216,3 +217,4 @@ loop(16,
   last_step==ui_i ? (ui_color(); ui_box(ui_x0,423,42,3););
   ui_i+=1;
 );
+ui_edit_end();

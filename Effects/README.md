@@ -119,6 +119,12 @@ Bloom の保存形式はバージョン 7 と 12 行 × 27 列。追加の 11 �
 `python3 tests/bloom_gui.py` が出力する一時 RPP で GUI 24/24 を確認し、
 タブを閉じてから `python3 tests/bloom_gui.py --clean` で一時 FX を削除する。
 
+## GUI 編集と Undo
+
+複数の値をまとめて編集する画面では、@gfx の ui_begin より前に ui_edit_begin()、最後に ui_edit_end() を 1 回ずつ呼ぶ。内部状態の変更は ui_changed() で知らせる。同じ描画中の通知を最後にまとめるため、プリセットから複数の部品を追加しても履歴は 1 件になる。ドラッグは値を随時更新し、通知だけをボタンを離すまで待つ。選択、ページ移動、試聴には通知しない。
+
+プリセットに含める公開スライダーはこの区間内で ui_patch_value(id,value) を使う。公開ノブの直接操作にはオートメーション用の ui_write を使う。履歴の保持と復元は REAPER と各 JSFX の @serialize が担当する。
+
 ## Mint の変調と保存形式
 
 mint-bank は preset の後に読み込む。スライダー 1〜39 は音色、40〜43 は演奏用マクロ、44 はテーマ。

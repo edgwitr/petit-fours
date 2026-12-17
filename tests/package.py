@@ -34,6 +34,11 @@ assert set(menu) == set(re.findall(r'register\(\{"(\w+)","[^"]+","\w+","."\},"fx
 for name in modules:
     source = native_source.source(fx / name)
     label = Path(name).stem.capitalize()
+    if label in {"Patisserie", "Charlotte", "Assort", "Biscuit", "Mint", "Bloom", "Icing", "Wafer"}:
+        gfx = source.split("@gfx")[-1]
+        assert gfx.count("ui_edit_begin();") == gfx.count("ui_edit_end();") == 1, name
+        assert gfx.index("ui_edit_begin();") < gfx.index("ui_begin(") < gfx.index("ui_edit_end();"), name
+        assert "sliderchange(-1)" not in gfx, name
     assert source.splitlines()[0] == 'desc:Petit Fours - '+label, name
     assert re.search(r'ui_begin\(\d+,\d+,"'+label.upper()+'"', source), name
     if "import dynamics-panel.jsfx-inc" in source:

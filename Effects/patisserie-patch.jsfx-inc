@@ -157,7 +157,7 @@ function pastry_try(dst,p,src,apply) local(ok) (
     pastry_wire(candidate,dst,p,src);
     ok=trial.pastry_compile(candidate);
   ) : ok=0;
-  ok && apply ? (pastry_wire(model,dst,p,src); sliderchange(-1););
+  ok && apply ? (pastry_wire(model,dst,p,src); ui_changed(););
   ok;
 );
 function pastry_count(base) (pf_order_count(base+2,pastry_capacity()););
@@ -173,7 +173,7 @@ function pastry_add(k) local(i,r,n) (
       r[0]=k;
       edits[i]+=1;
       model[2+n]=i;
-      sliderchange(-1); i;
+      ui_changed(); i;
     ) : 0;
   ) : 0;
 );
@@ -193,9 +193,9 @@ function pastry_remove(pos) local(i,p,id) (
       i+=1;
     );
     edits[id]+=1;
-    sliderchange(-1);
+    ui_changed();
   );
 );
 function pastry_move(pos,delta) (
-  pf_order_move(model+2,pastry_capacity(),pos,delta) ? sliderchange(-1);
+  pf_order_move(model+2,pastry_capacity(),pos,delta) ? ui_changed();
 );

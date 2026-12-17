@@ -499,7 +499,7 @@ function outputs(id) local(i,p,k,r,n,linked,src,mask,show,out) (
 );
 function option(r,cell,value,x,y,w) local(ptr,label) (
   ptr=r+cell; label=pastry_choice(r[0],cell,value);
-  ui_button(x,y,w-2,30,label,ptr[0]==value) ? (ptr[0]=value; sliderchange(-1););
+  ui_button(x,y,w-2,30,label,ptr[0]==value) && ptr[0]!=value ? (ptr[0]=value; ui_changed(););
 );
 function fold_view(id,r) local(x) (
   x=voice_active ? (coeff+10*id)[8] : shown[4]*0.01;
@@ -714,8 +714,8 @@ function pastry_bind(id,cell,source,depth) local(v) (
 function pastry_factory(pick) local(i,a,b,c,d,r) (
   pastry_empty(model);
   mix_page=page=adding=paint=manual_run=audition=macro_arm=focus_id=ui_active=0;
-  ui_write(3,0,1);
-  i=4; loop(8,ui_write(i,0,1); i+=1;);
+  ui_patch_value(3,0);
+  i=4; loop(8,ui_patch_value(i,0); i+=1;);
   pick==2 ? (
     // Praline Keys: a single envelope controls both brightness and loudness.
     a=pastry_add(8); b=pastry_add(2); c=pastry_add(9); d=pastry_add(3);
@@ -725,7 +725,7 @@ function pastry_factory(pick) local(i,a,b,c,d,r) (
     pastry_wire(model,d,1,c); pastry_wire(model,d,2,b); pastry_wire(model,pastry_bowl(),d,d);
     pastry_bind(a,5,1,64); pastry_bind(c,6,1,24);
     pastry_bind(b,6,2,20); pastry_bind(b,8,2,24);
-    ui_write(4,35,1); ui_write(5,20,1);
+    ui_patch_value(4,35); ui_patch_value(5,20);
   ) : pick==3 ? (
     // Marble Swirl: complementary oscillators share a moving crossfade.
     a=pastry_add(1); b=pastry_add(8); c=pastry_add(12); d=pastry_add(13);
@@ -735,10 +735,10 @@ function pastry_factory(pick) local(i,a,b,c,d,r) (
     pastry_wire(model,d,1,a); pastry_wire(model,d,2,b); pastry_wire(model,d,3,c);
     pastry_wire(model,pastry_bowl(),d,d);
     pastry_bind(d,4,1,80); pastry_bind(d,5,2,24);
-    ui_write(4,50,1); ui_write(5,65,1);
+    ui_patch_value(4,50); ui_patch_value(5,65);
   );
   selected=pick==2 ? a : pick==3 ? d : pastry_bowl();
-  rebuild=1; sliderchange(-1);
+  rebuild=1; ui_changed();
 );
 function macro_panel() local(i,x,v,k) (
   ui_panel(16,545,942,96);
@@ -773,6 +773,7 @@ strcpy(#ui_hint,!patch_ok ? "Invalid patch. Check connections." :
   !model[2] ? "Add Sugar, connect it to Bowl, then tap Test A3." :
   !model[1] ? "Select Plate and choose an audio input." :
   "Select a source in I/O or use Route to... for multiple destinations.");
+ui_edit_begin();
 ui_begin(974,668,"PATISSERIE","MODULAR SYNTH",1,0.61,0.68,0.65,0.16,0.27,2);
 ui_panel(16,58,222,430); ui_panel(250,58,418,430); ui_panel(680,58,278,430);
 ui_choice(3,0,0,620,11,80,"MIDI"); ui_choice(3,1,0,700,11,80,"Auto");
@@ -818,3 +819,4 @@ slider3 ? (
 ) : ui_button(752,499,112,30,"Test A3",remaining>0) ? audition=1;
 meter(879,512,68,1+pf_db(peak)/60);
 macro_panel();
+ui_edit_end();
