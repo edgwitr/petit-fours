@@ -134,6 +134,8 @@ steps=[
     (50,450,1,'check(selected==7 && !page && model[7]==7 && model[8]==6 && e[1]==6 && a[1]==6,"crossPage");'),
     (108,450,1,'check(selected==7 && page && model[7]==6 && model[8]==7 && pastry_valid(model),"crossBack");'),
     (108,450,1,'check(selected==7 && page && model[8]==7 && !model[9],"lastRow");'),
+    (180,313,1,'check(page==1 && selected==7,"endStop");'),
+    (65,313,1,'check(!page && selected==1,"firstPage");'),
     (65,313,1,'check(!page && selected==1,"backPage");'),
     (180,313,1,'check(page && selected==7,"nextPage");'),
     (175,450,1,'check(!pastry_kind(model,7) && selected==13,"drop");'),

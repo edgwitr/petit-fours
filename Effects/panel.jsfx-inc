@@ -27,6 +27,24 @@ function ui_button(x,y,w,h,label,on) local(hot) (
   ui_text(x+w/2,y+h/2,label,3,1);
   hot && ui_click;
 );
+// Zero-based pages, independent of storage capacity. Call with rows > 0.
+function ui_page_for(index,rows) (floor(max(0,index)/rows););
+function ui_pager(x,y,w,n,rows,current) local(last,p,b) (
+  last=ui_page_for(n-1,rows);
+  p=max(0,min(last,current));
+  last ? (
+    b=floor(w/4);
+    p>0 ? (
+      ui_button(x,y,b,24,"<",0) ? p-=1;
+    ) : (ui_dim(); ui_text(x+b/2,y+12,"<",3,1););
+    p<last ? (
+      ui_button(x+w-b,y,b,24,">",0) ? p+=1;
+    ) : (ui_dim(); ui_text(x+w-b/2,y+12,">",3,1););
+    sprintf(#ui_pages,"%d / %d",p+1,last+1);
+    ui_ink(); ui_text(x+w/2,y+12,#ui_pages,3,1);
+  );
+  p;
+);
 function ui_write(id,value,finish) local(mask) (
   mask = 2^(id-1);
   slider(id) = value;

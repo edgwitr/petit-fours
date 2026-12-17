@@ -205,7 +205,12 @@ click(238,72,'lane[5]==8 && lane[75]==2',menu=2)
 click(545,233,'lane[198]==5',menu=6)
 click(625,70,'lane[75]==1')
 click(722,70,'lane[75]==2 && lane[198]==5')
-click(289,234,'!lane[5] && !lane[198]')
+click(48,277,'!gen_sel')
+click(263,277,'gen_sel==5')
+click(263,277,'gen_sel==5')
+click(211,104,'gen_sel==4 && lane[4]==8 && lane[198]==5')
+click(248,234,'gen_sel==5 && lane[5]==8 && lane[198]==5')
+click(289,104,'!lane[5] && !lane[198] && gen_sel==4')
 click(289,234,'!lane[4]')
 click(238,72,'lane[4]==8 && lane[72]==7 && lane[73]==12 && lane[74]==20 && lane[75]==45 && lane[76]==12000',menu=7)
 click(408,233,'lane[196]==2',menu=3)
@@ -244,6 +249,15 @@ click(1010,62,'fx_pair==2')
 click(934,62,'!fx_pair && selected==1')
 click(550,70,'lane[77]==5',menu=6)
 click(770,70,'table_zoom==8')
+
+# Four pages at capacity, with just one generator on the last page.
+for i in range(5,16):
+    click(238,72,f'gen_sel=={i}',menu=1)
+for i in (10,5,0,0):
+    click(48,277,f'gen_sel=={i}')
+for i in (5,10,15,15):
+    click(263,277,f'gen_sel=={i}')
+click(289,104,'gen_sel==14 && pf_stack_count(lane)==15')
 
 src = (fx/'charlotte.jsfx').read_text().replace('desc:Petit Fours - Charlotte','desc:Charlotte GUI check')
 src = src.replace('import assort-panel.jsfx-inc','').replace('@init',(fx/'assort-panel.jsfx-inc').read_text()+'\n',1)

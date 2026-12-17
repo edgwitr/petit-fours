@@ -369,15 +369,16 @@ function meter(x,y,w,v) (
   ui_dim(); ui_box(x,y,w,4); v>=1 ? ui_warning() : ui_color();
   ui_box(x,y,w*max(0,min(1,v)),4);
 );
+function object_rows() (6;);
 function object_add(k) local(id) (
   id=pastry_add(k);
-  id ? (selected=id; page=floor((pastry_count(model)-1)/6););
+  id ? (selected=id; page=ui_page_for(pastry_count(model)-1,object_rows()););
   adding=ui_click=0;
 );
-function object_list() local(n,i,id,pos,j,h) (
+function object_list() local(n,i,id,pos,j,h,rows,p) (
+  rows=object_rows();
   n=pastry_count(model);
   selected<1 || !pastry_kind(model,selected) ? selected=n ? model[2] : 13;
-  page=n>6 ? page : 0;
   ui_caption(30,83,"OBJECTS");
   n<12 ? (
     ui_button(142,68,82,30,adding ? "Cancel" : "+ Add",adding) ? adding=!adding;
@@ -392,25 +393,24 @@ function object_list() local(n,i,id,pos,j,h) (
       j+=1;
     );
   ) : (
-    i=0; loop(n,
+    page=min(page,ui_page_for(n-1,rows));
+    p=ui_pager(30,303,194,n,rows,page);
+    i=p*rows;
+    p!=page ? selected=model[2+i];
+    page=p;
+    j=0; loop(min(rows,n-i),
       id=model[2+i];
-      floor(i/6)==page ? (
-        ui_button(30,109+32*(i%6),194,29,object_label(id,#item),selected==id) ? selected=id;
-      );
+      ui_button(30,109+32*j,194,29,object_label(id,#item),selected==id) ? selected=id;
       selected==id ? pos=i;
-      i+=1;
-    );
-    n>6 ? (
-      ui_button(30,303,95,24,"1 - 6",!page) ? (page=0; selected=model[2]; pos=0;);
-      ui_button(129,303,95,24,"7 - 12",page) ? (page=1; selected=model[8]; pos=6;);
+      i+=1; j+=1;
     );
     ui_button(30,334,194,32,"Bowl / Mixer",selected==13) ? selected=13;
     ui_button(30,371,194,32,"Plate / Output",selected==15) ? selected=15;
     ui_button(30,408,194,23,"MIDI / Keyboard",selected==14) ? selected=14;
   );
   pos>=0 && !adding ? (
-    ui_button(30,433,46,34,"Up",0) ? (pastry_move(pos,-1); page=floor(max(0,pos-1)/6););
-    ui_button(80,433,56,34,"Down",0) ? (pastry_move(pos,1); page=floor(min(n-1,pos+1)/6););
+    ui_button(30,433,46,34,"Up",0) ? (pastry_move(pos,-1); page=ui_page_for(pos-1,rows););
+    ui_button(80,433,56,34,"Down",0) ? (pastry_move(pos,1); page=ui_page_for(min(n-1,pos+1),rows););
     ui_button(140,433,84,34,"Remove",0) ? (pastry_remove(pos); selected=13; ui_click=0;);
   );
 );

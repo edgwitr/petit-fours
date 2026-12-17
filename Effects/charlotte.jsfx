@@ -804,7 +804,7 @@ function charlotte_add(kind) local(id,q,k,n) (
     ) : id==3 ? ui_write(27,q[1],1) : id==4 ? (
       ui_write(13,q[1],1); ui_write(14,q[2],1); ui_write(15,q[3],1);
     );
-    gen_sel=n; gen_scroll=max(0,n-4); sliderchange(-1);
+    gen_sel=n; sliderchange(-1);
   );
 );
 function charlotte_link_button(v,x) (
@@ -822,7 +822,8 @@ function charlotte_row_links(id,k,q) local(links) (
   <? stack_targets(1); ?>
 );
 function charlotte_lane()
-local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
+local(n,i,j,id,q,k,y,m,act,first,base,a,b,found,rows,p,start) (
+  rows=5;
   n=pf_stack_count(lane);
   ui_panel(12,50,300,250);
   sprintf(#gen_count,"GENERATORS   %d",n); ui_caption(24,72,#gen_count);
@@ -833,14 +834,16 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
     m ? charlotte_add(m);
     n=pf_stack_count(lane);
   );
-  gen_sel=max(0,min(n-1,gen_sel)); gen_scroll=max(0,min(n-5,gen_scroll));
+  gen_sel=max(0,min(n-1,gen_sel)); p=ui_page_for(gen_sel,rows);
+  start=rows*ui_pager(23,265,278,n,rows,p);
+  start!=p*rows ? gen_sel=start;
   !n ? (
     ui_dim(); ui_text(162,149,"Start with a sound source",1,1);
     candy_button(72,169,180,"+ Saw oscillator",0) ? charlotte_add(1);
   );
   j=0; act=0;
-  loop(min(5,n),
-    i=j+gen_scroll; y=92+j*33;
+  loop(min(rows,n-start),
+    i=j+start; y=92+j*33;
     id=lane[i]; q=pf_stack_row(lane,id); k=q[0];
     sprintf(#gen_name,"%02d    %s",i+1,id==1 ? "Osc A" : id==2 ? "Osc B" :
       pf_stack_name(k));
@@ -853,13 +856,9 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found) (
   act && pf_stack_edit(lane,first,act==2 ? 0 : act) ? (
     n=pf_stack_count(lane);
     gen_sel=max(0,min(n-1,first+(act==2 ? 0 : act)));
-    gen_scroll=max(0,min(gen_sel,max(gen_scroll,gen_sel-4)));
     sliderchange(-1);
   );
-  n>5 ? (
-    candy_button(23,265,129,"Previous",0) ? gen_scroll=max(0,gen_scroll-5);
-    candy_button(157,265,144,"Next",0) ? gen_scroll=min(n-5,gen_scroll+5);
-  ) : n ? (ui_dim(); ui_text(162,278,"Top to bottom   /   Envelope Out",3,1););
+  n && n<=rows ? (ui_dim(); ui_text(162,278,"Top to bottom   /   Envelope Out",3,1););
   ui_panel(318,50,570,250);
   n ? (
     id=lane[gen_sel]; q=pf_stack_row(lane,id); k=q[0];
@@ -1180,7 +1179,7 @@ slider_show(slider50,pf_ir_needed);
 ui_begin(1330,830,"CHARLOTTE","ASSORT",0.43,0.93,0.76,0.06,0.38,0.29,40);
 rack_recalled ? (
   audio_edit=paint=ui_arm=env_edit=rate_edit=edit_cell=rack_recalled=0;
-  gen_sel=gen_scroll=table_zoom=0;
+  gen_sel=table_zoom=0;
   ui_i=5;
   loop(6,
     rates[ui_i]!=0 ? (ui_page=3; ui_selected=16+ui_i;);
@@ -1207,7 +1206,7 @@ pf_stack_count(lane) ? (
 ui_i=0; loop(812,grid[ui_i]!=0 ? ui_links+=1; ui_i+=1;);
 ui_i=41; loop(8,slider(ui_i)!=0 ? ui_custom=1; ui_i+=1;);
 ui_pick ? (
-  memset(lane,0,280); gen_sel=gen_scroll=table_zoom=0; lane_reset=1;
+  memset(lane,0,280); gen_sel=table_zoom=0; lane_reset=1;
 );
 charlotte_presets();
 ui_pick>1 ? (
