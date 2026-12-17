@@ -483,7 +483,9 @@ Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は S
 
 行を移動しても変調先は変わらない。Sift はどちらも削除すると変調が外れ、置き直すと空の状態で始まる。Undo なら接続ごと戻る。最初の Sift のノブ値と REAPER のオートメーションは専用枠に残る。ほかの名前付きの行は再追加すると変調の割り当ても復帰する。
 
-[Charlotte Prism](Examples/CharlottePrism.RPP) を再生し、**MACROS → Macro 1** を上げると、02 のローパスと 03 のハイパスが逆方向に開く。02 の Cutoff で **Edit** を押すと Macro 1（+62%）と Mod ADSR（+15%）を個別に調整できる。03 の Cutoff は Macro 1（−55%）だけを受ける。
+[Charlotte Prism](Examples/CharlottePrism.RPP) は 120 BPM、24 小節のエレクトロファンク。Charlotte の主旋律に Popcorn の付点 8 分ディレイをかけ、Sprout のベースとコード、Biscuit のビートを重ねた。13 小節目の **Half time** から 17 小節目の **Full band** に戻るところで、4 本目をミュートするとタムのフィルが作る勢いを聴き比べられる。
+
+1 本目の Charlotte で **MACROS → Macro 1** を上げると、02 のローパスと 03 のハイパスが逆方向に開く。02 の Cutoff で **Edit** を押すと Macro 1（+62%）と Mod ADSR（+15%）を個別に調整できる。03 の Cutoff は Macro 1（−55%）だけを受ける。
 
 保存形式は v10。v7〜9 の接続は各項目の 1 本目に読み込む。v7 と v8 の行はすべてグループ A に入る。
 

@@ -409,12 +409,54 @@ def prism_demo():
     params=song.split('charlotte.jsfx" ""\n        ')[1].splitlines()[0]
     v=params.split()
     v[3]=v[6]='0'
-    v[12:16]=['760','24','0','-14']
+    v[12:15]=['760','24','0']
     v[27:30]=['3','0','15']
     v[40]='50'
-    return song.replace(params,' '.join(v))
+    v[4:6]=['2','8']
+    v[15:24]=['-8','4','290','58','135','6','270','12','160']
+    def effect(name,params):
+        return f'''      BYPASS 0 0 0
+      <JS "petit-fours/{name}.jsfx" ""
+        {params}
+      >
+      WAK 0 0
+'''
+    def backing(name,level,pan,chain):
+        return f'''  <TRACK
+    NAME "{name}"
+    VOLPAN {level} {pan} -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 0
+      LASTSEL 0
+      DOCKED 0
+{chain}    >
+    <ITEM
+      POSITION 0
+      LENGTH 48
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+      >
+    >
+  >
+'''
+    sections=['Pickup','Prism','Lift','Half time','Full band','Last call']
+    markers=''.join(f'  MARKER {i+1} {8*i} "{name}" 0 0 1 B 0 0\n'
+                    for i,name in enumerate(sections))
+    song=song.replace('TEMPO 100 4 4\n','TEMPO 120 4 4\n  ZOOM 21 0 0\n'+markers)
+    song=song.replace('LENGTH 9.6','LENGTH 48').replace(params,' '.join(v))
+    song=song.replace('      WAK 0 0\n','      WAK 0 0\n'+effect('popcorn','3 28 3900 100 19 0'))
+    bass=effect('sprout','2 2 19 600 13 1.8 3 175 66 68 -6 0 4 0 0')
+    keys=effect('sprout','1 11 0 940 13 1.4 8 180 26 165 -16 1 4 28 0')
+    room=effect('mousse','19 1.9 4500 24 0')
+    drums=effect('biscuit','95 82 60 48 48 77 71 59 46 47 0 0 -8 0 0 0 1 1 2')
+    return (song.removesuffix('>\n')+backing('Sprout / Bass',0.82,0,bass)
+            +backing('Sprout / Chops',0.65,-0.13,keys+room)
+            +backing('Biscuit / Backbeat',0.8,0,drums)+'>\n')
 
-check_demo(root/'Examples/CharlottePrism.RPP',prism_demo())
+prism=root/'Examples/CharlottePrism.RPP'
+check_demo(prism,prism_demo())
 print('31 patches and thirteen Charlotte demos verified')
 
 
@@ -461,7 +503,7 @@ def current_state(v):
         assert v[0]==9
     return [10]+v[1:2267]+[0]*1344+v[2267:]
 
-for path in (ribbon,duo,sorbet,glaze):
+for path in (ribbon,duo,sorbet,prism,glaze):
     state,=read_states(path.read_text())
     migrated=current_state(state)
     assert len(migrated)==3611 and current_state(migrated)==migrated
@@ -496,10 +538,10 @@ if '--check-shared' in sys.argv:
 if '--check-rack' in sys.argv:
     saved = Path(sys.argv[sys.argv.index('--check-rack')+1])
     original = root/'Examples'/saved.name
-    assert original in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen,ribbon,duo,sorbet,glaze) and not saved.samefile(original)
+    assert original in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen,ribbon,duo,sorbet,glaze,prism) and not saved.samefile(original)
     expected = [current_state(v) for v in read_states(original.read_text())]
     actual=list(read_states(saved.read_text()))
-    if original in (ribbon,duo,sorbet,glaze):
+    if original in (ribbon,duo,sorbet,glaze,prism):
         # REAPER adds Biscuit's initial pattern to the MIDI drum track.
         assert len(actual)==2 and len(actual.pop())==160
     assert expected and actual==expected

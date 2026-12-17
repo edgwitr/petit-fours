@@ -22,6 +22,8 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 - [ ] 同じ 2 経路を同一の打鍵強度で聴き比べる。Yeast の Gate を外した状態と Wafer に差し替えた状態で、保存・再読込と Undo 後の入力表示と音を確認する。
 ## Charlotte ｜ 2 台の Sift
 
+- [x] 4 トラック版 Prism を REAPER 7.35 で全 48 秒再生。6 個のマーカーと各トラックの出力を確認。初期設定でマスターのピークは左 −5.4 dB、右 −6.0 dB。
+
 - [x] 2026-12-18 REAPER 7.35、48 kHz。模擬入力 426/426。マクロから各 Sift への移動、順序交換、削除・再追加を検査。[Prism](Examples/CharlottePrism.RPP) の再生出力を確認。
 - [x] [検証用コピー](tests/charlotte_sift_undo.py) の削除・Undo・Redo を保存して照合。最初の Sift の Macro 1 と MATRIX が Undo で戻り、2 台目は −55% を維持。
 - [ ] 既存曲のコピーで専用枠の Cutoff オートメーションを再生し、移動と削除・再追加の前後を聴き比べる。
