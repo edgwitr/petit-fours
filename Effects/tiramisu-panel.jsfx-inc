@@ -5,42 +5,63 @@ function tir_insert(field,cut) local(i) (
   i=tir_add(model,selected,field,cut);
   i ? (tir_select(i); ui_changed();) : notice=model[1]==32 ? 5 : field ? 6 : 1;
 );
-function tir_list() local(i,y,z,j_row) (
-  ui_panel(14,52,216,630);
-  ui_button(26,65,91,28,"Zones",!sources_tab) ? sources_tab=0;
-  ui_button(123,65,95,28,"Sources",sources_tab) ? sources_tab=1;
-  sources_tab ? (
-    i=1; y=110;
-    loop(8,
-      z=tir_refs(model,i);
-      sprintf(#tr,"%02d   %s   /   %d refs",i,i==1 ? "Cup" : !z ? "Free" :
-        tir_mode(i)[0]==2 ? "Missing" : tir_mode(i)[0] ? "Linked" : "Embedded",z);
-      ui_button(26,y,192,29,#tr,tir_row(model,selected)[0]==i) && z ? (
-        j_row=selected;
-        j_row=j_row%model[1]+1; while(tir_row(model,j_row)[0]!=i)(j_row=j_row%model[1]+1;); tir_select(j_row);
-      );
-      z && i>1 ? (
-        tir_basename(#tr,900+i); ui_dim(); gfx_setfont(3);
-        gfx_x=29*ui_s; gfx_y=(y+35)*ui_s; gfx_drawstr(#tr,0,216*ui_s,(y+57)*ui_s);
-      );
-      i+=1; y+=63;
-    );
-    ui_dim(); ui_text(122,641,"Click to cycle linked zones",3,1);
+function tir_assign(id) local(z) (
+  z=tir_row(model,selected);
+  id!=z[0] && tir_tape(id)[0]>1 && tir_mode(id)[0]!=2 ? (
+    relink=0; z[0]=id; z[6]=z[7]=0; ui_changed();
+  );
+);
+function tir_source_row(id,y) local(n,z,missing,j) (
+  n=tir_refs(model,id); z=tir_row(model,selected); missing=tir_mode(id)[0]==2;
+  !tir_tape(id)[0] ? (
+    sprintf(#tr,"%02d    Free",id); ui_dim(); ui_text(594,y+14,#tr,3,0);
   ) : (
-    sprintf(#tr,"ZONES     %d / 32",model[1]); ui_caption(28,117,#tr);
-    page=ui_pager(104,634,114,model[1],10,page);
+    !missing && ui_button(580,y,38,28,"Play",0) ? preview=-1-id;
+    missing ? (ui_warning(); ui_text(599,y+14,"Lost",3,1););
+    tir_builtin(id) ? strcpy(#tr,tir_title(id)) : (
+      tir_basename(#tr,900+id); !strlen(#tr) ? sprintf(#tr,"Tape %d",id);
+    );
+    ui_button(622,y,108,28,"",z[0]==id) ? tir_assign(id);
+    gfx_setfont(3); gfx_x=628*ui_s; gfx_y=y*ui_s;
+    gfx_drawstr(#tr,5,724*ui_s,(y+28)*ui_s);
+    sprintf(#tr,"%d",n);
+    ui_button(734,y,38,28,#tr,0) && n ? (
+      j=selected%model[1]+1;
+      loop(model[1],tir_row(model,j)[0]!=id ? j=j%model[1]+1;);
+      tir_select(j);
+    );
+    !tir_builtin(id) ? (
+      ui_dim(); ui_text(622,y+37,!n ? "Not saved" : missing ? "Missing" : tir_mode(id)[0] ? "Linked" : "Embedded",3,0);
+    );
+  );
+);
+function tir_list() local(i,y,z) (
+  ui_panel(568,52,216,630);
+  ui_button(580,65,91,28,"Zones",!sources_tab) ? sources_tab=0;
+  ui_button(677,65,95,28,"Sources",sources_tab) ? sources_tab=1;
+  sources_tab ? (
+    ui_caption(580,116,"FACTORY"); ui_dim(); ui_text(753,116,"Refs",3,1);
+    tir_source_row(1,134); i=9; y=169;
+    loop(tir_count()-8,tir_source_row(i,y); i+=1; y+=35;);
+    ui_caption(580,291,"PROJECT");
+    i=2; y=310; loop(7,tir_source_row(i,y); i+=1; y+=48;);
+    sprintf(#tr,"Name assigns to zone %02d",tir_meta(model,selected)[0]);
+    ui_dim(); ui_text(676,662,#tr,3,1);
+  ) : (
+    sprintf(#tr,"ZONES     %d / 32",model[1]); ui_caption(582,117,#tr);
+    page=ui_pager(658,634,114,model[1],10,page);
     i=1+page*10; y=140;
     loop(min(10,model[1]-i+1),
       z=tir_row(model,i);
-      sprintf(#tr,"%02d   %s %d      %d-%d   /   %d-%d",tir_meta(model,i)[0],z[0]==1?"Cup":"Tape",z[0],z[1],z[2],z[3],z[4]);
-      ui_button(30,y,188,38,#tr,i==selected) ? tir_select(i);
-      lit[tir_meta(model,i)[0]-1] && clock_sample-lit[tir_meta(model,i)[0]-1]<0.12*srate ? (ui_blue(); ui_box(21,y,5,38););
+      sprintf(#tr,"%02d   %s    %d-%d  /  %d-%d",tir_meta(model,i)[0],z[0]==1?"Cup":z[0]==10?"Glass":tir_builtin(z[0])?tir_title(z[0]):sprintf(#tape,"T%d",z[0]),z[1],z[2],z[3],z[4]);
+      ui_button(584,y,188,38,#tr,i==selected) ? tir_select(i);
+      lit[tir_meta(model,i)[0]-1] && clock_sample-lit[tir_meta(model,i)[0]-1]<0.12*srate ? (ui_blue(); ui_box(575,y,5,38););
       i+=1; y+=48;
     );
   );
 );
 function tir_rect(i) local(z,x,y,w,h,j,a,offset) (
-  z=tir_row(model,i); x=256+4*z[1]; y=98+2*(127-z[4]);
+  z=tir_row(model,i); x=30+4*z[1]; y=98+2*(127-z[4]);
   w=4*(z[2]-z[1]+1); h=2*(z[4]-z[3]+1);
   i==selected ? ui_color() : ui_dim();
   gfx_a=i==selected ? 0.36 : 0.14; ui_box(x,y,w,h);
@@ -57,13 +78,13 @@ function tir_rect(i) local(z,x,y,w,h,j,a,offset) (
   );
 );
 function tir_map_panel() local(i,x,k,v,next,first,black) (
-  ui_panel(240,52,544,404);
-  ui_caption(256,76,"MAP   /   KEY  ×  VELOCITY");
-  sprintf(#tr,"Key   %d       Vel   %d",probe[0],probe[1]); ui_ink(); ui_text(610,76,#tr,1,0);
-  ui_pair(0.96,0.91,0.85,0.11,0.08,0.09); ui_box(256,98,512,254);
+  ui_panel(14,52,544,404);
+  ui_caption(30,76,"MAP   /   KEY  ×  VELOCITY");
+  sprintf(#tr,"Key   %d       Vel   %d",probe[0],probe[1]); ui_ink(); ui_text(384,76,#tr,1,0);
+  ui_pair(0.96,0.91,0.85,0.11,0.08,0.09); ui_box(30,98,512,254);
   i=1; loop(model[1],i!=selected ? tir_rect(i); i+=1;); tir_rect(selected);
   i=0; loop(128,
-    x=256+i*4; k=i%12; black=k==1 || k==3 || k==6 || k==8 || k==10;
+    x=30+i*4; k=i%12; black=k==1 || k==3 || k==6 || k==8 || k==10;
     !k ? (
       ui_dim(); gfx_a=0.32; ui_line(x,98,x,352); gfx_a=1;
       sprintf(#tr,"%d",i); ui_text(x+6,404,#tr,3,1);
@@ -72,24 +93,24 @@ function tir_map_panel() local(i,x,k,v,next,first,black) (
     black ? (gfx_set(0.19,0.13,0.11); ui_box(x,358,4,21););
     i+=1;
   );
-  x=258+4*probe[0]; ui_blue(); ui_line(x,98,x,391);
+  x=32+4*probe[0]; ui_blue(); ui_line(x,98,x,391);
   ui_box(x-4,95+2*(127-probe[1]),8,8);
-  k=floor((ui_x-256)/4);
-  ui_click && ui_hit(256,98,512,254) ? (
+  k=floor((ui_x-30)/4);
+  ui_click && ui_hit(30,98,512,254) ? (
     v=127-floor((ui_y-98)/2);
     probe[0]=k; probe[1]=v;
     first=pf_zone_next(tir_rows(model),model[1],0,k,v);
     next=pf_zone_next(tir_rows(model),model[1],selected,k,v);
     first ? tir_select(next ? next : first);
   );
-  ui_click && ui_hit(256,358,512,32) ? (
+  ui_click && ui_hit(30,358,512,32) ? (
     probe[0]=k; probe[1]=127-floor((ui_y-358)*127/32);
     playing=1; preview=k+128*probe[1];
   );
   playing && !ui_down ? (playing=0; preview=-1;);
-  ui_dim(); ui_text(256,433,"Play higher on a key for a harder hit",3,0);
-  ui_button(546,420,120,26,"Stop preview",0) ? (preview=-1; playing=0;);
-  ui_button(672,420,96,26,"Panic",0) ? panic=1;
+  ui_dim(); ui_text(30,433,"Play higher on a key for a harder hit",3,0);
+  ui_button(320,420,120,26,"Stop preview",0) ? (preview=-1; playing=0;);
+  ui_button(446,420,96,26,"Panic",0) ? panic=1;
 );
 function tir_field(a,x,y,name,lo,hi,def,range) local(old,hot,prior) (
   old=a[0]; prior=ui_dirty;
@@ -132,10 +153,7 @@ function tir_zone_panel() local(z,m,i,y,x) (
   ui_button(934,248,116,32,"Split velocity",0) ? tir_insert(3,cuts[1]);
   z=tir_row(model,selected); m=tir_mix(model,selected);
   tir_field(z+5,810,292,"Root",0,127,60,0);
-  ui_button(934,292,116,32,"Next source",0) ? (
-    i=z[0]%8+1; while(i!=1 && !tir_refs(model,i))(i=i%8+1;);
-    i!=z[0] ? (relink=0; z[0]=i; z[6]=z[7]=0; ui_changed(););
-  );
+  ui_button(934,292,116,32,"Sources",sources_tab) ? sources_tab=!sources_tab;
   ui_knob(-m,844,382,"Gain","%.1f dB",-48,6,0.1,0,0);
   ui_knob(-(m+1),930,382,"Pan","%.0f",-100,100,1,0,0);
   ui_knob(-(m+2),1016,382,"Tune","%.0f ct",-100,100,1,0,0);
@@ -164,7 +182,7 @@ function tir_panel() local(choice) (
       choice=gfx_showmenu("Init|After Dinner|Duet");
       choice ? (tir_factory(model,choice); tir_select(1); ui_changed(););
     );
-    tir_list(); tir_map_panel(); tir_zone_panel();
+    tir_map_panel(); tir_list(); tir_zone_panel();
     tir_wave();
     !ui_down && gfx_getdropfile(0,#tir_path) ? (
       notice=tir_stage(#tir_path,selected); gfx_getdropfile(-1);

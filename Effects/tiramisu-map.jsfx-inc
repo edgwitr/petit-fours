@@ -1,4 +1,4 @@
-// Persistent: version, count, 32 zone records, gain/pan/tune, 8 mono tapes.
+// Persistent: version, count, 32 zone records, gain/pan/tune, 7 user tapes.
 // Tape 1 is the deterministic factory sound. Zero frames means a free user slot.
 function tir_rows(m) (m+2;);
 function tir_row(m,i) (pf_pool_row(tir_rows(m),pf_zone_width(),i););
@@ -20,10 +20,25 @@ function tir_free_id(m) local(i,id,used) (
   ); id;
 );
 function tir_limit() (576000;);
-function tir_tape(i) (pf_midi_end()+tir_size()+(i-1)*(tir_limit()+3););
+// Keep user IDs 2..8 and the v2 file layout. Short factory tapes are
+// regenerated, never serialized. Each slot ends with one storage-state cell.
+function tir_builtin(i) (i==1 || i>8;);
+function tir_count() (11;);
+function tir_frames() (57600;);
+function tir_offset(i) (min(i-1,8)*(tir_limit()+3)+max(0,i-9)*(tir_frames()+3););
+function tir_tape(i) (pf_midi_end()+tir_size()+tir_offset(i););
+function tir_title(i) (
+  i==1 ? "Ceramic Cup" : i==9 ? "Walnut" : i==10 ? "Sugar Glass" : "Velvet";
+);
+function tir_headers() local(i,t) (
+  i=1; loop(tir_count(),
+    tir_builtin(i) ? (t=tir_tape(i); t[0]=tir_frames(); t[1]=48000;);
+    i+=1;
+  );
+);
 // The final tape cell holds storage state: embedded, linked, offline.
 // Numbered EEL strings 901..908 contain the basename or the full link.
-function tir_mode(i) (tir_tape(i)+tir_limit()+2;);
+function tir_mode(i) (tir_tape(i+1)-1;);
 function tir_refs(m,id) local(i,n) (
   n=0; i=1; loop(m[1],n+=tir_row(m,i)[0]==id; i+=1;); n;
 );
@@ -90,7 +105,7 @@ function tir_valid_map(m) local(i,z,v,t,ok,a,j) (
       ok &= a[0]>=1 && a[0]<=32 && floor(a[0])==a[0] &&
         pf_link_valid(a+1,8,48) && pf_link_valid(a+3,8,100) && pf_link_valid(a+5,8,100);
       j=1; loop(i-1,ok &= tir_meta(m,j)[0]!=a[0]; j+=1;);
-      ok &= z[0]<=8 && pf_zone_set(z,z[0],z[1],z[2],z[3],z[4],z[5],z[6],z[7]) &&
+      ok &= z[0]<=tir_count() && pf_zone_set(z,z[0],z[1],z[2],z[3],z[4],z[5],z[6],z[7]) &&
         abs(v[0]+21)<=27 && abs(v[1])<=100 && abs(v[2])<=100;
       ok ? (t=tir_tape(z[0]); ok &= z[6]<=t[0]-2 && z[7]<=t[0];);
       i+=1;
@@ -138,7 +153,7 @@ function tir_file() local(m,i,t,n,r,ok,writing,old,state,path) (
     ); i+=1;
   );
   !writing ? (
-    tir_tape(1)[0]=57600;
+    tir_headers();
     !ok || !tir_valid_map(m) ? tir_factory(m,2);
     pending=wave_drag=relink=page=0; rebind=1; selected=1;
     preview=ui_active=ui_cell=0; revision+=1;

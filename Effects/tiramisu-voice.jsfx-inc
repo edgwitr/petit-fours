@@ -1,10 +1,17 @@
-// One resonant cup at C4. Rebuild on load instead of storing factory PCM.
-function tir_cup(t) local(i,x,a) (
-  t[0]=57600; t[1]=48000; i=0;
-  loop(t[0],
+// Four original C4 one-shots. Share time, phase and decay calculations.
+function tir_bake() local(i,x,a,cup,wood,bell,pad,env) (
+  tir_headers();
+  cup=tir_tape(1)+2; wood=tir_tape(9)+2; bell=tir_tape(10)+2; pad=tir_tape(11)+2;
+  i=0; loop(tir_frames(),
     x=i/48000; a=x*261.625565*2*$pi;
-    t[i+2]=0.56*sin(a)*exp(-4*x)+0.24*sin(2.71*a)*exp(-13*x)
+    cup[i]=0.56*sin(a)*exp(-4*x)+0.24*sin(2.71*a)*exp(-13*x)
       +0.15*sin(5.39*a)*exp(-32*x)+0.05*sin(9.87*a)*exp(-100*x);
+    wood[i]=0.74*sin(a+0.46*sin(3*a)*exp(-95*x))*exp(-14*x)
+      +0.20*sin(4.02*a)*exp(-46*x);
+    bell[i]=(1-exp(-360*x))*(0.43*sin(a)+0.19*sin(2.003*a)+0.15*sin(4.17*a)
+      +0.12*sin(6.29*a)*exp(-8*x))*exp(-2.8*x);
+    env=(1-exp(-10*x))*max(0,1-x/1.2)^1.5;
+    pad[i]=env*(0.39*sin(a)+0.28*sin(1.004*a)+0.18*sin(2*a)+0.13*sin(3*a));
     i+=1;
   );
 );
@@ -28,7 +35,7 @@ function tir_note(key,ch,vel,audition) local(i,p,v,z,m,pan,a,g) (
     v=tir_first(p);
     while(i && p[6]<4) (
       z=tir_row(plan,i); m=tir_mix(plan,i);
-      pf_zone_start(v,bank,8,z,key) ? (
+      pf_zone_start(v,bank,tir_count(),z,key) ? (
         a=tir_meta(plan,i);
         pan=min(1,max(-1,(m[1]+tir_mod(a+3))*0.01));
         g=pf_gain(min(6,m[0]+tir_mod(a+1)));
@@ -57,7 +64,7 @@ function tir_event(status,key,vel) local(ch,kind,p,best) (
 function tir_matches(t,n,hz) (n==t[0] && hz==t[1];);
 function tir_stage(path,i) local(id,n,t) (
   id=2; while(id<=8 && tir_refs(model,id))(id+=1;);
-  id>8 ? (id=tir_row(model,i)[0]; id==1 || tir_refs(model,id)>1 ? id=0;);
+  id>8 ? (id=tir_row(model,i)[0]; tir_builtin(id) || tir_refs(model,id)>1 ? id=0;);
   relink ? id=relink; t=tir_tape(id ? id : 1);
   !id ? 2 : (
     n=drop.pf_media_read(file_open(path),scratch,scratch,tir_limit(),0);
@@ -68,23 +75,34 @@ function tir_stage(path,i) local(id,n,t) (
     );
   );
 );
+// Play the untrimmed source at its original rate on the dedicated preview
+// voice. No change to the selected row, probe, MIDI voices or undo history.
+function tir_listen(id) local(p,v) (
+  p=voices*stride; v=tir_first(p);
+  memset(p,0,stride);
+  pf_zone_set(preview_zone,id,0,127,1,127,60,0,0);
+  pf_zone_start(v,bank,tir_count(),preview_zone,60) ? (
+    p[0]=p[6]=1; p[4]=0.8;
+    v[6]=v[7]=v[8]=1; v[9]=0;
+  );
+);
 function tir_block() local(i,t,z,p,n,state) (
   rebind || panic ? (
     memset(0,0,events); memset(lit,0,32); panic=preview=0;
   );
   rebind ? (
-    i=1; loop(8,
+    i=1; loop(tir_count(),
       t=tir_tape(i); state=tir_mode(i);
       state[0] ? (
         n=recall.pf_media_read(file_open(900+i),t+2,scratch,tir_limit(),0);
         state[0]=!recall.truncated && tir_matches(t,n,recall.rate) ? 1 : 2;
       );
-      pf_source_bind(bank,8,i,state[0]==2 ? 0 : t); i+=1;
+      pf_source_bind(bank,tir_count(),i,state[0]==2 ? 0 : t); i+=1;
     ); revision+=1;
     rebind=0;
   );
   pending ? (
-    t=tir_tape(pending); pf_source_bind(bank,8,pending,t);
+    t=tir_tape(pending); pf_source_bind(bank,tir_count(),pending,t);
     t[0]=drop_n; t[1]=drop_rate; memcpy(t+2,scratch,drop_n);
     strcpy(900+pending,#tir_pending);
     tir_mode(pending)[0]=drop_shared ? 1 : 0;
@@ -97,7 +115,7 @@ function tir_block() local(i,t,z,p,n,state) (
     ); applied=revision;);
   preview ? (
     p=voices*stride;
-    preview>0 ? tir_note(preview&127,0,preview>>7,1) : p[0]=4;
+    preview< -1 ? tir_listen(-preview-1) : preview>0 ? tir_note(preview&127,0,preview>>7,1) : p[0]=4;
     preview=0;
   );
 );
@@ -117,7 +135,7 @@ function tir_sample() local(p,v,l,r,b,s,y,a,alive,fade) (
           s=b*v[8]; fade=min(1,(v[0]-v[4])/(0.003*srate*v[5]*s));
           y=pf_zone_tick(v,s)*fade;
           l+=y*v[6]; r+=y*v[7]; alive+=v[0]>0;
-          lit[v[9]-1]=clock_sample;
+          v[9] ? lit[v[9]-1]=clock_sample;
         );
         v+=tir_reader_size();
       );

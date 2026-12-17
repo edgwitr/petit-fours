@@ -38,17 +38,18 @@ out_pin:Right
 <? include("tiramisu-panel.jsfx-inc"); ?>
 pf_midi_init(8,16,0);
 model=pf_reserve(tir_size());
-storage=pf_reserve(8*(tir_limit()+3));
+storage=pf_reserve(tir_offset(tir_count()+1));
 scratch=pf_reserve(tir_limit()*2);
-bank=pf_reserve(8*pf_source_width());
+bank=pf_reserve(tir_count()*pf_source_width());
 plan=pf_reserve(tir_size());
 readers=pf_reserve(9*4*tir_reader_size());
+preview_zone=pf_reserve(pf_zone_width());
 peaks=pf_reserve(1024);
 lit=pf_reserve(32);
 probe=pf_reserve(2);
 cuts=pf_reserve(2); cuts[0]=60; cuts[1]=90;
 probe[0]=60; probe[1]=90;
-tir_cup(tir_tape(1));
+tir_bake();
 model[0]!=2 ? tir_factory(model,2);
 selected=max(1,min(model[1],selected));
 rebind=1; revision+=1;

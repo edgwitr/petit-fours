@@ -4,6 +4,8 @@
 
 ## Tiramisu
 
+- [x] 左にマップと波形、中央に Zones / Sources。REAPER 7.35、48 kHz で模擬入力と発音 43/43、内蔵 Sugar Glass と埋め込み・外部参照の混在復元 7/7。試聴は割り当てと編集履歴に影響しない。
+
 検証は `python3 -B tests/tiramisu_gui.py` が出力する RPP を新しいタブで開く。QA を表示して保存し、閉じてから再度開く。確認後にタブを閉じて `python3 -B tests/tiramisu_gui.py --clean`。
 
 - [x] B の混在保存を再読込して 6/6。linked.wav を退避し、検証用 RPP のレートを 44.1 kHz に変えて欠損と再リンク 8/8。波形の模擬ドラッグ（復元後の QA で U）が Edit FX 1 件になり、Undo / Redo 後の IN 28 を確認。

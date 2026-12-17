@@ -13,21 +13,21 @@ function tir_peaks(id,t) local(i,j,k,lo,hi,x,n,peak,gen) (
 );
 function tir_wave() local(z,id,t,n,stop,state,i,x,left,right,y,pos,hit,side) (
   z=tir_row(model,selected); id=z[0]; t=tir_tape(id); n=t[0]; state=tir_mode(id);
-  ui_panel(240,466,544,216);
+  ui_panel(14,466,544,216);
   tir_basename(#tr,900+id);
-  sprintf(#label,"SAMPLE   %02d    /    %s",id,id==1 ? "Ceramic cup" : strlen(#tr) ? #tr : "Embedded");
-  ui_color(); gfx_setfont(3); gfx_x=256*ui_s; gfx_y=478*ui_s; gfx_drawstr(#label,0,515*ui_s,500*ui_s);
+  sprintf(#label,"SAMPLE   %02d    /    %s",id,tir_builtin(id) ? tir_title(id) : strlen(#tr) ? #tr : "Embedded");
+  ui_color(); gfx_setfont(3); gfx_x=30*ui_s; gfx_y=478*ui_s; gfx_drawstr(#label,0,289*ui_s,500*ui_s);
   sprintf(#tr,"%d Hz   /   %.3f s   /   %d refs",t[1],n/max(1,t[1]),tir_refs(model,id));
-  ui_dim(); ui_text(657,486,#tr,3,1);
-  ui_pair(0.95,0.90,0.84,0.10,0.07,0.08); ui_box(256,504,512,128);
+  ui_dim(); ui_text(431,486,#tr,3,1);
+  ui_pair(0.95,0.90,0.84,0.10,0.07,0.08); ui_box(30,504,512,128);
   state[0]==2 ? (
-    ui_warning(); ui_text(512,558,"Missing or changed source",1,1);
-    ui_dim(); ui_text(512,584,"Relink to recover all mapped zones",3,1);
+    ui_warning(); ui_text(286,558,"Missing or changed source",1,1);
+    ui_dim(); ui_text(286,584,"Relink to recover all mapped zones",3,1);
   ) : (
     tir_peaks(id,t);
     stop=z[7] ? z[7] : n;
-    left=256+512*z[6]/n; right=256+512*stop/n;
-    hit=ui_hit(251,504,523,128);
+    left=30+512*z[6]/n; right=30+512*stop/n;
+    hit=ui_hit(25,504,523,128);
     side=abs(ui_x-left)<abs(ui_x-right) ? 1 : 2;
     hit && (ui_reset || (ui_click && ui_double(-(z+5+side),-3))) ? (
       z[5+side] ? (z[5+side]=0; ui_changed(););
@@ -39,7 +39,7 @@ function tir_wave() local(z,id,t,n,stop,state,i,x,left,right,y,pos,hit,side) (
     wave_drag ? (
       ui_down ? (
         pos=wave_snap || (mouse_cap&8) ?
-          wave_anchor+(ui_x-wave_x)*((mouse_cap&8) ? 1 : n/512) : (ui_x-256)*n/512;
+          wave_anchor+(ui_x-wave_x)*((mouse_cap&8) ? 1 : n/512) : (ui_x-30)*n/512;
         pos=floor(pos+0.5);
         wave_drag==1 ? z[6]=max(0,min(stop-2,pos)) :
           z[7]=pos>=n ? 0 : max(z[6]+2,pos);
@@ -49,23 +49,23 @@ function tir_wave() local(z,id,t,n,stop,state,i,x,left,right,y,pos,hit,side) (
         wave_drag=0;
       );
     );
-    stop=z[7] ? z[7] : n; left=256+512*z[6]/n; right=256+512*stop/n;
+    stop=z[7] ? z[7] : n; left=30+512*z[6]/n; right=30+512*stop/n;
     ui_color(); gfx_a=0.11; ui_box(left,504,right-left,128); gfx_a=1;
     i=0; loop(512,
-      x=256+i; x<left || x>=right ? (ui_dim(); gfx_a=0.38;) : ui_color();
+      x=30+i; x<left || x>=right ? (ui_dim(); gfx_a=0.38;) : ui_color();
       y=568-wave_scale*peaks[512+i]; ui_box(x,y,1,1+568-y-wave_scale*peaks[i]); i+=1;
     );
     ui_blue(); ui_box(left,504,2,128); ui_box(left,504,9,8);
     ui_box(right-2,504,2,128); ui_box(right-9,624,9,8);
   );
   sprintf(#tr,"IN  %d     OUT  %d",z[6],z[7] ? z[7] : n);
-  ui_ink(); ui_text(256,655,#tr,3,0);
-  id==1 ? (ui_dim(); ui_text(653,655,"Drop WAV to replace this zone",3,1);) : (
+  ui_ink(); ui_text(30,655,#tr,3,0);
+  tir_builtin(id) ? (ui_dim(); ui_text(427,655,"Drop WAV to replace this zone",3,1);) : (
     state[0]!=2 && (str_getchar(900+id,0)==47 || str_getchar(900+id,0)==92 || str_getchar(900+id,1)==58) ? (
-      ui_button(481,641,96,28,state[0] ? "Linked" : "Embedded",state[0]) ?
+      ui_button(255,641,96,28,state[0] ? "Linked" : "Embedded",state[0]) ?
         (state[0]=!state[0]; ui_changed(););
-    ) : (ui_dim(); ui_text(529,655,state[0] ? "Missing" : "Embedded",3,1););
-    ui_button(584,641,184,28,relink ? "Cancel relink" : "Relink all refs...",relink==id) ?
+    ) : (ui_dim(); ui_text(303,655,state[0] ? "Missing" : "Embedded",3,1););
+    ui_button(358,641,184,28,relink ? "Cancel relink" : "Relink all refs...",relink==id) ?
       relink=relink ? 0 : id;
   );
 );
