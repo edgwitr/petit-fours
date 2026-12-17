@@ -27,14 +27,10 @@ out_pin:Right
 memset(0,0,<? printf("%d",current[2]); ?>);
 slew=pf_slew(0.008); first=1;
 ext_tail_size=-1;
-pf_ir_last=-999;
+pf_ir_reset();
 
 @block
-pf_ir_last!=slider5 ? (
-  pf_ir_last=slider5;
-  pf_ir_length=pf_ir_load(file_open(slider5));
-  pf_ir_version+=1;
-);
+pf_ir_changed(slider5) ? pf_ir_select(slider5,file_open(slider5));
 
 @sample
 <? smooth_range("slider",2,3,0); ?>

@@ -2,12 +2,13 @@
 @init
 function pf_ir_name(v) (v==0 ? "Cab" : v==1 ? "Room" : v==2 ? "Hall" : "File";);
 function pf_ir_pool() (8000000;);
+function pf_ir_limit() (32768;);
 function pf_ir_size(frames) (
-  pf_ir_truncated=frames>32768;
-  min(32768,max(0,frames));
+  pf_ir_truncated=frames>pf_ir_limit();
+  min(pf_ir_limit(),max(0,frames));
 );
 function pf_ir_load(fd) local(ch,rate,n,i,raw,dst,energy,scale) (
-  pf_ir_truncated=n=0; dst=pf_ir_pool(); raw=dst+32768;
+  pf_ir_truncated=n=0; dst=pf_ir_pool(); raw=dst+pf_ir_limit();
   fd>=0 ? (
     ch='rqsr'; rate=srate; file_riff(fd,ch,rate);
     ch==1 || ch==2 ? (
@@ -23,13 +24,21 @@ function pf_ir_load(fd) local(ch,rate,n,i,raw,dst,energy,scale) (
   );
   n;
 );
+// Keep file_open on the actual path slider. A numeric copy is a file index.
+function pf_ir_reset() (pf_ir_last=-999; pf_ir_length=pf_ir_truncated=0;);
+function pf_ir_changed(index) (pf_ir_last!=index;);
+function pf_ir_select(index,fd) (
+  pf_ir_last=index;
+  pf_ir_length=pf_ir_load(fd);
+  pf_ir_version+=1;
+);
 // First 512 taps run directly. Block k computes the contribution from
 // taps 512 onward for block k+1. Pack L+iR into one FFT with a real IR.
 // b+64: kernel, b+32832: mirrored direct histories, then aligned spectra.
 function pf_ir_prepare(b,model) local(ir,n,i,v,t,seed,energy,scale,f,p,q) (
   ir=b+64;
   n=model==3 ? pf_ir_length : model==0 ? min(512,ceil(0.01*srate)) :
-    min(32768,ceil(srate*(model==1 ? 0.18 : 0.48)));
+    min(pf_ir_limit(),ceil(srate*(model==1 ? 0.18 : 0.48)));
   b[0]=model+1; b[1]=pf_ir_version; b[2]=n;
   b[3]=b[4]=b[5]=0;
   b[6]=max(0,ceil(n/512)-1);

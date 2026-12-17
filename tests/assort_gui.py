@@ -521,6 +521,10 @@ qa_frame==26 ? (
     qa_err+=abs(qa_unit.left-(qa_i==16)); qa_i+=1;
   );
   !qa_err ? qa_pass+=1 : strcat(#qa_fail," dryamp");
+  pf_ir_reset(); qa_version=pf_ir_version;
+  pf_ir_changed(0) ? pf_ir_select(0,-1);
+  !pf_ir_changed(0) && pf_ir_changed(1) && !pf_ir_length && !pf_ir_truncated &&
+    pf_ir_version==qa_version+1 ? qa_pass+=1 : strcat(#qa_fail," irSelect");
   qa_len=pf_ir_size(32769);
   qa_len==32768 && pf_ir_truncated ? qa_pass+=1 : strcat(#qa_fail," trunc");
   qa_len=pf_ir_size(32768);
@@ -537,7 +541,7 @@ qa_frame==26 ? (
 );
 ui_ink(); sprintf(#qa_msg,"QA %d/TOTAL   Fail%s",qa_pass,#qa_fail);
 ui_text(480,725,#qa_msg,1,1);
-'''.replace('TOTAL',str(len(end)+102))
+'''.replace('TOTAL',str(len(end)+103))
 with fixture.open('x') as f:
     f.write(src)
 with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='AssortQA',delete=False) as f:
