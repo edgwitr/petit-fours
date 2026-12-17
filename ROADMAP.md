@@ -30,7 +30,7 @@
 ### サンプラーの次の設計
 
 - Slice は 1 素材をすぐ弾ける軽量機として維持する。Granita は粒状合成を担当する。
-- 多機能機は別製品として検討する。複数素材を鍵域とベロシティで選べるように、素材 ID と再生範囲を分離する。最初の検証は 1 素材を 2 鍵域で共有し、片方の編集が他方に影響しないこと。
+- 多機能機は別製品として検討する。複数素材を鍵域とベロシティで選べるように、素材 ID と再生範囲を分離する。[zones](Effects/zones.jsfx-inc) で 1 素材を 2 鍵域で共有し、片方の編集が他方に影響しないことを確認済み。次は単体の多機能機でのボイス割り当て、鍵域編集画面、素材と鍵域の保存・復元。
 - Charlotte への組み込み前に、ステレオ保持、メモリ上限、長い素材の読込負荷、相対パスと移動時の復旧方法を検討する。
 
 ## 次の開発順案
@@ -41,7 +41,7 @@
    [Marbling](Examples/Marbling.RPP) で Fold の音声 A・B と Blend、鍵盤の Gate・Pitch・Velocity を使用。REAPER で 183 項目と新旧デモの再保存を確認した。枠数の変更は実例と負荷を見て決める。
    [Clockwork](Examples/Clockwork.RPP) で MIDI に依存しない発音と CV Gate を追加。[PearlDrift](Examples/PearlDrift.RPP) で絶対音程と Quantizer を追加。[SugarPulse](Examples/SugarPulse.RPP) で Clock、Comparator、Sample & Hold を組み合わせた。
 3. **Charlotte の追加行も演奏できるようにする**
-   追加行の Macro 対応は完了。2 台目の Sift だけに Macro 5 を割り当て、移動・削除・再読込を確認。Cinnamon の複数配置と Position・Tune・Level のマクロ変調も実装済み。Flour の Soft / White / Air と Tone、ボイス別の Palmier を追加した。Slice と Granita は単体版の保存に対応。行をまたぐ素材共有は次の設計で扱う。RACK 側の発振器と GENERATORS の役割も整理する。
+   追加行の Macro 対応は完了。2 台目の Sift だけに Macro 5 を割り当て、移動・削除・再読込を確認。Cinnamon の複数配置と Position・Tune・Level のマクロ変調も実装済み。Flour の Soft / White / Air と Tone、ボイス別の Palmier を追加した。Slice と Granita は単体版の保存に対応。鍵域の共有部品を実装済み。行をまたぐ素材管理は未実装。RACK 側の発振器と GENERATORS の役割も整理する。
 4. **完了 ｜ Assort と Charlotte の FX 変調を広げる**
    共通ラックに Wafer、Icing、Ratio を導入。Mille Stripe で Wafer × Macro 1 を Sift の Cutoff、Icing を Resonance に接続。両ホストで再保存し、配色以外のラックデータが一致することを確認した。
    [Charlotte Ribbon](Examples/CharlotteRibbon.RPP) では GLOBAL の Ratio B で Cinnamon、ボイス別の Sift、合算後の Sift を同時に変調する。音源と FX を左右に並べ、同じ変調元を選べるようにした。

@@ -41,6 +41,8 @@ wav(folder/'silence.wav',48000,(0,),20)
 wav(folder/'surround.wav',48000,(1,2,3),20)
 source=title+'\n'+(fx/'slice.jsfx').read_text().split('\n',1)[1]
 source=source.replace('import media.jsfx-inc','''import media.jsfx-inc
+import pool.jsfx-inc
+import zones.jsfx-inc
 import delay.jsfx-inc
 import fft.jsfx-inc
 import impulse.jsfx-inc''')
@@ -74,10 +76,43 @@ function check(ok,tag) (
     check(tape[0]==256 && tape[1]==32000 && samples[0]==0.25 && samples[255]==0.25,"stereo");
     check(!pf_tape_stage(#missing) && tape[0]==256 && !pending,"keep");
     check(!pf_tape_stage("FOLDER/surround.wav") && samples[0]==0.25,"channels");
-    check(pf_read_sample(1.5,256)==0.25 && !pf_read_sample(256,256),"bounds");
+    check(pf_sample_read(samples,1.5,256)==0.25 && !pf_sample_read(samples,256,256),"bounds");
     pf_voice_start(60,0,127);
     pf_capture_tick(0,0,0,60,1);
     check(abs(0[7]-32000/srate)<0.00001 && 0[5]>0,"pitch");
+    // One loaded tape, two simultaneous readers. Only the fixture edits PCM.
+    bank=pf_reserve(2*pf_source_width());
+    low=pf_reserve(3*pf_zone_width()); high=low+pf_zone_width(); layer=high+pf_zone_width();
+    a=pf_reserve(pf_reader_width()); b=pf_reserve(pf_reader_width());
+    pf_source_bind(bank,2,1,tape);
+    check(pf_zone_set(low,1,0,59,1,127,48,0,128) &&
+          pf_zone_set(high,1,60,127,1,127,60,128,0),"zones");
+    check(pf_zone_next(low,2,0,59,1)==1 && pf_zone_next(low,2,0,60,127)==2 &&
+          !pf_zone_next(low,2,0,60,0),"split");
+    pf_zone_set(layer,1,60,72,90,127,72,64,128);
+    check(pf_zone_next(low,3,2,60,90)==3 && !pf_zone_next(low,3,2,60,89) &&
+          !pf_zone_next(low,3,3,60,127),"layers");
+    check(pf_zone_start(a,bank,2,low,48) && pf_zone_start(b,bank,2,high,72) &&
+          a[3]==samples && b[3]==samples+128 && a[0]==128 && b[0]==128,"shared");
+    samples[128]=-0.5;
+    check(pf_zone_tick(a,1)==0.25 && pf_zone_tick(b,1)==-0.5 &&
+          abs(a[4]-32000/srate)<0.00001 && b[4]==2*a[4],"readers");
+    check(!pf_zone_set(low,1,0,59,1,127,48,128,120) && low[6]==0,"invalid");
+    pf_zone_set(low,1,0,59,1,127,36,16,64);
+    check(a[3]==samples && a[0]==128 && b[3]==samples+128 && high[5]==60,"held");
+    a[4]=127.5;
+    check(pf_zone_tick(a,srate/32000)==0.125 && !a[0] && !pf_zone_tick(a,1),"edge");
+    check(pf_zone_start(a,bank,2,low,48) && a[3]==samples+16 && a[0]==48 &&
+          a[5]==b[5] && b[0]==128,"edit");
+    check(!pf_source_bind(bank,2,3,tape) && !pf_source_bind(bank,2,0,tape),"bad ID");
+    pf_source_bind(bank,2,2,tape);
+    check(pf_zone_tick(a,1)==0.25 && b[0]==128,"other ID");
+    pf_source_bind(bank,2,1,0);
+    check(!pf_zone_tick(a,1) && !pf_zone_tick(b,1) && !a[0] && !b[0] &&
+          !pf_zone_start(a,bank,2,low,48),"detach");
+    samples[128]=0.25;
+    pf_source_bind(bank,2,1,tape);
+    check(pf_zone_start(b,bank,2,high,60) && pf_zone_tick(b,1)==0.25,"rebind");
     linked=1;
     sliderchange(-1);
     pf_ir_reset();

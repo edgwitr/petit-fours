@@ -23,3 +23,11 @@ instance(rate,truncated) local(ch,n,i,hz) (
   !n ? truncated=0;
   n;
 );
+// Frame positions are relative to the selected region, never to the full tape.
+function pf_sample_step(rate,semitones) (rate/srate*pf_semitones(semitones););
+function pf_sample_read(data,pos,n) local(j) (
+  pos>=0 && pos<n ? (
+    j=floor(pos);
+    j+1<n ? data[j]+(data[j+1]-data[j])*(pos-j) : data[j]*(n-pos);
+  ) : 0;
+);

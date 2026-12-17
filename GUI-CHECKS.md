@@ -6,6 +6,7 @@
 
 `python3 -B tests/media.py` の出力先を別タブで開き、Media QA を表示する。検証プロジェクトを保存して閉じ、`python3 -B tests/media.py --check 保存先.RPP` を実行する。同じプロジェクトを再度開き、Media QA を選ぶ。検証用の berry cake.wav を一時移動した場合も試す。終了後にタブを閉じて `python3 -B tests/media.py --clean` を実行する。
 
+- [x] REAPER 7.35 で素材と鍵域の検査 27/27。32 kHz の 1 素材を 2 声で読み、範囲、速度、編集、境界補間、ベロシティの重なり、素材の解除と再登録を検証。保存した RPP で従来の素材保存も再検査。
 - [x] REAPER 7.35 で初回 14/14、復元 2/2、欠損 2/2、Assort 264/264。保存後の埋め込み PCM、リンク、壊れた録音の除外を確認。Slice の Missing file と素材復旧後の Granita の波形を確認。
 - [ ] Finder から Slice と Granita に WAV をドロップし、Embedded と Linked を切り替える。再生中の差し替え、Undo、Reload、Capture 後の保存を実マウスと耳で確認する。
 

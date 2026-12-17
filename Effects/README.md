@@ -23,7 +23,8 @@
 | env / lfo / pattern → rack | C〜H の固定 ID、周期計算、位相、関連接続の解除。使用中の LFO だけを毎サンプル進める |
 | mod / matrix | 個別の深さの平滑化と、複数ルートの加算。matrix は順に変調元番号、変調先番号、深さ (%) を読む |
 | contour | pf_segments は時間と到達値の組を線形補間する |
-| env / voice / midi / panel → capture | Slice と Granita の共通録音、補間、8 声の再生、保存。MIDI キュー直後に 768002 セル、取り込み用に 1536000 セルを確保する |
+| math → media、pool → zones | モノラル素材を共有する鍵域と発音ごとの再生位置。領域はホストが確保する |
+| math / media / env / voice / midi / panel → capture | Slice と Granita の共通録音、補間、8 声の再生、保存。MIDI キュー直後に 768002 セル、取り込み用に 1536000 セルを確保する |
 | route | REAPER の 3/4 への複製 |
 | math → delay | 書き込み位置とバッファを指定して小数サンプルの遅延を補間。Popcorn と Ripple を参照 |
 | math → saturation | 3 種のカーブと 2 倍オーバーサンプリング。左右別インスタンスと各 192 スロット、遅延補正 16 サンプル |
@@ -287,6 +288,26 @@ Ripple、Popcorn または Mousse のバッファに使う。交換時は書き�
 Chantilly 用に 4912〜5311 に左右平均の波形も保存する。Press と Chantilly は手前の Caramel と Brioche の累積遅延だけ過去のキーを参照する。並列合流後は最長経路に合わせる。
 
 ### Ganache のメモリと検証
+
+### 鍵域で素材を共有する
+
+[zones](zones.jsfx-inc) はホスト内で音声を共有する。math、media、pool、zones の順に読み込む。次は読み込み済みの tape を MIDI 59 と 60 の間で分ける例。tape は正のアドレスにフレーム数、元のレート、モノラル PCM の順に置く。領域は pf_midi_init の後に一度だけ確保する。
+
+```eel
+bank=pf_reserve(pf_source_width());
+rows=pf_reserve(2*pf_zone_width());
+reader=pf_reserve(pf_reader_width());
+pf_source_bind(bank,1,1,tape);
+pf_zone_set(rows,1,0,59,1,127,48,0,128);
+pf_zone_set(rows+pf_zone_width(),1,60,127,1,127,60,128,0);
+```
+
+- 素材は ID ごとに 2 セル。アドレスと世代を持つ。差し替え時は同じ ID に再登録する。取り外す場合はアドレスを 0 にする。音声スレッドで変更し、同じ領域を上書きするときも世代を更新する。
+- 鍵域は 8 セル。素材 ID、最低音、最高音、最小・最大ベロシティ、基準音、開始位置、終了位置。鍵盤とベロシティは両端を含む。フレームは 0 始まりで終了位置を含まない。終了位置 0 は素材末尾。保存対象はこの設定と素材ごとのデータで、実行時アドレスは保存しない。
+- 打鍵時に `pf_zone_next(rows,2,0,note,velocity)` で一致する行番号を得る。0 は該当なし。重ねる場合は第 3 引数に直前の行番号を渡す。各行に対し `pf_zone_start(reader,bank,1,pf_pool_row(rows,pf_zone_width(),i),note)` で再生を開始する。
+- 再生中の各声・各レイヤーに独立した 6 セルを割り当てる。毎サンプル `pf_zone_tick(reader,1)` で読み、音量とエンベロープは呼び出し側で適用する。reader[0] が 0 になったら終了。鍵域編集は次の打鍵に反映し、素材の世代が変わると古い声は止まる。
+
+### 素材の取り込み
 
 [media](media.jsfx-inc) はファイルを閉じるまでを担当する。作業領域は上限の 2 倍。target が 0 の場合は元のレートを返し、IR ではホストのレートを要求する。読み切れないときは長さ 0 を返す。録音用バッファへの反映はブロックの先頭で行う。ドロップ時は画面側で先にデコードし、リンクの復元は画面を開かずに最初のブロックで行う。
 
