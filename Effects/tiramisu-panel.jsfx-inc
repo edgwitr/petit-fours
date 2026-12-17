@@ -1,21 +1,42 @@
 function tir_select(i) (
-  selected=i; page=ui_page_for(i-1,10); notice=0;
+  relink=0; selected=i; page=ui_page_for(i-1,10); notice=0;
 );
 function tir_insert(field,cut) local(i) (
   i=tir_add(model,selected,field,cut);
   i ? (tir_select(i); ui_changed();) : notice=model[1]==32 ? 5 : field ? 6 : 1;
 );
-function tir_list() local(i,y,z) (
-  ui_panel(14,52,216,530);
-  sprintf(#tr,"ZONES     %d / 32",model[1]); ui_caption(28,76,#tr);
-  page=ui_pager(104,542,114,model[1],10,page);
-  i=1+page*10; y=98;
-  loop(min(10,model[1]-i+1),
-    z=tir_row(model,i);
-    sprintf(#tr,"%02d   %s %d      %d-%d   /   %d-%d",i,z[0]==1?"Cup":"Tape",z[0],z[1],z[2],z[3],z[4]);
-    ui_button(30,y,188,38,#tr,i==selected) ? tir_select(i);
-    lit[i-1] && clock_sample-lit[i-1]<0.12*srate ? (ui_blue(); ui_box(21,y,5,38););
-    i+=1; y+=43;
+function tir_list() local(i,y,z,j_row) (
+  ui_panel(14,52,216,630);
+  ui_button(26,65,91,28,"Zones",!sources_tab) ? sources_tab=0;
+  ui_button(123,65,95,28,"Sources",sources_tab) ? sources_tab=1;
+  sources_tab ? (
+    i=1; y=110;
+    loop(8,
+      z=tir_refs(model,i);
+      sprintf(#tr,"%02d   %s   /   %d refs",i,i==1 ? "Cup" : !z ? "Free" :
+        tir_mode(i)[0]==2 ? "Missing" : tir_mode(i)[0] ? "Linked" : "Embedded",z);
+      ui_button(26,y,192,29,#tr,tir_row(model,selected)[0]==i) && z ? (
+        j_row=selected;
+        j_row=j_row%model[1]+1; while(tir_row(model,j_row)[0]!=i)(j_row=j_row%model[1]+1;); tir_select(j_row);
+      );
+      z && i>1 ? (
+        tir_basename(#tr,900+i); ui_dim(); gfx_setfont(3);
+        gfx_x=29*ui_s; gfx_y=(y+35)*ui_s; gfx_drawstr(#tr,0,216*ui_s,(y+57)*ui_s);
+      );
+      i+=1; y+=63;
+    );
+    ui_dim(); ui_text(122,641,"Click to cycle linked zones",3,1);
+  ) : (
+    sprintf(#tr,"ZONES     %d / 32",model[1]); ui_caption(28,117,#tr);
+    page=ui_pager(104,634,114,model[1],10,page);
+    i=1+page*10; y=140;
+    loop(min(10,model[1]-i+1),
+      z=tir_row(model,i);
+      sprintf(#tr,"%02d   %s %d      %d-%d   /   %d-%d",tir_meta(model,i)[0],z[0]==1?"Cup":"Tape",z[0],z[1],z[2],z[3],z[4]);
+      ui_button(30,y,188,38,#tr,i==selected) ? tir_select(i);
+      lit[tir_meta(model,i)[0]-1] && clock_sample-lit[tir_meta(model,i)[0]-1]<0.12*srate ? (ui_blue(); ui_box(21,y,5,38););
+      i+=1; y+=48;
+    );
   );
 );
 function tir_rect(i) local(z,x,y,w,h,j,a,offset) (
@@ -32,7 +53,7 @@ function tir_rect(i) local(z,x,y,w,h,j,a,offset) (
     j+=1;
   );
   w>offset+25 && h>19 ? (
-    sprintf(#tr,"%02d",i); ui_ink(); ui_text(x+offset+6,y+12,#tr,3,0);
+    sprintf(#tr,"%02d",tir_meta(model,i)[0]); ui_ink(); ui_text(x+offset+6,y+12,#tr,3,0);
   );
 );
 function tir_map_panel() local(i,x,k,v,next,first,black) (
@@ -89,9 +110,9 @@ function tir_cut(a,y,label,def,lo,hi) local(dirty) (
   tir_field(a,810,y,label,lo,hi,def,0);
   ui_dirty=dirty;
 );
-function tir_zone_panel() local(z,t,m,i,y,x,stop) (
-  ui_panel(794,52,272,530);
-  sprintf(#tr,"ZONE  %02d",selected); ui_caption(810,76,#tr);
+function tir_zone_panel() local(z,m,i,y,x) (
+  ui_panel(794,52,272,630);
+  sprintf(#tr,"ZONE  %02d",tir_meta(model,selected)[0]); ui_caption(810,76,#tr);
   ui_button(888,62,78,28,"+ Layer",0) ? tir_insert(0,0);
   model[1]>1 ? (
     ui_button(972,62,78,28,"Remove",0) && tir_remove(model,selected) ? (
@@ -113,24 +134,27 @@ function tir_zone_panel() local(z,t,m,i,y,x,stop) (
   tir_field(z+5,810,292,"Root",0,127,60,0);
   ui_button(934,292,116,32,"Next source",0) ? (
     i=z[0]%8+1; while(i!=1 && !tir_refs(model,i))(i=i%8+1;);
-    i!=z[0] ? (z[0]=i; z[6]=z[7]=0; ui_changed(););
+    i!=z[0] ? (relink=0; z[0]=i; z[6]=z[7]=0; ui_changed(););
   );
-  t=tir_tape(z[0]); stop=z[7] ? z[7] : t[0];
   ui_knob(-m,844,382,"Gain","%.1f dB",-48,6,0.1,0,0);
   ui_knob(-(m+1),930,382,"Pan","%.0f",-100,100,1,0,0);
   ui_knob(-(m+2),1016,382,"Tune","%.0f ct",-100,100,1,0,0);
-  sprintf(#tr,"%s %d   /   %d refs    ·    %d Hz    ·    %.2f s",z[0]==1?"Cup":"Tape",z[0],tir_refs(model,z[0]),t[1],t[0]/t[1]);
-  ui_dim(); ui_text(930,440,#tr,3,1);
-  i=0; loop(240,
-    x=floor(i*t[0]/240); y=abs(t[x+2])*14;
-    x>=z[6] && x<stop ? ui_color() : ui_dim();
-    ui_box(810+i,461-y,1,2*y+1); i+=1;
+  ui_caption(810,450,"MACRO   /   ON NOTE");
+  i=0; loop(3,
+    x=tir_meta(model,selected)+1+2*i; y=466+35*i;
+    sprintf(#tr,"%s    %s",i==0?"Gain":i==1?"Pan":"Tune",x[0]?sprintf(#src,"M%d",x[0]):"+");
+    ui_button(810,y,116,30,#tr,x[0]) ? (
+      gfx_x=810*ui_s; gfx_y=(y+30)*ui_s;
+      ui_link_assign(x,gfx_showmenu("Off|M1|M2|M3|M4|M5|M6|M7|M8")-1,i==0?-12:50,0);
+    );
+    x[0] ? tir_field(x+1,934,y,i==0?"dB":i==1?"Pan":"Cents",i==0?-48:-100,i==0?48:100,0,0);
+    i+=1;
   );
-  ui_knob(-(z+6),870,520,"Start","%.0f",0,max(1,stop-2),1,0,0);
-  z[6]=min(z[6],stop-2);
-  z[7]=stop;
-  ui_knob(-(z+7),990,520,"End","%.0f",min(t[0]-1,z[6]+2),t[0],1,t[0],0);
-  z[7]=max(z[6]+2,z[7]); z[7]==t[0] ? z[7]=0;
+  i=0; loop(8,
+    sprintf(#tr,"M%d",i+1);
+    tir_strip(5+i,810+(i%4)*61,580+44*floor(i/4),56,#tr,"%.0f",0,100,1,0,0);
+    i+=1;
+  );
 );
 function tir_panel() local(choice) (
   pending ? (ui_caption(240,26,"Importing audio...");) : (
@@ -141,18 +165,19 @@ function tir_panel() local(choice) (
       choice ? (tir_factory(model,choice); tir_select(1); ui_changed(););
     );
     tir_list(); tir_map_panel(); tir_zone_panel();
-    ui_panel(240,466,544,116);
-    <? knob(2,330,519,"Attack","%.0f ms",1); ?>;
-    <? knob(3,512,519,"Release","%.0f ms",1); ?>;
-    <? knob(1,694,519,"Output","%.1f dB",0); ?>;
+    tir_wave();
     !ui_down && gfx_getdropfile(0,#tir_path) ? (
       notice=tir_stage(#tir_path,selected); gfx_getdropfile(-1);
     );
-    notice ? (
-      ui_warning(); ui_text(390,26,notice==1?"Overlap limit: 4 layers":notice==2?"No free source":
-        notice==3?"Too long: 576000 frames max":notice==4?"Cannot read audio":notice==5?"32 zones max":
+    tir_strip(2,432,7,152,"Attack","%.0f ms",1,1000,1,3,1);
+    tir_strip(3,596,7,152,"Release","%.0f ms",5,3000,1,180,1);
+    tir_strip(1,760,7,152,"Output","%.1f dB",-60,0,0.1,-15,0);
+    notice || relink ? (
+      ui_panel(10,689,970,29);
+      ui_warning(); ui_text(20,703,!notice ? "Drop matching WAV to relink ALL zones using this source" : notice==1?"Overlap limit: 4 layers":notice==2?"No free source":
+        notice==3?"Too long: 576000 frames max":notice==4?"Cannot read audio":notice==5?"32 zones max":notice==7?"Relink requires identical frame count and sample rate":
         "Choose a split point inside this zone",1,0);
-    ) : (ui_dim(); ui_text(390,26,"Select a zone   /   Edit on the right",1,0););
+    );
     ui_dirty ? revision+=1;
   );
 );

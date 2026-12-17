@@ -11,7 +11,9 @@ function tir_cup(t) local(i,x,a) (
 function tir_reader_size() (pf_reader_width()+4;);
 function tir_first(p) (readers+p/stride*4*tir_reader_size(););
 
-function tir_note(key,ch,vel,audition) local(i,p,v,z,m,pan) (
+// Sample modulation at note-on, alongside the zone snapshot.
+function tir_mod(pair) (pair[0] ? slider(4+pair[0])*0.01*pair[1] : 0;);
+function tir_note(key,ch,vel,audition) local(i,p,v,z,m,pan,a,g) (
   i=pf_zone_next(tir_rows(plan),plan[1],0,key,vel);
   audition ? p=voices*stride : (
     probe[0]=key; probe[1]=vel;
@@ -27,10 +29,12 @@ function tir_note(key,ch,vel,audition) local(i,p,v,z,m,pan) (
     while(i && p[6]<4) (
       z=tir_row(plan,i); m=tir_mix(plan,i);
       pf_zone_start(v,bank,8,z,key) ? (
-        pan=m[1]*0.01;
-        v[6]=pf_gain(m[0])*pf_pan_gain(-pan);
-        v[7]=pf_gain(m[0])*pf_pan_gain(pan);
-        v[8]=pf_cents(m[2]); v[9]=i;
+        a=tir_meta(plan,i);
+        pan=min(1,max(-1,(m[1]+tir_mod(a+3))*0.01));
+        g=pf_gain(min(6,m[0]+tir_mod(a+1)));
+        v[6]=g*pf_pan_gain(-pan);
+        v[7]=g*pf_pan_gain(pan);
+        v[8]=pf_cents(m[2]+tir_mod(a+5)); v[9]=a[0];
         p[6]+=1; v+=tir_reader_size();
       );
       i=pf_zone_next(tir_rows(plan),plan[1],i,key,vel);
@@ -50,31 +54,47 @@ function tir_event(status,key,vel) local(ch,kind,p,best) (
   ) : pf_midi_event(status,key,vel);
 );
 // Stage the entire drop before publishing. Shared tapes are never overwritten.
-function tir_stage(path,i) local(id,n) (
+function tir_matches(t,n,hz) (n==t[0] && hz==t[1];);
+function tir_stage(path,i) local(id,n,t) (
   id=2; while(id<=8 && tir_refs(model,id))(id+=1;);
   id>8 ? (id=tir_row(model,i)[0]; id==1 || tir_refs(model,id)>1 ? id=0;);
+  relink ? id=relink; t=tir_tape(id ? id : 1);
   !id ? 2 : (
     n=drop.pf_media_read(file_open(path),scratch,scratch,tir_limit(),0);
-    drop.truncated ? 3 : n<2 ? 4 : (
+    drop.truncated ? 3 : n<2 ? 4 :
+    relink && !tir_matches(t,n,drop.rate) ? 7 : (
+      strcpy(#tir_pending,path); drop_shared=relink; relink=0;
       drop_n=n; drop_rate=drop.rate; drop_row=i; pending=id; 0;
     );
   );
 );
-function tir_block() local(i,t,z,p) (
+function tir_block() local(i,t,z,p,n,state) (
   rebind || panic ? (
     memset(0,0,events); memset(lit,0,32); panic=preview=0;
   );
   rebind ? (
-    i=1; loop(8,pf_source_bind(bank,8,i,tir_tape(i)); i+=1;);
+    i=1; loop(8,
+      t=tir_tape(i); state=tir_mode(i);
+      state[0] ? (
+        n=recall.pf_media_read(file_open(900+i),t+2,scratch,tir_limit(),0);
+        state[0]=!recall.truncated && tir_matches(t,n,recall.rate) ? 1 : 2;
+      );
+      pf_source_bind(bank,8,i,state[0]==2 ? 0 : t); i+=1;
+    ); revision+=1;
     rebind=0;
   );
   pending ? (
     t=tir_tape(pending); pf_source_bind(bank,8,pending,t);
     t[0]=drop_n; t[1]=drop_rate; memcpy(t+2,scratch,drop_n);
-    z=tir_row(model,drop_row); z[0]=pending; z[6]=z[7]=0;
+    strcpy(900+pending,#tir_pending);
+    tir_mode(pending)[0]=drop_shared ? 1 : 0;
+    !drop_shared ? (z=tir_row(model,drop_row); z[0]=pending; z[6]=z[7]=0;);
     revision+=1; pending=0; sliderchange(-1);
   );
-  applied!=revision ? (memcpy(plan,model,tir_size()); applied=revision;);
+  applied!=revision ? (memcpy(plan,model,tir_size());
+    i=1; loop(plan[1],
+      z=tir_row(plan,i); tir_mode(z[0])[0]==2 ? z[0]=0; i+=1;
+    ); applied=revision;);
   preview ? (
     p=voices*stride;
     preview>0 ? tir_note(preview&127,0,preview>>7,1) : p[0]=4;
