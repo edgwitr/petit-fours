@@ -19,6 +19,17 @@ function voice_knob(n,x,y) local(p) (
   p=(n*8)[5];
   knob(n,x,y,p[0],p[1],p[6]);
 );
+// Emit the original straight-line sample code. Keep slider units and
+// block-converted target units distinct. A skipped slider stays immediate.
+function smooth_range(source,lo,hi,skip) local(i) (
+  printf("k=first ? 1 : slew; first=0;\n");
+  i=lo; loop(hi-lo+1,
+    i!=skip ? printf("v%d+=k*(%s%d-v%d);\n",i,source,i,i);
+    i+=1;
+  );
+);
+function smooth_sliders(n) (smooth_range("slider",1,n,0););
+function smooth_targets(n) (smooth_range("target",1,n,0););
 function layer_controls(y) (
   knob(3,174,y,"Attack","%.0f ms",1); printf("; ");
   knob(4,278,y,"Decay","%.0f ms",1); printf("; ");

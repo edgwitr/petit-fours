@@ -29,12 +29,7 @@ ext_tail_size=-1;
 pdc_bot_ch=0; pdc_top_ch=2; pdc_delay=<? printf("%d",current[3]); ?>;
 
 @sample
-k=first ? 1 : slew; first=0;
-v1+=k*(slider1-v1);
-v2+=k*(slider2-v2);
-v3+=k*(slider3-v3);
-v4+=k*(slider4-v4);
-v5+=k*(slider5-v5);
+<? smooth_sliders(5); ?>
 fx.pf_amplifier(0,spl0,spl1,v1,v2,v3,v4,v5);
 spl0=fx.left; spl1=fx.right;
 

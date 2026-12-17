@@ -26,9 +26,7 @@ target1=(slider1-(-12))/24;
 target2=(slider2-(-12))/24;
 
 @sample
-k=first ? 1 : slew; first=0;
-v1+=k*(target1-v1);
-v2+=k*(target2-v2);
+<? smooth_targets(2); ?>
 fx.pf_mid_side(spl0,spl1,v1,v2);
 spl0=fx.left; spl1=fx.right;
 peak_l=pf_peak_hold(peak_l,spl0,decay); peak_r=pf_peak_hold(peak_r,spl1,decay);

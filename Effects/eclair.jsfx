@@ -28,11 +28,7 @@ slew=pf_slew(0.008); first=1;
 ext_tail_size=-1;
 
 @sample
-k=first ? 1 : slew; first=0;
-v1+=k*(slider1-v1);
-v2+=k*(slider2-v2);
-v3+=k*(slider3-v3);
-v4+=k*(slider4-v4);
+<? smooth_sliders(4); ?>
 fx.pf_formant(0,spl0,spl1,v1,v2,v3,v4);
 spl0=fx.left; spl1=fx.right;
 

@@ -30,11 +30,7 @@ target3=slider3*0.01;
 target4=slider4;
 
 @sample
-k=first ? 1 : slew; first=0;
-v1+=k*(target1-v1);
-v2+=k*(target2-v2);
-v3+=k*(target3-v3);
-v4+=k*(target4-v4);
+<? smooth_targets(4); ?>
 fx.pf_wavefolder(0,spl0,spl1,v1,v2,v4);
 spl0=pf_fade(spl0,fx.left,v3);
 spl1=pf_fade(spl1,fx.right,v3);

@@ -37,9 +37,7 @@ pf_ir_last!=slider5 ? (
 );
 
 @sample
-k=first ? 1 : slew; first=0;
-v2+=k*(slider2-v2);
-v3+=k*(slider3-v3);
+<? smooth_range("slider",2,3,0); ?>
 fx.pf_impulse(0,spl0,spl1,slider1,v2,v3);
 spl0=fx.left; spl1=fx.right;
 

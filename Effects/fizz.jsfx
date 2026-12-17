@@ -21,9 +21,7 @@ slew=pf_slew(0.008); first=1;
 ext_tail_size=-1;
 
 @sample
-k=first ? 1 : slew; first=0;
-v1+=k*(slider1-v1);
-v2+=k*(slider2-v2);
+<? smooth_sliders(2); ?>
 fx.pf_frequency_shift(0,spl0,spl1,v1,v2);
 spl0=fx.left; spl1=fx.right;
 

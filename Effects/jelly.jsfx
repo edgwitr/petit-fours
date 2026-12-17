@@ -29,10 +29,7 @@ target2=slider2;
 target3=slider3*0.01;
 
 @sample
-k=first ? 1 : slew; first=0;
-v1+=k*(target1-v1);
-v2+=k*(target2-v2);
-v3+=k*(target3-v3);
+<? smooth_targets(3); ?>
 fx.pf_vibrato(0,16,size,spl0,spl1,v1,v2);
 spl0=pf_fade(spl0,fx.left,v3);
 spl1=pf_fade(spl1,fx.right,v3);

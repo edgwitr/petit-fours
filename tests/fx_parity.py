@@ -35,6 +35,7 @@ settings={
 }
 src='''desc:FX Parity QA
 options:maxmem=8388608
+<? include("recipe.jsfx-inc"); ?>
 '''+imports+'''
 @init
 p=4200000; rs=p+1016; sources=p+992;
@@ -43,10 +44,19 @@ ring_size=ceil(0.03*srate)+4;
 gfx_set(0.11,0.08,0.09); gfx_rect(0,0,gfx_w,gfx_h);
 gfx_setfont(1,"Arial",17);
 qa_frame+=1;
+qa_frame==1 ? (
+  first=1; slew=0.25; v2=77; target1=8; target2=9; target3=6;
+  <? smooth_range("target",1,3,2); ?>
+  qa_step=v1==8 && v2==77 && v3==6;
+  target1=0; target2=12; target3=10;
+  <? smooth_range("target",1,3,2); ?>
+  qa_step=qa_step && v1==6 && v2==77 && v3==7;
+  v1=v2=v3=0;
+);
 '''
 for i,name in enumerate(names,1):
     standalone=native_source.source(fx/(name.lower()+'.jsfx'))
-    sliders=re.findall(r'^slider\d+:([^<]+)<',standalone,re.M)
+    sliders=re.findall(r'^slider\d+:([-0-9.]+)<',standalone,re.M)
     values,patch=settings.get(name,(sliders,''))
     code=standalone.split('@init')[1].split('@gfx')[0]
     if name=="Ganache": code=code.split("@block")[0]+"@sample"+code.split("@sample")[1]
@@ -54,7 +64,13 @@ for i,name in enumerate(names,1):
     code=re.sub(r'\bslider(\d+)\b',lambda m:'('+str(values[int(m[1])-1])+')',code)
     code=re.sub(r'\bspl([0123])\b',r'qa_s\1',code)
     code=re.sub(r'\b(ext_tail_size|pdc_\w+)\b',r'qa_\1',code)
+    # The Recipe preprocessor emits the slider reads after the substitutions
+    # above. Feed the same test values to its generated sample code.
     setup,sample=code.split('@sample')
+    if 'smooth_sliders(' in sample or 'smooth_range(' in sample:
+        setup+=''.join(f'qa_slider{j}=({v});' for j,v in enumerate(values,1))
+        sample=re.sub(r'smooth_sliders\((\d+)\)',r'smooth_range("qa_slider",1,\1,0)',sample)
+        sample=sample.replace('smooth_range("slider"', 'smooth_range("qa_slider"')
     # Popcorn's separate host buffer is larger. Test one short, shared tap.
     if name=='Popcorn':
         setup=setup.replace('min(4000000,ceil(8*srate)+2)','pf_echo_limit()')
@@ -91,7 +107,7 @@ gfx_set(1,0.94,0.86); gfx_x=20; gfx_y=20;
 gfx_printf("Standalone / rack   %d of TOTAL   |   %d Hz",qa_pass,srate);
 gfx_x=20; gfx_y=60; gfx_printf("Max absolute error  %.10f",qa_worst);
 gfx_x=20; gfx_y=100; gfx_drawstr(#errors);
-gfx_x=20; gfx_y=160; gfx_printf("Frames %d",qa_frame);
+gfx_x=20; gfx_y=160; gfx_printf("Frames %d    Smoothing step %d/1",qa_frame,qa_step);
 '''.replace('TOTAL',str(len(names)))
 with fixture.open('x') as f:
     f.write(src)
