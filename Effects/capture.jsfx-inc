@@ -7,6 +7,7 @@ function pf_capture_init() (
   tape=pf_reserve(2+pf_tape_limit());
   samples=tape+2;
   staging=pf_reserve(2*pf_tape_limit());
+  cap_readers=pf_reserve(voices*pf_reader_width());
   recording=request=pending=0;
   ext_tail_size=-1;
 );
@@ -76,7 +77,7 @@ function pf_grain(start,phase,len,ratio,n) local(x) (
   pf_sample_read(samples,x-floor(x/n)*n,n)*pf_hann(phase);
 );
 function pf_capture_tick(granular,position,size,root,level)
-local(p,v,ratio,n,sum,span,start,phase,second) (
+local(p,v,ratio,n,sum,span,start,phase,second,r) (
   pf_midi_sample(1);
   recording ? (
     samples[tape[0]]=max(-1,min(1,(spl0+spl1)*0.5));
@@ -87,9 +88,11 @@ local(p,v,ratio,n,sum,span,start,phase,second) (
     n>1 ? loop(voices,
       p[0] ? (
         ratio=pf_sample_step(tape[1],p[1]-root+pf_bend(p[2]));
+        r=cap_readers+p/stride*pf_reader_width();
         p[6]!=p[3] ? (
           p[6]=p[3]; p[7]=granular ? 0 : position*(n-2);
           p[8]=p[9]=position*(n-2);
+          !granular ? (pf_sampler_start(r,samples,n,1,1); r[4]=p[7];);
         );
         granular ? (
           span=size*0.001*srate;
@@ -99,9 +102,8 @@ local(p,v,ratio,n,sum,span,start,phase,second) (
           p[7]>=1 ? (p[7]-=1; p[8]=position*(n-2););
           phase<0.5 && p[7]>=0.5 ? p[9]=position*(n-2);
         ) : (
-          v=pf_sample_read(samples,p[7],n)*min(1,(n-p[7])/max(1,ratio*0.004*srate));
-          p[7]+=ratio;
-          p[7]>=n ? p[0]=0;
+          v=min(1,(n-r[4])/max(1,ratio*0.004*srate))*cap.pf_sampler_tick(r,ratio);
+          p[7]=r[4]; !r[0] ? p[0]=0;
         );
         p[5]=pf_env_tick(p,p[5],cap_attack,0,1,cap_release);
         sum+=v*p[5]*p[4];

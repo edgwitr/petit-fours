@@ -157,9 +157,27 @@ function tir_zone_panel() local(z,m,i,y,x) (
   ui_knob(-m,844,382,"Gain","%.1f dB",-48,6,0.1,0,0);
   ui_knob(-(m+1),930,382,"Pan","%.0f",-100,100,1,0,0);
   ui_knob(-(m+2),1016,382,"Tune","%.0f ct",-100,100,1,0,0);
-  ui_caption(810,450,"MACRO   /   ON NOTE");
+  x=tir_play(model,selected);
+  ui_button(810,438,70,30,"Loop",x[0]) ? (
+    x[0]=!x[0]; ui_changed();
+  );
+  x[0] ? (
+    sprintf(#tr,"%d ms",x[1]);
+    ui_button(884,438,80,30,#tr,0) ? (
+      gfx_x=884*ui_s; gfx_y=468*ui_s;
+      i=gfx_showmenu("Loop crossfade: 0 ms|2 ms|5 ms|10 ms|20 ms|40 ms|80 ms|200 ms");
+      i ? (x[1]=i==1?0:i==2?2:i==3?5:i==4?10:i==5?20:i==6?40:i==7?80:200; ui_changed(););
+    );
+  ) : (ui_dim(); ui_text(924,453,"Fade",3,1););
+  sprintf(#tr,"RR   %s",x[2]?sprintf(#group,"%d",x[2]):"Off");
+  ui_button(968,438,82,30,#tr,x[2]) ? (
+    gfx_x=968*ui_s; gfx_y=468*ui_s;
+    i=gfx_showmenu("Off (layer)|Group 1|Group 2|Group 3|Group 4|Group 5|Group 6|Group 7|Group 8");
+    i && i-1!=x[2] ? (x[2]=i-1; ui_changed(););
+  );
+  ui_caption(810,484,"MACRO   /   ON NOTE");
   i=0; loop(3,
-    x=tir_meta(model,selected)+1+2*i; y=466+35*i;
+    x=tir_meta(model,selected)+1+2*i; y=496+33*i;
     sprintf(#tr,"%s    %s",i==0?"Gain":i==1?"Pan":"Tune",x[0]?sprintf(#src,"M%d",x[0]):"+");
     ui_button(810,y,116,30,#tr,x[0]) ? (
       gfx_x=810*ui_s; gfx_y=(y+30)*ui_s;
@@ -170,7 +188,7 @@ function tir_zone_panel() local(z,m,i,y,x) (
   );
   i=0; loop(8,
     sprintf(#tr,"M%d",i+1);
-    tir_strip(5+i,810+(i%4)*61,580+44*floor(i/4),56,#tr,"%.0f",0,100,1,0,0);
+    tir_strip(5+i,810+(i%4)*61,599+40*floor(i/4),56,#tr,"%.0f",0,100,1,0,0);
     i+=1;
   );
 );
@@ -179,7 +197,7 @@ function tir_panel() local(choice) (
     ui_click ? notice=0;
     ui_button(218,12,144,28,"Factory   /   Map",0) ? (
       gfx_x=218*ui_s; gfx_y=42*ui_s;
-      choice=gfx_showmenu("Init|After Dinner|Duet");
+      choice=gfx_showmenu("Init|After Dinner|Duet|Carousel");
       choice ? (tir_factory(model,choice); tir_select(1); ui_changed(););
     );
     tir_map_panel(); tir_list(); tir_zone_panel();
@@ -193,7 +211,7 @@ function tir_panel() local(choice) (
     notice || relink ? (
       ui_panel(10,689,970,29);
       ui_warning(); ui_text(20,703,!notice ? "Drop matching WAV to relink ALL zones using this source" : notice==1?"Overlap limit: 4 layers":notice==2?"No free source":
-        notice==3?"Too long: 576000 frames max":notice==4?"Cannot read audio":notice==5?"32 zones max":notice==7?"Relink requires identical frame count and sample rate":
+        notice==3?"Too long: 576000 frames max":notice==4?"Cannot read audio":notice==5?"32 zones max":notice==7?"Relink requires matching length, rate and channels":
         "Choose a split point inside this zone",1,0);
     );
     ui_dirty ? revision+=1;

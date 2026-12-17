@@ -7,10 +7,12 @@ function tir_mix(m,i) (m+2+32*pf_zone_width()+3*(i-1););
 // three (macro, depth) pairs. Moving rows never renumbers a surviving ID.
 function tir_prefix() (2+32*(pf_zone_width()+3););
 function tir_meta(m,i) (m+tir_prefix()+7*(i-1););
-function tir_size() (tir_prefix()+32*7;);
+// Per-row playback: forward loop, crossfade ms, rotation group (0 = layer).
+function tir_play(m,i) (m+tir_prefix()+32*7+3*(i-1););
+function tir_size() (tir_prefix()+32*10;);
 function tir_ids(m) local(i) (
   memset(tir_meta(m,1),0,32*7); i=1;
-  loop(m[1],tir_meta(m,i)[0]=i; i+=1;); m[0]=2;
+  loop(m[1],tir_meta(m,i)[0]=i; i+=1;); m[0]=3;
 );
 function tir_free_id(m) local(i,id,used) (
   id=1;
@@ -20,19 +22,20 @@ function tir_free_id(m) local(i,id,used) (
   ); id;
 );
 function tir_limit() (576000;);
-// Keep user IDs 2..8 and the v2 file layout. Short factory tapes are
+// Preserve source IDs 2..8 for user tapes. Short factory tapes are
 // regenerated, never serialized. Each slot ends with one storage-state cell.
 function tir_builtin(i) (i==1 || i>8;);
 function tir_count() (11;);
 function tir_frames() (57600;);
-function tir_offset(i) (min(i-1,8)*(tir_limit()+3)+max(0,i-9)*(tir_frames()+3););
+function tir_offset(i) (min(i-1,1)*(tir_frames()+4)+max(0,min(i-2,7))*(2*tir_limit()+4)+max(0,i-9)*(tir_frames()+4););
 function tir_tape(i) (pf_midi_end()+tir_size()+tir_offset(i););
 function tir_title(i) (
   i==1 ? "Ceramic Cup" : i==9 ? "Walnut" : i==10 ? "Sugar Glass" : "Velvet";
 );
+function tir_channels(i) (tir_tape(i+1)-2;);
 function tir_headers() local(i,t) (
   i=1; loop(tir_count(),
-    tir_builtin(i) ? (t=tir_tape(i); t[0]=tir_frames(); t[1]=48000;);
+    tir_builtin(i) ? (t=tir_tape(i); t[0]=tir_frames(); t[1]=48000; tir_channels(i)[0]=1;);
     i+=1;
   );
 );
@@ -57,7 +60,7 @@ function tir_valid_depth(m) local(i,j,k,z,x,y,n,ok) (
     ); i+=1;
   ); ok;
 );
-function tir_factory(m,preset) local(z) (
+function tir_factory(m,preset) local(i,a) (
   memset(m,0,tir_size()); m[0]=1; m[1]=1;
   pf_zone_set(tir_row(m,1),1,0,127,1,127,60,0,0);
   preset==2 ? (
@@ -70,6 +73,16 @@ function tir_factory(m,preset) local(z) (
     m[1]=2;
     pf_zone_set(tir_row(m,2),1,0,127,1,127,48,1200,0);
     tir_mix(m,1)[1]=-38; tir_mix(m,2)[1]=38; tir_mix(m,2)[0]=-9;
+  ) : preset==4 ? (
+    m[1]=4; i=1;
+    loop(4,
+      pf_zone_set(tir_row(m,i),i==1?1:i==2?9:i==3?10:11,0,127,1,127,60,0,0);
+      a=tir_play(m,i);
+      i<4 ? a[2]=1 : (
+        a[0]=1; a[1]=80; tir_row(m,i)[6]=7200; tir_row(m,i)[7]=21600;
+        tir_mix(m,i)[0]=-9;
+      ); i+=1;
+    );
   ); tir_ids(m);
 );
 // A split partitions a rectangle without changing its sound. Layer copies metadata.
@@ -81,6 +94,7 @@ function tir_add(m,i,field,cut) local(z,a,n,ok) (
       a=tir_row(m,n); memcpy(a,z,pf_zone_width());
       memcpy(tir_mix(m,n),tir_mix(m,i),3);
       memcpy(tir_meta(m,n),tir_meta(m,i),7);
+      memcpy(tir_play(m,n),tir_play(m,i),3);
       tir_meta(m,n)[0]=tir_free_id(m);
       m[1]=n;
       field ? (z[field+1]=cut-1; a[field]=cut; ok=n;) :
@@ -92,12 +106,13 @@ function tir_remove(m,i) local(j) (
   m[1]>1 && i>=1 && i<=m[1] ? (
     j=i; loop(m[1]-i,
       memcpy(tir_row(m,j),tir_row(m,j+1),pf_zone_width());
-      memcpy(tir_mix(m,j),tir_mix(m,j+1),3); memcpy(tir_meta(m,j),tir_meta(m,j+1),7); j+=1;
+      memcpy(tir_mix(m,j),tir_mix(m,j+1),3); memcpy(tir_meta(m,j),tir_meta(m,j+1),7);
+      memcpy(tir_play(m,j),tir_play(m,j+1),3); j+=1;
     ); m[1]-=1; 1;
   ) : 0;
 );
 function tir_valid_map(m) local(i,z,v,t,ok,a,j) (
-  ok=m[0]==2 && m[1]>=1 && m[1]<=32 && m[1]==floor(m[1]);
+  ok=m[0]==3 && m[1]>=1 && m[1]<=32 && m[1]==floor(m[1]);
   ok ? (
     i=1; loop(m[1],
       z=tir_row(m,i); v=tir_mix(m,i);
@@ -105,6 +120,8 @@ function tir_valid_map(m) local(i,z,v,t,ok,a,j) (
       ok &= a[0]>=1 && a[0]<=32 && floor(a[0])==a[0] &&
         pf_link_valid(a+1,8,48) && pf_link_valid(a+3,8,100) && pf_link_valid(a+5,8,100);
       j=1; loop(i-1,ok &= tir_meta(m,j)[0]!=a[0]; j+=1;);
+      a=tir_play(m,i);
+      ok &= (a[0]==0 || a[0]==1) && a[1]>=0 && a[1]<=200 && a[2]>=0 && a[2]<=8 && a[2]==floor(a[2]);
       ok &= z[0]<=tir_count() && pf_zone_set(z,z[0],z[1],z[2],z[3],z[4],z[5],z[6],z[7]) &&
         abs(v[0]+21)<=27 && abs(v[1])<=100 && abs(v[2])<=100;
       ok ? (t=tir_tape(z[0]); ok &= z[6]<=t[0]-2 && z[7]<=t[0];);
@@ -120,33 +137,38 @@ function tir_basename(dest,path) local(j) (
 );
 // Version 1 stored only the prefix and embedded PCM. Linked records retain
 // expected length and rate so a missing file never erases a split or a trim.
-function tir_file() local(m,i,t,n,r,ok,writing,old,state,path) (
+function tir_file() local(m,i,t,n,r,ok,writing,old,state,path,version,ch) (
   m=pf_midi_end(); writing=file_avail(0)<0;
   ok=file_mem(0,m,tir_prefix())==tir_prefix();
-  old=m[0]==1 && !writing;
-  ok &= (old || m[0]==2) && m[1]>=1 && m[1]<=32 && floor(m[1])==m[1];
+  version=m[0]; old=m[0]==1 && !writing;
+  ok &= (old || version==2 || version==3) && m[1]>=1 && m[1]<=32 && floor(m[1])==m[1];
   ok ? (old ? tir_ids(m) : ok=file_mem(0,tir_meta(m,1),224)==224;);
+  ok ? (
+    version==3 ? ok=file_mem(0,tir_play(m,1),96)==96 : memset(tir_play(m,1),0,96);
+    m[0]=3;
+  );
   i=2; loop(7,
     t=tir_tape(i); state=tir_mode(i); path=900+i;
     writing ? (
       n=tir_refs(m,i) ? t[0] : 0; state[0] ? n=-n; file_var(0,n);
       n ? (
-        r=t[1]; file_var(0,r);
+        r=t[1]; file_var(0,r); ch=tir_channels(i)[0]; file_var(0,ch);
         n<0 ? file_string(0,path) : (
-          tir_basename(#tir_name,path); file_string(0,#tir_name); file_mem(0,t+2,n);
+          tir_basename(#tir_name,path); file_string(0,#tir_name); file_mem(0,t+2,n*ch);
         );
       );
     ) : (
-      t[0]=state[0]=0; strcpy(path,"");
+      tir_channels(i)[0]=1; t[0]=state[0]=0; strcpy(path,"");
       ok && file_avail(0)>0 ? (
         file_var(0,n);
         n ? (
           file_var(0,r);
-          ok=abs(n)>=2 && abs(n)<=tir_limit() && n==floor(n) && r>=8000 && r<=768000;
+          ch=1; version==3 ? file_var(0,ch);
+          ok=(ch==1 || ch==2) && abs(n)>=2 && abs(n)<=tir_limit() && n==floor(n) && r>=8000 && r<=768000;
           ok && !old ? file_string(0,path);
           ok ? (
-            n<0 ? (ok=!old && strlen(path)>0; state[0]=2;) : ok=file_mem(0,t+2,n)==n;
-            ok ? (t[0]=abs(n); t[1]=r;);
+            n<0 ? (ok=!old && strlen(path)>0; state[0]=2;) : ok=file_mem(0,t+2,n*ch)==n*ch;
+            ok ? (tir_channels(i)[0]=ch; t[0]=abs(n); t[1]=r;);
           );
         );
       ) : ok=0;

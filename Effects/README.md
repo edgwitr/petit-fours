@@ -289,9 +289,25 @@ Chantilly 用に 4912〜5311 に左右平均の波形も保存する。Press と
 
 ### Ganache のメモリと検証
 
+### サンプルを発振源にする
+
+[sampler](sampler.jsfx-inc) は Slice と Tiramisu 共通の最小ジェネレータ。math、media、sampler の順に読み込む。各声に一度だけ `pf_reader_width()` セルを確保する。PCM はヘッダを除いた先頭アドレスで、ステレオは LR 交互。再生中は呼び出し側が素材を保持する。
+
+```eel
+// Trigger
+pf_sampler_start(v,pcm,frames,channels,source_rate/srate);
+pf_sampler_loop(v,0);
+// Each sample
+voice.pf_sampler_tick(v,1);
+spl0=voice.left;
+spl1=voice.right;
+```
+
+開始時はループなし。フェード長は元音声のフレーム数で指定する。負で解除、0 で単純反復、正で末尾と先頭を重ねる。tick の第2引数は速度倍率。MIDI、音量、エンベロープはホストが担当する。
+
 ### 鍵域で素材を共有する
 
-[zones](zones.jsfx-inc) はホスト内で音声を共有する。math、media、pool、zones の順に読み込む。次は読み込み済みの tape を MIDI 59 と 60 の間で分ける例。tape は正のアドレスにフレーム数、元のレート、モノラル PCM の順に置く。領域は pf_midi_init の後に一度だけ確保する。
+[zones](zones.jsfx-inc) はホスト内で音声を共有する。math、media、sampler、pool、zones の順に読み込む。次は読み込み済みの tape を MIDI 59 と 60 の間で分ける例。tape は正のアドレスにフレーム数、元のレート、モノラル PCM の順に置く。領域は pf_midi_init の後に一度だけ確保する。
 
 ```eel
 bank=pf_reserve(pf_source_width());
@@ -302,14 +318,14 @@ pf_zone_set(rows,1,0,59,1,127,48,0,128);
 pf_zone_set(rows+pf_zone_width(),1,60,127,1,127,60,128,0);
 ```
 
-- 素材は ID ごとに 2 セル。アドレスと世代を持つ。差し替え時は同じ ID に再登録する。取り外す場合はアドレスを 0 にする。音声スレッドで変更し、同じ領域を上書きするときも世代を更新する。
+- 素材は ID ごとに 3 セル。アドレス、世代、チャンネル数を持つ。ステレオは `pf_source_audio(bank,1,1,tape,2)` で登録する。差し替え時は同じ ID に再登録する。取り外す場合はアドレスを 0 にする。音声スレッドで変更し、同じ領域を上書きするときも世代を更新する。
 - 鍵域は 8 セル。素材 ID、最低音、最高音、最小・最大ベロシティ、基準音、開始位置、終了位置。鍵盤とベロシティは両端を含む。フレームは 0 始まりで終了位置を含まない。終了位置 0 は素材末尾。保存対象はこの設定と素材ごとのデータで、実行時アドレスは保存しない。
 - 打鍵時に `pf_zone_next(rows,2,0,note,velocity)` で一致する行番号を得る。0 は該当なし。重ねる場合は第 3 引数に直前の行番号を渡す。各行に対し `pf_zone_start(reader,bank,1,pf_pool_row(rows,pf_zone_width(),i),note)` で再生を開始する。
-- 再生中の各声・各レイヤーに独立した 6 セルを割り当てる。毎サンプル `pf_zone_tick(reader,1)` で読み、音量とエンベロープは呼び出し側で適用する。reader[0] が 0 になったら終了。鍵域編集は次の打鍵に反映し、素材の世代が変わると古い声は止まる。
+- 再生中の各声・各レイヤーに独立した 8 セルを割り当てる。毎サンプル `voice.pf_zone_tick(reader,1)` で voice.left と voice.right を読み、音量とエンベロープは呼び出し側で適用する。reader[0] が 0 になったら終了。鍵域編集は次の打鍵に反映し、素材の世代が変わると古い声は止まる。
 
 ### 素材の取り込み
 
-[media](media.jsfx-inc) はファイルを閉じるまでを担当する。作業領域は上限の 2 倍。target が 0 の場合は元のレートを返し、IR ではホストのレートを要求する。読み切れないときは長さ 0 を返す。録音用バッファへの反映はブロックの先頭で行う。ドロップ時は画面側で先にデコードし、リンクの復元は画面を開かずに最初のブロックで行う。
+[media](media.jsfx-inc) はファイルを閉じるまでを担当する。`clip.pf_media_load(fd,dst,raw,limit,target,1)` は元のチャンネル数を clip.channels に保持する。pf_media_read はモノに変換する。作業領域は上限の 2 倍。target が 0 の場合は元のレートを返し、IR ではホストのレートを要求する。読み切れないときは長さ 0 を返す。録音用バッファへの反映はブロックの先頭で行う。ドロップ時は画面側で先にデコードし、リンクの復元は画面を開かずに最初のブロックで行う。
 
 [capture](capture.jsfx-inc) の保存列はフレーム数、レート、モノラル PCM の順。先頭が −1 の場合だけ file_string でパスを保存する。復元時にはデータを読み切るまで長さを公開しない。欠損時もパスを保持する。
 

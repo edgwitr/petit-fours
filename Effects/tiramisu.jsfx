@@ -1,7 +1,7 @@
 desc:Petit Fours - Tiramisu
 // Studio 80 Z instrument output | Multisampler
 tags: instrument sampler polyphonic
-options:maxmem=8388608
+options:maxmem=10485760
 <? include("recipe.jsfx-inc"); ?>
 <?
 control(1,"Output",-15,-60,0,0.1,"");
@@ -23,6 +23,7 @@ import voice.jsfx-inc
 import midi.jsfx-inc
 import pool.jsfx-inc
 import media.jsfx-inc
+import sampler.jsfx-inc
 import zones.jsfx-inc
 import links.jsfx-inc
 import panel.jsfx-inc
@@ -44,13 +45,16 @@ bank=pf_reserve(tir_count()*pf_source_width());
 plan=pf_reserve(tir_size());
 readers=pf_reserve(9*4*tir_reader_size());
 preview_zone=pf_reserve(pf_zone_width());
-peaks=pf_reserve(1024);
+turns=pf_reserve(128*8);
+choices=pf_reserve(8);
+hits=pf_reserve(4);
+peaks=pf_reserve(2048);
 lit=pf_reserve(32);
 probe=pf_reserve(2);
 cuts=pf_reserve(2); cuts[0]=60; cuts[1]=90;
 probe[0]=60; probe[1]=90;
 tir_bake();
-model[0]!=2 ? tir_factory(model,2);
+model[0]!=3 ? tir_factory(model,2);
 selected=max(1,min(model[1],selected));
 rebind=1; revision+=1;
 tail_decay=pf_env_release(5);

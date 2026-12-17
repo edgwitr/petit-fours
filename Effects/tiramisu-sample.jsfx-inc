@@ -1,23 +1,28 @@
 // Cache signed extrema per display column. Rebuild only on tape generation changes.
-function tir_peaks(id,t) local(i,j,k,lo,hi,x,n,peak,gen) (
+function tir_peaks(id,t) local(i,j,k,lo,hi,x,n,peak,gen,c,ch,base) (
   gen=pf_pool_row(bank,pf_source_width(),id)[1];
   cached_id!=id || cached_gen!=gen ? (
-    n=t[0]; peak=0; i=0;
-    loop(512,
-      j=floor(i*n/512); k=max(j+1,floor((i+1)*n/512)); lo=hi=0;
-      loop(k-j,x=t[j+2]; lo=min(lo,x); hi=max(hi,x); j+=1;);
-      peaks[i]=lo; peaks[i+512]=hi; peak=max(peak,max(-lo,hi)); i+=1;
+    n=t[0]; peak=0; c=0; ch=tir_channels(id)[0];
+    loop(ch,
+      base=peaks+c*1024; i=0;
+      loop(512,
+        j=floor(i*n/512); k=max(j+1,floor((i+1)*n/512)); lo=hi=0;
+        loop(k-j,x=t[j*ch+2+c]; lo=min(lo,x); hi=max(hi,x); j+=1;);
+        base[i]=lo; base[i+512]=hi; peak=max(peak,max(-lo,hi)); i+=1;
+      );
+      c+=1;
     );
-    wave_scale=59/max(0.00001,peak); cached_id=id; cached_gen=gen;
+    wave_scale=59/ch/max(0.00001,peak); cached_id=id; cached_gen=gen;
   );
 );
-function tir_wave() local(z,id,t,n,stop,state,i,x,left,right,y,pos,hit,side) (
+function tir_wave() local(z,id,t,n,stop,state,i,x,left,right,y,pos,hit,side,ch,c,base,mid) (
   z=tir_row(model,selected); id=z[0]; t=tir_tape(id); n=t[0]; state=tir_mode(id);
   ui_panel(14,466,544,216);
   tir_basename(#tr,900+id);
   sprintf(#label,"SAMPLE   %02d    /    %s",id,tir_builtin(id) ? tir_title(id) : strlen(#tr) ? #tr : "Embedded");
   ui_color(); gfx_setfont(3); gfx_x=30*ui_s; gfx_y=478*ui_s; gfx_drawstr(#label,0,289*ui_s,500*ui_s);
-  sprintf(#tr,"%d Hz   /   %.3f s   /   %d refs",t[1],n/max(1,t[1]),tir_refs(model,id));
+  ch=tir_channels(id)[0];
+  sprintf(#tr,"%s  /  %d Hz  /  %.3f s  /  %d refs",ch==2?"ST":"M",t[1],n/max(1,t[1]),tir_refs(model,id));
   ui_dim(); ui_text(431,486,#tr,3,1);
   ui_pair(0.95,0.90,0.84,0.10,0.07,0.08); ui_box(30,504,512,128);
   state[0]==2 ? (
@@ -51,9 +56,12 @@ function tir_wave() local(z,id,t,n,stop,state,i,x,left,right,y,pos,hit,side) (
     );
     stop=z[7] ? z[7] : n; left=30+512*z[6]/n; right=30+512*stop/n;
     ui_color(); gfx_a=0.11; ui_box(left,504,right-left,128); gfx_a=1;
-    i=0; loop(512,
-      x=30+i; x<left || x>=right ? (ui_dim(); gfx_a=0.38;) : ui_color();
-      y=568-wave_scale*peaks[512+i]; ui_box(x,y,1,1+568-y-wave_scale*peaks[i]); i+=1;
+    c=0; loop(ch,
+      base=peaks+c*1024; mid=504+(c+0.5)*128/ch;
+      i=0; loop(512,
+        x=30+i; x<left || x>=right ? (ui_dim(); gfx_a=0.38;) : ui_color();
+        y=mid-wave_scale*base[512+i]; ui_box(x,y,1,1+mid-y-wave_scale*base[i]); i+=1;
+      ); c+=1;
     );
     ui_blue(); ui_box(left,504,2,128); ui_box(left,504,9,8);
     ui_box(right-2,504,2,128); ui_box(right-9,624,9,8);

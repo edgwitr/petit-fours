@@ -1,16 +1,16 @@
-// Import math, media and pool first. The host owns all three arrays.
-// Sources: [tape address, generation]. Tape: [frames, rate, mono PCM...]
+// Import math, media, sampler and pool first. The host owns all three arrays.
+// Sources: [tape address, generation, channels]. Tape: [frames, rate, interleaved PCM...]
 // Rebind before replacing a tape, including in-place edits. Zero detaches it.
 @init
-function pf_source_width() (2;);
+function pf_source_width() (3;);
 function pf_zone_width() (8;);
-function pf_reader_width() (6;);
-function pf_source_bind(bank,count,id,tape) local(s) (
+function pf_source_audio(bank,count,id,tape,ch) local(s) (
   id>=1 && id<=count && id==floor(id) ? (
     s=pf_pool_row(bank,pf_source_width(),id);
-    s[0]=tape; s[1]+=1;
+    s[0]=tape; s[2]=ch; s[1]+=1;
   ) : 0;
 );
+function pf_source_bind(bank,count,id,tape) (pf_source_audio(bank,count,id,tape,1););
 // Stable source ID, inclusive MIDI bounds, root, half-open frame range.
 // End 0 follows the end of the source. Offline zones retain their mapping.
 function pf_zone_set(z,id,lo,hi,soft,hard,root,first,stop) local(ok) (
@@ -34,31 +34,22 @@ function pf_zone_next(rows,count,after,note,velocity) local(i,z,hit) (
   );
   hit;
 );
-// Resolve the source once per note. Only the six playback cells are copied.
+// Resolve the source once per note.
 function pf_zone_start(v,bank,count,z,note) local(id,s,t,n) (
   v[0]=0; id=z[0];
   id>=1 && id<=count && id==floor(id) ? (
     s=pf_pool_row(bank,pf_source_width(),id); t=s[0];
     t && z[6]>=0 && floor(z[6])==z[6] && floor(z[7])==z[7] ? (
       n=(z[7] ? min(t[0],z[7]) : t[0])-z[6];
-      n>=2 && t[1]>0 ? (
-        v[0]=n; v[1]=s; v[2]=s[1]; v[3]=t+2+z[6];
-        v[4]=0; v[5]=pf_sample_step(t[1],note-z[5]);
+      pf_sampler_start(v,t+2+z[6]*s[2],n,s[2],pf_sample_step(t[1],note-z[5])) ? (
+        v[1]=s; v[2]=s[1];
       );
     );
   );
   v[0]>0;
 );
 // speed is a positive multiplier (1 for normal playback). No envelope here.
-function pf_zone_tick(v,speed) local(s,y) (
-  y=0;
-  v[0] ? (
-    s=v[1];
-    v[2]!=s[1] || speed<=0 ? v[0]=0 : (
-      y=pf_sample_read(v[3],v[4],v[0]);
-      v[4]+=v[5]*speed;
-      v[4]>=v[0] ? v[0]=0;
-    );
-  );
-  y;
+function pf_zone_tick(v,speed) (
+  v[0] && v[2]!=v[1][1] ? v[0]=0;
+  this.pf_sampler_tick(v,speed);
 );

@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全80種。Init を除く305種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全80種。Init を除く306種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
 
 導入は Effects ディレクトリの中身をまとめて REAPER の `Effects/petit-fours` に置く。REAPER 7.35 で動作確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -304,16 +304,18 @@ Tone、Blend、Width、Motion は全画面で操作でき、Motion は LFO B の
 
 [AfterDinner.RPP](Examples/AfterDinner.RPP) は **Tiramisu** の6小節。冒頭はカップを模した合成音の弱打と強打。MIDI 60 以上では強さ 90 から短い打音が重なる。3小節目から Sprout と Biscuit が入る。
 
-- **Factory / Map** で全域の Init、初期状態の After Dinner、左右に広がる Duet を選ぶ。マップ全体が置き換わるので自作の楽器は先に保存する。
+- **Factory / Map** で全域の Init、初期状態の After Dinner、左右に広がる Duet、交互発音の Carousel を選ぶ。マップ全体が置き換わるので自作の楽器は先に保存する。
 - 中央の行か左の矩形を選ぶ。重なる場所はクリックで順送り。鍵盤の上側ほど強く試奏できる。
 - 右の **ZONE** で分割・追加・削除・範囲編集を行う。**SPLIT POINT** の数値を上下ドラッグし、隣の **Split key / Split velocity** を押すとその値から新しい範囲が始まる。打鍵やマップの位置は **Use last hit** で取り込む。**+ Layer** は同じ範囲を −12 dB で重ねる。
 - 選択中の行に WAV をドロップするとその行だけ差し替わる。右の **Sources** からも中央の素材一覧を開ける。右の数値は上下ドラッグ。Start / End はフレーム単位。発音中の音は打鍵時の設定を使う。
-- 8打鍵と試奏1音、各4層、32ゾーン。内蔵4素材と追加7素材。1素材576,000フレームまで（48 kHz で12秒）。ステレオはモノに合成。初期状態では共有素材を一度だけ RPP に埋め込む。
+- 8打鍵と試奏1音、各4層、32ゾーン。内蔵4素材と追加7素材。1素材576,000フレームまで（48 kHz で12秒）。モノは M、ステレオは ST と表示し、左右の波形を上下に分けて再生時も保持する。初期状態では共有素材を一度だけ RPP に埋め込む。
 - 左下 **SAMPLE** の青い端を横ドラッグして IN / OUT を決める。Shift を押しながらで1論理ピクセルにつき1フレーム。ダブルクリックでその端をリセット。表示だけをピークに合わせて拡大する。上の Attack、Release、Output は上下ドラッグ。
+- 右の **Loop** で IN から OUT の手前までをリリース中も繰り返す。隣の数値で継ぎ目のフェードを 0〜200 ms から選ぶ。上限は区間の半分。重ねた冒頭は次の周回で飛ばす。
+- **RR** を同じ番号（1〜8）にしたゾーンは、鍵と強さが合う再生可能な候補から順番に一つずつ鳴る。順番は鍵ごとに独立し、Panic でリセット。Off は毎回重なる。**Carousel** で同じ鍵を連打すると Ceramic Cup、Walnut、Sugar Glass が交代し、長押しすると Velvet が伸びる。
 - 中央の **Sources** では **Play** で元の音を試聴し、素材名で選択ゾーンだけを差し替える。IN / OUT は全長に戻り、Root、鍵域、音量、マクロは維持される。**Refs** の数字で使用ゾーンを巡回する。参照数ゼロの追加素材は再利用や再読込で消える。
 - **Factory** は Ceramic Cup（陶器）、Walnut（短い木の打音）、Sugar Glass（ガラスの響き）、Velvet（柔らかい持続音）。全て C4、48 kHz、1.2 秒の合成素材。プロジェクトには ID だけを保存する。
 - 取り込み後に波形下の **Embedded** を押すと **Linked** になり、共有する全ゾーンが絶対パスで外部音声を参照する。配布時は埋め込み推奨。埋め込み保存後は元のファイル名だけを保持する。
-- リンク切れや長さ・レートの変更時は該当素材だけ無音になる。**Relink all refs...** を押して同じフレーム数・レートの WAV をドロップすると全参照を再接続する。内容の同一性は検査しない。通常のドロップは選択中の1ゾーンだけを新しい埋め込み素材に替える。
+- リンク切れや長さ・レート・チャンネル数の変更時は該当素材だけ無音になる。**Relink all refs...** を押して同じフレーム数・レート・チャンネル数の WAV をドロップすると全参照を再接続する。内容の同一性は検査しない。通常のドロップは選択中の1ゾーンだけを新しい埋め込み素材に替える。
 - 右の **MACRO / ON NOTE** から Gain、Pan、Tune にそれぞれ M1〜M8 を一つ選び、右隣で変化量を指定する。下の M1〜M8 は全ゾーン共通で REAPER からも操作できる。次の打鍵から反映。
 
 [Prism.RPP](Examples/Prism.RPP) は前半が Slice、後半が Granita。同じ短い弦の音を内蔵している。
@@ -641,7 +643,7 @@ Assort 左下の Factory presets と Charlotte 右上の FX + Mods presets か�
 | Peel | Double, Swell |
 | Slice | Low, Skip |
 | Granita | Cloud, Frost |
-| Tiramisu | After Dinner, Duet |
+| Tiramisu | After Dinner, Duet, Carousel |
 | Sprinkle | Scatter, Sample |
 | Wafer | Ramp, Gate |
 | Icing | Ramp, Gate |

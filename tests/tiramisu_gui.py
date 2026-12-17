@@ -18,6 +18,8 @@ src=host_sections(fx/'tiramisu.jsfx').replace('desc:Petit Fours - Tiramisu',titl
 src=src.replace("import link-panel.jsfx-inc","").replace("@init",(fx/"link-panel.jsfx-inc").read_text()+chr(10),1)
 src=src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
 src=src.replace('mouse_', 'qa_')
+import re
+src=re.sub(r'gfx_showmenu\("[^"]+"\)', 'qa_menu', src)
 head,gui=src.split('@gfx 1080 720')
 src=head.split('@block')[0]+'''@block
 @sample
@@ -27,21 +29,22 @@ function test(ok,tag) (
   total+=1;
   ok ? passed+=1 : (strcat(#errors," "); strcat(#errors,tag););
 );
-qa_cap=qa_x=qa_y=0;
+qa_menu=qa_cap=qa_x=qa_y=0;
 !frame ? (
   attack=pf_env_attack(3); release=pf_env_release(180); target=gain;
   read_at=write_at=events; tir_block();
   tir_tape(2)[0] ? (
+    test(tir_play(plan,31)[0]==1 && tir_play(plan,31)[1]==20 && tir_play(plan,31)[2]==3,"playback");
     test(model[1]==32 && tir_refs(model,2)==30,"restore");
     test(tir_row(plan,31)[0]==10 && tir_tape(10)[0]==57600,"glass");
-    test(tir_tape(2)[1]==32000 && tir_tape(2)[257]==0.25,"pcm");
+    test(tir_tape(2)[1]==32000 && tir_channels(2)[0]==2 && tir_tape(2)[512]==0.75 && tir_tape(2)[513]==-0.25,"pcm");
     tir_note(0,0,90,0); test(abs(readers[5]-32000/srate*pf_semitones(-60))<0.00001,"rate");
     test(tir_meta(model,32)[1]==4 && tir_meta(model,32)[2]==-12,"links");
     test(tir_row(model,32)[0]==3 && tir_row(model,32)[6]==64,"trim");
     fd=file_open("FOLDER/linked.wav");
     fd>=0 ? (
       file_close(fd);
-      test(tir_mode(3)[0]==1 && tir_tape(3)[2]==0.25,"linked");
+      test(tir_mode(3)[0]==1 && tir_tape(3)[2]==0.75 && tir_tape(3)[3]==-0.25,"linked");
     ) : (
       test(tir_mode(3)[0]==2 && !tir_row(plan,32)[0],"offline");
       relink=3; test(!tir_stage("FOLDER/coffee.wav",32),"relink"); tir_block();
@@ -50,9 +53,9 @@ qa_cap=qa_x=qa_y=0;
     frame=100;
   ) : (
     test(model[1]==3 && tir_refs(model,1)==3,"factory");
-    tir_event(144,59,127); test(0[6]==1 && readers[9]==1,"low");
-    tir_event(144,60,89); test(16[6]==1 && tir_first(16)[9]==2,"soft");
-    tir_event(144,60,90); test(32[6]==2 && tir_first(32)[9]==2,"hard");
+    tir_event(144,59,127); test(0[6]==1 && readers[11]==1,"low");
+    tir_event(144,60,89); test(16[6]==1 && tir_first(16)[11]==2,"soft");
+    tir_event(144,60,90); test(32[6]==2 && tir_first(32)[11]==2 && tir_first(32)[tir_reader_size()+11]==3,"hard");
     test(abs(tir_first(32)[5]-48000/srate)<0.00001,"pitch");
     loop(500,tir_sample(); peak=max(peak,abs(spl0));); test(peak>0.01 && peak<1,"audio");
     tir_event(176,64,127); tir_event(128,60,0);
@@ -62,6 +65,18 @@ qa_cap=qa_x=qa_y=0;
     loop(8,tir_event(144,60+j,100); j+=1;);
     test(112[6]==2 && 112[1]==67,"chord");
     tir_event(144,70,100); test(0[1]==70 && 0[6]==2,"steal");
+    test(pf_next_cell<=__memtop(),"capacity");
+    tir_factory(model,4); revision+=1; panic=1; tir_block();
+    test(tir_choose(60,99)==2 && hits[0]==4 && hits[1]==1,"rr1");
+    test(tir_choose(60,99)==2 && hits[1]==2,"rr2");
+    test(tir_choose(61,99)==2 && hits[1]==1,"key turn");
+    test(tir_choose(60,99)==2 && hits[1]==3,"rr3");
+    test(tir_choose(60,99)==2 && hits[1]==1,"cycle");
+    tir_row(plan,2)[3]=110;
+    test(tir_choose(60,99)==2 && hits[1]==3,"skip");
+    tir_note(60,0,99,0); loop(32000,tir_sample(););
+    test(0[6]==2 && readers[0] && readers[7]==3840,"sustain");
+    tir_event(128,60,0); loop(24000,tir_sample();); test(!0[0],"release");
     tir_factory(model,1); revision+=1; panic=1; tir_block();
     probe[0]=72; probe[1]=111;
   );
@@ -92,6 +107,9 @@ frame==40 ? (qa_cap=1; qa_x=597; qa_y=74;);
 frame==42 ? (qa_cap=1; qa_x=637; qa_y=201;);
 frame==44 ? (qa_cap=1; qa_x=151; qa_y=174;);
 frame==46 ? (qa_cap=1; qa_x=980; qa_y=310;);
+frame==48 ? (qa_cap=1; qa_x=843; qa_y=448;);
+frame==50 ? (qa_cap=1; qa_menu=5; qa_x=910; qa_y=448;);
+frame==52 ? (qa_cap=1; qa_menu=4; qa_x=1000; qa_y=448;);
 // U in the fixture performs exactly one drag through the production editor.
 gfx_getchar()==117 ? undo_drag=1;
 undo_drag==1 ? (qa_cap=1; qa_x=30; qa_y=550;);
@@ -110,6 +128,16 @@ frame==10 ? (
   loop(3,tir_add(model,3,0,0););
   test(!tir_add(model,3,0,0) && model[1]==6,"depth");
   test(!tir_stage("FOLDER/coffee.wav",3),"load"); tir_block();
+  tir_listen(2); loop(80,tir_sample(););
+  test(spl0>0 && abs(spl0+3*spl1)<0.00001,"stereo");
+  probe_v=tir_first(128);
+  pf_sampler_start(probe_v,tir_tape(2)+2,8,2,1);
+  pf_sampler_loop(probe_v,2); probe_v[4]=7;
+  tir_tape(2)[16]=0.25;
+  qa_gen.pf_sampler_tick(probe_v,1);
+  test(qa_gen.left==0.5 && qa_gen.right==-0.25 && probe_v[4]==2,"xfade");
+  tir_tape(2)[16]=0.75; qa_gen.pf_sampler_tick(probe_v,101);
+  test(probe_v[4]>=2 && probe_v[4]<8,"wrap");
   test(tir_refs(model,1)==5 && tir_refs(model,2)==1,"shared");
   test(tir_stage("FOLDER/missing.wav",3)==4 && !pending,"missing");
   tir_factory(model,1); tir_row(model,1)[0]=2;
@@ -132,7 +160,7 @@ frame==27 ? (
   tir_row(model,32)[6]=64;
   pf_link_set(tir_meta(model,32)+1,4,-12,0); slider8=100;
   revision+=1; panic=1; tir_block();
-  tir_note(60,0,90,0); test(abs(readers[6]-pf_gain(-12))<0.0001,"macro");
+  tir_note(60,0,90,0); test(abs(readers[8]-pf_gain(-12))<0.0001,"macro");
   test(tir_remove(plan,1) && tir_meta(plan,31)[0]==32 && tir_meta(plan,31)[1]==4,"stable");
   revision+=1;
 );
@@ -142,7 +170,7 @@ frame==29 ? (
 frame==29 ? (saved_rev=revision; panic=1; tir_block(););
 frame==30 || frame==36 || frame==38 ? (
   expected=frame==30?9:frame==36?11:10;
-  test(tir_first(128)[3]==tir_tape(expected)+2 && !tir_first(128)[9],"listen");
+  test(tir_first(128)[3]==tir_tape(expected)+2 && !tir_first(128)[11],"listen");
   peak=0; loop(4096,tir_sample(); peak=max(peak,abs(spl0)););
   test(peak>0.005 && peak<1,"audible");
 );
@@ -151,6 +179,7 @@ frame==33 ? (test(selected==1 && revision==saved_rev,"refs"); tir_select(31););
 frame==35 ? test(tir_row(plan,31)[0]==10 && tir_refs(plan,2)==30 && tir_valid_map(model),"assign");
 frame==43 ? test(!sources_tab && selected==32,"list");
 frame==45 ? test(selected==31 && probe[0]==30,"map");
+frame==53 ? test(tir_play(plan,31)[0]==1 && tir_play(plan,31)[1]==20 && tir_play(plan,31)[2]==3,"controls");
 gfx_set(0,0,0); gfx_rect(0,0,gfx_w,48);
 gfx_set(1,1,1); gfx_x=10; gfx_y=10; gfx_setfont(2);
 gfx_printf("Tiramisu QA %d/%d    %d Hz   Fail%s",passed,total,srate,#errors);

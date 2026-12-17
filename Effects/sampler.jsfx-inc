@@ -1,0 +1,35 @@
+// Slice generator. Import media first. Interleaved PCM, one cursor per voice.
+// No file I/O, key mapping, gain or envelope. speed is a positive multiplier.
+@init
+function pf_reader_width() (8;);
+function pf_sampler_start(v,data,frames,channels,step) (
+  v[0]=0;
+  frames>=2 && frames==floor(frames) && (channels==1 || channels==2) && step>0 ? (
+    v[0]=frames; v[1]=v[2]=0; v[3]=data; v[4]=0; v[5]=step;
+    v[6]=channels; v[7]=-1;
+  );
+  v[0]>0;
+);
+// Negative fade disables looping. Skip the blended head on subsequent passes.
+function pf_sampler_loop(v,fade_frames) (
+  v[7]=fade_frames<0 ? -1 : min(floor(v[0]*0.5),floor(fade_frames));
+);
+function pf_sampler_tick(v,speed) instance(left,right) local(n,p,d,c,f,mix,q,period) (
+  left=right=0; n=v[0];
+  n && speed>0 ? (
+    d=v[3]; c=v[6]; p=v[4]; f=v[7];
+    left=pf_sample_channel(d,p,n,c,f==0);
+    right=c==1 ? left : pf_sample_channel(d+1,p,n,c,f==0);
+    f>0 && p>=n-f ? (
+      q=p-(n-f); mix=q/f;
+      left+=(pf_sample_channel(d,q,n,c,0)-left)*mix;
+      right=c==1 ? left : right+(pf_sample_channel(d+1,q,n,c,0)-right)*mix;
+    );
+    p+=v[5]*speed;
+    p>=n ? (
+      f<0 ? v[0]=0 : (period=n-f; p-=floor((p-f)/period)*period;);
+    );
+    v[4]=p;
+  ) : v[0]=0;
+  left;
+);

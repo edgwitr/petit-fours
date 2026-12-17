@@ -4,6 +4,9 @@
 
 ## Tiramisu
 
+- [x] C で REAPER 7.35、48 kHz の模擬入力と DSP 56/56、混在保存の復元 8/8、共用素材と再生部 27/27。ST の上下波形を確認。
+- [ ] 実マウスで Carousel を選び、同じ鍵の連打と長押しで打音の交代と Velvet の持続を聴く。Loop の時間と RR 番号を変更し、短い区間の継ぎ目と左右の定位を確認。
+
 - [x] 左にマップと波形、中央に Zones / Sources。REAPER 7.35、48 kHz で模擬入力と発音 43/43、内蔵 Sugar Glass と埋め込み・外部参照の混在復元 7/7。試聴は割り当てと編集履歴に影響しない。
 
 検証は `python3 -B tests/tiramisu_gui.py` が出力する RPP を新しいタブで開く。QA を表示して保存し、閉じてから再度開く。確認後にタブを閉じて `python3 -B tests/tiramisu_gui.py --clean`。

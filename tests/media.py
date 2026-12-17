@@ -40,7 +40,7 @@ wav(folder/'long.wav',48000,(16384,),240000)
 wav(folder/'silence.wav',48000,(0,),20)
 wav(folder/'surround.wav',48000,(1,2,3),20)
 source=title+'\n'+(fx/'slice.jsfx').read_text().split('\n',1)[1]
-source=source.replace('import media.jsfx-inc','''import media.jsfx-inc
+source=source.replace('import sampler.jsfx-inc','''import sampler.jsfx-inc
 import pool.jsfx-inc
 import zones.jsfx-inc
 import delay.jsfx-inc
