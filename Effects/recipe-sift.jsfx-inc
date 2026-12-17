@@ -1,13 +1,14 @@
 <?
-control(1,"Cutoff (Hz)",2400,30,18000,1,"");
-control(2,"Resonance (%)",15,0,100,1,"");
-control(3,"Mix (%)",100,0,100,1,"");
+include("recipe-voice.jsfx-inc");
+voice_slider(1,sift_cutoff,"Cutoff (Hz)","",sift_cutoff[2]);
+voice_slider(2,sift_reso,"Resonance (%)","",sift_reso[2]);
+voice_slider(3,sift_mix,"Mix (%)","",sift_mix[2]);
 control(4,"Pass",0,0,2,1,"{Low,Band,High}");
 theme(5);
 unit(1,"Sift","Filter",0,0,0,0);
-field(0,1,"Cutoff",-1,1);
-field(1,2,"Resonance",-2,0);
-field(2,3,"Mix",-2,0);
+field(0,1,"Cutoff",-1,sift_cutoff[6]);
+field(1,2,"Resonance",-2,sift_reso[6]);
+field(2,3,"Mix",-2,sift_mix[6]);
 modes(4,"Low pass|Band pass|High pass");
 option(0,"Low pass");
 option(1,"Band pass");

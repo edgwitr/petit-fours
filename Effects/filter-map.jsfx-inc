@@ -2,22 +2,10 @@
 <? include("recipe.jsfx-inc"); ?>
 <? rack_pass=1; include("recipe-sift.jsfx-inc"); ?>
 function pf_sift_cutoff_value(v) (<? printf("%g*(%g/%g)^v",8[2],8[3],8[2]); ?>;);
-function pf_sift_cutoff_init() (<? printf("%g",8[1]); ?>;);
-function pf_sift_cutoff_mod(base,amount) (pf_mod_octaves(base,amount,4,30,18000););
-function pf_sift_cutoff_min() (30;);
-function pf_sift_cutoff_max() (18000;);
+function pf_sift_cutoff_mod(base,amount) (pf_mod_octaves(base,amount,4,<? printf("%g,%g",8[2],8[3]); ?>););
 function pf_sift_resonance_value(v) (<? printf("%g+%g*v",16[2],16[3]-16[2]); ?>;);
-function pf_sift_resonance_init() (18;);
-function pf_sift_resonance_mod(base,amount) (pf_mod_linear(base,amount,100,0,100););
-function pf_sift_resonance_min() (0;);
-function pf_sift_resonance_max() (100;);
+function pf_sift_resonance_mod(base,amount) (pf_mod_linear(base,amount,100,<? printf("%g,%g",16[2],16[3]); ?>););
 function pf_sift_mix_value(v) (<? printf("%g+%g*v",24[2],24[3]-24[2]); ?>;);
-function pf_sift_mix_init() (<? printf("%g",24[1]); ?>;);
-function pf_sift_row(q) (
-  q[1]=pf_sift_cutoff_init();
-  q[2]=pf_sift_resonance_init();
-  q[4]=pf_sift_mix_init();
-);
 <? include("recipe-coulis.jsfx-inc"); ?>
 function pf_coulis_frequency_value(v) (<? printf("%g*(%g/%g)^v",8[2],8[3],8[2]); ?>;);
 function pf_coulis_frequency_init() (<? printf("%g",8[1]); ?>;);

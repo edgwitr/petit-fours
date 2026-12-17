@@ -3,8 +3,9 @@ desc:Petit Fours - Sugar
 tags: modulation oscillator
 <? include("recipe.jsfx-inc"); ?>
 <?
+include("recipe-voice.jsfx-inc");
 control(1,"Shape",0,0,3,1,"{Sine,Triangle,Saw,Pulse}");
-control(2,"Rate (Hz)",1,0.01,20000,0.01,":log");
+voice_slider(2,osc_rate,"Rate (Hz)",":log",1);
 control(3,"Level (dB)",-30,-60,-12,0.1,"");
 control(4,"Audio",0,0,1,1,"{Control only,Add audio}");
 theme(5);
@@ -56,7 +57,7 @@ ui_panel(14,52,572,46);
 ui_choice(1,0,0,26,60,136,"Sine"); ui_choice(1,1,0,163,60,136,"Tri");
 ui_choice(1,2,0,300,60,136,"Saw"); ui_choice(1,3,0,437,60,136,"Pulse");
 ui_panel(14,106,572,152);
-<? knob(2,83,172,"Rate","%.2f Hz",1); ?>;
+<? voice_knob(2,83,172); ?>;
 ui_dim(); ui_line(160,163,396,163);
 ui_color(); j=0;
 loop(237,

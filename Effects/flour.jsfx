@@ -3,8 +3,9 @@ desc:Petit Fours - Flour
 tags: instrument synth layer
 <? include("recipe.jsfx-inc"); ?>
 <?
+include("recipe-voice.jsfx-inc");
 control(1,"Shape",2,0,2,1,"{Soft,White,Air}");
-control(2,"Tone (Hz)",3800,100,16000,1,":log");
+voice_slider(2,flour_tone,"Tone (Hz)",":log",flour_tone[2]);
 control(3,"Attack (ms)",2,1,1500,1,":log");
 control(4,"Decay (ms)",90,5,2000,1,":log");
 control(5,"Sustain (%)",0,0,100,1,"");
@@ -54,5 +55,5 @@ ui_choice(1,0,2,26,59,198,"Soft");
 ui_choice(1,1,2,228,59,198,"White");
 ui_choice(1,2,2,430,59,198,"Air");
 ui_panel(14,106,632,122);
-<? knob(2,70,166,"Tone","%.0f Hz",1); ?>;
+<? voice_knob(2,70,166); ?>;
 <? layer_controls(166); ?>;

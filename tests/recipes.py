@@ -20,7 +20,7 @@ for i,name in enumerate(registry,1):
     cells=set()
     for j,n,fmt in re.findall(r'field\((\d+),(\d+),"[^"]+",(-?\d+),',recipe):
         assert int(j)<6 and j not in cells and int(fmt)!=0,name
-        assert f'control({n},' in recipe
+        assert re.search(rf'(?:control|voice_slider)\({n},',recipe,re.M)
         cells.add(j)
     assert cells and recipe.count('finish();')==1,name
     for fn in re.findall(r'\b(?:unit|motion|bands)\.(pf_\w+)\(',recipe):
@@ -33,12 +33,19 @@ for i,name in enumerate(registry,1):
 print(len(registry),'rack definitions, processors, reset sizes, sidechains and latency OK')
 
 pastry = (fx/'recipe-pastry.jsfx-inc').read_text()
-fields = voice_fields()
-assert fields['wt_position'][2:]==['25','0','100','0.1','0']
-assert fields['osc_tune'][2:]==['0','-24','24','1','0']
-assert fields['osc_level'][2:]==['75','0','100','1','0']
+voices = voice_fields()
+addresses = re.findall(r'(\w+)=(\d+);',(fx/'recipe-voice.jsfx-inc').read_text())
+assert {name for name,_ in addresses}==set(voices)
+starts = sorted(int(addr) for _,addr in addresses)
+assert starts[0]>=10000 and all(b-a>=8 for a,b in zip(starts,starts[1:]))
+for key,params in voices.items():
+    default,lo,hi,tick,curve = map(float,params[2:])
+    assert lo<=default<=hi and tick>0 and curve in (0,1) and (not curve or lo>0),key
+assert voices['wt_position'][2:]==['25','0','100','0.1','0']
+assert voices['osc_tune'][2:]==['0','-24','24','1','0']
+assert voices['osc_level'][2:]==['75','0','100','1','0']
 pastry = re.sub(r'^voice_dial\((\d+),(\w+)\);',
-                lambda m: 'dial('+m[1]+','+','.join(fields[m[2]])+');',pastry,flags=re.M)
+                lambda m: 'dial('+m[1]+','+','.join(voices[m[2]])+');',pastry,flags=re.M)
 nodes = re.split(r'^node\(', pastry, flags=re.M)[1:]
 kinds = set()
 for block in nodes:
@@ -67,6 +74,22 @@ stack = (fx/'recipe-stack.jsfx-inc').read_text()
 rows = re.findall(r'^generator\((\d+),"([^"]+)",(\d+),([01])\);',stack,re.M)
 assert [int(row[0]) for row in rows]==list(range(1,8))
 assert len({row[1] for row in rows})==len(rows)
+# The fourth knob has no modulation pair in the saved patch.
+slots, cells = set(), set()
+for binding,args in re.findall(r'^(stack_field|destination)\(([^)]+)\);',stack,re.M):
+    parts = args.split(',')
+    kind,slot,cell,x,span = map(int,parts[:5])
+    assert 1<=kind<=len(rows) and 1<=cell<=6 and 0<=slot<4
+    assert (kind,cell) not in cells and (kind,slot) not in slots
+    assert (span>0 if slot<3 else span==0)
+    cells.add((kind,cell))
+    slots.add((kind,slot))
+    if binding=='stack_field':
+        key,default = parts[5:]
+        field = voices[key]
+        value = field[2] if default==key+'[2]' else default
+        assert float(field[3])<=float(value)<=float(field[4]),args
+assert len(slots)==19 and {(k,s) for k,s in slots if s==3}=={(6,3),(7,3)}
 targets = (fx/'recipe-targets.jsfx-inc').read_text()
 columns = re.findall(r'^target\((\d+),"([^"]+)",(\d+)\);',targets,re.M)
 assert [int(row[0]) for row in columns]==list(range(10))

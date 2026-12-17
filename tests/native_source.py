@@ -30,9 +30,11 @@ def source(path):
     if 'voice_slider(' in body:
         fields = voice_fields()
         def slider(m):
-            specs = ','.join(fields[m[2]][2:6])
-            return f'control({m[1]},{m[3]},{specs},"");'
-        body = re.sub(r'^voice_slider\((\d+),(\w+),("[^"]+")\);',slider,body,flags=re.M)
+            n,key,label,options,default = m.groups()
+            field = fields[key]
+            if default==key+'[2]': default=field[2]
+            return f'control({n},{label},{default},{",".join(field[3:6])},{options});'
+        body = re.sub(r'^voice_slider\((\d+),(\w+),("[^"]+"),("[^"]*"),([^)]+)\);',slider,body,flags=re.M)
     if path.stem=='charlotte':
         labels=re.findall(r'^target\(\d+,"([^"]+)"',(fx/'recipe-targets.jsfx-inc').read_text(),re.M)
         assert len(labels)==10

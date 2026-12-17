@@ -40,6 +40,6 @@ ui_panel(14,50,452,162);
 ui_choice(4,0,0,29,60,134,"Low pass");
 ui_choice(4,1,0,173,60,134,"Band pass");
 ui_choice(4,2,0,317,60,134,"High pass");
-<? knob(1,96,149,"Cutoff","%.0f Hz",1); ?>;
+<? voice_knob(1,96,149); ?>;
 <? knob(2,240,149,"Resonance","%.0f %%",0); ?>;
-<? knob(3,384,149,"Mix","%.0f %%",0); ?>;
+<? voice_knob(3,384,149); ?>;

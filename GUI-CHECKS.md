@@ -4,6 +4,8 @@
 
 ## 発振器の共通ノブ
 
+- [x] Sugar、Flour、Sift、Palmier の単体版を REAPER 7.35 で開き、初期表示を確認。入力再現で Charlotte 235/235、Patisserie 266/266。ラック 50 種を 3 種のサンプルレートと 4 条件で検査し 600/600。
+
 - [x] REAPER 7.35 で JSFX への入力を再現。Charlotte 228/228、Patisserie 266/266、単体 Cinnamon 8/8、Flour 5/5。Cinnamon の Position は 25%、Tune は 0 st に戻る。Level は単体で −20 dB、Charlotte で 50%、Patisserie で 75%。
 - [ ] 単体 Cinnamon の Position を実マウスでドラッグし、ダブルクリックで 25% に戻す。画面操作の自動化では押下を確認できなかった。
 

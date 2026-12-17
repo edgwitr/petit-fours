@@ -11,8 +11,8 @@ function knob(n,x,y,label,fmt,curve) local(row) (
   row=n*8;
   printf("ui_knob(%d,%g,%g,\"%s\",\"%s\",%g,%g,%g,%g,%d)",n,x,y,label,fmt,row[2],row[3],row[4],row[1],curve);
 );
-function voice_slider(n,p,title) (
-  control(n,title,p[2],p[3],p[4],p[5],"");
+function voice_slider(n,p,title,options,def) (
+  control(n,title,def,p[3],p[4],p[5],options);
   (n*8)[5]=p;
 );
 function voice_knob(n,x,y) local(p) (

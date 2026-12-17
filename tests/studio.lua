@@ -193,6 +193,7 @@ for _,item in ipairs(catalog) do
   local params,desc={},nil
   local function readControl(line)
     local id,label=line:match('^control%((%d+),"([^"]+)"')
+    if not id then id,label=line:match('^voice_slider%((%d+),[%w_]+,"([^"]+)"') end
     if id then params[tonumber(id)-1]=label:match("^(%S+)") end
     local theme=line:match("^theme%((%d+)%)")
     if theme then params[tonumber(theme)-1]="Theme" end
@@ -345,7 +346,8 @@ chain,links,channels={},{},2
 local function enter() tick(string.char(13)) end
 tick("\t"); enter()
 assert(channels==4 and #chain==6 and chain[6][0]==0.5)
-assert(table.concat(chain[5].maps,",")=="4,8,4,8")
+assert(#chain[5].maps==4)
+for i,mask in ipairs({4,8,4,8}) do assert(chain[5].maps[i]==mask) end
 choice=7; tick("u")
 assert(storage.rack3 and storage.rack3:find("mousse@B"))
 chain,links,channels={},{},2

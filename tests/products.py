@@ -20,7 +20,7 @@ for path in paths:
         assert (fx/lib).is_file(),lib
     slots={int(n) for n in re.findall(r'^slider(\d+):',text,re.M)}
     assert slots==set(range(1,len(slots)+1)) and len(slots)<=64,path
-    for n in re.findall(r'<\? knob\((\d+),',text):
+    for n in re.findall(r'<\? (?:voice_)?knob\((\d+),',text):
         assert int(n) in slots,path
     for label,body in re.findall(r'ui_entry\("([^"]+)"\);(.*?)ui_end_entry',text,re.S):
         for i,value in enumerate(re.findall(r'ui_param\(([-.\d]+)\)',body),1):

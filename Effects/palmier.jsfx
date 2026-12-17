@@ -49,7 +49,7 @@ ui_entry("Brass Leaf"); ui_param(18); ui_param(45); ui_param(70); ui_param(4200)
 ui_factory(530);
 ui_motion(22,0,slider1,slider2*0.01,slider4);
 ui_panel(14,155,502,120);
-<? knob(1,81,217,"Drive","%.1f dB",0); ?>;
-<? knob(2,204,217,"Round","%.0f %%",0); ?>;
-<? knob(3,326,217,"Mix","%.0f %%",0); ?>;
-<? knob(4,449,217,"Tone","%.0f Hz",1); ?>;
+<? voice_knob(1,81,217); ?>;
+<? voice_knob(2,204,217); ?>;
+<? voice_knob(3,326,217); ?>;
+<? voice_knob(4,449,217); ?>;

@@ -24,9 +24,10 @@ function stack_menu(empty,occupied) local(i) (
 ?>
 <?
 // Three (source, signed depth) pairs per free row. The slot is a saved key.
+function stack_slot(k,j) (9000+(k*4+j)*8;);
 // kind, slot, parameter cell, knob x, span, low, high, logarithmic
 function destination(k,j,cell,x,span,lo,hi,octaves) local(r) (
-  r=9000+(k*3+j)*8;
+  r=stack_slot(k,j);
   r[0]=cell; r[1]=x; r[2]=span; r[3]=lo; r[4]=hi; r[5]=octaves;
 );
 include("recipe-voice.jsfx-inc");
@@ -34,41 +35,54 @@ include("recipe-voice.jsfx-inc");
 // The same binding drives insert, reset, drag, label and modulation limits.
 function stack_field(k,j,cell,x,span,p,def) local(r) (
   destination(k,j,cell,x,span,p[3],p[4],p[6]);
-  r=9000+(k*3+j)*8;
+  r=stack_slot(k,j);
   r[6]=p; r[7]=def;
 );
-function stack_fields(k,y) local(j,r,p) (
-  j=0; loop(3,
-    r=9000+(k*3+j)*8; p=r[6];
-    p ? (
-      y ? printf("ui_knob(-q-%d,%d,%d,\"%s\",\"%s\",%g,%g,%g,%g,%d);\n",
-        r[0],r[1],y,p[0],p[1],p[3],p[4],p[5],r[7],p[6]) :
-        printf("q[%d]=%g; ",r[0],r[7]);
-    );
+function stack_defaults(k) local(j,r) (
+  j=0; loop(4,
+    r=stack_slot(k,j);
+    r[6] ? printf("q[%d]=%g; ",r[0],r[7]);
     j+=1;
   );
 );
-destination(1,0,2,380,12,-24,24,0);
-destination(1,1,3,487,100,0,100,0);
-destination(1,2,4,594,100,-100,100,0);
-destination(2,0,1,410,100,0,100,0);
-destination(2,1,2,545,4,100,16000,1);
-destination(3,0,1,480,4,30,18000,1);
-destination(3,1,2,610,100,0,100,0);
-destination(3,2,4,740,100,0,100,0);
+// Named rows expose matrix targets. Free rows address their saved cells.
+function stack_knob(k,j,y,slider_id,target_id) local(r,p) (
+  r=stack_slot(k,j); p=r[6];
+  slider_id ? printf("charlotte_knob(%s",slider_id) : printf("ui_knob(-q-%d",r[0]);
+  printf(",%d,%d,\"%s\",\"%s\",%g,%g,%g,%g,%d",r[1],y,p[0],p[1],p[3],p[4],p[5],r[7],p[6]);
+  slider_id ? printf(",%s",target_id);
+  printf(")");
+);
+function stack_fields(k,y) local(j) (
+  j=0; loop(4,
+    stack_slot(k,j)[6] ? (stack_knob(k,j,y,0,0); printf(";\n"););
+    j+=1;
+  );
+);
+stack_field(1,0,2,380,12,osc_tune,osc_tune[2]);
+stack_field(1,1,3,487,100,osc_level,50);
+stack_field(1,2,4,594,100,osc_pan,osc_pan[2]);
+stack_field(2,0,1,410,100,flour_level,flour_level[2]);
+stack_field(2,1,2,545,4,flour_tone,flour_tone[2]);
+stack_field(3,0,1,480,4,sift_cutoff,sift_cutoff[2]);
+stack_field(3,1,2,610,100,sift_reso,18);
+stack_field(3,2,4,740,100,sift_mix,sift_mix[2]);
 destination(5,0,1,460,4,20,20000,1);
 destination(5,1,2,610,18,-18,18,0);
 destination(5,2,3,760,3,0.25,16,1);
 stack_field(6,0,1,408,100,wt_position,wt_position[2]);
 stack_field(6,1,2,532,12,osc_tune,osc_tune[2]);
 stack_field(6,2,3,656,100,osc_level,50);
-destination(7,0,1,408,36,0,36,0);
-destination(7,1,2,532,100,0,100,0);
-destination(7,2,3,656,100,0,100,0);
+// Slot 3 is a manual dial. Only slots 0..2 have modulation links.
+stack_field(6,3,4,780,0,osc_pan,osc_pan[2]);
+stack_field(7,0,1,408,36,palm_drive,palm_drive[2]);
+stack_field(7,1,2,532,100,palm_round,palm_round[2]);
+stack_field(7,2,3,656,100,palm_mix,palm_mix[2]);
+stack_field(7,3,4,780,0,palm_tone,palm_tone[2]);
 function stack_targets(panel) local(k,j,r) (
   k=1; loop(kinds,
     j=0; loop(3,
-      r=9000+(k*3+j)*8;
+      r=stack_slot(k,j);
       r[0] ? (
         printf("k==%d ? ",k);
         panel ? printf("%scharlotte_link_button(links+%d,%d);\n",k==5 && j==1 ? "q[4]!=3 ? " : k==2 && j==1 ? "q[3]!=1 ? " : "",2*j,r[1]) :

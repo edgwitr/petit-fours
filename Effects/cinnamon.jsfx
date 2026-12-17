@@ -4,8 +4,8 @@ tags: instrument synth layer
 <? include("recipe.jsfx-inc"); ?>
 <?
 include("recipe-voice.jsfx-inc");
-voice_slider(1,wt_position,"Position (%)");
-voice_slider(2,osc_tune,"Tune (st)");
+voice_slider(1,wt_position,"Position (%)","",wt_position[2]);
+voice_slider(2,osc_tune,"Tune (st)","",osc_tune[2]);
 control(3,"Attack (ms)",8,1,1500,1,":log");
 control(4,"Decay (ms)",150,5,2000,1,":log");
 control(5,"Sustain (%)",70,0,100,1,"");
