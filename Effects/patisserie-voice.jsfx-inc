@@ -1,18 +1,15 @@
-function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,mixed,cv,src) (
+function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,cv,src) (
   active_now=1; gate=p[0]!=4;
   !p[6] ? (memset(row,0,voice_width); p[6]=1;);
   p[14]+=gate_slew*(gate-p[14]);
   p[14]<0.00001 ? p[14]=0 : p[14]>0.99999 ? p[14]=1;
-  signals[midi_gate]=vca_cv[midi_gate]=auto_mode ? 0 : p[14];
+  signals[midi_gate]=auto_mode ? 0 : p[14];
   // Key position spans MIDI 0..127. Recover linear velocity from the voice gain.
   signals[midi_pitch]=pf_note_cv(p[1]); signals[midi_velocity]=auto_mode ? 0 : p[4]*p[4];
-  classic ? (
-    vca_cv[midi_pitch]=signals[midi_pitch]*p[14]; vca_cv[midi_velocity]=signals[midi_velocity]*p[14];
-  );
-  alive=gate || ((classic || auto_mode) && p[14]); raw=mixed=j=0;
+  alive=gate || (auto_mode && p[14]); raw=j=0;
   loop(count,
     i=order[j]; j+=1;
-    i==pastry_bowl() ? (signals[i]=raw; audio[i]=mixed;) : (
+    i==pastry_bowl() ? (signals[i]=audio[i]=raw;) : (
       r=pastry_row(snapshot,i); c=coeff+10*i; b=row+object_width*(i-1); k=r[0];
       <? handles(engine_oscillator); ?> ? (
         r[7]==3 ? (
@@ -39,17 +36,10 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,mixed,cv
       ) : <? handles(engine_scale); ?> ? (
         c[8]=pf_pearl_tick(b,r[7]+r[8]*signals[r[1]],r[6],c[0]);
         signals[i]=pf_note_cv(c[8]);
-        classic ? vca_cv[i]=signals[i]*p[14]; audio[i]=0;
+audio[i]=0;
       ) : <? handles(engine_fade); ?> ? (
         c[8]=max(0,min(1,c[4]+c[5]*signals[c[2]]));
-        // Keep an ungated pair raw for downstream Salt. When only one branch
-        // has a release, gate the other branch before mixing.
-        v=audio[r[1]]; cv=audio[r[2]];
-        classic && !direct_gate[i] ? (
-          direct_gate[r[1]] ? v*=p[14];
-          direct_gate[r[2]] ? cv*=p[14];
-        );
-        signals[i]=audio[i]=pf_fade(v,cv,c[8]);
+        signals[i]=audio[i]=pf_fade(audio[r[1]],audio[r[2]],c[8]);
       ) : <? handles(engine_noise); ?> ? (
         signals[i]=pf_noise_tick(b,r[5],c[1]);
         audio[i]=signals[i]*c[4];
@@ -72,10 +62,6 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,mixed,cv
       ) : <? handles(engine_math); ?> ? (
         c[6]=signals[r[1]]*c[0]; c[7]=signals[r[2]]*c[1];
         signals[i]=c[8]=pf_math(c[6],c[7],r[5]);
-        // Classic gates oscillator contributions only on paths ending at Salt.
-        // During release, envelope inputs must still follow their own tails.
-        classic ? vca_cv[i]=p[14]==1 ? signals[i] :
-          pf_math(vca_cv[r[1]]*c[0],vca_cv[r[2]]*c[1],r[5]);
         audio[i]=0;
       ) : <? handles(engine_filter); ?> ? (
         c[8]=r[2] ? pf_mod_octaves(c[0],signals[r[2]],c[5],30,18000) : c[0];
@@ -85,33 +71,28 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,mixed,cv
         // A positive CV opens the gate. Note-off prevents new attacks during release.
         src=r[1];
         cv=src==pastry_midi() ? !auto_mode : signals[src]>0;
-        signals[i]=vca_cv[i]=pf_adsr_gate(b,gate && cv,p[3],c[0],c[1],c[2],c[3]);
-        alive|=b[0]!=0 && (classic || audible[i]);
+        signals[i]=pf_adsr_gate(b,gate && cv,p[3],c[0],c[1],c[2],c[3]);
+        alive|=b[0]!=0 && audible[i];
         audio[i]=0;
       ) : <? handles(engine_vca); ?> ? (
-        src=r[1]; cv=classic ? vca_cv[r[2]] : signals[r[2]];
-        signals[i]=audio[i]=pf_vca(src==pastry_bowl() ? raw : audio[src],cv)*c[4];
+        src=r[1]; cv=signals[r[2]];
+        signals[i]=audio[i]=pf_vca(audio[src],cv)*c[4];
       );
-      classic && (pastry_generator(k) || pastry_has_pattern(k) || k==15 || k==16 || k==17) ? vca_cv[i]=signals[i]*p[14];
-      r[3] ? (
-        raw+=audio[i];
-        mixed+=audio[i]*(direct_gate[i] ? p[14] : 1);
-      );
+      r[3] ? raw+=audio[i];
     );
     meters[i]=max(meters[i],abs(signals[i]));
   );
-  src=snapshot[1];
-  v=audio[src]*(direct_gate[src] ? p[14] : 1);
+  v=audio[snapshot[1]];
   // End the whole voice smoothly, never individual wires. Auto already
   // fades in pastry_tick. Keep the final fade independent of MIDI Gate.
-  classic || auto_mode || alive ? p[15]=1 : (
+  auto_mode || alive ? p[15]=1 : (
     p[15]*=1-gate_slew;
     alive=p[15]>=0.00001;
     v*=p[15];
   );
   p[5]=abs(v);
   !alive ? p[0]=0;
-  classic ? v*p[4] : v;
+  v;
 );
 function pastry_tick() local(y,p,row,i,j,s,c,k) (
   !auto_mode ? pf_midi_sample(slew);

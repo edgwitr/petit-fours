@@ -1,13 +1,19 @@
-function charlotte_targets_view() local(source,i,j,q,id,k,v,row,inputs,at) (
+function charlotte_targets_view() local(source,i,j,q,id,k,v,row,inputs,at,sift_row) (
   candy_targets_begin(249,170);
   source=targets_macro;
   source ? (
+    sift_row=i=0;
+    loop(pf_stack_count(lane),lane[i]==4 ? sift_row=i+1; i+=1;);
     row=7+source; j=0;
     loop(10,
       v=grid[row*10+j];
       v ? (
         charlotte_target_label(j);
-        ui_target_percent("Synth",#charlotte_label,v) ? (ui_page=2; ui_selected=row;);
+        j<2 && sift_row ? sprintf(#target_gen,"Row %02d   /   Sift",sift_row) : strcpy(#target_gen,"Synth");
+        ui_target_percent(#target_gen,#charlotte_label,v) ? (
+          ui_page=2; ui_selected=row;
+          j<2 && sift_row ? gen_sel=sift_row-1;
+        );
       );
       j+=1;
     );

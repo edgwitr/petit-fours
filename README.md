@@ -37,14 +37,9 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全8
 
 ### 音量と余韻を配線する
 
-右上の **Voice** または **MIDI / Keyboard** を開き、**Voice Response** を選ぶ。切り替えても部品と配線はそのまま。選択はパッチに保存される。
+Velocity は接続先だけに効く。Plate につながる Yeast の余韻が終わるまで、直結音も含めて声が続く。離鍵で止めたい枝には MIDI Gate → Salt Control をつなぐ。従来の v2 もこの動作で読み込み、保存すると v3 になる。以前の自動ゲートと打鍵による音量補正は外れ、音が変わる場合がある。
 
-| 方式 | 打鍵の強さ | 離鍵したとき |
-| --- | --- | --- |
-| **As Wired**（新規・FACTORY） | Velocity をつないだ先だけに効く | Plate につながる Yeast の余韻が終わるまで、直結音も含めて声が続く。離鍵で止めたい枝には MIDI Gate → Salt Control をつなぐ |
-| **Classic**（従来の v2） | 声全体の音量にも自動で効く | 発振器の直結音には短いゲートが掛かる。従来の打鍵感を再現する |
-
-[Madeleine.RPP](Examples/Madeleine.RPP) の冒頭は同じ鍵を弱く、強くの順に弾く。Bowl で **Salt B** だけを残すと、高い音は毎回同じ強さで短く鳴る。**Salt F** だけを残すと、低い音の余韻は打鍵の強さで変わる。**Ratio E** が Yeast D と Velocity を掛け合わせている。Classic に切り替えると高い音にも強弱が付く。
+[Madeleine.RPP](Examples/Madeleine.RPP) の冒頭は同じ鍵を弱く、強くの順に弾く。Bowl で **Salt B** だけを残すと、高い音は毎回同じ強さで短く鳴る。**Salt F** だけを残すと、低い音の余韻は打鍵の強さで変わる。**Ratio E** が Yeast D と Velocity を掛け合わせている。
 
 ### 部品と配線
 
@@ -476,7 +471,7 @@ Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は S
 - **GLOBAL + FX** と **MACROS** は FX にも使える。Assign の後に FX の + Mod または変調元名を押す。音源専用の変調元は全声を合算した後の FX には送れない。
 - Global を名前付きのノブへ Assign すると MOD MATRIX の空き行を使う。4 行とも使用中なら既存の接続は保持される。
 
-変調表は Osc A・B、最初の Flour（Noise）と Sift、Output に対応する。追加行にはノブの下に **+ Mod** がある。
+変調表は Osc A・B、最初の Flour（Noise）と Sift、Output に対応する。最初の Sift の Cutoff・Reso と追加行では、ノブ下の **+ Mod** から接続できる。最初の Sift の **Edit** は変調表と MATRIX の接続をまとめて表示し、元の値を直接編集する。変調表では深さ 0 で接続が消える。
 
 1. **+ Add → Sift** で 2 台目を置き、Cutoff の **+ Mod → Macro 5** を選ぶ。下の **MACROS** で Macro 5 を選んで **Assign → Cutoff** でも接続できる。
 2. M5 の右の数字を上下にドラッグして深さを調整する。初期値の +25% では Macro 5 を 0 から 100% にすると 2 台目の Cutoff が 1 オクターブ上がる。負の値なら下がる。
@@ -486,7 +481,9 @@ Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は S
 
 深さの右の **+** から 2 本目を追加する。接続が複数ある場合は **Edit** で一覧を開く。各行の深さは上下ドラッグで変更、ダブルクリックで 0、**Del** で解除。**Assign** で同じ変調元をもう一度割り当てるとその接続だけ外れる。4 本あるときに別の変調元を追加しようとすると、一覧が開いて既存の接続を選び直せる。
 
-行を移動しても変調先は変わらない。名前付きの行を削除して同じ枠を追加すると、変調の割り当ては復帰する。
+行を移動しても変調先は変わらない。Sift はどちらも削除すると変調が外れ、置き直すと空の状態で始まる。Undo なら接続ごと戻る。最初の Sift のノブ値と REAPER のオートメーションは専用枠に残る。ほかの名前付きの行は再追加すると変調の割り当ても復帰する。
+
+[Charlotte Prism](Examples/CharlottePrism.RPP) を再生し、**MACROS → Macro 1** を上げると、02 のローパスと 03 のハイパスが逆方向に開く。02 の Cutoff で **Edit** を押すと Macro 1（+62%）と Mod ADSR（+15%）を個別に調整できる。03 の Cutoff は Macro 1（−55%）だけを受ける。
 
 保存形式は v10。v7〜9 の接続は各項目の 1 本目に読み込む。v7 と v8 の行はすべてグループ A に入る。
 

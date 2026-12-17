@@ -4,15 +4,11 @@
 
 macOS の制限付きシェルから REAPER の実行ファイルを直接起動すると、ヘルプ表示でも `_RegisterApplication` で異常終了した（2026-12-18）。この環境ではシェルからの直接起動を避け、実機検証は通常の REAPER の新規タブで行う。
 
-## Patisserie ｜ As Wired と Classic
+## Patisserie ｜ 配線と発音
 
-- [x] 2026-12-18 REAPER 7.35、48 kHz。通常版 368/368、64 枠検証版 130/130。直結と Gate 付きの分岐、Bowl と Fold の合流、Velocity の一重適用、出力に届かない Yeast、Auto 停止時のフェードを確認。
-- [x] v2 と v3 の保存・再読込・再保存は 74/74。v3 で初期配線、切断、Velocity への差し替えの Undo と Redo を各 3 回実行し、保存した 6 状態を照合した。
-- [x] 変更前の `21e75e6` と Classic のシンセ出力を各 1 秒比較。Patisserie のピークは 0.05942、Clockwork は 0.12517。最大絶対差はいずれも 1e-9 未満。両方で As Wired への変更と Undo、Redo を保存し、版番号だけが 2 → 3 → 2 → 3 と変わることを確認した。
-- [x] [Madeleine](Examples/Madeleine.RPP) を配布版で開き、As Wired、6 部品、再生中の出力メーターを確認した。
-- [ ] Madeleine の Bowl で B と F を交互に聴く。As Wired では B の強さは一定。Voice で Classic に切り替えると B にも強弱が付く。
+- [x] 2026-12-18 REAPER 7.35、48 kHz。発音方式を一本化後、通常版 360/360、64 枠版 128/128、保存検査 74/74。
 
-再検証には Git 履歴のある作業ツリーで `python3 -B tests/patisserie_migration.py` を実行する。表示された一時 RPP を新規タブで一つずつ開き、PASS と As Wired を確認して保存する。FX ウィンドウを閉じた履歴があればそれを戻す。Edit FX の Undo、Redo ごとに保存する。時刻付きの Backups が有効な環境で `python3 -B tests/patisserie_migration.py --check <一時RPP>` を実行する。両タブを閉じたら同じスクリプトに `--clean` を渡す。
+- [ ] [Madeleine](Examples/Madeleine.RPP) の Bowl で B と F を交互に聴く。B の強さは一定で F にのみ打鍵の強弱が付く。
 
 ## 設計変更前の比較
 
@@ -24,7 +20,11 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 - [x] [履歴テスト](tests/patisserie_undo.py) で REAPER の Edit FX が 3 件。Undo で Off → MIDI Gate → 空、Redo で MIDI Gate → Off → MIDI Velocity。各段階の保存データが期待値とバイト単位で一致。FX ウィンドウを閉じた操作は別の履歴になる。
 - [ ] [FirstKeys](Examples/FirstKeys.RPP) で + Sugar and Salt を選び、再生。Undo 1 回で空に戻り、Redo で配線が戻る。
 - [ ] 同じ 2 経路を同一の打鍵強度で聴き比べる。Yeast の Gate を外した状態と Wafer に差し替えた状態で、保存・再読込と Undo 後の入力表示と音を確認する。
-- [ ] Charlotte で同じグループに Sift を 2 台置き、各 Cutoff に Macro 1 を逆方向の深さで割り当てる。移動後も接続が同じ部品を追うか、削除からの Undo と新規追加でどの接続が戻るかを比較する。元の曲のコピーで Cutoff のオートメーションも確認する。
+## Charlotte ｜ 2 台の Sift
+
+- [x] 2026-12-18 REAPER 7.35、48 kHz。模擬入力 426/426。マクロから各 Sift への移動、順序交換、削除・再追加を検査。[Prism](Examples/CharlottePrism.RPP) の再生出力を確認。
+- [x] [検証用コピー](tests/charlotte_sift_undo.py) の削除・Undo・Redo を保存して照合。最初の Sift の Macro 1 と MATRIX が Undo で戻り、2 台目は −55% を維持。
+- [ ] 既存曲のコピーで専用枠の Cutoff オートメーションを再生し、移動と削除・再追加の前後を聴き比べる。
 
 ## Charlotte と Assort ｜ 複数の変調
 

@@ -18,8 +18,7 @@ function pastry_transport(playing) local(start) (
 // Snapshot on the block boundary. Never dereference GUI routing in @sample.
 // State is indexed by (voice, stable ID), independent of sorting and display.
 function pastry_plan(playing) local(i,j,r,s,c,k,dirty,reset,row,p,src) (
-  dirty=rebuild || snapshot[1]!=model[1] || classic!=pastry_classic(model)[0];
-  classic=pastry_classic(model)[0];
+  dirty=rebuild || snapshot[1]!=model[1];
   snapshot[1]=model[1];
   j=pastry_fixed(); loop(pastry_header()-pastry_fixed(),
     dirty|=snapshot[j]!=model[j]; snapshot[j]=model[j]; j+=1;
@@ -72,17 +71,6 @@ function pastry_plan(playing) local(i,j,r,s,c,k,dirty,reset,row,p,src) (
             p+=1;
           );
         );
-      );
-    );
-    // Classic only: carry the implicit gate through filters and Fold.
-    memset(direct_gate,0,pastry_endpoints());
-    j=0; classic ? loop(count,
-      i=order[j]; j+=1;
-      i!=pastry_bowl() ? (
-        s=pastry_row(snapshot,i);
-        direct_gate[i]=s[0]==9 ? direct_gate[s[1]] :
-          s[0]==13 ? (!s[1] || direct_gate[s[1]]) && (!s[2] || direct_gate[s[2]]) :
-          pastry_generator(s[0]);
       );
     );
     rebuild=0;

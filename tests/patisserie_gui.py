@@ -70,7 +70,7 @@ qa_frame==1 ? (
     pastry_extra(model,qa_n)+pastry_max_inputs()-2==pastry_pattern(model,1) &&
     pastry_pattern(model,qa_n)+68==pastry_links(model,1) &&
     pastry_link(model,qa_n,11)+2==pastry_tables(model) &&
-    pastry_tables(model)+qa_n==pastry_classic(model) && pastry_classic(model)+1==archive_base && archive_base+pastry_archive_size()==snapshot && states+(voices+1)*voice_width==preview,"layout");
+    pastry_tables(model)+qa_n==archive_base && archive_base+pastry_archive_size()==snapshot && states+(voices+1)*voice_width==preview,"layout");
   check(midi_gate==qa_n+2 && midi_pitch==2*qa_n+6 && midi_velocity==3*qa_n+10,"midiIds");
   snapshot[0]=5347;
   check(pastry_valid(model),"emptyModel");
@@ -111,17 +111,14 @@ qa_frame==1 ? (
   check(abs(coeff[30]+0.5-slew)<0.000001 && coeff[31]==0.8,"snapshotSlew");
   check(coeff[41]==pf_lfo_tick(qa_phase,coeff[40]) && coeff[48]==qa_phase,"idleClock");
   slider4=0; pastry_empty(model); rebuild=1; pastry_plan(0);
-  check(!classic,"wiredInit");
-  pastry_classic(model)[0]=1;
-  // Legacy baseline: a bare Sugar has no Gate or Velocity cable.
   pastry_add(1); qa_sugar=pastry_row(model,1); qa_sugar[4]=100;
   check(pastry_try(pastry_bowl(),1,1,1),"bareRoute");
   pastry_plan(0); pf_midi_event(144,69,32); render(1);
   check(!qa_sugar[1] && !qa_sugar[7] && abs(states[0]*srate-440)<0.01,"bareNote");
   render(ceil(srate*0.06));
   qa_peak=render(ceil(srate*0.01));
-  check(direct_gate[1] && abs(signals[midi_velocity]-32/127)<0.00001 &&
-    abs(qa_peak/gain-sqrt(32/127))<0.01,"bareVelocity");
+  check(abs(signals[midi_velocity]-32/127)<0.00001 &&
+    abs(qa_peak/gain-1)<0.01,"bareVelocity");
   pf_midi_event(128,69,0); render(ceil(srate*0.03));
   check(!0[0] && !render(128),"bareOff");
 
@@ -134,27 +131,17 @@ qa_frame==1 ? (
     pastry_try(pastry_bowl(),4,4,1),"envelopeRoute");
   pastry_plan(0); pf_midi_event(144,69,127); render(ceil(srate*0.06));
   pf_midi_event(128,69,0); render(ceil(srate*0.03));
-  check(!signals[midi_gate] && !direct_gate[4] && 0[0]==4 &&
+  check(!signals[midi_gate] && 0[0]==4 &&
     signals[3]>0.5 && render(ceil(srate*0.01))>0.01,"bowlRelease");
-  // Split the same oscillator before key-up. The direct branch must
-  // disappear without cutting the filtered envelope branch at the join.
   pf_midi_event(176,120,0);
   check(pastry_try(pastry_bowl(),1,1,1),"splitBowl");
   pastry_plan(0); pf_midi_event(144,69,127); render(ceil(srate*0.06));
   check(abs(audio[pastry_bowl()]-audio[1]-audio[4])<0.00001,"bothHeld");
   pf_midi_event(128,69,0); render(ceil(srate*0.03));
-  qa_err=qa_raw=qa_tail=0;
-  loop(256,
-    render(1);
-    qa_raw+=abs(audio[1]); qa_tail+=abs(audio[4]);
-    qa_err+=abs(audio[pastry_bowl()]-audio[4]);
-  );
-  check(qa_raw>1 && qa_tail>1 && qa_err<0.00001,"splitBowlRelease");
   pf_midi_event(176,120,0);
   // A raw split stays raw. Add a real Gate-controlled Salt to stop
   // just that branch, leaving the other envelope untouched.
-  pastry_classic(model)[0]=0; pastry_plan(0);
-  check(!direct_gate[1] && audible[3] && !signals[midi_gate],"wiredPlan");
+  check(audible[3] && !signals[midi_gate],"wiredPlan");
   pf_midi_event(144,69,32); render(ceil(srate*0.06));
   pf_midi_event(128,69,0); render(ceil(srate*0.03));
   qa_err=qa_raw=0;
@@ -256,11 +243,6 @@ steps=[
     (175,83,1,''),
     (175,83,1,'check(!adding,"cancel");'),
     (430,270,1,'check(qa_undo==1 && selected==2 && pastry_count(model)==2 && pastry_input(model,2,1)==1 && pastry_input(model,2,2)==midi_gate && !pastry_row(model,1)[3] && pastry_row(model,2)[3] && render(4096)>0.05,"startKeys");'),
-    (870,25,1,'check(selected==pastry_midi() && !classic,"voicePanel");'),
-    (530,402,1,'check(classic && qa_undo==1 && pastry_input(model,2,2)==midi_gate,"classic");'),
-    (530,402,1,'check(!qa_undo,"sameMode");'),
-    (350,402,1,'check(!classic && qa_undo==1 && pastry_count(model)==2,"asWired");'),
-    (100,150,1,'check(selected==2,"saltAgain");'),
     (855,211,1,'check(!pastry_input(model,2,2) && !render(256),"saltOff");',1),
     (55,450,1,'check(model[2]==2 && !pastry_input(model,2,2) && !render(256),"saltOffMove");'),
     (120,350,1,'check(!can_start_keys(),"protectPatch");'),
@@ -345,11 +327,11 @@ steps=[
     (0,0,0,'check(pastry_add(8)==5 && pastry_try(4,2,5,1) && !pastry_try(5,1,4,0),"scan"); e[5]=0; e[7]=1; e[4]=0; d[11]=-50;'),
     (0,0,0,'render(ceil(srate*0.15)); check(coeff[48]>0.6 && states[3*object_width]!=states[4*object_width] && pastry_tables(snapshot)[4]==table_base,"depth"); d[11]=101; check(!pastry_valid(model),"range"); d[11]=50;'),
     (0,0,0,'check(pastry_valid(model) && patch_ok && render(512)>0.05,"mixed");'),
-    (0,0,0,'pastry_empty(model); selected=13; page=0; pastry_classic(model)[0]=1; pastry_add(1); pastry_add(2); a[4]=100; b[8]=500;'),
+    (0,0,0,'pastry_empty(model); selected=13; page=0; pastry_add(1); pastry_add(2); a[4]=100; b[8]=500;'),
     (175,83,1,''),
     (100,241,1,'check(selected==3 && c[0]==9 && c[6]==2400 && c[7]==15 && !render(512),"sift");'),
     (855,165,1,'check(c[1]==1 && !pastry_try(3,1,2,0),"siftIn");',2),
-    (862,330,1,'check(c[3] && direct_gate[3] && !pastry_try(3,1,13,0) && render(4096)>0.05,"siftSend"); c[6]=30;'),
+    (862,330,1,'check(c[3] && !pastry_try(3,1,13,0) && render(4096)>0.05,"siftSend"); c[6]=30;'),
     (0,0,0,'render(ceil(srate*0.15)); check(render(2048)<0.005,"low");'),
     (450,165,1,'check(c[5]==1 && render(2048)>0.005,"band");'),
     (570,165,1,'check(c[5]==2 && render(2048)>0.05,"high"); c[4]=0;'),
@@ -360,8 +342,8 @@ steps=[
     (0,0,0,'check(pastry_add(3)==4 && pastry_try(4,1,3,1) && pastry_try(4,2,2,1) && pastry_try(15,1,4,1) && !pastry_try(3,1,4,0),"siftVca");'),
     (0,0,0,'pf_midi_event(128,69,0); render(ceil(srate*0.03)); check(!0[14] && render(512)>0.01,"release");'),
     (0,0,0,'check(pastry_try(4,1,1,1) && pastry_try(3,1,4,1) && pastry_try(15,1,3,1),"vcaSift");'),
-    (0,0,0,'check(!direct_gate[3] && render(512)>0.01 && pastry_valid(model),"tailSift");'),
-    (0,0,0,'pf_midi_event(176,120,0); pastry_empty(model); selected=13; page=0; pastry_classic(model)[0]=1; pastry_add(2); pastry_add(2); a[7]=80; b[7]=50; a[6]=b[6]=1;'),
+    (0,0,0,'check(render(512)>0.01 && pastry_valid(model),"tailSift");'),
+    (0,0,0,'pf_midi_event(176,120,0); pastry_empty(model); selected=13; page=0; pastry_add(2); pastry_add(2); a[7]=80; b[7]=50; a[6]=b[6]=1;'),
     (175,83,1,''),
     (100,265,1,'check(selected==3 && c[0]==10 && !c[5] && c[6]==100 && c[7]==100,"ratio");'),
     (855,165,1,'check(c[1]==1 && !c[2],"inputA");',2),
@@ -378,7 +360,7 @@ steps=[
     (855,211,1,'render(1); check(!c[2] && !signals[3] && !signals[4],"offZero");',1),
     (0,0,0,'pastry_add(1); pastry_add(9); pastry_add(3); e[7]=1; pastry_try(3,2,5,1); pastry_try(6,2,3,1); pastry_try(7,2,4,1); check(!pastry_try(5,2,4,0) && !pastry_try(3,1,6,0),"noFeedback");'),
     (0,0,0,'render(ceil(srate*0.15)); check(abs(signals[3]+0.8)<0.002 && coeff[68]<810 && coeff[68]>780,"sweep");'),
-    (0,0,0,'pf_midi_event(128,69,0); render(ceil(srate*0.03)); check(!vca_cv[4] && abs(signals[4])>0.0001 && pastry_valid(model),"gateTail");'),
+    (0,0,0,'pf_midi_event(128,69,0); render(ceil(srate*0.03)); check(!0[0] && !render(128) && pastry_valid(model),"gateTail");'),
     (0,0,0,'pastry_remove(4); check(!c[2] && c[1]==1 && d[1]==3,"pruneRatio");'),
     (0,0,0,'pastry_add(1); e[7]=1; pastry_try(3,2,5,1); pf_midi_event(176,120,0); pf_midi_event(144,69,127);'),
     (0,0,0,'render(ceil(srate*0.15)); check(patch_ok && pastry_valid(model),"ratioRecall");'),
@@ -402,7 +384,7 @@ steps=[
     (175,450,1,'check(!c[2] && c[1]==1 && qa_step[3]==16,"removePattern");'),
     (175,83,1,''),
     (100,313,1,'check(selected==2 && qa_curve[67]>-1 && pastry_valid(model) && patch_ok,"reusePattern");'),
-    (0,0,0,'pf_midi_event(176,120,0); pastry_empty(model); selected=13; page=0; pastry_classic(model)[0]=1; pastry_add(8); pastry_add(7); pastry_add(11);'),
+    (0,0,0,'pf_midi_event(176,120,0); pastry_empty(model); selected=13; page=0; pastry_add(8); pastry_add(7); pastry_add(11);'),
     (175,83,1,''),
     (100,337,1,'check(selected==4 && d[0]==13 && !d[4] && d[5]==50,"fold");'),
     (855,165,1,'check(d[1]==1,"foldA");',2),
@@ -423,9 +405,7 @@ steps=[
     (100,220,1,'check(selected==3,"pickWafer");'),
     (175,450,1,'check(!pastry_input(model,4,3) && d[1]==1 && d[2]==2 && pastry_valid(model),"dropWafer");'),
     (0,0,0,'pastry_add(2); pastry_add(3); pastry_try(5,1,1,1); pastry_try(5,2,3,1); pastry_try(4,1,5,1); check(!pastry_try(5,1,4,1),"foldCycle");'),
-    (0,0,0,'render(4096); pf_midi_event(128,60,0); render(ceil(srate*0.015)); check(!direct_gate[4] && abs(audio[4]-0.5*audio[5])<0.0001 && render(256)>0.001,"foldTail");'),
-    (0,0,0,'pastry_classic(model)[0]=0;'),
-    (0,0,0,'render(128); check(!classic && !direct_gate[2] && abs(audio[4]-0.5*(audio[5]+audio[2]))<0.0001 && audible[3],"wiredFold");'),
+    (0,0,0,'render(4096); pf_midi_event(128,60,0); render(ceil(srate*0.015)); check(abs(audio[4]-0.5*(audio[5]+audio[2]))<0.0001 && audible[3],"wiredFold");'),
     (100,185,1,'check(selected==4 && patch_ok && pastry_valid(model),"foldFinal");'),
     (0,0,0,'pastry_empty(model); pastry_add(1); pastry_add(2); pastry_add(3); pastry_add(11); selected=2; pastry_try(3,1,1,1); pastry_try(3,2,2,1); pastry_try(13,3,3,1); pf_midi_event(144,57,127);'),
     (730,25,1,'check(auto_mode && !0[0] && !running && !render(128),"idle");'),

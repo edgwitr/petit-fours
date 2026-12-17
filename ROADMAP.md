@@ -16,7 +16,7 @@
 
 ### 1. Patisserie ｜ 初期配線と演奏中の動作を分ける（完了）
 
-**実装**　新規と FACTORY は As Wired。Gate と Velocity をつないだ場所で音量を作る。従来の v2 は Classic で開く。右上の Voice から切り替えられる。[Madeleine](Examples/Madeleine.RPP) で 2 本の経路を弾き比べられる。
+**実装**　すべてのパッチで Gate と Velocity をつないだ場所で音量を作る。[Madeleine](Examples/Madeleine.RPP) で 2 本の経路を弾き比べられる。
 
 **方針**　すぐ鳴らせる入口は残す。補助が必要なら部品の追加時や初期パッチの作成時に、見えて外せる配線または明示されたモードとして設定する。利用者が外した線は、並べ替えや再読込で復活させない。複数の CV は Ratio などで組み合わせる。Charlotte の 4 本式エディタは持ち込まない。
 
@@ -24,17 +24,16 @@
 - [x] [FirstKeys](Examples/FirstKeys.RPP) で空の Init から Sugar 単体と Sugar ＋ Salt を選べる。Bowl で直結音と Release が合流したときの出力を検証した。
 - [x] Yeast の Gate が Off の場合と Wafer から受ける場合を MIDI と Auto で検証。並べ替えたパッチの端子を保存・再読込して比較した。
 - [x] 余韻の途中で Yeast を移動しても波形と声の解放時刻が一致。REAPER の [Undo と Redo](tests/patisserie_undo.py) で 2 枠追加、Salt Control の切断、Velocity への差し替えを往復し、各段階の保存内容を照合した。
-- [x] [Patisserie](Examples/Patisserie.RPP) と [Clockwork](Examples/Clockwork.RPP) で旧版と Classic の [出力を比較](tests/patisserie_migration.py)。保存・再読込、As Wired への切り替えと Undo／Redo の保存内容を確認した。
+- [x] v2 も配線どおりに鳴らし、v3 で保存する。旧曲の自動ゲートと強弱は維持しない。
 
 ### 2. Charlotte ｜ 同じ部品は同じ手順で編集する
 
-**現状**　[専用枠と追加枠](Effects/stack.jsfx-inc)で変調先の管理が異なる。最初の Sift は固定の変調表や MATRIX、追加の Sift は + Mod を使う。専用枠では削除した部品を置き直すと割り当てが戻る場合がある。
+**実装**　[Prism](Examples/CharlottePrism.RPP) の 2 台の Sift は、どちらも Cutoff・Reso のノブ下から変調を編集できる。専用枠では既存の変調表と MATRIX を直接編集し、追加枠では従来の最大 4 本を使う。保存形式とスライダー番号は維持する。
 
-**方針**　どの Sift でも、ノブから接続を確認し、追加・深さ調整・解除を同じ手順で行えるようにする。Voice と Global、グループ出力と変調用 ADSR は音に関わる違いとして見せる。既存のスライダー番号、オートメーション、保存済みの曲を維持する。
-
-- [ ] 同じグループに Sift を 2 台置き、Cutoff を最初の比較対象にする。既存 MATRIX の接続も一覧で追え、同じ深さが二重に加算されないようにする。
-- [ ] 移動では接続を保持する。削除後の新規追加と Undo による復元を区別し、専用枠の既存オートメーションを含めて挙動を決める。
-- [ ] 2 台の順序を入れ替え、削除・再追加、Undo、旧曲の再読込を確認してから Oscillator と Flour に広げる。内部の保存方式を統一する必要性はこの段階で判断する。
+- [x] ノブから接続を追加・調整・解除し、複数の接続を一覧で確認する。マクロの接続先から該当する Sift に移動できる。
+- [x] 移動では接続を保持し、削除後に置き直すと接続は空になる。[Undo](tests/charlotte_sift_undo.py) では接続も戻る。専用枠のパラメーターとオートメーションは枠に残す。
+- [ ] 旧曲を再読込し、専用枠にオートメーションを書いた曲で移動・削除・再追加後の再生を確認する。
+- [ ] Oscillator と Flour に広げる。Voice と Global、グループ出力と変調用 ADSR の違いは画面で伝える。
 
 ### 3. Assort と共通部品 ｜ 実演で確かめる
 

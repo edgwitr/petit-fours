@@ -397,7 +397,25 @@ def glaze_demo():
 
 glaze=root/'Examples/CharlotteGlaze.RPP'
 check_demo(glaze,glaze_demo())
-print('31 patches and twelve Charlotte demos verified')
+def prism_demo():
+    # Macro 1 opens the first low-pass and lowers the second high-pass.
+    grid=[0]*220
+    grid[80]=62
+    links=[1,-0.55]+[0]*158
+    state=encode_state(grid,order=(1,4,6),rows={6:[3,960,18,2,100,0,0,1]},
+                       tail=links+[0]*408,groups=[0]*22+[10,450,65,350,0,0]*16,
+                       layers=([0]*480,[0]*864))
+    song=expression(state).replace('Rack - C x E and H','Prism / Two Sifts')
+    params=song.split('charlotte.jsfx" ""\n        ')[1].splitlines()[0]
+    v=params.split()
+    v[3]=v[6]='0'
+    v[12:16]=['760','24','0','-14']
+    v[27:30]=['3','0','15']
+    v[40]='50'
+    return song.replace(params,' '.join(v))
+
+check_demo(root/'Examples/CharlottePrism.RPP',prism_demo())
+print('31 patches and thirteen Charlotte demos verified')
 
 
 
