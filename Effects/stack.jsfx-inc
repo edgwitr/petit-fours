@@ -38,7 +38,7 @@ function pf_stack_links_valid(base) local(i,v,ok) (
 );
 function pf_stack_amount(v,sources) (v[0]>=1 && v[0]<=14 ? sources[floor(v[0])-1]*v[1] : 0;);
 function pf_stack_modulate(p,k,links,sources) (
-  <? stack_targets(0); ?>
+  <? stack_targets(); ?>
 );
 function pf_stack_count(base) (pf_order_count(base,16););
 function pf_stack_accepts(id,k) (

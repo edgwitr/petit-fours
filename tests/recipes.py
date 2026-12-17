@@ -100,9 +100,13 @@ for block in nodes:
 assert len(kinds)==17
 assert used_engines==set(engines)|{'fixed'} and used_panels==set(panels)
 stack = (fx/'recipe-stack.jsfx-inc').read_text()
-rows = re.findall(r'^generator\((\d+),"([^"]+)",(\d+),([01])\);',stack,re.M)
+rows = re.findall(r'^generator\((\d+),"([^"]+)",(\d+),([01]),"([^"]+)","(\w+)"\);',stack,re.M)
 assert [int(row[0]) for row in rows]==list(range(1,8))
 assert len({row[1] for row in rows})==len(rows)
+lane = (fx/'charlotte-lane-panel.jsfx-inc').read_text()
+views = re.findall(r'^function charlotte_(\w+)_view\(id,q,base\)',lane,re.M)
+assert {r[5] for r in rows}==set(views) and len(views)==len(set(views))
+assert all(r[1].upper()==r[4] for r in rows)
 # The fourth knob has no modulation pair in the saved patch.
 slots, cells = set(), set()
 for args in re.findall(r'^stack_field\(([^)]+)\);',stack,re.M):
@@ -118,6 +122,13 @@ for args in re.findall(r'^stack_field\(([^)]+)\);',stack,re.M):
     value = field[2] if default==key+'[2]' else default
     assert float(field[3])<=float(value)<=float(field[4]),args
 assert len(slots)==19 and {(k,s) for k,s in slots if s==3}=={(6,3),(7,3)}
+for rule in ('stack_named','stack_hide'):
+    seen = set()
+    for k,j in re.findall('^'+rule+r'\((\d+),(\d+),',stack,re.M):
+        key = (int(k),int(j))
+        assert key in slots and key not in seen, (rule,key)
+        assert stack.index(f'stack_field({k},{j},') < stack.index(f'{rule}({k},{j},')
+        seen.add(key)
 targets = (fx/'recipe-targets.jsfx-inc').read_text()
 columns = re.findall(r'^target\((\d+),"([^"]+)",(\d+)\);',targets,re.M)
 assert [int(row[0]) for row in columns]==list(range(10))

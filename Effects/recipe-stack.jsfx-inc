@@ -1,19 +1,19 @@
 <?
-// Stable kind, display name, per-voice state cells, requires upstream signal.
-function generator(id,label,cells,processor) (
+// Stable kind, display name, per-voice state cells, requires upstream signal, heading, custom view.
+function generator(id,label,cells,processor,heading,view) (
   kinds=max(kinds,id);
   voice_cells=max(voice_cells,cells+1);
-  labels[id]=label; needs_audio[id]=processor;
+  labels[id]=label; needs_audio[id]=processor; headings[id]=heading; views[id]=view;
 );
-labels=8192; needs_audio=8448;
+labels=8192; needs_audio=8448; headings=8704; views=8752;
 kinds=0; voice_cells=8; polyphony=8;
-generator(1,"Oscillator",3,0);
-generator(2,"Flour",3,0);
-generator(3,"Sift",4,1);
-generator(4,"Rack input",0,0);
-generator(5,"Coulis",4,1);
-generator(6,"Cinnamon",2,0);
-generator(7,"Palmier",10,1);
+generator(1,"Oscillator",3,0,"OSCILLATOR","osc");
+generator(2,"Flour",3,0,"FLOUR","flour");
+generator(3,"Sift",4,1,"SIFT","sift");
+generator(4,"Rack input",0,0,"RACK INPUT","rack");
+generator(5,"Coulis",4,1,"COULIS","coulis");
+generator(6,"Cinnamon",2,0,"CINNAMON","cinnamon");
+generator(7,"Palmier",10,1,"PALMIER","plain");
 row_cells=1+voice_cells*polyphony;
 function stack_menu(empty,occupied) local(i) (
   i=1; loop(kinds,
@@ -24,13 +24,13 @@ function stack_menu(empty,occupied) local(i) (
 ?>
 <?
 // Three (source, signed depth) pairs per free row. The slot is a saved key.
-function stack_slot(k,j) (9000+(k*4+j)*5;);
+function stack_slot(k,j) (9000+(k*4+j)*10;);
 include("recipe-voice.jsfx-inc");
 // Keep the saved slot, modulation span and layout in Charlotte.
 // The same binding drives insert, reset, drag, label and modulation limits.
 function stack_field(k,j,cell,x,span,p,def) local(r) (
   r=stack_slot(k,j);
-  r[0]=cell; r[1]=x; r[2]=span; r[3]=p; r[4]=def;
+  r[0]=cell; r[1]=x; r[2]=span; r[3]=p; r[4]=def; r[5]=r[6]=r[7]=r[8]=r[9]=0;
 );
 function stack_defaults(k) local(j,r) (
   j=0; loop(4,
@@ -47,11 +47,13 @@ function stack_knob(k,j,y,slider_id,target_id) local(r,p) (
   slider_id ? printf(",%s",target_id);
   printf(")");
 );
-function stack_fields(k,y) local(j) (
-  j=0; loop(4,
-    stack_slot(k,j)[3] ? (stack_knob(k,j,y,0,0); printf(";\n"););
-    j+=1;
-  );
+// Optional matrix binding for a named row, and one visibility rule shared by
+// the knob and its link. Hidden controls keep their stored assignments.
+function stack_named(k,j,when_named,slider_id,target_id) local(r) (
+  r=stack_slot(k,j); r[5]=when_named; r[6]=slider_id; r[7]=target_id;
+);
+function stack_hide(k,j,mode,value) local(r) (
+  r=stack_slot(k,j); r[8]=mode; r[9]=value;
 );
 stack_field(1,0,2,380,12,osc_tune,osc_tune[2]);
 stack_field(1,1,3,487,100,osc_level,50);
@@ -73,16 +75,48 @@ stack_field(7,0,1,408,36,palm_drive,palm_drive[2]);
 stack_field(7,1,2,532,100,palm_round,palm_round[2]);
 stack_field(7,2,3,656,100,palm_mix,palm_mix[2]);
 stack_field(7,3,4,780,0,palm_tone,palm_tone[2]);
-function stack_targets(panel) local(k,j,r,p) (
+stack_named(1,0,"id<=2","base+1","id+1");
+stack_named(1,1,"id<=2","base+2","id+3");
+stack_named(1,2,"id<=2","base+3","id+5");
+stack_named(2,0,"id==3","27","8");
+stack_named(3,0,"id==4","13","0");
+stack_named(3,1,"id==4","14","1");
+stack_hide(2,1,3,1);
+stack_hide(5,1,4,3);
+
+function stack_fields(k,y) local(j,r) (
+  j=0; loop(4,
+    r=stack_slot(k,j);
+    r[3] ? (
+      r[8] ? printf("q[%d]!=%d ? (\n",r[8],r[9]);
+      j<3 ? printf("id>=6 ? charlotte_link_button(links+%d,%d);\n",2*j,r[1]);
+      r[5] ? (
+        printf("%s ? ",r[5]); stack_knob(k,j,y,r[6],r[7]); printf(" : ");
+      );
+      stack_knob(k,j,y,0,0); printf(";\n");
+      r[8] ? printf(");\n");
+    );
+    j+=1;
+  );
+);
+// Custom views return true when their expanded display owns the whole panel.
+function stack_views() local(k) (
+  k=1; loop(kinds,
+    printf("k==%d ? (\n",k);
+    printf("ui_caption(334,72,id==1 ? \"OSC A\" : id==2 ? \"OSC B\" : \"%s\");\n",headings[k]);
+    printf("!charlotte_%s_view(id,q,base) ? (table_zoom=0;\n",views[k]);
+    stack_fields(k,160);
+    printf(");\n) :\n");
+    k+=1;
+  );
+  printf("0;");
+);
+function stack_targets() local(k,j,r,p) (
   k=1; loop(kinds,
     j=0; loop(3,
       r=stack_slot(k,j); p=r[3];
-      p ? (
-        printf("k==%d ? ",k);
-        panel ? printf("%scharlotte_link_button(links+%d,%d);\n",k==5 && j==1 ? "q[4]!=3 ? " : k==2 && j==1 ? "q[3]!=1 ? " : "",2*j,r[1]) :
-          printf("p[%d]=pf_mod_%s(p[%d],pf_stack_amount(links+%d,sources),%g,%g,%g);\n",
-            r[0],p[6]?"octaves":"linear",r[0],2*j,r[2],p[3],p[4]);
-      );
+      p ? printf("k==%d ? p[%d]=pf_mod_%s(p[%d],pf_stack_amount(links+%d,sources),%g,%g,%g);\n",
+        k,r[0],p[6]?"octaves":"linear",r[0],2*j,r[2],p[3],p[4]);
       j+=1;
     );
     k+=1;

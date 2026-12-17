@@ -226,14 +226,14 @@ OS のポインター座標や実際のポップアップは別途、通常版�
 [recipe-voice.jsfx-inc](recipe-voice.jsfx-inc) の voice_field に表示名、書式、初期値、下限、上限、刻み、カーブを登録する。レコードはプリプロセッサ内だけで使う。各製品が保存番号と配置を決める。
 
 - 単体版は voice_slider にスライダー番号、定義、ホスト表示名、オートメーションのオプション、初期値を渡す。通常は定義の [2] を使う。voice_knob は GUI 用のカーブを参照する。Sift の Cutoff はホストでは線形、ノブとラックでは対数。Sift、Coulis、Palmier のラックも同じ定義から初期位置を求める。
-- Charlotte は stack_field に種類、スロット、保存セル、横位置、変調幅、定義、初期値を渡す。stack_defaults が挿入時の値、stack_fields がノブ列を生成する。マトリクス対象や条件付きのノブは stack_knob で個別に配置する。スロット 0〜2 に変調を割り当てられる。スロット 3 は手動専用で Cinnamon の Pan と Palmier の Tone に使う。
+- Charlotte は stack_field に種類、スロット、保存セル、横位置、変調幅、定義、初期値を渡す。stack_defaults が挿入時の値、stack_fields がノブ列を生成する。stack_named で固定行のスライダーとマトリクス列を指定する。stack_hide はモードによってノブと変調ボタンを一緒に隠し、割り当ては保持する。スロット 0〜2 に変調を割り当てられる。スロット 3 は手動専用で Cinnamon の Pan と Palmier の Tone に使う。
 - Patisserie は voice_dial で保存セルに結び付ける。既存の dial と同じ経路でマクロや保存値の検査にも反映される。Sugar と Cinnamon の Rate は 5 Hz、単体 Sugar は 1 Hz。Sift の Resonance は単体版と Patisserie で 15%、Charlotte で 18%。
 - Flour と Cinnamon の単体出力は dB。両者の layer_controls はスライダー 3〜7 の値域と初期値から ADSR と出力ノブを生成する。シンセ内の発振器は % で、Flour は 20%、Cinnamon は Charlotte で 50%、Patisserie で 75%。
 
 ### 発音部の追加と状態管理
 
 - [Patisserie](recipe-pastry.jsfx-inc) の定義から端子とパラメータの検索関数を展開する。詳しくは下の Patisserie 節を参照。
-- [Charlotte](recipe-stack.jsfx-inc) の generator には保存 ID、表示名、状態セル数、入力が必要かを指定する。最大幅と声数から行の領域を確保する。各発音部の初期化と演算はホストの JSFX に書く。
+- [Charlotte](recipe-stack.jsfx-inc) の generator には保存 ID、表示名、状態セル数、入力の要否、見出し、描画関数名の一部を指定する。標準ノブだけなら plain を使う。波形やモードボタンなどは [行ごとの描画関数](charlotte-lane-panel.jsfx-inc) に置く。関数が 0 を返すと Recipe がノブと変調ボタンを描く。Cinnamon の拡大中は 1 を返し、背面の操作も止める。最大幅と声数から行の領域を確保する。各発音部の初期化と演算はホストの JSFX に書く。
 
 ### 変調元の割り当て
 
