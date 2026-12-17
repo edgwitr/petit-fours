@@ -17,8 +17,9 @@ function pastry_transport(playing) local(start) (
 );
 // Snapshot on the block boundary. Never dereference GUI routing in @sample.
 // State is indexed by (voice, stable ID), independent of sorting and display.
-function pastry_plan(playing) local(i,j,r,s,c,k,dirty,reset,row) (
-  dirty=rebuild || snapshot[1]!=model[1];
+function pastry_plan(playing) local(i,j,r,s,c,k,dirty,reset,row,p,src) (
+  dirty=rebuild || snapshot[1]!=model[1] || classic!=pastry_classic(model)[0];
+  classic=pastry_classic(model)[0];
   snapshot[1]=model[1];
   j=pastry_fixed(); loop(pastry_header()-pastry_fixed(),
     dirty|=snapshot[j]!=model[j]; snapshot[j]=model[j]; j+=1;
@@ -55,9 +56,27 @@ function pastry_plan(playing) local(i,j,r,s,c,k,dirty,reset,row) (
       );
       i+=1;
     );
-    // A filter before a VCA must not shorten its envelope release.
-    // Carry the generator's direct-output gate through chains of filters.
-    j=0; loop(count,
+    // Only an envelope upstream of Plate may prolong a wired voice.
+    // Visit consumers first. Bowl depends on every enabled send.
+    memset(audible,0,pastry_endpoints());
+    audible[snapshot[1]]=1;
+    j=count; loop(count,
+      j-=1; i=order[j];
+      i!=pastry_bowl() ? (
+        s=pastry_row(snapshot,i);
+        s[3] && audible[pastry_bowl()] ? audible[i]=1;
+        audible[i] ? (
+          p=1; loop(pastry_inputs(s[0]),
+            src=pastry_input(snapshot,i,p);
+            src ? audible[pastry_owner(src)]=1;
+            p+=1;
+          );
+        );
+      );
+    );
+    // Classic only: carry the implicit gate through filters and Fold.
+    memset(direct_gate,0,pastry_endpoints());
+    j=0; classic ? loop(count,
       i=order[j]; j+=1;
       i!=pastry_bowl() ? (
         s=pastry_row(snapshot,i);

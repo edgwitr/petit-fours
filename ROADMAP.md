@@ -14,9 +14,9 @@
 
 ## 次の開発順
 
-### 1. Patisserie ｜ 初期配線と演奏中の動作を分ける
+### 1. Patisserie ｜ 初期配線と演奏中の動作を分ける（完了）
 
-**現状**　Yeast の初期入力のように端子に現れる接続と、[出力経路をたどって](Effects/patisserie-plan.jsfx-inc)[発音中に掛けるゲート](Effects/patisserie-voice.jsfx-inc)が混在する。Sugar を直接 Bowl に送ったときと、Yeast → Salt で音量を作ったときでは、離鍵時の処理が異なる。
+**実装**　新規と FACTORY は As Wired。Gate と Velocity をつないだ場所で音量を作る。従来の v2 は Classic で開く。右上の Voice から切り替えられる。[Madeleine](Examples/Madeleine.RPP) で 2 本の経路を弾き比べられる。
 
 **方針**　すぐ鳴らせる入口は残す。補助が必要なら部品の追加時や初期パッチの作成時に、見えて外せる配線または明示されたモードとして設定する。利用者が外した線は、並べ替えや再読込で復活させない。複数の CV は Ratio などで組み合わせる。Charlotte の 4 本式エディタは持ち込まない。
 
@@ -24,7 +24,7 @@
 - [x] [FirstKeys](Examples/FirstKeys.RPP) で空の Init から Sugar 単体と Sugar ＋ Salt を選べる。Bowl で直結音と Release が合流したときの出力を検証した。
 - [x] Yeast の Gate が Off の場合と Wafer から受ける場合を MIDI と Auto で検証。並べ替えたパッチの端子を保存・再読込して比較した。
 - [x] 余韻の途中で Yeast を移動しても波形と声の解放時刻が一致。REAPER の [Undo と Redo](tests/patisserie_undo.py) で 2 枠追加、Salt Control の切断、Velocity への差し替えを往復し、各段階の保存内容を照合した。
-- [ ] 既存曲の鳴り方を先に記録し、旧パッチの扱いを決めてから既定動作を変更する。[Patisserie](Examples/Patisserie.RPP) と [Clockwork](Examples/Clockwork.RPP) で保存・再読込と Undo を確認する。
+- [x] [Patisserie](Examples/Patisserie.RPP) と [Clockwork](Examples/Clockwork.RPP) で旧版と Classic の [出力を比較](tests/patisserie_migration.py)。保存・再読込、As Wired への切り替えと Undo／Redo の保存内容を確認した。
 
 ### 2. Charlotte ｜ 同じ部品は同じ手順で編集する
 

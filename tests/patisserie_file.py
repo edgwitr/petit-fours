@@ -43,14 +43,17 @@ for gate in (0,4):
     cases.append(records([sugar,[3,1,3,*salt[3:]],yeast,wafer],[[1,-1]],ids=[1,3,2,4]))
 # Invalid IDs, broken final record, unknown version and invalid outlet.
 broken=[small[:2]+[2]+small[3:],small[:-2],[99]+small[1:],small[:7]+[9]+small[8:]]
+# Both responses have the same payload. Unknown versions stay opaque.
+cases+=[[3,*case[1:]] for case in cases]
+broken+=[[3,*case[1:]] for case in broken if case[0]==2]
 expected=[]
 chain=''
 for wide in (False,True):
     for values in cases+broken:
         saved=values.copy()
-        if values in broken and values[0]==2:
-            saved=empty
-        elif not wide and values==sparse:
+        if values in broken and values[0] in (2,3):
+            saved=[3,*empty[1:]]
+        elif not wide and values[1:]==sparse[1:]:
             saved[2:6]=[1,2,3,4]
         expected.append(pack(saved))
         name=probe.name if wide else 'patisserie.jsfx'

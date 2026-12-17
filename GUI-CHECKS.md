@@ -4,6 +4,16 @@
 
 macOS の制限付きシェルから REAPER の実行ファイルを直接起動すると、ヘルプ表示でも `_RegisterApplication` で異常終了した（2026-12-18）。この環境ではシェルからの直接起動を避け、実機検証は通常の REAPER の新規タブで行う。
 
+## Patisserie ｜ As Wired と Classic
+
+- [x] 2026-12-18 REAPER 7.35、48 kHz。通常版 368/368、64 枠検証版 130/130。直結と Gate 付きの分岐、Bowl と Fold の合流、Velocity の一重適用、出力に届かない Yeast、Auto 停止時のフェードを確認。
+- [x] v2 と v3 の保存・再読込・再保存は 74/74。v3 で初期配線、切断、Velocity への差し替えの Undo と Redo を各 3 回実行し、保存した 6 状態を照合した。
+- [x] 変更前の `21e75e6` と Classic のシンセ出力を各 1 秒比較。Patisserie のピークは 0.05942、Clockwork は 0.12517。最大絶対差はいずれも 1e-9 未満。両方で As Wired への変更と Undo、Redo を保存し、版番号だけが 2 → 3 → 2 → 3 と変わることを確認した。
+- [x] [Madeleine](Examples/Madeleine.RPP) を配布版で開き、As Wired、6 部品、再生中の出力メーターを確認した。
+- [ ] Madeleine の Bowl で B と F を交互に聴く。As Wired では B の強さは一定。Voice で Classic に切り替えると B にも強弱が付く。
+
+再検証には Git 履歴のある作業ツリーで `python3 -B tests/patisserie_migration.py` を実行する。表示された一時 RPP を新規タブで一つずつ開き、PASS と As Wired を確認して保存する。FX ウィンドウを閉じた履歴があればそれを戻す。Edit FX の Undo、Redo ごとに保存する。時刻付きの Backups が有効な環境で `python3 -B tests/patisserie_migration.py --check <一時RPP>` を実行する。両タブを閉じたら同じスクリプトに `--clean` を渡す。
+
 ## 設計変更前の比較
 
 [ロードマップ](ROADMAP.md) の初期配線と操作統一に向けて、現行版の挙動を記録する。変更後も同じ手順を使い、意図した差と既存曲への影響を確認する。

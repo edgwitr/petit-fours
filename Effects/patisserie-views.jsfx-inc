@@ -20,7 +20,11 @@ function fold_view(id,r) local(x) (
   pastry_knob(r[0],r,4,367,393);
   pastry_knob(r[0],r,5,538,393);
 );
-function keyboard_view(id,r) local(j,out) (
+function pastry_playback(value) local(mode) (
+  mode=pastry_classic(model);
+  mode[0]!=value ? (mode[0]=value; ui_changed(););
+);
+function keyboard_view(id,r) local(j,out,mode) (
   ui_caption(278,164,"SELECT AN OUTPUT");
   j=1; loop(pastry_outputs(5),
     out=pastry_endpoint(pastry_midi(),j);
@@ -28,8 +32,15 @@ function keyboard_view(id,r) local(j,out) (
     meter(418,207+60*(j-1),218,voice_active ? signals[out] : 0);
     j+=1;
   );
-  ui_dim(); ui_text(278,391,"Pitch follows key number (0 to 127).",1,0);
-  ui_text(278,419,"Velocity follows the force of each note.",1,0);
+  mode=pastry_classic(model)[0];
+  ui_caption(278,370,"VOICE RESPONSE");
+  ui_button(278,387,177,32,"As Wired",!mode) ? pastry_playback(0);
+  ui_button(461,387,177,32,"Classic",mode) ? pastry_playback(1);
+  ui_dim();
+  ui_text(278,442,mode ? "Direct paths follow Gate. Velocity scales volume." :
+    "Patch Gate or Velocity to Salt to shape volume.",1,0);
+  ui_text(278,464,mode ? "Original response for older patches." :
+    "All paths stay live until the voice ends.",1,0);
   ui_text(700,165,slider3 ? "Inactive in Auto" : "From REAPER MIDI",1,0);
   ui_ink(); ui_text(700,330,source_name(pastry_endpoint(pastry_midi(),midi_port),#midi),1,0);
 );

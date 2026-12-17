@@ -1,5 +1,5 @@
-// File v2. Only display positions are referenced by wires. Slot IDs are
-// preferences for restoring labels and DSP evaluation order on larger hosts.
+// v2 = Classic, v3 = As Wired. Identical payload, including sample data.
+// Only display positions are referenced by wires. Slot IDs are preferences for restoring labels and DSP evaluation order on larger hosts.
 @init
 // Reserve a bounded opaque copy for patches this build cannot play.
 // The address must be valid even when REAPER restores before @init.
@@ -51,17 +51,18 @@ function pastry_file(base) local(writing,version,n,ok,i,j,id,compact,src,tail,ar
   writing=file_avail(0)<0;
   archive=base+pastry_size();
   writing && archived_cells ? file_mem(0,archive,archived_cells) : (
-    writing ? (version=2; n=pastry_count(base);) : (
+    writing ? (version=pastry_classic(base)[0] ? 2 : 3; n=pastry_count(base);) : (
       pastry_empty(base); version=n=load_error=archived_cells=0;
     );
     writing || file_avail(0)>0 ? (
       file_var(0,version); file_var(0,n);
-      !writing && (version!=2 || n>pastry_capacity()) ? (
-        load_error=version==2 ? n : -1;
+      !writing && ((version!=2 && version!=3) || n>pastry_capacity()) ? (
+        load_error=version==2 || version==3 ? n : -1;
         archive[0]=version; archive[1]=n;
         archived_cells=2+file_mem(0,archive+2,pastry_archive_size()-2);
         file_avail(0)>0 ? archived_cells=0;
       ) : (
+        !writing ? pastry_classic(base)[0]=version==2;
         ok=n>=0 && n==floor(n) && n<=pastry_capacity();
         ok && n ? ok=file_mem(0,base+2,n)==n;
         // Never use untrusted IDs as offsets before validating the whole list.

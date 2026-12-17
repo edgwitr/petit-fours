@@ -35,6 +35,19 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全8
 - **+ Sugar and Salt** は 2 枠。Sugar → Salt → Bowl と MIDI Gate → Salt Control がつながる。再生または **Test A3** で試奏し、Salt の Control を Off にすると音が止まる。
 - **+ Sugar only** は 1 枠。出力は未接続なので、右の Bowl で **Connect** を押して直結する。Tune が 0 st なら **Test A3** は 220 Hz。
 
+### 音量と余韻を配線する
+
+右上の **Voice** または **MIDI / Keyboard** を開き、**Voice Response** を選ぶ。切り替えても部品と配線はそのまま。選択はパッチに保存される。
+
+| 方式 | 打鍵の強さ | 離鍵したとき |
+| --- | --- | --- |
+| **As Wired**（新規・FACTORY） | Velocity をつないだ先だけに効く | Plate につながる Yeast の余韻が終わるまで、直結音も含めて声が続く。離鍵で止めたい枝には MIDI Gate → Salt Control をつなぐ |
+| **Classic**（従来の v2） | 声全体の音量にも自動で効く | 発振器の直結音には短いゲートが掛かる。従来の打鍵感を再現する |
+
+[Madeleine.RPP](Examples/Madeleine.RPP) の冒頭は同じ鍵を弱く、強くの順に弾く。Bowl で **Salt B** だけを残すと、高い音は毎回同じ強さで短く鳴る。**Salt F** だけを残すと、低い音の余韻は打鍵の強さで変わる。**Ratio E** が Yeast D と Velocity を掛け合わせている。Classic に切り替えると高い音にも強弱が付く。
+
+### 部品と配線
+
 - **Objects** の + Add で Sugar（発振器）、Yeast（ADSR）、Salt（VCA）、Flour（ノイズ）、Cinnamon（ウェーブテーブル）、Sift（フィルター）、Ratio（変調演算）、Wafer（ステップ）、Icing（描画 LFO）、Fold（クロスフェード）、Pearl（音階クオンタイザー）、Whisk（クロック）、Cutter（比較器）、Sprinkle（サンプル＆ホールド）、Slice（サンプラー）を合計 12 個まで自由に組み合わせる。7 個目から下のボタンでページを切り替える。文字 A〜L は部品の ID。Up / Down で並べ替えても音と配線は変わらない。
 - **Parameters** は選択した部品の設定。ノブは Shift で微調整、ダブルクリックまたは右クリックで初期値に戻す。
 - **I/O** の入力名を押すと接続元を選べる。Off で切断する。送り手の **Route to...** からも複数の宛先に接続できる。チェック付きの項目を選び直すと切断、replace はその端子の接続元を置換する。循環する候補は表示されない。

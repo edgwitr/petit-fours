@@ -12,10 +12,10 @@ BOWL,GATE,PITCH,VELOCITY=-1,-2,-3,-4
 def port(src):
     return [-2,-src-1] if src<=GATE else [src,1]
 
-def records(rows,patterns=(),output=BOWL,links=(),tables=None,ids=None):
+def records(rows,patterns=(),output=BOWL,links=(),tables=None,ids=None,version=2):
     ids=list(range(1,len(rows)+1)) if ids is None else ids
     assert len(rows)==len(ids)==len(set(ids)) and all(i>0 for i in ids)
-    values=[2,len(rows),*ids,*port(output)]
+    values=[version,len(rows),*ids,*port(output)]
     patterns=iter(patterns)
     for i,row in enumerate(rows,1):
         k=row[0]
@@ -171,3 +171,20 @@ if '--check-keys' in sys.argv:
         variants=[keys,records(key_rows,links=links,tables={1:5}),records(dragged,links=links,tables={1:5})]
         assert data in [struct.pack(f'<{len(v)}f',*v) for v in variants]
     print('Praline Keys macro assignments and object data verified')
+
+
+# A short upper note stays level. Velocity controls only the lower tail.
+madeleine=records([
+    [1,0,0,0,32,0,12,0,5,1,0.5,0],
+    [3,1,GATE,1,100,0,0,0,0,0,0,0],
+    [1,0,0,0,78,1,0,0,5,1,0.5,0],
+    [2,GATE,0,0,75,24,320,60,950,0,0,0],
+    [10,4,VELOCITY,0,0,0,100,100,0,0,0,0],
+    [3,3,5,1,100,0,0,0,0,0,0,0],
+],version=3)
+madeleine_path=path.with_name('Madeleine.RPP')
+shell=path.with_name('FirstKeys.RPP').read_text().replace('First Keys - Sugar and Salt','Madeleine - Gate and Velocity')
+song=scores.arrange('Madeleine',shell.replace('        -18 0 0\n      >\n',patch(madeleine)))
+if '--demo' in sys.argv:
+    madeleine_path.write_text(song)
+assert madeleine_path.read_text()==song

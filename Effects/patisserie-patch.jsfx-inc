@@ -19,7 +19,9 @@ function pastry_ports() (pastry_capacity()*(pastry_max_inputs()+1)+1;);
 function pastry_extra(base,id) (base+pastry_fixed()+(id-1)*(pastry_max_inputs()-2););
 // Cinnamon has no unused dial cells. Its bank follows the macro tail by ID.
 function pastry_tables(base) (pastry_links(base,pastry_bowl()););
-function pastry_size() (pastry_tables(0)+pastry_capacity(););
+// Zero is the new Init. Store the playback choice outside all module records.
+function pastry_classic(base) (pastry_tables(base)+pastry_capacity(););
+function pastry_size() (pastry_classic(0)+1;);
 function pastry_pattern(base,id) (base+pastry_header()+pastry_pattern_width()*(id-1););
 function pastry_has_pattern(k) (k==11 || k==12;);
 function pastry_row(base,id) (pf_pool_row(base+pastry_records(),pastry_record_width(),id););

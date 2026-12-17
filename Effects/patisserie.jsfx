@@ -67,6 +67,7 @@ edits=pf_reserve(pastry_capacity()+1);
 options=pf_reserve(3*max(pastry_ports(),pastry_endpoints()));
 order=pf_reserve(pastry_capacity()+1);
 coeff=pf_reserve((pastry_capacity()+1)*10);
+audible=pf_reserve(pastry_endpoints());
 direct_gate=pf_reserve(pastry_endpoints());
 signals=pf_reserve(pastry_endpoints());
 vca_cv=pf_reserve(pastry_endpoints());
@@ -125,8 +126,11 @@ strcpy(#ui_hint,!patch_ok ? "Invalid patch. Check connections." :
   !model[1] ? "Select Plate and choose an audio input." :
   "Select a source in I/O or use Route to... for multiple destinations.");
 ui_edit_begin();
-ui_begin(974,668,"PATISSERIE","MODULAR SYNTH",1,0.61,0.68,0.65,0.16,0.27,2);
+ui_begin(974,668,"PATISSERIE","",1,0.61,0.68,0.65,0.16,0.27,2);
 ui_panel(16,58,222,430); ui_panel(250,58,418,430); ui_panel(680,58,278,430);
+ui_button(796,11,162,30,pastry_classic(model)[0] ? "Voice  /  Classic" : "Voice  /  As Wired",selected==pastry_midi()) && !load_error ? (
+  targets_macro=adding=ui_click=0; selected=pastry_midi();
+);
 ui_choice(3,0,0,620,11,80,"MIDI"); ui_choice(3,1,0,700,11,80,"Auto");
 ui_button(454,11,142,30,"FACTORY",0) ? (
   gfx_x=454*ui_s; gfx_y=41*ui_s;
