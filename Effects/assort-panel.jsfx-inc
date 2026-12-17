@@ -36,7 +36,7 @@ function candy_lane(side,x,top) local(lane,other,n,i,y,id,q,m,h,dest,linked) (
   n<6 ? (
     candy_button(x+91,top+6,103,"+ Add effect",0) ? (
       m=candy_menu(x+91,top+31,pf_fx_menu());
-      m ? (pf_lane_add(patch,lane,m); selected=lane[n]; candy_page=0; sliderchange(-1););
+      m && (id=pf_lane_add(patch,lane,m)) ? (selected=id; candy_page=0; sliderchange(-1););
     );
   ) : (ui_dim(); ui_text(x+143,top+19,"Full",3,1););
   !n ? (ui_dim(); ui_text(x+101,top+105,"Empty   /   dry",1,1););
@@ -62,9 +62,10 @@ function candy_lane(side,x,top) local(lane,other,n,i,y,id,q,m,h,dest,linked) (
       m ? (
         dest=m-3; dest+=dest>=side;
         other=patch+296+6*max(0,min(3,dest));
-        pf_lane_edit(patch,lane,other,i,m==6 ? 4 : min(3,m));
-        selected=m==6 ? lane[0] : id;
-        sliderchange(-1); i=n;
+        pf_lane_edit(patch,lane,other,i,m==6 ? 4 : min(3,m)) ? (
+          selected=m==6 ? lane[0] : id;
+          sliderchange(-1); i=n;
+        );
       );
     );
     i+=1;

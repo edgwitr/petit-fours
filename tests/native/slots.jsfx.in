@@ -1,5 +1,6 @@
 desc:Recipe Lab - Independent slots
 options:maxmem=8388608
+import order.jsfx-inc
 import math.jsfx-inc
 import stereo.jsfx-inc
 import dynamics.jsfx-inc

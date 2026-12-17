@@ -16,6 +16,7 @@ control(10,"Macro 7 (%)",0,0,100,0.1,"");
 control(11,"Macro 8 (%)",0,0,100,0.1,"");
 ?>
 slider12:/amp_models:none:-Ganache IR file
+import order.jsfx-inc
 import math.jsfx-inc
 import stereo.jsfx-inc
 import dynamics.jsfx-inc

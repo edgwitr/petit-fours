@@ -29,12 +29,10 @@ function pf_stack_amount(v,sources) (v[0]>=1 && v[0]<=14 ? sources[floor(v[0])-1
 function pf_stack_modulate(p,k,links,sources) (
   <? stack_targets(0); ?>
 );
-function pf_stack_count(base) local(n) (
-  n=0; loop(16,base[n] ? n+=1;); n;
-);
-function pf_stack_insert(base,id,kind) local(n,q,rev) (
-  n=pf_stack_count(base); q=pf_stack_row(base,id);
-  n<16 && id>=1 && id<=21 && !q[0] ? (
+function pf_stack_count(base) (pf_order_count(base,16););
+function pf_stack_insert(base,id,kind) local(q,rev) (
+  q=pf_stack_row(base,id);
+  id>=1 && id<=21 && !q[0] && pf_order_add(base,16,id) ? (
     rev=q[7]+1; memset(q,0,8); q[7]=rev;
     id>=6 ? memset(pf_stack_links(base,id),0,6);
     q[0]=kind;
@@ -44,22 +42,17 @@ function pf_stack_insert(base,id,kind) local(n,q,rev) (
     kind==5 ? (<? stack_defaults(5); ?>) :
     kind==6 ? (<? stack_defaults(6); ?>) :
     kind==7 ? (<? stack_defaults(7); ?>);
-    base[n]=id;
-  );
+    id;
+  ) : 0;
 );
-function pf_stack_edit(base,i,action) local(n,j,id,q) (
-  n=pf_stack_count(base);
-  i>=0 && i<n ? (
-    id=base[i];
-    action==0 ? (
-      j=i; loop(n-i-1,base[j]=base[j+1]; j+=1;);
-      base[n-1]=0;
+function pf_stack_edit(base,i,action) local(id,q) (
+  action ? pf_order_move(base,16,i,action) : (
+    id=pf_order_remove(base,16,i);
+    id ? (
       q=pf_stack_row(base,id); q[0]=0;
       id>=6 ? memset(pf_stack_links(base,id),0,6);
-    ) : (
-      j=i+action;
-      j>=0 && j<n ? (base[i]=base[j]; base[j]=id;);
     );
+    id;
   );
 );
 function pf_stack_valid(base) local(i,id,seen,ok,finished,q,t) (

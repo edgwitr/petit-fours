@@ -135,6 +135,12 @@ osc の pf_unison と pf_pwm、delay の pf_chorus と pf_echo を使用する�
 
 保存形式は v7 のみ。先頭の形式番号に続けてメモリ 131584 から 812 個の値を保存する。
 その後に Assort の 584 セル、ジェネレーターの 184 セル、追加行の Macro 96 セル、ラック変調の 408 セルを保存する。末尾がないデモは未接続で開く。
+[order.jsfx-inc](order.jsfx-inc) は正の ID を先頭から詰め、空きを 0 とする。
+位置は 0 始まり。追加、隣との交換、削除、別レーンへの移動は成功時に対象 ID を返し、
+失敗時は配列を変えず 0 を返す。移動先が満杯でも元の ID は残る。
+Charlotte と Assort はこの順に音を処理し、Patisserie は表示順にだけ使う。
+設定と配線は各製品が ID に紐付けて管理し、削除が成功したときに片付ける。
+
 stack.jsfx-inc は先頭 16 セルに処理順、その後に 21 枠 × 8 セルの設定を持つ。
 ID 1〜5 は Osc A、Osc B、Flour（Noise）、Sift、Rack input。6〜21 は自由枠。
 ブロック先頭で順序を読み取り、位相とフィルター履歴を ID とボイスごとに分離する。
@@ -231,7 +237,7 @@ Lua 側の [Studio](../Actions/Petit%20Fours%20Studio.lua) の register に表�
 
 [assort-mod.jsfx-inc](assort-mod.jsfx-inc) が両ホストの変調を処理する。v4 の先頭 344 セルは基本設定、レーン、変調ヘッダー、並列ウェイト。320 から各枠に種類、速度、LFO 波形を持つ。584 からの 6 × 68 セルは pattern.jsfx-inc の共通形式。Ratio は入力 A、B と演算番号を使う。入力 0 はゼロ、1〜8 はマクロ、9〜14 は先行する A〜F。削除時に参照を解除し、読み込み時に入力順とパターンを検査する。
 344 からの 24 × 10 セルは各 FX のモードと、追加 3 項目の値・変調元・深さ。
-`python3 tests/assort_gui.py` が出力する RPP を別タブで開き、QA 236/236 と空の Fail 欄を確認する。
+`python3 tests/assort_gui.py` が出力する RPP を別タブで開き、QA 242/242 と空の Fail 欄を確認する。
 タブを保存せずに閉じ、`python3 tests/assort_gui.py --clean` で検証用ファイルを片付ける。
 
 各 FX の ID に 320512 セルのアドレス範囲を割り当てる。先頭 512 は小さな状態、残りを

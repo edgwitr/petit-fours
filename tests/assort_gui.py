@@ -210,6 +210,12 @@ qa_frame==3 ? (
   100000[1]=0; 100000[70]=0.5;
   qa.pf_box_tick(100000,101016,100992,size,1,1,-1);
   abs(qa.left-pf_gain(-18))<0.00001 ? qa_pass+=1 : strcat(#qa_fail," sixth");
+  qa_id=pf_lane_add(100000,100302,6);
+  !pf_lane_edit(100000,100302,100296,0,3) && qa_id==7 && 100302[0]==7 &&
+    100296[5]==6 && !pf_lane_add(100000,100296,1) ? qa_pass+=1 : strcat(#qa_fail," full");
+  !pf_lane_edit(100000,100302,100302,0,3) && !pf_order_add(100302,6,7) &&
+    pf_lane_count(100302)==1 ? qa_pass+=1 : strcat(#qa_fail," same");
+  pf_lane_edit(100000,100302,100296,0,4);
   pf_lane_edit(100000,100296,100302,5,3);
   100000[1]=1; 100000[340]=0;
   qa.pf_box_tick(100000,101016,100992,size,1,1,-1);
@@ -504,7 +510,7 @@ qa_frame==26 ? (
 );
 ui_ink(); sprintf(#qa_msg,"QA %d/TOTAL   Fail%s",qa_pass,#qa_fail);
 ui_text(480,725,#qa_msg,1,1);
-'''.replace('TOTAL',str(len(end)+90))
+'''.replace('TOTAL',str(len(end)+92))
 with fixture.open('x') as f:
     f.write(src)
 with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='AssortQA',delete=False) as f:

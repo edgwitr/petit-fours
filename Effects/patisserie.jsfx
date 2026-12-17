@@ -15,6 +15,7 @@ control(9,"Macro 6",0,0,100,0.1,"");
 control(10,"Macro 7",0,0,100,0.1,"");
 control(11,"Macro 8",0,0,100,0.1,"");
 ?>
+import order.jsfx-inc
 import math.jsfx-inc
 import trigger.jsfx-inc
 import pitch.jsfx-inc
@@ -368,8 +369,9 @@ function meter(x,y,w,v) (
   ui_dim(); ui_box(x,y,w,4); v>=1 ? ui_warning() : ui_color();
   ui_box(x,y,w*max(0,min(1,v)),4);
 );
-function object_add(k) (
-  selected=pastry_add(k); page=floor((pastry_count(model)-1)/6);
+function object_add(k) local(id) (
+  id=pastry_add(k);
+  id ? (selected=id; page=floor((pastry_count(model)-1)/6););
   adding=ui_click=0;
 );
 function object_list() local(n,i,id,pos,j,h) (

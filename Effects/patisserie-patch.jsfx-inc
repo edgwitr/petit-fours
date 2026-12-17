@@ -154,26 +154,23 @@ function pastry_try(dst,p,src,apply) local(ok) (
   ok && apply ? (pastry_wire(model,dst,p,src); sliderchange(-1););
   ok;
 );
-function pastry_count(base) local(n) (
-  n=0; while(n<12 && base[2+n]) (n+=1;); n;
-);
-function pastry_add(k) local(i,n,r) (
-  n=pastry_count(model);
-  n<12 && pastry_module(k) ? (
+function pastry_count(base) (pf_order_count(base+2,12););
+function pastry_add(k) local(i,r) (
+  pastry_module(k) ? (
     i=1; while(i<=12 && pastry_kind(model,i)) (i+=1;);
-    i<=12 ? (
+    i<=12 && pf_order_add(model+2,12,i) ? (
       r=pastry_row(model,i); memset(r,0,12);
       memset(pastry_extra(model,i),0,pastry_max_inputs()-2);
       pastry_defaults(k,r);
       pastry_has_pattern(k) ? pf_pattern_init(pastry_pattern(model,i),k-9,1);
-      r[0]=k; model[2+n]=i;
+      r[0]=k;
       edits[i]+=1;
       sliderchange(-1); i;
     ) : 0;
   ) : 0;
 );
 function pastry_remove(pos) local(i,p,id) (
-  id=model[2+pos];
+  id=pf_order_remove(model+2,12,pos);
   id ? (
     memset(pastry_row(model,id),0,12);
     memset(pastry_links(model,id),0,16);
@@ -187,14 +184,10 @@ function pastry_remove(pos) local(i,p,id) (
       );
       i+=1;
     );
-    i=pos; loop(11-pos,model[2+i]=model[3+i]; i+=1;);
-    model[13]=0; edits[id]+=1;
+    edits[id]+=1;
     sliderchange(-1);
   );
 );
-function pastry_move(pos,delta) local(j,tmp) (
-  j=pos+delta;
-  j>=0 && j<12 && model[2+j] ? (
-    tmp=model[2+j]; model[2+j]=model[2+pos]; model[2+pos]=tmp; sliderchange(-1);
-  );
+function pastry_move(pos,delta) (
+  pf_order_move(model+2,12,pos,delta) ? sliderchange(-1);
 );

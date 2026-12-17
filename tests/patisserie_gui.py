@@ -70,6 +70,8 @@ qa_frame==1 ? (
     pastry_empty(model); qa_idx+=1;
   );
   pastry_add(1); pastry_add(2);
+  pastry_remove(-1); pastry_remove(12); pastry_move(2,-1);
+  check(model[1]==13 && model[2]==1 && model[3]==2 && !model[4] && pastry_valid(model),"bounds");
   check(!pastry_try(1,3,2,1) && !pastry_try(2,2,14,1) && !pastry_try(13,0,0,1),"unknownPort");
   qa_r=pastry_row(model,1);
   qa_r[8]=0.009999999776; check(pastry_valid(model),"floatRate");
@@ -129,6 +131,9 @@ steps=[
     (0,0,0,'check(pastry_try(2,1,1,0) && !pastry_try(15,1,2,1),"types");'),
     (175,83,1,''),
     (100,122,1,'check(selected==7 && page==1,"page");'),
+    (50,450,1,'check(selected==7 && !page && model[7]==7 && model[8]==6 && e[1]==6 && a[1]==6,"crossPage");'),
+    (108,450,1,'check(selected==7 && page && model[7]==6 && model[8]==7 && pastry_valid(model),"crossBack");'),
+    (108,450,1,'check(selected==7 && page && model[8]==7 && !model[9],"lastRow");'),
     (65,313,1,'check(!page && selected==1,"backPage");'),
     (180,313,1,'check(page && selected==7,"nextPage");'),
     (175,450,1,'check(!pastry_kind(model,7) && selected==13,"drop");'),

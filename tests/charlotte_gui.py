@@ -373,7 +373,8 @@ qa_frame==8 ? (
   qa_gen.pf_stack_render(qa_plan,qa_n,1,2,0.01,qa_ctrl,qa_ext,table_base,smooth);
   qa_gen.left==1 && qa_gen.right==-1 ? qa_pass+=1 : strcat(#qa_fail," dry");
   qa_j=6; loop(16,pf_stack_insert(qa_lane,qa_j,1); qa_j+=1;);
-  pf_stack_count(qa_lane)==16 && pf_stack_valid(qa_lane) ? qa_pass+=1 : strcat(#qa_fail," capacity");
+  pf_stack_count(qa_lane)==16 && !pf_stack_insert(qa_lane,21,1) &&
+    !pf_stack_edit(qa_lane,0,-1) && !pf_stack_edit(qa_lane,15,1) && pf_stack_valid(qa_lane) ? qa_pass+=1 : strcat(#qa_fail," capacity");
   qa_lane[1]=4;
   !pf_stack_valid(qa_lane) ? qa_pass+=1 : strcat(#qa_fail," duplicate");
   memset(qa_lane,0,184);

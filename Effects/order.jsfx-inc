@@ -1,0 +1,30 @@
+// Packed positive IDs followed by zeros. Positions are zero-based.
+// Edits return the affected ID, or zero without changing the list.
+// The owner allocates records and releases links only after a removal.
+@init
+function pf_order_count(ids,capacity) local(n) (
+  n=0; while(n<capacity && ids[n]) (n+=1;); n;
+);
+function pf_order_add(ids,capacity,id) local(n) (
+  n=0; while(n<capacity && ids[n] && ids[n]!=id) (n+=1;);
+  id>0 && id==floor(id) && n<capacity && !ids[n] ? (ids[n]=id;) : 0;
+);
+function pf_order_move(ids,capacity,pos,delta) local(to,id) (
+  to=pos+delta;
+  abs(delta)==1 && pos==floor(pos) && min(pos,to)>=0 && max(pos,to)<capacity &&
+    ids[pos] && ids[to] ? (
+    id=ids[pos]; ids[pos]=ids[to]; ids[to]=id;
+  ) : 0;
+);
+function pf_order_remove(ids,capacity,pos) local(id) (
+  pos>=0 && pos<capacity && pos==floor(pos) && ids[pos] ? (
+    id=ids[pos];
+    while(pos+1<capacity && ids[pos+1]) (ids[pos]=ids[pos+1]; pos+=1;);
+    ids[pos]=0; id;
+  ) : 0;
+);
+// Reserve the destination first. A full lane leaves both lists intact.
+function pf_order_send(src,dst,capacity,pos) (
+  src!=dst && pos>=0 && pos<capacity && pos==floor(pos) &&
+    pf_order_add(dst,capacity,src[pos]) ? pf_order_remove(src,capacity,pos) : 0;
+);
