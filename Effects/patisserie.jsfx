@@ -82,6 +82,7 @@ meter_decay=exp(-1/(0.18*srate));
 gain=pf_gain(slider1);
 rebuild=1;
 
+<? !pastry_map_ready ? include("recipe-pastry-map.jsfx-inc"); ?>
 <? include("patisserie-plan.jsfx-inc"); ?>
 midi_gate=pastry_midi(); midi_pitch=pastry_endpoint(midi_gate,2); midi_velocity=pastry_endpoint(midi_gate,3);
 <? include("patisserie-voice.jsfx-inc"); ?>
@@ -137,25 +138,7 @@ load_error ? (
     view_kind=pastry_kind(model,selected);
     view_row=selected<=pastry_capacity() ? pastry_row(model,selected) : 0;
     selected<=pastry_capacity() ? (memcpy(shown,view_row,pastry_record_width()); pastry_apply(model,selected,shown););
-    selected==pastry_midi() ? keyboard_view() :
-    view_kind==15 ? clock_view(selected,view_row) :
-    (view_kind==16 || view_kind==17) ? trigger_view(selected,view_row) :
-    view_kind==14 ? pearl_view(selected,view_row) :
-    view_kind==13 ? fold_view(selected,view_row) :
-    pastry_has_pattern(view_kind) ? pattern_view(selected,view_row) :
-    view_kind==10 ? ratio_view(selected,view_row) :
-    view_kind==9 ? sift_view(selected,view_row) :
-    view_kind==7 ? flour_view(selected,view_row) :
-    pastry_tonal(view_kind) ? osc_view(selected,view_row) :
-    view_kind==2 ? env_view(selected,view_row) :
-    view_kind==3 ? (
-      pastry_knob(view_row[0],view_row,4,459,310);
-      ui_caption(278,179,"SIGNAL LEVEL"); meter(278,218,362,meters[selected]);
-    ) : selected==pastry_bowl() ? mixer_view() : (
-      <? knob(1,459,235,"Level","%.1f dB",0); ?>;
-      meter(278,340,362,1+pf_db(peak)/60);
-      ui_dim(); ui_text(700,350,"REAPER     L + R",1,0);
-    );
+    <? emit_nodes(16); ?> 0;
     port_index=1; loop(pastry_inputs(view_kind),
       input_port(selected,port_index,165+46*(port_index-1));
       port_index+=1;

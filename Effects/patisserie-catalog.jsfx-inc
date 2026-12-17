@@ -1,56 +1,5 @@
 @init
-<?
-pastry_slots=12;
-midi_source=pastry_slots+2;
-// Replay the same declarations for each lookup. No table survives into audio memory.
-function node(id,name,role,cells,addable) (
-  kind=id;
-  stage==0 ? width=max(width,cells);
-  stage==1 && addable ? (printf("j==%d ? %d :\n",menu,id); menu+=1;);
-  stage==2 && addable ? printf("k==%d ? 1 :\n",id);
-  stage==3 ? printf("k==%d ? \"%s\" :\n",id,name);
-  stage==4 ? printf("k==%d ? \" / %s\" :\n",id,role);
-  stage==11 && addable ? printf("k==%d ? r[4]=75;\n",id);
-);
-function inlet(i,label,mask,src) (
-  stage==0 ? (max_in=max(max_in,i); ins[kind]=i;);
-  stage==5 ? printf("k==%d && p==%d ? %d :\n",kind,i,mask);
-  stage==6 ? printf("k==%d && p==%d ? \"%s\" :\n",kind,i,label);
-  stage==11 && src ? printf("k==%d ? r[%d]=%d;\n",kind,i,src);
-);
-function outlet(i,label,mask) (
-  stage==0 ? (max_out=max(max_out,i); outs[kind]=i;);
-  stage==7 ? printf("k==%d && p==%d ? %d :\n",kind,i,mask);
-  stage==8 ? printf("k==%d && p==%d ? \"%s\" :\n",kind,i,label);
-);
-function dial(i,label,fmt,def,lo,hi,step,curve) (
-  stage==9 ? printf("k==%d && cell==%d ? pastry_dial(r,cell,x,y,\"%s\",\"%s\",%g,%g,%g,%g,%d) :\n",
-    kind,i,label,fmt,lo,hi,step,def,curve);
-  stage==14 ? printf("k==%d && cell==%d ? \"%s\" :\n",kind,i,label);
-  stage==15 ? printf("k==%d && cell==%d ? pastry_offset(v,d,%g,%g,%g,%d) :\n",kind,i,lo,hi,step,curve);
-  stage==11 ? printf("k==%d ? r[%d]=%g;\n",kind,i,def);
-  stage==12 ? printf(" && (k!=%d || (r[%d]>=%g && r[%d]<=%g))\n",kind,i,lo==0.01?0.00999:lo,i,hi);
-);
-include("recipe-voice.jsfx-inc");
-function voice_dial(i,p) (dial(i,p[0],p[1],p[2],p[3],p[4],p[5],p[6]););
-function choice(i,def) (
-  cell=i; index=0;
-  stage==11 ? printf("k==%d ? r[%d]=%d;\n",kind,i,def);
-  stage==12 ? printf(" && (k!=%d || floor(r[%d])==r[%d])\n",kind,i,i);
-  stage==13 ? printf(" && (k!=%d || (r[%d]>=0 && r[%d]<%d))\n",kind,i,i,lengths[kind*12+i]);
-);
-function item(label) (
-  stage==10 ? printf("k==%d && cell==%d && v==%d ? \"%s\" :\n",kind,cell,index,label);
-  index+=1;
-  stage==0 ? lengths[kind*12+cell]=index;
-);
-function emit_nodes(pass) (stage=pass; include("recipe-pastry.jsfx-inc"););
-ins=4096; outs=4352; lengths=4608; width=max_in=max_out=menu=0;
-emit_nodes(0);
-function sizes(addr) local(i) (
-  i=1;loop(255,addr[i] ? printf("k==%d ? %d :\n",i,addr[i]);i+=1;);
-);
-?>
+<? pastry_slots=12; include("recipe-pastry-map.jsfx-inc"); ?>
 function pastry_menu_kind(j) (<? emit_nodes(1); ?> 0;);
 function pastry_menu_size() (<? printf("%d",menu); ?>;);
 function pastry_module(k) (<? emit_nodes(2); ?> 0;);

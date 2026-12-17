@@ -17,6 +17,7 @@ field(5,6,"Release",-40,1);
 modes(7,"Gate|Expand");
 option(0,"Gate");
 option(1,"Expand");
+hidden_in(2,0);
 _suppress=rack_pass!=2;
 ?>
 fresh ? b[7]=pf_gain(-90*d);

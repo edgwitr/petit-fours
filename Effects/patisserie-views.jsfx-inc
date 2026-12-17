@@ -12,7 +12,7 @@ function fold_view(id,r) local(x) (
   pastry_knob(r[0],r,4,367,393);
   pastry_knob(r[0],r,5,538,393);
 );
-function keyboard_view() local(j,out) (
+function keyboard_view(id,r) local(j,out) (
   ui_caption(278,164,"SELECT AN OUTPUT");
   j=1; loop(pastry_outputs(5),
     out=pastry_endpoint(pastry_midi(),j);
@@ -179,7 +179,7 @@ function env_view(id,r) local(x1,x2,x3,h) (
   pastry_knob(r[0],r,7,508,350);
   pastry_knob(r[0],r,8,604,350);
 );
-function mixer_view() local(n,i,id,r,x,y,first,j,rows) (
+function mixer_view(selected_id,selected_row) local(n,i,id,r,x,y,first,j,rows) (
   rows=12; n=i=0; loop(pastry_count(model),
     id=model[2+i];
     pastry_cap(pastry_kind(model,id))&1 ? n+=1;
@@ -207,4 +207,13 @@ function mixer_view() local(n,i,id,r,x,y,first,j,rows) (
   ui_dim(); ui_text(700,165,"Toggle sends in the middle.",1,0);
   ui_text(700,192,"Set levels on each object.",1,0);
   meter(700,227,242,meters[pastry_bowl()]);
+);
+function salt_view(id,r) (
+  pastry_knob(r[0],r,4,459,310);
+  ui_caption(278,179,"SIGNAL LEVEL"); meter(278,218,362,meters[id]);
+);
+function plate_view(id,r) (
+  <? knob(1,459,235,"Level","%.1f dB",0); ?>;
+  meter(278,340,362,1+pf_db(peak)/60);
+  ui_dim(); ui_text(700,350,"REAPER     L + R",1,0);
 );

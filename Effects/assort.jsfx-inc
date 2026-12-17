@@ -8,9 +8,8 @@
 function pf_box_set(p,id,t) local(j,q,e) (
   q=pf_box_row(p,id); e=pf_box_extra(p,id);
   memset(e,0,10); e[0]=pf_mode_default(t);
-  j=3; loop(3,e[1+(j-3)*3]=pf_box_default(t,j); j+=1;);
   pf_pool_reset(q,12,1);
-  j=0; loop(3,q[2+3*j]=pf_box_default(t,j); j+=1;);
+  j=0; loop(6,pf_box_field(p,id,j)[0]=pf_box_default(t,j); j+=1;);
   q[0]=t;
 );
 function pf_lane_count(lane) (pf_order_count(lane,6););

@@ -65,6 +65,8 @@ function field(j,n,label,fmt,curve) local(src,dest,v,lo,hi) (
   dest[2]=curve ? log(v/lo)/log(hi/lo) : (v-lo)/(hi-lo);
   j>=3 ? current[6]=1;
 );
+// Only the rack catalog reads these predicates. Absence means always visible.
+function hidden_in(j,mode) (current[16+5*j+3]=mode+1;);
 function modes(n,labels) (current[7]=labels; current[8]=(n*8)[1];);
 function option(index,label) (current[9+index]=label; current[47]=index+1;);
 function finish() (rack_pass==2 ? printf(") :\n"););

@@ -14,6 +14,8 @@ field(2,62,"Mix",-2,0);
 field(3,2,"Phase",-8,0);
 field(4,3,"Shape",-9,0);
 field(5,4,"Cycle",-10,0);
+hidden_in(0,1);
+hidden_in(5,0);
 _suppress=rack_pass!=2;
 ?>
 step=mode ? pf_lfo_sync(tempo,0.25*(1+floor(31*h3+0.5))) : pf_lfo_step(0.05*400^a);

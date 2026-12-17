@@ -14,6 +14,7 @@ option(0,"Bell");
 option(1,"Low shelf");
 option(2,"High shelf");
 option(3,"Notch");
+hidden_in(1,3);
 _suppress=rack_pass!=2;
 ?>
 pf_eq_prepare(b+10,pf_coulis_frequency_value(a),pf_coulis_gain_value(d),pf_coulis_q_value(w),mode);

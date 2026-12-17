@@ -22,6 +22,9 @@ for i,name in enumerate(registry,1):
         assert int(j)<6 and j not in cells and int(fmt)!=0,name
         assert re.search(rf'(?:control|voice_slider)\({n},',recipe,re.M)
         cells.add(j)
+    hidden = re.findall(r'^hidden_in\((\d+),(\d+)\);',recipe,re.M)
+    assert len({slot for slot,_ in hidden})==len(hidden)
+    assert all(slot in cells for slot,_ in hidden)
     assert cells and recipe.count('finish();')==1,name
     for fn in re.findall(r'\b(?:unit|motion|bands)\.(pf_\w+)\(',recipe):
         assert 'fx.'+fn+'(' in text, (name,fn)
@@ -47,12 +50,22 @@ assert voices['osc_level'][2:]==['75','0','100','1','0']
 pastry = re.sub(r'^voice_dial\((\d+),(\w+)\);',
                 lambda m: 'dial('+m[1]+','+','.join(voices[m[2]])+');',pastry,flags=re.M)
 nodes = re.split(r'^node\(', pastry, flags=re.M)[1:]
+voice = (fx/'patisserie-voice.jsfx-inc').read_text()
+views = (fx/'patisserie-views.jsfx-inc').read_text()
+engines = re.findall(r'handles\("(\w+)"\)',voice)
+panels = re.findall(r'^function (\w+)_view\(',views,re.M)
+assert len(engines)==len(set(engines)) and len(panels)==len(set(panels))
+used_engines,used_panels = set(),set()
 kinds = set()
 for block in nodes:
     header, body = block.split(');', 1)
     kind, name, role, width, addable = header.split(',')
     assert kind not in kinds and 0 < int(kind) < 256
     kinds.add(kind)
+    [(engine,view)] = re.findall(r'^adapter\("(\w+)","(\w+)"\);',body,re.M)
+    assert (engine in engines if int(addable) else engine=='fixed') and view in panels, name
+    used_engines.add(engine)
+    used_panels.add(view)
     assert 0 <= int(width) and addable in ('0','1')
     if int(addable):
         assert (fx/(name.strip('"').lower()+'.jsfx')).is_file(), name
@@ -70,6 +83,7 @@ for block in nodes:
     for default, items in re.findall(r'choice\(\d+,(\d+)\);((?:\s*item\("[^"]+"\);)*)',body):
         assert int(default)<items.count('item('), name
 assert len(kinds)==17
+assert used_engines==set(engines)|{'fixed'} and used_panels==set(panels)
 stack = (fx/'recipe-stack.jsfx-inc').read_text()
 rows = re.findall(r'^generator\((\d+),"([^"]+)",(\d+),([01])\);',stack,re.M)
 assert [int(row[0]) for row in rows]==list(range(1,8))
