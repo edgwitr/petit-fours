@@ -1,0 +1,27 @@
+// Each destination owns (source, signed depth). Stride skips host-specific
+// fields. A zero depth is still a link. Only source zero disconnects it.
+@init
+function pf_link_valid(pair,last,limit) (
+  pair[0]>=0 && pair[0]<=last && pair[0]==floor(pair[0]) && abs(pair[1])<=limit;
+);
+function pf_link_set(pair,source,initial_depth,toggle) local(old,depth) (
+  old=pair[0]; depth=pair[1];
+  source>=0 ? (
+    !source || (toggle && old==source) ? memset(pair,0,2) : (
+      !old ? pair[1]=initial_depth;
+      pair[0]=source;
+    );
+  );
+  old!=pair[0] || depth!=pair[1];
+);
+function pf_links_count(pair,n,stride,source) local(total) (
+  total=0;
+  loop(n,total+=pair[0]==source; pair+=stride;);
+  total;
+);
+function pf_links_clear(pair,n,stride,first,last) (
+  loop(n,
+    pair[0]>=first && pair[0]<=last ? memset(pair,0,2);
+    pair+=stride;
+  );
+);

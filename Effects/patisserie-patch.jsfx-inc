@@ -75,7 +75,7 @@ function pastry_check_links(base) local(i,j,v,k,n) (
   loop(pastry_capacity(),
     v=pastry_links(base,i); k=pastry_kind(base,i); j=4;
     loop(8,
-      v[0]>=1 && v[0]<=8 && floor(v[0])==v[0] && abs(v[1])<=100 &&
+      v[0] && pf_link_valid(v,8,100) &&
         strlen(pastry_dial_name(k,j)) ? n+=1 : memset(v,0,2);
       j+=1; v+=2;
     );

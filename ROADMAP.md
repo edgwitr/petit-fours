@@ -27,7 +27,7 @@
    共通ラックに Wafer、Icing、Ratio を導入。Mille Stripe で Wafer × Macro 1 を Sift の Cutoff、Icing を Resonance に接続。両ホストで再保存し、配色以外のラックデータが一致することを確認した。
    [Charlotte Ribbon](Examples/CharlotteRibbon.RPP) では GLOBAL の Ratio B で Cinnamon、ボイス別の Sift、合算後の Sift を同時に変調する。音源と FX を左右に並べ、同じ変調元を選べるようにした。
 5. **作った音を演奏・共有する**
-   Patisserie のマクロ 8 個、空の Init、Praline Keys、Marble Swirl を実装。[PralineKeys](Examples/PralineKeys.RPP) で音色と余韻を独立に操作できる。次はマクロごとの割り当て先の一覧と、単体版・各ホスト・Studio の接続をデモで検証する。
+   Patisserie のマクロ 8 個、空の Init、Praline Keys、Marble Swirl を実装。[PralineKeys](Examples/PralineKeys.RPP) で音色と余韻を独立に操作できる。マクロごとの割り当て先一覧と対象への移動を実装。次は単体版・各ホスト・Studio の接続をデモで検証する。
 
 ## 別枠の候補と保留事項
 

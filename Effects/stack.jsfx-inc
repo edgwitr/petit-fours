@@ -18,7 +18,7 @@ function pf_stack_links_valid(base) local(i,v,ok) (
   loop(16,
     v=pf_stack_links(base,i+6);
     loop(3,
-      !(v[0]>=0 && v[0]<=14 && v[0]==floor(v[0]) && abs(v[1])<=1) ? ok=0;
+      !pf_link_valid(v,14,1) ? ok=0;
       v+=2;
     );
     i+=1;

@@ -64,6 +64,7 @@ import osc.jsfx-inc
 import generator.jsfx-inc
 import filter.jsfx-inc
 import mod.jsfx-inc
+import links.jsfx-inc
 import filter-map.jsfx-inc
 import wavetable.jsfx-inc
 import env.jsfx-inc
@@ -669,7 +670,7 @@ function charlotte_macro_links(i) local(j,q,k,id) (
     id=lane[j];
     id>=6 && !strlen(#link_hint) ? (
       q=pf_stack_links(lane,id);
-      q[0]==i+1 || q[2]==i+1 || q[4]==i+1 ?
+      pf_links_count(q,3,2,i+1) ?
         sprintf(#link_hint,"Row %02d / %s",j+1,pf_stack_name(pf_stack_row(lane,id)[0]));
     );
     j+=1;
@@ -914,12 +915,9 @@ local(n,i,j,id,q,k,y,m,act,first,base,a,b,found,rows,p,start) (
 
 // A deleted global slot must not reconnect when its ID is recycled.
 // A factory rack replaces all six slots, leaving macro routes alone.
-function charlotte_unlink(source) local(i,v) (
-  v=lane+184;
-  loop(48,
-    v[0]>8 && (source<0 || v[0]==source) ? memset(v,0,2);
-    v+=2;
-  );
+function charlotte_unlink(source) local(i) (
+  source<0 || source>8 ?
+    pf_links_clear(pf_stack_links(lane,6),16*3,2,source<0 ? 9 : source,source<0 ? 14 : source);
   i=28; loop(4,
     slider(i)>8 && (source<0 || slider(i)==source) ? ui_patch_value(i,0);
     i+=3;

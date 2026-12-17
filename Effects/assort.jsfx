@@ -26,6 +26,7 @@ import pattern.jsfx-inc
 import osc.jsfx-inc
 import filter.jsfx-inc
 import mod.jsfx-inc
+import links.jsfx-inc
 import filter-map.jsfx-inc
 import delay.jsfx-inc
 import time.jsfx-inc

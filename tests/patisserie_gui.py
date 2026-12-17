@@ -334,14 +334,25 @@ steps=[
     (0,0,0,'check(pastry_row(snapshot,1)[5]==89 && a[5]==25,"macroMax"); qa_link[1]=-60;'),
     (0,0,0,'check(!pastry_row(snapshot,1)[5] && a[5]==25,"negativeClamp");'),
     (108,450,1,'check(model[3]==1 && qa_link[0]==8,"macroMove");'),
-    (806,607,1,'check(!qa_link[0] && !qa_link[1],"unlink");'),
+    (710,515,1,'check(targets_macro==8 && !qa_undo && macro_count(8)==1,"targets");'),
+    (420,130,1,'check(!targets_macro && selected==1 && focus_id==1 && focus_cell==5 && qa_link[1]==-60 && !qa_undo,"jumpMoved");'),
+    (806,607,1,'check(qa_undo==1 && !qa_link[0] && !qa_link[1] && !macro_count(8),"unlink");'),
     (59,515,1,''),
     (315,388,1,'check(qa_link[0]==1 && qa_link[1]==25,"newDepth");'),
     (148,515,1,'qa_link[1]=0;'),
     (315,388,1,'check(qa_link[0]==2 && !qa_link[1],"zeroDepth");'),
+    (177,515,1,'check(macro_count(2)==3 && targets_macro==2 && !qa_undo,"zeroListed");'),
+    (420,209,1,'check(selected==1 && focus_cell==5 && !qa_undo,"zeroJump");'),
     (175,450,1,'check(!qa_link[0] && pastry_add(8)==1 && !qa_link[0],"macroReuse");'),
     (490,25,1,'check(!pastry_count(model) && !pastry_check_links(model) && !slider11,"reset");',1),
     (490,25,1,'check(pastry_check_links(model)==4 && patch_ok,"recall"); qa_bad=pastry_link(model,1,7); qa_bad[0]=1; qa_bad[1]=50; check(pastry_check_links(model)==4 && !qa_bad[0],"ignoreChoice");',2),
+    (710,515,1,'check(targets_macro==8 && !macro_count(8),"emptyTargets");'),
+    (887,85,1,'check(!targets_macro && !qa_undo,"closeTargets"); qa_i=0; loop(8,qa_id=pastry_add(8); pastry_bind(qa_id,5,1,-20); qa_i+=1;);'),
+    (88,515,1,'check(targets_macro==1 && macro_count(1)==10,"manyTargets");'),
+    (592,458,1,'check(targets_page==1 && !qa_undo,"pageTargets");'),
+    (427,170,1,'check(page==1 && selected==12 && focus_id==12 && focus_cell==5 && !qa_undo,"jumpLast");'),
+    (88,515,1,''),
+    (490,25,1,'check(!targets_macro && !targets_page && macro_count(1)==2,"resetTargets");',2),
     (537,85,1,'check(pastry_tables(model)[0]==5 && pastry_check_links(model)==4,"cake");',6),
 ]
 if wide:
@@ -373,6 +384,9 @@ if not wide:
     for offset,(y,cap) in enumerate([(388,1),(388,0),(388,0),(388,1),(360,1),(340,1),(340,0),(340,0)]):
         src+=f'qa_frame=={frame+offset} ? (qa_x=315*qa_scale; qa_y={y}*qa_scale; qa_cap={cap}; ui_candidate=0;);\n'
         checks.append(f'qa_frame=={frame+offset} ? check(qa_undo=={int(offset==6)},"drag{offset}");')
+    # Leave the target list visible for a visual check in the FX window.
+    src+=f'qa_frame=={frame+10} ? (qa_x=88*qa_scale; qa_y=515*qa_scale; qa_cap=1;);\n'
+    checks.append(f'qa_frame=={frame+11} ? check(targets_macro==1 && !qa_undo,"previewTargets");')
 for i,(x,y,cap,test,*pick) in enumerate(steps):
     frame=6+i*3
     src+=f'qa_frame=={frame} ? (qa_x={x}*qa_scale; qa_y={y}*qa_scale; qa_cap={cap}; qa_pick={pick[0] if pick else 0};);\n'

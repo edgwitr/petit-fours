@@ -22,6 +22,7 @@ import trigger.jsfx-inc
 import pitch.jsfx-inc
 import filter.jsfx-inc
 import mod.jsfx-inc
+import links.jsfx-inc
 import pattern.jsfx-inc
 import lfo.jsfx-inc
 import osc.jsfx-inc
@@ -75,7 +76,7 @@ memset(snapshot,0,solo+stride-snapshot);
 preview[4]=0.75; preview[1]=57; midi_port=1;
 auto_mode=manual_run=running=0;
 selected=model[2] ? model[2] : pastry_bowl();
-macro_arm=focus_id=focus_cell=adding=mix_page=page=audition=remaining=peak=0;
+targets_macro=targets_page=macro_arm=focus_id=focus_cell=adding=mix_page=page=audition=remaining=peak=0;
 slew=pf_slew(0.005); gate_slew=pf_slew(0.001);
 meter_decay=exp(-1/(0.18*srate));
 gain=pf_gain(slider1);
@@ -332,7 +333,7 @@ function pastry_tick() local(y,p,row,i,j,r,c) (
 );
 
 @serialize
-file_avail(0)>=0 ? (rebuild=1; selected=-1; macro_arm=focus_id=focus_cell=adding=mix_page=page=paint=manual_run=running=0; solo ? solo[0]=0;);
+file_avail(0)>=0 ? (rebuild=1; selected=-1; targets_macro=targets_page=macro_arm=focus_id=focus_cell=adding=mix_page=page=paint=manual_run=running=0; solo ? solo[0]=0;);
 pastry_file(pf_midi_end());
 
 @block
@@ -715,7 +716,7 @@ function pastry_bind(id,cell,source,depth) local(v) (
 );
 function pastry_factory(pick) local(i,a,b,c,d,r) (
   archived_cells=load_error=0; pastry_empty(model);
-  mix_page=page=adding=paint=manual_run=audition=macro_arm=focus_id=ui_active=0;
+  mix_page=page=adding=paint=manual_run=audition=targets_macro=targets_page=macro_arm=focus_id=ui_active=0;
   ui_patch_value(3,0);
   i=4; loop(8,ui_patch_value(i,0); i+=1;);
   pick==2 ? (
@@ -742,14 +743,57 @@ function pastry_factory(pick) local(i,a,b,c,d,r) (
   selected=pick==2 ? a : pick==3 ? d : pastry_bowl();
   rebuild=1; ui_changed();
 );
-function macro_panel() local(i,x,v,k) (
+// Read the patch directly, in visible object order. No reverse index to save.
+function macro_count(source) (
+  pf_links_count(pastry_links(model,1),pastry_capacity()*pastry_link_width()/2,2,source);
+);
+function macro_targets() local(source,n,rows,i,id,k,cell,v,j,y) (
+  source=targets_macro; n=macro_count(source); rows=8;
+  ui_panel(16,58,942,430);
+  sprintf(#heading,"MACRO %d    /    TARGETS  (%d)",source,n);
+  ui_caption(36,86,#heading);
+  ui_button(850,70,86,30,"Close",0) ? targets_macro=0;
+  targets_page=ui_pager(354,447,266,n,rows,targets_page);
+  !n ? (
+    ui_dim(); ui_text(487,260,"No targets. Choose Assign, then click a dial.",1,1);
+  );
+  i=0; j=-targets_page*rows;
+  loop(pastry_count(model),
+    id=model[2+i]; k=pastry_kind(model,id); v=pastry_links(model,id); cell=4;
+    loop(pastry_link_width()/2,
+      v[0]==source ? (
+        j>=0 && j<rows ? (
+          y=114+40*j;
+          ui_button(36,y,900,35,"",0) ? (
+            selected=focus_id=id; focus_cell=cell; page=ui_page_for(i,object_rows());
+            targets_macro=0; ui_click=0;
+          );
+          ui_text(55,y+17,object_name(id,#target),1,0);
+          ui_text(350,y+17,pastry_dial_name(k,cell),1,0);
+          sprintf(#amount,"%+.0f %%",v[1]); ui_text(730,y+17,#amount,1,1);
+          ui_text(886,y+17,"Edit  >",3,1);
+        );
+        j+=1;
+      );
+      cell+=1; v+=2;
+    );
+    i+=1;
+  );
+);
+function macro_panel() local(i,x,v,k,n) (
   ui_panel(16,545,942,96);
   i=1; loop(8,
     x=59+89*(i-1);
     sprintf(#mac,"Macro %d",i);
     ui_knob(3+i,x,592,#mac,"%.1f %%",0,100,0.1,0,0);
-    ui_button(x-38,499,76,30,macro_arm==i ? "Cancel" : "Assign",macro_arm==i) ?
-      macro_arm=macro_arm==i ? 0 : i;
+    ui_button(x-41,499,55,30,macro_arm==i ? "Cancel" : "Assign",macro_arm==i) ? (
+      targets_macro=0; macro_arm=macro_arm==i ? 0 : i;
+    );
+    n=macro_count(i); sprintf(#total,"%d",n);
+    ui_button(x+16,499,26,30,#total,targets_macro==i) ? (
+      targets_macro=targets_macro==i ? 0 : i;
+      targets_page=macro_arm=adding=focus_id=0;
+    );
     i+=1;
   );
   focus_id && focus_id<=pastry_capacity() ? (
@@ -765,8 +809,9 @@ function macro_panel() local(i,x,v,k) (
     ui_button(763,592,90,30,"Unlink",0) ? (ui_link_assign(v,0,0,0); focus_id=0;);
     ui_knob(-v-1,907,591,"Depth","%+.0f %%",-100,100,1,25,0);
   ) : (
-    ui_caption(762,579,"MACROS"); ui_dim();
-    ui_text(762,606,"Assign, then click a dial.",1,0);
+    ui_caption(762,570,"MACROS"); ui_dim();
+    ui_text(762,595,"Assign, then click a dial.",1,0);
+    ui_text(762,616,"Click a count for targets.",1,0);
   );
 );
 load_error>0 ? sprintf(#ui_hint,"Patch needs %d slots. Reopen in a larger build.",load_error) :
@@ -793,36 +838,38 @@ load_error ? (
   ui_ink(); ui_text(460,190,load_error>0 ? #needed : "Unsupported or invalid patch.",1,1);
   ui_text(460,220,archived_cells ? "Original data retained. Factory replaces it." : "Reopen the original without saving.",1,1);
 ) : (
-  object_list();
-  ui_caption(274,83,"PARAMETERS"); ui_ink(); ui_text(274,121,object_label(selected,#title),2,0);
-  ui_caption(700,83,"I/O"); ui_caption(700,122,"INPUTS"); ui_caption(700,286,"OUTPUTS");
-  view_kind=pastry_kind(model,selected);
-  view_row=selected<=pastry_capacity() ? pastry_row(model,selected) : 0;
-  selected<=pastry_capacity() ? (memcpy(shown,view_row,pastry_record_width()); pastry_apply(model,selected,shown););
-  selected==pastry_midi() ? keyboard_view() :
-  view_kind==15 ? clock_view(selected,view_row) :
-  (view_kind==16 || view_kind==17) ? trigger_view(selected,view_row) :
-  view_kind==14 ? pearl_view(selected,view_row) :
-  view_kind==13 ? fold_view(selected,view_row) :
-  pastry_has_pattern(view_kind) ? pattern_view(selected,view_row) :
-  view_kind==10 ? ratio_view(selected,view_row) :
-  view_kind==9 ? sift_view(selected,view_row) :
-  view_kind==7 ? flour_view(selected,view_row) :
-  pastry_tonal(view_kind) ? osc_view(selected,view_row) :
-  view_kind==2 ? env_view(selected,view_row) :
-  view_kind==3 ? (
-    pastry_knob(view_row[0],view_row,4,459,310);
-    ui_caption(278,179,"SIGNAL LEVEL"); meter(278,218,362,meters[selected]);
-  ) : selected==pastry_bowl() ? mixer_view() : (
-    <? knob(1,459,235,"Level","%.1f dB",0); ?>;
-    meter(278,340,362,1+pf_db(peak)/60);
-    ui_dim(); ui_text(700,350,"REAPER     L + R",1,0);
+  targets_macro ? macro_targets() : (
+    object_list();
+    ui_caption(274,83,"PARAMETERS"); ui_ink(); ui_text(274,121,object_label(selected,#title),2,0);
+    ui_caption(700,83,"I/O"); ui_caption(700,122,"INPUTS"); ui_caption(700,286,"OUTPUTS");
+    view_kind=pastry_kind(model,selected);
+    view_row=selected<=pastry_capacity() ? pastry_row(model,selected) : 0;
+    selected<=pastry_capacity() ? (memcpy(shown,view_row,pastry_record_width()); pastry_apply(model,selected,shown););
+    selected==pastry_midi() ? keyboard_view() :
+    view_kind==15 ? clock_view(selected,view_row) :
+    (view_kind==16 || view_kind==17) ? trigger_view(selected,view_row) :
+    view_kind==14 ? pearl_view(selected,view_row) :
+    view_kind==13 ? fold_view(selected,view_row) :
+    pastry_has_pattern(view_kind) ? pattern_view(selected,view_row) :
+    view_kind==10 ? ratio_view(selected,view_row) :
+    view_kind==9 ? sift_view(selected,view_row) :
+    view_kind==7 ? flour_view(selected,view_row) :
+    pastry_tonal(view_kind) ? osc_view(selected,view_row) :
+    view_kind==2 ? env_view(selected,view_row) :
+    view_kind==3 ? (
+      pastry_knob(view_row[0],view_row,4,459,310);
+      ui_caption(278,179,"SIGNAL LEVEL"); meter(278,218,362,meters[selected]);
+    ) : selected==pastry_bowl() ? mixer_view() : (
+      <? knob(1,459,235,"Level","%.1f dB",0); ?>;
+      meter(278,340,362,1+pf_db(peak)/60);
+      ui_dim(); ui_text(700,350,"REAPER     L + R",1,0);
+    );
+    port_index=1; loop(pastry_inputs(view_kind),
+      input_port(selected,port_index,165+46*(port_index-1));
+      port_index+=1;
+    );
+    selected!=pastry_plate() ? outputs(selected);
   );
-  port_index=1; loop(pastry_inputs(view_kind),
-    input_port(selected,port_index,165+46*(port_index-1));
-    port_index+=1;
-  );
-  selected!=pastry_plate() ? outputs(selected);
   slider3 ? (
     play_state&1 ? (ui_color(); ui_text(808,514,"PLAYING",3,1);) :
     ui_button(752,499,112,30,manual_run ? "Stop" : "Run",manual_run) ? manual_run=!manual_run;
