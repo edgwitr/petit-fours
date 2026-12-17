@@ -1,5 +1,4 @@
 desc:Petit Fours - Glaze
-// Studio 14 g source +A +B +C +D | Macro source
 <? include("recipe.jsfx-inc"); ?>
 <?
 control(1,"A",35,0,100,0.1,"");

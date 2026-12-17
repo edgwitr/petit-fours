@@ -1,5 +1,4 @@
 desc:Petit Fours - Turntable
-// Studio 8 6 fx depth cycle | Pan + tremolo
 tags: auto-pan tremolo stereo
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-turntable.jsfx-inc"); ?>

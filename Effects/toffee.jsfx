@@ -1,5 +1,4 @@
 desc:Petit Fours - Toffee
-// Studio 46 ) fx drive emphasis mix tone | Tape
 tags: stereo tape
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-toffee.jsfx-inc"); ?>

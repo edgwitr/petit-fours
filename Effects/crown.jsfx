@@ -1,5 +1,4 @@
 desc:Petit Fours - Crown
-// Studio 39 # fx input ceiling release | Peak Limiter
 tags: dynamics stereo peak limiter
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-crown.jsfx-inc"); ?>

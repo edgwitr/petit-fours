@@ -1,5 +1,4 @@
 desc:Petit Fours - Domino
-// Studio 53 { fx first second | M/S matrix
 tags: stereo m/s matrix
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-domino.jsfx-inc"); ?>

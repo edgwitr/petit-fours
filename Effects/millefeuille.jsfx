@@ -1,5 +1,4 @@
 desc:Petit Fours - Millefeuille
-// Studio 57 L fx early feedback mix middle late spread | Multi tap
 tags: stereo multi tap
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-millefeuille.jsfx-inc"); ?>

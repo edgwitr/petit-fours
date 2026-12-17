@@ -1,5 +1,4 @@
 desc:Petit Fours - Quince
-// Studio 50 < fx frequency threshold range q | Dynamic EQ
 tags: stereo dynamic eq
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-quince.jsfx-inc"); ?>

@@ -1,5 +1,4 @@
 desc:Petit Fours - Salt
-// Studio 21 a fx gain | VCA
 tags: routing
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-salt.jsfx-inc"); ?>

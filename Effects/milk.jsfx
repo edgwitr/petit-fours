@@ -1,5 +1,4 @@
 desc:Petit Fours - Milk
-// Studio 19 v source +Out | LFO source
 tags: modulation LFO
 <? include("recipe.jsfx-inc"); ?>
 <?

@@ -1,5 +1,4 @@
 desc:Petit Fours - Skim
-// Studio 71 S fx cutoff mix | DC cut
 tags: stereo dc cut
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-skim.jsfx-inc"); ?>

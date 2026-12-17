@@ -1,5 +1,4 @@
 desc:Petit Fours - Cinnamon
-// Studio 20 o layer position sustain tune | Wavetable
 tags: instrument synth layer
 <? include("recipe.jsfx-inc"); ?>
 <?

@@ -1,5 +1,4 @@
 desc:Petit Fours - Coulis
-// Studio 37 ! fx frequency gain q | Single-band EQ
 tags: filter eq stereo
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-coulis.jsfx-inc"); ?>

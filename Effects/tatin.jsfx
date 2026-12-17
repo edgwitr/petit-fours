@@ -1,5 +1,4 @@
 desc:Petit Fours - Tatin
-// Studio 58 T fx slice feedback mix | Reverse
 tags: stereo reverse
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-tatin.jsfx-inc"); ?>

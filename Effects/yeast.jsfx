@@ -1,5 +1,4 @@
 desc:Petit Fours - Yeast
-// Studio 25 h source +Out | MIDI ADSR
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
 <?

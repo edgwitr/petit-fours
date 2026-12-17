@@ -21,9 +21,14 @@ for i in range(1,9):
 midi = (fx/'midi.jsfx-inc').read_text()
 assert 'event_limit=pf_next_cell=pf_midi_end()' in midi and 'write_at < event_limit' in midi
 assert 'patch=pf_reserve(pf_box_size());' in s
-layout = re.findall(r'(\w+)=pf_reserve\((\d+)\)',s.replace('pf_box_size()', '992'))
+sizes = {'pf_box_size()':1856, 'pf_stack_size()':824, 'pf_groups_size()':118,
+         '2*pf_stack_watch_size()':2*(1+16*48)}
+expanded=s
+for expr,size in sizes.items():
+    expanded=expanded.replace(expr,str(size))
+layout = re.findall(r'(\w+)=pf_reserve\((\d+)\)',expanded)
 assert [k for k,n in layout[:7]] == ['grid','via','shapes','rates','synced','env_params','mods']
-assert sum(int(n) for k,n in layout[:7]) == 812 and layout[7]==('patch','992')
+assert sum(int(n) for k,n in layout[:7]) == 812 and layout[7:10]==[('patch','1856'),('lane','824'),('groups','118')]
 stack = (fx/'recipe-stack-rows.jsfx-inc').read_text()
 width = max(8, 1+max(map(int,re.findall(r'^generator\(\d+,"[^"]+",(\d+),',stack,re.M))))
 assert 6*25*5*129+21*(1+8*width)+512+32768*4+5376+24*320512+sum(int(n) for k,n in layout) <= 8000000
@@ -59,7 +64,7 @@ def serialized(name):
     order=[i for i,j in [(1,0),(2,6),(3,26)] if float(vals[j])]+[4]
     return encode_state(maps[name],order=[] if name=='Init' else order)
 
-def encode_state(grid,fx_patch=(),order=(1,2,4),rows=None,tail=(),groups=None):
+def encode_state(grid,fx_patch=(),order=(1,2,4),rows=None,tail=(),groups=None,layers=None):
     assert len(grid)<=812
     lane=list(order)+[0]*(184-len(order))
     for i in order:
@@ -76,6 +81,11 @@ def encode_state(grid,fx_patch=(),order=(1,2,4),rows=None,tail=(),groups=None):
         assert len(values)==2149 and len(groups)==118
         values[0]=9
         values+=groups
+    if layers is not None:
+        synth,fx=layers
+        assert len(values)==2267 and len(synth)==480 and len(fx)==864
+        values[0]=10
+        values+=synth+fx
     payload = struct.pack(f'<{len(values)}f',*values)
     lines = textwrap.wrap(base64.b64encode(payload).decode(),128)
     return '      <JS_SER\n'+''.join('        '+x+'\n' for x in lines)+'      >'
@@ -194,7 +204,7 @@ def envelope_demo(parfait=False):
 
 def check_demo(path,template):
     song=scores.arrange(path.stem,template)
-    if '--demo' in sys.argv:
+    if '--demo' in sys.argv and (not path.exists() or path.read_text()!=song):
         path.write_text(song)
     assert path.read_text()==song
 
@@ -360,7 +370,34 @@ def sorbet_demo():
 
 sorbet=root/'Examples/CharlotteSorbet.RPP'
 check_demo(sorbet,sorbet_demo())
-print('31 patches and eleven Charlotte demos verified')
+def glaze_demo():
+    # Cup scrub is unpitched. Cinnamon carries the harmony below it.
+    rack=[0]*584
+    rack[0]=4
+    rack[8:20]=[1,0,0.48,9,0.18,0.24,0,0,1,0,0,1]
+    rack[296]=1
+    rack[320:323]=[1,0.34,0]
+    rack[340:344]=[1]*4
+    rows={6:[8,0,35,0,4,0,32,1],7:[6,28,0,45,0,0,0,1]}
+    links=[0]*160
+    links[8:10]=[9,0.16]
+    synth,fx=[0]*480,[0]*864
+    synth[24:30]=[17,0.34,1,-0.12,19,0.10]
+    fx[:2]=[1,0.25]
+    state=encode_state([],rack,(6,7),rows,links+[0]*408,
+                       [0]*22+[10,450,65,350,0,0]*16,(synth,fx))
+    song=expression(state,True).replace('Rack - C x E and H','Glaze / Scrub + Sift')
+    params=song.split('charlotte.jsfx" ""\n        ')[1].splitlines()[0]
+    v=params.split()
+    v[15:24]=['-12','5','380','64','290','75','460','18','300']
+    v[40]='32'
+    v[48]='100'
+    drums=(root/'Examples/Marbling.RPP').read_text().split('  <TRACK\n')[-1]
+    return song.replace(params,' '.join(v)).removesuffix('>\n')+'  <TRACK\n'+drums
+
+glaze=root/'Examples/CharlotteGlaze.RPP'
+check_demo(glaze,glaze_demo())
+print('31 patches and twelve Charlotte demos verified')
 
 
 
@@ -394,41 +431,57 @@ for example in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen):
 wheel,=read_states(motion.read_text())
 assert wheel[221+2]==6 and wheel[221+10]==13 and wheel[361+1]==1
 def current_state(v):
-    if v[0]==9:
+    if v[0]==10:
         return v
-    assert v[0]==7
-    v=v+[0]*(2085-len(v))
-    links=sum((v[i:i+6]+[0]*4 for i in range(1581,1677,6)),[])
-    return [9]+v[1:1581]+links+v[1677:]+[0]*22+[10,450,65,350,0,0]*16
+    if v[0]==7:
+        v=v+[0]*(2085-len(v))
+        links=sum((v[i:i+6]+[0]*4 for i in range(1581,1677,6)),[])
+        v=[8]+v[1:1581]+links+v[1677:]
+    if v[0]==8:
+        v=v+[0]*(2149-len(v))+[0]*22+[10,450,65,350,0,0]*16
+    else:
+        assert v[0]==9
+    return [10]+v[1:2267]+[0]*1344+v[2267:]
+
+for path in (ribbon,duo,sorbet,glaze):
+    state,=read_states(path.read_text())
+    migrated=current_state(state)
+    assert len(migrated)==3611 and current_state(migrated)==migrated
+    if path!=glaze:
+        assert not any(migrated[2267:])
+assert migrated[1589]==migrated[824]==9
+assert migrated[2291:2297:2]==[17,1,19] and migrated[2747:2749]==[1,0.25]
+assert migrated[2292]>0 and migrated[2294]<0 and migrated[2296]>0
 
 if '--check-links' in sys.argv:
     # Save the GUI fixture after its last frame, reopen with Charlotte, then resave.
     saved = Path(sys.argv[sys.argv.index('--check-links')+1])
     state, = read_states(saved.read_text())
-    assert len(state)==2267 and state[1397:1401]==[6,4,7,0]
+    assert len(state)==3611 and state[0]==10 and state[1397:1401]==[6,4,7,0]
     assert state[2149:2171]==[0]*7+[1]+[0]*14
     assert state[2177:2183]==[188,450,65,350,0,0]
     assert state[1591:1593]==[17,0.25] and state[1133]==1
     assert state[405:410]==[3,90,3,64,-0.5] and state[1593:1595]==[23,0.25]
+    assert state[2297:2303]==[1,0.25,9,0.25,0,0]
     print('Group B attack, Cinnamon Mod ADSR and shared LFO retained')
 if '--check-shared' in sys.argv:
-    # Save Assort QA and Charlotte GUI check together after both finish.
+    # Save Assort QA and charlotte_gui.py --shared together after both finish.
     saved = Path(sys.argv[sys.argv.index('--check-shared')+1])
     standalone, synth = read_states(saved.read_text())
-    assert len(standalone)==992 and len(synth)==2267
-    embedded = synth[813:1397] + synth[1741:2149]
+    assert len(standalone)==1856 and len(synth)==3611
+    embedded = synth[813:1397] + synth[1741:2149] + synth[2747:3611]
     assert standalone[:3]==embedded[:3] and standalone[4:]==embedded[4:]
     assert standalone[320:329:3]==[2,4,3] and standalone[652:656]==[4,9,1,0]
-    assert standalone[11]==10 and standalone[14]==11
+    assert standalone[11]==10 and standalone[14]==11 and standalone[992]==2
     assert synth[1601:1603]==[standalone[11],0.25]
     print('Shared Mille Stripe modulation verified')
 if '--check-rack' in sys.argv:
     saved = Path(sys.argv[sys.argv.index('--check-rack')+1])
     original = root/'Examples'/saved.name
-    assert original in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen,ribbon,duo,sorbet) and not saved.samefile(original)
+    assert original in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen,ribbon,duo,sorbet,glaze) and not saved.samefile(original)
     expected = [current_state(v) for v in read_states(original.read_text())]
     actual=list(read_states(saved.read_text()))
-    if original in (ribbon,duo,sorbet):
+    if original in (ribbon,duo,sorbet,glaze):
         # REAPER adds Biscuit's initial pattern to the MIDI drum track.
         assert len(actual)==2 and len(actual.pop())==160
     assert expected and actual==expected

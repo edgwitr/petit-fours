@@ -1,5 +1,4 @@
 desc:Petit Fours - Fold
-// Studio 24 x bus blend | Crossfade
 tags: routing
 <? include("recipe.jsfx-inc"); ?>
 <?

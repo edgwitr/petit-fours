@@ -1,5 +1,4 @@
 desc:Petit Fours - Parfait
-// Studio 74 I meter floor | Spectrum
 tags: meter stereo fft spectrum
 <? include("recipe.jsfx-inc"); ?>
 <?

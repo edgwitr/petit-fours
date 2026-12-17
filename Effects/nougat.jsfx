@@ -1,5 +1,4 @@
 desc:Petit Fours - Nougat
-// Studio 49 : fx split bass treble ratio release | Two-band comp
 tags: stereo two-band comp
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-nougat.jsfx-inc"); ?>

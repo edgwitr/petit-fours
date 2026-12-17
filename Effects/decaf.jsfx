@@ -1,5 +1,4 @@
 desc:Petit Fours - Decaf
-// Studio 72 K fx mains focus mix harmonics | Hum removal
 tags: stereo hum removal
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-decaf.jsfx-inc"); ?>

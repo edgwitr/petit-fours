@@ -13,13 +13,21 @@ function charlotte_name(id) (
   id<=22 ? (charlotte_source_label(id-14); strcpy(#from,#charlotte_label);) :
   (charlotte_module_name(id-23); strcpy(#from,#mod_name););
 );
+function charlotte_scope(id) local(i,q) (
+  id<=8 ? "Macro" : id<=14 ? "Global" : id<=16 ? "Free" :
+  id==20 ? "Channel" : id<=22 ? "Voice" : (
+    i=id-23; q=mods+68*i;
+    q[0]==5 ? "Audio" : rates[i]<0 || q[0]==4 || (q[0]==1 && q[1]) ? "Voice" :
+    pf_rack_curve(q) && (q[2]&1) ? "Note" : "Free";
+  );
+);
 function charlotte_link_menu(x,y) local(id,n,m) (
   strcpy(#sources,"None"); id=1; n=0;
   loop(28,
     charlotte_available(id) ? (
       charlotte_name(id);
       id<=8 ? sprintf(#entry,"|Macro %d",id) :
-        sprintf(#entry,"|%s    /    %s",#from,id<=14 ? "Global" : id<=22 ? "Synth" : "Rack");
+        sprintf(#entry,"|%s    /    %s",#from,charlotte_scope(id));
       strcat(#sources,#entry); n+=1; source_map[n]=id;
     );
     id+=1;
@@ -54,8 +62,16 @@ function charlotte_index() local(i,j,id,x,y,on,k) (
     );
     i+=1;
   );
-  ui_dim(); ui_text(1110,759,"Select a source to edit",3,1);
-  ui_text(1110,781,"FX accepts Global and Macros",3,1);
+  id=charlotte_source_id();
+  ui_dim();
+  id && charlotte_available(id) ? (
+    charlotte_name(id); sprintf(#scope,"%s    /    %s",#from,charlotte_scope(id));
+    ui_text(1110,759,#scope,3,1);
+    ui_text(1110,781,id<=14 ? "Synth + mixed FX" : "Synth only   /   before voice mix",3,1);
+  ) : (
+    ui_text(1110,759,"Select a source to edit",3,1);
+    ui_text(1110,781,"FX accepts Global and Macros",3,1);
+  );
 );
 function charlotte_shared() local(i,y) (
   candy_modulators(fx_state,fx_src,20,590,"GLOBAL   /   SYNTH + FX");
@@ -78,4 +94,20 @@ function charlotte_shared() local(i,y) (
     i+=1;
   );
   ui_dim(); ui_text(642,575,ui_arm ? "Choose a synth knob or FX badge" : "Named controls use a free Matrix row",1,1);
+);
+
+function charlotte_layers(x,y) local(at,j,top) (
+  candy_layers_begin(x,y) ? (
+    j=0; at=layer_pair;
+    while(j<4) (
+      top=y+87+44*j;
+      at[0] ? (
+        charlotte_name(at[0]); strcat(#from,"   /   "); strcat(#from,charlotte_scope(at[0]));
+      ) : strcpy(#from,"+ Mod");
+      candy_layer_row(at,x,top) ? candy_layer_change(at,charlotte_link_menu(x+22,top+25));
+      !at[0] ? j=4;
+      j+=1; at=layer_extra+2*(j-1);
+    );
+    candy_layers_end(x,y);
+  );
 );

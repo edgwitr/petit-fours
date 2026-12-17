@@ -1,5 +1,4 @@
 desc:Petit Fours - Confetti
-// Studio 64 C fx size pitch mix lookback scatter | Live grains
 tags: stereo live grains
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-confetti.jsfx-inc"); ?>

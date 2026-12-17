@@ -1,5 +1,4 @@
 desc:Petit Fours - Popcorn
-// Studio 10 8 fx feedback tone mix | Sync delay
 tags: delay stereo ping-pong
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-popcorn.jsfx-inc"); ?>

@@ -1,5 +1,4 @@
 desc:Petit Fours - Sprinkle
-// Studio 26 z source input +Out | Random / hold
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
 <?

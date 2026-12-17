@@ -1,5 +1,4 @@
 desc:Petit Fours - Eclair
-// Studio 66 E fx vowel focus mix shift | Formant
 tags: stereo formant
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-eclair.jsfx-inc"); ?>

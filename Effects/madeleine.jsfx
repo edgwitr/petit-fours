@@ -1,5 +1,4 @@
 desc:Petit Fours - Madeleine
-// Studio 56 M fx time feedback mix | ms delay
 tags: stereo ms delay
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-madeleine.jsfx-inc"); ?>

@@ -273,6 +273,14 @@ click(934,62,'!fx_pair && selected==1')
 click(550,70,'lane[77]==5',menu=6)
 click(770,70,'table_zoom==8')
 
+# Optional endpoint for --check-shared. Match the Assort fixture's
+# second Cutoff route before the later tests replace the entire rack.
+if '--shared' in sys.argv:
+    click(1026,427,'layer_pair==patch+11 && !layer_synth')
+    click(500,374,'layer_extra[0]==2',menu=3)
+    click(856,263,'!layer_pair')
+    shared_end=len(frames)
+
 # Four pages at capacity, with just one generator on the last page.
 for i in range(5,16):
     click(238,72,f'gen_sel=={i}',menu=1)
@@ -313,7 +321,7 @@ click(720,503,'slider23==45',dy=30)
 click(720,503,'slider23==65',button=2)
 click(978,662,'ui_page==1 && ui_selected==2')
 click(448,575,'ui_arm')
-click(816,131,'!ui_arm && pf_stack_links(lane,lane[gen_sel])[8]==17')
+click(816,131,'!ui_arm && pf_stack_links(lane,lane[gen_sel])[8]==5 && pf_stack_more(lane,pf_stack_links(lane,lane[gen_sel])+8)[0]==17')
 click(976,616,'ui_page==1 && !ui_selected')
 click(72,634,'slider25>0.4',dy=-30)
 click(72,634,'slider25==0.4',button=2)
@@ -365,6 +373,28 @@ click(90,659,'mods[0]==3 && mods[4]==-0.5 && mods[2]==3',menu=6)
 click(448,575,'ui_arm')
 click(532,131,'lane[196]==23 && !ui_arm')
 click(130,681,'synced[0]==1')
+
+# Layer a per-note drawing, macro and global LFO on the Mod ADSR.
+click(448,575,'ui_arm')
+click(408,131,'!ui_arm && lane[194]==17 && lane[374]==23')
+click(408,187,'layer_pair==lane+194 && layer_synth')
+click(730,376,'lane[375]<0',dy=35)
+click(500,420,'lane[376]==1',menu=2)
+click(500,465,'layer_warning==2 && !lane[378]',menu=2)
+click(500,465,'lane[378]==9 && !layer_warning',menu=10)
+click(856,263,'!layer_pair')
+click(976,616,'ui_page==1 && !ui_selected')
+click(448,575,'ui_arm')
+click(408,131,'layer_warning==1 && layer_pair && lane[378]==9')
+click(885,375,'lane[374]==1 && lane[376]==9 && !lane[378]')
+click(855,262,'!layer_pair')
+click(261,575,'ui_page==2')
+click(747,574,'targets_macro==1 && target_count>=1')
+click(450,250,'!targets_macro && gen_sel==2')
+click(408,187,'layer_pair==lane+194')
+
+if '--shared' in sys.argv:
+    frames=frames[:shared_end]
 
 src = native_source.host_sections(fx/'charlotte.jsfx').replace('desc:Petit Fours - Charlotte','desc:Charlotte GUI check')
 src = src.replace('import sample-bank-panel.jsfx-inc','').replace('@init',(fx/'sample-bank-panel.jsfx-inc').read_text()+'\n',1)
@@ -500,9 +530,9 @@ qa_frame==8 ? (
     qa_tab+=129;
   );
   qa_ok && qa_tab==table_base+pf_table_cells() ? qa_pass+=1 : strcat(#qa_fail," frames");
-  memset(1200000,0,4000);
-  qa_lane=1200000; qa_plan=1200350; qa_states=1200500;
-  qa_ext=1203000; qa_ctrl=1203010;
+  memset(1200000,0,5000);
+  qa_lane=1200000; qa_plan=1200850; qa_states=1201000;
+  qa_ext=1204000; qa_ctrl=1204010;
   qa_ext[0]=1; qa_ext[1]=-1; qa_ctrl[0]=400;
   !pf_stack_insert(qa_lane,1,2) && !pf_stack_insert(qa_lane,6,4) &&
     !pf_stack_add(qa_lane,0) && !pf_stack_count(qa_lane) ? qa_pass+=1 : strcat(#qa_fail," reserved");
@@ -511,7 +541,7 @@ qa_frame==8 ? (
   qa_q=pf_stack_row(qa_lane,2); qa_q[3]=71;
   pf_stack_edit(qa_lane,1,0)==2 && !qa_q[3] && qa_q[7]==1 && pf_stack_add(qa_lane,1)==2 &&
     qa_q[7]==2 && qa_lane[3]==2 && pf_stack_valid(qa_lane) ? qa_pass+=1 : strcat(#qa_fail," recycle");
-  memset(qa_lane,0,344);
+  memset(qa_lane,0,pf_stack_size());
   pf_stack_insert(qa_lane,5,4); pf_stack_insert(qa_lane,4,3);
   qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1210000);
   qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext,table_base,smooth);
@@ -555,7 +585,7 @@ qa_frame==8 ? (
   pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1210000);
   qa_plan[20]==0.5 && qa_plan[21]==1 && qa_plan[22]==-1 ? qa_pass+=1 : strcat(#qa_fail," osc");
   !qa_gen.left && !qa_gen.right ? qa_pass+=1 : strcat(#qa_fail," empty");
-  memset(qa_lane,0,344); memset(qa_states,0,<? printf("%d",21*row_cells); ?>);
+  memset(qa_lane,0,pf_stack_size()); memset(qa_states,0,<? printf("%d",21*row_cells); ?>);
   pf_stack_insert(qa_lane,6,6); pf_stack_insert(qa_lane,7,6);
   qa_links=pf_stack_links(qa_lane,6);
   qa_links[0]=qa_links[2]=qa_links[4]=5;
@@ -563,7 +593,7 @@ qa_frame==8 ? (
   qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1210000);
   pf_stack_valid(qa_lane) && qa_plan[1]==1 && qa_plan[2]==2 && qa_plan[3]==0.25 &&
     qa_plan[10]==0.25 ? qa_pass+=1 : strcat(#qa_fail," table links");
-  qa_links[0]=10; qa_shared=1203700; qa_shared[10]=0.5;
+  qa_links[0]=10; qa_shared=1204700; qa_shared[10]=0.5;
   qa_shared[5]=1;
   pf_stack_compile(qa_lane,qa_plan,qa_states,qa_shared+1,1210000);
   qa_shared[10]=-0.25;
@@ -572,6 +602,14 @@ qa_frame==8 ? (
   qa_shared[16]=0.25; qa_shared[17]=10; qa_shared[18]=0.75;
   1210000[0]==1 && qa_plan[1]==0.0625 && qa_plan[1]==pf_box_value(qa_shared+16,qa_shared) &&
     qa_plan[10]==0.25 ? qa_pass+=1 : strcat(#qa_fail," shared");
+  qa_more=pf_stack_more(qa_lane,qa_links);
+  qa_links[0]=5; qa_shared[5]=1;
+  qa_more[0]=17; qa_more[1]=-0.5;
+  qa_shared[17]=1;
+  pf_stack_compile(qa_lane,qa_plan,qa_states,qa_shared+1,1210000);
+  qa_shared[17]=0.5; pf_stack_refresh(1210000+pf_stack_watch_size(),qa_shared+1);
+  qa_plan[1]==0.75 && 1210000[pf_stack_watch_size()]==1 ? qa_pass+=1 : strcat(#qa_fail," layers");
+  pf_stack_unlink(qa_lane,17,17);
   qa_links[0]=17; qa_links[2]=10;
   pf_stack_compile(qa_lane,qa_plan,qa_states,qa_shared+1,1210000);
   qa_shared[17]=1; pf_stack_refresh(1210000+pf_stack_watch_size(),qa_shared+1);
@@ -582,7 +620,7 @@ qa_frame==8 ? (
   qa_links[2]=5;
   qa_links[0]=5; pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1210000);
   pf_stack_row(qa_lane,7)[5]=4; pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1210000);
-  qa_error=qa_energy=0; qa_a=1203100; qa_b=1203110;
+  qa_error=qa_energy=0; qa_a=1204100; qa_b=1204110;
   loop(128,
     qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext,table_base,smooth);
     qa_ref=0.25*pf_table_tick(qa_a,table_base,0.02,1)+0.5*pf_table_tick(qa_b,pf_table_bank(table_base,4),0.01,0.25);
@@ -593,10 +631,10 @@ qa_frame==8 ? (
   qa_gen.pf_stack_render(qa_plan,qa_n,1,2,0.01,qa_ctrl,qa_ext,table_base,smooth);
   qa_plan[7][0]==qa_a[0] && qa_plan[16][0]==qa_b[0] &&
     qa_plan[7][<? printf("%d",voice_cells); ?>]==0.02 && qa_plan[16][<? printf("%d",voice_cells); ?>]==0.01 ? qa_pass+=1 : strcat(#qa_fail," table voices");
-  memset(qa_lane,0,344); memset(qa_states,0,<? printf("%d",21*row_cells); ?>);
+  memset(qa_lane,0,pf_stack_size()); memset(qa_states,0,<? printf("%d",21*row_cells); ?>);
   pf_stack_insert(qa_lane,5,4); pf_stack_insert(qa_lane,6,7);
   qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1210000);
-  qa_fold=1203200; qa_error=0; qa_energy=0;
+  qa_fold=1204200; qa_error=0; qa_energy=0;
   loop(64,
     qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext,table_base,smooth);
     qa_fx.pf_wavefolder(qa_fold,1,-1,12,0.2,12000);
@@ -617,7 +655,7 @@ qa_frame==8 ? (
   );
   qa_energy>0 && qa_gen.left==qa_gen.right ? qa_pass+=1 : strcat(#qa_fail," flour");
   // Named slider overrides must not leak into the free row or its saved controls.
-  memset(qa_lane,0,344);
+  memset(qa_lane,0,pf_stack_size());
   pf_stack_insert(qa_lane,2,1); pf_stack_insert(qa_lane,6,1);
   pf_stack_insert(qa_lane,4,3); pf_stack_insert(qa_lane,7,3);
   qa_q=pf_stack_row(qa_lane,6); qa_q[2]=12; qa_q[4]=-100;
@@ -634,7 +672,7 @@ qa_frame==8 ? (
     qa_pass+=1 : strcat(#qa_fail," osc pan");
   qa_gen.pf_stack_render(qa_plan+9,1,0,10,0.01,qa_ctrl,qa_ext,table_base,smooth);
   qa_plan[16][0]==0.02 ? qa_pass+=1 : strcat(#qa_fail," retrigger");
-  memset(qa_lane,0,344);
+  memset(qa_lane,0,pf_stack_size());
   pf_stack_insert(qa_lane,5,4); pf_stack_insert(qa_lane,6,5);
   qa_q=pf_stack_row(qa_lane,6); qa_q[2]=9;
   qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1210000);
@@ -648,7 +686,7 @@ src += '\n'+'\n'.join(end)+'''
 ui_ink();
 sprintf(#qa_msg,"QA %d/%d   Fail%s   Mouse %d,%d  presses %d at %d,%d",qa_pass,TOTAL,#qa_fail,mouse_x,mouse_y,qa_seen,qa_lastx,qa_lasty);
 ui_text(435,813,#qa_msg,3,1);
-'''.replace('TOTAL',str(len(end)+49))
+'''.replace('TOTAL',str(len(end)+50))
 with fixture.open('x') as f:
     f.write(src)
 project = (root/'Examples/CharlotteRack.RPP').read_text().replace('MAINSEND 1','MAINSEND 0')

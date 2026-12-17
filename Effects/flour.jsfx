@@ -1,5 +1,4 @@
 desc:Petit Fours - Flour
-// Studio 4 i layer sustain | Noise layer
 tags: instrument synth layer
 <? include("recipe.jsfx-inc"); ?>
 <?

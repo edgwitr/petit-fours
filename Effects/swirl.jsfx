@@ -1,5 +1,4 @@
 desc:Petit Fours - Swirl
-// Studio 17 w fx mix | Stereo rotation
 tags: stereo utility
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-swirl.jsfx-inc"); ?>

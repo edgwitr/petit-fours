@@ -1,5 +1,4 @@
 desc:Petit Fours - Fondant
-// Studio 54 } fx split amount | Mono bass
 tags: stereo mono bass
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-fondant.jsfx-inc"); ?>

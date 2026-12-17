@@ -1,5 +1,4 @@
 desc:Petit Fours - Peel
-// Studio 32 ] source +Out | MIDI MSEG
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
 <?

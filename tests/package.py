@@ -20,17 +20,18 @@ for name in files:
 
 fx = root / 'Effects'
 modules = {Path(name).name for name in files if name.endswith('.jsfx')}
-studio = (root/'Actions/Petit Fours Studio.lua').read_text()
-catalog = re.findall(r'\{"(\w+)","[^"]+","(\w+)","."\}', studio.split('local names={}')[0])
-assert {key+'.jsfx' for label,key in catalog} == modules
-assert all(label.lower()==key for label,key in catalog)
-index = (fx/'Names.md').read_text().split('## 現在の名前')[1].split('## 改名候補')[0]
-assert sorted(word for row in index.splitlines() if row.startswith('|') for word in re.findall(r'[A-Za-z]+',row.split('|')[2])) == sorted(label for label,key in catalog)
+# Check the public module table against the shipped files and stable rack IDs.
+menu = native_source.racks()
+rows = re.findall(r'^\| \[(\w+)\]\((\w+\.jsfx)\) \| [^|]+ \| ([^|]+) \|',
+                  (fx/'Recipe.md').read_text(), re.M)
+assert sorted(filename for _,filename,_ in rows) == sorted(modules)
+assert all(label.lower()+'.jsfx'==filename for label,filename,_ in rows)
+rack_ids = [(int(slot.split()[0]),label) for label,_,slot in rows if slot[0].isdigit()]
+assert sorted(rack_ids) == list(enumerate(menu,1))
+index = (fx/'Names.md').read_text().split('## 現在の名前')[1].split('## 名前の由来')[0]
+assert sorted(word for row in index.splitlines() if row.startswith('|') for word in re.findall(r'[A-Za-z]+',row.split('|')[2])) == sorted(label for label,_,_ in rows)
 for key in ('parfait','meringue'):
     assert not re.search(r'spl[01]\s*[-+*/]?=',native_source.source(fx/(key+'.jsfx')))
-rack = (fx/'rack-catalog.jsfx-inc').read_text()
-menu = native_source.racks()
-assert set(menu) == set(re.findall(r'register\(\{"(\w+)","[^"]+","\w+","."\},"fx"',studio))
 for name in modules:
     source = native_source.source(fx / name)
     label = Path(name).stem.capitalize()

@@ -337,7 +337,7 @@ function charlotte_rack() local(i,x,hot,j,p,y,prev,r,remove,q,v) (
         gfx_x=(x+18)*ui_s; gfx_y=617*ui_s;
         gfx_showmenu("Delete module and its links|Cancel")==1 ? (
           memset(env_params+i*4,0,4);
-          pf_links_clear(pf_stack_links(lane,6),80,2,23+i,23+i);
+          pf_stack_unlink(lane,23+i,23+i);
           ui_arm=0;
           pf_rack_remove(i,rates,synced,shapes+2,grid,via,mods);
           ui_changed();

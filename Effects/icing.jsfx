@@ -1,5 +1,4 @@
 desc:Petit Fours - Icing
-// Studio 28 = source +Out | Draw LFO
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
 <?

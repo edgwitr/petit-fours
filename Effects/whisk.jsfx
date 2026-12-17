@@ -1,5 +1,4 @@
 desc:Petit Fours - Whisk
-// Studio 78 W source cycle width +Out | Clock
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
 <?

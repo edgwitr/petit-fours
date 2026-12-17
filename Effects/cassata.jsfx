@@ -1,5 +1,4 @@
 desc:Petit Fours - Cassata
-// Studio 45 ( fx rate wow mix flutter | Wow + Flutter
 tags: stereo wow + flutter
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-cassata.jsfx-inc"); ?>

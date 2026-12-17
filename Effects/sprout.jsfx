@@ -1,5 +1,4 @@
 desc:Petit Fours - Sprout
-// Studio 1 1 instrument | Poly synth
 tags: instrument synth polyphonic
 <? include("recipe.jsfx-inc"); ?>
 <?

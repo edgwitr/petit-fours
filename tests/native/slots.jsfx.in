@@ -9,6 +9,7 @@ import lfo.jsfx-inc
 import osc.jsfx-inc
 import filter.jsfx-inc
 import mod.jsfx-inc
+import links.jsfx-inc
 import filter-map.jsfx-inc
 import delay.jsfx-inc
 import time.jsfx-inc
@@ -24,6 +25,7 @@ import cleanup.jsfx-inc
 import fx-map.jsfx-inc
 import rack-catalog.jsfx-inc
 import pattern.jsfx-inc
+import assort-layout.jsfx-inc
 import assort-mod.jsfx-inc
 import assort.jsfx-inc
 @init
@@ -32,7 +34,7 @@ function check(value,label) (
   value ? passed+=1 : strcat(#failed,label);
 );
 function tick(l,r) (
-  rack.pf_box_tick(0,1016,992,ceil(0.03*srate)+4,1,l,r);
+  rack.pf_box_tick(0,pf_box_size()+24,pf_box_size(),ceil(0.03*srate)+4,1,l,r);
 );
 function path_test() local(i,l,r,x,y) (
   i=err=peak=0;
@@ -63,9 +65,9 @@ spl0=spl1=0;
   pf_lane_add(p,lane,1); pf_lane_add(p,lane,8); pf_lane_add(p,lane,1);
   p[10]=log(3000/30)/log(600); p[22]=0.4; p[34]=log(180/30)/log(600);
   extra=pf_box_extra(p,3); extra[0]=2;
-  pf_box_plan(p,1016);
+  pf_box_plan(p,pf_box_size()+24);
   check(path_test()," path");
-  first=1016+16+6; last=first+40;
+  first=pf_box_size()+24+16+6; last=first+40;
   a=first[0]; b=last[0];
   check(abs(a-b)>0.000001," alias");
   pf_lane_edit(p,lane,lane+6,2,1);

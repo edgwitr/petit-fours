@@ -1,5 +1,4 @@
 desc:Petit Fours - Ratio
-// Studio 29 , source a b +Out | Mod math
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
 <?

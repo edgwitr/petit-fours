@@ -57,7 +57,7 @@ function verify(ok,msg) (
     else:
         src+='''
   !loaded ? (
-    memset(lane,0,344); charlotte_add(8);
+    memset(lane,0,pf_stack_size()); charlotte_add(8);
     qa=pf_stack_row(lane,6); qa[4]=1;
   );
   qa=pf_stack_row(lane,6);

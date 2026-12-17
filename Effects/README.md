@@ -146,8 +146,10 @@ osc の pf_unison と pf_pwm、delay の pf_chorus と pf_echo を使用する�
 
 ## Charlotte の変調と保存形式
 
-保存形式は v9。先頭の形式番号に続けてメモリ 131584 から 812 個の値を保存する。
-その後に Assort の 584 セル、ジェネレーターの 184 セル、追加行の変調 160 セル（v7 は 96）、ラック変調の 408 セル、グループの 118 セル（v9 から）、使用中の Slice 素材を保存する。末尾がないデモは未接続で開く。
+保存形式は v10。先頭の形式番号に続けてメモリ 131584 から 812 個の値を保存する。
+その後に Assort の 584 セル、ジェネレーターの 184 セル、追加行の変調 160 セル（v7 は 96）、ラック変調の 408 セル、グループの 118 セル（v9 から）、追加行の拡張 480 セルと FX の拡張 864 セル（ともに v10 から）、使用中の Slice 素材を保存する。v7〜9 は追加の接続を空にして読み込む。
+
+各項目の 1 本目は従来の位置に置く。2〜4 本目は ID 順、項目順に変調元と符号付き深さを 3 組ずつ並べる。単体 Assort は従来の 992 セルの後に FX の拡張を保存する。削除時は後続を前に詰める。各深さの寄与を合計してから値域を制限する。旧版での読み込みは保証しない。
 [panel.jsfx-inc](panel.jsfx-inc) の ui_pager は一覧の実件数と 1 ページの行数からページ数を決める。
 ページ番号は内部で 0 始まり、画面では 1 始まり。Charlotte は 5 行、Patisserie は 6 行ずつ表示する。
 ページ切替時は先頭行を選択し、並べ替え時は ui_page_for で移動先の行を追う。
@@ -270,9 +272,11 @@ Charlotte の追加行と Assort の FX は candy_link で変調元メニュー�
 
 Charlotte は発音前に pf_box_mod_tick を 1 回呼び、追加行と MOD MATRIX に値を渡す。ボイスの合算後は pf_box_audio が同じ値で FX を処理する。MOD MATRIX の 9〜14 は GLOBAL を参照し、別の配列を使う SOURCES の Via や RACK のマクロ番号には影響しない。Assort は両処理をまとめた pf_box_tick を使う。
 
-### Studio への登録
+### 単体版と対応表の検査
 
-Lua 側の [Studio](../Actions/Petit%20Fours%20Studio.lua) の register に表示名、説明、製品キー、ショートカット、役割と端子を登録する。製品ヘッダーの Studio 行と[対応表](Recipe.md)も更新する。`python3 tests/package.py` は開発用の検査で、配布や実行には不要。
+単体 JSFX を追加したら [Recipe](Recipe.md) に製品名・役割・対応するホストの保存 ID や端子を記入し、[名前の一覧](Names.md) に加える。共通ラックの保存 ID は [recipe-rack.jsfx-inc](recipe-rack.jsfx-inc) の登録順に合わせる。
+
+`python3 tests/products.py` は単体版の名前、スライダー、プリセットを検査する。`python3 tests/package.py` は Git 管理下の JSFX と両表を照合し、共通ラックの保存 ID、依存ファイル、デモの参照先も確認する。これらは開発用で、配布や実行には不要。
 
 ## Assort 共通ラック
 
@@ -367,7 +371,7 @@ Meringue の K 特性と 4 倍補間は [ITU-R BS.1770-5](https://www.itu.int/re
 
 ## モジュールは単体版から作る
 
-1. 新しいモジュールは共通 DSP と単体 JSFX を先に作る。入出力、FACTORY、両テーマ、Studio の登録を整える。
+1. 新しいモジュールは共通 DSP と単体 JSFX を先に作る。入出力、FACTORY、両テーマを整え、[対応表を更新して検査する](#単体版と対応表の検査)。
 2. 単体で REAPER に読み込み、変調元は後段 FX で受信値を測る。音声を加工しない部品は入出力をそのまま通す。
 3. 動作を確認してから Patisserie、Charlotte、Assort などに組み込む。共通のノブや選択肢は単体の slider 宣言から取得し、DSP と描画を共有する。Patisserie の追加メニューに登録する部品は、同名の単体版がないと生成検査に通らない。
 

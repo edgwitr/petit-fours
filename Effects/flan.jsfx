@@ -1,5 +1,4 @@
 desc:Petit Fours - Flan
-// Studio 41 % fx rate depth mix feedback | Flanger
 tags: stereo flanger
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-flan.jsfx-inc"); ?>

@@ -1,5 +1,4 @@
 desc:Petit Fours - Sherbet
-// Studio 51 > fx split threshold range | De-esser
 tags: stereo de-esser
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-sherbet.jsfx-inc"); ?>

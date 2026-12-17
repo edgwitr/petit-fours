@@ -1,5 +1,4 @@
 desc:Petit Fours - Brittle
-// Studio 52 ? fx attack sustain mix | Transient
 tags: stereo transient
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-brittle.jsfx-inc"); ?>

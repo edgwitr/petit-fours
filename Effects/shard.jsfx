@@ -1,5 +1,4 @@
 desc:Petit Fours - Shard
-// Studio 40 $ fx input ceiling softness | Clipper
 tags: dynamics stereo clipper
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-shard.jsfx-inc"); ?>

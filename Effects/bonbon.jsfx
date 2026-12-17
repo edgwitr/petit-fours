@@ -1,5 +1,4 @@
 desc:Petit Fours - Bonbon
-// Studio 18 m fx frequency mix | Ring modulation
 tags: ring modulation stereo
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-bonbon.jsfx-inc"); ?>

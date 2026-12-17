@@ -1,5 +1,4 @@
 desc:Petit Fours - Cutter
-// Studio 79 X source signal ref threshold +Out | Comparator
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
 <?

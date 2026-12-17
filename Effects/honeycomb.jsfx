@@ -1,5 +1,4 @@
 desc:Petit Fours - Honeycomb
-// Studio 43 & fx frequency feedback mix | Comb
 tags: stereo comb
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-honeycomb.jsfx-inc"); ?>

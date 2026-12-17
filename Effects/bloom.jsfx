@@ -1,5 +1,4 @@
 desc:Petit Fours - Bloom
-// Studio 30 . instrument cutoff output drive chorus delay | Stereo FM synth
 tags: instrument synth polyphonic stereo
 <? include("recipe.jsfx-inc"); ?>
 <?

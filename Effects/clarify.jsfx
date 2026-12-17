@@ -1,5 +1,4 @@
 desc:Petit Fours - Clarify
-// Studio 73 Q fx threshold range mix release | Noise reduction
 tags: stereo noise reduction
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-clarify.jsfx-inc"); ?>

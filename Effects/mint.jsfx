@@ -1,5 +1,4 @@
 desc:Petit Fours - Mint
-// Studio 2 2 instrument | Stereo synth
 tags: instrument synth polyphonic stereo
 <? include("recipe.jsfx-inc"); ?>
 <?

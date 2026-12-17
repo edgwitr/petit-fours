@@ -1,5 +1,4 @@
 desc:Petit Fours - Chantilly
-// Studio 69 V fx pitch release mix key output | Vocoder
 tags: stereo vocoder
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-chantilly.jsfx-inc"); ?>

@@ -1,6 +1,6 @@
 # Recipe ｜ モジュール対応表
 
-単体版と Studio にある全製品。数字はホストごとの保存 ID。共通ラックは Assort と Charlotte で使える。
+単体 JSFX と各ホストの対応一覧。数字はホストごとの保存 ID。共通ラックは Assort と Charlotte で使える。
 Charlotte 発音部は対応する行の種類を示す。Oscillator と Noise は単体版と設定範囲が異なる。固定端子の Rack input、Bowl、MIDI、Plate は表から除く。
 
 登録方法は [Recipe への登録](README.md#recipe-への登録) を参照。ホストの対応を変えたらこの表も更新する。

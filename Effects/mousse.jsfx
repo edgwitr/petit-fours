@@ -1,5 +1,4 @@
 desc:Petit Fours - Mousse
-// Studio 11 9 fx decay mix | Reverb
 tags: reverb stereo
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-mousse.jsfx-inc"); ?>

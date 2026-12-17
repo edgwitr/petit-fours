@@ -1,5 +1,4 @@
 desc:Petit Fours - Roulade
-// Studio 67 R fx speed depth mix split | Rotary
 tags: stereo rotary
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-roulade.jsfx-inc"); ?>

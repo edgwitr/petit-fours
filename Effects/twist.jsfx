@@ -1,5 +1,4 @@
 desc:Petit Fours - Twist
-// Studio 7 5 fx rate center sweep mix | Phaser
 tags: phaser stereo
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-twist.jsfx-inc"); ?>

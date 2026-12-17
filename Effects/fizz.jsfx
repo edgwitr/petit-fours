@@ -1,5 +1,4 @@
 desc:Petit Fours - Fizz
-// Studio 60 F fx shift mix | Freq shift
 tags: stereo freq shift
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-fizz.jsfx-inc"); ?>

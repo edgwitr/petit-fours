@@ -1,5 +1,4 @@
 desc:Petit Fours - Jelly
-// Studio 42 ^ fx rate depth mix | Vibrato
 tags: stereo vibrato
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-jelly.jsfx-inc"); ?>

@@ -1,5 +1,4 @@
 desc:Petit Fours - Biscuit
-// Studio 47 + instrument kick snare clap tune level | Drum machine
 tags: instrument drums percussion sequencer
 <? include("recipe.jsfx-inc"); ?>
 <?

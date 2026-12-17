@@ -1,5 +1,4 @@
 desc:Petit Fours - Slice
-// Studio 33 / sample start position level | SAMPLER
 tags: instrument sampler
 <? include("recipe.jsfx-inc"); ?>
 <?

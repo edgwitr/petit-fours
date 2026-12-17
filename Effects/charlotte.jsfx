@@ -1,5 +1,4 @@
 desc:Petit Fours - Charlotte
-// Studio 36 ` instrument | Rack synth
 options:maxmem=10485760
 tags: instrument synth polyphonic stereo
 <? include("recipe.jsfx-inc"); ?>
@@ -130,7 +129,7 @@ env_params=pf_reserve(24);
 mods=pf_reserve(408);
 // The FX patch follows the 812 synth cells. Only the patch persists.
 patch=pf_reserve(pf_box_size());
-lane=pf_reserve(344); // 184 order/rows + 16 free rows x 5 source/depth pairs
+lane=pf_reserve(pf_stack_size());
 groups=pf_reserve(pf_groups_size());
 !pf_groups_valid(groups,lane) ? pf_groups_init(groups);
 group_runs=pf_reserve(144); group_states=pf_reserve(384);
@@ -175,10 +174,10 @@ ext_tail_size = -1;
 <? include("charlotte-lane-panel.jsfx-inc"); ?>
 <? include("charlotte-fx-panel.jsfx-inc"); ?>
 @serialize
-file_box=pf_midi_end()+812; file_lane=file_box+pf_box_size(); file_groups=file_lane+344;
+file_box=pf_midi_end()+812; file_lane=file_box+pf_box_size(); file_groups=file_lane+pf_stack_size();
 // Load can precede @init. Only accept a complete current-format grid.
 file_avail(0)<0 ? (
-  fmt_version=9;
+  fmt_version=10;
   file_var(0,fmt_version);
   file_mem(0,pf_midi_end(),812);
   pf_box_file_main(file_box,4);
@@ -186,33 +185,45 @@ file_avail(0)<0 ? (
   file_mem(0,file_lane+184,160);
   pf_box_file_mods(file_box);
   file_mem(0,file_groups,pf_groups_size());
+  file_mem(0,file_lane+344,480);
+  pf_box_file_layers(file_box);
 ) : (
   pf_groups_init(file_groups);
   memset(pf_midi_end(),0,812);
-  memset(file_lane,0,344);
-  fx_pair=box_edit=paint=ui_cell=0;
+  memset(file_lane,0,pf_stack_size());
+  layer_pair=fx_pair=box_edit=paint=ui_cell=0;
   rack_recalled=reset_state=lane_reset=1; selected=0;
   pf_box_patch(file_box,4);
   file_avail(0)>0 ? (
     fmt_version=0;
     file_var(0,fmt_version);
-    fmt_version==7 || fmt_version==8 || fmt_version==9 ? (
+    fmt_version==7 || fmt_version==8 || fmt_version==9 || fmt_version==10 ? (
       file_mem(0,pf_midi_end(),812)!=812 ? memset(pf_midi_end(),0,812) :
       file_avail(0)>0 ? (
         pf_box_file_main(file_box,4);
         file_mem(0,file_lane,184)!=184 || !pf_stack_valid(file_lane) ?
-          memset(file_lane,0,344) :
+          memset(file_lane,0,pf_stack_size()) :
           file_avail(0)>0 ? (
             link_ok=1; link_row=6; link_size=fmt_version==7 ? 6 : 10;
             loop(16,
               link_ok &= file_mem(0,pf_stack_links(file_lane,link_row),link_size)==link_size;
               link_row+=1;
             );
-            !link_ok || !pf_stack_links_valid(file_lane) ? memset(file_lane+184,0,160);
             pf_box_file_mods(file_box);
-            fmt_version==9 ? (
+            fmt_version>=9 ? (
               file_mem(0,file_groups,pf_groups_size())!=pf_groups_size() ||
                 !pf_groups_valid(file_groups,file_lane) ? pf_groups_init(file_groups);
+            );
+            fmt_version==10 ? (
+              file_mem(0,file_lane+344,480)!=480 ? memset(file_lane+344,0,480);
+              pf_box_file_layers(file_box);
+            );
+            !link_ok ? memset(file_lane+184,0,640) : (
+              file_pair=file_lane+184;
+              loop(80,
+                pf_layer_restore(file_pair,pf_stack_more(file_lane,file_pair),28);
+                file_pair+=2;
+              );
             );
           );
       );
@@ -350,7 +361,9 @@ rack_recalled ? (
     ui_i-=1;
   );
 );
-targets_macro ? charlotte_targets_view() : (
+layer_pair ? (
+  layer_synth ? charlotte_layers(395,235) : candy_fx_layers(395,235);
+) : targets_macro ? charlotte_targets_view() : (
 ui_dim(); ui_text(206,26,"SYNTH",3,0);
 ui_bank();
 ui_pick>0 ? (
@@ -373,7 +386,7 @@ pf_stack_count(lane) ? (
 ui_i=0; loop(812,grid[ui_i]!=0 ? ui_links+=1; ui_i+=1;);
 ui_i=41; loop(8,slider(ui_i)!=0 ? ui_custom=1; ui_i+=1;);
 ui_pick ? (
-  pf_clip_clear(); pf_groups_init(groups); memset(lane,0,344); gen_sel=table_zoom=0; lane_reset=1;
+  pf_clip_clear(); pf_groups_init(groups); memset(lane,0,pf_stack_size()); gen_sel=table_zoom=0; lane_reset=1;
 );
 charlotte_presets();
 ui_pick>1 ? (

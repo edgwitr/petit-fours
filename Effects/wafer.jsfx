@@ -1,5 +1,4 @@
 desc:Petit Fours - Wafer
-// Studio 27 q source +Out | Step
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
 <?

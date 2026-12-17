@@ -1,5 +1,4 @@
 desc:Petit Fours - Shell
-// Studio 38 @ fx threshold range attack release | Gate / Expander
 tags: dynamics stereo gate / expander
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-shell.jsfx-inc"); ?>

@@ -1,5 +1,4 @@
 desc:Petit Fours - Strudel
-// Studio 48 _ fx split low high | Crossover
 tags: stereo crossover
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-strudel.jsfx-inc"); ?>

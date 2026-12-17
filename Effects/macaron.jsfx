@@ -1,5 +1,4 @@
 desc:Petit Fours - Macaron
-// Studio 59 A fx pitch window mix | Pitch shift
 tags: stereo pitch shift
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-macaron.jsfx-inc"); ?>

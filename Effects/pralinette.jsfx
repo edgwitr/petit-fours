@@ -1,5 +1,4 @@
 desc:Petit Fours - Pralinette
-// Studio 62 P fx length hold mix | Repeat
 tags: stereo repeat
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-pralinette.jsfx-inc"); ?>

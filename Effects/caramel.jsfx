@@ -1,5 +1,4 @@
 desc:Petit Fours - Caramel
-// Studio 6 4 fx drive mix | Drive
 tags: saturation distortion waveshaper stereo
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-caramel.jsfx-inc"); ?>

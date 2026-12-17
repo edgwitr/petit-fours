@@ -1,5 +1,4 @@
 desc:Petit Fours - Assort
-// Studio 35 ' rack mix | Stereo FX rack
 tags: stereo modulation rack
 <? include("recipe.jsfx-inc"); ?>
 <?
@@ -70,8 +69,9 @@ ext_tail_size=-1;
 box_read=file_avail(0)>=0;
 pf_box_file_main(0,1);
 pf_box_file_mods(0);
+pf_box_file_layers(0);
 box_read ? (
-  targets_macro=targets_page=box_edit=paint=ui_cell=selected=0; reset_state=1;
+  layer_pair=targets_macro=targets_page=box_edit=paint=ui_cell=selected=0; reset_state=1;
 );
 
 @block
@@ -96,7 +96,7 @@ ui_local_theme=patch[3];
 ui_edit_begin();
 ui_begin(860,740,"ASSORT","FX RACK",1,0.68,0.54,0.58,0.21,0.11,0);
 patch[3]=ui_local_theme;
-targets_macro ? (
+layer_pair ? candy_fx_layers(160,190) : targets_macro ? (
   candy_targets_begin(14,50);
   targets_macro ? candy_targets(targets_macro);
 ) : (

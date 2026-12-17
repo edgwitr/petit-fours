@@ -1,5 +1,4 @@
 desc:Petit Fours - Chime
-// Studio 65 H fx root focus mix | Resonator
 tags: stereo resonator
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-chime.jsfx-inc"); ?>

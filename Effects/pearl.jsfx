@@ -1,5 +1,4 @@
 desc:Petit Fours - Pearl
-// Studio 77 Y source input center span +Out +Tune | Quantizer
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
 <?

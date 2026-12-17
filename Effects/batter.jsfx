@@ -1,5 +1,4 @@
 desc:Petit Fours - Batter
-// Studio 23 e bus a b | Mixer
 tags: routing
 <? include("recipe.jsfx-inc"); ?>
 <?

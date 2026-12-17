@@ -1,5 +1,4 @@
 desc:Petit Fours - Brioche
-// Studio 68 B fx drive tone mix bias output | Amp
 tags: stereo amp
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-brioche.jsfx-inc"); ?>

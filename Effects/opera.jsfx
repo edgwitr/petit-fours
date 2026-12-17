@@ -1,5 +1,4 @@
 desc:Petit Fours - Opera
-// Studio 61 D fx voicea voiceb mix window balance | Harmony
 tags: stereo harmony
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-opera.jsfx-inc"); ?>

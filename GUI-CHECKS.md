@@ -2,6 +2,21 @@
 
 手元のマウス、ディスプレイ、耳で確認したらチェックを入れる。デモを保存するときは別名で。
 
+macOS の制限付きシェルから REAPER の実行ファイルを直接起動すると、ヘルプ表示でも `_RegisterApplication` で異常終了した（2026-12-18）。この環境ではシェルからの直接起動を避け、実機検証は通常の REAPER の新規タブで行う。
+
+## 設計変更前の比較
+
+[ロードマップ](ROADMAP.md) の初期配線と操作統一に向けて、現行版の挙動を記録する。変更後も同じ手順を使い、意図した差と既存曲への影響を確認する。
+
+- [ ] Patisserie で Sugar → Bowl と Sugar → Sift → Salt → Bowl を比較する。後者の Salt は Yeast で制御し、離鍵時の余韻を聴く。Yeast の MIDI Gate を外したとき、別の CV に差し替えたとき、保存して開き直したときの入力表示と音を記録する。
+- [ ] Charlotte で同じグループに Sift を 2 台置き、各 Cutoff に Macro 1 を逆方向の深さで割り当てる。移動後も接続が同じ部品を追うか、削除からの Undo と新規追加でどの接続が戻るかを比較する。元の曲のコピーで Cutoff のオートメーションも確認する。
+
+## Charlotte と Assort ｜ 複数の変調
+
+- [ ] Glaze の Position で 4 本、Sift Cutoff で 2 本を確認。Macro 1 を上げて逆方向に動くことを確認する。Position の 2 本目を削除し、Undo で順序と深さが戻るか試す。
+- [ ] Glaze のコピーを同名で別の場所に保存し、`python3 tests/charlotte.py --check-rack <コピーのパス>` で比較する。旧版の Duo、Sorbet、Ribbon も試す。
+- [ ] Charlotte と Assort の模擬入力を実行する。Charlotte の単独保存は `--check-links`、Assort と `charlotte_gui.py --shared` の順に並べて保存したプロジェクトは `--check-shared` で照合する。
+
 ## Charlotte と Icing ｜ LFO
 
 - [x] 2026-12-18 REAPER 7.35 で単体 Icing 18/18、Charlotte 383/383。模擬操作、打鍵ごとの位相、発音枠の再利用、描画の保持、隣の枠の削除を確認。通常版で Charlotte Sorbet を開き、再保存後の設定を照合。

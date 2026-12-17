@@ -1,5 +1,4 @@
 desc:Petit Fours - Palmier
-// Studio 44 * fx drive round mix tone | Wavefolder
 tags: stereo wavefolder
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-palmier.jsfx-inc"); ?>

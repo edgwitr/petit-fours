@@ -36,35 +36,44 @@ function charlotte_group_menu(pos) local(mask,i,m,g) (
     );
   );
 );
-function charlotte_range(v,x,y,value,lo,hi,span,lg) local(n,d,a,b,live_pos,bipolar) (
+function charlotte_range(v,x,y,value,lo,hi,span,lg,size) local(n,d,a,b,live_pos,bipolar,at,j,extra) (
   v[0] ? (
     n=lg ? log(value/lo)/log(hi/lo) : (value-lo)/(hi-lo);
     d=lg ? span/log(hi/lo)*log(2) : span/(hi-lo);
-    bipolar=v[0]>=23 ? pf_rack_bipolar(rates,mods,v[0]-23) : (v[0]>=9 && v[0]<=16) || v[0]>=21;
-    a=n+(bipolar ? -abs(v[1]) : min(0,v[1]))*d;
-    b=n+(bipolar ? abs(v[1]) : max(0,v[1]))*d;
-    live_pos=n+d*pf_stack_amount(v,lane_live+1);
-    ui_knob_range(x,y,1,max(0,a),min(1,b),max(0,live_pos));
+    extra=pf_stack_more(lane,v); at=v; j=0; a=b=n;
+    loop(4,
+      bipolar=at[0]>=23 ? pf_rack_bipolar(rates,mods,at[0]-23) : (at[0]>=9 && at[0]<=16) || at[0]>=21;
+      at[0] ? (
+        a+=(bipolar ? -abs(at[1]) : min(0,at[1]))*d;
+        b+=(bipolar ? abs(at[1]) : max(0,at[1]))*d;
+      );
+      at=extra+j; j+=2;
+    );
+    live_pos=n+d*pf_stack_live(lane,v,lane_live+1);
+    ui_knob_range(x,y,size,max(0,a),min(1,b),max(0,min(1,live_pos)));
   );
 );
-function charlotte_link_button(v,x,y,size) local(top,id,badge) (
+function charlotte_link_button(v,x,y,size) local(top,id,extra,field,k) (
   top=y+(size ? 44 : 61);
   id=ui_arm ? charlotte_source_id() : 0;
+  extra=pf_stack_more(lane,v);
+  field=floor((v-lane-184)/2)%5; k=pf_stack_row(lane,lane[gen_sel])[0];
+  sprintf(#gen_target,"%s    /    %s",pf_stack_name(k),pf_stack_field_name(k,field));
   id && charlotte_available(id) ? (
     ui_orange(); ui_box(x-35,top-4,70,2);
     ui_knob_hit(x,y,size) && ui_click ? (
-      ui_link_assign(v,id,0.25,1);
-      ui_arm=0;
+      candy_assign_layer(v,extra,id,0.25,1,#gen_target);
+      ui_arm=id=0;
     );
   );
-  badge=!v[0] ? 98 : v[0]<=8 ? 38 : 58;
   v[0] ? charlotte_name(v[0]) : strcpy(#from,"+ Mod");
-  v[0]==17 ? strcpy(#from,"Mod Env");
-  candy_button(x-49,top,badge,#from,v[0]) ? (
-    id ? (ui_link_assign(v,id,0.25,1); ui_arm=0;) :
+  v[0]==17 ? strcpy(#from,"Mod");
+  candy_assign=id;
+  candy_badge(v,extra,x-49,top,98,0.25,1,#gen_target) ? (
+    id ? (candy_assign_layer(v,extra,id,0.25,1,#gen_target); ui_arm=0;) :
       ui_link_assign(v,charlotte_link_menu(x-49,top+25),0.25,0);
   );
-  v[0] ? candy_drag(v+1,x-47+badge,top,96-badge,-1,0,0);
+  candy_assign=0;
 );
 function charlotte_osc_view(id,q,base) local(j,y,a) (
   charlotte_wave(base,494,57,146);
@@ -85,7 +94,7 @@ function charlotte_flour_view(id,q,base) local(j,y,a,b) (
     j+=1;
   );
   q[3]==1 ? (ui_dim(); ui_text(545,160,"Full band",1,1););
-  a=q[2]; id>=6 ? a=pf_mod_octaves(a,pf_stack_amount(pf_stack_links(lane,id)+2,lane_live+1),4,<? printf("%g,%g",flour_tone[3],flour_tone[4]); ?>);
+  a=q[2]; id>=6 ? a=pf_mod_octaves(a,pf_stack_live(lane,pf_stack_links(lane,id)+2,lane_live+1),4,<? printf("%g,%g",flour_tone[3],flour_tone[4]); ?>);
   ui_dim(); ui_line(635,201,850,201); ui_color();
   j=0; loop(216,
     y=201-73*pf_noise_response(q[3],a,30*600^(j/215));
@@ -119,14 +128,14 @@ function charlotte_cinnamon_view(id,q,base) local(a,b) (
   candy_button(703,58,153,table_zoom==id ? "Controls" : "Expand table",table_zoom==id) ?
     table_zoom=table_zoom==id ? 0 : id;
   b=pf_stack_links(lane,id);
-  a=max(0,min(1,q[1]*0.01+pf_stack_amount(b,lane_live+1)));
+  a=max(0,min(1,q[1]*0.01+pf_stack_live(lane,b,lane_live+1)));
   table_zoom==id ? ui_table_view(table_base,q[5],a,350,92,500,193) :
     ui_table_view(table_base,q[5],a,345,207,500,84);
   table_zoom==id;
 );
 function charlotte_slice_view(id,q,base) local(j,b,mark) (
   b=pf_stack_links(lane,id);
-  mark=q[4]==4 ? q[6]*0.01+pf_stack_amount(b+8,lane_live+1) : q[5]*0.01+pf_stack_amount(b+6,lane_live+1);
+  mark=q[4]==4 ? q[6]*0.01+pf_stack_live(lane,b+8,lane_live+1) : q[5]*0.01+pf_stack_live(lane,b+6,lane_live+1);
   ui_clip(id,342,205,504,68,q[4]==2 || q[4]==3 ? 1-mark : mark);
   j=0; loop(5,
     candy_button(448+85*j,58,83,pf_slice_mode(j),q[4]==j) ? ui_dial_write(-q-4,j,1);

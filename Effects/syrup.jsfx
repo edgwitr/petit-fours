@@ -1,5 +1,4 @@
 desc:Petit Fours - Syrup
-// Studio 31 [ source +Out | Follower
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
 <?

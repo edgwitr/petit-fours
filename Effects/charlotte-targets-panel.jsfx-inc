@@ -1,4 +1,4 @@
-function charlotte_targets_view() local(source,i,j,q,id,k,v,row,inputs) (
+function charlotte_targets_view() local(source,i,j,q,id,k,v,row,inputs,at) (
   candy_targets_begin(249,170);
   source=targets_macro;
   source ? (
@@ -16,9 +16,10 @@ function charlotte_targets_view() local(source,i,j,q,id,k,v,row,inputs) (
       id>=6 ? (
         k=pf_stack_row(lane,id)[0]; v=pf_stack_links(lane,id); j=0;
         loop(5,
-          v[0]==source ? (
+          at=pf_layer_find(v,pf_stack_more(lane,v),source);
+          at ? (
             sprintf(#target_gen,"Row %02d   /   %s",i+1,pf_stack_name(k));
-            ui_target_percent(#target_gen,pf_stack_field_name(k,j),100*v[1]) ? (gen_sel=i;);
+            ui_target_percent(#target_gen,pf_stack_field_name(k,j),100*at[1]) ? (gen_sel=i;);
           );
           v+=2; j+=1;
         );
@@ -96,7 +97,7 @@ function charlotte_grid() local(i,x,row,hot,j,n) (
         ) : (
           charlotte_source_label(i+1);
           ui_text(x,631,#charlotte_label,3,1);
-          n+=pf_links_count(pf_stack_links(lane,6),80,2,15+i);
+          n+=pf_links_count(pf_stack_links(lane,6),320,2,15+i);
           sprintf(#charlotte_count,"%d linked",n);
           ui_text(x,656,#charlotte_count,1,1);
         );

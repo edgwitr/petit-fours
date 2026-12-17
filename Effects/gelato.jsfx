@@ -1,5 +1,4 @@
 desc:Petit Fours - Gelato
-// Studio 63 G fx slice hold mix pitch | Freeze
 tags: stereo freeze
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-gelato.jsfx-inc"); ?>

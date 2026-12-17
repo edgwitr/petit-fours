@@ -2,7 +2,7 @@
 // A factory rack replaces all six slots, leaving macro routes alone.
 function charlotte_unlink(source) local(i) (
   source<0 || source>8 ?
-    pf_links_clear(pf_stack_links(lane,6),16*5,2,source<0 ? 9 : source,source<0 ? 14 : source);
+    pf_stack_unlink(lane,source<0 ? 9 : source,source<0 ? 14 : source);
   i=28; loop(4,
     slider(i)>8 && (source<0 || slider(i)==source) ? ui_patch_value(i,0);
     i+=3;

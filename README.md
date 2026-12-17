@@ -7,18 +7,17 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全8
 | 入口 | 内容 |
 | --- | --- |
 | [Recipe](Effects/Recipe.md) | 単体版、共通ラック、Charlotte 発音部、Patisserie の対応と端子一覧 |
-| [開発ロードマップ](ROADMAP.md) | 各製品の到達点、次の開発順案、保留事項 |
+| [開発ロードマップ](ROADMAP.md) | 製品ごとの設計方針、次の開発順、実装記録 |
 | [GUI 確認リスト](GUI-CHECKS.md) | REAPER で試す操作と期待する結果 |
 | [エフェクト一覧と実装計画](Effects/FX.md) | 単体版、Assort、Charlotte の機能差と追加候補 |
 | [Assort](#assort) | ひとつの JSFX 内で FX を組み合わせ、マクロ、LFO、ステップ、描画、演算で変調するステレオラック |
-| [Studio](Actions/README.md#studio) | 音源や FX を単体で追加し、[Lanes](Actions/README.md#lanes) で直列・並列ラックを組める統合パネル |
 | [Themes](Themes/README.md) | REAPER 7 本体の Chocolat と Whipped Cream |
-| [Actions](Actions/README.md) | Flavours による 6 色のトラック配色 |
+| [Actions](Actions/README.md) | Touch & Assign による LFO の割り当てと Flavours によるトラック配色 |
 | [Effects](Effects/README.md) | JSFX の共通ライブラリと実装例 |
 
 本体テーマ、アクション、音源とエフェクトは個別に導入できる。
-各 JSFX は必要な共通部品と一緒に単体で使える。Studio は組み合わせと接続を担当し、
-閉じた後も REAPER が処理を続ける。キー割り当てや個人の編集操作は利用者側で管理する。
+各 JSFX は必要な共通部品と一緒に単体で使える。組み合わせには REAPER 標準の FX チェーンとパラメータリンクを使える。
+キー割り当てや個人の編集操作は利用者側で管理する。
 
 ## 楽器とラック
 
@@ -249,8 +248,8 @@ Factory presets で Carousel（A の後で B と C を並列処理）、Sugar Gl
 - **+ Add mod** で LFO、Wafer、Icing、Ratio を合計 6 基まで追加できる。A〜F の空き枠を順に使う。x で削除すると、その枠を参照する FX と Ratio の接続も外れる。
 - **Wafer** は 1〜16 ステップ、**Icing** は 64 点の曲線。名前で編集画面を開き、ドラッグで描く。右クリックで 1 点、Clear で全体を中央に戻す。beats を上下にドラッグして 1 周を 0.25〜16 拍に設定する。再生中は曲位置に同期し、停止中も進む。Done で一覧に戻る。
 - **Ratio** の A と B は Zero、Macro 1〜8、自分より前の枠から選ぶ。掛け算、足し算、引き算、最小、最大、平均に対応。マクロは 0〜1、波形と演算結果は −1〜1。Ratio を重ねて複数の変調元を 1 つのノブに送れる。
-- **+ Mod** で各パラメータに変調元を 1 つ選ぶ。深さは正負の両方向。短い縦線は変調後の値を示す。数値は上下ドラッグ、Shift で微調整、右クリックかダブルクリックで初期化。
-- REAPER には Input、Output、Mix、Macro 1〜8 を公開。内部設定はプロジェクトまたは REAPER の FX プリセットに保存する。Studio の My racks は対象外。
+- **+ Mod** で変調元を選び、深さの右の **+** で最大 4 つまで重ねる。**Edit** で一覧を開き、各行の深さを正負の両方向にドラッグする。**Del** はその行だけ解除する。短い縦線は変調後の値を示す。数値は上下ドラッグ、Shift で微調整、右クリックかダブルクリックで初期化。
+- REAPER には Input、Output、Mix、Macro 1〜8 を公開。内部設定はプロジェクトまたは REAPER の FX プリセットに保存する。
 
 ### Mille Stripe で試す
 
@@ -262,13 +261,15 @@ Wafer は 1〜16 ステップ、Icing は 64 点を直接編集できる。単�
 
 [Wafer.RPP](Examples/Wafer.RPP) では Wafer が 2 拍を 8 ステップに分けて Cinnamon の Position を動かす。
 Milk は Fold の Blend を周期的に動かし、Caramel を通した音と原音を行き来する。
-[Studio の手順](Actions/README.md#単体の変調元) から同じ接続を作れる。
+同じ接続を作るには、同一トラックの FX チェーンで Wafer を Cinnamon の前に置く。Cinnamon の Position を動かし、Param → Parameter modulation/MIDI link で前段の Wafer の Out を選ぶ。MIDI ノートを弾き、リンクの Scale で動きの幅を調整する。
+
+並列処理には 3/4ch が空いている 4ch トラックを使う。Flake → Caramel → Fold の順に置くと、Flake が原音を 3/4ch に複製し、Caramel が 1/2ch を加工する。Fold の Blend で加工音と原音を混ぜる。独立した音量で足す場合は Fold の位置に Batter を置く。
 
 ## Bloom を弾く
 
 [Bloom.RPP](Examples/Bloom.RPP) の Borage で和音を鳴らし、Routing で Cascade と Mix を切り替える。
 Cascade では A が B に FM をかけ、その出力で C のウェーブテーブルを走査する。
-Mix では 3 基の音量を保ったまま発振器間の変調が止まる。Studio ではピリオドで追加できる。
+Mix では 3 基の音量を保ったまま発振器間の変調が止まる。
 
 ### Main
 
@@ -367,7 +368,7 @@ TABLE から Classic、Mille Crepe、Caramel、Rock Candy、Raspberry、Petit Fo
 
 ## Sugar と Yeast を変調に使う
 
-[SugarYeast.RPP](Examples/SugarYeast.RPP) では Sugar の三角波が Cinnamon の Position を動かし、MIDI で起動した Yeast が Fold の Blend を動かす。各変調元の Out は同じトラックの後段 FX から REAPER の Parameter Modulation/MIDI Link で選べる。Studio なら [Mod links](Actions/README.md#mod-links) を使う。
+[SugarYeast.RPP](Examples/SugarYeast.RPP) では Sugar の三角波が Cinnamon の Position を動かし、MIDI で起動した Yeast が Fold の Blend を動かす。各変調元の Out は同じトラックの後段 FX から REAPER の Parameter Modulation/MIDI Link で選べる。
 
 - Sugar（Y）は鍵盤や ADSR を持たない発振器。初期状態の Ctrl は入力音をそのまま通す。+ Audio を選び 20 Hz 以上にすると同じ波を左右に加算する。Level は音声だけに効く。A3 Tone は 220 Hz の連続音。旧 MIDI 音源版の設定とは互換性がない。
 - Yeast（H）は各 MIDI ノートの ADSR を計算し、最大値を Out に送る。ノートごとに変調先を分けるなら Patisserie の Yeast を使う。
@@ -465,11 +466,13 @@ Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は S
 2. M5 の右の数字を上下にドラッグして深さを調整する。初期値の +25% では Macro 5 を 0 から 100% にすると 2 台目の Cutoff が 1 オクターブ上がる。負の値なら下がる。
 3. M5 をクリックして **None** で解除する。追加行を削除するとその行の接続も消える。
 
-追加 Oscillator は Tune・Level・Pan、追加 Flour は Level・Tone、Palmier は Drive・Round・Mix、追加 Sift は Cutoff・Reso・Mix、Coulis は Frequency・Gain・Q に対応する。Notch では Gain を使わない。追加行の各項目には変調元を 1 個ずつ割り当てられる。
+追加 Oscillator は Tune・Level・Pan、追加 Flour は Level・Tone、Palmier は Drive・Round・Mix、追加 Sift は Cutoff・Reso・Mix、Coulis は Frequency・Gain・Q に対応する。Notch では Gain を使わない。追加行の各項目には異なる変調元を最大 4 個まで重ねられる。
+
+深さの右の **+** から 2 本目を追加する。接続が複数ある場合は **Edit** で一覧を開く。各行の深さは上下ドラッグで変更、ダブルクリックで 0、**Del** で解除。**Assign** で同じ変調元をもう一度割り当てるとその接続だけ外れる。4 本あるときに別の変調元を追加しようとすると、一覧が開いて既存の接続を選び直せる。
 
 行を移動しても変調先は変わらない。名前付きの行を削除して同じ枠を追加すると、変調の割り当ては復帰する。
 
-保存形式は v9。v7 と v8 の行はすべてグループ A に入る。
+保存形式は v10。v7〜9 の接続は各項目の 1 本目に読み込む。v7 と v8 の行はすべてグループ A に入る。
 
 オレンジの弧は変調できる範囲の目安。外側の点は直近に発音したボイスの値を示す。
 MOD MATRIX には従来の 4 本がある。複数のルートが同じ対象を動かすときは加算してから範囲を制限する。
@@ -601,6 +604,8 @@ Del でモジュールを削除すると、そのモジュールが深さを制�
 
 ### RACK で LFO を足す
 
+[CharlotteGlaze.RPP](Examples/CharlotteGlaze.RPP) は 100 BPM の 4 小節。Slice の **Position → 4 mods / Edit** で Global LFO A、MOD ADSR、Macro 1、Velocity の深さを調整できる。LFO A は FX の Sift Cutoff にも接続している。Macro 1 を上げると Slice の読み取り位置が手前へ移り、Sift が開く。MOD ADSR の深さを 0 にすると、各打鍵で始まる動きだけを止められる。Cinnamon が和音を、Biscuit がリズムを担当する。
+
 [CharlotteSorbet.RPP](Examples/CharlotteSorbet.RPP) は Biscuit に合わせて低音を伸ばし、上の音をずらして重ねる 4 小節。Draw C が 1.5 拍で Cinnamon の Position と Sift の Cutoff を動かす。再生中に RACK 上部の **Note** を押して **Free** に切り替えると、別々に立ち上がっていた音色が同じタイミングで揺れる。
 
 - **Phase** を上下にドラッグすると、波形の読み始めを 0〜359 度でずらせる。Note は打鍵ごとにその位置から開始する。Free は全声で位相を共有する。beats はテンポに追従し、曲位置には固定しない。
@@ -651,7 +656,7 @@ python3 tests/charlotte.py --check-wav /tmp/CharlotteTest.wav
 ## インストール
 
 REAPER のリソースフォルダの `Effects/petit-fours` から、このリポジトリの `Effects` へシンボリックリンクを張る。
-Studio と同梱デモがこのパスを使う。
+同梱デモがこのパスを使う。
 FX ブラウザを更新し、Petit Fours で検索する。
 
 [FXCheck.RPP](Examples/FXCheck.RPP) では曲全体でエフェクトを試せる。
@@ -747,17 +752,17 @@ Assort 左下の Factory presets と Charlotte 右上の FX + Mods presets か�
 
 ## Milk
 
-Studio の V で追加する独立 LFO。音声はそのまま通し、Out をブロックごとに 0〜100% で更新する。
+Milk は独立した LFO。音声はそのまま通し、Out をブロックごとに 0〜100% で更新する。
 Free は Rate（Hz）、Sync は Cycle（拍数）で周期を決める。再生中の Sync は曲の拍位置に追従する。
-Sine は正弦波、Tri は三角波、Gate は矩形波。Studio なしでも REAPER のパラメータリンクから Out を選べる。
+Sine は正弦波、Tri は三角波、Gate は矩形波。REAPER のパラメータリンクから Out を選べる。
 
 ## Swirl と Bonbon
 
-Studio の W で Swirl を追加する。左右の信号を回転させ、モノの素材なら正の角度で右へ寄せる。
+Swirl は左右の信号を回転させ、モノの素材なら正の角度で右へ寄せる。
 Mix は回転角の割合。Side / Mid は左に差、右に和を出す。左右の二乗和は保たれるが、
 片側のピークは最大約 3 dB 上がり得る。モノに畳んだときの音も確認する。
 
-M で Bonbon を追加する。左右に同じ正弦波を掛けるリングモジュレーター。
+Bonbon は左右に同じ正弦波を掛けるリングモジュレーター。
 Pulse は毎秒 4 回の音量変化、Glass は原音を残さず金属的な響きに変える。
 高域の素材では和周波数がナイキスト周波数を超えると折り返しが生じる。
 

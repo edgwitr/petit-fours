@@ -1,5 +1,4 @@
 desc:Petit Fours - Ganache
-// Studio 70 O fx model trim mix | Convolution
 tags: stereo convolution
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-ganache.jsfx-inc"); ?>

@@ -24,20 +24,30 @@ function pf_stack_field_name(k,j) (
 );
 function pf_stack_row(base,id) (pf_pool_row(base+16,8,id););
 function pf_stack_links(base,id) (base+184+(id-6)*10;);
+function pf_stack_size() (344+80*6;);
+function pf_stack_more(base,v) (base+344+3*(v-base-184););
+function pf_stack_unlink(base,first,last) local(v) (
+  v=base+184;
+  loop(80,pf_layer_clear(v,pf_stack_more(base,v),first,last); v+=2;);
+);
 function pf_stack_links_valid(base) local(i,v,ok) (
   i=0; ok=1;
   loop(16,
     v=pf_stack_links(base,i+6);
     loop(5,
-      !pf_link_valid(v,28,1) ? ok=0;
+      !pf_layer_valid(v,pf_stack_more(base,v),28) ? ok=0;
       v+=2;
     );
     i+=1;
   );
   ok;
 );
-function pf_stack_amount(v,sources) (v[0]>=1 && v[0]<=28 ? sources[floor(v[0])-1]*v[1] : 0;);
-function pf_stack_modulate(p,k,links,sources) (
+function pf_stack_amount(v,extra,sources) (
+  (v[0]>=1 && v[0]<=28 ? sources[floor(v[0])-1]*v[1] : 0)
+    + (extra[0] ? pf_layer_sum(extra,sources-1,28) : 0);
+);
+function pf_stack_live(base,v,sources) (pf_stack_amount(v,pf_stack_more(base,v),sources););
+function pf_stack_modulate(p,k,links,extra,sources) (
   <? stack_targets(); ?>
 );
 function pf_stack_count(base) (pf_order_count(base,16););
@@ -49,7 +59,7 @@ function pf_stack_insert(base,id,k) local(q,n) (
   n=pf_order_tail(base,16,id);
   n>=0 && pf_stack_accepts(id,k) && !(pf_stack_row(base,id))[0] ? (
     q=pf_stack_row(base,id); pf_pool_reset(q,8,1);
-    id>=6 ? memset(pf_stack_links(base,id),0,10);
+    id>=6 ? (memset(pf_stack_links(base,id),0,10); memset(pf_stack_more(base,pf_stack_links(base,id)),0,30););
     <? stack_defaults(); ?>
     q[0]=k; base[n]=id;
   ) : 0;
@@ -66,7 +76,7 @@ function pf_stack_edit(base,i,action) local(id,q) (
     id=pf_order_remove(base,16,i);
     id ? (
       q=pf_stack_row(base,id); pf_pool_clear(q,8,1);
-      id>=6 ? memset(pf_stack_links(base,id),0,10);
+      id>=6 ? (memset(pf_stack_links(base,id),0,10); memset(pf_stack_more(base,pf_stack_links(base,id)),0,30););
     );
     id;
   );
@@ -97,10 +107,10 @@ function pf_stack_prepare(q,k) local(id,src) (
 // Snapshot once per block. Do not follow a partially edited list in @sample.
 // 1..8 macros, 9..14 shared FX sources, 15..22 synth sources, 23..28 rack.
 // Each row belongs to the fastest clock required by any of its links.
-function pf_stack_watch_size() (1+16*18;);
+function pf_stack_watch_size() (1+16*48;);
 // The watch list snapshots only rows with moving sources. Each record
-// holds a plan pointer, seven raw controls and five source/depth pairs.
-function pf_stack_compile(base,plan,states,sources,watch) local(n,id,q,b,kind,v,w,list,last) (
+// holds a plan pointer, seven raw controls and five groups of four source/depth pairs.
+function pf_stack_compile(base,plan,states,sources,watch) local(n,id,q,b,kind,v,w,list,last,extra,j) (
   watch[0]=watch[pf_stack_watch_size()]=0;
   n=0;
   while(n<16 && base[n]>=1 && base[n]<=21) (
@@ -111,13 +121,15 @@ function pf_stack_compile(base,plan,states,sources,watch) local(n,id,q,b,kind,v,
     id>=6 ? (
       v=pf_stack_links(base,id);
       last=max(v[0],max(max(v[2],v[4]),max(v[6],v[8])));
+      extra=pf_stack_more(base,v); j=0;
+      loop(15,last=max(last,extra[j]); j+=2;);
       last>8 ? (
         list=watch+(last>16 ? pf_stack_watch_size() : 0);
-        w=list+1+18*list[0];
-        w[0]=plan; memcpy(w+1,q,7); memcpy(w+8,v,10);
+        w=list+1+48*list[0];
+        w[0]=plan; memcpy(w+1,q,7); memcpy(w+8,v,10); memcpy(w+18,extra,30);
         list[0]+=1;
       );
-      pf_stack_modulate(plan,kind,v,sources);
+      pf_stack_modulate(plan,kind,v,extra,sources);
     );
     pf_stack_prepare(plan,kind);
     plan+=9; n+=1;
@@ -128,9 +140,9 @@ function pf_stack_refresh(watch,sources) local(w,plan) (
   w=watch+1;
   loop(watch[0],
     plan=w[0]; memcpy(plan,w+1,7);
-    pf_stack_modulate(plan,plan[0],w+8,sources);
+    pf_stack_modulate(plan,plan[0],w+8,w+18,sources);
     pf_stack_prepare(plan,plan[0]);
-    w+=18;
+    w+=48;
   );
 );
 // Recipe sizes each voice for the largest module plus its note stamp.

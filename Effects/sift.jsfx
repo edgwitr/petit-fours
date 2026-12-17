@@ -1,5 +1,4 @@
 desc:Petit Fours - Sift
-// Studio 15 f fx cutoff resonance | Stereo filter
 tags: filter stereo
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-sift.jsfx-inc"); ?>

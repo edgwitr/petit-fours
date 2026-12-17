@@ -1,5 +1,4 @@
 desc:Petit Fours - Granita
-// Studio 34 ; sample position level | Grain sampler
 tags: instrument sampler
 <? include("recipe.jsfx-inc"); ?>
 <?

@@ -25,3 +25,50 @@ function pf_links_clear(pair,n,stride,first,last) (
     pair+=stride;
   );
 );
+
+// One primary pair in the host record plus three packed extra pairs.
+// A separate tail leaves unmodulated fields and old patches cheap.
+function pf_layer_find(pair,extra,id) local(j,found) (
+  found=pair[0]==id ? pair : 0;
+  j=0; loop(3,!found && extra[j]==id ? found=extra+j; j+=2;);
+  found;
+);
+function pf_layer_drop(pair,extra,at) local(next) (
+  next=at==pair ? extra : at+2;
+  while(next<=extra+4) (
+    at[0]=next[0]; at[1]=next[1]; at=next; next+=2;
+  );
+  memset(at,0,2);
+);
+function pf_layer_clear(pair,extra,first,last) local(at) (
+  at=extra+4;
+  loop(4,
+    at[0]>=first && at[0]<=last ? pf_layer_drop(pair,extra,at);
+    at=at==extra ? pair : at-2;
+  );
+);
+function pf_layer_valid(pair,extra,limit) local(at,ok,seen,gap,n) (
+  at=pair; ok=1; gap=seen=0;
+  loop(4,
+    n=at[0];
+    !pf_link_valid(at,limit,1) ? ok=0 :
+    !n ? gap=1 : gap || (seen & (1<<n)) ? ok=0 : seen|=1<<n;
+    at=at==pair ? extra : at+2;
+  );
+  ok;
+);
+function pf_layer_sum(extra,src,last) local(sum) (
+  sum=0;
+  loop(3,
+    extra[0]>0 && extra[0]<=last ? sum+=src[floor(extra[0])]*extra[1];
+    extra+=2;
+  );
+  sum;
+);
+// A damaged tail must not erase a valid primary link or unrelated knobs.
+function pf_layer_restore(pair,extra,limit) (
+  !pf_layer_valid(pair,extra,limit) ? (
+    memset(extra,0,6);
+    !pf_link_valid(pair,limit,1) ? memset(pair,0,2);
+  );
+);

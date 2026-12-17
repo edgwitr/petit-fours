@@ -1,5 +1,4 @@
 desc:Petit Fours - Crumb
-// Studio 5 3 fx bits mix | Bitcrusher
 tags: bitcrusher stereo
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-crumb.jsfx-inc"); ?>

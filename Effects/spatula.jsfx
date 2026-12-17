@@ -1,5 +1,4 @@
 desc:Petit Fours - Spatula
-// Studio 13 - fx gain width | Stereo + meter
 tags: utility stereo gain meter
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-spatula.jsfx-inc"); ?>

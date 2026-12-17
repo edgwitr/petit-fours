@@ -5,7 +5,7 @@ function pf_box_cycle(v) (0.25*floor(1.5+63*v););
 function pf_box_input_valid(p,i,n) (
   n==floor(n) && n>=0 && n<9+i && (n<=8 || pf_box_kind(p,n-9));
 );
-function pf_box_mod(p,i,kind) local(q,j,v,r) (
+function pf_box_mod(p,i,kind) local(q,j,v,r,h) (
   q=pf_box_header(p,i); r=pf_box_record(p,i);
   q[0]=0; q[1]=kind==1 ? 0.4 : 7/63; q[2]=0;
   memset(r,0,68);
@@ -16,8 +16,10 @@ function pf_box_mod(p,i,kind) local(q,j,v,r) (
   );
   !kind ? (
     j=0; loop(24,
-      pf_links_clear(pf_box_field(p,j+1,0)+1,3,3,9+i,9+i);
-      pf_links_clear(pf_box_field(p,j+1,3)+1,3,3,9+i,9+i);
+      h=0; loop(6,
+        pf_layer_clear(pf_box_field(p,j+1,h)+1,pf_box_more(p,j+1,h),9+i,9+i);
+        h+=1;
+      );
       j+=1;
     );
     j=i+1; loop(5-i,

@@ -89,20 +89,92 @@ function candy_source_menu(x,y,limit) local(j,m,n) (
   );
   m-1;
 );
-// The narrow generator strip gives macros a short badge and globals more room.
-function candy_link(pair,x,y,w,initial_depth) local(src,badge,m) (
-  src=pair[0];
-  badge=!src ? w : w>=120 ? 62 : src>8 ? 58 : 38;
-  src ? candy_source_label(src) : strcpy(#from,"+ Mod");
-  candy_button(x,y,badge,#from,src) ? (
+// Both hosts use the same four-route editor. Opening it suspends the
+// underlying panel until Done. Addresses never enter the project file.
+function candy_open(pair,extra,depth,synth,label) (
+  layer_pair=pair; layer_extra=extra; layer_depth=depth; layer_synth=synth;
+  strcpy(#layer_title,label); layer_warning=ui_click=0;
+);
+function candy_assign_layer(pair,extra,id,depth,synth,label) local(at) (
+  at=pf_layer_find(pair,extra,id);
+  at ? (pf_layer_drop(pair,extra,at); ui_changed();) : (
+    at=pf_layer_find(pair,extra,0);
+    at ? ui_link_assign(at,id,depth,0) : (
+      candy_open(pair,extra,depth,synth,label); layer_warning=1;
+    );
+  );
+  ui_click=0;
+);
+function candy_layers_begin(x,y) (
+  ui_panel(x,y,540,316);
+  ui_caption(x+22,y+29,#layer_title);
+  candy_button(x+429,y+16,88,"Done",1) ? (layer_pair=ui_click=0;);
+  ui_dim(); ui_text(x+22,y+66,"SOURCE",3,0);
+  ui_text(x+272,y+66,"SIGNED DEPTH",3,0);
+  layer_pair;
+);
+function candy_layer_row(at,x,y) local(hit) (
+  hit=candy_button(x+22,y,232,#from,at[0]!=0);
+  at[0] ? (
+    candy_drag(at+1,x+272,y,174,-1,0,0);
+    candy_button(x+465,y,52,"Del",0) ? (
+      pf_layer_drop(layer_pair,layer_extra,at); layer_warning=ui_click=0; ui_changed();
+    );
+  );
+  hit;
+);
+function candy_layer_change(at,id) (
+  id>=0 ? (
+    layer_warning=0;
+    !id ? (
+      at[0] ? (pf_layer_drop(layer_pair,layer_extra,at); ui_changed(););
+    ) : at[0]!=id && pf_layer_find(layer_pair,layer_extra,id) ? layer_warning=2 :
+      ui_link_assign(at,id,layer_depth,0);
+  );
+);
+function candy_layers_end(x,y) (
+  layer_warning ? ui_warning() : ui_dim();
+  ui_text(x+22,y+284,layer_warning==1 ? "Four sources in use. Remove one to add another." :
+    layer_warning==2 ? "Already linked. Adjust its depth instead." :
+    "Drag up or down to set depth. Double-click to zero. Del removes a route.",1,0);
+);
+function candy_fx_layers(x,y) local(at,j,top) (
+  candy_layers_begin(x,y) ? (
+    j=0; at=layer_pair;
+    while(j<4) (
+      top=y+87+44*j;
+      at[0] ? (candy_source_label(at[0]); strcat(#from,at[0]<=8 ? "   /   Macro" : "   /   Global");)
+            : strcpy(#from,"+ Mod");
+      candy_layer_row(at,x,top) ? candy_layer_change(at,candy_source_menu(x+22,top+25,6));
+      !at[0] ? j=4;
+      j+=1; at=layer_extra+2*(j-1);
+    );
+    candy_layers_end(x,y);
+  );
+);
+// Keep direct drag and replacement for a single route. + opens all four.
+function candy_badge(pair,extra,x,y,w,depth,synth,label) local(n,badge,hit) (
+  n=(pair[0]!=0)+(extra[0]!=0)+(extra[2]!=0)+(extra[4]!=0);
+  n>1 ? sprintf(#from,"%d mods   /   Edit",n);
+  badge=n!=1 ? w : w>=120 ? 58 : pair[0]>8 ? 48 : 32;
+  hit=candy_button(x,y,badge,#from,n);
+  n==1 ? (
+    candy_drag(pair+1,x+badge+2,y,w-badge-23,-1,0,0);
+    candy_button(x+w-19,y,19,"+",0) ? candy_open(pair,extra,depth,synth,label);
+  );
+  hit && n>1 && !candy_assign ? (candy_open(pair,extra,depth,synth,label); hit=0;);
+  hit;
+);
+function candy_link(pair,extra,x,y,w,initial_depth,label) local(m) (
+  pair[0] ? candy_source_label(pair[0]) : strcpy(#from,"+ Mod");
+  candy_badge(pair,extra,x,y,w,initial_depth,0,label) ? (
     candy_assign ? (
-      ui_link_assign(pair,candy_assign,initial_depth,1); candy_assign=0;
+      candy_assign_layer(pair,extra,candy_assign,initial_depth,0,label); candy_assign=0;
     ) : (
       m=candy_source_menu(x,y+25,6);
       ui_link_assign(pair,m,initial_depth,0);
     );
   );
-  pair[0] && badge<w ? candy_drag(pair+1,x+badge+2,y,w-badge-2,-1,0,0);
 );
 function candy_mod_editor(fx_state,sources,left,top) local(i,q,r,k,j,x,m) (
   i=box_edit-1; q=pf_box_header(patch,i); r=pf_box_record(patch,i); k=q[0];
@@ -236,9 +308,10 @@ function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,e,mode,label,skip,has_m
           k=v[1];
           k ? (
             ui_color();
-            ui_box(cx+118*pf_box_value(v,sources),y+81,2,8);
+            ui_box(cx+118*pf_box_mixed(v,pf_box_more(patch,id,j),sources),y+81,2,8);
           );
-          candy_link(v+1,cx,y+101,120,v[0]>0.5 ? -0.4 : 0.4);
+          sprintf(#fx_target,"%s    /    %s",pf_fx_short(t),label);
+          candy_link(v+1,pf_box_more(patch,id,j),cx,y+101,120,v[0]>0.5 ? -0.4 : 0.4,#fx_target);
         );
       );
       j+=1;
@@ -273,7 +346,8 @@ function candy_targets(source) local(side,order,i,id,t,j,v,r) (
       id=order[i]; t=pf_box_row(patch,id)[0];
       j=0; loop(pf_fx_extended(t) ? 6 : 3,
         v=pf_box_field(patch,id,j)+1;
-        v[0]==source ? (
+        v=pf_layer_find(v,pf_box_more(patch,id,j),source);
+        v ? (
           sprintf(#target_fx,"FX %c%d   /   %s",65+side,i+1,pf_fx_short(t));
           strcpy(#field_name,pf_box_label(t,j));
           pf_box_hidden(t,j,pf_box_extra(patch,id)[0]) ? strcat(#field_name,"  (inactive)");
@@ -352,7 +426,7 @@ local(gu,flag,gm,meter,kind,seconds) (
   ) : (
   ui_caption(26,456,"MODULATION");
   ui_dim(); ui_text(26,477,"Select a row to edit. Drag values vertically.",1,0);
-  ui_text(26,494,"+ Mod connects a macro or modulator.",1,0);
+  ui_text(26,494,"Use + beside the depth to layer sources.",1,0);
   );
   candy_modulators(fx_state,sources,437,284,"MODULATORS");
   gu=0; loop(8,

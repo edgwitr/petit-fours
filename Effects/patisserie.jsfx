@@ -1,5 +1,4 @@
 desc:Petit Fours - Patisserie
-// Studio 3 J instrument | Modular synth
 options:maxmem=10485760
 tags: instrument modular synth
 <? include("recipe.jsfx-inc"); ?>

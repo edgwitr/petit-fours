@@ -1,5 +1,4 @@
 desc:Petit Fours - Taffy
-// Studio 55 ~ fx left right | Stereo delay
 tags: stereo stereo delay
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-taffy.jsfx-inc"); ?>

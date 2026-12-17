@@ -1,5 +1,4 @@
 desc:Petit Fours - Flake
-// Studio 22 p bus copy | Split
 tags: routing
 <? include("recipe.jsfx-inc"); ?>
 <?

@@ -1,5 +1,4 @@
 desc:Petit Fours - Press
-// Studio 16 c fx ratio mix | Compressor
 tags: compressor stereo
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-press.jsfx-inc"); ?>
