@@ -5,8 +5,9 @@ import sys
 import tempfile
 
 fx=Path(__file__).resolve().parents[1]/'Effects'
-fixture=fx/'patisserie-check.jsfx'
-header='desc:Patisserie QA'
+wide='--wide' in sys.argv
+fixture=fx/('patisserie-wide-check.jsfx' if wide else 'patisserie-check.jsfx')
+header='desc:Patisserie Wide QA' if wide else 'desc:Patisserie QA'
 if '--clean' in sys.argv:
     if fixture.exists() and fixture.read_text().startswith(header):
         fixture.unlink()
@@ -15,6 +16,9 @@ src=(fx/'patisserie.jsfx').read_text().replace('desc:Petit Fours - Patisserie',h
 for part in ('patisserie-patch','patisserie-catalog','wavetable-panel','pattern-panel','pulse-panel','pitch-panel','link-panel','panel'):
     name=part+'.jsfx-inc'
     src=src.replace('import '+name,'').replace('@init',(fx/name).read_text()+'\n',1)
+if wide:
+    assert src.count('pastry_slots=12;')==1
+    src=src.replace('pastry_slots=12;', 'pastry_slots=64;')
 src=re.sub(r'gfx_showmenu\([^)]*\)','qa_pick',src)
 for key in ('x','y','cap'):
     src=src.replace('mouse_'+key,'qa_'+key)
@@ -24,7 +28,7 @@ src,tail=src.split('@block')
 block,tail=tail.split('@sample')
 panel=tail.split('@gfx 974 668')[1]
 block=block.replace('pf_midi_block();','')
-src,serialize=src.split('@serialize')
+src,serialize=src.rsplit('@serialize',1)
 src+='''
 
 qa_store=pf_reserve(pf_patch_size(4,5));
@@ -57,21 +61,33 @@ qa_frame==1 ? (
   g.pf_patch_init(qa_store,4,5);
   check(!g.pf_patch_source(1) && g.pf_patch_compile(),"clear");
 
+  qa_n=pastry_capacity();
+  check(pastry_row(model,qa_n)+12==pastry_extra(model,1) &&
+    pastry_extra(model,qa_n)+pastry_max_inputs()-2==pastry_pattern(model,1) &&
+    pastry_pattern(model,qa_n)+68==pastry_links(model,1) &&
+    pastry_link(model,qa_n,11)+2==pastry_tables(model) &&
+    pastry_tables(model)+qa_n==snapshot && states+(voices+1)*voice_width==preview,"layout");
+  check(midi_gate==qa_n+2 && midi_pitch==2*qa_n+6 && midi_velocity==3*qa_n+10,"midiIds");
+  snapshot[0]=5347;
   check(pastry_valid(model),"emptyModel");
   check(pastry_menu_size()==14 && !pastry_module(4) && !pastry_module(5) && !pastry_module(6),"catalog");
   qa_idx=0;
   loop(pastry_menu_size(),
     qa_kind=pastry_menu_kind(qa_idx);
     qa_i=1; qa_ok=1;
-    loop(12,qa_ok*=pastry_add(qa_kind)==qa_i; qa_i+=1;);
-    check(qa_ok && !pastry_add(1) && pastry_count(model)==12 && pastry_valid(model),"capacity");
-    qa_last=pastry_row(model,12); qa_last[11]=71;
-    pastry_remove(11);
-    check(!qa_last[0] && !qa_last[11] && pastry_add(qa_kind)==12 && pastry_valid(model),"lastSlot");
+    loop(qa_n,qa_ok*=pastry_add(qa_kind)==qa_i; qa_i+=1;);
+    check(qa_ok && !pastry_add(1) && pastry_count(model)==qa_n && pastry_valid(model),"capacity");
+    qa_last=pastry_row(model,qa_n); qa_last[11]=71;
+    pastry_remove(qa_n-1);
+    check(!qa_last[0] && !qa_last[11] && pastry_add(qa_kind)==qa_n && pastry_valid(model),"lastSlot");
     model[3]=1; check(!pastry_valid(model),"dup"); model[3]=2;
-    model[13]=13; check(!pastry_valid(model),"id"); model[13]=12;
+    model[qa_n+1]=qa_n+1; check(!pastry_valid(model),"id"); model[qa_n+1]=qa_n;
     pastry_empty(model); qa_idx+=1;
   );
+  check(snapshot[0]==5347,"guard"); snapshot[0]=0;
+'''
+common=src
+src+='''
   pastry_add(1); pastry_add(2);
   pastry_remove(-1); pastry_remove(12); pastry_move(2,-1);
   check(model[1]==13 && model[2]==1 && model[3]==2 && !model[4] && pastry_valid(model),"bounds");
@@ -326,6 +342,28 @@ steps=[
     (490,25,1,'check(pastry_check_links(model)==4 && patch_ok,"recall"); qa_bad=pastry_link(model,1,7); qa_bad[0]=1; qa_bad[1]=50; check(pastry_check_links(model)==4 && !qa_bad[0],"ignoreChoice");',2),
     (537,85,1,'check(pastry_tables(model)[0]==5 && pastry_check_links(model)==4,"cake");',6),
 ]
+if wide:
+    src=common+'''
+  check(qa_n==64 && pastry_ports()==257 && pastry_fixed()==834,"wide");
+  loop(63,pastry_add(1);); pastry_add(2);
+  check(pastry_input(model,64,1)==66 && pastry_valid(model),"defaultGate");
+  model[65]=32; check(!pastry_valid(model),"highDuplicate"); model[65]=64;
+  pastry_remove(63); pastry_add(1);
+  check(pastry_try(64,1,midi_pitch,1) && pastry_try(64,2,midi_velocity,1) &&
+    pastry_try(65,64,64,1) && !pastry_try(65,65,65,1),"lastRoute");
+  selected=65;
+);
+qa_cap=qa_pick=0; qa_scale=min(gfx_w/974,gfx_h/668);
+'''
+    steps=[
+        (0,0,0,'pf_midi_event(144,69,127); check(patch_ok && count==65 && render(1024)>0.001,"lastAudio");'),
+        *[(615,465,1,f'check(mix_page=={i},"mixPage");') for i in range(1,6)],
+        (490,215,1,'check(!pastry_row(model,64)[3],"mixOff");'),
+        (490,215,1,'check(pastry_row(model,64)[3],"mixOn");'),
+        *[(195,313,1,f'check(selected=={6*i+1},"listPage");') for i in range(1,11)],
+        (80,218,1,'check(selected==64,"selectLast");'),
+        (0,0,0,'check(pastry_valid(model) && patch_ok,"end");'),
+    ]
 checks=[]
 for i,(x,y,cap,test,*pick) in enumerate(steps):
     frame=6+i*3
@@ -351,5 +389,5 @@ with tempfile.NamedTemporaryFile(mode='w',prefix='PastryQA',suffix='.RPP',delete
     >
   >
 >
-''')
+'''.replace('patisserie-check.jsfx',fixture.name))
     print(f.name)

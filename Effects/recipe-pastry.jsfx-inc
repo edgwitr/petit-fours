@@ -34,7 +34,7 @@ dial(10,"Pitch","%.2f st",0.5,0,24,0.01,0);
 dial(11,"Contour","%.2f st",0,-24,24,0.01,0);
 
 node(2,"Yeast","ADSR",3,1);
-inlet(1,"Gate",6,14);
+inlet(1,"Gate",6,midi_source);
 outlet(1,"Out",2);
 dial(5,"Attack","%.0f ms",4,1,2000,1,1);
 dial(6,"Decay","%.0f ms",120,1,3000,1,1);
@@ -43,7 +43,7 @@ dial(8,"Release","%.0f ms",85,1,4000,1,1);
 
 node(3,"Salt","VCA",0,1);
 inlet(1,"Audio",1,0);
-inlet(2,"Control",6,14);
+inlet(2,"Control",6,midi_source);
 outlet(1,"Out",1);
 dial(4,"Level","%.0f %%",100,0,100,1,0);
 

@@ -1,5 +1,7 @@
 @init
 <?
+pastry_slots=12;
+midi_source=pastry_slots+2;
 // Replay the same declarations for each lookup. No table survives into audio memory.
 function node(id,name,role,cells,addable) (
   kind=id;
@@ -72,8 +74,20 @@ function pastry_offset(v,d,lo,hi,tick,curve) local(value) (
 function pastry_effective(k,cell,v,d) (<? emit_nodes(15); ?> v;);
 
 // Stable IDs and parameter cells own the link even when a dial is hidden.
-function pastry_header() (158+12*(pastry_max_inputs()-2););
-function pastry_links(base,id) (base+pastry_header()+12*68+(id-1)*16;);
+// These pure offsets also work when @serialize runs before @init.
+function pastry_capacity() (<? printf("%d",pastry_slots); ?>;);
+function pastry_bowl() (pastry_capacity()+1;);
+function pastry_midi() (pastry_capacity()+2;);
+function pastry_plate() (pastry_capacity()+3;);
+function pastry_stride() (pastry_plate()+1;);
+function pastry_records() (2+pastry_capacity(););
+function pastry_record_width() (12;);
+function pastry_fixed() (pastry_records()+pastry_capacity()*pastry_record_width(););
+function pastry_header() (pastry_fixed()+pastry_capacity()*(pastry_max_inputs()-2););
+function pastry_pattern_width() (68;);
+function pastry_link_width() (2*(pastry_record_width()-4););
+function pastry_link_cells() (pastry_capacity()*pastry_link_width(););
+function pastry_links(base,id) (base+pastry_header()+pastry_capacity()*pastry_pattern_width()+(id-1)*pastry_link_width(););
 function pastry_link(base,id,cell) (pastry_links(base,id)+2*(cell-4););
 function pastry_apply(base,id,row) local(v,j,m) (
   v=pastry_links(base,id); j=4;
