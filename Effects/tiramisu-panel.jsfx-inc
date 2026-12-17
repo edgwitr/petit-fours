@@ -66,12 +66,9 @@ function tir_map_panel() local(i,x,k,v,next,first,black) (
     playing=1; preview=k+128*probe[1];
   );
   playing && !ui_down ? (playing=0; preview=-1;);
-  ui_button(256,420,112,26,"Split key",0) ? tir_insert(1,probe[0]);
-  ui_button(374,420,130,26,"Split velocity",0) ? tir_insert(3,probe[1]);
-  ui_button(510,420,104,26,"+ Layer",0) ? tir_insert(0,0);
-  ui_button(620,420,148,26,"Remove zone",0) && tir_remove(model,selected) ? (
-    tir_select(min(selected,model[1])); ui_changed();
-  );
+  ui_dim(); ui_text(256,433,"Play higher on a key for a harder hit",3,0);
+  ui_button(546,420,120,26,"Stop preview",0) ? (preview=-1; playing=0;);
+  ui_button(672,420,96,26,"Panic",0) ? panic=1;
 );
 function tir_field(a,x,y,name,lo,hi,def,range) local(old,hot,prior) (
   old=a[0]; prior=ui_dirty;
@@ -85,34 +82,54 @@ function tir_field(a,x,y,name,lo,hi,def,range) local(old,hot,prior) (
   hot || ui_cell==a ? ui_pair(1,1,1,0.12,0.07,0.1) : ui_ink();
   ui_text(x+8,y+16,name,3,0); sprintf(#tr,"%d",a[0]); ui_text(x+92,y+16,#tr,1,1);
 );
-function tir_zone_panel() local(z,t,m,i,y,x,stop,refs) (
+// Split points belong to the editor. Audition and MIDI cannot move them.
+// The shared drag helper normally reports a project edit on release.
+function tir_cut(a,y,label,def,lo,hi) local(dirty) (
+  dirty=ui_dirty;
+  tir_field(a,810,y,label,lo,hi,def,0);
+  ui_dirty=dirty;
+);
+function tir_zone_panel() local(z,t,m,i,y,x,stop) (
   ui_panel(794,52,272,530);
-  z=tir_row(model,selected); m=tir_mix(model,selected); t=tir_tape(z[0]);
-  sprintf(#tr,"ZONE  %02d     /     %s %d     ·     %d refs",selected,z[0]==1?"Cup":"Tape",z[0],tir_refs(model,z[0]));
-  ui_caption(810,76,#tr);
-  stop=z[7] ? z[7] : t[0];
-  i=0; loop(240,
-    x=floor(i*t[0]/240); y=abs(t[x+2])*38;
-    x>=z[6] && x<stop ? ui_color() : ui_dim();
-    ui_box(810+i,135-y,1,2*y+1); i+=1;
-  );
-  sprintf(#tr,"%d Hz    ·    %.2f s    /    Drop WAV here",t[1],t[0]/t[1]); ui_dim(); ui_text(930,188,#tr,3,1);
-  tir_field(z+1,810,212,"Key low",0,z[2],0,1);
-  tir_field(z+2,934,212,"Key high",z[1],127,127,1);
-  tir_field(z+3,810,250,"Vel low",1,z[4],1,1);
-  tir_field(z+4,934,250,"Vel high",z[3],127,127,1);
-  tir_field(z+5,810,288,"Root",0,127,60,0);
-  ui_button(934,288,116,32,"Next source",0) ? (
+  sprintf(#tr,"ZONE  %02d",selected); ui_caption(810,76,#tr);
+  ui_button(888,62,78,28,"+ Layer",0) ? tir_insert(0,0);
+  model[1]>1 ? (
+    ui_button(972,62,78,28,"Remove",0) && tir_remove(model,selected) ? (
+      tir_select(min(selected,model[1])); ui_changed();
+    );
+  ) : (ui_dim(); ui_text(1011,76,"Remove",3,1););
+  z=tir_row(model,selected);
+  tir_field(z+1,810,102,"Key low",0,z[2],0,1);
+  tir_field(z+2,934,102,"Key high",z[1],127,127,1);
+  tir_field(z+3,810,140,"Vel low",1,z[4],1,1);
+  tir_field(z+4,934,140,"Vel high",z[3],127,127,1);
+  ui_caption(810,192,"SPLIT POINT");
+  ui_button(934,180,116,24,"Use last hit",0) ? (cuts[0]=probe[0]; cuts[1]=probe[1];);
+  tir_cut(cuts,210,"Key",60,0,127);
+  tir_cut(cuts+1,248,"Velocity",90,1,127);
+  ui_button(934,210,116,32,"Split key",0) ? tir_insert(1,cuts[0]);
+  ui_button(934,248,116,32,"Split velocity",0) ? tir_insert(3,cuts[1]);
+  z=tir_row(model,selected); m=tir_mix(model,selected);
+  tir_field(z+5,810,292,"Root",0,127,60,0);
+  ui_button(934,292,116,32,"Next source",0) ? (
     i=z[0]%8+1; while(i!=1 && !tir_refs(model,i))(i=i%8+1;);
-    i!=z[0] ? (z[0]=i; z[6]=z[7]=0; t=tir_tape(i); stop=t[0]; ui_changed(););
+    i!=z[0] ? (z[0]=i; z[6]=z[7]=0; ui_changed(););
   );
-  ui_knob(-m,844,383,"Gain","%.1f dB",-48,6,0.1,0,0);
-  ui_knob(-(m+1),930,383,"Pan","%.0f",-100,100,1,0,0);
-  ui_knob(-(m+2),1016,383,"Tune","%.0f ct",-100,100,1,0,0);
-  ui_knob(-(z+6),870,506,"Start","%.0f",0,max(1,stop-2),1,0,0);
+  t=tir_tape(z[0]); stop=z[7] ? z[7] : t[0];
+  ui_knob(-m,844,382,"Gain","%.1f dB",-48,6,0.1,0,0);
+  ui_knob(-(m+1),930,382,"Pan","%.0f",-100,100,1,0,0);
+  ui_knob(-(m+2),1016,382,"Tune","%.0f ct",-100,100,1,0,0);
+  sprintf(#tr,"%s %d   /   %d refs    ·    %d Hz    ·    %.2f s",z[0]==1?"Cup":"Tape",z[0],tir_refs(model,z[0]),t[1],t[0]/t[1]);
+  ui_dim(); ui_text(930,440,#tr,3,1);
+  i=0; loop(240,
+    x=floor(i*t[0]/240); y=abs(t[x+2])*14;
+    x>=z[6] && x<stop ? ui_color() : ui_dim();
+    ui_box(810+i,461-y,1,2*y+1); i+=1;
+  );
+  ui_knob(-(z+6),870,520,"Start","%.0f",0,max(1,stop-2),1,0,0);
   z[6]=min(z[6],stop-2);
   z[7]=stop;
-  ui_knob(-(z+7),990,506,"End","%.0f",min(t[0]-1,z[6]+2),t[0],1,t[0],0);
+  ui_knob(-(z+7),990,520,"End","%.0f",min(t[0]-1,z[6]+2),t[0],1,t[0],0);
   z[7]=max(z[6]+2,z[7]); z[7]==t[0] ? z[7]=0;
 );
 function tir_panel() local(choice) (
@@ -123,8 +140,6 @@ function tir_panel() local(choice) (
       choice=gfx_showmenu("Init|After Dinner|Duet");
       choice ? (tir_factory(model,choice); tir_select(1); ui_changed(););
     );
-    ui_button(702,12,108,28,"Stop preview",0) ? (preview=-1; playing=0;);
-    ui_button(816,12,100,28,"Panic",0) ? panic=1;
     tir_list(); tir_map_panel(); tir_zone_panel();
     ui_panel(240,466,544,116);
     <? knob(2,330,519,"Attack","%.0f ms",1); ?>;
@@ -137,7 +152,7 @@ function tir_panel() local(choice) (
       ui_warning(); ui_text(390,26,notice==1?"Overlap limit: 4 layers":notice==2?"No free source":
         notice==3?"Too long: 576000 frames max":notice==4?"Cannot read audio":notice==5?"32 zones max":
         "Choose a split point inside this zone",1,0);
-    ) : (ui_dim(); ui_text(390,26,"Click map to select   /   Play keys below",1,0););
+    ) : (ui_dim(); ui_text(390,26,"Select a zone   /   Edit on the right",1,0););
     ui_dirty ? revision+=1;
   );
 );

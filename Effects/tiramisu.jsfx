@@ -34,6 +34,7 @@ plan=pf_reserve(tir_size());
 readers=pf_reserve(9*4*tir_reader_size());
 lit=pf_reserve(32);
 probe=pf_reserve(2);
+cuts=pf_reserve(2); cuts[0]=60; cuts[1]=90;
 probe[0]=60; probe[1]=90;
 tir_cup(tir_tape(1));
 model[0]!=1 ? tir_factory(model,2);

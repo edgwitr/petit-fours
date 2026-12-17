@@ -49,16 +49,20 @@ qa_cap=qa_x=qa_y=0;
     test(112[6]==2 && 112[1]==67,"chord");
     tir_event(144,70,100); test(0[1]==70 && 0[6]==2,"steal");
     tir_factory(model,1); revision+=1; panic=1; tir_block();
-    probe[0]=60; probe[1]=90;
+    probe[0]=72; probe[1]=111;
   );
 );
 frame+=1;
-frame==1 ? (qa_cap=1; qa_x=300; qa_y=430;);
-frame==3 ? (qa_cap=1; qa_x=410; qa_y=430;);
-frame==5 ? (qa_cap=1; qa_x=550; qa_y=430;);
+frame==1 ? (qa_cap=1; qa_x=980; qa_y=225;);
+frame==3 ? (qa_cap=1; qa_x=980; qa_y=264;);
+frame==5 ? (qa_cap=1; qa_x=923; qa_y=74;);
 frame==7 ? (qa_cap=1; qa_x=498; qa_y=361;);
-frame==9 ? (qa_cap=1; qa_x=700; qa_y=430;);
+frame==9 ? (qa_cap=1; qa_x=1008; qa_y=74;);
 frame==11 ? (qa_cap=1; qa_x=1030; qa_y=600;);
+frame==13 ? (qa_cap=1; qa_x=300; qa_y=430;);
+frame==15 ? (qa_cap=1; qa_x=985; qa_y=192;);
+frame==17 ? (qa_cap=1; qa_x=868; qa_y=225;);
+frame==18 ? (qa_cap=1; qa_x=868; qa_y=215;);
 qa_x*=min(gfx_w/1080,gfx_h/620); qa_y*=min(gfx_w/1080,gfx_h/620);
 '''+gui+'''
 tir_block();
@@ -80,6 +84,12 @@ frame==10 ? (
   revision+=1; sliderchange(-1);
 );
 frame==12 ? test(slider4==1,"light");
+frame==14 ? (
+  test(!notice && cuts[1]==90,"fixed");
+  saved_rev=revision;
+);
+frame==16 ? test(cuts[1]==probe[1] && cuts[0]==60 && revision==saved_rev,"capture");
+frame==19 ? test(cuts[0]==70 && revision==saved_rev,"drag");
 gfx_set(0,0,0); gfx_rect(0,0,gfx_w,48);
 gfx_set(1,1,1); gfx_x=10; gfx_y=10; gfx_setfont(2);
 gfx_printf("Tiramisu QA %d/%d   Fail%s",passed,total,#errors);
