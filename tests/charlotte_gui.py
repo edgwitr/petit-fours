@@ -99,7 +99,12 @@ click(90,630,'mods[0]==3',menu=3)
 click(473,408,'mods[5]==0.5')
 
 click(852,606,'!rates[5]',menu=1)
-click(810,630,'mods[340]==5 && mods[346]==35',menu=5)
+click(810,630,'mods[340]==5 && mods[346]==35 && charlotte_input_row()<0',menu=5)
+click(500,575,'lane[gen_sel]==5 && gen_sel==3')
+click(85,104,'gen_sel==0')
+click(500,575,'gen_sel==3 && pf_stack_count(lane)==4')
+click(164,575,'ui_page==1')
+click(825,151,'ui_page==3 && ui_selected==21')
 click(810,658,'mods[344]==3',menu=3)
 click(63,764,'mods[345]==12',dy=-12)
 click(166,764,'mods[341]==20',menu=21)
@@ -157,6 +162,23 @@ click(287,103,'!grid[82] && !grid[84] && !grid[86] && grid[83] && grid[85] && gr
 click(287,103,'!grid[88] && grid[83] && lane[0]==2')
 click(287,103,'!grid[83] && !grid[85] && !grid[87]')
 click(238,72,'lane[0]==3 && !named_collect(8)',menu=2)
+click(450,25,menu=1)
+# A new oscillator never changes groups or restores a removed Rack input.
+click(130,181,'lane[0]==1')
+click(144,72,'lane[1]==2 && groups[2]==1',menu=1)
+click(357,575,'ui_page==3')
+click(90,630,'mods[0]==5 && pf_stack_count(lane)==2',menu=5)
+click(500,575,'gen_sel==2 && groups[5]==1 && pf_groups_valid(groups,lane)')
+click(287,170,'charlotte_input_row()<0')
+click(234,630,'mods[68]==5 && charlotte_input_row()<0',menu=5)
+click(85,104,'gen_sel==0')
+click(500,575,'lane[1]==5 && lane[2]==2 && !groups[5] && pf_groups_valid(groups,lane)')
+click(132,606,'lane[1]==5',menu=1)
+click(276,606,'lane[1]==5 && !rates[1]',menu=1)
+click(450,25,menu=1)
+click(357,575,'ui_page==3')
+click(90,630,'!lane[0] && mods[0]==5',menu=5)
+click(80,220,'lane[0]==5 && !lane[1]')
 click(450,25,menu=1)
 # Named Sift and a second Sift share gestures but keep independent routes.
 click(130,181,'lane[0]==1 && !lane[1] && slider1==3')
@@ -583,6 +605,18 @@ qa_frame==7 ? (
   1152600[0]=0.9375; 1152600[40]=0.25; 1152000[80]=4;
   pf_audio_mix(qa_count,1152440,1152000,1152600,1152500,0,7,0.125,1,1152900);
   abs(1152600[40]-0.0625)<0.00001 ? qa_pass+=1 : strcat(#qa_fail," Sync");
+  qa_wave=1; qa_error=0;
+  loop(4,
+    memset(1152000,0,1000);
+    1152000[0]=5; 1152000[4]=qa_wave; 1152000[6]=35;
+    loop(512,
+      qa_ref=pf_stack(1152950,qa_wave,1/97,1,1)*0.35;
+      pf_audio_mix(1,1152440,1152000,1152600,1152500,0,qa_wave,1/97,1,1152900);
+      qa_error=max(qa_error,max(abs(qa_ref-1152900[0]),abs(qa_ref-1152900[1])));
+    );
+    qa_wave+=1;
+  );
+  qa_error<0.000000001 ? qa_pass+=1 : strcat(#qa_fail," oscillator parity");
 );
 """)
 # Exercise actual stereo signal flow and stable identities outside live memory.
@@ -755,7 +789,7 @@ src += '\n'+'\n'.join(end)+'''
 ui_ink();
 sprintf(#qa_msg,"QA %d/%d   Fail%s   Mouse %d,%d  presses %d at %d,%d",qa_pass,TOTAL,#qa_fail,mouse_x,mouse_y,qa_seen,qa_lastx,qa_lasty);
 ui_text(435,813,#qa_msg,3,1);
-'''.replace('TOTAL',str(len(end)+50))
+'''.replace('TOTAL',str(len(end)+51))
 with fixture.open('x') as f:
     f.write(src)
 project = (root/'Examples'/('CharlotteGlaze.RPP' if glaze else 'CharlotteRack.RPP')).read_text().replace('MAINSEND 1','MAINSEND 0')

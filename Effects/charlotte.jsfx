@@ -169,6 +169,25 @@ ext_tail_size = -1;
 // Generator phases and filter history live in lane_states.
 // 11..14: key down, pitch, mod stage, mod level. 20: per-note random.
 <? include("charlotte-matrix-panel.jsfx-inc"); ?>
+// The first pair, noise and filter reuse the named matrix destinations.
+// Additional rows keep their parameters with the module, independent of order.
+function charlotte_insert(kind,g) local(id,q,k,n) (
+  n=pf_stack_count(lane);
+  id=pf_stack_add(lane,kind);
+  id ? (
+    q=pf_stack_row(lane,id);
+    id<=2 ? (
+      k=id==1 ? 1 : 7;
+      loop(6,ui_patch_value(k,q[1]); k+=1; q+=1;);
+    ) : id==3 ? ui_patch_value(27,q[1]) : id==4 ? (
+      ui_patch_value(13,q[1]); ui_patch_value(14,q[2]); ui_patch_value(15,q[3]);
+    );
+    gen_sel=pf_group_move(groups,lane,n,g); ui_changed();
+  );
+);
+function charlotte_add(kind) (
+  charlotte_insert(kind,lane[0] ? groups[lane[gen_sel]] : 0);
+);
 <? include("charlotte-rack-panel.jsfx-inc"); ?>
 <? include("charlotte-mod-panel.jsfx-inc"); ?>
 <? include("charlotte-named-panel.jsfx-inc"); ?>

@@ -551,19 +551,30 @@ MACROS の 5 Depth を上げると、今度は拍に合わせてフィルター�
 深さを制御できるのは SOURCES の 80 接続と RACK の 60 接続。変調元 × 深さ × 制御元を各ボイスで加算する。
 LFO など負の値も出す制御元は、負の区間で変調方向が反転する。
 
-### RACK だけで発音する
+### 発振器を選ぶ
+
+どちらも打鍵ごとに発振する。まず単音で Sine、同じ音程、Level 35%、Pan 中央、変調なしにすると、Unison 1 の Oscillator と Direct の Rack oscillator は同じ波形になる。
+
+| 作りたい音 | 置く場所 | 使う枠と出力先 |
+| --- | --- | --- |
+| 音ごとにフィルターや余韻を変える。Unison と Spread で厚くする | GENERATORS → Oscillator | 1 台につき 1 行。各行のグループで鳴る |
+| 発振器同士を Phase・Ring・FM・Sync でつなぐ | RACK → + More... → Rack oscillator | 1 台につき変調器と共用の 1 枠（C〜H）。Mix の合計を全台共通の Rack input 1 行で受ける |
+
+### RACK の音を取り込む
 
 [Charlotte Orchard](Examples/CharlotteOrchard.RPP) は Rack input → Sift の 2 行で鳴る。
 Osc C の三角波は Step D で音程、Env F で音量、Draw E で左右の位置が変わる。
 表示上の Level が 0% でも Env F が最大 56% を加える。MACROS の 5 番目を上げると、
 1 オクターブ下の Osc G の正弦波が太くなる。
 
-1. RACK の空き枠で **+ More... → Oscillator** を選ぶ。追加時は正弦波、音量 35%。
+1. RACK の空き枠で **+ More... → Rack oscillator** を選ぶ。初期値は正弦波、音量 35%。**Mix disconnected** の間はレーンへ音が届かない。出力したいグループの行を選び、**+ Rack input** を押す。空のレーンでは A に入る。
 2. 波形をクリックして Sine、Triangle、Saw、Square を切り替える。
 3. 下段の Tune（半音）、Level、Pan の値を上下にドラッグする。Shift で微調整、ダブルクリックか右クリックで初期値に戻る。
 4. 各 Source の Off をクリックして変調元を選び、Depth で方向と量を調整する。オシレーターは左右どちらの枠の変調も受け取れる。
 
-RACK 内の発振器は最大 6 個。レーンの Rack input で合流する。削除した場合は + Add → Rack input で戻せる。
+接続後は **Rack input** ボタンに行番号とグループが出る。押すとその行に移り、**Osc C** などのボタンから各発振器に戻れる。**Mod only** の音は後ろの発振器の変調にだけ使う。全台が Mod only ならこの行は無音になる。
+
+Rack input を削除しても発振器同士の接続は残り、新しい発振器を足しても行は復活しない。再接続は **+ Rack input** または **+ Add → Rack input**。逆に最後の発振器を消しても行の位置は保たれる。
 
 ### 発振器同士の変調
 
@@ -589,7 +600,7 @@ Enable mix output で直接出力を戻せる。入力は各発振器に 1 つ�
 最大のステップでは完全に音が引っ込む。同時に Math H が F の動きを OSC B の音量に加える。
 この 2 経路は間接的な割り当てなので、ノブを選択すると上部に表示される。
 
-C〜H の空き枠で **+ More...** を押すとOscillator のほかに次の 4 種類を選べる。空きがないときは編集を保存してから Init で試せる。
+C〜H の空き枠で **+ More...** を押すと Rack oscillator のほかに次の 4 種類を選べる。空きがないときは編集を保存してから Init で試せる。
 
 | モジュール | 操作 |
 | --- | --- |

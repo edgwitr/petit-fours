@@ -1,6 +1,6 @@
 # Petit Fours 開発ロードマップ
 
-2026-12-18 更新。**次は Charlotte の RACK と GENERATORS の役割を整理する。** 続いて Cinnamon、Biscuit を優先する。長い IR も Ganache の実装計画に入れた。以下の長さや試作方法は検証用の目安で、配布仕様は実測と試奏で決める。
+2026-12-18 更新。**次は Charlotte の固定・追加・Global LFO の操作を揃える。** 続いて Cinnamon、Biscuit を優先する。長い IR も Ganache の実装計画に入れた。以下の長さや試作方法は検証用の目安で、配布仕様は実測と試奏で決める。
 
 [実装記録と設計の経緯](DEVELOPMENT-HISTORY.md) ｜ [REAPER 実機確認](GUI-CHECKS.md) ｜ [制作・試奏のルール](AGENTS.md)
 
@@ -28,7 +28,7 @@
 
 ## 1. Charlotte の音源と変調
 
-- [ ] **役割を決める。** 同じ音を GENERATORS の Oscillator と RACK の発振器＋Rack input で作る。音声の流れ、変調に使える出力、打鍵ごとの発音、グループ、消費枠を比較する。音声を出す入口は GENERATORS に集める案と、RACK 独自の用途を明示する案を試す。既存曲の Rack input を読み込める手段を残す。
+- [x] **発振器の役割と出力先を分けた。** [使い分け](README.md#発振器を選ぶ) を参照。GENERATORS は各行で Unison とグループを選び、RACK は声ごとに Phase・Ring・FM・Sync を組む。RACK の Mix は明示した Rack input 1 行で受ける。追加時の暗黙の挿入を廃止し、既存の保存形式を維持。[Pollen](Examples/CharlottePollen.RPP) で C から D・E への変調と出力先を往復できる。
 - [ ] **LFO の編集を揃える。** 固定 A/B、追加 C〜H、FX 共有 Global の周期・同期・位相・波形・極性・打鍵リセットの対応表を作る。共通項目は同じ操作にし、Voice・Free・Global の違いと FX に送れる範囲を表示する。[Sorbet](Examples/CharlotteSorbet.RPP) の和音で全体同期と再打鍵を比較する。
 - [ ] **専用枠と追加行の差を詰める。** 最初の Flour の Tone と Sift の Mix にも変調を付ける。White で Tone を隠しても接続を保持。既存 MATRIX と重複加算せず、既存スライダー番号と保存済みの深さを守る。移動、削除、再追加、Undo、オートメーションを [Duo の検査](tests/charlotte_automation.py) に加える。
 - [ ] **グループ送信を試す。** [Duo](Examples/CharlotteDuo.RPP) の短い打音だけを乾いたままにして、持続音だけに残響を掛ける。送信量、合算位置、二重出力、遅延補正、最大発音時の負荷を確認。任意位置の出力、Curve Out、グループ間経路はこの例で不足が判明してから設計する。

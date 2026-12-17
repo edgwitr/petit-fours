@@ -1,22 +1,3 @@
-// The first pair, noise and filter reuse the named matrix destinations.
-// Additional rows keep their parameters with the module, independent of order.
-function charlotte_insert(kind,g) local(id,q,k,n) (
-  n=pf_stack_count(lane);
-  id=pf_stack_add(lane,kind);
-  id ? (
-    q=pf_stack_row(lane,id);
-    id<=2 ? (
-      k=id==1 ? 1 : 7;
-      loop(6,ui_patch_value(k,q[1]); k+=1; q+=1;);
-    ) : id==3 ? ui_patch_value(27,q[1]) : id==4 ? (
-      ui_patch_value(13,q[1]); ui_patch_value(14,q[2]); ui_patch_value(15,q[3]);
-    );
-    gen_sel=pf_group_move(groups,lane,n,g); ui_changed();
-  );
-);
-function charlotte_add(kind) (
-  charlotte_insert(kind,lane[0] ? groups[lane[gen_sel]] : 0);
-);
 function charlotte_group_menu(pos) local(mask,i,m,g) (
   mask=pf_group_mask(groups,lane); i=0; strcpy(#group_menu,"");
   loop(16,
@@ -111,9 +92,40 @@ function charlotte_sift_view(id,q,base) local(j) (
   );
   0;
 );
-function charlotte_rack_view(id,q,base) (
-  ui_dim(); ui_text(600,157,"Adds the stereo sum of the RACK oscillators here.",1,1);
-  candy_button(522,192,156,"Open rack",0) ? (ui_page=3; ui_selected=16; ui_arm=0;);
+function charlotte_rack_view(id,q,base) local(i,r,x,n,mixed,empty) (
+  sprintf(#rack_group,"Per voice   /   Group %c",65+groups[id]);
+  ui_dim(); ui_text(756,72,#rack_group,1,1);
+  i=n=mixed=0; empty=-1;
+  loop(6,
+    r=mods+68*i; x=340+i*89;
+    !rates[i] && empty<0 ? empty=i;
+    r[0]==5 ? (
+      n+=1; mixed+=!r[13];
+      sprintf(#rack_slot,"Osc %c",67+i);
+      candy_button(x,139,80,#rack_slot,ui_page==3 && ui_selected==16+i) ? (
+        ui_page=3; ui_selected=16+i; ui_arm=ui_click=box_edit=0;
+      );
+      charlotte_audio_route(r);
+      ui_ink(); ui_text(x+40,184,#osc_note,3,1);
+      r[13] ? ui_dim() : ui_color();
+      ui_text(x+40,208,r[13] ? "Mod only" : "Mix",3,1);
+    );
+    i+=1;
+  );
+  n ? (
+    ui_dim(); ui_text(603,109,"Select an oscillator to edit its inputs in RACK.",1,1);
+    mixed ? ui_dim() : ui_warning();
+    ui_text(603,260,mixed ? "Mix sends stereo audio here. Mod only feeds later oscillators." :
+      "Silent. Switch at least one oscillator from Mod only to Mix.",1,1);
+  ) : (
+    ui_warning(); ui_text(603,148,"No rack oscillators.",1,1);
+    empty>=0 ? (
+      sprintf(#rack_slot,"Slot %c   /   + More...   /   Rack oscillator",67+empty);
+      candy_button(429,180,348,#rack_slot,0) ? (
+        ui_page=3; ui_selected=16+empty; ui_arm=ui_click=box_edit=0;
+      );
+    ) : (ui_dim(); ui_text(603,193,"Free a RACK slot to add one.",1,1););
+  );
   0;
 );
 function charlotte_coulis_view(id,q,base) local(j) (
@@ -188,6 +200,7 @@ local(n,i,j,id,q,k,y,m,act,first,base,links,b,found,rows,p,start,g,move,old) (
   !n ? (
     ui_dim(); ui_text(162,149,"Start with a sound source",1,1);
     candy_button(72,169,180,"+ Saw oscillator",0) ? charlotte_add(1);
+    charlotte_has_audio() && candy_button(72,204,180,"+ Rack input",0) ? charlotte_add(4);
   );
   j=0; act=move=0;
   loop(min(rows,n-start),
@@ -227,7 +240,7 @@ local(n,i,j,id,q,k,y,m,act,first,base,links,b,found,rows,p,start,g,move,old) (
     );
   ) : (
     ui_caption(338,76,"EMPTY LANE");
-    ui_dim(); ui_text(603,158,"Add an oscillator or noise to hear a note.",1,1);
+    ui_dim(); ui_text(603,158,"Add a sound source or bring in the RACK mix.",1,1);
     ui_text(603,185,"An envelope output will be added automatically.",1,1);
   );
   ui_panel(12,306,434,246);

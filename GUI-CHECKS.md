@@ -21,6 +21,11 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 - [ ] [FirstKeys](Examples/FirstKeys.RPP) で + Sugar and Salt を選び、再生。Undo 1 回で空に戻り、Redo で配線が戻る。
 - [ ] 同じ 2 経路を同一の打鍵強度で聴き比べる。Yeast の Gate を外した状態と Wafer に差し替えた状態で、保存・再読込と Undo 後の入力表示と音を確認する。
 
+## Charlotte ｜ Rack input と発振器
+
+- [x] 2026-12-18 REAPER 7.35。模擬入力と DSP 検査 466/466。グループ B への追加、A への再接続、発振器と行の独立した削除、空レーンでの追加、行と発振器の往復を確認。保存後に --check-links で照合。
+- [x] Unison 1 と Direct、Level 35%、Pan 中央で 4 波形を各 512 サンプル比較。左右とも最大絶対誤差は 1e-9 未満。[Pollen](Examples/CharlottePollen.RPP) の再生時に C の Mod only、D の Phase C、E の Ring C、Group A の 01 行とステレオ出力を確認。
+
 ## Charlotte ｜ 専用枠と追加行
 
 - [x] 4 トラック版 Prism を REAPER 7.35 で全 48 秒再生。6 個のマーカーと各トラックの出力を確認。初期設定でマスターのピークは左 −5.4 dB、右 −6.0 dB。

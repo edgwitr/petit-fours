@@ -36,6 +36,20 @@ function charlotte_input(q,i,field,x,y) local(k,hot,j,pick,n) (
   hot ? ui_orange() : ui_color();
   ui_text(x,y,#charlotte_label,3,1);
 );
+function charlotte_has_audio() local(i,found) (
+  i=found=0;
+  loop(6, mods[i*68]==5 ? found=1; i+=1;);
+  found;
+);
+function charlotte_input_row() local(i,n) (
+  i=0; n=pf_stack_count(lane);
+  while(i<n && lane[i]!=5) (i+=1;);
+  i<n ? i : -1;
+);
+function charlotte_audio_route(q) (
+  q[11] ? sprintf(#osc_note,q[12]==1 ? "Phase %c" : q[12]==2 ? "Ring %c" : q[12]==3 ? "FM %c" : "Sync %c",66+q[11])
+        : strcpy(#osc_note,"Direct");
+);
 function charlotte_audio_card(q,x) local(hot,pick,j,x0,y,last,slot,n) (
   hot=ui_hit(x-64,619,128,51);
   hot && ui_click ? (
@@ -79,8 +93,7 @@ function charlotte_audio_card(q,x) local(hot,pick,j,x0,y,last,slot,n) (
     pick ? ui_changed();
     ui_click=0;
   );
-  q[11] ? sprintf(#osc_note,q[12]==1 ? "Phase %c" : q[12]==2 ? "Ring %c" : q[12]==3 ? "FM %c" : "Sync %c",66+q[11])
-        : strcpy(#osc_note,"Direct");
+  charlotte_audio_route(q);
   strcat(#osc_note,q[13] ? " / Mod" : " / Mix");
   hot ? ui_orange() : ui_dim(); ui_text(x,681,#osc_note,3,1);
 );
@@ -91,9 +104,19 @@ function charlotte_audio_value(cell,x,lo,hi,def,unit) local(hot) (
   sprintf(#osc_val,"%.0f %s",cell[0],unit);
   ui_text(x,764,#osc_val,1,1);
 );
-function charlotte_audio_editor(i) local(q,j,x) (
+function charlotte_audio_editor(i) local(q,j,x,row,g) (
   q=mods+i*68;
-  ui_dim(); ui_text(647,575,"Oscillator   /   Click waveform, drag values up or down",1,1);
+  row=charlotte_input_row();
+  row>=0 ? (
+    sprintf(#rack_dest,"Rack input   /   %02d   /   Group %c",row+1,65+groups[5]);
+    candy_button(413,562,251,#rack_dest,0) ? (gen_sel=row; ui_click=0;);
+  ) : pf_stack_count(lane)<16 ? (
+    g=lane[0] ? groups[lane[gen_sel]] : 0;
+    sprintf(#rack_dest,"+ Rack input   /   Group %c",65+g);
+    candy_button(413,562,251,#rack_dest,0) ? (charlotte_add(4); ui_click=0;);
+  ) : (ui_warning(); ui_text(539,575,"Free a row for Rack input",1,1););
+  sprintf(#rack_mode,"Osc %c   /   %s",67+i,q[13] ? "Mod only" : row<0 ? "Mix disconnected" : "Mix");
+  row<0 && !q[13] ? ui_warning() : ui_dim(); ui_text(772,575,#rack_mode,3,1);
   j=0;
   loop(3,
     x=23+288*j;
@@ -127,11 +150,10 @@ function charlotte_extra(i,x) local(q,pick,j,hot) (
   ui_text(x,630,"+ More...",1,1);
   hot && ui_click ? (
     gfx_x=(x-60)*ui_s; gfx_y=630*ui_s;
-    pick=gfx_showmenu("Random / Sample and Hold|Step Sequencer|Draw LFO|Math|Oscillator");
+    pick=gfx_showmenu("Random / Sample and Hold|Step Sequencer|Draw LFO|Math|Rack oscillator  -  Phase, Ring, FM, Sync");
     pick ? (
       memset(q,0,68); q[0]=pick;
       pick==5 ? (
-        pf_stack_insert(lane,5,4);
         q[4]=1; q[6]=35; q[8]=12; q[9]=q[10]=50;);
       pick==4 ? (q[1]=1; q[2]=9;);
       pick==2 || pick==3 ? (
