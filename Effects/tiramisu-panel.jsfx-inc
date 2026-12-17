@@ -16,7 +16,7 @@ function tir_source_row(id,y) local(n,z,missing,j) (
   !tir_tape(id)[0] ? (
     sprintf(#tr,"%02d    Free",id); ui_dim(); ui_text(594,y+14,#tr,3,0);
   ) : (
-    !missing && ui_button(580,y,38,28,"Play",0) ? preview=-1-id;
+    !missing && ui_button(580,y,38,28,"Play",0) ? preview=-2-id;
     missing ? (ui_warning(); ui_text(599,y+14,"Lost",3,1););
     tir_builtin(id) ? strcpy(#tr,tir_title(id)) : (
       tir_basename(#tr,900+id); !strlen(#tr) ? sprintf(#tr,"Tape %d",id);
@@ -107,7 +107,7 @@ function tir_map_panel() local(i,x,k,v,next,first,black) (
     probe[0]=k; probe[1]=127-floor((ui_y-358)*127/32);
     playing=1; preview=k+128*probe[1];
   );
-  playing && !ui_down ? (playing=0; preview=-1;);
+  playing && !ui_down ? (playing=0; preview=-2;);
   ui_dim(); ui_text(30,433,"Play higher on a key for a harder hit",3,0);
   ui_button(320,420,120,26,"Stop preview",0) ? (preview=-1; playing=0;);
   ui_button(446,420,96,26,"Panic",0) ? panic=1;
@@ -159,7 +159,7 @@ function tir_zone_panel() local(z,m,i,y,x) (
   ui_knob(-(m+2),1016,382,"Tune","%.0f ct",-100,100,1,0,0);
   x=tir_play(model,selected);
   ui_button(810,438,70,30,"Loop",x[0]) ? (
-    x[0]=!x[0]; ui_changed();
+    x[0]=!x[0]; x[0] ? tir_touch(model,selected)[0]=0; ui_changed();
   );
   x[0] ? (
     sprintf(#tr,"%d ms",x[1]);
@@ -175,9 +175,22 @@ function tir_zone_panel() local(z,m,i,y,x) (
     i=gfx_showmenu("Off (layer)|Group 1|Group 2|Group 3|Group 4|Group 5|Group 6|Group 7|Group 8");
     i && i-1!=x[2] ? (x[2]=i-1; ui_changed(););
   );
-  ui_caption(810,484,"MACRO   /   ON NOTE");
+  x=tir_touch(model,selected);
+  ui_button(810,472,116,26,x[0]==1?"One shot":x[0]==2?"Release":"Gate",x[0]) ? (
+    gfx_x=810*ui_s; gfx_y=498*ui_s;
+    i=gfx_showmenu("Gate|One shot|Release");
+    i && x[0]!=i-1 ? (x[0]=i-1; x[0] ? tir_play(model,selected)[0]=0; ui_changed(););
+  );
+  ui_button(934,472,116,26,show_links?"Show fades":"Show macros",0) ? show_links=!show_links;
+  !show_links ? (
+    ui_caption(810,516,"CROSSFADE   /   IN       OUT");
+    tir_field(x+1,810,528,"Key in",0,127,0,0);
+    tir_field(x+2,934,528,"Key out",0,127,0,0);
+    tir_field(x+3,810,564,"Vel in",0,127,0,0);
+    tir_field(x+4,934,564,"Vel out",0,127,0,0);
+  ) : (
   i=0; loop(3,
-    x=tir_meta(model,selected)+1+2*i; y=496+33*i;
+    x=tir_meta(model,selected)+1+2*i; y=500+33*i;
     sprintf(#tr,"%s    %s",i==0?"Gain":i==1?"Pan":"Tune",x[0]?sprintf(#src,"M%d",x[0]):"+");
     ui_button(810,y,116,30,#tr,x[0]) ? (
       gfx_x=810*ui_s; gfx_y=(y+30)*ui_s;
@@ -185,6 +198,7 @@ function tir_zone_panel() local(z,m,i,y,x) (
     );
     x[0] ? tir_field(x+1,934,y,i==0?"dB":i==1?"Pan":"Cents",i==0?-48:-100,i==0?48:100,0,0);
     i+=1;
+  );
   );
   i=0; loop(8,
     sprintf(#tr,"M%d",i+1);
@@ -197,7 +211,7 @@ function tir_panel() local(choice) (
     ui_click ? notice=0;
     ui_button(218,12,144,28,"Factory   /   Map",0) ? (
       gfx_x=218*ui_s; gfx_y=42*ui_s;
-      choice=gfx_showmenu("Init|After Dinner|Duet|Carousel");
+      choice=gfx_showmenu("Init|After Dinner|Duet|Carousel|Affogato");
       choice ? (tir_factory(model,choice); tir_select(1); ui_changed(););
     );
     tir_map_panel(); tir_list(); tir_zone_panel();

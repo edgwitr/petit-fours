@@ -323,6 +323,8 @@ pf_zone_set(rows+pf_zone_width(),1,60,127,1,127,60,128,0);
 - 打鍵時に `pf_zone_next(rows,2,0,note,velocity)` で一致する行番号を得る。0 は該当なし。重ねる場合は第 3 引数に直前の行番号を渡す。各行に対し `pf_zone_start(reader,bank,1,pf_pool_row(rows,pf_zone_width(),i),note)` で再生を開始する。
 - 再生中の各声・各レイヤーに独立した 8 セルを割り当てる。毎サンプル `voice.pf_zone_tick(reader,1)` で voice.left と voice.right を読み、音量とエンベロープは呼び出し側で適用する。reader[0] が 0 になったら終了。鍵域編集は次の打鍵に反映し、素材の世代が変わると古い声は止まる。
 
+`pf_zone_fade(value,lo,hi,rise,fall)` は鍵番号または強さに対する振幅係数を返す。範囲内でだけ呼ぶ。重なり幅を両側で揃えると、各段の中心で正弦と余弦の二乗和が 1 になる。鍵と強さを併用するときは係数を掛け合わせる。
+
 ### 素材の取り込み
 
 [media](media.jsfx-inc) はファイルを閉じるまでを担当する。`clip.pf_media_load(fd,dst,raw,limit,target,1)` は元のチャンネル数を clip.channels に保持する。pf_media_read はモノに変換する。作業領域は上限の 2 倍。target が 0 の場合は元のレートを返し、IR ではホストのレートを要求する。読み切れないときは長さ 0 を返す。録音用バッファへの反映はブロックの先頭で行う。ドロップ時は画面側で先にデコードし、リンクの復元は画面を開かずに最初のブロックで行う。

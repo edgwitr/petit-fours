@@ -4,6 +4,9 @@
 
 ## Tiramisu
 
+- [x] REAPER 7.35、48 kHz で模擬操作と DSP 65/65、v4 の再読込 9/9。Affogato の等電力、ペダル待機、離鍵音、One shot の完走、配布版の初期表示を確認。
+- [ ] Factory / Map から Affogato を選び、強弱、音域、短い離鍵音を耳で確認。Show macros と Show fades を切り替えて編集する。
+
 - [x] C で REAPER 7.35、48 kHz の模擬入力と DSP 56/56、混在保存の復元 8/8、共用素材と再生部 27/27。ST の上下波形を確認。
 - [ ] 実マウスで Carousel を選び、同じ鍵の連打と長押しで打音の交代と Velvet の持続を聴く。Loop の時間と RR 番号を変更し、短い区間の継ぎ目と左右の定位を確認。
 

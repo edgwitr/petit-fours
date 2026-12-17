@@ -54,7 +54,7 @@ probe=pf_reserve(2);
 cuts=pf_reserve(2); cuts[0]=60; cuts[1]=90;
 probe[0]=60; probe[1]=90;
 tir_bake();
-model[0]!=3 ? tir_factory(model,2);
+model[0]!=4 ? tir_factory(model,2);
 selected=max(1,min(model[1],selected));
 rebind=1; revision+=1;
 tail_decay=pf_env_release(5);

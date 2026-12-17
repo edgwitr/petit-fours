@@ -25,6 +25,13 @@ function pf_zone_set(z,id,lo,hi,soft,hard,root,first,stop) local(ok) (
   );
   ok;
 );
+// Half-cell offsets make matching fades complementary even for a one-key overlap.
+function pf_zone_fade(value,lo,hi,rise,fall) local(t) (
+  t=1;
+  rise>0 ? t=min(t,(value-lo+0.5)/min(hi-lo+1,rise));
+  fall>0 ? t=min(t,(hi-value+0.5)/min(hi-lo+1,fall));
+  t>=1 ? 1 : sin(max(0,t)*$pi*0.5);
+);
 // Call on note-on. Start at 0 and pass back the last hit to enumerate layers.
 function pf_zone_next(rows,count,after,note,velocity) local(i,z,hit) (
   hit=0; i=after==floor(after) ? after : -1;
