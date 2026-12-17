@@ -1,5 +1,6 @@
 desc:Petit Fours - Patisserie
 // Studio 3 J instrument | Modular synth
+options:maxmem=10485760
 tags: instrument modular synth
 <? include("recipe.jsfx-inc"); ?>
 <?
@@ -33,7 +34,12 @@ import voice.jsfx-inc
 import midi.jsfx-inc
 import patch.jsfx-inc
 import preset.jsfx-inc
+import media.jsfx-inc
+import sampler.jsfx-inc
+import cup.jsfx-inc
+import sample-bank.jsfx-inc
 import panel.jsfx-inc
+import sample-bank-panel.jsfx-inc
 import link-panel.jsfx-inc
 import wavetable-panel.jsfx-inc
 import pitch-panel.jsfx-inc
@@ -47,6 +53,7 @@ out_pin:Left
 out_pin:Right
 
 @init
+pf_clip_init();
 pf_midi_init(8,16,0);
 ext_tail_size=-1;
 model=pf_reserve(pastry_size());
@@ -90,7 +97,10 @@ midi_gate=pastry_midi(); midi_pitch=pastry_endpoint(midi_gate,2); midi_velocity=
 file_avail(0)>=0 ? (rebuild=1; selected=-1; targets_macro=targets_page=macro_arm=focus_id=focus_cell=adding=mix_page=page=paint=manual_run=running=0; solo ? solo[0]=0;);
 pastry_file(pf_midi_end());
 
+pf_clip_file();
+
 @block
+pf_clip_commit();
 pf_midi_block();
 pastry_transport(play_state&1);
 pastry_plan(play_state&1);
@@ -121,7 +131,7 @@ ui_panel(16,58,222,430); ui_panel(250,58,418,430); ui_panel(680,58,278,430);
 ui_choice(3,0,0,620,11,80,"MIDI"); ui_choice(3,1,0,700,11,80,"Auto");
 ui_button(454,11,142,30,"FACTORY",0) ? (
   gfx_x=454*ui_s; gfx_y=41*ui_s;
-  bank_pick=gfx_showmenu("Init|Praline Keys|Marble Swirl");
+  bank_pick=gfx_showmenu("Init|Praline Keys|Marble Swirl|Cup Keys");
   bank_pick ? pastry_factory(bank_pick);
   ui_click=0;
 );

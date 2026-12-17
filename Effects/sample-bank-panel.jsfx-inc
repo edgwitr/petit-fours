@@ -1,0 +1,20 @@
+// The selected slot is shared. Drop only on the labelled source strip.
+@init
+function ui_clip(ptr,x,y,w) local(i,t,id) (
+  i=0; loop(5,
+    i ? sprintf(#clip_label,"%c%s",64+i,pf_clip(i)[0] ? "" : "  -") : strcpy(#clip_label,"Cup");
+    ui_button(x+i*w/5,y,w/5-2,26,#clip_label,ptr[0]==i) && ptr[0]!=i ? (
+      ptr[0]=i; clip_error=0; ui_changed();
+    ); i+=1;
+  );
+  id=ptr[0]; t=pf_clip(id);
+  !id ? strcpy(#clip_info,"Ceramic Cup   /   Select A-D to import") :
+    clip_error ? strcpy(#clip_info,clip_error==2 ? "Too long  /  Max 192000 frames" : "Cannot read audio") :
+    t[0] ? sprintf(#clip_info,"%s  %.2f s   /   Drop to replace shared %c",t[2]==2?"ST":"M",t[0]/t[1],64+id) :
+    sprintf(#clip_info,"Drop WAV here   /   Shared %c",64+id);
+  ui_dim(); ui_text(x+w/2,y+43,#clip_info,3,1);
+  !clip_pending && gfx_getdropfile(0,#clip_path) ? (
+    id && ui_hit(x,y,w,60) ? pf_clip_stage(id,file_open(#clip_path));
+    gfx_getdropfile(-1);
+  );
+);

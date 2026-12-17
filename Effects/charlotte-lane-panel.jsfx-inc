@@ -82,6 +82,11 @@ function charlotte_cinnamon_view(id,q,base) local(a,b) (
     ui_table_view(table_base,q[5],a,345,251,500,44);
   table_zoom==id;
 );
+function charlotte_slice_view(id,q,base) (
+  ui_clip(q+5,342,249,504);
+  candy_button(702,58,152,q[4] ? "Loop" : "Once",q[4]) ? ui_dial_write(-q-4,!q[4],1);
+  0;
+);
 function charlotte_plain_view(id,q,base) (0;);
 function charlotte_lane()
 local(n,i,j,id,q,k,y,m,act,first,base,links,b,found,rows,p,start) (

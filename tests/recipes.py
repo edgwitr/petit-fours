@@ -97,11 +97,11 @@ for block in nodes:
             assert lo<=v<=hi and step>0 and (not curve or lo>0),line
     for default, items in re.findall(r'choice\(\d+,(\d+)\);((?:\s*item\("[^"]+"\);)*)',body):
         assert int(default)<items.count('item('), name
-assert len(kinds)==17
+assert len(kinds)==18
 assert used_engines==set(engines)|{'fixed'} and used_panels==set(panels)
 stack = (fx/'recipe-stack-rows.jsfx-inc').read_text()
 rows = re.findall(r'^generator\((\d+),"([^"]+)",(\d+),([01]),"([^"]+)","(\w+)"\);',stack,re.M)
-assert [int(row[0]) for row in rows]==list(range(1,8))
+assert [int(row[0]) for row in rows]==list(range(1,9))
 assert len({row[1] for row in rows})==len(rows)
 lane = (fx/'charlotte-lane-panel.jsfx-inc').read_text()
 views = re.findall(r'^function charlotte_(\w+)_view\(id,q,base\)',lane,re.M)
@@ -130,7 +130,7 @@ for args in re.findall(r'^stack_field\(([^)]+)\);',stack,re.M):
     field = voices[key]
     value = field[2] if default==key+'[2]' else default
     assert float(field[3])<=float(value)<=float(field[4]),args
-assert len(slots)==19 and {(k,s) for k,s in slots if s==3}=={(6,3),(7,3)}
+assert len(slots)==22 and {(k,s) for k,s in slots if s==3}=={(6,3),(7,3)}
 for rule in ('stack_named','stack_hide'):
     seen = set()
     for k,j in re.findall('^'+rule+r'\((\d+),(\d+),',stack,re.M):

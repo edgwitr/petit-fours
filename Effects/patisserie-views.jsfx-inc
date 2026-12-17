@@ -2,6 +2,14 @@ function option(r,cell,value,x,y,w) local(ptr,label) (
   ptr=r+cell; label=pastry_choice(r[0],cell,value);
   ui_button(x,y,w-2,30,label,ptr[0]==value) && ptr[0]!=value ? (ptr[0]=value; ui_changed(););
 );
+function slice_view(id,r) (
+  ui_clip(r+8,274,153,374);
+  option(r,7,0,274,224,187); option(r,7,1,461,224,187);
+  ui_dim(); ui_text(460,282,"Pitch = note / 127    C4 = original speed",1,1);
+  pastry_knob(18,r,5,335,378);
+  pastry_knob(18,r,6,460,378);
+  pastry_knob(18,r,4,585,378);
+);
 function fold_view(id,r) local(x) (
   x=voice_active ? (coeff+10*id)[8] : shown[4]*0.01;
   ui_dim(); ui_line(302,193,616,267); ui_line(302,267,616,193);

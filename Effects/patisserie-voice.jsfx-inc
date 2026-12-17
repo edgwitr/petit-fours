@@ -26,6 +26,13 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,mixed,cv
         ) : signals[i]=pf_osc_tick(b,r[5]+1,dt);
         r[7]==3 && !r[1] ? signals[i]=0;
         audio[i]=c[3] ? signals[i]*c[4] : 0;
+      ) : <? handles(engine_sampler); ?> ? (
+        b[11]!=p[3] ? (b[0]=b[10]=0; b[11]=p[3];);
+        cv=r[1]==midi_gate ? gate && !auto_mode : signals[r[1]];
+        pf_rising(b+10,cv) ? pf_clip_start(b,r[8],r[7]);
+        dt=c[5]+signals[r[2]]*c[6]+(c[0] ? pf_cv_note(signals[c[0]])-60 : 0);
+        signals[i]=b[0] ? clip_out.pf_clip_tick(b,pf_semitones(max(-120,min(120,dt)))) : 0;
+        audio[i]=signals[i]*c[4];
       ) : <? handles(engine_scale); ?> ? (
         c[8]=pf_pearl_tick(b,r[7]+r[8]*signals[r[1]],r[6],c[0]);
         signals[i]=pf_note_cv(c[8]);

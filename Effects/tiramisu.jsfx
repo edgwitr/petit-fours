@@ -24,6 +24,7 @@ import midi.jsfx-inc
 import pool.jsfx-inc
 import media.jsfx-inc
 import sampler.jsfx-inc
+import cup.jsfx-inc
 import zones.jsfx-inc
 import links.jsfx-inc
 import panel.jsfx-inc

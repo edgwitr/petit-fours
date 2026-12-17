@@ -27,8 +27,12 @@ function pastry_factory(pick) local(i,a,b,c,d,r) (
     pastry_wire(model,pastry_bowl(),d,d);
     pastry_bind(d,4,1,80); pastry_bind(d,5,2,24);
     ui_patch_value(4,50); ui_patch_value(5,65);
+  ) : pick==4 ? (
+    a=pastry_add(18);
+    pastry_wire(model,a,3,midi_pitch); pastry_wire(model,pastry_bowl(),a,a);
+    pastry_bind(a,5,1,25);
   );
-  selected=pick==2 ? a : pick==3 ? d : pastry_bowl();
+  selected=pick==2 || pick==4 ? a : pick==3 ? d : pastry_bowl();
   rebuild=1; ui_changed();
 );
 // Read the patch directly, in visible object order. No reverse index to save.

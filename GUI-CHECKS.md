@@ -2,6 +2,13 @@
 
 手元のマウス、ディスプレイ、耳で確認したらチェックを入れる。デモを保存するときは別名で。
 
+## Slice ｜ Patisserie と Charlotte
+
+- [x] REAPER 7.35、48 kHz で初回 7/7 と 7/7、再読込 6/6 と 7/7。両製品の出力、再生速度、素材世代、WAV 埋め込みを確認。模擬入力を含む回帰検査は Patisserie 329/329、Charlotte 309/309、Tiramisu 65/65。
+- [ ] 実マウスで + Add → Slice、A を選んで WAV をドロップ。2 台目も A にして Tune を変え、差し替えと Undo、再読込後の音を確認。Charlotte は左右、Patisserie は Whisk → Trigger と Icing → Speed も試す。
+
+検証用の `python3 -B tests/slice_hosts.py` が出力する RPP を別タブで開く。先頭の QA 2 台を順に表示して保存し、開き直して両方を確認。閉じてから同じコマンドに `--clean` を付けて実行する。
+
 ## Tiramisu
 
 - [x] REAPER 7.35、48 kHz で模擬操作と DSP 65/65、v4 の再読込 9/9。Affogato の等電力、ペダル待機、離鍵音、One shot の完走、配布版の初期表示を確認。

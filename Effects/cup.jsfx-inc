@@ -1,0 +1,6 @@
+// Shared C4 ceramic strike. Phase in radians, time in seconds.
+@init
+function pf_cup(a,x) (
+  0.56*sin(a)*exp(-4*x)+0.24*sin(2.71*a)*exp(-13*x)
+    +0.15*sin(5.39*a)*exp(-32*x)+0.05*sin(9.87*a)*exp(-100*x);
+);

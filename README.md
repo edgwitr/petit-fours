@@ -33,7 +33,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全8
 
 新規挿入時は Bowl と Plate が直結している。中央の **+ Sugar / OSC** を押し、右の Bowl で **Connect**、下の **Test A3** で最初の音を鳴らそう。Tune が 0 st なら 220 Hz。MIDI では 8 音まで弾ける。
 
-- **Objects** の + Add で Sugar（発振器）、Yeast（ADSR）、Salt（VCA）、Flour（ノイズ）、Cinnamon（ウェーブテーブル）、Sift（フィルター）、Ratio（変調演算）、Wafer（ステップ）、Icing（描画 LFO）、Fold（クロスフェード）、Pearl（音階クオンタイザー）、Whisk（クロック）、Cutter（比較器）、Sprinkle（サンプル＆ホールド）を合計 12 個まで自由に組み合わせる。7 個目から下のボタンでページを切り替える。文字 A〜L は部品の ID。Up / Down で並べ替えても音と配線は変わらない。
+- **Objects** の + Add で Sugar（発振器）、Yeast（ADSR）、Salt（VCA）、Flour（ノイズ）、Cinnamon（ウェーブテーブル）、Sift（フィルター）、Ratio（変調演算）、Wafer（ステップ）、Icing（描画 LFO）、Fold（クロスフェード）、Pearl（音階クオンタイザー）、Whisk（クロック）、Cutter（比較器）、Sprinkle（サンプル＆ホールド）、Slice（サンプラー）を合計 12 個まで自由に組み合わせる。7 個目から下のボタンでページを切り替える。文字 A〜L は部品の ID。Up / Down で並べ替えても音と配線は変わらない。
 - **Parameters** は選択した部品の設定。ノブは Shift で微調整、ダブルクリックまたは右クリックで初期値に戻す。
 - **I/O** の入力名を押すと接続元を選べる。Off で切断する。送り手の **Route to...** からも複数の宛先に接続できる。チェック付きの項目を選び直すと切断、replace はその端子の接続元を置換する。循環する候補は表示されない。
 - **Bowl** で各部品の送信を切り替える。部品側の Connect / Disconnect も同じ操作。Plate の Audio には Bowl、Sugar、Flour、Cinnamon、Salt、Sift、Fold のいずれかを選べる。Remove で部品を削除すると、その部品に関わる接続だけが消える。
@@ -50,6 +50,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全8
 **FACTORY** を選ぶと現在の配線とマクロを置き換え、MIDI モードに戻る。Plate の音量とテーマは維持する。
 
 - **Init** は空のパネル。
+- **Cup Keys** は Slice を MIDI Gate と MIDI Pitch につないで Bowl へ送る。Test A3 で陶器音を試せる。Macro 1 を上げ切ると 1 オクターブ上がる。
 - **Praline Keys** は Yeast の出力を Salt と Sift で共有する鍵盤音。
 - **Marble Swirl** は Sugar と Cinnamon を Fold で混ぜる。Macro 1 で混合比、Macro 2 で Icing による揺れの深さを調整する。
 
@@ -90,6 +91,8 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全8
 [Patisserie.RPP](Examples/Patisserie.RPP) では Salt C が Cinnamon A の余韻を、Salt F が Flour D の短い打鍵音を Bowl に送る。Bowl で C と F を交互に外して聴き比べよう。2 ページ目の Sugar G は 5 Hz で A の Position を 5〜75% の間で動かす。隣の **Sift H** は Cinnamon A と Salt C の間にある。**Ratio I** で Yeast B と Wafer J を掛け合わせ、Sift H の Cutoff を動かす。打鍵直後はフィルターの刻みが深く、音量とともに変化が小さくなる。Ratio I の Amount B を 0% にすると、Cinnamon の波形は動いたままカットオフが 1250 Hz に戻る。
 
 - **Sugar と Cinnamon** は Note（鍵盤追従）、Free（Hz 指定）、Sync（1 周の拍数）を選べる。20 Hz 未満の Free / Sync は変調専用。Pitch で音程の変調幅を半音単位で指定する。Sugar の Contour は 2 つ目の音程入力で初期値は 0 st。
+- **Slice** は Trigger が正に変わるたびに先頭から再生する。初期値は MIDI Gate。Auto では Whisk などをつなぐ。Pitch 未接続なら原速、MIDI Pitch なら C4 を原速にして鍵盤追従。Speed には LFO などをつなぎ、Speed CV で変化幅を半音単位で指定する。Once は末尾で停止、Loop は全体を反復する。音量の形は Yeast と Salt で作れる。Patisserie の出力はモノ。
+- **Slice の素材** は Cup が内蔵音。A〜D の一つを選び、ボタン下の Drop 表示に WAV を落とす。各枠 192,000 フレームまで（48 kHz で 4 秒）。同じインスタンスの全 Slice で共有し、差し替え時はその枠の再生が止まる。各枠は部品を削除した後も RPP に一度ずつ保存される。
 - **Cinnamon** の Position は波形の位置。右の Position 入力で変調元を選び、Scan で深さと方向を調整する。デモでは Scan を 0% にすると波形が止まる。
 - **Flour** は Soft、White、Air の 3 色。Soft と Air は Tone で帯域を調整できる。White は全帯域を通す。
 - **Sift** の Audio に音声、Cutoff に変調元を選ぶ。Low pass / Band pass / High pass を切り替え、Depth で変調幅を ±4 オクターブまで指定できる。たとえば 600 Hz に Depth +2 で Yeast をつなぐと、最大 2400 Hz まで開く。曲線と右の周波数は発音中の 1 ボイスを表示する。
@@ -431,6 +434,8 @@ Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は S
 4. Sift の行を選び、下の MOD MATRIX の左上で Off を LFO B に変える。Assign を押し、Cutoff をクリックして Depth を 45% に上げる。
 
 **+ Add → Flour** でノイズを重ねる。最初の Flour は White、2 台目以降は Air で始まる。Soft は高域を、Air は低域を削る。Tone で境目を調整すると右の周波数特性も変わる。White は全帯域を通すため Tone を表示しない。
+
+**+ Add → Slice** で鍵盤に追従するステレオサンプラーを追加する。C4 が原速。Cup または共有枠 A〜D を選び、下の Drop 表示に WAV を落とす。枠の仕様は Patisserie と同じで、素材はインスタンスごとに独立する。Once / Loop と素材選択は次の打鍵から反映。Tune・Level・Pan はそれぞれ **+ Mod** で変調できる。
 
 **+ Add → Palmier** は上の行の音をボイスごとに折り返す。Drive で倍音を増やし、Round で角を丸め、Tone で高域を抑える。Mix で原音を混ぜる。和音全体をまとめて加工する場合は Assort FX に Palmier を置く。
 

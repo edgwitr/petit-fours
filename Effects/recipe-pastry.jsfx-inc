@@ -213,4 +213,27 @@ outlet(1,"Out",2);
 choice(5,1);
 item("Random");
 item("Hold");
+
+node(18,"Slice","Sampler",12,1);
+adapter(engine_sampler,"slice");
+prepare("c[0]=pastry_input(snapshot,i,3);");
+smooth(4,"s[4]*0.01",fade_from_zero);
+smooth(5,"s[5]",start_at_target);
+smooth(6,"s[6]",start_at_target);
+inlet(1,"Trigger",6,midi_source);
+inlet(2,"Speed",2,0);
+inlet(3,"Pitch",2,0);
+outlet(1,"Out",3);
+voice_dial(4,osc_level);
+voice_dial(5,osc_tune);
+dial(6,"Speed CV","%.1f st",12,-48,48,0.1,0);
+choice(7,0);
+item("Once");
+item("Loop");
+choice(8,0);
+item("Cup");
+item("A");
+item("B");
+item("C");
+item("D");
 ?>

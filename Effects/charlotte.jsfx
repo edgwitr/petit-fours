@@ -1,5 +1,6 @@
 desc:Petit Fours - Charlotte
 // Studio 36 ` instrument | Rack synth
+options:maxmem=10485760
 tags: instrument synth polyphonic stereo
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-stack.jsfx-inc"); ?>
@@ -77,7 +78,12 @@ import midi.jsfx-inc
 import matrix.jsfx-inc
 import stereo.jsfx-inc
 import preset.jsfx-inc
+import media.jsfx-inc
+import sampler.jsfx-inc
+import cup.jsfx-inc
+import sample-bank.jsfx-inc
 import panel.jsfx-inc
+import sample-bank-panel.jsfx-inc
 import link-panel.jsfx-inc
 import wavetable-panel.jsfx-inc
 import pattern-panel.jsfx-inc
@@ -92,7 +98,6 @@ import charlotte-bank.jsfx-inc
 import bands.jsfx-inc
 import space.jsfx-inc
 import fft.jsfx-inc
-import media.jsfx-inc
 import impulse.jsfx-inc
 import cleanup.jsfx-inc
 import fx-map.jsfx-inc
@@ -109,6 +114,7 @@ out_pin:Left
 out_pin:Right
 
 @init
+pf_clip_init();
 pf_ir_reset();
 pf_midi_init(<? printf("%d",polyphony); ?>,32,20);
 phase_a = phase_b = 0;
@@ -193,7 +199,10 @@ file_avail(0)<0 ? (
   );
 );
 
+pf_clip_file();
+
 @block
+pf_clip_commit();
 reset_state ? (
   pf_box_reset(patch,fx_state);
   reset_state=0;

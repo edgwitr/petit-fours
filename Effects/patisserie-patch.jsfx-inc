@@ -39,7 +39,7 @@ function pastry_input(base,id,p) (
   id==pastry_plate() ? base[1] : p<=2 ? (pastry_row(base,id))[p] : (pastry_extra(base,id))[p-3];
 );
 function pastry_tonal(k) (k==1 || k==8;);
-function pastry_generator(k) (pastry_tonal(k) || k==7;);
+function pastry_generator(k) (pastry_tonal(k) || k==7 || k==18;);
 function pastry_valid(base) local(i,r,k,id,listed,used,j,ok,p,v) (
   ok=base[0]==pastry_layout() && base[1]>=0 && base[1]<pastry_endpoints() && floor(base[1])==base[1];
   i=1; listed=used=0;

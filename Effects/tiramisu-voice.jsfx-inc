@@ -4,8 +4,7 @@ function tir_bake() local(i,x,a,cup,wood,bell,pad,env) (
   cup=tir_tape(1)+2; wood=tir_tape(9)+2; bell=tir_tape(10)+2; pad=tir_tape(11)+2;
   i=0; loop(tir_frames(),
     x=i/48000; a=x*261.625565*2*$pi;
-    cup[i]=0.56*sin(a)*exp(-4*x)+0.24*sin(2.71*a)*exp(-13*x)
-      +0.15*sin(5.39*a)*exp(-32*x)+0.05*sin(9.87*a)*exp(-100*x);
+    cup[i]=pf_cup(a,x);
     wood[i]=0.74*sin(a+0.46*sin(3*a)*exp(-95*x))*exp(-14*x)
       +0.20*sin(4.02*a)*exp(-46*x);
     bell[i]=(1-exp(-360*x))*(0.43*sin(a)+0.19*sin(2.003*a)+0.15*sin(4.17*a)
