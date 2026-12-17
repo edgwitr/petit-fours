@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全79種。Init を除く303種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全80種。Init を除く305種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
 
 導入は Effects ディレクトリの中身をまとめて REAPER の `Effects/petit-fours` に置く。REAPER 7.35 で動作確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -301,6 +301,13 @@ Tone、Blend、Width、Motion は全画面で操作でき、Motion は LFO B の
 旧 Bloom のパラメーター配置とは互換性がない。
 
 ## 録った音を弾く
+
+[AfterDinner.RPP](Examples/AfterDinner.RPP) は **Tiramisu** の6小節。冒頭はカップを模した合成音の弱打と強打。MIDI 60 以上では強さ 90 から短い打音が重なる。3小節目から Sprout と Biscuit が入る。
+
+- **Factory / Map** で全域の Init、初期状態の After Dinner、左右に広がる Duet を選ぶ。マップ全体が置き換わるので自作の楽器は先に保存する。
+- 左の行か中央の矩形を選ぶ。重なる場所はクリックで順送り。鍵盤の上側ほど強く試奏できる。最後の打鍵またはマップをクリックした位置が **Split key / Split velocity** の新しい範囲の下限。**+ Layer** は同じ範囲を −12 dB で重ねる。
+- 選択中の行に WAV をドロップするとその行だけ差し替わる。**Next source** は内蔵音と使用中の素材を巡回する。右の数値は上下ドラッグ。Start / End はフレーム単位。発音中の音は打鍵時の設定を使う。
+- 8打鍵と試奏1音、各4層、32ゾーン。内蔵1素材と追加7素材。1素材576,000フレームまで（48 kHz で12秒）。ステレオはモノに合成。使用中の素材は共有数にかかわらず一度だけ RPP に埋め込む。外部リンクは未対応。
 
 [Prism.RPP](Examples/Prism.RPP) は前半が Slice、後半が Granita。同じ短い弦の音を内蔵している。
 Slice は Position から一度だけ再生し、Granita は Position 付近を 2 粒ずつ重ねる。
@@ -627,6 +634,7 @@ Assort 左下の Factory presets と Charlotte 右上の FX + Mods presets か�
 | Peel | Double, Swell |
 | Slice | Low, Skip |
 | Granita | Cloud, Frost |
+| Tiramisu | After Dinner, Duet |
 | Sprinkle | Scatter, Sample |
 | Wafer | Ramp, Gate |
 | Icing | Ramp, Gate |

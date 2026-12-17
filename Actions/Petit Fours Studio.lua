@@ -86,6 +86,7 @@ register({"Sugar","Oscillator","sugar","y"},"source",4,{out={Out=5}})
 register({"Pearl","Quantizer","pearl","Y"},"source",5,{input={input=0,center=1,span=2},out={Out=6,Tune=7}})
 register({"Whisk","Clock","whisk","W"},"source",3,{input={cycle=0,width=1},out={Out=4}})
 register({"Cutter","Comparator","cutter","X"},"source",4,{input={signal=0,ref=1,threshold=2},out={Out=5}})
+register({"Tiramisu","Multisampler","tiramisu","Z"},"instrument",nil,{input={output=0}})
 -- END MODULES
 local names={}
 for i,item in ipairs(catalog) do

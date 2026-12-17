@@ -7,7 +7,7 @@
 | 役割 | モジュール |
 | --- | --- |
 | シンセ、ラック、ドラム | Sprout、Mint、Bloom、Charlotte、Assort、Biscuit、Patisserie |
-| 発振、録音素材 | Sugar、Flour、Cinnamon、Slice、Granita |
+| 発振、録音素材 | Sugar、Flour、Cinnamon、Slice、Granita、Tiramisu |
 | 分岐、合流 | Flake、Batter、Fold |
 | 変調、演算 | Glaze、Milk、Yeast、Sprinkle、Wafer、Icing、Ratio、Pearl、Whisk、Cutter、Syrup、Peel |
 | フィルター、EQ、補正 | Sift、Coulis、Strudel、Quince、Sherbet、Skim、Decaf、Clarify |
@@ -21,6 +21,7 @@
 
 ## 名前の由来
 
+- Tiramisu は鍵域と打鍵の強さに応じて、一つの素材から何層もの音を重ねる。
 - Granita は氷を削ってすくうように録音素材から音の粒を取り出す。ノイズを作る Flour、ライブ入力を粒にする Confetti と使い分ける。
 - Roulade はロール菓子の渦巻きをロータリースピーカーの回転に重ねた。
 - Opera は原音に二声を重ねるハーモナイザー。歌とケーキの層にちなんだ名前。

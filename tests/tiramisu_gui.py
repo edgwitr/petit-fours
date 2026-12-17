@@ -1,0 +1,92 @@
+"""Open printed project in a new REAPER tab. Save and reopen, then --clean."""
+from native_source import fx, host_sections
+from pathlib import Path
+import sys, tempfile, wave, struct
+
+fixture=fx/'tiramisu-check.jsfx'
+title='desc:Tiramisu QA'
+if '--clean' in sys.argv:
+    if fixture.exists() and fixture.read_text().startswith(title):
+        fixture.unlink()
+    sys.exit()
+folder=Path(tempfile.mkdtemp(prefix='Tir-'))
+with wave.open(str(folder/'coffee.wav'),'wb') as wav:
+    wav.setparams((2,2,32000,0,'NONE',''))
+    wav.writeframes(struct.pack('<hh',24576,-8192)*256)
+src=host_sections(fx/'tiramisu.jsfx').replace('desc:Petit Fours - Tiramisu',title)
+src=src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
+src=src.replace('mouse_', 'qa_')
+head,gui=src.split('@gfx 1080 620')
+src=head.split('@block')[0]+'''@block
+@sample
+spl0=spl1=0;
+@gfx 1080 620
+function test(ok,tag) (
+  total+=1;
+  ok ? passed+=1 : (strcat(#errors," "); strcat(#errors,tag););
+);
+qa_cap=qa_x=qa_y=0;
+!frame ? (
+  attack=pf_env_attack(3); release=pf_env_release(180); target=gain;
+  read_at=write_at=events; tir_block();
+  tir_tape(2)[0] ? (
+    test(model[1]==32 && tir_refs(model,2)==32,"restore");
+    test(tir_tape(2)[1]==32000 && tir_tape(2)[257]==0.25,"pcm");
+    tir_note(60,0,90,0); test(abs(readers[5]-32000/srate)<0.00001,"rate");
+    frame=100;
+  ) : (
+    test(model[1]==3 && tir_refs(model,1)==3,"factory");
+    tir_event(144,59,127); test(0[6]==1 && readers[9]==1,"low");
+    tir_event(144,60,89); test(16[6]==1 && tir_first(16)[9]==2,"soft");
+    tir_event(144,60,90); test(32[6]==2 && tir_first(32)[9]==2,"hard");
+    test(abs(tir_first(32)[5]-48000/srate)<0.00001,"pitch");
+    loop(500,tir_sample(); peak=max(peak,abs(spl0));); test(peak>0.01 && peak<1,"audio");
+    tir_event(176,64,127); tir_event(128,60,0);
+    test(!16[11] && 32[11] && 16[0]!=4,"repeat");
+    tir_event(176,64,0); test(16[0]==4 && 32[0]!=4,"pedal");
+    panic=1; tir_block(); j=0;
+    loop(8,tir_event(144,60+j,100); j+=1;);
+    test(112[6]==2 && 112[1]==67,"chord");
+    tir_event(144,70,100); test(0[1]==70 && 0[6]==2,"steal");
+    tir_factory(model,1); revision+=1; panic=1; tir_block();
+    probe[0]=60; probe[1]=90;
+  );
+);
+frame+=1;
+frame==1 ? (qa_cap=1; qa_x=300; qa_y=430;);
+frame==3 ? (qa_cap=1; qa_x=410; qa_y=430;);
+frame==5 ? (qa_cap=1; qa_x=550; qa_y=430;);
+frame==7 ? (qa_cap=1; qa_x=498; qa_y=361;);
+frame==9 ? (qa_cap=1; qa_x=700; qa_y=430;);
+frame==11 ? (qa_cap=1; qa_x=1030; qa_y=600;);
+qa_x*=min(gfx_w/1080,gfx_h/620); qa_y*=min(gfx_w/1080,gfx_h/620);
+'''+gui+'''
+tir_block();
+frame==2 ? test(selected==2 && tir_row(plan,1)[2]==59,"key");
+frame==4 ? test(selected==3 && tir_row(plan,3)[3]==90,"velocity");
+frame==6 ? test(selected==4 && tir_mix(plan,4)[0]==-12,"layer");
+frame==7 ? test(128[0]==1 && 128[6]==2 && 128[1]==60,"preview");
+frame==8 ? test(128[0]==4,"stop");
+frame==10 ? (
+  test(model[1]==3,"remove");
+  loop(3,tir_add(model,3,0,0););
+  test(!tir_add(model,3,0,0) && model[1]==6,"depth");
+  test(!tir_stage("FOLDER/coffee.wav",3),"load"); tir_block();
+  test(tir_refs(model,1)==5 && tir_refs(model,2)==1,"shared");
+  test(tir_stage("FOLDER/missing.wav",3)==4 && !pending,"missing");
+  tir_factory(model,1); tir_row(model,1)[0]=2;
+  j=1; loop(31,tir_add(model,j,1,j); j+=1;);
+  test(tir_valid_map(model) && model[1]==32 && !tir_add(model,32,1,32),"full");
+  revision+=1; sliderchange(-1);
+);
+frame==12 ? test(slider4==1,"light");
+gfx_set(0,0,0); gfx_rect(0,0,gfx_w,48);
+gfx_set(1,1,1); gfx_x=10; gfx_y=10; gfx_setfont(2);
+gfx_printf("Tiramisu QA %d/%d   Fail%s",passed,total,#errors);
+'''
+with fixture.open('x') as f:
+    f.write(src.replace('FOLDER',folder.as_posix()))
+project=folder/'PFTir.RPP'
+project.write_text('<REAPER_PROJECT 0.1 "7.35" 0\n  <TRACK\n    MAINSEND 0 0\n    <FXCHAIN\n      SHOW 1\n      LASTSEL 0\n'+
+    ''.join('      BYPASS 0 0 0\n      <JS "petit-fours/'+name+'.jsfx" ""\n        -\n      >\n      WAK 0 0\n' for name in ('tiramisu-check','tiramisu'))+'    >\n  >\n>\n')
+print(project)

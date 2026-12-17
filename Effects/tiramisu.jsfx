@@ -1,0 +1,64 @@
+desc:Petit Fours - Tiramisu
+// Studio 80 Z instrument output | Multisampler
+tags: instrument sampler polyphonic
+options:maxmem=8388608
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Output",-15,-60,0,0.1,"");
+control(2,"Attack",3,1,1000,1,":log");
+control(3,"Release",180,5,3000,1,":log");
+theme(4);
+?>
+import math.jsfx-inc
+import env.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import pool.jsfx-inc
+import media.jsfx-inc
+import zones.jsfx-inc
+import panel.jsfx-inc
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+@init
+<? include("tiramisu-map.jsfx-inc"); ?>
+<? include("tiramisu-voice.jsfx-inc"); ?>
+<? include("tiramisu-panel.jsfx-inc"); ?>
+pf_midi_init(8,16,0);
+model=pf_reserve(tir_size());
+storage=pf_reserve(8*(tir_limit()+2));
+scratch=pf_reserve(tir_limit()*2);
+bank=pf_reserve(8*pf_source_width());
+plan=pf_reserve(tir_size());
+readers=pf_reserve(9*4*tir_reader_size());
+lit=pf_reserve(32);
+probe=pf_reserve(2);
+probe[0]=60; probe[1]=90;
+tir_cup(tir_tape(1));
+model[0]!=1 ? tir_factory(model,2);
+selected=max(1,min(model[1],selected));
+rebind=1; revision+=1;
+tail_decay=pf_env_release(5);
+slew=pf_slew(0.008); gain=pf_gain(slider1);
+ext_tail_size=-1;
+
+@serialize
+tir_file();
+
+@block
+pf_midi_block();
+tir_block();
+attack=pf_env_attack(slider2);
+release=pf_env_release(slider3);
+target=pf_gain(slider1);
+
+@sample
+tir_sample();
+
+@gfx 1080 620
+ui_edit_begin();
+strcpy(#ui_hint,"Drag values vertically    Shift: fine    Double click: reset    /    Drop audio to replace selected zone");
+ui_begin(1080,620,"TIRAMISU","MULTISAMPLER",0.98,0.70,0.49,0.58,0.24,0.14,4);
+tir_panel();
+ui_edit_end();

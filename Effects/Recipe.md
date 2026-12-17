@@ -80,6 +80,7 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Noise �
 | [Syrup](syrup.jsfx) | Follower | — | — | — |
 | [Taffy](taffy.jsfx) | Stereo delay | 32 Stereo delay | — | — |
 | [Tatin](tatin.jsfx) | Reverse | 35 Reverse | — | — |
+| [Tiramisu](tiramisu.jsfx) | Multisampler | — | — | — |
 | [Toffee](toffee.jsfx) | Tape | 24 Tape | — | — |
 | [Turntable](turntable.jsfx) | Pan + tremolo | 5 Pan | — | — |
 | [Twist](twist.jsfx) | Phaser | 11 Phaser | — | — |

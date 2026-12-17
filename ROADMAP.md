@@ -4,7 +4,7 @@
 
 新しいモジュールは[単体版で動作を確認してから各ホストへ組み込む](Effects/README.md#モジュールは単体版から作る)。Patisserie の追加可能な 14 種はすべて単体でも使用できる。
 
-[Recipe](Effects/Recipe.md) を REAPER の EEL2 プリプロセッサに移行。全 79 種の[単体版](Effects/README.md#単体-jsfx-の生成)、共通ラック 50 種の登録と処理分岐、Patisserie の端子とパラメータ、Charlotte の行メニュー、状態領域、行別表示、変調先と発音処理を読み込み時に展開する。Studio は Lua で登録する。
+[Recipe](Effects/Recipe.md) を REAPER の EEL2 プリプロセッサに移行。全 80 種の[単体版](Effects/README.md#単体-jsfx-の生成)、共通ラック 50 種の登録と処理分岐、Patisserie の端子とパラメータ、Charlotte の行メニュー、状態領域、行別表示、変調先と発音処理を読み込み時に展開する。Studio は Lua で登録する。
 
 ## いまの到達点
 
@@ -29,10 +29,12 @@
 
 ### [Tiramisu ／ Multisampler の設計案](Design/Tiramisu.md)
 
-[操作見本](Design/Tiramisu.html) は音を出さずに打鍵の強さと発音する層の関係を確認できる。単体 JSFX は未実装。
+[操作見本](Design/Tiramisu.html) は音を出さずに打鍵の強さと発音する層の関係を確認できる。単体版の試奏は [AfterDinner.RPP](Examples/AfterDinner.RPP)。
 
 - Slice は 1 素材をすぐ弾ける軽量機として維持する。Granita は粒状合成を担当する。
-- 多機能機の仮称は Tiramisu。複数素材を鍵域とベロシティで選べるように、素材 ID と再生範囲を分離する。[zones](Effects/zones.jsfx-inc) で 1 素材を 2 鍵域で共有し、片方の編集が他方に影響しないことを確認済み。次は A 単体でのボイス割り当てと鍵域編集、B 素材と鍵域の保存・復元、C 奏法の拡張、D ホストでの再利用。
+- A 実装済み。単体 Tiramisu の内蔵音、鍵域・強弱分割、レイヤー、ペダル、8打鍵と試奏。共用の zones、voice、Yeast を使用。
+- B 進行中。モノ素材の埋め込みと復元まで確認。次は外部参照、欠損と再リンク、素材一覧、安定したゾーン ID、マクロ、Undo と別レートの検証。GUI は範囲の直接ドラッグ、拡大、Follow が残る。
+- C ステレオ、ループ、クロスフェード、交互発音などの奏法。D Charlotte に再生部を移植。
 - Charlotte への組み込み前に、ステレオ保持、メモリ上限、長い素材の読込負荷、相対パスと移動時の復旧方法を検討する。
 
 ## 次の開発順案

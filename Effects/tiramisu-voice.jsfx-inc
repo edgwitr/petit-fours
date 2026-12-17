@@ -1,0 +1,110 @@
+// One resonant cup at C4. Rebuild on load instead of storing factory PCM.
+function tir_cup(t) local(i,x,a) (
+  t[0]=57600; t[1]=48000; i=0;
+  loop(t[0],
+    x=i/48000; a=x*261.625565*2*$pi;
+    t[i+2]=0.56*sin(a)*exp(-4*x)+0.24*sin(2.71*a)*exp(-13*x)
+      +0.15*sin(5.39*a)*exp(-32*x)+0.05*sin(9.87*a)*exp(-100*x);
+    i+=1;
+  );
+);
+function tir_reader_size() (pf_reader_width()+4;);
+function tir_first(p) (readers+p/stride*4*tir_reader_size(););
+
+function tir_note(key,ch,vel,audition) local(i,p,v,z,m,pan) (
+  i=pf_zone_next(tir_rows(plan),plan[1],0,key,vel);
+  audition ? p=voices*stride : (
+    probe[0]=key; probe[1]=vel;
+    i ? (
+      pf_voice_start(key,ch,vel);
+      p=0; while(p[3]!=age && p<(voices-1)*stride)(p+=stride;);
+    );
+  );
+  i ? (
+    p[9]=p[7]; p[10]=p[8]; p[5]=p[6]=0; p[14]=vel;
+    audition ? (p[0]=1; p[1]=key; p[4]=sqrt(vel/127););
+    v=tir_first(p);
+    while(i && p[6]<4) (
+      z=tir_row(plan,i); m=tir_mix(plan,i);
+      pf_zone_start(v,bank,8,z,key) ? (
+        pan=m[1]*0.01;
+        v[6]=pf_gain(m[0])*pf_pan_gain(-pan);
+        v[7]=pf_gain(m[0])*pf_pan_gain(pan);
+        v[8]=pf_cents(m[2]); v[9]=i;
+        p[6]+=1; v+=tir_reader_size();
+      );
+      i=pf_zone_next(tir_rows(plan),plan[1],i,key,vel);
+    );
+  ) : audition ? p[0]=4;
+);
+function tir_event(status,key,vel) local(ch,kind,p,best) (
+  ch=status&15; kind=status&240;
+  kind==144 && vel ? tir_note(key,ch,vel,0) :
+  kind==128 || kind==144 ? (
+    best=-1; p=0;
+    loop(voices,
+      p[0] && p[11] && p[1]==key && p[2]==ch && (best<0 || p[3]<best[3]) ? best=p;
+      p+=stride;
+    );
+    best>=0 ? (best[11]=0; !pedals[ch] ? best[0]=4;);
+  ) : pf_midi_event(status,key,vel);
+);
+// Stage the entire drop before publishing. Shared tapes are never overwritten.
+function tir_stage(path,i) local(id,n) (
+  id=2; while(id<=8 && tir_refs(model,id))(id+=1;);
+  id>8 ? (id=tir_row(model,i)[0]; id==1 || tir_refs(model,id)>1 ? id=0;);
+  !id ? 2 : (
+    n=drop.pf_media_read(file_open(path),scratch,scratch,tir_limit(),0);
+    drop.truncated ? 3 : n<2 ? 4 : (
+      drop_n=n; drop_rate=drop.rate; drop_row=i; pending=id; 0;
+    );
+  );
+);
+function tir_block() local(i,t,z,p) (
+  rebind || panic ? (
+    memset(0,0,events); memset(lit,0,32); panic=preview=0;
+  );
+  rebind ? (
+    i=1; loop(8,pf_source_bind(bank,8,i,tir_tape(i)); i+=1;);
+    rebind=0;
+  );
+  pending ? (
+    t=tir_tape(pending); pf_source_bind(bank,8,pending,t);
+    t[0]=drop_n; t[1]=drop_rate; memcpy(t+2,scratch,drop_n);
+    z=tir_row(model,drop_row); z[0]=pending; z[6]=z[7]=0;
+    revision+=1; pending=0; sliderchange(-1);
+  );
+  applied!=revision ? (memcpy(plan,model,tir_size()); applied=revision;);
+  preview ? (
+    p=voices*stride;
+    preview>0 ? tir_note(preview&127,0,preview>>7,1) : p[0]=4;
+    preview=0;
+  );
+);
+function tir_sample() local(p,v,l,r,b,s,y,a,alive,fade) (
+  while(read_at<write_at && read_at[0]<=sample_at)(
+    tir_event(read_at[1],read_at[2],read_at[3]); read_at+=4;
+  ); sample_at+=1; clock_sample+=1;
+  gain+=slew*(target-gain); spl0=spl1=0;
+  p=0; loop(voices+1,
+    p[0] ? (
+      p[5]=pf_env_tick(p,p[5],attack,0,1,release);
+      a=p[4]*p[5]; l=r=alive=0;
+      b=p==voices*stride ? 1 : pf_semitones(pf_bend(p[2]));
+      v=tir_first(p);
+      loop(p[6],
+        v[0] ? (
+          s=b*v[8]; fade=min(1,(v[0]-v[4])/(0.003*srate*v[5]*s));
+          y=pf_zone_tick(v,s)*fade;
+          l+=y*v[6]; r+=y*v[7]; alive+=v[0]>0;
+          lit[v[9]-1]=clock_sample;
+        );
+        v+=tir_reader_size();
+      );
+      p[7]=l*a+p[9]; p[8]=r*a+p[10]; p[9]*=tail_decay; p[10]*=tail_decay;
+      spl0+=p[7]; spl1+=p[8];
+      !alive ? p[0]=0;
+    ); p+=stride;
+  );
+  spl0*=gain; spl1*=gain;
+);
