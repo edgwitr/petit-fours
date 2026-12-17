@@ -110,6 +110,41 @@ qa_frame==1 ? (
   check(abs(coeff[30]+0.5-slew)<0.000001 && coeff[31]==0.8,"snapshotSlew");
   check(coeff[41]==pf_lfo_tick(qa_phase,coeff[40]) && coeff[48]==qa_phase,"idleClock");
   slider4=0; pastry_empty(model); rebuild=1; pastry_plan(0);
+  // Legacy baseline: a bare Sugar has no Gate or Velocity cable.
+  pastry_add(1); qa_sugar=pastry_row(model,1); qa_sugar[4]=100;
+  check(pastry_try(pastry_bowl(),1,1,1),"bareRoute");
+  pastry_plan(0); pf_midi_event(144,69,32); render(1);
+  check(!qa_sugar[1] && !qa_sugar[7] && abs(states[0]*srate-440)<0.01,"bareNote");
+  render(ceil(srate*0.06));
+  qa_peak=render(ceil(srate*0.01));
+  check(direct_gate[1] && abs(signals[midi_velocity]-32/127)<0.00001 &&
+    abs(qa_peak/gain-sqrt(32/127))<0.01,"bareVelocity");
+  pf_midi_event(128,69,0); render(ceil(srate*0.03));
+  check(!0[0] && !render(128),"bareOff");
+
+  // Same oscillator, now shaped by Sugar -> Sift -> Salt -> Bowl.
+  pastry_add(9); pastry_add(2); pastry_add(3);
+  qa_env=pastry_row(model,3); qa_env[8]=500;
+  check(qa_env[1]==midi_gate && pastry_input(model,4,2)==midi_gate,"initialGates");
+  check(pastry_try(pastry_bowl(),1,0,1) && pastry_try(2,1,1,1) &&
+    pastry_try(4,1,2,1) && pastry_try(4,2,3,1) &&
+    pastry_try(pastry_bowl(),4,4,1),"envelopeRoute");
+  pastry_plan(0); pf_midi_event(144,69,127); render(ceil(srate*0.06));
+  pf_midi_event(128,69,0); render(ceil(srate*0.03));
+  check(!signals[midi_gate] && !direct_gate[4] && 0[0]==4 &&
+    signals[3]>0.5 && render(ceil(srate*0.01))>0.01,"bowlRelease");
+  pf_midi_event(176,120,0);
+  check(pastry_try(3,1,0,1),"unplugGate");
+  pastry_move(2,-1); pastry_plan(0);
+  pf_midi_event(144,69,127);
+  check(model[3]==3 && !qa_env[1] && !render(ceil(srate*0.03)) &&
+    signals[midi_gate] && !signals[3],"unplugStaysSilent");
+  pf_midi_event(176,120,0);
+  slider3=1; pastry_transport(1); pastry_plan(1);
+  check(!render(128) && !signals[midi_gate] && !signals[midi_pitch] &&
+    !signals[midi_velocity] && !qa_env[1],"unplugAuto");
+  slider3=0; pastry_transport(0);
+  pastry_empty(model); rebuild=1; pastry_plan(0);
 '''
 common=src
 src+='''

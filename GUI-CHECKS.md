@@ -8,7 +8,8 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 
 [ロードマップ](ROADMAP.md) の初期配線と操作統一に向けて、現行版の挙動を記録する。変更後も同じ手順を使い、意図した差と既存曲への影響を確認する。
 
-- [ ] Patisserie で Sugar → Bowl と Sugar → Sift → Salt → Bowl を比較する。後者の Salt は Yeast で制御し、離鍵時の余韻を聴く。Yeast の MIDI Gate を外したとき、別の CV に差し替えたとき、保存して開き直したときの入力表示と音を記録する。
+- [x] 2026-12-18 REAPER 7.35、48 kHz。通常版 339/339、64 枠検証版 114/114。模擬入力と出力値で [Sugar 直結と Yeast → Salt](Design/Patisserie.md) を比較。離鍵 30 ms 後の無音と余韻、未配線の Velocity による音量変化、Gate を外して並べ替えた後の MIDI / Auto での無音を確認。
+- [ ] 同じ 2 経路を同一の打鍵強度で聴き比べる。Yeast の Gate を外した状態と Wafer に差し替えた状態で、保存・再読込と Undo 後の入力表示と音を確認する。
 - [ ] Charlotte で同じグループに Sift を 2 台置き、各 Cutoff に Macro 1 を逆方向の深さで割り当てる。移動後も接続が同じ部品を追うか、削除からの Undo と新規追加でどの接続が戻るかを比較する。元の曲のコピーで Cutoff のオートメーションも確認する。
 
 ## Charlotte と Assort ｜ 複数の変調
