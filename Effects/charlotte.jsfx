@@ -95,6 +95,7 @@ import impulse.jsfx-inc
 import cleanup.jsfx-inc
 import fx-map.jsfx-inc
 import rack-catalog.jsfx-inc
+import assort-layout.jsfx-inc
 import assort-mod.jsfx-inc
 import assort.jsfx-inc
 import assort-panel.jsfx-inc
@@ -118,7 +119,7 @@ phases=400; active_slots=406; rack_steps=412;
 env_params=pf_reserve(24);
 mods=pf_reserve(408);
 // The FX patch follows the 812 synth cells. Only the patch persists.
-patch=pf_reserve(992);
+patch=pf_reserve(pf_box_size());
 lane=pf_reserve(280); // 184 order/rows + 16 free rows x 3 source/depth pairs
 lane_plan=pf_reserve(144); lane_states=pf_reserve(<? printf("%d",21*row_cells); ?>);
 memset(lane_states,0,<? printf("%d",21*row_cells); ?>);
@@ -128,7 +129,7 @@ route_src=pf_reserve(15);
 lane_watch=pf_reserve(225); // count + 16 records of 14 cells
 fx_size=ceil(0.03*srate)+4;
 fx_state=pf_reserve(pf_box_cells());
-patch[0]!=4 ? pf_box_patch(patch,4);
+patch[0]!=pf_box_version() ? pf_box_patch(patch,4);
 reset_state=1; fx_mix=slider49*0.01;
 bias=pf_reserve(10); routes=pf_reserve(560);
 // Reserve 140 compiled routes of four cells, then six coefficient sets.
@@ -996,14 +997,13 @@ function charlotte_effects() local(i,flag,side,k,meter) (
   );
   candy_lane(fx_pair,904,82);
   candy_lane(fx_pair+1,1114,82);
-  !selected || !patch[8+(selected-1)*12] ? (
-    selected=patch[296+6*fx_pair];
-    !selected ? selected=patch[302+6*fx_pair];
+  !selected || !pf_box_row(patch,selected)[0] ? (
+    selected=pf_box_first(patch,fx_pair,2);
   );
   candy_slot(selected,904,314,fx_src);
   ui_panel(904,469,412,100);
   <? knob(49,1265,518,"FX Mix","%.1f %%",0); ?>;
-  k=selected ? patch[8+(selected-1)*12] : 0;
+  k=selected ? pf_box_row(patch,selected)[0] : 0;
   meter=fx_state+16+(selected-1)*20;
   ui_caption(916,488,"SIGNAL FLOW");
   strcpy(#flow,"A"); i=0; loop(3,
@@ -1024,35 +1024,35 @@ function charlotte_effects() local(i,flag,side,k,meter) (
 );
 
 @serialize
+file_box=pf_midi_end()+812; file_lane=file_box+pf_box_size();
 // Load can precede @init. Only accept a complete current-format grid.
 file_avail(0)<0 ? (
   fmt_version=7;
   file_var(0,fmt_version);
   file_mem(0,pf_midi_end(),812);
-  file_mem(0,pf_midi_end()+812,584);
-  file_mem(0,pf_midi_end()+1804,184);
-  file_mem(0,pf_midi_end()+1988,96);
-  file_mem(0,pf_midi_end()+1396,408);
+  pf_box_file_main(file_box,4);
+  file_mem(0,file_lane,184);
+  file_mem(0,file_lane+184,96);
+  pf_box_file_mods(file_box);
 ) : (
   memset(pf_midi_end(),0,812);
-  memset(pf_midi_end()+1804,0,280);
+  memset(file_lane,0,280);
   fx_pair=box_edit=paint=held=0;
   rack_recalled=reset_state=lane_reset=1; selected=0;
-  pf_box_patch(pf_midi_end()+812,4);
+  pf_box_patch(file_box,4);
   file_avail(0)>0 ? (
     fmt_version=0;
     file_var(0,fmt_version);
     fmt_version==7 ? (
       file_mem(0,pf_midi_end(),812)!=812 ? memset(pf_midi_end(),0,812) :
       file_avail(0)>0 ? (
-        file_mem(0,pf_midi_end()+812,584)!=584 || (pf_midi_end()+812)[0]!=4 ?
-          pf_box_patch(pf_midi_end()+812,4);
-        file_mem(0,pf_midi_end()+1804,184)!=184 || !pf_stack_valid(pf_midi_end()+1804) ?
-          memset(pf_midi_end()+1804,0,280) :
+        pf_box_file_main(file_box,4);
+        file_mem(0,file_lane,184)!=184 || !pf_stack_valid(file_lane) ?
+          memset(file_lane,0,280) :
           file_avail(0)>0 ? (
-            file_mem(0,pf_midi_end()+1988,96)!=96 || !pf_stack_links_valid(pf_midi_end()+1804) ?
-              memset(pf_midi_end()+1988,0,96);
-            pf_box_load_mods(pf_midi_end()+812);
+            file_mem(0,file_lane+184,96)!=96 || !pf_stack_links_valid(file_lane) ?
+              memset(file_lane+184,0,96);
+            pf_box_file_mods(file_box);
           );
       );
     );
@@ -1061,7 +1061,7 @@ file_avail(0)<0 ? (
 
 @block
 reset_state ? (
-  memset(fx_state,0,512); memcpy(fx_state+6,patch+340,4);
+  pf_box_reset(patch,fx_state);
   reset_state=0;
 );
 pdc_bot_ch=0; pdc_top_ch=2; pdc_delay=pf_box_plan(patch,fx_state);
@@ -1071,7 +1071,7 @@ pf_ir_needed && pf_ir_last!=slider50 ? (
     pf_ir_length=pf_ir_load(file_open(slider50));
     pf_ir_version+=1;
   );
-fx_run=patch[296] || patch[302] || patch[308] || patch[314] || patch[1];
+fx_run=pf_box_first(patch,0,4) || patch[1];
 fx_target=slider49*0.01;
 route_count=pf_matrix_compile(grid,via,8,10,41,8,6,bias,routes);
 src[23]=1;

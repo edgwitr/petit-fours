@@ -252,6 +252,8 @@ Lua 側の [Studio](../Actions/Petit%20Fours%20Studio.lua) の register に表�
 3. rack_pass が 0 の単体ではスライダー、1 の [カタログ](rack-catalog.jsfx-inc) では表示用の情報、2 の [ラック](assort.jsfx-inc) では処理分岐を展開する。入力は x・y、出力は u・v。内部で Mix 済みなら w を 1 にする。登録処理はサンプルごとに走らない。
 4. 交換時にスロット固有の状態を最大 512 セル初期化する。24 段直列の遅延は合計 400 サンプル未満に収める。
 
+[assort-layout.jsfx-inc](assort-layout.jsfx-inc) は共通ラック v4 の配置とレーン検査を担当する。FX の ID は 1 始まり、レーンと変調枠は 0 始まり。保存時と復元時は pf_box_file_main と pf_box_file_mods をこの順に呼ぶ。Charlotte は両者の間にジェネレーターと割り当てを挟む。レーン内の欠番、ID の範囲・重複、FX レコードとの対応、種類を確認し、異常なら Assort は初期プリセット、Charlotte は空ラックに戻す。
+
 [assort-mod.jsfx-inc](assort-mod.jsfx-inc) が両ホストの変調を処理する。v4 の先頭 344 セルは基本設定、レーン、変調ヘッダー、並列ウェイト。320 から各枠に種類、速度、LFO 波形を持つ。584 からの 6 × 68 セルは pattern.jsfx-inc の共通形式。Ratio は入力 A、B と演算番号を使う。入力 0 はゼロ、1〜8 はマクロ、9〜14 は先行する A〜F。削除時に参照を解除し、読み込み時に入力順とパターンを検査する。
 344 からの 24 × 10 セルは各 FX のモードと、追加 3 項目の値・変調元・深さ。
 `python3 tests/assort_gui.py` が出力する RPP を別タブで開き、QA 244/244 と空の Fail 欄を確認する。

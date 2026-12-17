@@ -30,7 +30,7 @@ function candy_drag(addr,x,y,w,lo,def,fmt) local(hot,n) (
   ui_text(x+w/2,y+10,#val,3,1);
 );
 function candy_lane(side,x,top) local(lane,other,n,i,y,id,q,m,h,dest,linked) (
-  lane=patch+296+6*side; n=pf_lane_count(lane);
+  lane=pf_box_lane(patch,side); n=pf_lane_count(lane);
   ui_panel(x,top,202,225);
   sprintf(#lane,"%c   %d/6",65+side,n); ui_caption(x+8,top+19,#lane);
   n<6 ? (
@@ -52,7 +52,7 @@ function candy_lane(side,x,top) local(lane,other,n,i,y,id,q,m,h,dest,linked) (
       h=0;
       loop(4,
         h!=side ? (
-          sprintf(#dest,pf_lane_count(patch+296+h*6)<6 ? "Send to %c|" : "#Lane %c full|",65+h);
+          sprintf(#dest,pf_lane_count(pf_box_lane(patch,h))<6 ? "Send to %c|" : "#Lane %c full|",65+h);
           strcat(#edit,#dest);
         );
         h+=1;
@@ -61,7 +61,7 @@ function candy_lane(side,x,top) local(lane,other,n,i,y,id,q,m,h,dest,linked) (
       m=candy_menu(x+100,y+25,#edit);
       m ? (
         dest=m-3; dest+=dest>=side;
-        other=patch+296+6*max(0,min(3,dest));
+        other=pf_box_lane(patch,max(0,min(3,dest)));
         pf_lane_edit(patch,lane,other,i,m==6 ? 4 : min(3,m)) ? (
           selected=m==6 ? lane[0] : id;
           ui_changed(); i=n;
@@ -72,7 +72,7 @@ function candy_lane(side,x,top) local(lane,other,n,i,y,id,q,m,h,dest,linked) (
   );
   linked=patch[1] & ((1<<side) | ((1<<side)>>1));
   linked ? (
-    ui_caption(x+9,top+206,"Weight"); candy_drag(patch+340+side,x+77,top+192,114,0,1,0);
+    ui_caption(x+9,top+206,"Weight"); candy_drag(pf_box_weights(patch)+side,x+77,top+192,114,0,1,0);
   ) : (ui_dim(); ui_text(x+101,top+206,"Serial",3,1););
 );
 function candy_source_label(n) local(k) (
@@ -107,7 +107,7 @@ function candy_link(pair,x,y,w,initial_depth) local(src,badge,m) (
   pair[0] && badge<w ? candy_drag(pair+1,x+badge+2,y,w-badge-2,-1,0,0);
 );
 function candy_mod_editor(fx_state,sources,left,top) local(i,q,r,k,j,x,m) (
-  i=box_edit-1; q=patch+320+i*3; r=pf_box_record(patch,i); k=q[0];
+  i=box_edit-1; q=pf_box_header(patch,i); r=pf_box_record(patch,i); k=q[0];
   candy_source_label(9+i); ui_caption(left+12,top+19,#from);
   candy_button(left+312,top+6,84,"Done",1) ? (box_edit=paint=held=0; ui_click=0;);
   k==4 ? (
@@ -144,7 +144,7 @@ function candy_modulators(fx_state,sources,left,top,title) local(i,q,r,k,j,y,m,a
     ui_caption(left+12,top+19,title);
     available=-1; i=0; y=top+37;
     loop(6,
-      q=patch+320+i*3; k=q[0];
+      q=pf_box_header(patch,i); k=q[0];
       k ? (
         candy_source_label(9+i);
         k==1 ? (
@@ -265,13 +265,13 @@ local(gu,flag,gm,meter,kind,seconds) (
     sprintf(#part,patch[1]&flag ? " + %c" : "   >   %c",66+gu);
     strcat(#flow,#part); gu+=1;
   );
-  !selected || !patch[8+(selected-1)*12] ? (
-    selected=gu=0; loop(4,!selected ? selected=patch[296+6*gu]; gu+=1;);
+  !selected || !pf_box_row(patch,selected)[0] ? (
+    selected=pf_box_first(patch,0,4);
   );
   gu=0; loop(4,candy_lane(gu,14+210*gu,50); gu+=1;);
   candy_slot(selected,14,284,sources);
   ui_panel(14,439,409,65);
-  kind=selected ? patch[8+(selected-1)*12] : 0;
+  kind=selected ? pf_box_row(patch,selected)[0] : 0;
   kind==10 || (kind>=16 && kind<=18) ? (
     meter=fx_state+16+(selected-1)*20;
     ui_caption(26,456,"REDUCTION");

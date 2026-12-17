@@ -39,6 +39,7 @@ import impulse.jsfx-inc
 import cleanup.jsfx-inc
 import fx-map.jsfx-inc
 import rack-catalog.jsfx-inc
+import assort-layout.jsfx-inc
 import assort-mod.jsfx-inc
 import assort.jsfx-inc
 import preset.jsfx-inc
@@ -55,23 +56,24 @@ out_pin:Right
 
 @init
 pf_ir_last=-999;
-patch=0; src=992; state=1016;
+patch=0; src=pf_box_size(); state=src+24;
 size=ceil(0.03*srate)+4;
-memset(state,0,512);
-patch[0]!=4 ? pf_box_patch(patch,1);
-memcpy(state+6,patch+340,4);
+patch[0]!=pf_box_version() ? pf_box_patch(patch,1);
+pf_box_reset(patch,state);
 smooth=pf_slew(0.008);
 ing=pf_gain(slider1); outg=pf_gain(slider2); wet=slider3*0.01;
 ext_tail_size=-1;
 
 @serialize
-file_avail(0)<0 ? file_mem(0,0,992) : (
-  file_mem(0,0,584)!=584 || 0[0]!=4 ? pf_box_patch(0,1) : pf_box_load_mods(0);
+box_read=file_avail(0)>=0;
+pf_box_file_main(0,1);
+pf_box_file_mods(0);
+box_read ? (
   box_edit=paint=held=selected=0; reset_state=1;
 );
 
 @block
-reset_state ? (memset(state,0,512); memcpy(state+6,patch+340,4); reset_state=0;);
+reset_state ? (pf_box_reset(patch,state); reset_state=0;);
 pdc_bot_ch=0; pdc_top_ch=2; pdc_delay=pf_box_plan(patch,state);
 pf_ir_needed=state[13];
 pf_ir_needed && pf_ir_last!=slider12 ? (

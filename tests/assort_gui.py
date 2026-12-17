@@ -150,6 +150,18 @@ click(100,635,'patch[11]==10 && patch[14]==11 && patch[653]==9 && patch[654]==1'
 src = src.replace('@gfx 860 740','@gfx 860 740\n'+'\n'.join(start))
 src += '\n'+'\n'.join(end)+'''
 qa_frame==4 ? (
+  qa_i=1; qa_ok=pf_box_size()==992;
+  loop(12,pf_box_patch(100000,qa_i); qa_ok*=pf_box_valid(100000); qa_i+=1;);
+  qa_ok ? qa_pass+=1 : strcat(#qa_fail," banks");
+  qa_lane=pf_box_lane(100000,0); qa_other=pf_box_lane(100000,1);
+  qa_other[0]=1; !pf_box_valid(100000) ? qa_pass+=1 : strcat(#qa_fail," duplicate");
+  qa_other[0]=0; qa_lane[0]=25; !pf_box_valid(100000) ? qa_pass+=1 : strcat(#qa_fail," range");
+  qa_lane[0]=1.5; !pf_box_valid(100000) ? qa_pass+=1 : strcat(#qa_fail," fractional");
+  qa_lane[0]=0; !pf_box_valid(100000) ? qa_pass+=1 : strcat(#qa_fail," orphan");
+  qa_lane[1]=1; !pf_box_valid(100000) ? qa_pass+=1 : strcat(#qa_fail," gap");
+  qa_lane[1]=0; qa_lane[0]=2; !pf_box_valid(100000) ? qa_pass+=1 : strcat(#qa_fail," empty");
+  qa_lane[0]=1; 100000[8]=pf_fx_count()+1;
+  !pf_box_valid(100000) ? qa_pass+=1 : strcat(#qa_fail," unknown");
   pf_box_patch(100000,12); memset(100992,0,24); memset(101016,0,6);
   pf_box_clock(100000,101016); memset(101016,0,6);
   100992[1]=0.5; pf_box_mod_tick(100000,101016,100992);
@@ -514,7 +526,7 @@ qa_frame==26 ? (
 );
 ui_ink(); sprintf(#qa_msg,"QA %d/TOTAL   Fail%s",qa_pass,#qa_fail);
 ui_text(480,725,#qa_msg,1,1);
-'''.replace('TOTAL',str(len(end)+94))
+'''.replace('TOTAL',str(len(end)+102))
 with fixture.open('x') as f:
     f.write(src)
 with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='AssortQA',delete=False) as f:

@@ -1,0 +1,47 @@
+// v4. Both hosts can restore before initialization. Use one-based FX IDs,
+// zero-based lanes and modulator indices. Keep DSP buffers out of the file.
+@init
+function pf_box_version() (4;);
+function pf_box_lane(p,i) (p+296+6*i;);
+function pf_box_header(p,i) (p+320+3*i;);
+function pf_box_weights(p) (p+340;);
+function pf_box_row(p,id) (pf_pool_row(p+8,12,id););
+function pf_box_extra(p,id) (p+344+10*(id-1););
+function pf_box_main_size() (584;);
+function pf_box_mod_size() (6*68;);
+function pf_box_size() (pf_box_main_size()+pf_box_mod_size(););
+function pf_box_record(p,i) (p+pf_box_main_size()+68*i;);
+function pf_box_kind(p,i) (pf_box_header(p,i)[0];);
+function pf_box_first(p,start,n) local(id) (
+  id=0;
+  loop(n,!id ? id=pf_box_lane(p,start)[0]; start+=1;);
+  id;
+);
+function pf_box_reset(p,st) (
+  memset(st,0,512); memcpy(st+6,pf_box_weights(p),4);
+);
+// Check the packed lists before dereferencing any saved slot ID.
+// Each live row must occur exactly once across all four lanes.
+function pf_box_valid(p) local(ok,seen,i,j,lane,gap,id,t) (
+  ok=p[0]==pf_box_version() && p[1]>=0 && p[1]<=7 && p[1]==floor(p[1]);
+  seen=i=0;
+  loop(4,
+    lane=pf_box_lane(p,i); gap=j=0;
+    loop(6,
+      id=lane[j];
+      !id ? gap=1 :
+      gap || id<1 || id>24 || id!=floor(id) ? ok=0 :
+      seen & (1<<id) ? ok=0 : seen|=1<<id;
+      j+=1;
+    );
+    i+=1;
+  );
+  id=1; loop(24,
+    t=pf_box_row(p,id)[0];
+    seen & (1<<id) ? (
+      !(t>=1 && t<=pf_fx_count() && t==floor(t)) ? ok=0;
+    ) : t ? ok=0;
+    id+=1;
+  );
+  ok;
+);

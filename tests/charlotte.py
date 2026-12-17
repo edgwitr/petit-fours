@@ -20,7 +20,8 @@ for i in range(1,9):
     assert f"slider{40+i}:0<0,100,0.1>-Macro {i}" in s
 midi = (fx/'midi.jsfx-inc').read_text()
 assert 'event_limit=pf_next_cell=pf_midi_end()' in midi and 'write_at < event_limit' in midi
-layout = re.findall(r'(\w+)=pf_reserve\((\d+)\)',s)
+assert 'patch=pf_reserve(pf_box_size());' in s
+layout = re.findall(r'(\w+)=pf_reserve\((\d+)\)',s.replace('pf_box_size()', '992'))
 assert [k for k,n in layout[:7]] == ['grid','via','shapes','rates','synced','env_params','mods']
 assert sum(int(n) for k,n in layout[:7]) == 812 and layout[7]==('patch','992')
 stack = (fx/'recipe-stack.jsfx-inc').read_text()

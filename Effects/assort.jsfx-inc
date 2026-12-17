@@ -5,8 +5,6 @@
 // Sources[15]: none, macros 1..8, modulators 9..14. State[pf_box_cells()]
 // follows FX identity, so moving a chorus preserves its delay line.
 @init
-function pf_box_row(p,id) (pf_pool_row(p+8,12,id););
-function pf_box_extra(p,id) (p+344+10*(id-1););
 function pf_box_set(p,id,t) local(j,q,e) (
   q=pf_box_row(p,id); e=pf_box_extra(p,id);
   memset(e,0,10); e[0]=pf_mode_default(t);
@@ -33,8 +31,8 @@ function pf_lane_edit(p,lane,other,i,cmd) local(id) (
   ) : 0;
 );
 function pf_box_patch(p,n) local(theme,a,b) (
-  theme=p[3]; memset(p,0,992); p[3]=theme; p[340]=p[341]=p[342]=p[343]=1;
-  a=p+296; b=a+6;
+  theme=p[3]; memset(p,0,pf_box_size()); p[3]=theme; memset(pf_box_weights(p),1,4);
+  a=pf_box_lane(p,0); b=pf_box_lane(p,1);
   n<4 ? (pf_box_mod(p,0,1); pf_box_mod(p,1,1); p[324]=0.6; p[325]=1;);
   n==1 ? (
     pf_lane_add(p,a,1); pf_lane_add(p,a,2);
@@ -94,7 +92,14 @@ function pf_box_patch(p,n) local(theme,a,b) (
     p[10]=0.53; p[11]=10; p[12]=0.37;
     p[13]=0.3; p[14]=11; p[15]=0.2;
   );
-  p[0]=4;
+  p[0]=pf_box_version();
+);
+// Charlotte inserts its generator records between the two rack sections.
+function pf_box_file_main(p,fallback) local(n) (
+  n=pf_box_main_size();
+  file_avail(0)<0 ? file_mem(0,p,n) : (
+    file_mem(0,p,n)!=n || !pf_box_valid(p) ? pf_box_patch(p,fallback);
+  );
 );
 function pf_box_value(v,src) (
   pf_mod_linear(v[0],src[max(0,min(14,floor(v[1])))],v[2],0,1);
@@ -108,7 +113,7 @@ function pf_box_plan(p,st) local(i,j,q,n,peak,first,total,links,lane,external) (
   st[13]=0;
   links=p[1]&7; i=first=peak=total=0;
   loop(4,
-    lane=p+296+6*i; n=j=0;
+    lane=pf_box_lane(p,i); n=j=0;
     while(j<6 && lane[j]) (
       q=pf_box_row(p,lane[j]);
       !q[1] ? (
@@ -150,14 +155,14 @@ local(i,id,lane,j,q,b,t,a,d,w,f,x,y,z,pos,buf,u,v,al,ar,links,idx,weight,total,g
   ) : st[12]=0;
   // Each maximal connected run shares one input. Close the run before
   // starting the next serial stage. Capture all links once per sample.
-  links=p[1]&7; idx=0; lane=p+296;
+  links=p[1]&7; idx=0; lane=pf_box_lane(p,0);
   gl=l; gr=r; al=ar=total=0;
   loop(4,
     x=gl; y=gr; lag=elapsed;
     j=0;
     while(j<6 && lane[j]) (
       id=max(0,min(23,floor(lane[j])-1));
-      q=p+8+id*12; b=st+16+id*20; t=q[1] ? 0 : q[0];
+      q=pf_box_row(p,id+1); b=st+16+id*20; t=q[1] ? 0 : q[0];
       // Reusing a removed ID starts fresh even for the same FX type.
       fresh=t!=b[0] || q[11]!=b[19];
       fresh ? (
@@ -187,7 +192,7 @@ local(i,id,lane,j,q,b,t,a,d,w,f,x,y,z,pos,buf,u,v,al,ar,links,idx,weight,total,g
       align.pf_align(st,idx,x,y); x=align.left; y=align.right;
     ) : st[506+idx]=0;
     joined=links & (1<<idx);
-    st[6+idx]+=k*(p[340+idx]-st[6+idx]);
+    st[6+idx]+=k*(pf_box_weights(p)[idx]-st[6+idx]);
     weight=joined || (links & ((1<<idx)>>1)) ? st[6+idx] : 1;
     al+=x*weight; ar+=y*weight; total+=weight;
     !joined ? (
