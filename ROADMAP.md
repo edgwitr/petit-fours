@@ -1,6 +1,6 @@
 # Petit Fours 開発ロードマップ
 
-2026-12-18 更新。**次は Charlotte の固定・追加・Global LFO の操作を揃える。** 続いて Cinnamon、Biscuit を優先する。長い IR も Ganache の実装計画に入れた。以下の長さや試作方法は検証用の目安で、配布仕様は実測と試奏で決める。
+2026-12-18 更新。**次は Charlotte で音源を一つ置いて鳴らし、そのまま発振器同士を変調する。** 続いて Cinnamon、Biscuit を優先する。長い IR も Ganache の実装計画に入れた。以下の長さや試作方法は検証用の目安で、配布仕様は実測と試奏で決める。
 
 [実装記録と設計の経緯](DEVELOPMENT-HISTORY.md) ｜ [REAPER 実機確認](GUI-CHECKS.md) ｜ [制作・試奏のルール](AGENTS.md)
 
@@ -8,7 +8,7 @@
 
 | 優先度 | 対象 | 最初に確かめること |
 | --- | --- | --- |
-| 最優先 1 | Charlotte | 音源をどこに置き、どの声やグループを動かすか迷わないか |
+| 最優先 1 | Charlotte | 最初の一音から Pollen の音まで、同じ音源の操作で作れるか |
 | 最優先 2 | Cinnamon | 自作波形を読み込んで弾き、曲を開き直して同じ音が出るか |
 | 最優先 3 | Biscuit | ドラム単体でも、ベースと組んでも使いたいキットになるか |
 | 次の実装 4 | Ganache | 長い IR の最後まで、音切れや他の FX への干渉なく鳴らせるか |
@@ -22,19 +22,32 @@
 ## 設計の軸と現在地
 
 - **Patisserie** は端子をつないだとおりに鳴る。表示順で音を変えない。初期配線は見えて外せる。Gate・Velocity の暗黙処理は廃止済み。複数の CV は Ratio などで組む。[設計](Design/Patisserie.md) と [Madeleine](Examples/Madeleine.RPP) を回帰確認に使う。12 枠の拡張は具体的に収まらないパッチと負荷を見て判断する。
-- **Charlotte** は行の順に音を作り、グループごとに音量と余韻を持つ。移動しても接続は部品を追う。Osc A・B、Flour、Sift の共通項目はノブから編集できる。[Prism](Examples/CharlottePrism.RPP) で Macro 1 と 2 を試せる。
+- **Charlotte** は Phase Plant を手本に、音源を足すとすぐ弾けるシンセにする。グループ内は上から自動で加算・処理し、境界で分ける。移動しても接続は部品を追う。Osc A・B、Flour、Sift の共通項目はノブから編集できる。[Prism](Examples/CharlottePrism.RPP) で Macro 1 と 2 を試せる。
 - **Assort** は 50 種の FX を 4 レーンに組み、8 マクロで演奏する。Charlotte と合算後の FX 処理を共有する。両ホストで FX の 2 本目以降の変調が消える問題を修正し、[保存・復元を検証済み](tests/macro_restore.py)。
 - 新しい部品は[単体版から作る](Effects/README.md#モジュールは単体版から作る)。DSP、単位、ノブ、Undo、保存の検査を共有する。配置と接続は製品ごとの操作に合わせる。
 
 ## 1. Charlotte の音源と変調
 
-- [x] **発振器の役割と出力先を分けた。** [使い分け](README.md#発振器を選ぶ) を参照。GENERATORS は各行で Unison とグループを選び、RACK は声ごとに Phase・Ring・FM・Sync を組む。RACK の Mix は明示した Rack input 1 行で受ける。追加時の暗黙の挿入を廃止し、既存の保存形式を維持。[Pollen](Examples/CharlottePollen.RPP) で C から D・E への変調と出力先を往復できる。
+[Phase Plant の公式資料との比較・3 製品のコード点検](Design/Hosts.md) ｜ [公式マニュアル](https://kilohearts.com/docs/phase_plant) ｜ [変調](https://kilohearts.com/docs/modulation)
+
+26a107f で RACK の接続を画面から追えるようにした。一方、[現行の手順](README.md#発振器を選ぶ) で Rack input を手動追加させる判断は見直す。Patisserie の明示配線は Charlotte の要件にしない。最初の一音から音色を深めるまでの手順で評価する。C3 の基準レンダーは C1 着手前に採る。
+
+- [ ] **C1　音源を選べば鳴る。** Init → Oscillator 一つでグループと AMP の標準出力が働く現行 GEN を入口にする。2 台目は同じグループに加算。Sift を上下して処理範囲が変わり、別グループには及ばないことを確認。既存 RACK の導線を残す間は、初回の発音用追加で必要な入力を選択グループに用意する案を試す。既存の入力を移動・重複せず、明示的に切った出力や Mod only は勝手に戻さない。満杯時は操作前に理由を示す。
+- [ ] **C2　同じ音源を変調元にも使う。** GEN の Oscillator から行 ID で別の発振器の Phase・Ring へ送り、元の音だけをミックスから外せるようにする。[Pollen](Examples/CharlottePollen.RPP) を RACK 発振器も Rack input も追加せず作る。変調量、分岐、声の分離、移動・削除・Undo、循環拒否を確認後、線形 FM・Sync とグループを越える接続を試す。RACK は LFO、ADSR、Step、Math などの変調器に集中させる。
+- [ ] **C3　旧曲の音を保って発振処理を一本化する。** 先に Pollen・[Orchard](Examples/CharlotteOrchard.RPP)・[Parfait](Examples/CharlotteParfait.RPP) の基準レンダーを採る。同一 MIDI と設定で変更前後・再保存後の左右差分、打鍵、余韻、マクロを照合。16 行使用中でも欠落させない。旧入力行の位置、変調専用、前後の変調参照を維持してから新規作成の入口を一本に絞る。
 - [ ] **LFO の編集を揃える。** 固定 A/B、追加 C〜H、FX 共有 Global の周期・同期・位相・波形・極性・打鍵リセットの対応表を作る。共通項目は同じ操作にし、Voice・Free・Global の違いと FX に送れる範囲を表示する。[Sorbet](Examples/CharlotteSorbet.RPP) の和音で全体同期と再打鍵を比較する。
 - [ ] **専用枠と追加行の差を詰める。** 最初の Flour の Tone と Sift の Mix にも変調を付ける。White で Tone を隠しても接続を保持。既存 MATRIX と重複加算せず、既存スライダー番号と保存済みの深さを守る。移動、削除、再追加、Undo、オートメーションを [Duo の検査](tests/charlotte_automation.py) に加える。
-- [ ] **グループ送信を試す。** [Duo](Examples/CharlotteDuo.RPP) の短い打音だけを乾いたままにして、持続音だけに残響を掛ける。送信量、合算位置、二重出力、遅延補正、最大発音時の負荷を確認。任意位置の出力、Curve Out、グループ間経路はこの例で不足が判明してから設計する。
+- [ ] **グループ末尾の出力を選ぶ。** まず FX へ送る・直通・変調専用の 3 状態を試す。 [Duo](Examples/CharlotteDuo.RPP) の短い打音だけを乾いたままにして、持続音だけに残響を掛ける。送信量、合算位置、二重出力、遅延補正、最大発音時の負荷を確認。任意位置の出力、Curve Out、Aux 相当の音声経路はこの例で不足が判明してから設計する。
 - [ ] **変調元同士の接続を広げる。** LFO で別の LFO の速さを動かす例から始める。自己参照・間接循環を接続時と再読込時に検出し、声ごとの更新負荷を計測してから外部トリガーへ進む。
 
 完了の目安は、音を作る場所、変調の範囲、最終出力が画面で追え、既存デモを開き直しても経路と音が保たれること。[Glaze](Examples/CharlotteGlaze.RPP) では和音中の編集も試す。
+
+### 3 製品の整理を各変更に組み込む
+
+- [x] [コード点検](Design/Hosts.md) とメモリ検査を更新。Charlotte の 360 セルの数え落としを修正。IR 領域までの空きは 64,257 セル。
+- [ ] **Charlotte の変調改修時**　専用ノブと追加行の割当操作を共有し、MATRIX と二重に値を持たない。発振処理の変更前後で 1 声・8 声の負荷を比較する。
+- [ ] **Patisserie の次の部品追加時**　未参照の判定関数を生成後にも確認して整理。未接続部品の負荷を測り、時計・再接続・メーターを維持できる範囲だけ省く。Gate・Velocity と表示順の回帰検査を続ける。
+- [ ] **Assort と Charlotte の共通 FX 改修時**　Ganache G3 より前に IR 上限・同期時間・メーターの重複判定を整理。空の変調枠と 24 FX の負荷を測る。直列・並列の切替、外部キー、遅延補正、末尾の変調器削除を両ホストで照合する。
 
 ## 2. Cinnamon のユーザーウェーブテーブル
 

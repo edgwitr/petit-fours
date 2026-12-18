@@ -3,6 +3,7 @@ from pathlib import Path
 import native_source
 import scores
 import base64
+import math
 import struct
 import textwrap
 import re
@@ -21,17 +22,32 @@ for i in range(1,9):
 midi = (fx/'midi.jsfx-inc').read_text()
 assert 'event_limit=pf_next_cell=pf_midi_end()' in midi and 'write_at < event_limit' in midi
 assert 'patch=pf_reserve(pf_box_size());' in s
-sizes = {'pf_box_size()':1856, 'pf_stack_size()':824, 'pf_groups_size()':118,
-         '2*pf_stack_watch_size()':2*(1+16*48)}
-expanded=s
-for expr,size in sizes.items():
-    expanded=expanded.replace(expr,str(size))
-layout = re.findall(r'(\w+)=pf_reserve\((\d+)\)',expanded)
-assert [k for k,n in layout[:7]] == ['grid','via','shapes','rates','synced','env_params','mods']
-assert sum(int(n) for k,n in layout[:7]) == 812 and layout[7:10]==[('patch','1856'),('lane','824'),('groups','118')]
+# Account for every reservation, including expressions such as named_drag's
+# 9*40. Fail on new unknown expressions instead of silently dropping a buffer.
 stack = (fx/'recipe-stack-rows.jsfx-inc').read_text()
 width = max(8, 1+max(map(int,re.findall(r'^generator\(\d+,"[^"]+",(\d+),',stack,re.M))))
-assert 6*25*5*129+21*(1+8*width)+512+32768*4+5376+24*320512+sum(int(n) for k,n in layout) <= 8000000
+banks = re.findall(r'^table_entry\((\d+),',(fx/'recipe-tables.jsfx-inc').read_text(),re.M)
+box = (fx/'assort.jsfx-inc').read_text()
+header,slots,stride = map(int,re.search(r'function pf_box_cells\(\) \((\d+)\+(\d+)\*(\d+);',box).groups())
+assert f'function pf_slot(st,id) (st+{header}+id*{stride};' in box and slots==24
+ir_start = int(re.search(r'function pf_ir_pool\(\) \((\d+);',(fx/'impulse.jsfx-inc').read_text())[1])
+sizes = {'pf_box_size()':1856, 'pf_stack_size()':824, 'pf_groups_size()':118,
+         '2*pf_stack_watch_size()':2*(1+16*48), 'pf_box_cells()':header+slots*stride,
+         'pf_table_cells()':(1+max(map(int,banks)))*25*5*129,
+         '<? printf("%d",21*row_cells); ?>':21*(1+8*width)}
+expanded=s
+for expr,size in sizes.items():
+    expanded=expanded.replace('pf_reserve('+expr+')',f'pf_reserve({size})')
+layout = []
+for name,expr in re.findall(r'(\w+)\s*=\s*pf_reserve\((.*?)\);',expanded):
+    assert re.fullmatch(r'\d+(?:\s*\*\s*\d+)*',expr), (name,expr)
+    layout.append((name,math.prod(map(int,expr.split('*')))))
+assert len(layout)==s.count('pf_reserve(')
+assert [k for k,n in layout[:7]] == ['grid','via','shapes','rates','synced','env_params','mods']
+assert sum(n for k,n in layout[:7]) == 812 and layout[7:10]==[('patch',1856),('lane',824),('groups',118)]
+free_cells=ir_start-(512+32768*4+sum(n for k,n in layout))
+assert free_cells>=0, free_cells
+print(f'Charlotte: {len(layout)} reservations, {free_cells} cells free before IR pool')
 assert s.count('file_mem(0,pf_midi_end(),812)') == 2
 assert 'fmt_version==7' in s and 'file_mem(0,pf_midi_end(),812)!=812' in s
 patches = {}
