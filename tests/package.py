@@ -32,6 +32,9 @@ index = (fx/'Names.md').read_text().split('## 現在の名前')[1].split('## 名
 assert sorted(word for row in index.splitlines() if row.startswith('|') for word in re.findall(r'[A-Za-z]+',row.split('|')[2])) == sorted(label for label,_,_ in rows)
 for key in ('parfait','meringue'):
     assert not re.search(r'spl[01]\s*[-+*/]?=',native_source.source(fx/(key+'.jsfx')))
+# A shared display must not pull the convolution engine into unrelated FX.
+assert {name for name in modules if 'import impulse.jsfx-inc' in (fx/name).read_text()} == {
+    'ganache.jsfx', 'charlotte.jsfx', 'assort.jsfx'}
 for name in modules:
     source = native_source.source(fx / name)
     label = Path(name).stem.capitalize()

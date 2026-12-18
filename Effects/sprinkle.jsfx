@@ -9,7 +9,6 @@ theme(4);
 control(5,"Out (%)",0,0,100,0.01,"");
 ?>
 import trigger.jsfx-inc
-import math.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:A Left

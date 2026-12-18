@@ -60,7 +60,6 @@ function unit(id,name,title,clear,latency,key,ir) (
     latency ? printf("lag+=%d;\n",latency);
   );
 );
-function override(n,value) (rack_pass ? (n*8)[1]=value;);
 function field(j,n,label,fmt,curve) local(src,dest,v,lo,hi) (
   src=n*8; dest=current+16+5*j;
   v=src[1]; lo=src[2]; hi=src[3];

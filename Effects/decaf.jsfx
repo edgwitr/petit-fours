@@ -3,7 +3,6 @@ tags: stereo hum removal
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-decaf.jsfx-inc"); ?>
 import math.jsfx-inc
-import lfo.jsfx-inc
 import delay.jsfx-inc
 import filter.jsfx-inc
 import dynamics.jsfx-inc

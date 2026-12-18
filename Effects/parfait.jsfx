@@ -9,7 +9,6 @@ theme(3);
 import math.jsfx-inc
 import fft.jsfx-inc
 import panel.jsfx-inc
-import meter-panel.jsfx-inc
 in_pin:Left
 in_pin:Right
 out_pin:Left

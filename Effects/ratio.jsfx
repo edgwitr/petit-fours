@@ -8,7 +8,6 @@ control(3,"Operation",0,0,5,1,"{Multiply,Add,Subtract,Min,Max,Average}");
 theme(4);
 control(5,"Out (%)",0,0,100,0.01,"");
 ?>
-import math.jsfx-inc
 import pattern.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc

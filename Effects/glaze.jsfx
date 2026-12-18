@@ -7,7 +7,6 @@ control(3,"C",25,0,100,0.1,"");
 control(4,"D",20,0,100,0.1,"");
 theme(5);
 ?>
-import math.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left

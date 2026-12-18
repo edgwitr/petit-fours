@@ -1,5 +1,9 @@
 // Stateless audio primitives. Pitch inputs are intervals, pan is bipolar.
 @init
+function pf_advance(pos,size) (
+  pos+=1;
+  pos-size*(pos>=size);
+);
 function pf_gain(db) (10^(db/20););
 function pf_slew(seconds) (1-exp(-1/(seconds*srate)););
 function pf_lowpass(hz) (1-exp(-2*$pi*hz/srate););

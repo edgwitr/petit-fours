@@ -3,7 +3,6 @@ tags: stereo dc cut
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-skim.jsfx-inc"); ?>
 import math.jsfx-inc
-import lfo.jsfx-inc
 import delay.jsfx-inc
 import filter.jsfx-inc
 import dynamics.jsfx-inc

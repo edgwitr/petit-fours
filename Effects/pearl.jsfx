@@ -11,7 +11,6 @@ theme(6);
 control(7,"Out (%)",0,0,100,0.0001,"");
 control(8,"Tune (st)",0,-24,24,1,"");
 ?>
-import math.jsfx-inc
 import pitch.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc

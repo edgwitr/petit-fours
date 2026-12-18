@@ -6,6 +6,10 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 
 ## 大掃除 ｜ 2026-12-18、REAPER 7.35、96 kHz
 
+- [x] [単体検査](tests/standalone.py) 80/80。音源 10、制御 12、ラック対応 FX 50、ルーティング 3、計測 2、ホスト 3。各製品の slider1 を初期値から 1 目盛り変更した無送信の RPP を保存し、閉じて再度開き、もう一度保存。両回の @sample で値と左右の出力範囲を検査。全音色の試聴や全ノブのマウス操作は対象外。音色バンクと Recipe は別途 Python で照合。
+- [x] [単体とラック](tests/fx_parity.py) 50/50、最大絶対誤差は表示上 0.0000000000。Turntable は拍同期だけを指定し、Depth は両方とも初期値の 85% で比較。新しく追加する Pan と初期値を使うファクトリー音色は従来の 60% より深く揺れる。保存済みの Depth は維持。
+- [x] Ganache の IR 表示と Meringue の数値表示をそれぞれ単体に戻した。畳み込みの import は Ganache・Assort・Charlotte のみ。循環位置の更新は math に移し、Ganache と Meringue から delay への依存を外した。
+
 - [x] [共通 MIDI](tests/midi.py) 12 製品で最初のサンプルに同音2回、離鍵1回、CC64 と CC1 を入力。保存した判定で離鍵順とペダル、Bloom・Charlotte・Cinnamon・Mint・Sprout のみ CC1 平滑化を確認。Tiramisu は専用のイベント処理を維持。
 - [x] [共通素材](tests/media.py) の --data で 44/44、再読込 2/2。ステレオの最終フレームだけ異なる同名 WAV と、取り込み後に変わった PCM を拒否。リンク、埋め込み、短いレコードの保存結果も --check で照合。Prism の Slice・Granita を通して試聴。
 - [x] [Tiramisu](tests/tiramisu_gui.py) 87/87、復元 9/9。声の再利用と無音の打鍵を含む同音連打を追加。v4 一括保存の変更前後で一時フォルダ名を揃えた保存データが一致。同梱 After Dinner は旧マップを含まない。

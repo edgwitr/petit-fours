@@ -6,20 +6,11 @@ tags: stereo convolution
 slider5:/amp_models:none:IR file (File model)
 slider6:0<0,1,1{Stereo,Mono sum}>-IR channels
 import math.jsfx-inc
-import lfo.jsfx-inc
-import delay.jsfx-inc
-import osc.jsfx-inc
-import filter.jsfx-inc
-import dynamics.jsfx-inc
-import bands.jsfx-inc
-import saturation.jsfx-inc
-import space.jsfx-inc
 import fft.jsfx-inc
 import media.jsfx-inc
 import impulse.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
-import space-panel.jsfx-inc
 in_pin:Left
 in_pin:Right
 out_pin:Left
@@ -41,6 +32,19 @@ fx.pf_impulse(0,spl0,spl1,slider1,v2,v3);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
+function ui_response() local(i,x,y,u,peak) (
+  ui_panel(14,52,576,90); ui_dim(); ui_line(32,121,572,121);
+  i=0;
+  sprintf(#response,"%s    /    %.1f ms",pf_ir_name(slider1),1000*0[2]/srate);
+  slider1==3 && pf_ir_truncated ? strcat(#response,"    /    TRUNCATED");
+  ui_caption(32,68,slider1==3 && !pf_ir_length ? "NO IR    /    DRY" : #response);
+  ui_color(); loop(135,
+    x=floor(i*0[2]/135); y=floor((i+1)*0[2]/135);
+    peak=sqrt(max(0,mem_multiply_sum(-1,0[7]+x,y-x)));
+    0[4] ? peak=max(peak,sqrt(max(0,mem_multiply_sum(-1,0[7]+0[4]+x,y-x))));
+    u=min(40,78*peak); ui_box(32+4*i,121-u,3,u); i+=1;
+  );
+);
 ui_begin(604,304,"GANACHE","CONVOLUTION",0.88,0.68,1,0.48,0.20,0.57,4);
 ui_bank();
 <? initial(3); ?>
@@ -48,7 +52,7 @@ ui_entry("Cab"); ui_param(0); ui_param(-9); ui_param(100); ui_end_entry();
 ui_entry("Parlour"); ui_param(1); ui_param(-4); ui_param(42); ui_end_entry();
 ui_entry("Gallery"); ui_param(2); ui_param(-7); ui_param(55); ui_end_entry();
 ui_factory(604);
-ui_space(47);
+ui_response();
 slider_show(slider6,slider1==3);
 slider1==3 && ui_button(470,56,102,24,"Reload IR",0) ? pf_ir_reload=1;
 ui_panel(14,150,576,120);

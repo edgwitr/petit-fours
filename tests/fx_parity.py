@@ -23,7 +23,7 @@ names=native_source.racks()
 # Use audible settings where Init is neutral. Turntable is tempo-synced.
 settings={
     'Swirl':([27,70],'p[10]=0.8; p[16]=0.7;'),
-    'Turntable':([85,180,2,2],'p[13]=0.85; p[344]=1;'),
+    'Turntable':(None,'p[344]=1;'),
     'Pinch':([-9],'p[10]=0.75;'),
     'Coulis':([1000,6,1,0],'p[13]=2/3;'),
     'Salt':([60],'p[10]=0.6;'),
@@ -57,7 +57,8 @@ qa_frame==1 ? (
 for i,name in enumerate(names,1):
     standalone=native_source.source(fx/(name.lower()+'.jsfx'))
     sliders=re.findall(r'^slider\d+:([-0-9.]+)<',standalone,re.M)
-    values,patch=settings.get(name,(sliders,''))
+    values,patch=settings.get(name,(None,''))
+    if values is None: values=sliders
     code=standalone.split('@init')[1].split('@gfx')[0]
     if name=="Ganache": code=code.split("@block")[0]+"@sample"+code.split("@sample")[1]
     code=re.sub(r'//[^\n]*','',code).replace('@block','')

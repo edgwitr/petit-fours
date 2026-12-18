@@ -6,7 +6,6 @@ control(1,"Cycle",2,0.25,16,0.25,"");
 theme(2);
 control(3,"Out (%)",0,0,100,0.01,"");
 ?>
-import math.jsfx-inc
 import lfo.jsfx-inc
 import pattern.jsfx-inc
 import preset.jsfx-inc

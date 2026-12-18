@@ -8,10 +8,6 @@ function pf_tap(base,pos,size,delay) local(t,k,j) (
   j-=size*(j>=size);
   base[k]+(t-k)*(base[j]-base[k]);
 );
-function pf_advance(pos,size) (
-  pos+=1;
-  pos-size*(pos>=size);
-);
 
 function pf_echo_beats(n) (n==0 ? 0.25 : n==1 ? 1/3 : n==2 ? 0.5 : n==3 ? 0.75 : n==4 ? 1 : 2;);
 // Suppress old contents on slot reuse, including fractional delays.

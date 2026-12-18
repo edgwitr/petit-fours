@@ -11,7 +11,6 @@ control(6,"Shape",5,0,5,1,"{Sine,Triangle,Rise,Fall,Square,Draw}");
 control(7,"Rate (Hz)",1,0.01,32,0.01,":log");
 control(8,"Unit",0,0,1,1,"{Beats,Hz}");
 ?>
-import math.jsfx-inc
 import lfo.jsfx-inc
 import pattern.jsfx-inc
 import curve.jsfx-inc

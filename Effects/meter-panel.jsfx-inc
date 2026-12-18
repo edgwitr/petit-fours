@@ -1,7 +1,0 @@
-@init
-function ui_readout(x,y,z,title,unit,alert) (
-  ui_dim(); ui_text(x,y,title,3,0);
-  z<=-160 ? strcpy(#reading,"--") : sprintf(#reading,"%.1f",z);
-  alert ? ui_warning() : ui_color(); ui_text(x,y+29,#reading,2,0);
-  ui_dim(); ui_text(x+81,y+29,unit,3,0);
-);

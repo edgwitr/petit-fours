@@ -11,9 +11,6 @@ import dynamics.jsfx-inc
 import bands.jsfx-inc
 import saturation.jsfx-inc
 import space.jsfx-inc
-import fft.jsfx-inc
-import media.jsfx-inc
-import impulse.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
 import space-panel.jsfx-inc
