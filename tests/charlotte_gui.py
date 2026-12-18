@@ -99,7 +99,8 @@ click(90,630,'mods[0]==3',menu=3)
 click(473,408,'mods[5]==0.5')
 
 click(852,606,'!rates[5]',menu=1)
-click(810,630,'mods[340]==5 && mods[346]==35 && charlotte_input_row()<0',menu=5)
+legacy_h=10+len(frames)
+click(810,630,'mods[340]==5 && mods[346]==35 && charlotte_input_row()<0',menu=0)
 click(500,575,'lane[gen_sel]==5 && gen_sel==3')
 click(85,104,'gen_sel==0')
 click(500,575,'gen_sel==3 && pf_stack_count(lane)==4')
@@ -120,7 +121,8 @@ click(132,606,'!mods[343] && mods[341]==20 && mods[342]==13',menu=1)
 click(810,631,'ui_selected==21')
 click(742,764,'mods[343]==18',menu=18)
 
-click(90,630,'mods[0]==5',menu=5)
+legacy_c=10+len(frames)
+click(90,630,'mods[0]==5',menu=0)
 click(90,681,'mods[13]==1',menu=2)
 click(810,681,'mods[351]==1 && mods[352]==1',menu=3)
 click(810,681,'mods[351]==1 && mods[352]==2',menu=4)
@@ -163,22 +165,20 @@ click(287,103,'!grid[88] && grid[83] && lane[0]==2')
 click(287,103,'!grid[83] && !grid[85] && !grid[87]')
 click(238,72,'lane[0]==3 && !named_collect(8)',menu=2)
 click(450,25,menu=1)
-# A new oscillator never changes groups or restores a removed Rack input.
+# GEN audio links follow row IDs across moves, fan out and reject feedback.
 click(130,181,'lane[0]==1')
-click(144,72,'lane[1]==2 && groups[2]==1',menu=1)
+click(815,272,'osc_links[3]')
 click(357,575,'ui_page==3')
-click(90,630,'mods[0]==5 && pf_stack_count(lane)==2',menu=5)
-click(500,575,'gen_sel==2 && groups[5]==1 && pf_groups_valid(groups,lane)')
-click(287,170,'charlotte_input_row()<0')
-click(234,630,'mods[68]==5 && charlotte_input_row()<0',menu=5)
-click(85,104,'gen_sel==0')
-click(500,575,'lane[1]==5 && lane[2]==2 && !groups[5] && pf_groups_valid(groups,lane)')
-click(132,606,'lane[1]==5',menu=1)
-click(276,606,'lane[1]==5 && !rates[1]',menu=1)
-click(450,25,menu=1)
-click(357,575,'ui_page==3')
-click(90,630,'!lane[0] && mods[0]==5',menu=5)
-click(80,220,'lane[0]==5 && !lane[1]')
+click(90,630,'lane[1]==2 && !mods[0] && charlotte_input_row()<0',menu=5)
+click(550,272,'osc_links[4]==1 && osc_links[5]==1 && osc_links[6]==100',menu=2)
+click(729,272,'osc_links[6]==75',dy=25)
+click(210,136,'lane[0]==2 && osc_links[4]==1 && !pf_osc_accept(lane,osc_links,1,2)')
+click(144,72,'lane[2]==6 && groups[6]==1',menu=1)
+click(550,272,'osc_links[20]==1 && osc_links[21]==2',menu=7)
+click(550,272,'osc_links[21]==3',menu=8)
+click(550,272,'osc_links[21]==4',menu=9)
+click(287,136,'!osc_links[3] && !osc_links[4] && !osc_links[20]')
+click(238,72,'!pf_osc_used(osc_links)',menu=1)
 click(450,25,menu=1)
 # Named Sift and a second Sift share gestures but keep independent routes.
 click(130,181,'lane[0]==1 && !lane[1] && slider1==3')
@@ -500,6 +500,9 @@ src = src.replace('mouse_x','qa_x').replace('mouse_y','qa_y').replace('mouse_cap
 start = ['qa_frame+=1; qa_x=mouse_x; qa_y=mouse_y; qa_cap=mouse_cap; qa_menu=0;',
          'mouse_cap&3 ? (qa_seen+=1; qa_lastx=mouse_x; qa_lasty=mouse_y;);',
          'qa_s=min(gfx_w/1330,gfx_h/830);']
+# Saved rack oscillators are still editable but cannot be created in RACK.
+for frame,slot in [(legacy_h,5),(legacy_c,0)]:
+    start.append(f'qa_frame=={frame} ? (qa_old=mods+68*{slot}; memset(qa_old,0,68); rates[{slot}]=1; qa_old[0]=5; qa_old[4]=1; qa_old[6]=35; qa_old[8]=12; qa_old[9]=qa_old[10]=50;);')
 end = []
 for i,(x,y,b,m,check) in enumerate(frames,10):
     start.append(f'qa_frame=={i} ? (qa_x={x}*qa_s; qa_y={y}*qa_s; qa_cap={b}; qa_menu={m};);')
@@ -610,7 +613,7 @@ qa_frame==7 ? (
     memset(1152000,0,1000);
     1152000[0]=5; 1152000[4]=qa_wave; 1152000[6]=35;
     loop(512,
-      qa_ref=pf_stack(1152950,qa_wave,1/97,1,1)*0.35;
+      qa_ref=pf_osc_tick(1152950,qa_wave,1/97)*0.35;
       pf_audio_mix(1,1152440,1152000,1152600,1152500,0,qa_wave,1/97,1,1152900);
       qa_error=max(qa_error,max(abs(qa_ref-1152900[0]),abs(qa_ref-1152900[1])));
     );
@@ -647,12 +650,12 @@ qa_frame==8 ? (
   memset(qa_lane,0,pf_stack_size());
   pf_stack_insert(qa_lane,5,4); pf_stack_insert(qa_lane,4,3);
   qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1210000);
-  qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext,table_base,smooth);
+  qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext,table_base,smooth,0);
   qa_gen.left>0 && qa_gen.left<0.1 && qa_gen.left==-qa_gen.right ?
     qa_pass+=1 : strcat(#qa_fail," filtered");
   pf_stack_edit(qa_lane,1,-1);
   qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1210000);
-  qa_gen.pf_stack_render(qa_plan,qa_n,1,2,0.01,qa_ctrl,qa_ext,table_base,smooth);
+  qa_gen.pf_stack_render(qa_plan,qa_n,1,2,0.01,qa_ctrl,qa_ext,table_base,smooth,0);
   qa_gen.left==1 && qa_gen.right==-1 ? qa_pass+=1 : strcat(#qa_fail," dry");
   qa_j=6; loop(16,pf_stack_insert(qa_lane,qa_j,1); qa_j+=1;);
   pf_stack_count(qa_lane)==16 && !pf_stack_insert(qa_lane,21,1) &&
@@ -661,7 +664,7 @@ qa_frame==8 ? (
   !pf_stack_valid(qa_lane) ? qa_pass+=1 : strcat(#qa_fail," duplicate");
   memset(qa_lane,0,184);
   qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1210000);
-  qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext,table_base,smooth);
+  qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext,table_base,smooth,0);
   pf_stack_insert(qa_lane,4,3); pf_stack_insert(qa_lane,6,5);
   qa_filter=pf_stack_row(qa_lane,4); qa_eq=pf_stack_row(qa_lane,6);
   qa_filter[1]==2400 && qa_filter[2]==18 && qa_filter[3]==0 && qa_filter[4]==100 &&
@@ -725,13 +728,13 @@ qa_frame==8 ? (
   pf_stack_row(qa_lane,7)[5]=4; pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1210000);
   qa_error=qa_energy=0; qa_a=1204100; qa_b=1204110;
   loop(128,
-    qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext,table_base,smooth);
+    qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext,table_base,smooth,0);
     qa_ref=0.25*pf_table_tick(qa_a,table_base,0.02,1)+0.5*pf_table_tick(qa_b,pf_table_bank(table_base,4),0.01,0.25);
     qa_energy+=abs(qa_ref);
     qa_error+=abs(qa_gen.left-qa_ref)+abs(qa_gen.right-qa_ref);
   );
   qa_energy>1 && qa_error<0.00001 ? qa_pass+=1 : strcat(#qa_fail," table audio");
-  qa_gen.pf_stack_render(qa_plan,qa_n,1,2,0.01,qa_ctrl,qa_ext,table_base,smooth);
+  qa_gen.pf_stack_render(qa_plan,qa_n,1,2,0.01,qa_ctrl,qa_ext,table_base,smooth,0);
   qa_plan[7][0]==qa_a[0] && qa_plan[16][0]==qa_b[0] &&
     qa_plan[7][<? printf("%d",voice_cells); ?>]==0.02 && qa_plan[16][<? printf("%d",voice_cells); ?>]==0.01 ? qa_pass+=1 : strcat(#qa_fail," table voices");
   memset(qa_lane,0,pf_stack_size()); memset(qa_states,0,<? printf("%d",21*row_cells); ?>);
@@ -739,13 +742,13 @@ qa_frame==8 ? (
   qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1210000);
   qa_fold=1204200; qa_error=0; qa_energy=0;
   loop(64,
-    qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext,table_base,smooth);
+    qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext,table_base,smooth,0);
     qa_fx.pf_wavefolder(qa_fold,1,-1,12,0.2,12000);
     qa_error+=abs(qa_gen.left-pf_fade(1,qa_fx.left,0.45))+abs(qa_gen.right-pf_fade(-1,qa_fx.right,0.45));
     qa_energy+=abs(qa_gen.left-1);
   );
   qa_error<0.00001 && qa_energy>1 ? qa_pass+=1 : strcat(#qa_fail," fold");
-  qa_gen.pf_stack_render(qa_plan,qa_n,1,2,0.01,qa_ctrl,qa_ext,table_base,smooth);
+  qa_gen.pf_stack_render(qa_plan,qa_n,1,2,0.01,qa_ctrl,qa_ext,table_base,smooth,0);
   qa_plan[16][0]==1 && qa_plan[16][5]==-1 && qa_plan[16][<? printf("%d",voice_cells-1); ?>]==1 ? qa_pass+=1 : strcat(#qa_fail," channels");
   pf_stack_edit(qa_lane,1,0); pf_stack_edit(qa_lane,0,0);
   pf_stack_insert(qa_lane,6,2);
@@ -753,7 +756,7 @@ qa_frame==8 ? (
   qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1210000);
   qa_plan[2]==pf_lowpass(1900) && qa_plan[3]==2 ? qa_pass+=1 : strcat(#qa_fail," tone");
   qa_energy=0; loop(64,
-    qa_gen.pf_stack_render(qa_plan,qa_n,0,3,0.01,qa_ctrl,qa_ext,table_base,smooth);
+    qa_gen.pf_stack_render(qa_plan,qa_n,0,3,0.01,qa_ctrl,qa_ext,table_base,smooth,0);
     qa_energy+=abs(qa_gen.left);
   );
   qa_energy>0 && qa_gen.left==qa_gen.right ? qa_pass+=1 : strcat(#qa_fail," flour");
@@ -769,19 +772,43 @@ qa_frame==8 ? (
   qa_plan[10]==3 && qa_plan[11]==2 && qa_plan[12]==0.5 && qa_plan[13]==-1 &&
     qa_plan[14]==1 && qa_plan[15]==pf_cents(9) && qa_q[2]==12 && qa_q[4]==-100 ?
     qa_pass+=1 : strcat(#qa_fail," free plan");
-  qa_gen.pf_stack_render(qa_plan+9,1,0,9,0.01,qa_ctrl,qa_ext,table_base,smooth);
-  qa_gen.pf_stack_render(qa_plan+9,1,0,9,0.01,qa_ctrl,qa_ext,table_base,smooth);
+  qa_gen.pf_stack_render(qa_plan+9,1,0,9,0.01,qa_ctrl,qa_ext,table_base,smooth,0);
+  qa_gen.pf_stack_render(qa_plan+9,1,0,9,0.01,qa_ctrl,qa_ext,table_base,smooth,0);
   qa_plan[16][0]==0.04 && abs(qa_gen.left)>0.1 && !qa_gen.right ?
     qa_pass+=1 : strcat(#qa_fail," osc pan");
-  qa_gen.pf_stack_render(qa_plan+9,1,0,10,0.01,qa_ctrl,qa_ext,table_base,smooth);
+  qa_gen.pf_stack_render(qa_plan+9,1,0,10,0.01,qa_ctrl,qa_ext,table_base,smooth,0);
   qa_plan[16][0]==0.02 ? qa_pass+=1 : strcat(#qa_fail," retrigger");
   memset(qa_lane,0,pf_stack_size());
   pf_stack_insert(qa_lane,5,4); pf_stack_insert(qa_lane,6,5);
   qa_q=pf_stack_row(qa_lane,6); qa_q[2]=9;
   qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1210000);
-  qa_gen.pf_stack_render(qa_plan,qa_n,0,11,0.01,qa_ctrl,qa_ext,table_base,smooth);
+  qa_gen.pf_stack_render(qa_plan,qa_n,0,11,0.01,qa_ctrl,qa_ext,table_base,smooth,0);
   qa_gen.left>1 && qa_gen.left==-qa_gen.right && qa_q[2]==9 ?
     qa_pass+=1 : strcat(#qa_fail," eq stereo");
+  // All sixteen slots occupied, dependency order reversed, source used once.
+  qa_links=1204100; qa_order=1204200;
+  memset(qa_lane,0,5000); qa_i=6;
+  loop(16,
+    pf_stack_insert(qa_lane,qa_i,1);
+    qa_q=pf_stack_row(qa_lane,qa_i); qa_q[1]=1; qa_q[3]=100;
+    qa_v=pf_osc_link(qa_links,qa_i);
+    qa_i<21 ? (qa_v[0]=qa_i+1; qa_v[1]=2; qa_v[2]=0;);
+    qa_v[3]=qa_i!=6; qa_i+=1;
+  );
+  qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1210000);
+  qa_count=pf_osc_compile(qa_links,qa_plan,qa_n,qa_order);
+  qa_count==16 && qa_order[0]==pf_osc_record(qa_order,21) &&
+    !pf_osc_accept(qa_lane,qa_links,21,6) ? qa_pass+=1 : strcat(#qa_fail," full chain");
+  pf_osc_render(qa_order,qa_count,0,9,0.125,qa_ctrl);
+  pf_osc_render(qa_order,qa_count,1,10,0.25,qa_ctrl);
+  pf_osc_render(qa_order,qa_count,0,9,0.125,qa_ctrl);
+  qa_gen.pf_stack_render(qa_plan,qa_n,0,9,0.125,qa_ctrl,qa_ext,table_base,smooth,qa_count);
+  abs(qa_gen.left-sqrt(0.5))<0.00001 && qa_gen.left==qa_gen.right &&
+    qa_plan[7][0]==0.25 ? qa_pass+=1 : strcat(#qa_fail," voices");
+  qa_v[0]=6; qa_v[1]=1;
+  pf_osc_restore(qa_lane,qa_links);
+  !pf_osc_link(qa_links,6)[0] && qa_v[3] ? qa_pass+=1 : strcat(#qa_fail," cycle");
+
 );
 """)
 src = src.replace('@gfx 1330 830','@gfx 1330 830\n'+'\n'.join(start))
@@ -789,7 +816,7 @@ src += '\n'+'\n'.join(end)+'''
 ui_ink();
 sprintf(#qa_msg,"QA %d/%d   Fail%s   Mouse %d,%d  presses %d at %d,%d",qa_pass,TOTAL,#qa_fail,mouse_x,mouse_y,qa_seen,qa_lastx,qa_lasty);
 ui_text(435,813,#qa_msg,3,1);
-'''.replace('TOTAL',str(len(end)+51))
+'''.replace('TOTAL',str(len(end)+54))
 with fixture.open('x') as f:
     f.write(src)
 project = (root/'Examples'/('CharlotteGlaze.RPP' if glaze else 'CharlotteRack.RPP')).read_text().replace('MAINSEND 1','MAINSEND 0')

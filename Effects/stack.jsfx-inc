@@ -147,7 +147,7 @@ function pf_stack_refresh(watch,sources) local(w,plan) (
 );
 // Recipe sizes each voice for the largest module plus its note stamp.
 // The host modulates the first two oscillators, first noise and first filter.
-function pf_stack_render(plan,n,voice,stamp,hzstep,controls,external,bank,slew)
+function pf_stack_render(plan,n,voice,stamp,hzstep,controls,external,bank,slew,linked)
 instance(left,right)
 local(q,id,b,k,y,pan,step,g,damp,fresh) (
   left=right=0; q=plan;

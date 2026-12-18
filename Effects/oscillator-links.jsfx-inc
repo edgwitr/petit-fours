@@ -1,0 +1,70 @@
+// Per stable GEN id: source id, mode, wet %, omit from stereo sum.
+@init
+function pf_osc_link(links,id) (links+4*(id-1););
+function pf_osc_used(links) local(used) (
+  used=0; loop(21,links[0] || links[3] ? used=1; links+=4;); used;
+);
+function pf_osc_accept(base,links,id,src) local(limit) (
+  limit=16;
+  while(src && limit && src>=1 && src<=21 && src==floor(src) && src!=id &&
+        (pf_stack_row(base,src))[0]==1) (
+    src=(pf_osc_link(links,src))[0]; limit-=1;
+  );
+  src==0;
+);
+function pf_osc_restore(base,links) local(i,r) (
+  i=1;
+  loop(21,
+    r=pf_osc_link(links,i);
+    (pf_stack_row(base,i))[0]!=1 ? memset(r,0,4) : (
+      r[3]!=1 ? r[3]=0;
+      !(r[0] && r[1]>=1 && r[1]<=4 && floor(r[1])==r[1] && r[2]>=0 && r[2]<=100 &&
+        pf_osc_accept(base,links,i,r[0])) ? memset(r,0,3);
+    );
+    i+=1;
+  );
+);
+function pf_osc_drop(links,id) (
+  memset(pf_osc_link(links,id),0,4);
+  loop(21,links[0]==id ? memset(links,0,3); links+=4;);
+);
+// First 16 cells hold dependency order. Each record holds the live row,
+// upstream record, mode, wet, mute, mono tap and sync fraction.
+function pf_osc_record(plan,id) (plan+16+7*(id-1););
+function pf_osc_compile(links,rows,n,plan) local(q,r,v,count,prev,total) (
+  memset(plan,0,163); q=rows; total=count=0;
+  loop(n,
+    q[0]==1 ? (
+      total+=1; r=pf_osc_record(plan,q[8]); v=pf_osc_link(links,q[8]);
+      r[0]=q; r[1]=v[0] ? pf_osc_record(plan,v[0]) : 0;
+      r[2]=v[1]; r[3]=v[2]*0.01; r[4]=v[3];
+    );
+    q+=9;
+  );
+  // Use the tap as a temporary ready flag. Never wait on a broken graph.
+  while(
+    prev=count; q=rows;
+    loop(n,
+      r=pf_osc_record(plan,q[8]);
+      r[0] && !r[5] && (!r[1] || (r[1])[5]) ? (
+        plan[count]=r; count+=1; r[5]=1;
+      );
+      q+=9;
+    );
+    count<total && count>prev;
+  );
+  count==total ? count : 0;
+);
+function pf_osc_render(plan,n,voice,stamp,hz,controls)
+local(r,q,id,b,s,mode,input_sample,step,level) (
+  loop(n,
+    r=plan[0]; plan+=1; q=r[0]; id=q[8]; s=r[1]; mode=r[2];
+    b=q[7]+<? printf("%d",voice_cells); ?>*voice;
+    <? last=voice_cells-1; printf("b[%d]!=stamp ? (memset(b,0,%d); b[%d]=stamp;);",last,last,last); ?>
+    step=hz*(id<=2 ? pf_semitones(controls[1+id]) : q[2]);
+    level=id<=2 ? controls[3+id] : q[3];
+    input_sample=!s ? 0 : mode==4 ? s[6] : mode==2 ? 1+r[3]*(s[5]-1) : r[3]*s[5];
+    r[5]=pf_osc_bank(b,q[1],step,q[5],q[6],mode,input_sample,r+6)*level;
+    b[3]=r[4] ? 0 : r[5];
+  );
+);

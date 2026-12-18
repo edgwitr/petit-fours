@@ -553,21 +553,22 @@ LFO など負の値も出す制御元は、負の区間で変調方向が反転�
 
 ### 発振器を選ぶ
 
-どちらも打鍵ごとに発振する。まず単音で Sine、同じ音程、Level 35%、Pan 中央、変調なしにすると、Unison 1 の Oscillator と Direct の Rack oscillator は同じ波形になる。
+**GEN → + Add → Oscillator** で選択グループに加わり、すぐ弾ける。2 台目も同じグループに足せる。別の余韻で鳴らすときは **+ Group**。RACK の **+ More... → Oscillator** も GEN に追加し、変調器の枠を使わない。
 
-| 作りたい音 | 置く場所 | 使う枠と出力先 |
-| --- | --- | --- |
-| 音ごとにフィルターや余韻を変える。Unison と Spread で厚くする | GENERATORS → Oscillator | 1 台につき 1 行。各行のグループで鳴る |
-| 発振器同士を Phase・Ring・FM・Sync でつなぐ | RACK → + More... → Rack oscillator | 1 台につき変調器と共用の 1 枠（C〜H）。Mix の合計を全台共通の Rack input 1 行で受ける |
+[Charlotte Pollen GEN](Examples/CharlottePollenGen.RPP) では、01 の Osc A を 02 と 03 が共有する。まず 02 の **Phase / from 01** の右の 100% を下げ、左の音が素直な正弦波に戻るのを聴く。03 の Ring を下げると右の音は掛け算前の音に戻る。
 
-### RACK の音を取り込む
+1. 受け側の **Audio in / Direct** から方式と送り側の行番号を選ぶ。グループを越えても、順番を入れ替えても接続は同じ発振器を追う。循環する候補は出ない。解除は **Direct**。
+2. Phase は位相を最大 ±0.5 周期ずらす。Ring は波形同士を掛け、Linear FM は周波数を線形に変える。右の % を上下にドラッグして量を決める。Sync は送り側の先頭の Unison が一周した時点で位相をリセットし、音量にも変調量にも依存しない。
+3. 送り側の **Mix** を **Mod only** にすると、行名に * が付き、変調だけが残る。変調信号は打鍵ごとに Level の後、Pan・グループ処理の前で分岐する。送り側を削除すると受け側は Direct に戻る。
+
+### 旧プロジェクトの RACK 発振器
 
 [Charlotte Orchard](Examples/CharlotteOrchard.RPP) は Rack input → Sift の 2 行で鳴る。
 Osc C の三角波は Step D で音程、Env F で音量、Draw E で左右の位置が変わる。
 表示上の Level が 0% でも Env F が最大 56% を加える。MACROS の 5 番目を上げると、
 1 オクターブ下の Osc G の正弦波が太くなる。
 
-1. RACK の空き枠で **+ More... → Rack oscillator** を選ぶ。初期値は正弦波、音量 35%。**Mix disconnected** の間はレーンへ音が届かない。出力したいグループの行を選び、**+ Rack input** を押す。空のレーンでは A に入る。
+1. RACK で既存の発振器を選ぶ。**Mix disconnected** のときは、出力したいグループの行を選び、**+ Rack input** を押す。
 2. 波形をクリックして Sine、Triangle、Saw、Square を切り替える。
 3. 下段の Tune（半音）、Level、Pan の値を上下にドラッグする。Shift で微調整、ダブルクリックか右クリックで初期値に戻る。
 4. 各 Source の Off をクリックして変調元を選び、Depth で方向と量を調整する。オシレーターは左右どちらの枠の変調も受け取れる。
@@ -576,7 +577,7 @@ Osc C の三角波は Step D で音程、Env F で音量、Draw E で左右の�
 
 Rack input を削除しても発振器同士の接続は残り、新しい発振器を足しても行は復活しない。再接続は **+ Rack input** または **+ Add → Rack input**。逆に最後の発振器を消しても行の位置は保たれる。
 
-### 発振器同士の変調
+### 旧 RACK 内の発振器同士の変調
 
 [Charlotte Pollen](Examples/CharlottePollen.RPP) を開いて RACK を選ぶ。
 Osc C は変調専用で、D の位相変調と E のリング変調に同じ信号を送る。
@@ -600,7 +601,7 @@ Enable mix output で直接出力を戻せる。入力は各発振器に 1 つ�
 最大のステップでは完全に音が引っ込む。同時に Math H が F の動きを OSC B の音量に加える。
 この 2 経路は間接的な割り当てなので、ノブを選択すると上部に表示される。
 
-C〜H の空き枠で **+ More...** を押すと Rack oscillator のほかに次の 4 種類を選べる。空きがないときは編集を保存してから Init で試せる。
+C〜H の空き枠で **+ More...** を押すと GEN への追加のほかに次の 4 種類を選べる。空きがないときは編集を保存してから Init で試せる。
 
 | モジュール | 操作 |
 | --- | --- |

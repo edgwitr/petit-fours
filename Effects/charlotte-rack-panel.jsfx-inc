@@ -150,11 +150,11 @@ function charlotte_extra(i,x) local(q,pick,j,hot) (
   ui_text(x,630,"+ More...",1,1);
   hot && ui_click ? (
     gfx_x=(x-60)*ui_s; gfx_y=630*ui_s;
-    pick=gfx_showmenu("Random / Sample and Hold|Step Sequencer|Draw LFO|Math|Rack oscillator  -  Phase, Ring, FM, Sync");
-    pick ? (
+    strcpy(#extra,"Random / Sample and Hold|Step Sequencer|Draw LFO|Math");
+    strcat(#extra,pf_stack_count(lane)<16 ? "|Oscillator  -  Add to GEN" : "|#Oscillator  -  GEN full");
+    pick=gfx_showmenu(#extra);
+    pick==5 ? charlotte_add(1) : pick ? (
       memset(q,0,68); q[0]=pick;
-      pick==5 ? (
-        q[4]=1; q[6]=35; q[8]=12; q[9]=q[10]=50;);
       pick==4 ? (q[1]=1; q[2]=9;);
       pick==2 || pick==3 ? (
         q[3]=pick==2 ? 8 : 64;

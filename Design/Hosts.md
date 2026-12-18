@@ -20,9 +20,9 @@ Kilohearts の [Phase Plant 公式マニュアル](https://kilohearts.com/docs/p
 | Modulation ｜ マクロと変調器を共通の操作で割り当て、複数の変調や深さへの変調を編集できる | 既存のノブ、深さ、Via を生かす。音声レートの接続と通常の変調では対象を区別し、接続元からも追えるようにする |
 | Effect Lanes・Unison ｜ 3 レーン。右側のレーンか Master へ送り、左から連続した範囲に声別 FX を設定できる。音源単体と全体の Unison は作用範囲が異なる | 既存の共通 4 レーンを維持。グループ送信と声別 FX は別の課題。まず声ごとの Sift と合算後の FX で検証し、全ラックの声数分の複製は避ける |
 
-## Charlotte で二重になっているところ
+## Charlotte の処理と互換性
 
-1. [本体](../Effects/charlotte.jsfx) の @block で行・グループと RACK の発振器を別々に準備。@sample では声ごとに [pf_audio_mix](../Effects/generator.jsfx-inc) が先に C〜H を処理し、[行のレシピ](../Effects/recipe-stack-rows.jsfx-inc) の Rack input がステレオ和を読む。通常の Oscillator はその後の行処理で発振する。従って GEN の Osc A から直接 D を変調できず、入力行がなくても RACK の発振は走る。ボタンを戻すだけではこの分断が残る。
+1. 新規の発振器は GEN に集約した。[依存順の計算](../Effects/oscillator-links.jsfx-inc) とグループ内の行順を分離し、[発振処理](../Effects/generator.jsfx-inc) を旧 RACK と共有する。旧曲は Rack input の位置と C〜H の変調を保ったまま再生する。GEN が満杯でも既存の行を取り合わない。
 2. [グループ処理](../Effects/group-output.jsfx-inc) は各声の AMP・Gain・Pan を掛けて加算し、本体が声を合算してから共通 FX に一度渡す。ここで既にグループの区別が消える。送信先の振り分けはグループ加算時に行う。直通も現行の音量・遅延補正・最終段を通し、元信号との二重加算を防ぐ。
 3. [専用ノブ](../Effects/charlotte-named-panel.jsfx-inc) は既存グリッド 22 行とホスト 4 経路への参照、[追加行](../Effects/stack.jsfx-inc) は独自の深さと監視リストを持つ。新しい経路表を丸ごと追加すると削除・Undo・保存・表示の同期箇所が増える。操作と割当先の列挙を共通化し、既存の値は一度だけ評価する。
 
@@ -34,7 +34,7 @@ Kilohearts の [Phase Plant 公式マニュアル](https://kilohearts.com/docs/p
 - [Orchard](../Examples/CharlotteOrchard.RPP) は C と G を合流。前の C が後ろの変調器も参照する。音声の順序制約を通常の変調にまでかけると壊れる。
 - [Parfait](../Examples/CharlotteParfait.RPP) は Orchard を含む複数トラック。別インスタンスとの状態分離も確認する。
 
-旧パッチは読み込み時に内部の処理計画へ変換する案を先に試す。16 行が埋まっている場合や Osc A/B が既にある場合、足りない表示行に押し込んだりホストのスライダーを奪ったりしない。既存経路を再現できるまでは読み込みと再保存を維持する。新規作成用の発振器を恒久的に二系統にしない。
+旧パッチの C〜H はそのまま読み書きし、発振時に GEN と同じ関数を呼ぶ。新規追加は GEN だけにした。[Pollen GEN](../Examples/CharlottePollenGen.RPP) では元の C〜E を GEN で組み直し、再保存後も元の曲と PCM が一致した。
 
 ## Patisserie と Assort の点検
 

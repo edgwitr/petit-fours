@@ -73,7 +73,7 @@ function pf_group_env(buf,stage,stamp,inc,fall,hold,tail) (
 );
 // The MIDI gate outlives any individual output. Use the loudest envelope
 // for voice stealing and retire a released voice only after the final tail.
-function pf_groups_render(runs,n,states,voice,p,amp_a,hz,controls,external,bank,slew)
+function pf_groups_render(runs,n,states,voice,p,amp_a,hz,controls,external,bank,slew,linked)
 instance(left,right) local(g,v,peak,buf) (
   peak=left=right=0;
   loop(n,
@@ -81,7 +81,7 @@ instance(left,right) local(g,v,peak,buf) (
     v=g ? pf_group_env(buf,p[0],p[3],runs[3],runs[4],runs[5],runs[6]) : amp_a;
     peak=max(peak,v);
     buf[0] ? (
-      this.layer.pf_stack_render(runs[0],runs[1],voice,p[3],hz,controls,external,bank,slew);
+      this.layer.pf_stack_render(runs[0],runs[1],voice,p[3],hz,controls,external,bank,slew,linked);
       left+=this.layer.left*v*runs[7]; right+=this.layer.right*v*runs[8];
     );
     runs+=9;

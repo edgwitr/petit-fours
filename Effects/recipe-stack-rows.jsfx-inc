@@ -1,7 +1,7 @@
 <?
 // q is the saved row on insert and the working plan on prepare/render.
 // Only render touches per-voice state b. The host handles note stamps.
-generator(1,"Oscillator",3,0,"OSCILLATOR","osc");
+generator(1,"Oscillator",4,0,"OSCILLATOR","osc");
 stack_field(1,0,2,380,12,osc_tune,osc_tune[2]);
 stack_field(1,1,3,487,100,osc_level,50);
 stack_field(1,2,4,594,100,osc_pan,osc_pan[2]);
@@ -17,9 +17,11 @@ id<=2 ? (
 q[5]=max(1,min(3,floor(q[5]))); q[6]=pf_cents(q[6]);
 q[2]=pf_semitones(q[2]); q[3]*=0.01; q[4]*=0.01;
 <? stack_end(); stack_section(stack_voice_pass); ?>
-step=id<=2 ? pf_semitones(controls[1+id]) : q[2];
 pan=id<=2 ? controls[5+id] : q[4];
-y=pf_stack(b,q[1],hzstep*step,q[5],q[6])*(id<=2 ? controls[3+id] : q[3]);
+linked ? y=b[3] : (
+  step=id<=2 ? pf_semitones(controls[1+id]) : q[2];
+  y=pf_osc_bank(b,q[1],hzstep*step,q[5],q[6],0,0,0)*(id<=2 ? controls[3+id] : q[3]);
+);
 left+=y*pf_pan_gain(-pan); right+=y*pf_pan_gain(pan);
 <? stack_end();
 

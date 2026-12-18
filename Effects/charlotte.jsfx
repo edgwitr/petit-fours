@@ -94,6 +94,7 @@ import reverb.jsfx-inc
 import saturation.jsfx-inc
 import motion.jsfx-inc
 import stack.jsfx-inc
+import oscillator-links.jsfx-inc
 import group-output.jsfx-inc
 import charlotte-bank.jsfx-inc
 import bands.jsfx-inc
@@ -131,6 +132,7 @@ mods=pf_reserve(408);
 patch=pf_reserve(pf_box_size());
 lane=pf_reserve(pf_stack_size());
 groups=pf_reserve(pf_groups_size());
+osc_links=pf_reserve(84); osc_plan=pf_reserve(163);
 !pf_groups_valid(groups,lane) ? pf_groups_init(groups);
 group_runs=pf_reserve(144); group_states=pf_reserve(384);
 memset(group_states,0,384);
@@ -196,9 +198,10 @@ function charlotte_add(kind) (
 <? include("charlotte-fx-panel.jsfx-inc"); ?>
 @serialize
 file_box=pf_midi_end()+812; file_lane=file_box+pf_box_size(); file_groups=file_lane+pf_stack_size();
+file_links=file_groups+pf_groups_size();
 // Load can precede @init. Only accept a complete current-format grid.
 file_avail(0)<0 ? (
-  fmt_version=10;
+  fmt_version=pf_osc_used(file_links) ? 11 : 10;
   file_var(0,fmt_version);
   file_mem(0,pf_midi_end(),812);
   pf_box_file_main(file_box,4);
@@ -208,7 +211,9 @@ file_avail(0)<0 ? (
   file_mem(0,file_groups,pf_groups_size());
   file_mem(0,file_lane+344,480);
   pf_box_file_layers(file_box);
+  fmt_version==11 ? file_mem(0,file_links,84);
 ) : (
+  memset(file_links,0,84);
   pf_groups_init(file_groups);
   memset(pf_midi_end(),0,812);
   memset(file_lane,0,pf_stack_size());
@@ -218,7 +223,7 @@ file_avail(0)<0 ? (
   file_avail(0)>0 ? (
     fmt_version=0;
     file_var(0,fmt_version);
-    fmt_version==7 || fmt_version==8 || fmt_version==9 || fmt_version==10 ? (
+    fmt_version==7 || fmt_version==8 || fmt_version==9 || fmt_version==10 || fmt_version==11 ? (
       file_mem(0,pf_midi_end(),812)!=812 ? memset(pf_midi_end(),0,812) :
       file_avail(0)>0 ? (
         pf_box_file_main(file_box,4);
@@ -235,9 +240,12 @@ file_avail(0)<0 ? (
               file_mem(0,file_groups,pf_groups_size())!=pf_groups_size() ||
                 !pf_groups_valid(file_groups,file_lane) ? pf_groups_init(file_groups);
             );
-            fmt_version==10 ? (
+            fmt_version>=10 ? (
               file_mem(0,file_lane+344,480)!=480 ? memset(file_lane+344,0,480);
               pf_box_file_layers(file_box);
+              fmt_version==11 ? (
+                file_mem(0,file_links,84)==84 ? pf_osc_restore(file_lane,file_links) : memset(file_links,0,84);
+              );
             );
             !link_ok ? memset(file_lane+184,0,640) : (
               file_pair=file_lane+184;
@@ -278,6 +286,7 @@ proc_n=pf_processors(mods,proc_order,held_values);
 macro_i=0; loop(8,src[9+macro_i]=slider(41+macro_i)*0.01; macro_i+=1;);
 memcpy(fx_src+1,src+9,8);
 lane_n=pf_stack_compile(lane,lane_plan,lane_states,fx_src+1,lane_watch);
+osc_n=pf_osc_used(osc_links) ? pf_osc_compile(osc_links,lane_plan,lane_n,osc_plan) : 0;
 group_n=pf_groups_compile(groups,lane_plan,lane_n,group_runs,group_states);
 a_inc=pf_env_attack(slider17);
 a_fall=pf_env_decay(slider18);
@@ -349,7 +358,8 @@ loop(voices,
     fundamental=pf_pitch(p);
     audio_n ? pf_audio_mix(audio_n,audio_order,mods,audio_states,src,voice_i,p[3],fundamental,smooth,stereo)
             : (stereo[0]=stereo[1]=0;);
-    gen.pf_groups_render(group_runs,group_n,group_states,voice_i,p,amp_a,fundamental,state,stereo,table_base,smooth);
+    osc_n ? pf_osc_render(osc_plan,osc_n,voice_i,p[3],fundamental,state);
+    gen.pf_groups_render(group_runs,group_n,group_states,voice_i,p,amp_a,fundamental,state,stereo,table_base,smooth,osc_n);
     amp=p[4]*state[9];
     sum_l+=amp*gen.left; sum_r+=amp*gen.right;
   );
@@ -395,7 +405,7 @@ ui_pick>0 ? (
 );
 ui_links=ui_custom=0;
 factory_group=pf_group_params(groups,0);
-pf_group_mask(groups,lane)>1 || factory_group[4] || factory_group[5] ? ui_custom=1;
+pf_osc_used(osc_links) || pf_group_mask(groups,lane)>1 || factory_group[4] || factory_group[5] ? ui_custom=1;
 // Match factory layouts by ID as well as parameter values.
 gen_expected=0;
 pf_stack_count(lane) ? (
@@ -407,7 +417,7 @@ pf_stack_count(lane) ? (
 ui_i=0; loop(812,grid[ui_i]!=0 ? ui_links+=1; ui_i+=1;);
 ui_i=41; loop(8,slider(ui_i)!=0 ? ui_custom=1; ui_i+=1;);
 ui_pick ? (
-  pf_clip_clear(); pf_groups_init(groups); memset(lane,0,pf_stack_size()); gen_sel=table_zoom=0; lane_reset=1;
+  pf_clip_clear(); memset(osc_links,0,84); pf_groups_init(groups); memset(lane,0,pf_stack_size()); gen_sel=table_zoom=0; lane_reset=1;
 );
 charlotte_presets();
 ui_pick>1 ? (

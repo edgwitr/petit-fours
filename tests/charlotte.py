@@ -80,7 +80,7 @@ def serialized(name):
     order=[i for i,j in [(1,0),(2,6),(3,26)] if float(vals[j])]+[4]
     return encode_state(maps[name],order=[] if name=='Init' else order)
 
-def encode_state(grid,fx_patch=(),order=(1,2,4),rows=None,tail=(),groups=None,layers=None):
+def encode_state(grid,fx_patch=(),order=(1,2,4),rows=None,tail=(),groups=None,layers=None,osc=None):
     assert len(grid)<=812
     lane=list(order)+[0]*(184-len(order))
     for i in order:
@@ -102,6 +102,10 @@ def encode_state(grid,fx_patch=(),order=(1,2,4),rows=None,tail=(),groups=None,la
         assert len(values)==2267 and len(synth)==480 and len(fx)==864
         values[0]=10
         values+=synth+fx
+    if osc is not None:
+        assert len(values)==3611 and len(osc)==84
+        values[0]=11
+        values+=osc
     payload = struct.pack(f'<{len(values)}f',*values)
     lines = textwrap.wrap(base64.b64encode(payload).decode(),128)
     return '      <JS_SER\n'+''.join('        '+x+'\n' for x in lines)+'      >'
@@ -317,6 +321,26 @@ def pollen_demo():
 pollen=root/'Examples/CharlottePollen.RPP'
 check_demo(pollen,pollen_demo())
 
+def pollen_gen_demo():
+    grid=[0]*812
+    grid[371]=-1
+    grid[392:396]=[8,760,14,310]
+    grid[194]=48  # F drives Osc A level.
+    osc=[0]*84
+    osc[3]=1
+    osc[4:8]=[1,1,100,0]
+    osc[20:24]=[1,2,100,0]
+    state=encode_state(grid,order=(1,2,6,4),rows={6:[1,1,7,46,35,1,9,1]},
+                       tail=[0]*568,groups=[0]*22+[10,450,65,350,0,0]*16,
+                       layers=([0]*480,[0]*864),osc=osc)
+    song=expression(state,True).replace('Rack - C x E and H','Pollen GEN - phase and ring')
+    params=song.split('charlotte.jsfx" ""\n        ')[1].splitlines()[0]
+    return song.replace(params,'1 12 0 0 1 9 1 0 42 -35 1 9 '+' '.join(params.split()[12:]))
+
+pollen_gen=root/'Examples/CharlottePollenGen.RPP'
+check_demo(pollen_gen,pollen_gen_demo())
+
+
 def ribbon_demo():
     # One clock drives wavetable position, the synth filter and post-voice Sift.
     rack=[0]*584
@@ -477,7 +501,7 @@ def prism_demo():
 
 prism=root/'Examples/CharlottePrism.RPP'
 check_demo(prism,prism_demo())
-print('31 patches and thirteen Charlotte demos verified')
+print('31 patches and fourteen Charlotte demos verified')
 
 
 
@@ -511,7 +535,7 @@ for example in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen):
 wheel,=read_states(motion.read_text())
 assert wheel[221+2]==6 and wheel[221+10]==13 and wheel[361+1]==1
 def current_state(v):
-    if v[0]==10:
+    if v[0] in (10,11):
         return v
     if v[0]==7:
         v=v+[0]*(2085-len(v))
@@ -558,7 +582,7 @@ if '--check-shared' in sys.argv:
 if '--check-rack' in sys.argv:
     saved = Path(sys.argv[sys.argv.index('--check-rack')+1])
     original = root/'Examples'/saved.name
-    assert original in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen,ribbon,duo,sorbet,glaze,prism) and not saved.samefile(original)
+    assert original in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen,pollen_gen,ribbon,duo,sorbet,glaze,prism) and not saved.samefile(original)
     expected = [current_state(v) for v in read_states(original.read_text())]
     actual=list(read_states(saved.read_text()))
     if original in (ribbon,duo,sorbet,glaze,prism):

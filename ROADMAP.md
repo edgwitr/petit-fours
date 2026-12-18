@@ -1,6 +1,6 @@
 # Petit Fours 開発ロードマップ
 
-2026-12-18 更新。**次は Charlotte で音源を一つ置いて鳴らし、そのまま発振器同士を変調する。** 続いて Cinnamon、Biscuit を優先する。長い IR も Ganache の実装計画に入れた。以下の長さや試作方法は検証用の目安で、配布仕様は実測と試奏で決める。
+2026-12-18 更新。**Charlotte の発振器統合が完了。次は LFO の編集を揃える。** 続いて Cinnamon、Biscuit を優先する。長い IR も Ganache の実装計画に入れた。以下の長さや試作方法は検証用の目安で、配布仕様は実測と試奏で決める。
 
 [実装記録と設計の経緯](DEVELOPMENT-HISTORY.md) ｜ [REAPER 実機確認](GUI-CHECKS.md) ｜ [制作・試奏のルール](AGENTS.md)
 
@@ -8,7 +8,7 @@
 
 | 優先度 | 対象 | 最初に確かめること |
 | --- | --- | --- |
-| 最優先 1 | Charlotte | 最初の一音から Pollen の音まで、同じ音源の操作で作れるか |
+| 最優先 1 | Charlotte | 固定・追加・Global の LFO で同じ設定を同じ操作で扱えるか |
 | 最優先 2 | Cinnamon | 自作波形を読み込んで弾き、曲を開き直して同じ音が出るか |
 | 最優先 3 | Biscuit | ドラム単体でも、ベースと組んでも使いたいキットになるか |
 | 次の実装 4 | Ganache | 長い IR の最後まで、音切れや他の FX への干渉なく鳴らせるか |
@@ -30,11 +30,9 @@
 
 [Phase Plant の公式資料との比較・3 製品のコード点検](Design/Hosts.md) ｜ [公式マニュアル](https://kilohearts.com/docs/phase_plant) ｜ [変調](https://kilohearts.com/docs/modulation)
 
-26a107f で RACK の接続を画面から追えるようにした。一方、[現行の手順](README.md#発振器を選ぶ) で Rack input を手動追加させる判断は見直す。Patisserie の明示配線は Charlotte の要件にしない。最初の一音から音色を深めるまでの手順で評価する。C3 の基準レンダーは C1 着手前に採る。
-
-- [ ] **C1　音源を選べば鳴る。** Init → Oscillator 一つでグループと AMP の標準出力が働く現行 GEN を入口にする。2 台目は同じグループに加算。Sift を上下して処理範囲が変わり、別グループには及ばないことを確認。既存 RACK の導線を残す間は、初回の発音用追加で必要な入力を選択グループに用意する案を試す。既存の入力を移動・重複せず、明示的に切った出力や Mod only は勝手に戻さない。満杯時は操作前に理由を示す。
-- [ ] **C2　同じ音源を変調元にも使う。** GEN の Oscillator から行 ID で別の発振器の Phase・Ring へ送り、元の音だけをミックスから外せるようにする。[Pollen](Examples/CharlottePollen.RPP) を RACK 発振器も Rack input も追加せず作る。変調量、分岐、声の分離、移動・削除・Undo、循環拒否を確認後、線形 FM・Sync とグループを越える接続を試す。RACK は LFO、ADSR、Step、Math などの変調器に集中させる。
-- [ ] **C3　旧曲の音を保って発振処理を一本化する。** 先に Pollen・[Orchard](Examples/CharlotteOrchard.RPP)・[Parfait](Examples/CharlotteParfait.RPP) の基準レンダーを採る。同一 MIDI と設定で変更前後・再保存後の左右差分、打鍵、余韻、マクロを照合。16 行使用中でも欠落させない。旧入力行の位置、変調専用、前後の変調参照を維持してから新規作成の入口を一本に絞る。
+- [x] **C1　音源を選べば鳴る。** 新規発振器は [GEN の Oscillator](README.md#発振器を選ぶ) に統合。RACK のショートカットでも同じグループに加算し、16 行使用中は理由を表示する。
+- [x] **C2　同じ音源を変調元にも使う。** [Pollen GEN](Examples/CharlottePollenGen.RPP) で Osc A から Phase と Ring へ分岐。Linear FM、Sync、Mod only、グループを越える接続に対応。接続は行 ID を追い、循環を拒否する。
+- [x] **C3　旧曲の音を保って発振処理を一本化する。** 発振を共有し、旧曲の RACK と入力行は元の位置で編集可能。自動変換による GEN の行消費はない。[Pollen](Examples/CharlottePollen.RPP)・[Orchard](Examples/CharlotteOrchard.RPP)・[Parfait](Examples/CharlotteParfait.RPP) の変更前後、再保存後、Pollen の GEN 版で [PCM 一致を確認](GUI-CHECKS.md)。
 - [ ] **LFO の編集を揃える。** 固定 A/B、追加 C〜H、FX 共有 Global の周期・同期・位相・波形・極性・打鍵リセットの対応表を作る。共通項目は同じ操作にし、Voice・Free・Global の違いと FX に送れる範囲を表示する。[Sorbet](Examples/CharlotteSorbet.RPP) の和音で全体同期と再打鍵を比較する。
 - [ ] **専用枠と追加行の差を詰める。** 最初の Flour の Tone と Sift の Mix にも変調を付ける。White で Tone を隠しても接続を保持。既存 MATRIX と重複加算せず、既存スライダー番号と保存済みの深さを守る。移動、削除、再追加、Undo、オートメーションを [Duo の検査](tests/charlotte_automation.py) に加える。
 - [ ] **グループ末尾の出力を選ぶ。** まず FX へ送る・直通・変調専用の 3 状態を試す。 [Duo](Examples/CharlotteDuo.RPP) の短い打音だけを乾いたままにして、持続音だけに残響を掛ける。送信量、合算位置、二重出力、遅延補正、最大発音時の負荷を確認。任意位置の出力、Curve Out、Aux 相当の音声経路はこの例で不足が判明してから設計する。

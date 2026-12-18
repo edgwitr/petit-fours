@@ -22,6 +22,17 @@ local(dt,phase,read_phase,value) (
   );
 );
 
+// Sync follows the first unison voice. All voices receive the same input.
+function pf_osc_bank(b,wave,step,count,ratio,mode,signal,wrap) local(i,dt,y) (
+  i=y=0; wrap ? wrap[0]=-1;
+  wave ? loop(count,
+    dt=step*(count==1 ? 1 : i==0 ? 1/ratio : i==1 ? ratio : 1);
+    wrap && !i ? wrap[0]=pf_wrap_fraction(b[0],max(0.000001,min(0.45,dt*(mode==3 ? 1+signal : 1))));
+    y+=pf_generator_tick(b+i,wave,dt,mode,signal); i+=1;
+  );
+  y/count;
+);
+
 // Audio generators run after all modulation, so their inputs may reference
 // any non-audio slot. One phase, note stamp and three smoothed values per voice.
 function pf_audio_prepare(mods,order,states) local(i,n) (
@@ -52,8 +63,7 @@ local(j,i,q,t,pitch,level,pan,y,source,mode,signal,dt) (
       mods[source*68]==5 ? (mode=q[12]; signal=mode==4 ? out[8+source] : out[2+source];);
     );
     dt=hzstep*pf_semitones(t[2]);
-    out[8+i]=pf_wrap_fraction(t[0],max(0.000001,min(0.45,dt*(mode==3 ? 1+signal : 1))));
-    y=pf_generator_tick(t,q[4],dt,mode,signal)*t[3];
+    y=pf_osc_bank(t,q[4],dt,1,1,mode,signal,out+8+i)*t[3];
     out[2+i]=y;
     !q[13] ? (
       out[0]+=y*pf_pan_gain(-t[4]); out[1]+=y*pf_pan_gain(t[4]);

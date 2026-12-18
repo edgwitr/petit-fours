@@ -24,19 +24,6 @@ function pf_osc_tick(buf,kind,step) local(dt,t,y) (
   y;
 );
 
-// A caller owns three consecutive phases. Muting freezes the bank.
-function pf_stack(buf,kind,step,count,ratio) local(i,dt,y) (
-  y=0;
-  kind>0 ? (
-    i=0;
-    loop(count,
-      dt=max(0.000001,step*(count==1 ? 1 : i==0 ? 1/ratio : i==1 ? ratio : 1));
-      y+=pf_osc_tick(buf+i,kind,dt);
-      i+=1;
-    );
-  );
-  y/count;
-);
 function pf_noise() (rand(2.0)-1;);
 
 // DC-corrected variable pulse with both edges band-limited.
