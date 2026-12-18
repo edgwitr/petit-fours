@@ -428,7 +428,7 @@ Init では全マスが空になる。音色を選び直すとマクロは 0 に
 2. 追加行と FX は各パラメータの **+ Mod** で同じ変調元を選ぶ。右隣の深さを上下にドラッグする。
 3. Osc A・B、最初の Flour と Sift、Output には左下の **MOD MATRIX** で **G: Ratio B** などを選び、行ごとに変調先と Depth を指定する。
 
-**開発版の互換性**　Charlotte は保存形式 v13 専用。旧版のプロジェクトを上書きしないこと。v12 以前の曲や FX プリセットは当時の版で開く。旧 LFO A/B と MOD のオートメーションは移行されず、MATRIX の変調元番号も変わった。
+**開発版の互換性**　Charlotte は保存形式 v14 専用。v13 以前の曲や FX プリセットは当時の版で開き、上書きしないこと。旧 RACK の発振器や接続の自動変換は行わない。
 
 GLOBAL と 8 個のマクロは音源と FX で共有する。RACK の変調器は音源側で使う。**FX + Mods presets** は FX と GLOBAL をまとめて交換し、音源から旧 GLOBAL への割り当ても解除する。音源のマクロ割り当ては残る。
 
@@ -474,13 +474,13 @@ Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は S
 - **GLOBAL + FX** と **MACROS** は FX にも使える。Assign の後に FX の + Mod または変調元名を押す。音源専用の変調元は全声を合算した後の FX には送れない。
 - Global を名前付きのノブへ Assign すると MOD MATRIX の空き行を使う。4 行とも使用中なら既存の接続は保持される。
 
-変調表は Osc A・B、最初の Flour（Noise）と Sift、Output に対応する。Osc A・B の Tune・Level・Pan、最初の Flour の Level、最初の Sift の Cutoff・Reso は、追加行と同じくノブ下の **+ Mod** から接続できる。専用枠の **Edit** は変調表と MATRIX の接続をまとめて表示し、元の値を直接編集する。変調表では深さ 0 で接続が消える。
+変調表は Osc A・B、最初の Flour（Noise）と Sift、Output に対応する。Osc A・B の Tune・Level・Pan、最初の Flour の Level、最初の Sift の Cutoff・Reso は、追加行と同じくノブ下の **+ Mod** から接続できる。専用枠の **Edit** は変調表と MATRIX の接続をまとめて表示し、元の値を直接編集する。最初の Flour の Tone と Sift の Mix は **+ Mod** で最大 4 個の変調元を重ねられる。White にしても Tone の接続は残り、Soft または Air に戻すと再び効く。変調表では深さ 0 で接続が消える。
 
 1. **+ Add → Sift** で 2 台目を置き、Cutoff の **+ Mod → Macro 5** を選ぶ。下の **MACROS** で Macro 5 を選んで **Assign → Cutoff** でも接続できる。
 2. M5 の右の数字を上下にドラッグして深さを調整する。初期値の +25% では Macro 5 を 0 から 100% にすると 2 台目の Cutoff が 1 オクターブ上がる。負の値なら下がる。
 3. M5 をクリックして **None** で解除する。追加行を削除するとその行の接続も消える。
 
-追加 Oscillator は Tune・Level・Pan、追加 Flour は Level・Tone、Palmier は Drive・Round・Mix、追加 Sift は Cutoff・Reso・Mix、Coulis は Frequency・Gain・Q に対応する。Notch では Gain を使わない。追加行の各項目には異なる変調元を最大 4 個まで重ねられる。
+追加 Oscillator は Tune・Level・Pan、Flour は Level・Tone、Palmier は Drive・Round・Mix、Sift は Cutoff・Reso・Mix、Coulis は Frequency・Gain・Q に対応する。Notch では Gain を使わない。追加行の各項目には異なる変調元を最大 4 個まで重ねられる。
 
 深さの右の **+** から 2 本目を追加する。接続が複数ある場合は **Edit** で一覧を開く。各行の深さは上下ドラッグで変更、ダブルクリックで 0、**Del** で解除。**Assign** で同じ変調元をもう一度割り当てるとその接続だけ外れる。4 本あるときに別の変調元を追加しようとすると、一覧が開いて既存の接続を選び直せる。
 
@@ -553,44 +553,15 @@ LFO など負の値も出す制御元は、負の区間で変調方向が反転�
 
 ### 発振器を選ぶ
 
-**GEN → + Add → Oscillator** で選択グループに加わり、すぐ弾ける。2 台目も同じグループに足せる。別の余韻で鳴らすときは **+ Group**。RACK の **+ More... → Oscillator** も GEN に追加し、変調器の枠を使わない。
+**GEN → + Add → Oscillator** で選択グループに加わり、すぐ弾ける。2 台目も同じグループに足せる。別の余韻で鳴らすときは **+ Group**。
 
-[Charlotte Pollen GEN](Examples/CharlottePollenGen.RPP) では、01 の Osc A を 02 と 03 が共有する。まず 02 の **Phase / from 01** の右の 100% を下げ、左の音が素直な正弦波に戻るのを聴く。03 の Ring を下げると右の音は掛け算前の音に戻る。
+[Charlotte Pollen](Examples/CharlottePollen.RPP) では、01 の Osc A を 02 と 03 が共有する。まず 02 の **Phase / from 01** の右の 100% を下げ、左の音が素直な正弦波に戻るのを聴く。03 の Ring を下げると右の音は掛け算前の音に戻る。
 
 1. 受け側の **Audio in / Direct** から方式と送り側の行番号を選ぶ。グループを越えても、順番を入れ替えても接続は同じ発振器を追う。循環する候補は出ない。解除は **Direct**。
 2. Phase は位相を最大 ±0.5 周期ずらす。Ring は波形同士を掛け、Linear FM は周波数を線形に変える。右の % を上下にドラッグして量を決める。Sync は送り側の先頭の Unison が一周した時点で位相をリセットし、音量にも変調量にも依存しない。
 3. 送り側の **Mix** を **Mod only** にすると、行名に * が付き、変調だけが残る。変調信号は打鍵ごとに Level の後、Pan・グループ処理の前で分岐する。送り側を削除すると受け側は Direct に戻る。
 
-### 同梱デモの RACK 発振器
-
-[Charlotte Orchard](Examples/CharlotteOrchard.RPP) は Rack input → Sift の 2 行で鳴る。
-Osc C の三角波は Step D で音程、Env F で音量、Draw E で左右の位置が変わる。
-表示上の Level が 0% でも Env F が最大 56% を加える。MACROS の 5 番目を上げると、
-1 オクターブ下の Osc G の正弦波が太くなる。
-
-1. RACK で既存の発振器を選ぶ。**Mix disconnected** のときは、出力したいグループの行を選び、**+ Rack input** を押す。
-2. 波形をクリックして Sine、Triangle、Saw、Square を切り替える。
-3. 下段の Tune（半音）、Level、Pan の値を上下にドラッグする。Shift で微調整、ダブルクリックか右クリックで初期値に戻る。
-4. 各 Source の Off をクリックして変調元を選び、Depth で方向と量を調整する。オシレーターは左右どちらの枠の変調も受け取れる。
-
-接続後は **Rack input** ボタンに行番号とグループが出る。押すとその行に移り、**Osc C** などのボタンから各発振器に戻れる。**Mod only** の音は後ろの発振器の変調にだけ使う。全台が Mod only ならこの行は無音になる。
-
-Rack input を削除しても発振器同士の接続は残り、新しい発振器を足しても行は復活しない。再接続は **+ Rack input** または **+ Add → Rack input**。逆に最後の発振器を消しても行の位置は保たれる。
-
-### 旧 RACK 内の発振器同士の変調
-
-[Charlotte Pollen](Examples/CharlottePollen.RPP) を開いて RACK を選ぶ。
-Osc C は変調専用で、D の位相変調と E のリング変調に同じ信号を送る。
-Env F が C の Level を時間とともに下げるため、打鍵直後の倍音が引いていく。
-C の Level の Depth を下げると、D は正弦波に近づき、E は静かになる。
-
-カード下の **Direct / Mix** をクリックすると、左にある発振器を入力に選べる。
-Phase は位相を最大 ±0.5 周期ずらし、Ring は 2 つの波形を掛け合わせる。
-FM は入力の振幅で周波数を線形に変える。Sync は入力側が 1 周するたびに受け側の位相をリセットする。
-Sync は入力側の Level に依存しない。受け側の Tune を +7 半音にして試す。
-Direct input で入力を解除する。Mod only で直接出力を止めても後段には信号が届く。
-Enable mix output で直接出力を戻せる。入力は各発振器に 1 つ。高い音や強い変調では
-折り返しが出やすいため、まずは正弦波と小さめの Level で試す。
+[Charlotte Orchard](Examples/CharlotteOrchard.RPP) では、Osc A の Tune を Step D、Level を Env F、Pan を Draw E が動かす。Macro 5 を上げると、1 オクターブ下の Osc B が前に出る。[Charlotte Parfait](Examples/CharlotteParfait.RPP) では両方の音を Sift に通した後に FX も重ねている。
 
 ### RACK で変調を組み合わせる
 
@@ -601,7 +572,7 @@ Enable mix output で直接出力を戻せる。入力は各発振器に 1 つ�
 最大のステップでは完全に音が引っ込む。同時に Math H が F の動きを OSC B の音量に加える。
 この 2 経路は間接的な割り当てなので、ノブを選択すると上部に表示される。
 
-C〜H の空き枠で **+ More...** を押すと GEN への追加のほかに次の 4 種類を選べる。空きがないときは編集を保存してから Init で試せる。
+C〜H の空き枠で **+ More...** を押すと 次の 4 種類を選べる。空きがないときは編集を保存してから Init で試せる。
 
 | モジュール | 操作 |
 | --- | --- |
@@ -624,7 +595,7 @@ Math と Hold は既存の変調元、Macro、自分より左の枠を入力に�
 Env C が打鍵から 220 ms でフィルターを開き、Env D が 870 ms かけてビブラートを深くする。
 後から弾いた音は、先に鳴っている音のエンベロープに影響しない。
 
-1. 空き枠で **+ ADSR** を押す。C〜H の 6 枠には 7 種類のモジュールを混在できる。
+1. 空き枠で **+ ADSR** を押す。C〜H の 6 枠には 6 種類のモジュールを混在できる。
 2. A（Attack）、D（Decay）、R（Release）はミリ秒、S（Sustain）は %。数値を上下にドラッグして変更する。
    Shift で微調整、ダブルクリックか右クリックで初期値に戻す。
 3. **Assign** から Cutoff などを選ぶ。別の変調の深さを動かすには、その接続の **Direct** から Env C などを選ぶ。

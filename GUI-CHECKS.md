@@ -25,13 +25,18 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 - [ ] [FirstKeys](Examples/FirstKeys.RPP) で + Sugar and Salt を選び、再生。Undo 1 回で空に戻り、Redo で配線が戻る。
 - [ ] 同じ 2 経路を同一の打鍵強度で聴き比べる。Yeast の Gate を外した状態と Wafer に差し替えた状態で、保存・再読込と Undo 後の入力表示と音を確認する。
 
-## Charlotte ｜ GEN の発振器統合
+## Charlotte v14 ｜ GEN と変調
+
+- [x] REAPER 7.35 で 446/446。Flour の Tone と Sift の Mix の割り当て、White での接続保持、行削除、左右と声の分離を確認。保存後の --check-links も通過。
+- [x] Pollen・Orchard・Parfait、Sorbet・Glaze・Expression の 2 組を変更前と同じ条件でレンダーし、それぞれ PCM が全サンプル一致。
+
+## Charlotte ｜ GEN の発振器統合（旧版）
 
 - [x] 2026-12-18 REAPER 7.35 で 468/468。16 行の逆順接続、声の分離、循環、移動、削除、グループ間の分岐、旧 RACK の編集を検査。保存後の --check-links も通過。
-- [x] [Pollen GEN](Examples/CharlottePollenGen.RPP) のコピーで Osc A を削除し、REAPER の Undo 後に保存。--check-rack で接続を含む保存値が一致。
+- [x] [Pollen](Examples/CharlottePollen.RPP) のコピーで Osc A を削除し、REAPER の Undo 後に保存。--check-rack で接続を含む保存値が一致。
 - [x] Pollen・Orchard・Parfait を 0、12、24 秒から同一 MIDI でレンダー。変更前、変更後、再保存後、先頭を Pollen GEN に置き換えた場合とその再保存後で 48 kHz、24 bit、ステレオの PCM 全 2,121,600 フレームが一致。
 
-## Charlotte ｜ Rack input と発振器
+## Charlotte ｜ Rack input と発振器（旧版）
 
 - [x] 2026-12-18 REAPER 7.35。模擬入力と DSP 検査 466/466。グループ B への追加、A への再接続、発振器と行の独立した削除、空レーンでの追加、行と発振器の往復を確認。保存後に --check-links で照合。
 - [x] Unison 1 と Direct、Level 35%、Pan 中央で 4 波形を各 512 サンプル比較。左右とも最大絶対誤差は 1e-9 未満。[Pollen](Examples/CharlottePollen.RPP) の再生時に C の Mod only、D の Phase C、E の Ring C、Group A の 01 行とステレオ出力を確認。

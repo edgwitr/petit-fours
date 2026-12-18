@@ -55,28 +55,23 @@ left=pf_sift_tick(b,left,g,damp,q[3],q[4]);
 right=pf_sift_tick(b+2,right,g,damp,q[3],q[4]);
 <? stack_end();
 
-generator(4,"Rack input",0,0,"RACK INPUT","rack");
-stack_section(stack_voice_pass); ?>
-left+=external[0]; right+=external[1];
-<? stack_end();
-
-generator(5,"Coulis",4,1,"COULIS","coulis");
-stack_field(5,0,1,460,4,eq_freq,eq_freq[2]);
-stack_field(5,1,2,610,18,eq_gain,eq_gain[2]);
-stack_field(5,2,3,760,3,eq_q,eq_q[2]);
-stack_hide(5,1,4,3);
+generator(4,"Coulis",4,1,"COULIS","coulis");
+stack_field(4,0,1,460,4,eq_freq,eq_freq[2]);
+stack_field(4,1,2,610,18,eq_gain,eq_gain[2]);
+stack_field(4,2,3,760,3,eq_q,eq_q[2]);
+stack_hide(4,1,4,3);
 stack_section(stack_prepare_pass); ?>
 pf_eq_prepare(q+1,q[1],q[2],q[3],q[4]);
 <? stack_end(); stack_section(stack_voice_pass); ?>
 left=pf_eq_tick(q+1,b,left); right=pf_eq_tick(q+1,b+2,right);
 <? stack_end();
 
-generator(6,"Cinnamon",2,0,"CINNAMON","cinnamon");
+generator(5,"Cinnamon",2,0,"CINNAMON","cinnamon");
 stack_compact();
-stack_field(6,0,1,408,100,wt_position,wt_position[2]);
-stack_field(6,1,2,532,12,osc_tune,osc_tune[2]);
-stack_field(6,2,3,656,100,osc_level,50);
-stack_field(6,3,4,780,0,osc_pan,osc_pan[2]);
+stack_field(5,0,1,408,100,wt_position,wt_position[2]);
+stack_field(5,1,2,532,12,osc_tune,osc_tune[2]);
+stack_field(5,2,3,656,100,osc_level,50);
+stack_field(5,3,4,780,0,osc_pan,osc_pan[2]);
 stack_section(stack_prepare_pass); ?>
 q[1]*=0.01; q[2]=pf_semitones(q[2]); q[3]*=0.01; q[4]*=0.01;
 <? stack_end(); stack_section(stack_voice_pass); ?>
@@ -85,11 +80,11 @@ y=pf_table_tick(b,pf_table_bank(bank,q[5]),hzstep*q[2],b[1])*q[3];
 left+=y*pf_pan_gain(-q[4]); right+=y*pf_pan_gain(q[4]);
 <? stack_end();
 
-generator(7,"Palmier",10,1,"PALMIER","plain");
-stack_field(7,0,1,408,36,palm_drive,palm_drive[2]);
-stack_field(7,1,2,532,100,palm_round,palm_round[2]);
-stack_field(7,2,3,656,100,palm_mix,palm_mix[2]);
-stack_field(7,3,4,780,0,palm_tone,palm_tone[2]);
+generator(6,"Palmier",10,1,"PALMIER","plain");
+stack_field(6,0,1,408,36,palm_drive,palm_drive[2]);
+stack_field(6,1,2,532,100,palm_round,palm_round[2]);
+stack_field(6,2,3,656,100,palm_mix,palm_mix[2]);
+stack_field(6,3,4,780,0,palm_tone,palm_tone[2]);
 stack_section(stack_prepare_pass); ?>
 q[1]=pf_gain(q[1]); q[2]*=0.01; q[3]*=0.01; q[4]=pf_lowpass(q[4]);
 <? stack_end(); stack_section(stack_voice_pass); ?>
@@ -97,13 +92,13 @@ left=pf_fade(left,pf_fold_channel(b,left,q[1],q[2],q[4]),q[3]);
 right=pf_fade(right,pf_fold_channel(b+5,right,q[1],q[2],q[4]),q[3]);
 <? stack_end();
 
-generator(8,"Slice",12,0,"SLICE","slice");
+generator(7,"Slice",12,0,"SLICE","slice");
 stack_compact();
-stack_field(8,0,1,384,12,osc_tune,osc_tune[2]);
-stack_field(8,1,2,492,100,osc_level,osc_level[2]);
-stack_field(8,2,3,600,100,osc_pan,osc_pan[2]);
-stack_field(8,3,5,708,100,slice_start,0);
-stack_field(8,4,6,816,100,slice_pos,0);
+stack_field(7,0,1,384,12,osc_tune,osc_tune[2]);
+stack_field(7,1,2,492,100,osc_level,osc_level[2]);
+stack_field(7,2,3,600,100,osc_pan,osc_pan[2]);
+stack_field(7,3,5,708,100,slice_start,0);
+stack_field(7,4,6,816,100,slice_pos,0);
 stack_section(stack_prepare_pass); ?>
 q[1]=pf_semitones(q[1])/pf_note_step(60,base_hz); q[2]*=0.01; q[3]*=0.01;
 <? stack_end(); stack_section(stack_voice_pass); ?>

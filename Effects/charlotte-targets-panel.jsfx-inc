@@ -19,7 +19,7 @@ function charlotte_targets_view() local(source,i,j,q,id,k,v,row,inputs,at,owner,
     );
     i=0; loop(pf_stack_count(lane),
       id=lane[i];
-      id>=6 ? (
+      id>=3 ? (
         k=pf_stack_row(lane,id)[0]; v=pf_stack_links(lane,id); j=0;
         loop(5,
           at=pf_layer_find(v,pf_stack_more(lane,v),source);
@@ -38,14 +38,8 @@ function charlotte_targets_view() local(source,i,j,q,id,k,v,row,inputs,at,owner,
       loop(inputs,
         q[j]==source+8 ? (
           charlotte_module_name(i);
-          inputs==3 ? (
-            strcpy(#target_field,j==1 ? "Tune" : j==2 ? "Level" : "Pan");
-            sprintf(#target_value,j==1 ? "%+.0f st" : "%+.0f %%",q[7+j]);
-          ) : (
-            strcpy(#target_field,inputs==1 ? "Sample" : j==1 ? "Input A" : "Input B");
-            strcpy(#target_value,"Source");
-          );
-          ui_target(#mod_name,#target_field,#target_value) ? (ui_page=3; ui_selected=16+i;);
+          strcpy(#target_field,inputs==1 ? "Sample" : j==1 ? "Input A" : "Input B");
+          ui_target(#mod_name,#target_field,"Source") ? (ui_page=3; ui_selected=16+i;);
         );
         j+=1;
       );
@@ -68,7 +62,7 @@ function charlotte_targets_view() local(source,i,j,q,id,k,v,row,inputs,at,owner,
 );
 function charlotte_grid() local(i,x,row,hot,j,n) (
   ui_page==3 ? charlotte_rack();
-  ui_page==3 && mods[(ui_selected-16)*68]==5 ? charlotte_audio_editor(ui_selected-16) : ui_page!=3 || rates[ui_selected-16]!=0 ? (
+  ui_page!=3 || rates[ui_selected-16]!=0 ? (
     hot=ui_hit(407,561,82,27);
     hot && ui_click ? (ui_arm=!ui_arm; ui_click=0;);
     ui_arm || hot ? ui_orange() : ui_color();
@@ -98,7 +92,7 @@ function charlotte_grid() local(i,x,row,hot,j,n) (
         ) : (
           charlotte_source_label(i+1);
           ui_text(x,631,#charlotte_label,3,1);
-          n+=pf_links_count(pf_stack_links(lane,6),320,2,15+i);
+          n+=pf_links_count(pf_stack_links(lane,3),380,2,15+i);
           sprintf(#charlotte_count,"%d linked",n);
           ui_text(x,656,#charlotte_count,1,1);
         );

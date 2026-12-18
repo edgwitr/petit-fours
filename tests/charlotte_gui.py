@@ -99,37 +99,6 @@ click(90,630,'mods[0]==3',menu=3)
 click(473,408,'mods[5]==0.5')
 
 click(852,606,'!rates[5]',menu=1)
-legacy_h=10+len(frames)
-click(810,630,'mods[340]==5 && mods[346]==35 && charlotte_input_row()<0',menu=0)
-click(500,575,'lane[gen_sel]==5 && gen_sel==3')
-click(85,104,'gen_sel==0')
-click(500,575,'gen_sel==3 && pf_stack_count(lane)==4')
-click(164,575,'ui_page==1')
-click(825,151,'ui_page==3 && ui_selected==21')
-click(810,658,'mods[344]==3',menu=3)
-click(63,764,'mods[345]==12',dy=-12)
-click(166,764,'mods[341]==20',menu=18)
-click(269,764,'mods[348]==7',dy=5)
-click(351,764,'mods[346]==60',dy=-25)
-click(454,764,'mods[342]==13',menu=11)
-click(557,764,'mods[349]==-25',dy=75)
-click(639,764,'mods[347]==-30',dy=30)
-click(742,764,'mods[343]==17',menu=15)
-click(845,764,'mods[350]==80',dy=-30)
-click(639,764,'mods[347]==0',button=2)
-click(132,606,'!mods[343] && mods[341]==20 && mods[342]==13',menu=1)
-click(810,631,'ui_selected==21')
-click(742,764,'mods[343]==18',menu=15)
-
-legacy_c=10+len(frames)
-click(90,630,'mods[0]==5',menu=0)
-click(90,681,'mods[13]==1',menu=2)
-click(810,681,'mods[351]==1 && mods[352]==1',menu=3)
-click(810,681,'mods[351]==1 && mods[352]==2',menu=4)
-click(810,681,'mods[351]==1 && mods[352]==3',menu=5)
-click(810,681,'mods[351]==1 && mods[352]==4',menu=6)
-click(132,606,'!mods[351] && !mods[352]',menu=1)
-
 click(1070,25,'patch[8]==45 && patch[20]==43 && patch[32]==44 && patch[44]==47 && patch[53]==4',menu=11)
 click(1070,25,'patch[8]==34 && patch[20]==35 && patch[32]==41 && patch[44]==39 && patch[50]==4',menu=10)
 click(1070,25,'patch[8]==29 && patch[20]==26 && patch[32]==28 && patch[44]==31',menu=9)
@@ -174,7 +143,7 @@ click(450,25,menu=1)
 click(130,181,'lane[0]==1')
 click(815,272,'osc_links[3]')
 click(357,575,'ui_page==3')
-click(90,630,'lane[1]==2 && !mods[0] && charlotte_input_row()<0',menu=5)
+click(238,72,'lane[1]==2 && !rates[0]',menu=1)
 click(550,272,'osc_links[4]==1 && osc_links[5]==1 && osc_links[6]==100',menu=2)
 click(729,272,'osc_links[6]==75',dy=25)
 click(210,136,'lane[0]==2 && osc_links[4]==1 && !pf_osc_accept(lane,osc_links,1,2)')
@@ -201,16 +170,16 @@ click(480,233,'named_editor && named_collect(0)==2')
 click(740,377,'slider30<0 && grid[80]>25',dy=24)
 click(855,262,'!named_editor')
 click(238,72,'lane[2]==6',menu=3)
-click(480,233,'lane[184]==1',menu=2)
-click(505,233,'lane[185]<0 && grid[80]>25',dy=36)
-click(210,171,'lane[1]==6 && lane[2]==4 && lane[185]<0 && grid[80]>25')
+click(480,233,'lane[214]==1',menu=2)
+click(505,233,'lane[215]<0 && grid[80]>25',dy=36)
+click(210,171,'lane[1]==6 && lane[2]==4 && lane[215]<0 && grid[80]>25')
 click(261,575,'ui_page==2')
 click(747,574,'targets_macro==1 && target_count==2')
 click(450,250,'gen_sel==2 && !targets_macro')
 click(747,574,'targets_macro==1 && target_count==2')
 click(450,294,'gen_sel==1 && !targets_macro')
-click(286,170,'!lane[2] && !grid[80] && !slider28 && !slider30 && lane[185]<0')
-click(238,72,'lane[2]==4 && !named_collect(0) && lane[185]<0',menu=3)
+click(286,170,'!lane[2] && !grid[80] && !slider28 && !slider30 && lane[215]<0')
+click(238,72,'lane[2]==4 && !named_collect(0) && lane[215]<0',menu=3)
 click(450,25,menu=1)
 click(130,181,'lane[0]==1 && !lane[1] && slider1==3')
 click(238,72,'lane[1]==4',menu=3)
@@ -235,7 +204,8 @@ click(130,181,'lane[0]==1')
 click(238,72,'lane[1]==4',menu=3)
 click(718,70,'slider15==2')
 click(740,160,'lane[44]<80',dy=55)
-click(238,72,'lane[2]==6 && lane[56]==5',menu=5)
+click(740,233,'pf_stack_links(lane,4)[4]==7 && !grid[140]',menu=8)
+click(238,72,'lane[2]==6 && lane[56]==4',menu=4)
 click(460,160,'lane[57]>1000',dy=-20)
 click(460,160,'lane[57]==1000',button=2)
 click(610,160,'lane[58]<0',dy=25)
@@ -244,37 +214,37 @@ click(760,160,'lane[59]>1',dy=-30)
 click(760,160,'lane[59]==1',button=2)
 click(812,70,'lane[60]==3')
 click(610,160,'!lane[58]',dy=-25)
-click(610,233,'!lane[186] && !lane[187]',menu=3)
+click(610,233,'!lane[216] && !lane[217]',menu=3)
 click(488,70,'!lane[60]')
-click(610,233,'lane[186]==2',menu=3)
-click(812,70,'lane[60]==3 && lane[186]==2')
-click(580,233,'lane[186]==2',menu=1)
-click(488,70,'!lane[60] && lane[186]==2')
-click(580,233,'!lane[186] && !lane[187]',menu=1)
+click(610,233,'lane[216]==2',menu=3)
+click(812,70,'lane[60]==3 && lane[216]==2')
+click(580,233,'lane[216]==2',menu=1)
+click(488,70,'!lane[60] && lane[216]==2')
+click(580,233,'!lane[216] && !lane[217]',menu=1)
 click(238,72,'lane[3]==7 && lane[64]==3',menu=3)
 click(261,575,'ui_page==2')
 click(504,642,'ui_selected==12')
 click(448,575,'ui_arm')
-click(480,160,'!ui_arm && lane[194]==5 && lane[195]==0.25 && lane[65]==2400')
+click(480,160,'!ui_arm && lane[224]==5 && lane[225]==0.25 && lane[65]==2400')
 click(448,575,'ui_arm')
-click(480,160,'!ui_arm && !lane[194] && !lane[195]')
+click(480,160,'!ui_arm && !lane[224] && !lane[225]')
 click(448,575,'ui_arm')
-click(480,160,'!ui_arm && lane[194]==5 && lane[195]==0.25')
-click(505,233,'lane[195]<0',dy=36)
-click(211,201,'lane[2]==7 && lane[194]==5 && lane[195]<0')
+click(480,160,'!ui_arm && lane[224]==5 && lane[225]==0.25')
+click(505,233,'lane[225]<0',dy=36)
+click(211,201,'lane[2]==7 && lane[224]==5 && lane[225]<0')
 click(85,104,'!gen_sel')
 click(747,574,'targets_macro==5 && target_count==1 && !strcmp(pf_stack_field_name(3,0),"Cutoff")')
-click(450,250,'!targets_macro && gen_sel==2 && lane[195]<0')
-click(610,233,'lane[196]==8',menu=9)
-click(580,233,'!lane[196] && !lane[197]',menu=1)
-click(286,170,'!lane[194] && !lane[195] && lane[2]==6')
-click(238,72,'lane[3]==7 && !lane[194]',menu=3)
-click(480,233,'lane[194]==5',menu=6)
-click(238,72,'lane[4]==8 && lane[72]==6 && lane[73]==25 && !lane[74] && lane[75]==50',menu=6)
+click(450,250,'!targets_macro && gen_sel==2 && lane[225]<0')
+click(610,233,'lane[226]==8',menu=9)
+click(580,233,'!lane[226] && !lane[227]',menu=1)
+click(286,170,'!lane[224] && !lane[225] && lane[2]==6')
+click(238,72,'lane[3]==7 && !lane[224]',menu=3)
+click(480,233,'lane[224]==5',menu=6)
+click(238,72,'lane[4]==8 && lane[72]==5 && lane[73]==25 && !lane[74] && lane[75]==50',menu=5)
 click(550,70,'lane[77]==3',menu=4)
 click(770,70,'table_zoom==8')
 click(408,160,'lane[73]==25',dy=-25)
-click(408,187,'!lane[204]',menu=6)
+click(408,187,'!lane[234]',menu=6)
 click(770,70,'!table_zoom')
 click(408,160,'lane[73]>25',dy=-35)
 click(408,160,'lane[73]==25',button=2)
@@ -282,35 +252,38 @@ click(532,160,'lane[74]>0',dy=-35)
 click(532,160,'!lane[74]',button=2)
 click(656,160,'lane[75]<50',dy=35)
 click(656,160,'lane[75]==50',button=2)
-click(408,187,'lane[204]==5 && lane[205]==0.25',menu=6)
-click(532,187,'lane[206]==2',menu=3)
-click(656,187,'lane[208]==8',menu=9)
-click(210,236,'lane[3]==8 && lane[204]==5 && lane[194]==5')
-click(289,202,'lane[3]==7 && !lane[204] && lane[194]==5')
+click(408,187,'lane[234]==5 && lane[235]==0.25',menu=6)
+click(532,187,'lane[236]==2',menu=3)
+click(656,187,'lane[238]==8',menu=9)
+click(210,236,'lane[3]==8 && lane[234]==5 && lane[224]==5')
+click(289,202,'lane[3]==7 && !lane[234] && lane[224]==5')
 click(238,72,'lane[4]==3 && lane[35]==1',menu=2)
 click(526,70,'!lane[35]')
 click(545,160,'lane[34]>3800',dy=-25)
 click(545,160,'lane[34]==3800',button=2)
+click(545,233,'pf_stack_links(lane,3)[2]==6',menu=7)
+click(625,70,'lane[35]==1 && pf_stack_links(lane,3)[2]==6')
+click(526,70,'!lane[35] && pf_stack_links(lane,3)[2]==6')
 click(238,72,'lane[5]==8 && lane[75]==2',menu=2)
-click(545,233,'lane[206]==5',menu=6)
+click(545,233,'lane[236]==5',menu=6)
 click(625,70,'lane[75]==1')
 click(545,160,'lane[74]==3800',dy=-25)
-click(515,233,'lane[206]==5',menu=1)
-click(722,70,'lane[75]==2 && lane[206]==5')
+click(515,233,'lane[236]==5',menu=1)
+click(722,70,'lane[75]==2 && lane[236]==5')
 click(48,277,'!gen_sel')
 click(263,277,'gen_sel==5')
 click(263,277,'gen_sel==5')
-click(211,104,'gen_sel==4 && lane[4]==8 && lane[206]==5')
-click(248,234,'gen_sel==5 && lane[5]==8 && lane[206]==5')
-click(289,104,'!lane[5] && !lane[206] && gen_sel==4')
+click(211,104,'gen_sel==4 && lane[4]==8 && lane[236]==5')
+click(248,234,'gen_sel==5 && lane[5]==8 && lane[236]==5')
+click(289,104,'!lane[5] && !lane[236] && gen_sel==4')
 click(289,234,'!lane[4]')
-click(238,72,'lane[4]==8 && lane[72]==7 && lane[73]==12 && lane[74]==20 && lane[75]==45 && lane[76]==12000',menu=7)
-click(408,233,'lane[204]==2',menu=3)
+click(238,72,'lane[4]==8 && lane[72]==6 && lane[73]==12 && lane[74]==20 && lane[75]==45 && lane[76]==12000',menu=6)
+click(408,233,'lane[234]==2',menu=3)
 click(780,160,'lane[76]<12000',dy=25)
 click(780,160,'lane[76]==12000',button=2)
 click(408,160,'lane[73]>12',dy=-20)
 click(408,160,'lane[73]==12',button=2)
-click(289,234,'!lane[4] && !lane[204]')
+click(289,234,'!lane[4] && !lane[234]')
 
 click(1030,99,'patch[8]==1',menu=1)
 click(1201,335,'patch[344]==2',menu=3)
@@ -328,17 +301,17 @@ click(373,606,'!box_edit')
 
 # Link one shared Ratio to Cinnamon, the matrix and Sift. Deleting
 # its stable slot must unlink all three before the slot can be reused.
-click(238,72,'lane[4]==8 && lane[72]==6',menu=6)
+click(238,72,'lane[4]==8 && lane[72]==5',menu=5)
 click(708,668,'ui_arm && ui_selected==10')
-click(408,131,'lane[204]==10 && patch[11]==10 && !ui_arm')
+click(408,131,'lane[234]==10 && patch[11]==10 && !ui_arm')
 click(61,575,'ui_page==0')
 click(80,640,'slider28==7',menu=8)
 click(1240,616,'ui_page==4 && ui_selected==9')
 click(373,606,'!box_edit')
-click(403,669,'!lane[204] && !lane[205] && !slider28 && !patch[11] && lane[194]==5',menu=1)
-click(408,187,'lane[204]==11',menu=11)
-click(1070,25,'!lane[204] && lane[194]==5 && patch[11]==10',menu=12)
-click(408,187,'lane[204]==10 && lane[205]==0.25',menu=11)
+click(403,669,'!lane[234] && !lane[235] && !slider28 && !patch[11] && lane[224]==5',menu=1)
+click(408,187,'lane[234]==11',menu=11)
+click(1070,25,'!lane[234] && lane[224]==5 && patch[11]==10',menu=12)
+click(408,187,'lane[234]==10 && lane[235]==0.25',menu=11)
 click(61,575,'ui_page==0')
 click(80,640,'slider28==7',menu=8)
 click(380,640,'slider30>0',dy=-30)
@@ -381,7 +354,7 @@ click(747,574,'target_count==2')
 click(450,294,'!targets_macro && fx_pair==2 && selected==3')
 click(747,574,'target_count==2')
 click(450,250,'!targets_macro')
-click(249,70,'pf_stack_row(lane,lane[gen_sel])[0]==8',menu=8)
+click(249,70,'pf_stack_row(lane,lane[gen_sel])[0]==7',menu=7)
 click(824,68,'pf_stack_row(lane,lane[gen_sel])[4]==4')
 click(816,187,'pf_stack_links(lane,lane[gen_sel])[8]==5',menu=6)
 click(708,187,'pf_stack_links(lane,lane[gen_sel])[6]==2',menu=3)
@@ -399,8 +372,8 @@ click(448,575,'ui_arm')
 click(816,131,'!ui_arm && pf_stack_links(lane,lane[gen_sel])[8]==5 && pf_stack_more(lane,pf_stack_links(lane,lane[gen_sel])+8)[0]==23')
 # Build two independent outputs, insert back into A and move the filter.
 click(450,25,'!rates[0] && !env_params[2]',menu=1)
-click(240,72,'lane[0]==6 && !groups[6]',menu=8)
-click(144,72,'lane[1]==7 && groups[7]==1',menu=6)
+click(240,72,'lane[0]==6 && !groups[6]',menu=7)
+click(144,72,'lane[1]==7 && groups[7]==1',menu=5)
 click(313,503,'pf_group_params(groups,1)[3]>350 && slider20==350',dy=-30)
 click(397,503,'pf_group_params(groups,1)[4]<0',dy=20)
 click(279,327,'pf_group_params(groups,1)[5]>0',dy=-20)
@@ -415,11 +388,11 @@ click(55,503,'pf_group_params(groups,1)[0]>10',dy=-55)
 click(1100,616,'ui_page==3 && ui_selected==16')
 click(90,682,'rates[0]==-1')
 click(448,575,'ui_arm')
-click(408,131,'lane[194]==23 && !ui_arm')
-click(132,606,'!rates[0] && !lane[194] && !lane[195]',menu=1)
+click(408,131,'lane[224]==23 && !ui_arm')
+click(132,606,'!rates[0] && !lane[224] && !lane[225]',menu=1)
 click(234,682,'rates[1]==-1')
 click(448,575,'ui_arm')
-click(408,131,'lane[194]==24')
+click(408,131,'lane[224]==24')
 click(1240,616,'ui_page==4 && pf_box_kind(patch,0)==1',menu=1)
 click(100,780,'patch[585]==90 && box_edit==1',dy=-90)
 click(350,645,'patch[586]==1')
@@ -444,27 +417,27 @@ click(463,496,'mods[4]==-0.5')
 click(90,659,'!mods[0] && shapes[2]==1',menu=2)
 click(90,659,'mods[0]==3 && mods[4]==-0.5 && mods[2]==3',menu=6)
 click(448,575,'ui_arm')
-click(532,131,'lane[196]==23 && !ui_arm')
+click(532,131,'lane[226]==23 && !ui_arm')
 click(130,681,'synced[0]==1')
 
 # Layer a per-note drawing, macro and global LFO on Env D.
 click(448,575,'ui_arm')
-click(408,131,'!ui_arm && lane[194]==24 && lane[374]==23')
-click(408,187,'layer_pair==lane+194 && layer_synth')
-click(730,376,'lane[375]<0',dy=35)
-click(500,420,'lane[376]==1',menu=2)
-click(500,465,'layer_warning==2 && !lane[378]',menu=2)
-click(500,465,'lane[378]==9 && !layer_warning',menu=10)
+click(408,131,'!ui_arm && lane[224]==24 && lane[494]==23')
+click(408,187,'layer_pair==lane+224 && layer_synth')
+click(730,376,'lane[495]<0',dy=35)
+click(500,420,'lane[496]==1',menu=2)
+click(500,465,'layer_warning==2 && !lane[498]',menu=2)
+click(500,465,'lane[498]==9 && !layer_warning',menu=10)
 click(856,263,'!layer_pair')
 click(976,616,'ui_page==1 && ui_selected==3')
 click(448,575,'ui_arm')
-click(408,131,'layer_warning==1 && layer_pair && lane[378]==9')
-click(885,375,'lane[374]==1 && lane[376]==9 && !lane[378]')
+click(408,131,'layer_warning==1 && layer_pair && lane[498]==9')
+click(885,375,'lane[494]==1 && lane[496]==9 && !lane[498]')
 click(855,262,'!layer_pair')
 click(261,575,'ui_page==2')
 click(747,574,'targets_macro==1 && target_count>=1')
 click(450,250,'!targets_macro && gen_sel==2')
-click(408,187,'layer_pair==lane+194')
+click(408,187,'layer_pair==lane+224')
 
 if '--shared' in sys.argv:
     frames=frames[:shared_end]
@@ -476,7 +449,7 @@ if glaze:
     click(261,575,'ui_page==2')
     click(747,574,'target_count==2 && targets_macro==1')
     click(450,250,'gen_sel==0 && !targets_macro')
-    click(816,187,'layer_pair==lane+192 && layer_extra[4]==19')
+    click(816,187,'layer_pair==lane+222 && layer_extra[4]==19')
     click(730,420,'layer_extra[3]<-0.28',dy=13)
     click(855,262,'!layer_pair')
     click(747,574,'target_count==2')
@@ -484,7 +457,7 @@ if glaze:
     click(980,427,'layer_pair==patch+11 && layer_extra[0]==1')
     click(730,377,'layer_extra[1]>0.42',dy=-13)
     click(855,262,'!layer_pair')
-    click(816,187,'layer_pair==lane+192')
+    click(816,187,'layer_pair==lane+222')
     frames.extend([(0,0,0,0,'')]*45)
     click(885,375,'layer_extra[0]==1 && layer_extra[2]==19 && !layer_extra[4]')
 
@@ -501,9 +474,6 @@ src = src.replace('mouse_x','qa_x').replace('mouse_y','qa_y').replace('mouse_cap
 start = ['qa_frame+=1; qa_x=mouse_x; qa_y=mouse_y; qa_cap=mouse_cap; qa_menu=0;',
          'mouse_cap&3 ? (qa_seen+=1; qa_lastx=mouse_x; qa_lasty=mouse_y;);',
          'qa_s=min(gfx_w/1330,gfx_h/830);']
-# Saved rack oscillators are still editable but cannot be created in RACK.
-for frame,slot in [(legacy_h,5),(legacy_c,0)]:
-    start.append(f'qa_frame=={frame} ? (qa_old=mods+68*{slot}; memset(qa_old,0,68); rates[{slot}]=1; qa_old[0]=5; qa_old[4]=1; qa_old[6]=35; qa_old[8]=12; qa_old[9]=qa_old[10]=50;);')
 end = []
 for i,(x,y,b,m,check) in enumerate(frames,10):
     start.append(f'qa_frame=={i} ? (qa_x={x}*qa_s; qa_y={y}*qa_s; qa_cap={b}; qa_menu={m};);')
@@ -575,48 +545,22 @@ qa_frame==6 ? (
 """)
 end.append("""
 qa_frame==7 ? (
-  memset(1152000,0,1000);
-  1152000[0]=5; 1152000[4]=1; 1152000[6]=50; 1152000[7]=-100;
-  1152000[1]=18; 1152000[8]=12; 1152500[18]=1;
-  qa_count=pf_audio_prepare(1152000,1152440,1152600);
-  pf_audio_mix(qa_count,1152440,1152000,1152600,1152500,0,1,0.125,1,1152900);
-  qa_count==1 && 1152600[0]==0.25 ? qa_pass+=1 : strcat(#qa_fail," pitch");
-  pf_audio_mix(qa_count,1152440,1152000,1152600,1152500,0,1,0.125,1,1152900);
-  1152900[0]>0.7 && 1152900[1]==0 ? qa_pass+=1 : strcat(#qa_fail," pan");
-  pf_audio_mix(qa_count,1152440,1152000,1152600,1152500,1,2,0.125,1,1152900);
-  1152600[0]==0.5 && 1152600[5]==0.25 ? qa_pass+=1 : strcat(#qa_fail," phase");
-  1152000[2]=13; 1152000[9]=-50; 1152500[13]=1;
-  pf_audio_mix(qa_count,1152440,1152000,1152600,1152500,1,2,0.125,1,1152900);
-  1152900[0]==0 && 1152900[1]==0 ? qa_pass+=1 : strcat(#qa_fail," level");
-  memset(1152000,0,408);
-  memset(1152600,0,240);
-  1152000[0]=1152000[68]=5;
-  1152000[4]=1152000[72]=1;
-  1152000[6]=50; 1152000[74]=100;
-  1152000[13]=1; 1152000[79]=1; 1152000[80]=1;
-  qa_count=pf_audio_prepare(1152000,1152440,1152600);
-  1152600[1]=1152600[41]=7; 1152600[0]=0.25;
-  pf_audio_mix(qa_count,1152440,1152000,1152600,1152500,0,7,0.125,1,1152900);
-  abs(1152900[0]-1)<0.00001 && 1152600[40]==0.125 ? qa_pass+=1 : strcat(#qa_fail," PM");
-  1152600[0]=1152600[40]=0.25; 1152000[80]=2;
-  pf_audio_mix(qa_count,1152440,1152000,1152600,1152500,0,7,0.125,1,1152900);
-  abs(1152900[0]-0.5)<0.00001 ? qa_pass+=1 : strcat(#qa_fail," RM");
-  pf_audio_mix(qa_count,1152440,1152000,1152600,1152500,1,8,0.125,1,1152900);
-  1152900[0]==0 && 1152900[2]==0 ? qa_pass+=1 : strcat(#qa_fail," isolation");
-  1152600[0]=0.25; 1152600[40]=0; 1152000[80]=3;
-  pf_audio_mix(qa_count,1152440,1152000,1152600,1152500,0,7,0.125,1,1152900);
-  abs(1152600[40]-0.1875)<0.00001 ? qa_pass+=1 : strcat(#qa_fail," FM");
-  1152600[0]=0.9375; 1152600[40]=0.25; 1152000[80]=4;
-  pf_audio_mix(qa_count,1152440,1152000,1152600,1152500,0,7,0.125,1,1152900);
-  abs(1152600[40]-0.0625)<0.00001 ? qa_pass+=1 : strcat(#qa_fail," Sync");
+  // Exercise all audio input modes directly on the shared GEN oscillator.
+  qa_b=1152000; qa_b[0]=0;
+  pf_generator_tick(qa_b,1,0.125,1,0.5)==1 && qa_b[0]==0.125 ?
+    qa_pass+=1 : strcat(#qa_fail," PM");
+  qa_b[0]=0.25;
+  pf_generator_tick(qa_b,1,0.125,2,0.5)==0.5 ? qa_pass+=1 : strcat(#qa_fail," RM");
+  qa_b[0]=0; pf_generator_tick(qa_b,1,0.125,3,0.5);
+  qa_b[0]==0.1875 ? qa_pass+=1 : strcat(#qa_fail," FM");
+  pf_generator_tick(qa_b,1,0.125,4,pf_wrap_fraction(0.9375,0.125));
+  qa_b[0]==0.0625 ? qa_pass+=1 : strcat(#qa_fail," Sync");
   qa_wave=1; qa_error=0;
   loop(4,
     memset(1152000,0,1000);
-    1152000[0]=5; 1152000[4]=qa_wave; 1152000[6]=35;
     loop(512,
-      qa_ref=pf_osc_tick(1152950,qa_wave,1/97)*0.35;
-      pf_audio_mix(1,1152440,1152000,1152600,1152500,0,qa_wave,1/97,1,1152900);
-      qa_error=max(qa_error,max(abs(qa_ref-1152900[0]),abs(qa_ref-1152900[1])));
+      qa_ref=pf_osc_tick(1152950,qa_wave,1/97);
+      qa_error=max(qa_error,abs(qa_ref-pf_osc_bank(qa_b,qa_wave,1/97,1,1,0,0,0)));
     );
     qa_wave+=1;
   );
@@ -638,26 +582,28 @@ qa_frame==8 ? (
   );
   qa_ok && qa_tab==table_base+pf_table_cells() ? qa_pass+=1 : strcat(#qa_fail," frames");
   memset(1200000,0,5000);
-  qa_lane=1200000; qa_plan=1200850; qa_states=1201000;
+  qa_lane=1200000; qa_plan=1200950; qa_states=1201100;
   qa_ext=1204000; qa_ctrl=1204010;
-  qa_ext[0]=1; qa_ext[1]=-1; qa_ctrl[0]=400;
-  !pf_stack_insert(qa_lane,1,2) && !pf_stack_insert(qa_lane,6,4) &&
+  qa_ctrl[0]=400;
+  !pf_stack_insert(qa_lane,1,2) && !pf_stack_insert(qa_lane,5,4) &&
     !pf_stack_add(qa_lane,0) && !pf_stack_count(qa_lane) ? qa_pass+=1 : strcat(#qa_fail," reserved");
   pf_stack_add(qa_lane,1)==1 && pf_stack_add(qa_lane,1)==2 && pf_stack_add(qa_lane,1)==6 &&
-    pf_stack_add(qa_lane,4)==5 && !pf_stack_add(qa_lane,4) ? qa_pass+=1 : strcat(#qa_fail," named");
+    pf_stack_add(qa_lane,4)==7 ? qa_pass+=1 : strcat(#qa_fail," named");
   qa_q=pf_stack_row(qa_lane,2); qa_q[3]=71;
   pf_stack_edit(qa_lane,1,0)==2 && !qa_q[3] && qa_q[7]==1 && pf_stack_add(qa_lane,1)==2 &&
     qa_q[7]==2 && qa_lane[3]==2 && pf_stack_valid(qa_lane) ? qa_pass+=1 : strcat(#qa_fail," recycle");
   memset(qa_lane,0,pf_stack_size());
-  pf_stack_insert(qa_lane,5,4); pf_stack_insert(qa_lane,4,3);
+  pf_stack_insert(qa_lane,7,1);
+  qa_q=pf_stack_row(qa_lane,7); qa_q[1]=2; qa_q[3]=100; qa_q[4]=-60;
+  pf_stack_insert(qa_lane,4,3);
   qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1210000);
-  qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext,table_base,smooth,0);
-  qa_gen.left>0 && qa_gen.left<0.1 && qa_gen.left==-qa_gen.right ?
+  qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,table_base,smooth,0);
+  qa_gen.left<0 && qa_gen.left>-0.1 && qa_gen.left==2*qa_gen.right ?
     qa_pass+=1 : strcat(#qa_fail," filtered");
   pf_stack_edit(qa_lane,1,-1);
   qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1210000);
-  qa_gen.pf_stack_render(qa_plan,qa_n,1,2,0.01,qa_ctrl,qa_ext,table_base,smooth,0);
-  qa_gen.left==1 && qa_gen.right==-1 ? qa_pass+=1 : strcat(#qa_fail," dry");
+  qa_gen.pf_stack_render(qa_plan,qa_n,1,2,0.01,qa_ctrl,table_base,smooth,0);
+  qa_gen.left==-sqrt(1.6) && qa_gen.left==2*qa_gen.right ? qa_pass+=1 : strcat(#qa_fail," dry");
   qa_j=6; loop(16,pf_stack_insert(qa_lane,qa_j,1); qa_j+=1;);
   pf_stack_count(qa_lane)==16 && !pf_stack_insert(qa_lane,21,1) &&
     !pf_stack_edit(qa_lane,0,-1) && !pf_stack_edit(qa_lane,15,1) && pf_stack_valid(qa_lane) ? qa_pass+=1 : strcat(#qa_fail," capacity");
@@ -665,8 +611,8 @@ qa_frame==8 ? (
   !pf_stack_valid(qa_lane) ? qa_pass+=1 : strcat(#qa_fail," duplicate");
   memset(qa_lane,0,184);
   qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1210000);
-  qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext,table_base,smooth,0);
-  pf_stack_insert(qa_lane,4,3); pf_stack_insert(qa_lane,6,5);
+  qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,table_base,smooth,0);
+  pf_stack_insert(qa_lane,4,3); pf_stack_insert(qa_lane,6,4);
   qa_filter=pf_stack_row(qa_lane,4); qa_eq=pf_stack_row(qa_lane,6);
   qa_filter[1]==2400 && qa_filter[2]==18 && qa_filter[3]==0 && qa_filter[4]==100 &&
     qa_eq[1]==1000 && !qa_eq[2] && qa_eq[3]==1 && !qa_eq[4] ? qa_pass+=1 : strcat(#qa_fail," init");
@@ -693,7 +639,7 @@ qa_frame==8 ? (
   qa_plan[20]==0.5 && qa_plan[21]==1 && qa_plan[22]==-1 ? qa_pass+=1 : strcat(#qa_fail," osc");
   !qa_gen.left && !qa_gen.right ? qa_pass+=1 : strcat(#qa_fail," empty");
   memset(qa_lane,0,pf_stack_size()); memset(qa_states,0,<? printf("%d",21*row_cells); ?>);
-  pf_stack_insert(qa_lane,6,6); pf_stack_insert(qa_lane,7,6);
+  pf_stack_insert(qa_lane,6,5); pf_stack_insert(qa_lane,7,5);
   qa_links=pf_stack_links(qa_lane,6);
   qa_links[0]=qa_links[2]=qa_links[4]=5;
   qa_links[1]=0.75; qa_links[3]=1; qa_links[5]=-0.25;
@@ -729,35 +675,40 @@ qa_frame==8 ? (
   pf_stack_row(qa_lane,7)[5]=4; pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1210000);
   qa_error=qa_energy=0; qa_a=1204100; qa_b=1204110;
   loop(128,
-    qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext,table_base,smooth,0);
+    qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,table_base,smooth,0);
     qa_ref=0.25*pf_table_tick(qa_a,table_base,0.02,1)+0.5*pf_table_tick(qa_b,pf_table_bank(table_base,4),0.01,0.25);
     qa_energy+=abs(qa_ref);
     qa_error+=abs(qa_gen.left-qa_ref)+abs(qa_gen.right-qa_ref);
   );
   qa_energy>1 && qa_error<0.00001 ? qa_pass+=1 : strcat(#qa_fail," table audio");
-  qa_gen.pf_stack_render(qa_plan,qa_n,1,2,0.01,qa_ctrl,qa_ext,table_base,smooth,0);
+  qa_gen.pf_stack_render(qa_plan,qa_n,1,2,0.01,qa_ctrl,table_base,smooth,0);
   qa_plan[7][0]==qa_a[0] && qa_plan[16][0]==qa_b[0] &&
     qa_plan[7][<? printf("%d",voice_cells); ?>]==0.02 && qa_plan[16][<? printf("%d",voice_cells); ?>]==0.01 ? qa_pass+=1 : strcat(#qa_fail," table voices");
   memset(qa_lane,0,pf_stack_size()); memset(qa_states,0,<? printf("%d",21*row_cells); ?>);
-  pf_stack_insert(qa_lane,5,4); pf_stack_insert(qa_lane,6,7);
+  pf_stack_insert(qa_lane,7,1);
+  qa_q=pf_stack_row(qa_lane,7); qa_q[1]=2; qa_q[3]=100; qa_q[4]=-60;
+  pf_stack_insert(qa_lane,6,6);
   qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1210000);
   qa_fold=1204200; qa_error=0; qa_energy=0;
   loop(64,
-    qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,qa_ext,table_base,smooth,0);
-    qa_fx.pf_wavefolder(qa_fold,1,-1,12,0.2,12000);
-    qa_error+=abs(qa_gen.left-pf_fade(1,qa_fx.left,0.45))+abs(qa_gen.right-pf_fade(-1,qa_fx.right,0.45));
-    qa_energy+=abs(qa_gen.left-1);
+    qa_gen.pf_stack_render(qa_plan,qa_n,0,1,0.01,qa_ctrl,table_base,smooth,0);
+    qa_x0=pf_osc_tick(1204300,2,0.01)*sqrt(1.6);
+    qa_fx.pf_wavefolder(qa_fold,qa_x0,qa_x0*0.5,12,0.2,12000);
+    qa_error+=abs(qa_gen.left-pf_fade(qa_x0,qa_fx.left,0.45))+abs(qa_gen.right-pf_fade(qa_x0*0.5,qa_fx.right,0.45));
+    qa_energy+=abs(qa_gen.left-qa_x0);
   );
   qa_error<0.00001 && qa_energy>1 ? qa_pass+=1 : strcat(#qa_fail," fold");
-  qa_gen.pf_stack_render(qa_plan,qa_n,1,2,0.01,qa_ctrl,qa_ext,table_base,smooth,0);
-  qa_plan[16][0]==1 && qa_plan[16][5]==-1 && qa_plan[16][<? printf("%d",voice_cells-1); ?>]==1 ? qa_pass+=1 : strcat(#qa_fail," channels");
+  qa_gen.pf_stack_render(qa_plan,qa_n,1,2,0.01,qa_ctrl,table_base,smooth,0);
+  qa_old=qa_plan[16]; qa_new=qa_old+<? printf("%d",voice_cells); ?>;
+  abs(qa_old[0]-qa_x0)<0.00001 && abs(qa_old[5]-qa_x0*0.5)<0.00001 &&
+    abs(qa_new[0]+sqrt(1.6))<0.00001 && abs(qa_new[5]+sqrt(0.4))<0.00001 && qa_old[<? printf("%d",voice_cells-1); ?>]==1 ? qa_pass+=1 : strcat(#qa_fail," channels");
   pf_stack_edit(qa_lane,1,0); pf_stack_edit(qa_lane,0,0);
   pf_stack_insert(qa_lane,6,2);
   qa_links=pf_stack_links(qa_lane,6); qa_links[2]=5; qa_links[3]=-0.25;
   qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1210000);
   qa_plan[2]==pf_lowpass(1900) && qa_plan[3]==2 ? qa_pass+=1 : strcat(#qa_fail," tone");
   qa_energy=0; loop(64,
-    qa_gen.pf_stack_render(qa_plan,qa_n,0,3,0.01,qa_ctrl,qa_ext,table_base,smooth,0);
+    qa_gen.pf_stack_render(qa_plan,qa_n,0,3,0.01,qa_ctrl,table_base,smooth,0);
     qa_energy+=abs(qa_gen.left);
   );
   qa_energy>0 && qa_gen.left==qa_gen.right ? qa_pass+=1 : strcat(#qa_fail," flour");
@@ -773,19 +724,29 @@ qa_frame==8 ? (
   qa_plan[10]==3 && qa_plan[11]==2 && qa_plan[12]==0.5 && qa_plan[13]==-1 &&
     qa_plan[14]==1 && qa_plan[15]==pf_cents(9) && qa_q[2]==12 && qa_q[4]==-100 ?
     qa_pass+=1 : strcat(#qa_fail," free plan");
-  qa_gen.pf_stack_render(qa_plan+9,1,0,9,0.01,qa_ctrl,qa_ext,table_base,smooth,0);
-  qa_gen.pf_stack_render(qa_plan+9,1,0,9,0.01,qa_ctrl,qa_ext,table_base,smooth,0);
+  qa_gen.pf_stack_render(qa_plan+9,1,0,9,0.01,qa_ctrl,table_base,smooth,0);
+  qa_gen.pf_stack_render(qa_plan+9,1,0,9,0.01,qa_ctrl,table_base,smooth,0);
   qa_plan[16][0]==0.04 && abs(qa_gen.left)>0.1 && !qa_gen.right ?
     qa_pass+=1 : strcat(#qa_fail," osc pan");
-  qa_gen.pf_stack_render(qa_plan+9,1,0,10,0.01,qa_ctrl,qa_ext,table_base,smooth,0);
+  qa_gen.pf_stack_render(qa_plan+9,1,0,10,0.01,qa_ctrl,table_base,smooth,0);
   qa_plan[16][0]==0.02 ? qa_pass+=1 : strcat(#qa_fail," retrigger");
   memset(qa_lane,0,pf_stack_size());
-  pf_stack_insert(qa_lane,5,4); pf_stack_insert(qa_lane,6,5);
+  pf_stack_insert(qa_lane,7,1);
+  qa_q=pf_stack_row(qa_lane,7); qa_q[1]=2; qa_q[3]=100; qa_q[4]=-60;
+  pf_stack_insert(qa_lane,6,4);
   qa_q=pf_stack_row(qa_lane,6); qa_q[2]=9;
   qa_n=pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1210000);
-  qa_gen.pf_stack_render(qa_plan,qa_n,0,11,0.01,qa_ctrl,qa_ext,table_base,smooth,0);
-  qa_gen.left>1 && qa_gen.left==-qa_gen.right && qa_q[2]==9 ?
+  qa_gen.pf_stack_render(qa_plan,qa_n,0,11,0.01,qa_ctrl,table_base,smooth,0);
+  qa_gen.left< -sqrt(1.6) && qa_gen.left==2*qa_gen.right && qa_q[2]==9 ?
     qa_pass+=1 : strcat(#qa_fail," eq stereo");
+  memset(qa_lane,0,pf_stack_size());
+  pf_stack_insert(qa_lane,3,2); pf_stack_insert(qa_lane,4,3);
+  qa_links=pf_stack_links(qa_lane,3); qa_links[2]=5; qa_links[3]=-0.25;
+  qa_links[14]=5; qa_links[15]=-0.5; qa_ext[4]=1;
+  pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1210000);
+  qa_plan[2]==pf_lowpass(1900) && qa_plan[13]==0.5 ? qa_pass+=1 : strcat(#qa_fail," tone mix");
+  pf_stack_edit(qa_lane,0,0);
+  !qa_links[2] && qa_links[14]==5 ? qa_pass+=1 : strcat(#qa_fail," cleanup");
   // A stolen voice must start the new attack at zero.
   qa_v=1204200; qa_v[0]=2; qa_v[1]=0.85; qa_v[2]=5;
   pf_voice_env(qa_v,1,6,0.01,0.1,0.6,0.99)==0.01 && qa_v[2]==6 ?
@@ -814,7 +775,7 @@ qa_frame==8 ? (
   pf_osc_render(qa_order,qa_count,0,9,0.125,qa_ctrl);
   pf_osc_render(qa_order,qa_count,1,10,0.25,qa_ctrl);
   pf_osc_render(qa_order,qa_count,0,9,0.125,qa_ctrl);
-  qa_gen.pf_stack_render(qa_plan,qa_n,0,9,0.125,qa_ctrl,qa_ext,table_base,smooth,qa_count);
+  qa_gen.pf_stack_render(qa_plan,qa_n,0,9,0.125,qa_ctrl,table_base,smooth,qa_count);
   abs(qa_gen.left-sqrt(0.5))<0.00001 && qa_gen.left==qa_gen.right &&
     qa_plan[7][0]==0.25 ? qa_pass+=1 : strcat(#qa_fail," voices");
   qa_v[0]=6; qa_v[1]=1;
@@ -828,7 +789,7 @@ src += '\n'+'\n'.join(end)+'''
 ui_ink();
 sprintf(#qa_msg,"QA %d/%d   Fail%s   Mouse %d,%d  presses %d at %d,%d",qa_pass,TOTAL,#qa_fail,mouse_x,mouse_y,qa_seen,qa_lastx,qa_lasty);
 ui_text(435,813,#qa_msg,3,1);
-'''.replace('TOTAL',str(len(end)+56))
+'''.replace('TOTAL',str(sum(block.count('qa_pass+=1') for block in end)))
 with fixture.open('x') as f:
     f.write(src)
 project = (root/'Examples'/('CharlotteGlaze.RPP' if glaze else 'CharlotteRack.RPP')).read_text().replace('MAINSEND 1','MAINSEND 0')

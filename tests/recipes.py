@@ -101,7 +101,7 @@ assert len(kinds)==18
 assert used_engines==set(engines)|{'fixed'} and used_panels==set(panels)
 stack = (fx/'recipe-stack-rows.jsfx-inc').read_text()
 rows = re.findall(r'^generator\((\d+),"([^"]+)",(\d+),([01]),"([^"]+)","(\w+)"\);',stack,re.M)
-assert [int(row[0]) for row in rows]==list(range(1,9))
+assert [int(row[0]) for row in rows]==list(range(1,8))
 assert len({row[1] for row in rows})==len(rows)
 lane = (fx/'charlotte-lane-panel.jsfx-inc').read_text()
 views = re.findall(r'^function charlotte_(\w+)_view\(id,q,base\)',lane,re.M)
@@ -110,7 +110,7 @@ assert all(r[1].upper()==r[4] for r in rows)
 for row,block in zip(rows,re.split(r'^generator\(',stack,flags=re.M)[1:]):
     kind,label,width = row[:3]
     sections = re.findall(r'stack_section\(stack_(\w+)_pass\);',block)
-    assert sections==(['voice'] if label=='Rack input' else ['prepare','voice']), label
+    assert sections==['prepare','voice'], label
     assert block.count('stack_end();')==len(sections), label
     assert all(k==kind for k in re.findall(r'^stack_(?:field|named|hide)\((\d+),',block,re.M)), label
     voice_code = block.split('stack_section(stack_voice_pass);')[1]
@@ -123,14 +123,14 @@ for args in re.findall(r'^stack_field\(([^)]+)\);',stack,re.M):
     kind,slot,cell,x,span = map(int,parts[:5])
     assert 1<=kind<=len(rows) and 1<=cell<=6 and 0<=slot<5
     assert (kind,cell) not in cells and (kind,slot) not in slots
-    assert (span>0 if slot<3 or kind==8 else span==0)
+    assert (span>0 if slot<3 or kind==7 else span==0)
     cells.add((kind,cell))
     slots.add((kind,slot))
     key,default = parts[5:]
     field = voices[key]
     value = field[2] if default==key+'[2]' else default
     assert float(field[3])<=float(value)<=float(field[4]),args
-assert len(slots)==24 and {(k,s) for k,s in slots if s==3}=={(6,3),(7,3),(8,3)}
+assert len(slots)==24 and {(k,s) for k,s in slots if s==3}=={(5,3),(6,3),(7,3)}
 for rule in ('stack_named','stack_hide'):
     seen = set()
     for k,j in re.findall('^'+rule+r'\((\d+),(\d+),',stack,re.M):

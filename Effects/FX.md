@@ -37,7 +37,7 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 | テープ風サチュレーション | [Toffee](toffee.jsfx) | Drive、Emphasis、Mix、Tone | 未搭載 |
 | フェイザー | [Twist](twist.jsfx) | Rate、Center、Mix、Sweep | 未搭載 |
 | オートパン・トレモロ | [Turntable](turntable.jsfx) 拍同期、左右位相、波形調整 | 拍同期、左右位相、波形調整、Mix | 未搭載 |
-| リング変調 | [Bonbon](bonbon.jsfx) | Frequency、Mix | RACK の発振器間で RM が可能。音声処理用の行は未搭載 |
+| リング変調 | [Bonbon](bonbon.jsfx) | Frequency、Mix | GEN の発振器間で RM が可能。音声処理用の行は未搭載 |
 | ディレイ・ピンポン | [Popcorn](popcorn.jsfx) 拍同期、Tone、Feedback | 拍同期、Feedback、Tone、Ping-pong、Mix。最大 159998 サンプル | 未搭載 |
 | ディレイ（ms） | [Madeleine](madeleine.jsfx) | Time、Feedback、Mix | 未搭載 |
 | マルチタップ | [Millefeuille](millefeuille.jsfx) | Early、Feedback、Mix、Middle、Late、Spread | 未搭載 |

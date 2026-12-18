@@ -435,7 +435,7 @@ scores={'Madeleine':[madeleine],
         'Assort':[assort],'Coulis':[coulis],'Bloom':[bloom],'Lilac':[lilac],'Wafer':[wafer],'SugarYeast':[wafer],
         'Prism':[prism]*2,'Praline':[praline]*4,'Cinnamon':[cinnamon],
         'CharlotteExpression':[expression],'CharlotteRack':[rack],'CharlotteOrchard':[orchard],
-        'CharlottePetals':[petals],'CharlotteMosaic':[mosaic],'CharlottePollen':[pollen],'CharlottePollenGen':[pollen],
+        'CharlottePetals':[petals],'CharlotteMosaic':[mosaic],'CharlottePollen':[pollen],
         'CharlotteParfait':parfait}
 
 def arrange(name,project):

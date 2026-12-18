@@ -31,7 +31,7 @@ box = (fx/'assort.jsfx-inc').read_text()
 header,slots,stride = map(int,re.search(r'function pf_box_cells\(\) \((\d+)\+(\d+)\*(\d+);',box).groups())
 assert f'function pf_slot(st,id) (st+{header}+id*{stride};' in box and slots==24
 ir_start = int(re.search(r'function pf_ir_pool\(\) \((\d+);',(fx/'impulse.jsfx-inc').read_text())[1])
-sizes = {'pf_box_size()':1856, 'pf_stack_size()':824, 'pf_groups_size()':118,
+sizes = {'pf_box_size()':1856, 'pf_stack_size()':944, 'pf_groups_size()':118,
          '2*pf_stack_watch_size()':2*(1+16*48), 'pf_box_cells()':header+slots*stride,
          'pf_table_cells()':(1+max(map(int,banks)))*25*5*129,
          '<? printf("%d",21*row_cells); ?>':21*(1+8*width)}
@@ -44,12 +44,12 @@ for name,expr in re.findall(r'(\w+)\s*=\s*pf_reserve\((.*?)\);',expanded):
     layout.append((name,math.prod(map(int,expr.split('*')))))
 assert len(layout)==s.count('pf_reserve(')
 assert [k for k,n in layout[:7]] == ['grid','via','shapes','rates','synced','env_params','mods']
-assert sum(n for k,n in layout[:7]) == 812 and layout[7:10]==[('patch',1856),('lane',824),('groups',118)]
+assert sum(n for k,n in layout[:7]) == 812 and layout[7:10]==[('patch',1856),('lane',944),('groups',118)]
 free_cells=ir_start-(512+32768*4+sum(n for k,n in layout))
 assert free_cells>=0, free_cells
 print(f'Charlotte: {len(layout)} reservations, {free_cells} cells free before IR pool')
 assert s.count('file_mem(0,pf_midi_end(),812)') == 1
-assert 'fmt_version==13' in s and 'file_mem(0,pf_midi_end(),812)!=812' in s
+assert 'fmt_version==14' in s and 'file_mem(0,pf_midi_end(),812)!=812' in s
 patches = {}
 maps = {}
 def performance(name, body, values):
@@ -102,16 +102,16 @@ def encode_state(grid,fx_patch=(),order=(1,2,4),rows=None,tail=(),groups=None,la
             assert rows and i in rows
             continue
         lane[16+8*(i-1):16+8*i]=[[1,3,0,50,0,1,9,1],[2,20,3800,1,0,0,0,1],
-                                  [3,2400,18,0,100,0,0,1],[4,0,0,0,0,0,0,1]][max(0,i-2)]
+                                  [3,2400,18,0,100,0,0,1]][max(0,i-2)]
     for i,row in (rows or {}).items():
         assert i>=6 and len(row)==8
         lane[16+8*(i-1):16+8*i]=row
     assert len(tail) in (0,568)
     synth,fx=layers or ([0]*480,[0]*864)
-    values=([13]+grid+[0]*(812-len(grid))+list(fx_patch or [4]+[0]*339+[1]*4+[0]*240)
-            +lane+list(tail or [0]*568)+list(groups or [0]*22+[10,450,65,350,0,0]*16)
-            +synth+fx+list(osc or [0]*84))
-    assert len(values)==3695
+    values=([14]+grid+[0]*(812-len(grid))+list(fx_patch or [4]+[0]*339+[1]*4+[0]*240)
+            +lane+[0]*30+list(tail or [0]*568)+list(groups or [0]*22+[10,450,65,350,0,0]*16)
+            +[0]*90+synth+fx+list(osc or [0]*84))
+    assert len(values)==3815
     payload = struct.pack(f'<{len(values)}f',*values)
     lines = textwrap.wrap(base64.b64encode(payload).decode(),128)
     return '      <JS_SER\n'+''.join('        '+x+'\n' for x in lines)+'      >'
@@ -261,18 +261,20 @@ check_demo(mosaic,mosaic_demo())
 
 
 def orchard_demo():
-    # No fixed oscillator or noise. The two rack oscillators are the only
-    # sound sources. D plays semitone offsets, E pans C and F opens it.
-    import math
-    def slot(*args):
-        return list(args)+[0]*(68-len(args))
-    steps = [0,7,12,7,3,10,7,15]
-    mods = (slot(5,18,20,19,2,0,0,0,12,56,72)
-            +slot(2,0,0,8,*(x/12 for x in steps))
-            +slot(3,0,0,64,*(math.sin(i*math.pi/32) for i in range(64)))
-            +slot()+slot(5,0,13,0,1,-12,22,0,12,45,50)+slot())
-    data = [0]*368+[1,.5,4,-1,1,0]+[0,1,1,0,0,0]+[0]*12+[130,500,74,350]+[0]*8+mods
-    return expression(encode_state(data,order=(5,4)),rack_only=True).replace('Rack - C x E and H','Orchard - Macro 5 sub')
+    # Step D, Draw E and Env F drive the triangle. Macro 5 adds the sub.
+    grid=[0]*812
+    grid[172],grid[186],grid[194],grid[125]=100,72,56,45
+    grid[368:374]=[0,.5,4,-1,0,0]
+    grid[375:377]=[1,1]
+    grid[392:396]=[130,500,74,350]
+    grid[472:484]=[2,0,0,8]+[x/12 for x in (0,7,12,7,3,10,7,15)]
+    grid[540:608]=[3,0,0,64]+[math.sin(i*math.pi/32) for i in range(64)]
+    song=expression(encode_state(grid)).replace('Rack - C x E and H','Orchard - Macro 5 sub')
+    return oscillators(song,'2 0 0 0 1 9 1 -12 22 0 1 9')
+
+def oscillators(song,settings):
+    params=song.split('charlotte.jsfx" ""\n        ')[1].splitlines()[0]
+    return song.replace(params,settings+' '+' '.join(params.split()[12:]))
 
 orchard=root/'Examples/CharlotteOrchard.RPP'
 check_demo(orchard,orchard_demo())
@@ -314,20 +316,6 @@ parfait=root/'Examples/CharlotteParfait.RPP'
 check_demo(parfait,parfait_demo())
 
 def pollen_demo():
-    # C feeds D and E but is not mixed directly. F fades the modulator.
-    def slot(*cells):
-        return list(cells)+[0]*(68-len(cells))
-    mods=(slot(5,0,20,0,1,12,0,0,0,48,0,0,0,1)
-          +slot(5,0,0,0,1,0,42,-35,0,0,0,1,1)
-          +slot(5,0,0,0,1,7,46,35,0,0,0,1,2)
-          +slot()+slot()+slot())
-    data=[0]*368+[1,1,1,-1,0,0]+[0]*6+[0]*12+[8,760,14,310]+[0]*8+mods
-    return expression(encode_state(data,order=(5,4)),rack_only=True).replace('Rack - C x E and H','Pollen - phase and ring')
-
-pollen=root/'Examples/CharlottePollen.RPP'
-check_demo(pollen,pollen_demo())
-
-def pollen_gen_demo():
     grid=[0]*812
     grid[371]=-1
     grid[392:396]=[8,760,14,310]
@@ -337,15 +325,12 @@ def pollen_gen_demo():
     osc[4:8]=[1,1,100,0]
     osc[20:24]=[1,2,100,0]
     state=encode_state(grid,order=(1,2,6,4),rows={6:[1,1,7,46,35,1,9,1]},
-                       tail=[0]*568,groups=[0]*22+[10,450,65,350,0,0]*16,
-                       layers=([0]*480,[0]*864),osc=osc)
-    song=expression(state,True).replace('Rack - C x E and H','Pollen GEN - phase and ring')
-    params=song.split('charlotte.jsfx" ""\n        ')[1].splitlines()[0]
-    return song.replace(params,'1 12 0 0 1 9 1 0 42 -35 1 9 '+' '.join(params.split()[12:]))
+                       osc=osc)
+    song=expression(state).replace('Rack - C x E and H','Pollen - phase and ring')
+    return oscillators(song,'1 12 0 0 1 9 1 0 42 -35 1 9')
 
-pollen_gen=root/'Examples/CharlottePollenGen.RPP'
-check_demo(pollen_gen,pollen_gen_demo())
-
+pollen=root/'Examples/CharlottePollen.RPP'
+check_demo(pollen,pollen_demo())
 
 def ribbon_demo():
     # One clock drives wavetable position, the synth filter and post-voice Sift.
@@ -359,7 +344,7 @@ def ribbon_demo():
     mods[:12]=[2,0,0,8,1,-0.45,0.35,-0.6,0.72,0.1,-0.4,0.55]
     mods[68:72]=[4,9,1,0]
     mods[136:204]=[3,0,0,64]+[1-abs(2*i/32-2) for i in range(64)]
-    state=encode_state([],rack,(6,4),{6:[6,43,0,70,0,0,0,1]},[10,0.46]+[0]*158+mods)
+    state=encode_state([],rack,(6,4),{6:[5,43,0,70,0,0,0,1]},[10,0.46]+[0]*158+mods)
     song=expression(state,True).replace('Rack - C x E and H','Ribbon / Ratio B')
     params=song.split('charlotte.jsfx" ""\n        ')[1].splitlines()[0]
     v=params.split()
@@ -378,7 +363,7 @@ def duo_demo():
     groups[7]=1
     groups[27]=-22
     groups[28:34]=[155,640,72,1150,-3,20]
-    rows={6:[8,0,90,0,0,0,0,1],7:[6,28,0,46,0,0,0,1]}
+    rows={6:[7,0,90,0,0,0,0,1],7:[5,28,0,46,0,0,0,1]}
     links=[0]*160
     links[10:12]=[1,0.55]
     state=encode_state([],order=(6,4,7),rows=rows,tail=links+[0]*408,groups=groups)
@@ -405,7 +390,7 @@ def sorbet_demo():
         k,r=divmod(j,4)
         data[408+j]=((4-r)*peaks[k]+r*peaks[k+1])/64
     links=[23,0.75]+[0]*158
-    state=encode_state(data,order=(6,4),rows={6:[6,8,0,57,0,0,0,1]},
+    state=encode_state(data,order=(6,4),rows={6:[5,8,0,57,0,0,0,1]},
                        tail=links+[0]*408,groups=[0]*22+[10,450,65,350,0,0]*16)
     song=expression(state,True).replace('Rack - C x E and H','Sorbet / Draw C - Note vs Free')
     params=song.split('charlotte.jsfx" ""\n        ')[1].splitlines()[0]
@@ -424,7 +409,7 @@ def glaze_demo():
     rack[296]=1
     rack[320:323]=[1,0.34,0]
     rack[340:344]=[1]*4
-    rows={6:[8,0,35,0,4,0,32,1],7:[6,28,0,45,0,0,0,1]}
+    rows={6:[7,0,35,0,4,0,32,1],7:[5,28,0,45,0,0,0,1]}
     links=[0]*160
     links[8:10]=[9,0.16]
     synth,fx=[0]*480,[0]*864
@@ -508,7 +493,7 @@ def prism_demo():
 
 prism=root/'Examples/CharlottePrism.RPP'
 check_demo(prism,prism_demo())
-print('31 patches and fourteen Charlotte demos verified')
+print('31 patches and thirteen Charlotte demos verified')
 
 
 
@@ -518,8 +503,8 @@ def read_states(text):
         yield list(struct.unpack(f'<{len(buf)//4}f',buf))
 
 shared,=read_states(ribbon.read_text())
-assert len(shared)==3695 and shared[1397:1399]==[6,4]
-assert shared[1581]==shared[813+11]==10 and shared[1809:1813]==[4,9,1,0]
+assert len(shared)==3815 and shared[1397:1399]==[6,4]
+assert shared[1611]==shared[813+11]==10 and shared[1839:1843]==[4,9,1,0]
 # Macro 5 is source 13. Check the two indirect links in the shipped patch.
 mosaic_state, = read_states(mosaic.read_text())
 payload = mosaic_state[1:]
@@ -531,56 +516,56 @@ for example in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen):
     states=list(read_states(example.read_text()))
     assert len(states)==(3 if example==demo else 2 if example==parfait else 1)
     for i,v in enumerate(states):
-        assert v[0]==13 and len(v)==3695
+        assert v[0]==14 and len(v)==3815
         if example==parfait and i==0:
             fx=v[813:1397]
             assert len(fx)==584 and fx[0]==4 and fx[296]==1
             assert v[81]==42 and fx[8]==2 and fx[17]==1 and abs(fx[18]-0.62)<1e-6
         else:
             assert v[813]==4
-        assert v[1397] in (1,3,5)
+        assert v[1397] in (1,3)
 wheel,=read_states(motion.read_text())
 assert wheel[221+82]==6 and wheel[221+90]==13 and wheel[361+3]==1
 def current_state(v):
-    assert v[0]==13 and len(v)==3695
+    assert v[0]==14 and len(v)==3815
     return v
 
 for path in (ribbon,duo,sorbet,prism,glaze):
     state,=read_states(path.read_text())
     current_state(state)
     if path!=glaze:
-        assert not any(state[2267:])
-assert state[1589]==state[824]==9
-assert state[2291:2297:2]==[23,1,19] and state[2747:2749]==[1,0.25]
-assert state[2292]>0 and state[2294]<0 and state[2296]>0
+        assert not any(state[2297:])
+assert state[1619]==state[824]==9
+assert state[2411:2417:2]==[23,1,19] and state[2867:2869]==[1,0.25]
+assert state[2412]>0 and state[2414]<0 and state[2416]>0
 
 if '--check-links' in sys.argv:
     # Save the GUI fixture after its last frame, reopen with Charlotte, then resave.
     saved = Path(sys.argv[sys.argv.index('--check-links')+1])
     state, = read_states(saved.read_text())
-    assert len(state)==3695 and state[0]==13 and state[1397:1401]==[6,4,7,0]
-    assert state[1742:1744]==[90,3] and state[1135]==2
-    assert state[2149:2171]==[0]*7+[1]+[0]*14
-    assert state[2177:2183]==[188,450,65,350,0,0]
-    assert state[1591:1593]==[24,0.25] and state[1133]==1
-    assert state[405:410]==[3,90,3,64,-0.5] and state[1593:1595]==[23,0.25]
-    assert state[2297:2303]==[1,0.25,9,0.25,0,0]
+    assert len(state)==3815 and state[0]==14 and state[1397:1401]==[6,4,7,0]
+    assert state[1772:1774]==[90,3] and state[1135]==2
+    assert state[2179:2201]==[0]*7+[1]+[0]*14
+    assert state[2207:2213]==[188,450,65,350,0,0]
+    assert state[1621:1623]==[24,0.25] and state[1133]==1
+    assert state[405:410]==[3,90,3,64,-0.5] and state[1623:1625]==[23,0.25]
+    assert state[2417:2423]==[1,0.25,9,0.25,0,0]
     print('Group B attack, Cinnamon Env D and shared LFO retained')
 if '--check-shared' in sys.argv:
     # Save Assort QA and charlotte_gui.py --shared together after both finish.
     saved = Path(sys.argv[sys.argv.index('--check-shared')+1])
     standalone, synth = read_states(saved.read_text())
-    assert len(standalone)==1856 and len(synth)==3695
-    embedded = synth[813:1397] + synth[1741:2149] + synth[2747:3611]
+    assert len(standalone)==1886 and len(synth)==3815
+    embedded = synth[813:1397] + synth[1771:2179] + synth[2867:3731]
     assert standalone[:3]==embedded[:3] and standalone[4:]==embedded[4:]
     assert standalone[320:329:3]==[2,4,3] and standalone[652:656]==[4,9,1,0]
     assert standalone[11]==10 and standalone[14]==11 and standalone[992]==2
-    assert synth[1601:1603]==[standalone[11],0.25]
+    assert synth[1631:1633]==[standalone[11],0.25]
     print('Shared Mille Stripe modulation verified')
 if '--check-rack' in sys.argv:
     saved = Path(sys.argv[sys.argv.index('--check-rack')+1])
     original = root/'Examples'/saved.name
-    assert original in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen,pollen_gen,ribbon,duo,sorbet,glaze,prism) and not saved.samefile(original)
+    assert original in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen,ribbon,duo,sorbet,glaze,prism) and not saved.samefile(original)
     expected = [current_state(v) for v in read_states(original.read_text())]
     actual=list(read_states(saved.read_text()))
     if original in (ribbon,duo,sorbet,glaze,prism):
@@ -622,7 +607,7 @@ def audition():
         E 480 b0 01 50
         E 480 80 {key:02x} 00
         E 480 80 {key+7:02x} 00
-        E 2880 b0 78 00
+        E 3000 b0 78 00
         E 480 b0 7b 00
       >
     >

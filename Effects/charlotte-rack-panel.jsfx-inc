@@ -1,17 +1,17 @@
 function charlotte_module_name(i) local(t) (
   t=mods[i*68];
   sprintf(#mod_name,t==1 ? "Hold %c" : t==2 ? "Step %c" : t==3 ? "Draw %c" :
-    t==5 ? "Osc %c" : t==4 ? "Math %c" : rates[i]<0 ? "Env %c" : "LFO %c",67+i);
+    t==4 ? "Math %c" : rates[i]<0 ? "Env %c" : "LFO %c",67+i);
 );
 function charlotte_input(q,i,field,x,y) local(k,hot,j,pick,n) (
   hot=ui_hit(x-63,y-10,126,21);
   hot && ui_click ? (
-    strcpy(#mod_menu,q[0]==1 ? "Random noise" : q[0]==5 ? "Off" : "Zero");
+    strcpy(#mod_menu,q[0]==1 ? "Random noise" : "Zero");
     charlotte_sources(#mod_menu);
     strcat(#mod_menu,"|Macro 1|Macro 2|Macro 3|Macro 4|Macro 5|Macro 6|Macro 7|Macro 8");
     j=0;
-    loop(q[0]==5 ? 6 : i,
-      rates[j] && mods[j*68]!=5 ? (charlotte_module_name(j); strcat(#mod_menu,"|"); strcat(#mod_menu,#mod_name););
+    loop(i,
+      rates[j] ? (charlotte_module_name(j); strcat(#mod_menu,"|"); strcat(#mod_menu,#mod_name););
       j+=1;
     );
     gfx_x=(x-60)*ui_s; gfx_y=y*ui_s;
@@ -19,8 +19,8 @@ function charlotte_input(q,i,field,x,y) local(k,hot,j,pick,n) (
     pick ? (
       pick<=14 ? q[field]=pick==1 ? 0 : pick+2 : (
         n=14; j=0;
-        loop(q[0]==5 ? 6 : i,
-          rates[j] && mods[j*68]!=5 ? (n+=1; n==pick ? q[field]=17+j;);
+        loop(i,
+          rates[j] ? (n+=1; n==pick ? q[field]=17+j;);
           j+=1;
         );
       );
@@ -30,104 +30,12 @@ function charlotte_input(q,i,field,x,y) local(k,hot,j,pick,n) (
   );
   k=q[field];
   k<0 ? strcpy(#charlotte_label,"Disconnected") :
-  !k ? strcpy(#charlotte_label,q[0]==1 ? "Noise" : q[0]==5 ? "Off" : "Zero") :
+  !k ? strcpy(#charlotte_label,q[0]==1 ? "Noise" : "Zero") :
   k<=8 ? charlotte_source_label(k) :
   k<=16 ? sprintf(#charlotte_label,"Macro %d",k-8) :
     (charlotte_module_name(k-17); strcpy(#charlotte_label,#mod_name););
   hot ? ui_orange() : ui_color();
   ui_text(x,y,#charlotte_label,3,1);
-);
-function charlotte_has_audio() local(i,found) (
-  i=found=0;
-  loop(6, mods[i*68]==5 ? found=1; i+=1;);
-  found;
-);
-function charlotte_input_row() local(i,n) (
-  i=0; n=pf_stack_count(lane);
-  while(i<n && lane[i]!=5) (i+=1;);
-  i<n ? i : -1;
-);
-function charlotte_audio_route(q) (
-  q[11] ? sprintf(#osc_note,q[12]==1 ? "Phase %c" : q[12]==2 ? "Ring %c" : q[12]==3 ? "FM %c" : "Sync %c",66+q[11])
-        : strcpy(#osc_note,"Direct");
-);
-function charlotte_audio_card(q,x) local(hot,pick,j,x0,y,last,slot,n) (
-  hot=ui_hit(x-64,619,128,51);
-  hot && ui_click ? (
-    gfx_x=(x-60)*ui_s; gfx_y=657*ui_s;
-    pick=gfx_showmenu("Sine|Triangle|Saw|Square");
-    pick ? (q[4]=pick; ui_changed(););
-    ui_click=0;
-  );
-  hot ? ui_orange() : ui_color(); j=0;
-  loop(61,
-    x0=j/60; y=633-11*pf_wave(q[4],x0-floor(x0),1/60);
-    j ? ui_line(x-62+2*j,last,x-60+2*j,y);
-    last=y; j+=1;
-  );
-  strcpy(#osc_wave,q[4]==1 ? "Sine" : q[4]==2 ? "Triangle" : q[4]==3 ? "Saw" : "Square");
-  ui_text(x,658,#osc_wave,1,1);
-  hot=ui_hit(x-64,671,128,24);
-  hot && ui_click ? (
-    gfx_x=(x-60)*ui_s; gfx_y=694*ui_s;
-    strcpy(#osc_menu,"Direct input|");
-    strcat(#osc_menu,q[13] ? "Enable mix output" : "Mod only");
-    slot=(q-mods)/68; j=0;
-    loop(slot,
-      mods[j*68]==5 ? (
-        sprintf(#osc_pair,"|Phase from %c|Ring from %c|FM from %c|Sync from %c",67+j,67+j,67+j,67+j);
-        strcat(#osc_menu,#osc_pair);
-      );
-      j+=1;
-    );
-    pick=gfx_showmenu(#osc_menu);
-    pick==1 ? q[11]=q[12]=0 : pick==2 ? q[13]=!q[13] : pick>2 ? (
-      j=0; n=3;
-      loop(slot,
-        mods[j*68]==5 ? (
-          pick>=n && pick<n+4 ? (q[11]=j+1; q[12]=pick-n+1;);
-          n+=4;
-        );
-        j+=1;
-      );
-    );
-    pick ? ui_changed();
-    ui_click=0;
-  );
-  charlotte_audio_route(q);
-  strcat(#osc_note,q[13] ? " / Mod" : " / Mix");
-  hot ? ui_orange() : ui_dim(); ui_text(x,681,#osc_note,3,1);
-);
-function charlotte_audio_value(cell,x,lo,hi,def,unit) local(hot) (
-  hot=ui_hit(x-39,727,78,56);
-  ui_integer_drag(cell,hot,def,lo,hi,0);
-  hot || ui_cell==cell ? ui_orange() : ui_color();
-  sprintf(#osc_val,"%.0f %s",cell[0],unit);
-  ui_text(x,764,#osc_val,1,1);
-);
-function charlotte_audio_editor(i) local(q,j,x,row,g) (
-  q=mods+i*68;
-  row=charlotte_input_row();
-  row>=0 ? (
-    sprintf(#rack_dest,"Rack input   /   %02d   /   Group %c",row+1,65+groups[5]);
-    candy_button(413,562,251,#rack_dest,0) ? (gen_sel=row; ui_click=0;);
-  ) : pf_stack_count(lane)<16 ? (
-    g=lane[0] ? groups[lane[gen_sel]] : 0;
-    sprintf(#rack_dest,"+ Rack input   /   Group %c",65+g);
-    candy_button(413,562,251,#rack_dest,0) ? (charlotte_add(4); ui_click=0;);
-  ) : (ui_warning(); ui_text(539,575,"Free a row for Rack input",1,1););
-  sprintf(#rack_mode,"Osc %c   /   %s",67+i,q[13] ? "Mod only" : row<0 ? "Mix disconnected" : "Mix");
-  row<0 && !q[13] ? ui_warning() : ui_dim(); ui_text(772,575,#rack_mode,3,1);
-  j=0;
-  loop(3,
-    x=23+288*j;
-    ui_ink(); ui_text(x+40,716,j==0 ? "Tune" : j==1 ? "Level" : "Pan",1,1);
-    ui_dim(); ui_text(x+143,716,"Source",3,1); ui_text(x+246,716,"Depth",3,1);
-    charlotte_audio_value(q+5+j,x+40,j==0 ? -24 : j==1 ? 0 : -100,j==0 ? 24 : 100,j==1 ? 35 : 0,j==0 ? "st" : "%");
-    charlotte_input(q,i,1+j,x+143,764);
-    charlotte_audio_value(q+8+j,x+246,j==0 ? -24 : -100,j==0 ? 24 : 100,j==0 ? 12 : 50,j==0 ? "st" : "%");
-    j+=1;
-  );
 );
 function charlotte_math_card(q,i,x) local(hot,pick,op) (
   charlotte_input(q,i,1,x,632);
@@ -152,9 +60,8 @@ function charlotte_extra(i,x) local(q,pick,j,hot) (
   hot && ui_click ? (
     gfx_x=(x-60)*ui_s; gfx_y=630*ui_s;
     strcpy(#extra,"Random / Sample and Hold|Step Sequencer|Draw LFO|Math");
-    strcat(#extra,pf_stack_count(lane)<16 ? "|Oscillator  -  Add to GEN" : "|#Oscillator  -  GEN full");
     pick=gfx_showmenu(#extra);
-    pick==5 ? charlotte_add(1) : pick ? (
+    pick ? (
       memset(q,0,68); q[0]=pick;
       pick==4 ? (q[1]=4; q[2]=9;);
       pick==2 || pick==3 ? (
@@ -193,7 +100,7 @@ function charlotte_via(j,x,y) local(idx,k,hot,pick,i,n) (
     charlotte_sources(#via_menu);
     i=0;
     loop(6,
-      rates[i]!=0 && mods[i*68]!=5 ? (
+      rates[i]!=0 ? (
         charlotte_module_name(i); sprintf(#via_item,"|%s",#mod_name);
         strcat(#via_menu,#via_item);
       );
@@ -204,7 +111,7 @@ function charlotte_via(j,x,y) local(idx,k,hot,pick,i,n) (
       pick<=14 ? via[idx]=pick==1 ? 0 : pick<=9 ? pick+7 : pick-6 : (
         i=0; n=14;
         loop(6,
-          rates[i]!=0 && mods[i*68]!=5 ? (n+=1; n==pick ? via[idx]=17+i;);
+          rates[i]!=0 ? (n+=1; n==pick ? via[idx]=17+i;);
           i+=1;
         );
       );
@@ -263,7 +170,7 @@ function charlotte_depth(j,x,y) local(cell,v,hot,idx) (
   ui_box(x+min(0,v*0.36),y+20,max(1,abs(v)*0.36),2);
 );
 // Derive labels from the actual links, including after project recall.
-function charlotte_inputs(kind) (kind==5 ? 3 : kind==4 ? 2 : kind==1 ? 1 : 0;);
+function charlotte_inputs(kind) (kind==4 ? 2 : kind==1 ? 1 : 0;);
 function charlotte_macro_label(i,n) local(base,j,q) (
   base=grid+80+i*10;
   sprintf(#charlotte_macro,"Macro %d",i+1);
@@ -381,7 +288,7 @@ function charlotte_rack() local(i,x,hot,j,p,y,prev,r,remove,q,v) (
         );
         ui_click=0;
       );
-      q[0]==5 ? charlotte_audio_card(q,x) : rates[i]<0 ? charlotte_env_card(i,x) : q[0]==4 ? charlotte_math_card(q,i,x) : rates[i]>0 ? (
+      rates[i]<0 ? charlotte_env_card(i,x) : q[0]==4 ? charlotte_math_card(q,i,x) : rates[i]>0 ? (
         q[0]==1 ? (
           ui_dim(); ui_text(x,632,"Sample + Hold",3,1);
           charlotte_input(q,i,1,x,658);

@@ -5,7 +5,7 @@ function charlotte_source_id() (
 );
 function charlotte_available(id) (
   id<=8 ? 1 : id<=14 ? pf_box_kind(patch,id-9) : id<=22 ? id>=18 :
-  rates[id-23]!=0 && mods[(id-23)*68]!=5;
+  rates[id-23]!=0;
 );
 function charlotte_name(id) (
   id<=14 ? candy_source_label(id) :
@@ -16,7 +16,7 @@ function charlotte_scope(id) local(i,q) (
   id<=8 ? "Macro" : id<=14 ? "Global" :
   id==20 ? "Channel" : id<=22 ? "Voice" : (
     i=id-23; q=mods+68*i;
-    q[0]==5 ? "Audio" : rates[i]<0 || q[0]==4 || (q[0]==1 && q[1]) ? "Voice" :
+    rates[i]<0 || q[0]==4 || (q[0]==1 && q[1]) ? "Voice" :
     pf_rack_curve(q) && (q[2]&1) ? "Voice / Note" : "Free";
   );
 );
@@ -63,12 +63,7 @@ function charlotte_index() local(i,j,id,x,y,on,k) (
   );
   id=charlotte_source_id();
   ui_dim();
-  id>=23 && id<=28 && mods[(id-23)*68]==5 ? (
-    sprintf(#scope,"Osc %c    /    Per voice",67+id-23);
-    ui_text(1110,759,#scope,3,1);
-    ui_text(1110,781,mods[(id-23)*68+13] ? "Mod only   /   Later oscillators" :
-      charlotte_input_row()<0 ? "Add Rack input to hear the mix" : "Mix   /   Stereo to Rack input",3,1);
-  ) : id && charlotte_available(id) ? (
+  id && charlotte_available(id) ? (
     charlotte_name(id); sprintf(#scope,"%s    /    %s",#from,charlotte_scope(id));
     ui_text(1110,759,#scope,3,1);
     ui_text(1110,781,id<=14 ? "Synth + mixed FX" : "Synth only   /   before voice mix",3,1);

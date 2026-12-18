@@ -1,6 +1,5 @@
-// Ordered list of stable IDs. Cells 0..15 are the order, followed by
-// 21 records (five named ports and 16 general slots) of 8 cells: type, six settings, generation. Output is implicit.
-// Types: oscillator, noise, filter, external stereo source, EQ, wavetable, wavefolder.
+// Ordered list of stable IDs. Cells 0..15 hold the order.
+// IDs 1..4 are host controls, 6..21 are general rows. ID 5 is unused.
 @init
 <? include("recipe-stack.jsfx-inc"); ?>
 function pf_stack_processor(k) (
@@ -23,24 +22,27 @@ function pf_stack_field_name(k,j) (
   "";
 );
 function pf_stack_row(base,id) (pf_pool_row(base+16,8,id););
-function pf_stack_links(base,id) (base+184+(id-6)*10;);
-function pf_stack_size() (344+80*6;);
-function pf_stack_more(base,v) (base+344+3*(v-base-184););
+function pf_stack_links(base,id) (base+184+(id-3)*10;);
+function pf_stack_size() (374+95*6;);
+function pf_stack_more(base,v) (base+374+3*(v-base-184););
 function pf_stack_unlink(base,first,last) local(v) (
   v=base+184;
-  loop(80,pf_layer_clear(v,pf_stack_more(base,v),first,last); v+=2;);
+  loop(95,pf_layer_clear(v,pf_stack_more(base,v),first,last); v+=2;);
 );
-function pf_stack_links_valid(base) local(i,v,ok) (
-  i=0; ok=1;
-  loop(16,
-    v=pf_stack_links(base,i+6);
-    loop(5,
-      !pf_layer_valid(v,pf_stack_more(base,v),28) ? ok=0;
-      v+=2;
-    );
-    i+=1;
+function pf_stack_links_valid(base) local(v,ok) (
+  v=base+184; ok=1;
+  loop(95,
+    !pf_layer_valid(v,pf_stack_more(base,v),28) ? ok=0;
+    v+=2;
   );
   ok;
+);
+function pf_stack_clear_links(base,id) local(v) (
+  id>=3 ? (
+    v=pf_stack_links(base,id);
+    memset(v,0,10);
+    memset(pf_stack_more(base,v),0,30);
+  );
 );
 function pf_stack_amount(v,extra,sources) (
   (v[0]>=1 && v[0]<=28 ? sources[floor(v[0])-1]*v[1] : 0)
@@ -53,22 +55,22 @@ function pf_stack_modulate(p,k,links,extra,sources) (
 function pf_stack_count(base) (pf_order_count(base,16););
 function pf_stack_accepts(id,k) (
   id>=1 && id<=21 && id==floor(id) &&
-    (id<=5 ? k==max(1,id-1) : k>=1 && k!=4 && k<=<? printf("%d",kinds); ?> && k==floor(k));
+    (id<=4 ? k==max(1,id-1) : id>=6 && k>=1 && k<=<? printf("%d",kinds); ?> && k==floor(k));
 );
 function pf_stack_insert(base,id,k) local(q,n) (
   n=pf_order_tail(base,16,id);
   n>=0 && pf_stack_accepts(id,k) && !(pf_stack_row(base,id))[0] ? (
     q=pf_stack_row(base,id); pf_pool_reset(q,8,1);
-    id>=6 ? (memset(pf_stack_links(base,id),0,10); memset(pf_stack_more(base,pf_stack_links(base,id)),0,30););
+    pf_stack_clear_links(base,id);
     <? stack_defaults(); ?>
     q[0]=k; base[n]=id;
   ) : 0;
 );
-// Prefer named ports A/B, noise, filter and the unique external input.
+// Prefer named ports A/B, noise, and filter.
 function pf_stack_add(base,k) local(id) (
   id=k==1 ? pf_pool_free(base+16,8,1,2) :
-     k>=2 && k<=4 && k==floor(k) ? pf_pool_free(base+16,8,k+1,k+1) : 0;
-  !id && k!=4 ? id=pf_pool_free(base+16,8,6,21);
+     k==2 || k==3 ? pf_pool_free(base+16,8,k+1,k+1) : 0;
+  !id ? id=pf_pool_free(base+16,8,6,21);
   pf_stack_insert(base,id,k);
 );
 function pf_stack_edit(base,i,action) local(id,q) (
@@ -76,7 +78,7 @@ function pf_stack_edit(base,i,action) local(id,q) (
     id=pf_order_remove(base,16,i);
     id ? (
       q=pf_stack_row(base,id); pf_pool_clear(q,8,1);
-      id>=6 ? (memset(pf_stack_links(base,id),0,10); memset(pf_stack_more(base,pf_stack_links(base,id)),0,30););
+      pf_stack_clear_links(base,id);
     );
     id;
   );
@@ -93,8 +95,8 @@ function pf_stack_valid(base) local(i,id,seen,ok,finished,q,t) (
     q=pf_stack_row(base,id); t=q[0];
     seen & (1<<id) ? (
       !pf_stack_accepts(id,t) ? ok=0;
-      t==8 && (q[5]<0 || q[5]>100 || q[6]<0 || q[6]>100 || q[4]<0 || q[4]>4 || q[4]!=floor(q[4])) ? ok=0;
-      t==6 && !pf_table_valid(q[5]) ? ok=0;
+      t==7 && (q[5]<0 || q[5]>100 || q[6]<0 || q[6]>100 || q[4]<0 || q[4]>4 || q[4]!=floor(q[4])) ? ok=0;
+      t==5 && !pf_table_valid(q[5]) ? ok=0;
     ) : t ? ok=0;
     id+=1;
   );
@@ -118,7 +120,7 @@ function pf_stack_compile(base,plan,states,sources,watch) local(n,id,q,b,kind,v,
     b=states+(id-1)*<? printf("%d",row_cells); ?>;
     b[0]!=q[7] || !kind ? (memset(b,0,<? printf("%d",row_cells); ?>); b[0]=q[7];);
     memcpy(plan,q,7); plan[7]=b+1; plan[8]=id;
-    id>=6 ? (
+    id>=3 ? (
       v=pf_stack_links(base,id);
       last=max(v[0],max(max(v[2],v[4]),max(v[6],v[8])));
       extra=pf_stack_more(base,v); j=0;
@@ -147,7 +149,7 @@ function pf_stack_refresh(watch,sources) local(w,plan) (
 );
 // Recipe sizes each voice for the largest module plus its note stamp.
 // The host modulates the first two oscillators, first noise and first filter.
-function pf_stack_render(plan,n,voice,stamp,hzstep,controls,external,bank,slew,linked)
+function pf_stack_render(plan,n,voice,stamp,hzstep,controls,bank,slew,linked)
 instance(left,right)
 local(q,id,b,k,y,pan,step,g,damp,fresh) (
   left=right=0; q=plan;

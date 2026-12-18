@@ -151,8 +151,6 @@ memset(note_states,0,102);
 env_coeff=pf_reserve(30); env_states=pf_reserve(144);
 memset(env_states,0,144);
 clocked=pf_reserve(12); proc_order=pf_reserve(6); held_values=pf_reserve(96);
-audio_order=pf_reserve(6); audio_states=pf_reserve(240); stereo=pf_reserve(14);
-memset(audio_states,0,240);
 memset(clocked,0,114); paint=0;
 ui_cell=ui_arm=ui_active=ui_pick=ui_prev=ui_candidate=0;
 src = 344;
@@ -203,23 +201,23 @@ reading ? (
   named_editor=layer_pair=fx_pair=box_edit=paint=ui_cell=selected=0;
   rack_recalled=reset_state=lane_reset=1;
 );
-fmt_version=13;
+fmt_version=14;
 !reading || file_avail(0)>0 ? (
   file_var(0,fmt_version);
-  fmt_version==13 ? (
+  fmt_version==14 ? (
     file_mem(0,pf_midi_end(),812)!=812 && reading ? memset(pf_midi_end(),0,812);
     pf_box_file_main(file_box,4);
-    file_mem(0,file_lane,344)!=344 && reading ? memset(file_lane,0,pf_stack_size());
+    file_mem(0,file_lane,374)!=374 && reading ? memset(file_lane,0,pf_stack_size());
     pf_box_file_mods(file_box);
     file_mem(0,file_groups,pf_groups_size())!=pf_groups_size() && reading ? pf_groups_init(file_groups);
-    file_mem(0,file_lane+344,480)!=480 && reading ? memset(file_lane+344,0,480);
+    file_mem(0,file_lane+374,570)!=570 && reading ? memset(file_lane+374,0,570);
     pf_box_file_layers(file_box);
     file_mem(0,file_links,84)!=84 && reading ? memset(file_links,0,84);
     reading ? (
       !pf_stack_valid(file_lane) ? memset(file_lane,0,pf_stack_size());
       !pf_groups_valid(file_groups,file_lane) ? pf_groups_init(file_groups);
       file_pair=file_lane+184;
-      loop(80,
+      loop(95,
         pf_layer_restore(file_pair,pf_stack_more(file_lane,file_pair),28);
         file_pair+=2;
       );
@@ -248,7 +246,6 @@ lane_reset ? (memset(note_states,0,102); memset(phases,0,6); memset(env_states,0
 note_n=pf_rack_notes(rates,synced,mods,tempo,note_plan,note_states);
 rack_n=pf_rack_prepare(rates,synced,phases,active_slots,rack_steps,tempo,mods);
 lane_reset ? (memset(group_states,0,384); memset(lane_states,0,<? printf("%d",21*row_cells); ?>); lane_reset=0;);
-audio_n=pf_audio_prepare(mods,audio_order,audio_states);
 proc_n=pf_processors(mods,proc_order,held_values);
 macro_i=0; loop(8,src[9+macro_i]=slider(41+macro_i)*0.01; macro_i+=1;);
 memcpy(fx_src+1,src+9,8);
@@ -311,10 +308,8 @@ loop(voices,
       lane_watch[pf_stack_watch_size()] ? memcpy(lane_live+18,fx_src+18,11);
     );
     fundamental=pf_pitch(p);
-    audio_n ? pf_audio_mix(audio_n,audio_order,mods,audio_states,src,voice_i,p[3],fundamental,smooth,stereo)
-            : (stereo[0]=stereo[1]=0;);
     osc_n ? pf_osc_render(osc_plan,osc_n,voice_i,p[3],fundamental,state);
-    gen.pf_groups_render(group_runs,group_n,group_states,voice_i,p,amp_a,fundamental,state,stereo,table_base,smooth,osc_n);
+    gen.pf_groups_render(group_runs,group_n,group_states,voice_i,p,amp_a,fundamental,state,table_base,smooth,osc_n);
     amp=p[4]*state[9];
     sum_l+=amp*gen.left; sum_r+=amp*gen.right;
   );
@@ -362,6 +357,7 @@ ui_links=ui_custom=0;
 factory_group=pf_group_params(groups,0);
 pf_osc_used(osc_links) || pf_group_mask(groups,lane)>1 || factory_group[4] || factory_group[5] ? ui_custom=1;
 // Match factory layouts by ID as well as parameter values.
+pf_stack_links(lane,3)[2] || pf_stack_links(lane,4)[4] ? ui_custom=1;
 gen_expected=0;
 pf_stack_count(lane) ? (
   slider1 ? (lane[gen_expected]!=1 ? ui_custom=1; gen_expected+=1;);

@@ -8,9 +8,9 @@ function generator(id,label,cells,processor,heading,view) (
 );
 compact=8900; labels=8192; needs_audio=8448; headings=8704; views=8752; stack_extra=8850;
 kinds=0; voice_cells=8; polyphony=8;
-function stack_menu(empty,occupied) local(i) (
+function stack_menu(empty) local(i) (
   i=1; loop(kinds,
-    printf("%s%s%s",i==1?"":"|",(empty && needs_audio[i]) || (occupied && i==4) ? "#" : "",labels[i]);
+    printf("%s%s%s",i==1?"":"|",empty && needs_audio[i] ? "#" : "",labels[i]);
     i+=1;
   );
 );
@@ -57,7 +57,7 @@ function stack_hide(k,j,mode,value) local(r) (
   r=stack_slot(k,j); r[8]=mode; r[9]=value;
 );
 // Reuse the same list for metadata and the two straight-line DSP passes.
-// Each section owns its own branch. Rack input needs no defaults or conversion.
+// Each section owns its own branch.
 stack_prepare_pass=1; stack_voice_pass=2;
 function stack_section(pass) (
   _suppress=stack_pass!=pass;
@@ -82,16 +82,17 @@ function stack_fields(k,y) local(j,r,p) (
     r=stack_slot(k,j);
     r[3] ? (
       r[8] ? printf("q[%d]!=%d ? (\n",r[8],r[9]);
-      r[2]>0 ? printf("id>=6 ? charlotte_link_button(links+%d,%d,%d,%d);\n",2*j,r[1],y,compact[k]);
       r[5] ? (
-        printf("%s ? named_badge(%s,%d,%d);\n",r[5],r[7],r[1]-49,y+61);
-        printf("%s ? ",r[5]); stack_knob(k,j,y,r[6],r[7]); printf(" : ");
+        printf("%s ? (named_badge(%s,%d,%d); ",r[5],r[7],r[1]-49,y+61);
+        stack_knob(k,j,y,r[6],r[7]); printf(";) : (");
       );
+      r[2]>0 ? printf("charlotte_link_button(links+%d,%d,%d,%d);\n",2*j,r[1],y,compact[k]);
       stack_knob(k,j,y,0,0); printf(";\n");
       r[2]>0 ? (
         p=r[3];
-        printf("id>=6 ? charlotte_range(links+%d,%d,%d,q[%d],%g,%g,%g,%d,%d);\n",2*j,r[1],y,r[0],p[3],p[4],r[2],p[6],compact[k]);
+        printf("charlotte_range(links+%d,%d,%d,q[%d],%g,%g,%g,%d,%d);\n",2*j,r[1],y,r[0],p[3],p[4],r[2],p[6],compact[k]);
       );
+      r[5] ? printf(");\n");
       r[8] ? printf(");\n");
     );
     j+=1;

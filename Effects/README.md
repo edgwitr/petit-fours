@@ -14,7 +14,7 @@
 | math | dB と振幅、半音・セントと周波数比、パン、線形ミックス、クロスフェード、ソフトクリップ、量子化、平滑化、振幅追従、ピーク検出 |
 | math → stereo | pf_rotate はステレオ回転。pf_stereo は幅・極性・左右入替用に 4 セル。pf_meter はピークと相関の計算に 5 セル。pf_crush は 3 セルで先頭を 1 に初期化 |
 | math → osc / filter | 発振器、ノイズ、状態変数フィルター。スタックに連続 3 スロット、フィルターにチャンネルごと 2 スロット |
-| osc → generator | 発振器間の位相変調、リング変調、FM、Sync、ステレオ加算（pf_audio_mix の出力領域は 14 セル）。Charlotte Pollen で使用 |
+| osc → generator | 発振器間の位相変調、リング変調、FM、Sync、ステレオ加算。Charlotte Pollen で使用 |
 | env / lfo | ADSR と周期変調。各ボイスのエンベロープと共通の位相を分ける |
 | wavetable | pf_table_build(base) が 6 種 × 25 フレーム × 5 帯域（第 16 / 8 / 4 / 2 / 1 倍音まで）× 129 セルを生成する。各楽器内で 96,750 セルを共有し、pf_table_bank(base,k) の戻り値を pf_table_tick に渡す。位相はボイスごとに保持する |
 | wavetable-panel | ui_table_select と ui_table_view で発音用テーブルを選択・表示する。Charlotte は行の q[5]、Patisserie は Cinnamon のレコードに選択を保存する |
@@ -146,8 +146,8 @@ osc の pf_unison と pf_pwm、delay の pf_chorus と pf_echo を使用する�
 
 ## Charlotte の変調と保存形式
 
-Charlotte は v13 のみを扱う。先頭の形式番号に続けてメモリ 131584 から 812 個の値を保存する。slider21〜26 は廃止。MATRIX の選択値は 0 が Off、1〜5 が Amp A から Key、6〜11 が Global。
-その後に Assort の 584 セル、ジェネレーターの 184 セル、追加行の変調 160 セル、ラック変調の 408 セル、グループの 118 セル、追加行の拡張 480 セルと FX の拡張 864 セル、発振器の接続 84 セル、使用中の Slice 素材を保存する。
+Charlotte は v14 のみを扱う。先頭の形式番号に続けてメモリ 131584 から 812 個の値を保存する。slider21〜26 は廃止。MATRIX の選択値は 0 が Off、1〜5 が Amp A から Key、6〜11 が Global。
+その後に Assort の 584 セル、ジェネレーターの 184 セル、行の変調 190 セル、ラック変調の 408 セル、グループの 118 セル、行の拡張 570 セルと FX の拡張 864 セル、発振器の接続 84 セル、使用中の Slice 素材を保存する。
 
 各項目の 1 本目は従来の位置に置く。2〜4 本目は ID 順、項目順に変調元と符号付き深さを 3 組ずつ並べる。単体 Assort は従来の 992 セルの後に FX の拡張を保存する。削除時は後続を前に詰める。各深さの寄与を合計してから値域を制限する。旧版での読み込みは保証しない。
 [panel.jsfx-inc](panel.jsfx-inc) の ui_pager は一覧の実件数と 1 ページの行数からページ数を決める。
@@ -170,13 +170,13 @@ Charlotte と Assort はこの順に音を処理し、Patisserie は表示順に
 [group-output.jsfx-inc](group-output.jsfx-inc) は行 ID → グループ ID の対応表 22 セルと 16 組の ADSR、Gain、Pan を持つ。A の ADSR は slider17〜20 が優先。ブロックごとに同じグループの連続行をまとめ、各グループに独立したステレオ信号を作る。各声の MIDI ゲートと Yeast の状態を分離し、各声 × 16 組に 3 セルずつ使う。離鍵後のボイス選択には有効な出力の最大エンベロープ値を使う。
 
 stack.jsfx-inc は先頭 16 セルに処理順、その後に 21 枠 × 8 セルの設定を持つ。
-ID 1〜5 は Osc A、Osc B、Flour（Noise）、Sift、Rack input。6〜21 は自由枠。
+ID 1〜4 は Osc A、Osc B、Flour（Noise）、Sift。5 は未使用、6〜21 は自由枠。ID 3 以降は共通の変調領域を持ち、最初の Flour の Tone と Sift の Mix にも使う。
 ブロック先頭で順序を読み取り、位相とフィルター履歴を ID とボイスごとに分離する。
 
 [行定義](recipe-stack-rows.jsfx-inc) を [Recipe](recipe-stack.jsfx-inc) が読み込み時に展開する。ノブの初期値は stack_field から取得し、波形やモードなどの追加設定だけ stack_init で補う。
 
 - stack_prepare_pass は変調を加えた作業用の行 q を係数へ変換する。Osc A/B の波形・声数・Spread と固定 Sift のモードはスライダーから読む。自由枠の変調元 ID は 1〜8 が Macro、9〜14 が Global、18〜22 が Synth、23〜28 が Rack。Macro のみならブロックごと、Global はサンプルごと、Synth / Rack を含む行は声ごとに変換前の値から再計算する。
-- stack_voice_pass はボイスごとの状態 b を使って left と right に加算するか、そこまでの出力を加工する。共通の実行ループが発音開始時に状態をクリアし、fresh を渡す。Rack input は外部入力を加算するだけなので、この段階だけを登録する。
+- stack_voice_pass はボイスごとの状態 b を使って left と right に加算するか、そこまでの出力を加工する。共通の実行ループが発音開始時に状態をクリアし、fresh を渡す。
 
 Assort のオフセット 2 は Charlotte の表示ページ。変調とエフェクトの作業領域は保存しない。
 assort-panel.jsfx-inc の candy_editor に単体版は slider4、Charlotte は slider41 を先頭マクロとして渡す。
@@ -201,18 +201,9 @@ Step のクロックとパターンを全ボイスで共有する。各ボイス
 C〜H の順に処理する。入力はその枠より前の ID に制限する。Hold の Noise は全ボイス共通、
 入力信号の保持はボイス別で、発音番号が変わると直ちに取り直す。
 
-Oscillator は v5 の 68 セルを再利用する。先頭の種類に続き、セル 1〜3 に Tune、Level、Pan の入力 ID、
-4 に波形、5〜7 に基準値、8〜10 に深さを置く。変調計算の後に全ボイスで波形を生成し、
-共通フィルターの手前でステレオ加算する。Tune、Level、Pan の制御入力には音声を含めない。
-セル 11 は音声入力（0 はなし、1〜6 は C〜H）、12 は方式（1 は位相、2 はリング）、
-13 は変調専用フラグ。音声は Level 適用後、Pan 適用前に分岐する。
-同じボイスの前段だけを参照し、削除時は該当する入力を解除する。
-
-[GEN の接続](oscillator-links.jsfx-inc) は行 ID ごとに送り側 ID、方式、量、Mod only の 4 セル。ブロックごとに依存順を決め、声ごとに一度だけ発振する。変調先はモノ信号か折り返し時刻を参照し、グループは従来の行順でステレオ加算する。未接続なら行処理内で直接発振する。旧 RACK と GEN は pf_osc_bank を共有する。
+[GEN の接続](oscillator-links.jsfx-inc) は行 ID ごとに送り側 ID、方式、量、Mod only の 4 セル。ブロックごとに依存順を決め、声ごとに一度だけ発振する。変調先はモノ信号か折り返し時刻を参照し、グループは従来の行順でステレオ加算する。未接続なら行処理内で直接発振する。
 
 共通関数 pf_generator_tick は位相 1 セル、波形、1 サンプルの位相増分、方式、入力値を受け取る。
-Charlotte の pf_audio_mix では出力先に左右 2 セル、変調用 6 セルと同期用 6 セルが必要。ボイスごとに毎回クリアする。
-CharlotteOrchard は既存の 2 発振器を切った発音テスト。追加発振器には対応版の Charlotte が必要。
 
 ### Charlotte の GUI テスト
 
@@ -270,7 +261,7 @@ Charlotte の追加行と Assort の FX は candy_link で変調元メニュー�
 
 ### Charlotte の変調先
 
-[recipe-targets.jsfx-inc](recipe-targets.jsfx-inc) が保存列、表示名、スライダー番号を定義する。列順は保存形式の一部。追加行は [recipe-stack-rows.jsfx-inc](recipe-stack-rows.jsfx-inc) の stack_field でパラメータ位置、ノブ位置と変調範囲を指定する。自由枠 ID ごとに最大 5 組の変調元と深さを持つ。1〜8 はマクロ、9〜14 は GLOBAL。ブロックごとに元の値と接続を読み、GLOBAL を使う行だけをサンプルごとに全ボイス共通で再計算する。
+[recipe-targets.jsfx-inc](recipe-targets.jsfx-inc) が保存列、表示名、スライダー番号を定義する。列順は保存形式の一部。追加行は [recipe-stack-rows.jsfx-inc](recipe-stack-rows.jsfx-inc) の stack_field でパラメータ位置、ノブ位置と変調範囲を指定する。ID 3 以降は最大 5 項目にそれぞれ 4 組の変調元と深さを持つ。1〜8 はマクロ、9〜14 は GLOBAL。ブロックごとに元の値と接続を読み、GLOBAL を使う行だけをサンプルごとに全ボイス共通で再計算する。
 
 Charlotte は発音前に pf_box_mod_tick を 1 回呼び、追加行と MOD MATRIX に値を渡す。ボイスの合算後は pf_box_audio が同じ値で FX を処理する。MOD MATRIX の 9〜14 は GLOBAL を参照し、別の配列を使う SOURCES の Via や RACK のマクロ番号には影響しない。Assort は両処理をまとめた pf_box_tick を使う。
 
