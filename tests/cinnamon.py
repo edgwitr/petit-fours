@@ -168,6 +168,29 @@ qa==9 ? (
   check(!wave_error && wave[0]==25 && abs(wave[24*64+17]-0.5)<0.001,"full");
 );
 qa==14 ? (
+  started=time_precise();
+  loop(5,pf_wave_build(wave,next_bank););
+  build_ms=(time_precise()-started)*200;
+  // Sweep position at audio rate. The third harmonic must disappear above Nyquist.
+  staging[0]=25; j=0;
+  loop(25,
+    i=0; loop(64,
+      t=2*$pi*i/64;
+      staging[1+64*j+i]=(0.2+j/80)*sin(t)+0.4*sin(3*t);
+      i+=1;
+    );
+    j+=1;
+  );
+  pf_wave_build(staging,next_bank);
+  check(abs(pf_table_read(next_bank,0.25,0)+0.192)<0.001,"third");
+  wave_raw[0]=i=err=0;
+  loop(1000,
+    pos=(i%49)/48;
+    expected=0.96*(0.2+0.3*pos)*sin(2*$pi*wave_raw[0]);
+    err=max(err,abs(pf_table_tick(wave_raw,next_bank,0.25,pos)-expected));
+    i+=1;
+  );
+  check(err<0.00001,"sweep");
   cycle=256; cinnamon_drop(file_open("FOLDER/pair.wav"));
   check(!wave_error && wave[0]==2 && wave_tail==7,"pair");
 );
@@ -178,7 +201,7 @@ qa==19 ? (
   check(active_bank[0]==active_bank[128],"seam");
 );
 '''.replace('FOLDER',str(folder)))
-source+='\nui_ink(); sprintf(#qa,"QA %d/%d %s",passed,total,#errors); ui_text(285,470,#qa,3,0);\n'
+source+='\nui_ink(); sprintf(#qa,"QA %d/%d  25 frames %.2f ms %s",passed,total,build_ms,#errors); ui_text(285,470,#qa,3,0);\n'
 with probe.open('x') as f: f.write(source)
 project=folder/'CinnamonQA.RPP'
 project.write_text((fx.parent/'Examples/Cinnamon.RPP').read_text().replace('cinnamon.jsfx','cinnamon-check.jsfx').replace('MAINSEND 1','MAINSEND 0'))

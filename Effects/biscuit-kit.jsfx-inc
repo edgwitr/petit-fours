@@ -12,8 +12,10 @@ function biscuit_label(i) (
   i==4 ? "OH" : i==5 ? "TOM L" : i==6 ? "TOM H" : i==7 ? "RIM" :
   i==8 ? "BELL" : "CRASH";
 );
+function biscuit_name(k) (k==0 ? "Crisp" : k==1 ? "Deep" : k==2 ? "Dry" : "Alloy";);
+function biscuit_decay(k) (k==0 ? 11 : k==1 ? 4.3 : k==2 ? 19 : 8;);
 function biscuit_length(i,kit) (
-  i==0 ? (kit ? 36000 : 14400) : i==3 || i==7 ? 4800 :
+  i==0 ? (kit==1 ? 36000 : 14400) : i==3 || i==7 ? 4800 :
   i==9 ? 43200 : i==4 || i==5 || i==6 ? 24000 : 14400;
 );
 function biscuit_base(i,kit) (4096+(kit*10+i)*44000;);
@@ -26,30 +28,44 @@ function biscuit_build(i,kit) local(base,n,j,t,p,x,u,v,seed,low,high,metal,body,
     seed=seed*16807; seed-=2147483647*floor(seed/2147483647);
     u=seed/1073741824-1; low+=0.64*(u-low); high=u-low;
     i==0 ? (
-      hz=kit ? 48 : 59;
-      body=sin(2*$pi*(hz*t+(kit ? 1.05 : 1.52)*(1-exp(-t*115))));
-      x=0.91*body*exp(-t*(kit ? 4.3 : 11))+0.34*high*exp(-t*420);
+      hz=kit==0 ? 59 : kit==1 ? 48 : kit==2 ? 74 : 52;
+      body=sin(2*$pi*(hz*t+(kit==1 ? 1.05 : 1.52)*(1-exp(-t*115))));
+      kit==2 ? body+=0.32*sin(p*181)*exp(-t*38);
+      kit==3 ? body+=0.42*sin(p*791+3*sin(p*227))*exp(-t*105);
+      x=0.91*body*exp(-t*biscuit_decay(kit))+0.34*high*exp(-t*420);
     ) : i==1 ? (
-      hz=kit ? 174 : 194;
+      hz=kit==0 ? 194 : kit==1 ? 174 : kit==2 ? 237 : 201;
       body=sin(p*hz+0.65*(1-exp(-t*70)))+0.44*sin(p*hz*1.59);
-      x=0.48*body*exp(-t*25)+(kit ? 0.76 : 1.05)*(u-0.52*low)*exp(-t*(kit ? 15 : 21));
+      kit==3 ? body+=0.5*sin(p*739);
+      // Keep the shell in the unused half of this pad for independent mixing.
+      base[n+j]=0.48*body*exp(-t*(kit==2 ? 39 : 25))*min(1,(n-1-j)/120);
+      tail=kit==0 ? 21 : kit==1 ? 15 : kit==2 ? 40 : 18;
+      x=base[n+j]+(kit==1 ? 0.76 : 1.05)*(u-0.52*low)*exp(-t*tail);
     ) : i==2 ? (
-      burst=t<0.033 ? exp(-260*(t-0.011*floor(t/0.011))) : 0;
-      x=(u-0.42*low)*(burst+0.58*exp(-t*12));
+      hz=kit==2 ? 155 : kit==3 ? 72 : 1/0.011;
+      burst=t<3/hz ? exp(-260*(t-floor(t*hz)/hz)) : 0;
+      x=(u-0.42*low)*(burst+0.58*exp(-t*(kit==2 ? 28 : 12)));
+      kit==3 ? x+=0.23*sin(p*1289)*exp(-t*23);
     ) : i==3 || i==4 || i==9 ? (
-      metal=(biscuit_square(p,3187)+biscuit_square(p,4231)+biscuit_square(p,5347)
+      kit==2 ? metal=low*0.37 : kit==3 ?
+        metal=(sin(p*3541)+sin(p*4927)+sin(p*6581)+sin(p*8233))/4 :
+        metal=(biscuit_square(p,3187)+biscuit_square(p,4231)+biscuit_square(p,5347)
             +biscuit_square(p,6029)+biscuit_square(p,7193)+biscuit_square(p,8377))/6;
       tail=i==3 ? (kit ? 64 : 87) : i==4 ? 10 : 4;
+      tail*=kit==2 ? 2.3 : kit==3 ? 0.8 : 1;
       x=((kit ? 0.64 : 1.15)*high+(kit ? 0.63 : 0.24)*metal)*exp(-tail*t);
     ) : i==5 || i==6 ? (
       hz=(i==5 ? 105 : 163)*(kit ? 0.88 : 1);
-      x=(0.8*sin(p*hz+3*(1-exp(-45*t)))+0.15*sin(p*hz*1.53))*exp(-t*(kit ? 8 : 13))
+      kit==2 ? (hz*=1.4; tail=26;) : tail=kit ? 8 : 13;
+      x=(0.8*sin(p*hz+3*(1-exp(-45*t)))+0.15*sin(p*hz*1.53))*exp(-t*tail)
         +0.24*u*exp(-t*120);
+      kit==3 ? x+=0.25*sin(p*hz*3.73)*exp(-t*10);
     ) : i==7 ? (
-      x=(0.45*sin(p*476)+0.34*sin(p*1660)+0.3*sin(p*2390)+0.22*u)*exp(-t*91);
+      kit==2 ? p*=0.81 : kit==3 ? p*=1.47;
+      x=(0.45*sin(p*476)+0.34*sin(p*1660)+0.3*sin(p*2390)+0.22*u)*exp(-t*(kit==3 ? 38 : 91));
     ) : (
-      v=kit ? 1 : 1.08;
-      x=(0.36*sin(p*540*v)+0.32*sin(p*800*v)+0.13*sin(p*1620*v))*exp(-t*14)
+      v=kit==2 ? 0.68 : kit==3 ? 1.38 : kit ? 1 : 1.08;
+      x=(0.36*sin(p*540*v)+0.32*sin(p*800*v)+0.13*sin(p*1620*v))*exp(-t*(kit==2 ? 44 : 14))
         +0.25*high*exp(-t*190);
     );
     x=max(-1,min(1,x))*min(1,(n-1-j)/120);
@@ -63,17 +79,28 @@ function biscuit_hit(i,vel,kit) local(b) (
     i==3 || i==4 ? (48[0]=64[0]=0;);
     b=16*i;
     b[0]=vel/127; b[1]=0; b[2]=biscuit_base(i,kit); b[3]=biscuit_length(i,kit);
-    b[4]=1;
+    b[4]=1; b[7]=0;
+    b[6]=i==0 ? biscuit_decay(kit)*(1-2^((50-slider27)/40))/24000 :
+         i==1 ? (slider28-50)/50 : i==3 || i==4 ? (slider(26+i)-50)/50 : 0;
   );
 );
-function biscuit_render(increment,smooth) instance(left,right) local(i,b,idx,src,v,pan) (
+function biscuit_sample(src,f) (src[0]+f*(src[1]-src[0]););
+function biscuit_render(increment,smooth) instance(left,right) local(i,b,idx,src,f,v,pan) (
   i=b=left=right=0;
   loop(10,
     b[5]+=smooth*(slider(i+1)*0.01-b[5]);
     b[4]*=0.9995;
     b[0] ? (
       idx=floor(b[1]); src=b[2]+idx;
-      v=(src[0]+(b[1]-idx)*(src[1]-src[0]))*b[0]*b[5];
+      f=b[1]-idx; v=biscuit_sample(src,f);
+      b[6] ? (
+        i==0 ? v*=exp(b[1]*b[6]) :
+        i==1 ? v+=b[6]*biscuit_sample(src+b[3],f) : (
+          b[7]+=min(1,0.46*increment)*(v-b[7]);
+          v+=b[6]*(v-b[7]);
+        );
+      );
+      v*=b[0]*b[5];
       pan=i==3 || i==4 ? 0.17 : i==5 ? -0.24 : i==6 ? 0.24 : i==8 ? -0.15 : 0;
       left+=v*(1-pan); right+=v*(1+pan);
       b[1]+=increment;

@@ -1,0 +1,243 @@
+<REAPER_PROJECT 0.1 "7.35" 0
+  TEMPO 100 4 4
+  <TRACK
+    NAME "Biscuit / Crisp"
+    VOLPAN 0.75 0 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 1
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS "petit-fours/biscuit.jsfx" ""
+        93 79 57 50 49 77 71 57 46 47 0 0 -9 0 0 0
+      >
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 0.0
+      LENGTH 2.4
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 24 73
+        E 0 90 2a 3a
+        E 72 80 2a 00
+        E 24 80 24 00
+        E 384 90 2a 5b
+        E 72 80 2a 00
+        E 197 90 25 41
+        E 72 80 25 00
+        E 139 90 26 6c
+        E 0 90 2a 2e
+        E 72 80 2a 00
+        E 24 80 26 00
+        E 384 90 24 63
+        E 0 90 2e 53
+        E 96 80 24 00
+        E 0 80 2e 00
+        E 173 90 26 27
+        E 72 80 26 00
+        E 139 90 2a 36
+        E 72 80 2a 00
+        E 197 90 24 5b
+        E 96 80 24 00
+        E 115 90 2a 54
+        E 0 90 38 46
+        E 72 80 2a 00
+        E 0 80 38 00
+        E 408 90 26 71
+        E 14 90 27 52
+        E 82 80 26 00
+        E 14 80 27 00
+        E 159 90 32 49
+        E 72 80 32 00
+        E 139 90 2b 5d
+        E 96 80 2b 00
+        E 173 90 2a 39
+        E 72 80 2a 00
+        E 139 b0 7b 00
+      >
+    >
+  >
+  <TRACK
+    NAME "Biscuit / Deep"
+    VOLPAN 0.75 0 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 0
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS "petit-fours/biscuit.jsfx" ""
+        93 79 57 50 49 77 71 57 46 47 1 0 -9 0 0 0
+      >
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 2.4
+      LENGTH 2.4
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 24 73
+        E 0 90 2a 3a
+        E 72 80 2a 00
+        E 24 80 24 00
+        E 384 90 2a 5b
+        E 72 80 2a 00
+        E 197 90 25 41
+        E 72 80 25 00
+        E 139 90 26 6c
+        E 0 90 2a 2e
+        E 72 80 2a 00
+        E 24 80 26 00
+        E 384 90 24 63
+        E 0 90 2e 53
+        E 96 80 24 00
+        E 0 80 2e 00
+        E 173 90 26 27
+        E 72 80 26 00
+        E 139 90 2a 36
+        E 72 80 2a 00
+        E 197 90 24 5b
+        E 96 80 24 00
+        E 115 90 2a 54
+        E 0 90 38 46
+        E 72 80 2a 00
+        E 0 80 38 00
+        E 408 90 26 71
+        E 14 90 27 52
+        E 82 80 26 00
+        E 14 80 27 00
+        E 159 90 32 49
+        E 72 80 32 00
+        E 139 90 2b 5d
+        E 96 80 2b 00
+        E 173 90 2a 39
+        E 72 80 2a 00
+        E 139 b0 7b 00
+      >
+    >
+  >
+  <TRACK
+    NAME "Biscuit / Dry"
+    VOLPAN 0.75 0 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 0
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS "petit-fours/biscuit.jsfx" ""
+        93 79 57 50 49 77 71 57 46 47 2 0 -9 0 0 0
+      >
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 4.8
+      LENGTH 2.4
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 24 73
+        E 0 90 2a 3a
+        E 72 80 2a 00
+        E 24 80 24 00
+        E 384 90 2a 5b
+        E 72 80 2a 00
+        E 197 90 25 41
+        E 72 80 25 00
+        E 139 90 26 6c
+        E 0 90 2a 2e
+        E 72 80 2a 00
+        E 24 80 26 00
+        E 384 90 24 63
+        E 0 90 2e 53
+        E 96 80 24 00
+        E 0 80 2e 00
+        E 173 90 26 27
+        E 72 80 26 00
+        E 139 90 2a 36
+        E 72 80 2a 00
+        E 197 90 24 5b
+        E 96 80 24 00
+        E 115 90 2a 54
+        E 0 90 38 46
+        E 72 80 2a 00
+        E 0 80 38 00
+        E 408 90 26 71
+        E 14 90 27 52
+        E 82 80 26 00
+        E 14 80 27 00
+        E 159 90 32 49
+        E 72 80 32 00
+        E 139 90 2b 5d
+        E 96 80 2b 00
+        E 173 90 2a 39
+        E 72 80 2a 00
+        E 139 b0 7b 00
+      >
+    >
+  >
+  <TRACK
+    NAME "Biscuit / Alloy"
+    VOLPAN 0.75 0 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 0
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS "petit-fours/biscuit.jsfx" ""
+        93 79 57 50 49 77 71 57 46 47 3 0 -9 0 0 0
+      >
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 7.2
+      LENGTH 2.4
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 24 73
+        E 0 90 2a 3a
+        E 72 80 2a 00
+        E 24 80 24 00
+        E 384 90 2a 5b
+        E 72 80 2a 00
+        E 197 90 25 41
+        E 72 80 25 00
+        E 139 90 26 6c
+        E 0 90 2a 2e
+        E 72 80 2a 00
+        E 24 80 26 00
+        E 384 90 24 63
+        E 0 90 2e 53
+        E 96 80 24 00
+        E 0 80 2e 00
+        E 173 90 26 27
+        E 72 80 26 00
+        E 139 90 2a 36
+        E 72 80 2a 00
+        E 197 90 24 5b
+        E 96 80 24 00
+        E 115 90 2a 54
+        E 0 90 38 46
+        E 72 80 2a 00
+        E 0 80 38 00
+        E 408 90 26 71
+        E 14 90 27 52
+        E 82 80 26 00
+        E 14 80 27 00
+        E 159 90 32 49
+        E 72 80 32 00
+        E 139 90 2b 5d
+        E 96 80 2b 00
+        E 173 90 2a 39
+        E 72 80 2a 00
+        E 139 b0 7b 00
+      >
+    >
+  >
+>
