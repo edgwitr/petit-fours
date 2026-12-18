@@ -59,7 +59,8 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 
 - [x] 2026-12-18、[検査](tests/cinnamon.py) 22/22。25 枚の再構築は 5 回平均 2.08 ms（ファイル I/O を除く）。サンプルレートの 1/4 の基音と第 3 倍音を含む入力で、位置を毎サンプル変更した 1,000 点が基音の計算値と誤差 0.00001 未満で一致。
 - [x] `tests/cinnamon_undo.py --replace` で 301 サンプルの WAV に差し替え、保存、Undo、保存、Redo、保存。`--replace --check PATH` で 9 枚と 1 枚の両状態を照合。
-- [ ] Finder から直接ドロップして確認する。上記ではファイルを JSFX から開いた。
+- [x] 2026-12-18、REAPER 7.35。Finder から単体版の Single cycle に `Cinnamon 512.wav`（モノ、96 kHz）を直接ドロップ。512 サンプル、1 枚、余り 0。保存した 64 点と元 WAV の第 1〜16 倍音から計算した値の最大絶対誤差は 1.27 × 10⁻⁸ 未満。元 WAV を退避して再読込し、試聴後の再保存で 264 バイトの波形レコードが一致。システム録音の左チャンネルを発音位置で揃えた 3 秒間の相関は 0.99999。
+- [x] 初回ドロップ後、音声処理が止まっていると再生開始まで水平線が出た。共有画面で反映待ちの波形を表示するよう修正。検証用コピーで同じ WAV を直接読み、停止中は反映待ち、再生後は反映済みの状態で同じ曲線を確認。[ホスト用試奏](tests/cinnamon.py)の `--hosts` で Patisserie と Charlotte の User 表示と再生時のメーターも確認。
 
 - [x] 2026-12-18、REAPER 7.35。模擬入力と DSP 検査で Charlotte 483/483、Patisserie 367/367、Cinnamon 20/20。2 枚の編集点を含む保存値も照合。[Slice との同時復元](tests/slice_hosts.py) は Charlotte 13/13、Patisserie 12/12。
 - [x] [手描きの Undo / Redo](tests/cinnamon_undo.py) で 9 枚すべてを保存前後で照合。`tests/cinnamon.py --rates` の 2 曲をレンダーし、`--check-rates` に生成先を渡して 44.1 / 96 kHz ともに 440 Hz と CC1 の往復を確認。末尾での第 2 倍音と基音の振幅比はともに 0.299。

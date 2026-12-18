@@ -47,6 +47,12 @@ function cinnamon_drop(fd) (
   wave_error=pf_wave_import(fd,cycle,wave_raw,staging);
   !wave_error ? (editing=0; cinnamon_publish(); wave_samples=import_size;);
 );
+function ui_wave_view(base,k,pos,x,y,w,h) (
+  k==pf_table_count() ? (
+    wave[0] ? ui_table_slices(wave_pending ? next_bank : user_bank,0,pos,x,y,w,h,wave[0]-1) :
+      (ui_dim(); ui_text(x+w/2,y+h/2,"Empty User table",3,1););
+  ) : ui_table_view(base,k,pos,x,y,w,h);
+);
 function ui_cinnamon(slot,pos_id,base,live) local(flag,on,pick,i,k) (
   wave_pos=pos_id; k=slot ? slot[0] : slider9;
   flag=wave+pf_wave_size(); on=wave[0] && (slot ? k==pf_table_count() : flag[0]);
@@ -63,10 +69,10 @@ function ui_cinnamon(slot,pos_id,base,live) local(flag,on,pick,i,k) (
   );
   (!slot || wave_dialog) && !clip_pending && !wave_pending && gfx_getdropfile(0,#wave_path) ? (
     cinnamon_drop(file_open(#wave_path)); gfx_getdropfile(-1);
+    wave_pending ? on=1;
   );
   editing && !wave_pending ? cinnamon_draw() : (
-    on ? ui_table_slices(user_bank,0,live,180,67,445,180,wave[0]-1) :
-      ui_table_view(base,k,live,180,67,445,180);
+    ui_wave_view(base,on ? pf_table_count() : k,live,180,67,445,180);
   );
   cycle ? sprintf(#cycle,"%d samples",cycle) : strcpy(#cycle,"Single cycle");
   ui_button(180,257,116,24,#cycle,0) ? (
@@ -96,12 +102,6 @@ function ui_cinnamon(slot,pos_id,base,live) local(flag,on,pick,i,k) (
       strcpy(#wave_info,"Choose cycle length before dropping a file");
   );
   ui_text(180,300,#wave_info,3,0);
-);
-function ui_wave_view(base,k,pos,x,y,w,h) (
-  k==pf_table_count() ? (
-    published ? ui_table_slices(user_bank,0,pos,x,y,w,h,published-1) :
-      (ui_dim(); ui_text(x+w/2,y+h/2,"Empty User table",3,1););
-  ) : ui_table_view(base,k,pos,x,y,w,h);
 );
 function ui_wave_select(slot,position,x,y,w) (
   ui_table_select(-slot,x,y,w-60);
