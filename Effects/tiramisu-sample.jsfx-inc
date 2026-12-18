@@ -72,7 +72,7 @@ function tir_wave() local(z,id,t,n,stop,state,i,x,left,right,y,pos,hit,side,ch,c
     state[0]!=2 && (state[0] || pf_media_filename_offset(900+id)) ? (
       ui_button(255,641,96,28,state[0] ? (pf_media_absolute(900+id) ? "Linked" : "Relative") : "Embedded",state[0]) ? (
         mouse_cap&8 ? (
-          pf_media_relative(900+id) ? (state[0]=1; ui_changed();) : notice=8;
+          pf_media_relative(900+id,t,ch,scratch) ? (state[0]=1; ui_changed();) : notice=8;
         ) : (state[0]=!state[0]; ui_changed(););
       );
     ) : (ui_dim(); ui_text(303,655,state[0] ? "Missing" : "Embedded",3,1););

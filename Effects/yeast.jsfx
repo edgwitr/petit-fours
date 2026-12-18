@@ -28,7 +28,7 @@ pf_midi_block();
 inc=pf_env_attack(slider1); fall=pf_env_decay(slider2); tail=pf_env_release(slider4);
 remaining=samplesblock;
 @sample
-pf_midi_sample(1);
+pf_midi_events();
 p=value=0;
 loop(voices,
   p[0] ? (

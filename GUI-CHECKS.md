@@ -6,6 +6,11 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 
 ## 大掃除 ｜ 2026-12-18、REAPER 7.35、96 kHz
 
+- [x] [共通 MIDI](tests/midi.py) 12 製品で最初のサンプルに同音2回、離鍵1回、CC64 と CC1 を入力。保存した判定で離鍵順とペダル、Bloom・Charlotte・Cinnamon・Mint・Sprout のみ CC1 平滑化を確認。Tiramisu は専用のイベント処理を維持。
+- [x] [共通素材](tests/media.py) の --data で 44/44、再読込 2/2。ステレオの最終フレームだけ異なる同名 WAV と、取り込み後に変わった PCM を拒否。リンク、埋め込み、短いレコードの保存結果も --check で照合。Prism の Slice・Granita を通して試聴。
+- [x] [Tiramisu](tests/tiramisu_gui.py) 87/87、復元 9/9。声の再利用と無音の打鍵を含む同音連打を追加。v4 一括保存の変更前後で一時フォルダ名を揃えた保存データが一致。同梱 After Dinner は旧マップを含まない。
+- [x] [Patisserie](tests/patisserie_gui.py) 367/367、[Charlotte Duo](tests/charlotte_groups.py) 保存前後 9/9。グループの行数を現行の10セル単位で検査し、声の停止は Mousse の残響と分けて直通と FX 入口で判定。
+- [x] 追跡中の JSFX と共通ファイルで、定義しか直接現れない関数は21個。18個は Recipe が生成する画面呼び出し、残り3個は検査・利用例に参照あり。Sift と Coulis の同じ形の変換式は生成時のパラメータ定義が異なるため保持。MIDI キューは32,768件を維持し、未離鍵数に2,048セルを追加。空の FX 変調枠と未接続部品は第4段階で計測する。
 - [x] [Tiramisu](tests/tiramisu_gui.py) 83/83。Carousel の MIDI 60 と画面鍵盤の模擬入力を交互に鳴らし、両方が独立に Cup → Walnut と進む。試奏で Follow を更新せず、Panic 後は両方が Cup に戻る。
 - [x] [Ganache](tests/ganache_hosts.py) 単体、Assort、Charlotte で検査用ステレオ IR の全 96,000 フレームを比較。保存・復元と差し替え後の再読込で最大誤差 0.000001 未満。両ラックで Cab + Room、Hall + バイパス中の File は読込不要、Hall + 有効な File は読込対象と判定。
 - [x] [Assort](tests/assort_gui.py) 290/290。初回は Room の FFT 比較のみ失敗。実行中のラックと重なっていた検査バッファをラックと IR の間へ移し、同じ許容誤差で再検査した。

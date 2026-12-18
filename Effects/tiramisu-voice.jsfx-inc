@@ -48,9 +48,8 @@ function tir_note(key,ch,vel,audition) local(i,p,v,z,m,pan,a,g,j,n,x) (
         tir_touch(plan,i)[0]!=2 ? follow_id=tir_meta(plan,i)[0];
       );
       follow_key=key; follow_stamp+=1;
-      pf_voice_start(key,ch,vel);
-      p=0; while(p[3]!=age && p<(voices-1)*stride)(p+=stride;);
-    );
+      p=pf_voice_start(key,ch,vel);
+    ) : pf_voice_press(key,ch);
   );
   n ? (
     p[9]=p[7]; p[10]=p[8]; p[5]=p[6]=0; p[14]=vel;
@@ -76,17 +75,8 @@ function tir_note(key,ch,vel,audition) local(i,p,v,z,m,pan,a,g,j,n,x) (
     );
   ) : audition ? p[0]=4;
 );
-function tir_event(status,key,vel) local(ch,kind,p,best) (
-  ch=status&15; kind=status&240;
-  kind==144 && vel ? tir_note(key,ch,vel,0) :
-  kind==128 || kind==144 ? (
-    best=-1; p=0;
-    loop(voices,
-      p[0] && p[11] && p[1]==key && p[2]==ch && (best<0 || p[3]<best[3]) ? best=p;
-      p+=stride;
-    );
-    best>=0 ? (best[11]=0; !pedals[ch] ? best[0]=4;);
-  ) : pf_midi_event(status,key,vel);
+function tir_event(status,key,vel) (
+  (status&240)==144 && vel ? tir_note(key,status&15,vel,0) : pf_midi_event(status,key,vel);
 );
 // Stage the entire drop before publishing. Shared tapes are never overwritten.
 function tir_matches(id,t,n,hz,ch) (n==t[0] && hz==t[1] && ch==tir_channels(id)[0];);

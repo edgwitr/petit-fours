@@ -1,7 +1,7 @@
-// Import voice first. Slots 256..335: per-channel controls; 512..131583: up to 32768 events.
+// Import voice first. Slots 256..335: per-channel controls; 512..2559: press counts, then up to 32768 events.
 @init
 // Pure address calculation: @serialize may run before @init.
-function pf_midi_end() ( 512 + 32768*4; );
+function pf_midi_end() ( 512 + 16*128 + 32768*4; );
 // Fixed layouts only. Reserve in @init after pf_midi_init, never in @sample.
 function pf_reserve(cells) local(start) (
   start=pf_next_cell;
@@ -14,7 +14,7 @@ function pf_pitch(p) (pf_pitch_offset(p,0););
 function pf_midi_init(count,slots,random_slot) (
   voices=count; stride=slots; pf_random_slot=random_slot;
   bends=256; pedals=280; wheel=304; wheel_smooth=320;
-  events=512; event_limit=pf_next_cell=pf_midi_end(); age=0; base_hz=440/srate;
+  presses=512; events=presses+16*128; event_limit=pf_next_cell=pf_midi_end(); age=0; base_hz=440/srate;
   memset(0,0,events);
 );
 function pf_midi_event(status, d1, d2) local(ch, kind) (
@@ -47,12 +47,15 @@ function pf_midi_block() local(offset,status,d1,d2) (
     );
   );
 );
-function pf_midi_sample(smooth) local(ch_idx) (
+function pf_midi_events() (
   while(read_at < write_at && read_at[0] <= sample_at) (
     pf_midi_event(read_at[1],read_at[2],read_at[3]);
     read_at += 4;
   );
   sample_at += 1;
+);
+function pf_midi_sample(smooth) local(ch_idx) (
+  pf_midi_events();
   ch_idx=0;
   loop(16,
     wheel_smooth[ch_idx]+=smooth*(wheel[ch_idx]-wheel_smooth[ch_idx]);

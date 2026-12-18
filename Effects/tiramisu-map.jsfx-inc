@@ -3,7 +3,7 @@
 function tir_rows(m) (m+2;);
 function tir_row(m,i) (pf_pool_row(tir_rows(m),pf_zone_width(),i););
 function tir_mix(m,i) (m+2+32*pf_zone_width()+3*(i-1););
-// Preserve the original prefix. Each display row carries a stable ID and
+// Each display row carries a stable ID and
 // three (macro, depth) pairs. Moving rows never renumbers a surviving ID.
 function tir_prefix() (2+32*(pf_zone_width()+3););
 function tir_meta(m,i) (m+tir_prefix()+7*(i-1););
@@ -12,10 +12,6 @@ function tir_play(m,i) (m+tir_prefix()+32*7+3*(i-1););
 // Trigger (gate, one-shot, release), key in/out, velocity in/out.
 function tir_touch(m,i) (m+tir_prefix()+32*10+5*(i-1););
 function tir_size() (tir_prefix()+32*15;);
-function tir_ids(m) local(i) (
-  memset(tir_meta(m,1),0,32*7); i=1;
-  loop(m[1],tir_meta(m,i)[0]=i; i+=1;); m[0]=4;
-);
 function tir_free_id(m) local(i,id,used) (
   id=1;
   loop(32,
@@ -63,7 +59,7 @@ function tir_valid_depth(m) local(i,j,k,z,x,y,n,ok) (
   ); ok;
 );
 function tir_factory(m,preset) local(i,a) (
-  memset(m,0,tir_size()); m[0]=1; m[1]=1;
+  memset(m,0,tir_size()); m[0]=4; m[1]=1;
   pf_zone_set(tir_row(m,1),1,0,127,1,127,60,0,0);
   preset==2 ? (
     m[1]=3;
@@ -97,7 +93,8 @@ function tir_factory(m,preset) local(i,a) (
     tir_touch(m,2)[2]=tir_touch(m,3)[1]=12;
     tir_touch(m,2)[0]=tir_touch(m,3)[0]=1;
     tir_touch(m,4)[0]=2; tir_mix(m,4)[0]=-14;
-  ); tir_ids(m);
+  );
+  i=1; loop(m[1],tir_meta(m,i)[0]=i; i+=1;);
 );
 // A split keeps only the original outer fades. No dip at the new seam.
 function tir_clip_fades(m,i,field) local(z,x,n) (
@@ -158,19 +155,10 @@ function tir_valid_map(m) local(i,z,v,t,ok,a,j) (
   );
   ok && tir_valid_depth(m);
 );
-// Version 1 stored only the prefix and embedded PCM. Linked records retain
-// expected length and rate so a missing file never erases a split or a trim.
-function tir_file() local(m,i,t,n,r,ok,writing,old,state,path,version,ch) (
+// The complete v4 map is contiguous. Links retain dimensions even when offline.
+function tir_file() local(m,i,t,n,r,ok,writing,state,path,ch) (
   m=pf_midi_end(); writing=file_avail(0)<0;
-  ok=file_mem(0,m,tir_prefix())==tir_prefix();
-  version=m[0]; old=m[0]==1 && !writing;
-  ok &= (old || version==2 || version==3 || version==4) && m[1]>=1 && m[1]<=32 && floor(m[1])==m[1];
-  ok ? (old ? tir_ids(m) : ok=file_mem(0,tir_meta(m,1),224)==224;);
-  ok ? (
-    version>=3 ? ok=file_mem(0,tir_play(m,1),96)==96 : memset(tir_play(m,1),0,96);
-    ok ? (version==4 ? ok=file_mem(0,tir_touch(m,1),160)==160 : memset(tir_touch(m,1),0,160););
-    m[0]=4;
-  );
+  ok=file_mem(0,m,tir_size())==tir_size() && m[0]==4;
   i=2; loop(7,
     t=tir_tape(i); state=tir_mode(i); path=900+i;
     writing ? (
@@ -187,11 +175,11 @@ function tir_file() local(m,i,t,n,r,ok,writing,old,state,path,version,ch) (
         file_var(0,n);
         n ? (
           file_var(0,r);
-          ch=1; version>=3 ? file_var(0,ch);
+          file_var(0,ch);
           ok=(ch==1 || ch==2) && abs(n)>=2 && abs(n)<=tir_limit() && n==floor(n) && r>=8000 && r<=768000;
-          ok && !old ? file_string(0,path);
+          ok ? file_string(0,path);
           ok ? (
-            n<0 ? (ok=!old && strlen(path)>0; state[0]=2;) : ok=file_mem(0,t+2,n*ch)==n*ch;
+            n<0 ? (ok=strlen(path)>0; state[0]=2;) : ok=file_mem(0,t+2,n*ch)==n*ch;
             ok ? (tir_channels(i)[0]=ch; t[0]=abs(n); t[1]=r;);
           );
         );

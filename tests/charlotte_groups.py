@@ -31,7 +31,7 @@ function expect(ok,msg) (
   expect(pf_groups_valid(groups,lane) && groups[7]==1 && qa_b[3]==1150,"restore");
   qa_a[5]=-100; qa_b[5]=100;
   BLOCK
-  expect(group_n==2 && group_runs[1]==2 && group_runs[10]==1,"split");
+  expect(group_n==2 && group_runs[1]==2 && group_runs[11]==1 && group_runs[9]==1 && !group_runs[19],"split");
   pf_midi_event(144,60,115); pf_midi_event(144,67,98);
   qa_phase=0; loop(3,
     qa_l=qa_r=0;
@@ -48,10 +48,11 @@ function expect(ok,msg) (
     ) : expect(0[0]==4 && qa_r>0.01,"release");
     qa_phase+=1;
   );
+  // Duo routes A direct and B through stereo Mousse. Test voices before its tail.
   qa_l=qa_r=0;
   loop(256,
     SAMPLE
-    qa_l+=abs(spl0); qa_r+=abs(spl1);
+    qa_l+=abs(bypass_l); qa_r+=abs(sum_r);
   );
   expect(!qa_l && qa_r>0.001 && !group_states[0] && group_states[24]==4,"separate");
   loop(ceil(2*srate), SAMPLE );
@@ -61,7 +62,7 @@ function expect(ok,msg) (
   expect(0[1]==58 && group_states[26]==0[3],"steal");
   pf_midi_event(176,120,0);
   loop(1, SAMPLE );
-  expect(!spl0 && !spl1,"silence");
+  expect(!bypass_l && !bypass_r && !sum_l && !sum_r && !display_age,"silence");
   qa_a[5]=-22; qa_b[5]=20;
   gen_sel=2; sliderchange(-1);
 );

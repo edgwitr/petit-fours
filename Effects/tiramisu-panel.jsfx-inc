@@ -283,7 +283,7 @@ function tir_panel() local(choice,dropped) (
     notice || relink ? (
       ui_panel(10,689,970,29);
       ui_warning(); ui_text(20,703,!notice ? "Drop matching WAV to relink ALL zones using this source" : notice==1?"Overlap limit: 4 layers":notice==2?"No free source":
-        notice==3?"Too long: 576000 frames max":notice==4?"Cannot read audio":notice==5?"32 zones max":notice==8?"Relative links need a readable WAV under REAPER/Data":notice==7?"Relink requires matching length, rate and channels":
+        notice==3?"Too long: 576000 frames max":notice==4?"Cannot read audio":notice==5?"32 zones max":notice==8?"No matching audio under REAPER/Data. Link unchanged.":notice==7?"Relink requires matching length, rate and channels":
         "Choose a split point inside this zone",1,0);
     );
     ui_dirty ? revision+=1;

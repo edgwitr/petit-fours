@@ -95,7 +95,7 @@ audio[i]=0;
   v;
 );
 function pastry_tick() local(y,p,row,i,j,s,c,k) (
-  !auto_mode ? pf_midi_sample(slew);
+  !auto_mode ? pf_midi_events();
   gain+=slew*(target-gain);
   j=0; loop(count,
     i=order[j]; j+=1;

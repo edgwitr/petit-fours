@@ -77,6 +77,24 @@ function check(ok,tag) (
     check(!pf_tape_stage(#missing) && tape[0]==256 && !pending,"keep");
     check(!pf_tape_stage("FOLDER/surround.wav") && samples[0]==0.25,"channels");
     check(pf_sample_read(samples,1.5,256)==0.25 && !pf_sample_read(samples,256,256),"bounds");
+    pf_midi_event(144,60,80); pf_midi_event(144,60,90); pf_midi_event(145,60,100);
+    pf_midi_event(144,60,0);
+    check(0[0]==4 && 16[11] && 32[11],"fifo");
+    pf_midi_event(176,64,127); pf_midi_event(176,123,0);
+    check(!16[11] && 16[0]!=4 && 32[11],"all notes");
+    pf_midi_event(176,64,0); check(16[0]==4 && 32[11],"pedal");
+    pf_midi_event(177,120,0); check(!32[0] && !presses[188],"silence");
+    pf_midi_event(176,120,0);
+    loop(9,pf_midi_event(144,61,91););
+    pf_midi_event(128,61,0);
+    check(0[11]==8 && 16[11]==1,"stolen");
+    loop(8,pf_midi_event(128,61,0););
+    check(0[0]==4 && 16[0]==4 && !presses[61],"retire");
+    pf_midi_event(176,120,0);
+    read_at=events; write_at=events+4; sample_at=0;
+    events[0]=0; events[1]=176; events[2]=1; events[3]=127;
+    pf_midi_events(); check(wheel[0]==1 && !wheel_smooth[0],"events");
+    pf_midi_sample(0.25); check(wheel_smooth[0]==0.25,"wheel");
     pf_voice_start(60,0,127);
     pf_capture_tick(0,0,0,60,1);
     check(abs(0[7]-32000/srate)<0.00001 && 0[5]>0,"pitch");
@@ -147,11 +165,35 @@ gfx_x=12; gfx_y=112; gfx_drawstr(#tape_path);
 if '--data' in sys.argv:
     path=Path(sys.argv[sys.argv.index('--data')+1])
     assert path.is_file() and '/REAPER/Data/' in path.as_posix()
+    relative=path.as_posix().split('/REAPER/Data/')[1]
+    shadow=folder/'REAPER'/'Data'/relative
+    shadow.parent.mkdir(parents=True)
+    # Preserve the format and change only the last frame of a PCM WAV.
+    with wave.open(str(path),'rb') as original:
+        params=original.getparams()
+        data=bytearray(original.readframes(params.nframes))
+    data[-1]^=1
+    with wave.open(str(shadow),'wb') as other:
+        other.setparams(params)
+        other.writeframes(data)
     source=source.replace('    check(exact.',f'''
     strcpy(#absolute,"{path.as_posix()}");
-    check(pf_media_absolute(#absolute) && pf_media_relative(#absolute) &&
-      !strcmp(#absolute,"{path.as_posix().split('/REAPER/Data/')[1]}"),"relative");
-    check(!pf_media_relative(#berry) && !strcmp(#berry,"{folder}/berry cake.wav"),"keep path");
+    qa_n=qa.pf_media_load(file_open(#absolute),samples,staging,pf_tape_limit()/2,0,1);
+    tape[0]=qa_n; tape[1]=qa.rate;
+    check(qa_n && pf_media_absolute(#absolute) && pf_media_relative(#absolute,tape,qa.channels,staging) &&
+      !strcmp(#absolute,"{relative}"),"relative");
+    strcpy(#absolute,"{path.as_posix()}");
+    samples[0]+=0.1;
+    check(!pf_media_relative(#absolute,tape,qa.channels,staging) && pf_media_absolute(#absolute),"stale");
+    strcpy(#other,"{shadow.as_posix()}");
+    check(pf_tape_stage(#other),"shadow"); pf_capture_block();
+    qa_last=samples[tape[0]-1];
+    check(!pf_media_relative(#tape_path,tape,1,staging) && !strcmp(#tape_path,#other) &&
+      samples[tape[0]-1]===qa_last && !pending,"collision");
+    check(pf_tape_stage(#absolute),"mono stage"); pf_capture_block();
+    check(pf_media_relative(#tape_path,tape,1,staging) && !strcmp(#tape_path,"{relative}"),"mono link");
+    check(!pf_media_relative(#berry,tape,1,staging) && !strcmp(#berry,"{folder}/berry cake.wav"),"keep path");
+    tape[0]=0;
     check(exact.''')
 with probe.open('x') as out:
     out.write(source)

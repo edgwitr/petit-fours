@@ -38,7 +38,7 @@ loop(4,
 );
 remaining=samplesblock;
 @sample
-pf_midi_sample(1);
+pf_midi_events();
 p=value=0;
 loop(voices,
   p[0] ? (
