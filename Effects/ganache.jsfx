@@ -1,8 +1,10 @@
 desc:Petit Fours - Ganache
+options:maxmem=20971520
 tags: stereo convolution
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-ganache.jsfx-inc"); ?>
 slider5:/amp_models:none:IR file (File model)
+slider6:0<0,1,1{Stereo,Mono sum}>-IR channels
 import math.jsfx-inc
 import lfo.jsfx-inc
 import delay.jsfx-inc
@@ -30,7 +32,8 @@ ext_tail_size=-1;
 pf_ir_reset();
 
 @block
-pf_ir_changed(slider5) ? pf_ir_select(slider5,file_open(slider5));
+pf_ir_mono=slider6;
+slider1==3 && pf_ir_changed(slider5) ? pf_ir_select(slider5,file_open(slider5));
 
 @sample
 <? smooth_range("slider",2,3,0); ?>
@@ -46,6 +49,7 @@ ui_entry("Parlour"); ui_param(1); ui_param(-4); ui_param(42); ui_end_entry();
 ui_entry("Gallery"); ui_param(2); ui_param(-7); ui_param(55); ui_end_entry();
 ui_factory(604);
 ui_space(47);
+slider_show(slider6,slider1==3);
 slider1==3 && ui_button(470,56,102,24,"Reload IR",0) ? pf_ir_reload=1;
 ui_panel(14,150,576,120);
 ui_choice(1,0,1,32,178,78,"Cab");

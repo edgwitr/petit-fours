@@ -1,4 +1,5 @@
 desc:Petit Fours - Assort
+options:maxmem=69206016
 tags: stereo modulation rack
 <? include("recipe.jsfx-inc"); ?>
 <?
@@ -15,6 +16,7 @@ control(10,"Macro 7 (%)",0,0,100,0.1,"");
 control(11,"Macro 8 (%)",0,0,100,0.1,"");
 ?>
 slider12:/amp_models:none:-Ganache IR file
+slider13:0<0,1,1{Stereo,Mono sum}>-IR channels
 import order.jsfx-inc
 import pool.jsfx-inc
 import math.jsfx-inc
@@ -76,6 +78,7 @@ box_read ? (
 );
 
 @block
+pf_ir_mono=slider13;
 reset_state ? (pf_box_reset(patch,state); reset_state=0;);
 pdc_bot_ch=0; pdc_top_ch=2; pdc_delay=pf_box_plan(patch,state);
 pf_ir_needed=state[13];
@@ -91,7 +94,7 @@ spl0=outg*box.left;
 spl1=outg*box.right;
 
 @gfx 860 740
-slider_show(slider12,pf_ir_needed);
+slider_show(slider12,pf_ir_needed); slider_show(slider13,pf_ir_needed);
 !ui_prev ? ui_cell=0;
 ui_local_theme=patch[3];
 ui_edit_begin();

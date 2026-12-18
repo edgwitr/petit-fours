@@ -36,10 +36,10 @@ if '--check' in sys.argv:
 
 folder=Path(tempfile.mkdtemp(prefix='PetitMedia-'))
 wav(folder/'berry cake.wav',32000,(24576,-8192),256)
-wav(folder/'long.wav',48000,(16384,),240000)
+wav(folder/'long.wav',48000,(16384,),600000)
 wav(folder/'silence.wav',48000,(0,),20)
 wav(folder/'surround.wav',48000,(1,2,3),20)
-source=title+'\n'+(fx/'slice.jsfx').read_text().split('\n',1)[1]
+source=title+'\noptions:maxmem=20971520\n'+(fx/'slice.jsfx').read_text().split('\n',1)[1]
 source=source.replace('import sampler.jsfx-inc','''import sampler.jsfx-inc
 import pool.jsfx-inc
 import zones.jsfx-inc
@@ -117,12 +117,17 @@ function check(ok,tag) (
     sliderchange(-1);
     pf_ir_reset();
     pf_ir_select(0,file_open("FOLDER/long.wav"));
-    check(pf_ir_length==32768 && pf_ir_truncated && !pf_ir_changed(0),"long");
+    check(pf_ir_length==pf_ir_limit() && pf_ir_truncated && !pf_ir_changed(0),"long");
     ver=pf_ir_version;
     pf_ir_reload=1;
     pf_ir_changed(0) ? pf_ir_select(0,file_open(#berry));
     check(pf_ir_length>0 && !pf_ir_truncated && pf_ir_version==ver+1,"reload");
-    check(abs(mem_multiply_sum(-1,pf_ir_pool(),pf_ir_length)-1)<0.00001,"energy");
+    check(abs(mem_multiply_sum(-1,pf_ir_pool(),2*pf_ir_length)-2)<0.00001,"energy");
+    conv.pf_impulse(3000000,1,1,3,0,100);
+    check(conv.left>0 && abs(conv.left+3*conv.right)<0.00001,"stereo");
+    pf_ir_mono=1;
+    pf_ir_changed(0) ? pf_ir_select(0,file_open(#berry));
+    check(ir_file.channels==1 && pf_ir_version==ver+2,"mono");
     conv.pf_impulse(3000000,1,-1,3,0,100);
     check(conv.left>0 && conv.left<1 && conv.right==-conv.left,"wet");
     pf_ir_select(0,file_open(#missing));

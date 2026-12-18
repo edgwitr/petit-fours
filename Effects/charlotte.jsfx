@@ -1,5 +1,5 @@
 desc:Petit Fours - Charlotte
-options:maxmem=10485760
+options:maxmem=69206016
 tags: instrument synth polyphonic stereo
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-stack.jsfx-inc"); ?>
@@ -50,6 +50,7 @@ control(48,"Macro 8",0,0,100,0.1,"");
 control(49,"Assort Mix (%)",100,0,100,0.1,"");
 ?>
 slider50:/amp_models:none:-Ganache IR file
+slider51:0<0,1,1{Stereo,Mono sum}>-IR channels
 import order.jsfx-inc
 import pool.jsfx-inc
 import math.jsfx-inc
@@ -244,6 +245,7 @@ fmt_version=15;
 pf_host_media_file();
 
 @block
+pf_ir_mono=slider51;
 pf_clip_commit(); pf_wave_commit();
 reset_state ? (
   pf_box_reset(patch,fx_state);
@@ -340,7 +342,7 @@ spl0=pf_soft(yl+direct.left);
 spl1=pf_soft(yr+direct.right);
 
 @gfx 1330 830
-slider_show(slider50,pf_ir_needed);
+slider_show(slider50,pf_ir_needed); slider_show(slider51,pf_ir_needed);
 !ui_prev ? ui_cell=0;
 ui_edit_begin();
 ui_begin(1330,830,"CHARLOTTE","ASSORT",0.43,0.93,0.76,0.06,0.38,0.29,40);

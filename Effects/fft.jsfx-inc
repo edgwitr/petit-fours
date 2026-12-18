@@ -2,11 +2,6 @@
 // native FFT never straddles a JSFX 65536-cell page. Keep native bin order.
 @init
 function pf_fft_base(addr,n) (ceil(addr/(2*n))*2*n;);
-function pf_fft_mul_add(acc,x,h,tmp,n) local(i) (
-  memcpy(tmp,x,2*n);
-  convolve_c(tmp,h,n);
-  i=0; loop(n*2,acc[i]+=tmp[i]; i+=1;);
-);
 // One complex transform of L+iR. Opposite bins cancel the cross terms
 // in the channel-mean power, even when the channels have opposite phase.
 // work: 2N aligned cells. ring: 2N interleaved cells, pos points to oldest.

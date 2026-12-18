@@ -1,40 +1,106 @@
-// One host file pool beyond all 24 rack slots. Downmix IR, not program audio.
+// File PCM and spectra are shared. Each slot owns its overlap and input spectra.
+// The 10 Mi-cell region below the pool belongs to the rack, clips and wavetable.
 @init
 function pf_ir_name(v) (v==0 ? "Cab" : v==1 ? "Room" : v==2 ? "Hall" : "File";);
-function pf_ir_pool() (8000000;);
-function pf_ir_limit() (32768;);
-function pf_ir_load(fd) local(n,i,dst,energy,scale) (
-  dst=pf_ir_pool();
-  n=ir_file.pf_media_read(fd,dst,dst+pf_ir_limit(),pf_ir_limit(),srate);
-  pf_ir_truncated=ir_file.truncated;
-  n ? (
-    energy=mem_multiply_sum(-1,dst,n);
-    energy>0.000000001 ? (
-      scale=1/sqrt(energy); i=0; loop(n,dst[i]*=scale; i+=1;);
-    ) : n=pf_ir_truncated=0;
+function pf_ir_pool() (10485760;);
+function pf_ir_limit() (393216;);
+function pf_ir_kernel(ch) (pf_ir_pool()+1048576*(2+ch););
+function pf_ir_history(id) (pf_ir_pool()+1048576*(8+2*id););
+
+// A tier of width w starts exactly w samples into the response.
+// fft_real packs DC and Nyquist in the first pair. Keep native bin order.
+function pf_ir_spectra(dst,ir,n,w) local(q,i,k) (
+  q=ir+w;
+  while(q<ir+n) (
+    k=min(w,ir+n-q);
+    // Two real forward transforms and one real inverse need 1/(4N).
+    i=0; loop(k,dst[i]=q[i]/(8*w); i+=1;);
+    memset(dst+k,0,2*w-k);
+    fft_real(dst,2*w);
+    q+=w; dst+=2*w;
   );
+);
+function pf_ir_compile(dst,ir,n) (
+  pf_ir_spectra(dst,ir,min(n,4096),512);
+  pf_ir_spectra(dst+8192,ir,n,4096);
+);
+function pf_ir_normalize(dst,raw,n,ch,kernel) local(i,energy,scale) (
+  energy=mem_multiply_sum(-1,raw,n*ch)/ch;
+  energy>0.000000001 ? (
+    scale=1/sqrt(energy); i=0;
+    loop(n,
+      dst[i]=raw[ch*i]*scale;
+      ch==2 ? dst[n+i]=raw[2*i+1]*scale;
+      i+=1;
+    );
+    pf_ir_compile(kernel,dst,n);
+    ch==2 ? pf_ir_compile(kernel+1048576,dst+n,n);
+  ) : n=0;
   n;
 );
-// Keep file_open on the actual path slider. A numeric copy is a file index.
-function pf_ir_reset() (pf_ir_reload=1; pf_ir_length=pf_ir_truncated=0;);
-function pf_ir_changed(index) (pf_ir_reload || pf_ir_last!=index;);
+// One diffuse stereo Hall per host. Deterministic early reflections alternate
+// between walls. The interleaved staging area is reused by File.
+function pf_ir_hall() local(n,i,raw,seed,v,delay,k) (
+  n=min(pf_ir_limit(),ceil(4*srate));
+  raw=pf_ir_pool()+1048576;
+  seed=317; i=0;
+  loop(n,
+    v=i<0.035*srate ? 0 : 0.024*exp(-6.2*i/n)*min(1,(n-i)/1024);
+    loop(2,
+      seed=(seed*16807)%2147483647;
+      raw[0]=(seed/1073741824-1)*v; raw+=1;
+    );
+    i+=1;
+  );
+  raw=pf_ir_pool()+1048576;
+  delay=0.018; v=0.75; k=0;
+  loop(8,
+    i=2*floor(delay*srate);
+    i+0.026*srate<2*n ? (
+      raw[i+k]=v; raw[i+2*floor(0.013*srate)+1-k]=0.8*v;
+    );
+    k=1-k; delay*=2; v*=-0.72;
+  );
+  pf_hall_length=pf_ir_normalize(pf_ir_pool()+4194304,raw,n,2,pf_ir_kernel(4));
+);
+function pf_ir_load(fd) local(n,raw,dst) (
+  dst=pf_ir_pool(); raw=dst+1048576;
+  n=ir_file.pf_media_load(fd,raw,raw,pf_ir_limit(),srate,!pf_ir_mono);
+  pf_ir_truncated=ir_file.truncated;
+  n ? n=pf_ir_normalize(dst,raw,n,ir_file.channels,pf_ir_kernel(0));
+  !n ? pf_ir_truncated=0;
+  n;
+);
+function pf_ir_reset() (pf_ir_reload=1; pf_hall_length=pf_ir_length=pf_ir_truncated=0;);
+function pf_ir_changed(index) (pf_ir_reload || pf_ir_last!=index || pf_ir_avg!=pf_ir_mono;);
 function pf_ir_select(index,fd) (
-  pf_ir_reload=0; pf_ir_last=index;
+  pf_ir_reload=0; pf_ir_last=index; pf_ir_avg=pf_ir_mono;
   pf_ir_length=pf_ir_load(fd);
   pf_ir_version+=1;
 );
-// First 512 taps run directly. Block k computes the contribution from
-// taps 512 onward for block k+1. Pack L+iR into one FFT with a real IR.
-// b+64: kernel, b+32832: mirrored direct histories, then aligned spectra.
-function pf_ir_prepare(b,model) local(ir,n,i,v,t,seed,energy,scale,f,p,q) (
+
+// Each tier has two independent channels. For each, reserve an accumulator,
+// a product buffer and the overlap/output block. Ignore history until filled.
+function pf_ir_tier(t,w,n,work,kernel,hist) (
+  t[0]=w; t[1]=max(0,ceil(n/w)-1); t[2]=work;
+  t[3]=kernel; t[4]=hist; t[5]=t[6]=0;
+  t[1] ? memset(work,0,12*w);
+);
+function pf_ir_prepare(b,model) local(ir,n,i,v,t,seed,energy,scale,f,kernel,hist) (
   ir=b+64;
-  n=model==3 ? pf_ir_length : model==0 ? min(512,ceil(0.01*srate)) :
-    min(pf_ir_limit(),ceil(srate*(model==1 ? 0.18 : 0.48)));
+  model==2 && !pf_hall_length ? pf_ir_hall();
+  n=model==3 ? pf_ir_length : model==2 ? pf_hall_length :
+    model==0 ? min(512,ceil(0.01*srate)) : min(32768,ceil(srate*0.18));
   b[0]=model+1; b[1]=pf_ir_version; b[2]=n;
-  b[3]=b[4]=b[5]=0;
-  b[6]=max(0,ceil(n/512)-1);
-  memset(ir,0,32768+2048);
-  model==3 ? memcpy(ir,pf_ir_pool(),n) : (
+  b[3]=0;
+  memset(b+32832,0,2048);
+  f=pf_fft_base(b+34880,4096);
+  model>=2 ? (
+    ir=pf_ir_pool()+(model==2 ? 4194304 : 0);
+    kernel=pf_ir_kernel(model==2 ? 4 : 0); hist=pf_ir_history(b[8]);
+    b[4]=model==2 || ir_file.channels==2 ? n : 0;
+  ) : (
+    b[4]=0;
     seed=317; i=0;
     loop(n,
       t=i/srate;
@@ -51,45 +117,65 @@ function pf_ir_prepare(b,model) local(ir,n,i,v,t,seed,energy,scale,f,p,q) (
     );
     energy=mem_multiply_sum(-1,ir,n);
     scale=1/sqrt(max(0.000001,energy)); i=0; loop(n,ir[i]*=scale; i+=1;);
+
+    kernel=f+57344; hist=kernel+65536;
+    pf_ir_compile(kernel,ir,n);
   );
-  f=pf_fft_base(b+34880,1024);
-  b[7]=f; memset(f,0,6144);
-  p=0; loop(b[6],
-    q=f+6144+p*2048; i=0; memset(q,0,2048);
-    loop(512,q[2*i]=ir[512+512*p+i]/1024; i+=1;);
-    fft(q,1024); p+=1;
-  );
+  b[7]=ir;
+  pf_ir_tier(b+12,512,min(n,4096),f+49152,kernel,hist);
+  pf_ir_tier(b+20,4096,n,f,kernel+8192,hist+16384);
 );
-// f: accumulated output, f+2048: scratch, f+4096: overlap.
-function pf_ir_block(b) local(f,h,hist,parts,p,idx,x,i) (
-  f=b[7]; parts=b[6]; h=f+6144; hist=h+parts*2048;
-  idx=b[4]; x=hist+idx*2048;
-  memset(x+1024,0,1024); fft(x,1024);
-  b[5]=min(parts,b[5]+1); memset(f,0,2048);
-  p=0; loop(b[5],
-    pf_fft_mul_add(f,hist+2048*idx,h+2048*p,f+2048,1024);
-    idx-=1; idx<0 ? idx=parts-1; p+=1;
+// Spread older partitions across the input block. Only the newest one
+// depends on the last input sample. No block delay on the direct path.
+function pf_ir_tick(t,i,l,r,stereo) instance(left,right)
+local(w,parts,f,h,x,j,p,idx,acc,tmp,out,src,a,k,offset,count) (
+  w=t[0]; parts=t[1]; f=t[2]; h=t[3]; x=t[4]; idx=t[5];
+  x[4*w*idx+i]=l; x[4*w*idx+2*w+i]=r;
+  left=f[4*w+i]; right=f[10*w+i];
+  // Slice old spectra into 128-bin products to avoid a burst at block start.
+  p=i==w-1 ? 0 : 1+floor(i*128/w);
+  p<=t[6] ? (
+    offset=p ? 256*(i%(w/128)) : 0;
+    count=p ? 128 : w;
+    j=0;
+    loop(2,
+      acc=f+j*6*w; tmp=acc+2*w; out=tmp+2*w;
+      src=x+4*w*(idx-p+(idx<p)*parts)+j*2*w;
+      a=h+p*2*w+j*stereo;
+      !p ? (memset(src+w,0,w); fft_real(src,2*w););
+      memcpy(tmp,src+offset,2*count);
+      convolve_c(tmp,a+offset,count);
+      !offset ? (acc[0]+=src[0]*a[0]; acc[1]+=src[1]*a[1];);
+      k=offset ? 0 : 2;
+      loop(2*count-k,acc[offset+k]+=tmp[k]; k+=1;);
+      !p ? (
+        ifft_real(acc,2*w);
+        k=0; loop(w,out[k]=acc[k]+out[w+k]; k+=1;);
+        memcpy(out+w,acc+w,w); memset(acc,0,2*w);
+      );
+      j+=1;
+    );
+    !p ? (t[5]=pf_advance(idx,parts); t[6]=min(parts-1,t[6]+1););
   );
-  ifft(f,1024);
-  i=0; loop(1024,f[i]+=f[4096+i]; i+=1;);
-  memcpy(f+4096,f+1024,1024);
-  b[4]=pf_advance(b[4],parts);
 );
 function pf_impulse(b,l,r,model,trim,mix)
-instance(left,right) local(i,p,h,f,x,n,gain) (
+instance(left,right) local(i,p,h,n,gain,stereo) (
   b[0]!=model+1 || (model==3 && b[1]!=pf_ir_version) ? pf_ir_prepare(b,model);
   n=min(512,b[2]);
   n ? (
-    i=b[3]; p=511-i; h=b+32832+p;
+    i=b[3]; p=511-(i&511); h=b+32832+p;
     h[0]=h[512]=l; h[1024]=h[1536]=r;
-    left=mem_multiply_sum(b+64,h,n); right=mem_multiply_sum(b+64,h+1024,n);
-    b[6] ? (
-      f=b[7]; x=f+6144+2048*(b[6]+b[4]);
-      x[2*i]=l; x[2*i+1]=r;
-      left+=f[2*i]; right+=f[2*i+1];
-      i==511 ? pf_ir_block(b);
+    left=mem_multiply_sum(b[7],h,n); right=mem_multiply_sum(b[7]+b[4],h+1024,n);
+    stereo=b[4] ? 1048576 : 0;
+    b[13] ? (
+      this.early.pf_ir_tick(b+12,i&511,l,r,stereo);
+      left+=this.early.left; right+=this.early.right;
     );
-    b[3]=(i+1)&511;
+    b[21] ? (
+      this.late.pf_ir_tick(b+20,i,l,r,stereo);
+      left+=this.late.left; right+=this.late.right;
+    );
+    b[3]=(i+1)&4095;
     gain=pf_gain(trim);
     left=pf_fade(l,left*gain,mix*0.01); right=pf_fade(r,right*gain,mix*0.01);
   ) : (left=l; right=r;);

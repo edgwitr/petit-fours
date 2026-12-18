@@ -43,7 +43,8 @@ function ui_space(t) local(i,x,y,u,v,w,z,peak) (
     ui_caption(32,68,slider1==3 && !pf_ir_length ? "NO IR    /    DRY" : #response);
     ui_color(); loop(135,
       x=floor(i*0[2]/135); y=floor((i+1)*0[2]/135);
-      peak=sqrt(max(0,mem_multiply_sum(-1,64+x,y-x)));
+      peak=sqrt(max(0,mem_multiply_sum(-1,0[7]+x,y-x)));
+      0[4] ? peak=max(peak,sqrt(max(0,mem_multiply_sum(-1,0[7]+0[4]+x,y-x))));
       u=min(40,78*peak); ui_box(32+4*i,121-u,3,u); i+=1;
     );
   );

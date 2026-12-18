@@ -15,7 +15,7 @@ bank = (fx / 'charlotte-bank.jsfx-inc').read_text()
 for name in re.findall(r'^import (.+)',s,re.M):
     assert (fx/name).exists()
 params = re.findall(r'^slider(\d+):([^<\n]+)<([^,]+),([^,]+),([\d.]+)',s,re.M)
-assert [int(r[0]) for r in params] == list(range(1,21))+list(range(27,50))
+assert [int(r[0]) for r in params] == list(range(1,21))+list(range(27,50))+[51]
 assert "slider40:0<0,1,1{Chocolat,Whipped Cream}>-Theme" in s
 for i in range(1,9):
     assert f"slider{40+i}:0<0,100,0.1>-Macro {i}" in s
@@ -45,9 +45,12 @@ for name,expr in re.findall(r'(\w+)\s*=\s*pf_reserve\((.*?)\);',expanded):
 assert len(layout)==s.count('pf_reserve(')
 assert [k for k,n in layout[:7]] == ['grid','via','shapes','rates','synced','rack_params','mods']
 assert sum(n for k,n in layout[:7]) == 812 and layout[7:10]==[('patch',1856),('lane',944),('groups',134)]
-free_cells=ir_start-(512+32768*4+sum(n for k,n in layout))
+# Keep the rack below clip references even though the IR pool moved above clips.
+assert ir_start>=10485760
+assert ir_start+(8+slots*2)*1048576<=int(re.search(r'maxmem=(\d+)',s)[1])
+free_cells=8388480-(512+32768*4+sum(n for k,n in layout))
 assert free_cells>=0, free_cells
-print(f'Charlotte: {len(layout)} reservations, {free_cells} cells free before IR pool')
+print(f'Charlotte: {len(layout)} reservations, {free_cells} cells free before clip references')
 assert s.count('file_mem(0,pf_midi_end(),812)') == 1
 assert 'fmt_version==15' in s and 'file_mem(0,pf_midi_end(),812)!=812' in s
 patches = {}

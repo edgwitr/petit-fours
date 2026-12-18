@@ -432,7 +432,7 @@ function candy_stats(kind,meter,compact) local(seconds,limit) (
   ) : kind==47 ? (
     !pf_ir_length ? strcpy(#stats,compact ? "File needs an IR above" : "File needs an IR above. Empty file passes dry.") :
     pf_ir_truncated ? sprintf(#stats,compact ? "IR truncated to %d samples" : "File truncated to %d samples.",pf_ir_limit()) :
-    strcpy(#stats,compact ? "IR loaded" : "File uses the shared Ganache IR above.");
+    sprintf(#stats,"File    %s    %.3f s",ir_file.channels==2 ? "Stereo" : "Mono",pf_ir_length/srate);
   ) : kind==13 ? (
     seconds=pf_echo_beats(pf_box_extra(patch,selected)[0])*60/max(1,tempo);
     limit=(pf_echo_limit()-2)/srate;

@@ -539,7 +539,7 @@ qa_frame==25 ? (
     qa_err=max(qa_err,pf_peak(qa_l-qa_conv.left,qa_r-qa_conv.right));
     qa_i+=1;
   );
-  qa_err<0.000001 && qa_bf[6]>1 ? qa_pass+=1 : strcat(#qa_fail," fft");
+  qa_err<0.000001 && qa_bf[13]>1 ? qa_pass+=1 : strcat(#qa_fail," fft");
   qa_conv.pf_impulse(qa_bf,0.35,-0.45,0,0,100);
   abs(qa_conv.left)<0.000001 && abs(qa_conv.right)<0.000001 ? qa_pass+=1 : strcat(#qa_fail," reset");
 );

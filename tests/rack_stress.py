@@ -27,7 +27,7 @@ for name in re.findall(r'^import (\S+)',host,re.M):
     parts.append(source.split('@init')[1])
 dsp=re.sub(r'\bsrate\b','qa_rate','\n'.join(parts))
 count=len(native_source.racks())
-src=header+'options:maxmem=8388608\n@init\n'+dsp+'''
+src=header+'options:maxmem=69206016\n@init\n'+dsp+'''
 qa_total=COUNT*12;
 qa_p=0; qa_src=pf_box_size(); qa_st=qa_src+24;
 qa_slot=pf_slot(qa_st,0);
@@ -71,12 +71,39 @@ loop(min(5,qa_total-qa_done),
     qa_failed+=1;
   );
   qa_done+=1;
+  qa_done==qa_total ? (
+    // Simultaneous File slots, with an independent signal in each history.
+    qa_n=96000; qa_ir=pf_ir_pool(); memset(qa_ir,0,qa_n);
+    qa_ir[0]=0.75; qa_ir[qa_n-1]=-0.25;
+    pf_ir_compile(pf_ir_kernel(0),qa_ir,qa_n);
+    pf_ir_length=qa_n; pf_ir_version+=1;
+    pf_box_patch(qa_p,4); pf_box_reset(qa_p,qa_st);
+    pf_lane_add(qa_p,qa_p+296,47); pf_lane_add(qa_p,qa_p+302,47);
+    qa_p[1]=1; qa_p[10]=qa_p[22]=qa_p[16]=qa_p[28]=1;
+    qa_p[13]=qa_p[25]=2/3;
+    pf_box_plan(qa_p,qa_st);
+    qa_slot[641024]=0.12345;
+    qa_i=qa_err=0;
+    loop(qa_n+16,
+      qa_box.pf_box_tick(qa_p,qa_st,qa_src,qa_size,1,!qa_i,0);
+      qa_err=max(qa_err,abs(qa_box.left-(!qa_i ? 0.75 : qa_i==qa_n-1 ? -0.25 : 0)));
+      qa_i+=1;
+    );
+    qa_p[9]=1; pf_box_plan(qa_p,qa_st);
+    qa_box.pf_box_tick(qa_p,qa_st,qa_src,qa_size,1,1,0);
+    qa_err=max(qa_err,abs(qa_box.left-0.875));
+    qa_p[9]=0; pf_ir_version+=1; pf_box_plan(qa_p,qa_st);
+    qa_box.pf_box_tick(qa_p,qa_st,qa_src,qa_size,1,0,0);
+    qa_err<0.000001 && qa_slot[641024]==0.12345 && !qa_box.left &&
+      qa_slot[16]!=qa_slot[320512+16] ? qa_pair=1 : qa_failed+=1;
+  );
 );
 gfx_set(0.1,0.08,0.1); gfx_rect(0,0,gfx_w,gfx_h);
 gfx_set(1,0.93,0.83); gfx_setfont(1,"Arial",17);
 gfx_x=18; gfx_y=20; gfx_printf("Rack   %d / %d    Failed %d",qa_done,qa_total,qa_failed);
 gfx_x=18; gfx_y=60; gfx_drawstr("44.1 / 48 / 96 kHz    Silence / Min / Max / Macro swing");
 gfx_x=18; gfx_y=100; gfx_printf("Slowest 4096 samples incl. setup   %s   %.2f ms",pf_fx_short(qa_slow),qa_max*1000);
+gfx_x=18; gfx_y=185; gfx_printf("Parallel IR %d/1    Error %.8f",qa_pair,qa_err);
 gfx_x=18; gfx_y=142; gfx_drawstr(#errors);
 '''.replace('COUNT',str(count))
 with fixture.open('x') as f:

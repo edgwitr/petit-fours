@@ -9,6 +9,7 @@ field(1,2,"Trim",67,0);
 field(2,3,"Mix",53,0);
 _suppress=rack_pass!=2;
 ?>
+fresh ? slot[8]=id;
 unit.pf_impulse(slot,x,y,pf_fx_model_value(q[2]),pf_fx_trim_value(d),pf_fx_percent_value(w));
 u=unit.left; v=unit.right; w=1;
 <? _suppress=0; finish(); ?>

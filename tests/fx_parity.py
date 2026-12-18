@@ -34,7 +34,7 @@ settings={
     'Domino':([0,-6],'p[13]=0.25;'),
 }
 src='''desc:FX Parity QA
-options:maxmem=8388608
+options:maxmem=69206016
 <? include("recipe.jsfx-inc"); ?>
 '''+imports+'''
 @init
@@ -103,7 +103,28 @@ qa_frame=={i} ? (
 );
 '''
 src+='''
-gfx_set(1,0.94,0.86); gfx_x=20; gfx_y=20;
+qa_frame==TOTAL+1 ? (
+  qa_ir=pf_ir_pool(); pf_ir_length=96000; pf_ir_version+=1;
+  memset(qa_ir,0,192000); qa_ir[511]=0.25; qa_ir[95999]=-0.5;
+  qa_ir[96000+512]=-0.75; qa_ir[191999]=0.125; ir_file.channels=2;
+  pf_ir_compile(pf_ir_kernel(0),qa_ir,96000);
+  pf_ir_compile(pf_ir_kernel(1),qa_ir+96000,96000);
+  pf_box_patch(p,4); pf_lane_add(p,p+296,47); p[10]=p[16]=1; p[13]=2/3;
+  pf_box_reset(p,rs); pf_box_plan(p,rs);
+  memset(0,0,512); 0[8]=23;
+  qa_i=qa_file_error=0;
+  loop(97000,
+    qa_l=qa_i==511; qa_r=qa_i==512;
+    qa_unit.pf_impulse(0,qa_l,qa_r,3,0,100);
+    qa_box.pf_box_tick(p,rs,sources,ring_size,1,qa_l,qa_r);
+    qa_file_error=max(qa_file_error,pf_peak(qa_unit.left-qa_box.left,qa_unit.right-qa_box.right));
+    qa_i==96510 ? qa_file_error=max(qa_file_error,abs(qa_box.left+0.5));
+    qa_i==96511 ? qa_file_error=max(qa_file_error,abs(qa_box.right-0.125));
+    qa_i+=1;
+  );
+  qa_file_ok=qa_file_error<0.000001;
+);
+gfx_set(1,0.94,0.86); gfx_x=20; gfx_y=200; gfx_printf("Stereo file %d/1   Error %.9f",qa_file_ok,qa_file_error); gfx_x=20; gfx_y=20;
 gfx_printf("Standalone / rack   %d of TOTAL   |   %d Hz",qa_pass,srate);
 gfx_x=20; gfx_y=60; gfx_printf("Max absolute error  %.10f",qa_worst);
 gfx_x=20; gfx_y=100; gfx_drawstr(#errors);
