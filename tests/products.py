@@ -9,7 +9,8 @@ for path in paths:
     for lib in re.findall(r'include\("([^"]+)"\)',text):
         assert (fx/lib).is_file(),lib
     slots={int(n) for n in re.findall(r'^slider(\d+):',text,re.M)}
-    assert slots==set(range(1,len(slots)+1)) and len(slots)<=64,path
+    skipped={21,22,23,24,25,26} if path.stem=="charlotte" else set()
+    assert slots==set(range(1,max(slots)+1))-skipped and max(slots)<=64,path
     for n in re.findall(r'<\? (?:voice_)?knob\((\d+),',text):
         assert int(n) in slots,path
     for label,body in re.findall(r'ui_entry\("([^"]+)"\);(.*?)ui_end_entry',text,re.S):

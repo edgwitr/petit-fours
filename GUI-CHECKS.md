@@ -51,7 +51,12 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 - [x] Assort 282/282 と Charlotte の `--shared` 335/335 を保存。通常版で開き直し `tests/charlotte.py --check-shared` で一致。Charlotte 単独の `--check-links` も合格。
 - [x] [Glaze](tests/charlotte_gui.py) の `--glaze` 67/67。Macro 1 の一覧から Slice Position −32%、FX Sift Cutoff +45% に変更。Position の 2 本目を削除し、REAPER の Undo で 4 本の順序と深さを復元。[Mille Stripe](tests/assort_gui.py) の `--stripe` 288/288。追加した Macro 2 から Sift Cutoff を −40% → −60% に変更。両方を[通常版で再読込・再保存](tests/macro_restore.py)して一致。
 
-## Charlotte と Icing ｜ LFO
+## Charlotte v13 ｜ 追加式の変調器
+
+- [x] REAPER 7.35 の模擬操作・計算 472/472。音色の認識、LFO・ADSR の追加、削除、再割り当て、発音枠の再利用を確認。保存後の Env D、Draw C、Global A、グループ B を `tests/charlotte.py --check-links` で照合。
+- [x] Sorbet、Glaze、Expression、Pollen、Orchard、Parfait は移行前後の 48 kHz、24 bit ステレオ PCM が全サンプル一致。
+
+## Charlotte と Icing ｜ LFO（旧形式の検査記録）
 
 - [x] REAPER 7.35 で Charlotte 483/483、Assort 290/290。Charlotte の固定 A、Draw C、Global A の位相と極性、Note と拍同期を同時に保存し、通常版で再保存後に --check-links で照合。
 - [x] Sorbet、Glaze、Expression の変更前後で 48 kHz、24 bit ステレオの全サンプルが一致。Sorbet のシンセ単独で Draw C を正弦波、1.5 拍、90 度、Uni に変更し、Position と Cutoff の変調を固定 B に移して比較。Voice / Note と Free のそれぞれで B と C の PCM が一致し、モード間では差が出た。
@@ -62,7 +67,7 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 ## Charlotte ｜ 変調元の一覧と割り当て
 
 - [x] 2026-12-18 REAPER 7.35 で模擬入力と計算 363/363、グループ発音 9/9。通常版で再保存し、Cinnamon の Position に Mod ADSR +25%、Global LFO A、グループ B の Attack 188 ms を確認。
-- [ ] 実マウスで Charlotte Duo の Cinnamon を選び、Mod ADSR → Assign → Position を試す。外部の自動クリックでは Slice のままになった。Pan の上下ドラッグ、Undo、Step / Draw から Done で戻る操作、和音での聴感と CPU 負荷も確認する。
+- [ ] 実マウスで Charlotte Duo の Cinnamon を選び、+ ADSR → Assign → Position を試す。外部の自動クリックでは Slice のままになった。Pan の上下ドラッグ、Undo、Step / Draw から Done で戻る操作、和音での聴感と CPU 負荷も確認する。
 
 ## Charlotte ｜ グループと Envelope Out
 

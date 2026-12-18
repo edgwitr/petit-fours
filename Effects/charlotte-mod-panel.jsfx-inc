@@ -4,8 +4,7 @@ function charlotte_source_id() (
   ui_page==3 ? 23+ui_selected-16 : ui_page==4 ? ui_selected : 0;
 );
 function charlotte_available(id) (
-  id<=8 || (id>=15 && id<=22) ? 1 :
-  id<=14 ? pf_box_kind(patch,id-9) :
+  id<=8 ? 1 : id<=14 ? pf_box_kind(patch,id-9) : id<=22 ? id>=18 :
   rates[id-23]!=0 && mods[(id-23)*68]!=5;
 );
 function charlotte_name(id) (
@@ -14,7 +13,7 @@ function charlotte_name(id) (
   (charlotte_module_name(id-23); strcpy(#from,#mod_name););
 );
 function charlotte_scope(id) local(i,q) (
-  id<=8 ? "Macro" : id<=14 ? "Global" : id<=16 ? (fixed_lfo[1+2*(id-15)]&1 ? "Voice / Note" : "Free") :
+  id<=8 ? "Macro" : id<=14 ? "Global" :
   id==20 ? "Channel" : id<=22 ? "Voice" : (
     i=id-23; q=mods+68*i;
     q[0]==5 ? "Audio" : rates[i]<0 || q[0]==4 || (q[0]==1 && q[1]) ? "Voice" :
@@ -39,16 +38,15 @@ function charlotte_index() local(i,j,id,x,y,on,k) (
   ui_panel(904,575,412,220);
   ui_caption(916,592,"SYNTH"); ui_caption(1048,592,"RACK"); ui_caption(1180,592,"GLOBAL + FX");
   i=0; loop(3,
-    x=916+132*i; j=0;
-    loop(i ? 6 : 8,
-      id=(i==0 ? 15 : i==1 ? 23 : 9)+j;
-      y=606+23*j;
+    x=916+132*i; j=0; y=606;
+    loop(i ? 6 : 5,
+      id=(i==0 ? 18 : i==1 ? 23 : 9)+j;
       k=i==2 ? pf_box_kind(patch,j) : i==1 ? rates[j] : 1;
       k ? charlotte_name(id) : sprintf(#from,"+ Slot %c",(i==1 ? 67 : 65)+j);
       on=charlotte_source_id()==id;
       ui_button(x,y,124,21,#from,on) ? (
         ui_page=i==0 ? 1 : i==1 ? 3 : 4;
-        ui_selected=i==0 ? j : i==1 ? 16+j : id;
+        ui_selected=i==0 ? 3+j : i==1 ? 16+j : id;
         ui_click=ui_arm=paint=box_edit=0;
         i==2 ? (
           !k ? (
@@ -58,6 +56,7 @@ function charlotte_index() local(i,j,id,x,y,on,k) (
           k ? box_edit=j+1;
         );
       );
+      y+=23;
       j+=1;
     );
     i+=1;

@@ -48,7 +48,6 @@ function charlotte_link_button(v,x,y,size) local(top,id,extra,field,k) (
     );
   );
   v[0] ? charlotte_name(v[0]) : strcpy(#from,"+ Mod");
-  v[0]==17 ? strcpy(#from,"Mod");
   candy_assign=id;
   candy_badge(v,extra,x-49,top,98,0.25,1,#gen_target) ? (
     id ? (candy_assign_layer(v,extra,id,0.25,1,#gen_target); ui_arm=0;) :
@@ -180,23 +179,21 @@ function charlotte_slice_view(id,q,base) local(j,b,mark) (
 );
 function charlotte_plain_view(id,q,base) (0;);
 // Group A and MOD use host sliders. Other groups use signed memory IDs.
-function charlotte_adsr_controls(g,modulation,x,y,dx)
+function charlotte_adsr_controls(g,x,y,dx)
 local(v,first,step,a,d,s,r) (
   v=pf_group_params(groups,g);
-  first=modulation ? 21 : g ? -v : 17; step=first<0 ? -1 : 1;
+  first=g ? -v : 17; step=first<0 ? -1 : 1;
   ui_knob_sized(first,x,y,"Attack","%.0f ms",1,3000,1,10,1,1);
   ui_knob_sized(first+step,x+dx,y,"Decay","%.0f ms",10,4000,1,450,1,1);
   ui_knob_sized(first+2*step,x+2*dx,y,"Sustain","%.0f %%",0,100,1,65,0,1);
   ui_knob_sized(first+3*step,x+3*dx,y,"Release","%.0f ms",10,6000,1,350,1,1);
   a=ui_dial_value(first); d=ui_dial_value(first+step);
   s=ui_dial_value(first+2*step); r=ui_dial_value(first+3*step);
-  modulation ? ui_adsr(468,350,398,100,a,d,s,r) : (
-    ui_adsr(28,350,311,100,a,d,s,r);
-    ui_knob_sized(-v-4,397,503,"Gain","%.0f dB",-24,24,1,0,0,1);
-    ui_pair(0.94,0.89,0.83,0.245,0.195,0.205); ui_box(212,313,127,27);
-    ui_integer_drag(v+5,ui_hit(212,313,127,27),0,-100,100,0);
-    sprintf(#pan,"Pan    %+.0f",v[5]); ui_color(); ui_text(279,327,#pan,1,1);
-  );
+  ui_adsr(28,350,311,100,a,d,s,r);
+  ui_knob_sized(-v-4,397,503,"Gain","%.0f dB",-24,24,1,0,0,1);
+  ui_pair(0.94,0.89,0.83,0.245,0.195,0.205); ui_box(212,313,127,27);
+  ui_integer_drag(v+5,ui_hit(212,313,127,27),0,-100,100,0);
+  sprintf(#pan,"Pan    %+.0f",v[5]); ui_color(); ui_text(279,327,#pan,1,1);
 );
 function charlotte_lane()
 local(n,i,j,id,q,k,y,m,act,first,base,links,b,found,rows,p,start,g,move,old) (
@@ -271,7 +268,7 @@ local(n,i,j,id,q,k,y,m,act,first,base,links,b,found,rows,p,start,g,move,old) (
   n ? (
     sprintf(#group_amp,"AMP   /   GROUP %c",65+g);
     ui_caption(28,327,#group_amp);
-    charlotte_adsr_controls(g,0,55,503,86);
+    charlotte_adsr_controls(g,55,503,86);
     charlotte_knob(16,399,382,"Output","%.1f dB",-48,0,0.1,-12,0,9);
   ) : (ui_dim(); ui_text(229,426,"No output",1,1););
 );

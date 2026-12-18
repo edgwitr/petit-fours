@@ -11,10 +11,6 @@ function pf_matrix_add(sources,targets,first_id,count) (
   );
 );
 
-function pf_matrix_mix(sources,targets,n_targets,first_id,count) (
-  memset(targets,0,n_targets);
-  pf_matrix_add(sources,targets,first_id,count);
-);
 // Dense signed depths in patch memory. Compile only active source routes
 // once per block. Macros are shared by every voice, so fold them into bias.
 // Via IDs index raw sources then macros. Rack sources follow macros, then unity.

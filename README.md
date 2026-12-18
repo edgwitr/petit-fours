@@ -428,9 +428,9 @@ Init では全マスが空になる。音色を選び直すとマクロは 0 に
 2. 追加行と FX は各パラメータの **+ Mod** で同じ変調元を選ぶ。右隣の深さを上下にドラッグする。
 3. Osc A・B、最初の Flour と Sift、Output には左下の **MOD MATRIX** で **G: Ratio B** などを選び、行ごとに変調先と Depth を指定する。
 
-**旧版で保存した曲を開くとき**　Charlotte と Assort で FX の同じノブに重ねた 2 本目以降の変調が読み込み時に消える不具合を修正した。消えた状態で上書きした場合は、接続が残るバックアップを開く。
+**開発版の互換性**　Charlotte は保存形式 v13 専用。旧版のプロジェクトを上書きしないこと。v12 以前の曲や FX プリセットは当時の版で開く。旧 LFO A/B と MOD のオートメーションは移行されず、MATRIX の変調元番号も変わった。
 
-GLOBAL と 8 個のマクロは音源と FX で共有する。左の LFO A・B、RACK やノート別のエンベロープは音源側で使う。**FX + Mods presets** は FX と GLOBAL をまとめて交換し、音源から旧 GLOBAL への割り当ても解除する。音源のマクロ割り当ては残る。
+GLOBAL と 8 個のマクロは音源と FX で共有する。RACK の変調器は音源側で使う。**FX + Mods presets** は FX と GLOBAL をまとめて交換し、音源から旧 GLOBAL への割り当ても解除する。音源のマクロ割り当ては残る。
 
 [新作デモ Charlotte Parfait](Examples/CharlotteParfait.RPP) は 100 BPM の 8 小節。
 1 トラック目の右側に Ripple がある。Macro 1 を上げると Petals のフィルターが開き、
@@ -447,7 +447,7 @@ Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は S
 1. FACTORY → Init は空のレーンから始まる。**+ Saw oscillator** を押して鍵盤を弾く。
 2. **+ Add → Sift** でフィルターを加えて Cutoff を下げる。さらに **+ Add → Oscillator** で 2 基目を加える。
 3. Osc B の **Up** を押すと B もフィルターを通る。**Down** で元に戻す。**x** はその行を削除する。
-4. Sift の行を選び、下の MOD MATRIX の左上で Off を LFO B に変える。Assign を押し、Cutoff をクリックして Depth を 45% に上げる。
+4. Sift の行を選び、中央の **+ LFO → Assign → Cutoff** を順に押す。下段の Cutoff の深さを +45% に上げる。
 
 **+ Add → Flour** でノイズを重ねる。最初の Flour は White、2 台目以降は Air で始まる。Soft は高域を、Air は低域を削る。Tone で境目を調整すると右の周波数特性も変わる。White は全帯域を通すため Tone を表示しない。
 
@@ -463,14 +463,14 @@ Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は S
 
 - **+ Add** は選択中のグループ末尾へ追加。**+ Group** は音源を選んで別のグループを作る。全体で最大 16 行。各グループの Envelope Out は行数に含めない。
 - 各行の左端の文字から移動先を選ぶ。移動先の末尾に入る。Up / Down で同じグループ内の順序を変える。最後の行を取り除くとグループが消える。6 行目以降はページを切り替える。
-- フィルターは同じグループ内で上にある行だけを加工する。中央の **AMP** で選択グループの ADSR と Gain を編集する。Pan は上の数値を上下にドラッグ。隣の **MOD ADSR** は打鍵ごとの変調用。両グラフの時間軸は圧縮表示。
+- フィルターは同じグループ内で上にある行だけを加工する。中央の **AMP** で選択グループの ADSR と Gain を編集する。Pan は上の数値を上下にドラッグ。隣の **+ ADSR** で打鍵ごとの変調器を追加できる。
 - 変調元 **Amp A** はグループ A 用の ADSR を参照する。A に音源がなくても変調用に動作する。全グループを合算して共通の Output と FX へ送る。
 
 ### 変調を割り当てる
 
-右下の一覧から変調元を選ぶと、左下の編集欄が切り替わる。例えば **Charlotte Duo** の Cinnamon を選び、右下の **Mod ADSR → Assign → Position** を順に押す。既存の Macro 1 接続は置き換わり、深さは引き継ぐ。MOD の Attack を長くすると、和音でも鍵を押した時点から音色が変わる。同じ変調元をもう一度 Assign すると解除する。
+右下の一覧から変調元を選ぶと、左下の編集欄が切り替わる。**Charlotte Duo** の Cinnamon を選び、中央の **+ ADSR → Assign → Position** を順に押す。Macro 1 に Env C が加わる。下段の A を上げると、和音でも鍵を押した時点からゆっくり音色が変わる。同じ変調元をもう一度 Assign するとその接続だけ外れる。
 
-- **SYNTH** の LFO A/B は下段で速さと波形を設定する。**RACK** の空き枠から LFO、ADSR などを追加できる。Step と Draw の編集中は MOD の位置に描画欄が出る。Done で戻る。
+- **SYNTH** は Amp A と演奏情報。**RACK** の空き枠から LFO、ADSR などを追加する。中央の追加ボタンは最初の空き枠を使う。Step と Draw は中央で描き、Done で戻る。
 - **GLOBAL + FX** と **MACROS** は FX にも使える。Assign の後に FX の + Mod または変調元名を押す。音源専用の変調元は全声を合算した後の FX には送れない。
 - Global を名前付きのノブへ Assign すると MOD MATRIX の空き行を使う。4 行とも使用中なら既存の接続は保持される。
 
@@ -488,14 +488,13 @@ Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は S
 
 [Charlotte Prism](Examples/CharlottePrism.RPP) は 120 BPM、24 小節のエレクトロファンク。Charlotte の主旋律に Popcorn の付点 8 分ディレイをかけ、Sprout のベースとコード、Biscuit のビートを重ねた。13 小節目の **Half time** から 17 小節目の **Full band** に戻るところで、4 本目をミュートするとタムのフィルが作る勢いを聴き比べられる。
 
-1 本目の Charlotte で **MACROS → Macro 1** を上げると、04 のローパスと 05 のハイパスが逆方向に開く。04 の Cutoff で **Edit** を押すと Macro 1（+62%）と Mod ADSR（+15%）を個別に調整できる。05 の Cutoff は Macro 1（−55%）だけを受ける。
+1 本目の Charlotte で **MACROS → Macro 1** を上げると、04 のローパスと 05 のハイパスが逆方向に開く。04 の Cutoff で **Edit** を押すと Macro 1（+62%）と Env C（+15%）を個別に調整できる。05 の Cutoff は Macro 1（−55%）だけを受ける。
 
 **Macro 2** を上げると、左に Osc A、右に 1 オクターブ上の Osc B が広がり、Flour のノイズが混ざる。**Macro 2 targets** から 5 本の接続を選んで各行へ移動できる。
 
-保存形式は v10。v7〜9 の接続は各項目の 1 本目に読み込む。v7 と v8 の行はすべてグループ A に入る。
 
 オレンジの弧は変調できる範囲の目安。外側の点は直近に発音したボイスの値を示す。
-MOD MATRIX には従来の 4 本がある。複数のルートが同じ対象を動かすときは加算してから範囲を制限する。
+MOD MATRIX の 4 本には演奏情報、Amp A、Global を選べる。複数のルートが同じ対象を動かすときは加算してから範囲を制限する。
 Off で接続を休止し、負の Depth で向きを反転できる。Volume は元の音量を上限にするため、
 Velocity や Wheel で音を絞る場合は負の値を使う。
 
@@ -503,9 +502,9 @@ Velocity や Wheel で音を絞る場合は負の値を使う。
 | --- | --- |
 | OSC A / B | Off、正弦波、三角波、ノコギリ波、矩形波。Tune は半音、Spread はセント。Unison を 2 以上にして広げる |
 | FILTER | Low、Band、High を切り替える。Noise は両発振器が Off でも使える |
-| Output / MOD | 左の ADSR は音量、MOD は任意の変調先用。サステインペダルに両方が追従する |
-| LFO A / B | A は Hz、B は 4 分音符単位の周期。どちらも Free が初期値。Voice / Note で打鍵ごとに開始 |
-| 変調元 | LFO A、LFO B、Mod ADSR、Amp A、Velocity、Wheel、打鍵ごとの Random、中央 C 基準の Key |
+| AMP / Env | AMP はグループの音量、追加した ADSR は任意の変調先用。どちらもサステインペダルに追従し、発音枠を再利用するときはゼロから始まる |
+| RACK LFO | Hz と拍を切り替えられる。Free が初期値。Voice / Note で打鍵ごとに開始 |
+| SOURCES | Amp A、Velocity、Wheel、打鍵ごとの Random、中央 C 基準の Key |
 | 変調先 | Cutoff、Resonance、各発振器の Tune・Level・Pan、Noise、Volume |
 
 ### Factory の Macro を弾く
@@ -530,7 +529,7 @@ Peppermint のフィルターが開いたところで 2 Blend を上げると、
 3. 下段の B level を下にドラッグして −40% にする。鍵盤を押しながら Macro 1 を上げると、フィルターが開きながら OSC B が引っ込む。
 4. REAPER の FX パラメータ一覧から Macro 1 を選んでオートメーションを描く。Macro 1〜8 はそれぞれ独立して制御できる。
 
-SOURCES では LFO などを選んで同じ手順で割り当てる。各変調元と各 Macro に対して 10 個の行き先を同時に使える。
+SOURCES では Velocity などを選んで同じ手順で割り当てる。各変調元と各 Macro に対して 10 個の行き先を同時に使える。
 選択中の接続先はオレンジの輪で示す。下段の各値は上下ドラッグで調整、ダブルクリックか右クリックで解除。
 Assign は 1 回ごとに解除され、接続済みのノブを指定するとその接続を外す。
 MOD MATRIX の 4 本は独立しており、同じ組み合わせを追加すると深さが加算される。
@@ -541,15 +540,15 @@ FACTORY の音色を選ぶと追加分と Macro の値はリセットされる�
 ### 揺れの深さを演奏する
 
 [Charlotte Expression](Examples/CharlotteExpression.RPP) を再生すると、4 つの長い音がそれぞれまっすぐ伸びてから
-ビブラートが深くなる。MIDI のモジュレーションホイールで LFO A から両方の Tune に送る量を変えている。
+ビブラートが深くなる。MIDI のモジュレーションホイールで LFO C から両方の Tune に送る量を変えている。
 MACROS の 5 Depth を上げると、今度は拍に合わせてフィルターも開閉する。
 
-- SOURCES で LFO A を選ぶ。A tune、B tune の深さをそれぞれ +3% にすると最大 ±36 セント。
+- RACK で LFO C を選ぶ。A tune、B tune の深さをそれぞれ +3% にすると最大 ±36 セント。
 - 各深さの下の Direct をクリックして Wheel を選ぶ。代わりに Macro 5 などを選べば REAPER から深さを自動化できる。
 - Direct に戻すには制御元の名前を右クリックする。深さを 0 に戻すと制御元も解除される。
 - LFO グラフ下の波形名から Sine、Triangle、Rise、Fall、Square を選ぶ。右クリックで Sine に戻る。
 
-深さを制御できるのは SOURCES の 80 接続と RACK の 60 接続。変調元 × 深さ × 制御元を各ボイスで加算する。
+深さを制御できるのは SOURCES の 50 接続と RACK の 60 接続。変調元 × 深さ × 制御元を各ボイスで加算する。
 LFO など負の値も出す制御元は、負の区間で変調方向が反転する。
 
 ### 発振器を選ぶ
@@ -562,7 +561,7 @@ LFO など負の値も出す制御元は、負の区間で変調方向が反転�
 2. Phase は位相を最大 ±0.5 周期ずらす。Ring は波形同士を掛け、Linear FM は周波数を線形に変える。右の % を上下にドラッグして量を決める。Sync は送り側の先頭の Unison が一周した時点で位相をリセットし、音量にも変調量にも依存しない。
 3. 送り側の **Mix** を **Mod only** にすると、行名に * が付き、変調だけが残る。変調信号は打鍵ごとに Level の後、Pan・グループ処理の前で分岐する。送り側を削除すると受け側は Direct に戻る。
 
-### 旧プロジェクトの RACK 発振器
+### 同梱デモの RACK 発振器
 
 [Charlotte Orchard](Examples/CharlotteOrchard.RPP) は Rack input → Sift の 2 行で鳴る。
 Osc C の三角波は Step D で音程、Env F で音量、Draw E で左右の位置が変わる。
@@ -629,7 +628,7 @@ Env C が打鍵から 220 ms でフィルターを開き、Env D が 870 ms か�
 2. A（Attack）、D（Decay）、R（Release）はミリ秒、S（Sustain）は %。数値を上下にドラッグして変更する。
    Shift で微調整、ダブルクリックか右クリックで初期値に戻す。
 3. **Assign** から Cutoff などを選ぶ。別の変調の深さを動かすには、その接続の **Direct** から Env C などを選ぶ。
-   Petals では SOURCES の LFO A を選ぶと A tune と B tune に Env D が表示される。
+   Petals では RACK の LFO E を選ぶと A tune と B tune に Env D が表示される。
 
 サステインペダルを踏んでいる間は離鍵後も保持される。音の長さは左側の ADSR が決めるので、長い変化を聴くには左側の Release も延ばす。
 Del でモジュールを削除すると、そのモジュールが深さを制御する接続も外れる。
@@ -638,29 +637,27 @@ Del でモジュールを削除すると、そのモジュールが深さを制�
 
 | 変調元 | 周期・同期 | 波形 | 位相・極性 | 打鍵時の動き | 送れる先 |
 | --- | --- | --- | --- | --- | --- |
-| SYNTH A | 0.05〜16 Hz | 基本 5 種 | Phase、Bi / Uni | Free または Voice / Note | 音源 |
-| SYNTH B | 0.25〜16 拍 | 基本 5 種 | 同上 | 同上 | 音源 |
-| RACK C〜H | 0.01〜32 Hz または 0.125〜16 拍 | 基本 5 種と Draw | 同上 | 同上 | 音源 |
+| RACK C〜H | 0.01〜32 Hz または 0.125〜16 拍 | 基本 5 種と Draw | Phase、Bi / Uni | Free または Voice / Note | 音源 |
 | GLOBAL + FX A〜F | 0.05〜20 Hz または 0.25〜16 拍 | 基本 5 種 | 同上 | Global。全声で連続 | 音源と合算後の FX |
 
-右下の一覧で LFO を選ぶ。速さは上下ドラッグ、波形は名前をクリック。C〜H と Global は単位を押すと Hz と beats が切り替わる。切り替え後は表示された値で周期を調整する。固定 A/B は既存の REAPER オートメーションの単位を保つ。
+右下の一覧で LFO を選ぶ。速さは上下ドラッグ、波形は名前をクリック。単位を押すと Hz と beats が切り替わる。切り替え後は表示された値で周期を調整する。
 
 **Free** は全声が同じタイミングで揺れる。**Voice / Note** は和音をずらして弾くと音ごとに揺れ始める。**Global** は打鍵でリセットせず、同じ波形で音源と FX の両方を動かせる。どの LFO も beats はテンポに追従し、曲位置には固定しない。
 
-[CharlotteGlaze.RPP](Examples/CharlotteGlaze.RPP) は 100 BPM の 4 小節。Slice の **Position → 4 mods / Edit** で Global LFO A、MOD ADSR、Macro 1、Velocity の深さを調整できる。LFO A は FX の Sift Cutoff にも接続している。Macro 1 を上げると Slice の読み取り位置が手前へ移り、Sift が開く。MOD ADSR の深さを 0 にすると、各打鍵で始まる動きだけを止められる。Cinnamon が和音を、Biscuit がリズムを担当する。
+[CharlotteGlaze.RPP](Examples/CharlotteGlaze.RPP) は 100 BPM の 4 小節。Slice の **Position → 4 mods / Edit** で Global LFO A、Env C、Macro 1、Velocity の深さを調整できる。LFO A は FX の Sift Cutoff にも接続している。Macro 1 を上げると Slice の読み取り位置が手前へ移り、Sift が開く。Env C の深さを 0 にすると、各打鍵で始まる動きだけを止められる。Cinnamon が和音を、Biscuit がリズムを担当する。
 
 [CharlotteSorbet.RPP](Examples/CharlotteSorbet.RPP) は Biscuit に合わせて低音を伸ばし、上の音をずらして重ねる 4 小節。Draw C が 1.5 拍で Cinnamon の Position と Sift の Cutoff を動かす。再生中に RACK 上部の **Voice / Note** を押して **Free** に切り替えると、別々に立ち上がっていた音色が同じタイミングで揺れる。
 
 - **Phase** を上下にドラッグすると、波形の読み始めを 0〜359 度でずらせる。Voice / Note は打鍵ごとにその位置から開始する。
 - **Bi** は −1〜1、**Uni** は 0〜1。Draw の中央線は Bi で 0、Uni で 0.5 に相当する。
-- 波形名で **Draw** を初めて選ぶと現在の形を 64 点に写す。基本波形に戻しても描画は残る。**Done** で MOD ADSR に戻る。編集時は右下から Draw を選び直す。
+- 波形名で **Draw** を初めて選ぶと現在の形を 64 点に写す。基本波形に戻しても描画は残る。**Done** で SOURCES に戻る。編集時は右下から Draw を選び直す。
 
 
 [Charlotte Rack](Examples/CharlotteRack.RPP) では、LFO C の三角波が 1 拍ごとに Cutoff を動かす。
 C の深さを 8 拍周期の E が制御するので、揺れが強まったり弱まったりしながら向きも入れ替わる。
 H はテンポと無関係に 0.33 Hz で 2 つの発振器を左右逆に振る。
 
-1. RACK で空き枠の **+ LFO** を押す。既存の A・B は固定で、C〜H の 6 枠を追加できる。
+1. RACK で空き枠の **+ LFO** を押す。C〜H の 6 枠を自由に使える。
 2. 波形名で形を選ぶ。数字の上下ドラッグで速度を調整し、Shift で微調整する。ダブルクリックで 1 に戻る。
    単位を押すと Hz（0.01〜32）と beats（1 周期あたり 0.125〜16 拍）が切り替わる。
 3. **Assign** を押して光ったノブをクリックする。下段の深さを上下にドラッグし、必要なら Direct から別の制御元を選ぶ。

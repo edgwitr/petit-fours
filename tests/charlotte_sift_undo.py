@@ -26,9 +26,9 @@ if '--check' in sys.argv:
         values=re.search(r'<JS [^\n]+\n([^\n]+)',text)[1].split()
         data=base64.b64decode(re.search(r'<JS_SER\s+([^>]+)>',text)[1])
         v=struct.unpack(f'<{len(data)//4}f',data)
-        assert v[0]==10 and v[1397:1402]==((1,2,3,4,6) if present else (1,2,3,6,0)),file
+        assert v[0]==13 and v[1397:1402]==((1,2,3,4,6) if present else (1,2,3,6,0)),file
         assert v[81]==(62 if present else 0) and float(values[12])==760,file
-        assert tuple(map(float,values[27:30]))==((3,0,15) if present else (0,0,0)),file
+        assert v[161]==(15 if present else 0),file
         assert v[1581]==1 and abs(v[1582]+0.55)<1e-6,file
     print('Named Sift removal, Undo and Redo preserved the second Sift')
     sys.exit()

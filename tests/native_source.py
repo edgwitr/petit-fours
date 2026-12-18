@@ -47,7 +47,8 @@ def source(path):
         assert len(labels)==10
         body=re.sub(r'^route\((\d+),(\d+)\);',r'control(\1,"Route \2 Target",0,0,9,1,"{'+','.join(labels)+'}");',body,flags=re.M)
     rows = re.findall(r'^control\((\d+),"([^"]+)",([-.\d]+),([-.\d]+),([-.\d]+),([-.\d]+),"([^"]*)"\);',body,re.M)
-    assert rows and [int(r[0]) for r in rows]==list(range(1,len(rows)+1)), path
+    ids = [int(r[0]) for r in rows]
+    assert ids == (list(range(1,21))+list(range(27,50)) if path.stem=="charlotte" else list(range(1,len(rows)+1))), path
     header = []
     for i,label,v,lo,hi,step,choices in rows:
         assert float(lo)<=float(v)<=float(hi) and float(step)>0, (path,i)

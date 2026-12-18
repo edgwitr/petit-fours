@@ -4,7 +4,7 @@ function charlotte_unlink(source) local(i) (
   source<0 || source>8 ?
     pf_stack_unlink(lane,source<0 ? 9 : source,source<0 ? 14 : source);
   i=28; loop(4,
-    slider(i)>8 && (source<0 || slider(i)==source) ? ui_patch_value(i,0);
+    slider(i)>5 && (source<0 || slider(i)==source-3) ? ui_patch_value(i,0);
     i+=3;
   );
   ui_changed();

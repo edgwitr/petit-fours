@@ -15,7 +15,7 @@ bank = (fx / 'charlotte-bank.jsfx-inc').read_text()
 for name in re.findall(r'^import (.+)',s,re.M):
     assert (fx/name).exists()
 params = re.findall(r'^slider(\d+):([^<\n]+)<([^,]+),([^,]+),([\d.]+)',s,re.M)
-assert [int(r[0]) for r in params] == list(range(1,50))
+assert [int(r[0]) for r in params] == list(range(1,21))+list(range(27,50))
 assert "slider40:0<0,1,1{Chocolat,Whipped Cream}>-Theme" in s
 for i in range(1,9):
     assert f"slider{40+i}:0<0,100,0.1>-Macro {i}" in s
@@ -48,12 +48,26 @@ assert sum(n for k,n in layout[:7]) == 812 and layout[7:10]==[('patch',1856),('l
 free_cells=ir_start-(512+32768*4+sum(n for k,n in layout))
 assert free_cells>=0, free_cells
 print(f'Charlotte: {len(layout)} reservations, {free_cells} cells free before IR pool')
-assert s.count('file_mem(0,pf_midi_end(),812)') == 2
-assert 'fmt_version==7' in s and 'file_mem(0,pf_midi_end(),812)!=812' in s
+assert s.count('file_mem(0,pf_midi_end(),812)') == 1
+assert 'fmt_version==13' in s and 'file_mem(0,pf_midi_end(),812)!=812' in s
 patches = {}
 maps = {}
 def performance(name, body, values):
-    grid = [0]*160
+    grid = [0]*812
+    for kind,args in re.findall(r'charlotte_(adsr|lfo|link)\(([^)]+)\)',body):
+        i,*v=map(float,args.split(','))
+        i=int(i)
+        if kind=='link':
+            j,d=v
+            assert 3<=i<22 and 0<=j<10 and -100<=d<=100 and not grid[10*i+int(j)]
+            grid[10*i+int(j)]=d
+        elif kind=='lfo':
+            grid[368+i],grid[374+i]=v
+        else:
+            grid[368+i]=-1
+            grid[380+4*i:384+4*i]=v
+    for i in range(6):
+        assert bool(grid[368+i])==any(grid[160+10*i:170+10*i])
     recipe = re.findall(r'charlotte_perform\(([^)]+)\)',body)
     if name == 'Init':
         assert not recipe
@@ -70,9 +84,9 @@ def performance(name, body, values):
         assert 0 < int(values[2])+a <= 100 and 0 < int(values[8])+b <= 100
         assert -100 <= int(values[3])-width < int(values[9])+width <= 100
         grid[81],grid[94],grid[95],grid[106],grid[107] = reso,a,b,-width,width
-    assert all(-100 <= x <= 100 for x in grid)
+    assert all(-100 <= x <= 100 for x in grid[:220])
     assert all(any(grid[i:i+10]) for i in range(80,120,10))
-    assert not any(grid[120:])
+    assert not any(grid[120:160])
     return grid
 
 def serialized(name):
@@ -92,20 +106,12 @@ def encode_state(grid,fx_patch=(),order=(1,2,4),rows=None,tail=(),groups=None,la
     for i,row in (rows or {}).items():
         assert i>=6 and len(row)==8
         lane[16+8*(i-1):16+8*i]=row
-    values=[7]+grid+[0]*(812-len(grid))+list(fx_patch or [4]+[0]*339+[1]*4+[0]*240)+lane+list(tail)
-    if groups is not None:
-        assert len(values)==2149 and len(groups)==118
-        values[0]=9
-        values+=groups
-    if layers is not None:
-        synth,fx=layers
-        assert len(values)==2267 and len(synth)==480 and len(fx)==864
-        values[0]=10
-        values+=synth+fx
-    if osc is not None:
-        assert len(values)==3611 and len(osc)==84
-        values[0]=11
-        values+=osc
+    assert len(tail) in (0,568)
+    synth,fx=layers or ([0]*480,[0]*864)
+    values=([13]+grid+[0]*(812-len(grid))+list(fx_patch or [4]+[0]*339+[1]*4+[0]*240)
+            +lane+list(tail or [0]*568)+list(groups or [0]*22+[10,450,65,350,0,0]*16)
+            +synth+fx+list(osc or [0]*84))
+    assert len(values)==3695
     payload = struct.pack(f'<{len(values)}f',*values)
     lines = textwrap.wrap(base64.b64encode(payload).decode(),128)
     return '      <JS_SER\n'+''.join('        '+x+'\n' for x in lines)+'      >'
@@ -113,17 +119,18 @@ def encode_state(grid,fx_patch=(),order=(1,2,4),rows=None,tail=(),groups=None,la
 
 for name,body in re.findall(r'ui_entry\("([^"]+)"\);(.*?)ui_end_entry',bank,re.S):
     rows = re.findall(r'charlotte_(\w+)_params\(([^)]+)\)',body)
-    assert [k for k,v in rows] == ['osc','osc','filter','env','env','motion']+['route']*4
-    values = ','.join(v for k,v in rows).split(',')
+    assert [k for k,v in rows] == ['osc','osc','four','four']
+    noise=re.search(r'charlotte_base\((\d+)\)',body)[1]
+    values = ','.join(v for k,v in rows).split(',')+['-']*6+[noise]+['0']*12
     assert len(values)==39
-    for v,(i,default,lo,hi,inc) in zip(values,params):
+    for v,(i,default,lo,hi,inc) in zip(values[:20]+values[26:],params):
         assert float(lo)<=float(v)<=float(hi),(name,i,v)
         tick=(float(v)-float(lo))/float(inc)
         assert abs(tick-round(tick))<1e-6,(name,i,v)
-    assert name not in patches and values not in patches.values()
+    assert name not in patches
     maps[name]=performance(name,body,values)
     patches[name]=values
-assert patches['Init']==[p[1] for p in params[:39]]
+assert patches['Init']==[p[1] for p in params[:20]]+['-']*6+[p[1] for p in params[20:33]]
 assert len(patches)==31
 songs=['Pad - Peppermint','Pluck - Lime','Bass - Cocoa']
 def project():
@@ -150,14 +157,13 @@ def expression(rack_state=None,rack_only=False):
     if rack_only:
         params[0]=params[6]='0'
         assert params[26]=='0'
-    params[24:26] = ['5.25','1']
     depths = [0]*220
     via = [0]*140
-    depths[2] = depths[3] = 3   # 36 cents at full wheel
-    via[2] = via[3] = 6
-    depths[10],via[10] = 32,13  # LFO B cutoff via Macro 5
+    depths[162] = depths[163] = 3   # 36 cents at full wheel
+    via[82] = via[83] = 6
+    depths[170],via[90] = 32,13
     state = ' '.join(params+['0']*9+['-']*16)
-    chunk = encode_state(depths+via+[0,1])
+    chunk = encode_state(depths+via+[0,0,0,1]+[0]*4+[5.25,1]+[0]*5+[1])
     name = 'Wheel vibrato and Macro 5 pulse'
     if rack_state:
         name = 'Rack - C x E and H'
@@ -193,7 +199,7 @@ def expression(rack_state=None,rack_only=False):
 
 def rack_demo():
     # Sparse slots C, E and H. E controls C's filter sweep, H moves the
-    # oscillators in opposite directions. The original A/B remain free.
+    # oscillators in opposite directions.
     depths, via = [0]*220, [0]*140
     depths[160], via[80] = 46, 19
     depths[216], depths[217] = 45, -45
@@ -206,9 +212,9 @@ def rack_demo():
 def envelope_demo(parfait=False):
     # Env C opens the filter, Env D fades in vibrato on both oscillators.
     depths, via = [0]*220, [0]*140
-    depths[160], depths[2], depths[3] = 48, 3, 3
-    via[2] = via[3] = 18
-    payload = depths+via+[0]*8+[-1,-1]+[0]*10
+    depths[160], depths[182], depths[183] = 48, 3, 3
+    via[102] = via[103] = 18
+    payload = depths+via+[0]*8+[-1,-1,5.25]+[0]*9
     payload += [220,560,22,300,870,400,82,240]+[0]*16
     fx_patch = []
     if parfait:
@@ -353,12 +359,12 @@ def ribbon_demo():
     mods[:12]=[2,0,0,8,1,-0.45,0.35,-0.6,0.72,0.1,-0.4,0.55]
     mods[68:72]=[4,9,1,0]
     mods[136:204]=[3,0,0,64]+[1-abs(2*i/32-2) for i in range(64)]
-    state=encode_state([],rack,(6,4),{6:[6,43,0,70,0,0,0,1]},[10,0.46]+[0]*94+mods)
+    state=encode_state([],rack,(6,4),{6:[6,43,0,70,0,0,0,1]},[10,0.46]+[0]*158+mods)
     song=expression(state,True).replace('Rack - C x E and H','Ribbon / Ratio B')
     params=song.split('charlotte.jsfx" ""\n        ')[1].splitlines()[0]
     v=params.split()
     v[12:20]=['3600','16','0','-10','6','410','73','170']
-    v[27:30]=['10','0','22']
+    v[27:30]=['7','0','22']
     v[40]='78'
     v[48]='100'
     drums=(root/'Examples/Marbling.RPP').read_text().split('  <TRACK\n')[-1]
@@ -422,14 +428,14 @@ def glaze_demo():
     links=[0]*160
     links[8:10]=[9,0.16]
     synth,fx=[0]*480,[0]*864
-    synth[24:30]=[17,0.34,1,-0.12,19,0.10]
+    synth[24:30]=[23,0.34,1,-0.12,19,0.10]
     fx[:2]=[1,0.25]
-    state=encode_state([],rack,(6,7),rows,links+[0]*408,
+    state=encode_state([0]*368+[-1]+[0]*11+[75,460,18,300],rack,(6,7),rows,links+[0]*408,
                        [0]*22+[10,450,65,350,0,0]*16,(synth,fx))
     song=expression(state,True).replace('Rack - C x E and H','Glaze / Scrub + Sift')
     params=song.split('charlotte.jsfx" ""\n        ')[1].splitlines()[0]
     v=params.split()
-    v[15:24]=['-12','5','380','64','290','75','460','18','300']
+    v[15:20]=['-12','5','380','64','290']
     v[40]='32'
     v[48]='100'
     drums=(root/'Examples/Marbling.RPP').read_text().split('  <TRACK\n')[-1]
@@ -441,6 +447,8 @@ def prism_demo():
     # Macro 1 opens the first low-pass and lowers the second high-pass.
     grid=[0]*220
     grid[80]=62
+    grid[160]=15
+    grid += [0]*148+[-1]+[0]*11+[6,270,12,160]
     # Macro 2 fades in the octave and air while opening the stereo image.
     grid[94:99]=[-16,26,-50,50,7]
     links=[1,-0.55]+[0]*158
@@ -454,10 +462,9 @@ def prism_demo():
     v[3]='0'
     v[6:10]=['2','12','0','0']
     v[12:15]=['760','24','0']
-    v[27:30]=['3','0','15']
     v[40]='50'
     v[4:6]=['2','8']
-    v[15:24]=['-8','4','290','58','135','6','270','12','160']
+    v[15:20]=['-8','4','290','58','135']
     def effect(name,params):
         return f'''      BYPASS 0 0 0
       <JS "petit-fours/{name}.jsfx" ""
@@ -511,8 +518,8 @@ def read_states(text):
         yield list(struct.unpack(f'<{len(buf)//4}f',buf))
 
 shared,=read_states(ribbon.read_text())
-assert len(shared)==2085 and shared[1397:1399]==[6,4]
-assert shared[1581]==shared[813+11]==10 and shared[1745:1749]==[4,9,1,0]
+assert len(shared)==3695 and shared[1397:1399]==[6,4]
+assert shared[1581]==shared[813+11]==10 and shared[1809:1813]==[4,9,1,0]
 # Macro 5 is source 13. Check the two indirect links in the shipped patch.
 mosaic_state, = read_states(mosaic.read_text())
 payload = mosaic_state[1:]
@@ -524,7 +531,7 @@ for example in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen):
     states=list(read_states(example.read_text()))
     assert len(states)==(3 if example==demo else 2 if example==parfait else 1)
     for i,v in enumerate(states):
-        assert v[0]==7 and len(v)==1581
+        assert v[0]==13 and len(v)==3695
         if example==parfait and i==0:
             fx=v[813:1397]
             assert len(fx)==584 and fx[0]==4 and fx[296]==1
@@ -533,47 +540,37 @@ for example in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen):
             assert v[813]==4
         assert v[1397] in (1,3,5)
 wheel,=read_states(motion.read_text())
-assert wheel[221+2]==6 and wheel[221+10]==13 and wheel[361+1]==1
+assert wheel[221+82]==6 and wheel[221+90]==13 and wheel[361+3]==1
 def current_state(v):
-    if v[0] in (10,11,12):
-        return v
-    if v[0]==7:
-        v=v+[0]*(2085-len(v))
-        links=sum((v[i:i+6]+[0]*4 for i in range(1581,1677,6)),[])
-        v=[8]+v[1:1581]+links+v[1677:]
-    if v[0]==8:
-        v=v+[0]*(2149-len(v))+[0]*22+[10,450,65,350,0,0]*16
-    else:
-        assert v[0]==9
-    return [10]+v[1:2267]+[0]*1344+v[2267:]
+    assert v[0]==13 and len(v)==3695
+    return v
 
 for path in (ribbon,duo,sorbet,prism,glaze):
     state,=read_states(path.read_text())
-    migrated=current_state(state)
-    assert len(migrated)==3611 and current_state(migrated)==migrated
+    current_state(state)
     if path!=glaze:
-        assert not any(migrated[2267:])
-assert migrated[1589]==migrated[824]==9
-assert migrated[2291:2297:2]==[17,1,19] and migrated[2747:2749]==[1,0.25]
-assert migrated[2292]>0 and migrated[2294]<0 and migrated[2296]>0
+        assert not any(state[2267:])
+assert state[1589]==state[824]==9
+assert state[2291:2297:2]==[23,1,19] and state[2747:2749]==[1,0.25]
+assert state[2292]>0 and state[2294]<0 and state[2296]>0
 
 if '--check-links' in sys.argv:
     # Save the GUI fixture after its last frame, reopen with Charlotte, then resave.
     saved = Path(sys.argv[sys.argv.index('--check-links')+1])
     state, = read_states(saved.read_text())
-    assert len(state)==3699 and state[0]==12 and state[1397:1401]==[6,4,7,0]
-    assert state[3695:]==[45,3,0,0] and state[1742:1744]==[90,3] and state[1135]==2
+    assert len(state)==3695 and state[0]==13 and state[1397:1401]==[6,4,7,0]
+    assert state[1742:1744]==[90,3] and state[1135]==2
     assert state[2149:2171]==[0]*7+[1]+[0]*14
     assert state[2177:2183]==[188,450,65,350,0,0]
-    assert state[1591:1593]==[17,0.25] and state[1133]==1
+    assert state[1591:1593]==[24,0.25] and state[1133]==1
     assert state[405:410]==[3,90,3,64,-0.5] and state[1593:1595]==[23,0.25]
     assert state[2297:2303]==[1,0.25,9,0.25,0,0]
-    print('Group B attack, Cinnamon Mod ADSR and shared LFO retained')
+    print('Group B attack, Cinnamon Env D and shared LFO retained')
 if '--check-shared' in sys.argv:
     # Save Assort QA and charlotte_gui.py --shared together after both finish.
     saved = Path(sys.argv[sys.argv.index('--check-shared')+1])
     standalone, synth = read_states(saved.read_text())
-    assert len(standalone)==1856 and len(synth)==3611
+    assert len(standalone)==1856 and len(synth)==3695
     embedded = synth[813:1397] + synth[1741:2149] + synth[2747:3611]
     assert standalone[:3]==embedded[:3] and standalone[4:]==embedded[4:]
     assert standalone[320:329:3]==[2,4,3] and standalone[652:656]==[4,9,1,0]

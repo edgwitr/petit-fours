@@ -2,13 +2,12 @@
 // Entries are handles, never copies of the modulation used by the DSP.
 // 1..22 index grid rows, 28/31/34/37 identify Matrix source sliders.
 function named_source(h) local(id) (
-  h>=28 ? (id=slider(h); id<=8 ? id+14 : id) :
+  h>=28 ? (id=slider(h); id<=5 ? id+17 : id+3) :
   h<=8 ? h+14 : h<=16 ? h-8 : h+6;
 );
 // Source IDs here are the common GEN IDs, not the host slider indices.
 function charlotte_bipolar(id) (
   id<=8 ? 0 : id<=14 ? pf_box_bipolar(patch,id-9) :
-  id<=16 ? !(fixed_lfo[1+2*(id-15)]&2) :
   id<=22 ? id>=21 : pf_rack_bipolar(rates,mods,id-23);
 );
 // Select a source or destination by name. Right click clears a source.
@@ -39,9 +38,6 @@ function charlotte_wave(id,x,y,w) local(v) (
 );
 function charlotte_source_label(v) (
   v==0 ? strcpy(#charlotte_label,"Off") :
-  v==1 ? strcpy(#charlotte_label,"LFO A") :
-  v==2 ? strcpy(#charlotte_label,"LFO B") :
-  v==3 ? strcpy(#charlotte_label,"Mod ADSR") :
   v==4 ? strcpy(#charlotte_label,"Amp A") :
   v==5 ? strcpy(#charlotte_label,"Velocity") :
   v==6 ? strcpy(#charlotte_label,"Wheel") :
@@ -51,15 +47,21 @@ function charlotte_source_label(v) (
     sprintf(#charlotte_label,"G: %s",#from);
   );
 );
+function charlotte_sources(menu) local(i) (
+  i=4; loop(5,
+    strcat(menu,"|");
+    charlotte_source_label(i); strcat(menu,#charlotte_label); i+=1;
+  );
+);
 function charlotte_source(id,x,y,w) local(i) (
-  strcpy(#route_choices,"Off|LFO A|LFO B|Mod ADSR|Amp A|Velocity|Wheel|Random|Key");
+  strcpy(#route_choices,"Off"); charlotte_sources(#route_choices);
   i=0; loop(6,
     strcat(#route_choices,"|");
     !pf_box_kind(patch,i) ? strcat(#route_choices,"#");
     charlotte_source_label(9+i); strcat(#route_choices,#charlotte_label);
     i+=1;
   );
-  charlotte_source_label(slider(id));
+  charlotte_source_label(slider(id) ? slider(id)+3 : 0);
   charlotte_menu(id,x,y,w,#route_choices);
 );
 function charlotte_target(id,x,y,w) (
@@ -88,7 +90,7 @@ local(hot,slot,linked,n,actual,amt,source,a,b) (
       matrix_full=0; slot=28;
       while(slot<40 && slider(slot)>0) (slot+=3;);
       slot<40 ? (
-        ui_patch_value(slot,ui_selected); ui_patch_value(slot+1,target_id);
+        ui_patch_value(slot,ui_selected-3); ui_patch_value(slot+1,target_id);
         ui_patch_value(slot+2,target_id==9 ? -25 : 25);
       ) : matrix_full=1;
       ui_page=0; ui_selected=0;
@@ -157,7 +159,7 @@ function charlotte_row(id,x,y) local(hot) (
 function charlotte_tab(page,x,label) local(hot) (
   hot=ui_hit(x,561,97,27);
   hot && ui_click ? (
-    matrix_full=0; ui_page=page; ui_selected=page==2 ? 8 : page==3 ? 16 : 0;
+    matrix_full=0; ui_page=page; ui_selected=page==2 ? 8 : page==3 ? 16 : page==1 ? 3 : 0;
     ui_arm=ui_click=0;
   );
   hot || page==ui_page ? ui_color() : ui_dim();

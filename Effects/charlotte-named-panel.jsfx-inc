@@ -54,7 +54,7 @@ function named_change(t,n,h,id) local(slot,depth,row) (
           h && h!=slot ? named_drop(h,t);
           slot ? (
             ui_patch_value(slot+1,t); ui_patch_value(slot+2,depth);
-            ui_patch_value(slot,id<=14 ? id : id-14);
+            ui_patch_value(slot,id<=14 ? id-3 : id-17);
           ) : (
             row=id<=8 ? id+7 : id<=22 ? id-15 : id-7;
             grid[row*10+t]=depth ? depth : 25; ui_changed();
@@ -85,7 +85,7 @@ function named_badge(t,x,y) local(n,h,id,w,armed,hit) (
   n=named_collect(t); h=n ? named_list[0] : 0;
   armed=ui_arm && ui_page ? charlotte_source_id() : 0;
   n>1 ? sprintf(#from,"%d mods   /   Edit",n) :
-  n ? (id=named_source(h); charlotte_name(id); id==17 ? strcpy(#from,"Mod");) :
+  n ? (id=named_source(h); charlotte_name(id);) :
     strcpy(#from,"+ Mod");
   w=n!=1 ? 98 : id>8 ? 48 : 32;
   hit=candy_button(x,y,w,#from,n);

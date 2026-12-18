@@ -25,23 +25,17 @@ control(17,"Amp Attack",10,1,3000,1,":log");
 control(18,"Amp Decay",450,10,4000,1,":log");
 control(19,"Amp Sustain",65,0,100,1,"");
 control(20,"Amp Release",350,10,6000,1,":log");
-control(21,"Mod Attack",10,1,3000,1,":log");
-control(22,"Mod Decay",450,10,4000,1,":log");
-control(23,"Mod Sustain",65,0,100,1,"");
-control(24,"Mod Release",350,10,6000,1,":log");
-control(25,"LFO A (Hz)",0.4,0.05,16,0.01,":log");
-control(26,"LFO B (beats)",2,0.25,16,0.25,"");
 voice_slider(27,flour_level,"Noise","",0);
-control(28,"Route 1 Source",0,0,14,1,"{Off,LFO A,LFO B,Mod ADSR,Amp A,Velocity,Wheel,Random,Key,Global A,Global B,Global C,Global D,Global E,Global F}");
+control(28,"Route 1 Source",0,0,11,1,"{Off,Amp A,Velocity,Wheel,Random,Key,Global A,Global B,Global C,Global D,Global E,Global F}");
 route(29,1);
 control(30,"Route 1 Amount",0,-100,100,1,"");
-control(31,"Route 2 Source",0,0,14,1,"{Off,LFO A,LFO B,Mod ADSR,Amp A,Velocity,Wheel,Random,Key,Global A,Global B,Global C,Global D,Global E,Global F}");
+control(31,"Route 2 Source",0,0,11,1,"{Off,Amp A,Velocity,Wheel,Random,Key,Global A,Global B,Global C,Global D,Global E,Global F}");
 route(32,2);
 control(33,"Route 2 Amount",0,-100,100,1,"");
-control(34,"Route 3 Source",0,0,14,1,"{Off,LFO A,LFO B,Mod ADSR,Amp A,Velocity,Wheel,Random,Key,Global A,Global B,Global C,Global D,Global E,Global F}");
+control(34,"Route 3 Source",0,0,11,1,"{Off,Amp A,Velocity,Wheel,Random,Key,Global A,Global B,Global C,Global D,Global E,Global F}");
 route(35,3);
 control(36,"Route 3 Amount",0,-100,100,1,"");
-control(37,"Route 4 Source",0,0,14,1,"{Off,LFO A,LFO B,Mod ADSR,Amp A,Velocity,Wheel,Random,Key,Global A,Global B,Global C,Global D,Global E,Global F}");
+control(37,"Route 4 Source",0,0,11,1,"{Off,Amp A,Velocity,Wheel,Random,Key,Global A,Global B,Global C,Global D,Global E,Global F}");
 route(38,4);
 control(39,"Route 4 Amount",0,-100,100,1,"");
 theme(40);
@@ -119,10 +113,10 @@ out_pin:Right
 pf_clip_init();
 pf_ir_reset();
 pf_midi_init(<? printf("%d",polyphony); ?>,32,20);
-phase_a = phase_b = 0;
 // 0..255 voices; 256..335 channel state; 344..379 route scratch;
 // 384..393 live values for the display; 512 onward MIDI queue.
 // Keep patch memory beyond the MIDI queue, even across @init.
+// Same source layout as poly.jsfx-inc. Rows 0..2 are unused here.
 grid=pf_reserve(220); via=pf_reserve(140); shapes=pf_reserve(8);
 rates=pf_reserve(6); synced=pf_reserve(6);
 phases=400; active_slots=406; rack_steps=412;
@@ -133,8 +127,6 @@ patch=pf_reserve(pf_box_size());
 lane=pf_reserve(pf_stack_size());
 groups=pf_reserve(pf_groups_size());
 osc_links=pf_reserve(84);
-fixed_lfo=pf_reserve(4); // A then B: degrees, Note/Uni bits
-fixed_notes=pf_reserve(32); memset(fixed_notes,0,32);
 osc_plan=pf_reserve(163);
 !pf_groups_valid(groups,lane) ? pf_groups_init(groups);
 group_runs=pf_reserve(144); group_states=pf_reserve(384);
@@ -146,7 +138,7 @@ source_map=pf_reserve(29);
 named_list=pf_reserve(26); named_drag=pf_reserve(9*40); named_editor=0;
 fx_src=pf_reserve(29);
 lane_live=pf_reserve(29);
-route_src=pf_reserve(15);
+route_src=pf_reserve(12);
 lane_watch=pf_reserve(2*pf_stack_watch_size());
 fx_size=ceil(0.03*srate)+4;
 fx_state=pf_reserve(pf_box_cells());
@@ -172,7 +164,7 @@ ext_tail_size = -1;
 
 // Slots 0..5: stage, note, channel, age, velocity, amp.
 // Generator phases and filter history live in lane_states.
-// 11..14: key down, pitch, mod stage, mod level. 20: per-note random.
+// 11 held, 12 pitch, 20 per-note random.
 <? include("charlotte-matrix-panel.jsfx-inc"); ?>
 // The first pair, noise and filter reuse the named matrix destinations.
 // Additional rows keep their parameters with the module, independent of order.
@@ -201,74 +193,40 @@ function charlotte_add(kind) (
 <? include("charlotte-fx-panel.jsfx-inc"); ?>
 @serialize
 file_box=pf_midi_end()+812; file_lane=file_box+pf_box_size(); file_groups=file_lane+pf_stack_size();
-file_links=file_groups+pf_groups_size(); file_lfo=file_links+84;
-// Load can precede @init. Only accept a complete current-format grid.
-file_avail(0)<0 ? (
-  fmt_version=file_lfo[0] || file_lfo[1] || file_lfo[2] || file_lfo[3] ? 12 :
-    pf_osc_used(file_links) ? 11 : 10;
-  file_var(0,fmt_version);
-  file_mem(0,pf_midi_end(),812);
-  pf_box_file_main(file_box,4);
-  file_mem(0,file_lane,184);
-  file_mem(0,file_lane+184,160);
-  pf_box_file_mods(file_box);
-  file_mem(0,file_groups,pf_groups_size());
-  file_mem(0,file_lane+344,480);
-  pf_box_file_layers(file_box);
-  fmt_version>=11 ? file_mem(0,file_links,84);
-  fmt_version==12 ? file_mem(0,file_lfo,4);
-) : (
-  memset(file_links,0,88);
-  pf_groups_init(file_groups);
+file_links=file_groups+pf_groups_size();
+// One complete patch format. The clip follows the oscillator links.
+reading=file_avail(0)>=0;
+reading ? (
   memset(pf_midi_end(),0,812);
-  memset(file_lane,0,pf_stack_size());
-  named_editor=layer_pair=fx_pair=box_edit=paint=ui_cell=0;
-  rack_recalled=reset_state=lane_reset=1; selected=0;
-  pf_box_patch(file_box,4);
-  file_avail(0)>0 ? (
-    fmt_version=0;
-    file_var(0,fmt_version);
-    fmt_version>=7 && fmt_version<=12 && fmt_version==floor(fmt_version) ? (
-      file_mem(0,pf_midi_end(),812)!=812 ? memset(pf_midi_end(),0,812) :
-      file_avail(0)>0 ? (
-        pf_box_file_main(file_box,4);
-        file_mem(0,file_lane,184)!=184 || !pf_stack_valid(file_lane) ?
-          memset(file_lane,0,pf_stack_size()) :
-          file_avail(0)>0 ? (
-            link_ok=1; link_row=6; link_size=fmt_version==7 ? 6 : 10;
-            loop(16,
-              link_ok &= file_mem(0,pf_stack_links(file_lane,link_row),link_size)==link_size;
-              link_row+=1;
-            );
-            pf_box_file_mods(file_box);
-            fmt_version>=9 ? (
-              file_mem(0,file_groups,pf_groups_size())!=pf_groups_size() ||
-                !pf_groups_valid(file_groups,file_lane) ? pf_groups_init(file_groups);
-            );
-            fmt_version>=10 ? (
-              file_mem(0,file_lane+344,480)!=480 ? memset(file_lane+344,0,480);
-              pf_box_file_layers(file_box);
-              fmt_version>=11 ? (
-                file_mem(0,file_links,84)==84 ? pf_osc_restore(file_lane,file_links) : memset(file_links,0,84);
-              );
-              fmt_version==12 ? (
-                file_mem(0,file_lfo,4)!=4 || !pf_lfo_options_valid(file_lfo) ||
-                  !pf_lfo_options_valid(file_lfo+2) ? memset(file_lfo,0,4);
-              );
-            );
-            !link_ok ? memset(file_lane+184,0,640) : (
-              file_pair=file_lane+184;
-              loop(80,
-                pf_layer_restore(file_pair,pf_stack_more(file_lane,file_pair),28);
-                file_pair+=2;
-              );
-            );
-          );
+  pf_box_patch(file_box,4); pf_groups_init(file_groups);
+  memset(file_lane,0,pf_stack_size()); memset(file_links,0,84);
+  named_editor=layer_pair=fx_pair=box_edit=paint=ui_cell=selected=0;
+  rack_recalled=reset_state=lane_reset=1;
+);
+fmt_version=13;
+!reading || file_avail(0)>0 ? (
+  file_var(0,fmt_version);
+  fmt_version==13 ? (
+    file_mem(0,pf_midi_end(),812)!=812 && reading ? memset(pf_midi_end(),0,812);
+    pf_box_file_main(file_box,4);
+    file_mem(0,file_lane,344)!=344 && reading ? memset(file_lane,0,pf_stack_size());
+    pf_box_file_mods(file_box);
+    file_mem(0,file_groups,pf_groups_size())!=pf_groups_size() && reading ? pf_groups_init(file_groups);
+    file_mem(0,file_lane+344,480)!=480 && reading ? memset(file_lane+344,0,480);
+    pf_box_file_layers(file_box);
+    file_mem(0,file_links,84)!=84 && reading ? memset(file_links,0,84);
+    reading ? (
+      !pf_stack_valid(file_lane) ? memset(file_lane,0,pf_stack_size());
+      !pf_groups_valid(file_groups,file_lane) ? pf_groups_init(file_groups);
+      file_pair=file_lane+184;
+      loop(80,
+        pf_layer_restore(file_pair,pf_stack_more(file_lane,file_pair),28);
+        file_pair+=2;
       );
+      pf_osc_restore(file_lane,file_links);
     );
   );
 );
-
 pf_clip_file();
 
 @block
@@ -286,7 +244,7 @@ route_count=pf_matrix_compile(grid,via,8,10,41,8,6,bias,routes);
 src[23]=1;
 memset(src+17,0,6);
 env_n=pf_rack_env_prepare(rates,env_params,env_coeff,env_states);
-lane_reset ? (memset(note_states,0,102); memset(fixed_notes,0,32););
+lane_reset ? (memset(note_states,0,102); memset(phases,0,6); memset(env_states,0,144););
 note_n=pf_rack_notes(rates,synced,mods,tempo,note_plan,note_states);
 rack_n=pf_rack_prepare(rates,synced,phases,active_slots,rack_steps,tempo,mods);
 lane_reset ? (memset(group_states,0,384); memset(lane_states,0,<? printf("%d",21*row_cells); ?>); lane_reset=0;);
@@ -294,21 +252,12 @@ audio_n=pf_audio_prepare(mods,audio_order,audio_states);
 proc_n=pf_processors(mods,proc_order,held_values);
 macro_i=0; loop(8,src[9+macro_i]=slider(41+macro_i)*0.01; macro_i+=1;);
 memcpy(fx_src+1,src+9,8);
-note_a=fixed_lfo[1]&1; note_b=fixed_lfo[3]&1;
-!note_a ? memset(fixed_notes,0,16);
-!note_b ? memset(fixed_notes+16,0,16);
-// A or B may now need a different value for every voice.
-lane_n=pf_stack_compile(lane,lane_plan,lane_states,fx_src+1,lane_watch,note_a ? 14 : note_b ? 15 : 16);
+lane_n=pf_stack_compile(lane,lane_plan,lane_states,fx_src+1,lane_watch);
 osc_n=pf_osc_used(osc_links) ? pf_osc_compile(osc_links,lane_plan,lane_n,osc_plan) : 0;
 group_n=pf_groups_compile(groups,lane_plan,lane_n,group_runs,group_states);
 a_inc=pf_env_attack(slider17);
 a_fall=pf_env_decay(slider18);
 a_tail=pf_env_release(slider20);
-m_inc=pf_env_attack(slider21);
-m_fall=pf_env_decay(slider22);
-m_tail=pf_env_release(slider24);
-step_a=pf_lfo_step(slider25);
-step_b=pf_lfo_sync(tempo,slider26);
 out_to=pf_gain(slider16);
 !initialized ? (out_gain=out_to; initialized=1;);
 pf_midi_block();
@@ -317,15 +266,7 @@ pf_midi_block();
 pf_midi_sample(smooth);
 // One global clock, independent of voice count, dry mix and empty FX lanes.
 pf_box_mod_tick(patch,fx_state,fx_src);
-memcpy(route_src+9,fx_src+9,6);
-note_a ? phase_a=0 : (
-  phase_a=pf_lfo_tick(phase_a,step_a);
-  fx_src[15]=src[1]=pf_curve_read(0,shapes[0],pf_curve_phase(phase_a,fixed_lfo[0]),fixed_lfo[1]&2);
-);
-note_b ? phase_b=0 : (
-  phase_b=pf_lfo_tick(phase_b,step_b);
-  fx_src[16]=src[2]=pf_curve_read(0,shapes[1],pf_curve_phase(phase_b,fixed_lfo[2]),fixed_lfo[3]&2);
-);
+memcpy(route_src+6,fx_src+9,6);
 lane_watch[0] ? pf_stack_refresh(lane_watch,fx_src+1);
 rack_n ? pf_rack_tick(rack_n,active_slots,rack_steps,phases,shapes+2,src+17,mods,clocked);
 out_gain+=smooth*(out_to-out_gain);
@@ -335,23 +276,19 @@ display_age=0;
 loop(voices,
   p=voice_i*stride;
   p[0] ? (
-    p[0]==4 && p[13] ? p[13]=4;
-    amp_a=pf_group_env(group_states+3*voice_i,p[0],p[3],a_inc,a_fall,slider19*0.01,a_tail);
-    p[14]=pf_env_tick(p+13,p[14],m_inc,m_fall,slider23*0.01,m_tail);
-    src[3]=p[14]; src[4]=amp_a; src[5]=p[4]*p[4];
+    amp_a=pf_voice_env(group_states+3*voice_i,p[0],p[3],a_inc,a_fall,slider19*0.01,a_tail);
+    src[4]=amp_a; src[5]=p[4]*p[4];
     src[6]=wheel_smooth[p[2]]; src[7]=p[20]; src[8]=(p[1]-60)/60;
-    note_a ? fx_src[15]=src[1]=pf_curve_voice(fixed_notes+2*voice_i,p[3],step_a,shapes[0],fixed_lfo);
-    note_b ? fx_src[16]=src[2]=pf_curve_voice(fixed_notes+16+2*voice_i,p[3],step_b,shapes[1],fixed_lfo+2);
     env_n ? pf_rack_env_tick(env_n,env_coeff,env_states,voice_i,p[0],p[3],src+17);
     note_n ? pf_rack_note_tick(note_n,note_plan,note_states,voice_i,p[3],mods,shapes+2,src+17,note_phases);
     proc_n ? pf_process(proc_n,proc_order,mods,src,clocked,held_values,voice_i,p[3]);
     lane_watch[pf_stack_watch_size()] ? (
-      memcpy(fx_src+17,src+3,6);
+      memcpy(fx_src+18,src+4,5);
       memcpy(fx_src+23,src+17,6);
       pf_stack_refresh(lane_watch+pf_stack_watch_size(),fx_src+1);
     );
     pf_matrix_apply(src,dest,10,bias,routes,route_count);
-    memcpy(route_src,src,9); // src[9..16] remain macros for the voice matrix
+    memcpy(route_src+1,src+4,5);
     pf_matrix_add(route_src,dest,28,4);
 
     // Smooth each voice separately, including changes to the routing itself.
@@ -371,7 +308,7 @@ loop(voices,
     );
     p[3]>display_age ? (
       display_age=p[3]; memcpy(live,state,10);
-      lane_watch[pf_stack_watch_size()] ? memcpy(lane_live+15,fx_src+15,14);
+      lane_watch[pf_stack_watch_size()] ? memcpy(lane_live+18,fx_src+18,11);
     );
     fundamental=pf_pitch(p);
     audio_n ? pf_audio_mix(audio_n,audio_order,mods,audio_states,src,voice_i,p[3],fundamental,smooth,stereo)
@@ -403,7 +340,7 @@ ui_begin(1330,830,"CHARLOTTE","ASSORT",0.43,0.93,0.76,0.06,0.38,0.29,40);
 rack_recalled ? (
   targets_macro=targets_page=paint=ui_arm=ui_cell=rack_recalled=0;
   gen_sel=table_zoom=0;
-  matrix_full=0; ui_page=1; ui_selected=0;
+  matrix_full=0; ui_page=1; ui_selected=3;
   ui_i=5;
   loop(6,
     rates[ui_i]!=0 ? (ui_page=3; ui_selected=16+ui_i;);
@@ -417,14 +354,13 @@ ui_dim(); ui_text(206,26,"SYNTH",3,0);
 ui_bank();
 ui_pick>0 ? (
   paint=ui_arm=ui_cell=0;
-  memset(grid,0,812); memset(fixed_lfo,0,4);
+  memset(grid,0,812);
   ui_i=41; loop(8,slider(ui_i)=0; ui_i+=1;);
   sliderchange(2^48-2^40);
 );
 ui_links=ui_custom=0;
 factory_group=pf_group_params(groups,0);
-fixed_lfo[0] || fixed_lfo[1] || fixed_lfo[2] || fixed_lfo[3] ||
-  pf_osc_used(osc_links) || pf_group_mask(groups,lane)>1 || factory_group[4] || factory_group[5] ? ui_custom=1;
+pf_osc_used(osc_links) || pf_group_mask(groups,lane)>1 || factory_group[4] || factory_group[5] ? ui_custom=1;
 // Match factory layouts by ID as well as parameter values.
 gen_expected=0;
 pf_stack_count(lane) ? (
@@ -445,18 +381,15 @@ ui_pick>1 ? (
   slider27 ? pf_stack_insert(lane,3,2);
   pf_stack_insert(lane,4,3);
 );
+ui_pick ? (ui_page=1; ui_selected=3;);
 ui_factory(900);
 memcpy(lane_live+1,fx_src+1,14);
-!note_a || !display_age ? lane_live[15]=note_a ? 0 : fx_src[15];
-!note_b || !display_age ? lane_live[16]=note_b ? 0 : fx_src[16];
-!display_age ? memset(lane_live+17,0,12);
+!display_age ? memset(lane_live+18,0,11);
 charlotte_lane();
 ui_panel(450,306,434,246);
 ui_kind=ui_page==3 ? mods[(ui_selected-16)*68] : 0;
-ui_kind==2 || ui_kind==3 ? charlotte_pattern_editor(ui_selected-16) : (
-  ui_caption(468,327,"MOD ADSR   /   VOICE");
-  charlotte_adsr_controls(0,1,508,503,106);
-);
+ui_kind==2 || ui_kind==3 ? charlotte_pattern_editor(ui_selected-16) :
+charlotte_add_source();
 ui_panel(12,558,876,ui_page==4 ? 251 : 237);
 charlotte_tab(0,19,"MOD MATRIX");
 charlotte_tab(1,116,"SOURCES");

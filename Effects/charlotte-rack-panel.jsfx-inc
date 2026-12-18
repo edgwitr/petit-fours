@@ -7,7 +7,8 @@ function charlotte_input(q,i,field,x,y) local(k,hot,j,pick,n) (
   hot=ui_hit(x-63,y-10,126,21);
   hot && ui_click ? (
     strcpy(#mod_menu,q[0]==1 ? "Random noise" : q[0]==5 ? "Off" : "Zero");
-    strcat(#mod_menu,"|LFO A|LFO B|Mod ADSR|Amp A|Velocity|Wheel|Random|Key|Macro 1|Macro 2|Macro 3|Macro 4|Macro 5|Macro 6|Macro 7|Macro 8");
+    charlotte_sources(#mod_menu);
+    strcat(#mod_menu,"|Macro 1|Macro 2|Macro 3|Macro 4|Macro 5|Macro 6|Macro 7|Macro 8");
     j=0;
     loop(q[0]==5 ? 6 : i,
       rates[j] && mods[j*68]!=5 ? (charlotte_module_name(j); strcat(#mod_menu,"|"); strcat(#mod_menu,#mod_name););
@@ -16,8 +17,8 @@ function charlotte_input(q,i,field,x,y) local(k,hot,j,pick,n) (
     gfx_x=(x-60)*ui_s; gfx_y=y*ui_s;
     pick=gfx_showmenu(#mod_menu);
     pick ? (
-      pick<=17 ? q[field]=pick-1 : (
-        n=17; j=0;
+      pick<=14 ? q[field]=pick==1 ? 0 : pick+2 : (
+        n=14; j=0;
         loop(q[0]==5 ? 6 : i,
           rates[j] && mods[j*68]!=5 ? (n+=1; n==pick ? q[field]=17+j;);
           j+=1;
@@ -155,7 +156,7 @@ function charlotte_extra(i,x) local(q,pick,j,hot) (
     pick=gfx_showmenu(#extra);
     pick==5 ? charlotte_add(1) : pick ? (
       memset(q,0,68); q[0]=pick;
-      pick==4 ? (q[1]=1; q[2]=9;);
+      pick==4 ? (q[1]=4; q[2]=9;);
       pick==2 || pick==3 ? (
         q[3]=pick==2 ? 8 : 64;
         j=0; loop(q[3],q[4+j]=sin(2*$pi*j/q[3]); j+=1;);
@@ -178,7 +179,7 @@ function charlotte_pattern_editor(i) local(q) (
   ui_caption(462,329,#mod_name);
   ui_pattern_length(q,570,317,104);
   ui_pattern_clear(q,690,317,88);
-  candy_button(790,317,80,"Done",0) ? (ui_page=1; ui_selected=2; ui_arm=ui_click=paint=0;);
+  candy_button(790,317,80,"Done",0) ? (ui_page=1; ui_selected=3; ui_arm=ui_click=paint=0;);
   ui_pattern_editor(q,charlotte_curve_phase(i),462,360,408,184);
 );
 
@@ -188,7 +189,8 @@ function charlotte_via(j,x,y) local(idx,k,hot,pick,i,n) (
   hot=ui_hit(x-41,y-10,82,20);
   hot && ui_click ? (
     gfx_x=(x-40)*ui_s; gfx_y=y*ui_s;
-    strcpy(#via_menu,"Direct|Macro 1|Macro 2|Macro 3|Macro 4|Macro 5|Macro 6|Macro 7|Macro 8|LFO A|LFO B|Mod ADSR|Amp A|Velocity|Wheel|Random|Key");
+    strcpy(#via_menu,"Direct|Macro 1|Macro 2|Macro 3|Macro 4|Macro 5|Macro 6|Macro 7|Macro 8");
+    charlotte_sources(#via_menu);
     i=0;
     loop(6,
       rates[i]!=0 && mods[i*68]!=5 ? (
@@ -199,8 +201,8 @@ function charlotte_via(j,x,y) local(idx,k,hot,pick,i,n) (
     );
     pick=gfx_showmenu(#via_menu);
     pick>0 ? (
-      pick<=17 ? via[idx]=pick==1 ? 0 : pick<=9 ? pick+7 : pick-9 : (
-        i=0; n=17;
+      pick<=14 ? via[idx]=pick==1 ? 0 : pick<=9 ? pick+7 : pick-6 : (
+        i=0; n=14;
         loop(6,
           rates[i]!=0 && mods[i*68]!=5 ? (n+=1; n==pick ? via[idx]=17+i;);
           i+=1;
@@ -219,30 +221,29 @@ function charlotte_via(j,x,y) local(idx,k,hot,pick,i,n) (
 );
 function charlotte_shape(i,x,y) local(k,hot,pick,q,j) (
   pick=0; // EEL locals persist across slots and frames.
-  q=i>=2 ? mods+68*(i-2) : 0;
+  q=mods+68*i;
   hot=ui_hit(x-44,y-10,88,20);
-  i<2 ? (ui_pair(0.949,0.894,0.82,0.245,0.195,0.205); ui_box(x-44,y-10,88,20););
   hot && ui_click ? (
     gfx_x=x*ui_s; gfx_y=y*ui_s;
-    strcpy(#curve_menu,q ? pf_curve_menu() : pf_lfo_menu());
+    strcpy(#curve_menu,pf_curve_menu());
     pick=gfx_showmenu(#curve_menu);
     ui_click=0;
   ) : hot && ui_reset ? pick=1;
   pick ? (
     pick==6 ? (
       q[3]!=64 ? (
-        j=0; loop(64,q[4+j]=pf_lfo_wave(j/64,shapes[i]); j+=1;);
+        j=0; loop(64,q[4+j]=pf_lfo_wave(j/64,shapes[2+i]); j+=1;);
         q[3]=64;
       );
       q[0]=3;
     ) : (
-      q ? q[0]=0;
-      shapes[i]=pick-1;
+      q[0]=0;
+      shapes[2+i]=pick-1;
     );
     ui_changed();
   );
   hot ? ui_color() : ui_dim();
-  k=q && q[0]==3 ? 5 : shapes[i];
+  k=q[0]==3 ? 5 : shapes[2+i];
   ui_text(x,y,pf_curve_label(k),3,1);
 );
 function charlotte_depth(j,x,y) local(cell,v,hot,idx) (
@@ -316,6 +317,30 @@ function charlotte_env_card(i,x) local(q) (
   charlotte_env_field(i,3,x+48,"R",450,6000);
 );
 
+function charlotte_add_mod(i,env) local(q) (
+  env ? (
+    q=env_params+i*4;
+    q[0]=100; q[1]=350; q[2]=60; q[3]=450;
+  );
+  rates[i]=env ? -1 : 1;
+  ui_selected=16+i; ui_page=3; ui_click=ui_arm=0; ui_changed();
+);
+function charlotte_add_source() local(i,q) (
+  ui_caption(468,327,"MODULATION   /   VOICE");
+  ui_page==3 && rates[ui_selected-16]<0 ? (
+    i=ui_selected-16; q=env_params+4*i;
+    charlotte_module_name(i); ui_caption(468,360,#mod_name);
+    ui_adsr(468,378,398,118,q[0],q[1],q[2],q[3]);
+    ui_dim(); ui_text(667,524,"Edit A / D / S / R in the selected rack slot",1,1);
+  ) : (
+    i=0; while(i<6 && rates[i]) (i+=1;);
+    i<6 ? (
+      candy_button(497,411,159,"+ LFO",0) ? charlotte_add_mod(i,0);
+      candy_button(670,411,159,"+ ADSR",0) ? charlotte_add_mod(i,1);
+      ui_dim(); ui_text(664,461,"Select Assign, then a synth knob",1,1);
+    ) : (ui_dim(); ui_text(664,425,"Rack full   /   Select a slot to edit",1,1););
+  );
+);
 // Slots keep their letter across removals. Values are local to the patch.
 function charlotte_rack() local(i,x,hot,j,p,y,prev,r,remove,q,v) (
   i=0;
@@ -333,14 +358,12 @@ function charlotte_rack() local(i,x,hot,j,p,y,prev,r,remove,q,v) (
       ui_hit(x-64,641,128,28) ? ui_color() : ui_ink();
       ui_text(x,655,"+ LFO",1,1);
       ui_hit(x-64,641,128,28) && ui_click ? (
-        rates[i]=1; ui_click=0; ui_changed();
+        charlotte_add_mod(i,0);
       );
       ui_hit(x-64,669,128,26) ? ui_color() : ui_ink();
       ui_text(x,682,"+ ADSR",1,1);
       ui_hit(x-64,669,128,26) && ui_click ? (
-        q=env_params+i*4;
-        q[0]=100; q[1]=350; q[2]=60; q[3]=450;
-        rates[i]=-1; ui_click=0; ui_changed();
+        charlotte_add_mod(i,1);
       );
     ) : (
       ui_text(x-33,606,#rack_name,3,1);
@@ -373,7 +396,7 @@ function charlotte_rack() local(i,x,hot,j,p,y,prev,r,remove,q,v) (
           p=charlotte_curve_phase(i);
           v=q[0] ? pf_pattern(q,p) : pf_lfo_wave(p,shapes[2+i]);
           gfx_circle((x-60+120*p)*ui_s,(634-12*v)*ui_s,3*ui_s,1,1);
-          q[0]==2 ? ui_text(x,659,"Per step",3,1) : charlotte_shape(i+2,x,659);
+          q[0]==2 ? ui_text(x,659,"Per step",3,1) : charlotte_shape(i,x,659);
         );
         hot=ui_hit(x-62,670,74,23);
         hot ? ui_color() : ui_ink();

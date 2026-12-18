@@ -19,12 +19,6 @@ function pf_links_count(pair,n,stride,source) local(total) (
   loop(n,total+=pair[0]==source; pair+=stride;);
   total;
 );
-function pf_links_clear(pair,n,stride,first,last) (
-  loop(n,
-    pair[0]>=first && pair[0]<=last ? memset(pair,0,2);
-    pair+=stride;
-  );
-);
 
 // One primary pair in the host record plus three packed extra pairs.
 // A separate tail leaves unmodulated fields and old patches cheap.
