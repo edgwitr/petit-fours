@@ -328,8 +328,8 @@ qa_frame==5 ? (
   qa_i=qa_err=0;
   loop(70,
     qa.pf_box_tick(100000,101880,101856,size,1,qa_i==0,0);
-    qa_dry.pf_align(101880,4,qa_i==0,0);
-    qa_err+=abs(qa.left-(qa_i==32))+abs(qa_dry.left-qa.left);
+    qa.pf_box_mix(101880,qa_i==0,-(qa_i==0),0.5);
+    qa_err+=abs(qa.left-(qa_i==32))+abs(qa.right+0.5*qa.left);
     qa_i+=1;
   );
   qa_err<0.00001 ? qa_pass+=1 : strcat(#qa_fail," align");

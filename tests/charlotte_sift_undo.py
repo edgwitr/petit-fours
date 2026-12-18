@@ -26,7 +26,7 @@ if '--check' in sys.argv:
         values=re.search(r'<JS [^\n]+\n([^\n]+)',text)[1].split()
         data=base64.b64decode(re.search(r'<JS_SER\s+([^>]+)>',text)[1])
         v=struct.unpack(f'<{len(data)//4}f',data)
-        assert v[0]==14 and v[1397:1402]==((1,2,3,4,6) if present else (1,2,3,6,0)),file
+        assert v[0]==15 and v[1397:1402]==((1,2,3,4,6) if present else (1,2,3,6,0)),file
         assert v[81]==(62 if present else 0) and float(values[12])==760,file
         assert v[161]==(15 if present else 0),file
         assert v[1611]==1 and abs(v[1612]+0.55)<1e-6,file

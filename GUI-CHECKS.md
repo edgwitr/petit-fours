@@ -25,6 +25,12 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 - [ ] [FirstKeys](Examples/FirstKeys.RPP) で + Sugar and Salt を選び、再生。Undo 1 回で空に戻り、Redo で配線が戻る。
 - [ ] 同じ 2 経路を同一の打鍵強度で聴き比べる。Yeast の Gate を外した状態と Wafer に差し替えた状態で、保存・再読込と Undo 後の入力表示と音を確認する。
 
+## Charlotte v15 ｜ グループ出力
+
+- [x] REAPER 7.35 で Charlotte 456/456、Assort 290/290。8 声の FX・直通分離、変調専用グループからの Ring、32 サンプルの遅延補正、保存後の Direct と Cutoff 自動化を確認。
+- [x] Duo を通して試聴。陶器音を Direct にすると Mousse の有無で PCM が一致。Cinnamon は To FX と Direct で異なり、両グループを Mod only にすると無音。旧版と比較した 6 曲も全サンプル一致。
+- [x] 16 グループに三角波を各 1 台、直通と FX に交互に振り分け、8 音を 9 秒保持。48 kHz、24 bit、ステレオでオフラインレンダーは実時間の 1.9 倍。実時間再生の負荷は機器と設定に依存する。
+
 ## Charlotte v14 ｜ GEN と変調
 
 - [x] 変調先の共通化後に REAPER 7.35 で 448/448。先頭行の Tune の上下限、Level の単位、ノブの表示範囲、保存後の接続を確認。下記 6 曲の PCM も再度一致。

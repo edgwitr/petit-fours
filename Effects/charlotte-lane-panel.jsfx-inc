@@ -146,8 +146,12 @@ function charlotte_slice_view(id,q,base) local(j,b,mark) (
 function charlotte_plain_view(id,q,base) (0;);
 // Group A and MOD use host sliders. Other groups use signed memory IDs.
 function charlotte_adsr_controls(g,x,y,dx)
-local(v,first,step,a,d,s,r) (
+local(v,first,step,a,d,s,r,pick) (
   v=pf_group_params(groups,g);
+  candy_button(344,313,94,v[6]==2 ? "Mod only" : v[6] ? "Direct" : "To FX",v[6]) ? (
+    pick=candy_menu(344,338,"To FX|Direct|Mod only");
+    pick && pick-1!=v[6] ? (v[6]=pick-1; ui_changed(););
+  );
   first=g ? -v : 17; step=first<0 ? -1 : 1;
   ui_knob_sized(first,x,y,"Attack","%.0f ms",1,3000,1,10,1,1);
   ui_knob_sized(first+step,x+dx,y,"Decay","%.0f ms",10,4000,1,450,1,1);
@@ -231,6 +235,6 @@ local(n,i,j,id,q,k,y,m,act,first,base,links,b,found,rows,p,start,g,move,old) (
     sprintf(#group_amp,"AMP   /   GROUP %c",65+g);
     ui_caption(28,327,#group_amp);
     charlotte_adsr_controls(g,55,503,86);
-    charlotte_knob(16,399,382,"Output","%.1f dB",-48,0,0.1,-12,0,9,0);
+    charlotte_knob(16,399,392,"Output","%.1f dB",-48,0,0.1,-12,0,9,0);
   ) : (ui_dim(); ui_text(229,426,"No output",1,1););
 );

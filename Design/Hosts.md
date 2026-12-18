@@ -15,14 +15,14 @@ Kilohearts の [Phase Plant 公式マニュアル](https://kilohearts.com/docs/p
 | 公式資料の節と動作 | Charlotte での判断 |
 | --- | --- |
 | Generator Area・Groups ｜ 初回にグループと出力を自動作成。音源は上から来た音に加算し、フィルター等は上流の信号を処理。グループ境界で自動経路が切れる | 現行の行とグループを生かす。音源追加時に別の入力行を探させない。入力がない処理行には理由を出す |
-| Envelope Output・Curve Output ｜ 振幅を整え、既定は FX 1。出力を切って変調にだけ使える。FX、Master、Sideband へ送れる | まずグループ末尾の AMP に出力先を持たせる。通常の FX 入口、直通、出力オフで Duo を試す。曲線・複数出力・サイドチェインは別途判断 |
+| Envelope Output・Curve Output ｜ 振幅を整え、既定は FX 1。出力を切って変調にだけ使える。FX、Master、Sideband へ送れる | AMP の To FX、Direct、Mod only を Duo で検証。曲線・複数出力・サイドチェインは別途判断 |
 | Audio Rate Modulation・Mix・Aux ｜ 音源や処理器を変調元にでき、グループも越えられる。位相、周波数の線形変調、音程の指数変調、音量の乗算は効果が違う。Mix は上流の和を、Aux は指定した信号を受ける | まず発振器単体の出力を別の行の Phase と Ring に使う。上流の和との区別を保つ。既存の Sync は Charlotte 固有の互換対象。任意配線の実装は後回し |
 | Modulation ｜ マクロと変調器を共通の操作で割り当て、複数の変調や深さへの変調を編集できる | 既存のノブ、深さ、Via を生かす。音声レートの接続と通常の変調では対象を区別し、接続元からも追えるようにする |
 | Effect Lanes・Unison ｜ 3 レーン。右側のレーンか Master へ送り、左から連続した範囲に声別 FX を設定できる。音源単体と全体の Unison は作用範囲が異なる | 既存の共通 4 レーンを維持。グループ送信と声別 FX は別の課題。まず声ごとの Sift と合算後の FX で検証し、全ラックの声数分の複製は避ける |
 
 ## 固定する理由の点検
 
-- Charlotte では旧 31 音色のうち固定 LFO を使うものが 18、MOD を使うものが 23、少なくとも片方を使うものが 30。必要な枠を音色ごとに生成すれば Init に常設する理由はない。v14 は旧形式を変換しない。グリッドは Mint と同じ行配置を使い、先頭 3 行を空ける。
+- Charlotte では旧 31 音色のうち固定 LFO を使うものが 18、MOD を使うものが 23、少なくとも片方を使うものが 30。必要な枠を音色ごとに生成すれば Init に常設する理由はない。v15 は旧形式を変換しない。グリッドは Mint と同じ行配置を使い、先頭 3 行を空ける。
 - 発音枠を奪うとき、[共通の割り当て](../Effects/voice.jsfx-inc) はリリース中の小さい声、次に古い声を選ぶ。Mint と Bloom はその声のレベルを使う。Charlotte の AMP はグループ化の時点で打鍵ごとの初期化に変わった。旧 MOD だけが前の値を使っていたため、追加 ADSR と AMP の開始処理を [pf_voice_env](../Effects/env.jsfx-inc) に統一した。
 - [Mint と Bloom](../Effects/poly.jsfx-inc) の B は Motion の信号にもなる。Sprout のビブラート、Biscuit の拍、Patisserie の明示配線、Assort の共通 FX はそれぞれ楽器・ホストの機能として維持する。
 - Osc A/B・Flour・Sift はホストのスライダー番号とグリッドを維持し、追加行と同じノブ定義から変調幅、上下限、表示を生成する。先頭行の Tune だけが ±24 半音を超える差も解消した。
@@ -31,7 +31,7 @@ Kilohearts の [Phase Plant 公式マニュアル](https://kilohearts.com/docs/p
 ## Charlotte の処理と保存
 
 1. 発振器は GEN で扱う。[依存順の計算](../Effects/oscillator-links.jsfx-inc) とグループ内の行順を分離し、[発振処理](../Effects/generator.jsfx-inc) の結果を音声出力と変調に使う。RACK は制御信号だけを作る。
-2. [グループ処理](../Effects/group-output.jsfx-inc) は各声の AMP・Gain・Pan を掛けて加算し、本体が声を合算してから共通 FX に一度渡す。ここで既にグループの区別が消える。送信先の振り分けはグループ加算時に行う。直通も現行の音量・遅延補正・最終段を通し、元信号との二重加算を防ぐ。
+2. [グループ処理](../Effects/group-output.jsfx-inc) は各声の AMP・Gain・Pan を掛け、To FX と Direct を別々に加算する。Mod only は発振器間の変調を保ち、グループの出力を加算しない。共通 FX は全声で一度だけ通す。直通音は [遅延補正](../Effects/alignment.jsfx-inc) を経て FX Mix の後に合流する。Patisserie は Plate への明示配線を維持する。
 3. [専用ノブ](../Effects/charlotte-named-panel.jsfx-inc) は使用中のグリッド 19 行とホスト 4 経路への参照、[追加行](../Effects/stack.jsfx-inc) は独自の深さと監視リストを持つ。新しい経路表を丸ごと追加すると削除・Undo・保存・表示の同期箇所が増える。操作と割当先の列挙を共通化し、既存の値は一度だけ評価する。
 
 ### 移行で壊れやすい音
@@ -50,6 +50,6 @@ Kilohearts の [Phase Plant 公式マニュアル](https://kilohearts.com/docs/p
 
 ### 容量の基準
 
-共通 FX 領域は 5,376 ＋ 24 × 320,512 ＝ **7,697,664 セル**。これはアドレス範囲であり、常駐メモリの実測値ではない。[Charlotte の配置検査](../tests/charlotte.py) では 35 件の予約と MIDI 領域の末尾が 7,935,847（次の空き番地）。[IR の開始](../Effects/impulse.jsfx-inc) まで **64,153 セル**。Cinnamon の素材、長い IR、声別 FX をそれぞれこの空きに収まる前提で設計しない。遅延補正のリングは 400 サンプルで、[現行の検査](../tests/recipes.py) は最長遅延 × 24 が 400 未満であることを要求する。
+共通 FX 領域は 5,376 ＋ 24 × 320,512 ＝ **7,697,664 セル**。これはアドレス範囲であり、常駐メモリの実測値ではない。[Charlotte の配置検査](../tests/charlotte.py) では 36 件の予約と MIDI 領域の末尾が 7,936,681（次の空き番地）。[IR の開始](../Effects/impulse.jsfx-inc) まで **63,319 セル**。Cinnamon の素材、長い IR、声別 FX をそれぞれこの空きに収まる前提で設計しない。遅延補正のリングは 400 サンプルで、[現行の検査](../tests/recipes.py) は最長遅延 × 24 が 400 未満であることを要求する。
 
 次の負荷比較は同一環境・同一レート・同一ブロック長で変更前後を記録する。Charlotte は 1 声と 8 声、Patisserie は時計だけと 12 枠、Assort は空と同じ FX を 24 枠にした場合を分ける。再生中の最大負荷、操作時の音切れ、確保セル数、保存サイズを残す。音色や操作を犠牲にして行数だけを減らさない。

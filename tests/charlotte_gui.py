@@ -374,6 +374,8 @@ click(816,131,'!ui_arm && pf_stack_links(lane,lane[gen_sel])[8]==5 && pf_stack_m
 click(450,25,'!rates[0] && !env_params[2]',menu=1)
 click(240,72,'lane[0]==6 && !groups[6]',menu=7)
 click(144,72,'lane[1]==7 && groups[7]==1',menu=5)
+click(387,326,'pf_group_params(groups,1)[6]==2 && !pf_group_params(groups,0)[6]',menu=3)
+click(387,326,'pf_group_params(groups,1)[6]==2',menu=0)
 click(313,503,'pf_group_params(groups,1)[3]>350 && slider20==350',dy=-30)
 click(397,503,'pf_group_params(groups,1)[4]<0',dy=20)
 click(279,327,'pf_group_params(groups,1)[5]>0',dy=-20)
@@ -382,8 +384,9 @@ click(240,72,'lane[1]==4 && lane[2]==7 && !groups[4] && gen_sel==1',menu=3)
 click(40,137,'lane[2]==4 && groups[4]==1 && gen_sel==2',menu=2)
 click(40,170,'lane[1]==4 && !groups[4] && gen_sel==1',menu=1)
 click(100,170,'gen_sel==2')
-click(40,170,'!groups[7] && pf_group_params(groups,1)[3]==350',menu=1)
+click(40,170,'!groups[7] && pf_group_params(groups,1)[3]==350 && !pf_group_params(groups,1)[6]',menu=1)
 click(40,170,'groups[7]==1 && pf_groups_valid(groups,lane)',menu=2)
+click(387,326,'pf_group_params(groups,1)[6]==1 && !pf_group_params(groups,0)[6]',menu=2)
 click(55,503,'pf_group_params(groups,1)[0]>10',dy=-55)
 click(1100,616,'ui_page==3 && ui_selected==16')
 click(90,682,'rates[0]==-1')
@@ -399,7 +402,7 @@ click(350,645,'patch[586]==1')
 click(330,780,'patch[586]==3 && !charlotte_bipolar(9)')
 click(100,645,'patch[322]==2',menu=3)
 click(720,642,'ui_arm')
-click(399,382,'!ui_page && slider28==6 && slider29==9 && slider30==-25')
+click(399,392,'!ui_page && slider28==6 && slider29==9 && slider30==-25')
 click(1240,616,'ui_page==4')
 
 # Changing wave must retain the drawing, route and phase offset.
@@ -759,6 +762,47 @@ qa_frame==8 ? (
   qa_plan[2]==pf_lowpass(1900) && qa_plan[13]==0.5 ? qa_pass+=1 : strcat(#qa_fail," tone mix");
   pf_stack_edit(qa_lane,0,0);
   !qa_links[2] && qa_links[14]==5 ? qa_pass+=1 : strcat(#qa_fail," cleanup");
+  // Two opposite-panned triangles, one per bus, on all eight voices.
+  memset(qa_lane,0,5000); qa_groups=1205100; qa_runs=1205300; qa_env=1205500;
+  qa_voice=1205900; memset(qa_env,0,420); pf_groups_init(qa_groups);
+  pf_stack_insert(qa_lane,6,1); pf_stack_insert(qa_lane,7,1); qa_groups[7]=1;
+  qa_a=pf_stack_row(qa_lane,6); qa_b=pf_stack_row(qa_lane,7);
+  qa_a[1]=qa_b[1]=2; qa_a[4]=-100; qa_b[4]=100;
+  qa_bout=pf_group_params(qa_groups,1); qa_bout[6]=3;
+  !pf_groups_valid(qa_groups,qa_lane) ? qa_pass+=1 : strcat(#qa_fail," bad route");
+  qa_bout[6]=1; qa_voice[0]=1; qa_voice[3]=7;
+  pf_stack_compile(qa_lane,qa_plan,qa_states,qa_ext,1210000);
+  qa_count=pf_groups_compile(qa_groups,qa_plan,2,qa_runs,qa_env);
+  qa_i=qa_err=0;
+  loop(8,
+    qa_env[3*qa_i]=1;
+    qa_gen.pf_groups_render(qa_runs,qa_count,qa_env,qa_i,qa_voice,1,0.01,qa_ctrl,table_base,smooth,0);
+    qa_err+=abs(qa_gen.left+sqrt(0.5))+abs(qa_gen.right)+abs(qa_gen.direct_l)+(qa_gen.direct_r>=0);
+    qa_i+=1;
+  );
+  qa_err<0.000001 ? qa_pass+=1 : strcat(#qa_fail," split");
+  qa_bout[6]=2;
+  pf_groups_compile(qa_groups,qa_plan,2,qa_runs,qa_env);
+  qa_gen.pf_groups_render(qa_runs,qa_count,qa_env,0,qa_voice,1,0.01,qa_ctrl,table_base,smooth,0);
+  qa_gen.left && !qa_gen.right && !qa_gen.direct_l && !qa_gen.direct_r ? qa_pass+=1 : strcat(#qa_fail," mod only");
+  // The silent group still feeds the other group's ring input before pan.
+  qa_links=1204100; qa_order=1204200;
+  qa_link=pf_osc_link(qa_links,6); qa_link[0]=7; qa_link[1]=2; qa_link[2]=100;
+  qa_count=pf_osc_compile(qa_links,qa_plan,2,qa_order);
+  qa_voice[3]=8;
+  pf_osc_render(qa_order,qa_count,0,8,0.01,qa_ctrl);
+  qa_gen.pf_groups_render(qa_runs,2,qa_env,0,qa_voice,1,0.01,qa_ctrl,table_base,smooth,qa_count);
+  abs(qa_gen.left-0.25*sqrt(2))<0.000001 && !qa_gen.right && !qa_gen.direct_r ?
+    qa_pass+=1 : strcat(#qa_fail," silent tap");
+  // Delay a direct impulse through a wrap, reset and reject stale samples.
+  qa_buf=1206000; memset(qa_buf,0,802); qa_i=qa_err=0;
+  loop(430,
+    qa_bus.pf_align(qa_buf+2,400,qa_buf,qa_buf+1,32,qa_i==390,-(qa_i==390));
+    qa_err+=abs(qa_bus.left-(qa_i==422))+abs(qa_bus.right+qa_bus.left);
+    qa_i+=1;
+  );
+  qa_bus.pf_align(qa_buf+2,400,qa_buf,qa_buf+1,0,1,-1);
+  !qa_err && qa_bus.left==1 && qa_bus.right==-1 && !qa_buf[1] ? qa_pass+=1 : strcat(#qa_fail," direct delay");
   // A stolen voice must start the new attack at zero.
   qa_v=1204200; qa_v[0]=2; qa_v[1]=0.85; qa_v[2]=5;
   pf_voice_env(qa_v,1,6,0.01,0.1,0.6,0.99)==0.01 && qa_v[2]==6 ?

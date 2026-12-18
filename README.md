@@ -428,7 +428,7 @@ Init では全マスが空になる。音色を選び直すとマクロは 0 に
 2. 追加行と FX は各パラメータの **+ Mod** で同じ変調元を選ぶ。右隣の深さを上下にドラッグする。
 3. Osc A・B、最初の Flour と Sift、Output には左下の **MOD MATRIX** で **G: Ratio B** などを選び、行ごとに変調先と Depth を指定する。
 
-**開発版の互換性**　Charlotte は保存形式 v14 専用。v13 以前の曲や FX プリセットは当時の版で開き、上書きしないこと。旧 RACK の発振器や接続の自動変換は行わない。
+**開発版の互換性**　Charlotte は保存形式 v15 専用。v14 以前の曲や FX プリセットは当時の版で開き、上書きしないこと。旧 RACK の発振器や接続の自動変換は行わない。
 
 GLOBAL と 8 個のマクロは音源と FX で共有する。RACK の変調器は音源側で使う。**FX + Mods presets** は FX と GLOBAL をまとめて交換し、音源から旧 GLOBAL への割り当ても解除する。音源のマクロ割り当ては残る。
 
@@ -459,12 +459,14 @@ Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は S
 
 ### グループで音を重ねる
 
-[CharlotteDuo.RPP](Examples/CharlotteDuo.RPP) では A の Slice を Sift に通し、短い陶器音にした。B の Cinnamon は 155 ms で立ち上がり、鍵を離しても余韻が続く。Biscuit がリズムを刻む。B を選び **AMP / GROUP B** の Release を短くすると違いが分かる。Macro 1 で B の波形を動かせる。
+[CharlotteDuo.RPP](Examples/CharlotteDuo.RPP) では A の Slice を Sift に通し、短い陶器音にした。B の Cinnamon は 155 ms で立ち上がり、鍵を離しても余韻が続く。Biscuit がリズムを刻む。A は **Direct**、B は **To FX** で Mousse に送っている。A の Slice を選び、Pan の右の **Direct** を **To FX** に替えると陶器音にも残響が付く。B を選び **AMP / GROUP B** の Release を短くすると違いが分かる。Macro 1 で B の波形を動かせる。
 
 - **+ Add** は選択中のグループ末尾へ追加。**+ Group** は音源を選んで別のグループを作る。全体で最大 16 行。各グループの Envelope Out は行数に含めない。
 - 各行の左端の文字から移動先を選ぶ。移動先の末尾に入る。Up / Down で同じグループ内の順序を変える。最後の行を取り除くとグループが消える。6 行目以降はページを切り替える。
 - フィルターは同じグループ内で上にある行だけを加工する。中央の **AMP** で選択グループの ADSR と Gain を編集する。Pan は上の数値を上下にドラッグ。隣の **+ ADSR** で打鍵ごとの変調器を追加できる。
-- 変調元 **Amp A** はグループ A 用の ADSR を参照する。A に音源がなくても変調用に動作する。全グループを合算して共通の Output と FX へ送る。
+- 変調元 **Amp A** はグループ A 用の ADSR を参照する。A に音源がなくても変調用に動作する。全グループに共通の Output が掛かる。
+- **To FX** はグループの音をまとめて FX に送る初期設定。**Direct** は FX と FX Mix を通らず、FX の遅延に合わせて最後に合流する。どちらも各グループの Gain と Pan が効く。
+- **Mod only** はグループの音を出力から外す。別のグループの Oscillator で Audio in に指定した発振器は引き続き変調に使える。すでに FX に入った残響は自然に減衰する。
 
 ### 変調を割り当てる
 

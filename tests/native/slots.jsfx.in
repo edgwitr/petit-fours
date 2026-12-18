@@ -12,6 +12,7 @@ import mod.jsfx-inc
 import links.jsfx-inc
 import filter-map.jsfx-inc
 import delay.jsfx-inc
+import alignment.jsfx-inc
 import time.jsfx-inc
 import reverb.jsfx-inc
 import saturation.jsfx-inc

@@ -139,14 +139,14 @@ function pf_box_plan(p,st) local(i,j,q,n,peak,first,total,links,lane,external) (
   st[500]=total; st[10]=external;
   total;
 );
-function pf_align(st,i,x,y) instance(left,right) local(buf,pos,n,r) (
-  buf=st+512+800*i; pos=st[501+i]; n=st[496+i];
-  buf[pos]=x; buf[400+pos]=y;
-  r=pos-n; r<0 ? r+=400;
-  left=st[506+i]>=n ? buf[r] : 0;
-  right=st[506+i]>=n ? buf[400+r] : 0;
-  st[506+i]=min(400,st[506+i]+1);
-  st[501+i]=pf_advance(pos,400);
+function pf_box_align(st,i,x,y) (
+  this.pf_align(st+512+800*i,400,st+501+i,st+506+i,st[496+i],x,y);
+);
+// Call on the rack instance after processing, with the unprocessed input.
+function pf_box_mix(st,x,y,wet) instance(left,right) (
+  this.dry.pf_box_align(st,4,x,y);
+  left=pf_fade(this.dry.left,left,wet);
+  right=pf_fade(this.dry.right,right,wet);
 );
 function pf_box_audio(p,st,src,size,k,l,r)
 instance(left,right)
@@ -195,7 +195,7 @@ local(extra,i,id,lane,j,q,b,t,a,d,w,f,x,y,z,pos,buf,u,v,al,ar,links,idx,weight,t
       j+=1;
     );
     st[500] ? (
-      align.pf_align(st,idx,x,y); x=align.left; y=align.right;
+      align.pf_box_align(st,idx,x,y); x=align.left; y=align.right;
     ) : st[506+idx]=0;
     joined=links & (1<<idx);
     st[6+idx]+=k*(pf_box_weights(p)[idx]-st[6+idx]);

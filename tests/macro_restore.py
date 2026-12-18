@@ -12,9 +12,9 @@ from charlotte import read_states,glaze
 def verify(synth,rack):
     original,=read_states(glaze.read_text())
     # Only the two signed depths may change, including after deletion/Undo.
-    assert abs(synth[2414]+0.32)<1e-5 and abs(synth[2868]-0.45)<1e-5
-    original[2414]=synth[2414]
-    original[2868]=synth[2868]
+    assert abs(synth[2430]+0.32)<1e-5 and abs(synth[2884]-0.45)<1e-5
+    original[2430]=synth[2430]
+    original[2884]=synth[2884]
     assert synth==original
     assert len(rack)==1856 and rack[652:656]==[4,9,1,0]
     assert rack[11]==10 and abs(rack[12]-0.37)<1e-5

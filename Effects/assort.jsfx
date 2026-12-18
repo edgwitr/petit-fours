@@ -28,6 +28,7 @@ import mod.jsfx-inc
 import links.jsfx-inc
 import filter-map.jsfx-inc
 import delay.jsfx-inc
+import alignment.jsfx-inc
 import time.jsfx-inc
 import reverb.jsfx-inc
 import saturation.jsfx-inc
@@ -85,9 +86,9 @@ mi=1; loop(8,src[mi]=slider(3+mi)*0.01; mi+=1;);
 @sample
 ing+=smooth*(in_to-ing); outg+=smooth*(out_to-outg); wet+=smooth*(wet_to-wet);
 box.pf_box_tick(patch,state,src,size,smooth,spl0*ing,spl1*ing);
-pdc_delay ? (dry.pf_align(state,4,spl0,spl1); spl0=dry.left; spl1=dry.right;) : state[510]=0;
-spl0=outg*pf_fade(spl0,box.left,wet);
-spl1=outg*pf_fade(spl1,box.right,wet);
+box.pf_box_mix(state,spl0,spl1,wet);
+spl0=outg*box.left;
+spl1=outg*box.right;
 
 @gfx 860 740
 slider_show(slider12,pf_ir_needed);

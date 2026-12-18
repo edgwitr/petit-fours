@@ -1,0 +1,14 @@
+// Integer sample compensation. The caller owns a stereo ring of 2*size
+// cells and clears age on reset. A zero delay needs no history.
+@init
+function pf_align(buf,size,cursor,age,n,x,y) instance(left,right) local(pos,r) (
+  n ? (
+    pos=cursor[0];
+    buf[pos]=x; buf[size+pos]=y;
+    r=pos-n; r<0 ? r+=size;
+    left=age[0]>=n ? buf[r] : 0;
+    right=age[0]>=n ? buf[size+r] : 0;
+    age[0]=min(size,age[0]+1);
+    cursor[0]=pf_advance(pos,size);
+  ) : (age[0]=0; left=x; right=y;);
+);
