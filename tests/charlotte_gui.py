@@ -3,7 +3,6 @@ boundary only, then monitor real mouse input and display what JSFX receives.
 Menu results are simulated throughout. No system mouse events. Run with --clean after closing the test project.
 """
 from pathlib import Path
-import re
 import native_source
 import sys
 import tempfile
@@ -491,8 +490,9 @@ src = src.replace('import assort-panel.jsfx-inc','').replace('@init',(fx/'assort
 src=src.replace('import pattern-panel.jsfx-inc','').replace('@init',(fx/'pattern-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import wavetable-panel.jsfx-inc','').replace('@init',(fx/'wavetable-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import link-panel.jsfx-inc','').replace('@init',(fx/'link-panel.jsfx-inc').read_text()+'\n',1)
+src = src.replace('import impulse-panel.jsfx-inc','').replace('@init',(fx/'impulse-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
-src = re.sub(r'gfx_showmenu\([^)]*\)', 'qa_menu', src)
+src=src.replace('gfx_showmenu(items)','qa_menu')
 src = src.replace('mouse_x','qa_x').replace('mouse_y','qa_y').replace('mouse_cap','qa_cap')
 start = ['qa_frame+=1; qa_x=mouse_x; qa_y=mouse_y; qa_cap=mouse_cap; qa_menu=0;',
          'mouse_cap&3 ? (qa_seen+=1; qa_lastx=mouse_x; qa_lasty=mouse_y;);',

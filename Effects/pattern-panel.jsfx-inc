@@ -4,10 +4,8 @@ function ui_pattern_length(q,x,y,w) local(pick) (
   q[0]==2 ? (
     sprintf(#mod_len,"%d steps",pf_pattern_length(q));
     ui_button(x,y,w,24,#mod_len,0) ? (
-      gfx_x=x*ui_s; gfx_y=(y+24)*ui_s;
-      pick=gfx_showmenu("1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16");
+      pick=ui_popup(x,y+24,"1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16");
       pick && pick!=q[3] ? (q[3]=pick; ui_changed(););
-      ui_click=0;
     );
   ) : (ui_dim(); ui_text(x+w/2,y+12,"64 points",3,1););
 );

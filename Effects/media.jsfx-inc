@@ -85,3 +85,10 @@ function pf_media_basename(dest,path) (strcpy_substr(dest,path,pf_media_filename
 function pf_media_absolute(path) (
   str_getchar(path,0)==47 || str_getchar(path,0)==92 || str_getchar(path,1)==58;
 );
+function pf_media_label(path,linked) (
+  linked ? (pf_media_absolute(path) ? "Linked" : "Relative") : "Embedded";
+);
+// Return -1 on a failed relative link so the caller keeps its current mode.
+function pf_media_toggle(path,tape,ch,work,linked,relative) (
+  relative ? (pf_media_relative(path,tape,ch,work) ? 1 : -1) : !linked;
+);

@@ -1,6 +1,5 @@
 """Exercise the real panel and audio methods in an isolated REAPER tab."""
 from pathlib import Path
-import re
 import native_source
 import sys
 import tempfile
@@ -20,7 +19,7 @@ for part in ('cinnamon-panel','sample-bank-panel','patisserie-file','patisserie-
 if wide:
     assert src.count('pastry_slots=12;')==1
     src=src.replace('pastry_slots=12;', 'pastry_slots=64;')
-src=re.sub(r'gfx_showmenu\([^)]*\)','qa_pick',src)
+src=src.replace('gfx_showmenu(items)','qa_pick')
 for key in ('x','y','cap'):
     src=src.replace('mouse_'+key,'qa_'+key)
 # Keep all test voice state on the drawing thread. No host MIDI or output.

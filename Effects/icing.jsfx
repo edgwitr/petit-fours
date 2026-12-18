@@ -63,8 +63,7 @@ slider8 ? ui_knob_sized(7,67,111,"Rate","%.2f Hz",0.01,32,0.01,1,1,1)
         : ui_knob_sized(1,67,111,"Cycle","%.2f beats",0.25,16,0.25,2,0,1);
 ui_knob_sized(5,158,111,"Phase","%.0f deg",0,359,1,0,0,1);
 ui_button(213,76,130,24,pf_curve_label(slider6),0) ? (
-  gfx_x=213*ui_s; gfx_y=100*ui_s;
-  ui_shape=gfx_showmenu(pf_curve_menu());
+  ui_shape=ui_popup(213,100,pf_curve_menu());
   ui_shape ? ui_write(6,ui_shape-1,1);
 );
 slider6==5 ? ui_pattern_clear(1,364,76,116) : (

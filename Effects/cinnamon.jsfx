@@ -50,7 +50,7 @@ saved_wave=pf_midi_end();
 reading=file_avail(0)>=0;
 reading ? saved_wave[pf_wave_size()]=0;
 file_var(0,saved_wave[pf_wave_size()]);
-pf_wave_file(saved_wave);
+pf_wave_file(saved_wave,0);
 reading ? (
   !saved_wave[0] || saved_wave[pf_wave_size()]!=1 ? saved_wave[pf_wave_size()]=0;
   pf_wave_reset();

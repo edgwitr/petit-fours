@@ -13,12 +13,12 @@ subprocess.run(["python3", "tests/recipes.py"], cwd=root, check=True)
 subprocess.run(["python3", "tests/products.py"], cwd=root, check=True)
 files = set(subprocess.check_output(
     ['git', 'ls-files', '-z'], cwd=root, text=True).split('\0'))
-drop_readers = set()
+input_panels = set()
 for name in files:
     if name.startswith('Effects/') and name.endswith(('.jsfx','.jsfx-inc')):
         source = (root/name).read_text()
-        if "gfx_getdropfile(" in source:
-            drop_readers.add(name)
+        if re.search(r"\bgfx_(?:getdropfile|showmenu)\s*\(", source):
+            input_panels.add(name)
         for lib in re.findall(r'include\("([^"]+)"\)', source):
             assert 'Effects/'+lib in files, (name,lib)
     assert not name.lower().endswith(('.ini', '.reaperthemezip', '-check.jsfx', '-check.jsfx-inc', '.rpp-bak', '.reapeaks')), name
@@ -28,7 +28,7 @@ for name in files:
                 assert normpath(Path(name).parent / unquote(target)) in files, (name, target)
     assert not name.startswith('Actions/live/'), name
 
-assert drop_readers == {'Effects/panel.jsfx-inc'}, drop_readers
+assert input_panels == {'Effects/panel.jsfx-inc'}, input_panels
 fx = root / 'Effects'
 modules = {Path(name).name for name in files if name.endswith('.jsfx')}
 # Check the public module table against the shipped files and stable rack IDs.
@@ -101,7 +101,7 @@ for filename in sorted(modules):
         body += '\n'+(fx/lib).read_text()
     names = [n for n in re.findall(r'ui_entry\("([^"]+)"',body) if n!='Init']
     if label in ('Patisserie','Tiramisu'):
-        names = re.search(r'gfx_showmenu\("Init\|([^"]+)"',body)[1].split('|')
+        names = re.search(r'ui_popup\(\d+,\d+,"Init\|([^"]+)"',body)[1].split('|')
     if not names:
         continue
     total += len(names)

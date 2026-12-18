@@ -12,7 +12,7 @@ if '--clean' in sys.argv:
     sys.exit()
 s=(fx/'biscuit.jsfx').read_text().replace('desc:Petit Fours - Biscuit','desc:Biscuit QA')
 s=s.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
-s=s.replace('gfx_showmenu("Four Floor|Pocket|Fill|Clear")','qa_menu')
+s=s.replace('gfx_showmenu(items)','qa_menu')
 for key in ('x','y','cap'):
     s=s.replace('mouse_'+key,'qa_'+key)
 before=['qa_frame+=1; qa_s=min(gfx_w/782,gfx_h/464); qa_menu=qa_cap=0;']

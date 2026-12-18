@@ -17,8 +17,9 @@ src = (fx/'assort.jsfx').read_text().replace('desc:Petit Fours - Assort','desc:A
 src = src.replace('import assort-panel.jsfx-inc','').replace('@init',(fx/'assort-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import pattern-panel.jsfx-inc','').replace('@init',(fx/'pattern-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import link-panel.jsfx-inc','').replace('@init',(fx/'link-panel.jsfx-inc').read_text()+'\n',1)
+src = src.replace('import impulse-panel.jsfx-inc','').replace('@init',(fx/'impulse-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
-src = src.replace('gfx_showmenu(menu)','qa_menu').replace('gfx_showmenu("1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16")','qa_menu')
+src=src.replace('gfx_showmenu(items)','qa_menu')
 for key in ('x','y','cap'):
     src = src.replace('mouse_'+key,'qa_'+key)
 start = ['qa_frame+=1; qa_s=min(gfx_w/860,gfx_h/740); qa_menu=qa_cap=0;']

@@ -14,7 +14,7 @@ src=(fx/'nougat.jsfx').read_text().replace('desc:Petit Fours - Nougat','desc:Nou
 src=src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
 for key in ('x','y','cap'):
     src=src.replace('mouse_'+key,'qa_'+key)
-src=src.replace('gfx_showmenu(#ui_menu)','2').replace('@gfx 530 280','''@gfx 530 280
+src=src.replace('gfx_showmenu(items)','2').replace('@gfx 530 280','''@gfx 530 280
 qa_frame+=1; qa_s=min(gfx_w/530,gfx_h/280);
 qa_x=165*qa_s; qa_y=186*qa_s; qa_cap=0;
 qa_frame==4 || qa_frame==5 ? qa_cap=1;

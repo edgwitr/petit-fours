@@ -28,6 +28,10 @@ function ui_read_drop() (
 function ui_drop_at(x,y,w,h) (
   ui_dropped && ui_hit(x,y,w,h) ? (ui_dropped=0; 1;) : 0;
 );
+function ui_popup(x,y,items) (
+  gfx_x=x*ui_s; gfx_y=y*ui_s; ui_click=0;
+  gfx_showmenu(items);
+);
 function ui_button(x,y,w,h,label,on) local(hot) (
   hot=ui_hit(x,y,w,h);
   hot || on ? ui_color() : ui_pair(0.96,0.91,0.85,0.24,0.19,0.21);
@@ -240,32 +244,33 @@ function ui_knob_range(x,y,size,low,high,now) local(r,j,a) (
     ui_ink(); gfx_circle((x+r*cos(a))*ui_s,(y+r*sin(a))*ui_s,(size ? 2 : 3)*ui_s,1,1);
   );
 );
-function ui_knob_sized(id,x,y,label,fmt,lo,hi,tick,def,lg,size)
-local(v,n,hot,delta,angle,k,a,px,py,q,r) (
-  r=ui_knob_radius(size);
-  hot=ui_knob_hit(x,y,size);
-  hot && ui_reset ? ui_dial_write(id,def,1);
-  v=ui_dial_value(id);
-  n=lg ? log(v/lo)/log(hi/lo) : (v-lo)/(hi-lo);
+// Shared automation gesture. Knobs and strips have different travel.
+function ui_dial_drag(id,hot,lo,hi,tick,def,lg,travel) local(v,delta,q) (
+  hot && (ui_reset || (ui_click && ui_double(id,-1))) ? ui_dial_write(id,def,1) :
   hot && ui_click ? (
-    ui_double(id,-1) ? (
-      ui_dial_write(id,def,1);
-      v=def;
-      n=lg ? log(def/lo)/log(hi/lo) : (def-lo)/(hi-lo);
-    ) : (ui_active=id; ui_start_value=v; ui_drag=n; ui_last=mouse_y;);
+    ui_active=id; ui_start_value=v=ui_dial_value(id); ui_last=mouse_y;
+    ui_drag=lg ? log(v/lo)/log(hi/lo) : (v-lo)/(hi-lo);
   );
+  v=ui_dial_value(id);
   ui_active==id ? (
-    delta=(ui_last-mouse_y)/(ui_s*((mouse_cap&8) ? 1500 : 150));
+    delta=(ui_last-mouse_y)/(ui_s*travel*((mouse_cap&8) ? 10 : 1));
     ui_last=mouse_y;
-    delta!=0 ? (
+    delta ? (
       ui_candidate=0;
       ui_drag=min(1,max(0,ui_drag+delta));
       q=lg ? lo*(hi/lo)^ui_drag : lo+(hi-lo)*ui_drag;
-      v=min(hi,max(lo,lo+tick*floor((q-lo)/tick+0.5)));
-      v!=ui_dial_value(id) ? ui_dial_write(id,v,0);
-      n=lg ? log(v/lo)/log(hi/lo) : (v-lo)/(hi-lo);
+      q=min(hi,max(lo,lo+tick*floor((q-lo)/tick+0.5)));
+      q!=v ? (ui_dial_write(id,q,0); v=q;);
     );
   );
+  lg ? log(v/lo)/log(hi/lo) : (v-lo)/(hi-lo);
+);
+function ui_knob_sized(id,x,y,label,fmt,lo,hi,tick,def,lg,size)
+local(v,n,hot,angle,k,a,px,py,r) (
+  r=ui_knob_radius(size);
+  hot=ui_knob_hit(x,y,size);
+  n=ui_dial_drag(id,hot,lo,hi,tick,def,lg,150);
+  v=ui_dial_value(id);
   hot || ui_active==id ? ui_color() : ui_ink();
   ui_text(x,y-r-14,label,1,1);
   // Clockwise arc from seven o'clock to five o'clock.
@@ -306,9 +311,7 @@ function ui_factory(width) local(x,hot) (
   !hot ? ui_ink();
   ui_text(x+64,32,#ui_patch_name,1,1);
   hot && ui_click ? (
-    gfx_x=x*ui_s; gfx_y=46*ui_s;
     // Apply the selected entry during the next drawing pass.
-    ui_pick=gfx_showmenu(#ui_menu);
-    ui_click=0;
+    ui_pick=ui_popup(x,46,#ui_menu);
   );
 );

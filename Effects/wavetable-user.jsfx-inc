@@ -2,9 +2,9 @@
 // frame count travel with the project. The oscillator uses the usual 5 bands.
 @init
 function pf_wave_size() (1+25*64;);
-function pf_wave_file(w) local(n,i,ok,writing) (
+function pf_wave_file(w,tail) local(n,i,ok,writing) (
   writing=file_avail(0)<0; n=w[0];
-  writing ? (n ? file_mem(0,w,1+64*n);) : (
+  writing ? (n || tail ? file_mem(0,w,1+64*n);) : (
     w[0]=0;
     file_avail(0)>0 ? (
       file_var(0,n);

@@ -121,7 +121,7 @@ local(p,v,ratio,n,sum,span,start,phase,second,r) (
     spl0=spl1=max(-0.9,min(0.9,sum*level));
   );
 );
-function ui_capture() local(n,j,x,y,prev,ready,w) (
+function ui_capture() local(n,j,x,y,prev,ready,w,mode) (
   w=cap_slice ? 448 : 348; ui_panel(14,178,w+144,100);
   ready=!pending && !request && !restore_link;
   ui_read_drop() && ready && !recording ? rejected=!pf_tape_stage(#drop_path);
@@ -142,11 +142,9 @@ function ui_capture() local(n,j,x,y,prev,ready,w) (
   sprintf(#duration,"%.2f s%s",n/max(1,tape[1]),shortened ? "  (trim)" : "");
   ui_dim(); ui_text(78,244,#duration,3,1);
   !recording && strlen(#tape_path) ? (
-    ui_button(14,285,96,24,linked ? (pf_media_absolute(#tape_path) ? "Linked" : "Relative") : "Embedded",linked) && ready && !pending && n>1 ? (
-      mouse_cap&8 ? (
-        rejected=pf_media_relative(#tape_path,tape,1,staging) ? 0 : 2;
-        !rejected ? (linked=1; ui_changed(););
-      ) : (linked=!linked; ui_changed(););
+    ui_button(14,285,96,24,pf_media_label(#tape_path,linked),linked) && ready && !pending && n>1 ? (
+      mode=pf_media_toggle(#tape_path,tape,1,staging,linked,mouse_cap&8);
+      mode<0 ? rejected=2 : (linked=mode; rejected=0; ui_changed(););
     );
     ui_button(116,285,70,24,"Reload",0) && ready && !pending ?
       rejected=!pf_tape_stage(#tape_path);

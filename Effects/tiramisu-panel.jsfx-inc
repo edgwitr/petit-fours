@@ -43,7 +43,7 @@ function tir_source_row(id,y) local(n,z,missing,j) (
       tir_select(j);
     );
     !tir_builtin(id) ? (
-      ui_dim(); ui_text(622,y+37,!n ? "Not saved" : missing ? "Missing" : tir_mode(id)[0] ? (pf_media_absolute(900+id) ? "Linked" : "Relative") : "Embedded",3,0);
+      ui_dim(); ui_text(622,y+37,!n ? "Not saved" : missing ? "Missing" : pf_media_label(900+id,tir_mode(id)[0]),3,0);
     );
   );
 );
@@ -220,21 +220,18 @@ function tir_zone_panel() local(z,m,i,y,x) (
   x[0] ? (
     sprintf(#tr,"%d ms",x[1]);
     ui_button(884,438,80,30,#tr,0) ? (
-      gfx_x=884*ui_s; gfx_y=468*ui_s;
-      i=gfx_showmenu("Loop crossfade: 0 ms|2 ms|5 ms|10 ms|20 ms|40 ms|80 ms|200 ms");
+      i=ui_popup(884,468,"Loop crossfade: 0 ms|2 ms|5 ms|10 ms|20 ms|40 ms|80 ms|200 ms");
       i ? (x[1]=i==1?0:i==2?2:i==3?5:i==4?10:i==5?20:i==6?40:i==7?80:200; ui_changed(););
     );
   ) : (ui_dim(); ui_text(924,453,"Fade",3,1););
   sprintf(#tr,"RR   %s",x[2]?sprintf(#group,"%d",x[2]):"Off");
   ui_button(968,438,82,30,#tr,x[2]) ? (
-    gfx_x=968*ui_s; gfx_y=468*ui_s;
-    i=gfx_showmenu("Off (layer)|Group 1|Group 2|Group 3|Group 4|Group 5|Group 6|Group 7|Group 8");
+    i=ui_popup(968,468,"Off (layer)|Group 1|Group 2|Group 3|Group 4|Group 5|Group 6|Group 7|Group 8");
     i && i-1!=x[2] ? (x[2]=i-1; ui_changed(););
   );
   x=tir_touch(model,selected);
   ui_button(810,472,116,26,x[0]==1?"One shot":x[0]==2?"Release":"Gate",x[0]) ? (
-    gfx_x=810*ui_s; gfx_y=498*ui_s;
-    i=gfx_showmenu("Gate|One shot|Release");
+    i=ui_popup(810,498,"Gate|One shot|Release");
     i && x[0]!=i-1 ? (x[0]=i-1; x[0] ? tir_play(model,selected)[0]=0; ui_changed(););
   );
   ui_button(934,472,116,26,show_links?"Show fades":"Show macros",0) ? show_links=!show_links;
@@ -249,8 +246,7 @@ function tir_zone_panel() local(z,m,i,y,x) (
     x=tir_meta(model,selected)+1+2*i; y=500+33*i;
     sprintf(#tr,"%s    %s",i==0?"Gain":i==1?"Pan":"Tune",x[0]?sprintf(#src,"M%d",x[0]):"+");
     ui_button(810,y,116,30,#tr,x[0]) ? (
-      gfx_x=810*ui_s; gfx_y=(y+30)*ui_s;
-      ui_link_assign(x,gfx_showmenu("Off|M1|M2|M3|M4|M5|M6|M7|M8")-1,i==0?-12:50,0);
+      ui_link_assign(x,ui_popup(810,y+30,"Off|M1|M2|M3|M4|M5|M6|M7|M8")-1,i==0?-12:50,0);
     );
     x[0] ? tir_field(x+1,934,y,i==0?"dB":i==1?"Pan":"Cents",i==0?-48:-100,i==0?48:100,0,0);
     i+=1;
@@ -268,8 +264,7 @@ function tir_panel() local(choice,dropped) (
     ui_click ? notice=0;
     dropped || ((ui_click || ui_reset) && (ui_x>=568 || ui_y>=466)) ? follow=0;
     ui_button(218,12,144,28,"Factory   /   Map",0) ? (
-      gfx_x=218*ui_s; gfx_y=42*ui_s;
-      choice=gfx_showmenu("Init|After Dinner|Duet|Carousel|Affogato");
+      choice=ui_popup(218,42,"Init|After Dinner|Duet|Carousel|Affogato");
       choice ? (tir_factory(model,choice); tir_select(1); ui_changed(););
     );
     tir_map_panel(); tir_list(); tir_zone_panel();

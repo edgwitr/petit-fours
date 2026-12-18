@@ -173,8 +173,7 @@ ui_hot=ui_hit(646,97,108,36);
 ui_hot ? ui_color() : ui_pair(0.95,0.89,0.82,0.28,0.22,0.23);
 ui_box(646,97,108,36); ui_ink(); ui_text(700,115,"Load ...",3,1);
 ui_hot && ui_click ? (
-  gfx_x=646*ui_s; gfx_y=133*ui_s; ui_click=0;
-  pick_pattern=gfx_showmenu("Four Floor|Pocket|Fill|Clear");
+  pick_pattern=ui_popup(646,133,"Four Floor|Pocket|Fill|Clear");
   pick_pattern ? (biscuit_pattern(256,pick_pattern); ui_patch_value(15,1); ui_changed(););
 );
 ui_panel(14,192,754,157);

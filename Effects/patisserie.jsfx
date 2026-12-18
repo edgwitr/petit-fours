@@ -99,7 +99,7 @@ midi_gate=pastry_midi(); midi_pitch=pastry_endpoint(midi_gate,2); midi_velocity=
 file_avail(0)>=0 ? (rebuild=1; selected=-1; targets_macro=targets_page=macro_arm=focus_id=focus_cell=adding=mix_page=page=paint=manual_run=running=0; solo ? solo[0]=0;);
 pastry_file(pf_midi_end());
 
-!archived_cells ? pf_host_media_file() : file_avail(0)>=0 ? (pf_clip_clear(); pf_host_wave()[0]=0; pf_wave_reset(););
+!archived_cells ? pf_host_media_file(0) : file_avail(0)>=0 ? (pf_clip_clear(); pf_host_wave()[0]=0; pf_wave_reset(););
 
 @block
 pf_clip_commit(); pf_wave_commit();
@@ -134,10 +134,8 @@ wave_dialog ? ui_wave_dialog() : (
 ui_panel(16,58,222,430); ui_panel(250,58,418,430); ui_panel(680,58,278,430);
 ui_choice(3,0,0,620,11,80,"MIDI"); ui_choice(3,1,0,700,11,80,"Auto");
 ui_button(454,11,142,30,"FACTORY",0) ? (
-  gfx_x=454*ui_s; gfx_y=41*ui_s;
-  bank_pick=gfx_showmenu("Init|Praline Keys|Marble Swirl|Cup Keys");
+  bank_pick=ui_popup(454,41,"Init|Praline Keys|Marble Swirl|Cup Keys");
   bank_pick ? pastry_factory(bank_pick);
-  ui_click=0;
 );
 load_error ? (
   ui_caption(274,90,"PATCH UNAVAILABLE");

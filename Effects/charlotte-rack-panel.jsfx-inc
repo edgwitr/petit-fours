@@ -14,8 +14,7 @@ function charlotte_input(q,i,field,x,y) local(k,hot,j,pick,n) (
       rates[j] ? (charlotte_module_name(j); strcat(#mod_menu,"|"); strcat(#mod_menu,#mod_name););
       j+=1;
     );
-    gfx_x=(x-60)*ui_s; gfx_y=y*ui_s;
-    pick=gfx_showmenu(#mod_menu);
+    pick=ui_popup(x-60,y,#mod_menu);
     pick ? (
       pick<=14 ? q[field]=pick==1 ? 0 : pick+2 : (
         n=14; j=0;
@@ -26,7 +25,6 @@ function charlotte_input(q,i,field,x,y) local(k,hot,j,pick,n) (
       );
       ui_changed();
     );
-    ui_click=0;
   );
   k=q[field];
   k<0 ? strcpy(#charlotte_label,"Disconnected") :
@@ -42,10 +40,8 @@ function charlotte_math_card(q,i,x) local(hot,pick,op) (
   charlotte_input(q,i,2,x,682);
   hot=ui_hit(x-60,645,120,24);
   hot && ui_click ? (
-    gfx_x=(x-58)*ui_s; gfx_y=657*ui_s;
-    pick=gfx_showmenu("Multiply|Add|Subtract|Minimum|Maximum|Average");
+    pick=ui_popup(x-58,657,"Multiply|Add|Subtract|Minimum|Maximum|Average");
     pick ? (q[3]=pick-1; ui_changed(););
-    ui_click=0;
   );
   op=q[3];
   strcpy(#mod_op,op==0 ? "Multiply" : op==1 ? "Add" : op==2 ? "Subtract" :
@@ -58,9 +54,8 @@ function charlotte_extra(i,x) local(q,pick,j,hot) (
   hot ? ui_color() : ui_ink();
   ui_text(x,630,"+ More...",1,1);
   hot && ui_click ? (
-    gfx_x=(x-60)*ui_s; gfx_y=630*ui_s;
     strcpy(#extra,"Random / Sample and Hold|Step Sequencer|Draw LFO|Math");
-    pick=gfx_showmenu(#extra);
+    pick=ui_popup(x-60,630,#extra);
     pick ? (
       memset(q,0,68); q[0]=pick;
       pick==4 ? (q[1]=4; q[2]=9;);
@@ -72,7 +67,6 @@ function charlotte_extra(i,x) local(q,pick,j,hot) (
       rates[i]=pick==2 ? 0.25 : pick==3 ? 4 : pick==1 ? 3 : 1;
       ui_changed();
     );
-    ui_click=0;
   );
 );
 function charlotte_curve_phase(i) local(q) (
@@ -95,7 +89,7 @@ function charlotte_clock_input(i,y) local(v,j,n,pick) (
       );
       j+=1;
     );
-    pick=candy_menu(536,y+25,#clock_menu);
+    pick=ui_popup(536,y+25,#clock_menu);
     pick==1 ? (memset(v,0,4); ui_changed();) :
     pick>1 && pick<=n+1 ? ui_link_assign(v,source_map[pick-2],0.5,0);
   );
@@ -125,7 +119,6 @@ function charlotte_via(j,x,y) local(idx,k,hot,pick,i,n) (
   k=via[idx];
   hot=ui_hit(x-41,y-10,82,20);
   hot && ui_click ? (
-    gfx_x=(x-40)*ui_s; gfx_y=y*ui_s;
     strcpy(#via_menu,"Direct|Macro 1|Macro 2|Macro 3|Macro 4|Macro 5|Macro 6|Macro 7|Macro 8");
     charlotte_sources(#via_menu);
     i=0;
@@ -136,7 +129,7 @@ function charlotte_via(j,x,y) local(idx,k,hot,pick,i,n) (
       );
       i+=1;
     );
-    pick=gfx_showmenu(#via_menu);
+    pick=ui_popup(x-40,y,#via_menu);
     pick>0 ? (
       pick<=14 ? via[idx]=pick==1 ? 0 : pick<=9 ? pick+7 : pick-6 : (
         i=0; n=14;
@@ -147,7 +140,6 @@ function charlotte_via(j,x,y) local(idx,k,hot,pick,i,n) (
       );
       ui_changed();
     );
-    ui_click=0;
   );
   hot && ui_reset ? (via[idx]=0; ui_changed(););
   hot || k ? ui_color() : ui_dim();
@@ -161,10 +153,8 @@ function charlotte_shape(i,x,y) local(k,hot,pick,q,j) (
   q=mods+68*i;
   hot=ui_hit(x-44,y-10,88,20);
   hot && ui_click ? (
-    gfx_x=x*ui_s; gfx_y=y*ui_s;
     strcpy(#curve_menu,pf_curve_menu());
-    pick=gfx_showmenu(#curve_menu);
-    ui_click=0;
+    pick=ui_popup(x,y,#curve_menu);
   ) : hot && ui_reset ? pick=1;
   pick ? (
     pick==6 ? (
@@ -309,14 +299,12 @@ function charlotte_rack() local(i,x,hot,j,p,y,prev,r,remove,q,v) (
       remove ? ui_warning() : ui_dim();
       ui_text(x+42,606,"Del",3,1);
       remove && ui_click ? (
-        gfx_x=(x+18)*ui_s; gfx_y=617*ui_s;
-        gfx_showmenu("Delete module and its links|Cancel")==1 ? (
+        ui_popup(x+18,617,"Delete module and its links|Cancel")==1 ? (
           pf_stack_unlink(lane,23+i,23+i);
           ui_arm=0;
           pf_rack_remove(i,rates,synced,shapes+2,grid,via,mods,rack_params);
           ui_changed();
         );
-        ui_click=0;
       );
       rates[i]<0 ? charlotte_env_card(i,x) : q[0]==4 ? charlotte_math_card(q,i,x) : rates[i]>0 ? (
         q[0]==1 ? (

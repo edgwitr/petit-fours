@@ -11,6 +11,7 @@ import media.jsfx-inc
 import impulse.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
+import impulse-panel.jsfx-inc
 in_pin:Left
 in_pin:Right
 out_pin:Left
@@ -22,9 +23,11 @@ slew=pf_slew(0.008); first=1;
 ext_tail_size=-1;
 pf_ir_reset();
 
+@serialize
+pf_ir_file();
+
 @block
-pf_ir_mono=slider6;
-slider1 && pf_ir_changed(slider5) ? pf_ir_select(slider5,file_open(slider5));
+pf_ir_needs_list(slider1,slider5,slider6) ? pf_ir_select(slider5,file_open(slider5));
 
 @sample
 <? smooth_range("slider",2,3,0); ?>
@@ -50,10 +53,13 @@ ui_bank();
 <? initial(3); ?>
 ui_entry("Full Cab"); ui_param(0); ui_param(-9); ui_param(100); ui_end_entry();
 ui_factory(604);
+ui_read_drop();
+ui_ir_drop(14,52,576,132) ? (ui_write(1,1,1); ui_changed(););
 ui_response();
-slider_show(slider5,slider1); slider_show(slider6,slider1);
+slider_show(slider5,slider1 && !pf_ir_external()); slider_show(slider6,slider1);
 slider1 && ui_button(470,56,102,24,"Reload IR",0) ? pf_ir_reload=1;
 ui_panel(14,150,576,120);
+ui_ir_source(24,157,190);
 ui_choice(1,0,0,32,196,78,"Cab");
 ui_choice(1,1,0,112,196,78,"File");
 <? knob(2,302,211,"Trim","%.1f dB",0); ?>;

@@ -94,8 +94,7 @@ function ui_cinnamon(slot,pos_id,base,live) local(flag,on,pick,i,k) (
   );
   cycle ? sprintf(#cycle,"%d samples",cycle) : strcpy(#cycle,"Single cycle");
   ui_button(180,257,116,24,#cycle,0) ? (
-    gfx_x=180*ui_s; gfx_y=281*ui_s;
-    pick=gfx_showmenu("Single cycle|32|64|128|256|512|1024|2048|4096");
+    pick=ui_popup(180,281,"Single cycle|32|64|128|256|512|1024|2048|4096");
     pick ? (cycle=pick==1 ? 0 : 2^(pick+3); wave_error=wave_samples=0;);
   );
   ui_dim(); ui_text(310,269,"Drop mono WAV",3,0);

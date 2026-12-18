@@ -15,7 +15,7 @@ if '--clean' in sys.argv:
 
 src = (fx/'bloom.jsfx').read_text().replace('desc:Petit Fours - Bloom','desc:Bloom QA')
 src = src.replace('import panel.jsfx-inc','').replace('import poly.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n'+(fx/'poly.jsfx-inc').read_text()+'\n',1)
-src = src.replace('gfx_showmenu(#ui_menu)','qa_menu')
+src=src.replace('gfx_showmenu(items)','qa_menu')
 for key in ('x','y','cap'):
     src = src.replace('mouse_'+key,'qa_'+key)
 start = ['!(play_state&1) ? qa_frame+=1; qa_s=min(gfx_w/940,gfx_h/780); qa_menu=qa_cap=0;']

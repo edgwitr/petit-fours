@@ -8,7 +8,7 @@ function charlotte_group_menu(pos) local(mask,i,m,g) (
     i+=1;
   );
   pf_group_free(groups,lane)<16 ? strcat(#group_menu,"|+ New group");
-  m=candy_menu(24,ui_y,#group_menu);
+  m=ui_popup(24,ui_y,#group_menu);
   m ? (
     i=0; g=pf_group_free(groups,lane);
     loop(16,mask & (1<<i) ? (m-=1; !m ? g=i;); i+=1;);
@@ -72,7 +72,7 @@ function charlotte_osc_view(id,q,base) local(j,y,a,r,i,n,m,src) (
       i+=1;
     );
     !n ? strcat(#audio_menu,"|#No other independent oscillator");
-    m=candy_menu(484,285,#audio_menu);
+    m=ui_popup(484,285,#audio_menu);
     m==1 ? (memset(r,0,3); ui_changed();) : m>1 && m<=1+4*n ? (
       !r[0] ? r[2]=100;
       r[0]=source_map[1+floor((m-2)/4)]; r[1]=1+(m-2)%4; ui_changed();
@@ -142,7 +142,7 @@ function charlotte_adsr_controls(g,x,y,dx)
 local(v,first,step,a,d,s,r,pick) (
   v=pf_group_params(groups,g);
   candy_button(344,313,94,v[6]==2 ? "Mod only" : v[6] ? "Direct" : "To FX",v[6]) ? (
-    pick=candy_menu(344,338,"To FX|Direct|Mod only");
+    pick=ui_popup(344,338,"To FX|Direct|Mod only");
     pick && pick-1!=v[6] ? (v[6]=pick-1; ui_changed(););
   );
   first=g ? -v : 17; step=first<0 ? -1 : 1;
@@ -165,12 +165,12 @@ local(n,i,j,id,q,k,y,m,act,first,base,links,b,found,rows,p,start,g,move,old) (
   ui_panel(12,50,300,250);
   sprintf(#gen_count,"GEN   %d/16",n); ui_caption(24,72,#gen_count);
   n && n<16 && candy_button(106,59,86,"+ Group",0) ? (
-    m=candy_menu(106,84,"<? stack_menu(1); ?>");
+    m=ui_popup(106,84,"<? stack_menu(1); ?>");
     m ? charlotte_insert(m,pf_group_free(groups,lane));
     n=pf_stack_count(lane);
   );
   n<16 && candy_button(196,59,105,"+ Add",0) ? (
-    m=candy_menu(196,84,n ? "<? stack_menu(0); ?>" : "<? stack_menu(1); ?>");
+    m=ui_popup(196,84,n ? "<? stack_menu(0); ?>" : "<? stack_menu(1); ?>");
     m ? charlotte_add(m);
     n=pf_stack_count(lane);
   );

@@ -15,7 +15,7 @@ if '--clean' in sys.argv:
 
 src = (fx/'sprout.jsfx').read_text().replace('desc:Petit Fours - Sprout','desc:Sprout QA')
 src = src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
-src = src.replace('gfx_showmenu(#ui_menu)','qa_menu')
+src=src.replace('gfx_showmenu(items)','qa_menu')
 for key in ('x','y','cap'):
     src = src.replace('mouse_'+key,'qa_'+key)
 start = ['!(play_state&1) && !qa_time ? qa_frame+=1; qa_s=min(gfx_w/720,gfx_h/486); qa_menu=qa_cap=0;']

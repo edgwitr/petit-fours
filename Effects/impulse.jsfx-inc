@@ -47,6 +47,16 @@ function pf_ir_load(fd) local(n,raw,dst) (
   n;
 );
 function pf_ir_reset() (pf_ir_reload=1; pf_ir_length=pf_ir_truncated=0;);
+// The dropped reference takes precedence until the user returns to the list.
+function pf_ir_file() (
+  file_avail(0)<0 ? (
+    strlen(#ir_path) ? file_string(0,#ir_path);
+  ) : (
+    strcpy(#ir_path,"");
+    file_avail(0)>0 ? file_string(0,#ir_path);
+    pf_ir_reload=1;
+  );
+);
 function pf_ir_changed(index) (pf_ir_reload || pf_ir_last!=index || pf_ir_avg!=pf_ir_mono;);
 function pf_ir_select(index,fd) (
   pf_ir_reload=0; pf_ir_last=index; pf_ir_avg=pf_ir_mono;
@@ -54,6 +64,14 @@ function pf_ir_select(index,fd) (
   pf_ir_version+=1;
 );
 
+function pf_ir_external() (strlen(#ir_path)>0;);
+// Only the caller can supply the literal file slider for a list selection.
+function pf_ir_needs_list(active,index,mono) (
+  pf_ir_mono=mono;
+  active && pf_ir_changed(index) ? (
+    pf_ir_external() ? (pf_ir_select(index,file_open(#ir_path)); 0;) : 1;
+  ) : 0;
+);
 // Each tier has two independent channels. For each, reserve an accumulator,
 // a product buffer and the overlap/output block. Ignore history until filled.
 function pf_ir_tier(t,w,n,work,kernel,hist) (

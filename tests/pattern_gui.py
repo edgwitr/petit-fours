@@ -1,6 +1,6 @@
 """Run the standalone editor with deterministic mouse input in a muted REAPER tab."""
 from pathlib import Path
-import re,sys,tempfile
+import sys,tempfile
 
 fx=Path(__file__).resolve().parents[1]/'Effects'
 fixture=fx/'pattern-check.jsfx'
@@ -13,8 +13,7 @@ src=(fx/'icing.jsfx').read_text().replace('desc:Petit Fours - Icing',header)
 for name in ('pattern-source','pattern-panel','panel'):
     part=name+'.jsfx-inc'
     src=src.replace('import '+part,'').replace('@init',(fx/part).read_text()+'\n',1)
-src=src.replace('gfx_showmenu(pf_curve_menu())','qa_menu')
-src=re.sub(r'gfx_showmenu\([^)]*\)','qa_menu',src)
+src=src.replace('gfx_showmenu(items)','qa_menu')
 for key in ('x','y','cap'):
     src=src.replace('mouse_'+key,'qa_'+key)
 actions=[

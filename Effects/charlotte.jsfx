@@ -105,6 +105,7 @@ import rack-catalog.jsfx-inc
 import assort-layout.jsfx-inc
 import assort-mod.jsfx-inc
 import assort.jsfx-inc
+import impulse-panel.jsfx-inc
 import assort-panel.jsfx-inc
 in_pin:Unused L
 in_pin:Unused R
@@ -242,10 +243,11 @@ fmt_version=15;
     );
   );
 );
-pf_host_media_file();
+pf_host_media_file(pf_ir_external());
+
+pf_ir_file();
 
 @block
-pf_ir_mono=slider51;
 pf_clip_commit(); pf_wave_commit();
 reset_state ? (
   pf_box_reset(patch,fx_state);
@@ -254,7 +256,7 @@ reset_state ? (
 );
 pdc_bot_ch=0; pdc_top_ch=2; pdc_delay=pf_box_plan(patch,fx_state,fx_src);
 pf_ir_needed=fx_state[13];
-pf_ir_needed && pf_ir_changed(slider50) ? pf_ir_select(slider50,file_open(slider50));
+pf_ir_needs_list(pf_ir_needed,slider50,slider51) ? pf_ir_select(slider50,file_open(slider50));
 fx_target=slider49*0.01;
 route_count=pf_matrix_compile(grid,via,8,10,41,8,6,bias,routes);
 src[23]=1;
@@ -338,7 +340,7 @@ spl0=pf_soft(yl+direct.left);
 spl1=pf_soft(yr+direct.right);
 
 @gfx 1330 830
-slider_show(slider50,pf_ir_needed); slider_show(slider51,pf_ir_needed);
+slider_show(slider50,pf_ir_needed && !pf_ir_external()); slider_show(slider51,pf_ir_needed);
 !ui_prev ? ui_cell=0;
 ui_edit_begin();
 ui_begin(1330,830,"CHARLOTTE","ASSORT",0.43,0.93,0.76,0.06,0.38,0.29,40);

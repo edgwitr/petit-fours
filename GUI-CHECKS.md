@@ -4,6 +4,13 @@
 
 macOS の制限付きシェルから REAPER の実行ファイルを直接起動すると、ヘルプ表示でも `_RegisterApplication` で異常終了した（2026-12-18）。この環境ではシェルからの直接起動を避け、実機検証は通常の REAPER の新規タブで行う。
 
+## Ganache と操作ごとの再点検 ｜ 2026-12-18、REAPER 7.35
+
+- [x] [ganache_hosts.py](tests/ganache_hosts.py) の `--drop` で単体・Assort・Charlotte に座標とパスを渡した。96 kHz のステレオ WAV を 48 kHz で 48,000 フレームとして読み、再起動したプロジェクトで Saved 1。元ファイルを退避すると Link 1、IR 0、Dry 表示。別試験の `--drop --list` では全画面で Link 0、一覧の IR に復帰。単体とラックの代表設定 50 組は最大絶対誤差 0。
+- [ ] Finder から単体の波形表示と両ラックの編集パネルへ実際にドロップする。上の検査では Finder の操作を模擬した。
+- [x] 全製品のドロップ受付とポップアップ呼び出しを検索し、位置決めとクリック消費を panel に集約。キャンセル時の処理、選択先、保存方法は各画面に残す。ノブと Tiramisu のバーはドラッグ、微調整、リセットを共有し、移動距離はそれぞれ 150 と 100。素材のリンク切り替えは失敗時に元の状態を保ち、欠損時の再接続は各楽器の素材数に合わせる。
+- [x] 模擬入力で Patisserie 367/367、Assort Stripe 297/297、Charlotte Glaze 85/85、Biscuit 75/75、Icing 18/18、Mint 29/29、Tiramisu 87/87。Mint と Charlotte の検査には元の試験曲の保存データが必要。素材管理 37/37 と保存データ照合、ドロップ 26/26 も通過。
+
 ## 波形とサンプルのドロップ ｜ 2026-12-18、REAPER 7.35
 
 - [x] [drops.py](tests/drops.py) でファイルの受け渡しと座標を模擬し、音声側への反映を手動で進めた。Patisserie と Charlotte 各 8/8、Cinnamon 2/2、Slice と Granita 各 3/3、Tiramisu 2/2。範囲外の入力が残らず、Slice の取り込み中に Cinnamon が作業領域を上書きしない。Edit の周期長も維持。

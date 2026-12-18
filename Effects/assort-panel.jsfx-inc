@@ -1,9 +1,6 @@
 // Both hosts provide patch, reset_state and the panel helpers.
 @init
 function candy_button(x,y,w,label,on) (ui_button(x,y,w,25,label,on););
-function candy_menu(x,y,menu) (
-  gfx_x=x*ui_s; gfx_y=y*ui_s; ui_click=0; gfx_showmenu(menu);
-);
 function candy_drag(addr,x,y,w,lo,def,fmt) local(hot,n) (
   hot=ui_hit(x,y,w,26);
   ui_cell_drag(addr,hot,def);
@@ -29,7 +26,7 @@ function candy_lane(side,x,top) local(lane,other,n,i,y,id,q,m,h,dest,linked) (
   sprintf(#lane,"%c   %d/6",65+side,n); ui_caption(x+8,top+19,#lane);
   n<6 ? (
     candy_button(x+91,top+6,103,"+ Add effect",0) ? (
-      m=candy_menu(x+91,top+31,pf_fx_menu());
+      m=ui_popup(x+91,top+31,pf_fx_menu());
       m && (id=pf_lane_add(patch,lane,m)) ? (selected=id; candy_page=0; ui_changed(););
     );
   ) : (ui_dim(); ui_text(x+143,top+19,"Full",3,1););
@@ -52,7 +49,7 @@ function candy_lane(side,x,top) local(lane,other,n,i,y,id,q,m,h,dest,linked) (
         h+=1;
       );
       strcat(#edit,"Remove");
-      m=candy_menu(x+100,y+25,#edit);
+      m=ui_popup(x+100,y+25,#edit);
       m ? (
         dest=m-3; dest+=dest>=side;
         other=pf_box_lane(patch,max(0,min(3,dest)));
@@ -82,7 +79,7 @@ function candy_source_menu(x,y,limit) local(j,m,n) (
     pf_box_kind(patch,j) ? (candy_source_label(9+j); strcat(#sources,"|"); strcat(#sources,#from););
     j+=1;
   );
-  m=candy_menu(x,y,#sources);
+  m=ui_popup(x,y,#sources);
   m>=10 ? (
     n=m-9; j=m=0;
     loop(limit,pf_box_kind(patch,j) ? (n-=1; !n ? m=10+j;); j+=1;);
@@ -187,7 +184,7 @@ function candy_lfo_options(v,x,y,shared) (
 );
 function candy_lfo_shape(q,x,y,w) local(m) (
   candy_button(x,y,w,pf_lfo_label(q[2]),0) ? (
-    m=candy_menu(x,y+25,pf_lfo_menu());
+    m=ui_popup(x,y+25,pf_lfo_menu());
     m ? (q[2]=m-1; ui_changed(););
   );
   ui_hit(x,y,w,25) && ui_reset ? (q[2]=0; ui_changed(););
@@ -270,7 +267,7 @@ function candy_modulators(fx_state,sources,left,top,title) local(i,q,r,k,j,y,m,a
           ui_orange(); ui_box(left+258+103*(k==1 ? pf_box_lfo_phase(patch,i,fx_state[i]) : fx_state[i]),y,2,24);
         );
         candy_button(left+370,y,27,"x",0) ? (
-          candy_menu(left+238,y+25,"Remove modulator and its links")==1 ? (
+          ui_popup(left+238,y+25,"Remove modulator and its links")==1 ? (
             box_removed=9+i; pf_box_mod(patch,i,0); ui_changed();
           );
         );
@@ -279,7 +276,7 @@ function candy_modulators(fx_state,sources,left,top,title) local(i,q,r,k,j,y,m,a
       i+=1;
     );
     available>=0 && candy_button(left+265,top+6,132,"+ Add mod",0) ? (
-      m=candy_menu(left+265,top+31,"LFO|Wafer|Icing|Ratio");
+      m=ui_popup(left+265,top+31,"LFO|Wafer|Icing|Ratio");
       m ? (pf_box_mod(patch,available,m); m>1 ? box_edit=available+1; ui_changed(););
     );
   );
@@ -289,14 +286,15 @@ function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,e,mode,label,skip,has_m
   id ? (
     q=pf_box_row(patch,id); t=q[0]; e=pf_box_extra(patch,id);
     candy_button(x+12,y+7,194,pf_fx_title(t),0) ? (
-      m=candy_menu(x+12,y+32,pf_fx_menu());
+      m=ui_popup(x+12,y+32,pf_fx_menu());
       m && m!=t ? (pf_box_set(patch,id,m); t=m; candy_page=0; ui_changed(););
     );
+    t==47 && ui_ir_drop(x,y,409,148) ? (q[2]=1; ui_changed(););
     mode=e[0];
     has_mode=t==1 || t==7 || t==13 || t==15;
     has_mode ? (
       candy_button(x+213,y+7,pf_fx_extended(t) ? 84 : 184,pf_mode_label(t,mode),1) ? (
-        m=candy_menu(x+213,y+32,pf_mode_menu(t));
+        m=ui_popup(x+213,y+32,pf_mode_menu(t));
         m ? (mode=e[0]=m-1; ui_changed(););
       );
     );
@@ -317,7 +315,7 @@ function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,e,mode,label,skip,has_m
         );
         j+=1;
       );
-    ) : !has_mode ? (ui_dim(); ui_text(x+302,y+19,"Click name to replace",1,1););
+    ) : t==47 ? ui_ir_source(x+213,y+7,184) : !has_mode ? (ui_dim(); ui_text(x+302,y+19,"Click name to replace",1,1););
     j=pf_fx_extended(t) && candy_page ? 3 : 0;
     loop(3,
       label=pf_box_label(t,j);
@@ -328,7 +326,7 @@ function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,e,mode,label,skip,has_m
         t==47 && j==0 ? (
           // A new IR rebuilds the partitions. Expose a choice, never an LFO target.
           candy_button(cx,y+61,120,pf_ir_name(pf_fx_model_value(v[0])),1) ? (
-            m=candy_menu(cx,y+86,"Cab|File");
+            m=ui_popup(cx,y+86,"Cab|File");
             m ? (v[0]=m-1; ui_changed(););
           );
         ) : (
@@ -348,7 +346,7 @@ function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,e,mode,label,skip,has_m
 );
 function candy_factory(x,y,label) local(menu_pick) (
   candy_button(x,y,147,label,0) ? (
-    menu_pick=candy_menu(x,y+25,"Peach Melba|Carousel|Sugar Glass||Empty rack|Praline Sundae|Sugar Dip (key 3/4)|Honey Twist|Reel Cream|Ginger Snap|Sugar Rush|Cafe Creme|Mille Stripe");
+    menu_pick=ui_popup(x,y+25,"Peach Melba|Carousel|Sugar Glass||Empty rack|Praline Sundae|Sugar Dip (key 3/4)|Honey Twist|Reel Cream|Ginger Snap|Sugar Rush|Cafe Creme|Mille Stripe");
     menu_pick ? (pf_box_patch(patch,menu_pick); box_removed=-1; selected=candy_page=box_edit=paint=ui_cell=0; reset_state=1; ui_changed(););
   );
 );
@@ -433,7 +431,7 @@ function candy_stats(kind,meter,compact) local(seconds,limit,q) (
     q=pf_box_row(patch,selected);
     q[1] ? strcpy(#stats,"Bypassed") :
     !pf_box_uses_file(q) ? strcpy(#stats,pf_ir_name(pf_fx_model_value(q[2]))) :
-    !pf_ir_length ? strcpy(#stats,compact ? "File needs an IR above" : "File needs an IR above. Empty file passes dry.") :
+    !pf_ir_length ? strcpy(#stats,"No IR    /    Dry") :
     pf_ir_truncated ? sprintf(#stats,compact ? "IR truncated to %d samples" : "File truncated to %d samples.",pf_ir_limit()) :
     sprintf(#stats,"File    %s    %.3f s",ir_file.channels==2 ? "Stereo" : "Mono",pf_ir_length/srate);
   ) : kind==13 ? (
@@ -460,7 +458,7 @@ function candy_editor(first_macro,fx_state,sources) local(gu,gm,meter,kind) (
     ui_dim(); ui_box(26,478,382,5);
     gm=min(382,max(0,meter[14]*382/24)); ui_color(); ui_box(408-gm,475,gm,11);
   ) : kind==12 || kind==13 || kind==47 ? (
-    ui_caption(26,456,kind==12 ? "OUTPUT" : kind==13 ? "TEMPO SYNC" : "CAB    /    ROOM    /    HALL    /    FILE");
+    ui_caption(26,456,kind==12 ? "OUTPUT" : kind==13 ? "TEMPO SYNC" : "CAB    /    FILE");
     kind==47 && pf_box_uses_file(pf_box_row(patch,selected)) && candy_button(302,442,104,"Reload IR",0) ? pf_ir_reload=1;
     ui_dim(); ui_text(26,482,#stats,1,0);
   ) : kind==46 ? (

@@ -60,7 +60,7 @@ for i,name in enumerate(names,1):
     values,patch=settings.get(name,(None,''))
     if values is None: values=sliders
     code=standalone.split('@init')[1].split('@gfx')[0]
-    if name=="Ganache": code=code.split("@block")[0]+"@sample"+code.split("@sample")[1]
+    if name=="Ganache": code=code.split("@serialize")[0]+"@sample"+code.split("@sample")[1]
     code=re.sub(r'//[^\n]*','',code).replace('@block','')
     code=re.sub(r'\bslider(\d+)\b',lambda m:'('+str(values[int(m[1])-1])+')',code)
     code=re.sub(r'\bspl([0123])\b',r'qa_s\1',code)

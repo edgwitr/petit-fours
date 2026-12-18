@@ -25,10 +25,8 @@ function charlotte_menu(id,x,y,w,items) local(hot,pick) (
   ui_line(x+w-17,y+11,x+w-13,y+16);
   ui_line(x+w-13,y+16,x+w-9,y+11);
   hot && ui_click ? (
-    gfx_x=x*ui_s; gfx_y=(y+27)*ui_s;
-    pick=gfx_showmenu(items);
+    pick=ui_popup(x,y+27,items);
     pick>0 ? ui_dial_write(id,pick-1,1);
-    ui_click=0;
   );
   hot && ui_reset ? ui_dial_write(id,0,1);
 );

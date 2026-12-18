@@ -32,8 +32,7 @@ src=host_sections(fx/'tiramisu.jsfx').replace('desc:Petit Fours - Tiramisu',titl
 src=src.replace("import link-panel.jsfx-inc","").replace("@init",(fx/"link-panel.jsfx-inc").read_text()+chr(10),1)
 src=src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
 src=src.replace('mouse_', 'qa_')
-import re
-src=re.sub(r'gfx_showmenu\("[^"]+"\)', 'qa_menu', src)
+src=src.replace('gfx_showmenu(items)','qa_menu')
 head,gui=src.split('@gfx 1080 720')
 src=head.split('@block')[0]+'''@block
 @sample
