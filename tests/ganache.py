@@ -19,7 +19,7 @@ def source(name):
     if baseline:
         return subprocess.check_output(['git','show','8edc25f:Effects/'+name+'.jsfx-inc'],cwd=root,text=True)
     return (fx/(name+'.jsfx-inc')).read_text()
-src=title+'\noptions:maxmem=69206016\n@init\n'
+src=title+'\noptions:maxmem=16777216\n@init\n'
 for name in ('math','delay','fft','media','impulse'):
     src+=source(name).split('@init')[1]+'\n'
 if fixed:
@@ -59,13 +59,13 @@ CASES
   0[320512]=0.234;
   start=time_precise();
   pf_ir_select(0,file_open(#path));
-  pf_ir_prepare(0,3);
+  pf_ir_prepare(0,FILE_MODEL);
   load_ms=1000*(time_precise()-start);
   i=worst=err=last=0;
   loop(ceil((n+1024)/512),
     start=time_precise();
     loop(512,
-      test.pf_impulse(0,i==511,i==517,3,0,100);
+      test.pf_impulse(0,i==511,i==517,FILE_MODEL,0,100);
       l=i-511; r=i-517;
       vl=l>=0 && l<pf_ir_length ? pf_ir_pool()[l] : 0;
       vr=r>=0 && r<pf_ir_length ? pf_ir_pool()[r+RIGHT] : 0;
@@ -87,7 +87,7 @@ gfx_set(1,0.93,0.83); gfx_setfont(1,"Arial",17);
 gfx_x=12; gfx_y=14; gfx_printf("QA %d/9     rate / length / frames / load+setup / max 512 / error / last",passed);
 gfx_x=12; gfx_y=52; gfx_drawstr(#log);
 gfx_x=12; gfx_y=310; gfx_printf("Cab 48 kHz   setup %.3f ms   48000 samples %.2f ms",1000*cab_setup,1000*cab_time);
-'''.replace('CASES','\n'.join(cases)).replace('RIGHT','0' if baseline else '0[4]')
+'''.replace('FILE_MODEL','3' if baseline else '1').replace('CASES','\n'.join(cases)).replace('RIGHT','0' if baseline else '0[4]')
 with probe.open('x') as out: out.write(src)
 project=folder/'GanacheQA.RPP'
 project.write_text(f'''<REAPER_PROJECT 0.1 "7.35" 0

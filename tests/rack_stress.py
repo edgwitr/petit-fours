@@ -27,7 +27,7 @@ for name in re.findall(r'^import (\S+)',host,re.M):
     parts.append(source.split('@init')[1])
 dsp=re.sub(r'\bsrate\b','qa_rate','\n'.join(parts))
 count=len(native_source.racks())
-src=header+'options:maxmem=69206016\n@init\n'+dsp+'''
+src=header+'options:maxmem=65011712\n@init\n'+dsp+'''
 qa_total=COUNT*12;
 qa_p=0; qa_src=pf_box_size(); qa_st=qa_src+24;
 qa_slot=pf_slot(qa_st,0);

@@ -1,5 +1,5 @@
 desc:Petit Fours - Ganache
-options:maxmem=20971520
+options:maxmem=16777216
 tags: stereo convolution
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-ganache.jsfx-inc"); ?>
@@ -24,7 +24,7 @@ pf_ir_reset();
 
 @block
 pf_ir_mono=slider6;
-slider1==3 && pf_ir_changed(slider5) ? pf_ir_select(slider5,file_open(slider5));
+slider1 && pf_ir_changed(slider5) ? pf_ir_select(slider5,file_open(slider5));
 
 @sample
 <? smooth_range("slider",2,3,0); ?>
@@ -36,8 +36,8 @@ function ui_response() local(i,x,y,u,peak) (
   ui_panel(14,52,576,90); ui_dim(); ui_line(32,121,572,121);
   i=0;
   sprintf(#response,"%s    /    %.1f ms",pf_ir_name(slider1),1000*0[2]/srate);
-  slider1==3 && pf_ir_truncated ? strcat(#response,"    /    TRUNCATED");
-  ui_caption(32,68,slider1==3 && !pf_ir_length ? "NO IR    /    DRY" : #response);
+  slider1 && pf_ir_truncated ? strcat(#response,"    /    TRUNCATED");
+  ui_caption(32,68,slider1 && !pf_ir_length ? "NO IR    /    DRY" : #response);
   ui_color(); loop(135,
     x=floor(i*0[2]/135); y=floor((i+1)*0[2]/135);
     peak=sqrt(max(0,mem_multiply_sum(-1,0[7]+x,y-x)));
@@ -48,17 +48,13 @@ function ui_response() local(i,x,y,u,peak) (
 ui_begin(604,304,"GANACHE","CONVOLUTION",0.88,0.68,1,0.48,0.20,0.57,4);
 ui_bank();
 <? initial(3); ?>
-ui_entry("Cab"); ui_param(0); ui_param(-9); ui_param(100); ui_end_entry();
-ui_entry("Parlour"); ui_param(1); ui_param(-4); ui_param(42); ui_end_entry();
-ui_entry("Gallery"); ui_param(2); ui_param(-7); ui_param(55); ui_end_entry();
+ui_entry("Full Cab"); ui_param(0); ui_param(-9); ui_param(100); ui_end_entry();
 ui_factory(604);
 ui_response();
-slider_show(slider6,slider1==3);
-slider1==3 && ui_button(470,56,102,24,"Reload IR",0) ? pf_ir_reload=1;
+slider_show(slider5,slider1); slider_show(slider6,slider1);
+slider1 && ui_button(470,56,102,24,"Reload IR",0) ? pf_ir_reload=1;
 ui_panel(14,150,576,120);
-ui_choice(1,0,1,32,178,78,"Cab");
-ui_choice(1,1,1,112,178,78,"Room");
-ui_choice(1,2,1,32,214,78,"Hall");
-ui_choice(1,3,1,112,214,78,"File");
+ui_choice(1,0,0,32,196,78,"Cab");
+ui_choice(1,1,0,112,196,78,"File");
 <? knob(2,302,211,"Trim","%.1f dB",0); ?>;
 <? knob(3,494,211,"Mix","%.0f %%",0); ?>;

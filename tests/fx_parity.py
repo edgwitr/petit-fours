@@ -34,7 +34,7 @@ settings={
     'Domino':([0,-6],'p[13]=0.25;'),
 }
 src='''desc:FX Parity QA
-options:maxmem=69206016
+options:maxmem=65011712
 <? include("recipe.jsfx-inc"); ?>
 '''+imports+'''
 @init
@@ -116,7 +116,7 @@ qa_frame==TOTAL+1 ? (
   qa_i=qa_file_error=0;
   loop(97000,
     qa_l=qa_i==511; qa_r=qa_i==512;
-    qa_unit.pf_impulse(0,qa_l,qa_r,3,0,100);
+    qa_unit.pf_impulse(0,qa_l,qa_r,1,0,100);
     qa_box.pf_box_audio(p,rs,sources,ring_size,1,qa_l,qa_r);
     qa_file_error=max(qa_file_error,pf_peak(qa_unit.left-qa_box.left,qa_unit.right-qa_box.right));
     qa_i==96510 ? qa_file_error=max(qa_file_error,abs(qa_box.left+0.5));

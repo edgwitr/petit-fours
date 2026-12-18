@@ -18,7 +18,7 @@ function pf_fx_tone_value(v) (800*(9000/800)^v;);
 function pf_fx_trim_value(v) (-24+36*v;);
 function pf_fx_carrier_value(v) (55*(440/55)^v;);
 function pf_fx_release_value(v) (10*(350/10)^v;);
-function pf_fx_model_value(v) (floor(3*v+0.5););
+function pf_fx_model_value(v) (v>=0.5;);
 function pf_fx_dc_value(v) (2*(40/2)^v;);
 function pf_fx_mains_value(v) (45+20*v;);
 function pf_fx_floor_value(v) (-90+72*v;);

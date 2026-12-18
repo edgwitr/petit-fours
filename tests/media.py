@@ -141,15 +141,15 @@ function check(ok,tag) (
     pf_ir_changed(0) ? pf_ir_select(0,file_open(#berry));
     check(pf_ir_length>0 && !pf_ir_truncated && pf_ir_version==ver+1,"reload");
     check(abs(mem_multiply_sum(-1,pf_ir_pool(),2*pf_ir_length)-2)<0.00001,"energy");
-    conv.pf_impulse(3000000,1,1,3,0,100);
+    conv.pf_impulse(3000000,1,1,1,0,100);
     check(conv.left>0 && abs(conv.left+3*conv.right)<0.00001,"stereo");
     pf_ir_mono=1;
     pf_ir_changed(0) ? pf_ir_select(0,file_open(#berry));
     check(ir_file.channels==1 && pf_ir_version==ver+2,"mono");
-    conv.pf_impulse(3000000,1,-1,3,0,100);
+    conv.pf_impulse(3000000,1,-1,1,0,100);
     check(conv.left>0 && conv.left<1 && conv.right==-conv.left,"wet");
     pf_ir_select(0,file_open(#missing));
-    conv.pf_impulse(3000000,0.3,-0.2,3,0,100);
+    conv.pf_impulse(3000000,0.3,-0.2,1,0,100);
     check(!pf_ir_length && !pf_ir_truncated && conv.left==0.3 && conv.right==-0.2,"dry");
     pf_ir_select(2,file_open("FOLDER/silence.wav"));
     check(!pf_ir_length,"silence");

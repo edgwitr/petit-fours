@@ -20,7 +20,13 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 - [x] [Ganache](tests/ganache_hosts.py) 単体、Assort、Charlotte で検査用ステレオ IR の全 96,000 フレームを比較。保存・復元と差し替え後の再読込で最大誤差 0.000001 未満。両ラックで Cab + Room、Hall + バイパス中の File は読込不要、Hall + 有効な File は読込対象と判定。
 - [x] [Assort](tests/assort_gui.py) 290/290。初回は Room の FFT 比較のみ失敗。実行中のラックと重なっていた検査バッファをラックと IR の間へ移し、同じ許容誤差で再検査した。
 
-## Ganache ｜ 2026-12-18、REAPER 7.35
+## Ganache の内蔵 IR を Cab に限定 ｜ 2026-12-18、REAPER 7.35
+
+- [x] [単体計測](tests/ganache.py) で 48 kHz の Cab 準備は 0.017 ms、48,000 サンプル処理は 25.68 ms（今回の実測）。外部 IR は 9/9。96 kHz・4 秒ステレオの読込と準備は 12.10 ms。長い File の差し替えは再生停止中に行う。
+- [x] [ステレオ IR](tests/ganache_hosts.py) は単体・Assort・Charlotte で 96,000 フレームすべて一致（表示精度内）、PDC 0。単体とラック 50/50、ステレオ 1/1、連続切替 600/600、並列 IR 1/1、Assort 291/291。
+- [x] Glasshouse は Cab、Trim −6 dB、Mix 55%。Cab 選択時はファイル用の操作を隠す。
+
+## Ganache（内蔵 IR 整理前） ｜ 2026-12-18、REAPER 7.35
 
 [ganache.py](tests/ganache.py) は一時 WAV とミュートした検査プロジェクトを生成する。引数なし、`--fixed`、`--baseline` で 2 段、固定幅、旧版 8edc25f を比較。検査後にタブを閉じて `--clean`。各 DSP 内のレートを指定し、デバイス設定は変更しない。1・2 秒はモノ、4 秒はステレオ。旧版は全条件モノで 32,768 フレームに短縮され、末尾の反射は消えた。新版は左右の入力を 6 サンプルずらし、全 9 条件で末尾まで誤差 0.000001 未満。
 
@@ -35,7 +41,7 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 - [x] Cab の 48 kHz、1 秒分の計算は旧版 25.45 ms、新版 26.03 ms。初期化は 0.025 / 0.020 ms。
 - [x] [素材](tests/media.py) 29/29、[ラック](tests/rack_stress.py) 600/600 と並列・バイパス、[単体比較](tests/fx_parity.py) 50/50 とステレオ末尾が一致。
 - [x] [3 ホスト](tests/ganache_hosts.py) の 96 kHz、96,000 フレームで報告遅延 0。再保存後の最大誤差 0.000000074。同名の WAV を `--swap PATH` で更新し、検査コードから Reload を要求。3 ホストとも末尾が +0.4472 から −0.4472 に変わった。外部パスは検査時に差し込み、ラックでは 2 枠を並列に配置した。
-- [x] Glasshouse の Hall 4000 ms を確認し、最後の余韻まで通して試聴。
+- [x] 旧版 Glasshouse の Hall 4000 ms を確認し、最後の余韻まで通して試聴。
 
 ## Biscuit ｜ 4 キット
 

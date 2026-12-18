@@ -163,7 +163,7 @@ Velocity は接続先だけに効く。Plate につながる Yeast の余韻が�
 - Roulade は Split の上下でドラムとホーンを別々の速度で回す。Depth は左右の音量と到達時間の揺れを変える。
 - Brioche は 2 倍オーバーサンプリングのアンプ。Bias で非対称な歪みを加える。単体とラックの両方で 16 サンプルを遅延補償する。
 - Chantilly は 12 帯域のボコーダー。Key 0% では入力 1/2 の音量変化で内蔵のノコギリ波を鳴らす。別トラックの声を 3/4 に送り、Key を 100% にすると、声で 1/2 のシンセを喋らせられる。ラックでは **More > Key** を使う。3/4 が無音のときは外部キーの処理音も無音になる。
-- Ganache は合成した Cab、Room、Hall と外部 IR の File を切り替える。モデルの変更時は残響をリセットする。ラックでは Model ボタンから選択し、変調先には Trim と Mix を使う。
+- Ganache は初期状態で短いキャビネット IR（Cab）をコード生成する。外部 IR は File、残響を合成するときは Mousse を使う。モデルの変更時は残響をリセットする。ラックでは Model ボタンから選択し、変調先には Trim と Mix を使う。
 
 ### 音を測る、整える
 
@@ -183,7 +183,9 @@ REAPER リソースフォルダの `Data/amp_models` に WAV を置き、Model �
 
 **IR channels** は Stereo で左の反射を左入力に、右の反射を右入力に適用する。左右の音量差は保持する。以前の左右平均を使う場合は Mono sum を選ぶ。ラックではファイルとこの設定を共有する。再読込時には古い残響が消え、長いファイルでは読込処理がオーディオの制限時間を超えることがある。曲を止めてからの変更を推奨する。
 
-[Glasshouse.RPP](Examples/Glasshouse.RPP) は Cinnamon の短い和音とベース、Biscuit のビートを使った 4 小節。最後の和音から約 4 秒、左右に広がる反射を聴いてみよう。**Hall** はコードで生成したステレオ IR を使う。既存曲の Hall と Gallery も長い響きに変わる。
+[Glasshouse.RPP](Examples/Glasshouse.RPP) は Cinnamon の短い和音とベース、Biscuit のビートを使った 4 小節。1 トラック目の Ganache で Mix を 0% から 55% に上げ、和音の輪郭の変化を聴き比べる。
+
+旧版の Room・Hall と音色 Parlour・Gallery は廃止した。単体版の Model は Cab = 0、File = 1。ラックは正規化値 0.5 以上で File になる。旧曲は Model とオートメーション、読み込む IR を確認する。
 
 ## 時間と音程
 
@@ -776,7 +778,7 @@ Assort 左下の Factory presets と Charlotte 右上の FX + Mods presets か�
 | Roulade | Chorale, Fast, Wobble |
 | Brioche | Clean, Crust, Char |
 | Chantilly | Choir, Robot, Key 3+4 |
-| Ganache | Cab, Parlour, Gallery |
+| Ganache | Full Cab |
 | Skim | Offset, Subsonic, Rumble |
 | Decaf | East Japan, West Japan, Fundamental |
 | Clarify | Room Tone, Amp Hiss, Short Tails |

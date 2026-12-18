@@ -1,5 +1,5 @@
 desc:Recipe Lab - Independent slots
-options:maxmem=69206016
+options:maxmem=65011712
 import order.jsfx-inc
 import pool.jsfx-inc
 import math.jsfx-inc

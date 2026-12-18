@@ -42,16 +42,16 @@ for name,num in zip(names,(5,12,50)):
         sources='src' if name=='assort' else 'fx_src'
         state='state' if name=='assort' else 'fx_state'
         src=src.replace('pdc_bot_ch=0;',f'''!qa_plan ? (
-  qa_plan=1; patch[10]=0; patch[22]=1/3;
+  qa_plan=1; patch[10]=patch[22]=0;
   pf_box_plan(patch,{state},{sources}); qa_wrong={state}[13];
-  patch[10]=2/3; patch[22]=1; patch[21]=1;
+  patch[22]=1; patch[21]=1;
   pf_box_plan(patch,{state},{sources}); qa_wrong+={state}[13];
   patch[21]=0; pf_box_plan(patch,{state},{sources}); qa_wrong+=!{state}[13];
   patch[10]=1;
 );
 pdc_bot_ch=0;''')
     else:
-        src=src.replace('@block','@block\nqa_restored=slider1==3;')
+        src=src.replace('@block','@block\nqa_restored=slider1==1;')
     src=src.replace('@block',f'''@block
 !qa_swapped && qa_i>=96000 && (qa_poll+=1)%64==0 ? (
   qa_fd=file_open("{folder}/reload");
@@ -79,7 +79,7 @@ gfx_x=12; gfx_y=52; gfx_printf("Restored %d     generation %d    rate %d",qa_res
 gfx_x=12; gfx_y=110; gfx_printf("Reload %d    Plan errors %d    OK %d",qa_swapped,qa_wrong,!qa_wrong && qa_i==96000 && qa_err<0.000001 && (qa_swapped ? qa_last<0 : qa_last>0));
 '''
     with path.open('x') as f:f.write(src)
-    values='3 0 100 0 - 0' if num==5 else '-'
+    values='1 0 100 0 - 0' if num==5 else '-'
     blocks.append(f'      BYPASS 0 0 0\n      <JS "petit-fours/{path.name}" ""\n        {values}\n      >\n      WAK 0 0\n')
 if folder:
     sound(folder,False)

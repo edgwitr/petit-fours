@@ -113,7 +113,7 @@ function pf_box_mixed(v,extra,src) local(value) (
 function pf_box_cells() (5376+24*320512;);
 function pf_slot(st,id) (st+5376+id*320512;);
 function pf_echo_limit() (min(160000,ceil(8*srate)+2););
-function pf_box_uses_file(q) (!q[1] && pf_fx_ir(q[0]) && pf_fx_model_value(q[2])==3;);
+function pf_box_uses_file(q) (!q[1] && pf_fx_ir(q[0]) && pf_fx_model_value(q[2]););
 function pf_box_plan(p,st,src) local(i,j,q,n,peak,first,total,links,lane,external) (
   st[13]=0; st[15]=p[1]&7;
   links=p[1]&7; i=first=peak=total=0;

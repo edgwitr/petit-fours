@@ -1,5 +1,5 @@
 desc:Petit Fours - Assort
-options:maxmem=69206016
+options:maxmem=65011712
 tags: stereo modulation rack
 <? include("recipe.jsfx-inc"); ?>
 <?

@@ -47,7 +47,7 @@ assert [k for k,n in layout[:7]] == ['grid','via','shapes','rates','synced','rac
 assert sum(n for k,n in layout[:7]) == 812 and layout[7:10]==[('patch',1856),('lane',944),('groups',134)]
 # Keep the rack below clip references even though the IR pool moved above clips.
 assert ir_start>=10485760
-assert ir_start+(8+slots*2)*1048576<=int(re.search(r'maxmem=(\d+)',s)[1])
+assert ir_start+(4+slots*2)*1048576<=int(re.search(r'maxmem=(\d+)',s)[1])
 free_cells=8388480-(512+16*128+32768*4+sum(n for k,n in layout))
 assert free_cells>=0, free_cells
 print(f'Charlotte: {len(layout)} reservations, {free_cells} cells free before clip references')

@@ -108,10 +108,13 @@ patch=struct.unpack('<584f',base64.b64decode(demo.split('<JS_SER')[1].split('>')
 assert patch[0:2]==(4,0) and patch[296:320:6]==(1,2,3,4)
 assert [menu[int(t)-1] for t in patch[8:56:12]]==['Brittle','Nougat','Sherbet','Fondant']
 assert [patch[i] for i in (11,26,38,50)]==[1,2,3,4]
+demo = (root/'Examples/Glasshouse.RPP').read_text()
+assert demo.split('<JS "petit-fours/ganache.jsfx"')[1].splitlines()[1].split()[0] == '0'
 demo = (root/'Examples/CafeCreme.RPP').read_text()
 patch=struct.unpack('<584f',base64.b64decode(demo.split('<JS_SER')[1].split('>')[0]))
 assert patch[0:2]==(4,0) and patch[296:320:6]==(1,2,3,4)
 assert [menu[int(t)-1] for t in patch[8:56:12]]==['Brioche','Eclair','Roulade','Ganache']
+assert patch[46]==0
 assert [patch[i] for i in (11,23,35,53)]==[1,2,3,4]
 demo = (root/'Examples/SugarRush.RPP').read_text()
 patch=struct.unpack('<584f',base64.b64decode(demo.split('<JS_SER')[1].split('>')[0]))

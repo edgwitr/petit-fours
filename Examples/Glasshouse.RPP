@@ -15,7 +15,7 @@
       WAK 0 0
       BYPASS 0 0 0
       <JS "petit-fours/ganache.jsfx" ""
-        2 2 49 0 - 0
+        0 -6 55 0 - 0
       >
       WAK 0 0
     >

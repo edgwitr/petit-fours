@@ -328,8 +328,8 @@ function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,e,mode,label,skip,has_m
         t==47 && j==0 ? (
           // A new IR rebuilds the partitions. Expose a choice, never an LFO target.
           candy_button(cx,y+61,120,pf_ir_name(pf_fx_model_value(v[0])),1) ? (
-            m=candy_menu(cx,y+86,"Cab|Room|Hall|File");
-            m ? (v[0]=(m-1)/3; ui_changed(););
+            m=candy_menu(cx,y+86,"Cab|File");
+            m ? (v[0]=m-1; ui_changed(););
           );
         ) : (
           candy_drag(v,cx,y+61,120,0,pf_box_default(t,j),pf_box_format(t,j));
