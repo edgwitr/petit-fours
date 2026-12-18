@@ -43,7 +43,7 @@ for name,expr in re.findall(r'(\w+)\s*=\s*pf_reserve\((.*?)\);',expanded):
     assert re.fullmatch(r'\d+(?:\s*\*\s*\d+)*',expr), (name,expr)
     layout.append((name,math.prod(map(int,expr.split('*')))))
 assert len(layout)==s.count('pf_reserve(')
-assert [k for k,n in layout[:7]] == ['grid','via','shapes','rates','synced','env_params','mods']
+assert [k for k,n in layout[:7]] == ['grid','via','shapes','rates','synced','rack_params','mods']
 assert sum(n for k,n in layout[:7]) == 812 and layout[7:10]==[('patch',1856),('lane',944),('groups',134)]
 free_cells=ir_start-(512+32768*4+sum(n for k,n in layout))
 assert free_cells>=0, free_cells
@@ -393,8 +393,9 @@ def sorbet_demo():
     # breakpoints keep the curve reproducible after a float32 round-trip.
     data=[0]*812
     data[160]=46
-    data[368]=1.5
-    data[374]=1
+    data[368:370]=[1.5,4]
+    data[374:376]=[1,1]
+    data[380:382]=[2,0.375]  # D moves Draw C's rate, independently of pitch.
     data[404:408]=[3,0,3,64]
     peaks=[16,4,-8,-14,2,-6,-12,-15,-16,-16,-15,-16,-16,-16,-15,-9,16]
     for j in range(64):
@@ -544,6 +545,8 @@ def current_state(v):
 for path in (ribbon,duo,sorbet,prism,glaze):
     state,=read_states(path.read_text())
     current_state(state)
+    if path==sorbet:
+        assert state[381:385]==[2,0.375,0,0] and state[370]==4
     if path==duo:
         assert state[2207]==1 and state[2214]==0 and state[821]==14 and state[1109]==1
     if path!=glaze:
@@ -557,6 +560,7 @@ if '--check-links' in sys.argv:
     saved = Path(sys.argv[sys.argv.index('--check-links')+1])
     state, = read_states(saved.read_text())
     assert len(state)==3831 and state[0]==15 and state[1397:1401]==[6,4,7,0]
+    assert state[381:385]==[2,0.5,0,0]
     assert state[1772:1774]==[90,3] and state[1135]==2
     assert state[2179:2201]==[0]*7+[1]+[0]*14
     assert state[2208:2215]==[188,450,65,350,0,0,1]

@@ -7,6 +7,13 @@ function charlotte_available(id) (
   id<=8 ? 1 : id<=14 ? pf_box_kind(patch,id-9) : id<=22 ? id>=18 :
   rates[id-23]!=0;
 );
+function charlotte_armed() local(id) (
+  id=ui_arm && ui_page ? charlotte_source_id() : 0;
+  id && charlotte_available(id) ? id : 0;
+);
+function charlotte_assign_hit(id,x,y,size,hit) (
+  id && (hit || (ui_click && ui_knob_hit(x,y,size))) ? (ui_arm=ui_click=0; 1;) : 0;
+);
 function charlotte_name(id) (
   id<=14 ? candy_source_label(id) :
   id<=22 ? (charlotte_source_label(id-14); strcpy(#from,#charlotte_label);) :

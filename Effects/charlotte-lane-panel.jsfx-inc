@@ -30,26 +30,19 @@ function charlotte_range(v,x,y,value,lo,hi,span,lg,size) local(a,b,pos,at,j,extr
     ui_knob_range(x,y,size,a,b,pos);
   );
 );
-function charlotte_link_button(v,x,y,size) local(top,id,extra,field,k) (
+function charlotte_link_button(v,x,y,size) local(top,id,extra,field,k,hit) (
   top=y+(size ? 44 : 61);
-  id=ui_arm ? charlotte_source_id() : 0;
+  id=charlotte_armed();
   extra=pf_stack_more(lane,v);
   field=floor((v-lane-184)/2)%5; k=pf_stack_row(lane,lane[gen_sel])[0];
   sprintf(#gen_target,"%s    /    %s",pf_stack_name(k),pf_stack_field_name(k,field));
-  id && charlotte_available(id) ? (
-    ui_orange(); ui_box(x-35,top-4,70,2);
-    ui_knob_hit(x,y,size) && ui_click ? (
-      candy_assign_layer(v,extra,id,0.25,1,#gen_target);
-      ui_arm=id=0;
-    );
-  );
+  id ? (ui_orange(); ui_box(x-35,top-4,70,2););
   v[0] ? charlotte_name(v[0]) : strcpy(#from,"+ Mod");
   candy_assign=id;
-  candy_badge(v,extra,x-49,top,98,0.25,1,#gen_target) ? (
-    id ? (candy_assign_layer(v,extra,id,0.25,1,#gen_target); ui_arm=0;) :
-      ui_link_assign(v,charlotte_link_menu(x-49,top+25),0.25,0);
-  );
+  hit=candy_badge(v,extra,x-49,top,98,0.25,1,#gen_target);
   candy_assign=0;
+  charlotte_assign_hit(id,x,y,size,hit) ? candy_assign_layer(v,extra,id,0.25,1,#gen_target) :
+    hit ? ui_link_assign(v,charlotte_link_menu(x-49,top+25),0.25,0);
 );
 function charlotte_osc_view(id,q,base) local(j,y,a,r,i,n,m,src) (
   charlotte_wave(base,494,57,146);

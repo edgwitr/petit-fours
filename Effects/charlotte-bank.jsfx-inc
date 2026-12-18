@@ -17,7 +17,7 @@ function charlotte_lfo(i,rate,sync) (
 );
 function charlotte_adsr(i,a,d,s,r) local(q) (
   charlotte_cell(rates+i,-1);
-  q=env_params+4*i;
+  q=rack_params+4*i;
   charlotte_cell(q,a); charlotte_cell(q+1,d);
   charlotte_cell(q+2,s); charlotte_cell(q+3,r);
 );

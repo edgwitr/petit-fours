@@ -3,6 +3,8 @@
 @init
 function pf_lfo_step(hz) (hz/srate;);
 function pf_lfo_sync(bpm,beats) (max(1,bpm)/(60*beats*srate););
+// A full signed depth spans two octaves either side of the base speed.
+function pf_lfo_rate_mod(step,x,depth) (step*2^(2*depth*max(-1,min(1,x))););
 function pf_lfo_tick(p,step) (
   p += step;
   p-floor(p);

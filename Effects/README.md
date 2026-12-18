@@ -189,13 +189,15 @@ assort-panel.jsfx-inc の candy_editor に単体版は slider4、Charlotte は s
 | 360〜367 | 先頭 2 は未使用。C〜H の波形 |
 | 368〜373 | C〜H の速度。0 は空き枠、−1 は ADSR |
 | 374〜379 | C〜H のテンポ同期フラグ |
-| 380〜403 | C〜H 各 4 個の ADSR 値 |
+| 380〜403 | C〜H 各 4 セル。Env は ADSR、LFO / Draw は入力元（0 で解除、1〜6 で C〜H）、深さ、Restart、未使用 |
 | 404〜811 | 68 個 × 6 枠。種類、入力 A、入力 B、演算番号または長さ、64 点 |
 
 位相や発音中のボイスは保存しない。デモは `python3 tests/charlotte.py --demo` で生成する。
 REAPER で別の場所に同名で保存したコピーは `python3 tests/charlotte.py --check-rack <コピーのパス>` で照合できる。
 
-[curve.jsfx-inc](curve.jsfx-inc) で Icing と追加 LFO の速度、位相、波形の読み出しを共有する。Charlotte の RACK LFO / Draw は 68 セルの先頭に種類（0 / 3）、位相角、フラグ（1 は Note、2 は Uni）、描画長（未作成なら 0、作成後は 64）を置く。残りは符号付きの描画点。Free は全声共通、Note は 6 枠 × 8 声に発音番号と位相を保持する。Note の実行状態は保存しない。
+[curve.jsfx-inc](curve.jsfx-inc) で Icing と追加 LFO の速度、位相、波形の読み出しを共有する。Charlotte の RACK LFO / Draw は 68 セルの先頭に種類（0 / 3）、位相角、フラグ（1 は Note、2 は Uni）、描画長（未作成なら 0、作成後は 64）を置く。残りは符号付きの描画点。Free は全声共通、Note は 6 枠 × 8 声に発音番号、位相、前回のゲートを保持する。実行状態は保存しない。
+
+[rack.jsfx-inc](rack.jsfx-inc) はブロックごとに入力元から順に Free と Note の実行順を決める。各サンプルで Free を一度、各声で Env → Note → Math / 入力付き Hold の順に処理する。LFO / Draw は現在の位相を読んでから進める。接続時と復元時は同じ判定で循環と声別信号の Free への流入を防ぐ。
 
 Step のクロックとパターンを全ボイスで共有する。各ボイスの ADSR を更新してから Hold と Math を
 C〜H の順に処理する。入力はその枠より前の ID に制限する。Hold の Noise は全ボイス共通、

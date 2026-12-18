@@ -80,6 +80,35 @@ function charlotte_curve_phase(i) local(q) (
   !pf_rack_curve(q) ? phases[i] : q[2]&1 ?
     (display_age ? note_phases[i] : pf_curve_phase(0,q[1])) : pf_curve_phase(phases[i],q[1]);
 );
+// Pick by stable slot ID, including later letters. Only compatible sources
+// are offered. The same predicate guards the project reader.
+function charlotte_clock_input(i,y) local(v,j,n,pick) (
+  v=rack_params+4*i;
+  ui_caption(468,y+13,"LFO IN");
+  v[0] ? charlotte_module_name(v[0]-1) : strcpy(#mod_name,"+ Source");
+  candy_button(536,y,108,#mod_name,v[0]) ? (
+    strcpy(#clock_menu,"None"); n=j=0;
+    loop(6,
+      pf_clock_accept(rates,mods,rack_params,i,j+1) ? (
+        charlotte_module_name(j); strcat(#clock_menu,"|"); strcat(#clock_menu,#mod_name);
+        source_map[n]=j+1; n+=1;
+      );
+      j+=1;
+    );
+    pick=candy_menu(536,y+25,#clock_menu);
+    pick==1 ? (memset(v,0,4); ui_changed();) :
+    pick>1 && pick<=n+1 ? ui_link_assign(v,source_map[pick-2],0.5,0);
+  );
+  v[0] ? (
+    candy_button(652,y,92,v[2] ? "Restart" : "Rate",v[2]) ? (
+      v[2]=!v[2]; ui_click=0; ui_changed();
+    );
+    v[2] ? (ui_dim(); ui_text(808,y+13,"Rising edge",3,1);) :
+      candy_drag(v+1,754,y,110,-1,0,0);
+  ) : (
+    ui_dim(); ui_text(755,y+13,"Rate or restart from RACK",1,1);
+  );
+);
 function charlotte_pattern_editor(i) local(q) (
   q=mods+68*i;
   charlotte_module_name(i);
@@ -87,7 +116,8 @@ function charlotte_pattern_editor(i) local(q) (
   ui_pattern_length(q,570,317,104);
   ui_pattern_clear(q,690,317,88);
   candy_button(790,317,80,"Done",0) ? (ui_page=1; ui_selected=3; ui_arm=ui_click=paint=0;);
-  ui_pattern_editor(q,charlotte_curve_phase(i),462,360,408,184);
+  q[0]==3 ? charlotte_clock_input(i,516);
+  ui_pattern_editor(q,charlotte_curve_phase(i),462,360,408,q[0]==3 ? 148 : 184);
 );
 
 function charlotte_via(j,x,y) local(idx,k,hot,pick,i,n) (
@@ -207,7 +237,7 @@ function charlotte_macro_label(i,n) local(base,j,q) (
   );
 );
 function charlotte_env_field(i,j,x,label,def,limit) local(q,hot) (
-  q=env_params+i*4+j;
+  q=rack_params+i*4+j;
   hot=ui_hit(x-16,649,32,45);
   ui_integer_drag(q,hot,def,j==2 ? 0 : 1,limit,j==2 ? 0 : 25);
   hot || ui_cell==q ? ui_orange() : ui_dim();
@@ -216,7 +246,7 @@ function charlotte_env_field(i,j,x,label,def,limit) local(q,hot) (
   ui_color(); ui_text(x,681,#env_value,3,1);
 );
 function charlotte_env_card(i,x) local(q) (
-  q=env_params+4*i;
+  q=rack_params+4*i;
   ui_adsr(x-60,622,120,24,q[0],q[1],q[2],q[3]);
   charlotte_env_field(i,0,x-48,"A",100,3000);
   charlotte_env_field(i,1,x-16,"D",350,4000);
@@ -226,7 +256,7 @@ function charlotte_env_card(i,x) local(q) (
 
 function charlotte_add_mod(i,env) local(q) (
   env ? (
-    q=env_params+i*4;
+    q=rack_params+i*4;
     q[0]=100; q[1]=350; q[2]=60; q[3]=450;
   );
   rates[i]=env ? -1 : 1;
@@ -234,8 +264,9 @@ function charlotte_add_mod(i,env) local(q) (
 );
 function charlotte_add_source() local(i,q) (
   ui_caption(468,327,"MODULATION   /   VOICE");
+  ui_page==3 && rates[ui_selected-16]>0 && !mods[68*(ui_selected-16)] ? charlotte_clock_input(ui_selected-16,359);
   ui_page==3 && rates[ui_selected-16]<0 ? (
-    i=ui_selected-16; q=env_params+4*i;
+    i=ui_selected-16; q=rack_params+4*i;
     charlotte_module_name(i); ui_caption(468,360,#mod_name);
     ui_adsr(468,378,398,118,q[0],q[1],q[2],q[3]);
     ui_dim(); ui_text(667,524,"Edit A / D / S / R in the selected rack slot",1,1);
@@ -280,10 +311,9 @@ function charlotte_rack() local(i,x,hot,j,p,y,prev,r,remove,q,v) (
       remove && ui_click ? (
         gfx_x=(x+18)*ui_s; gfx_y=617*ui_s;
         gfx_showmenu("Delete module and its links|Cancel")==1 ? (
-          memset(env_params+i*4,0,4);
           pf_stack_unlink(lane,23+i,23+i);
           ui_arm=0;
-          pf_rack_remove(i,rates,synced,shapes+2,grid,via,mods);
+          pf_rack_remove(i,rates,synced,shapes+2,grid,via,mods,rack_params);
           ui_changed();
         );
         ui_click=0;

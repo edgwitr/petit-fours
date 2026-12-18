@@ -60,6 +60,20 @@ function charlotte_targets_view() local(source,i,j,q,id,k,v,row,inputs,at,owner,
     candy_targets(source);
   );
 );
+// A clock change must never silently sever a link or mix voices.
+function charlotte_clock_options(i) local(q,prev,j,ok) (
+  q=mods+68*i; prev=q[2];
+  candy_lfo_options(q+1,504,562,0);
+  (prev~q[2])&1 ? (
+    ok=1; j=0;
+    loop(6,
+      rates[j]>0 && pf_rack_curve(mods+68*j) &&
+        !pf_clock_accept(rates,mods,rack_params,j,rack_params[4*j]) ? ok=0;
+      j+=1;
+    );
+    !ok ? (q[2]=prev; clock_warning=90;);
+  );
+);
 function charlotte_grid() local(i,x,row,hot,j,n) (
   ui_page==3 ? charlotte_rack();
   ui_page!=3 || rates[ui_selected-16]!=0 ? (
@@ -69,7 +83,7 @@ function charlotte_grid() local(i,x,row,hot,j,n) (
     ui_text(448,575,ui_arm ? "Cancel" : "Assign",3,1);
     ui_dim();
     ui_page==3 && !ui_arm && pf_rack_curve(mods+68*(ui_selected-16)) && rates[ui_selected-16]>0 ?
-      candy_lfo_options(mods+68*(ui_selected-16)+1,504,562,0) :
+      charlotte_clock_options(ui_selected-16) :
     ui_page==2 && !ui_arm ? (
       sprintf(#browse,"Macro %d targets",ui_selected-7);
       candy_button(660,562,206,#browse,0) ? (

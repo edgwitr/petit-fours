@@ -4,6 +4,12 @@
 
 macOS の制限付きシェルから REAPER の実行ファイルを直接起動すると、ヘルプ表示でも `_RegisterApplication` で異常終了した（2026-12-18）。この環境ではシェルからの直接起動を避け、実機検証は通常の REAPER の新規タブで行う。
 
+## Charlotte ｜ LFO IN
+
+- [x] 2026-12-18、REAPER 7.35 で模擬入力と DSP 検査 475/475。H → D → C、循環拒否と復元時の切断、Free と Voice / Note、Rate、Restart、入力元の削除を検証。Sorbet を別ファイルで保存し、パッチ全体の一致を確認。Biscuit と通して試聴。
+- [x] 48 kHz、6 基の Voice / Note LFO で音程を変調。36 秒の持続音をオフラインでレンダー。1 声 / 8 声で変更前 22.2 / 4.1 倍、変更後の未接続 22.0 / 3.9 倍、H → G → F → E → D → C を深さ 50% で接続すると 20.3 / 3.5 倍。各 1 回の実時間比。
+- [x] 24 bit PCM 比較で Pollen と Glaze は一致。Free の開始位相を 1 サンプル分そろえたため Orchard・Parfait・Expression は最大差が順に 5・1517・1679。Sorbet は経路自体を変更。
+
 ## 共通表示の整理
 
 - [x] 2026-12-18、REAPER 7.35、48 kHz。模擬入力と処理の検査で Charlotte 466/466、Assort 285/285、Patisserie 360/360、Icing 18/18。Assort の検査には無音時の相関と両ホスト用の IR 短縮表示を追加。メニュー選択は模擬入力。

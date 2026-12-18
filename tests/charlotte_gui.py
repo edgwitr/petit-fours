@@ -54,23 +54,23 @@ click(273,681,'synced[1]==1')
 click(209,681,'rates[1]==2',dy=-40)
 click(234,659,'shapes[3]==1',menu=2)
 
-click(378,682,'rates[2]==-1 && ui_selected==18 && env_params[8]==100')
-click(330,681,'env_params[8]==200',dy=-25)
-click(362,681,'env_params[9]==700',dy=-25)
-click(394,681,'env_params[10]==40',dy=20)
-click(426,681,'env_params[11]==900',dy=-25)
+click(378,682,'rates[2]==-1 && ui_selected==18 && rack_params[8]==100')
+click(330,681,'rack_params[8]==200',dy=-25)
+click(362,681,'rack_params[9]==700',dy=-25)
+click(394,681,'rack_params[10]==40',dy=20)
+click(426,681,'rack_params[11]==900',dy=-25)
 click(330,681)
-click(330,681,'env_params[8]==100')
-click(426,681,'env_params[11]==450',button=2)
+click(330,681,'rack_params[8]==100')
+click(426,681,'rack_params[11]==450',button=2)
 click(448,575,'ui_arm')
 click(480,160,'grid[180]==25 && slider13==2400')
 click(234,630,'ui_selected==17')
 click(149,778,'via[91]==19',menu=17)
-click(420,606,'!rates[2] && !grid[171] && !via[91] && !env_params[8]',menu=1)
+click(420,606,'!rates[2] && !grid[171] && !via[91] && !rack_params[8]',menu=1)
 click(378,682,'rates[2]==-1 && !grid[180]')
 click(448,575,'ui_arm')
 click(480,160,'grid[180]==25')
-click(330,681,'env_params[8]==400',dy=-50)
+click(330,681,'rack_params[8]==400',dy=-50)
 
 # Keep C/D/E, fill F and G, replace H, then exercise a processor chain.
 click(522,630,'mods[204]==2 && mods[207]==8',menu=2)
@@ -81,7 +81,7 @@ click(734,330,'mods[209]==0')
 click(472,364,'mods[208]==1')
 click(666,630,'mods[272]==3',menu=3)
 click(734,330,'mods[292]==0')
-click(463,496,'mods[276]==-0.5')
+click(463,469,'mods[276]==-0.5')
 click(852,606,'!rates[5]',menu=1)
 click(810,630,'mods[340]==1 && mods[341]==0',menu=1)
 click(810,658,'mods[341]==21',menu=19)
@@ -96,7 +96,7 @@ click(480,160,'grid[210]==25')
 click(90,606,'rates[0]==1',menu=2)
 click(132,606,'!rates[0]',menu=1)
 click(90,630,'mods[0]==3',menu=3)
-click(473,408,'mods[5]==0.5')
+click(473,399,'mods[5]==0.5')
 
 click(852,606,'!rates[5]',menu=1)
 click(1070,25,'patch[8]==45 && patch[20]==43 && patch[32]==44 && patch[44]==47 && patch[53]==4',menu=11)
@@ -113,7 +113,7 @@ click(1070,25,'!patch[8] && !patch[302] && slider48>40',menu=4)
 
 click(450,25,menu=1)
 click(560,423,'rates[0]==1 && ui_page==3 && ui_selected==16')
-click(730,423,'rates[1]==-1 && ui_selected==17 && env_params[4]==100')
+click(730,423,'rates[1]==-1 && ui_selected==17 && rack_params[4]==100')
 click(450,25,'rates[0]==0.21 && rates[1]==-1 && grid[170]==58 && grid[166]==44',menu=2)
 click(164,575,'!strcmp(#ui_patch_name,"Pad - Peppermint")')
 click(450,25,'!rates[0] && !rates[1] && !grid[170]',menu=1)
@@ -367,11 +367,11 @@ click(55,503,'slider17==10',button=2)
 click(55,503,'slider17>10',dy=-40)
 click(55,503,'slider17==10',button=2)
 click(730,423,'rates[0]==-1 && ui_selected==16')
-click(106,681,'env_params[2]==40',dy=20)
+click(106,681,'rack_params[2]==40',dy=20)
 click(448,575,'ui_arm')
 click(816,131,'!ui_arm && pf_stack_links(lane,lane[gen_sel])[8]==5 && pf_stack_more(lane,pf_stack_links(lane,lane[gen_sel])+8)[0]==23')
 # Build two independent outputs, insert back into A and move the filter.
-click(450,25,'!rates[0] && !env_params[2]',menu=1)
+click(450,25,'!rates[0] && !rack_params[2]',menu=1)
 click(240,72,'lane[0]==6 && !groups[6]',menu=7)
 click(144,72,'lane[1]==7 && groups[7]==1',menu=5)
 click(387,326,'pf_group_params(groups,1)[6]==2 && !pf_group_params(groups,0)[6]',menu=3)
@@ -410,18 +410,30 @@ click(1100,616,'ui_page==3 && ui_selected==16')
 click(90,655,'rates[0]==1')
 click(565,575,'mods[1]==18',dy=-18)
 click(378,655,'rates[2]==1')
-click(420,606,'!rates[2] && mods[1]==18',menu=1)
+click(90,605,'ui_selected==16')
+click(570,370,'rack_params[0]==3 && rack_params[1]==0.5',menu=2)
+click(690,370,'rack_params[2]==1')
+click(690,370,'!rack_params[2]')
+click(803,370,'rack_params[1]<0',dy=45)
+click(378,605,'ui_selected==18')
+click(570,370,'!rack_params[8]',menu=2)
+click(680,575,'!mods[138] && clock_warning>0')
+click(420,606,'!rates[2] && mods[1]==18 && !rack_params[0] && !rack_params[1]',menu=1)
 click(1100,616,'ui_selected==16')
 click(565,575,'mods[1]==90',dy=-72)
 click(680,575,'mods[2]==1')
 click(810,575,'mods[2]==3 && !pf_rack_bipolar(rates,mods,0)')
 click(90,659,'mods[0]==3 && mods[3]==64 && mods[20]==1 && abs(mods[12]-sqrt(0.5))<0.00001',menu=6)
-click(463,496,'mods[4]==-0.5')
+click(463,469,'mods[4]==-0.5')
 click(90,659,'!mods[0] && shapes[2]==1',menu=2)
 click(90,659,'mods[0]==3 && mods[4]==-0.5 && mods[2]==3',menu=6)
 click(448,575,'ui_arm')
 click(532,131,'lane[226]==23 && !ui_arm')
 click(130,681,'synced[0]==1')
+click(570,528,'rack_params[0]==2 && rack_params[1]==0.5',menu=2)
+click(680,575,'mods[2]==3 && clock_warning>0')
+click(690,528,'rack_params[2]==1')
+click(690,528,'!rack_params[2]')
 
 # Layer a per-note drawing, macro and global LFO on Env D.
 click(448,575,'ui_arm')
@@ -519,17 +531,17 @@ qa_frame==6 ? (
   1151550[3]=1;
   pf_process(qa_cnt,1151450,1151000,1151500,1151550,1151600,0,1);
   1151500[20]==0 ? qa_pass+=1 : strcat(#qa_fail," sample");
-  1151720[0]=1; 1151730[0]=0.25; 1151000[68]=1;
-  pf_rack_tick(1,1151720,1151730,1151740,1151750,1151760,1151000,1151770);
+  1151720[0]=1; 1151720[1]=0.25; 1151000[68]=1;
+  pf_rack_tick(1,1151720,1151740,1151750,1151760,1151000,1151770,1151785);
   qa_r=1151760[1];
-  pf_rack_tick(1,1151720,1151730,1151740,1151750,1151760,1151000,1151770);
-  memset(1220000,0,800);
+  pf_rack_tick(1,1151720,1151740,1151750,1151760,1151000,1151770,1151785);
+  memset(1220000,0,1000);
   qa_mod=1220000; qa_rate=1220410; qa_sync=1220420;
-  qa_note=1220430; qa_states=1220450; qa_shapes=1220560; qa_o=1220570; qa_p=1220580;
+  qa_note=1220800; qa_states=1220600; qa_shapes=1220560; qa_o=1220570; qa_p=1220580;
   qa_rate[0]=qa_rate[1]=1; qa_sync[0]=1; qa_mod[1]=90; qa_mod[2]=3;
-  qa_n=pf_rack_notes(qa_rate,qa_sync,qa_mod,120,qa_note,qa_states);
-  qa_free=pf_rack_prepare(qa_rate,qa_sync,1220590,1220600,1220610,120,qa_mod);
-  qa_n==1 && qa_free==1 && 1220600[0]==1 && qa_note[1]==2/srate && 1220610[0]==1/srate ?
+  qa_ctl=1220750; qa_free=1220840; qa_edge=1220880; qa_phase=1220590;
+  qa_clock.pf_rack_prepare(qa_rate,qa_sync,qa_mod,qa_ctl,120,qa_free,qa_note,qa_phase,qa_states,qa_edge);
+  qa_clock.note_n==1 && qa_clock.free_n==1 && qa_free[0]==1 && qa_note[1]==2/srate && qa_free[1]==1/srate ?
     qa_pass+=1 : strcat(#qa_fail," clocks");
   qa_note[1]=0.25;
   pf_rack_note_tick(1,qa_note,qa_states,0,1,qa_mod,qa_shapes,qa_o,qa_p);
@@ -542,6 +554,36 @@ qa_frame==6 ? (
   qa_first=qa_o[0];
   pf_rack_note_tick(1,qa_note,qa_states,0,3,qa_mod,qa_shapes,qa_o,qa_p);
   !qa_first && qa_o[0]==1 ? qa_pass+=1 : strcat(#qa_fail," restart");
+  // H -> D -> C. Evaluate a later slot first and use its current sample.
+  qa_rate[5]=1; qa_mod[2]=0; qa_shapes[1]=qa_shapes[5]=4;
+  qa_ctl[0]=2; qa_ctl[1]=-0.5; qa_ctl[4]=6; qa_ctl[5]=0.5;
+  !pf_clock_accept(qa_rate,qa_mod,qa_ctl,5,1) && !pf_clock_accept(qa_rate,qa_mod,qa_ctl,1,2) &&
+    !pf_clock_accept(qa_rate,qa_mod,qa_ctl,0,4) ? qa_pass+=1 : strcat(#qa_fail," feedback");
+  qa_clock.pf_rack_prepare(qa_rate,qa_sync,qa_mod,qa_ctl,120,qa_free,qa_note,qa_phase,qa_states,qa_edge);
+  qa_clock.free_n==3 && qa_free[0]==5 && qa_free[4]==1 && qa_free[8]==0 ?
+    qa_pass+=1 : strcat(#qa_fail," dependency");
+  qa_free[5]=0.125; qa_free[9]=0.25;
+  pf_rack_tick(3,qa_free,qa_phase,qa_shapes,qa_o,qa_mod,1151770,qa_edge);
+  qa_phase[1]==0.25 && qa_phase[0]==0.125 ? qa_pass+=1 : strcat(#qa_fail," rate");
+  qa_ctl[20]=1; qa_ctl[21]=0.5;
+  pf_clock_restore(qa_rate,qa_mod,qa_ctl);
+  !qa_ctl[0] && !qa_ctl[1] && qa_ctl[4]==6 && qa_ctl[20]==1 ? qa_pass+=1 : strcat(#qa_fail," repair");
+  qa_ctl[20]=7; qa_ctl[5]=1.2;
+  pf_clock_restore(qa_rate,qa_mod,qa_ctl);
+  !qa_ctl[20] && !qa_ctl[4] ? qa_pass+=1 : strcat(#qa_fail," malformed");
+  qa_ctl[0]=2; qa_ctl[2]=1; qa_mod[1]=0; qa_shapes[0]=2;
+  qa_clock.pf_rack_prepare(qa_rate,qa_sync,qa_mod,qa_ctl,120,qa_free,qa_note,qa_phase,qa_states,qa_edge);
+  pf_rack_tick(3,qa_free,qa_phase,qa_shapes,qa_o,qa_mod,1151770,qa_edge);
+  qa_first=qa_o[0];
+  pf_rack_tick(3,qa_free,qa_phase,qa_shapes,qa_o,qa_mod,1151770,qa_edge);
+  qa_first==-1 && qa_phase[0]==4/srate ? qa_pass+=1 : strcat(#qa_fail," edge");
+  qa_mod[2]=1; qa_rate[1]=-1; qa_ctl[2]=0; qa_ctl[1]=0.5;
+  qa_clock.pf_rack_prepare(qa_rate,qa_sync,qa_mod,qa_ctl,120,qa_free,qa_note,qa_phase,qa_states,qa_edge);
+  qa_note[1]=0.125; qa_o[1]=1;
+  pf_rack_note_tick(1,qa_note,qa_states,0,10,qa_mod,qa_shapes,qa_o,qa_p);
+  qa_o[1]=0;
+  pf_rack_note_tick(1,qa_note,qa_states,1,11,qa_mod,qa_shapes,qa_o,qa_p);
+  qa_states[1]==0.25 && qa_states[4]==0.125 ? qa_pass+=1 : strcat(#qa_fail," voice rates");
   qa_r!=0 && qa_r==1151760[1] && !1151770[1] ? qa_pass+=1 : strcat(#qa_fail," random");
 );
 """)

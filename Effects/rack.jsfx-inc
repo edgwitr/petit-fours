@@ -1,6 +1,6 @@
 // Six stable slots. Positive rate = active non-envelope, zero = empty, negative = ADSR. Only live slots tick.
 // Persistent arrays: rates, sync (quarters per cycle), shapes. Scratch:
-// phases[6], active[6], steps[6]. No DSP state in the patch payload.
+// phases[6], two plans of six four-cell records. No DSP state in the patch payload.
 @init
 // LFO (0) and Draw (3) share a record. q[1] is offset in degrees,
 // q[2] holds Note (1) and Uni (2), q[3]==64 marks a retained drawing.
@@ -12,58 +12,106 @@ function pf_rack_bipolar(rates,mods,i) local(q) (
 function pf_rack_read(q,shape,p) (
   pf_curve_read(q,q[0]==3 ? 5 : shape,p,q[2]&2);
 );
-// Compile Note clocks separately. Each slot owns eight pairs of stamp/phase.
-function pf_rack_notes(rates,sync,mods,bpm,plan,states) local(i,n,q) (
-  i=n=0;
-  loop(6,
-    q=mods+68*i;
-    rates[i]>0 && pf_rack_curve(q) && (q[2]&1) ? (
-      plan[0]=i; plan[1]=pf_curve_step(rates[i],sync[i],bpm);
-      plan+=2; n+=1;
-    ) : memset(states+16*i,0,16);
+// The four controls of a slot are either ADSR or (source 1..6, depth,
+// restart, unused). Only clocks and envelopes precede the Math/Hold pass.
+function pf_rack_voice(rates,mods,i) local(q) (
+  q=mods+68*i;
+  rates[i]<0 || (pf_rack_curve(q) && (q[2]&1));
+);
+function pf_clock_accept(rates,mods,params,i,source) local(j,q,seen) (
+  seen=1<<i;
+  while(source && source>=1 && source<=6 && source==floor(source)) (
+    j=source-1; q=mods+68*j;
+    (seen & (1<<j)) || !rates[j] || q[0]==4 || (q[0]==1 && q[1]) ||
+      (pf_rack_voice(rates,mods,j) && !pf_rack_voice(rates,mods,i)) ? source=-1 :
+      source=rates[j]>0 && pf_rack_curve(q) ? params[4*j] : 0;
+    seen|=1<<j;
+  );
+  !source;
+);
+function pf_clock_restore(rates,mods,params) local(i,v) (
+  i=0; loop(6,
+    v=params+4*i;
+    rates[i]>=0 && (!rates[i] || !pf_rack_curve(mods+68*i) ||
+      !pf_link_valid(v,6,1) || (v[2]!=0 && v[2]!=1) ||
+      !pf_clock_accept(rates,mods,params,i,v[0])) ? memset(v,0,4);
     i+=1;
   );
-  n;
+);
+// Stable topological order, once per block. Free clocks run before all
+// voices. Only the per-note plan can read an envelope or another note clock.
+function pf_rack_prepare(rates,sync,mods,params,bpm,free_plan,note_plan,phases,states,edges)
+instance(free_n,note_n) local(i,n,q,v,src,ready,prev,note,r,plan,bit) (
+  free_n=note_n=ready=i=0;
+  loop(6,
+    q=mods+68*i; note=pf_rack_voice(rates,mods,i);
+    rates[i]<=0 || q[0]==4 ? ready|=1<<i;
+    rates[i]<=0 || note ? phases[i]=0;
+    !note || rates[i]<=0 ? memset(states+24*i,0,24);
+    v=params+4*i;
+    r=rates[i]>0 && pf_rack_curve(q) && v[2] ? v[0] : 0;
+    r && note ? r+=6;
+    edges[6+i]!=r ? (
+      edges[i]=0; edges[6+i]=r;
+      n=0; loop(8,states[24*i+3*n+2]=0; n+=1;);
+    );
+    i+=1;
+  );
+  while(
+    prev=ready; i=0;
+    loop(6,
+      bit=1<<i;
+      !(ready&bit) ? (
+        q=mods+68*i; v=params+4*i;
+        src=pf_rack_curve(q) ? v[0] : 0;
+        !src || (src>=1 && src<=6 && (ready & (1<<(src-1)))) ? (
+          pf_rack_voice(rates,mods,i) ? (plan=note_plan+4*note_n; note_n+=1;) :
+            (plan=free_plan+4*free_n; free_n+=1;);
+          plan[0]=i; plan[1]=pf_curve_step(rates[i],sync[i],bpm);
+          q[0]==2 ? plan[1]/=pf_pattern_length(q);
+          // Restart uses 2, outside the signed depth range.
+          plan[2]=src; plan[3]=v[2] ? 2 : v[1];
+          ready|=bit;
+        );
+      );
+      i+=1;
+    );
+    ready!=63 && ready!=prev;
+  );
+);
+// Both clocks read the current phase before advancing to the next sample.
+function pf_clock_step(plan,outputs,phase,edge) local(x) (
+  x=outputs[plan[2]-1];
+  plan[3]==2 ? (
+    pf_rising(edge,x) ? phase[0]=0;
+    plan[1];
+  ) : pf_lfo_rate_mod(plan[1],x,plan[3]);
 );
 function pf_rack_note_tick(n,plan,states,voice,stamp,mods,shapes,outputs,phases)
-local(i,q,p) (
+local(i,q,p,b,step) (
   loop(n,
-    i=plan[0]; q=mods+68*i;
-    p=pf_curve_note(states+16*i+2*voice,stamp,plan[1]);
+    i=plan[0]; q=mods+68*i; b=states+24*i+3*voice;
+    step=plan[2] ? pf_clock_step(plan,outputs,b+1,b+2) : plan[1];
+    p=pf_curve_note(b,stamp,step);
     phases[i]=pf_curve_phase(p,q[1]);
     outputs[i]=pf_rack_read(q,shapes[i],phases[i]);
-    plan+=2;
+    plan+=4;
   );
 );
-function pf_rack_prepare(rates,sync,phases,active,steps,bpm,mods)
-local(i,n,r,q) (
-  i=n=0;
-  loop(6,
-    r=rates[i]; q=mods+68*i;
-    r>0 && q[0]<4 && !(pf_rack_curve(q) && (q[2]&1)) ? (
-      active[n]=i;
-      steps[n]=pf_curve_step(r,sync[i],bpm);
-      q[0]==2 ? steps[n]/=pf_pattern_length(q);
-      n+=1;
-    ) : phases[i]=0;
-    i+=1;
-  );
-  n;
-);
-function pf_rack_tick(count,active,steps,phases,shapes,outputs,mods,clocked)
-local(i,j,q,prev) (
-  j=0;
+function pf_rack_tick(count,plan,phases,shapes,outputs,mods,clocked,edges)
+local(i,q,prev,step) (
   loop(count,
-    i=active[j]; q=mods+68*i;
+    i=plan[0]; q=mods+68*i;
+    step=plan[2] ? pf_clock_step(plan,outputs,phases+i,edges+i) : plan[1];
     prev=phases[i];
-    phases[i]=pf_lfo_tick(prev,steps[j]);
+    phases[i]=pf_lfo_tick(prev,step);
     q[0]==1 ? (
       clocked[i]=phases[i]<prev || prev==0;
       clocked[6+i]=pf_sample_hold(clocked[6+i],clocked[i],0,1);
       outputs[i]=clocked[6+i];
     ) : q[0]==2 ? outputs[i]=pf_pattern(q,phases[i])
-      : outputs[i]=pf_rack_read(q,shapes[i],pf_curve_phase(phases[i],q[1]));
-    j+=1;
+      : outputs[i]=pf_rack_read(q,shapes[i],pf_curve_phase(prev,q[1]));
+    plan+=4;
   );
 );
 function pf_processors(mods,order,held) local(i,n,q) (
@@ -97,11 +145,12 @@ local(i,j,q,a,b,h) (
 );
 // Removing a controller also disconnects routes it gated. Leaving the
 // underlying route at full strength could cause an abrupt level change.
-function pf_rack_remove(i,rates,sync,shapes,grid,via,mods) local(j,q) (
-  memset(mods+68*i,0,68);
+function pf_rack_remove(i,rates,sync,shapes,grid,via,mods,params) local(j,q) (
+  memset(params+4*i,0,4); memset(mods+68*i,0,68);
   j=0;
   loop(6,
     q=mods+68*j;
+    rates[j]>0 && pf_rack_curve(q) && params[4*j]==i+1 ? memset(params+4*j,0,4);
     (q[0]==1 || q[0]==4) && q[1]==17+i ? q[1]=(q[0]==1 ? -1 : 0);
     q[0]==4 && q[2]==17+i ? q[2]=0;
     j+=1;

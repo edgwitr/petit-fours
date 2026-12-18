@@ -83,7 +83,7 @@ function named_open(t) (
 );
 function named_badge(t,x,y) local(n,h,id,w,armed,hit) (
   n=named_collect(t); h=n ? named_list[0] : 0;
-  armed=ui_arm && ui_page ? charlotte_source_id() : 0;
+  armed=charlotte_armed();
   n>1 ? sprintf(#from,"%d mods   /   Edit",n) :
   n ? (id=named_source(h); charlotte_name(id);) :
     strcpy(#from,"+ Mod");
@@ -93,11 +93,10 @@ function named_badge(t,x,y) local(n,h,id,w,armed,hit) (
     named_amount(h,t,x+w+2,y,98-w-23);
     candy_button(x+79,y,19,"+",0) ? (layer_warning=0; named_open(t););
   );
-  armed && charlotte_available(armed) && (hit || (ui_click && ui_knob_hit(x+49,y-61,0))) ? (
+  charlotte_assign_hit(armed,x+49,y-61,0,hit) ? (
     h=named_find(n,armed);
     named_change(t,n,h,h ? 0 : armed);
     layer_warning ? named_open(t);
-    ui_click=ui_arm=0;
   ) : hit ? (
     layer_warning=0;
     n>1 ? named_open(t) : (

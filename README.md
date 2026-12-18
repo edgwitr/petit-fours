@@ -621,7 +621,12 @@ Del でモジュールを削除すると、そのモジュールが深さを制�
 
 [CharlotteGlaze.RPP](Examples/CharlotteGlaze.RPP) は 100 BPM の 4 小節。Slice の **Position → 4 mods / Edit** で Global LFO A、Env C、Macro 1、Velocity の深さを調整できる。LFO A は FX の Sift Cutoff にも接続している。Macro 1 を上げると Slice の読み取り位置が手前へ移り、Sift が開く。Env C の深さを 0 にすると、各打鍵で始まる動きだけを止められる。Cinnamon が和音を、Biscuit がリズムを担当する。
 
-[CharlotteSorbet.RPP](Examples/CharlotteSorbet.RPP) は Biscuit に合わせて低音を伸ばし、上の音をずらして重ねる 4 小節。Draw C が 1.5 拍で Cinnamon の Position と Sift の Cutoff を動かす。再生中に RACK 上部の **Voice / Note** を押して **Free** に切り替えると、別々に立ち上がっていた音色が同じタイミングで揺れる。
+**LFO IN** は RACK の LFO / Draw ごとに 1 入力。変調したい側を選び、**+ Source** から別の LFO、Draw、Step、ランダム Hold を選ぶ。Voice / Note なら Env や声別の LFO / Draw も使える。自己参照と循環する候補は表示しない。
+
+- **Rate** は Hz・拍ともに速度を変える。深さ +100% で入力が −1 なら ¼ 倍、0 なら等速、+1 なら 4 倍。負の深さで反転する。0% は接続を残し、None で外す。
+- **Restart** は入力が 0 以下から正になるたびに設定した開始位相へ戻る。最初から正なら初回も発火する。
+
+[CharlotteSorbet.RPP](Examples/CharlotteSorbet.RPP) は Biscuit に合わせて低音を伸ばし、上の音をずらして重ねる 4 小節。4 拍の LFO D が Draw C の速度を揺らし、C が Cinnamon の Position と Sift の Cutoff を動かす。C の **Rate** を 0% にすると一定の 1.5 拍に戻る。**Voice / Note** を **Free** に切り替えると和音の揺れがそろう。
 
 - **Phase** を上下にドラッグすると、波形の読み始めを 0〜359 度でずらせる。Voice / Note は打鍵ごとにその位置から開始する。
 - **Bi** は −1〜1、**Uni** は 0〜1。Draw の中央線は Bi で 0、Uni で 0.5 に相当する。
