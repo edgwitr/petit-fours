@@ -352,6 +352,7 @@ rack_recalled ? (
     ui_i-=1;
   );
 );
+ui_read_drop();
 wave_dialog ? ui_wave_dialog() : named_editor ? named_editor_view(395,235) : layer_pair ? (
   layer_synth ? charlotte_layers(395,235) : candy_fx_layers(395,235);
 ) : targets_macro ? charlotte_targets_view() : (

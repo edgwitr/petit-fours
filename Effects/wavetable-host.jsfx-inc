@@ -1,5 +1,5 @@
 // One shared table, independent selectors in the oscillator records.
-// The clip staging buffer is idle while the wave dialog owns file drops.
+// Wave imports borrow the clip staging buffer only when no clip is pending.
 @init
 function pf_host_wave() (pf_clip(5)+4+2*pf_clip_limit(););
 function pf_host_wave_init() (pf_wave_init(pf_host_wave(),pf_clip(5)+4););

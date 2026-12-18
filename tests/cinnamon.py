@@ -154,17 +154,17 @@ qa==39 ? check(!editing,"done");
 qa==42 ? check(!using_wave,"factory");
 qa==45 ? check(using_wave,"user");
 qa==5 ? (
-  cycle=0; cinnamon_drop(file_open("FOLDER/one.wav"));
+  cycle=0; cinnamon_drop(file_open("FOLDER/one.wav"),0,cycle);
   check(!wave_error && wave[0]==1 && abs(wave[17]-0.5)<0.001 && abs(wave[1])<0.001,"mono");
 );
 qa==9 ? (
   check(using_wave && !span && abs(pf_table_read(active_bank,0.25,0)-0.48)<0.001,"single");
-  cinnamon_drop(file_open("FOLDER/flat.wav")); check(wave_error==5,"DC");
-  cinnamon_drop(file_open("FOLDER/stereo.wav")); check(wave_error==2,"stereo");
-  cinnamon_drop(-1); check(wave_error==1,"bad");
-  cycle=256; cinnamon_drop(file_open("FOLDER/long.wav")); check(wave_error==3,"long");
+  cinnamon_drop(file_open("FOLDER/flat.wav"),0,cycle); check(wave_error==5,"DC");
+  cinnamon_drop(file_open("FOLDER/stereo.wav"),0,cycle); check(wave_error==2,"stereo");
+  cinnamon_drop(-1,0,cycle); check(wave_error==1,"bad");
+  cycle=256; cinnamon_drop(file_open("FOLDER/long.wav"),0,cycle); check(wave_error==3,"long");
   check(wave[0]==1 && abs(wave[17]-0.5)<0.001,"preserve");
-  cycle=4096; cinnamon_drop(file_open("FOLDER/full.wav"));
+  cycle=4096; cinnamon_drop(file_open("FOLDER/full.wav"),0,cycle);
   check(!wave_error && wave[0]==25 && abs(wave[24*64+17]-0.5)<0.001,"full");
 );
 qa==14 ? (
@@ -191,7 +191,7 @@ qa==14 ? (
     i+=1;
   );
   check(err<0.00001,"sweep");
-  cycle=256; cinnamon_drop(file_open("FOLDER/pair.wav"));
+  cycle=256; cinnamon_drop(file_open("FOLDER/pair.wav"),0,cycle);
   check(!wave_error && wave[0]==2 && wave_tail==7,"pair");
 );
 qa==19 ? (

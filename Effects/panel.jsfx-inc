@@ -19,6 +19,15 @@ function ui_text(x,y,label,font,center) local(tw,th) (
 function ui_hit(x,y,w,h) (
   ui_x>=x && ui_x<x+w && ui_y>=y && ui_y<y+h;
 );
+// Poll once per frame in file-aware panels, even if no target is visible.
+function ui_read_drop() (
+  ui_dropped=!ui_down && gfx_getdropfile(0,#drop_path);
+  ui_dropped ? gfx_getdropfile(-1);
+  ui_dropped;
+);
+function ui_drop_at(x,y,w,h) (
+  ui_dropped && ui_hit(x,y,w,h) ? (ui_dropped=0; 1;) : 0;
+);
 function ui_button(x,y,w,h,label,on) local(hot) (
   hot=ui_hit(x,y,w,h);
   hot || on ? ui_color() : ui_pair(0.96,0.91,0.85,0.24,0.19,0.21);

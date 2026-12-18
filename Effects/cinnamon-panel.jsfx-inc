@@ -1,10 +1,10 @@
 // One editable table per instance. Build off the audio thread, then swap
 // the finished bank at the next block boundary.
 @init
-function cinnamon_publish() (
+function cinnamon_publish(slot) (
   pf_wave_build(staging,next_bank);
   memcpy(wave,staging,1+64*staging[0]);
-  wave_dialog ? wave_dialog[0]=pf_table_count() : wave[pf_wave_size()]=1;
+  slot ? slot[0]=pf_table_count() : wave[pf_wave_size()]=1;
   wave_pending=1; wave_error=wave_samples=0;
   ui_changed();
 );
@@ -14,7 +14,7 @@ function cinnamon_edit(j) (
   memcpy(drawing+4,wave+1+64*j,64);
   ui_dial_write(wave_pos,100*j/max(1,wave[0]-1),1);
 );
-function cinnamon_draw() local(j,changed) (
+function cinnamon_draw(slot) local(j,changed) (
   sprintf(#frame_label,"Frame %d / %d",frame+1,wave[0]);
   ui_caption(180,79,#frame_label);
   frame && ui_button(276,67,30,24,"<",0) ? cinnamon_edit(frame-1);
@@ -23,13 +23,13 @@ function cinnamon_draw() local(j,changed) (
     memcpy(staging,wave,1+64*wave[0]);
     staging[0]+=1;
     memcpy(staging+1+64*wave[0],drawing+4,64);
-    cinnamon_publish(); cinnamon_edit(wave[0]-1);
+    cinnamon_publish(slot); cinnamon_edit(wave[0]-1);
   );
   wave[0]>1 && ui_button(438,67,56,24,"Delete",0) ? (
     memcpy(staging,wave,1+64*frame);
     staging[0]-=1;
     memcpy(staging+1+64*frame,wave+65+64*frame,64*(staging[0]-frame));
-    cinnamon_publish(); cinnamon_edit(min(frame,wave[0]-1));
+    cinnamon_publish(slot); cinnamon_edit(min(frame,wave[0]-1));
   );
   ui_pattern_clear(drawing,500,67,56);
   ui_button(562,67,66,24,"Done",0) ? editing=0;
@@ -39,19 +39,40 @@ function cinnamon_draw() local(j,changed) (
     changed ? (
       memcpy(staging,wave,1+64*wave[0]);
       memcpy(staging+1+64*frame,drawing+4,64);
-      cinnamon_publish();
+      cinnamon_publish(slot);
     );
   );
 );
-function cinnamon_drop(fd) (
-  wave_error=pf_wave_import(fd,cycle,wave_raw,staging);
-  !wave_error ? (editing=0; cinnamon_publish(); wave_samples=import_size;);
+function cinnamon_drop(fd,slot,length) (
+  wave_error=pf_wave_import(fd,length,wave_raw,staging);
+  !wave_error ? (editing=0; cinnamon_publish(slot); wave_samples=import_size;);
+);
+function cinnamon_import(slot,length) (
+  clip_pending || wave_pending ? wave_error=6 :
+    cinnamon_drop(file_open(#drop_path),slot,length);
+);
+function cinnamon_error() (
+  wave_error==1 ? "Cannot read audio" : wave_error==2 ? "Mono WAV only" :
+  wave_error==3 ? "Max 25 frames, 4096 samples each" : wave_error==4 ? "No complete cycle (min 4 samples)" :
+  wave_error==5 ? "No audible harmonics" : "Import pending";
 );
 function ui_wave_view(base,k,pos,x,y,w,h) (
   k==pf_table_count() ? (
     wave[0] ? ui_table_slices(wave_pending ? next_bank : user_bank,0,pos,x,y,w,h,wave[0]-1) :
       (ui_dim(); ui_text(x+w/2,y+h/2,"Empty User table",3,1););
   ) : ui_table_view(base,k,pos,x,y,w,h);
+);
+// A tile always takes one cycle, independent of the editor's last choice.
+function ui_wave_tile(slot,pos,x,y,w,h) (
+  ui_drop_at(x,y,w,h) ? (
+    cinnamon_import(slot,0);
+    wave_notice=slot; wave_until=time_precise()+3;
+  );
+  ui_wave_view(table_base,slot[0],pos,x,y,w,h);
+  wave_error && wave_notice==slot && time_precise()<wave_until ? (
+    ui_panel(x,y,w,22); ui_warning();
+    ui_text(x+4,y+11,wave_error==3 ? "Max 4096 samples. Use Edit" : cinnamon_error(),3,0);
+  );
 );
 function ui_cinnamon(slot,pos_id,base,live) local(flag,on,pick,i,k) (
   wave_pos=pos_id; k=slot ? slot[0] : slider9;
@@ -67,11 +88,8 @@ function ui_cinnamon(slot,pos_id,base,live) local(flag,on,pick,i,k) (
   !on && wave[0] && ui_button(25,124,135,23,slot ? "Use shared table" : "Return to User",0) ? (
     slot ? slot[0]=pf_table_count() : flag[0]=1; ui_changed();
   );
-  (!slot || wave_dialog) && !clip_pending && !wave_pending && gfx_getdropfile(0,#wave_path) ? (
-    cinnamon_drop(file_open(#wave_path)); gfx_getdropfile(-1);
-    wave_pending ? on=1;
-  );
-  editing && !wave_pending ? cinnamon_draw() : (
+  ui_dropped ? (cinnamon_import(slot,cycle); !wave_error ? on=1;);
+  editing && !wave_pending ? cinnamon_draw(slot) : (
     ui_wave_view(base,on ? pf_table_count() : k,live,180,67,445,180);
   );
   cycle ? sprintf(#cycle,"%d samples",cycle) : strcpy(#cycle,"Single cycle");
@@ -86,15 +104,13 @@ function ui_cinnamon(slot,pos_id,base,live) local(flag,on,pick,i,k) (
       staging[0]=1; i=0; loop(64,
         staging[1+i]=pf_table_read(pf_table_bank(base,k),i/64,ui_dial_value(pos_id)*0.01); i+=1;
       );
-      cinnamon_publish();
+      cinnamon_publish(slot);
     );
     cinnamon_edit(floor(ui_dial_value(pos_id)*0.01*(wave[0]-1)+0.5));
   );
   wave_error ? (
     ui_warning();
-    strcpy(#wave_info,wave_error==1 ? "Cannot read audio" : wave_error==2 ? "Mono WAV only" :
-      wave_error==3 ? "Max 25 frames, 4096 samples each" : wave_error==4 ? "No complete cycle (min 4 samples)" :
-      "No audible harmonics");
+    strcpy(#wave_info,cinnamon_error());
   ) : (
     ui_dim();
     on && wave_samples ? sprintf(#wave_info,"%d samples    /    %d frames    /    %d unused",wave_samples,wave[0],wave_tail) :

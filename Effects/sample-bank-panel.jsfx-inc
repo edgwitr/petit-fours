@@ -19,8 +19,5 @@ function ui_clip(owner,x,y,w,h,mark) local(t,id,j,a,c,peak,k,mid) (
     clip_error ? strcpy(#clip_info,clip_error==2 ? "Too long  /  Max 192000 frames" : "Cannot read audio");
   ui_dim(); ui_text(x,y+h+11,#clip_info,3,0);
   id && ui_button(x+w-58,y+h+1,58,21,"Cup",0) ? (pf_clip_drop(owner); clip_error=0; ui_changed(););
-  !clip_pending && gfx_getdropfile(0,#clip_path) ? (
-    ui_hit(x,y,w,h+22) ? pf_clip_stage(owner,file_open(#clip_path));
-    gfx_getdropfile(-1);
-  );
+  ui_drop_at(x,y,w,h+22) && !clip_pending ? pf_clip_stage(owner,file_open(#drop_path));
 );

@@ -263,8 +263,8 @@ function tir_zone_panel() local(z,m,i,y,x) (
   );
 );
 function tir_panel() local(choice,dropped) (
+  dropped=ui_read_drop();
   pending ? (ui_caption(240,26,"Importing audio...");) : (
-    dropped=!ui_down && gfx_getdropfile(0,#tir_path);
     ui_click ? notice=0;
     dropped || ((ui_click || ui_reset) && (ui_x>=568 || ui_y>=466)) ? follow=0;
     ui_button(218,12,144,28,"Factory   /   Map",0) ? (
@@ -274,9 +274,7 @@ function tir_panel() local(choice,dropped) (
     );
     tir_map_panel(); tir_list(); tir_zone_panel();
     tir_wave();
-    dropped ? (
-      notice=tir_stage(#tir_path,selected); gfx_getdropfile(-1);
-    );
+    dropped ? notice=tir_stage(#drop_path,selected);
     tir_strip(2,432,7,152,"Attack","%.0f ms",1,1000,1,3,1);
     tir_strip(3,596,7,152,"Release","%.0f ms",5,3000,1,180,1);
     tir_strip(1,760,7,152,"Output","%.1f dB",-60,0,0.1,-15,0);

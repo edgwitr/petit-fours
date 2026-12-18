@@ -84,6 +84,7 @@ ui_entry("Obsidian"); ui_param(97); ui_param(-12); ui_param(6); ui_param(230); u
 ui_factory(660);
 ui_panel(14,50,632,270);
 ui_caption(30,77,"TABLE");
+ui_read_drop();
 ui_cinnamon(0,1,bank,layer_display);
 <? voice_knob(1,91,201); ?>;
 ui_orange(); sprintf(#scan,"LIVE   %.1f %%",100*layer_display);

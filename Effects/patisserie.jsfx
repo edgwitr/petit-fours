@@ -129,6 +129,7 @@ strcpy(#ui_hint,!patch_ok ? "Invalid patch. Check connections." :
   "Select a source in I/O or use Route to... for multiple destinations.");
 ui_edit_begin();
 ui_begin(974,668,"PATISSERIE","MODULAR SYNTH",1,0.61,0.68,0.65,0.16,0.27,2);
+ui_read_drop();
 wave_dialog ? ui_wave_dialog() : (
 ui_panel(16,58,222,430); ui_panel(250,58,418,430); ui_panel(680,58,278,430);
 ui_choice(3,0,0,620,11,80,"MIDI"); ui_choice(3,1,0,700,11,80,"Auto");

@@ -4,6 +4,11 @@
 
 macOS の制限付きシェルから REAPER の実行ファイルを直接起動すると、ヘルプ表示でも `_RegisterApplication` で異常終了した（2026-12-18）。この環境ではシェルからの直接起動を避け、実機検証は通常の REAPER の新規タブで行う。
 
+## 波形とサンプルのドロップ ｜ 2026-12-18、REAPER 7.35
+
+- [x] [drops.py](tests/drops.py) でファイルの受け渡しと座標を模擬し、音声側への反映を手動で進めた。Patisserie と Charlotte 各 8/8、Cinnamon 2/2、Slice と Granita 各 3/3、Tiramisu 2/2。範囲外の入力が残らず、Slice の取り込み中に Cinnamon が作業領域を上書きしない。Edit の周期長も維持。
+- [ ] Finder から両ホストの小さな波形表示へ直接ドロップする。単体版で確認済みの操作をホストでも確認する。
+
 ## 配布物と記録 ｜ 2026-12-18、REAPER 7.35
 
 - [x] 追跡ファイルだけを一時フォルダに展開し、そこで Git の索引を作り直して検査した。`python3 -B tests/package.py` で 80 種の依存関係、308 音色、共有ラック 11 種、53 プロジェクト、外部 WAV と説明のリンクを照合。scores、charlotte、mint、sprout、flowers、layers、patisserie も通過。MIDI 入りは 50 曲。Chocolat と Whipped Cream は両方とも生成し、tests/themes.py で各 382 設定・1,266 項目を確認。

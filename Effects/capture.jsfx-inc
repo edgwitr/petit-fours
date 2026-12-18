@@ -124,10 +124,7 @@ local(p,v,ratio,n,sum,span,start,phase,second,r) (
 function ui_capture() local(n,j,x,y,prev,ready,w) (
   w=cap_slice ? 448 : 348; ui_panel(14,178,w+144,100);
   ready=!pending && !request && !restore_link;
-  ready && gfx_getdropfile(0,#drop_path) ? (
-    !recording ? rejected=!pf_tape_stage(#drop_path);
-    gfx_getdropfile(-1);
-  );
+  ui_read_drop() && ready && !recording ? rejected=!pf_tape_stage(#drop_path);
   n=tape[0];
   ui_button(24,188,108,29,recording ? "Stop" : "Capture",recording) && ready && !pending ? request=1;
   n>1 ? (

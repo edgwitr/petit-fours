@@ -122,8 +122,8 @@ function charlotte_cinnamon_view(id,q,base) local(a,b) (
     table_zoom=table_zoom==id ? 0 : id;
   b=pf_stack_links(lane,id);
   a=max(0,min(1,q[1]*0.01+pf_stack_live(lane,b,lane_live+1)));
-  table_zoom==id ? ui_wave_view(table_base,q[5],a,350,92,500,193) :
-    ui_wave_view(table_base,q[5],a,345,207,500,84);
+  table_zoom==id ? ui_wave_tile(q+5,a,350,92,500,193) :
+    ui_wave_tile(q+5,a,345,207,500,84);
   table_zoom==id;
 );
 function charlotte_slice_view(id,q,base) local(j,b,mark) (

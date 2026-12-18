@@ -36,7 +36,7 @@ if '--replace' in sys.argv:
     with wave.open(str(wav),'wb') as f:
         f.setparams((1,2,32000,0,'NONE',''))
         f.writeframes(struct.pack('<301h',*(round(16384*math.sin(2*math.pi*i/301)) for i in range(301))))
-    src=src[:src.index('qa_frame==30')]+f'qa_frame==80 ? cinnamon_drop(file_open("{wav}"));\n'+src[src.index('ui_cinnamon(0,'):]
+    src=src[:src.index('qa_frame==30')]+f'qa_frame==80 ? cinnamon_drop(file_open("{wav}"),0,cycle);\n'+src[src.index('ui_cinnamon(0,'):]
 with fixture.open('x') as f:
     f.write(src)
 out=song.with_name('CinnamonUndo.RPP')

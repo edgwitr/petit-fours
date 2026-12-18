@@ -13,17 +13,22 @@ subprocess.run(["python3", "tests/recipes.py"], cwd=root, check=True)
 subprocess.run(["python3", "tests/products.py"], cwd=root, check=True)
 files = set(subprocess.check_output(
     ['git', 'ls-files', '-z'], cwd=root, text=True).split('\0'))
+drop_readers = set()
 for name in files:
     if name.startswith('Effects/') and name.endswith(('.jsfx','.jsfx-inc')):
-        for lib in re.findall(r'include\("([^"]+)"\)', (root/name).read_text()):
+        source = (root/name).read_text()
+        if "gfx_getdropfile(" in source:
+            drop_readers.add(name)
+        for lib in re.findall(r'include\("([^"]+)"\)', source):
             assert 'Effects/'+lib in files, (name,lib)
-    assert not name.lower().endswith(('.ini', '.reaperthemezip', '-check.jsfx', '.rpp-bak', '.reapeaks')), name
+    assert not name.lower().endswith(('.ini', '.reaperthemezip', '-check.jsfx', '-check.jsfx-inc', '.rpp-bak', '.reapeaks')), name
     if name.endswith('.md'):
         for target in re.findall(r'\]\(([^)#]+)', (root/name).read_text()):
             if ':' not in target:
                 assert normpath(Path(name).parent / unquote(target)) in files, (name, target)
     assert not name.startswith('Actions/live/'), name
 
+assert drop_readers == {'Effects/panel.jsfx-inc'}, drop_readers
 fx = root / 'Effects'
 modules = {Path(name).name for name in files if name.endswith('.jsfx')}
 # Check the public module table against the shipped files and stable rack IDs.
