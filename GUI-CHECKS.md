@@ -4,6 +4,12 @@
 
 macOS の制限付きシェルから REAPER の実行ファイルを直接起動すると、ヘルプ表示でも `_RegisterApplication` で異常終了した（2026-12-18）。この環境ではシェルからの直接起動を避け、実機検証は通常の REAPER の新規タブで行う。
 
+## 大掃除 ｜ 2026-12-18、REAPER 7.35、96 kHz
+
+- [x] [Tiramisu](tests/tiramisu_gui.py) 83/83。Carousel の MIDI 60 と画面鍵盤の模擬入力を交互に鳴らし、両方が独立に Cup → Walnut と進む。試奏で Follow を更新せず、Panic 後は両方が Cup に戻る。
+- [x] [Ganache](tests/ganache_hosts.py) 単体、Assort、Charlotte で検査用ステレオ IR の全 96,000 フレームを比較。保存・復元と差し替え後の再読込で最大誤差 0.000001 未満。両ラックで Cab + Room、Hall + バイパス中の File は読込不要、Hall + 有効な File は読込対象と判定。
+- [x] [Assort](tests/assort_gui.py) 290/290。初回は Room の FFT 比較のみ失敗。実行中のラックと重なっていた検査バッファをラックと IR の間へ移し、同じ許容誤差で再検査した。
+
 ## Ganache ｜ 2026-12-18、REAPER 7.35
 
 [ganache.py](tests/ganache.py) は一時 WAV とミュートした検査プロジェクトを生成する。引数なし、`--fixed`、`--baseline` で 2 段、固定幅、旧版 8edc25f を比較。検査後にタブを閉じて `--clean`。各 DSP 内のレートを指定し、デバイス設定は変更しない。1・2 秒はモノ、4 秒はステレオ。旧版は全条件モノで 32,768 フレームに短縮され、末尾の反射は消えた。新版は左右の入力を 6 サンプルずらし、全 9 条件で末尾まで誤差 0.000001 未満。

@@ -422,7 +422,7 @@ function candy_routing(x,y,step,w,compact) local(i,flag) (
 );
 // Formatting is shared. Each host owns the caption, controls and placement.
 function candy_reduction(kind) (kind==10 || (kind>=16 && kind<=18););
-function candy_stats(kind,meter,compact) local(seconds,limit) (
+function candy_stats(kind,meter,compact) local(seconds,limit,q) (
   candy_reduction(kind) ? (
     sprintf(#stats,compact ? "Reduction    %.1f dB" : "%.1f dB",meter[14]);
   ) : kind==12 ? (
@@ -430,6 +430,9 @@ function candy_stats(kind,meter,compact) local(seconds,limit) (
       pf_db(max(0.000001,meter[9])),pf_db(max(0.000001,meter[10])),
       meter[13]/sqrt(max(10^-24,meter[11]*meter[12])));
   ) : kind==47 ? (
+    q=pf_box_row(patch,selected);
+    q[1] ? strcpy(#stats,"Bypassed") :
+    !pf_box_uses_file(q) ? strcpy(#stats,pf_ir_name(pf_fx_model_value(q[2]))) :
     !pf_ir_length ? strcpy(#stats,compact ? "File needs an IR above" : "File needs an IR above. Empty file passes dry.") :
     pf_ir_truncated ? sprintf(#stats,compact ? "IR truncated to %d samples" : "File truncated to %d samples.",pf_ir_limit()) :
     sprintf(#stats,"File    %s    %.3f s",ir_file.channels==2 ? "Stereo" : "Mono",pf_ir_length/srate);
@@ -458,7 +461,7 @@ function candy_editor(first_macro,fx_state,sources) local(gu,gm,meter,kind) (
     gm=min(382,max(0,meter[14]*382/24)); ui_color(); ui_box(408-gm,475,gm,11);
   ) : kind==12 || kind==13 || kind==47 ? (
     ui_caption(26,456,kind==12 ? "OUTPUT" : kind==13 ? "TEMPO SYNC" : "CAB    /    ROOM    /    HALL    /    FILE");
-    kind==47 && candy_button(302,442,104,"Reload IR",0) ? pf_ir_reload=1;
+    kind==47 && pf_box_uses_file(pf_box_row(patch,selected)) && candy_button(302,442,104,"Reload IR",0) ? pf_ir_reload=1;
     ui_dim(); ui_text(26,482,#stats,1,0);
   ) : kind==46 ? (
     ui_caption(26,456,"12 BANDS    /    MORE > KEY");

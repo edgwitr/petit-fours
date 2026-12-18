@@ -46,6 +46,7 @@ plan=pf_reserve(tir_size());
 readers=pf_reserve(9*4*tir_reader_size());
 preview_zone=pf_reserve(pf_zone_width());
 turns=pf_reserve(128*8);
+preview_turns=pf_reserve(128*8);
 choices=pf_reserve(8);
 hits=pf_reserve(4);
 peaks=pf_reserve(2048);

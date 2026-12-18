@@ -21,23 +21,23 @@ function tir_first(p) (readers+p/stride*4*tir_reader_size(););
 function tir_mod(pair) (pair[0] ? slider(4+pair[0])*0.01*pair[1] : 0;);
 // Choose once per matching group and key. Ordinary layers always play.
 // Store the last row, not a count: excluded velocity bands are skipped.
-function tir_choose(key,vel) local(i,n,g,k,j) (
+function tir_choose(key,vel,rotation) local(i,n,g,k,j) (
   n=i=0; memset(choices,0,8);
   while((i=pf_zone_next(tir_rows(plan),plan[1],i,key,vel))>0 && n<4) (
     g=tir_play(plan,i)[2];
     !g ? (hits[n]=i; n+=1;) : (
       k=key*8+g-1; j=choices[g-1];
-      !j || (j<=turns[k] && i>turns[k]) ? choices[g-1]=i;
+      !j || (j<=rotation[k] && i>rotation[k]) ? choices[g-1]=i;
     );
   );
   g=0; loop(8,
     choices[g] && n<4 ? (
-      turns[key*8+g]=hits[n]=choices[g]; n+=1;
+      rotation[key*8+g]=hits[n]=choices[g]; n+=1;
     ); g+=1;
   ); n;
 );
 function tir_note(key,ch,vel,audition) local(i,p,v,z,m,pan,a,g,j,n,x) (
-  n=tir_choose(key,vel);
+  n=tir_choose(key,vel,audition ? preview_turns : turns);
   audition ? p=voices*stride : (
     probe[0]=key; probe[1]=vel;
     n ? (
@@ -116,7 +116,8 @@ function tir_listen(id) local(p,v) (
 );
 function tir_block() local(i,t,z,p,n,state) (
   rebind || panic ? (
-    memset(0,0,events); memset(lit,0,32); memset(turns,0,128*8); panic=preview=0;
+    memset(0,0,events); memset(lit,0,32); memset(turns,0,128*8);
+    memset(preview_turns,0,128*8); panic=preview=0;
   );
   rebind ? (
     i=1; loop(tir_count(),

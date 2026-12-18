@@ -530,7 +530,8 @@ qa_frame==23 || qa_frame==24 ? (
 );
 // Compare the hybrid engine against direct taps across boundaries and wrap.
 qa_frame==25 ? (
-  qa_bf=210003; memset(qa_bf,0,512);
+  // Keep FFT spectra outside the live audio rack, below the IR pool.
+  qa_bf=8388611; memset(qa_bf,0,512);
   qa_i=qa_err=qa_leak=0;
   loop(22000,
     qa_conv.pf_impulse(qa_bf,qa_i==511,qa_i==517,1,0,100);
@@ -539,7 +540,7 @@ qa_frame==25 ? (
     qa_err=max(qa_err,pf_peak(qa_l-qa_conv.left,qa_r-qa_conv.right));
     qa_i+=1;
   );
-  qa_err<0.000001 && qa_bf[13]>1 ? qa_pass+=1 : strcat(#qa_fail," fft");
+  qa_err<0.000001 && qa_bf[13]>1 ? qa_pass+=1 : strcat(#qa_fail,sprintf(#qa_fft," fft %.9f",qa_err));
   qa_conv.pf_impulse(qa_bf,0.35,-0.45,0,0,100);
   abs(qa_conv.left)<0.000001 && abs(qa_conv.right)<0.000001 ? qa_pass+=1 : strcat(#qa_fail," reset");
 );
@@ -554,7 +555,7 @@ qa_frame==26 ? (
   );
   !qa_err && qa_peak>0.01 && !qa_unit.right ? qa_pass+=1 : strcat(#qa_fail," vocoder");
   pf_box_patch(100000,11); memset(101880,0,512);
-  pf_box_plan(100000,101880)==16 && 101880[13] ? qa_pass+=1 : strcat(#qa_fail," amp");
+  pf_box_plan(100000,101880)==16 && !101880[13] ? qa_pass+=1 : strcat(#qa_fail," amp");
   memset(qa_bf,0,512); qa_i=qa_err=0;
   loop(50,
     qa_unit.pf_amplifier(qa_bf,!qa_i,0,12,3200,0,45,0);
@@ -572,12 +573,14 @@ qa_frame==26 ? (
 
   memset(190000,0,20); candy_stats(12,190000,1);
   !strcmp(#stats,"L -120.0 dB    R -120.0 dB    Corr +0.00") ? qa_pass+=1 : strcat(#qa_fail," silentMeter");
+  qa_patch=patch; qa_selected=selected; patch=100000; selected=4;
+  pf_box_row(patch,selected)[2]=1;
   pf_ir_length=pf_ir_limit(); pf_ir_truncated=1;
   candy_stats(47,0,1); sprintf(#qa_limit,"IR truncated to %d samples",pf_ir_limit());
   !strcmp(#stats,#qa_limit) ? qa_pass+=1 : strcat(#qa_fail," shortIR");
   candy_stats(47,0,0); sprintf(#qa_limit,"File truncated to %d samples.",pf_ir_limit());
   !strcmp(#stats,#qa_limit) ? qa_pass+=1 : strcat(#qa_fail," fullIR");
-  pf_ir_reset();
+  patch=qa_patch; selected=qa_selected; pf_ir_reset();
   !strcmp(pf_mode_menu(1),"Low pass|Band pass|High pass") && pf_mode_default(13)==3 &&
     !strcmp(pf_mode_label(13,3),"1/8 dot") && !strcmp(pf_mode_label(16,1),"Expand") ?
     qa_pass+=1 : strcat(#qa_fail," mode");

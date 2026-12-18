@@ -39,6 +39,16 @@ for name,num in zip(names,(5,12,50)):
     patch[13]=patch[25]=2/3; sliderchange(-1);
   );
 );''')
+        state='state' if name=='assort' else 'fx_state'
+        src=src.replace('pdc_bot_ch=0;',f'''!qa_plan ? (
+  qa_plan=1; patch[10]=0; patch[22]=1/3;
+  pf_box_plan(patch,{state}); qa_wrong={state}[13];
+  patch[10]=2/3; patch[22]=1; patch[21]=1;
+  pf_box_plan(patch,{state}); qa_wrong+={state}[13];
+  patch[21]=0; pf_box_plan(patch,{state}); qa_wrong+=!{state}[13];
+  patch[10]=1;
+);
+pdc_bot_ch=0;''')
     else:
         src=src.replace('@block','@block\nqa_restored=slider1==3;')
     src=src.replace('@block',f'''@block
@@ -65,7 +75,7 @@ gfx_set(0.09,0.08,0.09); gfx_rect(0,0,gfx_w,gfx_h);
 gfx_set(1,0.93,0.83); gfx_setfont(1,"Arial",17);
 gfx_x=12; gfx_y=14; gfx_printf("Stereo %d / %d     error %.9f    last %.4f     PDC %d",qa_i,pf_ir_length,qa_err,qa_last,pdc_delay);
 gfx_x=12; gfx_y=52; gfx_printf("Restored %d     generation %d    rate %d",qa_restored,qa_version,srate);
-gfx_x=12; gfx_y=110; gfx_printf("Reload %d    OK %d",qa_swapped,qa_i==96000 && qa_err<0.000001 && (qa_swapped ? qa_last<0 : qa_last>0));
+gfx_x=12; gfx_y=110; gfx_printf("Reload %d    Plan errors %d    OK %d",qa_swapped,qa_wrong,!qa_wrong && qa_i==96000 && qa_err<0.000001 && (qa_swapped ? qa_last<0 : qa_last>0));
 '''
     with path.open('x') as f:f.write(src)
     values='3 0 100 0 - 0' if num==5 else '-'
