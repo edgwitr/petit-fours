@@ -36,3 +36,25 @@ function pf_sample_channel(data,pos,n,ch,wrap) local(j,k,y) (
   ) : 0;
 );
 function pf_sample_read(data,pos,n) (pf_sample_channel(data,pos,n,1,0););
+
+// JSFX resolves relative names under Effects and Data, not beside the RPP.
+// Explicit opt-in only. Never rewrite links when merely saving a project.
+function pf_media_relative(path) local(i,n,fd) (
+  i=0; n=strlen(path);
+  while(i<n-13 && stricmp(strcpy_substr(#media_dir,path,i,13),"/REAPER/Data/") &&
+        stricmp(#media_dir,"\\REAPER\\Data\\")) (i+=1;);
+  i<n-13 ? (
+    strcpy_substr(#media_relative,path,i+13);
+    fd=file_open(#media_relative);
+    fd>=0 ? (file_close(fd); strcpy(path,#media_relative); 1;) : 0;
+  ) : 0;
+);
+function pf_media_filename_offset(path) local(i) (
+  i=strlen(path);
+  while(i>0 && str_getchar(path,i-1)!=47 && str_getchar(path,i-1)!=92)(i-=1;);
+  i;
+);
+function pf_media_basename(dest,path) (strcpy_substr(dest,path,pf_media_filename_offset(path)););
+function pf_media_absolute(path) (
+  str_getchar(path,0)==47 || str_getchar(path,0)==92 || str_getchar(path,1)==58;
+);

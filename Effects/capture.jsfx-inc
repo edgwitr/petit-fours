@@ -145,13 +145,15 @@ function ui_capture() local(n,j,x,y,prev,ready,w) (
   sprintf(#duration,"%.2f s%s",n/max(1,tape[1]),shortened ? "  (trim)" : "");
   ui_dim(); ui_text(78,244,#duration,3,1);
   !recording && strlen(#tape_path) ? (
-    ui_button(14,285,96,24,linked ? "Linked" : "Embedded",linked) && ready && n>1 && !pending ?
-      (linked=!linked; ui_changed(););
+    ui_button(14,285,96,24,linked ? (pf_media_absolute(#tape_path) ? "Linked" : "Relative") : "Embedded",linked) && ready && n>1 ? (
+      mouse_cap&8 ? (
+        rejected=!pf_media_relative(#tape_path);
+        !rejected ? (linked=1; ui_changed(););
+      ) : (linked=!linked; ui_changed(););
+    );
     ui_button(116,285,70,24,"Reload",0) && ready && !pending ?
       rejected=!pf_tape_stage(#tape_path);
-    j=strlen(#tape_path);
-    while(j>0 && str_getchar(#tape_path,j-1)!=47 && str_getchar(#tape_path,j-1)!=92) (j-=1;);
-    strcpy_substr(#clip_label,#tape_path,j);
+    pf_media_basename(#clip_label,#tape_path);
     rejected ? ui_warning() : ui_dim();
     gfx_setfont(3); gfx_x=196*ui_s; gfx_y=285*ui_s;
     gfx_drawstr(rejected ? "Load failed" : #clip_label,4,430*ui_s,309*ui_s);

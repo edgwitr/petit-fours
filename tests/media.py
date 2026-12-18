@@ -144,6 +144,15 @@ gfx_x=12; gfx_y=72;
 gfx_printf("Linked %d    Frames %d    Rate %d",linked,tape[0],tape[1]);
 gfx_x=12; gfx_y=112; gfx_drawstr(#tape_path);
 '''.replace('FOLDER',folder.as_posix())
+if '--data' in sys.argv:
+    path=Path(sys.argv[sys.argv.index('--data')+1])
+    assert path.is_file() and '/REAPER/Data/' in path.as_posix()
+    source=source.replace('    check(exact.',f'''
+    strcpy(#absolute,"{path.as_posix()}");
+    check(pf_media_absolute(#absolute) && pf_media_relative(#absolute) &&
+      !strcmp(#absolute,"{path.as_posix().split('/REAPER/Data/')[1]}"),"relative");
+    check(!pf_media_relative(#berry) && !strcmp(#berry,"{folder}/berry cake.wav"),"keep path");
+    check(exact.''')
 with probe.open('x') as out:
     out.write(source)
 def block(name,values=None):

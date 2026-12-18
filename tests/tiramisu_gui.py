@@ -9,11 +9,25 @@ if '--clean' in sys.argv:
     if fixture.exists() and fixture.read_text().startswith(title):
         fixture.unlink()
     sys.exit()
+if '--undo' in sys.argv:
+    src=(fx/'tiramisu.jsfx').read_text().replace('desc:Petit Fours - Tiramisu',title)
+    src=src.replace('tir_panel();', """qa_frame+=1;
+qa_frame==60 ? (ui_click=1; ui_x=990; ui_y=220; cuts[0]=36;);
+tir_panel();""")
+    with fixture.open('x') as f:f.write(src)
+    song=(fx.parent/'Examples/AfterDinner.RPP').read_text()
+    project=Path(tempfile.mkdtemp(prefix='TirUndo-'))/'TirUndo.RPP'
+    project.write_text(song.replace('tiramisu.jsfx',fixture.name).replace('MAINSEND 1','MAINSEND 0'))
+    print(project)
+    sys.exit()
 folder=Path(tempfile.mkdtemp(prefix='Tir-'))
 with wave.open(str(folder/'coffee.wav'),'wb') as wav:
     wav.setparams((2,2,32000,0,'NONE',''))
     wav.writeframes(struct.pack('<hh',24576,-8192)*256)
 (folder/'linked.wav').write_bytes((folder/'coffee.wav').read_bytes())
+with wave.open(str(folder/'long.wav'),'wb') as wav:
+    wav.setparams((2,2,48000,0,'NONE',''))
+    wav.writeframes(struct.pack('<hh',16384,-8192)*576000)
 src=host_sections(fx/'tiramisu.jsfx').replace('desc:Petit Fours - Tiramisu',title)
 src=src.replace("import link-panel.jsfx-inc","").replace("@init",(fx/"link-panel.jsfx-inc").read_text()+chr(10),1)
 src=src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
@@ -29,7 +43,7 @@ function test(ok,tag) (
   total+=1;
   ok ? passed+=1 : (strcat(#errors," "); strcat(#errors,tag););
 );
-qa_menu=qa_cap=qa_x=qa_y=0;
+qa_wheel=qa_menu=qa_cap=qa_x=qa_y=0;
 !frame ? (
   attack=pf_env_attack(3); release=pf_env_release(180); target=gain;
   read_at=write_at=events; tir_block();
@@ -54,6 +68,14 @@ qa_menu=qa_cap=qa_x=qa_y=0;
     frame=100;
   ) : (
     test(model[1]==3 && tir_refs(model,1)==3,"factory");
+    strcpy(902,"FOLDER/coffee.wav"); tir_mode(2)[0]=2;
+    tir_channels(2)[0]=1; tir_tape(2)[0]=256; tir_tape(2)[1]=32000;
+    rebind=1; tir_block(); test(tir_mode(2)[0]==2,"channel mismatch");
+    qa_time=time_precise();
+    test(!tir_stage("FOLDER/long.wav",1),"long"); tir_block();
+    qa_ms=1000*(time_precise()-qa_time);
+    test(tir_tape(2)[0]==576000 && tir_tape(2)[1152001]==-0.25,"last");
+    tir_factory(model,2); revision+=1; tir_block();
     tir_event(144,59,127); test(0[6]==1 && readers[11]==1,"low");
     tir_event(144,60,89); test(16[6]==1 && tir_first(16)[11]==2,"soft");
     tir_event(144,60,90); test(32[6]==2 && tir_first(32)[11]==2 && tir_first(32)[tir_reader_size()+11]==3,"hard");
@@ -77,9 +99,10 @@ qa_menu=qa_cap=qa_x=qa_y=0;
     test(tir_choose(60,99)==2 && hits[1]==3,"skip");
     tir_note(60,0,99,0); loop(32000,tir_sample(););
     test(0[6]==2 && readers[0] && readers[7]==3840,"sustain");
-    tir_event(128,60,0); loop(24000,tir_sample();); test(!0[0],"release");
+    tir_event(128,60,0); loop(ceil(0.5*srate),tir_sample();); test(!0[0],"release");
     tir_factory(model,5); revision+=1; panic=1; tir_block();
     test(tir_valid_map(plan),"affogato");
+    test(tir_choose(60,72)==4,"four layers");
     tir_event(144,60,72); loop(240,tir_sample(););
     qv=tir_reader_size(); qoff=readers+3*qv;
     test(0[6]==4 && qoff[12]==2 && !qoff[4],"armed");
@@ -88,11 +111,19 @@ qa_menu=qa_cap=qa_x=qa_y=0;
     test(!qoff[4],"wait");
     tir_event(176,64,0); tir_sample();
     test(qoff[4]>0 && qoff[12]==1 && readers[13]==4 && readers[qv+13]!=4,"key up");
-    loop(20000,tir_sample(););
+    loop(ceil(0.42*srate),tir_sample(););
     test(!readers[0] && !qoff[0] && readers[qv] && 0[0],"one shot");
-    loop(42000,tir_sample();); test(!0[0],"finished");
+    loop(ceil(0.88*srate),tir_sample();); test(!0[0],"finished");
     tir_event(144,60,72); tir_event(176,120,0); tir_sample(); test(!0[0],"silence");
     tir_factory(model,1); revision+=1; panic=1; tir_block();
+    xfade=tir_touch(model,1); xfade[1]=xfade[2]=48; xfade[3]=xfade[4]=35;
+    tir_add(model,1,1,20); next_fade=tir_touch(model,2);
+    test(xfade[1]==20 && !xfade[2] && !next_fade[1] && next_fade[2]==48 && next_fade[3]==35,"edges");
+    tir_add(model,2,3,72);
+    test(!next_fade[4] && !tir_touch(model,3)[3] && tir_touch(model,3)[4]==35,"vel seam");
+    test(pf_zone_fade(71,1,71,next_fade[3],next_fade[4])==1 &&
+         pf_zone_fade(72,72,127,tir_touch(model,3)[3],tir_touch(model,3)[4])==1,"gain");
+    tir_factory(model,1); revision+=1; tir_block();
     probe[0]=72; probe[1]=111;
   );
 );
@@ -128,6 +159,16 @@ frame==52 ? (qa_cap=1; qa_menu=4; qa_x=1000; qa_y=448;);
 frame==54 ? (qa_cap=1; qa_menu=2; qa_x=860; qa_y=485;);
 frame==56 ? (qa_cap=1; qa_x=866; qa_y=546;);
 frame==57 ? (qa_cap=1; qa_x=866; qa_y=521;);
+frame==58 ? (qa_cap=1; qa_x=597; qa_y=74;);
+frame==60 ? (qa_cap=1; qa_x=246; qa_y=72;);
+frame==62 ? (qa_wheel=120; qa_x=220; qa_y=125;);
+frame==64 ? (qa_cap=1; qa_x=310; qa_y=73;);
+frame==66 ? (tir_event(144,0,65); tir_event(144,24,104); tir_sample(););
+frame==68 ? (tir_event(144,123,80); tir_sample(););
+frame==70 ? (qa_cap=1; qa_x=245; qa_y=73;);
+frame==72 ? (qa_cap=1; qa_x=620; qa_y=155;);
+frame==74 ? (tir_event(144,1,84); tir_sample(););
+frame==76 ? (qa_cap=1; qa_x=210; qa_y=73;);
 // U in the fixture performs exactly one drag through the production editor.
 gfx_getchar()==117 ? undo_drag=1;
 undo_drag==1 ? (qa_cap=1; qa_x=30; qa_y=550;);
@@ -199,9 +240,19 @@ frame==43 ? test(!sources_tab && selected==32,"list");
 frame==45 ? test(selected==31 && probe[0]==30,"map");
 frame==53 ? test(tir_play(plan,31)[0]==1 && tir_play(plan,31)[1]==20 && tir_play(plan,31)[2]==3,"controls");
 frame==59 ? test(tir_touch(plan,31)[0]==1 && !tir_play(plan,31)[0] && tir_touch(plan,31)[1]>0,"mode");
+frame==61 ? test(key_w==8 && map_end-map_start==64,"zoom");
+frame==63 ? test(map_start==0,"scroll");
+frame==67 ? test(selected==25 && page==2 && tir_lit(1) && tir_lit(25),"chord view");
+frame==69 ? test(selected==32 && page==3 && map_end==128,"follow");
+frame==75 ? test(!follow && selected==31 && map_start<=30,"manual");
+frame==77 ? test(key_w==4 && !map_start,"reset");
+frame==79 ? (
+  follow=1; relink=2; tir_event(144,5,93);
+);
+frame==80 ? (test(selected==31,"edit lock"); relink=follow=0;);
 gfx_set(0,0,0); gfx_rect(0,0,gfx_w,48);
 gfx_set(1,1,1); gfx_x=10; gfx_y=10; gfx_setfont(2);
-gfx_printf("Tiramisu QA %d/%d    %d Hz   Fail%s",passed,total,srate,#errors);
+gfx_printf("Tiramisu QA %d/%d    %d Hz   %.2f ms   %d cells   Fail%s",passed,total,srate,qa_ms,pf_next_cell,#errors);
 '''
 with fixture.open('x') as f:
     f.write(src.replace('FOLDER',folder.as_posix()))

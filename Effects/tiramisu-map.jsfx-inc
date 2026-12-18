@@ -99,7 +99,12 @@ function tir_factory(m,preset) local(i,a) (
     tir_touch(m,4)[0]=2; tir_mix(m,4)[0]=-14;
   ); tir_ids(m);
 );
-// A split partitions a rectangle without changing its sound. Layer copies metadata.
+// A split keeps only the original outer fades. No dip at the new seam.
+function tir_clip_fades(m,i,field) local(z,x,n) (
+  z=tir_row(m,i); x=tir_touch(m,i);
+  n=z[field+1]-z[field]+1;
+  x[field]=min(n,x[field]); x[field+1]=min(n,x[field+1]);
+);
 function tir_add(m,i,field,cut) local(z,a,n,ok) (
   ok=0; n=m[1]+1;
   n<=32 && i>=1 && i<n ? (
@@ -112,7 +117,11 @@ function tir_add(m,i,field,cut) local(z,a,n,ok) (
       memcpy(tir_touch(m,n),tir_touch(m,i),5);
       tir_meta(m,n)[0]=tir_free_id(m);
       m[1]=n;
-      field ? (z[field+1]=cut-1; a[field]=cut; ok=n;) :
+      field ? (
+        z[field+1]=cut-1; a[field]=cut;
+        tir_touch(m,i)[field+1]=tir_touch(m,n)[field]=0;
+        tir_clip_fades(m,i,field); tir_clip_fades(m,n,field); ok=n;
+      ) :
       tir_valid_depth(m) ? (tir_mix(m,n)[0]=-12; ok=n;) : m[1]-=1;
     );
   ); ok;
@@ -149,11 +158,6 @@ function tir_valid_map(m) local(i,z,v,t,ok,a,j) (
   );
   ok && tir_valid_depth(m);
 );
-function tir_basename(dest,path) local(j) (
-  j=strlen(path);
-  while(j>0 && str_getchar(path,j-1)!=47 && str_getchar(path,j-1)!=92)(j-=1;);
-  strcpy_substr(dest,path,j);
-);
 // Version 1 stored only the prefix and embedded PCM. Linked records retain
 // expected length and rate so a missing file never erases a split or a trim.
 function tir_file() local(m,i,t,n,r,ok,writing,old,state,path,version,ch) (
@@ -174,7 +178,7 @@ function tir_file() local(m,i,t,n,r,ok,writing,old,state,path,version,ch) (
       n ? (
         r=t[1]; file_var(0,r); ch=tir_channels(i)[0]; file_var(0,ch);
         n<0 ? file_string(0,path) : (
-          tir_basename(#tir_name,path); file_string(0,#tir_name); file_mem(0,t+2,n*ch);
+          pf_media_basename(#tir_name,path); file_string(0,#tir_name); file_mem(0,t+2,n*ch);
         );
       );
     ) : (
@@ -197,7 +201,7 @@ function tir_file() local(m,i,t,n,r,ok,writing,old,state,path,version,ch) (
   !writing ? (
     tir_headers();
     !ok || !tir_valid_map(m) ? tir_factory(m,2);
-    pending=wave_drag=relink=page=0; rebind=1; selected=1;
+    pending=wave_drag=relink=page=follow=0; rebind=1; selected=1;
     preview=ui_active=ui_cell=0; revision+=1;
   );
 );

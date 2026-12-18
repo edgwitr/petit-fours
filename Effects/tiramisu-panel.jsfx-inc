@@ -1,4 +1,16 @@
-function tir_select(i) (
+function tir_lit(i) local(t) (
+  t=lit[tir_meta(model,i)[0]-1]; t && clock_sample-t<0.12*srate;
+);
+function tir_scroll(start) (
+  map_start=max(0,min(128-(128>>map_zoom),start));
+);
+function tir_reveal(key) local(span) (
+  span=128>>map_zoom;
+  key<map_start || key>=map_start+span ? tir_scroll(key-span/2);
+);
+function tir_select(i) local(z) (
+  follow=0; z=tir_row(model,i);
+  z[2]<map_start || z[1]>=map_start+(128>>map_zoom) ? tir_reveal(floor((z[1]+z[2])/2));
   relink=0; selected=i; page=ui_page_for(i-1,10); notice=0;
 );
 function tir_insert(field,cut) local(i) (
@@ -19,7 +31,7 @@ function tir_source_row(id,y) local(n,z,missing,j) (
     !missing && ui_button(580,y,38,28,"Play",0) ? preview=-2-id;
     missing ? (ui_warning(); ui_text(599,y+14,"Lost",3,1););
     tir_builtin(id) ? strcpy(#tr,tir_title(id)) : (
-      tir_basename(#tr,900+id); !strlen(#tr) ? sprintf(#tr,"Tape %d",id);
+      pf_media_basename(#tr,900+id); !strlen(#tr) ? sprintf(#tr,"Tape %d",id);
     );
     ui_button(622,y,108,28,"",z[0]==id) ? tir_assign(id);
     gfx_setfont(3); gfx_x=628*ui_s; gfx_y=y*ui_s;
@@ -31,7 +43,7 @@ function tir_source_row(id,y) local(n,z,missing,j) (
       tir_select(j);
     );
     !tir_builtin(id) ? (
-      ui_dim(); ui_text(622,y+37,!n ? "Not saved" : missing ? "Missing" : tir_mode(id)[0] ? "Linked" : "Embedded",3,0);
+      ui_dim(); ui_text(622,y+37,!n ? "Not saved" : missing ? "Missing" : tir_mode(id)[0] ? (pf_media_absolute(900+id) ? "Linked" : "Relative") : "Embedded",3,0);
     );
   );
 );
@@ -55,47 +67,89 @@ function tir_list() local(i,y,z) (
       z=tir_row(model,i);
       sprintf(#tr,"%02d   %s    %d-%d  /  %d-%d",tir_meta(model,i)[0],z[0]==1?"Cup":z[0]==10?"Glass":tir_builtin(z[0])?tir_title(z[0]):sprintf(#tape,"T%d",z[0]),z[1],z[2],z[3],z[4]);
       ui_button(584,y,188,38,#tr,i==selected) ? tir_select(i);
-      lit[tir_meta(model,i)[0]-1] && clock_sample-lit[tir_meta(model,i)[0]-1]<0.12*srate ? (ui_blue(); ui_box(575,y,5,38););
+      tir_lit(i) ? (ui_blue(); ui_box(575,y,5,38););
       i+=1; y+=48;
     );
   );
 );
 function tir_rect(i) local(z,x,y,w,h,j,a,offset) (
-  z=tir_row(model,i); x=30+4*z[1]; y=98+2*(127-z[4]);
-  w=4*(z[2]-z[1]+1); h=2*(z[4]-z[3]+1);
-  i==selected ? ui_color() : ui_dim();
-  gfx_a=i==selected ? 0.36 : 0.14; ui_box(x,y,w,h);
-  gfx_a=1; ui_box(x,y,w,2); ui_box(x,y,2,h);
-  ui_box(x,y+h-2,w,2); ui_box(x+w-2,y,2,h);
-  j=1; offset=0;
-  loop(i-1,
-    a=tir_row(model,j);
-    a[1]==z[1] && a[4]==z[4] ? offset+=24;
-    j+=1;
-  );
-  w>offset+25 && h>19 ? (
-    sprintf(#tr,"%02d",tir_meta(model,i)[0]); ui_ink(); ui_text(x+offset+6,y+12,#tr,3,0);
+  z=tir_row(model,i); x=30+key_w*(max(z[1],map_start)-map_start); y=98+2*(127-z[4]);
+  w=key_w*(min(z[2]+1,map_end)-max(z[1],map_start)); h=2*(z[4]-z[3]+1);
+  w>0 ? (
+    tir_lit(i) ? ui_blue() : i==selected ? ui_color() : ui_dim();
+    gfx_a=i==selected ? 0.36 : 0.14; ui_box(x,y,w,h);
+    gfx_a=1; ui_box(x,y,w,2); ui_box(x,y,2,h);
+    ui_box(x,y+h-2,w,2); ui_box(x+w-2,y,2,h);
+    j=1; offset=0;
+    loop(i-1,
+      a=tir_row(model,j);
+      a[1]==z[1] && a[4]==z[4] ? offset+=24;
+      j+=1;
+    );
+    w>offset+25 && h>19 ? (
+      sprintf(#tr,"%02d",tir_meta(model,i)[0]); ui_ink(); ui_text(x+offset+6,y+12,#tr,3,0);
+    );
   );
 );
 function tir_map_panel() local(i,x,k,v,next,first,black) (
   ui_panel(14,52,544,404);
-  ui_caption(30,76,"MAP   /   KEY  ×  VELOCITY");
+  follow_seen!=follow_stamp ? (
+    follow_seen=follow_stamp;
+    follow && follow_id && !ui_down && !ui_reset && !ui_cell && !ui_active && !wave_drag && !relink && !sources_tab ? (
+      i=1; loop(model[1],
+        tir_meta(model,i)[0]==follow_id ? (
+          selected=i; page=ui_page_for(i-1,10); tir_reveal(follow_key);
+        );
+        i+=1;
+      );
+    );
+  );
+  ui_caption(30,76,"MAP");
+  ui_button(76,62,32,28,"<",0) ? (follow=0; tir_scroll(map_start-(64>>map_zoom)););
+  ui_button(112,62,32,28,">",0) ? (follow=0; tir_scroll(map_start+(64>>map_zoom)););
+  ui_button(148,62,32,28,"-",0) ? map_zoom=max(0,map_zoom-1);
+  ui_button(232,62,32,28,"+",0) ? map_zoom=min(3,map_zoom+1);
+  sprintf(#tr,"%dx",1<<map_zoom);
+  ui_button(184,62,44,28,#tr,map_zoom) ? map_zoom=0;
+  ui_button(272,62,88,28,"Follow",follow) ? (
+    follow=!follow;
+    follow ? sources_tab=relink=0;
+  );
+  key_w!=(4<<map_zoom) ? (
+    key_w=4<<map_zoom;
+    tir_scroll(probe[0]-(64>>map_zoom));
+  );
+  mouse_wheel && ui_hit(30,98,512,314) ? (
+    follow=0; tir_scroll(map_start-sign(mouse_wheel)*12);
+  );
+  mouse_wheel=0;
+  map_end=map_start+(128>>map_zoom);
   sprintf(#tr,"Key   %d       Vel   %d",probe[0],probe[1]); ui_ink(); ui_text(384,76,#tr,1,0);
   ui_pair(0.96,0.91,0.85,0.11,0.08,0.09); ui_box(30,98,512,254);
   i=1; loop(model[1],i!=selected ? tir_rect(i); i+=1;); tir_rect(selected);
-  i=0; loop(128,
-    x=30+i*4; k=i%12; black=k==1 || k==3 || k==6 || k==8 || k==10;
+  i=map_start; loop(map_end-map_start,
+    x=30+(i-map_start)*key_w; k=i%12; black=k==1 || k==3 || k==6 || k==8 || k==10;
     !k ? (
       ui_dim(); gfx_a=0.32; ui_line(x,98,x,352); gfx_a=1;
-      sprintf(#tr,"%d",i); ui_text(x+6,404,#tr,3,1);
+      sprintf(#tr,"%d",i); ui_text(x+key_w/2,404,#tr,3,1);
     );
-    gfx_set(0.95,0.86,0.74); ui_box(x,358,3,32);
-    black ? (gfx_set(0.19,0.13,0.11); ui_box(x,358,4,21););
+    gfx_set(0.95,0.86,0.74); ui_box(x,358,key_w-1,32);
+    black ? (gfx_set(0.19,0.13,0.11); ui_box(x,358,key_w-1,21););
     i+=1;
   );
-  x=32+4*probe[0]; ui_blue(); ui_line(x,98,x,391);
-  ui_box(x-4,95+2*(127-probe[1]),8,8);
-  k=floor((ui_x-30)/4);
+  i=0; loop(voices,
+    v=i*stride;
+    v[0] && v[1]>=map_start && v[1]<map_end ? (
+      ui_blue(); ui_box(30+(v[1]-map_start)*key_w,382,key_w-1,8);
+      ui_box(27+(v[1]-map_start+0.5)*key_w,96+2*(127-v[14]),6,6);
+    );
+    i+=1;
+  );
+  probe[0]>=map_start && probe[0]<map_end ? (
+    x=30+(probe[0]-map_start+0.5)*key_w; ui_blue(); ui_line(x,98,x,391);
+    ui_box(x-4,95+2*(127-probe[1]),8,8);
+  );
+  k=map_start+floor((ui_x-30)/key_w);
   ui_click && ui_hit(30,98,512,254) ? (
     v=127-floor((ui_y-98)/2);
     probe[0]=k; probe[1]=v;
@@ -108,19 +162,20 @@ function tir_map_panel() local(i,x,k,v,next,first,black) (
     playing=1; preview=k+128*probe[1];
   );
   playing && !ui_down ? (playing=0; preview=-2;);
-  ui_dim(); ui_text(30,433,"Play higher on a key for a harder hit",3,0);
+  sprintf(#tr,"Keys %d - %d     Wheel: scroll",map_start,map_end-1); ui_dim(); ui_text(30,433,#tr,3,0);
   ui_button(320,420,120,26,"Stop preview",0) ? (preview=-1; playing=0;);
   ui_button(446,420,96,26,"Panic",0) ? panic=1;
 );
-function tir_field(a,x,y,name,lo,hi,def,range) local(old,hot,prior) (
+function tir_field(a,x,y,name,lo,hi,def,range) local(old,hot,prior,done) (
   old=a[0]; prior=ui_dirty;
   hot=ui_hit(x,y,116,32);
   hot || ui_cell==a ? ui_color() : ui_pair(0.96,0.91,0.85,0.24,0.19,0.21);
   ui_box(x,y,116,32);
-  ui_integer_drag(a,hot,def,lo,hi,0);
+  done=ui_integer_drag(a,hot,def,lo,hi,0);
   range && old!=a[0] && !tir_valid_depth(model) ? (
     a[0]=old; ui_dirty=prior; notice=1;
   );
+  range && done && ui_dirty ? tir_clip_fades(model,selected,a-tir_row(model,selected)<=2 ? 1 : 3);
   hot || ui_cell==a ? ui_pair(1,1,1,0.12,0.07,0.1) : ui_ink();
   ui_text(x+8,y+16,name,3,0); sprintf(#tr,"%d",a[0]); ui_text(x+92,y+16,#tr,1,1);
 );
@@ -145,6 +200,7 @@ function tir_zone_panel() local(z,m,i,y,x) (
   tir_field(z+2,934,102,"Key high",z[1],127,127,1);
   tir_field(z+3,810,140,"Vel low",1,z[4],1,1);
   tir_field(z+4,934,140,"Vel high",z[3],127,127,1);
+
   ui_caption(810,192,"SPLIT POINT");
   ui_button(934,180,116,24,"Use last hit",0) ? (cuts[0]=probe[0]; cuts[1]=probe[1];);
   tir_cut(cuts,210,"Key",60,0,127);
@@ -184,10 +240,10 @@ function tir_zone_panel() local(z,m,i,y,x) (
   ui_button(934,472,116,26,show_links?"Show fades":"Show macros",0) ? show_links=!show_links;
   !show_links ? (
     ui_caption(810,516,"CROSSFADE   /   IN       OUT");
-    tir_field(x+1,810,528,"Key in",0,127,0,0);
-    tir_field(x+2,934,528,"Key out",0,127,0,0);
-    tir_field(x+3,810,564,"Vel in",0,127,0,0);
-    tir_field(x+4,934,564,"Vel out",0,127,0,0);
+    tir_field(x+1,810,528,"Key in",0,min(127,z[2]-z[1]+1),0,0);
+    tir_field(x+2,934,528,"Key out",0,min(127,z[2]-z[1]+1),0,0);
+    tir_field(x+3,810,564,"Vel in",0,min(127,z[4]-z[3]+1),0,0);
+    tir_field(x+4,934,564,"Vel out",0,min(127,z[4]-z[3]+1),0,0);
   ) : (
   i=0; loop(3,
     x=tir_meta(model,selected)+1+2*i; y=500+33*i;
@@ -206,9 +262,11 @@ function tir_zone_panel() local(z,m,i,y,x) (
     i+=1;
   );
 );
-function tir_panel() local(choice) (
+function tir_panel() local(choice,dropped) (
   pending ? (ui_caption(240,26,"Importing audio...");) : (
+    dropped=!ui_down && gfx_getdropfile(0,#tir_path);
     ui_click ? notice=0;
+    dropped || ((ui_click || ui_reset) && (ui_x>=568 || ui_y>=466)) ? follow=0;
     ui_button(218,12,144,28,"Factory   /   Map",0) ? (
       gfx_x=218*ui_s; gfx_y=42*ui_s;
       choice=gfx_showmenu("Init|After Dinner|Duet|Carousel|Affogato");
@@ -216,7 +274,7 @@ function tir_panel() local(choice) (
     );
     tir_map_panel(); tir_list(); tir_zone_panel();
     tir_wave();
-    !ui_down && gfx_getdropfile(0,#tir_path) ? (
+    dropped ? (
       notice=tir_stage(#tir_path,selected); gfx_getdropfile(-1);
     );
     tir_strip(2,432,7,152,"Attack","%.0f ms",1,1000,1,3,1);
@@ -225,7 +283,7 @@ function tir_panel() local(choice) (
     notice || relink ? (
       ui_panel(10,689,970,29);
       ui_warning(); ui_text(20,703,!notice ? "Drop matching WAV to relink ALL zones using this source" : notice==1?"Overlap limit: 4 layers":notice==2?"No free source":
-        notice==3?"Too long: 576000 frames max":notice==4?"Cannot read audio":notice==5?"32 zones max":notice==7?"Relink requires matching length, rate and channels":
+        notice==3?"Too long: 576000 frames max":notice==4?"Cannot read audio":notice==5?"32 zones max":notice==8?"Relative links need a readable WAV under REAPER/Data":notice==7?"Relink requires matching length, rate and channels":
         "Choose a split point inside this zone",1,0);
     );
     ui_dirty ? revision+=1;
