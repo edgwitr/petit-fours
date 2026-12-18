@@ -1,6 +1,6 @@
 # Petit Fours 開発ロードマップ
 
-2026-12-18 更新。**[大掃除](#大掃除)と操作ごとの再点検が完了。[素材の持ち運び方](Design/Media.md)を決定。次の画面試作は Waffle のトラック部分。**
+2026-12-18 更新。**[大掃除](#大掃除)と操作ごとの再点検が完了。[REAPER のメディア収集](Design/Media.md)を検証。次の画面試作は Waffle のトラック部分。**
 
 [実装記録と設計の経緯](DEVELOPMENT-HISTORY.md) ｜ [REAPER 実機確認](GUI-CHECKS.md) ｜ [制作・試奏のルール](AGENTS.md)
 
@@ -88,10 +88,12 @@
 - [x] 分割時にクロスフェード幅を各ゾーンの範囲に収める。境界の音量、ラウンドロビン、離鍵音は模擬入力で、Undo / Redo は [After Dinner](Examples/AfterDinner.RPP) で確認する。
 - [x] 長いステレオ素材の読込時間とメモリを測り、相対パスと移動先での再指定を試す。Slice・Granita との素材管理の共通部分も検査する。
 
-### 素材を曲に閉じ込める
+### 素材をプロジェクトと一緒に持ち運ぶ
 
-- [x] [JSFX 単体の範囲と保存方針](Design/Media.md)を決定。最大長のステレオ IR を検査用 FX で埋め込み、元 WAV を外して移動・再保存まで照合。
-- [ ] Ganache の単体・Assort・Charlotte に埋め込みを実装。レート変更、Stereo / Mono sum、差し替え失敗、既存素材との同時保存を検査。
+- [x] [JSFX 単体の範囲](Design/Media.md)を確認。最大長のステレオ IR を検査用 FX で埋め込み、元 WAV を外して移動・再保存まで照合。
+- [x] [Save As の収集範囲](tests/media_collect.py)を実測。通常アイテムはコピー済みでも、同じ WAV を参照する Slice は移動後にリンク切れ。
+- [ ] Slice 1 台で C/C++ SDK のファイル登録・改名通知と JSFX への参照受け渡しを試作するか判断する。追加インストールの負担と、単発の収集・再接続操作を比較する。
+- [ ] 採用した方式を Ganache の単体・Assort・Charlotte で検証。レート変更、Stereo / Mono sum、差し替え失敗、既存素材との同時保存を検査。
 - [x] [最大構成の Tiramisu 1 台で Undo を測定](Design/Media.md)。パンだけでも独立した履歴 1 件につき約 41 MB 増加。
 - [x] [履歴の増加範囲を確認](Design/Media.md)。通常スライダーと同じチェーンの別 FX でも増加。別トラックの FX 編集では初期状態 1 個分に収まった。
 - [ ] Tiramisu のリンク時・複数台の Undo を比較する。外部リンク廃止は保留。
