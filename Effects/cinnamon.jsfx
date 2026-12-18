@@ -24,9 +24,14 @@ import voice.jsfx-inc
 import midi.jsfx-inc
 import wavetable.jsfx-inc
 import layer.jsfx-inc
+import media.jsfx-inc
+import wavetable-user.jsfx-inc
+import pattern.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
 import wavetable-panel.jsfx-inc
+import pattern-panel.jsfx-inc
+import cinnamon-panel.jsfx-inc
 in_pin:Left
 in_pin:Right
 out_pin:Left
@@ -34,27 +39,55 @@ out_pin:Right
 
 @init
 pf_layer_init(slider7);
+wave=pf_reserve(pf_wave_size()+1);
 bank=pf_reserve(pf_table_cells()); pf_table_build(bank);
+user_bank=pf_reserve(pf_table_stride());
+next_bank=pf_reserve(pf_table_stride());
+staging=pf_reserve(pf_wave_size()); drawing=pf_reserve(68);
+raw=pf_reserve(2*25*4096);
+wave_reload=1;
 position=slider1*0.01;
 control=pf_semitones(slider2);
 
+@serialize
+saved_wave=pf_midi_end();
+reading=file_avail(0)>=0;
+reading ? saved_wave[pf_wave_size()]=0;
+file_var(0,saved_wave[pf_wave_size()]);
+pf_wave_file(saved_wave);
+reading ? (
+  !saved_wave[0] || saved_wave[pf_wave_size()]!=1 ? saved_wave[pf_wave_size()]=0;
+  wave_reload=1; paint=editing=wave_pending=wave_error=wave_samples=0;
+);
+
 @block
+wave_reload ? (
+  wave[0] ? pf_wave_build(wave,user_bank);
+  published=wave[0]; wave_reload=wave_pending=0;
+);
+wave_pending ? (
+  tmp=user_bank; user_bank=next_bank; next_bank=tmp;
+  published=wave[0]; wave_pending=0;
+);
 pf_layer_block(slider3,slider4,slider5,slider6,slider7);
 target=pf_semitones(slider2);
-active_bank=pf_table_bank(bank,slider9);
+using_wave=published && wave[pf_wave_size()]==1;
+active_bank=using_wave ? user_bank : pf_table_bank(bank,slider9);
+span=using_wave ? (published-1)/24 : 1;
 
 @sample
 control+=layer_slew*(target-control);
 position+=layer_slew*(slider1*0.01-position);
-layer=pf_layer_sample(2,0,control,active_bank,position);
+layer=pf_layer_sample(2,span,control,active_bank,position);
 spl0+=layer;
 spl1+=layer;
 
 @gfx 660 486
+ui_edit_begin();
 ui_begin(660,486,"CINNAMON","WAVETABLE",0.81,0.7,1,0.35,0.2,0.6,8);
 ui_bank();
-ui_custom=slider9!=0;
-ui_pick ? (slider9=0; sliderchange(256););
+ui_custom=slider9!=0 || wave[pf_wave_size()];
+ui_pick ? (wave[pf_wave_size()]=editing=0; slider9=0; sliderchange(256););
 <? initial(7); ?>
 ui_entry("Opal"); ui_param(9); ui_param(0); ui_param(370); ui_param(620); ui_param(78); ui_param(920); ui_param(-22); ui_end_entry();
 ui_entry("Porcelain"); ui_param(57); ui_param(12); ui_param(3); ui_param(410); ui_param(8); ui_param(220); ui_param(-21); ui_end_entry();
@@ -62,11 +95,12 @@ ui_entry("Obsidian"); ui_param(97); ui_param(-12); ui_param(6); ui_param(230); u
 ui_factory(660);
 ui_panel(14,50,632,270);
 ui_caption(30,77,"TABLE");
-ui_table_select(9,25,92,135);
+ui_cinnamon();
 <? voice_knob(1,91,201); ?>;
 ui_orange(); sprintf(#scan,"LIVE   %.1f %%",100*layer_display);
 ui_text(91,282,#scan,3,1);
-ui_table_view(bank,slider9,layer_display,178,69,444,226);
+
 ui_panel(14,328,632,122);
 <? voice_knob(2,70,388); ?>;
 <? layer_controls(388); ?>;
+ui_edit_end();

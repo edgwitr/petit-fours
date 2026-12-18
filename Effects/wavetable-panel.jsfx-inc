@@ -19,19 +19,18 @@ function ui_table_select(id,x,y,w) local(k,m) (
   ui_dim(); ui_line(x+w-17,y+11,x+w-13,y+15); ui_line(x+w-13,y+15,x+w-9,y+11);
   ui_dial_value(id);
 );
-function ui_table_view(base,k,pos,x,y,w,h) local(j,p,i,dx,dy,a,b,last,t,v,live,amp,rows) (
-  base=pf_table_bank(base,k);
-  rows=h<65 ? 8 : 24; amp=h*(k==5 ? 0.105 : 0.18);
-  j=rows;
-  loop(rows+2,
-    live=j<0; p=live ? pos : j/rows;
+function ui_table_slices(base,k,pos,x,y,w,h,last_frame) local(j,p,i,dx,dy,a,b,last,t,v,live,amp,rows) (
+  rows=min(last_frame,h<65 ? 8 : 24); amp=h*(!rows ? 0.48 : k==5 ? 0.105 : 0.18);
+  j=rows ? rows : -1;
+  loop(rows ? rows+2 : 1,
+    live=j<0; p=!rows ? 0 : live ? pos : j/rows;
     dx=x+w*(k==5 ? 0.09 : 0.19)*p;
     dy=y+amp+(1-p)*(h-2*amp);
-    a=w*(k==5 ? 0.91 : 0.81)/128;
+    a=w*(!rows ? 1 : k==5 ? 0.91 : 0.81)/128;
     live ? ui_orange() : ui_color();
     gfx_a=live ? 1 : 0.24+0.46*(1-p);
     i=0; loop(129,
-      v=live ? pf_table_read(base,i/128,p) : base[129*floor(p*24+0.5)+i];
+      v=live ? pf_table_read(base,i/128,p*last_frame/24) : base[129*floor(p*last_frame+0.5)+i];
       b=dy-amp*v;
       !live && k==5 ? (
         gfx_a=0.13+0.85*max(0,min(1,0.27+v));
@@ -46,4 +45,7 @@ function ui_table_view(base,k,pos,x,y,w,h) local(j,p,i,dx,dy,a,b,last,t,v,live,a
     j-=1;
   );
   gfx_a=1;
+);
+function ui_table_view(base,k,pos,x,y,w,h) (
+  ui_table_slices(pf_table_bank(base,k),k,pos,x,y,w,h,24);
 );

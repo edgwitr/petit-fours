@@ -1,0 +1,95 @@
+// One editable table per instance. Build off the audio thread, then swap
+// the finished bank at the next block boundary.
+@init
+function cinnamon_publish() (
+  pf_wave_build(staging,next_bank);
+  memcpy(wave,staging,1+64*staging[0]);
+  wave[pf_wave_size()]=1;
+  wave_pending=1; wave_error=wave_samples=0;
+  ui_changed();
+);
+function cinnamon_edit(j) (
+  editing=1; frame=j;
+  pf_pattern_init(drawing,3,1);
+  memcpy(drawing+4,wave+1+64*j,64);
+  ui_write(1,100*j/max(1,wave[0]-1),1);
+);
+function cinnamon_draw() local(j,changed) (
+  sprintf(#frame_label,"Frame %d / %d",frame+1,wave[0]);
+  ui_caption(180,79,#frame_label);
+  frame && ui_button(276,67,30,24,"<",0) ? cinnamon_edit(frame-1);
+  frame+1<wave[0] && ui_button(310,67,30,24,">",0) ? cinnamon_edit(frame+1);
+  wave[0]<25 && ui_button(350,67,82,24,"Duplicate",0) ? (
+    memcpy(staging,wave,1+64*wave[0]);
+    staging[0]+=1;
+    memcpy(staging+1+64*wave[0],drawing+4,64);
+    cinnamon_publish(); cinnamon_edit(wave[0]-1);
+  );
+  wave[0]>1 && ui_button(438,67,56,24,"Delete",0) ? (
+    memcpy(staging,wave,1+64*frame);
+    staging[0]-=1;
+    memcpy(staging+1+64*frame,wave+65+64*frame,64*(staging[0]-frame));
+    cinnamon_publish(); cinnamon_edit(min(frame,wave[0]-1));
+  );
+  ui_pattern_clear(drawing,500,67,56);
+  ui_button(562,67,66,24,"Done",0) ? editing=0;
+  ui_pattern_editor(drawing,0,180,101,448,146);
+  !paint ? (
+    j=changed=0; loop(64,changed |= drawing[4+j]!=wave[1+64*frame+j]; j+=1;);
+    changed ? (
+      memcpy(staging,wave,1+64*wave[0]);
+      memcpy(staging+1+64*frame,drawing+4,64);
+      cinnamon_publish();
+    );
+  );
+);
+function cinnamon_drop(fd) (
+  wave_error=pf_wave_import(fd,cycle,raw,staging);
+  !wave_error ? (editing=0; cinnamon_publish(); wave_samples=import_size;);
+);
+function ui_cinnamon() local(flag,on,pick,i) (
+  flag=wave+pf_wave_size(); on=flag[0] && wave[0];
+  on ? (
+    ui_button(25,92,135,26,"User   >   Factory",1) ? (
+      flag[0]=editing=0; ui_changed();
+    );
+  ) : ui_table_select(9,25,92,135);
+  !on && wave[0] && ui_button(25,124,135,23,"Return to User",0) ? (
+    flag[0]=1; ui_changed();
+  );
+  !wave_pending && gfx_getdropfile(0,#wave_path) ? (
+    cinnamon_drop(file_open(#wave_path)); gfx_getdropfile(-1);
+  );
+  editing && !wave_pending ? cinnamon_draw() : (
+    on ? ui_table_slices(user_bank,0,layer_display,180,67,445,180,wave[0]-1) :
+      ui_table_view(bank,slider9,layer_display,180,67,445,180);
+  );
+  cycle ? sprintf(#cycle,"%d samples",cycle) : strcpy(#cycle,"Single cycle");
+  ui_button(180,257,116,24,#cycle,0) ? (
+    gfx_x=180*ui_s; gfx_y=281*ui_s;
+    pick=gfx_showmenu("Single cycle|32|64|128|256|512|1024|2048|4096");
+    pick ? (cycle=pick==1 ? 0 : 2^(pick+3); wave_error=wave_samples=0;);
+  );
+  ui_dim(); ui_text(310,269,"Drop mono WAV",3,0);
+  !editing && !wave_pending && ui_button(504,257,124,24,on ? "Edit frames" : wave[0] ? "Replace User" : "Draw copy",0) ? (
+    !on ? (
+      staging[0]=1; i=0; loop(64,
+        staging[1+i]=pf_table_read(pf_table_bank(bank,slider9),i/64,slider1*0.01); i+=1;
+      );
+      cinnamon_publish();
+    );
+    cinnamon_edit(floor(slider1*0.01*(wave[0]-1)+0.5));
+  );
+  wave_error ? (
+    ui_warning();
+    strcpy(#wave_info,wave_error==1 ? "Cannot read audio" : wave_error==2 ? "Mono WAV only" :
+      wave_error==3 ? "Max 25 frames, 4096 samples each" : wave_error==4 ? "No complete cycle (min 4 samples)" :
+      "No audible harmonics");
+  ) : (
+    ui_dim();
+    on && wave_samples ? sprintf(#wave_info,"%d samples    /    %d frames    /    %d unused",wave_samples,wave[0],wave_tail) :
+    on ? sprintf(#wave_info,"%d frames    /    64 points per cycle",wave[0]) :
+      strcpy(#wave_info,"Choose cycle length before dropping a file");
+  );
+  ui_text(180,300,#wave_info,3,0);
+);

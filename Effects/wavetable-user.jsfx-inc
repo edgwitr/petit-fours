@@ -1,0 +1,91 @@
+// User tables retain 64 editable points per cycle. Only the point data and
+// frame count travel with the project. The oscillator uses the usual 5 bands.
+@init
+function pf_wave_size() (1+25*64;);
+function pf_wave_file(w) local(n,i,ok,writing) (
+  writing=file_avail(0)<0; n=w[0];
+  writing ? (n ? file_mem(0,w,1+64*n);) : (
+    w[0]=0;
+    file_avail(0)>0 ? (
+      file_var(0,n);
+      ok=n>=1 && n<=25 && floor(n)==n;
+      ok ? ok=file_mem(0,w+1,64*n)==64*n;
+      ok ? (
+        i=1; loop(64*n,ok &= abs(w[i])<=1; i+=1;);
+        ok ? w[0]=n;
+      );
+    );
+  );
+);
+// Project a complete period onto harmonics 1..16. No DC or endpoint
+// duplication. Arbitrary sample counts need no padding or sample-rate conversion.
+function pf_wave_partial(src,n,h) instance(a,b) local(i,x,y,c,s,t,v) (
+  c=cos(2*$pi*h/n); s=sin(2*$pi*h/n); x=1; y=a=b=i=0;
+  loop(n,
+    v=src[i]; a+=x*v; b+=y*v;
+    t=x*c-y*s; y=x*s+y*c; x=t; i+=1;
+  );
+  a*=2/n; b*=2/n;
+);
+function pf_wave_project(src,n,dst) local(h,i,t,peak) (
+  memset(dst,0,64); h=1;
+  loop(min(16,floor((n-1)/2)),
+    input.pf_wave_partial(src,n,h);
+    i=0; loop(64,
+      t=2*$pi*h*i/64;
+      dst[i]+=input.a*cos(t)+input.b*sin(t); i+=1;
+    );
+    h+=1;
+  );
+  peak=i=0; loop(64,peak=max(peak,abs(dst[i])); i+=1;);
+  peak;
+);
+function pf_wave_import(fd,cycle,raw,w) local(n,frames,j,peak,g,i) (
+  n=wave_io.pf_media_load(fd,raw,raw,25*4096,0,1);
+  import_size=n; wave_tail=cycle ? n%cycle : 0;
+  !cycle ? cycle=n;
+  frames=floor(n/max(1,cycle));
+  !n ? 1 : wave_io.channels!=1 ? 2 : wave_io.truncated || cycle>4096 || frames>25 ? 3 :
+  cycle<4 || !frames ? 4 : (
+    j=peak=0; loop(frames,
+      peak=max(peak,pf_wave_project(raw+j*cycle,cycle,w+1+64*j)); j+=1;
+    );
+    peak>0.000001 && peak<1000 ? (
+      g=1/max(1,peak); i=1; loop(frames*64,w[i]*=g; i+=1;);
+      w[0]=frames; 0;
+    ) : 5;
+  );
+);
+// Build from editable points, keeping the relative levels across frames and
+// bands. Short banks have a guard frame for the interpolating reader.
+function pf_wave_build(w,base) local(j,h,f,q,i,t,v,peak,k,g) (
+  peak=j=0;
+  loop(w[0],
+    f=base+129*j; q=w+1+64*j;
+    k=f; loop(5,memset(k,0,129); k+=3225;);
+    h=1; loop(16,
+      point.pf_wave_partial(q,64,h);
+      i=0; loop(128,
+        t=2*$pi*h*i/128; v=point.a*cos(t)+point.b*sin(t);
+        f[i]+=v;
+        h<=8 ? f[i+3225]+=v;
+        h<=4 ? f[i+6450]+=v;
+        h<=2 ? f[i+9675]+=v;
+        h==1 ? f[i+12900]=v;
+        i+=1;
+      );
+      h+=1;
+    );
+    loop(5,
+      i=0; loop(128,peak=max(peak,abs(f[i])); i+=1;);
+      f[128]=f[0]; f+=3225;
+    );
+    j+=1;
+  );
+  g=0.96/max(1,peak);
+  loop(5,
+    i=0; loop(w[0]*129,base[i]*=g; i+=1;);
+    w[0]<25 ? memcpy(base+i,base+i-129,129);
+    base+=3225;
+  );
+);

@@ -4,6 +4,11 @@
 
 macOS の制限付きシェルから REAPER の実行ファイルを直接起動すると、ヘルプ表示でも `_RegisterApplication` で異常終了した（2026-12-18）。この環境ではシェルからの直接起動を避け、実機検証は通常の REAPER の新規タブで行う。
 
+## Cinnamon ｜ User
+
+- [x] 2026-12-18、REAPER 7.35。[検査](tests/cinnamon.py) は 20/20。32 kHz の一周期、25 × 4096 サンプル、端数、DC、ステレオ、読込失敗、上限超過、帯域、継ぎ目、補間を確認。メニュー以外の編集操作は模擬入力。WAV は検査用ファイルを直接開いた。
+- [x] 2 枚の保存値を `--check` で確認。元 WAV を移動し、通常の Cinnamon で開き直して 2 枚を表示。別途 `--demo` の 9 枚を Biscuit と通して試聴。
+
 ## Charlotte ｜ LFO IN
 
 - [x] 2026-12-18、REAPER 7.35 で模擬入力と DSP 検査 475/475。H → D → C、循環拒否と復元時の切断、Free と Voice / Note、Rate、Restart、入力元の削除を検証。Sorbet を別ファイルで保存し、パッチ全体の一致を確認。Biscuit と通して試聴。

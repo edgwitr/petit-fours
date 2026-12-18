@@ -364,6 +364,19 @@ Position の設定値から 100% に向かう。全域を試すには Position �
 
 TABLE から Classic、Mille Crepe、Caramel、Rock Candy、Raspberry、Petit Fours を選べる。単体版で FACTORY を選ぶと Classic に戻る。Charlotte では Cinnamon の行ごとに選び、**Expand table** で拡大し、**Controls** でノブに戻る。Patisserie では各 Cinnamon の PARAMETERS 右上で選ぶ。
 
+### 自分の波形を作る
+
+Cinnamon 単体版には、内蔵 6 種とは別に編集用の **User** が 1 つある。ファクトリー波形はすべてコードで生成する。
+
+- **描く**　内蔵波形を Position で選び、**Draw copy** でその一断面をコピーする。ドラッグして離すと音が変わる。右クリックで 1 点をゼロに、Clear で 1 枚を消音。Duplicate は末尾に複製し、Delete は選択中の 1 枚を取り除く。Done で立体表示に戻る。
+- **読み込む**　1 周期なら **Single cycle**（4〜4096 サンプル）。連結した波形なら 1 周期の長さを 32〜4096 の 2 の累乗から選び、モノ WAV を画面にドロップする。最大 25 枚、末尾の端数は unused に表示。たとえば 2,048 サンプル × 8 枚なら **2048 samples** を選ぶ。長い録音からの自動音程検出は行わない。
+- **弾く**　Position または CC1 で先頭から末尾までを連続的に動かす。**Edit frames** の左右ボタンで描きたい波形を選ぶと Position も移動する。1 枚だけなら Position で音は変わらない。
+- **切り替える**　**User > Factory** と **Return to User** で往復できる。新しい WAV の読み込み成功時と **Replace User** は、既存の User を置き換える。
+
+曲には 1 枚あたり 64 点を保存する。元 WAV は不要。発音には DC を除いた第 16 倍音までを使い、高音ではさらに倍音を減らす。元の音声をそのまま再生したいときは Slice を使う。
+
+開発用の試奏版は `python3 -B tests/cinnamon.py --demo` で一時フォルダに生成できる。Candles の 4 小節を使い、Biscuit と一緒に自作波形 9 枚を走査する。
+
 ## Milk で Cinnamon の音色を動かす
 
 [Praline](Examples/Praline.RPP) は 100 BPM の 4 小節。最初の小節は Cinnamon 単体、次は Milk の Out で Cinnamon の Position を動かす。最後の 2 小節では Flour が打鍵に短いノイズを重ねる。3 トラック目で Flour をバイパスして聴き比べられる。
