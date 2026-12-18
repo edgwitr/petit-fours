@@ -1,6 +1,6 @@
 # Petit Fours 開発ロードマップ
 
-2026-12-18 更新。**Charlotte の発振器を GEN に集約。次は先頭行の変調処理を整理する。** 続いて Cinnamon、Biscuit を優先する。長い IR も Ganache の実装計画に含める。
+2026-12-18 更新。**Charlotte の変調先を共通化。次は Duo でグループごとに FX の送り先を選ぶ。** 続いて Cinnamon、Biscuit を優先する。長い IR も Ganache の実装計画に含める。
 
 [実装記録と設計の経緯](DEVELOPMENT-HISTORY.md) ｜ [REAPER 実機確認](GUI-CHECKS.md) ｜ [制作・試奏のルール](AGENTS.md)
 
@@ -8,7 +8,7 @@
 
 | 優先度 | 対象 | 最初に確かめること |
 | --- | --- | --- |
-| 最優先 1 | Charlotte | ホスト自動化を保ちつつ先頭行専用の変調処理を減らせるか |
+| 最優先 1 | Charlotte | Duo の打音を乾いたままにして持続音だけに残響を掛けられるか |
 | 最優先 2 | Cinnamon | 自作波形を読み込んで弾き、曲を開き直して同じ音が出るか |
 | 最優先 3 | Biscuit | ドラム単体でも、ベースと組んでも使いたいキットになるか |
 | 次の実装 4 | Ganache | 長い IR の最後まで、音切れや他の FX への干渉なく鳴らせるか |
@@ -35,7 +35,7 @@
 - [x] **C3　発振処理を一本化する。** Pollen・Orchard・Parfait を GEN に移し、RACK の発振器、入力行、専用画面を撤去。[6 曲で PCM 一致を確認](GUI-CHECKS.md)。
 - [x] **必要な変調器だけ追加する。** Init は空の RACK。固定 LFO A/B と MOD ADSR を撤去し、[追加 LFO と Env](README.md#lfo-の選び方) に統一。31 音色と 13 デモを v14 に更新。AMP と演奏情報、マクロ、FX と共有する Global は残す。
 - [x] 最初の Flour の Tone と Sift の Mix に追加行と同じ変調を使う。White で Tone が隠れても接続を保持する。
-- [ ] **GEN の専用枠を減らす。** Osc A/B・Flour・Sift のグリッドと追加行で変調先の定義を共有する。移動、削除、Undo、[ホスト自動化](tests/charlotte_automation.py) を検証する。
+- [x] **GEN の専用枠を減らす。** Osc A/B・Flour・Sift のグリッドと追加行で変調先の定義を共有する。移動、削除、Undo、[ホスト自動化](tests/charlotte_automation.py) を[実機で確認](GUI-CHECKS.md)。
 - [ ] **グループ末尾の出力を選ぶ。** まず FX へ送る・直通・変調専用の 3 状態を試す。 [Duo](Examples/CharlotteDuo.RPP) の短い打音だけを乾いたままにして、持続音だけに残響を掛ける。送信量、合算位置、二重出力、遅延補正、最大発音時の負荷を確認。任意位置の出力、Curve Out、Aux 相当の音声経路はこの例で不足が判明してから設計する。
 - [ ] **変調元同士の接続を広げる。** LFO で別の LFO の速さを動かす例から始める。自己参照・間接循環を接続時と再読込時に検出し、声ごとの更新負荷を計測してから外部トリガーへ進む。
 

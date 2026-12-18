@@ -81,7 +81,6 @@ import sample-bank-panel.jsfx-inc
 import link-panel.jsfx-inc
 import wavetable-panel.jsfx-inc
 import pattern-panel.jsfx-inc
-import filter-panel.jsfx-inc
 import delay.jsfx-inc
 import time.jsfx-inc
 import reverb.jsfx-inc
@@ -163,6 +162,16 @@ ext_tail_size = -1;
 // Slots 0..5: stage, note, channel, age, velocity, amp.
 // Generator phases and filter history live in lane_states.
 // 11 held, 12 pitch, 20 per-note random.
+function charlotte_modulate(dest) (
+<? i=0; loop(9,
+  r=fields[i]; param=r[3];
+  fraction=param==osc_level || param==osc_pan || param==flour_level;
+  printf("dest[%d]=pf_mod_%s(slider%d%s,dest[%d]",i,param[6]?"octaves":"linear",ids[i],fraction?"*0.01":"",i);
+  stack_curve(r,fraction ? 0.01 : 1); printf(";\n");
+  i+=1;
+); ?>
+  dest[9]=max(0,min(1,1+dest[9]));
+);
 <? include("charlotte-matrix-panel.jsfx-inc"); ?>
 // The first pair, noise and filter reuse the named matrix destinations.
 // Additional rows keep their parameters with the module, independent of order.
@@ -289,13 +298,7 @@ loop(voices,
     pf_matrix_add(route_src,dest,28,4);
 
     // Smooth each voice separately, including changes to the routing itself.
-    <?
-      printf("dest[0]=pf_sift_cutoff_mod(slider%d,dest[0]);\n",ids[0]);
-      printf("dest[1]=pf_sift_resonance_mod(slider%d,dest[1]);\n",ids[1]);
-      i=2;loop(2,printf("dest[%d]=slider%d+%d*dest[%d];\n",i,ids[i],pitch_span,i);i+=1;);
-      i=4;loop(5,printf("dest[%d]=max(%d,min(1,slider%d*0.01+dest[%d]));\n",i,i==6 || i==7 ? -1 : 0,ids[i],i);i+=1;);
-    ?>
-    dest[9]=max(0,min(1,1+dest[9]));
+    charlotte_modulate(dest);
     state=p+21;
     state[0]==0 ? memcpy(state,dest,10);
     j=0;

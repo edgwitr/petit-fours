@@ -1,20 +1,22 @@
 <?
 // Column order is part of Charlotte's saved matrix.
-function target(column,label,slider_id) (
-  names[column]=label;
-  ids[column]=slider_id;
+// Each host column points at the same knob as an ordinary GEN row.
+// Output has no owner and is applied after group mixing.
+names=8800; ids=8820; owners=8830; fields=8870;
+function target(column,label,slider_id,owner,slot) (
+  names[column]=label; ids[column]=slider_id; owners[column]=owner;
+  fields[column]=owner ? stack_slot(max(1,owner-1),slot) : 0;
 );
-names=8800; ids=8820; pitch_span=12;
-target(0,"Cutoff",13);
-target(1,"Resonance",14);
-target(2,"A tune",2);
-target(3,"B tune",8);
-target(4,"A level",3);
-target(5,"B level",9);
-target(6,"A pan",4);
-target(7,"B pan",10);
-target(8,"Noise",27);
-target(9,"Volume",16);
+target(0,"Cutoff",13,4,0);
+target(1,"Resonance",14,4,1);
+target(2,"A tune",2,1,0);
+target(3,"B tune",8,2,0);
+target(4,"A level",3,1,1);
+target(5,"B level",9,2,1);
+target(6,"A pan",4,1,2);
+target(7,"B pan",10,2,2);
+target(8,"Noise",27,3,0);
+target(9,"Volume",16,0,0);
 function targets(separator) local(i) (
   i=0;loop(10,printf("%s%s",i?separator:"",names[i]);i+=1;);
 );

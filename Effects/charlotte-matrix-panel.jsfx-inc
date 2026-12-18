@@ -1,3 +1,8 @@
+function charlotte_targets() ("<? targets("|"); ?>";);
+function charlotte_target_label(v) (
+<? i=0;loop(10,printf("v==%d ? strcpy(#charlotte_label,\"%s\") :\n",i,names[i]);i+=1;); ?>
+  strcpy(#charlotte_label,"");
+);
 // Each named knob reads the existing 22 grid rows and four host routes.
 // Entries are handles, never copies of the modulation used by the DSP.
 // 1..22 index grid rows, 28/31/34/37 identify Matrix source sliders.
@@ -71,18 +76,13 @@ function charlotte_target(id,x,y,w) (
 
 // With a route armed, a click on a destination assigns it instead of dragging.
 // Convert a modulation sum back to the same dial scale as its base value.
-function charlotte_position(id,target_id,delta,lo,hi) local(v) (
-  v=slider(id);
-  target_id==0 ? v=pf_sift_cutoff_mod(v,delta) :
-  target_id==1 ? v=pf_sift_resonance_mod(v,delta) :
-  target_id<=3 ? v+=<? printf("%d",pitch_span); ?>*delta :
-  target_id==9 ? v+=20*log10(max(0.0001,min(1,1+delta))) :
-  v+=100*delta;
-  v=max(lo,min(hi,v));
-  target_id==0 ? log(v/lo)/log(hi/lo) : (v-lo)/(hi-lo);
+function charlotte_position(v,delta,lo,hi,span,lg) (
+  !span ? v+=20*log10(max(0.0001,min(1,1+delta))) :
+  lg ? v=pf_mod_octaves(v,delta,span,lo,hi) : v=pf_mod_linear(v,delta,span,lo,hi);
+  lg ? log(v/lo)/log(hi/lo) : max(0,min(1,(v-lo)/(hi-lo)));
 );
 function charlotte_via_index(row,j) ((row>=16 ? row-8 : row)*10+j;);
-function charlotte_knob(id,x,y,label,fmt,lo,hi,tick,def,lg,target_id)
+function charlotte_knob(id,x,y,label,fmt,lo,hi,tick,def,lg,target_id,span)
 local(hot,slot,linked,n,actual,amt,source,a,b) (
   hot=ui_knob_hit(x,y,0);
   ui_arm && hot && ui_click ? (
@@ -129,12 +129,12 @@ local(hot,slot,linked,n,actual,amt,source,a,b) (
   );
   linked ? (
     ui_orange();
-    a=charlotte_position(id,target_id,arc.low,lo,hi);
-    b=charlotte_position(id,target_id,arc.high,lo,hi);
+    a=charlotte_position(slider(id),arc.low,lo,hi,span,lg);
+    b=charlotte_position(slider(id),arc.high,lo,hi,span,lg);
     n=-1;
     display_age>0 ? (
       actual=live[target_id];
-      target_id==4 || target_id==5 || target_id==6 || target_id==7 || target_id==8 ? actual*=100;
+      target_id>=4 && target_id<=8 ? actual*=100;
       target_id==9 ? actual=slider16+20*log10(max(0.0001,actual));
       n=lg ? log(max(lo,actual)/lo)/log(hi/lo) : (actual-lo)/(hi-lo);
       n=max(0,min(1,n));

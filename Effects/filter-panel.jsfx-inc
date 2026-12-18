@@ -1,7 +1,0 @@
-@init
-<? include("recipe-targets.jsfx-inc"); ?>
-function charlotte_targets() ("<? targets("|"); ?>";);
-function charlotte_target_label(v) (
-<? i=0;loop(10,printf("v==%d ? strcpy(#charlotte_label,\"%s\") :\n",i,names[i]);i+=1;); ?>
-  strcpy(#charlotte_label,"");
-);

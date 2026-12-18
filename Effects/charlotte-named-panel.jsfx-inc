@@ -26,7 +26,7 @@ function named_drop(h,t) local(row) (
   );
 );
 // Matrix columns 0..8 belong to Sift, Osc A/B and Flour. Output has no row.
-function named_owner(t) (t<2 ? 4 : t<8 ? 1+(t%2) : t==8 ? 3 : 0;);
+function named_owner(t) (<? i=0; loop(9,printf("t==%d ? %d : ",i,owners[i]); i+=1;); ?>0;);
 function named_title(id) (id==1 ? "Osc A" : id==2 ? "Osc B" : id==3 ? "Flour" : "Sift";);
 function named_clear(id) local(t,n) (
   t=0; loop(9,

@@ -17,21 +17,17 @@ function charlotte_group_menu(pos) local(mask,i,m,g) (
     );
   );
 );
-function charlotte_range(v,x,y,value,lo,hi,span,lg,size) local(n,d,a,b,live_pos,bipolar,at,j,extra) (
+function charlotte_range(v,x,y,value,lo,hi,span,lg,size) local(a,b,pos,at,j,extra) (
   v[0] ? (
-    n=lg ? log(value/lo)/log(hi/lo) : (value-lo)/(hi-lo);
-    d=lg ? span/log(hi/lo)*log(2) : span/(hi-lo);
-    extra=pf_stack_more(lane,v); at=v; j=0; a=b=n;
+    extra=pf_stack_more(lane,v); at=v; j=0; arc.low=arc.high=0;
     loop(4,
-      bipolar=charlotte_bipolar(at[0]);
-      at[0] ? (
-        a+=(bipolar ? -abs(at[1]) : min(0,at[1]))*d;
-        b+=(bipolar ? abs(at[1]) : max(0,at[1]))*d;
-      );
+      at[0] ? arc.pf_mod_span(at[1],charlotte_bipolar(at[0]));
       at=extra+j; j+=2;
     );
-    live_pos=n+d*pf_stack_live(lane,v,lane_live+1);
-    ui_knob_range(x,y,size,max(0,a),min(1,b),max(0,min(1,live_pos)));
+    a=charlotte_position(value,arc.low,lo,hi,span,lg);
+    b=charlotte_position(value,arc.high,lo,hi,span,lg);
+    pos=charlotte_position(value,pf_stack_live(lane,v,lane_live+1),lo,hi,span,lg);
+    ui_knob_range(x,y,size,a,b,pos);
   );
 );
 function charlotte_link_button(v,x,y,size) local(top,id,extra,field,k) (
@@ -227,7 +223,7 @@ local(n,i,j,id,q,k,y,m,act,first,base,links,b,found,rows,p,start,g,move,old) (
     );
   ) : (
     ui_caption(338,76,"EMPTY LANE");
-    ui_dim(); ui_text(603,158,"Add a sound source or bring in the RACK mix.",1,1);
+    ui_dim(); ui_text(603,158,"Choose a sound source with + Add.",1,1);
     ui_text(603,185,"An envelope output will be added automatically.",1,1);
   );
   ui_panel(12,306,434,246);
@@ -235,6 +231,6 @@ local(n,i,j,id,q,k,y,m,act,first,base,links,b,found,rows,p,start,g,move,old) (
     sprintf(#group_amp,"AMP   /   GROUP %c",65+g);
     ui_caption(28,327,#group_amp);
     charlotte_adsr_controls(g,55,503,86);
-    charlotte_knob(16,399,382,"Output","%.1f dB",-48,0,0.1,-12,0,9);
+    charlotte_knob(16,399,382,"Output","%.1f dB",-48,0,0.1,-12,0,9,0);
   ) : (ui_dim(); ui_text(229,426,"No output",1,1););
 );

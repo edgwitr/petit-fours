@@ -112,12 +112,12 @@ for row,block in zip(rows,re.split(r'^generator\(',stack,flags=re.M)[1:]):
     sections = re.findall(r'stack_section\(stack_(\w+)_pass\);',block)
     assert sections==['prepare','voice'], label
     assert block.count('stack_end();')==len(sections), label
-    assert all(k==kind for k in re.findall(r'^stack_(?:field|named|hide)\((\d+),',block,re.M)), label
+    assert all(k==kind for k in re.findall(r'^stack_(?:field|hide)\((\d+),',block,re.M)), label
     voice_code = block.split('stack_section(stack_voice_pass);')[1]
     assert 'slider' not in voice_code and 'pf_stack_row' not in voice_code, label
     assert all(int(i)<int(width) for i in re.findall(r'\bb\[(\d+)\]',voice_code)), label
 # The fourth knob has no modulation pair in the saved patch.
-slots, cells = set(), set()
+slots, cells = {}, set()
 for args in re.findall(r'^stack_field\(([^)]+)\);',stack,re.M):
     parts = args.split(',')
     kind,slot,cell,x,span = map(int,parts[:5])
@@ -125,24 +125,25 @@ for args in re.findall(r'^stack_field\(([^)]+)\);',stack,re.M):
     assert (kind,cell) not in cells and (kind,slot) not in slots
     assert (span>0 if slot<3 or kind==7 else span==0)
     cells.add((kind,cell))
-    slots.add((kind,slot))
     key,default = parts[5:]
+    slots[kind,slot] = key
     field = voices[key]
     value = field[2] if default==key+'[2]' else default
     assert float(field[3])<=float(value)<=float(field[4]),args
 assert len(slots)==24 and {(k,s) for k,s in slots if s==3}=={(5,3),(6,3),(7,3)}
-for rule in ('stack_named','stack_hide'):
-    seen = set()
-    for k,j in re.findall('^'+rule+r'\((\d+),(\d+),',stack,re.M):
-        key = (int(k),int(j))
-        assert key in slots and key not in seen, (rule,key)
-        assert stack.index(f'stack_field({k},{j},') < stack.index(f'{rule}({k},{j},')
-        seen.add(key)
+for k,j in re.findall(r'^stack_hide\((\d+),(\d+),',stack,re.M):
+    assert (int(k),int(j)) in slots
+    assert stack.index(f'stack_field({k},{j},') < stack.index(f'stack_hide({k},{j},')
 targets = (fx/'recipe-targets.jsfx-inc').read_text()
-columns = re.findall(r'^target\((\d+),"([^"]+)",(\d+)\);',targets,re.M)
+columns = re.findall(r'^target\((\d+),"([^"]+)",(\d+),(\d+),(\d+)\);',targets,re.M)
 assert [int(row[0]) for row in columns]==list(range(10))
-assert len({row[2] for row in columns})==len(columns)
+assert [int(row[2]) for row in columns]==[13,14,2,8,3,9,4,10,27,16]
+assert [int(row[3]) for row in columns]==[4,4,1,2,1,2,1,2,3,0]
 charlotte = source(fx/'charlotte.jsfx')
-for _,name,slider in columns:
+host = (fx/'charlotte.jsfx').read_text()
+for _,name,slider,owner,slot in columns:
     assert f'slider{slider}:' in charlotte, name
+    if int(owner):
+        key = slots[max(1,int(owner)-1),int(slot)]
+        assert f'voice_slider({slider},{key},' in host, name
 print(len(kinds),'Patisserie kinds,',len(rows),'Charlotte generators and',len(columns),'targets OK')

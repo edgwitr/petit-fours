@@ -25,7 +25,7 @@ Kilohearts の [Phase Plant 公式マニュアル](https://kilohearts.com/docs/p
 - Charlotte では旧 31 音色のうち固定 LFO を使うものが 18、MOD を使うものが 23、少なくとも片方を使うものが 30。必要な枠を音色ごとに生成すれば Init に常設する理由はない。v14 は旧形式を変換しない。グリッドは Mint と同じ行配置を使い、先頭 3 行を空ける。
 - 発音枠を奪うとき、[共通の割り当て](../Effects/voice.jsfx-inc) はリリース中の小さい声、次に古い声を選ぶ。Mint と Bloom はその声のレベルを使う。Charlotte の AMP はグループ化の時点で打鍵ごとの初期化に変わった。旧 MOD だけが前の値を使っていたため、追加 ADSR と AMP の開始処理を [pf_voice_env](../Effects/env.jsfx-inc) に統一した。
 - [Mint と Bloom](../Effects/poly.jsfx-inc) の B は Motion の信号にもなる。Sprout のビブラート、Biscuit の拍、Patisserie の明示配線、Assort の共通 FX はそれぞれ楽器・ホストの機能として維持する。
-- 次に減らす対象は GEN の先頭だけ別扱いになる Osc A/B・Flour・Sift。ホスト自動化と保存データの都合を音源の種類に持ち込まない。
+- Osc A/B・Flour・Sift はホストのスライダー番号とグリッドを維持し、追加行と同じノブ定義から変調幅、上下限、表示を生成する。先頭行の Tune だけが ±24 半音を超える差も解消した。
 - 定義名の検索結果から生成コード、テスト、利用例を照合。呼び出しのない pf_sift_mix_value、pf_links_clear、pf_matrix_mix、pf_mod_route を削除した。pf_source_bind は利用例、pf_patch_source と pf_stack_links_valid は検査が使う。
 
 ## Charlotte の処理と保存

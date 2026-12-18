@@ -27,6 +27,9 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 
 ## Charlotte v14 ｜ GEN と変調
 
+- [x] 変調先の共通化後に REAPER 7.35 で 448/448。先頭行の Tune の上下限、Level の単位、ノブの表示範囲、保存後の接続を確認。下記 6 曲の PCM も再度一致。
+- [x] Duo の Cutoff は移動前、移動後、削除中、再追加後の低域・高域とも 15/15。保存後の Duo・Sorbet・Ribbon・Glaze を照合。Prism の先頭 Sift を削除、Undo、Redo しても 2 台目の −55% は維持。
+
 - [x] REAPER 7.35 で 446/446。Flour の Tone と Sift の Mix の割り当て、White での接続保持、行削除、左右と声の分離を確認。保存後の --check-links も通過。
 - [x] Pollen・Orchard・Parfait、Sorbet・Glaze・Expression の 2 組を変更前と同じ条件でレンダーし、それぞれ PCM が全サンプル一致。
 

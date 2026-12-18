@@ -464,7 +464,6 @@ if glaze:
 src = native_source.host_sections(fx/'charlotte.jsfx').replace('desc:Petit Fours - Charlotte','desc:Charlotte GUI check')
 src = src.replace('import sample-bank-panel.jsfx-inc','').replace('@init',(fx/'sample-bank-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import assort-panel.jsfx-inc','').replace('@init',(fx/'assort-panel.jsfx-inc').read_text()+'\n',1)
-src = src.replace('import filter-panel.jsfx-inc','').replace('@init',(fx/'filter-panel.jsfx-inc').read_text()+'\n',1)
 src=src.replace('import pattern-panel.jsfx-inc','').replace('@init',(fx/'pattern-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import wavetable-panel.jsfx-inc','').replace('@init',(fx/'wavetable-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import link-panel.jsfx-inc','').replace('@init',(fx/'link-panel.jsfx-inc').read_text()+'\n',1)
@@ -616,8 +615,21 @@ qa_frame==8 ? (
   qa_filter=pf_stack_row(qa_lane,4); qa_eq=pf_stack_row(qa_lane,6);
   qa_filter[1]==2400 && qa_filter[2]==18 && qa_filter[3]==0 && qa_filter[4]==100 &&
     qa_eq[1]==1000 && !qa_eq[2] && qa_eq[3]==1 && !qa_eq[4] ? qa_pass+=1 : strcat(#qa_fail," init");
-  pf_sift_cutoff_mod(2400,1)==18000 && pf_sift_cutoff_mod(30,-1)==30 &&
-    pf_sift_resonance_mod(18,-1)==0 && pf_sift_resonance_mod(18,1)==100 ? qa_pass+=1 : strcat(#qa_fail," limits");
+  qa_mod=1204700; memset(qa_mod,0,10);
+  qa_mod[0]=qa_mod[1]=qa_mod[2]=qa_mod[4]=qa_mod[6]=qa_mod[8]=10;
+  qa_mod[3]=qa_mod[5]=qa_mod[7]=qa_mod[9]=-10;
+  charlotte_modulate(qa_mod);
+  qa_mod[0]==18000 && qa_mod[1]==100 && qa_mod[2]==24 && qa_mod[3]==-24 &&
+    qa_mod[4]==1 && !qa_mod[5] && qa_mod[6]==1 && qa_mod[7]==-1 &&
+    qa_mod[8]==1 && !qa_mod[9] ? qa_pass+=1 : strcat(#qa_fail," limits");
+  qa_mod[0]=0.25; qa_mod[1]=-0.1; qa_mod[2]=0.5; qa_mod[4]=-0.1;
+  charlotte_modulate(qa_mod);
+  qa_mod[0]==min(18000,slider13*2) && qa_mod[1]==max(0,slider14-10) &&
+    qa_mod[2]==min(24,slider2+6) && abs(qa_mod[4]-max(0,slider3*0.01-0.1))<0.000001 ?
+    qa_pass+=1 : strcat(#qa_fail," host units");
+  charlotte_position(18,0.5,0,100,100,0)==0.68 &&
+    charlotte_position(20,1,-24,24,12,0)==1 && charlotte_position(2400,1,30,18000,4,1)==1 ?
+    qa_pass+=1 : strcat(#qa_fail," arcs");
   qa_span.low=qa_span.high=0;
   qa_span.pf_mod_span(-0.5,0); qa_span.pf_mod_span(0.2,0); qa_span.pf_mod_span(-0.25,1);
   qa_span.low==-0.75 && abs(qa_span.high-0.45)<0.000001 ? qa_pass+=1 : strcat(#qa_fail," span");

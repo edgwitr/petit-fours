@@ -2,9 +2,7 @@
 <? include("recipe.jsfx-inc"); ?>
 <? rack_pass=1; include("recipe-sift.jsfx-inc"); ?>
 function pf_sift_cutoff_value(v) (<? printf("%g*(%g/%g)^v",8[2],8[3],8[2]); ?>;);
-function pf_sift_cutoff_mod(base,amount) (pf_mod_octaves(base,amount,4,<? printf("%g,%g",8[2],8[3]); ?>););
 function pf_sift_resonance_value(v) (<? printf("%g+%g*v",16[2],16[3]-16[2]); ?>;);
-function pf_sift_resonance_mod(base,amount) (pf_mod_linear(base,amount,100,<? printf("%g,%g",16[2],16[3]); ?>););
 <? include("recipe-coulis.jsfx-inc"); ?>
 function pf_coulis_frequency_value(v) (<? printf("%g*(%g/%g)^v",8[2],8[3],8[2]); ?>;);
 function pf_coulis_gain_value(v) (<? printf("%g+%g*v",16[2],16[3]-16[2]); ?>;);
