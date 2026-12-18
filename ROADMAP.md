@@ -92,7 +92,8 @@
 
 - [x] [JSFX 単体の範囲と保存方針](Design/Media.md)を決定。最大長のステレオ IR を検査用 FX で埋め込み、元 WAV を外して移動・再保存まで照合。
 - [ ] Ganache の単体・Assort・Charlotte に埋め込みを実装。レート変更、Stereo / Mono sum、差し替え失敗、既存素材との同時保存を検査。
-- [ ] Tiramisu 最大構成と複数台で保存・Undo の負荷を測る。単体 Slice・Granita を含む外部リンクの廃止手順と旧曲の移行を確認。
+- [x] [最大構成の Tiramisu 1 台で Undo を測定](Design/Media.md)。パンだけでも独立した履歴 1 件につき約 41 MB 増加。
+- [ ] Tiramisu のリンク時・複数台・別トラック編集時の Undo を比較する。外部リンク廃止は保留。
 - [ ] 元の WAV と Data がない別環境で再生とレンダーを照合。手順と制限を README に反映。
 
 ## 大掃除
