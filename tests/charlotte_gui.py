@@ -718,8 +718,8 @@ qa_frame==8 ? (
   qa_shared[10]=-0.25;
   pf_stack_refresh(1210000,qa_shared+1);
   pf_stack_refresh(1210000,qa_shared+1);
-  qa_shared[16]=0.25; qa_shared[17]=10; qa_shared[18]=0.75;
-  1210000[0]==1 && qa_plan[1]==0.0625 && qa_plan[1]==pf_box_value(qa_shared+16,qa_shared) &&
+  qa_shared[20]=0; qa_shared[16]=0.25; qa_shared[17]=10; qa_shared[18]=0.75;
+  1210000[0]==1 && qa_plan[1]==0.0625 && qa_plan[1]==pf_box_mixed(qa_shared+16,qa_shared+20,qa_shared) &&
     qa_plan[10]==0.25 ? qa_pass+=1 : strcat(#qa_fail," shared");
   qa_more=pf_stack_more(qa_lane,qa_links);
   qa_links[0]=5; qa_shared[5]=1;
@@ -861,10 +861,13 @@ qa_frame==8 ? (
   qa_fx=1230000; qa_st=1232000; qa_out=1238000; memset(qa_fx,0,8100);
   pf_box_mod(qa_fx,0,1); pf_box_mod(qa_fx,1,1);
   qa_v=pf_box_record(qa_fx,1); qa_v[1]=9; qa_v[2]=3;
-  pf_box_mod(qa_fx,0,0); pf_box_clock(qa_fx,qa_st);
+  pf_box_mod(qa_fx,0,0); pf_box_clock(qa_fx,qa_st,qa_out);
   qa_st[1]=0.725-qa_st[5313]; pf_box_mod_tick(qa_fx,qa_st,qa_out);
   qa_v[1]==9 && qa_st[5313]==pf_lfo_sync(tempo,pf_box_cycle(0.4)) &&
     abs(qa_out[10])<0.000001 ? qa_pass+=1 : strcat(#qa_fail," Global");
+  pf_box_mod(qa_fx,1,0); qa_out[10]=0.75;
+  pf_box_plan(qa_fx,qa_st,qa_out); pf_box_mod_tick(qa_fx,qa_st,qa_out);
+  !qa_out[10] && !qa_st[1] && !qa_st[14] ? qa_pass+=1 : strcat(#qa_fail," last mod");
   // All sixteen slots occupied, dependency order reversed, source used once.
   qa_links=1204100; qa_order=1204200;
   memset(qa_lane,0,5000); qa_i=6;

@@ -39,13 +39,14 @@ for name,num in zip(names,(5,12,50)):
     patch[13]=patch[25]=2/3; sliderchange(-1);
   );
 );''')
+        sources='src' if name=='assort' else 'fx_src'
         state='state' if name=='assort' else 'fx_state'
         src=src.replace('pdc_bot_ch=0;',f'''!qa_plan ? (
   qa_plan=1; patch[10]=0; patch[22]=1/3;
-  pf_box_plan(patch,{state}); qa_wrong={state}[13];
+  pf_box_plan(patch,{state},{sources}); qa_wrong={state}[13];
   patch[10]=2/3; patch[22]=1; patch[21]=1;
-  pf_box_plan(patch,{state}); qa_wrong+={state}[13];
-  patch[21]=0; pf_box_plan(patch,{state}); qa_wrong+=!{state}[13];
+  pf_box_plan(patch,{state},{sources}); qa_wrong+={state}[13];
+  patch[21]=0; pf_box_plan(patch,{state},{sources}); qa_wrong+=!{state}[13];
   patch[10]=1;
 );
 pdc_bot_ch=0;''')

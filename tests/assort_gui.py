@@ -143,8 +143,8 @@ click(740,95,'selected==4')
 click(85,355,'patch[46]==1',4)
 click(85,355,'patch[46]==0',1)
 click(100,635,'patch[8]==34 && patch[20]==35 && patch[32]==41 && patch[44]==39 && patch[50]==4',10)
-click(379,560,"slider7>50 && pf_box_value(patch+49,src)>=0.5",dy=-110)
-click(379,560,"slider7<50 && pf_box_value(patch+49,src)<0.5",dy=110)
+click(379,560,"slider7>50 && pf_box_mixed(patch+49,pf_box_more(patch,4,1),src)>=0.5",dy=-110)
+click(379,560,"slider7<50 && pf_box_mixed(patch+49,pf_box_more(patch,4,1),src)<0.5",dy=110)
 click(100,635,'!patch[8]',4)
 click(140,70,'patch[8]==1',1)
 click(750,300,'box_edit==1 && patch[320]==2 && patch[587]==8',2)
@@ -214,13 +214,20 @@ qa_frame==4 ? (
   qa_lane[0]=1; 100000[8]=pf_fx_count()+1;
   !pf_box_valid(100000) ? qa_pass+=1 : strcat(#qa_fail," unknown");
   pf_box_patch(100000,12); memset(101856,0,24); memset(101880,0,6);
-  pf_box_clock(100000,101880); memset(101880,0,6);
+  pf_box_clock(100000,101880,101856); memset(101880,0,6);
   101856[1]=0.5; pf_box_mod_tick(100000,101880,101856);
-  101856[10]==0.5 && pf_box_value(100010,101856)==0.715 ? qa_pass+=1 : strcat(#qa_fail," product");
+  101856[10]==0.5 && pf_box_mixed(100010,pf_box_more(100000,1,0),101856)==0.715 ? qa_pass+=1 : strcat(#qa_fail," product");
   101880[0]=0.125; 101880[2]=0.5; pf_box_mod_tick(100000,101880,101856);
   101856[10]==-0.3 && 101856[11]==1 ? qa_pass+=1 : strcat(#qa_fail," phase");
   !pf_box_input_valid(100000,1,10) && !pf_box_input_valid(100000,1,11) &&
     pf_box_input_valid(100000,1,9) ? qa_pass+=1 : strcat(#qa_fail," cycle");
+  pf_box_patch(100000,4); pf_box_mod(100000,5,1);
+  pf_box_plan(100000,101880,101856); pf_box_mod_tick(100000,101880,101856);
+  qa_m=101856[14]; pf_box_mod(100000,5,0);
+  pf_box_plan(100000,101880,101856); pf_box_mod_tick(100000,101880,101856);
+  qa.pf_box_render(100000,101880,101856,size,1,2,-2,1,-1,0.25);
+  qa_m && !101856[14] && !101880[5] && !101880[14] && qa.left==1.25 && qa.right==-1.25 ?
+    qa_pass+=1 : strcat(#qa_fail," empty");
   memset(101856,0,24); memset(101880,0,512);
   qa_m=0;
   loop(4,
@@ -239,17 +246,17 @@ qa_frame==4 ? (
   pf_box_patch(100000,4);
   pf_lane_add(100000,100296,1);
   100344[0]=2;
-  loop(512,qa.pf_box_tick(100000,101880,101856,size,1,1,-1););
+  loop(512,qa.pf_box_audio(100000,101880,101856,size,1,1,-1););
   abs(qa.left)<0.00001 && abs(qa.right)<0.00001 ? qa_pass+=1 : strcat(#qa_fail," HP");
   100000[16]=0;
-  qa.pf_box_tick(100000,101880,101856,size,1,1,-1);
+  qa.pf_box_audio(100000,101880,101856,size,1,1,-1);
   qa.left==1 && qa.right==-1 ? qa_pass+=1 : strcat(#qa_fail," dry");
   qa_i=7;
   loop(5,
     pf_box_set(100000,1,qa_i);
     qa_diff=qa_peak=0;
     loop(512,
-      qa.pf_box_tick(100000,101880,101856,size,1,0.4,-0.4);
+      qa.pf_box_audio(100000,101880,101856,size,1,0.4,-0.4);
       qa_peak=max(qa_peak,abs(qa.left));
       qa_diff=max(qa_diff,abs(qa.left+qa.right));
     );
@@ -261,17 +268,17 @@ qa_frame==3 ? (
   pf_box_patch(100000,4);
   pf_lane_add(100000,100296,6);
   100000[11]=1; 100000[12]=-1; 101856[1]=1;
-  qa.pf_box_tick(100000,101880,101856,size,1,1,-1);
+  qa.pf_box_audio(100000,101880,101856,size,1,1,-1);
   abs(qa.left-pf_gain(-36))<0.00001 && qa.right==-qa.left ? qa_pass+=1 : strcat(#qa_fail," gain");
   100000[1]=1;
-  qa.pf_box_tick(100000,101880,101856,size,1,1,-1);
+  qa.pf_box_audio(100000,101880,101856,size,1,1,-1);
   abs(qa.left-0.5*(1+pf_gain(-36)))<0.00001 ? qa_pass+=1 : strcat(#qa_fail," blend");
   101856[1]=0;
-  qa.pf_box_tick(100000,101880,101856,size,1,1,-1);
+  qa.pf_box_audio(100000,101880,101856,size,1,1,-1);
   qa.left==1 && qa.right==-1 ? qa_pass+=1 : strcat(#qa_fail," unity");
   qa_j=0; loop(5,pf_lane_add(100000,100296,6); qa_j+=1;);
   100000[1]=0; 100000[70]=0.5;
-  qa.pf_box_tick(100000,101880,101856,size,1,1,-1);
+  qa.pf_box_audio(100000,101880,101856,size,1,1,-1);
   abs(qa.left-pf_gain(-18))<0.00001 ? qa_pass+=1 : strcat(#qa_fail," sixth");
   !pf_lane_add(100000,100302,0) && !pf_lane_add(100000,100302,pf_fx_count()+1) &&
     !100302[0] && !100000[80] ? qa_pass+=1 : strcat(#qa_fail," invalid");
@@ -283,13 +290,13 @@ qa_frame==3 ? (
   pf_lane_edit(100000,100302,100296,0,4);
   pf_lane_edit(100000,100296,100302,5,3);
   100000[1]=1; 100000[340]=0;
-  qa.pf_box_tick(100000,101880,101856,size,1,1,-1);
+  qa.pf_box_audio(100000,101880,101856,size,1,1,-1);
   abs(qa.left-pf_gain(-18))<0.00001 ? qa_pass+=1 : strcat(#qa_fail," send");
   qa_rev=100000[79]; 100394[9]=1;
   pf_lane_edit(100000,100302,100296,0,4);
   !100394[9] && !100000[68] && 100000[79]==qa_rev && pf_lane_add(100000,100302,6)==6 &&
     100000[79]==qa_rev+1 ? qa_pass+=1 : strcat(#qa_fail," revision");
-  qa.pf_box_tick(100000,101880,101856,size,0.001,1,-1);
+  qa.pf_box_audio(100000,101880,101856,size,0.001,1,-1);
   qa.left==1 ? qa_pass+=1 : strcat(#qa_fail," reuse");
   pf_box_patch(100000,4);
   qa_j=0;
@@ -302,7 +309,7 @@ qa_frame==3 ? (
   qa_j=0;
   loop(8,
     100000[1]=qa_j;
-    qa.pf_box_tick(100000,101880,101856,size,1,1,-1);
+    qa.pf_box_audio(100000,101880,101856,size,1,1,-1);
     expected=qa_j==0 ? ga*gb*gc*gd :
       qa_j==1 ? (ga+gb)*gc*gd/2 :
       qa_j==2 ? ga*(gb+gc)*gd/2 :
@@ -314,27 +321,27 @@ qa_frame==3 ? (
     qa_j+=1;
   );
   100000[340]=100000[341]=100000[342]=100000[343]=0;
-  qa.pf_box_tick(100000,101880,101856,size,1,1,-1);
+  qa.pf_box_audio(100000,101880,101856,size,1,1,-1);
   !qa.left && !qa.right ? qa_pass+=1 : strcat(#qa_fail," zero");
 );
 qa_frame==5 ? (
   pf_box_patch(100000,4); memset(101880,0,512);
   pf_lane_add(100000,100296,12); 100344[0]=8;
-  qa.pf_box_tick(100000,101880,101856,size,1,0.7,-0.2);
+  qa.pf_box_audio(100000,101880,101856,size,1,0.7,-0.2);
   abs(qa.left+0.2)<0.00001 && abs(qa.right-0.7)<0.00001 ? qa_pass+=1 : strcat(#qa_fail," swap");
   pf_box_set(100000,1,15); 100000[16]=0; 100000[1]=1;
   pf_lane_add(100000,100308,15); 100000[28]=0;
-  pf_box_plan(100000,101880)==32 && 101880[497]==16 ? qa_pass+=1 : strcat(#qa_fail," plan");
+  pf_box_plan(100000,101880,101856)==32 && 101880[497]==16 ? qa_pass+=1 : strcat(#qa_fail," plan");
   qa_i=qa_err=0;
   loop(70,
-    qa.pf_box_tick(100000,101880,101856,size,1,qa_i==0,0);
+    qa.pf_box_audio(100000,101880,101856,size,1,qa_i==0,0);
     qa.pf_box_mix(101880,qa_i==0,-(qa_i==0),0.5);
     qa_err+=abs(qa.left-(qa_i==32))+abs(qa.right+0.5*qa.left);
     qa_i+=1;
   );
   qa_err<0.00001 ? qa_pass+=1 : strcat(#qa_fail," align");
   100000[9]=1;
-  pf_box_plan(100000,101880)==16 ? qa_pass+=1 : strcat(#qa_fail," bypass");
+  pf_box_plan(100000,101880,101856)==16 ? qa_pass+=1 : strcat(#qa_fail," bypass");
 );
 qa_frame==6 || qa_frame==7 ? (
   pf_box_patch(100000,4); memset(101880,0,512);
@@ -344,7 +351,7 @@ qa_frame==6 || qa_frame==7 ? (
   qa_at=qa_frame==6 ? floor(srate*15/max(1,tempo)) : floor(1423*srate/48000+0.5);
   qa_early=0;
   loop(min(qa_at+50,180000),
-    qa.pf_box_tick(100000,101880,101856,size,1,qa_i==0,0);
+    qa.pf_box_audio(100000,101880,101856,size,1,qa_i==0,0);
     qa_i<qa_at ? qa_early+=abs(qa.left) : qa_peak=max(qa_peak,abs(qa.left));
     qa_i+=1;
   );
@@ -353,39 +360,39 @@ qa_frame==6 || qa_frame==7 ? (
 qa_frame==8 ? (
   memset(101880,0,512); memset(101856,0,15);
   pf_box_patch(100000,4); pf_lane_add(100000,100296,16);
-  qa.pf_box_tick(100000,101880,101856,size,1,0.0001,0);
+  qa.pf_box_audio(100000,101880,101856,size,1,0.0001,0);
   abs(qa.left-0.0000001)<0.00000001 ? qa_pass+=1 : strcat(#qa_fail," floor");
-  loop(1000,qa.pf_box_tick(100000,101880,101856,size,1,0.1,-0.5););
+  loop(1000,qa.pf_box_audio(100000,101880,101856,size,1,0.1,-0.5););
   qa.right< -0.49 && abs(qa.right+5*qa.left)<0.00001 ? qa_pass+=1 : strcat(#qa_fail," gate");
-  qa.pf_box_tick(100000,101880,101856,size,1,0.0001,0);
+  qa.pf_box_audio(100000,101880,101856,size,1,0.0001,0);
   qa.left>0.000099 ? qa_pass+=1 : strcat(#qa_fail," hold");
   memset(190000,0,4);
   abs(pf_shell(190000,0.01,-20,60,2,1,0,1,1)-0.1)<0.000001 ? qa_pass+=1 : strcat(#qa_fail," expand");
   pf_box_set(100000,1,17);
-  qa.pf_box_tick(100000,101880,101856,size,1,4,-2);
+  qa.pf_box_audio(100000,101880,101856,size,1,4,-2);
   abs(qa.left-pf_gain(-1))<0.00001 && qa.left==-2*qa.right ? qa_pass+=1 : strcat(#qa_fail," limit");
-  qa.pf_box_tick(100000,101880,101856,size,1,0.4,0);
+  qa.pf_box_audio(100000,101880,101856,size,1,0.4,0);
   qa.left>0.08 && qa.left<0.1 ? qa_pass+=1 : strcat(#qa_fail," release");
   pf_box_set(100000,1,18);
-  qa.pf_box_tick(100000,101880,101856,size,1,4,-0.2);
+  qa.pf_box_audio(100000,101880,101856,size,1,4,-0.2);
   abs(qa.left-pf_gain(-1))<0.00001 && qa.right==-0.2 ? qa_pass+=1 : strcat(#qa_fail," hard");
   abs(pf_shard(-1,1,0.5)+0.875)<0.00001 && pf_shard(2,1,1)==1 ? qa_pass+=1 : strcat(#qa_fail," soft");
   pf_box_set(100000,1,10); 100344[0]=1;
-  pf_box_plan(100000,101880);
+  pf_box_plan(100000,101880,101856);
   spl2=spl3=0;
-  qa.pf_box_tick(100000,101880,101856,size,1,1,-1);
+  qa.pf_box_audio(100000,101880,101856,size,1,1,-1);
   qa.left==1 ? qa_pass+=1 : strcat(#qa_fail," silentkey");
   spl3=1;
-  loop(4096,qa.pf_box_tick(100000,101880,101856,size,1,0.1,-0.1););
+  loop(4096,qa.pf_box_audio(100000,101880,101856,size,1,0.1,-0.1););
   qa.left<0.03 && qa.right==-qa.left ? qa_pass+=1 : strcat(#qa_fail," duck");
   pf_box_set(100000,1,15); pf_lane_add(100000,100302,10);
   100354[0]=1; 100000[1]=1; pf_lane_edit(100000,100302,100308,0,3);
-  memset(101880,0,512); pf_box_plan(100000,101880);
-  qa.pf_box_tick(100000,101880,101856,size,1,0,0);
+  memset(101880,0,512); pf_box_plan(100000,101880,101856);
+  qa.pf_box_audio(100000,101880,101856,size,1,0,0);
   spl3=0;
-  loop(15,qa.pf_box_tick(100000,101880,101856,size,1,0,0););
+  loop(15,qa.pf_box_audio(100000,101880,101856,size,1,0,0););
   !101880[41] ? qa_pass+=1 : strcat(#qa_fail," earlykey");
-  qa.pf_box_tick(100000,101880,101856,size,1,0,0);
+  qa.pf_box_audio(100000,101880,101856,size,1,0,0);
   101880[41]>0 && !qa.left && !qa.right ? qa_pass+=1 : strcat(#qa_fail," keydelay");
 );
 qa_frame>=9 && qa_frame<=14 ? (
@@ -393,13 +400,13 @@ qa_frame>=9 && qa_frame<=14 ? (
   pf_box_patch(100000,4); memset(101880,0,512); memset(101856,0,15);
   pf_lane_add(100000,100296,qa_type);
   100000[16]=0;
-  qa.pf_box_tick(100000,101880,101856,size,1,0.3,-0.2);
+  qa.pf_box_audio(100000,101880,101856,size,1,0.3,-0.2);
   qa.left==0.3 && qa.right==-0.2 ? qa_pass+=1 : strcat(#qa_fail," dryFX");
   pf_box_set(100000,1,qa_type); 100000[16]=1;
   qa_peak=qa_diff=qa_i=0;
   loop(ceil(0.05*srate),
     qa_signal=sin(qa_i*2*$pi*337/srate)*0.65;
-    qa.pf_box_tick(100000,101880,101856,size,1,qa_signal,-qa_signal);
+    qa.pf_box_audio(100000,101880,101856,size,1,qa_signal,-qa_signal);
     qa_i>0.025*srate ? (
       qa_peak=max(qa_peak,abs(qa.left));
       qa_diff=max(qa_diff,abs(qa.left-qa_signal));
@@ -555,7 +562,7 @@ qa_frame==26 ? (
   );
   !qa_err && qa_peak>0.01 && !qa_unit.right ? qa_pass+=1 : strcat(#qa_fail," vocoder");
   pf_box_patch(100000,11); memset(101880,0,512);
-  pf_box_plan(100000,101880)==16 && !101880[13] ? qa_pass+=1 : strcat(#qa_fail," amp");
+  pf_box_plan(100000,101880,101856)==16 && !101880[13] ? qa_pass+=1 : strcat(#qa_fail," amp");
   memset(qa_bf,0,512); qa_i=qa_err=0;
   loop(50,
     qa_unit.pf_amplifier(qa_bf,!qa_i,0,12,3200,0,45,0);
@@ -593,7 +600,7 @@ qa_frame==26 ? (
 );
 ui_ink(); sprintf(#qa_msg,"QA %d/TOTAL   Fail%s",qa_pass,#qa_fail);
 ui_text(480,725,#qa_msg,1,1);
-'''.replace('TOTAL',str(len(end)+109))
+'''.replace('TOTAL',str(len(end)+110))
 with fixture.open('x') as f:
     f.write(src)
 with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='AssortQA',delete=False) as f:

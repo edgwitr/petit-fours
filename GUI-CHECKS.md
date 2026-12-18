@@ -6,6 +6,7 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 
 ## 大掃除 ｜ 2026-12-18、REAPER 7.35、96 kHz
 
+- [x] [負荷測定](tests/load.py) と [変更前後の記録](Design/Hosts.md)。Assort 291/291、Charlotte 484/484、Patisserie 367/367。空のラックでの原音と入力ゲイン、最後の変調器を消した後の位相と出力、再接続を確認。共通 FX は単体比較 50/50、44.1・48・96 kHz のストレス検査 600/600、並列 IR 1/1。
 - [x] [単体検査](tests/standalone.py) 80/80。音源 10、制御 12、ラック対応 FX 50、ルーティング 3、計測 2、ホスト 3。各製品の slider1 を初期値から 1 目盛り変更した無送信の RPP を保存し、閉じて再度開き、もう一度保存。両回の @sample で値と左右の出力範囲を検査。全音色の試聴や全ノブのマウス操作は対象外。音色バンクと Recipe は別途 Python で照合。
 - [x] [単体とラック](tests/fx_parity.py) 50/50、最大絶対誤差は表示上 0.0000000000。Turntable は拍同期だけを指定し、Depth は両方とも初期値の 85% で比較。新しく追加する Pan と初期値を使うファクトリー音色は従来の 60% より深く揺れる。保存済みの Depth は維持。
 - [x] Ganache の IR 表示と Meringue の数値表示をそれぞれ単体に戻した。畳み込みの import は Ganache・Assort・Charlotte のみ。循環位置の更新は math に移し、Ganache と Meringue から delay への依存を外した。

@@ -101,13 +101,12 @@ function pf_box_file_main(p,fallback) local(n) (
     file_mem(0,p,n)!=n || !pf_box_valid(p) ? pf_box_patch(p,fallback);
   );
 );
-function pf_box_value(v,src) (
-  pf_mod_linear(v[0],src[max(0,min(14,floor(v[1])))],v[2],0,1);
-);
-// Add all contributions before the single clamp and smoothing pass.
-function pf_box_mixed(v,extra,src) (
-  extra[0] ? max(0,min(1,v[0]+src[max(0,min(14,floor(v[1])))]*v[2]+pf_layer_sum(extra,src,14))) :
-    pf_box_value(v,src);
+// Sum the primary and optional layers before clamping once.
+function pf_box_mixed(v,extra,src) local(value) (
+  value=v[0];
+  v[1] ? value+=src[max(0,min(14,floor(v[1])))]*v[2];
+  extra[0] ? value+=pf_layer_sum(extra,src,14);
+  max(0,min(1,value));
 );
 // 24 fixed slots. The first 512 cells of each hold small DSP state.
 // Five stereo rings cover four lane joins and the global dry signal.
@@ -115,11 +114,12 @@ function pf_box_cells() (5376+24*320512;);
 function pf_slot(st,id) (st+5376+id*320512;);
 function pf_echo_limit() (min(160000,ceil(8*srate)+2););
 function pf_box_uses_file(q) (!q[1] && pf_fx_ir(q[0]) && pf_fx_model_value(q[2])==3;);
-function pf_box_plan(p,st) local(i,j,q,n,peak,first,total,links,lane,external) (
-  st[13]=0;
+function pf_box_plan(p,st,src) local(i,j,q,n,peak,first,total,links,lane,external) (
+  st[13]=0; st[15]=p[1]&7;
   links=p[1]&7; i=first=peak=total=0;
   loop(4,
     lane=pf_box_lane(p,i); n=j=0;
+    lane[0] ? st[15]=1;
     while(j<6 && lane[j]) (
       q=pf_box_row(p,lane[j]);
       !q[1] ? (
@@ -136,7 +136,9 @@ function pf_box_plan(p,st) local(i,j,q,n,peak,first,total,links,lane,external) (
     );
     i+=1;
   );
-  pf_box_clock(p,st);
+  // No lanes and no parallel joins: discard stale delay ages once per block.
+  !st[15] ? (st[12]=0; memset(st+506,0,5););
+  pf_box_clock(p,st,src);
   st[500]=total; st[10]=external;
   total;
 );
@@ -212,8 +214,12 @@ local(extra,i,id,lane,j,q,b,t,a,d,w,f,x,y,z,pos,buf,u,v,al,ar,links,idx,weight,t
   );
   left=gl; right=gr;
 );
-// Standalone hosts can clock and render together.
-function pf_box_tick(p,st,src,size,k,l,r) (
-  pf_box_mod_tick(p,st,src);
-  this.pf_box_audio(p,st,src,size,k,l,r);
+// Both hosts keep modulation running even when no audio lane is present.
+function pf_box_render(p,st,src,size,k,l,r,dry_l,dry_r,wet) instance(left,right) (
+  st[15] ? (
+    this.pf_box_audio(p,st,src,size,k,l,r);
+    this.pf_box_mix(st,dry_l,dry_r,wet);
+  ) : (
+    left=pf_fade(dry_l,l,wet); right=pf_fade(dry_r,r,wet);
+  );
 );

@@ -80,7 +80,7 @@ box_read ? (
 @block
 pf_ir_mono=slider13;
 reset_state ? (pf_box_reset(patch,state); reset_state=0;);
-pdc_bot_ch=0; pdc_top_ch=2; pdc_delay=pf_box_plan(patch,state);
+pdc_bot_ch=0; pdc_top_ch=2; pdc_delay=pf_box_plan(patch,state,src);
 pf_ir_needed=state[13];
 pf_ir_needed && pf_ir_changed(slider12) ? pf_ir_select(slider12,file_open(slider12));
 in_to=pf_gain(slider1); out_to=pf_gain(slider2); wet_to=slider3*0.01;
@@ -88,8 +88,8 @@ mi=1; loop(8,src[mi]=slider(3+mi)*0.01; mi+=1;);
 
 @sample
 ing+=smooth*(in_to-ing); outg+=smooth*(out_to-outg); wet+=smooth*(wet_to-wet);
-box.pf_box_tick(patch,state,src,size,smooth,spl0*ing,spl1*ing);
-box.pf_box_mix(state,spl0,spl1,wet);
+pf_box_mod_tick(patch,state,src);
+box.pf_box_render(patch,state,src,size,smooth,spl0*ing,spl1*ing,spl0,spl1,wet);
 spl0=outg*box.left;
 spl1=outg*box.right;
 

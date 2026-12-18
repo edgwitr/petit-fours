@@ -40,16 +40,17 @@ function pf_ir_normalize(dst,raw,n,ch,kernel) local(i,energy,scale) (
 );
 // One diffuse stereo Hall per host. Deterministic early reflections alternate
 // between walls. The interleaved staging area is reused by File.
-function pf_ir_hall() local(n,i,raw,seed,v,delay,k) (
+function pf_ir_hall() local(n,i,raw,seed,v,delay,k,decay,level,early) (
   n=min(pf_ir_limit(),ceil(4*srate));
   raw=pf_ir_pool()+1048576;
-  seed=317; i=0;
+  seed=317; i=0; early=0.035*srate;
+  decay=exp(-6.2/n); level=0.024;
   loop(n,
-    v=i<0.035*srate ? 0 : 0.024*exp(-6.2*i/n)*min(1,(n-i)/1024);
-    loop(2,
-      seed=(seed*16807)%2147483647;
-      raw[0]=(seed/1073741824-1)*v; raw+=1;
-    );
+    v=i<early ? 0 : level*min(1,(n-i)/1024);
+    level*=decay;
+    seed=(seed*16807)%2147483647; raw[0]=(seed/1073741824-1)*v;
+    seed=(seed*16807)%2147483647; raw[1]=(seed/1073741824-1)*v;
+    raw+=2;
     i+=1;
   );
   raw=pf_ir_pool()+1048576;

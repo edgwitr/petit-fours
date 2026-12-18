@@ -85,14 +85,14 @@ qa_frame=={i} ? (
   memset(0,0,400000); memset(p,0,1120);
   pf_box_patch(p,4); pf_lane_add(p,p+296,{i}); {patch}
   memset(pf_slot(rs,0),0.7,320512);
-  pf_box_plan(p,rs);
+  pf_box_plan(p,rs,sources);
   {setup}
   qa_i=qa_diff=qa_peak=0;
   loop({duration},
     qa_s0=qa_l=qa_i==0 ? 1 : 0.53*sin(qa_i*0.17)+0.26*cos(qa_i*0.49);
     qa_s1=qa_r=qa_i==0 ? -0.7 : 0.72*cos(qa_i*0.053);
     {sample}
-    qa_box.pf_box_tick(p,rs,sources,ring_size,0.01,qa_l,qa_r);
+    qa_box.pf_box_audio(p,rs,sources,ring_size,0.01,qa_l,qa_r);
     qa_diff=max(qa_diff,pf_peak(qa_s0-qa_box.left,qa_s1-qa_box.right));
     qa_peak=max(qa_peak,pf_peak(qa_s0,qa_s1));
     qa_i+=1;
@@ -111,13 +111,13 @@ qa_frame==TOTAL+1 ? (
   pf_ir_compile(pf_ir_kernel(0),qa_ir,96000);
   pf_ir_compile(pf_ir_kernel(1),qa_ir+96000,96000);
   pf_box_patch(p,4); pf_lane_add(p,p+296,47); p[10]=p[16]=1; p[13]=2/3;
-  pf_box_reset(p,rs); pf_box_plan(p,rs);
+  pf_box_reset(p,rs); pf_box_plan(p,rs,sources);
   memset(0,0,512); 0[8]=23;
   qa_i=qa_file_error=0;
   loop(97000,
     qa_l=qa_i==511; qa_r=qa_i==512;
     qa_unit.pf_impulse(0,qa_l,qa_r,3,0,100);
-    qa_box.pf_box_tick(p,rs,sources,ring_size,1,qa_l,qa_r);
+    qa_box.pf_box_audio(p,rs,sources,ring_size,1,qa_l,qa_r);
     qa_file_error=max(qa_file_error,pf_peak(qa_unit.left-qa_box.left,qa_unit.right-qa_box.right));
     qa_i==96510 ? qa_file_error=max(qa_file_error,abs(qa_box.left+0.5));
     qa_i==96511 ? qa_file_error=max(qa_file_error,abs(qa_box.right-0.125));

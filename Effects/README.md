@@ -272,7 +272,7 @@ Charlotte の追加行と Assort の FX は candy_link で変調元メニュー�
 
 [recipe-targets.jsfx-inc](recipe-targets.jsfx-inc) が保存列、表示名、スライダー番号と対応する行 ID・スロットを定義する。列順は保存形式の一部。先頭行も追加行も [recipe-stack-rows.jsfx-inc](recipe-stack-rows.jsfx-inc) の stack_field でパラメータ位置、ノブ位置と変調範囲を指定する。ID 3 以降は最大 5 項目にそれぞれ 4 組の変調元と深さを持つ。1〜8 はマクロ、9〜14 は GLOBAL。ブロックごとに元の値と接続を読み、GLOBAL を使う行だけをサンプルごとに全ボイス共通で再計算する。
 
-Charlotte は発音前に pf_box_mod_tick を 1 回呼び、追加行と MOD MATRIX に値を渡す。ボイスの合算後は pf_box_audio が同じ値で FX を処理する。MOD MATRIX の 9〜14 は GLOBAL を参照し、別の配列を使う SOURCES の Via や RACK のマクロ番号には影響しない。Assort は両処理をまとめた pf_box_tick を使う。
+Assort と Charlotte はブロックごとに pf_box_plan で使用中の変調器を ID 順に並べ、削除した出力と位相を消す。pf_box_mod_tick は毎サンプル 1 回、空のラックでも動く。Charlotte は発音前に追加行と MOD MATRIX へ値を渡す。両ホストとも pf_box_render で FX と原音を混ぜる。MOD MATRIX の 9〜14 は GLOBAL を参照し、別の配列を使う SOURCES の Via や RACK のマクロ番号には影響しない。FX も並列接続もないときはレーンと遅延補正を省き、入力ゲインと Mix は維持する。
 
 [alignment.jsfx-inc](alignment.jsfx-inc) はステレオ信号を整数サンプルだけ遅らせる。呼び出し側が左右のリング、書き込み位置、有効長を渡す。遅延 0 で有効長をクリアする。Assort と Charlotte は pf_box_mix で遅延補正した原音と FX 音を混ぜる。Charlotte の Direct は別のリングで同じ遅延を与え、FX Mix の後、pf_soft の前に一度だけ加える。
 

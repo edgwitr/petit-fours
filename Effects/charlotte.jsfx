@@ -252,10 +252,9 @@ reset_state ? (
   direct_ring[0]=direct_ring[1]=0;
   reset_state=0;
 );
-pdc_bot_ch=0; pdc_top_ch=2; pdc_delay=pf_box_plan(patch,fx_state);
+pdc_bot_ch=0; pdc_top_ch=2; pdc_delay=pf_box_plan(patch,fx_state,fx_src);
 pf_ir_needed=fx_state[13];
 pf_ir_needed && pf_ir_changed(slider50) ? pf_ir_select(slider50,file_open(slider50));
-fx_run=pf_box_first(patch,0,4) || patch[1];
 fx_target=slider49*0.01;
 route_count=pf_matrix_compile(grid,via,8,10,41,8,6,bias,routes);
 src[23]=1;
@@ -331,11 +330,8 @@ loop(voices,
 // Soft ceiling for stacked chords.
 yl=sum_l*out_gain*0.42; yr=sum_r*out_gain*0.42;
 fx_mix+=smooth*(fx_target-fx_mix);
-fx_run ? (
-  box.pf_box_audio(patch,fx_state,fx_src,fx_size,smooth,yl,yr);
-  box.pf_box_mix(fx_state,yl,yr,fx_mix);
-  yl=box.left; yr=box.right;
-) : fx_state[510]=0;
+box.pf_box_render(patch,fx_state,fx_src,fx_size,smooth,yl,yr,yl,yr,fx_mix);
+yl=box.left; yr=box.right;
 direct.pf_align(direct_ring+2,400,direct_ring,direct_ring+1,pdc_delay,
   bypass_l*out_gain*0.42,bypass_r*out_gain*0.42);
 spl0=pf_soft(yl+direct.left);

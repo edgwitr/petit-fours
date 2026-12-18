@@ -59,9 +59,15 @@ function pf_box_bipolar(p,i) (
   pf_box_kind(p,i)!=1 || !(pf_box_record(p,i)[2]&2);
 );
 // Match standalone song position after seeks. Free-run when stopped.
-function pf_box_clock(p,st) local(i,q,beats,t) (
+// Plan only occupied IDs in source order. Clear removed outputs before
+// either host reads them, even when the last modulator was deleted.
+function pf_box_clock(p,st,src) local(i,q,beats,t) (
+  st[14]=0;
   i=0; loop(6,
     q=pf_box_header(p,i);
+    q[0] ? (
+      st[5318+st[14]]=i; st[14]+=1;
+    ) : st[i]=src[9+i]=0;
     q[0]==1 ? (
       st[5312+i]=pf_box_record(p,i)[2]&1 ? pf_lfo_sync(tempo,pf_box_cycle(q[1])) :
         pf_lfo_step(0.05*400^q[1]);
@@ -73,8 +79,9 @@ function pf_box_clock(p,st) local(i,q,beats,t) (
     i+=1;
   );
 );
-function pf_box_mod_tick(p,st,src) local(i,q,r,k) (
-  i=0; loop(6,
+function pf_box_mod_tick(p,st,src) local(i,j,q,r,k) (
+  j=0; loop(st[14],
+    i=st[5318+j]; j+=1;
     q=pf_box_header(p,i); k=q[0];
     k==1 ? (
       st[i]=pf_lfo_tick(st[i],st[5312+i]);
@@ -88,6 +95,5 @@ function pf_box_mod_tick(p,st,src) local(i,q,r,k) (
       r=pf_box_record(p,i);
       src[9+i]=pf_math(src[r[1]],src[r[2]],r[3]);
     ) : st[i]=src[9+i]=0;
-    i+=1;
   );
 );

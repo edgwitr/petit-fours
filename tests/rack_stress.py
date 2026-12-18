@@ -50,13 +50,13 @@ loop(min(5,qa_total-qa_done),
     );
     qa_j+=1;
   );
-  pf_box_plan(qa_p,qa_st);
+  pf_box_plan(qa_p,qa_st,qa_src);
   qa_i=qa_bad=qa_peak=0; qa_k=pf_slew(0.008);
   qa_start=time_precise();
   loop(4096,
     qa_src[1]=qa_i<2048;
     qa_input=qa_case ? (qa_i==0 ? 1 : 0.2*sin(qa_i*0.19)) : 0;
-    qa_box.pf_box_tick(qa_p,qa_st,qa_src,qa_size,qa_k,qa_input,-qa_input*0.5);
+    qa_box.pf_box_audio(qa_p,qa_st,qa_src,qa_size,qa_k,qa_input,-qa_input*0.5);
     !(abs(qa_box.left)<1000 && abs(qa_box.right)<1000) ? qa_bad=1;
     qa_peak=max(qa_peak,pf_peak(qa_box.left,qa_box.right));
     qa_i+=1;
@@ -81,19 +81,19 @@ loop(min(5,qa_total-qa_done),
     pf_lane_add(qa_p,qa_p+296,47); pf_lane_add(qa_p,qa_p+302,47);
     qa_p[1]=1; qa_p[10]=qa_p[22]=qa_p[16]=qa_p[28]=1;
     qa_p[13]=qa_p[25]=2/3;
-    pf_box_plan(qa_p,qa_st);
+    pf_box_plan(qa_p,qa_st,qa_src);
     qa_slot[641024]=0.12345;
     qa_i=qa_err=0;
     loop(qa_n+16,
-      qa_box.pf_box_tick(qa_p,qa_st,qa_src,qa_size,1,!qa_i,0);
+      qa_box.pf_box_audio(qa_p,qa_st,qa_src,qa_size,1,!qa_i,0);
       qa_err=max(qa_err,abs(qa_box.left-(!qa_i ? 0.75 : qa_i==qa_n-1 ? -0.25 : 0)));
       qa_i+=1;
     );
-    qa_p[9]=1; pf_box_plan(qa_p,qa_st);
-    qa_box.pf_box_tick(qa_p,qa_st,qa_src,qa_size,1,1,0);
+    qa_p[9]=1; pf_box_plan(qa_p,qa_st,qa_src);
+    qa_box.pf_box_audio(qa_p,qa_st,qa_src,qa_size,1,1,0);
     qa_err=max(qa_err,abs(qa_box.left-0.875));
-    qa_p[9]=0; pf_ir_version+=1; pf_box_plan(qa_p,qa_st);
-    qa_box.pf_box_tick(qa_p,qa_st,qa_src,qa_size,1,0,0);
+    qa_p[9]=0; pf_ir_version+=1; pf_box_plan(qa_p,qa_st,qa_src);
+    qa_box.pf_box_audio(qa_p,qa_st,qa_src,qa_size,1,0,0);
     qa_err<0.000001 && qa_slot[641024]==0.12345 && !qa_box.left &&
       qa_slot[16]!=qa_slot[320512+16] ? qa_pair=1 : qa_failed+=1;
   );

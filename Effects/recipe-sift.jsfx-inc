@@ -15,7 +15,9 @@ option(1,"Band pass");
 option(2,"High pass");
 _suppress=rack_pass!=2;
 ?>
-z=pf_sift_g(pf_sift_cutoff_value(a));
-u=pf_svf(b+6,x,z,pf_sift_d(pf_sift_resonance_value(d)),mode);
-v=pf_svf(b+8,y,z,pf_sift_d(pf_sift_resonance_value(d)),mode);
+// Reuse both channels' coefficients until the smoothed controls change.
+fresh || a!==b[10] ? (b[10]=a; b[11]=pf_sift_g(pf_sift_cutoff_value(a)););
+fresh || d!==b[12] ? (b[12]=d; b[13]=pf_sift_d(pf_sift_resonance_value(d)););
+u=pf_svf(b+6,x,b[11],b[13],mode);
+v=pf_svf(b+8,y,b[11],b[13],mode);
 <? _suppress=0; finish(); ?>

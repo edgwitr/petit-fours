@@ -9,8 +9,8 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,cv,src) 
   alive=gate || (auto_mode && p[14]); raw=j=0;
   loop(count,
     i=order[j]; j+=1;
-    i==pastry_bowl() ? (signals[i]=audio[i]=raw;) : (
-      r=pastry_row(snapshot,i); c=coeff+10*i; b=row+object_width*(i-1); k=r[0];
+    i==bowl_id ? (signals[i]=audio[i]=raw;) : (
+      r=row_base+row_width*(i-1); c=coeff+10*i; b=row+object_width*(i-1); k=r[0];
       <? handles(engine_oscillator); ?> ? (
         r[7]==3 ? (
           dt=pf_note_step(pf_cv_note(signals[r[1]]),base_hz)*c[2];
@@ -36,7 +36,7 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,cv,src) 
       ) : <? handles(engine_scale); ?> ? (
         c[8]=pf_pearl_tick(b,r[7]+r[8]*signals[r[1]],r[6],c[0]);
         signals[i]=pf_note_cv(c[8]);
-audio[i]=0;
+        audio[i]=0;
       ) : <? handles(engine_fade); ?> ? (
         c[8]=max(0,min(1,c[4]+c[5]*signals[c[2]]));
         signals[i]=audio[i]=pf_fade(audio[r[1]],audio[r[2]],c[8]);
@@ -100,8 +100,8 @@ function pastry_tick() local(y,p,row,i,j,s,c,k) (
   j=0; loop(count,
     i=order[j]; j+=1;
     meters[i]*=meter_decay;
-    i!=pastry_bowl() ? (
-      c=coeff+10*i; s=pastry_row(snapshot,i); k=s[0];
+    i!=bowl_id ? (
+      c=coeff+10*i; s=row_base+row_width*(i-1); k=s[0];
       <? emit_coefficients(sample_pass); ?>
     );
   );
