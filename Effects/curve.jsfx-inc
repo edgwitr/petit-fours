@@ -15,5 +15,9 @@ function pf_curve_note(state,stamp,step) local(p) (
   state[0]=stamp; state[1]=pf_lfo_tick(p,step);
   p;
 );
+function pf_curve_voice(state,stamp,step,shape,options) local(p) (
+  p=pf_curve_note(state,stamp,step);
+  pf_curve_read(0,shape,pf_curve_phase(p,options[0]),options[1]&2);
+);
 function pf_curve_label(shape) (shape==5 ? "Draw" : pf_lfo_label(shape););
 function pf_curve_menu() (strcpy(#curve_shapes,pf_lfo_menu()); strcat(#curve_shapes,"|Draw"););

@@ -24,8 +24,10 @@ function pf_box_mod(p,i,kind) local(q,j,v,r,h) (
     );
     j=i+1; loop(5-i,
       v=pf_box_record(p,j);
-      v[1]==9+i ? v[1]=0;
-      v[2]==9+i ? v[2]=0;
+      v[0]==4 ? (
+        v[1]==9+i ? v[1]=0;
+        v[2]==9+i ? v[2]=0;
+      );
       j+=1;
     );
   );
@@ -38,21 +40,32 @@ function pf_box_file_mods(p) local(i,q,r,k,ok,n,addr) (
     i=0; loop(6,
       q=pf_box_header(p,i); k=q[0]; r=pf_box_record(p,i);
       ok=k==0 || (q[1]>=0 && q[1]<=1 && (
-        k==1 ? q[2]>=0 && q[2]<=4 :
+        k==1 ? q[2]>=0 && q[2]<=4 && q[2]==floor(q[2]) :
         k==2 || k==3 ? pf_pattern_valid(r,k) :
         k==4 && r[0]==4 && pf_box_input_valid(p,i,r[1]) && pf_box_input_valid(p,i,r[2])
           && r[3]==floor(r[3]) && r[3]>=0 && r[3]<=5
       ));
+      k==1 && !pf_lfo_options_valid(r+1) ? memset(r+1,0,2);
       !ok ? pf_box_mod(p,i,0);
       i+=1;
     );
   );
 );
+// LFO records reserve r[1] for phase, r[2] for tempo sync (1) and Uni (2).
+function pf_box_lfo_phase(p,i,clock) (
+  pf_lfo_tick(clock,pf_box_record(p,i)[1]/360);
+);
+function pf_box_bipolar(p,i) (
+  pf_box_kind(p,i)!=1 || !(pf_box_record(p,i)[2]&2);
+);
 // Match standalone song position after seeks. Free-run when stopped.
 function pf_box_clock(p,st) local(i,q,beats,t) (
   i=0; loop(6,
     q=pf_box_header(p,i);
-    q[0]==2 || q[0]==3 ? (
+    q[0]==1 ? (
+      st[5312+i]=pf_box_record(p,i)[2]&1 ? pf_lfo_sync(tempo,pf_box_cycle(q[1])) :
+        pf_lfo_step(0.05*400^q[1]);
+    ) : q[0]==2 || q[0]==3 ? (
       beats=pf_box_cycle(q[1]);
       st[5312+i]=pf_lfo_sync(tempo,beats);
       play_state&1 ? (t=beat_position/beats; st[i]=t-floor(t););
@@ -64,8 +77,9 @@ function pf_box_mod_tick(p,st,src) local(i,q,r,k) (
   i=0; loop(6,
     q=pf_box_header(p,i); k=q[0];
     k==1 ? (
-      st[i]=pf_lfo_tick(st[i],pf_lfo_step(0.05*400^q[1]));
-      src[9+i]=pf_lfo_wave(st[i],q[2]);
+      st[i]=pf_lfo_tick(st[i],st[5312+i]);
+      src[9+i]=pf_lfo_wave(pf_box_lfo_phase(p,i,st[i]),q[2]);
+      pf_box_record(p,i)[2]&2 ? src[9+i]=0.5+0.5*src[9+i];
     ) : k==2 || k==3 ? (
       r=pf_box_record(p,i);
       src[9+i]=pf_pattern(r,st[i]);

@@ -535,7 +535,7 @@ for example in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen):
 wheel,=read_states(motion.read_text())
 assert wheel[221+2]==6 and wheel[221+10]==13 and wheel[361+1]==1
 def current_state(v):
-    if v[0] in (10,11):
+    if v[0] in (10,11,12):
         return v
     if v[0]==7:
         v=v+[0]*(2085-len(v))
@@ -561,7 +561,8 @@ if '--check-links' in sys.argv:
     # Save the GUI fixture after its last frame, reopen with Charlotte, then resave.
     saved = Path(sys.argv[sys.argv.index('--check-links')+1])
     state, = read_states(saved.read_text())
-    assert len(state)==3611 and state[0]==10 and state[1397:1401]==[6,4,7,0]
+    assert len(state)==3699 and state[0]==12 and state[1397:1401]==[6,4,7,0]
+    assert state[3695:]==[45,3,0,0] and state[1742:1744]==[90,3] and state[1135]==2
     assert state[2149:2171]==[0]*7+[1]+[0]*14
     assert state[2177:2183]==[188,450,65,350,0,0]
     assert state[1591:1593]==[17,0.25] and state[1133]==1

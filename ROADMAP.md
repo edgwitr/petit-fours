@@ -1,6 +1,6 @@
 # Petit Fours 開発ロードマップ
 
-2026-12-18 更新。**Charlotte の発振器統合が完了。次は LFO の編集を揃える。** 続いて Cinnamon、Biscuit を優先する。長い IR も Ganache の実装計画に入れた。以下の長さや試作方法は検証用の目安で、配布仕様は実測と試奏で決める。
+2026-12-18 更新。**Charlotte の発振器統合と LFO 編集の共通化が完了。次は最初の Flour の Tone と Sift の Mix を変調できるようにする。** 続いて Cinnamon、Biscuit を優先する。長い IR も Ganache の実装計画に入れた。以下の長さや試作方法は検証用の目安で、配布仕様は実測と試奏で決める。
 
 [実装記録と設計の経緯](DEVELOPMENT-HISTORY.md) ｜ [REAPER 実機確認](GUI-CHECKS.md) ｜ [制作・試奏のルール](AGENTS.md)
 
@@ -8,7 +8,7 @@
 
 | 優先度 | 対象 | 最初に確かめること |
 | --- | --- | --- |
-| 最優先 1 | Charlotte | 固定・追加・Global の LFO で同じ設定を同じ操作で扱えるか |
+| 最優先 1 | Charlotte | 最初の Flour と Sift で追加行と同じ変調を使えるか |
 | 最優先 2 | Cinnamon | 自作波形を読み込んで弾き、曲を開き直して同じ音が出るか |
 | 最優先 3 | Biscuit | ドラム単体でも、ベースと組んでも使いたいキットになるか |
 | 次の実装 4 | Ganache | 長い IR の最後まで、音切れや他の FX への干渉なく鳴らせるか |
@@ -33,7 +33,7 @@
 - [x] **C1　音源を選べば鳴る。** 新規発振器は [GEN の Oscillator](README.md#発振器を選ぶ) に統合。RACK のショートカットでも同じグループに加算し、16 行使用中は理由を表示する。
 - [x] **C2　同じ音源を変調元にも使う。** [Pollen GEN](Examples/CharlottePollenGen.RPP) で Osc A から Phase と Ring へ分岐。Linear FM、Sync、Mod only、グループを越える接続に対応。接続は行 ID を追い、循環を拒否する。
 - [x] **C3　旧曲の音を保って発振処理を一本化する。** 発振を共有し、旧曲の RACK と入力行は元の位置で編集可能。自動変換による GEN の行消費はない。[Pollen](Examples/CharlottePollen.RPP)・[Orchard](Examples/CharlotteOrchard.RPP)・[Parfait](Examples/CharlotteParfait.RPP) の変更前後、再保存後、Pollen の GEN 版で [PCM 一致を確認](GUI-CHECKS.md)。
-- [ ] **LFO の編集を揃える。** 固定 A/B、追加 C〜H、FX 共有 Global の周期・同期・位相・波形・極性・打鍵リセットの対応表を作る。共通項目は同じ操作にし、Voice・Free・Global の違いと FX に送れる範囲を表示する。[Sorbet](Examples/CharlotteSorbet.RPP) の和音で全体同期と再打鍵を比較する。
+- [x] **LFO の編集を揃える。** [設定と送信先の比較](README.md#lfo-の選び方)。固定 A/B と RACK C〜H は Free と Voice / Note、Global は音源と FX の共有。位相と極性は Assort も同じ操作にした。[Sorbet](Examples/CharlotteSorbet.RPP) の和音で固定 B と追加 C の一致を両モードで確認。
 - [ ] **専用枠と追加行の差を詰める。** 最初の Flour の Tone と Sift の Mix にも変調を付ける。White で Tone を隠しても接続を保持。既存 MATRIX と重複加算せず、既存スライダー番号と保存済みの深さを守る。移動、削除、再追加、Undo、オートメーションを [Duo の検査](tests/charlotte_automation.py) に加える。
 - [ ] **グループ末尾の出力を選ぶ。** まず FX へ送る・直通・変調専用の 3 状態を試す。 [Duo](Examples/CharlotteDuo.RPP) の短い打音だけを乾いたままにして、持続音だけに残響を掛ける。送信量、合算位置、二重出力、遅延補正、最大発音時の負荷を確認。任意位置の出力、Curve Out、Aux 相当の音声経路はこの例で不足が判明してから設計する。
 - [ ] **変調元同士の接続を広げる。** LFO で別の LFO の速さを動かす例から始める。自己参照・間接循環を接続時と再読込時に検出し、声ごとの更新負荷を計測してから外部トリガーへ進む。

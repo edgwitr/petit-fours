@@ -146,8 +146,8 @@ osc の pf_unison と pf_pwm、delay の pf_chorus と pf_echo を使用する�
 
 ## Charlotte の変調と保存形式
 
-GEN の音声入力か Mod only を使用中は v11、それ以外は v10。先頭の形式番号に続けてメモリ 131584 から 812 個の値を保存する。
-その後に Assort の 584 セル、ジェネレーターの 184 セル、追加行の変調 160 セル（v7 は 96）、ラック変調の 408 セル、グループの 118 セル（v9 から）、追加行の拡張 480 セルと FX の拡張 864 セル（ともに v10 から）、発振器の接続 84 セル（v11 のみ）、使用中の Slice 素材を保存する。v7〜9 は追加の接続を空にして読み込む。
+固定 LFO の位相・極性・打鍵リセットが初期値と異なる場合は v12。それ以外は GEN の音声入力か Mod only を使用中なら v11、未使用なら v10。先頭の形式番号に続けてメモリ 131584 から 812 個の値を保存する。
+その後に Assort の 584 セル、ジェネレーターの 184 セル、追加行の変調 160 セル（v7 は 96）、ラック変調の 408 セル、グループの 118 セル（v9 から）、追加行の拡張 480 セルと FX の拡張 864 セル（ともに v10 から）、発振器の接続 84 セル（v11 から）、固定 A/B の位相角と Note / Uni フラグ各 2 セル（v12 から）、使用中の Slice 素材を保存する。v7〜9 は追加の接続を空にして読み込む。
 
 各項目の 1 本目は従来の位置に置く。2〜4 本目は ID 順、項目順に変調元と符号付き深さを 3 組ずつ並べる。単体 Assort は従来の 992 セルの後に FX の拡張を保存する。削除時は後続を前に詰める。各深さの寄与を合計してから値域を制限する。旧版での読み込みは保証しない。
 [panel.jsfx-inc](panel.jsfx-inc) の ui_pager は一覧の実件数と 1 ページの行数からページ数を決める。
@@ -175,7 +175,7 @@ ID 1〜5 は Osc A、Osc B、Flour（Noise）、Sift、Rack input。6〜21 は�
 
 [行定義](recipe-stack-rows.jsfx-inc) を [Recipe](recipe-stack.jsfx-inc) が読み込み時に展開する。ノブの初期値は stack_field から取得し、波形やモードなどの追加設定だけ stack_init で補う。
 
-- stack_prepare_pass は変調を加えた作業用の行 q を係数へ変換する。Osc A/B の波形・声数・Spread と固定 Sift のモードはここでスライダーから読む。自由枠の変調元 ID は 1〜8 が Macro、9〜14 が Global、15〜22 が Synth、23〜28 が Rack。Macro のみならブロックごと、Global と LFO A/B まではサンプルごと、17 以上を含む行は声ごとに変換前の値から再計算する。
+- stack_prepare_pass は変調を加えた作業用の行 q を係数へ変換する。Osc A/B の波形・声数・Spread と固定 Sift のモードはここでスライダーから読む。自由枠の変調元 ID は 1〜8 が Macro、9〜14 が Global、15〜22 が Synth、23〜28 が Rack。Macro のみならブロックごと、Global はサンプルごとに更新する。最初の Note 設定の固定 LFO（どちらも Free なら 17）以降の ID を含む行は、声ごとに変換前の値から再計算する。
 - stack_voice_pass はボイスごとの状態 b を使って left と right に加算するか、そこまでの出力を加工する。共通の実行ループが発音開始時に状態をクリアし、fresh を渡す。Rack input は外部入力を加算するだけなので、この段階だけを登録する。
 
 Assort のオフセット 2 は Charlotte の表示ページ。変調とエフェクトの作業領域は保存しない。
@@ -195,7 +195,7 @@ assort-panel.jsfx-inc の candy_editor に単体版は slider4、Charlotte は s
 位相や発音中のボイスは保存しない。デモは `python3 tests/charlotte.py --demo` で生成する。
 REAPER で別の場所に同名で保存したコピーは `python3 tests/charlotte.py --check-rack <コピーのパス>` で照合できる。
 
-[curve.jsfx-inc](curve.jsfx-inc) で Icing と追加 LFO の速度、位相、波形の読み出しを共有する。Charlotte の LFO / Draw は 68 セルの先頭に種類（0 / 3）、位相角、フラグ（1 は Note、2 は Uni）、描画長（未作成なら 0、作成後は 64）を置く。残りは符号付きの描画点。Free は全声共通、Note は 6 枠 × 8 声に発音番号と位相を保持する。Note の実行状態は保存しない。
+[curve.jsfx-inc](curve.jsfx-inc) で Icing と追加 LFO の速度、位相、波形の読み出しを共有する。Charlotte の RACK LFO / Draw は 68 セルの先頭に種類（0 / 3）、位相角、フラグ（1 は Note、2 は Uni）、描画長（未作成なら 0、作成後は 64）を置く。残りは符号付きの描画点。Free は全声共通、Note は 6 枠 × 8 声に発音番号と位相を保持する。固定 A/B も同じ発音番号と位相の組を各 8 声分持つ。Note の実行状態は保存しない。
 
 Step のクロックとパターンを全ボイスで共有する。各ボイスの ADSR を更新してから Hold と Math を
 C〜H の順に処理する。入力はその枠より前の ID に制限する。Hold の Noise は全ボイス共通、
@@ -289,7 +289,7 @@ Charlotte は発音前に pf_box_mod_tick を 1 回呼び、追加行と MOD MAT
 
 [assort-layout.jsfx-inc](assort-layout.jsfx-inc) は共通ラック v4 の配置とレーン検査を担当する。FX の ID は 1 始まり、レーンと変調枠は 0 始まり。保存時と復元時は pf_box_file_main と pf_box_file_mods をこの順に呼ぶ。Charlotte は両者の間にジェネレーターと割り当てを挟む。レーン内の欠番、ID の範囲・重複、FX レコードとの対応、種類を確認し、異常なら Assort は初期プリセット、Charlotte は空ラックに戻す。
 
-[assort-mod.jsfx-inc](assort-mod.jsfx-inc) が両ホストの変調を処理する。v4 の先頭 344 セルは基本設定、レーン、変調ヘッダー、並列ウェイト。320 から各枠に種類、速度、LFO 波形を持つ。584 からの 6 × 68 セルは pattern.jsfx-inc の共通形式。Ratio は入力 A、B と演算番号を使う。入力 0 はゼロ、1〜8 はマクロ、9〜14 は先行する A〜F。削除時に参照を解除し、読み込み時に入力順とパターンを検査する。
+[assort-mod.jsfx-inc](assort-mod.jsfx-inc) が両ホストの変調を処理する。v4 の先頭 344 セルは基本設定、レーン、変調ヘッダー、並列ウェイト。320 から各枠に種類、速度、LFO 波形を持つ。584 からの 6 × 68 セルは pattern.jsfx-inc の共通形式。Global LFO はそのうち各枠の +1 に位相角、+2 に拍同期（1）と Uni（2）のフラグを持つ。Ratio は入力 A、B と演算番号を使う。入力 0 はゼロ、1〜8 はマクロ、9〜14 は先行する A〜F。削除時に参照を解除し、読み込み時に入力順とパターンを検査する。
 344 からの 24 × 10 セルは各 FX のモードと、追加 3 項目の値・変調元・深さ。
 `python3 tests/assort_gui.py` が出力する RPP を別タブで開き、QA 244/244 と空の Fail 欄を確認する。
 タブを保存せずに閉じ、`python3 tests/assort_gui.py --clean` で検証用ファイルを片付ける。

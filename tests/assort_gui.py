@@ -30,6 +30,11 @@ def click(x,y,check,menu=0,dy=0):
     end.append(f'qa_frame=={i} ? (({check}) ? qa_pass+=1 : strcat(#qa_fail," {i}"););')
     print(i,check)
 
+click(470,332,'box_edit==1')
+click(515,474,'patch[585]==90',dy=-90)
+click(762,340,'patch[586]==1')
+click(750,474,'patch[586]==3')
+click(790,300,'!box_edit')
 click(450,24,'patch[1]==2')
 click(220,24,'patch[1]==3')
 click(150,255,'patch[340]<0.8',dy=40)

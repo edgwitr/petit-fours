@@ -7,6 +7,11 @@ function pf_lfo_tick(p,step) (
   p += step;
   p-floor(p);
 );
+// Offset and polarity are readout options, never part of the running clock.
+function pf_lfo_options_valid(v) (
+  v[0]>=0 && v[0]<=359 && v[0]==floor(v[0]) &&
+  v[1]>=0 && v[1]<=3 && v[1]==floor(v[1]);
+);
 function pf_lfo_sine(p,radians) (sin(2*$pi*p+radians););
 function pf_lfo_cosine(p) (cos(2*$pi*p););
 // Smoothly approach a square wave without changing the peak amplitude.

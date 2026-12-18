@@ -23,7 +23,7 @@ function charlotte_range(v,x,y,value,lo,hi,span,lg,size) local(n,d,a,b,live_pos,
     d=lg ? span/log(hi/lo)*log(2) : span/(hi-lo);
     extra=pf_stack_more(lane,v); at=v; j=0; a=b=n;
     loop(4,
-      bipolar=at[0]>=23 ? pf_rack_bipolar(rates,mods,at[0]-23) : (at[0]>=9 && at[0]<=16) || at[0]>=21;
+      bipolar=charlotte_bipolar(at[0]);
       at[0] ? (
         a+=(bipolar ? -abs(at[1]) : min(0,at[1]))*d;
         b+=(bipolar ? abs(at[1]) : max(0,at[1]))*d;

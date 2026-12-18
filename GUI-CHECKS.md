@@ -53,6 +53,9 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 
 ## Charlotte と Icing ｜ LFO
 
+- [x] REAPER 7.35 で Charlotte 483/483、Assort 290/290。Charlotte の固定 A、Draw C、Global A の位相と極性、Note と拍同期を同時に保存し、通常版で再保存後に --check-links で照合。
+- [x] Sorbet、Glaze、Expression の変更前後で 48 kHz、24 bit ステレオの全サンプルが一致。Sorbet のシンセ単独で Draw C を正弦波、1.5 拍、90 度、Uni に変更し、Position と Cutoff の変調を固定 B に移して比較。Voice / Note と Free のそれぞれで B と C の PCM が一致し、モード間では差が出た。
+
 - [x] 2026-12-18 REAPER 7.35 で単体 Icing 18/18、Charlotte 383/383。模擬操作、打鍵ごとの位相、発音枠の再利用、描画の保持、隣の枠の削除を確認。通常版で Charlotte Sorbet を開き、再保存後の設定を照合。
 - [ ] Charlotte Sorbet で Note / Free を聴き比べる。実マウスで Phase の微調整、Draw の編集と Undo を試す。単体 Icing の MIDI 通過と Note のタイミングを異なるバッファサイズで確認。
 

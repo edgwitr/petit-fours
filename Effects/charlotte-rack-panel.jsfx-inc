@@ -172,14 +172,6 @@ function charlotte_curve_phase(i) local(q) (
   !pf_rack_curve(q) ? phases[i] : q[2]&1 ?
     (display_age ? note_phases[i] : pf_curve_phase(0,q[1])) : pf_curve_phase(phases[i],q[1]);
 );
-function charlotte_curve_options(i) local(q) (
-  q=mods+68*i;
-  ui_pair(0.94,0.89,0.83,0.245,0.195,0.205); ui_box(504,562,124,25);
-  ui_integer_drag(q+1,ui_hit(504,562,124,25),0,0,359,0);
-  sprintf(#phase_label,"Phase   %d deg",q[1]); ui_ink(); ui_text(566,575,#phase_label,3,1);
-  candy_button(634,562,105,q[2]&1 ? "Note" : "Free",q[2]&1) ? (q[2]=q[2]~1; ui_changed(););
-  candy_button(745,562,126,q[2]&2 ? "Uni   0 ... 1" : "Bi   -1 ... 1",q[2]&2) ? (q[2]=q[2]~2; ui_changed(););
-);
 function charlotte_pattern_editor(i) local(q) (
   q=mods+68*i;
   charlotte_module_name(i);

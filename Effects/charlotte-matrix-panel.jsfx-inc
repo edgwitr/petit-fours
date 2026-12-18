@@ -1,3 +1,16 @@
+// Each named knob reads the existing 22 grid rows and four host routes.
+// Entries are handles, never copies of the modulation used by the DSP.
+// 1..22 index grid rows, 28/31/34/37 identify Matrix source sliders.
+function named_source(h) local(id) (
+  h>=28 ? (id=slider(h); id<=8 ? id+14 : id) :
+  h<=8 ? h+14 : h<=16 ? h-8 : h+6;
+);
+// Source IDs here are the common GEN IDs, not the host slider indices.
+function charlotte_bipolar(id) (
+  id<=8 ? 0 : id<=14 ? pf_box_bipolar(patch,id-9) :
+  id<=16 ? !(fixed_lfo[1+2*(id-15)]&2) :
+  id<=22 ? id>=21 : pf_rack_bipolar(rates,mods,id-23);
+);
 // Select a source or destination by name. Right click clears a source.
 function charlotte_menu(id,x,y,w,items) local(hot,pick) (
   hot=ui_hit(x,y,w,27);
@@ -93,7 +106,7 @@ local(hot,slot,linked,n,actual,amt,source,a,b) (
     source=slider(slot); amt=0.01*slider(slot+2);
     source>0 && slider(slot+1)==target_id && amt!=0 ? (
       linked=1;
-      arc.pf_mod_span(amt,source<=2 || source>=7);
+      arc.pf_mod_span(amt,charlotte_bipolar(named_source(slot)));
     );
     slot+=3;
   );
@@ -102,7 +115,7 @@ local(hot,slot,linked,n,actual,amt,source,a,b) (
     amt=slot[0]*0.01;
     amt!=0 ? (
       linked=1;
-      arc.pf_mod_span(amt,source<=2 || source==7 || source==8 || (source>16 && pf_rack_bipolar(rates,mods,source-17)));
+      arc.pf_mod_span(amt,charlotte_bipolar(named_source(source)));
       ui_page && ui_page!=4 && ui_selected==source-1 ? (
         ui_orange(); gfx_circle(x*ui_s,y*ui_s,34*ui_s,0,1);
       );

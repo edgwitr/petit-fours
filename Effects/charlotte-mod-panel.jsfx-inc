@@ -14,11 +14,11 @@ function charlotte_name(id) (
   (charlotte_module_name(id-23); strcpy(#from,#mod_name););
 );
 function charlotte_scope(id) local(i,q) (
-  id<=8 ? "Macro" : id<=14 ? "Global" : id<=16 ? "Free" :
+  id<=8 ? "Macro" : id<=14 ? "Global" : id<=16 ? (fixed_lfo[1+2*(id-15)]&1 ? "Voice / Note" : "Free") :
   id==20 ? "Channel" : id<=22 ? "Voice" : (
     i=id-23; q=mods+68*i;
     q[0]==5 ? "Audio" : rates[i]<0 || q[0]==4 || (q[0]==1 && q[1]) ? "Voice" :
-    pf_rack_curve(q) && (q[2]&1) ? "Note" : "Free";
+    pf_rack_curve(q) && (q[2]&1) ? "Voice / Note" : "Free";
   );
 );
 function charlotte_link_menu(x,y) local(id,n,m) (
@@ -55,7 +55,7 @@ function charlotte_index() local(i,j,id,x,y,on,k) (
             k=candy_menu(x,y+21,"LFO|Wafer|Icing|Ratio");
             k ? (pf_box_mod(patch,j,k); ui_changed(););
           );
-          k>1 ? box_edit=j+1;
+          k ? box_edit=j+1;
         );
       );
       j+=1;
@@ -88,12 +88,12 @@ function charlotte_shared() local(i,y) (
       candy_source_label(9+i);
       candy_button(461,y,178,#from,ui_selected==9+i) ? (
         ui_selected=9+i; ui_arm=ui_click=0;
-        box_edit=pf_box_kind(patch,i)>1 ? i+1 : 0;
+        box_edit=i+1;
       );
       candy_button(655,y,192,ui_selected==9+i && ui_arm ? "Cancel" : "Assign",0) ? (
         ui_arm=ui_selected!=9+i || !ui_arm;
         ui_selected=9+i; ui_click=0;
-        box_edit=pf_box_kind(patch,i)>1 ? i+1 : 0;
+        box_edit=i+1;
       );
     );
     i+=1;

@@ -176,11 +176,41 @@ function candy_link(pair,extra,x,y,w,initial_depth,label) local(m) (
     );
   );
 );
+// A voice can retrigger. A shared FX clock can only run continuously.
+function candy_lfo_options(v,x,y,shared) (
+  ui_pair(0.94,0.89,0.83,0.245,0.195,0.205); ui_box(x,y,124,25);
+  ui_integer_drag(v,ui_hit(x,y,124,25),0,0,359,0);
+  sprintf(#phase_label,"Phase   %d deg",v[0]); ui_ink(); ui_text(x+62,y+13,#phase_label,3,1);
+  shared ? (ui_dim(); ui_text(x+182,y+13,"Global",3,1);) :
+    candy_button(x+130,y,105,v[1]&1 ? "Voice / Note" : "Free",v[1]&1) ? (v[1]=v[1]~1; ui_changed(););
+  candy_button(x+241,y,126,v[1]&2 ? "Uni   0 ... 1" : "Bi   -1 ... 1",v[1]&2) ? (v[1]=v[1]~2; ui_changed(););
+);
+function candy_lfo_shape(q,x,y,w) local(m) (
+  candy_button(x,y,w,pf_lfo_label(q[2]),0) ? (
+    m=candy_menu(x,y+25,pf_lfo_menu());
+    m ? (q[2]=m-1; ui_changed(););
+  );
+  ui_hit(x,y,w,25) && ui_reset ? (q[2]=0; ui_changed(););
+);
 function candy_mod_editor(fx_state,sources,left,top) local(i,q,r,k,j,x,m) (
   i=box_edit-1; q=pf_box_header(patch,i); r=pf_box_record(patch,i); k=q[0];
   candy_source_label(9+i); ui_caption(left+12,top+19,#from);
   candy_button(left+312,top+6,84,"Done",1) ? (box_edit=paint=ui_cell=0; ui_click=0;);
-  k==4 ? (
+  k==1 ? (
+    candy_lfo_shape(q,left+20,top+42,124);
+    candy_drag(q+1,left+150,top+42,119,0,0.4,r[2]&1 ? 6 : 5);
+    candy_button(left+275,top+42,112,r[2]&1 ? "beats" : "Hz",r[2]&1) ? (
+      r[2]=r[2]~1; ui_changed();
+    );
+    ui_dim(); ui_line(left+20,top+120,left+387,top+120);
+    ui_color(); j=0;
+    loop(367,
+      ui_box(left+20+j,top+120-36*pf_lfo_wave(j/367,q[2]),1.6,2);
+      j+=1;
+    );
+    ui_orange(); ui_box(left+20+366*pf_box_lfo_phase(patch,i,fx_state[i]),top+81,2,78);
+    candy_lfo_options(r+1,left+20,top+177,1);
+  ) : k==4 ? (
     j=0; loop(2,
       x=left+12+198*j;
       ui_dim(); ui_text(x,top+59,j ? "INPUT B" : "INPUT A",1,0);
@@ -209,7 +239,7 @@ function candy_mod_editor(fx_state,sources,left,top) local(i,q,r,k,j,x,m) (
 );
 function candy_modulators(fx_state,sources,left,top,title) local(i,q,r,k,j,y,m,available,v) (
   ui_panel(left,top,409,220);
-  box_edit && pf_box_kind(patch,box_edit-1)<2 ? box_edit=0;
+  box_edit && !pf_box_kind(patch,box_edit-1) ? box_edit=0;
   box_edit ? candy_mod_editor(fx_state,sources,left,top) : (
     ui_caption(left+12,top+19,title);
     available=-1; i=0; y=top+37;
@@ -218,12 +248,10 @@ function candy_modulators(fx_state,sources,left,top,title) local(i,q,r,k,j,y,m,a
       k ? (
         candy_source_label(9+i);
         k==1 ? (
-          ui_caption(left+12,y+12,#from);
-          candy_button(left+66,y,87,pf_lfo_label(q[2]),0) ? (
-            m=candy_menu(left+66,y+25,pf_lfo_menu());
-            m ? (q[2]=m-1; ui_changed(););
-          );
-          candy_drag(q+1,left+163,y,82,0,0.4,5);
+          r=pf_box_record(patch,i);
+          candy_button(left+12,y,52,#from,0) ? (box_edit=i+1; ui_click=0;);
+          candy_lfo_shape(q,left+66,y,87);
+          candy_drag(q+1,left+163,y,82,0,0.4,r[2]&1 ? 6 : 5);
         ) : (
           r=pf_box_record(patch,i);
           candy_button(left+12,y,141,#from,0) ? (box_edit=i+1; ui_click=0;);
@@ -239,7 +267,7 @@ function candy_modulators(fx_state,sources,left,top,title) local(i,q,r,k,j,y,m,a
             v=k==1 ? pf_lfo_wave(j/104,q[2]) : pf_pattern(r,j/104);
             ui_box(left+258+j,y+12-10*v,1.6,2); j+=1;
           );
-          ui_orange(); ui_box(left+258+103*fx_state[i],y,2,24);
+          ui_orange(); ui_box(left+258+103*(k==1 ? pf_box_lfo_phase(patch,i,fx_state[i]) : fx_state[i]),y,2,24);
         );
         candy_button(left+370,y,27,"x",0) ? (
           candy_menu(left+238,y+25,"Remove modulator and its links")==1 ? (

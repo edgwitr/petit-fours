@@ -257,6 +257,7 @@ Factory presets で Carousel（A の後で B と C を並列処理）、Sugar Gl
 - 並列で結んだレーンは同じ入力を受け、次の直列レーンの手前で合流する。たとえば B+C と C+D を選ぶと A の出力が B、C、D に分かれる。空のレーンは原音を通す。
 - **Weight** は並列グループ内の混合比。100 と 100 は半々、100 と 50 は 2 対 1。全て 0 ならそのグループは無音。旧 2 レーン形式の内部設定は読み込めない。
 - **+ Add mod** で LFO、Wafer、Icing、Ratio を合計 6 基まで追加できる。A〜F の空き枠を順に使う。x で削除すると、その枠を参照する FX と Ratio の接続も外れる。
+- **LFO** は名前を押すと波形を拡大し、Hz / beats、Phase、Bi / Uni を編集できる。Charlotte の Global と同じ操作で、全レーンが同じタイミングで揺れる。
 - **Wafer** は 1〜16 ステップ、**Icing** は 64 点の曲線。名前で編集画面を開き、ドラッグで描く。右クリックで 1 点、Clear で全体を中央に戻す。beats を上下にドラッグして 1 周を 0.25〜16 拍に設定する。再生中は曲位置に同期し、停止中も進む。Done で一覧に戻る。
 - **Ratio** の A と B は Zero、Macro 1〜8、自分より前の枠から選ぶ。掛け算、足し算、引き算、最小、最大、平均に対応。マクロは 0〜1、波形と演算結果は −1〜1。Ratio を重ねて複数の変調元を 1 つのノブに送れる。
 - **+ Mod** で変調元を選び、深さの右の **+** で最大 4 つまで重ねる。**Edit** で一覧を開き、各行の深さを正負の両方向にドラッグする。**Del** はその行だけ解除する。短い縦線は変調後の値を示す。数値は上下ドラッグ、Shift で微調整、右クリックかダブルクリックで初期化。
@@ -503,7 +504,7 @@ Velocity や Wheel で音を絞る場合は負の値を使う。
 | OSC A / B | Off、正弦波、三角波、ノコギリ波、矩形波。Tune は半音、Spread はセント。Unison を 2 以上にして広げる |
 | FILTER | Low、Band、High を切り替える。Noise は両発振器が Off でも使える |
 | Output / MOD | 左の ADSR は音量、MOD は任意の変調先用。サステインペダルに両方が追従する |
-| LFO A / B | A は Hz、B は 4 分音符単位の周期。テンポに追従し、打鍵で位相をリセットしない |
+| LFO A / B | A は Hz、B は 4 分音符単位の周期。どちらも Free が初期値。Voice / Note で打鍵ごとに開始 |
 | 変調元 | LFO A、LFO B、Mod ADSR、Amp A、Velocity、Wheel、打鍵ごとの Random、中央 C 基準の Key |
 | 変調先 | Cutoff、Resonance、各発振器の Tune・Level・Pan、Noise、Volume |
 
@@ -633,16 +634,26 @@ Env C が打鍵から 220 ms でフィルターを開き、Env D が 870 ms か�
 サステインペダルを踏んでいる間は離鍵後も保持される。音の長さは左側の ADSR が決めるので、長い変化を聴くには左側の Release も延ばす。
 Del でモジュールを削除すると、そのモジュールが深さを制御する接続も外れる。
 
-### RACK で LFO を足す
+### LFO の選び方
+
+| 変調元 | 周期・同期 | 波形 | 位相・極性 | 打鍵時の動き | 送れる先 |
+| --- | --- | --- | --- | --- | --- |
+| SYNTH A | 0.05〜16 Hz | 基本 5 種 | Phase、Bi / Uni | Free または Voice / Note | 音源 |
+| SYNTH B | 0.25〜16 拍 | 基本 5 種 | 同上 | 同上 | 音源 |
+| RACK C〜H | 0.01〜32 Hz または 0.125〜16 拍 | 基本 5 種と Draw | 同上 | 同上 | 音源 |
+| GLOBAL + FX A〜F | 0.05〜20 Hz または 0.25〜16 拍 | 基本 5 種 | 同上 | Global。全声で連続 | 音源と合算後の FX |
+
+右下の一覧で LFO を選ぶ。速さは上下ドラッグ、波形は名前をクリック。C〜H と Global は単位を押すと Hz と beats が切り替わる。切り替え後は表示された値で周期を調整する。固定 A/B は既存の REAPER オートメーションの単位を保つ。
+
+**Free** は全声が同じタイミングで揺れる。**Voice / Note** は和音をずらして弾くと音ごとに揺れ始める。**Global** は打鍵でリセットせず、同じ波形で音源と FX の両方を動かせる。どの LFO も beats はテンポに追従し、曲位置には固定しない。
 
 [CharlotteGlaze.RPP](Examples/CharlotteGlaze.RPP) は 100 BPM の 4 小節。Slice の **Position → 4 mods / Edit** で Global LFO A、MOD ADSR、Macro 1、Velocity の深さを調整できる。LFO A は FX の Sift Cutoff にも接続している。Macro 1 を上げると Slice の読み取り位置が手前へ移り、Sift が開く。MOD ADSR の深さを 0 にすると、各打鍵で始まる動きだけを止められる。Cinnamon が和音を、Biscuit がリズムを担当する。
 
-[CharlotteSorbet.RPP](Examples/CharlotteSorbet.RPP) は Biscuit に合わせて低音を伸ばし、上の音をずらして重ねる 4 小節。Draw C が 1.5 拍で Cinnamon の Position と Sift の Cutoff を動かす。再生中に RACK 上部の **Note** を押して **Free** に切り替えると、別々に立ち上がっていた音色が同じタイミングで揺れる。
+[CharlotteSorbet.RPP](Examples/CharlotteSorbet.RPP) は Biscuit に合わせて低音を伸ばし、上の音をずらして重ねる 4 小節。Draw C が 1.5 拍で Cinnamon の Position と Sift の Cutoff を動かす。再生中に RACK 上部の **Voice / Note** を押して **Free** に切り替えると、別々に立ち上がっていた音色が同じタイミングで揺れる。
 
-- **Phase** を上下にドラッグすると、波形の読み始めを 0〜359 度でずらせる。Note は打鍵ごとにその位置から開始する。Free は全声で位相を共有する。beats はテンポに追従し、曲位置には固定しない。
+- **Phase** を上下にドラッグすると、波形の読み始めを 0〜359 度でずらせる。Voice / Note は打鍵ごとにその位置から開始する。
 - **Bi** は −1〜1、**Uni** は 0〜1。Draw の中央線は Bi で 0、Uni で 0.5 に相当する。
 - 波形名で **Draw** を初めて選ぶと現在の形を 64 点に写す。基本波形に戻しても描画は残る。**Done** で MOD ADSR に戻る。編集時は右下から Draw を選び直す。
-- これらの設定は追加枠 C〜H の LFO と Draw が対象。固定の A/B と FX 共有の Global は従来の動作を保つ。
 
 
 [Charlotte Rack](Examples/CharlotteRack.RPP) では、LFO C の三角波が 1 拍ごとに Cutoff を動かす。
