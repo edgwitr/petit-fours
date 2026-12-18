@@ -4,6 +4,12 @@
 
 macOS の制限付きシェルから REAPER の実行ファイルを直接起動すると、ヘルプ表示でも `_RegisterApplication` で異常終了した（2026-12-18）。この環境ではシェルからの直接起動を避け、実機検証は通常の REAPER の新規タブで行う。
 
+## 配布物と記録 ｜ 2026-12-18、REAPER 7.35
+
+- [x] 追跡ファイルだけを一時フォルダに展開し、そこで Git の索引を作り直して検査した。`python3 -B tests/package.py` で 80 種の依存関係、308 音色、共有ラック 11 種、53 プロジェクト、外部 WAV と説明のリンクを照合。scores、charlotte、mint、sprout、flowers、layers、patisserie も通過。MIDI 入りは 50 曲。Chocolat と Whipped Cream は両方とも生成し、tests/themes.py で各 382 設定・1,266 項目を確認。
+- [x] 一時コピーの [CafeCreme.RPP](Examples/CafeCreme.RPP) を既存の REAPER で開いた。FX チェーンで Assort をバイパスし、Undo で有効に戻した。再びバイパスして保存し、タブを閉じて開き直すと Assort は無効、ラック内の Ganache は On。Assort を有効に戻して Sprout と Biscuit の 4 小節を試聴。今回はホスト側のバイパスを検査した。ラック内のマクロ編集と復元は [専用検査](tests/macro_restore.py) を参照。
+- [ ] 新規の REAPER 環境でコピーによる導入、FXCheck の Sprout.wav、リンク素材の復旧を確認する。
+
 ## 大掃除 ｜ 2026-12-18、REAPER 7.35、96 kHz
 
 - [x] [負荷測定](tests/load.py) と [変更前後の記録](Design/Hosts.md)。Assort 291/291、Charlotte 484/484、Patisserie 367/367。空のラックでの原音と入力ゲイン、最後の変調器を消した後の位相と出力、再接続を確認。共通 FX は単体比較 50/50、44.1・48・96 kHz のストレス検査 600/600、並列 IR 1/1。

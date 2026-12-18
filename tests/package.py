@@ -1,5 +1,7 @@
 """Check independent JSFX installation and the tracked distribution."""
 import base64
+from urllib.parse import unquote
+from posixpath import normpath
 from pathlib import Path
 import native_source
 import struct
@@ -15,7 +17,11 @@ for name in files:
     if name.startswith('Effects/') and name.endswith(('.jsfx','.jsfx-inc')):
         for lib in re.findall(r'include\("([^"]+)"\)', (root/name).read_text()):
             assert 'Effects/'+lib in files, (name,lib)
-    assert not name.endswith(('.ini', '.ReaperThemeZip', '-check.jsfx')), name
+    assert not name.lower().endswith(('.ini', '.reaperthemezip', '-check.jsfx', '.rpp-bak', '.reapeaks')), name
+    if name.endswith('.md'):
+        for target in re.findall(r'\]\(([^)#]+)', (root/name).read_text()):
+            if ':' not in target:
+                assert normpath(Path(name).parent / unquote(target)) in files, (name, target)
     assert not name.startswith('Actions/live/'), name
 
 fx = root / 'Effects'
@@ -65,9 +71,52 @@ for name in modules:
         assert part.endswith('.jsfx-inc') and 'Effects/' + part in files, (name, part)
         check_functions((fx/part).read_text(), part)
     check_functions(source, name)
-for demo in (root / 'Examples').glob('*.RPP'):
-    for ref in re.findall(r'<JS "([^"]+)"', demo.read_text()):
-        assert ref in {'petit-fours/' + name for name in modules}, (demo, ref)
+readme = (root/'README.md').read_text()
+demos = sorted(path for path in files if path.endswith('.RPP'))
+for path in demos:
+    assert path.startswith('Examples/') and f'({path})' in readme, path
+    project = (root/path).read_text()
+    for ref in re.findall(r'<JS "([^"]+)"', project):
+        assert ref in {'petit-fours/' + name for name in modules}, (path, ref)
+    for media in re.findall(r'^\s*FILE "([^"]+)"', project, re.M):
+        assert 'Examples/'+media in files, (path, media)
+
+# FACTORY names come from local entries, imported banks and two custom menus.
+catalog = readme.split('## FACTORY プリセット')[1].split('## Milk')[0]
+rows = re.findall(r'^\| (\w+) \| (.+) \|$', catalog, re.M)[1:]
+listed = dict(rows)
+assert len(rows) == len(listed)
+guide = [group+' - '+name for group,names in re.findall(
+    r'^\| \d:\d\d \| (\w+) \| (.+) \|$',readme,re.M) for name in names.split('、')]
+total = 0
+for filename in sorted(modules):
+    label = Path(filename).stem.capitalize()
+    body = native_source.host_sections(fx/filename)
+    for lib in re.findall(r'^import (\S+)',body,re.M):
+        body += '\n'+(fx/lib).read_text()
+    names = [n for n in re.findall(r'ui_entry\("([^"]+)"',body) if n!='Init']
+    if label in ('Patisserie','Tiramisu'):
+        names = re.search(r'gfx_showmenu\("Init\|([^"]+)"',body)[1].split('|')
+    if not names:
+        continue
+    total += len(names)
+    row = listed.pop(label)
+    if label in ('Mint','Charlotte'):
+        assert names[:len(guide)] == guide, label
+        extra = names[len(guide):]
+        if label=='Mint':
+            assert f'{len(guide)} 音色の再調整版と新作 {len(extra)} 音色' in row
+            assert '、'.join(extra) in readme
+        else:
+            assert len(names)==len(guide)==6*5 and '6 種類 × 5 音色' in row
+    else:
+        assert names == row.split(', '), (label,names,row)
+assert not listed, listed
+rack = re.search(r'"(Peach Melba\|[^"]+)"',(fx/'assort-panel.jsfx-inc').read_text())[1]
+presets = [n.split(' (')[0] for n in rack.split('|') if n and n!='Empty rack']
+assert '、'.join(presets) in catalog
+assert f'全{len(modules)}種。Init を除く{total}種類の FACTORY プリセットと、{len(presets)}種類の共有ラックプリセット' in readme,total
+print(len(demos),'projects,',total,'factory and',len(presets),'rack presets checked')
 # RPP PARAMBASE uses the target's native units. Zero adds two octaves to Tune.
 demo=(root/'Examples/SugarKeys.RPP').read_text()
 assert re.findall(r'<JS "petit-fours/(\w+)\.jsfx"',demo)==[

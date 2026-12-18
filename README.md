@@ -1,8 +1,8 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全80種。Init を除く307種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全80種。Init を除く308種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
 
-導入は Effects ディレクトリの中身をまとめて REAPER の `Effects/petit-fours` に置く。REAPER 7.35 で動作確認。JSFX の編集・使用に Python や事前ビルドは不要。
+[導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。REAPER 7.35 で動作確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
 | 入口 | 内容 |
 | --- | --- |
@@ -429,6 +429,7 @@ Show embedded UI in TCP（トラック）または MCP（ミキサー）を有�
 
 ## Mint を弾く
 
+[音色ガイド](#音色ガイド)の 30 音色を Mint 用に調整し、新たに Sugar Sky、Lime Fizz、Velvet Bass、Ice Halo を加えた。
 [Mint Sorbet](Examples/MintSorbet.RPP) は 128 BPM の 4 小節。Sugar Sky のリード、
 Lime Fizz のパルス波の和音、Velvet Bass の低音、Ice Halo の分散和音を重ねた。
 [Mint Garden](Examples/MintGarden.RPP) では Pad、Pluck、Bass の組み合わせを試せる。
@@ -468,7 +469,7 @@ GLOBAL と 8 個のマクロは音源と FX で共有する。RACK の変調器�
 同時に Ripple のコーラスが深くなる。Mix の表示は基準値の 8% で、M1 の変調で最大 70% になる。
 Petals の和音に Orchard のステップ音型が応える。2 トラック目の Macro 5 で低音を調整できる。
 
-[Charlotte Garden を聴く](Examples/MintGarden.wav) · [デモを開く](Examples/CharlotteGarden.RPP) · [全音色を試聴する](Examples/MintAudition.wav)
+[Charlotte Garden を開く](Examples/CharlotteGarden.RPP) · [旧録音 Garden](Examples/MintGarden.wav) · [旧録音 音色ガイド](Examples/MintAudition.wav)
 
 Charlotte は 8 音のセミモジュラーシンセ。デモは Peppermint の和音、Lime のアルペジオ、Cocoa のベースを
 Charlotte だけで演奏する。[Sprout Sprig](Examples/SproutSprig.RPP) は Sprout の音色 Mint Sprig のデモ。
@@ -705,19 +706,20 @@ python3 tests/charlotte.py --check-wav /tmp/CharlotteTest.wav
 
 ## インストール
 
-REAPER のリソースフォルダの `Effects/petit-fours` から、このリポジトリの `Effects` へシンボリックリンクを張る。
-同梱デモがこのパスを使う。
-FX ブラウザを更新し、Petit Fours で検索する。
+1. REAPER の Options → Show REAPER resource path in explorer/finder でリソースフォルダを開く。
+2. その中に `Effects/petit-fours` を作り、配布元の `Effects` の中身をまとめてコピーする。例として `Effects/petit-fours/cinnamon.jsfx` と `Effects/petit-fours/panel.jsfx-inc` が同じ階層に並ぶ。開発時は `petit-fours` を配布元の `Effects` へのシンボリックリンクにしてもよい。
+3. FX ブラウザを更新し、`Petit Fours` で検索する。デモはこのフォルダ名で FX を参照する。
+4. `Examples` は任意の場所にフォルダごと置く。[Glasshouse.RPP](Examples/Glasshouse.RPP) で Cinnamon、Ganache、Biscuit を試せる。編集した曲は別名で保存する。
 
-[FXCheck.RPP](Examples/FXCheck.RPP) では曲全体でエフェクトを試せる。
+[FXCheck.RPP](Examples/FXCheck.RPP) では同じフォルダの [Sprout.wav](Examples/Sprout.wav) を使い、曲全体でエフェクトを試せる。
 最初は原音に近い設定。Crumb の FACTORY から Arcade を選んで比較する。
 
 ## FACTORY プリセット
 
 Assort 左下の Factory presets と Charlotte 右上の FX + Mods presets から Peach Melba、Carousel、Sugar Glass、Praline Sundae、Sugar Dip、Honey Twist、Reel Cream、Ginger Snap、Sugar Rush、Cafe Creme、Mille Stripe を選べる。Empty rack は全レーンを空にする。
 
-各パネル上部中央の FACTORY から選ぶと、その FX の全パラメーターが切り替わる。
-現在の設定と一致するプリセット名をボタンに表示し、メニューではチェックを付ける。どれにも一致しないときは Custom と表示する。Init は初期値に戻す。現在の設定を残したいときは先に REAPER のプリセットとして保存する。
+FACTORY から音色を選ぶと、その製品の設定が切り替わる。Patisserie では配線も入れ替わる。
+音色名が表示される製品では、現在の設定と一致するプリセット名をボタンに表示し、メニューではチェックを付ける。どれにも一致しないときは Custom と表示する。Init は初期値に戻す。現在の設定を残したいときは先に REAPER のプリセットとして保存する。
 更新前の画面が残っている場合は JSFX を再読み込みする。Midnight Send は残響のみのセンド用。
 
 | FX | プリセット |
@@ -743,7 +745,7 @@ Assort 左下の Factory presets と Charlotte 右上の FX + Mods presets か�
 | Batter | Dry, Parallel |
 | Fold | Center, Branch B |
 | Cinnamon | Opal, Porcelain, Obsidian |
-| Sugar | Marzipan, Toffee, Crystal |
+| Patisserie | Praline Keys, Marble Swirl, Cup Keys |
 | Flour | Brush, Fizz, Mist |
 | Milk | Breath, Tide, Chop |
 | Bonbon | Pulse, Copper, Glass |
