@@ -50,10 +50,8 @@ function pf_box_file_mods(p) local(i,q,r,k,ok,n,addr) (
 );
 // Match standalone song position after seeks. Free-run when stopped.
 function pf_box_clock(p,st) local(i,q,beats,t) (
-  st[5318]=0;
   i=0; loop(6,
     q=pf_box_header(p,i);
-    q[0] ? st[5318]=1;
     q[0]==2 || q[0]==3 ? (
       beats=pf_box_cycle(q[1]);
       st[5312+i]=pf_lfo_sync(tempo,beats);

@@ -232,8 +232,8 @@ function charlotte_shape(i,x,y) local(k,hot,pick,q,j) (
   i<2 ? (ui_pair(0.949,0.894,0.82,0.245,0.195,0.205); ui_box(x-44,y-10,88,20););
   hot && ui_click ? (
     gfx_x=x*ui_s; gfx_y=y*ui_s;
-    strcpy(#curve_menu,pf_curve_menu());
-    pick=gfx_showmenu(q ? #curve_menu : "Sine|Triangle|Rise|Fall|Square");
+    strcpy(#curve_menu,q ? pf_curve_menu() : pf_lfo_menu());
+    pick=gfx_showmenu(#curve_menu);
     ui_click=0;
   ) : hot && ui_reset ? pick=1;
   pick ? (

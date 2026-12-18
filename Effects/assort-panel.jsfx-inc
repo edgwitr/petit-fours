@@ -219,8 +219,8 @@ function candy_modulators(fx_state,sources,left,top,title) local(i,q,r,k,j,y,m,a
         candy_source_label(9+i);
         k==1 ? (
           ui_caption(left+12,y+12,#from);
-          candy_button(left+66,y,87,q[2]==1 ? "Triangle" : q[2]==2 ? "Rise" : q[2]==3 ? "Fall" : q[2]==4 ? "Square" : "Sine",0) ? (
-            m=candy_menu(left+66,y+25,"Sine|Triangle|Rise|Fall|Square");
+          candy_button(left+66,y,87,pf_lfo_label(q[2]),0) ? (
+            m=candy_menu(left+66,y+25,pf_lfo_menu());
             m ? (q[2]=m-1; ui_changed(););
           );
           candy_drag(q+1,left+163,y,82,0,0.4,5);
@@ -378,18 +378,42 @@ function candy_targets(source) local(side,order,i,id,t,j,v,r) (
   sprintf(#target_total,"%d linked",target_count);
   ui_dim(); ui_text(target_x+640,target_y-41,#target_total,3,1);
 );
-function candy_editor(first_macro,fx_state,sources)
-local(gu,flag,gm,meter,kind,seconds) (
-  gu=0; strcpy(#flow,"A");
+// Both panels show the same routing, with different button widths.
+function candy_routing(x,y,step,w,compact) local(i,flag) (
+  i=0; strcpy(#flow,"A");
   loop(3,
-    flag=1<<gu;
-    sprintf(#link,patch[1]&flag ? "%c + %c   Parallel" : "%c > %c   Serial",65+gu,66+gu);
-    candy_button(150+210*gu,13,148,#link,patch[1]&flag) ? (
+    flag=1<<i;
+    sprintf(#link,patch[1]&flag ? "%c + %c" : "%c > %c",65+i,66+i);
+    !compact ? strcat(#link,patch[1]&flag ? "   Parallel" : "   Serial");
+    candy_button(x+step*i,y,w,#link,patch[1]&flag) ? (
       patch[1]=patch[1]~flag; ui_changed();
     );
-    sprintf(#part,patch[1]&flag ? " + %c" : "   >   %c",66+gu);
-    strcat(#flow,#part); gu+=1;
+    sprintf(#part,patch[1]&flag ? " + %c" : "   >   %c",66+i);
+    strcat(#flow,#part); i+=1;
   );
+);
+// Formatting is shared. Each host owns the caption, controls and placement.
+function candy_reduction(kind) (kind==10 || (kind>=16 && kind<=18););
+function candy_stats(kind,meter,compact) local(seconds,limit) (
+  candy_reduction(kind) ? (
+    sprintf(#stats,compact ? "Reduction    %.1f dB" : "%.1f dB",meter[14]);
+  ) : kind==12 ? (
+    sprintf(#stats,compact ? "L %.1f dB    R %.1f dB    Corr %+.2f" : "L %.1f dB     R %.1f dB     Correlation %+.2f",
+      pf_db(max(0.000001,meter[9])),pf_db(max(0.000001,meter[10])),
+      meter[13]/sqrt(max(10^-24,meter[11]*meter[12])));
+  ) : kind==47 ? (
+    !pf_ir_length ? strcpy(#stats,compact ? "File needs an IR above" : "File needs an IR above. Empty file passes dry.") :
+    pf_ir_truncated ? sprintf(#stats,compact ? "IR truncated to %d samples" : "File truncated to %d samples.",pf_ir_limit()) :
+    strcpy(#stats,compact ? "IR loaded" : "File uses the shared Ganache IR above.");
+  ) : kind==13 ? (
+    seconds=pf_echo_beats(pf_box_extra(patch,selected)[0])*60/max(1,tempo);
+    limit=(pf_echo_limit()-2)/srate;
+    sprintf(#stats,compact ? "Sync    %.1f ms" : "%.1f ms",1000*min(seconds,limit));
+    !compact && seconds>limit ? strcat(#stats,"   Rack time limit");
+  ) : strcpy(#stats,"Toggle > for serial or + for parallel.");
+);
+function candy_editor(first_macro,fx_state,sources) local(gu,gm,meter,kind) (
+  candy_routing(150,13,210,148,0);
   !selected || !pf_box_row(patch,selected)[0] ? (
     selected=pf_box_first(patch,0,4);
   );
@@ -397,32 +421,20 @@ local(gu,flag,gm,meter,kind,seconds) (
   candy_slot(selected,14,284,sources);
   ui_panel(14,439,409,65);
   kind=selected ? pf_box_row(patch,selected)[0] : 0;
-  kind==10 || (kind>=16 && kind<=18) ? (
-    meter=fx_state+16+(selected-1)*20;
+  meter=fx_state+16+(selected-1)*20;
+  candy_stats(kind,meter,0);
+  candy_reduction(kind) ? (
     ui_caption(26,456,"REDUCTION");
-    sprintf(#stats,"%.1f dB",meter[14]); ui_ink(); ui_text(375,456,#stats,3,1);
+    ui_ink(); ui_text(375,456,#stats,3,1);
     ui_dim(); ui_box(26,478,382,5);
     gm=min(382,max(0,meter[14]*382/24)); ui_color(); ui_box(408-gm,475,gm,11);
-  ) : kind==12 ? (
-    meter=fx_state+16+(selected-1)*20;
-    ui_caption(26,456,"OUTPUT");
-    sprintf(#stats,"L %.1f dB     R %.1f dB     Correlation %+.2f",
-      pf_db(max(0.000001,meter[9])),pf_db(max(0.000001,meter[10])),
-      meter[13]/sqrt(max(10^-24,meter[11]*meter[12])));
+  ) : kind==12 || kind==13 || kind==47 ? (
+    ui_caption(26,456,kind==12 ? "OUTPUT" : kind==13 ? "TEMPO SYNC" : "CAB    /    ROOM    /    HALL    /    FILE");
+    kind==47 && candy_button(302,442,104,"Reload IR",0) ? pf_ir_reload=1;
     ui_dim(); ui_text(26,482,#stats,1,0);
-  ) : kind==47 ? (
-    ui_caption(26,456,"CAB    /    ROOM    /    HALL    /    FILE");
-    candy_button(302,442,104,"Reload IR",0) ? pf_ir_reload=1;
-    ui_dim(); ui_text(26,482,pf_ir_length ? (pf_ir_truncated ? "File truncated to 32768 samples." : "File uses the shared Ganache IR above.") : "File needs an IR above. Empty file passes dry.",1,0);
   ) : kind==46 ? (
     ui_caption(26,456,"12 BANDS    /    MORE > KEY");
     ui_dim(); ui_text(26,482,"0%: saw     100%: carrier 1+2, voice 3+4",1,0);
-  ) : kind==13 ? (
-    seconds=pf_echo_beats(pf_box_extra(patch,selected)[0])*60/max(1,tempo);
-    ui_caption(26,456,"TEMPO SYNC");
-    sprintf(#stats,"%.1f ms   %s",1000*min(seconds,(pf_echo_limit()-2)/srate),
-      seconds*srate>pf_echo_limit()-2 ? "Rack time limit" : "");
-    ui_dim(); ui_text(26,482,#stats,1,0);
   ) : (
   ui_caption(26,456,"MODULATION");
   ui_dim(); ui_text(26,477,"Select a row to edit. Drag values vertically.",1,0);

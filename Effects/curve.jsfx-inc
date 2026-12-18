@@ -15,8 +15,5 @@ function pf_curve_note(state,stamp,step) local(p) (
   state[0]=stamp; state[1]=pf_lfo_tick(p,step);
   p;
 );
-function pf_curve_label(shape) (
-  shape==1 ? "Triangle" : shape==2 ? "Rise" : shape==3 ? "Fall" :
-  shape==4 ? "Square" : shape==5 ? "Draw" : "Sine";
-);
-function pf_curve_menu() ("Sine|Triangle|Rise|Fall|Square|Draw";);
+function pf_curve_label(shape) (shape==5 ? "Draw" : pf_lfo_label(shape););
+function pf_curve_menu() (strcpy(#curve_shapes,pf_lfo_menu()); strcat(#curve_shapes,"|Draw"););

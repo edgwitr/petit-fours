@@ -565,6 +565,14 @@ qa_frame==26 ? (
   pf_ir_select(0,-1);
   !pf_ir_changed(0) && pf_ir_version==qa_version+2 && !pf_ir_length ? qa_pass+=1 : strcat(#qa_fail," missing");
 
+  memset(190000,0,20); candy_stats(12,190000,1);
+  !strcmp(#stats,"L -120.0 dB    R -120.0 dB    Corr +0.00") ? qa_pass+=1 : strcat(#qa_fail," silentMeter");
+  pf_ir_length=pf_ir_limit(); pf_ir_truncated=1;
+  candy_stats(47,0,1); sprintf(#qa_limit,"IR truncated to %d samples",pf_ir_limit());
+  !strcmp(#stats,#qa_limit) ? qa_pass+=1 : strcat(#qa_fail," shortIR");
+  candy_stats(47,0,0); sprintf(#qa_limit,"File truncated to %d samples.",pf_ir_limit());
+  !strcmp(#stats,#qa_limit) ? qa_pass+=1 : strcat(#qa_fail," fullIR");
+  pf_ir_reset();
   !strcmp(pf_mode_menu(1),"Low pass|Band pass|High pass") && pf_mode_default(13)==3 &&
     !strcmp(pf_mode_label(13,3),"1/8 dot") && !strcmp(pf_mode_label(16,1),"Expand") ?
     qa_pass+=1 : strcat(#qa_fail," mode");
@@ -577,7 +585,7 @@ qa_frame==26 ? (
 );
 ui_ink(); sprintf(#qa_msg,"QA %d/TOTAL   Fail%s",qa_pass,#qa_fail);
 ui_text(480,725,#qa_msg,1,1);
-'''.replace('TOTAL',str(len(end)+106))
+'''.replace('TOTAL',str(len(end)+109))
 with fixture.open('x') as f:
     f.write(src)
 with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='AssortQA',delete=False) as f:
