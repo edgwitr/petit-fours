@@ -117,13 +117,13 @@ function charlotte_coulis_view(id,q,base) local(j) (
   0;
 );
 function charlotte_cinnamon_view(id,q,base) local(a,b) (
-  ui_table_select(-q-5,487,58,192);
+  ui_wave_select(q+5,q+1,487,58,192);
   candy_button(703,58,153,table_zoom==id ? "Controls" : "Expand table",table_zoom==id) ?
     table_zoom=table_zoom==id ? 0 : id;
   b=pf_stack_links(lane,id);
   a=max(0,min(1,q[1]*0.01+pf_stack_live(lane,b,lane_live+1)));
-  table_zoom==id ? ui_table_view(table_base,q[5],a,350,92,500,193) :
-    ui_table_view(table_base,q[5],a,345,207,500,84);
+  table_zoom==id ? ui_wave_view(table_base,q[5],a,350,92,500,193) :
+    ui_wave_view(table_base,q[5],a,345,207,500,84);
   table_zoom==id;
 );
 function charlotte_slice_view(id,q,base) local(j,b,mark) (

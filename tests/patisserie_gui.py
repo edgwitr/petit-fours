@@ -14,7 +14,7 @@ if '--clean' in sys.argv:
         fixture.unlink()
     sys.exit()
 src=native_source.host_sections(fx/'patisserie.jsfx').replace('desc:Petit Fours - Patisserie',header)
-for part in ('sample-bank-panel','patisserie-file','patisserie-patch','patisserie-catalog','wavetable-panel','pattern-panel','pulse-panel','pitch-panel','link-panel','panel'):
+for part in ('cinnamon-panel','sample-bank-panel','patisserie-file','patisserie-patch','patisserie-catalog','wavetable-panel','pattern-panel','pulse-panel','pitch-panel','link-panel','panel'):
     name=part+'.jsfx-inc'
     src=src.replace('import '+name,'').replace('@init',(fx/name).read_text()+'\n',1)
 if wide:
@@ -327,6 +327,16 @@ steps=[
     (0,0,0,'check(pastry_add(8)==5 && pastry_try(4,2,5,1) && !pastry_try(5,1,4,0),"scan"); e[5]=0; e[7]=1; e[4]=0; d[11]=-50;'),
     (0,0,0,'render(ceil(srate*0.15)); check(coeff[48]>0.6 && states[3*object_width]!=states[4*object_width] && pastry_tables(snapshot)[4]==table_base,"depth"); d[11]=101; check(!pastry_valid(model),"range"); d[11]=50;'),
     (0,0,0,'check(pastry_valid(model) && patch_ok && render(512)>0.05,"mixed");'),
+    (0,0,0,'selected=4;'),
+    (619,82,1,'check(wave_dialog==pastry_tables(model)+3,"wave dialog");'),
+    (563,270,1,'check(editing && published==1 && pastry_tables(snapshot)[3]==user_bank,"user");'),
+    (385,78,1,'check(published==2 && d[5]==100 && !e[5],"duplicate");'),
+    (591,79,1,'check(!editing,"done");'),
+    (88,270,1,'check(!wave_dialog,"close"); selected=5;'),
+    (619,82,1,''),
+    (92,135,1,'check(pastry_tables(snapshot)[3]==user_bank && pastry_tables(snapshot)[4]==user_bank,"share");'),
+    (88,270,1,'pastry_remove(4);'),
+    (0,0,0,'check(pastry_tables(snapshot)[3]==user_bank && render(1024)>0.01 && drawing+68<=10485760,"retain");'),
     (0,0,0,'pastry_empty(model); selected=13; page=0; pastry_add(1); pastry_add(2); a[4]=100; b[8]=500;'),
     (175,83,1,''),
     (100,241,1,'check(selected==3 && c[0]==9 && c[6]==2400 && c[7]==15 && !render(512),"sift");'),

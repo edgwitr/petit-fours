@@ -169,7 +169,11 @@ if '--check-keys' in sys.argv:
         dragged=[row.copy() for row in key_rows]
         dragged[0][5]=57
         variants=[keys,records(key_rows,links=links,tables={1:5}),records(dragged,links=links,tables={1:5})]
-        assert data in [struct.pack(f'<{len(v)}f',*v) for v in variants]
+        if len(data)>4*len(keys):
+            tail=struct.unpack('<194f',data[4*len(keys):])
+            assert tail[:66]==(-1801,)+(0,)*64+(2,) and tail[-128:-64]==tail[-64:] and max(tail[-64:])>0.4
+            data=data[:4*len(keys)]
+        assert data in [struct.pack(f'<{len(v)}f',version,*v[1:]) for v in variants for version in (2,3)]
     print('Praline Keys macro assignments and object data verified')
 
 

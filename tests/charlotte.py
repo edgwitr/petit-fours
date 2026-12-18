@@ -555,11 +555,16 @@ assert state[1619]==state[824]==9
 assert state[2427:2433:2]==[23,1,19] and state[2883:2885]==[1,0.25]
 assert state[2428]>0 and state[2430]<0 and state[2432]>0
 
+def check_wave_tail(state):
+    assert state[3831:3897]==[-1801]+[0]*64+[2]
+    assert len(state)==4025 and state[-128:-64]==state[-64:] and max(state[-64:])>0.4
+
 if '--check-links' in sys.argv:
     # Save the GUI fixture after its last frame, reopen with Charlotte, then resave.
     saved = Path(sys.argv[sys.argv.index('--check-links')+1])
     state, = read_states(saved.read_text())
-    assert len(state)==3831 and state[0]==15 and state[1397:1401]==[6,4,7,0]
+    check_wave_tail(state)
+    assert state[0]==15 and state[1397:1401]==[6,4,7,0]
     assert state[381:385]==[2,0.5,0,0]
     assert state[1772:1774]==[90,3] and state[1135]==2
     assert state[2179:2201]==[0]*7+[1]+[0]*14
@@ -572,7 +577,8 @@ if '--check-shared' in sys.argv:
     # Save Assort QA and charlotte_gui.py --shared together after both finish.
     saved = Path(sys.argv[sys.argv.index('--check-shared')+1])
     standalone, synth = read_states(saved.read_text())
-    assert len(standalone)==1856 and len(synth)==3831
+    check_wave_tail(synth)
+    assert len(standalone)==1856
     embedded = synth[813:1397] + synth[1771:2179] + synth[2883:3747]
     assert standalone[:3]==embedded[:3] and standalone[4:]==embedded[4:]
     assert standalone[320:329:3]==[2,4,3] and standalone[652:656]==[4,9,1,0]

@@ -80,7 +80,13 @@ function verify(ok,msg) (
   qa_out.pf_clip_tick(qa_b,1,4,0.2); verify(qa_b[4]==51,"back");
   tape[3]+=1;
   verify(!qa_out.pf_clip_tick(qa_b,1,0,0) && !qa_b[0],"stale");
-  !loaded ? sliderchange(-1);
+  !loaded ? (
+    wave[0]=1; qa_i=0;
+    loop(64,wave[1+qa_i]=sin(2*$pi*qa_i/64); qa_i+=1;);
+    sliderchange(-1);
+  );
+  verify(wave[0]==1 && wave[17]==1 && wave[49]==-1 && drawing+68<=10485760,"wave");
+
 );
 gfx_set(0,0,0); gfx_rect(0,0,gfx_w,48);
 gfx_set(1,1,1); gfx_x=gfx_y=10; gfx_setfont(2);

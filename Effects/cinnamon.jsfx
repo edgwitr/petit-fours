@@ -39,13 +39,9 @@ out_pin:Right
 
 @init
 pf_layer_init(slider7);
-wave=pf_reserve(pf_wave_size()+1);
+pf_wave_init(pf_midi_end(),0);
+pf_next_cell=wave_raw+2*25*4096;
 bank=pf_reserve(pf_table_cells()); pf_table_build(bank);
-user_bank=pf_reserve(pf_table_stride());
-next_bank=pf_reserve(pf_table_stride());
-staging=pf_reserve(pf_wave_size()); drawing=pf_reserve(68);
-raw=pf_reserve(2*25*4096);
-wave_reload=1;
 position=slider1*0.01;
 control=pf_semitones(slider2);
 
@@ -57,23 +53,16 @@ file_var(0,saved_wave[pf_wave_size()]);
 pf_wave_file(saved_wave);
 reading ? (
   !saved_wave[0] || saved_wave[pf_wave_size()]!=1 ? saved_wave[pf_wave_size()]=0;
-  wave_reload=1; paint=editing=wave_pending=wave_error=wave_samples=0;
+  pf_wave_reset();
 );
 
 @block
-wave_reload ? (
-  wave[0] ? pf_wave_build(wave,user_bank);
-  published=wave[0]; wave_reload=wave_pending=0;
-);
-wave_pending ? (
-  tmp=user_bank; user_bank=next_bank; next_bank=tmp;
-  published=wave[0]; wave_pending=0;
-);
+pf_wave_commit();
 pf_layer_block(slider3,slider4,slider5,slider6,slider7);
 target=pf_semitones(slider2);
 using_wave=published && wave[pf_wave_size()]==1;
 active_bank=using_wave ? user_bank : pf_table_bank(bank,slider9);
-span=using_wave ? (published-1)/24 : 1;
+span=using_wave ? wave_span : 1;
 
 @sample
 control+=layer_slew*(target-control);
@@ -95,7 +84,7 @@ ui_entry("Obsidian"); ui_param(97); ui_param(-12); ui_param(6); ui_param(230); u
 ui_factory(660);
 ui_panel(14,50,632,270);
 ui_caption(30,77,"TABLE");
-ui_cinnamon();
+ui_cinnamon(0,1,bank,layer_display);
 <? voice_knob(1,91,201); ?>;
 ui_orange(); sprintf(#scan,"LIVE   %.1f %%",100*layer_display);
 ui_text(91,282,#scan,3,1);

@@ -366,16 +366,18 @@ TABLE から Classic、Mille Crepe、Caramel、Rock Candy、Raspberry、Petit Fo
 
 ### 自分の波形を作る
 
-Cinnamon 単体版には、内蔵 6 種とは別に編集用の **User** が 1 つある。ファクトリー波形はすべてコードで生成する。
+Cinnamon 単体版、Charlotte、Patisserie には、それぞれ内蔵 6 種とは別に編集用の **User** が 1 つある。ファクトリー波形はすべてコードで生成する。
 
 - **描く**　内蔵波形を Position で選び、**Draw copy** でその一断面をコピーする。ドラッグして離すと音が変わる。右クリックで 1 点をゼロに、Clear で 1 枚を消音。Duplicate は末尾に複製し、Delete は選択中の 1 枚を取り除く。Done で立体表示に戻る。
 - **読み込む**　1 周期なら **Single cycle**（4〜4096 サンプル）。連結した波形なら 1 周期の長さを 32〜4096 の 2 の累乗から選び、モノ WAV を画面にドロップする。最大 25 枚、末尾の端数は unused に表示。たとえば 2,048 サンプル × 8 枚なら **2048 samples** を選ぶ。長い録音からの自動音程検出は行わない。
 - **弾く**　Position または CC1 で先頭から末尾までを連続的に動かす。**Edit frames** の左右ボタンで描きたい波形を選ぶと Position も移動する。1 枚だけなら Position で音は変わらない。
-- **切り替える**　**User > Factory** と **Return to User** で往復できる。新しい WAV の読み込み成功時と **Replace User** は、既存の User を置き換える。
+- **単体版で切り替える**　**User > Factory** と **Return to User** で往復できる。新しい WAV の読み込み成功時と **Replace User** は、既存の User を置き換える。
+
+**Charlotte と Patisserie** では Cinnamon の波形メニュー横の **Edit** を開く。Draw copy または WAV のドロップで User を作成すると、同じシンセ内の別の Cinnamon でも波形メニューから User を選べる。編集・差し替えは User を選んでいる全台に反映される。Position、変調、発振位相は個別。すべての Cinnamon を外しても User は曲に残る。別のトラックやシンセとは連動しない。
 
 曲には 1 枚あたり 64 点を保存する。元 WAV は不要。発音には DC を除いた第 16 倍音までを使い、高音ではさらに倍音を減らす。元の音声をそのまま再生したいときは Slice を使う。
 
-開発用の試奏版は `python3 -B tests/cinnamon.py --demo` で一時フォルダに生成できる。Candles の 4 小節を使い、Biscuit と一緒に自作波形 9 枚を走査する。
+開発用の試奏版は `python3 -B tests/cinnamon.py --demo` で一時フォルダに生成できる。Candles の 4 小節を使い、Biscuit と一緒に自作波形 9 枚を走査する。オプションを `--hosts` に替えると、Charlotte で 2 台の Cinnamon が同じ波形を別の音域で鳴らす SorbetWaves と、Patisserie で Macro 1 を試せる PralineWaves を生成する。
 
 ## Milk で Cinnamon の音色を動かす
 

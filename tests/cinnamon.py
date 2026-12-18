@@ -17,8 +17,26 @@ if '--check' in sys.argv:
     print('Two editable frames embedded OK')
     sys.exit()
 
+if '--check-rates' in sys.argv:
+    for rate in (44100,96000):
+        with wave.open(str(Path(sys.argv[-1])/f'Wave{rate}.wav'),'rb') as f:
+            assert f.getframerate()==rate and f.getsampwidth()==3 and f.getnchannels()==2
+            peaks=[]
+            for start in (0.2,0.8,1.4):
+                f.setpos(round(start*rate))
+                b=f.readframes(rate//5)
+                data=[int.from_bytes(b[i:i+3],'little',signed=True)/8388608 for i in range(0,len(b),6)]
+                def strength(hz):
+                    return abs(sum(x*complex(math.cos(t),math.sin(t)) for i,x in enumerate(data)
+                                   for t in [2*math.pi*i*hz/rate]))/len(data)
+                assert strength(440)>10*max(strength(435),strength(445),0.0001)
+                peaks.append(strength(880)/strength(440))
+            assert peaks[1]>0.2 and max(peaks[0],peaks[2])<0.01,peaks
+            print(rate,'Hz, A4 and CC1 harmonic ratios',peaks)
+    sys.exit()
+
 folder=Path(tempfile.mkdtemp(prefix='Cinnamon-'))
-if '--demo' in sys.argv:
+if set(sys.argv) & {'--demo','--hosts','--rates'}:
     # Generate an editable study in a temporary project, never a factory sample.
     points=[]
     for j in range(9):
@@ -29,11 +47,68 @@ if '--demo' in sys.argv:
             points.append(v)
     gain=0.98/max(map(abs,points))
     points=[x*gain for x in points]
+    if '--hosts' in sys.argv:
+        # Reuse the short Biscuit arrangements. Store editable points once per synth.
+        for preset,name in [('PralineKeys','PralineWaves'),('CharlotteSorbet','SorbetWaves')]:
+            song=(fx.parent/'Examples'/(preset+'.RPP')).read_text()
+            match=re.search(r'<JS_SER(.*?)>',song,re.S)
+            buf=base64.b64decode(match[1])
+            state=list(struct.unpack(f'<{len(buf)//4}f',buf))
+            if preset=='PralineKeys':
+                assert state[8]==8 and state[22]==0
+                state[0]=3
+                state[22]=6
+            else:
+                assert state[1397:1400]==[6,4,0]
+                state[1397:1400]=[6,7,4]
+                state[1453:1469]=[5,8,0,50,-18,6,0,1,5,76,12,17,22,6,0,1]
+            state+=[-1801]+[0]*64+[9]+points
+            encoded=base64.b64encode(struct.pack(f'<{len(state)}f',*state)).decode()
+            song=song[:match.start(1)]+'\n'+''.join('        '+line+'\n' for line in textwrap.wrap(encoded,128))+'      '+song[match.end(1):]
+            project=folder/(name+'.RPP')
+            project.write_text(song)
+            print(project)
+        sys.exit()
     buf=struct.pack(f'<{2+len(points)}f',1,9,*points)
     data='\n'.join('        '+line for line in textwrap.wrap(base64.b64encode(buf).decode(),112))
     song=(fx.parent/'Examples/Candles.RPP').read_text()
     song=song.replace('Petit Fours / Candles','Cinnamon / Silky Layers').replace('0 0 370 620 78 920 -22 0 5','0 0 8 480 70 230 -19 0 0')
     song=song.replace('      WAK','      <JS_SER\n'+data+'\n      >\n      WAK',1)
+    if '--rates' in sys.argv:
+        # Isolate 440 Hz across the whole wheel, on one note.
+        song=song.split('    <ITEM')[0]+"""    <ITEM
+      POSITION 0
+      LENGTH 2.4
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 45 70
+        E 960 b0 01 7f
+        E 960 b0 01 00
+        E 960 80 45 00
+        E 960 b0 7b 00
+      >
+    >
+  >
+>
+"""
+        for rate in (44100,96000):
+            name=f'Wave{rate}'
+            render=f'''
+  SAMPLERATE {rate} 1 0
+  RENDER_FILE "{folder}"
+  RENDER_PATTERN "{name}"
+  RENDER_FMT 0 2 {rate}
+  RENDER_RANGE 1 0 0 18 1000
+  RENDER_DITHER 0
+  <RENDER_CFG
+    ZXZhdxgAAA==
+  >
+'''
+            project=folder/(name+'.RPP')
+            project.write_text(song.replace('SHOW 1','SHOW 0').replace('  <TRACK',render+'  <TRACK'))
+            print(project)
+        sys.exit()
     project=folder/'CinnamonLayers.RPP'
     project.write_text(song)
     print(project)

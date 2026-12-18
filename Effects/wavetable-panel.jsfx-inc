@@ -3,7 +3,7 @@
 @init
 function ui_table_select(id,x,y,w) local(k,m) (
   k=ui_dial_value(id);
-  strcpy(#table_label,pf_table_name(k));
+  strcpy(#table_label,k==pf_table_count() ? "User" : pf_table_name(k));
   ui_button(x,y,w,26,#table_label,0) ? (
     gfx_x=x*ui_s; gfx_y=(y+26)*ui_s;
     strcpy(#table_menu,""); m=0;
@@ -12,6 +12,7 @@ function ui_table_select(id,x,y,w) local(k,m) (
       k==m ? strcat(#table_menu,"!");
       strcat(#table_menu,pf_table_name(m)); m+=1;
     );
+    id<0 && wave[0] ? strcat(#table_menu,k==pf_table_count() ? "|!User" : "|User");
     m=gfx_showmenu(#table_menu);
     m ? ui_dial_write(id,m-1,1);
     ui_click=0;

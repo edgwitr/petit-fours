@@ -18,6 +18,7 @@
 | env / lfo | ADSR と周期変調。各ボイスのエンベロープと共通の位相を分ける |
 | wavetable | pf_table_build(base) が 6 種 × 25 フレーム × 5 帯域（第 16 / 8 / 4 / 2 / 1 倍音まで）× 129 セルを生成する。各楽器内で 96,750 セルを共有し、pf_table_bank(base,k) の戻り値を pf_table_tick に渡す。位相はボイスごとに保持する |
 | wavetable-user | 単体 Cinnamon の User は 1〜25 枚 × 64 点。pf_wave_import がモノ入力を第 1〜16 倍音へ射影し、pf_wave_build が編集点から共通の 5 帯域を再構築する。保存順は User 選択、枚数、点列。空なら選択のみ |
+| wavetable-host | Charlotte と Patisserie の User はシンセ内で 1 つ。選択 0〜5 は内蔵、6 は User。Slice の作業領域の後ろに編集点と 2 バンクを配置し、WAV 読み込み時だけ Slice の一時領域を借りる。保存時は Slice の参照・音声の後ろに枚数と 64 点 × 枚数を 1 回書く。両方が空なら追加データなし |
 | cinnamon-panel | Icing と同じ ui_pattern_editor を使う。編集時は裏側のバンクに合成し、ブロック境界で切り替える。User の走査範囲は (枚数−1)/24 |
 | wavetable-panel | ui_table_select と ui_table_view で発音用テーブルを選択・表示する。Charlotte は行の q[5]、Patisserie は Cinnamon のレコードに選択を保存する |
 | generator / wavetable → layer | Flour、Cinnamon の共通発音処理。ボイスの 6〜7 番を発振位相またはノイズのフィルター状態に使用 |

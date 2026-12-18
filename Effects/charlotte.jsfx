@@ -76,11 +76,14 @@ import media.jsfx-inc
 import sampler.jsfx-inc
 import cup.jsfx-inc
 import sample-bank.jsfx-inc
+import wavetable-user.jsfx-inc
+import wavetable-host.jsfx-inc
 import panel.jsfx-inc
 import sample-bank-panel.jsfx-inc
 import link-panel.jsfx-inc
 import wavetable-panel.jsfx-inc
 import pattern-panel.jsfx-inc
+import cinnamon-panel.jsfx-inc
 import delay.jsfx-inc
 import alignment.jsfx-inc
 import time.jsfx-inc
@@ -110,7 +113,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-pf_clip_init();
+pf_clip_init(); pf_host_wave_init();
 pf_ir_reset();
 pf_midi_init(<? printf("%d",polyphony); ?>,32,20);
 // 0..255 voices; 256..335 channel state; 344..379 route scratch;
@@ -238,10 +241,10 @@ fmt_version=15;
     );
   );
 );
-pf_clip_file();
+pf_host_media_file();
 
 @block
-pf_clip_commit();
+pf_clip_commit(); pf_wave_commit();
 reset_state ? (
   pf_box_reset(patch,fx_state);
   direct_ring[0]=direct_ring[1]=0;
@@ -351,7 +354,7 @@ rack_recalled ? (
     ui_i-=1;
   );
 );
-named_editor ? named_editor_view(395,235) : layer_pair ? (
+wave_dialog ? ui_wave_dialog() : named_editor ? named_editor_view(395,235) : layer_pair ? (
   layer_synth ? charlotte_layers(395,235) : candy_fx_layers(395,235);
 ) : targets_macro ? charlotte_targets_view() : (
 ui_dim(); ui_text(206,26,"SYNTH",3,0);

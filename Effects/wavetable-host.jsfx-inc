@@ -1,0 +1,11 @@
+// One shared table, independent selectors in the oscillator records.
+// The clip staging buffer is idle while the wave dialog owns file drops.
+@init
+function pf_host_wave() (pf_clip(5)+4+2*pf_clip_limit(););
+function pf_host_wave_init() (pf_wave_init(pf_host_wave(),pf_clip(5)+4););
+function pf_host_media_file() local(w) (
+  w=pf_host_wave();
+  pf_clip_file(w[0]);
+  pf_wave_file(w);
+  file_avail(0)>=0 ? pf_wave_reset();
+);

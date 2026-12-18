@@ -3,7 +3,7 @@
 @init
 <? include("recipe-tables.jsfx-inc"); ?>
 function pf_table_count() (<? printf("%d",table_count); ?>;);
-function pf_table_valid(k) (k>=0 && k<pf_table_count() && k==floor(k););
+function pf_table_valid(k) (k>=0 && k<=pf_table_count() && k==floor(k););
 function pf_table_stride() (25*5*129;);
 function pf_table_cells() (pf_table_count()*pf_table_stride(););
 function pf_table_bank(base,k) (base+min(pf_table_count()-1,max(0,floor(k)))*pf_table_stride(););

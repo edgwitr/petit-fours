@@ -74,7 +74,7 @@ node(8,"Cinnamon","Wavetable",1,1);
 adapter(engine_oscillator,"osc");
 oscillator_coefficients();
 smooth(7,"s[5]*0.01",start_at_target);
-prepare("pastry_tables(snapshot)[i-1]=pf_table_bank(table_base,pastry_tables(model)[i-1]);");
+prepare("pastry_tables(snapshot)[i-1]=pf_wave_bank(table_base,pastry_tables(model)[i-1]);");
 inlet(1,"Pitch",2,0);
 inlet(2,"Position",2,0);
 outlet(1,"Out",3);

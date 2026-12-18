@@ -89,3 +89,35 @@ function pf_wave_build(w,base) local(j,h,f,q,i,t,v,peak,k,g) (
     base+=3225;
   );
 );
+
+// Workspace follows the saved record. No live bank is modified while playing.
+function pf_wave_init(addr,scratch) (
+  wave=addr;
+  user_bank=wave+pf_wave_size()+1;
+  next_bank=user_bank+pf_table_stride();
+  staging=next_bank+pf_table_stride();
+  drawing=staging+pf_wave_size();
+  wave_raw=scratch ? scratch : drawing+68;
+  wave_reload=1;
+);
+function pf_wave_reset() (
+  wave_reload=1; paint=editing=wave_pending=wave_error=wave_samples=wave_dialog=0;
+);
+function pf_wave_commit() local(tmp) (
+  wave_reload ? (
+    wave[0] ? pf_wave_build(wave,user_bank);
+    published=wave[0]; wave_reload=wave_pending=0;
+  );
+  wave_pending ? (
+    tmp=user_bank; user_bank=next_bank; next_bank=tmp;
+    published=wave[0]; wave_pending=0;
+  );
+  wave_span=published ? (published-1)/24 : 0;
+);
+function pf_wave_bank(base,k) (
+  k==pf_table_count() ? user_bank : pf_table_bank(base,k);
+);
+function pf_wave_tick(state,base,step,pos) (
+  base==user_bank && !published ? 0 :
+    pf_table_tick(state,base,step,base==user_bank ? pos*wave_span : pos);
+);

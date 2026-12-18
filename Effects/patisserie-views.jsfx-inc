@@ -146,8 +146,8 @@ function osc_view(id,r) local(i,t,v,prev,wt,pos,nx,ny,absolute) (
   wt ? pos=r[2] && voice_active ? (coeff+10*id)[8] : shown[5]*0.01;
   i=0; loop(4,option(r,7,i,274+93*i,154,93); i+=1;);
   wt ? (
-    ui_table_select(-pastry_tables(model)-id+1,483,70,165);
-    ui_table_view(table_base,pastry_tables(model)[id-1],pos,276,196,235,127);
+    ui_wave_select(pastry_tables(model)+id-1,r+5,483,70,165);
+    ui_wave_view(table_base,pastry_tables(model)[id-1],pos,276,196,235,127);
     pastry_knob(r[0],r,5,315,388);
     pastry_knob(r[0],r,11,411,388);
     !absolute ? pastry_knob(r[0],r,10,507,388);

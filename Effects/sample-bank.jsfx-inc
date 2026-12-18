@@ -21,12 +21,12 @@ function pf_clip_clear() (memset(pf_clip_refs(),0,65); clip_pending=0;);
 function pf_clip_used(id,except) local(i,n) (
   i=1; n=0; loop(64,i!=except && pf_clip_refs()[i]==id ? n+=1; i+=1;); n;
 );
-function pf_clip_file() local(w,id,t,n,h,c,ok,i,tag,refs) (
+function pf_clip_file(has_tail) local(w,id,t,n,h,c,ok,i,tag,refs) (
   w=file_avail(0)<0; refs=pf_clip_refs(); tag=-1801;
   !w ? (pf_clip_clear(); clip_error=0;);
   ok=1; i=1; n=0;
   w ? loop(64,n+=refs[i]>0; i+=1;);
-  (w ? n : file_avail(0)>0) ? (
+  (w ? n || has_tail : file_avail(0)>0) ? (
     file_var(0,tag); ok=tag==-1801 && file_mem(0,refs+1,64)==64;
     i=1; loop(64,ok &= refs[i]>=0 && refs[i]<=4 && refs[i]==floor(refs[i]); i+=1;);
     id=1; loop(4,

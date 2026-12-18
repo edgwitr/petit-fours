@@ -21,7 +21,7 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,cv,src) 
         );
         k==8 ? (
           c[8]=max(0,min(1,c[7]+signals[r[2]]*c[6]*0.01));
-          signals[i]=pf_table_tick(b,pastry_tables(snapshot)[i-1],dt,c[8]);
+          signals[i]=pf_wave_tick(b,pastry_tables(snapshot)[i-1],dt,c[8]);
         ) : signals[i]=pf_osc_tick(b,r[5]+1,dt);
         r[7]==3 && !r[1] ? signals[i]=0;
         audio[i]=c[3] ? signals[i]*c[4] : 0;

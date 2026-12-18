@@ -6,6 +6,10 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 
 ## Cinnamon ｜ User
 
+- [x] 2026-12-18、REAPER 7.35。模擬入力と DSP 検査で Charlotte 483/483、Patisserie 367/367、Cinnamon 20/20。2 枚の編集点を含む保存値も照合。[Slice との同時復元](tests/slice_hosts.py) は Charlotte 13/13、Patisserie 12/12。
+- [x] [手描きの Undo / Redo](tests/cinnamon_undo.py) で 9 枚すべてを保存前後で照合。`tests/cinnamon.py --rates` の 2 曲をレンダーし、`--check-rates` に生成先を渡して 44.1 / 96 kHz ともに 440 Hz と CC1 の往復を確認。末尾での第 2 倍音と基音の振幅比はともに 0.299。
+- [x] `tests/cinnamon.py --hosts` の PralineWaves と SorbetWaves を Biscuit と試聴し、通常版で再保存したシンセの全セルが生成時と一致。旧版は User の選択番号を受け付けないため、User を含む曲は新版で開く。
+
 - [x] 2026-12-18、REAPER 7.35。[検査](tests/cinnamon.py) は 20/20。32 kHz の一周期、25 × 4096 サンプル、端数、DC、ステレオ、読込失敗、上限超過、帯域、継ぎ目、補間を確認。メニュー以外の編集操作は模擬入力。WAV は検査用ファイルを直接開いた。
 - [x] 2 枚の保存値を `--check` で確認。元 WAV を移動し、通常の Cinnamon で開き直して 2 枚を表示。別途 `--demo` の 9 枚を Biscuit と通して試聴。
 

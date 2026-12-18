@@ -37,6 +37,8 @@ import media.jsfx-inc
 import sampler.jsfx-inc
 import cup.jsfx-inc
 import sample-bank.jsfx-inc
+import wavetable-user.jsfx-inc
+import wavetable-host.jsfx-inc
 import panel.jsfx-inc
 import sample-bank-panel.jsfx-inc
 import link-panel.jsfx-inc
@@ -44,6 +46,7 @@ import wavetable-panel.jsfx-inc
 import pitch-panel.jsfx-inc
 import pulse-panel.jsfx-inc
 import pattern-panel.jsfx-inc
+import cinnamon-panel.jsfx-inc
 import patisserie-catalog.jsfx-inc
 import patisserie-patch.jsfx-inc
 import patisserie-file.jsfx-inc
@@ -52,7 +55,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-pf_clip_init();
+pf_clip_init(); pf_host_wave_init();
 pf_midi_init(8,16,0);
 ext_tail_size=-1;
 model=pf_reserve(pastry_size());
@@ -95,10 +98,10 @@ midi_gate=pastry_midi(); midi_pitch=pastry_endpoint(midi_gate,2); midi_velocity=
 file_avail(0)>=0 ? (rebuild=1; selected=-1; targets_macro=targets_page=macro_arm=focus_id=focus_cell=adding=mix_page=page=paint=manual_run=running=0; solo ? solo[0]=0;);
 pastry_file(pf_midi_end());
 
-!archived_cells ? pf_clip_file() : file_avail(0)>=0 ? pf_clip_clear();
+!archived_cells ? pf_host_media_file() : file_avail(0)>=0 ? (pf_clip_clear(); pf_host_wave()[0]=0; pf_wave_reset(););
 
 @block
-pf_clip_commit();
+pf_clip_commit(); pf_wave_commit();
 pf_midi_block();
 pastry_transport(play_state&1);
 pastry_plan(play_state&1);
@@ -125,6 +128,7 @@ strcpy(#ui_hint,!patch_ok ? "Invalid patch. Check connections." :
   "Select a source in I/O or use Route to... for multiple destinations.");
 ui_edit_begin();
 ui_begin(974,668,"PATISSERIE","MODULAR SYNTH",1,0.61,0.68,0.65,0.16,0.27,2);
+wave_dialog ? ui_wave_dialog() : (
 ui_panel(16,58,222,430); ui_panel(250,58,418,430); ui_panel(680,58,278,430);
 ui_choice(3,0,0,620,11,80,"MIDI"); ui_choice(3,1,0,700,11,80,"Auto");
 ui_button(454,11,142,30,"FACTORY",0) ? (
@@ -160,5 +164,6 @@ load_error ? (
   ) : ui_button(752,499,112,30,"Test A3",remaining>0) ? audition=1;
   meter(879,512,68,1+pf_db(peak)/60);
   macro_panel();
+);
 );
 ui_edit_end();

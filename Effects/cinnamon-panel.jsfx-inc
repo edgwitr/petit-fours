@@ -4,7 +4,7 @@
 function cinnamon_publish() (
   pf_wave_build(staging,next_bank);
   memcpy(wave,staging,1+64*staging[0]);
-  wave[pf_wave_size()]=1;
+  wave_dialog ? wave_dialog[0]=pf_table_count() : wave[pf_wave_size()]=1;
   wave_pending=1; wave_error=wave_samples=0;
   ui_changed();
 );
@@ -12,7 +12,7 @@ function cinnamon_edit(j) (
   editing=1; frame=j;
   pf_pattern_init(drawing,3,1);
   memcpy(drawing+4,wave+1+64*j,64);
-  ui_write(1,100*j/max(1,wave[0]-1),1);
+  ui_dial_write(wave_pos,100*j/max(1,wave[0]-1),1);
 );
 function cinnamon_draw() local(j,changed) (
   sprintf(#frame_label,"Frame %d / %d",frame+1,wave[0]);
@@ -44,25 +44,29 @@ function cinnamon_draw() local(j,changed) (
   );
 );
 function cinnamon_drop(fd) (
-  wave_error=pf_wave_import(fd,cycle,raw,staging);
+  wave_error=pf_wave_import(fd,cycle,wave_raw,staging);
   !wave_error ? (editing=0; cinnamon_publish(); wave_samples=import_size;);
 );
-function ui_cinnamon() local(flag,on,pick,i) (
-  flag=wave+pf_wave_size(); on=flag[0] && wave[0];
-  on ? (
+function ui_cinnamon(slot,pos_id,base,live) local(flag,on,pick,i,k) (
+  wave_pos=pos_id; k=slot ? slot[0] : slider9;
+  flag=wave+pf_wave_size(); on=wave[0] && (slot ? k==pf_table_count() : flag[0]);
+  slot ? (
+    ui_caption(25,104,on ? "Shared User" : pf_table_name(k));
+    ui_button(25,258,135,26,"Close",0) ? (wave_dialog=editing=paint=0; ui_click=0;);
+  ) : on ? (
     ui_button(25,92,135,26,"User   >   Factory",1) ? (
       flag[0]=editing=0; ui_changed();
     );
   ) : ui_table_select(9,25,92,135);
-  !on && wave[0] && ui_button(25,124,135,23,"Return to User",0) ? (
-    flag[0]=1; ui_changed();
+  !on && wave[0] && ui_button(25,124,135,23,slot ? "Use shared table" : "Return to User",0) ? (
+    slot ? slot[0]=pf_table_count() : flag[0]=1; ui_changed();
   );
-  !wave_pending && gfx_getdropfile(0,#wave_path) ? (
+  (!slot || wave_dialog) && !clip_pending && !wave_pending && gfx_getdropfile(0,#wave_path) ? (
     cinnamon_drop(file_open(#wave_path)); gfx_getdropfile(-1);
   );
   editing && !wave_pending ? cinnamon_draw() : (
-    on ? ui_table_slices(user_bank,0,layer_display,180,67,445,180,wave[0]-1) :
-      ui_table_view(bank,slider9,layer_display,180,67,445,180);
+    on ? ui_table_slices(user_bank,0,live,180,67,445,180,wave[0]-1) :
+      ui_table_view(base,k,live,180,67,445,180);
   );
   cycle ? sprintf(#cycle,"%d samples",cycle) : strcpy(#cycle,"Single cycle");
   ui_button(180,257,116,24,#cycle,0) ? (
@@ -74,11 +78,11 @@ function ui_cinnamon() local(flag,on,pick,i) (
   !editing && !wave_pending && ui_button(504,257,124,24,on ? "Edit frames" : wave[0] ? "Replace User" : "Draw copy",0) ? (
     !on ? (
       staging[0]=1; i=0; loop(64,
-        staging[1+i]=pf_table_read(pf_table_bank(bank,slider9),i/64,slider1*0.01); i+=1;
+        staging[1+i]=pf_table_read(pf_table_bank(base,k),i/64,ui_dial_value(pos_id)*0.01); i+=1;
       );
       cinnamon_publish();
     );
-    cinnamon_edit(floor(slider1*0.01*(wave[0]-1)+0.5));
+    cinnamon_edit(floor(ui_dial_value(pos_id)*0.01*(wave[0]-1)+0.5));
   );
   wave_error ? (
     ui_warning();
@@ -92,4 +96,25 @@ function ui_cinnamon() local(flag,on,pick,i) (
       strcpy(#wave_info,"Choose cycle length before dropping a file");
   );
   ui_text(180,300,#wave_info,3,0);
+);
+function ui_wave_view(base,k,pos,x,y,w,h) (
+  k==pf_table_count() ? (
+    published ? ui_table_slices(user_bank,0,pos,x,y,w,h,published-1) :
+      (ui_dim(); ui_text(x+w/2,y+h/2,"Empty User table",3,1););
+  ) : ui_table_view(base,k,pos,x,y,w,h);
+);
+function ui_wave_select(slot,position,x,y,w) (
+  ui_table_select(-slot,x,y,w-60);
+  ui_button(x+w-56,y,56,26,"Edit",0) ? (
+    wave_dialog=slot; wave_pos=-position; editing=paint=wave_error=0;
+    ui_click=0;
+  );
+);
+function ui_wave_dialog() (
+  ui_panel(14,50,632,270);
+  ui_caption(25,77,"CINNAMON");
+  ui_dim(); ui_text(25,183,"User edits affect",3,0);
+  ui_text(25,201,"all User oscillators",3,0);
+  ui_text(25,219,"in this synth.",3,0);
+  ui_cinnamon(wave_dialog,wave_pos,table_base,ui_dial_value(wave_pos)*0.01);
 );
