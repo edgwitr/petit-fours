@@ -67,6 +67,22 @@ PCM を変更しないパンでも独立した履歴 1 件あたり約 41 MB 増
 
 ファイルの収集と、保存先を変えた後の参照更新は別の仕事になる。通常アイテムを追加するだけでは後者が残る。実測した製品は Slice のみ。ほかの音源に同じ結果を仮定して検査を省略しない。
 
+### Project Bay のコピーと移動後の再解決
+
+2026-12-19、macOS arm64、REAPER 7.86。通常アイテムなしの曲で、外部の Test.wav（48 kHz、モノ、1 秒、96,044 バイト）を Linked の Slice に設定した RPP を開く。Source Media は空。Project Bay の Options で取り込み時コピーを有効にし、別トラックの RS5k の Browse から同じファイルを指定。RS5k の行だけが現れ、参照先はまだ原本だった。
+
+その行の Move/copy file → Copy file to project media directory を実行して保存。Media のコピーは原本と全バイト一致した。RPP と Media/Test.wav だけを別フォルダに複製し、原本と移動前のコピーを両方退避。移動した RPP を開き、再保存した。各段階の JS_SER と RS5k の VST 状態を復号して、ファイル名を照合した。表中のパスは共通の親を省略した絶対パス。
+
+| 保存時点 | Slice | RS5k |
+| --- | --- | --- |
+| コピー前 | Source/Test.wav | Source/Test.wav |
+| Project Bay でコピー後 | Source/Test.wav | Song/Media/Test.wav |
+| 移動先で再保存 | Source/Test.wav | Moved/Media/Test.wav |
+
+移動先の Source Media にも新しいパスが表示された。FX 画面では RS5k に 1.00 秒の波形が戻り、Slice は Missing file、0.00 秒。Project Bay の Status は移動前後とも offline と表示されたため、判定にはパスと実際の波形を使った。発音・レンダーは未測定。RS5k の保存値が絶対パスでも移動に追従したことから、パスの表記だけで可搬性を判定しない。
+
+この検査は登録済み素材の明示コピー。Finder からの貼り付けは Insert media items になったので取り消した。Source Media への直接ドロップ時の自動コピー、Slice 自体への直接ドロップは別に検査する。
+
 ## 曲への取り込みとライブラリへの追加
 
 2026-12-18 の設計案。以下は公開仕様の調査と試作計画。上記の実測以外は未検証で、現行の保存形式は変更していない。
