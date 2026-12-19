@@ -478,3 +478,10 @@ REAPER 7.86、macOS arm64。Glasshouse の 3 トラック目の Biscuit を原�
 ### Clip Lab の反復とシーク
 
 - [x] macOS REAPER 7.86、48 kHz、512 samples。専用曲で Clip Lab PASS、12 bars / 3 items、Seek OK を確認。ClipManual も起動して 4・T を入力、Space で試験曲へ復帰。
+
+### Clip Lab の先読みと受信 MIDI
+
+- [x] macOS REAPER 7.86、48 kHz、512 samples。先読みありでは 219 ms 前の入力時点で次の小節が処理済み。演奏トラックの先読みを切り、101 ms 前の予約が次の小節に反映された。タブ切替後の再実行でも 101 ms 前で成功。
+- [x] 3 パートに長音を送り、音源直前の Clip Monitor で各 1 音を確認。休符へのシーク後、長音中の停止後ともに各 0 音。試験中の音声も一部を録音して試聴。
+- [x] ClipManual から空タブを開くと手動ウィンドウが閉じた。元の試験曲で ClipLab を再実行して合格。FX パラメーターを復元しても変更済み表示が残る。
+- [x] clip_repeat.lua で別々に生成した同名曲を 2 タブに開き、片方だけに一時番号が入った。60 小節 × 3 パート、アイテム 3 個、境界 91 ms 前の予約、シークと停止で PASS。別タブ側は停止状態。

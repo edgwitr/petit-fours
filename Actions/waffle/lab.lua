@@ -21,15 +21,24 @@ local function events(notes)
   assert(#out<=998)
   return out
 end
-r.gmem_attach('PetitFoursClipLab')
+r.gmem_attach('PetitFoursClipLab2')
 local read,write=r.gmem_read,r.gmem_write
 assert(read(0)==0,'Clip Lab already running')
-local expected={}
+local session=math.random(1,16777215)
+local players,expected,flags={},{},{}
 for i,row in ipairs(rows) do
   local t=r.GetTrack(0,i-1)
   local _,name=r.TrackFX_GetFXName(t,0,'')
   assert(name:find('Clip Lab') and r.TrackFX_GetParam(t,0,0)==i,'Check player on track '..i..' '..name)
+  local _,param=r.TrackFX_GetParamName(t,0,1,'')
+  assert(param=='Session','Reload the updated Clip Lab player')
+  local _,probe=r.TrackFX_GetFXName(t,1,'')
+  flags[t]=r.GetMediaTrackInfo_Value(t,'I_PERFFLAGS')
+  for fx=0,probe:find('Clip Monitor') and 1 or 0 do
+    players[#players+1]={t,fx,r.TrackFX_GetParam(t,fx,1)}
+  end
   local base=i*16384
+  for k=8,13 do write(base+k,0) end
   expected[i]={[0]={0,0}}
   write(base+2,0)
   for col=1,4 do
@@ -52,11 +61,21 @@ local restore
 local function stop()
   if stopped then return end
   stopped=true
-  if r.EnumProjects(-1,'')==project then
-    if r.GetPlayState()==1 then r.OnStopButton() end
-    r.SetEditCurPos(old,false,false)
+  if read(0)==session then write(0,0) end
+  if not r.ValidatePtr(project,'ReaProject*') then return end
+  if r.GetPlayStateEx(project)==1 then r.OnStopButtonEx(project) end
+  r.SetEditCurPos2(project,old,false,false)
+  for _,v in ipairs(players) do
+    if r.ValidatePtr2(project,v[1],'MediaTrack*') and r.TrackFX_GetParam(v[1],v[2],1)==session then
+      r.TrackFX_SetParam(v[1],v[2],1,v[3])
+    end
   end
-  write(0,0)
+  for t,oldFlags in pairs(flags) do
+    if r.ValidatePtr2(project,t,'MediaTrack*') and oldFlags&2==0 then
+      local now=r.GetMediaTrackInfo_Value(t,'I_PERFFLAGS')
+      if now&2~=0 then r.SetMediaTrackInfo_Value(t,'I_PERFFLAGS',now&~2) end
+    end
+  end
   if restore then restore() end
 end
 r.atexit(stop)
@@ -79,7 +98,13 @@ local function start(loop)
     r.GetSetRepeatEx(project,1)
   end
   r.SetEditCurPos(0,false,false)
-  write(0,123456)
+  for _,v in ipairs(players) do
+    assert(r.TrackFX_SetParam(v[1],v[2],1,session))
+  end
+  for t,bits in pairs(flags) do
+    if bits&2==0 then assert(r.SetMediaTrackInfo_Value(t,'I_PERFFLAGS',bits|2)) end
+  end
+  write(0,session)
   r.OnPlayButton()
 end
 return {start=start,stop=stop,project=project,expected=expected}

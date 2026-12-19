@@ -1,0 +1,41 @@
+desc:Petit Fours - Clip Monitor (MIDI test)
+options:gmem=PetitFoursClipLab2
+slider1:1<1,3,1>Lane
+slider2:0<0,16777215,1>-Session
+in_pin:none
+out_pin:none
+
+@init
+ext_noinit=1;
+
+@block
+base=slider1*16384;
+watch=slider2>0 && slider2==gmem[0];
+watch && session!=slider2 ? (
+  session=slider2;
+  memset(0,0,2048);
+  held=0;
+);
+while(midirecv(o,m,a,b)) (
+  watch ? (
+    type=m&240;
+    key=(m&15)*128+a;
+    type==144 || type==128 ? (
+      on=type==144 && b>0;
+      held+=on-notes[key];
+      notes[key]=on;
+      on ? gmem[base+8]+=1;
+    );
+    type==176 && (a==120 || a==123) ? (
+      i=(m&15)*128;
+      loop(128,held-=notes[i]; notes[i]=0; i+=1;);
+    );
+  );
+  midisend(o,m,a,b);
+);
+watch ? (
+  gmem[base+9]=held;
+  gmem[base+10]=beat_position;
+  gmem[base+11]=play_state;
+  gmem[base+12]+=1;
+);

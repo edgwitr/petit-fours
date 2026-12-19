@@ -12,4 +12,9 @@ with Path(sys.argv[1]).open('x') as out:
         {i}
       >
       WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/waffle/clip_monitor" ""
+        {i}
+      >
+      WAK 0 0
       BYPASS''',1))
