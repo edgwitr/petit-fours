@@ -56,6 +56,35 @@ local function midi(s)
   return notes,math.max(1,math.ceil(t/(4*ppq)))
 end
 
+local function delta(t)
+  local s=string.char(t&127)
+  while t>=128 do
+    t=t>>7
+    s=string.char(128|(t&127))..s
+  end
+  return s
+end
+function B.encode(self)
+  assert(#self>0,'Add a note or use Clear cell in the launcher')
+  local events={}
+  local function event(q,status,n,v)
+    events[#events+1]={math.floor(q*self.ppq+.5),string.char(status+n[3],n[4],v)}
+  end
+  for _,n in ipairs(self) do
+    event(n[1],144,n,n[5])
+    event(n[2],128,n,0)
+  end
+  -- At a retrigger release the previous note first.
+  table.sort(events,function(a,b) return a[1]<b[1] or a[1]==b[1] and a[2]<b[2] end)
+  local parts,last={},0
+  for i,e in ipairs(events) do
+    parts[i]=delta(e[1]-last)..e[2]
+    last=e[1]
+  end
+  local body=table.concat(parts)..delta(math.max(0,4*self.bars*self.ppq-last))..'\xff\x2f\0'
+  return string.pack('>c4I4I2I2I2c4I4','MThd',6,0,1,self.ppq,'MTrk',#body)..body
+end
+
 local function read(path)
   local f=assert(io.open(path,'rb'))
   local s=f:read(8388609) or ''

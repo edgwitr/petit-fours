@@ -17,19 +17,37 @@ function N:close()
   self.item=nil
 end
 
-function N.open(project,track,draft)
-  local self=setmetatable({project=project,track=track,id=r.genGuid(),draft=draft},N)
+function N:show()
+  assert(self:valid() and r.GetActiveTake(self.item)==self.take,'Draft replaced or removed')
+  local project=self.project
   local selected={}
   for i=0,r.CountSelectedMediaItems(project)-1 do selected[i+1]=r.GetSelectedMediaItem(project,i) end
   local ok,err=pcall(function()
     r.SelectAllMediaItems(project,false)
+    r.SetMediaItemSelected(self.item,true)
+    r.UpdateArrange()
+    r.Main_OnCommand(40153,0)
+    local window=r.MIDIEditor_GetActive()
+    assert(window and r.MIDIEditor_GetTake(window)==self.take,'Could not open the MIDI editor for this cell')
+    self.window=window
+    self.failed=false
+  end)
+  for _,it in ipairs(selected) do
+    if r.ValidatePtr2(project,it,'MediaItem*') then r.SetMediaItemSelected(it,true) end
+  end
+  if not ok then error(err) end
+end
+
+function N.open(project,track,draft,title)
+  local self=setmetatable({project=project,track=track,id=r.genGuid(),title=title,bars=draft.bars or 1},N)
+  local ok,err=pcall(function()
     -- Never overlap an existing arrangement, even on tracks with later items.
     local origin=0
     if r.CountTrackMediaItems(track)>0 then
       origin=4*math.ceil(r.TimeMap2_timeToQN(project,r.GetProjectLength(project))/4)
     end
     self.origin=origin
-    local item=assert(r.CreateNewMIDIItemInProj(track,origin,origin+draft.bars*4,true))
+    local item=assert(r.CreateNewMIDIItemInProj(track,origin,origin+self.bars*4,true))
     self.item=item
     if not r.GetSetMediaItemInfo_String(item,'P_EXT:PetitFoursDraft',self.id,true) then
       r.DeleteTrackMediaItem(track,item)
@@ -37,21 +55,17 @@ function N.open(project,track,draft)
     end
     local take=assert(r.GetActiveTake(item))
     self.take=take
-    r.GetSetMediaItemTakeInfo_String(take,'P_NAME','Clips · '..draft.title,true)
+    r.GetSetMediaItemTakeInfo_String(take,'P_NAME','Clips · '..title,true)
     local function tick(q) return r.MIDI_GetPPQPosFromProjQN(take,origin+q) end
     for _,n in ipairs(draft) do
       assert(r.MIDI_InsertNote(take,false,false,tick(n[1]),tick(n[2]),n[3],n[4],n[5],true))
     end
     r.MIDI_Sort(take)
-    r.SetMediaItemSelected(item,true)
-    r.UpdateArrange()
-    r.Main_OnCommand(40153,0)
-    local window=r.MIDIEditor_GetActive()
-    assert(window and r.MIDIEditor_GetTake(window)==take,'Could not open the MIDI editor for this cell')
+    local hashed,hash=r.MIDI_GetHash(take,false)
+    assert(hashed,'Could not check MIDI contents')
+    self.initial=hash
+    self:show()
   end)
-  for _,it in ipairs(selected) do
-    if r.ValidatePtr2(project,it,'MediaItem*') then r.SetMediaItemSelected(it,true) end
-  end
   if not ok then self:close() error(err) end
   return self
 end
@@ -59,12 +73,14 @@ end
 function N:read()
   assert(self:valid() and r.GetActiveTake(self.item)==self.take,'Draft replaced or removed')
   local take=self.take
+  local hashed,hash=r.MIDI_GetHash(take,false)
+  if hashed and hash==self.initial then return nil end
   local ok,count,cc,text=r.MIDI_CountEvts(take)
   assert(cc==0 and text==0,'Only notes can be saved. Remove controllers and text or cancel.')
   assert(ok and count<=499,'Use at most 499 notes')
   local function q(tick) return r.MIDI_GetProjQNFromPPQPos(take,tick)-self.origin end
-  local draft=setmetatable({bars=self.draft.bars,ppq=math.floor(r.MIDI_GetPPQPosFromProjQN(take,self.origin+1)-
-    r.MIDI_GetPPQPosFromProjQN(take,self.origin)+.5)},getmetatable(self.draft))
+  local draft={bars=self.bars,ppq=math.floor(r.MIDI_GetPPQPosFromProjQN(take,self.origin+1)-
+    r.MIDI_GetPPQPosFromProjQN(take,self.origin)+.5)}
   for i=0,count-1 do
     local found,_,muted,a,b,ch,p,v=r.MIDI_GetNote(take,i)
     assert(found and not muted and q(a)>=-1e-7 and q(b)<=256+1e-7,'Use unmuted notes within 64 bars')
@@ -75,14 +91,21 @@ end
 
 function N:frame(ui,k,enabled)
   if not self:valid() or k==27 then return 'cancel' end
-  local result
-  ui.text(6,4,gfx.w-12,self.draft.title,4,16,true)
+  -- Focus can move to another editor or the dock without closing our window.
+  local closed=r.MIDIEditor_GetMode(self.window)==-1
+  if closed and enabled and not self.failed then return 'apply' end
+  local hint=self.failed and 'Fix notes and close again' or closed and 'Stop playback to save' or 'Close MIDI editor to save'
+  ui.text(6,4,gfx.w-12,self.title,4,16,true)
   ui.text(6,38,gfx.w-12,'REAPER MIDI · Notes only',5,13,true)
-  ui.text(6,66,gfx.w-12,'Finish here before saving',8,13,true)
-  local w=(gfx.w-20)//2
+  ui.text(6,66,gfx.w-12,hint,8,13,true)
+  local result
+  local w=self.failed and (gfx.w-20)//2 or gfx.w-16
   ui.button(8,104,w,'Cancel',function() result='cancel' end)
-  ui.button(12+w,104,w,enabled and 'Apply' or 'Stop first',enabled and function() result='apply' end,enabled and 6)
+  if self.failed then
+    ui.button(12+w,104,w,'Reopen',function() result='reopen' end,6)
+    if k==109 then result='reopen' end
+  end
   if ui.pending then ui.pending() ui.pending=nil end
-  return enabled and k==13 and 'apply' or result
+  return result
 end
 return N

@@ -9,7 +9,6 @@ local cells=dofile(dir..'cells.lua')
 local content,bank=lab.rows,lab.bank
 local editor
 local native=dofile(dir..'native.lua')
-local roll=dofile(dir..'roll.lua')
 local focusI,focusJ=1,1
 local project=lab.project
 local spans=lab.lengths
@@ -52,28 +51,32 @@ local function selectCell(i,col)
   elseif col~=0 then start() end
 end
 local function dismiss()
-  if editor and editor.close then editor:close() end
+  if editor then editor:close() end
   editor=nil
 end
 r.atexit(function() dismiss() stop() end)
 local function editCell(action)
   local i,j=focusI,focusJ
   local ok,err=pcall(function()
+    if action=='reopen' then return editor:show() end
     local applying=action=='apply'
     if applying then
       assert(r.ValidatePtr2(project,tracks[i],'MediaTrack*'),'Track removed')
-      action=editor.read and editor:read() or editor
+      action=editor:read()
+      if not action then return dismiss() end
     end
     local result=cells.edit(ui,bank,content,i,j,action,applying and editor)
-    if result=='midi' or result=='grid' then
-      local draft=roll.new(content[i][j],names[i]..'  /  S'..j)
-      editor=result=='grid' and draft or native.open(project,tracks[i],draft)
+    if result=='midi' then
+      editor=native.open(project,tracks[i],content[i][j],names[i]..'  /  S'..j)
     else
       spans[i][j]=content[i][j].bars or 1
       if editor then choices[i],editor=j,nil end
     end
   end)
-  if not ok then r.ShowMessageBox(tostring(err),'Clips',0) end
+  if not ok then
+    if editor then editor.failed=true end
+    r.ShowMessageBox(tostring(err),'Clips',0)
+  end
 end
 
 local scroll=0
@@ -117,10 +120,10 @@ local function frame()
       focusJ=focusJ%4+1
       if focusJ==1 then focusI=focusI%#tracks+1 end
     end
-    if k==112 then action='grid' elseif k==109 then action='midi' elseif k==111 then action='open' elseif k==108 then action='length' end
+    if k==109 then action='midi' elseif k==111 then action='open' elseif k==108 then action='length' end
   end
   local editI,editJ
-  if action=='grid' or action=='midi' or action=='open' or action=='length' then editI,editJ=focusI,focusJ end
+  if action=='midi' or action=='open' or action=='length' then editI,editJ=focusI,focusJ end
   local q=lab and r.TimeMap2_timeToQN(0,r.GetPlayPosition()) or 0
   local bar=math.floor(q/4)
   ui.theme()
@@ -129,9 +132,9 @@ local function frame()
   ui.clicked,ui.down,ui.pending=down and not ui.down,down,nil
   ui.focusCount=0
   if editor then
-    local result=editor:frame(ui,k,editing,action=='menu')
+    local result=editor:frame(ui,k,editing)
     if result=='cancel' then dismiss()
-    elseif result=='apply' and editing then editCell('apply') end
+    elseif result then editCell(result) end
     g.update()
     r.defer(frame)
     return

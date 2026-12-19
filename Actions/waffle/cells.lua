@@ -49,16 +49,16 @@ function C.edit(ui,bank,rows,i,j,action,editor)
   if action=='menu' then
     g.x,g.y=g.mouse_x,g.mouse_y
     local selected=g.showmenu('Load MIDI or WAV…|'..(clip.kind and clip.file and '' or '#')..'Loop length…|'..
-      (clip.file and '' or '#')..'Clear cell|'..(canEdit and '' or '#')..'REAPER MIDI (M)|'..(canEdit and '' or '#')..'Step grid (P)')
-    action=({'open','length','clear','midi','grid'})[selected]
+      (clip.file and '' or '#')..'Clear cell|'..(canEdit and '' or '#')..'REAPER MIDI (M)')
+    action=({'open','length','clear','midi'})[selected]
     if not action then return end
   end
   local path,bars,body
-  if action=='midi' or action=='grid' then
+  if action=='midi' then
     assert(canEdit,'Choose an empty or MIDI cell on a non-audio track')
     return action
   elseif type(action)=='table' then
-    path,bars,body='notes.mid',action.bars,action:encode()
+    path,bars,body='notes.mid',action.bars,bank.encode(action)
   elseif action=='open' then
     local ok,file=r.GetUserFileNameForRead('','Choose a MIDI or WAV clip','')
     if not ok then return end
@@ -77,7 +77,7 @@ function C.edit(ui,bank,rows,i,j,action,editor)
       if k==i then bank.save(changed)
       elseif v.folder and not v.saved and not v.source then bank.save(v) end
     end
-    if editor and editor.close then editor:close() end
+    if editor then editor:close() end
   end)
   rows[i]=changed
 end

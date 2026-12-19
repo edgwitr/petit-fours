@@ -111,40 +111,14 @@ local function press(key)
   gfx.getchar=function() return key end
   frame()
 end
-local function click(x,y,cap)
-  gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=x,y,cap or 1
-  press(0)
-  gfx.mouse_cap=0
-  press(0)
-end
 press(112)
-press(32)
-press(27)
 assert(state[4]==before)
-press(112)
-press(32)
-press(13)
-local changed=bank.row(dir,4,4)[2]
-assert(errors==2 and changed.bars==2 and #changed==#edited[2]-1)
-assert(changed.file~=edited[2].file and changed[#changed][2]==8)
-press(9)
-press(112)
-click(48,310)
-click(48,310,2)
-click(312,540)
-click(152,570)
-press(13)
-local added=bank.row(dir,4,4)[3]
-assert(errors==2 and #added==1 and added[1][2]==.5 and added[1][5]==105)
-local roll=dofile('Actions/waffle/roll.lua')
-local draft=roll.new({ppq=99,bars=2,{1/99,2/99,9,36,96},{4,4.25,0,60,90}})
-draft.bar,draft.ch,draft.pitch,draft.step=2,0,60,1
-draft:toggle()
-local saved=bank.edit(rows[3],1,'draft.mid',2,draft:encode())[1]
+local draft={ppq=396,bars=2,{1/99,2/99,9,36,96},{4,4.25,0,60,90},{4.25,4.5,0,60,90}}
+local saved=bank.edit(rows[3],1,'draft.mid',2,bank.encode(draft))[1]
 assert(#saved==3 and saved[1][1]==1/99 and saved[1][2]==2/99 and saved[3][1]==4.25)
 assert(not pcall(cells.edit,ui,bank,rows,2,1,'midi'))
-for _,v in ipairs({changed,added,saved,edited[2]}) do os.remove(dir..'/'..v.file) end
-print('Roll: cancel, apply, insert, select, velocity, length, timing and retrigger OK')
+for _,v in ipairs({saved,edited[2]}) do os.remove(dir..'/'..v.file) end
+print('MIDI: timing and retrigger OK')
 
 -- Arrangement-backed slots fall through to the untouched notes after Clear.
 local source={{{0,.25,0,61,100}},{{0,1,0,67,88}},{},{}}
@@ -183,9 +157,24 @@ r.GetMediaItemTrack=function() return 8 end
 r.MIDI_CountEvts=function() return true,1,0,0 end
 r.MIDI_GetNote=function() return true,false,false,60,300,0,64,91 end
 r.DeleteTrackMediaItem=function(t,it) assert(t==8 and it==item) removed=removed+1 end
-local function open() return native.open(project,8,roll.new(overlay[1],'Test')) end
+local hash,mode='initial',0
+r.MIDI_GetHash=function(t) assert(t==take) return true,hash end
+r.MIDIEditor_GetMode=function(window) assert(window==true) return mode end
+local function open() return native.open(project,8,overlay[1],'Test') end
 local e=open()
-assert(selected and e:valid())
+assert(selected and e:valid() and not e:read())
+ui.text,ui.button=noop,noop
+r.MIDIEditor_GetTake=function() return original end
+assert(not e:frame(ui,13,true))
+mode=-1
+assert(not e:frame(ui,0,false))
+assert(e:frame(ui,0,true)=='apply')
+hash='changed'
+e.failed=true
+assert(not e:frame(ui,0,true) and e:frame(ui,109,true)=='reopen')
+r.MIDIEditor_GetTake=function() return take end
+e:show()
+assert(not e.failed and e:frame(ui,27,true)=='cancel')
 cells.edit(ui,bank,{overlay},1,1,e:read(),e)
 local loaded=bank.row(dir,8,8,source)
 assert(removed==1 and loaded[1][1][1]==1/16 and loaded[1][1][4]==64 and loaded[2]==source[2])
@@ -200,4 +189,4 @@ e:close()
 assert(removed==2)
 r.MIDIEditor_GetTake=function() return original end
 assert(not pcall(open) and removed==3 and selected)
-print('Native: isolated take, selection, timing, Apply, Clear, Cancel and editor mismatch OK')
+print('Native: isolated take, selection, timing, auto-save, Clear, Cancel and editor mismatch OK')
