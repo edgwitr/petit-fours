@@ -230,8 +230,34 @@ end
 r.TrackFX_AddByName=insert
 r.TrackFX_Delete=function(t,i) table.remove(fx[t],i+1) end
 r.TrackFX_SetParam=function() return true end
+local now=0
+r.time_precise=function() return now end
 manual()
 key=110 frame()
+click(30,132)
+assert(not playing)
+now=.31
+frame()
+assert(playing and choice(1)==5,'WAV click should start after the double-click interval')
+key=112 frame()
+click(30,132)
+assert(choice(1)==1)
+key=110 frame()
+click(30,132)
+assert(choice(1)==1)
+now=.62
+frame()
+assert(choice(1)==5,'WAV click should queue while MIDI is playing')
+local request=mem[1]
+frame()
+assert(mem[1]==request,'WAV click published twice')
+local trims=0
+r.GetUserInputs=function() trims=trims+1 return false end
+click(30,132)
+click(30,132)
+now=1
+frame()
+assert(trims==1 and mem[1]==request,'Double click should only open the WAV editor')
 press('z',5,5,5)
 assert(playing and table.concat(fx[1],',')=='midi,synth,audio')
 assert(mem[80+13]==1 and mem[mem[80+15]+14]==-1)

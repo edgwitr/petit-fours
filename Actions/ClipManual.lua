@@ -163,6 +163,7 @@ local function frame()
   local action=cells.input()
   local editing=ordinary and not locked
   local paging=not printing and ordinary and content[1] and content[1].folder and not editor
+  ui.pending=nil
   if click then
     if action or k~=0 or not editing or not content[click.i] or content[click.i][click.col]~=click.clip then
       click=nil
@@ -189,7 +190,7 @@ local function frame()
   ui.theme()
   ui.box(0,0,g.w,g.h,1)
   local down=g.mouse_cap&1~=0
-  ui.clicked,ui.down,ui.pending=down and not ui.down,down,nil
+  ui.clicked,ui.down=down and not ui.down,down
   local previous=ui.clicked and click
   if ui.clicked then click=nil end
   ui.focusCount=0
