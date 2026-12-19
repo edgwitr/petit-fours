@@ -4,25 +4,30 @@ local dir=debug.getinfo(1,'S').source:match('^@(.+[/\\])')..'waffle/'
 local ui=dofile(dir..'init.lua')
 local loadLab=assert(loadfile(dir..'lab.lua'))
 local lengths=...
-local lab=loadLab(lengths)
+local lab=loadLab(lengths,true)
 local project=lab.project
 local spans=lab.lengths
 local keys={'12340','qwert','asdfg'}
 local names={lab.audio and 'Bells' or 'Lead','Bass','Drums'}
 local bells={'Up','Down','Pair','Run'}
 local choices={1,2,3}
-local tracks={}
-for i=1,3 do tracks[i]=r.GetTrack(project,i-1) end
+local tracks=lab.tracks
+local ordinary=lab.ordinary
+if ordinary then
+  choices={1,1,1}
+  for i,t in ipairs(tracks) do names[i]=ui.name(t) end
+end
 local scene=0
 local function publish()
   -- One write publishes all three choices and a scene restart counter.
   r.gmem_write(1,512*scene+choices[1]+8*choices[2]+64*choices[3])
 end
 local function start()
-  if not lab then lab=loadLab(lengths) end
+  if not lab then lab=loadLab(lengths,true,tracks) end
   scene=1
   publish()
-  lab.start(true)
+  local ok,err=pcall(lab.start,true)
+  if not ok then lab.stop() error(err) end
 end
 local function stop()
   if lab then lab.stop() lab=nil end
@@ -94,13 +99,8 @@ local function frame()
       rows[i]={top,edge-top}
       bottom=math.max(bottom,edge)
     end
-    if w>=132 then ui.text(pad,4,w-64,locked and 'Busy' or lab and 'Bar '..(bar+1) or 'Clips',4,17) end
+    if w>=132 then ui.text(pad,4,w-64,locked and 'Busy' or 'Clips',4,17) end
     if not locked then ui.button(g.w-pad-math.min(w,64),4,math.min(w,64),lab and 'Stop' or 'Play',toggle,lab and 7 or 6,28) end
-    if header>=48 then
-      for beat=0,3 do
-        ui.box(pad+beat*(w+4)//4,39,w//4-3,4,lab and beat==math.floor(q%4) and 8 or 3)
-      end
-    end
     for j=1,5 do
       local col=j%5
       local function launch() selectCell(nil,col) end
@@ -111,7 +111,8 @@ local function frame()
         ui.button(pad+(j-1)*width,header-32,width-4,label,not locked and launch,nil,28)
       end
     end
-    for i,line in ipairs(keys) do
+    for i=1,#tracks do
+      local line=keys[i]
       local base=i*16384
       local y,rh=table.unpack(rows[i])
       local hot=k>0 and k<128 and line:find(string.char(k):lower(),1,true)
@@ -125,7 +126,7 @@ local function frame()
         local length=active and lab.lengths[i][active] or 1
         local target=choices[i]
         if inset==25 then
-          ui.text(pad,y-3,mini and w or w-48,mini and names[i]:sub(1,3) or names[i],4,15,mini)
+          ui.text(pad,y-3,mini and w or w-48,names[i],4,15,mini)
           local status=active==0 and 'Rest' or active and ('%d/%d'):format(phase+1,length) or ''
           if not mini then ui.text(g.w-pad-45,y-3,45,status,5,13,true) end
         end
@@ -140,7 +141,7 @@ local function frame()
           local detail
           if split or width>=68 then
             detail=j==5 and 'Rest' or spans[i][j]..'b'
-            if names[i]=='Bells' and j<5 then detail=bells[j] end
+            if not ordinary and names[i]=='Bells' and j<5 then detail=bells[j] end
             if not split then label=label..' '..detail end
           end
           local function play() selectCell(i,col) end
@@ -172,5 +173,5 @@ for i=0,15 do
   if r.DockGetPosition(i)==1 then dock=1|(i<<8) break end
 end
 g.init('Clips',350,490,dock)
-start()
+if ordinary then lab=nil else start() end
 r.defer(frame)

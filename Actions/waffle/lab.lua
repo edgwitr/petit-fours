@@ -1,15 +1,29 @@
--- Isolated playback test. Only for the generated PetitClipLab project.
+-- Shared transport and player setup for the dock and the automated fixtures.
 local r=reaper
 local dir=debug.getinfo(1,'S').source:match('^@(.+[/\\])')
 local project,path=r.EnumProjects(-1,'')
 local audio=path:match('PetitAudioLab%.RPP$')
-assert((audio or path:match('PetitClipLab%.RPP$')) and r.CountTracks(0)==3 and r.GetPlayState()==0,
-       'Open the stopped PetitClipLab.RPP or PetitAudioLab.RPP fixture')
--- Each cell starts on its own source bar and cycles through consecutive bars.
-local lengths=... or (audio and {{1,1,1,1},{1,2,1,1},{1,1,1,4}}) or {{3,2,1,1},{1,2,1,1},{1,1,1,4}}
-local rows=dofile(dir..'clips.lua').read()
+local lengths,manual,tracks=...
+local ordinary=not audio and not path:match('PetitClipLab%.RPP$')
+assert(r.GetPlayState()==0,'Stop transport before opening Clips')
+local preview=ordinary and not tracks
+if ordinary then
+  assert(manual,'Open PetitClipLab.RPP or PetitAudioLab.RPP for automated checks')
+  tracks=dofile(dir..'project.lua')(project,tracks)
+else
+  assert(r.CountTracks(0)==3 and r.CountMediaItems(0)==3)
+end
+local rows=dofile(dir..'clips.lua').read(tracks)
 if audio then rows={false,false,assert(rows[1])} end
-assert(#rows==3 and r.CountMediaItems(0)==3)
+if not ordinary then
+  assert(#rows==3)
+  tracks={r.GetTrack(0,0),r.GetTrack(0,1),r.GetTrack(0,2)}
+end
+lengths=lengths or (ordinary and {{1,1,1,1},{1,1,1,1},{1,1,1,1}})
+  or (audio and {{1,1,1,1},{1,2,1,1},{1,1,1,4}}) or {{3,2,1,1},{1,2,1,1},{1,1,1,4}}
+-- Opening an ordinary project must not arm FX or claim shared memory.
+local lab={tracks=tracks,ordinary=ordinary,audio=audio,lengths=lengths,project=project}
+if preview then return lab end
 local function events(notes)
   local out={}
   for _,v in ipairs(notes) do
@@ -32,16 +46,18 @@ write(1,0) -- Automated plans use the individual lane addresses.
 local session=math.random(1,16777215)
 local players,expected,flags={},{},{}
 for i,row in ipairs(rows) do
-  local t=r.GetTrack(0,i-1)
-  local _,name=r.TrackFX_GetFXName(t,0,'')
-  assert(name:find('Clip Lab') and r.TrackFX_GetParam(t,0,0)==i,'Check player on track '..i..' '..name)
-  if audio then assert((not row)==(name:find('stereo test')~=nil),'Check audio lane') end
-  local _,param=r.TrackFX_GetParamName(t,0,1,'')
-  assert(param=='Session','Reload the updated Clip Lab player')
-  local _,probe=r.TrackFX_GetFXName(t,1,'')
+  local t=tracks[i]
   flags[t]=r.GetMediaTrackInfo_Value(t,'I_PERFFLAGS')
-  for fx=0,probe:find('Clip Monitor') and 1 or 0 do
-    players[#players+1]={t,fx,r.TrackFX_GetParam(t,fx,1)}
+  if not ordinary then
+    local _,name=r.TrackFX_GetFXName(t,0,'')
+    assert(name:find('Clip Lab') and r.TrackFX_GetParam(t,0,0)==i,'Check player on track '..i..' '..name)
+    if audio then assert((not row)==(name:find('stereo test')~=nil),'Check audio lane') end
+    local _,param=r.TrackFX_GetParamName(t,0,1,'')
+    assert(param=='Session','Reload the updated Clip Lab player')
+    local _,probe=r.TrackFX_GetFXName(t,1,'')
+    for fx=0,probe:find('Clip Monitor') and 1 or 0 do
+      players[#players+1]={t,fx,r.TrackFX_GetParam(t,fx,1)}
+    end
   end
   local base=i*16384
   for k=8,13 do write(base+k,0) end
@@ -72,6 +88,7 @@ for i,row in ipairs(rows) do
 end
 local old=r.GetCursorPosition()
 local stopped=false
+local inserted={}
 local restore
 local function stop()
   if stopped then return end
@@ -85,6 +102,13 @@ local function stop()
       r.TrackFX_SetParam(v[1],v[2],1,v[3])
     end
   end
+  for t,guid in pairs(inserted) do
+    if r.ValidatePtr2(project,t,'MediaTrack*') then
+      for fx=0,r.TrackFX_GetCount(t)-1 do
+        if r.TrackFX_GetFXGUID(t,fx)==guid then r.TrackFX_Delete(t,fx) break end
+      end
+    end
+  end
   for t,oldFlags in pairs(flags) do
     if r.ValidatePtr2(project,t,'MediaTrack*') and oldFlags&2==0 then
       local now=r.GetMediaTrackInfo_Value(t,'I_PERFFLAGS')
@@ -96,6 +120,15 @@ end
 r.atexit(stop)
 
 local function start(loop)
+  assert(read(0)==0,'Clip Lab already running')
+  if ordinary then
+    for i,t in ipairs(tracks) do
+      local fx=r.TrackFX_AddByName(t,'JS: Petit Fours - Clip Lab (MIDI test)',false,-1000)
+      assert(fx>=0,'Install Effects/petit-fours/waffle/clip_player')
+      inserted[t]=r.TrackFX_GetFXGUID(t,fx)
+      assert(r.TrackFX_SetParam(t,fx,0,i) and r.TrackFX_SetParam(t,fx,1,session))
+    end
+  end
   if loop then
     local function range(set,a,b)
       return r.GetSet_LoopTimeRange2(project,set,true,a or 0,b or 0,false)
@@ -122,4 +155,5 @@ local function start(loop)
   write(0,session)
   r.OnPlayButton()
 end
-return {audio=audio,lengths=lengths,start=start,stop=stop,project=project,expected=expected}
+lab.start,lab.stop,lab.expected=start,stop,expected
+return lab

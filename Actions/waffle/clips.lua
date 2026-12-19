@@ -1,9 +1,9 @@
 -- Note snapshots in project quarter notes. No source items are edited.
 local r,C=reaper,{}
-function C.read()
+function C.read(tracks)
   local rows={}
-  for i=0,r.CountTracks(0)-1 do
-    local t=r.GetTrack(0,i)
+  for i=1,tracks and #tracks or r.CountTracks(0) do
+    local t=tracks and tracks[i] or r.GetTrack(0,i-1)
     local row={guid=r.GetTrackGUID(t),{},{},{},{}}
     local found=false
     for j=0,r.CountTrackMediaItems(t)-1 do
@@ -32,6 +32,7 @@ function C.read()
         end
       end
     end
+    if tracks then assert(found,"No MIDI notes in the first four bars of lane "..i) end
     if found then rows[#rows+1]=row end
   end
   return rows
