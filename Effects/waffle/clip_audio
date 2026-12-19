@@ -16,7 +16,6 @@ start=beat_position;
 wrapped=bar==3 && abs(last_end-16)<=step*2 && abs(start)<=step*2;
 !running || (abs(start-last_end)>step*2 && !wrapped) ? bar=-1;
 last_end=start+samplesblock*step;
-frames=gmem[base+1];
 pos=0;
 
 @sample
@@ -28,11 +27,13 @@ running ? (
     clip_enter(n);
     crossings=base+52+(bar%4);
     gmem[crossings]=previous=0;
-    data=65536+(slider1-1)*2000000+(source-1)*frames*2;
+    frames=bank ? gmem[base+64+source] : gmem[base+1];
+    data=bank ? gmem[base+60+source] : 65536+(slider1-1)*2000000+(source-1)*frames*2;
   );
   spl0=spl1=0;
   active && frames>0 ? (
-    idx=min(frames-1,max(0,(q-4*n)*frames/4));
+    fraction=(q-4*n)/4;
+    idx=min(frames-1,max(0,(bank ? (phase+fraction)/span : fraction)*frames));
     i=floor(idx);
     f=idx-i;
     p=data+2*i;

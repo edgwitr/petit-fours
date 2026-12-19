@@ -7,6 +7,7 @@ import wave
 
 out=Path(sys.argv[1])
 subprocess.run([sys.executable,str(Path(__file__).with_name('audio_lab.py')),str(out)],check=True)
+(out/'Clips'/'Media').mkdir(parents=True)
 project=(out/'PetitAudioLab.RPP').read_text().split('  <TRACK\n')
 rpp=project[0]
 for i,name in enumerate(['Bells','Bass','Biscuit'],1):
@@ -23,7 +24,7 @@ for i,name in enumerate(['Bells','Bass','Biscuit'],1):
         rpp+='    <FXCHAIN\n      BYPASS'+project[3].split('      BYPASS',2)[2].split('    <ITEM')[0]
         for col in range(1,5):
             events=bytearray()
-            for step in range(16):
+            for step in range(32 if col==4 else 16):
                 pitches=[42] if step%2==0 else []
                 if step in (0,6,10,12+col%4): pitches.append(36)
                 if step in (4,12): pitches.append(38)

@@ -39,13 +39,16 @@ running ? (
     edge=n*4;
     edge<finish ? (
       n!=bar ? (
-        flush(max(0,floor((edge-start)/step+0.00001)));
         clip_enter(n);
-        cursor=0;
+        !bank || !phase ? (
+          flush(max(0,floor((edge-start)/step+0.00001)));
+          cursor=0;
+        );
       );
       ptr=base+16+source*3000;
       count=active ? min(999,gmem[ptr]) : 0;
-      while(cursor<count && (at=edge+gmem[ptr+1+cursor*3])<finish) (
+      origin=bank ? edge-4*phase : edge;
+      while(cursor<count && (at=origin+gmem[ptr+1+cursor*3])<min(finish,edge+4)) (
         key=gmem[ptr+2+cursor*3];
         vel=gmem[ptr+3+cursor*3];
         off=max(0,min(samplesblock-1,floor((at-start)/step+0.00001)));

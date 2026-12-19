@@ -1,4 +1,4 @@
--- One bar per file, four slots per track. No temporary REAPER items.
+-- Files stay relative to the project. Each track stores its own four slots.
 local B={}
 local function midi(s)
   local id,size,fmt,n,ppq=string.unpack('>c4I4I2I2I2',s)
@@ -41,19 +41,19 @@ local function midi(s)
       assert(a<128 and v<128,'Invalid MIDI data')
       local key=128*ch+a
       if kind==9 and v>0 then
-        assert(t<4*ppq and not held[key] and #notes<499,'Use one bar without overlapping equal pitches')
-        local note={t/ppq,4,ch,a,v}
+        assert(t<256*ppq and not held[key] and #notes<499,'Limit: 64 bars, 499 notes, no overlapping equal pitches')
+        local note={t/ppq,256,ch,a,v}
         notes[#notes+1]=note
         held[key]=note
       elseif (kind==8 or kind==9) and held[key] then
         assert(t/ppq>held[key][1],'Zero length MIDI note')
-        held[key][2]=math.min(4,t/ppq)
+        held[key][2]=math.min(256,t/ppq)
         held[key]=nil
       end
     end
   end
   assert(#notes>0,'No MIDI notes')
-  return notes
+  return notes,math.max(1,math.ceil(t/(4*ppq)))
 end
 
 local function read(path)
@@ -64,23 +64,7 @@ local function read(path)
   return s
 end
 
-function B.row(folder,track)
-  local prefix=folder..('/Clips/%02d/'):format(track)
-  local row={{},{},{},{}}
-  for col=1,4 do
-    for _,kind in ipairs({'mid','wav'}) do
-      local file=prefix..col..'.'..kind
-      if reaper.file_exists(file) then
-        assert(not row.kind or row.kind==kind,'Use one file type per track: '..prefix)
-        row.kind=kind
-        row[col]=file
-      end
-    end
-  end
-  return row
-end
-
-local function wav(s,frames,at)
+local function wav(s)
   assert(s:sub(1,4)=='RIFF' and s:sub(9,12)=='WAVE','Invalid WAV')
   local i,fmt,data=13
   while i+7<=#s do
@@ -97,35 +81,139 @@ local function wav(s,frames,at)
   local decode='<i'..(bits//8)
   local scale=2^(bits-1)
   local count=#data//align
+  local function sample(j)
+    local l,p=string.unpack(decode,data,1+j*align)
+    return l/scale,(ch==1 and l or string.unpack(decode,data,p))/scale
+  end
+  local peaks={}
+  for j=0,count-1,math.max(1,count//16384) do
+    local k=1+j*64//count
+    local l,r=sample(j)
+    peaks[k]=math.max(peaks[k] or 0,math.abs(l),math.abs(r))
+  end
+  return {sample=sample,count=count,peaks=peaks},math.max(1,math.floor(count/hz/reaper.TimeMap2_QNToTime(0,4)+.5))
+end
+
+local function writeAudio(clip,frames,at)
+  local count=clip.count
   for j=0,frames-1 do
     local x=j*count/frames
-    local pos=1+math.floor(x)*align
-    local l,nextPos=string.unpack(decode,data,pos)
-    local r=ch==1 and l or string.unpack(decode,data,nextPos)
-    local f=x%1
-    if f>0 and pos+align<=#data then
-      local l2,p=string.unpack(decode,data,pos+align)
-      local r2=ch==1 and l2 or string.unpack(decode,data,p)
+    local n=math.floor(x)
+    local l,r=clip.sample(n)
+    local f=x-n
+    if f>0 and n+1<count then
+      local l2,r2=clip.sample(n+1)
       l,r=l+(l2-l)*f,r+(r2-r)*f
     end
-    reaper.gmem_write(at+2*j,l/scale)
-    reaper.gmem_write(at+2*j+1,r/scale)
+    reaper.gmem_write(at+2*j,l)
+    reaper.gmem_write(at+2*j+1,r)
   end
 end
 
-function B.load(row,lane)
-  local frames=math.floor(reaper.TimeMap2_QNToTime(0,4)*48000+.5)
-  if row.kind=='wav' then
-    assert(frames>192 and frames*8<=2000000,'Clip buffer limit')
-    reaper.gmem_write(lane*16384+1,frames)
+local key='P_EXT:PetitFoursClips'
+local function parse(file,body,bars)
+  local kind=file:lower():match('%.(%w+)$')
+  if kind=='midi' then kind='mid' end
+  assert(kind=='wav' or kind=='mid','Choose a MIDI or WAV file')
+  local clip,auto=(kind=='wav' and wav or midi)(body)
+  clip.bars,clip.file,clip.kind=bars or auto,file,kind
+  assert(clip.bars>=1 and clip.bars<=64 and clip.bars%1==0,'Choose 1 to 64 bars')
+  return clip
+end
+
+local function check(row)
+  local kind
+  for _,clip in ipairs(row) do
+    if clip.kind then
+      assert(not kind or kind==clip.kind,'Keep MIDI and WAV on separate tracks')
+      kind=clip.kind
+    end
   end
-  for col=1,4 do
-    local file=row[col]
-    if row.kind=='wav' then
-      local at=65536+(lane-1)*2000000+(col-1)*frames*2
-      if type(file)=='string' then wav(read(file),frames,at)
-      else for i=at,at+frames*2-1 do reaper.gmem_write(i,0) end end
-    elseif type(file)=='string' then row[col]=midi(read(file)) end
+  row.kind=kind
+  return row
+end
+
+function B.row(folder,number,track)
+  local row={folder=folder,track=track,{},{},{},{}}
+  local ok,s=reaper.GetSetMediaTrackInfo_String(track,key,'',false)
+  if ok and s~='' then
+    row.saved=true
+    assert(s:sub(1,3)=='v1|','Unknown clip format')
+    for col,bars,file in s:gmatch('([1-4]):(%d+):([^|]+)|') do
+      assert(file:match('^Clips/') and not file:find('..',1,true),'Invalid clip path')
+      local path=folder..'/'..file
+      if reaper.file_exists(path) then
+        row[tonumber(col)]=parse(file,read(path),tonumber(bars))
+      else
+        row[tonumber(col)]={file=file,bars=tonumber(bars),missing=true}
+      end
+    end
+  else
+    for col=1,4 do
+      for _,ext in ipairs({'mid','wav'}) do
+        local file=('Clips/%02d/%d.%s'):format(number,col,ext)
+        if reaper.file_exists(folder..'/'..file) then
+          assert(not row[col].file,'Multiple files in one slot')
+          row[col]=parse(file,read(folder..'/'..file))
+        end
+      end
+    end
+  end
+  return check(row)
+end
+
+function B.save(row)
+  local fields={'v1|'}
+  for j,clip in ipairs(row) do
+    if clip.file then fields[#fields+1]=('%d:%d:%s|'):format(j,clip.bars,clip.file) end
+  end
+  assert(reaper.GetSetMediaTrackInfo_String(row.track,key,table.concat(fields),true))
+  row.saved=true
+end
+
+function B.edit(row,col,path,bars)
+  local nextRow={table.unpack(row)}
+  nextRow.folder,nextRow.track=row.folder,row.track
+  if path then
+    local body=read(path)
+    local clip=parse(path,body)
+    nextRow[col]=clip
+    check(nextRow)
+    local folder=row.folder..'/Clips/Media'
+    reaper.RecursiveCreateDirectory(folder,0)
+    clip.file='Clips/Media/'..reaper.genGuid():gsub('[{}]','')..'.'..clip.kind
+    local dest=row.folder..'/'..clip.file
+    assert(not reaper.file_exists(dest),'Duplicate clip identifier')
+    local f=assert(io.open(dest,'wb'))
+    local written,err=f:write(body)
+    local closed,msg=f:close()
+    assert(written and closed,err or msg)
+  elseif bars then
+    local old=row[col]
+    assert(old.kind and bars>=1 and bars<=64 and bars%1==0,'Choose 1 to 64 bars')
+    local copy={}
+    for k,v in pairs(old) do copy[k]=v end
+    copy.bars=bars
+    nextRow[col]=copy
+  else
+    nextRow[col]={}
+  end
+  return check(nextRow)
+end
+
+function B.load(row,lane)
+  if row.kind~='wav' then return end
+  local base=lane*16384
+  local at=65536+(lane-1)*2000000
+  local total=0
+  for _,clip in ipairs(row) do total=total+(clip.count or 0) end
+  local scale=math.min(1,1000000/math.max(1,total))
+  for col,clip in ipairs(row) do
+    local frames=math.floor((clip.count or 0)*scale)
+    reaper.gmem_write(base+60+col,at)
+    reaper.gmem_write(base+64+col,frames)
+    if frames>0 then writeAudio(clip,frames,at) end
+    at=at+frames*2
   end
 end
 return B

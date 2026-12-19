@@ -24,7 +24,12 @@ end
 lengths=lengths or (ordinary and {{1,1,1,1},{1,1,1,1},{1,1,1,1}})
   or (audio and {{1,1,1,1},{1,2,1,1},{1,1,1,4}}) or {{3,2,1,1},{1,2,1,1},{1,1,1,4}}
 -- Opening an ordinary project must not arm FX or claim shared memory.
-local lab={tracks=tracks,ordinary=ordinary,audio=audio,lengths=lengths,project=project}
+for i,row in ipairs(rows) do
+  if row and row.folder then
+    for j,clip in ipairs(row) do lengths[i][j]=clip.bars or 1 end
+  end
+end
+local lab={rows=rows,bank=bank,tracks=tracks,ordinary=ordinary,audio=audio,lengths=lengths,project=project}
 if preview then return lab end
 local function events(notes)
   local out={}
@@ -65,9 +70,10 @@ for i,row in ipairs(rows) do
   for k=8,13 do write(base+k,0) end
   expected[i]={[0]={0,0}}
   write(base+2,0)
+  write(base+14,row and row.folder and 1 or 0)
   for col=1,4 do
     local span=lengths[i][col]
-    assert(math.type(span)=='integer' and span>=1 and span<=4,'Expected 1 to 4 bars per cell')
+    assert(math.type(span)=='integer' and span>=1 and span<=(row and row.folder and 64 or 4),'Invalid clip length')
     write(base+16+col,span)
   end
   if row and row.kind then bank.load(row,i) end

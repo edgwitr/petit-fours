@@ -5,6 +5,9 @@ local ui=dofile(dir..'init.lua')
 local loadLab=assert(loadfile(dir..'lab.lua'))
 local lengths=...
 local lab=loadLab(lengths,true)
+local cells=dofile(dir..'cells.lua')
+local content,bank=lab.rows,lab.bank
+local focusI,focusJ=1,1
 local project=lab.project
 local spans=lab.lengths
 local keys={'12340','qwert','asdfg'}
@@ -24,6 +27,7 @@ local function publish()
 end
 local function start()
   if not lab then lab=loadLab(lengths,true,tracks) end
+  content,spans=lab.rows,lab.lengths
   scene=1
   publish()
   local ok,err=pcall(lab.start,true)
@@ -53,6 +57,17 @@ local function frame()
   local state=r.GetPlayState()
   if lab and state~=1 then stop() end
   local locked=not lab and state~=0
+  local action=cells.input()
+  local editing=ordinary and state==0 and not lab
+  if editing then
+    if k==9 then
+      focusJ=focusJ%4+1
+      if focusJ==1 then focusI=focusI%#tracks+1 end
+    end
+    if k==111 then action='open' elseif k==108 then action='length' end
+  end
+  local editI,editJ
+  if action=='open' or action=='length' then editI,editJ=focusI,focusJ end
   local q=lab and r.TimeMap2_timeToQN(0,r.GetPlayPosition()) or 0
   local bar=math.floor(q/4)
   ui.theme()
@@ -101,6 +116,10 @@ local function frame()
     end
     if w>=132 then ui.text(pad,4,w-64,locked and 'Busy' or 'Clips',4,17) end
     if not locked then ui.button(g.w-pad-math.min(w,64),4,math.min(w,64),lab and 'Stop' or 'Play',toggle,lab and 7 or 6,28) end
+    if ordinary and content[focusI].folder and header>=96 and not mini then
+      local hint=editing and (narrow and 'Tab · O Load · L Bars' or 'Drop · Tab select · O load · L bars') or 'Stop to edit'
+      ui.text(pad,header-67,w,hint,5,13,true)
+    end
     for j=1,5 do
       local col=j%5
       local function launch() selectCell(nil,col) end
@@ -134,6 +153,12 @@ local function frame()
           local col=j%5
           local x=pad+(j-1)%cols*width
           local top=y+inset+(j-1)//cols*height
+          local row=content[i]
+          local clip=row and row[j]
+          local fileCell=clip and row.folder
+          local empty=fileCell and not clip.kind
+          local hover=g.mouse_x>=x and g.mouse_x<x+width-4 and g.mouse_y>=top and g.mouse_y<top+height-5
+          if hover and j<5 and action and not editI then editI,editJ=i,j end
           local on=active==col
           local queued=target==col and not on
           local label=line:sub(j,j):upper()
@@ -144,15 +169,29 @@ local function frame()
             if not ordinary and names[i]=='Bells' and j<5 then detail=bells[j] end
             if not split then label=label..' '..detail end
           end
-          local function play() selectCell(i,col) end
+          local function play()
+            if empty and editing then
+              editI,editJ,action=i,j,'open'
+            else selectCell(i,col) end
+          end
           local accent=on and 6 or queued and (lab and 8 or 5)
-          ui.button(x,top,width-4,split and '' or label,not locked and play,accent,height-5)
+          if empty then accent=nil end
+          if fileCell and editing and focusI==i and focusJ==j then
+            ui.box(x-1,top-1,width-2,height-3,6)
+          end
+          ui.button(x,top,width-4,split and '' or empty and '+' or label,not locked and play,accent,height-5)
           if split then
+            local ink=(accent or (hover and not locked)) and 1
             local middle=top+(height-5)//2
-            local hover=g.mouse_x>=x and g.mouse_x<x+width-4 and g.mouse_y>=top and g.mouse_y<top+height-5
-            local ink=accent or (hover and not locked)
-            ui.text(x,middle-24,width-4,label,ink and 1 or 5,12,true)
-            ui.text(x,middle-7,width-4,detail,ink and 1 or 4,width<52 and 11 or 14,true)
+            if empty then
+              ui.text(x,middle-15,width-4,clip.missing and '?' or '+',ink or 5,17,true)
+            elseif clip and (clip.peaks or #clip>0) then
+              ui.text(x,top-4,width-4,line:sub(j,j):upper()..'  '..detail,ink or 4,11,true)
+              cells.draw(ui,clip,x+5,top+22,width-14,height-37,ink or (clip.peaks and 6 or 8),spans[i][j])
+            else
+              ui.text(x,middle-24,width-4,label,ink or 5,12,true)
+              ui.text(x,middle-7,width-4,detail,ink or 4,width<52 and 11 or 14,true)
+            end
           end
           if on and col>0 then
             ui.box(x+3,top+height-10,math.floor((width-10)*(phase+q%4/4)/length),3,1)
@@ -164,7 +203,18 @@ local function frame()
       ui.text(pad,bottom,w,narrow and 'Space   /   Esc' or 'Space  Play / Stop     Esc  Close',5,13,true)
     end
   end
-  if ui.pending then ui.pending() end
+  if ui.pending and not action then ui.pending() end
+  if action then
+    if editing and editI and content[editI].folder then
+      focusI,focusJ=editI,editJ
+      local ok,err=pcall(cells.edit,ui,bank,content,editI,editJ,action)
+      if ok then
+        spans[editI][editJ]=content[editI][editJ].bars or 1
+      else r.ShowMessageBox(tostring(err),'Clips',0) end
+    elseif action~='menu' then
+      r.ShowMessageBox('Stop playback and choose a cell on an empty track in a saved project.','Clips',0)
+    end
+  end
   g.update()
   r.defer(frame)
 end

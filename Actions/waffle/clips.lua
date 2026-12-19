@@ -34,8 +34,7 @@ function C.read(tracks,folder,bank)
     end
     if folder and r.CountTrackMediaItems(t)==0 then
       local number=r.GetMediaTrackInfo_Value(t,'IP_TRACKNUMBER')
-      row=bank.row(folder,number)
-      assert(row.kind,('No .mid or .wav clips in %s/Clips/%02d/'):format(folder,number))
+      row=bank.row(folder,number,t)
       found=true
     elseif tracks then
       assert(found,"No MIDI notes in the first four bars of lane "..i)
