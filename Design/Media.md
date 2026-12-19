@@ -4,6 +4,8 @@
 
 **取り込んだ音は曲の一部とする。** 同じ版の Petit Fours を導入した環境で、元の作業環境に依存せず、RPP と曲のメディアフォルダを一緒に移せば再生できることを目標にする。対象は Petit Fours が内部で使う素材。REAPER の通常のメディアアイテムや他社製 FX は各自の管理に従う。
 
+2026-12-19 追記。別ブランチで [7 方式の実機比較と再現手順](../tests/media_lab/README.md) を記録。C++ の登録で Project Bay と別名保存のコピーを確認した。拡張独自の素材庫は未導入環境での再保存で消失した。以下の事前案と測定結果は区別する。
+
 ## JSFX でできること
 
 - [File I/O](https://www.reaper.fm/sdk/js/file.php) の `file_open` は通常ファイルの読み取り用。絶対パスを指定できる。相対名の通常の検索先はエフェクトの場所と JS Data。ファイルスライダーも [REAPER/Data のサブディレクトリ](https://www.reaper.fm/sdk/js/js.php)を使う。現行の Relative や amp_models も別環境では元の素材が要る。
