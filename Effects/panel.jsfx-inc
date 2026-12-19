@@ -9,6 +9,40 @@ function ui_dim() (ui_pair(0.41961,0.31765,0.27843,0.82,0.74,0.71););
 function ui_color() (gfx_set(ui_r,ui_g,ui_b,1););
 function ui_box(x,y,w,h) (gfx_rect(x*ui_s,y*ui_s,w*ui_s,h*ui_s););
 function ui_line(x,y,u,v) (gfx_line(x*ui_s,y*ui_s,u*ui_s,v*ui_s,1););
+// Keep the mould inside the original hit rectangle, even on narrow rack buttons.
+function ui_disc(x,y,r) (gfx_circle(x*ui_s,y*ui_s,r*ui_s,1,1););
+function ui_round(x,y,w,h,r) local(i,d,inset) (
+  // Align opposite edges to the same physical pixel grid at fractional zoom.
+  w=floor((x+w)*ui_s)-floor(x*ui_s); h=floor((y+h)*ui_s)-floor(y*ui_s);
+  x=floor(x*ui_s); y=floor(y*ui_s);
+  r=floor(min(r*ui_s,min(w,h)*0.5));
+  gfx_rect(x,y+r,w,h-2*r);
+  i=0; loop(r,
+    d=r-i-0.5; inset=floor(r-sqrt(r*r-d*d)+0.5);
+    gfx_rect(x+inset,y+i,w-2*inset,1);
+    gfx_rect(x+inset,y+h-i-1,w-2*inset,1);
+    i+=1;
+  );
+);
+function ui_praline(x,y,w,h) local(r,red,green,blue) (
+  red=gfx_r; green=gfx_g; blue=gfx_b;
+  r=min(7,min(w,h)*0.29);
+  gfx_set(red*0.68,green*0.62,blue*0.62,1);
+  ui_round(x,y,w,h,r);
+  gfx_set(red,green,blue,1);
+  ui_round(x,y,w,h-2,r);
+  gfx_set(1,0.96,0.84,0.22);
+  ui_line(x+r,y+1,x+w-r,y+1);
+  gfx_set(red,green,blue,1);
+);
+// Three layers of a tiny macaron beside the product name.
+function ui_macaron(x,y) (
+  ui_color(); ui_round(x-9,y-7,18,12,6);
+  ui_pair(0.36,0.17,0.12,0.12,0.07,0.08); ui_box(x-10,y-1,20,5);
+  gfx_set(1,0.86,0.64,1); ui_round(x-9,y,18,3,1.5);
+  ui_color(); ui_round(x-9,y+4,18,4,2);
+  gfx_set(1,1,0.91,0.65); ui_line(x-4,y-5,x-1,y-5);
+);
 function ui_text(x,y,label,font,center) local(tw,th) (
   gfx_setfont(font);
   gfx_measurestr(label,tw,th);
@@ -35,7 +69,7 @@ function ui_popup(x,y,items) (
 function ui_button(x,y,w,h,label,on) local(hot) (
   hot=ui_hit(x,y,w,h);
   hot || on ? ui_color() : ui_pair(0.96,0.91,0.85,0.24,0.19,0.21);
-  ui_box(x,y,w,h);
+  ui_praline(x,y,w,h);
   hot || on ? ui_pair(1,1,1,0.12,0.07,0.1) : ui_ink();
   ui_text(x+w/2,y+h/2,label,3,1);
   hot && ui_click;
@@ -128,17 +162,17 @@ function ui_begin(width,height,title,subtitle,r,g,b,lr,lg,lb,theme_id) local(hot
   gfx_setfont(3,"Arial",max(8,12*ui_s),'b');
   ui_pair(1.0,0.97255,0.92157,0.108,0.083,0.094);
   gfx_rect(0,0,gfx_w,gfx_h);
-  ui_color(); ui_box(16,15,4,23);
+  ui_macaron(16,26);
   ui_ink(); ui_text(30,26,title,2,0);
   ui_dim(); ui_text(width-88,26,subtitle,3,1);
   ui_text(14,height-15,strlen(#ui_hint) ? #ui_hint : "Shift: fine    Double / right click: reset",1,0);
   hot ? ui_color() : ui_pair(0.95,0.89,0.82,0.245,0.195,0.205);
-  ui_box(width-82,height-27,72,23);
+  ui_praline(width-82,height-27,72,23);
   hot ? ui_pair(1,1,1,0.1,0.08,0.09) : ui_color();
   ui_light ? ui_text(width-46,height-15,"DARK",3,1) : ui_text(width-46,height-15,"LIGHT",3,1);
 );
 function ui_panel(x,y,w,h) (
-  ui_pair(1.0,0.99608,0.99216,0.17,0.135,0.145); ui_box(x,y,w,h);
+  ui_pair(1.0,0.99608,0.99216,0.17,0.135,0.145); ui_round(x,y,w,h,9);
 );
 function ui_caption(x,y,label) (
   ui_color(); ui_text(x,y,label,3,0);
@@ -192,7 +226,7 @@ function ui_choice(id,value,def,x,y,w,label) local(hot,selected) (
   hot && ui_reset ? ui_write(id,def,1);
   selected=slider(id)==value;
   selected ? ui_color() : hot ? ui_pair(0.91765,0.82353,0.7098,0.25,0.31,0.38) : ui_pair(0.94902,0.89412,0.81961,0.245,0.195,0.205);
-  ui_box(x,y,w-2,30);
+  ui_praline(x,y,w-2,30);
   selected ? ui_pair(1.0,0.99608,0.99216,0.035,0.055,0.08) : ui_ink();
   ui_text(x+(w-2)/2,y+15,label,3,1);
 );
@@ -265,8 +299,35 @@ function ui_dial_drag(id,hot,lo,hi,tick,def,lg,travel) local(v,delta,q) (
   );
   lg ? log(v/lo)/log(hi/lo) : (v-lo)/(hi-lo);
 );
+// Scalloped biscuit with a fruit centre. The dark notch points at the value arc.
+function ui_sable(x,y,r,angle) local(i,a,c,s,b,dx,dy) (
+  b=r-5;
+  gfx_set(0.39,0.19,0.105,1); ui_disc(x,y+1,b);
+  gfx_set(0.86,0.54,0.26,1); ui_disc(x,y,b*0.92);
+  i=0;
+  loop(12,
+    a=i*$pi/6; c=cos(a); s=sin(a);
+    gfx_set(0.91-0.06*s,0.64-0.09*s,0.34-0.07*s,1);
+    ui_disc(x+b*0.74*c,y+b*0.74*s,b*0.26);
+    i+=1;
+  );
+  gfx_set(1,0.81,0.51,1); ui_disc(x,y,b*0.81);
+  i=0; loop(12,
+    a=(i+0.5)*$pi/6;
+    gfx_set(0.66,0.36,0.18,1); ui_disc(x+b*0.67*cos(a),y+b*0.67*sin(a),b*0.046);
+    i+=1;
+  );
+  gfx_set(0.49,0.23,0.12,1); ui_disc(x,y,b*0.51);
+  ui_color(); ui_disc(x,y+0.5,b*0.44);
+  gfx_set(1,0.99,0.93,0.85); ui_disc(x-b*0.17,y-b*0.15,b*0.085);
+  dx=cos(angle); dy=sin(angle);
+  gfx_set(0.18,0.075,0.05,1);
+  ui_line(x+b*0.44*dx,y+b*0.44*dy,x+b*dx,y+b*dy);
+  ui_line(x+b*0.44*dx-dy,y+b*0.44*dy+dx,x+b*dx-dy,y+b*dy+dx);
+  ui_disc(x+b*0.89*dx,y+b*0.89*dy,1.65);
+);
 function ui_knob_sized(id,x,y,label,fmt,lo,hi,tick,def,lg,size)
-local(v,n,hot,angle,k,a,px,py,r) (
+local(v,n,hot,k,a,r) (
   r=ui_knob_radius(size);
   hot=ui_knob_hit(x,y,size);
   n=ui_dial_drag(id,hot,lo,hi,tick,def,lg,150);
@@ -281,13 +342,7 @@ local(v,n,hot,angle,k,a,px,py,r) (
     gfx_circle((x+r*cos(a))*ui_s,(y+r*sin(a))*ui_s,1.7*ui_s,1,1);
     k+=1;
   );
-  ui_pair(0.81176,0.73333,0.63922,0.085,0.063,0.07);
-  gfx_circle(x*ui_s,(y+2)*ui_s,(r-4)*ui_s,1,1);
-  ui_pair(0.96471,0.9098,0.83529,0.29,0.235,0.24);
-  gfx_circle(x*ui_s,y*ui_s,(r-5)*ui_s,1,1);
-  angle=(0.75+1.5*n)*$pi;
-  px=cos(angle); py=sin(angle);
-  ui_ink(); ui_line(x+(r*0.31)*px,y+(r*0.31)*py,x+(r-8)*px,y+(r-8)*py);
+  ui_sable(x,y,r,(0.75+1.5*n)*$pi);
   ui_color(); sprintf(#ui_value,fmt,v);
   ui_text(x,y+r+13,#ui_value,3,1);
 );
@@ -304,7 +359,7 @@ function ui_factory(width) local(x,hot) (
   x=width/2-70;
   hot=ui_hit(x,4,140,42);
   hot ? ui_color() : ui_pair(0.94902,0.89412,0.81961,0.245,0.195,0.205);
-  ui_box(x,4,140,42);
+  ui_praline(x,4,140,42);
   hot ? ui_pair(1.0,0.99608,0.99216,0.1,0.08,0.09) : ui_color();
   ui_text(x+64,15,"FACTORY",3,1);
   ui_line(x+122,23,x+126,27); ui_line(x+126,27,x+130,23);

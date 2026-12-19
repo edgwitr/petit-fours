@@ -171,7 +171,7 @@ shape_id ? (
 ui_caption(649,80,"PATTERNS");
 ui_hot=ui_hit(646,97,108,36);
 ui_hot ? ui_color() : ui_pair(0.95,0.89,0.82,0.28,0.22,0.23);
-ui_box(646,97,108,36); ui_ink(); ui_text(700,115,"Load ...",3,1);
+ui_praline(646,97,108,36); ui_ink(); ui_text(700,115,"Load ...",3,1);
 ui_hot && ui_click ? (
   pick_pattern=ui_popup(646,133,"Four Floor|Pocket|Fill|Clear");
   pick_pattern ? (biscuit_pattern(256,pick_pattern); ui_patch_value(15,1); ui_changed(););
@@ -191,12 +191,12 @@ loop(10,
     ui_j+=1;
   );
   ui_i==selected ? ui_color() : ui_ink();
-  ui_box(ui_x0+12,284-slider(ui_id)*0.8,42,10);
+  ui_praline(ui_x0+12,284-slider(ui_id)*0.8,42,10);
   ui_pair(1,1,1,0.12,0.08,0.09); ui_box(ui_x0+15,289-slider(ui_id)*0.8,36,1);
   ui_hot=ui_hit(ui_x0,300,66,40);
   ui_hot && ui_click ? (selected=ui_i; 512[ui_i]=1;);
   selected==ui_i ? ui_color() : ui_pair(0.95,0.89,0.82,0.28,0.22,0.23);
-  ui_box(ui_x0,300,66,40);
+  ui_praline(ui_x0,300,66,40);
   selected==ui_i ? ui_pair(1,1,1,0.1,0.1,0.1) : ui_ink();
   ui_text(ui_x0+33,321,biscuit_label(ui_i),3,1);
   slider(17+ui_i)>0 ? (
@@ -225,7 +225,7 @@ loop(16,
   );
   cell[0]>95 ? ui_color() : cell[0]>50 ? ui_blue() : cell[0] ? ui_pair(0.54,0.49,0.46,0.53,0.47,0.46) :
     ui_i%4==0 ? ui_pair(0.86,0.78,0.7,0.38,0.3,0.28) : ui_pair(0.94,0.88,0.81,0.25,0.2,0.2);
-  ui_box(ui_x0,386,42,34);
+  ui_praline(ui_x0,386,42,34);
   cell[0] ? ui_pair(1,1,1,0.09,0.06,0.05) : ui_dim();
   sprintf(#step_num,"%d",ui_i+1); ui_text(ui_x0+21,403,#step_num,3,1);
   last_step==ui_i ? (ui_color(); ui_box(ui_x0,423,42,3););

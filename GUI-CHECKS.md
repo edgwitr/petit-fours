@@ -385,3 +385,7 @@ macOS arm64 のポータブル REAPER 7.86。空のプロジェクトから開�
 3. `python3 tests/embedded_render.py "$root"` で検査用の処理を外す。3 回目は rendered まで待ち、`python3 tests/embedded_render.py "$root" --check` で実際の Ganache の応答を検査する。最後に専用環境の Scripts/__startup.lua を外す。
 
 Ganache、Assort、Charlotte で 48 kHz ステレオ 48,000 フレームを保存し、再起動と再保存後にも全 PCM が一致。モノ化と読込失敗後のステレオ復元は検査用の処理で確認。Pantry で Charlotte から IR と 64 点の波形を取り込み、Undo と Redo を確認。製品版の単体 Ganache にインパルスを入力し、左の第 2 サンプルと先頭の比は Stereo で 0.25、Mono sum で 0.75、96 kHz の Stereo で 0.625。ドロップ座標、一覧やファイル選択ダイアログの手操作、他 OS での確認は含まない。
+
+## 2026-12-19　共通 GUI のお菓子モチーフ
+
+REAPER 7.86、macOS arm64。Glasshouse の 3 トラック目の Biscuit を原寸で表示。Chocolat と Whipped Cream でタイトルのマカロン、ジャムサブレの針と外周、パッドとステップの文字を確認。角の段差を修正し、Load ボタンを揃えた後は Whipped Cream で確認した。配色は RPP の設定で指定。自動操作ではテーマボタンでの切り替えを確認できず、手動操作と縮小時の確認を残す。
