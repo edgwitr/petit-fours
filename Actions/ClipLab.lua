@@ -63,8 +63,9 @@ local function heldTest()
   for i=1,3 do
     local base=i*lab.bank.stride
     local p=base+72
-    write(base+17,1)
-    write(base+61,p+1) write(base+65,2)
+    local dir=read(base+15)
+    write(dir,1)
+    write(dir+1,p+1) write(dir+2,2)
     write(p+1,0) write(p+2,60) write(p+3,60)
     write(p+4,4) write(p+5,60) write(p+6,0)
     write(base,1)

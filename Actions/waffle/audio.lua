@@ -1,6 +1,6 @@
 -- Snapshot the four source bars once, before starting transport.
 local r=reaper
-return function(track,at,expected,base,frames)
+return function(track,at,expected,dir,frames)
   local item=assert(r.GetTrackMediaItem(track,0))
   local take=assert(r.GetActiveTake(item))
   assert(not r.TakeIsMIDI(take) and r.GetMediaItemInfo_Value(item,'D_POSITION')==0)
@@ -9,8 +9,9 @@ return function(track,at,expected,base,frames)
   local buf=r.new_array(8192)
   local ok,err=pcall(function()
     for col=1,4 do
-      r.gmem_write(base+60+col,at)
-      r.gmem_write(base+64+col,frames)
+      local p=dir+3*(col-1)
+      r.gmem_write(p+1,at)
+      r.gmem_write(p+2,-frames)
       local left,right,rises,prev=0,0,0,0
       for offset=0,frames-1,4096 do
         local count=math.min(4096,frames-offset)

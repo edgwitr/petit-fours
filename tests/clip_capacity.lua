@@ -6,6 +6,7 @@ reaper={
   TimeMap2_QNToTime=function() return 2.4 end,
   gmem_write=function(i,v) assert(i>=0 and i<bank.capacity) mem[i]=v end,
   GetSetMediaTrackInfo_String=function() return false,'' end,
+  EnumerateFiles=function() end,
   file_exists=function() return false end,
   RecursiveCreateDirectory=function() end,
   genGuid=function() return '{capacity-test-'..math.random(10000000)..'}' end,
@@ -48,11 +49,12 @@ local rows={floats,empty,row,pcm}
 local lanes,at,scale=bank.layout(rows,true)
 assert(table.concat(lanes,',')=='1,3,4' and scale==1)
 local first=at
+local headers=3*4*3
 for lane,i in ipairs(lanes) do at=bank.load(rows[i],lane,at,scale) end
 local base=bank.stride*2
-assert(mem[first]==.5 and mem[first+1]==-.75 and mem[base+61]==first+32)
-assert(mem[base+65]==4098 and mem[base+66]==0)
-assert(mem[at-2]==-.5 and mem[at-1]==.25 and at==first+34+2049*6)
+assert(mem[first+12]==.5 and mem[first+13]==-.75 and mem[mem[base+15]+1]==first+56)
+assert(mem[mem[base+15]+2]==4098 and mem[mem[base+15]+5]==0)
+assert(mem[at-2]==-.5 and mem[at-1]==.25 and at==first+headers+34+2049*6)
 local cells=dofile('Actions/waffle/cells.lua')
 local drawn=0
 local ui={box=function(x,y,w,h) assert(x>=0 and x+w<=48 and y>=0 and y+h<=24) drawn=drawn+1 end}
@@ -64,9 +66,9 @@ assert(select(3,bank.layout({{{count=2000000}}},true))==1)
 local many={}
 for i=1,600 do many[i]=pcm end
 assert(#bank.layout(many,true)==600)
-bank.capacity=first+2049*6+17
+bank.capacity=first+headers+2049*6+17
 local _,_,ratio=bank.layout(rows,true)
 assert(ratio==.5)
-bank.capacity=first+2049*6-1
+bank.capacity=first+headers+2049*6-1
 assert(not pcall(bank.layout,rows,true))
 print('Clips: SMF1, 2049 notes, 128 bars, PCM32/float32, packed addresses, 600 lanes, capacity checks OK')

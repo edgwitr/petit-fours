@@ -32,7 +32,7 @@ for i,row in ipairs(rows) do
 end
 local lab={rows=rows,bank=bank,tracks=tracks,ordinary=ordinary,audio=audio,lengths=lengths,project=project}
 if preview then return lab end
-r.gmem_attach('PetitFoursClipLab3')
+r.gmem_attach('PetitFoursClipLab4')
 local read,write=r.gmem_read,r.gmem_write
 assert(read(0)==0,'Clip Lab already running')
 write(1,0) -- Automated plans use the individual lane addresses.
@@ -60,15 +60,13 @@ for lane,i in ipairs(lanes) do
   if not manual then expected[i]={[0]={0,0}} end
   write(base+2,0)
   write(base+14,row and row.folder and 1 or 0)
-  for col=1,4 do
-    local span=lengths[i][col]
-    assert(math.type(span)=='integer' and span>=1 and span<=(row and row.folder and bank.maxBars or 4),'Invalid clip length')
-    write(base+16+col,span)
-  end
+  write(base+13,row and row.midi and row.audio and 1 or 0)
   if row then
-    at=bank.load(row,lane,at,scale,expected[i])
+    at=bank.load(row,lane,at,scale,expected[i],lengths[i])
   else
-    at=dofile(dir..'audio.lua')(t,at,expected[i] or {},base,frames)
+    local dirStart=at
+    at=bank.directory(lane,at,4,lengths[i],4)
+    at=dofile(dir..'audio.lua')(t,at,expected[i] or {},dirStart,frames)
   end
   write(base,lane)
   for j=0,3 do write(base+34+4*j,-1) end
@@ -89,10 +87,10 @@ local function stop()
       r.TrackFX_SetParam(v[1],v[2],1,v[3])
     end
   end
-  for t,guid in pairs(inserted) do
+  for t,guids in pairs(inserted) do
     if r.ValidatePtr2(project,t,'MediaTrack*') then
-      for fx=0,r.TrackFX_GetCount(t)-1 do
-        if r.TrackFX_GetFXGUID(t,fx)==guid then r.TrackFX_Delete(t,fx) break end
+      for fx=r.TrackFX_GetCount(t)-1,0,-1 do
+        if guids[r.TrackFX_GetFXGUID(t,fx)] then r.TrackFX_Delete(t,fx) end
       end
     end
   end
@@ -111,11 +109,19 @@ local function start(loop)
   if ordinary then
     for lane,i in ipairs(lanes) do
       local t=tracks[i]
-      local player=rows[i].kind=='wav' and 'stereo' or 'MIDI'
-      local fx=r.TrackFX_AddByName(t,'JS: Petit Fours - Clip Lab ('..player..' test)',false,-1000)
-      assert(fx>=0,'Install Petit Fours Clip Lab players')
-      inserted[t]=r.TrackFX_GetFXGUID(t,fx)
-      assert(r.TrackFX_SetParam(t,fx,0,lane) and r.TrackFX_SetParam(t,fx,1,session))
+      inserted[t]={}
+      local function insert(player,index)
+        local fx=r.TrackFX_AddByName(t,'JS: Petit Fours - Clip Lab ('..player..' test)',false,-1000-index)
+        assert(fx>=0,'Install Petit Fours Clip Lab players')
+        inserted[t][r.TrackFX_GetFXGUID(t,fx)]=true
+        assert(r.TrackFX_SetParam(t,fx,0,lane) and r.TrackFX_SetParam(t,fx,1,session))
+      end
+      local row=rows[i]
+      if row.audio then
+        local instrument=r.TrackFX_GetInstrument(t)
+        insert('stereo',instrument>=0 and instrument+1 or row.midi and r.TrackFX_GetCount(t) or 0)
+      end
+      if row.midi then insert('MIDI',0) end
     end
   end
   if loop then

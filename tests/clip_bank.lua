@@ -2,6 +2,11 @@
 local dir=assert(arg[1])
 local mem,state={},{}
 reaper={
+  EnumerateFiles=function(path,i)
+    if i>=4 then return end
+    local n=tonumber(path:match('(%d+)/$'))
+    if n<=3 then return (i+1)..(n==3 and '.mid' or '.wav') end
+  end,
   file_exists=function(path)
     local f=io.open(path,'rb')
     if f then f:close() return true end
@@ -23,16 +28,17 @@ reaper={
 local bank=dofile('Actions/waffle/bank.lua')
 local clips=dofile('Actions/waffle/clips.lua')
 local rows=clips.read({3,1,4},dir,bank)
-assert(rows[1].kind=='mid' and rows[2].kind=='wav' and not rows[3].kind)
+assert(rows[1][1].kind=='mid' and rows[2][1].kind=='wav' and not rows[3][1].kind)
 for _,notes in ipairs(rows[1]) do
   assert(#notes>=16 and notes[1][1]==0 and notes[1][2]==.25 and notes[1][3]==9)
 end
 local at=1000
 rows[2][2]={}
 bank.load(rows[2],2,at,1)
-assert(mem[2*bank.stride+65]==115200 and mem[2*bank.stride+66]==0)
+assert(mem[at+2]==-115200 and mem[at+5]==0)
+at=at+12
 assert(mem[at+500]~=0 and math.abs(mem[at+501]/mem[at+500]-.65)<.02)
-assert(not mem[at-1] and not mem[at+691200])
+assert(not mem[at-13] and not mem[at+691200])
 assert(rows[2][1].peaks[1]>0)
 local drop=dir..'/Bells.wav'
 gfx={mouse_cap=0,getdropfile=function(n)
@@ -46,7 +52,13 @@ cells.edit(ui,bank,rows,3,2,cells.input())
 assert(not cells.input() and rows[3][2].bars==4)
 local stored=rows[3][2].file
 assert(not state[4]:find(dir,1,true) and state[4]:find(stored,1,true))
-assert(not pcall(bank.edit,rows[3],1,dir..'/Clips/03/1.mid'))
+local mixed=bank.edit(rows[3],12,dir..'/Clips/03/1.mid')
+bank.save(mixed)
+mixed=bank.row(dir,99,4)
+assert(mixed[2].peaks and mixed[12].kind=='mid' and not mixed[11].kind)
+assert(cells.edit(ui,bank,{mixed},1,5,'midi')=='midi')
+assert(bank.edit(mixed,12)[12].kind==nil)
+os.remove(dir..'/'..mixed[12].file)
 assert(not pcall(bank.edit,rows[3],2,nil,0))
 assert(not pcall(bank.edit,rows[3],2,nil,2049))
 reaper.GetUserInputs=function() return true,'3' end
@@ -54,7 +66,7 @@ cells.edit(ui,bank,rows,3,2,'length')
 local restored=bank.row(dir,99,4)
 assert(restored[2].bars==3 and restored[2].file==stored and restored[2].peaks[1]>0)
 cells.edit(ui,bank,rows,3,2,'clear')
-assert(not bank.row(dir,1,4).kind and reaper.file_exists(dir..'/'..stored))
+assert(not bank.row(dir,1,4)[2].kind and reaper.file_exists(dir..'/'..stored))
 os.remove(dir..'/'..stored)
 local long=bank.row(dir,3,3)[4]
 assert(long.bars==2 and long[#long][2]==8)
@@ -111,6 +123,16 @@ local function press(key)
   gfx.getchar=function() return key end
   frame()
 end
+gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=203,16,1
+press(0)
+gfx.mouse_y,gfx.mouse_cap=132,0
+gfx.mouse_x,drop=103,dir..'/Clips/01/1.wav'
+press(0)
+local extra=bank.row(dir,4,4)
+assert(extra[6].peaks and extra[2].kind=='mid' and errors==2)
+os.remove(dir..'/'..extra[6].file)
+press(91)
+before=state[4]
 press(112)
 assert(state[4]==before)
 local draft={ppq=396,bars=2,{1/99,2/99,9,36,96},{4,4.25,0,60,90},{4.25,4.5,0,60,90}}
@@ -123,7 +145,7 @@ print('MIDI: timing and retrigger OK')
 -- Arrangement-backed slots fall through to the untouched notes after Clear.
 local source={{{0,.25,0,61,100}},{{0,1,0,67,88}},{},{}}
 local overlay=bank.row(dir,8,8,source)
-assert(overlay.kind=='mid' and overlay[1]==source[1])
+assert(overlay[1].kind=='mid' and overlay[1]==source[1])
 local native=dofile('Actions/waffle/native.lua')
 local original,item,take={},{},{}
 local selected,tag,removed=true,nil,0

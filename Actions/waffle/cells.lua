@@ -53,8 +53,8 @@ end
 
 function C.edit(ui,bank,rows,i,j,action,editor)
   local row=rows[i]
-  local clip=row[j]
-  local canEdit=row.kind~='wav' and not clip.missing
+  local clip=row[j] or {}
+  local canEdit=clip.kind~='wav' and not clip.missing
   assert(not row.bypass,'Thru: enable track FX and use an empty or MIDI-only arrangement')
   if action=='menu' then
     g.x,g.y=g.mouse_x,g.mouse_y
@@ -65,7 +65,7 @@ function C.edit(ui,bank,rows,i,j,action,editor)
   end
   local path,bars,body
   if action=='midi' then
-    assert(canEdit,'Choose an empty or MIDI cell on a non-audio track')
+    assert(canEdit,'Choose an empty or MIDI cell')
     return action
   elseif type(action)=='table' then
     path,bars,body='notes.mid',action.bars,bank.encode(action)

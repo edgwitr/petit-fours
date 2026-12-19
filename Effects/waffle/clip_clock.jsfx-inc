@@ -1,22 +1,36 @@
 @init
-function clip_enter(n) local(target request scene) (
-  request=gmem[1];
-  scene=floor(request/2);
-  target=request ? gmem[base+70+(request&1)] : gmem[base];
-  target=min(4,max(0,floor(target)));
+// The MIDI player precedes the instrument. On mixed lanes it publishes the
+// exact boundary decision for the audio player later in the same FX chain.
+function clip_enter(n,audio) local(target request scene dir follows) (
+  follows=audio && gmem[base+13];
   bank=gmem[base+14];
-  span=max(1,min(bank ? 2048 : 4,floor(gmem[base+16+target])));
-  phase=scene!=last_scene || bar<0 || active!=target ? 0 : (phase+1)%span;
-  last_scene=scene;
+  dir=gmem[base+15];
+  history=base+32+4*(n%4);
+  follows ? (
+    target=gmem[history+1];
+    phase=gmem[base+24+n%4];
+  ) : (
+    request=gmem[1];
+    scene=floor(request/2);
+    target=request ? gmem[base+70+(request&1)] : gmem[base];
+    target<1 || target>gmem[base+16] ? target=0;
+  );
+  span=target ? gmem[dir+3*(target-1)] : 1;
+  !follows ? (
+    phase=scene!=last_scene || bar<0 || active!=target ? 0 : (phase+1)%span;
+    last_scene=scene;
+    gmem[base+24+n%4]=phase;
+    gmem[history+1]=target;
+    gmem[history+2]=n;
+    gmem[history+3]=0;
+    gmem[history+4]=0;
+    gmem[base+4+n%4]=start;
+    gmem[base+2]+=1;
+  );
   bar=n;
   active=target;
   source=bank ? active : active ? 1+(active-1+phase)%4 : 0;
-  gmem[base+24+(bar%4)]=phase;
-  history=base+32+4*(bar%4);
-  gmem[history+1]=active;
-  gmem[history+2]=bar;
-  gmem[history+3]=0;
-  gmem[history+4]=0;
-  gmem[base+4+(bar%4)]=start;
-  gmem[base+2]+=1;
+  cell=dir+3*(source-1);
+  ptr=source ? gmem[cell+1] : 0;
+  size=source ? gmem[cell+2] : 0;
 );

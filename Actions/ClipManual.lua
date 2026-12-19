@@ -21,6 +21,13 @@ local ordinary=lab.ordinary
 if ordinary then
   for i,t in ipairs(tracks) do names[i],choices[i]=ui.name(t),1 end
 end
+local offset=0
+local function shift(delta)
+  local nextOffset=math.max(0,math.min(bank.maxCols-4,offset+delta))
+  focusJ=focusJ+nextOffset-offset
+  offset=nextOffset
+end
+local function column(j) return j==5 and 0 or offset+j end
 local scene,page=0,0
 local bases={}
 local function publish()
@@ -67,9 +74,9 @@ local function editCell(action)
     end
     local result=cells.edit(ui,bank,content,i,j,action,applying and editor)
     if result=='midi' then
-      editor=native.open(project,tracks[i],content[i][j],names[i]..'  /  S'..j)
+      editor=native.open(project,tracks[i],content[i][j] or {},names[i]..'  /  S'..j)
     else
-      spans[i][j]=content[i][j].bars or 1
+      spans[i][j]=(content[i][j] or {}).bars or 1
       if editor then choices[i],editor=j,nil end
     end
   end)
@@ -95,7 +102,7 @@ local function refresh()
   for i,t in ipairs(tracks) do previous[t]=choices[i] end
   local nextLab=loadLab(lengths,true)
   tracks,content,spans=nextLab.tracks,nextLab.rows,nextLab.lengths
-  focusI,focusJ,scroll=1,1,0
+  focusI,focusJ,scroll=1,offset+1,0
   for i,t in ipairs(tracks) do names[i],choices[i]=ui.name(t),previous[t] or 1 end
 end
 local function frame()
@@ -115,10 +122,14 @@ local function frame()
   local locked=not lab and state~=0
   local action=cells.input()
   local editing=ordinary and state==0 and not lab
+  local paging=ordinary and content[1] and content[1].folder and not editor
+  if paging then
+    if k==112 or k==91 then shift(-4) elseif k==110 or k==93 then shift(4) end
+  end
   if editing and not editor then
     if k==9 and #tracks>0 then
-      focusJ=focusJ%4+1
-      if focusJ==1 then focusI=focusI%#tracks+1 end
+      focusJ=offset+focusJ%4+1
+      if focusJ==offset+1 then focusI=focusI%#tracks+1 end
     end
     if k==109 then action='midi' elseif k==111 then action='open' elseif k==108 then action='length' end
   end
@@ -185,19 +196,26 @@ local function frame()
       rows[i]={top,edge-top}
       bottom=math.max(bottom,edge)
     end
-    if w>=132 then ui.text(pad,4,w-64,locked and 'Busy' or 'Clips',4,17) end
+    if paging and w>=168 then
+      local start=pad+(w>=248 and 60 or 0)
+      local span=math.min(144,w-68-(start-pad))
+      if start>pad then ui.text(pad,4,56,locked and 'Busy' or 'Clips',4,17) end
+      ui.button(start,4,24,'‹',offset>0 and function() shift(-4) end,nil,28)
+      ui.text(start+24,4,span-48,(offset+1)..'–'..(offset+4),4,13,true)
+      ui.button(start+span-24,4,24,'›',offset+4<bank.maxCols and function() shift(4) end,nil,28)
+    elseif w>=132 then ui.text(pad,4,w-64,locked and 'Busy' or 'Clips',4,17) end
     if not locked then ui.button(g.w-pad-math.min(w,64),4,math.min(w,64),lab and 'Stop' or 'Play',toggle,lab and 7 or 6,28) end
     if ordinary and content[focusI].folder and header>=96 and not mini then
-      local hint=editing and (narrow and 'Tab · M MIDI · O Load · L Bars' or 'Tab select · M MIDI · O load · L bars') or 'Stop to edit'
+      local hint=editing and (narrow and 'Tab · M MIDI · O Load · L Bars' or 'P/N page · Tab select · M MIDI · O load · L bars') or 'Stop to edit'
       ui.text(pad,header-67,w,hint,5,13,true)
     end
     for j=1,5 do
-      local col=j%5
+      local col=column(j)
       local function launch() selectCell(nil,col) end
       if k==('zxcvb'):byte(j) and not locked then ui.pending=launch end
       if header>=76 and not mini then
         local label=col==0 and 'Rest' or 'S'..col
-        if width>=56 then label=('ZXCVB'):sub(j,j)..'  '..label end
+        if width>=56 and col<100 then label=('ZXCVB'):sub(j,j)..'  '..label end
         ui.button(pad+(j-1)*width,header-32,width-4,label,not locked and launch,nil,28)
       end
     end
@@ -206,7 +224,7 @@ local function frame()
       local base=bases[i]
       local y,rh=table.unpack(rows[i])
       local hot=keys[i] and k>0 and k<128 and line:find(string.char(k):lower(),1,true)
-      if hot and not locked and not (content[i] and content[i].bypass) then ui.pending=function() selectCell(i,hot%5) end end
+      if hot and not locked and not (content[i] and content[i].bypass) then ui.pending=function() selectCell(i,column(hot)) end end
       if rh>=(mini and 65 or 16) then
         local inset=rh>=60 and 25 or 2
         local height=(rh-inset)//(mini and 5 or 1)
@@ -222,36 +240,36 @@ local function frame()
           if not mini then ui.text(g.w-pad-45,y-3,45,status,5,13,true) end
         end
         for j=1,5 do
-          local col=j%5
+          local col=column(j)
           local x=pad+(j-1)%cols*width
           local top=y+inset+(j-1)//cols*height
           local row=content[i]
-          local clip=row and row[j]
+          local clip=row and col>0 and (row[col] or {})
           local fileCell=clip and row.folder and not row.bypass
           local empty=fileCell and not clip.kind
           local hover=g.mouse_x>=x and g.mouse_x<x+width-4 and g.mouse_y>=top and g.mouse_y<top+height-5
-          if hover and j<5 and action and not editI then editI,editJ=i,j end
+          if hover and j<5 and action and not editI then editI,editJ=i,col end
           local on=active==col
           local queued=target==col and not on
           local label=line:sub(j,j):upper()
-          if not keys[i] then label=j==5 and '–' or 'S'..j end
+          if not keys[i] then label=j==5 and '–' or 'S'..col end
           local split=height>=49 and width>=44
           local detail
           if split or width>=68 then
-            detail=j==5 and 'Rest' or spans[i][j]..'b'
+            detail=j==5 and 'Rest' or (spans[i][col] or 1)..'b'
             if not ordinary and names[i]=='Bells' and j<5 then detail=bells[j] end
             if not split then label=label..' '..detail end
           end
           local function play()
             if fileCell and editing and g.mouse_cap&8~=0 then
-              editI,editJ,action=i,j,'midi'
+              editI,editJ,action=i,col,'midi'
             elseif empty and editing then
-              editI,editJ,action=i,j,'open'
+              editI,editJ,action=i,col,'open'
             else selectCell(i,col) end
           end
           local accent=on and 6 or queued and (lab and 8 or 5)
           if empty or (row and row.bypass) then accent=nil end
-          if fileCell and editing and focusI==i and focusJ==j then
+          if fileCell and editing and focusI==i and focusJ==col then
             ui.box(x-1,top-1,width-2,height-3,6)
           end
           ui.button(x,top,width-4,split and '' or empty and '+' or label,not locked and not (row and row.bypass) and play,accent,height-5)
@@ -262,7 +280,7 @@ local function frame()
               ui.text(x,middle-15,width-4,clip.missing and '?' or '+',ink or 5,17,true)
             elseif clip and (clip.peaks or #clip>0) then
               ui.text(x,top-4,width-4,label..'  '..detail,ink or 4,11,true)
-              cells.draw(ui,clip,x+5,top+22,width-14,height-37,ink or (clip.peaks and 6 or 8),spans[i][j])
+              cells.draw(ui,clip,x+5,top+22,width-14,height-37,ink or (clip.peaks and 6 or 8),spans[i][col] or 1)
             else
               ui.text(x,middle-24,width-4,label,ink or 5,12,true)
               ui.text(x,middle-7,width-4,detail,ink or 4,width<52 and 11 or 14,true)

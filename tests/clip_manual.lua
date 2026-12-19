@@ -41,7 +41,7 @@ reaper={
 }
 dofile('Actions/ClipManual.lua')
 assert(playing and left==0 and right==16 and rep==1 and cursor==0)
-assert(mem[80+17]==3 and mem[160+18]==2 and mem[240+19]==1)
+assert(mem[mem[80+15]+0]==3 and mem[mem[160+15]+3]==2 and mem[mem[240+15]+6]==1)
 local info=reaper.GetMediaTrackInfo_Value
 reaper.GetMediaTrackInfo_Value=function(i,k)
   if k=='I_TCPY' then return (i-1)*83-scroll end
@@ -117,7 +117,7 @@ assert(not playing and left==2 and right==6 and cursor==7 and rep==0 and mem[0]=
 local manual=assert(loadfile('Actions/ClipManual.lua'))
 local custom={{4,1,1,1},{1,3,1,1},{1,1,2,1}}
 manual(custom)
-assert(mem[80+17]==4 and mem[160+18]==3 and mem[240+19]==2)
+assert(mem[mem[80+15]+0]==4 and mem[mem[160+15]+3]==3 and mem[mem[240+15]+6]==2)
 assert(mem[0]>0 and params[1]==mem[0] and params[3]==mem[0])
 assert(flags[1]==3 and flags[2]==2 and flags[3]==2)
 flags[3]=3
@@ -164,6 +164,7 @@ r.GetTrackName=function(t) return true,'Track '..t end
 r.TimeMap_GetTimeSigAtTime=function() return 4,4,100 end
 r.CountTempoTimeSigMarkers=function() return 0 end
 r.GetSetMediaTrackInfo_String=function() return true,'' end
+r.EnumerateFiles=noop
 r.file_exists=function() return false end
 local value=r.GetMediaTrackInfo_Value
 r.GetMediaTrackInfo_Value=function(t,k) return k=='I_FXEN' and 1 or value(t,k) end
@@ -185,6 +186,11 @@ manual()
 assert(not playing and mem[1]==123 and #fx[3]==1)
 selected={2}
 press('v',4,4,4)
+press('n',4,4,4)
+press('x',6,6,6)
+press('a',6,6,5)
+press('p',6,6,5)
+press('v',4,4,4)
 assert(playing and #fx[3]==2 and #fx[1]==2 and #fx[2]==2 and #fx[5]==2 and choice(5)==4)
 table.insert(fx[3],1,'new')
 press(' ',4,4,4)
@@ -201,6 +207,46 @@ frame()
 assert(failure and not playing and mem[0]==0 and #fx[3]==2)
 for t=1,5 do assert(fx[t][1]~='player'..t) end
 exit()
+-- A WAV alongside the original MIDI must survive a synth that replaces its input.
+local path=arg[1] or '/tmp'
+r.EnumProjects=function() return current,path..'/test.RPP' end
+r.GetSetMediaTrackInfo_String=function(t)
+  return true,t==1 and 'v1|5:1:Clips/01/1.wav|' or ''
+end
+r.file_exists=function() return true end
+local open=io.open
+io.open=function(file,mode)
+  assert(file==path..'/Clips/01/1.wav' and mode=='rb')
+  local fmt=string.pack('<I2I2I4I4I2I2',1,1,48000,96000,2,16)
+  local wav='RIFF'..string.pack('<I4',38)..'WAVEfmt '..string.pack('<I4',16)..fmt..'data'..string.pack('<I4',2)..'xx'
+  return {read=function() return wav end,close=noop}
+end
+r.TrackFX_GetInstrument=function(t) assert(t==1) return 0 end
+local function insert(t,name,_,where)
+  local kind=name:find('stereo') and 'audio' or 'midi'
+  table.insert(fx[t],-999-where,kind)
+  return -1000-where
+end
+r.TrackFX_AddByName=insert
+r.TrackFX_Delete=function(t,i) table.remove(fx[t],i+1) end
+r.TrackFX_SetParam=function() return true end
+manual()
+key=110 frame()
+press('z',5,5,5)
+assert(playing and table.concat(fx[1],',')=='midi,synth,audio')
+assert(mem[80+13]==1 and mem[mem[80+15]+14]==-1)
+press(' ',5,5,5)
+assert(table.concat(fx[1])=='synth')
+r.TrackFX_AddByName=function(t,name,...)
+  if name:find('MIDI') then return -1 end
+  return insert(t,name,...)
+end
+failure=nil
+key=32 frame()
+assert(failure and not playing and table.concat(fx[1])=='synth')
+exit()
+io.open=open
+print('Mixed row: page 2, MIDI before synth, WAV after synth, failure cleanup OK')
 r.TakeIsMIDI=function() return false end
 r.GetSetMediaTrackInfo_String=function() return true,"" end
 r.file_exists=function() return false end

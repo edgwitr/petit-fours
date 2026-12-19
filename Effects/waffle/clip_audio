@@ -1,5 +1,5 @@
 desc:Petit Fours - Clip Lab (stereo test)
-options:gmem=PetitFoursClipLab3
+options:gmem=PetitFoursClipLab4
 slider1:1<1,65535,1>Lane
 slider2:0<0,16777215,1>-Session
 import clip_clock.jsfx-inc
@@ -24,23 +24,22 @@ running ? (
   pos+=1;
   n=floor(q/4);
   n!=bar ? (
-    clip_enter(n);
+    clip_enter(n,1);
     crossings=base+52+(bar%4);
     gmem[crossings]=previous=0;
-    frames=gmem[base+64+source];
-    data=gmem[base+60+source];
+    frames=-size;
   );
-  spl0=spl1=0;
+  !gmem[base+13] ? spl0=spl1=0;
   active && frames>0 ? (
     fraction=(q-4*n)/4;
     idx=min(frames-1,max(0,(bank ? (phase+fraction)/span : fraction)*frames));
     i=floor(idx);
     f=idx-i;
-    p=data+2*i;
+    p=ptr+2*i;
     next=p+2*(i<frames-1);
     gain=min(1,min(idx,frames-1-idx)/96);
-    spl0=gain*(gmem[p]+f*(gmem[next]-gmem[p]));
-    spl1=gain*(gmem[p+1]+f*(gmem[next+1]-gmem[p+1]));
+    spl0+=gain*(gmem[p]+f*(gmem[next]-gmem[p]));
+    spl1+=gain*(gmem[p+1]+f*(gmem[next+1]-gmem[p+1]));
     idx<frames/4 && previous<=0 && spl0>0 ? gmem[crossings]+=1;
     previous=spl0;
     gmem[history+3]+=abs(spl0)*(1+idx/frames);

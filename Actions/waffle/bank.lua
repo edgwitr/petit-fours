@@ -1,5 +1,5 @@
--- Files stay relative to the project. Each track stores its own four slots.
-local B={stride=80,capacity=8388608,maxBars=2048}
+-- Files stay relative to the project. Each track stores its own slots.
+local B={stride=80,capacity=8388608,maxBars=2048,maxCols=65536}
 local function checkBars(n)
   assert(n>=1 and n<=B.maxBars and n%1==0,'Choose 1 to '..B.maxBars..' bars')
   return n
@@ -190,16 +190,9 @@ local function parse(file,body,bars)
   return clip
 end
 
-local function check(row)
-  local kind
-  for _,clip in ipairs(row) do
-    if clip.kind then
-      assert(not kind or kind==clip.kind,'Keep MIDI and WAV on separate tracks')
-      kind=clip.kind
-    end
-  end
-  row.kind=kind
-  return row
+local function extend(row,col)
+  assert(col>=1 and col<=B.maxCols and col%1==0,'Invalid scene number')
+  for j=#row+1,col do row[j]={} end
 end
 
 function B.row(folder,number,track,source)
@@ -207,25 +200,32 @@ function B.row(folder,number,track,source)
   local ok,s=reaper.GetSetMediaTrackInfo_String(track,key,'',false)
   if ok and s~='' then
     row.saved=true
-    assert(s:sub(1,3)=='v1|','Unknown clip format')
-    for col,bars,file in s:gmatch('([1-4]):(%d+):([^|]+)|') do
+    assert(s:match('^v[12]|'),'Unknown clip format')
+    for numberText,bars,file in s:gmatch('(%d+):(%d+):([^|]+)|') do
+      local col=tonumber(numberText)
+      extend(row,col)
       assert(file:match('^Clips/') and not file:find('..',1,true),'Invalid clip path')
       local path=folder..'/'..file
       if reaper.file_exists(path) then
-        row[tonumber(col)]=parse(file,read(path),tonumber(bars))
+        row[col]=parse(file,read(path),tonumber(bars))
       else
-        row[tonumber(col)]={file=file,bars=tonumber(bars),missing=true}
+        row[col]={file=file,bars=tonumber(bars),missing=true}
       end
     end
   elseif not source then
-    for col=1,4 do
-      for _,ext in ipairs({'mid','wav'}) do
-        local file=('Clips/%02d/%d.%s'):format(number,col,ext)
-        if reaper.file_exists(folder..'/'..file) then
-          assert(not row[col].file,'Multiple files in one slot')
-          row[col]=parse(file,read(folder..'/'..file))
-        end
-      end
+    local dir=('Clips/%02d/'):format(number)
+    local function load(name,col)
+      extend(row,col)
+      assert(not row[col].file,'Multiple files in one slot')
+      row[col]=parse(dir..name,read(folder..'/'..dir..name))
+    end
+    local i=0
+    while true do
+      local name=reaper.EnumerateFiles(folder..'/'..dir,i)
+      if not name then break end
+      local col,ext=name:lower():match('^([1-9]%d*)%.(%w+)$')
+      if ext=='mid' or ext=='midi' or ext=='wav' then load(name,tonumber(col)) end
+      i=i+1
     end
   end
   if source then
@@ -234,11 +234,11 @@ function B.row(folder,number,track,source)
       if not row[col].file then row[col]=notes end
     end
   end
-  return check(row)
+  return row
 end
 
 function B.save(row)
-  local fields={'v1|'}
+  local fields={'v2|'}
   for j,clip in ipairs(row) do
     if clip.file then fields[#fields+1]=('%d:%d:%s|'):format(j,clip.bars,clip.file) end
   end
@@ -247,14 +247,14 @@ function B.save(row)
 end
 
 function B.edit(row,col,path,bars,body)
-  local nextRow={table.unpack(row)}
+  local nextRow=table.move(row,1,#row,1,{})
+  extend(nextRow,col)
   nextRow.folder,nextRow.track,nextRow.bypass=row.folder,row.track,row.bypass
   nextRow.source=row.source
   if path then
     body=body or read(path)
     local clip=parse(path,body,bars)
     nextRow[col]=clip
-    check(nextRow)
     local folder=row.folder..'/Clips/Media'
     reaper.RecursiveCreateDirectory(folder,0)
     clip.file='Clips/Media/'..reaper.genGuid():gsub('[{}]','')..'.'..clip.kind
@@ -274,22 +274,39 @@ function B.edit(row,col,path,bars,body)
   else
     nextRow[col]=row.source and row.source[col] or {}
   end
-  return check(nextRow)
+  return nextRow
 end
 
--- Each lane has four (address, count) pairs. Reserve exact MIDI space first.
+-- One directory per lane. Each cell stores bars, address and signed count (negative for audio).
+function B.directory(lane,at,n,lengths,limit)
+  local base=lane*B.stride
+  reaper.gmem_write(base+15,at)
+  reaper.gmem_write(base+16,n)
+  for j=1,n do
+    local span=lengths and lengths[j] or 1
+    assert(math.type(span)=='integer' and span>=1 and span<=(limit or B.maxBars),'Invalid clip length')
+    reaper.gmem_write(at+3*(j-1),span)
+  end
+  return at+3*n
+end
+
 function B.layout(rows,ordinary,reserved)
   local lanes,slots,frames={},0,0
   for i,row in ipairs(rows) do
-    local used=false
+    local midi,audio=false,false
     if row and not row.bypass then
       for _,clip in ipairs(row) do
         slots=slots+6*#clip
         frames=frames+(clip.count or 0)
-        used=used or #clip>0 or clip.count~=nil
+        midi=midi or #clip>0
+        audio=audio or clip.count~=nil
       end
     end
-    if used or not ordinary then lanes[#lanes+1]=i end
+    if midi or audio or not ordinary then
+      lanes[#lanes+1]=i
+      slots=slots+3*(row and #row or 4)
+      if row then row.midi,row.audio=midi,audio end
+    end
   end
   local at=(#lanes+1)*B.stride
   local free=B.capacity-at-slots-(reserved or 0)
@@ -297,19 +314,21 @@ function B.layout(rows,ordinary,reserved)
   return lanes,at,math.min(1,free/(2*math.max(1,frames)))
 end
 
-function B.load(row,lane,at,scale,expected)
-  local write,base=reaper.gmem_write,lane*B.stride
+function B.load(row,lane,at,scale,expected,lengths)
+  local write,dir=reaper.gmem_write,at
+  at=B.directory(lane,at,#row,lengths,row.folder and B.maxBars or 4)
   for col,clip in ipairs(row) do
-    write(base+60+col,at)
+    local p=dir+3*(col-1)
+    write(p+1,at)
     if clip.count then
       local frames=math.floor(clip.count*scale)
       assert(frames>0,'Insufficient shared memory for audio')
-      write(base+64+col,frames)
+      write(p+2,-frames)
       writeAudio(clip,frames,at)
       at=at+frames*2
     else
       local ev=B.events(clip)
-      write(base+64+col,#ev)
+      write(p+2,#ev)
       for _,v in ipairs(ev) do
         write(at,v[1]) write(at+1,v[2]) write(at+2,v[3])
         at=at+3
