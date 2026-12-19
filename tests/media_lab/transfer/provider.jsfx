@@ -1,0 +1,16 @@
+desc:PF Lab - bank on a separate track
+options:gmem=PFTransferLab
+slider1:1<1,2,1>Fixture
+@serialize
+// The fixture uses a separate fixed slot for each immutable asset.
+// Snapshot the PCM, never the transient shared buffer.
+read_mode=file_avail(0)>=0;
+count=file_mem(0,0,96000);
+read_mode && count==96000 ? (
+  base=slider1*131072;
+  atomic_set(gmem[base],0);
+  i=0;loop(96000,gmem[base+1+i]=i[0];i+=1;);
+  atomic_set(gmem[base],slider1);
+);
+@sample
+spl0=spl1=0;

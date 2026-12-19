@@ -1,0 +1,35 @@
+desc:PF Lab - transfer reader
+options:gmem=PFTransferLab
+slider1:1<1,2,1>Fixture
+slider2:0<0,4,1>Source
+slider3:0<0,10,1>Edit
+@init
+pos=loaded=0;
+@slider
+loaded!=slider1 ? loaded=0;
+@block
+!loaded ? (
+  base=slider1*131072;
+  slider2==1 ? base+=524288;
+  slider2<2 ? (
+    atomic_get(gmem[base])==slider1 ? (
+      i=0;loop(96000,i[0]=gmem[base+1+i];i+=1;);
+      atomic_get(gmem[base])==slider1 ? loaded=slider1;
+    );
+  ) : (
+    slider2==2 ? sprintf(#path,"pftransfer-%d.wav",slider1) :
+      strcpy(#path,slider2==3 ? "tone.wav" : "../Media/tone.wav");
+    fd=file_open(#path);
+    fd>=0 ? (
+      file_riff(fd,ch,hz);
+      ch==2 && hz==48000 && file_mem(fd,0,96000)==96000 ? loaded=slider1;
+      file_close(fd);
+    );
+  );
+);
+@sample
+spl0=spl1=0;
+play_state&1 ? (
+  loaded ? (spl0=pos[0];spl1=pos[1];);
+  pos=(pos+2)%96000;
+);
