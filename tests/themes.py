@@ -138,6 +138,8 @@ for name in ['Chocolat', 'Whipped Cream']:
             mixer=mcp.split('endLayout',1)[0]
             assert 'front tcp.fxlist' in layout
             assert 'clear mcp.*' in mixer and 'set mcp.extmixer.mode [1]' in mixer
+            width={"Waffle":80,"150%_Waffle":120,"200%_Waffle":160}[variant]
+            assert f"set mcp.size [{width} " in mixer and "set insertH h<" in mixer
             assert 'set mcp.extmixer.position' in mixer and 'front mcp.extmixer' in mixer
             assert 'clear tcp.*' in layout and 'tcp.meter + [0 0 0 h] + [w]' in layout
             for ctl in ('label','recarm','mute','solo','fx','volume','pan','io','env','recinput'):

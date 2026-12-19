@@ -133,7 +133,7 @@ local function frame()
     M.nextTheme=r.time_precise()+.25
   end
   color(1) g.rect(0,0,g.w,g.h)
-  M.compact=M.single and M.current=='launcher' and (g.h<430 or (g.dock and g.dock(-1)&1==1))
+  M.compact=M.single and (M.current=='rack' or M.current=='launcher' and (g.h<430 or (g.dock and g.dock(-1)&1==1)))
   local minH=M.compact and 132 or 430
   if g.w<M.width or g.h<minH then
     M.text(16,18,g.w-32,M.title..'   /   minimum '..M.width..' x '..minH,6)

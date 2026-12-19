@@ -4,6 +4,7 @@
     LAYOUTS "Waffle" "Waffle"
     TRACKHEIGHT 134 0 0 0 0 0
     PEAKCOL 28370285
+    SEL 1
     NAME "Glasshouse / Cinnamon + Ganache"
     VOLPAN 0.75 0 -1 -1 1
     MAINSEND 1 0

@@ -5,7 +5,9 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 
 | ファイル | 操作 |
 | --- | --- |
-| [Waffle.lua](Waffle.lua) | [Clip Launcher](waffle/README.md#launcher-で小節を組み替える) を単独で開く。従来のアクション登録を利用できる |
+| [Waffle.lua](Waffle.lua) | 選択トラックの Device Rack をドックに表示する |
+| [ClipCapture.lua](ClipCapture.lua) | [曲末に MIDI を書く試作](waffle/README.md#launcher-で小節を組み替える) を独立ウィンドウで開く |
+| [ClipLab.lua](ClipLab.lua) | [専用プロジェクトの MIDI 再生試験](../Design/Waffle.md#クリップ再生の実験) を実行する |
 | [PanelLab.lua](PanelLab.lua) | [設定例と試作用パネル](waffle/README.md) を比較する |
 | [Flavours.eel](Flavours.eel) | 選択トラックを上からミント、ラベンダー、アプリコット、ベリー、スカイ、ピスタチオの順に色分けする。変更は一度の Undo で戻せる |
 | [Petit Fours Touch and Assign.lua](Petit%20Fours%20Touch%20and%20Assign.lua) | 最後に操作した FX パラメータに REAPER 標準の LFO を設定する |

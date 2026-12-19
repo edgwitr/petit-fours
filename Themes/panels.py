@@ -170,7 +170,7 @@ def waffle(p):
 
 
 def mixer(p):
-    """Put inserts beside the meter, preserving their height in a short dock."""
+    """Keep strip width fixed. Use extra height for the insert list."""
     def rgb(role):
         return ' '.join(map(str,p[role]))
     layouts=[]
@@ -181,23 +181,21 @@ def mixer(p):
             return ('+ '+offset+' ' if offset else '')+'['+rect+']'
         layouts.extend([
             f'Layout "{name}"{folder}', 'clear mcp.*',
-            'set mcp.size '+box(208,320,0,190),
+            'set mcp.size '+box(80,320,0,204),
             "custom mcp.custom.waffleFrame '' 0 '' 'pf_frame'",
             'set mcp.custom.waffleFrame [0 0 w h]',
             'custom mcp.custom.waffleFace',
             'set mcp.custom.waffleFace [0 0 w h]',
             f'set mcp.custom.waffleFace.color ?track_selected [0 0 0 0 {rgb("selected")} 255] [0 0 0 0 {rgb("panel")} 255]',
-            'custom mcp.custom.waffleWell',
-            'set mcp.custom.waffleWell '+box(9,36,122,-105),
-            f'set mcp.custom.waffleWell.color [0 0 0 0 {rgb("paper")} 255]',
             'custom mcp.custom.waffleStripe',
-            'set mcp.custom.waffleStripe '+box(12,6,184,4),
+            'set mcp.custom.waffleStripe '+box(7,5,66,4),
             f'set mcp.custom.waffleStripe.color ?trackcolor_valid [0 0 0 0 trackcolor_r trackcolor_g trackcolor_b 255] [0 0 0 0 {rgb("berry")} 255]',
-            'front mcp.custom.waffleWell mcp.custom.waffleStripe mcp.custom.waffleFrame',
+            'front mcp.custom.waffleStripe mcp.custom.waffleFrame',
             'set mcp.extmixer.mode [1]',
-            'set mcp.extmixer.position '+box(11,38,118,-109),
-            f'set mcp.fxlist.font [{font} {round(20*s)} {round(100*s)} {round(118*s)}]',
-            f'set mcp.label.font [{font+2}]',
+            f'set insertH h<{round(274*s)} [0] - [h] [{round(212*s)}]',
+            'set mcp.extmixer.position insertH{0}>0 + '+box(6,32,68,0)+' [0 0 0 insertH{0}] [0]',
+            f'set mcp.fxlist.font [{font} {round(18*s)} {round(60*s)} {round(68*s)}]',
+            f'set mcp.label.font [{font}]',
             f'set mcp.label.color [{rgb("ink")}]',
             f'set mcp.trackidx.color [{rgb("soft")}]',
             f'set mcp.volume.label.color [{rgb("ink")}]',
@@ -205,13 +203,17 @@ def mixer(p):
             'set mcp.pan.fadermode [1]',
         ])
         for k,coords in {
-            'trackidx':(10,12,22,20),'label':(34,12,164,20),
-            'meter':(139,38,25,-108),'volume':(169,38,27,-108),
-            'fx':(10,-63,20,20),'fxbyp':(31,-63,16,20),'io':(53,-66,25,28),
-            'env':(84,-63,40,20),'volume.label':(137,-63,63,20),
-            'recarm':(10,-33,24,20),'recmon':(38,-33,20,20),
-            'pan':(89,-33,20,20),'mute':(145,-33,20,20),'solo':(173,-33,20,20)
+            'trackidx':(4,10,18,19),'label':(23,10,53,19),
+            'fx':(6,-76,19,19),'fxbyp':(26,-76,14,19),'io':(46,-79,27,26),
+            'volume.label':(6,-55,68,18),'recarm':(5,-32,22,22),
+            'mute':(30,-31,19,19),'solo':(53,-31,19,19)
         }.items():
             layouts.append(f'set mcp.{k} '+box(*coords))
+        layouts.extend([
+            'set mcp.pan + [0 insertH{0}] '+box(6,34,20,20),
+            'set mcp.env + [0 insertH{0}] '+box(31,34,42,20),
+            'set mcp.meter + '+box(9,59,25,-142)+' - [0 insertH{0}] [0 0 0 insertH{0}]',
+            'set mcp.volume + '+box(40,59,30,-142)+' - [0 insertH{0}] [0 0 0 insertH{0}]',
+        ])
         layouts.extend(['front mcp.extmixer mcp.meter mcp.label mcp.volume mcp.trackidx','endLayout'])
     return '\n'.join(layouts)+'\n'

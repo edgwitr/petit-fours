@@ -82,7 +82,7 @@ REAPER 7 での実装を検討するための原寸モック。操作や音声�
 - 左端とミキサー上端の色は同じトラックを表す。選択状態は背景、録音待機は REC の着色でも示す。図の MIDI、ツールバー、インサート名は使用例。
 
 実装は [WALTER](https://www.reaper.fm/sdk/walter/walter.php) の TCP、MCP、Transport に分ける。
-Waffle のミキサーは図の 164 から幅 208 に広げ、フェーダーとメーターの左にインサートとセンドを配置した。FX が見えない場合は Mixer のメニューで Show FX inserts を確認する。
+Waffle のミキサーは等倍で幅 80 固定。高さ 274 以上で名前の下にインサートとセンドの領域を設ける。低いときは FX ボタンから開く。長い名前は省略される。録音モニターは左のトラックで操作する。FX が見えない場合は Mixer のメニューで Show FX inserts を確認する。
 対象トラックを選び Track → Track layout → Track Panel と Mixer Panel でそれぞれ Waffle を選ぶ。元に戻すときは Global layout default か以前のレイアウトを選ぶ。A・B・C はそのまま。高さ 56 未満なら下段を、幅 270 未満なら録音入力欄を隠す（等倍）。高さ 107 以上では左のトラックにも FX リストを表示。マスターとトランスポートは従来の配置。フォルダー階層と高 DPI の実機確認は未完了。
 
-[Launcher](../Actions/waffle/README.md#launcher-で小節を組み替える) は別途選べる Lua 部品。トラックのレイアウト単独ではスクリプト登録不要。
+[Device Rack](../Actions/waffle/README.md#device-rack) は別途選べる Lua 部品。トラックのレイアウト単独ではスクリプト登録不要。

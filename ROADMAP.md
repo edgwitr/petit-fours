@@ -159,8 +159,10 @@
 - [x] [Waffle の Lua 試作](Actions/waffle/README.md)。7 パネルと共通トランスポート、キーごとの操作列、独自画面、標準 MIDI への書き出しを実装。既存テーマと並行して試す。
 - [ ] 実マウスと高 DPI、テーマ切替、ドッキング、大規模プロジェクト、録音中の挙動を確認。既存 MIDI の読み戻しと再生位置の同期を検討。
 - [x] Waffle の選択式 TCP と [Launcher](Actions/waffle/README.md#launcher-で小節を組み替える) の 4/4 MIDI 試作。Glasshouse で小節の組み替え、予約、曲末への追加、Undo を確認。
-- [ ] [一度は試す GUI 案と評価方法](Design/Waffle.md#一度は試す-gui-案) の Focus、Recording、Device Rack、Scene Folder、Inspector、Command Palette をそれぞれ試作する。
-- [x] [Waffle レイアウト](Themes/README.md#waffle-レイアウト案)の TCP と MCP に FX 欄を設け、下部ドックで Mixer と Clip Launcher の切替を検証。
+- [ ] [一度は試す GUI 案と評価方法](Design/Waffle.md#一度は試す-gui-案) の Focus、Recording、Scene Folder、Inspector、Command Palette をそれぞれ試作する。
+- [x] [Waffle レイアウト](Themes/README.md#waffle-レイアウト案)の幅 80 の Mixer と Device Rack を下部で切り替える。
+- [x] [専用曲での独立 MIDI 再生](Design/Waffle.md#クリップ再生の実験)。曲末に追加せず 3 パートのうち 1 つを次の小節で変更。
+- [ ] クリップ統合前に手動予約、先読み、停止・シーク、長時間反復、別プロジェクトとの分離を確認。
 - [ ] 演奏と編集でクリップとアレンジの表示面積を切り替える。階層、録音入力、縮小時、150・200% 表示、マスターとトランスポートの配置も検証する。
 - [ ] 短いループの格子編集は別の試作にする。Biscuit の 1 小節にベースと和音を重ね、4 小節の変化を作る。既存アイテムを壊さず、同期・停止・Undo が成立し、標準編集より手順が減るかを比べる。
 

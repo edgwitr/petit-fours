@@ -452,3 +452,10 @@ REAPER 7.86、macOS arm64。Glasshouse の 3 トラック目の Biscuit を原�
 - [x] tests/launcher.lua で異なる 2 列の選択を別のトラックに書き出し、各音程を検査。再生中、予約中、選択中の描画を模擬テスト。実機の音声出力と位置線の時間差は未測定。
 - [x] macOS REAPER 7.86、1920 × 1050。Chocolat と Whipped Cream で左の FX 欄と幅 208 のミキサーを確認。インサートを背景より前に出し、明色の黒い空欄を解消。
 - [x] Glasshouse の下部ドックで 3 行 × 4 列を表示。キー 1 → 3 で 5・6 小節目に各 3 アイテムができ、6 小節目と 3 列目の再生位置が対応。停止後 U 2 回で追加分が消えた。同じタブで曲を開き直した場合も 3 行の名前を確認。
+
+### 幅 80 の Mixer と Device Rack
+
+- [x] macOS REAPER 7.86、1920 × 1050。Chocolat の一時プロジェクトで 24 本中マスター以外に 22 本を全幅表示。Whipped Cream で CandyRush の 8 本を確認。
+- [x] CandyRush の 5 番で Sprout → Assort をドックに表示。tests/waffle.lua で選択追従とバイパス対象を検査。
+- [x] [Clip Lab](Design/Waffle.md#クリップ再生の実験) で 3 周分の MIDI とアイテム数を検査。音声を試聴。
+- [ ] 高いドックでの FX 一覧、150%・200% 実機、録音中の切替を確認。

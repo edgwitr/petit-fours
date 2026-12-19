@@ -62,3 +62,22 @@ keystroke=0
 draw()
 assert(button==t2 and t2.I_SOLO==1 and undo==3)
 print('Waffle: mouse, draft isolation, notes, overlap, sends, feedback, custom panel and key sequence OK')
+
+local shown
+reaper.TrackFX_GetCount=function(t) return t==t1 and 2 or 1 end
+reaper.TrackFX_GetFXName=function(_,i) return true,i==0 and 'Sprout' or 'Assort' end
+reaper.TrackFX_GetEnabled=function(t,i) return t[i]~=false end
+reaper.TrackFX_SetEnabled=function(t,i,v) t[i]=v end
+reaper.TrackFX_GetNumParams=function() return 3 end
+reaper.TrackFX_Show=function(t,i,mode) shown={t,i,mode} end
+gfx.h=238
+active=t1
+dofile('Actions/Waffle.lua')
+click(500,60)
+assert(shown[1]==t1 and shown[2]==1 and shown[3]==3)
+click(640,60)
+assert(t1[1]==false and undo==4)
+active=t2
+click(390,60)
+assert(t2[0]==false and t1[0]==nil and undo==5)
+print('Device Rack: compact dock, FX order, bypass and track change OK')

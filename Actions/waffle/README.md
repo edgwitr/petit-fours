@@ -1,6 +1,12 @@
 # Waffle の Lua 部品
 
-REAPER 7 の内蔵 Lua と gfx で動く試作。Actions フォルダをまとめて置き、Actions → Show action list → New action → Load ReaScript で [Waffle.lua](../Waffle.lua) を登録すると Clip Launcher が開く。試作一式の比較には [PanelLab.lua](../PanelLab.lua) を登録する。[Waffle 全体の方針と GUI 案](../../Design/Waffle.md) も参照。起動時の読み込みや既存テーマの変更は不要。Chocolat が基本色で、Whipped Cream に切り替えると明色になる。
+REAPER 7 の内蔵 Lua と gfx で動く試作。Actions フォルダをまとめて置き、Actions → Show action list → New action → Load ReaScript で [Waffle.lua](../Waffle.lua) を登録して実行すると Device Rack が開く。試作一式の比較には [PanelLab.lua](../PanelLab.lua) を登録する。[Waffle 全体の方針と GUI 案](../../Design/Waffle.md) も参照。起動時の読み込みや既存テーマの変更は不要。Chocolat が基本色で、Whipped Cream に切り替えると明色になる。
+
+## Device Rack
+
+[CandyRush.RPP](../../Examples/CandyRush.RPP) の 5 番を選ぶと、Sprout、Assort の順に設定値を表示する。名前で個別の編集画面を開き、On / Off でバイパスを切り替える。値とバーは読み取り専用。先頭の選択トラックに追従し、長いチェーンは左右の矢印で送る。標準の Mixer へはドックのタブで戻る。閉じるときはラックにフォーカスして Esc。曲のレイアウトや選択状態は変更しない。
+
+Waffle.lua の setup 内で `parameters = { Sprout = { 3, 1, 2 }, Assort = { 2, 3 } },` のように、表示するパラメーターの番号を 0 起点で指定できる。高さに収まる分だけ表示する。単独表示は `dock = 0`。旧 Waffle.lua をキーに登録していた場合も動作がラックに変わる。以前の曲末追加を使う場合は ClipCapture.lua を登録する。
 
 ## 自分の操作を作る
 
@@ -67,9 +73,9 @@ Grid の下書きは曲・トラックごとに分かれ、終了時に消える
 
 ## Launcher で小節を組み替える
 
-Waffle.lua は手動で起動すると REAPER のドックに入る。ドックの位置は環境に従う。下部で Mixer と並べると、曲を見ながらタブで切り替えられる。単独でドックに入れた場合は本体のトランスポートを使う。最小 760 × 132、3 行なら高さ 209 以上が目安。独立ウィンドウで起動するには設定の `dock = 1` を `dock = 0` にする。キー操作はランチャーにフォーカスがあるときに有効。元のノートを編集したときは停止して Reload で読み直す。
+[ClipCapture.lua](../ClipCapture.lua) は独立ウィンドウで起動する。下記の操作はこのウィンドウにフォーカスがあるときに有効。
 
-[Glasshouse.RPP](../../Examples/Glasshouse.RPP) を開き、登録済みの Waffle.lua を実行する。各行はトラック、左から第 1〜4 小節。セル内の短い線は音程とタイミングの抜粋。
+[Glasshouse.RPP](../../Examples/Glasshouse.RPP) を開き、ClipCapture.lua を実行する。各行はトラック、左から第 1〜4 小節。セル内の短い線は音程とタイミングの抜粋。
 
 1. Scene ボタンか **1〜4** で列全体を再生する。再生中は次の小節へ予約する。
 2. 各行のセルまたは Rest を選び **C** で組み合わせを実行する。クリックだけではまだ鳴らない。Tab と Enter でも選べる。ピンクは選択、オレンジは予約、ミントは再生中。位置線は REAPER の再生位置を示す。

@@ -3,11 +3,14 @@
   MARKER 1 0 "Sprout" 0 0 1
   MARKER 2 7.5 "Sprout + Assort" 0 0 1
   <TRACK
+    LAYOUTS "Waffle" "Waffle"
+    TRACKHEIGHT 72 0 0 0 0 0
+    PEAKCOL 28370285
     NAME "01  Candy Rush / Dry"
     VOLPAN 0.85 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
-      SHOW 1
+      SHOW 0
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
@@ -66,6 +69,9 @@
     >
   >
   <TRACK
+    LAYOUTS "Waffle" "Waffle"
+    TRACKHEIGHT 72 0 0 0 0 0
+    PEAKCOL 26837247
     NAME "02  Fizzy Keys / Dry"
     VOLPAN 0.64 0 -1 -1 1
     MAINSEND 1 0
@@ -187,6 +193,9 @@
     >
   >
   <TRACK
+    LAYOUTS "Waffle" "Waffle"
+    TRACKHEIGHT 72 0 0 0 0 0
+    PEAKCOL 24098047
     NAME "03  Berry Wobble / Dry"
     VOLPAN 0.74 0 -1 -1 1
     MAINSEND 1 0
@@ -248,6 +257,9 @@
     >
   >
   <TRACK
+    LAYOUTS "Waffle" "Waffle"
+    TRACKHEIGHT 72 0 0 0 0 0
+    PEAKCOL 33533375
     NAME "04  Sugar Shards / Dry"
     VOLPAN 0.61 0 -1 -1 1
     MAINSEND 1 0
@@ -297,6 +309,10 @@
     >
   >
   <TRACK
+    LAYOUTS "Waffle" "Waffle"
+    TRACKHEIGHT 72 0 0 0 0 0
+    PEAKCOL 28370285
+    SEL 1
     NAME "05  Candy Rush / Assort"
     VOLPAN 0.85 0 -1 -1 1
     MAINSEND 1 0
@@ -365,6 +381,9 @@
     >
   >
   <TRACK
+    LAYOUTS "Waffle" "Waffle"
+    TRACKHEIGHT 72 0 0 0 0 0
+    PEAKCOL 26837247
     NAME "06  Fizzy Keys / Assort"
     VOLPAN 0.64 0 -1 -1 1
     MAINSEND 1 0
@@ -491,6 +510,9 @@
     >
   >
   <TRACK
+    LAYOUTS "Waffle" "Waffle"
+    TRACKHEIGHT 72 0 0 0 0 0
+    PEAKCOL 24098047
     NAME "07  Berry Wobble / Assort"
     VOLPAN 0.74 0 -1 -1 1
     MAINSEND 1 0
@@ -557,6 +579,9 @@
     >
   >
   <TRACK
+    LAYOUTS "Waffle" "Waffle"
+    TRACKHEIGHT 72 0 0 0 0 0
+    PEAKCOL 33533375
     NAME "08  Sugar Shards / Assort"
     VOLPAN 0.61 0 -1 -1 1
     MAINSEND 1 0
