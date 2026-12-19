@@ -21,6 +21,14 @@ def check_controls(z, folder, scale):
         assert len(raw) == h*stride and not any(raw[::stride]), key
         return [raw[i+1:i+stride] for i in range(0,len(raw),stride)]
 
+    for group in (["tab_"+d+suffix for d in ("up","down") for suffix in ("","_sel")],
+                  ["transport_status_bg","transport_status_bg_err"]):
+        images = [tuple(pixels(k)) for k in group]
+        assert len(set(images)) == len(group)
+        for rows in images:
+            assert rows[0].count(bytes.fromhex("ff00ffff")) == int(13*scale)+1
+            assert rows[len(rows)//2][len(rows[0])//2+3] == 255
+    assert pixels("transport_status_bg")[1][7] == 255
     frame = pixels('pf_frame')
     size = int(36*scale)+2
     assert len(frame)==size and len(frame[0])==size*4
@@ -114,6 +122,7 @@ for name in ['Chocolat', 'Whipped Cream']:
         rc=z.read(title+'/rtconfig.txt').decode('latin1')
         for panel in ('tcp','mcp','master.mcp'):
             assert f"custom {panel}.custom.pfFrame '' 0 '' 'pf_frame'" in rc
+        assert re.search(r"set trans\.status\.margin\s+\* Scale \[14 0 14 0\]", rc)
         assert "custom tcp.custom.pfCake '' 0 '' 'pf_cake'" in rc
         colors=dict(re.findall(r'^(\w+)=(-?\d+)',text,re.M))
         if name=='Whipped Cream':

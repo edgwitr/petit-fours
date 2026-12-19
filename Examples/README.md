@@ -35,7 +35,9 @@ Praline Sundae では 1 小節目の下降形が 3 小節目で上向きに変�
 
 ### Charlotte の発音・変調・経路を試す
 
-[CharlotteDuo](CharlotteDuo.RPP) ・ [CharlotteExpression](CharlotteExpression.RPP) ・ [CharlotteGlaze](CharlotteGlaze.RPP) ・ [CharlotteMosaic](CharlotteMosaic.RPP) ・ [CharlotteOrchard](CharlotteOrchard.RPP) ・ [CharlottePetals](CharlottePetals.RPP) ・ [CharlottePollen](CharlottePollen.RPP) ・ [CharlotteRack](CharlotteRack.RPP) ・ [CharlotteRibbon](CharlotteRibbon.RPP) ・ [CharlotteSorbet](CharlotteSorbet.RPP)
+CharlotteParfait で Petals と Orchard を交互にソロにすると、和音のエンベロープとオシレーターの変調を聴き比べられる。
+
+[CharlotteDuo](CharlotteDuo.RPP) ・ [CharlotteExpression](CharlotteExpression.RPP) ・ [CharlotteGlaze](CharlotteGlaze.RPP) ・ [CharlotteMosaic](CharlotteMosaic.RPP) ・ [CharlottePollen](CharlottePollen.RPP) ・ [CharlotteRack](CharlotteRack.RPP) ・ [CharlotteRibbon](CharlotteRibbon.RPP) ・ [CharlotteSorbet](CharlotteSorbet.RPP)
 
 ### Patisserie の配線を試す
 

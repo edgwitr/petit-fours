@@ -4,6 +4,7 @@ from confections import Sprite, mix, BISCUIT, COCOA, CREAM
 
 
 def layout(text,p):
+    text = text.replace("[transMargin{0} 0 transMargin{0} 0]", "[14 0 14 0]")
     # Same width on selection and record arm so adjacent channels stay put.
     widths = dict(tcpLabelLength=152,hideTcpPanBlock=0,tcpMeterBorder=4,tcpMeterWidth=24,
                   mcpWidth=104,mcpWidthSel=104,mcpWidthRecarm=104)
@@ -71,3 +72,40 @@ def cake(s,p):
     c.line(-23,-6,-26,-4,2,p['mint'])
     c.line(-12,8,-16,9,1.6,p['lavender'])
     return c.png()
+
+
+def accents(s,p):
+    # Preserve rounded ends when REAPER stretches the centre under native text.
+    def plaque(height,pad):
+        w,h=int(40*s)+2,int(height*s)+2
+        c=Sprite(w,h,s)
+        c.x,c.y=w/(2*s),h/(2*s)
+        for i in range(int(13*s)+1):
+            c.guides.update(((i,0),(w-1-i,h-1)))
+        for i in range(int(pad*s)+1):
+            c.guides.update(((0,i),(w-1,h-1-i)))
+        return c
+
+    for direction,edge in [('up',1),('down',-1)]:
+        for selected in (False,True):
+            c=plaque(22,8)
+            rim=p['berry'] if selected else p['line']
+            fill=p['panel'] if selected else p['paper']
+            c.box(0,0,38,21,8,rim)
+            c.box(0,-edge*.6,36,18,7,fill)
+            c.box(0,-edge*8,23,1,.5,mix(fill,CREAM,.45))
+            if selected:
+                c.box(0,edge*9,26,2,1,rim)
+            yield 'tab_'+direction+('_sel' if selected else ''),c.png()
+
+    for suffix,accent in [('',p['mint']),('_err',p['berry'])]:
+        c=plaque(32,12)
+        # Cover the rectangular status background beneath transparent corners.
+        c.box(0,0,40,32,0,p["base"])
+        c.box(0,0,40,32,11,accent)
+        c.box(0,0,37,29,10,p['paper'])
+        for sign in (-1,1):
+            c.dot(sign*14,0,2,accent)
+            for y in (-5,5):
+                c.dot(sign*14,y,1,BISCUIT)
+        yield 'transport_status_bg'+suffix,c.png()

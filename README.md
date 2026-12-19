@@ -605,7 +605,7 @@ LFO など負の値も出す制御元は、負の区間で変調方向が反転�
 2. Phase は位相を最大 ±0.5 周期ずらす。Ring は波形同士を掛け、Linear FM は周波数を線形に変える。右の % を上下にドラッグして量を決める。Sync は送り側の先頭の Unison が一周した時点で位相をリセットし、音量にも変調量にも依存しない。
 3. 送り側の **Mix** を **Mod only** にすると、行名に * が付き、変調だけが残る。変調信号は打鍵ごとに Level の後、Pan・グループ処理の前で分岐する。送り側を削除すると受け側は Direct に戻る。
 
-[Charlotte Orchard](Examples/CharlotteOrchard.RPP) では、Osc A の Tune を Step D、Level を Env F、Pan を Draw E が動かす。Macro 5 を上げると、1 オクターブ下の Osc B が前に出る。[Charlotte Parfait](Examples/CharlotteParfait.RPP) では両方の音を Sift に通した後に FX も重ねている。
+[Charlotte Parfait](Examples/CharlotteParfait.RPP) の **Orchard** では、Osc A の Tune を Step D、Level を Env F、Pan を Draw E が動かす。Macro 5 を上げると、1 オクターブ下の Osc B が前に出る。両方の音を Sift に通した後に FX も重ねている。
 
 ### RACK で変調を組み合わせる
 
@@ -635,7 +635,7 @@ Math と Hold は既存の変調元、Macro、自分より左の枠を入力に�
 
 ### RACK で音ごとに表情をつける
 
-[Charlotte Petals](Examples/CharlottePetals.RPP) は少しずつずらして弾く三和音のデモ。
+[Charlotte Parfait](Examples/CharlotteParfait.RPP) の **Petals** をソロにして、和音の響きを聴いてみよう。
 Env C が打鍵から 220 ms でフィルターを開き、Env D が 870 ms かけてビブラートを深くする。
 後から弾いた音は、先に鳴っている音のエンベロープに影響しない。
 

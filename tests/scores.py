@@ -168,9 +168,6 @@ expression=line('0/60/2/69 3/64/11/90','0/67/2/76 3/69/10/98 14/67/1/58',
                 wheel=[(6,13,111,15),(22,28,127,30),(35,43,94,45),(55,61,116,63)])
 rack=line('0/50/14/86','0/57/6/68 8/60/7/79','0/55/15/80','0/53/9/73 11/52/4/61')
 mosaic=line('0/41/10/94 12/53/3/63','0/48/14/80','0/43/6/87 8/50/7/72','0/45/12/96')
-orchard=line('0/50/15.8/85','0/48/11/72 12/55/3/60','0/43/15.8/89','0/45/7/76 8/48/6/69')
-petals=chords([(50,57,64),(48,55,62),(46,53,62),(45,52,61)],
-              [[(0,14,72)],[(1,11,60)],[(0,15,79)],[(0,12,65)]],245)
 pollen=line('0/53/5/86 7/60/6/70','0/63/9/80 11/62/3/61','0/58/4/74 5/60/8/89','1/55/11/70',swing=30)
 parfait=[
  chords([(53,60,64),(52,59,62),(50,57,60),(48,55,59),(46,53,57),(48,55,58),(50,57,60),(52,55,59)],
@@ -471,8 +468,8 @@ scores={'Glasshouse':[glass,glass_low,beats([[0,6,11],[0,6,10,14],[0,6,9,11],[0,
         'Mousse':mousse,'Tide':tide,'SproutSprig':[sprig]*2,'CharlotteGarden':garden,
         'Assort':[assort],'Coulis':[coulis],'Bloom':[bloom],'Lilac':[lilac],'Wafer':[wafer],'SugarYeast':[wafer],
         'Prism':[prism]*2,'Praline':[praline]*4,'Cinnamon':[cinnamon],
-        'CharlotteExpression':[expression],'CharlotteRack':[rack],'CharlotteOrchard':[orchard],
-        'CharlottePetals':[petals],'CharlotteMosaic':[mosaic],'CharlottePollen':[pollen],
+        'CharlotteExpression':[expression],'CharlotteRack':[rack],
+        'CharlotteMosaic':[mosaic],'CharlottePollen':[pollen],
         'CharlotteParfait':parfait}
 
 def arrange(name,project):

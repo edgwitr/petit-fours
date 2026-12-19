@@ -215,22 +215,20 @@ def rack_demo():
     state = encode_state(depths+via+shapes+rates+sync)
     return expression(state)
 
-def envelope_demo(parfait=False):
+def envelope_demo():
     # Env C opens the filter, Env D fades in vibrato on both oscillators.
     depths, via = [0]*220, [0]*140
     depths[160], depths[182], depths[183] = 48, 3, 3
     via[102] = via[103] = 18
     payload = depths+via+[0]*8+[-1,-1,5.25]+[0]*9
     payload += [220,560,22,300,870,400,82,240]+[0]*16
-    fx_patch = []
-    if parfait:
-        # Macro 1 opens the synth filter and increases Ripple's wet mix.
-        payload[80] = 42
-        fx_patch = [0]*584
-        fx_patch[0] = 4
-        fx_patch[8:20] = [2,0,0.52,0,0,0.6,0,0,0.08,1,0.62,1]
-        fx_patch[296] = 1
-        fx_patch[340:344] = [1]*4
+    # Macro 1 opens the synth filter and increases Ripple's wet mix.
+    payload[80] = 42
+    fx_patch = [0]*584
+    fx_patch[0] = 4
+    fx_patch[8:20] = [2,0,0.52,0,0,0.6,0,0,0.08,1,0.62,1]
+    fx_patch[296] = 1
+    fx_patch[340:344] = [1]*4
     song = expression(encode_state(payload,fx_patch)).replace('Rack - C x E and H','Petals - two envelopes')
     return song
 
@@ -240,8 +238,6 @@ def check_demo(path,template):
         path.write_text(song)
     assert path.read_text()==song
 
-petals = root/'Examples/CharlottePetals.RPP'
-check_demo(petals,envelope_demo())
 
 
 def mosaic_demo():
@@ -282,8 +278,6 @@ def oscillators(song,settings):
     params=song.split('charlotte.jsfx" ""\n        ')[1].splitlines()[0]
     return song.replace(params,settings+' '+' '.join(params.split()[12:]))
 
-orchard=root/'Examples/CharlotteOrchard.RPP'
-check_demo(orchard,orchard_demo())
 
 
 rack = root/'Examples/CharlotteRack.RPP'
@@ -301,7 +295,7 @@ assert demo.read_text()==project()
 def parfait_demo():
     # Eight bars. The oscillator rack answers a slowly opening pad.
     header='<REAPER_PROJECT 0.1 "7.35/OSX-arm64" 0\n  TEMPO 100 4 4\n'
-    for i,(source,name,level) in enumerate([(envelope_demo(parfait=True),"Petals",0.32),
+    for i,(source,name,level) in enumerate([(envelope_demo(),"Petals",0.32),
                                             (orchard_demo(),"Orchard",0.42)]):
         track=source[source.index('  <TRACK'):].removesuffix('>\n')
         track=re.sub('NAME "[^"]+"',f'NAME "Parfait / {name}"',track)
@@ -508,7 +502,7 @@ def prism_demo():
 
 prism=root/'Examples/CharlottePrism.RPP'
 check_demo(prism,prism_demo())
-print('31 patches and thirteen Charlotte demos verified')
+print('31 patches and eleven Charlotte demos verified')
 
 
 
@@ -527,7 +521,7 @@ assert payload[17*10+9] == -100 and payload[220+9*10+9] == 13
 assert payload[404+5*68:404+5*68+4] == [4,20,13,0] and payload[215] == 35
 assert max(payload[404+68+4:404+68+12]) == 1
 
-for example in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen):
+for example in (demo,motion,rack,mosaic,parfait,pollen):
     states=list(read_states(example.read_text()))
     assert len(states)==(3 if example==demo else 2 if example==parfait else 1)
     for i,v in enumerate(states):
@@ -591,7 +585,7 @@ if '--check-shared' in sys.argv:
 if '--check-rack' in sys.argv:
     saved = Path(sys.argv[sys.argv.index('--check-rack')+1])
     original = root/'Examples'/saved.name
-    assert original in (demo,motion,rack,petals,mosaic,orchard,parfait,pollen,ribbon,duo,sorbet,glaze,prism) and not saved.samefile(original)
+    assert original in (demo,motion,rack,mosaic,parfait,pollen,ribbon,duo,sorbet,glaze,prism) and not saved.samefile(original)
     expected = [current_state(v) for v in read_states(original.read_text())]
     actual=list(read_states(saved.read_text()))
     if original in (ribbon,duo,sorbet,glaze,prism):

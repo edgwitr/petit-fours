@@ -12,12 +12,12 @@ DEFAULT = Path.home() / 'Library/Application Support/REAPER/ColorThemes/Default_
 # Role                 Chocolat   Whipped Cream   REAPER theme keys
 COLORS = """
 base       1C1518 FFF8EB col_main_bg2 col_mixerbg col_tracklistbg col_arrangebg col_tl_bg col_trans_bg region_lane_bg marker_lane_bg ts_lane_bg midi_rulerbg midi_leftbg midi_trackbg_outer1 docker_bg docker_shadow windowtab_bg vu_gr_bgcol
-paper      2B2225 FFFDFC col_tr1_bg midi_trackbg1 midi_inline_trackbg1 genlist_bg midieditorlist_bg col_main_editbk col_main_bg col_buttonbg col_main_3dhl col_transport_editbk docker_unselface
+paper      2B2225 FFFDFC col_tr1_bg midi_trackbg1 midi_inline_trackbg1 genlist_bg midieditorlist_bg col_main_editbk col_main_bg col_buttonbg col_main_3dhl col_transport_editbk docker_unselface io_3dhl
 alternate  34292D F7EEDC col_tr2_bg midi_trackbg2 midi_inline_trackbg2 midieditorlist_bg2 midi_trackbg_outer2
 panel      47373D F2E4D1 col_toolbar_frame docker_selface col_main_3dsh col_main_textshadow
 ink        FFF2DE 392520 col_main_text col_main_text2 genlist_fg genlist_seliafg midieditorlist_seliafg midieditorlist_fg midieditorlist_fg2 col_tcp_text col_tcp_textsel col_tl_fg col_toolbar_text midi_rulerfg midi_ccbut_text col_mi_label_float col_mi_label_float_sel docker_text_sel io_text col_offlinetext vu_gr_fgcol
 soft       D1BDB5 695249 col_tl_fg2 docker_text midioct midioct_inline col_main_resize2
-line       715660 C5A992 col_tr1_divline col_tr2_divline col_envlane1_divline col_envlane2_divline genlist_grid midieditorlist_grid midi_gridh midi_gridhc col_peaksedge col_peaksedge2
+line       715660 C5A992 col_tr1_divline col_tr2_divline col_envlane1_divline col_envlane2_divline genlist_grid midieditorlist_grid midi_gridh midi_gridhc col_peaksedge col_peaksedge2 io_3dsh
 grid       B299A1 654636 col_gridlines col_gridlines2 col_gridlines3 midi_grid1 midi_grid2 midi_grid3
 selected   374B44 D3EBDA selcol_tr1_bg selcol_tr2_bg col_seltrack col_seltrack2 midi_selpitch1 midi_selpitch2 genlist_seliabg midieditorlist_seliabg
 mint       6DEBC0 08694F col_toolbar_text_on col_trans_fg playcursor_color genlist_hilite col_vumid col_vumidi col_env1 marker_lane_text region_lane_text midi_noteon_flash marquee_outline areasel_outline col_routingact col_mi_fades
@@ -144,6 +144,8 @@ def build(source, directory):
                         scale = {'':1,'150/':1.5,'200/':2}[prefix]
                         for key,draw in [('frame',panels.frame),('cake',panels.cake)]:
                             out.writestr(title+'/'+prefix+'pf_'+key+'.png',draw(scale,roles))
+                        for key,sprite in panels.accents(scale,roles):
+                            out.writestr(title+"/"+prefix+key+".png",sprite)
                         template = base.read(folder+'/'+prefix+'toolbar_new.png')
                         for action in ('razor','marquee_cursor_selection'):
                             for state in ('on','off'):

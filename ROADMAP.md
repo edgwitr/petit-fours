@@ -145,6 +145,7 @@
 - [x] [Biscuit](Effects/biscuit.jsfx) のフェーダー、パッド、ステップにも共通の丸みと縁を使う。
 - [x] [Chocolat と Whipped Cream](Themes/README.md) のトラック、ミキサー、トランスポートにお菓子の操作部品を追加。標準の配置を維持。
 - [x] Whipped Cream のラベル、スクロールバー、メーターの暗い背景を修正。配布先で連動を導入・更新・解除できる [Lua 設定](Actions/README.md#テーマ連動) を追加。
+- [x] 上下のタブと中央の時刻表示に伸縮する角丸枠を追加。タブの選択と時刻表示のエラーを色で区別。
 - [x] メインツールバー、Automation、ミキサーメニュー、ROUTE、MONO、選択範囲・拍子・BPM・再生速度を両テーマで統一。macOS の丸い欧文書体を利用。
 - [x] 電源・位相・モニターの画像を追加。全 JSFX の個別テーマを廃止し、[Whipped Cream の自動判定](Actions/README.md#テーマ連動)に統一。
 - [x] [Examples](Examples/README.md) を曲、音色比較、操作例に分類。Glasshouse を最初に聴く曲にする。
