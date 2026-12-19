@@ -11,17 +11,28 @@ local keys={'12340','qwert','asdfg'}
 local names={lab.audio and 'Bells' or 'Lead','Bass','Drums'}
 local bells={'Up','Down','Pair','Run'}
 local choices={1,2,3}
+local tracks={}
+for i=1,3 do tracks[i]=r.GetTrack(project,i-1) end
+local scene=0
+local function publish()
+  -- One write publishes all three choices and a scene restart counter.
+  r.gmem_write(1,512*scene+choices[1]+8*choices[2]+64*choices[3])
+end
 local function start()
   if not lab then lab=loadLab(lengths) end
-  for i,v in ipairs(choices) do r.gmem_write(i*16384,v) end
+  scene=1
+  publish()
   lab.start(true)
 end
 local function stop()
   if lab then lab.stop() lab=nil end
 end
 local function selectCell(i,col)
-  choices[i]=col
-  if lab then r.gmem_write(i*16384,col)
+  if i then choices[i]=col else
+    choices={col,col,col}
+    scene=scene+1
+  end
+  if lab then publish()
   elseif col~=0 then start() end
 end
 local function frame()
@@ -30,6 +41,9 @@ local function frame()
     stop()
     g.quit()
     return
+  end
+  for i,t in ipairs(tracks) do
+    if not r.ValidatePtr2(project,t,'MediaTrack*') then stop() g.quit() return end
   end
   local state=r.GetPlayState()
   if lab and state~=1 then stop() end
@@ -52,82 +66,100 @@ local function frame()
     ui.text(0,4,g.w,'Clips   /   widen',5,13,true)
   else
     local tall=g.h>=380
-    local header=tall and 86 or 36
-    local row=math.min(136,(g.h-header-(tall and 42 or 0))//3)
-    local mini=w<128 and g.h>=620
-    if mini then row=math.min(208,(g.h-header)//3) end
+    local mini=w<128
     local cols=mini and 1 or 5
     local width=(w+4)//cols
+    local header=tall and 86 or 36
     local rows={}
     local bottom=header
-    local aligned=tall and not mini
-    for i=1,3 do
-      local track=r.GetTrack(project,i-1)
-      if not track then stop() g.quit() return end
+    local dock=g.dock(-1)
+    local aligned=not mini and dock&1==1 and r.DockGetPosition((dock>>8)&255)==1
+    if aligned then
+      local first=tracks[1]
+      local screen=r.GetMediaTrackInfo_Value(first,'I_TCPSCREENY')
+      local _,sy=g.clienttoscreen(0,0)
+      local _,below=g.clienttoscreen(0,1)
+      local offset=(screen-sy)*(below<sy and -1 or 1)-r.GetMediaTrackInfo_Value(first,'I_TCPY')
+      if offset>=36 and offset<g.h then header=math.floor(offset) end
+    end
+    for i,track in ipairs(tracks) do
       local y=header+r.GetMediaTrackInfo_Value(track,'I_TCPY')
       local height=r.GetMediaTrackInfo_Value(track,'I_TCPH')
-      if y<bottom or height<62 or y+height>g.h-36 then aligned=false end
-      rows[i]={y,height}
-      bottom=y+height
-    end
-    if not aligned then
-      for i=1,3 do rows[i]={header+(i-1)*row,row} end
-      bottom=header+3*row
+      if not aligned then
+        height=math.min(mini and 208 or 136,(g.h-header)//3)
+        y=header+(i-1)*height
+      end
+      local top=math.max(header,y)
+      local edge=math.min(g.h,y+height)
+      rows[i]={top,edge-top}
+      bottom=math.max(bottom,edge)
     end
     if w>=132 then ui.text(pad,4,w-64,locked and 'Busy' or lab and 'Bar '..(bar+1) or 'Clips',4,17) end
     if not locked then ui.button(g.w-pad-math.min(w,64),4,math.min(w,64),lab and 'Stop' or 'Play',toggle,lab and 7 or 6,28) end
-    if tall then
+    if header>=48 then
       for beat=0,3 do
         ui.box(pad+beat*(w+4)//4,39,w//4-3,4,lab and beat==math.floor(q%4) and 8 or 3)
       end
     end
-    if tall and not mini then
-      ui.text(pad,51,w,narrow and 'Next bar' or 'Launch on next bar',5,13)
+    for j=1,5 do
+      local col=j%5
+      local function launch() selectCell(nil,col) end
+      if k==('zxcvb'):byte(j) and not locked then ui.pending=launch end
+      if header>=76 and not mini then
+        local label=col==0 and 'Rest' or 'S'..col
+        if width>=56 then label=('ZXCVB'):sub(j,j)..'  '..label end
+        ui.button(pad+(j-1)*width,header-32,width-4,label,not locked and launch,nil,28)
+      end
     end
     for i,line in ipairs(keys) do
       local base=i*16384
       local y,rh=table.unpack(rows[i])
-      local height=math.min(96,(rh-26)//(mini and 5 or 1))
-      local addr=base+32+4*(bar%4)
-      local active=lab and r.gmem_read(addr+2)==bar and r.gmem_read(addr+1)
-      local phase=lab and r.gmem_read(base+24+bar%4) or 0
-      local length=active and lab.lengths[i][active] or 1
-      local target=choices[i]
       local hot=k>0 and k<128 and line:find(string.char(k):lower(),1,true)
-      ui.text(pad,y-3,mini and w or w-48,mini and names[i]:sub(1,3) or names[i],4,15,mini)
-      local status=active==0 and 'Rest' or active and ('%d/%d'):format(phase+1,length) or ''
-      if not mini then ui.text(g.w-pad-45,y-3,45,status,5,13,true) end
-      for j=1,5 do
-        local col=j%5
-        local x=pad+(j-1)%cols*width
-        local top=y+25+(j-1)//cols*height
-        local on=active==col
-        local queued=target==col and not on
-        local label=line:sub(j,j):upper()
-        local split=height>=49 and width>=44
-        local detail
-        if split or width>=68 then
-          detail=j==5 and 'Rest' or spans[i][j]..'b'
-          if names[i]=='Bells' and j<5 then detail=bells[j] end
-          if not split then label=label..' '..detail end
+      if hot and not locked then ui.pending=function() selectCell(i,hot%5) end end
+      if rh>=21 then
+        local inset=rh>=60 and 25 or 2
+        local height=(rh-inset)//(mini and 5 or 1)
+        local addr=base+32+4*(bar%4)
+        local active=lab and r.gmem_read(addr+2)==bar and r.gmem_read(addr+1)
+        local phase=lab and r.gmem_read(base+24+bar%4) or 0
+        local length=active and lab.lengths[i][active] or 1
+        local target=choices[i]
+        if inset==25 then
+          ui.text(pad,y-3,mini and w or w-48,mini and names[i]:sub(1,3) or names[i],4,15,mini)
+          local status=active==0 and 'Rest' or active and ('%d/%d'):format(phase+1,length) or ''
+          if not mini then ui.text(g.w-pad-45,y-3,45,status,5,13,true) end
         end
-        local function play() selectCell(i,col) end
-        if hot==j and not locked then ui.pending=play end
-        local accent=on and 6 or queued and (lab and 8 or 5)
-        ui.button(x,top,width-4,split and '' or label,not locked and play,accent,height-5)
-        if split then
-          local middle=top+(height-5)//2
-          local hover=g.mouse_x>=x and g.mouse_x<x+width-4 and g.mouse_y>=top and g.mouse_y<top+height-5
-          local ink=accent or (hover and not locked)
-          ui.text(x,middle-24,width-4,label,ink and 1 or 5,12,true)
-          ui.text(x,middle-7,width-4,detail,ink and 1 or 4,width<52 and 11 or 14,true)
-        end
-        if on and col>0 then
-          ui.box(x+3,top+height-10,math.floor((width-10)*(phase+q%4/4)/length),3,1)
+        for j=1,5 do
+          local col=j%5
+          local x=pad+(j-1)%cols*width
+          local top=y+inset+(j-1)//cols*height
+          local on=active==col
+          local queued=target==col and not on
+          local label=line:sub(j,j):upper()
+          local split=height>=49 and width>=44
+          local detail
+          if split or width>=68 then
+            detail=j==5 and 'Rest' or spans[i][j]..'b'
+            if names[i]=='Bells' and j<5 then detail=bells[j] end
+            if not split then label=label..' '..detail end
+          end
+          local function play() selectCell(i,col) end
+          local accent=on and 6 or queued and (lab and 8 or 5)
+          ui.button(x,top,width-4,split and '' or label,not locked and play,accent,height-5)
+          if split then
+            local middle=top+(height-5)//2
+            local hover=g.mouse_x>=x and g.mouse_x<x+width-4 and g.mouse_y>=top and g.mouse_y<top+height-5
+            local ink=accent or (hover and not locked)
+            ui.text(x,middle-24,width-4,label,ink and 1 or 5,12,true)
+            ui.text(x,middle-7,width-4,detail,ink and 1 or 4,width<52 and 11 or 14,true)
+          end
+          if on and col>0 then
+            ui.box(x+3,top+height-10,math.floor((width-10)*(phase+q%4/4)/length),3,1)
+          end
         end
       end
     end
-    if tall and not mini then
+    if bottom+30<=g.h and not mini then
       ui.text(pad,bottom,w,narrow and 'Space   /   Esc' or 'Space  Play / Stop     Esc  Close',5,13,true)
     end
   end

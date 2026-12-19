@@ -1,8 +1,12 @@
 @init
-function clip_enter(n) local(target span) (
-  target=min(4,max(0,floor(gmem[base])));
+function clip_enter(n) local(target span request scene) (
+  request=gmem[1];
+  scene=floor(request/512);
+  target=request ? (request>>((slider1-1)*3))&7 : gmem[base];
+  target=min(4,max(0,floor(target)));
   span=max(1,min(4,floor(gmem[base+16+target])));
-  phase=bar<0 || active!=target ? 0 : (phase+1)%span;
+  phase=scene!=last_scene || bar<0 || active!=target ? 0 : (phase+1)%span;
+  last_scene=scene;
   bar=n;
   active=target;
   source=active ? 1+(active-1+phase)%4 : 0;

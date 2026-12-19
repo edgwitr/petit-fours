@@ -6,8 +6,9 @@ local exit,frame,key,playing
 local cursor,left,right,rep=7,2,6,0
 local function noop() end
 local function id(_,q) return q end
-local dock
-gfx={mouse_x=0,mouse_y=0,mouse_cap=0,circle=noop,measurestr=function(s) return #s*7 end,
+local dock,scroll=nil,0
+gfx={dock=function() return dock end,clienttoscreen=function(x,y) return x,900-y end,
+     mouse_x=0,mouse_y=0,mouse_cap=0,circle=noop,measurestr=function(s) return #s*7 end,
      w=590,h=242,init=function(_,_,_,v) dock=v end,setfont=noop,set=noop,rect=noop,drawstr=noop,
      update=noop,quit=noop,getchar=function() return key end}
 reaper={
@@ -41,10 +42,20 @@ reaper={
 dofile('Actions/ClipManual.lua')
 assert(playing and left==0 and right==16 and rep==1 and cursor==0)
 assert(mem[16384+17]==3 and mem[32768+18]==2 and mem[49152+19]==1)
+local info=reaper.GetMediaTrackInfo_Value
+reaper.GetMediaTrackInfo_Value=function(i,k)
+  if k=='I_TCPY' then return (i-1)*83-scroll end
+  if k=='I_TCPSCREENY' then return 814-(i-1)*83+scroll end
+  if k=='I_TCPH' then return ({83,83,134})[i] end
+  return info(i,k)
+end
+local function choice(i)
+  return (mem[1]>>((i-1)*3))&7
+end
 local function press(c,a,b,d)
   key=c:byte()
   frame()
-  assert(mem[16384]==a and mem[32768]==b and mem[49152]==d)
+  assert(choice(1)==a and choice(2)==b and choice(3)==d)
 end
 press('4',4,2,3)
 press('t',4,0,3)
@@ -57,19 +68,13 @@ gfx.w,gfx.h=320,500
 gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=95,125,1
 key=0
 frame()
-assert(playing and mem[16384]==2 and mem[32768]==3 and mem[49152]==0)
+assert(playing and choice(1)==2 and choice(2)==3 and choice(3)==0)
 gfx.mouse_x=30
 frame()
-assert(mem[16384]==2)
+assert(choice(1)==2)
 gfx.mouse_cap=0
 frame()
 press(' ',2,3,0)
-local info=reaper.GetMediaTrackInfo_Value
-reaper.GetMediaTrackInfo_Value=function(i,k)
-  if k=='I_TCPY' then return ({0,83,166})[i] end
-  if k=='I_TCPH' then return ({83,83,134})[i] end
-  return info(i,k)
-end
 local function click(x,y)
   key=0
   gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=x,y,1
@@ -79,17 +84,30 @@ local function click(x,y)
 end
 gfx.w,gfx.h=335,1020
 click(104,139)
-assert(playing and mem[16384]==2)
+assert(playing and choice(1)==2)
 click(288,139)
-assert(mem[16384]==0 and mem[32768]==3)
+assert(choice(1)==0 and choice(2)==3)
 click(291,18)
 assert(not playing and mem[0]==0)
 gfx.w=247
 click(73,132)
-assert(playing and mem[16384]==2)
+assert(playing and choice(1)==2)
 click(73,218)
 click(166,310)
-assert(mem[32768]==2 and mem[49152]==4)
+assert(choice(2)==2 and choice(3)==4)
+click(73,65)
+assert(choice(1)==2 and choice(2)==2 and choice(3)==2)
+local previous=mem[1]
+press('x',2,2,2)
+assert(mem[1]==previous+512)
+press('g',2,2,0)
+assert(mem[1]//512==previous//512+1)
+press('b',0,0,0)
+assert(playing)
+scroll=80
+click(73,132)
+assert(choice(1)==0 and choice(2)==2 and choice(3)==0)
+scroll=0
 click(205,18)
 assert(not playing and mem[0]==0)
 print('Clip dock: aligned wide and narrow cells, stop and relaunch OK')

@@ -28,6 +28,7 @@ end
 r.gmem_attach('PetitFoursClipLab2')
 local read,write=r.gmem_read,r.gmem_write
 assert(read(0)==0,'Clip Lab already running')
+write(1,0) -- Automated plans use the individual lane addresses.
 local session=math.random(1,16777215)
 local players,expected,flags={},{},{}
 for i,row in ipairs(rows) do
