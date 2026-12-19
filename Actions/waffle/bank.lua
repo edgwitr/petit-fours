@@ -160,7 +160,16 @@ local function wav(s)
     local l,r=sample(j)
     peaks[k]=math.max(peaks[k] or 0,math.abs(l),math.abs(r))
   end
-  return {sample=sample,count=count,peaks=peaks},math.max(1,math.floor(count/hz/reaper.TimeMap2_QNToTime(0,4)+.5))
+  local function trim(first,last)
+    local a,b=math.floor(first*hz/1000+.5),math.floor(last*hz/1000+.5)
+    assert(first>=0 and a<b and b<=count,'Choose a range inside the WAV')
+    local function chunk(id,bytes)
+      return id..string.pack('<I4',#bytes)..bytes..(#bytes%2==1 and '\0' or '')
+    end
+    local body='WAVE'..chunk('fmt ',fmt)..chunk('data',data:sub(a*align+1,b*align))
+    return 'RIFF'..string.pack('<I4',#body)..body
+  end
+  return {sample=sample,count=count,peaks=peaks,hz=hz,trim=trim},math.max(1,math.floor(count/hz/reaper.TimeMap2_QNToTime(0,4)+.5))
 end
 
 local function writeAudio(clip,frames,at)
@@ -250,7 +259,7 @@ function B.edit(row,col,path,bars,body)
   local nextRow=table.move(row,1,#row,1,{})
   extend(nextRow,col)
   nextRow.folder,nextRow.track,nextRow.bypass=row.folder,row.track,row.bypass
-  nextRow.source=row.source
+  nextRow.source,nextRow.arrangement=row.source,row.arrangement
   if type(path)=='table' then
     nextRow[col]=path
   elseif path then

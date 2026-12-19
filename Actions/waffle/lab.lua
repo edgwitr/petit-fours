@@ -116,11 +116,11 @@ local function start(loop)
     for lane,i in ipairs(lanes) do
       local t=tracks[i]
       inserted[t]={}
-      local function insert(player,index,printMode)
+      local function insert(player,index,mode)
         local fx=r.TrackFX_AddByName(t,'JS: Petit Fours - Clip Lab ('..player..' test)',false,-1000-index)
         assert(fx>=0,'Install Petit Fours Clip Lab players')
         inserted[t][r.TrackFX_GetFXGUID(t,fx)]=true
-        if printMode then assert(r.TrackFX_SetParam(t,fx,2,1)) end
+        if mode then assert(r.TrackFX_SetParam(t,fx,mode,1)) end
         assert(r.TrackFX_SetParam(t,fx,0,lane) and r.TrackFX_SetParam(t,fx,1,session))
       end
       local row=rows[i]
@@ -129,7 +129,8 @@ local function start(loop)
         insert('stereo',instrument>=0 and instrument+1 or row.midi and r.TrackFX_GetCount(t) or 0)
       end
       if row.midi then insert('MIDI',0) end
-      if printRow==i then insert('stereo',r.TrackFX_GetCount(t),true) end
+      if row.arrangement then insert('stereo',0,3) end
+      if printRow==i then insert('stereo',r.TrackFX_GetCount(t),2) end
     end
   end
   if loop then

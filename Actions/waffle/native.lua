@@ -38,7 +38,7 @@ function N:show()
   if not ok then error(err) end
 end
 
-function N.open(project,track,draft,title)
+function N.open(project,track,draft,title,live)
   local self=setmetatable({project=project,track=track,id=r.genGuid(),title=title,bars=draft.bars or 1},N)
   local ok,err=pcall(function()
     -- Never overlap an existing arrangement, even on tracks with later items.
@@ -46,6 +46,7 @@ function N.open(project,track,draft,title)
     if r.CountTrackMediaItems(track)>0 then
       origin=4*math.ceil(r.TimeMap2_timeToQN(project,r.GetProjectLength(project))/4)
     end
+    if live then origin=math.max(origin,16) end
     self.origin=origin
     local item=assert(r.CreateNewMIDIItemInProj(track,origin,origin+self.bars*4,true))
     self.item=item

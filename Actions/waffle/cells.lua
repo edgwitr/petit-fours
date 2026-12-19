@@ -101,14 +101,14 @@ function C.edit(ui,bank,rows,i,j,action,editor)
   local row=rows[i]
   local clip=row[j] or {}
   local canEdit=clip.kind~='wav' and not clip.missing
-  assert(not row.bypass,'Thru: enable track FX and use an empty or MIDI-only arrangement')
+  assert(not row.bypass,'Thru: enable track FX and check for repeated MIDI items')
   if action=='menu' then
     g.x,g.y=g.mouse_x,g.mouse_y
     local selected=g.showmenu('Load MIDI or WAV…|'..(clip.kind and clip.file and '' or '#')..'Loop length…|'..
-      (clip.file and '' or '#')..'Clear cell|'..(canEdit and '' or '#')..'REAPER MIDI (M)|'..
+      (clip.file and '' or '#')..'Clear cell|'..(clip.trim and 'Trim WAV (M)|' or (canEdit and '' or '#')..'REAPER MIDI (M)|')..
       (clip.file and clip.kind and '' or '#')..'Mark source (K)|'..
       (C.mark and 'Copy here (U)|Move here (J)|Swap (I)' or '#Mark a source first'))
-    action=({'open','length','clear','midi','mark','copy','move','swap'})[selected]
+    action=({'open','length','clear','edit','mark','copy','move','swap'})[selected]
     if not action then return end
   end
   local path,bars,body
@@ -118,9 +118,16 @@ function C.edit(ui,bank,rows,i,j,action,editor)
     return
   elseif action=='copy' or action=='move' or action=='swap' then
     return transfer(ui,bank,rows,i,j,action)
-  elseif action=='midi' then
+  elseif action=='edit' and clip.trim then
+    local defaults=('0,%.6f,%d'):format(clip.count*1000/clip.hz,clip.bars)
+    local ok,s=r.GetUserInputs('Trim WAV · new copy',3,'Start (ms),End (ms),Loop bars',defaults)
+    if not ok then return end
+    local a,b,n=s:match('^([^,]+),([^,]+),([^,]+)$')
+    assert(tonumber(a) and tonumber(b) and tonumber(n),'Enter start, end and bars')
+    path,bars,body='trim.wav',tonumber(n),clip.trim(tonumber(a),tonumber(b))
+  elseif action=='midi' or action=='edit' then
     assert(canEdit,'Choose an empty or MIDI cell')
-    return action
+    return 'midi'
   elseif type(action)=='table' and action.wav then
     path,bars,body='print.wav',1,action.wav
   elseif type(action)=='table' then

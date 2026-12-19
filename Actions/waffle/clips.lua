@@ -5,14 +5,14 @@ function C.read(tracks,folder,bank)
   for i=1,tracks and #tracks or r.CountTracks(0) do
     local t=tracks and tracks[i] or r.GetTrack(0,i-1)
     local row={guid=r.GetTrackGUID(t),{},{},{},{}}
-    local found,unsupported=false,false
+    local found,unsupported,audio=false,false,false
     for j=0,r.CountTrackMediaItems(t)-1 do
       local it=r.GetTrackMediaItem(t,j)
       local start=r.GetMediaItemInfo_Value(it,'D_POSITION')
       local stop=start+r.GetMediaItemInfo_Value(it,'D_LENGTH')
       local take=r.GetActiveTake(it)
       if tracks and take and r.GetMediaItemInfo_Value(it,'B_MUTE')==0 and start<r.TimeMap2_QNToTime(0,16) then
-        if not r.TakeIsMIDI(take) then unsupported=true
+        if not r.TakeIsMIDI(take) then audio=true
         elseif r.GetMediaItemInfo_Value(it,'B_LOOPSRC')~=0 then
           local length,qn=r.GetMediaSourceLength(r.GetMediaItemTake_Source(take))
           local span=r.TimeMap2_timeToQN(0,stop)-r.TimeMap2_timeToQN(0,start)
@@ -43,11 +43,12 @@ function C.read(tracks,folder,bank)
     end
     if tracks then
       if folder then
-        row=bank.row(folder,r.GetMediaTrackInfo_Value(t,'IP_TRACKNUMBER'),t,found and not unsupported and row or nil)
+        row=bank.row(folder,r.GetMediaTrackInfo_Value(t,'IP_TRACKNUMBER'),t,audio and {} or found and not unsupported and row or nil)
       elseif not found or unsupported then
         row={{},{},{},{}}
       end
-      row.bypass=unsupported or r.GetMediaTrackInfo_Value(t,'I_FXEN')==0
+      row.arrangement=audio
+      row.bypass=unsupported or audio and not folder or r.GetMediaTrackInfo_Value(t,'I_FXEN')==0
       found=true
     end
     if found then rows[#rows+1]=row end

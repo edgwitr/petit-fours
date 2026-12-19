@@ -130,7 +130,16 @@ gfx.mouse_x,drop=103,dir..'/Clips/01/1.wav'
 press(0)
 local extra=bank.row(dir,4,4)
 assert(extra[6].peaks and extra[2].kind=='mid' and errors==2)
-os.remove(dir..'/'..extra[6].file)
+local originalWav=extra[6]
+r.GetUserInputs=function() return true,'250,750,2' end
+for _,button in ipairs({1,0,1,0}) do gfx.mouse_cap=button press(0) end
+local cut=bank.row(dir,4,4)[6]
+assert(errors==2 and cut.bars==2 and cut.count==24000 and cut.file~=originalWav.file)
+assert(cut.sample(0)==originalWav.sample(12000) and r.file_exists(dir..'/'..originalWav.file))
+assert(not pcall(cut.trim,200,100) and not pcall(cut.trim,0,501))
+os.remove(dir..'/'..cut.file)
+os.remove(dir..'/'..originalWav.file)
+print('Double click: trimmed WAV, original intact and bounds checked OK')
 press(91)
 before=state[4]
 press(112)

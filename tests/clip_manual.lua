@@ -237,6 +237,31 @@ assert(playing and table.concat(fx[1],',')=='midi,synth,audio')
 assert(mem[80+13]==1 and mem[mem[80+15]+14]==-1)
 press(' ',5,5,5)
 assert(table.concat(fx[1])=='synth')
+-- Native arrangement audio stays outside the grid. Only a populated row gets a gate.
+exit()
+r.TakeIsMIDI=function() return false end
+local gate,undo,metadata
+r.TrackFX_SetParam=function(t,index,k,v)
+  if k==3 then gate=t end
+  return true
+end
+r.GetSetMediaTrackInfo_String=function(t,k,s,set)
+  if set and t==1 then metadata=s end
+  return true,t==1 and (metadata or 'v1|5:1:Clips/01/1.wav|') or ''
+end
+r.Undo_OnStateChange2=function() assert(#fx[1]==1) undo=true end
+r.GetUserInputs=function() return true,'3' end
+manual()
+key=110 frame()
+key=122 frame()
+assert(playing and gate==1 and #fx[1]==3 and #fx[2]==1)
+key=108 frame()
+assert(playing and metadata:find('5:3:') and mem[mem[80+15]+12]==1 and not undo)
+key=32 frame()
+assert(undo and not playing and #fx[1]==1)
+exit()
+r.TakeIsMIDI=function() return true end
+manual()
 r.TrackFX_AddByName=function(t,name,...)
   if name:find('MIDI') then return -1 end
   return insert(t,name,...)

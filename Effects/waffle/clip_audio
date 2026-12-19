@@ -3,6 +3,7 @@ options:gmem=PetitFoursClipLab4
 slider1:1<1,65535,1>Lane
 slider2:0<0,16777215,1>-Session
 slider3:0<0,1,1>-Print
+slider4:0<0,1,1>-Mute arrangement
 import clip_clock.jsfx-inc
 
 @init
@@ -13,7 +14,9 @@ written=0;
 @block
 base=slider1*80;
 enabled=play_state==1 && slider2>0 && slider2==gmem[0] && tempo>0;
-running=enabled && !slider3;
+gate=enabled && slider4;
+gate ? (while(midirecv(o,m,a,b)) (0;););
+running=enabled && !slider3 && !slider4;
 printing=enabled && slider3 && gmem[3]==0;
 printing ? (
   gmem[4]=srate;
@@ -28,6 +31,7 @@ last_end=start+samplesblock*step;
 pos=0;
 
 @sample
+gate ? spl0=spl1=0;
 printing ? (
   dest=gmem[2]+2*written;
   gmem[dest]=spl0;
