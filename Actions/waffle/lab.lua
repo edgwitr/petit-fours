@@ -30,7 +30,8 @@ for i,row in ipairs(rows) do
   local _,name=r.TrackFX_GetFXName(t,0,'')
   assert(name:find('Clip Lab') and r.TrackFX_GetParam(t,0,0)==i,'Check player on track '..i..' '..name)
   local base=i*16384
-  expected[i]={}
+  expected[i]={[0]={0,0}}
+  write(base+2,0)
   for col=1,4 do
     local ev=events(row[col])
     local p=base+16+col*3000
@@ -40,7 +41,7 @@ for i,row in ipairs(rows) do
       for k=1,3 do write(p+3*(j-1)+k,v[k]) end
       if v[3]>0 then hash=(hash*131+v[2])%1000003 end
     end
-    expected[i][col]={#ev//2,hash}
+    expected[i][col]={#ev//2,hash,ev}
   end
   write(base,i)
   for j=0,3 do write(base+34+4*j,-1) end

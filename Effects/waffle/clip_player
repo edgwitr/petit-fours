@@ -43,6 +43,8 @@ running ? (
         gmem[history+2]=bar;
         gmem[history+3]=0;
         gmem[history+4]=0;
+        gmem[base+4+(bar%4)]=start;
+        gmem[base+2]+=1;
         cursor=0;
       );
       ptr=base+16+active*3000;
@@ -51,11 +53,14 @@ running ? (
         key=gmem[ptr+2+cursor*3];
         vel=gmem[ptr+3+cursor*3];
         off=max(0,min(samplesblock-1,floor((at-start)/step+0.00001)));
-        midisend(off,(vel ? 144 : 128)+(key>>7),key&127,vel);
-        held[key]=vel;
-        vel ? (
-          gmem[history+3]+=1;
-          gmem[history+4]=(gmem[history+4]*131+key)%1000003;
+        // A seek starts a fresh phrase. Skip elapsed attacks and orphan releases.
+        at>=start-step*0.5 && (vel || held[key]) ? (
+          midisend(off,(vel ? 144 : 128)+(key>>7),key&127,vel);
+          held[key]=vel;
+          vel ? (
+            gmem[history+3]+=1;
+            gmem[history+4]=(gmem[history+4]*131+key)%1000003;
+          );
         );
         cursor+=1;
       );

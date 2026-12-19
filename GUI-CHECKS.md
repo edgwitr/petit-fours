@@ -474,3 +474,7 @@ REAPER 7.86、macOS arm64。Glasshouse の 3 トラック目の Biscuit を原�
 
 - [x] macOS REAPER 7.86。CandyRush の別タブで Track Search に fx:assort を入力し、トラックとミキサーの 5〜8 番を選択。Track Sets の +Wet で保存用コピーに 4 本の GUID が記録された。再読込後に #2、Wet の順で実行し、5〜8 番の選択を目視。
 - [x] tests/track_actions.lua で改名、並べ替え、一部削除、全削除、別プロジェクト、上書きと削除のキャンセル、日本語名を検査。
+
+### Clip Lab の反復とシーク
+
+- [x] macOS REAPER 7.86、48 kHz、512 samples。専用曲で Clip Lab PASS、12 bars / 3 items、Seek OK を確認。ClipManual も起動して 4・T を入力、Space で試験曲へ復帰。
