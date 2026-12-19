@@ -13,14 +13,24 @@ function C.draw(ui,clip,x,y,w,h,ink,bars)
       ui.box(x+i,y+(h-size)//2,1,size,ink)
     end
   else
-    local lo,hi=127,0
-    for _,n in ipairs(clip) do lo,hi=math.min(lo,n[4]),math.max(hi,n[4]) end
-    for _,n in ipairs(clip) do
-      local a=math.floor(w*n[1]/(4*bars))
-      local b=math.ceil(w*n[2]/(4*bars))
-      local dy=hi==lo and h//2 or math.floor((h-2)*(hi-n[4])/(hi-lo))
-      if a<w then ui.box(x+a,y+dy,math.min(w-a,math.max(2,b-a)),2,ink) end
+    -- Clips are replaced on edit. Coalesce notes that start on the same pixel.
+    local view=clip.view
+    if not view or view.w~=w or view.h~=h or view.bars~=bars then
+      view={w=w,h=h,bars=bars,lines={}}
+      clip.view=view
+      local lo,hi=127,0
+      for _,n in ipairs(clip) do lo,hi=math.min(lo,n[4]),math.max(hi,n[4]) end
+      for _,n in ipairs(clip) do
+        local a=math.floor(w*n[1]/(4*bars))
+        if a<w then
+          local b=math.ceil(w*n[2]/(4*bars))
+          local dy=hi==lo and h//2 or math.floor((h-2)*(hi-n[4])/(hi-lo))
+          local pixel=dy*w+a
+          view.lines[pixel]=math.min(w-a,math.max(view.lines[pixel] or 2,b-a))
+        end
+      end
     end
+    for pixel,len in pairs(view.lines) do ui.box(x+pixel%w,y+pixel//w,len,2,ink) end
   end
 end
 
@@ -66,7 +76,7 @@ function C.edit(ui,bank,rows,i,j,action,editor)
   elseif action=='length' then
     assert(not clip.kind or clip.file,'Save the MIDI as a clip first')
     if not clip.kind then return end
-    local ok,s=r.GetUserInputs('Clip length',1,'Bars (1–64)',tostring(clip.bars))
+    local ok,s=r.GetUserInputs('Clip length',1,'Bars (1–'..bank.maxBars..')',tostring(clip.bars))
     if not ok then return end
     bars=assert(tonumber(s),'Enter a number of bars')
   elseif action~='clear' then path=action end

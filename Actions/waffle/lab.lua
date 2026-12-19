@@ -32,38 +32,13 @@ for i,row in ipairs(rows) do
 end
 local lab={rows=rows,bank=bank,tracks=tracks,ordinary=ordinary,audio=audio,lengths=lengths,project=project}
 if preview then return lab end
-local function events(notes)
-  local out={}
-  for _,v in ipairs(notes) do
-    local key=v[3]*128+v[4]
-    out[#out+1]={v[1],key,v[5]}
-    out[#out+1]={v[2],key,0}
-  end
-  table.sort(out,function(a,b)
-    if a[1]~=b[1] then return a[1]<b[1] end
-    if a[3]~=b[3] then return a[3]<b[3] end
-    return a[2]<b[2]
-  end)
-  assert(#out<=998)
-  return out
-end
-r.gmem_attach('PetitFoursClipLab2')
+r.gmem_attach('PetitFoursClipLab3')
 local read,write=r.gmem_read,r.gmem_write
 assert(read(0)==0,'Clip Lab already running')
 write(1,0) -- Automated plans use the individual lane addresses.
 local session=math.random(1,16777215)
--- Pack only populated rows. Sample data follows the last lane, never its track number.
-local lanes,waves={},0
-for i,row in ipairs(rows) do
-  if not ordinary or (not row.bypass and (row.kind or (not row.folder and
-      (#row[1]+#row[2]+#row[3]+#row[4]>0)))) then
-    lanes[#lanes+1]=i
-    if row and row.kind=='wav' then waves=waves+1 end
-  end
-end
-assert(#lanes<=511,'Shared memory full (511 populated lanes)')
-local samples=(#lanes+1)*16384
-local budget=math.min(1000000,(8388608-samples)//(2*math.max(1,waves)))
+local frames=audio and math.floor(r.TimeMap2_QNToTime(0,4)*48000+.5)
+local lanes,at,scale=bank.layout(rows,ordinary,frames and frames*16)
 local players,expected,flags={},{},{}
 lab.lanes=lanes
 for lane,i in ipairs(lanes) do
@@ -80,34 +55,20 @@ for lane,i in ipairs(lanes) do
       players[#players+1]={t,fx,r.TrackFX_GetParam(t,fx,1)}
     end
   end
-  local base=lane*16384
+  local base=lane*bank.stride
   for k=8,13 do write(base+k,0) end
-  expected[i]={[0]={0,0}}
+  if not manual then expected[i]={[0]={0,0}} end
   write(base+2,0)
   write(base+14,row and row.folder and 1 or 0)
   for col=1,4 do
     local span=lengths[i][col]
-    assert(math.type(span)=='integer' and span>=1 and span<=(row and row.folder and 64 or 4),'Invalid clip length')
+    assert(math.type(span)=='integer' and span>=1 and span<=(row and row.folder and bank.maxBars or 4),'Invalid clip length')
     write(base+16+col,span)
   end
-  if row and row.kind=='wav' then
-    bank.load(row,lane,samples,budget)
-    samples=samples+2*budget
-  end
-  if not row then
-    dofile(dir..'audio.lua')(t,i,expected[i])
-  elseif row.kind~='wav' then
-    for col=1,4 do
-      local ev=events(row[col])
-      local p=base+16+col*3000
-      write(p,#ev)
-      local hash=0
-      for j,v in ipairs(ev) do
-        for k=1,3 do write(p+3*(j-1)+k,v[k]) end
-        if v[3]>0 then hash=(hash*131+v[2])%1000003 end
-      end
-      expected[i][col]={#ev//2,hash,ev}
-    end
+  if row then
+    at=bank.load(row,lane,at,scale,expected[i])
+  else
+    at=dofile(dir..'audio.lua')(t,at,expected[i] or {},base,frames)
   end
   write(base,lane)
   for j=0,3 do write(base+34+4*j,-1) end

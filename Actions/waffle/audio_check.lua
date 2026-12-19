@@ -17,7 +17,7 @@ return function(lab)
     local q=r.TimeMap2_timeToQN(0,r.GetPlayPosition())
     if math.floor(q/4)~=done%4 and q%4>.1 then
       for i,col in ipairs(plan[done+1]) do
-        local base=i*16384
+        local base=i*lab.bank.stride
         local p=base+32+4*(done%4)
         if read(base+2)~=done+2 or read(p+1)~=col or read(p+2)~=done%4 then
           return finish(('Bar %d lane %d: boundaries %d, cell %d, bar %d, sum %.2f'):format(done+1,i,read(base+2),read(p+1),read(p+2),read(p+3)))
@@ -39,7 +39,7 @@ return function(lab)
       if done==#plan then return finish() end
     end
     if not queued and q%4>1 and plan[done+2] then
-      for i,col in ipairs(plan[done+2]) do r.gmem_write(i*16384,col) end
+      for i,col in ipairs(plan[done+2]) do r.gmem_write(i*lab.bank.stride,col) end
       queued=true
     end
     r.defer(tick)

@@ -27,10 +27,10 @@ assert(rows[1].kind=='mid' and rows[2].kind=='wav' and not rows[3].kind)
 for _,notes in ipairs(rows[1]) do
   assert(#notes>=16 and notes[1][1]==0 and notes[1][2]==.25 and notes[1][3]==9)
 end
-local at=65536+2000000
+local at=1000
 rows[2][2]={}
-bank.load(rows[2],2,at,1000000)
-assert(mem[32768+65]==115200 and mem[32768+66]==0)
+bank.load(rows[2],2,at,1)
+assert(mem[2*bank.stride+65]==115200 and mem[2*bank.stride+66]==0)
 assert(mem[at+500]~=0 and math.abs(mem[at+501]/mem[at+500]-.65)<.02)
 assert(not mem[at-1] and not mem[at+691200])
 assert(rows[2][1].peaks[1]>0)
@@ -48,7 +48,7 @@ local stored=rows[3][2].file
 assert(not state[4]:find(dir,1,true) and state[4]:find(stored,1,true))
 assert(not pcall(bank.edit,rows[3],1,dir..'/Clips/03/1.mid'))
 assert(not pcall(bank.edit,rows[3],2,nil,0))
-assert(not pcall(bank.edit,rows[3],2,nil,65))
+assert(not pcall(bank.edit,rows[3],2,nil,2049))
 reaper.GetUserInputs=function() return true,'3' end
 cells.edit(ui,bank,rows,3,2,'length')
 local restored=bank.row(dir,99,4)
@@ -162,7 +162,7 @@ r.MIDI_GetHash=function(t) assert(t==take) return true,hash end
 r.MIDIEditor_GetMode=function(window) assert(window==true) return mode end
 local function open() return native.open(project,8,overlay[1],'Test') end
 local e=open()
-assert(selected and e:valid() and not e:read())
+assert(selected and e:valid() and not e:read(bank.maxBars))
 ui.text,ui.button=noop,noop
 r.MIDIEditor_GetTake=function() return original end
 assert(not e:frame(ui,13,true))
@@ -175,7 +175,7 @@ assert(not e:frame(ui,0,true) and e:frame(ui,109,true)=='reopen')
 r.MIDIEditor_GetTake=function() return take end
 e:show()
 assert(not e.failed and e:frame(ui,27,true)=='cancel')
-cells.edit(ui,bank,{overlay},1,1,e:read(),e)
+cells.edit(ui,bank,{overlay},1,1,e:read(bank.maxBars),e)
 local loaded=bank.row(dir,8,8,source)
 assert(removed==1 and loaded[1][1][1]==1/16 and loaded[1][1][4]==64 and loaded[2]==source[2])
 assert(bank.edit(loaded,1)[1]==source[1] and source[1][1][4]==61)

@@ -4,6 +4,11 @@
 
 macOS の制限付きシェルから REAPER の実行ファイルを直接起動すると、ヘルプ表示でも `_RegisterApplication` で異常終了した（2026-12-18）。この環境ではシェルからの直接起動を避け、実機検証は通常の REAPER の新規タブで行う。
 
+## Clips の長尺再生 ｜ 2026-12-20、REAPER 7.86
+
+- [x] [LongClips.RPP](Design/Waffle.md#空のアレンジで試す) のシーン 1 を再生し、Bells（float32）、Bass（PCM32）、Biscuit（SMF 形式 1、2,016 ノート）の出音とメーターを確認。X でシーン 2、Z で 1 に復帰。先頭から再生して本体が 4 小節で折り返した後、2 小節目で各行は 1/1、1/1、6/96 と表示された。
+- [ ] 96 小節全体の折り返しと多トラックの負荷を実機で確認する。600 行は Lua のメモリ配置のみ検査済み。
+
 ## Ganache と操作ごとの再点検 ｜ 2026-12-18、REAPER 7.35
 
 - [x] [ganache_hosts.py](tests/ganache_hosts.py) の `--drop` で単体・Assort・Charlotte に座標とパスを渡した。96 kHz のステレオ WAV を 48 kHz で 48,000 フレームとして読み、再起動したプロジェクトで Saved 1。元ファイルを退避すると Link 1、IR 0、Dry 表示。別試験の `--drop --list` では全画面で Link 0、一覧の IR に復帰。単体とラックの代表設定 50 組は最大絶対誤差 0。

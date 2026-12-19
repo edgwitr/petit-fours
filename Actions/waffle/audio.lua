@@ -1,16 +1,16 @@
 -- Snapshot the four source bars once, before starting transport.
 local r=reaper
-return function(track,lane,expected)
+return function(track,at,expected,base,frames)
   local item=assert(r.GetTrackMediaItem(track,0))
   local take=assert(r.GetActiveTake(item))
   assert(not r.TakeIsMIDI(take) and r.GetMediaItemInfo_Value(item,'D_POSITION')==0)
-  local frames=math.floor(r.TimeMap2_QNToTime(0,4)*48000+.5)
-  assert(frames>192 and frames*8<=2000000,'Clip Lab buffer limit')
+  assert(frames>192,'Clip Lab buffer limit')
   local acc=assert(r.CreateTakeAudioAccessor(take))
   local buf=r.new_array(8192)
-  local at=65536+(lane-1)*2000000
   local ok,err=pcall(function()
     for col=1,4 do
+      r.gmem_write(base+60+col,at)
+      r.gmem_write(base+64+col,frames)
       local left,right,rises,prev=0,0,0,0
       for offset=0,frames-1,4096 do
         local count=math.min(4096,frames-offset)
@@ -34,5 +34,5 @@ return function(track,lane,expected)
   end)
   r.DestroyAudioAccessor(acc)
   assert(ok,err)
-  r.gmem_write(lane*16384+1,frames)
+  return at
 end

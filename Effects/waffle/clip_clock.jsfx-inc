@@ -5,7 +5,7 @@ function clip_enter(n) local(target request scene) (
   target=request ? gmem[base+70+(request&1)] : gmem[base];
   target=min(4,max(0,floor(target)));
   bank=gmem[base+14];
-  span=max(1,min(bank ? 64 : 4,floor(gmem[base+16+target])));
+  span=max(1,min(bank ? 2048 : 4,floor(gmem[base+16+target])));
   phase=scene!=last_scene || bar<0 || active!=target ? 0 : (phase+1)%span;
   last_scene=scene;
   bar=n;

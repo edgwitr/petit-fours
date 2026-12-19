@@ -1,10 +1,13 @@
 -- Files stay relative to the project. Each track stores its own four slots.
-local B={}
-local function midi(s)
-  local id,size,fmt,n,ppq=string.unpack('>c4I4I2I2I2',s)
-  assert(id=='MThd' and size==6 and fmt==0 and n==1 and ppq>0 and ppq<32768,
-         'Expected a single-track MIDI file with PPQ timing')
-  local tag,len,i=string.unpack('>c4I4',s,15)
+local B={stride=80,capacity=8388608,maxBars=2048}
+local function checkBars(n)
+  assert(n>=1 and n<=B.maxBars and n%1==0,'Choose 1 to '..B.maxBars..' bars')
+  return n
+end
+
+local function track(s,offset,notes)
+  local ppq=notes.ppq
+  local tag,len,i=string.unpack('>c4I4',s,offset)
   local limit=i+len
   assert(tag=='MTrk' and limit<=#s+1,'Truncated MIDI track')
   local function byte()
@@ -21,7 +24,7 @@ local function midi(s)
     end
     error('Invalid MIDI delta')
   end
-  local notes,held,t,status={ppq=ppq},{},0
+  local held,t,status={},0
   while i<limit do
     t=t+vlq()
     local b=byte()
@@ -41,19 +44,60 @@ local function midi(s)
       assert(a<128 and v<128,'Invalid MIDI data')
       local key=128*ch+a
       if kind==9 and v>0 then
-        assert(t<256*ppq and not held[key] and #notes<499,'Limit: 64 bars, 499 notes, no overlapping equal pitches')
-        local note={t/ppq,256,ch,a,v}
+        assert(not held[key],'Overlapping notes on the same channel and pitch')
+        local note={t/ppq,nil,ch,a,v}
         notes[#notes+1]=note
         held[key]=note
       elseif (kind==8 or kind==9) and held[key] then
         assert(t/ppq>held[key][1],'Zero length MIDI note')
-        held[key][2]=math.min(256,t/ppq)
+        held[key][2]=t/ppq
         held[key]=nil
       end
     end
   end
+  for _,note in pairs(held) do note[2]=math.max(note[1]+1/ppq,math.ceil(t/(4*ppq))*4) end
+  return limit,t
+end
+
+local function midi(s)
+  local id,size,fmt,n,ppq=string.unpack('>c4I4I2I2I2',s)
+  assert(id=='MThd' and size==6 and ((fmt==0 and n==1) or (fmt==1 and n>0))
+    and ppq>0 and ppq<32768,'Expected MIDI format 0 or 1 with PPQ timing')
+  local notes,offset,last={ppq=ppq},15,0
+  for i=1,n do
+    local nextOffset,t=track(s,offset,notes)
+    offset,last=nextOffset,math.max(last,t)
+  end
   assert(#notes>0,'No MIDI notes')
-  return notes,math.max(1,math.ceil(t/(4*ppq)))
+  if n>1 then
+    table.sort(notes,function(a,b) return a[1]<b[1] end)
+    local ends={}
+    for _,v in ipairs(notes) do
+      local key=v[3]*128+v[4]
+      assert((ends[key] or 0)<=v[1],'Overlapping notes across MIDI tracks')
+      ends[key]=v[2]
+    end
+  end
+  return notes,checkBars(math.max(1,math.ceil(last/(4*ppq))))
+end
+
+-- File export and playback share release-before-attack ordering.
+function B.events(notes,scale)
+  local out={}
+  local function add(q,key,v)
+    out[#out+1]={scale and math.floor(q*scale+.5) or q,key,v}
+  end
+  for _,v in ipairs(notes) do
+    local key=v[3]*128+v[4]
+    add(v[1],key,v[5])
+    add(v[2],key,0)
+  end
+  table.sort(out,function(a,b)
+    if a[1]~=b[1] then return a[1]<b[1] end
+    if a[3]~=b[3] then return a[3]<b[3] end
+    return a[2]<b[2]
+  end)
+  return out
 end
 
 local function delta(t)
@@ -66,19 +110,10 @@ local function delta(t)
 end
 function B.encode(self)
   assert(#self>0,'Add a note or use Clear cell in the launcher')
-  local events={}
-  local function event(q,status,n,v)
-    events[#events+1]={math.floor(q*self.ppq+.5),string.char(status+n[3],n[4],v)}
-  end
-  for _,n in ipairs(self) do
-    event(n[1],144,n,n[5])
-    event(n[2],128,n,0)
-  end
-  -- At a retrigger release the previous note first.
-  table.sort(events,function(a,b) return a[1]<b[1] or a[1]==b[1] and a[2]<b[2] end)
   local parts,last={},0
-  for i,e in ipairs(events) do
-    parts[i]=delta(e[1]-last)..e[2]
+  for i,e in ipairs(B.events(self,self.ppq)) do
+    local status=e[3]==0 and 128 or 144
+    parts[i]=delta(e[1]-last)..string.char(status+(e[2]>>7),e[2]&127,e[3])
     last=e[1]
   end
   local body=table.concat(parts)..delta(math.max(0,4*self.bars*self.ppq-last))..'\xff\x2f\0'
@@ -89,7 +124,6 @@ local function read(path)
   local f=assert(io.open(path,'rb'))
   local s=f:read(8388609) or ''
   f:close()
-  assert(#s<=8388608,'Clip exceeds 8 MiB')
   return s
 end
 
@@ -105,14 +139,20 @@ local function wav(s)
   end
   assert(fmt and data,'Missing WAV chunk')
   local kind,ch,hz,_,align,bits=string.unpack('<I2I2I4I4I2I2',fmt)
-  assert(kind==1 and (bits==16 or bits==24) and (ch==1 or ch==2) and hz>0
-    and align==ch*bits//8 and #data%align==0 and #data>0,'Use mono/stereo PCM16 or PCM24')
-  local decode='<i'..(bits//8)
-  local scale=2^(bits-1)
+  local float=kind==3 and bits==32
+  assert((float or kind==1 and (bits==16 or bits==24 or bits==32)) and (ch==1 or ch==2) and hz>0
+    and align==ch*bits//8 and #data%align==0 and #data>0,'Use mono/stereo PCM16/24/32 or float32')
+  local decode=float and '<f' or '<i'..(bits//8)
+  local scale=float and 1 or 2^(bits-1)
   local count=#data//align
   local function sample(j)
     local l,p=string.unpack(decode,data,1+j*align)
-    return l/scale,(ch==1 and l or string.unpack(decode,data,p))/scale
+    local r=ch==1 and l or string.unpack(decode,data,p)
+    if float then
+      assert(math.abs(l)<math.huge and math.abs(r)<math.huge,'Invalid float sample')
+      l,r=math.max(-1,math.min(1,l)),math.max(-1,math.min(1,r))
+    end
+    return l/scale,r/scale
   end
   local peaks={}
   for j=0,count-1,math.max(1,count//16384) do
@@ -141,12 +181,12 @@ end
 
 local key='P_EXT:PetitFoursClips'
 local function parse(file,body,bars)
+  assert(#body<=8388608,'Clip exceeds 8 MiB')
   local kind=file:lower():match('%.(%w+)$')
   if kind=='midi' then kind='mid' end
   assert(kind=='wav' or kind=='mid','Choose a MIDI or WAV file')
   local clip,auto=(kind=='wav' and wav or midi)(body)
-  clip.bars,clip.file,clip.kind=bars or auto,file,kind
-  assert(clip.bars>=1 and clip.bars<=64 and clip.bars%1==0,'Choose 1 to 64 bars')
+  clip.bars,clip.file,clip.kind=checkBars(bars or auto),file,kind
   return clip
 end
 
@@ -226,10 +266,10 @@ function B.edit(row,col,path,bars,body)
     assert(written and closed,err or msg)
   elseif bars then
     local old=row[col]
-    assert(old.kind and bars>=1 and bars<=64 and bars%1==0,'Choose 1 to 64 bars')
+    assert(old.kind,'Empty clip')
     local copy={}
     for k,v in pairs(old) do copy[k]=v end
-    copy.bars=bars
+    copy.bars=checkBars(bars)
     nextRow[col]=copy
   else
     nextRow[col]=row.source and row.source[col] or {}
@@ -237,21 +277,50 @@ function B.edit(row,col,path,bars,body)
   return check(nextRow)
 end
 
-function B.load(row,lane,at,budget)
-  if row.kind~='wav' then return end
-  local base=lane*16384
-  local total=0
-  for _,clip in ipairs(row) do total=total+(clip.count or 0) end
-  local scale=math.min(1,budget/math.max(1,total))
-  for col,clip in ipairs(row) do
-    local frames=math.floor((clip.count or 0)*scale)
-    reaper.gmem_write(base+60+col,at)
-    reaper.gmem_write(base+64+col,frames)
-    if clip.count then
-      assert(frames>0,"Insufficient shared memory for audio")
-      writeAudio(clip,frames,at)
+-- Each lane has four (address, count) pairs. Reserve exact MIDI space first.
+function B.layout(rows,ordinary,reserved)
+  local lanes,slots,frames={},0,0
+  for i,row in ipairs(rows) do
+    local used=false
+    if row and not row.bypass then
+      for _,clip in ipairs(row) do
+        slots=slots+6*#clip
+        frames=frames+(clip.count or 0)
+        used=used or #clip>0 or clip.count~=nil
+      end
     end
-    at=at+frames*2
+    if used or not ordinary then lanes[#lanes+1]=i end
   end
+  local at=(#lanes+1)*B.stride
+  local free=B.capacity-at-slots-(reserved or 0)
+  assert(free>=0 and #lanes<=65535,'Not enough shared memory for MIDI clips')
+  return lanes,at,math.min(1,free/(2*math.max(1,frames)))
+end
+
+function B.load(row,lane,at,scale,expected)
+  local write,base=reaper.gmem_write,lane*B.stride
+  for col,clip in ipairs(row) do
+    write(base+60+col,at)
+    if clip.count then
+      local frames=math.floor(clip.count*scale)
+      assert(frames>0,'Insufficient shared memory for audio')
+      write(base+64+col,frames)
+      writeAudio(clip,frames,at)
+      at=at+frames*2
+    else
+      local ev=B.events(clip)
+      write(base+64+col,#ev)
+      for _,v in ipairs(ev) do
+        write(at,v[1]) write(at+1,v[2]) write(at+2,v[3])
+        at=at+3
+      end
+      if expected then
+        local hash=0
+        for _,v in ipairs(ev) do if v[3]>0 then hash=(hash*131+v[2])%1000003 end end
+        expected[col]={#ev//2,hash,ev}
+      end
+    end
+  end
+  return at
 end
 return B

@@ -70,21 +70,21 @@ function N.open(project,track,draft,title)
   return self
 end
 
-function N:read()
+function N:read(maxBars)
   assert(self:valid() and r.GetActiveTake(self.item)==self.take,'Draft replaced or removed')
   local take=self.take
   local hashed,hash=r.MIDI_GetHash(take,false)
   if hashed and hash==self.initial then return nil end
   local ok,count,cc,text=r.MIDI_CountEvts(take)
   assert(cc==0 and text==0,'Only notes can be saved. Remove controllers and text or cancel.')
-  assert(ok and count<=499,'Use at most 499 notes')
+  assert(ok,'Cannot read notes')
   local function q(tick) return r.MIDI_GetProjQNFromPPQPos(take,tick)-self.origin end
   local draft={bars=self.bars,ppq=math.floor(r.MIDI_GetPPQPosFromProjQN(take,self.origin+1)-
     r.MIDI_GetPPQPosFromProjQN(take,self.origin)+.5)}
   for i=0,count-1 do
     local found,_,muted,a,b,ch,p,v=r.MIDI_GetNote(take,i)
-    assert(found and not muted and q(a)>=-1e-7 and q(b)<=256+1e-7,'Use unmuted notes within 64 bars')
-    draft[i+1]={math.max(0,q(a)),math.min(256,q(b)),ch,p,v}
+    assert(found and not muted and q(a)>=-1e-7 and q(b)<=4*maxBars+1e-7,'Use unmuted notes within '..maxBars..' bars')
+    draft[i+1]={math.max(0,q(a)),math.min(4*maxBars,q(b)),ch,p,v}
   end
   return draft
 end

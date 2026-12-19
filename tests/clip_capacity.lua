@@ -1,0 +1,72 @@
+-- Run after tests/empty_clips.py <folder>. Temporary files are removed after parsing.
+local folder=assert(arg[1])
+local bank=dofile('Actions/waffle/bank.lua')
+local mem={}
+reaper={
+  TimeMap2_QNToTime=function() return 2.4 end,
+  gmem_write=function(i,v) assert(i>=0 and i<bank.capacity) mem[i]=v end,
+  GetSetMediaTrackInfo_String=function() return false,'' end,
+  file_exists=function() return false end,
+  RecursiveCreateDirectory=function() end,
+  genGuid=function() return '{capacity-test-'..math.random(10000000)..'}' end,
+}
+local empty=bank.row(folder,1,1)
+local function parse(ext,data)
+  local row=bank.edit(empty,1,'test.'..ext,nil,data)
+  assert(os.remove(folder..'/'..row[1].file))
+  return row
+end
+local function midi(notes)
+  notes.ppq,notes.bars=960,128
+  return bank.encode(notes)
+end
+local function merge(a,b)
+  return a:sub(1,8)..string.pack('>I2I2',1,2)..a:sub(13)..b:sub(15)
+end
+local notes={}
+for i=0,2047 do notes[i+1]={i/4,(i+1)/4,9,42,99} end
+local single=midi(notes)
+local longest=parse('mid',bank.encode({{0,1,0,60,120},ppq=32767,bars=2048}))
+assert(longest[1].bars==2048 and not pcall(bank.edit,longest,1,nil,2049))
+local other=midi({{0,.25,0,61,87}})
+local merged=merge(single,other)
+local row=parse('mid',merged)
+assert(#row[1]==2049 and row[1].bars==128)
+assert(not pcall(parse,'mid',merge(single,single)))
+assert(not pcall(parse,'mid',merged:sub(1,-2)))
+assert(not pcall(parse,'mid',merged:sub(1,9)..'\2'..merged:sub(11)))
+local function wav(format,data)
+  local fmt=string.pack('<I2I2I4I4I2I2',format,2,48000,384000,8,32)
+  return 'RIFF'..string.pack('<I4',36+#data)..'WAVEfmt '..string.pack('<I4',16)..fmt..'data'..string.pack('<I4',#data)..data
+end
+local floats=parse('wav',wav(3,string.pack('<ff',.5,-.75):rep(16)))
+local pcm=parse('wav',wav(1,string.pack('<i4i4',-1073741824,536870912)))
+assert(pcm[1].sample(0)==-.5 and select(2,pcm[1].sample(0))==.25)
+assert(not pcall(parse,'wav',wav(3,string.pack('<ff',0/0,0))))
+assert(not pcall(parse,'wav',wav(3,string.pack('<ff',0,math.huge))))
+local rows={floats,empty,row,pcm}
+local lanes,at,scale=bank.layout(rows,true)
+assert(table.concat(lanes,',')=='1,3,4' and scale==1)
+local first=at
+for lane,i in ipairs(lanes) do at=bank.load(rows[i],lane,at,scale) end
+local base=bank.stride*2
+assert(mem[first]==.5 and mem[first+1]==-.75 and mem[base+61]==first+32)
+assert(mem[base+65]==4098 and mem[base+66]==0)
+assert(mem[at-2]==-.5 and mem[at-1]==.25 and at==first+34+2049*6)
+local cells=dofile('Actions/waffle/cells.lua')
+local drawn=0
+local ui={box=function(x,y,w,h) assert(x>=0 and x+w<=48 and y>=0 and y+h<=24) drawn=drawn+1 end}
+cells.draw(ui,row[1],0,0,48,24,1,128)
+assert(drawn==49)
+cells.draw(ui,row[1],0,0,48,24,1,1)
+assert(drawn==66)
+assert(select(3,bank.layout({{{count=2000000}}},true))==1)
+local many={}
+for i=1,600 do many[i]=pcm end
+assert(#bank.layout(many,true)==600)
+bank.capacity=first+2049*6+17
+local _,_,ratio=bank.layout(rows,true)
+assert(ratio==.5)
+bank.capacity=first+2049*6-1
+assert(not pcall(bank.layout,rows,true))
+print('Clips: SMF1, 2049 notes, 128 bars, PCM32/float32, packed addresses, 600 lanes, capacity checks OK')

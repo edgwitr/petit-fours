@@ -1,5 +1,5 @@
 desc:Petit Fours - Clip Monitor (MIDI test)
-options:gmem=PetitFoursClipLab2
+options:gmem=PetitFoursClipLab3
 slider1:1<1,3,1>Lane
 slider2:0<0,16777215,1>-Session
 in_pin:none
@@ -9,7 +9,7 @@ out_pin:none
 ext_noinit=1;
 
 @block
-base=slider1*16384;
+base=slider1*80;
 watch=slider2>0 && slider2==gmem[0];
 watch && session!=slider2 ? (
   session=slider2;

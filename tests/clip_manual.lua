@@ -41,7 +41,7 @@ reaper={
 }
 dofile('Actions/ClipManual.lua')
 assert(playing and left==0 and right==16 and rep==1 and cursor==0)
-assert(mem[16384+17]==3 and mem[32768+18]==2 and mem[49152+19]==1)
+assert(mem[80+17]==3 and mem[160+18]==2 and mem[240+19]==1)
 local info=reaper.GetMediaTrackInfo_Value
 reaper.GetMediaTrackInfo_Value=function(i,k)
   if k=='I_TCPY' then return (i-1)*83-scroll end
@@ -50,7 +50,7 @@ reaper.GetMediaTrackInfo_Value=function(i,k)
   return info(i,k)
 end
 local function choice(i)
-  return mem[i*16384+70+(mem[1]&1)]
+  return mem[i*80+70+(mem[1]&1)]
 end
 local function press(c,a,b,d)
   key=c:byte()
@@ -117,7 +117,7 @@ assert(not playing and left==2 and right==6 and cursor==7 and rep==0 and mem[0]=
 local manual=assert(loadfile('Actions/ClipManual.lua'))
 local custom={{4,1,1,1},{1,3,1,1},{1,1,2,1}}
 manual(custom)
-assert(mem[16384+17]==4 and mem[32768+18]==3 and mem[49152+19]==2)
+assert(mem[80+17]==4 and mem[160+18]==3 and mem[240+19]==2)
 assert(mem[0]>0 and params[1]==mem[0] and params[3]==mem[0])
 assert(flags[1]==3 and flags[2]==2 and flags[3]==2)
 flags[3]=3
@@ -135,9 +135,9 @@ for _,invalid in ipairs({0,5,1.5}) do
 end
 -- A second launch may not write into a live session, even from another tab.
 current=project
-mem[0],mem[16384]=198,4
+mem[0],mem[80]=198,4
 local ok,err=pcall(dofile,'Actions/ClipManual.lua')
-assert(not ok and err:find('already running') and mem[0]==198 and mem[16384]==4)
+assert(not ok and err:find('already running') and mem[0]==198 and mem[80]==4)
 mem[0]=0
 -- A failure partway through arming must undo the successful writes.
 local setParam=reaper.TrackFX_SetParam

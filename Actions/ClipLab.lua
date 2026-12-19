@@ -33,7 +33,7 @@ local function report(err)
 end
 local function check(j,seek)
   for i,col in ipairs(plan[j]) do
-    local base=i*16384
+    local base=i*lab.bank.stride
     local bar=seek and 1 or (j-1)%4
     local p=base+32+4*bar
     local source=seek and col or sources[(j-1)%bars+1][i]
@@ -61,10 +61,10 @@ end
 -- Hold a test note on each channel-1 lane until a seek or a stop.
 local function heldTest()
   for i=1,3 do
-    local base=i*16384
-    local p=base+16+3000
+    local base=i*lab.bank.stride
+    local p=base+72
     write(base+17,1)
-    write(p,2)
+    write(base+61,p+1) write(base+65,2)
     write(p+1,0) write(p+2,60) write(p+3,60)
     write(p+4,4) write(p+5,60) write(p+6,0)
     write(base,1)
@@ -72,7 +72,7 @@ local function heldTest()
 end
 local function monitor(held,state)
   for i=1,3 do
-    local b=i*16384
+    local b=i*lab.bank.stride
     if read(b+8)==0 or read(b+9)~=held or read(b+11)~=state then
       return ('%s lane %d: received %d, held %d, state %d'):format(
         phase,i,read(b+8),read(b+9),read(b+11))
@@ -94,24 +94,24 @@ local function tick()
       advance('late')
     elseif phase=='late' and q>11.83 then
       if q>=12 then return report('Missed the request window') end
-      if read(16384+46)==3 then return report('Already rendered at request') end
+      if read(lab.bank.stride+46)==3 then return report('Already rendered at request') end
       late=(12-q)*600
-      write(16384,0)
+      write(lab.bank.stride,0)
       advance('wrap')
     elseif phase=='wrap' and q<2 then
-      if read(16384+45)~=0 or read(16384+33)~=0 then return report('Late request failed') end
+      if read(lab.bank.stride+45)~=0 or read(lab.bank.stride+33)~=0 then return report('Late request failed') end
       heldTest()
       advance('hold')
     elseif phase=='hold' and q>4.6 then
       local err=monitor(1,1)
       if err then return report(err) end
-      for i=1,3 do write(i*16384,0) end
+      for i=1,3 do write(i*lab.bank.stride,0) end
       r.SetEditCurPos(r.TimeMap2_QNToTime(0,9),false,true)
       advance('silence')
     elseif phase=='silence' and q>9.5 then
       local err=monitor(0,1)
       if err then return report(err) end
-      for i=1,3 do write(i*16384,1) end
+      for i=1,3 do write(i*lab.bank.stride,1) end
       advance('release')
     elseif phase=='release' and q>12.6 then
       local err=monitor(1,1)
@@ -125,7 +125,7 @@ local function tick()
     if bar~=last and q%4>.1 then
       if bar~=(last+1)%4 then return report('Unexpected transport position') end
       for i=1,3 do
-        if read(i*16384+2)~=done+2 then return report('Unexpected boundary count lane '..i) end
+        if read(i*lab.bank.stride+2)~=done+2 then return report('Unexpected boundary count lane '..i) end
       end
       local err=check(done+1)
       if err then return report(err) end
@@ -133,13 +133,13 @@ local function tick()
       done,last,requested=done+1,bar,false
       if done==#plan then
         advance('seek')
-        write(16384+46,-1)
-        write(16384+45,-1)
+        write(lab.bank.stride+46,-1)
+        write(lab.bank.stride+45,-1)
         r.SetEditCurPos(r.TimeMap2_QNToTime(0,6.17),false,true)
       end
     end
     if not requested and q%4>1 and bar==last and plan[done+2] then
-      for i,col in ipairs(plan[done+2]) do write(i*16384,col) end
+      for i,col in ipairs(plan[done+2]) do write(i*lab.bank.stride,col) end
       requested=true
     end
   end

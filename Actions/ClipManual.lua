@@ -33,7 +33,7 @@ local function start()
   if not lab then lab=loadLab(lengths,true,tracks) end
   content,spans=lab.rows,lab.lengths
   bases={}
-  for lane,i in ipairs(lab.lanes) do bases[i]=lane*16384 end
+  for lane,i in ipairs(lab.lanes) do bases[i]=lane*bank.stride end
   scene=1
   publish()
   local ok,err=pcall(lab.start,true)
@@ -62,7 +62,7 @@ local function editCell(action)
     local applying=action=='apply'
     if applying then
       assert(r.ValidatePtr2(project,tracks[i],'MediaTrack*'),'Track removed')
-      action=editor:read()
+      action=editor:read(bank.maxBars)
       if not action then return dismiss() end
     end
     local result=cells.edit(ui,bank,content,i,j,action,applying and editor)

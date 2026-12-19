@@ -1,6 +1,6 @@
 desc:Petit Fours - Clip Lab (MIDI test)
-options:gmem=PetitFoursClipLab2
-slider1:1<1,511,1>Lane
+options:gmem=PetitFoursClipLab3
+slider1:1<1,65535,1>Lane
 slider2:0<0,16777215,1>-Session
 import clip_clock.jsfx-inc
 in_pin:none
@@ -13,7 +13,7 @@ active=0;
 last_end=-1;
 
 @block
-base=slider1*16384;
+base=slider1*80;
 running=play_state==1 && slider2>0 && gmem[0]==slider2 && tempo>0;
 step=tempo/(60*srate);
 start=beat_position;
@@ -45,12 +45,12 @@ running ? (
           cursor=0;
         );
       );
-      ptr=base+16+source*3000;
-      count=active ? min(999,gmem[ptr]) : 0;
+      ptr=gmem[base+60+source];
+      count=active ? gmem[base+64+source] : 0;
       origin=bank ? edge-4*phase : edge;
-      while(cursor<count && (at=origin+gmem[ptr+1+cursor*3])<min(finish,edge+4)) (
-        key=gmem[ptr+2+cursor*3];
-        vel=gmem[ptr+3+cursor*3];
+      while(cursor<count && (at=origin+gmem[ptr+cursor*3])<min(finish,edge+4)) (
+        key=gmem[ptr+1+cursor*3];
+        vel=gmem[ptr+2+cursor*3];
         off=max(0,min(samplesblock-1,floor((at-start)/step+0.00001)));
         // A seek starts a fresh phrase. Skip elapsed attacks and orphan releases.
         at>=start-step*0.5 && (vel || held[key]) ? (
