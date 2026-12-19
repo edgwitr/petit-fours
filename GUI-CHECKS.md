@@ -389,3 +389,10 @@ Ganache、Assort、Charlotte で 48 kHz ステレオ 48,000 フレームを保�
 ## 2026-12-19　共通 GUI のお菓子モチーフ
 
 REAPER 7.86、macOS arm64。Glasshouse の 3 トラック目の Biscuit を原寸で表示。Chocolat と Whipped Cream でタイトルのマカロン、ジャムサブレの針と外周、パッドとステップの文字を確認。角の段差を修正し、Load ボタンを揃えた後は Whipped Cream で確認した。配色は RPP の設定で指定。自動操作ではテーマボタンでの切り替えを確認できず、手動操作と縮小時の確認を残す。
+
+## REAPER 本体のテーマ（2026-12-19）
+
+- [x] macOS の登録済み REAPER 7.86 で Glasshouse.RPP を開き、Chocolat と Whipped Cream のトラック、ミキサー、トランスポートを確認。
+- [x] Whipped Cream で 1 番をミュート、2 番をソロにして再生。両パネルの色と再生表示を確認し、停止して両方解除。
+- [x] 各テーマの 117 枚を標準画像と比較し、寸法とピンクのガイド位置を確認。生成画像の検査は `python3 tests/themes.py`。
+- [ ] 150・200% の実機表示と、録音待機の各モードを点検する。

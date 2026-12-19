@@ -4,6 +4,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from tempfile import TemporaryDirectory
 import argparse
 import re
+from confections import render
 
 HERE = Path(__file__).resolve().parent
 DEFAULT = Path.home() / 'Library/Application Support/REAPER/ColorThemes/Default_7.0.ReaperThemeZip'
@@ -96,6 +97,8 @@ def build(source, directory):
                             data = base.read(member)
                             if member == walter:
                                 data = config(data, roles)
+                            elif member.endswith(".png"):
+                                data = render(member[len(folder)+1:], data, roles)
                             out.writestr(title+member[len(folder):],data)
                 with ZipFile(path) as check:
                     if check.testzip() or title+'/rtconfig.txt' not in check.namelist():

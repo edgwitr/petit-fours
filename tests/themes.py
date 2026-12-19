@@ -1,12 +1,51 @@
 """Inspect both generated archives, including references and contrast."""
 from pathlib import Path
 import re
+import struct
+import zlib
 from zipfile import ZipFile
 
 def luminance(c):
     rgb = [(c >> shift & 255)/255 for shift in (0,8,16)]
     return sum(w*(v/12.92 if v<=0.04045 else ((v+0.055)/1.055)**2.4)
                for w,v in zip((0.2126,0.7152,0.0722),rgb))
+
+def check_controls(z, folder, scale):
+    def pixels(key):
+        # Generated sprites use one IDAT and unfiltered RGBA rows.
+        data = z.read(folder+key+'.png')
+        w,h = struct.unpack_from('>II',data,16)
+        assert data[37:41] == b'IDAT', key
+        raw = zlib.decompress(data[41:41+int.from_bytes(data[33:37],'big')])
+        stride = 1+4*w
+        assert len(raw) == h*stride and not any(raw[::stride]), key
+        return [raw[i+1:i+stride] for i in range(0,len(raw),stride)]
+
+    for role in ('pan','vol','wid'):
+        rows = pixels('tcp_'+role+'_knob_stack')
+        side = int(20*scale)
+        assert len(rows) == 25*side and len(rows[0]) == 4*side
+        assert len({tuple(rows[i:i+side]) for i in range(0,len(rows),side)}) == 25
+    pink = bytes.fromhex('ff00ffff')
+    for key in ('transport_play_ol','track_recarm_off_ol','track_mute_off_ol'):
+        rows = pixels(key)
+        assert rows[0][:4] == rows[-1][-4:] == pink
+        assert sum(row[-4:] == pink for row in rows) == 1+2*scale
+    rows = pixels('mcp_volthumb')
+    assert sum(row[-4:] == pink for row in rows) == {1:10,1.5:16,2:18}[scale]
+    assert pixels('tcp_volthumb')[-1][:4] == pink
+    faces = set()
+    for key in ('track_mute_off','track_mute_on','track_solo_off','track_solo_on',
+                'track_fx_norm','track_fx_empty','track_fx_dis','transport_pause',
+                'transport_pause_on','transport_stop','transport_home','transport_end',
+                'transport_next','transport_previous','transport_repeat_off','transport_repeat_on'):
+        rows = pixels(key)
+        width = len(rows[0])//3
+        for x in (0,width,2*width):
+            frame = b''.join(row[x:x+width] for row in rows)
+            assert any(frame) and frame not in faces, (folder,key,x)
+            faces.add(frame)
+
 
 for name in ['Chocolat', 'Whipped Cream']:
     title = 'Petit Fours - '+name
@@ -26,4 +65,6 @@ for name in ['Chocolat', 'Whipped Cream']:
         for key in ('tcpBg','mcpBg','masterTcpBg','masterMcpBg','envcpBg','transBg','transStatus'):
             for ch in 'RGB':
                 assert re.search('^define_parameter '+key+'Col'+ch+r'\s',rc,re.M)
+        for suffix,scale in [('/',1),('/150/',1.5),('/200/',2)]:
+            check_controls(z,title+suffix,scale)
         print(title,len(colors),'settings,',len(z.namelist()),'entries')
