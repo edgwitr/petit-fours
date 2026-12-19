@@ -168,13 +168,63 @@ def tempo(c,key,p,face):
         c.dot(4,4,1,ink)
 
 
-def decorate(path,data,p):
+def decorate(path,data,p,light):
     folder,_,file = path.rpartition('/')
     s = {'':1,'150':1.5,'200':2}.get(folder)
     if not s:
         return data
     key = file[:-4]
     w,h = unpack_from('>II',data,16)
+    if light and key.startswith(('meter_bg_','meter_strip_','meter_clip_')):
+        c = Sprite(w,h,s)
+        if key.startswith('meter_clip_'):
+            c.box(w/2,h/2,w,h,0,p['panel'])
+            if key=='meter_clip_h':
+                c.box(w*.75,h/2,w/2,h,0,p['berry'])
+            else:
+                c.box(w/2,h*.75,w,h/2,0,p['frost' if key.endswith('rms2') else 'berry'])
+        elif key.startswith('meter_bg_'):
+            c.box(w/2,h/2,w,h,0,p['alternate'])
+        else:
+            # Four pixels per state, in unlit/lit pairs. Gain reduction has one pair.
+            vertical = key.startswith('meter_strip_v')
+            colors = [p['alternate'],p['mint'],p['panel'],p['mint'],
+                      mix(p['paper'],p['apricot'],.16),p['apricot'],
+                      mix(p['paper'],p['berry'],.16),p['berry']]
+            if key.endswith('_gr'):
+                colors = [p['alternate'],p['apricot']]
+            elif key.endswith('_rms'):
+                colors[1] = p['pistachio']
+            if (w,h) != ((4*len(colors),2) if vertical else (2,4*len(colors))):
+                raise ValueError('Unexpected meter dimensions: '+path)
+            for i,color in enumerate(colors):
+                x = 4*i+2
+                if vertical:
+                    c.box(x,1,4,2,0,color)
+                else:
+                    c.box(1,x,2,4,0,color)
+        return c.png()
+    if light and key in ('tcp_labelBlock_bg','tcp_labelBlock_bg_sel','mcp_volbg'):
+        c = Sprite(w,h,s)
+        c.x,c.y = w/(2*s),h/(2*s)
+        if key=='mcp_volbg':
+            for i in range(int(11*s+.5)+1):
+                c.guides.update(((i,0),(w-1-i,h-1)))
+            for i in range(int(9*s+.5)+1):
+                c.guides.update(((0,i),(w-1,h-1-i)))
+            c.box(0,0,24,20,0,p['paper'])
+            c.box(0,0,2,19,1,p['line'])
+        else:
+            # The name capsule overhangs the control by two logical pixels.
+            for i in range(int(2*s)+1):
+                c.yellow.update(((0,i),(w-1,h-1-i),(w-1-i,h-1)))
+            c.guides.update((i,0) for i in range(1,int(12*s)+1))
+            c.guides.update((w-1-i,h-1) for i in range(int(2*s)+1,int(12*s)+1))
+            for i in range(int(2*s)+1,int(3*s)+1):
+                c.guides.update(((0,i),(w-1,h-1-i)))
+            c.box(0,0,34,24,12,p['line'])
+            c.box(0,0,32,22,11,p['selected' if key.endswith('_sel') else 'paper'])
+        return c.png()
     if key=='transport_knob_bg_small':
         c = Sprite(w,h,s)
         c.yellow.update(((0,0),(w-1,h-1)))

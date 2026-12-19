@@ -718,6 +718,7 @@ python3 tests/charlotte.py --check-wav /tmp/CharlotteTest.wav
 2. その中に `Effects/petit-fours` を作り、配布元の `Effects` の中身をまとめてコピーする。例として `Effects/petit-fours/cinnamon.jsfx` と `Effects/petit-fours/panel.jsfx-inc` が同じ階層に並ぶ。開発時は `petit-fours` を配布元の `Effects` へのシンボリックリンクにしてもよい。
 3. FX ブラウザを更新し、`Petit Fours` で検索する。デモはこのフォルダ名で FX を参照する。
 4. `Examples` は任意の場所にフォルダごと置く。[Glasshouse.RPP](Examples/Glasshouse.RPP) で Cinnamon、Ganache、Biscuit を試せる。編集した曲は別名で保存する。
+5. 任意で [テーマ連動](Actions/README.md#テーマ連動) を有効にする。配布元の `Actions/Theme Setup.lua` を REAPER のアクション一覧から一度実行し、Yes を選んで再起動する。Effects だけを導入すると JSFX はライト表示になる。
 
 [FXCheck.RPP](Examples/FXCheck.RPP) では同じフォルダの [Sprout.wav](Examples/Sprout.wav) を使い、曲全体でエフェクトを試せる。
 最初は原音に近い設定。Crumb の FACTORY から Arcade を選んで比較する。

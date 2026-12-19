@@ -42,11 +42,14 @@ def palette(index):
         roles[role] = rgb
         for key in names:
             keys[key] = int.from_bytes(rgb, 'little')
+    if index == 1:
+        for key in ('col_vuintcol','col_vuind1'):
+            keys[key] = int.from_bytes(roles['panel'],'little')
     return roles, keys
 
 
-def config(data, roles):
-    # Only edit parameter defaults. Preserve layouts, scaling, images and fonts.
+def config(data, roles, light):
+    # Preserve layout geometry and scaling.
     values = {}
     for name, role in [('tcpBg','panel'), ('mcpBg','panel'), ('masterTcpBg','selected'),
                        ('masterMcpBg','selected'), ('envcpBg','alternate'),
@@ -65,6 +68,25 @@ def config(data, roles):
         text, count = re.subn(pattern, lambda m: m[1]+'['+rgb+']', text, flags=re.M)
         if not count:
             raise ValueError('Unsupported transport text: '+element)
+    # Default 7 paints these sections independently of the panel parameters.
+    if light:
+        def rgb(role):
+            return ' '.join(map(str,roles[role]))
+        text = re.sub(r'(\[0 0 0 [01] )38 38 38(?=[ \]])',
+                      lambda m: m[1]+rgb('paper'),text)
+        # Keep custom coloured labels legible on cream, including pale yellows.
+        text = re.sub(r'(?m)^([ \t]*set cColorTextOnDark\s+)[^\r\n]+',
+                      lambda m: m[1]+'cColorBrightness{0}<115 [trackcolor_r trackcolor_g trackcolor_b] * 0.45 [trackcolor_r trackcolor_g trackcolor_b]',text)
+        def foreground(m):
+            line = m[0]
+            for gray in (150,200,220):
+                line = line.replace(f'[{gray} {gray} {gray}]','['+rgb('ink')+']')
+            return (line.replace('[255 80 100]', '['+rgb('berry')+']')
+                    .replace('[100 100 100 255 255 183 171 255]', '['+rgb('soft')+' 255 '+rgb('berry')+' 255]')
+                    .replace('[255 255 255 60 ', '['+rgb('ink')+' 155 ')
+                    .replace('[255 255 255 120 ', '['+rgb('ink')+' 170 ')
+                    .replace('[42 168 116]', '['+rgb('mint')+']'))
+        text = re.sub(r'(?m)^[ \t]*set (?:master\.)?[tm]cp\.(?:label|volume\.label|meter\.[\w.]+)\.color\b[^\r\n]*',foreground,text)
     return text.encode('latin1')
 
 
@@ -89,6 +111,7 @@ def build(source, directory):
         for i, name in enumerate(NAMES):
             title = 'Petit Fours - '+name
             roles, keys = palette(i)
+            light = name == "Whipped Cream"
             def replace(m):
                 if m[1] not in keys:
                     return m[0]
@@ -107,9 +130,9 @@ def build(source, directory):
                         if member.startswith(folder+'/'):
                             data = base.read(member)
                             if member == walter:
-                                data = config(data, roles)
+                                data = config(data, roles, light)
                             elif member.endswith(".png"):
-                                data = decorate(member[len(folder)+1:], data, roles)
+                                data = decorate(member[len(folder)+1:], data, roles, light)
                             out.writestr(title+member[len(folder):],data)
                     # Newer REAPER actions can fall back to Data/toolbar_icons.
                     # Override them locally without changing shared toolbar files.
@@ -119,7 +142,7 @@ def build(source, directory):
                             for state in ('on','off'):
                                 icon = f'{prefix}toolbar_{action}_{state}.png'
                                 if folder+'/'+icon not in base.namelist():
-                                    out.writestr(title+'/'+icon,decorate(icon,template,roles))
+                                    out.writestr(title+'/'+icon,decorate(icon,template,roles,light))
                 with ZipFile(path) as check:
                     if check.testzip() or title+'/rtconfig.txt' not in check.namelist():
                         raise ValueError('Theme validation failed')

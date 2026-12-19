@@ -405,3 +405,9 @@ REAPER 7.86、macOS arm64。Glasshouse の 3 トラック目の Biscuit を原�
 - [x] 登録済み macOS REAPER 7.86 の Glasshouse で Whipped Cream → Chocolat と切り替え、左上 16 個（範囲選択・レイザー編集を含む）、TRIM、ミキサーの i・ROUTE・MONO、選択範囲、4/4、100 BPM、OFF、再生速度 1.0 を確認。
 - [x] 100・150・200% の画像を自動検査。元画像の伸縮ガイドと照合。テーマのフォント 21 設定で書体名とチェックサムを確認。
 - [ ] 各倍率で全モードの操作中の表示と、日本語トラック名の代替書体を実機で確認。
+
+### Whipped Cream と配布先のテーマ連動
+
+- [x] macOS の登録済み REAPER 7.86、Glasshouse でトラック名、ミキサー、マスターの背景を確認。再生中に緑のメーター、停止後にピークと RMS の数値を確認。
+- [x] [Lua 検査](tests/theme_setup.lua) は Lua 5.4 で REAPER API を模擬し、一時フォルダに対して導入、再実行、キャンセル、既存処理と BOM の保持、旧ローダー移行、解除、壊れた設定の拒否を確認。実行例は `d=$(mktemp -d /tmp/pf-theme.XXXXXXXX) && mkdir "$d/Scripts" && lua tests/theme_setup.lua "$d"`。
+- [ ] 新しい設定アクションによるインストールから再起動までを、Windows・macOS・Linux の新規 REAPER 環境で確認する。

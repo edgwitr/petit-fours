@@ -14,10 +14,17 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 `Petit Fours - Chocolat.ReaperTheme` または同名の ReaperThemeZip だけがダーク表示になる。別名保存したテーマはライト表示。
 共有メモリ `PetitFoursTheme` の 0 番が表示フラグ、1 番が二重起動を避けるための番号。音声処理やプロジェクトの保存データには触れない。
 
-- 今回だけ使う場合は Theme.lua をアクション一覧から実行する。停止するとライト表示に戻る。
-- 自動起動する場合は REAPER のリソースフォルダに `Scripts/petit-fours/Theme.lua` を置く。
-  `Scripts/__startup.lua` がなければ [__startup.lua](__startup.lua) を Scripts 直下にコピーして再起動する。既存の起動ファイルがある場合はその内容を残し、読み込み処理だけを追加する。
-- 解除する場合は追加した読み込み処理を外して再起動する。JSFX は単独でも使える。
+### 配布先で自動起動する
+
+1. 配布元の Actions フォルダ内で `Theme Setup.lua` と `Theme.lua` を隣に置いたままにする。旧版から移行するときは `__startup.lua` も照合に使う。Scripts 直下に手動で上書きコピーしない。
+2. REAPER の Actions → Show action list → New action → Load ReaScript から `Theme Setup.lua` を読み込み、選択して Run。表示された起動ファイルの場所を確認して Yes を選ぶ。
+3. REAPER を再起動し、Options → Themes で Chocolat と Whipped Cream を切り替える。設定後は配布元のフォルダを移動しても起動できる。
+
+設定先は実行中の REAPER が返すリソースフォルダの `Scripts/__startup.lua`。既存ファイルは同じ場所に `.petit-fours.bak`（重複時は連番）として保存し、先頭に区切り付きで連動処理を追加する。起動ファイルの構文や区切りに問題があれば書き込みを中止する。旧版の単独ローダーは移行できる。既存の起動処理へ旧ローダーを手動で混ぜた場合はその部分だけを外してから使う。
+
+- 更新時は新しい配布元の `Theme Setup.lua` を再実行して Yes、解除時は No を選び、REAPER を再起動する。Cancel は変更しない。
+- 今回だけ使う場合は `Theme.lua` を直接実行する。停止するとライト表示に戻る。
+- JSFX 単体の利用に設定は不要。テーマ本体の導入は [Themes](../Themes/README.md) を参照。
 
 ## Touch & Assign
 

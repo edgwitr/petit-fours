@@ -21,6 +21,18 @@ def check_controls(z, folder, scale):
         assert len(raw) == h*stride and not any(raw[::stride]), key
         return [raw[i+1:i+stride] for i in range(0,len(raw),stride)]
 
+    if 'Whipped Cream' in folder:
+        for key in ('tcp_labelBlock_bg','tcp_labelBlock_bg_sel','mcp_volbg'):
+            rows = pixels(key)
+            assert rows[0][:4] in (bytes.fromhex('ffff00ff'),bytes.fromhex('ff00ffff'))
+            assert bytes.fromhex('262626ff') not in b''.join(rows)
+        if scale==1:
+            for key in ('meter_bg_h','meter_bg_v','meter_strip_v','meter_strip_h',
+                        'meter_strip_v_rms','meter_clip_v','meter_clip_v_rms2'):
+                rows = pixels(key)
+                assert min(rows[0][:3]) > 190
+                if not key.startswith('meter_bg'):
+                    assert rows[0][:4] != rows[-1][-4:]
     for role in ('pan','vol','wid'):
         rows = pixels('tcp_'+role+'_knob_stack')
         side = int(20*scale)
@@ -89,6 +101,9 @@ for name in ['Chocolat', 'Whipped Cream']:
                 assert sum(record[:-1])%256==record[-1]
         rc=z.read(title+'/rtconfig.txt').decode('latin1')
         colors=dict(re.findall(r'^(\w+)=(-?\d+)',text,re.M))
+        if name=='Whipped Cream':
+            assert '[0 0 0 0 38 38 38' not in rc
+            assert colors['col_vuind1']==colors['col_toolbar_frame']
         for front,back in [('col_main_text','col_main_bg'), ('col_tcp_text','col_seltrack'),
                            ('genlist_fg','genlist_bg'), ('genlist_selfg','genlist_selbg'),
                            ('midi_rulerfg','midi_rulerbg'), ('col_tr1_peaks','col_mi_bg'),
