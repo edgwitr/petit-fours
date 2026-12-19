@@ -1,0 +1,67 @@
+local mem,tracks,items={},{{}},{}
+local function id(_,n) return n end
+local function set(obj,k,v) obj[k]=v return true end
+local function item(t,a,b)
+  local it={track=t,a=a,b=b}
+  items[it]=true
+  return it
+end
+local fail=false
+reaper={
+  gmem_read=function(i) return mem[i] or 0 end,
+  ValidatePtr2=function(_,t) return t==tracks[1] end,
+  TimeMap2_QNToTime=id,TimeMap2_timeToQN=id,GetProjectLength=function() return 17 end,
+  CountTracks=function() return #tracks end,GetTrack=function(_,i) return tracks[i+1] end,
+  InsertTrackAtIndex=function(i) tracks[i+1]={} end,
+  DeleteTrack=function(t)
+    assert(table.remove(tracks)==t)
+    for it in pairs(items) do if it.track==t then items[it]=nil end end
+  end,
+  DeleteTrackMediaItem=function(t,it) assert(it.track==t) items[it]=nil end,
+  CreateNewMIDIItemInProj=item,GetActiveTake=function(it) return it end,
+  MIDI_GetPPQPosFromProjQN=id,MIDI_InsertNote=function(it,_,_,a,b) it.note={a,b} return true end,
+  MIDI_Sort=function() end,GetSetMediaItemTakeInfo_String=set,
+  SetMediaTrackInfo_Value=set,GetMediaTrackInfo_Value=function() return 1 end,
+  GetSetMediaTrackInfo_String=set,AddMediaItemToTrack=item,AddTakeToMediaItem=function(it) return it end,
+  PCM_Source_CreateFromFile=function(path) assert(path=='/song/5.wav') return not fail end,
+  SetMediaItemTake_Source=function() return true end,SetMediaItemInfo_Value=set,
+  SetMediaItemTakeInfo_Value=set,GetMediaSourceLength=function() return 2 end,
+}
+local ui={name=function() return 'Drums' end,edit=function(_,f) f() end}
+local p=dofile('Actions/waffle/performance.lua')
+local row={folder='/song',[1]={kind='mid',{0,12,1,60,90}},[5]={kind='wav',count=4,file='5.wav',bars=2}}
+local log=p.begin{lanes={1},rows={row},tracks=tracks,bank={stride=80}}
+local function bar(n,col,phase)
+  local j=(n-1)%4
+  mem[82],mem[113+4*j],mem[114+4*j],mem[104+j]=n,col,j,phase
+end
+bar(1,1,0) bar(2,1,1) bar(3,0,0) bar(4,5,0)
+p.poll(log)
+bar(5,1,0) p.poll(log)
+assert(#log[1]==3 and log[1][1].bars==2)
+fail=true
+assert(not pcall(p.append,ui,log) and #tracks==1 and not next(items))
+fail=false
+p.append(ui,log)
+local count=0
+for it in pairs(items) do
+  count=count+1
+  if it.note then
+    assert(it.a==it.note[1] and it.b==it.note[2])
+    assert(it.a==20 and it.b==28 or it.a==36 and it.b==40)
+  else
+    assert(it.D_POSITION==32 and it.D_LENGTH==4 and it.D_PLAYRATE==.25 and it.B_PPITCH==0)
+  end
+end
+assert(count==3)
+mem[82]=10
+p.poll(log)
+assert(log.lost and not pcall(p.append,ui,log))
+mem[2],mem[3],mem[4]=500,1,96000
+assert(not pcall(p.wav))
+mem[500],mem[501]=.75,-.25
+local wav=p.wav()
+assert(#wav==52 and string.unpack('<I4',wav,25)==96000 and string.unpack('<f',wav,45)==.75)
+mem[3]=-1
+assert(not pcall(p.wav))
+print('Clips: performance wrap, rests, truncation, WAV speed, rollback, history loss and stereo print OK')

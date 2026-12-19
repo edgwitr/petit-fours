@@ -179,7 +179,7 @@ local function writeAudio(clip,frames,at)
   end
 end
 
-local key='P_EXT:PetitFoursClips'
+B.key='P_EXT:PetitFoursClips'
 local function parse(file,body,bars)
   assert(#body<=8388608,'Clip exceeds 8 MiB')
   local kind=file:lower():match('%.(%w+)$')
@@ -197,7 +197,7 @@ end
 
 function B.row(folder,number,track,source)
   local row={folder=folder,track=track,source=source,{},{},{},{}}
-  local ok,s=reaper.GetSetMediaTrackInfo_String(track,key,'',false)
+  local ok,s=reaper.GetSetMediaTrackInfo_String(track,B.key,'',false)
   if ok and s~='' then
     row.saved=true
     assert(s:match('^v[12]|'),'Unknown clip format')
@@ -242,7 +242,7 @@ function B.save(row)
   for j,clip in ipairs(row) do
     if clip.file then fields[#fields+1]=('%d:%d:%s|'):format(j,clip.bars,clip.file) end
   end
-  assert(reaper.GetSetMediaTrackInfo_String(row.track,key,table.concat(fields),true))
+  assert(reaper.GetSetMediaTrackInfo_String(row.track,B.key,table.concat(fields),true))
   row.saved=true
 end
 
@@ -251,7 +251,9 @@ function B.edit(row,col,path,bars,body)
   extend(nextRow,col)
   nextRow.folder,nextRow.track,nextRow.bypass=row.folder,row.track,row.bypass
   nextRow.source=row.source
-  if path then
+  if type(path)=='table' then
+    nextRow[col]=path
+  elseif path then
     body=body or read(path)
     local clip=parse(path,body,bars)
     nextRow[col]=clip

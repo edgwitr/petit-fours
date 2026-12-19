@@ -212,3 +212,20 @@ assert(removed==2)
 r.MIDIEditor_GetTake=function() return original end
 assert(not pcall(open) and removed==3 and selected)
 print('Native: isolated take, selection, timing, auto-save, Clear, Cancel and editor mismatch OK')
+
+local pair={bank.row(dir,3,21),bank.row(dir,1,22)}
+local function edit(i,j,op) cells.edit(ui,bank,pair,i,j,op) end
+edit(1,1,'mark')
+edit(1,8,'copy')
+assert(pair[1][8].file==pair[1][1].file)
+assert(not pcall(edit,2,1,'move'))
+edit(2,1,'swap')
+assert(pair[1][1].peaks and pair[2][1].kind=='mid')
+edit(1,8,'mark')
+local save,revert=bank.save,state[21]
+bank.save=function(row) if row.track==22 then error('simulated failure') end save(row) end
+assert(not pcall(edit,2,10,'move') and state[21]==revert and pair[1][8].file)
+bank.save=save
+edit(2,10,'move')
+assert(not pair[1][8].file and bank.row(dir,1,22)[10].kind=='mid')
+print('Clips: copy, swap, move, occupied destination and partial save rollback OK')

@@ -7,7 +7,8 @@ local lengths=...
 local lab=loadLab(lengths,true)
 local cells=dofile(dir..'cells.lua')
 local content,bank=lab.rows,lab.bank
-local editor
+local performance=dofile(dir..'performance.lua')
+local editor,log,printing
 local native=dofile(dir..'native.lua')
 local focusI,focusJ=1,1
 local project=lab.project
@@ -36,8 +37,10 @@ local function publish()
   for i,base in pairs(bases) do r.gmem_write(base+70+page,choices[i]) end
   r.gmem_write(1,2*scene+page)
 end
-local function start()
-  if not lab then lab=loadLab(lengths,true,tracks) end
+local function start(printRow)
+  if not lab then lab=loadLab(lengths,true,tracks,printRow) end
+  if printRow then printing=r.time_precise()+5+r.TimeMap2_QNToTime(0,4) end
+  cells.mark=nil
   content,spans=lab.rows,lab.lengths
   bases={}
   for lane,i in ipairs(lab.lanes) do bases[i]=lane*bank.stride end
@@ -45,9 +48,11 @@ local function start()
   publish()
   local ok,err=pcall(lab.start,true)
   if not ok then lab.stop() error(err) end
+  if ordinary and not printRow then log=performance.begin(lab) end
 end
 local function stop()
   if lab then lab.stop() lab=nil end
+  printing=nil
 end
 local function selectCell(i,col)
   if i then choices[i]=col else
@@ -72,10 +77,11 @@ local function editCell(action)
       action=editor:read(bank.maxBars)
       if not action then return dismiss() end
     end
-    local result=cells.edit(ui,bank,content,i,j,action,applying and editor)
+    local result,other=cells.edit(ui,bank,content,i,j,action,applying and editor)
     if result=='midi' then
       editor=native.open(project,tracks[i],content[i][j] or {},names[i]..'  /  S'..j)
     else
+      if other then spans[result][other]=content[result][other].bars or 1 end
       spans[i][j]=(content[i][j] or {}).bars or 1
       if editor then choices[i],editor=j,nil end
     end
@@ -87,6 +93,8 @@ local function editCell(action)
 end
 
 local scroll=0
+local function version() return r.GetProjectStateChangeCount and r.GetProjectStateChangeCount(project) end
+local revision=version()
 local function refresh()
   if not ordinary then return end
   local changed=#tracks~=r.CountTracks(project)
@@ -95,16 +103,19 @@ local function refresh()
       if t~=r.GetTrack(project,i-1) then changed=true break end
     end
   end
-  if not changed then return end
+  if not changed and (lab or revision==version()) then return end
+  cells.mark=nil
+  revision=version()
   stop()
   dismiss()
   local previous={}
   for i,t in ipairs(tracks) do previous[t]=choices[i] end
   local nextLab=loadLab(lengths,true)
   tracks,content,spans=nextLab.tracks,nextLab.rows,nextLab.lengths
-  focusI,focusJ,scroll=1,offset+1,0
+  if changed then focusI,focusJ,scroll=1,offset+1,0 end
   for i,t in ipairs(tracks) do names[i],choices[i]=ui.name(t),previous[t] or 1 end
 end
+local shortcuts={[109]='midi',[111]='open',[108]='length',[107]='mark',[117]='copy',[106]='move',[105]='swap'}
 local function frame()
   local k=g.getchar()
   if k<0 or (k==27 and not editor) or r.EnumProjects(-1,'')~=project then
@@ -118,11 +129,25 @@ local function frame()
     if not r.ValidatePtr2(project,t,'MediaTrack*') and not editor then stop() g.quit() return end
   end
   local state=r.GetPlayState()
+  if printing and (state~=1 or k==32) then stop() k=0 state=r.GetPlayState() end
+  if printing and (r.gmem_read(3)~=0 or r.time_precise()>printing) then
+    local done=r.gmem_read(3)
+    stop()
+    local ok,err=pcall(function()
+      assert(done~=0,'No signal from recorder. Check mute and FX.')
+      local row=content[focusI]
+      assert(not (row[focusJ] or {}).file,'Cell changed')
+      editCell({wav=performance.wav()})
+    end)
+    if not ok then r.ShowMessageBox(tostring(err),'Clips',0) end
+    state=r.GetPlayState()
+  end
+  if lab and log and not printing then performance.poll(log) end
   if lab and state~=1 then stop() end
-  local locked=not lab and state~=0
+  local locked=printing or not lab and state~=0
   local action=cells.input()
   local editing=ordinary and state==0 and not lab
-  local paging=ordinary and content[1] and content[1].folder and not editor
+  local paging=not printing and ordinary and content[1] and content[1].folder and not editor
   if paging then
     if k==112 or k==91 then shift(-4) elseif k==110 or k==93 then shift(4) end
   end
@@ -131,10 +156,10 @@ local function frame()
       focusJ=offset+focusJ%4+1
       if focusJ==offset+1 then focusI=focusI%#tracks+1 end
     end
-    if k==109 then action='midi' elseif k==111 then action='open' elseif k==108 then action='length' end
+    action=shortcuts[k] or action
   end
   local editI,editJ
-  if action=='midi' or action=='open' or action=='length' then editI,editJ=focusI,focusJ end
+  if shortcuts[k] then editI,editJ=focusI,focusJ end
   local q=lab and r.TimeMap2_timeToQN(0,r.GetPlayPosition()) or 0
   local bar=math.floor(q/4)
   ui.theme()
@@ -146,6 +171,7 @@ local function frame()
     local result=editor:frame(ui,k,editing)
     if result=='cancel' then dismiss()
     elseif result then editCell(result) end
+    revision=version()
     g.update()
     r.defer(frame)
     return
@@ -157,6 +183,21 @@ local function frame()
     if lab then stop() else start() end
   end
   if k==32 and not locked then ui.pending=toggle end
+  if editing and paging and k==121 then
+    ui.pending=function()
+      local row=content[focusI]
+      local target=row[focusJ] or {}
+      assert(not row.bypass and not target.file and not target.kind,'Focus an empty cell with Tab')
+      assert((row[choices[focusI]] or {}).kind,'Launch a source on this track, then stop')
+      start(focusI)
+    end
+  elseif editing and k==104 then
+    ui.pending=function()
+      dofile(dir..'project.lua')(project,tracks)
+      performance.append(ui,log)
+      log=nil
+    end
+  end
   if #tracks==0 then
     ui.text(0,4,g.w,'Add a track',5,13,true)
   elseif w<32 or g.h<240 or (w<128 and g.h<620) then
@@ -203,10 +244,13 @@ local function frame()
       ui.button(start,4,24,'‹',offset>0 and function() shift(-4) end,nil,28)
       ui.text(start+24,4,span-48,(offset+1)..'–'..(offset+4),4,13,true)
       ui.button(start+span-24,4,24,'›',offset+4<bank.maxCols and function() shift(4) end,nil,28)
-    elseif w>=132 then ui.text(pad,4,w-64,locked and 'Busy' or 'Clips',4,17) end
-    if not locked then ui.button(g.w-pad-math.min(w,64),4,math.min(w,64),lab and 'Stop' or 'Play',toggle,lab and 7 or 6,28) end
-    if ordinary and content[focusI].folder and header>=96 and not mini then
+    elseif not printing and w>=132 then ui.text(pad,4,w-64,locked and 'Busy' or 'Clips',4,17) end
+    if printing then ui.text(pad,4,w,'Printing 1 bar · Space cancels',7,14,true)
+    elseif not locked then ui.button(g.w-pad-math.min(w,64),4,math.min(w,64),lab and 'Stop' or 'Play',toggle,lab and 7 or 6,28) end
+    if not printing and ordinary and content[focusI].folder and header>=96 and not mini then
       local hint=editing and (narrow and 'Tab · M MIDI · O Load · L Bars' or 'P/N page · Tab select · M MIDI · O load · L bars') or 'Stop to edit'
+      if editing and log then hint='H arrange · Y print bar · K mark' end
+      if editing and cells.mark then hint=('T%d S%d · U copy · J move · I swap'):format(cells.mark.i,cells.mark.j) end
       ui.text(pad,header-67,w,hint,5,13,true)
     end
     for j=1,5 do
@@ -308,6 +352,7 @@ local function frame()
     if editing and editI and content[editI] and content[editI].folder then
       focusI,focusJ=editI,editJ
       editCell(action)
+      revision=version()
     elseif action~='menu' then
       r.ShowMessageBox('Stop playback and choose a cell on an empty track in a saved project.','Clips',0)
     end

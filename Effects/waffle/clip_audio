@@ -2,15 +2,24 @@ desc:Petit Fours - Clip Lab (stereo test)
 options:gmem=PetitFoursClipLab4
 slider1:1<1,65535,1>Lane
 slider2:0<0,16777215,1>-Session
+slider3:0<0,1,1>-Print
 import clip_clock.jsfx-inc
 
 @init
 ext_noinit=1;
 bar=-1;
+written=0;
 
 @block
 base=slider1*80;
-running=play_state==1 && slider2>0 && slider2==gmem[0] && tempo>0;
+enabled=play_state==1 && slider2>0 && slider2==gmem[0] && tempo>0;
+running=enabled && !slider3;
+printing=enabled && slider3 && gmem[3]==0;
+printing ? (
+  gmem[4]=srate;
+  frames_wanted=floor(240*srate/tempo+0.5);
+  frames_wanted>1048570 ? (gmem[3]=-1; printing=0;);
+);
 step=tempo/(60*srate);
 start=beat_position;
 wrapped=bar==3 && abs(last_end-16)<=step*2 && abs(start)<=step*2;
@@ -19,6 +28,13 @@ last_end=start+samplesblock*step;
 pos=0;
 
 @sample
+printing ? (
+  dest=gmem[2]+2*written;
+  gmem[dest]=spl0;
+  gmem[dest+1]=spl1;
+  written+=1;
+  written>=frames_wanted ? (gmem[3]=written; printing=0;);
+);
 running ? (
   q=start+pos*step;
   pos+=1;

@@ -3,7 +3,7 @@ local r=reaper
 local dir=debug.getinfo(1,'S').source:match('^@(.+[/\\])')
 local project,path=r.EnumProjects(-1,'')
 local audio=path:match('PetitAudioLab%.RPP$')
-local lengths,manual,tracks=...
+local lengths,manual,tracks,printRow=...
 local ordinary=not audio and not path:match('PetitClipLab%.RPP$')
 assert(r.GetPlayState()==0,'Stop transport before opening Clips')
 local preview=ordinary and not tracks
@@ -38,7 +38,13 @@ assert(read(0)==0,'Clip Lab already running')
 write(1,0) -- Automated plans use the individual lane addresses.
 local session=math.random(1,16777215)
 local frames=audio and math.floor(r.TimeMap2_QNToTime(0,4)*48000+.5)
-local lanes,at,scale=bank.layout(rows,ordinary,frames and frames*16)
+local reserve=printRow and 2*1048570 or frames and frames*16
+local lanes,at,scale=bank.layout(rows,ordinary,reserve)
+if printRow then
+  assert(rows[printRow].audio or rows[printRow].midi,'Choose a track with a playing cell')
+  write(2,bank.capacity-reserve)
+  write(3,0)
+end
 local players,expected,flags={},{},{}
 lab.lanes=lanes
 for lane,i in ipairs(lanes) do
@@ -110,10 +116,11 @@ local function start(loop)
     for lane,i in ipairs(lanes) do
       local t=tracks[i]
       inserted[t]={}
-      local function insert(player,index)
+      local function insert(player,index,printMode)
         local fx=r.TrackFX_AddByName(t,'JS: Petit Fours - Clip Lab ('..player..' test)',false,-1000-index)
         assert(fx>=0,'Install Petit Fours Clip Lab players')
         inserted[t][r.TrackFX_GetFXGUID(t,fx)]=true
+        if printMode then assert(r.TrackFX_SetParam(t,fx,2,1)) end
         assert(r.TrackFX_SetParam(t,fx,0,lane) and r.TrackFX_SetParam(t,fx,1,session))
       end
       local row=rows[i]
@@ -122,6 +129,7 @@ local function start(loop)
         insert('stereo',instrument>=0 and instrument+1 or row.midi and r.TrackFX_GetCount(t) or 0)
       end
       if row.midi then insert('MIDI',0) end
+      if printRow==i then insert('stereo',r.TrackFX_GetCount(t),true) end
     end
   end
   if loop then

@@ -51,6 +51,52 @@ function C.input()
   return click and 'menu' or nil
 end
 
+local function commit(ui,bank,rows,changes,editor)
+  ui.edit('Assign clips',function()
+    -- Pin numbered folders too. Roll back earlier writes if a later track fails.
+    local undo={}
+    local ok,err=pcall(function()
+      for k,v in ipairs(rows) do
+        if changes[k] or v.folder and not v.saved and not v.source then
+          local _,old=r.GetSetMediaTrackInfo_String(v.track,bank.key,'',false)
+          undo[v]=old or ''
+          bank.save(changes[k] or v)
+        end
+      end
+    end)
+    if not ok then
+      for v,old in pairs(undo) do
+        r.GetSetMediaTrackInfo_String(v.track,bank.key,old,true)
+        v.saved=old~=''
+      end
+      error(err)
+    end
+    if editor then editor:close() end
+  end)
+  for k,v in pairs(changes) do rows[k]=v end
+end
+
+local function transfer(ui,bank,rows,i,j,action)
+  local mark=assert(C.mark,'Mark a source cell with K first')
+  local a,b=mark.i,mark.j
+  local src,dst=rows[a],rows[i]
+  assert(src and src[b]==mark.clip and not src.bypass,'Mark the source again')
+  assert(a~=i or b~=j,'Choose another cell')
+  local target=dst[j] or {}
+  if action=='swap' then
+    assert(target.file and target.kind,'Swap needs two file clips')
+  else
+    assert(not target.kind and not target.file,'Choose an empty cell or use Swap')
+  end
+  local changes={[i]=bank.edit(dst,j,mark.clip)}
+  if action~='copy' then
+    changes[a]=bank.edit(changes[a] or src,b,action=='swap' and target or nil)
+  end
+  commit(ui,bank,rows,changes)
+  if action~='copy' then C.mark=nil end
+  return a,b
+end
+
 function C.edit(ui,bank,rows,i,j,action,editor)
   local row=rows[i]
   local clip=row[j] or {}
@@ -59,14 +105,24 @@ function C.edit(ui,bank,rows,i,j,action,editor)
   if action=='menu' then
     g.x,g.y=g.mouse_x,g.mouse_y
     local selected=g.showmenu('Load MIDI or WAV…|'..(clip.kind and clip.file and '' or '#')..'Loop length…|'..
-      (clip.file and '' or '#')..'Clear cell|'..(canEdit and '' or '#')..'REAPER MIDI (M)')
-    action=({'open','length','clear','midi'})[selected]
+      (clip.file and '' or '#')..'Clear cell|'..(canEdit and '' or '#')..'REAPER MIDI (M)|'..
+      (clip.file and clip.kind and '' or '#')..'Mark source (K)|'..
+      (C.mark and 'Copy here (U)|Move here (J)|Swap (I)' or '#Mark a source first'))
+    action=({'open','length','clear','midi','mark','copy','move','swap'})[selected]
     if not action then return end
   end
   local path,bars,body
-  if action=='midi' then
+  if action=='mark' then
+    assert(clip.file and clip.kind,'Mark a saved MIDI or WAV cell')
+    C.mark={i=i,j=j,clip=clip}
+    return
+  elseif action=='copy' or action=='move' or action=='swap' then
+    return transfer(ui,bank,rows,i,j,action)
+  elseif action=='midi' then
     assert(canEdit,'Choose an empty or MIDI cell')
     return action
+  elseif type(action)=='table' and action.wav then
+    path,bars,body='print.wav',1,action.wav
   elseif type(action)=='table' then
     path,bars,body='notes.mid',action.bars,bank.encode(action)
   elseif action=='open' then
@@ -81,14 +137,7 @@ function C.edit(ui,bank,rows,i,j,action,editor)
     bars=assert(tonumber(s),'Enter a number of bars')
   elseif action~='clear' then path=action end
   local changed=bank.edit(row,j,path,bars,body)
-  ui.edit('Assign clip',function()
-    -- Pin the other numbered folders too, so track reordering preserves them.
-    for k,v in ipairs(rows) do
-      if k==i then bank.save(changed)
-      elseif v.folder and not v.saved and not v.source then bank.save(v) end
-    end
-    if editor then editor:close() end
-  end)
-  rows[i]=changed
+  commit(ui,bank,rows,{[i]=changed},editor)
+  if C.mark and C.mark.i==i and C.mark.j==j then C.mark=nil end
 end
 return C
