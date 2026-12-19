@@ -1,0 +1,61 @@
+desc:PF Lab - Pantry IR
+options:gmem=PFPantryV1
+options:maxmem=16777216
+slider1:0<0,16777215,1>-ID A
+slider2:0<0,16777215,1>-ID B
+slider3:0<0,16777215,1>-ID C
+slider4:0<0,16777215,1>-ID D
+slider5:0<0,2,1{Input,Test impulse,Raw PCM}>Mode
+import math.jsfx-inc
+import fft.jsfx-inc
+import media.jsfx-inc
+import impulse.jsfx-inc
+@init
+raw=11534336;
+pos=loaded=0;
+ext_tail_size=-1;
+@serialize
+// A direct instance owns its record. A reader has no serialized payload.
+reading=file_avail(0)>=0;
+reading ? count=file_mem(0,11534336-7,786439) :
+  count>=7 ? file_mem(0,11534336-7,count);
+reading ? loaded=0;
+@slider
+a!=slider1 || b!=slider2 || c!=slider3 || d!=slider4 ? loaded=0;
+a=slider1;b=slider2;c=slider3;d=slider4;
+@block
+!loaded ? (
+  size=count;
+  !size && a>0 ? (
+    slot=0;
+    loop(10,
+      !size && atomic_get(gmem[slot])==a && gmem[slot+2]==b &&
+        gmem[slot+3]==c && gmem[slot+4]==d ? (
+        size=7+gmem[slot+5]*gmem[slot+7];
+        i=0;loop(size,raw[i-7]=gmem[slot+1+i];i+=1;);
+      );
+      slot+=786440;
+    );
+  );
+  ch=raw[-3]; n=raw[-1];
+  (ch==1 || ch==2) && raw[-2]==srate && n>0 && n<=pf_ir_limit() && n*ch+7==size ? (
+    ir_file.channels=ch;
+    pf_ir_length=pf_ir_normalize(pf_ir_pool(),raw,n,ch,pf_ir_kernel(0));
+    pf_ir_version+=1;
+    loaded=1; pos=0;
+  );
+);
+@sample
+!loaded ? spl0=spl1=0 : (
+  slider5==2 ? (
+    spl0=pos<n ? raw[pos*ch] : 0;
+    spl1=pos<n ? raw[pos*ch+ch-1] : 0;
+  ) : (
+    slider5==1 ? spl0=spl1=pos==0 ? 0.25 : 0;
+    fx.pf_impulse(0,spl0,spl1,1,0,100);
+    spl0=fx.left; spl1=fx.right;
+  );
+  pos+=1;
+);
+@gfx 320 60
+gfx_drawstr(loaded ? (count ? "Embedded" : "Shared") : "Missing / rate mismatch");

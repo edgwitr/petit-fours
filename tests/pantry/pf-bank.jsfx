@@ -1,0 +1,28 @@
+desc:PF Lab - Pantry bank
+options:gmem=PFPantryV1
+@serialize
+// Slots are write-once for the lifetime of the shared segment.
+// A negative marker reserves a slot until the entire record is visible.
+reading=file_avail(0)>=0;
+reading ? count=file_mem(0,0,786439) :
+  count>=7 ? file_mem(0,0,count);
+  reading && count>=7 && 0[0]>0 && count==7+0[4]*0[6] ? (
+    slot=0;
+    loop(10,
+      slot>=0 ? (
+        tag=atomic_get(gmem[slot]);
+        claimed=0; tag==0 ? (
+          claimed=atomic_setifequal(gmem[slot],0,-1)==0;
+          // Only the successful claimant may publish.
+        );
+        tag==0 && claimed ? (
+          i=0;loop(count,gmem[slot+1+i]=i[0];i+=1;);
+          atomic_set(gmem[slot],0[0]);
+          slot=-1;
+        ) : tag==0[0] && gmem[slot+2]==0[1] && gmem[slot+3]==0[2] && gmem[slot+4]==0[3] ? slot=-1
+          : slot+=786440;
+      );
+    );
+  );
+@sample
+spl0=spl1=0;
