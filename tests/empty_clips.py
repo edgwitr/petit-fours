@@ -14,7 +14,7 @@ rpp=project[0]
 for i,name in enumerate(['Bells','Bass','Biscuit'],1):
     folder=out/'Clips'/f'{i:02d}'
     folder.mkdir(parents=True)
-    rpp+=f'  <TRACK\n    NAME "{name}"\n    TRACKHEIGHT 104 0 0 0 0 0\n    SEL 1\n    MAINSEND 1 0\n'
+    rpp+=f'  <TRACK\n    NAME "{name}"\n    LAYOUTS "" "Waffle"\n    TRACKHEIGHT 104 0 0 0 0 0\n    SEL 1\n    MAINSEND 1 0\n'
     if i<3:
         with wave.open(str(out/(name+'.wav')),'rb') as src:
             for col in range(1,5):

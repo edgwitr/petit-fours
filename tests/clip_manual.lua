@@ -233,10 +233,28 @@ r.TrackFX_SetParam=function() return true end
 local now=0
 r.time_precise=function() return now end
 manual()
+local hits=0
+r.GetMousePosition=function() return 900,300 end
+r.GetThingFromPoint=function() hits=hits+1 return nil,'mcp' end
+local function dragAway()
+  key=0
+  gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=30,132,1
+  frame()
+  gfx.mouse_x=900
+  frame()
+  gfx.mouse_cap=0
+  frame()
+  now=now+1
+  frame()
+  assert(not playing)
+end
+dragAway()
 key=110 frame()
+dragAway()
+assert(hits==2)
 click(30,132)
 assert(not playing)
-now=.31
+now=now+.31
 frame()
 assert(playing and choice(1)==5,'WAV click should start after the double-click interval')
 key=112 frame()
@@ -245,7 +263,7 @@ assert(choice(1)==1)
 key=110 frame()
 click(30,132)
 assert(choice(1)==1)
-now=.62
+now=now+.31
 frame()
 assert(choice(1)==5,'WAV click should queue while MIDI is playing')
 local request=mem[1]
@@ -255,7 +273,7 @@ local trims=0
 r.GetUserInputs=function() trims=trims+1 return false end
 click(30,132)
 click(30,132)
-now=1
+now=now+1
 frame()
 assert(trims==1 and mem[1]==request,'Double click should only open the WAV editor')
 press('z',5,5,5)

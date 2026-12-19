@@ -33,6 +33,68 @@ function P.poll(log)
   end
 end
 
+-- One item writer for a full cell and for a partial performance pass.
+local function write(track,folder,origin,e,items)
+  local function time(bar) return r.TimeMap2_QNToTime(0,4*(origin+bar)) end
+  local clip=e.clip
+  local a,b=time(e.start),time(e.start+e.bars)
+  local take
+  if clip.count then
+    local it=assert(r.AddMediaItemToTrack(track))
+    items[it]=track
+    take=assert(r.AddTakeToMediaItem(it))
+    local src=assert(r.PCM_Source_CreateFromFile(folder..'/'..clip.file),'Missing WAV')
+    if not r.SetMediaItemTake_Source(take,src) then r.PCM_Source_Destroy(src) error('Cannot attach WAV') end
+    assert(r.SetMediaItemInfo_Value(it,'D_POSITION',a))
+    assert(r.SetMediaItemInfo_Value(it,'D_LENGTH',b-a))
+    assert(r.SetMediaItemTakeInfo_Value(take,'B_PPITCH',0))
+    assert(r.SetMediaItemTakeInfo_Value(take,'D_PLAYRATE',r.GetMediaSourceLength(src)/(time(clip.bars)-time(0))))
+  else
+    local it=assert(r.CreateNewMIDIItemInProj(track,a,b))
+    items[it]=track
+    take=assert(r.GetActiveTake(it))
+    local function tick(q) return r.MIDI_GetPPQPosFromProjQN(take,4*(origin+e.start)+q) end
+    for _,v in ipairs(clip) do
+      if v[1]<4*e.bars then
+        assert(r.MIDI_InsertNote(take,false,false,tick(v[1]),tick(math.min(4*e.bars,v[2])),v[3],v[4],v[5],true))
+      end
+    end
+    r.MIDI_Sort(take)
+  end
+  r.GetSetMediaItemTakeInfo_String(take,'P_NAME','Clips · S'..e.col,true)
+end
+
+local function transaction(ui,label,fn)
+  local items,tracks={},{}
+  ui.edit(label,function()
+    local ok,err=pcall(fn,items,tracks)
+    if not ok then
+      for it,t in pairs(items) do r.DeleteTrackMediaItem(t,it) end
+      for _,t in ipairs(tracks) do r.DeleteTrack(t) end
+      error(err)
+    end
+  end)
+end
+
+function P.drop(ui,rows,row,col,bank)
+  local x,y=r.GetMousePosition()
+  local _,area=r.GetThingFromPoint(x,y)
+  if not area or not area:match('^arrange') then return end
+  local track,flags=r.GetTrackFromPoint(x,y)
+  if not track or flags&3~=0 or track==r.GetMasterTrack(0) then return end
+  local pos=r.GetSet_ArrangeView2(0,false,x,x+1,0,0)
+  if r.GetToggleCommandState(1157)==1 then pos=r.SnapToGrid(0,pos) end
+  local origin=r.TimeMap2_timeToQN(0,math.max(0,pos))/4
+  local clip=row[col]
+  transaction(ui,'Copy clip to arrangement',function(items)
+    write(track,row.folder,origin,{clip=clip,col=col,start=0,bars=clip.bars},items)
+    -- The new item could otherwise hide the destination's numbered folder.
+    for _,dest in ipairs(rows) do
+      if dest.track==track and not dest.saved and not dest.source then bank.save(dest) end
+    end
+  end)
+end
+
 function P.append(ui,log)
   assert(log and not log.lost,'Play a complete pass without seeking first')
   local total=0
@@ -43,56 +105,28 @@ function P.append(ui,log)
   assert(total>0,'No played cells')
   -- Keep the four launcher source bars clear, even in an empty project.
   local origin=math.max(4,math.ceil(r.TimeMap2_timeToQN(0,r.GetProjectLength(0))/4-1e-8))
-  local function time(bar) return r.TimeMap2_QNToTime(0,4*(origin+bar)) end
-  local items,tracks={},{}
-  local function write(line)
-    local audio
-    for _,e in ipairs(line) do
-      local clip=e.clip
-      local a,b=time(e.start),time(e.start+e.bars)
-      local take
-      if clip.count then
-        -- A synth may discard its input. Give WAV clips a separate audio track.
-        if not audio then
-          local idx=r.CountTracks(0)
-          r.InsertTrackAtIndex(idx,false)
-          audio=assert(r.GetTrack(0,idx))
-          tracks[#tracks+1]=audio
-          for _,key in ipairs({'D_VOL','D_PAN','B_MUTE'}) do
-            assert(r.SetMediaTrackInfo_Value(audio,key,r.GetMediaTrackInfo_Value(line.track,key)))
+  transaction(ui,'Append Clips performance',function(items,tracks)
+    for _,line in ipairs(log) do
+      local audio
+      for _,e in ipairs(line) do
+        local track=line.track
+        if e.clip.count then
+          -- A synth may discard its input. Give WAV clips a separate audio track.
+          if not audio then
+            local idx=r.CountTracks(0)
+            r.InsertTrackAtIndex(idx,false)
+            audio=assert(r.GetTrack(0,idx))
+            tracks[#tracks+1]=audio
+            for _,key in ipairs({'D_VOL','D_PAN','B_MUTE'}) do
+              assert(r.SetMediaTrackInfo_Value(audio,key,r.GetMediaTrackInfo_Value(line.track,key)))
+            end
+            r.GetSetMediaTrackInfo_String(audio,'P_NAME',ui.name(line.track)..' · Clips',true)
+            r.GetSetMediaTrackInfo_String(audio,'P_EXT:PetitFoursClips','v2|',true)
           end
-          r.GetSetMediaTrackInfo_String(audio,'P_NAME',ui.name(line.track)..' · Clips',true)
-          r.GetSetMediaTrackInfo_String(audio,'P_EXT:PetitFoursClips','v2|',true)
+          track=audio
         end
-        local it=assert(r.AddMediaItemToTrack(audio))
-        take=assert(r.AddTakeToMediaItem(it))
-        local src=assert(r.PCM_Source_CreateFromFile(line.row.folder..'/'..clip.file),'Missing WAV')
-        if not r.SetMediaItemTake_Source(take,src) then r.PCM_Source_Destroy(src) error('Cannot attach WAV') end
-        assert(r.SetMediaItemInfo_Value(it,'D_POSITION',a))
-        assert(r.SetMediaItemInfo_Value(it,'D_LENGTH',b-a))
-        assert(r.SetMediaItemTakeInfo_Value(take,'B_PPITCH',0))
-        assert(r.SetMediaItemTakeInfo_Value(take,'D_PLAYRATE',r.GetMediaSourceLength(src)/(time(clip.bars)-time(0))))
-      else
-        local it=assert(r.CreateNewMIDIItemInProj(line.track,a,b))
-        items[it]=line.track
-        take=assert(r.GetActiveTake(it))
-        local function tick(q) return r.MIDI_GetPPQPosFromProjQN(take,4*(origin+e.start)+q) end
-        for _,v in ipairs(clip) do
-          if v[1]<4*e.bars then
-            assert(r.MIDI_InsertNote(take,false,false,tick(v[1]),tick(math.min(4*e.bars,v[2])),v[3],v[4],v[5],true))
-          end
-        end
-        r.MIDI_Sort(take)
+        write(track,line.row.folder,origin,e,items)
       end
-      r.GetSetMediaItemTakeInfo_String(take,'P_NAME','Clips · S'..e.col,true)
-    end
-  end
-  ui.edit('Append Clips performance',function()
-    local ok,err=pcall(function() for _,line in ipairs(log) do write(line) end end)
-    if not ok then
-      for it,t in pairs(items) do r.DeleteTrackMediaItem(t,it) end
-      for _,t in ipairs(tracks) do r.DeleteTrack(t) end
-      error(err)
     end
   end)
 end

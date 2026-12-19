@@ -8,7 +8,7 @@ local lab=loadLab(lengths,true)
 local cells=dofile(dir..'cells.lua')
 local content,bank=lab.rows,lab.bank
 local performance=dofile(dir..'performance.lua')
-local editor,log,printing,click
+local editor,log,printing,click,drag
 -- Keep the performance and its history immutable. Group edits after removing transient FX.
 local dirty=false
 local function liveEdit(_,fn)
@@ -193,6 +193,20 @@ local function frame()
   ui.clicked,ui.down=down and not ui.down,down
   local previous=ui.clicked and click
   if ui.clicked then click=nil end
+  if drag then
+    local d=drag
+    if k~=0 or action or lab or not editing or content[d.i]~=d.row then
+      drag=nil
+    else
+      d.moved=d.moved or math.abs(g.mouse_x-d.x)+math.abs(g.mouse_y-d.y)>=5
+      if not down then
+        drag=nil
+        if d.moved then
+          ui.pending=function() performance.drop(ui,content,d.row,d.col,bank) end
+        else ui.pending=d.tap end
+      end
+    end
+  end
   ui.focusCount=0
   if editor then
     local result=editor:frame(ui,k,editing)
@@ -276,7 +290,8 @@ local function frame()
     elseif not locked then ui.button(g.w-pad-math.min(w,64),4,math.min(w,64),lab and 'Stop' or 'Play',toggle,lab and 7 or 6,28) end
     if not printing and ordinary and content[focusI].folder and header>=96 and not mini then
       local hint=editing and (narrow and 'Tab · M Edit · O Load · L Bars' or 'P/N page · Tab select · M Edit · O load · L bars') or 'Stop to edit'
-      if editing and lab then hint='M Edit · Changes on next Play'
+      if drag and drag.moved then hint='Drop on an arrange track'
+      elseif editing and lab then hint='M Edit · Changes on next Play'
       elseif editing and log then hint='H arrange · Y print bar · K mark' end
       if editing and cells.mark then hint=('T%d S%d · U copy · J move · I swap'):format(cells.mark.i,cells.mark.j) end
       ui.text(pad,header-67,w,hint,5,13,true)
@@ -332,18 +347,25 @@ local function frame()
             if not ordinary and names[i]=='Bells' and j<5 then detail=bells[j] end
             if not split then label=label..' '..detail end
           end
-          local function play()
-            if fileCell and editing and g.mouse_cap&8~=0 then
-              editI,editJ,action=i,col,'edit'
-            elseif editing and clip and clip.trim then
+          local function tap()
+            if editing and clip and clip.trim then
               if previous and previous.clip==clip and previous.i==i and previous.col==col then
-                editI,editJ,action=i,col,'edit'
+                focusI,focusJ=i,col
+                editCell('edit')
+                revision=version()
               else
                 click={i=i,col=col,clip=clip,untilTime=r.time_precise()+.3}
               end
+            else selectCell(i,col) end
+          end
+          local function play()
+            if fileCell and editing and g.mouse_cap&8~=0 then
+              editI,editJ,action=i,col,'edit'
             elseif empty and editing then
               editI,editJ,action=i,col,'open'
-            else selectCell(i,col) end
+            elseif fileCell and clip.kind and editing and not lab then
+              drag={x=g.mouse_x,y=g.mouse_y,i=i,row=row,col=col,tap=tap}
+            else tap() end
           end
           local accent=on and 6 or queued and (lab and 8 or 5)
           if empty or (row and row.bypass) then accent=nil end

@@ -54,6 +54,32 @@ for it in pairs(items) do
   end
 end
 assert(count==3)
+local area,snap,pinned='mcp',1,false
+reaper.GetMousePosition=function() return 800,200 end
+reaper.GetThingFromPoint=function() return nil,area end
+reaper.GetTrackFromPoint=function() return tracks[2],0 end
+reaper.GetMasterTrack=function() return 0 end
+reaper.GetSet_ArrangeView2=function(_,set,x,x2) assert(not set and x==800 and x2==801) return 5.25,5.5 end
+reaper.GetToggleCommandState=function(cmd) assert(cmd==1157) return snap end
+reaper.SnapToGrid=function(_,pos) return math.floor(pos) end
+local function drop(col)
+  p.drop(ui,{{track=tracks[2]}},row,col,{save=function() pinned=true end})
+end
+items={}
+drop(5)
+assert(not next(items) and not pinned)
+area,fail='arrange',true
+assert(not pcall(drop,5) and not next(items) and not pinned)
+fail=false
+drop(5)
+local wavItem=next(items)
+assert(pinned and wavItem.track==tracks[2] and wavItem.D_POSITION==5 and wavItem.D_LENGTH==8 and wavItem.D_PLAYRATE==.25)
+items={}
+row[1].bars,snap=1,0
+drop(1)
+local midiItem=next(items)
+assert(midiItem.track==tracks[2] and midiItem.a==5.25 and midiItem.note[2]==9.25 and row[1][1][2]==12)
+print('Drop: target, snap on/off, folder pin, MIDI clipping, WAV rate, cancellation and rollback OK')
 mem[82]=10
 p.poll(log)
 assert(log.lost and not pcall(p.append,ui,log))
