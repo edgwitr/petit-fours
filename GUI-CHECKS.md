@@ -469,3 +469,8 @@ REAPER 7.86、macOS arm64。Glasshouse の 3 トラック目の Biscuit を原�
 
 - [x] macOS REAPER 7.86、1920 × 1050。幅 56 では 32 本目が欠けた。幅 54 で Chocolat と Whipped Cream の両方でマスターと 32 本を横スクロールなしで確認。2 桁番号、トラック色、Pan、Route、フェーダーの dB、Mute、Solo が重ならない。
 - [x] Glasshouse の幅 56 試作で再生中のバーを確認。最終版は左右の余白を各 1 縮めた。マスターと TCP の数値表示は維持。150% と 200% は寸法の自動検査のみ。
+
+### Track Search と Track Sets
+
+- [x] macOS REAPER 7.86。CandyRush の別タブで Track Search に fx:assort を入力し、トラックとミキサーの 5〜8 番を選択。Track Sets の +Wet で保存用コピーに 4 本の GUID が記録された。再読込後に #2、Wet の順で実行し、5〜8 番の選択を目視。
+- [x] tests/track_actions.lua で改名、並べ替え、一部削除、全削除、別プロジェクト、上書きと削除のキャンセル、日本語名を検査。

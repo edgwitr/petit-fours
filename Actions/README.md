@@ -5,6 +5,8 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 
 | ファイル | 操作 |
 | --- | --- |
+| [TrackSearch.lua](TrackSearch.lua) | 名前、番号、FX の条件でトラックを選ぶ |
+| [TrackSets.lua](TrackSets.lua) | 選択したトラックの組み合わせに名前を付けて曲に保存する |
 | [Waffle.lua](Waffle.lua) | 選択トラックの Device Rack をドックに表示する |
 | [ClipCapture.lua](ClipCapture.lua) | [曲末に MIDI を書く試作](waffle/README.md#launcher-で小節を組み替える) を独立ウィンドウで開く |
 | [ClipManual.lua](ClipManual.lua) | [手動で試す](../Design/Waffle.md#手動で試す)。専用曲で各パートの小節と休符を予約する |
@@ -12,6 +14,33 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 | [PanelLab.lua](PanelLab.lua) | [設定例と試作用パネル](waffle/README.md) を比較する |
 | [Flavours.eel](Flavours.eel) | 選択トラックを上からミント、ラベンダー、アプリコット、ベリー、スカイ、ピスタチオの順に色分けする。変更は一度の Undo で戻せる |
 | [Petit Fours Touch and Assign.lua](Petit%20Fours%20Touch%20and%20Assign.lua) | 最後に操作した FX パラメータに REAPER 標準の LFO を設定する |
+
+## トラックを探して覚える
+
+各ファイルは単独で登録できる。SWS、Waffle、専用テーマは不要。[CandyRush.RPP](../Examples/CandyRush.RPP) では次のように試せる。
+
+1. Track Search に `fx:assort` を入力して 5〜8 番を選ぶ。
+2. Track Sets で `+Wet` を入力する。次にプロジェクトを保存すると、各トラックの識別子が RPP に残る。
+3. Track Search に `#2` を入力して移動し、Track Sets に `Wet` と入力すると 4 本に戻る。`-Wet` は登録の削除。上書きと削除は確認してから行う。
+
+検索は空白で区切った全条件に一致する通常トラックを選ぶ。単語はトラック名の部分一致、`#番号` は 1 始まり、`fx:単語` は通常の FX チェーンの直下にある表示名の部分一致。英字の大小は区別しない。マスター、入力 FX、コンテナ内部は検索しない。セット名は 72 バイト以内。先頭の + と - は操作に使う。削除されたトラックは読み飛ばし、該当が 0 本なら現在の選択を保つ。自動録音待機など選択に連動する設定は REAPER に従う。
+
+短い設定から呼ぶには、同じフォルダに置いた Waffle.lua の setup より前で必要なファイルだけを読み込む。下の例では F が毎回の検索、W が保存した組み合わせの呼び出しになる。キーはラックにフォーカスがあるときに有効。
+
+```lua
+local search = assert(loadfile(dir .. 'TrackSearch.lua'))
+local recall = assert(loadfile(dir .. 'TrackSets.lua'))
+waffle.setup {
+  dock = 1, title = 'Device Rack', panels = { 'rack' },
+  keys = {
+    f = function(w) local n, err = search('berry fx:assort') w.message = err end,
+    w = function(w) local n, err = recall('Wet') w.message = err end,
+    [' '] = 'play',
+  },
+}
+```
+
+どちらも成功時は件数、該当なしは `false, メッセージ`、キャンセルや空入力は `nil` を返す。検索後に別の処理を続けるときは、結果が正の件数であることを確認する。
 
 ## テーマ連動
 

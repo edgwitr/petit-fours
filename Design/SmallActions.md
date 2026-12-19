@@ -1,0 +1,27 @@
+# 制作の手順を小さな部品にする
+
+Petit Fours で mini.nvim から学ぶのは、よく使われている拡張が解決した問題を一つ選び、自分たちの道具だけで解ける最小単位に作り直すこと。使い手が一つだけ持ち帰れて、必要になったら短い設定で組み合わせられる形にする。
+
+## 採用の基準
+
+- 最初に「どの曲で、何を選び、何が変わるか」を一文で書く。REAPER 標準の操作だけで十分なら、その手順を紹介する。
+- 着想元の公開説明と使い方を調べる。実装コード、画像、文言は流用しない。自分たちで入出力と失敗時の動作を決め、標準 API から実装する。
+- 単体で完結する操作は内蔵 Lua や JSFX だけで動かす。テーマ、常駐処理、パッケージ管理、他の Petit Fours 部品も必須にしない。組み合わせは呼び出し側で定義する。
+- 空振りで現在の作業を失わない。選択、音、保存データのどこまで変えるかを明記する。外部製品の利用が有利な場合も記録する。
+
+## 試作帳
+
+着想元のリンクは機能説明。実装済みの範囲と、次に試す操作を分けて記録する。
+
+| 着想元 | Petit Fours で試す一手 | 判定方法 |
+| --- | --- | --- |
+| [SWS ReaConsole](https://sws-extension.org/reaconsole.php) | **実装済み** [Track Search](../Actions/TrackSearch.lua) で名前・番号・挿入 FX を条件にトラックを選ぶ | CandyRush で `fx:assort` は 5〜8 番、`berry fx:assort` は 7 番。空振りで選択を保つ |
+| [SWS Snapshots](https://sws-extension.org/snapshots.php) | **実装済み** [Track Sets](../Actions/TrackSets.lua) で選択だけを曲に保存する | `+Wet` で登録。並べ替えや改名後も `Wet` で同じトラックへ。音量や FX を巻き戻さない |
+| [DSG Plugin Picker](https://reapertips.com/post/reaper-script-showcase) | 候補。自分で列挙した音源や FX だけを短い名前で選び、選択トラックに挿す | 未導入、同名、対象なしなら挿さない。成功時は 1 回で Undo |
+| [Paranormal FX Router](https://reapertips.com/post/advanced-fx-browsing-in-reaper) | 候補。選択トラックの FX の直列・並列と処理順を読み取り専用で表示する | Device Rack の順序と照合。入れ子の FX を含め、開いても配線を変えない |
+| [Reapertips Speed Trainer](https://reapertips.com/post/reaper-script-showcase) | 候補。難所を指定回数ループするたびに再生速度を上げる | 停止・中断時に元の速度に戻る。手動の速度変更を上書きしない |
+| [Playtime 2](https://www.helgoboss.org/projects/playtime) | [Clip Lab で検証中](Waffle.md#クリップ再生の実験)。各パートの次の小節だけを予約する | 既存アイテムを増やさず、別パートの演奏を保つ。音声や異なる長さへの拡張は別途判断 |
+
+## 検索と記憶の使い分け
+
+「今 Assort を使っている全パート」は毎回検索する。「昨日一緒に調整した 4 本」は選択を保存する。前者は FX を外すと結果が変わる。後者は同じトラックを追い続ける。[操作例とキー設定](../Actions/README.md#トラックを探して覚える) を参照。

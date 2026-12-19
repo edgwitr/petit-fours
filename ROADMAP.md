@@ -156,6 +156,9 @@
 
 ## 6. Waffle で REAPER の GUI を改変する
 
+- [x] [小さな部品の試作帳](Design/SmallActions.md) に方針と着想元を記録。Track Search と Track Sets をそれぞれ単体で実装。
+- [ ] お気に入り FX の挿入、FX の処理順の表示、ループ練習を一つずつ標準操作と比較する。
+
 - [x] [Waffle の Lua 試作](Actions/waffle/README.md)。7 パネルと共通トランスポート、キーごとの操作列、独自画面、標準 MIDI への書き出しを実装。既存テーマと並行して試す。
 - [ ] 実マウスと高 DPI、テーマ切替、ドッキング、大規模プロジェクト、録音中の挙動を確認。既存 MIDI の読み戻しと再生位置の同期を検討。
 - [x] Waffle の選択式 TCP と [Launcher](Actions/waffle/README.md#launcher-で小節を組み替える) の 4/4 MIDI 試作。Glasshouse で小節の組み替え、予約、曲末への追加、Undo を確認。
