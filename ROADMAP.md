@@ -160,7 +160,7 @@
 - [ ] 実マウスと高 DPI、テーマ切替、ドッキング、大規模プロジェクト、録音中の挙動を確認。既存 MIDI の読み戻しと再生位置の同期を検討。
 - [x] Waffle の選択式 TCP と [Launcher](Actions/waffle/README.md#launcher-で小節を組み替える) の 4/4 MIDI 試作。Glasshouse で小節の組み替え、予約、曲末への追加、Undo を確認。
 - [ ] [一度は試す GUI 案と評価方法](Design/Waffle.md#一度は試す-gui-案) の Focus、Recording、Scene Folder、Inspector、Command Palette をそれぞれ試作する。
-- [x] [Waffle レイアウト](Themes/README.md#waffle-レイアウト案)の幅 80 の Mixer と Device Rack を下部で切り替える。
+- [x] [Waffle レイアウト](Themes/README.md#waffle-レイアウト案)の幅 54 の Mixer と Device Rack を下部で切り替える。
 - [x] [専用曲での独立 MIDI 再生](Design/Waffle.md#クリップ再生の実験)。曲末に追加せず 3 パートのうち 1 つを次の小節で変更。
 - [x] [手動予約と休符](Design/Waffle.md#手動で試す) を専用曲で確認。Waffle の録音・編集操作とミキサー操作を分離。
 - [ ] クリップ統合前に境界直前の先読み、停止・シーク、長時間反復、別プロジェクトとの分離を確認。

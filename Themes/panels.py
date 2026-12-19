@@ -179,40 +179,41 @@ def mixer(p):
             return ('+ '+offset+' ' if offset else '')+'['+rect+']'
         layouts.extend([
             f'Layout "{name}"{folder}', 'clear mcp.*',
-            'set mcp.size '+box(80,320,0,204),
+            'set mcp.size '+box(54,320,0,204),
             "custom mcp.custom.waffleFrame '' 0 '' 'pf_frame'",
             'set mcp.custom.waffleFrame [0 0 w h]',
             'custom mcp.custom.waffleFace',
             'set mcp.custom.waffleFace [0 0 w h]',
             f'set mcp.custom.waffleFace.color ?track_selected [0 0 0 0 {rgb("selected")} 255] [0 0 0 0 {rgb("panel")} 255]',
             'custom mcp.custom.waffleStripe',
-            'set mcp.custom.waffleStripe '+box(7,5,66,4),
+            'set mcp.custom.waffleStripe '+box(24,9,24,4),
             f'set mcp.custom.waffleStripe.color ?trackcolor_valid [0 0 0 0 trackcolor_r trackcolor_g trackcolor_b 255] [0 0 0 0 {rgb("berry")} 255]',
             'front mcp.custom.waffleStripe mcp.custom.waffleFrame',
             'set mcp.extmixer.mode [1]',
-            f'set insertH h<{round(274*s)} [0] - [h] [{round(212*s)}]',
-            'set mcp.extmixer.position insertH{0}>0 + '+box(6,32,68,0)+' [0 0 0 insertH{0}] [0]',
-            f'set mcp.fxlist.font [{font} {round(18*s)} {round(60*s)} {round(68*s)}]',
+            f'set insertH h<{round(274*s)} [0] - [h] [{round(226*s)}]',
+            'set mcp.extmixer.position insertH{0}>0 + '+box(4,38,46,0)+' [0 0 0 insertH{0}] [0]',
+            f'set mcp.fxlist.font [{font} {round(18*s)} {round(40*s)} {round(46*s)}]',
             f'set mcp.label.font [{font}]',
             f'set mcp.label.color [{rgb("ink")}]',
             f'set mcp.trackidx.color [{rgb("soft")}]',
             f'set mcp.volume.label.color [{rgb("ink")}]',
             f'set mcp.volume.label.font [{font}]',
             'set mcp.pan.fadermode [1]',
-            f'set mcp.pan.label.color [{rgb("ink")}]',
-            f'set mcp.pan.label.font [{font}]',
+            'set mcp.meter.readout.color [0 0 0 0 0 0 0 0]',
+            *[f'set mcp.meter.scale.color.{state}.{end} [0 0 0 0 0 0 0 0]'
+              for state in ('lit','unlit') for end in ('top','bottom')],
         ])
         for k,coords in {
-            'trackidx':(4,10,18,19),'label':(23,10,53,19),
-            'volume.label':(6,-60,68,18),'io':(6,-39,20,32),
-            'mute':(32,-38,20,20),'solo':(55,-38,20,20)
+            'trackidx':(3,2,20,17),'label':(2,18,50,18),
+            'volume.label':(1,-53,52,18),
+            'mute':(5,-29,20,20),'solo':(29,-29,20,20)
         }.items():
             layouts.append(f'set mcp.{k} '+box(*coords))
         layouts.extend([
-            'set mcp.pan + [0 insertH{0}] '+box(6,34,20,20),
-            'set mcp.pan.label + [0 insertH{0}] '+box(29,34,47,20),
-            'set mcp.meter + '+box(9,59,25,-120)+' - [0 insertH{0}] [0 0 0 insertH{0}]',
-            'set mcp.volume + '+box(40,59,30,-120)+' - [0 insertH{0}] [0 0 0 insertH{0}]',
+            'set mcp.pan + [0 insertH{0}] '+box(5,39,20,20),
+            'set mcp.io + [0 insertH{0}] '+box(29,39,20,32),
+            'set mcp.meter + '+box(5,73,12,-128)+' - [0 insertH{0}] [0 0 0 insertH{0}]',
+            'set mcp.volume + '+box(19,73,30,-128)+' - [0 insertH{0}] [0 0 0 insertH{0}]',
         ])
         layouts.extend(['front mcp.extmixer mcp.meter mcp.label mcp.volume mcp.trackidx','endLayout'])
     return '\n'.join(layouts)+'\n'

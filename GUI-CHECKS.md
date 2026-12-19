@@ -464,3 +464,8 @@ REAPER 7.86、macOS arm64。Glasshouse の 3 トラック目の Biscuit を原�
 
 - [x] Glasshouse、macOS REAPER 7.86。Chocolat・Whipped Cream の通常幅と狭い幅で録音、モニター、FX、TRIM、Route、Mute、Solo を目視。トラックを狭めてもボタンの比率を固定。長い名前は省略。左上の標準ツールバーは極端に狭めると右端が切れる。
 - [x] ClipManual の実機で 4・T → E・G を入力し、メロディ 4、ベース休符、ドラム 3 からメロディ 4、ベース 3、ドラム休符への遷移を表示と録音で確認。アイテム 3 個を維持して Space で停止。
+
+### 幅 54 の Waffle ミキサー
+
+- [x] macOS REAPER 7.86、1920 × 1050。幅 56 では 32 本目が欠けた。幅 54 で Chocolat と Whipped Cream の両方でマスターと 32 本を横スクロールなしで確認。2 桁番号、トラック色、Pan、Route、フェーダーの dB、Mute、Solo が重ならない。
+- [x] Glasshouse の幅 56 試作で再生中のバーを確認。最終版は左右の余白を各 1 縮めた。マスターと TCP の数値表示は維持。150% と 200% は寸法の自動検査のみ。

@@ -5,7 +5,7 @@ Waffle は Petit Fours による REAPER の GUI 改変全体の名前。Chocolat
 ## いま試せるもの
 
 - [トラックの配置](../Themes/README.md#waffle-レイアウト案) は REAPER 本体の操作部を使う。[Glasshouse.RPP](../Examples/Glasshouse.RPP) は全 3 トラックが指定済み。左に MIDI アイテムと同色の線、上段に名前、録音待機、モニター、FX とバイパス、下段に録音モード、入力、TRIM を置く。Mixer には音量、Pan、Route、Mute、Solo をまとめる。メーターは録音とミックスの両方で使う。
-- [CandyRush.RPP](../Examples/CandyRush.RPP) は 8 本のトラックを上下 4 組の色で対応付けた。幅 80 の Mixer で音量を比較し、[Device Rack](../Actions/waffle/README.md#device-rack) で選択した 1 本の音源と FX を確認する。アレンジの高さを変えずに下部タブで切り替える。
+- [CandyRush.RPP](../Examples/CandyRush.RPP) は 8 本のトラックを上下 4 組の色で対応付けた。幅 54 の Mixer で音量を比較し、[Device Rack](../Actions/waffle/README.md#device-rack) で選択した 1 本の音源と FX を確認する。アレンジの高さを変えずに下部タブで切り替える。
 - [Clip Capture](../Actions/ClipCapture.lua) は曲末に MIDI を追加する独立した試作。クリップの独立再生は別途検証する。
 - [Panel Lab](../Actions/PanelLab.lua) は試作を並べて比較する開発用の設定例。採用する部品ごとに入口を分ける。
 
@@ -48,3 +48,16 @@ Waffle は Petit Fours による REAPER の GUI 改変全体の名前。Chocolat
 | ドラム | A S D F | G |
 
 **本体統合は保留。** 現在は固定テンポ・4/4・1 小節の MIDI ノートのみ。次は境界直前の入力、停止・シーク時のノートオフ、長時間反復、複数プロジェクトの分離を検証する。CC、オーディオクリップ、異なるループ長は未対応。
+
+### 既存のクリップ再生機能との比較
+
+2026-12-19 に公開資料を確認。下記の外部製品は未導入。独自実装の次の判断は、既存の仕組みで操作と保存の両方をまかなえるかを基準にする。
+
+| 候補 | 得意なこと | Petit Fours での扱い |
+| --- | --- | --- |
+| [Playtime 2](https://www.helgoboss.org/projects/playtime) | Helgobox で MIDI と音声を録音・再生し、演奏結果をアレンジに書き出せる | 本格的なセッション演奏の第一候補。評価版は保存・読み込みに制限があるため、標準配布には含めず任意連携を検討 |
+| [Super8](https://www.reaper.fm/guides/ReaEffectsGuide.pdf#page=58) | REAPER 同梱。8 系統の音声を同期ループし、MIDI で操作する | 音声の重ね録りを先に検証する場合に使う。ノート列を音源へ送る Clip Lab とは用途が異なる |
+| [Nabla Looper](https://github.com/NablaTools/Nabla) | 録音した音声や MIDI を同名の再生アイテムへ反映する | 展開が決まった演奏に向く。各パートを任意の小節へ切り替える実験とは別に比較する |
+| [Spidercrab](https://quantockhills.github.io/spidercrab/features/playtime/) | Playtime 2 と OSC を使い、別画面からクリップとシーンを操作する | 操作画面と再生機能を分離した先例。導入には Helgobox と OSC の設定が要る |
+
+次に比較するなら、同じ Glasshouse で手動予約、休符からの復帰、再起動後の復元、演奏の書き出しを試す。Playtime の [標準アクション](https://docs.helgoboss.org/playtime/reaper-actions.html) で画面を開ける。初回はプロジェクトにインスタンスが追加されるため複製で試す。[Luau によるマトリクス生成](https://docs.helgoboss.org/playtime/advanced-usage-scenarios/generate-matrix.html) と、外部 Lua から個別セルをリアルタイム操作する方法は区別する。後者の直接連携は未確認。追加導入なしで配れる MIDI 操作の検証は Clip Lab に絞る。
