@@ -74,7 +74,7 @@ Petit Fours の JSFX も [テーマ連動](../Actions/README.md#テーマ連動)
 [Chocolat](waffle-dark.svg) ・ [Whipped Cream](waffle-light.svg)
 
 REAPER 7 での実装を検討するための原寸モック。操作や音声再生には対応しない。
-`python3 Themes/waffle.py` で build.py の配色から再生成できる。既存のテーマには組み込んでいない。
+`python3 Themes/waffle.py` で build.py の配色から再生成できる。トラック部分は両テーマに独立した Waffle レイアウトとして実装した。
 
 - トラックは幅 284、高さ 58 を基準にする。上段の名前、録音待機、Mute、Solo、FX は常に同じ順で並べる。下段は音量、Pan、入出力、オートメーション。高さを縮めたら下段から隠す。横幅が足りないときは名前から短縮する。
 - ミキサーはトラック名の直下にインサートを並べる。図の 2 枠は表示例で、実際の FX 数に上限を設けない。フェーダーとメーターは全列で上下を揃え、選択や録音待機で列幅を変えない。マスターの録音位置にはモノ切替を置く。
@@ -83,5 +83,6 @@ REAPER 7 での実装を検討するための原寸モック。操作や音声�
 
 実装は [WALTER](https://www.reaper.fm/sdk/walter/walter.php) の TCP、MCP、Transport に分ける。
 現行テーマの Default 7 由来の幅調整ではミキサー幅は最大 140。図の 164 は専用レイアウトで検証する。
-Waffle では TCP だけを別レイアウトで試し、フォルダー階層、録音入力、縮小表示、100・150・200% 表示を確認する。
-既存のテーマ、ツールバー設定、ドッカー配置、reaper.ini は変更しない。
+対象トラックを選び Track → Track layout → Track Panel → Waffle を選ぶ。元に戻すときは Global layout default か以前のレイアウトを選ぶ。A・B・C はそのまま。高さ 56 未満なら下段を、幅 270 未満なら録音入力欄を隠す（等倍）。ミキサーとトランスポートは従来の配置。フォルダー階層と高 DPI の実機確認は未完了。
+
+[Launcher](../Actions/waffle/README.md#launcher-で小節を組み替える) は別途選べる Lua 部品。トラックのレイアウト単独ではスクリプト登録不要。

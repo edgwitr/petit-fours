@@ -132,6 +132,11 @@ for name in ['Chocolat', 'Whipped Cream']:
             assert f"custom {panel}.custom.pfFrame '' 0 '' 'pf_frame'" in rc
         assert re.search(r"set trans\.status\.margin\s+\* Scale \[14 0 14 0\]", rc)
         assert "custom tcp.custom.pfCake '' 0 '' 'pf_cake'" in rc
+        for name in ['Waffle','150%_Waffle','200%_Waffle']:
+            layout=rc.split('Layout "'+name+'"',1)[1].split('endLayout',1)[0]
+            assert 'clear tcp.*' in layout and 'tcp.meter + [0 0 0 h] + [w]' in layout
+            for ctl in ('label','recarm','mute','solo','fx','volume','pan','io','env','recinput'):
+                assert 'set tcp.'+ctl+' h<' in layout
         colors=dict(re.findall(r'^(\w+)=(-?\d+)',text,re.M))
         if name=='Whipped Cream':
             assert '[0 0 0 0 38 38 38' not in rc

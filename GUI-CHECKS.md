@@ -438,3 +438,9 @@ REAPER 7.86、macOS arm64。Glasshouse の 3 トラック目の Biscuit を原�
 - [x] Lua 5.4 の tests/waffle.lua で模擬クリック、別トラックの下書き、コピー、循環 Send 拒否、独自パネルと連続操作を確認。
 - [ ] 自動操作のクリックでは画面上の位置と gfx.mouse_x/y が一致せず、実マウスでの動作は要確認。
 - [x] Glasshouse で v → Space。Arrange に 3 トラックの MIDI が表示され、再生時に位置線と小節表示が進む。再度 Space で停止し曲頭へ戻った。
+
+### Waffle レイアウトと Launcher
+
+- [x] 登録済み macOS REAPER 7.86 の Glasshouse。先頭だけ Waffle に変更し、他の 2 本と比較。Chocolat と Whipped Cream の配置を確認。メーターの横位置の二重加算を修正し、明色で再生を確認。
+- [x] Scene 1 → 3 を予約。Arrange に 5・6 小節目が追加され、録音した音と 6 小節目の反復、停止時の Repeat 復帰を確認。Undo 2 回で元の 4 小節。別途、上段が 2、他は 1 の組み合わせで C を試した。
+- [ ] 切替時のサンプル単位の精度、重い FX 使用時の遅延、フォルダーや高 DPI での表示は未検証。

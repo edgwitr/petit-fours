@@ -93,6 +93,9 @@ function M.run(action)
   M.track=r.GetSelectedTrack(0,0)
   if type(action)=='function' then return action(M) end
   if M.panels[action] then M.current,M.focus=action,nil
+  elseif M.current=='launcher' and action=='launch' and M.launch then M.launch()
+  elseif M.current=='launcher' and M.launch and type(action)=='string' and action:match('^scene[1-4]$') then
+    M.launch(tonumber(action:sub(-1)))
   elseif action=='mute' and M.track then M.toggle(M.track,'B_MUTE')
   elseif action=='solo' and M.track then M.toggle(M.track,'I_SOLO')
   elseif M.config.actions[action] then M.config.actions[action](M)
@@ -105,6 +108,7 @@ local function frame()
   if key<0 or key==27 then g.quit() return end
   local proj=r.EnumProjects(-1,'')
   if proj~=M.project then M.project,M.pages,M.message=proj,{},nil end
+  if M.tick then M.tick(M) end
   local track=r.GetSelectedTrack(0,0)
   if M.track~=track or M.changed~=r.GetProjectStateChangeCount(0) then
     M.focus=nil

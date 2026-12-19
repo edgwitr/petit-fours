@@ -36,7 +36,10 @@ def layout(text,p):
         text,n = re.subn(rf'(?m)^[ \t]*custom {anchor}[ \t]*\r?\n[ \t]*set {anchor}[ \t]+[^\r\n]*',insert,text)
         if n!=1:
             raise ValueError('Unexpected Default 7 background: '+prefix)
-    return text
+    anchor='Layout "200%_C" "200"'
+    start=text.index(anchor)
+    end=text.index('endLayout',start)+len('endLayout')
+    return text[:end]+'\n'+waffle(p)+text[end:]
 
 
 def frame(s,p):
@@ -109,3 +112,51 @@ def accents(s,p):
             for y in (-5,5):
                 c.dot(sign*14,y,1,BISCUIT)
         yield 'transport_status_bg'+suffix,c.png()
+
+
+def waffle(p):
+    """Independent TCP layout. Scale dimensions, keeping right anchors fluid."""
+    def rgb(role):
+        return ' '.join(map(str,p[role]))
+    layouts=[]
+    for name,folder,s in [('Waffle','',1),('150%_Waffle',' "150"',1.5),('200%_Waffle',' "200"',2)]:
+        def px(x):
+            return round(s*x)
+        def rect(x,y,width,height):
+            coords=' '.join(str(px(v)) for v in (x,y,width,height))
+            offset='[w]' if x<0 else '[0 0 w]' if width<0 else ''
+            return ('+ '+offset+' ' if offset else '')+'['+coords+']'
+        lines=[f'Layout "{name}"{folder}','clear tcp.*',
+               f'set tcp.size [{px(284)} {px(58)} {px(218)}]',
+               'custom tcp.custom.waffleFrame \'\' 0 \'\' \'pf_frame\'',
+               'set tcp.custom.waffleFrame [0 0 w h]',
+               "custom tcp.custom.waffleCake '' 0 '' 'pf_cake'",
+               f'set tcp.custom.waffleCake h<{px(81)} [0] + [w h] [{px(-100)} {px(-28)} {px(72)} {px(24)}]',
+               'custom tcp.custom.waffleFace',
+               'set tcp.custom.waffleFace [0 0 w h]',
+               f'set tcp.custom.waffleFace.color ?track_selected [0 0 0 0 {rgb("selected")} 255] [0 0 0 0 {rgb("panel")} 255]',
+               'custom tcp.custom.waffleStripe',
+               'set tcp.custom.waffleStripe + [0 0 0 h] '+rect(5,8,4,-16),
+               f'set tcp.custom.waffleStripe.color ?trackcolor_valid [0 0 0 0 trackcolor_r trackcolor_g trackcolor_b 255] [0 0 0 0 {rgb("berry")} 255]',
+               'front tcp.custom.waffleStripe tcp.custom.waffleFrame tcp.custom.waffleCake',
+               f'set tcp.label.font [{4 if s==1 else 9 if s==1.5 else 14}]',
+               f'set tcp.label.color [{rgb("ink")}]',
+               f'set tcp.trackidx.color [{rgb("soft")}]',
+               f'set tcp.recinput.color [{rgb("ink")}]',
+               'set tcp.volume.fadermode [1]','set tcp.pan.fadermode [1]']
+        for key,x,y,width in [('trackidx',11,5,22),('label',36,5,-175),
+                              ('recarm',-135,5,24),('mute',-108,5,20),('solo',-85,5,20),
+                              ('fx',-61,5,20),('fxbyp',-41,5,16),
+                              ('volume',36,31,20),('pan',63,31,20),('io',91,31,24),
+                              ('env',120,31,40),('recmon',166,31,20),('recinput',190,31,-216)]:
+            limit=56 if y==31 else 24
+            hide=f'w<{px(270)} [0] ' if key=='recinput' else ''
+            lines.append(f'set tcp.{key} h<{px(limit)} [0] '+hide+rect(x,y,width,20))
+        lines.extend(['set tcp.meter + [0 0 0 h] '+rect(-21,6,15,-12),
+                      f'set tcp.folder h<{px(56)} [0] '+rect(11,33,20,14),
+                      'set tcp.foldercomp folderstate==1 '+rect(11,4,20,18)+' [0]',
+                      'set tcp.trackidx folderstate==1 [0] .',
+                      'front tcp.meter tcp.folder tcp.foldercomp tcp.trackidx tcp.recinput tcp.recmon tcp.label',
+                      'endLayout'])
+        layouts.extend(lines)
+    return '\n'.join(layouts)+'\n'
