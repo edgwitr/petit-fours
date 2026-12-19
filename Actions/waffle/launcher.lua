@@ -33,6 +33,7 @@ local function tick(w)
     release()
   elseif session.next and pos>=session.next then
     session.a,session.next=session.next,nil
+    session.active,session.queued=session.queued,nil
     range(session.a,session.b)
   end
 end
@@ -57,7 +58,8 @@ local function launch(w)
     range(session.a,b)
   end
   session.items=items
-  session.active={table.unpack(bank.choices)}
+  local copy={table.unpack(bank.choices)}
+  if session.next then session.queued=copy else session.active=copy end
 end
 
 local function load(w)
@@ -71,10 +73,23 @@ return function(w)
   if not bank or bank.project~=w.project then load(w) end
   local rows,choices=bank.rows,bank.choices
   local dx=(gfx.w-318)//4
-  local function scene(col) for i in ipairs(rows) do choices[i]=col end end
+  local function scene(col)
+    local prev=bank.choices
+    bank.choices={}
+    for i in ipairs(rows) do bank.choices[i]=col end
+    local ok,err=pcall(launch,w)
+    if not ok then bank.choices=prev error(err,0) end
+  end
+  local pos=session and r.GetPlayPosition()
+  local phase=session and math.max(0,math.min(1,(r.TimeMap2_timeToQN(0,pos)-session.q+(session.next and 4 or 0))/4))
+  w.text(32,76,145,'Pick a clip per row',5,14)
+  w.text(208,76,130,'●  Playing',6,14)
+  w.text(348,76,140,'+  Queued',8,14)
+  w.text(488,76,135,'○  Selected',7,14)
+  w.text(620,76,math.max(0,gfx.w-740),'1 – 4    Launch scene',5,14)
   w.button(32,116,160,'Reload notes',function() load(w) end)
   for col=1,4 do
-    w.button(208+(col-1)*dx,116,dx-8,'Scene '..col,function() scene(col) end)
+    w.button(208+(col-1)*dx,116,dx-8,'▶  Scene '..col,function() scene(col) end)
   end
   local first,last=w.page(#rows,(gfx.h-321)//46)
   local names={}
@@ -86,31 +101,34 @@ return function(w)
   for i=first+1,last+1 do
     local row,y=rows[i],158+(i-first-1)*46
     w.text(32,y,165,names[row.guid] or 'Missing track')
-    for col=1,4 do
-      local notes=row[col]
-      local x=208+(col-1)*dx
+    for index=1,5 do
+      local col=index%5
+      local notes=row[col] or {}
+      local x=col==0 and gfx.w-100 or 208+(col-1)*dx
+      local width=col==0 and 68 or dx-8
       local active=session and session.active[i]==col
+      local queued=session and session.queued and session.queued[i]==col
       local selected=choices[i]==col
-      local label=active and (session.next and '+' or '>') or ''
-      w.button(x,y,dx-8,'',function() choices[i]=col end,selected and 6,38)
-      local ink=selected and 1 or 4
-      w.text(x+5,y+4,22,label,ink,15,true)
-      if #notes==0 then w.text(x+28,y+4,dx-50,'-',ink,14,true) end
+      local fill=active and 6 or queued and 8 or selected and 7
+      w.button(x,y,width,'',function() choices[i]=col end,fill,38)
+      local ink=fill and 1 or 4
+      w.text(x+3,y+4,20,active and '●' or queued and '+' or selected and '○' or '',ink,14,true)
+      if #notes==0 then w.text(x+22,y+4,width-27,col==0 and 'Rest' or '-',ink,14,true) end
+      if queued and active then w.box(x+5,y+34,width-10,3,8) end
       for n=1,#notes,math.max(1,math.ceil(#notes/64)) do
         local v=notes[n]
         local scale=(dx-44)/4
         local py=math.max(0,math.min(23,(v[4]-32)//2))
         w.box(x+25+math.floor(v[1]*scale),y+29-py,math.max(2,math.floor((v[2]-v[1])*scale)),3,ink)
       end
+      if active then w.box(x+24+math.floor(phase*(width-36)),y+3,2,32,1) end
     end
-    w.button(gfx.w-100,y,68,'Rest',function() choices[i]=0 end,choices[i]==0 and 7,38)
   end
   local y=gfx.h-143
   w.button(32,y,190,session and (session.next and 'Queued' or 'Queue next bar') or 'Capture + play',function() launch(w) end,8)
   w.button(232,y,78,'Stop',function() r.OnStopButton() release() end)
   w.text(327,y,gfx.w-360,'4/4   •   Each launch adds one MIDI bar at the end',5,14)
   w.launch=function(col)
-    if col then scene(col) end
-    launch(w)
+    if col then scene(col) else launch(w) end
   end
 end

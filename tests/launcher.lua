@@ -63,3 +63,44 @@ left,right=3,7
 exit()
 assert(left==3 and right==7)
 print('Launcher: note clipping, muted notes, queued transition, timing guard and loop restoration OK')
+
+-- Independent choices survive a queued change. Only the sounding cells move.
+local controls,marks={},{}
+w.button=function(x,y,width,text,fn,fill)
+  controls[x..'/'..y]={fn=fn,fill=fill}
+end
+w.box=function(x,y,width,height)
+  if height==32 then marks[#marks+1]=x end
+end
+local function draw()
+  controls,marks={},{}
+  panel(w)
+end
+state=0
+draw()
+controls['208/116'].fn()
+pos=28.5
+draw()
+assert(controls['208/158'].fill==6 and #marks==1)
+controls['383/158'].fn()
+draw()
+assert(controls['383/158'].fill==7 and items[4].pitch==60)
+w.launch()
+draw()
+assert(controls['383/158'].fill==8 and controls['208/158'].fill==6 and marks[1]<383)
+pos=32.3
+w.tick(w)
+draw()
+assert(controls['383/158'].fill==6 and marks[1]>383 and items[5].pitch==61)
+exit()
+
+local t2={}
+reaper.CountTracks=function() return 2 end
+reaper.GetTrack=function(_,i) return i==0 and t or t2 end
+reaper.GetTrackGUID=function(track) return track==t and 'A' or 'B' end
+local out={}
+reaper.CreateNewMIDIItemInProj=function(track,a) out[track]={start=a} return out[track] end
+local clips=dofile('Actions/waffle/clips.lua')
+clips.write(w,clips.read(),{2,1},36)
+assert(out[t].pitch==61 and out[t2].pitch==60)
+print('Launcher: mixed pitches, playback cursor, selection and queue OK')

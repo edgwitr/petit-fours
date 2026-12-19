@@ -93,6 +93,9 @@ function M.run(action)
   M.track=r.GetSelectedTrack(0,0)
   if type(action)=='function' then return action(M) end
   if M.panels[action] then M.current,M.focus=action,nil
+  elseif M.current=='launcher' and action=='audition' and M.launch then
+    if r.GetPlayState()==0 then M.launch()
+    elseif r.GetPlayState()==1 then r.OnStopButton() end
   elseif M.current=='launcher' and action=='launch' and M.launch then M.launch()
   elseif M.current=='launcher' and M.launch and type(action)=='string' and action:match('^scene[1-4]$') then
     M.launch(tonumber(action:sub(-1)))
@@ -130,15 +133,19 @@ local function frame()
   end
   color(1) g.rect(0,0,g.w,g.h)
   if g.w<M.width or g.h<430 then
-    M.text(16,18,g.w-32,'Waffle   /   minimum '..M.width..' x 430',6)
+    M.text(16,18,g.w-32,M.title..'   /   minimum '..M.width..' x 430',6)
   else
     for j=0,8 do M.box(23+j%3*10,25+j//3*10,8,8,j==4 and 7 or 8) end
-    M.text(62,24,115,'Waffle',4,25)
-    for i,id in ipairs(M.config.panels) do
-      M.button(176+(i-1)*103,24,96,id:sub(1,1):upper()..id:sub(2),function() M.run(id) end,id==M.current and 6)
+    M.text(62,24,M.single and 330 or 115,M.title,4,M.single and 24 or 17)
+    if M.single then
+      M.text(g.w-360,24,330,M.current=='launcher' and 'PETIT FOURS    /    MIDI     4 × 4' or 'PETIT FOURS',5,14)
+    else
+      for i,id in ipairs(M.config.panels) do
+        M.button(176+(i-1)*103,24,96,id:sub(1,1):upper()..id:sub(2),function() M.run(id) end,id==M.current and 6)
+      end
     end
     M.box(16,67,g.w-32,g.h-158,2)
-    M.text(30,76,g.w-155,M.current:upper()..'    /    '..(M.track and M.name(M.track) or 'Select a track'),5,14)
+    if M.current~='launcher' then M.text(30,76,g.w-155,M.current:upper()..'    /    '..(M.track and M.name(M.track) or 'Select a track'),5,14) end
     local ok,err=pcall(M.panels[M.current],M)
     if not ok then M.text(32,120,g.w-70,tostring(err),7) end
     local y=g.h-54
@@ -185,7 +192,9 @@ function M.setup(opts)
     assert(id:match('^[%w_]+$'),'Invalid panel name')
     M.panels[id]=custom or dofile(dir..id..'.lua')
   end
-  g.init('Petit Fours - Waffle',math.max(920,M.width),550,opts.dock or 0)
+  M.single=#opts.panels==1
+  M.title=opts.title or (M.single and M.current or 'Panel Lab')
+  g.init('Petit Fours - '..M.title,math.max(920,M.width),550,opts.dock or 0)
   frame()
 end
 return M

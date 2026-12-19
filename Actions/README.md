@@ -5,7 +5,8 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 
 | ファイル | 操作 |
 | --- | --- |
-| [Waffle.lua](Waffle.lua) | [設定例と操作](waffle/README.md) ・ トラック、ミキサー、ルーティング、オートメーション、素材、格子、曲の概観を組み合わせる試作 |
+| [Waffle.lua](Waffle.lua) | [Clip Launcher](waffle/README.md#launcher-で小節を組み替える) を単独で開く。従来のアクション登録を利用できる |
+| [PanelLab.lua](PanelLab.lua) | [設定例と試作用パネル](waffle/README.md) を比較する |
 | [Flavours.eel](Flavours.eel) | 選択トラックを上からミント、ラベンダー、アプリコット、ベリー、スカイ、ピスタチオの順に色分けする。変更は一度の Undo で戻せる |
 | [Petit Fours Touch and Assign.lua](Petit%20Fours%20Touch%20and%20Assign.lua) | 最後に操作した FX パラメータに REAPER 標準の LFO を設定する |
 

@@ -1,10 +1,10 @@
-# Waffle 🧇
+# Waffle の Lua 部品
 
-REAPER 7 の内蔵 Lua と gfx で動く試作。Actions フォルダをまとめて置き、Actions → Show action list → New action → Load ReaScript で [Waffle.lua](../Waffle.lua) を登録する。起動時の読み込みや既存テーマの変更は不要。Chocolat が基本色で、Whipped Cream に切り替えると明色になる。
+REAPER 7 の内蔵 Lua と gfx で動く試作。Actions フォルダをまとめて置き、Actions → Show action list → New action → Load ReaScript で [Waffle.lua](../Waffle.lua) を登録すると Clip Launcher が開く。試作一式の比較には [PanelLab.lua](../PanelLab.lua) を登録する。[Waffle 全体の方針と GUI 案](../../Design/Waffle.md) も参照。起動時の読み込みや既存テーマの変更は不要。Chocolat が基本色で、Whipped Cream に切り替えると明色になる。
 
 ## 自分の操作を作る
 
-Waffle.lua を同じ場所に別名で複製する。最初の dir と waffle の定義を残し、setup 以降を置き換える。各ファイルを別のアクションに登録すれば、録音と打ち込みで違う画面を起動できる。変更は閉じて開き直すと反映される。設定は実行可能な Lua なので内容を確認して使う。
+PanelLab.lua を同じ場所に別名で複製する。最初の dir と waffle の定義を残し、setup 以降を置き換える。各ファイルを別のアクションに登録すれば、録音と打ち込みで違う画面を起動できる。変更は閉じて開き直すと反映される。設定は実行可能な Lua なので内容を確認して使う。
 
 ドラムを打ち込むときは Grid を先頭にして、キック、スネア、ハットだけを出す。s で選択トラックをソロに切り替え、そのままミキサーを開く。
 
@@ -47,9 +47,9 @@ waffle.setup {
 }
 ```
 
-## 同梱の操作
+## Panel Lab の操作
 
-Waffle にフォーカスがある間は Tab と Enter でも操作できる。Esc は終了。Space は再生と停止、u は REAPER の Undo、m はミュート、s はソロの切り替えと Mixer 表示。複数操作の Undo はそれぞれの操作単位。
+Panel Lab にフォーカスがある間は Tab と Enter でも操作できる。Esc は終了。Space は再生と停止、u は REAPER の Undo、m はミュート、s はソロの切り替えと Mixer 表示。複数操作の Undo はそれぞれの操作単位。
 
 | キー | パネル | 試せること |
 | --- | --- | --- |
@@ -67,21 +67,13 @@ Grid の下書きは曲・トラックごとに分かれ、終了時に消える
 
 ## Launcher で小節を組み替える
 
-[Glasshouse.RPP](../../Examples/Glasshouse.RPP) を開き、Waffle で **L** を押す。各行はトラック、左から第 1〜4 小節。セルの短い線は音程とタイミングの抜粋。Space は標準の再生・停止で、Launcher からの開始は数字キーか C を使う。
+[Glasshouse.RPP](../../Examples/Glasshouse.RPP) を開き、登録済みの Waffle.lua を実行する。各行はトラック、左から第 1〜4 小節。セル内の短い線は音程とタイミングの抜粋。
 
-1. **1** で Scene 1 を再生。再生中に **3** で次の境界に Scene 3 を予約する。数字キー 1〜4 は列全体を選んで即座に実行する。
-2. 組み合わせを変えるときは、各行のセルか Rest を選び、**C** で実行する。上部の Scene ボタンは列の選択だけ。Tab と Enter でも選べる。ミント色は選択、+ は予約、> は再生中。
-3. **V** で曲全体を確認し、**Space** で停止。起動のたびに曲末へ 1 小節の MIDI アイテムを追加する。繰り返し回数は記録しない。停止後に **U** で REAPER の直前の編集を戻せる。ほかの編集を挟んだ場合は Undo 履歴を確認する。
+1. Scene ボタンか **1〜4** で列全体を再生する。再生中は次の小節へ予約する。
+2. 各行のセルまたは Rest を選び **C** で組み合わせを実行する。クリックだけではまだ鳴らない。Tab と Enter でも選べる。ピンクは選択、オレンジは予約、ミントは再生中。位置線は REAPER の再生位置を示す。
+3. 単独版の **Space** は停止中なら選択を実行し、再生中なら停止する。Panel Lab では L で Launcher を開き、C で実行する。Panel Lab の Space は標準再生・停止。
+4. **実行するたびに曲末に 1 小節の MIDI が追加される。** 繰り返し回数は記録しない。停止後に U で直前の編集を戻せる。ほかの編集を挟んだ場合は Undo 履歴を確認する。
 
 試作は 4/4 固定。曲頭から 16 拍のアクティブテイクの MIDI ノートを読む。小節をまたぐ音は切り、CC、オーディオ、テイク FX、ループソースの反復展開は扱わない。編集後は停止して Reload notes を押す。末尾の空き区間で既存トラックの音源とオートメーションがそのまま働く。複製したプロジェクトで試す。
 
 切替先を先に標準 MIDI として配置し、次の小節に入ったらループ開始点を更新する。境界の 250 ms 前からは予約を受け付けない。これは暫定値。停止時に自分が設定したループ範囲と Repeat を戻す。編集カーソルは試奏位置に残る。再生中はタブ切替、Undo、録音、テンポ変更を避ける。
-
-単独で使う場合は Waffle.lua の setup を以下に置き換える。
-
-```lua
-waffle.setup {
-  panels = { 'launcher', 'arrange' },
-  keys = { ['1']='scene1', ['2']='scene2', c='launch', v='arrange', l='launcher', [' ']='play' },
-}
-```

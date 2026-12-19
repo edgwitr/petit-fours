@@ -444,3 +444,9 @@ REAPER 7.86、macOS arm64。Glasshouse の 3 トラック目の Biscuit を原�
 - [x] 登録済み macOS REAPER 7.86 の Glasshouse。先頭だけ Waffle に変更し、他の 2 本と比較。Chocolat と Whipped Cream の配置を確認。メーターの横位置の二重加算を修正し、明色で再生を確認。
 - [x] Scene 1 → 3 を予約。Arrange に 5・6 小節目が追加され、録音した音と 6 小節目の反復、停止時の Repeat 復帰を確認。Undo 2 回で元の 4 小節。別途、上段が 2、他は 1 の組み合わせで C を試した。
 - [ ] 切替時のサンプル単位の精度、重い FX 使用時の遅延、フォルダーや高 DPI での表示は未検証。
+
+### Waffle の適用と再生状態
+
+- [x] 登録済み macOS REAPER 7.86 で Glasshouse.RPP を起動時と再読込時に確認。Chocolat の全 3 トラックに左の色線、上段の録音と M・S・FX、下段の Route・TRIM・入力を表示。起動時に FX ウィンドウで覆われない。
+- [x] 単独版 Clip Launcher で 1、3 を順に押し、1 列目に再生線、3 列目に予約表示を確認。6 小節目で 3 列目に位置線が移り、Space で停止、U 2 回で取り消した。
+- [x] tests/launcher.lua で異なる 2 列の選択を別のトラックに書き出し、各音程を検査。再生中、予約中、選択中の描画を模擬テスト。実機の音声出力と位置線の時間差は未測定。

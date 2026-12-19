@@ -1,6 +1,6 @@
 # Petit Fours 開発ロードマップ
 
-2026-12-19 更新。**[素材管理](#素材をプロジェクトと一緒に持ち運ぶ)の初版を実装。IR は曲に直接保存し、IR と自作波形は必要なときだけ Pantry で取り出す。Waffle の前に共通 GUI をお菓子の意匠で揃える。**
+2026-12-19 更新。**[素材管理](#素材をプロジェクトと一緒に持ち運ぶ)の初版を実装。IR は曲に直接保存し、IR と自作波形は必要なときだけ Pantry で取り出す。[Waffle](Design/Waffle.md) で REAPER の GUI 改変を進める。**
 
 [実装記録と設計の経緯](DEVELOPMENT-HISTORY.md) ｜ [REAPER 実機確認](GUI-CHECKS.md) ｜ [制作・試奏のルール](AGENTS.md)
 
@@ -154,12 +154,12 @@
 - [ ] その他の曲も Glasshouse と聴き比べ、紹介する音色を聴き分けにくい曲を見直す。
 - [ ] ラック固有の操作と小型ノブを縮小表示で再点検。波形や配線は装飾と区別する。
 
-## 6. Waffle の画面と短いループ
+## 6. Waffle で REAPER の GUI を改変する
 
 - [x] [Waffle の Lua 試作](Actions/waffle/README.md)。7 パネルと共通トランスポート、キーごとの操作列、独自画面、標準 MIDI への書き出しを実装。既存テーマと並行して試す。
 - [ ] 実マウスと高 DPI、テーマ切替、ドッキング、大規模プロジェクト、録音中の挙動を確認。既存 MIDI の読み戻しと再生位置の同期を検討。
 - [x] Waffle の選択式 TCP と [Launcher](Actions/waffle/README.md#launcher-で小節を組み替える) の 4/4 MIDI 試作。Glasshouse で小節の組み替え、予約、曲末への追加、Undo を確認。
-- [ ] GUI 案。選択トラックだけ FX と Send を広げる配置、録音待機で入力とモニター操作を優先する配置、フォルダー単位でクリップを束ねる Scene 表示を個別に比較する。
+- [ ] [一度は試す GUI 案と評価方法](Design/Waffle.md#一度は試す-gui-案) の Focus、Recording、Device Rack、Scene Folder、Inspector、Command Palette をそれぞれ試作する。
 - [ ] [原寸モック](Themes/README.md#waffle-レイアウト案)から REAPER のトラック部分だけを別レイアウトで試作。階層、録音入力、縮小時、100・150・200% 表示を確認し、ミキサーとトランスポートへ進む。
 - [ ] 短いループの格子編集は別の試作にする。Biscuit の 1 小節にベースと和音を重ね、4 小節の変化を作る。既存アイテムを壊さず、同期・停止・Undo が成立し、標準編集より手順が減るかを比べる。
 
