@@ -44,15 +44,21 @@ end
 function C.edit(ui,bank,rows,i,j,action)
   local row=rows[i]
   local clip=row[j]
+  local canEdit=row.kind~='wav' and not clip.missing
   if action=='menu' then
     g.x,g.y=g.mouse_x,g.mouse_y
     local selected=g.showmenu('Load MIDI or WAV…|'..(clip.kind and '' or '#')..'Loop length…|'..
-      (clip.file and '' or '#')..'Clear cell')
-    action=({'open','length','clear'})[selected]
+      (clip.file and '' or '#')..'Clear cell|'..(canEdit and '' or '#')..'Edit MIDI (M)')
+    action=({'open','length','clear','midi'})[selected]
     if not action then return end
   end
-  local path,bars
-  if action=='open' then
+  local path,bars,body
+  if action=='midi' then
+    assert(canEdit,'Choose an empty or MIDI cell on a non-audio track')
+    return 'midi'
+  elseif type(action)=='table' then
+    path,bars,body='notes.mid',action.bars,action:encode()
+  elseif action=='open' then
     local ok,file=r.GetUserFileNameForRead('','Choose a MIDI or WAV clip','')
     if not ok then return end
     path=file
@@ -62,7 +68,7 @@ function C.edit(ui,bank,rows,i,j,action)
     if not ok then return end
     bars=assert(tonumber(s),'Enter a number of bars')
   elseif action~='clear' then path=action end
-  local changed=bank.edit(row,j,path,bars)
+  local changed=bank.edit(row,j,path,bars,body)
   ui.edit('Assign clip',function()
     -- Pin the other numbered folders too, so track reordering preserves them.
     for k,v in ipairs(rows) do

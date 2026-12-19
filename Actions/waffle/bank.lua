@@ -21,7 +21,7 @@ local function midi(s)
     end
     error('Invalid MIDI delta')
   end
-  local notes,held,t,status={},{},0
+  local notes,held,t,status={ppq=ppq},{},0
   while i<limit do
     t=t+vlq()
     local b=byte()
@@ -171,12 +171,12 @@ function B.save(row)
   row.saved=true
 end
 
-function B.edit(row,col,path,bars)
+function B.edit(row,col,path,bars,body)
   local nextRow={table.unpack(row)}
   nextRow.folder,nextRow.track=row.folder,row.track
   if path then
-    local body=read(path)
-    local clip=parse(path,body)
+    body=body or read(path)
+    local clip=parse(path,body,bars)
     nextRow[col]=clip
     check(nextRow)
     local folder=row.folder..'/Clips/Media'

@@ -104,5 +104,43 @@ for _,x in ipairs({72,290}) do
   assert(state[4]==before)
 end
 assert(errors==2)
-os.remove(dir..'/'..edited[2].file)
 print('Dock: drop to S2, ignore gutter and Rest OK')
+
+local function press(key)
+  gfx.getchar=function() return key end
+  frame()
+end
+local function click(x,y,cap)
+  gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=x,y,cap or 1
+  press(0)
+  gfx.mouse_cap=0
+  press(0)
+end
+press(109)
+press(32)
+press(27)
+assert(state[4]==before)
+press(109)
+press(32)
+press(13)
+local changed=bank.row(dir,4,4)[2]
+assert(errors==2 and changed.bars==2 and #changed==#edited[2]-1)
+assert(changed.file~=edited[2].file and changed[#changed][2]==8)
+press(9)
+press(109)
+click(48,310)
+click(48,310,2)
+click(312,540)
+click(152,570)
+press(13)
+local added=bank.row(dir,4,4)[3]
+assert(errors==2 and #added==1 and added[1][2]==.5 and added[1][5]==105)
+local roll=dofile('Actions/waffle/roll.lua')
+local draft=roll.new({ppq=99,bars=2,{1/99,2/99,9,36,96},{4,4.25,0,60,90}})
+draft.bar,draft.ch,draft.pitch,draft.step=2,0,60,1
+draft:toggle()
+local saved=bank.edit(rows[3],1,'draft.mid',2,draft:encode())[1]
+assert(#saved==3 and saved[1][1]==1/99 and saved[1][2]==2/99 and saved[3][1]==4.25)
+assert(not pcall(cells.edit,ui,bank,rows,2,1,'midi'))
+for _,v in ipairs({changed,added,saved,edited[2]}) do os.remove(dir..'/'..v.file) end
+print('Roll: cancel, apply, insert, select, velocity, length, timing and retrigger OK')

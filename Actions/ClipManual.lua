@@ -7,6 +7,8 @@ local lengths=...
 local lab=loadLab(lengths,true)
 local cells=dofile(dir..'cells.lua')
 local content,bank=lab.rows,lab.bank
+local editor
+local roll=dofile(dir..'roll.lua')
 local focusI,focusJ=1,1
 local project=lab.project
 local spans=lab.lengths
@@ -44,9 +46,20 @@ local function selectCell(i,col)
   if lab then publish()
   elseif col~=0 then start() end
 end
+local function editCell(action)
+  local i,j=focusI,focusJ
+  local ok,result=pcall(cells.edit,ui,bank,content,i,j,action)
+  if not ok then r.ShowMessageBox(tostring(result),'Clips',0)
+  elseif result=='midi' then
+    editor=roll.new(content[i][j],names[i]..'  /  S'..j)
+  else
+    spans[i][j]=content[i][j].bars or 1
+    if editor then choices[i],editor=j,nil end
+  end
+end
 local function frame()
   local k=g.getchar()
-  if k<0 or k==27 or r.EnumProjects(-1,'')~=project then
+  if k<0 or (k==27 and not editor) or r.EnumProjects(-1,'')~=project then
     stop()
     g.quit()
     return
@@ -59,15 +72,15 @@ local function frame()
   local locked=not lab and state~=0
   local action=cells.input()
   local editing=ordinary and state==0 and not lab
-  if editing then
+  if editing and not editor then
     if k==9 then
       focusJ=focusJ%4+1
       if focusJ==1 then focusI=focusI%#tracks+1 end
     end
-    if k==111 then action='open' elseif k==108 then action='length' end
+    if k==109 then action='midi' elseif k==111 then action='open' elseif k==108 then action='length' end
   end
   local editI,editJ
-  if action=='open' or action=='length' then editI,editJ=focusI,focusJ end
+  if action=='midi' or action=='open' or action=='length' then editI,editJ=focusI,focusJ end
   local q=lab and r.TimeMap2_timeToQN(0,r.GetPlayPosition()) or 0
   local bar=math.floor(q/4)
   ui.theme()
@@ -75,6 +88,14 @@ local function frame()
   local down=g.mouse_cap&1~=0
   ui.clicked,ui.down,ui.pending=down and not ui.down,down,nil
   ui.focusCount=0
+  if editor then
+    local result=editor:frame(ui,k,editing,action=='menu')
+    if result=='cancel' then editor=nil
+    elseif result=='apply' and editing then editCell(editor) end
+    g.update()
+    r.defer(frame)
+    return
+  end
   local narrow=g.w<300
   local pad=narrow and 6 or 12
   local w=g.w-2*pad
@@ -117,7 +138,7 @@ local function frame()
     if w>=132 then ui.text(pad,4,w-64,locked and 'Busy' or 'Clips',4,17) end
     if not locked then ui.button(g.w-pad-math.min(w,64),4,math.min(w,64),lab and 'Stop' or 'Play',toggle,lab and 7 or 6,28) end
     if ordinary and content[focusI].folder and header>=96 and not mini then
-      local hint=editing and (narrow and 'Tab · O Load · L Bars' or 'Drop · Tab select · O load · L bars') or 'Stop to edit'
+      local hint=editing and (narrow and 'Tab · M MIDI · O Load · L Bars' or 'Tab select · M MIDI · O load · L bars') or 'Stop to edit'
       ui.text(pad,header-67,w,hint,5,13,true)
     end
     for j=1,5 do
@@ -207,10 +228,7 @@ local function frame()
   if action then
     if editing and editI and content[editI].folder then
       focusI,focusJ=editI,editJ
-      local ok,err=pcall(cells.edit,ui,bank,content,editI,editJ,action)
-      if ok then
-        spans[editI][editJ]=content[editI][editJ].bars or 1
-      else r.ShowMessageBox(tostring(err),'Clips',0) end
+      editCell(action)
     elseif action~='menu' then
       r.ShowMessageBox('Stop playback and choose a cell on an empty track in a saved project.','Clips',0)
     end
