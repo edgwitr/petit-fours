@@ -2,6 +2,7 @@
 local r=reaper
 local dir=debug.getinfo(1,'S').source:match('^@(.+[/\\])')
 local lab=dofile(dir..'waffle/lab.lua')
+if lab.audio then return dofile(dir..'waffle/audio_check.lua')(lab) end
 for i=0,2 do
   local _,name=r.TrackFX_GetFXName(r.GetTrack(0,i),1,'')
   assert(name:find('Clip Monitor'),'Rebuild the Clip Lab fixture with tests/clip_lab.py')

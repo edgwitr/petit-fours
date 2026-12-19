@@ -3,7 +3,8 @@ local r=reaper
 local dir=debug.getinfo(1,'S').source:match('^@(.+[/\\])')
 local lab=assert(loadfile(dir..'waffle/lab.lua'))(...)
 local keys={'12340','qwert','asdfg'}
-local names={'Lead','Bass','Drums'}
+local names=lab.audio and {'Bells','Bass','Drums'} or {'Lead','Bass','Drums'}
+local bells={'Up','Down','Pair','Run'}
 local function text(x,y,str,accent)
   if accent then gfx.set(.42,.92,.75,1) else gfx.set(1,.94,.86,1) end
   gfx.x,gfx.y=x,y
@@ -37,7 +38,9 @@ local function frame()
       local on=active==j%5
       gfx.set(.28,.21,.24,1)
       gfx.rect(x,y,84,32)
-      text(x+8,y+5,line:sub(j,j):upper()..'  '..(j==5 and 'Rest' or lab.lengths[i][j]..'b'),on)
+      local label=j==5 and 'Rest' or lab.lengths[i][j]..'b'
+      if lab.audio and i==1 and j<5 then label=bells[j] end
+      text(x+8,y+5,line:sub(j,j):upper()..'  '..label,on)
       if on and j<5 then gfx.rect(x,y+30,84*(phase+q%4/4)/length,2) end
       if target==j%5 and not on then gfx.set(1,.7,.38,1) gfx.rect(x,y+30,84,2) end
     end

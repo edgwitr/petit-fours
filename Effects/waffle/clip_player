@@ -2,6 +2,7 @@ desc:Petit Fours - Clip Lab (MIDI test)
 options:gmem=PetitFoursClipLab2
 slider1:1<1,3,1>Lane
 slider2:0<0,16777215,1>-Session
+import clip_clock.jsfx-inc
 in_pin:none
 out_pin:none
 
@@ -39,20 +40,7 @@ running ? (
     edge<finish ? (
       n!=bar ? (
         flush(max(0,floor((edge-start)/step+0.00001)));
-        target=min(4,max(0,floor(gmem[base])));
-        span=max(1,min(4,floor(gmem[base+16+target])));
-        phase=bar<0 || active!=target ? 0 : (phase+1)%span;
-        bar=n;
-        active=target;
-        source=active ? 1+(active-1+phase)%4 : 0;
-        gmem[base+24+(bar%4)]=phase;
-        history=base+32+4*(bar%4);
-        gmem[history+1]=active;
-        gmem[history+2]=bar;
-        gmem[history+3]=0;
-        gmem[history+4]=0;
-        gmem[base+4+(bar%4)]=start;
-        gmem[base+2]+=1;
+        clip_enter(n);
         cursor=0;
       );
       ptr=base+16+source*3000;

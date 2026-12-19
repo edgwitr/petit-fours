@@ -1,0 +1,48 @@
+desc:Petit Fours - Clip Lab (stereo test)
+options:gmem=PetitFoursClipLab2
+slider1:1<1,2,1>Lane
+slider2:0<0,16777215,1>-Session
+import clip_clock.jsfx-inc
+
+@init
+ext_noinit=1;
+bar=-1;
+
+@block
+base=slider1*16384;
+running=play_state==1 && slider2>0 && slider2==gmem[0] && tempo>0;
+step=tempo/(60*srate);
+start=beat_position;
+wrapped=bar==3 && abs(last_end-16)<=step*2 && abs(start)<=step*2;
+!running || (abs(start-last_end)>step*2 && !wrapped) ? bar=-1;
+last_end=start+samplesblock*step;
+frames=gmem[base+1];
+pos=0;
+
+@sample
+running ? (
+  q=start+pos*step;
+  pos+=1;
+  n=floor(q/4);
+  n!=bar ? (
+    clip_enter(n);
+    crossings=base+52+(bar%4);
+    gmem[crossings]=previous=0;
+    data=65536+(slider1-1)*2000000+(source-1)*frames*2;
+  );
+  spl0=spl1=0;
+  active && frames>0 ? (
+    idx=min(frames-1,max(0,(q-4*n)*frames/4));
+    i=floor(idx);
+    f=idx-i;
+    p=data+2*i;
+    next=p+2*(i<frames-1);
+    gain=min(1,min(idx,frames-1-idx)/96);
+    spl0=gain*(gmem[p]+f*(gmem[next]-gmem[p]));
+    spl1=gain*(gmem[p+1]+f*(gmem[next+1]-gmem[p+1]));
+    idx<frames/4 && previous<=0 && spl0>0 ? gmem[crossings]+=1;
+    previous=spl0;
+    gmem[history+3]+=abs(spl0)*(1+idx/frames);
+    gmem[history+4]+=abs(spl1)*(1+idx/frames);
+  );
+);

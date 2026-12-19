@@ -2,11 +2,13 @@
 local r=reaper
 local dir=debug.getinfo(1,'S').source:match('^@(.+[/\\])')
 local project,path=r.EnumProjects(-1,'')
-assert(path:match('PetitClipLab%.RPP$') and r.CountTracks(0)==3 and r.GetPlayState()==0,
-       'Open the stopped PetitClipLab.RPP fixture')
+local audio=path:match('PetitAudioLab%.RPP$')
+assert((audio or path:match('PetitClipLab%.RPP$')) and r.CountTracks(0)==3 and r.GetPlayState()==0,
+       'Open the stopped PetitClipLab.RPP or PetitAudioLab.RPP fixture')
 -- Each cell starts on its own source bar and cycles through consecutive bars.
-local lengths=... or {{3,2,1,1},{1,2,1,1},{1,1,1,4}}
+local lengths=... or (audio and {{1,1,1,1},{1,2,1,1},{1,1,1,4}}) or {{3,2,1,1},{1,2,1,1},{1,1,1,4}}
 local rows=dofile(dir..'clips.lua').read()
+if audio then rows={false,false,assert(rows[1])} end
 assert(#rows==3 and r.CountMediaItems(0)==3)
 local function events(notes)
   local out={}
@@ -32,6 +34,7 @@ for i,row in ipairs(rows) do
   local t=r.GetTrack(0,i-1)
   local _,name=r.TrackFX_GetFXName(t,0,'')
   assert(name:find('Clip Lab') and r.TrackFX_GetParam(t,0,0)==i,'Check player on track '..i..' '..name)
+  if audio then assert((not row)==(name:find('stereo test')~=nil),'Check audio lane') end
   local _,param=r.TrackFX_GetParamName(t,0,1,'')
   assert(param=='Session','Reload the updated Clip Lab player')
   local _,probe=r.TrackFX_GetFXName(t,1,'')
@@ -47,15 +50,21 @@ for i,row in ipairs(rows) do
     local span=lengths[i][col]
     assert(math.type(span)=='integer' and span>=1 and span<=4,'Expected 1 to 4 bars per cell')
     write(base+16+col,span)
-    local ev=events(row[col])
-    local p=base+16+col*3000
-    write(p,#ev)
-    local hash=0
-    for j,v in ipairs(ev) do
-      for k=1,3 do write(p+3*(j-1)+k,v[k]) end
-      if v[3]>0 then hash=(hash*131+v[2])%1000003 end
+  end
+  if not row then
+    dofile(dir..'audio.lua')(t,i,expected[i])
+  else
+    for col=1,4 do
+      local ev=events(row[col])
+      local p=base+16+col*3000
+      write(p,#ev)
+      local hash=0
+      for j,v in ipairs(ev) do
+        for k=1,3 do write(p+3*(j-1)+k,v[k]) end
+        if v[3]>0 then hash=(hash*131+v[2])%1000003 end
+      end
+      expected[i][col]={#ev//2,hash,ev}
     end
-    expected[i][col]={#ev//2,hash,ev}
   end
   write(base,i)
   for j=0,3 do write(base+34+4*j,-1) end
@@ -112,4 +121,4 @@ local function start(loop)
   write(0,session)
   r.OnPlayButton()
 end
-return {lengths=lengths,start=start,stop=stop,project=project,expected=expected}
+return {audio=audio,lengths=lengths,start=start,stop=stop,project=project,expected=expected}
