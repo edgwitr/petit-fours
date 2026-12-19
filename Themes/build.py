@@ -4,7 +4,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from tempfile import TemporaryDirectory
 import argparse
 import re
-from confections import render
+from patisserie import decorate
 
 HERE = Path(__file__).resolve().parent
 DEFAULT = Path.home() / 'Library/Application Support/REAPER/ColorThemes/Default_7.0.ReaperThemeZip'
@@ -59,7 +59,7 @@ def config(data, roles):
         if not count:
             raise ValueError('Unsupported WALTER parameter: '+key)
     # These labels use fixed gray in Default 7, independent of the status background.
-    for element, role in [('status', 'mint'), ('rate', 'ink')]:
+    for element, role in [('status', 'mint'), ('rate', 'ink'), ('bpm.tap','ink'), ('sel','ink')]:
         rgb = ' '.join(map(str, roles[role]))
         pattern = rf'^(\s*set trans\.{element}\.color[^\r\n]*)\[160 160 160\]'
         text, count = re.subn(pattern, lambda m: m[1]+'['+rgb+']', text, flags=re.M)
@@ -68,11 +68,22 @@ def config(data, roles):
     return text.encode('latin1')
 
 
+def rounded_fonts(text):
+    # REAPER serializes a 60-byte LOGFONT followed by its checksum.
+    if not Path('/System/Library/Fonts/Supplemental/Arial Rounded Bold.ttf').is_file():
+        return text
+    def replace_font(m):
+        record = bytes.fromhex(m[2])[:28]+b'Arial Rounded MT Bold'.ljust(32,b'\0')
+        return m[1]+(record+bytes([sum(record)%256])).hex().upper()
+    return re.sub(r'^((?:user_font\d+|lb_font2?|tl_font|mi_font|trans_font)=)([0-9A-Fa-f]{122})(?=\r?$)',
+                  replace_font,text,flags=re.M)
+
+
 def build(source, directory):
     directory.mkdir(parents=True, exist_ok=True)
     with ZipFile(source) as base:
         theme, = [n for n in base.namelist() if n.lower().endswith('.reapertheme')]
-        body = base.read(theme).decode('latin1')
+        body = rounded_fonts(base.read(theme).decode('latin1'))
         folder = re.search(r'^ui_img=([^\r\n]+)', body, re.M)[1]
         walter = folder+'/rtconfig.txt'
         for i, name in enumerate(NAMES):
@@ -98,8 +109,17 @@ def build(source, directory):
                             if member == walter:
                                 data = config(data, roles)
                             elif member.endswith(".png"):
-                                data = render(member[len(folder)+1:], data, roles)
+                                data = decorate(member[len(folder)+1:], data, roles)
                             out.writestr(title+member[len(folder):],data)
+                    # Newer REAPER actions can fall back to Data/toolbar_icons.
+                    # Override them locally without changing shared toolbar files.
+                    for prefix in ('','150/','200/'):
+                        template = base.read(folder+'/'+prefix+'toolbar_new.png')
+                        for action in ('razor','marquee_cursor_selection'):
+                            for state in ('on','off'):
+                                icon = f'{prefix}toolbar_{action}_{state}.png'
+                                if folder+'/'+icon not in base.namelist():
+                                    out.writestr(title+'/'+icon,decorate(icon,template,roles))
                 with ZipFile(path) as check:
                     if check.testzip() or title+'/rtconfig.txt' not in check.namelist():
                         raise ValueError('Theme validation failed')

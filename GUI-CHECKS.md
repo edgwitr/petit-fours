@@ -399,3 +399,9 @@ REAPER 7.86、macOS arm64。Glasshouse の 3 トラック目の Biscuit を原�
 - [x] Ganache は Chocolat で暗色、Whipped Cream と Default で明色。REAPER を完全終了し、手動アクション登録を外して再起動。自動起動のみで Ganache と Cinnamon が暗色、Cinnamon は Caramel、Position 43%。
 - [x] 7439bf8 と全 80 製品のスライダー定義を照合。旧 Theme を除く 507 件の番号・初期値・範囲・名称が一致。
 - [ ] 150・200% の実機表示と、録音待機の各モードを点検する。
+
+### REAPER 本体のツールバーとテンポ欄
+
+- [x] 登録済み macOS REAPER 7.86 の Glasshouse で Whipped Cream → Chocolat と切り替え、左上 16 個（範囲選択・レイザー編集を含む）、TRIM、ミキサーの i・ROUTE・MONO、選択範囲、4/4、100 BPM、OFF、再生速度 1.0 を確認。
+- [x] 100・150・200% の画像を自動検査。元画像の伸縮ガイドと照合。テーマのフォント 21 設定で書体名とチェックサムを確認。
+- [ ] 各倍率で全モードの操作中の表示と、日本語トラック名の代替書体を実機で確認。

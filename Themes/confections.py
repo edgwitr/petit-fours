@@ -25,6 +25,7 @@ class Sprite:
         self.rows = [[None]*(3*w) for _ in range(3*h)]
         self.x = self.y = 0
         self.guides = set()
+        self.yellow = set()
 
     def box(self, x, y, w, h, radius, color):
         x, y = (self.x+x)*self.s, (self.y+y)*self.s
@@ -49,6 +50,9 @@ class Sprite:
             raw.append(0)
             strip = self.rows[3*y:3*y+3]
             for x in range(self.w):
+                if (x,y) in self.yellow:
+                    raw.extend(b'\xff\xff\x00\xff')
+                    continue
                 if (x,y) in self.guides:
                     raw.extend(PINK)
                     continue

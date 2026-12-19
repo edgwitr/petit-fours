@@ -144,6 +144,7 @@
 - [x] [共通パネル](Effects/panel.jsfx-inc) のタイトルにマカロンを添え、ノブにジャムサブレ、選択ボタンにチョコの形を使う。製品色、値の目盛り、操作範囲は維持する。
 - [x] [Biscuit](Effects/biscuit.jsfx) のフェーダー、パッド、ステップにも共通の丸みと縁を使う。
 - [x] [Chocolat と Whipped Cream](Themes/README.md) のトラック、ミキサー、トランスポートにお菓子の操作部品を追加。標準の配置を維持。
+- [x] メインツールバー、Automation、ミキサーメニュー、ROUTE、MONO、選択範囲・拍子・BPM・再生速度を両テーマで統一。macOS の丸い欧文書体を利用。
 - [x] 電源・位相・モニターの画像を追加。全 JSFX の個別テーマを廃止し、[Chocolat の自動判定](Actions/README.md#テーマ連動)に統一。
 - [x] [Examples](Examples/README.md) を曲、音色比較、操作例に分類。Glasshouse を最初に聴く曲にする。
 - [ ] 曲の候補を Glasshouse と聴き比べる。冒頭のフレーズ、キックとベースの隙間、後半の応答と締めを点検。重複する操作例は参照元と検査を確認してから統合する。

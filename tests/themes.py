@@ -31,6 +31,14 @@ def check_controls(z, folder, scale):
         rows = pixels(key)
         assert rows[0][:4] == rows[-1][-4:] == pink
         assert sum(row[-4:] == pink for row in rows) == 1+2*scale
+    for key in ('track_env_ol','mixer_menu_ol','mcp_env_ol','transSectionBg','tcp_infoblock_bg'):
+        rows = pixels(key)
+        assert rows[0][:4] == rows[-1][-4:] == pink
+    rows = pixels('transport_knob_bg_small')
+    assert rows[0][:4] == rows[-1][-4:] == bytes.fromhex('ffff00ff')
+    for prefix in ('mcp_env','track_env'):
+        assert len({tuple(pixels(prefix+m+'_ol')) for m in
+                    ('','_touch','_latch','_write','_read','_preview')}) == 6
     for direction in ('h','v'):
         states = set()
         for mode in ('on','off','empty'):
@@ -50,7 +58,10 @@ def check_controls(z, folder, scale):
     assert sum(row[-4:] == pink for row in rows) == {1:10,1.5:16,2:18}[scale]
     assert pixels('tcp_volthumb')[-1][:4] == pink
     faces = set()
-    for key in ('track_mute_off','track_mute_on','track_solo_off','track_solo_on',
+    for key in ('toolbar_projprop','toolbar_snap_on','toolbar_snap_off','toolbar_razor_on',
+                'toolbar_razor_off','toolbar_marquee_cursor_selection_off','toolbar_marquee_cursor_selection_on',
+                'global_off','global_write','transport_basis_quarter','transport_timebase_beat',
+                'track_mute_off','track_mute_on','track_solo_off','track_solo_on',
                 'track_fx_norm','track_fx_empty','track_fx_dis','transport_pause',
                 'transport_pause_on','transport_stop','transport_home','transport_end',
                 'transport_next','transport_previous','transport_repeat_off','transport_repeat_on'):
@@ -69,6 +80,13 @@ for name in ['Chocolat', 'Whipped Cream']:
         assert z.testzip() is None
         text=z.read(title+'.ReaperTheme').decode('latin1')
         assert 'ui_img='+title in text
+        if Path('/System/Library/Fonts/Supplemental/Arial Rounded Bold.ttf').is_file():
+            fonts = re.findall(r'^(?:user_font\d+|lb_font2?|tl_font|mi_font|trans_font)=([A-F0-9]+)',text,re.M)
+            assert len(fonts)==21
+            for font in fonts:
+                record = bytes.fromhex(font)
+                assert record[28:60].rstrip(b'\0')==b'Arial Rounded MT Bold'
+                assert sum(record[:-1])%256==record[-1]
         rc=z.read(title+'/rtconfig.txt').decode('latin1')
         colors=dict(re.findall(r'^(\w+)=(-?\d+)',text,re.M))
         for front,back in [('col_main_text','col_main_bg'), ('col_tcp_text','col_seltrack'),
