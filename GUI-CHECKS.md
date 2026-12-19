@@ -544,3 +544,9 @@ REAPER 7.86、macOS arm64。Glasshouse の 3 トラック目の Biscuit を原�
 - [ ] 別倍率、実機での既存アレンジ上の編集、Undo、極端な多トラック時の負荷を検証する。
 - [x] macOS REAPER 7.86、AutoClose.RPP の Biscuit S1 で 64 分音符を追加。標準エディターを Esc で閉じて自動反映し、再度開いて位置を確認。フォーカス移動で下書きを維持。Chocolat / Whipped Cream の約 350・260 幅で案内と Cancel を確認。
 - [ ] 別倍率、ドッキングした標準エディター、保存エラー後の Reopen は実機未確認。再生中の保留と再試行は Lua で検査。
+
+## Clips の往復（2026-12-20）
+
+- [x] macOS REAPER 7.86、Chocolat。右ドックで 3 行とアレンジの位置が揃う。Bells の 3 キーで予約色から再生色に切り替わりメーターが動く。
+- [x] MixedClips の Bells S3 を 8 で配置。9 で S7 へ取り込む。ステレオ 115,200 フレームが PCM16 から float に変換後も一致。
+- [ ] 実マウスで両方向のドロップとツールチップを確認。Whipped Cream と高 DPI も確認する。
