@@ -428,3 +428,4 @@ REAPER 7.86、macOS arm64。Glasshouse の 3 トラック目の Biscuit を原�
 
 - [x] 登録済み macOS REAPER 7.86 で HoneyTwist と CharlotteParfait を開き、Chocolat と Whipped Cream の上部 2 タブ、下部 Mixer、時刻と停止表示を確認。Whipped Cream で時刻枠の四隅に残った黒を修正し、再読込して確認。
 - [x] Whipped Cream で Petals の TRIM とミキサーの I/O を開いた。Envelopes の罫線と文字、Routing の地色と文字に配色が反映される。タイトルバー、選択欄、スライダーなどには標準の外観が残る。
+- [x] 追加検証で汎用横フェーダーの背景とつまみを差し替え、両テーマの Petals の Routing で音量、Pan、Width に反映されることを確認。Chocolat の Envelopes では一覧と背景が暗色になり、上部のボタンと選択欄、列見出しは標準表示のまま。

@@ -59,6 +59,14 @@ def check_controls(z, folder, scale):
         assert len(rows) == 25*side and len(rows[0]) == 4*side
         assert len({tuple(rows[i:i+side]) for i in range(0,len(rows),side)}) == 25
     pink = bytes.fromhex('ff00ffff')
+    for part in ("thumb","bg"):
+        vol,pan = [pixels("gen_"+k+part+"_horz") for k in ("vol","pan")]
+        assert vol != pan
+        for rows in (vol,pan):
+            if part == "thumb":
+                assert rows[-1][:4] == rows[-1][-4:] == pink
+            else:
+                assert rows[0].count(pink) == rows[-1].count(pink) == int(10*scale)+1
     for key in ('transport_play_ol','track_recarm_off_ol','track_mute_off_ol'):
         rows = pixels(key)
         assert rows[0][:4] == rows[-1][-4:] == pink

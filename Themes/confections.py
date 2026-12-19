@@ -219,12 +219,38 @@ def macaron(c, vertical, p, scale):
     layer(0,0,21,1,0,COCOA)
 
 
+def dialog_slider(w,h,scale,key,p):
+    # Preserve Default 7's stretch guides and the thumb's centre line.
+    c = Sprite(w,h,scale)
+    c.x,c.y = w/(2*scale),h/(2*scale)
+    accent = p['mint' if key.startswith('gen_pan') else 'berry']
+    if 'thumb' in key:
+        c.y -= .5/scale
+        c.guides.update([(0,h-1),(w-1,h-1)])
+        c.dot(0,0,8,COCOA)
+        c.dot(0,0,7,BISCUIT)
+        c.dot(0,0,6,accent)
+        c.box(0,0,2,12,1,CREAM)
+        c.dot(-3,-3,1,CREAM)
+    else:
+        for i in range(int(10*scale)+1):
+            c.guides.update([(i,0),(w-1-i,h-1)])
+        for i in range(int(scale)+1):
+            c.guides.update([(0,i),(w-1,h-1-i)])
+        c.box(0,0,21,8,4,p['line'])
+        c.box(0,0,19,6,3,p['alternate'])
+        c.box(0,0,17,2,1,mix(accent,p['line'],.55))
+    return c.png()
+
+
 def render(path, data, roles):
     scale = {'':1,'150':1.5,'200':2}.get(path.rpartition('/')[0])
     key = path.split('/')[-1][:-4]
     if not scale or not path.endswith('.png'):
         return data
     w,h = unpack_from('>II',data,16)
+    if re.fullmatch(r'gen_(vol|pan)(thumb|bg)_horz',key):
+        return dialog_slider(w,h,scale,key,roles)
     if key in ('tcp_volthumb','mcp_volthumb'):
         sizes = {'tcp_volthumb': [(29,29),(43,43),(56,57)],
                  'mcp_volthumb': [(24,53),(36,80),(47,104)]}
