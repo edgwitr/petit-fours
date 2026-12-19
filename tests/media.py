@@ -150,9 +150,9 @@ function check(ok,tag) (
     check(conv.left>0 && conv.left<1 && conv.right==-conv.left,"wet");
     pf_ir_select(0,file_open(#missing));
     conv.pf_impulse(3000000,0.3,-0.2,1,0,100);
-    check(!pf_ir_length && !pf_ir_truncated && conv.left==0.3 && conv.right==-0.2,"dry");
+    check(ir_failed && pf_ir_length>0 && !pf_ir_truncated && ir_channels==2,"keep on missing");
     pf_ir_select(2,file_open("FOLDER/silence.wav"));
-    check(!pf_ir_length,"silence");
+    check(ir_failed && pf_ir_length>0,"keep on silence");
   );
 );
 gfx_set(1,1,1); gfx_setfont(1,"Arial",18);

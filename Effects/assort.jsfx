@@ -96,7 +96,7 @@ spl0=outg*box.left;
 spl1=outg*box.right;
 
 @gfx 860 740
-slider_show(slider12,pf_ir_needed && !pf_ir_external()); slider_show(slider13,pf_ir_needed);
+slider_show(slider12,pf_ir_needed && (!pf_ir_external() || ir_browse)); slider_show(slider13,pf_ir_needed);
 !ui_prev ? ui_cell=0;
 ui_local_theme=patch[3];
 ui_edit_begin();

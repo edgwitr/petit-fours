@@ -340,7 +340,7 @@ spl0=pf_soft(yl+direct.left);
 spl1=pf_soft(yr+direct.right);
 
 @gfx 1330 830
-slider_show(slider50,pf_ir_needed && !pf_ir_external()); slider_show(slider51,pf_ir_needed);
+slider_show(slider50,pf_ir_needed && (!pf_ir_external() || ir_browse)); slider_show(slider51,pf_ir_needed);
 !ui_prev ? ui_cell=0;
 ui_edit_begin();
 ui_begin(1330,830,"CHARLOTTE","ASSORT",0.43,0.93,0.76,0.06,0.38,0.29,40);

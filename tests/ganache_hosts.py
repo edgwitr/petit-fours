@@ -1,7 +1,7 @@
 """Open in REAPER, inspect all three FX, save and reopen. Use --swap PATH
-on the printed project (96 kHz). With --drop use a new project, check Link 1,
-save and reopen for Saved 1. Move Walls.wav away to verify IR 0.
-Use --drop --list to simulate returning to the file list. Expect Link 0.
+on the printed project (96 kHz). With --drop use a new project, check Embedded 1,
+save and reopen for Saved 1. Move Walls.wav away and verify the embedded IR still plays.
+Use --drop --list to simulate returning to the file list. Expect List 1 and the existing IR until a replacement succeeds.
 For a normal run, inspect the automatic reload in each QA. Close before --clean."""
 from native_source import fx, host_sections
 from pathlib import Path
@@ -63,7 +63,7 @@ pdc_bot_ch=0;''')
     src=src.replace('@block',f'''@block
 !qa_swapped && pf_ir_length && qa_i>=pf_ir_length && (qa_poll+=1)%64==0 ? (
   qa_fd=file_open("{folder}/reload");
-  qa_fd>=0 ? (file_close(qa_fd); qa_swapped=pf_ir_reload=1;);
+  qa_fd>=0 ? (file_close(qa_fd); qa_swapped=1; pf_ir_read_list(););
 );''')
     src=src.replace('@sample','''@sample
 qa_version!=pf_ir_version ? (
@@ -103,7 +103,7 @@ qa_frame==10 ? (ui_x={x}; ui_y={y}; ui_click=1;);''')
         src=src.split('@gfx ')[0]+'@gfx '+gui+'''
 gfx_set(0,0,0); gfx_rect(0,0,gfx_w,45);
 gfx_x=gfx_y=10; gfx_set(1,1,1); gfx_setfont(1,"Arial",16);
-gfx_printf("Link %d   Saved %d   IR %d   Plan errors %d   Reload %d   Last %.4f",pf_ir_external(),qa_saved,pf_ir_length,qa_wrong,qa_swapped,qa_last);
+gfx_printf("Embedded %d   List %d   Saved %d   IR %d   Plan errors %d   Reload %d   Last %.4f",pf_ir_external(),ir_browse,qa_saved,pf_ir_length,qa_wrong,qa_swapped,qa_last);
 '''
     with path.open('x') as f:f.write(src)
     values='1 0 100 0 - 0' if num==5 and not drops else '-'

@@ -375,3 +375,13 @@ REAPER 上の模擬操作は 246/246。新旧デモの一時コピーは再生�
 - [ ] [Soundcheck](Examples/Soundcheck.RPP) の Biscuit でキットを切り替える。Kick は Deep、Snare は Crisp を保ち、ほかは追従する。パッドを選んで固定を変更し、All follow kit で下線が消える。
 - [ ] 同じデモの Parfait で Hold 中にカーソル位置の周波数とレベルを読み、Live で動きが戻る。Meringue の Reset meter で積算がやり直しになる。
 - [ ] Ganache に変換後 393,216 フレームを超える IR を読み込む。単体版で TRUNCATED、ラック版で File truncated が読める。File で未選択のときは原音が通る。
+
+## 2026-12-19　Ganache の埋め込みと Pantry
+
+macOS arm64 のポータブル REAPER 7.86。空のプロジェクトから開始し、各回でタブを保存せずに閉じて終了する。通常のユーザー環境にはテスト用スクリプトを入れない。
+
+1. [media_lab](tests/media_lab/README.md) と同様に専用の一時環境を作り、PF-LAB-ONLY マーカーを置く。Scripts/__startup.lua と Effects/petit-fours のない状態で `python3 tests/embedded_ir.py "$root"` を実行する。
+2. 1 回目は embedded/phase が cold、2 回目は done になるまで待つ。`python3 tests/embedded_ir.py "$root" --check` で初回と元 WAV 退避後の保存データ、出力 WAV、再取り込み先の編集点を照合する。
+3. `python3 tests/embedded_render.py "$root"` で検査用の処理を外す。3 回目は rendered まで待ち、`python3 tests/embedded_render.py "$root" --check` で実際の Ganache の応答を検査する。最後に専用環境の Scripts/__startup.lua を外す。
+
+Ganache、Assort、Charlotte で 48 kHz ステレオ 48,000 フレームを保存し、再起動と再保存後にも全 PCM が一致。モノ化と読込失敗後のステレオ復元は検査用の処理で確認。Pantry で Charlotte から IR と 64 点の波形を取り込み、Undo と Redo を確認。製品版の単体 Ganache にインパルスを入力し、左の第 2 サンプルと先頭の比は Stereo で 0.25、Mono sum で 0.75、96 kHz の Stereo で 0.625。ドロップ座標、一覧やファイル選択ダイアログの手操作、他 OS での確認は含まない。

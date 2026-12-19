@@ -459,7 +459,7 @@ function candy_editor(first_macro,fx_state,sources) local(gu,gm,meter,kind) (
     gm=min(382,max(0,meter[14]*382/24)); ui_color(); ui_box(408-gm,475,gm,11);
   ) : kind==12 || kind==13 || kind==47 ? (
     ui_caption(26,456,kind==12 ? "OUTPUT" : kind==13 ? "TEMPO SYNC" : "CAB    /    FILE");
-    kind==47 && pf_box_uses_file(pf_box_row(patch,selected)) && candy_button(302,442,104,"Reload IR",0) ? pf_ir_reload=1;
+    kind==47 && pf_box_uses_file(pf_box_row(patch,selected)) && candy_button(302,442,104,"Read list",0) ? pf_ir_read_list();
     ui_dim(); ui_text(26,482,#stats,1,0);
   ) : kind==46 ? (
     ui_caption(26,456,"12 BANDS    /    MORE > KEY");

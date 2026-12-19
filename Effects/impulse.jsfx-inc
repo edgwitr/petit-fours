@@ -38,38 +38,84 @@ function pf_ir_normalize(dst,raw,n,ch,kernel) local(i,energy,scale) (
   ) : n=0;
   n;
 );
-function pf_ir_load(fd) local(n,raw,dst) (
-  dst=pf_ir_pool(); raw=dst+1048576;
-  n=ir_file.pf_media_load(fd,raw,raw,pf_ir_limit(),srate,!pf_ir_mono);
-  pf_ir_truncated=ir_file.truncated;
-  n ? n=pf_ir_normalize(dst,raw,n,ir_file.channels,pf_ir_kernel(0));
-  !n ? pf_ir_truncated=0;
-  n;
-);
+// Keep unnormalized, interleaved audio across transport and rate changes.
+// Kernel 0 is scratch only while rebuilding, before pf_ir_compile writes it.
+function pf_ir_raw() (pf_ir_pool()+1048576;);
+function pf_ir_external() (ir_frames>0;);
 function pf_ir_reset() (pf_ir_reload=1; pf_ir_length=pf_ir_truncated=0;);
-// The dropped reference takes precedence until the user returns to the list.
-function pf_ir_file() (
+function pf_ir_file() local(tag,n,hz,ch,cut,cells,endtag,ok) (
   file_avail(0)<0 ? (
-    strlen(#ir_path) ? file_string(0,#ir_path);
+    ir_frames ? (
+      tag=7341021; cells=ir_frames*ir_channels;
+      file_var(0,tag); file_var(0,ir_frames); file_var(0,ir_rate);
+      file_var(0,ir_channels); file_var(0,ir_cut);
+      file_mem(0,pf_ir_raw(),cells);
+      // A footer lets the Lua action find this tail without decoding the rack.
+      file_var(0,cells); file_var(0,tag);
+    );
   ) : (
-    strcpy(#ir_path,"");
-    file_avail(0)>0 ? file_string(0,#ir_path);
-    pf_ir_reload=1;
+    ir_frames=ir_failed=ir_browse=0; strcpy(#ir_path,"");
+    tag=0; ir_failed=file_avail(0)>0; ir_failed ? file_var(0,tag);
+    tag==7341021 ? (
+      file_var(0,n); file_var(0,hz); file_var(0,ch); file_var(0,cut);
+      ok=n>0 && n<=pf_ir_limit() && floor(n)==n && (ch==1 || ch==2) && hz>=8000 && hz<=768000;
+      ok && file_mem(0,pf_ir_raw(),n*ch)==n*ch ? (
+        cells=endtag=0; file_var(0,cells); file_var(0,endtag);
+        cells==n*ch && endtag==tag ? (
+          ir_frames=n; ir_rate=hz; ir_channels=ch; ir_cut=cut;
+        );
+      );
+      ir_failed=!ir_frames;
+    );
+    pf_ir_reset();
   );
 );
+function pf_ir_read_list() (ir_failed=0; ir_browse=1; pf_ir_last=-2; pf_ir_reload=1;);
 function pf_ir_changed(index) (pf_ir_reload || pf_ir_last!=index || pf_ir_avg!=pf_ir_mono;);
-function pf_ir_select(index,fd) (
+function pf_ir_build(index) local(n,ch,src,tmp,i,p,l,r) (
   pf_ir_reload=0; pf_ir_last=index; pf_ir_avg=pf_ir_mono;
-  pf_ir_length=pf_ir_load(fd);
+  pf_ir_length=pf_ir_truncated=0;
+  ir_frames ? (
+    src=pf_ir_raw(); tmp=pf_ir_kernel(0);
+    n=max(1,floor(ir_frames*srate/ir_rate+0.5));
+    pf_ir_truncated=ir_cut || n>pf_ir_limit(); n=min(n,pf_ir_limit());
+    ch=ir_file.channels=pf_ir_mono ? 1 : ir_channels;
+    ir_rate!=srate || ch!=ir_channels ? (
+      i=0; loop(n,
+        p=i*ir_rate/srate;
+        l=pf_sample_channel(src,p,ir_frames,ir_channels,0);
+        r=ir_channels==2 ? pf_sample_channel(src+1,p,ir_frames,2,0) : l;
+        ch==2 ? (tmp[2*i]=l; tmp[2*i+1]=r;) : tmp[i]=(l+r)*0.5;
+        i+=1;
+      );
+      src=tmp;
+    );
+    pf_ir_length=pf_ir_normalize(pf_ir_pool(),src,n,ch,pf_ir_kernel(0));
+  );
   pf_ir_version+=1;
 );
-
-function pf_ir_external() (strlen(#ir_path)>0;);
-// Only the caller can supply the literal file slider for a list selection.
+function pf_ir_select(index,fd) local(tmp,n) (
+  tmp=pf_ir_kernel(0);
+  n=ir_input.pf_media_load(fd,tmp,tmp,pf_ir_limit(),srate,1);
+  ir_failed=!n || !(mem_multiply_sum(-1,tmp,n*ir_input.channels)>0.000000001);
+  !ir_failed ? (
+    ir_channels=ir_input.channels; ir_frames=n; ir_rate=ir_input.rate;
+    ir_cut=ir_input.truncated; ir_browse=0;
+    memcpy(pf_ir_raw(),tmp,n*ir_channels);
+  );
+  ir_failed && !ir_frames ? ir_browse=1;
+  pf_ir_build(index);
+  !ir_failed ? sliderchange(-1);
+);
+// A drop imports even on a bypassed rack row. A restored snapshot never opens a file.
 function pf_ir_needs_list(active,index,mono) (
   pf_ir_mono=mono;
-  active && pf_ir_changed(index) ? (
-    pf_ir_external() ? (pf_ir_select(index,file_open(#ir_path)); 0;) : 1;
+  strlen(#ir_path) ? (
+    pf_ir_select(index,file_open(#ir_path)); strcpy(#ir_path,""); 0;
+  ) : active && pf_ir_changed(index) ? (
+    (ir_frames && !(ir_browse && pf_ir_last!=index)) || (ir_failed && !ir_browse) ? (
+      pf_ir_build(index); 0;
+    ) : 1;
   ) : 0;
 );
 // Each tier has two independent channels. For each, reserve an accumulator,

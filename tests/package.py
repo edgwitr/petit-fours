@@ -30,7 +30,7 @@ for name in files:
 
 assert input_panels == {'Effects/panel.jsfx-inc'}, input_panels
 fx = root / 'Effects'
-modules = {Path(name).name for name in files if name.endswith('.jsfx')}
+modules = {Path(name).name for name in files if name.startswith('Effects/') and name.endswith('.jsfx')}
 # Check the public module table against the shipped files and stable rack IDs.
 menu = native_source.racks()
 rows = re.findall(r'^\| \[(\w+)\]\((\w+\.jsfx)\) \| [^|]+ \| ([^|]+) \|',

@@ -7,11 +7,11 @@ function ui_ir_drop(x,y,w,h) (
 );
 function ui_ir_source(x,y,w) (
   pf_ir_external() ? (
-    pf_media_basename(#ir_label,#ir_path);
+    strcpy(#ir_label,ir_failed ? "Failed / kept" : "Embedded");
     ui_dim(); gfx_setfont(1); gfx_x=x*ui_s; gfx_y=(y+5)*ui_s;
     gfx_drawstr(#ir_label,0,(x+w-60)*ui_s,(y+25)*ui_s);
-    ui_button(x+w-56,y,56,25,"List",0) ? (
-      strcpy(#ir_path,""); pf_ir_reload=1; ui_changed();
+    ui_button(x+w-56,y,56,25,"List",ir_browse) ? (
+      ir_browse=!ir_browse;
     );
-  ) : (ui_dim(); ui_text(x+w/2,y+12,"Drop IR here",1,1););
+  ) : (ui_dim(); ui_text(x+w/2,y+12,ir_failed ? "Import failed" : "Drop IR here",1,1););
 );
