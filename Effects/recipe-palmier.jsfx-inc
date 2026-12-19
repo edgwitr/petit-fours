@@ -4,7 +4,6 @@ voice_slider(1,palm_drive,"Drive (dB)","",palm_drive[2]);
 voice_slider(2,palm_round,"Round (%)","",palm_round[2]);
 voice_slider(3,palm_mix,"Mix (%)","",palm_mix[2]);
 voice_slider(4,palm_tone,"Tone (Hz)",":log",palm_tone[2]);
-theme(5);
 unit(22,"Palmier","Wavefolder",10,0,0,0);
 field(0,1,"Drive",-33,palm_drive[6]);
 field(1,2,"Round",-2,palm_round[6]);

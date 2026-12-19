@@ -157,10 +157,9 @@ ui_knob(43,760,681,"4   Motion","%.1f %%",0,100,0.1,0,0);
 
 // Embedded views can be drawn between full-editor frames. Keep pointer
 // capture and double-click state separate from ui_begin and the matrix.
-function pf_embed_macros(theme,red,green,blue,lr,lg,lb)
+function pf_embed_macros(red,green,blue,lr,lg,lb)
 local(cols,cw,ch,n,id,x0,y0,cx,cy,rad,hot,down,delta,v,angle,j,label,sz,space,tw,th) (
-  ui_light=slider(theme)>=0.5;
-  ui_light ? (ui_r=lr; ui_g=lg; ui_b=lb;) : (ui_r=red; ui_g=green; ui_b=blue;);
+  ui_palette(red,green,blue,lr,lg,lb);
   ui_pair(1,0.97255,0.92157,0.108,0.083,0.094);
   gfx_rect(0,0,gfx_w,gfx_h);
   cols=gfx_w>=gfx_h*2 ? 4 : gfx_h>=gfx_w*2 ? 1 : 2;

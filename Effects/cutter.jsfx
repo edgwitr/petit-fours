@@ -1,4 +1,5 @@
 desc:Petit Fours - Cutter
+options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
 <?
@@ -6,7 +7,6 @@ control(1,"Signal (%)",0,0,100,0.1,"");
 control(2,"Ref (%)",50,0,100,0.1,"");
 control(3,"Threshold (%)",0,-100,100,1,"");
 control(4,"Mode",0,0,1,1,"{Above,Below}");
-theme(5);
 control(6,"Out (%)",0,0,100,1,"");
 ?>
 import trigger.jsfx-inc
@@ -26,7 +26,7 @@ sliderchange(32);
 spl0=spl0; spl1=spl1;
 
 @gfx 520 332
-ui_begin(520,332,"CUTTER","COMPARATOR",0.96,0.70,0.53,0.56,0.23,0.09,5);
+ui_begin(520,332,"CUTTER","COMPARATOR",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_bank();
 <? initial(4); ?>
 ui_entry("High Shelf"); ui_param(0); ui_param(75); ui_param(0); ui_param(0); ui_end_entry();

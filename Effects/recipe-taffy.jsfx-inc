@@ -1,7 +1,6 @@
 <?
 control(1,"Left (ms)",0,0,20,0.01,"");
 control(2,"Right (ms)",7,0,20,0.01,"");
-theme(3);
 unit(32,"Taffy","Stereo delay",16,0,0,0);
 field(0,1,"Left",-52,0);
 field(1,2,"Right",-52,0);

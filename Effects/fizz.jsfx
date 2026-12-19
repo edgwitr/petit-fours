@@ -1,4 +1,5 @@
 desc:Petit Fours - Fizz
+options:gmem=PetitFoursTheme
 tags: stereo freq shift
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-fizz.jsfx-inc"); ?>
@@ -25,7 +26,7 @@ fx.pf_frequency_shift(0,spl0,spl1,v1,v2);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
-ui_begin(604,304,"FIZZ","FREQ SHIFT",0.88,0.68,1,0.48,0.20,0.57,3);
+ui_begin(604,304,"FIZZ","FREQ SHIFT",0.88,0.68,1,0.48,0.20,0.57);
 ui_bank();
 <? initial(2); ?>
 ui_entry("Slow Spin"); ui_param(0.7); ui_param(50); ui_end_entry();

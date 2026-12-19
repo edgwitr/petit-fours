@@ -1,9 +1,9 @@
 desc:Petit Fours - Fold
+options:gmem=PetitFoursTheme
 tags: routing
 <? include("recipe.jsfx-inc"); ?>
 <?
 control(1,"Blend",0,0,100,0.1,"");
-theme(2);
 ?>
 import math.jsfx-inc
 import preset.jsfx-inc
@@ -25,7 +25,7 @@ spl0=pf_fade(spl0,spl2,x); spl1=pf_fade(spl1,spl3,x);
 spl2=spl3=0;
 
 @gfx 520 210
-ui_begin(520,210,"FOLD","CROSSFADE",0.96,0.70,0.53,0.56,0.23,0.09,2);
+ui_begin(520,210,"FOLD","CROSSFADE",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_bank();
 <? initial(1); ?>
 ui_entry("Center"); ui_param(50); ui_end_entry();

@@ -3,7 +3,6 @@ control(1,"Rate (Hz)",0.23,0.02,4,0.01,"");
 control(2,"Center (Hz)",850,100,4000,1,":log");
 control(3,"Sweep (oct)",2.7,0,4,0.1,"");
 control(4,"Mix (%)",50,0,100,1,"");
-theme(5);
 unit(11,"Twist","Phaser",0,0,0,0);
 field(0,1,"Rate",-23,1);
 field(1,2,"Center",-24,1);

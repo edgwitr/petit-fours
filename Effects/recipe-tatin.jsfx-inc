@@ -2,7 +2,6 @@
 control(1,"Slice (ms)",240,20,750,1,":log");
 control(2,"Feedback (%)",24,0,92,1,"");
 control(3,"Mix (%)",44,0,100,1,"");
-theme(4);
 unit(35,"Tatin","Reverse",64,0,0,0);
 field(0,1,"Slice",54,1);
 field(1,2,"Feedback",52,0);

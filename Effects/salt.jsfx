@@ -1,4 +1,5 @@
 desc:Petit Fours - Salt
+options:gmem=PetitFoursTheme
 tags: routing
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-salt.jsfx-inc"); ?>
@@ -17,7 +18,7 @@ x+=k*(slider1*0.01-x);
 spl0=pf_vca(spl0,x); spl1=pf_vca(spl1,x);
 
 @gfx 520 210
-ui_begin(520,210,"SALT","VCA",0.96,0.70,0.53,0.56,0.23,0.09,2);
+ui_begin(520,210,"SALT","VCA",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_bank();
 <? initial(1); ?>
 ui_entry("Silence"); ui_param(0); ui_end_entry();

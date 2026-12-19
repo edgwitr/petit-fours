@@ -3,7 +3,6 @@ control(1,"Drive (dB)",6,0,36,0.1,"");
 control(2,"Emphasis (%)",35,0,100,1,"");
 control(3,"Mix (%)",80,0,100,1,"");
 control(4,"Tone (Hz)",11000,600,16000,1,":log");
-theme(5);
 unit(24,"Toffee","Tape",10,0,0,0);
 field(0,1,"Drive",-33,0);
 field(1,2,"Emphasis",-2,0);

@@ -48,6 +48,8 @@ assert {name for name in modules if 'import impulse.jsfx-inc' in (fx/name).read_
     'ganache.jsfx', 'charlotte.jsfx', 'assort.jsfx'}
 for name in modules:
     source = native_source.source(fx / name)
+    assert re.search(r'^options:.*gmem=PetitFoursTheme$',source,re.M), name
+    assert '>-Theme' not in source and 'ui_local_theme' not in source, name
     label = Path(name).stem.capitalize()
     if label in {"Patisserie", "Charlotte", "Assort", "Biscuit", "Mint", "Bloom", "Icing", "Wafer"}:
         gfx = source.split("@gfx")[-1]
@@ -78,6 +80,8 @@ for name in modules:
     check_functions(source, name)
 readme = (root/'README.md').read_text()
 demos = sorted(path for path in files if path.endswith('.RPP'))
+catalog = (root/'Examples/README.md').read_text()
+assert sorted(re.findall(r'\]\((\w+\.RPP)\)',catalog)) == [Path(p).name for p in demos]
 for path in demos:
     assert path.startswith('Examples/') and f'({path})' in readme, path
     project = (root/path).read_text()
@@ -216,7 +220,11 @@ for name in ('bloom','icing','wafer'):
     assert not shared,(name,shared)
 for name in ('sugar','yeast','syrup','peel','slice','granita','bloom','icing','wafer','pearl','whisk','cutter','sprinkle','ratio','salt','flake','batter','biscuit','fold','press','shell','crown','shard','flan','jelly','honeycomb','palmier','cassata','toffee','strudel','nougat','quince','sherbet','brittle','domino','fondant','taffy',*(n.lower() for n in menu[32:])):
     source=native_source.source(fx/(name+'.jsfx'))
-    defaults=re.findall(r'^slider\d+:([^<]+)<',source.split('>-Theme')[0],re.M)[:-1]
+    defaults=[]
+    for i,value in re.findall(r'^slider(\d+):([^<]+)<',source,re.M):
+        if int(i) != len(defaults)+1:
+            break
+        defaults.append(value)
     for preset,body in re.findall(r'ui_entry\("([^"]+)"\);(.*?)ui_end_entry',source,re.S):
         params=re.findall(r'ui_param\(([^)]+)\)',body)
         assert len(params)==len(defaults),(name,preset)

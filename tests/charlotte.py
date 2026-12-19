@@ -15,8 +15,8 @@ bank = (fx / 'charlotte-bank.jsfx-inc').read_text()
 for name in re.findall(r'^import (.+)',s,re.M):
     assert (fx/name).exists()
 params = re.findall(r'^slider(\d+):([^<\n]+)<([^,]+),([^,]+),([\d.]+)',s,re.M)
-assert [int(r[0]) for r in params] == list(range(1,21))+list(range(27,50))+[51]
-assert "slider40:0<0,1,1{Chocolat,Whipped Cream}>-Theme" in s
+assert [int(r[0]) for r in params] == list(range(1,21))+list(range(27,40))+list(range(41,50))+[51]
+assert "slider40:" not in s
 for i in range(1,9):
     assert f"slider{40+i}:0<0,100,0.1>-Macro {i}" in s
 midi = (fx/'midi.jsfx-inc').read_text()

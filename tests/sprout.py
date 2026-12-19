@@ -6,12 +6,11 @@ import re
 root = Path(__file__).resolve().parents[1]
 source = native_source.source(root / 'Effects/sprout.jsfx')
 sliders = re.findall(r'^slider(\d+):([^<]+)<([^,]+),([^,]+),([\d.]+)', source, re.M)
-assert [int(row[0]) for row in sliders] == list(range(1, 16))
+assert [int(row[0]) for row in sliders] == list(range(1, 15))
 presets = {}
 for name, body in re.findall(r'ui_entry\("([^"]+)"\);(.*?)ui_end_entry', source, re.S):
     values = re.findall(r'ui_param\((.*?)\)', body)
     assert len(values) == 14
-    values.append('0')  # the theme is outside the sound preset
     assert len(values) == len(sliders)
     for value, (index, _, lo, hi, tick) in zip(values, sliders):
         assert float(lo) <= float(value) <= float(hi), (name, index)
@@ -31,7 +30,8 @@ for demo in (root / 'Examples').glob('*.RPP'):
         if demo.stem in ('SugarRush','CafeCreme','AfterDinner','CharlottePrism'):
             # Custom voices, independent of the factory preset bank.
             values = match[1].split()
-            assert len(values) == len(sliders)
+            # Older scores include the retired display slot.
+            assert len(values) in (len(sliders), len(sliders)+1)
             for value, (_, _, lo, hi, tick) in zip(values, sliders):
                 assert float(lo) <= float(value) <= float(hi)
                 steps = (float(value) - float(lo)) / float(tick)

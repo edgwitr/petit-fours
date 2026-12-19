@@ -1,4 +1,5 @@
 desc:Petit Fours - Crown
+options:gmem=PetitFoursTheme
 tags: dynamics stereo peak limiter
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-crown.jsfx-inc"); ?>
@@ -26,7 +27,7 @@ gr=-pf_db(gain);
 spl0*=gain; spl1*=gain;
 
 @gfx 480 264
-ui_begin(480,264,"CROWN","PEAK LIMITER",1,0.8,0.45,0.52,0.31,0.09,4);
+ui_begin(480,264,"CROWN","PEAK LIMITER",1,0.8,0.45,0.52,0.31,0.09);
 ui_bank();
 <? initial(3); ?>
 ui_entry("Catch"); ui_param(3); ui_param(-1); ui_param(60); ui_end_entry();

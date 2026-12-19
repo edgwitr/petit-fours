@@ -1,4 +1,5 @@
 desc:Petit Fours - Sherbet
+options:gmem=PetitFoursTheme
 tags: stereo de-esser
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-sherbet.jsfx-inc"); ?>
@@ -32,7 +33,7 @@ spl0=fx.left; spl1=fx.right;
 peak_l=pf_peak_hold(peak_l,spl0,decay); peak_r=pf_peak_hold(peak_r,spl1,decay);
 
 @gfx 530 280
-ui_begin(530,280,"SHERBET","DE-ESSER",0.62,0.85,1,0.12,0.35,0.55,4);
+ui_begin(530,280,"SHERBET","DE-ESSER",0.62,0.85,1,0.12,0.35,0.55);
 ui_bank();
 <? initial(3); ?>
 ui_entry("Soft S"); ui_param(7500); ui_param(-32); ui_param(5); ui_end_entry();

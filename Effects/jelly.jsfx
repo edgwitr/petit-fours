@@ -1,4 +1,5 @@
 desc:Petit Fours - Jelly
+options:gmem=PetitFoursTheme
 tags: stereo vibrato
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-jelly.jsfx-inc"); ?>
@@ -33,7 +34,7 @@ spl0=pf_fade(spl0,fx.left,v3);
 spl1=pf_fade(spl1,fx.right,v3);
 
 @gfx 530 310
-ui_begin(530,310,"JELLY","VIBRATO",1,0.58,0.78,0.66,0.13,0.37,4);
+ui_begin(530,310,"JELLY","VIBRATO",1,0.58,0.78,0.66,0.13,0.37);
 ui_bank();
 <? initial(3); ?>
 ui_entry("Silk Bow"); ui_param(4.5); ui_param(9); ui_param(100); ui_end_entry();

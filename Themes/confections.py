@@ -85,6 +85,45 @@ def tile(c, key, p, face):
         c.line(-6,5,6,-5,1.5,ink)
 
 
+def bonbon(c, key, p, face):
+    # Compact chocolate drops for the 14–20 pixel secondary buttons.
+    monitor = '_monitor_' in key
+    if 'fxon' in key or key.endswith(('bypass_off','monitor_on')):
+        accent = 'mint'
+    elif 'fxoff' in key or key.endswith(('bypass_on','_inv')):
+        accent = 'berry'
+    elif key.endswith('_auto'):
+        accent = 'apricot'
+    else:
+        accent = None
+    ink = p['base'] if accent else p['ink']
+    fill = mix(p[accent],face,.12) if accent else face
+    r = 6.8 if key.startswith(('track_monitor','envcp')) else 7.4
+    c.dot(0,0,r,COCOA)
+    c.dot(0,-.4,r-.8,mix(fill,BISCUIT,.65))
+    c.dot(0,.2,r-1.4,fill)
+    if monitor:
+        c.box(-2,0,3,4,.5,ink)
+        for i in range(7):
+            c.box(-2+i*.4,0,.6,4+i*.55,0,ink)
+        if key.endswith('_on'):
+            for i in range(-6,7):
+                c.dot(3.7*cos(i/7),3.7*sin(i/7),.7,ink)
+        elif key.endswith('_auto'):
+            c.line(2,2,3,-2,1,ink)
+            c.line(3,-2,4,2,1,ink)
+            c.line(2.5,1,3.5,1,1,ink)
+    elif '_phase_' in key:
+        c.dot(0,0,4.3,ink)
+        c.dot(0,0,2.9,fill)
+        c.line(-3.6,3.6,3.6,-3.6,1.5,ink)
+    else:
+        for i in range(31):
+            angle = (i-15)*pi/20
+            c.dot(3.7*sin(angle),3.7*cos(angle),.85,ink)
+        c.line(0,-4.5,0,-.3,1.8,ink)
+
+
 def cherry(c, key, p, face):
     active = key.endswith('_on')
     c.line(-1,-3,2,-8,2,COCOA)
@@ -198,6 +237,10 @@ def render(path, data, roles):
         return c.png()
     if re.fullmatch(r'track_(mute|solo)_(on|off)|(?:track|mcp)_fx_(norm|empty|dis)',key):
         draw = tile
+    elif re.fullmatch(r'track_fx(on|off|empty)_(h_ol|v_ol)|envcp_bypass_(on|off)|'
+                      r'(track|mcp)_monitor_(on|off|auto)|track_phase_(inv|norm)|'
+                      r'mcp_phase_(norm_ol|inv)|gen_phase_(norm|inv)',key):
+        draw = bonbon
     elif re.fullmatch('track_recarm_(auto_|)(on|off|auto|norec)_ol',key):
         draw = cherry
     elif re.fullmatch('transport_((play|record)_(ol|on)|pause(_on)?|repeat_(on|off)|stop|home|end|next|previous)',key):
@@ -208,7 +251,16 @@ def render(path, data, roles):
         return data
     c = Sprite(w,h,scale)
     border = int(key.endswith('_ol'))
-    if draw == cookie:
+    if draw == bonbon:
+        if key.startswith(('envcp','track_monitor')):
+            width, height = 14, 20
+        elif key.startswith('mcp_phase') or key.endswith('_v_ol'):
+            width, height = 20, 16
+        elif key.startswith(('track_fx','track_phase')):
+            width, height = 16, 20
+        else:
+            width, height = 20, 20
+    elif draw == cookie:
         width = {'play':32, 'record':30}.get(key.split('_')[1],28)
         height = 30
     else:

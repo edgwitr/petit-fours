@@ -27,7 +27,7 @@ function qa_noise(id) local(t,i) (
   t=tir_tape(id); t[0]=tir_limit(); t[1]=48000; tir_channels(id)[0]=2;
   i=2; loop(2*tir_limit(), t[i]=floor(rand(65536))/32768-1; i+=1;);
 );
-ui_begin(680,180,"UNDO QA","TIRAMISU",1,0.75,0.55,0.6,0.2,0.1,4);
+ui_begin(680,180,"UNDO QA","TIRAMISU",1,0.75,0.55,0.6,0.2,0.1);
 qa_frame+=1;
 qa_frame==8 && model[1]!=7 ? (
   tir_factory(model,1); model[1]=7; qa_i=1;

@@ -2,7 +2,6 @@
 control(1,"Root (Hz)",220,55,1760,0.1,":log");
 control(2,"Focus (Q)",28,2,80,0.1,":log");
 control(3,"Mix (%)",42,0,100,1,"");
-theme(4);
 unit(42,"Chime","Resonator",512,0,0,0);
 field(0,1,"Root",61,1);
 field(1,2,"Focus",62,1);

@@ -1,4 +1,5 @@
 desc:Petit Fours - Crumb
+options:gmem=PetitFoursTheme
 tags: bitcrusher stereo
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-crumb.jsfx-inc"); ?>
@@ -37,7 +38,7 @@ spl0=pf_fade(spl0,crusher.left,wet);
 spl1=pf_fade(spl1,crusher.right,wet);
 
 @gfx 480 310
-ui_begin(480,310,"CRUMB","BIT CRUSHER",1,0.78,0.51,0.52157,0.27843,0.07451,4);
+ui_begin(480,310,"CRUMB","BIT CRUSHER",1,0.78,0.51,0.52157,0.27843,0.07451);
 ui_bank();
 <? initial(3); ?>
 ui_entry("Dust");

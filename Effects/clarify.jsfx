@@ -1,4 +1,5 @@
 desc:Petit Fours - Clarify
+options:gmem=PetitFoursTheme
 tags: stereo noise reduction
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-clarify.jsfx-inc"); ?>
@@ -27,7 +28,7 @@ fx.pf_multiband_expander(0,spl0,spl1,v1,v2,v3,v4);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
-ui_begin(604,304,"CLARIFY","NOISE REDUCTION",0.88,0.68,1,0.48,0.20,0.57,5);
+ui_begin(604,304,"CLARIFY","NOISE REDUCTION",0.88,0.68,1,0.48,0.20,0.57);
 ui_bank();
 <? initial(4); ?>
 ui_entry("Room Tone"); ui_param(-60); ui_param(8); ui_param(100); ui_param(180); ui_end_entry();

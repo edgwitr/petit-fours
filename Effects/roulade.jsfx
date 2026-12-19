@@ -1,4 +1,5 @@
 desc:Petit Fours - Roulade
+options:gmem=PetitFoursTheme
 tags: stereo rotary
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-roulade.jsfx-inc"); ?>
@@ -30,7 +31,7 @@ fx.pf_rotary(0,spl0,spl1,v1,v2,v3,v4);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
-ui_begin(604,304,"ROULADE","ROTARY",0.88,0.68,1,0.48,0.20,0.57,5);
+ui_begin(604,304,"ROULADE","ROTARY",0.88,0.68,1,0.48,0.20,0.57);
 ui_bank();
 <? initial(4); ?>
 ui_entry("Chorale"); ui_param(0.7); ui_param(52); ui_param(100); ui_param(720); ui_end_entry();

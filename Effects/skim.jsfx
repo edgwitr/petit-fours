@@ -1,4 +1,5 @@
 desc:Petit Fours - Skim
+options:gmem=PetitFoursTheme
 tags: stereo dc cut
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-skim.jsfx-inc"); ?>
@@ -27,7 +28,7 @@ fx.pf_dc_cut(0,spl0,spl1,v1,v2);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
-ui_begin(604,304,"SKIM","DC CUT",0.88,0.68,1,0.48,0.20,0.57,3);
+ui_begin(604,304,"SKIM","DC CUT",0.88,0.68,1,0.48,0.20,0.57);
 ui_bank();
 <? initial(2); ?>
 ui_entry("Offset"); ui_param(3); ui_param(100); ui_end_entry();

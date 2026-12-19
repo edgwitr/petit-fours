@@ -14,7 +14,7 @@ bank = (fx / 'mint-bank.jsfx-inc').read_text()
 for name in re.findall(r'^import (.+)',s,re.M):
     assert (fx/name).exists()
 params = re.findall(r'^slider(\d+):([^<]+)<([^,]+),([^,]+),([\d.]+)',s,re.M)
-assert [int(r[0]) for r in params]==list(range(1,45))
+assert [int(r[0]) for r in params]==list(range(1,44))
 patches={}
 for name,body in re.findall(r'ui_entry\("([^"]+)"\);(.*?)mint_finish\(\);',bank,re.S):
     values=re.findall(r'ui_param\(([^)]+)\)',body)

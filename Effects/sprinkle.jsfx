@@ -1,11 +1,11 @@
 desc:Petit Fours - Sprinkle
+options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
 <?
 control(1,"Rate",2,0.05,16,0.05,"");
 control(2,"Input",50,0,100,0.1,"");
 control(3,"Mode",0,0,1,1,"{Random,Hold}");
-theme(4);
 control(5,"Out (%)",0,0,100,0.01,"");
 ?>
 import trigger.jsfx-inc
@@ -27,7 +27,7 @@ phase+=samplesblock*slider1/srate;
 spl0=spl0;
 
 @gfx 520 268
-ui_begin(520,268,"SPRINKLE","RANDOM / HOLD",0.96,0.70,0.53,0.56,0.23,0.09,4);
+ui_begin(520,268,"SPRINKLE","RANDOM / HOLD",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_bank();
 <? initial(3); ?>
 ui_entry("Scatter"); ui_param(6); ui_param(50); ui_param(0); ui_end_entry();

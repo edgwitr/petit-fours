@@ -1,4 +1,5 @@
 desc:Petit Fours - Pearl
+options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
 <?
@@ -7,7 +8,6 @@ control(2,"Center",60,0,127,1,"");
 control(3,"Span (st)",12,1,48,1,"");
 control(4,"Scale",0,0,3,1,"{Chromatic,Major,Minor,Min pent}");
 control(5,"Root",0,0,11,1,"{C,C#,D,D#,E,F,F#,G,G#,A,A#,B}");
-theme(6);
 control(7,"Out (%)",0,0,100,0.0001,"");
 control(8,"Tune (st)",0,-24,24,1,"");
 ?>
@@ -35,7 +35,7 @@ function key_label(n) (
   n==4 ? "E" : n==5 ? "F" : n==6 ? "F#" : n==7 ? "G" :
   n==8 ? "G#" : n==9 ? "A" : n==10 ? "A#" : "B";
 );
-ui_begin(520,344,"PEARL","QUANTIZER",0.96,0.70,0.53,0.56,0.23,0.09,6);
+ui_begin(520,344,"PEARL","QUANTIZER",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_bank();
 <? initial(5); ?>
 ui_entry("Rose Major"); ui_param(50); ui_param(60); ui_param(7); ui_param(1); ui_param(0); ui_end_entry();

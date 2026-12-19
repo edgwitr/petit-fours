@@ -141,7 +141,7 @@ Recipe の smooth_sliders(n) は slider1〜n、smooth_targets(n) は @block で�
 
 ## Mint の変調と保存形式
 
-mint-bank は preset の後に読み込む。スライダー 1〜39 は音色、40〜43 は演奏用マクロ、44 はテーマ。
+mint-bank は preset の後に読み込む。スライダー 1〜39 は音色、40〜43 は演奏用マクロ。旧 44 は欠番。
 保存形式はバージョン 6 と pf_midi_end() から始まる 12 行 × 16 列の符号付き深さ。
 先頭 8 行は変調元、次の 3 行はマクロの加算分、最後は LFO B と Motion の積。
 pf_matrix_compile でブロックごとに加算分と有効な経路を分ける。
@@ -229,7 +229,7 @@ OS のポインター座標や実際のポップアップは別途、通常版�
 全 80 製品のソースはこのディレクトリにある。REAPER が読み込み時に EEL2 の `<? ... ?>` を展開する。編集後は FX を再読み込みする。外部のビルド手順はない。
 
 1. [Sift](sift.jsfx) のように desc、ピン、import、各処理セクションを JSFX に書く。[共通関数](recipe.jsfx-inc) の include は独立したブロックに置き、次のブロックから関数を使う。
-2. `control(番号,名前,初期値,下限,上限,刻み,選択肢)` と `theme(番号)` がスライダーを出力する。単体専用なら JSFX に直接書ける。共通ラックで使う場合は [recipe-sift.jsfx-inc](recipe-sift.jsfx-inc) のように切り出す。
+2. `control(番号,名前,初期値,下限,上限,刻み,選択肢)` がスライダーを出力する。表示連動にはヘッダーで `options:gmem=PetitFoursTheme` を指定する。単体専用なら JSFX に直接書ける。共通ラックで使う場合は [recipe-sift.jsfx-inc](recipe-sift.jsfx-inc) のように切り出す。
 3. `initial(項目数)` は先頭から指定数の初期値で Init を作る。`knob(番号,x,y,表示名,書式,カーブ)` は同じ値域とリセット値を使う。特殊な操作やプリセットは各製品の EEL2 で記述する。
 
 ## Recipe への登録

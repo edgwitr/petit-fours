@@ -1,4 +1,5 @@
 desc:Petit Fours - Palmier
+options:gmem=PetitFoursTheme
 tags: stereo wavefolder
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-palmier.jsfx-inc"); ?>
@@ -34,7 +35,7 @@ spl0=pf_fade(spl0,fx.left,v3);
 spl1=pf_fade(spl1,fx.right,v3);
 
 @gfx 530 310
-ui_begin(530,310,"PALMIER","WAVEFOLDER",0.84,0.67,1,0.45,0.24,0.62,5);
+ui_begin(530,310,"PALMIER","WAVEFOLDER",0.84,0.67,1,0.45,0.24,0.62);
 ui_bank();
 <? initial(4); ?>
 ui_entry("Butter Fold"); ui_param(9); ui_param(75); ui_param(38); ui_param(6800); ui_end_entry();

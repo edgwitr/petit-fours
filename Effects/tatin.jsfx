@@ -1,4 +1,5 @@
 desc:Petit Fours - Tatin
+options:gmem=PetitFoursTheme
 tags: stereo reverse
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-tatin.jsfx-inc"); ?>
@@ -25,7 +26,7 @@ fx.pf_reverse(0,spl0,spl1,v1,v2,v3);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
-ui_begin(604,304,"TATIN","REVERSE",0.88,0.68,1,0.48,0.20,0.57,4);
+ui_begin(604,304,"TATIN","REVERSE",0.88,0.68,1,0.48,0.20,0.57);
 ui_bank();
 <? initial(3); ?>
 ui_entry("Turn Back"); ui_param(480); ui_param(18); ui_param(60); ui_end_entry();

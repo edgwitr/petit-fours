@@ -1,9 +1,9 @@
 desc:Petit Fours - Icing
+options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
 <?
 control(1,"Cycle",2,0.25,16,0.25,"");
-theme(2);
 control(3,"Out (%)",0,0,100,0.01,"");
 control(4,"Clock",0,0,2,1,"{Song,Free,Note}");
 control(5,"Phase",0,0,359,1,"");
@@ -51,7 +51,7 @@ spl0=spl0;
 @gfx 520 334
 strcpy(#ui_hint,"Out 0-100%    /    Note resets on last key");
 ui_edit_begin();
-ui_begin(520,334,"ICING","DRAW LFO",0.96,0.70,0.53,0.56,0.23,0.09,2);
+ui_begin(520,334,"ICING","DRAW LFO",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_pick ? (
   ui_patch_value(4,0); ui_patch_value(5,0); ui_patch_value(6,5);
   ui_patch_value(7,1); ui_patch_value(8,0);

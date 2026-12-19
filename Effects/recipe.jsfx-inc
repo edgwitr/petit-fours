@@ -6,7 +6,6 @@ function control(n,label,def,lo,hi,step,options) local(row) (
   row[0]=label; row[1]=def; row[2]=lo; row[3]=hi; row[4]=step;
   !rack_pass ? printf("slider%d:%g<%g,%g,%g%s>-%s\n",n,def,lo,hi,step,options,label);
 );
-function theme(n) (control(n,"Theme",0,0,1,1,"{Chocolat,Whipped Cream}"););
 function sized_knob(n,x,y,label,fmt,curve,size) local(row) (
   row=n*8;
   printf("ui_knob%s(%d,%g,%g,\"%s\",\"%s\",%g,%g,%g,%g,%d%s)",size?"_sized":"",n,x,y,label,fmt,row[2],row[3],row[4],row[1],curve,size?",1":"");

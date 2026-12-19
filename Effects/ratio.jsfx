@@ -1,11 +1,11 @@
 desc:Petit Fours - Ratio
+options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
 <?
 control(1,"A",50,0,100,0.1,"");
 control(2,"B",50,0,100,0.1,"");
 control(3,"Operation",0,0,5,1,"{Multiply,Add,Subtract,Min,Max,Average}");
-theme(4);
 control(5,"Out (%)",0,0,100,0.01,"");
 ?>
 import pattern.jsfx-inc
@@ -23,7 +23,7 @@ slider5=100*value; sliderchange(16);
 spl0=spl0;
 
 @gfx 520 268
-ui_begin(520,268,"RATIO","MATH",0.96,0.70,0.53,0.56,0.23,0.09,4);
+ui_begin(520,268,"RATIO","MATH",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_bank();
 <? initial(3); ?>
 ui_entry("Sum"); ui_param(20); ui_param(30); ui_param(1); ui_end_entry();

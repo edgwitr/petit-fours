@@ -2,7 +2,6 @@
 control(1,"Bits",7,3,16,1,"");
 control(2,"Sample rate (Hz)",6400,500,48000,1,":log");
 control(3,"Mix (%)",65,0,100,1,"");
-theme(4);
 unit(9,"Crumb","Crusher",0,0,0,0);
 field(0,1,"Bits",-16,0);
 field(1,2,"Sample rate",-17,1);

@@ -1,4 +1,5 @@
 desc:Petit Fours - Madeleine
+options:gmem=PetitFoursTheme
 tags: stereo ms delay
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-madeleine.jsfx-inc"); ?>
@@ -25,7 +26,7 @@ fx.pf_delay(0,spl0,spl1,v1,v2,v3);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
-ui_begin(604,304,"MADELEINE","MS DELAY",0.88,0.68,1,0.48,0.20,0.57,4);
+ui_begin(604,304,"MADELEINE","MS DELAY",0.88,0.68,1,0.48,0.20,0.57);
 ui_bank();
 <? initial(3); ?>
 ui_entry("Slap"); ui_param(92); ui_param(12); ui_param(24); ui_end_entry();

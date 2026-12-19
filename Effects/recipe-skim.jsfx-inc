@@ -1,7 +1,6 @@
 <?
 control(1,"Cutoff (Hz)",8,2,40,0.1,":log");
 control(2,"Mix (%)",100,0,100,1,"");
-theme(3);
 unit(48,"Skim","DC cut",512,0,0,0);
 field(0,1,"Cutoff",71,1);
 field(1,2,"Mix",53,0);

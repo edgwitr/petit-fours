@@ -2,7 +2,6 @@
 control(1,"Model",0,0,1,1,"{Cab,File}");
 control(2,"Trim (dB)",-6,-24,12,0.1,"");
 control(3,"Mix (%)",30,0,100,1,"");
-theme(4);
 unit(47,"Ganache","Convolution",512,0,0,1);
 field(0,1,"Model",70,0);
 field(1,2,"Trim",67,0);

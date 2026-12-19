@@ -1,4 +1,5 @@
 desc:Petit Fours - Sugar
+options:gmem=PetitFoursTheme
 tags: modulation oscillator
 <? include("recipe.jsfx-inc"); ?>
 <?
@@ -7,7 +8,6 @@ control(1,"Shape",0,0,3,1,"{Sine,Triangle,Saw,Pulse}");
 voice_slider(2,osc_rate,"Rate (Hz)",":log",1);
 control(3,"Level (dB)",-30,-60,-12,0.1,"");
 control(4,"Audio",0,0,1,1,"{Control only,Add audio}");
-theme(5);
 control(6,"Out (%)",50,0,100,0.01,"");
 ?>
 import math.jsfx-inc
@@ -45,7 +45,7 @@ remaining==0 ? (
 strcpy(#ui_hint,slider2<20 ? "Below 20 Hz: Out only. Use low rates for parameter links." :
   slider4 ? "Continuous tone on L + R. Level affects audio only." :
   "Out updates once per block. Use low rates for modulation.");
-ui_begin(600,294,"SUGAR","OSCILLATOR",0.53,0.89,0.77,0.05,0.40,0.33,5);
+ui_begin(600,294,"SUGAR","OSCILLATOR",0.53,0.89,0.77,0.05,0.40,0.33);
 ui_bank();
 <? initial(4); ?>
 ui_entry("Ramp"); ui_param(2); ui_param(0.5); ui_param(-30); ui_param(0); ui_end_entry();

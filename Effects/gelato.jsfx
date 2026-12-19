@@ -1,4 +1,5 @@
 desc:Petit Fours - Gelato
+options:gmem=PetitFoursTheme
 tags: stereo freeze
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-gelato.jsfx-inc"); ?>
@@ -25,7 +26,7 @@ fx.pf_freeze(0,spl0,spl1,v1,slider2,v3,v4);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
-ui_begin(604,304,"GELATO","FREEZE",0.88,0.68,1,0.48,0.20,0.57,5);
+ui_begin(604,304,"GELATO","FREEZE",0.88,0.68,1,0.48,0.20,0.57);
 ui_bank();
 <? initial(4); ?>
 ui_entry("Ice Bell"); ui_param(260); ui_param(100); ui_param(90); ui_param(12); ui_end_entry();

@@ -4,7 +4,6 @@ control(2,"VoiceB (st)",7,-12,12,0.1,"");
 control(3,"Mix (%)",45,0,100,1,"");
 control(4,"Window (ms)",70,15,150,1,":log");
 control(5,"Balance (%)",50,0,100,1,"");
-theme(6);
 unit(38,"Opera","Harmony",64,0,0,0);
 field(0,1,"VoiceA",55,0);
 field(1,2,"VoiceB",55,0);

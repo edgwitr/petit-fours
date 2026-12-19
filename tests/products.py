@@ -1,5 +1,5 @@
 """Validate shipped EEL definitions without a compiler or build directory."""
-from native_source import fx, source
+from native_source import fx, source, HOLES
 import re
 
 paths = sorted(p for p in fx.glob('*.jsfx') if not p.name.endswith('-check.jsfx'))
@@ -9,7 +9,7 @@ for path in paths:
     for lib in re.findall(r'include\("([^"]+)"\)',text):
         assert (fx/lib).is_file(),lib
     slots={int(n) for n in re.findall(r'^slider(\d+):',text,re.M)}
-    skipped={21,22,23,24,25,26} if path.stem=="charlotte" else set()
+    skipped=set(HOLES.get(path.stem, []))
     assert slots==set(range(1,max(slots)+1))-skipped and max(slots)<=64,path
     for n in re.findall(r'<\? (?:voice_)?knob\((\d+),',text):
         assert int(n) in slots,path

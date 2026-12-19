@@ -1,4 +1,5 @@
 desc:Petit Fours - Coulis
+options:gmem=PetitFoursTheme
 tags: filter eq stereo
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-coulis.jsfx-inc"); ?>
@@ -23,7 +24,7 @@ spl0=pf_eq_tick(0,5,spl0);
 spl1=pf_eq_tick(0,7,spl1);
 
 @gfx 500 328
-ui_begin(500,328,"COULIS","EQUALIZER",1,0.51,0.63,0.65,0.12,0.29,5);
+ui_begin(500,328,"COULIS","EQUALIZER",1,0.51,0.63,0.65,0.12,0.29);
 ui_bank();
 <? initial(4); ?>
 ui_entry("Body"); ui_param(110); ui_param(3); ui_param(0.71); ui_param(1); ui_end_entry();

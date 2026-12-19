@@ -1,4 +1,5 @@
 desc:Petit Fours - Bloom
+options:gmem=PetitFoursTheme
 tags: instrument synth polyphonic stereo
 <? include("recipe.jsfx-inc"); ?>
 <?
@@ -62,7 +63,6 @@ control(57,"C Mode",1,1,5,1,"");
 control(58,"A to B",30,0,100,1,"");
 control(59,"A to C",30,0,100,1,"");
 control(60,"B to C",30,0,100,1,"");
-theme(61);
 ?>
 import math.jsfx-inc
 import osc.jsfx-inc
@@ -246,9 +246,9 @@ function bl_matrix(extra) local(rr,cc,xx,yy,cols) (
     ui_text(694,486,"Enable the path in Routing.",1,0);
   );
 );
-gfx_ext_flags&1 ? pf_embed_macros(61,1,0.66,0.73,0.61,0.16,0.32) : (
+gfx_ext_flags&1 ? pf_embed_macros(1,0.66,0.73,0.61,0.16,0.32) : (
 ui_edit_begin();
-ui_begin(940,780,"BLOOM","STEREO SYNTH",1,0.66,0.73,0.61,0.16,0.32,61);
+ui_begin(940,780,"BLOOM","STEREO SYNTH",1,0.66,0.73,0.61,0.16,0.32);
 bl_button(119,11,84,"MAIN",page==0) ? page=0;
 bl_button(204,11,87,"ROUTING",page==1) ? page=1;
 bl_button(292,11,99,"MODULATION",page==2) ? page=2;

@@ -1,4 +1,5 @@
 desc:Petit Fours - Popcorn
+options:gmem=PetitFoursTheme
 tags: delay stereo ping-pong
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-popcorn.jsfx-inc"); ?>
@@ -42,7 +43,7 @@ echo.pf_echo(0,size,step,fb,tone,ping,wet,spl0,spl1);
 spl0=echo.left; spl1=echo.right;
 
 @gfx 540 338
-ui_begin(540,338,"POPCORN","PING-PONG DELAY",0.58,0.83,1,0.09412,0.3451,0.51765,6);
+ui_begin(540,338,"POPCORN","PING-PONG DELAY",0.58,0.83,1,0.09412,0.3451,0.51765);
 ui_bank();
 <? initial(5); ?>
 ui_entry("Slapback");

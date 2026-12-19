@@ -1,4 +1,5 @@
 desc:Petit Fours - Swirl
+options:gmem=PetitFoursTheme
 tags: stereo utility
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-swirl.jsfx-inc"); ?>
@@ -25,7 +26,7 @@ rot.pf_rotate(spl0,spl1,angle);
 spl0=rot.left; spl1=rot.right;
 
 @gfx 380 210
-ui_begin(380,210,"SWIRL","ROTATE",0.56,0.85,1,0.11,0.32,0.53,3);
+ui_begin(380,210,"SWIRL","ROTATE",0.56,0.85,1,0.11,0.32,0.53);
 ui_bank();
 <? initial(2); ?>
 ui_entry("Lean Left"); ui_param(-15); ui_param(100); ui_end_entry();

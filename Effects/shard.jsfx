@@ -1,4 +1,5 @@
 desc:Petit Fours - Shard
+options:gmem=PetitFoursTheme
 tags: dynamics stereo clipper
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-shard.jsfx-inc"); ?>
@@ -26,7 +27,7 @@ spl1=pf_shard(spl1,ceiling,slider3/100);
 gr=max(gr*fall,pf_db(peak)-pf_db(pf_peak(spl0,spl1)));
 
 @gfx 480 264
-ui_begin(480,264,"SHARD","CLIPPER",0.85,0.7,1,0.46,0.26,0.59,4);
+ui_begin(480,264,"SHARD","CLIPPER",0.85,0.7,1,0.46,0.26,0.59);
 ui_bank();
 <? initial(3); ?>
 ui_entry("Sugar Glass"); ui_param(6); ui_param(-1); ui_param(0); ui_end_entry();

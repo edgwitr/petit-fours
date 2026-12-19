@@ -1,11 +1,11 @@
 desc:Petit Fours - Syrup
+options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
 <?
 control(1,"Attack",8,1,4000,1,":log");
 control(2,"Release",180,1,4000,1,":log");
 control(3,"Boost",6,0,36,0.1,"");
-theme(4);
 control(5,"Out (%)",0,0,100,0.01,"");
 ?>
 import math.jsfx-inc
@@ -28,7 +28,7 @@ remaining-=1;
 !remaining ? (slider5=100*value; sliderchange(16););
 
 @gfx 520 236
-ui_begin(520,236,"SYRUP","FOLLOWER",0.96,0.70,0.53,0.56,0.23,0.09,4);
+ui_begin(520,236,"SYRUP","FOLLOWER",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_bank();
 <? initial(3); ?>
 ui_entry("Snap"); ui_param(1); ui_param(60); ui_param(12); ui_end_entry();

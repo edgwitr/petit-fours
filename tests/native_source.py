@@ -5,6 +5,13 @@ import re
 fx = Path(__file__).resolve().parents[1]/'Effects'
 
 
+# Former Theme slots stay vacant so automation and parameter links keep their IDs.
+HOLES = {'ganache':[4], 'charlotte': [21,22,23,24,25,26,40], 'cinnamon':[8], 'biscuit':[14],
+             'icing':[2], 'patisserie':[2], 'wafer':[2], 'peel':[9], 'pearl':[6],
+             'sugar':[5], 'yeast':[5], 'milk':[5], 'cutter':[5], 'tiramisu':[4],
+             'ratio':[4], 'whisk':[4], 'sprinkle':[4], 'slice':[4], 'syrup':[4]}
+
+
 def racks():
     names = []
     for lib in re.findall(r'include\("([^"]+)"\)', (fx/'recipe-rack.jsfx-inc').read_text()):
@@ -26,7 +33,6 @@ def source(path):
     ref = re.search(r'include\("(recipe-[^"]+)"\)',code)
     if ref and ref[1] != 'recipe-'+path.stem+'.jsfx-inc': ref = None
     body = (fx/ref[1]).read_text() if ref else code
-    body = re.sub(r'^theme\((\d+)\);',r'control(\1,"Theme",0,0,1,1,"{Chocolat,Whipped Cream}");',body,flags=re.M)
     if 'voice_slider(' in body:
         fields = voice_fields()
         def slider(m):
@@ -48,7 +54,7 @@ def source(path):
         body=re.sub(r'^route\((\d+),(\d+)\);',r'control(\1,"Route \2 Target",0,0,9,1,"{'+','.join(labels)+'}");',body,flags=re.M)
     rows = re.findall(r'^control\((\d+),"([^"]+)",([-.\d]+),([-.\d]+),([-.\d]+),([-.\d]+),"([^"]*)"\);',body,re.M)
     ids = [int(r[0]) for r in rows]
-    assert ids == (list(range(1,21))+list(range(27,50)) if path.stem=="charlotte" else list(range(1,len(rows)+1))), path
+    assert ids == [n for n in range(1, max(ids)+1) if n not in HOLES.get(path.stem,[])], path
     header = []
     for i,label,v,lo,hi,step,choices in rows:
         assert float(lo)<=float(v)<=float(hi) and float(step)>0, (path,i)

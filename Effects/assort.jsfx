@@ -1,5 +1,5 @@
 desc:Petit Fours - Assort
-options:maxmem=65011712
+options:maxmem=65011712 gmem=PetitFoursTheme
 tags: stereo modulation rack
 <? include("recipe.jsfx-inc"); ?>
 <?
@@ -98,11 +98,9 @@ spl1=outg*box.right;
 @gfx 860 740
 slider_show(slider12,pf_ir_needed && (!pf_ir_external() || ir_browse)); slider_show(slider13,pf_ir_needed);
 !ui_prev ? ui_cell=0;
-ui_local_theme=patch[3];
 ui_edit_begin();
-ui_begin(860,740,"ASSORT","FX RACK",1,0.68,0.54,0.58,0.21,0.11,0);
+ui_begin(860,740,"ASSORT","FX RACK",1,0.68,0.54,0.58,0.21,0.11);
 ui_read_drop();
-patch[3]=ui_local_theme;
 layer_pair ? candy_fx_layers(160,190) : targets_macro ? (
   candy_targets_begin(14,50);
   targets_macro ? candy_targets(targets_macro);

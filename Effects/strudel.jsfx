@@ -1,4 +1,5 @@
 desc:Petit Fours - Strudel
+options:gmem=PetitFoursTheme
 tags: stereo crossover
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-strudel.jsfx-inc"); ?>
@@ -32,7 +33,7 @@ spl0=fx.left; spl1=fx.right;
 peak_l=pf_peak_hold(peak_l,spl0,decay); peak_r=pf_peak_hold(peak_r,spl1,decay);
 
 @gfx 530 280
-ui_begin(530,280,"STRUDEL","CROSSOVER",0.62,0.85,1,0.12,0.35,0.55,4);
+ui_begin(530,280,"STRUDEL","CROSSOVER",0.62,0.85,1,0.12,0.35,0.55);
 ui_bank();
 <? initial(3); ?>
 ui_entry("Bass Only"); ui_param(220); ui_param(100); ui_param(0); ui_end_entry();

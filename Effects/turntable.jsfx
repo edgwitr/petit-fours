@@ -1,4 +1,5 @@
 desc:Petit Fours - Turntable
+options:gmem=PetitFoursTheme
 tags: auto-pan tremolo stereo
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-turntable.jsfx-inc"); ?>
@@ -39,7 +40,7 @@ spl0*=pf_pan_lfo(phase,0,shape,depth);
 spl1*=pf_pan_lfo(phase,offset,shape,depth);
 
 @gfx 480 310
-ui_begin(480,310,"TURNTABLE","AUTO PAN",1,0.58,0.68,0.62745,0.2,0.32549,5);
+ui_begin(480,310,"TURNTABLE","AUTO PAN",1,0.58,0.68,0.62745,0.2,0.32549);
 ui_bank();
 <? initial(4); ?>
 ui_entry("Slow Drift");

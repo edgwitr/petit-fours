@@ -2,7 +2,6 @@
 control(1,"Time (ms)",320,1,1500,0.1,":log");
 control(2,"Feedback (%)",35,0,92,1,"");
 control(3,"Mix (%)",32,0,100,1,"");
-theme(4);
 unit(33,"Madeleine","ms delay",64,0,0,0);
 field(0,1,"Time",51,1);
 field(1,2,"Feedback",52,0);

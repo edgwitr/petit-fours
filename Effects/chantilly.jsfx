@@ -1,4 +1,5 @@
 desc:Petit Fours - Chantilly
+options:gmem=PetitFoursTheme
 tags: stereo vocoder
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-chantilly.jsfx-inc"); ?>
@@ -32,7 +33,7 @@ fx.pf_vocoder(0,spl0,spl1,v1,v2,v3,v4,v5,(spl2+spl3)*0.5);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
-ui_begin(604,304,"CHANTILLY","VOCODER",0.88,0.68,1,0.48,0.20,0.57,6);
+ui_begin(604,304,"CHANTILLY","VOCODER",0.88,0.68,1,0.48,0.20,0.57);
 ui_bank();
 <? initial(5); ?>
 ui_entry("Choir"); ui_param(220); ui_param(160); ui_param(85); ui_param(0); ui_param(8); ui_end_entry();

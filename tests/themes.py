@@ -31,6 +31,21 @@ def check_controls(z, folder, scale):
         rows = pixels(key)
         assert rows[0][:4] == rows[-1][-4:] == pink
         assert sum(row[-4:] == pink for row in rows) == 1+2*scale
+    for direction in ('h','v'):
+        states = set()
+        for mode in ('on','off','empty'):
+            key = f'track_fx{mode}_{direction}_ol'
+            rows = pixels(key)
+            assert rows[0][:4] == rows[-1][-4:] == pink
+            assert sum(row[-4:] == pink for row in rows) == 1+2*scale
+            width = int((16 if direction=='h' else 20)*scale)*4
+            for i in range(3):
+                frame = b''.join(row[4+i*width:4+(i+1)*width] for row in rows[1:-1])
+                assert any(frame) and frame not in states, (folder,key,i)
+                states.add(frame)
+    for group, modes in [('envcp_bypass',('on','off')), ('track_phase',('inv','norm')),
+                         ('track_monitor',('on','off','auto')), ('mcp_monitor',('on','off','auto'))]:
+        assert len({tuple(pixels(group+'_'+m)) for m in modes}) == len(modes)
     rows = pixels('mcp_volthumb')
     assert sum(row[-4:] == pink for row in rows) == {1:10,1.5:16,2:18}[scale]
     assert pixels('tcp_volthumb')[-1][:4] == pink

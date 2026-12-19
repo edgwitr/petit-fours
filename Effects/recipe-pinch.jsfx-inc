@@ -1,6 +1,5 @@
 <?
 control(1,"Gain (dB)",0,-36,0,0.1,"");
-theme(2);
 unit(6,"Pinch","Trim",0,0,0,0);
 field(0,1,"Gain",-11,0);
 rack_pass ? control(62,"Mix",100,0,100,1,"");

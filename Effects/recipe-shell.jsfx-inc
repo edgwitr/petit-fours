@@ -6,7 +6,6 @@ control(4,"Attack (ms)",1,0.1,50,0.1,":log");
 control(5,"Hold (ms)",40,0,300,1,"");
 control(6,"Release (ms)",120,5,1000,1,":log");
 control(7,"Mode",0,0,1,1,"{Gate,Expand}");
-theme(8);
 unit(16,"Shell","Gate",0,0,0,0);
 field(0,1,"Threshold",-35,0);
 field(1,2,"Range",-36,0);

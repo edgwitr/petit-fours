@@ -1,4 +1,5 @@
 desc:Petit Fours - Millefeuille
+options:gmem=PetitFoursTheme
 tags: stereo multi tap
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-millefeuille.jsfx-inc"); ?>
@@ -25,7 +26,7 @@ fx.pf_multitap(0,spl0,spl1,v1,v2,v3,v4,v5,v6);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
-ui_begin(604,304,"MILLEFEUILLE","MULTI TAP",0.88,0.68,1,0.48,0.20,0.57,7);
+ui_begin(604,304,"MILLEFEUILLE","MULTI TAP",0.88,0.68,1,0.48,0.20,0.57);
 ui_bank();
 <? initial(6); ?>
 ui_entry("Triplet"); ui_param(167); ui_param(35); ui_param(40); ui_param(333); ui_param(500); ui_param(72); ui_end_entry();

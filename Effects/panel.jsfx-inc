@@ -128,7 +128,12 @@ function ui_write(id,value,finish) local(mask) (
 function ui_warning() (ui_light ? gfx_set(0.72,0.11,0.08,1) : gfx_set(1,0.35,0.25,1););
 function ui_orange() (ui_light ? gfx_set(0.66,0.29,0.05,1) : gfx_set(1,0.68,0.37,1););
 function ui_blue() (ui_light ? gfx_set(0.11,0.34,0.64,1) : gfx_set(0.45,0.71,1,1););
-function ui_begin(width,height,title,subtitle,r,g,b,lr,lg,lb,theme_id) local(hot) (
+// Theme.lua publishes only the Chocolat flag. Without it the panel stays light.
+function ui_palette(r,g,b,lr,lg,lb) (
+  ui_light=gmem[0]!=1;
+  ui_light ? (ui_r=lr; ui_g=lg; ui_b=lb;) : (ui_r=r; ui_g=g; ui_b=b;);
+);
+function ui_begin(width,height,title,subtitle,r,g,b,lr,lg,lb) (
   ui_s=max(0.01,min(gfx_w/width,gfx_h/height));
   ui_x=mouse_x/ui_s; ui_y=mouse_y/ui_s;
   ui_down=mouse_cap&1;
@@ -146,17 +151,7 @@ function ui_begin(width,height,title,subtitle,r,g,b,lr,lg,lb,theme_id) local(hot
     ui_active<0 ? (0[-ui_active]!=ui_start_value ? ui_changed();) : slider_automate(2^(ui_active-1),1);
     ui_active=0;
   );
-  // The last slider stores appearance separately from the factory bank.
-  hot=ui_hit(width-82,height-27,72,23);
-  ui_light=theme_id ? slider(theme_id)>=0.5 : ui_local_theme;
-  hot && ui_click ? (
-    ui_light=!ui_light;
-    theme_id ? slider(theme_id)=ui_light : ui_local_theme=ui_light;
-    theme_id ? sliderchange(2^(theme_id-1));
-    ui_changed();
-    ui_click=0;
-  );
-  ui_light ? (ui_r=lr; ui_g=lg; ui_b=lb;) : (ui_r=r; ui_g=g; ui_b=b;);
+  ui_palette(r,g,b,lr,lg,lb);
   gfx_setfont(1,"Arial",max(8,14*ui_s));
   gfx_setfont(2,"Arial",max(9,22*ui_s),'b');
   gfx_setfont(3,"Arial",max(8,12*ui_s),'b');
@@ -166,10 +161,6 @@ function ui_begin(width,height,title,subtitle,r,g,b,lr,lg,lb,theme_id) local(hot
   ui_ink(); ui_text(30,26,title,2,0);
   ui_dim(); ui_text(width-88,26,subtitle,3,1);
   ui_text(14,height-15,strlen(#ui_hint) ? #ui_hint : "Shift: fine    Double / right click: reset",1,0);
-  hot ? ui_color() : ui_pair(0.95,0.89,0.82,0.245,0.195,0.205);
-  ui_praline(width-82,height-27,72,23);
-  hot ? ui_pair(1,1,1,0.1,0.08,0.09) : ui_color();
-  ui_light ? ui_text(width-46,height-15,"DARK",3,1) : ui_text(width-46,height-15,"LIGHT",3,1);
 );
 function ui_panel(x,y,w,h) (
   ui_pair(1.0,0.99608,0.99216,0.17,0.135,0.145); ui_round(x,y,w,h,9);

@@ -4,7 +4,6 @@ control(2,"Release (ms)",68,10,350,1,":log");
 control(3,"Mix (%)",90,0,100,1,"");
 control(4,"Key (%)",0,0,100,1,"");
 control(5,"Output (dB)",6,-24,12,0.1,"");
-theme(6);
 unit(46,"Chantilly","Vocoder",512,0,2,0);
 field(0,1,"Pitch",68,1);
 field(1,2,"Release",69,1);

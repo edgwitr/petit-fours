@@ -1,4 +1,5 @@
 desc:Petit Fours - Toffee
+options:gmem=PetitFoursTheme
 tags: stereo tape
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-toffee.jsfx-inc"); ?>
@@ -34,7 +35,7 @@ spl0=pf_fade(spl0,fx.left,v3);
 spl1=pf_fade(spl1,fx.right,v3);
 
 @gfx 530 310
-ui_begin(530,310,"TOFFEE","TAPE",1,0.63,0.43,0.55,0.21,0.08,5);
+ui_begin(530,310,"TOFFEE","TAPE",1,0.63,0.43,0.55,0.21,0.08);
 ui_bank();
 <? initial(4); ?>
 ui_entry("Honey Reel"); ui_param(9); ui_param(45); ui_param(88); ui_param(7400); ui_end_entry();

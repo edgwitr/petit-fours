@@ -1,4 +1,5 @@
 desc:Petit Fours - Yeast
+options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
 <?
@@ -6,7 +7,6 @@ control(1,"Attack",80,1,5000,1,":log");
 control(2,"Decay",320,1,5000,1,":log");
 control(3,"Sustain",40,0,100,0.1,"");
 control(4,"Release",400,1,5000,1,":log");
-theme(5);
 control(6,"Out (%)",0,0,100,0.01,"");
 ?>
 import math.jsfx-inc
@@ -41,7 +41,7 @@ remaining-=1;
 remaining==0 ? (slider6=100*value; sliderchange(32););
 
 @gfx 520 230
-ui_begin(520,230,"YEAST","MIDI ADSR",0.96,0.70,0.53,0.56,0.23,0.09,5);
+ui_begin(520,230,"YEAST","MIDI ADSR",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_bank();
 <? initial(4); ?>
 ui_entry("Puff"); ui_param(4); ui_param(180); ui_param(0); ui_param(140); ui_end_entry();

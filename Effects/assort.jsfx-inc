@@ -1,5 +1,5 @@
 // Patch[1856]: version, three parallel link bits (AB, BC, CD), reserved,
-// theme, 24 FX records at +8, four lists of six IDs at +296,
+// reserved, 24 FX records at +8, four lists of six IDs at +296,
 // six modulator headers at +320 and four parallel weights at +340. At +344 each ID
 // owns a mode and three more value/source/depth triples.
 // Sources[15]: none, macros 1..8, modulators 9..14. State[pf_box_cells()]
@@ -30,8 +30,8 @@ function pf_lane_edit(p,lane,other,i,cmd) local(id) (
     id;
   ) : 0;
 );
-function pf_box_patch(p,n) local(theme,a,b) (
-  theme=p[3]; memset(p,0,pf_box_size()); p[3]=theme; memset(pf_box_weights(p),1,4);
+function pf_box_patch(p,n) local(a,b) (
+  memset(p,0,pf_box_size()); memset(pf_box_weights(p),1,4);
   a=pf_box_lane(p,0); b=pf_box_lane(p,1);
   n<4 ? (pf_box_mod(p,0,1); pf_box_mod(p,1,1); p[324]=0.6; p[325]=1;);
   n==1 ? (

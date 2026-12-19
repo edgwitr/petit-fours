@@ -6,7 +6,6 @@ control(4,"Left polarity",0,0,1,1,"{Normal,Inverted}");
 control(5,"Right polarity",0,0,1,1,"{Normal,Inverted}");
 control(6,"Channels",0,0,1,1,"{Normal,Swapped}");
 control(7,"Output",0,0,1,1,"{On,Muted}");
-theme(8);
 unit(12,"Spatula","Stereo",0,0,0,0);
 field(0,1,"Gain",-26,0);
 field(1,2,"Width",-27,0);

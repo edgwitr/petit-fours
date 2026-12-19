@@ -1,4 +1,5 @@
 desc:Petit Fours - Cinnamon
+options:gmem=PetitFoursTheme
 tags: instrument synth layer
 <? include("recipe.jsfx-inc"); ?>
 <?
@@ -10,7 +11,6 @@ control(4,"Decay (ms)",150,5,2000,1,":log");
 control(5,"Sustain (%)",70,0,100,1,"");
 control(6,"Release (ms)",240,5,3000,1,":log");
 control(7,"Level (dB)",-20,-60,-6,1,"");
-theme(8);
 include("recipe-tables.jsfx-inc");
 printf("slider9:0<0,%d,1{",table_count-1);
 i=0; loop(table_count,printf("%s%s",i ? "," : "",table_names[i]); i+=1;);
@@ -73,7 +73,7 @@ spl1+=layer;
 
 @gfx 660 486
 ui_edit_begin();
-ui_begin(660,486,"CINNAMON","WAVETABLE",0.81,0.7,1,0.35,0.2,0.6,8);
+ui_begin(660,486,"CINNAMON","WAVETABLE",0.81,0.7,1,0.35,0.2,0.6);
 ui_bank();
 ui_custom=slider9!=0 || wave[pf_wave_size()];
 ui_pick ? (wave[pf_wave_size()]=editing=0; slider9=0; sliderchange(256););

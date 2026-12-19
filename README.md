@@ -6,6 +6,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全8
 
 | 入口 | 内容 |
 | --- | --- |
+| [Examples](Examples/README.md) | Glasshouse から聴くデモ曲と、目的別の操作例 |
 | [Recipe](Effects/Recipe.md) | 単体版、共通ラック、Charlotte 発音部、Patisserie の対応と端子一覧 |
 | [開発ロードマップ](ROADMAP.md) | 製品ごとの設計方針、開発順、完了条件、[実装記録](DEVELOPMENT-HISTORY.md) |
 | [GUI 確認リスト](GUI-CHECKS.md) | REAPER で試す操作と期待する結果 |
@@ -59,7 +60,7 @@ Velocity は接続先だけに効く。Plate につながる Yeast の余韻が�
 2. 右下の **Depth** で変化量を設定する。初期値は +25%。負の値ならマクロを上げるほど対象の値は下がる。ノブの数字は基準値、橙の点はマクロを反映した位置。
 3. 割り当て済みのノブをクリックすると Depth を再編集できる。**Unlink** でそのノブだけ解除する。1 つのマクロで複数のノブを動かせる。各ノブのマクロは 1 個まで。モード選択と配線は対象外。
 
-**FACTORY** を選ぶと現在の配線とマクロを置き換え、MIDI モードに戻る。Plate の音量とテーマは維持する。
+**FACTORY** を選ぶと現在の配線とマクロを置き換え、MIDI モードに戻る。Plate の音量は維持する。
 
 - **Init** は空のパネル。
 - **Cup Keys** は Slice を MIDI Gate と MIDI Pitch につないで Bowl へ送る。Test A3 で陶器音を試せる。Macro 1 を上げ切ると 1 オクターブ上がる。
@@ -114,7 +115,7 @@ Velocity は接続先だけに効く。Plate につながる Yeast の余韻が�
 - Wafer の段数は 1〜16、Icing は 64 点。グラフをドラッグして描き、右クリックで 1 点、Clear で全体を中央の 0 に戻す。新しい接続先は **Route to...** から選ぶ。
 - Sugar、Cinnamon、Flour は Level を下げても変調に使える。音量にエンベロープを付けるには Yeast と Salt を組み合わせる。
 
-部品と配線はプロジェクトに保存する。旧固定枠のパッチは自動変換されない。REAPER から Plate、Theme、Voice mode、Macro 1〜8 を操作できる。[開発ロードマップ](ROADMAP.md)
+部品と配線はプロジェクトに保存する。旧固定枠のパッチは自動変換されない。REAPER から Plate、Voice mode、Macro 1〜8 を操作できる。[開発ロードマップ](ROADMAP.md)
 
 ## デモを聴く
 
@@ -702,7 +703,7 @@ REAPER からステレオで出力し、試聴用に 16 bit に変換した。�
 ### 開発と検証
 
 Effects ディレクトリをまとめて導入する。各機種の依存関係は JSFX 冒頭の import を参照する。
-音色は [charlotte-bank.jsfx-inc](Effects/charlotte-bank.jsfx-inc) で定義する。テーマは音色と独立して保存する。
+音色は [charlotte-bank.jsfx-inc](Effects/charlotte-bank.jsfx-inc) で定義する。
 次の手順で保存値と実際の発音を検査できる。試聴プロジェクトの出力先には未使用の名前を指定する。
 
 ```sh
@@ -827,8 +828,8 @@ Pulse は毎秒 4 回の音量変化、Glass は原音を残さず金属的な�
 
 ## 共通パネル
 
-右下の LIGHT で Whipped Cream、DARK で Chocolat に切り替える。
-初期値は Chocolat。テーマは FX ごとにプロジェクトに保存され、FACTORY や Init では変わらない。
+[テーマ連動](Actions/README.md#テーマ連動)を起動すると、REAPER が Petit Fours - Chocolat のときだけ全製品がダーク表示になる。
+Whipped Cream、その他のテーマ、連動を使わない環境ではライト表示。旧プロジェクトの FX 別 Theme 値とそのオートメーションは無効。音色やマクロの番号は維持している。
 手動でコピーするときは [共通パネル](Effects/panel.jsfx-inc) など、各 JSFX の import と include が参照するファイルも同じフォルダに置く。
 更新前から開いている FX は再読み込みする。
 

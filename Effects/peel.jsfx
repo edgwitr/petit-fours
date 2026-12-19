@@ -1,4 +1,5 @@
 desc:Petit Fours - Peel
+options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
 <?
@@ -10,7 +11,6 @@ control(5,"Point 0",100,0,100,1,"");
 control(6,"Point 1",30,0,100,1,"");
 control(7,"Point 2",80,0,100,1,"");
 control(8,"Point 3",0,0,100,1,"");
-theme(9);
 control(10,"Out (%)",0,0,100,0.01,"");
 ?>
 import math.jsfx-inc
@@ -54,7 +54,7 @@ remaining-=1;
 !remaining ? (slider10=100*value; sliderchange(512););
 
 @gfx 520 356
-ui_begin(520,356,"PEEL","MIDI MSEG",0.96,0.70,0.53,0.56,0.23,0.09,9);
+ui_begin(520,356,"PEEL","MIDI MSEG",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_bank();
 <? initial(8); ?>
 ui_entry("Double"); ui_param(50); ui_param(100); ui_param(100); ui_param(250); ui_param(100); ui_param(0); ui_param(100); ui_param(0); ui_end_entry();

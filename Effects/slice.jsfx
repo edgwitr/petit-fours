@@ -1,11 +1,11 @@
 desc:Petit Fours - Slice
+options:gmem=PetitFoursTheme
 tags: instrument sampler
 <? include("recipe.jsfx-inc"); ?>
 <?
 control(1,"Start",0,0,100,0.1,"");
 control(2,"Root",60,0,127,1,"");
 control(3,"Level",-15,-60,-6,1,"");
-theme(4);
 control(5,"Position",0,0,100,0.01,"");
 control(6,"Mode",0,0,4,1,"{Once,Loop,Reverse,Rev loop,Scrub}");
 control(7,"In",0,0,99.9,0.1,"");
@@ -40,7 +40,7 @@ pf_capture_tick(0,slider1*0.01,cap_pos,slider2,cap_gain);
 
 @gfx 620 402
 strcpy(#ui_hint," ");
-ui_begin(620,402,"SLICE","SAMPLER",0.96,0.70,0.53,0.56,0.23,0.09,4);
+ui_begin(620,402,"SLICE","SAMPLER",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_custom=slider5 || slider6 || slider7 || slider8!=100;
 ui_pick ? (slider5=slider6=slider7=0; slider8=100; sliderchange(240); ui_custom=0;);
 ui_bank();

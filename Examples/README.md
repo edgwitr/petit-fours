@@ -1,0 +1,43 @@
+# Examples
+
+## 最初に聴く 5 曲
+
+| 曲 | 聴きどころ |
+| --- | --- |
+| [Glasshouse](Glasshouse.RPP) | 100 BPM、4 小節。短い和音が途切れたところにベースが入る。3 番の Biscuit を消して戻すと、音の切れ目がビートになるのが分かる。 |
+| [Honey Twist](HoneyTwist.RPP) | 同じ 100 BPM の 4 小節。短いフレーズと和音で揺れ方を聴き比べる。 |
+| [Café Crème](CafeCreme.RPP) | ビートとベースを残したまま、Macro 2 でコードの母音を動かす。 |
+| [After Dinner](AfterDinner.RPP) | カップの音で始まり、3 小節目にベースとドラムが加わる。 |
+| [Charlotte Prism](CharlottePrism.RPP) | 24 小節のファンク。13 小節目のハーフタイムから、フィルを挟んで元のテンポ感に戻る。 |
+
+## 目的別に開く
+
+[操作手順](../README.md) は製品ごとに掲載。First Keys は自分で配線するため最初は無音。FX Check は同じフォルダの Sprout.wav を使う。
+
+### ビートと音色を聴く
+
+[Candles](Candles.RPP) ・ [Molasses](Molasses.RPP) ・ [SugarDip](SugarDip.RPP) ・ [SugarRush](SugarRush.RPP) ・ [PralineSundae](PralineSundae.RPP) ・ [MintSorbet](MintSorbet.RPP)
+
+### メロディと和音を聴く
+
+[Sprout](Sprout.RPP) ・ [SproutSprig](SproutSprig.RPP) ・ [Tide](Tide.RPP) ・ [Mousse](Mousse.RPP) ・ [MintGarden](MintGarden.RPP) ・ [CharlotteGarden](CharlotteGarden.RPP) ・ [CharlotteParfait](CharlotteParfait.RPP) ・ [Praline](Praline.RPP)
+
+### ドラムとキットを比べる
+
+[Biscuit](Biscuit.RPP) ・ [KitFlight](KitFlight.RPP) ・ [GingerSnap](GingerSnap.RPP) ・ [Soundcheck](Soundcheck.RPP)
+
+### 音色やエフェクトを比べる
+
+[Assort](Assort.RPP) ・ [Bloom](Bloom.RPP) ・ [Cinnamon](Cinnamon.RPP) ・ [Coulis](Coulis.RPP) ・ [Lilac](Lilac.RPP) ・ [Unfold](Unfold.RPP) ・ [CandyRush](CandyRush.RPP) ・ [FXCheck](FXCheck.RPP) ・ [Prism](Prism.RPP)
+
+### Charlotte の発音・変調・経路を試す
+
+[CharlotteDuo](CharlotteDuo.RPP) ・ [CharlotteExpression](CharlotteExpression.RPP) ・ [CharlotteGlaze](CharlotteGlaze.RPP) ・ [CharlotteMosaic](CharlotteMosaic.RPP) ・ [CharlotteOrchard](CharlotteOrchard.RPP) ・ [CharlottePetals](CharlottePetals.RPP) ・ [CharlottePollen](CharlottePollen.RPP) ・ [CharlotteRack](CharlotteRack.RPP) ・ [CharlotteRibbon](CharlotteRibbon.RPP) ・ [CharlotteSorbet](CharlotteSorbet.RPP)
+
+### Patisserie の配線を試す
+
+[FirstKeys](FirstKeys.RPP) ・ [Patisserie](Patisserie.RPP) ・ [Madeleine](Madeleine.RPP) ・ [PralineKeys](PralineKeys.RPP) ・ [Clockwork](Clockwork.RPP) ・ [PearlDrift](PearlDrift.RPP) ・ [Marbling](Marbling.RPP) ・ [SugarPulse](SugarPulse.RPP)
+
+### 単体のパラメータリンクを試す
+
+[SugarKeys](SugarKeys.RPP) ・ [SugarYeast](SugarYeast.RPP) ・ [Wafer](Wafer.RPP)

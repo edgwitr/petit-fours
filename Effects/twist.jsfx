@@ -1,4 +1,5 @@
 desc:Petit Fours - Twist
+options:gmem=PetitFoursTheme
 tags: phaser stereo
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-twist.jsfx-inc"); ?>
@@ -42,7 +43,7 @@ spl0=pf_fade(spl0,pf_phaser_channel(0,spl0,center,span,pf_lfo_sine(phase,0)),wet
 spl1=pf_fade(spl1,pf_phaser_channel(4,spl1,center,span,pf_lfo_cosine(phase)),wet);
 
 @gfx 480 310
-ui_begin(480,310,"TWIST","STEREO PHASER",0.95,0.68,0.91,0.53333,0.21569,0.46275,5);
+ui_begin(480,310,"TWIST","STEREO PHASER",0.95,0.68,0.91,0.53333,0.21569,0.46275);
 ui_bank();
 <? initial(4); ?>
 ui_entry("Slow Orbit"); ui_param(0.08); ui_param(620); ui_param(2.2); ui_param(45); ui_end_entry();

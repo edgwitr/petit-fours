@@ -1,5 +1,5 @@
 desc:Petit Fours - Charlotte
-options:maxmem=65011712
+options:maxmem=65011712 gmem=PetitFoursTheme
 tags: instrument synth polyphonic stereo
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-stack.jsfx-inc"); ?>
@@ -38,7 +38,6 @@ control(36,"Route 3 Amount",0,-100,100,1,"");
 control(37,"Route 4 Source",0,0,11,1,"{Off,Amp A,Velocity,Wheel,Random,Key,Global A,Global B,Global C,Global D,Global E,Global F}");
 route(38,4);
 control(39,"Route 4 Amount",0,-100,100,1,"");
-theme(40);
 control(41,"Macro 1",0,0,100,0.1,"");
 control(42,"Macro 2",0,0,100,0.1,"");
 control(43,"Macro 3",0,0,100,0.1,"");
@@ -343,7 +342,7 @@ spl1=pf_soft(yr+direct.right);
 slider_show(slider50,pf_ir_needed && (!pf_ir_external() || ir_browse)); slider_show(slider51,pf_ir_needed);
 !ui_prev ? ui_cell=0;
 ui_edit_begin();
-ui_begin(1330,830,"CHARLOTTE","ASSORT",0.43,0.93,0.76,0.06,0.38,0.29,40);
+ui_begin(1330,830,"CHARLOTTE","ASSORT",0.43,0.93,0.76,0.06,0.38,0.29);
 rack_recalled ? (
   targets_macro=targets_page=paint=ui_arm=ui_cell=rack_recalled=0;
   gen_sel=table_zoom=0;

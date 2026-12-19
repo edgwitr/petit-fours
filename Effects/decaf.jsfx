@@ -1,4 +1,5 @@
 desc:Petit Fours - Decaf
+options:gmem=PetitFoursTheme
 tags: stereo hum removal
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-decaf.jsfx-inc"); ?>
@@ -27,7 +28,7 @@ fx.pf_hum_notch(0,spl0,spl1,v1,v2,v3,v4);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
-ui_begin(604,304,"DECAF","HUM REMOVAL",0.88,0.68,1,0.48,0.20,0.57,5);
+ui_begin(604,304,"DECAF","HUM REMOVAL",0.88,0.68,1,0.48,0.20,0.57);
 ui_bank();
 <? initial(4); ?>
 ui_entry("East Japan"); ui_param(50); ui_param(50); ui_param(100); ui_param(95); ui_end_entry();

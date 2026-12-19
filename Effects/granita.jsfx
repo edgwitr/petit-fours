@@ -1,4 +1,5 @@
 desc:Petit Fours - Granita
+options:gmem=PetitFoursTheme
 tags: instrument sampler
 <? include("recipe.jsfx-inc"); ?>
 <?
@@ -6,7 +7,6 @@ control(1,"Position",0,0,100,0.1,"");
 control(2,"Root",60,0,127,1,"");
 control(3,"Level",-15,-60,-6,1,"");
 control(4,"Grain",90,10,500,1,":log");
-theme(5);
 ?>
 import math.jsfx-inc
 import env.jsfx-inc
@@ -35,7 +35,7 @@ pf_capture_tick(1,slider1*0.01,slider4,slider2,cap_gain);
 
 @gfx 520 316
 strcpy(#ui_hint," ");
-ui_begin(520,316,"GRANITA","GRANULAR",0.96,0.70,0.53,0.56,0.23,0.09,5);
+ui_begin(520,316,"GRANITA","GRANULAR",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_bank();
 <? initial(4); ?>
 ui_entry("Cloud"); ui_param(30); ui_param(60); ui_param(-18); ui_param(180); ui_end_entry();
