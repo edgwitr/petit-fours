@@ -6,7 +6,7 @@ local function item(t,a,b)
   items[it]=true
   return it
 end
-local fail=false
+local fail,peaks=false,{}
 reaper={
   gmem_read=function(i) return mem[i] or 0 end,
   ValidatePtr2=function(_,t) return t==tracks[1] end,
@@ -24,6 +24,10 @@ reaper={
   SetMediaTrackInfo_Value=set,GetMediaTrackInfo_Value=function() return 1 end,
   GetSetMediaTrackInfo_String=set,AddMediaItemToTrack=item,AddTakeToMediaItem=function(it) return it end,
   PCM_Source_CreateFromFile=function(path) assert(path=='/song/5.wav') return not fail end,
+  PCM_Source_BuildPeaks=function(_,mode)
+    peaks[#peaks+1]=mode
+    return mode==0 and 1 or 0
+  end,
   SetMediaItemTake_Source=function() return true end,SetMediaItemInfo_Value=set,
   SetMediaItemTakeInfo_Value=set,GetMediaSourceLength=function() return 2 end,
 }
@@ -53,7 +57,7 @@ for it in pairs(items) do
     assert(it.D_POSITION==32 and it.D_LENGTH==4 and it.D_PLAYRATE==.25 and it.B_PPITCH==0)
   end
 end
-assert(count==3)
+assert(count==3 and table.concat(peaks)=='012')
 local area,snap,pinned='mcp',1,false
 reaper.GetMousePosition=function() return 800,200 end
 reaper.GetThingFromPoint=function() return nil,area end
@@ -91,3 +95,29 @@ assert(#wav==52 and string.unpack('<I4',wav,25)==96000 and string.unpack('<f',wa
 mem[3]=-1
 assert(not pcall(p.wav))
 print('Clips: performance wrap, rests, truncation, WAV speed, rollback, history loss and stereo print OK')
+
+local r=reaper
+local source=tracks[1]
+r.GetMediaItemInfo_Value=function(_,k) return k=='D_POSITION' and 8 or k=='D_LENGTH' and 8 or 0 end
+r.MIDI_CountEvts=function() return true,2,0,0 end
+r.MIDI_GetNote=function(_,i) return true,false,i==1,7,20,2,60,90 end
+r.MIDI_GetProjQNFromPPQPos=id
+r.TakeIsMIDI=function() return true end
+local draft=p.item(source,2048)
+assert(#draft==1 and draft.bars==2 and draft[1][1]==0 and draft[1][2]==8)
+r.TakeIsMIDI=function() return false end
+local closed=0
+r.CreateTakeAudioAccessor=function() return source end
+r.GetAudioAccessorStartTime=function() return 8 end
+r.DestroyAudioAccessor=function() closed=closed+1 end
+r.new_array=function() return {} end
+r.GetAudioAccessorSamples=function(_,hz,ch,start,n,buf)
+  assert(start>=8 and hz==48000 and ch==2)
+  for i=1,n*2 do buf[i]=.25 end
+  return 1
+end
+local audio=p.item(source,2048)
+assert(audio.bars==2 and #audio.wav==44+8*48000*8 and closed==1)
+r.GetAudioAccessorSamples=function() return -1 end
+assert(not pcall(p.item,source,2048) and closed==2)
+print('Selected item: MIDI bounds, stereo WAV and accessor cleanup OK')

@@ -45,6 +45,11 @@ local function write(track,folder,origin,e,items)
     take=assert(r.AddTakeToMediaItem(it))
     local src=assert(r.PCM_Source_CreateFromFile(folder..'/'..clip.file),'Missing WAV')
     if not r.SetMediaItemTake_Source(take,src) then r.PCM_Source_Destroy(src) error('Cannot attach WAV') end
+    -- A directly attached source can play while its arrange waveform is blank.
+    if r.PCM_Source_BuildPeaks(src,0)~=0 then
+      while r.PCM_Source_BuildPeaks(src,1)>0 do end
+      r.PCM_Source_BuildPeaks(src,2)
+    end
     assert(r.SetMediaItemInfo_Value(it,'D_POSITION',a))
     assert(r.SetMediaItemInfo_Value(it,'D_LENGTH',b-a))
     assert(r.SetMediaItemTakeInfo_Value(take,'B_PPITCH',0))
@@ -76,7 +81,7 @@ local function transaction(ui,label,fn)
   end)
 end
 
-function P.drop(ui,rows,row,col,bank)
+function P.target()
   local x,y=r.GetMousePosition()
   local _,area=r.GetThingFromPoint(x,y)
   if not area or not area:match('^arrange') then return end
@@ -84,10 +89,22 @@ function P.drop(ui,rows,row,col,bank)
   if not track or flags&3~=0 or track==r.GetMasterTrack(0) then return end
   local pos=r.GetSet_ArrangeView2(0,false,x,x+1,0,0)
   if r.GetToggleCommandState(1157)==1 then pos=r.SnapToGrid(0,pos) end
-  local origin=r.TimeMap2_timeToQN(0,math.max(0,pos))/4
+  return track,math.max(0,pos)
+end
+
+function P.drop(ui,rows,row,col,bank,track,pos)
+  if not track then track,pos=P.target() end
+  if not track then return end
+  local origin=r.TimeMap2_timeToQN(0,pos)/4
   local clip=row[col]
+  assert(clip and clip.kind,'Choose a populated cell')
   transaction(ui,'Copy clip to arrangement',function(items)
     write(track,row.folder,origin,{clip=clip,col=col,start=0,bars=clip.bars},items)
+    if r.SetMediaItemSelected then
+      r.SelectAllMediaItems(0,false)
+      local item=next(items)
+      r.SetMediaItemSelected(item,true)
+    end
     -- The new item could otherwise hide the destination's numbered folder.
     for _,dest in ipairs(rows) do
       if dest.track==track and not dest.saved and not dest.source then bank.save(dest) end
@@ -131,10 +148,8 @@ function P.append(ui,log)
   end)
 end
 -- The temporary last FX taps stereo output without changing record arm or monitoring.
-function P.wav()
-  local read=r.gmem_read
-  local at,n,hz=read(2),read(3),read(4)
-  assert(n>0 and n<=1048570,'One bar exceeds 8 MiB at this sample rate')
+local function stereo(n,hz,read,at)
+  assert(n>0 and n<=1048570,'Audio exceeds 8 MiB at this sample rate')
   local parts,peak={},0
   for i=0,n-1 do
     local a,b=read(at+2*i),read(at+2*i+1)
@@ -144,5 +159,58 @@ function P.wav()
   end
   assert(peak>0,'Silent track. Check mute and the selected clip.')
   return string.pack('<c4I4c8I4I2I2I4I4I2I2c4I4','RIFF',36+n*8,'WAVEfmt ',16,3,2,hz,hz*8,8,32,'data',n*8)..table.concat(parts)
+end
+function P.wav()
+  local read=r.gmem_read
+  return stereo(read(3),read(4),read,read(2))
+end
+
+function P.item(item,maxBars)
+  assert(item and r.ValidatePtr2(0,item,'MediaItem*'),'Select one item')
+  local take=assert(r.GetActiveTake(item),'No active take')
+  local start=r.GetMediaItemInfo_Value(item,'D_POSITION')
+  local length=r.GetMediaItemInfo_Value(item,'D_LENGTH')
+  local origin=r.TimeMap2_timeToQN(0,start)
+  local span=r.TimeMap2_timeToQN(0,start+length)-origin
+  local bars=math.max(1,math.floor(span/4+.5))
+  assert(bars<=maxBars,'Item too long')
+  if r.TakeIsMIDI(take) then
+    local ok,n,cc,text=r.MIDI_CountEvts(take)
+    assert(ok and cc==0 and text==0,'Use a notes-only MIDI item')
+    if r.GetMediaItemInfo_Value(item,'B_LOOPSRC')~=0 then
+      local size,qn=r.GetMediaSourceLength(r.GetMediaItemTake_Source(take))
+      assert(qn and r.GetMediaItemTakeInfo_Value(take,'D_STARTOFFS')==0 and
+        span*r.GetMediaItemTakeInfo_Value(take,'D_PLAYRATE')<=size+1e-6,'Glue looped MIDI first')
+    end
+    local draft={bars=math.ceil(span/4-1e-7),ppq=960}
+    local function q(tick) return r.MIDI_GetProjQNFromPPQPos(take,tick)-origin end
+    for i=0,n-1 do
+      local found,_,muted,a,b,ch,p,v=r.MIDI_GetNote(take,i)
+      if found and not muted then
+        local first,last=math.max(0,q(a)),math.min(span,q(b))
+        if last>first then draft[#draft+1]={first,last,ch,p,v} end
+      end
+    end
+    return draft
+  end
+  -- Read only the audible source range of the active take, before FX.
+  local hz=48000
+  local n=math.floor(length*hz+.5)
+  local buf=r.new_array(8192)
+  local acc=assert(r.CreateTakeAudioAccessor(take))
+  local ok,wav=pcall(function()
+    local base=r.GetAudioAccessorStartTime(acc)
+    local function read(i)
+      if i%8192==0 then
+        local count=math.min(4096,n-i//2)
+        assert(r.GetAudioAccessorSamples(acc,hz,2,base+i/(2*hz),count,buf)==1,'Missing audio')
+      end
+      return buf[1+i%8192]
+    end
+    return stereo(n,hz,read,0)
+  end)
+  r.DestroyAudioAccessor(acc)
+  assert(ok,wav)
+  return {bars=bars,wav=wav}
 end
 return P

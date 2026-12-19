@@ -60,5 +60,4 @@ if '--mixed' in sys.argv[2:]:
     (clips/'03/6.mid').write_bytes((clips/'03/4.mid').read_bytes())
     (clips/'03/7.wav').write_bytes((clips/'02/2.wav').read_bytes())
     (clips/'03/10.mid').write_bytes((clips/'03/2.mid').read_bytes())
-    (out/'MixedClips.RPP').write_text(rpp.replace('    NAME "Bells"', '    NAME "Bells"\n    MUTESOLO 1 0 0')
-        .replace('    NAME "Bass"', '    NAME "Bass"\n    MUTESOLO 1 0 0')+'>\n')
+    (out/'MixedClips.RPP').write_text(rpp+'>\n')

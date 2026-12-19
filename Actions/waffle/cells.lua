@@ -106,10 +106,14 @@ function C.edit(ui,bank,rows,i,j,action,editor)
     g.x,g.y=g.mouse_x,g.mouse_y
     local selected=g.showmenu('Load MIDI or WAV…|'..(clip.kind and clip.file and '' or '#')..'Loop length…|'..
       (clip.file and '' or '#')..'Clear cell|'..(clip.trim and 'Trim WAV (M)|' or (canEdit and '' or '#')..'REAPER MIDI (M)|')..
-      (clip.file and clip.kind and '' or '#')..'Mark source (K)|'..
+      (clip.file and clip.kind and '' or '#')..'Mark source (K)|Copy selected item (9)|'..
       (C.mark and 'Copy here (U)|Move here (J)|Swap (I)' or '#Mark a source first'))
-    action=({'open','length','clear','edit','mark','copy','move','swap'})[selected]
+    action=({'open','length','clear','edit','mark','item','copy','move','swap'})[selected]
     if not action then return end
+  end
+  if action=='item' then
+    assert(not clip.file and not clip.kind,'Choose an empty cell')
+    return 'item'
   end
   local path,bars,body
   if action=='mark' then
@@ -129,7 +133,7 @@ function C.edit(ui,bank,rows,i,j,action,editor)
     assert(canEdit,'Choose an empty or MIDI cell')
     return 'midi'
   elseif type(action)=='table' and action.wav then
-    path,bars,body='print.wav',1,action.wav
+    path,bars,body='print.wav',action.bars or 1,action.wav
   elseif type(action)=='table' then
     path,bars,body='notes.mid',action.bars,bank.encode(action)
   elseif action=='open' then

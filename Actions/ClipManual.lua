@@ -80,7 +80,13 @@ local function dismiss()
   if editor then editor:close() end
   editor=nil
 end
-r.atexit(function() dismiss() stop() end)
+local function tooltip(text)
+  if r.TrackCtl_SetToolTip then
+    local x,y=r.GetMousePosition()
+    r.TrackCtl_SetToolTip(text,x+16,y+16,true)
+  end
+end
+r.atexit(function() if drag then tooltip('') end dismiss() stop() end)
 local function editCell(action)
   local i,j=focusI,focusJ
   local ok,err=pcall(function()
@@ -92,6 +98,11 @@ local function editCell(action)
       if not action then return dismiss() end
     end
     local result,other=cells.edit(lab and {edit=liveEdit} or ui,bank,content,i,j,action,applying and editor)
+    if result=='item' then
+      assert(not lab and r.CountSelectedMediaItems(project)==1,'Stop and select one item')
+      local draft=performance.item(r.GetSelectedMediaItem(project,0),bank.maxBars)
+      cells.edit(ui,bank,content,i,j,draft)
+    end
     if result=='midi' then
       editor=native.open(project,tracks[i],content[i][j] or {},names[i]..'  /  S'..j,lab~=nil)
     else
@@ -130,9 +141,10 @@ local function refresh()
   if changed then focusI,focusJ,scroll=1,offset+1,0 end
   for i,t in ipairs(tracks) do names[i],choices[i]=ui.name(t),previous[t] or 1 end
 end
-local shortcuts={[109]='edit',[111]='open',[108]='length',[107]='mark',[117]='copy',[106]='move',[105]='swap'}
+local shortcuts={[57]='item',[109]='edit',[111]='open',[108]='length',[107]='mark',[117]='copy',[106]='move',[105]='swap'}
 local function frame()
   local k=g.getchar()
+  if k==27 and drag then tooltip('') drag=nil k=0 end
   if k<0 or (k==27 and not editor) or r.EnumProjects(-1,'')~=project then
     dismiss()
     stop()
@@ -193,19 +205,30 @@ local function frame()
   ui.clicked,ui.down=down and not ui.down,down
   local previous=ui.clicked and click
   if ui.clicked then click=nil end
+  local incoming
   if drag then
     local d=drag
-    if k~=0 or action or lab or not editing or content[d.i]~=d.row then
+    if k~=0 or action or lab or not editing or (d.item and r.GetSelectedMediaItem(project,0)~=d.item) or
+       (not d.item and content[d.i]~=d.row) then
       drag=nil
     else
       d.moved=d.moved or math.abs(g.mouse_x-d.x)+math.abs(g.mouse_y-d.y)>=5
-      if not down then
+      if d.item then
+        incoming=d.item
+        if not down then drag=nil end
+      elseif not down then
         drag=nil
         if d.moved then
           ui.pending=function() performance.drop(ui,content,d.row,d.col,bank) end
         else ui.pending=d.tap end
+      elseif d.moved and r.TrackCtl_SetToolTip then
+        local t,pos=performance.target()
+        local to=t and ('%s · %.2fs'):format(ui.name(t),pos) or 'Arrange'
+        tooltip(('S%d %s  →  %s'):format(d.col,d.row[d.col].kind:upper(),to))
       end
     end
+    if not drag then tooltip('') end
+    if incoming and down then tooltip('Copy selected item → +') end
   end
   ui.focusCount=0
   if editor then
@@ -232,6 +255,10 @@ local function frame()
       assert((row[choices[focusI]] or {}).kind,'Launch a source on this track, then stop')
       start(focusI)
     end
+  elseif paging and editing and not lab and k==56 then
+    ui.pending=function()
+      performance.drop(ui,content,content[focusI],focusJ,bank,tracks[focusI],r.GetCursorPosition())
+    end
   elseif editing and not lab and k==104 then
     ui.pending=function()
       dofile(dir..'project.lua')(project,tracks)
@@ -252,7 +279,8 @@ local function frame()
     local rows={}
     local bottom=header
     local dock=g.dock(-1)
-    local aligned=not mini and dock&1==1 and r.DockGetPosition((dock>>8)&255)==1
+    local side=r.DockGetPosition((dock>>8)&255)
+    local aligned=not mini and dock&1==1 and (side==1 or side==3)
     if aligned then
       local first=tracks[1]
       local screen=r.GetMediaTrackInfo_Value(first,'I_TCPSCREENY')
@@ -290,11 +318,17 @@ local function frame()
     elseif not locked then ui.button(g.w-pad-math.min(w,64),4,math.min(w,64),lab and 'Stop' or 'Play',toggle,lab and 7 or 6,28) end
     if not printing and ordinary and content[focusI].folder and header>=96 and not mini then
       local hint=editing and (narrow and 'Tab · M Edit · O Load · L Bars' or 'P/N page · Tab select · M Edit · O load · L bars') or 'Stop to edit'
-      if drag and drag.moved then hint='Drop on an arrange track'
+      local selected=editing and not lab and r.CountSelectedMediaItems and r.CountSelectedMediaItems(project)==1
+      if selected then
+        hint='Drag selected item → +    ·    9 copy'
+        if ui.clicked and g.mouse_y>=header-67 and g.mouse_y<header-37 then
+          drag={item=r.GetSelectedMediaItem(project,0),x=g.mouse_x,y=g.mouse_y}
+        end
+      elseif drag and drag.moved then hint='Drop on an arrange track'
       elseif editing and lab then hint='M Edit · Changes on next Play'
       elseif editing and log then hint='H arrange · Y print bar · K mark' end
-      if editing and cells.mark then hint=('T%d S%d · U copy · J move · I swap'):format(cells.mark.i,cells.mark.j) end
-      ui.text(pad,header-67,w,hint,5,13,true)
+      if not selected and editing and cells.mark then hint=('T%d S%d · U copy · J move · I swap'):format(cells.mark.i,cells.mark.j) end
+      ui.text(pad,header-67,w,hint,selected and 6 or 5,13,true)
     end
     for j=1,5 do
       local col=column(j)
@@ -324,7 +358,8 @@ local function frame()
           if ordinary then names[i]=ui.name(tracks[i]) end
           ui.text(pad,y-3,mini and w or w-48,names[i],4,15,mini)
           local status=content[i] and (content[i].bypass or lab and content[i].arrangement and not base) and 'Thru' or active==0 and 'Rest' or active and ('%d/%d'):format(phase+1,length) or ''
-          if not mini then ui.text(g.w-pad-45,y-3,45,status,5,13,true) end
+          local muted=r.GetMediaTrackInfo_Value(tracks[i],'B_MUTE')==1
+          if not mini then ui.text(g.w-pad-45,y-3,45,muted and 'Mute' or status,muted and 7 or 5,13,true) end
         end
         for j=1,5 do
           local col=column(j)
@@ -335,6 +370,9 @@ local function frame()
           local fileCell=clip and row.folder and not row.bypass
           local empty=clip and row.folder and not clip.kind
           local hover=g.mouse_x>=x and g.mouse_x<x+width-4 and g.mouse_y>=top and g.mouse_y<top+height-5
+          if incoming and not down and hover and fileCell and empty and not clip.file then
+            editI,editJ,action=i,col,'item'
+          end
           if hover and j<5 and action and not editI then editI,editJ=i,col end
           local on=active==col
           local queued=target==col and not on
@@ -348,7 +386,7 @@ local function frame()
             if not split then label=label..' '..detail end
           end
           local function tap()
-            if editing and clip and clip.trim then
+            if editing and not lab and clip and clip.trim then
               if previous and previous.clip==clip and previous.i==i and previous.col==col then
                 focusI,focusJ=i,col
                 editCell('edit')
@@ -369,7 +407,8 @@ local function frame()
           end
           local accent=on and 6 or queued and (lab and 8 or 5)
           if empty or (row and row.bypass) then accent=nil end
-          if fileCell and editing and focusI==i and focusJ==col then
+          if fileCell and editing and (focusI==i and focusJ==col or incoming and hover and empty or
+              drag and drag.i==i and drag.col==col) then
             ui.box(x-1,top-1,width-2,height-3,6)
           end
           ui.button(x,top,width-4,split and '' or empty and '+' or label,not locked and not (row and row.bypass) and play,accent,height-5)
@@ -416,9 +455,11 @@ local function frame()
   g.update()
   r.defer(frame)
 end
-local dock=1|(1<<8) -- Docker 2 until a left dock has been assigned.
+local dock=1|(1<<8)
 for i=0,15 do
-  if r.DockGetPosition(i)==1 then dock=1|(i<<8) break end
+  local side=r.DockGetPosition(i)
+  if side==3 then dock=1|(i<<8) break end
+  if side==1 then dock=1|(i<<8) end
 end
 g.init('Clips',350,490,dock)
 if ordinary then lab=nil else start() end

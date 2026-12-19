@@ -262,13 +262,12 @@ click(30,132)
 assert(choice(1)==1)
 key=110 frame()
 click(30,132)
-assert(choice(1)==1)
-now=now+.31
-frame()
 assert(choice(1)==5,'WAV click should queue while MIDI is playing')
 local request=mem[1]
 frame()
 assert(mem[1]==request,'WAV click published twice')
+key=32 frame()
+assert(not playing)
 local trims=0
 r.GetUserInputs=function() trims=trims+1 return false end
 click(30,132)

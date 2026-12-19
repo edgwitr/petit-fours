@@ -137,6 +137,37 @@ local cut=bank.row(dir,4,4)[6]
 assert(errors==2 and cut.bars==2 and cut.count==24000 and cut.file~=originalWav.file)
 assert(cut.sample(0)==originalWav.sample(12000) and r.file_exists(dir..'/'..originalWav.file))
 assert(not pcall(cut.trim,200,100) and not pcall(cut.trim,0,501))
+-- Simulate the selected item handle in the right dock.
+r.DockGetPosition=function() return 3 end
+r.GetMediaTrackInfo_Value=function(t,k)
+  if k=='I_TCPSCREENY' then return 120 end
+  if k=='I_TCPH' then return 104 end
+  if k=='I_FXEN' then return 1 end
+  return 0
+end
+r.CountSelectedMediaItems=function() return 1 end
+r.GetSelectedMediaItem=function() return 77 end
+r.GetActiveTake=function(it) assert(it==77) return it end
+r.GetMediaItemInfo_Value=function(_,key) return key=='D_LENGTH' and 4 or 0 end
+r.TimeMap2_timeToQN=function(_,q) return q end
+r.TakeIsMIDI=function() return true end
+r.MIDI_CountEvts=function() return true,1,0,0 end
+r.MIDI_GetNote=function() return true,false,false,0,1,0,67,100 end
+r.MIDI_GetProjQNFromPPQPos=r.TimeMap2_timeToQN
+local tip
+r.TrackCtl_SetToolTip=function(s) tip=s end
+r.GetMousePosition=function() return 20,30 end
+gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=100,65,1
+press(0)
+gfx.mouse_x,gfx.mouse_y=35,167
+press(0)
+assert(tip and tip~='')
+gfx.mouse_cap=0
+press(0)
+local copied=bank.row(dir,4,4)[5]
+assert(errors==2 and tip=='' and copied[1][4]==67)
+os.remove(dir..'/'..copied.file)
+print('Right dock: selected item drag and tooltip cleanup OK')
 os.remove(dir..'/'..cut.file)
 os.remove(dir..'/'..originalWav.file)
 print('Double click: trimmed WAV, original intact and bounds checked OK')
