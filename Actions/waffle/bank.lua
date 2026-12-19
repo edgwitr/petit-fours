@@ -133,8 +133,8 @@ local function check(row)
   return row
 end
 
-function B.row(folder,number,track)
-  local row={folder=folder,track=track,{},{},{},{}}
+function B.row(folder,number,track,source)
+  local row={folder=folder,track=track,source=source,{},{},{},{}}
   local ok,s=reaper.GetSetMediaTrackInfo_String(track,key,'',false)
   if ok and s~='' then
     row.saved=true
@@ -148,7 +148,7 @@ function B.row(folder,number,track)
         row[tonumber(col)]={file=file,bars=tonumber(bars),missing=true}
       end
     end
-  else
+  elseif not source then
     for col=1,4 do
       for _,ext in ipairs({'mid','wav'}) do
         local file=('Clips/%02d/%d.%s'):format(number,col,ext)
@@ -157,6 +157,12 @@ function B.row(folder,number,track)
           row[col]=parse(file,read(folder..'/'..file))
         end
       end
+    end
+  end
+  if source then
+    for col,notes in ipairs(source) do
+      if #notes>0 then notes.kind,notes.bars='mid',1 end
+      if not row[col].file then row[col]=notes end
     end
   end
   return check(row)
@@ -173,7 +179,8 @@ end
 
 function B.edit(row,col,path,bars,body)
   local nextRow={table.unpack(row)}
-  nextRow.folder,nextRow.track=row.folder,row.track
+  nextRow.folder,nextRow.track,nextRow.bypass=row.folder,row.track,row.bypass
+  nextRow.source=row.source
   if path then
     body=body or read(path)
     local clip=parse(path,body,bars)
@@ -196,23 +203,25 @@ function B.edit(row,col,path,bars,body)
     copy.bars=bars
     nextRow[col]=copy
   else
-    nextRow[col]={}
+    nextRow[col]=row.source and row.source[col] or {}
   end
   return check(nextRow)
 end
 
-function B.load(row,lane)
+function B.load(row,lane,at,budget)
   if row.kind~='wav' then return end
   local base=lane*16384
-  local at=65536+(lane-1)*2000000
   local total=0
   for _,clip in ipairs(row) do total=total+(clip.count or 0) end
-  local scale=math.min(1,1000000/math.max(1,total))
+  local scale=math.min(1,budget/math.max(1,total))
   for col,clip in ipairs(row) do
     local frames=math.floor((clip.count or 0)*scale)
     reaper.gmem_write(base+60+col,at)
     reaper.gmem_write(base+64+col,frames)
-    if frames>0 then writeAudio(clip,frames,at) end
+    if clip.count then
+      assert(frames>0,"Insufficient shared memory for audio")
+      writeAudio(clip,frames,at)
+    end
     at=at+frames*2
   end
 end

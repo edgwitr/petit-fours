@@ -46,11 +46,11 @@ local info=reaper.GetMediaTrackInfo_Value
 reaper.GetMediaTrackInfo_Value=function(i,k)
   if k=='I_TCPY' then return (i-1)*83-scroll end
   if k=='I_TCPSCREENY' then return 814-(i-1)*83+scroll end
-  if k=='I_TCPH' then return ({83,83,134})[i] end
+  if k=='I_TCPH' then return ({83,83,134})[i] or 84 end
   return info(i,k)
 end
 local function choice(i)
-  return (mem[1]>>((i-1)*3))&7
+  return mem[i*16384+70+(mem[1]&1)]
 end
 local function press(c,a,b,d)
   key=c:byte()
@@ -99,9 +99,9 @@ click(73,65)
 assert(choice(1)==2 and choice(2)==2 and choice(3)==2)
 local previous=mem[1]
 press('x',2,2,2)
-assert(mem[1]==previous+512)
+assert(mem[1]//2==previous//2+1)
 press('g',2,2,0)
-assert(mem[1]//512==previous//512+1)
+assert(mem[1]//2==previous//2+1)
 press('b',0,0,0)
 assert(playing)
 scroll=80
@@ -151,8 +151,10 @@ exit()
 assert(params[1]==0 and cursor==7 and rep==0 and left==2 and right==6 and mem[0]==0)
 print('Clip Manual: session lock and failed launch cleanup OK')
 
--- Use the third and first tracks to detect accidental positional FX edits.
-local fx={{'synth'},{'bass'},{'drums'}}
+-- Selection changes must not suppress any of the five lanes.
+local fx={{'synth'},{'bass'},{'drums'},{'four'},{'five'}}
+flags[4],flags[5]=0,0
+reaper.CountTracks=function() return #fx end
 local selected={3,1}
 local r=reaper
 r.EnumProjects=function() return current,'/tmp/Music.RPP' end
@@ -161,6 +163,8 @@ r.GetSelectedTrack=function(_,i) return selected[i+1] end
 r.GetTrackName=function(t) return true,'Track '..t end
 r.TimeMap_GetTimeSigAtTime=function() return 4,4,100 end
 r.CountTempoTimeSigMarkers=function() return 0 end
+r.GetSetMediaTrackInfo_String=function() return true,'' end
+r.file_exists=function() return false end
 local value=r.GetMediaTrackInfo_Value
 r.GetMediaTrackInfo_Value=function(t,k) return k=='I_FXEN' and 1 or value(t,k) end
 local function add(t,_,_,where)
@@ -173,7 +177,7 @@ r.TrackFX_GetCount=function(t) return #fx[t] end
 r.TrackFX_GetFXGUID=function(t,i) return fx[t][i+1] end
 r.TrackFX_Delete=function(t,i) assert(table.remove(fx[t],i+1)=='player'..t) end
 r.TrackFX_SetParam=function(t,i,k,v)
-  assert(fx[t][i+1]=='player'..t and (k==1 or v==(t==3 and 1 or 2)))
+  assert(fx[t][i+1]=='player'..t and (k==1 or v==t))
   return true
 end
 mem[1]=123
@@ -181,20 +185,29 @@ manual()
 assert(not playing and mem[1]==123 and #fx[3]==1)
 selected={2}
 press('v',4,4,4)
-assert(playing and #fx[3]==2 and #fx[1]==2 and #fx[2]==1)
+assert(playing and #fx[3]==2 and #fx[1]==2 and #fx[2]==2 and #fx[5]==2 and choice(5)==4)
 table.insert(fx[3],1,'new')
 press(' ',4,4,4)
 assert(not playing and table.concat(fx[3])=='newdrums' and fx[1][1]=='synth')
 assert(left==2 and right==6 and cursor==7 and rep==0)
 r.TrackFX_AddByName=function(t,...)
-  if t==1 then return -1 end
+  if t==5 then return -1 end
   return add(t,...)
 end
 key=32
-assert(not pcall(frame) and not playing and mem[0]==0 and #fx[3]==2)
+local failure
+r.ShowMessageBox=function(msg) failure=msg end
+frame()
+assert(failure and not playing and mem[0]==0 and #fx[3]==2)
+for t=1,5 do assert(fx[t][1]~='player'..t) end
 exit()
 r.TakeIsMIDI=function() return false end
-assert(not pcall(manual))
+r.GetSetMediaTrackInfo_String=function() return true,"" end
+r.file_exists=function() return false end
+manual()
+key=32 frame()
+assert(#fx[1]==1)
+frame()
 r.TakeIsMIDI=function() return true end
 r.CountTempoTimeSigMarkers=function() return 1 end
 assert(not pcall(manual))

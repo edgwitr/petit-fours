@@ -15,16 +15,17 @@ else
 end
 local bank=dofile(dir..'bank.lua')
 local folder=ordinary and path:match('^(.+)[/\\]')
-local rows=dofile(dir..'clips.lua').read(tracks,folder,bank)
+local rows=dofile(dir..'clips.lua').read(ordinary and tracks or nil,folder,bank)
 if audio then rows={false,false,assert(rows[1])} end
 if not ordinary then
   assert(#rows==3)
   tracks={r.GetTrack(0,0),r.GetTrack(0,1),r.GetTrack(0,2)}
 end
-lengths=lengths or (ordinary and {{1,1,1,1},{1,1,1,1},{1,1,1,1}})
+lengths=lengths or (ordinary and {})
   or (audio and {{1,1,1,1},{1,2,1,1},{1,1,1,4}}) or {{3,2,1,1},{1,2,1,1},{1,1,1,4}}
 -- Opening an ordinary project must not arm FX or claim shared memory.
 for i,row in ipairs(rows) do
+  lengths[i]=lengths[i] or {1,1,1,1}
   if row and row.folder then
     for j,clip in ipairs(row) do lengths[i][j]=clip.bars or 1 end
   end
@@ -51,9 +52,22 @@ local read,write=r.gmem_read,r.gmem_write
 assert(read(0)==0,'Clip Lab already running')
 write(1,0) -- Automated plans use the individual lane addresses.
 local session=math.random(1,16777215)
-local players,expected,flags={},{},{}
+-- Pack only populated rows. Sample data follows the last lane, never its track number.
+local lanes,waves={},0
 for i,row in ipairs(rows) do
-  local t=tracks[i]
+  if not ordinary or (not row.bypass and (row.kind or (not row.folder and
+      (#row[1]+#row[2]+#row[3]+#row[4]>0)))) then
+    lanes[#lanes+1]=i
+    if row and row.kind=='wav' then waves=waves+1 end
+  end
+end
+assert(#lanes<=511,'Shared memory full (511 populated lanes)')
+local samples=(#lanes+1)*16384
+local budget=math.min(1000000,(8388608-samples)//(2*math.max(1,waves)))
+local players,expected,flags={},{},{}
+lab.lanes=lanes
+for lane,i in ipairs(lanes) do
+  local row,t=rows[i],tracks[i]
   flags[t]=r.GetMediaTrackInfo_Value(t,'I_PERFFLAGS')
   if not ordinary then
     local _,name=r.TrackFX_GetFXName(t,0,'')
@@ -66,7 +80,7 @@ for i,row in ipairs(rows) do
       players[#players+1]={t,fx,r.TrackFX_GetParam(t,fx,1)}
     end
   end
-  local base=i*16384
+  local base=lane*16384
   for k=8,13 do write(base+k,0) end
   expected[i]={[0]={0,0}}
   write(base+2,0)
@@ -76,7 +90,10 @@ for i,row in ipairs(rows) do
     assert(math.type(span)=='integer' and span>=1 and span<=(row and row.folder and 64 or 4),'Invalid clip length')
     write(base+16+col,span)
   end
-  if row and row.kind then bank.load(row,i) end
+  if row and row.kind=='wav' then
+    bank.load(row,lane,samples,budget)
+    samples=samples+2*budget
+  end
   if not row then
     dofile(dir..'audio.lua')(t,i,expected[i])
   elseif row.kind~='wav' then
@@ -92,7 +109,7 @@ for i,row in ipairs(rows) do
       expected[i][col]={#ev//2,hash,ev}
     end
   end
-  write(base,i)
+  write(base,lane)
   for j=0,3 do write(base+34+4*j,-1) end
 end
 local old=r.GetCursorPosition()
@@ -126,17 +143,18 @@ local function stop()
   end
   if restore then restore() end
 end
-r.atexit(stop)
+if not manual then r.atexit(stop) end
 
 local function start(loop)
   assert(read(0)==0,'Clip Lab already running')
   if ordinary then
-    for i,t in ipairs(tracks) do
+    for lane,i in ipairs(lanes) do
+      local t=tracks[i]
       local player=rows[i].kind=='wav' and 'stereo' or 'MIDI'
       local fx=r.TrackFX_AddByName(t,'JS: Petit Fours - Clip Lab ('..player..' test)',false,-1000)
       assert(fx>=0,'Install Petit Fours Clip Lab players')
       inserted[t]=r.TrackFX_GetFXGUID(t,fx)
-      assert(r.TrackFX_SetParam(t,fx,0,i) and r.TrackFX_SetParam(t,fx,1,session))
+      assert(r.TrackFX_SetParam(t,fx,0,lane) and r.TrackFX_SetParam(t,fx,1,session))
     end
   end
   if loop then

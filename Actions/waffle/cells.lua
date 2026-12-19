@@ -41,21 +41,22 @@ function C.input()
   return click and 'menu' or nil
 end
 
-function C.edit(ui,bank,rows,i,j,action)
+function C.edit(ui,bank,rows,i,j,action,editor)
   local row=rows[i]
   local clip=row[j]
   local canEdit=row.kind~='wav' and not clip.missing
+  assert(not row.bypass,'Thru: enable track FX and use an empty or MIDI-only arrangement')
   if action=='menu' then
     g.x,g.y=g.mouse_x,g.mouse_y
-    local selected=g.showmenu('Load MIDI or WAV…|'..(clip.kind and '' or '#')..'Loop length…|'..
-      (clip.file and '' or '#')..'Clear cell|'..(canEdit and '' or '#')..'Edit MIDI (M)')
-    action=({'open','length','clear','midi'})[selected]
+    local selected=g.showmenu('Load MIDI or WAV…|'..(clip.kind and clip.file and '' or '#')..'Loop length…|'..
+      (clip.file and '' or '#')..'Clear cell|'..(canEdit and '' or '#')..'REAPER MIDI (M)|'..(canEdit and '' or '#')..'Step grid (P)')
+    action=({'open','length','clear','midi','grid'})[selected]
     if not action then return end
   end
   local path,bars,body
-  if action=='midi' then
+  if action=='midi' or action=='grid' then
     assert(canEdit,'Choose an empty or MIDI cell on a non-audio track')
-    return 'midi'
+    return action
   elseif type(action)=='table' then
     path,bars,body='notes.mid',action.bars,action:encode()
   elseif action=='open' then
@@ -63,6 +64,7 @@ function C.edit(ui,bank,rows,i,j,action)
     if not ok then return end
     path=file
   elseif action=='length' then
+    assert(not clip.kind or clip.file,'Save the MIDI as a clip first')
     if not clip.kind then return end
     local ok,s=r.GetUserInputs('Clip length',1,'Bars (1–64)',tostring(clip.bars))
     if not ok then return end
@@ -73,8 +75,9 @@ function C.edit(ui,bank,rows,i,j,action)
     -- Pin the other numbered folders too, so track reordering preserves them.
     for k,v in ipairs(rows) do
       if k==i then bank.save(changed)
-      elseif v.folder and not v.saved then bank.save(v) end
+      elseif v.folder and not v.saved and not v.source then bank.save(v) end
     end
+    if editor and editor.close then editor:close() end
   end)
   rows[i]=changed
 end

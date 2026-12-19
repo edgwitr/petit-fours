@@ -1,8 +1,8 @@
 @init
 function clip_enter(n) local(target request scene) (
   request=gmem[1];
-  scene=floor(request/512);
-  target=request ? (request>>((slider1-1)*3))&7 : gmem[base];
+  scene=floor(request/2);
+  target=request ? gmem[base+70+(request&1)] : gmem[base];
   target=min(4,max(0,floor(target)));
   bank=gmem[base+14];
   span=max(1,min(bank ? 64 : 4,floor(gmem[base+16+target])));

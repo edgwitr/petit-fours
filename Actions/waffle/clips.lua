@@ -5,13 +5,22 @@ function C.read(tracks,folder,bank)
   for i=1,tracks and #tracks or r.CountTracks(0) do
     local t=tracks and tracks[i] or r.GetTrack(0,i-1)
     local row={guid=r.GetTrackGUID(t),{},{},{},{}}
-    local found=false
+    local found,unsupported=false,false
     for j=0,r.CountTrackMediaItems(t)-1 do
       local it=r.GetTrackMediaItem(t,j)
       local start=r.GetMediaItemInfo_Value(it,'D_POSITION')
       local stop=start+r.GetMediaItemInfo_Value(it,'D_LENGTH')
       local take=r.GetActiveTake(it)
-      if take and r.TakeIsMIDI(take) and r.GetMediaItemInfo_Value(it,'B_MUTE')==0 then
+      if tracks and take and r.GetMediaItemInfo_Value(it,'B_MUTE')==0 and start<r.TimeMap2_QNToTime(0,16) then
+        if not r.TakeIsMIDI(take) then unsupported=true
+        elseif r.GetMediaItemInfo_Value(it,'B_LOOPSRC')~=0 then
+          local length,qn=r.GetMediaSourceLength(r.GetMediaItemTake_Source(take))
+          local span=r.TimeMap2_timeToQN(0,stop)-r.TimeMap2_timeToQN(0,start)
+          if not qn or r.GetMediaItemTakeInfo_Value(take,'D_STARTOFFS')~=0 or
+             span*r.GetMediaItemTakeInfo_Value(take,'D_PLAYRATE')>length+1e-6 then unsupported=true end
+        end
+      end
+      if start<r.TimeMap2_QNToTime(0,16) and take and r.TakeIsMIDI(take) and r.GetMediaItemInfo_Value(it,'B_MUTE')==0 then
         local _,count=r.MIDI_CountEvts(take)
         for n=0,count-1 do
           local ok,_,muted,a,b,ch,pitch,vel=r.MIDI_GetNote(take,n)
@@ -32,12 +41,14 @@ function C.read(tracks,folder,bank)
         end
       end
     end
-    if folder and r.CountTrackMediaItems(t)==0 then
-      local number=r.GetMediaTrackInfo_Value(t,'IP_TRACKNUMBER')
-      row=bank.row(folder,number,t)
+    if tracks then
+      if folder then
+        row=bank.row(folder,r.GetMediaTrackInfo_Value(t,'IP_TRACKNUMBER'),t,found and not unsupported and row or nil)
+      elseif not found or unsupported then
+        row={{},{},{},{}}
+      end
+      row.bypass=unsupported or r.GetMediaTrackInfo_Value(t,'I_FXEN')==0
       found=true
-    elseif tracks then
-      assert(found,"No MIDI notes in the first four bars of lane "..i)
     end
     if found then rows[#rows+1]=row end
   end

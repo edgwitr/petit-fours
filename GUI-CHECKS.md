@@ -522,3 +522,5 @@ REAPER 7.86、macOS arm64。Glasshouse の 3 トラック目の Biscuit を原�
 - [ ] Finder からの実ドロップ、右クリック操作、別倍率。Lua の模擬通知では 2 列目へのドロップ、隙間・Rest への誤入力、トラック順変更、解除後のファイル保持を確認。
 - [x] セルのピアノロールを macOS REAPER 7.86、Chocolat と Whipped Cream の約 350 / 260 幅で目視。Biscuit の F#2 を矢印と Space で追加し、Enter で確定。ループの出音、RPP にアイテムがないこと、開き直した後の追加音を確認。
 - [ ] ピアノロールの実機マウス操作と別倍率。左クリック、右クリック選択、長さと強さの変更は Lua の模擬入力で検査。
+- [x] macOS REAPER 7.86、AllTracks.RPP。1 本選択で 5 行表示。Chocolat / Whipped Cream 約 350・260 幅でセル確認。4 行目 Percussion の S1 で標準 MIDI エディターから 64 分音符を追加し、再度開いて確認。5 行目 Fill の空セルはキャンセル。WAV 2 行と MIDI 2 行の同時再生を試聴。停止・保存後の RPP に一時アイテムとプレイヤーなし。
+- [ ] 別倍率、実機での既存アレンジ上の編集、Undo、極端な多トラック時の負荷を検証する。

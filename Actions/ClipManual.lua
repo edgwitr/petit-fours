@@ -8,6 +8,7 @@ local lab=loadLab(lengths,true)
 local cells=dofile(dir..'cells.lua')
 local content,bank=lab.rows,lab.bank
 local editor
+local native=dofile(dir..'native.lua')
 local roll=dofile(dir..'roll.lua')
 local focusI,focusJ=1,1
 local project=lab.project
@@ -19,17 +20,21 @@ local choices={1,2,3}
 local tracks=lab.tracks
 local ordinary=lab.ordinary
 if ordinary then
-  choices={1,1,1}
-  for i,t in ipairs(tracks) do names[i]=ui.name(t) end
+  for i,t in ipairs(tracks) do names[i],choices[i]=ui.name(t),1 end
 end
-local scene=0
+local scene,page=0,0
+local bases={}
 local function publish()
-  -- One write publishes all three choices and a scene restart counter.
-  r.gmem_write(1,512*scene+choices[1]+8*choices[2]+64*choices[3])
+  -- Publish the inactive page in one write so a scene changes as a unit.
+  page=1-page
+  for i,base in pairs(bases) do r.gmem_write(base+70+page,choices[i]) end
+  r.gmem_write(1,2*scene+page)
 end
 local function start()
   if not lab then lab=loadLab(lengths,true,tracks) end
   content,spans=lab.rows,lab.lengths
+  bases={}
+  for lane,i in ipairs(lab.lanes) do bases[i]=lane*16384 end
   scene=1
   publish()
   local ok,err=pcall(lab.start,true)
@@ -40,32 +45,67 @@ local function stop()
 end
 local function selectCell(i,col)
   if i then choices[i]=col else
-    choices={col,col,col}
+    for j=1,#tracks do choices[j]=col end
     scene=scene+1
   end
   if lab then publish()
   elseif col~=0 then start() end
 end
+local function dismiss()
+  if editor and editor.close then editor:close() end
+  editor=nil
+end
+r.atexit(function() dismiss() stop() end)
 local function editCell(action)
   local i,j=focusI,focusJ
-  local ok,result=pcall(cells.edit,ui,bank,content,i,j,action)
-  if not ok then r.ShowMessageBox(tostring(result),'Clips',0)
-  elseif result=='midi' then
-    editor=roll.new(content[i][j],names[i]..'  /  S'..j)
-  else
-    spans[i][j]=content[i][j].bars or 1
-    if editor then choices[i],editor=j,nil end
+  local ok,err=pcall(function()
+    local applying=action=='apply'
+    if applying then
+      assert(r.ValidatePtr2(project,tracks[i],'MediaTrack*'),'Track removed')
+      action=editor.read and editor:read() or editor
+    end
+    local result=cells.edit(ui,bank,content,i,j,action,applying and editor)
+    if result=='midi' or result=='grid' then
+      local draft=roll.new(content[i][j],names[i]..'  /  S'..j)
+      editor=result=='grid' and draft or native.open(project,tracks[i],draft)
+    else
+      spans[i][j]=content[i][j].bars or 1
+      if editor then choices[i],editor=j,nil end
+    end
+  end)
+  if not ok then r.ShowMessageBox(tostring(err),'Clips',0) end
+end
+
+local scroll=0
+local function refresh()
+  if not ordinary then return end
+  local changed=#tracks~=r.CountTracks(project)
+  if not changed then
+    for i,t in ipairs(tracks) do
+      if t~=r.GetTrack(project,i-1) then changed=true break end
+    end
   end
+  if not changed then return end
+  stop()
+  dismiss()
+  local previous={}
+  for i,t in ipairs(tracks) do previous[t]=choices[i] end
+  local nextLab=loadLab(lengths,true)
+  tracks,content,spans=nextLab.tracks,nextLab.rows,nextLab.lengths
+  focusI,focusJ,scroll=1,1,0
+  for i,t in ipairs(tracks) do names[i],choices[i]=ui.name(t),previous[t] or 1 end
 end
 local function frame()
   local k=g.getchar()
   if k<0 or (k==27 and not editor) or r.EnumProjects(-1,'')~=project then
+    dismiss()
     stop()
     g.quit()
     return
   end
+  if not editor and (r.GetPlayState()==0 or lab) then refresh() end
   for i,t in ipairs(tracks) do
-    if not r.ValidatePtr2(project,t,'MediaTrack*') then stop() g.quit() return end
+    if not r.ValidatePtr2(project,t,'MediaTrack*') and not editor then stop() g.quit() return end
   end
   local state=r.GetPlayState()
   if lab and state~=1 then stop() end
@@ -73,14 +113,14 @@ local function frame()
   local action=cells.input()
   local editing=ordinary and state==0 and not lab
   if editing and not editor then
-    if k==9 then
+    if k==9 and #tracks>0 then
       focusJ=focusJ%4+1
       if focusJ==1 then focusI=focusI%#tracks+1 end
     end
-    if k==109 then action='midi' elseif k==111 then action='open' elseif k==108 then action='length' end
+    if k==112 then action='grid' elseif k==109 then action='midi' elseif k==111 then action='open' elseif k==108 then action='length' end
   end
   local editI,editJ
-  if action=='midi' or action=='open' or action=='length' then editI,editJ=focusI,focusJ end
+  if action=='grid' or action=='midi' or action=='open' or action=='length' then editI,editJ=focusI,focusJ end
   local q=lab and r.TimeMap2_timeToQN(0,r.GetPlayPosition()) or 0
   local bar=math.floor(q/4)
   ui.theme()
@@ -90,8 +130,8 @@ local function frame()
   ui.focusCount=0
   if editor then
     local result=editor:frame(ui,k,editing,action=='menu')
-    if result=='cancel' then editor=nil
-    elseif result=='apply' and editing then editCell(editor) end
+    if result=='cancel' then dismiss()
+    elseif result=='apply' and editing then editCell('apply') end
     g.update()
     r.defer(frame)
     return
@@ -103,7 +143,9 @@ local function frame()
     if lab then stop() else start() end
   end
   if k==32 and not locked then ui.pending=toggle end
-  if w<32 or g.h<240 or (w<128 and g.h<620) then
+  if #tracks==0 then
+    ui.text(0,4,g.w,'Add a track',5,13,true)
+  elseif w<32 or g.h<240 or (w<128 and g.h<620) then
     ui.text(0,4,g.w,'Clips   /   widen',5,13,true)
   else
     local tall=g.h>=380
@@ -123,12 +165,17 @@ local function frame()
       local offset=(screen-sy)*(below<sy and -1 or 1)-r.GetMediaTrackInfo_Value(first,'I_TCPY')
       if offset>=36 and offset<g.h then header=math.floor(offset) end
     end
+    local rowHeight=math.min(mini and 208 or 136,(g.h-header)//3)
+    if not aligned and (g.mouse_wheel or 0)~=0 then
+      scroll=math.max(0,math.min(#tracks-3,scroll+(g.mouse_wheel>0 and -1 or 1)))
+    end
+    g.mouse_wheel=0
     for i,track in ipairs(tracks) do
       local y=header+r.GetMediaTrackInfo_Value(track,'I_TCPY')
       local height=r.GetMediaTrackInfo_Value(track,'I_TCPH')
       if not aligned then
-        height=math.min(mini and 208 or 136,(g.h-header)//3)
-        y=header+(i-1)*height
+        height=rowHeight
+        y=header+(i-1-scroll)*height
       end
       local top=math.max(header,y)
       local edge=math.min(g.h,y+height)
@@ -152,22 +199,23 @@ local function frame()
       end
     end
     for i=1,#tracks do
-      local line=keys[i]
-      local base=i*16384
+      local line=keys[i] or '1234-'
+      local base=bases[i]
       local y,rh=table.unpack(rows[i])
-      local hot=k>0 and k<128 and line:find(string.char(k):lower(),1,true)
-      if hot and not locked then ui.pending=function() selectCell(i,hot%5) end end
-      if rh>=21 then
+      local hot=keys[i] and k>0 and k<128 and line:find(string.char(k):lower(),1,true)
+      if hot and not locked and not (content[i] and content[i].bypass) then ui.pending=function() selectCell(i,hot%5) end end
+      if rh>=(mini and 65 or 16) then
         local inset=rh>=60 and 25 or 2
         local height=(rh-inset)//(mini and 5 or 1)
-        local addr=base+32+4*(bar%4)
-        local active=lab and r.gmem_read(addr+2)==bar and r.gmem_read(addr+1)
-        local phase=lab and r.gmem_read(base+24+bar%4) or 0
+        local addr=(base or 0)+32+4*(bar%4)
+        local active=lab and base and r.gmem_read(addr+2)==bar and r.gmem_read(addr+1)
+        local phase=lab and base and r.gmem_read(base+24+bar%4) or 0
         local length=active and lab.lengths[i][active] or 1
         local target=choices[i]
         if inset==25 then
+          if ordinary then names[i]=ui.name(tracks[i]) end
           ui.text(pad,y-3,mini and w or w-48,names[i],4,15,mini)
-          local status=active==0 and 'Rest' or active and ('%d/%d'):format(phase+1,length) or ''
+          local status=content[i] and content[i].bypass and 'Thru' or active==0 and 'Rest' or active and ('%d/%d'):format(phase+1,length) or ''
           if not mini then ui.text(g.w-pad-45,y-3,45,status,5,13,true) end
         end
         for j=1,5 do
@@ -176,13 +224,14 @@ local function frame()
           local top=y+inset+(j-1)//cols*height
           local row=content[i]
           local clip=row and row[j]
-          local fileCell=clip and row.folder
+          local fileCell=clip and row.folder and not row.bypass
           local empty=fileCell and not clip.kind
           local hover=g.mouse_x>=x and g.mouse_x<x+width-4 and g.mouse_y>=top and g.mouse_y<top+height-5
           if hover and j<5 and action and not editI then editI,editJ=i,j end
           local on=active==col
           local queued=target==col and not on
           local label=line:sub(j,j):upper()
+          if not keys[i] then label=j==5 and '–' or 'S'..j end
           local split=height>=49 and width>=44
           local detail
           if split or width>=68 then
@@ -191,23 +240,25 @@ local function frame()
             if not split then label=label..' '..detail end
           end
           local function play()
-            if empty and editing then
+            if fileCell and editing and g.mouse_cap&8~=0 then
+              editI,editJ,action=i,j,'midi'
+            elseif empty and editing then
               editI,editJ,action=i,j,'open'
             else selectCell(i,col) end
           end
           local accent=on and 6 or queued and (lab and 8 or 5)
-          if empty then accent=nil end
+          if empty or (row and row.bypass) then accent=nil end
           if fileCell and editing and focusI==i and focusJ==j then
             ui.box(x-1,top-1,width-2,height-3,6)
           end
-          ui.button(x,top,width-4,split and '' or empty and '+' or label,not locked and play,accent,height-5)
+          ui.button(x,top,width-4,split and '' or empty and '+' or label,not locked and not (row and row.bypass) and play,accent,height-5)
           if split then
             local ink=(accent or (hover and not locked)) and 1
             local middle=top+(height-5)//2
             if empty then
               ui.text(x,middle-15,width-4,clip.missing and '?' or '+',ink or 5,17,true)
             elseif clip and (clip.peaks or #clip>0) then
-              ui.text(x,top-4,width-4,line:sub(j,j):upper()..'  '..detail,ink or 4,11,true)
+              ui.text(x,top-4,width-4,label..'  '..detail,ink or 4,11,true)
               cells.draw(ui,clip,x+5,top+22,width-14,height-37,ink or (clip.peaks and 6 or 8),spans[i][j])
             else
               ui.text(x,middle-24,width-4,label,ink or 5,12,true)
@@ -224,9 +275,16 @@ local function frame()
       ui.text(pad,bottom,w,narrow and 'Space   /   Esc' or 'Space  Play / Stop     Esc  Close',5,13,true)
     end
   end
-  if ui.pending and not action then ui.pending() end
+  if ui.pending and not action then
+    local ok,err=pcall(ui.pending)
+    if not ok then
+      if not ordinary then error(err) end
+      stop()
+      r.ShowMessageBox(tostring(err),'Clips',0)
+    end
+  end
   if action then
-    if editing and editI and content[editI].folder then
+    if editing and editI and content[editI] and content[editI].folder then
       focusI,focusJ=editI,editJ
       editCell(action)
     elseif action~='menu' then

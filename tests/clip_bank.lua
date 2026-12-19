@@ -10,7 +10,7 @@ reaper={
   TimeMap2_QNToTime=function() return 2.4 end,
   gmem_write=function(k,v) mem[k]=v end,
   CountTrackMediaItems=function() return 0 end,
-  GetMediaTrackInfo_Value=function(t,k) assert(k=='IP_TRACKNUMBER') return t end,
+  GetMediaTrackInfo_Value=function(t,k) if k=='I_FXEN' then return 1 end assert(k=='IP_TRACKNUMBER') return t end,
   GetTrackGUID=function(t) return tostring(t) end,
   GetSetMediaTrackInfo_String=function(track,key,value,set)
     assert(key=='P_EXT:PetitFoursClips')
@@ -29,7 +29,7 @@ for _,notes in ipairs(rows[1]) do
 end
 local at=65536+2000000
 rows[2][2]={}
-bank.load(rows[2],2)
+bank.load(rows[2],2,at,1000000)
 assert(mem[32768+65]==115200 and mem[32768+66]==0)
 assert(mem[at+500]~=0 and math.abs(mem[at+501]/mem[at+500]-.65)<.02)
 assert(not mem[at-1] and not mem[at+691200])
@@ -69,8 +69,8 @@ r.EnumProjects=function() return project,dir..'/test.RPP' end
 r.GetPlayState=function() return 0 end
 r.TimeMap_GetTimeSigAtTime=function() return 4,4,100 end
 r.CountTempoTimeSigMarkers=function() return 0 end
-r.CountSelectedTracks=function() return 1 end
-r.GetSelectedTrack=function() return 4 end
+r.CountTracks=function() return 1 end
+r.GetTrack=function() return 4 end
 r.GetTrackName=function() return true,'Empty' end
 r.GetMediaTrackInfo_Value=function(t,k)
   if k=='IP_TRACKNUMBER' then return oldValue(t,k) end
@@ -84,6 +84,7 @@ r.GetLastColorThemeFile=function() return '' end
 r.time_precise=function() return 0 end
 r.DockGetPosition=function() return 1 end
 r.defer=function(f) frame=f end
+r.atexit=noop
 r.Undo_BeginBlock2,r.Undo_EndBlock2,r.UpdateArrange=noop,noop,noop
 r.ShowMessageBox=function() errors=errors+1 end
 gfx.w,gfx.h,gfx.mouse_x,gfx.mouse_y=335,600,103,132
@@ -116,18 +117,18 @@ local function click(x,y,cap)
   gfx.mouse_cap=0
   press(0)
 end
-press(109)
+press(112)
 press(32)
 press(27)
 assert(state[4]==before)
-press(109)
+press(112)
 press(32)
 press(13)
 local changed=bank.row(dir,4,4)[2]
 assert(errors==2 and changed.bars==2 and #changed==#edited[2]-1)
 assert(changed.file~=edited[2].file and changed[#changed][2]==8)
 press(9)
-press(109)
+press(112)
 click(48,310)
 click(48,310,2)
 click(312,540)
@@ -144,3 +145,59 @@ assert(#saved==3 and saved[1][1]==1/99 and saved[1][2]==2/99 and saved[3][1]==4.
 assert(not pcall(cells.edit,ui,bank,rows,2,1,'midi'))
 for _,v in ipairs({changed,added,saved,edited[2]}) do os.remove(dir..'/'..v.file) end
 print('Roll: cancel, apply, insert, select, velocity, length, timing and retrigger OK')
+
+-- Arrangement-backed slots fall through to the untouched notes after Clear.
+local source={{{0,.25,0,61,100}},{{0,1,0,67,88}},{},{}}
+local overlay=bank.row(dir,8,8,source)
+assert(overlay.kind=='mid' and overlay[1]==source[1])
+local native=dofile('Actions/waffle/native.lua')
+local original,item,take={},{},{}
+local selected,tag,removed=true,nil,0
+r.CountSelectedMediaItems=function() return 1 end
+r.GetSelectedMediaItem=function() return original end
+r.SelectAllMediaItems=function(_,flag) selected=flag end
+r.SetMediaItemSelected=function(it,v) if it==original then selected=v end end
+r.CountTrackMediaItems=function() return 1 end
+r.GetProjectLength=function() return 13 end
+r.TimeMap2_timeToQN=function(_,v) return v end
+r.CreateNewMIDIItemInProj=function(t,a,b,qn)
+  assert(t==8 and a==16 and b==20 and qn)
+  return item
+end
+r.GetSetMediaItemInfo_String=function(it,k,v,set)
+  assert(it==item)
+  if set then tag=v end
+  return true,tag
+end
+r.GetActiveTake=function() return take end
+r.GetSetMediaItemTakeInfo_String=noop
+r.MIDI_GetPPQPosFromProjQN=function(_,q) return (q-16)*960 end
+r.MIDI_GetProjQNFromPPQPos=function(_,p) return p/960+16 end
+r.MIDI_InsertNote=function(_,_,_,a,b) assert(a==0 and b==240) return true end
+r.MIDI_Sort=noop
+r.Main_OnCommand=function(id) assert(id==40153 and not selected) end
+r.MIDIEditor_GetActive=function() return true end
+r.MIDIEditor_GetTake=function() return take end
+r.ValidatePtr=function() return true end
+r.GetMediaItemTrack=function() return 8 end
+r.MIDI_CountEvts=function() return true,1,0,0 end
+r.MIDI_GetNote=function() return true,false,false,60,300,0,64,91 end
+r.DeleteTrackMediaItem=function(t,it) assert(t==8 and it==item) removed=removed+1 end
+local function open() return native.open(project,8,roll.new(overlay[1],'Test')) end
+local e=open()
+assert(selected and e:valid())
+cells.edit(ui,bank,{overlay},1,1,e:read(),e)
+local loaded=bank.row(dir,8,8,source)
+assert(removed==1 and loaded[1][1][1]==1/16 and loaded[1][1][4]==64 and loaded[2]==source[2])
+assert(bank.edit(loaded,1)[1]==source[1] and source[1][1][4]==61)
+os.remove(dir..'/'..loaded[1].file)
+open():close()
+assert(removed==2)
+e=open()
+tag='another item'
+assert(not pcall(e.read,e))
+e:close()
+assert(removed==2)
+r.MIDIEditor_GetTake=function() return original end
+assert(not pcall(open) and removed==3 and selected)
+print('Native: isolated take, selection, timing, Apply, Clear, Cancel and editor mismatch OK')
