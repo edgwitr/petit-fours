@@ -57,11 +57,15 @@ assert(memory[0]==1)
 theme = "/tmp/Petit Fours - Whipped Cream.ReaperTheme"
 reaper.time_precise = function() return 100 end
 tick()
-assert(memory[0]==0)
-theme = "/tmp/Petit Fours - Chocolat.ReaperTheme"
+assert(memory[0]==2)
+theme = "/tmp/Default_7.0.ReaperThemeZip"
 reaper.time_precise = function() return 101 end
 tick()
 assert(memory[0]==1)
+theme = [[C:\音楽\ColorThemes\PETIT FOURS - WHIPPED CREAM.REAPERTHEMEZIP]]
+reaper.time_precise = function() return 102 end
+tick()
+assert(memory[0]==2)
 stop()
 assert(memory[0]==0)
 assert(setup(7):match("Restart") and read(path)==prior)

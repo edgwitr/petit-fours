@@ -30,6 +30,7 @@ for name in files:
 
 assert input_panels == {'Effects/panel.jsfx-inc'}, input_panels
 fx = root / 'Effects'
+assert 'ui_light=gmem[0]==2;' in (fx/'panel.jsfx-inc').read_text()
 modules = {Path(name).name for name in files if name.startswith('Effects/') and name.endswith('.jsfx')}
 # Check the public module table against the shipped files and stable rack IDs.
 menu = native_source.racks()

@@ -396,7 +396,7 @@ REAPER 7.86、macOS arm64。Glasshouse の 3 トラック目の Biscuit を原�
 - [x] Whipped Cream で 1 番をミュート、2 番をソロにして再生。両パネルの色と再生表示を確認し、停止して両方解除。
 - [x] 各テーマの 117 枚を標準画像と比較し、寸法とピンクのガイド位置を確認。生成画像の検査は `python3 tests/themes.py`。
 - [x] FX 電源・位相・モニターなどを加え、各 177 枚の寸法とガイドを比較。Glasshouse の 1 番で FX バイパスを切り替え、トラックとミキサーでミントからベリーに変わることを確認し、元に戻した。
-- [x] Ganache は Chocolat で暗色、Whipped Cream と Default で明色。REAPER を完全終了し、手動アクション登録を外して再起動。自動起動のみで Ganache と Cinnamon が暗色、Cinnamon は Caramel、Position 43%。
+- [x] 旧仕様では Ganache は Chocolat で暗色、Whipped Cream と Default で明色。REAPER を完全終了し、手動アクション登録を外して再起動。自動起動のみで Ganache と Cinnamon が暗色、Cinnamon は Caramel、Position 43%。
 - [x] 7439bf8 と全 80 製品のスライダー定義を照合。旧 Theme を除く 507 件の番号・初期値・範囲・名称が一致。
 - [ ] 150・200% の実機表示と、録音待機の各モードを点検する。
 
@@ -411,3 +411,9 @@ REAPER 7.86、macOS arm64。Glasshouse の 3 トラック目の Biscuit を原�
 - [x] macOS の登録済み REAPER 7.86、Glasshouse でトラック名、ミキサー、マスターの背景を確認。再生中に緑のメーター、停止後にピークと RMS の数値を確認。
 - [x] [Lua 検査](tests/theme_setup.lua) は Lua 5.4 で REAPER API を模擬し、一時フォルダに対して導入、再実行、キャンセル、既存処理と BOM の保持、旧ローダー移行、解除、壊れた設定の拒否を確認。実行例は `d=$(mktemp -d /tmp/pf-theme.XXXXXXXX) && mkdir "$d/Scripts" && lua tests/theme_setup.lua "$d"`。
 - [ ] 新しい設定アクションによるインストールから再起動までを、Windows・macOS・Linux の新規 REAPER 環境で確認する。
+
+### Chocolat を既定にする
+
+- [x] 登録済み REAPER 7.86 を再起動。Glasshouse の Whipped Cream で縦横のスクロールバーと拡大縮小ボタン、1 トラック目の Ganache の明色表示を確認。
+- [x] Lua の模擬テストで Chocolat、Whipped Cream、Default、連動停止を確認。共通パネルはフラグが 2 のときだけ明色。
+- [ ] 実機でセットアップなしの暗色表示と Default への切り替え後の暗色表示を確認。

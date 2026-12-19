@@ -16,9 +16,10 @@ local function follow()
     next_check = now + 0.25
     local path = r.GetLastColorThemeFile() or ""
     local name = (path:match("[^/\\]+$") or ""):lower()
-    local dark = name == "petit fours - chocolat.reapertheme"
-              or name == "petit fours - chocolat.reaperthemezip"
-    r.gmem_write(0, dark and 1 or 0)
+    local light = name == "petit fours - whipped cream.reapertheme"
+               or name == "petit fours - whipped cream.reaperthemezip"
+    -- 0 = no listener, 1 = Chocolat, 2 = Whipped Cream.
+    r.gmem_write(0, light and 2 or 1)
   end
   r.defer(follow)
 end

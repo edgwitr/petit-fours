@@ -11,8 +11,8 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 ## テーマ連動
 
 [Theme.lua](Theme.lua) は REAPER 内蔵 Lua で 0.25 秒ごとにテーマのファイル名を確認する。
-`Petit Fours - Chocolat.ReaperTheme` または同名の ReaperThemeZip だけがダーク表示になる。別名保存したテーマはライト表示。
-共有メモリ `PetitFoursTheme` の 0 番が表示フラグ、1 番が二重起動を避けるための番号。音声処理やプロジェクトの保存データには触れない。
+`Petit Fours - Whipped Cream.ReaperTheme` または同名の ReaperThemeZip だけがライト表示になる。未設定時、別名保存したテーマ、その他のテーマは Chocolat 表示。
+共有メモリ `PetitFoursTheme` の 0 番が表示フラグ（0 は未連動、1 は暗色、2 は明色）、1 番が二重起動を避けるための番号。音声処理やプロジェクトの保存データには触れない。
 
 ### 配布先で自動起動する
 
@@ -22,8 +22,8 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 
 設定先は実行中の REAPER が返すリソースフォルダの `Scripts/__startup.lua`。既存ファイルは同じ場所に `.petit-fours.bak`（重複時は連番）として保存し、先頭に区切り付きで連動処理を追加する。起動ファイルの構文や区切りに問題があれば書き込みを中止する。旧版の単独ローダーは移行できる。既存の起動処理へ旧ローダーを手動で混ぜた場合はその部分だけを外してから使う。
 
-- 更新時は新しい配布元の `Theme Setup.lua` を再実行して Yes、解除時は No を選び、REAPER を再起動する。Cancel は変更しない。
-- 今回だけ使う場合は `Theme.lua` を直接実行する。停止するとライト表示に戻る。
+- 旧版のセットアップで自動起動を設定した場合も、Effects と一緒に連動処理を更新する。更新時は新しい配布元の `Theme Setup.lua` を再実行して Yes、解除時は No を選び、REAPER を再起動する。Cancel は変更しない。
+- 今回だけ使う場合は `Theme.lua` を直接実行する。停止すると Chocolat に戻る。
 - JSFX 単体の利用に設定は不要。テーマ本体の導入は [Themes](../Themes/README.md) を参照。
 
 ## Touch & Assign

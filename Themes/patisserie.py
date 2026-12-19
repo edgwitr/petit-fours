@@ -1,7 +1,8 @@
 """Toolbar, automation and transport decorations for the Default 7 layouts."""
 import re
+import zlib
 from struct import unpack_from
-from confections import render, COCOA, BISCUIT, Sprite, mix
+from confections import chunk, PINK, render, COCOA, BISCUIT, Sprite, mix
 
 
 def stroke(c, ink, *points, width=1.8):
@@ -168,6 +169,46 @@ def tempo(c,key,p,face):
         c.dot(4,4,1,ink)
 
 
+def scrollbar(data,w,h,p):
+    # Default 7 stores the scroll and zoom states together as unfiltered RGBA.
+    # Keep native stretch markers, transparency and the layout of every state.
+    compressed = bytearray()
+    pos = 8
+    while pos < len(data):
+        size,tag = unpack_from('>I4s',data,pos)
+        if tag==b'IDAT':
+            compressed.extend(data[pos+8:pos+8+size])
+        pos += size+12
+    raw = bytearray(zlib.decompress(compressed))
+    stride = 1+4*w
+    if data[24:29]!=bytes((8,6,0,0,0)) or len(raw)!=stride*h or any(raw[::stride]):
+        raise ValueError('Unsupported Default 7 scrollbar format')
+    caramel = mix(p['apricot'],p['panel'],.32)
+    def shade(pixel):
+        r,g,b,a = pixel
+        if not a or pixel==PINK or pixel==b'\xff\xff\x00\xff':
+            return pixel
+        if (r,g,b) in ((51,51,51),(171,177,177),(48,66,71)):
+            color = p['panel']
+        elif (r,g,b) in ((89,89,89),(0,0,0)):
+            color,a = caramel,255
+        elif (r,g,b) in ((106,106,106),(141,141,141)):
+            color,a = p['apricot'],255
+        elif g-r>30:
+            color = p['mint'] if r<100 else p['paper']
+        else:
+            color = mix(p['ink'],p['base'],max(0,1-abs(r-51)/80))
+        return color+bytes([a])
+    colors = {}
+    for y in range(h):
+        for j in range(y*stride+1,(y+1)*stride,4):
+            pixel = bytes(raw[j:j+4])
+            if pixel not in colors:
+                colors[pixel] = shade(pixel)
+            raw[j:j+4] = colors[pixel]
+    return data[:33]+chunk(b'IDAT',zlib.compress(raw))+chunk(b'IEND',b'')
+
+
 def decorate(path,data,p,light):
     folder,_,file = path.rpartition('/')
     s = {'':1,'150':1.5,'200':2}.get(folder)
@@ -175,6 +216,8 @@ def decorate(path,data,p,light):
         return data
     key = file[:-4]
     w,h = unpack_from('>II',data,16)
+    if light and key in ('scrollbar','scrollbar_3','midi_inline_scrollbar'):
+        return scrollbar(data,w,h,p)
     if light and key.startswith(('meter_bg_','meter_strip_','meter_clip_')):
         c = Sprite(w,h,s)
         if key.startswith('meter_clip_'):

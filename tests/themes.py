@@ -27,6 +27,11 @@ def check_controls(z, folder, scale):
             assert rows[0][:4] in (bytes.fromhex('ffff00ff'),bytes.fromhex('ff00ffff'))
             assert bytes.fromhex('262626ff') not in b''.join(rows)
         if scale==1:
+            for key in ('scrollbar','scrollbar_3'):
+                rows = pixels(key)
+                assert sum(row.count(bytes.fromhex('ff00ffff')) for row in rows)==151
+                assert min(rows[8][32:35])>190
+                assert len({rows[y][32:36] for y in (8,42,59,76)})==4
             for key in ('meter_bg_h','meter_bg_v','meter_strip_v','meter_strip_h',
                         'meter_strip_v_rms','meter_clip_v','meter_clip_v_rms2'):
                 rows = pixels(key)

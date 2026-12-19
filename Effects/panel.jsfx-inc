@@ -128,9 +128,9 @@ function ui_write(id,value,finish) local(mask) (
 function ui_warning() (ui_light ? gfx_set(0.72,0.11,0.08,1) : gfx_set(1,0.35,0.25,1););
 function ui_orange() (ui_light ? gfx_set(0.66,0.29,0.05,1) : gfx_set(1,0.68,0.37,1););
 function ui_blue() (ui_light ? gfx_set(0.11,0.34,0.64,1) : gfx_set(0.45,0.71,1,1););
-// Theme.lua publishes only the Chocolat flag. Without it the panel stays light.
+// Only an explicit Whipped Cream signal overrides the Chocolat default.
 function ui_palette(r,g,b,lr,lg,lb) (
-  ui_light=gmem[0]!=1;
+  ui_light=gmem[0]==2;
   ui_light ? (ui_r=lr; ui_g=lg; ui_b=lb;) : (ui_r=r; ui_g=g; ui_b=b;);
 );
 function ui_begin(width,height,title,subtitle,r,g,b,lr,lg,lb) (
