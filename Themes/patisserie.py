@@ -216,6 +216,10 @@ def decorate(path,data,p,light):
         return data
     key = file[:-4]
     w,h = unpack_from('>II',data,16)
+    if key == 'mcp_extmixbg':
+        c = Sprite(w,h,s)
+        c.box(w/2,h/2,w,h,0,p['paper'])
+        return c.png()
     if light and key in ('scrollbar','scrollbar_3','midi_inline_scrollbar'):
         return scrollbar(data,w,h,p)
     if light and key.startswith(('meter_bg_','meter_strip_','meter_clip_')):

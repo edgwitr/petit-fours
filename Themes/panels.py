@@ -39,7 +39,10 @@ def layout(text,p):
     anchor='Layout "200%_C" "200"'
     start=text.index(anchor)
     end=text.index('endLayout',start)+len('endLayout')
-    return text[:end]+'\n'+waffle(p)+text[end:]
+    tcp=text[:end]+'\n'+waffle(p)
+    start=text.index('drawMcp C 2',end)
+    stop=text.index('endLayout',start)+len('endLayout')
+    return tcp+text[end:stop]+'\n'+mixer(p)+text[stop:]
 
 
 def frame(s,p):
@@ -156,7 +159,59 @@ def waffle(p):
                       f'set tcp.folder h<{px(56)} [0] '+rect(11,33,20,14),
                       'set tcp.foldercomp folderstate==1 '+rect(11,4,20,18)+' [0]',
                       'set tcp.trackidx folderstate==1 [0] .',
+                      f'set tcp.fxlist h<{px(107)} [0] + [0 0 w h] [{px(35)} {px(59)} {px(-66)} {px(-68)}]',
+                      f'set tcp.fxlist.font [{1 if s==1 else 6 if s==1.5 else 11} {px(20)} {px(100)} {px(280)}]',
+                      f'set tcp.custom.waffleCake h>{px(107)-1} [0] .',
+                      'front tcp.fxlist',
                       'front tcp.meter tcp.folder tcp.foldercomp tcp.trackidx tcp.recinput tcp.recmon tcp.label',
                       'endLayout'])
         layouts.extend(lines)
+    return '\n'.join(layouts)+'\n'
+
+
+def mixer(p):
+    """Put inserts beside the meter, preserving their height in a short dock."""
+    def rgb(role):
+        return ' '.join(map(str,p[role]))
+    layouts=[]
+    for name,folder,s,font in [('Waffle','',1,1),('150%_Waffle',' "150"',1.5,6),('200%_Waffle',' "200"',2,11)]:
+        def box(x,y,width,height):
+            offset='[0 h]' if y<0 else '[0 0 0 h]' if height<0 else ''
+            rect=' '.join(str(round(s*v)) for v in (x,y,width,height))
+            return ('+ '+offset+' ' if offset else '')+'['+rect+']'
+        layouts.extend([
+            f'Layout "{name}"{folder}', 'clear mcp.*',
+            'set mcp.size '+box(208,320,0,190),
+            "custom mcp.custom.waffleFrame '' 0 '' 'pf_frame'",
+            'set mcp.custom.waffleFrame [0 0 w h]',
+            'custom mcp.custom.waffleFace',
+            'set mcp.custom.waffleFace [0 0 w h]',
+            f'set mcp.custom.waffleFace.color ?track_selected [0 0 0 0 {rgb("selected")} 255] [0 0 0 0 {rgb("panel")} 255]',
+            'custom mcp.custom.waffleWell',
+            'set mcp.custom.waffleWell '+box(9,36,122,-105),
+            f'set mcp.custom.waffleWell.color [0 0 0 0 {rgb("paper")} 255]',
+            'custom mcp.custom.waffleStripe',
+            'set mcp.custom.waffleStripe '+box(12,6,184,4),
+            f'set mcp.custom.waffleStripe.color ?trackcolor_valid [0 0 0 0 trackcolor_r trackcolor_g trackcolor_b 255] [0 0 0 0 {rgb("berry")} 255]',
+            'front mcp.custom.waffleWell mcp.custom.waffleStripe mcp.custom.waffleFrame',
+            'set mcp.extmixer.mode [1]',
+            'set mcp.extmixer.position '+box(11,38,118,-109),
+            f'set mcp.fxlist.font [{font} {round(20*s)} {round(100*s)} {round(118*s)}]',
+            f'set mcp.label.font [{font+2}]',
+            f'set mcp.label.color [{rgb("ink")}]',
+            f'set mcp.trackidx.color [{rgb("soft")}]',
+            f'set mcp.volume.label.color [{rgb("ink")}]',
+            f'set mcp.volume.label.font [{font}]',
+            'set mcp.pan.fadermode [1]',
+        ])
+        for k,coords in {
+            'trackidx':(10,12,22,20),'label':(34,12,164,20),
+            'meter':(139,38,25,-108),'volume':(169,38,27,-108),
+            'fx':(10,-63,20,20),'fxbyp':(31,-63,16,20),'io':(53,-66,25,28),
+            'env':(84,-63,40,20),'volume.label':(137,-63,63,20),
+            'recarm':(10,-33,24,20),'recmon':(38,-33,20,20),
+            'pan':(89,-33,20,20),'mute':(145,-33,20,20),'solo':(173,-33,20,20)
+        }.items():
+            layouts.append(f'set mcp.{k} '+box(*coords))
+        layouts.extend(['front mcp.extmixer mcp.meter mcp.label mcp.volume mcp.trackidx','endLayout'])
     return '\n'.join(layouts)+'\n'

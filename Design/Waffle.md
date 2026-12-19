@@ -4,8 +4,11 @@ Waffle は Petit Fours による REAPER の GUI 改変全体の名前。Chocolat
 
 ## いま試せるもの
 
-- [トラックの配置](../Themes/README.md#waffle-レイアウト案) は REAPER 本体の操作部を使う。[Glasshouse.RPP](../Examples/Glasshouse.RPP) は全 3 トラックが指定済み。左にベリー色の線、上段に名前と録音・M・S・FX、下段に音量、Pan、Route、TRIM、入力が並ぶ。トラック幅が狭いと入力、低いと下段が隠れる。
-- [Clip Launcher](../Actions/waffle/README.md#launcher-で小節を組み替える) は単独のアクション。標準の MIDI アイテムに結果を残す。
+- [トラックの配置](../Themes/README.md#waffle-レイアウト案) は REAPER 本体の操作部を使う。[Glasshouse.RPP](../Examples/Glasshouse.RPP) は全 3 トラックが指定済み。左に MIDI アイテムと同色の線、上段に名前と録音・M・S・FX、下段に音量、Pan、Route、TRIM、入力が並ぶ。トラック幅が狭いと入力、低いと下段が隠れる。
+- [Clip Launcher](../Actions/waffle/README.md#launcher-で小節を組み替える) は単独で起動し、下部ドックで Mixer と切り替える。上部のアレンジに標準の MIDI アイテムで結果を残す。
+- 音作りは左の FX リストから直接開く。ミックス時は下部に幅広のチャンネルを並べる。名前の上の線とアレンジの色で同じパートを追える。
+
+次は画面中央の使い分けを試す。演奏時はドックを広げてクリップを主役にし、編集時はアレンジに高さを戻す。切替前の表示と選択を復元できることを条件にする。
 - [Panel Lab](../Actions/PanelLab.lua) は試作を並べて比較する開発用の設定例。採用する部品ごとに入口を分ける。
 
 ## 一度は試す GUI 案

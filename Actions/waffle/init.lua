@@ -79,8 +79,9 @@ function M.page(count,rows)
   local k=M.current
   local i=math.max(0,math.min(M.pages[k] or 0,math.max(0,count-rows)))
   if count>rows then
-    M.button(g.w-110,76,40,'<',function() M.pages[k]=i-rows end)
-    M.button(g.w-64,76,40,'>',function() M.pages[k]=i+rows end)
+    local y=M.compact and 6 or 76
+    M.button(g.w-110,y,40,'<',function() M.pages[k]=i-rows end)
+    M.button(g.w-64,y,40,'>',function() M.pages[k]=i+rows end)
   end
   return i,math.min(count,i+rows)-1
 end
@@ -132,32 +133,36 @@ local function frame()
     M.nextTheme=r.time_precise()+.25
   end
   color(1) g.rect(0,0,g.w,g.h)
-  if g.w<M.width or g.h<430 then
-    M.text(16,18,g.w-32,M.title..'   /   minimum '..M.width..' x 430',6)
+  M.compact=M.single and M.current=='launcher' and (g.h<430 or (g.dock and g.dock(-1)&1==1))
+  local minH=M.compact and 132 or 430
+  if g.w<M.width or g.h<minH then
+    M.text(16,18,g.w-32,M.title..'   /   minimum '..M.width..' x '..minH,6)
   else
-    for j=0,8 do M.box(23+j%3*10,25+j//3*10,8,8,j==4 and 7 or 8) end
-    M.text(62,24,M.single and 330 or 115,M.title,4,M.single and 24 or 17)
-    if M.single then
-      M.text(g.w-360,24,330,M.current=='launcher' and 'PETIT FOURS    /    MIDI     4 × 4' or 'PETIT FOURS',5,14)
-    else
-      for i,id in ipairs(M.config.panels) do
-        M.button(176+(i-1)*103,24,96,id:sub(1,1):upper()..id:sub(2),function() M.run(id) end,id==M.current and 6)
+    if not M.compact then
+      for j=0,8 do M.box(23+j%3*10,25+j//3*10,8,8,j==4 and 7 or 8) end
+      M.text(62,24,M.single and 330 or 115,M.title,4,M.single and 24 or 17)
+      if M.single then
+        M.text(g.w-360,24,330,M.current=='launcher' and 'PETIT FOURS    /    MIDI     4 × 4' or 'PETIT FOURS',5,14)
+      else
+        for i,id in ipairs(M.config.panels) do
+          M.button(176+(i-1)*103,24,96,id:sub(1,1):upper()..id:sub(2),function() M.run(id) end,id==M.current and 6)
+        end
       end
+      M.box(16,67,g.w-32,g.h-158,2)
+      if M.current~='launcher' then M.text(30,76,g.w-155,M.current:upper()..'    /    '..(M.track and M.name(M.track) or 'Select a track'),5,14) end
+      local y=g.h-54
+      local playing=r.GetPlayState()&1~=0
+      for i,id in ipairs(M.config.transport) do
+        local on=id=='play' and playing or id=='repeat' and r.GetSetRepeat(-1)==1
+        M.button(20+(i-1)*84,y,77,id:upper(),function() M.run(id) end,on and 6)
+      end
+      local pos=playing and r.GetPlayPosition() or r.GetCursorPosition()
+      M.text(g.w-301,y,192,r.format_timestr_pos(pos,'',2),6,23,true)
+      M.text(g.w-122,y,110,('%.1f BPM'):format(r.Master_GetTempo()),5,14,true)
+      M.text(24,y-37,g.w-48,M.message or 'Tab   /   Enter        •        '..(M.colors==themes.dark and 'Chocolat' or 'Whipped Cream'),5,13)
     end
-    M.box(16,67,g.w-32,g.h-158,2)
-    if M.current~='launcher' then M.text(30,76,g.w-155,M.current:upper()..'    /    '..(M.track and M.name(M.track) or 'Select a track'),5,14) end
     local ok,err=pcall(M.panels[M.current],M)
     if not ok then M.text(32,120,g.w-70,tostring(err),7) end
-    local y=g.h-54
-    local playing=r.GetPlayState()&1~=0
-    for i,id in ipairs(M.config.transport) do
-      local on=id=='play' and playing or id=='repeat' and r.GetSetRepeat(-1)==1
-      M.button(20+(i-1)*84,y,77,id:upper(),function() M.run(id) end,on and 6)
-    end
-    local pos=playing and r.GetPlayPosition() or r.GetCursorPosition()
-    M.text(g.w-301,y,192,r.format_timestr_pos(pos,'',2),6,23,true)
-    M.text(g.w-122,y,110,('%.1f BPM'):format(r.Master_GetTempo()),5,14,true)
-    M.text(24,y-37,g.w-48,M.message or 'Tab   /   Enter        •        '..(M.colors==themes.dark and 'Chocolat' or 'Whipped Cream'),5,13)
     if key==13 then M.pending=M.focused end
     if key>=32 and key<127 then
       local action=M.config.keys[string.char(key)]

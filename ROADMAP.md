@@ -160,7 +160,8 @@
 - [ ] 実マウスと高 DPI、テーマ切替、ドッキング、大規模プロジェクト、録音中の挙動を確認。既存 MIDI の読み戻しと再生位置の同期を検討。
 - [x] Waffle の選択式 TCP と [Launcher](Actions/waffle/README.md#launcher-で小節を組み替える) の 4/4 MIDI 試作。Glasshouse で小節の組み替え、予約、曲末への追加、Undo を確認。
 - [ ] [一度は試す GUI 案と評価方法](Design/Waffle.md#一度は試す-gui-案) の Focus、Recording、Device Rack、Scene Folder、Inspector、Command Palette をそれぞれ試作する。
-- [ ] [原寸モック](Themes/README.md#waffle-レイアウト案)から REAPER のトラック部分だけを別レイアウトで試作。階層、録音入力、縮小時、100・150・200% 表示を確認し、ミキサーとトランスポートへ進む。
+- [x] [Waffle レイアウト](Themes/README.md#waffle-レイアウト案)の TCP と MCP に FX 欄を設け、下部ドックで Mixer と Clip Launcher の切替を検証。
+- [ ] 演奏と編集でクリップとアレンジの表示面積を切り替える。階層、録音入力、縮小時、150・200% 表示、マスターとトランスポートの配置も検証する。
 - [ ] 短いループの格子編集は別の試作にする。Biscuit の 1 小節にベースと和音を重ね、4 小節の変化を作る。既存アイテムを壊さず、同期・停止・Undo が成立し、標準編集より手順が減るかを比べる。
 
 ## 7. Bloom と旧 Studio の独自性を探る

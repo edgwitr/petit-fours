@@ -2,6 +2,7 @@
 local dir = debug.getinfo(1, 'S').source:match('^@(.+[/\\])')
 local waffle = dofile(dir .. 'waffle/init.lua')
 waffle.setup {
+  dock = 1,
   title = 'Clip Launcher',
   panels = { 'launcher' },
   transport = { 'undo' },

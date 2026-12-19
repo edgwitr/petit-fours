@@ -94,6 +94,18 @@ draw()
 assert(controls['383/158'].fill==6 and marks[1]>383 and items[5].pitch==61)
 exit()
 
+gfx.w,gfx.h=1920,238
+w.compact=true
+draw()
+assert(controls['208/6'] and controls['208/43'] and controls['32/202'])
+
+reaper.GetTrackGUID=function() return 'reopened' end
+state=0
+draw()
+w.launch(1)
+assert(items[6].pitch==60)
+exit()
+
 local t2={}
 reaper.CountTracks=function() return 2 end
 reaper.GetTrack=function(_,i) return i==0 and t or t2 end
@@ -101,6 +113,6 @@ reaper.GetTrackGUID=function(track) return track==t and 'A' or 'B' end
 local out={}
 reaper.CreateNewMIDIItemInProj=function(track,a) out[track]={start=a} return out[track] end
 local clips=dofile('Actions/waffle/clips.lua')
-clips.write(w,clips.read(),{2,1},36)
+clips.write(w,clips.read(),{2,1},40)
 assert(out[t].pitch==61 and out[t2].pitch==60)
 print('Launcher: mixed pitches, playback cursor, selection and queue OK')

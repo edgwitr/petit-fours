@@ -1,7 +1,9 @@
 <REAPER_PROJECT 0.1 "7.35" 0
   TEMPO 100 4 4
   <TRACK
-    LAYOUTS "Waffle" ""
+    LAYOUTS "Waffle" "Waffle"
+    TRACKHEIGHT 134 0 0 0 0 0
+    PEAKCOL 28370285
     NAME "Glasshouse / Cinnamon + Ganache"
     VOLPAN 0.75 0 -1 -1 1
     MAINSEND 1 0
@@ -113,7 +115,9 @@
     >
   >
   <TRACK
-    LAYOUTS "Waffle" ""
+    LAYOUTS "Waffle" "Waffle"
+    TRACKHEIGHT 134 0 0 0 0 0
+    PEAKCOL 26837247
     NAME "Cinnamon / Treacle"
     VOLPAN 0.75 0 -1 -1 1
     MAINSEND 1 0
@@ -192,7 +196,9 @@
     >
   >
   <TRACK
-    LAYOUTS "Waffle" ""
+    LAYOUTS "Waffle" "Waffle"
+    TRACKHEIGHT 134 0 0 0 0 0
+    PEAKCOL 24098047
     NAME "Biscuit / Glasshouse"
     VOLPAN 0.75 0 -1 -1 1
     MAINSEND 1 0

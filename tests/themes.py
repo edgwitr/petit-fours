@@ -132,8 +132,13 @@ for name in ['Chocolat', 'Whipped Cream']:
             assert f"custom {panel}.custom.pfFrame '' 0 '' 'pf_frame'" in rc
         assert re.search(r"set trans\.status\.margin\s+\* Scale \[14 0 14 0\]", rc)
         assert "custom tcp.custom.pfCake '' 0 '' 'pf_cake'" in rc
-        for name in ['Waffle','150%_Waffle','200%_Waffle']:
-            layout=rc.split('Layout "'+name+'"',1)[1].split('endLayout',1)[0]
+        for variant in ['Waffle','150%_Waffle','200%_Waffle']:
+            _,tcp,mcp=rc.split('Layout "'+variant+'"')
+            layout=tcp.split('endLayout',1)[0]
+            mixer=mcp.split('endLayout',1)[0]
+            assert 'front tcp.fxlist' in layout
+            assert 'clear mcp.*' in mixer and 'set mcp.extmixer.mode [1]' in mixer
+            assert 'set mcp.extmixer.position' in mixer and 'front mcp.extmixer' in mixer
             assert 'clear tcp.*' in layout and 'tcp.meter + [0 0 0 h] + [w]' in layout
             for ctl in ('label','recarm','mute','solo','fx','volume','pan','io','env','recinput'):
                 assert 'set tcp.'+ctl+' h<' in layout
