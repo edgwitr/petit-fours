@@ -1,6 +1,6 @@
 -- Note snapshots in project quarter notes. No source items are edited.
 local r,C=reaper,{}
-function C.read(tracks)
+function C.read(tracks,folder,bank)
   local rows={}
   for i=1,tracks and #tracks or r.CountTracks(0) do
     local t=tracks and tracks[i] or r.GetTrack(0,i-1)
@@ -32,7 +32,14 @@ function C.read(tracks)
         end
       end
     end
-    if tracks then assert(found,"No MIDI notes in the first four bars of lane "..i) end
+    if folder and r.CountTrackMediaItems(t)==0 then
+      local number=r.GetMediaTrackInfo_Value(t,'IP_TRACKNUMBER')
+      row=bank.row(folder,number)
+      assert(row.kind,('No .mid or .wav clips in %s/Clips/%02d/'):format(folder,number))
+      found=true
+    elseif tracks then
+      assert(found,"No MIDI notes in the first four bars of lane "..i)
+    end
     if found then rows[#rows+1]=row end
   end
   return rows

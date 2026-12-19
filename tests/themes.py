@@ -128,6 +128,8 @@ for name in ['Chocolat', 'Whipped Cream']:
                 assert record[28:60].rstrip(b'\0')==b'Arial Rounded MT Bold'
                 assert sum(record[:-1])%256==record[-1]
         rc=z.read(title+'/rtconfig.txt').decode('latin1')
+        for control in ('status','play','stop','rec','sel','bpm.edit','rate.fader','curtimesig'):
+            assert rc.count('set trans.'+control+' ?pfFit ')==1
         for panel in ('tcp','mcp','master.mcp'):
             assert f"custom {panel}.custom.pfFrame '' 0 '' 'pf_frame'" in rc
         assert re.search(r"set trans\.status\.margin\s+\* Scale \[14 0 14 0\]", rc)

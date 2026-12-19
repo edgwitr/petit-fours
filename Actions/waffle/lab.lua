@@ -13,7 +13,9 @@ if ordinary then
 else
   assert(r.CountTracks(0)==3 and r.CountMediaItems(0)==3)
 end
-local rows=dofile(dir..'clips.lua').read(tracks)
+local bank=dofile(dir..'bank.lua')
+local folder=ordinary and path:match('^(.+)[/\\]')
+local rows=dofile(dir..'clips.lua').read(tracks,folder,bank)
 if audio then rows={false,false,assert(rows[1])} end
 if not ordinary then
   assert(#rows==3)
@@ -68,9 +70,10 @@ for i,row in ipairs(rows) do
     assert(math.type(span)=='integer' and span>=1 and span<=4,'Expected 1 to 4 bars per cell')
     write(base+16+col,span)
   end
+  if row and row.kind then bank.load(row,i) end
   if not row then
     dofile(dir..'audio.lua')(t,i,expected[i])
-  else
+  elseif row.kind~='wav' then
     for col=1,4 do
       local ev=events(row[col])
       local p=base+16+col*3000
@@ -123,8 +126,9 @@ local function start(loop)
   assert(read(0)==0,'Clip Lab already running')
   if ordinary then
     for i,t in ipairs(tracks) do
-      local fx=r.TrackFX_AddByName(t,'JS: Petit Fours - Clip Lab (MIDI test)',false,-1000)
-      assert(fx>=0,'Install Effects/petit-fours/waffle/clip_player')
+      local player=rows[i].kind=='wav' and 'stereo' or 'MIDI'
+      local fx=r.TrackFX_AddByName(t,'JS: Petit Fours - Clip Lab ('..player..' test)',false,-1000)
+      assert(fx>=0,'Install Petit Fours Clip Lab players')
       inserted[t]=r.TrackFX_GetFXGUID(t,fx)
       assert(r.TrackFX_SetParam(t,fx,0,i) and r.TrackFX_SetParam(t,fx,1,session))
     end

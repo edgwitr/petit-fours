@@ -5,6 +5,31 @@ from confections import Sprite, mix, BISCUIT, COCOA, CREAM
 
 def layout(text,p):
     text = text.replace("[transMargin{0} 0 transMargin{0} 0]", "[14 0 14 0]")
+    # Keep the clock at the left edge. Centre the controls in the available
+    # space, retaining Default 7 wrapping for narrow and multi-row transports.
+    anchor = "custom trans.custom.bg"
+    if text.count(anchor)!=1:
+        raise ValueError("Unexpected Default 7 transport")
+    lines = [
+        "set pfGap * Scale [12]",
+        "set pfLeft + + * Scale [transMargin] [trans.status{2}] pfGap",
+        "set pfFields - [w] [trans.custom.sectionSel]",
+        "set pfGroup + + [trans.custom.sectionButtons{2}] pfGap pfFields",
+        "set pfNeed + pfLeft pfGroup",
+        "set pfFit ?trans_center 0 trans.custom.sectionSel{2}>0 trans.custom.sectionSel{1}==0 w>pfNeed{0} 1 0 0 0",
+        "set pfStart / - [w] pfGroup 2",
+        "set pfStart pfStart{0}<pfLeft{0} pfLeft .",
+        "set pfShift - pfStart [trans.custom.sectionButtons]",
+        "set pfRight - + pfStart pfGroup [w]",
+    ]
+    for name in ("rew","fwd","rec","play","repeat","stop","pause"):
+        lines.append(f"set trans.{name} ?pfFit + trans.{name} [pfShift] .")
+    for name in ("custom.sectionSel","sel","custom.sectionSig","curtimesig",
+                 "custom.sectionBpm","bpm.tap","bpm.edit","timebase","automode",
+                 "custom.sectionRate","rate","rate.fader","custom.rateFaderBg"):
+        lines.append(f"set trans.{name} ?pfFit + trans.{name} [pfRight] .")
+    lines.append("set trans.status ?pfFit + * Scale [transMargin] [0 0 trans.status{2} trans.status{3}] .")
+    text = text.replace(anchor, "\n".join(lines)+"\n"+anchor)
     # Same width on selection and record arm so adjacent channels stay put.
     widths = dict(tcpLabelLength=152,hideTcpPanBlock=0,tcpMeterBorder=4,tcpMeterWidth=24,
                   mcpWidth=104,mcpWidthSel=104,mcpWidthRecarm=104)

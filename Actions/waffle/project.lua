@@ -1,4 +1,4 @@
--- Keep the same MIDI lanes across stop/relaunch, even if selection changes.
+-- Keep the same lanes across stop/relaunch, even if selection changes.
 local r=reaper
 return function(project,tracks)
   local num,den=r.TimeMap_GetTimeSigAtTime(project,0)
@@ -9,7 +9,7 @@ return function(project,tracks)
     local n=r.CountSelectedTracks(project)
     local get=n>0 and r.GetSelectedTrack or r.GetTrack
     if n==0 then n=r.CountTracks(project) end
-    assert(n>=1 and n<=3,'Select one to three MIDI tracks')
+    assert(n>=1 and n<=3,'Select one to three clip tracks')
     for i=1,n do tracks[i]=get(project,i-1) end
   end
   for _,t in ipairs(tracks) do
