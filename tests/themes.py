@@ -21,6 +21,13 @@ def check_controls(z, folder, scale):
         assert len(raw) == h*stride and not any(raw[::stride]), key
         return [raw[i+1:i+stride] for i in range(0,len(raw),stride)]
 
+    frame = pixels('pf_frame')
+    size = int(36*scale)+2
+    assert len(frame)==size and len(frame[0])==size*4
+    assert frame[size//2][4*(size//2)+3]==0
+    assert frame[0].count(bytes.fromhex('ff00ffff'))==int(14*scale)+1
+    cake = pixels('pf_cake')
+    assert len(cake)==24*scale and len(cake[0])==72*scale*4 and any(map(any,cake))
     if 'Whipped Cream' in folder:
         for key in ('tcp_labelBlock_bg','tcp_labelBlock_bg_sel','mcp_volbg'):
             rows = pixels(key)
@@ -105,6 +112,9 @@ for name in ['Chocolat', 'Whipped Cream']:
                 assert record[28:60].rstrip(b'\0')==b'Arial Rounded MT Bold'
                 assert sum(record[:-1])%256==record[-1]
         rc=z.read(title+'/rtconfig.txt').decode('latin1')
+        for panel in ('tcp','mcp','master.mcp'):
+            assert f"custom {panel}.custom.pfFrame '' 0 '' 'pf_frame'" in rc
+        assert "custom tcp.custom.pfCake '' 0 '' 'pf_cake'" in rc
         colors=dict(re.findall(r'^(\w+)=(-?\d+)',text,re.M))
         if name=='Whipped Cream':
             assert '[0 0 0 0 38 38 38' not in rc

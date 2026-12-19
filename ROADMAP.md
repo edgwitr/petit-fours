@@ -71,7 +71,7 @@
 - [x] 同じ MIDI で Crisp、Deep、短い打音の Dry、金属的な Alloy を比較。4 キットを採用。
 - [x] キックの減衰、スネアの胴鳴り、ハットの明るさをパッド単位で調整。既存の Kit 追従と固定指定、開閉ハットの消音、MIDI ノート番号を維持する。キット変更で打ち込みを消さない。
 - [x] MIDI と内蔵 Pattern の両方でゴーストノート、スウィング、フィル、停止・再開を検証。パッド別の指定を保存・復元し、過去の [Biscuit](Examples/Biscuit.RPP) と [CharlottePrism](Examples/CharlottePrism.RPP) が同じ設定で鳴ることを確認する。
-- [x] [KitFlight](Examples/KitFlight.RPP) は 1 小節ずつ 4 キットを比較。[Molasses](Examples/Molasses.RPP) は混成キットと Cinnamon ベースだけの曲。
+- [x] [KitFlight](Examples/KitFlight.RPP) は 1 小節ずつ 4 キットを比較。[Glasshouse](Examples/Glasshouse.RPP) に旧 Molasses の混成キットと Cinnamon ベースを統合。
 
 ## 4. Ganache の長い IR とステレオ
 
@@ -148,7 +148,9 @@
 - [x] メインツールバー、Automation、ミキサーメニュー、ROUTE、MONO、選択範囲・拍子・BPM・再生速度を両テーマで統一。macOS の丸い欧文書体を利用。
 - [x] 電源・位相・モニターの画像を追加。全 JSFX の個別テーマを廃止し、[Whipped Cream の自動判定](Actions/README.md#テーマ連動)に統一。
 - [x] [Examples](Examples/README.md) を曲、音色比較、操作例に分類。Glasshouse を最初に聴く曲にする。
-- [ ] 曲の候補を Glasshouse と聴き比べる。冒頭のフレーズ、キックとベースの隙間、後半の応答と締めを点検。重複する操作例は参照元と検査を確認してから統合する。
+- [x] 両テーマのトラックとミキサーに伸縮する枠を追加。レイアウト A の名前欄、Pan、メーター、ミキサー幅を調整。
+- [x] Molasses を Glasshouse に統合。Honey Twist と Praline Sundae にベースを追加し、フレーズの応答、フィルと締めを改稿して試聴。
+- [ ] その他の曲も Glasshouse と聴き比べ、紹介する音色を聴き分けにくい曲を見直す。
 - [ ] ラック固有の操作と小型ノブを縮小表示で再点検。波形や配線は装飾と区別する。
 
 ## 6. Waffle の画面と短いループ

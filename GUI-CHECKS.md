@@ -417,3 +417,9 @@ REAPER 7.86、macOS arm64。Glasshouse の 3 トラック目の Biscuit を原�
 - [x] 登録済み REAPER 7.86 を再起動。Glasshouse の Whipped Cream で縦横のスクロールバーと拡大縮小ボタン、1 トラック目の Ganache の明色表示を確認。
 - [x] Lua の模擬テストで Chocolat、Whipped Cream、Default、連動停止を確認。共通パネルはフラグが 2 のときだけ明色。
 - [ ] 実機でセットアップなしの暗色表示と Default への切り替え後の暗色表示を確認。
+
+### トラックとミキサーの枠、デモ曲の改稿
+
+- [x] macOS の登録済み REAPER 7.86、Chocolat と Whipped Cream でトラック番号、角丸の枠、右下のケーキ、Pan、マスターと各列の区切りを確認。再起動直後の Honey Twist で 1 番の FX ボタンをクリックし、Assort が開くことを確認。
+- [x] Honey Twist と Praline Sundae を各 100 BPM、4 小節ずつ通して試聴。初回の試聴後に低音と主旋律のバランスを調整し、最終版でも 3 小節目の応答と最終拍の止めを確認。曲の変更はスコアと RPP に反映した。FX ウィンドウの開閉による変更は保存しない。
+- [ ] 高さを縮めたときの装飾の非表示、フォルダー階層と高 DPI の実機確認。通常表示でのドラッグ操作は自動操作の AXError.noValue で未確認。

@@ -131,7 +131,7 @@ Velocity は接続先だけに効く。Plate につながる Yeast の余韻が�
 
 [KitFlight.RPP](Examples/KitFlight.RPP) では同じ MIDI が 1 小節ずつ、粗い 8 ビットの **Crisp**、低音が長く残る **Deep**、木のように短く響く **Dry**、金属的な **Alloy** の順に鳴る。40 音すべてをコードで生成する。
 
-[Molasses.RPP](Examples/Molasses.RPP) は Cinnamon のベースと Biscuit の 4 小節。Dry を軸にキックは Deep、クラップは Crisp、ハットとベルは Alloy。キックの減衰を延ばすと、ベースとの重なりが変わる。
+[Glasshouse.RPP](Examples/Glasshouse.RPP) の 1 番をミュートすると、旧 Molasses と同じ Cinnamon のベースと Biscuit の 4 小節を聴ける。Dry を軸にキックは Deep、クラップは Crisp、ハットとベルは Alloy。キックの減衰を延ばすと、ベースとの重なりが変わる。
 
 - [Biscuit.RPP](Examples/Biscuit.RPP) では内蔵ビートを再生しながら左上でキットを替えられる。パッドを押し、ステップ上の **Kit** で追従、音色名で固定。下線が固定の目印。**All follow kit** で固定を一括解除する。
 - **Kick / Snare / CH / OH** を選ぶと左上に調整バーが出る。左右ドラッグでキックの減衰、スネアの胴鳴り、開閉別のハットの明るさを調整し、右クリックで 50% に戻す。次の打音から反映される。
@@ -224,7 +224,7 @@ Assort の Press を選び、REDUCTION で圧縮量を確認できる。Macro 1 
 
 ## 音色と動き
 
-[HoneyTwist.RPP](Examples/HoneyTwist.RPP) は 100 BPM の 4 小節。3 本目の Biscuit をミュートするとリズムを外せる。最初の 2 本を順にソロにすると、短いフレーズと和音で揺れの違いを聴き比べられる。
+[HoneyTwist.RPP](Examples/HoneyTwist.RPP) は 100 BPM の 4 小節。3 本目の Biscuit と 4 本目の Cinnamon がリズム隊。最初の 2 本を順にソロにすると、短いフレーズと和音で揺れの違いを聴き比べられる。
 Assort と Charlotte の **Factory presets** からも両方のラックを呼び出せる。
 
 | トラック | Macro 1 | Macro 2 | Macro 3 | Macro 4 |
@@ -242,7 +242,7 @@ Reel Cream は Jelly → Cassata → Toffee の直列。Macro 2 で緩いうね�
 
 ## Assort
 
-[PralineSundae.RPP](Examples/PralineSundae.RPP) では Caramel で歪ませた音を Popcorn と Mousse に並列で送り、Spatula でステレオ幅を整える。
+[PralineSundae.RPP](Examples/PralineSundae.RPP) では Caramel で歪ませた音を Popcorn と Mousse に並列で送り、Spatula でステレオ幅を整える。2 番は Biscuit の Deep、3 番は Cinnamon のベース。
 **Factory presets → Praline Sundae** から同じラックを呼び出せる。マクロの位置はホスト側に残る。
 
 | マクロ | 操作先 | デモの初期値 |

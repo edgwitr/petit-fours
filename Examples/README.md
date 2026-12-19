@@ -5,10 +5,13 @@
 | 曲 | 聴きどころ |
 | --- | --- |
 | [Glasshouse](Glasshouse.RPP) | 100 BPM、4 小節。短い和音が途切れたところにベースが入る。3 番の Biscuit を消して戻すと、音の切れ目がビートになるのが分かる。 |
-| [Honey Twist](HoneyTwist.RPP) | 同じ 100 BPM の 4 小節。短いフレーズと和音で揺れ方を聴き比べる。 |
+| [Honey Twist](HoneyTwist.RPP) | 100 BPM、4 小節。短い跳躍を 3 小節目に高く広げ、ベースとキックが最後に揃う。 |
 | [Café Crème](CafeCreme.RPP) | ビートとベースを残したまま、Macro 2 でコードの母音を動かす。 |
 | [After Dinner](AfterDinner.RPP) | カップの音で始まり、3 小節目にベースとドラムが加わる。 |
 | [Charlotte Prism](CharlottePrism.RPP) | 24 小節のファンク。13 小節目のハーフタイムから、フィルを挟んで元のテンポ感に戻る。 |
+
+Glasshouse の 1 番をミュートすると、旧 Molasses と同じベースと混成キットが残る。
+Praline Sundae では 1 小節目の下降形が 3 小節目で上向きに変わる。3 番をミュートしてベースの効果を比べられる。
 
 ## 目的別に開く
 
@@ -16,7 +19,7 @@
 
 ### ビートと音色を聴く
 
-[Candles](Candles.RPP) ・ [Molasses](Molasses.RPP) ・ [SugarDip](SugarDip.RPP) ・ [SugarRush](SugarRush.RPP) ・ [PralineSundae](PralineSundae.RPP) ・ [MintSorbet](MintSorbet.RPP)
+[Candles](Candles.RPP) ・ [SugarDip](SugarDip.RPP) ・ [SugarRush](SugarRush.RPP) ・ [PralineSundae](PralineSundae.RPP) ・ [MintSorbet](MintSorbet.RPP)
 
 ### メロディと和音を聴く
 

@@ -5,6 +5,7 @@ from tempfile import TemporaryDirectory
 import argparse
 import re
 from patisserie import decorate
+import panels
 
 HERE = Path(__file__).resolve().parent
 DEFAULT = Path.home() / 'Library/Application Support/REAPER/ColorThemes/Default_7.0.ReaperThemeZip'
@@ -87,7 +88,10 @@ def config(data, roles, light):
                     .replace('[255 255 255 120 ', '['+rgb('ink')+' 170 ')
                     .replace('[42 168 116]', '['+rgb('mint')+']'))
         text = re.sub(r'(?m)^[ \t]*set (?:master\.)?[tm]cp\.(?:label|volume\.label|meter\.[\w.]+)\.color\b[^\r\n]*',foreground,text)
-    return text.encode('latin1')
+    else:
+        text = text.replace('[0 0 0 0 38 38 38]', '[0 0 0 0 43 34 37]')
+        text = text.replace('[0 0 0 1 38 38 38 255]', '[0 0 0 1 43 34 37 255]')
+    return panels.layout(text,roles).encode('latin1')
 
 
 def rounded_fonts(text):
@@ -137,6 +141,9 @@ def build(source, directory):
                     # Newer REAPER actions can fall back to Data/toolbar_icons.
                     # Override them locally without changing shared toolbar files.
                     for prefix in ('','150/','200/'):
+                        scale = {'':1,'150/':1.5,'200/':2}[prefix]
+                        for key,draw in [('frame',panels.frame),('cake',panels.cake)]:
+                            out.writestr(title+'/'+prefix+'pf_'+key+'.png',draw(scale,roles))
                         template = base.read(folder+'/'+prefix+'toolbar_new.png')
                         for action in ('razor','marquee_cursor_selection'):
                             for state in ('on','off'):
