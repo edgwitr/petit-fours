@@ -1,55 +1,144 @@
--- Standalone keyboard experiment. No changes to the arrangement.
-local r=reaper
-local dir=debug.getinfo(1,'S').source:match('^@(.+[/\\])')
-local lab=assert(loadfile(dir..'waffle/lab.lua'))(...)
+-- The dock owns the controls, not the transport while idle.
+local r,g=reaper,gfx
+local dir=debug.getinfo(1,'S').source:match('^@(.+[/\\])')..'waffle/'
+local ui=dofile(dir..'init.lua')
+local loadLab=assert(loadfile(dir..'lab.lua'))
+local lengths=...
+local lab=loadLab(lengths)
+local project=lab.project
+local spans=lab.lengths
 local keys={'12340','qwert','asdfg'}
-local names=lab.audio and {'Bells','Bass','Drums'} or {'Lead','Bass','Drums'}
+local names={lab.audio and 'Bells' or 'Lead','Bass','Drums'}
 local bells={'Up','Down','Pair','Run'}
-local function text(x,y,str,accent)
-  if accent then gfx.set(.42,.92,.75,1) else gfx.set(1,.94,.86,1) end
-  gfx.x,gfx.y=x,y
-  gfx.drawstr(str)
+local choices={1,2,3}
+local function start()
+  if not lab then lab=loadLab(lengths) end
+  for i,v in ipairs(choices) do r.gmem_write(i*16384,v) end
+  lab.start(true)
+end
+local function stop()
+  if lab then lab.stop() lab=nil end
+end
+local function selectCell(i,col)
+  choices[i]=col
+  if lab then r.gmem_write(i*16384,col)
+  elseif col~=0 then start() end
 end
 local function frame()
-  local k=gfx.getchar()
-  if k<0 or k==27 or k==32 or r.EnumProjects(-1,'')~=lab.project or r.GetPlayState()~=1 then
-    gfx.quit()
+  local k=g.getchar()
+  if k<0 or k==27 or r.EnumProjects(-1,'')~=project then
+    stop()
+    g.quit()
     return
   end
-  local q=r.TimeMap2_timeToQN(0,r.GetPlayPosition())
+  local state=r.GetPlayState()
+  if lab and state~=1 then stop() end
+  local locked=not lab and state~=0
+  local q=lab and r.TimeMap2_timeToQN(0,r.GetPlayPosition()) or 0
   local bar=math.floor(q/4)
-  gfx.set(.11,.08,.09,1)
-  gfx.rect(0,0,gfx.w,gfx.h)
-  text(18,12,'CLIP LAB     /     BAR '..(bar+1)..'     /     SPACE TO STOP',true)
-  for i,line in ipairs(keys) do
-    local base=i*16384
-    local y=i*49
-    local key=k>0 and k<128 and line:find(string.char(k):lower(),1,true)
-    if key then r.gmem_write(base,key%5) end
-    local addr=base+32+4*(bar%4)
-    local active=r.gmem_read(addr+2)==bar and r.gmem_read(addr+1)
-    local target=r.gmem_read(base)
-    local phase=r.gmem_read(base+24+bar%4)
-    local length=lab.lengths[i][active] or 1
-    text(18,y+5,names[i])
-    if active and active>0 then text(74,y+5,('%d/%d'):format(phase+1,length)) end
-    for j=1,5 do
-      local x=109+94*(j-1)
-      local on=active==j%5
-      gfx.set(.28,.21,.24,1)
-      gfx.rect(x,y,84,32)
-      local label=j==5 and 'Rest' or lab.lengths[i][j]..'b'
-      if lab.audio and i==1 and j<5 then label=bells[j] end
-      text(x+8,y+5,line:sub(j,j):upper()..'  '..label,on)
-      if on and j<5 then gfx.rect(x,y+30,84*(phase+q%4/4)/length,2) end
-      if target==j%5 and not on then gfx.set(1,.7,.38,1) gfx.rect(x,y+30,84,2) end
+  ui.theme()
+  ui.box(0,0,g.w,g.h,1)
+  local down=g.mouse_cap&1~=0
+  ui.clicked,ui.down,ui.pending=down and not ui.down,down,nil
+  ui.focusCount=0
+  local narrow=g.w<300
+  local pad=narrow and 6 or 12
+  local w=g.w-2*pad
+  local function toggle()
+    if lab then stop() else start() end
+  end
+  if k==32 and not locked then ui.pending=toggle end
+  if w<32 or g.h<240 or (w<128 and g.h<620) then
+    ui.text(0,4,g.w,'Clips   /   widen',5,13,true)
+  else
+    local tall=g.h>=380
+    local header=tall and 86 or 36
+    local row=math.min(136,(g.h-header-(tall and 42 or 0))//3)
+    local mini=w<128 and g.h>=620
+    if mini then row=math.min(208,(g.h-header)//3) end
+    local cols=mini and 1 or 5
+    local width=(w+4)//cols
+    local rows={}
+    local bottom=header
+    local aligned=tall and not mini
+    for i=1,3 do
+      local track=r.GetTrack(project,i-1)
+      if not track then stop() g.quit() return end
+      local y=header+r.GetMediaTrackInfo_Value(track,'I_TCPY')
+      local height=r.GetMediaTrackInfo_Value(track,'I_TCPH')
+      if y<bottom or height<62 or y+height>g.h-36 then aligned=false end
+      rows[i]={y,height}
+      bottom=y+height
+    end
+    if not aligned then
+      for i=1,3 do rows[i]={header+(i-1)*row,row} end
+      bottom=header+3*row
+    end
+    if w>=132 then ui.text(pad,4,w-64,locked and 'Busy' or lab and 'Bar '..(bar+1) or 'Clips',4,17) end
+    if not locked then ui.button(g.w-pad-math.min(w,64),4,math.min(w,64),lab and 'Stop' or 'Play',toggle,lab and 7 or 6,28) end
+    if tall then
+      for beat=0,3 do
+        ui.box(pad+beat*(w+4)//4,39,w//4-3,4,lab and beat==math.floor(q%4) and 8 or 3)
+      end
+    end
+    if tall and not mini then
+      ui.text(pad,51,w,narrow and 'Next bar' or 'Launch on next bar',5,13)
+    end
+    for i,line in ipairs(keys) do
+      local base=i*16384
+      local y,rh=table.unpack(rows[i])
+      local height=math.min(96,(rh-26)//(mini and 5 or 1))
+      local addr=base+32+4*(bar%4)
+      local active=lab and r.gmem_read(addr+2)==bar and r.gmem_read(addr+1)
+      local phase=lab and r.gmem_read(base+24+bar%4) or 0
+      local length=active and lab.lengths[i][active] or 1
+      local target=choices[i]
+      local hot=k>0 and k<128 and line:find(string.char(k):lower(),1,true)
+      ui.text(pad,y-3,mini and w or w-48,mini and names[i]:sub(1,3) or names[i],4,15,mini)
+      local status=active==0 and 'Rest' or active and ('%d/%d'):format(phase+1,length) or ''
+      if not mini then ui.text(g.w-pad-45,y-3,45,status,5,13,true) end
+      for j=1,5 do
+        local col=j%5
+        local x=pad+(j-1)%cols*width
+        local top=y+25+(j-1)//cols*height
+        local on=active==col
+        local queued=target==col and not on
+        local label=line:sub(j,j):upper()
+        local split=height>=49 and width>=44
+        local detail
+        if split or width>=68 then
+          detail=j==5 and 'Rest' or spans[i][j]..'b'
+          if names[i]=='Bells' and j<5 then detail=bells[j] end
+          if not split then label=label..' '..detail end
+        end
+        local function play() selectCell(i,col) end
+        if hot==j and not locked then ui.pending=play end
+        local accent=on and 6 or queued and (lab and 8 or 5)
+        ui.button(x,top,width-4,split and '' or label,not locked and play,accent,height-5)
+        if split then
+          local middle=top+(height-5)//2
+          local hover=g.mouse_x>=x and g.mouse_x<x+width-4 and g.mouse_y>=top and g.mouse_y<top+height-5
+          local ink=accent or (hover and not locked)
+          ui.text(x,middle-24,width-4,label,ink and 1 or 5,12,true)
+          ui.text(x,middle-7,width-4,detail,ink and 1 or 4,width<52 and 11 or 14,true)
+        end
+        if on and col>0 then
+          ui.box(x+3,top+height-10,math.floor((width-10)*(phase+q%4/4)/length),3,1)
+        end
+      end
+    end
+    if tall and not mini then
+      ui.text(pad,bottom,w,narrow and 'Space   /   Esc' or 'Space  Play / Stop     Esc  Close',5,13,true)
     end
   end
-  text(18,201,'b = bars    /    Mint = playing    /    Orange = queued    /    Items '..r.CountMediaItems(0))
-  gfx.update()
+  if ui.pending then ui.pending() end
+  g.update()
   r.defer(frame)
 end
-gfx.init('Petit Fours - Clip Lab',590,242)
-gfx.setfont(1,'Arial Rounded MT Bold',16)
-lab.start(true)
+local dock=1|(1<<8) -- Docker 2 until a left dock has been assigned.
+for i=0,15 do
+  if r.DockGetPosition(i)==1 then dock=1|(i<<8) break end
+end
+g.init('Clips',350,490,dock)
+start()
 r.defer(frame)

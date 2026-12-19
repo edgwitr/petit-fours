@@ -5,6 +5,13 @@ local themes = {
   dark = {0x1c1518,0x2b2225,0x47373d,0xfff2de,0xd1bdb5,0x6debc0,0xff8099,0xffb46f},
   light = {0xfff8eb,0xfffdfc,0xf2e4d1,0x392520,0x695249,0x08694f,0xac2345,0x964414},
 }
+function M.theme()
+  if not M.nextTheme or r.time_precise()>M.nextTheme then
+    local path=(r.GetLastColorThemeFile() or ''):lower():gsub('zip$','')
+    M.colors=path:find('petit fours %- whipped cream%.reapertheme$') and themes.light or themes.dark
+    M.nextTheme=r.time_precise()+.25
+  end
+end
 local function color(i)
   local c = M.colors[i]
   g.set((c>>16)/255, ((c>>8)&255)/255, (c&255)/255, 1)
@@ -127,11 +134,7 @@ local function frame()
   local down=g.mouse_cap&1~=0
   M.clicked,M.down,M.pending=down and not M.down,down,nil
   if M.clicked then M.focus=nil end
-  if not M.nextTheme or r.time_precise()>M.nextTheme then
-    local path=(r.GetLastColorThemeFile() or ''):lower():gsub('zip$','')
-    M.colors=path:find('petit fours %- whipped cream%.reapertheme$') and themes.light or themes.dark
-    M.nextTheme=r.time_precise()+.25
-  end
+  M.theme()
   color(1) g.rect(0,0,g.w,g.h)
   M.compact=M.single and (M.current=='rack' or M.current=='launcher' and (g.h<430 or (g.dock and g.dock(-1)&1==1)))
   local minH=M.compact and 132 or 430

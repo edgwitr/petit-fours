@@ -6,12 +6,16 @@ local exit,frame,key,playing
 local cursor,left,right,rep=7,2,6,0
 local function noop() end
 local function id(_,q) return q end
-gfx={w=590,h=242,init=noop,setfont=noop,set=noop,rect=noop,drawstr=noop,
+local dock
+gfx={mouse_x=0,mouse_y=0,mouse_cap=0,circle=noop,measurestr=function(s) return #s*7 end,
+     w=590,h=242,init=function(_,_,_,v) dock=v end,setfont=noop,set=noop,rect=noop,drawstr=noop,
      update=noop,quit=noop,getchar=function() return key end}
 reaper={
+  DockGetPosition=function(i) return i==4 and 1 or 0 end,
+  time_precise=function() return 0 end,GetLastColorThemeFile=function() return '' end,
   EnumProjects=function() return current,'/tmp/PetitClipLab.RPP' end,
   CountTracks=function() return 3 end,CountMediaItems=function() return 3 end,
-  GetMediaTrackInfo_Value=function(i) return flags[i] end,
+  GetMediaTrackInfo_Value=function(i,k) return k=="I_PERFFLAGS" and flags[i] or 0 end,
   SetMediaTrackInfo_Value=function(i,_,v) flags[i]=v return true end,
   GetTrack=function(_,i) return i+1 end, GetTrackGUID=function(i) return tostring(i) end,
   CountTrackMediaItems=function() return 1 end,GetTrackMediaItem=function(i) return i end,
@@ -46,7 +50,50 @@ press('4',4,2,3)
 press('t',4,0,3)
 press('e',4,3,3)
 press('g',4,3,0)
+assert(dock==1025)
 press(' ',4,3,0)
+assert(not playing and mem[0]==0)
+gfx.w,gfx.h=320,500
+gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=95,125,1
+key=0
+frame()
+assert(playing and mem[16384]==2 and mem[32768]==3 and mem[49152]==0)
+gfx.mouse_x=30
+frame()
+assert(mem[16384]==2)
+gfx.mouse_cap=0
+frame()
+press(' ',2,3,0)
+local info=reaper.GetMediaTrackInfo_Value
+reaper.GetMediaTrackInfo_Value=function(i,k)
+  if k=='I_TCPY' then return ({0,83,166})[i] end
+  if k=='I_TCPH' then return ({83,83,134})[i] end
+  return info(i,k)
+end
+local function click(x,y)
+  key=0
+  gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=x,y,1
+  frame()
+  gfx.mouse_cap=0
+  frame()
+end
+gfx.w,gfx.h=335,1020
+click(104,139)
+assert(playing and mem[16384]==2)
+click(288,139)
+assert(mem[16384]==0 and mem[32768]==3)
+click(291,18)
+assert(not playing and mem[0]==0)
+gfx.w=247
+click(73,132)
+assert(playing and mem[16384]==2)
+click(73,218)
+click(166,310)
+assert(mem[32768]==2 and mem[49152]==4)
+click(205,18)
+assert(not playing and mem[0]==0)
+print('Clip dock: aligned wide and narrow cells, stop and relaunch OK')
+
 exit()
 assert(not playing and left==2 and right==6 and cursor==7 and rep==0 and mem[0]==0)
 local manual=assert(loadfile('Actions/ClipManual.lua'))
