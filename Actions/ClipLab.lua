@@ -7,9 +7,11 @@ for i=0,2 do
   assert(name:find('Clip Monitor'),'Rebuild the Clip Lab fixture with tests/clip_lab.py')
 end
 local read,write=r.gmem_read,r.gmem_write
-local plan={{1,2,3},{4,2,3},{4,2,3},{4,0,3},
-            {1,3,0},{0,3,4},{2,1,4},{2,4,1},
-            {3,4,1},{0,0,0},{1,2,3},{4,2,3}}
+-- Requested cells and independently specified expected MIDI source bars.
+local plan={{1,2,3},{1,2,3},{1,2,3},{1,2,3},{1,2,3},{1,2,4},
+            {1,2,4},{2,2,4},{2,0,4},{0,0,0},{1,2,3},{4,2,3}}
+local sources={{1,2,3},{2,3,3},{3,2,3},{1,3,3},{2,2,3},{3,3,4},
+               {1,2,1},{2,3,2},{3,0,3},{0,0,0},{1,2,3},{4,3,3}}
 -- Repeat the complete sequence when invoked from another Lua action.
 local passes=... or 1
 assert(math.type(passes)=='integer' and passes>=1)
@@ -33,7 +35,12 @@ local function check(j,seek)
     local base=i*16384
     local bar=seek and 1 or (j-1)%4
     local p=base+32+4*bar
-    local count,hash,ev=table.unpack(lab.expected[i][col])
+    local source=seek and col or sources[(j-1)%bars+1][i]
+    local offset=read(base+24+bar)
+    if offset~=(source-col)%4 then
+      return ('Bar %d lane %d: phase %d, expected %d'):format(j,i,offset,(source-col)%4)
+    end
+    local count,hash,ev=table.unpack(lab.expected[i][source])
     if seek then
       local start=read(base+4+bar)
       if start<6 or start>=7 then return 'Unexpected seek position '..start end
@@ -55,6 +62,7 @@ local function heldTest()
   for i=1,3 do
     local base=i*16384
     local p=base+16+3000
+    write(base+17,1)
     write(p,2)
     write(p+1,0) write(p+2,60) write(p+3,60)
     write(p+4,4) write(p+5,60) write(p+6,0)

@@ -36,6 +36,7 @@ reaper={
 }
 dofile('Actions/ClipManual.lua')
 assert(playing and left==0 and right==16 and rep==1 and cursor==0)
+assert(mem[16384+17]==3 and mem[32768+18]==2 and mem[49152+19]==1)
 local function press(c,a,b,d)
   key=c:byte()
   frame()
@@ -48,7 +49,10 @@ press('g',4,3,0)
 press(' ',4,3,0)
 exit()
 assert(not playing and left==2 and right==6 and cursor==7 and rep==0 and mem[0]==0)
-dofile('Actions/ClipManual.lua')
+local manual=assert(loadfile('Actions/ClipManual.lua'))
+local custom={{4,1,1,1},{1,3,1,1},{1,1,2,1}}
+manual(custom)
+assert(mem[16384+17]==4 and mem[32768+18]==3 and mem[49152+19]==2)
 assert(mem[0]>0 and params[1]==mem[0] and params[3]==mem[0])
 assert(flags[1]==3 and flags[2]==2 and flags[3]==2)
 flags[3]=3
@@ -60,6 +64,10 @@ assert(not playing and cursor==7 and rep==0 and mem[0]==0 and params[1]==0)
 assert(flags[1]==1 and flags[2]==2 and flags[3]==1)
 print('Clip Manual: per-lane requests, rests and cleanup OK')
 
+for _,invalid in ipairs({0,5,1.5}) do
+  custom[1][1]=invalid
+  assert(not pcall(manual,custom) and not playing and mem[0]==0)
+end
 -- A second launch may not write into a live session, even from another tab.
 current=project
 mem[0],mem[16384]=198,4

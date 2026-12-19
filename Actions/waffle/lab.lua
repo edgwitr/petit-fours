@@ -4,6 +4,8 @@ local dir=debug.getinfo(1,'S').source:match('^@(.+[/\\])')
 local project,path=r.EnumProjects(-1,'')
 assert(path:match('PetitClipLab%.RPP$') and r.CountTracks(0)==3 and r.GetPlayState()==0,
        'Open the stopped PetitClipLab.RPP fixture')
+-- Each cell starts on its own source bar and cycles through consecutive bars.
+local lengths=... or {{3,2,1,1},{1,2,1,1},{1,1,1,4}}
 local rows=dofile(dir..'clips.lua').read()
 assert(#rows==3 and r.CountMediaItems(0)==3)
 local function events(notes)
@@ -42,6 +44,9 @@ for i,row in ipairs(rows) do
   expected[i]={[0]={0,0}}
   write(base+2,0)
   for col=1,4 do
+    local span=lengths[i][col]
+    assert(math.type(span)=='integer' and span>=1 and span<=4,'Expected 1 to 4 bars per cell')
+    write(base+16+col,span)
     local ev=events(row[col])
     local p=base+16+col*3000
     write(p,#ev)
@@ -107,4 +112,4 @@ local function start(loop)
   write(0,session)
   r.OnPlayButton()
 end
-return {start=start,stop=stop,project=project,expected=expected}
+return {lengths=lengths,start=start,stop=stop,project=project,expected=expected}

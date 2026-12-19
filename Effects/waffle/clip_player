@@ -26,7 +26,9 @@ function flush(offset) local(i) (
 );
 running ? (
   while(midirecv(o,m,a,b)) (0;);
-  abs(start-last_end)>step*2 ? (
+  // Keep each phrase moving across the fixture's four-bar transport loop.
+  wrapped=bar==3 && abs(last_end-16)<=step*2 && abs(start)<=step*2;
+  abs(start-last_end)>step*2 && !wrapped ? (
     flush(0);
     bar=-1;
   );
@@ -37,8 +39,13 @@ running ? (
     edge<finish ? (
       n!=bar ? (
         flush(max(0,floor((edge-start)/step+0.00001)));
+        target=min(4,max(0,floor(gmem[base])));
+        span=max(1,min(4,floor(gmem[base+16+target])));
+        phase=bar<0 || active!=target ? 0 : (phase+1)%span;
         bar=n;
-        active=min(4,max(0,floor(gmem[base])));
+        active=target;
+        source=active ? 1+(active-1+phase)%4 : 0;
+        gmem[base+24+(bar%4)]=phase;
         history=base+32+4*(bar%4);
         gmem[history+1]=active;
         gmem[history+2]=bar;
@@ -48,7 +55,7 @@ running ? (
         gmem[base+2]+=1;
         cursor=0;
       );
-      ptr=base+16+active*3000;
+      ptr=base+16+source*3000;
       count=active ? min(999,gmem[ptr]) : 0;
       while(cursor<count && (at=edge+gmem[ptr+1+cursor*3])<finish) (
         key=gmem[ptr+2+cursor*3];
@@ -72,5 +79,6 @@ running ? (
 ) : (
   bar>=0 ? flush(0);
   bar=-1;
+  last_end=-1;
   while(midirecv(o,m,a,b)) (midisend(o,m,a,b););
 );

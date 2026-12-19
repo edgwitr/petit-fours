@@ -1,7 +1,7 @@
 -- Standalone keyboard experiment. No changes to the arrangement.
 local r=reaper
 local dir=debug.getinfo(1,'S').source:match('^@(.+[/\\])')
-local lab=dofile(dir..'waffle/lab.lua')
+local lab=assert(loadfile(dir..'waffle/lab.lua'))(...)
 local keys={'12340','qwert','asdfg'}
 local names={'Lead','Bass','Drums'}
 local function text(x,y,str,accent)
@@ -28,18 +28,21 @@ local function frame()
     local addr=base+32+4*(bar%4)
     local active=r.gmem_read(addr+2)==bar and r.gmem_read(addr+1)
     local target=r.gmem_read(base)
+    local phase=r.gmem_read(base+24+bar%4)
+    local length=lab.lengths[i][active] or 1
     text(18,y+5,names[i])
+    if active and active>0 then text(74,y+5,('%d/%d'):format(phase+1,length)) end
     for j=1,5 do
       local x=109+94*(j-1)
       local on=active==j%5
       gfx.set(.28,.21,.24,1)
       gfx.rect(x,y,84,32)
-      text(x+8,y+5,line:sub(j,j):upper()..'  '..(j==5 and 'Rest' or j),on)
-      if on then gfx.rect(x,y+30,84*(q%4)/4,2) end
+      text(x+8,y+5,line:sub(j,j):upper()..'  '..(j==5 and 'Rest' or lab.lengths[i][j]..'b'),on)
+      if on and j<5 then gfx.rect(x,y+30,84*(phase+q%4/4)/length,2) end
       if target==j%5 and not on then gfx.set(1,.7,.38,1) gfx.rect(x,y+30,84,2) end
     end
   end
-  text(18,201,'Mint = playing     /     Orange = pending     /     Items '..r.CountMediaItems(0))
+  text(18,201,'b = bars    /    Mint = playing    /    Orange = queued    /    Items '..r.CountMediaItems(0))
   gfx.update()
   r.defer(frame)
 end
