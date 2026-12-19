@@ -7,6 +7,7 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 | --- | --- |
 | [Waffle.lua](Waffle.lua) | 選択トラックの Device Rack をドックに表示する |
 | [ClipCapture.lua](ClipCapture.lua) | [曲末に MIDI を書く試作](waffle/README.md#launcher-で小節を組み替える) を独立ウィンドウで開く |
+| [ClipManual.lua](ClipManual.lua) | [手動で試す](../Design/Waffle.md#手動で試す)。専用曲で各パートの小節と休符を予約する |
 | [ClipLab.lua](ClipLab.lua) | [専用プロジェクトの MIDI 再生試験](../Design/Waffle.md#クリップ再生の実験) を実行する |
 | [PanelLab.lua](PanelLab.lua) | [設定例と試作用パネル](waffle/README.md) を比較する |
 | [Flavours.eel](Flavours.eel) | 選択トラックを上からミント、ラベンダー、アプリコット、ベリー、スカイ、ピスタチオの順に色分けする。変更は一度の Undo で戻せる |

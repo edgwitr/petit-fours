@@ -145,16 +145,14 @@ def waffle(p):
                f'set tcp.label.font [{4 if s==1 else 9 if s==1.5 else 14}]',
                f'set tcp.label.color [{rgb("ink")}]',
                f'set tcp.trackidx.color [{rgb("soft")}]',
-               f'set tcp.recinput.color [{rgb("ink")}]',
-               'set tcp.volume.fadermode [1]','set tcp.pan.fadermode [1]']
-        for key,x,y,width in [('trackidx',11,5,22),('label',36,5,-175),
-                              ('recarm',-135,5,24),('mute',-108,5,20),('solo',-85,5,20),
-                              ('fx',-61,5,20),('fxbyp',-41,5,16),
-                              ('volume',36,31,20),('pan',63,31,20),('io',91,31,24),
-                              ('env',120,31,40),('recmon',166,31,20),('recinput',190,31,-216)]:
-            limit=56 if y==31 else 24
-            hide=f'w<{px(270)} [0] ' if key=='recinput' else ''
-            lines.append(f'set tcp.{key} h<{px(limit)} [0] '+hide+rect(x,y,width,20))
+               f'set tcp.recinput.color [{rgb("ink")}]']
+        # Keep button frames at their native size. Only text and inputs stretch.
+        for key,x,y,width in [('trackidx',11,5,22),('label',36,5,-149),
+                              ('recarm',-108,5,24),('recmon',-83,5,14),
+                              ('fx',-62,5,20),('fxbyp',-42,5,16),
+                              ('recmode',36,31,42),('recinput',82,31,-154),('env',-66,31,40)]:
+            limit=56 if y==31 else 25
+            lines.append(f'set tcp.{key} h<{px(limit)} [0] '+rect(x,y,width,20))
         lines.extend(['set tcp.meter + [0 0 0 h] '+rect(-21,6,15,-12),
                       f'set tcp.folder h<{px(56)} [0] '+rect(11,33,20,14),
                       'set tcp.foldercomp folderstate==1 '+rect(11,4,20,18)+' [0]',
@@ -201,19 +199,20 @@ def mixer(p):
             f'set mcp.volume.label.color [{rgb("ink")}]',
             f'set mcp.volume.label.font [{font}]',
             'set mcp.pan.fadermode [1]',
+            f'set mcp.pan.label.color [{rgb("ink")}]',
+            f'set mcp.pan.label.font [{font}]',
         ])
         for k,coords in {
             'trackidx':(4,10,18,19),'label':(23,10,53,19),
-            'fx':(6,-76,19,19),'fxbyp':(26,-76,14,19),'io':(46,-79,27,26),
-            'volume.label':(6,-55,68,18),'recarm':(5,-32,22,22),
-            'mute':(30,-31,19,19),'solo':(53,-31,19,19)
+            'volume.label':(6,-60,68,18),'io':(6,-39,20,32),
+            'mute':(32,-38,20,20),'solo':(55,-38,20,20)
         }.items():
             layouts.append(f'set mcp.{k} '+box(*coords))
         layouts.extend([
             'set mcp.pan + [0 insertH{0}] '+box(6,34,20,20),
-            'set mcp.env + [0 insertH{0}] '+box(31,34,42,20),
-            'set mcp.meter + '+box(9,59,25,-142)+' - [0 insertH{0}] [0 0 0 insertH{0}]',
-            'set mcp.volume + '+box(40,59,30,-142)+' - [0 insertH{0}] [0 0 0 insertH{0}]',
+            'set mcp.pan.label + [0 insertH{0}] '+box(29,34,47,20),
+            'set mcp.meter + '+box(9,59,25,-120)+' - [0 insertH{0}] [0 0 0 insertH{0}]',
+            'set mcp.volume + '+box(40,59,30,-120)+' - [0 insertH{0}] [0 0 0 insertH{0}]',
         ])
         layouts.extend(['front mcp.extmixer mcp.meter mcp.label mcp.volume mcp.trackidx','endLayout'])
     return '\n'.join(layouts)+'\n'

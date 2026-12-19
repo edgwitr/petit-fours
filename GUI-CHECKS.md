@@ -459,3 +459,8 @@ REAPER 7.86、macOS arm64。Glasshouse の 3 トラック目の Biscuit を原�
 - [x] CandyRush の 5 番で Sprout → Assort をドックに表示。tests/waffle.lua で選択追従とバイパス対象を検査。
 - [x] [Clip Lab](Design/Waffle.md#クリップ再生の実験) で 3 周分の MIDI とアイテム数を検査。音声を試聴。
 - [ ] 高いドックでの FX 一覧、150%・200% 実機、録音中の切替を確認。
+
+### トラックとミキサーの役割分担
+
+- [x] Glasshouse、macOS REAPER 7.86。Chocolat・Whipped Cream の通常幅と狭い幅で録音、モニター、FX、TRIM、Route、Mute、Solo を目視。トラックを狭めてもボタンの比率を固定。長い名前は省略。左上の標準ツールバーは極端に狭めると右端が切れる。
+- [x] ClipManual の実機で 4・T → E・G を入力し、メロディ 4、ベース休符、ドラム 3 からメロディ 4、ベース 3、ドラム休符への遷移を表示と録音で確認。アイテム 3 個を維持して Space で停止。

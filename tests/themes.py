@@ -142,8 +142,18 @@ for name in ['Chocolat', 'Whipped Cream']:
             assert f"set mcp.size [{width} " in mixer and "set insertH h<" in mixer
             assert 'set mcp.extmixer.position' in mixer and 'front mcp.extmixer' in mixer
             assert 'clear tcp.*' in layout and 'tcp.meter + [0 0 0 h] + [w]' in layout
-            for ctl in ('label','recarm','mute','solo','fx','volume','pan','io','env','recinput'):
+            for ctl in ('label','recarm','recmon','recmode','fx','fxbyp','env','recinput'):
                 assert 'set tcp.'+ctl+' h<' in layout
+            for ctl in ('volume','pan','io','mute','solo'):
+                assert 'set tcp.'+ctl+' ' not in layout
+                assert 'set mcp.'+ctl+' ' in mixer
+            for ctl in ('recarm','recmon','recmode','recinput','env','fx','fxbyp'):
+                assert 'set mcp.'+ctl+' ' not in mixer
+            for block,ctl,w,h in [(layout,'tcp.recmon',14,20),(layout,'tcp.env',40,20),
+                                   (mixer,'mcp.io',20,32),(mixer,'mcp.mute',20,20),
+                                   (mixer,'mcp.solo',20,20)]:
+                line=next(x for x in block.splitlines() if x.startswith('set '+ctl+' '))
+                assert line.endswith(f' {round(w*width/80)} {round(h*width/80)}]'),line
         colors=dict(re.findall(r'^(\w+)=(-?\d+)',text,re.M))
         if name=='Whipped Cream':
             assert '[0 0 0 0 38 38 38' not in rc
