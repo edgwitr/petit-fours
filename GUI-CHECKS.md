@@ -429,3 +429,12 @@ REAPER 7.86、macOS arm64。Glasshouse の 3 トラック目の Biscuit を原�
 - [x] 登録済み macOS REAPER 7.86 で HoneyTwist と CharlotteParfait を開き、Chocolat と Whipped Cream の上部 2 タブ、下部 Mixer、時刻と停止表示を確認。Whipped Cream で時刻枠の四隅に残った黒を修正し、再読込して確認。
 - [x] Whipped Cream で Petals の TRIM とミキサーの I/O を開いた。Envelopes の罫線と文字、Routing の地色と文字に配色が反映される。タイトルバー、選択欄、スライダーなどには標準の外観が残る。
 - [x] 追加検証で汎用横フェーダーの背景とつまみを差し替え、両テーマの Petals の Routing で音量、Pan、Width に反映されることを確認。Chocolat の Envelopes では一覧と背景が暗色になり、上部のボタンと選択欄、列見出しは標準表示のまま。
+
+### Waffle の Lua 試作
+
+- [x] macOS の登録済み REAPER 7.86。空のプロジェクトに 2 トラックを置き、s で Solo と Mixer を連続実行。Tracks で Solo が点灯。Tab と Enter でミュートした Send の追加、Automation の Read 切替を確認。
+- [x] Grid の 67 を入力し、64 ステップを挿入。同じ位置への再挿入を拒否した。検証プロジェクトは保存せず破棄。
+- [x] Glasshouse の FX 名と数、Pantry で検証用 RPP の 48 kHz ステレオ IR を新規 Ganache トラックに追加し Undo で 3 トラックに戻ることを確認。
+- [x] Lua 5.4 の tests/waffle.lua で模擬クリック、別トラックの下書き、コピー、循環 Send 拒否、独自パネルと連続操作を確認。
+- [ ] 自動操作のクリックでは画面上の位置と gfx.mouse_x/y が一致せず、実マウスでの動作は要確認。
+- [x] Glasshouse で v → Space。Arrange に 3 トラックの MIDI が表示され、再生時に位置線と小節表示が進む。再度 Space で停止し曲頭へ戻った。

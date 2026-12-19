@@ -190,6 +190,6 @@ local function run()
     return true
   end)
 end
-if ...=='test' then return M end
+if ...=='test' or ...=='module' then return M end
 local ok,err=pcall(run)
 if not ok then r.ShowMessageBox(tostring(err),'Petit Fours - Pantry',0) end
