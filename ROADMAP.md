@@ -4,7 +4,7 @@
 
 [実装記録と設計の経緯](DEVELOPMENT-HISTORY.md) ｜ [REAPER 実機確認](GUI-CHECKS.md) ｜ [制作・試奏のルール](AGENTS.md)
 
-[操作と実装の棚卸し](Design/Simplicity.md) ｜ 次の候補は Clips の操作とサンプラーの保存方式。
+[操作の棚卸し](Design/Simplicity.md) ｜ [全 80 製品の比較](Design/ProductAudit.md) ｜ 共通化の第一候補は Mint と Bloom のパラメーター定義。
 
 ## 開発順
 
