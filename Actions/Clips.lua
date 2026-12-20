@@ -38,6 +38,7 @@ local function column(j) return j==5 and 0 or offset+j end
 local scene,page=0,0
 local bases={}
 local function publish()
+  if lab.queue then return lab.queue(choices,scene) end
   -- Publish the inactive page in one write so a scene changes as a unit.
   page=1-page
   for i,base in pairs(bases) do
@@ -172,7 +173,13 @@ local function frame()
     if not ok then r.ShowMessageBox(tostring(err),'Clips',0) end
     state=r.GetPlayState()
   end
-  if lab and log and not printing then performance.poll(log) end
+  if lab and log and not printing then
+    performance.poll(log)
+    if lab.pump and state==1 then
+      local ok,err=pcall(lab.pump)
+      if not ok then stop() r.ShowMessageBox(tostring(err),'Clips',0) end
+    end
+  end
   if lab and state~=1 then stop() end
   local locked=printing or not lab and state~=0
   local action=cells.input()

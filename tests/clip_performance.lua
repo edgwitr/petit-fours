@@ -62,6 +62,11 @@ for it in pairs(items) do
   end
 end
 assert(count==3 and table.concat(peaks)=='012')
+local audioRow={folder='/song',{kind='wav',count=4,page=true,file='5.wav',bars=4}}
+local history=p.begin{lanes={1},rows={audioRow},tracks=tracks,bank=bank}
+mem[136]=0
+for i,phase in ipairs{0,1,1,2} do bar(i,1,phase) p.poll(history) end
+assert(not history.lost and #history[1]==2 and history[1][2].offset==1 and history[1][2].bars==2)
 local area,snap,pinned='mcp',1,false
 reaper.GetMousePosition=function() return 800,200 end
 reaper.GetThingFromPoint=function() return nil,area end

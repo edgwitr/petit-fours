@@ -1,0 +1,71 @@
+-- Per audio lane: playing, queued, and scratch. Publish the whole scene only
+-- after every lane is ready. A missed deadline leaves the previous request intact.
+return function(lab)
+  local r,read,write=reaper,reaper.gmem_read,reaper.gmem_write
+  local seconds=r.TimeMap2_QNToTime(0,4)
+  local wanted,scene,job,done
+  local function count()
+    local n=read(lab.bank.stride+2)
+    for lane=2,#lab.lanes do
+      if read(lane*lab.bank.stride+2)~=n then return end
+    end
+    return n
+  end
+  local function late(n)
+    if n==0 then return false end
+    local pos=r.GetPlayPosition2()
+    return count()~=n or (n-1)%4~=math.floor(pos/seconds) or seconds-pos%seconds<.05
+  end
+  local function prepare(i,base,n,page)
+    local row=lab.versions[lab.dirs[i]] or lab.rows[i]
+    local col=wanted[i] or 0
+    local clip=row[col]
+    local block=0
+    if clip and clip.page then
+      local playing=read(base+64)
+      local queued=read(base+74+1-page)
+      local phase=0
+      local previous=lab.versions[read(base+56+(n-1)%4)] or lab.rows[i]
+      if n>0 and read(base+65)==scene and read(base+33+4*((n-1)%4))==col and
+         previous[col] and previous[col].sample==clip.sample and previous[col].bars==clip.bars then
+        phase=(read(base+24+(n-1)%4)+1)%clip.bars
+      end
+      if queued>0 and read(queued)==phase and read(base+71-page)==col and
+         read(base+73-page)==(lab.dirs[i] or 0) then
+        block=queued
+      else
+        for _,addr in ipairs(lab.buffers[i]) do
+          if addr~=playing and addr~=queued then block=addr break end
+        end
+        assert(block>0,'No free WAV buffer')
+        local frames=clip.page(phase,clip.bars,block+2)
+        write(block,phase)
+        write(block+1,frames)
+      end
+    end
+    write(base+74+page,block)
+    write(base+70+page,col)
+    write(base+72+page,lab.dirs[i] or 0)
+  end
+  function lab.pump()
+    local n=count()
+    if not n or done==n or late(n) then return end
+    if not job or job.n~=n then job={n=n,lane=1,page=1-(read(1)&1)} end
+    local t=r.time_precise()
+    repeat
+      local lane=job.lane
+      prepare(lab.lanes[lane],lane*lab.bank.stride,n,job.page)
+      if late(n) then job=nil return end
+      job.lane=lane+1
+      if lane==#lab.lanes then
+        write(1,2*scene+job.page)
+        done,job=n,nil
+        return
+      end
+    until n>0 and r.time_precise()-t>.005
+  end
+  function lab.queue(choices,id)
+    wanted,scene,job,done=choices,id,nil,nil
+    if read(0)==0 then lab.pump() end
+  end
+end

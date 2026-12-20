@@ -62,6 +62,13 @@ for lane,i in ipairs(lanes) do
   for k=8,13 do write(base+k,0) end
   if not manual then expected[i]={[0]={0,0}} end
   write(base+2,0)
+  for _,k in ipairs{64,65,74,75} do write(base+k,0) end
+  if row and (row.width or 0)>0 then
+    lab.buffers=lab.buffers or {}
+    local size=2+2*row.width
+    lab.buffers[i]={at,at+size,at+size*2}
+    at=at+size*3
+  end
   write(base+14,row and row.folder and 1 or 0)
   write(base+13,row and row.midi and row.audio and 1 or 0)
   if row then
@@ -74,6 +81,7 @@ for lane,i in ipairs(lanes) do
   write(base,lane)
   for j=0,3 do write(base+34+4*j,-1) end
 end
+if lab.buffers then dofile(dir..'stream.lua')(lab) end
 -- Append immutable directories. A move spanning two rows must fit as a unit.
 function lab.stage(content)
   local changed,finish={},at
@@ -84,7 +92,8 @@ function lab.stage(content)
       finish=finish+1+3*#row
       for _,clip in ipairs(row) do
         if clip.count and not original.audio or #clip>0 and not original.midi then return false end
-        if not cache[clip.sample or clip] then
+        if clip.page and math.ceil(clip.count/clip.bars)>(original.width or 0) then return false end
+        if not clip.page and not cache[clip.sample or clip] then
           local frames=clip.count and math.floor(clip.count*scale)
           if frames==0 then return false end
           finish=finish+(frames and 2*frames or 6*#clip)

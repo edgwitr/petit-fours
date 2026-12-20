@@ -121,32 +121,39 @@ function B.encode(self)
   return string.pack('>c4I4I2I2I2c4I4','MThd',6,0,1,self.ppq,'MTrk',#body)..body
 end
 
-local function read(path)
-  local f=assert(io.open(path,'rb'))
-  local s=f:read(B.maxBytes+1) or ''
-  f:close()
-  return s
-end
-
-local function wav(s)
-  assert(s:sub(1,4)=='RIFF' and s:sub(9,12)=='WAVE','Invalid WAV')
-  local i,fmt,data=13
-  while i+7<=#s do
-    local id,len,start=string.unpack('<c4I4',s,i)
-    assert(start+len<=#s+1,'Truncated WAV')
-    if id=='fmt ' then fmt=s:sub(start,start+len-1) end
-    if id=='data' then data=s:sub(start,start+len-1) end
-    i=start+len+len%2
+-- Long WAVs keep a file location and a bounded read window, never a full PCM string.
+local function wav(s,disk)
+  local length=disk and disk.bytes or #s
+  local probe=disk and assert(io.open(disk.path,'rb'))
+  local function bytes(offset,n)
+    if not disk then return s:sub(offset+1,offset+n) end
+    local f=probe or assert(io.open(disk.path,'rb'))
+    local data=f:seek('set',offset) and f:read(n)
+    if not probe then f:close() end
+    assert(data and #data==n,'Short WAV read')
+    return data
   end
-  assert(fmt and data,'Missing WAV chunk')
+  local header=bytes(0,12)
+  assert(header:sub(1,4)=='RIFF' and header:sub(9,12)=='WAVE','Invalid WAV')
+  local i,fmt,offset,size=12
+  while i+8<=length do
+    local id,len=string.unpack('<c4I4',bytes(i,8))
+    i=i+8
+    assert(i+len<=length,'Truncated WAV')
+    if id=='fmt ' then assert(len<=65536,'Invalid WAV format'); fmt=bytes(i,len) end
+    if id=='data' then offset,size=i,len end
+    i=i+len+len%2
+  end
+  assert(fmt and offset,'Missing WAV chunk')
   local kind,ch,hz,_,align,bits=string.unpack('<I2I2I4I4I2I2',fmt)
   local float=kind==3 and bits==32
   assert((float or kind==1 and (bits==16 or bits==24 or bits==32)) and (ch==1 or ch==2) and hz>0
-    and align==ch*bits//8 and #data%align==0 and #data>0,'Use mono/stereo PCM16/24/32 or float32')
+    and align==ch*bits//8 and size%align==0 and size>0,'Use mono/stereo PCM16/24/32 or float32')
   local decode=float and '<f' or '<i'..(bits//8)
   local scale=float and 1 or 2^(bits-1)
-  local count=#data//align
-  local function sample(j)
+  local count=size//align
+  local data=not disk and bytes(offset,size)
+  local function decodeFrame(data,j)
     local l,p=string.unpack(decode,data,1+j*align)
     local r=ch==1 and l or string.unpack(decode,data,p)
     if float then
@@ -155,22 +162,43 @@ local function wav(s)
     end
     return l/scale,r/scale
   end
-  local peaks={}
-  for j=0,count-1,math.max(1,count//16384) do
-    local k=1+j*64//count
-    local l,r=sample(j)
-    peaks[k]=math.max(peaks[k] or 0,math.abs(l),math.abs(r))
+  local function sample(j)
+    return decodeFrame(data or bytes(offset+j*align,align),data and j or 0)
   end
+  local peaks={}
+  for j=0,count-1,math.max(1,count//(disk and 128 or 16384)) do
+    local k=1+j*64//count
+    local n=disk and math.min(128,count-j) or 1
+    local window=disk and bytes(offset+j*align,n*align)
+    for t=0,n-1 do
+      local l,r=decodeFrame(window or data,window and t or j)
+      peaks[k]=math.max(peaks[k] or 0,math.abs(l),math.abs(r))
+    end
+  end
+  if probe then probe:close() probe=nil end
   local function trim(first,last)
     local a,b=math.floor(first*hz/1000+.5),math.floor(last*hz/1000+.5)
     assert(first>=0 and a<b and b<=count,'Choose a range inside the WAV')
     local function chunk(id,bytes)
       return id..string.pack('<I4',#bytes)..bytes..(#bytes%2==1 and '\0' or '')
     end
-    local body='WAVE'..chunk('fmt ',fmt)..chunk('data',data:sub(a*align+1,b*align))
+    local size=(b-a)*align
+    assert(size+size%2+#fmt+#fmt%2+28<=B.maxBytes,'Trim to a shorter section (8 MiB maximum)')
+    local body='WAVE'..chunk('fmt ',fmt)..chunk('data',bytes(offset+a*align,(b-a)*align))
     return 'RIFF'..string.pack('<I4',#body)..body
   end
-  return {sample=sample,count=count,peaks=peaks,hz=hz,trim=trim},math.max(1,math.floor(count/hz/reaper.TimeMap2_QNToTime(0,4)+.5))
+  local function page(phase,bars,at)
+    local first,last=phase*count//bars,(phase+1)*count//bars
+    local block=bytes(offset+first*align,(last-first)*align)
+    local write=reaper.gmem_write
+    for j=0,last-first-1 do
+      local l,r=decodeFrame(block,j)
+      write(at+2*j,l)
+      write(at+2*j+1,r)
+    end
+    return last-first
+  end
+  return {sample=sample,count=count,peaks=peaks,hz=hz,trim=trim,disk=disk,page=disk and page},math.max(1,math.floor(count/hz/reaper.TimeMap2_QNToTime(0,4)+.5))
 end
 
 local function writeAudio(clip,frames,at)
@@ -197,14 +225,26 @@ local function withBars(clip,bars)
   return copy
 end
 
-local function parse(file,body,bars)
-  assert(#body<=B.maxBytes,('Clip exceeds %d MiB'):format(B.maxBytes//1048576))
+local function parse(file,body,bars,path)
+  local disk
+  if not body then
+    local f=assert(io.open(path,'rb'))
+    local n=f.seek and f:seek('end')
+    if n and n>B.maxBytes and file:lower():match('%.wav$') then
+      disk={path=path,bytes=n}
+    else
+      if n then f:seek('set',0) end
+      body=f:read(B.maxBytes+1) or ''
+    end
+    f:close()
+  end
+  assert(disk or #body<=B.maxBytes,'Clip exceeds 8 MiB')
   local kind=file:lower():match('%.(%w+)$')
   if kind=='midi' then kind='mid' end
   assert(kind=='wav' or kind=='mid','Choose a MIDI or WAV file')
-  local clip,auto=(kind=='wav' and wav or midi)(body)
+  local clip,auto=(kind=='wav' and wav or midi)(body,disk)
   clip.bars,clip.file,clip.kind=checkBars(bars or auto),file,kind
-  return clip
+  return clip,body
 end
 
 local function extend(row,col)
@@ -228,7 +268,7 @@ function B.row(folder,number,track,source,samples)
         if shared then
           row[col]=withBars(shared,tonumber(bars))
         else
-          row[col]=parse(file,read(path),tonumber(bars))
+          row[col]=parse(file,nil,tonumber(bars),path)
           if samples and row[col].sample then samples[file]=row[col] end
         end
       else
@@ -240,7 +280,7 @@ function B.row(folder,number,track,source,samples)
     local function load(name,col)
       extend(row,col)
       assert(not row[col].file,'Multiple files in one slot')
-      row[col]=parse(dir..name,read(folder..'/'..dir..name))
+      row[col]=parse(dir..name,nil,nil,folder..'/'..dir..name)
     end
     local i=0
     while true do
@@ -277,8 +317,8 @@ function B.edit(row,col,path,bars,body)
   if type(path)=='table' then
     nextRow[col]=path
   elseif path then
-    body=body or read(path)
-    local clip=parse(path,body,bars)
+    local clip
+    clip,body=parse(path,body,bars,path)
     nextRow[col]=clip
     local folder=row.folder..'/Clips/Media'
     reaper.RecursiveCreateDirectory(folder,0)
@@ -286,9 +326,21 @@ function B.edit(row,col,path,bars,body)
     local dest=row.folder..'/'..clip.file
     assert(not reaper.file_exists(dest),'Duplicate clip identifier')
     local f=assert(io.open(dest,'wb'))
-    local written,err=f:write(body)
+    local ok,err=pcall(function()
+      if body then assert(f:write(body)) return end
+      local src=assert(io.open(path,'rb'))
+      local left=clip.disk.bytes
+      while left>0 do
+        local chunk=src:read(math.min(left,1048576))
+        if not chunk or not f:write(chunk) then break end
+        left=left-#chunk
+      end
+      src:close()
+      assert(left==0,'WAV copy failed')
+      clip.disk.path=dest
+    end)
     local closed,msg=f:close()
-    assert(written and closed,err or msg)
+    if not ok or not closed then os.remove(dest) error(err or msg) end
   elseif bars then
     local old=row[col]
     assert(old.kind,'Empty clip')
@@ -316,11 +368,13 @@ end
 function B.layout(rows,ordinary,reserved)
   local lanes,slots,frames,seen={},0,0,{}
   for i,row in ipairs(rows) do
-    local midi,audio=false,false
+    local midi,audio,width=false,false,0
     if row and not row.bypass then
       for _,clip in ipairs(row) do
         slots=slots+6*#clip
-        if clip.count and not (ordinary and seen[clip.sample]) then
+        if clip.page then
+          width=math.max(width,math.ceil(clip.count/clip.bars))
+        elseif clip.count and not (ordinary and seen[clip.sample]) then
           frames=frames+clip.count
           if clip.sample then seen[clip.sample]=true end
         end
@@ -329,6 +383,8 @@ function B.layout(rows,ordinary,reserved)
       end
     end
     if midi or audio or not ordinary then
+      if width>0 then slots=slots+3*(2+width*2) end
+      if row then row.width=width end
       lanes[#lanes+1]=i
       slots=slots+3*(row and #row or 4)
       if row then row.midi,row.audio=midi,audio end
@@ -336,7 +392,7 @@ function B.layout(rows,ordinary,reserved)
   end
   local at=(#lanes+1)*B.stride
   local free=B.capacity-at-slots-(reserved or 0)
-  assert(free>=0 and #lanes<=65535,'Not enough shared memory for MIDI clips')
+  assert(free>=0 and #lanes<=65535,'Not enough shared memory. Use fewer tracks or longer loop lengths.')
   return lanes,at,math.min(1,free/(2*math.max(1,frames)))
 end
 
@@ -347,7 +403,9 @@ function B.load(row,lane,at,scale,expected,lengths,cache)
     local p=dir+3*(col-1)
     local key=clip.sample or clip
     local data=cache and cache[key]
-    if not data and clip.count then
+    if clip.page then
+      data={-p,0} -- stable identity for the shared MIDI/audio clock
+    elseif not data and clip.count then
       local frames=math.floor(clip.count*scale)
       assert(frames>0,'Insufficient shared memory for audio')
       data={at,-frames}

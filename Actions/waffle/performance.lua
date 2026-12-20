@@ -26,8 +26,11 @@ function P.poll(log)
       if clip and (clip.kind or #clip>0) then
         if phase==0 then
           line[#line+1]={clip=clip,col=col,start=line.seen,bars=1}
-        elseif last and last.col==col and last.start+phase==line.seen then
-          last.bars=phase+1
+        elseif last and last.col==col and last.start+last.bars==line.seen and (last.offset or 0)+last.bars==phase then
+          last.bars=last.bars+1
+        elseif clip.page then
+          -- A missed refill repeats one bar. Keep its source offset in the performance.
+          line[#line+1]={clip=clip,col=col,start=line.seen,bars=1,offset=phase}
         else log.lost=true return end
       end
       line.seen=line.seen+1
@@ -54,6 +57,7 @@ local function write(track,folder,origin,e,items)
     end
     assert(r.SetMediaItemInfo_Value(it,'D_POSITION',a))
     assert(r.SetMediaItemInfo_Value(it,'D_LENGTH',b-a))
+    if e.offset then assert(r.SetMediaItemTakeInfo_Value(take,'D_STARTOFFS',e.offset*r.GetMediaSourceLength(src)/clip.bars)) end
     assert(r.SetMediaItemTakeInfo_Value(take,'B_PPITCH',0))
     assert(r.SetMediaItemTakeInfo_Value(take,'D_PLAYRATE',r.GetMediaSourceLength(src)/(time(clip.bars)-time(0))))
   else

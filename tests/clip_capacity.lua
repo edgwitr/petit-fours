@@ -45,7 +45,45 @@ local limit=bank.maxBytes
 bank.maxBytes=52
 local tiny=wav(3,string.pack('<ff',.5,-.75))
 assert(parse('wav',tiny)[1].count==1 and not pcall(parse,'wav',tiny..'x'))
+local src=folder..'/Clips/Media/'..reaper.genGuid()..'.wav'
+local file=assert(io.open(src,'wb'))
+assert(file:write(wav(3,string.pack('<ff',.5,-.75):rep(96))))
+assert(file:close())
+local disk=bank.edit(empty,1,src,2)
+assert(os.remove(src))
+local clip=disk[1]
+assert(clip.page(1,2,300)==48 and mem[300]==.5 and mem[395]==-.75)
+assert(clip.sample(0)==.5 and not pcall(clip.trim,0,1))
 bank.maxBytes=limit
+assert(#clip.trim(0,1)==44+48*8)
+assert(os.remove(folder..'/'..clip.file))
+local pos,stall,calls=.2,false,0
+reaper.GetPlayPosition2=function() return pos end
+reaper.time_precise=function() return 0 end
+reaper.gmem_read=function(i) return mem[i] or 0 end
+local function transfer(phase,bars,addr)
+  calls=calls+1
+  if stall then pos=2.39 end
+  return 4
+end
+local lab={bank=bank,lanes={1},dirs={},versions={},rows={{{page=transfer,bars=4}}},buffers={{1000,1010,1020}}}
+dofile('Actions/waffle/stream.lua')(lab)
+lab.queue({1},1)
+assert(mem[1]==3 and mem[155]==1000)
+mem[0],mem[82],mem[144],mem[145],mem[113]=99,1,1000,1,1
+lab.pump()
+assert(mem[1]==2 and mem[154]==1010 and mem[1010]==1)
+lab.queue({1},1)
+lab.pump()
+assert(calls==2 and mem[1]==3 and mem[155]==1010)
+lab.queue({1},2)
+stall=true
+lab.pump()
+assert(calls==3 and mem[1]==3 and mem[1010]==1 and mem[1000]==0)
+mem[82],mem[144],pos,stall=2,1010,2.5,false
+lab.pump()
+assert(mem[1]==4 and mem[154]~=1010 and mem[mem[154]]==0)
+mem={}
 local floats=parse('wav',wav(3,string.pack('<ff',.5,-.75):rep(16)))
 local pcm=parse('wav',wav(1,string.pack('<i4i4',-1073741824,536870912)))
 assert(pcm[1].sample(0)==-.5 and select(2,pcm[1].sample(0))==.25)
