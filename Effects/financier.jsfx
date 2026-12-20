@@ -27,6 +27,36 @@ pf_layer_init(slider6,16);
 pf_modes_init(12);
 pf_body_init(113,239,517,0.23);
 
+// Two octaves of unstruck strings share the bridge. Only voices on
+// channels with raised dampers feed it. The original voices sustain as usual.
+sympathetic=pf_reserve(24*4);
+memset(sympathetic,0,24*4);
+i=0;
+loop(24,
+  pf_mode_set(sympathetic+4*i,pf_note_step(60+i,base_hz),1.4);
+  i+=1;
+);
+coupling=0.86*(1-exp(-6.908/(1.4*srate)));
+damper=pf_env_release(85);
+ring_left=0;
+function piano_resonance(input,open) local(q,tone) (
+  open ? ring_left=ceil(0.15*srate);
+  ring_left>0 ? (
+    q=sympathetic; tone=0;
+    loop(24,
+      !open ? (q[2]*=damper; q[3]*=damper;);
+      q[3]+=input*coupling;
+      tone+=pf_mode_tick(q);
+      q+=4;
+    );
+    !open ? (
+      ring_left-=1;
+      !ring_left ? memset(sympathetic,0,24*4);
+    );
+    tone;
+  ) : 0;
+);
+
 @block
 pf_layer_block(1,10,100,slider5,slider6);
 hard=slider1*0.01;
@@ -35,7 +65,7 @@ pf_modes_refresh(slider3,slider4);
 
 @sample
 pf_layer_begin(0);
-p=sum=0; modes=mode_start;
+p=sum=send=raised=0; modes=mode_start;
 loop(voices,
   p[0] ? (
     step=pf_pitch(p);
@@ -57,11 +87,14 @@ loop(voices,
         i+=1; q+=4;
       );
     );
-    sum+=pf_modes_tick(modes,mode_count)*pf_layer_envelope(p);
+    voice=pf_modes_tick(modes,mode_count)*pf_layer_envelope(p);
+    sum+=voice;
+    pedals[p[2]] ? (send+=voice; raised=1;);
   );
   p+=stride; modes+=4*mode_count;
 );
-spl0=spl1=pf_body_tick(sum)*layer_gain;
+resonance=piano_resonance(send,raised);
+spl0=spl1=pf_body_tick(sum+resonance)*layer_gain;
 
 @gfx 604 220
 ui_begin(604,220,"PIANO","PUDDING",0.95,0.77,0.43,0.52,0.26,0.08);

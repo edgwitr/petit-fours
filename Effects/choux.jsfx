@@ -37,8 +37,8 @@ p=sum=0; buf=paths;
 loop(voices,
   p[0] ? (
     period=pf_path_period(p);
-    amp=pf_layer_envelope(p);
-    drive=slider1*0.01*amp;
+    amp=pf_wind_envelope(p);
+    drive=slider1*0.01*max(amp,0.22*p[5]);
     seed=pf_bore_seed(p);
     // Closed end: inverted half-period return favours odd harmonics.
     x=-pf_return(p+16,buf,max(2,period*0.5),loss,period);

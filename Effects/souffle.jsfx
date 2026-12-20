@@ -39,12 +39,12 @@ p=sum=0; buf=paths;
 loop(voices,
   p[0] ? (
     period=pf_path_period(p);
-    amp=pf_layer_envelope(p);
-    drive=slider1*0.01*amp;
+    amp=pf_wind_envelope(p);
+    drive=slider1*0.01*max(amp,0.22*p[5]);
     seed=pf_bore_seed(p);
     x=pf_return(p+16,buf,period,loss,period);
     jet=x*(0.98+drive*(0.24+0.003*slider3))+seed;
-    jet+=slider2*0.00025*pf_noise();
+    jet+=slider2*0.00025*(1+0.8*(1-p[5]))*pf_noise();
     // Bounded cubic jet transfer at the edge of the open pipe.
     jet=max(-1,min(1,jet));
     tone=jet*(1-jet*jet/3);

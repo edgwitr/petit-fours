@@ -39,8 +39,8 @@ p=sum=0; buf=paths;
 loop(voices,
   p[0] ? (
     period=pf_path_period(p);
-    amp=pf_layer_envelope(p);
-    pressure=slider1*0.01*amp;
+    amp=pf_wind_envelope(p);
+    pressure=slider1*0.01*max(amp,0.22*p[5]);
     back=pf_return(p+16,buf,period,0.14,period);
     // Resonant lip motion, driven by breath and the returning bore wave.
     // The bandpass is in phase at the bore fundamental.

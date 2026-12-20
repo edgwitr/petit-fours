@@ -32,9 +32,47 @@ for name in PHYSICAL:
     );
     !(qa_tail>0.00001 && qa_late<0.000001) ? qa_bad=1;
     """ if 'pf_body_init(' in header else ''
+    expression = ''
+    if name == 'financier':
+        expression = """
+    qa_i=qa_wet=0;
+    pf_midi_event(144,60,90);
+    pf_midi_event(177,64,127);
+    loop(ceil(0.9*srate),
+      qa_i==floor(0.1*srate) ? pf_midi_event(176,64,127);
+      qa_i==floor(0.2*srate) ? pf_midi_event(128,60,0);
+      qa_i==floor(0.5*srate) ? pf_midi_event(176,64,0);
+      qa_i==floor(0.6*srate) ? pf_midi_event(176,64,127);
+      qa_i==floor(0.65*srate) ? pf_midi_event(176,64,0);
+      """+sample+"""
+      qa_i<0.1*srate && abs(resonance)>0.000001 ? qa_bad=1;
+      qa_i>0.3*srate && qa_i<0.5*srate ? qa_wet=max(qa_wet,abs(resonance));
+      qa_i>0.82*srate && abs(qa_out)>0.00001 ? qa_bad=1;
+      qa_i+=1;
+    );
+    !(qa_wet>0.01 && qa_wet<1) ? qa_bad=1;
+    pf_midi_event(177,64,0);
+"""
+    elif 'pf_wind_envelope(' in sample:
+        expression = """
+    qa_v=0; qa_prev=0;
+    loop(3,
+      qa_i=qa_power=0;
+      pf_midi_event(144,67,qa_v==0 ? 20 : qa_v==1 ? 52 : 100);
+      loop(ceil(0.6*srate),
+        qa_i==floor(0.35*srate) ? pf_midi_event(128,67,0);
+        """+sample+"""
+        qa_i>=0.15*srate && qa_i<0.35*srate ? qa_power+=qa_out*qa_out;
+        qa_i+=1;
+      );
+      qa_rms=sqrt(qa_power/(0.2*srate));
+      !(qa_rms>max(0.0001,qa_prev*1.1)) ? qa_bad=1;
+      qa_results[6+qa_v]=qa_prev=qa_rms; qa_v+=1;
+    );
+"""
     test = header+'''
-qa_results=pf_reserve(6);
-@gfx 620 242
+qa_results=pf_reserve(9);
+@gfx 620 270
 gfx_setfont(1,"Arial",16);
 gfx_set(0.12,0.08,0.09); gfx_rect(0,0,gfx_w,gfx_h);
 gfx_set(1,0.87,0.76);
@@ -88,10 +126,14 @@ loop(3,
       qa_i+=1;
     );
     !(qa_chord>0.001 && qa_chord<1) ? qa_bad=1;
+    '''+expression+'''
 );
 gfx_x=20; gfx_y=188; gfx_printf("8 voices + retrigger: %.4f peak",qa_chord);
 gfx_x=20; gfx_y=213;
 '''+('gfx_printf("Body impulse: %.6f at 10+ ms, %.8f at 350+ ms",qa_tail,qa_late);' if body else '')+'''
+gfx_x=20; gfx_y=238;
+'''+('gfx_printf("CC64 sympathetic peak %.4f",qa_wet);' if name=='financier' else
+     'gfx_printf("Velocity 20/52/100 RMS %.5f %.5f %.5f",qa_results[6],qa_results[7],qa_results[8]);' if expression else '')+'''
 qa_done=1; gfx_x=20; gfx_y=20;
 gfx_printf("'''+name+'''   %d Hz    pitch / release   %s",srate,qa_bad ? "FAIL" : "PASS");
 '''
