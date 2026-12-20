@@ -11,6 +11,7 @@ control(5,"Release (ms)",205,20,3000,1,":log");
 control(6,"Level (dB)",-12,-48,0,1,"");
 ?>
 import math.jsfx-inc
+import dynamics.jsfx-inc
 import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
@@ -25,6 +26,8 @@ out_pin:Right
 @init
 pf_layer_init(slider6,16);
 pf_modes_init(12);
+// Crown catches only peaks above -1 dBFS, with no lookahead.
+piano_gain=1; ceiling=pf_gain(-1); recovery=pf_slew(0.06);
 pf_body_init(113,239,517,0.23);
 
 // Two octaves of unstruck strings share the bridge. Only voices on
@@ -94,7 +97,9 @@ loop(voices,
   p+=stride; modes+=4*mode_count;
 );
 resonance=piano_resonance(send,raised);
-spl0=spl1=pf_body_tick(sum+resonance)*layer_gain;
+piano_out=pf_body_tick(sum+resonance)*layer_gain;
+piano_gain=pf_crown(piano_gain,abs(piano_out),ceiling,recovery);
+spl0=spl1=piano_out*piano_gain;
 
 @gfx 604 220
 ui_begin(604,220,"PIANO","PUDDING",0.95,0.77,0.43,0.52,0.26,0.08);
