@@ -1,6 +1,9 @@
 -- Exercise wraparound, rests and a mid-bar seek on the disposable fixture.
 local r=reaper
 local dir=debug.getinfo(1,'S').source:match('^@(.+[/\\])')
+if select(2,r.EnumProjects(-1,'')):match('[/\\]PetitStream%.RPP$') then
+  return dofile(dir..'clip_stream.lua')
+end
 local lab=dofile(dir..'../Actions/waffle/lab.lua')
 if lab.audio then return dofile(dir..'audio_check.lua')(lab) end
 for i=0,2 do
