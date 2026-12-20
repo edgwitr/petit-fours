@@ -1,0 +1,91 @@
+desc:Petit Fours - Linguette
+options:gmem=PetitFoursTheme
+tags: instrument plucked string
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Pick (%)",22,5,50,1,"");
+control(2,"Hardness (%)",55,0,100,1,"");
+control(3,"Decay (s)",3,0.2,12,0.1,":log");
+control(4,"Damping (%)",30,0,100,1,"");
+control(5,"Release (ms)",240,20,3000,1,":log");
+control(6,"Level (dB)",-15,-48,0,1,"");
+?>
+import math.jsfx-inc
+import osc.jsfx-inc
+import env.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import layer-voice.jsfx-inc
+import preset.jsfx-inc
+import panel.jsfx-inc
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+@init
+pf_layer_init(slider6,24);
+dc=0; pole=pf_lowpass(16);
+size=ceil(srate/7)+4;
+strings=pf_reserve(voices*size);
+
+@block
+pf_layer_block(1,10,100,slider5,slider6);
+pick=slider1*0.01;
+loss=0.005+0.245*slider4*0.01;
+
+@sample
+pf_layer_begin(0);
+p=sum=0; buf=strings;
+loop(voices,
+  p[0] ? (
+    step=pf_pitch(p);
+    p[14]!=p[3] ? (
+      // One period of triangular displacement plus a short pick transient.
+      p[14]=p[3]; p[15]=step; p[16]=0; p[17]=0;
+      p[18]=p[19]=p[20]=p[21]=0;
+      p[22]=slider2*0.01*p[4]; p[23]=pick;
+    );
+    p[15]+=layer_slew*(step-p[15]);
+    period=max(3,1/p[15]);
+    // Symmetric loss filter costs one sample. Tune the remaining fraction
+    // with an allpass so interpolation does not shorten the sustain.
+    delay=floor(period-1.5);
+    frac=period-1-delay;
+    period<20 ? frac=tan($pi*frac/period)/tan($pi/period);
+    coef=(1-frac)/(1+frac);
+    pos=p[16];
+    at=pos-delay; at<0 ? at+=size;
+    x=p[17]>=delay ? buf[at] : 0;
+    y=coef*x+p[18]; p[18]=x-coef*y;
+    v=p[19]+(p[20]-2*p[19]+y)*loss;
+    p[20]=p[19]; p[19]=y;
+    u=p[21];
+    u<1 ? (
+      pluck=min(u/p[23],(1-u)/(1-p[23]));
+      v+=pluck-0.5+0.32*p[22]*pf_noise();
+      p[21]+=1/period;
+    );
+    buf[pos]=v*exp(-6.908*period/(srate*slider3));
+    p[16]=pf_advance(pos,size); p[17]=min(size,p[17]+1);
+    sum+=v*pf_layer_envelope(p);
+  );
+  buf+=size; p+=stride;
+);
+dc+=pole*(sum-dc);
+spl0=spl1=(sum-dc)*layer_gain;
+
+@gfx 604 220
+ui_begin(604,220,"LINGUETTE","PLUCKED STRING",0.94,0.67,0.52,0.55,0.20,0.10);
+ui_bank();
+<? initial(6); ?>
+ui_entry("Nylon"); ui_param(29); ui_param(18); ui_param(3.8); ui_param(52); ui_param(320); ui_param(-12); ui_end_entry();
+ui_entry("Wire"); ui_param(9); ui_param(76); ui_param(5.2); ui_param(8); ui_param(560); ui_param(-14); ui_end_entry();
+ui_entry("Mute"); ui_param(36); ui_param(38); ui_param(0.7); ui_param(83); ui_param(90); ui_param(-11); ui_end_entry();
+ui_factory(604);
+ui_panel(14,56,576,128);
+<? knob(1,62,120,"Pick","%.0f %%",0); ?>;
+<? knob(2,158,120,"Hardness","%.0f %%",0); ?>;
+<? knob(3,254,120,"Decay","%.1f s",1); ?>;
+<? knob(4,350,120,"Damping","%.0f %%",0); ?>;
+<? knob(5,446,120,"Release","%.0f ms",1); ?>;
+<? knob(6,542,120,"Level","%.0f dB",0); ?>;

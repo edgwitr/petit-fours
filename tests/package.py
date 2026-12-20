@@ -79,7 +79,8 @@ for name in modules:
         assert part.endswith('.jsfx-inc') and 'Effects/' + part in files, (name, part)
         check_functions((fx/part).read_text(), part)
     check_functions(source, name)
-readme = (root/'README.md').read_text()
+assert '(Guide.md)' in (root/'README.md').read_text()
+readme = (root/'Guide.md').read_text()
 demos = sorted(path for path in files if path.endswith('.RPP'))
 catalog = (root/'Examples/README.md').read_text()
 assert sorted(re.findall(r'\]\((\w+\.RPP)\)',catalog)) == [Path(p).name for p in demos]
@@ -220,7 +221,7 @@ for name in ('icing','wafer','truffle','torte'):
         return set(re.findall(r'\b(\w+)\s*[+*/-]?=(?!=)',code))
     shared=writes(dsp.split('@block')[-1])&writes(gui)
     assert not shared,(name,shared)
-for name in ('truffle','torte','sugar','yeast','syrup','peel','slice','granita','icing','wafer','pearl','whisk','cutter','sprinkle','ratio','salt','flake','batter','biscuit','fold','press','shell','crown','shard','flan','jelly','honeycomb','palmier','cassata','toffee','strudel','nougat','quince','sherbet','brittle','domino','fondant','taffy',*(n.lower() for n in menu[32:])):
+for name in ('truffle','torte','linguette','canele','sugar','yeast','syrup','peel','slice','granita','icing','wafer','pearl','whisk','cutter','sprinkle','ratio','salt','flake','batter','biscuit','fold','press','shell','crown','shard','flan','jelly','honeycomb','palmier','cassata','toffee','strudel','nougat','quince','sherbet','brittle','domino','fondant','taffy',*(n.lower() for n in menu[32:])):
     source=native_source.source(fx/(name+'.jsfx'))
     defaults=[]
     for i,value in re.findall(r'^slider(\d+):([^<]+)<',source,re.M):

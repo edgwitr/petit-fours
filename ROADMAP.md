@@ -34,10 +34,10 @@
 
 [Phase Plant の公式資料との比較・3 製品のコード点検](Design/Hosts.md) ｜ [公式マニュアル](https://kilohearts.com/docs/phase_plant) ｜ [変調](https://kilohearts.com/docs/modulation)
 
-- [x] **C1　音源を選べば鳴る。** 新規発振器は [GEN の Oscillator](README.md#発振器を選ぶ) に統合。16 行使用中は理由を表示する。
+- [x] **C1　音源を選べば鳴る。** 新規発振器は [GEN の Oscillator](Guide.md#発振器を選ぶ) に統合。16 行使用中は理由を表示する。
 - [x] **C2　同じ音源を変調元にも使う。** [Pollen](Examples/CharlottePollen.RPP) で Osc A から Phase と Ring へ分岐。Linear FM、Sync、Mod only、グループを越える接続に対応。接続は行 ID を追い、循環を拒否する。
 - [x] **C3　発振処理を一本化する。** Pollen・Orchard・Parfait を GEN に移し、RACK の発振器、入力行、専用画面を撤去。[6 曲で PCM 一致を確認](GUI-CHECKS.md)。
-- [x] **必要な変調器だけ追加する。** Init は空の RACK。固定 LFO A/B と MOD ADSR を撤去し、[追加 LFO と Env](README.md#lfo-の選び方) に統一。31 音色と 13 デモを v14 に更新。AMP と演奏情報、マクロ、FX と共有する Global は残す。
+- [x] **必要な変調器だけ追加する。** Init は空の RACK。固定 LFO A/B と MOD ADSR を撤去し、[追加 LFO と Env](Guide.md#lfo-の選び方) に統一。31 音色と 13 デモを v14 に更新。AMP と演奏情報、マクロ、FX と共有する Global は残す。
 - [x] 最初の Flour の Tone と Sift の Mix に追加行と同じ変調を使う。White で Tone が隠れても接続を保持する。
 - [x] **GEN の専用枠を減らす。** Osc A/B・Flour・Sift のグリッドと追加行で変調先の定義を共有する。移動、削除、Undo、[ホスト自動化](tests/charlotte_automation.py) を[実機で確認](GUI-CHECKS.md)。
 - [x] **グループ末尾の出力を選ぶ。** v15 で To FX・Direct・Mod only を保存。[Duo](Examples/CharlotteDuo.RPP) の陶器音を直通にし、Cinnamon だけを Mousse に送る。Assort と遅延補正・原音の合成を共有。[実機で確認](GUI-CHECKS.md)。
@@ -56,7 +56,7 @@
 
 ## 2. Cinnamon のユーザーウェーブテーブル
 
-ファクトリーは今後もコードだけで生成する。内蔵 6 種の番号を維持し、自作データは別に扱う。[操作方法](README.md#自分の波形を作る) ｜ [実機確認](GUI-CHECKS.md)
+ファクトリーは今後もコードだけで生成する。内蔵 6 種の番号を維持し、自作データは別に扱う。[操作方法](Guide.md#自分の波形を作る) ｜ [実機確認](GUI-CHECKS.md)
 
 - [x] **一周期を弾く。** 単体版でモノ WAV を読み、長さと発音用波形を表示。DC を除き、帯域別に再構築する。無音・不正な入力は直前の音を保持する。
 - [x] **複数フレームを走査する。** 一周期の長さを指定し、最大 25 枚と端数を表示。Position の両端と中間を検査。CC1 で 9 枚を往復する試奏版を生成。
@@ -83,7 +83,7 @@
 - [x] G3 / G4　単体、Assort、Charlotte で係数をホスト内共有し、履歴は独立。並列・バイパス・欠損・同名差し替え・再保存後の左右応答、Stereo と Mono sum を検査。
 - [x] 内蔵 IR は最大 512 タップの Cab だけをコード生成する。単体、Assort、Charlotte の選択肢は Cab と File。合成残響は Mousse が担う。
 - [x] 長い IR の再読込は同期処理で古い残響をリセットする。4 秒のステレオ IR で [再生中の Reload IR と 48 → 96 → 48 kHz の切替](GUI-CHECKS.md)を確認。大きなポップ音は検出せず。短い音切れは許容する。
-- [x] [単体・Assort・Charlotte の IR ドロップ](README.md#ganache-で外部-ir-を使う)。絶対パスの復元、欠損時の原音、List での一覧復帰を確認。
+- [x] [単体・Assort・Charlotte の IR ドロップ](Guide.md#ganache-で外部-ir-を使う)。絶対パスの復元、欠損時の原音、List での一覧復帰を確認。
 - [ ] 4 経路の True Stereo は別途負荷を測って判断する。
 
 ## 5. Tiramisu と素材管理
@@ -136,7 +136,7 @@
 
 ### 5. 配布物と記録を揃える
 
-- [x] [配布物検査](tests/package.py)で単体 79 種、Init を除く 299 音色、共有ラック 11 種、47 プロジェクトと参照素材を照合。[導入手順](README.md#インストール)と音色一覧を更新。
+- [x] [配布物検査](tests/package.py)で単体 79 種、Init を除く 299 音色、共有ラック 11 種、47 プロジェクトと参照素材を照合。[導入手順](Guide.md#インストール)と音色一覧を更新。
 - [x] [CafeCreme の試奏・Undo・保存・再読込](GUI-CHECKS.md)を確認。新規の REAPER 環境への導入と素材復旧は第 8 節の配布前検査に残す。
 - [x] 操作ごとに単体版とホストを再比較。ドロップ、メニュー、数値のドラッグ、素材の保存方法を切り替える処理を共有。[確認範囲と残した違い](GUI-CHECKS.md)を記録。
 - [x] Waffle はトラック画面から進める。ループ編集は別途検討する。
@@ -207,7 +207,7 @@
 
 - [x] Opera に 2〜4 声の個別移調を追加。単体版とラック版の出力、声数変更時の音量、[Macaron との負荷比較](Design/Simplicity.md#opera)を確認。自動音程検出とスケール追従は対象外。
 
-- [x] [Truffle と Torte](README.md#truffle-と-torte) を独立した FM・加算音源として追加。8 音の MIDI と ADSR を Flour、Cinnamon と共有。デモ [Counterpoint](Examples/Counterpoint.RPP) で両方を試奏。
+- [x] [Truffle と Torte](Guide.md#truffle-と-torte) を独立した FM・加算音源として追加。8 音の MIDI と ADSR を Flour、Cinnamon と共有。デモ [Counterpoint](Examples/Counterpoint.RPP) で両方を試奏。
 
 ### 物理モデリング
 
@@ -215,14 +215,16 @@
 
 | 段階 | 状態 | 試すこと | 判断の目安 |
 | --- | --- | --- | --- |
-| 1 Linguette | 着手 | Karplus–Strong 法で撥弦。端数ディレイと減衰を調整 | 低中高の音程、連打時の古い音の混入、ピックの硬さ |
-| 2 Canelé | 着手 | 短い打撃で複数の振動を励起。木と金属を比較 | 同じ鍵盤で基音を保ち、倍音の間隔と余韻を聴き分けられる |
-| 3 共通化 | 未着手 | 2 音源を同じ MIDI で弾く。励振・共鳴・胴鳴りの重複を点検 | 音作りの違いを残せる処理だけ共有。ホスト組み込みは必要性を再検討 |
+| 1 Linguette | 試作済み | Karplus–Strong 法で撥弦。端数ディレイと減衰を調整 | 低中高の音程、連打時の古い音の混入、ピックの硬さ |
+| 2 Canelé | 試作済み | 短い打撃で複数の振動を励起。木と金属を比較 | 同じ鍵盤で基音を保ち、倍音の間隔と余韻を聴き分けられる |
+| 3 共通化 | 一次確認 | 2 音源を同じ MIDI で弾く。励振・共鳴・胴鳴りの重複を点検 | 音作りの違いを残せる処理だけ共有。ホスト組み込みは必要性を再検討 |
 | 4 Soufflé（仮） | 候補 | 管の導波路と息。まず笛、次にリード | 息の強さで音の立ち上がりが変わり、発振が暴走しない |
 | 5 Croissant（仮） | 候補 | 弓の摩擦と弦の往復 | 弓圧と速度で持続音を制御できる |
 
 **試奏・補正記録**
 
+- 2026-12-21 [Dulcet](Examples/Dulcet.RPP) で Wire と Bronze を同じ旋律で比較。MIDI と発音管理は既存部品を共有。弦の循環と打音の共鳴は処理が異なるので個別に保つ。
+- [音程・離鍵試験](tests/physical.py) は REAPER 7.86、48 kHz、初期音色（離鍵試験は Release 80 ms）、MIDI 40・64・88 で両方合格。音程差の絶対値は最大 0.16 セント。次は別のサンプルレート、連打と 8 音を超える弾き替え、和音時の負荷、Maple と Bronze の余韻を確認して胴鳴り追加の要否を決める。
 - 2026-12-21 計画。まず 1・2 の試奏用の曲を作る。単体音源の MIDI・ペダル・発音管理は既存部品を使う。
 
 ## 7. 旧 Studio の独自性を探る

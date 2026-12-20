@@ -6,7 +6,7 @@
 
 | 役割 | モジュール |
 | --- | --- |
-| シンセ、ラック、ドラム | Sprout、Mint、Truffle、Torte、Charlotte、Assort、Biscuit、Patisserie |
+| シンセ、ラック、ドラム | Sprout、Mint、Truffle、Torte、Linguette、Canele、Charlotte、Assort、Biscuit、Patisserie |
 | 発振、録音素材 | Sugar、Flour、Cinnamon、Slice、Granita、Tiramisu |
 | 分岐、合流 | Flake、Batter、Fold |
 | 変調、演算 | Glaze、Milk、Yeast、Sprinkle、Wafer、Icing、Ratio、Pearl、Whisk、Cutter、Syrup、Peel |
@@ -21,6 +21,7 @@
 
 ## 名前の由来
 
+- Linguette は細い舌のような形の菓子から名付けた撥弦音源。Canele はカヌレの型を連想する木と金属の打音。
 - Truffle は外側から芯へ変調を送る FM 音源。Torte はケーキの層のように倍音を重ねる加算音源。
 
 - Tiramisu は鍵域と打鍵の強さに応じて、一つの素材から何層もの音を重ねる。

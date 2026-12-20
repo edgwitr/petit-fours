@@ -15,7 +15,7 @@ Praline Sundae では 1 小節目の下降形が 3 小節目で上向きに変�
 
 ## 目的別に開く
 
-[操作手順](../README.md) は製品ごとに掲載。First Keys は自分で配線するため最初は無音。FX Check は同じフォルダの Sprout.wav を使う。
+[操作手順](../Guide.md) は製品ごとに掲載。First Keys は自分で配線するため最初は無音。FX Check は同じフォルダの Sprout.wav を使う。
 
 ### ビートと音色を聴く
 
@@ -23,7 +23,7 @@ Praline Sundae では 1 小節目の下降形が 3 小節目で上向きに変�
 
 ### メロディと和音を聴く
 
-[Counterpoint](Counterpoint.RPP) ・ [Sprout](Sprout.RPP) ・ [SproutSprig](SproutSprig.RPP) ・ [Tide](Tide.RPP) ・ [Mousse](Mousse.RPP) ・ [MintGarden](MintGarden.RPP) ・ [CharlotteGarden](CharlotteGarden.RPP) ・ [CharlotteParfait](CharlotteParfait.RPP) ・ [Praline](Praline.RPP)
+[Dulcet](Dulcet.RPP) ・ [Counterpoint](Counterpoint.RPP) ・ [Sprout](Sprout.RPP) ・ [SproutSprig](SproutSprig.RPP) ・ [Tide](Tide.RPP) ・ [Mousse](Mousse.RPP) ・ [MintGarden](MintGarden.RPP) ・ [CharlotteGarden](CharlotteGarden.RPP) ・ [CharlotteParfait](CharlotteParfait.RPP) ・ [Praline](Praline.RPP)
 
 ### ドラムとキットを比べる
 
