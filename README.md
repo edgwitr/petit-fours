@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全79種。Init を除く299種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全79種。Init を除く301種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。REAPER 7.35 で動作確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -210,7 +210,7 @@ Velocity は接続先だけに効く。Plate につながる Yeast の余韻が�
 [SugarRush.RPP](Examples/SugarRush.RPP) は 120 BPM の 4 小節。Sprout のリードだけが **Sugar Rush** を通る。Macro 1 で 3 本のタップ、2 で逆再生、3 で粒状の残響を増やす。音が鳴った直後に Macro 4 を 50% 以上にすると直前の 16 分音符を反復する。ダブルクリックで解除。デモではラックの Output を +12 dB にしている。
 
 - Madeleine は ms 指定のディレイ。Millefeuille の More で 2、3 本目の時刻と左右の広がりを調整できる。Tatin は短い区間を逆向きに重ねる。Feedback は最大 92%。遅延の上限は 159998 サンプル、Tatin の Slice は最大 79998 サンプルなので、高いサンプルレートでは設定より短くなることがある。
-- Macaron は半音単位の移調、Opera はその 2 声版。短い窓を重ねる方式で、フォルマント補正や調性の自動判定は行わない。Fizz は各周波数に同じ Hz を足す。
+- Macaron は単声、Opera は 2〜4 声の移調。各声は ±12 半音（単体版は 0.1 半音刻み）。声数を選び、共通の Window と Mix を調整する。ラックでは More に Window と追加声がある。旧 Balance は Voice C に変更。以前の 2 声は均等配分になるため、旧 Balance のオートメーションは見直す。短い窓を重ねる方式で、フォルマント補正や調性の自動判定は行わない。Fizz は各周波数に同じ Hz を足す。
 - Pralinette は 1 拍を四分音符として区間を反復。Gelato は固定した断片を重ねて音を伸ばす。どちらも Hold が 50% 以上で録音済みの区間を保持する。履歴が短いときは必要な長さを待つ。長さの変更は次の捕捉時に反映。保持した音声はプロジェクトに保存されない。
 - Confetti は入力を録音し続け、Lookback で指定した過去の位置から音の粒を取り出す。Scatter で読み出す時刻をばらつかせる。
 
@@ -751,7 +751,7 @@ FACTORY から音色を選ぶと、その製品の設定が切り替わる。Pat
 | Tatin | Turn Back, Glass Rain, Inhale |
 | Macaron | Octave, Velvet Bass, Double |
 | Fizz | Slow Spin, Tin Roof, Low Orbit |
-| Opera | Minor, Open Fifth, Wide |
+| Opera | Minor, Open Fifth, Wide, Seventh, Velvet |
 | Pralinette | Flutter, Skip, Bar Half |
 | Gelato | Ice Bell, Snow, Deep Frost |
 | Confetti | Sparks, Paper Sky, Dust |

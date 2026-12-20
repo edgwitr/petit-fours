@@ -115,14 +115,29 @@ local(c,s) (
   this.pf_wet(l,r,mix);
 );
 
-function pf_harmony(b,l,r,pitch,second,mix,window,balance) instance(left,right)
-local(base,n,pos,age,span) (
-  n=pf_time_size(); base=b+64; pos=b[0]; age=b[1];
+// Voices share the stereo history. Ramp only the optional voices and
+// normalize by the sum of their current weights, including during fades.
+function pf_harmony(b,l,r,a,second,mix,window,c,d,mode) instance(left,right)
+local(span,i,weight,total,pitch,step) (
   span=pf_time_ms(window);
-  this.pf_transpose(b+2,base,pos,age,span,pf_semitones(pitch),l,r);
-  other.pf_transpose(b+3,base,pos,age,span,pf_semitones(second),l,r);
-  left=pf_fade(left,other.left,balance*0.01);
-  right=pf_fade(right,other.right,balance*0.01);
+  step=1/(0.008*srate);
+  left=right=total=i=0;
+  loop(4,
+    weight=1;
+    i>=2 ? (
+      weight=b[4+i];
+      weight=mode>=i-1 ? min(1,weight+step) : max(0,weight-step);
+      b[4+i]=weight;
+    );
+    weight>0 ? (
+      pitch=i==0 ? a : i==1 ? second : i==2 ? c : d;
+      voice.pf_transpose(b+2+i,b+64,b[0],b[1],span,pf_semitones(pitch),l,r);
+      left+=weight*voice.left; right+=weight*voice.right;
+      total+=weight;
+    );
+    i+=1;
+  );
+  left/=total; right/=total;
   this.pf_time_write(b,l,r,0);
   this.pf_wet(l,r,mix);
 );

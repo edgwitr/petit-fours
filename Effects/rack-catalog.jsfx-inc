@@ -67,7 +67,7 @@ function pf_box_hidden(t,j,mode) (
 <? i=1; loop(count,
   j=0; loop(6,
     hidden=row(i)[16+5*j+3];
-    hidden ? printf("(t==%d && j==%d && mode==%d) ||\n",i,j,hidden-1);
+    hidden ? printf("(t==%d && j==%d && ((1<<mode)&%d)) ||\n",i,j,hidden);
     j+=1;
   );
   i+=1;

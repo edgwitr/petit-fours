@@ -508,7 +508,7 @@ qa_frame>=19 && qa_frame<=22 ? (
     qa_x=sin(2*$pi*1000*qa_i/srate);
     qa_t==36 ? qa_tm.pf_pitch_shift(qa_bf,qa_x,0,12,20,100) :
     qa_t==37 ? qa_tm.pf_frequency_shift(qa_bf,qa_x,0,100,100) :
-    qa_t==38 ? qa_tm.pf_harmony(qa_bf,qa_x,0,12,-12,100,20,50) :
+    qa_t==38 ? qa_tm.pf_harmony(qa_bf,qa_x,0,12,-12,100,20,7,4,0) :
       qa_tm.pf_live_grains(qa_bf,qa_x,0,20,12,100,40,0);
     qa_i>=srate*0.1 ? (
       qa_ang=2*$pi*qa_i/srate;

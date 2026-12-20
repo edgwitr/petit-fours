@@ -30,6 +30,7 @@ settings={
     'Spatula':([-6,150,0,1,0,1,0],'p[10]=0.75; p[13]=0.75; p[344]=10;'),
     'Strudel':([220,100,0],'p[16]=0;'),
     'Pralinette':([0.125,100,100],'p[10]=0; p[13]=1;'),
+    'Opera':([4,7,45,70,12,-12,2],'p[344]=2;'),
     'Gelato':([60,100,100,0],'p[10]=log(3)/log(37.5); p[13]=1;'),
     'Domino':([0,-6],'p[13]=0.25;'),
 }
@@ -125,7 +126,34 @@ qa_frame==TOTAL+1 ? (
   );
   qa_file_ok=qa_file_error<0.000001;
 );
-gfx_set(1,0.94,0.86); gfx_x=20; gfx_y=200; gfx_printf("Stereo file %d/1   Error %.9f",qa_file_ok,qa_file_error); gfx_x=20; gfx_y=20;
+qa_frame==TOTAL+2 ? (
+  qa_visible=pf_box_hidden(38,4,0) && pf_box_hidden(38,5,0) &&
+    !pf_box_hidden(38,4,1) && pf_box_hidden(38,5,1) && !pf_box_hidden(38,5,2);
+  qa_mode=-1;
+  loop(4,
+    memset(0,0,64); qa_i=0;
+    qa_start=time_precise();
+    loop(48000,
+      qa_x=sin(qa_i*0.035);
+      qa_mode<0 ? qa_op.pf_pitch_shift(0,qa_x,-qa_x,4,70,100) :
+        qa_op.pf_harmony(0,qa_x,-qa_x,4,7,100,70,12,-12,qa_mode);
+      qa_bad+=!(abs(qa_op.left)<=1.00001 && abs(qa_op.left+qa_op.right)<0.00001);
+      qa_i+=1;
+    );
+    400000[qa_mode+1]=(time_precise()-qa_start)*1000;
+    qa_mode+=1;
+  );
+  memset(0,0,64); qa_i=0;
+  loop(4800,
+    qa_op.pf_harmony(0,0.5,-0.25,0,0,100,70,0,0,qa_i<800 ? 0 : qa_i<1600 ? 1 : qa_i<3200 ? 2 : 0);
+    qa_bad+=abs(qa_op.left-0.5)>0.000001 || abs(qa_op.right+0.25)>0.000001;
+    qa_i+=1;
+  );
+  qa_bad+=0[6]>0 || 0[7]>0;
+);
+gfx_set(1,0.94,0.86); gfx_x=20; gfx_y=240;
+gfx_printf("Opera: hidden %d/1, errors %d, 1-4 voices %.2f / %.2f / %.2f / %.2f ms",qa_visible,qa_bad,400000[0],400000[1],400000[2],400000[3]);
+gfx_x=20; gfx_y=200; gfx_printf("Stereo file %d/1   Error %.9f",qa_file_ok,qa_file_error); gfx_x=20; gfx_y=20;
 gfx_printf("Standalone / rack   %d of TOTAL   |   %d Hz",qa_pass,srate);
 gfx_x=20; gfx_y=60; gfx_printf("Max absolute error  %.10f",qa_worst);
 gfx_x=20; gfx_y=100; gfx_drawstr(#errors);

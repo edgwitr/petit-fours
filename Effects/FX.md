@@ -44,7 +44,7 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 | 逆再生 | [Tatin](tatin.jsfx) | Slice、Feedback、Mix | 未搭載 |
 | 移調 | [Macaron](macaron.jsfx) | Pitch、Window、Mix | 未搭載 |
 | 周波数シフト | [Fizz](fizz.jsfx) | Shift、Mix | 未搭載 |
-| ハーモナイザー | [Opera](opera.jsfx) | VoiceA、VoiceB、Mix、Window、Balance | 未搭載 |
+| ハーモナイザー | [Opera](opera.jsfx) | Voice A〜D、Mix、Window、2〜4 voices | 未搭載 |
 | リピート | [Pralinette](pralinette.jsfx) | Length、Hold、Mix | 未搭載 |
 | フリーズ | [Gelato](gelato.jsfx) | Slice、Hold、Mix、Pitch | 未搭載 |
 | グラニュラー | [Confetti](confetti.jsfx) | Size、Pitch、Mix、Lookback、Scatter | 未搭載 |

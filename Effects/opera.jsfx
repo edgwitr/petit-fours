@@ -9,7 +9,6 @@ import delay.jsfx-inc
 import time.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
-import time-panel.jsfx-inc
 in_pin:Left
 in_pin:Right
 out_pin:Left
@@ -21,22 +20,28 @@ slew=pf_slew(0.008); first=1;
 ext_tail_size=-1;
 
 @sample
-<? smooth_sliders(5); ?>
-fx.pf_harmony(0,spl0,spl1,v1,v2,v3,v4,v5);
+<? smooth_sliders(6); ?>
+fx.pf_harmony(0,spl0,spl1,v1,v2,v3,v4,v5,v6,slider7);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
 ui_begin(604,304,"OPERA","HARMONY",0.88,0.68,1,0.48,0.20,0.57);
 ui_bank();
-<? initial(5); ?>
-ui_entry("Minor"); ui_param(3); ui_param(7); ui_param(50); ui_param(65); ui_param(50); ui_end_entry();
-ui_entry("Open Fifth"); ui_param(-5); ui_param(7); ui_param(55); ui_param(90); ui_param(45); ui_end_entry();
-ui_entry("Wide"); ui_param(-0.2); ui_param(0.2); ui_param(45); ui_param(45); ui_param(50); ui_end_entry();
+<? initial(7); ?>
+ui_entry("Minor"); ui_param(3); ui_param(7); ui_param(50); ui_param(65); ui_param(12); ui_param(-12); ui_param(0); ui_end_entry();
+ui_entry("Open Fifth"); ui_param(-5); ui_param(7); ui_param(55); ui_param(90); ui_param(12); ui_param(-12); ui_param(0); ui_end_entry();
+ui_entry("Wide"); ui_param(-0.2); ui_param(0.2); ui_param(45); ui_param(45); ui_param(12); ui_param(-12); ui_param(0); ui_end_entry();
+ui_entry("Seventh"); ui_param(4); ui_param(7); ui_param(48); ui_param(60); ui_param(11); ui_param(-12); ui_param(1); ui_end_entry();
+ui_entry("Velvet"); ui_param(3); ui_param(7); ui_param(55); ui_param(65); ui_param(10); ui_param(-12); ui_param(2); ui_end_entry();
 ui_factory(604);
-ui_time(38);
+ui_panel(14,52,576,90);
+ui_choice(7,0,0,32,82,180,"2 voices");
+ui_choice(7,1,0,212,82,180,"3 voices");
+ui_choice(7,2,0,392,82,180,"4 voices");
 ui_panel(14,150,576,120);
-<? knob(1,72,211,"VoiceA","%.1f st",0); ?>;
-<? knob(2,187,211,"VoiceB","%.1f st",0); ?>;
-<? knob(3,302,211,"Mix","%.0f %%",0); ?>;
-<? knob(4,417,211,"Window","%.0f ms",1); ?>;
-<? knob(5,532,211,"Balance","%.0f %%",0); ?>;
+<? knob(1,62,211,"Voice A","%.1f st",0); ?>;
+<? knob(2,158,211,"Voice B","%.1f st",0); ?>;
+slider7>=1 ? <? knob(5,254,211,"Voice C","%.1f st",0); ?>;
+slider7>=2 ? <? knob(6,350,211,"Voice D","%.1f st",0); ?>;
+<? knob(4,446,211,"Window","%.0f ms",1); ?>;
+<? knob(3,542,211,"Mix","%.0f %%",0); ?>;

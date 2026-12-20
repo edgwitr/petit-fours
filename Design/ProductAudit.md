@@ -54,7 +54,7 @@ python3 -B tests/package.py
 | Taffy、Madeleine、Popcorn、Millefeuille | 左右別 0〜20 ms、帰還付き ms、拍同期、複数タップ。時間単位を選ぶ操作を各製品に重ねない |
 | Ripple、Flan、Jelly、Cassata、Twist | コーラス、帰還付きフランジャー、ビブラート、二種の揺れ、位相変化。共通の速度表示を優先し、個別の要点を残す |
 | Pralinette、Gelato、Tatin | 拍同期の反復、音程を変えられる凍結、逆再生。Hold の説明を揃える。拍と ms の保存値は混ぜない |
-| Macaron、Opera、Fizz、Bonbon | 一声移調、二声とバランス、Hz シフト、リング変調。先頭二つは既に pf_transpose を共有。Opera の片声だけで音が一致しても演算量と操作数を比較する |
+| Macaron、Opera、Fizz、Bonbon | 一声移調、2〜4 声の個別移調、Hz シフト、リング変調。先頭二つは既に pf_transpose を共有。[声数別の処理時間](Simplicity.md#opera)を比較済み |
 | Honeycomb、Chime、Eclair、Chantilly | 帰還コーム、共振、母音、ボコーダー。外部キーを使う Chantilly は発振器だけの例と外部入力例を対にする |
 | Mousse、Ganache | 合成残響と IR。IR のファイル選択、復帰、失敗時の保持は Ganache 系だけに置く |
 | Meringue、Parfait | ラウドネス・真のピークとスペクトラム。入力を変えない性質を維持。各ラックに同じ計測画面を増やさない |

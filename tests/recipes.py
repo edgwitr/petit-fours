@@ -23,7 +23,7 @@ for i,name in enumerate(registry,1):
         assert re.search(rf'(?:control|voice_slider)\({n},',recipe,re.M)
         cells.add(j)
     hidden = re.findall(r'^hidden_in\((\d+),(\d+)\);',recipe,re.M)
-    assert len({slot for slot,_ in hidden})==len(hidden)
+    assert len(set(hidden))==len(hidden)
     assert all(slot in cells for slot,_ in hidden)
     assert cells and recipe.count('finish();')==1,name
     for fn in re.findall(r'\b(?:unit|motion|bands)\.(pf_\w+)\(',recipe):
@@ -31,6 +31,7 @@ for i,name in enumerate(registry,1):
     if 'modes(' in recipe:
         idx,labels=re.search(r'modes\((\d+),"([^"]+)"',recipe).groups()
         count=len(labels.split('|'))
+        assert all(int(mode)<count for _,mode in hidden)
         assert count<=7 and len(re.findall(r'^option\(',recipe,re.M))==count
         assert f'<0,{count-1},1{{' in re.search(r'^slider'+idx+r':.*',text,re.M)[0]
 print(len(registry),'rack definitions, processors, reset sizes, sidechains and latency OK')
