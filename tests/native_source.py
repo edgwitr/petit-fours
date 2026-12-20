@@ -12,11 +12,15 @@ HOLES = {'ganache':[4], 'charlotte': [21,22,23,24,25,26,40], 'cinnamon':[8], 'bi
              'ratio':[4], 'whisk':[4], 'sprinkle':[4], 'slice':[4], 'syrup':[4]}
 
 
-PHYSICAL = ('linguette', 'canele', 'souffle', 'croissant', 'choux', 'cornet', 'financier', 'savarin')
+# Stable project filenames map to the instrument shown on the panel.
+PHYSICAL = {
+    'linguette': 'Guitar', 'canele': 'Mallet', 'souffle': 'Flute', 'croissant': 'Strings',
+    'choux': 'Clarinet', 'cornet': 'Brass', 'financier': 'Piano', 'savarin': 'Drum',
+}
 
 
 def product_name(stem):
-    return ('P-' if stem in PHYSICAL else '') + stem.capitalize()
+    return 'Pudding '+PHYSICAL[stem] if stem in PHYSICAL else stem.capitalize()
 
 
 def racks():

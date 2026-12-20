@@ -1,4 +1,4 @@
-desc:Petit Fours - P-Linguette
+desc:Petit Fours - Pudding Guitar
 options:gmem=PetitFoursTheme
 tags: instrument plucked string
 <? include("recipe.jsfx-inc"); ?>
@@ -63,7 +63,7 @@ dc+=pole*(sum-dc);
 spl0=spl1=(sum-dc)*layer_gain;
 
 @gfx 604 220
-ui_begin(604,220,"P-LINGUETTE","PLUCKED STRING",0.94,0.67,0.52,0.55,0.20,0.10);
+ui_begin(604,220,"GUITAR","PUDDING",0.94,0.67,0.52,0.55,0.20,0.10);
 ui_bank();
 <? initial(6); ?>
 ui_entry("Nylon"); ui_param(29); ui_param(18); ui_param(3.8); ui_param(52); ui_param(320); ui_param(-12); ui_end_entry();

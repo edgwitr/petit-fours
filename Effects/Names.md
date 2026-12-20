@@ -2,14 +2,14 @@
 
 名前は音の動きや操作を思い出す手がかりにする。[Recipe](Recipe.md) に機能を併記し、似た処理は素材や時間の単位で選べるようにする。各 FX の詳細は [対応表](FX.md) を参照。
 
-物理モデリング音源は製品名の先頭に `P-` を付ける。FX ブラウザ、パネル、デモのトラック名、操作ガイドで統一し、RPP が参照する JSFX ファイル名には付けない。
+物理モデリング音源は「Pudding ＋ 楽器名」で探せる。パネル左上に楽器名、右上にシリーズ名を表示する。既存の RPP が参照する JSFX ファイル名は維持する。
 
 ## 現在の名前
 
 | 役割 | モジュール |
 | --- | --- |
 | シンセ、ラック、ドラム | Sprout、Mint、Truffle、Torte、Charlotte、Assort、Biscuit、Patisserie |
-| 物理モデリング | P-Linguette、P-Canele、P-Souffle、P-Croissant、P-Choux、P-Cornet、P-Financier、P-Savarin |
+| 物理モデリング | Pudding Guitar、Pudding Mallet、Pudding Flute、Pudding Strings、Pudding Clarinet、Pudding Brass、Pudding Piano、Pudding Drum |
 | 発振、録音素材 | Sugar、Flour、Cinnamon、Slice、Granita、Tiramisu |
 | 分岐、合流 | Flake、Batter、Fold |
 | 変調、演算 | Glaze、Milk、Yeast、Sprinkle、Wafer、Icing、Ratio、Pearl、Whisk、Cutter、Syrup、Peel |
@@ -24,9 +24,7 @@
 
 ## 名前の由来
 
-- P-Cornet は角笛形のコルネと金管楽器。P-Financier は鍵盤に似た長方形の焼き菓子から名付けた打弦音源。P-Savarin は円い型を使う菓子にちなんだ膜鳴音源。
-- P-Souffle は息で鳴る笛。P-Croissant は弓の曲線を思わせる擦弦。P-Choux は中が空洞のシューにちなんだリード管。
-- P-Linguette は細い舌のような形の菓子から名付けた撥弦音源。P-Canele はカヌレの型を連想する木と金属の打音。
+- Pudding はプリンの揺れにちなんだ、振動をモデル化する音源シリーズ。楽器名は音色の目安で、Strings はヴィオラとチェロ、Mallet は木と金属の打音を含む。
 - Truffle は外側から芯へ変調を送る FM 音源。Torte はケーキの層のように倍音を重ねる加算音源。
 
 - Tiramisu は鍵域と打鍵の強さに応じて、一つの素材から何層もの音を重ねる。

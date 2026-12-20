@@ -28,9 +28,10 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全8
 | --- | --- | --- |
 | モジュラーシンセ | [Patisserie](#patisserie) | 空のパネルに発振器を置き、出力につなぐ |
 | ドラムマシン | Biscuit | MIDI や内蔵の 16 ステップでリズムを作る |
-| 物理モデリング | [P-Cornet、P-Financier、P-Savarin](#金管と打弦と膜鳴) | 金管の吹き方、弦や膜を叩く位置を変える |
-| 物理モデリング | [P-Souffle、P-Choux、P-Croissant](#管と擦弦) | 息の強さや弓の動きを変えて持続音を作る |
-| 物理モデリング | [P-Linguette、P-Canele](#p-linguette-と-p-canele) | 弦を弾く位置や打楽器の材質を変える |
+| 物理モデリング | [Pudding の合奏](#pudding-の合奏) | 8 つの楽器を 1 曲で聴き比べる |
+| 物理モデリング | [Pudding Brass、Pudding Piano、Pudding Drum](#金管と打弦と膜鳴) | 金管の吹き方、弦や膜を叩く位置を変える |
+| 物理モデリング | [Pudding Flute、Pudding Clarinet、Pudding Strings](#管と擦弦) | 息の強さや弓の動きを変えて持続音を作る |
+| 物理モデリング | [Pudding Guitar、Pudding Mallet](#pudding-guitar-と-pudding-mallet) | 弦を弾く位置や打楽器の材質を変える |
 | 専用シンセ | [Truffle、Torte](#truffle-と-torte) | FM の変調経路、加算合成の倍音を直接調整する |
 | 植物のシンセ | Sprout、Mint | それぞれの楽器に備わった発振器や変調機能で音色を作る |
 | お菓子の詰め合わせ | Assort、Charlotte Preview | レーンにモジュールを並べ、信号の流れと変調を組み立てる |
@@ -132,13 +133,19 @@ Velocity は接続先だけに効く。Plate につながる Yeast の余韻が�
 開発用の譜面は [scores.py](tests/scores.py) にある。
 `python3 tests/scores.py` で全曲を照合する。`--demo` を付けると各 RPP の MIDI を書き直す。
 
+## Pudding の合奏
+
+[Octet.RPP](Examples/Octet.RPP) は Pudding 全 8 種だけで演奏する 8 小節。FX ブラウザで `Pudding` を検索すると楽器別に並ぶ。旧名が残る場合は FX → Scan for new plugins で更新する。ファイル名とパラメーターの順序は従来どおり。
+
+1〜3 番は Flute、Clarinet、Brass。順に旋律を受け渡し、後半では和音になる。4〜6 番は Piano、Guitar、Mallet。4 小節目でこの 3 本をソロにすると、下がるピアノと上がる撥弦、その上で鳴る木の打音を聴き分けられる。7 番の Strings と 8 番の Drum は低音とリズムを担当する。
+
 ## 金管と打弦と膜鳴
 
 [Parade.RPP](Examples/Parade.RPP) は 108 BPM の 4 小節。冒頭は金管の合間に打弦の和音が入る。3 小節目の前半は打弦が旋律を引き継ぎ、最後は音程の違う太鼓を連打して全員で止まる。各音源は 8 音まで同時に演奏できる。
 
-- **P-Cornet**（1 番）は唇の振動と管から戻る波を使う。Fanfare で長い音を伸ばし、Breath で息の強さ、Lips で唇の閉じやすさを変える。Bell を下げると高域が丸くなる。
-- **P-Financier**（2 番）は弦の振動を 12 成分に分けて鳴らす。Grand で Hammer を下げると柔らかい打音になる。Strike は弦を叩く位置。Stiffness を上げると弦の硬さに応じて高い成分ほど整数倍より上にずれる。
-- **P-Savarin**（3 番）は円い膜の 6 つの振動を重ねる。Tom で Rim を上げながら同じ鍵盤を繰り返し叩くと、中央から縁へ打点が移る。Mallet はばちの硬さ、Ring は高い成分の残り方。4 番の Biscuit をミュートすると聴き取りやすい。
+- **Pudding Brass**（1 番）は唇の振動と管から戻る波を使う。Fanfare で長い音を伸ばし、Breath で息の強さ、Lips で唇の閉じやすさを変える。Bell を下げると高域が丸くなる。
+- **Pudding Piano**（2 番）は弦の振動を 12 成分に分けて鳴らす。Grand で Hammer を下げると柔らかい打音になる。Strike は弦を叩く位置。Stiffness を上げると弦の硬さに応じて高い成分ほど整数倍より上にずれる。
+- **Pudding Drum**（3 番）は円い膜の 6 つの振動を重ねる。Tom で Rim を上げながら同じ鍵盤を繰り返し叩くと、中央から縁へ打点が移る。Mallet はばちの硬さ、Ring は高い成分の残り方。4 番の Biscuit をミュートすると聴き取りやすい。
 
 打弦と膜は打鍵時に硬さと位置が決まる。Decay は押鍵中の減衰、Release は離鍵後の余韻を調整する。
 
@@ -146,19 +153,19 @@ Velocity は接続先だけに効く。Plate につながる Yeast の余韻が�
 
 [Serenade.RPP](Examples/Serenade.RPP) は 108 BPM の 4 小節。最初の旋律を 1 番の笛、次の小節で 2 番のシングルリードが同じ強弱で吹く。後半は二声に分かれる。3 番をソロにすると、弓の切り返しが聴き取りやすい。
 
-- **P-Souffle** は開管を一周する波に息を加える。Silver で Breath を上げ、Air で息のざらつき、Edge で高音の明るさを調整する。
-- **P-Choux** は半周期で反転する波とリードの開き具合で奇数倍音を強調する。Cane を長く伸ばし、Breath を保ったまま Reed で音の詰まり方、Bore で管の高域の減衰を変える。
-- **P-Croissant** は弓の位置から駒と弦の端へ向かう二つの波を使う。Viola で Speed と Pressure を交互に動かす。Contact を下げるほど駒寄りになる。弓圧と速度の組み合わせによって音がかすれたり途切れたりする。
+- **Pudding Flute** は開管を一周する波に息を加える。Silver で Breath を上げ、Air で息のざらつき、Edge で高音の明るさを調整する。
+- **Pudding Clarinet** は半周期で反転する波とリードの開き具合で奇数倍音を強調する。Cane を長く伸ばし、Breath を保ったまま Reed で音の詰まり方、Bore で管の高域の減衰を変える。
+- **Pudding Strings** は弓の位置から駒と弦の端へ向かう二つの波を使う。Viola で Speed と Pressure を交互に動かす。Contact を下げるほど駒寄りになる。弓圧と速度の組み合わせによって音がかすれたり途切れたりする。
 
 各 8 音。Attack は息や弓が立ち上がる時間、Release は離鍵後の余韻。実楽器の寸法を簡略化したモデルなので、極端な高音や弱い入力では音程や発音が不安定になることがある。
 
-## P-Linguette と P-Canele
+## Pudding Guitar と Pudding Mallet
 
 [Dulcet.RPP](Examples/Dulcet.RPP) は 108 BPM の 4 小節。1 小節目の弦と 2 小節目の打音が同じフレーズを弾く。3 番のベースをミュートすると、旋律の余韻を比べやすい。どちらも外部サンプル不要の 8 音ポリフォニック音源。
 
-**P-Linguette** は弦の振動を短いディレイに循環させる。Wire で Pick を端から中央へ動かして弾き直すと、倍音のバランスが変わる。Hardness で弾き始めの硬さ、Damping で高音の減衰を調整する。
+**Pudding Guitar** は弦の振動を短いディレイに循環させる。Wire で Pick を端から中央へ動かして弾き直すと、倍音のバランスが変わる。Hardness で弾き始めの硬さ、Damping で高音の減衰を調整する。
 
-**P-Canele** は打撃で 4 つの振動を起こす。Maple から Metal を上げて同じ鍵盤を叩くと、木から金属へ響きが変わる。Strike は叩く位置、Hardness はばちの硬さ。高音では再生帯域を超える成分が減る。
+**Pudding Mallet** は打撃で 4 つの振動を起こす。Maple から Metal を上げて同じ鍵盤を叩くと、木から金属へ響きが変わる。Strike は叩く位置、Hardness はばちの硬さ。高音では再生帯域を超える成分が減る。
 
 両方とも Decay は鍵盤を押したままの減衰の目安。短いノートの余韻は Release で調整する。
 
@@ -810,14 +817,14 @@ FACTORY から音色を選ぶと、その製品の設定が切り替わる。Pat
 | Ripple | Silk Doubler, Sea Glass, Worn Cassette, Deep Water |
 | Caramel | Silk Bus, Warm Keys, Bass Ember, Drum Edge |
 | Popcorn | Slapback, Triplet Run, Dotted Tape, Wide Quarter, Half Note Mist |
-| P-Cornet | Horn, Fanfare, Cup |
-| P-Financier | Felt, Grand, Tack |
-| P-Savarin | Tom, Skin, Kettle |
-| P-Souffle | Silver, Bamboo, Fife |
-| P-Choux | Cane, Velvet, Bite |
-| P-Croissant | Viola, Cello, Spiccato |
-| P-Canele | Maple, Bronze, Felt |
-| P-Linguette | Nylon, Wire, Mute |
+| Pudding Brass | Horn, Fanfare, Cup |
+| Pudding Piano | Felt, Grand, Tack |
+| Pudding Drum | Tom, Skin, Kettle |
+| Pudding Flute | Silver, Bamboo, Fife |
+| Pudding Clarinet | Cane, Velvet, Bite |
+| Pudding Strings | Viola, Cello, Spiccato |
+| Pudding Mallet | Maple, Bronze, Felt |
+| Pudding Guitar | Nylon, Wire, Mute |
 | Torte | Reed, Halo, Pluck |
 | Truffle | Bonfire, Chimes, Silk |
 | Sprout | Glass, Reed, Root, Cloud Choir, Porcelain, Rubber Bass, Neon Lead, Reverse Bloom, Pistachio Tide, Sugar Pulse, Mint Sprig, Slow Blossom, Candy Rush, Fizzy Keys, Berry Wobble, Sugar Shards, Acid Peel, Prism Stack, Cocoa Drop |

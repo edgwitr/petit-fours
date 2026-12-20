@@ -34,14 +34,14 @@ assert 'ui_light=gmem[0]==2;' in (fx/'panel.jsfx-inc').read_text()
 modules = {Path(name).name for name in files if name.startswith('Effects/') and name.endswith('.jsfx')}
 # Check the public module table against the shipped files and stable rack IDs.
 menu = native_source.racks()
-rows = re.findall(r'^\| \[((?:P-)?\w+)\]\((\w+\.jsfx)\) \| [^|]+ \| ([^|]+) \|',
+rows = re.findall(r'^\| \[((?:Pudding )?\w+)\]\((\w+\.jsfx)\) \| [^|]+ \| ([^|]+) \|',
                   (fx/'Recipe.md').read_text(), re.M)
 assert sorted(filename for _,filename,_ in rows) == sorted(modules)
 assert all(label == native_source.product_name(Path(filename).stem) for label,filename,_ in rows)
 rack_ids = [(int(slot.split()[0]),label) for label,_,slot in rows if slot[0].isdigit()]
 assert sorted(rack_ids) == list(enumerate(menu,1))
 index = (fx/'Names.md').read_text().split('## 現在の名前')[1].split('## 名前の由来')[0]
-assert sorted(word for row in index.splitlines() if row.startswith('|') for word in re.findall(r'(?:P-)?[A-Za-z]+',row.split('|')[2])) == sorted(label for label,_,_ in rows)
+assert sorted(word for row in index.splitlines() if row.startswith('|') for word in re.findall(r'(?:Pudding )?[A-Za-z]+',row.split('|')[2])) == sorted(label for label,_,_ in rows)
 for key in ('parfait','meringue'):
     assert not re.search(r'spl[01]\s*[-+*/]?=',native_source.source(fx/(key+'.jsfx')))
 # A shared display must not pull the convolution engine into unrelated FX.
@@ -58,7 +58,10 @@ for name in modules:
         assert gfx.index("ui_edit_begin();") < gfx.index("ui_begin(") < gfx.index("ui_edit_end();"), name
         assert "sliderchange(-1)" not in gfx, name
     assert source.splitlines()[0] == 'desc:Petit Fours - '+label, name
-    assert re.search(r'ui_begin\(\d+,\d+,"'+label.upper()+'"', source), name
+    title = label.upper()
+    if Path(name).stem in native_source.PHYSICAL:
+        title = native_source.PHYSICAL[Path(name).stem].upper()+'","PUDDING'
+    assert re.search(r'ui_begin\(\d+,\d+,"'+title+'"', source), name
     if "import dynamics-panel.jsfx-inc" in source:
         assert source.index("import panel.jsfx-inc") < source.index("import dynamics-panel.jsfx-inc"), name
     # JSFX resolves shared DSP calls in import order. Detect missing or
@@ -87,6 +90,14 @@ assert sorted(re.findall(r'\]\((\w+\.RPP)\)',catalog)) == [Path(p).name for p in
 for path in demos:
     assert path.startswith('Examples/') and f'({path})' in readme, path
     project = (root/path).read_text()
+    chunks = re.findall(r'^[ \t]*([<>])', project, re.M)
+    assert chunks.count('<') == chunks.count('>') and project.rstrip().endswith('\n>'), path
+    if path == 'Examples/Octet.RPP':
+        tracks = project.split('  <TRACK\n')[1:]
+        assert len(tracks) == len(native_source.PHYSICAL)
+        for stem in native_source.PHYSICAL:
+            track, = [t for t in tracks if f'<JS "petit-fours/{stem}.jsfx"' in t]
+            assert f'NAME "{native_source.product_name(stem)} / ' in track and ' 90 ' in track
     for ref in re.findall(r'<JS "([^"]+)"', project):
         assert ref in {'petit-fours/' + name for name in modules}, (path, ref)
     for media in re.findall(r'^\s*FILE "([^"]+)"', project, re.M):
@@ -94,7 +105,7 @@ for path in demos:
 
 # FACTORY names come from local entries, imported banks and two custom menus.
 catalog = readme.split('## FACTORY プリセット')[1].split('## Milk')[0]
-rows = re.findall(r'^\| ((?:P-)?\w+) \| (.+) \|$', catalog, re.M)[1:]
+rows = re.findall(r'^\| ((?:Pudding )?\w+) \| (.+) \|$', catalog, re.M)[1:]
 listed = dict(rows)
 assert len(rows) == len(listed)
 guide = [group+' - '+name for group,names in re.findall(

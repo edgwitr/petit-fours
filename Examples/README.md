@@ -17,6 +17,10 @@ Praline Sundae では 1 小節目の下降形が 3 小節目で上向きに変�
 
 [操作手順](../Guide.md) は製品ごとに掲載。First Keys は自分で配線するため最初は無音。FX Check は同じフォルダの Sprout.wav を使う。
 
+### Pudding の全楽器を聴く
+
+[Octet](Octet.RPP) は 120 BPM、8 小節。1〜3 小節目は笛、クラリネット、金管の順で主役が替わる。4 小節目はピアノとギターの反対向きの動きに注目。5 小節目からは全 8 パートが合流する。
+
 ### ビートと音色を聴く
 
 [Candles](Candles.RPP) ・ [SugarDip](SugarDip.RPP) ・ [SugarRush](SugarRush.RPP) ・ [PralineSundae](PralineSundae.RPP) ・ [MintSorbet](MintSorbet.RPP)

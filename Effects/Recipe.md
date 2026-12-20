@@ -81,14 +81,14 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Noise �
 | [Tatin](tatin.jsfx) | Reverse | 35 Reverse | — | — |
 | [Tiramisu](tiramisu.jsfx) | Multisampler | — | — | — |
 | [Toffee](toffee.jsfx) | Tape | 24 Tape | — | — |
-| [P-Cornet](cornet.jsfx) | Lip brass | — | — | — |
-| [P-Financier](financier.jsfx) | Struck string | — | — | — |
-| [P-Savarin](savarin.jsfx) | Drum head | — | — | — |
-| [P-Souffle](souffle.jsfx) | Flute | — | — | — |
-| [P-Croissant](croissant.jsfx) | Bowed string | — | — | — |
-| [P-Choux](choux.jsfx) | Single reed | — | — | — |
-| [P-Linguette](linguette.jsfx) | Plucked string | — | — | — |
-| [P-Canele](canele.jsfx) | Modal bars | — | — | — |
+| [Pudding Brass](cornet.jsfx) | Lip brass | — | — | — |
+| [Pudding Piano](financier.jsfx) | Struck string | — | — | — |
+| [Pudding Drum](savarin.jsfx) | Drum head | — | — | — |
+| [Pudding Flute](souffle.jsfx) | Flute | — | — | — |
+| [Pudding Strings](croissant.jsfx) | Bowed string | — | — | — |
+| [Pudding Clarinet](choux.jsfx) | Single reed | — | — | — |
+| [Pudding Guitar](linguette.jsfx) | Plucked string | — | — | — |
+| [Pudding Mallet](canele.jsfx) | Modal bars | — | — | — |
 | [Torte](torte.jsfx) | Additive synth | — | — | — |
 | [Truffle](truffle.jsfx) | FM synth | — | — | — |
 | [Turntable](turntable.jsfx) | Pan + tremolo | 5 Pan | — | — |

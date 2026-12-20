@@ -1,4 +1,4 @@
-desc:Petit Fours - P-Cornet
+desc:Petit Fours - Pudding Brass
 options:gmem=PetitFoursTheme
 tags: instrument lip brass
 <? include("recipe.jsfx-inc"); ?>
@@ -57,7 +57,7 @@ dc+=pole*(sum-dc);
 spl0=spl1=(sum-dc)*layer_gain;
 
 @gfx 604 220
-ui_begin(604,220,"P-CORNET","LIP BRASS",0.95,0.77,0.43,0.52,0.26,0.08);
+ui_begin(604,220,"BRASS","PUDDING",0.95,0.77,0.43,0.52,0.26,0.08);
 ui_bank();
 <? initial(6); ?>
 ui_entry("Horn"); ui_param(59); ui_param(42); ui_param(35); ui_param(35); ui_param(210); ui_param(-14); ui_end_entry();

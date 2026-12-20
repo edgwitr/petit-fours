@@ -1,4 +1,4 @@
-desc:Petit Fours - P-Souffle
+desc:Petit Fours - Pudding Flute
 options:gmem=PetitFoursTheme
 tags: instrument flute
 <? include("recipe.jsfx-inc"); ?>
@@ -58,7 +58,7 @@ dc+=pole*(sum-dc);
 spl0=spl1=(sum-dc)*layer_gain;
 
 @gfx 604 220
-ui_begin(604,220,"P-SOUFFLE","FLUTE",0.94,0.67,0.52,0.55,0.20,0.10);
+ui_begin(604,220,"FLUTE","PUDDING",0.94,0.67,0.52,0.55,0.20,0.10);
 ui_bank();
 <? initial(6); ?>
 ui_entry("Silver"); ui_param(62); ui_param(22); ui_param(36); ui_param(30); ui_param(180); ui_param(-14); ui_end_entry();

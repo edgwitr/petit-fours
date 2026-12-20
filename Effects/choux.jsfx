@@ -1,4 +1,4 @@
-desc:Petit Fours - P-Choux
+desc:Petit Fours - Pudding Clarinet
 options:gmem=PetitFoursTheme
 tags: instrument single reed
 <? include("recipe.jsfx-inc"); ?>
@@ -53,7 +53,7 @@ dc+=pole*(sum-dc);
 spl0=spl1=(sum-dc)*layer_gain;
 
 @gfx 604 220
-ui_begin(604,220,"P-CHOUX","SINGLE REED",0.94,0.67,0.52,0.55,0.20,0.10);
+ui_begin(604,220,"CLARINET","PUDDING",0.94,0.67,0.52,0.55,0.20,0.10);
 ui_bank();
 <? initial(6); ?>
 ui_entry("Cane"); ui_param(58); ui_param(45); ui_param(54); ui_param(23); ui_param(175); ui_param(-14); ui_end_entry();

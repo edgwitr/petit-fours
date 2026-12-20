@@ -1,4 +1,4 @@
-desc:Petit Fours - P-Croissant
+desc:Petit Fours - Pudding Strings
 options:gmem=PetitFoursTheme
 tags: instrument bowed string
 <? include("recipe.jsfx-inc"); ?>
@@ -65,7 +65,7 @@ dc+=pole*(sum-dc);
 spl0=spl1=(sum-dc)*layer_gain;
 
 @gfx 604 220
-ui_begin(604,220,"P-CROISSANT","BOWED STRING",0.94,0.67,0.52,0.55,0.20,0.10);
+ui_begin(604,220,"STRINGS","PUDDING",0.94,0.67,0.52,0.55,0.20,0.10);
 ui_bank();
 <? initial(6); ?>
 ui_entry("Viola"); ui_param(53); ui_param(58); ui_param(22); ui_param(45); ui_param(240); ui_param(-14); ui_end_entry();
