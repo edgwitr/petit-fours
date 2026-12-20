@@ -28,7 +28,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全8
 | --- | --- | --- |
 | モジュラーシンセ | [Patisserie](#patisserie) | 空のパネルに発振器を置き、出力につなぐ |
 | ドラムマシン | Biscuit | MIDI や内蔵の 16 ステップでリズムを作る |
-| 物理モデリング | [Linguette、Canele](#linguette-と-canele) | 弦を弾く位置や打楽器の材質を変える |
+| 物理モデリング | [P-Linguette、P-Canele](#p-linguette-と-p-canele) | 弦を弾く位置や打楽器の材質を変える |
 | 専用シンセ | [Truffle、Torte](#truffle-と-torte) | FM の変調経路、加算合成の倍音を直接調整する |
 | 植物のシンセ | Sprout、Mint | それぞれの楽器に備わった発振器や変調機能で音色を作る |
 | お菓子の詰め合わせ | Assort、Charlotte Preview | レーンにモジュールを並べ、信号の流れと変調を組み立てる |
@@ -130,13 +130,13 @@ Velocity は接続先だけに効く。Plate につながる Yeast の余韻が�
 開発用の譜面は [scores.py](tests/scores.py) にある。
 `python3 tests/scores.py` で全曲を照合する。`--demo` を付けると各 RPP の MIDI を書き直す。
 
-## Linguette と Canele
+## P-Linguette と P-Canele
 
 [Dulcet.RPP](Examples/Dulcet.RPP) は 108 BPM の 4 小節。1 小節目の弦と 2 小節目の打音が同じフレーズを弾く。3 番のベースをミュートすると、旋律の余韻を比べやすい。どちらも外部サンプル不要の 8 音ポリフォニック音源。
 
-**Linguette** は弦の振動を短いディレイに循環させる。Wire で Pick を端から中央へ動かして弾き直すと、倍音のバランスが変わる。Hardness で弾き始めの硬さ、Damping で高音の減衰を調整する。
+**P-Linguette** は弦の振動を短いディレイに循環させる。Wire で Pick を端から中央へ動かして弾き直すと、倍音のバランスが変わる。Hardness で弾き始めの硬さ、Damping で高音の減衰を調整する。
 
-**Canele** は打撃で 4 つの振動を起こす。Maple から Metal を上げて同じ鍵盤を叩くと、木から金属へ響きが変わる。Strike は叩く位置、Hardness はばちの硬さ。高音では再生帯域を超える成分が減る。
+**P-Canele** は打撃で 4 つの振動を起こす。Maple から Metal を上げて同じ鍵盤を叩くと、木から金属へ響きが変わる。Strike は叩く位置、Hardness はばちの硬さ。高音では再生帯域を超える成分が減る。
 
 両方とも Decay は鍵盤を押したままの減衰の目安。短いノートの余韻は Release で調整する。
 
@@ -788,8 +788,8 @@ FACTORY から音色を選ぶと、その製品の設定が切り替わる。Pat
 | Ripple | Silk Doubler, Sea Glass, Worn Cassette, Deep Water |
 | Caramel | Silk Bus, Warm Keys, Bass Ember, Drum Edge |
 | Popcorn | Slapback, Triplet Run, Dotted Tape, Wide Quarter, Half Note Mist |
-| Canele | Maple, Bronze, Felt |
-| Linguette | Nylon, Wire, Mute |
+| P-Canele | Maple, Bronze, Felt |
+| P-Linguette | Nylon, Wire, Mute |
 | Torte | Reed, Halo, Pluck |
 | Truffle | Bonfire, Chimes, Silk |
 | Sprout | Glass, Reed, Root, Cloud Choir, Porcelain, Rubber Bass, Neon Lead, Reverse Bloom, Pistachio Tide, Sugar Pulse, Mint Sprig, Slow Blossom, Candy Rush, Fizzy Keys, Berry Wobble, Sugar Shards, Acid Peel, Prism Stack, Cocoa Drop |

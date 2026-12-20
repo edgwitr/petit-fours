@@ -12,6 +12,13 @@ HOLES = {'ganache':[4], 'charlotte': [21,22,23,24,25,26,40], 'cinnamon':[8], 'bi
              'ratio':[4], 'whisk':[4], 'sprinkle':[4], 'slice':[4], 'syrup':[4]}
 
 
+PHYSICAL = ('linguette', 'canele')
+
+
+def product_name(stem):
+    return ('P-' if stem in PHYSICAL else '') + stem.capitalize()
+
+
 def racks():
     names = []
     for lib in re.findall(r'include\("([^"]+)"\)', (fx/'recipe-rack.jsfx-inc').read_text()):

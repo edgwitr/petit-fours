@@ -2,9 +2,10 @@
 from pathlib import Path
 import sys
 import tempfile
+from native_source import PHYSICAL
 
 fx = Path(__file__).resolve().parents[1]/'Effects'
-for name in ('linguette', 'canele'):
+for name in PHYSICAL:
     dest = fx/(name+'-pitch-check.jsfx')
     if '--clean' in sys.argv:
         if dest.exists() and dest.read_text().startswith('desc:Physical QA'):

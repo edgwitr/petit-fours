@@ -9,7 +9,7 @@ from pathlib import Path
 import native_source as ns
 
 files = [Path(p) for p in subprocess.check_output(['git', 'ls-files', 'Effects', 'Examples'], text=True).splitlines()]
-products = {p.stem.capitalize(): p for p in files if p.suffix == '.jsfx'}
+products = {ns.product_name(p.stem): p for p in files if p.suffix == '.jsfx'}
 controls = {name: re.findall(r'^slider\d+:.*', ns.source(p), re.M) for name, p in products.items()}
 racks = ns.racks()
 voices = {int(i): 'Sugar' if name == 'Oscillator' else name for i, name in
@@ -61,7 +61,7 @@ for song in songs:
     entries = re.findall(r'<JS "petit-fours/(\w+)\.jsfx"([^>]*>\s*(?:<JS_SER[^>]*>)?)', text)
     assert len(entries) == text.count('<JS "petit-fours/'), song
     for name, body in entries:
-        host = name.capitalize()
+        host = ns.product_name(name)
         direct[host].add(song.stem)
         if host not in ('Assort', 'Charlotte', 'Patisserie'):
             continue

@@ -2,11 +2,14 @@
 
 名前は音の動きや操作を思い出す手がかりにする。[Recipe](Recipe.md) に機能を併記し、似た処理は素材や時間の単位で選べるようにする。各 FX の詳細は [対応表](FX.md) を参照。
 
+物理モデリング音源は製品名の先頭に `P-` を付ける。FX ブラウザ、パネル、デモのトラック名、操作ガイドで統一し、RPP が参照する JSFX ファイル名には付けない。
+
 ## 現在の名前
 
 | 役割 | モジュール |
 | --- | --- |
-| シンセ、ラック、ドラム | Sprout、Mint、Truffle、Torte、Linguette、Canele、Charlotte、Assort、Biscuit、Patisserie |
+| シンセ、ラック、ドラム | Sprout、Mint、Truffle、Torte、Charlotte、Assort、Biscuit、Patisserie |
+| 物理モデリング | P-Linguette、P-Canele |
 | 発振、録音素材 | Sugar、Flour、Cinnamon、Slice、Granita、Tiramisu |
 | 分岐、合流 | Flake、Batter、Fold |
 | 変調、演算 | Glaze、Milk、Yeast、Sprinkle、Wafer、Icing、Ratio、Pearl、Whisk、Cutter、Syrup、Peel |
@@ -21,7 +24,7 @@
 
 ## 名前の由来
 
-- Linguette は細い舌のような形の菓子から名付けた撥弦音源。Canele はカヌレの型を連想する木と金属の打音。
+- P-Linguette は細い舌のような形の菓子から名付けた撥弦音源。P-Canele はカヌレの型を連想する木と金属の打音。
 - Truffle は外側から芯へ変調を送る FM 音源。Torte はケーキの層のように倍音を重ねる加算音源。
 
 - Tiramisu は鍵域と打鍵の強さに応じて、一つの素材から何層もの音を重ねる。

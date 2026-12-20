@@ -34,14 +34,14 @@ assert 'ui_light=gmem[0]==2;' in (fx/'panel.jsfx-inc').read_text()
 modules = {Path(name).name for name in files if name.startswith('Effects/') and name.endswith('.jsfx')}
 # Check the public module table against the shipped files and stable rack IDs.
 menu = native_source.racks()
-rows = re.findall(r'^\| \[(\w+)\]\((\w+\.jsfx)\) \| [^|]+ \| ([^|]+) \|',
+rows = re.findall(r'^\| \[((?:P-)?\w+)\]\((\w+\.jsfx)\) \| [^|]+ \| ([^|]+) \|',
                   (fx/'Recipe.md').read_text(), re.M)
 assert sorted(filename for _,filename,_ in rows) == sorted(modules)
-assert all(label.lower()+'.jsfx'==filename for label,filename,_ in rows)
+assert all(label == native_source.product_name(Path(filename).stem) for label,filename,_ in rows)
 rack_ids = [(int(slot.split()[0]),label) for label,_,slot in rows if slot[0].isdigit()]
 assert sorted(rack_ids) == list(enumerate(menu,1))
 index = (fx/'Names.md').read_text().split('## 現在の名前')[1].split('## 名前の由来')[0]
-assert sorted(word for row in index.splitlines() if row.startswith('|') for word in re.findall(r'[A-Za-z]+',row.split('|')[2])) == sorted(label for label,_,_ in rows)
+assert sorted(word for row in index.splitlines() if row.startswith('|') for word in re.findall(r'(?:P-)?[A-Za-z]+',row.split('|')[2])) == sorted(label for label,_,_ in rows)
 for key in ('parfait','meringue'):
     assert not re.search(r'spl[01]\s*[-+*/]?=',native_source.source(fx/(key+'.jsfx')))
 # A shared display must not pull the convolution engine into unrelated FX.
@@ -51,7 +51,7 @@ for name in modules:
     source = native_source.source(fx / name)
     assert re.search(r'^options:.*gmem=PetitFoursTheme$',source,re.M), name
     assert '>-Theme' not in source and 'ui_local_theme' not in source, name
-    label = Path(name).stem.capitalize()
+    label = native_source.product_name(Path(name).stem)
     if label in {"Patisserie", "Charlotte", "Assort", "Biscuit", "Mint", "Icing", "Wafer"}:
         gfx = source.split("@gfx")[-1]
         assert gfx.count("ui_edit_begin();") == gfx.count("ui_edit_end();") == 1, name
@@ -94,14 +94,14 @@ for path in demos:
 
 # FACTORY names come from local entries, imported banks and two custom menus.
 catalog = readme.split('## FACTORY プリセット')[1].split('## Milk')[0]
-rows = re.findall(r'^\| (\w+) \| (.+) \|$', catalog, re.M)[1:]
+rows = re.findall(r'^\| ((?:P-)?\w+) \| (.+) \|$', catalog, re.M)[1:]
 listed = dict(rows)
 assert len(rows) == len(listed)
 guide = [group+' - '+name for group,names in re.findall(
     r'^\| \d:\d\d \| (\w+) \| (.+) \|$',readme,re.M) for name in names.split('、')]
 total = 0
 for filename in sorted(modules):
-    label = Path(filename).stem.capitalize()
+    label = native_source.product_name(Path(filename).stem)
     body = native_source.host_sections(fx/filename)
     for lib in re.findall(r'^import (\S+)',body,re.M):
         body += '\n'+(fx/lib).read_text()
@@ -221,7 +221,7 @@ for name in ('icing','wafer','truffle','torte'):
         return set(re.findall(r'\b(\w+)\s*[+*/-]?=(?!=)',code))
     shared=writes(dsp.split('@block')[-1])&writes(gui)
     assert not shared,(name,shared)
-for name in ('truffle','torte','linguette','canele','sugar','yeast','syrup','peel','slice','granita','icing','wafer','pearl','whisk','cutter','sprinkle','ratio','salt','flake','batter','biscuit','fold','press','shell','crown','shard','flan','jelly','honeycomb','palmier','cassata','toffee','strudel','nougat','quince','sherbet','brittle','domino','fondant','taffy',*(n.lower() for n in menu[32:])):
+for name in ('truffle','torte',*native_source.PHYSICAL,'sugar','yeast','syrup','peel','slice','granita','icing','wafer','pearl','whisk','cutter','sprinkle','ratio','salt','flake','batter','biscuit','fold','press','shell','crown','shard','flan','jelly','honeycomb','palmier','cassata','toffee','strudel','nougat','quince','sherbet','brittle','domino','fondant','taffy',*(n.lower() for n in menu[32:])):
     source=native_source.source(fx/(name+'.jsfx'))
     defaults=[]
     for i,value in re.findall(r'^slider(\d+):([^<]+)<',source,re.M):

@@ -5,7 +5,7 @@
     TRACKHEIGHT 112 0 0 0 0 0
     PEAKCOL 28370285
     SEL 1
-    NAME "Linguette / Wire"
+    NAME "P-Linguette / Wire"
     VOLPAN 1.12 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
@@ -79,7 +79,7 @@
     TRACKHEIGHT 112 0 0 0 0 0
     PEAKCOL 25814201
     SEL 0
-    NAME "Canele / Bronze"
+    NAME "P-Canele / Bronze"
     VOLPAN 1.03 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
@@ -145,7 +145,7 @@
     TRACKHEIGHT 112 0 0 0 0 0
     PEAKCOL 20811515
     SEL 0
-    NAME "Linguette / Mute"
+    NAME "P-Linguette / Mute"
     VOLPAN 1.05 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
