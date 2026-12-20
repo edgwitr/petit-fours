@@ -12,7 +12,7 @@ HOLES = {'ganache':[4], 'charlotte': [21,22,23,24,25,26,40], 'cinnamon':[8], 'bi
              'ratio':[4], 'whisk':[4], 'sprinkle':[4], 'slice':[4], 'syrup':[4]}
 
 
-PHYSICAL = ('linguette', 'canele')
+PHYSICAL = ('linguette', 'canele', 'souffle', 'croissant', 'choux')
 
 
 def product_name(stem):

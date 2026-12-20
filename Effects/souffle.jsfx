@@ -1,0 +1,74 @@
+desc:Petit Fours - P-Souffle
+options:gmem=PetitFoursTheme
+tags: instrument flute
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Breath (%)",62,0,100,1,"");
+control(2,"Air (%)",22,0,100,1,"");
+control(3,"Edge (%)",36,0,100,1,"");
+control(4,"Attack (ms)",30,1,500,1,":log");
+control(5,"Release (ms)",180,20,3000,1,":log");
+control(6,"Level (dB)",-14,-48,0,1,"");
+?>
+import math.jsfx-inc
+import osc.jsfx-inc
+import env.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import layer-voice.jsfx-inc
+import waveguide.jsfx-inc
+import preset.jsfx-inc
+import panel.jsfx-inc
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+@init
+pf_layer_init(slider6,28);
+dc=0; pole=pf_lowpass(16);
+paths=pf_path_init(1,1);
+
+@block
+pf_layer_block(slider4,10,100,slider5,slider6);
+loss=0.24-0.002*slider3;
+edge=pf_lowpass(950+slider3*18);
+
+@sample
+pf_layer_begin(0);
+p=sum=0; buf=paths;
+loop(voices,
+  p[0] ? (
+    period=pf_path_period(p);
+    amp=pf_layer_envelope(p);
+    drive=slider1*0.01*amp;
+    seed=pf_bore_seed(p);
+    x=pf_return(p+16,buf,period,loss,period);
+    jet=x*(0.98+drive*(0.24+0.003*slider3))+seed;
+    jet+=slider2*0.00025*pf_noise();
+    // Bounded cubic jet transfer at the edge of the open pipe.
+    jet=max(-1,min(1,jet));
+    tone=jet*(1-jet*jet/3);
+    pf_send(p+16,buf,tone);
+    p[22]+=edge*(tone-p[22]);
+    sum+=p[22]*amp;
+  );
+  buf+=path_size; p+=stride;
+);
+dc+=pole*(sum-dc);
+spl0=spl1=(sum-dc)*layer_gain;
+
+@gfx 604 220
+ui_begin(604,220,"P-SOUFFLE","FLUTE",0.94,0.67,0.52,0.55,0.20,0.10);
+ui_bank();
+<? initial(6); ?>
+ui_entry("Silver"); ui_param(62); ui_param(22); ui_param(36); ui_param(30); ui_param(180); ui_param(-14); ui_end_entry();
+ui_entry("Bamboo"); ui_param(44); ui_param(47); ui_param(17); ui_param(56); ui_param(250); ui_param(-13); ui_end_entry();
+ui_entry("Fife"); ui_param(87); ui_param(12); ui_param(90); ui_param(9); ui_param(105); ui_param(-16); ui_end_entry();
+ui_factory(604);
+ui_panel(14,56,576,128);
+<? knob(1,62,120,"Breath","%.0f %%",0); ?>;
+<? knob(2,158,120,"Air","%.0f %%",0); ?>;
+<? knob(3,254,120,"Edge","%.0f %%",0); ?>;
+<? knob(4,350,120,"Attack","%.0f ms",1); ?>;
+<? knob(5,446,120,"Release","%.0f ms",1); ?>;
+<? knob(6,542,120,"Level","%.0f dB",0); ?>;

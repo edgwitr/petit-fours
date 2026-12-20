@@ -1,0 +1,69 @@
+desc:Petit Fours - P-Choux
+options:gmem=PetitFoursTheme
+tags: instrument single reed
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Breath (%)",58,0,100,1,"");
+control(2,"Reed (%)",45,0,100,1,"");
+control(3,"Bore (%)",54,0,100,1,"");
+control(4,"Attack (ms)",23,1,500,1,":log");
+control(5,"Release (ms)",175,20,3000,1,":log");
+control(6,"Level (dB)",-14,-48,0,1,"");
+?>
+import math.jsfx-inc
+import env.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import layer-voice.jsfx-inc
+import waveguide.jsfx-inc
+import preset.jsfx-inc
+import panel.jsfx-inc
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+@init
+pf_layer_init(slider6,28);
+dc=0; pole=pf_lowpass(16);
+paths=pf_path_init(1,1);
+
+@block
+pf_layer_block(slider4,10,100,slider5,slider6);
+loss=0.24-0.002*slider3;
+
+@sample
+pf_layer_begin(0);
+p=sum=0; buf=paths;
+loop(voices,
+  p[0] ? (
+    period=pf_path_period(p);
+    amp=pf_layer_envelope(p);
+    drive=slider1*0.01*amp;
+    seed=pf_bore_seed(p);
+    // Closed end: inverted half-period return favours odd harmonics.
+    x=-pf_return(p+16,buf,max(2,period*0.5),loss,period);
+    gap=1-0.004*slider2;
+    tone=gap*pf_soft((x*(0.97+drive*(0.32+0.006*slider2))+seed)/gap);
+    pf_send(p+16,buf,tone);
+    sum+=tone*amp;
+  );
+  buf+=path_size; p+=stride;
+);
+dc+=pole*(sum-dc);
+spl0=spl1=(sum-dc)*layer_gain;
+
+@gfx 604 220
+ui_begin(604,220,"P-CHOUX","SINGLE REED",0.94,0.67,0.52,0.55,0.20,0.10);
+ui_bank();
+<? initial(6); ?>
+ui_entry("Cane"); ui_param(58); ui_param(45); ui_param(54); ui_param(23); ui_param(175); ui_param(-14); ui_end_entry();
+ui_entry("Velvet"); ui_param(37); ui_param(22); ui_param(25); ui_param(51); ui_param(285); ui_param(-12); ui_end_entry();
+ui_entry("Bite"); ui_param(87); ui_param(82); ui_param(90); ui_param(8); ui_param(120); ui_param(-16); ui_end_entry();
+ui_factory(604);
+ui_panel(14,56,576,128);
+<? knob(1,62,120,"Breath","%.0f %%",0); ?>;
+<? knob(2,158,120,"Reed","%.0f %%",0); ?>;
+<? knob(3,254,120,"Bore","%.0f %%",0); ?>;
+<? knob(4,350,120,"Attack","%.0f ms",1); ?>;
+<? knob(5,446,120,"Release","%.0f ms",1); ?>;
+<? knob(6,542,120,"Level","%.0f dB",0); ?>;

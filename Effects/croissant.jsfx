@@ -1,0 +1,81 @@
+desc:Petit Fours - P-Croissant
+options:gmem=PetitFoursTheme
+tags: instrument bowed string
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Speed (%)",53,0,100,1,"");
+control(2,"Pressure (%)",58,0,100,1,"");
+control(3,"Contact (%)",22,10,45,1,"");
+control(4,"Attack (ms)",45,1,500,1,":log");
+control(5,"Release (ms)",240,20,3000,1,":log");
+control(6,"Level (dB)",-14,-48,0,1,"");
+?>
+import math.jsfx-inc
+import env.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import layer-voice.jsfx-inc
+import waveguide.jsfx-inc
+import preset.jsfx-inc
+import panel.jsfx-inc
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+@init
+pf_layer_init(slider6,28);
+dc=0; pole=pf_lowpass(16);
+paths=pf_path_init(2,2);
+
+@block
+pf_layer_block(slider4,10,100,slider5,slider6);
+body=pf_lowpass(1400);
+pressure=0.03+0.003*slider2;
+contact=slider3*0.01;
+
+@sample
+pf_layer_begin(0);
+p=sum=0; buf=paths;
+loop(voices,
+  p[0] ? (
+    period=2*pf_path_period(p);
+    amp=pf_layer_envelope(p);
+    drive=slider1*0.01*amp;
+    // Negative reflections meet at the bow. Stick near zero relative
+    // velocity, slip as the velocity difference exceeds the friction peak.
+    bridge=max(2,period*contact);
+    nut=max(2,period-bridge);
+    tone=0;
+    loop(2,
+      a=-0.987*pf_return(p+16,buf,bridge,0.18,period);
+      b=-0.996*pf_return(p+21,buf+path_size,nut,0.04,period);
+      delta=drive*contact-a-b;
+      friction=delta/(1+(delta/pressure)^4);
+      pf_send(p+16,buf,b+friction);
+      pf_send(p+21,buf+path_size,a+friction);
+      tone+=0.5*a;
+    );
+    p[26]+=body*(tone-p[26]);
+    tone=1.65*p[26]+0.25*tone;
+    sum+=tone*amp;
+  );
+  buf+=2*path_size; p+=stride;
+);
+dc+=pole*(sum-dc);
+spl0=spl1=(sum-dc)*layer_gain;
+
+@gfx 604 220
+ui_begin(604,220,"P-CROISSANT","BOWED STRING",0.94,0.67,0.52,0.55,0.20,0.10);
+ui_bank();
+<? initial(6); ?>
+ui_entry("Viola"); ui_param(53); ui_param(58); ui_param(22); ui_param(45); ui_param(240); ui_param(-14); ui_end_entry();
+ui_entry("Cello"); ui_param(72); ui_param(78); ui_param(16); ui_param(75); ui_param(410); ui_param(-16); ui_end_entry();
+ui_entry("Spiccato"); ui_param(45); ui_param(40); ui_param(32); ui_param(6); ui_param(80); ui_param(-12); ui_end_entry();
+ui_factory(604);
+ui_panel(14,56,576,128);
+<? knob(1,62,120,"Speed","%.0f %%",0); ?>;
+<? knob(2,158,120,"Pressure","%.0f %%",0); ?>;
+<? knob(3,254,120,"Contact","%.0f %%",0); ?>;
+<? knob(4,350,120,"Attack","%.0f ms",1); ?>;
+<? knob(5,446,120,"Release","%.0f ms",1); ?>;
+<? knob(6,542,120,"Level","%.0f dB",0); ?>;

@@ -1,6 +1,6 @@
 # Petit Fours 操作ガイド
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全83種。Init を除く313種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全86種。Init を除く322種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。REAPER 7.35 で動作確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -28,6 +28,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全8
 | --- | --- | --- |
 | モジュラーシンセ | [Patisserie](#patisserie) | 空のパネルに発振器を置き、出力につなぐ |
 | ドラムマシン | Biscuit | MIDI や内蔵の 16 ステップでリズムを作る |
+| 物理モデリング | [P-Souffle、P-Choux、P-Croissant](#管と擦弦) | 息の強さや弓の動きを変えて持続音を作る |
 | 物理モデリング | [P-Linguette、P-Canele](#p-linguette-と-p-canele) | 弦を弾く位置や打楽器の材質を変える |
 | 専用シンセ | [Truffle、Torte](#truffle-と-torte) | FM の変調経路、加算合成の倍音を直接調整する |
 | 植物のシンセ | Sprout、Mint | それぞれの楽器に備わった発振器や変調機能で音色を作る |
@@ -129,6 +130,16 @@ Velocity は接続先だけに効く。Plate につながる Yeast の余韻が�
 
 開発用の譜面は [scores.py](tests/scores.py) にある。
 `python3 tests/scores.py` で全曲を照合する。`--demo` を付けると各 RPP の MIDI を書き直す。
+
+## 管と擦弦
+
+[Serenade.RPP](Examples/Serenade.RPP) は 108 BPM の 4 小節。最初の旋律を 1 番の笛、次の小節で 2 番のシングルリードが同じ強弱で吹く。後半は二声に分かれる。3 番をソロにすると、弓の切り返しが聴き取りやすい。
+
+- **P-Souffle** は開管を一周する波に息を加える。Silver で Breath を上げ、Air で息のざらつき、Edge で高音の明るさを調整する。
+- **P-Choux** は半周期で反転する波とリードの開き具合で奇数倍音を強調する。Cane を長く伸ばし、Breath を保ったまま Reed で音の詰まり方、Bore で管の高域の減衰を変える。
+- **P-Croissant** は弓の位置から駒と弦の端へ向かう二つの波を使う。Viola で Speed と Pressure を交互に動かす。Contact を下げるほど駒寄りになる。弓圧と速度の組み合わせによって音がかすれたり途切れたりする。
+
+各 8 音。Attack は息や弓が立ち上がる時間、Release は離鍵後の余韻。実楽器の寸法を簡略化したモデルなので、極端な高音や弱い入力では音程や発音が不安定になることがある。
 
 ## P-Linguette と P-Canele
 
@@ -788,6 +799,9 @@ FACTORY から音色を選ぶと、その製品の設定が切り替わる。Pat
 | Ripple | Silk Doubler, Sea Glass, Worn Cassette, Deep Water |
 | Caramel | Silk Bus, Warm Keys, Bass Ember, Drum Edge |
 | Popcorn | Slapback, Triplet Run, Dotted Tape, Wide Quarter, Half Note Mist |
+| P-Souffle | Silver, Bamboo, Fife |
+| P-Choux | Cane, Velvet, Bite |
+| P-Croissant | Viola, Cello, Spiccato |
 | P-Canele | Maple, Bronze, Felt |
 | P-Linguette | Nylon, Wire, Mute |
 | Torte | Reed, Halo, Pluck |

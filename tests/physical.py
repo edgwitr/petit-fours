@@ -1,10 +1,11 @@
-"""Generate muted REAPER checks from both real instrument sample loops."""
+"""Generate muted REAPER checks from the real instrument sample loops."""
 from pathlib import Path
 import sys
 import tempfile
 from native_source import PHYSICAL
 
 fx = Path(__file__).resolve().parents[1]/'Effects'
+rate = int(sys.argv[1]) if len(sys.argv)>1 and sys.argv[1]!='--clean' else 0
 for name in PHYSICAL:
     dest = fx/(name+'-pitch-check.jsfx')
     if '--clean' in sys.argv:
@@ -15,8 +16,9 @@ for name in PHYSICAL:
     header, rest = code.split('@block')
     block, sample = rest.split('@sample')
     # No host MIDI in @gfx. Inject notes using the production voice allocator.
-    block = block.replace('pf_layer_block(1,10,100,slider5,slider6);',
-                          'layer_attack=pf_env_attack(1); layer_hold=1; layer_release=pf_env_release(80); layer_target=layer_gain;')
+    attack = 'slider4' if 'pf_layer_block(slider4,' in block else '1'
+    block = block.replace(f'pf_layer_block({attack},10,100,slider5,slider6);',
+                          f'layer_attack=pf_env_attack({attack}); layer_hold=1; layer_release=pf_env_release(80); layer_target=layer_gain;')
     sample = sample.replace('spl0=spl1=', 'qa_out=')
     header = header.replace(code.splitlines()[0], 'desc:Physical QA '+name)
     test = header+'''
@@ -65,6 +67,7 @@ gfx_printf("'''+name+'''   %d Hz    pitch / release   %s",srate,qa_bad ? "FAIL" 
         f.write(test)
     with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix=name,delete=False) as f:
         f.write(f'''<REAPER_PROJECT 0.1 "7.35" 0
+  SAMPLERATE {rate} {int(bool(rate))} 0
   <TRACK
     MAINSEND 0
     <FXCHAIN

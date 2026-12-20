@@ -16,6 +16,7 @@ import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
 import layer-voice.jsfx-inc
+import waveguide.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
@@ -25,8 +26,7 @@ out_pin:Right
 @init
 pf_layer_init(slider6,24);
 dc=0; pole=pf_lowpass(16);
-size=ceil(srate/7)+4;
-strings=pf_reserve(voices*size);
+strings=pf_path_init(1,1);
 
 @block
 pf_layer_block(1,10,100,slider5,slider6);
@@ -47,29 +47,17 @@ loop(voices,
     );
     p[15]+=layer_slew*(step-p[15]);
     period=max(3,1/p[15]);
-    // Symmetric loss filter costs one sample. Tune the remaining fraction
-    // with an allpass so interpolation does not shorten the sustain.
-    delay=floor(period-1.5);
-    frac=period-1-delay;
-    period<20 ? frac=tan($pi*frac/period)/tan($pi/period);
-    coef=(1-frac)/(1+frac);
-    pos=p[16];
-    at=pos-delay; at<0 ? at+=size;
-    x=p[17]>=delay ? buf[at] : 0;
-    y=coef*x+p[18]; p[18]=x-coef*y;
-    v=p[19]+(p[20]-2*p[19]+y)*loss;
-    p[20]=p[19]; p[19]=y;
+    v=pf_return(p+16,buf,period,loss,period);
     u=p[21];
     u<1 ? (
       pluck=min(u/p[23],(1-u)/(1-p[23]));
       v+=pluck-0.5+0.32*p[22]*pf_noise();
       p[21]+=1/period;
     );
-    buf[pos]=v*exp(-6.908*period/(srate*slider3));
-    p[16]=pf_advance(pos,size); p[17]=min(size,p[17]+1);
+    pf_send(p+16,buf,v*exp(-6.908*period/(srate*slider3)));
     sum+=v*pf_layer_envelope(p);
   );
-  buf+=size; p+=stride;
+  buf+=path_size; p+=stride;
 );
 dc+=pole*(sum-dc);
 spl0=spl1=(sum-dc)*layer_gain;

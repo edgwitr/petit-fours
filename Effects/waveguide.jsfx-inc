@@ -1,0 +1,41 @@
+// One damped return path. State: write head, valid samples, allpass, two taps.
+// Resetting the valid count keeps stolen voices out of the new note.
+@init
+function pf_path_init(count,factor) (
+  path_size=ceil(factor*srate/7)+4;
+  pf_reserve(voices*count*path_size);
+);
+function pf_return(q,buf,length,loss,period) local(delay,frac,coef,at,x,y,v) (
+  // The symmetric loss filter takes one sample. Tune the rest by allpass.
+  delay=max(1,floor(length-1.5));
+  frac=length-1-delay;
+  period<64 ? frac=tan($pi*frac/period)/tan($pi/period);
+  coef=(1-frac)/(1+frac);
+  at=q[0]-delay; at<0 ? at+=path_size;
+  x=q[1]>=delay ? buf[at] : 0;
+  y=coef*x+q[2]; q[2]=x-coef*y;
+  v=q[3]+(q[4]-2*q[3]+y)*loss;
+  q[4]=q[3]; q[3]=y;
+  v;
+);
+function pf_send(q,buf,v) (
+  buf[q[0]]=v;
+  q[0]=pf_advance(q[0],path_size);
+  q[1]=min(path_size,q[1]+1);
+);
+
+// Sustained instruments reserve slots 14..27 for stamp, tuning and paths.
+function pf_path_period(p) local(step) (
+  step=pf_pitch(p);
+  p[14]!=p[3] ? (
+    p[14]=p[3]; p[15]=step; memset(p+16,0,12);
+  );
+  p[15]+=layer_slew*(step-p[15]);
+  max(3,1/p[15]);
+);
+
+// A short pressure pulse seeds the lowest bore mode.
+function pf_bore_seed(p) local(phase) (
+  phase=p[21]; p[21]=min(1,phase+p[15]);
+  phase<1 ? 0.21*sin(2*$pi*phase) : 0;
+);
