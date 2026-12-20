@@ -166,6 +166,44 @@ gfx.mouse_cap=0
 press(0)
 local copied=bank.row(dir,4,4)[5]
 assert(errors==2 and tip=='' and copied[1][4]==67)
+-- Pick a non-selected item directly, crossing into the dock without a mouse click.
+local screenX,screenY,valid=500,300,true
+r.GetMousePosition=function() return screenX,screenY end
+r.GetThingFromPoint=function(x) return nil,x<900 and 'arrange' or '' end
+r.GetItemFromPoint=function(x,y,locked) assert(not locked and x==500 and y==300) return 88 end
+r.GetActiveTake=function(it) assert(it==88) return 888 end
+r.ValidatePtr2=function(_,it) return it~=88 or valid end
+gfx.screentoclient=function(x,y) return x-900,600-y end
+local function carry(x,button)
+  screenX,screenY,gfx.mouse_cap=500,300,24
+  press(0)
+  assert(tip:find('MIDI'))
+  screenX,screenY,gfx.mouse_cap=x,433,8
+  press(0)
+  gfx.mouse_cap=button
+  press(0)
+  assert(tip=='')
+end
+local unchanged=state[4]
+carry(935,0) -- occupied
+carry(1190,0) -- rest
+carry(1060,1) -- mouse button cancels
+gfx.mouse_cap=0
+press(0)
+assert(unchanged==state[4])
+carry(1060,0)
+local direct=bank.row(dir,4,4)[7]
+assert(errors==2 and direct[1][4]==67 and state[4]~=unchanged)
+unchanged=state[4]
+screenX,screenY,gfx.mouse_cap=500,300,24
+press(0)
+valid=false
+screenX,screenY,gfx.mouse_cap=1130,433,0
+press(0)
+assert(unchanged==state[4] and tip=='')
+valid=true
+os.remove(dir..'/'..direct.file)
+print('Carry: unselected item, partial modifier release, occupied, Rest, click and removal OK')
 os.remove(dir..'/'..copied.file)
 print('Right dock: selected item drag and tooltip cleanup OK')
 os.remove(dir..'/'..cut.file)

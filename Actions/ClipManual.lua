@@ -87,7 +87,7 @@ local function tooltip(text)
   end
 end
 r.atexit(function() if drag then tooltip('') end dismiss() stop() end)
-local function editCell(action)
+local function editCell(action,item)
   local i,j=focusI,focusJ
   local ok,err=pcall(function()
     if action=='reopen' then return editor:show() end
@@ -99,8 +99,8 @@ local function editCell(action)
     end
     local result,other=cells.edit(lab and {edit=liveEdit} or ui,bank,content,i,j,action,applying and editor)
     if result=='item' then
-      assert(not lab and r.CountSelectedMediaItems(project)==1,'Stop and select one item')
-      local draft=performance.item(r.GetSelectedMediaItem(project,0),bank.maxBars)
+      assert(not lab and (item or r.CountSelectedMediaItems(project)==1),'Stop and select one item')
+      local draft=performance.item(item or r.GetSelectedMediaItem(project,0),bank.maxBars)
       cells.edit(ui,bank,content,i,j,draft)
     end
     if result=='midi' then
@@ -142,6 +142,9 @@ local function refresh()
   for i,t in ipairs(tracks) do names[i],choices[i]=ui.name(t),previous[t] or 1 end
 end
 local shortcuts={[57]='item',[109]='edit',[111]='open',[108]='length',[107]='mark',[117]='copy',[106]='move',[105]='swap'}
+-- Keep the arrange mouse button free. REAPER owns normal item moves.
+local carryMask=8|16 -- Shift + Option/Alt
+local held=false
 local function frame()
   local k=g.getchar()
   if k==27 and drag then tooltip('') drag=nil k=0 end
@@ -205,18 +208,44 @@ local function frame()
   ui.clicked,ui.down=down and not ui.down,down
   local previous=ui.clicked and click
   if ui.clicked then click=nil end
-  local incoming
+  local incoming,release
+  local mx,my=g.mouse_x,g.mouse_y
+  local chord=g.mouse_cap&carryMask==carryMask
+  if chord and not held and not drag and not click and k==0 and not action and
+     paging and editing and not lab and g.mouse_cap&127==carryMask then
+    local x,y=r.GetMousePosition()
+    local _,area=r.GetThingFromPoint(x,y)
+    if area and area:match('^arrange') then
+      local item=r.GetItemFromPoint(x,y,false)
+      local take=item and r.GetActiveTake(item)
+      if take then drag={item=item,take=take,version=version()} end
+    end
+  end
+  held=chord
   if drag then
     local d=drag
-    if k~=0 or action or lab or not editing or (d.item and r.GetSelectedMediaItem(project,0)~=d.item) or
-       (not d.item and content[d.i]~=d.row) then
+    if k~=0 or action or lab or not editing or editor then
+      drag=nil
+    elseif d.item then
+      if d.take then
+        ui.clicked=false
+        mx,my=g.screentoclient(r.GetMousePosition())
+        release=g.mouse_cap&carryMask==0
+        if g.mouse_cap&127&~carryMask~=0 or version()~=d.version or not r.ValidatePtr2(project,d.item,'MediaItem*')
+           or r.GetActiveTake(d.item)~=d.take then drag=nil end
+      else
+        release=not down
+        if r.GetSelectedMediaItem(project,0)~=d.item then drag=nil end
+      end
+      if drag then
+        incoming=d.item
+        if release then drag=nil end
+      end
+    elseif content[d.i]~=d.row then
       drag=nil
     else
-      d.moved=d.moved or math.abs(g.mouse_x-d.x)+math.abs(g.mouse_y-d.y)>=5
-      if d.item then
-        incoming=d.item
-        if not down then drag=nil end
-      elseif not down then
+      d.moved=d.moved or math.abs(mx-d.x)+math.abs(my-d.y)>=5
+      if not down then
         drag=nil
         if d.moved then
           ui.pending=function() performance.drop(ui,content,d.row,d.col,bank) end
@@ -228,8 +257,8 @@ local function frame()
       end
     end
     if not drag then tooltip('') end
-    if incoming and down then tooltip('Copy selected item → +') end
   end
+  local destination
   ui.focusCount=0
   if editor then
     local result=editor:frame(ui,k,editing)
@@ -319,10 +348,12 @@ local function frame()
     if not printing and ordinary and content[focusI].folder and header>=96 and not mini then
       local hint=editing and (narrow and 'Tab · M Edit · O Load · L Bars' or 'P/N page · Tab select · M Edit · O load · L bars') or 'Stop to edit'
       local selected=editing and not lab and r.CountSelectedMediaItems and r.CountSelectedMediaItems(project)==1
-      if selected then
+      if incoming then
+        hint='Copy item → empty cell'
+      elseif selected then
         hint='Drag selected item → +    ·    9 copy'
         if ui.clicked and g.mouse_y>=header-67 and g.mouse_y<header-37 then
-          drag={item=r.GetSelectedMediaItem(project,0),x=g.mouse_x,y=g.mouse_y}
+          drag={item=r.GetSelectedMediaItem(project,0)}
         end
       elseif drag and drag.moved then hint='Drop on an arrange track'
       elseif editing and lab then hint='M Edit · Changes on next Play'
@@ -369,9 +400,11 @@ local function frame()
           local clip=row and col>0 and (row[col] or {})
           local fileCell=clip and row.folder and not row.bypass
           local empty=clip and row.folder and not clip.kind
-          local hover=g.mouse_x>=x and g.mouse_x<x+width-4 and g.mouse_y>=top and g.mouse_y<top+height-5
-          if incoming and not down and hover and fileCell and empty and not clip.file then
-            editI,editJ,action=i,col,'item'
+          local hover=mx>=x and mx<x+width-4 and my>=top and my<top+height-5
+          local accepts=incoming and hover and fileCell and empty and not clip.file
+          if accepts then
+            destination=names[i]..' · S'..col
+            if release then editI,editJ,action=i,col,'item' end
           end
           if hover and j<5 and action and not editI then editI,editJ=i,col end
           local on=active==col
@@ -407,7 +440,7 @@ local function frame()
           end
           local accent=on and 6 or queued and (lab and 8 or 5)
           if empty or (row and row.bypass) then accent=nil end
-          if fileCell and editing and (focusI==i and focusJ==col or incoming and hover and empty or
+          if fileCell and editing and (focusI==i and focusJ==col or accepts or
               drag and drag.i==i and drag.col==col) then
             ui.box(x-1,top-1,width-2,height-3,6)
           end
@@ -435,6 +468,11 @@ local function frame()
       ui.text(pad,bottom,w,narrow and 'Space   /   Esc' or 'Space  Play / Stop     Esc  Close',5,13,true)
     end
   end
+  if incoming and not release then
+    local take=r.GetActiveTake(incoming)
+    local kind=take and (r.TakeIsMIDI(take) and 'MIDI' or 'Audio') or 'Item'
+    tooltip(kind..' → '..(destination or '+'))
+  end
   if ui.pending and not action then
     local ok,err=pcall(ui.pending)
     if not ok then
@@ -446,7 +484,7 @@ local function frame()
   if action then
     if editing and editI and content[editI] and content[editI].folder then
       focusI,focusJ=editI,editJ
-      editCell(action)
+      editCell(action,incoming)
       revision=version()
     elseif action~='menu' then
       r.ShowMessageBox('Stop playback and choose a cell in a saved project.','Clips',0)
