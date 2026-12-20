@@ -16,6 +16,7 @@ import voice.jsfx-inc
 import midi.jsfx-inc
 import layer-voice.jsfx-inc
 import waveguide.jsfx-inc
+import modes.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
@@ -26,10 +27,11 @@ out_pin:Right
 pf_layer_init(slider6,28);
 dc=0; pole=pf_lowpass(16);
 paths=pf_path_init(2,2);
+pf_body_init(177,307,521,0.105);
 
 @block
 pf_layer_block(slider4,10,100,slider5,slider6);
-body=pf_lowpass(1400);
+bridge_filter=pf_lowpass(1400);
 pressure=0.03+0.003*slider2;
 contact=slider3*0.01;
 
@@ -55,14 +57,14 @@ loop(voices,
       pf_send(p+21,buf+path_size,a+friction);
       tone+=0.5*a;
     );
-    p[26]+=body*(tone-p[26]);
+    p[26]+=bridge_filter*(tone-p[26]);
     tone=1.65*p[26]+0.25*tone;
     sum+=tone*amp;
   );
   buf+=2*path_size; p+=stride;
 );
 dc+=pole*(sum-dc);
-spl0=spl1=(sum-dc)*layer_gain;
+spl0=spl1=pf_body_tick(sum-dc)*layer_gain;
 
 @gfx 604 220
 ui_begin(604,220,"STRINGS","PUDDING",0.94,0.67,0.52,0.55,0.20,0.10);

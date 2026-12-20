@@ -30,7 +30,7 @@ pf_modes_init(6);
 pf_layer_block(1,10,100,slider5,slider6);
 hard=slider1*0.01;
 position=slider2*0.01;
-pf_modes_refresh();
+pf_modes_refresh(slider3,slider4);
 
 @sample
 pf_layer_begin(0);
@@ -39,8 +39,7 @@ loop(voices,
   p[0] ? (
     step=pf_pitch(p);
     hit=p[14]!=p[3];
-    hit || step!=p[15] ? (
-      p[14]=p[3]; p[15]=step;
+    pf_modes_changed(p,step) ? (
       q=modes; i=0;
       loop(mode_count,
         // Circular membrane modes. Edge hits excite asymmetric modes;

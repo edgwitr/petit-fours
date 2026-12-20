@@ -25,12 +25,13 @@ out_pin:Right
 @init
 pf_layer_init(slider6,16);
 pf_modes_init(12);
+pf_body_init(113,239,517,0.23);
 
 @block
 pf_layer_block(1,10,100,slider5,slider6);
 hard=slider1*0.01;
 position=slider2*0.01;
-pf_modes_refresh();
+pf_modes_refresh(slider3,slider4);
 
 @sample
 pf_layer_begin(0);
@@ -39,8 +40,7 @@ loop(voices,
   p[0] ? (
     step=pf_pitch(p);
     hit=p[14]!=p[3];
-    hit || step!=p[15] ? (
-      p[14]=p[3]; p[15]=step;
+    pf_modes_changed(p,step) ? (
       q=modes; i=0;
       loop(mode_count,
         // Stiff strings stretch the upper partials. A short, hard
@@ -61,7 +61,7 @@ loop(voices,
   );
   p+=stride; modes+=4*mode_count;
 );
-spl0=spl1=sum*layer_gain;
+spl0=spl1=pf_body_tick(sum)*layer_gain;
 
 @gfx 604 220
 ui_begin(604,220,"PIANO","PUDDING",0.95,0.77,0.43,0.52,0.26,0.08);

@@ -17,6 +17,7 @@ import voice.jsfx-inc
 import midi.jsfx-inc
 import layer-voice.jsfx-inc
 import waveguide.jsfx-inc
+import modes.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
@@ -24,9 +25,10 @@ out_pin:Left
 out_pin:Right
 
 @init
-pf_layer_init(slider6,24);
+pf_layer_init(slider6,28);
 dc=0; pole=pf_lowpass(16);
 strings=pf_path_init(1,1);
+pf_body_init(102,196,388,0.14);
 
 @block
 pf_layer_block(1,10,100,slider5,slider6);
@@ -38,15 +40,12 @@ pf_layer_begin(0);
 p=sum=0; buf=strings;
 loop(voices,
   p[0] ? (
-    step=pf_pitch(p);
-    p[14]!=p[3] ? (
+    hit=p[14]!=p[3];
+    period=pf_path_period(p);
+    hit ? (
       // One period of triangular displacement plus a short pick transient.
-      p[14]=p[3]; p[15]=step; p[16]=0; p[17]=0;
-      p[18]=p[19]=p[20]=p[21]=0;
       p[22]=slider2*0.01*p[4]; p[23]=pick;
     );
-    p[15]+=layer_slew*(step-p[15]);
-    period=max(3,1/p[15]);
     v=pf_return(p+16,buf,period,loss,period);
     u=p[21];
     u<1 ? (
@@ -60,7 +59,7 @@ loop(voices,
   buf+=path_size; p+=stride;
 );
 dc+=pole*(sum-dc);
-spl0=spl1=(sum-dc)*layer_gain;
+spl0=spl1=pf_body_tick(sum-dc)*layer_gain;
 
 @gfx 604 220
 ui_begin(604,220,"GUITAR","PUDDING",0.94,0.67,0.52,0.55,0.20,0.10);

@@ -24,7 +24,7 @@ function pf_send(q,buf,v) (
   q[1]=min(path_size,q[1]+1);
 );
 
-// Sustained instruments reserve slots 14..27 for stamp, tuning and paths.
+// String and wind instruments reserve slots 14..27 for stamp, tuning and paths.
 function pf_path_period(p) local(step) (
   step=pf_pitch(p);
   p[14]!=p[3] ? (
