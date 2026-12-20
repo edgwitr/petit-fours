@@ -61,3 +61,15 @@ if '--mixed' in sys.argv[2:]:
     (clips/'03/7.wav').write_bytes((clips/'02/2.wav').read_bytes())
     (clips/'03/10.mid').write_bytes((clips/'03/2.mid').read_bytes())
     (out/'MixedClips.RPP').write_text(rpp+'>\n')
+    # A selected item after the four launcher bars survives reopening the demo.
+    item='''    <ITEM
+      POSITION 9.6
+      LENGTH 2.4
+      SEL 1
+      NAME "Copy me"
+      <SOURCE WAVE
+        FILE "Clips/01/1.wav"
+      >
+    >
+'''
+    (out/'CopyClips.RPP').write_text(rpp.replace('  >\n',item+'  >\n',1)+'>\n')

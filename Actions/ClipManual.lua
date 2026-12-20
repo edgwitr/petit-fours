@@ -144,10 +144,10 @@ end
 local shortcuts={[57]='item',[109]='edit',[111]='open',[108]='length',[107]='mark',[117]='copy',[106]='move',[105]='swap'}
 -- Keep the arrange mouse button free. REAPER owns normal item moves.
 local carryMask=8|16 -- Shift + Option/Alt
-local held=false
+local cancelled=false
 local function frame()
   local k=g.getchar()
-  if k==27 and drag then tooltip('') drag=nil k=0 end
+  if k==27 and drag then tooltip('') drag=nil cancelled=true k=0 end
   if k<0 or (k==27 and not editor) or r.EnumProjects(-1,'')~=project then
     dismiss()
     stop()
@@ -211,7 +211,9 @@ local function frame()
   local incoming,release
   local mx,my=g.mouse_x,g.mouse_y
   local chord=g.mouse_cap&carryMask==carryMask
-  if chord and not held and not drag and not click and k==0 and not action and
+  if g.mouse_cap&carryMask==0 then cancelled=false end
+  if chord and (down or action or locked or editor or lab) then cancelled=true end
+  if chord and not cancelled and not drag and not click and k==0 and not action and
      paging and editing and not lab and g.mouse_cap&127==carryMask then
     local x,y=r.GetMousePosition()
     local _,area=r.GetThingFromPoint(x,y)
@@ -221,7 +223,6 @@ local function frame()
       if take then drag={item=item,take=take,version=version()} end
     end
   end
-  held=chord
   if drag then
     local d=drag
     if k~=0 or action or lab or not editing or editor then
@@ -256,7 +257,7 @@ local function frame()
         tooltip(('S%d %s  →  %s'):format(d.col,d.row[d.col].kind:upper(),to))
       end
     end
-    if not drag then tooltip('') end
+    if not drag then tooltip('') cancelled=chord end
   end
   local destination
   ui.focusCount=0
@@ -345,13 +346,13 @@ local function frame()
     elseif not printing and w>=132 then ui.text(pad,4,w-64,locked and 'Busy' or 'Clips',4,17) end
     if printing then ui.text(pad,4,w,'Printing 1 bar · Space cancels',7,14,true)
     elseif not locked then ui.button(g.w-pad-math.min(w,64),4,math.min(w,64),lab and 'Stop' or 'Play',toggle,lab and 7 or 6,28) end
+    local selected=editing and not lab and r.CountSelectedMediaItems and r.CountSelectedMediaItems(project)==1
     if not printing and ordinary and content[focusI].folder and header>=96 and not mini then
       local hint=editing and (narrow and 'Tab · M Edit · O Load · L Bars' or 'P/N page · Tab select · M Edit · O load · L bars') or 'Stop to edit'
-      local selected=editing and not lab and r.CountSelectedMediaItems and r.CountSelectedMediaItems(project)==1
       if incoming then
         hint='Copy item → empty cell'
       elseif selected then
-        hint='Drag selected item → +    ·    9 copy'
+        hint='Copy selected item · 9 or click'
         if ui.clicked and g.mouse_y>=header-67 and g.mouse_y<header-37 then
           drag={item=r.GetSelectedMediaItem(project,0)}
         end
@@ -401,7 +402,8 @@ local function frame()
           local fileCell=clip and row.folder and not row.bypass
           local empty=clip and row.folder and not clip.kind
           local hover=mx>=x and mx<x+width-4 and my>=top and my<top+height-5
-          local accepts=incoming and hover and fileCell and empty and not clip.file
+          local copyable=fileCell and empty and not clip.file and (selected or incoming)
+          local accepts=incoming and hover and copyable
           if accepts then
             destination=names[i]..' · S'..col
             if release then editI,editJ,action=i,col,'item' end
@@ -432,6 +434,8 @@ local function frame()
           local function play()
             if fileCell and editing and g.mouse_cap&8~=0 then
               editI,editJ,action=i,col,'edit'
+            elseif copyable then
+              editI,editJ,action=i,col,'item'
             elseif empty and editing then
               editI,editJ,action=i,col,'open'
             elseif fileCell and clip.kind and editing and not lab then
@@ -440,16 +444,17 @@ local function frame()
           end
           local accent=on and 6 or queued and (lab and 8 or 5)
           if empty or (row and row.bypass) then accent=nil end
-          if fileCell and editing and (focusI==i and focusJ==col or accepts or
+          if fileCell and editing and (not incoming and focusI==i and focusJ==col or accepts or
               drag and drag.i==i and drag.col==col) then
             ui.box(x-1,top-1,width-2,height-3,6)
           end
-          ui.button(x,top,width-4,split and '' or empty and '+' or label,not locked and not (row and row.bypass) and play,accent,height-5)
+          local prompt=empty and (clip.missing and '?' or copyable and (width>=46 and 'Copy' or '↓') or '+')
+          ui.button(x,top,width-4,split and '' or prompt or label,not locked and not (row and row.bypass) and play,accent,height-5)
           if split then
             local ink=(accent or (hover and not locked)) and 1
             local middle=top+(height-5)//2
             if empty then
-              ui.text(x,middle-15,width-4,clip.missing and '?' or '+',ink or 5,17,true)
+              ui.text(x,middle-15,width-4,prompt,ink or (copyable and 6 or 5),copyable and 12 or 17,true)
             elseif clip and (clip.peaks or #clip>0) then
               ui.text(x,top-4,width-4,label..'  '..detail,ink or 4,11,true)
               cells.draw(ui,clip,x+5,top+22,width-14,height-37,ink or (clip.peaks and 6 or 8),spans[i][col] or 1)

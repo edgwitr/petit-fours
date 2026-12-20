@@ -553,3 +553,6 @@ REAPER 7.86、macOS arm64。Glasshouse の 3 トラック目の Biscuit を原�
 
 - [x] MixedClips の Bells を S5 へ左ドラッグすると REAPER の Move media items で 1 小節目から 6 小節目へ移動。Undo で元位置に復帰。
 - [ ] 停止中、Bells の波形上で Shift と Option を押し、クリックせずに S5 に運ぶ。Audio と対象行・列を確認して両キーを離す。元位置と選択を保ち、S5 にだけ波形が出ること。セル外での中止と MIDI も確認。
+
+- [x] CopyClips.RPP の 5 小節目に選択済みの Copy me がある。N で空セルが Copy 表示になり、9 で S5 に取り込んだ 115,200 フレームが元の WAV と一致。Chocolat 通常幅。
+- [ ] 実マウスの Copy クリックと Shift＋Option は未確認。自動入力時は異なるクリックで同じ画面外の座標が返った。クリック、キー先押し、Esc キャンセルを Lua テストで確認。
