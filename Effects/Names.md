@@ -9,7 +9,7 @@
 | 役割 | モジュール |
 | --- | --- |
 | シンセ、ラック、ドラム | Sprout、Mint、Truffle、Torte、Charlotte、Assort、Biscuit、Patisserie |
-| 物理モデリング | P-Linguette、P-Canele、P-Souffle、P-Croissant、P-Choux |
+| 物理モデリング | P-Linguette、P-Canele、P-Souffle、P-Croissant、P-Choux、P-Cornet、P-Financier、P-Savarin |
 | 発振、録音素材 | Sugar、Flour、Cinnamon、Slice、Granita、Tiramisu |
 | 分岐、合流 | Flake、Batter、Fold |
 | 変調、演算 | Glaze、Milk、Yeast、Sprinkle、Wafer、Icing、Ratio、Pearl、Whisk、Cutter、Syrup、Peel |
@@ -24,6 +24,7 @@
 
 ## 名前の由来
 
+- P-Cornet は角笛形のコルネと金管楽器。P-Financier は鍵盤に似た長方形の焼き菓子から名付けた打弦音源。P-Savarin は円い型を使う菓子にちなんだ膜鳴音源。
 - P-Souffle は息で鳴る笛。P-Croissant は弓の曲線を思わせる擦弦。P-Choux は中が空洞のシューにちなんだリード管。
 - P-Linguette は細い舌のような形の菓子から名付けた撥弦音源。P-Canele はカヌレの型を連想する木と金属の打音。
 - Truffle は外側から芯へ変調を送る FM 音源。Torte はケーキの層のように倍音を重ねる加算音源。

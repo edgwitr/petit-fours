@@ -1,0 +1,80 @@
+desc:Petit Fours - P-Financier
+options:gmem=PetitFoursTheme
+tags: instrument struck string
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Hammer (%)",42,0,100,1,"");
+control(2,"Strike (%)",35,0,100,1,"");
+control(3,"Decay (s)",4.2,0.1,12,0.1,":log");
+control(4,"Stiffness (%)",15,0,100,1,"");
+control(5,"Release (ms)",205,20,3000,1,":log");
+control(6,"Level (dB)",-12,-48,0,1,"");
+?>
+import math.jsfx-inc
+import env.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import layer-voice.jsfx-inc
+import modes.jsfx-inc
+import preset.jsfx-inc
+import panel.jsfx-inc
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+@init
+pf_layer_init(slider6,16);
+pf_modes_init(12);
+
+@block
+pf_layer_block(1,10,100,slider5,slider6);
+hard=slider1*0.01;
+position=slider2*0.01;
+pf_modes_refresh();
+
+@sample
+pf_layer_begin(0);
+p=sum=0; modes=mode_start;
+loop(voices,
+  p[0] ? (
+    step=pf_pitch(p);
+    hit=p[14]!=p[3];
+    hit || step!=p[15] ? (
+      p[14]=p[3]; p[15]=step;
+      q=modes; i=0;
+      loop(mode_count,
+        // Stiff strings stretch the upper partials. A short, hard
+        // hammer contact excites more of them near the bridge.
+        n=i+1;
+        ratio=n*sqrt(1+slider4*0.000012*(n*n-1));
+        pf_mode_set(q,step*ratio,slider3/(1+0.09*i*i));
+        hit ? (
+          contact=0.06+0.34*position;
+          felt=1-hard*p[4];
+          q[2]=sin($pi*n*contact)/(n*(1+0.12*i*i*felt*felt));
+          q[3]=0;
+        );
+        i+=1; q+=4;
+      );
+    );
+    sum+=pf_modes_tick(modes,mode_count)*pf_layer_envelope(p);
+  );
+  p+=stride; modes+=4*mode_count;
+);
+spl0=spl1=sum*layer_gain;
+
+@gfx 604 220
+ui_begin(604,220,"P-FINANCIER","STRUCK STRING",0.95,0.77,0.43,0.52,0.26,0.08);
+ui_bank();
+<? initial(6); ?>
+ui_entry("Felt"); ui_param(42); ui_param(35); ui_param(4.2); ui_param(15); ui_param(205); ui_param(-12); ui_end_entry();
+ui_entry("Grand"); ui_param(79); ui_param(27); ui_param(6.5); ui_param(9); ui_param(310); ui_param(-14); ui_end_entry();
+ui_entry("Tack"); ui_param(97); ui_param(11); ui_param(2.7); ui_param(75); ui_param(140); ui_param(-13); ui_end_entry();
+ui_factory(604);
+ui_panel(14,56,576,128);
+<? knob(1,62,120,"Hammer","%.0f %%",0); ?>;
+<? knob(2,158,120,"Strike","%.0f %%",0); ?>;
+<? knob(3,254,120,"Decay","%.1f s",1); ?>;
+<? knob(4,350,120,"Stiffness","%.0f %%",0); ?>;
+<? knob(5,446,120,"Release","%.0f ms",1); ?>;
+<? knob(6,542,120,"Level","%.0f dB",0); ?>;

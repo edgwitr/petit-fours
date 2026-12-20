@@ -1,0 +1,80 @@
+desc:Petit Fours - P-Savarin
+options:gmem=PetitFoursTheme
+tags: instrument drum head
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Mallet (%)",78,0,100,1,"");
+control(2,"Rim (%)",49,0,100,1,"");
+control(3,"Decay (s)",0.9,0.1,12,0.1,":log");
+control(4,"Ring (%)",42,0,100,1,"");
+control(5,"Release (ms)",510,20,3000,1,":log");
+control(6,"Level (dB)",-15,-48,0,1,"");
+?>
+import math.jsfx-inc
+import env.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import layer-voice.jsfx-inc
+import modes.jsfx-inc
+import preset.jsfx-inc
+import panel.jsfx-inc
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+@init
+pf_layer_init(slider6,16);
+pf_modes_init(6);
+
+@block
+pf_layer_block(1,10,100,slider5,slider6);
+hard=slider1*0.01;
+position=slider2*0.01;
+pf_modes_refresh();
+
+@sample
+pf_layer_begin(0);
+p=sum=0; modes=mode_start;
+loop(voices,
+  p[0] ? (
+    step=pf_pitch(p);
+    hit=p[14]!=p[3];
+    hit || step!=p[15] ? (
+      p[14]=p[3]; p[15]=step;
+      q=modes; i=0;
+      loop(mode_count,
+        // Circular membrane modes. Edge hits excite asymmetric modes;
+        // a centre hit favours the radial modes at 1 and 2.296.
+        ratio=i==0 ? 1 : i==1 ? 1.593 : i==2 ? 2.136 :
+              i==3 ? 2.296 : i==4 ? 2.653 : 2.918;
+        pf_mode_set(q,step*ratio,slider3/(1+i*(1.2-slider4*0.011)));
+        hit ? (
+          shape=i==0 ? 1-0.65*position : i==3 ? cos($pi*position) :
+                sin(0.5*$pi*position)^min(3,i);
+          q[2]=shape*(0.22+0.74*hard*p[4])^i;
+          q[3]=0;
+        );
+        i+=1; q+=4;
+      );
+    );
+    sum+=pf_modes_tick(modes,mode_count)*pf_layer_envelope(p);
+  );
+  p+=stride; modes+=4*mode_count;
+);
+spl0=spl1=sum*layer_gain;
+
+@gfx 604 220
+ui_begin(604,220,"P-SAVARIN","DRUM HEAD",0.95,0.77,0.43,0.52,0.26,0.08);
+ui_bank();
+<? initial(6); ?>
+ui_entry("Tom"); ui_param(78); ui_param(49); ui_param(0.9); ui_param(42); ui_param(510); ui_param(-15); ui_end_entry();
+ui_entry("Skin"); ui_param(43); ui_param(15); ui_param(0.5); ui_param(19); ui_param(340); ui_param(-13); ui_end_entry();
+ui_entry("Kettle"); ui_param(92); ui_param(75); ui_param(2.8); ui_param(87); ui_param(1100); ui_param(-16); ui_end_entry();
+ui_factory(604);
+ui_panel(14,56,576,128);
+<? knob(1,62,120,"Mallet","%.0f %%",0); ?>;
+<? knob(2,158,120,"Rim","%.0f %%",0); ?>;
+<? knob(3,254,120,"Decay","%.1f s",1); ?>;
+<? knob(4,350,120,"Ring","%.0f %%",0); ?>;
+<? knob(5,446,120,"Release","%.0f ms",1); ?>;
+<? knob(6,542,120,"Level","%.0f dB",0); ?>;

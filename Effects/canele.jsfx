@@ -15,6 +15,7 @@ import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
 import layer-voice.jsfx-inc
+import modes.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
@@ -22,20 +23,17 @@ out_pin:Left
 out_pin:Right
 
 @init
-pf_layer_init(slider6,32);
-
+pf_layer_init(slider6,16);
+pf_modes_init(4);
 
 // Four damped rotations. Metal changes the spacing and persistence of
 // upper modes. Keep the fundamental fixed and suppress ultrasonic modes.
-function prepare(q,step,metal,decay) local(i,ratio,cycles,radius,angle) (
+function prepare(q,step,metal,decay) local(i,ratio) (
   i=0;
   loop(4,
     ratio=i==0 ? 1 : i==1 ? pf_fade(4,2.76,metal) :
       i==2 ? pf_fade(9.2,5.4,metal) : pf_fade(15.2,8.93,metal);
-    cycles=step*ratio;
-    radius=min(1,max(0,(0.5-cycles)*20))*exp(-6.908*(1+i*(3.2-2.9*metal))/(decay*srate));
-    angle=2*$pi*cycles;
-    q[0]=cos(angle)*radius; q[1]=sin(angle)*radius;
+    pf_mode_set(q,step*ratio,decay/(1+i*(3.2-2.9*metal)));
     q+=4; i+=1;
   );
 );
@@ -44,16 +42,15 @@ function prepare(q,step,metal,decay) local(i,ratio,cycles,radius,angle) (
 pf_layer_block(1,10,100,slider5,slider6);
 metal=slider1*0.01;
 strike=slider4*0.01;
-i=0;
-loop(voices,i[15]=0; i+=stride;);
+pf_modes_refresh();
 
 @sample
 pf_layer_begin(0);
-p=sum=0;
+p=sum=0; modes=mode_start;
 loop(voices,
   p[0] ? (
-    step=pf_pitch(p); q=p+16;
-    p[15]!=step ? (prepare(q,step,metal,slider3); p[15]=step;);
+    step=pf_pitch(p); q=modes;
+    p[14]!=p[3] || p[15]!=step ? (prepare(q,step,metal,slider3); p[15]=step;);
     p[14]!=p[3] ? (
       p[14]=p[3];
       // A single impulse, weighted by mallet hardness and strike point.
@@ -65,16 +62,9 @@ loop(voices,
         q+=4; i+=1;
       );
     );
-    q=p+16; tone=0;
-    loop(4,
-      re=q[2]*q[0]-q[3]*q[1];
-      q[3]=q[2]*q[1]+q[3]*q[0]; q[2]=re;
-      tone+=q[3];
-      q+=4;
-    );
-    sum+=tone*pf_layer_envelope(p);
+    sum+=pf_modes_tick(modes,mode_count)*pf_layer_envelope(p);
   );
-  p+=stride;
+  p+=stride; modes+=4*mode_count;
 );
 spl0=spl1=sum*layer_gain;
 

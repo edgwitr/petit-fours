@@ -1,0 +1,26 @@
+// Each mode holds a complex pole followed by its two displacement components.
+@init
+function pf_mode_set(q,cycles,seconds) local(radius,angle) (
+  radius=min(1,max(0,(0.5-cycles)*20))*exp(-6.908/(seconds*srate));
+  angle=2*$pi*cycles;
+  q[0]=cos(angle)*radius; q[1]=sin(angle)*radius;
+);
+function pf_modes_tick(q,count) local(re,tone) (
+  tone=0;
+  loop(count,
+    re=q[2]*q[0]-q[3]*q[1];
+    q[3]=q[2]*q[1]+q[3]*q[0]; q[2]=re;
+    tone+=q[3]; q+=4;
+  );
+  tone;
+);
+
+// Store the modes outside the MIDI voice pool so their count can vary.
+function pf_modes_init(count) (
+  mode_count=count;
+  mode_start=pf_reserve(voices*count*4);
+);
+function pf_modes_refresh() local(p) (
+  p=0;
+  loop(voices,p[15]=0; p+=stride;);
+);

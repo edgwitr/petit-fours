@@ -1,6 +1,6 @@
 # Petit Fours 操作ガイド
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全86種。Init を除く322種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全89種。Init を除く331種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。REAPER 7.35 で動作確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -28,6 +28,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全8
 | --- | --- | --- |
 | モジュラーシンセ | [Patisserie](#patisserie) | 空のパネルに発振器を置き、出力につなぐ |
 | ドラムマシン | Biscuit | MIDI や内蔵の 16 ステップでリズムを作る |
+| 物理モデリング | [P-Cornet、P-Financier、P-Savarin](#金管と打弦と膜鳴) | 金管の吹き方、弦や膜を叩く位置を変える |
 | 物理モデリング | [P-Souffle、P-Choux、P-Croissant](#管と擦弦) | 息の強さや弓の動きを変えて持続音を作る |
 | 物理モデリング | [P-Linguette、P-Canele](#p-linguette-と-p-canele) | 弦を弾く位置や打楽器の材質を変える |
 | 専用シンセ | [Truffle、Torte](#truffle-と-torte) | FM の変調経路、加算合成の倍音を直接調整する |
@@ -130,6 +131,16 @@ Velocity は接続先だけに効く。Plate につながる Yeast の余韻が�
 
 開発用の譜面は [scores.py](tests/scores.py) にある。
 `python3 tests/scores.py` で全曲を照合する。`--demo` を付けると各 RPP の MIDI を書き直す。
+
+## 金管と打弦と膜鳴
+
+[Parade.RPP](Examples/Parade.RPP) は 108 BPM の 4 小節。冒頭は金管の合間に打弦の和音が入る。3 小節目の前半は打弦が旋律を引き継ぎ、最後は音程の違う太鼓を連打して全員で止まる。各音源は 8 音まで同時に演奏できる。
+
+- **P-Cornet**（1 番）は唇の振動と管から戻る波を使う。Fanfare で長い音を伸ばし、Breath で息の強さ、Lips で唇の閉じやすさを変える。Bell を下げると高域が丸くなる。
+- **P-Financier**（2 番）は弦の振動を 12 成分に分けて鳴らす。Grand で Hammer を下げると柔らかい打音になる。Strike は弦を叩く位置。Stiffness を上げると弦の硬さに応じて高い成分ほど整数倍より上にずれる。
+- **P-Savarin**（3 番）は円い膜の 6 つの振動を重ねる。Tom で Rim を上げながら同じ鍵盤を繰り返し叩くと、中央から縁へ打点が移る。Mallet はばちの硬さ、Ring は高い成分の残り方。4 番の Biscuit をミュートすると聴き取りやすい。
+
+打弦と膜は打鍵時に硬さと位置が決まる。Decay は押鍵中の減衰、Release は離鍵後の余韻を調整する。
 
 ## 管と擦弦
 
@@ -799,6 +810,9 @@ FACTORY から音色を選ぶと、その製品の設定が切り替わる。Pat
 | Ripple | Silk Doubler, Sea Glass, Worn Cassette, Deep Water |
 | Caramel | Silk Bus, Warm Keys, Bass Ember, Drum Edge |
 | Popcorn | Slapback, Triplet Run, Dotted Tape, Wide Quarter, Half Note Mist |
+| P-Cornet | Horn, Fanfare, Cup |
+| P-Financier | Felt, Grand, Tack |
+| P-Savarin | Tom, Skin, Kettle |
 | P-Souffle | Silver, Bamboo, Fife |
 | P-Choux | Cane, Velvet, Bite |
 | P-Croissant | Viola, Cello, Spiccato |
