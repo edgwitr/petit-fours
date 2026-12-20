@@ -137,7 +137,7 @@ local cut=bank.row(dir,4,4)[6]
 assert(errors==2 and cut.bars==2 and cut.count==24000 and cut.file~=originalWav.file)
 assert(cut.sample(0)==originalWav.sample(12000) and r.file_exists(dir..'/'..originalWav.file))
 assert(not pcall(cut.trim,200,100) and not pcall(cut.trim,0,501))
--- Simulate the selected item handle in the right dock.
+-- Only an explicit copy should import an arrangement item.
 r.DockGetPosition=function() return 3 end
 r.GetMediaTrackInfo_Value=function(t,k)
   if k=='I_TCPSCREENY' then return 120 end
@@ -154,19 +154,11 @@ r.TakeIsMIDI=function() return true end
 r.MIDI_CountEvts=function() return true,1,0,0 end
 r.MIDI_GetNote=function() return true,false,false,0,1,0,67,100 end
 r.MIDI_GetProjQNFromPPQPos=r.TimeMap2_timeToQN
-local tip
-r.TrackCtl_SetToolTip=function(s) tip=s end
-r.GetMousePosition=function() return 20,30 end
-gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=100,65,1
-press(0)
+local unchanged=state[4]
+r.GetMousePosition=function() error('Do not intercept arrange shortcuts') end
 gfx.mouse_x,gfx.mouse_y=35,167
-press(0)
-assert(tip and tip~='')
-gfx.mouse_cap=0
-press(0)
-local copied=bank.row(dir,4,4)[5]
-assert(errors==2 and tip=='' and copied[1][4]==67)
--- Single click also works when only one arrange item is selected.
+for _,cap in ipairs({8,24,16,0}) do gfx.mouse_cap=cap press(0) end
+assert(state[4]==unchanged)
 gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=225,167,1
 press(0)
 gfx.mouse_cap=0
@@ -174,56 +166,7 @@ press(0)
 local tapped=bank.row(dir,4,4)[8]
 assert(errors==2 and tapped[1][4]==67)
 os.remove(dir..'/'..tapped.file)
--- Pick a non-selected item directly, crossing into the dock without a mouse click.
-local screenX,screenY,valid=500,300,true
-r.GetMousePosition=function() return screenX,screenY end
-r.GetThingFromPoint=function(x) return nil,x<900 and 'arrange' or '' end
-r.GetItemFromPoint=function(x,y,locked) assert(not locked and x==500 and y==300) return 88 end
-r.GetActiveTake=function(it) assert(it==88) return 888 end
-r.ValidatePtr2=function(_,it) return it~=88 or valid end
-gfx.screentoclient=function(x,y) return x-900,600-y end
-local function carry(x,button)
-  screenX,screenY,gfx.mouse_cap=940,300,24
-  press(0)
-  assert(tip=='')
-  screenX=500
-  press(0)
-  assert(tip:find('MIDI'))
-  screenX,screenY,gfx.mouse_cap=x,433,8
-  press(0)
-  gfx.mouse_cap=button
-  press(0)
-  assert(tip=='')
-end
-local unchanged=state[4]
-carry(935,0) -- occupied
-carry(1190,0) -- rest
-carry(1060,1) -- mouse button cancels
-gfx.mouse_cap=0
-press(0)
-assert(unchanged==state[4])
-screenX,screenY,gfx.mouse_cap=500,300,24
-press(0)
-press(27)
-press(0)
-assert(tip=='')
-gfx.mouse_cap=0
-press(0)
-carry(1060,0)
-local direct=bank.row(dir,4,4)[7]
-assert(errors==2 and direct[1][4]==67 and state[4]~=unchanged)
-unchanged=state[4]
-screenX,screenY,gfx.mouse_cap=500,300,24
-press(0)
-valid=false
-screenX,screenY,gfx.mouse_cap=1130,433,0
-press(0)
-assert(unchanged==state[4] and tip=='')
-valid=true
-os.remove(dir..'/'..direct.file)
-print('Carry: unselected item, partial modifier release, occupied, Rest, click and removal OK')
-os.remove(dir..'/'..copied.file)
-print('Right dock: selected item drag and tooltip cleanup OK')
+print('Right dock: modifiers ignored and selected item copied on click OK')
 os.remove(dir..'/'..cut.file)
 os.remove(dir..'/'..originalWav.file)
 print('Double click: trimmed WAV, original intact and bounds checked OK')
