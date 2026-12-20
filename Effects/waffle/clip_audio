@@ -48,6 +48,12 @@ running ? (
     crossings=base+52+(bar%4);
     gmem[crossings]=previous=0;
     frames=-size;
+    // Mode 2 streams consecutive pages of one take. A page edge is not a clip edge.
+    streaming=bank==2;
+    streaming ? (
+      probe=base+60+bar%4;
+      gmem[probe]=1;
+    );
   );
   !gmem[base+13] ? spl0=spl1=0;
   active && frames>0 ? (
@@ -57,9 +63,11 @@ running ? (
     f=idx-i;
     p=ptr+2*i;
     next=p+2*(i<frames-1);
-    gain=min(1,min(idx,frames-1-idx)/96);
+    gain=streaming ? 1 : min(1,min(idx,frames-1-idx)/96);
     spl0+=gain*(gmem[p]+f*(gmem[next]-gmem[p]));
     spl1+=gain*(gmem[p+1]+f*(gmem[next+1]-gmem[p+1]));
+    // Measure both sides of the join, including a one-sample dip.
+    streaming && (idx<8 || idx>=frames-8) ? gmem[probe]=min(gmem[probe],abs(spl0));
     idx<frames/4 && previous<=0 && spl0>0 ? gmem[crossings]+=1;
     previous=spl0;
     gmem[history+3]+=abs(spl0)*(1+idx/frames);
