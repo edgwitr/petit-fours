@@ -21,6 +21,7 @@
 | wavetable-host | Charlotte と Patisserie の User はシンセ内で 1 つ。選択 0〜5 は内蔵、6 は User。Slice の作業領域の後ろに編集点と 2 バンクを配置し、WAV 読み込み時だけ Slice の一時領域を借りる。保存時は Slice の参照・音声の後ろに枚数と 64 点 × 枚数を 1 回書く。両方が空なら追加データなし |
 | cinnamon-panel | Icing と同じ ui_pattern_editor を使う。編集時は裏側のバンクに合成し、ブロック境界で切り替える。User の走査範囲は (枚数−1)/24 |
 | wavetable-panel | ui_table_select と ui_table_view で発音用テーブルを選択・表示する。Charlotte は行の q[5]、Patisserie は Cinnamon のレコードに選択を保存する |
+| voice / midi / env → layer-voice | Flour、Cinnamon、Truffle、Torte の 8 音管理、ADSR、出力平滑化。各音の幅は順に 16、16、28、16 セル |
 | generator / wavetable → layer | Flour、Cinnamon の共通発音処理。ボイスの 6〜7 番を発振位相またはノイズのフィルター状態に使用 |
 | math → voice → midi | 1 音源につき 1 プール。下記のメモリ配置を共用する |
 | env / lfo / pattern → rack | C〜H の固定 ID、周期計算、位相、関連接続の解除。使用中の LFO だけを毎サンプル進める |
@@ -84,7 +85,7 @@ MIDI はそのまま次段へ渡す。追加バッファは @init で pf_midi_in
 最初の 812 セルを音色専用にし、その先頭を pf_midi_end() で求める。
 
 Flour、Cinnamon は pf_layer_sample の第 1 引数でノイズ (1)、テーブル (2) を選ぶ。
-ui_layer_controls(y,a,d,s,r,db) は slider3〜7 のノブを描画する。各初期値は slider 宣言に合わせる。
+4 音源とも layer_controls(y) で slider3〜7 のノブを生成する。Truffle と Torte は layer_defaults で slider8 以降の繰り返し操作のリセット値を取得する。
 
 ### 発振器とエンベロープ
 

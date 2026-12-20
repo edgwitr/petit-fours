@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全79種。Init を除く301種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全81種。Init を除く307種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。REAPER 7.35 で動作確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -38,6 +38,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全7
 | --- | --- | --- |
 | モジュラーシンセ | [Patisserie](#patisserie) | 空のパネルに発振器を置き、出力につなぐ |
 | ドラムマシン | Biscuit | MIDI や内蔵の 16 ステップでリズムを作る |
+| 専用シンセ | [Truffle、Torte](#truffle-と-torte) | FM の変調経路、加算合成の倍音を直接調整する |
 | 植物のシンセ | Sprout、Mint | それぞれの楽器に備わった発振器や変調機能で音色を作る |
 | お菓子の詰め合わせ | Assort、Charlotte Preview | レーンにモジュールを並べ、信号の流れと変調を組み立てる |
 
@@ -137,6 +138,14 @@ Velocity は接続先だけに効く。Plate につながる Yeast の余韻が�
 
 開発用の譜面は [scores.py](tests/scores.py) にある。
 `python3 tests/scores.py` で全曲を照合する。`--demo` を付けると各 RPP の MIDI を書き直す。
+
+## Truffle と Torte
+
+[Counterpoint.RPP](Examples/Counterpoint.RPP) は 112 BPM の 4 小節。1 番の Truffle が短く跳ね、2 番の Torte が和音で応える。3 番のベースも Torte。どちらも MIDI で 8 音まで同時に演奏できる。下段の ADSR と Level が音全体に効く。
+
+**Truffle** は正弦波 4 基の線形 FM。A は常に出力し、B・C・D は Out か自分より前の 1 基に送る。複数を同じ送り先にまとめられる。Ratio は鍵盤の周波数に対する倍率。Level は Out なら音量、それ以外は変調の強さ。Decay を右端の Hold にするとその発振器は減衰しない。Index は全体の変調の深さ、Feedback D は D 自身への戻し量。高音で深く変調すると折り返しが聞こえる場合がある。
+
+**Torte** は 1〜16 倍の周波数の正弦波を足す。棒を上下にドラッグして各成分の強さを変える。1 が基音。Tilt で高次の倍音をまとめて増減し、Damp を上げると高い成分から早く消える。高音域では再生できない倍音を除く。Reed で偶数番を足すと音の空洞感が薄れる。
 
 ## Biscuit
 
@@ -778,6 +787,8 @@ FACTORY から音色を選ぶと、その製品の設定が切り替わる。Pat
 | Ripple | Silk Doubler, Sea Glass, Worn Cassette, Deep Water |
 | Caramel | Silk Bus, Warm Keys, Bass Ember, Drum Edge |
 | Popcorn | Slapback, Triplet Run, Dotted Tape, Wide Quarter, Half Note Mist |
+| Torte | Reed, Halo, Pluck |
+| Truffle | Bonfire, Chimes, Silk |
 | Sprout | Glass, Reed, Root, Cloud Choir, Porcelain, Rubber Bass, Neon Lead, Reverse Bloom, Pistachio Tide, Sugar Pulse, Mint Sprig, Slow Blossom, Candy Rush, Fizzy Keys, Berry Wobble, Sugar Shards, Acid Peel, Prism Stack, Cocoa Drop |
 | Pinch | Soft Trim, Half Level, Headroom, Quiet Check |
 | Spatula | Mono Check, Side Check, Wide Glass, Narrow Bass, Swap LR |

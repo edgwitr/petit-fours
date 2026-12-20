@@ -32,6 +32,11 @@ function smooth_range(source,lo,hi,skip) local(i) (
 );
 function smooth_sliders(n) (smooth_range("slider",1,n,0););
 function smooth_targets(n) (smooth_range("target",1,n,0););
+// Reset values for repeated controls addressed by slider number at runtime.
+function layer_defaults(count) local(j) (
+  printf("ui_defaults=pf_reserve(%d);",8+count);
+  j=8; loop(count,printf("ui_defaults[%d]=%g; ",j,(j*8)[1]); j+=1;);
+);
 function layer_controls(y) (
   knob(3,174,y,"Attack","%.0f ms",1); printf("; ");
   knob(4,278,y,"Decay","%.0f ms",1); printf("; ");

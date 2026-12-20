@@ -1,0 +1,24 @@
+// Shared eight-note amplitude envelope. Import math, env, voice and midi first.
+@init
+function pf_layer_init(db,width) (
+  pf_midi_init(8,width,0);
+  layer_slew=pf_slew(0.005);
+  layer_gain=pf_gain(db);
+  ext_tail_size=-1;
+);
+function pf_layer_block(a,d,s,r,db) (
+  layer_attack=pf_env_attack(a);
+  layer_decay=pf_env_decay(d);
+  layer_hold=s*0.01;
+  layer_release=pf_env_release(r);
+  layer_target=pf_gain(db);
+  pf_midi_block();
+);
+function pf_layer_envelope(p) (
+  p[5]=pf_env_tick(p,p[5],layer_attack,layer_decay,layer_hold,layer_release);
+  p[5]*p[4];
+);
+function pf_layer_begin(wheel_input) (
+  wheel_input ? pf_midi_sample(layer_slew) : pf_midi_events();
+  layer_gain+=layer_slew*(layer_target-layer_gain);
+);

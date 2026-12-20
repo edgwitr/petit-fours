@@ -9,13 +9,15 @@ root = Path(__file__).resolve().parents[1]
 def fx(kind, preset, table=0):
     code = native_source.source(root/'Effects'/f'{kind}.jsfx')
     bank = dict(re.findall(r'ui_entry\("([^"]+)"\);(.*?)ui_end_entry',code))
-    controls = re.findall(r'^slider\d+:([^<]+)<([^,]+),([^,]+),',code,re.M)
+    controls = re.findall(r'^slider(\d+):([^<]+)<([^,]+),([^,]+),',code,re.M)
     for name,body in bank.items():
         values = re.findall(r'ui_param\((.*?)\)',body)+['0']
         if kind=='cinnamon': values+=['0']
         if kind=='milk': values+=['50']
-        assert len(values)==len(controls)
-        for v,(default,lo,hi) in zip(values,controls):
+        # Old demo files keep a zero in the former Theme slot.
+        assert len(values)==len(controls)+1
+        for slot,default,lo,hi in controls:
+            v=values[int(slot)-1]
             assert float(lo)<=float(v)<=float(hi)
             if name=='Init': assert v==default
         if name==preset:
@@ -108,3 +110,18 @@ cake_demo=root/'Examples/Candles.RPP'
 if '--demo' in sys.argv: cake_demo.write_text(cake)
 assert cake_demo.read_text()==cake
 print('Candles bank and wheel sweep OK')
+
+
+duet=(root/'Examples/Counterpoint.RPP').read_text()
+for name in ('truffle','torte'):
+    code=native_source.source(root/'Effects'/f'{name}.jsfx')
+    assert 'import layer-voice.jsfx-inc' in code and 'pf_layer_begin(0)' in code
+    assert not re.search(r'\bui_[xy]\s*=',code.split('@gfx')[1])
+    patches=[re.findall(r'ui_param\((.*?)\)',body) for body in
+             re.findall(r'ui_entry\("[^"]+"\);(.*?)ui_end_entry',code,re.S)]
+    rows=re.findall(r'<JS "petit-fours/'+name+r'\.jsfx" ""\s+([^\n]+)',duet)
+    assert len(rows)==(1 if name=='truffle' else 2)
+    assert all(row.split() in patches for row in rows)
+    if name=='truffle':
+        assert all(all(0<=int(v)<=i for i,v in enumerate(values[19:],1)) for values in patches)
+print('Counterpoint patches and FM destinations OK')

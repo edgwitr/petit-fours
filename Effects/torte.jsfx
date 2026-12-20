@@ -1,0 +1,129 @@
+desc:Petit Fours - Torte
+options:gmem=PetitFoursTheme
+tags: instrument synth Additive
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Tilt (dB/oct)",0,-12,6,0.1,"");
+control(2,"Damp (%)",0,0,100,1,"");
+control(3,"Attack (ms)",5,1,2000,1,":log");
+control(4,"Decay (ms)",580,5,4000,1,":log");
+control(5,"Sustain (%)",50,0,100,1,"");
+control(6,"Release (ms)",420,5,5000,1,":log");
+control(7,"Level (dB)",-16,-48,0,1,"");
+control(8,"Harmonic 1",90,0,100,1,"");
+control(9,"Harmonic 2",46,0,100,1,"");
+control(10,"Harmonic 3",30,0,100,1,"");
+control(11,"Harmonic 4",18,0,100,1,"");
+control(12,"Harmonic 5",10,0,100,1,"");
+control(13,"Harmonic 6",8,0,100,1,"");
+control(14,"Harmonic 7",6,0,100,1,"");
+control(15,"Harmonic 8",4,0,100,1,"");
+control(16,"Harmonic 9",3,0,100,1,"");
+control(17,"Harmonic 10",2,0,100,1,"");
+control(18,"Harmonic 11",1,0,100,1,"");
+control(19,"Harmonic 12",0,0,100,1,"");
+control(20,"Harmonic 13",0,0,100,1,"");
+control(21,"Harmonic 14",0,0,100,1,"");
+control(22,"Harmonic 15",0,0,100,1,"");
+control(23,"Harmonic 16",0,0,100,1,"");
+?>
+import math.jsfx-inc
+import lfo.jsfx-inc
+import env.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import layer-voice.jsfx-inc
+import preset.jsfx-inc
+import panel.jsfx-inc
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+@init
+pf_layer_init(slider7,16);
+weights=pf_reserve(32);
+<? layer_defaults(16); ?>
+memset(weights,0,32);
+first=1;
+
+@block
+pf_layer_block(slider3,slider4,slider5,slider6,slider7);
+i=0;
+loop(16,
+  weights[16+i]=0.01*slider(8+i)*(i+1)^(slider1/6.0206);
+  i+=1;
+);
+damping=exp(-slider2*0.03/srate);
+
+@sample
+pf_layer_begin(0);
+k=first ? 1 : layer_slew; first=0;
+i=power=0;
+loop(16,
+  weights[i]+=k*(weights[16+i]-weights[i]);
+  power+=weights[i]*weights[i];
+  i+=1;
+);
+p=sum=0;
+loop(voices,
+  p[0] ? (
+    p[14]!=p[3] ? (p[15]=1; p[14]=p[3];);
+    step=pf_pitch(p);
+    // All partials share the fundamental phase. Fade out near Nyquist.
+    i=0; amp=1; tone=0;
+    loop(min(16,floor(0.5/step)),
+      tone+=weights[i]*amp*pf_lfo_sine(p[6]*(i+1),0)*min(1,(0.5-step*(i+1))*20);
+      amp*=p[15]; i+=1;
+    );
+    p[6]=pf_lfo_tick(p[6],step);
+    p[15]*=damping;
+    sum+=tone*pf_layer_envelope(p);
+  );
+  p+=stride;
+);
+spl0=spl1=sum*layer_gain/sqrt(max(1,power));
+
+@gfx 660 568
+ui_begin(660,568,"TORTE","ADDITIVE",0.95,0.68,0.56,0.57,0.22,0.13);
+ui_bank();
+<? initial(23); ?>
+ui_entry("Reed");
+ui_param(0); ui_param(18); ui_param(10); ui_param(320); ui_param(65);
+ui_param(210); ui_param(-16); ui_param(90); ui_param(4); ui_param(48);
+ui_param(0); ui_param(23); ui_param(2); ui_param(14); ui_param(0);
+ui_param(8); ui_param(0); ui_param(5); ui_param(0); ui_param(3);
+ui_param(0); ui_param(2); ui_param(0);
+ui_end_entry();
+ui_entry("Halo");
+ui_param(-1); ui_param(9); ui_param(96); ui_param(1500); ui_param(72);
+ui_param(900); ui_param(-20); ui_param(80); ui_param(56); ui_param(21);
+ui_param(30); ui_param(0); ui_param(9); ui_param(0); ui_param(17);
+ui_param(0); ui_param(0); ui_param(0); ui_param(7); ui_param(0);
+ui_param(0); ui_param(0); ui_param(4);
+ui_end_entry();
+ui_entry("Pluck");
+ui_param(0); ui_param(82); ui_param(2); ui_param(320); ui_param(14);
+ui_param(170); ui_param(-13); ui_param(100); ui_param(57); ui_param(37);
+ui_param(25); ui_param(22); ui_param(15); ui_param(12); ui_param(9);
+ui_param(8); ui_param(7); ui_param(6); ui_param(5); ui_param(4);
+ui_param(3); ui_param(2); ui_param(1);
+ui_end_entry();
+ui_factory(660);
+ui_panel(14,52,632,362);
+ui_i=0;
+loop(16,
+  bar_x=31+37.5*ui_i;
+  ui_v=ui_dial_drag(8+ui_i,ui_hit(bar_x,90,35,174),0,100,1,ui_defaults[8+ui_i],0,155);
+  ui_pair(0.94,0.88,0.79,0.24,0.19,0.21); ui_praline(bar_x,92,32,150);
+  ui_i%2 ? ui_orange() : ui_color();
+  ui_v ? ui_praline(bar_x,242-max(3,150*ui_v),32,max(3,150*ui_v));
+  sprintf(#partial,"%d",ui_i+1); ui_ink(); ui_text(bar_x+16,258,#partial,3,1);
+  sprintf(#strength,"%d",slider(8+ui_i)); ui_text(bar_x+16,77,#strength,3,1);
+  ui_i+=1;
+);
+ui_dim(); ui_text(330,286,"HARMONICS    /    Drag vertically",3,1);
+<? knob(1,233,355,"Tilt","%.1f dB/oct",0); ?>;
+<? knob(2,427,355,"Damp","%.0f %%",0); ?>;
+ui_panel(14,424,632,108);
+ui_dim(); ui_text(69,478,"AMP",3,1);
+<? layer_controls(478); ?>;

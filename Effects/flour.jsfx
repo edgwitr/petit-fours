@@ -19,6 +19,7 @@ import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
 import wavetable.jsfx-inc
+import layer-voice.jsfx-inc
 import layer.jsfx-inc
 import preset.jsfx-inc
 import panel.jsfx-inc
@@ -28,7 +29,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-pf_layer_init(slider7);
+pf_layer_init(slider7,16);
 control=pf_lowpass(min(0.45*srate,slider2));
 
 @block

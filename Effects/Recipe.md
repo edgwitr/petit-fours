@@ -81,6 +81,8 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Noise �
 | [Tatin](tatin.jsfx) | Reverse | 35 Reverse | — | — |
 | [Tiramisu](tiramisu.jsfx) | Multisampler | — | — | — |
 | [Toffee](toffee.jsfx) | Tape | 24 Tape | — | — |
+| [Torte](torte.jsfx) | Additive synth | — | — | — |
+| [Truffle](truffle.jsfx) | FM synth | — | — | — |
 | [Turntable](turntable.jsfx) | Pan + tremolo | 5 Pan | — | — |
 | [Twist](twist.jsfx) | Phaser | 11 Phaser | — | — |
 | [Wafer](wafer.jsfx) | Step | 変調 | — | 11 · なし → CV |

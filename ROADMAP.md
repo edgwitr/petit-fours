@@ -207,6 +207,8 @@
 
 - [x] Opera に 2〜4 声の個別移調を追加。単体版とラック版の出力、声数変更時の音量、[Macaron との負荷比較](Design/Simplicity.md#opera)を確認。自動音程検出とスケール追従は対象外。
 
+- [x] [Truffle と Torte](README.md#truffle-と-torte) を独立した FM・加算音源として追加。8 音の MIDI と ADSR を Flour、Cinnamon と共有。デモ [Counterpoint](Examples/Counterpoint.RPP) で両方を試奏。
+
 ## 7. 旧 Studio の独自性を探る
 
 ### 旧 Studio ｜ お菓子の詰め合わせを試聴する案

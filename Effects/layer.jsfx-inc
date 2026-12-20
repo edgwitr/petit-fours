@@ -1,29 +1,8 @@
-// Shared MIDI layers. Import math, osc, generator, env, voice, midi, wavetable first.
-// Slots 6..7 belong to each voice. No input audio passes through the envelope.
 @init
-function pf_layer_init(db) (
-  pf_midi_init(8,16,0);
-  layer_slew=pf_slew(0.005);
-  layer_gain=pf_gain(db);
-  ext_tail_size=-1;
-);
-function pf_layer_block(a,d,s,r,db) (
-  layer_attack=pf_env_attack(a);
-  layer_decay=pf_env_decay(d);
-  layer_hold=s*0.01;
-  layer_release=pf_env_release(r);
-  layer_target=pf_gain(db);
-  pf_midi_block();
-);
-function pf_layer_envelope(p) (
-  p[5]=pf_env_tick(p,p[5],layer_attack,layer_decay,layer_hold,layer_release);
-  p[5]*p[4];
-);
 // source: 1 noise, 2 wavetable. For tables kind is the occupied fraction of the bank.
 function pf_layer_sample(source,kind,control,bank,pos)
 local(p,y,v,latest,u,step) (
-  source==1 ? pf_midi_events() : pf_midi_sample(layer_slew);
-  layer_gain+=layer_slew*(layer_target-layer_gain);
+  pf_layer_begin(source==2);
   p=y=latest=0;
   layer_display=pos;
   loop(voices,

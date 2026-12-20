@@ -23,7 +23,7 @@ Praline Sundae では 1 小節目の下降形が 3 小節目で上向きに変�
 
 ### メロディと和音を聴く
 
-[Sprout](Sprout.RPP) ・ [SproutSprig](SproutSprig.RPP) ・ [Tide](Tide.RPP) ・ [Mousse](Mousse.RPP) ・ [MintGarden](MintGarden.RPP) ・ [CharlotteGarden](CharlotteGarden.RPP) ・ [CharlotteParfait](CharlotteParfait.RPP) ・ [Praline](Praline.RPP)
+[Counterpoint](Counterpoint.RPP) ・ [Sprout](Sprout.RPP) ・ [SproutSprig](SproutSprig.RPP) ・ [Tide](Tide.RPP) ・ [Mousse](Mousse.RPP) ・ [MintGarden](MintGarden.RPP) ・ [CharlotteGarden](CharlotteGarden.RPP) ・ [CharlotteParfait](CharlotteParfait.RPP) ・ [Praline](Praline.RPP)
 
 ### ドラムとキットを比べる
 
