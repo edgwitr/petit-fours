@@ -3,7 +3,7 @@ local r,P=reaper,{}
 function P.begin(lab)
   local log={}
   for lane,i in ipairs(lab.lanes) do
-    log[#log+1]={base=lane*lab.bank.stride,row=lab.rows[i],track=lab.tracks[i],seen=0}
+    log[#log+1]={base=lane*lab.bank.stride,row=lab.rows[i],versions=lab.versions,track=lab.tracks[i],seen=0}
   end
   return log
 end
@@ -18,7 +18,8 @@ function P.poll(log)
       local addr=base+32+4*bar
       if r.gmem_read(addr+2)~=bar then log.lost=true return end
       local col=math.floor(r.gmem_read(addr+1))
-      local clip=line.row[col]
+      local row=line.versions and line.versions[r.gmem_read(base+56+bar)] or line.row
+      local clip=row[col]
       local phase=r.gmem_read(base+24+bar)
       local last=line[#line]
       if clip and (clip.kind or #clip>0) then

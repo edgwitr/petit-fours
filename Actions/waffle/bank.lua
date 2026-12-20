@@ -289,13 +289,14 @@ function B.edit(row,col,path,bars,body)
 end
 
 -- One directory per lane. Each cell stores bars, address and signed count (negative for audio).
-function B.directory(lane,at,n,lengths,limit)
-  local base=lane*B.stride
-  reaper.gmem_write(base+15,at)
-  reaper.gmem_write(base+16,n)
+function B.directory(lane,at,n,lengths,row)
+  if lane then
+    reaper.gmem_write(lane*B.stride+15,at)
+    reaper.gmem_write(lane*B.stride+16,n)
+  end
   for j=1,n do
-    local span=lengths and lengths[j] or 1
-    assert(math.type(span)=='integer' and span>=1 and span<=(limit or B.maxBars),'Invalid clip length')
+    local span=row and row[j].bars or lengths and lengths[j] or 1
+    assert(math.type(span)=='integer' and span>=1 and span<=(row and B.maxBars or 4),'Invalid clip length')
     reaper.gmem_write(at+3*(j-1),span)
   end
   return at+3*n
@@ -325,21 +326,22 @@ function B.layout(rows,ordinary,reserved)
   return lanes,at,math.min(1,free/(2*math.max(1,frames)))
 end
 
-function B.load(row,lane,at,scale,expected,lengths)
+function B.load(row,lane,at,scale,expected,lengths,cache)
   local write,dir=reaper.gmem_write,at
-  at=B.directory(lane,at,#row,lengths,row.folder and B.maxBars or 4)
+  at=B.directory(lane,at,#row,lengths,row.folder and row)
   for col,clip in ipairs(row) do
     local p=dir+3*(col-1)
-    write(p+1,at)
-    if clip.count then
+    local key=clip.sample or clip
+    local data=cache and cache[key]
+    if not data and clip.count then
       local frames=math.floor(clip.count*scale)
       assert(frames>0,'Insufficient shared memory for audio')
-      write(p+2,-frames)
+      data={at,-frames}
       writeAudio(clip,frames,at)
       at=at+frames*2
-    else
+    elseif not data then
       local ev=B.events(clip)
-      write(p+2,#ev)
+      data={at,#ev}
       for _,v in ipairs(ev) do
         write(at,v[1]) write(at+1,v[2]) write(at+2,v[3])
         at=at+3
@@ -350,6 +352,9 @@ function B.load(row,lane,at,scale,expected,lengths)
         expected[col]={#ev//2,hash,ev}
       end
     end
+    if cache then cache[key]=data end
+    write(p+1,data[1])
+    write(p+2,data[2])
   end
   return at
 end

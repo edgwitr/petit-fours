@@ -10,7 +10,7 @@ local content,bank=lab.rows,lab.bank
 local performance=dofile(dir..'performance.lua')
 local editor,log,printing,click,drag
 -- Keep the performance and its history immutable. Group edits after removing transient FX.
-local dirty=false
+local dirty,deferred=false,false
 local function liveEdit(_,fn)
   fn()
   dirty=true
@@ -18,13 +18,13 @@ end
 local native=dofile(dir..'native.lua')
 local focusI,focusJ=1,1
 local project=lab.project
-local spans=lab.lengths
 local keys={'12340','qwert','asdfg'}
 local names={lab.audio and 'Bells' or 'Lead','Bass','Drums'}
 local bells={'Up','Down','Pair','Run'}
 local choices={1,2,3}
 local tracks=lab.tracks
 local ordinary=lab.ordinary
+local fixture=not ordinary and lab.lengths
 if ordinary then
   for i,t in ipairs(tracks) do names[i],choices[i]=ui.name(t),1 end
 end
@@ -40,18 +40,19 @@ local bases={}
 local function publish()
   -- Publish the inactive page in one write so a scene changes as a unit.
   page=1-page
-  for i,base in pairs(bases) do r.gmem_write(base+70+page,choices[i]) end
+  for i,base in pairs(bases) do
+    r.gmem_write(base+70+page,choices[i])
+    r.gmem_write(base+72+page,lab.dirs[i] or 0)
+  end
   r.gmem_write(1,2*scene+page)
 end
 local function start(printRow)
   if not lab then lab=loadLab(lengths,true,tracks,printRow) end
   if printRow then printing=r.time_precise()+5+r.TimeMap2_QNToTime(0,4) end
   cells.mark=nil
-  content,spans=lab.rows,lab.lengths
+  content=lab.rows
   if ordinary and not printRow then
     content=table.move(content,1,#content,1,{})
-    spans={}
-    for i,v in ipairs(lab.lengths) do spans[i]=table.move(v,1,#v,1,{}) end
   end
   bases={}
   for lane,i in ipairs(lab.lanes) do bases[i]=lane*bank.stride end
@@ -63,10 +64,11 @@ local function start(printRow)
 end
 local function stop()
   if lab then lab.stop() lab=nil end
+  if log then for _,line in ipairs(log) do line.versions=nil end end
   if dirty and r.ValidatePtr(project,'ReaProject*') then
     r.Undo_OnStateChange2(project,'Waffle - Assign clips')
   end
-  dirty,printing,click=false,nil,nil
+  dirty,deferred,printing,click=false,false,nil,nil
 end
 local function selectCell(i,col)
   if i then choices[i]=col else
@@ -97,7 +99,7 @@ local function editCell(action)
       action=editor:read(bank.maxBars)
       if not action then return dismiss() end
     end
-    local result,other=cells.edit(lab and {edit=liveEdit} or ui,bank,content,i,j,action,applying and editor)
+    local result=cells.edit(lab and {edit=liveEdit} or ui,bank,content,i,j,action,applying and editor)
     if result=='item' then
       assert(not lab and r.CountSelectedMediaItems(project)==1,'Stop and select one item')
       local draft=performance.item(r.GetSelectedMediaItem(project,0),bank.maxBars)
@@ -106,10 +108,12 @@ local function editCell(action)
     if result=='midi' then
       editor=native.open(project,tracks[i],content[i][j] or {},names[i]..'  /  S'..j,lab~=nil)
     else
-      if other then spans[result][other]=content[result][other].bars or 1 end
-      spans[i][j]=(content[i][j] or {}).bars or 1
       if editor and not lab then choices[i]=j end
       editor=nil
+      if lab and not printing and dirty then
+        deferred=not lab.stage(content)
+        if not deferred then publish() end
+      end
     end
   end)
   if not ok then
@@ -137,7 +141,7 @@ local function refresh()
   local previous={}
   for i,t in ipairs(tracks) do previous[t]=choices[i] end
   local nextLab=loadLab(lengths,true)
-  tracks,content,spans=nextLab.tracks,nextLab.rows,nextLab.lengths
+  tracks,content=nextLab.tracks,nextLab.rows
   if changed then focusI,focusJ,scroll=1,offset+1,0 end
   for i,t in ipairs(tracks) do names[i],choices[i]=ui.name(t),previous[t] or 1 end
 end
@@ -316,9 +320,9 @@ local function frame()
       local hint=editing and (narrow and 'Tab · M Edit · O Load · L Bars' or 'P/N page · Tab select · M Edit · O load · L bars') or 'Stop to edit'
       if drag and drag.moved then hint='Drop on an arrange track'
       elseif selected then hint='Copy selected item · 9 or click'
-      elseif editing and lab then hint='M Edit · Changes on next Play'
+      elseif editing and lab then hint=deferred and 'Edits on next Play' or 'M Edit · Next bar'
       elseif editing and log then hint='H arrange · Y print bar · K mark' end
-      if not selected and editing and cells.mark then hint=('T%d S%d · U copy · J move · I swap'):format(cells.mark.i,cells.mark.j) end
+      if not selected and not deferred and editing and cells.mark then hint=('T%d S%d · U copy · J move · I swap'):format(cells.mark.i,cells.mark.j) end
       ui.text(pad,header-67,w,hint,selected and 6 or 5,13,true)
     end
     for j=1,5 do
@@ -343,7 +347,8 @@ local function frame()
         local addr=(base or 0)+32+4*(bar%4)
         local active=lab and base and r.gmem_read(addr+2)==bar and r.gmem_read(addr+1)
         local phase=lab and base and r.gmem_read(base+24+bar%4) or 0
-        local length=active and lab.lengths[i][active] or 1
+        local played=active and (lab.versions[r.gmem_read(base+56+bar%4)] or lab.rows[i])
+        local length=played and played[active] and played[active].bars or (active and fixture and fixture[i][active]) or 1
         local target=choices[i]
         if inset==25 then
           if ordinary then names[i]=ui.name(tracks[i]) end
@@ -358,6 +363,7 @@ local function frame()
           local top=y+inset+(j-1)//cols*height
           local row=content[i]
           local clip=row and col>0 and (row[col] or {})
+          local bars=clip and clip.bars or (fixture and fixture[i][col]) or 1
           local fileCell=clip and row.folder and not row.bypass
           local empty=clip and row.folder and not clip.kind
           local hover=mx>=x and mx<x+width-4 and my>=top and my<top+height-5
@@ -370,7 +376,7 @@ local function frame()
           local split=height>=49 and width>=44
           local detail
           if split or width>=68 then
-            detail=j==5 and 'Rest' or (spans[i][col] or 1)..'b'
+            detail=j==5 and 'Rest' or bars..'b'
             if not ordinary and names[i]=='Bells' and j<5 then detail=bells[j] end
             if not split then label=label..' '..detail end
           end
@@ -386,9 +392,7 @@ local function frame()
             else selectCell(i,col) end
           end
           local function play()
-            if fileCell and editing and g.mouse_cap&8~=0 then
-              editI,editJ,action=i,col,'edit'
-            elseif copyable then
+            if copyable then
               editI,editJ,action=i,col,'item'
             elseif empty and editing then
               editI,editJ,action=i,col,'open'
@@ -411,7 +415,7 @@ local function frame()
               ui.text(x,middle-15,width-4,prompt,ink or (copyable and 6 or 5),copyable and 12 or 17,true)
             elseif clip and (clip.peaks or #clip>0) then
               ui.text(x,top-4,width-4,label..'  '..detail,ink or 4,11,true)
-              cells.draw(ui,clip,x+5,top+22,width-14,height-37,ink or (clip.peaks and 6 or 8),spans[i][col] or 1)
+              cells.draw(ui,clip,x+5,top+22,width-14,height-37,ink or (clip.peaks and 6 or 8),bars)
             else
               ui.text(x,middle-24,width-4,label,ink or 5,12,true)
               ui.text(x,middle-7,width-4,detail,ink or 4,width<52 and 11 or 14,true)

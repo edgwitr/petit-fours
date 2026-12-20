@@ -1,23 +1,28 @@
 @init
 // The MIDI player precedes the instrument. On mixed lanes it publishes the
 // exact boundary decision for the audio player later in the same FX chain.
-function clip_enter(n,audio) local(target request scene dir follows) (
+function clip_enter(n,audio) local(target request scene dir follows revision oldspan) (
   follows=audio && gmem[base+13];
   bank=gmem[base+14];
-  dir=gmem[base+15];
+  oldspan=span;
   history=base+32+4*(n%4);
   follows ? (
+    revision=gmem[base+56+n%4];
     target=gmem[history+1];
     phase=gmem[base+24+n%4];
   ) : (
     request=gmem[1];
     scene=floor(request/2);
     target=request ? gmem[base+70+(request&1)] : gmem[base];
-    target<1 || target>gmem[base+16] ? target=0;
+    revision=request ? gmem[base+72+(request&1)] : 0;
+    gmem[base+56+n%4]=revision;
+    target<1 || target>(revision ? gmem[revision] : gmem[base+16]) ? target=0;
   );
+  dir=revision ? revision+1 : gmem[base+15];
   span=target ? gmem[dir+3*(target-1)] : 1;
   !follows ? (
-    phase=scene!=last_scene || bar<0 || active!=target ? 0 : (phase+1)%span;
+    phase=scene!=last_scene || bar<0 || active!=target || span!=oldspan ||
+      (bank && target && ptr!=gmem[dir+3*(target-1)+1]) ? 0 : (phase+1)%span;
     last_scene=scene;
     gmem[base+24+n%4]=phase;
     gmem[history+1]=target;

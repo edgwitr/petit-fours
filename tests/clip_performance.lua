@@ -34,14 +34,17 @@ reaper={
 local ui={name=function() return 'Drums' end,edit=function(_,f) f() end}
 local p=dofile('Actions/waffle/performance.lua')
 local row={folder='/song',[1]={kind='mid',{0,12,1,60,90}},[5]={kind='wav',count=4,file='5.wav',bars=2}}
-local log=p.begin{lanes={1},rows={row},tracks=tracks,bank={stride=80}}
+local versions={[900]={{kind="mid",{0,4,1,72,88}}}}
+local log=p.begin{versions=versions,lanes={1},rows={row},tracks=tracks,bank={stride=80}}
 local function bar(n,col,phase)
   local j=(n-1)%4
   mem[82],mem[113+4*j],mem[114+4*j],mem[104+j]=n,col,j,phase
 end
 bar(1,1,0) bar(2,1,1) bar(3,0,0) bar(4,5,0)
 p.poll(log)
+mem[136]=900
 bar(5,1,0) p.poll(log)
+assert(log[1][1].clip==row[1] and log[1][3].clip==versions[900][1])
 assert(#log[1]==3 and log[1][1].bars==2)
 fail=true
 assert(not pcall(p.append,ui,log) and #tracks==1 and not next(items))

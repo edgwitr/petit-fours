@@ -230,6 +230,23 @@ end
 r.TrackFX_AddByName=insert
 r.TrackFX_Delete=function(t,i) table.remove(fx[t],i+1) end
 r.TrackFX_SetParam=function() return true end
+-- Stage a replacement MIDI phrase alongside WAV without mutating either original.
+local live=assert(loadfile('Actions/waffle/lab.lua'))(nil,true,{1,2,3,4,5})
+local rows=table.move(live.rows,1,5,1,{})
+local bank=live.bank
+local note={kind='mid',bars=3,{0,4,0,68,99}}
+rows[1]=bank.edit(rows[1],1,note)
+assert(live.stage(rows))
+local dir=live.dirs[1]
+assert(mem[dir+1]==3 and mem[dir+3]==2 and mem[mem[dir+2]+1]==68)
+assert(mem[dir+14]==mem[mem[95]+13] and not live.dirs[2])
+rows[1]=bank.edit(rows[1],1,nil,2)
+rows[2]=bank.edit(rows[2],1,rows[1][5])
+assert(not live.stage(rows) and live.dirs[1]==dir and not live.dirs[2])
+rows[2]=live.rows[2]
+bank.capacity=dir+1
+assert(not live.stage(rows) and live.dirs[1]==dir)
+print('Live MIDI: mixed lane, atomic type and memory fallback OK')
 local now=0
 r.time_precise=function() return now end
 manual()
@@ -300,6 +317,13 @@ key=122 frame()
 assert(playing and gate==1 and #fx[1]==3 and #fx[2]==1)
 key=108 frame()
 assert(playing and metadata:find('5:3:') and mem[mem[80+15]+12]==1 and not undo)
+local staged=mem[80+72+(mem[1]&1)]
+assert(mem[staged]==5 and mem[staged+13]==3 and mem[staged+14]==mem[mem[95]+13])
+r.GetUserInputs=function() return true,'2' end
+key=108 frame()
+local again=mem[80+72+(mem[1]&1)]
+assert(mem[again+13]==2 and mem[staged+13]==3 and mem[again+14]==mem[staged+14])
+print('Live WAV: immutable edits, reused samples, current page OK')
 key=32 frame()
 assert(undo and not playing and #fx[1]==1)
 exit()

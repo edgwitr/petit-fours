@@ -24,12 +24,6 @@ end
 lengths=lengths or (ordinary and {})
   or (audio and {{1,1,1,1},{1,2,1,1},{1,1,1,4}}) or {{3,2,1,1},{1,2,1,1},{1,1,1,4}}
 -- Opening an ordinary project must not arm FX or claim shared memory.
-for i,row in ipairs(rows) do
-  lengths[i]=lengths[i] or {1,1,1,1}
-  if row and row.folder then
-    for j,clip in ipairs(row) do lengths[i][j]=clip.bars or 1 end
-  end
-end
 local lab={rows=rows,bank=bank,tracks=tracks,ordinary=ordinary,audio=audio,lengths=lengths,project=project}
 if preview then return lab end
 r.gmem_attach('PetitFoursClipLab4')
@@ -47,6 +41,8 @@ if printRow then
 end
 local players,expected,flags={},{},{}
 lab.lanes=lanes
+local cache=ordinary and {}
+lab.dirs,lab.versions={},{}
 for lane,i in ipairs(lanes) do
   local row,t=rows[i],tracks[i]
   flags[t]=r.GetMediaTrackInfo_Value(t,'I_PERFFLAGS')
@@ -68,14 +64,40 @@ for lane,i in ipairs(lanes) do
   write(base+14,row and row.folder and 1 or 0)
   write(base+13,row and row.midi and row.audio and 1 or 0)
   if row then
-    at=bank.load(row,lane,at,scale,expected[i],lengths[i])
+    at=bank.load(row,lane,at,scale,expected[i],lengths[i],cache)
   else
     local dirStart=at
-    at=bank.directory(lane,at,4,lengths[i],4)
+    at=bank.directory(lane,at,4,lengths[i])
     at=dofile(dir..'audio.lua')(t,at,expected[i] or {},dirStart,frames)
   end
   write(base,lane)
   for j=0,3 do write(base+34+4*j,-1) end
+end
+-- Append immutable directories. A move spanning two rows must fit as a unit.
+function lab.stage(content)
+  local changed,finish={},at
+  for i,row in ipairs(content) do
+    local original=rows[i]
+    if row~=(lab.versions[lab.dirs[i]] or original) then
+      changed[i]=row
+      finish=finish+1+3*#row
+      for _,clip in ipairs(row) do
+        if clip.count and not original.audio or #clip>0 and not original.midi then return false end
+        if not cache[clip.sample or clip] then
+          local frames=clip.count and math.floor(clip.count*scale)
+          if frames==0 then return false end
+          finish=finish+(frames and 2*frames or 6*#clip)
+        end
+      end
+    end
+  end
+  if finish>bank.capacity then return false end
+  for i,row in pairs(changed) do
+    write(at,#row)
+    lab.dirs[i],lab.versions[at]=at,row
+    at=bank.load(row,nil,at+1,scale,nil,nil,cache)
+  end
+  return true
 end
 local old=r.GetCursorPosition()
 local stopped=false

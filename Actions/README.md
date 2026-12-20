@@ -8,12 +8,19 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 | [TrackSearch.lua](TrackSearch.lua) | 名前、番号、FX の条件でトラックを選ぶ |
 | [TrackSets.lua](TrackSets.lua) | 選択したトラックの組み合わせに名前を付けて曲に保存する |
 | [Waffle.lua](Waffle.lua) | 選択トラックの Device Rack をドックに表示する |
-| [ClipCapture.lua](ClipCapture.lua) | [曲末に MIDI を書く試作](waffle/README.md#launcher-で小節を組み替える) を独立ウィンドウで開く |
-| [ClipManual.lua](ClipManual.lua) | [手動で試す](../Design/Waffle.md#手動で試す)。[空のトラックで MIDI と WAV](../Design/Waffle.md#空のアレンジで試す)、[通常曲の MIDI 1〜3 本](../Design/Waffle.md#通常の曲で試す) または専用曲で小節と休符を予約する。[WAV と MIDI の聴き分け](../Design/Waffle.md#ベルとベースの聴き分け) にも対応 |
-| [ClipLab.lua](ClipLab.lua) | [専用曲の MIDI 再生試験](../Design/Waffle.md#クリップ再生の実験) または PetitAudioLab の混合再生試験を実行する |
-| [PanelLab.lua](PanelLab.lua) | [設定例と試作用パネル](waffle/README.md) を比較する |
+| [ClipManual.lua](ClipManual.lua) | 右ドックの Clips で [MIDI と WAV](../Design/Waffle.md#空のアレンジで試す) を演奏・編集する。[通常曲](../Design/Waffle.md#通常の曲で試す) では選択に関係なく全トラックを表示する |
 | [Flavours.eel](Flavours.eel) | 選択トラックを上からミント、ラベンダー、アプリコット、ベリー、スカイ、ピスタチオの順に色分けする。変更は一度の Undo で戻せる |
 | [Petit Fours Touch and Assign.lua](Petit%20Fours%20Touch%20and%20Assign.lua) | 最後に操作した FX パラメータに REAPER 標準の LFO を設定する |
+
+## 試作と動作検証
+
+Clips の演奏には以下の登録は不要。
+
+| ファイル | 操作 |
+| --- | --- |
+| [ClipCapture.lua](ClipCapture.lua) | [曲末に MIDI を書く試作](waffle/README.md#launcher-で小節を組み替える) を独立ウィンドウで開く |
+| [ClipLab.lua](ClipLab.lua) | [専用曲の MIDI 再生試験](../Design/Waffle.md#クリップ再生の実験) または PetitAudioLab の混合再生試験を実行する |
+| [PanelLab.lua](PanelLab.lua) | [設定例と試作用パネル](waffle/README.md) を比較する |
 
 ## トラックを探して覚える
 

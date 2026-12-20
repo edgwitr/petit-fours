@@ -94,7 +94,6 @@ local function transfer(ui,bank,rows,i,j,action)
   end
   commit(ui,bank,rows,changes)
   if action~='copy' then C.mark=nil end
-  return a,b
 end
 
 function C.edit(ui,bank,rows,i,j,action,editor)
