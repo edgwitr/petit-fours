@@ -10,7 +10,6 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Noise �
 | [Assort](assort.jsfx) | Stereo FX rack | — | — | — |
 | [Batter](batter.jsfx) | Mixer | — | — | — |
 | [Biscuit](biscuit.jsfx) | Drum machine | — | — | — |
-| [Bloom](bloom.jsfx) | Stereo FM synth | — | — | — |
 | [Bonbon](bonbon.jsfx) | Ring modulation | 4 Ring | — | — |
 | [Brioche](brioche.jsfx) | Amp | 45 Amp | — | — |
 | [Brittle](brittle.jsfx) | Transient | 29 Transient | — | — |

@@ -137,6 +137,20 @@ local cut=bank.row(dir,4,4)[6]
 assert(errors==2 and cut.bars==2 and cut.count==24000 and cut.file~=originalWav.file)
 assert(cut.sample(0)==originalWav.sample(12000) and r.file_exists(dir..'/'..originalWav.file))
 assert(not pcall(cut.trim,200,100) and not pcall(cut.trim,0,501))
+local function dragCell(x,to)
+  gfx.mouse_x,gfx.mouse_cap=x,1
+  press(0)
+  gfx.mouse_x,gfx.mouse_cap=to,0
+  press(0)
+end
+dragCell(103,37)
+local moved=bank.row(dir,4,4)
+assert(moved[5].file==cut.file and not moved[6])
+dragCell(37,103)
+assert(bank.row(dir,4,4)[6].file==cut.file)
+for key in ('kuji'):gmatch('.') do press(key:byte()) end
+assert(errors==2)
+print('Dock: move WAV between cells and ignore former shortcuts OK')
 -- Only an explicit copy should import an arrangement item.
 r.DockGetPosition=function() return 3 end
 r.GetMediaTrackInfo_Value=function(t,k)
@@ -254,17 +268,20 @@ print('Native: isolated take, selection, timing, auto-save, Clear, Cancel and ed
 
 local pair={bank.row(dir,3,21),bank.row(dir,1,22)}
 local function edit(i,j,op) cells.edit(ui,bank,pair,i,j,op) end
-edit(1,1,'mark')
-edit(1,8,'copy')
+local function grab(i,j) return {i=i,col=j,row=pair[i]} end
+gfx.showmenu=function(menu) assert(menu:find('Copy clip') and not menu:find('Mark')) return 5 end
+edit(1,1,'menu')
+gfx.showmenu=function(menu) assert(menu:find('|Paste clip')) return 6 end
+edit(1,8,'menu')
 assert(pair[1][8].file==pair[1][1].file)
-assert(not pcall(edit,2,1,'move'))
-edit(2,1,'swap')
+assert(not pcall(edit,2,1,'paste'))
+edit(2,1,grab(1,1))
 assert(pair[1][1].peaks and pair[2][1].kind=='mid')
-edit(1,8,'mark')
+local drag=grab(1,8)
 local save,revert=bank.save,state[21]
 bank.save=function(row) if row.track==22 then error('simulated failure') end save(row) end
-assert(not pcall(edit,2,10,'move') and state[21]==revert and pair[1][8].file)
+assert(not pcall(edit,2,10,drag) and state[21]==revert and pair[1][8].file)
 bank.save=save
-edit(2,10,'move')
+edit(2,10,drag)
 assert(not pair[1][8].file and bank.row(dir,1,22)[10].kind=='mid')
 print('Clips: copy, swap, move, occupied destination and partial save rollback OK')

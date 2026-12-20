@@ -187,7 +187,6 @@ function candy_lfo_shape(q,x,y,w) local(m) (
     m=ui_popup(x,y+25,pf_lfo_menu());
     m ? (q[2]=m-1; ui_changed(););
   );
-  ui_hit(x,y,w,25) && ui_reset ? (q[2]=0; ui_changed(););
 );
 function candy_mod_editor(fx_state,sources,left,top) local(i,q,r,k,j,x,m) (
   i=box_edit-1; q=pf_box_header(patch,i); r=pf_box_record(patch,i); k=q[0];
@@ -231,7 +230,7 @@ function candy_mod_editor(fx_state,sources,left,top) local(i,q,r,k,j,x,m) (
     candy_drag(q+1,left+132,top+43,140,0,7/63,6);
     ui_pattern_clear(r,left+287,top+43,109);
     ui_pattern_editor(r,fx_state[i],left+12,top+80,384,103);
-    ui_dim(); ui_text(left+204,top+202,"Drag to draw   /   Right click to center",1,1);
+    ui_dim(); ui_text(left+204,top+202,"Drag to draw   /   Double click to center",1,1);
   );
 );
 function candy_modulators(fx_state,sources,left,top,title) local(i,q,r,k,j,y,m,available,v) (

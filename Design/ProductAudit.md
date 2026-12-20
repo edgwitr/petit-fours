@@ -1,5 +1,7 @@
 # Petit Fours 全製品の棚卸し
 
+> **棚卸し後の変更**　Bloom と専用デモ 3 曲を撤去。以下は撤去前の記録。現在の集計は inventory.py で再現できる。
+
 2026-12-20、対象は f397f9d。[操作の棚卸し](Simplicity.md) に続き、製品の境界、重複実装、保存形式、標準機能に戻せる操作を調べた。今回は調査と検査の追加まで。既存の音色、保存形式、キー配置は維持した。
 
 ## 先に手を付ける三件
@@ -61,7 +63,7 @@ python3 -B tests/package.py
 
 ### シンセとホスト
 
-- [Mint](../Effects/mint.jsfx) と [Bloom](../Effects/bloom.jsfx) で異なる先頭 43 枠は 1 と 7 の Wave。Bloom には Table と Noise がある。[poly](../Effects/poly.jsfx-inc) と [matrix](../Effects/matrix.jsfx-inc) は既に共有。次は A と B の波形選択肢を引数にして宣言を共有する。オフライン検査の [native_source.py](../tests/native_source.py) も同じ宣言を展開する必要がある。検査側に定義を再掲すると利点が消える。保存領域は 192 と 324 セルで別々に保つ。
+- [Mint](../Effects/mint.jsfx) と Bloom で異なる先頭 43 枠は 1 と 7 の Wave。Bloom には Table と Noise がある。[poly](../Effects/poly.jsfx-inc) と [matrix](../Effects/matrix.jsfx-inc) は既に共有。次は A と B の波形選択肢を引数にして宣言を共有する。オフライン検査の [native_source.py](../tests/native_source.py) も同じ宣言を展開する必要がある。検査側に定義を再掲すると利点が消える。保存領域は 192 と 324 セルで別々に保つ。
 - Assort と Charlotte は [共通ラック](../Effects/assort.jsfx-inc) の追加、移動、保存、DSP を共有する。追加時は空き ID とレーン末尾を確認し、復元時は 584 セルの本体を検証する。不正時の初期パッチは Assort が 1、Charlotte が 4。表示と初期化の差を消すと音源追加時の挙動まで変わる。
 - Sift は単体、共通 FX、Charlotte 発音部、Patisserie にまたがる好例。[値域](../Effects/recipe-voice.jsfx-inc) と [ラック定義](../Effects/recipe-sift.jsfx-inc) を共用しながら、ボイス単位の処理と合算後の処理を選べる。ホストを統合するより、値域から表示への変換を変更するときに 4 経路を比較するほうがよい。
 - [Pinch](../Effects/recipe-pinch.jsfx-inc) ではラックの最終出力倍率が `1 − Mix + Mix × 10^(Gain/20)` になる（Mix は 0〜1）。例えば −20 dB、Mix 50% なら倍率 0.55、約 −5.19 dB。静止値は一つの Gain に置き換えられる。変調元を二つ持つ状態や補間中の値まで同じになる保証はない。

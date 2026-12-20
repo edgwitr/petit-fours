@@ -141,7 +141,6 @@ function charlotte_via(j,x,y) local(idx,k,hot,pick,i,n) (
       ui_changed();
     );
   );
-  hot && ui_reset ? (via[idx]=0; ui_changed(););
   hot || k ? ui_color() : ui_dim();
   k>16 ? (charlotte_module_name(k-17); strcpy(#charlotte_label,#mod_name);) :
   k>8 ? sprintf(#charlotte_label,"x M%d",k-8) :
@@ -155,7 +154,7 @@ function charlotte_shape(i,x,y) local(k,hot,pick,q,j) (
   hot && ui_click ? (
     strcpy(#curve_menu,pf_curve_menu());
     pick=ui_popup(x,y,#curve_menu);
-  ) : hot && ui_reset ? pick=1;
+  );
   pick ? (
     pick==6 ? (
       q[3]!=64 ? (

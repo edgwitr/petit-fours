@@ -1,4 +1,4 @@
-// Mint and Bloom share sliders 1..43, voice slots and the first 16 destinations.
+// Mint sliders 1..43, voice slots and 16 destinations.
 // Allocate the matrix and voice smoothing buffers before calling pf_poly_init.
 @init
 function pf_poly_init() (
@@ -14,9 +14,9 @@ function pf_poly_drive(x,g) (
   x*g/sqrt(1+(g*g-1)*x*x);
 );
 
-function pf_poly_block(cols) (
+function pf_poly_block() (
 // Macro 4 adds a tempo-synced LFO B sweep to its signed destinations.
-route_count=pf_matrix_compile(grid,via,8,cols,40,3,1,bias,routes);
+route_count=pf_matrix_compile(grid,via,8,16,40,3,1,bias,routes);
 src[13]=1;
 a_inc=pf_env_attack(slider17); a_fall=pf_env_decay(slider18); a_tail=pf_env_release(slider20);
 m_inc=pf_env_attack(slider21); m_fall=pf_env_decay(slider22); m_tail=pf_env_release(slider24);
@@ -43,13 +43,13 @@ src[12]=src[2]*slider43*0.01;
 out_gain+=smooth*(out_to-out_gain);
 sum_l=sum_r=voice_i=0;
 );
-function pf_poly_note(p,cols) (
+function pf_poly_note(p) (
     p[0]==4 && p[13] ? p[13]=4;
     p[5]=pf_env_tick(p,p[5],a_inc,a_fall,slider19*0.01,a_tail);
     p[14]=pf_env_tick(p+13,p[14],m_inc,m_fall,slider23*0.01,m_tail);
     src[3]=p[14]; src[4]=p[5]; src[5]=p[4]*p[4];
     src[6]=wheel_smooth[p[2]]; src[7]=p[20]; src[8]=(p[1]-60)/60;
-    pf_matrix_apply(src,dest,cols,bias,routes,route_count);
+    pf_matrix_apply(src,dest,16,bias,routes,route_count);
     dest[0]=max(40,min(18000,slider13*2^(4*dest[0])));
     dest[1]=max(0,min(90,slider14+90*dest[1]));
     dest[2]=slider2+12*dest[2]; dest[3]=slider8+12*dest[3];

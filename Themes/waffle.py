@@ -6,7 +6,7 @@ from build import palette, NAMES
 HERE = Path(__file__).parent
 tracks = [
     ('Sugar Sky', 'Mint', 'Ripple', 'mint', -4, 1),
-    ('Glass Current', 'Bloom', 'Assort', 'berry', -8, 0),
+    ('Sugar Sky', 'Mint', 'Assort', 'berry', -8, 0),
     ('Velvet Bass', 'Mint', 'Caramel', 'apricot', -5, 0),
     ('Soft Keys', 'Sprout', 'Mousse', 'sky', -9, 0),
     ('Ice Halo', 'Mint', 'Popcorn', 'lavender', -7, 0),

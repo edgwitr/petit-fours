@@ -140,15 +140,6 @@ garden=trio([(36,55,58,62,63),(32,55,58,60,63),(41,56,60,63,67),(43,53,56,59,62)
 sprig=chords([(48,55,59,64),(47,55,62,66),(45,52,59,67),(43,50,57,64),
               (41,52,57,60),(40,50,55,59),(38,53,57,64),(43,53,57,60)],soft,46)
 
-# Solo studies. Let the modulator finish a cycle before the next attack.
-bloom=part([[(0,14,45,83),(2,11,(60,64,71),62),(13,2,69,50)],
-            [(0,11,(41,57,64,67),67),(12,3,(60,64),49)],
-            [(0,14,38,82),(3,10,(53,60,64),66),(14,1,65,53)],
-            [(0,7,(40,55,59,64),70),(8,6,(56,62,65),58)]],roll=36)
-lilac=part([[(0,12,(46,53,60,65),66),(9,6,69,51)],
-            [(0,15,45,78),(3,10,(52,60,67),61)],
-            [(0,14,(43,50,58),71),(5,8,65,55),(11,4,69,48)],
-            [(0,8,(41,53,57,64),67),(10,4,(55,60),51)]],roll=72)
 assort=chords([(50,57,60,64),(53,60,64,69),(48,55,59,64),(43,53,57,62)],
               [[(0,2,82),(5,1,57),(8,4,70)],[(2,4,80),(9,1,55),(12,2,71)],
                [(0,6,84),(7,1,54),(10,3,67)],[(2,2,65),(6,5,72)]],12)
@@ -175,9 +166,6 @@ parfait=[
  line('8/50/6/76','4/52/4/65 10/47/5/74','6/50/9/82','4/45/3/67 8/48/6/73',
       '8/43/7/77','2/48/5/70 10/43/4/59','4/50/10/80','4/52/4/68 10/47/4/58')]
 
-# Hold a single key through the first opening, then answer an octave higher.
-unfold=line('0/50/30/92','','0/62/6/75 7/65/5/82 13/64/2/64','0/57/15/88',
-            wheel=[(3,17,127,29),(33,42,90,47),(49,56,127,63)])
 
 # A descending phrase over Bbmaj9, answered by a rising figure on the repeat.
 sundae=part([
@@ -464,9 +452,9 @@ scores={'Glasshouse':[glass,glass_low,beats([[0,6,11],[0,6,10,14],[0,6,9,11],[0,
         'Marbling':[marbling,beats([[0,6,10],[0,5,11],[0,6,9],[0,7,10,14]],19,'light')],
         'Patisserie':[pastry,beats([[0,6,9],[0,5,10],[0,6,9,14],[0,6,11]],27,'light')],
         'Soundcheck':[beats([[0,6,9,14],[0,3,8,10],[0,6,11,14],[0,7,9,11]],26,'break')],
-        'CafeCreme':[cafe_keys,cafe_low,cafe_drums],'SugarRush':[rush_lead,rush_bass,rush_beat],'HoneyTwist':[honey_twist,reel_cream,honey_beat,honey_low],'SugarDip' :[dip_key,dip_pad,dip_beat],'PralineSundae' :[sundae,sundae_beat,sundae_low],'Unfold':[unfold],'CandyRush':candy*2,'MintSorbet':sorbet,'MintGarden':mint,'Sprout':sprout,
+        'CafeCreme':[cafe_keys,cafe_low,cafe_drums],'SugarRush':[rush_lead,rush_bass,rush_beat],'HoneyTwist':[honey_twist,reel_cream,honey_beat,honey_low],'SugarDip' :[dip_key,dip_pad,dip_beat],'PralineSundae' :[sundae,sundae_beat,sundae_low],'CandyRush':candy*2,'MintSorbet':sorbet,'MintGarden':mint,'Sprout':sprout,
         'Mousse':mousse,'Tide':tide,'SproutSprig':[sprig]*2,'CharlotteGarden':garden,
-        'Assort':[assort],'Coulis':[coulis],'Bloom':[bloom],'Lilac':[lilac],'Wafer':[wafer],'SugarYeast':[wafer],
+        'Assort':[assort],'Coulis':[coulis],'Wafer':[wafer],'SugarYeast':[wafer],
         'Prism':[prism]*2,'Praline':[praline]*4,'Cinnamon':[cinnamon],
         'CharlotteExpression':[expression],'CharlotteRack':[rack],
         'CharlotteMosaic':[mosaic],'CharlottePollen':[pollen],

@@ -37,58 +37,10 @@ function pf_sample_channel(data,pos,n,ch,wrap) local(j,k,y) (
 );
 function pf_sample_read(data,pos,n) (pf_sample_channel(data,pos,n,1,0););
 
-// Compare both decoded files before downmixing, and the playing tape as heard.
-// Use the idle import buffer in two chunks, never the live samples as scratch.
-function pf_media_same(a,b,tape,channels,work) local(c,d,hz,rate,left,n,i,j,v,ok) (
-  file_riff(a,c,hz); file_riff(b,d,rate);
-  left=file_avail(a);
-  ok=(c==1 || c==2) && c==d && (c==channels || channels==1) &&
-     hz==rate && hz==tape[1] && left==file_avail(b) && left==tape[0]*c;
-  j=2;
-  while(ok && left>0) (
-    n=min(8192,left);
-    ok=file_mem(a,work,n)==n && file_mem(b,work+8192,n)==n;
-    i=0; while(ok && i<n) (
-      ok=work[i]===work[8192+i];
-      v=work[i]; i+=1;
-      c!=channels ? (
-        ok &= work[i]===work[8192+i];
-        v=(v+work[i])*0.5; i+=1;
-      );
-      ok &= v===tape[j]; j+=1;
-    );
-    left-=n;
-  );
-  ok;
-);
-// JSFX can resolve a relative name under Effects before Data.
-function pf_media_relative(path,tape,channels,work) local(i,n,a,b,ok) (
-  i=0; n=strlen(path);
-  while(i<n-13 && stricmp(strcpy_substr(#media_dir,path,i,13),"/REAPER/Data/") &&
-        stricmp(#media_dir,"\\REAPER\\Data\\")) (i+=1;);
-  i<n-13 ? (
-    strcpy_substr(#media_relative,path,i+13);
-    a=file_open(path); b=file_open(#media_relative);
-    ok=a>=0 && b>=0 && pf_media_same(a,b,tape,channels,work);
-    a>=0 ? file_close(a);
-    b>=0 ? file_close(b);
-    ok ? strcpy(path,#media_relative);
-    ok;
-  ) : 0;
-);
 function pf_media_filename_offset(path) local(i) (
   i=strlen(path);
   while(i>0 && str_getchar(path,i-1)!=47 && str_getchar(path,i-1)!=92)(i-=1;);
   i;
 );
 function pf_media_basename(dest,path) (strcpy_substr(dest,path,pf_media_filename_offset(path)););
-function pf_media_absolute(path) (
-  str_getchar(path,0)==47 || str_getchar(path,0)==92 || str_getchar(path,1)==58;
-);
-function pf_media_label(path,linked) (
-  linked ? (pf_media_absolute(path) ? "Linked" : "Relative") : "Embedded";
-);
-// Return -1 on a failed relative link so the caller keeps its current mode.
-function pf_media_toggle(path,tape,ch,work,linked,relative) (
-  relative ? (pf_media_relative(path,tape,ch,work) ? 1 : -1) : !linked;
-);
+function pf_media_label(linked) (linked ? "Linked" : "Embedded";);

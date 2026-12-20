@@ -138,14 +138,12 @@ function ui_begin(width,height,title,subtitle,r,g,b,lr,lg,lb) (
   ui_x=mouse_x/ui_s; ui_y=mouse_y/ui_s;
   ui_down=mouse_cap&1;
   ui_click=ui_down && !ui_prev;
-  ui_reset=(mouse_cap&2) && !ui_right;
   // Only the immediately preceding press can form a double click.
   ui_click ? (
     ui_prior=ui_candidate;
     ui_candidate=0;
   );
-  ui_reset ? ui_candidate=0;
-  ui_right=mouse_cap&2;
+  mouse_cap&2 ? ui_candidate=0;
   ui_prev=ui_down;
   !ui_down && ui_active ? (
     ui_active<0 ? (0[-ui_active]!=ui_start_value ? ui_changed();) : slider_automate(2^(ui_active-1),1);
@@ -160,7 +158,7 @@ function ui_begin(width,height,title,subtitle,r,g,b,lr,lg,lb) (
   ui_macaron(16,26);
   ui_ink(); ui_text(30,26,title,2,0);
   ui_dim(); ui_text(width-88,26,subtitle,3,1);
-  ui_text(14,height-15,strlen(#ui_hint) ? #ui_hint : "Shift: fine    Double / right click: reset",1,0);
+  ui_text(14,height-15,strlen(#ui_hint) ? #ui_hint : "Shift: fine    Double click: reset",1,0);
 );
 function ui_panel(x,y,w,h) (
   ui_pair(1.0,0.99608,0.99216,0.17,0.135,0.145); ui_round(x,y,w,h,9);
@@ -182,7 +180,7 @@ function ui_double(id,option) local(now,matched) (
 // Return true on reset or release so it can clear dependent assignments.
 function ui_cell_drag(addr,hot,def) local(done) (
   done=0;
-  hot && (ui_reset || (ui_click && ui_double(-addr,-2))) ? (
+  hot && ui_click && ui_double(-addr,-2) ? (
     ui_cell=0; done=1;
     addr[0]!=def ? (addr[0]=def; ui_changed(););
   ) : hot && ui_click ? (
@@ -214,7 +212,6 @@ function ui_integer_drag(addr,hot,def,lo,hi,octave) local(done,d,v) (
 function ui_choice(id,value,def,x,y,w,label) local(hot,selected) (
   hot=ui_hit(x,y,w,30);
   hot && ui_click ? ui_write(id,ui_double(id,value) ? def : value,1);
-  hot && ui_reset ? ui_write(id,def,1);
   selected=slider(id)==value;
   selected ? ui_color() : hot ? ui_pair(0.91765,0.82353,0.7098,0.25,0.31,0.38) : ui_pair(0.94902,0.89412,0.81961,0.245,0.195,0.205);
   ui_praline(x,y,w-2,30);
@@ -271,7 +268,7 @@ function ui_knob_range(x,y,size,low,high,now) local(r,j,a) (
 );
 // Shared automation gesture. Knobs and strips have different travel.
 function ui_dial_drag(id,hot,lo,hi,tick,def,lg,travel) local(v,delta,q) (
-  hot && (ui_reset || (ui_click && ui_double(id,-1))) ? ui_dial_write(id,def,1) :
+  hot && ui_click && ui_double(id,-1) ? ui_dial_write(id,def,1) :
   hot && ui_click ? (
     ui_active=id; ui_start_value=v=ui_dial_value(id); ui_last=mouse_y;
     ui_drag=lg ? log(v/lo)/log(hi/lo) : (v-lo)/(hi-lo);

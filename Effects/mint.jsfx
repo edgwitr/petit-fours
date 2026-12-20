@@ -82,7 +82,7 @@ file_avail(0)<0 ? (
 );
 
 @block
-pf_poly_block(16);
+pf_poly_block();
 
 @sample
 pf_poly_sample();
@@ -90,7 +90,7 @@ loop(voices,
   p=voice_i*stride;
   state=steps+voice_i*16;
   p[0] ? (
-    pf_poly_note(p,16);
+    pf_poly_note(p);
     !state[0] ? memcpy(state,dest,16);
     j=0; loop(16,state[j]+=smooth*(dest[j]-state[j]); j+=1;);
     fundamental=pf_pitch(p);

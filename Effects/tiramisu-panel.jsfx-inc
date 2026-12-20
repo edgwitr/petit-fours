@@ -43,7 +43,7 @@ function tir_source_row(id,y) local(n,z,missing,j) (
       tir_select(j);
     );
     !tir_builtin(id) ? (
-      ui_dim(); ui_text(622,y+37,!n ? "Not saved" : missing ? "Missing" : pf_media_label(900+id,tir_mode(id)[0]),3,0);
+      ui_dim(); ui_text(622,y+37,!n ? "Not saved" : missing ? "Missing" : pf_media_label(tir_mode(id)[0]),3,0);
     );
   );
 );
@@ -95,7 +95,7 @@ function tir_map_panel() local(i,x,k,v,next,first,black) (
   ui_panel(14,52,544,404);
   follow_seen!=follow_stamp ? (
     follow_seen=follow_stamp;
-    follow && follow_id && !ui_down && !ui_reset && !ui_cell && !ui_active && !wave_drag && !relink && !sources_tab ? (
+    follow && follow_id && !ui_down && !ui_cell && !ui_active && !wave_drag && !relink && !sources_tab ? (
       i=1; loop(model[1],
         tir_meta(model,i)[0]==follow_id ? (
           selected=i; page=ui_page_for(i-1,10); tir_reveal(follow_key);
@@ -262,7 +262,7 @@ function tir_panel() local(choice,dropped) (
   dropped=ui_read_drop();
   pending ? (ui_caption(240,26,"Importing audio...");) : (
     ui_click ? notice=0;
-    dropped || ((ui_click || ui_reset) && (ui_x>=568 || ui_y>=466)) ? follow=0;
+    dropped || (ui_click && (ui_x>=568 || ui_y>=466)) ? follow=0;
     ui_button(218,12,144,28,"Factory   /   Map",0) ? (
       choice=ui_popup(218,42,"Init|After Dinner|Duet|Carousel|Affogato");
       choice ? (tir_factory(model,choice); tir_select(1); ui_changed(););
@@ -276,7 +276,7 @@ function tir_panel() local(choice,dropped) (
     notice || relink ? (
       ui_panel(10,689,970,29);
       ui_warning(); ui_text(20,703,!notice ? "Drop matching WAV to relink ALL zones using this source" : notice==1?"Overlap limit: 4 layers":notice==2?"No free source":
-        notice==3?"Too long: 576000 frames max":notice==4?"Cannot read audio":notice==5?"32 zones max":notice==8?"No matching audio under REAPER/Data. Link unchanged.":notice==7?"Relink requires matching length, rate and channels":
+        notice==3?"Too long: 576000 frames max":notice==4?"Cannot read audio":notice==5?"32 zones max":notice==7?"Relink requires matching length, rate and channels":
         "Choose a split point inside this zone",1,0);
     );
     ui_dirty ? revision+=1;

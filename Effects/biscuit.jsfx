@@ -157,7 +157,7 @@ ui_choice(15,1,0,129,110,104,"Pattern");
 shape_id=selected==0 ? 27 : selected==1 ? 28 : selected==3 || selected==4 ? 26+selected : 0;
 shape_id ? (
   ui_hit(25,148,208,29) ? (
-    ui_reset ? ui_write(shape_id,50,1) : ui_click ? ui_active=shape_id;
+    ui_click ? (ui_double(shape_id,0) ? ui_write(shape_id,50,1) : ui_active=shape_id;);
   );
   ui_active==shape_id && ui_down ? ui_write(shape_id,max(0,min(100,floor((ui_x-25)/2.08+0.5))),0);
   sprintf(#shape,"%s  %d%%",shape_id==27 ? "Kick decay" : shape_id==28 ? "Snare body" :
@@ -181,7 +181,7 @@ ui_i=0;
 loop(10,
   ui_x0=24+74*ui_i; ui_id=ui_i+1;
   ui_hot=ui_hit(ui_x0,199,66,97);
-  ui_hot && (ui_reset || (ui_click && ui_double(ui_id,0))) ? (
+  ui_hot && ui_click && ui_double(ui_id,0) ? (
     ui_write(ui_id,0[540+ui_i],1);
   ) : ui_hot && ui_click ? ui_active=ui_id;
   ui_active==ui_id && ui_down ? ui_write(ui_id,max(0,min(100,floor((289-ui_y)*1.25+0.5))),0);
@@ -213,13 +213,13 @@ ui_i=0; loop(4,ui_choice(17+selected,ui_i+1,0,370+60*ui_i,354,60,biscuit_name(ui
 ui_button(615,355,138,28,"All follow kit",0) ? (
   ui_i=0; loop(10,ui_patch_value(17+ui_i,0); ui_i+=1;);
 );
-ui_dim(); ui_text(95,370,"Shift: ghost    Right: clear",3,0);
+ui_dim(); ui_text(95,370,"Shift: ghost",3,0);
 ui_i=0;
 loop(16,
   ui_x0=24+46*ui_i+2*floor(ui_i/4);
   cell=256+selected*16+ui_i;
-  ui_hit(ui_x0,386,42,34) && (ui_click || ui_reset) ? (
-    cell[0]=ui_reset ? 0 : mouse_cap&8 ? 40 : cell[0]>95 ? 0 : cell[0]>50 ? 116 : 76;
+  ui_hit(ui_x0,386,42,34) && ui_click ? (
+    cell[0]=mouse_cap&8 ? 40 : cell[0]>95 ? 0 : cell[0]>50 ? 116 : 76;
     !slider15 ? ui_patch_value(15,1);
     ui_changed();
   );

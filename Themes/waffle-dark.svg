@@ -145,7 +145,7 @@
 <rect x="12" y="136" width="284" height="58" rx="3" fill="#2b2225" opacity="1"/>
 <rect x="12" y="136" width="4" height="58" rx="1" fill="#ff8099" opacity="1"/>
 <text x="23" y="157" font-size="11" font-weight="600" text-anchor="start" fill="#d1bdb5">02</text>
-<text x="47" y="157" font-size="14" font-weight="700" text-anchor="start" fill="#fff2de">Glass Current</text>
+<text x="47" y="157" font-size="14" font-weight="700" text-anchor="start" fill="#fff2de">Sugar Sky</text>
 <rect x="157" y="141" width="34" height="22" rx="3" fill="#ff8099" opacity="1"/>
 <text x="174.0" y="156" font-size="11" font-weight="700" text-anchor="middle" fill="#1c1518">REC</text>
 <rect x="195" y="141" width="24" height="22" rx="3" fill="#47373d" opacity="1"/>
@@ -224,7 +224,7 @@
 <rect x="1160.5" y="136" width="1" height="58" rx="0" fill="#715660" opacity="0.17"/>
 <rect x="420" y="140" width="216" height="50" rx="4" fill="#ff8099" opacity="0.22"/>
 <rect x="420" y="140" width="216" height="3" rx="1" fill="#ff8099" opacity="1"/>
-<text x="427" y="156" font-size="11" font-weight="600" text-anchor="start" fill="#ff8099">Glass Current</text>
+<text x="427" y="156" font-size="11" font-weight="600" text-anchor="start" fill="#ff8099">Sugar Sky</text>
 <rect x="424.0" y="164" width="46.9" height="2.5" rx="1" fill="#ff8099" opacity="1"/>
 <rect x="424.0" y="172" width="46.9" height="2.5" rx="1" fill="#ff8099" opacity="1"/>
 <rect x="424.0" y="180" width="46.9" height="2.5" rx="1" fill="#ff8099" opacity="1"/>
@@ -237,7 +237,7 @@
 <rect x="594.3" y="180" width="33.5" height="2.5" rx="1" fill="#ff8099" opacity="1"/>
 <rect x="640" y="140" width="216" height="50" rx="4" fill="#ff8099" opacity="0.22"/>
 <rect x="640" y="140" width="216" height="3" rx="1" fill="#ff8099" opacity="1"/>
-<text x="647" y="156" font-size="11" font-weight="600" text-anchor="start" fill="#ff8099">Glass Current</text>
+<text x="647" y="156" font-size="11" font-weight="600" text-anchor="start" fill="#ff8099">Sugar Sky</text>
 <rect x="644.0" y="164" width="46.9" height="2.5" rx="1" fill="#ff8099" opacity="1"/>
 <rect x="644.0" y="172" width="46.9" height="2.5" rx="1" fill="#ff8099" opacity="1"/>
 <rect x="644.0" y="180" width="46.9" height="2.5" rx="1" fill="#ff8099" opacity="1"/>
@@ -250,7 +250,7 @@
 <rect x="814.3" y="180" width="33.5" height="2.5" rx="1" fill="#ff8099" opacity="1"/>
 <rect x="970" y="140" width="216" height="50" rx="4" fill="#ff8099" opacity="0.22"/>
 <rect x="970" y="140" width="216" height="3" rx="1" fill="#ff8099" opacity="1"/>
-<text x="977" y="156" font-size="11" font-weight="600" text-anchor="start" fill="#ff8099">Glass Current</text>
+<text x="977" y="156" font-size="11" font-weight="600" text-anchor="start" fill="#ff8099">Sugar Sky</text>
 <rect x="974.0" y="164" width="46.9" height="2.5" rx="1" fill="#ff8099" opacity="1"/>
 <rect x="974.0" y="172" width="46.9" height="2.5" rx="1" fill="#ff8099" opacity="1"/>
 <rect x="974.0" y="180" width="46.9" height="2.5" rx="1" fill="#ff8099" opacity="1"/>
@@ -759,11 +759,11 @@
 <text x="132.0" y="759" font-size="11" font-weight="700" text-anchor="middle" fill="#fff2de">SOLO</text>
 <rect x="180" y="492" width="164" height="284" rx="3" fill="#2b2225" opacity="1"/>
 <rect x="180" y="492" width="164" height="4" rx="1" fill="#ff8099" opacity="1"/>
-<text x="190" y="517" font-size="14" font-weight="700" text-anchor="start" fill="#fff2de">Glass Current</text>
+<text x="190" y="517" font-size="14" font-weight="700" text-anchor="start" fill="#fff2de">Sugar Sky</text>
 <text x="332" y="517" font-size="12" font-weight="700" text-anchor="end" fill="#ff8099">02</text>
 <rect x="188" y="527" width="148" height="21" rx="3" fill="#47373d" opacity="1"/>
 <rect x="194" y="535" width="5" height="5" rx="3" fill="#ff8099" opacity="1"/>
-<text x="206" y="542" font-size="12" font-weight="500" text-anchor="start" fill="#fff2de">Bloom</text>
+<text x="206" y="542" font-size="12" font-weight="500" text-anchor="start" fill="#fff2de">Mint</text>
 <rect x="188" y="551" width="148" height="21" rx="3" fill="#47373d" opacity="1"/>
 <rect x="194" y="559" width="5" height="5" rx="3" fill="#ff8099" opacity="1"/>
 <text x="206" y="566" font-size="12" font-weight="500" text-anchor="start" fill="#fff2de">Assort</text>

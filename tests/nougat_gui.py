@@ -20,14 +20,16 @@ qa_x=165*qa_s; qa_y=186*qa_s; qa_cap=0;
 qa_frame==4 || qa_frame==5 ? qa_cap=1;
 qa_frame==5 ? qa_y-=40*qa_s;
 qa_frame==7 ? qa_cap=2;
-qa_frame==9 ? (qa_cap=1; qa_x=265*qa_s; qa_y=20*qa_s;);
+qa_frame==9 || qa_frame==11 ? qa_cap=1;
+qa_frame==13 ? (qa_cap=1; qa_x=265*qa_s; qa_y=20*qa_s;);
 ''')
 src+='''
-qa_frame==5 ? qa_drag=slider2; qa_frame==7 ? qa_reset=slider2;
+qa_frame==5 ? qa_drag=slider2; qa_frame==11 ? qa_reset=slider2;
 qa_frame==5 && slider2>-10 ? qa_pass+=1;
-qa_frame==7 && slider2==-18 ? qa_pass+=1;
-qa_frame==11 && slider1==140 && slider2==-25 && slider3==-6 && slider4==4 && slider5==160 ? qa_pass+=1;
-ui_ink(); sprintf(#qa,"QA %d/3  %.3f %.3f",qa_pass,qa_drag,qa_reset); ui_text(356,263,#qa,1,1);
+qa_frame==7 && slider2==qa_drag ? qa_pass+=1;
+qa_frame==11 && slider2==-18 ? qa_pass+=1;
+qa_frame==15 && slider1==140 && slider2==-25 && slider3==-6 && slider4==4 && slider5==160 ? qa_pass+=1;
+ui_ink(); sprintf(#qa,"QA %d/4  %.3f %.3f",qa_pass,qa_drag,qa_reset); ui_text(356,263,#qa,1,1);
 '''
 with fixture.open('x') as f:
     f.write(src)

@@ -49,7 +49,6 @@ end
 local function start(printRow)
   if not lab then lab=loadLab(lengths,true,tracks,printRow) end
   if printRow then printing=r.time_precise()+5+r.TimeMap2_QNToTime(0,4) end
-  cells.mark=nil
   content=lab.rows
   if ordinary and not printRow then
     content=table.move(content,1,#content,1,{})
@@ -134,18 +133,18 @@ local function refresh()
     end
   end
   if not changed and (lab or revision==version()) then return end
-  cells.mark=nil
   revision=version()
   stop()
   dismiss()
   local previous={}
   for i,t in ipairs(tracks) do previous[t]=choices[i] end
   local nextLab=loadLab(lengths,true)
+  if nextLab.rows[1] and content[1] and nextLab.rows[1].folder~=content[1].folder then cells.copy=nil end
   tracks,content=nextLab.tracks,nextLab.rows
   if changed then focusI,focusJ,scroll=1,offset+1,0 end
   for i,t in ipairs(tracks) do names[i],choices[i]=ui.name(t),previous[t] or 1 end
 end
-local shortcuts={[57]='item',[109]='edit',[111]='open',[108]='length',[107]='mark',[117]='copy',[106]='move',[105]='swap'}
+local shortcuts={[57]='item',[109]='edit',[111]='open',[108]='length'}
 local function frame()
   local k=g.getchar()
   if k==27 and drag then tooltip('') drag=nil k=0 end
@@ -199,7 +198,7 @@ local function frame()
     end
     action=shortcuts[k] or action
   end
-  local editI,editJ
+  local editI,editJ,drop
   if shortcuts[k] then editI,editJ=focusI,focusJ end
   local q=lab and r.TimeMap2_timeToQN(0,r.GetPlayPosition()) or 0
   local bar=math.floor(q/4)
@@ -219,11 +218,12 @@ local function frame()
       if not down then
         drag=nil
         if d.moved then
-          ui.pending=function() performance.drop(ui,content,d.row,d.col,bank) end
+          if mx>=0 and mx<g.w and my>=0 and my<g.h then drop=d
+          else ui.pending=function() performance.drop(ui,content,d.row,d.col,bank) end end
         else ui.pending=d.tap end
       elseif d.moved and r.TrackCtl_SetToolTip then
         local t,pos=performance.target()
-        local to=t and ('%s · %.2fs'):format(ui.name(t),pos) or 'Arrange'
+        local to=t and ('%s · %.2fs'):format(ui.name(t),pos) or 'Move / swap'
         tooltip(('S%d %s  →  %s'):format(d.col,d.row[d.col].kind:upper(),to))
       end
     end
@@ -318,11 +318,10 @@ local function frame()
     local selected=editing and not lab and r.CountSelectedMediaItems and r.CountSelectedMediaItems(project)==1
     if not printing and ordinary and content[focusI].folder and header>=96 and not mini then
       local hint=editing and (narrow and 'Tab · M Edit · O Load · L Bars' or 'P/N page · Tab select · M Edit · O load · L bars') or 'Stop to edit'
-      if drag and drag.moved then hint='Drop on an arrange track'
+      if drag and drag.moved then hint='Move · Swap · Copy to arrange'
       elseif selected then hint='Copy selected item · 9 or click'
       elseif editing and lab then hint=deferred and 'Edits on next Play' or 'M Edit · Next bar'
-      elseif editing and log then hint='H arrange · Y print bar · K mark' end
-      if not selected and not deferred and editing and cells.mark then hint=('T%d S%d · U copy · J move · I swap'):format(cells.mark.i,cells.mark.j) end
+      elseif editing and log then hint='H arrange · Y print bar' end
       ui.text(pad,header-67,w,hint,selected and 6 or 5,13,true)
     end
     for j=1,5 do
@@ -368,6 +367,9 @@ local function frame()
           local empty=clip and row.folder and not clip.kind
           local hover=mx>=x and mx<x+width-4 and my>=top and my<top+height-5
           local copyable=selected and fileCell and empty and not clip.file
+          if hover and drop and fileCell and drop.row[drop.col].file then
+            editI,editJ,action=i,col,drop
+          end
           if hover and j<5 and action and not editI then editI,editJ=i,col end
           local on=active==col
           local queued=target==col and not on

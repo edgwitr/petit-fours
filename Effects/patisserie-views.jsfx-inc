@@ -43,7 +43,7 @@ function pattern_view(id,r) local(q,c,ph) (
   ui_pattern_clear(q,283,393,142);
   pastry_knob(r[0],r,6,545,388);
   ui_dim(); ui_text(700,165,r[5] ? "One clock for all notes" : "Restart on each note",1,0);
-  ui_text(700,204,"Drag to draw",1,0); ui_text(700,232,"Right click to center",1,0);
+  ui_text(700,204,"Drag to draw",1,0); ui_text(700,232,"Double click to center",1,0);
   ui_text(700,330,"CV / Gate above zero",1,0);
 );
 function clock_view(id,r) local(c,ph) (

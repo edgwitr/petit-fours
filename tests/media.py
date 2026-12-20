@@ -162,39 +162,6 @@ gfx_x=12; gfx_y=72;
 gfx_printf("Linked %d    Frames %d    Rate %d",linked,tape[0],tape[1]);
 gfx_x=12; gfx_y=112; gfx_drawstr(#tape_path);
 '''.replace('FOLDER',folder.as_posix())
-if '--data' in sys.argv:
-    path=Path(sys.argv[sys.argv.index('--data')+1])
-    assert path.is_file() and '/REAPER/Data/' in path.as_posix()
-    relative=path.as_posix().split('/REAPER/Data/')[1]
-    shadow=folder/'REAPER'/'Data'/relative
-    shadow.parent.mkdir(parents=True)
-    # Preserve the format and change only the last frame of a PCM WAV.
-    with wave.open(str(path),'rb') as original:
-        params=original.getparams()
-        data=bytearray(original.readframes(params.nframes))
-    data[-1]^=1
-    with wave.open(str(shadow),'wb') as other:
-        other.setparams(params)
-        other.writeframes(data)
-    source=source.replace('    check(exact.',f'''
-    strcpy(#absolute,"{path.as_posix()}");
-    qa_n=qa.pf_media_load(file_open(#absolute),samples,staging,pf_tape_limit()/2,0,1);
-    tape[0]=qa_n; tape[1]=qa.rate;
-    check(qa_n && pf_media_absolute(#absolute) && pf_media_relative(#absolute,tape,qa.channels,staging) &&
-      !strcmp(#absolute,"{relative}"),"relative");
-    strcpy(#absolute,"{path.as_posix()}");
-    samples[0]+=0.1;
-    check(!pf_media_relative(#absolute,tape,qa.channels,staging) && pf_media_absolute(#absolute),"stale");
-    strcpy(#other,"{shadow.as_posix()}");
-    check(pf_tape_stage(#other),"shadow"); pf_capture_block();
-    qa_last=samples[tape[0]-1];
-    check(!pf_media_relative(#tape_path,tape,1,staging) && !strcmp(#tape_path,#other) &&
-      samples[tape[0]-1]===qa_last && !pending,"collision");
-    check(pf_tape_stage(#absolute),"mono stage"); pf_capture_block();
-    check(pf_media_relative(#tape_path,tape,1,staging) && !strcmp(#tape_path,"{relative}"),"mono link");
-    check(!pf_media_relative(#berry,tape,1,staging) && !strcmp(#berry,"{folder}/berry cake.wav"),"keep path");
-    tape[0]=0;
-    check(exact.''')
 with probe.open('x') as out:
     out.write(source)
 def block(name,values=None):

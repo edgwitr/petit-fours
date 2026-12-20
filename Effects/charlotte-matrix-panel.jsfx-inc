@@ -15,7 +15,7 @@ function charlotte_bipolar(id) (
   id<=8 ? 0 : id<=14 ? pf_box_bipolar(patch,id-9) :
   id<=22 ? id>=21 : pf_rack_bipolar(rates,mods,id-23);
 );
-// Select a source or destination by name. Right click clears a source.
+// Select a source or destination by name.
 function charlotte_menu(id,x,y,w,items) local(hot,pick) (
   hot=ui_hit(x,y,w,27);
   ui_pair(0.94,0.89,0.83,0.245,0.195,0.205);
@@ -28,7 +28,6 @@ function charlotte_menu(id,x,y,w,items) local(hot,pick) (
     pick=ui_popup(x,y+27,items);
     pick>0 ? ui_dial_write(id,pick-1,1);
   );
-  hot && ui_reset ? ui_dial_write(id,0,1);
 );
 function charlotte_wave(id,x,y,w) local(v) (
   v=ui_dial_value(id);

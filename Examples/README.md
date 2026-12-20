@@ -31,7 +31,7 @@ Praline Sundae では 1 小節目の下降形が 3 小節目で上向きに変�
 
 ### 音色やエフェクトを比べる
 
-[Assort](Assort.RPP) ・ [Bloom](Bloom.RPP) ・ [Cinnamon](Cinnamon.RPP) ・ [Coulis](Coulis.RPP) ・ [Lilac](Lilac.RPP) ・ [Unfold](Unfold.RPP) ・ [CandyRush](CandyRush.RPP) ・ [FXCheck](FXCheck.RPP) ・ [Prism](Prism.RPP)
+[Assort](Assort.RPP) ・ [Cinnamon](Cinnamon.RPP) ・ [Coulis](Coulis.RPP) ・ [CandyRush](CandyRush.RPP) ・ [FXCheck](FXCheck.RPP) ・ [Prism](Prism.RPP)
 
 ### Charlotte の発音・変調・経路を試す
 

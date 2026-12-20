@@ -6,7 +6,7 @@
 
 | 役割 | モジュール |
 | --- | --- |
-| シンセ、ラック、ドラム | Sprout、Mint、Bloom、Charlotte、Assort、Biscuit、Patisserie |
+| シンセ、ラック、ドラム | Sprout、Mint、Charlotte、Assort、Biscuit、Patisserie |
 | 発振、録音素材 | Sugar、Flour、Cinnamon、Slice、Granita、Tiramisu |
 | 分岐、合流 | Flake、Batter、Fold |
 | 変調、演算 | Glaze、Milk、Yeast、Sprinkle、Wafer、Icing、Ratio、Pearl、Whisk、Cutter、Syrup、Peel |
@@ -29,7 +29,7 @@
 
 ## 系統とモチーフ
 
-- Sprout、Mint、Bloom は植物でつながる。Charlotte はジェネレーターと Assort のレーンを組み合わせる独立した系統。Patisserie は空の作業台から部品をつなぐモジュラーシンセ。
+- Sprout、Mint は植物でつながる。Charlotte はジェネレーターと Assort のレーンを組み合わせる独立した系統。Patisserie は空の作業台から部品をつなぐモジュラーシンセ。
 - Turntable はケーキの回転台とパンの動きが重なる。
 - Popcorn と Madeleine は それぞれ拍同期とミリ秒指定のディレイ。Madeleine は過去の音が戻ってくる記憶のイメージ。
 - Parfait は周波数の層を、Meringue は泡立てた角の高さを読む。Skim、Decaf、Clarify は何を取り除くかで選ぶ下ごしらえの道具。

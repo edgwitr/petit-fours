@@ -121,7 +121,7 @@ local(p,v,ratio,n,sum,span,start,phase,second,r) (
     spl0=spl1=max(-0.9,min(0.9,sum*level));
   );
 );
-function ui_capture() local(n,j,x,y,prev,ready,w,mode) (
+function ui_capture() local(n,j,x,y,prev,ready,w) (
   w=cap_slice ? 448 : 348; ui_panel(14,178,w+144,100);
   ready=!pending && !request && !restore_link;
   ui_read_drop() && ready && !recording ? rejected=!pf_tape_stage(#drop_path);
@@ -142,16 +142,15 @@ function ui_capture() local(n,j,x,y,prev,ready,w,mode) (
   sprintf(#duration,"%.2f s%s",n/max(1,tape[1]),shortened ? "  (trim)" : "");
   ui_dim(); ui_text(78,244,#duration,3,1);
   !recording && strlen(#tape_path) ? (
-    ui_button(14,285,96,24,pf_media_label(#tape_path,linked),linked) && ready && !pending && n>1 ? (
-      mode=pf_media_toggle(#tape_path,tape,1,staging,linked,mouse_cap&8);
-      mode<0 ? rejected=2 : (linked=mode; rejected=0; ui_changed(););
+    ui_button(14,285,96,24,pf_media_label(linked),linked) && ready && !pending && n>1 ? (
+      linked=!linked; rejected=0; ui_changed();
     );
     ui_button(116,285,70,24,"Reload",0) && ready && !pending ?
       rejected=!pf_tape_stage(#tape_path);
     pf_media_basename(#clip_label,#tape_path);
     rejected ? ui_warning() : ui_dim();
     gfx_setfont(3); gfx_x=196*ui_s; gfx_y=285*ui_s;
-    gfx_drawstr(rejected==2 ? "No matching Data file" : rejected ? "Load failed" : #clip_label,4,430*ui_s,309*ui_s);
+    gfx_drawstr(rejected ? "Load failed" : #clip_label,4,430*ui_s,309*ui_s);
   ) : (
     rejected ? ui_warning() : ui_dim();
     ui_text(14,300,rejected ? "Load failed. Drop a mono or stereo audio file." :

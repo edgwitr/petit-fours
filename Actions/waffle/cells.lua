@@ -76,24 +76,20 @@ local function commit(ui,bank,rows,changes,editor)
   for k,v in pairs(changes) do rows[k]=v end
 end
 
-local function transfer(ui,bank,rows,i,j,action)
-  local mark=assert(C.mark,'Mark a source cell with K first')
-  local a,b=mark.i,mark.j
+-- Only saved cells can change places. Arrangement notes reappear on clear.
+local function transfer(ui,bank,rows,i,j,drag)
+  local a,b=drag.i,drag.col
+  if a==i and b==j then return end
   local src,dst=rows[a],rows[i]
-  assert(src and src[b]==mark.clip and not src.bypass,'Mark the source again')
-  assert(a~=i or b~=j,'Choose another cell')
-  local target=dst[j] or {}
-  if action=='swap' then
-    assert(target.file and target.kind,'Swap needs two file clips')
-  else
-    assert(not target.kind and not target.file,'Choose an empty cell or use Swap')
-  end
-  local changes={[i]=bank.edit(dst,j,mark.clip)}
-  if action~='copy' then
-    changes[a]=bank.edit(changes[a] or src,b,action=='swap' and target or nil)
-  end
+  assert(src==drag.row and not src.bypass,'Source changed')
+  local clip,target=src[b],dst[j]
+  assert(clip.file and clip.kind,'Save the source as a clip first')
+  if target and (target.file or target.kind) then
+    assert(target.file and target.kind,'Only saved clips can swap')
+  else target=nil end
+  local changes={[i]=bank.edit(dst,j,clip)}
+  changes[a]=bank.edit(changes[a] or src,b,target)
   commit(ui,bank,rows,changes)
-  if action~='copy' then C.mark=nil end
 end
 
 function C.edit(ui,bank,rows,i,j,action,editor)
@@ -105,9 +101,9 @@ function C.edit(ui,bank,rows,i,j,action,editor)
     g.x,g.y=g.mouse_x,g.mouse_y
     local selected=g.showmenu('Load MIDI or WAV…|'..(clip.kind and clip.file and '' or '#')..'Loop length…|'..
       (clip.file and '' or '#')..'Clear cell|'..(clip.trim and 'Trim WAV (M)|' or (canEdit and '' or '#')..'REAPER MIDI (M)|')..
-      (clip.file and clip.kind and '' or '#')..'Mark source (K)|Copy selected item (9)|'..
-      (C.mark and 'Copy here (U)|Move here (J)|Swap (I)' or '#Mark a source first'))
-    action=({'open','length','clear','edit','mark','item','copy','move','swap'})[selected]
+      (clip.file and clip.kind and '' or '#')..'Copy clip|'..
+      (C.copy and not clip.file and not clip.kind and '' or '#')..'Paste clip|Copy selected item (9)')
+    action=({'open','length','clear','edit','copy','paste','item'})[selected]
     if not action then return end
   end
   if action=='item' then
@@ -115,11 +111,14 @@ function C.edit(ui,bank,rows,i,j,action,editor)
     return 'item'
   end
   local path,bars,body
-  if action=='mark' then
-    assert(clip.file and clip.kind,'Mark a saved MIDI or WAV cell')
-    C.mark={i=i,j=j,clip=clip}
+  if action=='copy' then
+    assert(clip.file and clip.kind,'Copy a saved MIDI or WAV cell')
+    C.copy=clip
     return
-  elseif action=='copy' or action=='move' or action=='swap' then
+  elseif action=='paste' then
+    assert(C.copy and not clip.file and not clip.kind,'Paste into an empty cell')
+    path=C.copy
+  elseif type(action)=='table' and action.row then
     return transfer(ui,bank,rows,i,j,action)
   elseif action=='edit' and clip.trim then
     local defaults=('0,%.6f,%d'):format(clip.count*1000/clip.hz,clip.bars)
@@ -148,6 +147,5 @@ function C.edit(ui,bank,rows,i,j,action,editor)
   elseif action~='clear' then path=action end
   local changed=bank.edit(row,j,path,bars,body)
   commit(ui,bank,rows,{[i]=changed},editor)
-  if C.mark and C.mark.i==i and C.mark.j==j then C.mark=nil end
 end
 return C

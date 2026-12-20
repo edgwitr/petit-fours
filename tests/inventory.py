@@ -76,7 +76,6 @@ assert (direct.keys() | nested.keys()) <= products.keys()
 print(len(songs), 'songs,', len(products), 'products,', sum(map(len, controls.values())), 'slider IDs')
 print('Direct:', len(direct), 'Nested only:', len(nested.keys()-direct.keys()))
 print('No explicit placement:', ', '.join(sorted(products.keys()-direct.keys()-nested.keys())))
-print('Mint/Bloom common controls:', len(set(controls['Mint']) & set(controls['Bloom'])))
 print('| Product | IDs | Direct | Nested | Example |')
 print('| --- | ---: | ---: | ---: | --- |')
 for name in sorted(products):

@@ -4,11 +4,16 @@
 
 macOS の制限付きシェルから REAPER の実行ファイルを直接起動すると、ヘルプ表示でも `_RegisterApplication` で異常終了した（2026-12-18）。この環境ではシェルからの直接起動を避け、実機検証は通常の REAPER の新規タブで行う。
 
+## 操作整理後 ｜ 2026-12-20、REAPER 7.86
+
+- [x] 実機の模擬入力で Mint 32/32（MintSorbet の Sugar Sky を使う）、Icing 20/20、Biscuit 77/77、Nougat 4/4。共通素材 37/37。
+- [ ] 旧相対リンクの別環境での再読込、Clips の実マウスでの移動と交換、Mint に差し替えた 5 曲の音量バランスを確認する。
+
 ## Clips の編集・録音・曲末への追加 ｜ 2026-12-20、REAPER 7.86
 
 - [x] CopyClips.RPP の演奏中に Bells S1 の L を 1 から 2 に変更。停止を挟まず Bells が 2/2、Bass と Biscuit が 1/1 の表示になり、3 本のメーターと出力録音を確認。
 - [ ] 標準 MIDI エディターでのノート変更直後の発音、長い保持音の切替、編集前後を含む H の書き出しは実機で再確認する。版の選択と容量不足時の保留は Lua で検査。
-- [x] MixedClips.RPP で Biscuit の S6 を選んで停止。S8 に Y で録音。96 kHz、ステレオ、32 bit float、230,400 フレーム。録音した S8 と元の S6 を切り替えてドラムを試聴。K → N → U で複製し、S8・S12 が RPP で同じ相対パスを参照することを確認。
+- [x] MixedClips.RPP で Biscuit の S6 を選んで停止。S8 に Y で録音。96 kHz、ステレオ、32 bit float、230,400 フレーム。録音した S8 と元の S6 を切り替えてドラムを試聴。旧操作 K → N → U で複製し、S8・S12 が RPP で同じ相対パスを参照することを確認。
 - [x] S9 への録音を Space でキャンセル。セルは空のまま、追加ファイルなし。S10 を S11 に移し、REAPER の Undo で表示が戻った。
 - [x] H で S8（WAV）→ S6（MIDI）→ S7（WAV）を曲末に追加。保存した RPP で 14.4 秒、16.8 秒、21.6 秒の順に並び、一時 FX が残らないことを確認。再追記も確認。
 - [ ] 外部入力、遅延の大きな FX、複雑なルーティング、演奏中のミュート変更は未検証。実機の入力は 0 チャンネル。
@@ -50,7 +55,7 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 - [x] Ganache の IR 表示と Meringue の数値表示をそれぞれ単体に戻した。畳み込みの import は Ganache・Assort・Charlotte のみ。循環位置の更新は math に移し、Ganache と Meringue から delay への依存を外した。
 
 - [x] [共通 MIDI](tests/midi.py) 12 製品で最初のサンプルに同音2回、離鍵1回、CC64 と CC1 を入力。保存した判定で離鍵順とペダル、Bloom・Charlotte・Cinnamon・Mint・Sprout のみ CC1 平滑化を確認。Tiramisu は専用のイベント処理を維持。
-- [x] [共通素材](tests/media.py) の --data で 44/44、再読込 2/2。ステレオの最終フレームだけ異なる同名 WAV と、取り込み後に変わった PCM を拒否。リンク、埋め込み、短いレコードの保存結果も --check で照合。Prism の Slice・Granita を通して試聴。
+- [x] [共通素材](tests/media.py) の旧版 --data で 44/44、再読込 2/2。ステレオの最終フレームだけ異なる同名 WAV と、取り込み後に変わった PCM を拒否。リンク、埋め込み、短いレコードの保存結果も --check で照合。Prism の Slice・Granita を通して試聴。
 - [x] [Tiramisu](tests/tiramisu_gui.py) 87/87、復元 9/9。声の再利用と無音の打鍵を含む同音連打を追加。v4 一括保存の変更前後で一時フォルダ名を揃えた保存データが一致。同梱 After Dinner は旧マップを含まない。
 - [x] [Patisserie](tests/patisserie_gui.py) 367/367、[Charlotte Duo](tests/charlotte_groups.py) 保存前後 9/9。グループの行数を現行の10セル単位で検査し、声の停止は Mousse の残響と分けて直通と FX 入口で判定。
 - [x] 追跡中の JSFX と共通ファイルで、定義しか直接現れない関数は21個。18個は Recipe が生成する画面呼び出し、残り3個は検査・利用例に参照あり。Sift と Coulis の同じ形の変換式は生成時のパラメータ定義が異なるため保持。MIDI キューは32,768件を維持し、未離鍵数に2,048セルを追加。空の FX 変調枠と未接続部品は第4段階で計測する。
@@ -362,7 +367,7 @@ REAPER 上の模擬操作は 246/246。新旧デモの一時コピーは再生�
 - [ ] [SugarPulse.RPP](Examples/SugarPulse.RPP) の Cutter B で Threshold を 0%、30%、70% と変え、シンセだけが間引かれるのを聴く。Sprinkle E を Hold から Random に切り替え、発音位置が変わらないことを確認する。
 - [ ] [PearlDrift.RPP](Examples/PearlDrift.RPP) で Wafer B を描き替え、Pearl A の Major と Min pent を聴き比べる。Sugar E の Tune を −12 から 0 に戻すと Cinnamon D と同じ音程になる。
 - [ ] [Clockwork.RPP](Examples/Clockwork.RPP) を停止中に Run で試聴し、Stop で消音する。再生中は Biscuit と同期し、停止後に試聴が勝手に再開しないことを確認する。
-- [ ] Wafer A の 14・15 段目をつないだ音と、14 段目を右クリックでゼロにした音を比べる。Wafer B で音程だけを変える。
+- [ ] Wafer A の 14・15 段目をつないだ音と、14 段目をダブルクリックでゼロにした音を比べる。Wafer B で音程だけを変える。
 - [ ] [Marbling.RPP](Examples/Marbling.RPP) で Fold の Depth を 0% にしてステップの動きが止まるのを聴く。Blend の両端で Cinnamon と Flour を聴き分ける。
 - [ ] 同じデモで MIDI Pitch と Velocity を片方ずつ外し、音域による明るさと打鍵による音色の変化を比べる。
 - [ ] [デモ](Examples/Patisserie.RPP) で Bowl の C と F を交互に切り、Flour の短い打鍵音と Cinnamon の余韻を確認する。
@@ -386,7 +391,7 @@ REAPER 上の模擬操作は 246/246。新旧デモの一時コピーは再生�
 
 ## Wafer・Icing ｜ 単体エディタ
 
-- [ ] Wafer を 16 ステップに変更し、Icing でも右端までドラッグする。右クリックで 1 点を中央に戻し、別名保存して開き直す。
+- [ ] Wafer を 16 ステップに変更し、Icing でも右端までドラッグする。ダブルクリックで 1 点を中央に戻し、別名保存して開き直す。
 
 - [ ] [Wafer.RPP](Examples/Wafer.RPP) で Cinnamon の Position が 2 拍で 8 段階を巡り、Fold の Blend が滑らかに動く。Wafer の 1 段目を変えると次の周回で音色が変わる。
 

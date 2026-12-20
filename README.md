@@ -1,6 +1,6 @@
 # Petit Fours
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全80種。Init を除く308種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全79種。Init を除く299種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。REAPER 7.35 で動作確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -38,7 +38,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全8
 | --- | --- | --- |
 | モジュラーシンセ | [Patisserie](#patisserie) | 空のパネルに発振器を置き、出力につなぐ |
 | ドラムマシン | Biscuit | MIDI や内蔵の 16 ステップでリズムを作る |
-| 植物のシンセ | Sprout、Mint、Bloom | それぞれの楽器に備わった発振器や変調機能で音色を作る |
+| 植物のシンセ | Sprout、Mint | それぞれの楽器に備わった発振器や変調機能で音色を作る |
 | お菓子の詰め合わせ | Assort、Charlotte Preview | レーンにモジュールを並べ、信号の流れと変調を組み立てる |
 
 共通 MIDI 発音部では、同じチャンネルの同じ鍵を重ねたとき、押した順に1音ずつ離鍵する。古い声が既に消えていても、その離鍵で新しい声は止まらない。ペダル中は離した声をペダル解除まで保持する。重なった音が従来より長く鳴る場合がある。
@@ -59,7 +59,7 @@ Velocity は接続先だけに効く。Plate につながる Yeast の余韻が�
 ### 部品と配線
 
 - **Objects** の + Add で Sugar（発振器）、Yeast（ADSR）、Salt（VCA）、Flour（ノイズ）、Cinnamon（ウェーブテーブル）、Sift（フィルター）、Ratio（変調演算）、Wafer（ステップ）、Icing（描画 LFO）、Fold（クロスフェード）、Pearl（音階クオンタイザー）、Whisk（クロック）、Cutter（比較器）、Sprinkle（サンプル＆ホールド）、Slice（サンプラー）を合計 12 個まで自由に組み合わせる。7 個目から下のボタンでページを切り替える。文字 A〜L は部品の ID。Up / Down で並べ替えても音と配線は変わらない。
-- **Parameters** は選択した部品の設定。ノブは Shift で微調整、ダブルクリックまたは右クリックで初期値に戻す。
+- **Parameters** は選択した部品の設定。ノブは Shift で微調整、ダブルクリックで初期値に戻す。
 - **I/O** の入力名を押すと接続元を選べる。Off で切断する。送り手の **Route to...** からも複数の宛先に接続できる。チェック付きの項目を選び直すと切断、replace はその端子の接続元を置換する。循環する候補は表示されない。
 - **Bowl** で各部品の送信を切り替える。部品側の Connect / Disconnect も同じ操作。Plate の Audio には Bowl、Sugar、Flour、Cinnamon、Salt、Sift、Fold のいずれかを選べる。Remove で部品を削除すると、その部品に関わる接続だけが消える。
 - **MIDI / Keyboard** は 12 枠の外にある。Gate、Pitch、Velocity を選んで **Route to...** から配線する。Pitch は鍵盤の位置、Velocity は打鍵の強さを各音ごとに 0〜1 で送る。発振器の Note モードは配線なしでも鍵盤の音程を追う。
@@ -124,7 +124,7 @@ Velocity は接続先だけに効く。Plate につながる Yeast の余韻が�
 - **Sift** の Audio に音声、Cutoff に変調元を選ぶ。Low pass / Band pass / High pass を切り替え、Depth で変調幅を ±4 オクターブまで指定できる。たとえば 600 Hz に Depth +2 で Yeast をつなぐと、最大 2400 Hz まで開く。曲線と右の周波数は発音中の 1 ボイスを表示する。
 - **Ratio** は Input A と Input B に変調元を選び、Amount A / B でそれぞれの強さと向きを調整する。未接続の入力は 0。積、和、差、最小、最大、平均のいずれかを選び、結果を −100〜+100% に収める。A、B、Out のメーターは発音中の 1 ボイスを表示する。出力は変調専用で、別の Ratio にも送れる。
 - **Wafer J** は Song で 2 拍を 16 ステップに分け、**Icing K** は Note で Cinnamon A の Pitch を打鍵ごとに揺らす。いずれも Cycle は 1 周の拍数。Song は全ボイスが同じ位置を共有し、再生中は曲の拍に合わせる。Note は鍵盤を押すたびにその音だけ先頭から始める。
-- Wafer の段数は 1〜16、Icing は 64 点。グラフをドラッグして描き、右クリックで 1 点、Clear で全体を中央の 0 に戻す。新しい接続先は **Route to...** から選ぶ。
+- Wafer の段数は 1〜16、Icing は 64 点。グラフをドラッグして描き、ダブルクリックで 1 点、Clear で全体を中央の 0 に戻す。新しい接続先は **Route to...** から選ぶ。
 - Sugar、Cinnamon、Flour は Level を下げても変調に使える。音量にエンベロープを付けるには Yeast と Salt を組み合わせる。
 
 部品と配線はプロジェクトに保存する。旧固定枠のパッチは自動変換されない。REAPER から Plate、Voice mode、Macro 1〜8 を操作できる。[開発ロードマップ](ROADMAP.md)
@@ -132,7 +132,6 @@ Velocity は接続先だけに効く。Plate につながる Yeast の余韻が�
 ## デモを聴く
 
 [Mint Sorbet](Examples/MintSorbet.RPP) は低音とリードの掛け合い、
-[Bloom](Examples/Bloom.RPP) は低い単音に高い和音が重なる瞬間、
 [Candy Rush](Examples/CandyRush.RPP) は同じ演奏をラックに通したときの変化を聴ける。
 同梱の WAV は以前の演奏。新しい MIDI は各 RPP に埋め込んである。
 
@@ -146,8 +145,8 @@ Velocity は接続先だけに効く。Plate につながる Yeast の余韻が�
 [Glasshouse.RPP](Examples/Glasshouse.RPP) の 1 番をミュートすると、旧 Molasses と同じ Cinnamon のベースと Biscuit の 4 小節を聴ける。Dry を軸にキックは Deep、クラップは Crisp、ハットとベルは Alloy。キックの減衰を延ばすと、ベースとの重なりが変わる。
 
 - [Biscuit.RPP](Examples/Biscuit.RPP) では内蔵ビートを再生しながら左上でキットを替えられる。パッドを押し、ステップ上の **Kit** で追従、音色名で固定。下線が固定の目印。**All follow kit** で固定を一括解除する。
-- **Kick / Snare / CH / OH** を選ぶと左上に調整バーが出る。左右ドラッグでキックの減衰、スネアの胴鳴り、開閉別のハットの明るさを調整し、右クリックで 50% に戻す。次の打音から反映される。
-- **Pattern** は REAPER のテンポに同期する。パッドを押して音を選び、下のステップをクリックすると通常、アクセント、休符の順に変わる。Shift + クリックでゴーストノート、右クリックで休符。ステップを編集すると自動で Pattern に切り替わる。
+- **Kick / Snare / CH / OH** を選ぶと左上に調整バーが出る。左右ドラッグでキックの減衰、スネアの胴鳴り、開閉別のハットの明るさを調整し、ダブルクリックで 50% に戻す。次の打音から反映される。
+- **Pattern** は REAPER のテンポに同期する。パッドを押して音を選び、下のステップをクリックすると通常、アクセント、休符の順に変わる。Shift + クリックでゴーストノート。ステップを編集すると自動で Pattern に切り替わる。
 - **Load** で Four Floor、Pocket、Fill または Clear を選ぶと全パートを書き換える。FACTORY の音色変更では打ち込みを保持する。Swing は内蔵パターンにだけ効く。
 - **MIDI** が新規挿入時の初期設定。パッドの左から順に 36、38、39、42、46、43、50、37、56、49。CH で OH の余韻を止められる。
 
@@ -268,14 +267,14 @@ Popcorn は音符ボタンで拍を選ぶ。ラック版では片側 159998 サ�
 上限に達すると **Rack time limit** と実際の時間を表示する。長い反響には単体版を使える。
 Spatula ではピークと相関を確認できる。Caramel の遅延は並列レーンと全体の Mix で自動補正する。
 
-[Coulis.RPP](Examples/Coulis.RPP) では Bloom → 単体 EQ の Coulis → Assort の順に通す。
+[Coulis.RPP](Examples/Coulis.RPP) では Mint → 単体 EQ の Coulis → Assort の順に通す。
 FX チェーンで Assort を選び、Macro 1 で低域を削り、Macro 2 で高域の明るさを調整できる。
 Sift を選ぶと左下の名前の右にモードが出る。ここで **High pass** を選べる。
 Coulis は Bell、Low shelf、High shelf、Notch を切り替えられる。複数帯域を調整するときは必要な数だけ並べる。
 Turntable、Press、Twist、Popcorn、Mousse、Caramel、Shell、Flan、Palmier、Cassata、Toffee、Nougat、Quince の追加パラメーターは **More >** から開く。
 保存形式は v4。旧形式を読み込むと初期パッチに戻る。
 
-[Assort.RPP](Examples/Assort.RPP) を再生すると Bloom の後段に Assort が入る。
+[Assort.RPP](Examples/Assort.RPP) を再生すると Mint の後段に Assort が入る。
 初期設定の Peach Melba では Macro 1 を上げると Sift のフィルターが開き、
 Macro 2 を上げるとフィルターの原音が混ざる。Ripple の Depth は LFO A で動く。
 Factory presets で Carousel（A の後で B と C を並列処理）、Sugar Glass（リング変調）、Empty rack も選べる。
@@ -288,9 +287,9 @@ Factory presets で Carousel（A の後で B と C を並列処理）、Sugar Gl
 - **Weight** は並列グループ内の混合比。100 と 100 は半々、100 と 50 は 2 対 1。全て 0 ならそのグループは無音。旧 2 レーン形式の内部設定は読み込めない。
 - **+ Add mod** で LFO、Wafer、Icing、Ratio を合計 6 基まで追加できる。A〜F の空き枠を順に使う。x で削除すると、その枠を参照する FX と Ratio の接続も外れる。
 - **LFO** は名前を押すと波形を拡大し、Hz / beats、Phase、Bi / Uni を編集できる。Charlotte の Global と同じ操作で、全レーンが同じタイミングで揺れる。
-- **Wafer** は 1〜16 ステップ、**Icing** は 64 点の曲線。名前で編集画面を開き、ドラッグで描く。右クリックで 1 点、Clear で全体を中央に戻す。beats を上下にドラッグして 1 周を 0.25〜16 拍に設定する。再生中は曲位置に同期し、停止中も進む。Done で一覧に戻る。
+- **Wafer** は 1〜16 ステップ、**Icing** は 64 点の曲線。名前で編集画面を開き、ドラッグで描く。ダブルクリックで 1 点、Clear で全体を中央に戻す。beats を上下にドラッグして 1 周を 0.25〜16 拍に設定する。再生中は曲位置に同期し、停止中も進む。Done で一覧に戻る。
 - **Ratio** の A と B は Zero、Macro 1〜8、自分より前の枠から選ぶ。掛け算、足し算、引き算、最小、最大、平均に対応。マクロは 0〜1、波形と演算結果は −1〜1。Ratio を重ねて複数の変調元を 1 つのノブに送れる。
-- **+ Mod** で変調元を選び、深さの右の **+** で最大 4 つまで重ねる。**Edit** で一覧を開き、各行の深さを正負の両方向にドラッグする。**Del** はその行だけ解除する。短い縦線は変調後の値を示す。数値は上下ドラッグ、Shift で微調整、右クリックかダブルクリックで初期化。
+- **+ Mod** で変調元を選び、深さの右の **+** で最大 4 つまで重ねる。**Edit** で一覧を開き、各行の深さを正負の両方向にドラッグする。**Del** はその行だけ解除する。短い縦線は変調後の値を示す。数値は上下ドラッグ、Shift で微調整、ダブルクリックで初期化。
 - REAPER には Input、Output、Mix、Macro 1〜8 を公開。内部設定はプロジェクトまたは REAPER の FX プリセットに保存する。
 
 ### Mille Stripe で試す
@@ -299,53 +298,13 @@ Assort の **Factory presets** または Charlotte 右上の **FX + Mods presets
 
 ## 変調を試す
 
-Wafer は 1〜16 ステップ、Icing は 64 点を直接編集できる。単体版の Cycle は 1 周の拍数。Icing は波形名から基本 5 波形と Draw を切り替えられる。Phase は開始位置。Beats の Song は曲位置に追従し、Free は連続、Note は最後の打鍵でリセットする。Hz では Free と Note が使える。Out は 1 本で、0〜100% をブロック単位で更新する。右クリックで 1 点、Clear で全体を中央（Out 50%）に戻す。点はプロジェクト内に保存する。旧版の各点のオートメーションは引き継がない。旧版からのリンクは新しい Out につなぎ直す。
+Wafer は 1〜16 ステップ、Icing は 64 点を直接編集できる。単体版の Cycle は 1 周の拍数。Icing は波形名から基本 5 波形と Draw を切り替えられる。Phase は開始位置。Beats の Song は曲位置に追従し、Free は連続、Note は最後の打鍵でリセットする。Hz では Free と Note が使える。Out は 1 本で、0〜100% をブロック単位で更新する。ダブルクリックで 1 点、Clear で全体を中央（Out 50%）に戻す。点はプロジェクト内に保存する。旧版の各点のオートメーションは引き継がない。旧版からのリンクは新しい Out につなぎ直す。
 
 [Wafer.RPP](Examples/Wafer.RPP) では Wafer が 2 拍を 8 ステップに分けて Cinnamon の Position を動かす。
 Milk は Fold の Blend を周期的に動かし、Caramel を通した音と原音を行き来する。
 同じ接続を作るには、同一トラックの FX チェーンで Wafer を Cinnamon の前に置く。Cinnamon の Position を動かし、Param → Parameter modulation/MIDI link で前段の Wafer の Out を選ぶ。MIDI ノートを弾き、リンクの Scale で動きの幅を調整する。
 
 並列処理には 3/4ch が空いている 4ch トラックを使う。Flake → Caramel → Fold の順に置くと、Flake が原音を 3/4ch に複製し、Caramel が 1/2ch を加工する。Fold の Blend で加工音と原音を混ぜる。独立した音量で足す場合は Fold の位置に Batter を置く。
-
-## Bloom を弾く
-
-[Bloom.RPP](Examples/Bloom.RPP) の Borage で和音を鳴らし、Routing で Cascade と Mix を切り替える。
-Cascade では A が B に FM をかけ、その出力で C のウェーブテーブルを走査する。
-Mix では 3 基の音量を保ったまま発振器間の変調が止まる。
-
-### Main
-
-Init は Mint と同じ 2 基の音から始まる。OSC C の波形を選んで 3 基目を加える。
-各発振器は最大 5 声のステレオユニゾン。Voices を 2 以上にして Detune と Width で広がりを調整する。
-Pulse ではパルス幅、Table では波形の位置を編集できる。波形表示は変調前の基本波形。
-同時発音は 8 音。Amp ADSR、フィルター、出力と 4 本のマクロは Mint と共通。
-
-### Routing
-
-発振器の Level は直接聴こえる音量、矢印のノブは別の発振器に送る深さを決める。
-Level が 0 でも変調を送れる。Off にすると送信も止まる。
-
-| 図 | 変調の向き |
-| --- | --- |
-| Mix | 独立した 3 基を混ぜる |
-| Cascade | A → B → C |
-| Parallel | A と B がそれぞれ C を変調 |
-| Split | A → B、C は独立 |
-| Fan | A が B と C を変調 |
-| Pair | B → C、A は独立 |
-
-受け側で Phase、Ring、FM、Sync、Scan を選ぶ。Sync の送り側には周期波形が必要。
-Scan は Table の Position を動かす。Noise は入力を受けない。
-下段には Sub、Noise、Drive、コーラス、テンポ同期ディレイがある。
-
-### Modulation
-
-Main は Mint と同じ 16 列。OSC C + Routing で C の 5 項目、各 Table の位置、経路ごとの深さを編集する。
-どちらも交点を上下にドラッグし、ダブルクリックでゼロに戻せる。
-[Unfold.RPP](Examples/Unfold.RPP) は Wheel 行から Cut、C Tbl、A > B、B > C を同時に動かす。
-[Lilac.RPP](Examples/Lilac.RPP) は Parallel で 2 基から C に変調を送る例。
-Tone、Blend、Width、Motion は全画面で操作でき、Motion は LFO B の深さを専用の行で調整する。
-旧 Bloom のパラメーター配置とは互換性がない。
 
 ## 録った音を弾く
 
@@ -369,7 +328,7 @@ Tone、Blend、Width、Motion は全画面で操作でき、Motion は LFO B の
 - 中央の **Sources** では **Play** で元の音を試聴し、素材名で選択ゾーンだけを差し替える。IN / OUT は全長に戻り、Root、鍵域、音量、マクロは維持される。**Refs** の数字で使用ゾーンを巡回する。参照数ゼロの追加素材は再利用や再読込で消える。
 - **Factory** は Ceramic Cup（陶器）、Walnut（短い木の打音）、Sugar Glass（ガラスの響き）、Velvet（柔らかい持続音）。全て C4、48 kHz、1.2 秒の合成素材。プロジェクトには ID だけを保存する。
 - 取り込み後に波形下の **Embedded** を押すと **Linked** になり、共有する全ゾーンが絶対パスで外部音声を参照する。配布時は埋め込み推奨。埋め込み保存後は元のファイル名だけを保持する。
-- Tiramisu・Slice・Granita 共通で、REAPER/Data 配下から取り込んだ素材は **Embedded** または **Linked** を Shift＋クリックすると **Relative** にできる。RPP の場所には依存しない。移動先でも Data 以下を同じ構成にする。切替時に元ファイルと相対名で開いた音声のレート・長さ・チャンネル数・全サンプルを照合し、取り込み済みの音とも比較する。読めない場合や不一致、上限で短縮した素材は元の設定を保つ。切替後のファイル変更は検出し続けないので、移動時は同じ素材をコピーする。
+- Tiramisu・Slice・Granita の保存方式は **Embedded**（初期値、曲に埋め込み）と **Linked**（外部参照）の 2 種類。旧 Relative は Linked と表示し、保存済みの相対名で読み込む。別の環境で使う場合は同じ Data 配下に素材を用意するか、元の環境で埋め込みに戻して保存する。
 - リンク切れや長さ・レート・チャンネル数の変更時は該当素材だけ無音になる。**Relink all refs...** を押して同じフレーム数・レート・チャンネル数の WAV をドロップすると全参照を再接続する。内容の同一性は検査しない。通常のドロップは選択中の1ゾーンだけを新しい埋め込み素材に替える。
 - 右の **Show macros** から Gain、Pan、Tune にそれぞれ M1〜M8 を一つ選び、右隣で変化量を指定する。下の M1〜M8 は全ゾーン共通で REAPER からも操作できる。次の打鍵から反映。
 
@@ -404,7 +363,7 @@ TABLE から Classic、Mille Crepe、Caramel、Rock Candy、Raspberry、Petit Fo
 
 Cinnamon 単体版、Charlotte、Patisserie には、それぞれ内蔵 6 種とは別に編集用の **User** が 1 つある。ファクトリー波形はすべてコードで生成する。
 
-- **描く**　内蔵波形を Position で選び、**Draw copy** でその一断面をコピーする。ドラッグして離すと音が変わる。右クリックで 1 点をゼロに、Clear で 1 枚を消音。Duplicate は末尾に複製し、Delete は選択中の 1 枚を取り除く。Done で立体表示に戻る。
+- **描く**　内蔵波形を Position で選び、**Draw copy** でその一断面をコピーする。ドラッグして離すと音が変わる。ダブルクリックで 1 点をゼロに、Clear で 1 枚を消音。Duplicate は末尾に複製し、Delete は選択中の 1 枚を取り除く。Done で立体表示に戻る。
 - **読み込む**　1 周期なら **Single cycle**（4〜4096 サンプル）。連結した波形なら 1 周期の長さを 32〜4096 の 2 の累乗から選び、モノ WAV を画面にドロップする。最大 25 枚、末尾の端数は unused に表示。たとえば 2,048 サンプル × 8 枚なら **2048 samples** を選ぶ。長い録音からの自動音程検出は行わない。
 - **弾く**　Position または CC1 で先頭から末尾までを連続的に動かす。**Edit frames** の左右ボタンで描きたい波形を選ぶと Position も移動する。1 枚だけなら Position で音は変わらない。
 - **単体版で切り替える**　**User > Factory** と **Return to User** で往復できる。新しい WAV の読み込み成功時と **Replace User** は、既存の User を置き換える。
@@ -437,13 +396,13 @@ Cinnamon 単体版、Charlotte、Patisserie には、それぞれ内蔵 6 種と
 - Yeast（H）は各 MIDI ノートの ADSR を計算し、最大値を Out に送る。ノートごとに変調先を分けるなら Patisserie の Yeast を使う。
 - 単体版の Out は 0〜100% で、オーディオブロックごとに更新する。速い変調には Patisserie の内部配線を使う。
 
-## トラックから Mint と Bloom を操作する
+## トラックから Mint を操作する
 
-[MintGarden.RPP](Examples/MintGarden.RPP) と [Lilac.RPP](Examples/Lilac.RPP) では、
+[MintGarden.RPP](Examples/MintGarden.RPP) では、
 FX ウィンドウを閉じたまま Tone、Blend、Width、Motion を上下にドラッグできる。
 Shift で微調整、ダブルクリックで 0% に戻る。各マクロの効き方は音色の変調設定によって変わる。
 
-自分のプロジェクトでは FX チェーンで Mint または Bloom を右クリックし、
+自分のプロジェクトでは FX チェーンで Mint を右クリックし、
 Show embedded UI in TCP（トラック）または MCP（ミキサー）を有効にする。
 表示が小さいときはトラックやミキサーの高さを広げる。枠に合わせて横一列、2 × 2、縦一列に切り替わる。
 
@@ -460,7 +419,7 @@ Sub は鍵盤の 1 オクターブ下の正弦波。Drive はフィルターの�
 音をまとめた後に Ripple のコーラス、Popcorn のテンポ同期ディレイの順に通る。
 
 **MODULATION** の縦が変調元、横が変調先。たとえば Lime Fizz で LFO A 行の A PW 列を
-上下にドラッグするとパルス幅の揺れが変わる。Shift で微調整、ダブルクリックか右クリックでゼロに戻る。
+上下にドラッグするとパルス幅の揺れが変わる。Shift で微調整、ダブルクリックでゼロに戻る。
 A/B st は音程、Wid はユニゾンの幅。Random は打鍵ごとに変わる。
 
 両画面の下にある 4 本のマクロは REAPER からも操作できる。FACTORY の 34 音色にはすべて割り当て済み。
@@ -584,7 +543,7 @@ Peppermint のフィルターが開いたところで 2 Blend を上げると、
 4. REAPER の FX パラメータ一覧から Macro 1 を選んでオートメーションを描く。Macro 1〜8 はそれぞれ独立して制御できる。
 
 SOURCES では Velocity などを選んで同じ手順で割り当てる。各変調元と各 Macro に対して 10 個の行き先を同時に使える。
-選択中の接続先はオレンジの輪で示す。下段の各値は上下ドラッグで調整、ダブルクリックか右クリックで解除。
+選択中の接続先はオレンジの輪で示す。下段の各値は上下ドラッグで調整、ダブルクリックで解除。
 Assign は 1 回ごとに解除され、接続済みのノブを指定するとその接続を外す。
 MOD MATRIX の 4 本は独立しており、同じ組み合わせを追加すると深さが加算される。
 
@@ -599,8 +558,8 @@ MACROS の 5 Depth を上げると、今度は拍に合わせてフィルター�
 
 - RACK で LFO C を選ぶ。A tune、B tune の深さをそれぞれ +3% にすると最大 ±36 セント。
 - 各深さの下の Direct をクリックして Wheel を選ぶ。代わりに Macro 5 などを選べば REAPER から深さを自動化できる。
-- Direct に戻すには制御元の名前を右クリックする。深さを 0 に戻すと制御元も解除される。
-- LFO グラフ下の波形名から Sine、Triangle、Rise、Fall、Square を選ぶ。右クリックで Sine に戻る。
+- Direct に戻すには制御元のメニューから Direct を選ぶ。深さを 0 に戻すと制御元も解除される。
+- LFO グラフ下の波形名から Sine、Triangle、Rise、Fall、Square を選ぶ。
 
 深さを制御できるのは SOURCES の 50 接続と RACK の 60 接続。変調元 × 深さ × 制御元を各ボイスで加算する。
 LFO など負の値も出す制御元は、負の区間で変調方向が反転する。
@@ -637,7 +596,7 @@ C〜H の空き枠で **+ More...** を押すと 次の 4 種類を選べる。�
 | Draw LFO | 64 点の間を直線で補間し、最後から先頭へつなぐ。速度は波形 1 周単位 |
 | Math | 上下の入力と中央の演算を選ぶ。乗算、加算、上から下を引く減算、最小、最大、平均。出力を −1〜+1 に制限する |
 
-Step と双極の Draw では中央線が 0。右クリックで 1 点を 0 に戻し、Clear で全体を消す。
+Step と双極の Draw では中央線が 0。ダブルクリックで 1 点を 0 に戻し、Clear で全体を消す。
 ほかの枠やタブを選ぶと編集欄が切り替わる。速度の単位をクリックすると Hz と beats を切り替えられる。
 テンポ同期は周期を合わせる方式で、再生位置には追従しない。
 
@@ -653,7 +612,7 @@ Env C が打鍵から 220 ms でフィルターを開き、Env D が 870 ms か�
 
 1. 空き枠で **+ ADSR** を押す。C〜H の 6 枠には 6 種類のモジュールを混在できる。
 2. A（Attack）、D（Decay）、R（Release）はミリ秒、S（Sustain）は %。数値を上下にドラッグして変更する。
-   Shift で微調整、ダブルクリックか右クリックで初期値に戻す。
+   Shift で微調整、ダブルクリックで初期値に戻す。
 3. **Assign** から Cutoff などを選ぶ。別の変調の深さを動かすには、その接続の **Direct** から Env C などを選ぶ。
    Petals では RACK の LFO E を選ぶと A tune と B tune に Env D が表示される。
 
@@ -746,7 +705,7 @@ FACTORY から音色を選ぶと、その製品の設定が切り替わる。Pat
 | FX | プリセット |
 | --- | --- |
 | Biscuit | Arcade, Neon Room, Deep Pocket, Night Drive |
-| Bloom | Viola, Rose, Pansy, Borage, Lilac, Hibiscus, Jasmine, Unfold, Glass Current |
+
 | Sugar | Ramp, Pulse, A3 Tone |
 | Yeast | Puff, Rise |
 | Syrup | Snap, Silk |
@@ -847,7 +806,7 @@ Pulse は毎秒 4 回の音量変化、Glass は原音を残さず金属的な�
 更新前から開いている FX は再読み込みする。
 
 - ノブを上にドラッグすると値が増え、下にドラッグすると減る。Shift を押しながら動かすと変化量が 1/10 になる。
-- 選択肢はクリックで直接切り替える。同じノブや選択肢をダブルクリック（0.4 秒以内）または右クリックするとその項目だけ初期値に戻る。
+- 選択肢はクリックで直接切り替える。同じノブや選択肢をダブルクリック（0.4 秒以内）するとその項目だけ初期値に戻る。
 - Sprout の折れ線は ADSR の概形。VOICES の数字は MIDI ノート番号で、青はリリース中の音。
 - Ripple、Turntable、Twist の線は左右の変調の概形で、色付きが左、灰色が右。Crumb は正弦波を処理した模式図。
 

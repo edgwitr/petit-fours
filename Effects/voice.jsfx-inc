@@ -12,7 +12,7 @@ function pf_voice_start(note, ch, vel) local(i, p, best, score, low) (
     i += 1;
   );
   p = best;
-  // Keep live state for Mint/Bloom. Charlotte resets its envelopes on the new stamp.
+  // Keep live state for Mint. Charlotte resets its envelopes on the new stamp.
   p[0] == 0 ? memset(p,0,stride);
   p[0] = p[13] = 1; p[1] = note; p[2] = ch; p[3] = (age += 1);
   p[4] = sqrt(vel/127); p[11] = pf_voice_press(note,ch);

@@ -15,7 +15,7 @@ function tir_peaks(id,t) local(i,j,k,lo,hi,x,n,peak,gen,c,ch,base) (
     wave_scale=59/ch/max(0.00001,peak); cached_id=id; cached_gen=gen;
   );
 );
-function tir_wave() local(z,id,t,n,stop,state,i,x,left,right,y,pos,hit,side,ch,c,base,mid,mode) (
+function tir_wave() local(z,id,t,n,stop,state,i,x,left,right,y,pos,hit,side,ch,c,base,mid) (
   z=tir_row(model,selected); id=z[0]; t=tir_tape(id); n=t[0]; state=tir_mode(id);
   ui_panel(14,466,544,216);
   pf_media_basename(#tr,900+id);
@@ -34,7 +34,7 @@ function tir_wave() local(z,id,t,n,stop,state,i,x,left,right,y,pos,hit,side,ch,c
     left=30+512*z[6]/n; right=30+512*stop/n;
     hit=ui_hit(25,504,523,128);
     side=abs(ui_x-left)<abs(ui_x-right) ? 1 : 2;
-    hit && (ui_reset || (ui_click && ui_double(-(z+5+side),-3))) ? (
+    hit && ui_click && ui_double(-(z+5+side),-3) ? (
       z[5+side] ? (z[5+side]=0; ui_changed(););
     ) : hit && ui_click ? (
       wave_drag=side; wave_old=z[5+side]; wave_x=ui_x;
@@ -70,9 +70,8 @@ function tir_wave() local(z,id,t,n,stop,state,i,x,left,right,y,pos,hit,side,ch,c
   ui_ink(); ui_text(30,655,#tr,3,0);
   tir_builtin(id) ? (ui_dim(); ui_text(427,655,"Drop WAV to replace this zone",3,1);) : (
     state[0]!=2 && (state[0] || pf_media_filename_offset(900+id)) ? (
-      ui_button(255,641,96,28,pf_media_label(900+id,state[0]),state[0]) ? (
-        mode=pf_media_toggle(900+id,t,ch,scratch,state[0],mouse_cap&8);
-        mode<0 ? notice=8 : (state[0]=mode; ui_changed(););
+      ui_button(255,641,96,28,pf_media_label(state[0]),state[0]) ? (
+        state[0]=!state[0]; ui_changed();
       );
     ) : (ui_dim(); ui_text(303,655,state[0] ? "Missing" : "Embedded",3,1););
     ui_button(358,641,184,28,relink ? "Cancel relink" : "Relink all refs...",relink==id) ?
