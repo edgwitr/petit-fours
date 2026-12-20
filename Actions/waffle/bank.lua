@@ -1,5 +1,6 @@
 -- Files stay relative to the project. Each track stores its own slots.
-local B={stride=80,capacity=8388608,maxBars=2048,maxCols=65536}
+local B={stride=80,capacity=8388608,maxBytes=8*1024*1024,maxBars=2048,maxCols=65536}
+B.printFrames=(B.maxBytes-44)//8 -- stereo float WAV, including its header
 local function checkBars(n)
   assert(n>=1 and n<=B.maxBars and n%1==0,'Choose 1 to '..B.maxBars..' bars')
   return n
@@ -122,7 +123,7 @@ end
 
 local function read(path)
   local f=assert(io.open(path,'rb'))
-  local s=f:read(8388609) or ''
+  local s=f:read(B.maxBytes+1) or ''
   f:close()
   return s
 end
@@ -189,8 +190,15 @@ local function writeAudio(clip,frames,at)
 end
 
 B.key='P_EXT:PetitFoursClips'
+local function withBars(clip,bars)
+  local copy={}
+  for k,v in pairs(clip) do copy[k]=v end
+  copy.bars=checkBars(bars)
+  return copy
+end
+
 local function parse(file,body,bars)
-  assert(#body<=8388608,'Clip exceeds 8 MiB')
+  assert(#body<=B.maxBytes,('Clip exceeds %d MiB'):format(B.maxBytes//1048576))
   local kind=file:lower():match('%.(%w+)$')
   if kind=='midi' then kind='mid' end
   assert(kind=='wav' or kind=='mid','Choose a MIDI or WAV file')
@@ -204,7 +212,7 @@ local function extend(row,col)
   for j=#row+1,col do row[j]={} end
 end
 
-function B.row(folder,number,track,source)
+function B.row(folder,number,track,source,samples)
   local row={folder=folder,track=track,source=source,{},{},{},{}}
   local ok,s=reaper.GetSetMediaTrackInfo_String(track,B.key,'',false)
   if ok and s~='' then
@@ -216,7 +224,13 @@ function B.row(folder,number,track,source)
       assert(file:match('^Clips/') and not file:find('..',1,true),'Invalid clip path')
       local path=folder..'/'..file
       if reaper.file_exists(path) then
-        row[col]=parse(file,read(path),tonumber(bars))
+        local shared=samples and samples[file]
+        if shared then
+          row[col]=withBars(shared,tonumber(bars))
+        else
+          row[col]=parse(file,read(path),tonumber(bars))
+          if samples and row[col].sample then samples[file]=row[col] end
+        end
       else
         row[col]={file=file,bars=tonumber(bars),missing=true}
       end
@@ -278,10 +292,7 @@ function B.edit(row,col,path,bars,body)
   elseif bars then
     local old=row[col]
     assert(old.kind,'Empty clip')
-    local copy={}
-    for k,v in pairs(old) do copy[k]=v end
-    copy.bars=checkBars(bars)
-    nextRow[col]=copy
+    nextRow[col]=withBars(old,bars)
   else
     nextRow[col]=row.source and row.source[col] or {}
   end
@@ -303,13 +314,16 @@ function B.directory(lane,at,n,lengths,row)
 end
 
 function B.layout(rows,ordinary,reserved)
-  local lanes,slots,frames={},0,0
+  local lanes,slots,frames,seen={},0,0,{}
   for i,row in ipairs(rows) do
     local midi,audio=false,false
     if row and not row.bypass then
       for _,clip in ipairs(row) do
         slots=slots+6*#clip
-        frames=frames+(clip.count or 0)
+        if clip.count and not (ordinary and seen[clip.sample]) then
+          frames=frames+clip.count
+          if clip.sample then seen[clip.sample]=true end
+        end
         midi=midi or #clip>0
         audio=audio or clip.count~=nil
       end

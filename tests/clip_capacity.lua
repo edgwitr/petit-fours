@@ -40,6 +40,12 @@ local function wav(format,data)
   local fmt=string.pack('<I2I2I4I4I2I2',format,2,48000,384000,8,32)
   return 'RIFF'..string.pack('<I4',36+#data)..'WAVEfmt '..string.pack('<I4',16)..fmt..'data'..string.pack('<I4',#data)..data
 end
+assert(bank.printFrames*8+44<=bank.maxBytes and (bank.printFrames+1)*8+44>bank.maxBytes)
+local limit=bank.maxBytes
+bank.maxBytes=52
+local tiny=wav(3,string.pack('<ff',.5,-.75))
+assert(parse('wav',tiny)[1].count==1 and not pcall(parse,'wav',tiny..'x'))
+bank.maxBytes=limit
 local floats=parse('wav',wav(3,string.pack('<ff',.5,-.75):rep(16)))
 local pcm=parse('wav',wav(1,string.pack('<i4i4',-1073741824,536870912)))
 assert(pcm[1].sample(0)==-.5 and select(2,pcm[1].sample(0))==.25)

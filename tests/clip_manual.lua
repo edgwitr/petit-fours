@@ -39,7 +39,7 @@ reaper={
   GetSetRepeatEx=function(_,v) if v>=0 then rep=v end return rep end,
   ValidatePtr=function() return true end,atexit=function(f) exit=f end,defer=function(f) frame=f end,
 }
-dofile('Actions/ClipManual.lua')
+dofile('Actions/Clips.lua')
 assert(playing and left==0 and right==16 and rep==1 and cursor==0)
 assert(mem[mem[80+15]+0]==3 and mem[mem[160+15]+3]==2 and mem[mem[240+15]+6]==1)
 local info=reaper.GetMediaTrackInfo_Value
@@ -114,7 +114,7 @@ print('Clip dock: aligned wide and narrow cells, stop and relaunch OK')
 
 exit()
 assert(not playing and left==2 and right==6 and cursor==7 and rep==0 and mem[0]==0)
-local manual=assert(loadfile('Actions/ClipManual.lua'))
+local manual=assert(loadfile('Actions/Clips.lua'))
 local custom={{4,1,1,1},{1,3,1,1},{1,1,2,1}}
 manual(custom)
 assert(mem[mem[80+15]+0]==4 and mem[mem[160+15]+3]==3 and mem[mem[240+15]+6]==2)
@@ -127,7 +127,7 @@ frame()
 exit()
 assert(not playing and cursor==7 and rep==0 and mem[0]==0 and params[1]==0)
 assert(flags[1]==1 and flags[2]==2 and flags[3]==1)
-print('Clip Manual: per-lane requests, rests and cleanup OK')
+print('Clips: per-lane requests, rests and cleanup OK')
 
 for _,invalid in ipairs({0,5,1.5}) do
   custom[1][1]=invalid
@@ -136,7 +136,7 @@ end
 -- A second launch may not write into a live session, even from another tab.
 current=project
 mem[0],mem[80]=198,4
-local ok,err=pcall(dofile,'Actions/ClipManual.lua')
+local ok,err=pcall(dofile,'Actions/Clips.lua')
 assert(not ok and err:find('already running') and mem[0]==198 and mem[80]==4)
 mem[0]=0
 -- A failure partway through arming must undo the successful writes.
@@ -145,11 +145,11 @@ reaper.TrackFX_SetParam=function(i,fx,k,v)
   if i==2 then return false end
   return setParam(i,fx,k,v)
 end
-assert(not pcall(dofile,'Actions/ClipManual.lua'))
+assert(not pcall(dofile,'Actions/Clips.lua'))
 assert(params[1]==0)
 exit()
 assert(params[1]==0 and cursor==7 and rep==0 and left==2 and right==6 and mem[0]==0)
-print('Clip Manual: session lock and failed launch cleanup OK')
+print('Clips: session lock and failed launch cleanup OK')
 
 -- Selection changes must not suppress any of the five lanes.
 local fx={{'synth'},{'bass'},{'drums'},{'four'},{'five'}}
@@ -230,6 +230,8 @@ end
 r.TrackFX_AddByName=insert
 r.TrackFX_Delete=function(t,i) table.remove(fx[t],i+1) end
 r.TrackFX_SetParam=function() return true end
+local printLab=assert(loadfile('Actions/waffle/lab.lua'))(nil,true,{1,2,3,4,5},1)
+assert(mem[5]==printLab.bank.printFrames and mem[2]+2*mem[5]==printLab.bank.capacity)
 -- Stage a replacement MIDI phrase alongside WAV without mutating either original.
 local live=assert(loadfile('Actions/waffle/lab.lua'))(nil,true,{1,2,3,4,5})
 local rows=table.move(live.rows,1,5,1,{})

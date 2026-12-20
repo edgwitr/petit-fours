@@ -4,7 +4,7 @@
 
 [実装記録と設計の経緯](DEVELOPMENT-HISTORY.md) ｜ [REAPER 実機確認](GUI-CHECKS.md) ｜ [制作・試奏のルール](AGENTS.md)
 
-[操作の棚卸し](Design/Simplicity.md) ｜ [全 80 製品の比較](Design/ProductAudit.md) ｜ Bloom は撤去。次は Waffle の旧 Launcher 専用処理を整理する。
+[操作の棚卸し](Design/Simplicity.md) ｜ [全 80 製品の比較](Design/ProductAudit.md) ｜ Bloom は撤去。旧 Launcher と Grid を撤去し、演奏用の入口を Clips.lua に統一。
 
 ## 開発順
 
@@ -163,7 +163,7 @@
 
 - [x] [Waffle の Lua 試作](Actions/waffle/README.md)。7 パネルと共通トランスポート、キーごとの操作列、独自画面、標準 MIDI への書き出しを実装。既存テーマと並行して試す。
 - [ ] 実マウスと高 DPI、テーマ切替、ドッキング、大規模プロジェクト、録音中の挙動を確認。既存 MIDI の読み戻しと再生位置の同期を検討。
-- [x] Waffle の選択式 TCP と [Launcher](Actions/waffle/README.md#launcher-で小節を組み替える) の 4/4 MIDI 試作。Glasshouse で小節の組み替え、予約、曲末への追加、Undo を確認。
+- [x] Waffle の選択式 TCP と 旧 Launcher の 4/4 MIDI 試作。Glasshouse で小節の組み替え、予約、曲末への追加、Undo を確認。
 - [ ] [一度は試す GUI 案と評価方法](Design/Waffle.md#一度は試す-gui-案) の Focus、Recording、Scene Folder、Inspector、Command Palette をそれぞれ試作する。
 - [x] [Waffle レイアウト](Themes/README.md#waffle-レイアウト案)の幅 54 の Mixer と Device Rack を下部で切り替える。
 - [x] [専用曲での独立 MIDI 再生](Design/Waffle.md#クリップ再生の実験)。曲末に追加せず 3 パートのうち 1 つを次の小節で変更。
@@ -180,7 +180,8 @@
 - [x] セルごとの固定ノート枠と行ごとの固定音声枠を撤去。複数トラックの SMF 形式 1 と整数・浮動小数点 32 bit WAV に対応。
 - [x] 4 列ずつページを送り、同一行の MIDI と WAV を小節単位で切り替える。
 - [x] WAV の範囲を別ファイルに切り出す。Clips 演奏中の編集を次の小節に反映し、演奏履歴に各版を残す。
-- [ ] 8 MiB を超える素材の扱いを検討する。
+- [x] ファイル容量の判定を共通化。同じ WAV を参照する保存済みセルの重複読み込みを解消。[16 小節の容量試験](Design/Simplicity.md#次に比較するもの)。
+- [ ] 8 MiB を超える素材は、再生中と予約済みの音声を優先して読み込む方式で、音質と予約の遅延を比較する。
 - [x] 初期の左ドックで空セルへの打ち込みと MIDI セルの編集。ノートを別ファイルに保存して試聴。
 - [x] 全トラックを選択に依存せず表示し、4 本以上の同時再生と REAPER 標準 MIDI エディターの連携を確認。
 - [x] ファイルセルの複製・移動・交換。移動の Undo と表示同期を実機確認。
@@ -198,6 +199,10 @@
 - [ ] MIDI の小節をまたぐ持続音と連続した音声を試す。休符からの復帰、切替時の欠音、長いフレーズの途中からの再開を比較する。
 - [ ] 演奏と編集でクリップとアレンジの表示面積を切り替える。階層、録音入力、縮小時、150・200% 表示、マスターとトランスポートの配置も検証する。
 - [ ] 短いループの格子編集は別の試作にする。Biscuit の 1 小節にベースと和音を重ね、4 小節の変化を作る。既存アイテムを壊さず、同期・停止・Undo が成立し、標準編集より手順が減るかを比べる。
+
+### 音源・FX の検討候補
+
+- [ ] Opera の声数を可変にする。まず 2〜4 声で Macaron との差、ラックの操作数、声数変更時の音量と負荷を確認する。
 
 ## 7. 旧 Studio の独自性を探る
 

@@ -21,7 +21,7 @@ printing=enabled && slider3 && gmem[3]==0;
 printing ? (
   gmem[4]=srate;
   frames_wanted=floor(240*srate/tempo+0.5);
-  frames_wanted>1048570 ? (gmem[3]=-1; printing=0;);
+  frames_wanted>gmem[5] ? (gmem[3]=-1; printing=0;);
 );
 step=tempo/(60*srate);
 start=beat_position;

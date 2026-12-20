@@ -1,10 +1,10 @@
 -- Note snapshots in project quarter notes. No source items are edited.
 local r,C=reaper,{}
 function C.read(tracks,folder,bank)
-  local rows={}
+  local rows,samples={},{}
   for i=1,tracks and #tracks or r.CountTracks(0) do
     local t=tracks and tracks[i] or r.GetTrack(0,i-1)
-    local row={guid=r.GetTrackGUID(t),{},{},{},{}}
+    local row={{},{},{},{}}
     local found,unsupported,audio=false,false,false
     for j=0,r.CountTrackMediaItems(t)-1 do
       local it=r.GetTrackMediaItem(t,j)
@@ -43,7 +43,7 @@ function C.read(tracks,folder,bank)
     end
     if tracks then
       if folder then
-        row=bank.row(folder,r.GetMediaTrackInfo_Value(t,'IP_TRACKNUMBER'),t,audio and {} or found and not unsupported and row or nil)
+        row=bank.row(folder,r.GetMediaTrackInfo_Value(t,'IP_TRACKNUMBER'),t,audio and {} or found and not unsupported and row or nil,samples)
       elseif not found or unsupported then
         row={{},{},{},{}}
       end
@@ -54,47 +54,5 @@ function C.read(tracks,folder,bank)
     if found then rows[#rows+1]=row end
   end
   return rows
-end
-
-function C.write(w,rows,choices,q)
-  local function time(x) return r.TimeMap2_QNToTime(0,q+x) end
-  local start,stop=time(0),time(4)
-  assert(start>=r.GetProjectLength(0)-1e-6,'Project changed. Stop and relaunch.')
-  local tracks={}
-  for i=0,r.CountTracks(0)-1 do
-    local t=r.GetTrack(0,i)
-    tracks[r.GetTrackGUID(t)]=t
-  end
-  local total=0
-  for i,row in ipairs(rows) do
-    assert(tracks[row.guid],'Track removed. Reload clips.')
-    total=total+#(row[choices[i]] or {})
-  end
-  assert(total>0,'Select at least one non-empty clip')
-  local added={}
-  w.edit('Capture one bar',function()
-    local ok,err=pcall(function()
-      for i,row in ipairs(rows) do
-        local notes=row[choices[i]] or {}
-        if #notes>0 then
-          local t=tracks[row.guid]
-          local it=assert(r.CreateNewMIDIItemInProj(t,start,stop))
-          added[it]=t
-          local take=assert(r.GetActiveTake(it))
-          local function ppq(x) return r.MIDI_GetPPQPosFromProjTime(take,time(x)) end
-          for _,v in ipairs(notes) do
-            assert(r.MIDI_InsertNote(take,false,false,ppq(v[1]),ppq(v[2]),v[3],v[4],v[5],true))
-          end
-          r.MIDI_Sort(take)
-          r.GetSetMediaItemTakeInfo_String(take,'P_NAME','Waffle '..choices[i],true)
-        end
-      end
-    end)
-    if not ok then
-      for it,t in pairs(added) do r.DeleteTrackMediaItem(t,it) end
-      error(err)
-    end
-  end)
-  return start,stop,added
 end
 return C

@@ -1,5 +1,6 @@
 -- Keep the decisions made by the players, including rests and scene restarts.
 local r,P=reaper,{}
+local bank=...
 function P.begin(lab)
   local log={}
   for lane,i in ipairs(lab.lanes) do
@@ -150,7 +151,7 @@ function P.append(ui,log)
 end
 -- The temporary last FX taps stereo output without changing record arm or monitoring.
 local function stereo(n,hz,read,at)
-  assert(n>0 and n<=1048570,'Audio exceeds 8 MiB at this sample rate')
+  assert(n>0 and n<=bank.printFrames,'Audio exceeds the clip size limit at this sample rate')
   local parts,peak={},0
   for i=0,n-1 do
     local a,b=read(at+2*i),read(at+2*i+1)
@@ -166,7 +167,7 @@ function P.wav()
   return stereo(read(3),read(4),read,read(2))
 end
 
-function P.item(item,maxBars)
+function P.item(item)
   assert(item and r.ValidatePtr2(0,item,'MediaItem*'),'Select one item')
   local take=assert(r.GetActiveTake(item),'No active take')
   local start=r.GetMediaItemInfo_Value(item,'D_POSITION')
@@ -174,7 +175,7 @@ function P.item(item,maxBars)
   local origin=r.TimeMap2_timeToQN(0,start)
   local span=r.TimeMap2_timeToQN(0,start+length)-origin
   local bars=math.max(1,math.floor(span/4+.5))
-  assert(bars<=maxBars,'Item too long')
+  assert(bars<=bank.maxBars,'Item too long')
   if r.TakeIsMIDI(take) then
     local ok,n,cc,text=r.MIDI_CountEvts(take)
     assert(ok and cc==0 and text==0,'Use a notes-only MIDI item')

@@ -32,7 +32,8 @@ reaper={
   SetMediaItemTakeInfo_Value=set,GetMediaSourceLength=function() return 2 end,
 }
 local ui={name=function() return 'Drums' end,edit=function(_,f) f() end}
-local p=dofile('Actions/waffle/performance.lua')
+local bank=dofile('Actions/waffle/bank.lua')
+local p=assert(loadfile('Actions/waffle/performance.lua'))(bank)
 local row={folder='/song',[1]={kind='mid',{0,12,1,60,90}},[5]={kind='wav',count=4,file='5.wav',bars=2}}
 local versions={[900]={{kind="mid",{0,4,1,72,88}}}}
 local log=p.begin{versions=versions,lanes={1},rows={row},tracks=tracks,bank={stride=80}}
@@ -95,6 +96,8 @@ assert(not pcall(p.wav))
 mem[500],mem[501]=.75,-.25
 local wav=p.wav()
 assert(#wav==52 and string.unpack('<I4',wav,25)==96000 and string.unpack('<f',wav,45)==.75)
+mem[3]=bank.printFrames+1
+assert(not pcall(p.wav))
 mem[3]=-1
 assert(not pcall(p.wav))
 print('Clips: performance wrap, rests, truncation, WAV speed, rollback, history loss and stereo print OK')
@@ -106,7 +109,7 @@ r.MIDI_CountEvts=function() return true,2,0,0 end
 r.MIDI_GetNote=function(_,i) return true,false,i==1,7,20,2,60,90 end
 r.MIDI_GetProjQNFromPPQPos=id
 r.TakeIsMIDI=function() return true end
-local draft=p.item(source,2048)
+local draft=p.item(source)
 assert(#draft==1 and draft.bars==2 and draft[1][1]==0 and draft[1][2]==8)
 r.TakeIsMIDI=function() return false end
 local closed=0
@@ -119,8 +122,8 @@ r.GetAudioAccessorSamples=function(_,hz,ch,start,n,buf)
   for i=1,n*2 do buf[i]=.25 end
   return 1
 end
-local audio=p.item(source,2048)
+local audio=p.item(source)
 assert(audio.bars==2 and #audio.wav==44+8*48000*8 and closed==1)
 r.GetAudioAccessorSamples=function() return -1 end
-assert(not pcall(p.item,source,2048) and closed==2)
+assert(not pcall(p.item,source) and closed==2)
 print('Selected item: MIDI bounds, stereo WAV and accessor cleanup OK')

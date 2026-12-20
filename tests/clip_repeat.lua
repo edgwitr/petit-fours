@@ -20,7 +20,7 @@ local function check(p,id)
 end
 check(other,0)
 check(active,0)
-assert(loadfile(dir..'../Actions/ClipLab.lua'))(5)
+assert(loadfile(dir..'ClipLab.lua'))(5)
 local session=r.gmem_read(0)
 assert(session>0)
 check(active,session)

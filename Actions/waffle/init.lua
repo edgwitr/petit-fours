@@ -101,12 +101,6 @@ function M.run(action)
   M.track=r.GetSelectedTrack(0,0)
   if type(action)=='function' then return action(M) end
   if M.panels[action] then M.current,M.focus=action,nil
-  elseif M.current=='launcher' and action=='audition' and M.launch then
-    if r.GetPlayState()==0 then M.launch()
-    elseif r.GetPlayState()==1 then r.OnStopButton() end
-  elseif M.current=='launcher' and action=='launch' and M.launch then M.launch()
-  elseif M.current=='launcher' and M.launch and type(action)=='string' and action:match('^scene[1-4]$') then
-    M.launch(tonumber(action:sub(-1)))
   elseif action=='mute' and M.track then M.toggle(M.track,'B_MUTE')
   elseif action=='solo' and M.track then M.toggle(M.track,'I_SOLO')
   elseif M.config.actions[action] then M.config.actions[action](M)
@@ -119,7 +113,6 @@ local function frame()
   if key<0 or key==27 then g.quit() return end
   local proj=r.EnumProjects(-1,'')
   if proj~=M.project then M.project,M.pages,M.message=proj,{},nil end
-  if M.tick then M.tick(M) end
   local track=r.GetSelectedTrack(0,0)
   if M.track~=track or M.changed~=r.GetProjectStateChangeCount(0) then
     M.focus=nil
@@ -136,7 +129,7 @@ local function frame()
   if M.clicked then M.focus=nil end
   M.theme()
   color(1) g.rect(0,0,g.w,g.h)
-  M.compact=M.single and (M.current=='rack' or M.current=='launcher' and (g.h<430 or (g.dock and g.dock(-1)&1==1)))
+  M.compact=M.single and M.current=='rack'
   local minH=M.compact and 132 or 430
   if g.w<M.width or g.h<minH then
     M.text(16,18,g.w-32,M.title..'   /   minimum '..M.width..' x '..minH,6)
@@ -145,14 +138,14 @@ local function frame()
       for j=0,8 do M.box(23+j%3*10,25+j//3*10,8,8,j==4 and 7 or 8) end
       M.text(62,24,M.single and 330 or 115,M.title,4,M.single and 24 or 17)
       if M.single then
-        M.text(g.w-360,24,330,M.current=='launcher' and 'PETIT FOURS    /    MIDI     4 × 4' or 'PETIT FOURS',5,14)
+        M.text(g.w-360,24,330,'PETIT FOURS',5,14)
       else
         for i,id in ipairs(M.config.panels) do
           M.button(176+(i-1)*103,24,96,id:sub(1,1):upper()..id:sub(2),function() M.run(id) end,id==M.current and 6)
         end
       end
       M.box(16,67,g.w-32,g.h-158,2)
-      if M.current~='launcher' then M.text(30,76,g.w-155,M.current:upper()..'    /    '..(M.track and M.name(M.track) or 'Select a track'),5,14) end
+      M.text(30,76,g.w-155,M.current:upper()..'    /    '..(M.track and M.name(M.track) or 'Select a track'),5,14)
       local y=g.h-54
       local playing=r.GetPlayState()&1~=0
       for i,id in ipairs(M.config.transport) do
@@ -186,12 +179,6 @@ function M.setup(opts)
   opts.transport=opts.transport or {'play','stop'}
   opts.keys=opts.keys or {}
   opts.actions=opts.actions or {}
-  local seen={}
-  for _,pitch in ipairs(opts.pitches or {}) do
-    assert(math.type(pitch)=='integer' and pitch>=0 and pitch<=127 and not seen[pitch],'Invalid or repeated pitch')
-    seen[pitch]=true
-  end
-  assert(not opts.pitches or (#opts.pitches>=1 and #opts.pitches<=12),'Use 1 to 12 pitches')
   assert(#opts.panels>0,'Choose a panel')
   M.config,M.panels,M.current=opts,{},opts.panels[1]
   M.width=math.max(760,192+103*#opts.panels,330+84*#opts.transport)
@@ -201,7 +188,7 @@ function M.setup(opts)
     M.panels[id]=custom or dofile(dir..id..'.lua')
   end
   M.single=#opts.panels==1
-  M.title=opts.title or (M.single and M.current or 'Panel Lab')
+  M.title=opts.title or (M.single and M.current or 'Waffle')
   g.init('Petit Fours - '..M.title,math.max(920,M.width),550,opts.dock or 0)
   frame()
 end

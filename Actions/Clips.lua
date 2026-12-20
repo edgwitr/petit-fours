@@ -7,7 +7,7 @@ local lengths=...
 local lab=loadLab(lengths,true)
 local cells=dofile(dir..'cells.lua')
 local content,bank=lab.rows,lab.bank
-local performance=dofile(dir..'performance.lua')
+local performance=assert(loadfile(dir..'performance.lua'))(bank)
 local editor,log,printing,click,drag
 -- Keep the performance and its history immutable. Group edits after removing transient FX.
 local dirty,deferred=false,false
@@ -101,7 +101,7 @@ local function editCell(action)
     local result=cells.edit(lab and {edit=liveEdit} or ui,bank,content,i,j,action,applying and editor)
     if result=='item' then
       assert(not lab and r.CountSelectedMediaItems(project)==1,'Stop and select one item')
-      local draft=performance.item(r.GetSelectedMediaItem(project,0),bank.maxBars)
+      local draft=performance.item(r.GetSelectedMediaItem(project,0))
       cells.edit(ui,bank,content,i,j,draft)
     end
     if result=='midi' then

@@ -32,12 +32,13 @@ assert(read(0)==0,'Clip Lab already running')
 write(1,0) -- Automated plans use the individual lane addresses.
 local session=math.random(1,16777215)
 local frames=audio and math.floor(r.TimeMap2_QNToTime(0,4)*48000+.5)
-local reserve=printRow and 2*1048570 or frames and frames*16
+local reserve=printRow and 2*bank.printFrames or frames and frames*16
 local lanes,at,scale=bank.layout(rows,ordinary,reserve)
 if printRow then
   assert(rows[printRow].audio or rows[printRow].midi,'Choose a track with a playing cell')
   write(2,bank.capacity-reserve)
   write(3,0)
+  write(5,bank.printFrames)
 end
 local players,expected,flags={},{},{}
 lab.lanes=lanes

@@ -32,6 +32,15 @@ assert(rows[1][1].kind=='mid' and rows[2][1].kind=='wav' and not rows[3][1].kind
 for _,notes in ipairs(rows[1]) do
   assert(#notes>=16 and notes[1][1]==0 and notes[1][2]==.25 and notes[1][3]==9)
 end
+state[4]='v2|1:3:Clips/01/1.wav|'
+state[5]='v2|2:2:Clips/01/1.wav|'
+local copies=clips.read({4,5},dir,bank)
+state[4],state[5]=nil,nil
+assert(copies[1][1].sample==copies[2][2].sample and copies[1][1].bars==3 and copies[2][2].bars==2)
+local capacity=bank.capacity
+bank.capacity=copies[1][1].count*2+3*bank.stride+24
+assert(select(3,bank.layout(copies,true))==1)
+bank.capacity=capacity
 local at=1000
 rows[2][2]={}
 bank.load(rows[2],2,at,1)
@@ -105,7 +114,7 @@ gfx.clienttoscreen=function(x,y) return x,y end
 gfx.getchar=function() return 0 end
 gfx.measurestr=function(s) return #s*6 end
 gfx.init,gfx.setfont,gfx.set,gfx.circle,gfx.rect,gfx.drawstr,gfx.update=noop,noop,noop,noop,noop,noop,noop
-dofile('Actions/ClipManual.lua')
+dofile('Actions/Clips.lua')
 drop=dir..'/Clips/03/4.mid'
 frame()
 local edited=bank.row(dir,4,4)
