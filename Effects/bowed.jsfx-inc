@@ -71,9 +71,9 @@ function bowed_size(size) local(scale,foot) (
     bowed_mode(18,3190*foot,10,0,2.9);
     bowed_mode(19,3610*foot,10,0,-1.5);
     // The treble bridge foot feeds three low modes that follow Body.
-    bowed_mode(20,460*scale,21,0,0.878);
-    bowed_mode(21,518*scale,21,0,1.35);
-    bowed_mode(22,565*scale,21,0,1.013);
+    bowed_mode(20,468*scale,26,0,1.27);
+    bowed_mode(21,525*scale,26,0,2.5);
+    bowed_mode(22,560*scale,26,0,2.05);
     bowed_mode(23,470,12,0,-0.35);
     bowed_mode(24,950,22,0,0.85);
     bowed_mode(25,1330,12,0,1.7);
@@ -278,7 +278,7 @@ loop(voices,
 );
 open_strings>0 ? (
   // Filter the summed A-string force once, including its decay on release.
-  upper*=0.8; sum+=upper;
+  upper*=0.70; sum+=upper;
   mode=shell+6*mode_count;
   loop(bridge_modes,
     sum+=mode[5]*pf_svf(mode,upper,mode[2],mode[3],1);
