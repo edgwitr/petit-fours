@@ -215,7 +215,29 @@ strings=[
           [(0,5,38,101),(6,2,45,92),(9,2,47,88),(12,3.5,36,102)],
           [(0,4,45,99),(5,2,47,91),(7,7,40,103)]])]
 
-scores={'Arco': strings,
+# BWV 1007, Prelude, mm. 1–4. Give the bass time to ring under the
+# string crossings. The last low G is a listening stop for this excerpt.
+def prelude():
+    bars=[]
+    for bar,(middle,top,neighbor) in enumerate(((50,59,57),(52,60,59),(54,60,59),(55,59,55))):
+        notes=[]
+        for half in range(2):
+            keys=(43,middle,top,neighbor,top,middle,top,middle)
+            strength=(0,5,10,-4)[bar]-5*half
+            for i,note in enumerate(keys):
+                start=8*half+i+(0,.08,.09,.06,.02,.01,-.02,0)[i]
+                length=(2.35,1.18,.93,.92,1.08,.9,1,.88)[i]
+                velocity=(101,78,92,68,85,65,76,61)[i]+strength
+                if bar==3 and half:
+                    start+=max(0,i-4)**2*.044
+                    velocity-=2*i
+                notes.append((start,length,note,velocity))
+        bars.append(notes)
+    bars.append([(.66,9,43,81)])
+    return part(bars)
+
+scores={'Prelude': [prelude()],
+        'Arco': strings,
         'Rosin': rosin,
         'Nocturne': nocturne,
         'Octet': octet,

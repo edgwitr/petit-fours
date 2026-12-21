@@ -5,6 +5,23 @@ paths=pf_path_init(3,steps);
 returns=pf_reserve(5*voices);
 shell=pf_reserve(12*6);
 memset(shell,0,12*6);
+// Cello: keep three partials per open string alive across note changes.
+// Bandwidth sets decay in seconds independently of pitch.
+open_strings>0 ? (
+  rings=pf_reserve(open_strings*3*4);
+  memset(rings,0,open_strings*3*4);
+  string_id=0; ring=rings;
+  loop(open_strings,
+    fundamental=440*2^((36+7*string_id-69)/12);
+    partial=1;
+    loop(3,
+      ring[2]=pf_warp(partial*fundamental,0.4);
+      ring[3]=(8+3*partial)/(partial*fundamental);
+      ring+=4; partial+=1;
+    );
+    string_id+=1;
+  );
+);
 bridge_motion=0;
 air_cut=pf_lowpass(36);
 radiation_cut=pf_lowpass(radiation_hz);
@@ -39,7 +56,15 @@ function bowed_size(size) local(scale,foot) (
   body_size=size;
 );
 bowed_size(slider7);
-function bowed_body(force) local(m,speed,sound,v) (
+function bowed_body(force) local(m,speed,sound,v,ring,residual) (
+  open_strings>0 ? (
+    ring=rings; residual=0;
+    loop(open_strings*3,
+      residual+=pf_svf(ring,force,ring[2],ring[3],1);
+      ring+=4;
+    );
+    force+=0.21*residual;
+  );
   m=shell; speed=sound=0;
   loop(12,
     v=pf_svf(m,force,m[2],m[3],1);
@@ -85,6 +110,7 @@ loop(voices,
     p[14]!=p[3] ? (
       memset(back,0,5);
       p[30]=p[31]=0;
+      p[7]=p[9]=0; p[8]=1; // start phase, hair lowpass, bow contact
       p[28]=p[29]=0; // sliding flag and normalized contact heating
     );
     period=steps*pf_path_period(p);
@@ -96,7 +122,17 @@ loop(voices,
     p[26]+=hair_rate*(pf_noise()-p[26]);
     drive=slider1*0.01*amp;
     load=bow_load*pressure*(0.42+0.58*amp)*(1+0.032*p[26]);
-    p[0]==4 ? load*=p[5];
+    p[0]==4 ? (
+      bow_start>0 ? p[8]-=lift_rate*p[8] : p[8]=p[5];
+      load*=p[8];
+    );
+    // Small fluctuations in bow speed are strongest before regular slip.
+    // Filtered hair noise excites the string at the contact, never the output.
+    bow_start>0 ? (
+      p[9]+=grain_rate*(p[26]-p[9]);
+      roughness=0.1+0.42*max(0,1-p[7]/bow_start);
+      drive*=1+roughness*(p[26]-p[9]);
+    );
     bridge=max(2,0.5*period*contact);
     nut=max(2,period-2*bridge);
     force=0;
@@ -108,7 +144,14 @@ loop(voices,
       pf_send(back,buf+2*path_size,outgoing);
       b=-0.996*pf_return(p+21,buf+path_size,nut,nut_loss,period);
       delta=drive*contact-a-b;
-      friction=bow_force(p,delta,max(0.000001,load));
+      // Guide the first stick/slip cycles while the wave builds up.
+      // After that the incoming waves alone decide when the bow slips.
+      p[7]<bow_start && p[0]!=4 ? (
+        p[7]+=1/period;
+        slip_phase=p[7]-floor(p[7]);
+        p[28]=slip_phase>1-contact;
+        friction=p[28] ? 0 : max(-load,min(load,delta));
+      ) : friction=bow_force(p,delta,max(0.000001,load));
       pf_send(p+16,buf,b+friction);
       pf_send(p+21,buf+path_size,a+friction);
     );

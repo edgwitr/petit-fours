@@ -25,3 +25,7 @@ Petit Fours で mini.nvim から学ぶのは、よく使われている拡張が
 ## 検索と記憶の使い分け
 
 「今 Assort を使っている全パート」は毎回検索する。「昨日一緒に調整した 4 本」は選択を保存する。前者は FX を外すと結果が変わる。後者は同じトラックを追い続ける。[操作例とキー設定](../Actions/README.md#トラックを探して覚える) を参照。
+
+## 擦弦の独奏
+
+[STK](https://github.com/thestk/stk) の [Bowed の公開説明](https://csound.com/docs/manual/STKBowed.html) と[ねじれ波の研究](https://phys.unsw.edu.au/jw/reprints/Bavuetal.pdf) を参照。外部コードを取り込まず、既存の導波路で弓圧・接点と発音直後の滑りを分けて比較した。Cello の開放弦と [Prelude](../Examples/Prelude.RPP) を同じ条件で繰り返し、低音の安定、離弦後の減衰、移弦を確認する。

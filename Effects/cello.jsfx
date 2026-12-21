@@ -25,10 +25,11 @@ out_pin:Left
 out_pin:Right
 
 @init
-steps=2; bridge_loss=0.17; nut_loss=0.095; contact_width=0.025;
+open_strings=4; bow_start=5; lift_rate=pf_slew(0.004); grain_rate=pf_lowpass(580);
+steps=2; bridge_loss=0.17; nut_loss=0.095; contact_width=0.012;
 bow_load=0.78; grip=0.8; heat_time=0.0025; hair_hz=1850;
-air_q=14; scale_base=0.66; scale_range=0.0025; bridge_scale=0.52;
-mobility_gain=0.004; direct_gain=0.69; shell_gain=1.21; radiation_hz=2250;
+air_q=11; scale_base=0.66; scale_range=0.0025; bridge_scale=0.52;
+mobility_gain=0.004; direct_gain=0.39; shell_gain=1.04; radiation_hz=4200;
 <? include("bowed.jsfx-inc"); ?>
 
 @gfx 604 220
