@@ -145,7 +145,7 @@ local(i,j,q,a,b,h) (
 );
 // Removing a controller also disconnects routes it gated. Leaving the
 // underlying route at full strength could cause an abrupt level change.
-function pf_rack_remove(i,rates,sync,shapes,grid,via,mods,params) local(j,q) (
+function pf_rack_remove(i,rates,sync,shapes,mods,params) local(j,q) (
   memset(params+4*i,0,4); memset(mods+68*i,0,68);
   j=0;
   loop(6,
@@ -156,16 +156,6 @@ function pf_rack_remove(i,rates,sync,shapes,grid,via,mods,params) local(j,q) (
     j+=1;
   );
   rates[i]=sync[i]=shapes[i]=0;
-  memset(grid+160+i*10,0,10);
-  memset(via+80+i*10,0,10);
-  j=0;
-  loop(140,
-    via[j]==17+i ? (
-      via[j]=0;
-      grid[j<80 ? j : j+80]=0;
-    );
-    j+=1;
-  );
 );
 
 // One coefficient set per active slot, one stage/level/age per voice and

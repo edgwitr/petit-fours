@@ -14,7 +14,7 @@ if '--clean' in sys.argv:
         probe.unlink()
     sys.exit()
 
-from patisserie import GATE, records, patch, key_rows, links, path
+from patisserie import GATE, records, patch, key_rows, links
 
 def chunks(project):
     return [base64.b64decode(s) for s in re.findall(r'<JS_SER\s+([^>]+)>',project)]
@@ -25,8 +25,7 @@ def unpack(raw):
 def pack(data):
     return struct.pack(f'<{len(data)}f',*data)
 
-demos=['PralineKeys','Marbling','Patisserie','Clockwork','TapiocaDrift','SugarPulse']
-cases=[unpack(chunks(path.with_name(name+'.RPP').read_text())[0]) for name in demos]
+cases=[records(key_rows,links=links)]
 empty=records([])
 sparse=records(key_rows,links=links+[(4,4,8,-55)],tables={1:5},ids=[64,2,31,1])
 small=records(key_rows,links=links,tables={1:4},ids=[7,2,11,1])

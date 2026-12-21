@@ -40,9 +40,9 @@ def patch(host, data):
         assert data[pos] == -2
         return
     if host == 'Charlotte':
-        assert data[0] == 15
-        data = data[813:]
-        lane = data[584:]
+        assert data[0] == 16
+        data = data[453:]
+        lane = data[1856:]
         for slot in lane[:16]:
             if slot:
                 yield voices[int(lane[16+8*(int(slot)-1)])]

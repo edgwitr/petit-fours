@@ -21,7 +21,6 @@ import midi.jsfx-inc
 import wavetable.jsfx-inc
 import layer-voice.jsfx-inc
 import layer.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right
@@ -44,12 +43,6 @@ spl1+=layer;
 
 @gfx 660 264
 ui_begin(660,264,"PUFF","NOISE",0.53,0.89,0.77,0.05,0.40,0.33);
-ui_bank();
-<? initial(7); ?>
-ui_entry("Brush"); ui_param(0); ui_param(2100); ui_param(8); ui_param(230); ui_param(0); ui_param(130); ui_param(-20); ui_end_entry();
-ui_entry("Fizz"); ui_param(1); ui_param(3800); ui_param(1); ui_param(50); ui_param(0); ui_param(45); ui_param(-32); ui_end_entry();
-ui_entry("Mist"); ui_param(0); ui_param(900); ui_param(320); ui_param(800); ui_param(75); ui_param(1200); ui_param(-22); ui_end_entry();
-ui_factory(660);
 ui_panel(14,50,632,48);
 ui_choice(1,0,2,26,59,198,"Soft");
 ui_choice(1,1,2,228,59,198,"White");

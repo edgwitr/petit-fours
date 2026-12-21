@@ -1,5 +1,6 @@
 """Muted REAPER probe. Save the tab, run --check PATH, then --clean."""
 from pathlib import Path
+from probe_project import project as make_project
 import base64, math, re, struct, sys, tempfile, wave, textwrap
 
 fx=Path(__file__).resolve().parents[1]/'Effects'
@@ -48,20 +49,14 @@ if set(sys.argv) & {'--demo','--hosts','--rates'}:
     gain=0.98/max(map(abs,points))
     points=[x*gain for x in points]
     if '--hosts' in sys.argv:
-        # Reuse the short Biscuit arrangements. Store editable points once per synth.
-        for preset,name in [('PralineKeys','PralineWaves'),('CharlotteSorbet','SorbetWaves')]:
-            song=(fx.parent/'Examples'/(preset+'.RPP')).read_text()
+        from patisserie import records,key_rows,links
+        from charlotte import empty,LANE,ROWS
+        char=empty()
+        char[LANE:LANE+2]=[1,2]
+        char[ROWS:ROWS+16]=[5,8,0,50,-18,6,0,1,5,76,12,17,22,6,0,1]
+        for name,state in [('patisserie',records(key_rows,links=links,tables={1:6})),('charlotte',char)]:
+            song=make_project(name+'.jsfx',state='      <JS_SER\n      >\n',send=1)
             match=re.search(r'<JS_SER(.*?)>',song,re.S)
-            buf=base64.b64decode(match[1])
-            state=list(struct.unpack(f'<{len(buf)//4}f',buf))
-            if preset=='PralineKeys':
-                assert state[8]==8 and state[22]==0
-                state[0]=3
-                state[22]=6
-            else:
-                assert state[1397:1400]==[6,4,0]
-                state[1397:1400]=[6,7,4]
-                state[1453:1469]=[5,8,0,50,-18,6,0,1,5,76,12,17,22,6,0,1]
             state+=[-1801]+[0]*64+[9]+points
             encoded=base64.b64encode(struct.pack(f'<{len(state)}f',*state)).decode()
             song=song[:match.start(1)]+'\n'+''.join('        '+line+'\n' for line in textwrap.wrap(encoded,128))+'      '+song[match.end(1):]
@@ -71,8 +66,7 @@ if set(sys.argv) & {'--demo','--hosts','--rates'}:
         sys.exit()
     buf=struct.pack(f'<{2+len(points)}f',1,9,*points)
     data='\n'.join('        '+line for line in textwrap.wrap(base64.b64encode(buf).decode(),112))
-    song=(fx.parent/'Examples/Candles.RPP').read_text()
-    song=song.replace('Petit Fours / Candles','Churro / Silky Layers').replace('0 0 370 620 78 920 -22 0 5','0 0 8 480 70 230 -19 0 0')
+    song=make_project('cinnamon.jsfx','0 0 8 480 70 230 -19 0 0',send=1)
     song=song.replace('      WAK','      <JS_SER\n'+data+'\n      >\n      WAK',1)
     if '--rates' in sys.argv:
         # Isolate 440 Hz across the whole wheel, on one note.
@@ -204,5 +198,5 @@ qa==19 ? (
 source+='\nui_ink(); sprintf(#qa,"QA %d/%d  25 frames %.2f ms %s",passed,total,build_ms,#errors); ui_text(285,470,#qa,3,0);\n'
 with probe.open('x') as f: f.write(source)
 project=folder/'CinnamonQA.RPP'
-project.write_text((fx.parent/'Examples/Churro.RPP').read_text().replace('cinnamon.jsfx','cinnamon-check.jsfx').replace('MAINSEND 1','MAINSEND 0'))
+project.write_text(make_project('cinnamon.jsfx').replace('cinnamon.jsfx','cinnamon-check.jsfx').replace('MAINSEND 1','MAINSEND 0'))
 print(project)

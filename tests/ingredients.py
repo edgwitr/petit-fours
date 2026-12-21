@@ -20,12 +20,14 @@ for host in ('charlotte','patisserie'):
     panel = tail[tail.index('@gfx'):]
     setup,add,play,restore = ('''
 qa_loaded=pf_stack_count(lane)==3 && pf_stack_valid(lane);
-qa_i=0; loop(3,qa_loaded &= pf_stack_row(lane,6+qa_i)[0]==8+qa_i; qa_i+=1;);
+qa_i=0; loop(3,qa_loaded &= pf_stack_row(lane,1+qa_i)[0]==8+qa_i; qa_i+=1;);
 ''','''
 memset(lane,0,pf_stack_size()); charlotte_add(8+qa_j);
 qa_n=pf_stack_compile(lane,lane_plan,lane_states,fx_src+1,lane_watch);
+qa_count=pf_osc_compile(osc_links,lane_plan,qa_n,osc_plan);
 ''','''
-qa_gen.pf_stack_render(lane_plan,qa_n,0,qa_j+1,pf_note_step(60,base_hz),live,table_base,smooth,0);
+pf_osc_render(osc_plan,qa_count,0,qa_j+1,pf_note_step(60,base_hz),table_base,smooth);
+qa_gen.pf_stack_render(lane_plan,qa_n,0,qa_j+1,pf_note_step(60,base_hz),smooth);
 qa_v=qa_gen.left;
 ''','''
 memset(lane,0,pf_stack_size()); charlotte_add(8); charlotte_add(9); charlotte_add(10);

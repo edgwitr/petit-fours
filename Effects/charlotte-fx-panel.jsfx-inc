@@ -1,12 +1,8 @@
 // A deleted global slot must not reconnect when its ID is recycled.
 // A factory rack replaces all six slots, leaving macro routes alone.
-function charlotte_unlink(source) local(i) (
+function charlotte_unlink(source) (
   source<0 || source>8 ?
     pf_stack_unlink(lane,source<0 ? 9 : source,source<0 ? 14 : source);
-  i=28; loop(4,
-    slider(i)>5 && (source<0 || slider(i)==source-3) ? ui_patch_value(i,0);
-    i+=3;
-  );
   ui_changed();
 );
 function charlotte_effects() local(i,side,k) (
@@ -33,7 +29,7 @@ function charlotte_effects() local(i,side,k) (
   candy_slot(selected,904,314,fx_src);
   ui_arm && (ui_page==2 || ui_page==4) && !candy_assign ? ui_arm=0;
   ui_panel(904,469,412,100);
-  <? knob(49,1265,518,"FX Mix","%.1f %%",0); ?>;
+  <? knob(14,1265,518,"FX Mix","%.1f %%",0); ?>;
   k=selected ? pf_box_row(patch,selected)[0] : 0;
   ui_caption(916,488,"SIGNAL FLOW");
   k==47 && pf_box_uses_file(pf_box_row(patch,selected)) && candy_button(1060,476,102,"Read list",0) ? pf_ir_read_list();

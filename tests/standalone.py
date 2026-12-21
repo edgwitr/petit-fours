@@ -5,12 +5,12 @@ import re
 import struct
 import sys
 import tempfile
-from native_source import fx, source
+from native_source import fx, source, host_sections
 
 products = sorted(p for p in fx.glob('*.jsfx') if not p.name.endswith('-check.jsfx'))
 if '--check' in sys.argv:
     saved = Path(sys.argv[-1]).read_text()
-    records = re.findall(r'<JS "?petit-fours/(\w+)-solo-check\.jsfx"? .*?\n\s*>\s*<JS_SER\s+([^>]+)>',saved,re.S)
+    records = re.findall(r'<JS "?petit-fours/(\w+)-solo-check\.jsfx"? [^>]*?\n\s*>\s*<JS_SER\s+([^>]+)>',saved,re.S)
     names = [name for name,_ in records]
     expected = [p.stem for p in products]
     assert names==expected, (set(expected)-set(names),len(names))
@@ -32,7 +32,7 @@ for p in products:
     default,lo,hi,step = map(float,re.search(r'^slider1:([-\d.]+)<([-\d.]+),([-\d.]+),([-\d.]+)',source(p),re.M).groups())
     value = default+step if default+step<=hi else default-step
     assert lo<=value<=hi and value!=default,p
-    body = p.read_text().split('\n',1)[1]
+    body = host_sections(p).split('\n',1)[1]
     # Preserve the product's own save stream after two test flags.
     if '@serialize' not in body: body = body.replace('@sample','@serialize\n@sample')
     body = body.replace('@serialize','''@serialize

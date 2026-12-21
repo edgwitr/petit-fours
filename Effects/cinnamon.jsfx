@@ -28,7 +28,6 @@ import layer.jsfx-inc
 import media.jsfx-inc
 import wavetable-user.jsfx-inc
 import pattern.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 import wavetable-panel.jsfx-inc
 import pattern-panel.jsfx-inc
@@ -75,14 +74,6 @@ spl1+=layer;
 @gfx 660 486
 ui_edit_begin();
 ui_begin(660,486,"CHURRO","WAVETABLE",0.81,0.7,1,0.35,0.2,0.6);
-ui_bank();
-ui_custom=slider9!=0 || wave[pf_wave_size()];
-ui_pick ? (wave[pf_wave_size()]=editing=0; slider9=0; sliderchange(256););
-<? initial(7); ?>
-ui_entry("Opal"); ui_param(9); ui_param(0); ui_param(370); ui_param(620); ui_param(78); ui_param(920); ui_param(-22); ui_end_entry();
-ui_entry("Porcelain"); ui_param(57); ui_param(12); ui_param(3); ui_param(410); ui_param(8); ui_param(220); ui_param(-21); ui_end_entry();
-ui_entry("Obsidian"); ui_param(97); ui_param(-12); ui_param(6); ui_param(230); ui_param(48); ui_param(190); ui_param(-19); ui_end_entry();
-ui_factory(660);
 ui_panel(14,50,632,270);
 ui_caption(30,77,"TABLE");
 ui_read_drop();

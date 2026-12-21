@@ -1,17 +1,17 @@
-// Row ID -> output ID (0=A). 22 map cells, then 16 x [A,D,S,R,gain dB,pan,route].
+// Row ID -> output ID (0=A). 17 map cells, then 16 x [A,D,S,R,gain dB,pan,route].
 // Output A uses the host's four automated envelope parameters.
 @init
-function pf_groups_size() (22+16*7;);
-function pf_group_params(map,g) (map+22+7*g;);
+function pf_groups_size() (17+16*7;);
+function pf_group_params(map,g) (map+17+7*g;);
 function pf_group_default(map,g) local(v) (
   v=pf_group_params(map,g);
   v[0]=10; v[1]=450; v[2]=65; v[3]=350; v[4]=v[5]=v[6]=0;
 );
 function pf_groups_init(map) local(g) (
-  memset(map,0,22); g=0; loop(16,pf_group_default(map,g); g+=1;);
+  memset(map,0,17); g=0; loop(16,pf_group_default(map,g); g+=1;);
 );
 function pf_groups_valid(map,lane) local(i,g,prev,seen,v,ok) (
-  i=1; ok=1; loop(21,
+  i=1; ok=1; loop(16,
     g=map[i]; ok &= g>=0 && g<16 && g==floor(g) && (!g || pf_stack_row(lane,i)[0]);
     i+=1;
   );
@@ -70,7 +70,7 @@ function pf_groups_compile(map,plan,n,runs,states) local(g,last,r,v,i,count,mask
 );
 // The MIDI gate outlives any individual output. Use the loudest envelope
 // for voice stealing and retire a released voice only after the final tail.
-function pf_groups_render(runs,n,states,voice,p,amp_a,hz,controls,bank,slew,linked)
+function pf_groups_render(runs,n,states,voice,p,amp_a,hz,slew)
 instance(left,right,direct_l,direct_r) local(g,v,peak,buf,l,r) (
   peak=left=right=direct_l=direct_r=0;
   loop(n,
@@ -79,7 +79,7 @@ instance(left,right,direct_l,direct_r) local(g,v,peak,buf,l,r) (
     // Mod-only oscillators have already supplied their pre-AMP taps.
     runs[9]!=2 && buf[0] ? (
       peak=max(peak,v);
-      this.layer.pf_stack_render(runs[0],runs[1],voice,p[3],hz,controls,bank,slew,linked);
+      this.layer.pf_stack_render(runs[0],runs[1],voice,p[3],hz,slew);
       l=this.layer.left*v*runs[7]; r=this.layer.right*v*runs[8];
       runs[9] ? (direct_l+=l; direct_r+=r;) : (left+=l; right+=r;);
     );

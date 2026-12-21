@@ -12,7 +12,6 @@ import math.jsfx-inc
 import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 import media.jsfx-inc
 import sampler.jsfx-inc
@@ -37,11 +36,6 @@ pf_capture_tick(1,slider1*0.01,slider4,slider2,cap_gain);
 @gfx 520 316
 strcpy(#ui_hint," ");
 ui_begin(520,316,"GRANITA","GRANULAR",0.96,0.70,0.53,0.56,0.23,0.09);
-ui_bank();
-<? initial(4); ?>
-ui_entry("Cloud"); ui_param(30); ui_param(60); ui_param(-18); ui_param(180); ui_end_entry();
-ui_entry("Frost"); ui_param(65); ui_param(72); ui_param(-20); ui_param(32); ui_end_entry();
-ui_factory(520);
 ui_panel(14,50,492,122);
 <? knob(1,76,110,"Position","%.1f %%",0); ?>;
 <? knob(2,198,110,"Root","%.0f",0); ?>;

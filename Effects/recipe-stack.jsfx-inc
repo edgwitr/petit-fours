@@ -3,7 +3,7 @@
 function generator(id,label,cells,processor,heading,view) (
   stack_kind=id; compact[id]=0; stack_extra[id]=0;
   kinds=max(kinds,id);
-  voice_cells=max(voice_cells,cells+1);
+  voice_cells=max(voice_cells,cells+2);
   labels[id]=label; needs_audio[id]=processor; headings[id]=heading; views[id]=view;
 );
 compact=8900; labels=8192; needs_audio=8448; headings=8704; views=8752; stack_extra=8850;
@@ -40,13 +40,10 @@ function stack_defaults() local(k,j,r) (
   );
   printf("0;");
 );
-// Named rows expose matrix targets. Free rows address their saved cells.
-function stack_knob(k,j,y,slider_id,target_id) local(r,p) (
+function stack_knob(k,j,y) local(r,p) (
   r=stack_slot(k,j); p=r[3];
-  slider_id ? printf("charlotte_knob(%d",slider_id) : printf("ui_knob_sized(-q-%d",r[0]);
-  printf(",%d,%d,\"%s\",\"%s\",%g,%g,%g,%g,%d",r[1],y,p[0],p[1],p[3],p[4],p[5],r[4],p[6]);
-  slider_id ? printf(",%d,%g",target_id,r[2]) : printf(",%d",compact[k]);
-  printf(")");
+  printf("ui_knob_sized(-q-%d,%d,%d,\"%s\",\"%s\",%g,%g,%g,%g,%d,%d)",
+    r[0],r[1],y,p[0],p[1],p[3],p[4],p[5],r[4],p[6],compact[k]);
 );
 function stack_hide(k,j,mode,value) local(r) (
   r=stack_slot(k,j); r[5]=mode; r[6]=value;
@@ -72,24 +69,17 @@ function stack_emit(pass) (
 stack_emit(0);
 row_cells=1+voice_cells*polyphony;
 
-function stack_fields(k,y) local(j,r,p,t) (
+function stack_fields(k,y) local(j,r,p) (
   j=0; loop(5,
     r=stack_slot(k,j);
     r[3] ? (
       r[5] ? printf("q[%d]!=%d ? (\n",r[5],r[6]);
-      t=0; loop(9,
-        fields[t]==r ? (
-          printf("id==%d ? (named_badge(%d,%d,%d); ",owners[t],t,r[1]-49,y+61);
-          stack_knob(k,j,y,ids[t],t); printf(";) : ");
-        );
-        t+=1;
-      );
       printf("(\n");
-      r[2]>0 ? printf("charlotte_link_button(links+%d,%d,%d,%d);\n",2*j,r[1],y,compact[k]);
-      stack_knob(k,j,y,0,0); printf(";\n");
+      r[2]>0 ? printf("charlotte_link_button(links+%d,%d,%d,%d);\n",8*j,r[1],y,compact[k]);
+      stack_knob(k,j,y); printf(";\n");
       r[2]>0 ? (
         p=r[3];
-        printf("charlotte_range(links+%d,%d,%d,q[%d],%g,%g,%g,%d,%d);\n",2*j,r[1],y,r[0],p[3],p[4],r[2],p[6],compact[k]);
+        printf("charlotte_range(links+%d,%d,%d,q[%d],%g,%g,%g,%d,%d);\n",8*j,r[1],y,r[0],p[3],p[4],r[2],p[6],compact[k]);
       );
       printf(");\n");
       r[5] ? printf(");\n");
@@ -101,8 +91,9 @@ function stack_fields(k,y) local(j,r,p,t) (
 function stack_views() local(k) (
   k=1; loop(kinds,
     printf("k==%d ? (\n",k);
-    printf("ui_caption(334,72,id==1 ? \"OSC A\" : id==2 ? \"OSC B\" : \"%s\");\n",headings[k]);
+    printf("ui_caption(334,72,\"%s\");\n",headings[k]);
     printf("!charlotte_%s_view(id,q,base) ? (table_zoom=0;\n",views[k]);
+    printf("pf_osc_kind(k) ? charlotte_audio(id,k);\n");
     stack_fields(k,compact[k] ? 131 : 160);
     printf(");\n) :\n");
     k+=1;
@@ -110,10 +101,10 @@ function stack_views() local(k) (
   printf("0;");
 );
 // Emit the same response curve and limits for host and row modulation.
-// Only the smoothed host controls store level and pan as fractions.
-function stack_curve(r,scale) local(p) (
+
+function stack_curve(r) local(p) (
   p=r[3];
-  printf(",%g,%g,%g)",r[2]*scale,p[3]*scale,p[4]*scale);
+  printf(",%g,%g,%g)",r[2],p[3],p[4]);
 );
 function stack_targets() local(k,j,r,p) (
   k=1; loop(kinds,
@@ -121,9 +112,9 @@ function stack_targets() local(k,j,r,p) (
     j=0; loop(5,
       r=stack_slot(k,j); p=r[3];
       p && r[2]>0 ? (
-        printf("p[%d]=pf_mod_%s(p[%d],pf_stack_amount(links+%d,extra+%d,sources)",
-          r[0],p[6]?"octaves":"linear",r[0],2*j,6*j);
-        stack_curve(r,1); printf(";\n");
+        printf("p[%d]=pf_mod_%s(p[%d],pf_stack_amount(links+%d,sources)",
+          r[0],p[6]?"octaves":"linear",r[0],8*j);
+        stack_curve(r); printf(";\n");
       );
       j+=1;
     );

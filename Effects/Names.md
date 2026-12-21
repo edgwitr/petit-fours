@@ -32,7 +32,6 @@ Cacao、Almond、Ice は Charlotte と Patisserie の両方で選べる。[発�
 | Loupe | スペクトラムを見る | Parfait |
 | Scale | ラウドネスとトゥルーピークを測る | Meringue |
 
-[Clockwork](../Examples/Clockwork.RPP) では Sesame がリズムと音程の両方を作る。[TapiocaDrift](../Examples/TapiocaDrift.RPP) では音程の列を Tapioca で音階に合わせる。
 
 ## 完成品と道具の命名
 

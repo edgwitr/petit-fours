@@ -38,7 +38,7 @@ function verify(ok,msg) (
     if name=='patisserie':
         src+='''
   !loaded ? (
-    pastry_factory(4); pf_clip_refs()[1]=1; qa=pastry_row(model,1); pastry_plan(0);
+    pastry_reset(); pastry_add(18); pastry_wire(model,1,3,midi_pitch); pastry_wire(model,pastry_bowl(),1,1); pf_clip_refs()[1]=1; qa=pastry_row(model,1); pastry_plan(0);
     pf_midi_event(144,72,127);
     loop(48,qa_peak=max(qa_peak,abs(pastry_tick())););
     verify(qa_peak>0.00001 && abs(states[4]-96*48000/srate)<0.01,"octave");
@@ -58,18 +58,18 @@ function verify(ok,msg) (
         src+='''
   !loaded ? (
     memset(lane,0,pf_stack_size()); charlotte_add(7);
-    qa=pf_stack_row(lane,6); qa[4]=1;
+    qa=pf_stack_row(lane,1); qa[4]=1;
   );
-  qa=pf_stack_row(lane,6);
-  verify(pf_stack_valid(lane) && qa[0]==7 && pf_clip_refs()[6]==1 && qa[4]==1,"lane");
+  qa=pf_stack_row(lane,1);
+  verify(pf_stack_valid(lane) && qa[0]==7 && pf_clip_refs()[1]==1 && qa[4]==1,"lane");
   qa_n=pf_stack_compile(lane,lane_plan,lane_states,fx_src+1,lane_watch);
-  loop(300,qa_gen.pf_stack_render(lane_plan,qa_n,0,1,pf_note_step(60,base_hz),live,table_base,smooth,0););
+  loop(300,qa_gen.pf_stack_render(lane_plan,qa_n,0,1,pf_note_step(60,base_hz),smooth););
   verify(qa_gen.left==0.375 && qa_gen.right==-0.1875,"stereo");
-  qa_gen.pf_stack_render(lane_plan,qa_n,1,2,pf_note_step(72,base_hz),live,table_base,smooth,0);
+  qa_gen.pf_stack_render(lane_plan,qa_n,1,2,pf_note_step(72,base_hz),smooth);
   verify(abs(lane_plan[7][<? printf("%d",voice_cells+4); ?>]-2*48000/srate)<0.0001,"pitch");
-  pf_clip_drop(6); qa_n=pf_stack_compile(lane,lane_plan,lane_states,fx_src+1,lane_watch);
-  qa_gen.pf_stack_render(lane_plan,qa_n,0,3,pf_note_step(60,base_hz),live,table_base,smooth,0);
-  verify(lane_plan[7][0]==57600,"cup"); pf_clip_refs()[6]=1;
+  pf_clip_drop(1); qa_n=pf_stack_compile(lane,lane_plan,lane_states,fx_src+1,lane_watch);
+  qa_gen.pf_stack_render(lane_plan,qa_n,0,3,pf_note_step(60,base_hz),smooth);
+  verify(lane_plan[7][0]==57600,"cup"); pf_clip_refs()[1]=1;
 '''
     src+='''
   qa_b=pf_clip(5); pf_clip_start(qa_b,OWNER,3,0,0.25,0.75);
@@ -93,7 +93,7 @@ gfx_set(1,1,1); gfx_x=gfx_y=10; gfx_setfont(2);
 gfx_printf("Slice %s %d/%d  %s",loaded?"reload":"new",passed,total,#errors);
 '''
     with path.open('x') as f:
-        f.write(src.replace('FOLDER',str(folder)).replace('OWNER','1' if name=='patisserie' else '6'))
+        f.write(src.replace('FOLDER',str(folder)).replace('OWNER','1'))
 if folder:
     project=folder/'SliceQA.RPP'
     project.write_text('<REAPER_PROJECT 0.1 "7.35" 0\n  <TRACK\n    MAINSEND 0 0\n    <FXCHAIN\n      SHOW 1\n      LASTSEL 0\n'+

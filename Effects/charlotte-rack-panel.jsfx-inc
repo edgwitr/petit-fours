@@ -114,39 +114,6 @@ function charlotte_pattern_editor(i) local(q) (
   ui_pattern_editor(q,charlotte_curve_phase(i),462,360,408,q[0]==3 ? 148 : 184);
 );
 
-function charlotte_via(j,x,y) local(idx,k,hot,pick,i,n) (
-  idx=charlotte_via_index(ui_selected,j);
-  k=via[idx];
-  hot=ui_hit(x-41,y-10,82,20);
-  hot && ui_click ? (
-    strcpy(#via_menu,"Direct|Macro 1|Macro 2|Macro 3|Macro 4|Macro 5|Macro 6|Macro 7|Macro 8");
-    charlotte_sources(#via_menu);
-    i=0;
-    loop(6,
-      rates[i]!=0 ? (
-        charlotte_module_name(i); sprintf(#via_item,"|%s",#mod_name);
-        strcat(#via_menu,#via_item);
-      );
-      i+=1;
-    );
-    pick=ui_popup(x-40,y,#via_menu);
-    pick>0 ? (
-      pick<=14 ? via[idx]=pick==1 ? 0 : pick<=9 ? pick+7 : pick-6 : (
-        i=0; n=14;
-        loop(6,
-          rates[i]!=0 ? (n+=1; n==pick ? via[idx]=17+i;);
-          i+=1;
-        );
-      );
-      ui_changed();
-    );
-  );
-  hot || k ? ui_color() : ui_dim();
-  k>16 ? (charlotte_module_name(k-17); strcpy(#charlotte_label,#mod_name);) :
-  k>8 ? sprintf(#charlotte_label,"x M%d",k-8) :
-  k ? charlotte_source_label(k) : strcpy(#charlotte_label,"Direct");
-  ui_text(x,y,#charlotte_label,3,1);
-);
 function charlotte_shape(i,x,y) local(k,hot,pick,q,j) (
   pick=0; // EEL locals persist across slots and frames.
   q=mods+68*i;
@@ -172,59 +139,7 @@ function charlotte_shape(i,x,y) local(k,hot,pick,q,j) (
   k=q[0]==3 ? 5 : shapes[2+i];
   ui_text(x,y,pf_curve_label(k),3,1);
 );
-function charlotte_depth(j,x,y) local(cell,v,hot,idx) (
-  cell=grid+ui_selected*10+j;
-  hot=ui_hit(x-41,y-25,82,51);
-  ui_integer_drag(cell,hot,0,-100,100,0) && !cell[0] && ui_page!=2 ? (
-    idx=charlotte_via_index(ui_selected,j);
-    via[idx] ? (via[idx]=0; ui_changed(););
-  );
-  v=cell[0];
-  charlotte_target_label(j);
-  v ? ui_ink() : ui_dim();
-  ui_text(x,y-12,#charlotte_label,1,1);
-  hot || ui_cell==cell ? ui_color() : v ? ui_orange() : ui_dim();
-  sprintf(#charlotte_amt,"%+.0f%%",v);
-  v ? ui_text(x,y+7,#charlotte_amt,3,1) : ui_text(x,y+7,"--",3,1);
-  ui_box(x+min(0,v*0.36),y+20,max(1,abs(v)*0.36),2);
-);
-// Derive labels from the actual links, including after project recall.
 function charlotte_inputs(kind) (kind==4 ? 2 : kind==1 ? 1 : 0;);
-function charlotte_macro_label(i,n) local(base,j,q) (
-  base=grid+80+i*10;
-  sprintf(#charlotte_macro,"Macro %d",i+1);
-  !n ? (
-    j=0;
-    loop(6,
-      q=mods+68*j;
-      pf_links_count(q+1,charlotte_inputs(q[0]),1,9+i) ? (
-        charlotte_module_name(j);
-        sprintf(#charlotte_macro,"%d %s",i+1,#mod_name);
-      );
-      j+=1;
-    );
-    j=0;
-    loop(140,
-      via[j]==9+i ? sprintf(#charlotte_macro,"%d Depth",i+1);
-      j+=1;
-    );
-  );
-  n==1 ? (
-    j=0; loop(10,
-      base[j] ? (
-        charlotte_target_label(j);
-        j==1 ? strcpy(#charlotte_label,"Reso");
-        j==9 && base[j]<0 ? strcpy(#charlotte_label,"Fade");
-        sprintf(#charlotte_macro,"%d %s",i+1,#charlotte_label);
-      );
-      j+=1;
-    );
-  ) : n==2 ? (
-    base[0] && base[1] ? sprintf(#charlotte_macro,"%d Tone",i+1);
-    base[4]*base[5]<0 ? sprintf(#charlotte_macro,"%d Blend",i+1);
-    base[6]<0 && base[7]>0 ? sprintf(#charlotte_macro,"%d Width",i+1);
-  );
-);
 function charlotte_env_field(i,j,x,label,def,limit) local(q,hot) (
   q=rack_params+i*4+j;
   hot=ui_hit(x-16,649,32,45);
@@ -301,7 +216,7 @@ function charlotte_rack() local(i,x,hot,j,p,y,prev,r,remove,q,v) (
         ui_popup(x+18,617,"Delete module and its links|Cancel")==1 ? (
           pf_stack_unlink(lane,23+i,23+i);
           ui_arm=0;
-          pf_rack_remove(i,rates,synced,shapes+2,grid,via,mods,rack_params);
+          pf_rack_remove(i,rates,synced,shapes+2,mods,rack_params);
           ui_changed();
         );
       );

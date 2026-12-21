@@ -33,7 +33,6 @@ import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
 import layer-voice.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
@@ -83,30 +82,6 @@ spl0=spl1=(sum-dc)*layer_gain;
 
 @gfx 660 568
 ui_begin(660,568,"TRUFFLE","FM",0.95,0.68,0.56,0.57,0.22,0.13);
-ui_bank();
-<? initial(22); ?>
-ui_entry("Bonfire");
-ui_param(3); ui_param(10); ui_param(2); ui_param(600); ui_param(28);
-ui_param(260); ui_param(-14); ui_param(1); ui_param(94); ui_param(5000);
-ui_param(1); ui_param(39); ui_param(550); ui_param(2); ui_param(23);
-ui_param(360); ui_param(3); ui_param(8); ui_param(130); ui_param(1);
-ui_param(2); ui_param(3);
-ui_end_entry();
-ui_entry("Chimes");
-ui_param(3.6); ui_param(4); ui_param(2); ui_param(1400); ui_param(16);
-ui_param(1100); ui_param(-16); ui_param(1); ui_param(88); ui_param(5000);
-ui_param(3.51); ui_param(46); ui_param(1350); ui_param(2); ui_param(34);
-ui_param(1600); ui_param(7.03); ui_param(38); ui_param(550); ui_param(1);
-ui_param(0); ui_param(3);
-ui_end_entry();
-ui_entry("Silk");
-ui_param(1.6); ui_param(0); ui_param(55); ui_param(1300); ui_param(72);
-ui_param(840); ui_param(-19); ui_param(1); ui_param(78); ui_param(5000);
-ui_param(2); ui_param(32); ui_param(4000); ui_param(1.01); ui_param(50);
-ui_param(5000); ui_param(3); ui_param(16); ui_param(1600); ui_param(1);
-ui_param(0); ui_param(3);
-ui_end_entry();
-ui_factory(660);
 ui_panel(14,52,632,362);
 ui_i=0;
 loop(4,

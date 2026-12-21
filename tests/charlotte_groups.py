@@ -27,8 +27,13 @@ function expect(ok,msg) (
 );
 !qa_done ? (
   qa_done=1;
+  !lane[0] ? (
+    charlotte_add(7); charlotte_add(3); charlotte_insert(5,1);
+    pf_group_params(groups,0)[6]=1; pf_group_params(groups,1)[3]=1150;
+    slider2=1; slider3=145; slider4=0; slider5=60;
+  );
   qa_a=pf_group_params(groups,0); qa_b=pf_group_params(groups,1);
-  expect(pf_groups_valid(groups,lane) && groups[7]==1 && qa_b[3]==1150,"restore");
+  expect(pf_groups_valid(groups,lane) && groups[3]==1 && qa_b[3]==1150,"restore");
   qa_a[5]=-100; qa_b[5]=100;
   BLOCK
   expect(group_n==2 && group_runs[1]==2 && group_runs[11]==1 && group_runs[9]==1 && !group_runs[19],"split");
@@ -72,7 +77,21 @@ with probe.open('x') as out:
 ui_ink(); sprintf(#qa_report,"Group QA %d/%d %s",qa_pass,qa_total,#qa_error);
 ui_text(512,813,#qa_report,3,1);
 ''')
-song=(fx.parent/'Examples/CharlotteDuo.RPP').read_text()
+song='''<REAPER_PROJECT 0.1 "7.86" 0
+  <TRACK
+    MAINSEND 0 0
+    <FXCHAIN
+      SHOW 1
+      LASTSEL 0
+      BYPASS 0 0 0
+      <JS "petit-fours/charlotte.jsfx" ""
+        -
+      >
+      WAK 0 0
+    >
+  >
+>
+'''
 project=Path(tempfile.mkdtemp())/'GroupQA.RPP'
 project.write_text(song.replace('MAINSEND 1','MAINSEND 0').replace('petit-fours/charlotte.jsfx','petit-fours/'+probe.name))
 print(project)

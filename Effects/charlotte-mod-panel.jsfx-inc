@@ -99,20 +99,42 @@ function charlotte_shared() local(i,y) (
     );
     i+=1;
   );
-  ui_dim(); ui_text(642,575,ui_arm ? "Choose a synth knob or FX badge" : "Named controls use a free Matrix row",1,1);
+  ui_dim(); ui_text(642,575,ui_arm ? "Choose a synth knob or FX badge" : "Choose Assign to connect this source",1,1);
 );
 
-function charlotte_layers(x,y) local(at,j,top) (
+// Store the controller with its source so deleting a layer moves both.
+function charlotte_find(v,id) local(i) (
+  i=0; while(i<8 && (v[i]&31)!=id) (i+=2;);
+  i<8 ? v+i : 0;
+);
+function charlotte_assign(v,id,label) local(at) (
+  at=charlotte_find(v,id);
+  at ? (pf_layer_drop(v,v+2,at); ui_changed();) :
+    candy_assign_layer(v,v+2,id,0.25,1,label);
+);
+function charlotte_layers(x,y) local(at,j,top,m) (
   candy_layers_begin(x,y) ? (
-    j=0; at=layer_pair;
+    j=0;
     while(j<4) (
-      top=y+87+44*j;
+      at=layer_pair+2*j; top=y+87+44*j;
+      at[0] ? charlotte_name(at[0]&31) : strcpy(#from,"+ Mod");
+      candy_button(x+22,top,114,#from,at[0]) ? (
+        m=charlotte_link_menu(x+22,top+25);
+        m>0 && m!=(at[0]&31) && charlotte_find(layer_pair,m) ? layer_warning=2 :
+        m>=0 && m!=(at[0]&31) ? candy_layer_change(at,m);
+      );
       at[0] ? (
-        charlotte_name(at[0]); strcat(#from,"   /   "); strcat(#from,charlotte_scope(at[0]));
-      ) : strcpy(#from,"+ Mod");
-      candy_layer_row(at,x,top) ? candy_layer_change(at,charlotte_link_menu(x+22,top+25));
-      !at[0] ? j=4;
-      j+=1; at=layer_extra+2*(j-1);
+        at[0]>>5 ? (charlotte_name(at[0]>>5); sprintf(#via_label,"x %s",#from);) : strcpy(#via_label,"Direct");
+        candy_button(x+142,top,112,#via_label,at[0]>>5) ? (
+          m=charlotte_link_menu(x+142,top+25);
+          m>=0 ? (at[0]=(at[0]&31)+(m<<5); ui_changed(););
+        );
+        candy_drag(at+1,x+272,top,174,-1,0,0);
+        candy_button(x+465,top,52,"Del",0) ? (
+          pf_layer_drop(layer_pair,layer_extra,at); layer_warning=ui_click=0; ui_changed();
+        );
+      );
+      j+=1; !at[0] ? j=4;
     );
     candy_layers_end(x,y);
   );

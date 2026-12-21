@@ -1,38 +1,30 @@
-function charlotte_targets_view() local(source,i,j,q,id,k,v,row,inputs,at,owner,pos) (
+function charlotte_targets_view() local(source,i,j,q,id,k,v,inputs,at) (
   candy_targets_begin(249,170);
   source=targets_macro;
   source ? (
-    row=7+source; j=0;
-    loop(10,
-      v=grid[row*10+j];
-      v ? (
-        charlotte_target_label(j);
-        owner=named_owner(j); pos=i=0;
-        owner ? loop(pf_stack_count(lane),lane[i]==owner ? pos=i+1; i+=1;);
-        pos ? sprintf(#target_gen,"Row %02d   /   %s",pos,named_title(owner)) : strcpy(#target_gen,"Synth");
-        ui_target_percent(#target_gen,#charlotte_label,v) ? (
-          ui_page=2; ui_selected=row;
-          pos ? gen_sel=pos-1;
-        );
-      );
-      j+=1;
-    );
     i=0; loop(pf_stack_count(lane),
       id=lane[i];
-      id>=3 ? (
+      (
         k=pf_stack_row(lane,id)[0]; v=pf_stack_links(lane,id); j=0;
         loop(5,
-          at=pf_layer_find(v,pf_stack_more(lane,v),source);
+          at=charlotte_find(v,source);
           at ? (
             sprintf(#target_gen,"Row %02d   /   %s",i+1,pf_stack_name(k));
             ui_target_percent(#target_gen,pf_stack_field_name(k,j),100*at[1]) ? (gen_sel=i;);
           );
-          v+=2; j+=1;
+          at=v; loop(4,
+            (at[0]>>5)==source ? (
+              sprintf(#target_gen,"Via %02d   /   %s",i+1,pf_stack_name(k));
+              ui_target_percent(#target_gen,pf_stack_field_name(k,j),100*at[1]) ? (gen_sel=i;);
+            );
+            at+=2;
+          );
+          v+=8; j+=1;
         );
       );
       i+=1;
     );
-    // Local rack and Via use 9..16 for macros. FX use 1..8.
+    // Local rack use 9..16 for macros. FX use 1..8.
     i=0; loop(6,
       q=mods+68*i; inputs=charlotte_inputs(q[0]); j=1;
       loop(inputs,
@@ -44,18 +36,6 @@ function charlotte_targets_view() local(source,i,j,q,id,k,v,row,inputs,at,owner,
         j+=1;
       );
       i+=1;
-    );
-    j=0; loop(140,
-      via[j]==source+8 ? (
-        k=floor(j/10); row=k<8 ? k : k+8;
-        k<8 ? charlotte_source_label(k+1) : (charlotte_module_name(k-8); strcpy(#charlotte_label,#mod_name););
-        sprintf(#target_via,"Via   /   %s",#charlotte_label);
-        charlotte_target_label(j%10);
-        ui_target_percent(#target_via,#charlotte_label,grid[row*10+j%10]) ? (
-          ui_page=k<8 ? 1 : 3; ui_selected=row;
-        );
-      );
-      j+=1;
     );
     candy_targets(source);
   );
@@ -89,36 +69,26 @@ function charlotte_grid() local(i,x,row,hot,j,n) (
       candy_button(660,562,206,#browse,0) ? (
         targets_macro=ui_selected-7; targets_page=table_zoom=0;
       );
-    ) : ui_text(684,575,ui_arm ? (ui_page==2 ? "Choose a synth knob or FX badge" : "Synth only   /   FX receives Macros + Global") : "Drag depth up / down    •    Double-click to clear",1,1);
+    ) : ui_text(684,575,ui_arm ? (ui_page==2 ? "Choose a GEN knob or FX badge" : "Synth only   /   FX receives Macros + Global") : "Select a source to assign",1,1);
     ui_page!=3 ? (
       i=ui_page==2 ? 0 : 3; x=72;
       loop(8-i,
         row=i+(ui_page==2 ? 8 : 0);
         hot=ui_hit(x-48,594,96,103);
         hot && ui_click ? (ui_selected=row; ui_arm=0;);
-        n=j=0;
-        loop(10, grid[row*10+j]!=0 ? n+=1; j+=1;);
         row==ui_selected || hot ? ui_color() : ui_dim();
         row==ui_selected ? ui_box(x-40,697,80,2);
         ui_page==2 ? (
-          charlotte_macro_label(i,n);
-          ui_knob(41+i,x,642,#charlotte_macro,"%.1f %%",0,100,0.1,0,0);
+          sprintf(#charlotte_macro,"Macro %d",i+1);
+          ui_knob(6+i,x,642,#charlotte_macro,"%.1f %%",0,100,0.1,0,0);
         ) : (
           charlotte_source_label(i+1);
           ui_text(x,631,#charlotte_label,3,1);
-          n+=pf_links_count(pf_stack_links(lane,3),380,2,15+i);
-          sprintf(#charlotte_count,"%d linked",n);
-          ui_text(x,656,#charlotte_count,1,1);
         );
         x+=108;
         i+=1;
       );
     );
-    j=0;
-    loop(10,
-      charlotte_depth(j,63+86*j,ui_page!=2 ? 734 : 746);
-      ui_page!=2 && grid[ui_selected*10+j] ? charlotte_via(j,63+86*j,778);
-      j+=1;
-    );
+    ui_dim(); ui_text(448,742,"Assign to any GEN knob. Open + or Edit below a knob to control its depth.",1,1);
   ) : (ui_dim(); ui_text(450,748,"Add or select a module",1,1););
 );

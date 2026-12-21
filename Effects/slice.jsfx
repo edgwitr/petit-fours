@@ -15,7 +15,6 @@ import math.jsfx-inc
 import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 import media.jsfx-inc
 import sampler.jsfx-inc
@@ -42,13 +41,6 @@ pf_capture_tick(0,slider1*0.01,cap_pos,slider2,cap_gain);
 @gfx 620 402
 strcpy(#ui_hint," ");
 ui_begin(620,402,"TART","SAMPLER",0.96,0.70,0.53,0.56,0.23,0.09);
-ui_custom=slider5 || slider6 || slider7 || slider8!=100;
-ui_pick ? (slider5=slider6=slider7=0; slider8=100; sliderchange(240); ui_custom=0;);
-ui_bank();
-<? initial(3); ?>
-ui_entry("Low"); ui_param(0); ui_param(72); ui_param(-18); ui_end_entry();
-ui_entry("Skip"); ui_param(25); ui_param(60); ui_param(-15); ui_end_entry();
-ui_factory(620);
 ui_panel(14,50,592,122);
 <? knob(1,65,110,"Start","%.1f %%",0); ?>;
 <? knob(5,163,110,"Position","%.1f %%",0); ?>;

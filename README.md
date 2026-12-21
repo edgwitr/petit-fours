@@ -8,7 +8,7 @@ Petit Fours は、REAPER で音作りから制作画面までを自分で組み�
 
 1. REAPER の **Options → Show REAPER resource path in explorer/finder** でリソースフォルダを開きます。
 2. その中に `Effects/petit-fours` を作り、配布元の [Effects](Effects/README.md) の中身をすべてコピーします。JSFX の使用にビルドや Python は不要です。
-3. FX ブラウザを更新して `Petit Fours` を検索します。曲で試すなら [Examples](Examples/README.md) をフォルダごと手元に置き、[Glasshouse.RPP](Examples/Glasshouse.RPP) を再生してください。
+3. FX ブラウザを更新して `Petit Fours` を検索します。曲で試すなら [Examples](Examples/README.md) をフォルダごと手元に置き、[Biscuit.RPP](Examples/Biscuit.RPP) を開きます。
 
 テーマとアクションは任意で追加できます。[導入手順](Guide.md#インストール)もご覧ください。
 

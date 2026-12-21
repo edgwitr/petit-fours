@@ -9,7 +9,7 @@ folder=Path(sys.argv[1])
 folder.mkdir()
 rate=48000
 beat=rate*3//5
-song=(Path(__file__).resolve().parents[1]/'Examples/Glasshouse.RPP').read_text()
+song=(Path(__file__).resolve().parents[1]/'Examples/Soundcheck.RPP').read_text()
 drums=song.split('  <TRACK\n')[-1]
 project=song.split('  <TRACK\n')[0]
 for lane,(name,patterns) in enumerate([

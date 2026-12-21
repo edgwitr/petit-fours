@@ -15,7 +15,8 @@ if '--undo' in sys.argv:
 qa_frame==60 ? (ui_click=1; ui_x=990; ui_y=220; cuts[0]=36;);
 tir_panel();""")
     with fixture.open('x') as f:f.write(src)
-    song=(fx.parent/'Examples/AfterDinner.RPP').read_text()
+    from probe_project import project as make_project
+    song=make_project('tiramisu.jsfx')
     project=Path(tempfile.mkdtemp(prefix='TirUndo-'))/'TirUndo.RPP'
     project.write_text(song.replace('tiramisu.jsfx',fixture.name).replace('MAINSEND 1','MAINSEND 0'))
     print(project)

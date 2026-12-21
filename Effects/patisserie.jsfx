@@ -137,10 +137,7 @@ ui_read_drop();
 wave_dialog ? ui_wave_dialog() : (
 ui_panel(16,58,222,430); ui_panel(250,58,418,430); ui_panel(680,58,278,430);
 ui_choice(3,0,0,620,11,80,"MIDI"); ui_choice(3,1,0,700,11,80,"Auto");
-ui_button(454,11,142,30,"FACTORY",0) ? (
-  bank_pick=ui_popup(454,41,"Init|Praline Keys|Marble Swirl|Cup Keys");
-  bank_pick ? pastry_factory(bank_pick);
-);
+ui_button(454,11,142,30,"Reset patch",0) && ui_popup(454,41,"Clear patch") ? pastry_reset();
 load_error ? (
   ui_caption(274,90,"PATCH UNAVAILABLE");
   load_error>0 ? sprintf(#needed,"This patch needs %d slots. This build has %d.",load_error,pastry_capacity());

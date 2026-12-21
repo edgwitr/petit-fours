@@ -34,7 +34,6 @@ import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
 import layer-voice.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
@@ -77,30 +76,6 @@ spl0=spl1=sum*layer_gain/sqrt(max(1,power));
 
 @gfx 660 568
 ui_begin(660,568,"TORTE","ADDITIVE",0.95,0.68,0.56,0.57,0.22,0.13);
-ui_bank();
-<? initial(23); ?>
-ui_entry("Reed");
-ui_param(0); ui_param(18); ui_param(10); ui_param(320); ui_param(65);
-ui_param(210); ui_param(-16); ui_param(90); ui_param(4); ui_param(48);
-ui_param(0); ui_param(23); ui_param(2); ui_param(14); ui_param(0);
-ui_param(8); ui_param(0); ui_param(5); ui_param(0); ui_param(3);
-ui_param(0); ui_param(2); ui_param(0);
-ui_end_entry();
-ui_entry("Halo");
-ui_param(-1); ui_param(9); ui_param(96); ui_param(1500); ui_param(72);
-ui_param(900); ui_param(-20); ui_param(80); ui_param(56); ui_param(21);
-ui_param(30); ui_param(0); ui_param(9); ui_param(0); ui_param(17);
-ui_param(0); ui_param(0); ui_param(0); ui_param(7); ui_param(0);
-ui_param(0); ui_param(0); ui_param(4);
-ui_end_entry();
-ui_entry("Pluck");
-ui_param(0); ui_param(82); ui_param(2); ui_param(320); ui_param(14);
-ui_param(170); ui_param(-13); ui_param(100); ui_param(57); ui_param(37);
-ui_param(25); ui_param(22); ui_param(15); ui_param(12); ui_param(9);
-ui_param(8); ui_param(7); ui_param(6); ui_param(5); ui_param(4);
-ui_param(3); ui_param(2); ui_param(1);
-ui_end_entry();
-ui_factory(660);
 ui_panel(14,52,632,362);
 ui_i=0;
 loop(16,

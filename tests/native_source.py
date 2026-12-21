@@ -6,7 +6,7 @@ fx = Path(__file__).resolve().parents[1]/'Effects'
 
 
 # Former Theme slots stay vacant so automation and parameter links keep their IDs.
-HOLES = {'ganache':[4], 'charlotte': [21,22,23,24,25,26,40], 'cinnamon':[8], 'biscuit':[14],
+HOLES = {'ganache':[4], 'cinnamon':[8], 'biscuit':[14],
              'icing':[2], 'patisserie':[2], 'wafer':[2], 'peel':[9], 'pearl':[6],
              'sugar':[5], 'yeast':[5], 'milk':[5], 'cutter':[5], 'tiramisu':[4],
              'ratio':[4], 'whisk':[4], 'sprinkle':[4], 'slice':[4], 'syrup':[4]}
@@ -72,10 +72,6 @@ def source(path):
         assert names[:6]==['Classic','Mille Crepe','Caramel','Rock Candy','Raspberry','Petit Fours']
         assert 'printf("slider9:0<0,%d,1{",table_count-1);' in body
         body+='\ncontrol(9,"Table",0,0,'+str(len(names)-1)+',1,"{'+','.join(names)+'}");'
-    if path.stem=='charlotte':
-        labels=re.findall(r'^target\(\d+,"([^"]+)"',(fx/'recipe-targets.jsfx-inc').read_text(),re.M)
-        assert len(labels)==10
-        body=re.sub(r'^route\((\d+),(\d+)\);',r'control(\1,"Route \2 Target",0,0,9,1,"{'+','.join(labels)+'}");',body,flags=re.M)
     rows = re.findall(r'^control\((\d+),"([^"]+)",([-.\d]+),([-.\d]+),([-.\d]+),([-.\d]+),"([^"]*)"\);',body,re.M)
     ids = [int(r[0]) for r in rows]
     assert ids == [n for n in range(1, max(ids)+1) if n not in HOLES.get(path.stem,[])], path

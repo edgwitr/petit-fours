@@ -25,7 +25,7 @@ def click(x,y,check,menu=0,dy=0,button=1):
         start.append(f'!qa_time && qa_frame=={i} ? (qa_x={x}*qa_s; qa_y={y+offset}*qa_s; qa_cap={cap}; qa_menu={menu};);')
     end.append(f'!qa_time && qa_frame=={i} ? (({check}) ? qa_pass+=1 : strcat(#qa_fail," {i}"););')
 
-click(275,25,'page && slider5==5 && slider11==5 && grid[176]==55')
+click(275,25,'page && !grid[176]')
 click(150,323,'grid[0]==4 && !ui_cell',dy=-40,button=9)
 click(150,323,'grid[0]==4 && !ui_cell')
 click(150,323,'!grid[0] && !ui_cell')
@@ -41,9 +41,6 @@ click(121,130,'slider1==4')
 click(860,112,'slider30>50',dy=-35)
 click(860,112,'slider30>50')
 click(860,112,'slider30==50')
-click(440,25,'!slider43 && !grid[191] && slider1==3 && slider5==1',1)
-click(440,25,'slider1==4 && grid[176]==55',33)
-click(440,25,'slider5==5 && slider11==5 && grid[176]==55',32)
 click(275,25,'page')
 # Drive the embedded branch at three aspect ratios inside REAPER.
 src=src.replace('gfx_ext_flags&1 ?', 'qa_embed ?')
@@ -65,7 +62,8 @@ src+='\n'+'\n'.join(end)+'''
 ui_ink(); sprintf(#qa_msg,"GUI %d/TOTAL  failed %s",qa_pass,#qa_fail);
 ui_text(350,761,#qa_msg,1,0);
 '''.replace('TOTAL',str(len(end)))
-project=(fx.parent/'Examples/CassataRush.RPP').read_text().split('  <TRACK\n')[1]
+from probe_project import project as make_project
+project=make_project('mint.jsfx').split('  <TRACK\n')[1]
 project=project.replace('MAINSEND 1','MAINSEND 0').replace('mint.jsfx',fixture.name)
 with fixture.open('x') as f:
     f.write(src)

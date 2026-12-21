@@ -1,8 +1,11 @@
-"""Build a disposable project without modifying Glasshouse."""
+"""Build a disposable three-track project."""
 from pathlib import Path
+from probe_project import project
 import sys
-root=Path(__file__).resolve().parents[1]
-parts=(root/'Examples/Glasshouse.RPP').read_text().split('    <FXCHAIN\n')
+song=project('cinnamon.jsfx',send=1)
+for effect in ('sprout','biscuit'):
+    song=song[:-2]+ '  <TRACK'+project(effect+'.jsfx',send=1).split('  <TRACK')[1]
+parts=song.split('    <FXCHAIN\n')
 assert len(parts)==4
 with Path(sys.argv[1]).open('x') as out:
     out.write(parts[0])

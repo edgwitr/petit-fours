@@ -30,13 +30,7 @@ Kilohearts の [Phase Plant 公式マニュアル](https://kilohearts.com/docs/p
 
 ## Charlotte の処理と保存
 
-1. 発振器は GEN で扱う。[依存順の計算](../Effects/oscillator-links.jsfx-inc) とグループ内の行順を分離し、[発振処理](../Effects/generator.jsfx-inc) の結果を音声出力と変調に使う。RACK は制御信号だけを作る。
-2. [グループ処理](../Effects/group-output.jsfx-inc) は各声の AMP・Gain・Pan を掛け、To FX と Direct を別々に加算する。Mod only は発振器間の変調を保ち、グループの出力を加算しない。共通 FX は全声で一度だけ通す。直通音は [遅延補正](../Effects/alignment.jsfx-inc) を経て FX Mix の後に合流する。Patisserie は Plate への明示配線を維持する。
-3. [専用ノブ](../Effects/charlotte-named-panel.jsfx-inc) は使用中のグリッド 19 行とホスト 4 経路への参照、[追加行](../Effects/stack.jsfx-inc) は独自の深さと監視リストを持つ。新しい経路表を丸ごと追加すると削除・Undo・保存・表示の同期箇所が増える。操作と割当先の列挙を共通化し、既存の値は一度だけ評価する。
-
-### 移行で壊れやすい音
-
-[Pollen](../Examples/CharlottePollen.RPP) は 1 台から Phase と Ring へ分岐する。Orchard と Parfait は Step D・Draw E・Env F で Osc A を動かし、低い Osc B と合わせて Sift に送る。v14 で 3 曲とも GEN に移し、旧 RACK の発振器を撤去した。変更前後の [PCM 比較](../GUI-CHECKS.md) で音を確認した。
+[共通の行形式と発振順](../Effects/README.md#charlotte-の変調と保存形式)を参照。行番号に固有の機能は持たせない。
 
 ## Patisserie と Assort の点検
 

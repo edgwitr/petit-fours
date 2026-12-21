@@ -16,11 +16,11 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 
 ## トラックを探して覚える
 
-各ファイルは単独で登録できる。SWS、Waffle、専用テーマは不要。[CandyRush.RPP](../Examples/CandyRush.RPP) では次のように試せる。
+各ファイルは単独で登録できる。SWS、Waffle、専用テーマは不要。[Octet.RPP](../Examples/Octet.RPP) では次のように試せる。
 
-1. Track Search に `fx:assort` を入力して 5〜8 番を選ぶ。
+1. Track Search に `fx:pudding` を入力して 8 トラックを選ぶ。
 2. Track Sets で `+Wet` を入力する。次にプロジェクトを保存すると、各トラックの識別子が RPP に残る。
-3. Track Search に `#2` を入力して移動し、Track Sets に `Wet` と入力すると 4 本に戻る。`-Wet` は登録の削除。上書きと削除は確認してから行う。
+3. Track Search に `#2` を入力して移動し、Track Sets に `Wet` と入力すると 8 本に戻る。`-Wet` は登録の削除。上書きと削除は確認してから行う。
 
 検索は空白で区切った全条件に一致する通常トラックを選ぶ。単語はトラック名の部分一致、`#番号` は 1 始まり、`fx:単語` は通常の FX チェーンの直下にある表示名の部分一致。英字の大小は区別しない。マスター、入力 FX、コンテナ内部は検索しない。セット名は 72 バイト以内。先頭の + と - は操作に使う。削除されたトラックは読み飛ばし、該当が 0 本なら現在の選択を保つ。自動録音待機など選択に連動する設定は REAPER に従う。
 

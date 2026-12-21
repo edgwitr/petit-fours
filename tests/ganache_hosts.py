@@ -23,7 +23,7 @@ if '--swap' in sys.argv:
 folder=Path(tempfile.mkdtemp(prefix='Walls-')) if '--clean' not in sys.argv else None
 drops='--drop' in sys.argv
 blocks=[]
-for name,num in zip(names,(5,12,50)):
+for name,num in zip(names,(5,12,15)):
     path=fx/f'{name}-walls-check.jsfx'
     header='desc:Walls QA '+name
     if not folder:

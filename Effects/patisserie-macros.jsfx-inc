@@ -1,38 +1,9 @@
-// Build factory patches with the same defaults, stable IDs and ports as hand edits.
-function pastry_bind(id,cell,source,depth) local(v) (
-  v=pastry_link(model,id,cell); v[0]=source; v[1]=depth;
-);
-function pastry_factory(pick) local(i,a,b,c,d,r) (
+function pastry_reset() local(i) (
   pf_clip_clear(); archived_cells=load_error=0; pastry_empty(model);
   mix_page=page=adding=paint=manual_run=audition=targets_macro=targets_page=macro_arm=focus_id=ui_active=0;
   ui_patch_value(3,0);
   i=4; loop(8,ui_patch_value(i,0); i+=1;);
-  pick==2 ? (
-    // Praline Keys: a single envelope controls both brightness and loudness.
-    a=pastry_add(8); b=pastry_add(2); c=pastry_add(9); d=pastry_add(3);
-    r=pastry_row(model,b); r[6]=440; r[7]=25; r[8]=330;
-    r=pastry_row(model,c); r[6]=600; r[8]=2.5;
-    pastry_wire(model,c,1,a); pastry_wire(model,c,2,b);
-    pastry_wire(model,d,1,c); pastry_wire(model,d,2,b); pastry_wire(model,pastry_bowl(),d,d);
-    pastry_bind(a,5,1,64); pastry_bind(c,6,1,24);
-    pastry_bind(b,6,2,20); pastry_bind(b,8,2,24);
-    ui_patch_value(4,35); ui_patch_value(5,20);
-  ) : pick==3 ? (
-    // Marble Swirl: complementary oscillators share a moving crossfade.
-    a=pastry_add(1); b=pastry_add(8); c=pastry_add(12); d=pastry_add(13);
-    r=pastry_row(model,b); r[5]=70; r[6]=12;
-    r=pastry_row(model,c); r[5]=1; r[6]=4;
-    r=pastry_row(model,d); r[4]=10; r[5]=0;
-    pastry_wire(model,d,1,a); pastry_wire(model,d,2,b); pastry_wire(model,d,3,c);
-    pastry_wire(model,pastry_bowl(),d,d);
-    pastry_bind(d,4,1,80); pastry_bind(d,5,2,24);
-    ui_patch_value(4,50); ui_patch_value(5,65);
-  ) : pick==4 ? (
-    a=pastry_add(18);
-    pastry_wire(model,a,3,midi_pitch); pastry_wire(model,pastry_bowl(),a,a);
-    pastry_bind(a,5,1,25);
-  );
-  selected=pick==2 || pick==4 ? a : pick==3 ? d : pastry_bowl();
+  selected=pastry_bowl();
   rebuild=1; ui_changed();
 );
 // Read the patch directly, in visible object order. No reverse index to save.

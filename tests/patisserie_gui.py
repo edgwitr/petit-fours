@@ -13,6 +13,43 @@ if '--clean' in sys.argv:
         fixture.unlink()
     sys.exit()
 src=native_source.host_sections(fx/'patisserie.jsfx').replace('desc:Petit Fours - Patisserie',header)
+# Test multi-node patches through the same reset and routing operations.
+cases="""function pastry_bind(id,cell,source,depth) local(v) (
+  v=pastry_link(model,id,cell); v[0]=source; v[1]=depth;
+);
+function qa_patch(pick) local(a,b,c,d,r) (
+  pastry_reset();
+  pick==2 ? (
+    // Praline Keys: a single envelope controls both brightness and loudness.
+    a=pastry_add(8); b=pastry_add(2); c=pastry_add(9); d=pastry_add(3);
+    r=pastry_row(model,b); r[6]=440; r[7]=25; r[8]=330;
+    r=pastry_row(model,c); r[6]=600; r[8]=2.5;
+    pastry_wire(model,c,1,a); pastry_wire(model,c,2,b);
+    pastry_wire(model,d,1,c); pastry_wire(model,d,2,b); pastry_wire(model,pastry_bowl(),d,d);
+    pastry_bind(a,5,1,64); pastry_bind(c,6,1,24);
+    pastry_bind(b,6,2,20); pastry_bind(b,8,2,24);
+    ui_patch_value(4,35); ui_patch_value(5,20);
+  ) : pick==3 ? (
+    // Marble Swirl: complementary oscillators share a moving crossfade.
+    a=pastry_add(1); b=pastry_add(8); c=pastry_add(12); d=pastry_add(13);
+    r=pastry_row(model,b); r[5]=70; r[6]=12;
+    r=pastry_row(model,c); r[5]=1; r[6]=4;
+    r=pastry_row(model,d); r[4]=10; r[5]=0;
+    pastry_wire(model,d,1,a); pastry_wire(model,d,2,b); pastry_wire(model,d,3,c);
+    pastry_wire(model,pastry_bowl(),d,d);
+    pastry_bind(d,4,1,80); pastry_bind(d,5,2,24);
+    ui_patch_value(4,50); ui_patch_value(5,65);
+  ) : pick==4 ? (
+    a=pastry_add(18);
+    pastry_wire(model,a,3,midi_pitch); pastry_wire(model,pastry_bowl(),a,a);
+    pastry_bind(a,5,1,25);
+  );
+  selected=pick==2 || pick==4 ? a : pick==3 ? d : pastry_bowl();
+  rebuild=1; ui_changed();
+);
+"""
+src=src.replace('function macro_count',cases+'function macro_count').replace(
+    '&& ui_popup(454,41,"Clear patch") ? pastry_reset();','? qa_patch(qa_pick);')
 for part in ('cinnamon-panel','sample-bank-panel','patisserie-file','patisserie-patch','patisserie-catalog','wavetable-panel','pattern-panel','pulse-panel','pitch-panel','link-panel','panel'):
     name=part+'.jsfx-inc'
     src=src.replace('import '+name,'').replace('@init',(fx/name).read_text()+'\n',1)

@@ -34,7 +34,7 @@
 | math | dB と振幅、半音・セントと周波数比、パン、線形ミックス、クロスフェード、ソフトクリップ、量子化、平滑化、振幅追従、ピーク検出 |
 | math → stereo | pf_rotate はステレオ回転。pf_stereo は幅・極性・左右入替用に 4 セル。pf_meter はピークと相関の計算に 5 セル。pf_crush は 3 セルで先頭を 1 に初期化 |
 | math → osc / filter | 発振器、ノイズ、状態変数フィルター。スタックに連続 3 スロット、フィルターにチャンネルごと 2 スロット |
-| osc → generator | 発振器間の位相変調、リング変調、FM、Sync、ステレオ加算。Charlotte Pollen で使用 |
+| osc → generator | 発振器間の位相変調、リング変調、FM、Sync、ステレオ加算。Charlotte の GEN で使用 |
 | env / lfo | ADSR と周期変調。各ボイスのエンベロープと共通の位相を分ける |
 | wavetable | pf_table_build(base) が 6 種 × 25 フレーム × 5 帯域（第 16 / 8 / 4 / 2 / 1 倍音まで）× 129 セルを生成する。各楽器内で 96,750 セルを共有し、pf_table_bank(base,k) の戻り値を pf_table_tick に渡す。位相はボイスごとに保持する |
 | wavetable-user | 単体 Churro の User は 1〜25 枚 × 64 点。pf_wave_import がモノ入力を第 1〜16 倍音へ射影し、pf_wave_build が編集点から共通の 5 帯域を再構築する。保存順は User 選択、枚数、点列。空なら選択のみ |
@@ -56,7 +56,6 @@
 | math → dynamics | Press、Shell、Crown、Shard の共通処理。単体のメーターは panel の後に dynamics-panel を読み込む |
 | math → reverb | 8 本の帰還経路とステレオ出力。Mousse が最小例 |
 | preset → panel | 音色の照合・復元と画面部品。テーマは音色から独立させる |
-| charlotte-bank | Charlotte 専用のデータ。preset の後に読み込む |
 
 ## 共通処理の追加と検証
 
@@ -64,7 +63,7 @@
 
 mod を filter-map より先に読み込む。pf_mod_linear は線形、pf_mod_octaves はオクターブ単位の変調を範囲内に制限する。pf_mod_span は表示用の low / high をゼロにしてから各経路の符号付きの深さを加算する。単極は 0 から深さまで、双極は正負の両側に広がる。
 
-Sift と Coulis は filter-map でラックの値を実単位へ変換する。Charlotte の発音部の初期値は stack_defaults で生成する。発音部の Sift は Charlotte の slider14 に合わせて Resonance を 18% にする。単体とラックは 15%。変調範囲の描画と音声処理は同じ関数を呼ぶ。
+Sift と Coulis は filter-map でラックの値を実単位へ変換する。Charlotte の発音部の初期値は stack_defaults で生成する。発音部の Sift は Resonance を 18% にする。単体とラックは 15%。変調範囲の描画と音声処理は同じ関数を呼ぶ。
 
 音の計算は単体、ラック、発音部から同じ関数を呼ぶ。ホスト側でスライダーの単位換算、変調、処理順、保存、バッファの割り当てを行う。状態は各ボイス・各 FX ごとに分ける。たとえば Ripple と Cassata のコーラスは同じ pf_chorus を呼び、インスタンスの pos、phase、age を初期化する。ラック内で複数の Ripple を扱うときは各 ID の状態を呼び出し前に復元し、直後に保存する。
 
@@ -102,7 +101,7 @@ CC1 を使わない場合は pf_midi_sample(slew) の代わりに pf_midi_events
 MIDI はそのまま次段へ渡す。追加バッファは @init で pf_midi_init の後に pf_reserve(セル数) で順に確保する。
 固定長の正整数を指定し、合計がローカルメモリに収まることを呼び出し側で確認する。
 確保時に内容は消去しない。Charlotte は @init より先に @serialize が呼ばれても復元できるよう、
-最初の 812 セルを音色専用にし、その先頭を pf_midi_end() で求める。
+最初の 452 セルを変調ラック専用にし、その先頭を pf_midi_end() で求める。
 
 Puff、Churro は pf_layer_sample の第 1 引数でノイズ (1)、テーブル (2) を選ぶ。
 4 音源とも layer_controls(y) で slider3〜7 のノブを生成する。Truffle と Torte は layer_defaults で slider8 以降の繰り返し操作のリセット値を取得する。
@@ -154,88 +153,25 @@ Recipe の smooth_sliders(n) は slider1〜n、smooth_targets(n) は @block で�
 
 ## Cassata の変調と保存形式
 
-mint-bank は preset の後に読み込む。スライダー 1〜39 は音色、40〜43 は演奏用マクロ。旧 44 は欠番。
+スライダー 1〜39 は音色、40〜43 は演奏用マクロ。旧 44 は欠番。
 保存形式はバージョン 6 と pf_midi_end() から始まる 12 行 × 16 列の符号付き深さ。
 先頭 8 行は変調元、次の 3 行はマクロの加算分、最後は LFO B と Motion の積。
 pf_matrix_compile でブロックごとに加算分と有効な経路を分ける。
 osc の pf_unison と pf_pwm、delay の pf_chorus と pf_echo を使用する。
 
-`python3 tests/mint.py --demo` でデモ 2 本を再生成する。
-`python3 tests/mint_gui.py` が出力する RPP を別タブで開き、停止中に GUI 29/29（通常画面 17 件、埋め込み 3 配置 × 4 マクロ） を確認する。
+`python3 tests/mint.py` で操作子と行列の保存範囲を検査する。
+`python3 tests/mint_gui.py` が出力する RPP を別タブで開き、停止中に GUI 26/26（通常画面 14 件、埋め込み 3 配置 × 4 マクロ） を確認する。
 テスト用タブを閉じてから `python3 tests/mint_gui.py --clean` で一時 FX を削除する。
 
 ## Charlotte の変調と保存形式
 
-Charlotte は v15 のみを扱う。先頭の形式番号に続けてpf_midi_end() から 812 個の値を保存する。slider21〜26 は廃止。MATRIX の選択値は 0 が Off、1〜5 が Amp A から Key、6〜11 が Global。
-その後に Assort の 584 セル、ジェネレーターの 184 セル、行の変調 190 セル、ラック変調の 408 セル、グループの 134 セル、行の拡張 570 セルと FX の拡張 864 セル、発振器の接続 84 セル、使用中の Oat・Ice 素材を保存する。
+v16 は 1 個のバージョン値、452 セルの変調ラック、1856 セルの FX、784 セルの GEN、129 セルのグループ、64 セルの発振器接続の順。その後に素材が続く。v15 以前のパッチは復元しない。
 
-各項目の 1 本目は従来の位置に置く。2〜4 本目は ID 順、項目順に変調元と符号付き深さを 3 組ずつ並べる。単体 Assort は従来の 992 セルの後に FX の拡張を保存する。削除時は後続を前に詰める。各深さの寄与を合計してから値域を制限する。旧版での読み込みは保証しない。
-[panel.jsfx-inc](panel.jsfx-inc) の ui_pager は一覧の実件数と 1 ページの行数からページ数を決める。
-ページ番号は内部で 0 始まり、画面では 1 始まり。Charlotte は 5 行、Patisserie は 6 行ずつ表示する。
-ページ切替時は先頭行を選択し、並べ替え時は ui_page_for で移動先の行を追う。
+GEN は表示順 16 個、ID ごとの 8 セル × 16 行、変調 40 セル × 16 行。各行の最大 5 項目に 4 組の「変調元と深さ」がある。変調元の下位 5 ビットに主入力、上位に Via を保存する。1〜8 はマクロ、9〜14 は Global、18〜22 は演奏情報、23〜28 はボイスごとのラック。
 
-[pool.jsfx-inc](pool.jsfx-inc) は固定長の設定レコードを 1 始まりの ID で参照する。
-先頭セルが 0 の枠を追加時に指定範囲内で探し、空きがなければ 0 を返す。
-Charlotte は専用枠を優先し、Assort は全レーンで空き枠を共有する。
-両者は削除時に末尾の世代番号を残し、初期化時に増やして同種の再追加でも DSP 状態を更新する。
-Patisserie は全セルを設定用に使い、変更回数を別配列で持つ。
-追加時は pf_order_tail で一覧の空きを確認し、設定を初期化した後に ID を書き込む。
+[発振器接続](oscillator-links.jsfx-inc) は入力 ID・方式・深さ・変調専用フラグを持つ。ブロック冒頭で依存順を求め、各ボイスで発振器を一度ずつ計算する。複数の行から同じ出力を参照しても位相は一度しか進まない。
 
-[order.jsfx-inc](order.jsfx-inc) は正の ID を先頭から詰め、空きを 0 とする。
-位置は 0 始まり。追加、隣との交換、削除、別レーンへの移動は成功時に対象 ID を返し、
-失敗時は配列を変えず 0 を返す。移動先が満杯でも元の ID は残る。
-Charlotte と Assort はこの順に音を処理し、Patisserie は表示順にだけ使う。
-設定と配線は各製品が ID に紐付けて管理し、削除が成功したときに片付ける。
-
-[group-output.jsfx-inc](group-output.jsfx-inc) は行 ID → グループ ID の対応表 22 セルと 16 組の ADSR、Gain、Pan、出力先（0 To FX、1 Direct、2 Mod only）を持つ。A の ADSR は slider17〜20 が優先。ブロックごとに同じグループの連続行をまとめ、各グループに独立したステレオ信号を作る。各声の MIDI ゲートと Yeast の状態を分離し、各声 × 16 組に 3 セルずつ使う。離鍵後のボイス選択には有効な出力の最大エンベロープ値を使う。
-
-stack.jsfx-inc は先頭 16 セルに処理順、その後に 21 枠 × 8 セルの設定を持つ。
-ID 1〜4 は Osc A、Osc B、Flour（Noise）、Sift。5 は未使用、6〜21 は自由枠。ID 3 以降は共通の変調領域を持ち、最初の Flour の Tone と Sift の Mix にも使う。
-ブロック先頭で順序を読み取り、位相とフィルター履歴を ID とボイスごとに分離する。
-
-[行定義](recipe-stack-rows.jsfx-inc) を [Recipe](recipe-stack.jsfx-inc) が読み込み時に展開する。ノブの初期値は stack_field から取得し、波形やモードなどの追加設定だけ stack_init で補う。
-
-- stack_prepare_pass は変調を加えた作業用の行 q を係数へ変換する。Osc A/B の波形・声数・Spread と固定 Sift のモードはスライダーから読む。自由枠の変調元 ID は 1〜8 が Macro、9〜14 が Global、18〜22 が Synth、23〜28 が Rack。Macro のみならブロックごと、Global はサンプルごと、Synth / Rack を含む行は声ごとに変換前の値から再計算する。
-- stack_voice_pass はボイスごとの状態 b を使って left と right に加算するか、そこまでの出力を加工する。共通の実行ループが発音開始時に状態をクリアし、fresh を渡す。
-
-Assort のオフセット 2 は Charlotte の表示ページ。変調とエフェクトの作業領域は保存しない。
-assort-panel.jsfx-inc の candy_editor に単体版は slider4、Charlotte は slider41 を先頭マクロとして渡す。
-
-| オフセット | 内容 |
-| --- | --- |
-| 0〜159 | 先頭 30 は未使用。演奏情報と Amp A の 5 行、Macro 8 行に各 10 個の深さ |
-| 160〜219 | C〜H 各 10 個の深さ |
-| 220〜359 | 先頭 30 は未使用。SOURCES と RACK の深さ制御 |
-| 360〜367 | 先頭 2 は未使用。C〜H の波形 |
-| 368〜373 | C〜H の速度。0 は空き枠、−1 は ADSR |
-| 374〜379 | C〜H のテンポ同期フラグ |
-| 380〜403 | C〜H 各 4 セル。Env は ADSR、LFO / Draw は入力元（0 で解除、1〜6 で C〜H）、深さ、Restart、未使用 |
-| 404〜811 | 68 個 × 6 枠。種類、入力 A、入力 B、演算番号または長さ、64 点 |
-
-位相や発音中のボイスは保存しない。デモは `python3 tests/charlotte.py --demo` で生成する。
-REAPER で別の場所に同名で保存したコピーは `python3 tests/charlotte.py --check-rack <コピーのパス>` で照合できる。
-
-[curve.jsfx-inc](curve.jsfx-inc) で Icing と追加 LFO の速度、位相、波形の読み出しを共有する。Charlotte の RACK LFO / Draw は 68 セルの先頭に種類（0 / 3）、位相角、フラグ（1 は Note、2 は Uni）、描画長（未作成なら 0、作成後は 64）を置く。残りは符号付きの描画点。Free は全声共通、Note は 6 枠 × 8 声に発音番号、位相、前回のゲートを保持する。実行状態は保存しない。
-
-[rack.jsfx-inc](rack.jsfx-inc) はブロックごとに入力元から順に Free と Note の実行順を決める。各サンプルで Free を一度、各声で Env → Note → Math / 入力付き Hold の順に処理する。LFO / Draw は現在の位相を読んでから進める。接続時と復元時は同じ判定で循環と声別信号の Free への流入を防ぐ。
-
-Step のクロックとパターンを全ボイスで共有する。各ボイスの ADSR を更新してから Hold と Math を
-C〜H の順に処理する。入力はその枠より前の ID に制限する。Hold の Noise は全ボイス共通、
-入力信号の保持はボイス別で、発音番号が変わると直ちに取り直す。
-
-[GEN の接続](oscillator-links.jsfx-inc) は行 ID ごとに送り側 ID、方式、量、Mod only の 4 セル。ブロックごとに依存順を決め、声ごとに一度だけ発振する。変調先はモノ信号か折り返し時刻を参照し、グループは従来の行順でステレオ加算する。未接続なら行処理内で直接発振する。
-
-共通関数 pf_generator_tick は位相 1 セル、波形、1 サンプルの位相増分、方式、入力値を受け取る。
-
-### Charlotte の GUI テスト
-
-リポジトリのルートで `python3 tests/charlotte_gui.py` を実行し、最後に表示された一時 RPP を
-REAPER の新しいタブで開く。REAPER の Effects/petit-fours に導入しておく。
-画面下の QA の分子と分母が一致し と Fail 欄が空であることを確認する。失敗時は番号をターミナルの一覧と照合する。
-最後に Cinnamon の Position に Env D、Tune に Draw C、右下の GLOBAL + FX に LFO A が表示される。
-テスト用 JSFX が入力座標とボタン状態、メニューの返り値を再現する。
-OS のポインター座標や実際のポップアップは別途、通常版で確認する。
-検証タブを閉じてから `python3 tests/charlotte_gui.py --clean` でテスト用 JSFX を取り除く。
+[画面と発音の試験](../tests/charlotte_gui.py) は空の状態から配線する。保存した RPP を python3 tests/charlotte.py に渡して ID と接続を確認する。[グループ試験](../tests/charlotte_groups.py) は別グループの発音・離鍵を調べる。
 
 ## 単体 JSFX の生成
 
@@ -260,7 +196,7 @@ Charlotte の Oat、Cinnamon、Cacao、Almond、Ice は `generator` の直後に
 [recipe-voice.jsfx-inc](recipe-voice.jsfx-inc) の voice_field に表示名、書式、初期値、下限、上限、刻み、カーブを登録する。レコードはプリプロセッサ内だけで使う。各製品が保存番号と配置を決める。
 
 - 単体版は voice_slider にスライダー番号、定義、ホスト表示名、オートメーションのオプション、初期値を渡す。通常は定義の [2] を使う。voice_knob は GUI 用のカーブを参照する。Sift の Cutoff はホストでは線形、ノブとラックでは対数。Sift、Coulis、Palmier のラックも同じ定義から初期位置を求める。
-- Charlotte は stack_field に種類、スロット、保存セル、横位置、変調幅、定義、初期値を渡す。stack_defaults が挿入時の値、stack_fields がノブ列を生成する。stack_hide はモードによってノブと変調ボタンを一緒に隠し、割り当ては保持する。変調幅が 0 の Cinnamon の Pan と Palmier の Tone は手動専用。
+- Charlotte は stack_field に種類、スロット、保存セル、横位置、変調幅、定義、初期値を渡す。stack_defaults が挿入時の値、stack_fields がノブ列を生成する。stack_hide はモードによってノブと変調ボタンを一緒に隠し、割り当ては保持する。変調幅が 0 の Palmier の Tone は手動専用。
 - Patisserie は voice_dial で保存セルに結び付ける。既存の dial と同じ経路でマクロや保存値の検査にも反映される。Sugar と Cinnamon の Rate は 5 Hz、単体 Sugar は 1 Hz。Sift の Resonance は単体版と Patisserie で 15%、Charlotte で 18%。
 - Puff と Churro の単体出力は dB。両者の layer_controls はスライダー 3〜7 の値域と初期値から ADSR と出力ノブを生成する。シンセ内の発振器は % で、Flour は 20%、Cinnamon は Charlotte で 50%、Patisserie で 75%。
 
@@ -271,23 +207,15 @@ Charlotte の Oat、Cinnamon、Cacao、Almond、Ice は `generator` の直後に
 
 ### 変調元の割り当て
 
-[links.jsfx-inc](links.jsfx-inc) は変調元と深さの組を扱う。接続の更新、値の検査、指定した変調元の件数集計、削除した変調元の一括解除を行う。組の間隔は追加ジェネレータと Patisserie が 2 セル、ラックが 3 セル。ラックでは隣のパラメータ値を残す。
+[links.jsfx-inc](links.jsfx-inc) は変調元と深さの組を扱う。接続の更新、値の検査、指定した変調元の件数集計、削除した変調元の一括解除を行う。組の間隔はGEN と Patisserie が 2 セル、ラックが 3 セル。ラックでは隣のパラメータ値を残す。
 
-Assort は Factory presets 横の Macro targets、Charlotte は MACROS タブの Macro N targets から M1〜M8 を選ぶ。FX はレーン順に並び、行を選ぶと C/D の切り替えや More の選択も行う。Ratio の入力は Source と表示し、演算後の接続は件数に含めない。Charlotte では Synth、追加ジェネレータ、RACK の入力、Via も表示する。Via の数字はマクロが制御する変調経路の深さ。
+Assort は Factory presets 横の Macro targets、Charlotte は MACROS タブの Macro N targets から M1〜M8 を選ぶ。FX はレーン順に並び、行を選ぶと C/D の切り替えや More の選択も行う。Ratio の入力は Source と表示し、演算後の接続は件数に含めない。Charlotte では GEN、RACK の入力、Via も表示する。Via の数字はマクロが制御する変調経路の深さ。
 
 Patisserie の Assign 右の数字を押すと、そのマクロの接続先をオブジェクトの表示順で 8 件ずつ確認できる。行を押すと対象のページに移り、Depth と Unlink が開く。深さ 0% も接続として数える。名前は Recipe から、深さは現在のパッチから読み取る。一覧専用の保存データはない。
 
 [link-panel.jsfx-inc](link-panel.jsfx-inc) の ui_link_assign は変調元と深さの 2 セルを更新する。キャンセル（−1）は何も変更せず、解除（0）は両方を消す。新規接続時だけ初期の深さを使い、変調元の差し替えでは 0 や負の深さも保つ。Charlotte の追加行で Assign を使った場合は、同じマクロを再指定すると解除する。
 
 Charlotte の追加行と Assort の FX は candy_link で変調元メニューと深さのドラッグを表示する。初期の深さは追加行で +25%、FX では現在値が中央を超えると −40%、それ以外で +40%。どちらも内部値は −1〜1。Patisserie は −100〜100 で保存し、Assign と Unlink から同じ更新処理を呼ぶ。
-
-### Charlotte の変調先
-
-[recipe-targets.jsfx-inc](recipe-targets.jsfx-inc) が保存列、表示名、スライダー番号と対応する行 ID・スロットを定義する。列順は保存形式の一部。先頭行も追加行も [recipe-stack-rows.jsfx-inc](recipe-stack-rows.jsfx-inc) の stack_field でパラメータ位置、ノブ位置と変調範囲を指定する。ID 3 以降は最大 5 項目にそれぞれ 4 組の変調元と深さを持つ。1〜8 はマクロ、9〜14 は GLOBAL。ブロックごとに元の値と接続を読み、GLOBAL を使う行だけをサンプルごとに全ボイス共通で再計算する。
-
-Assort と Charlotte はブロックごとに pf_box_plan で使用中の変調器を ID 順に並べ、削除した出力と位相を消す。pf_box_mod_tick は毎サンプル 1 回、空のラックでも動く。Charlotte は発音前に追加行と MOD MATRIX へ値を渡す。両ホストとも pf_box_render で FX と原音を混ぜる。MOD MATRIX の 9〜14 は GLOBAL を参照し、別の配列を使う SOURCES の Via や RACK のマクロ番号には影響しない。FX も並列接続もないときはレーンと遅延補正を省き、入力ゲインと Mix は維持する。
-
-[alignment.jsfx-inc](alignment.jsfx-inc) はステレオ信号を整数サンプルだけ遅らせる。呼び出し側が左右のリング、書き込み位置、有効長を渡す。遅延 0 で有効長をクリアする。Assort と Charlotte は pf_box_mix で遅延補正した原音と FX 音を混ぜる。Charlotte の Direct は別のリングで同じ遅延を与え、FX Mix の後、pf_soft の前に一度だけ加える。
 
 ### 単体版と対応表の検査
 
@@ -396,7 +324,7 @@ Scale の K 特性と 4 倍補間は [ITU-R BS.1770-5](https://www.itu.int/rec/R
 
 ## モジュールは単体版から作る
 
-1. 新しいモジュールは共通 DSP と単体 JSFX を先に作る。入出力、FACTORY、両テーマを整え、[対応表を更新して検査する](#単体版と対応表の検査)。
+1. 新しいモジュールは共通 DSP と単体 JSFX を先に作る。入出力と両テーマを整え、[対応表を更新して検査する](#単体版と対応表の検査)。
 2. 単体で REAPER に読み込み、変調元は後段 FX で受信値を測る。音声を加工しない部品は入出力をそのまま通す。
 3. 動作を確認してから Patisserie、Charlotte、Assort などに組み込む。共通のノブや選択肢は単体の slider 宣言から取得し、DSP と描画を共有する。Patisserie の追加メニューに登録する部品は、同名の単体版がないと生成検査に通らない。
 

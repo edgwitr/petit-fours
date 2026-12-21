@@ -4,8 +4,8 @@ Waffle は Petit Fours による REAPER の GUI 改変全体の名前。Chocolat
 
 ## いま試せるもの
 
-- [トラックの配置](../Themes/README.md#waffle-レイアウト案) は REAPER 本体の操作部を使う。[Glasshouse.RPP](../Examples/Glasshouse.RPP) は全 3 トラックが指定済み。左に MIDI アイテムと同色の線、上段に名前、録音待機、モニター、FX とバイパス、下段に録音モード、入力、TRIM を置く。Mixer には音量、Pan、Route、Mute、Solo をまとめる。メーターは録音とミックスの両方で使う。
-- [CandyRush.RPP](../Examples/CandyRush.RPP) は 8 本のトラックを上下 4 組の色で対応付けた。幅 54 の Mixer で音量を比較し、[Device Rack](../Actions/waffle/README.md#device-rack) で選択した 1 本の音源と FX を確認する。アレンジの高さを変えずに下部タブで切り替える。
+- [トラックの配置](../Themes/README.md#waffle-レイアウト案) は REAPER 本体の操作部を使う。[Glasshouse.RPP](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/Glasshouse.RPP) は全 3 トラックが指定済み。左に MIDI アイテムと同色の線、上段に名前、録音待機、モニター、FX とバイパス、下段に録音モード、入力、TRIM を置く。Mixer には音量、Pan、Route、Mute、Solo をまとめる。メーターは録音とミックスの両方で使う。
+- [CandyRush.RPP](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CandyRush.RPP) は 8 本のトラックを上下 4 組の色で対応付けた。幅 54 の Mixer で音量を比較し、[Device Rack](../Actions/waffle/README.md#device-rack) で選択した 1 本の音源と FX を確認する。アレンジの高さを変えずに下部タブで切り替える。
 - [Clips](../Actions/Clips.lua) で MIDI と WAV を演奏・編集する。自動試験は tests に分離した。
 - [Lua 設定例](../Actions/waffle/README.md) から必要なパネルだけを組み合わせられる。
 
@@ -96,7 +96,7 @@ macOS REAPER 7.86、100 BPM、48 kHz、512 samples。先読みありでは、境
 
 再生バーの余白を右クリックし、Docked transport position → Above ruler を選ぶ。上部に時間表示とツールバー、下部に全幅のミキサーが並ぶ。元に戻すには Bottom of main window。テーマとは別に REAPER が保持する設定。Clips では曲の拍表示を省き、各セルの進行線と周期を残した。
 
-1. [Glasshouse.RPP](../Examples/Glasshouse.RPP) など固定テンポの 4/4 曲のコピーで停止し、そのまま起動する。トラックの追加・削除・並べ替えで行を更新する。演奏中に構成が変わると停止する。テンポ・拍子マーカーは対象外。冒頭 4 小節に音声がある行ではセルを自動生成しない。空行はアレンジを通す。セルを割り当てて Clips を再生すると、その行の FX 入力のステレオ音声と MIDI を遮断する。空セルや Rest でも元の演奏は重ならない。引き伸ばした MIDI ループや FX 無効の行は Thru のまま。
+1. [Glasshouse.RPP](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/Glasshouse.RPP) など固定テンポの 4/4 曲のコピーで停止し、そのまま起動する。トラックの追加・削除・並べ替えで行を更新する。演奏中に構成が変わると停止する。テンポ・拍子マーカーは対象外。冒頭 4 小節に音声がある行ではセルを自動生成しない。空行はアレンジを通す。セルを割り当てて Clips を再生すると、その行の FX 入力のステレオ音声と MIDI を遮断する。空セルや Rest でも元の演奏は重ならない。引き伸ばした MIDI ループや FX 無効の行は Thru のまま。
 2. [Clips.lua](../Actions/Clips.lua) を起動。通常曲は停止したまま開く。Clips にフォーカスし Z・X・C・V で第 1〜4 小節をそれぞれ 1 小節ずつ反復。個別キーは上から 3 行。4 行目以降もクリックとシーン切替で演奏できる。独立ウィンドウや極細表示ではホイールで行を送る。
 3. Space か本体の停止で終える。再生開始時にノートを読み直し、先頭に一時挿入した MIDI プレイヤーが入力 MIDI を置き換える。WAV プレイヤーは REAPER が認識した音源の直後に置く。音源を認識できない場合、混在行では FX チェーン末尾、音声専用行では先頭に置く。混在行では音源の余韻が WAV に重なることがある。元アイテムは編集しない。停止時は FX の識別子を照合して取り外す。変更済み表示が残り、演奏中に保存すると一時 FX も保存されるため、保存は停止後に行う。演奏中の FX の移動・複製、Undo は未検証。
 

@@ -10,7 +10,7 @@
 
 | 優先度 | 対象 | 最初に確かめること |
 | --- | --- | --- |
-| 完了 1 | Charlotte | [Sorbet](Examples/CharlotteSorbet.RPP) で LFO D が Draw C の速度を変調 |
+| 完了 1 | Charlotte | [Sorbet](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlotteSorbet.RPP) で LFO D が Draw C の速度を変調 |
 | 完了 2 | Cinnamon | 自作波形を読み込んで弾き、曲を開き直して同じ音が出るか |
 | 完了 3 | Biscuit | ドラム単体でも、ベースと組んでも使いたいキットになるか |
 | 完了 4 | Ganache | 長い IR の末尾まで他の FX に干渉せず鳴り、差し替え時に大きなポップ音が出ないか |
@@ -25,8 +25,8 @@
 
 ## 設計の軸と現在地
 
-- **Patisserie** は端子をつないだとおりに鳴る。表示順で音を変えない。初期配線は見えて外せる。Gate・Velocity の暗黙処理は廃止済み。複数の CV は Ratio などで組む。[設計](Design/Patisserie.md) と [Madeleine](Examples/Madeleine.RPP) を回帰確認に使う。12 枠の拡張は具体的に収まらないパッチと負荷を見て判断する。
-- **Charlotte** は Phase Plant を手本に、音源を足すとすぐ弾けるシンセにする。グループ内は上から自動で加算・処理し、境界で分ける。移動しても接続は部品を追う。Osc A・B、Flour、Sift の共通項目はノブから編集できる。[Prism](Examples/CharlottePrism.RPP) で Macro 1 と 2 を試せる。
+- **Patisserie** は端子をつないだとおりに鳴る。表示順で音を変えない。初期配線は見えて外せる。Gate・Velocity の暗黙処理は廃止済み。複数の CV は Ratio などで組む。[設計](Design/Patisserie.md) と [配線試験](tests/patisserie_gui.py) を回帰確認に使う。12 枠の拡張は具体的に収まらないパッチと負荷を見て判断する。
+- **Charlotte** は音源を足すとすぐ弾けるシンセ。グループ内は上から自動で加算・処理し、発振器どうしは表示順を問わず接続する。移動しても接続は部品を追う。
 - **Assort** は 50 種の FX を 4 レーンに組み、8 マクロで演奏する。Charlotte と合算後の FX 処理を共有する。両ホストで FX の 2 本目以降の変調が消える問題を修正し、[保存・復元を検証済み](tests/macro_restore.py)。
 - 新しい部品は[単体版から作る](Effects/README.md#モジュールは単体版から作る)。DSP、単位、ノブ、Undo、保存の検査を共有する。配置と接続は製品ごとの操作に合わせる。
 
@@ -52,7 +52,8 @@
 
 #### 2. 部品を置いた順番で、できることが変わらないようにする
 
-- [ ] ★★★ **[Charlotte](Effects/stack.jsfx-inc) の専用枠を見直す。** 最初の Oscillator 2 台、Flour と Sift の各 1 台だけが専用パラメーターを持つ。REAPER に公開するパラメーターと部品の機能を切り分け、3 台目でも同じ変調を設定でき、先頭を削除しても残りの接続が保たれるようにする。[発振器間の接続](Effects/oscillator-links.jsfx-inc)も広げ、Cinnamon で Cacao を変調する、Almond をリング変調に使う、Ice を変調専用にする例を試す。
+- [x] ★★★ **[Charlotte](Effects/stack.jsfx-inc) の専用枠を撤廃。** v16 で全 16 行の割り当てと変調を共通化。[5 種の発振器](Effects/oscillator-links.jsfx-inc) をグループをまたいで接続できる。
+- [ ] 製品仕様が固まったシンセから、音色とデモ曲を作り直す。開発中の回帰検査は専用の小さなパッチで行う。Biscuit、単機能の部品、FX、Pudding の例は維持する。
 - [ ] ★★☆ **[Cacao・Almond](Effects/ingredients.jsfx-inc) の固定値を選び直せるようにする。** Cacao の接続順と周波数比、Almond の倍音配分が固定されている。初期音は 1 回の追加で鳴らせるまま、FM の比率や倍音の分布を変えた音をホスト内で作り、保存・復元できる最小限の操作を試す。Truffle や Torte の全ノブを持ち込む必要があるかは、この試作で判断する。
 
 #### 3. 画面を開かずに制作手順を組めるようにする
@@ -70,16 +71,16 @@
 [Phase Plant の公式資料との比較・3 製品のコード点検](Design/Hosts.md) ｜ [公式マニュアル](https://kilohearts.com/docs/phase_plant) ｜ [変調](https://kilohearts.com/docs/modulation)
 
 - [x] **C1　音源を選べば鳴る。** 新規発振器は [GEN の Oscillator](Guide.md#発振器を選ぶ) に統合。16 行使用中は理由を表示する。
-- [x] **C2　同じ音源を変調元にも使う。** [Pollen](Examples/CharlottePollen.RPP) で Osc A から Phase と Ring へ分岐。Linear FM、Sync、Mod only、グループを越える接続に対応。接続は行 ID を追い、循環を拒否する。
+- [x] **C2　同じ音源を変調元にも使う。** [Pollen](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlottePollen.RPP) で Osc A から Phase と Ring へ分岐。Linear FM、Sync、Mod only、グループを越える接続に対応。接続は行 ID を追い、循環を拒否する。
 - [x] **C3　発振処理を一本化する。** Pollen・Orchard・Parfait を GEN に移し、RACK の発振器、入力行、専用画面を撤去。[6 曲で PCM 一致を確認](GUI-CHECKS.md)。
 - [x] **必要な変調器だけ追加する。** Init は空の RACK。固定 LFO A/B と MOD ADSR を撤去し、[追加 LFO と Env](Guide.md#lfo-の選び方) に統一。31 音色と 13 デモを v14 に更新。AMP と演奏情報、マクロ、FX と共有する Global は残す。
 - [x] 最初の Flour の Tone と Sift の Mix に追加行と同じ変調を使う。White で Tone が隠れても接続を保持する。
 - [x] **GEN の専用枠を減らす。** Osc A/B・Flour・Sift のグリッドと追加行で変調先の定義を共有する。移動、削除、Undo、[ホスト自動化](tests/charlotte_automation.py) を[実機で確認](GUI-CHECKS.md)。
-- [x] **グループ末尾の出力を選ぶ。** v15 で To FX・Direct・Mod only を保存。[Duo](Examples/CharlotteDuo.RPP) の陶器音を直通にし、Cinnamon だけを Mousse に送る。Assort と遅延補正・原音の合成を共有。[実機で確認](GUI-CHECKS.md)。
+- [x] **グループ末尾の出力を選ぶ。** v15 で To FX・Direct・Mod only を保存。[Duo](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlotteDuo.RPP) の陶器音を直通にし、Cinnamon だけを Mousse に送る。Assort と遅延補正・原音の合成を共有。[実機で確認](GUI-CHECKS.md)。
 - [x] 8 声・16 グループで 48 kHz のオフラインレンダーを計測。実時間の 1.9 倍。連続的な送信量、任意位置の出力、Curve Out、Aux は具体的な音作りで必要になった時点で検討する。
 - [x] **変調元同士の接続。** RACK の LFO / Draw に Rate と Restart を追加。接続と復元時に自己参照・間接循環を拒否。外部音声からのトリガーは用途が決まった時点で検討。
 
-完了の目安は、音を作る場所、変調の範囲、最終出力が画面で追え、既存デモを開き直しても経路と音が保たれること。[Glaze](Examples/CharlotteGlaze.RPP) では和音中の編集も試す。
+完了の目安は、音を作る場所、変調の範囲、最終出力が画面で追え、既存デモを開き直しても経路と音が保たれること。[Glaze](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlotteGlaze.RPP) では和音中の編集も試す。
 
 ### 3 製品の整理を各変更に組み込む
 
@@ -107,12 +108,12 @@
 
 - [x] 同じ MIDI で Crisp、Deep、短い打音の Dry、金属的な Alloy を比較。4 キットを採用。
 - [x] キックの減衰、スネアの胴鳴り、ハットの明るさをパッド単位で調整。既存の Kit 追従と固定指定、開閉ハットの消音、MIDI ノート番号を維持する。キット変更で打ち込みを消さない。
-- [x] MIDI と内蔵 Pattern の両方でゴーストノート、スウィング、フィル、停止・再開を検証。パッド別の指定を保存・復元し、過去の [Biscuit](Examples/Biscuit.RPP) と [CharlottePrism](Examples/CharlottePrism.RPP) が同じ設定で鳴ることを確認する。
-- [x] [KitFlight](Examples/KitFlight.RPP) は 1 小節ずつ 4 キットを比較。[Glasshouse](Examples/Glasshouse.RPP) に旧 Molasses の混成キットと Cinnamon ベースを統合。
+- [x] MIDI と内蔵 Pattern の両方でゴーストノート、スウィング、フィル、停止・再開を検証。パッド別の指定を保存・復元し、過去の [Biscuit](Examples/Biscuit.RPP) と [CharlottePrism](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlottePrism.RPP) が同じ設定で鳴ることを確認する。
+- [x] [KitFlight](Examples/KitFlight.RPP) は 1 小節ずつ 4 キットを比較。[Glasshouse](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/Glasshouse.RPP) に旧 Molasses の混成キットと Cinnamon ベースを統合。
 
 ## 4. Ganache の長い IR とステレオ
 
-[Glasshouse](Examples/Glasshouse.RPP) で短い Cab を試せる。[実測値と再現手順](GUI-CHECKS.md) を参照。
+[Glasshouse](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/Glasshouse.RPP) で短い Cab を試せる。[実測値と再現手順](GUI-CHECKS.md) を参照。
 
 - [x] G1 / G2　旧版、512 固定分割、2 段分割を 44.1 / 48 / 96 kHz で比較。上限を 32,768 から 393,216 フレームに拡張。末尾と分割境界を照合。
 - [x] G3 / G4　単体、Assort、Charlotte で係数をホスト内共有し、履歴は独立。並列・バイパス・欠損・同名差し替え・再保存後の左右応答、Stereo と Mono sum を検査。
@@ -124,7 +125,7 @@
 ## 5. Tiramisu と素材管理
 
 - [x] [マップ](Design/Tiramisu.md)の拡大、スクロール、Follow を追加。和音と連打で発音中の鍵域・強弱層を追い、手動選択と編集中のゾーンを奪わないようにする。
-- [x] 分割時にクロスフェード幅を各ゾーンの範囲に収める。境界の音量、ラウンドロビン、離鍵音は模擬入力で、Undo / Redo は [After Dinner](Examples/AfterDinner.RPP) で確認する。
+- [x] 分割時にクロスフェード幅を各ゾーンの範囲に収める。境界の音量、ラウンドロビン、離鍵音は模擬入力で、Undo / Redo は [After Dinner](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/AfterDinner.RPP) で確認する。
 - [x] 長いステレオ素材の読込時間とメモリを測り、相対パスと移動先での再指定を試す。Slice・Granita との素材管理の共通部分も検査する。
 
 ### 素材をプロジェクトと一緒に持ち運ぶ
@@ -242,7 +243,7 @@
 
 - [x] Opera に 2〜4 声の個別移調を追加。単体版とラック版の出力、声数変更時の音量、[Macaron との負荷比較](Design/Simplicity.md#opera)を確認。自動音程検出とスケール追従は対象外。
 
-- [x] [Truffle と Torte](Guide.md#truffle-と-torte) を独立した FM・加算音源として追加。8 音の MIDI と ADSR を Flour、Cinnamon と共有。デモ [Counterpoint](Examples/Counterpoint.RPP) で両方を試奏。
+- [x] [Truffle と Torte](Guide.md#truffle-と-torte) を独立した FM・加算音源として追加。8 音の MIDI と ADSR を Flour、Cinnamon と共有。デモ [Counterpoint](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/Counterpoint.RPP) で両方を試奏。
 
 ### 発音部品と楽器
 

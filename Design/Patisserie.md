@@ -11,11 +11,11 @@
 
 ## 実装済みの初期配線
 
-[FirstKeys](../Examples/FirstKeys.RPP) は空の Init から始まる。MIDI モードで部品がなく Plate が Bowl を受けているときだけ、Bowl に 2 枠の選択肢を出す。Sugar → Salt → Bowl と MIDI Gate → Salt Control を通常の配線として一度に作り、Salt を選択する。Sugar だけの追加は 1 枠で、出力をつながない。
+[FirstKeys](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/FirstKeys.RPP) は空の Init から始まる。MIDI モードで部品がなく Plate が Bowl を受けているときだけ、Bowl に 2 枠の選択肢を出す。Sugar → Salt → Bowl と MIDI Gate → Salt Control を通常の配線として一度に作り、Salt を選択する。Sugar だけの追加は 1 枠で、出力をつながない。
 
 ## 声の終わりと経路の終わり
 
-Patisserie は Salt の Control に端子の値をそのまま渡す。Ratio で合成した CV、Fold の各入力、Bowl の送りにも経路ごとのゲートを加えない。Velocity は打鍵値 ÷ 127。音量を作るには [Madeleine](../Examples/Madeleine.RPP) のように Yeast と掛け合わせて Salt へ送る。
+Patisserie は Salt の Control に端子の値をそのまま渡す。Ratio で合成した CV、Fold の各入力、Bowl の送りにも経路ごとのゲートを加えない。Velocity は打鍵値 ÷ 127。音量を作るには [Madeleine](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/Madeleine.RPP) のように Yeast と掛け合わせて Salt へ送る。
 
 このため、直結音と長い Release を混ぜたときは直結音も残る。直結音だけを離鍵で止めるには、短い枝にもう一つ Salt を置き、Control に MIDI Gate をつなぐ。外せば無音になる。
 

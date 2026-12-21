@@ -132,7 +132,7 @@ for args in re.findall(r'^stack_field\(([^)]+)\);',stack,re.M):
     kind,slot,cell,x,span = map(int,parts[:5])
     assert 1<=kind<=len(rows) and 1<=cell<=6 and 0<=slot<5
     assert (kind,cell) not in cells and (kind,slot) not in slots
-    assert (span>0 if slot<3 or kind>=7 else span==0)
+    assert (span>0 if slot<3 or kind==5 or kind>=7 else span==0)
     cells.add((kind,cell))
     key,default = parts[5:]
     slots[kind,slot] = key
@@ -143,16 +143,8 @@ assert len(slots)==39 and {(k,s) for k,s in slots if s==3}=={(i,3) for i in rang
 for k,j in re.findall(r'^stack_hide\((\d+),(\d+),',stack,re.M):
     assert (int(k),int(j)) in slots
     assert stack.index(f'stack_field({k},{j},') < stack.index(f'stack_hide({k},{j},')
-targets = (fx/'recipe-targets.jsfx-inc').read_text()
-columns = re.findall(r'^target\((\d+),"([^"]+)",(\d+),(\d+),(\d+)\);',targets,re.M)
-assert [int(row[0]) for row in columns]==list(range(10))
-assert [int(row[2]) for row in columns]==[13,14,2,8,3,9,4,10,27,16]
-assert [int(row[3]) for row in columns]==[4,4,1,2,1,2,1,2,3,0]
-charlotte = source(fx/'charlotte.jsfx')
-host = (fx/'charlotte.jsfx').read_text()
-for _,name,slider,owner,slot in columns:
-    assert f'slider{slider}:' in charlotte, name
-    if int(owner):
-        key = slots[max(1,int(owner)-1),int(slot)]
-        assert f'voice_slider({slider},{key},' in host, name
-print(len(kinds),'Patisserie kinds,',len(rows),'Charlotte generators and',len(columns),'targets OK')
+host = source(fx/'charlotte.jsfx')
+assert 'named_' not in host and 'slider17' not in host
+assert all(f'slider{i+6}:0<0,100,0.1>-Macro {i+1}' in host for i in range(8))
+assert 'slider' not in stack
+print(len(kinds),'Patisserie kinds and',len(rows),'uniform Charlotte modules OK')

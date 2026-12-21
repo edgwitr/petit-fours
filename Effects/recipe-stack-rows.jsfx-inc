@@ -7,31 +7,23 @@ stack_field(1,1,3,487,100,osc_level,50);
 stack_field(1,2,4,594,100,osc_pan,osc_pan[2]);
 stack_init("q[1]=3; q[5]=1; q[6]=9;");
 stack_section(stack_prepare_pass); ?>
-id<=2 ? (
-  src=1+6*(id-1);
-  q[1]=slider(src); q[5]=slider(src+4); q[6]=slider(src+5);
-);
 q[5]=max(1,min(3,floor(q[5]))); q[6]=pf_cents(q[6]);
 q[2]=pf_semitones(q[2]); q[3]*=0.01; q[4]*=0.01;
 <? stack_end(); stack_section(stack_voice_pass); ?>
-pan=id<=2 ? controls[5+id] : q[4];
-linked ? y=b[3] : (
-  step=id<=2 ? pf_semitones(controls[1+id]) : q[2];
-  y=pf_osc_bank(b,q[1],hzstep*step,q[5],q[6],0,0,0)*(id<=2 ? controls[3+id] : q[3]);
-);
-left+=y*pf_pan_gain(-pan); right+=y*pf_pan_gain(pan);
+y=pf_stack_tap(b)[0];
+left+=y*pf_pan_gain(-q[4]); right+=y*pf_pan_gain(q[4]);
 <? stack_end();
 
 generator(2,"Flour",3,0,"FLOUR","flour");
 stack_field(2,0,1,410,100,flour_level,flour_level[2]);
 stack_field(2,1,2,545,4,flour_tone,flour_tone[2]);
 stack_hide(2,1,3,1);
-stack_init("q[3]=id==3 ? 1 : 2;");
+stack_init("q[3]=2;");
 stack_section(stack_prepare_pass); ?>
 q[1]*=0.01; q[2]=pf_lowpass(min(0.45*srate,q[2]));
 <? stack_end(); stack_section(stack_voice_pass); ?>
 fresh ? b[2]=q[2] : b[2]+=slew*(q[2]-b[2]);
-y=pf_noise_tick(b,q[3],b[2])*(id==3 ? controls[8] : q[1]);
+y=pf_noise_tick(b,q[3],b[2])*q[1];
 left+=y; right+=y;
 <? stack_end();
 
@@ -40,11 +32,11 @@ stack_field(3,0,1,480,4,sift_cutoff,sift_cutoff[2]);
 stack_field(3,1,2,610,100,sift_reso,18);
 stack_field(3,2,4,740,100,sift_mix,sift_mix[2]);
 stack_section(stack_prepare_pass); ?>
-id==4 ? q[3]=slider15;
+
 q[1]=pf_sift_g(q[1]); q[2]=pf_sift_d(q[2]); q[4]*=0.01;
 <? stack_end(); stack_section(stack_voice_pass); ?>
-g=id==4 ? pf_sift_g(controls[0]) : q[1];
-damp=id==4 ? pf_sift_d(controls[1]) : q[2];
+g=q[1];
+damp=q[2];
 left=pf_sift_tick(b,left,g,damp,q[3],q[4]);
 right=pf_sift_tick(b+2,right,g,damp,q[3],q[4]);
 <? stack_end();
@@ -65,12 +57,11 @@ stack_compact();
 stack_field(5,0,1,408,100,wt_position,wt_position[2]);
 stack_field(5,1,2,532,12,osc_tune,osc_tune[2]);
 stack_field(5,2,3,656,100,osc_level,50);
-stack_field(5,3,4,780,0,osc_pan,osc_pan[2]);
+stack_field(5,3,4,780,100,osc_pan,osc_pan[2]);
 stack_section(stack_prepare_pass); ?>
 q[1]*=0.01; q[2]=pf_semitones(q[2]); q[3]*=0.01; q[4]*=0.01;
 <? stack_end(); stack_section(stack_voice_pass); ?>
-fresh ? b[1]=q[1] : b[1]+=slew*(q[1]-b[1]);
-y=pf_wave_tick(b,pf_wave_bank(bank,q[5]),hzstep*q[2],b[1])*q[3];
+y=pf_stack_tap(b)[0];
 left+=y*pf_pan_gain(-q[4]); right+=y*pf_pan_gain(q[4]);
 <? stack_end();
 
@@ -114,7 +105,7 @@ stack_field(8,4,5,816,100,fm_feedback,fm_feedback[2]);
 stack_section(stack_prepare_pass); ?>
 q[1]=pf_semitones(q[1]); q[2]*=0.01; q[3]*=0.01;
 <? stack_end(); stack_section(stack_voice_pass); ?>
-y=pf_cacao(b,hzstep*q[1],fresh,q[4],q[5])*q[2];
+y=pf_stack_tap(b)[0];
 left+=y*pf_pan_gain(-q[3]); right+=y*pf_pan_gain(q[3]);
 <? stack_end();
 
@@ -129,7 +120,7 @@ stack_section(stack_prepare_pass); ?>
 q[1]=pf_semitones(q[1]); q[2]*=0.01; q[3]*=0.01;
 q[5]=exp(-q[5]*0.03/srate);
 <? stack_end(); stack_section(stack_voice_pass); ?>
-y=pf_almond(b,hzstep*q[1],fresh,q[4],q[5])*q[2];
+y=pf_stack_tap(b)[0];
 left+=y*pf_pan_gain(-q[3]); right+=y*pf_pan_gain(q[3]);
 <? stack_end();
 
@@ -143,7 +134,7 @@ stack_field(10,4,5,816,4,grain_size,grain_size[2]);
 stack_section(stack_prepare_pass); ?>
 q[1]=pf_semitones(q[1]); q[2]*=0.01; q[3]*=0.01;
 <? stack_end(); stack_section(stack_voice_pass); ?>
-y=pf_ice(b,id,hzstep*q[1],fresh,q[4],q[5])*q[2];
+y=pf_stack_tap(b)[0];
 left+=y*pf_pan_gain(-q[3]); right+=y*pf_pan_gain(q[3]);
 <? stack_end();
 ?>

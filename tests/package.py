@@ -107,8 +107,6 @@ catalog = readme.split('## FACTORY プリセット')[1].split('## Milk')[0]
 rows = re.findall(r'^\| ((?:Pudding )?\w+) \| (.+) \|$', catalog, re.M)[1:]
 listed = dict(rows)
 assert len(rows) == len(listed)
-guide = [group+' - '+name for group,names in re.findall(
-    r'^\| \d:\d\d \| (\w+) \| (.+) \|$',readme,re.M) for name in names.split('、')]
 total = 0
 for filename in sorted(modules):
     label = native_source.product_name(Path(filename).stem)
@@ -116,22 +114,13 @@ for filename in sorted(modules):
     for lib in re.findall(r'^import (\S+)',body,re.M):
         body += '\n'+(fx/lib).read_text()
     names = [n for n in re.findall(r'ui_entry\("([^"]+)"',body) if n!='Init']
-    if label in ('Patisserie','Tiramisu'):
+    if label =='Tiramisu':
         names = re.search(r'ui_popup\(\d+,\d+,"Init\|([^"]+)"',body)[1].split('|')
     if not names:
         continue
     total += len(names)
     row = listed.pop(label)
-    if label in ('Cassata','Charlotte'):
-        assert names[:len(guide)] == guide, label
-        extra = names[len(guide):]
-        if label=='Cassata':
-            assert f'{len(guide)} 音色の再調整版と新作 {len(extra)} 音色' in row
-            assert '、'.join(extra) in readme
-        else:
-            assert len(names)==len(guide)==6*5 and '6 種類 × 5 音色' in row
-    else:
-        assert names == row.split(', '), (label,names,row)
+    assert names == row.split(', '), (label,names,row)
 assert not listed, listed
 rack = re.search(r'"(Peach Melba\|[^"]+)"',(fx/'assort-panel.jsfx-inc').read_text())[1]
 presets = [n.split(' (')[0] for n in rack.split('|') if n and n!='Empty rack']
@@ -153,59 +142,14 @@ assert wafer[:4]==(2,0,0,8) and [round(50*(v+1)) for v in wafer[4:12]]==[10,85,3
 demo=(root/'Examples/SugarYeast.RPP').read_text()
 assert re.findall(r'<JS "petit-fours/(\w+)\.jsfx"',demo)==['sugar','cinnamon','flake','caramel','yeast','fold']
 assert re.findall(r'PLINK 1 (\d+):-1 (\d+) 0',demo)==[('0','5'),('4','5')]
-# The example must recall the intended rack, not silently fall back to Peach Melba.
-demo = (root / 'Examples/Coulis.RPP').read_text().split('<JS "petit-fours/assort.jsfx"')[1]
-chunk = demo.split('<JS_SER')[1].split('>')[0]
-patch = struct.unpack('<584f', base64.b64decode(chunk))
-assert patch[0] == 4 and patch[296:300] == (1, 2, 3, 0)
-assert patch[8:44:12] == (1, 7, 11)  # Sift, Coulis, Twist
-assert patch[344] == patch[354] == 2  # High pass and High shelf
-assert patch[11] == 1 and patch[26] == 2  # Cutoff and Gain macros
-demo = (root / 'Examples/PralineSundae.RPP').read_text().split('<JS "petit-fours/assort.jsfx"')[1]
-patch = struct.unpack('<584f',base64.b64decode(demo.split('<JS_SER')[1].split('>')[0]))
-assert patch[0:2]==(4,2) and patch[296:320:6]==(1,2,3,4)
-assert [menu[int(t)-1] for t in patch[8:56:12]]==['Caramel','Popcorn','Mousse','Spatula']
-assert [patch[k] for k in (11,29,41,50)]==[1,2,3,4]
-demo = (root/'Examples/SugarDip.RPP').read_text()
-assert 'NCHAN 4' in demo and 'AUXRECV 0 0 1 0 0 0 0 0 2 -1:U' in demo
-chunk = demo.split('<JS "petit-fours/assort.jsfx"')[1].split('<JS_SER')[1].split('>')[0]
-patch = struct.unpack('<584f',base64.b64decode(chunk))
-assert patch[344]==1 and patch[17:19]==(1,-1)
-assert [menu[int(t)-1] for t in patch[8:44:12]]==['Press','Shard','Crown']
 demo = (root/'Examples/GingerSnap.RPP').read_text()
 assert demo.index('biscuit.jsfx') < demo.index('assort.jsfx')
 patch=struct.unpack('<584f',base64.b64decode(demo.split('<JS_SER')[1].split('>')[0]))
 assert patch[0:2]==(4,0) and patch[296:320:6]==(1,2,3,4)
 assert [menu[int(t)-1] for t in patch[8:56:12]]==['Brittle','Nougat','Sherbet','Fondant']
 assert [patch[i] for i in (11,26,38,50)]==[1,2,3,4]
-demo = (root/'Examples/Glasshouse.RPP').read_text()
-assert demo.count('LAYOUTS "Waffle" "Waffle"') == demo.count("<TRACK") == 3
-assert demo.split('<JS "petit-fours/ganache.jsfx"')[1].splitlines()[1].split()[0] == '0'
-demo = (root/'Examples/CafeCreme.RPP').read_text()
-patch=struct.unpack('<584f',base64.b64decode(demo.split('<JS_SER')[1].split('>')[0]))
-assert patch[0:2]==(4,0) and patch[296:320:6]==(1,2,3,4)
-assert [menu[int(t)-1] for t in patch[8:56:12]]==['Brioche','Eclair','Roulade','Ganache']
-assert patch[46]==0
-assert [patch[i] for i in (11,23,35,53)]==[1,2,3,4]
-demo = (root/'Examples/SugarRush.RPP').read_text()
-patch=struct.unpack('<584f',base64.b64decode(demo.split('<JS_SER')[1].split('>')[0]))
-assert patch[0:2]==(4,2) and patch[296:320:6]==(1,2,3,4)
-assert [menu[int(t)-1] for t in patch[8:56:12]]==['Millefeuille','Tatin','Confetti','Bonbon']
-assert [patch[i] for i in (17,29,41,50)]==[1,2,3,4]
-demo = (root/'Examples/HoneyTwist.RPP').read_text()
-tracks = demo.split('<JS "petit-fours/assort.jsfx"')[1:]
-assert len(tracks)==2
-for track, effects, links, sources in zip(tracks,
-        (['Palmier','Flan','Honeycomb','Toffee'],['Jelly','Blancmange','Toffee']),
-        (2,0), ((11,26,35,47),(14,26,356,35))):
-    patch=struct.unpack('<584f',base64.b64decode(track.split('<JS_SER')[1].split('>')[0]))
-    assert patch[0:2]==(4,links)
-    assert [menu[int(patch[8+12*(int(i)-1)])-1] for i in patch[296:320] if i]==effects
-    assert [patch[i] for i in sources]==[1,2,3,4]
-for project, kit in [('Biscuit',0), ('Patisserie',0), ('Soundcheck',0), ('SugarRush',0), ('CafeCreme',0), ('HoneyTwist',0), ('SugarDip',0), ('PralineSundae',1)]:
+for project, kit in [('Biscuit',0), ('Soundcheck',0)]:
     demo = (root/'Examples'/f'{project}.RPP').read_text()
-    if project == 'Patisserie':
-        subprocess.run(["python3","tests/patisserie.py"],cwd=root,check=True)
     _, drums = demo.split('<JS "petit-fours/biscuit.jsfx"')
     settings = list(map(float, drums.splitlines()[1].split()))
     assert settings[10]==kit and settings[14]==(project=='Biscuit'), project

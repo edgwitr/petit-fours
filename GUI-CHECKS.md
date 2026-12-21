@@ -1,5 +1,13 @@
 # REAPER で試すこと
 
+## Charlotte v16 と同梱音色の整理
+
+- [x] REAPER 7.86 の [接続検査](tests/charlotte_gui.py) は Chocolat と Whipped Cream の通常幅と縮小幅で各 63/63。メニューは模擬入力。FM と Ring の計算、16 行接続、循環拒否、移動・削除も検査した。
+- [x] [グループ](tests/charlotte_groups.py) は 9/9。[マクロ](tests/charlotte_automation.py) は行を移動・削除・再追加した 4 区間で低値と高値の双方を確認。保存した 5 種の発振器の接続を製品版で読み直し、再保存した値を照合した。
+- [x] [単体検査](tests/standalone.py) で全 91 製品の設定変更後と再読込後の処理を確認。
+
+## 検証記録
+
 手元のマウス、ディスプレイ、耳で確認したらチェックを入れる。デモを保存するときは別名で。
 
 macOS の制限付きシェルから REAPER の実行ファイルを直接起動すると、ヘルプ表示でも `_RegisterApplication` で異常終了した（2026-12-18）。この環境ではシェルからの直接起動を避け、実機検証は通常の REAPER の新規タブで行う。
@@ -44,7 +52,7 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 ## 配布物と記録 ｜ 2026-12-18、REAPER 7.35
 
 - [x] 追跡ファイルだけを一時フォルダに展開し、そこで Git の索引を作り直して検査した。`python3 -B tests/package.py` で 80 種の依存関係、308 音色、共有ラック 11 種、53 プロジェクト、外部 WAV と説明のリンクを照合。scores、charlotte、mint、sprout、flowers、layers、patisserie も通過。MIDI 入りは 50 曲。Chocolat と Whipped Cream は両方とも生成し、tests/themes.py で各 382 設定・1,266 項目を確認。
-- [x] 一時コピーの [CafeCreme.RPP](Examples/CafeCreme.RPP) を既存の REAPER で開いた。FX チェーンで Assort をバイパスし、Undo で有効に戻した。再びバイパスして保存し、タブを閉じて開き直すと Assort は無効、ラック内の Ganache は On。Assort を有効に戻して Sprout と Biscuit の 4 小節を試聴。今回はホスト側のバイパスを検査した。ラック内のマクロ編集と復元は [専用検査](tests/macro_restore.py) を参照。
+- [x] 一時コピーの [CafeCreme.RPP](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CafeCreme.RPP) を既存の REAPER で開いた。FX チェーンで Assort をバイパスし、Undo で有効に戻した。再びバイパスして保存し、タブを閉じて開き直すと Assort は無効、ラック内の Ganache は On。Assort を有効に戻して Sprout と Biscuit の 4 小節を試聴。今回はホスト側のバイパスを検査した。ラック内のマクロ編集と復元は [専用検査](tests/macro_restore.py) を参照。
 - [ ] 新規の REAPER 環境でコピーによる導入、FXCheck の Sprout.wav、リンク素材の復旧を確認する。
 
 ## 大掃除 ｜ 2026-12-18、REAPER 7.35、96 kHz
@@ -120,7 +128,7 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 
 - [x] 2026-12-18 REAPER 7.35、48 kHz。発音方式を一本化後、通常版 360/360、64 枠版 128/128、保存検査 74/74。
 
-- [ ] [Madeleine](Examples/Madeleine.RPP) の Bowl で B と F を交互に聴く。B の強さは一定で F にのみ打鍵の強弱が付く。
+- [ ] [Madeleine](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/Madeleine.RPP) の Bowl で B と F を交互に聴く。B の強さは一定で F にのみ打鍵の強弱が付く。
 
 ## 設計変更前の比較
 
@@ -130,7 +138,7 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 - [x] 2026-12-18 REAPER 7.35、通常版 349/349、64 枠検証版 117/117。模擬操作で 2 枠追加の Undo 通知が 1 回、Salt の Control 切断後に並べ替えても無音。Bowl で同じ Sugar の直結と Salt 経由を合流させ、離鍵 30 ms 後から 256 サンプルは Salt 側だけが出力されることを確認。保存・再読込後の再保存も 38/38。
 - [x] 2026-12-18 REAPER 7.35、48 kHz。通常版 351/351、64 枠検証版 119/119。離鍵 125 ms 後に Yeast と Sift の表示順を入れ替えても、離鍵後 1 秒間の各サンプルの絶対差が 1e-9 未満で、声を解放したサンプルも一致した。
 - [x] [履歴テスト](tests/patisserie_undo.py) で REAPER の Edit FX が 3 件。Undo で Off → MIDI Gate → 空、Redo で MIDI Gate → Off → MIDI Velocity。各段階の保存データが期待値とバイト単位で一致。FX ウィンドウを閉じた操作は別の履歴になる。
-- [ ] [FirstKeys](Examples/FirstKeys.RPP) で + Sugar and Salt を選び、再生。Undo 1 回で空に戻り、Redo で配線が戻る。
+- [ ] [FirstKeys](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/FirstKeys.RPP) で + Sugar and Salt を選び、再生。Undo 1 回で空に戻り、Redo で配線が戻る。
 - [ ] 同じ 2 経路を同一の打鍵強度で聴き比べる。Yeast の Gate を外した状態と Wafer に差し替えた状態で、保存・再読込と Undo 後の入力表示と音を確認する。
 
 ## Charlotte v15 ｜ グループ出力
@@ -150,19 +158,19 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 ## Charlotte ｜ GEN の発振器統合（旧版）
 
 - [x] 2026-12-18 REAPER 7.35 で 468/468。16 行の逆順接続、声の分離、循環、移動、削除、グループ間の分岐、旧 RACK の編集を検査。保存後の --check-links も通過。
-- [x] [Pollen](Examples/CharlottePollen.RPP) のコピーで Osc A を削除し、REAPER の Undo 後に保存。--check-rack で接続を含む保存値が一致。
+- [x] [Pollen](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlottePollen.RPP) のコピーで Osc A を削除し、REAPER の Undo 後に保存。--check-rack で接続を含む保存値が一致。
 - [x] Pollen・Orchard・Parfait を 0、12、24 秒から同一 MIDI でレンダー。変更前、変更後、再保存後、先頭を Pollen GEN に置き換えた場合とその再保存後で 48 kHz、24 bit、ステレオの PCM 全 2,121,600 フレームが一致。
 
 ## Charlotte ｜ Rack input と発振器（旧版）
 
 - [x] 2026-12-18 REAPER 7.35。模擬入力と DSP 検査 466/466。グループ B への追加、A への再接続、発振器と行の独立した削除、空レーンでの追加、行と発振器の往復を確認。保存後に --check-links で照合。
-- [x] Unison 1 と Direct、Level 35%、Pan 中央で 4 波形を各 512 サンプル比較。左右とも最大絶対誤差は 1e-9 未満。[Pollen](Examples/CharlottePollen.RPP) の再生時に C の Mod only、D の Phase C、E の Ring C、Group A の 01 行とステレオ出力を確認。
+- [x] Unison 1 と Direct、Level 35%、Pan 中央で 4 波形を各 512 サンプル比較。左右とも最大絶対誤差は 1e-9 未満。[Pollen](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlottePollen.RPP) の再生時に C の Mod only、D の Phase C、E の Ring C、Group A の 01 行とステレオ出力を確認。
 
 ## Charlotte ｜ 専用枠と追加行
 
 - [x] 4 トラック版 Prism を REAPER 7.35 で全 48 秒再生。6 個のマーカーと各トラックの出力を確認。初期設定でマスターのピークは左 −5.4 dB、右 −6.0 dB。
 
-- [x] 2026-12-18 REAPER 7.35、48 kHz。模擬入力 426/426。マクロから各 Sift への移動、順序交換、削除・再追加を検査。[Prism](Examples/CharlottePrism.RPP) の再生出力を確認。
+- [x] 2026-12-18 REAPER 7.35、48 kHz。模擬入力 426/426。マクロから各 Sift への移動、順序交換、削除・再追加を検査。[Prism](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlottePrism.RPP) の再生出力を確認。
 - [x] [検証用コピー](tests/charlotte_sift_undo.py) の削除・Undo・Redo を保存して照合。最初の Sift の Macro 1 と MATRIX が Undo で戻り、2 台目は −55% を維持。
 - [x] REAPER 7.35、48 kHz。Charlotte 446/446。Osc A・B と Flour の 7 本の変調を同一マクロから操作し、行の移動と削除後の割り当てを確認。新版 Prism の Sift でも削除・Undo・Redo を保存して照合。
 - [x] [Duo の検証用コピー](tests/charlotte_automation.py) を先頭から再生。Cutoff の 400 Hz〜12 kHz のカーブで移動前・移動後・削除中・再追加後に low 15/15、high 15/15。各ビットは 1 区間を示す。検証用トラックはマスター出力を切ってパラメーター値を記録。
@@ -194,7 +202,7 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 ## Charlotte ｜ グループと Envelope Out
 
 - [x] REAPER 7.35 で模擬操作 343/343。グループ追加・行移動・削除後の再利用・独立したパラメータ・AMP / MOD の拡大を検査。[発音検査](tests/charlotte_groups.py) は初回と再読込後に各 9/9。保存した Duo の音色データを照合。
-- [ ] [CharlotteDuo.RPP](Examples/CharlotteDuo.RPP) で Sift を A から B へ移動し、グループと音の変化を聴く。Undo / Redo、ペダル、連打、9 音目の切り替えと最大負荷を確認する。
+- [ ] [CharlotteDuo.RPP](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlotteDuo.RPP) で Sift を A から B へ移動し、グループと音の変化を聴く。Undo / Redo、ペダル、連打、9 音目の切り替えと最大負荷を確認する。
 
 ## Charlotte ｜ 中型ノブと波形
 
@@ -319,18 +327,18 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 ## Cinnamon ｜ Candles
 
 - [x] REAPER 7.35 で Charlotte 224/224、Patisserie 264/264。メニューの選択結果はテストで指定。両方の Petit Fours 選択を通常版で再読込・再保存して確認。
-- [x] [Candles.RPP](Examples/Candles.RPP) のコピーで CC1 に追従する LIVE、オレンジの線、出力メーターを確認。
+- [x] [Candles.RPP](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/Candles.RPP) のコピーで CC1 に追従する LIVE、オレンジの線、出力メーターを確認。
 - [ ] TABLE をマウスで開き、6 種を聴き比べる。特にケーキの段とろうそくの境目で音量が急に変わらないか確認する。
 
 ## Patisserie ｜ マクロと FACTORY
 
-- [x] REAPER 7.35 の模擬操作と DSP 検査 262/262。両音色の発音、負の深さ、移動と削除、空の Init、テーマ変更を確認。通常版で再保存した [PralineKeys.RPP](Examples/PralineKeys.RPP) の旧形式 350 セルも一致。v2 は 76 セル。
+- [x] REAPER 7.35 の模擬操作と DSP 検査 262/262。両音色の発音、負の深さ、移動と削除、空の Init、テーマ変更を確認。通常版で再保存した [PralineKeys.RPP](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/PralineKeys.RPP) の旧形式 350 セルも一致。v2 は 76 セル。
 - [ ] 実マウスで Macro 3 の Assign → Cinnamon の Level を押し、Depth を負にして音量を確認。Unlink と REAPER のオートメーションも試す。通常版への自動クリックでは Assign の反応を確認できなかった。
 
 ## Charlotte ｜ GLOBAL
 
 - [x] REAPER 7.35 で Charlotte 218/218、Assort 236/236、負荷試験 600/600、単体との比較 50/50。途中の枠を削除した後の選択と、プリセット交換後のリンク解除を含む。
-- [x] 通常版で [Charlotte Ribbon](Examples/CharlotteRibbon.RPP) の両トラックの出力をメーターで確認。再保存した Charlotte の 2085 セルは一致。
+- [x] 通常版で [Charlotte Ribbon](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlotteRibbon.RPP) の両トラックの出力をメーターで確認。再保存した Charlotte の 2085 セルは一致。
 - [ ] Macro 1 を上下して音色の動きを聴く。画面を縮小し、Cinnamon と FX の + Mod から同じ変調元を選ぶ操作と、負の深さの読みやすさを確認する。
 
 ## Assort と Charlotte ｜ 共通ラック変調
@@ -364,13 +372,13 @@ REAPER 上の模擬操作は 246/246。新旧デモの一時コピーは再生�
 
 - [ ] 新規挿入で + Sugar only → Bowl の Connect → Test A3。Tune のドラッグとダブルクリックを試す。
 - [ ] + Add で Yeast と Salt を追加。Salt の Audio に Sugar、Control に Yeast を選ぶ。Sugar から Bowl への直結を切り、Salt を Bowl へ送る。Release の違いを聴く。
-- [ ] [SugarPulse.RPP](Examples/SugarPulse.RPP) の Cutter B で Threshold を 0%、30%、70% と変え、シンセだけが間引かれるのを聴く。Sprinkle E を Hold から Random に切り替え、発音位置が変わらないことを確認する。
-- [ ] [PearlDrift.RPP](Examples/TapiocaDrift.RPP) で Wafer B を描き替え、Pearl A の Major と Min pent を聴き比べる。Sugar E の Tune を −12 から 0 に戻すと Cinnamon D と同じ音程になる。
-- [ ] [Clockwork.RPP](Examples/Clockwork.RPP) を停止中に Run で試聴し、Stop で消音する。再生中は Biscuit と同期し、停止後に試聴が勝手に再開しないことを確認する。
+- [ ] [SugarPulse.RPP](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/SugarPulse.RPP) の Cutter B で Threshold を 0%、30%、70% と変え、シンセだけが間引かれるのを聴く。Sprinkle E を Hold から Random に切り替え、発音位置が変わらないことを確認する。
+- [ ] [PearlDrift.RPP](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/TapiocaDrift.RPP) で Wafer B を描き替え、Pearl A の Major と Min pent を聴き比べる。Sugar E の Tune を −12 から 0 に戻すと Cinnamon D と同じ音程になる。
+- [ ] [Clockwork.RPP](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/Clockwork.RPP) を停止中に Run で試聴し、Stop で消音する。再生中は Biscuit と同期し、停止後に試聴が勝手に再開しないことを確認する。
 - [ ] Wafer A の 14・15 段目をつないだ音と、14 段目をダブルクリックでゼロにした音を比べる。Wafer B で音程だけを変える。
-- [ ] [Marbling.RPP](Examples/Marbling.RPP) で Fold の Depth を 0% にしてステップの動きが止まるのを聴く。Blend の両端で Cinnamon と Flour を聴き分ける。
+- [ ] [Marbling.RPP](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/Marbling.RPP) で Fold の Depth を 0% にしてステップの動きが止まるのを聴く。Blend の両端で Cinnamon と Flour を聴き分ける。
 - [ ] 同じデモで MIDI Pitch と Velocity を片方ずつ外し、音域による明るさと打鍵による音色の変化を比べる。
-- [ ] [デモ](Examples/Patisserie.RPP) で Bowl の C と F を交互に切り、Flour の短い打鍵音と Cinnamon の余韻を確認する。
+- [ ] [デモ](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/Patisserie.RPP) で Bowl の C と F を交互に切り、Flour の短い打鍵音と Cinnamon の余韻を確認する。
 - [ ] Flour D の Soft / White / Air を切り替え、White で Tone が隠れることを確認する。
 - [ ] Cinnamon A の Scan を 0 にして波形が止まることを確認する。G の Route to... で A の Position を外し、A の入力側からつなぎ直す。循環する配線は選べない。
 - [ ] 6 番目の部品を Down で次のページに移し、Up で戻す。選択が維持され、音と配線が変わらないことを確認する。別名保存して開き直す。
@@ -381,7 +389,7 @@ REAPER 上の模擬操作は 246/246。新旧デモの一時コピーは再生�
 
 ## Praline ｜ 変調とレイヤー
 
-- [ ] [Praline.RPP](Examples/Praline.RPP) の 2 小節目で Cinnamon の Position が Milk の周期で動き、最初の小節との音色の違いが聴き取れる。
+- [ ] [Praline.RPP](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/Praline.RPP) の 2 小節目で Cinnamon の Position が Milk の周期で動き、最初の小節との音色の違いが聴き取れる。
 - [ ] 3〜4 小節目で Flour をバイパスし、打鍵に重ねたノイズだけが消える。
 
 ## Sugar と Yeast
