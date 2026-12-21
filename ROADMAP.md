@@ -1,6 +1,6 @@
 # Petit Fours 開発ロードマップ
 
-2026-12-21 更新。Clips と Waffle の演奏・操作の分離まで完了。次は **Pantry で別の曲から録音素材を取り出す。**
+2026-12-21 更新。Pantry で別の曲から録音素材を取り出せるようになった。次は **Tart と Granita の共有範囲を録音・保存などに絞る。**
 
 [実装記録](DEVELOPMENT-HISTORY.md) ｜ [実機確認](GUI-CHECKS.md) ｜ [制作・試奏のルール](AGENTS.md) ｜ [操作の棚卸し](Design/Simplicity.md) ｜ [製品比較の記録](Design/ProductAudit.md)
 
@@ -67,7 +67,7 @@
 
 ### 4. 素材を製品の外でも使えるようにする
 
-- [ ] ★★★ **[Pantry](Actions/Pantry.lua) から録音素材を取り出せるようにする。** 現在は IR と自作ウェーブテーブルが対象。Oat・Ice、Tart・Granita、Tiramisu について、元ファイルを外した状態で別の曲から保存済みの音声を選び、他の音源で再利用できるかを検証する。共通にするのは取り出し方。内部の保存形式は各製品に合うものを選ぶ。
+- [x] ★★★ **[Pantry](Actions/README.md#pantry) から録音素材を取り出す。** Oat・Ice、Tart・Granita、Tiramisu の保存形式を変えず、別の曲で新規トラック作成と float WAV 出力を共通化。元 WAV を外して[実機で確認](GUI-CHECKS.md)。
 - [ ] ★★☆ **[Tart と Granita](Effects/capture.jsfx-inc) の共通処理を絞る。** 現在はどちらも通常再生と粒状再生の両方を読み込む。録音・保存などは共有し、Tart は粒状再生、Granita は通常のサンプラーを外しても、それぞれ単独で録音・再生・再読み込みできることを確認する。
 
 ## 分野別の課題
@@ -75,7 +75,7 @@
 ### 素材をプロジェクトと一緒に持ち運ぶ
 
 - [ ] Ganache の 4 経路の True Stereo は別途負荷を測って判断する。
-- [ ] 配布前に別 OS でのファイル選択と保存を確認。大きな曲で取り出し時間とメモリを測る。録音素材の抽出は本筋の Pantry で扱う。
+- [ ] 配布前に別 OS でのファイル選択と保存を確認。大きな曲で取り出し時間とメモリを測る。Tiramisu 単体の最大容量は検証済み。
 - [ ] Tiramisu のリンク時・複数台の Undo を比較する。外部リンク廃止は保留。
 - [ ] 元の WAV と Data がない別環境で再生とレンダーを照合。手順と制限を README に反映。
 

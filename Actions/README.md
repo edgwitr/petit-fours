@@ -75,11 +75,20 @@ REAPER 7 の単体アクション。追加の拡張は不要。
 [Pantry.lua](Pantry.lua) は REAPER 7 標準の Lua だけで動作する。通常の再生や保存には登録不要。
 
 1. 取り込み先の曲でアクションを実行し、素材が入った保存済みの RPP を選ぶ。元の曲を開く必要はない。
-2. メニューから素材を選ぶ。番号は対象 FX の出現順。同じ Charlotte の IR と編集波形は同じ番号で表示する。
-3. IR の場合は Yes で新規 Ganache トラックを作る。処理したい音をそこへ送る。No で正規化前の float32 WAV を新しいパスに書き出す。既存ファイルは上書きしない。
-4. 波形を選ぶと Churro を新規トラックに追加する。ユーザー波形の編集点だけを移し、他の音色設定は初期値を使う。トラック追加は一度の Undo で戻せる。
+2. メニューで素材を選ぶ。[Waffle](waffle/README.md) では Pantry の「Open RPP...」から曲を選び、各行の「Use...」を押す。番号は対象 FX の出現順。Oat と Ice が共有する同じバンクは一度だけ表示する。
+3. 下表の取り込み先から選ぶ。新規トラックには素材だけを移し、音色設定は初期値を使う。追加は一度の Undo で戻せる。
+4. 録音と IR は「Export float WAV...」で新しいパスに書き出せる。既存ファイルは上書きしない。IR は正規化前のデータを使う。
 
-対象は標準配置の Ganache・Assort・Charlotte の埋め込み IR と Churro・Patisserie・Charlotte の保存済み編集波形。旧版の外部リンク、ファクトリー波形、通常のメディアアイテムは対象外。処理は選択時のみ。元の WAV のタグや取り込み時に切り詰めた部分は復元できない。
+| 保存元 | 新規トラック |
+|---|---|
+| Tart・Granita のモノ録音 | Tart・Granita・Tiramisu |
+| Charlotte・Patisserie 内の Oat・Ice、Tiramisu の埋め込みスロット | Tiramisu。モノの場合は Tart・Granita も選べる |
+| Ganache・Assort・Charlotte の IR | Ganache。処理する音をこのトラックへ送る |
+| Churro・Patisserie・Charlotte の編集波形 | 選択すると直接 Churro を追加 |
+
+Tiramisu は 576,000 フレーム以内の素材を中央のド（MIDI 60）基準で全鍵に割り当てる。これを超える Tart・Granita の録音はそのまま両者間で移せる。
+
+対象は標準配置の FX が RPP に保存したデータ。外部リンク、ファクトリー波形、通常のメディアアイテムは対象外。元 WAV のタグ、切り詰めた部分、モノ化前の左右の音は復元できない。元の曲を保存し直した場合は一覧を開き直す。
 
 ## Clips のキーと単独アクション
 

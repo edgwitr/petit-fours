@@ -1,0 +1,59 @@
+-- Run from the project root with Lua 5.4. Mock only the REAPER track boundary.
+local chunk
+local function noop() end
+reaper={
+  CountTracks=function() return 0 end, GetTrack=function() return {} end,
+  Undo_BeginBlock2=noop, Undo_EndBlock2=noop, InsertTrackAtIndex=noop,
+  TrackList_AdjustWindows=noop, SetOnlyTrackSelected=noop, DeleteTrack=noop,
+  SetTrackStateChunk=function(_,s) chunk=s return true end,
+  GetTrackStateChunk=function() return true,chunk end,
+  TrackFX_GetFXName=function() return true,'Petit Fours' end,
+  file_exists=function(path) return io.open(path,'rb')~=nil end,
+}
+local m=assert(loadfile('Actions/Pantry.lua'))('test')
+local function record(host,state)
+  m.insert({fx=host,state=state})
+  return chunk
+end
+local path=os.tmpname()
+local function scan(s)
+  local f=assert(io.open(path,'wb'))
+  f:write(s)
+  f:close()
+  local found={}
+  m.scan(path,function(a) found[#found+1]=a end)
+  return found
+end
+local function floats(...) return string.pack('<'..('f'):rep(select('#',...)),...) end
+local function zeros(n) return ('\0'):rep(n*4) end
+local mono=floats(.25,-.5)
+local stereo=mono..mono
+local rack=floats(-1801,1,3,1)..zeros(61)..floats(2,48000,1)..mono..floats(2,32000,2)..stereo
+local wave=floats(1)..zeros(64)
+local ir=floats(7341021,2,44100,1,0)..mono..floats(2,7341021)
+local bank=floats(4)..zeros(833)..floats(-2,48000,1)..string.pack('<I4',8)..'link.wav'..
+  zeros(1)..floats(2,32000,2)..string.pack('<I4',7)..'音.wav\0'..stereo..zeros(4)
+local a=scan(record('charlotte',rack..wave..ir)..record('patisserie',rack)..
+  record('tiramisu',bank)..record('slice',floats(-1))..record('granita',floats(2,48000)..mono))
+assert(#a==8 and a[1].state==ir and a[2].pcm==mono and a[3].pcm==stereo)
+assert(a[4].state==floats(1)..wave and a[5].pcm==mono and a[6].pcm==stereo)
+assert(a[7].label:find('Slot 4 音.wav',1,true) and a[8].pcm==mono)
+for _,target in ipairs{'slice','granita','tiramisu'} do
+  m.insert(a[2],target)
+  assert(scan(chunk)[1].pcm==mono)
+end
+m.insert(a[7],'tiramisu')
+assert(scan(chunk)[1].pcm==stereo)
+assert(not pcall(m.insert,a[7],'slice'))
+assert(not pcall(scan,record('tiramisu',bank:sub(1,-5))))
+assert(not pcall(scan,record('slice',floats(2,48000,0,0/0))))
+assert(not pcall(scan,chunk:gsub('<JS_SER','<JS_SER\n====')))
+assert(not pcall(m.export,a[7],path))
+os.remove(path)
+m.export(a[7],path)
+local f=assert(io.open(path,'rb'))
+local wav=f:read('a')
+f:close()
+os.remove(path)
+assert(wav:sub(45)==stereo and string.unpack('<I4',wav,25)==32000)
+print('Pantry audio OK')
