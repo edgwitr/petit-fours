@@ -79,7 +79,7 @@ else:
     assert project[start:end]==block
 print('Patisserie dual path and eleven module records OK')
 
-# Fold A receives Cinnamon B and Flour C. Wafer D controls Blend.
+# Fold A receives Cinnamon B and Flour C. Sesame D controls Blend.
 # MIDI Pitch -> Sift E, Velocity -> Cinnamon position, Gate -> Yeast F.
 rows=[
     [13,2,3,0,38,35,0,0,0,0,0,0,4],
@@ -99,7 +99,7 @@ if '--demo' in sys.argv:
 assert out.read_text()==demo
 print('Marbling keyboard outputs and three-input Fold OK')
 
-# Clockwork: only Biscuit needs a MIDI item. Wafer A gates Yeast, B plays
+# Clockwork: only Biscuit needs a MIDI item. Sesame A gates Yeast, B plays
 # Cinnamon in semitones relative to A2. Yeast shapes both Salt and Sift.
 rows=[
     [11,0,0,0,75,1,4,0,0,0,0,0],
@@ -114,7 +114,7 @@ notes=[0,0,3,3,7,10,7,7,-5,-5,0,0,10,7,3,3]
 autonomous('Clockwork',rows,gate,[n/12 for n in notes])
 
 # One pitch bus for two octaves. The raw 15-step contour drifts
-# against the 16-step gate. Pearl snaps it to A minor pentatonic.
+# against the 16-step gate. Tapioca snaps it to A minor pentatonic.
 rows=[
     [14,2,0,0,75,3,9,57,14,0,0,0],
     [11,0,0,0,75,1,3.75,0,0,0,0,0],
@@ -127,10 +127,10 @@ rows=[
 ]
 contour=[0.04,0.04,0.24,0.44,0.48,-0.13,-0.1,0.65,0.68,0.81,0.45,0.2,-0.39,-0.35,-0.12]
 pulse=[1,0,0,1,0,1,0,0,1,1,0,1,0,0,1,0]
-autonomous('PearlDrift',rows,contour,pulse,output=8)
+autonomous('TapiocaDrift',rows,contour,pulse,output=8)
 
 # Sugar sweeps continuously. Only the pulses that clear the reference
-# advance Sprinkle and fire Yeast. Pearl turns the held contour into notes.
+# advance Sprinkle and fire Yeast. Tapioca turns the held contour into notes.
 rows=[
     [15,0,0,0,75,1,0.25,46,0,0,0,0],
     [16,1,3,0,75,0,30,0,0,0,0,0],

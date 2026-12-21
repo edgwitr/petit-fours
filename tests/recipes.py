@@ -1,12 +1,12 @@
 """Check rack routing, native adapters and state limits before opening REAPER."""
-from native_source import fx, racks, source, voice_fields
+from native_source import STEMS, host_parts, fx, racks, source, voice_fields
 import re
 
 registry = racks()
 for i,name in enumerate(registry,1):
-    path=fx/(name.lower()+'.jsfx')
+    path=fx/(STEMS[name]+'.jsfx')
     text=source(path)
-    lib='recipe-'+name.lower()+'.jsfx-inc'
+    lib='recipe-'+STEMS[name]+'.jsfx-inc'
     assert 'include("'+lib+'")' in text
     recipe=(fx/lib).read_text()
     params=re.findall(r'^unit\((\d+),"([^"]+)","[^"]+",(\d+),(\d+),(\d+),(\d+)\);',recipe,re.M)
@@ -36,6 +36,7 @@ for i,name in enumerate(registry,1):
         assert f'<0,{count-1},1{{' in re.search(r'^slider'+idx+r':.*',text,re.M)[0]
 print(len(registry),'rack definitions, processors, reset sizes, sidechains and latency OK')
 
+parts = host_parts('Patisserie')
 pastry = (fx/'recipe-pastry.jsfx-inc').read_text()
 voices = voice_fields()
 addresses = re.findall(r'(\w+)=(\d+);',(fx/'recipe-voice.jsfx-inc').read_text())
@@ -74,9 +75,7 @@ for block in nodes:
     used_panels.add(view)
     assert 0 <= int(width) and addable in ('0','1')
     if int(addable):
-        label = name.strip('"')
-        stem = 'slice' if label=='Oat' else label.lower()
-        assert (fx/(stem+'.jsfx')).is_file(), name
+        assert parts.pop(int(kind)) == name.strip('"'), name
     for port in ('inlet','outlet'):
         ports = re.findall(r'^'+port+r'\((\d+),"[^"]+",(\d+)', body, re.M)
         assert len(ports) <= (5 if port=="inlet" else 3) and len(ports) == body.count(port+'(')
@@ -100,11 +99,13 @@ for block in nodes:
             assert lo<=v<=hi and step>0 and (not curve or lo>0),line
     for default, items in re.findall(r'choice\(\d+,(\d+)\);((?:\s*item\("[^"]+"\);)*)',body):
         assert int(default)<items.count('item('), name
+assert not parts, parts
 assert len(kinds)==18
 assert used_engines==set(engines)|{'fixed'} and used_panels==set(panels)
 stack = (fx/'recipe-stack-rows.jsfx-inc').read_text()
 rows = re.findall(r'^generator\((\d+),"([^"]+)",(\d+),([01]),"([^"]+)","(\w+)"\);',stack,re.M)
 assert [int(row[0]) for row in rows]==list(range(1,8))
+assert host_parts('Charlotte') == {int(r[0]):r[1] for r in rows}
 assert len({row[1] for row in rows})==len(rows)
 lane = (fx/'charlotte-lane-panel.jsfx-inc').read_text()
 views = re.findall(r'^function charlotte_(\w+)_view\(id,q,base\)',lane,re.M)

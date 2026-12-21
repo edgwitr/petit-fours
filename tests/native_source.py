@@ -12,17 +12,28 @@ HOLES = {'ganache':[4], 'charlotte': [21,22,23,24,25,26,40], 'cinnamon':[8], 'bi
              'ratio':[4], 'whisk':[4], 'sprinkle':[4], 'slice':[4], 'syrup':[4]}
 
 
-# Stable project filenames map to the instrument shown on the panel.
-PHYSICAL = {
-    'linguette': 'Guitar', 'canele': 'Mallet', 'souffle': 'Flute', 'croissant': 'Viola', 'violin': 'Violin', 'cello': 'Cello',
-    'choux': 'Clarinet', 'cornet': 'Brass', 'financier': 'Piano', 'savarin': 'Drum',
-}
+# The public table connects product titles, filenames and host-local names.
+catalog = re.findall(r'^\| \[([\w ]+)\]\((\w+)\.jsfx\) \| [^|]+ \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$',
+                     (fx/'Recipe.md').read_text(), re.M)
+PRODUCTS = {stem:title for title,stem,*_ in catalog}
+STEMS = {title:stem for stem,title in PRODUCTS.items()}
+assert len(catalog)==len(PRODUCTS)==len(STEMS)
+PHYSICAL = {stem:title[8:] for stem,title in PRODUCTS.items() if title.startswith('Pudding ')}
 
-
-PRODUCTS = {'sprout':'Scone','mint':'Sorbet','cinnamon':'Churro','flour':'Puff','slice':'Tart'}
 
 def product_name(stem):
-    return 'Pudding '+PHYSICAL[stem] if stem in PHYSICAL else PRODUCTS.get(stem,stem.capitalize())
+    return PRODUCTS[stem]
+
+
+def host_parts(column):
+    parts = {}
+    for title,stem,rack,voice,node in catalog:
+        cell = {'Charlotte':voice, 'Patisserie':node}[column]
+        if cell == '—': continue
+        number,label = cell.split(' · ')[0].split()
+        assert int(number) not in parts
+        parts[int(number)] = label
+    return parts
 
 
 def racks():

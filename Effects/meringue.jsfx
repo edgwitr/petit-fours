@@ -1,4 +1,4 @@
-desc:Petit Fours - Meringue
+desc:Petit Fours - Scale
 options:gmem=PetitFoursTheme
 tags: meter stereo loudness peak
 <? include("recipe.jsfx-inc"); ?>
@@ -29,7 +29,7 @@ function ui_readout(x,y,z,title,unit,alert) (
   ui_dim(); ui_text(x+81,y+29,unit,3,0);
 );
 strcpy(#ui_hint,"Target is a visual reference only");
-ui_begin(636,332,"MERINGUE","LOUDNESS",0.98,0.72,0.49,0.58,0.25,0.1);
+ui_begin(636,332,"SCALE","LOUDNESS",0.98,0.72,0.49,0.58,0.25,0.1);
 ui_button(260,11,116,30,"Reset meter",0) ? clear_meter=1;
 ui_panel(14,54,608,142);
 ui_readout(32,76,0[20],"MOMENTARY","LUFS",0);

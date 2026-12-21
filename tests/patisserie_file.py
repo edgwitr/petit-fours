@@ -25,7 +25,7 @@ def unpack(raw):
 def pack(data):
     return struct.pack(f'<{len(data)}f',*data)
 
-demos=['PralineKeys','Marbling','Patisserie','Clockwork','PearlDrift','SugarPulse']
+demos=['PralineKeys','Marbling','Patisserie','Clockwork','TapiocaDrift','SugarPulse']
 cases=[unpack(chunks(path.with_name(name+'.RPP').read_text())[0]) for name in demos]
 empty=records([])
 sparse=records(key_rows,links=links+[(4,4,8,-55)],tables={1:5},ids=[64,2,31,1])

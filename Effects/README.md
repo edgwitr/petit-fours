@@ -376,9 +376,9 @@ pf_zone_set(rows+pf_zone_width(),1,60,127,1,127,60,128,0);
 
 ### ステレオ計測の検証
 
-Parfait は 4096 点の Hann 窓を 1024 サンプルずつ移動する。左右を複素入力にまとめ、正負の周波数のパワーを合わせて逆相でも測れるようにする。
+Loupe は 4096 点の Hann 窓を 1024 サンプルずつ移動する。左右を複素入力にまとめ、正負の周波数のパワーを合わせて逆相でも測れるようにする。
 
-Meringue の K 特性と 4 倍補間は [ITU-R BS.1770-5](https://www.itu.int/rec/R-REC-BS.1770/en) の Annex 1、2 を参照。積算は −70 LUFS と相対 −10 LU のゲートを使い、再集計用のエネルギーを 0.1 LU 刻みでまとめる。
+Scale の K 特性と 4 倍補間は [ITU-R BS.1770-5](https://www.itu.int/rec/R-REC-BS.1770/en) の Annex 1、2 を参照。積算は −70 LUFS と相対 −10 LU のゲートを使い、再集計用のエネルギーを 0.1 LU 刻みでまとめる。
 
 48 kHz で `python3 tests/meter_gui.py` の一時 RPP を別タブで開き、72 フレーム以降に 14 of 14 と空の Failed 欄を確認する。逆相正弦波、997 Hz の基準音、無音、サンプル間ピーク、DC、ハム、微小信号、Range 0 の初期出力を検査する。閉じて `python3 tests/meter_gui.py --clean` を実行する。
 
@@ -396,11 +396,11 @@ Meringue の K 特性と 4 倍補間は [ITU-R BS.1770-5](https://www.itu.int/re
 2. 単体で REAPER に読み込み、変調元は後段 FX で受信値を測る。音声を加工しない部品は入出力をそのまま通す。
 3. 動作を確認してから Patisserie、Charlotte、Assort などに組み込む。共通のノブや選択肢は単体の slider 宣言から取得し、DSP と描画を共有する。Patisserie の追加メニューに登録する部品は、同名の単体版がないと生成検査に通らない。
 
-単体の Pearl・Whisk・Cutter は `python3 tests/keys_gui.py` で作る一時プロジェクトを再生し、末尾の計測用 FX で PASS を確認する。タブを閉じたら `python3 tests/keys_gui.py --clean` を実行する。RPP の PARAMBASE は接続先の実単位で指定する。Churro の Tune は下限が −24 なので、全域を使うには −24 を指定する。
+単体の Tapioca・Poppy・Cutter は `python3 tests/keys_gui.py` で作る一時プロジェクトを再生し、末尾の計測用 FX で PASS を確認する。タブを閉じたら `python3 tests/keys_gui.py --clean` を実行する。RPP の PARAMBASE は接続先の実単位で指定する。Churro の Tune は下限が −24 なので、全域を使うには −24 を指定する。
 
 ## Patisserie
 
-[部品定義](recipe-pastry.jsfx-inc) の node に保存 ID、名前、役割、声ごとの状態セル数、追加可否を書く。inlet と outlet の端子番号は 1 から始まり、信号種別は Audio 1、CV 2、Gate 4 のビット和で表す。dial と choice の番号は保存レコード内の位置。node に続く adapter で発音処理と描画関数を指定する。たとえば Sugar と Cinnamon はどちらも `adapter(engine_oscillator,"osc")` を使い、Wafer、Icing と Whisk は同じ engine_cycle で異なる画面を持てる。
+[部品定義](recipe-pastry.jsfx-inc) の node に保存 ID、名前、役割、声ごとの状態セル数、追加可否を書く。inlet と outlet の端子番号は 1 から始まり、信号種別は Audio 1、CV 2、Gate 4 のビット和で表す。dial と choice の番号は保存レコード内の位置。node に続く adapter で発音処理と描画関数を指定する。たとえば Sugar と Cinnamon はどちらも `adapter(engine_oscillator,"osc")` を使い、Sesame、Icing と Poppy は同じ engine_cycle で異なる画面を持てる。
 
 [実行と描画の対応](recipe-pastry-map.jsfx-inc) は読み込み時に展開する。[ボイス](patisserie-voice.jsfx-inc) の handles が実行対象を決め、描画時には [各部品の画面](patisserie-views.jsfx-inc) の関数を呼ぶ。固定端子は engine_fixed を使う。
 
@@ -430,9 +430,9 @@ Ratio はセル 5 に pf_math の演算番号、6 と 7 に符号付きの入力
 
 slider3 は MIDI（0）と Auto（1）を切り替える。Auto は試聴と排他的に同じ DSP 状態行を使い、MIDI の 3 出力をゼロにする。再生または手動 Run で始まり、停止時は出力を短くフェードする。Yeast は CV の正負を毎サンプル判定する。MIDI モードでは鍵盤を離すと CV が正でもリリースに入り、余韻中に再起動しない。
 
-[pitch.jsfx-inc](pitch.jsfx-inc) は MIDI ノート番号と正規化 CV の変換、音階の判定、Pearl の量子化を共有する。Pearl（種類 14）のセル 5〜8 は音階、ルート、中心音、幅。中心音 + CV × 幅から範囲内の最寄りの音を選び、同距離なら上を取る。音階かルートが変わったら各声のキャッシュをクリアする。Sugar と Cinnamon のセル 7 が 3 のときは Absolute。鍵盤追従と Pitch 深度を通さず、入力を MIDI ノート番号に戻し、voice.jsfx-inc と同じ pf_note_step で位相増分を求める。音名と音階の表示は pitch-panel、パルスと符号付きメーターは pulse-panel を共有する。
+[pitch.jsfx-inc](pitch.jsfx-inc) は MIDI ノート番号と正規化 CV の変換、音階の判定、Tapioca の量子化を共有する。Tapioca（種類 14）のセル 5〜8 は音階、ルート、中心音、幅。中心音 + CV × 幅から範囲内の最寄りの音を選び、同距離なら上を取る。音階かルートが変わったら各声のキャッシュをクリアする。Sugar と Cinnamon のセル 7 が 3 のときは Absolute。鍵盤追従と Pitch 深度を通さず、入力を MIDI ノート番号に戻し、voice.jsfx-inc と同じ pf_note_step で位相増分を求める。音名と音階の表示は pitch-panel、パルスと符号付きメーターは pulse-panel を共有する。
 
-[trigger.jsfx-inc](trigger.jsfx-inc) にパルス判定、比較、立ち上がり検出、値の保持をまとめた。Whisk（種類 15）は Wafer と Icing の Note / Song 位相処理を使い、パターン用の保存領域は使わない。Cutter（16）は Signal 未接続時に 0 を出す。Sprinkle（17）は各声の 3 セルに前のゲート、保持値、発音 ID を持つ。入力の配線とモードの変更時には状態をクリアする。pf_sample_hold は単体版、Charlotte、Patisserie で共有し、各ホストが更新のタイミングを決める。単体版はブロック単位で 0〜100% を出力する。
+[trigger.jsfx-inc](trigger.jsfx-inc) にパルス判定、比較、立ち上がり検出、値の保持をまとめた。Poppy（種類 15）は Sesame と Icing の Note / Song 位相処理を使い、パターン用の保存領域は使わない。Cutter（16）は Signal 未接続時に 0 を出す。Sprinkle（17）は各声の 3 セルに前のゲート、保持値、発音 ID を持つ。入力の配線とモードの変更時には状態をクリアする。pf_sample_hold は単体版、Charlotte、Patisserie で共有し、各ホストが更新のタイミングを決める。単体版はブロック単位で 0〜100% を出力する。
 
 ### パッチの保存形式 v2 / v3
 
@@ -440,7 +440,7 @@ v2 と v3 は同じ構造。読み込み時の発音方式は共通で、保存�
 
 [patisserie-file.jsfx-inc](patisserie-file.jsfx-inc) が @serialize で使用中の部品だけを読み書きする。先頭は版番号、部品数、一覧順の格納 ID、Plate の入力元。格納 ID は表示名を維持するために使い、収まらない ID があれば一覧順に 1 から振り直す。入力元は「一覧の位置と出力番号」の組で、位置 0 は未接続、−1 は Bowl、−2 は MIDI。出力番号は 1 から始まる。空き枠、実行順、ボイス状態は保存しない。
 
-各部品を一覧順に書く。種類、Bowl 送信、Level、設定 7 値、Recipe にある入力端子ごとの配線が続く。Wafer と Icing は 68 セルのパターン、Cinnamon はテーブル番号を追加する。最後にセル 4〜11 の割り当てを 8 ビットで示し、割り当てたノブだけマクロ番号と符号付きの深さを記録する。全レコードの後に終端値 −2 を置く。
+各部品を一覧順に書く。種類、Bowl 送信、Level、設定 7 値、Recipe にある入力端子ごとの配線が続く。Sesame と Icing は 68 セルのパターン、Cinnamon はテーブル番号を追加する。最後にセル 4〜11 の割り当てを 8 ビットで示し、割り当てたノブだけマクロ番号と符号付きの深さを記録する。全レコードの後に終端値 −2 を置く。
 
 部品数が上限を超える場合と未対応の版では発音と編集を止める。8192 セル以内なら元のデータを保持したまま再保存できる。Factory を選ぶと置き換わる。破損や退避領域を超える場合は上書きせずに閉じる。旧形式からの変換は行わない。
 
@@ -448,7 +448,7 @@ v2 と v3 は同じ構造。読み込み時の発音方式は共通で、保存�
 
 Recipe の dial がマクロの対象。pastry_apply はブロックごとにオーディオ用のコピーへ変化量を加え、表示用にも同じ計算を行う。深さはノブの可動範囲に対する割合で、対数ノブは比率で変化する。上下限と刻みは dial の定義に従う。choice や入力端子は割り当てられない。部品を消すと該当 ID の割り当ても消える。
 
-リポジトリ直下で `python3 tests/patisserie_gui.py` を実行し、表示された一時 RPP を REAPER で開く。GUI の入力とメニュー選択を模擬して DSP を検査する。正常なら QA の合格数と総数が一致する。タブを閉じて `python3 tests/patisserie_gui.py --clean` でテスト用 JSFX を削除する。`python3 tests/patisserie.py --demo` は Patisserie のパッチを更新し、Marbling、Clockwork、PearlDrift、SugarPulse を生成する。
+リポジトリ直下で `python3 tests/patisserie_gui.py` を実行し、表示された一時 RPP を REAPER で開く。GUI の入力とメニュー選択を模擬して DSP を検査する。正常なら QA の合格数と総数が一致する。タブを閉じて `python3 tests/patisserie_gui.py --clean` でテスト用 JSFX を削除する。`python3 tests/patisserie.py --demo` は Patisserie のパッチを更新し、Marbling、Clockwork、TapiocaDrift、SugarPulse を生成する。
 
 ### 配線表と実行順
 

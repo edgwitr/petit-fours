@@ -1,4 +1,4 @@
-desc:Petit Fours - Pearl
+desc:Petit Fours - Tapioca
 options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
@@ -35,7 +35,7 @@ function key_label(n) (
   n==4 ? "E" : n==5 ? "F" : n==6 ? "F#" : n==7 ? "G" :
   n==8 ? "G#" : n==9 ? "A" : n==10 ? "A#" : "B";
 );
-ui_begin(520,344,"PEARL","QUANTIZER",0.96,0.70,0.53,0.56,0.23,0.09);
+ui_begin(520,344,"TAPIOCA","QUANTIZER",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_bank();
 <? initial(5); ?>
 ui_entry("Rose Major"); ui_param(50); ui_param(60); ui_param(7); ui_param(1); ui_param(0); ui_end_entry();

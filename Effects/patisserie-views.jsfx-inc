@@ -62,7 +62,7 @@ function trigger_view(id,r) local(c,cut) (
   ui_signed_meter(278,300,"Out",voice_active ? c[8] : 0);
   cut ? pastry_knob(16,r,6,459,393) : (
     ui_ink(); ui_text(459,379,r[5] ? "Sample Input on each rising edge" : "Pick a random value on each rising edge",1,1);
-    ui_dim(); ui_text(459,409,"Connect Whisk or a CV to Clock.",1,1);
+    ui_dim(); ui_text(459,409,"Connect Poppy or a CV to Clock.",1,1);
   );
   ui_dim(); ui_text(700,252,cut ? "Ref + Threshold" : r[5] ? "Clock opens above zero" : "Random ignores Input",1,0);
   ui_text(700,330,cut ? "Gate / 0 or 1" : "Held CV",1,0);

@@ -20,6 +20,20 @@
 
 Cacao、Almond、Ice は設計上の素材名。現時点では [DSP 関数](README.md#発音部品の境界)として使える。ホストで選べる部品は [Recipe](Recipe.md) に記載する。素材名とファイルの識別子は独立している。既存の JSFX パスとホストの保存 ID は変えず、名称の変更に合わせてデモとガイドを更新する。
 
+## 変調と計測の命名
+
+変調の素材は、粒の並びと、粒が表す量で選ぶ。計測器は音を変えず、観察に使う道具の名を付ける。
+
+| 名前 | 操作 | 旧名 |
+| --- | --- | --- |
+| Sesame | ごまを並べるように各ステップの値を置く | Wafer |
+| Poppy | けしの実のような短いパルスを一定の間隔で送る | Whisk |
+| Tapioca | 連続した値を音階の一粒ずつにそろえる | Pearl |
+| Loupe | スペクトラムを見る | Parfait |
+| Scale | ラウドネスとトゥルーピークを測る | Meringue |
+
+[Clockwork](../Examples/Clockwork.RPP) では Sesame がリズムと音程の両方を作る。[TapiocaDrift](../Examples/TapiocaDrift.RPP) では音程の列を Tapioca で音階に合わせる。
+
 ## 現在の名前
 
 | 役割 | モジュール |
@@ -28,7 +42,7 @@ Cacao、Almond、Ice は設計上の素材名。現時点では [DSP 関数](REA
 | 物理モデリング | Pudding Guitar、Pudding Mallet、Pudding Flute、Pudding Violin、Pudding Viola、Pudding Cello、Pudding Clarinet、Pudding Brass、Pudding Piano、Pudding Drum |
 | 発振、録音素材 | Sugar、Puff、Churro、Tart、Granita、Tiramisu |
 | 分岐、合流 | Flake、Batter、Fold |
-| 変調、演算 | Glaze、Milk、Yeast、Sprinkle、Wafer、Icing、Ratio、Pearl、Whisk、Cutter、Syrup、Peel |
+| 変調、演算 | Glaze、Milk、Yeast、Sprinkle、Sesame、Icing、Ratio、Tapioca、Poppy、Cutter、Syrup、Peel |
 | フィルター、EQ、補正 | Sift、Coulis、Strudel、Quince、Sherbet、Skim、Decaf、Clarify |
 | 音量、ダイナミクス | Pinch、Salt、Press、Shell、Crown、Shard、Nougat、Brittle |
 | ステレオ、定位 | Swirl、Spatula、Domino、Fondant、Taffy、Turntable |
@@ -36,7 +50,7 @@ Cacao、Almond、Ice は設計上の素材名。現時点では [DSP 関数](REA
 | 揺れ、回転 | Ripple、Twist、Flan、Jelly、Honeycomb、Cassata、Roulade |
 | 時間、空間、粒子 | Popcorn、Mousse、Madeleine、Millefeuille、Tatin、Pralinette、Gelato、Confetti、Ganache |
 | 音程、共鳴、声 | Macaron、Fizz、Opera、Chime、Eclair、Chantilly |
-| 計測 | Parfait、Meringue |
+| 計測 | Loupe、Scale |
 
 ## 名前の由来
 
@@ -54,4 +68,4 @@ Cacao、Almond、Ice は設計上の素材名。現時点では [DSP 関数](REA
 - Scone は基本的なポリシンセ、Sorbet はステレオの重なりを作る。Charlotte はジェネレーターと Assort のレーンを組み合わせる独立した系統。Patisserie は空の作業台から部品をつなぐモジュラーシンセ。
 - Turntable はケーキの回転台とパンの動きが重なる。
 - Popcorn と Madeleine は それぞれ拍同期とミリ秒指定のディレイ。Madeleine は過去の音が戻ってくる記憶のイメージ。
-- Parfait は周波数の層を、Meringue は泡立てた角の高さを読む。Skim、Decaf、Clarify は何を取り除くかで選ぶ下ごしらえの道具。
+- Loupe（ルーペ）は周波数ごとの細部を、Scale（はかり）は曲全体のラウドネスとピークを読む。Skim、Decaf、Clarify は何を取り除くかで選ぶ下ごしらえの道具。

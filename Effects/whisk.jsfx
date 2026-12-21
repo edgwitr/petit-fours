@@ -1,4 +1,4 @@
-desc:Petit Fours - Whisk
+desc:Petit Fours - Poppy
 options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
@@ -31,7 +31,7 @@ phase=pf_lfo_tick(phase,samplesblock*pf_lfo_sync(tempo,slider1));
 spl0=spl0; spl1=spl1;
 
 @gfx 520 272
-ui_begin(520,272,"WHISK","CLOCK",0.96,0.70,0.53,0.56,0.23,0.09);
+ui_begin(520,272,"POPPY","CLOCK",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_bank();
 <? initial(3); ?>
 ui_entry("Quick Whip"); ui_param(0.25); ui_param(35); ui_param(1); ui_end_entry();

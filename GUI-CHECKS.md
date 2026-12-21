@@ -365,7 +365,7 @@ REAPER 上の模擬操作は 246/246。新旧デモの一時コピーは再生�
 - [ ] 新規挿入で + Sugar only → Bowl の Connect → Test A3。Tune のドラッグとダブルクリックを試す。
 - [ ] + Add で Yeast と Salt を追加。Salt の Audio に Sugar、Control に Yeast を選ぶ。Sugar から Bowl への直結を切り、Salt を Bowl へ送る。Release の違いを聴く。
 - [ ] [SugarPulse.RPP](Examples/SugarPulse.RPP) の Cutter B で Threshold を 0%、30%、70% と変え、シンセだけが間引かれるのを聴く。Sprinkle E を Hold から Random に切り替え、発音位置が変わらないことを確認する。
-- [ ] [PearlDrift.RPP](Examples/PearlDrift.RPP) で Wafer B を描き替え、Pearl A の Major と Min pent を聴き比べる。Sugar E の Tune を −12 から 0 に戻すと Cinnamon D と同じ音程になる。
+- [ ] [PearlDrift.RPP](Examples/TapiocaDrift.RPP) で Wafer B を描き替え、Pearl A の Major と Min pent を聴き比べる。Sugar E の Tune を −12 から 0 に戻すと Cinnamon D と同じ音程になる。
 - [ ] [Clockwork.RPP](Examples/Clockwork.RPP) を停止中に Run で試聴し、Stop で消音する。再生中は Biscuit と同期し、停止後に試聴が勝手に再開しないことを確認する。
 - [ ] Wafer A の 14・15 段目をつないだ音と、14 段目をダブルクリックでゼロにした音を比べる。Wafer B で音程だけを変える。
 - [ ] [Marbling.RPP](Examples/Marbling.RPP) で Fold の Depth を 0% にしてステップの動きが止まるのを聴く。Blend の両端で Cinnamon と Flour を聴き分ける。
@@ -393,7 +393,7 @@ REAPER 上の模擬操作は 246/246。新旧デモの一時コピーは再生�
 
 - [ ] Wafer を 16 ステップに変更し、Icing でも右端までドラッグする。ダブルクリックで 1 点を中央に戻し、別名保存して開き直す。
 
-- [ ] [Wafer.RPP](Examples/Wafer.RPP) で Cinnamon の Position が 2 拍で 8 段階を巡り、Fold の Blend が滑らかに動く。Wafer の 1 段目を変えると次の周回で音色が変わる。
+- [ ] [Wafer.RPP](Examples/Sesame.RPP) で Cinnamon の Position が 2 拍で 8 段階を巡り、Fold の Blend が滑らかに動く。Wafer の 1 段目を変えると次の周回で音色が変わる。
 
 ## ほかの保留分
 

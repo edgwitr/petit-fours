@@ -86,7 +86,7 @@ function pf_box_patch(p,n) local(a,b) (
     p[34]=0.22; p[35]=3; p[36]=0.68;
     p[52]=0.08; p[53]=4; p[54]=0.6;
   ) : n==12 ? (
-    // Mille Stripe: Wafer A x Macro 1 -> Sift, Icing C -> resonance.
+    // Mille Stripe: Sesame A x Macro 1 -> Sift, Icing C -> resonance.
     pf_lane_add(p,a,1);
     pf_box_mod(p,0,2); pf_box_mod(p,1,4); pf_box_mod(p,2,3);
     p[10]=0.53; p[11]=10; p[12]=0.37;

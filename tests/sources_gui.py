@@ -33,7 +33,7 @@ gfx_printf("Yeast    %.2f .. %.2f     now %.2f",lo2,hi2,slider2);
 gfx_x=30; gfx_y=150;
 gfx_printf("Audio peak %.5f",peak);
 ''')
-project=(root/'Examples/Wafer.RPP').read_text().replace('Wafer / Position + Milk / Blend','Source links QA')
+project=(root/'Examples/Sesame.RPP').read_text().replace('Sesame / Position + Milk / Blend','Source links QA')
 chain='''      SHOW 3
       LASTSEL 2
       BYPASS 0 0 0

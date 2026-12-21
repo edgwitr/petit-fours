@@ -72,7 +72,12 @@ for song in songs:
         for unit in patch(host, struct.unpack(f'<{len(raw)//4}f', raw)):
             nested[unit].add(song.stem)
 
-assert (direct.keys() | nested.keys()) <= products.keys()
+ingredients = nested.keys() - products.keys()
+assert ingredients <= set(ns.host_parts('Charlotte').values()) | set(ns.host_parts('Patisserie').values())
+assert direct.keys() <= products.keys()
+for name in sorted(ingredients):
+    songs_using = nested.pop(name)
+    print('Ingredient:', name, len(songs_using), 'songs', ', '.join(sorted(songs_using)))
 print(len(songs), 'songs,', len(products), 'products,', sum(map(len, controls.values())), 'slider IDs')
 print('Direct:', len(direct), 'Nested only:', len(nested.keys()-direct.keys()))
 print('No explicit placement:', ', '.join(sorted(products.keys()-direct.keys()-nested.keys())))

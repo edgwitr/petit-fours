@@ -56,8 +56,8 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 | DC カット | [Skim](skim.jsfx) | Cutoff、Mix | 未搭載 |
 | 電源ハム除去 | [Decaf](decaf.jsfx) | Mains、Focus、Mix、Harmonics | 未搭載 |
 | 8 帯域ノイズ低減 | [Clarify](clarify.jsfx) | Threshold、Range、Mix、Release | 未搭載 |
-| スペクトラム | [Parfait](parfait.jsfx) | 未搭載 | 未搭載 |
-| LUFS、トゥルーピーク | [Meringue](meringue.jsfx) | 未搭載 | 未搭載 |
+| スペクトラム | [Loupe](parfait.jsfx) | 未搭載 | 未搭載 |
+| LUFS、トゥルーピーク | [Scale](meringue.jsfx) | 未搭載 | 未搭載 |
 | 畳み込み・キャビネットIR | [Ganache](ganache.jsfx) | Model、Trim、Mix | 未搭載 |
 | リバーブ | [Mousse](mousse.jsfx) プリディレイ、減衰時間、高域減衰 | Pre-delay、Decay、Damping、Mix | 未搭載 |
 | ゲイン調整 | [Pinch](pinch.jsfx) −36〜0 dB | 同じ減衰範囲に Mix を追加 | 発振器の Level と共通 Output あり。独立したゲイン行は未搭載 |
@@ -69,7 +69,7 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 
 | 用途 | 現在の方法 | 専用モジュールとの違い |
 | --- | --- | --- |
-| 音量の周期変調、リズムゲート | Milk、Wafer、Icing などで Salt を変調 | 入力音量に追従するゲートには Shell を使う |
+| 音量の周期変調、リズムゲート | Milk、Sesame、Icing などで Salt を変調 | 入力音量に追従するゲートには Shell を使う |
 | オートフィルター、エンベロープワウ | Milk や Syrup で Sift の Cutoff を変調 | 単体 FX 間のリンクが必要。Assort 内では 全モードの Cutoff を LFO で動かせる |
 | 並列処理、原音とのブレンド | Flake で分岐し、Batter で加算または Fold でクロスフェード。Assort はレーン間の並列と Weight を使う | 帯域分割は並列レーンに Strudel を置く |
 | サンプル再生・グラニュラー | Slice、Granita で録音した音を MIDI 演奏 | 連続入力には Confetti を使用 |

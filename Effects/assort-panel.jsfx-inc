@@ -69,7 +69,7 @@ function candy_lane(side,x,top) local(lane,other,n,i,y,id,q,m,h,dest,linked) (
 function candy_source_label(n) local(k) (
   n>8 ? (
     k=pf_box_kind(patch,n-9);
-    sprintf(#from,"%s %c",k==2 ? "Wafer" : k==3 ? "Icing" : k==4 ? "Ratio" : "LFO",56+n);
+    sprintf(#from,"%s %c",k==2 ? "Sesame" : k==3 ? "Icing" : k==4 ? "Ratio" : "LFO",56+n);
   ) : n ? sprintf(#from,"M%d",n) : strcpy(#from,"Zero");
 );
 function candy_source_menu(x,y,limit) local(j,m,n) (
@@ -275,7 +275,7 @@ function candy_modulators(fx_state,sources,left,top,title) local(i,q,r,k,j,y,m,a
       i+=1;
     );
     available>=0 && candy_button(left+265,top+6,132,"+ Add mod",0) ? (
-      m=ui_popup(left+265,top+31,"LFO|Wafer|Icing|Ratio");
+      m=ui_popup(left+265,top+31,"LFO|Sesame|Icing|Ratio");
       m ? (pf_box_mod(patch,available,m); m>1 ? box_edit=available+1; ui_changed(););
     );
   );

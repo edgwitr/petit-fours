@@ -1,4 +1,4 @@
-// Standalone Wafer and Icing. Record at 1, factory comparison buffer at 69.
+// Standalone Sesame and Icing. Record at 1, factory comparison buffer at 69.
 @init
 function pattern_recall(kind) (
   file_avail(0)<0 ? file_mem(0,1,68) : (

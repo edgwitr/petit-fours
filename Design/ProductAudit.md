@@ -40,9 +40,9 @@ python3 -B tests/package.py
 | Biscuit | パッド、キット、アクセント、ゴーストがまとまっている。パターン編集時の自動モード変更が外部 MIDI 演奏を中断しないか試す。一般のピアノロール機能は増やさない |
 | Sugar、Flour、Cinnamon | 周期波、ノイズ、波形間の移動。Sugar の制御出力と音声出力、Flour の打鍵エンベロープには単体の用途がある。ホスト側の全操作を移植しない |
 | Slice、Granita、Tiramisu、Confetti | 通常再生、録音素材の粒状再生、複数ゾーン、連続入力の粒状処理。録音部分を既に共有する前二者から保存先の選択を試す |
-| Glaze、Milk、Wafer、Icing | 4 マクロ、周期波、段階列、描画曲線。単発の LFO は Touch & Assign を先に案内。Glaze は複数 FX を一緒に動かす例で単体の価値を評価 |
+| Glaze、Milk、Sesame、Icing | 4 マクロ、周期波、段階列、描画曲線。単発の LFO は Touch & Assign を先に案内。Glaze は複数 FX を一緒に動かす例で単体の価値を評価 |
 | Yeast、Peel、Syrup | 打鍵 ADSR、複数点の形状、入力音量追従。Peel の必要性は ADSR で作れない二段の動きが伝わるかで評価する |
-| Ratio、Cutter、Pearl、Whisk、Sprinkle | 演算、比較、音階への量子化、拍クロック、ランダム保持。小部品として残す。定番の組合せはパッチ例に置く |
+| Ratio、Cutter、Tapioca、Poppy、Sprinkle | 演算、比較、音階への量子化、拍クロック、ランダム保持。小部品として残す。定番の組合せはパッチ例に置く |
 | Flake、Batter、Fold | 分岐、独立した二つのゲイン、単一のブレンド。Batter の係数和は自由で Fold は常に 1。単純な分岐は標準の送信経路も案内する |
 | Pinch、Salt、Spatula | dB 減衰、ゼロまで落とせる線形 VCA、幅・位相・監視。Pinch のラック専用 Mix だけを再評価する |
 | Domino、Swirl、Turntable、Roulade | M/S 変換、角度回転、周期パン、帯域を分けた回転。Turntable の拍同期とラックでの Hz 指定は両方残す価値を比較 |
@@ -57,7 +57,7 @@ python3 -B tests/package.py
 | Macaron、Opera、Fizz、Bonbon | 一声移調、2〜4 声の個別移調、Hz シフト、リング変調。先頭二つは既に pf_transpose を共有。[声数別の処理時間](Simplicity.md#opera)を比較済み |
 | Honeycomb、Chime、Eclair、Chantilly | 帰還コーム、共振、母音、ボコーダー。外部キーを使う Chantilly は発振器だけの例と外部入力例を対にする |
 | Mousse、Ganache | 合成残響と IR。IR のファイル選択、復帰、失敗時の保持は Ganache 系だけに置く |
-| Meringue、Parfait | ラウドネス・真のピークとスペクトラム。入力を変えない性質を維持。各ラックに同じ計測画面を増やさない |
+| Scale、Loupe | ラウドネス・真のピークとスペクトラム。入力を変えない性質を維持。各ラックに同じ計測画面を増やさない |
 
 ## 実装の境界を追った結果
 

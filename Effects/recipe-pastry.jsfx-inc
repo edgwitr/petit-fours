@@ -128,7 +128,7 @@ item("Mean");
 dial(6,"Amount A","%+.1f %%",100,-100,100,0.1,0);
 dial(7,"Amount B","%+.1f %%",100,-100,100,0.1,0);
 
-node(11,"Wafer","Step",2,1);
+node(11,"Sesame","Step",2,1);
 adapter(engine_cycle,"pattern");
 pattern_coefficients();
 outlet(1,"Out",2);
@@ -158,7 +158,7 @@ outlet(1,"Out",1);
 dial(4,"Blend","%.1f %%",0,0,100,0.1,0);
 dial(5,"Depth","%+.1f %%",50,-100,100,0.1,0);
 
-node(14,"Pearl","Quantizer",3,1);
+node(14,"Tapioca","Quantizer",3,1);
 adapter(engine_scale,"pearl");
 prepare("c[0]=pf_scale_mask(s[5]);");
 inlet(1,"CV",2,0);
@@ -184,7 +184,7 @@ item("B");
 dial(7,"Center","%.0f",60,0,127,1,0);
 dial(8,"Span","%.0f st",12,1,48,1,0);
 
-node(15,"Whisk","Clock",2,1);
+node(15,"Poppy","Clock",2,1);
 adapter(engine_cycle,"clock");
 prepare("c[2]=s[7]*0.01;");
 cycle_coefficients("pf_clock_gate(c[1],c[2])");

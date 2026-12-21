@@ -51,8 +51,8 @@ CharlotteParfait で Petals と Orchard を交互にソロにすると、和音�
 
 ### Patisserie の配線を試す
 
-[FirstKeys](FirstKeys.RPP) ・ [Patisserie](Patisserie.RPP) ・ [Madeleine](Madeleine.RPP) ・ [PralineKeys](PralineKeys.RPP) ・ [Clockwork](Clockwork.RPP) ・ [PearlDrift](PearlDrift.RPP) ・ [Marbling](Marbling.RPP) ・ [SugarPulse](SugarPulse.RPP)
+[FirstKeys](FirstKeys.RPP) ・ [Patisserie](Patisserie.RPP) ・ [Madeleine](Madeleine.RPP) ・ [PralineKeys](PralineKeys.RPP) ・ [Clockwork](Clockwork.RPP) ・ [TapiocaDrift](TapiocaDrift.RPP) ・ [Marbling](Marbling.RPP) ・ [SugarPulse](SugarPulse.RPP)
 
 ### 単体のパラメータリンクを試す
 
-[SugarKeys](SugarKeys.RPP) ・ [SugarYeast](SugarYeast.RPP) ・ [Wafer](Wafer.RPP)
+[SugarKeys](SugarKeys.RPP) ・ [SugarYeast](SugarYeast.RPP) ・ [Sesame](Sesame.RPP)

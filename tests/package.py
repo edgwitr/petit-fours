@@ -34,14 +34,11 @@ assert 'ui_light=gmem[0]==2;' in (fx/'panel.jsfx-inc').read_text()
 modules = {Path(name).name for name in files if name.startswith('Effects/') and name.endswith('.jsfx')}
 # Check the public module table against the shipped files and stable rack IDs.
 menu = native_source.racks()
-rows = re.findall(r'^\| \[((?:Pudding )?\w+)\]\((\w+\.jsfx)\) \| [^|]+ \| ([^|]+) \|',
-                  (fx/'Recipe.md').read_text(), re.M)
-assert sorted(filename for _,filename,_ in rows) == sorted(modules)
-assert all(label == native_source.product_name(Path(filename).stem) for label,filename,_ in rows)
-rack_ids = [(int(slot.split()[0]),label) for label,_,slot in rows if slot[0].isdigit()]
+assert sorted(stem+'.jsfx' for stem in native_source.PRODUCTS) == sorted(modules)
+rack_ids = [(int(slot.split()[0]),label) for label,_,slot,*_ in native_source.catalog if slot[0].isdigit()]
 assert sorted(rack_ids) == list(enumerate(menu,1))
 index = (fx/'Names.md').read_text().split('## 現在の名前')[1].split('## 名前の由来')[0]
-assert sorted(word for row in index.splitlines() if row.startswith('|') for word in re.findall(r'(?:Pudding )?[A-Za-z]+',row.split('|')[2])) == sorted(label for label,_,_ in rows)
+assert sorted(word for row in index.splitlines() if row.startswith('|') for word in re.findall(r'(?:Pudding )?[A-Za-z]+',row.split('|')[2])) == sorted(native_source.STEMS)
 for key in ('parfait','meringue'):
     assert not re.search(r'spl[01]\s*[-+*/]?=',native_source.source(fx/(key+'.jsfx')))
 # A shared display must not pull the convolution engine into unrelated FX.
@@ -52,7 +49,7 @@ for name in modules:
     assert re.search(r'^options:.*gmem=PetitFoursTheme$',source,re.M), name
     assert '>-Theme' not in source and 'ui_local_theme' not in source, name
     label = native_source.product_name(Path(name).stem)
-    if label in {"Patisserie", "Charlotte", "Assort", "Biscuit", "Sorbet", "Icing", "Wafer"}:
+    if label in {"Patisserie", "Charlotte", "Assort", "Biscuit", "Sorbet", "Icing", "Sesame"}:
         gfx = source.split("@gfx")[-1]
         assert gfx.count("ui_edit_begin();") == gfx.count("ui_edit_end();") == 1, name
         assert gfx.index("ui_edit_begin();") < gfx.index("ui_begin(") < gfx.index("ui_edit_end();"), name
@@ -148,7 +145,7 @@ assert re.findall(r'<JS "petit-fours/(\w+)\.jsfx"',demo)==[
 assert re.findall(r'<PROGRAMENV (\d+) 0\s+PARAMBASE (-?\d+)\s+PLINK 1 (\d+:-\d+) (\d+) 0',demo)==[
     ('0','0','0:-1','2'),('0','0','2:-1','4'),('1','0','0:-3','2'),
     ('1','-24','1:-3','7'),('0','0','3:-2','5')]
-demo=(root/'Examples/Wafer.RPP').read_text()
+demo=(root/'Examples/Sesame.RPP').read_text()
 assert re.findall(r'<JS "petit-fours/(\w+)\.jsfx"',demo)==['wafer','cinnamon','flake','caramel','milk','fold']
 assert re.findall(r'PLINK 1 (\d+):-1 (\d+) 0',demo)==[('0','2'),('4','5')]
 wafer=struct.unpack('<68f',base64.b64decode(demo.split('<JS_SER')[1].split('>')[0]))
@@ -234,7 +231,7 @@ for name in ('icing','wafer','truffle','torte'):
         return set(re.findall(r'\b(\w+)\s*[+*/-]?=(?!=)',code))
     shared=writes(dsp.split('@block')[-1])&writes(gui)
     assert not shared,(name,shared)
-for name in ('truffle','torte',*native_source.PHYSICAL,'sugar','yeast','syrup','peel','slice','granita','icing','wafer','pearl','whisk','cutter','sprinkle','ratio','salt','flake','batter','biscuit','fold','press','shell','crown','shard','flan','jelly','honeycomb','palmier','cassata','toffee','strudel','nougat','quince','sherbet','brittle','domino','fondant','taffy',*(n.lower() for n in menu[32:])):
+for name in ('truffle','torte',*native_source.PHYSICAL,'sugar','yeast','syrup','peel','slice','granita','icing','wafer','pearl','whisk','cutter','sprinkle','ratio','salt','flake','batter','biscuit','fold','press','shell','crown','shard','flan','jelly','honeycomb','palmier','cassata','toffee','strudel','nougat','quince','sherbet','brittle','domino','fondant','taffy',*(native_source.STEMS[n] for n in menu[32:])):
     source=native_source.source(fx/(name+'.jsfx'))
     defaults=[]
     for i,value in re.findall(r'^slider(\d+):([^<]+)<',source,re.M):

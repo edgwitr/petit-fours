@@ -1,4 +1,4 @@
-desc:Petit Fours - Wafer
+desc:Petit Fours - Sesame
 options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
@@ -35,6 +35,6 @@ spl0=spl0;
 @gfx 520 334
 strcpy(#ui_hint,"Drag to draw    Double click: center");
 ui_edit_begin();
-ui_begin(520,334,"WAFER","STEP",0.96,0.70,0.53,0.56,0.23,0.09);
+ui_begin(520,334,"SESAME","STEP",0.96,0.70,0.53,0.56,0.23,0.09);
 pattern_panel(1,phase,value);
 ui_edit_end();
