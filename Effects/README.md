@@ -310,9 +310,7 @@ pf_zone_set(rows+pf_zone_width(),1,60,127,1,127,60,128,0);
 
 Loupe は 4096 点の Hann 窓を 1024 サンプルずつ移動する。左右を複素入力にまとめ、正負の周波数のパワーを合わせて逆相でも測れるようにする。
 
-Scale の K 特性と 4 倍補間は [ITU-R BS.1770-5](https://www.itu.int/rec/R-REC-BS.1770/en) の Annex 1、2 を参照。積算は −70 LUFS と相対 −10 LU のゲートを使い、再集計用のエネルギーを 0.1 LU 刻みでまとめる。
-
-48 kHz で `python3 tests/meter_gui.py` の一時 RPP を別タブで開き、72 フレーム以降に 14 of 14 と空の Failed 欄を確認する。逆相正弦波、997 Hz の基準音、無音、サンプル間ピーク、DC、ハム、微小信号、Range 0 の初期出力を検査する。閉じて `python3 tests/meter_gui.py --clean` を実行する。
+48 kHz で `python3 tests/meter_gui.py` の一時 RPP を開き、20 フレーム以降に 7 of 7 と空の Failed 欄を確認する。逆相正弦波、DC、ハム、微小信号、Range 0 の初期出力を検査する。閉じて `python3 tests/meter_gui.py --clean` を実行する。
 
 ### ラックの安定性検査
 

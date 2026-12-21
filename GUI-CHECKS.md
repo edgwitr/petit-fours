@@ -406,7 +406,7 @@ REAPER 上の模擬操作は 246/246。新旧デモの一時コピーは再生�
 ## ほかの保留分
 
 - [ ] [Soundcheck](Examples/Soundcheck.RPP) の Biscuit でキットを切り替える。Kick は Deep、Snare は Crisp を保ち、ほかは追従する。パッドを選んで固定を変更し、All follow kit で下線が消える。
-- [ ] 同じデモの Parfait で Hold 中にカーソル位置の周波数とレベルを読み、Live で動きが戻る。Meringue の Reset meter で積算がやり直しになる。
+- [ ] 同じデモの Loupe で Hold 中にカーソル位置の周波数とレベルを読み、Live で動きが戻る。標準 Loudness Meter は再生開始時に積算がやり直しになる。
 - [ ] Ganache に変換後 393,216 フレームを超える IR を読み込む。単体版で TRUNCATED、ラック版で File truncated が読める。File で未選択のときは原音が通る。
 
 ## 2026-12-19　Ganache の埋め込みと Pantry
@@ -576,3 +576,13 @@ REAPER 7.86、macOS arm64。Glasshouse の 3 トラック目の Biscuit を原�
 - [x] Crumb を Chocolat と Whipped Cream で目視。通常は製品版、縮小は両配色を固定して 344×224 を指定した試験用複製。ノブ・値・ヘッダーに重なりなし。
 - [x] Pudding Piano、Pudding Violin、Ratio の標準音色名を RPP で確認。Icing、Sesame、Ganache の部分メニューを目視。Biscuit の操作試験 77/77。
 - [x] SugarKeys の試験コピーで Tune −8〜+9 st、音程不一致 0、クロック 42、ゲート 39。Sugar と Yeast は PF Pulse、PF Rise を呼び出して接続先を確認。
+
+## 標準機能の棚卸し
+
+2026-12-21、REAPER 7.86、macOS arm64、48 kHz。実機試験はマスターへの送信を切った一時プロジェクトで行った。
+
+- [x] **計測器**　Soundcheck の同一チェーンで旧 Scale と Cockos Loudness Meter を比較。両方とも最大値は左右 −8.6 dBTP、積算値は順に −24.0、−23.9 LUFS。標準品の True Peak と再生開始時リセットを有効にし、差し替え後も同じ最大値と積算値を確認。旧 Scale の Target ボタンは引き継がない。逆相の正弦波では Cockos Frequency Spectrum Analyzer にピークが出ず、Loupe は 996 Hz・−6.0 dBFS。View のエンベロープで Hold にして無音に移ると表示を維持し、Live に戻すと消えた。[FFT とノイズ除去の試験](tests/meter_gui.py) は 7/7。
+- [x] **Waffle**　標準のトラック、ミキサー、アレンジ、エンベロープで扱える基本操作のための 4 画面を撤去。独自の縮小一覧と書き込みモード変更前の確認はなくなる。Routing はフォルダー経由の戻りも調べ、循環する Send を作らない。[Lua 試験](tests/waffle.lua) で設定例を実行し、標準コマンドの呼び出し順、送信の循環拒否、ラックの選択追従を確認。REAPER API と描画はモック。
+- [x] **Crumb**　996.09375 Hz、振幅 0.5、5 bit、5500 Hz。原音と処理音を直線補間した基準に対して、Wet 0・50・100%（Mix 100%）の固定値と、Wet または Mix を各 1 秒ずつ同じ順に動かしたオートメーションを比較。各段の 0.5〜0.9 秒で最大誤差は 1.2×10⁻¹⁴ 未満。遷移中の一致は対象外。Wet 50% で PF Arcade を選び保存すると Wet は 50%、Mix は 78%。音色に含まれる Mix を削るとこの設定を再現できない。
+- [x] **減衰量**　試験用複製で [ext_gr_meter](https://www.reaper.fm/sdk/js/vars.php) の値を記録。振幅 0.95 で Press −11.70 dB、Crown・Shard（入力 +12、上限 −6 dB）−17.55 dB。無音に戻すと約 0 dB。Shell は開いて約 0、閉じて −60 dB。4 台とも 1 秒間のバイパス中は原音、解除後は処理音に復帰。バイパス中は通知値の記録が直前の値を保持する。ホストのテーマ別のメーター描画は未確認。
+- [x] **Clips**　[既存アイテム](Actions/waffle/performance.lua) は MIDI_GetNote と CreateTakeAudioAccessor が使える。セルだけの曲には Take がなく、同じ方法を使うにはアイテムの作成・削除が増える。[バンク](tests/clip_bank.lua)・[容量](tests/clip_capacity.lua)・[演奏](tests/clip_performance.lua) を Lua 5.4 で検査し、キャンセル時の後始末と失敗時の復元を確認。[長尺 WAV 試験素材](tests/clip_stream.py) [8 本の先読み](tests/clip_pages.lua)（44.1・48・96 kHz）をアイテムなしで読み、各 1・9・16・1 小節目のフレーム数と左右の信号を照合。今回はファイル読み込みと模擬共有メモリの検査で、実時間の負荷測定は含めない。

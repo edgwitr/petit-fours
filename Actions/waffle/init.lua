@@ -175,7 +175,7 @@ local function frame()
 end
 function M.setup(opts)
   opts=opts or {}
-  opts.panels=opts.panels or {'tracks'}
+  opts.panels=opts.panels or {'rack'}
   opts.transport=opts.transport or {'play','stop'}
   opts.keys=opts.keys or {}
   opts.actions=opts.actions or {}

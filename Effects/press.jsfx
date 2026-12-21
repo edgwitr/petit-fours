@@ -15,11 +15,13 @@ out_pin:Left
 out_pin:Right
 
 @init
+ext_gr_meter=0;
 gr=0;
 smooth=pf_slew(0.008);
 outgain=pf_gain(slider5);
 mix=slider6/100;
 @block
+ext_gr_meter=-max(0,gr);
 attack=pf_slew(slider3/1000);
 release=pf_slew(slider4/1000);
 slope=1-1/slider2;

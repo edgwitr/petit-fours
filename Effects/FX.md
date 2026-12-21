@@ -57,7 +57,6 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 | 電源ハム除去 | [Decaf](decaf.jsfx) | Mains、Focus、Mix、Harmonics | 未搭載 |
 | 8 帯域ノイズ低減 | [Clarify](clarify.jsfx) | Threshold、Range、Mix、Release | 未搭載 |
 | スペクトラム | [Loupe](parfait.jsfx) | 未搭載 | 未搭載 |
-| LUFS、トゥルーピーク | [Scale](meringue.jsfx) | 未搭載 | 未搭載 |
 | 畳み込み・キャビネットIR | [Ganache](ganache.jsfx) | Model、Trim、Mix | 未搭載 |
 | リバーブ | [Mousse](mousse.jsfx) プリディレイ、減衰時間、高域減衰 | Pre-delay、Decay、Damping、Mix | 未搭載 |
 | ゲイン調整 | [Pinch](pinch.jsfx) −36〜0 dB | 同じ減衰範囲に Mix を追加 | 発振器の Level と共通 Output あり。独立したゲイン行は未搭載 |

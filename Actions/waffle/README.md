@@ -16,7 +16,7 @@ Waffle.lua を同じ場所に別名で複製する。最初の dir と waffle �
 
 ```lua
 waffle.setup {
-  panels = { 'tracks', 'arrange' },
+  panels = { 'routing' },
   transport = { 'play', 'stop', 'next' },
   actions = { next = function(w)
     local i = w.track and reaper.GetMediaTrackInfo_Value(w.track, 'IP_TRACKNUMBER') or 0
@@ -26,7 +26,7 @@ waffle.setup {
       w.run { 'stop', 'home', 'play' }
     end
   end },
-  keys = { n = 'next', v = 'arrange' },
+  keys = { n = 'next' },
 }
 ```
 
@@ -34,10 +34,10 @@ waffle.setup {
 
 ```lua
 waffle.setup {
-  panels = { 'listen', 'mixer' },
+  panels = { 'listen' },
   custom = {
     listen = function(w)
-      w.button(32, 122, 160, 'Solo + mix', function() w.run { 'solo', 'mixer' } end)
+      w.button(32, 122, 160, 'Solo + mix', function() w.run { 'solo', 40078 } end)
     end,
   },
 }
@@ -45,22 +45,19 @@ waffle.setup {
 
 ## 組み合わせて使えるパネル
 
-Tab と Enter でも操作できる。Esc は終了。次の例で使うキーは keys で変更できる。旧 launcher と grid の指定は外す。
+Tab と Enter でも操作できる。Esc は終了。次の例で使うキーは keys で変更できる。旧 tracks・mixer・arrange・automation は panels と keys から外し、標準のトラック、ミキサー、アレンジ、エンベロープを使う。panels を省略すると Device Rack が開く。ラックは横長のドック専用に単独で開く。キーや操作列には REAPER の数値コマンド ID を直接書ける。上の 40078 はミキサーの表示切り替え。
 
 ```lua
 waffle.setup {
-  panels = { 'tracks', 'mixer', 'routing', 'automation', 'pantry', 'arrange' },
-  keys = { t = 'tracks', x = 'mixer', r = 'routing', a = 'automation', p = 'pantry', v = 'arrange' },
+  panels = { 'routing', 'pantry' },
+  keys = { r = 'routing', p = 'pantry', x = 40078 },
 }
 ```
 
 | キー | パネル | 試せること |
 | --- | --- | --- |
-| t | Tracks | トラックを選び、録音待機、Mute、Solo、FX、Route、Auto を操作 |
-| x | Mixer | 音量を 1 dB、Pan を 5% ずつ調整。インサートを開く |
+| x | REAPER 標準ミキサー | 表示と非表示を切り替える |
 | r | Routing | 通常のトラック間 Send をミュート状態で作る。音量、ミュート、削除。戻り経路を検出したら作成を中止 |
-| a | Automation | トラックのモード変更、既存のエンベロープ選択。書き込みを伴うモードは確認してから切り替える |
 | p | Pantry | 保存済み RPP を選び、埋め込み IR と波形を [Pantry](../README.md#pantry) で新規トラックに取り出す |
-| v | Arrange | 全曲のアイテムと再生位置を概観し、アイテム先頭に編集カーソルを移す。MIDI の表示は最大 384 音の抜粋 |
 
 標準のトラック・ミキサーと並べて使う。高度な入出力設定、オートメーションの書き込みやポイント編集、アイテムの重なりやフェードは標準画面で確認する。試作のため大規模プロジェクト、録音中の使用、外部コントローラーとの同時操作は未検証。閉じた後も確定した編集は REAPER に残る。

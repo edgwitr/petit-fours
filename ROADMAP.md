@@ -1,6 +1,6 @@
 # Petit Fours 開発ロードマップ
 
-2026-12-21 更新。**現在は[標準機能の棚卸し](#標準機能の棚卸し)を進める。** 5 件の判断を終えたら、[本筋の第 2 項](#発音部品の自由度)に戻り、Cacao の FM と Almond の倍音配分をホスト内で編集できるようにする。
+2026-12-21 更新。[標準機能の棚卸し](#標準機能の棚卸し) 5 件を終え、**[本筋の第 2 項](#発音部品の自由度)に戻る。** 次は Cacao の FM と Almond の倍音配分をホスト内で編集し、保存・復元を試す。
 
 [実装記録](DEVELOPMENT-HISTORY.md) ｜ [実機確認](GUI-CHECKS.md) ｜ [制作・試奏のルール](AGENTS.md) ｜ [操作の棚卸し](Design/Simplicity.md) ｜ [製品比較の記録](Design/ProductAudit.md)
 
@@ -8,7 +8,7 @@
 
 | 区分 | 進め方 |
 | --- | --- |
-| 今回のサブ項目 | 計測器 → Waffle の初期パネル → Wet/Dry → ゲインリダクション → Clips の読み込み |
+| 完了したサブ項目 | 計測器 → Waffle の初期パネル → Wet/Dry → ゲインリダクション → Clips の読み込み |
 | [本筋](#設計理念から見直す七つの課題) | 端子仕様と Charlotte の専用枠撤廃は完了。残りは発音部品 → Clips と Waffle の操作 → 素材の再利用と録音処理 |
 | 分野別の課題 | [素材管理](#素材をプロジェクトと一緒に持ち運ぶ) ｜ [制作画面](#制作画面とクリップ) ｜ [物理モデリング](#物理モデリング) ｜ [旧 Studio](#旧-studio-の検討) |
 | 製品仕様が固まったら | [音色とデモの制作・配布確認](#演奏導入リリース) |
@@ -17,13 +17,13 @@
 
 **REAPERそのものを、Petit Foursの最大の共通モジュールとして扱う。**
 
-[標準プリセットへの移行](Design/Presets.md)では 73 製品・221 音色を REAPER に任せ、キットだけを替える操作などは残した。次の 5 件も同じ考え方で上から比較する。標準機能に移す場合は実装・検査・説明を揃え、独自機能を残す場合は理由を記録して完了とする。
+[標準プリセットの移行](Design/Presets.md)に続き、以下の 5 件を比較した。[実機結果と判断の根拠](GUI-CHECKS.md#標準機能の棚卸し)を参照。
 
-- [ ] **1. Scale と Loupe**　[Soundcheck](Examples/Soundcheck.RPP) の同じ入力で Cockos の Loudness Meter と Frequency Spectrum Analyzer Meter を比較する。Scale は LUFS・True Peak・リセット、Loupe は逆相の信号を含む左右のパワー平均と Hold を確認し、製品ごとに存廃を決める。IR 畳み込みで使う FFT の配置処理は残す。
-- [ ] **2. Waffle の初期パネル**　[設定例](Actions/waffle/README.md) の tracks、mixer、arrange、automation を標準画面と比較する。自作設定から呼ぶ手順も試し、重複する画面を整理する。routing は循環検出を別に評価し、Device Rack・Pantry・Clips の入口は維持する。
-- [ ] **3. FX の Wet/Dry**　[Crumb](Effects/crumb.jsfx) で本体の Wet と独自 Mix を 0・50・100% で聴き比べ、音色呼び出し、保存、オートメーションを確認する。ラック内の個別 Mix やフィードバック経路に必要な処理を区別し、単体版から外せる範囲を決める。
-- [ ] **4. ゲインリダクション**　Press・Shell・Crown・Shard の減衰量を `ext_gr_meter` で REAPER に渡す。無音、強い入力、バイパスと復帰で符号と表示の戻りを確認し、製品内の表示をどこまで残すか判断する。
-- [ ] **5. Clips の WAV・MIDI 読み込み**　[ファイル解析](Actions/waffle/bank.lua) と標準の AudioAccessor・MIDI 取得 API を比較する。空のアレンジでの読み込み、異なる長さの独立再生、長尺 WAV の先読み、キャンセル後の曲の状態を確認する。Take が必要な場合は準備と後始末も含めて判断する。
+- [x] **計測器**　Scale を廃止し、[Soundcheck](Examples/Soundcheck.RPP) は同梱の Loudness Meter に移行。逆相でも左右のパワーを測れる Loupe と IR 用の FFT 処理は維持。
+- [x] **Waffle**　tracks・mixer・arrange・automation を撤去し、[設定例](Actions/waffle/README.md)から標準操作を呼ぶ。ミュートした Send の作成と循環検出を行う Routing、Device Rack、Pantry、Clips は維持。
+- [x] **Wet/Dry**　Crumb で標準 Wet と独自 Mix を比較。音色固有の比率とラックの個別調整は Mix に保存し、FX 全体の混合は REAPER に任せる。
+- [x] **ゲインリダクション**　Press・Shell・Crown・Shard の単体版で既存の減衰量を REAPER に通知。製品を開いたまま dB 値を読める表示も残す。
+- [x] **Clips**　既存の Take は[標準 API](Actions/waffle/performance.lua) で取り込み、空のアレンジからの読み込みと長尺 WAV の先読みは[ファイルを直接扱う](Actions/waffle/bank.lua)。仮アイテムは標準 MIDI 編集時に限定する。
 
 ## 設計理念から見直す七つの課題
 

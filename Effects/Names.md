@@ -30,7 +30,6 @@ Cacao、Almond、Ice は Charlotte と Patisserie の両方で選べる。[発�
 | Poppy | けしの実のような短いパルスを一定の間隔で送る | Whisk |
 | Tapioca | 連続した値を音階の一粒ずつにそろえる | Pearl |
 | Loupe | スペクトラムを見る | Parfait |
-| Scale | ラウドネスとトゥルーピークを測る | Meringue |
 
 
 ## 完成品と道具の命名
@@ -44,7 +43,7 @@ Cacao、Almond、Ice は Charlotte と Patisserie の両方で選べる。[発�
 | Donut | リング変調 | 輪の形からリング変調を探せる | Bonbon |
 | Bonbon | リピート | 拍で切り取った同じ長さの音が、ひと口大の菓子のように並ぶ | Pralinette |
 
-道具は操作で選ぶ。Press は音量を圧縮し、Spatula は音を左右に広げ、Cutter はしきい値でゲートの開閉を決める。Turntable は左右に音を振る。Scale は音階と区別できるようにパネルに LOUDNESS と表示する。
+道具は操作で選ぶ。Press は音量を圧縮し、Spatula は音を左右に広げ、Cutter はしきい値でゲートの開閉を決める。Turntable は左右に音を振る。
 
 ## 現在の名前
 
@@ -62,7 +61,7 @@ Cacao、Almond、Ice は Charlotte と Patisserie の両方で選べる。[発�
 | 揺れ、回転 | Ripple、Twist、Flan、Jelly、Honeycomb、Blancmange、Roulade |
 | 時間、空間、粒子 | Popcorn、Mousse、Madeleine、Millefeuille、Tatin、Bonbon、Gelato、Confetti、Ganache |
 | 音程、共鳴、声 | Macaron、Fizz、Opera、Chime、Eclair、Chantilly |
-| 計測 | Loupe、Scale |
+| 計測 | Loupe |
 
 ## 名前の由来
 
@@ -80,4 +79,4 @@ Cacao、Almond、Ice は Charlotte と Patisserie の両方で選べる。[発�
 - Scone は基本的なポリシンセ、Cassata はステレオの重なりを作る。Charlotte はジェネレーターと Assort のレーンを組み合わせる独立した系統。Patisserie は空の作業台から部品をつなぐモジュラーシンセ。
 - Turntable はケーキの回転台とパンの動きが重なる。
 - Popcorn と Madeleine は それぞれ拍同期とミリ秒指定のディレイ。Madeleine は過去の音が戻ってくる記憶のイメージ。
-- Loupe（ルーペ）は周波数ごとの細部を、Scale（はかり）は曲全体のラウドネスとピークを読む。Skim、Decaf、Clarify は何を取り除くかで選ぶ下ごしらえの道具。
+- Loupe（ルーペ）は周波数ごとの細部を読む。Skim、Decaf、Clarify は何を取り除くかで選ぶ下ごしらえの道具。

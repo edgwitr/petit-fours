@@ -22,7 +22,7 @@ Petit Fours は、REAPER で音作りから制作画面までを自分で組み�
 - **Kilohearts** からは、同じ部品を単体でもラックの中でも共通の操作感で使えるようにする発想を取り入れる。
 - **モジュラー** のように、どの部品をどこにつなぎ、どの順に動かすかを使う人に委ねる。
 
-[Waffle](Design/Waffle.md) は REAPER の GUI 改変全体の名前。[Lua の設定例](Actions/waffle/README.md) では、ソロの切り替えとミキサー表示を一つのキーにまとめたり、自分用のパネルを追加したりできる。
+[Waffle](Design/Waffle.md) は REAPER の GUI 改変全体の名前。[Lua の設定例](Actions/waffle/README.md) では、ソロと標準ミキサーの表示切り替えを一つのボタンにまとめたり、自分用のパネルを追加したりできる。
 
 ## 目的別の案内
 

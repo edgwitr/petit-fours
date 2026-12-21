@@ -13,8 +13,10 @@ out_pin:Left
 out_pin:Right
 
 @init
+ext_gr_meter=gr=0;
 memset(0,0,4); 0[2]=pf_gain(-slider2);
 @block
+ext_gr_meter=-max(0,gr);
 attack=pf_slew(slider4/1000); hold=slider5*srate/1000; release=pf_slew(slider6/1000);
 @sample
 gain=pf_shell(0,pf_peak(spl0,spl1),slider1,slider2,slider3,attack,hold,release,slider7);

@@ -1,6 +1,6 @@
 # Petit Fours 操作ガイド
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全91種。Init を除く234種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全90種。Init を除く234種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -250,10 +250,10 @@ Cello は太い弦の滑り出しを丸くし、Violin は弦の往復を 1 サ�
 
 ### 音を測る、整える
 
-[Soundcheck.RPP](Examples/Soundcheck.RPP) を再生すると Biscuit のドラムが 4 小節鳴る。キックは Deep、スネアは Crisp に固定し、ほかはキットに追従する。FX チェーンの Loupe と Scale を切り替えて確認する。どちらも音を変更しない単体メーターで、曲全体ならマスターの最後に挿す。
+[Soundcheck.RPP](Examples/Soundcheck.RPP) を再生すると Biscuit のドラムが 4 小節鳴る。キックは Deep、スネアは Crisp に固定し、ほかはキットに追従する。FX チェーンの Loupe と REAPER 同梱の Loudness Meter を切り替えて確認する。どちらも音を変更しない単体メーターで、曲全体ならマスターの最後に挿す。
 
 - **Loupe** は左右のパワーを平均したスペクトラム。グラフにカーソルを置いて周波数とレベルを読む。Hold で表示を止め、Live で戻る。下限は −120、−96、−60 dBFS から選ぶ。
-- **Scale** は直近 400 ms、3 秒、積算の LUFS と左右の最大トゥルーピークを表示する。曲頭で Reset meter を押す。Target は目印で、音量は変わらない。積算には 0.1 LU 刻みの近似を使う。規格適合試験は未実施。
+- **Loudness Meter Peak/RMS/LUFS (Cockos)** で True Peak、LUFS-M・S・I を確認する。Soundcheck は再生開始時にリセットする設定。旧 Scale を使った曲では Scale をこの標準 FX に差し替え、Peak を true peak にする。
 - **Skim** は直流や超低域をカットする。**Decaf** は電源ハムの基本波とその倍音を狙う。**Clarify** は左右を連動させた 8 帯域のエキスパンダーで、小さな音を抑える。余韻が途切れる場合は Range を下げる。3 種とも単体、Assort、Charlotte で使える。
 
 [名前と役割の一覧](Effects/Names.md) ・ [FX の対応表](Effects/FX.md)
@@ -282,6 +282,8 @@ Cello は太い弦の滑り出しを丸くし、Violin は弦の往復を 1 サ�
 - Confetti は入力を録音し続け、Lookback で指定した過去の位置から音の粒を取り出す。Scatter で読み出す時刻をばらつかせる。
 
 ## ダイナミクス
+
+Press・Shell・Crown・Shard の単体版は、画面の Reduction と同じ減衰量を REAPER 7 のゲインリダクションメーターにも送る。Shell はゲートが閉じると無音でも減衰を示す。
 
 Assort の Press を選び、REDUCTION で圧縮量を確認できる。Macro 1 を 0% から 100% へ上げると
 原音に戻り、Macro 2 を上げると後段の Shard に強く入力する。REDUCTION は Mix で原音を戻す前の値。

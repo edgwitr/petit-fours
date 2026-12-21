@@ -39,8 +39,7 @@ rack_ids = [(int(slot.split()[0]),label) for label,_,slot,*_ in native_source.ca
 assert sorted(rack_ids) == list(enumerate(menu,1))
 index = (fx/'Names.md').read_text().split('## 現在の名前')[1].split('## 名前の由来')[0]
 assert sorted(word for row in index.splitlines() if row.startswith('|') for word in re.findall(r'(?:Pudding )?[A-Za-z]+',row.split('|')[2])) == sorted(native_source.STEMS)
-for key in ('parfait','meringue'):
-    assert not re.search(r'spl[01]\s*[-+*/]?=',native_source.source(fx/(key+'.jsfx')))
+assert not re.search(r'spl[01]\s*[-+*/]?=',native_source.source(fx/'parfait.jsfx'))
 # A shared display must not pull the convolution engine into unrelated FX.
 assert {name for name in modules if 'import impulse.jsfx-inc' in (fx/name).read_text()} == {
     'ganache.jsfx', 'charlotte.jsfx', 'assort.jsfx'}
@@ -98,6 +97,8 @@ for path in demos:
             track, = [t for t in tracks if f'<JS "petit-fours/{stem}.jsfx"' in t]
             assert f'NAME "{native_source.product_name(stem)} / ' in track and ' 90 ' in track
     for ref in re.findall(r'<JS "([^"]+)"', project):
+        if path=='Examples/Soundcheck.RPP' and ref=='analysis/loudness_meter':
+            continue
         assert ref in {'petit-fours/' + name for name in modules}, (path, ref)
     for media in re.findall(r'^\s*FILE "([^"]+)"', project, re.M):
         assert 'Examples/'+media in files, (path, media)
@@ -173,7 +174,8 @@ for project, kit in [('Biscuit',0), ('Soundcheck',0)]:
     assert settings[10]==kit and settings[14]==(project=='Biscuit'), project
     if project=='Soundcheck':
         assert settings[16:]==[2,1]+[0]*8
-        assert re.findall(r'<JS "petit-fours/(\w+)\.jsfx"',demo)==['biscuit','skim','decaf','clarify','parfait','meringue']
+        assert re.findall(r'<JS "petit-fours/(\w+)\.jsfx"',demo)==['biscuit','skim','decaf','clarify','parfait']
+        assert demo.count('<JS "analysis/loudness_meter"')==1
     if project=='Biscuit':
         continue
     tick = 0

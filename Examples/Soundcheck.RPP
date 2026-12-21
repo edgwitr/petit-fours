@@ -34,8 +34,8 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/meringue.jsfx" ""
-        -14 0
+      <JS "analysis/loudness_meter" ""
+        1 0 0 2 1 1 1 0 -12 -6 1
       >
       WAK 0 0
     >

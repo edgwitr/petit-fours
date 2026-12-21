@@ -64,3 +64,36 @@ active=t2
 click(390,60)
 assert(t2[0]==false and t1[0]==nil and undo==4)
 print('Device Rack: compact dock, FX order, bypass and track change OK')
+
+-- Run the documented configurations, including native commands in sequences.
+local commands={}
+reaper.Main_OnCommand=function(id) commands[#commands+1]=id end
+reaper.SetOnlyTrackSelected=function(t) active=t end
+reaper.GetParentTrack=function() end
+t1.IP_TRACKNUMBER=1
+gfx.h=550
+active=t1
+w.setup{}
+assert(w.current=='rack')
+local file=assert(io.open('Actions/waffle/README.md'))
+local examples=file:read('a')
+file:close()
+local count=0
+for code in examples:gmatch('```lua\n(.-)\n```') do
+  count=count+1
+  assert(load(code,'example','t',{waffle=w,reaper=reaper}))()
+  assert(not w.message,w.message)
+  if count==1 then
+    w.run('next')
+    assert(active==t2 and table.concat(commands,',')=='1016,40042,40044')
+  elseif count==2 then
+    click(60,130)
+    assert(t2.I_SOLO==0 and commands[4]==40078)
+  else
+    assert(w.panels.routing and w.panels.pantry)
+    w.run(w.config.keys.x)
+    assert(commands[5]==40078)
+  end
+end
+assert(count==3)
+print('Default rack and documented Waffle configurations OK')

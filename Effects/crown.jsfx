@@ -13,8 +13,10 @@ out_pin:Left
 out_pin:Right
 
 @init
+ext_gr_meter=0;
 slew=pf_slew(0.005); drive=pf_gain(slider1); gain=1; gr=0;
 @block
+ext_gr_meter=-max(0,gr);
 target=pf_gain(slider1); ceiling=pf_gain(slider2);
 release=pf_slew(slider3/1000);
 @sample

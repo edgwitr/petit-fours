@@ -62,7 +62,6 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Flour �
 | [Jelly](jelly.jsfx) | Vibrato | 20 Vibrato | — | — |
 | [Macaron](macaron.jsfx) | Pitch shift | 36 Pitch shift | — | — |
 | [Madeleine](madeleine.jsfx) | ms delay | 33 ms delay | — | — |
-| [Scale](meringue.jsfx) | LUFS + true peak | — | — | — |
 | [Milk](milk.jsfx) | LFO source | — | — | — |
 | [Millefeuille](millefeuille.jsfx) | Multi tap | 34 Multi tap | — | — |
 | [Cassata](mint.jsfx) | Stereo synth | — | — | — |
