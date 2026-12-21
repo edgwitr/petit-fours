@@ -177,7 +177,7 @@ Octet の 4 番（Piano）、5 番（Guitar）、7 番（Cello）を順にソロ
 
 ## 管と擦弦
 
-[Prelude.RPP](Examples/Prelude.RPP) は J. S. Bach の無伴奏チェロ組曲第 1 番 BWV 1007〈プレリュード〉冒頭 4 小節を Pudding Cello だけで演奏する。5 小節目の低いソは余韻を聴くために加えた終止音。テンポは 72。最初のソからレ、シへの移弦と、4 小節目で高いソとシが交互に鳴るところを聴き比べる。外部音源、リバーブ、CC1 は使わない。
+[Prelude.RPP](Examples/Prelude.RPP) は J. S. Bach の無伴奏チェロ組曲第 1 番 BWV 1007〈プレリュード〉冒頭 4 小節を Pudding Cello だけで演奏する。第 5 小節の頭の低いソを伸ばして試奏を終える。テンポは 72。最初のソからレ、シへの移弦と、4 小節目のラと最後のファ♯から低いソへの移り変わりを聴き比べる。外部音源、リバーブ、CC1 は使わない。
 
 [Arco.RPP](Examples/Arco.RPP) は 1 小節目が **Pudding Cello**、2 小節目が **Pudding Viola**、3 小節目が **Pudding Violin**。それぞれ低・中・高音で同じ音型を弾き、4 小節目から重なる。楽器はトラックごとに選ぶ。音域での自動切り替えや発音制限はない。
 

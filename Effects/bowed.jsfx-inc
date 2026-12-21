@@ -3,8 +3,9 @@ pf_layer_init(slider6,32);
 // effectively rigid, so the other side still needs just one round trip.
 paths=pf_path_init(3,steps);
 returns=pf_reserve(5*voices);
-shell=pf_reserve(12*6);
-memset(shell,0,12*6);
+mode_count=plate_edge>0 ? 20 : 12;
+shell=pf_reserve(mode_count*6);
+memset(shell,0,mode_count*6);
 // Cello: keep three partials per open string alive across note changes.
 // Bandwidth sets decay in seconds independently of pitch.
 open_strings>0 ? (
@@ -31,7 +32,7 @@ radiation_cut=pf_lowpass(radiation_hz);
 
 // Parallel damped oscillators. Mobility at the bridge is positive;
 // radiation towards the listener can have either polarity.
-// Frequencies and weights are voiced by ear, not sampled instrument data.
+// Cello radiation is tuned against arco spectra. No sampled audio is used.
 function bowed_mode(i,hz,q,mobility,radiation) local(m) (
   m=shell+6*i;
   m[2]=pf_warp(hz,0.4);
@@ -56,6 +57,18 @@ function bowed_size(size) local(scale,foot) (
   bowed_mode(9,1950*foot,3.8,0.32,0.72);
   bowed_mode(10,2510*foot,3.2,0.36,0.92);
   bowed_mode(11,3280*foot,4.5,0.15,0.43);
+  plate_edge>0 ? (
+    // Narrow plate responses between the low shell and the broad bridge.
+    // This radiation branch leaves the existing bridge mobility unchanged.
+    bowed_mode(12,628*scale,19,0,2);
+    bowed_mode(13,1040*scale,22,0,2.45);
+    bowed_mode(14,1670*scale,17,0,-2.8);
+    bowed_mode(15,2070*scale,13,0,1.55);
+    bowed_mode(16,2160*foot,14,0,-2.4);
+    bowed_mode(17,2540*foot,11,0,2.4);
+    bowed_mode(18,3190*foot,12,0,3.8);
+    bowed_mode(19,3610*foot,10,0,-1.5);
+  );
   body_size=size;
 );
 bowed_size(slider7);
@@ -76,7 +89,7 @@ function bowed_body(force) local(m,speed,sound,v,ring,residual,i,damp) (
     force+=0.21*residual;
   );
   m=shell; speed=sound=0;
-  loop(12,
+  loop(mode_count,
     v=pf_svf(m,force,m[2],m[3],1);
     speed+=v*m[4];
     sound+=v*m[5];
@@ -86,6 +99,11 @@ function bowed_body(force) local(m,speed,sound,v,ring,residual,i,damp) (
   // common bridge velocity in addition to its own inverted reflection.
   bridge_motion=mobility_gain*speed;
   air+=air_cut*(force-air);
+  plate_edge>0 ? (
+    // Radiation increases with the rate of change of plate velocity.
+    plate_low+=plate_rate*(sound-plate_low);
+    sound+=plate_edge*(sound-plate_low);
+  );
   radiated+=radiation_cut*(direct_gain*(force-air)+shell_gain*sound-radiated);
   radiated;
 );
