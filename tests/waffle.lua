@@ -12,7 +12,7 @@ reaper={
   GetProjectStateChangeCount=function() return undo end,
   GetSelectedTrack=function() return active end,GetTrackName=function(t) return true,t.name end,
   GetTrackGUID=function(t) return t.name end,
-  GetTrack=function(_,i) return i==0 and t1 or t2 end,CountTracks=function() return 2 end,
+  GetTrack=function(_,i) return i==0 and t1 or i==1 and t2 or nil end,CountTracks=function() return 2 end,
   GetMediaTrackInfo_Value=function(t,k) return t[k] or 0 end,
   SetMediaTrackInfo_Value=function(t,k,v) t[k]=v end,
   GetPlayState=function() return 0 end,GetCursorPosition=function() return 0 end,
@@ -70,7 +70,30 @@ local commands={}
 reaper.Main_OnCommand=function(id) commands[#commands+1]=id end
 reaper.SetOnlyTrackSelected=function(t) active=t end
 reaper.GetParentTrack=function() end
-t1.IP_TRACKNUMBER=1
+t1.IP_TRACKNUMBER,t2.IP_TRACKNUMBER=1,2
+local screen=gfx
+gfx=nil
+local headless=dofile('Actions/waffle/init.lua')
+local sequence={'next_track','stop','home','play'}
+active=t1
+headless.run(sequence)
+assert(active==t2 and table.concat(commands,',')=='1016,40042,40044')
+assert(headless.run(sequence)==false and #commands==3)
+gfx=screen
+gfx.h=550
+local function verify()
+  assert(active==t2 and table.concat(commands,',')=='1016,40042,40044')
+  active,commands=t1,{}
+end
+verify()
+w.setup{panels={'routing','rack'},actions={listen=sequence},keys={n='listen'},transport={'listen'}}
+click(45,505)
+verify()
+keystroke=string.byte('n')
+draw()
+keystroke=0
+verify()
+print('Waffle: shared sequence via standalone action, button and key OK')
 gfx.h=550
 active=t1
 w.setup{}

@@ -39,7 +39,11 @@ reaper={
   GetSetRepeatEx=function(_,v) if v>=0 then rep=v end return rep end,
   ValidatePtr=function() return true end,atexit=function(f) exit=f end,defer=function(f) frame=f end,
 }
-dofile('Actions/Clips.lua')
+local state={}
+function reaper.GetExtState(_,id) return state[id] or '' end
+function reaper.SetExtState(_,id,value,persist) assert(not persist) state[id]=value end
+function reaper.DeleteExtState(_,id) state[id]=nil end
+dofile('tests/ClipDock.lua')
 assert(playing and left==0 and right==16 and rep==1 and cursor==0)
 assert(mem[mem[80+15]+0]==3 and mem[mem[160+15]+3]==2 and mem[mem[240+15]+6]==1)
 local info=reaper.GetMediaTrackInfo_Value
@@ -114,7 +118,7 @@ print('Clip dock: aligned wide and narrow cells, stop and relaunch OK')
 
 exit()
 assert(not playing and left==2 and right==6 and cursor==7 and rep==0 and mem[0]==0)
-local manual=assert(loadfile('Actions/Clips.lua'))
+local manual=assert(loadfile('tests/ClipDock.lua'))
 local custom={{4,1,1,1},{1,3,1,1},{1,1,2,1}}
 manual(custom)
 assert(mem[mem[80+15]+0]==4 and mem[mem[160+15]+3]==3 and mem[mem[240+15]+6]==2)
@@ -132,11 +136,13 @@ print('Clips: per-lane requests, rests and cleanup OK')
 for _,invalid in ipairs({0,5,1.5}) do
   custom[1][1]=invalid
   assert(not pcall(manual,custom) and not playing and mem[0]==0)
+  exit()
 end
 -- A second launch may not write into a live session, even from another tab.
 current=project
 mem[0],mem[80]=198,4
-local ok,err=pcall(dofile,'Actions/Clips.lua')
+local ok,err=pcall(dofile,'tests/ClipDock.lua')
+exit()
 assert(not ok and err:find('already running') and mem[0]==198 and mem[80]==4)
 mem[0]=0
 -- A failure partway through arming must undo the successful writes.
@@ -145,7 +151,7 @@ reaper.TrackFX_SetParam=function(i,fx,k,v)
   if i==2 then return false end
   return setParam(i,fx,k,v)
 end
-assert(not pcall(dofile,'Actions/Clips.lua'))
+assert(not pcall(dofile,'tests/ClipDock.lua'))
 assert(params[1]==0)
 exit()
 assert(params[1]==0 and cursor==7 and rep==0 and left==2 and right==6 and mem[0]==0)
@@ -156,6 +162,7 @@ local fx={{'synth'},{'bass'},{'drums'},{'four'},{'five'}}
 flags[4],flags[5]=0,0
 reaper.CountTracks=function() return #fx end
 local selected={3,1}
+local manual=assert(loadfile('Actions/Clips.lua'))
 local r=reaper
 r.EnumProjects=function() return current,'/tmp/Music.RPP' end
 r.CountSelectedTracks=function() return #selected end
@@ -181,6 +188,50 @@ r.TrackFX_SetParam=function(t,i,k,v)
   assert(fx[t][i+1]=='player'..t and (k==1 or v==t))
   return true
 end
+-- A filename alone must never activate the three-track fixture.
+r.EnumProjects=function() return current,'/tmp/PetitClipLab.RPP' end
+assert(not pcall(manual,{rows={[4]='zz'}}))
+assert(not pcall(manual,{rows={[4]='m'}}))
+manual{rows={[4]=' u  k'},scenes='ij'}
+local oldW=gfx.w
+gfx.w=20
+press('u',1,1,1)
+assert(playing and choice(4)==2)
+press('k',1,1,1)
+assert(choice(4)==0)
+press('j',2,2,2)
+assert(choice(4)==2)
+press('z',2,2,2)
+local remote=dofile('Actions/waffle/launcher.lua')
+remote.launch(4,7)
+remote.stop(3)
+press(' ',2,2,0)
+assert(choice(4)==7 and not playing)
+exit()
+gfx.w=oldW
+local screen=gfx
+gfx=nil
+local clips=dofile('Actions/waffle/init.lua').clips
+assert(not pcall(clips.launch,6,1) and not pcall(clips.launch,1,1.5))
+clips.launch(4,2)
+assert(playing and choice(4)==2 and choice(1)==0)
+remote.scene(3)
+remote.launch(4,6)
+remote.stop(1)
+frame()
+assert(choice(4)==6 and choice(1)==0 and choice(5)==3)
+remote.stop()
+frame()
+assert(not playing and mem[0]==0 and #fx[4]==1 and not next(state))
+exit()
+clips.launch(4,1)
+current={}
+frame()
+assert(not playing and mem[0]==0 and #fx[4]==1 and not next(state))
+exit()
+current=project
+gfx=screen
+print('Remapped hidden row, scene, independent actions, no gfx, tab cleanup OK')
 mem[1]=123
 manual()
 assert(not playing and mem[1]==123 and #fx[3]==1)
@@ -230,10 +281,10 @@ end
 r.TrackFX_AddByName=insert
 r.TrackFX_Delete=function(t,i) table.remove(fx[t],i+1) end
 r.TrackFX_SetParam=function() return true end
-local printLab=assert(loadfile('Actions/waffle/lab.lua'))(nil,true,{1,2,3,4,5},1)
+local printLab=assert(loadfile('Actions/waffle/lab.lua'))({1,2,3,4,5},1)
 assert(mem[5]==printLab.bank.printFrames and mem[2]+2*mem[5]==printLab.bank.capacity)
 -- Stage a replacement MIDI phrase alongside WAV without mutating either original.
-local live=assert(loadfile('Actions/waffle/lab.lua'))(nil,true,{1,2,3,4,5})
+local live=assert(loadfile('Actions/waffle/lab.lua'))({1,2,3,4,5})
 local rows=table.move(live.rows,1,5,1,{})
 local bank=live.bank
 local note={kind='mid',bars=3,{0,4,0,68,99}}

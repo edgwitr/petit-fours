@@ -1,5 +1,10 @@
 # REAPER で試すこと
 
+## Clips と Waffle の操作分離
+
+- [x] REAPER 7.86 で [clip_stream.py](tests/clip_stream.py) の PetitStream.RPP を同じフォルダに PetitHeadless.RPP として複製し、[ClipLab.lua](tests/ClipLab.lua) を実行。[画面なしの試験](tests/clip_headless.lua)で 4 行目だけ → 全 8 行 → 4 行目だけ休符 → 停止。各行の選択・信号の有無と停止後の一時 FX・ループ・カーソル復元を確認。別途、シーン切替だけ別の一時 ReaScript から送っても合格。PetitAudioLab もステレオと MIDI で 8 小節合格。
+- [x] Lua 5.4 の [ドック試験](tests/clip_manual.lua) で縮小時の 4 行目、独自キー、シーン、別タブへの切替、[Waffle](tests/waffle.lua) で同じ操作列のボタン・キー・単独実行を模擬。実機の MIDI コントローラーは未確認。
+
 ## Cacao・Almond の共通メニュー
 
 - [x] 2026-12-21 REAPER 7.86 で [発音検査](tests/ingredients.py) は Charlotte、Patisserie とも新規・再読込で各 19/19。保存した Cacao と Almond の選択値を読み出してから全組み合わせを再構築し、各 4096 サンプルの絶対値の和を比較。聴感評価は含めない。

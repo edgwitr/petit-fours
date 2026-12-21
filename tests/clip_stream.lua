@@ -10,7 +10,7 @@ for i=1,8 do
   assert(r.TrackFX_GetCount(t)==0 and r.GetMediaTrackInfo_Value(t,'B_MAINSEND')==0)
   tracks[i],choices[i]=t,1
 end
-local lab=assert(loadfile(dir..'lab.lua'))(nil,true,tracks)
+local lab=assert(loadfile(dir..'lab.lua'))(tracks)
 r.atexit(lab.stop)
 assert(lab.queue and #lab.lanes==8,'Regenerate the stream fixture')
 local read,now=r.gmem_read,r.time_precise

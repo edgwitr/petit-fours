@@ -18,14 +18,7 @@ Waffle.lua を同じ場所に別名で複製する。最初の dir と waffle �
 waffle.setup {
   panels = { 'routing' },
   transport = { 'play', 'stop', 'next' },
-  actions = { next = function(w)
-    local i = w.track and reaper.GetMediaTrackInfo_Value(w.track, 'IP_TRACKNUMBER') or 0
-    local t = reaper.GetTrack(0, i)
-    if t then
-      reaper.SetOnlyTrackSelected(t)
-      w.run { 'stop', 'home', 'play' }
-    end
-  end },
+  actions = { next = { 'next_track', 'stop', 'home', 'play' } },
   keys = { n = 'next' },
 }
 ```
@@ -61,3 +54,9 @@ waffle.setup {
 | p | Pantry | 保存済み RPP を選び、埋め込み IR と波形を [Pantry](../README.md#pantry) で新規トラックに取り出す |
 
 標準のトラック・ミキサーと並べて使う。高度な入出力設定、オートメーションの書き込みやポイント編集、アイテムの重なりやフェードは標準画面で確認する。試作のため大規模プロジェクト、録音中の使用、外部コントローラーとの同時操作は未検証。閉じた後も確定した編集は REAPER に残る。
+
+## パネルを開かずに実行する
+
+Waffle.lua の先頭 2 行に続けて `waffle.run { 'next_track', 'stop', 'home', 'play' }` と書く。上の next ボタンと N キーと同じ操作列を使える。選択なしなら先頭のトラックへ進み、最後のトラックではそこで操作列を終える。標準コマンドを順に実行するだけなら REAPER の Custom Actions でも組める。選択状態による分岐や自作の Lua 関数と組み合わせたいときに run が使える。
+
+[Clips の演奏操作](../README.md#画面なしで演奏する) は `waffle.clips.launch(4, 2)` のようにも呼べる。パネルからは `actions = { verse = function(w) w.clips.scene(2) end }` と定義し、transport と keys に同じ verse を指定する。

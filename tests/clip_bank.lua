@@ -106,6 +106,8 @@ r.time_precise=function() return 0 end
 r.DockGetPosition=function() return 1 end
 r.defer=function(f) frame=f end
 r.atexit=noop
+r.GetExtState=function() return '' end
+r.SetExtState,r.DeleteExtState=noop,noop
 r.Undo_BeginBlock2,r.Undo_EndBlock2,r.UpdateArrange=noop,noop,noop
 r.ShowMessageBox=function() errors=errors+1 end
 gfx.w,gfx.h,gfx.mouse_x,gfx.mouse_y=335,600,103,132

@@ -3,10 +3,13 @@ local r,g=reaper,gfx
 local dir=debug.getinfo(1,'S').source:match('^@(.+[/\\])')..'waffle/'
 local ui=dofile(dir..'init.lua')
 local loadLab=assert(loadfile(dir..'lab.lua'))
-local lengths=...
-local lab=loadLab(lengths,true)
+local opts=(...) or {}
+local launch=ui.clips
+local lookup,labelKey=dofile(dir..'clip_keys.lua')(opts)
+local preview=loadLab(nil,nil,opts.source)
+local lab
 local cells=dofile(dir..'cells.lua')
-local content,bank=lab.rows,lab.bank
+local content,bank=preview.rows,preview.bank
 local performance=assert(loadfile(dir..'performance.lua'))(bank)
 local editor,log,printing,click,drag
 -- Keep the performance and its history immutable. Group edits after removing transient FX.
@@ -17,17 +20,12 @@ local function liveEdit(_,fn)
 end
 local native=dofile(dir..'native.lua')
 local focusI,focusJ=1,1
-local project=lab.project
-local keys={'12340','qwert','asdfg'}
-local names={lab.audio and 'Bells' or 'Lead','Bass','Drums'}
-local bells={'Up','Down','Pair','Run'}
-local choices={1,2,3}
-local tracks=lab.tracks
-local ordinary=lab.ordinary
-local fixture=not ordinary and lab.lengths
-if ordinary then
-  for i,t in ipairs(tracks) do names[i],choices[i]=ui.name(t),1 end
-end
+local project,tracks=preview.project,preview.tracks
+local names,choices=opts.names or {},opts.choices or {}
+local ordinary=not opts.source
+local fixture=preview.lengths
+for i,t in ipairs(tracks) do names[i],choices[i]=names[i] or ui.name(t),choices[i] or 1 end
+preview=nil
 local offset=0
 local function shift(delta)
   local nextOffset=math.max(0,math.min(bank.maxCols-4,offset+delta))
@@ -35,32 +33,16 @@ local function shift(delta)
   offset=nextOffset
 end
 local function column(j) return j==5 and 0 or offset+j end
-local scene,page=0,0
 local bases={}
-local function publish()
-  if lab.queue then return lab.queue(choices,scene) end
-  -- Publish the inactive page in one write so a scene changes as a unit.
-  page=1-page
-  for i,base in pairs(bases) do
-    r.gmem_write(base+70+page,choices[i])
-    r.gmem_write(base+72+page,lab.dirs[i] or 0)
-  end
-  r.gmem_write(1,2*scene+page)
-end
 local function start(printRow)
-  if not lab then lab=loadLab(lengths,true,tracks,printRow) end
+  lab=launch.start(tracks,choices,printRow,opts.source)
+  bases=lab.bases
   if printRow then printing=r.time_precise()+5+r.TimeMap2_QNToTime(0,4) end
   content=lab.rows
   if ordinary and not printRow then
     content=table.move(content,1,#content,1,{})
+    log=performance.begin(lab)
   end
-  bases={}
-  for lane,i in ipairs(lab.lanes) do bases[i]=lane*bank.stride end
-  scene=1
-  publish()
-  local ok,err=pcall(lab.start,true)
-  if not ok then lab.stop() error(err) end
-  if ordinary and not printRow then log=performance.begin(lab) end
 end
 local function stop()
   if lab then lab.stop() lab=nil end
@@ -71,11 +53,9 @@ local function stop()
   dirty,deferred,printing,click=false,false,nil,nil
 end
 local function selectCell(i,col)
-  if i then choices[i]=col else
-    for j=1,#tracks do choices[j]=col end
-    scene=scene+1
-  end
-  if lab then publish()
+  if i and (not tracks[i] or content[i] and content[i].bypass) then return end
+  launch.select(choices,#tracks,i,col)
+  if lab then lab.publish(not i)
   elseif col~=0 then start() end
 end
 local function dismiss()
@@ -88,7 +68,8 @@ local function tooltip(text)
     r.TrackCtl_SetToolTip(text,x+16,y+16,true)
   end
 end
-r.atexit(function() if drag then tooltip('') end dismiss() stop() end)
+local poll,close=launch.listen(project)
+r.atexit(function() close() if drag then tooltip('') end dismiss() stop() end)
 local function editCell(action)
   local i,j=focusI,focusJ
   local ok,err=pcall(function()
@@ -112,7 +93,7 @@ local function editCell(action)
       editor=nil
       if lab and not printing and dirty then
         deferred=not lab.stage(content)
-        if not deferred then publish() end
+        if not deferred then lab.publish() end
       end
     end
   end)
@@ -139,7 +120,7 @@ local function refresh()
   dismiss()
   local previous={}
   for i,t in ipairs(tracks) do previous[t]=choices[i] end
-  local nextLab=loadLab(lengths,true)
+  local nextLab=loadLab()
   if nextLab.rows[1] and content[1] and nextLab.rows[1].folder~=content[1].folder then cells.copy=nil end
   tracks,content=nextLab.tracks,nextLab.rows
   if changed then focusI,focusJ,scroll=1,offset+1,0 end
@@ -182,6 +163,8 @@ local function frame()
   end
   if lab and state~=1 then stop() end
   local locked=printing or not lab and state~=0
+  local ok,err=pcall(poll,selectCell,stop,locked or editor)
+  if not ok then stop() r.ShowMessageBox(tostring(err),'Clips',0) end
   local action=cells.input()
   local editing=ordinary and not locked
   local paging=not printing and ordinary and content[1] and content[1].folder and not editor
@@ -272,6 +255,8 @@ local function frame()
       log=nil
     end
   end
+  local hot=lookup(k)
+  if hot and not locked then ui.pending=function() selectCell(hot[1],column(hot[2])) end end
   if #tracks==0 then
     ui.text(0,4,g.w,'Add a track',5,13,true)
   elseif w<32 or g.h<240 or (w<128 and g.h<620) then
@@ -334,19 +319,16 @@ local function frame()
     for j=1,5 do
       local col=column(j)
       local function launch() selectCell(nil,col) end
-      if k==('zxcvb'):byte(j) and not locked then ui.pending=launch end
       if header>=76 and not mini then
         local label=col==0 and 'Rest' or 'S'..col
-        if width>=56 and col<100 then label=('ZXCVB'):sub(j,j)..'  '..label end
+        local key=labelKey(nil,j)
+        if key and width>=56 and col<100 then label=key..'  '..label end
         ui.button(pad+(j-1)*width,header-32,width-4,label,not locked and launch,nil,28)
       end
     end
     for i=1,#tracks do
-      local line=keys[i] or '1234-'
       local base=bases[i]
       local y,rh=table.unpack(rows[i])
-      local hot=keys[i] and k>0 and k<128 and line:find(string.char(k):lower(),1,true)
-      if hot and not locked and not (content[i] and content[i].bypass) then ui.pending=function() selectCell(i,column(hot)) end end
       if rh>=(mini and 65 or 16) then
         local inset=rh>=60 and 25 or 2
         local height=(rh-inset)//(mini and 5 or 1)
@@ -380,13 +362,12 @@ local function frame()
           if hover and j<5 and action and not editI then editI,editJ=i,col end
           local on=active==col
           local queued=target==col and not on
-          local label=line:sub(j,j):upper()
-          if not keys[i] then label=j==5 and '–' or 'S'..col end
+          local label=labelKey(i,j) or (j==5 and '–' or 'S'..col)
           local split=height>=49 and width>=44
           local detail
           if split or width>=68 then
             detail=j==5 and 'Rest' or bars..'b'
-            if not ordinary and names[i]=='Bells' and j<5 then detail=bells[j] end
+            if opts.details and opts.details[i] then detail=opts.details[i][j] or detail end
             if not split then label=label..' '..detail end
           end
           local function tap()
@@ -467,5 +448,5 @@ for i=0,15 do
   if side==1 then dock=1|(i<<8) end
 end
 g.init('Clips',350,490,dock)
-if ordinary then lab=nil else start() end
+if opts.autoplay then start() end
 r.defer(frame)

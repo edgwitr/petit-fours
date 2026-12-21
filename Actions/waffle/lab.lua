@@ -2,65 +2,44 @@
 local r=reaper
 local dir=debug.getinfo(1,'S').source:match('^@(.+[/\\])')
 local project,path=r.EnumProjects(-1,'')
-local audio=path:match('PetitAudioLab%.RPP$')
-local lengths,manual,tracks,printRow=...
-local ordinary=not audio and not path:match('PetitClipLab%.RPP$')
+local tracks,printRow,source=...
 assert(r.GetPlayState()==0,'Stop transport before opening Clips')
-local preview=ordinary and not tracks
-if ordinary then
-  assert(manual,'Open PetitClipLab.RPP or PetitAudioLab.RPP for automated checks')
-  tracks=dofile(dir..'project.lua')(project,tracks)
-else
-  assert(r.CountTracks(0)==3 and r.CountMediaItems(0)==3)
-end
 local bank=dofile(dir..'bank.lua')
-local folder=ordinary and path:match('^(.+)[/\\]')
-local rows=dofile(dir..'clips.lua').read(ordinary and tracks or nil,folder,bank)
-if audio then rows={false,false,assert(rows[1])} end
-if not ordinary then
-  assert(#rows==3)
-  tracks={r.GetTrack(0,0),r.GetTrack(0,1),r.GetTrack(0,2)}
+local preview=not tracks
+local lab
+if source then
+  lab=source(project,path,bank)
+else
+  tracks=dofile(dir..'project.lua')(project,tracks)
+  local folder=path:match('^(.+)[/\\]')
+  lab={tracks=tracks,rows=dofile(dir..'clips.lua').read(tracks,folder,bank)}
 end
-lengths=lengths or (ordinary and {})
-  or (audio and {{1,1,1,1},{1,2,1,1},{1,1,1,4}}) or {{3,2,1,1},{1,2,1,1},{1,1,1,4}}
--- Opening an ordinary project must not arm FX or claim shared memory.
-local lab={rows=rows,bank=bank,tracks=tracks,ordinary=ordinary,audio=audio,lengths=lengths,project=project}
+lab.bank,lab.project=bank,project
 if preview then return lab end
+tracks=lab.tracks
+local rows=lab.rows
 r.gmem_attach('PetitFoursClipLab4')
 local read,write=r.gmem_read,r.gmem_write
 assert(read(0)==0,'Clip Lab already running')
 write(1,0) -- Automated plans use the individual lane addresses.
 local session=math.random(1,16777215)
-local frames=audio and math.floor(r.TimeMap2_QNToTime(0,4)*48000+.5)
-local reserve=printRow and 2*bank.printFrames or frames and frames*16
-local lanes,at,scale=bank.layout(rows,ordinary,reserve)
+local reserve=printRow and 2*bank.printFrames or lab.reserve
+local lanes,at,scale=bank.layout(rows,not source,reserve)
 if printRow then
   assert(rows[printRow].audio or rows[printRow].midi,'Choose a track with a playing cell')
   write(2,bank.capacity-reserve)
   write(3,0)
   write(5,bank.printFrames)
 end
-local players,expected,flags={},{},{}
+local players,flags=lab.players or {},{}
 lab.lanes=lanes
-local cache=ordinary and {}
+local cache={}
 lab.dirs,lab.versions={},{}
 for lane,i in ipairs(lanes) do
   local row,t=rows[i],tracks[i]
   flags[t]=r.GetMediaTrackInfo_Value(t,'I_PERFFLAGS')
-  if not ordinary then
-    local _,name=r.TrackFX_GetFXName(t,0,'')
-    assert(name:find('Clip Lab') and r.TrackFX_GetParam(t,0,0)==i,'Check player on track '..i..' '..name)
-    if audio then assert((not row)==(name:find('stereo test')~=nil),'Check audio lane') end
-    local _,param=r.TrackFX_GetParamName(t,0,1,'')
-    assert(param=='Session','Reload the updated Clip Lab player')
-    local _,probe=r.TrackFX_GetFXName(t,1,'')
-    for fx=0,probe:find('Clip Monitor') and 1 or 0 do
-      players[#players+1]={t,fx,r.TrackFX_GetParam(t,fx,1)}
-    end
-  end
   local base=lane*bank.stride
   for k=8,13 do write(base+k,0) end
-  if not manual then expected[i]={[0]={0,0}} end
   write(base+2,0)
   for _,k in ipairs{64,65,74,75} do write(base+k,0) end
   if row and (row.width or 0)>0 then
@@ -71,13 +50,8 @@ for lane,i in ipairs(lanes) do
   end
   write(base+14,row and row.folder and 1 or 0)
   write(base+13,row and row.midi and row.audio and 1 or 0)
-  if row then
-    at=bank.load(row,lane,at,scale,expected[i],lengths[i],cache)
-  else
-    local dirStart=at
-    at=bank.directory(lane,at,4,lengths[i])
-    at=dofile(dir..'audio.lua')(t,at,expected[i] or {},dirStart,frames)
-  end
+  if lab.load then at=lab.load(i,lane,at,scale)
+  else at=bank.load(row,lane,at,scale,nil,nil,cache) end
   write(base,lane)
   for j=0,3 do write(base+34+4*j,-1) end
 end
@@ -140,11 +114,10 @@ local function stop()
   end
   if restore then restore() end
 end
-if not manual then r.atexit(stop) end
 
 local function start(loop)
   assert(read(0)==0,'Clip Lab already running')
-  if ordinary then
+  if not source then
     for lane,i in ipairs(lanes) do
       local t=tracks[i]
       inserted[t]={}
@@ -191,5 +164,5 @@ local function start(loop)
   write(0,session)
   r.OnPlayButton()
 end
-lab.start,lab.stop,lab.expected=start,stop,expected
+lab.start,lab.stop=start,stop
 return lab

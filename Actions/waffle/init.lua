@@ -1,6 +1,8 @@
 local dir = debug.getinfo(1,'S').source:match('^@(.+[/\\])')
 local r, g = reaper, gfx
-local M = {fonts={}}
+local M = {fonts={},panels={},config={actions={}}}
+-- A routing or rack action never needs the clip bank.
+M.clips=dofile(dir..'launcher.lua')
 local themes = {
   dark = {0x1c1518,0x2b2225,0x47373d,0xfff2de,0xd1bdb5,0x6debc0,0xff8099,0xffb46f},
   light = {0xfff8eb,0xfffdfc,0xf2e4d1,0x392520,0x695249,0x08694f,0xac2345,0x964414},
@@ -95,7 +97,7 @@ end
 local commands={home=40042,play=40044,stop=1016,['repeat']=1068,undo=40029}
 function M.run(action)
   if type(action)=='table' then
-    for _,step in ipairs(action) do M.run(step) end
+    for _,step in ipairs(action) do if M.run(step)==false then return false end end
     return
   end
   M.track=r.GetSelectedTrack(0,0)
@@ -103,10 +105,19 @@ function M.run(action)
   if M.panels[action] then M.current,M.focus=action,nil
   elseif action=='mute' and M.track then M.toggle(M.track,'B_MUTE')
   elseif action=='solo' and M.track then M.toggle(M.track,'I_SOLO')
-  elseif M.config.actions[action] then M.config.actions[action](M)
+  elseif action=='next_track' then
+    local i=M.track and r.GetMediaTrackInfo_Value(M.track,'IP_TRACKNUMBER') or 0
+    local t=r.GetTrack(0,i)
+    if not t then M.message='No next track' return false end
+    r.SetOnlyTrackSelected(t)
+    M.track=t
+  elseif M.config.actions[action] then
+    local custom=M.config.actions[action]
+    assert(type(custom)=='table' or type(custom)=='function','Use a function or list of actions')
+    return M.run(custom)
   elseif commands[action] then r.Main_OnCommand(commands[action],0)
   elseif type(action)=='number' then r.Main_OnCommand(action,0)
-  else M.message='Unavailable: '..tostring(action) end
+  else M.message='Unavailable: '..tostring(action) return false end
 end
 local function frame()
   local key=g.getchar()

@@ -1,10 +1,14 @@
 -- Exercise wraparound, rests and a mid-bar seek on the disposable fixture.
 local r=reaper
 local dir=debug.getinfo(1,'S').source:match('^@(.+[/\\])')
-if select(2,r.EnumProjects(-1,'')):match('[/\\]PetitStream%.RPP$') then
+local _,path=r.EnumProjects(-1,'')
+if path:match('[/\\]PetitHeadless%.RPP$') then return dofile(dir..'clip_headless.lua') end
+if path:match('[/\\]PetitStream%.RPP$') then
   return dofile(dir..'clip_stream.lua')
 end
-local lab=dofile(dir..'../Actions/waffle/lab.lua')
+local source=dofile(dir..'clip_fixture.lua')()
+local lab=assert(loadfile(dir..'../Actions/waffle/lab.lua'))({},nil,source)
+r.atexit(lab.stop)
 if lab.audio then return dofile(dir..'audio_check.lua')(lab) end
 for i=0,2 do
   local _,name=r.TrackFX_GetFXName(r.GetTrack(0,i),1,'')
