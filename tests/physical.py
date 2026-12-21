@@ -148,17 +148,23 @@ for name in PHYSICAL:
       qa_results[6+qa_v]=qa_prev=qa_rms; qa_v+=1;
     );
 """
-    test = header+'''
-qa_results=pf_reserve(9);
-@gfx 620 270
+    pitches = {'cello': (36,48,57,59,60,64), 'violin': (62,76,90)}.get(name, (40,64,88))
+    rows = len(pitches)
+    notes = ''.join(f'qa_notes[{i}]={note};' for i,note in enumerate(pitches))
+    test = header+f'''
+qa_rows={rows}; qa_notes=pf_reserve(qa_rows);
+{notes}
+qa_results=pf_reserve({max(9,2*rows)});
+@gfx 620 {270+40*(rows-3)}
+'''+'''
 gfx_setfont(1,"Arial",16);
 gfx_set(0.12,0.08,0.09); gfx_rect(0,0,gfx_w,gfx_h);
 gfx_set(1,0.87,0.76);
 qa_row=0;
-loop(3,
+loop(qa_rows,
   !qa_done ? (
     pf_voice_silence(0);
-    qa_note=40+24*qa_row;
+    qa_note=qa_notes[qa_row];
     qa_hz=440*2^((qa_note-69)/12);
     qa_i=qa_re=qa_im=qa_peak=0;
     pf_midi_event(144,qa_note,112);
@@ -182,10 +188,10 @@ loop(3,
     qa_drift=atan2(qa_im*qa_x-qa_re*qa_y,qa_re*qa_x+qa_im*qa_y);
     qa_cents=1200*log(1+qa_drift/(0.4*$pi*qa_hz))/log(2);
     !(abs(qa_cents)<3 && qa_peak<1 && min(qa_x^2+qa_y^2,qa_re^2+qa_im^2)>1) ? qa_bad=1;
-    qa_results[qa_row]=qa_cents; qa_results[qa_row+3]=qa_peak;
+    qa_results[qa_row]=qa_cents; qa_results[qa_row+qa_rows]=qa_peak;
   );
   gfx_x=20; gfx_y=62+40*qa_row;
-  gfx_printf("MIDI %d     %.3f cents     peak %.4f",40+24*qa_row,qa_results[qa_row],qa_results[qa_row+3]);
+  gfx_printf("MIDI %d     %.3f cents     peak %.4f",qa_notes[qa_row],qa_results[qa_row],qa_results[qa_row+qa_rows]);
   qa_row+=1;
 );
 !qa_done ? (
@@ -206,19 +212,16 @@ loop(3,
     !(qa_chord>0.001 && qa_chord<1) ? qa_bad=1;
     '''+expression+'''
 );
-gfx_x=20; gfx_y=188; gfx_printf("8 voices + retrigger: %.4f peak",qa_chord);
-gfx_x=20; gfx_y=213;
+gfx_x=20; gfx_y=68+40*qa_rows; gfx_printf("8 voices + retrigger: %.4f peak",qa_chord);
+gfx_x=20; gfx_y=93+40*qa_rows;
 '''+('gfx_printf("Body impulse: %.6f at 10+ ms, %.8f at 350+ ms",qa_tail,qa_late);' if body else '')+'''
-gfx_x=20; gfx_y=238;
+gfx_x=20; gfx_y=118+40*qa_rows;
 '''+('gfx_printf("CC64 sympathetic peak %.4f",qa_wet);' if name=='financier' else
      'gfx_printf("G2  H5-8 / H1-8: %.1f%% -> %.1f%%    Bow: %.2f / %.2f",qa_first,qa_last,qa_carry,qa_rest);' if name=='cello' else
      'gfx_printf("Velocity 20/52/100 RMS %.5f %.5f %.5f",qa_results[6],qa_results[7],qa_results[8]);' if expression else '')+'''
 qa_done=1; gfx_x=20; gfx_y=20;
 gfx_printf("'''+name+'''   %d Hz    pitch / release   %s",srate,qa_bad ? "FAIL" : "PASS");
 '''
-    if name in ('cello','violin'):
-        notes = '36+12*qa_row' if name=='cello' else '62+14*qa_row'
-        test = test.replace('40+24*qa_row',notes)
     with dest.open('x') as f:
         f.write(test)
     with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix=name,delete=False) as f:
