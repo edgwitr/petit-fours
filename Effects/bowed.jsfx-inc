@@ -5,8 +5,9 @@ paths=pf_path_init(3,steps);
 // Five return-path cells and one slow bow-motion state per voice.
 returns=pf_reserve(6*voices);
 mode_count=plate_edge>0 ? 20 : 12;
-shell=pf_reserve(mode_count*6);
-memset(shell,0,mode_count*6);
+bridge_modes=plate_edge>0 ? 7 : 0;
+shell=pf_reserve((mode_count+bridge_modes)*6);
+memset(shell,0,(mode_count+bridge_modes)*6);
 // Cello: keep three partials per open string alive across note changes.
 // Bandwidth sets decay in seconds independently of pitch.
 open_strings>0 ? (
@@ -69,6 +70,14 @@ function bowed_size(size) local(scale,foot) (
     bowed_mode(17,2540*foot,11,0,2.4);
     bowed_mode(18,3190*foot,10,0,2.9);
     bowed_mode(19,3610*foot,10,0,-1.5);
+    // A-string transfer to the bridge, before the common body response.
+    bowed_mode(20,240,5,0,-0.6);
+    bowed_mode(21,470,12,0,-0.72);
+    bowed_mode(22,950,22,0,0.85);
+    bowed_mode(23,1330,12,0,1.7);
+    bowed_mode(24,1740,22,0,-0.6);
+    bowed_mode(25,1960,22,0,0.85);
+    bowed_mode(26,2330,22,0,-0.79);
   );
   body_size=size;
 );
@@ -168,7 +177,7 @@ open_strings>0 ? (
     last_press=age;
   );
 );
-p=sum=0; buf=paths; back=returns;
+p=sum=upper=0; buf=paths; back=returns;
 loop(voices,
   p[0] ? (
     p[14]!=p[3] ? (
@@ -200,7 +209,6 @@ loop(voices,
     ) : amp=pf_layer_envelope(p);
     // Vary the grip, not the pitch. Let the bow lift off at release.
     p[26]+=hair_rate*(pf_noise()-p[26]);
-    point=contact;
     drive=slider1*0.01*amp;
     load=bow_load*pressure*(0.42+0.58*amp)*(1+0.032*p[26]);
     p[0]==4 ? (
@@ -218,19 +226,13 @@ loop(voices,
       // Bound the slow component so that even a very long stroke stays stable.
       back[5]+=wander_rate*(p[9]-back[5]);
       sway=p[6]*max(-0.065,min(0.065,wander_gain*back[5]));
-      string_idx==3 ? (
-        // The same bow distance covers a larger fraction of a stopped string.
-        // Limit the offset as the hand moves up the A string.
-        length_ratio=min(1.15,steps*srate/(220*period));
-        point=min(0.45,contact*length_ratio*(1.08-0.05*p[6]));
-      );
       drive*=1-p[6]*(0.12+0.12*travel*(2-travel))+sway;
       load*=1+0.5*sway;
       p[9]+=grain_rate*(p[26]-p[9]);
       roughness=0.16+0.58*p[4]*(1-0.65*p[10])*max(0,1-p[7]/bow_start);
       drive*=1+roughness*(p[26]-p[9]);
     );
-    bridge=max(2,0.5*period*point);
+    bridge=max(2,0.5*period*contact);
     nut=max(2,period-2*bridge);
     force=0;
     loop(steps,
@@ -240,13 +242,13 @@ loop(voices,
       a=pf_return(back,buf+2*path_size,bridge,bridge_loss,period);
       pf_send(back,buf+2*path_size,outgoing);
       b=-0.996*pf_return(p+21,buf+path_size,nut,nut_loss,period);
-      delta=drive*point-a-b;
+      delta=drive*contact-a-b;
       // Guide the first stick/slip cycles while the wave builds up.
       // After that the incoming waves alone decide when the bow slips.
       p[7]<bow_start && p[0]!=4 ? (
         p[7]+=1/period;
         slip_phase=p[7]-floor(p[7]);
-        p[28]=slip_phase>1-point;
+        p[28]=slip_phase>1-contact;
         friction=p[28] ? 0 : max(-load,min(load,delta));
       ) : friction=bow_force(p,delta,max(0.000001,load));
       // Hair drag varies most while sliding. Couple the disturbance
@@ -269,10 +271,17 @@ loop(voices,
       force=0.25*force+0.75*p[31];
     );
     sum+=force*amp;
+    open_strings>0 && string_idx==3 ? upper+=force*amp;
   );
   buf+=3*path_size; back+=6; p+=stride;
 );
 open_strings>0 ? (
+  // Filter the summed A-string force once, including its decay on release.
+  mode=shell+6*mode_count;
+  loop(bridge_modes,
+    sum+=mode[5]*pf_svf(mode,upper,mode[2],mode[3],1);
+    mode+=6;
+  );
   bow_motion+=motion_rate*(next_motion-bow_motion);
   next_motion=0;
 );
