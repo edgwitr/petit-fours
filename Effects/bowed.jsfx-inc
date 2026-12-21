@@ -8,6 +8,9 @@ memset(shell,0,12*6);
 // Cello: keep three partials per open string alive across note changes.
 // Bandwidth sets decay in seconds independently of pitch.
 open_strings>0 ? (
+  stopped=pf_reserve(open_strings);
+  muting=pf_reserve(open_strings);
+  memset(muting,0,open_strings);
   rings=pf_reserve(open_strings*3*4);
   memset(rings,0,open_strings*3*4);
   string_id=0; ring=rings;
@@ -56,12 +59,19 @@ function bowed_size(size) local(scale,foot) (
   body_size=size;
 );
 bowed_size(slider7);
-function bowed_body(force) local(m,speed,sound,v,ring,residual) (
+function bowed_body(force) local(m,speed,sound,v,ring,residual,i,damp) (
   open_strings>0 ? (
-    ring=rings; residual=0;
-    loop(open_strings*3,
-      residual+=pf_svf(ring,force,ring[2],ring[3],1);
-      ring+=4;
+    ring=rings; residual=i=0;
+    loop(open_strings,
+      // Fade excitation and damp the existing vibration under a finger.
+      muting[i]+=lift_rate*(stopped[i]-muting[i]);
+      damp=1-lift_rate*muting[i];
+      loop(3,
+        ring[0]*=damp; ring[1]*=damp;
+        residual+=pf_svf(ring,force*(1-muting[i]),ring[2],ring[3],1);
+        ring+=4;
+      );
+      i+=1;
     );
     force+=0.21*residual;
   );
@@ -104,6 +114,7 @@ contact=slider3*0.01;
 
 @sample
 pf_layer_begin(1);
+open_strings>0 ? memset(stopped,0,open_strings);
 p=sum=0; buf=paths; back=returns;
 loop(voices,
   p[0] ? (
@@ -111,13 +122,24 @@ loop(voices,
       memset(back,0,5);
       p[30]=p[31]=0;
       p[7]=p[9]=0; p[8]=1; // start phase, hair lowpass, bow contact
+      p[10]=bow_motion; // latch before this note moves the bow
       p[28]=p[29]=0; // sliding flag and normalized contact heating
     );
     period=steps*pf_path_period(p);
     p[27]+=(4.6+0.012*p[1])/srate; p[27]>=1 ? p[27]-=1;
     depth=wheel_smooth[p[2]];
     depth>0.00001 ? period*=pf_cents(28*depth*sin(2*$pi*p[27]));
-    amp=pf_layer_envelope(p);
+    open_strings>0 ? (
+      // Estimate the highest playable string only for damping.
+      string_idx=min(open_strings-1,max(0,floor((p[1]-36)/7)));
+      p[0]!=4 && p[1]>36+7*string_idx ? stopped[string_idx]=1;
+      // A moving bow can catch the next note sooner. Keep the attack
+      // control meaningful and soften the onset of piano notes.
+      catch_speed=(0.55+0.64*p[4])*(1+0.65*p[10]);
+      p[5]=pf_env_tick(p,p[5],layer_attack*catch_speed,0,1,layer_release);
+      amp=p[5]*p[4];
+      p[0]!=4 ? next_motion=max(next_motion,amp);
+    ) : amp=pf_layer_envelope(p);
     // Vary the grip, not the pitch. Let the bow lift off at release.
     p[26]+=hair_rate*(pf_noise()-p[26]);
     drive=slider1*0.01*amp;
@@ -130,7 +152,7 @@ loop(voices,
     // Filtered hair noise excites the string at the contact, never the output.
     bow_start>0 ? (
       p[9]+=grain_rate*(p[26]-p[9]);
-      roughness=0.1+0.42*max(0,1-p[7]/bow_start);
+      roughness=0.16+0.58*p[4]*(1-0.65*p[10])*max(0,1-p[7]/bow_start);
       drive*=1+roughness*(p[26]-p[9]);
     );
     bridge=max(2,0.5*period*contact);
@@ -152,13 +174,20 @@ loop(voices,
         p[28]=slip_phase>1-contact;
         friction=p[28] ? 0 : max(-load,min(load,delta));
       ) : friction=bow_force(p,delta,max(0.000001,load));
+      // Hair drag varies most while sliding. Couple the disturbance
+      // through both string paths, bounded by the available bow load.
+      bow_start>0 && p[28] ? (
+        drag=min(load,abs(delta-friction));
+        friction+=drag*slip_noise*(p[26]-p[9]);
+      );
       pf_send(p+16,buf,b+friction);
       pf_send(p+21,buf+path_size,a+friction);
     );
     // Average the bridge force across a fraction of the cycle on wound strings.
     // A wider contact smooths the abrupt slip edge, especially on the bass side.
     contact_width>0 ? (
-      k=1-exp(-steps/(period*contact_width));
+      width=contact_width*(1.6-p[4]);
+      k=1-exp(-steps/(period*width));
       p[30]+=k*(force-p[30]);
       p[31]+=k*(p[30]-p[31]);
       force=0.25*force+0.75*p[31];
@@ -166,5 +195,9 @@ loop(voices,
     sum+=force*amp;
   );
   buf+=3*path_size; back+=5; p+=stride;
+);
+open_strings>0 ? (
+  bow_motion+=motion_rate*(next_motion-bow_motion);
+  next_motion=0;
 );
 spl0=spl1=bowed_body(sum)*layer_gain;

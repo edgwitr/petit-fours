@@ -54,6 +54,28 @@ for name in PHYSICAL:
     !(qa_wet>0.01 && qa_wet<1) ? qa_bad=1;
     pf_midi_event(177,64,0);
 """
+    elif name == 'cello':
+        # G2, then a stopped E3 on the D string, then A3 after a rest.
+        expression = """
+    qa_i=0;
+    loop(ceil(0.65*srate),
+      qa_i==0 ? pf_midi_event(144,43,100);
+      qa_i==floor(0.12*srate) ? pf_midi_event(144,52,100);
+      qa_i==floor(0.2*srate) ? pf_midi_event(176,123,0);
+      qa_i==floor(0.6*srate) ? pf_midi_event(144,57,100);
+      """+sample+"""
+      qa_i==floor(0.16*srate) ? (
+        qa_carry=stride[10];
+        !(qa_carry>0.5 && muting[2]>0.99 && muting[0]+muting[1]+muting[3]<0.001) ? qa_bad=1;
+      );
+      qa_i==floor(0.6*srate) ? (
+        qa_rest=0[10];
+        !(qa_rest<0.001 && muting[2]<0.001) ? qa_bad=1;
+      );
+      qa_i+=1;
+    );
+    pf_voice_silence(0);
+"""
     elif 'pf_wind_envelope(' in sample:
         expression = """
     qa_v=0; qa_prev=0;
@@ -134,6 +156,7 @@ gfx_x=20; gfx_y=213;
 '''+('gfx_printf("Body impulse: %.6f at 10+ ms, %.8f at 350+ ms",qa_tail,qa_late);' if body else '')+'''
 gfx_x=20; gfx_y=238;
 '''+('gfx_printf("CC64 sympathetic peak %.4f",qa_wet);' if name=='financier' else
+     'gfx_printf("Bow motion: connected %.4f, after rest %.4f",qa_carry,qa_rest);' if name=='cello' else
      'gfx_printf("Velocity 20/52/100 RMS %.5f %.5f %.5f",qa_results[6],qa_results[7],qa_results[8]);' if expression else '')+'''
 qa_done=1; gfx_x=20; gfx_y=20;
 gfx_printf("'''+name+'''   %d Hz    pitch / release   %s",srate,qa_bad ? "FAIL" : "PASS");
