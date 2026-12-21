@@ -5,7 +5,7 @@ paths=pf_path_init(3,steps);
 // Five return-path cells and one slow bow-motion state per voice.
 returns=pf_reserve(6*voices);
 mode_count=plate_edge>0 ? 20 : 12;
-bridge_modes=plate_edge>0 ? 9 : 0;
+bridge_modes=plate_edge>0 ? 10 : 0;
 shell=pf_reserve((mode_count+bridge_modes)*6);
 memset(shell,0,(mode_count+bridge_modes)*6);
 // Cello: keep three partials per open string alive across note changes.
@@ -61,8 +61,8 @@ function bowed_size(size) local(scale,foot) (
   bowed_mode(11,3280*foot,4.5,0.15,0.43);
   plate_edge>0 ? (
     // Narrow plate responses between the low shell and the broad bridge.
-    // This radiation branch leaves the existing bridge mobility unchanged.
-    bowed_mode(12,628*scale,19,0,2);
+    // The lowest of these modes also moves the bridge under all strings.
+    bowed_mode(12,628*scale,10,0.6,1.5);
     bowed_mode(13,1040*scale,17,0,2.35);
     bowed_mode(14,1670*scale,17,0,-2.8);
     bowed_mode(15,2070*scale,13,0,1.55);
@@ -80,6 +80,8 @@ function bowed_size(size) local(scale,foot) (
     bowed_mode(26,1740,22,0,-0.6);
     bowed_mode(27,1960,22,0,0.85);
     bowed_mode(28,2330,22,0,-0.79);
+    // Broader support above the three low modes as Body shifts.
+    bowed_mode(29,710*scale,7,0,1.7);
   );
   body_size=size;
 );

@@ -153,7 +153,7 @@ for name in PHYSICAL:
     notes = ''.join(f'qa_notes[{i}]={note};' for i,note in enumerate(pitches))
     # Compare the fundamental with total power in the second Hann window.
     depth = """
-    qa_note==57 || qa_note==59 ? (
+    qa_note==57 || qa_note==59 || qa_note==64 ? (
       qa_share=3*(qa_re^2+qa_im^2)/(0.2*srate*qa_power);
       !(qa_share>0.04 && qa_share<0.8) ? qa_bad=1;
     );
