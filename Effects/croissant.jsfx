@@ -11,6 +11,7 @@ control(5,"Release (ms)",240,20,3000,1,":log");
 control(6,"Level (dB)",-14,-48,0,1,"");
 ?>
 import math.jsfx-inc
+import osc.jsfx-inc
 import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
@@ -36,13 +37,19 @@ pressure=0.03+0.003*slider2;
 contact=slider3*0.01;
 
 @sample
-pf_layer_begin(0);
+pf_layer_begin(1);
 p=sum=0; buf=paths;
 loop(voices,
   p[0] ? (
     period=2*pf_path_period(p);
+    // Finger motion changes both lengths. Keep each string on its own phase.
+    p[27]+=(4.6+0.012*p[1])/srate; p[27]>=1 ? p[27]-=1;
+    depth=wheel_smooth[p[2]];
+    depth>0.00001 ? period*=pf_cents(28*depth*sin(2*$pi*p[27]));
     amp=pf_layer_envelope(p);
     drive=slider1*0.01*amp;
+    // Rosin roughness enters at the bow and fades as the stroke settles.
+    drive*=1+pf_noise()*pressure*(0.025+0.55*(1-p[5]));
     // Negative reflections meet at the bow. Stick near zero relative
     // velocity, slip as the velocity difference exceeds the friction peak.
     bridge=max(2,period*contact);
