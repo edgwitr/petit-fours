@@ -28,7 +28,7 @@ open_strings>0 ? (
     string_id+=1;
   );
 );
-bridge_motion=0;
+bridge_motion=0; stroke=1;
 air_cut=pf_lowpass(36);
 radiation_cut=pf_lowpass(radiation_hz);
 
@@ -140,25 +140,35 @@ hair_rate=pf_lowpass(hair_hz);
 
 function cello_string(note) (min(open_strings-1,max(0,floor((note-36)/7))););
 
-// Only a physically held, already sounding note can pass on the bow.
-// Keep the old press count until its own note-off, even under the pedal.
-function cello_connect(p) local(q,prev) (
-  q=0; prev=-1;
+// A held note on the same string passes its bow to a new finger.
+// A recently released unison keeps its travelling waves but needs a new stroke.
+function cello_connect(p) local(q,prev,repeat_note) (
+  q=0; prev=repeat_note=-1;
   loop(voices,
-    q[0]==2 && q[6]>0 && q[11] && q[2]==p[2] && q[1]!=p[1] &&
-    q[3]<=last_press && cello_string(q[1])==cello_string(p[1]) ? (
-      prev<0 || q[3]>prev[3] ? prev=q;
+    q[2]==p[2] && q[3]<=last_press ? (
+      q[0]==2 && q[6]>0 && q[11] && q[1]!=p[1] &&
+      cello_string(q[1])==cello_string(p[1]) ? (
+        prev<0 || q[3]>prev[3] ? prev=q;
+      );
+      q[0]==4 && q[1]==p[1] && q[5]>0.2 && bow_motion>0.04 ? (
+        repeat_note<0 || q[3]>repeat_note[3] ? repeat_note=q;
+      );
     );
     q+=stride;
   );
-  prev>=0 ? (
-    // Move the new key to the sounding string. Keep its three delay
-    // lines, friction and vibrato phase. The old key still owns its note-off.
-    prev[1]=p[1]; prev[3]=prev[14]=p[3];
-    prev[11]=p[11]; prev[12]=p[12];
-    prev[10]=p[4];
+  q=prev>=0 ? prev : repeat_note;
+  q>=0 ? (
+    q[1]=p[1]; q[3]=q[14]=p[3];
+    q[11]=p[11]; q[12]=p[12];
+    q[10]=p[4];
+    prev<0 ? (
+      // Re-engage the hair over the first few cycles, leaving the paths intact.
+      q[0]=q[13]=1; q[4]=p[4]; q[5]*=0.5;
+      q[7]=q[8]=0; q[10]=bow_motion;
+    );
     p[0]=0;
   );
+  prev<0;
 );
 
 @block
@@ -173,11 +183,13 @@ open_strings>0 ? (
   memset(stopped,0,open_strings);
   // Resolve key changes before rendering, independent of voice order.
   age!=last_press ? (
-    p=0;
+    turning=p=0;
     loop(voices,
-      p[0]==1 && p[14]!=p[3] ? cello_connect(p);
+      p[0]==1 && p[14]!=p[3] ? turning|=cello_connect(p);
       p+=stride;
     );
+    // Simultaneous notes share one change of direction. Rest resets it.
+    turning ? stroke=bow_motion>0.04 ? -stroke : 1;
     last_press=age;
   );
 );
@@ -187,11 +199,12 @@ loop(voices,
     p[14]!=p[3] ? (
       memset(back,0,6);
       p[30]=p[31]=0;
-      p[7]=p[9]=0; p[8]=1; // start phase, hair lowpass, bow contact
+      p[7]=p[9]=0; p[8]=stroke; // start phase, hair lowpass, signed bow contact
       p[6]=0;
       p[10]=bow_motion; // latch before this note moves the bow
       p[28]=p[29]=0; // sliding flag and normalized contact heating
     );
+    p[8]==0 && p[0]==1 ? p[8]=stroke;
     period=steps*pf_path_period(p);
     p[27]+=(4.6+0.012*p[1])/srate; p[27]>=1 ? p[27]-=1;
     depth=wheel_smooth[p[2]];
@@ -217,11 +230,12 @@ loop(voices,
     load=bow_load*pressure*(0.42+0.58*amp)*(1+0.032*p[26]);
     p[0]==4 ? (
       bow_start>0 ? p[8]-=lift_rate*p[8] : p[8]=p[5];
-      load*=p[8];
+      load*=abs(p[8]);
     );
     // Small fluctuations in bow speed are strongest before regular slip.
     // Filtered hair noise excites the string at the contact, never the output.
     bow_start>0 ? (
+      drive*=sign(p[8]);
       // Sustained contact gathers into a narrower slip edge as the bow slows.
       p[0]==2 ? p[6]+=settle_rate*(amp-p[6]);
       // Slow the stroke, then recover some speed as the hand follows through.

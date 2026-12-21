@@ -107,7 +107,9 @@ for name in PHYSICAL:
       qa_i==floor(0.36*srate) ? (pf_midi_event(144,52,100); pf_midi_event(144,54,100););
       qa_i==floor(0.4*srate) ? pf_midi_event(176,123,0);
       qa_i==floor(0.75*srate) ? pf_midi_event(144,57,100);
-      qa_i==floor(0.17*srate) ? qa_head=stride[16];
+      qa_i==floor(0.17*srate) ? (qa_head=stride[16]; qa_dir=stride[8];);
+      qa_i==floor(0.795*srate) ? pf_midi_event(128,57,0);
+      qa_i==floor(0.799*srate) ? (qa_pos=0[16]; pf_midi_event(144,57,90););
       """+sample+"""
       qa_i==floor(0.16*srate) ? (
         qa_carry=stride[10];
@@ -115,7 +117,7 @@ for name in PHYSICAL:
       );
       qa_i==floor(0.17*srate) ? (
         qa_new=2*stride;
-        !(0[0]==2 && stride[0]==2 && stride[1]==53 && !qa_new[0] && stride[16]==qa_head+steps) ? qa_bad=1;
+        !(0[0]==2 && stride[0]==2 && stride[1]==53 && !qa_new[0] && stride[8]==qa_dir && stride[16]==qa_head+steps) ? qa_bad=1;
       );
       qa_i==floor(0.19*srate) && stride[0]!=2 ? qa_bad=1;
       qa_i==floor(0.37*srate) ? (
@@ -125,7 +127,10 @@ for name in PHYSICAL:
       );
       qa_i==floor(0.75*srate) ? (
         qa_rest=0[10];
-        !(qa_rest<0.001 && muting[2]<0.001) ? qa_bad=1;
+        !(qa_rest<0.001 && muting[2]<0.001 && 0[8]==1) ? qa_bad=1;
+      );
+      qa_i==floor(0.799*srate) ? (
+        !(0[0]==1 && 0[8]==-1 && 0[16]==qa_pos+steps && !stride[0]) ? qa_bad=1;
       );
       qa_i+=1;
     );
