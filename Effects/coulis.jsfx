@@ -5,7 +5,6 @@ tags: filter eq stereo
 <? include("recipe-coulis.jsfx-inc"); ?>
 import math.jsfx-inc
 import filter.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right
@@ -25,13 +24,6 @@ spl1=pf_eq_tick(0,7,spl1);
 
 @gfx 500 328
 ui_begin(500,328,"COULIS","EQUALIZER",1,0.51,0.63,0.65,0.12,0.29);
-ui_bank();
-<? initial(4); ?>
-ui_entry("Body"); ui_param(110); ui_param(3); ui_param(0.71); ui_param(1); ui_end_entry();
-ui_entry("Clear"); ui_param(340); ui_param(-4); ui_param(1.25); ui_param(0); ui_end_entry();
-ui_entry("Glisten"); ui_param(7800); ui_param(3); ui_param(0.71); ui_param(2); ui_end_entry();
-ui_entry("Hollow"); ui_param(920); ui_param(0); ui_param(4); ui_param(3); ui_end_entry();
-ui_factory(500);
 ui_panel(14,51,472,244);
 ui_choice(4,0,0,24,59,113,"Bell");
 ui_choice(4,1,0,137,59,113,"Low shelf");

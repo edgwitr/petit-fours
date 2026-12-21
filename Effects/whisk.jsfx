@@ -10,7 +10,6 @@ control(5,"Out (%)",0,0,100,1,"");
 ?>
 import lfo.jsfx-inc
 import trigger.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 import pulse-panel.jsfx-inc
 in_pin:Left
@@ -32,11 +31,6 @@ spl0=spl0; spl1=spl1;
 
 @gfx 520 272
 ui_begin(520,272,"POPPY","CLOCK",0.96,0.70,0.53,0.56,0.23,0.09);
-ui_bank();
-<? initial(3); ?>
-ui_entry("Quick Whip"); ui_param(0.25); ui_param(35); ui_param(1); ui_end_entry();
-ui_entry("Slow Fold"); ui_param(2); ui_param(75); ui_param(0); ui_end_entry();
-ui_factory(520);
 ui_panel(14,50,492,180);
 ui_choice(3,0,1,21,60,240,"Free"); ui_choice(3,1,1,261,60,240,"Song");
 <? knob(1,79,159,"Cycle","%.3f beats",0); ?>;

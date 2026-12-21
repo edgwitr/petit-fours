@@ -5,7 +5,6 @@ tags: compressor stereo
 <? include("recipe-press.jsfx-inc"); ?>
 import math.jsfx-inc
 import dynamics.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 import dynamics-panel.jsfx-inc
 in_pin:Left
@@ -36,13 +35,6 @@ spl1*=gain;
 
 @gfx 660 302
 ui_begin(660,302,"PRESS","COMPRESSOR",1,0.69,0.72,0.6,0.16,0.23);
-ui_bank();
-<? initial(7); ?>
-ui_entry("Glue"); ui_param(-14); ui_param(2); ui_param(30); ui_param(220); ui_param(1); ui_param(100); ui_param(0); ui_end_entry();
-ui_entry("Snap"); ui_param(-24); ui_param(6); ui_param(24); ui_param(75); ui_param(2); ui_param(75); ui_param(0); ui_end_entry();
-ui_entry("Parallel"); ui_param(-32); ui_param(9); ui_param(2); ui_param(110); ui_param(6); ui_param(35); ui_param(0); ui_end_entry();
-ui_entry("Duck"); ui_param(-32); ui_param(8); ui_param(1); ui_param(210); ui_param(0); ui_param(100); ui_param(1); ui_end_entry();
-ui_factory(660);
 ui_reduction(660,gr);
 ui_panel(14,106,632,122);
 <? knob(1,70,166,"Threshold","%.1f dB",0); ?>;

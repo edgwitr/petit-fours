@@ -7,7 +7,6 @@ import math.jsfx-inc
 import lfo.jsfx-inc
 import delay.jsfx-inc
 import motion.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 import motion-panel.jsfx-inc
 in_pin:Left
@@ -36,12 +35,6 @@ spl1=pf_fade(spl1,fx.right,v3);
 
 @gfx 530 310
 ui_begin(530,310,"FLAN","FLANGER",1,0.77,0.4,0.56,0.29,0.08);
-ui_bank();
-<? initial(4); ?>
-ui_entry("Lemon Jet"); ui_param(0.12); ui_param(90); ui_param(55); ui_param(72); ui_end_entry();
-ui_entry("Hollow Sweep"); ui_param(0.38); ui_param(72); ui_param(48); ui_param(-68); ui_end_entry();
-ui_entry("Quick Whip"); ui_param(2.1); ui_param(32); ui_param(40); ui_param(24); ui_end_entry();
-ui_factory(530);
 ui_motion(19,0,slider1,slider2*0.01,slider4*0.01);
 ui_panel(14,155,502,120);
 <? knob(1,81,217,"Rate","%.2f Hz",1); ?>;

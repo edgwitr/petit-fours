@@ -16,7 +16,6 @@ import voice.jsfx-inc
 import midi.jsfx-inc
 import layer-voice.jsfx-inc
 import modes.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
@@ -64,12 +63,6 @@ spl0=spl1=sum*layer_gain;
 
 @gfx 604 220
 ui_begin(604,220,"DRUM","PUDDING",0.95,0.77,0.43,0.52,0.26,0.08);
-ui_bank();
-<? initial(6); ?>
-ui_entry("Tom"); ui_param(78); ui_param(49); ui_param(0.9); ui_param(42); ui_param(510); ui_param(-15); ui_end_entry();
-ui_entry("Skin"); ui_param(43); ui_param(15); ui_param(0.5); ui_param(19); ui_param(340); ui_param(-13); ui_end_entry();
-ui_entry("Kettle"); ui_param(92); ui_param(75); ui_param(2.8); ui_param(87); ui_param(1100); ui_param(-16); ui_end_entry();
-ui_factory(604);
 ui_panel(14,56,576,128);
 <? knob(1,62,120,"Mallet","%.0f %%",0); ?>;
 <? knob(2,158,120,"Rim","%.0f %%",0); ?>;

@@ -9,7 +9,6 @@ import filter.jsfx-inc
 import dynamics.jsfx-inc
 import bands.jsfx-inc
 import cleanup.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 import cleanup-panel.jsfx-inc
 in_pin:Left
@@ -29,12 +28,6 @@ spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
 ui_begin(604,304,"CLARIFY","NOISE REDUCTION",0.88,0.68,1,0.48,0.20,0.57);
-ui_bank();
-<? initial(4); ?>
-ui_entry("Room Tone"); ui_param(-60); ui_param(8); ui_param(100); ui_param(180); ui_end_entry();
-ui_entry("Amp Hiss"); ui_param(-46); ui_param(16); ui_param(95); ui_param(100); ui_end_entry();
-ui_entry("Short Tails"); ui_param(-38); ui_param(24); ui_param(100); ui_param(40); ui_end_entry();
-ui_factory(604);
 ui_cleanup(50);
 ui_panel(14,150,576,120);
 <? knob(1,86,211,"Threshold","%.0f dB",0); ?>;

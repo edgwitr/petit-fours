@@ -5,7 +5,6 @@ tags: dynamics stereo peak limiter
 <? include("recipe-crown.jsfx-inc"); ?>
 import math.jsfx-inc
 import dynamics.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 import dynamics-panel.jsfx-inc
 in_pin:Left
@@ -28,12 +27,6 @@ spl0*=gain; spl1*=gain;
 
 @gfx 480 264
 ui_begin(480,264,"CROWN","PEAK LIMITER",1,0.8,0.45,0.52,0.31,0.09);
-ui_bank();
-<? initial(3); ?>
-ui_entry("Catch"); ui_param(3); ui_param(-1); ui_param(60); ui_end_entry();
-ui_entry("Velvet Bus"); ui_param(5); ui_param(-2); ui_param(210); ui_end_entry();
-ui_entry("Loud Bite"); ui_param(9); ui_param(-1); ui_param(38); ui_end_entry();
-ui_factory(480);
 ui_reduction(480,gr);
 ui_panel(14,106,452,122);
 <? knob(1,92,166,"Input","%.1f dB",0); ?>;

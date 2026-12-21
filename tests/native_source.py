@@ -96,3 +96,39 @@ def host_sections(path):
                       lambda m: (path.parent/m[1]).read_text(),path.read_text())
     pattern = r'<\? include\("(' + path.stem + r'-[a-z-]+\.jsfx-inc)"\); \?>'
     return re.sub(pattern, lambda match: (path.parent / match[1]).read_text(), path.read_text())
+
+
+def preset_bank(path):
+    """Read slider-only REAPER libraries. Output parameters must stay unset."""
+    from base64 import b64decode
+    bank = path.with_suffix('.jsfx.rpl')
+    lines = iter(bank.read_text().splitlines())
+    assert next(lines) == f'<REAPER_PRESET_LIBRARY "JS: Petit Fours - {product_name(path.stem)}"', bank
+    sliders = re.findall(r'^slider(\d+):[^<]+<([^,]+),([^,]+),', source(path), re.M)
+    controls = []
+    for i, lo, hi in sliders:
+        if int(i) != len(controls)+1:
+            break
+        controls.append((float(lo), float(hi)))
+    rows = {}
+    for line in lines:
+        if line == '>':
+            assert rows and not list(lines), bank
+            return rows
+        name = re.fullmatch(r'  <PRESET `PF ([^`]+)`', line)[1]
+        assert name not in rows, (bank, name)
+        data = []
+        for part in lines:
+            if part == '  >':
+                break
+            data.append(part.strip())
+        raw = b64decode(''.join(data), validate=True).decode()
+        values, _, title = raw.partition(' "')
+        assert title == f'PF {name}"\0', (bank, name)
+        slots = values.split()
+        assert len(slots)==64, (bank, name)
+        assert all(v=='-' for v in slots[len(controls):]), (bank, name)
+        for v, (lo, hi) in zip(slots, controls):
+            assert lo <= float(v) <= hi, (bank, name, v)
+        rows[name] = slots[:len(controls)]
+    raise AssertionError(bank)

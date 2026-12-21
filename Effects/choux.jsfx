@@ -16,7 +16,6 @@ import voice.jsfx-inc
 import midi.jsfx-inc
 import layer-voice.jsfx-inc
 import waveguide.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
@@ -54,12 +53,6 @@ spl0=spl1=(sum-dc)*layer_gain;
 
 @gfx 604 220
 ui_begin(604,220,"CLARINET","PUDDING",0.94,0.67,0.52,0.55,0.20,0.10);
-ui_bank();
-<? initial(6); ?>
-ui_entry("Cane"); ui_param(58); ui_param(45); ui_param(54); ui_param(23); ui_param(175); ui_param(-14); ui_end_entry();
-ui_entry("Velvet"); ui_param(37); ui_param(22); ui_param(25); ui_param(51); ui_param(285); ui_param(-12); ui_end_entry();
-ui_entry("Bite"); ui_param(87); ui_param(82); ui_param(90); ui_param(8); ui_param(120); ui_param(-16); ui_end_entry();
-ui_factory(604);
 ui_panel(14,56,576,128);
 <? knob(1,62,120,"Breath","%.0f %%",0); ?>;
 <? knob(2,158,120,"Reed","%.0f %%",0); ?>;

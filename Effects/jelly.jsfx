@@ -7,7 +7,6 @@ import math.jsfx-inc
 import lfo.jsfx-inc
 import delay.jsfx-inc
 import motion.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 import motion-panel.jsfx-inc
 in_pin:Left
@@ -35,12 +34,6 @@ spl1=pf_fade(spl1,fx.right,v3);
 
 @gfx 530 310
 ui_begin(530,310,"JELLY","VIBRATO",1,0.58,0.78,0.66,0.13,0.37);
-ui_bank();
-<? initial(3); ?>
-ui_entry("Silk Bow"); ui_param(4.5); ui_param(9); ui_param(100); ui_end_entry();
-ui_entry("Wiggle"); ui_param(7.2); ui_param(32); ui_param(100); ui_end_entry();
-ui_entry("Slow Bend"); ui_param(1.2); ui_param(46); ui_param(100); ui_end_entry();
-ui_factory(530);
 ui_motion(20,0,slider1,slider2,0);
 ui_panel(14,155,502,120);
 <? knob(1,102,217,"Rate","%.2f Hz",1); ?>;

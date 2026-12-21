@@ -5,7 +5,6 @@ tags: stereo utility
 <? include("recipe-swirl.jsfx-inc"); ?>
 import math.jsfx-inc
 import stereo.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right
@@ -27,12 +26,6 @@ spl0=rot.left; spl1=rot.right;
 
 @gfx 380 210
 ui_begin(380,210,"SWIRL","ROTATE",0.56,0.85,1,0.11,0.32,0.53);
-ui_bank();
-<? initial(2); ?>
-ui_entry("Lean Left"); ui_param(-15); ui_param(100); ui_end_entry();
-ui_entry("Lean Right"); ui_param(15); ui_param(100); ui_end_entry();
-ui_entry("Side / Mid"); ui_param(45); ui_param(100); ui_end_entry();
-ui_factory(380);
 ui_panel(14,50,352,124);
 <? knob(1,104,111,"Angle","%.1f deg",0); ?>;
 <? knob(2,276,111,"Mix","%.0f %%",0); ?>;

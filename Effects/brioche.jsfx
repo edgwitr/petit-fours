@@ -12,7 +12,6 @@ import dynamics.jsfx-inc
 import bands.jsfx-inc
 import saturation.jsfx-inc
 import space.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 import space-panel.jsfx-inc
 in_pin:Left
@@ -33,12 +32,6 @@ spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
 ui_begin(604,304,"BRIOCHE","AMP",0.88,0.68,1,0.48,0.20,0.57);
-ui_bank();
-<? initial(5); ?>
-ui_entry("Clean"); ui_param(3); ui_param(5900); ui_param(100); ui_param(18); ui_param(-1); ui_end_entry();
-ui_entry("Crust"); ui_param(19); ui_param(3500); ui_param(100); ui_param(65); ui_param(-4); ui_end_entry();
-ui_entry("Char"); ui_param(32); ui_param(2300); ui_param(95); ui_param(82); ui_param(-6); ui_end_entry();
-ui_factory(604);
 ui_space(45);
 ui_panel(14,150,576,120);
 <? knob(1,72,211,"Drive","%.1f dB",0); ?>;

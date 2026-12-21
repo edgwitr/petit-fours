@@ -12,7 +12,6 @@ import dynamics.jsfx-inc
 import bands.jsfx-inc
 import saturation.jsfx-inc
 import space.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 import space-panel.jsfx-inc
 in_pin:Left
@@ -32,12 +31,6 @@ spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
 ui_begin(604,304,"ECLAIR","FORMANT",0.88,0.68,1,0.48,0.20,0.57);
-ui_bank();
-<? initial(4); ?>
-ui_entry("Ah"); ui_param(0); ui_param(9); ui_param(85); ui_param(0); ui_end_entry();
-ui_entry("Icy"); ui_param(50); ui_param(12); ui_param(88); ui_param(4); ui_end_entry();
-ui_entry("Ooh"); ui_param(100); ui_param(6); ui_param(95); ui_param(-3); ui_end_entry();
-ui_factory(604);
 ui_space(43);
 ui_panel(14,150,576,120);
 <? knob(1,86,211,"Vowel","%.0f %%",0); ?>;

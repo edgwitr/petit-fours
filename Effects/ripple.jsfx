@@ -6,7 +6,6 @@ tags: chorus stereo
 import math.jsfx-inc
 import lfo.jsfx-inc
 import delay.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right
@@ -41,13 +40,6 @@ spl0=chorus.left; spl1=chorus.right;
 
 @gfx 480 310
 ui_begin(480,310,"RIPPLE","STEREO CHORUS",0.56,0.89,0.79,0.07843,0.39216,0.32941);
-ui_bank();
-<? initial(3); ?>
-ui_entry("Silk Doubler"); ui_param(0.18); ui_param(1.2); ui_param(32); ui_end_entry();
-ui_entry("Sea Glass"); ui_param(0.55); ui_param(4.2); ui_param(48); ui_end_entry();
-ui_entry("Worn Cassette"); ui_param(0.73); ui_param(1.7); ui_param(100); ui_end_entry();
-ui_entry("Deep Water"); ui_param(1.2); ui_param(6.8); ui_param(42); ui_end_entry();
-ui_factory(480);
 ui_panel(14,49,452,105);
 ui_caption(28,67,"DELAY MODULATION");
 ui_dim(); ui_line(28,114,452,114);

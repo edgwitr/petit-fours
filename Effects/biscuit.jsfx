@@ -34,8 +34,8 @@ control(29,"Closed hat brightness (%)",50,0,100,1,"");
 control(30,"Open hat brightness (%)",50,0,100,1,"");
 ?>
 import math.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
+import preset.jsfx-inc
 import biscuit-kit.jsfx-inc
 in_pin:none
 out_pin:Left

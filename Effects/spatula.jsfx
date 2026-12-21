@@ -5,7 +5,6 @@ tags: utility stereo gain meter
 <? include("recipe-spatula.jsfx-inc"); ?>
 import math.jsfx-inc
 import stereo.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right
@@ -35,29 +34,6 @@ over_r=abs(spl1)>=1 ? srate : max(0,over_r-1);
 @gfx 520 362
 peak_l=0[4]; peak_r=0[5]; power_l=0[6]; power_r=0[7]; cross_lr=0[8];
 ui_begin(520,362,"SPATULA","STEREO TOOLS",1,0.89,0.69,0.44706,0.28235,0.13333);
-ui_bank();
-<? initial(7); ?>
-ui_entry("Mono Check");
-  ui_param(0); ui_param(100); ui_param(1); ui_param(0);
-  ui_param(0); ui_param(0); ui_param(0);
-ui_end_entry();
-ui_entry("Side Check");
-  ui_param(-3); ui_param(100); ui_param(1); ui_param(0);
-  ui_param(1); ui_param(0); ui_param(0);
-ui_end_entry();
-ui_entry("Wide Glass");
-  ui_param(-2); ui_param(125); ui_param(0); ui_param(0);
-  ui_param(0); ui_param(0); ui_param(0);
-ui_end_entry();
-ui_entry("Narrow Bass");
-  ui_param(0); ui_param(45); ui_param(0); ui_param(0);
-  ui_param(0); ui_param(0); ui_param(0);
-ui_end_entry();
-ui_entry("Swap LR");
-  ui_param(0); ui_param(100); ui_param(0); ui_param(0);
-  ui_param(0); ui_param(1); ui_param(0);
-ui_end_entry();
-ui_factory(520);
 
 ui_panel(14,49,492,121);
 <? knob(1,74,108,"Gain","%.1f dB",0); ?>;

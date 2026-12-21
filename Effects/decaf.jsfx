@@ -9,7 +9,6 @@ import filter.jsfx-inc
 import dynamics.jsfx-inc
 import bands.jsfx-inc
 import cleanup.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 import cleanup-panel.jsfx-inc
 in_pin:Left
@@ -29,12 +28,6 @@ spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
 ui_begin(604,304,"DECAF","HUM REMOVAL",0.88,0.68,1,0.48,0.20,0.57);
-ui_bank();
-<? initial(4); ?>
-ui_entry("East Japan"); ui_param(50); ui_param(50); ui_param(100); ui_param(95); ui_end_entry();
-ui_entry("West Japan"); ui_param(60); ui_param(50); ui_param(100); ui_param(95); ui_end_entry();
-ui_entry("Fundamental"); ui_param(60); ui_param(35); ui_param(100); ui_param(0); ui_end_entry();
-ui_factory(604);
 ui_cleanup(49);
 ui_panel(14,150,576,120);
 <? knob(1,86,211,"Mains","%.1f Hz",0); ?>;

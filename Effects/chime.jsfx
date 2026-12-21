@@ -12,7 +12,6 @@ import dynamics.jsfx-inc
 import bands.jsfx-inc
 import saturation.jsfx-inc
 import space.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 import space-panel.jsfx-inc
 in_pin:Left
@@ -32,12 +31,6 @@ spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
 ui_begin(604,304,"CHIME","RESONATOR",0.88,0.68,1,0.48,0.20,0.57);
-ui_bank();
-<? initial(3); ?>
-ui_entry("Porcelain"); ui_param(440); ui_param(65); ui_param(55); ui_end_entry();
-ui_entry("Bronze"); ui_param(110); ui_param(48); ui_param(60); ui_end_entry();
-ui_entry("Tinkle"); ui_param(880); ui_param(36); ui_param(35); ui_end_entry();
-ui_factory(604);
 ui_space(42);
 ui_panel(14,150,576,120);
 <? knob(1,110,211,"Root","%.1f Hz",1); ?>;

@@ -102,7 +102,10 @@ for path in demos:
     for media in re.findall(r'^\s*FILE "([^"]+)"', project, re.M):
         assert 'Examples/'+media in files, (path, media)
 
-# FACTORY names come from local entries, imported banks and two custom menus.
+# Only tracked libraries ship. Validate their decoded values and catalog order.
+banks = {Path(name).stem for name in files if name.startswith('Effects/') and name.endswith('.rpl')}
+assert banks <= modules
+native_count = 0
 catalog = readme.split('## FACTORY プリセット')[1].split('## Milk')[0]
 rows = re.findall(r'^\| ((?:Pudding )?\w+) \| (.+) \|$', catalog, re.M)[1:]
 listed = dict(rows)
@@ -114,6 +117,10 @@ for filename in sorted(modules):
     for lib in re.findall(r'^import (\S+)',body,re.M):
         body += '\n'+(fx/lib).read_text()
     names = [n for n in re.findall(r'ui_entry\("([^"]+)"',body) if n!='Init']
+    if filename in banks:
+        assert not names and 'import preset.jsfx-inc' not in body
+        names = list(native_source.preset_bank(fx/filename))
+        native_count += len(names)
     if label =='Tiramisu':
         names = re.search(r'ui_popup\(\d+,\d+,"Init\|([^"]+)"',body)[1].split('|')
     if not names:
@@ -122,26 +129,37 @@ for filename in sorted(modules):
     row = listed.pop(label)
     assert names == row.split(', '), (label,names,row)
 assert not listed, listed
+print(len(banks), 'REAPER libraries,', native_count, 'native presets checked')
 rack = re.search(r'"(Peach Melba\|[^"]+)"',(fx/'assort-panel.jsfx-inc').read_text())[1]
 presets = [n.split(' (')[0] for n in rack.split('|') if n and n!='Empty rack']
 assert '、'.join(presets) in catalog
 assert f'全{len(modules)}種。Init を除く{total}種類の FACTORY プリセットと、{len(presets)}種類の共有ラックプリセット' in readme,total
 print(len(demos),'projects,',total,'factory and',len(presets),'rack presets checked')
+# PLINK indexes the compact parameter list, not the JSFX slider slots.
+for demo_path in demos:
+    for chain in (root/demo_path).read_text().split('<FXCHAIN')[1:]:
+        sources = []
+        for block in chain.split('<JS "petit-fours/')[1:]:
+            src = native_source.source(fx/block.split('"')[0])
+            sources.append(re.findall(r'^slider\d+:.*?>-(.*)$', src, re.M))
+            for origin, offset, index in re.findall(r'PLINK 1 (\d+):(-?\d+) (\d+) 0', block):
+                assert int(origin) == len(sources)-1+int(offset), demo_path
+                assert sources[int(origin)][int(index)] in ('Out (%)','Tune (st)'), demo_path
 # RPP PARAMBASE uses the target's native units. Zero adds two octaves to Tune.
 demo=(root/'Examples/SugarKeys.RPP').read_text()
 assert re.findall(r'<JS "petit-fours/(\w+)\.jsfx"',demo)==[
     'wafer','pearl','whisk','cutter','cinnamon','salt','biscuit']
 assert re.findall(r'<PROGRAMENV (\d+) 0\s+PARAMBASE (-?\d+)\s+PLINK 1 (\d+:-\d+) (\d+) 0',demo)==[
-    ('0','0','0:-1','2'),('0','0','2:-1','4'),('1','0','0:-3','2'),
-    ('1','-24','1:-3','7'),('0','0','3:-2','5')]
+    ('0','0','0:-1','1'),('0','0','2:-1','3'),('1','0','0:-3','1'),
+    ('1','-24','1:-3','6'),('0','0','3:-2','4')]
 demo=(root/'Examples/Sesame.RPP').read_text()
 assert re.findall(r'<JS "petit-fours/(\w+)\.jsfx"',demo)==['wafer','cinnamon','flake','caramel','milk','fold']
-assert re.findall(r'PLINK 1 (\d+):-1 (\d+) 0',demo)==[('0','2'),('4','5')]
+assert re.findall(r'PLINK 1 (\d+):-1 (\d+) 0',demo)==[('0','1'),('4','4')]
 wafer=struct.unpack('<68f',base64.b64decode(demo.split('<JS_SER')[1].split('>')[0]))
 assert wafer[:4]==(2,0,0,8) and [round(50*(v+1)) for v in wafer[4:12]]==[10,85,35,60,15,95,45,70]
 demo=(root/'Examples/SugarYeast.RPP').read_text()
 assert re.findall(r'<JS "petit-fours/(\w+)\.jsfx"',demo)==['sugar','cinnamon','flake','caramel','yeast','fold']
-assert re.findall(r'PLINK 1 (\d+):-1 (\d+) 0',demo)==[('0','5'),('4','5')]
+assert re.findall(r'PLINK 1 (\d+):-1 (\d+) 0',demo)==[('0','4'),('4','4')]
 demo = (root/'Examples/GingerSnap.RPP').read_text()
 assert demo.index('biscuit.jsfx') < demo.index('assort.jsfx')
 patch=struct.unpack('<584f',base64.b64decode(demo.split('<JS_SER')[1].split('>')[0]))

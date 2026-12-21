@@ -31,7 +31,6 @@ import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
 import patch.jsfx-inc
-import preset.jsfx-inc
 import media.jsfx-inc
 import sampler.jsfx-inc
 import cup.jsfx-inc

@@ -7,7 +7,6 @@ import math.jsfx-inc
 import lfo.jsfx-inc
 import delay.jsfx-inc
 import motion.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 import motion-panel.jsfx-inc
 in_pin:Left
@@ -36,12 +35,6 @@ spl1=pf_fade(spl1,fx.right,v3);
 
 @gfx 530 310
 ui_begin(530,310,"TOFFEE","TAPE",1,0.63,0.43,0.55,0.21,0.08);
-ui_bank();
-<? initial(4); ?>
-ui_entry("Honey Reel"); ui_param(9); ui_param(45); ui_param(88); ui_param(7400); ui_end_entry();
-ui_entry("Hot Print"); ui_param(18); ui_param(75); ui_param(75); ui_param(5600); ui_end_entry();
-ui_entry("Soft Cassette"); ui_param(4); ui_param(20); ui_param(100); ui_param(4200); ui_end_entry();
-ui_factory(530);
 ui_motion(24,0,slider1,slider2*0.01,slider4);
 ui_panel(14,155,502,120);
 <? knob(1,81,217,"Drive","%.1f dB",0); ?>;

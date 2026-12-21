@@ -5,7 +5,6 @@ tags: dynamics stereo gate / expander
 <? include("recipe-shell.jsfx-inc"); ?>
 import math.jsfx-inc
 import dynamics.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 import dynamics-panel.jsfx-inc
 in_pin:Left
@@ -24,12 +23,6 @@ spl0*=gain; spl1*=gain;
 
 @gfx 660 302
 ui_begin(660,302,"SHELL","GATE / EXPANDER",0.52,0.88,0.79,0.14,0.44,0.35);
-ui_bank();
-<? initial(7); ?>
-ui_entry("Tight Kit"); ui_param(-30); ui_param(80); ui_param(3); ui_param(0.2); ui_param(28); ui_param(54); ui_param(0); ui_end_entry();
-ui_entry("Soft Room"); ui_param(-48); ui_param(18); ui_param(2); ui_param(3); ui_param(70); ui_param(240); ui_param(1); ui_end_entry();
-ui_entry("Breath"); ui_param(-38); ui_param(12); ui_param(1.6); ui_param(2); ui_param(50); ui_param(160); ui_param(1); ui_end_entry();
-ui_factory(660);
 ui_reduction(660,gr);
 ui_panel(14,106,632,122);
 <? knob(1,70,166,"Threshold","%.1f dB",0); ?>;

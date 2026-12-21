@@ -10,7 +10,6 @@ control(4,"Shape",0,0,2,1,"{Sine,Triangle,Square}");
 control(6,"Out (%)",50,0,100,0.01,"");
 ?>
 import lfo.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right
@@ -36,12 +35,6 @@ spl1=spl1;
 
 @gfx 480 274
 ui_begin(480,274,"MILK","LFO",0.45,0.91,0.77,0.05,0.40,0.33);
-ui_bank();
-<? initial(4); ?>
-ui_entry("Breath"); ui_param(0.12); ui_param(8); ui_param(0); ui_param(0); ui_end_entry();
-ui_entry("Tide"); ui_param(0.5); ui_param(4); ui_param(1); ui_param(1); ui_end_entry();
-ui_entry("Chop"); ui_param(2); ui_param(0.5); ui_param(1); ui_param(2); ui_end_entry();
-ui_factory(480);
 ui_panel(14,50,452,62);
 ui_color();
 i=0;

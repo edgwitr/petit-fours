@@ -10,7 +10,6 @@ control(4,"Mode",0,0,1,1,"{Above,Below}");
 control(6,"Out (%)",0,0,100,1,"");
 ?>
 import trigger.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 import pulse-panel.jsfx-inc
 in_pin:Left
@@ -27,11 +26,6 @@ spl0=spl0; spl1=spl1;
 
 @gfx 520 332
 ui_begin(520,332,"CUTTER","COMPARATOR",0.96,0.70,0.53,0.56,0.23,0.09);
-ui_bank();
-<? initial(4); ?>
-ui_entry("High Shelf"); ui_param(0); ui_param(75); ui_param(0); ui_param(0); ui_end_entry();
-ui_entry("Low Slice"); ui_param(0); ui_param(25); ui_param(0); ui_param(1); ui_end_entry();
-ui_factory(520);
 ui_panel(14,50,492,244);
 ui_choice(4,0,0,21,60,240,"Above"); ui_choice(4,1,0,261,60,240,"Below");
 ui_signed_meter(79,111,"In",slider1*0.01);

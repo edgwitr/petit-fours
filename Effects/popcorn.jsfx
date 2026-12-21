@@ -5,7 +5,6 @@ tags: delay stereo ping-pong
 <? include("recipe-popcorn.jsfx-inc"); ?>
 import math.jsfx-inc
 import delay.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right
@@ -44,29 +43,6 @@ spl0=echo.left; spl1=echo.right;
 
 @gfx 540 338
 ui_begin(540,338,"POPCORN","PING-PONG DELAY",0.58,0.83,1,0.09412,0.3451,0.51765);
-ui_bank();
-<? initial(5); ?>
-ui_entry("Slapback");
-  ui_param(0); ui_param(6); ui_param(6900); ui_param(0);
-  ui_param(18);
-ui_end_entry();
-ui_entry("Triplet Run");
-  ui_param(1); ui_param(34); ui_param(5100); ui_param(80);
-  ui_param(19);
-ui_end_entry();
-ui_entry("Dotted Tape");
-  ui_param(3); ui_param(54); ui_param(2150); ui_param(60);
-  ui_param(24);
-ui_end_entry();
-ui_entry("Wide Quarter");
-  ui_param(4); ui_param(43); ui_param(6300); ui_param(100);
-  ui_param(26);
-ui_end_entry();
-ui_entry("Half Note Mist");
-  ui_param(5); ui_param(66); ui_param(1500); ui_param(95);
-  ui_param(20);
-ui_end_entry();
-ui_factory(540);
 
 ui_panel(14,49,512,101);
 ui_caption(26,68,"ECHOES");

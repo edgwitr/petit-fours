@@ -364,7 +364,7 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 ## 単体の Pearl・Whisk・Cutter
 
 - [x] REAPER で 3 つのパネルと後段の受信値、パルスの間引き、音声出力を確認した。
-- [ ] [SugarKeys.RPP](Examples/SugarKeys.RPP) で Pearl の音階、Whisk の Width、Cutter の Threshold を順に動かして聴き比べる。両テーマの表示と各 FACTORY の切り替えを確認する。
+- [ ] [SugarKeys.RPP](Examples/SugarKeys.RPP) で Pearl の音階、Whisk の Width、Cutter の Threshold を順に動かして聴き比べる。両テーマの表示と標準プリセットの切り替えを確認する。
 
 ## Patisserie ｜ 動的な部品と配線
 
@@ -569,3 +569,10 @@ REAPER 7.86、macOS arm64。Glasshouse の 3 トラック目の Biscuit を原�
 - [x] MixedClips の Bells を S5 へ左ドラッグすると REAPER の Move media items で 1 小節目から 6 小節目へ移動。Undo で元位置に復帰。
 - [x] CopyClips.RPP の 5 小節目に選択済みの Copy me がある。N で空セルが Copy 表示になり、9 で S5 に取り込んだ 115,200 フレームが元の WAV と一致。Chocolat 通常幅。
 - [ ] 実マウスの Copy クリック は未確認。自動入力時は異なるクリックで同じ画面外の座標が返った。クリックでの取り込みと修飾キーだけでは取り込まないことを Lua テストで確認。
+
+## REAPER 標準プリセット（7.86、macOS arm64）
+
+- [x] Crumb の 4 音色を再生中に切り替え、Reset で 7 bit、6400 Hz、65% に復帰。440 Hz 正弦波の入力ピーク 0.25 に対し最大 0.2704。Undo / Redo 後に保存し、再読込で PF Arcade を確認。ピーク測定はクリックの聴感評価を含まない。
+- [x] Crumb を Chocolat と Whipped Cream で目視。通常は製品版、縮小は両配色を固定して 344×224 を指定した試験用複製。ノブ・値・ヘッダーに重なりなし。
+- [x] Pudding Piano、Pudding Violin、Ratio の標準音色名を RPP で確認。Icing、Sesame、Ganache の部分メニューを目視。Biscuit の操作試験 77/77。
+- [x] SugarKeys の試験コピーで Tune −8〜+9 st、音程不一致 0、クロック 42、ゲート 39。Sugar と Yeast は PF Pulse、PF Rise を呼び出して接続先を確認。

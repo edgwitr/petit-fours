@@ -9,7 +9,6 @@ control(3,"Mode",0,0,1,1,"{Random,Hold}");
 control(5,"Out (%)",0,0,100,0.01,"");
 ?>
 import trigger.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:A Left
 in_pin:A Right
@@ -28,11 +27,6 @@ spl0=spl0;
 
 @gfx 520 268
 ui_begin(520,268,"SPRINKLE","RANDOM / HOLD",0.96,0.70,0.53,0.56,0.23,0.09);
-ui_bank();
-<? initial(3); ?>
-ui_entry("Scatter"); ui_param(6); ui_param(50); ui_param(0); ui_end_entry();
-ui_entry("Sample"); ui_param(3); ui_param(50); ui_param(1); ui_end_entry();
-ui_factory(520);
 ui_panel(14,50,492,122);
 <? knob(1,137,110,"Rate","%.2f Hz",0); ?>;
 <? knob(2,383,110,"Input","%.1f %%",0); ?>;

@@ -55,7 +55,7 @@
 | math、lfo、delay、saturation → motion | ラック ID 19〜24 の共通処理。ホストは物理単位で値を渡し、Mix を適用する。状態は 10 セル、可変遅延用の 2 本のリングは別領域 |
 | math → dynamics | Press、Shell、Crown、Shard の共通処理。単体のメーターは panel の後に dynamics-panel を読み込む |
 | math → reverb | 8 本の帰還経路とステレオ出力。Mousse が最小例 |
-| preset → panel | 音色の照合・復元と画面部品。テーマは音色から独立させる |
+| panel → preset | 画面部品。部分変更の照合・復元メニューが必要な製品だけ preset を追加。テーマは音色から独立させる |
 
 ## 共通処理の追加と検証
 

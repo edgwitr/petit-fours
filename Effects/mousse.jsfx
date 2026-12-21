@@ -5,7 +5,6 @@ tags: reverb stereo
 <? include("recipe-mousse.jsfx-inc"); ?>
 import math.jsfx-inc
 import reverb.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right
@@ -26,24 +25,6 @@ spl1=room.out_r;
 
 @gfx 480 310
 ui_begin(480,310,"MOUSSE","STEREO REVERB",0.83,0.73,1,0.43922,0.26275,0.57255);
-ui_bank();
-<? initial(4); ?>
-ui_entry("Drum Booth");
-  ui_param(2); ui_param(0.4); ui_param(8700); ui_param(13);
-ui_end_entry();
-ui_entry("Velvet Room");
-  ui_param(9); ui_param(1.1); ui_param(3200); ui_param(20);
-ui_end_entry();
-ui_entry("Silver Plate");
-  ui_param(38); ui_param(2.4); ui_param(11300); ui_param(26);
-ui_end_entry();
-ui_entry("Long Chapel");
-  ui_param(48); ui_param(6.5); ui_param(4200); ui_param(32);
-ui_end_entry();
-ui_entry("Midnight Send");
-  ui_param(65); ui_param(9); ui_param(2400); ui_param(100);
-ui_end_entry();
-ui_factory(480);
 
 ui_panel(14,49,452,105);
 ui_caption(27,67,"DECAY   /   -60 dB");

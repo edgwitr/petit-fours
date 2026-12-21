@@ -14,8 +14,8 @@ control(8,"Unit",0,0,1,1,"{Beats,Hz}");
 import lfo.jsfx-inc
 import pattern.jsfx-inc
 import curve.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
+import preset.jsfx-inc
 import pattern-panel.jsfx-inc
 import pattern-source.jsfx-inc
 in_pin:A Left

@@ -8,7 +8,6 @@ import dynamics.jsfx-inc
 import filter.jsfx-inc
 import delay.jsfx-inc
 import bands.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right
@@ -33,12 +32,6 @@ peak_l=pf_peak_hold(peak_l,spl0,decay); peak_r=pf_peak_hold(peak_r,spl1,decay);
 
 @gfx 530 280
 ui_begin(530,280,"DOMINO","M/S MATRIX",0.62,0.85,1,0.12,0.35,0.55);
-ui_bank();
-<? initial(2); ?>
-ui_entry("Mid Focus"); ui_param(0); ui_param(-10); ui_end_entry();
-ui_entry("Side Lift"); ui_param(0); ui_param(3); ui_end_entry();
-ui_entry("Narrow"); ui_param(0); ui_param(-6); ui_end_entry();
-ui_factory(530);
 ui_panel(14,52,502,64);
 ui_ink(); ui_text(265,72,"L/R to M/S or M/S to L/R   •   trims after conversion",1,1);
 ui_color(); ui_box(26,91,478*min(1,peak_l),5);

@@ -7,7 +7,6 @@ import math.jsfx-inc
 import lfo.jsfx-inc
 import delay.jsfx-inc
 import time.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 import time-panel.jsfx-inc
 in_pin:Left
@@ -27,12 +26,6 @@ spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
 ui_begin(604,304,"CONFETTI","LIVE GRAINS",0.88,0.68,1,0.48,0.20,0.57);
-ui_bank();
-<? initial(5); ?>
-ui_entry("Sparks"); ui_param(36); ui_param(12); ui_param(52); ui_param(110); ui_param(260); ui_end_entry();
-ui_entry("Paper Sky"); ui_param(120); ui_param(-5); ui_param(65); ui_param(240); ui_param(375); ui_end_entry();
-ui_entry("Dust"); ui_param(18); ui_param(3); ui_param(55); ui_param(55); ui_param(75); ui_end_entry();
-ui_factory(604);
 ui_time(41);
 ui_panel(14,150,576,120);
 <? knob(1,72,211,"Size","%.0f ms",1); ?>;

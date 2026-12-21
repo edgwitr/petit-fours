@@ -1,4 +1,4 @@
-// Factory data and recognition. ui_factory in panel renders the prepared menu.
+// Partial recalls only. Import after panel.jsfx-inc.
 @init
 // One list supplies both the menu and exact preset recognition.
 // Rebuild from live values so host recall and automation also update the label.
@@ -25,4 +25,25 @@ function ui_end_entry() (
     strcat(#ui_menu,"!");
   );
   strcat(#ui_menu,#ui_entry_name);
+);
+
+function ui_factory(width) local(x,hot) (
+  ui_pick>0 ? (
+    sliderchange(2^ui_param_id-1);
+    ui_changed();
+    ui_pick=0;
+  );
+  x=width/2-70;
+  hot=ui_hit(x,4,140,42);
+  hot ? ui_color() : ui_pair(0.94902,0.89412,0.81961,0.245,0.195,0.205);
+  ui_praline(x,4,140,42);
+  hot ? ui_pair(1.0,0.99608,0.99216,0.1,0.08,0.09) : ui_color();
+  ui_text(x+64,15,"FACTORY",3,1);
+  ui_line(x+122,23,x+126,27); ui_line(x+126,27,x+130,23);
+  !hot ? ui_ink();
+  ui_text(x+64,32,#ui_patch_name,1,1);
+  hot && ui_click ? (
+    // Apply the selected entry during the next drawing pass.
+    ui_pick=ui_popup(x,46,#ui_menu);
+  );
 );

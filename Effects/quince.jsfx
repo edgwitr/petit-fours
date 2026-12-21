@@ -8,7 +8,6 @@ import dynamics.jsfx-inc
 import filter.jsfx-inc
 import delay.jsfx-inc
 import bands.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right
@@ -35,12 +34,6 @@ peak_l=pf_peak_hold(peak_l,spl0,decay); peak_r=pf_peak_hold(peak_r,spl1,decay);
 
 @gfx 530 280
 ui_begin(530,280,"QUINCE","DYNAMIC EQ",0.62,0.85,1,0.12,0.35,0.55);
-ui_bank();
-<? initial(4); ?>
-ui_entry("Box Control"); ui_param(380); ui_param(-24); ui_param(5); ui_param(1.8); ui_end_entry();
-ui_entry("Pick Edge"); ui_param(3400); ui_param(-28); ui_param(7); ui_param(2); ui_end_entry();
-ui_entry("Ring Out"); ui_param(880); ui_param(-26); ui_param(9); ui_param(6); ui_end_entry();
-ui_factory(530);
 ui_panel(14,52,502,64);
 ui_ink(); ui_text(265,72,"Range limits the cut around Frequency",1,1);
 ui_color(); ui_box(26,91,478*min(1,peak_l),5);

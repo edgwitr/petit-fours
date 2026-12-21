@@ -16,7 +16,6 @@ import voice.jsfx-inc
 import midi.jsfx-inc
 import layer-voice.jsfx-inc
 import modes.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
@@ -70,12 +69,6 @@ spl0=spl1=sum*layer_gain;
 
 @gfx 604 220
 ui_begin(604,220,"MALLET","PUDDING",0.95,0.77,0.43,0.52,0.26,0.08);
-ui_bank();
-<? initial(6); ?>
-ui_entry("Maple"); ui_param(0); ui_param(74); ui_param(1.3); ui_param(29); ui_param(360); ui_param(-16); ui_end_entry();
-ui_entry("Bronze"); ui_param(100); ui_param(79); ui_param(4.5); ui_param(22); ui_param(1300); ui_param(-19); ui_end_entry();
-ui_entry("Felt"); ui_param(26); ui_param(20); ui_param(2.7); ui_param(40); ui_param(720); ui_param(-17); ui_end_entry();
-ui_factory(604);
 ui_panel(14,56,576,128);
 <? knob(1,62,120,"Metal","%.0f %%",0); ?>;
 <? knob(2,158,120,"Hardness","%.0f %%",0); ?>;

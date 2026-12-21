@@ -5,7 +5,6 @@ tags: saturation distortion waveshaper stereo
 <? include("recipe-caramel.jsfx-inc"); ?>
 import math.jsfx-inc
 import saturation.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right
@@ -56,25 +55,6 @@ over = level >= 1 ? srate : max(0, over - 1);
 
 @gfx 500 350
 ui_begin(500,350,"CARAMEL","WAVESHAPER",1,0.61,0.44,0.61176,0.21961,0.09412);
-ui_bank();
-<? initial(5); ?>
-ui_entry("Silk Bus");
-  ui_param(4); ui_param(0); ui_param(100); ui_param(28);
-  ui_param(-0.5);
-ui_end_entry();
-ui_entry("Warm Keys");
-  ui_param(9); ui_param(1); ui_param(100); ui_param(45);
-  ui_param(-2);
-ui_end_entry();
-ui_entry("Bass Ember");
-  ui_param(14); ui_param(1); ui_param(100); ui_param(62);
-  ui_param(-3);
-ui_end_entry();
-ui_entry("Drum Edge");
-  ui_param(18); ui_param(2); ui_param(100); ui_param(33);
-  ui_param(-3);
-ui_end_entry();
-ui_factory(500);
 
 ui_panel(14,49,472,113);
 ui_choice(2,0,0,16,171,156,"Silk");

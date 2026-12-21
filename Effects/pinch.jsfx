@@ -3,7 +3,6 @@ options:gmem=PetitFoursTheme
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-pinch.jsfx-inc"); ?>
 import math.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right
@@ -25,21 +24,6 @@ spl1 *= gain;
 
 @gfx 440 210
 ui_begin(440,210,"PINCH","STEREO GAIN",1,0.89,0.69,0.44706,0.28235,0.13333);
-ui_bank();
-<? initial(1); ?>
-ui_entry("Soft Trim");
-  ui_param(-3);
-ui_end_entry();
-ui_entry("Half Level");
-  ui_param(-6);
-ui_end_entry();
-ui_entry("Headroom");
-  ui_param(-12);
-ui_end_entry();
-ui_entry("Quiet Check");
-  ui_param(-24);
-ui_end_entry();
-ui_factory(440);
 
 ui_panel(14,50,412,124);
 <? knob(1,103,111,"Gain","%.1f dB",0); ?>;

@@ -12,7 +12,6 @@ control(6,"Out (%)",50,0,100,0.01,"");
 ?>
 import math.jsfx-inc
 import osc.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right
@@ -46,12 +45,6 @@ strcpy(#ui_hint,slider2<20 ? "Below 20 Hz: Out only. Use low rates for parameter
   slider4 ? "Continuous tone on L + R. Level affects audio only." :
   "Out updates once per block. Use low rates for modulation.");
 ui_begin(600,294,"SUGAR","OSCILLATOR",0.53,0.89,0.77,0.05,0.40,0.33);
-ui_bank();
-<? initial(4); ?>
-ui_entry("Ramp"); ui_param(2); ui_param(0.5); ui_param(-30); ui_param(0); ui_end_entry();
-ui_entry("Pulse"); ui_param(3); ui_param(2); ui_param(-30); ui_param(0); ui_end_entry();
-ui_entry("A3 Tone"); ui_param(0); ui_param(220); ui_param(-30); ui_param(1); ui_end_entry();
-ui_factory(600);
 ui_panel(14,52,572,46);
 ui_choice(1,0,0,26,60,136,"Sine"); ui_choice(1,1,0,163,60,136,"Tri");
 ui_choice(1,2,0,300,60,136,"Saw"); ui_choice(1,3,0,437,60,136,"Pulse");

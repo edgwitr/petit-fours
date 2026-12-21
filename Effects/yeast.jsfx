@@ -13,7 +13,6 @@ import math.jsfx-inc
 import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:A Left
 in_pin:A Right
@@ -42,11 +41,6 @@ remaining==0 ? (slider6=100*value; sliderchange(32););
 
 @gfx 520 230
 ui_begin(520,230,"YEAST","MIDI ADSR",0.96,0.70,0.53,0.56,0.23,0.09);
-ui_bank();
-<? initial(4); ?>
-ui_entry("Snap"); ui_param(4); ui_param(180); ui_param(0); ui_param(140); ui_end_entry();
-ui_entry("Rise"); ui_param(950); ui_param(600); ui_param(78); ui_param(950); ui_end_entry();
-ui_factory(520);
 ui_panel(14,50,492,122);
 <? knob(1,76,110,"Attack","%.0f ms",1); ?>;
 <? knob(2,198,110,"Decay","%.0f ms",1); ?>;

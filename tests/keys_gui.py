@@ -37,7 +37,7 @@ gfx_printf(!bad && lo<hi && gates>0 && clocks>gates && peak>0 ? "PASS" : "Check 
 ''')
 project=(root/'Examples/SugarKeys.RPP').read_text().replace('MAINSEND 1','MAINSEND 0')
 extra='      BYPASS 0 0 0\n      <JS "petit-fours/keys-check.jsfx" ""\n        -\n      >\n'
-for dst,(src,param) in enumerate([(1,6),(1,7),(2,4),(3,5)]):
+for dst,(src,param) in enumerate([(1,5),(1,6),(2,3),(3,4)]):
     extra+=f'      <PROGRAMENV {dst} 0\n        PARAMBASE {-24 if dst==1 else 0}\n        PLINK 1 {src}:{src-6} {param} 0\n      >\n'
 s=project.replace('SHOW 2\n      LASTSEL 1','SHOW 7\n      LASTSEL 6')
 s=s.replace('    >\n    <ITEM',extra+'      WAK 0 0\n    >\n    <ITEM',1)

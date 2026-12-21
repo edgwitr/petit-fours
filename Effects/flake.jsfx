@@ -7,7 +7,6 @@ control(1,"Copy",100,0,100,0.1,"");
 ?>
 import math.jsfx-inc
 import route.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:A Left
 in_pin:A Right
@@ -24,10 +23,5 @@ pf_split(spl0,spl1,x);
 
 @gfx 520 210
 ui_begin(520,210,"FLAKE","SPLITTER",0.96,0.70,0.53,0.56,0.23,0.09);
-ui_bank();
-<? initial(1); ?>
-ui_entry("Dry"); ui_param(0); ui_end_entry();
-ui_entry("Light"); ui_param(25); ui_end_entry();
-ui_factory(520);
 ui_panel(14,50,492,122);
 <? knob(1,260,110,"Copy","%.1f %%",0); ?>;

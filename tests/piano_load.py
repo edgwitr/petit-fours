@@ -5,7 +5,7 @@ import re
 import sys
 import tempfile
 from pathlib import Path
-from native_source import fx
+from native_source import fx, preset_bank
 
 probe = fx/'financier-load-check.jsfx'
 title = 'desc:Piano load QA\n'
@@ -22,11 +22,10 @@ layer = (fx/'layer-voice.jsfx-inc').read_text().split('@init')[1]
 head = head.replace('import layer-voice.jsfx-inc', '').replace('@init', '@init\n'+layer.replace('pf_midi_block();', ''))
 sample = sample.replace('spl0=spl1=', 'qa_out=')
 assert 'function pf_layer_block' in head and 'qa_out=' in sample
-rows = re.findall(r'ui_entry\("(.*?)"\); (.*?)ui_end_entry', src)
+rows = preset_bank(fx/'financier.jsfx')
 assert len(rows)==3
 presets = ''
-for i, (name, params) in enumerate(rows):
-    values = re.findall(r'ui_param\((.*?)\)', params)
+for i, (name, values) in enumerate(rows.items()):
     assert len(values)==6
     presets += f'qa_bank=={i} ? (strcpy(#qa_name,"{name}");' + ''.join(
         f'qa_param[{j}]={v};' for j,v in enumerate(values,1)) + ');\n'

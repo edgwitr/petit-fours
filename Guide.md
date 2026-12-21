@@ -2,7 +2,7 @@
 
 REAPER 用のシンセ、エフェクト、変調モジュール、計測器全91種。Init を除く234種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
 
-[導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。REAPER 7.35 で動作確認。JSFX の編集・使用に Python や事前ビルドは不要。
+[導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
 ## 入口
 
@@ -530,13 +530,13 @@ REAPER からは Output、グループ A の ADSR、Macro 1〜8、Assort Mix と
 ## インストール
 
 1. REAPER の Options → Show REAPER resource path in explorer/finder でリソースフォルダを開く。
-2. その中に `Effects/petit-fours` を作り、配布元の `Effects` の中身をまとめてコピーする。例として `Effects/petit-fours/cinnamon.jsfx` と `Effects/petit-fours/panel.jsfx-inc` が同じ階層に並ぶ。開発時は `petit-fours` を配布元の `Effects` へのシンボリックリンクにしてもよい。
+2. その中に `Effects/petit-fours` を作り、配布元の `Effects` の中身を `.jsfx.rpl` も含めてまとめてコピーする。例として `Effects/petit-fours/cinnamon.jsfx` と `Effects/petit-fours/panel.jsfx-inc` が同じ階層に並ぶ。開発時は `petit-fours` を配布元の `Effects` へのシンボリックリンクにしてもよい。
 3. FX ブラウザを更新し、`Petit Fours` で検索する。デモはこのフォルダ名で FX を参照する。
 4. Examples は任意の場所にフォルダごと置く。
 5. 任意で [テーマ連動](Actions/README.md#テーマ連動) を有効にする。配布元の `Actions/Theme Setup.lua` を REAPER のアクション一覧から一度実行し、Yes を選んで再起動する。Effects だけを導入すると JSFX は Chocolat 表示になる。
 
 [FXCheck.RPP](Examples/FXCheck.RPP) では同じフォルダの [Sprout.wav](Examples/Sprout.wav) を使い、曲全体でエフェクトを試せる。
-最初は原音に近い設定。Crumb の FACTORY から Arcade を選んで比較する。
+最初は原音に近い設定。Crumb の FX 画面上部で PF Arcade を選んで比較する。
 
 ## FACTORY プリセット
 
@@ -544,8 +544,12 @@ REAPER からは Output、グループ A の ADSR、Macro 1〜8、Assort Mix と
 
 Assort 左下の Factory presets と Charlotte 右上の FX + Mods presets から Peach Melba、Carousel、Sugar Glass、Praline Sundae、Sugar Dip、Honey Twist、Reel Cream、Ginger Snap、Sugar Rush、Cafe Creme、Mille Stripe を選べる。Empty rack は全レーンを空にする。
 
-FACTORY から音色を選ぶと、その製品の設定が切り替わる。
-音色名が表示される製品では、現在の設定と一致するプリセット名をボタンに表示し、メニューではチェックを付ける。どれにも一致しないときは Custom と表示する。Init は初期値に戻す。現在の設定を残したいときは先に REAPER のプリセットとして保存する。
+**73 製品・221 音色**は REAPER の FX 画面上部のプリセット欄から選ぶ。一覧の名前には `PF ` が付く。初期値に戻すには Reset to factory default を選ぶ。編集した音色は「+」の Save preset で別名保存しておくと、配布音色の更新と区別できる。
+
+音色が表示されないときは JSFX と同じ場所に対応するファイル（例 `crumb.jsfx.rpl`）があるか確認し、「+」の Import preset library から読み込む。同名の自作音色を残すには Import with new name を選ぶ。
+
+**部分変更用の 13 種**は各製品内から選ぶ。Biscuit のキットは打ち込みを保持し、Ganache の設定は取り込んだ IR データを保持する。Sesame・Icing はパターンや描画、Tiramisu はマップを切り替える。以下の表では標準音色の `PF ` を省略した。
+
 更新前の画面が残っている場合は JSFX を再読み込みする。Midnight Send は残響のみのセンド用。
 
 | FX | プリセット |

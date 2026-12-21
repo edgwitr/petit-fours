@@ -12,7 +12,6 @@ import dynamics.jsfx-inc
 import bands.jsfx-inc
 import saturation.jsfx-inc
 import space.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 import space-panel.jsfx-inc
 in_pin:Left
@@ -34,12 +33,6 @@ spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
 ui_begin(604,304,"CHANTILLY","VOCODER",0.88,0.68,1,0.48,0.20,0.57);
-ui_bank();
-<? initial(5); ?>
-ui_entry("Choir"); ui_param(220); ui_param(160); ui_param(85); ui_param(0); ui_param(8); ui_end_entry();
-ui_entry("Robot"); ui_param(82.4); ui_param(34); ui_param(100); ui_param(0); ui_param(6); ui_end_entry();
-ui_entry("Key 3+4"); ui_param(110); ui_param(85); ui_param(100); ui_param(100); ui_param(9); ui_end_entry();
-ui_factory(604);
 ui_space(46);
 ui_panel(14,150,576,120);
 <? knob(1,72,211,"Pitch","%.1f Hz",1); ?>;

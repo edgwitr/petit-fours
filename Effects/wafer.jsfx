@@ -8,8 +8,8 @@ control(3,"Out (%)",0,0,100,0.01,"");
 ?>
 import lfo.jsfx-inc
 import pattern.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
+import preset.jsfx-inc
 import pattern-panel.jsfx-inc
 import pattern-source.jsfx-inc
 in_pin:A Left

@@ -9,8 +9,8 @@ import math.jsfx-inc
 import fft.jsfx-inc
 import media.jsfx-inc
 import impulse.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
+import preset.jsfx-inc
 import impulse-panel.jsfx-inc
 in_pin:Left
 in_pin:Right

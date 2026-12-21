@@ -7,7 +7,6 @@ control(2,"B",40,0,100,0.1,"");
 control(3,"C",25,0,100,0.1,"");
 control(4,"D",20,0,100,0.1,"");
 ?>
-import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right
@@ -21,11 +20,6 @@ spl1=spl1;
 
 @gfx 480 210
 ui_begin(480,210,"GLAZE","MACROS",0.45,0.91,0.77,0.05,0.40,0.33);
-ui_bank();
-<? initial(4); ?>
-ui_entry("Mist"); ui_param(15); ui_param(22); ui_param(10); ui_param(8); ui_end_entry();
-ui_entry("Lagoon"); ui_param(65); ui_param(60); ui_param(40); ui_param(55); ui_end_entry();
-ui_factory(480);
 ui_panel(14,50,452,124);
 <? knob(1,72,111,"A","%.1f %%",0); ?>;
 <? knob(2,184,111,"B","%.1f %%",0); ?>;

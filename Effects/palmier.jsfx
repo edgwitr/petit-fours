@@ -7,7 +7,6 @@ import math.jsfx-inc
 import lfo.jsfx-inc
 import delay.jsfx-inc
 import motion.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 import motion-panel.jsfx-inc
 in_pin:Left
@@ -36,12 +35,6 @@ spl1=pf_fade(spl1,fx.right,v3);
 
 @gfx 530 310
 ui_begin(530,310,"PALMIER","WAVEFOLDER",0.84,0.67,1,0.45,0.24,0.62);
-ui_bank();
-<? initial(4); ?>
-ui_entry("Butter Fold"); ui_param(9); ui_param(75); ui_param(38); ui_param(6800); ui_end_entry();
-ui_entry("Origami"); ui_param(24); ui_param(0); ui_param(56); ui_param(9600); ui_end_entry();
-ui_entry("Brass Leaf"); ui_param(18); ui_param(45); ui_param(70); ui_param(4200); ui_end_entry();
-ui_factory(530);
 ui_motion(22,0,slider1,slider2*0.01,slider4);
 ui_panel(14,155,502,120);
 <? voice_knob(1,81,217); ?>;

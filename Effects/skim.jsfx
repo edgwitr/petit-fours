@@ -9,7 +9,6 @@ import filter.jsfx-inc
 import dynamics.jsfx-inc
 import bands.jsfx-inc
 import cleanup.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 import cleanup-panel.jsfx-inc
 in_pin:Left
@@ -29,12 +28,6 @@ spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
 ui_begin(604,304,"SKIM","DC CUT",0.88,0.68,1,0.48,0.20,0.57);
-ui_bank();
-<? initial(2); ?>
-ui_entry("Offset"); ui_param(3); ui_param(100); ui_end_entry();
-ui_entry("Subsonic"); ui_param(16); ui_param(100); ui_end_entry();
-ui_entry("Rumble"); ui_param(35); ui_param(100); ui_end_entry();
-ui_factory(604);
 ui_cleanup(48);
 ui_panel(14,150,576,120);
 <? knob(1,158,211,"Cutoff","%.1f Hz",1); ?>;

@@ -17,7 +17,6 @@ import math.jsfx-inc
 import contour.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:A Left
 in_pin:A Right
@@ -55,11 +54,6 @@ remaining-=1;
 
 @gfx 520 356
 ui_begin(520,356,"PEEL","MIDI MSEG",0.96,0.70,0.53,0.56,0.23,0.09);
-ui_bank();
-<? initial(8); ?>
-ui_entry("Double"); ui_param(50); ui_param(100); ui_param(100); ui_param(250); ui_param(100); ui_param(0); ui_param(100); ui_param(0); ui_end_entry();
-ui_entry("Swell"); ui_param(700); ui_param(500); ui_param(800); ui_param(900); ui_param(50); ui_param(35); ui_param(100); ui_param(0); ui_end_entry();
-ui_factory(520);
 ui_panel(14,50,492,122);
 <? knob(1,76,110,"Rise","%.0f ms",1); ?>;
 <? knob(2,198,110,"Fall","%.0f ms",1); ?>;

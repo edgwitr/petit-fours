@@ -7,7 +7,6 @@ import math.jsfx-inc
 import lfo.jsfx-inc
 import delay.jsfx-inc
 import time.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 import time-panel.jsfx-inc
 in_pin:Left
@@ -27,12 +26,6 @@ spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
 ui_begin(604,304,"MILLEFEUILLE","MULTI TAP",0.88,0.68,1,0.48,0.20,0.57);
-ui_bank();
-<? initial(6); ?>
-ui_entry("Triplet"); ui_param(167); ui_param(35); ui_param(40); ui_param(333); ui_param(500); ui_param(72); ui_end_entry();
-ui_entry("Pan Parade"); ui_param(75); ui_param(28); ui_param(48); ui_param(225); ui_param(450); ui_param(100); ui_end_entry();
-ui_entry("Courtyard"); ui_param(29); ui_param(18); ui_param(30); ui_param(51); ui_param(83); ui_param(45); ui_end_entry();
-ui_factory(604);
 ui_time(34);
 ui_panel(14,150,576,120);
 <? knob(1,62,211,"Early","%.1f ms",1); ?>;

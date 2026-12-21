@@ -11,7 +11,8 @@ if '--clean' in sys.argv:
         fixture.unlink()
     sys.exit()
 s=(fx/'biscuit.jsfx').read_text().replace('desc:Petit Fours - Biscuit','desc:Biscuit QA')
-s=s.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
+for lib in ('preset.jsfx-inc','panel.jsfx-inc'):
+    s=s.replace('import '+lib,'').replace('@init',(fx/lib).read_text()+'\n',1)
 s=s.replace('gfx_showmenu(items)','qa_menu')
 for key in ('x','y','cap'):
     s=s.replace('mouse_'+key,'qa_'+key)

@@ -7,7 +7,6 @@ import math.jsfx-inc
 import lfo.jsfx-inc
 import delay.jsfx-inc
 import motion.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 import motion-panel.jsfx-inc
 in_pin:Left
@@ -35,12 +34,6 @@ spl1=pf_fade(spl1,fx.right,v3);
 
 @gfx 530 310
 ui_begin(530,310,"HONEYCOMB","COMB",1,0.84,0.44,0.54,0.33,0.05);
-ui_bank();
-<? initial(3); ?>
-ui_entry("Amber Strings"); ui_param(110); ui_param(86); ui_param(42); ui_end_entry();
-ui_entry("Glass Teeth"); ui_param(740); ui_param(-78); ui_param(48); ui_end_entry();
-ui_entry("Hollow Key"); ui_param(330); ui_param(68); ui_param(57); ui_end_entry();
-ui_factory(530);
 ui_motion(21,0,slider1,slider2*0.01,0);
 ui_panel(14,155,502,120);
 <? knob(1,102,217,"Frequency","%.0f Hz",1); ?>;

@@ -52,11 +52,11 @@ chain='''      SHOW 3
       >
       <PROGRAMENV 0 0
         PARAMBASE 0
-        PLINK 1 0:-2 5 0
+        PLINK 1 0:-2 4 0
       >
       <PROGRAMENV 1 0
         PARAMBASE 0
-        PLINK 1 1:-1 5 0
+        PLINK 1 1:-1 4 0
       >
       WAK 0 0
     >

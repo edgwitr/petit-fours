@@ -12,7 +12,6 @@ control(7,"Out (%)",0,0,100,0.0001,"");
 control(8,"Tune (st)",0,-24,24,1,"");
 ?>
 import pitch.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 import pitch-panel.jsfx-inc
 in_pin:Left
@@ -36,11 +35,6 @@ function key_label(n) (
   n==8 ? "G#" : n==9 ? "A" : n==10 ? "A#" : "B";
 );
 ui_begin(520,344,"TAPIOCA","QUANTIZER",0.96,0.70,0.53,0.56,0.23,0.09);
-ui_bank();
-<? initial(5); ?>
-ui_entry("Rose Major"); ui_param(50); ui_param(60); ui_param(7); ui_param(1); ui_param(0); ui_end_entry();
-ui_entry("Black Sesame"); ui_param(50); ui_param(57); ui_param(14); ui_param(3); ui_param(9); ui_end_entry();
-ui_factory(520);
 ui_panel(14,50,492,252);
 ui_choice(4,0,0,21,60,120,"Chromatic"); ui_choice(4,1,0,141,60,120,"Major");
 ui_choice(4,2,0,261,60,120,"Minor"); ui_choice(4,3,0,381,60,120,"Min pent");

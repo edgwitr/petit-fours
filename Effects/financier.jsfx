@@ -17,7 +17,6 @@ import voice.jsfx-inc
 import midi.jsfx-inc
 import layer-voice.jsfx-inc
 import modes.jsfx-inc
-import preset.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
@@ -103,12 +102,6 @@ spl0=spl1=piano_out*piano_gain;
 
 @gfx 604 220
 ui_begin(604,220,"PIANO","PUDDING",0.95,0.77,0.43,0.52,0.26,0.08);
-ui_bank();
-<? initial(6); ?>
-ui_entry("Felt"); ui_param(42); ui_param(35); ui_param(4.2); ui_param(15); ui_param(205); ui_param(-12); ui_end_entry();
-ui_entry("Grand"); ui_param(79); ui_param(27); ui_param(6.5); ui_param(9); ui_param(310); ui_param(-14); ui_end_entry();
-ui_entry("Tack"); ui_param(97); ui_param(11); ui_param(2.7); ui_param(75); ui_param(140); ui_param(-13); ui_end_entry();
-ui_factory(604);
 ui_panel(14,56,576,128);
 <? knob(1,62,120,"Hammer","%.0f %%",0); ?>;
 <? knob(2,158,120,"Strike","%.0f %%",0); ?>;

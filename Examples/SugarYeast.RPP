@@ -20,7 +20,7 @@
       >
       <PROGRAMENV 0 0
         PARAMBASE 0
-        PLINK 1 0:-1 5 0
+        PLINK 1 0:-1 4 0
       >
       WAK 0 0
       BYPASS 0 0 0
@@ -44,7 +44,7 @@
       >
       <PROGRAMENV 0 0
         PARAMBASE 0
-        PLINK 1 4:-1 5 0
+        PLINK 1 4:-1 4 0
       >
       WAK 0 0
     >
