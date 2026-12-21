@@ -1,5 +1,10 @@
 # REAPER で試すこと
 
+## Cacao・Almond の共通メニュー
+
+- [x] 2026-12-21 REAPER 7.86 で [発音検査](tests/ingredients.py) は Charlotte、Patisserie とも新規・再読込で各 19/19。保存した Cacao と Almond の選択値を読み出してから全組み合わせを再構築し、各 4096 サンプルの絶対値の和を比較。聴感評価は含めない。
+- [x] Chocolat で Cacao、Whipped Cream で Almond を両ホストの通常幅・約 75% 幅で目視。縮小と配色は検査用コピーで指定。メニューの戻り値を模擬した操作検査は [Charlotte](tests/charlotte_gui.py) 66/66、[Patisserie](tests/patisserie_gui.py) 410/410。片方の変更で他方を保ち、キャンセルで値が変わらない。
+
 ## Charlotte v16 と同梱音色の整理
 
 - [x] REAPER 7.86 の [接続検査](tests/charlotte_gui.py) は Chocolat と Whipped Cream の通常幅と縮小幅で各 63/63。メニューは模擬入力。FM と Ring の計算、16 行接続、循環拒否、移動・削除も検査した。

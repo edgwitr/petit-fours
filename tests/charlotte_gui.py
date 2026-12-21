@@ -53,6 +53,9 @@ click(815,272,'osc_links[19]')
 click(80,104,'!gen_sel')
 click(550,272,'osc_links[0]==5 && osc_links[1]==3',menu=7)
 click(80,134,'gen_sel==1')
+click(540,72,'pf_stack_row(lane,2)[6]==1',menu=2)
+click(780,72,'pf_stack_row(lane,2)[6]==7',menu=3)
+click(540,72,'pf_stack_row(lane,2)[6]==7')
 src = native_source.host_sections(fx/'charlotte.jsfx').replace('desc:Petit Fours - Charlotte','desc:Charlotte GUI check')
 src = src.replace('import cinnamon-panel.jsfx-inc','').replace('@init',(fx/'cinnamon-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import sample-bank-panel.jsfx-inc','').replace('@init',(fx/'sample-bank-panel.jsfx-inc').read_text()+'\n',1)
@@ -61,6 +64,7 @@ src=src.replace('import pattern-panel.jsfx-inc','').replace('@init',(fx/'pattern
 src = src.replace('import wavetable-panel.jsfx-inc','').replace('@init',(fx/'wavetable-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import link-panel.jsfx-inc','').replace('@init',(fx/'link-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import impulse-panel.jsfx-inc','').replace('@init',(fx/'impulse-panel.jsfx-inc').read_text()+'\n',1)
+src = src.replace('import ingredient-panel.jsfx-inc','').replace('@init',(fx/'ingredient-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
 src=src.replace('gfx_showmenu(items)','qa_menu')
 src = src.replace('mouse_x','qa_x').replace('mouse_y','qa_y').replace('mouse_cap','qa_cap')
@@ -250,7 +254,7 @@ qa_frame==3 ? (
     qa_c=pf_osc_record(qa_order,3)[5]; qa_d=pf_osc_record(qa_order,4)[5];
     qa_grains+=abs(pf_osc_record(qa_order,5)[5]);
     qa_ring+=abs(qa_d-0.5*qa_c*pf_osc_tick(1204500,1,qa_dt));
-    qa_fm+=abs(qa_b-qa_plan[11]*pf_cacao(1204600,qa_dt*(1+qa_a),!qa_phase,qa_plan[13],qa_plan[14]));
+    qa_fm+=abs(qa_b-qa_plan[11]*pf_cacao(1204600,qa_dt*(1+qa_a),!qa_phase,qa_plan[13],qa_plan[14],qa_plan[15]));
     qa_leak+=abs(qa_gen.left-qa_b-qa_d); qa_phase+=1;
   );
   qa_grains>1 && qa_leak<0.001 ? qa_pass+=1 : strcat(#qa_fail," taps");

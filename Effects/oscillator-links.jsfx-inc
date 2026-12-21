@@ -73,8 +73,8 @@ local(r,q,b,s,mode,input_sample,step,k,fresh,y) (
     k==5 ? (
       fresh ? b[1]=q[1] : b[1]+=slew*(q[1]-b[1]);
       y=pf_wave_tick(b,pf_wave_bank(bank,q[5]),step,b[1]);
-    ) : k==8 ? y=pf_cacao(b,step,fresh,q[4],q[5]) :
-    k==9 ? y=pf_almond(b,step,fresh,q[4],q[5]) :
+    ) : k==8 ? y=pf_cacao(b,step,fresh,q[4],q[5],q[6]) :
+    k==9 ? y=pf_almond(b,step,fresh,q[4],q[5],q[6]) :
       y=pf_ice(b,q[8],step,fresh,q[4],q[5]);
     mode==2 ? y*=1-r[3]+input_sample;
     r[5]=y*(k==1 || k==5 ? q[3] : q[2]);

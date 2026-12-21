@@ -52,6 +52,7 @@ import ingredients.jsfx-inc
 import wavetable-user.jsfx-inc
 import wavetable-host.jsfx-inc
 import panel.jsfx-inc
+import ingredient-panel.jsfx-inc
 import sample-bank-panel.jsfx-inc
 import link-panel.jsfx-inc
 import wavetable-panel.jsfx-inc

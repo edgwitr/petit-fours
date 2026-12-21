@@ -29,8 +29,8 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,cv,src) 
         cv=c[5]+signals[r[2]]*r[8]*(k==19 ? 0.12 : 1);
         src=k==19 ? 13 : k==20 ? 2 : 3;
         v=b[src]!=p[3]; b[src]=p[3];
-        signals[i]=k==19 ? pf_cacao(b,dt,v,cv,c[6]) :
-          k==20 ? pf_almond(b,dt,v,cv,c[6]) : pf_ice(b,i,dt,v,cv,c[6]);
+        signals[i]=k==19 ? pf_cacao(b,dt,v,cv,c[6],c[7]) :
+          k==20 ? pf_almond(b,dt,v,cv,c[6],c[7]) : pf_ice(b,i,dt,v,cv,c[6]);
         audio[i]=signals[i]*c[4];
       ) : <? handles(engine_sampler); ?> ? (
         b[13]!=p[3] ? (b[0]=b[12]=0; b[13]=p[3];);

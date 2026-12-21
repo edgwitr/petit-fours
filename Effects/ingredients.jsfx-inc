@@ -1,25 +1,40 @@
-// Shared compact patches. Read-only tables live outside the saved patch.
+// Each row stores shape + 3 * spectrum. Only the compiled plan holds pointers.
 @init
-function pf_ingredients_init() local(i) (
-  cacao_ops=pf_reserve(16); almond_weights=pf_reserve(16);
-  // D -> C -> B -> A. Keep the carrier steady and let upper operators fade.
-  i=0; loop(4,
-    cacao_ops[i]=i==3 ? 5 : i+1;
-    cacao_ops[4+i]=1/(1+i);
-    cacao_ops[8+i]=exp(-i*1.5/srate);
-    cacao_ops[12+i]=i;
-    i+=1;
-  );
-  i=0; loop(16,
-    almond_weights[i]=pf_additive_weight(i+1,1,-6.0206);
-    i+=1;
+function pf_ingredient_valid(code) (code>=0 && code<9 && floor(code)==code;);
+function pf_ingredients_init() local(code,shape,spectrum,ops,weights,h,tilt,level,sum,almond_sum) (
+  cacao_ops=pf_reserve(9*16); almond_weights=pf_reserve(9*16);
+  code=0; loop(9,
+    shape=code%3; spectrum=floor(code/3);
+    ops=cacao_ops+16*code;
+    ops[0]=1;
+    ops[1]=spectrum==0 ? 2 : spectrum==1 ? 1 : 1.41;
+    ops[2]=spectrum==0 ? 3 : spectrum==1 ? 2 : 2.71;
+    ops[3]=spectrum==0 ? 5 : spectrum==1 ? 3 : 4.07;
+    // Chain, C and D into B, or all three into A.
+    h=0; loop(4,
+      ops[4+h]=1/(1+h);
+      ops[8+h]=exp(-h*1.5/srate);
+      ops[12+h]=min(h,3-shape);
+      h+=1;
+    );
+    weights=almond_weights+16*code;
+    tilt=spectrum==0 ? -6.0206 : spectrum==1 ? -12 : -3;
+    sum=0; h=1; loop(16,
+      level=shape==0 ? 1 : shape==1 ? ((h & (h-1)) ? 0.1 : 1) :
+        (h==1 || h%3==0 ? 1 : 0.1);
+      weights[h-1]=pf_additive_weight(h,level,tilt);
+      sum+=weights[h-1]; h+=1;
+    );
+    !code ? almond_sum=sum;
+    sum>almond_sum ? (h=0; loop(16,weights[h]*=almond_sum/sum; h+=1;););
+    code+=1;
   );
 );
-function pf_cacao(v,step,hit,depth,feedback) (
-  pf_fm_tick(v,cacao_ops,step,hit,max(0,min(12,depth)),feedback*0.01);
+function pf_cacao(v,step,hit,depth,feedback,ops) (
+  pf_fm_tick(v,ops,step,hit,max(0,min(12,depth)),feedback*0.01);
 );
-function pf_almond(v,step,hit,even,damp) (
-  pf_additive_tick(v,almond_weights,step,hit,damp,max(0,min(1,even*0.01)))*0.65;
+function pf_almond(v,step,hit,even,damp,weights) (
+  pf_additive_tick(v,weights,step,hit,damp,max(0,min(1,even*0.01)))*0.65;
 );
 function pf_ice(v,id,step,hit,pos,size) local(t) (
   t=pf_clip(pf_clip_refs()[id]);

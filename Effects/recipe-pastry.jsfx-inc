@@ -243,7 +243,8 @@ dial(11,"Out","%.1f %%",100,0.1,100,0.1,0);
 
 node(19,"Cacao","FM",14,1);
 adapter(engine_ingredient,"ingredient");
-prepare("c[0]=pf_semitones(s[5]);");
+stage==12 ? printf(" && (k!=%d || pf_ingredient_valid(r[9]))",kind);
+prepare("c[0]=pf_semitones(s[5]); c[7]=cacao_ops+16*s[9];");
 smooth(2,"c[0]",start_at_target);
 smooth(4,"s[4]*0.01",fade_from_zero);
 smooth(5,"s[6]",start_at_target);
@@ -259,7 +260,8 @@ dial(8,"CV amount","%+.0f %%",100,-100,100,1,0);
 
 node(20,"Almond","Additive",3,1);
 adapter(engine_ingredient,"ingredient");
-prepare("c[0]=pf_semitones(s[5]);");
+stage==12 ? printf(" && (k!=%d || pf_ingredient_valid(r[9]))",kind);
+prepare("c[0]=pf_semitones(s[5]); c[7]=almond_weights+16*s[9];");
 smooth(2,"c[0]",start_at_target);
 smooth(4,"s[4]*0.01",fade_from_zero);
 smooth(5,"s[6]",start_at_target);

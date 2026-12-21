@@ -102,6 +102,7 @@ function pf_stack_valid(base) local(i,id,seen,ok,finished,q,t) (
     seen & (1<<id) ? (
       !pf_stack_accepts(id,t) ? ok=0;
       t==7 && (q[5]<0 || q[5]>100 || q[6]<0 || q[6]>100 || q[4]<0 || q[4]>4 || q[4]!=floor(q[4])) ? ok=0;
+      (t==8 || t==9) && !pf_ingredient_valid(q[6]) ? ok=0;
       t==5 && !pf_table_valid(q[5]) ? ok=0;
     ) : t ? ok=0;
     id+=1;

@@ -147,6 +147,10 @@ function charlotte_ice_view(id,q,base) (
   ui_clip(id,342,204,504,32,q[4]*0.01+pf_stack_amount(pf_stack_links(lane,id)+24,lane_live+1));
   0;
 );
+function charlotte_ingredient_view(id,q,base) (
+  ui_ingredient(q+6,q[0]==8,454,57,416);
+  0;
+);
 function charlotte_plain_view(id,q,base) (0;);
 // Group A uses host sliders. Other groups use signed memory IDs.
 function charlotte_adsr_controls(g,x,y,dx)

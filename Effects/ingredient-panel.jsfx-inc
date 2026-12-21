@@ -1,0 +1,27 @@
+// Two independent three-way menus, shared by both oscillator hosts.
+@init
+function ui_ingredient(ptr,fm,x,y,width) local(column,scale,current,i,w,label,choice) (
+  w=(width-6)/2; column=0;
+  loop(2,
+    scale=column ? 3 : 1; current=floor(ptr[0]/scale)%3;
+    i=0; strcpy(#ingredient_menu,"");
+    loop(3,
+      label=fm ? (
+        column ? (i==0 ? "A-D   1 : 2 : 3 : 5" : i==1 ? "A-D   1 : 1 : 2 : 3" : "A-D   1 : 1.41 : 2.71 : 4.07") :
+          (i==0 ? "D > C > B > A" : i==1 ? "D + C > B > A" : "D + C + B > A")
+      ) : (
+        column ? (i==0 ? "-6 dB/oct" : i==1 ? "-12 dB/oct" : "-3 dB/oct") :
+          (i==0 ? "All harmonics" : i==1 ? "Octaves" : "Every third")
+      );
+      i ? strcat(#ingredient_menu,"|");
+      i==current ? (strcpy(#ingredient_label,label); strcat(#ingredient_menu,"!"););
+      strcat(#ingredient_menu,label);
+      i+=1;
+    );
+    ui_button(x,y,w,30,#ingredient_label,0) ? (
+      choice=ui_popup(x,y+30,#ingredient_menu)-1;
+      choice>=0 && choice!=current ? (ptr[0]+=(choice-current)*scale; ui_changed(););
+    );
+    x+=w+6; column+=1;
+  );
+);

@@ -50,7 +50,7 @@ function qa_patch(pick) local(a,b,c,d,r) (
 """
 src=src.replace('function macro_count',cases+'function macro_count').replace(
     '&& ui_popup(454,41,"Clear patch") ? pastry_reset();','? qa_patch(qa_pick);')
-for part in ('cinnamon-panel','sample-bank-panel','patisserie-file','patisserie-patch','patisserie-catalog','wavetable-panel','pattern-panel','pulse-panel','pitch-panel','link-panel','panel'):
+for part in ('cinnamon-panel','sample-bank-panel','patisserie-file','patisserie-patch','patisserie-catalog','wavetable-panel','pattern-panel','pulse-panel','pitch-panel','link-panel','ingredient-panel','panel'):
     name=part+'.jsfx-inc'
     src=src.replace('import '+name,'').replace('@init',(fx/name).read_text()+'\n',1)
 if wide:
@@ -312,6 +312,11 @@ qa_cap=qa_pick=0; qa_scale=min(gfx_w/974,gfx_h/668);
 steps=[
     (0,0,0,'pf_midi_event(144,69,127); check(!render(256) && patch_ok,"empty");'),
     (0,0,0,'check(!pastry_try(15,1,1,0),"missing");'),
+    (0,0,0,'selected=pastry_add(20);'),
+    (350,170,1,'check(pastry_row(model,1)[9]==2 && qa_undo==1,"harmonics");',3),
+    (555,170,1,'check(pastry_row(model,1)[9]==5 && qa_undo==1,"tilt");',2),
+    (350,170,1,'check(pastry_row(model,1)[9]==5 && !qa_undo,"cancelShape");'),
+    (490,25,1,'check(!pastry_count(model),"clearAlmond");',1),
     (175,83,1,'check(adding,"menu");'),
     (100,399,1,'qa_slice=pastry_row(model,1); check(qa_slice[0]==18 && qa_slice[1]==midi_gate,"sliceAdd");'),
     (603,231,1,'check(qa_slice[7]==4,"scrub");'),

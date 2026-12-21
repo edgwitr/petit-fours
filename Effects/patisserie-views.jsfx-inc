@@ -4,10 +4,8 @@ function option(r,cell,value,x,y,w) local(ptr,label) (
 );
 function ingredient_view(id,r) local(k) (
   k=r[0];
-  k==21 ? ui_clip(id,274,139,374,53,shown[6]*0.01) : (
-    ui_caption(285,165,k==19 ? "FM    D > C > B > A" : "16 HARMONICS");
-    ui_dim(); ui_text(285,193,k==19 ? "Ratios   5 : 3 : 2 : 1" : "Even controls the even harmonics.",1,0);
-  );
+  k==21 ? ui_clip(id,274,139,374,53,shown[6]*0.01) :
+    ui_ingredient(r+9,k==19,274,156,374);
   pastry_knob(k,r,6,335,290); pastry_knob(k,r,7,460,290); pastry_knob(k,r,8,585,290);
   pastry_knob(k,r,5,396,410); pastry_knob(k,r,4,524,410);
 );
