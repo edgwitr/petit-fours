@@ -19,6 +19,8 @@ Praline Sundae では 1 小節目の下降形が 3 小節目で上向きに変�
 
 ### Pudding の全楽器を聴く
 
+[Arco](Arco.RPP) は 96 BPM、6 小節。Cello、Viola、Violin の順で同じ旋律を弾き、4 小節目で三重奏になる。モジュレーションホイールは使わない。
+
 [Rosin](Rosin.RPP) は 96 BPM、4 小節。Viola が同じ旋律を 2 度弾く。2 度目の長い音にビブラートがかかり、Cello が低音で応える。
 
 [Nocturne](Nocturne.RPP) は 96 BPM、8 小節。冒頭はピアノの同じフレーズをペダルなし・ありの順で弾く。笛、クラリネット、金管が弱奏から順に加わり、最後は四重奏になる。

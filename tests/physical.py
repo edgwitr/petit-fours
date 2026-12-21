@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys
 import tempfile
-from native_source import PHYSICAL
+from native_source import PHYSICAL, host_sections
 
 fx = Path(__file__).resolve().parents[1]/'Effects'
 rate = int(sys.argv[1]) if len(sys.argv)>1 and sys.argv[1]!='--clean' else 0
@@ -12,7 +12,7 @@ for name in PHYSICAL:
         if dest.exists() and dest.read_text().startswith('desc:Physical QA'):
             dest.unlink()
         continue
-    code = (fx/(name+'.jsfx')).read_text().split('@gfx')[0]
+    code = host_sections(fx/(name+'.jsfx')).split('@gfx')[0]
     header, rest = code.split('@block')
     block, sample = rest.split('@sample')
     # No host MIDI in @gfx. Inject notes using the production voice allocator.
@@ -22,7 +22,7 @@ for name in PHYSICAL:
     sample = sample.replace('spl0=spl1=', 'qa_out=')
     header = header.replace(code.splitlines()[0], 'desc:Physical QA '+name)
     # Check the body independently of the string and the release envelope.
-    body_tick = 'bowed_body' if name=='croissant' else 'pf_body_tick'
+    body_tick = 'bowed_body' if 'function bowed_body(' in header else 'pf_body_tick'
     body = f"""
     qa_i=qa_tail=qa_late=0;
     loop(ceil(0.4*srate),
@@ -138,6 +138,9 @@ gfx_x=20; gfx_y=238;
 qa_done=1; gfx_x=20; gfx_y=20;
 gfx_printf("'''+name+'''   %d Hz    pitch / release   %s",srate,qa_bad ? "FAIL" : "PASS");
 '''
+    if name in ('cello','violin'):
+        notes = '36+12*qa_row' if name=='cello' else '62+14*qa_row'
+        test = test.replace('40+24*qa_row',notes)
     with dest.open('x') as f:
         f.write(test)
     with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix=name,delete=False) as f:

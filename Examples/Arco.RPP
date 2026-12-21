@@ -1,0 +1,189 @@
+<REAPER_PROJECT 0.1 "7.35" 0
+  TEMPO 96 4 4
+  <TRACK
+    LAYOUTS "Waffle" "Waffle"
+    TRACKHEIGHT 112 0 0 0 0 0
+    PEAKCOL 20811515
+    SEL 1
+    NAME "Pudding Violin / Cantabile"
+    VOLPAN 0.76 -0.28 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 1
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS "petit-fours/violin.jsfx" ""
+        64 62 22 31 215 -13 49
+      >
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 0
+      LENGTH 15
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 7680 90 4c 69
+        E 1200 80 4c 00
+        E 0 90 53 55
+        E 240 80 53 00
+        E 240 90 56 65
+        E 600 80 56 00
+        E 120 90 55 5a
+        E 408 80 55 00
+        E 72 90 51 62
+        E 864 80 51 00
+        E 96 90 4f 59
+        E 720 80 4f 00
+        E 0 90 51 55
+        E 360 80 51 00
+        E 120 90 53 5e
+        E 480 80 53 00
+        E 0 90 56 6a
+        E 720 80 56 00
+        E 0 90 54 59
+        E 432 80 54 00
+        E 48 90 53 5c
+        E 840 80 53 00
+        E 120 90 51 63
+        E 960 80 51 00
+        E 0 90 4f 57
+        E 480 80 4f 00
+        E 0 90 4e 59
+        E 720 80 4e 00
+        E 0 90 4a 54
+        E 480 80 4a 00
+        E 240 90 4c 63
+        E 864 80 4c 00
+        E 96 90 48 59
+        E 720 80 48 00
+        E 0 90 47 55
+        E 480 80 47 00
+        E 0 90 45 5a
+        E 480 80 45 00
+        E 0 90 47 60
+        E 1680 80 47 00
+        E 480 b0 7b 00
+      >
+    >
+  >
+  <TRACK
+    LAYOUTS "Waffle" "Waffle"
+    TRACKHEIGHT 112 0 0 0 0 0
+    PEAKCOL 20811515
+    SEL 0
+    NAME "Pudding Viola / Viola"
+    VOLPAN 0.93 0 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 0
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS "petit-fours/croissant.jsfx" ""
+        53 58 22 45 240 -14 32
+      >
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 0
+      LENGTH 15
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 3840 90 40 69
+        E 1200 80 40 00
+        E 0 90 47 55
+        E 240 80 47 00
+        E 240 90 4a 65
+        E 600 80 4a 00
+        E 120 90 49 5a
+        E 408 80 49 00
+        E 72 90 45 62
+        E 864 80 45 00
+        E 3936 90 40 56
+        E 960 80 40 00
+        E 240 90 43 52
+        E 480 80 43 00
+        E 0 90 45 60
+        E 960 80 45 00
+        E 240 90 43 52
+        E 840 80 43 00
+        E 120 90 42 5b
+        E 1200 80 42 00
+        E 240 90 3e 56
+        E 480 80 3e 00
+        E 240 90 3b 54
+        E 480 80 3b 00
+        E 240 90 40 5b
+        E 840 80 40 00
+        E 120 90 3c 5e
+        E 960 80 3c 00
+        E 240 90 3e 59
+        E 480 80 3e 00
+        E 0 90 40 57
+        E 1680 80 40 00
+        E 480 b0 7b 00
+      >
+    >
+  >
+  <TRACK
+    LAYOUTS "Waffle" "Waffle"
+    TRACKHEIGHT 112 0 0 0 0 0
+    PEAKCOL 20811515
+    SEL 0
+    NAME "Pudding Cello / Arco"
+    VOLPAN 0.86 0.23 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 0
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS "petit-fours/cello.jsfx" ""
+        72 70 16 44 330 -10 76
+      >
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 0
+      LENGTH 15
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 28 69
+        E 1200 80 28 00
+        E 0 90 2f 55
+        E 240 80 2f 00
+        E 240 90 32 65
+        E 600 80 32 00
+        E 120 90 31 5a
+        E 408 80 31 00
+        E 72 90 2d 62
+        E 864 80 2d 00
+        E 7776 90 28 62
+        E 1440 80 28 00
+        E 240 90 2b 5d
+        E 960 80 2b 00
+        E 240 90 2f 5e
+        E 840 80 2f 00
+        E 120 90 26 65
+        E 1200 80 26 00
+        E 240 90 2d 5c
+        E 480 80 2d 00
+        E 240 90 2f 58
+        E 480 80 2f 00
+        E 240 90 24 66
+        E 840 80 24 00
+        E 120 90 2d 63
+        E 960 80 2d 00
+        E 240 90 2f 5b
+        E 480 80 2f 00
+        E 0 90 28 67
+        E 1680 80 28 00
+        E 480 b0 7b 00
+      >
+    >
+  >
+>

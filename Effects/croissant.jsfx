@@ -1,4 +1,4 @@
-desc:Petit Fours - Pudding Strings
+desc:Petit Fours - Pudding Viola
 options:gmem=PetitFoursTheme
 tags: instrument bowed string
 <? include("recipe.jsfx-inc"); ?>
@@ -26,138 +26,16 @@ out_pin:Left
 out_pin:Right
 
 @init
-pf_layer_init(slider6,30);
-// Separate trips to and from the moving bridge. The stopped end is
-// effectively rigid, so the other side still needs just one round trip.
-paths=pf_path_init(3,2);
-returns=pf_reserve(5*voices);
-shell=pf_reserve(12*6);
-memset(shell,0,12*6);
-bridge_motion=0;
-air_cut=pf_lowpass(36);
-radiation_cut=pf_lowpass(3400);
-
-// Parallel damped oscillators. Mobility at the bridge is positive;
-// radiation towards the listener can have either polarity.
-// Frequencies and weights are voiced by ear, not sampled instrument data.
-function bowed_mode(i,hz,q,mobility,radiation) local(m) (
-  m=shell+6*i;
-  m[2]=pf_warp(hz,0.4);
-  m[3]=1/q;
-  m[4]=mobility;
-  m[5]=radiation;
-);
-function bowed_size(size) local(scale,foot) (
-  scale=1.27-0.009*size;
-  foot=0.65+0.35*scale;
-  // Air cavity, low plate bending, and higher shell modes.
-  bowed_mode(0,225*scale,16,0.32,1.28);
-  bowed_mode(1,343*scale,20,0.44,-0.61);
-  bowed_mode(2,405*scale,19,0.76,1.31);
-  bowed_mode(3,486*scale,17,0.82,1.17);
-  bowed_mode(4,615*scale,14,0.45,-0.48);
-  bowed_mode(5,742*scale,12,0.48,0.82);
-  bowed_mode(6,914*scale,10,0.37,0.76);
-  bowed_mode(7,1162*scale,8,0.29,-0.41);
-  bowed_mode(8,1409*scale,7,0.23,0.62);
-  // Broad bridge response, less dependent on the length of the body.
-  bowed_mode(9,1950*foot,3.8,0.32,0.72);
-  bowed_mode(10,2510*foot,3.2,0.36,0.92);
-  bowed_mode(11,3280*foot,4.5,0.15,0.43);
-  body_size=size;
-);
-bowed_size(slider7);
-function bowed_body(force) local(m,speed,sound,v) (
-  m=shell; speed=sound=0;
-  loop(12,
-    v=pf_svf(m,force,m[2],m[3],1);
-    speed+=v*m[4];
-    sound+=v*m[5];
-    m+=6;
-  );
-  // One host sample of coupling delay. The outgoing wave sees the
-  // common bridge velocity in addition to its own inverted reflection.
-  bridge_motion=0.006*speed;
-  air+=air_cut*(force-air);
-  radiated+=radiation_cut*(0.36*(force-air)+0.88*sound-radiated);
-  radiated;
-);
-
-// Units are velocity increments (force divided by twice string impedance).
-// While stuck the bow imposes its speed. Sliding dissipates work at the
-// contact and weakens the next grip until the rosin cools.
-function bow_force(p,relative,load) local(limit,traction,slip,work) (
-  limit=load*(1-0.21*p[29]);
-  abs(relative)>limit ? p[28]=1
-    : abs(relative)<0.78*limit ? p[28]=0;
-  traction=p[28] ? sign(relative)*limit*(0.16+0.13/(1+abs(relative)/limit)) : relative;
-  slip=relative-traction;
-  work=min(1,140*abs(traction*slip));
-  p[29]+=heat_rate*(work-p[29]);
-  traction;
-);
-heat_rate=pf_slew(0.003);
-hair_rate=pf_lowpass(3200);
-
-@block
-pf_layer_block(slider4,10,100,slider5,slider6);
-slider7!=body_size ? bowed_size(slider7);
-pressure=0.03+0.003*slider2;
-contact=slider3*0.01;
-
-@sample
-pf_layer_begin(1);
-p=sum=0; buf=paths; back=returns;
-loop(voices,
-  p[0] ? (
-    p[14]!=p[3] ? (
-      memset(back,0,5);
-      p[28]=p[29]=0; // sliding flag and normalized contact heating
-    );
-    period=2*pf_path_period(p);
-    p[27]+=(4.6+0.012*p[1])/srate; p[27]>=1 ? p[27]-=1;
-    depth=wheel_smooth[p[2]];
-    depth>0.00001 ? period*=pf_cents(28*depth*sin(2*$pi*p[27]));
-    amp=pf_layer_envelope(p);
-    // Vary the grip, not the pitch. Let the bow lift off at release.
-    p[26]+=hair_rate*(pf_noise()-p[26]);
-    drive=slider1*0.01*amp;
-    load=0.83*pressure*(0.42+0.58*amp)*(1+0.032*p[26]);
-    p[0]==4 ? load*=p[5];
-    bridge=max(2,0.5*period*contact);
-    nut=max(2,period-2*bridge);
-    force=0;
-    loop(2,
-      incident=pf_return(p+16,buf,bridge,0.09,period);
-      outgoing=bridge_motion*amp-0.987*incident;
-      force+=0.5*(incident-outgoing);
-      a=pf_return(back,buf+2*path_size,bridge,0.09,period);
-      pf_send(back,buf+2*path_size,outgoing);
-      b=-0.996*pf_return(p+21,buf+path_size,nut,0.04,period);
-      delta=drive*contact-a-b;
-      friction=bow_force(p,delta,max(0.000001,load));
-      pf_send(p+16,buf,b+friction);
-      pf_send(p+21,buf+path_size,a+friction);
-    );
-    sum+=force*amp;
-  );
-  buf+=3*path_size; back+=5; p+=stride;
-);
-spl0=spl1=bowed_body(sum)*layer_gain;
+steps=2; bridge_loss=0.09; nut_loss=0.04; contact_width=0;
+bow_load=0.83; grip=0.78; heat_time=0.0015; hair_hz=3200;
+air_q=16; scale_base=1.27; scale_range=0.009; bridge_scale=0.65;
+mobility_gain=0.006; direct_gain=0.36; shell_gain=0.88; radiation_hz=3400;
+<? include("bowed.jsfx-inc"); ?>
 
 @gfx 604 220
-ui_begin(604,220,"STRINGS","PUDDING",0.94,0.67,0.52,0.55,0.20,0.10);
+ui_begin(604,220,"VIOLA","PUDDING",0.94,0.67,0.52,0.55,0.20,0.10);
 ui_bank();
 <? initial(7); ?>
 ui_entry("Viola"); ui_param(53); ui_param(58); ui_param(22); ui_param(45); ui_param(240); ui_param(-14); ui_param(32); ui_end_entry();
-ui_entry("Cello"); ui_param(72); ui_param(78); ui_param(16); ui_param(75); ui_param(410); ui_param(-16); ui_param(91); ui_end_entry();
 ui_entry("Spiccato"); ui_param(45); ui_param(40); ui_param(32); ui_param(6); ui_param(80); ui_param(-12); ui_param(14); ui_end_entry();
-ui_factory(604);
-ui_panel(14,56,576,128);
-<? knob(1,58,120,"Speed","%.0f %%",0); ?>;
-<? knob(2,139,120,"Pressure","%.0f %%",0); ?>;
-<? knob(3,220,120,"Contact","%.0f %%",0); ?>;
-<? knob(4,301,120,"Attack","%.0f ms",1); ?>;
-<? knob(5,382,120,"Release","%.0f ms",1); ?>;
-<? knob(7,463,120,"Body","%.0f %%",0); ?>;
-<? knob(6,544,120,"Level","%.0f dB",0); ?>;
+<? include("bowed-panel.jsfx-inc"); ?>

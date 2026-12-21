@@ -92,10 +92,12 @@ for path in demos:
     project = (root/path).read_text()
     chunks = re.findall(r'^[ \t]*([<>])', project, re.M)
     assert chunks.count('<') == chunks.count('>') and project.rstrip().endswith('\n>'), path
-    if path == 'Examples/Octet.RPP':
+    if path in ('Examples/Octet.RPP','Examples/Arco.RPP'):
         tracks = project.split('  <TRACK\n')[1:]
-        assert len(tracks) == len(native_source.PHYSICAL)
-        for stem in native_source.PHYSICAL:
+        expected = (set(native_source.PHYSICAL)-{'violin','croissant'} if path.endswith('Octet.RPP')
+                    else {'violin','croissant','cello'})
+        assert len(tracks) == len(expected)
+        for stem in expected:
             track, = [t for t in tracks if f'<JS "petit-fours/{stem}.jsfx"' in t]
             assert f'NAME "{native_source.product_name(stem)} / ' in track and ' 90 ' in track
     for ref in re.findall(r'<JS "([^"]+)"', project):

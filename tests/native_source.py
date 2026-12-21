@@ -14,7 +14,7 @@ HOLES = {'ganache':[4], 'charlotte': [21,22,23,24,25,26,40], 'cinnamon':[8], 'bi
 
 # Stable project filenames map to the instrument shown on the panel.
 PHYSICAL = {
-    'linguette': 'Guitar', 'canele': 'Mallet', 'souffle': 'Flute', 'croissant': 'Strings',
+    'linguette': 'Guitar', 'canele': 'Mallet', 'souffle': 'Flute', 'croissant': 'Viola', 'violin': 'Violin', 'cello': 'Cello',
     'choux': 'Clarinet', 'cornet': 'Brass', 'financier': 'Piano', 'savarin': 'Drum',
 }
 
@@ -40,7 +40,7 @@ def voice_fields():
 
 def source(path):
     """Expose parameters and Init to the existing MIDI and parity oracles."""
-    code = path.read_text()
+    code = host_sections(path)
     ref = re.search(r'include\("(recipe-[^"]+)"\)',code)
     if ref and ref[1] != 'recipe-'+path.stem+'.jsfx-inc': ref = None
     body = (fx/ref[1]).read_text() if ref else code
@@ -82,5 +82,8 @@ def source(path):
 
 def host_sections(path):
     """Expose native host sections to simulated input and block instrumentation."""
+    if path.stem in ('violin','croissant','cello'):
+        return re.sub(r'<\? include\("(bowed(?:-panel)?\.jsfx-inc)"\); \?>',
+                      lambda m: (path.parent/m[1]).read_text(),path.read_text())
     pattern = r'<\? include\("(' + path.stem + r'-[a-z-]+\.jsfx-inc)"\); \?>'
     return re.sub(pattern, lambda match: (path.parent / match[1]).read_text(), path.read_text())

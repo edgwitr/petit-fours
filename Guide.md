@@ -1,6 +1,6 @@
 # Petit Fours 操作ガイド
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全89種。Init を除く331種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全91種。Init を除く336種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。REAPER 7.35 で動作確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -30,7 +30,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全8
 | ドラムマシン | Biscuit | MIDI や内蔵の 16 ステップでリズムを作る |
 | 物理モデリング | [Pudding の合奏](#pudding-の合奏) | 8 つの楽器を 1 曲で聴き比べる |
 | 物理モデリング | [Pudding Brass、Pudding Piano、Pudding Drum](#金管と打弦と膜鳴) | 金管の吹き方、弦や膜を叩く位置を変える |
-| 物理モデリング | [Pudding Flute、Pudding Clarinet、Pudding Strings](#管と擦弦) | 息の強さや弓の動きを変えて持続音を作る |
+| 物理モデリング | [Pudding Flute、Pudding Clarinet、Violin、Viola、Cello](#管と擦弦) | 息の強さや弓の動きを変えて持続音を作る |
 | 物理モデリング | [Pudding Guitar、Pudding Mallet](#pudding-guitar-と-pudding-mallet) | 弦を弾く位置や打楽器の材質を変える |
 | 専用シンセ | [Truffle、Torte](#truffle-と-torte) | FM の変調経路、加算合成の倍音を直接調整する |
 | 植物のシンセ | Sprout、Mint | それぞれの楽器に備わった発振器や変調機能で音色を作る |
@@ -135,9 +135,9 @@ Velocity は接続先だけに効く。Plate につながる Yeast の余韻が�
 
 ## Pudding の合奏
 
-[Octet.RPP](Examples/Octet.RPP) は Pudding 全 8 種だけで演奏する 8 小節。FX ブラウザで `Pudding` を検索すると楽器別に並ぶ。旧名が残る場合は FX → Scan for new plugins で更新する。ファイル名とパラメーターの順序は従来どおり。
+[Octet.RPP](Examples/Octet.RPP) は Pudding のうち 8 種で演奏する 8 小節。FX ブラウザで `Pudding` を検索すると楽器別に並ぶ。旧名が残る場合は FX → Scan for new plugins で更新する。ファイル名とパラメーターの順序は従来どおり。
 
-1〜3 番は Flute、Clarinet、Brass。順に旋律を受け渡し、後半では和音になる。4〜6 番は Piano、Guitar、Mallet。4 小節目でこの 3 本をソロにすると、下がるピアノと上がる撥弦、その上で鳴る木の打音を聴き分けられる。7 番の Strings と 8 番の Drum は低音とリズムを担当する。
+1〜3 番は Flute、Clarinet、Brass。順に旋律を受け渡し、後半では和音になる。4〜6 番は Piano、Guitar、Mallet。4 小節目でこの 3 本をソロにすると、下がるピアノと上がる撥弦、その上で鳴る木の打音を聴き分けられる。7 番の Cello と 8 番の Drum は低音とリズムを担当する。
 
 ### ペダルと弱奏を聴く
 
@@ -149,9 +149,9 @@ Piano は Level の後で Crown のピーク制御を使い、出力のサンプ
 
 ### 弦と胴の響きを聴く
 
-Octet の 4 番（Piano）、5 番（Guitar）、7 番（Strings）を順にソロにする。Piano では和音が切れた直後の響板、Guitar では弦を弾いた直後の丸み、Strings では低音の胴鳴りが聴きどころ。Release を短くして少し間を空けて弾くと、弦の音が消えたあとに残る短い響きを聴き取りやすい。
+Octet の 4 番（Piano）、5 番（Guitar）、7 番（Cello）を順にソロにする。Piano では和音が切れた直後の響板、Guitar では弦を弾いた直後の丸み、Cello では低音の胴鳴りが聴きどころ。Release を短くして少し間を空けて弾くと、弦の音が消えたあとに残る短い響きを聴き取りやすい。
 
-各音源で全弦が一つの響板または胴を鳴らす。響きの中心は鍵盤の高さに追従しない。Strings では Body で胴の大きさを変えられる。従来の曲にもこの響きが加わる。ノブと保存済みの値はそのまま使える。
+各音源で全弦が一つの響板または胴を鳴らす。響きの中心は鍵盤の高さに追従しない。擦弦 3 種では Body で胴の大きさを変えられる。従来の曲にもこの響きが加わる。ノブと保存済みの値はそのまま使える。
 
 ## 金管と打弦と膜鳴
 
@@ -165,19 +165,23 @@ Octet の 4 番（Piano）、5 番（Guitar）、7 番（Strings）を順にソ�
 
 ## 管と擦弦
 
+[Arco.RPP](Examples/Arco.RPP) は 1 小節目が **Pudding Cello**、2 小節目が **Pudding Viola**、3 小節目が **Pudding Violin**。それぞれ低・中・高音で同じ音型を弾き、4 小節目から重なる。楽器はトラックごとに選ぶ。音域での自動切り替えや発音制限はない。
+
+Cello は太い弦の滑り出しを丸くし、Violin は弦の往復を 1 サンプルに 4 回計算して高域の減衰を抑える。Viola は従来の中音域の設定。各楽器の **Body** を上げると、その楽器の範囲で共鳴が低い帯域に移る。
+
+旧 Pudding Strings はファイル名とノブの順序を維持して Viola に改名した。既存曲の旧 Cello 音色もそのまま Viola で開く。専用の Cello を試すには別トラックに追加し、Arco 音色で同じ MIDI を鳴らして比べる。
+
 [Rosin.RPP](Examples/Rosin.RPP) の 1 小節目は Viola のまっすぐなロングトーン。2 小節目は同じ音を伸ばしながらモジュレーションホイール（CC1）を上げ、音を切る前に戻す。後半は Cello が別のタイミングで揺れる。自分で弾くときも、まずホイールを下げて弓が弦を捉える音を聴き、そこから少しずつ上げてみよう。
 
-Strings は弓に弦が付いて動く状態と、弓から滑る状態を行き来する。滑った直後は弦が弓に付きにくくなる。弦が駒を動かすと、胴の振動も駒を介して弦に戻る。
+擦弦 3 種は弓に弦が付いて動く状態と、弓から滑る状態を行き来する。滑った直後は弦が弓に付きにくくなる。弦が駒を動かすと、胴の振動も駒を介して弦に戻る。
 
-同じ音を弾きながら **Body** を Viola の 32% から Cello の 91% に上げると、胴の共鳴が低い帯域に移る。これは音量や残響の量とは別の設定。以前の 6 パラメーターの順序は同じで、新しい 7 番目の値を持たない曲では 32% が初期値になる。従来の曲でも発音や音量は変わる。
-
-Strings のビブラートはチャンネルごとに最大 ±28 セント。既存曲の CC1 にも反応する。弓の擦れは Pressure と音の立ち上がりに応じて変わり、同じ打鍵でも毎回少し違う。
+擦弦 3 種のビブラートはチャンネルごとに最大 ±28 セント。既存曲の CC1 にも反応する。弓の擦れは Pressure と音の立ち上がりに応じて変わり、同じ打鍵でも毎回少し違う。
 
 [Serenade.RPP](Examples/Serenade.RPP) は 108 BPM の 4 小節。最初の旋律を 1 番の笛、次の小節で 2 番のシングルリードが同じ強弱で吹く。後半は二声に分かれる。3 番をソロにすると、弓の切り返しが聴き取りやすい。
 
 - **Pudding Flute** は開管を一周する波に息を加える。Silver で Breath を上げ、Air で息のざらつき、Edge で高音の明るさを調整する。
 - **Pudding Clarinet** は半周期で反転する波とリードの開き具合で奇数倍音を強調する。Cane を長く伸ばし、Breath を保ったまま Reed で音の詰まり方、Bore で管の高域の減衰を変える。
-- **Pudding Strings** は弓の位置から駒と弦の端へ向かう二つの波を使う。Viola で Speed と Pressure を交互に動かす。Contact を下げるほど駒寄りになる。弓圧と速度の組み合わせによって音がかすれたり途切れたりする。
+- **Violin、Viola、Cello** は弓の位置から駒と弦の端へ向かう二つの波を使う。Viola で Speed と Pressure を交互に動かす。Contact を下げるほど駒寄りになる。弓圧と速度の組み合わせによって音がかすれたり途切れたりする。
 
 各 8 音。Attack は息や弓が立ち上がる時間、Release は離鍵後の余韻。実楽器の寸法を簡略化したモデルなので、極端な高音や弱い入力では音程や発音が不安定になることがある。
 
@@ -844,7 +848,9 @@ FACTORY から音色を選ぶと、その製品の設定が切り替わる。Pat
 | Pudding Drum | Tom, Skin, Kettle |
 | Pudding Flute | Silver, Bamboo, Fife |
 | Pudding Clarinet | Cane, Velvet, Bite |
-| Pudding Strings | Viola, Cello, Spiccato |
+| Pudding Violin | Cantabile, Sul Tasto, Detache |
+| Pudding Viola | Viola, Spiccato |
+| Pudding Cello | Arco, Dolce, Marcato |
 | Pudding Mallet | Maple, Bronze, Felt |
 | Pudding Guitar | Nylon, Wire, Mute |
 | Torte | Reed, Halo, Pluck |

@@ -1,0 +1,42 @@
+desc:Petit Fours - Pudding Cello
+options:gmem=PetitFoursTheme
+tags: instrument bowed string
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Speed (%)",72,0,100,1,"");
+control(2,"Pressure (%)",70,0,100,1,"");
+control(3,"Contact (%)",16,10,45,1,"");
+control(4,"Attack (ms)",44,1,500,1,":log");
+control(5,"Release (ms)",330,20,3000,1,":log");
+control(6,"Level (dB)",-10,-48,0,1,"");
+control(7,"Body (%)",76,0,100,1,"");
+?>
+import math.jsfx-inc
+import osc.jsfx-inc
+import env.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import layer-voice.jsfx-inc
+import waveguide.jsfx-inc
+import filter.jsfx-inc
+import preset.jsfx-inc
+import panel.jsfx-inc
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+@init
+steps=2; bridge_loss=0.17; nut_loss=0.095; contact_width=0.025;
+bow_load=0.78; grip=0.8; heat_time=0.0025; hair_hz=1850;
+air_q=14; scale_base=0.66; scale_range=0.0025; bridge_scale=0.52;
+mobility_gain=0.004; direct_gain=0.69; shell_gain=1.21; radiation_hz=2250;
+<? include("bowed.jsfx-inc"); ?>
+
+@gfx 604 220
+ui_begin(604,220,"CELLO","PUDDING",0.94,0.67,0.52,0.55,0.20,0.10);
+ui_bank();
+<? initial(7); ?>
+ui_entry("Arco"); ui_param(72); ui_param(70); ui_param(16); ui_param(44); ui_param(330); ui_param(-10); ui_param(76); ui_end_entry();
+ui_entry("Dolce"); ui_param(57); ui_param(56); ui_param(25); ui_param(95); ui_param(420); ui_param(-12); ui_param(85); ui_end_entry();
+ui_entry("Marcato"); ui_param(75); ui_param(70); ui_param(19); ui_param(21); ui_param(170); ui_param(-14); ui_param(61); ui_end_entry();
+<? include("bowed-panel.jsfx-inc"); ?>
