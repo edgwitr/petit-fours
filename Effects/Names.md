@@ -10,7 +10,7 @@
 
 | 処理 | 素材名 | 楽器名 | 旧単体名 |
 | --- | --- | --- | --- |
-| 基本波形 | Sugar | Scone、Sorbet | Sprout、Mint |
+| 基本波形 | Sugar | Scone、Cassata | Sprout、Mint → Sorbet |
 | ノイズ | Flour | Puff | Flour |
 | ウェーブテーブル | Cinnamon | Churro | Cinnamon |
 | サンプル再生 | Oat | Tart、Tiramisu | Slice、Tiramisu |
@@ -34,11 +34,24 @@ Cacao、Almond、Ice は設計上の素材名。現時点では [DSP 関数](REA
 
 [Clockwork](../Examples/Clockwork.RPP) では Sesame がリズムと音程の両方を作る。[TapiocaDrift](../Examples/TapiocaDrift.RPP) では音程の列を Tapioca で音階に合わせる。
 
+## 完成品と道具の命名
+
+完成品は、音の重なり方、時間の動き、形を思い出せるお菓子にする。単体とラックで同じ処理を選ぶときは同じ名前を使う。
+
+| 新名 | 役割 | 選んだ理由 | 旧名 |
+| --- | --- | --- | --- |
+| Cassata | ステレオシンセ | 左右に広げた発振器の声を重ね、層のあるアイスケーキを作る | Sorbet |
+| Blancmange | ワウ・フラッター | ブラマンジェの大きな揺れに細かな震えが重なる | Cassata |
+| Donut | リング変調 | 輪の形からリング変調を探せる | Bonbon |
+| Bonbon | リピート | 拍で切り取った同じ長さの音が、ひと口大の菓子のように並ぶ | Pralinette |
+
+道具は操作で選ぶ。Press は音量を圧縮し、Spatula は音を左右に広げ、Cutter はしきい値でゲートの開閉を決める。Turntable は左右に音を振る。Scale は音階と区別できるようにパネルに LOUDNESS と表示する。
+
 ## 現在の名前
 
 | 役割 | モジュール |
 | --- | --- |
-| シンセ、ラック、ドラム | Scone、Sorbet、Truffle、Torte、Charlotte、Assort、Biscuit、Patisserie |
+| シンセ、ラック、ドラム | Scone、Cassata、Truffle、Torte、Charlotte、Assort、Biscuit、Patisserie |
 | 物理モデリング | Pudding Guitar、Pudding Mallet、Pudding Flute、Pudding Violin、Pudding Viola、Pudding Cello、Pudding Clarinet、Pudding Brass、Pudding Piano、Pudding Drum |
 | 発振、録音素材 | Sugar、Puff、Churro、Tart、Granita、Tiramisu |
 | 分岐、合流 | Flake、Batter、Fold |
@@ -46,9 +59,9 @@ Cacao、Almond、Ice は設計上の素材名。現時点では [DSP 関数](REA
 | フィルター、EQ、補正 | Sift、Coulis、Strudel、Quince、Sherbet、Skim、Decaf、Clarify |
 | 音量、ダイナミクス | Pinch、Salt、Press、Shell、Crown、Shard、Nougat、Brittle |
 | ステレオ、定位 | Swirl、Spatula、Domino、Fondant、Taffy、Turntable |
-| 歪み、音色変換 | Crumb、Caramel、Bonbon、Palmier、Toffee、Brioche |
-| 揺れ、回転 | Ripple、Twist、Flan、Jelly、Honeycomb、Cassata、Roulade |
-| 時間、空間、粒子 | Popcorn、Mousse、Madeleine、Millefeuille、Tatin、Pralinette、Gelato、Confetti、Ganache |
+| 歪み、音色変換 | Crumb、Caramel、Donut、Palmier、Toffee、Brioche |
+| 揺れ、回転 | Ripple、Twist、Flan、Jelly、Honeycomb、Blancmange、Roulade |
+| 時間、空間、粒子 | Popcorn、Mousse、Madeleine、Millefeuille、Tatin、Bonbon、Gelato、Confetti、Ganache |
 | 音程、共鳴、声 | Macaron、Fizz、Opera、Chime、Eclair、Chantilly |
 | 計測 | Loupe、Scale |
 
@@ -65,7 +78,7 @@ Cacao、Almond、Ice は設計上の素材名。現時点では [DSP 関数](REA
 
 ## 系統とモチーフ
 
-- Scone は基本的なポリシンセ、Sorbet はステレオの重なりを作る。Charlotte はジェネレーターと Assort のレーンを組み合わせる独立した系統。Patisserie は空の作業台から部品をつなぐモジュラーシンセ。
+- Scone は基本的なポリシンセ、Cassata はステレオの重なりを作る。Charlotte はジェネレーターと Assort のレーンを組み合わせる独立した系統。Patisserie は空の作業台から部品をつなぐモジュラーシンセ。
 - Turntable はケーキの回転台とパンの動きが重なる。
 - Popcorn と Madeleine は それぞれ拍同期とミリ秒指定のディレイ。Madeleine は過去の音が戻ってくる記憶のイメージ。
 - Loupe（ルーペ）は周波数ごとの細部を、Scale（はかり）は曲全体のラウドネスとピークを読む。Skim、Decaf、Clarify は何を取り除くかで選ぶ下ごしらえの道具。

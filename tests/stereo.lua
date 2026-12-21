@@ -1,4 +1,4 @@
--- Numerical checks of the arithmetic subset used by Swirl and Bonbon.
+-- Numerical checks of the arithmetic subset used by Swirl and Donut.
 -- Execute the actual section expressions under Lua, not a JSFX host.
 local function compile(section,env)
   local src=section:gsub("//[^\n]*",""):gsub("%$pi","pi")
@@ -72,5 +72,5 @@ for _,rate in ipairs({44100,48000,96000}) do
   adjust(2000,0)
   for i=1,rate/4 do l,r=ring(0.5,-0.25) end
   near(l,0.5); near(r,-0.25)
-  print(rate,"Swirl and Bonbon OK")
+  print(rate,"Swirl and Donut OK")
 end

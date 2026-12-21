@@ -68,9 +68,9 @@ candy=[
       '0/45/5/104 6/40/1.5/76 9/45/3/88 14/43/1/68'),
  line('0/84/1/64 11/88/1/56 12/84/.8/46','5/79/1/60 11/83/.7/58 14/86/1/63',
       '0/86/1/61 3/83/1/50 14/86/1/63','5/84/1/65 6/88/1/48 12/79/1/57')]
-# Sorbet: D minor, half-time bass against a displaced hook. Give the
+# Cassata: D minor, half-time bass against a displaced hook. Give the
 # slow Ice Halo attack room to bloom in the gaps between lead gestures.
-sorbet=[
+cassata=[
  line('0/69/2.6/102 3/72/1.4/80 6/76/5/109 12/74/1.6/84 15/69/.8/66',
       '1/67/4/91 6/69/1.4/78 8/72/2.7/101 13/67/1/71',
       '0/69/2.6/98 3/72/1.4/83 6/76/2.4/105 9/77/1/92 11/76/1/76 12/74/3/97',
@@ -617,7 +617,7 @@ scores={'Arco':strings,
         'Marbling':[marbling,beats([[0,6,10],[0,5,11],[0,6,9],[0,7,10,14]],19,'light')],
         'Patisserie':[pastry,beats([[0,6,9],[0,5,10],[0,6,9,14],[0,6,11]],27,'light')],
         'Soundcheck':[beats([[0,6,9,14],[0,3,8,10],[0,6,11,14],[0,7,9,11]],26,'break')],
-        'CafeCreme':[cafe_keys,cafe_low,cafe_drums],'SugarRush':[rush_lead,rush_bass,rush_beat],'HoneyTwist':[honey_twist,reel_cream,honey_beat,honey_low],'SugarDip' :[dip_key,dip_pad,dip_beat],'PralineSundae' :[sundae,sundae_beat,sundae_low],'CandyRush':candy*2,'SorbetRush':sorbet,'SorbetGarden':mint,'Scone':sprout,
+        'CafeCreme':[cafe_keys,cafe_low,cafe_drums],'SugarRush':[rush_lead,rush_bass,rush_beat],'HoneyTwist':[honey_twist,reel_cream,honey_beat,honey_low],'SugarDip' :[dip_key,dip_pad,dip_beat],'PralineSundae' :[sundae,sundae_beat,sundae_low],'CandyRush':candy*2,'CassataRush':cassata,'CassataGarden':mint,'Scone':sprout,
         'Mousse':mousse,'Tide':tide,'SconeSprig':[sprig]*2,'CharlotteGarden':garden,
         'Assort':[assort],'Coulis':[coulis],'Sesame':[wafer],'SugarYeast':[wafer],
         'Prism':[prism]*2,'Praline':[praline]*4,'Churro':[cinnamon],

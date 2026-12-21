@@ -29,7 +29,7 @@ settings={
     'Salt':([60],'p[10]=0.6;'),
     'Spatula':([-6,150,0,1,0,1,0],'p[10]=0.75; p[13]=0.75; p[344]=10;'),
     'Strudel':([220,100,0],'p[16]=0;'),
-    'Pralinette':([0.125,100,100],'p[10]=0; p[13]=1;'),
+    'Bonbon':([0.125,100,100],'p[10]=0; p[13]=1;'),
     'Opera':([4,7,45,70,12,-12,2],'p[344]=2;'),
     'Gelato':([60,100,100,0],'p[10]=log(3)/log(37.5); p[13]=1;'),
     'Domino':([0,-6],'p[13]=0.25;'),
@@ -56,7 +56,7 @@ qa_frame==1 ? (
 );
 '''
 for i,name in enumerate(names,1):
-    standalone=native_source.source(fx/(name.lower()+'.jsfx'))
+    standalone=native_source.source(fx/(native_source.STEMS[name]+'.jsfx'))
     sliders=re.findall(r'^slider\d+:([-0-9.]+)<',standalone,re.M)
     values,patch=settings.get(name,(None,''))
     if values is None: values=sliders

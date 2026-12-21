@@ -1,4 +1,4 @@
-// Sorbet sliders 1..43, voice slots and 16 destinations.
+// Cassata sliders 1..43, voice slots and 16 destinations.
 // Allocate the matrix and voice smoothing buffers before calling pf_poly_init.
 @init
 function pf_poly_init() (

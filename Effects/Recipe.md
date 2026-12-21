@@ -12,11 +12,11 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Flour �
 | [Assort](assort.jsfx) | Stereo FX rack | — | — | — |
 | [Batter](batter.jsfx) | Mixer | — | — | — |
 | [Biscuit](biscuit.jsfx) | Drum machine | — | — | — |
-| [Bonbon](bonbon.jsfx) | Ring modulation | 4 Ring | — | — |
+| [Donut](bonbon.jsfx) | Ring modulation | 4 Ring | — | — |
 | [Brioche](brioche.jsfx) | Amp | 45 Amp | — | — |
 | [Brittle](brittle.jsfx) | Transient | 29 Transient | — | — |
 | [Caramel](caramel.jsfx) | Drive | 15 Drive | — | — |
-| [Cassata](cassata.jsfx) | Wow + Flutter | 23 Wow + Flutter | — | — |
+| [Blancmange](cassata.jsfx) | Wow + Flutter | 23 Wow + Flutter | — | — |
 | [Chantilly](chantilly.jsfx) | Vocoder | 46 Vocoder | — | — |
 | [Charlotte](charlotte.jsfx) | Rack synth | — | — | — |
 | [Chime](chime.jsfx) | Resonator | 42 Resonator | — | — |
@@ -48,7 +48,7 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Flour �
 | [Scale](meringue.jsfx) | LUFS + true peak | — | — | — |
 | [Milk](milk.jsfx) | LFO source | — | — | — |
 | [Millefeuille](millefeuille.jsfx) | Multi tap | 34 Multi tap | — | — |
-| [Sorbet](mint.jsfx) | Stereo synth | — | — | — |
+| [Cassata](mint.jsfx) | Stereo synth | — | — | — |
 | [Mousse](mousse.jsfx) | Reverb | 14 Reverb | — | — |
 | [Nougat](nougat.jsfx) | Two-band comp | 26 Two-band comp | — | — |
 | [Opera](opera.jsfx) | Harmony | 38 Harmony | — | — |
@@ -59,7 +59,7 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Flour �
 | [Peel](peel.jsfx) | MIDI MSEG | — | — | — |
 | [Pinch](pinch.jsfx) | Gain | 6 Trim | — | — |
 | [Popcorn](popcorn.jsfx) | Sync delay | 13 Sync delay | — | — |
-| [Pralinette](pralinette.jsfx) | Repeat | 39 Repeat | — | — |
+| [Bonbon](pralinette.jsfx) | Repeat | 39 Repeat | — | — |
 | [Press](press.jsfx) | Compressor | 10 Compressor | — | — |
 | [Quince](quince.jsfx) | Dynamic EQ | 27 Dynamic EQ | — | — |
 | [Ratio](ratio.jsfx) | Mod math | 変調 | — | 10 Ratio · Input A (CV), Input B (CV) → CV |

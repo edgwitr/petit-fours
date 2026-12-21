@@ -3,7 +3,7 @@ control(1,"Rate (Hz)",0.45,0.1,1.5,0.01,":log");
 control(2,"Wow (%)",28,0,100,1,"");
 control(3,"Mix (%)",100,0,100,1,"");
 control(4,"Flutter (%)",16,0,100,1,"");
-unit(23,"Cassata","Wow + Flutter",10,0,0,0);
+unit(23,"Blancmange","Wow + Flutter",10,0,0,0);
 field(0,1,"Rate",-48,1);
 field(1,2,"Wow",-2,0);
 field(2,3,"Mix",-2,0);

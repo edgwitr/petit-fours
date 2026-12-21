@@ -1,4 +1,4 @@
-desc:Petit Fours - Sorbet
+desc:Petit Fours - Cassata
 options:gmem=PetitFoursTheme
 tags: instrument synth polyphonic stereo
 <? include("recipe.jsfx-inc"); ?>
@@ -148,7 +148,7 @@ function mint_matrix() local(i,j,x,y) (
 );
 gfx_ext_flags&1 ? pf_embed_macros(0.43,0.93,0.76,0.06,0.38,0.29) : (
 ui_edit_begin();
-ui_begin(940,780,"SORBET","STEREO SYNTH",0.43,0.93,0.76,0.06,0.38,0.29);
+ui_begin(940,780,"CASSATA","STEREO SYNTH",0.43,0.93,0.76,0.06,0.38,0.29);
 pf_poly_tab(116,0,"MAIN"); pf_poly_tab(232,1,"MODULATION");
 ui_bank(); ui_custom=0;
 ui_pick ? (ui_cell=0; ui_i=40; loop(4,slider(ui_i)=0; ui_i+=1;); sliderchange(2^43-2^39););

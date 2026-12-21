@@ -33,7 +33,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全9
 | 物理モデリング | [Pudding Flute、Pudding Clarinet、Violin、Viola、Cello](#管と擦弦) | 息の強さや弓の動きを変えて持続音を作る |
 | 物理モデリング | [Pudding Guitar、Pudding Mallet](#pudding-guitar-と-pudding-mallet) | 弦を弾く位置や打楽器の材質を変える |
 | 専用シンセ | [Truffle、Torte](#truffle-と-torte) | FM の変調経路、加算合成の倍音を直接調整する |
-| 減算シンセ | Scone、Sorbet | それぞれの楽器に備わった発振器や変調機能で音色を作る |
+| 減算シンセ | Scone、Cassata | それぞれの楽器に備わった発振器や変調機能で音色を作る |
 | お菓子の詰め合わせ | Assort、Charlotte Preview | レーンにモジュールを並べ、信号の流れと変調を組み立てる |
 
 共通 MIDI 発音部では、同じチャンネルの同じ鍵を重ねたとき、押した順に1音ずつ離鍵する。古い声が既に消えていても、その離鍵で新しい声は止まらない。ペダル中は離した声をペダル解除まで保持する。重なった音が従来より長く鳴る場合がある。
@@ -126,7 +126,7 @@ Velocity は接続先だけに効く。Plate につながる Yeast の余韻が�
 
 ## デモを聴く
 
-[Sorbet Rush](Examples/SorbetRush.RPP) は低音とリードの掛け合い、
+[Cassata Rush](Examples/CassataRush.RPP) は低音とリードの掛け合い、
 [Candy Rush](Examples/CandyRush.RPP) は同じ演奏をラックに通したときの変化を聴ける。
 同梱の WAV は以前の演奏。新しい MIDI は各 RPP に埋め込んである。
 
@@ -135,7 +135,7 @@ Velocity は接続先だけに効く。Plate につながる Yeast の余韻が�
 
 ## 音源の探し方
 
-鍵盤から弾く音源は REAPER の FX ブラウザで Scone（旧 Sprout）、Sorbet（旧 Mint）、Puff（旧 Flour）、Churro（旧 Cinnamon）、Tart（旧 Slice）を探す。旧名が残る場合は FX → Scan for new plugins で更新する。
+鍵盤から弾く音源は REAPER の FX ブラウザで Scone（旧 Sprout）、Cassata（旧 Sorbet、Mint）、Puff（旧 Flour）、Churro（旧 Cinnamon）、Tart（旧 Slice）を探す。旧名が残る場合は FX → Scan for new plugins で更新する。
 
 Charlotte と Patisserie の内部ではノイズは **Flour**、ウェーブテーブルは **Cinnamon**、サンプラーは **Oat**（旧 Slice）。単体 JSFX のファイル名と保存パラメーターは同じ。Waffle の設定で表示名をキーにしている場合は新しい名前に変更する。
 
@@ -282,7 +282,7 @@ Cello は太い弦の滑り出しを丸くし、Violin は弦の往復を 1 サ�
 
 - Madeleine は ms 指定のディレイ。Millefeuille の More で 2、3 本目の時刻と左右の広がりを調整できる。Tatin は短い区間を逆向きに重ねる。Feedback は最大 92%。遅延の上限は 159998 サンプル、Tatin の Slice は最大 79998 サンプルなので、高いサンプルレートでは設定より短くなることがある。
 - Macaron は単声、Opera は 2〜4 声の移調。各声は ±12 半音（単体版は 0.1 半音刻み）。声数を選び、共通の Window と Mix を調整する。ラックでは More に Window と追加声がある。旧 Balance は Voice C に変更。以前の 2 声は均等配分になるため、旧 Balance のオートメーションは見直す。短い窓を重ねる方式で、フォルマント補正や調性の自動判定は行わない。Fizz は各周波数に同じ Hz を足す。
-- Pralinette は 1 拍を四分音符として区間を反復。Gelato は固定した断片を重ねて音を伸ばす。どちらも Hold が 50% 以上で録音済みの区間を保持する。履歴が短いときは必要な長さを待つ。長さの変更は次の捕捉時に反映。保持した音声はプロジェクトに保存されない。
+- Bonbon は 1 拍を四分音符として区間を反復。Gelato は固定した断片を重ねて音を伸ばす。どちらも Hold が 50% 以上で録音済みの区間を保持する。履歴が短いときは必要な長さを待つ。長さの変更は次の捕捉時に反映。保持した音声はプロジェクトに保存されない。
 - Confetti は入力を録音し続け、Lookback で指定した過去の位置から音の粒を取り出す。Scatter で読み出す時刻をばらつかせる。
 
 ## ダイナミクス
@@ -312,10 +312,10 @@ Assort と Charlotte の **Factory presets** からも両方のラックを呼�
 | トラック | Macro 1 | Macro 2 | Macro 3 | Macro 4 |
 | --- | --- | --- | --- | --- |
 | Honey Twist | Palmier の Drive | Flan の Depth | Honeycomb の Frequency | Toffee の Drive |
-| Reel Cream | Jelly の Depth | Cassata の Wow | Cassata の Flutter | Toffee の Drive |
+| Reel Cream | Jelly の Depth | Blancmange の Wow | Blancmange の Flutter | Toffee の Drive |
 
 Honey Twist は Palmier の後で Flan と Honeycomb に分岐する。Macro 3 をゆっくり上げると共鳴する音程が動く。
-Reel Cream は Jelly → Cassata → Toffee の直列。Macro 2 で緩いうねりを作り、Macro 3 で速い揺れを重ねる。
+Reel Cream は Jelly → Blancmange → Toffee の直列。Macro 2 で緩いうねりを作り、Macro 3 で速い揺れを重ねる。
 
 - Flan と Honeycomb は Feedback を負にすると帰還の極性が反転する。
 - Jelly は Mix 100% でビブラート、原音を混ぜるとコーラスのように響く。Depth はセント単位の目安。遅延の振れ幅は最大 10 ms なので、低速で深く設定すると頭打ちになる。
@@ -338,20 +338,20 @@ Popcorn は音符ボタンで拍を選ぶ。ラック版では片側 159998 サ�
 上限に達すると **Rack time limit** と実際の時間を表示する。長い反響には単体版を使える。
 Spatula ではピークと相関を確認できる。Caramel の遅延は並列レーンと全体の Mix で自動補正する。
 
-[Coulis.RPP](Examples/Coulis.RPP) では Sorbet → 単体 EQ の Coulis → Assort の順に通す。
+[Coulis.RPP](Examples/Coulis.RPP) では Cassata → 単体 EQ の Coulis → Assort の順に通す。
 FX チェーンで Assort を選び、Macro 1 で低域を削り、Macro 2 で高域の明るさを調整できる。
 Sift を選ぶと左下の名前の右にモードが出る。ここで **High pass** を選べる。
 Coulis は Bell、Low shelf、High shelf、Notch を切り替えられる。複数帯域を調整するときは必要な数だけ並べる。
-Turntable、Press、Twist、Popcorn、Mousse、Caramel、Shell、Flan、Palmier、Cassata、Toffee、Nougat、Quince の追加パラメーターは **More >** から開く。
+Turntable、Press、Twist、Popcorn、Mousse、Caramel、Shell、Flan、Palmier、Blancmange、Toffee、Nougat、Quince の追加パラメーターは **More >** から開く。
 保存形式は v4。旧形式を読み込むと初期パッチに戻る。
 
-[Assort.RPP](Examples/Assort.RPP) を再生すると Sorbet の後段に Assort が入る。
+[Assort.RPP](Examples/Assort.RPP) を再生すると Cassata の後段に Assort が入る。
 初期設定の Peach Melba では Macro 1 を上げると Sift のフィルターが開き、
 Macro 2 を上げるとフィルターの原音が混ざる。Ripple の Depth は LFO A で動く。
 Factory presets で Carousel（A の後で B と C を並列処理）、Sugar Glass（リング変調）、Empty rack も選べる。
 プリセットを切り替えても外部のノブと配色は維持する。
 
-- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Bonbon、Turntable、Pinch、Coulis、Salt、Crumb、Press、Twist、Spatula、Popcorn、Mousse、Caramel、Shell、Crown、Shard、Flan、Jelly、Honeycomb、Palmier、Cassata、Toffee、Strudel、Nougat、Quince、Sherbet、Brittle、Domino、Fondant、Taffy、Madeleine、Millefeuille、Tatin、Macaron、Fizz、Opera、Pralinette、Gelato、Confetti、Chime、Eclair、Roulade、Brioche、Chantilly、Ganache、Skim、Decaf、Clarify の 50 種。同じ種類も複数挿せる。
+- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Donut、Turntable、Pinch、Coulis、Salt、Crumb、Press、Twist、Spatula、Popcorn、Mousse、Caramel、Shell、Crown、Shard、Flan、Jelly、Honeycomb、Palmier、Blancmange、Toffee、Strudel、Nougat、Quince、Sherbet、Brittle、Domino、Fondant、Taffy、Madeleine、Millefeuille、Tatin、Macaron、Fizz、Opera、Bonbon、Gelato、Confetti、Chime、Eclair、Roulade、Brioche、Chantilly、Ganache、Skim、Decaf、Clarify の 50 種。同じ種類も複数挿せる。
 - 行を選ぶと左下で調整できる。左下の FX 名で置き換え、On でバイパス、**Edit** で上下移動、別レーンの末尾への移動、削除。移動時は変調設定も保持する。
 - A〜D の 4 レーンは左から右へ、各レーン内は上から下へ進む。上部の境界ボタンをクリックすると、その左右が **Serial**（直列）と **Parallel**（並列）で切り替わる。左下の SIGNAL FLOW で全体を確認できる。
 - 並列で結んだレーンは同じ入力を受け、次の直列レーンの手前で合流する。たとえば B+C と C+D を選ぶと A の出力が B、C、D に分かれる。空のレーンは原音を通す。
@@ -467,22 +467,22 @@ Churro 単体版、Charlotte、Patisserie には、それぞれ内蔵 6 種と�
 - Yeast（H）は各 MIDI ノートの ADSR を計算し、最大値を Out に送る。ノートごとに変調先を分けるなら Patisserie の Yeast を使う。
 - 単体版の Out は 0〜100% で、オーディオブロックごとに更新する。速い変調には Patisserie の内部配線を使う。
 
-## トラックから Sorbet を操作する
+## トラックから Cassata を操作する
 
-[SorbetGarden.RPP](Examples/SorbetGarden.RPP) では、
+[CassataGarden.RPP](Examples/CassataGarden.RPP) では、
 FX ウィンドウを閉じたまま Tone、Blend、Width、Motion を上下にドラッグできる。
 Shift で微調整、ダブルクリックで 0% に戻る。各マクロの効き方は音色の変調設定によって変わる。
 
-自分のプロジェクトでは FX チェーンで Sorbet を右クリックし、
+自分のプロジェクトでは FX チェーンで Cassata を右クリックし、
 Show embedded UI in TCP（トラック）または MCP（ミキサー）を有効にする。
 表示が小さいときはトラックやミキサーの高さを広げる。枠に合わせて横一列、2 × 2、縦一列に切り替わる。
 
-## Sorbet を弾く
+## Cassata を弾く
 
-[音色ガイド](#音色ガイド)の 30 音色を Sorbet 用に調整し、新たに Sugar Sky、Lime Fizz、Velvet Bass、Ice Halo を加えた。
-[Sorbet Rush](Examples/SorbetRush.RPP) は 128 BPM の 4 小節。Sugar Sky のリード、
+[音色ガイド](#音色ガイド)の 30 音色を Cassata 用に調整し、新たに Sugar Sky、Lime Fizz、Velvet Bass、Ice Halo を加えた。
+[Cassata Rush](Examples/CassataRush.RPP) は 128 BPM の 4 小節。Sugar Sky のリード、
 Lime Fizz のパルス波の和音、Velvet Bass の低音、Ice Halo の分散和音を重ねた。
-[Sorbet Garden](Examples/SorbetGarden.RPP) では Pad、Pluck、Bass の組み合わせを試せる。
+[Cassata Garden](Examples/CassataGarden.RPP) では Pad、Pluck、Bass の組み合わせを試せる。
 
 **MAIN** では 8 音ポリの各音に OSC A と B を重ねる。Voices を 2〜5 にすると
 Detune で音程差、Width で左右の広がりを調整できる。Pulse のときだけ Pulse width が現れる。
@@ -498,7 +498,7 @@ Tone は明るさ、Blend は A/B の混ざり方、Width は広がりを調整�
 Motion は専用の「4 Motion x B」行に設定した変調の深さを変える。通常の LFO B 行は独立して動く。
 Init では全マスが空になる。音色を選び直すとマクロは 0 に戻り、変調表も置き換わる。
 
-旧 Mint のラックを使ったデモは Charlotte に移した。旧形式のプロジェクトをSorbet に直接読み込む機能はない。
+旧 Mint のラックを使ったデモは Charlotte に移した。旧形式のプロジェクトを Cassata に直接読み込む機能はない。
 
 ## Charlotte Preview を弾く
 
@@ -799,7 +799,7 @@ FACTORY から音色を選ぶと、その製品の設定が切り替わる。Pat
 | Patisserie | Praline Keys, Marble Swirl, Cup Keys |
 | Puff | Brush, Fizz, Mist |
 | Milk | Breath, Tide, Chop |
-| Bonbon | Pulse, Copper, Glass |
+| Donut | Pulse, Copper, Glass |
 | Glaze | Mist, Lagoon |
 | Press | Glue, Snap, Parallel, Duck |
 | Shell | Tight Kit, Soft Room, Breath |
@@ -808,7 +808,7 @@ FACTORY から音色を選ぶと、その製品の設定が切り替わる。Pat
 | Jelly | Silk Bow, Wiggle, Slow Bend |
 | Honeycomb | Amber Strings, Glass Teeth, Hollow Key |
 | Palmier | Butter Fold, Origami, Brass Leaf |
-| Cassata | Porch Radio, Loose Reel, Frost |
+| Blancmange | Porch Radio, Loose Reel, Frost |
 | Strudel | Bass Only, Air Only, Warm Shelf |
 | Nougat | Kick Tamer, Silky Tops, Bus Glue |
 | Quince | Box Control, Pick Edge, Ring Out |
@@ -823,7 +823,7 @@ FACTORY から音色を選ぶと、その製品の設定が切り替わる。Pat
 | Macaron | Octave, Velvet Bass, Double |
 | Fizz | Slow Spin, Tin Roof, Low Orbit |
 | Opera | Minor, Open Fifth, Wide, Seventh, Velvet |
-| Pralinette | Flutter, Skip, Bar Half |
+| Bonbon | Flutter, Skip, Bar Half |
 | Gelato | Ice Bell, Snow, Deep Frost |
 | Confetti | Sparks, Paper Sky, Dust |
 | Chime | Porcelain, Bronze, Tinkle |
@@ -843,7 +843,7 @@ FACTORY から音色を選ぶと、その製品の設定が切り替わる。Pat
 | Crumb | Dust, Pocket Radio, Arcade, Broken Clock |
 | Mousse | Drum Booth, Velvet Room, Silver Plate, Long Chapel, Midnight Send |
 | Twist | Slow Orbit, Funk Keys, Low Tide, Laser Sweep |
-| Sorbet | [30 音色の再調整版と新作 4 音色](#sorbet-を弾く) |
+| Cassata | [30 音色の再調整版と新作 4 音色](#cassata-を弾く) |
 | Charlotte | [6 種類 × 5 音色](#音色ガイド) |
 | Turntable | Slow Drift, Eighth Pulse, Hard Switch, Soft Shuffle |
 | Ripple | Silk Doubler, Sea Glass, Worn Cassette, Deep Water |
@@ -871,13 +871,13 @@ Milk は独立した LFO。音声はそのまま通し、Out をブロックご�
 Free は Rate（Hz）、Sync は Cycle（拍数）で周期を決める。再生中の Sync は曲の拍位置に追従する。
 Sine は正弦波、Tri は三角波、Gate は矩形波。REAPER のパラメータリンクから Out を選べる。
 
-## Swirl と Bonbon
+## Swirl と Donut
 
 Swirl は左右の信号を回転させ、モノの素材なら正の角度で右へ寄せる。
 Mix は回転角の割合。Side / Mid は左に差、右に和を出す。左右の二乗和は保たれるが、
 片側のピークは最大約 3 dB 上がり得る。モノに畳んだときの音も確認する。
 
-Bonbon は左右に同じ正弦波を掛けるリングモジュレーター。
+Donut は左右に同じ正弦波を掛けるリングモジュレーター。
 Pulse は毎秒 4 回の音量変化、Glass は原音を残さず金属的な響きに変える。
 高域の素材では和周波数がナイキスト周波数を超えると折り返しが生じる。
 

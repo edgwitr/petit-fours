@@ -25,7 +25,7 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 | ビブラート | [Jelly](jelly.jsfx) | Rate、Depth、Mix | 未搭載 |
 | コームフィルター | [Honeycomb](honeycomb.jsfx) | Frequency、Feedback、Mix | 未搭載 |
 | ウェーブフォルダー | [Palmier](palmier.jsfx) | Drive、Round、Mix、Tone | 未搭載 |
-| ワウ・フラッター | [Cassata](cassata.jsfx) | Rate、Wow、Mix、Flutter | 未搭載 |
+| ワウ・フラッター | [Blancmange](cassata.jsfx) | Rate、Wow、Mix、Flutter | 未搭載 |
 | クロスオーバー | [Strudel](strudel.jsfx) | Split、Low、High | 未搭載 |
 | 2 バンドコンプ | [Nougat](nougat.jsfx) | Split、Bass、Treble、Ratio、Release | 未搭載 |
 | ダイナミック EQ | [Quince](quince.jsfx) | Frequency、Threshold、Range、Q | 未搭載 |
@@ -37,7 +37,7 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 | テープ風サチュレーション | [Toffee](toffee.jsfx) | Drive、Emphasis、Mix、Tone | 未搭載 |
 | フェイザー | [Twist](twist.jsfx) | Rate、Center、Mix、Sweep | 未搭載 |
 | オートパン・トレモロ | [Turntable](turntable.jsfx) 拍同期、左右位相、波形調整 | 拍同期、左右位相、波形調整、Mix | 未搭載 |
-| リング変調 | [Bonbon](bonbon.jsfx) | Frequency、Mix | GEN の発振器間で RM が可能。音声処理用の行は未搭載 |
+| リング変調 | [Donut](bonbon.jsfx) | Frequency、Mix | GEN の発振器間で RM が可能。音声処理用の行は未搭載 |
 | ディレイ・ピンポン | [Popcorn](popcorn.jsfx) 拍同期、Tone、Feedback | 拍同期、Feedback、Tone、Ping-pong、Mix。最大 159998 サンプル | 未搭載 |
 | ディレイ（ms） | [Madeleine](madeleine.jsfx) | Time、Feedback、Mix | 未搭載 |
 | マルチタップ | [Millefeuille](millefeuille.jsfx) | Early、Feedback、Mix、Middle、Late、Spread | 未搭載 |
@@ -45,7 +45,7 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 | 移調 | [Macaron](macaron.jsfx) | Pitch、Window、Mix | 未搭載 |
 | 周波数シフト | [Fizz](fizz.jsfx) | Shift、Mix | 未搭載 |
 | ハーモナイザー | [Opera](opera.jsfx) | Voice A〜D、Mix、Window、2〜4 voices | 未搭載 |
-| リピート | [Pralinette](pralinette.jsfx) | Length、Hold、Mix | 未搭載 |
+| リピート | [Bonbon](pralinette.jsfx) | Length、Hold、Mix | 未搭載 |
 | フリーズ | [Gelato](gelato.jsfx) | Slice、Hold、Mix、Pitch | 未搭載 |
 | グラニュラー | [Confetti](confetti.jsfx) | Size、Pitch、Mix、Lookback、Scatter | 未搭載 |
 | レゾネーター | [Chime](chime.jsfx) | Root、Focus、Mix | 未搭載 |
@@ -83,7 +83,7 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 | --- | --- | --- |
 | 1 | Sift の共通化 | 単体・ラック・発音部でモードと係数変換を共通化。ラックの HP と Mix 0% を検証済み |
 | 2 | パラメトリック EQ | Coulis を 3 か所に実装。4 モードの中心周波数での応答を検証済み |
-| 3 | 既存 FX の差分解消 | Turntable の同期・位相・Shape を追加。Pinch の Mix は維持。Bonbon の位相を修正。Ripple の初期遅延を修正し、Swirl、Bonbon を含めた全 FX で代表設定の波形を照合 |
+| 3 | 既存 FX の差分解消 | Turntable の同期・位相・Shape を追加。Pinch の Mix は維持。Donut の位相を修正。Ripple の初期遅延を修正し、Swirl、Donut を含めた全 FX で代表設定の波形を照合 |
 | 4 | モジュール登録の共通化 | [Recipe](recipe-rack.jsfx-inc) から追加・置換メニュー、名称、初期値、表示形式を生成。全 50 種のラック設定を単体と共有。発音部は Sift と Coulis の連続値、Charlotte の変調先表示を共通化。6 種のモード名と初期値も単体から生成。ラック固有の切り替えは各ホストで管理 |
 | 5 | 既存 8 種のラック対応 | Salt、Crumb、Twist、Press、Spatula、Popcorn、Mousse、Caramel を追加済み。Caramel の 16 サンプル遅延は並列経路の時間合わせも確認 |
 | 6 | 基本ダイナミクス | ノイズゲート / エキスパンダー、ピークリミッター、クリッパー、外部サイドチェイン対応の Press とダッキング |

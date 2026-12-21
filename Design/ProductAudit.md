@@ -26,8 +26,8 @@ python3 -B tests/package.py
 - 製品ごとに数えたスライダーは計 507 個。出力、非表示、ファイル選択も含む。画面上のノブの個数や DSP 負荷は示さない。
 - **42 製品が単体で登場、21 製品がホスト内だけで登場、17 製品は明示配置なし**。Assort と Charlotte の FX 順序、Charlotte の発音列、Patisserie のモジュール記録を読み、同じ曲内の反復を一件にまとめた。バイパスや未接続も含む。単体とホストの両方にある製品は最初の 42 に含む。
 - Sift は単体 0 曲、ホスト内 18 曲。Cinnamon は単体 9 曲、ホスト内 10 曲。Charlotte の Oscillator は Recipe に従い Sugar に対応付けた。設定範囲は異なる。
-- Assort.RPP の 1 台、CandyRush.RPP の 4 台、FirstKeys.RPP の 1 台には個別の保存パッチがない。初期化時に補われる部品、選択可能な全プリセット、ユーザーの曲は集計外。たとえば Swirl と Bonbon は共有ラックのプリセットにも登場する。Madeleine.RPP という曲名も単体 FX の使用を意味しない。
-- 明示配置のない 17 製品は Batter、Bonbon、Chantilly、Chime、Domino、Fizz、Gelato、Glaze、Macaron、Madeleine、Opera、Peel、Quince、Strudel、Swirl、Syrup、Taffy。先に Macaron と Opera、Glaze と標準リンクを同じ素材で比較する。全製品の試聴、CPU 計測、利用頻度調査は今回の範囲外。
+- Assort.RPP の 1 台、CandyRush.RPP の 4 台、FirstKeys.RPP の 1 台には個別の保存パッチがない。初期化時に補われる部品、選択可能な全プリセット、ユーザーの曲は集計外。たとえば Swirl と Donut は共有ラックのプリセットにも登場する。Madeleine.RPP という曲名も単体 FX の使用を意味しない。
+- 明示配置のない 17 製品は Batter、Donut、Chantilly、Chime、Domino、Fizz、Gelato、Glaze、Macaron、Madeleine、Opera、Peel、Quince、Strudel、Swirl、Syrup、Taffy。先に Macaron と Opera、Glaze と標準リンクを同じ素材で比較する。全製品の試聴、CPU 計測、利用頻度調査は今回の範囲外。
 
 ## 製品ごとの判断
 
@@ -52,9 +52,9 @@ python3 -B tests/package.py
 | Caramel、Palmier、Brioche、Toffee、Crumb | 歪み曲線、折り返し、アンプ、テープ、量子化。Caramel と Brioche は同音量で比較し、Bias や補正の価値を判断 |
 | Skim、Decaf、Clarify | 直流、電源ハム、広い帯域の雑音を処理。Soundcheck の調整例を入口にし、全 FX に補正スイッチを追加しない |
 | Taffy、Madeleine、Popcorn、Millefeuille | 左右別 0〜20 ms、帰還付き ms、拍同期、複数タップ。時間単位を選ぶ操作を各製品に重ねない |
-| Ripple、Flan、Jelly、Cassata、Twist | コーラス、帰還付きフランジャー、ビブラート、二種の揺れ、位相変化。共通の速度表示を優先し、個別の要点を残す |
-| Pralinette、Gelato、Tatin | 拍同期の反復、音程を変えられる凍結、逆再生。Hold の説明を揃える。拍と ms の保存値は混ぜない |
-| Macaron、Opera、Fizz、Bonbon | 一声移調、2〜4 声の個別移調、Hz シフト、リング変調。先頭二つは既に pf_transpose を共有。[声数別の処理時間](Simplicity.md#opera)を比較済み |
+| Ripple、Flan、Jelly、Blancmange、Twist | コーラス、帰還付きフランジャー、ビブラート、二種の揺れ、位相変化。共通の速度表示を優先し、個別の要点を残す |
+| Bonbon、Gelato、Tatin | 拍同期の反復、音程を変えられる凍結、逆再生。Hold の説明を揃える。拍と ms の保存値は混ぜない |
+| Macaron、Opera、Fizz、Donut | 一声移調、2〜4 声の個別移調、Hz シフト、リング変調。先頭二つは既に pf_transpose を共有。[声数別の処理時間](Simplicity.md#opera)を比較済み |
 | Honeycomb、Chime、Eclair、Chantilly | 帰還コーム、共振、母音、ボコーダー。外部キーを使う Chantilly は発振器だけの例と外部入力例を対にする |
 | Mousse、Ganache | 合成残響と IR。IR のファイル選択、復帰、失敗時の保持は Ganache 系だけに置く |
 | Scale、Loupe | ラウドネス・真のピークとスペクトラム。入力を変えない性質を維持。各ラックに同じ計測画面を増やさない |

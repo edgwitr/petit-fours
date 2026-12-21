@@ -62,7 +62,7 @@ mod を filter-map より先に読み込む。pf_mod_linear は線形、pf_mod_o
 
 Sift と Coulis は filter-map でラックの値を実単位へ変換する。Charlotte の発音部の初期値は stack_defaults で生成する。発音部の Sift は Charlotte の slider14 に合わせて Resonance を 18% にする。単体とラックは 15%。変調範囲の描画と音声処理は同じ関数を呼ぶ。
 
-音の計算は単体、ラック、発音部から同じ関数を呼ぶ。ホスト側でスライダーの単位換算、変調、処理順、保存、バッファの割り当てを行う。状態は各ボイス・各 FX ごとに分ける。たとえば Ripple と Sorbet のコーラスは同じ pf_chorus を呼び、インスタンスの pos、phase、age を初期化する。ラック内で複数の Ripple を扱うときは各 ID の状態を呼び出し前に復元し、直後に保存する。
+音の計算は単体、ラック、発音部から同じ関数を呼ぶ。ホスト側でスライダーの単位換算、変調、処理順、保存、バッファの割り当てを行う。状態は各ボイス・各 FX ごとに分ける。たとえば Ripple と Cassata のコーラスは同じ pf_chorus を呼び、インスタンスの pos、phase、age を初期化する。ラック内で複数の Ripple を扱うときは各 ID の状態を呼び出し前に復元し、直後に保存する。
 
 - pf_delay_pair は入力を書いてから読み、0 サンプルの遅延にも対応する。age は今回の書き込みより前の有効サンプル数。再利用時は 0 に戻す。帰還系の読み出しには書き込み前に pf_echo_read を使う。
 - pf_semitones と pf_cents は比率を返す。pf_pan_gain は左右にそれぞれ -pan と pan を渡す。中央で各チャンネルが 1 になる。
@@ -132,7 +132,7 @@ init は先頭アドレスから 10 × ceil(0.16 × srate) スロットを初期
 set はプリディレイ (0〜150 ms)、残響時間 (0.2〜12 秒)、減衰周波数 (Hz)、Mix (%) の順。
 複数の残響を使用するときはインスタンス名と領域の両方を分ける。
 
-## Sorbet の発音処理
+## Cassata の発音処理
 
 poly は panel と matrix の後に読み込む。スライダー 1〜43、変調先 16 列、ADSR、LFO、ドライブ、フィルター、コーラス、ディレイを扱う。
 
@@ -148,7 +148,7 @@ Recipe の smooth_sliders(n) は slider1〜n、smooth_targets(n) は @block で�
 
 プリセットに含める公開スライダーはこの区間内で ui_patch_value(id,value) を使う。公開ノブの直接操作にはオートメーション用の ui_write を使う。履歴の保持と復元は REAPER と各 JSFX の @serialize が担当する。
 
-## Sorbet の変調と保存形式
+## Cassata の変調と保存形式
 
 mint-bank は preset の後に読み込む。スライダー 1〜39 は音色、40〜43 は演奏用マクロ。旧 44 は欠番。
 保存形式はバージョン 6 と pf_midi_end() から始まる 12 行 × 16 列の符号付き深さ。

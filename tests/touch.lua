@@ -9,7 +9,7 @@ reaper={
   GetTrack=function(_,i) assert(i==0) return track end,GetMasterTrack=function() return track end,
   TrackFX_GetCount=function() return 1 end,TrackFX_GetNumParams=function() return 15 end,
   TrackFX_GetParamName=function() return true,"Cutoff" end,
-  GetTrackName=function() return true,"Lead" end,TrackFX_GetFXName=function() return true,"Sorbet" end,
+  GetTrackName=function() return true,"Lead" end,TrackFX_GetFXName=function() return true,"Cassata" end,
   TrackFX_GetFXGUID=function() return fxid end,TrackFX_GetParamNormalized=function() return .42 end,
   TrackFX_GetNamedConfigParm=function(_,_,k)
     local v=fields[key(k)]

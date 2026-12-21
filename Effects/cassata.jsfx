@@ -1,4 +1,4 @@
-desc:Petit Fours - Cassata
+desc:Petit Fours - Blancmange
 options:gmem=PetitFoursTheme
 tags: stereo wow + flutter
 <? include("recipe.jsfx-inc"); ?>
@@ -35,7 +35,7 @@ spl0=pf_fade(spl0,fx.left,v3);
 spl1=pf_fade(spl1,fx.right,v3);
 
 @gfx 530 310
-ui_begin(530,310,"CASSATA","WOW + FLUTTER",0.49,0.9,0.79,0.11,0.44,0.36);
+ui_begin(530,310,"BLANCMANGE","WOW + FLUTTER",0.49,0.9,0.79,0.11,0.44,0.36);
 ui_bank();
 <? initial(4); ?>
 ui_entry("Porch Radio"); ui_param(0.33); ui_param(46); ui_param(100); ui_param(27); ui_end_entry();

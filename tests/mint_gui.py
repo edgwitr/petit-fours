@@ -8,11 +8,11 @@ import tempfile
 fx = Path(__file__).resolve().parents[1]/'Effects'
 fixture = fx/'mint-check.jsfx'
 if '--clean' in sys.argv:
-    if fixture.exists() and fixture.read_text().startswith('desc:Sorbet QA\n'):
+    if fixture.exists() and fixture.read_text().startswith('desc:Cassata QA\n'):
         fixture.unlink()
     sys.exit()
 
-src = (fx/'mint.jsfx').read_text().replace('desc:Petit Fours - Sorbet','desc:Sorbet QA')
+src = (fx/'mint.jsfx').read_text().replace('desc:Petit Fours - Cassata','desc:Cassata QA')
 src = src.replace('import panel.jsfx-inc','').replace('import poly.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n'+(fx/'poly.jsfx-inc').read_text()+'\n',1)
 src=src.replace('gfx_showmenu(items)','qa_menu')
 for key in ('x','y','cap'):
@@ -65,7 +65,7 @@ src+='\n'+'\n'.join(end)+'''
 ui_ink(); sprintf(#qa_msg,"GUI %d/TOTAL  failed %s",qa_pass,#qa_fail);
 ui_text(350,761,#qa_msg,1,0);
 '''.replace('TOTAL',str(len(end)))
-project=(fx.parent/'Examples/SorbetRush.RPP').read_text().split('  <TRACK\n')[1]
+project=(fx.parent/'Examples/CassataRush.RPP').read_text().split('  <TRACK\n')[1]
 project=project.replace('MAINSEND 1','MAINSEND 0').replace('mint.jsfx',fixture.name)
 with fixture.open('x') as f:
     f.write(src)

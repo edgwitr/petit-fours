@@ -22,7 +22,7 @@ for name in re.findall(r'^import (\S+)',host,re.M):
     assert source.count('@init')==1,name
     if name=='assort.jsfx-inc':
         # Include the branch sources inline so the simulated rate reaches adapters.
-        defs = '\n'.join((fx/('recipe-'+n.lower()+'.jsfx-inc')).read_text() for n in native_source.racks())
+        defs = '\n'.join((fx/('recipe-'+native_source.STEMS[n]+'.jsfx-inc')).read_text() for n in native_source.racks())
         source=source.replace('rack_pass=2; include("recipe-rack.jsfx-inc"); rack_pass=0;', 'rack_pass=2; ?>\n'+defs+'\n<? rack_pass=0;')
     parts.append(source.split('@init')[1])
 dsp=re.sub(r'\bsrate\b','qa_rate','\n'.join(parts))

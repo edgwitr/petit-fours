@@ -49,7 +49,7 @@ for name in modules:
     assert re.search(r'^options:.*gmem=PetitFoursTheme$',source,re.M), name
     assert '>-Theme' not in source and 'ui_local_theme' not in source, name
     label = native_source.product_name(Path(name).stem)
-    if label in {"Patisserie", "Charlotte", "Assort", "Biscuit", "Sorbet", "Icing", "Sesame"}:
+    if label in {"Patisserie", "Charlotte", "Assort", "Biscuit", "Cassata", "Icing", "Sesame"}:
         gfx = source.split("@gfx")[-1]
         assert gfx.count("ui_edit_begin();") == gfx.count("ui_edit_end();") == 1, name
         assert gfx.index("ui_edit_begin();") < gfx.index("ui_begin(") < gfx.index("ui_edit_end();"), name
@@ -122,10 +122,10 @@ for filename in sorted(modules):
         continue
     total += len(names)
     row = listed.pop(label)
-    if label in ('Sorbet','Charlotte'):
+    if label in ('Cassata','Charlotte'):
         assert names[:len(guide)] == guide, label
         extra = names[len(guide):]
-        if label=='Sorbet':
+        if label=='Cassata':
             assert f'{len(guide)} 音色の再調整版と新作 {len(extra)} 音色' in row
             assert '、'.join(extra) in readme
         else:
@@ -190,13 +190,13 @@ assert [patch[i] for i in (11,23,35,53)]==[1,2,3,4]
 demo = (root/'Examples/SugarRush.RPP').read_text()
 patch=struct.unpack('<584f',base64.b64decode(demo.split('<JS_SER')[1].split('>')[0]))
 assert patch[0:2]==(4,2) and patch[296:320:6]==(1,2,3,4)
-assert [menu[int(t)-1] for t in patch[8:56:12]]==['Millefeuille','Tatin','Confetti','Pralinette']
+assert [menu[int(t)-1] for t in patch[8:56:12]]==['Millefeuille','Tatin','Confetti','Bonbon']
 assert [patch[i] for i in (17,29,41,50)]==[1,2,3,4]
 demo = (root/'Examples/HoneyTwist.RPP').read_text()
 tracks = demo.split('<JS "petit-fours/assort.jsfx"')[1:]
 assert len(tracks)==2
 for track, effects, links, sources in zip(tracks,
-        (['Palmier','Flan','Honeycomb','Toffee'],['Jelly','Cassata','Toffee']),
+        (['Palmier','Flan','Honeycomb','Toffee'],['Jelly','Blancmange','Toffee']),
         (2,0), ((11,26,35,47),(14,26,356,35))):
     patch=struct.unpack('<584f',base64.b64decode(track.split('<JS_SER')[1].split('>')[0]))
     assert patch[0:2]==(4,links)

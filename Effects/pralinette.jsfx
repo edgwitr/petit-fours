@@ -1,4 +1,4 @@
-desc:Petit Fours - Pralinette
+desc:Petit Fours - Bonbon
 options:gmem=PetitFoursTheme
 tags: stereo repeat
 <? include("recipe.jsfx-inc"); ?>
@@ -26,7 +26,7 @@ fx.pf_repeat(0,spl0,spl1,slider1,slider2,v3);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
-ui_begin(604,304,"PRALINETTE","REPEAT",0.88,0.68,1,0.48,0.20,0.57);
+ui_begin(604,304,"BONBON","REPEAT",0.88,0.68,1,0.48,0.20,0.57);
 ui_bank();
 <? initial(3); ?>
 ui_entry("Flutter"); ui_param(0.125); ui_param(100); ui_param(90); ui_end_entry();
