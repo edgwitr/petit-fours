@@ -16,8 +16,9 @@ wave=[n,rate]+[pluck(i) for i in range(n)]
 data=base64.b64encode(struct.pack(f'<{n+2}f',*wave)).decode()
 chunk='      <JS_SER\n'+''.join('        '+x+'\n' for x in textwrap.wrap(data,128))+'      >\n'
 def track(name,values,offset):
+    label="Tart" if name=="Slice" else name
     text=base[base.index('  <TRACK'):base.index('      BYPASS')]
-    text=re.sub('NAME .*',f'NAME "{name}"',text)
+    text=re.sub('NAME .*',f'NAME "{label}"',text)
     text+=f'      BYPASS 0 0 0\n      <JS "petit-fours/{name.lower()}.jsfx" ""\n        '
     text+=' '.join(map(str,values+['-']*(64-len(values))))+'\n      >\n'+chunk+'      WAK 0 0\n    >\n'
     text+=base[base.index('    <ITEM'):base.index('        E ')]

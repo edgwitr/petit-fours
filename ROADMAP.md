@@ -209,6 +209,12 @@
 
 - [x] [Truffle と Torte](Guide.md#truffle-と-torte) を独立した FM・加算音源として追加。8 音の MIDI と ADSR を Flour、Cinnamon と共有。デモ [Counterpoint](Examples/Counterpoint.RPP) で両方を試奏。
 
+### 発音部品と楽器
+
+- [x] [素材と菓子の命名](Effects/Names.md#音源の命名)を音源に適用。FM、加算、粒状合成を [1 声の処理](Effects/README.md#発音部品の境界) と楽器に分ける。REAPER 7.86、48 kHz で Truffle、Torte、Granita、Tart を分離前と比較。初期設定で各 16,000 サンプル、最大差は小数 12 桁の表示で 0。
+- [ ] Cacao、Almond、Ice を組み込む場合、Patisserie の入力と Charlotte の変調先を方式別に決める。FM は既存の Linear FM と 4 オペレーターの使い分けを先に検討する。
+- [ ] FX、変調、計測の名称も役割から見直す。物理モデルは励振器と共鳴体の間でやり取りする信号を整理し、双方向の結合を保つ。
+
 ### 物理モデリング
 
 [Pudding シリーズ](Effects/Names.md) はサンプル不要の単体 JSFX で、撥弦・打音・管・擦弦を順に試す。各方式の試作と改良を並行し、複数の音源で共通の処理を確認できた時点で部品にまとめる。試作ごとにこの表の状態と下の記録を更新する。音の入り方、持続中の変化、余韻を同じフレーズで聴き比べ、次に直す点や見送る理由を残す。後続の順序や方式は試奏結果に応じて変えてよい。

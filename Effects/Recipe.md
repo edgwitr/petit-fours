@@ -1,7 +1,9 @@
 # Recipe ｜ モジュール対応表
 
 単体 JSFX と各ホストの対応一覧。数字はホストごとの保存 ID。共通ラックは Assort と Charlotte で使える。
-Charlotte 発音部は対応する行の種類を示す。Oscillator と Noise は単体版と設定範囲が異なる。固定端子の Bowl、MIDI、Plate は表から除く。
+Charlotte 発音部は対応する行の種類を示す。Oscillator と Flour は単体版と設定範囲が異なる。固定端子の Bowl、MIDI、Plate は表から除く。
+
+単体の Puff、Churro、Tart に対応する素材名は Flour、Cinnamon、Oat。[素材と楽器の対応](Names.md#音源の命名)も参照。
 
 登録方法は [Recipe への登録](README.md#recipe-への登録) を参照。ホストの対応を変えたらこの表も更新する。
 
@@ -18,7 +20,7 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Noise �
 | [Chantilly](chantilly.jsfx) | Vocoder | 46 Vocoder | — | — |
 | [Charlotte](charlotte.jsfx) | Rack synth | — | — | — |
 | [Chime](chime.jsfx) | Resonator | 42 Resonator | — | — |
-| [Cinnamon](cinnamon.jsfx) | Wavetable | — | 5 Cinnamon | 8 · Pitch (CV), Position (CV) → Audio/CV |
+| [Churro](cinnamon.jsfx) | Wavetable | — | 5 Cinnamon | 8 · Pitch (CV), Position (CV) → Audio/CV |
 | [Clarify](clarify.jsfx) | Noise reduction | 50 Noise reduction | — | — |
 | [Confetti](confetti.jsfx) | Live grains | 41 Live grains | — | — |
 | [Coulis](coulis.jsfx) | Single-band EQ | 7 EQ | 4 Coulis | — |
@@ -31,7 +33,7 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Noise �
 | [Fizz](fizz.jsfx) | Freq shift | 37 Freq shift | — | — |
 | [Flake](flake.jsfx) | Split | — | — | — |
 | [Flan](flan.jsfx) | Flanger | 19 Flanger | — | — |
-| [Flour](flour.jsfx) | Noise layer | — | 2 Flour | 7 · なし → Audio/CV |
+| [Puff](flour.jsfx) | Noise layer | — | 2 Flour | 7 · なし → Audio/CV |
 | [Fold](fold.jsfx) | Crossfade | — | — | 13 · Audio A (Audio), Audio B (Audio), Blend (CV) → Audio |
 | [Fondant](fondant.jsfx) | Mono bass | 31 Mono bass | — | — |
 | [Ganache](ganache.jsfx) | Convolution | 47 Convolution | — | — |
@@ -46,7 +48,7 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Noise �
 | [Meringue](meringue.jsfx) | LUFS + true peak | — | — | — |
 | [Milk](milk.jsfx) | LFO source | — | — | — |
 | [Millefeuille](millefeuille.jsfx) | Multi tap | 34 Multi tap | — | — |
-| [Mint](mint.jsfx) | Stereo synth | — | — | — |
+| [Sorbet](mint.jsfx) | Stereo synth | — | — | — |
 | [Mousse](mousse.jsfx) | Reverb | 14 Reverb | — | — |
 | [Nougat](nougat.jsfx) | Two-band comp | 26 Two-band comp | — | — |
 | [Opera](opera.jsfx) | Harmony | 38 Harmony | — | — |
@@ -69,10 +71,10 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Noise �
 | [Sherbet](sherbet.jsfx) | De-esser | 28 De-esser | — | — |
 | [Sift](sift.jsfx) | Stereo filter | 1 Filter | 3 Sift | 9 · Audio (Audio), Cutoff (CV) → Audio |
 | [Skim](skim.jsfx) | DC cut | 48 DC cut | — | — |
-| [Slice](slice.jsfx) | SAMPLER | — | 7 Slice | 18 · Trigger (CV/Gate), Speed (CV), Pitch (CV), Start (CV), Position (CV) → Audio/CV |
+| [Tart](slice.jsfx) | SAMPLER | — | 7 Oat | 18 · Trigger (CV/Gate), Speed (CV), Pitch (CV), Start (CV), Position (CV) → Audio/CV |
 | [Spatula](spatula.jsfx) | Stereo + meter | 12 Stereo | — | — |
 | [Sprinkle](sprinkle.jsfx) | Random / hold | — | — | 17 · Input (CV/Gate), Clock (CV/Gate) → CV |
-| [Sprout](sprout.jsfx) | Poly synth | — | — | — |
+| [Scone](sprout.jsfx) | Poly synth | — | — | — |
 | [Strudel](strudel.jsfx) | Crossover | 25 Crossover | — | — |
 | [Sugar](sugar.jsfx) | Oscillator | — | 1 Oscillator | 1 · Pitch (CV), Contour (CV) → Audio/CV |
 | [Swirl](swirl.jsfx) | Stereo rotation | 3 Rotate | — | — |

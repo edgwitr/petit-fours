@@ -29,6 +29,7 @@ control(23,"Harmonic 16",0,0,100,1,"");
 ?>
 import math.jsfx-inc
 import lfo.jsfx-inc
+import additive.jsfx-inc
 import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
@@ -50,7 +51,7 @@ first=1;
 pf_layer_block(slider3,slider4,slider5,slider6,slider7);
 i=0;
 loop(16,
-  weights[16+i]=0.01*slider(8+i)*(i+1)^(slider1/6.0206);
+  weights[16+i]=pf_additive_weight(i+1,0.01*slider(8+i),slider1);
   i+=1;
 );
 damping=exp(-slider2*0.03/srate);
@@ -67,17 +68,8 @@ loop(16,
 p=sum=0;
 loop(voices,
   p[0] ? (
-    p[14]!=p[3] ? (p[15]=1; p[14]=p[3];);
-    step=pf_pitch(p);
-    // All partials share the fundamental phase. Fade out near Nyquist.
-    i=0; amp=1; tone=0;
-    loop(min(16,floor(0.5/step)),
-      tone+=weights[i]*amp*pf_lfo_sine(p[6]*(i+1),0)*min(1,(0.5-step*(i+1))*20);
-      amp*=p[15]; i+=1;
-    );
-    p[6]=pf_lfo_tick(p[6],step);
-    p[15]*=damping;
-    sum+=tone*pf_layer_envelope(p);
+    hit=p[14]!=p[3]; p[14]=p[3];
+    sum+=pf_additive_tick(p+6,weights,pf_pitch(p),hit,damping)*pf_layer_envelope(p);
   );
   p+=stride;
 );

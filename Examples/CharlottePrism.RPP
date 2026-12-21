@@ -425,7 +425,7 @@
     >
   >
   <TRACK
-    NAME "Sprout / Bass"
+    NAME "Scone / Bass"
     VOLPAN 0.82 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
@@ -679,7 +679,7 @@
     >
   >
   <TRACK
-    NAME "Sprout / Chops"
+    NAME "Scone / Chops"
     VOLPAN 0.65 -0.13 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN

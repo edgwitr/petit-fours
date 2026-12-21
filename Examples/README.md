@@ -29,11 +29,11 @@ Praline Sundae では 1 小節目の下降形が 3 小節目で上向きに変�
 
 ### ビートと音色を聴く
 
-[Candles](Candles.RPP) ・ [SugarDip](SugarDip.RPP) ・ [SugarRush](SugarRush.RPP) ・ [PralineSundae](PralineSundae.RPP) ・ [MintSorbet](MintSorbet.RPP)
+[Candles](Candles.RPP) ・ [SugarDip](SugarDip.RPP) ・ [SugarRush](SugarRush.RPP) ・ [PralineSundae](PralineSundae.RPP) ・ [SorbetRush](SorbetRush.RPP)
 
 ### メロディと和音を聴く
 
-[Parade](Parade.RPP) ・ [Serenade](Serenade.RPP) ・ [Dulcet](Dulcet.RPP) ・ [Counterpoint](Counterpoint.RPP) ・ [Sprout](Sprout.RPP) ・ [SproutSprig](SproutSprig.RPP) ・ [Tide](Tide.RPP) ・ [Mousse](Mousse.RPP) ・ [MintGarden](MintGarden.RPP) ・ [CharlotteGarden](CharlotteGarden.RPP) ・ [CharlotteParfait](CharlotteParfait.RPP) ・ [Praline](Praline.RPP)
+[Parade](Parade.RPP) ・ [Serenade](Serenade.RPP) ・ [Dulcet](Dulcet.RPP) ・ [Counterpoint](Counterpoint.RPP) ・ [Scone](Scone.RPP) ・ [SconeSprig](SconeSprig.RPP) ・ [Tide](Tide.RPP) ・ [Mousse](Mousse.RPP) ・ [SorbetGarden](SorbetGarden.RPP) ・ [CharlotteGarden](CharlotteGarden.RPP) ・ [CharlotteParfait](CharlotteParfait.RPP) ・ [Praline](Praline.RPP)
 
 ### ドラムとキットを比べる
 
@@ -41,7 +41,7 @@ Praline Sundae では 1 小節目の下降形が 3 小節目で上向きに変�
 
 ### 音色やエフェクトを比べる
 
-[Assort](Assort.RPP) ・ [Cinnamon](Cinnamon.RPP) ・ [Coulis](Coulis.RPP) ・ [CandyRush](CandyRush.RPP) ・ [FXCheck](FXCheck.RPP) ・ [Prism](Prism.RPP)
+[Assort](Assort.RPP) ・ [Churro](Churro.RPP) ・ [Coulis](Coulis.RPP) ・ [CandyRush](CandyRush.RPP) ・ [FXCheck](FXCheck.RPP) ・ [Prism](Prism.RPP)
 
 ### Charlotte の発音・変調・経路を試す
 

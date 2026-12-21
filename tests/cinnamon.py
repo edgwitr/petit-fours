@@ -72,7 +72,7 @@ if set(sys.argv) & {'--demo','--hosts','--rates'}:
     buf=struct.pack(f'<{2+len(points)}f',1,9,*points)
     data='\n'.join('        '+line for line in textwrap.wrap(base64.b64encode(buf).decode(),112))
     song=(fx.parent/'Examples/Candles.RPP').read_text()
-    song=song.replace('Petit Fours / Candles','Cinnamon / Silky Layers').replace('0 0 370 620 78 920 -22 0 5','0 0 8 480 70 230 -19 0 0')
+    song=song.replace('Petit Fours / Candles','Churro / Silky Layers').replace('0 0 370 620 78 920 -22 0 5','0 0 8 480 70 230 -19 0 0')
     song=song.replace('      WAK','      <JS_SER\n'+data+'\n      >\n      WAK',1)
     if '--rates' in sys.argv:
         # Isolate 440 Hz across the whole wheel, on one note.
@@ -204,5 +204,5 @@ qa==19 ? (
 source+='\nui_ink(); sprintf(#qa,"QA %d/%d  25 frames %.2f ms %s",passed,total,build_ms,#errors); ui_text(285,470,#qa,3,0);\n'
 with probe.open('x') as f: f.write(source)
 project=folder/'CinnamonQA.RPP'
-project.write_text((fx.parent/'Examples/Cinnamon.RPP').read_text().replace('cinnamon.jsfx','cinnamon-check.jsfx').replace('MAINSEND 1','MAINSEND 0'))
+project.write_text((fx.parent/'Examples/Churro.RPP').read_text().replace('cinnamon.jsfx','cinnamon-check.jsfx').replace('MAINSEND 1','MAINSEND 0'))
 print(project)

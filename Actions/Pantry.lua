@@ -168,7 +168,7 @@ local function run()
   M.scan(path,function(asset,host,i)
     labels[#labels+1]=('%d. %s / %s / %s'):format(i,host,asset.fx,asset.label)
   end)
-  assert(#labels>0,'No embedded Ganache IR or Cinnamon table found')
+  assert(#labels>0,'No embedded Ganache IR or Churro table found')
   gfx.init('Petit Fours - Pantry',1,1)
   gfx.x,gfx.y=0,0
   local choice=gfx.showmenu(table.concat(labels,'|'))

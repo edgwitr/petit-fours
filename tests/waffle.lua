@@ -48,7 +48,7 @@ print('Waffle: mouse, sends, feedback, custom panel and key sequence OK')
 
 local shown
 reaper.TrackFX_GetCount=function(t) return t==t1 and 2 or 1 end
-reaper.TrackFX_GetFXName=function(_,i) return true,i==0 and 'Sprout' or 'Assort' end
+reaper.TrackFX_GetFXName=function(_,i) return true,i==0 and 'Scone' or 'Assort' end
 reaper.TrackFX_GetEnabled=function(t,i) return t[i]~=false end
 reaper.TrackFX_SetEnabled=function(t,i,v) t[i]=v end
 reaper.TrackFX_GetNumParams=function() return 3 end

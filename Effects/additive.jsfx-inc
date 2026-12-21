@@ -1,0 +1,17 @@
+// Sixteen harmonics. Import lfo first. The caller owns two zeroed cells
+// per voice (fundamental phase, harmonic decay) and the shared weights.
+@init
+function pf_additive_weight(harmonic,level,tilt) (
+  level*harmonic^(tilt/6.0206);
+);
+function pf_additive_tick(v,weights,step,trigger,damping) local(i,amp,tone) (
+  trigger ? v[1]=1;
+  i=0; amp=1; tone=0;
+  step>0 ? loop(min(16,floor(0.5/step)),
+    tone+=weights[i]*amp*pf_lfo_sine(v[0]*(i+1),0)*min(1,(0.5-step*(i+1))*20);
+    amp*=v[1]; i+=1;
+  );
+  v[0]=pf_lfo_tick(v[0],step);
+  v[1]*=damping;
+  tone;
+);

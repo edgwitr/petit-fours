@@ -1,4 +1,4 @@
-// Slice generator. Import media first. Interleaved PCM, one cursor per voice.
+// Oat generator. Import media first. Interleaved PCM, one cursor per voice.
 // No file I/O, key mapping, gain or envelope. speed is a positive multiplier.
 @init
 function pf_slice_mode(i) (

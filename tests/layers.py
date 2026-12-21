@@ -31,7 +31,7 @@ def fx(kind, preset, table=0):
 '''
 
 song='<REAPER_PROJECT 0.1 "7.35" 0\n  TEMPO 100 4 4\n'
-# Milk Out (parameter 5) moves Cinnamon Position. No continuous test tone.
+# Milk Out (parameter 5) moves Churro Position. No continuous test tone.
 cinnamon=fx('cinnamon','Init')
 moving=fx('milk','Tide')+cinnamon.replace('      WAK', '''      <PROGRAMENV 0 0
         PARAMBASE 0
@@ -39,7 +39,7 @@ moving=fx('milk','Tide')+cinnamon.replace('      WAK', '''      <PROGRAMENV 0 0
       >
       WAK''')
 for i,parts in enumerate([cinnamon,moving,moving+fx('flour','Init')]):
-    title=['Cinnamon','Milk to Cinnamon','Milk to Cinnamon + Flour'][i]
+    title=['Churro','Milk to Churro','Milk to Churro + Puff'][i]
     song+=f'''  <TRACK
     NAME "Praline / {title}"
     VOLPAN 0.7 0 -1 -1 1
@@ -69,7 +69,7 @@ print('Praline and layer banks OK')
 
 # Sweep each of two sustained chords from Opal to the final frame and back.
 glass = song.split('  <TRACK')[0]+'''  <TRACK
-    NAME "Cinnamon / Wheel"
+    NAME "Churro / Wheel"
     VOLPAN 0.7 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
@@ -86,10 +86,10 @@ glass = song.split('  <TRACK')[0]+'''  <TRACK
 '''
 glass+=scores.cinnamon
 glass+='      >\n    >\n  >\n>\n'
-glass_demo=root/'Examples/Cinnamon.RPP'
+glass_demo=root/'Examples/Churro.RPP'
 if '--demo' in sys.argv: glass_demo.write_text(glass)
 assert glass_demo.read_text()==glass
-print('Cinnamon wheel sweep OK')
+print('Churro wheel sweep OK')
 
 for source,name in enumerate(('flour','cinnamon'),1):
     code=native_source.source(Path(__file__).resolve().parents[1]/'Effects'/f'{name}.jsfx')
@@ -102,7 +102,7 @@ assert 'bank=pf_reserve(pf_table_cells())' in code
 print('Layer sources and reset values OK')
 
 # The cake is the oscillator itself. Sweep the whole shape with MIDI CC1.
-cake=glass.replace('Cinnamon / Wheel','Petit Fours / Candles')
+cake=glass.replace('Churro / Wheel','Petit Fours / Candles')
 cake=cake.replace(fx('cinnamon','Opal'),fx('cinnamon','Opal',5).replace('9 0 370','0 0 370'))
 drums=(root/'Examples/Marbling.RPP').read_text().split('  <TRACK\n')[-1]
 cake=scores.arrange('Candles',cake.removesuffix('>\n')+'  <TRACK\n'+drums)
@@ -125,3 +125,13 @@ for name in ('truffle','torte'):
     if name=='truffle':
         assert all(all(0<=int(v)<=i for i,v in enumerate(values[19:],1)) for values in patches)
 print('Counterpoint patches and FM destinations OK')
+
+
+# A generator must be callable in a host that has no instrument UI or MIDI pool.
+for lib,host in [('fm','truffle'),('additive','torte'),('grain','capture')]:
+    src=(root/'Effects'/f'{lib}.jsfx-inc').read_text()
+    code=re.sub(r'//.*','',src)
+    assert not re.search(r'\b(?:slider\d*|midirecv|midisend|spl[01]|pf_layer_\w+|gfx_\w+|ui_\w+)\b',code),lib
+    parent=(root/'Effects'/(host+('.jsfx-inc' if host=='capture' else '.jsfx'))).read_text()
+    assert f'function pf_{lib}_tick(' in code and f'pf_{lib}_tick(' in parent,lib
+print('FM, additive and grain generators independent of UI and MIDI OK')

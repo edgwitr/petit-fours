@@ -214,7 +214,7 @@ choice(5,1);
 item("Random");
 item("Hold");
 
-node(18,"Slice","Sampler",14,1);
+node(18,"Oat","Sampler",14,1);
 adapter(engine_sampler,"slice");
 prepare("c[0]=pastry_input(snapshot,i,3); c[1]=pastry_input(snapshot,i,4); c[2]=pastry_input(snapshot,i,5);");
 smooth(3,"s[9]*0.01",start_at_target);

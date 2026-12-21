@@ -1,5 +1,5 @@
-local a={id='a',name='Lead / A',fx={'Cinnamon','Ganache'}}
-local b={id='b',name='Lead / B',fx={'Cinnamon'}}
+local a={id='a',name='Lead / A',fx={'Churro','Ganache'}}
+local b={id='b',name='Lead / B',fx={'Churro'}}
 local c={id='c',name='低音 [1]',fx={'Treacle'}}
 local tracks,selected,store,dirty,answer={a,b,c},{[c]=true},{},0,6
 local first
@@ -25,7 +25,7 @@ local sets=assert(loadfile('Actions/TrackSets.lua'))
 assert(not search('  ') and not search('fx:') and selected[c])
 assert(search('低音 [1]')==1 and first==c)
 assert(search('lead fx:GANACHE')==1 and first==a)
-assert(search('fx:cinnamon')==2 and selected[b])
+assert(search('fx:churro')==2 and selected[b])
 assert(sets('+Keys A')==2 and dirty==1)
 assert(search('#3')==1 and first==c)
 assert(not search('#0') and not search('fx:nope') and selected[c])

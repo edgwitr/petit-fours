@@ -3,6 +3,22 @@
 単体の JSFX を移すときはimport と include が参照するファイル（参照先の依存も含む）も同じディレクトリに置く。
 他の音源を作る場合も同じ順序で必要な部品を読み込める。各ファイルは関数を定義し、音声処理の呼び出しは親が行う。
 
+## 発音部品の境界
+
+- 発音部品は 1 声の状態と音程・制御値を受け取り、1 サンプルを返す。MIDI、スライダー、画面、保存先を参照しない。倍音や各オペレーターの減衰は音色の一部なので発音部品が進める。
+- 独立シンセは打鍵を処理し、各声の領域を確保する。ノブの単位変換、全体の ADSR、合算、出力補正、プリセット、素材の読込と保存を担当する。
+- ホストは配線、変調、表示、保存 ID を決める。Charlotte はグループ出力、Patisserie は明示配線を使う。Assort は入力音の処理に専念する。ホストに組み込むときも独立シンセの MIDI 処理を二重に呼ばない。
+
+| 素材 | 呼び出し | 1 声の状態 |
+| --- | --- | --- |
+| [Cacao](fm.jsfx-inc) | lfo の後に読み込む。`pf_fm_tick(v,ops,step,trigger,depth,feedback)`。ops は倍率、音量、1 サンプルの減衰係数、送り先の各 4 セル。送り先は `pf_fm_route` で 0（出力）から先行段までに収める | 13 セル。位相 4、減衰 4、帰還 1、一時バス 4 |
+| [Almond](additive.jsfx-inc) | lfo の後に読み込む。`pf_additive_tick(v,weights,step,trigger,damping)`。16 個の係数は `pf_additive_weight` に倍音番号 1〜16、振幅、dB/oct を渡して作る。合算後の正規化は親が行う | 2 セル。位相と減衰 |
+| [Ice](grain.jsfx-inc) | math、media の後に読み込む。`pf_grain_tick(v,data,n,position,span,ratio,trigger)`。モノ PCM、フレーム数、位置 0〜1、粒長（出力サンプル数）、読取速度を渡す | 3 セル。位相と 2 粒の開始点 |
+
+状態領域は初期化時にゼロにし、trigger は発音開始の 1 サンプルだけ 1 にする。step は 1 サンプルあたりの周期数。FM と加算では再打鍵時に位相を保つ。旧版との照合は `python3 -B tests/source_parity.py af2d8f2` で生成した無音 RPP を REAPER で開き、4 件の PASS を確認して閉じ、同じスクリプトの `--clean` を実行する。
+
+## 共有部品一覧
+
 | 部品 | 役割と条件 |
 | --- | --- |
 | math、dynamics、filter、delay → bands | ID 25〜32 の単体・ラック共通処理。正規化した値を渡す。状態は 16 セル、Taffy は続けて左右のリング 2 本を使う |
@@ -17,18 +33,18 @@
 | osc → generator | 発振器間の位相変調、リング変調、FM、Sync、ステレオ加算。Charlotte Pollen で使用 |
 | env / lfo | ADSR と周期変調。各ボイスのエンベロープと共通の位相を分ける |
 | wavetable | pf_table_build(base) が 6 種 × 25 フレーム × 5 帯域（第 16 / 8 / 4 / 2 / 1 倍音まで）× 129 セルを生成する。各楽器内で 96,750 セルを共有し、pf_table_bank(base,k) の戻り値を pf_table_tick に渡す。位相はボイスごとに保持する |
-| wavetable-user | 単体 Cinnamon の User は 1〜25 枚 × 64 点。pf_wave_import がモノ入力を第 1〜16 倍音へ射影し、pf_wave_build が編集点から共通の 5 帯域を再構築する。保存順は User 選択、枚数、点列。空なら選択のみ |
-| wavetable-host | Charlotte と Patisserie の User はシンセ内で 1 つ。選択 0〜5 は内蔵、6 は User。Slice の作業領域の後ろに編集点と 2 バンクを配置し、WAV 読み込み時だけ Slice の一時領域を借りる。保存時は Slice の参照・音声の後ろに枚数と 64 点 × 枚数を 1 回書く。両方が空なら追加データなし |
+| wavetable-user | 単体 Churro の User は 1〜25 枚 × 64 点。pf_wave_import がモノ入力を第 1〜16 倍音へ射影し、pf_wave_build が編集点から共通の 5 帯域を再構築する。保存順は User 選択、枚数、点列。空なら選択のみ |
+| wavetable-host | Charlotte と Patisserie の User はシンセ内で 1 つ。選択 0〜5 は内蔵、6 は User。Oat の作業領域の後ろに編集点と 2 バンクを配置し、WAV 読み込み時だけ Oat の一時領域を借りる。保存時は Oat の参照・音声の後ろに枚数と 64 点 × 枚数を 1 回書く。両方が空なら追加データなし |
 | cinnamon-panel | Icing と同じ ui_pattern_editor を使う。編集時は裏側のバンクに合成し、ブロック境界で切り替える。User の走査範囲は (枚数−1)/24 |
 | wavetable-panel | ui_table_select と ui_table_view で発音用テーブルを選択・表示する。Charlotte は行の q[5]、Patisserie は Cinnamon のレコードに選択を保存する |
-| voice / midi / env → layer-voice | Flour、Cinnamon、Truffle、Torte の 8 音管理、ADSR、出力平滑化。各音の幅は順に 16、16、28、16 セル |
-| generator / wavetable → layer | Flour、Cinnamon の共通発音処理。ボイスの 6〜7 番を発振位相またはノイズのフィルター状態に使用 |
+| voice / midi / env → layer-voice | Puff、Churro、Truffle、Torte の 8 音管理、ADSR、出力平滑化。各音の幅は順に 16、16、28、16 セル |
+| generator / wavetable → layer | Puff、Churro の共通発音処理。ボイスの 6〜7 番を発振位相またはノイズのフィルター状態に使用 |
 | math → voice → midi | 1 音源につき 1 プール。下記のメモリ配置を共用する |
 | env / lfo / pattern → rack | C〜H の固定 ID、周期計算、位相、関連接続の解除。使用中の LFO だけを毎サンプル進める |
 | mod / matrix | 個別の深さの平滑化と、複数ルートの加算。matrix は順に変調元番号、変調先番号、深さ (%) を読む |
 | contour | pf_segments は時間と到達値の組を線形補間する |
 | math → media、pool → zones | モノラル素材を共有する鍵域と発音ごとの再生位置。領域はホストが確保する |
-| math / media / env / voice / midi / panel → capture | Slice と Granita の共通録音、補間、8 声の再生、保存。MIDI キュー直後に 768002 セル、取り込み用に 1536000 セルを確保する |
+| math / media / env / voice / midi / panel → capture | Tart と Granita の共通録音、補間、8 声の再生、保存。MIDI キュー直後に 768002 セル、取り込み用に 1536000 セルを確保する |
 | route | REAPER の 3/4 への複製 |
 | math → delay | 書き込み位置とバッファを指定して小数サンプルの遅延を補間。Popcorn と Ripple を参照 |
 | math → saturation | 3 種のカーブと 2 倍オーバーサンプリング。左右別インスタンスと各 192 スロット、遅延補正 16 サンプル |
@@ -46,7 +62,7 @@ mod を filter-map より先に読み込む。pf_mod_linear は線形、pf_mod_o
 
 Sift と Coulis は filter-map でラックの値を実単位へ変換する。Charlotte の発音部の初期値は stack_defaults で生成する。発音部の Sift は Charlotte の slider14 に合わせて Resonance を 18% にする。単体とラックは 15%。変調範囲の描画と音声処理は同じ関数を呼ぶ。
 
-音の計算は単体、ラック、発音部から同じ関数を呼ぶ。ホスト側でスライダーの単位換算、変調、処理順、保存、バッファの割り当てを行う。状態は各ボイス・各 FX ごとに分ける。たとえば Ripple と Mint のコーラスは同じ pf_chorus を呼び、インスタンスの pos、phase、age を初期化する。ラック内で複数の Ripple を扱うときは各 ID の状態を呼び出し前に復元し、直後に保存する。
+音の計算は単体、ラック、発音部から同じ関数を呼ぶ。ホスト側でスライダーの単位換算、変調、処理順、保存、バッファの割り当てを行う。状態は各ボイス・各 FX ごとに分ける。たとえば Ripple と Sorbet のコーラスは同じ pf_chorus を呼び、インスタンスの pos、phase、age を初期化する。ラック内で複数の Ripple を扱うときは各 ID の状態を呼び出し前に復元し、直後に保存する。
 
 - pf_delay_pair は入力を書いてから読み、0 サンプルの遅延にも対応する。age は今回の書き込みより前の有効サンプル数。再利用時は 0 に戻す。帰還系の読み出しには書き込み前に pf_echo_read を使う。
 - pf_semitones と pf_cents は比率を返す。pf_pan_gain は左右にそれぞれ -pan と pan を渡す。中央で各チャンネルが 1 になる。
@@ -84,7 +100,7 @@ MIDI はそのまま次段へ渡す。追加バッファは @init で pf_midi_in
 確保時に内容は消去しない。Charlotte は @init より先に @serialize が呼ばれても復元できるよう、
 最初の 812 セルを音色専用にし、その先頭を pf_midi_end() で求める。
 
-Flour、Cinnamon は pf_layer_sample の第 1 引数でノイズ (1)、テーブル (2) を選ぶ。
+Puff、Churro は pf_layer_sample の第 1 引数でノイズ (1)、テーブル (2) を選ぶ。
 4 音源とも layer_controls(y) で slider3〜7 のノブを生成する。Truffle と Torte は layer_defaults で slider8 以降の繰り返し操作のリセット値を取得する。
 
 ### 発振器とエンベロープ
@@ -116,7 +132,7 @@ init は先頭アドレスから 10 × ceil(0.16 × srate) スロットを初期
 set はプリディレイ (0〜150 ms)、残響時間 (0.2〜12 秒)、減衰周波数 (Hz)、Mix (%) の順。
 複数の残響を使用するときはインスタンス名と領域の両方を分ける。
 
-## Mint の発音処理
+## Sorbet の発音処理
 
 poly は panel と matrix の後に読み込む。スライダー 1〜43、変調先 16 列、ADSR、LFO、ドライブ、フィルター、コーラス、ディレイを扱う。
 
@@ -132,7 +148,7 @@ Recipe の smooth_sliders(n) は slider1〜n、smooth_targets(n) は @block で�
 
 プリセットに含める公開スライダーはこの区間内で ui_patch_value(id,value) を使う。公開ノブの直接操作にはオートメーション用の ui_write を使う。履歴の保持と復元は REAPER と各 JSFX の @serialize が担当する。
 
-## Mint の変調と保存形式
+## Sorbet の変調と保存形式
 
 mint-bank は preset の後に読み込む。スライダー 1〜39 は音色、40〜43 は演奏用マクロ。旧 44 は欠番。
 保存形式はバージョン 6 と pf_midi_end() から始まる 12 行 × 16 列の符号付き深さ。
@@ -147,7 +163,7 @@ osc の pf_unison と pf_pwm、delay の pf_chorus と pf_echo を使用する�
 ## Charlotte の変調と保存形式
 
 Charlotte は v15 のみを扱う。先頭の形式番号に続けてpf_midi_end() から 812 個の値を保存する。slider21〜26 は廃止。MATRIX の選択値は 0 が Off、1〜5 が Amp A から Key、6〜11 が Global。
-その後に Assort の 584 セル、ジェネレーターの 184 セル、行の変調 190 セル、ラック変調の 408 セル、グループの 134 セル、行の拡張 570 セルと FX の拡張 864 セル、発振器の接続 84 セル、使用中の Slice 素材を保存する。
+その後に Assort の 584 セル、ジェネレーターの 184 セル、行の変調 190 セル、ラック変調の 408 セル、グループの 134 セル、行の拡張 570 セルと FX の拡張 864 セル、発振器の接続 84 セル、使用中の Oat 素材を保存する。
 
 各項目の 1 本目は従来の位置に置く。2〜4 本目は ID 順、項目順に変調元と符号付き深さを 3 組ずつ並べる。単体 Assort は従来の 992 セルの後に FX の拡張を保存する。削除時は後続を前に詰める。各深さの寄与を合計してから値域を制限する。旧版での読み込みは保証しない。
 [panel.jsfx-inc](panel.jsfx-inc) の ui_pager は一覧の実件数と 1 ページの行数からページ数を決める。
@@ -233,7 +249,7 @@ OS のポインター座標や実際のポップアップは別途、通常版�
 
 [panel](panel.jsfx-inc) の標準ノブは外径約 55、操作範囲 86 × 104。中型は外径約 37、操作範囲 80 × 80。どちらもラベルと値を含めてドラッグでき、等倍換算で全幅 150 px、Shift で 1500 px。標準は `knob(...)`、中型は Recipe の `sized_knob(...,1)` を使う。保存セルを扱う場合は `ui_knob_sized(...,size)`、割り当て時の判定には同じ中心とサイズを渡す `ui_knob_hit(x,y,size)` を使う。
 
-Charlotte の Slice と Cinnamon は `generator` の直後に `stack_compact()` を指定する。追加行の変調幅と現在位置は `stack_field` の幅、上下限、カーブから求める。橙の弧は Macro では片極、GLOBAL では両極を想定した最大範囲。点は現在の入力による位置。AMP と MOD、RACK の ADSR は `ui_adsr` で概形を示す。時間は平方根で圧縮し、Sustain に表示幅の 30% を割り当てる。
+Charlotte の Oat と Cinnamon は `generator` の直後に `stack_compact()` を指定する。追加行の変調幅と現在位置は `stack_field` の幅、上下限、カーブから求める。橙の弧は Macro では片極、GLOBAL では両極を想定した最大範囲。点は現在の入力による位置。AMP と MOD、RACK の ADSR は `ui_adsr` で概形を示す。時間は平方根で圧縮し、Sustain に表示幅の 30% を割り当てる。
 
 ### 発振器とエフェクトのノブを共有する
 
@@ -242,7 +258,7 @@ Charlotte の Slice と Cinnamon は `generator` の直後に `stack_compact()` 
 - 単体版は voice_slider にスライダー番号、定義、ホスト表示名、オートメーションのオプション、初期値を渡す。通常は定義の [2] を使う。voice_knob は GUI 用のカーブを参照する。Sift の Cutoff はホストでは線形、ノブとラックでは対数。Sift、Coulis、Palmier のラックも同じ定義から初期位置を求める。
 - Charlotte は stack_field に種類、スロット、保存セル、横位置、変調幅、定義、初期値を渡す。stack_defaults が挿入時の値、stack_fields がノブ列を生成する。stack_hide はモードによってノブと変調ボタンを一緒に隠し、割り当ては保持する。変調幅が 0 の Cinnamon の Pan と Palmier の Tone は手動専用。
 - Patisserie は voice_dial で保存セルに結び付ける。既存の dial と同じ経路でマクロや保存値の検査にも反映される。Sugar と Cinnamon の Rate は 5 Hz、単体 Sugar は 1 Hz。Sift の Resonance は単体版と Patisserie で 15%、Charlotte で 18%。
-- Flour と Cinnamon の単体出力は dB。両者の layer_controls はスライダー 3〜7 の値域と初期値から ADSR と出力ノブを生成する。シンセ内の発振器は % で、Flour は 20%、Cinnamon は Charlotte で 50%、Patisserie で 75%。
+- Puff と Churro の単体出力は dB。両者の layer_controls はスライダー 3〜7 の値域と初期値から ADSR と出力ノブを生成する。シンセ内の発振器は % で、Flour は 20%、Cinnamon は Charlotte で 50%、Patisserie で 75%。
 
 ### 発音部の追加と状態管理
 
@@ -314,7 +330,7 @@ File の読み込みは @block で行う。履歴は保存せずモデル変更�
 
 ### サンプルを発振源にする
 
-[sampler](sampler.jsfx-inc) は Slice と Tiramisu 共通の最小ジェネレータ。math、media、sampler の順に読み込む。各声に一度だけ `pf_reader_width()` セルを確保する。PCM はヘッダを除いた先頭アドレスで、ステレオは LR 交互。再生中は呼び出し側が素材を保持する。
+[sampler](sampler.jsfx-inc) は Tart と Tiramisu 共通の最小ジェネレータ。math、media、sampler の順に読み込む。各声に一度だけ `pf_reader_width()` セルを確保する。PCM はヘッダを除いた先頭アドレスで、ステレオは LR 交互。再生中は呼び出し側が素材を保持する。
 
 ```eel
 // Trigger
@@ -328,7 +344,7 @@ spl1=voice.right;
 
 開始時はループなし。フェード長は元音声のフレーム数で指定する。負で解除、0 で単純反復、正で末尾と先頭を重ねる。tick の第2引数は速度倍率。MIDI、音量、エンベロープはホストが担当する。
 
-[sample-bank](sample-bank.jsfx-inc) は Patisserie と Charlotte の各 Slice に安定した ID で素材を割り当てる。ID の参照先 0 は内蔵 Cup。8,388,608 セル以降に Cup、ステレオ 4 素材、取り込み用 1 素材を置く。@gfx でレート・チャンネル・PCM を比較し、@block で参照を更新する。共有中の素材は上書きしない。使用中の素材があればパッチ末尾にタグ -1801、参照表、参照中の素材の長さ・レート・チャンネル・PCM を保存する。
+[sample-bank](sample-bank.jsfx-inc) は Patisserie と Charlotte の各 Oat に安定した ID で素材を割り当てる。ID の参照先 0 は内蔵 Cup。8,388,608 セル以降に Cup、ステレオ 4 素材、取り込み用 1 素材を置く。@gfx でレート・チャンネル・PCM を比較し、@block で参照を更新する。共有中の素材は上書きしない。使用中の素材があればパッチ末尾にタグ -1801、参照表、参照中の素材の長さ・レート・チャンネル・PCM を保存する。
 
 各声の 12 セルは Reader 8 セル、素材アドレス、世代、Scrub の直流除去用 2 セル。pf_clip_tick の戻り値はモノ、left と right はステレオ。Patisserie は立ち上がり検出と打鍵 ID にもう 2 セル、Charlotte は打鍵 ID に 1 セル使う。
 
@@ -380,7 +396,7 @@ Meringue の K 特性と 4 倍補間は [ITU-R BS.1770-5](https://www.itu.int/re
 2. 単体で REAPER に読み込み、変調元は後段 FX で受信値を測る。音声を加工しない部品は入出力をそのまま通す。
 3. 動作を確認してから Patisserie、Charlotte、Assort などに組み込む。共通のノブや選択肢は単体の slider 宣言から取得し、DSP と描画を共有する。Patisserie の追加メニューに登録する部品は、同名の単体版がないと生成検査に通らない。
 
-単体の Pearl・Whisk・Cutter は `python3 tests/keys_gui.py` で作る一時プロジェクトを再生し、末尾の計測用 FX で PASS を確認する。タブを閉じたら `python3 tests/keys_gui.py --clean` を実行する。RPP の PARAMBASE は接続先の実単位で指定する。Cinnamon の Tune は下限が −24 なので、全域を使うには −24 を指定する。
+単体の Pearl・Whisk・Cutter は `python3 tests/keys_gui.py` で作る一時プロジェクトを再生し、末尾の計測用 FX で PASS を確認する。タブを閉じたら `python3 tests/keys_gui.py --clean` を実行する。RPP の PARAMBASE は接続先の実単位で指定する。Churro の Tune は下限が −24 なので、全域を使うには −24 を指定する。
 
 ## Patisserie
 
@@ -402,7 +418,7 @@ Meringue の K 特性と 4 倍補間は [ITU-R BS.1770-5](https://www.itu.int/re
 
 [patisserie-patch.jsfx-inc](patisserie-patch.jsfx-inc) がオブジェクトの追加・削除、接続候補とメモリ上の配置を管理する。通常版の ID 1〜12 は共通枠、13 は Bowl、14 は MIDI Keyboard、15 は Plate。0 は未接続。表示順と実行順は別に管理する。送信元は ID + 16 × (出力番号 − 1) で表す。MIDI の Gate は 14、Pitch は 30、Velocity は 46。接続の可否は端子ごとに判定し、循環は部品 ID で検査する。
 
-[recipe-tables.jsfx-inc](recipe-tables.jsfx-inc) の table_entry が Cinnamon、Charlotte、Patisserie の名前、選択範囲、必要なメモリ量、保存 ID の検査を決める。既存の ID を維持して末尾に追加し、波形そのものは wavetable.jsfx-inc の pf_partial などに実装する。
+[recipe-tables.jsfx-inc](recipe-tables.jsfx-inc) の table_entry が Churro、Charlotte、Patisserie の名前、選択範囲、必要なメモリ量、保存 ID の検査を決める。既存の ID を維持して末尾に追加し、波形そのものは wavetable.jsfx-inc の pf_partial などに実装する。
 
 Flour は pf_noise_tick のフィルター状態 2 セル、Cinnamon は pf_table_tick の位相 1 セルをボイスと ID ごとに持つ。波形テーブルはインスタンス内で共有する。変調には Level 適用前の値を使う。
 

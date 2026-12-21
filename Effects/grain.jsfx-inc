@@ -1,0 +1,19 @@
+// Two half-overlapped Hann grains on a looping mono buffer. Import math and
+// media first. One phase and two latched start positions per voice.
+@init
+function pf_grain(data,start,phase,span,ratio,n) local(x) (
+  x=start+phase*span*ratio;
+  pf_sample_read(data,x-floor(x/n)*n,n)*pf_hann(phase);
+);
+function pf_grain_tick(v,data,n,position,span,ratio,trigger) local(start,phase,second,out) (
+  n>=2 && span>=2 ? (
+    start=position*(n-2);
+    trigger ? (v[0]=0; v[1]=v[2]=start;);
+    phase=v[0]; second=phase+0.5-floor(phase+0.5);
+    out=pf_grain(data,v[1],phase,span,ratio,n)+pf_grain(data,v[2],second,span,ratio,n);
+    v[0]+=1/span;
+    v[0]>=1 ? (v[0]-=1; v[1]=start;);
+    phase<0.5 && v[0]>=0.5 ? v[2]=start;
+    out;
+  ) : 0;
+);

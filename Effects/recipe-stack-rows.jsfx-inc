@@ -86,7 +86,7 @@ left=pf_fade(left,pf_fold_channel(b,left,q[1],q[2],q[4]),q[3]);
 right=pf_fade(right,pf_fold_channel(b+5,right,q[1],q[2],q[4]),q[3]);
 <? stack_end();
 
-generator(7,"Slice",12,0,"SLICE","slice");
+generator(7,"Oat",12,0,"OAT","slice");
 stack_compact();
 stack_field(7,0,1,384,12,osc_tune,osc_tune[2]);
 stack_field(7,1,2,492,100,osc_level,osc_level[2]);

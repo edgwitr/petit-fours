@@ -73,12 +73,8 @@ function pf_capture_save() local(base,n,rate) (
     );
   );
 );
-function pf_grain(start,phase,len,ratio,n) local(x) (
-  x=start+phase*len*ratio;
-  pf_sample_read(samples,x-floor(x/n)*n,n)*pf_hann(phase);
-);
 function pf_capture_tick(granular,position,size,root,level)
-local(p,v,ratio,n,sum,span,start,phase,second,r) (
+local(p,v,ratio,n,sum,trigger,r) (
   pf_midi_events();
   recording ? (
     samples[tape[0]]=max(-1,min(1,(spl0+spl1)*0.5));
@@ -89,24 +85,16 @@ local(p,v,ratio,n,sum,span,start,phase,second,r) (
     n>1 ? loop(voices,
       p[0] ? (
         ratio=pf_sample_step(tape[1],p[1]-root+pf_bend(p[2]));
-        r=cap_readers+p/stride*pf_reader_width();
-        p[6]!=p[3] ? (
-          p[6]=p[3]; p[7]=granular ? 0 : position*(n-2);
-          p[8]=p[9]=position*(n-2);
-          !granular ? (
+        trigger=p[6]!=p[3]; p[6]=p[3];
+        granular ? (
+          v=pf_grain_tick(p+7,samples,n,position,size*0.001*srate,ratio,trigger);
+        ) : (
+          r=cap_readers+p/stride*pf_reader_width();
+          trigger ? (
             pf_sampler_start(r,samples,n,1,1);
             p[10]=cap_mode; p[8]=p[9]=0;
             pf_sampler_region(r,cap_mode==4 ? 0 : cap_mode,position,cap_in,cap_out);
           );
-        );
-        granular ? (
-          span=size*0.001*srate;
-          phase=p[7]; second=phase+0.5-floor(phase+0.5);
-          v=pf_grain(p[8],phase,span,ratio,n)+pf_grain(p[9],second,span,ratio,n);
-          p[7]+=1/span;
-          p[7]>=1 ? (p[7]-=1; p[8]=position*(n-2););
-          phase<0.5 && p[7]>=0.5 ? p[9]=position*(n-2);
-        ) : (
           p[10]==4 ? v=cap.pf_sampler_scrub(r,p+8,size,cap_pole) : (
             v=r[7]>=0 ? 1 : min(1,(r[5]<0 ? r[4]+1 : r[0]-r[4])/max(1,ratio*0.004*srate));
             v*=cap.pf_sampler_tick(r,ratio);

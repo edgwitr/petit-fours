@@ -140,7 +140,7 @@ assert patches['Init']==[p[1] for p in params[:20]]+['-']*6+[p[1] for p in param
 assert len(patches)==31
 songs=['Pad - Peppermint','Pluck - Lime','Bass - Cocoa']
 def project():
-    intro,*tracks=(root/'Examples/Sprout.RPP').read_text().split('  <TRACK\n')
+    intro,*tracks=(root/'Examples/Scone.RPP').read_text().split('  <TRACK\n')
     assert len(tracks)==3
     for i,(track,name) in enumerate(zip(tracks,songs)):
         track=re.sub('NAME "[^"]+"',f'NAME "0{i+1}  {name}"',track)
@@ -496,8 +496,8 @@ def prism_demo():
     keys=effect('sprout','1 11 0 940 13 1.4 8 180 26 165 -16 1 4 28 0')
     room=effect('mousse','19 1.9 4500 24 0')
     drums=effect('biscuit','95 82 60 48 48 77 71 59 46 47 0 0 -8 0 0 0 1 1 2')
-    return (song.removesuffix('>\n')+backing('Sprout / Bass',0.82,0,bass)
-            +backing('Sprout / Chops',0.65,-0.13,keys+room)
+    return (song.removesuffix('>\n')+backing('Scone / Bass',0.82,0,bass)
+            +backing('Scone / Chops',0.65,-0.13,keys+room)
             +backing('Biscuit / Backbeat',0.8,0,drums)+'>\n')
 
 prism=root/'Examples/CharlottePrism.RPP'

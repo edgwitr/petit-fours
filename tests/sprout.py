@@ -1,4 +1,4 @@
-"""Check Sprout preset layout and saved demo values with Python 3."""
+"""Check Scone preset layout and saved demo values with Python 3."""
 from pathlib import Path
 import native_source
 import re
@@ -41,7 +41,7 @@ for demo in (root / 'Examples').glob('*.RPP'):
         assert len(match[1].split()) == 64
         for actual, expected, row in zip(match[1].split(), presets[name], sliders):
             assert float(row[1] if actual == '-' else actual) == float(expected), (demo, name, row)
-print(len(presets), 'Sprout presets including Init checked')
+print(len(presets), 'Scone presets including Init checked')
 
 tracks=(root/'Examples/CandyRush.RPP').read_text().split('  <TRACK\n')[1:]
 assert len(tracks)==8

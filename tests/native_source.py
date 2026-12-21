@@ -19,8 +19,10 @@ PHYSICAL = {
 }
 
 
+PRODUCTS = {'sprout':'Scone','mint':'Sorbet','cinnamon':'Churro','flour':'Puff','slice':'Tart'}
+
 def product_name(stem):
-    return 'Pudding '+PHYSICAL[stem] if stem in PHYSICAL else stem.capitalize()
+    return 'Pudding '+PHYSICAL[stem] if stem in PHYSICAL else PRODUCTS.get(stem,stem.capitalize())
 
 
 def racks():

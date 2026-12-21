@@ -1,4 +1,4 @@
-desc:Petit Fours - Sprout
+desc:Petit Fours - Scone
 options:gmem=PetitFoursTheme
 tags: instrument synth polyphonic
 <? include("recipe.jsfx-inc"); ?>
@@ -125,7 +125,7 @@ spl0=sum_l*gain;
 spl1=sum_r*gain;
 
 @gfx 720 486
-ui_begin(720,486,"SPROUT","8 VOICE POLY",0.72,0.88,0.56,0.27059,0.39608,0.1451);
+ui_begin(720,486,"SCONE","8 VOICE POLY",0.72,0.88,0.56,0.27059,0.39608,0.1451);
 ui_bank();
 <? initial(14); ?>
 ui_entry("Glass");

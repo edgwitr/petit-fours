@@ -28,6 +28,7 @@ control(22,"D to",3,0,3,1,"{Out,A,B,C}");
 ?>
 import math.jsfx-inc
 import lfo.jsfx-inc
+import fm.jsfx-inc
 import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
@@ -39,7 +40,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-// Per voice: phases 14..17, operator envelopes 18..21, note stamp and D feedback.
+// Per voice: 14..26 FM state, 27 note stamp.
 pf_layer_init(slider7,28);
 ops=pf_reserve(16);
 <? layer_defaults(12); ?>
@@ -53,7 +54,7 @@ i=0;
 loop(4,
   ms=slider(10+3*i);
   ops[8+i]=ms>=5000 ? 1 : pf_env_release(ms);
-  ops[12+i]=i ? min(i,max(0,floor(slider(19+i)+0.5))) : 0;
+  ops[12+i]=i ? pf_fm_route(i,slider(19+i)) : 0;
   i+=1;
 );
 
@@ -71,23 +72,8 @@ loop(4,
 p=sum=0;
 loop(voices,
   p[0] ? (
-    p[22]!=p[3] ? (memset(p+18,1,4); p[22]=p[3]; p[23]=0;);
-    step=pf_pitch(p);
-    // D through A. A destination is Out or an earlier operator.
-    bus=p+24;
-    memset(bus,0,4);
-    i=3;
-    loop(4,
-      freq=step*ops[i];
-      mod=i==3 ? feedback*p[23] : bus[i+1];
-      value=pf_lfo_sine(p[14+i],0)*ops[4+i]*p[18+i]*min(1,max(0,(0.5-freq)*20));
-      p[14+i]=pf_lfo_tick(p[14+i],freq+step*depth*mod);
-      p[18+i]*=ops[8+i];
-      i==3 ? p[23]=value;
-      bus[ops[12+i]]+=value;
-      i-=1;
-    );
-    sum+=bus[0]*pf_layer_envelope(p);
+    hit=p[27]!=p[3]; p[27]=p[3];
+    sum+=pf_fm_tick(p+14,ops,pf_pitch(p),hit,depth,feedback)*pf_layer_envelope(p);
   );
   p+=stride;
 );

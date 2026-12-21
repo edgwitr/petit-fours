@@ -1,4 +1,4 @@
-desc:Petit Fours - Flour
+desc:Petit Fours - Puff
 options:gmem=PetitFoursTheme
 tags: instrument synth layer
 <? include("recipe.jsfx-inc"); ?>
@@ -43,7 +43,7 @@ spl0+=layer;
 spl1+=layer;
 
 @gfx 660 264
-ui_begin(660,264,"FLOUR","NOISE",0.53,0.89,0.77,0.05,0.40,0.33);
+ui_begin(660,264,"PUFF","NOISE",0.53,0.89,0.77,0.05,0.40,0.33);
 ui_bank();
 <? initial(7); ?>
 ui_entry("Brush"); ui_param(0); ui_param(2100); ui_param(8); ui_param(230); ui_param(0); ui_param(130); ui_param(-20); ui_end_entry();

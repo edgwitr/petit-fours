@@ -1,4 +1,4 @@
-"""Validate the Mint bank and build a self-contained MIDI demo with --demo."""
+"""Validate the Sorbet bank and build a self-contained MIDI demo with --demo."""
 from pathlib import Path
 import native_source
 import scores
@@ -54,7 +54,7 @@ def demo(source,title,names):
       WAK 0 0
     >
 '''+track[track.index('    <ITEM'):]
-        if title=='MintGarden':
+        if title=='SorbetGarden':
             track=track.replace('    MAINSEND','    TRACKHEIGHT 154 0 0\n    MAINSEND').replace('WAK 0 0','WAK 0 3')
         elif not i:
             track=track.replace('SHOW 0','SHOW 1')
@@ -67,6 +67,6 @@ def demo(source,title,names):
         output.write_text(intro)
     assert intro==output.read_text(),title
 
-demo('Sprout','MintGarden',['Pad - Peppermint','Pluck - Lime','Bass - Cocoa'])
-demo('CandyRush','MintSorbet',['Sugar Sky','Lime Fizz','Velvet Bass','Ice Halo'])
-print('Mint: Init + 34 patches, 4 macro rows, 2 demos')
+demo('Scone','SorbetGarden',['Pad - Peppermint','Pluck - Lime','Bass - Cocoa'])
+demo('CandyRush','SorbetRush',['Sugar Sky','Lime Fizz','Velvet Bass','Ice Halo'])
+print('Sorbet: Init + 34 patches, 4 macro rows, 2 demos')

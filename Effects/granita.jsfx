@@ -16,6 +16,7 @@ import preset.jsfx-inc
 import panel.jsfx-inc
 import media.jsfx-inc
 import sampler.jsfx-inc
+import grain.jsfx-inc
 import capture.jsfx-inc
 in_pin:A Left
 in_pin:A Right

@@ -9,11 +9,11 @@ import tempfile
 fx = Path(__file__).resolve().parents[1]/'Effects'
 fixture = fx/'sprout-check.jsfx'
 if '--clean' in sys.argv:
-    if fixture.exists() and fixture.read_text().startswith('desc:Sprout QA\n'):
+    if fixture.exists() and fixture.read_text().startswith('desc:Scone QA\n'):
         fixture.unlink()
     sys.exit()
 
-src = (fx/'sprout.jsfx').read_text().replace('desc:Petit Fours - Sprout','desc:Sprout QA')
+src = (fx/'sprout.jsfx').read_text().replace('desc:Petit Fours - Scone','desc:Scone QA')
 src = src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
 src=src.replace('gfx_showmenu(items)','qa_menu')
 for key in ('x','y','cap'):

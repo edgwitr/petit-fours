@@ -5,7 +5,7 @@ import base64, re, struct, subprocess, sys
 
 root=Path(__file__).resolve().parents[1]
 fixture=root/'Effects/cinnamon-undo-check.jsfx'
-header='desc:Cinnamon Undo QA'
+header='desc:Churro Undo QA'
 if '--clean' in sys.argv:
     if fixture.exists() and fixture.read_text().startswith(header):
         fixture.unlink()
@@ -25,7 +25,7 @@ if '--check' in sys.argv:
     print('Undo and redo restored all nine frames')
     sys.exit()
 song=Path(subprocess.check_output([sys.executable,'-B',str(root/'tests/cinnamon.py'),'--demo'],text=True).strip())
-src=(root/'Effects/cinnamon.jsfx').read_text().replace('desc:Petit Fours - Cinnamon',header)
+src=(root/'Effects/cinnamon.jsfx').read_text().replace('desc:Petit Fours - Churro',header)
 src=src.replace('ui_cinnamon(0,', '''qa_frame+=1;
 qa_frame==30 ? (ui_x=560; ui_y=270; ui_click=1;);
 qa_frame==80 ? (ui_x=180; ui_y=105; ui_down=ui_click=1;);

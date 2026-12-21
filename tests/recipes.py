@@ -74,7 +74,9 @@ for block in nodes:
     used_panels.add(view)
     assert 0 <= int(width) and addable in ('0','1')
     if int(addable):
-        assert (fx/(name.strip('"').lower()+'.jsfx')).is_file(), name
+        label = name.strip('"')
+        stem = 'slice' if label=='Oat' else label.lower()
+        assert (fx/(stem+'.jsfx')).is_file(), name
     for port in ('inlet','outlet'):
         ports = re.findall(r'^'+port+r'\((\d+),"[^"]+",(\d+)', body, re.M)
         assert len(ports) <= (5 if port=="inlet" else 3) and len(ports) == body.count(port+'(')

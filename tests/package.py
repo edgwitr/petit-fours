@@ -52,7 +52,7 @@ for name in modules:
     assert re.search(r'^options:.*gmem=PetitFoursTheme$',source,re.M), name
     assert '>-Theme' not in source and 'ui_local_theme' not in source, name
     label = native_source.product_name(Path(name).stem)
-    if label in {"Patisserie", "Charlotte", "Assort", "Biscuit", "Mint", "Icing", "Wafer"}:
+    if label in {"Patisserie", "Charlotte", "Assort", "Biscuit", "Sorbet", "Icing", "Wafer"}:
         gfx = source.split("@gfx")[-1]
         assert gfx.count("ui_edit_begin();") == gfx.count("ui_edit_end();") == 1, name
         assert gfx.index("ui_edit_begin();") < gfx.index("ui_begin(") < gfx.index("ui_edit_end();"), name
@@ -125,10 +125,10 @@ for filename in sorted(modules):
         continue
     total += len(names)
     row = listed.pop(label)
-    if label in ('Mint','Charlotte'):
+    if label in ('Sorbet','Charlotte'):
         assert names[:len(guide)] == guide, label
         extra = names[len(guide):]
-        if label=='Mint':
+        if label=='Sorbet':
             assert f'{len(guide)} 音色の再調整版と新作 {len(extra)} 音色' in row
             assert '、'.join(extra) in readme
         else:
