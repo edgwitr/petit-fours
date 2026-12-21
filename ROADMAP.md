@@ -1,10 +1,10 @@
 # Petit Fours 開発ロードマップ
 
-2026-12-20 更新。**[素材管理](#素材をプロジェクトと一緒に持ち運ぶ)の初版を実装。IR は曲に直接保存し、IR と自作波形は必要なときだけ Pantry で取り出す。[Waffle](Design/Waffle.md) で REAPER の GUI 改変を進める。**
+2026-12-21 更新。**[素材管理](#素材をプロジェクトと一緒に持ち運ぶ)の初版を実装。IR は曲に直接保存し、IR と自作波形は必要なときだけ Pantry で取り出す。[Waffle](Design/Waffle.md) で REAPER の GUI 改変を進める。**
 
 [実装記録と設計の経緯](DEVELOPMENT-HISTORY.md) ｜ [REAPER 実機確認](GUI-CHECKS.md) ｜ [制作・試奏のルール](AGENTS.md)
 
-[操作の棚卸し](Design/Simplicity.md) ｜ [全 80 製品の比較](Design/ProductAudit.md) ｜ Bloom は撤去。旧 Launcher と Grid を撤去し、演奏用の入口を Clips.lua に統一。
+[設計理念から見直す七つの課題](#設計理念から見直す七つの課題) ｜ [操作の棚卸し](Design/Simplicity.md) ｜ [全 80 製品の比較](Design/ProductAudit.md) ｜ Bloom は撤去。旧 Launcher と Grid を撤去し、演奏用の入口を Clips.lua に統一。
 
 ## 開発順
 
@@ -29,6 +29,39 @@
 - **Charlotte** は Phase Plant を手本に、音源を足すとすぐ弾けるシンセにする。グループ内は上から自動で加算・処理し、境界で分ける。移動しても接続は部品を追う。Osc A・B、Flour、Sift の共通項目はノブから編集できる。[Prism](Examples/CharlottePrism.RPP) で Macro 1 と 2 を試せる。
 - **Assort** は 50 種の FX を 4 レーンに組み、8 マクロで演奏する。Charlotte と合算後の FX 処理を共有する。両ホストで FX の 2 本目以降の変調が消える問題を修正し、[保存・復元を検証済み](tests/macro_restore.py)。
 - 新しい部品は[単体版から作る](Effects/README.md#モジュールは単体版から作る)。DSP、単位、ノブ、Undo、保存の検査を共有する。配置と接続は製品ごとの操作に合わせる。
+
+### 設計理念から見直す七つの課題
+
+**コードが短いことと、部品が小さいことは別。** 100 行で使い方まで決めてしまう部品と、300 行で単独でも自由に組み合わせても使える部品なら、後者を選ぶ。
+
+[設計理念](README.md#petit-fours-の設計理念)に照らして、機能を増やすときも、共通化するときも、次の三つを問う。
+
+- **mini.nvim** — 必要な部品だけを取り出し、短い設定で自分の制作手順を作れるか。
+- **Kilohearts** — 単体で覚えた操作や音作りを、そのままホストに持ち込めるか。
+- **モジュラー** — 何をどこにつなぎ、どの順で動かすかを使う人が決められるか。
+
+残したいのは、Assort と単体 FX の共通 Recipe、Charlotte の追加直後から弾ける自動配線、Patisserie の見えて外せる配線。Pudding の楽器ごとの独立性、TrackSearch・TrackSets の引数だけで呼べる手軽さ、テーマを導入しなくても使えることも守る。
+
+以下は 2026-12-21 の[点検時点](https://github.com/edgwitr/petit-fours/tree/2a6ece4)での課題。★ は理念との隔たりの大きさを示す。作業は依存関係を考えて上から進め、各項目の操作例が通ったら完了とする。
+
+#### 1. 同じ端子には同じ信号をつなげる
+
+- [ ] ★★★ **[Patisserie](Effects/patisserie-voice.jsfx-inc) の Pitch を揃える。** Sugar と Cinnamon は初期状態で相対変化、Cacao・Almond・Ice は接続時に絶対音程を受け取る。Pitch は絶対音程、FM は相対変調、Gate は発音状態、Trigger は発音開始と定め、Audio と CV の用途、未接続時の挙動も [Recipe](Effects/Recipe.md) に記す。Tapioca の出力先をこの 5 種と Oat に順に差し替え、モードの選び直しなしで同じ音程指示が通ることを確認する。サンプルは C4 を原速とする。
+
+#### 2. 部品を置いた順番で、できることが変わらないようにする
+
+- [ ] ★★★ **[Charlotte](Effects/stack.jsfx-inc) の専用枠を見直す。** 最初の Oscillator 2 台、Flour と Sift の各 1 台だけが専用パラメーターを持つ。REAPER に公開するパラメーターと部品の機能を切り分け、3 台目でも同じ変調を設定でき、先頭を削除しても残りの接続が保たれるようにする。[発振器間の接続](Effects/oscillator-links.jsfx-inc)も広げ、Cinnamon で Cacao を変調する、Almond をリング変調に使う、Ice を変調専用にする例を試す。
+- [ ] ★★☆ **[Cacao・Almond](Effects/ingredients.jsfx-inc) の固定値を選び直せるようにする。** Cacao の接続順と周波数比、Almond の倍音配分が固定されている。初期音は 1 回の追加で鳴らせるまま、FM の比率や倍音の分布を変えた音をホスト内で作り、保存・復元できる最小限の操作を試す。Truffle や Torte の全ノブを持ち込む必要があるかは、この試作で判断する。
+
+#### 3. 画面を開かずに制作手順を組めるようにする
+
+- [ ] ★★★ **[Clips](Actions/Clips.lua) の演奏を画面から切り離す。** 先頭 3 行の個別キーとシーンキーが描画処理に固定され、[再生準備](Actions/waffle/lab.lua)は試験曲のファイル名で動作を変えている。試験固有の条件を tests に移す。4 行目のセルを任意のキーで鳴らし、同じ操作を GUI なしの Lua からも呼べるようにする。
+- [ ] ★★☆ **[Waffle](Actions/waffle/init.lua) の操作を単独で使えるようにする。** パネル、キー、自作アクションから同じ操作を呼ぶ。例えば「次のトラックを選ぶ → 曲頭へ戻る → 再生」を、パネルを起動せずに実行でき、同じ定義をボタンにも割り当てられることを確認する。
+
+#### 4. 素材を製品の外でも使えるようにする
+
+- [ ] ★★★ **[Pantry](Actions/Pantry.lua) から録音素材を取り出せるようにする。** 現在は IR と自作ウェーブテーブルが対象。Oat・Ice、Tart・Granita、Tiramisu について、元ファイルを外した状態で別の曲から保存済みの音声を選び、他の音源で再利用できるかを検証する。共通にするのは取り出し方。内部の保存形式は各製品に合うものを選ぶ。
+- [ ] ★★☆ **[Tart と Granita](Effects/capture.jsfx-inc) の共通処理を絞る。** 現在はどちらも通常再生と粒状再生の両方を読み込む。録音・保存などは共有し、Tart は粒状再生、Granita は通常のサンプラーを外しても、それぞれ単独で録音・再生・再読み込みできることを確認する。
 
 ## 1. Charlotte の音源と変調
 
