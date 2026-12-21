@@ -28,7 +28,7 @@ for row in (ns.fx/'recipe-pastry.jsfx-inc').read_text().splitlines():
 def patch(host, data):
     # Follow the order lists, not stale slots. Count placement even if bypassed.
     if host == 'Patisserie':
-        assert data[0] in (2, 3)
+        assert data[0] == 4
         n = int(data[1])
         pos = 4+n
         for _ in range(n):

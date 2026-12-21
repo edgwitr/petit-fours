@@ -147,19 +147,23 @@ function pearl_view(id,r) local(i,note,mask,live) (
   ui_color(); ui_text(460,380,ui_note_name(note,pastry_choice(14,6,note%12),#pitched),2,1);
   ui_dim(); ui_text(460,411,live ? "OUT" : "CENTER",3,1);
   ui_dim(); ui_text(700,211,"Center + CV x Span",1,0);
-  ui_text(700,330,"Pitch to Absolute",1,0);
+  ui_text(700,330,"Out to Pitch",1,0);
 );
 function osc_view(id,r) local(i,t,v,prev,wt,pos,nx,ny,absolute) (
-  absolute=r[7]==3;
+  absolute=r[1]!=0;
   wt=r[0]==8;
   wt ? pos=r[2] && voice_active ? (coeff+10*id)[8] : shown[5]*0.01;
-  i=0; loop(4,option(r,7,i,274+93*i,154,93); i+=1;);
+  absolute ? (
+    ui_color(); ui_text(460,169,"Pitch connected    /    Tune offsets the note",1,1);
+  ) : (
+    i=0; loop(3,option(r,7,i,274+124*i,154,124); i+=1;);
+  );
   wt ? (
     ui_wave_select(pastry_tables(model)+id-1,r+5,483,70,165);
     ui_wave_tile(pastry_tables(model)+id-1,pos,276,196,235,127);
     pastry_knob(r[0],r,5,315,388);
     pastry_knob(r[0],r,11,411,388);
-    !absolute ? pastry_knob(r[0],r,10,507,388);
+    pastry_knob(r[0],r,10,507,388);
     pastry_knob(r[0],r,4,603,388);
   ) : (
     ui_dim(); ui_line(278,240,640,240);
@@ -177,11 +181,10 @@ function osc_view(id,r) local(i,t,v,prev,wt,pos,nx,ny,absolute) (
     pastry_knob(r[0],r,9,nx,ny);
   !wt ? (
     pastry_knob(r[0],r,4,411,405);
-    !absolute ? pastry_knob(r[0],r,10,507,405);
+    pastry_knob(r[0],r,10,507,405);
     pastry_knob(r[0],r,11,602,405);
   );
-  absolute ? (ui_dim(); ui_text(507,wt ? 388 : 405,"ABS",3,1););
-  ui_dim(); ui_text(700,253,absolute ? (r[1] ? "Tune offsets absolute pitch" : "Connect Pitch to play") : r[7] && !((coeff+id*10)[3]) ? "Below 20 Hz: CV only" : wt ? "Scan sets position depth" : "Depth in semitones",1,0);
+  !absolute && r[7] && !((coeff+id*10)[3]) ? (ui_dim(); ui_text(460,140,"Below 20 Hz: CV only",3,1););
 );
 function env_view(id,r) local(x1,x2,x3,h) (
   x1=289+66*sqrt(shown[5]/2000); x2=x1+26+74*sqrt(shown[6]/3000);

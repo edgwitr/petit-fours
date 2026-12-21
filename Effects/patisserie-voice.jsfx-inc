@@ -1,3 +1,7 @@
+// Pitch is a note CV. An unplugged port and a connected zero are distinct.
+function pastry_pitch(src,fallback) (
+  src ? pf_note_step(pf_cv_note(signals[src]),base_hz) : fallback;
+);
 function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,cv,src) (
   active_now=1; gate=p[0]!=4;
   !p[6] ? (memset(row,0,voice_width); p[6]=1;);
@@ -12,21 +16,16 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,cv,src) 
     i==bowl_id ? (signals[i]=audio[i]=raw;) : (
       r=row_base+row_width*(i-1); c=coeff+10*i; b=row+object_width*(i-1); k=r[0];
       <? handles(engine_oscillator); ?> ? (
-        r[7]==3 ? (
-          dt=pf_note_step(pf_cv_note(signals[r[1]]),base_hz)*c[2];
-          k==1 && r[2] ? dt*=pf_semitones(signals[r[2]]*c[6]);
-        ) : (
-          dt=c[0] ? c[0] : step*c[2];
-          r[1] || (k==1 && r[2]) ? dt*=pf_semitones(signals[r[1]]*c[5]+(k==1 ? signals[r[2]]*c[6] : 0));
-        );
+        dt=c[0] ? c[0] : pastry_pitch(r[1],step)*c[2];
+        src=pastry_input(snapshot,i,3);
+        src || (k==1 && r[2]) ? dt*=pf_semitones(signals[src]*c[5]+(k==1 ? signals[r[2]]*c[6] : 0));
         k==8 ? (
           c[8]=max(0,min(1,c[7]+signals[r[2]]*c[6]*0.01));
           signals[i]=pf_wave_tick(b,pastry_tables(snapshot)[i-1],dt,c[8]);
         ) : signals[i]=pf_osc_tick(b,r[5]+1,dt);
-        r[7]==3 && !r[1] ? signals[i]=0;
         audio[i]=c[3] ? signals[i]*c[4] : 0;
       ) : <? handles(engine_ingredient); ?> ? (
-        dt=(r[1] ? pf_note_step(pf_cv_note(signals[r[1]]),base_hz) : step)*c[2];
+        dt=pastry_pitch(r[1],step)*c[2];
         cv=c[5]+signals[r[2]]*r[8]*(k==19 ? 0.12 : 1);
         src=k==19 ? 13 : k==20 ? 2 : 3;
         v=b[src]!=p[3]; b[src]=p[3];

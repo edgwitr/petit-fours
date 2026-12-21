@@ -41,9 +41,9 @@ function smooth(slot,expr,initial) (
   );
 );
 function oscillator_coefficients() (
-  prepare("c[0]=(s[7]==0 || s[7]==3) ? 0 : s[7]==1 ? pf_lfo_step(s[8]) : pf_lfo_sync(tempo,s[9]);");
+  prepare("c[0]=(s[1] || !s[7]) ? 0 : s[7]==1 ? pf_lfo_step(s[8]) : pf_lfo_sync(tempo,s[9]);");
   prepare("c[1]=pf_semitones(s[6]);");
-  prepare("c[3]=s[7]==3 ? s[1]!=0 : c[0]==0 || c[0]*srate>=20;");
+  prepare("c[3]=c[0]==0 || c[0]*srate>=20;");
   smooth(2,"c[1]",start_at_target);
   smooth(4,"s[4]*0.01",fade_from_zero);
   smooth(5,"s[10]",fade_from_zero);

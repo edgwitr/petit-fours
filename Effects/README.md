@@ -434,19 +434,19 @@ Ratio はセル 5 に pf_math の演算番号、6 と 7 に符号付きの入力
 
 slider3 は MIDI（0）と Auto（1）を切り替える。Auto は試聴と排他的に同じ DSP 状態行を使い、MIDI の 3 出力をゼロにする。再生または手動 Run で始まり、停止時は出力を短くフェードする。Yeast は CV の正負を毎サンプル判定する。MIDI モードでは鍵盤を離すと CV が正でもリリースに入り、余韻中に再起動しない。
 
-[pitch.jsfx-inc](pitch.jsfx-inc) は MIDI ノート番号と正規化 CV の変換、音階の判定、Tapioca の量子化を共有する。Tapioca（種類 14）のセル 5〜8 は音階、ルート、中心音、幅。中心音 + CV × 幅から範囲内の最寄りの音を選び、同距離なら上を取る。音階かルートが変わったら各声のキャッシュをクリアする。Sugar と Cinnamon のセル 7 が 3 のときは Absolute。鍵盤追従と Pitch 深度を通さず、入力を MIDI ノート番号に戻し、voice.jsfx-inc と同じ pf_note_step で位相増分を求める。音名と音階の表示は pitch-panel、パルスと符号付きメーターは pulse-panel を共有する。
+[pitch.jsfx-inc](pitch.jsfx-inc) は MIDI ノート番号と正規化 CV の変換、音階の判定、Tapioca の量子化を共有する。Tapioca（種類 14）のセル 5〜8 は音階、ルート、中心音、幅。中心音 + CV × 幅から範囲内の最寄りの音を選び、同距離なら上を取る。音階かルートが変わったら各声のキャッシュをクリアする。[Pitch](Recipe.md#patisserie-の端子と信号) 接続時は入力を MIDI ノート番号に戻す。発振器は pf_note_step で位相増分を求め、Oat は C4 との差を再生速度に反映する。音名と音階の表示は pitch-panel、パルスと符号付きメーターは pulse-panel を共有する。
 
 [trigger.jsfx-inc](trigger.jsfx-inc) にパルス判定、比較、立ち上がり検出、値の保持をまとめた。Poppy（種類 15）は Sesame と Icing の Note / Song 位相処理を使い、パターン用の保存領域は使わない。Cutter（16）は Signal 未接続時に 0 を出す。Sprinkle（17）は各声の 3 セルに前のゲート、保持値、発音 ID を持つ。入力の配線とモードの変更時には状態をクリアする。pf_sample_hold は単体版、Charlotte、Patisserie で共有し、各ホストが更新のタイミングを決める。単体版はブロック単位で 0〜100% を出力する。
 
-### パッチの保存形式 v2 / v3
+### パッチの保存形式 v4
 
-v2 と v3 は同じ構造。読み込み時の発音方式は共通で、保存は v3 に統一する。
+v4 は Sugar と Cinnamon の第 3 入力に FM を追加。v2・v3 の第 1 入力は旧 Absolute なら Pitch に残し、それ以外なら FM に移す。旧 Absolute は配線を外したときや未接続のまま読み込んだときに Note で鳴る。Oat の旧 Speed は同じ端子のまま FM に改名した。
 
 [patisserie-file.jsfx-inc](patisserie-file.jsfx-inc) が @serialize で使用中の部品だけを読み書きする。先頭は版番号、部品数、一覧順の格納 ID、Plate の入力元。格納 ID は表示名を維持するために使い、収まらない ID があれば一覧順に 1 から振り直す。入力元は「一覧の位置と出力番号」の組で、位置 0 は未接続、−1 は Bowl、−2 は MIDI。出力番号は 1 から始まる。空き枠、実行順、ボイス状態は保存しない。
 
 各部品を一覧順に書く。種類、Bowl 送信、Level、設定 7 値、Recipe にある入力端子ごとの配線が続く。Sesame と Icing は 68 セルのパターン、Cinnamon はテーブル番号を追加する。最後にセル 4〜11 の割り当てを 8 ビットで示し、割り当てたノブだけマクロ番号と符号付きの深さを記録する。全レコードの後に終端値 −2 を置く。
 
-部品数が上限を超える場合と未対応の版では発音と編集を止める。8192 セル以内なら元のデータを保持したまま再保存できる。Factory を選ぶと置き換わる。破損や退避領域を超える場合は上書きせずに閉じる。旧形式からの変換は行わない。
+部品数が上限を超える場合と未対応の版では発音と編集を止める。8192 セル以内なら元のデータを保持したまま再保存できる。Factory を選ぶと置き換わる。破損や退避領域を超える場合は上書きせずに閉じる。未対応の版は変換しない。
 
 容量間の検証は `python3 tests/patisserie_file.py` で作った一時 RPP を REAPER で開き、保存して閉じる。`python3 tests/patisserie_file.py --check <保存したRPP>` で各 JS_SER を照合し、`python3 tests/patisserie_file.py --clean` で検証用 FX を片付ける。
 

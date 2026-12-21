@@ -47,7 +47,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全9
 
 ### 音量と余韻を配線する
 
-Velocity は接続先だけに効く。Plate につながる Yeast の余韻が終わるまで、直結音も含めて声が続く。離鍵で止めたい枝には MIDI Gate → Salt Control をつなぐ。従来の v2 もこの動作で読み込み、保存すると v3 になる。以前の自動ゲートと打鍵による音量補正は外れ、音が変わる場合がある。
+Velocity は接続先だけに効く。Plate につながる Yeast の余韻が終わるまで、直結音も含めて声が続く。離鍵で止めたい枝には MIDI Gate → Salt Control をつなぐ。従来の v2 もこの動作で読み込み、保存すると v4 になる。以前の自動ゲートと打鍵による音量補正は外れ、音が変わる場合がある。
 
 [Madeleine.RPP](Examples/Madeleine.RPP) の冒頭は同じ鍵を弱く、強くの順に弾く。Bowl で **Salt B** だけを残すと、高い音は毎回同じ強さで短く鳴る。**Salt F** だけを残すと、低い音の余韻は打鍵の強さで変わる。**Ratio E** が Yeast D と Velocity を掛け合わせている。
 
@@ -96,7 +96,7 @@ Charlotte で別々の発振器を組み合わせるなら Oscillator の Linear
 
 - **Auto** は再生中に 1 声で動作する。停止中の **Run / Stop** はパッチだけの試聴用。モードは保存され、試聴状態は保存されない。MIDI に戻すと 8 声の鍵盤演奏になる。
 - **Yeast の Gate** に Sesame を選ぶ。中央線より上で開き、中央以下で閉じる。正のステップを並べると音がつながる。間にゼロを置くと次の山で再発音する。Icing、Sugar、Ratio などの CV も使える。
-- Auto では MIDI の 3 出力がゼロになる。Yeast の Gate や Salt の Control が MIDI Gate のままだと開かない。Note 発振の基準は A3（220 Hz）。デモでは Cinnamon C の Tune を −12 st、Pitch を 12 st にしている。
+- Auto では MIDI の 3 出力がゼロになる。Yeast の Gate や Salt の Control が MIDI Gate のままだと開かない。Note 発振の基準は A3（220 Hz）。デモでは Cinnamon C の Tune を −12 st、FM を 12 st にしている。
 
 ### 線を描いてメロディーにする
 
@@ -104,7 +104,7 @@ Charlotte で別々の発振器を組み合わせるなら Oscillator の Linear
 
 1. **Tapioca** の CV に Sesame や Icing をつなぐ。Center は中央の MIDI ノート番号（60 が C4）、Span は上下の幅（半音単位）。入力なしなら Center から固定音を作れる。
 2. Root と音階を選ぶ。Chromatic は半音刻み、Major は長音階、Minor は自然短音階、Min pent は短調の五音音階。Root は使える音を決める。音域をずらすには Center を動かす。
-3. Sugar または Cinnamon で **Absolute** を選び、Pitch に Tapioca を接続する。未接続なら無音。Tune は受け取った音からの移調量。MIDI Pitch を直接つなぐこともできる。
+3. Sugar または Cinnamon の **Pitch** に Tapioca を接続する。外すと元のモードに戻る。Tune は受け取った音からの移調量。MIDI Pitch を直接つなぐこともできる。
 
 ### 拍を間引いて音程を拾う
 
@@ -126,15 +126,15 @@ Charlotte で別々の発振器を組み合わせるなら Oscillator の Linear
 
 [Patisserie.RPP](Examples/Patisserie.RPP) では Salt C が Cinnamon A の余韻を、Salt F が Flour D の短い打鍵音を Bowl に送る。Bowl で C と F を交互に外して聴き比べよう。2 ページ目の Sugar G は 5 Hz で A の Position を 5〜75% の間で動かす。隣の **Sift H** は Cinnamon A と Salt C の間にある。**Ratio I** で Yeast B と Sesame J を掛け合わせ、Sift H の Cutoff を動かす。打鍵直後はフィルターの刻みが深く、音量とともに変化が小さくなる。Ratio I の Amount B を 0% にすると、Cinnamon の波形は動いたままカットオフが 1250 Hz に戻る。
 
-- **Sugar と Cinnamon** は Note（鍵盤追従）、Free（Hz 指定）、Sync（1 周の拍数）を選べる。20 Hz 未満の Free / Sync は変調専用。Pitch で音程の変調幅を半音単位で指定する。Sugar の Contour は 2 つ目の音程入力で初期値は 0 st。
-- **Oat** は 1 台につき 1 素材。Trigger の立ち上がりで In〜Out の範囲を再生する。初期値は MIDI Gate。Auto では Poppy などをつなぐ。Pitch 未接続なら原速、MIDI Pitch なら C4 が原速。Speed CV は変化幅を半音単位で指定する。出力はモノ。音量の形は Yeast と Salt で作れる。
+- **Sugar と Cinnamon** は Note（鍵盤追従）、Free（Hz 指定）、Sync（1 周の拍数）を選べる。20 Hz 未満の Free / Sync は変調専用。Pitch 接続中は入力の音程を優先する。FM で音程の変調幅を半音単位で指定する。Sugar の Contour は 2 つ目の音程入力で初期値は 0 st。
+- **Oat** は 1 台につき 1 素材。Trigger の立ち上がりで In〜Out の範囲を再生する。初期値は MIDI Gate。Auto では Poppy などをつなぐ。Pitch 未接続なら原速、MIDI Pitch なら C4 が原速。FM は変化幅を半音単位で指定する。出力はモノ。音量の形は Yeast と Salt で作れる。
 - **Start** は発音時に読む開始位置。Once / Loop では先頭から、Reverse / Rev loop では末尾からの距離。**Scrub** では **Position** が読み取り位置そのものになる。Cup Keys を選び、Icing → Position をつないで鍵盤を押すと、描いた線に沿って波形をたどる。位置を止めると音も止まる。Start と Position の入力はノブに加算される。
 - **素材の変更** は波形に WAV をドロップ。Cup で内蔵音に戻す。Patisserie、Charlotte とも各インスタンスで異なる WAV は最大 4 種類、各 192,000 フレームまで（48 kHz で 4 秒）。同じ音声は内部で共有し、RPP には使用中の素材だけを一度ずつ保存する。差し替えは選んだ Oat だけに効く。旧 A〜D 方式の Oat パッチは作り直しが必要。
 - **Cinnamon** の Position は波形の位置。右の Position 入力で変調元を選び、Scan で深さと方向を調整する。デモでは Scan を 0% にすると波形が止まる。
 - **Flour** は Soft、White、Air の 3 色。Soft と Air は Tone で帯域を調整できる。White は全帯域を通す。
 - **Sift** の Audio に音声、Cutoff に変調元を選ぶ。Low pass / Band pass / High pass を切り替え、Depth で変調幅を ±4 オクターブまで指定できる。たとえば 600 Hz に Depth +2 で Yeast をつなぐと、最大 2400 Hz まで開く。曲線と右の周波数は発音中の 1 ボイスを表示する。
 - **Ratio** は Input A と Input B に変調元を選び、Amount A / B でそれぞれの強さと向きを調整する。未接続の入力は 0。積、和、差、最小、最大、平均のいずれかを選び、結果を −100〜+100% に収める。A、B、Out のメーターは発音中の 1 ボイスを表示する。出力は変調専用で、別の Ratio にも送れる。
-- **Sesame J** は Song で 2 拍を 16 ステップに分け、**Icing K** は Note で Cinnamon A の Pitch を打鍵ごとに揺らす。いずれも Cycle は 1 周の拍数。Song は全ボイスが同じ位置を共有し、再生中は曲の拍に合わせる。Note は鍵盤を押すたびにその音だけ先頭から始める。
+- **Sesame J** は Song で 2 拍を 16 ステップに分け、**Icing K** は Note で Cinnamon A の FM 入力で音程を打鍵ごとに揺らす。いずれも Cycle は 1 周の拍数。Song は全ボイスが同じ位置を共有し、再生中は曲の拍に合わせる。Note は鍵盤を押すたびにその音だけ先頭から始める。
 - Sesame の段数は 1〜16、Icing は 64 点。グラフをドラッグして描き、ダブルクリックで 1 点、Clear で全体を中央の 0 に戻す。新しい接続先は **Route to...** から選ぶ。
 - Sugar、Cinnamon、Flour は Level を下げても変調に使える。音量にエンベロープを付けるには Yeast と Salt を組み合わせる。
 

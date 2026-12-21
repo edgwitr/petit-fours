@@ -76,6 +76,11 @@ for block in nodes:
     assert 0 <= int(width) and addable in ('0','1')
     if int(addable):
         assert parts.pop(int(kind)) == name.strip('"'), name
+    inputs = dict(re.findall(r'^inlet\(\d+,"([^"]+)",(\d+)', body, re.M))
+    if int(kind) in (1,8,18,19,20,21):
+        assert inputs.get("Pitch") == "2", name
+    if int(kind) in (1,8,18):
+        assert inputs.get("FM") == "2" and '"Absolute"' not in body, name
     for port in ('inlet','outlet'):
         ports = re.findall(r'^'+port+r'\((\d+),"[^"]+",(\d+)', body, re.M)
         assert len(ports) <= (5 if port=="inlet" else 3) and len(ports) == body.count(port+'(')

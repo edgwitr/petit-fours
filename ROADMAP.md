@@ -46,7 +46,9 @@
 
 #### 1. 同じ端子には同じ信号をつなげる
 
-- [ ] ★★★ **[Patisserie](Effects/patisserie-voice.jsfx-inc) の Pitch を揃える。** Sugar と Cinnamon は初期状態で相対変化、Cacao・Almond・Ice は接続時に絶対音程を受け取る。Pitch は絶対音程、FM は相対変調、Gate は発音状態、Trigger は発音開始と定め、Audio と CV の用途、未接続時の挙動も [Recipe](Effects/Recipe.md) に記す。Tapioca の出力先をこの 5 種と Oat に順に差し替え、モードの選び直しなしで同じ音程指示が通ることを確認する。サンプルは C4 を原速とする。
+- [x] ★★★ **[Patisserie](Effects/patisserie-voice.jsfx-inc) の Pitch を揃える。** [端子と信号の共通仕様](Effects/Recipe.md#patisserie-の端子と信号) に従い、Pitch を絶対音程、FM を相対変調に統一。Gate と Trigger の違い、Audio と CV の用途、未接続時の動作も明記した。
+  - [実機試験](tests/patisserie_gui.py) で Tapioca から Sugar・Cinnamon・Cacao・Almond・Ice・Oat に同じ音程を送り、モード変更なしで C4・C5・MIDI 0 を確認。Oat は C4 で原速。Sugar・Cinnamon は Pitch を外して FM で A4 から A5 に移調できた。
+  - [保存試験](tests/patisserie_file.py) は旧配線の変換を含む 70 件が一致。v4 から旧 Absolute の入力を外すと Note に戻る。
 
 #### 2. 部品を置いた順番で、できることが変わらないようにする
 

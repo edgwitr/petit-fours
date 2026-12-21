@@ -12,7 +12,7 @@ BOWL,GATE,PITCH,VELOCITY=-1,-2,-3,-4
 def port(src):
     return [-2,-src-1] if src<=GATE else [src,1]
 
-def records(rows,patterns=(),output=BOWL,links=(),tables=None,ids=None,version=2):
+def records(rows,patterns=(),output=BOWL,links=(),tables=None,ids=None,version=4):
     ids=list(range(1,len(rows)+1)) if ids is None else ids
     assert len(rows)==len(ids)==len(set(ids)) and all(i>0 for i in ids)
     values=[version,len(rows),*ids,*port(output)]
@@ -20,6 +20,9 @@ def records(rows,patterns=(),output=BOWL,links=(),tables=None,ids=None,version=2
     for i,row in enumerate(rows,1):
         k=row[0]
         inputs=0 if k in (7,11,12,15) else 1 if k in (2,14) else 5 if k==18 else 3 if k==13 else 2
+        if k in (1,8) and version>=4:
+            inputs=3
+            if len(row)==12: row=[*row,0]
         assert len(row)==12+max(0,inputs-2)
         values += [k,*row[3:12]]
         for src in (row[1:3]+row[12:])[:inputs]:
@@ -56,7 +59,7 @@ def autonomous(name,rows,*patterns,output=BOWL):
 
 # A and D feed separate VCAs. G moves A, J shapes the filter rhythm via I, K bends the attack.
 rows=[
-    [8,11,7,0,65,40,0,0,5,1,0.35,35],
+    [8,0,7,0,65,40,0,0,5,1,0.35,35,11],
     [2,GATE,0,0,75,5,180,35,220,0,0,0],
     [3,8,2,1,100,0,0,0,0,0,0,0],
     [7,0,0,0,12,2,3800,0,0,0,0,0],
@@ -104,7 +107,7 @@ print('Marbling keyboard outputs and three-input Fold OK')
 rows=[
     [11,0,0,0,75,1,4,0,0,0,0,0],
     [11,0,0,0,75,1,8,0,0,0,0,0],
-    [8,2,4,0,84,22,-12,0,5,1,12,47],
+    [8,0,4,0,84,22,-12,0,5,1,12,47,2],
     [2,1,0,0,75,3,168,22,85,0,0,0],
     [9,3,4,0,100,0,440,36,3,0,0,0],
     [3,5,4,1,100,0,0,0,0,0,0,0],
@@ -119,8 +122,8 @@ rows=[
     [14,2,0,0,75,3,9,57,14,0,0,0],
     [11,0,0,0,75,1,3.75,0,0,0,0,0],
     [11,0,0,0,75,1,4,0,0,0,0,0],
-    [8,1,6,1,69,21,0,3,5,1,1,58],
-    [1,1,0,1,52,1,-12,3,5,1,1,0],
+    [8,1,6,1,69,21,0,0,5,1,1,58],
+    [1,1,0,1,52,1,-12,0,5,1,1,0],
     [2,3,0,0,75,4,155,24,98,0,0,0],
     [9,BOWL,6,0,100,0,670,25,3,0,0,0],
     [3,7,6,0,100,0,0,0,0,0,0,0],
@@ -138,7 +141,7 @@ rows=[
     [1,0,0,0,0,1,0,2,5,3.5,0.5,0],
     [17,4,2,0,75,1,0,0,0,0,0,0],
     [14,5,0,0,75,3,2,57,12,0,0,0],
-    [8,6,8,0,80,22,0,3,5,1,1,61],
+    [8,6,8,0,80,22,0,0,5,1,1,61],
     [2,2,0,0,75,3,150,30,75,0,0,0],
     [9,7,8,0,100,0,640,34,3,0,0,0],
     [3,9,8,1,100,0,0,0,0,0,0,0],
@@ -173,7 +176,7 @@ if '--check-keys' in sys.argv:
             tail=struct.unpack('<194f',data[4*len(keys):])
             assert tail[:66]==(-1801,)+(0,)*64+(2,) and tail[-128:-64]==tail[-64:] and max(tail[-64:])>0.4
             data=data[:4*len(keys)]
-        assert data in [struct.pack(f'<{len(v)}f',version,*v[1:]) for v in variants for version in (2,3)]
+        assert data in [struct.pack(f'<{len(v)}f',*v) for v in variants]
     print('Praline Keys macro assignments and object data verified')
 
 
@@ -185,7 +188,7 @@ madeleine=records([
     [2,GATE,0,0,75,24,320,60,950,0,0,0],
     [10,4,VELOCITY,0,0,0,100,100,0,0,0,0],
     [3,3,5,1,100,0,0,0,0,0,0,0],
-],version=3)
+])
 madeleine_path=path.with_name('Madeleine.RPP')
 shell=path.with_name('FirstKeys.RPP').read_text().replace('First Keys - Sugar and Salt','Madeleine - Gate and Velocity')
 song=scores.arrange('Madeleine',shell.replace('        -18 0 0\n      >\n',patch(madeleine)))

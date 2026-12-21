@@ -31,7 +31,7 @@ if '--check' in sys.argv:
     sugar=[1,0,0,0,75,0,0,0,5,1,0.5,0]
     for path,control in zip(files,[0,GATE,None,GATE,0,VELOCITY]):
         salt=[3,1,control,1,100,0,0,0,0,0,0,0]
-        expected=records([] if control is None else [sugar,salt],version=3)
+        expected=records([] if control is None else [sugar,salt])
         chunk,=re.findall(r'<JS_SER\s+([^>]+)>',path.read_text())
         assert base64.b64decode(chunk)==struct.pack(f'<{len(expected)}f',*expected),path
     print('3 undo and 3 redo states OK')

@@ -7,6 +7,23 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Flour �
 
 登録方法は [Recipe への登録](README.md#recipe-への登録) を参照。ホストの対応を変えたらこの表も更新する。
 
+## Patisserie の端子と信号
+
+接続できる信号の種類は Audio、CV、Gate。Pitch と FM は CV の読み方を、Trigger は入力を読むタイミングを表す。入力は 1 本ずつ、同じ出力は何か所にも送れる。
+
+| 端子 | 接続時 | 未接続時 |
+| --- | --- | --- |
+| Audio | 音としてミックスや加工に送る。音源の Level はこの経路に効く | その入力からは無音 |
+| CV | 連続値で制御する。正負を使える。音源の Audio/CV 出力では Level の前から取る | 変調量は 0。基準値は各部品で決める |
+| Pitch | 絶対音程。CV を 0〜1 に収めて 127 倍した MIDI ノート番号。Tune はそこからの移調量 | Sugar・Cinnamon は Note / Free / Sync に戻る。Cacao・Almond・Ice は Note、Oat は原速が基準 |
+| FM | 相対変調。入力 CV × FM ノブの値を半音単位で加える。+12 st で周波数は 2 倍 | 音程を変えない |
+| Gate | 0 より大きい間はオン。Yeast は離鍵後に再発音しない | オフ |
+| Trigger | 0 以下から正に変わった瞬間に 1 回作動。初回が正ならその時に作動 | 作動しない |
+
+**配線例**　Tapioca の Center を 60、音階を Chromatic にして Pitch に送る。Tune と変調が 0 なら Sugar・Cinnamon・Cacao・Almond は C4、Ice と Oat は素材の原速。72 にすると 1 オクターブ上がる。0 も有効な音程。Oat は別途 Trigger が必要で、Scrub では Position が再生位置を決める。追加時の MIDI Gate などの初期配線は外せる。
+
+## モジュール一覧
+
 | 単体版 | 役割 | 共通ラック | Charlotte 発音部 | Patisserie 素材名と入力 → 出力 |
 | --- | --- | --- | --- | --- |
 | [Assort](assort.jsfx) | Stereo FX rack | — | — | — |
@@ -20,7 +37,7 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Flour �
 | [Chantilly](chantilly.jsfx) | Vocoder | 46 Vocoder | — | — |
 | [Charlotte](charlotte.jsfx) | Rack synth | — | — | — |
 | [Chime](chime.jsfx) | Resonator | 42 Resonator | — | — |
-| [Churro](cinnamon.jsfx) | Wavetable | — | 5 Cinnamon | 8 Cinnamon · Pitch (CV), Position (CV) → Audio/CV |
+| [Churro](cinnamon.jsfx) | Wavetable | — | 5 Cinnamon | 8 Cinnamon · Pitch (CV), Position (CV), FM (CV) → Audio/CV |
 | [Clarify](clarify.jsfx) | Noise reduction | 50 Noise reduction | — | — |
 | [Confetti](confetti.jsfx) | Live grains | 41 Live grains | — | — |
 | [Coulis](coulis.jsfx) | Single-band EQ | 7 EQ | 4 Coulis | — |
@@ -71,12 +88,12 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Flour �
 | [Sherbet](sherbet.jsfx) | De-esser | 28 De-esser | — | — |
 | [Sift](sift.jsfx) | Stereo filter | 1 Filter | 3 Sift | 9 Sift · Audio (Audio), Cutoff (CV) → Audio |
 | [Skim](skim.jsfx) | DC cut | 48 DC cut | — | — |
-| [Tart](slice.jsfx) | SAMPLER | — | 7 Oat | 18 Oat · Trigger (CV/Gate), Speed (CV), Pitch (CV), Start (CV), Position (CV) → Audio/CV |
+| [Tart](slice.jsfx) | SAMPLER | — | 7 Oat | 18 Oat · Trigger (CV/Gate), FM (CV), Pitch (CV), Start (CV), Position (CV) → Audio/CV |
 | [Spatula](spatula.jsfx) | Stereo + meter | 12 Stereo | — | — |
 | [Sprinkle](sprinkle.jsfx) | Random / hold | — | — | 17 Sprinkle · Input (CV/Gate), Clock (CV/Gate) → CV |
 | [Scone](sprout.jsfx) | Poly synth | — | — | — |
 | [Strudel](strudel.jsfx) | Crossover | 25 Crossover | — | — |
-| [Sugar](sugar.jsfx) | Oscillator | — | 1 Oscillator | 1 Sugar · Pitch (CV), Contour (CV) → Audio/CV |
+| [Sugar](sugar.jsfx) | Oscillator | — | 1 Oscillator | 1 Sugar · Pitch (CV), Contour (CV), FM (CV) → Audio/CV |
 | [Swirl](swirl.jsfx) | Stereo rotation | 3 Rotate | — | — |
 | [Syrup](syrup.jsfx) | Follower | — | — | — |
 | [Taffy](taffy.jsfx) | Stereo delay | 32 Stereo delay | — | — |

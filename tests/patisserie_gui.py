@@ -26,6 +26,8 @@ for key in ('x','y','cap'):
 src=src.replace('play_state','qa_play')
 # Count explicit host notifications independently of REAPER's own coalescing.
 src=src.replace('sliderchange(-1)', '(qa_undo+=1;)')
+# Observe the pitch passed to the grain engine, independent of grain position.
+src=src.replace('pf_ice(b,i,dt,v,cv,c[6])','(qa_ice_step=dt; pf_ice(b,i,dt,v,cv,c[6]);)')
 src,tail=src.split('@block')
 block,tail=tail.split('@sample')
 panel=tail.split('@gfx 974 668')[1]
@@ -210,12 +212,52 @@ src+='''
   pastry_add(1); pastry_add(2);
   pastry_remove(-1); pastry_remove(12); pastry_move(2,-1);
   check(model[1]==13 && model[2]==1 && model[3]==2 && !model[4] && pastry_valid(model),"bounds");
-  check(!pastry_try(1,3,2,1) && !pastry_try(2,2,14,1) && !pastry_try(13,0,0,1),"unknownPort");
+  check(!pastry_try(1,4,2,1) && !pastry_try(2,2,14,1) && !pastry_try(13,0,0,1),"unknownPort");
   qa_r=pastry_row(model,1);
   qa_r[8]=0.009999999776; check(pastry_valid(model),"floatRate");
   qa_r[7]=1.5; check(!pastry_valid(model),"choice"); qa_r[7]=0;
   qa_r[1]=14; check(!pastry_valid(model),"savedType"); qa_r[1]=0;
   model[1]=2; check(!pastry_valid(model),"savedPlate");
+  pastry_empty(model);
+  // One absolute CV drives six default voices. A connected zero is MIDI 0.
+  pastry_add(14); pastry_add(1); pastry_add(8); pastry_add(19);
+  pastry_add(20); pastry_add(21); pastry_add(18);
+  qa_center=pastry_row(model,1);
+  qa_j=2;
+  loop(6,
+    check(pastry_try(qa_j,qa_j==7 ? 3 : 1,1,1) && pastry_try(pastry_bowl(),qa_j,qa_j,1),"pitchWire");
+    qa_j+=1;
+  );
+  qa_i=0;
+  loop(3,
+    qa_center[7]=qa_i==0 ? 60 : qa_i==1 ? 72 : 0;
+    rebuild=1; memset(0,0,voices*stride); pastry_plan(0);
+    pf_midi_event(144,69,127); pastry_tick();
+    qa_hz=440*2^((qa_center[7]-69)/12);
+    qa_j=2;
+    loop(4,
+      qa_phase=states+object_width*(qa_j-1);
+      check(abs(qa_phase[0]*srate-qa_hz)<0.01,qa_j==2 ? "Sugar" : qa_j==3 ? "Cinnamon" : qa_j==4 ? "Cacao" : "Almond");
+      qa_j+=1;
+    );
+    check(abs(qa_ice_step*srate-qa_hz)<0.01,"Ice");
+    qa_cursor=states+object_width*6;
+    check(abs(qa_cursor[4]*srate/48000*261.625565-qa_hz)<0.01,"Oat");
+    pf_midi_event(176,120,0); qa_i+=1;
+  );
+  // Disconnect absolute Pitch. Full velocity at +12 st doubles A4.
+  qa_j=2;
+  loop(2,
+    qa_r=pastry_row(model,qa_j); qa_r[10]=12;
+    check(pastry_try(qa_j,1,0,1) && pastry_try(qa_j,3,midi_velocity,1),"fmWire");
+    qa_j+=1;
+  );
+  rebuild=1; pastry_plan(0); pf_midi_event(144,69,127); render(ceil(srate*0.3));
+  qa_s=states+object_width; qa_c=qa_s+object_width;
+  qa_a=qa_s[0]; qa_b=qa_c[0]; pastry_tick();
+  check(abs((qa_s[0]-qa_a+(qa_s[0]<qa_a))*srate-880)<0.1,"fmSugar");
+  check(abs((qa_c[0]-qa_b+(qa_c[0]<qa_b))*srate-880)<0.1,"fmCinnamon");
+  pf_midi_event(176,120,0);
   pastry_empty(model);
   // Four pitch sources: exactly 125 of the 625 possible graphs are DAGs.
   loop(4,pastry_add(1););
@@ -301,7 +343,7 @@ steps=[
     (120,387,1,'check(selected==15,"output");'),
     (855,165,1,'check(!model[1],"off");',1),
     (855,165,1,'check(model[1]==13,"reconnect");',7),
-    (930,652,1,'check(slider2,"light");'),
+    (0,0,0,'check(ui_light==(gmem[0]==2),"theme");'),
     (120,123,1,'check(selected==1,"first");'),
     (0,0,0,'pastry_empty(model); selected=13; page=0;'),
     (175,83,1,''),
@@ -319,7 +361,7 @@ steps=[
     (0,0,0,'check(pastry_try(15,1,4,1),"direct");'),
     (0,0,0,'check(render(4096)>0.05,"tableAudio");'),
     (410,165,1,'check(d[7]==1 && !render(512),"slow");'),
-    (503,165,1,'check(d[7]==2 && !render(512),"sync");'),
+    (560,165,1,'check(d[7]==2 && !render(512),"sync");'),
     (320,165,1,'check(!d[7] && render(512)>0.05,"note"); d[5]=88; d[6]=12; d[4]=33;'),
     (579,247,1,''),
     (579,247,1,'check(!d[6],"tune");'),
@@ -413,7 +455,7 @@ steps=[
     (330,265,1,'check(midi_port==2 && abs(signals[30]-60/127)<0.0001,"key");'),
     (828,387,1,'check(a[1]==30 && !pastry_try(15,1,30,0) && !pastry_try(1,2,17,0),"keySend");',1),
     (330,322,1,'check(midi_port==3,"velocity");'),
-    (828,387,1,'check(!pastry_input(model,4,3) && a[1]==30,"velOff");',3),
+    (828,387,1,'check(!pastry_input(model,4,3) && a[1]==30,"velOff");',4),
     (0,0,0,'check(pastry_try(4,3,3,1) && !pastry_try(4,3,62,1) && !pastry_try(4,4,3,1),"badOut");'),
     (100,220,1,'check(selected==4,"pickFold");'),
     (50,450,1,'check(selected==4 && model[4]==4 && pastry_input(model,4,3)==3,"moveFold");'),
@@ -438,14 +480,13 @@ steps=[
     (855,165,1,'check(d[1]==1 && !pastry_try(15,1,4,0) && !pastry_try(4,1,14,0),"pearlType");',2),
     (410,168,1,'check(d[5]==1,"major");'),
     (100,156,1,'check(selected==2 && pastry_try(13,2,2,1),"sugarPitch");'),
-    (600,168,1,'check(b[7]==3,"absolute");'),
-    (804,515,1,'check(!render(1024) && !signals[2],"noPitch");'),
+    (804,515,1,'check(render(1024)>0.001 && !b[7],"unpatchedNote");'),
     (855,165,1,'coeff[11]=0; check(b[1]==4 && !pastry_try(4,1,2,0) && render(512)>0.01 && coeff[48]==62 && abs(pf_cv_note(signals[4])-62)<0.0001,"pearlOut");',4),
     (100,220,1,'check(selected==4,"returnTapioca");'),
     (600,168,1,'coeff[11]=0; render(1); check(d[5]==3 && coeff[48]==60,"scaleChange");'),
     (320,240,1,'coeff[11]=0; render(1); check(d[6]==1 && coeff[48]==61,"rootChange");'),
     (100,188,1,'check(selected==3 && pastry_try(3,1,4,1),"toTable");'),
-    (600,168,1,'coeff[11]=0; qa_state=states+voice_width*voices; qa_state[object_width]=qa_state[2*object_width]=0; render(1); check(c[7]==3 && abs(qa_state[object_width]*srate-277.18263)<0.01 && qa_state[object_width]==qa_state[2*object_width],"unison");'),
+    (0,0,0,'coeff[11]=0; qa_state=states+voice_width*voices; qa_state[object_width]=qa_state[2*object_width]=0; render(1); check(!c[7] && abs(qa_state[object_width]*srate-277.18263)<0.01 && qa_state[object_width]==qa_state[2*object_width],"unison");'),
     (655,25,1,'pastry_try(2,1,30,1);'),
     (0,0,0,'pf_midi_event(144,69,100); render(1); check(abs(states[object_width]*srate-440)<0.01,"keyAbsolute"); pf_midi_event(144,57,100); render(1); check(abs(states[voice_width+object_width]*srate-220)<0.01,"keyOctave"); pf_midi_event(176,120,0);'),
     (100,220,1,'check(pastry_valid(model) && patch_ok,"finalPitch");'),

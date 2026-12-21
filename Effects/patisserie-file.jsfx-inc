@@ -1,4 +1,4 @@
-// Read v2 and v3 with the same layout. Always write v3.
+// v4 stores absolute Pitch and relative FM separately.
 // Only display positions are referenced by wires. Slot IDs are preferences for restoring labels and DSP evaluation order on larger hosts.
 @init
 // Reserve a bounded opaque copy for patches this build cannot play.
@@ -17,16 +17,21 @@ function pastry_file_port(base,n,src,writing) local(id,pos,p) (
 );
 // File order: kind, send and controls, connected or empty input ports,
 // pattern or table selection, then a bit mask and live macro pairs.
-function pastry_file_row(base,n,id,writing) local(r,k,p,src,ok,v,mask,bit,t) (
+function pastry_file_row(base,n,id,writing,version) local(r,k,p,src,ok,v,mask,bit,t,legacy) (
   r=pastry_row(base,id);
   ok=file_mem(0,r,1)==1;
   k=r[0];
   ok &= pastry_module(k) && file_mem(0,r+3,pastry_record_width()-3)==pastry_record_width()-3;
   ok ? (
-    p=1; loop(pastry_inputs(k),
+    legacy=version<4 && (k==1 || k==8);
+    p=1; loop(pastry_inputs(k)-legacy,
       src=pastry_file_port(base,n,pastry_input(base,id,p),writing);
       !writing ? pastry_wire(base,id,p,src);
       p+=1;
+    );
+    // Before v4 the first cable was FM except in Absolute mode.
+    legacy ? (
+      r[7]==3 ? r[7]=0 : (pastry_wire(base,id,3,r[1]); r[1]=0;);
     );
     pastry_has_pattern(k) ? ok=file_mem(0,pastry_pattern(base,id),pastry_pattern_width())==pastry_pattern_width();
     k==8 ? (
@@ -51,13 +56,13 @@ function pastry_file(base) local(writing,version,n,ok,i,j,id,compact,src,tail,ar
   writing=file_avail(0)<0;
   archive=base+pastry_size();
   writing && archived_cells ? file_mem(0,archive,archived_cells) : (
-    writing ? (version=3; n=pastry_count(base);) : (
+    writing ? (version=4; n=pastry_count(base);) : (
       pastry_empty(base); version=n=load_error=archived_cells=0;
     );
     writing || file_avail(0)>0 ? (
       file_var(0,version); file_var(0,n);
-      !writing && ((version!=2 && version!=3) || n>pastry_capacity()) ? (
-        load_error=version==2 || version==3 ? n : -1;
+      !writing && ((version!=2 && version!=3 && version!=4) || n>pastry_capacity()) ? (
+        load_error=version==2 || version==3 || version==4 ? n : -1;
         archive[0]=version; archive[1]=n;
         archived_cells=2+file_mem(0,archive+2,pastry_archive_size()-2);
         file_avail(0)>0 ? archived_cells=0;
@@ -80,7 +85,7 @@ function pastry_file(base) local(writing,version,n,ok,i,j,id,compact,src,tail,ar
           src=pastry_file_port(base,n,base[1],writing);
           !writing ? base[1]=src;
           i=0; loop(n,
-            ok ? ok=pastry_file_row(base,n,base[2+i],writing);
+            ok ? ok=pastry_file_row(base,n,base[2+i],writing,version);
             i+=1;
           );
           // An explicit terminator catches a truncated final zero-valued mask.
