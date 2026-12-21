@@ -1,5 +1,6 @@
 """Exercise the real panel and audio methods in an isolated REAPER tab."""
 from pathlib import Path
+from native_source import probe_source
 import native_source
 import sys
 import tempfile
@@ -12,7 +13,7 @@ if '--clean' in sys.argv:
     if fixture.exists() and fixture.read_text().startswith(header):
         fixture.unlink()
     sys.exit()
-src=native_source.host_sections(fx/'patisserie.jsfx').replace('desc:Petit Fours - Patisserie',header)
+src=probe_source(native_source.host_sections(fx/'patisserie.jsfx'), header)
 # Test multi-node patches through the same reset and routing operations.
 cases="""function pastry_bind(id,cell,source,depth) local(v) (
   v=pastry_link(model,id,cell); v[0]=source; v[1]=depth;

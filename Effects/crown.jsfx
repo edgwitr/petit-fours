@@ -1,4 +1,4 @@
-desc:Petit Fours - Crown
+desc:Petit Fours - Crown (Peak Limiter)
 options:gmem=PetitFoursTheme
 tags: dynamics stereo peak limiter
 <? include("recipe.jsfx-inc"); ?>

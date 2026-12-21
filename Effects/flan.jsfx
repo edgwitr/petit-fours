@@ -1,4 +1,4 @@
-desc:Petit Fours - Flan
+desc:Petit Fours - Flan (Flanger)
 options:gmem=PetitFoursTheme
 tags: stereo flanger
 <? include("recipe.jsfx-inc"); ?>

@@ -1,4 +1,4 @@
-desc:Petit Fours - Tart
+desc:Petit Fours - Tart (Sampler)
 options:gmem=PetitFoursTheme
 tags: instrument sampler
 <? include("recipe.jsfx-inc"); ?>

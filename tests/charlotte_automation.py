@@ -2,6 +2,7 @@
 Save, close and --check the RPP, then --clean the generated JSFX.
 """
 from pathlib import Path
+from native_source import probe_source
 import sys
 import tempfile
 
@@ -27,7 +28,7 @@ if '--check' in sys.argv:
     assert state[charlotte.LINKS]==1
     sys.exit()
 
-src=native_source.host_sections(fx/'charlotte.jsfx').replace('desc:Petit Fours - Charlotte',header)
+src=probe_source(native_source.host_sections(fx/'charlotte.jsfx'), header)
 src=src.replace('@block\n','''@block
 play_state&1 && play_position<8 ? (
   qa_i=floor(play_position/2); qa_time=play_position-2*qa_i;

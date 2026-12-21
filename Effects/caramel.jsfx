@@ -1,4 +1,4 @@
-desc:Petit Fours - Caramel
+desc:Petit Fours - Caramel (Drive)
 options:gmem=PetitFoursTheme
 tags: saturation distortion waveshaper stereo
 <? include("recipe.jsfx-inc"); ?>

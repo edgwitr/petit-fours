@@ -13,7 +13,7 @@ HOLES = {'ganache':[4], 'cinnamon':[8], 'biscuit':[14],
 
 
 # The public table connects product titles, filenames and host-local names.
-catalog = re.findall(r'^\| \[([\w ]+)\]\((\w+)\.jsfx\) \| [^|]+ \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$',
+catalog = re.findall(r'^\| \[([\w ]+)\]\((\w+)\.jsfx\) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$',
                      (fx/'Recipe.md').read_text(), re.M)
 PRODUCTS = {stem:title for title,stem,*_ in catalog}
 STEMS = {title:stem for stem,title in PRODUCTS.items()}
@@ -21,13 +21,22 @@ assert len(catalog)==len(PRODUCTS)==len(STEMS)
 PHYSICAL = {stem:title[8:] for stem,title in PRODUCTS.items() if title.startswith('Pudding ')}
 
 
+DISPLAY_NAMES = {stem:f'{title} ({role})' for title,stem,role,*_ in catalog}
+
+
 def product_name(stem):
     return PRODUCTS[stem]
 
 
+def probe_source(code, header):
+    """Replace the complete JSFX description, including its searchable role."""
+    assert code.startswith('desc:') and header.startswith('desc:')
+    return header+'\n'+code.split('\n',1)[1]
+
+
 def host_parts(column):
     parts = {}
-    for title,stem,rack,voice,node in catalog:
+    for title,stem,role,rack,voice,node in catalog:
         cell = {'Charlotte':voice, 'Patisserie':node}[column]
         if cell == '—': continue
         number,label = cell.split(' · ')[0].split()
@@ -105,7 +114,7 @@ def preset_bank(path):
     from base64 import b64decode
     bank = path.with_suffix('.jsfx.rpl')
     lines = iter(bank.read_text().splitlines())
-    assert next(lines) == f'<REAPER_PRESET_LIBRARY "JS: Petit Fours - {product_name(path.stem)}"', bank
+    assert next(lines) == f'<REAPER_PRESET_LIBRARY "JS: Petit Fours - {DISPLAY_NAMES[path.stem]}"', bank
     sliders = re.findall(r'^slider(\d+):[^<]+<([^,]+),([^,]+),', source(path), re.M)
     controls = []
     for i, lo, hi in sliders:

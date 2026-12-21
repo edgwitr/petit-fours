@@ -1,5 +1,6 @@
 """Run the standalone editor with deterministic mouse input in a muted REAPER tab."""
 from pathlib import Path
+from native_source import probe_source
 import sys,tempfile
 
 fx=Path(__file__).resolve().parents[1]/'Effects'
@@ -9,7 +10,7 @@ if '--clean' in sys.argv:
     if fixture.exists() and fixture.read_text().startswith(header):
         fixture.unlink()
     sys.exit()
-src=(fx/'icing.jsfx').read_text().replace('desc:Petit Fours - Icing',header)
+src=probe_source((fx/'icing.jsfx').read_text(), header)
 for name in ('pattern-source','pattern-panel','panel'):
     part=name+'.jsfx-inc'
     src=src.replace('import '+part,'').replace('@init',(fx/part).read_text()+'\n',1)

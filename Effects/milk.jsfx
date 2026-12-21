@@ -1,4 +1,4 @@
-desc:Petit Fours - Milk
+desc:Petit Fours - Milk (LFO source)
 options:gmem=PetitFoursTheme
 tags: modulation LFO
 <? include("recipe.jsfx-inc"); ?>

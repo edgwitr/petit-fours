@@ -1,4 +1,4 @@
-desc:Petit Fours - Scone
+desc:Petit Fours - Scone (Poly synth)
 options:gmem=PetitFoursTheme
 tags: instrument synth polyphonic
 <? include("recipe.jsfx-inc"); ?>

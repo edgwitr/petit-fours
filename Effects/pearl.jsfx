@@ -1,4 +1,4 @@
-desc:Petit Fours - Tapioca
+desc:Petit Fours - Tapioca (Pitch Quantizer)
 options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>

@@ -1,4 +1,4 @@
-desc:Petit Fours - Chime
+desc:Petit Fours - Chime (Resonator)
 options:gmem=PetitFoursTheme
 tags: stereo resonator
 <? include("recipe.jsfx-inc"); ?>

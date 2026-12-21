@@ -5,6 +5,7 @@ Backups enabled, run --check PROJECT, or supply all six files in order.
 Run with --clean after closing the test tab.
 """
 from pathlib import Path
+from native_source import probe_source
 import sys
 import tempfile
 
@@ -39,7 +40,7 @@ if '--check' in sys.argv:
 
 # Keep the actual host notifications, @serialize and audio thread intact.
 # Space gestures apart so the host can commit each to its own undo point.
-src=(fx/'patisserie.jsfx').read_text().replace('desc:Petit Fours - Patisserie',header)
+src=probe_source((fx/'patisserie.jsfx').read_text(), header)
 assert src.count('ui_edit_begin();')==1
 src=src.replace('ui_edit_begin();','''ui_edit_begin();
 qa_frame+=1;

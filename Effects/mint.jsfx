@@ -1,4 +1,4 @@
-desc:Petit Fours - Cassata
+desc:Petit Fours - Cassata (Stereo synth)
 options:gmem=PetitFoursTheme
 tags: instrument synth polyphonic stereo
 <? include("recipe.jsfx-inc"); ?>

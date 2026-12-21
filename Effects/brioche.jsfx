@@ -1,4 +1,4 @@
-desc:Petit Fours - Brioche
+desc:Petit Fours - Brioche (Amp Simulator)
 options:gmem=PetitFoursTheme
 tags: stereo amp
 <? include("recipe.jsfx-inc"); ?>

@@ -1,4 +1,4 @@
-desc:Petit Fours - Sugar
+desc:Petit Fours - Sugar (Oscillator)
 options:gmem=PetitFoursTheme
 tags: modulation oscillator
 <? include("recipe.jsfx-inc"); ?>

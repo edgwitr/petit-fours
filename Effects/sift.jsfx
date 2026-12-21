@@ -1,4 +1,4 @@
-desc:Petit Fours - Sift
+desc:Petit Fours - Sift (Stereo filter)
 options:gmem=PetitFoursTheme
 tags: filter stereo
 <? include("recipe.jsfx-inc"); ?>

@@ -1,4 +1,4 @@
-desc:Petit Fours - Toffee
+desc:Petit Fours - Toffee (Tape)
 options:gmem=PetitFoursTheme
 tags: stereo tape
 <? include("recipe.jsfx-inc"); ?>

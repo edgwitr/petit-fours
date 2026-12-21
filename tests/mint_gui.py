@@ -2,6 +2,7 @@
 The test track has no master send. Close the tab before running --clean.
 """
 from pathlib import Path
+from native_source import probe_source
 import sys
 import tempfile
 
@@ -12,7 +13,7 @@ if '--clean' in sys.argv:
         fixture.unlink()
     sys.exit()
 
-src = (fx/'mint.jsfx').read_text().replace('desc:Petit Fours - Cassata','desc:Cassata QA')
+src = probe_source((fx/'mint.jsfx').read_text(), 'desc:Cassata QA')
 src = src.replace('import panel.jsfx-inc','').replace('import poly.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n'+(fx/'poly.jsfx-inc').read_text()+'\n',1)
 src=src.replace('gfx_showmenu(items)','qa_menu')
 for key in ('x','y','cap'):

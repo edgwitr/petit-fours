@@ -1,6 +1,7 @@
 """Round trip a muted RPP through both sizes in REAPER. Run --check on the saved copy."""
 import base64
 from pathlib import Path
+from native_source import probe_source
 import re
 import struct
 import sys
@@ -75,7 +76,7 @@ if '--check' in sys.argv:
     print(len(results),'REAPER round trips OK')
     sys.exit()
 
-src=(fx/'patisserie.jsfx').read_text().replace('desc:Petit Fours - Patisserie',title)
+src=probe_source((fx/'patisserie.jsfx').read_text(), title)
 catalog=(fx/'patisserie-catalog.jsfx-inc').read_text().replace('pastry_slots=12;', 'pastry_slots=64;')
 # Keep function declaration order when inlining the capacity-dependent catalog.
 for part in ('patisserie-file','patisserie-patch','patisserie-catalog'):

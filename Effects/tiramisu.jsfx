@@ -1,4 +1,4 @@
-desc:Petit Fours - Tiramisu
+desc:Petit Fours - Tiramisu (Multisampler)
 tags: instrument sampler polyphonic
 options:maxmem=10485760 gmem=PetitFoursTheme
 <? include("recipe.jsfx-inc"); ?>

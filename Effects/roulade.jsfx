@@ -1,4 +1,4 @@
-desc:Petit Fours - Roulade
+desc:Petit Fours - Roulade (Rotary)
 options:gmem=PetitFoursTheme
 tags: stereo rotary
 <? include("recipe.jsfx-inc"); ?>

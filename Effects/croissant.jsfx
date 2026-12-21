@@ -1,4 +1,4 @@
-desc:Petit Fours - Pudding Viola
+desc:Petit Fours - Pudding Viola (Bowed string)
 options:gmem=PetitFoursTheme
 tags: instrument bowed string
 <? include("recipe.jsfx-inc"); ?>

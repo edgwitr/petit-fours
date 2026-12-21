@@ -1,11 +1,11 @@
 """Validate shipped EEL definitions without a compiler or build directory."""
-from native_source import fx, source, HOLES, product_name
+from native_source import fx, source, HOLES, DISPLAY_NAMES
 import re
 
 paths = sorted(p for p in fx.glob('*.jsfx') if not p.name.endswith('-check.jsfx'))
 for path in paths:
     text=source(path)
-    assert text.splitlines()[0]=='desc:Petit Fours - '+product_name(path.stem), path
+    assert text.splitlines()[0]=='desc:Petit Fours - '+DISPLAY_NAMES[path.stem], path
     for lib in re.findall(r'include\("([^"]+)"\)',text):
         assert (fx/lib).is_file(),lib
     slots={int(n) for n in re.findall(r'^slider(\d+):',text,re.M)}

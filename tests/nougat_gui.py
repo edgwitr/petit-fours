@@ -1,5 +1,6 @@
 """Open the printed RPP in REAPER, verify the footer, close it and use --clean."""
 from pathlib import Path
+from native_source import probe_source
 import sys
 import tempfile
 
@@ -10,7 +11,7 @@ if '--clean' in sys.argv:
     if fixture.exists() and fixture.read_text().startswith('desc:Nougat QA\n'):
         fixture.unlink()
     sys.exit()
-src=(fx/'nougat.jsfx').read_text().replace('desc:Petit Fours - Nougat','desc:Nougat QA')
+src=probe_source((fx/'nougat.jsfx').read_text(), 'desc:Nougat QA')
 src=src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
 for key in ('x','y','cap'):
     src=src.replace('mouse_'+key,'qa_'+key)

@@ -1,4 +1,4 @@
-desc:Petit Fours - Icing
+desc:Petit Fours - Icing (Draw LFO)
 options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>

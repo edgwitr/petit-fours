@@ -1,4 +1,4 @@
-desc:Petit Fours - Peel
+desc:Petit Fours - Peel (MIDI MSEG)
 options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>

@@ -1,4 +1,4 @@
-desc:Petit Fours - Ratio
+desc:Petit Fours - Ratio (Mod math)
 options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>

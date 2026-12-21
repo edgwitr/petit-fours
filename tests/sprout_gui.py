@@ -3,6 +3,7 @@ Play for 6 seconds and check DSP 12/12. Transport start resets GUI counters.
 The test track has no master send. Close the tab before running --clean.
 """
 from pathlib import Path
+from native_source import probe_source
 import sys
 import tempfile
 
@@ -13,7 +14,7 @@ if '--clean' in sys.argv:
         fixture.unlink()
     sys.exit()
 
-src = (fx/'sprout.jsfx').read_text().replace('desc:Petit Fours - Scone','desc:Scone QA')
+src = probe_source((fx/'sprout.jsfx').read_text(), 'desc:Scone QA')
 src = src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
 src=src.replace('gfx_showmenu(items)','qa_menu')
 for key in ('x','y','cap'):

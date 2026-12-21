@@ -1,4 +1,4 @@
-desc:Petit Fours - Pudding Mallet
+desc:Petit Fours - Pudding Mallet (Modal bars)
 options:gmem=PetitFoursTheme
 tags: instrument modal percussion
 <? include("recipe.jsfx-inc"); ?>

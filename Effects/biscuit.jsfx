@@ -1,4 +1,4 @@
-desc:Petit Fours - Biscuit
+desc:Petit Fours - Biscuit (Drum machine)
 options:gmem=PetitFoursTheme
 tags: instrument drums percussion sequencer
 <? include("recipe.jsfx-inc"); ?>

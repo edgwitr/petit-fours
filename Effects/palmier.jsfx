@@ -1,4 +1,4 @@
-desc:Petit Fours - Palmier
+desc:Petit Fours - Palmier (Wavefolder)
 options:gmem=PetitFoursTheme
 tags: stereo wavefolder
 <? include("recipe.jsfx-inc"); ?>

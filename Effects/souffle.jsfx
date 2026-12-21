@@ -1,4 +1,4 @@
-desc:Petit Fours - Pudding Flute
+desc:Petit Fours - Pudding Flute (Flute)
 options:gmem=PetitFoursTheme
 tags: instrument flute
 <? include("recipe.jsfx-inc"); ?>

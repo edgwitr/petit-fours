@@ -35,7 +35,7 @@ modules = {Path(name).name for name in files if name.startswith('Effects/') and 
 # Check the public module table against the shipped files and stable rack IDs.
 menu = native_source.racks()
 assert sorted(stem+'.jsfx' for stem in native_source.PRODUCTS) == sorted(modules)
-rack_ids = [(int(slot.split()[0]),label) for label,_,slot,*_ in native_source.catalog if slot[0].isdigit()]
+rack_ids = [(int(slot.split()[0]),label) for label,_,_,slot,*_ in native_source.catalog if slot[0].isdigit()]
 assert sorted(rack_ids) == list(enumerate(menu,1))
 index = (fx/'Names.md').read_text().split('## 現在の名前')[1].split('## 名前の由来')[0]
 assert sorted(word for row in index.splitlines() if row.startswith('|') for word in re.findall(r'(?:Pudding )?[A-Za-z]+',row.split('|')[2])) == sorted(native_source.STEMS)
@@ -53,7 +53,7 @@ for name in modules:
         assert gfx.count("ui_edit_begin();") == gfx.count("ui_edit_end();") == 1, name
         assert gfx.index("ui_edit_begin();") < gfx.index("ui_begin(") < gfx.index("ui_edit_end();"), name
         assert "sliderchange(-1)" not in gfx, name
-    assert source.splitlines()[0] == 'desc:Petit Fours - '+label, name
+    assert source.splitlines()[0] == 'desc:Petit Fours - '+native_source.DISPLAY_NAMES[Path(name).stem], name
     title = label.upper()
     if Path(name).stem in native_source.PHYSICAL:
         title = native_source.PHYSICAL[Path(name).stem].upper()+'","PUDDING'

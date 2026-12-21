@@ -1,4 +1,4 @@
-desc:Petit Fours - Clarify
+desc:Petit Fours - Clarify (Noise reduction)
 options:gmem=PetitFoursTheme
 tags: stereo noise reduction
 <? include("recipe.jsfx-inc"); ?>

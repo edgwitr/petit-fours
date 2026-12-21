@@ -1,5 +1,6 @@
 """Run the generated project in REAPER, close the project, then use --clean."""
 from pathlib import Path
+from native_source import probe_source
 import tempfile
 import sys
 
@@ -10,7 +11,7 @@ if '--clean' in sys.argv:
     if fixture.exists() and fixture.read_text().startswith('desc:Biscuit QA\n'):
         fixture.unlink()
     sys.exit()
-s=(fx/'biscuit.jsfx').read_text().replace('desc:Petit Fours - Biscuit','desc:Biscuit QA')
+s=probe_source((fx/'biscuit.jsfx').read_text(), 'desc:Biscuit QA')
 for lib in ('preset.jsfx-inc','panel.jsfx-inc'):
     s=s.replace('import '+lib,'').replace('@init',(fx/lib).read_text()+'\n',1)
 s=s.replace('gfx_showmenu(items)','qa_menu')

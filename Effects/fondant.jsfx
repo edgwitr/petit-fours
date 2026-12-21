@@ -1,4 +1,4 @@
-desc:Petit Fours - Fondant
+desc:Petit Fours - Fondant (Mono bass)
 options:gmem=PetitFoursTheme
 tags: stereo mono bass
 <? include("recipe.jsfx-inc"); ?>

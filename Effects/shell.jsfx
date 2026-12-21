@@ -1,4 +1,4 @@
-desc:Petit Fours - Shell
+desc:Petit Fours - Shell (Gate / Expander)
 options:gmem=PetitFoursTheme
 tags: dynamics stereo gate / expander
 <? include("recipe.jsfx-inc"); ?>

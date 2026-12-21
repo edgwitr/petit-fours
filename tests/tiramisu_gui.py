@@ -1,5 +1,6 @@
 """Open printed project in a new REAPER tab. Save and reopen, then --clean."""
 from native_source import fx, host_sections
+from native_source import probe_source
 from pathlib import Path
 import sys, tempfile, wave, struct
 
@@ -10,7 +11,7 @@ if '--clean' in sys.argv:
         fixture.unlink()
     sys.exit()
 if '--undo' in sys.argv:
-    src=(fx/'tiramisu.jsfx').read_text().replace('desc:Petit Fours - Tiramisu',title)
+    src=probe_source((fx/'tiramisu.jsfx').read_text(), title)
     src=src.replace('tir_panel();', """qa_frame+=1;
 qa_frame==60 ? (ui_click=1; ui_x=990; ui_y=220; cuts[0]=36;);
 tir_panel();""")
@@ -29,7 +30,7 @@ with wave.open(str(folder/'coffee.wav'),'wb') as wav:
 with wave.open(str(folder/'long.wav'),'wb') as wav:
     wav.setparams((2,2,48000,0,'NONE',''))
     wav.writeframes(struct.pack('<hh',16384,-8192)*576000)
-src=host_sections(fx/'tiramisu.jsfx').replace('desc:Petit Fours - Tiramisu',title)
+src=probe_source(host_sections(fx/'tiramisu.jsfx'), title)
 src=src.replace("import link-panel.jsfx-inc","").replace("@init",(fx/"link-panel.jsfx-inc").read_text()+chr(10),1)
 src=src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
 src=src.replace('mouse_', 'qa_')

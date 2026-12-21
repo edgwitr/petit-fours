@@ -1,4 +1,4 @@
-desc:Petit Fours - Pudding Brass
+desc:Petit Fours - Pudding Brass (Lip brass)
 options:gmem=PetitFoursTheme
 tags: instrument lip brass
 <? include("recipe.jsfx-inc"); ?>

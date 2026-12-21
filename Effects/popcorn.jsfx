@@ -1,4 +1,4 @@
-desc:Petit Fours - Popcorn
+desc:Petit Fours - Popcorn (Sync delay)
 options:gmem=PetitFoursTheme
 tags: delay stereo ping-pong
 <? include("recipe.jsfx-inc"); ?>

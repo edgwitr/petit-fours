@@ -1,4 +1,4 @@
-desc:Petit Fours - Pudding Guitar
+desc:Petit Fours - Pudding Guitar (Plucked string)
 options:gmem=PetitFoursTheme
 tags: instrument plucked string
 <? include("recipe.jsfx-inc"); ?>

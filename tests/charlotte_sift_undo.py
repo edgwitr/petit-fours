@@ -3,6 +3,7 @@ Save, undo Edit FX (skip Close FX chain), save, redo and save.
 Run --check PROJECT with timestamped Backups, then close and --clean.
 """
 from pathlib import Path
+from native_source import probe_source
 from charlotte import read_states, LANE, ROWS, LINKS
 import sys
 import tempfile
@@ -28,7 +29,7 @@ if '--check' in sys.argv:
     print('Sift removal, Undo and Redo preserved the second Sift')
     sys.exit()
 
-src=(root/'Effects/charlotte.jsfx').read_text().replace('desc:Petit Fours - Charlotte',header)
+src=probe_source((root/'Effects/charlotte.jsfx').read_text(), header)
 src=src.replace('charlotte_lane();','''qa_frame+=1;
 qa_frame==1 && !lane[0] ? (
   charlotte_add(3); charlotte_add(3);

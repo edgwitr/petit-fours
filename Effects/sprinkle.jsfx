@@ -1,4 +1,4 @@
-desc:Petit Fours - Sprinkle
+desc:Petit Fours - Sprinkle (Random / hold)
 options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>

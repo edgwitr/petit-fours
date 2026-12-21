@@ -1,4 +1,4 @@
-desc:Petit Fours - Pudding Drum
+desc:Petit Fours - Pudding Drum (Drum head)
 options:gmem=PetitFoursTheme
 tags: instrument drum head
 <? include("recipe.jsfx-inc"); ?>

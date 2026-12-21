@@ -1,4 +1,4 @@
-desc:Petit Fours - Crumb
+desc:Petit Fours - Crumb (Bitcrusher)
 options:gmem=PetitFoursTheme
 tags: bitcrusher stereo
 <? include("recipe.jsfx-inc"); ?>

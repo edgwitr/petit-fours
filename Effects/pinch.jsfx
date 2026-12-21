@@ -1,4 +1,4 @@
-desc:Petit Fours - Pinch
+desc:Petit Fours - Pinch (Gain)
 options:gmem=PetitFoursTheme
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-pinch.jsfx-inc"); ?>

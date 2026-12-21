@@ -1,4 +1,4 @@
-desc:Petit Fours - Opera
+desc:Petit Fours - Opera (Harmonizer)
 options:gmem=PetitFoursTheme
 tags: stereo harmony
 <? include("recipe.jsfx-inc"); ?>

@@ -1,4 +1,4 @@
-desc:Petit Fours - Syrup
+desc:Petit Fours - Syrup (Envelope Follower)
 options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>

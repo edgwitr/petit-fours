@@ -3,6 +3,7 @@ boundary only, then monitor real mouse input and display what JSFX receives.
 Menu results are simulated throughout. No system mouse events. Run with --clean after closing the test project.
 """
 from pathlib import Path
+from native_source import probe_source
 import native_source
 import sys
 import tempfile
@@ -56,7 +57,7 @@ click(80,134,'gen_sel==1')
 click(540,72,'pf_stack_row(lane,2)[6]==1',menu=2)
 click(780,72,'pf_stack_row(lane,2)[6]==7',menu=3)
 click(540,72,'pf_stack_row(lane,2)[6]==7')
-src = native_source.host_sections(fx/'charlotte.jsfx').replace('desc:Petit Fours - Charlotte','desc:Charlotte GUI check')
+src = probe_source(native_source.host_sections(fx/'charlotte.jsfx'), 'desc:Charlotte GUI check')
 src = src.replace('import cinnamon-panel.jsfx-inc','').replace('@init',(fx/'cinnamon-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import sample-bank-panel.jsfx-inc','').replace('@init',(fx/'sample-bank-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import assort-panel.jsfx-inc','').replace('@init',(fx/'assort-panel.jsfx-inc').read_text()+'\n',1)

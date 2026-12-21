@@ -1,4 +1,4 @@
-desc:Petit Fours - Truffle
+desc:Petit Fours - Truffle (FM Synth)
 options:gmem=PetitFoursTheme
 tags: instrument synth FM
 <? include("recipe.jsfx-inc"); ?>

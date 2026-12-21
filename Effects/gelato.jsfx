@@ -1,4 +1,4 @@
-desc:Petit Fours - Gelato
+desc:Petit Fours - Gelato (Freeze)
 options:gmem=PetitFoursTheme
 tags: stereo freeze
 <? include("recipe.jsfx-inc"); ?>

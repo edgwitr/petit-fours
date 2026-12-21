@@ -1,4 +1,4 @@
-desc:Petit Fours - Poppy
+desc:Petit Fours - Poppy (Clock)
 options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>

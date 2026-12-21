@@ -1,4 +1,4 @@
-desc:Petit Fours - Decaf
+desc:Petit Fours - Decaf (Hum removal)
 options:gmem=PetitFoursTheme
 tags: stereo hum removal
 <? include("recipe.jsfx-inc"); ?>

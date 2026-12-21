@@ -1,4 +1,4 @@
-desc:Petit Fours - Chantilly
+desc:Petit Fours - Chantilly (Vocoder)
 options:gmem=PetitFoursTheme
 tags: stereo vocoder
 <? include("recipe.jsfx-inc"); ?>

@@ -1,4 +1,4 @@
-desc:Petit Fours - Blancmange
+desc:Petit Fours - Blancmange (Wow + Flutter)
 options:gmem=PetitFoursTheme
 tags: stereo wow + flutter
 <? include("recipe.jsfx-inc"); ?>

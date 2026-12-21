@@ -1,4 +1,4 @@
-desc:Petit Fours - Pudding Clarinet
+desc:Petit Fours - Pudding Clarinet (Single reed)
 options:gmem=PetitFoursTheme
 tags: instrument single reed
 <? include("recipe.jsfx-inc"); ?>

@@ -1,6 +1,7 @@
 """Open the muted project and let the first point change. Save, undo Edit FX,
 save, redo and save. Run --check PATH with timestamped backups, then --clean."""
 from pathlib import Path
+from native_source import probe_source
 import base64, re, struct, subprocess, sys
 
 root=Path(__file__).resolve().parents[1]
@@ -25,7 +26,7 @@ if '--check' in sys.argv:
     print('Undo and redo restored all nine frames')
     sys.exit()
 song=Path(subprocess.check_output([sys.executable,'-B',str(root/'tests/cinnamon.py'),'--demo'],text=True).strip())
-src=(root/'Effects/cinnamon.jsfx').read_text().replace('desc:Petit Fours - Churro',header)
+src=probe_source((root/'Effects/cinnamon.jsfx').read_text(), header)
 src=src.replace('ui_cinnamon(0,', '''qa_frame+=1;
 qa_frame==30 ? (ui_x=560; ui_y=270; ui_click=1;);
 qa_frame==80 ? (ui_x=180; ui_y=105; ui_down=ui_click=1;);

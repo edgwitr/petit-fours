@@ -1,4 +1,4 @@
-desc:Petit Fours - Flake
+desc:Petit Fours - Flake (Splitter)
 options:gmem=PetitFoursTheme
 tags: routing
 <? include("recipe.jsfx-inc"); ?>

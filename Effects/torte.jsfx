@@ -1,4 +1,4 @@
-desc:Petit Fours - Torte
+desc:Petit Fours - Torte (Additive Synth)
 options:gmem=PetitFoursTheme
 tags: instrument synth Additive
 <? include("recipe.jsfx-inc"); ?>

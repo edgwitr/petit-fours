@@ -1,4 +1,4 @@
-desc:Petit Fours - Honeycomb
+desc:Petit Fours - Honeycomb (Comb Filter)
 options:gmem=PetitFoursTheme
 tags: stereo comb
 <? include("recipe.jsfx-inc"); ?>

@@ -1,4 +1,4 @@
-desc:Petit Fours - Shard
+desc:Petit Fours - Shard (Clipper)
 options:gmem=PetitFoursTheme
 tags: dynamics stereo clipper
 <? include("recipe.jsfx-inc"); ?>

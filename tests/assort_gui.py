@@ -2,6 +2,7 @@
 Simulates mouse input and menu choices at the JSFX boundary only.
 """
 from pathlib import Path
+from native_source import probe_source
 import sys
 import tempfile
 
@@ -13,7 +14,7 @@ if '--clean' in sys.argv:
         fixture.unlink()
     sys.exit()
 
-src = (fx/'assort.jsfx').read_text().replace('desc:Petit Fours - Assort','desc:Assort QA')
+src = probe_source((fx/'assort.jsfx').read_text(), 'desc:Assort QA')
 src = src.replace('import assort-panel.jsfx-inc','').replace('@init',(fx/'assort-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import pattern-panel.jsfx-inc','').replace('@init',(fx/'pattern-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import link-panel.jsfx-inc','').replace('@init',(fx/'link-panel.jsfx-inc').read_text()+'\n',1)

@@ -1,4 +1,4 @@
-desc:Petit Fours - Jelly
+desc:Petit Fours - Jelly (Vibrato)
 options:gmem=PetitFoursTheme
 tags: stereo vibrato
 <? include("recipe.jsfx-inc"); ?>

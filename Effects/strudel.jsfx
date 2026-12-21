@@ -1,4 +1,4 @@
-desc:Petit Fours - Strudel
+desc:Petit Fours - Strudel (Crossover)
 options:gmem=PetitFoursTheme
 tags: stereo crossover
 <? include("recipe.jsfx-inc"); ?>

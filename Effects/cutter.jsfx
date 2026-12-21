@@ -1,4 +1,4 @@
-desc:Petit Fours - Cutter
+desc:Petit Fours - Cutter (Comparator)
 options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>

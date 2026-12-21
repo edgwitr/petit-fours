@@ -1,4 +1,4 @@
-desc:Petit Fours - Fold
+desc:Petit Fours - Fold (Crossfade)
 options:gmem=PetitFoursTheme
 tags: routing
 <? include("recipe.jsfx-inc"); ?>

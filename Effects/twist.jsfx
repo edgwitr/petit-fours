@@ -1,4 +1,4 @@
-desc:Petit Fours - Twist
+desc:Petit Fours - Twist (Phaser)
 options:gmem=PetitFoursTheme
 tags: phaser stereo
 <? include("recipe.jsfx-inc"); ?>

@@ -1,4 +1,4 @@
-desc:Petit Fours - Spatula
+desc:Petit Fours - Spatula (Stereo Meter)
 options:gmem=PetitFoursTheme
 tags: utility stereo gain meter
 <? include("recipe.jsfx-inc"); ?>

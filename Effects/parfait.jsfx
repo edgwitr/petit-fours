@@ -1,4 +1,4 @@
-desc:Petit Fours - Loupe
+desc:Petit Fours - Loupe (Spectrum Analyzer)
 options:gmem=PetitFoursTheme
 tags: meter stereo fft spectrum
 <? include("recipe.jsfx-inc"); ?>

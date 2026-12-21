@@ -1,4 +1,4 @@
-desc:Petit Fours - Sesame
+desc:Petit Fours - Sesame (Step Sequencer)
 options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>

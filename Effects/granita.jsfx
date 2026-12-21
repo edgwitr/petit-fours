@@ -1,4 +1,4 @@
-desc:Petit Fours - Granita
+desc:Petit Fours - Granita (Granular Sampler)
 options:gmem=PetitFoursTheme
 tags: instrument sampler
 <? include("recipe.jsfx-inc"); ?>

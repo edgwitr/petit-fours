@@ -1,4 +1,4 @@
-desc:Petit Fours - Pudding Piano
+desc:Petit Fours - Pudding Piano (Struck string)
 options:gmem=PetitFoursTheme
 tags: instrument struck string
 <? include("recipe.jsfx-inc"); ?>

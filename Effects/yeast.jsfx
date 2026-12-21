@@ -1,4 +1,4 @@
-desc:Petit Fours - Yeast
+desc:Petit Fours - Yeast (MIDI ADSR)
 options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>

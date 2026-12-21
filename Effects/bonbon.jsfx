@@ -1,4 +1,4 @@
-desc:Petit Fours - Donut
+desc:Petit Fours - Donut (Ring modulation)
 options:gmem=PetitFoursTheme
 tags: ring modulation stereo
 <? include("recipe.jsfx-inc"); ?>

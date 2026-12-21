@@ -1,4 +1,4 @@
-desc:Petit Fours - Skim
+desc:Petit Fours - Skim (DC cut)
 options:gmem=PetitFoursTheme
 tags: stereo dc cut
 <? include("recipe.jsfx-inc"); ?>

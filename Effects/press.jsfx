@@ -1,4 +1,4 @@
-desc:Petit Fours - Press
+desc:Petit Fours - Press (Compressor)
 options:gmem=PetitFoursTheme
 tags: compressor stereo
 <? include("recipe.jsfx-inc"); ?>

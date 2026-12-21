@@ -1,4 +1,4 @@
-desc:Petit Fours - Quince
+desc:Petit Fours - Quince (Dynamic EQ)
 options:gmem=PetitFoursTheme
 tags: stereo dynamic eq
 <? include("recipe.jsfx-inc"); ?>

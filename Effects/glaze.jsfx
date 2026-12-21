@@ -1,4 +1,4 @@
-desc:Petit Fours - Glaze
+desc:Petit Fours - Glaze (Macro source)
 options:gmem=PetitFoursTheme
 <? include("recipe.jsfx-inc"); ?>
 <?
