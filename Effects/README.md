@@ -48,7 +48,7 @@
 | mod / matrix | 個別の深さの平滑化と、複数ルートの加算。matrix は順に変調元番号、変調先番号、深さ (%) を読む |
 | contour | pf_segments は時間と到達値の組を線形補間する |
 | math → media、pool → zones | モノラル素材を共有する鍵域と発音ごとの再生位置。領域はホストが確保する |
-| math / media / env / voice / midi / panel → capture | Tart と Granita の共通録音、補間、8 声の再生、保存。MIDI キュー直後に 768002 セル、取り込み用に 1536000 セルを確保する |
+| math / media / env / voice / midi / panel → capture | Tart と Granita の録音、保存、8 声の MIDI と音量エンベロープを共有。MIDI キュー直後に 768002 セル、取り込み用に 1536000 セルを確保する |
 | route | REAPER の 3/4 への複製 |
 | math → delay | 書き込み位置とバッファを指定して小数サンプルの遅延を補間。Popcorn と Ripple を参照 |
 | math → saturation | 3 種のカーブと 2 倍オーバーサンプリング。左右別インスタンスと各 192 スロット、遅延補正 16 サンプル |
@@ -304,7 +304,9 @@ pf_zone_set(rows+pf_zone_width(),1,60,127,1,127,60,128,0);
 
 [media](media.jsfx-inc) はファイルを閉じるまでを担当する。`clip.pf_media_load(fd,dst,raw,limit,target,1)` は元のチャンネル数を clip.channels に保持する。pf_media_read はモノに変換する。作業領域は上限の 2 倍。target が 0 の場合は元のレートを返し、IR ではホストのレートを要求する。読み切れないときは長さ 0 を返す。録音用バッファへの反映はブロックの先頭で行う。ドロップ時は画面側で先にデコードし、リンクの復元は画面を開かずに最初のブロックで行う。
 
-[capture](capture.jsfx-inc) の保存列はフレーム数、レート、モノラル PCM の順。先頭が −1 の場合だけ file_string でパスを保存する。復元時にはデータを読み切るまで長さを公開しない。欠損時もパスを保持する。
+[Tart](slice.jsfx) は Oat（sampler）、[Granita](granita.jsfx) は Ice（grain）だけを読み込む。各音源の `@init` で 1 声の出力を返す `capture_voice(p,n,position,size,ratio,trigger)` を定義してから [capture](capture.jsfx-inc) を include する。size は Tart ではスクラブ位置、Granita では粒長（ms）。波形表示には各音源が幅とカーソル位置（0〜1）を渡す。
+
+録音の保存列はフレーム数、レート、モノラル PCM の順。先頭が −1 の場合だけ file_string でパスを保存する。復元時にはデータを読み切るまで長さを公開しない。欠損時もパスを保持する。
 
 ### ステレオ計測の検証
 

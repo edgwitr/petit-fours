@@ -1,14 +1,13 @@
 // Mono tape at source rate. Embedded snapshots carry PCM, links carry a path.
 // Only the audio thread commits a staged drop to the playing buffer.
-@init
+// Include after the host defines capture_voice(p,n,position,size,ratio,trigger).
 function pf_tape_limit() (768000;);
 function pf_capture_init() (
   pf_midi_init(8,16,0);
   tape=pf_reserve(2+pf_tape_limit());
   samples=tape+2;
   staging=pf_reserve(2*pf_tape_limit());
-  cap_out=1; cap_pole=1-exp(-2*$pi*12/srate);
-  cap_readers=pf_reserve(voices*pf_reader_width());
+  cap_attack=pf_env_attack(4); cap_release=pf_env_release(160);
   recording=request=pending=0;
   ext_tail_size=-1;
 );
@@ -73,8 +72,8 @@ function pf_capture_save() local(base,n,rate) (
     );
   );
 );
-function pf_capture_tick(granular,position,size,root,level)
-local(p,v,ratio,n,sum,trigger,r) (
+function pf_capture_tick(position,size,root,level)
+local(p,v,ratio,n,sum,trigger) (
   pf_midi_events();
   recording ? (
     samples[tape[0]]=max(-1,min(1,(spl0+spl1)*0.5));
@@ -86,21 +85,7 @@ local(p,v,ratio,n,sum,trigger,r) (
       p[0] ? (
         ratio=pf_sample_step(tape[1],p[1]-root+pf_bend(p[2]));
         trigger=p[6]!=p[3]; p[6]=p[3];
-        granular ? (
-          v=pf_grain_tick(p+7,samples,n,position,size*0.001*srate,ratio,trigger,1);
-        ) : (
-          r=cap_readers+p/stride*pf_reader_width();
-          trigger ? (
-            pf_sampler_start(r,samples,n,1,1);
-            p[10]=cap_mode; p[8]=p[9]=0;
-            pf_sampler_region(r,cap_mode==4 ? 0 : cap_mode,position,cap_in,cap_out);
-          );
-          p[10]==4 ? v=cap.pf_sampler_scrub(r,p+8,size,cap_pole) : (
-            v=r[7]>=0 ? 1 : min(1,(r[5]<0 ? r[4]+1 : r[0]-r[4])/max(1,ratio*0.004*srate));
-            v*=cap.pf_sampler_tick(r,ratio);
-          );
-          p[7]=r[4]; !r[0] ? p[0]=0;
-        );
+        v=capture_voice(p,n,position,size,ratio,trigger);
         p[5]=pf_env_tick(p,p[5],cap_attack,0,1,cap_release);
         sum+=v*p[5]*p[4];
       );
@@ -109,8 +94,8 @@ local(p,v,ratio,n,sum,trigger,r) (
     spl0=spl1=max(-0.9,min(0.9,sum*level));
   );
 );
-function ui_capture() local(n,j,x,y,prev,ready,w) (
-  w=cap_slice ? 448 : 348; ui_panel(14,178,w+144,100);
+function ui_capture(w,cursor) local(n,j,x,y,prev,ready) (
+  ui_panel(14,178,w+144,100);
   ready=!pending && !request && !restore_link;
   ui_read_drop() && ready && !recording ? rejected=!pf_tape_stage(#drop_path);
   n=tape[0];
@@ -121,7 +106,7 @@ function ui_capture() local(n,j,x,y,prev,ready,w) (
       y=228-40*max(-1,min(1,samples[floor(n*j/w)]));
       ui_line(145+j,prev,146+j,y); prev=y; j+=1;
     );
-    x=cap_slice ? 146+(w-2)*(slider7+(slider8-slider7)*(slider6==4 ? slider5 : slider6>=2 ? 100-slider1 : slider1)*0.01)*0.01 : 146+slider1*3.46;
+    x=146+(w-2)*cursor;
     ui_ink(); ui_line(x,188,x,268);
   ) : (
     linked ? ui_warning() : ui_dim();

@@ -78,6 +78,9 @@ for name in modules:
         assert part.endswith('.jsfx-inc') and 'Effects/' + part in files, (name, part)
         check_functions((fx/part).read_text(), part)
     check_functions(source, name)
+    if name in ('slice.jsfx','granita.jsfx'):
+        assert ('pf_grain_tick' in defined)==(name=='granita.jsfx'), name
+        assert ('pf_sampler_tick' in defined)==(name=='slice.jsfx'), name
 assert '(Guide.md)' in (root/'README.md').read_text()
 readme = (root/'Guide.md').read_text()
 demos = sorted(path for path in files if path.endswith('.RPP'))

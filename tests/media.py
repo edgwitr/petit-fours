@@ -96,7 +96,7 @@ function check(ok,tag) (
     pf_midi_events(); check(wheel[0]==1 && !wheel_smooth[0],"events");
     pf_midi_sample(0.25); check(wheel_smooth[0]==0.25,"wheel");
     pf_voice_start(60,0,127);
-    pf_capture_tick(0,0,0,60,1);
+    pf_capture_tick(0,0,60,1);
     check(abs(0[7]-32000/srate)<0.00001 && 0[5]>0,"pitch");
     // One loaded tape, two simultaneous readers. Only the fixture edits PCM.
     bank=pf_reserve(2*pf_source_width());

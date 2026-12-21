@@ -14,24 +14,25 @@ import voice.jsfx-inc
 import midi.jsfx-inc
 import panel.jsfx-inc
 import media.jsfx-inc
-import sampler.jsfx-inc
 import grain.jsfx-inc
-import capture.jsfx-inc
 in_pin:A Left
 in_pin:A Right
 out_pin:A Left
 out_pin:A Right
 
 @init
+function capture_voice(p,n,position,size,ratio,trigger) (
+  pf_grain_tick(p+7,samples,n,position,size*0.001*srate,ratio,trigger,1);
+);
+<? include("capture.jsfx-inc"); ?>
 pf_capture_init();
-cap_attack=pf_env_attack(4); cap_release=pf_env_release(160);
 @serialize
 pf_capture_save();
 @block
 pf_capture_block();
 cap_gain=pf_gain(slider3);
 @sample
-pf_capture_tick(1,slider1*0.01,slider4,slider2,cap_gain);
+pf_capture_tick(slider1*0.01,slider4,slider2,cap_gain);
 
 @gfx 520 316
 strcpy(#ui_hint," ");
@@ -41,4 +42,4 @@ ui_panel(14,50,492,122);
 <? knob(2,198,110,"Root","%.0f",0); ?>;
 <? knob(3,322,110,"Level","%.0f dB",0); ?>;
 <? knob(4,444,110,"Grain","%.0f ms",1); ?>;
-ui_capture();
+ui_capture(348,slider1*0.01);

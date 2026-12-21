@@ -25,11 +25,13 @@ def render(src,reference,clip):
     block=block.replace('pf_capture_block();','').replace('pf_layer_block(slider3,slider4,slider5,slider6,slider7);',
         'layer_attack=pf_env_attack(slider3); layer_decay=pf_env_decay(slider4); layer_hold=slider5*0.01; layer_release=pf_env_release(slider6); layer_target=layer_gain;')
     if clip:
+        init=init[init.index('pf_capture_init();'):]
         init+='''
         tape[0]=1024; tape[1]=32000;
         qa_j=0; loop(1024,samples[qa_j]=sin(qa_j*0.031); qa_j+=1;);
         '''
         if reference:
+            init=init.replace('pf_capture_init','old_capture_init')
             sample=sample.replace('pf_capture_tick','old_capture_tick')
     return init+block+'''
     qa_i=0;
@@ -56,18 +58,24 @@ for name in ('truffle','torte','granita','slice'):
         continue
     src=(fx/(name+'.jsfx')).read_text()
     before=old(name+'.jsfx')
-    clip='import capture.jsfx-inc' in src
+    clip=name in ('slice','granita')
     head=src.split('@init')[0].split('\n',1)[1]
     if clip:
-        head=head.replace('import capture.jsfx-inc','')
-        for ref,cap in [(True,old('capture.jsfx-inc')),(False,(fx/'capture.jsfx-inc').read_text())]:
-            tick=cap[cap.index('function pf_capture_tick'):]
-            tick=tick[:tick.index('\n);')+3]
-            if ref:
-                head+='@init\n'+cap[cap.index('function pf_tape_limit'):cap.index('function pf_tape_stage')]
-                tick=cap[cap.index('function pf_grain('):cap.index('function pf_capture_tick')]+tick
-                tick=tick.replace('pf_grain','old_grain').replace('pf_capture_tick','old_capture_tick')
-            head+=tick.replace('spl0=spl1=', 'qa_out=')+'\n'
+        # Both engines are needed by the reference implementation only.
+        for lib in ('sampler','grain'):
+            if 'import '+lib+'.jsfx-inc' not in head:
+                head=head.replace('in_pin:A Left','import '+lib+'.jsfx-inc\nin_pin:A Left')
+        cap=old('capture.jsfx-inc')
+        ref=cap[cap.index('function pf_capture_init'):cap.index('function pf_tape_stage')]
+        start='function pf_grain(' if 'function pf_grain(' in cap else 'function pf_capture_tick'
+        ref+=cap[cap.index(start):cap.index('function ui_capture')]
+        if 'function capture_voice(' in before:
+            ref=before.split('@init')[1].split('<?')[0]+ref
+            ref=ref.replace('capture_voice(', 'old_capture_voice(')
+        ref=ref.replace('pf_grain(', 'old_grain(').replace('pf_capture_', 'old_capture_')
+        voice=src.split('@init')[1].split('<?')[0]
+        current=(fx/'capture.jsfx-inc').read_text().split('function ui_capture')[0]
+        head+='@init\n'+voice+current+ref
     else:
         head+='@init\n'
     code=title+name+'\n'+head+'''

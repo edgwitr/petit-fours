@@ -1,5 +1,10 @@
 # REAPER で試すこと
 
+## Tart と Granita の再生処理
+
+- [x] macOS / REAPER 7.86、48 kHz。変更前の d85fd74 と [比較用 JSFX](tests/source_parity.py) で同じ 32 kHz の素材を再生。検査用に出力を @block で測定し、マスター送信を切った。複音、ベンド、離鍵、再打鍵を含む各 16,000 サンプルで Tart の Once・Loop・Reverse・Rev loop・Scrub と Granita の最大差はすべて 0。Once 以外は Start 20%、Position 42%、In 10%、Out 88%。
+- [x] 両製品の検証用コピーに正弦波を入力。各 2,048 フレーム録音し、MIDI 60 で出力を確認。測定値を消して RPP を開き直しても発音し、再保存した録音データはバイト単位で一致。マイク入力と聴感は未確認。[配布検査](tests/package.py) で不要な再生処理の混入を検出する。
+
 ## Pantry の録音素材
 
 - [x] macOS / REAPER 7.86。検証用 JSFX で 32 kHz のステレオ WAV を各製品の保存処理に通し、元 WAV を移動。標準の FX 名に戻した RPP から Tart ↔ Granita、Charlotte・Patisserie の共有バンクと Tiramisu の 2 スロット → Tiramisu、Charlotte の編集波形 → Churro を空の曲に追加。Undo・Redo、再読込・再保存後の録音 6 件と書き出した WAV の PCM が保存元とバイト単位で一致。試聴は未実施。

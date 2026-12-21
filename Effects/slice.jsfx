@@ -18,16 +18,31 @@ import midi.jsfx-inc
 import panel.jsfx-inc
 import media.jsfx-inc
 import sampler.jsfx-inc
-import grain.jsfx-inc
-import capture.jsfx-inc
 in_pin:A Left
 in_pin:A Right
 out_pin:A Left
 out_pin:A Right
 
 @init
-pf_capture_init(); cap_slice=1; cap_pos=slider5*0.01; cap_slew=1-exp(-1/(0.003*srate));
-cap_attack=pf_env_attack(4); cap_release=pf_env_release(160);
+function capture_voice(p,n,position,size,ratio,trigger) local(r,v) (
+  r=cap_readers+p/stride*pf_reader_width();
+  trigger ? (
+    pf_sampler_start(r,samples,n,1,1);
+    p[10]=cap_mode; p[8]=p[9]=0;
+    pf_sampler_region(r,cap_mode==4 ? 0 : cap_mode,position,cap_in,cap_out);
+  );
+  p[10]==4 ? v=cap.pf_sampler_scrub(r,p+8,size,cap_pole) : (
+    v=r[7]>=0 ? 1 : min(1,(r[5]<0 ? r[4]+1 : r[0]-r[4])/max(1,ratio*0.004*srate));
+    v*=cap.pf_sampler_tick(r,ratio);
+  );
+  p[7]=r[4]; !r[0] ? p[0]=0;
+  v;
+);
+<? include("capture.jsfx-inc"); ?>
+pf_capture_init();
+cap_readers=pf_reserve(voices*pf_reader_width());
+cap_out=1; cap_pole=1-exp(-2*$pi*12/srate);
+cap_pos=slider5*0.01; cap_slew=1-exp(-1/(0.003*srate));
 @serialize
 pf_capture_save();
 @block
@@ -36,7 +51,7 @@ cap_gain=pf_gain(slider3);
 cap_mode=slider6; cap_in=slider7*0.01; cap_out=slider8*0.01;
 @sample
 cap_pos+=cap_slew*(slider5*0.01-cap_pos);
-pf_capture_tick(0,slider1*0.01,cap_pos,slider2,cap_gain);
+pf_capture_tick(slider1*0.01,cap_pos,slider2,cap_gain);
 
 @gfx 620 402
 strcpy(#ui_hint," ");
@@ -49,4 +64,5 @@ ui_panel(14,50,592,122);
 <? knob(2,457,110,"Root","%.0f",0); ?>;
 <? knob(3,555,110,"Level","%.0f dB",0); ?>;
 j=0; loop(5,ui_choice(6,j,0,15+118*j,323,118,pf_slice_mode(j)); j+=1;);
-ui_capture();
+cursor=slider6==4 ? slider5 : slider6>=2 ? 100-slider1 : slider1;
+ui_capture(448,(slider7+(slider8-slider7)*cursor*0.01)*0.01);

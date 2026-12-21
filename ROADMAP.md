@@ -1,6 +1,6 @@
 # Petit Fours 開発ロードマップ
 
-2026-12-21 更新。Pantry で別の曲から録音素材を取り出せるようになった。次は **Tart と Granita の共有範囲を録音・保存などに絞る。**
+2026-12-21 更新。Tart と Granita の再生処理を分け、**設計理念から見直す七つの課題を完了。** 今後は[分野別の課題](#分野別の課題)から進める。
 
 [実装記録](DEVELOPMENT-HISTORY.md) ｜ [実機確認](GUI-CHECKS.md) ｜ [制作・試奏のルール](AGENTS.md) ｜ [操作の棚卸し](Design/Simplicity.md) ｜ [製品比較の記録](Design/ProductAudit.md)
 
@@ -9,7 +9,7 @@
 | 区分 | 進め方 |
 | --- | --- |
 | 完了したサブ項目 | 計測器 → Waffle の初期パネル → Wet/Dry → ゲインリダクション → Clips の読み込み |
-| [本筋](#設計理念から見直す七つの課題) | 端子仕様、Charlotte の専用枠撤廃、発音部品の編集、Clips と Waffle の操作は完了。残りは素材の再利用と録音処理 |
+| [本筋](#設計理念から見直す七つの課題) | 端子仕様、Charlotte の専用枠撤廃、発音部品の編集、Clips と Waffle の操作、素材の再利用、録音処理の整理まで完了 |
 | 分野別の課題 | [素材管理](#素材をプロジェクトと一緒に持ち運ぶ) ｜ [制作画面](#制作画面とクリップ) ｜ [物理モデリング](#物理モデリング) ｜ [旧 Studio](#旧-studio-の検討) |
 | 製品仕様が固まったら | [音色とデモの制作・配布確認](#演奏導入リリース) |
 
@@ -68,7 +68,7 @@
 ### 4. 素材を製品の外でも使えるようにする
 
 - [x] ★★★ **[Pantry](Actions/README.md#pantry) から録音素材を取り出す。** Oat・Ice、Tart・Granita、Tiramisu の保存形式を変えず、別の曲で新規トラック作成と float WAV 出力を共通化。元 WAV を外して[実機で確認](GUI-CHECKS.md)。
-- [ ] ★★☆ **[Tart と Granita](Effects/capture.jsfx-inc) の共通処理を絞る。** 現在はどちらも通常再生と粒状再生の両方を読み込む。録音・保存などは共有し、Tart は粒状再生、Granita は通常のサンプラーを外しても、それぞれ単独で録音・再生・再読み込みできることを確認する。
+- [x] ★★☆ **[Tart と Granita](Effects/capture.jsfx-inc) の共通処理を絞る。** 録音・保存・MIDI・エンベロープを共有。Tart は Oat、Granita は Ice だけを読み込む。[実機で録音と再読み込み、変更前後の波形を確認](GUI-CHECKS.md#tart-と-granita-の再生処理)。
 
 ## 分野別の課題
 
