@@ -124,6 +124,26 @@ function bow_force(p,relative,load) local(limit,traction,slip,work) (
 heat_rate=pf_slew(heat_time*steps);
 hair_rate=pf_lowpass(hair_hz);
 
+function cello_string(note) (min(open_strings-1,max(0,floor((note-36)/7))););
+
+// Only a physically held, already sounding note can pass on the bow.
+// Keep the old press count until its own note-off, even under the pedal.
+function cello_connect(p) local(q,prev) (
+  q=0; prev=-1;
+  loop(voices,
+    q[0]==2 && q[6]>0 && q[11] && q[2]==p[2] && q[1]!=p[1] &&
+    q[3]<p[3] && cello_string(q[1])==cello_string(p[1]) ? (
+      prev<0 || q[3]>prev[3] ? prev=q;
+    );
+    q+=stride;
+  );
+  prev>=0 ? (
+    p[6]=prev[6];
+    p[10]=prev[4];
+    prev[0]=4;
+  );
+);
+
 @block
 pf_layer_block(slider4,10,100,slider5,slider6);
 slider7!=body_size ? bowed_size(slider7);
@@ -140,7 +160,9 @@ loop(voices,
       memset(back,0,5);
       p[30]=p[31]=0;
       p[7]=p[9]=0; p[8]=1; // start phase, hair lowpass, bow contact
+      p[6]=0;
       p[10]=bow_motion; // latch before this note moves the bow
+      open_strings>0 ? cello_connect(p);
       p[28]=p[29]=0; // sliding flag and normalized contact heating
     );
     period=steps*pf_path_period(p);
@@ -148,12 +170,14 @@ loop(voices,
     depth=wheel_smooth[p[2]];
     depth>0.00001 ? period*=pf_cents(28*depth*sin(2*$pi*p[27]));
     open_strings>0 ? (
-      // Estimate the highest playable string only for damping.
-      string_idx=min(open_strings-1,max(0,floor((p[1]-36)/7)));
+      // Assume the highest playable string for damping and fingering.
+      string_idx=cello_string(p[1]);
       p[0]!=4 && p[1]>36+7*string_idx ? stopped[string_idx]=1;
       // A moving bow can catch the next note sooner. Keep the attack
       // control meaningful and soften the onset of piano notes.
       catch_speed=(0.55+0.64*p[4])*(1+0.65*p[10]);
+      // Only a connected attack starts with settled contact.
+      p[0]==1 && p[6]>0 ? catch_speed=max(catch_speed,slider4/14);
       p[5]=pf_env_tick(p,p[5],layer_attack*catch_speed,0,1,layer_release);
       amp=p[5]*p[4];
       p[0]!=4 ? next_motion=max(next_motion,amp);
@@ -169,6 +193,9 @@ loop(voices,
     // Small fluctuations in bow speed are strongest before regular slip.
     // Filtered hair noise excites the string at the contact, never the output.
     bow_start>0 ? (
+      // Sustained contact gathers into a narrower slip edge as the bow slows.
+      p[0]==2 ? p[6]+=settle_rate*(amp-p[6]);
+      drive*=1-0.12*p[6];
       p[9]+=grain_rate*(p[26]-p[9]);
       roughness=0.16+0.58*p[4]*(1-0.65*p[10])*max(0,1-p[7]/bow_start);
       drive*=1+roughness*(p[26]-p[9]);
@@ -204,7 +231,7 @@ loop(voices,
     // Average the bridge force across a fraction of the cycle on wound strings.
     // A wider contact smooths the abrupt slip edge, especially on the bass side.
     contact_width>0 ? (
-      width=contact_width*(1.6-p[4]);
+      width=contact_width*(1.6-p[4])*(1.3-0.88*p[6]);
       k=1-exp(-steps/(period*width));
       p[30]+=k*(force-p[30]);
       p[31]+=k*(p[30]-p[31]);

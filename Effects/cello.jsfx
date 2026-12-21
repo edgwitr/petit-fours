@@ -26,7 +26,7 @@ out_pin:Right
 
 @init
 plate_low=0; plate_rate=pf_lowpass(1500); plate_edge=2.8;
-slip_noise=0.34;
+slip_noise=0.34; settle_rate=pf_slew(0.31);
 bow_motion=next_motion=0; motion_rate=pf_slew(0.032);
 open_strings=4; bow_start=5; lift_rate=pf_slew(0.004); grain_rate=pf_lowpass(580);
 steps=2; bridge_loss=0.17; nut_loss=0.095; contact_width=0.009;

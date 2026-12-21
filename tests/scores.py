@@ -228,6 +228,9 @@ def prelude():
             for i,note in enumerate(keys):
                 start=8*half+i+(0,.08,.09,.06,.02,.01,-.02,0)[i]
                 length=(2.35,1.18,.93,.92,1.08,.9,1,.88)[i]
+                # Slur the upper three notes on the repeat only.
+                if half and i in (2,3):
+                    length=1.06
                 velocity=(101,78,92,68,85,65,76,61)[i]+strength
                 if bar==3 and half:
                     start+=max(0,i-4)**2*.014
