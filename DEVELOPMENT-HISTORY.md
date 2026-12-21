@@ -200,6 +200,7 @@
 - [x] Strings の弓の擦れと、伸ばした途中から深さを変えられるビブラート。独奏と二重奏で比べる。
 - [x] [Arco](Examples/Arco.RPP) で低・中・高域を独立した Cello、Viola、Violin に分け、同じ旋律と三重奏で確認。摩擦と駒の計算は[擦弦の共通部](Effects/bowed.jsfx-inc)に置き、損失・接触・胴の設定は楽器ごとに持つ。
 
+- 2026-12-22 Cello の同一弦レガートで発音中の 3 本の遅延線を使い続け、摩擦、ビブラート位相、弓速の変化を保持する。新しい鍵のベロシティには約 32 ms の時定数で追従。48 / 96 kHz で遅延線の連続、旧鍵の離鍵、和音の同時打鍵を確認。Prelude に Mousse を追加。
 - 2026-12-21 Cello の持続とレガート。運弓が落ち着くにつれて速度と有効接触幅を下げる。指替えでは接触状態を受け渡し、次のアタックを最長 14 ms に短縮する。弦の波は再生成する。Prelude の音高と発音時刻は保ち、繰り返しで上声 3 音をつないだ。
   - REAPER 7.86 の [実機試験](tests/physical.py) で G2、Velocity 100 の発音後 100–300 ms と 700–900 ms に Hann 窓を掛け、第 1〜8 倍音のパワーに占める第 5〜8 倍音を比較。48 kHz で 17.6 → 19.3%、96 kHz で 18.4 → 19.8%。摩擦に乱数を使うため値は試行例。下記の第 16 倍音までの比較とは分母が異なる。低音を保った E3 → F3 と遅い離鍵、休符、音程、8 声も両方で合格。
 - 2026-12-21 [Prelude](Examples/Prelude.RPP) 第 4 小節を [Jan Vogler 版](https://tonebase-cello-client.s3.amazonaws.com/enrichment/editions/bach_-_cello_suite_no._1_in_g_major_--_jan_vogler_-_tonebase_cello_edition.pdf#page=1) と照合。4・12 音目を A3、16 音目を F♯3 とし、第 5 小節頭の G2 を伸ばす。

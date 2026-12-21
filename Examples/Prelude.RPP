@@ -17,6 +17,11 @@
         70 65 17 29 550 -10 76
       >
       WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/mousse.jsfx" ""
+        21 1.8 4800 18
+      >
+      WAK 0 0
     >
     <ITEM
       POSITION 0

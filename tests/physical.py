@@ -90,13 +90,18 @@ for name in PHYSICAL:
     pf_voice_silence(0);
     // Sustain the bass under E3 -> F3, then release E3 after the change.
     qa_i=0;
-    loop(ceil(0.65*srate),
+    loop(ceil(0.8*srate),
       qa_i==0 ? pf_midi_event(144,43,100);
       qa_i==floor(0.12*srate) ? pf_midi_event(144,52,100);
       qa_i==floor(0.17*srate) ? pf_midi_event(144,53,95);
       qa_i==floor(0.18*srate) ? pf_midi_event(128,52,0);
       qa_i==floor(0.2*srate) ? pf_midi_event(176,123,0);
-      qa_i==floor(0.6*srate) ? pf_midi_event(144,57,100);
+      // Two new keys on an already sounding string must remain two notes.
+      qa_i==floor(0.28*srate) ? pf_midi_event(144,50,100);
+      qa_i==floor(0.36*srate) ? (pf_midi_event(144,52,100); pf_midi_event(144,54,100););
+      qa_i==floor(0.4*srate) ? pf_midi_event(176,123,0);
+      qa_i==floor(0.75*srate) ? pf_midi_event(144,57,100);
+      qa_i==floor(0.17*srate) ? qa_head=stride[16];
       """+sample+"""
       qa_i==floor(0.16*srate) ? (
         qa_carry=stride[10];
@@ -104,10 +109,15 @@ for name in PHYSICAL:
       );
       qa_i==floor(0.17*srate) ? (
         qa_new=2*stride;
-        !(0[0]==2 && stride[0]==4 && qa_new[6]>0 && qa_new[6]==stride[6]) ? qa_bad=1;
+        !(0[0]==2 && stride[0]==2 && stride[1]==53 && !qa_new[0] && stride[16]==qa_head+steps) ? qa_bad=1;
       );
-      qa_i==floor(0.19*srate) && qa_new[0]!=2 ? qa_bad=1;
-      qa_i==floor(0.6*srate) ? (
+      qa_i==floor(0.19*srate) && stride[0]!=2 ? qa_bad=1;
+      qa_i==floor(0.37*srate) ? (
+        qa_p=qa_held=0;
+        loop(voices, qa_p[0] && qa_p[0]!=4 ? qa_held+=1; qa_p+=stride;);
+        qa_held!=2 ? qa_bad=1;
+      );
+      qa_i==floor(0.75*srate) ? (
         qa_rest=0[10];
         !(qa_rest<0.001 && muting[2]<0.001) ? qa_bad=1;
       );

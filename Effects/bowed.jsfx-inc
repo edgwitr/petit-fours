@@ -132,15 +132,18 @@ function cello_connect(p) local(q,prev) (
   q=0; prev=-1;
   loop(voices,
     q[0]==2 && q[6]>0 && q[11] && q[2]==p[2] && q[1]!=p[1] &&
-    q[3]<p[3] && cello_string(q[1])==cello_string(p[1]) ? (
+    q[3]<=last_press && cello_string(q[1])==cello_string(p[1]) ? (
       prev<0 || q[3]>prev[3] ? prev=q;
     );
     q+=stride;
   );
   prev>=0 ? (
-    p[6]=prev[6];
-    p[10]=prev[4];
-    prev[0]=4;
+    // Move the new key to the sounding string. Keep its three delay
+    // lines, friction and vibrato phase. The old key still owns its note-off.
+    prev[1]=p[1]; prev[3]=prev[14]=p[3];
+    prev[11]=p[11]; prev[12]=p[12];
+    prev[10]=p[4];
+    p[0]=0;
   );
 );
 
@@ -152,7 +155,18 @@ contact=slider3*0.01;
 
 @sample
 pf_layer_begin(1);
-open_strings>0 ? memset(stopped,0,open_strings);
+open_strings>0 ? (
+  memset(stopped,0,open_strings);
+  // Resolve key changes before rendering, independent of voice order.
+  age!=last_press ? (
+    p=0;
+    loop(voices,
+      p[0]==1 && p[14]!=p[3] ? cello_connect(p);
+      p+=stride;
+    );
+    last_press=age;
+  );
+);
 p=sum=0; buf=paths; back=returns;
 loop(voices,
   p[0] ? (
@@ -162,7 +176,6 @@ loop(voices,
       p[7]=p[9]=0; p[8]=1; // start phase, hair lowpass, bow contact
       p[6]=0;
       p[10]=bow_motion; // latch before this note moves the bow
-      open_strings>0 ? cello_connect(p);
       p[28]=p[29]=0; // sliding flag and normalized contact heating
     );
     period=steps*pf_path_period(p);
@@ -176,9 +189,11 @@ loop(voices,
       // A moving bow can catch the next note sooner. Keep the attack
       // control meaningful and soften the onset of piano notes.
       catch_speed=(0.55+0.64*p[4])*(1+0.65*p[10]);
-      // Only a connected attack starts with settled contact.
-      p[0]==1 && p[6]>0 ? catch_speed=max(catch_speed,slider4/14);
+      // After the attack the latch becomes the target finger velocity.
+      p[0]==2 ? p[4]+=motion_rate*(p[10]-p[4]);
+      attacking=p[0]==1;
       p[5]=pf_env_tick(p,p[5],layer_attack*catch_speed,0,1,layer_release);
+      attacking && p[0]==2 ? p[10]=p[4];
       amp=p[5]*p[4];
       p[0]!=4 ? next_motion=max(next_motion,amp);
     ) : amp=pf_layer_envelope(p);
@@ -195,7 +210,10 @@ loop(voices,
     bow_start>0 ? (
       // Sustained contact gathers into a narrower slip edge as the bow slows.
       p[0]==2 ? p[6]+=settle_rate*(amp-p[6]);
-      drive*=1-0.12*p[6];
+      // Slow the stroke, then recover some speed as the hand follows through.
+      p[7]>=bow_start && p[0]==2 ? p[7]=min(bow_start+2,p[7]+1/srate);
+      travel=max(0,p[7]-bow_start);
+      drive*=1-p[6]*(0.12+0.12*travel*(2-travel));
       p[9]+=grain_rate*(p[26]-p[9]);
       roughness=0.16+0.58*p[4]*(1-0.65*p[10])*max(0,1-p[7]/bow_start);
       drive*=1+roughness*(p[26]-p[9]);
