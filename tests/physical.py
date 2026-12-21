@@ -22,16 +22,17 @@ for name in PHYSICAL:
     sample = sample.replace('spl0=spl1=', 'qa_out=')
     header = header.replace(code.splitlines()[0], 'desc:Physical QA '+name)
     # Check the body independently of the string and the release envelope.
-    body = """
+    body_tick = 'bowed_body' if name=='croissant' else 'pf_body_tick'
+    body = f"""
     qa_i=qa_tail=qa_late=0;
     loop(ceil(0.4*srate),
-      qa_ring=abs(pf_body_tick(qa_i==0));
+      qa_ring=abs({body_tick}(qa_i==0));
       qa_i>0.01*srate ? qa_tail=max(qa_tail,qa_ring);
       qa_i>0.35*srate ? qa_late=max(qa_late,qa_ring);
       qa_i+=1;
     );
     !(qa_tail>0.00001 && qa_late<0.000001) ? qa_bad=1;
-    """ if 'pf_body_init(' in header else ''
+    """ if 'pf_body_init(' in header or 'function bowed_body(' in header else ''
     expression = ''
     if name == 'financier':
         expression = """
