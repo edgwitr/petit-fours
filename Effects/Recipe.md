@@ -3,7 +3,7 @@
 単体 JSFX と各ホストの対応一覧。数字はホストごとの保存 ID。共通ラックは Assort と Charlotte で使える。
 Charlotte 発音部は対応する行の種類を示す。Oscillator と Flour は単体版と設定範囲が異なる。固定端子の Bowl、MIDI、Plate は表から除く。
 
-単体の Puff、Churro、Tart に対応する素材名は Flour、Cinnamon、Oat。[素材と楽器の対応](Names.md#音源の命名)も参照。
+単体の Puff、Churro、Tart に対応する素材名は Flour、Cinnamon、Oat。Truffle、Torte、Granita はそれぞれ Cacao、Almond、Ice の設定を細かく編集できる独立音源。[素材と楽器の対応](Names.md#音源の命名)も参照。
 
 登録方法は [Recipe への登録](README.md#recipe-への登録) を参照。ホストの対応を変えたらこの表も更新する。
 
@@ -39,7 +39,7 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Flour �
 | [Ganache](ganache.jsfx) | Convolution | 47 Convolution | — | — |
 | [Gelato](gelato.jsfx) | Freeze | 40 Freeze | — | — |
 | [Glaze](glaze.jsfx) | Macro source | — | — | — |
-| [Granita](granita.jsfx) | Grain sampler | — | — | — |
+| [Granita](granita.jsfx) | Grain sampler | — | 10 Ice | 21 Ice · Pitch (CV), Position (CV) → Audio/CV |
 | [Honeycomb](honeycomb.jsfx) | Comb | 21 Comb | — | — |
 | [Icing](icing.jsfx) | Draw LFO | 変調 | — | 12 Icing · なし → CV |
 | [Jelly](jelly.jsfx) | Vibrato | 20 Vibrato | — | — |
@@ -93,8 +93,8 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Flour �
 | [Pudding Clarinet](choux.jsfx) | Single reed | — | — | — |
 | [Pudding Guitar](linguette.jsfx) | Plucked string | — | — | — |
 | [Pudding Mallet](canele.jsfx) | Modal bars | — | — | — |
-| [Torte](torte.jsfx) | Additive synth | — | — | — |
-| [Truffle](truffle.jsfx) | FM synth | — | — | — |
+| [Torte](torte.jsfx) | Additive synth | — | 9 Almond | 20 Almond · Pitch (CV), Even (CV) → Audio/CV |
+| [Truffle](truffle.jsfx) | FM synth | — | 8 Cacao | 19 Cacao · Pitch (CV), Depth (CV) → Audio/CV |
 | [Turntable](turntable.jsfx) | Pan + tremolo | 5 Pan | — | — |
 | [Twist](twist.jsfx) | Phaser | 11 Phaser | — | — |
 | [Sesame](wafer.jsfx) | Step | 変調 | — | 11 Sesame · なし → CV |

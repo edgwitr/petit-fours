@@ -30,4 +30,10 @@ eq_freq=10112; eq_gain=10120; eq_q=10128;
 voice_field(eq_freq,"Frequency","%.0f Hz",1000,20,20000,1,1);
 voice_field(eq_gain,"Gain","%+.1f dB",0,-18,18,0.1,0);
 voice_field(eq_q,"Q","%.2f",1,0.25,16,0.01,1);
+fm_depth=10152; fm_feedback=10160; add_even=10168; add_damp=10176; grain_size=10184;
+voice_field(fm_depth,"Depth","%.2f",3,0,12,0.01,0);
+voice_field(fm_feedback,"Feedback","%.0f %%",15,0,100,1,0);
+voice_field(add_even,"Even","%.0f %%",60,0,100,1,0);
+voice_field(add_damp,"Damping","%.0f %%",12,0,100,1,0);
+voice_field(grain_size,"Size","%.1f ms",80,5,500,0.1,1);
 ?>

@@ -36,6 +36,10 @@ import media.jsfx-inc
 import sampler.jsfx-inc
 import cup.jsfx-inc
 import sample-bank.jsfx-inc
+import fm.jsfx-inc
+import additive.jsfx-inc
+import grain.jsfx-inc
+import ingredients.jsfx-inc
 import wavetable-user.jsfx-inc
 import wavetable-host.jsfx-inc
 import panel.jsfx-inc
@@ -78,6 +82,7 @@ object_width=pastry_state_width(); voice_width=pastry_capacity()*object_width;
 states=pf_reserve(voice_width*(voices+1));
 preview=pf_reserve(stride);
 solo=pf_reserve(stride);
+pf_ingredients_init();
 table_base=pf_reserve(pf_table_cells());
 pf_table_build(table_base);
 memset(snapshot,0,solo+stride-snapshot);

@@ -1,0 +1,28 @@
+// Shared compact patches. Read-only tables live outside the saved patch.
+@init
+function pf_ingredients_init() local(i) (
+  cacao_ops=pf_reserve(16); almond_weights=pf_reserve(16);
+  // D -> C -> B -> A. Keep the carrier steady and let upper operators fade.
+  i=0; loop(4,
+    cacao_ops[i]=i==3 ? 5 : i+1;
+    cacao_ops[4+i]=1/(1+i);
+    cacao_ops[8+i]=exp(-i*1.5/srate);
+    cacao_ops[12+i]=i;
+    i+=1;
+  );
+  i=0; loop(16,
+    almond_weights[i]=pf_additive_weight(i+1,1,-6.0206);
+    i+=1;
+  );
+);
+function pf_cacao(v,step,hit,depth,feedback) (
+  pf_fm_tick(v,cacao_ops,step,hit,max(0,min(12,depth)),feedback*0.01);
+);
+function pf_almond(v,step,hit,even,damp) (
+  pf_additive_tick(v,almond_weights,step,hit,damp,max(0,min(1,even*0.01)))*0.65;
+);
+function pf_ice(v,id,step,hit,pos,size) local(t) (
+  t=pf_clip(pf_clip_refs()[id]);
+  pf_grain_tick(v,t+4,t[0],max(0,min(1,pos*0.01)),size*0.001*srate,
+    step*t[1]/261.625565,hit,t[2]);
+);

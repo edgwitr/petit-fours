@@ -5,6 +5,10 @@
 
 ## 発音部品の境界
 
+[ingredients](ingredients.jsfx-inc) が両ホスト用の FM の接続と倍音の初期配分を定義する。各ホストは起動時に 32 セルを確保し、ボイスごとに発音状態だけを持つ。Ice は安定した行 ID から [素材バンク](sample-bank.jsfx-inc) を参照する。独立音源は個別の設定を直接 DSP に渡す。
+
+`python3 -B tests/ingredients.py` で一時 RPP を作る。REAPER で両 FX を選び、各 3/3 を確認して保存する。再度開いて両方が Reload 3/3 なら 3 種の ID が復元され、初期値で再構築した行が発音している。閉じてから同じコマンドに `--clean` を付けて検査用 FX を消す。
+
 - 発音部品は 1 声の状態と音程・制御値を受け取り、1 サンプルを返す。MIDI、スライダー、画面、保存先を参照しない。倍音や各オペレーターの減衰は音色の一部なので発音部品が進める。
 - 独立シンセは打鍵を処理し、各声の領域を確保する。ノブの単位変換、全体の ADSR、合算、出力補正、プリセット、素材の読込と保存を担当する。
 - ホストは配線、変調、表示、保存 ID を決める。Charlotte はグループ出力、Patisserie は明示配線を使う。Assort は入力音の処理に専念する。ホストに組み込むときも独立シンセの MIDI 処理を二重に呼ばない。
@@ -12,8 +16,8 @@
 | 素材 | 呼び出し | 1 声の状態 |
 | --- | --- | --- |
 | [Cacao](fm.jsfx-inc) | lfo の後に読み込む。`pf_fm_tick(v,ops,step,trigger,depth,feedback)`。ops は倍率、音量、1 サンプルの減衰係数、送り先の各 4 セル。送り先は `pf_fm_route` で 0（出力）から先行段までに収める | 13 セル。位相 4、減衰 4、帰還 1、一時バス 4 |
-| [Almond](additive.jsfx-inc) | lfo の後に読み込む。`pf_additive_tick(v,weights,step,trigger,damping)`。16 個の係数は `pf_additive_weight` に倍音番号 1〜16、振幅、dB/oct を渡して作る。合算後の正規化は親が行う | 2 セル。位相と減衰 |
-| [Ice](grain.jsfx-inc) | math、media の後に読み込む。`pf_grain_tick(v,data,n,position,span,ratio,trigger)`。モノ PCM、フレーム数、位置 0〜1、粒長（出力サンプル数）、読取速度を渡す | 3 セル。位相と 2 粒の開始点 |
+| [Almond](additive.jsfx-inc) | lfo の後に読み込む。`pf_additive_tick(v,weights,step,trigger,damping,even)`。even は偶数倍音の係数。Torte は 1 に固定。16 個の係数は `pf_additive_weight` に倍音番号 1〜16、振幅、dB/oct を渡して作る。合算後の正規化は親が行う | 2 セル。位相と減衰 |
+| [Ice](grain.jsfx-inc) | math、media の後に読み込む。`pf_grain_tick(v,data,n,position,span,ratio,trigger,ch)`。PCM、フレーム数、位置 0〜1、粒長（出力サンプル数）、読取速度、再打鍵、チャンネル数を渡す。ステレオは交互配置で読み、左右を平均する | 3 セル。位相と 2 粒の開始点 |
 
 状態領域は初期化時にゼロにし、trigger は発音開始の 1 サンプルだけ 1 にする。step は 1 サンプルあたりの周期数。FM と加算では再打鍵時に位相を保つ。旧版との照合は `python3 -B tests/source_parity.py af2d8f2` で生成した無音 RPP を REAPER で開き、4 件の PASS を確認して閉じ、同じスクリプトの `--clean` を実行する。
 
@@ -163,7 +167,7 @@ osc の pf_unison と pf_pwm、delay の pf_chorus と pf_echo を使用する�
 ## Charlotte の変調と保存形式
 
 Charlotte は v15 のみを扱う。先頭の形式番号に続けてpf_midi_end() から 812 個の値を保存する。slider21〜26 は廃止。MATRIX の選択値は 0 が Off、1〜5 が Amp A から Key、6〜11 が Global。
-その後に Assort の 584 セル、ジェネレーターの 184 セル、行の変調 190 セル、ラック変調の 408 セル、グループの 134 セル、行の拡張 570 セルと FX の拡張 864 セル、発振器の接続 84 セル、使用中の Oat 素材を保存する。
+その後に Assort の 584 セル、ジェネレーターの 184 セル、行の変調 190 セル、ラック変調の 408 セル、グループの 134 セル、行の拡張 570 セルと FX の拡張 864 セル、発振器の接続 84 セル、使用中の Oat・Ice 素材を保存する。
 
 各項目の 1 本目は従来の位置に置く。2〜4 本目は ID 順、項目順に変調元と符号付き深さを 3 組ずつ並べる。単体 Assort は従来の 992 セルの後に FX の拡張を保存する。削除時は後続を前に詰める。各深さの寄与を合計してから値域を制限する。旧版での読み込みは保証しない。
 [panel.jsfx-inc](panel.jsfx-inc) の ui_pager は一覧の実件数と 1 ページの行数からページ数を決める。
@@ -249,7 +253,7 @@ OS のポインター座標や実際のポップアップは別途、通常版�
 
 [panel](panel.jsfx-inc) の標準ノブは外径約 55、操作範囲 86 × 104。中型は外径約 37、操作範囲 80 × 80。どちらもラベルと値を含めてドラッグでき、等倍換算で全幅 150 px、Shift で 1500 px。標準は `knob(...)`、中型は Recipe の `sized_knob(...,1)` を使う。保存セルを扱う場合は `ui_knob_sized(...,size)`、割り当て時の判定には同じ中心とサイズを渡す `ui_knob_hit(x,y,size)` を使う。
 
-Charlotte の Oat と Cinnamon は `generator` の直後に `stack_compact()` を指定する。追加行の変調幅と現在位置は `stack_field` の幅、上下限、カーブから求める。橙の弧は Macro では片極、GLOBAL では両極を想定した最大範囲。点は現在の入力による位置。AMP と MOD、RACK の ADSR は `ui_adsr` で概形を示す。時間は平方根で圧縮し、Sustain に表示幅の 30% を割り当てる。
+Charlotte の Oat、Cinnamon、Cacao、Almond、Ice は `generator` の直後に `stack_compact()` を指定する。追加行の変調幅と現在位置は `stack_field` の幅、上下限、カーブから求める。橙の弧は Macro では片極、GLOBAL では両極を想定した最大範囲。点は現在の入力による位置。AMP と MOD、RACK の ADSR は `ui_adsr` で概形を示す。時間は平方根で圧縮し、Sustain に表示幅の 30% を割り当てる。
 
 ### 発振器とエフェクトのノブを共有する
 

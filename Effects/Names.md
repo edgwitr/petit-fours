@@ -18,7 +18,7 @@
 | 16 倍音の加算 | Almond | Torte | Torte |
 | 粒の重ね合わせ | Ice | Granita | Granita |
 
-Cacao、Almond、Ice は設計上の素材名。現時点では [DSP 関数](README.md#発音部品の境界)として使える。ホストで選べる部品は [Recipe](Recipe.md) に記載する。素材名とファイルの識別子は独立している。既存の JSFX パスとホストの保存 ID は変えず、名称の変更に合わせてデモとガイドを更新する。
+Cacao、Almond、Ice は Charlotte と Patisserie の両方で選べる。[発音処理](README.md#発音部品の境界)はそれぞれ Truffle、Torte、Granita と共有する。ホストで選べる部品は [Recipe](Recipe.md) に記載する。素材名とファイルの識別子は独立している。既存の JSFX パスとホストの保存 ID は変えず、名称の変更に合わせてデモとガイドを更新する。
 
 ## 変調と計測の命名
 

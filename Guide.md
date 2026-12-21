@@ -51,12 +51,28 @@ Velocity は接続先だけに効く。Plate につながる Yeast の余韻が�
 
 [Madeleine.RPP](Examples/Madeleine.RPP) の冒頭は同じ鍵を弱く、強くの順に弾く。Bowl で **Salt B** だけを残すと、高い音は毎回同じ強さで短く鳴る。**Salt F** だけを残すと、低い音の余韻は打鍵の強さで変わる。**Ratio E** が Yeast D と Velocity を掛け合わせている。
 
+### Cacao・Almond・Ice を鳴らす
+
+**Patisserie** では Objects の **+ Add** から素材を選び、右の **Bowl → Connect** を押して **Test A3** で試す。Pitch を Off にすると鍵盤を追う。Tapioca などをつなぐと入力 CV が表す音程を使う。2 番目の入力に Yeast や Icing をつなぎ、CV amount で変化の向きと深さを決める。出力は Audio と CV の両方に使え、Level は Audio だけに効く。
+
+**Charlotte** では GEN の **+ Add** でグループへ加えて鍵盤を弾く。Tune、Level、Pan と下の 2 つのノブはすべて **+ Mod** に対応する。
+
+| 素材 | 音作りの例 | Patisserie の第 2 入力 |
+| --- | --- | --- |
+| Cacao | Depth を 0 から上げて正弦波に倍音を加え、Feedback でさらにざらつかせる。D → C → B → A の直列 4 段で周波数比は 5、3、2、1 | Depth |
+| Almond | Even を 0 にして奇数倍音だけを残す。Damping を上げると高い倍音から早く消える | Even |
+| Ice | Position で波形上の場所を選び、Size で粒の長さを 5〜500 ms に調整する。ゆっくりした LFO で位置を動かすと音の表情が変わる | Position |
+
+Ice は内蔵の Ceramic Cup ですぐに鳴る。波形に WAV を落とすとその部品の素材が変わる。C4 が原速。ステレオは左右を平均してから粒にする。Oat と同じ 4 素材の枠を共有し、1 素材は最大 192,000 フレーム。音声は曲に保存される。
+
+Charlotte で別々の発振器を組み合わせるなら Oscillator の Linear FM を使う。オペレーターの接続を編集するなら Truffle、16 倍音を個別に調整するなら Torte を選ぶ。
+
 ### 部品と配線
 
-- **Objects** の + Add で Sugar（発振器）、Yeast（ADSR）、Salt（VCA）、Flour（ノイズ）、Cinnamon（ウェーブテーブル）、Sift（フィルター）、Ratio（変調演算）、Sesame（ステップ）、Icing（描画 LFO）、Fold（クロスフェード）、Tapioca（音階クオンタイザー）、Poppy（クロック）、Cutter（比較器）、Sprinkle（サンプル＆ホールド）、Oat（サンプラー）を合計 12 個まで自由に組み合わせる。7 個目から下のボタンでページを切り替える。文字 A〜L は部品の ID。Up / Down で並べ替えても音と配線は変わらない。
+- **Objects** の + Add で Sugar（発振器）、Yeast（ADSR）、Salt（VCA）、Flour（ノイズ）、Cinnamon（ウェーブテーブル）、Sift（フィルター）、Ratio（変調演算）、Sesame（ステップ）、Icing（描画 LFO）、Fold（クロスフェード）、Tapioca（音階クオンタイザー）、Poppy（クロック）、Cutter（比較器）、Sprinkle（サンプル＆ホールド）、Oat（サンプラー）、Cacao（FM）、Almond（加算）、Ice（粒状合成）を合計 12 個まで自由に組み合わせる。7 個目から下のボタンでページを切り替える。文字 A〜L は部品の ID。Up / Down で並べ替えても音と配線は変わらない。
 - **Parameters** は選択した部品の設定。ノブは Shift で微調整、ダブルクリックで初期値に戻す。
 - **I/O** の入力名を押すと接続元を選べる。Off で切断する。送り手の **Route to...** からも複数の宛先に接続できる。チェック付きの項目を選び直すと切断、replace はその端子の接続元を置換する。循環する候補は表示されない。
-- **Bowl** で各部品の送信を切り替える。部品側の Connect / Disconnect も同じ操作。Plate の Audio には Bowl、Sugar、Flour、Cinnamon、Salt、Sift、Fold のいずれかを選べる。Remove で部品を削除すると、その部品に関わる接続だけが消える。
+- **Bowl** で各部品の送信を切り替える。部品側の Connect / Disconnect も同じ操作。Plate の Audio には Bowl または Audio 出力を持つ部品を選べる。Remove で部品を削除すると、その部品に関わる接続だけが消える。
 - **MIDI / Keyboard** は 12 枠の外にある。Gate、Pitch、Velocity を選んで **Route to...** から配線する。Pitch は鍵盤の位置、Velocity は打鍵の強さを各音ごとに 0〜1 で送る。発振器の Note モードは配線なしでも鍵盤の音程を追う。
 
 ### マクロで演奏する
@@ -532,6 +548,8 @@ Charlotte だけで演奏する。[Scone Sprig](Examples/SconeSprig.RPP) は Sco
 4. Sift の行を選び、中央の **+ LFO → Assign → Cutoff** を順に押す。下段の Cutoff の深さを +45% に上げる。
 
 **+ Add → Flour** でノイズを重ねる。最初の Flour は White、2 台目以降は Air で始まる。Soft は高域を、Air は低域を削る。Tone で境目を調整すると右の周波数特性も変わる。White は全帯域を通すため Tone を表示しない。
+
+[Cacao・Almond・Ice](#cacaoalmondice-を鳴らす) も **+ Add** から選べる。
 
 **+ Add → Oat** でステレオサンプラーを追加する。波形に WAV を落とすとその行だけが切り替わる。C4 が原速で、素材全体を順再生・逆再生・反復できる。Tune・Level・Pan・Start・Position の **+ Mod** で変調元を選ぶ。打鍵ごとに頭出しを変えるなら Start、発音中に波形を往復するなら Scrub にして Position に LFO を割り当てる。
 

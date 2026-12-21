@@ -212,7 +212,7 @@
 ### 発音部品と楽器
 
 - [x] [素材と菓子の命名](Effects/Names.md#音源の命名)を音源に適用。FM、加算、粒状合成を [1 声の処理](Effects/README.md#発音部品の境界) と楽器に分ける。REAPER 7.86、48 kHz で Truffle、Torte、Granita、Tart を分離前と比較。初期設定で各 16,000 サンプル、最大差は小数 12 桁の表示で 0。
-- [ ] Cacao、Almond、Ice を組み込む場合、Patisserie の入力と Charlotte の変調先を方式別に決める。FM は既存の Linear FM と 4 オペレーターの使い分けを先に検討する。
+- [x] [Cacao・Almond・Ice](Guide.md#cacaoalmondice-を鳴らす) を Charlotte と Patisserie に追加。REAPER 7.86、48 kHz で両ホストの初期発音、保存 ID の復元、ステレオ入力の平均を確認。
 - [x] [変調素材と計測器](Effects/Names.md#変調と計測の命名)を改名。単体名とホスト内の素材名を Recipe の保存 ID に対応付けて検査する。
 - [x] [完成品と道具の命名](Effects/Names.md#完成品と道具の命名)を見直し、ステレオシンセと FX 3 種を改名。共通ラック全 50 種で単体名と保存 ID の対応を検査する。
 - [ ] 物理モデルは励振器と共鳴体の間でやり取りする信号を整理し、双方向の結合を保つ。

@@ -100,11 +100,11 @@ for block in nodes:
     for default, items in re.findall(r'choice\(\d+,(\d+)\);((?:\s*item\("[^"]+"\);)*)',body):
         assert int(default)<items.count('item('), name
 assert not parts, parts
-assert len(kinds)==18
+assert len(kinds)==21
 assert used_engines==set(engines)|{'fixed'} and used_panels==set(panels)
 stack = (fx/'recipe-stack-rows.jsfx-inc').read_text()
 rows = re.findall(r'^generator\((\d+),"([^"]+)",(\d+),([01]),"([^"]+)","(\w+)"\);',stack,re.M)
-assert [int(row[0]) for row in rows]==list(range(1,8))
+assert [int(row[0]) for row in rows]==list(range(1,11))
 assert host_parts('Charlotte') == {int(r[0]):r[1] for r in rows}
 assert len({row[1] for row in rows})==len(rows)
 lane = (fx/'charlotte-lane-panel.jsfx-inc').read_text()
@@ -127,14 +127,14 @@ for args in re.findall(r'^stack_field\(([^)]+)\);',stack,re.M):
     kind,slot,cell,x,span = map(int,parts[:5])
     assert 1<=kind<=len(rows) and 1<=cell<=6 and 0<=slot<5
     assert (kind,cell) not in cells and (kind,slot) not in slots
-    assert (span>0 if slot<3 or kind==7 else span==0)
+    assert (span>0 if slot<3 or kind>=7 else span==0)
     cells.add((kind,cell))
     key,default = parts[5:]
     slots[kind,slot] = key
     field = voices[key]
     value = field[2] if default==key+'[2]' else default
     assert float(field[3])<=float(value)<=float(field[4]),args
-assert len(slots)==24 and {(k,s) for k,s in slots if s==3}=={(5,3),(6,3),(7,3)}
+assert len(slots)==39 and {(k,s) for k,s in slots if s==3}=={(i,3) for i in range(5,11)}
 for k,j in re.findall(r'^stack_hide\((\d+),(\d+),',stack,re.M):
     assert (int(k),int(j)) in slots
     assert stack.index(f'stack_field({k},{j},') < stack.index(f'stack_hide({k},{j},')

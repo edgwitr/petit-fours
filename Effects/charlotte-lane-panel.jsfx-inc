@@ -136,6 +136,10 @@ function charlotte_slice_view(id,q,base) local(j,b,mark) (
   );
   0;
 );
+function charlotte_ice_view(id,q,base) (
+  ui_clip(id,342,205,504,68,q[4]*0.01+pf_stack_live(lane,pf_stack_links(lane,id)+6,lane_live+1));
+  0;
+);
 function charlotte_plain_view(id,q,base) (0;);
 // Group A and MOD use host sliders. Other groups use signed memory IDs.
 function charlotte_adsr_controls(g,x,y,dx)

@@ -69,7 +69,7 @@ p=sum=0;
 loop(voices,
   p[0] ? (
     hit=p[14]!=p[3]; p[14]=p[3];
-    sum+=pf_additive_tick(p+6,weights,pf_pitch(p),hit,damping)*pf_layer_envelope(p);
+    sum+=pf_additive_tick(p+6,weights,pf_pitch(p),hit,damping,1)*pf_layer_envelope(p);
   );
   p+=stride;
 );

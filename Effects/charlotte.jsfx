@@ -76,6 +76,10 @@ import media.jsfx-inc
 import sampler.jsfx-inc
 import cup.jsfx-inc
 import sample-bank.jsfx-inc
+import fm.jsfx-inc
+import additive.jsfx-inc
+import grain.jsfx-inc
+import ingredients.jsfx-inc
 import wavetable-user.jsfx-inc
 import wavetable-host.jsfx-inc
 import panel.jsfx-inc
@@ -139,6 +143,7 @@ group_runs=pf_reserve(160); group_states=pf_reserve(384);
 memset(group_states,0,384);
 lane_plan=pf_reserve(144); lane_states=pf_reserve(<? printf("%d",21*row_cells); ?>);
 memset(lane_states,0,<? printf("%d",21*row_cells); ?>);
+pf_ingredients_init();
 table_base=pf_reserve(pf_table_cells()); pf_table_build(table_base);
 source_map=pf_reserve(29);
 named_list=pf_reserve(26); named_drag=pf_reserve(9*40); named_editor=0;
