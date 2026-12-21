@@ -2,7 +2,8 @@ pf_layer_init(slider6,32);
 // Separate trips to and from the moving bridge. The stopped end is
 // effectively rigid, so the other side still needs just one round trip.
 paths=pf_path_init(3,steps);
-returns=pf_reserve(5*voices);
+// Five return-path cells and one slow bow-motion state per voice.
+returns=pf_reserve(6*voices);
 mode_count=plate_edge>0 ? 20 : 12;
 shell=pf_reserve(mode_count*6);
 memset(shell,0,mode_count*6);
@@ -61,12 +62,12 @@ function bowed_size(size) local(scale,foot) (
     // Narrow plate responses between the low shell and the broad bridge.
     // This radiation branch leaves the existing bridge mobility unchanged.
     bowed_mode(12,628*scale,19,0,2);
-    bowed_mode(13,1040*scale,22,0,2.45);
+    bowed_mode(13,1040*scale,17,0,2.35);
     bowed_mode(14,1670*scale,17,0,-2.8);
     bowed_mode(15,2070*scale,13,0,1.55);
     bowed_mode(16,2160*foot,14,0,-2.4);
     bowed_mode(17,2540*foot,11,0,2.4);
-    bowed_mode(18,3190*foot,12,0,3.8);
+    bowed_mode(18,3190*foot,10,0,2.9);
     bowed_mode(19,3610*foot,10,0,-1.5);
   );
   body_size=size;
@@ -171,7 +172,7 @@ p=sum=0; buf=paths; back=returns;
 loop(voices,
   p[0] ? (
     p[14]!=p[3] ? (
-      memset(back,0,5);
+      memset(back,0,6);
       p[30]=p[31]=0;
       p[7]=p[9]=0; p[8]=1; // start phase, hair lowpass, bow contact
       p[6]=0;
@@ -213,7 +214,11 @@ loop(voices,
       // Slow the stroke, then recover some speed as the hand follows through.
       p[7]>=bow_start && p[0]==2 ? p[7]=min(bow_start+2,p[7]+1/srate);
       travel=max(0,p[7]-bow_start);
-      drive*=1-p[6]*(0.12+0.12*travel*(2-travel));
+      // Bound the slow component so that even a very long stroke stays stable.
+      back[5]+=wander_rate*(p[9]-back[5]);
+      sway=p[6]*max(-0.065,min(0.065,wander_gain*back[5]));
+      drive*=1-p[6]*(0.12+0.12*travel*(2-travel))+sway;
+      load*=1+0.5*sway;
       p[9]+=grain_rate*(p[26]-p[9]);
       roughness=0.16+0.58*p[4]*(1-0.65*p[10])*max(0,1-p[7]/bow_start);
       drive*=1+roughness*(p[26]-p[9]);
@@ -249,7 +254,7 @@ loop(voices,
     // Average the bridge force across a fraction of the cycle on wound strings.
     // A wider contact smooths the abrupt slip edge, especially on the bass side.
     contact_width>0 ? (
-      width=contact_width*(1.6-p[4])*(1.3-0.88*p[6]);
+      width=contact_width*(1.6-p[4])*(1.3-0.88*p[6]-3*sway);
       k=1-exp(-steps/(period*width));
       p[30]+=k*(force-p[30]);
       p[31]+=k*(p[30]-p[31]);
@@ -257,7 +262,7 @@ loop(voices,
     );
     sum+=force*amp;
   );
-  buf+=3*path_size; back+=5; p+=stride;
+  buf+=3*path_size; back+=6; p+=stride;
 );
 open_strings>0 ? (
   bow_motion+=motion_rate*(next_motion-bow_motion);

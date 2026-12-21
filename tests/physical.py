@@ -58,13 +58,17 @@ for name in PHYSICAL:
         # G2, then a stopped E3 on the D string, then A3 after a rest.
         expression = """
     // No reference recording needed. Compare upper partials in two G2 windows.
-    qa_j=0;
+    qa_j=qa_sway_min=qa_sway_max=0;
     qa_bins=pf_reserve(32);
     memset(qa_bins,0,32);
     pf_midi_event(144,43,100);
     loop(ceil(0.9*srate),
       """+sample+"""
       qa_t=qa_j/srate;
+      qa_t>=0.3 ? (
+        qa_sway_min=min(qa_sway_min,sway);
+        qa_sway_max=max(qa_sway_max,sway);
+      );
       qa_t>=0.1 && qa_t<0.3 || qa_t>=0.7 && qa_t<0.9 ? (
         qa_bin=qa_bins+16*(qa_t>=0.7);
         qa_a=2*$pi*qa_t*440*2^((43-69)/12);
@@ -86,7 +90,9 @@ for name in PHYSICAL:
       qa_last=100*qa_high/max(0.000000000001,qa_low+qa_high);
       qa_bin+=8;
     );
-    !(qa_first>0 && qa_last>qa_first) ? qa_bad=1;
+    !(qa_sway_max-qa_sway_min>0.001 && max(abs(qa_sway_min),abs(qa_sway_max))<=0.065) ? qa_bad=1;
+    // The direction of the spectral change varies with bow friction.
+    !(min(qa_first,qa_last)>10 && max(qa_first,qa_last)<30) ? qa_bad=1;
     pf_voice_silence(0);
     // Sustain the bass under E3 -> F3, then release E3 after the change.
     qa_i=0;
