@@ -5,7 +5,7 @@ paths=pf_path_init(3,steps);
 // Five return-path cells and one slow bow-motion state per voice.
 returns=pf_reserve(6*voices);
 mode_count=plate_edge>0 ? 20 : 12;
-bridge_modes=plate_edge>0 ? 7 : 0;
+bridge_modes=plate_edge>0 ? 9 : 0;
 shell=pf_reserve((mode_count+bridge_modes)*6);
 memset(shell,0,(mode_count+bridge_modes)*6);
 // Cello: keep three partials per open string alive across note changes.
@@ -70,14 +70,16 @@ function bowed_size(size) local(scale,foot) (
     bowed_mode(17,2540*foot,11,0,2.4);
     bowed_mode(18,3190*foot,10,0,2.9);
     bowed_mode(19,3610*foot,10,0,-1.5);
-    // A-string transfer to the bridge, before the common body response.
-    bowed_mode(20,240,5,0,-0.6);
-    bowed_mode(21,470,12,0,-0.72);
-    bowed_mode(22,950,22,0,0.85);
-    bowed_mode(23,1330,12,0,1.7);
-    bowed_mode(24,1740,22,0,-0.6);
-    bowed_mode(25,1960,22,0,0.85);
-    bowed_mode(26,2330,22,0,-0.79);
+    // The treble bridge foot feeds three low modes that follow Body.
+    bowed_mode(20,460*scale,21,0,0.878);
+    bowed_mode(21,518*scale,21,0,1.35);
+    bowed_mode(22,565*scale,21,0,1.013);
+    bowed_mode(23,470,12,0,-0.35);
+    bowed_mode(24,950,22,0,0.85);
+    bowed_mode(25,1330,12,0,1.7);
+    bowed_mode(26,1740,22,0,-0.6);
+    bowed_mode(27,1960,22,0,0.85);
+    bowed_mode(28,2330,22,0,-0.79);
   );
   body_size=size;
 );
@@ -270,13 +272,13 @@ loop(voices,
       p[31]+=k*(p[30]-p[31]);
       force=0.25*force+0.75*p[31];
     );
-    sum+=force*amp;
-    open_strings>0 && string_idx==3 ? upper+=force*amp;
+    open_strings>0 && string_idx==3 ? upper+=force*amp : sum+=force*amp;
   );
   buf+=3*path_size; back+=6; p+=stride;
 );
 open_strings>0 ? (
   // Filter the summed A-string force once, including its decay on release.
+  upper*=0.8; sum+=upper;
   mode=shell+6*mode_count;
   loop(bridge_modes,
     sum+=mode[5]*pf_svf(mode,upper,mode[2],mode[3],1);

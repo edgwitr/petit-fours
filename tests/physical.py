@@ -151,6 +151,13 @@ for name in PHYSICAL:
     pitches = {'cello': (36,48,57,59,60,64), 'violin': (62,76,90)}.get(name, (40,64,88))
     rows = len(pitches)
     notes = ''.join(f'qa_notes[{i}]={note};' for i,note in enumerate(pitches))
+    # Compare the fundamental with total power in the second Hann window.
+    depth = """
+    qa_note==57 || qa_note==59 ? (
+      qa_share=3*(qa_re^2+qa_im^2)/(0.2*srate*qa_power);
+      !(qa_share>0.04 && qa_share<0.8) ? qa_bad=1;
+    );
+    """ if name=='cello' else ''
     test = header+f'''
 qa_rows={rows}; qa_notes=pf_reserve(qa_rows);
 {notes}
@@ -166,7 +173,7 @@ loop(qa_rows,
     pf_voice_silence(0);
     qa_note=qa_notes[qa_row];
     qa_hz=440*2^((qa_note-69)/12);
-    qa_i=qa_re=qa_im=qa_peak=0;
+    qa_i=qa_re=qa_im=qa_peak=qa_power=0;
     pf_midi_event(144,qa_note,112);
     '''+block+'''
     loop(ceil(srate*0.95),
@@ -178,13 +185,15 @@ loop(qa_rows,
         qa_t=qa_i/srate;
         qa_a=qa_t*qa_hz*2*$pi;
         qa_w=0.5-0.5*cos(2*$pi*(qa_t-0.1)/0.2);
+        qa_power+=(qa_w*qa_out)^2;
         qa_re+=qa_w*qa_out*cos(qa_a); qa_im-=qa_w*qa_out*sin(qa_a);
         qa_i==floor(0.3*srate)-1 ? (
-          qa_x=qa_re; qa_y=qa_im; qa_re=qa_im=0;
+          qa_x=qa_re; qa_y=qa_im; qa_re=qa_im=qa_power=0;
         );
       );
       qa_i+=1;
     );
+    '''+depth+'''
     qa_drift=atan2(qa_im*qa_x-qa_re*qa_y,qa_re*qa_x+qa_im*qa_y);
     qa_cents=1200*log(1+qa_drift/(0.4*$pi*qa_hz))/log(2);
     !(abs(qa_cents)<3 && qa_peak<1 && min(qa_x^2+qa_y^2,qa_re^2+qa_im^2)>1) ? qa_bad=1;
