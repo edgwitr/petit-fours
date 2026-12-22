@@ -14,7 +14,7 @@ return function(w)
   local t=w.track
   if not t then return end
   local n=r.GetTrackNumSends(t,0)
-  local first,last=w.page(n+r.CountTracks(0),(gfx.h-222)//44)
+  local first,last=w.page(n+r.CountTracks(0),(gfx.h-(w.short and 124 or 222))//44)
   for i=first,last do
     local y=116+(i-first)*44
     if i<n then

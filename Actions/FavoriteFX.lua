@@ -1,11 +1,8 @@
--- Edit these short names or pass a table from another action.
-local favorites={
-  eq='VST: ReaEQ (Cockos)',
-  room='JS: Petit Fours - Mousse (Reverb)',
-  delay='JS: Petit Fours - Madeleine (Delay)',
-}
+local dir=debug.getinfo(1,'S').source:match('^@(.+[/\\])')
+local fxlib=dofile(dir..'fx/init.lua')
 local r=reaper
 local key,list,accept=...
+local favorites=list or fxlib.favorites
 local function run()
   if r.CountSelectedTracks(0)==0 then return false,'Select tracks first' end
   if not key then
@@ -16,29 +13,10 @@ local function run()
     ok,key=r.GetUserInputs('Favorite FX',1,table.concat(keys,' / ')..',extrawidth=120','')
     if not ok then return end
   end
-  local name=(list or favorites)[key]
+  local name=favorites[key]
   if not name then return false,'Unknown favorite: '..key end
-  local i,id=0
-  while true do
-    local ok,title,ident=r.EnumInstalledFX(i)
-    if not ok then break end
-    if title==name then
-      if id then return false,'Ambiguous FX: '..name end
-      id=ident
-    end
-    i=i+1
-  end
-  if not id or id=='' then return false,'FX not found: '..name end
-
-  local function matches(t,fx)
-    local ok,actual=r.TrackFX_GetNamedConfigParm(t,fx,'fx_ident')
-    if not ok then return nil end
-    if actual==id then return true end
-    -- VST instances may append a plug-in ID to the enumerated library path.
-    return actual:sub(1,#id+1)==id..'<' and
-      select(2,r.TrackFX_GetNamedConfigParm(t,fx,'fx_name'))==name
-  end
-
+  local matches,id=fxlib.resolve(name)
+  if not matches then return false,id end
   local targets={}
   for j=0,r.CountSelectedTracks(0)-1 do
     local t=r.GetSelectedTrack(0,j)
@@ -67,7 +45,7 @@ local function run()
   r.Undo_EndBlock2(0,'Favorite FX - '..key,-1)
   return #added
 end
-if not key then r.defer(function() end) end
+if ...==nil then r.defer(function() end) end
 local n,err=run()
 if err and ...==nil then r.ShowMessageBox(err,'Favorite FX',0) end
 return n,err

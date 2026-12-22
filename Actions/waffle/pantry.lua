@@ -12,7 +12,7 @@ return function(w)
     w.message=path
   end,6)
   w.text(202,116,gfx.w-235,#items..' embedded samples, IRs and wavetables',5)
-  local first,last=w.page(#items,(gfx.h-270)//42)
+  local first,last=w.page(#items,(gfx.h-(w.short and 166 or 270))//42)
   for i=first,last do
     local y=162+42*(i-first)
     w.text(32,y,gfx.w-240,items[i+1])

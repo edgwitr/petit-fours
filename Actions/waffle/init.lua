@@ -145,23 +145,25 @@ local function frame()
   if M.clicked then M.focus=nil end
   M.theme()
   color(1) g.rect(0,0,g.w,g.h)
-  M.compact=M.single and M.current=='rack'
-  local minH=M.compact and 132 or 430
+  M.compact=M.current=='rack'
+  M.short=g.h<330
+  local minH=M.compact and 132 or (M.current=='pantry' and 208 or 168)
   if g.w<M.width or g.h<minH then
     M.text(16,18,g.w-32,M.title..'   /   minimum '..M.width..' x '..minH,6)
   else
+    if not M.single then
+      for i,id in ipairs(M.config.panels) do
+        M.button(176+(i-1)*103,M.compact and 6 or 24,96,id:sub(1,1):upper()..id:sub(2),function() M.run(id) end,id==M.current and 6)
+      end
+    end
     if not M.compact then
       for j=0,8 do M.box(23+j%3*10,25+j//3*10,8,8,j==4 and 7 or 8) end
       M.text(62,24,M.single and 330 or 115,M.title,4,M.single and 24 or 17)
-      if M.single then
-        M.text(g.w-360,24,330,'PETIT FOURS',5,14)
-      else
-        for i,id in ipairs(M.config.panels) do
-          M.button(176+(i-1)*103,24,96,id:sub(1,1):upper()..id:sub(2),function() M.run(id) end,id==M.current and 6)
-        end
-      end
-      M.box(16,67,g.w-32,g.h-158,2)
-      M.text(30,76,g.w-155,M.current:upper()..'    /    '..(M.track and M.name(M.track) or 'Select a track'),5,14)
+      if M.single then M.text(g.w-360,24,330,'PETIT FOURS',5,14) end
+      M.box(16,67,g.w-32,g.h-(M.short and 75 or 158),2)
+      M.text(30,76,g.w-155,M.short and M.message or M.current:upper()..'    /    '..(M.track and M.name(M.track) or 'Select a track'),5,14)
+    end
+    if not M.compact and not M.short then
       local y=g.h-54
       local playing=r.GetPlayState()&1~=0
       for i,id in ipairs(M.config.transport) do
@@ -176,15 +178,15 @@ local function frame()
     local ok,err=pcall(M.panels[M.current],M)
     if not ok then M.text(32,120,g.w-70,tostring(err),7) end
     if key==13 then M.pending=M.focused end
-    if key>=32 and key<127 then
-      local action=M.config.keys[string.char(key)]
-      if action then M.pending=function() M.run(action) end end
-    end
-    if M.pending then
-      M.message=nil
-      local ok,err=pcall(M.pending)
-      if not ok then M.message=tostring(err):gsub('^.-%.lua:%d+: ','') end
-    end
+  end
+  if key>=32 and key<127 then
+    local action=M.config.keys[string.char(key)]
+    if action then M.pending=function() M.run(action) end end
+  end
+  if M.pending then
+    M.message=nil
+    local ok,err=pcall(M.pending)
+    if not ok then M.message=tostring(err):gsub('^.-%.lua:%d+: ','') end
   end
   g.update()
   r.defer(frame)

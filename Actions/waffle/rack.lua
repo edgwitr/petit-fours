@@ -1,18 +1,19 @@
 local r=reaper
 local last,changed,rows
 return function(w)
+  local header=w.single and 206 or 176+103*#w.config.panels
   local t=w.track
-  if not t then w.text(16,10,500,'Select a track to see its devices',6) return end
+  if not t then w.text(16,44,gfx.w-32,'Select a track to see its devices',6) return end
   if t~=last then rows=nil last=t w.pages.rack=0 end
   if not rows or changed~=w.changed or #rows~=r.TrackFX_GetCount(t) then
     local err
     rows,err=w.fxflow(t,true)
-    if not rows then w.text(16,10,500,err,7) return end
+    if not rows then w.text(16,44,gfx.w-32,err,7) return end
     changed=w.changed
   end
   local count=#rows
   local first,final=w.page(count,(gfx.w-218)//252)
-  w.text(16,6,180,'DEVICE RACK',6,16)
+  w.text(16,6,154,'DEVICE RACK',6,16)
   w.text(16,38,180,w.name(t),4,15)
   w.button(16,74,172,'FX chain  ·  '..count,function() r.TrackFX_Show(t,0,1) end)
   if count==0 then w.text(210,44,410,'Open FX chain to add an instrument or effect.',5) end
@@ -42,5 +43,5 @@ return function(w)
       end
     end
   end
-  w.text(206,6,gfx.w-330,w.message or 'Signal flow   →    Open a device to edit its parameters',5,14)
+  w.text(header,6,gfx.w-header-124,w.message or 'Signal flow   →    Open a device to edit its parameters',5,14)
 end

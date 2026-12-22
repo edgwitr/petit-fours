@@ -10,6 +10,7 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 | [Biscuit.lua](Biscuit.lua) | Biscuit のパターンを MIDI アイテムまたは Clips の空セルにコピーする |
 | [Rhythm.lua](Rhythm.lua) | 1 小節のユークリッドリズムを MIDI アイテムまたは Clips の空セルに作る |
 | [FavoriteFX.lua](FavoriteFX.lua) | 選択トラックのうち指定の FX がないものにだけ追加する |
+| [SetFX.lua](SetFX.lua) | 選択トラックの同じ FX で一つのノブを同じ位置に揃える |
 | [FXFlow.lua](FXFlow.lua) | 選択した各トラックの FX をコンテナの中まで処理順に一覧する |
 | [Pantry.lua](Pantry.lua) | 保存済み RPP の埋め込み素材を選んで取り込む |
 | [Waffle.lua](Waffle.lua) | 選択トラックの Device Rack をドックに表示する |
@@ -18,6 +19,44 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 | [Petit Fours Touch and Assign.lua](Petit%20Fours%20Touch%20and%20Assign.lua) | 最後に操作した FX パラメータに REAPER 標準の LFO を設定する |
 
 旧 ClipManual.lua は Clips.lua に改名した。アクションを手動登録した場合は新しいファイルを登録し、必要なショートカットを移す。旧 ClipCapture と PanelLab は廃止。自動演奏テストは [tests/ClipLab.lua](../tests/ClipLab.lua) に移した。通常の演奏には登録不要。Clips の更新時は Actions と Effects を一緒に更新する。
+
+## Lua で操作を組み合わせる
+
+Actions フォルダの中身をまとめて REAPER リソースフォルダの `Scripts/petit-fours/` に置く。個人用 Lua をその外に保存し、アクションとして登録する。[init.lua](init.lua) を読み込むだけでは画面も常駐処理も起動しない。
+
+```lua
+local pf = dofile(reaper.GetResourcePath() .. '/Scripts/petit-fours/init.lua')
+pf.setup {
+  favorites = { hall = 'JS: Petit Fours - Mousse (Reverb)' },
+  waffle = {
+    dock = 1, panels = { 'rack', 'routing', 'pantry' },
+    keys = {
+      f = pf.prompt(pf.tracks.select),
+      a = pf.prompt(pf.fx.add),
+      v = pf.prompt(pf.fx.set),
+      n = { 'next_track', 'stop', 'home', 'play' },
+    },
+  },
+}
+```
+
+この例では Waffle にフォーカスがある間だけ、f で検索、a で FX 追加、v で一括変更、n で次のトラックを選んで曲頭から再生する。別名はこの Lua で呼ぶ追加・変更にだけ有効。単独アクションの既定値や別のスクリプトには影響しない。テーマ連動は従来どおり起動時に別途設定する。
+
+画面なしなら次のように検索の成功を確認してから変更する。空振りでも直前の選択が残るため、検索結果を確認せずに続行しない。保存した選択は `pf.tracks.sets('名前')` で呼べる。
+
+```lua
+local pf = dofile(reaper.GetResourcePath() .. '/Scripts/petit-fours/init.lua')
+if pf.tracks.select('fx:Mousse') then
+  local n, err = pf.fx.set('room', 'Mix (%)', 0.25)
+  if err then reaper.ShowMessageBox(err, 'Set FX', 0) end
+end
+```
+
+## FX のノブを揃える
+
+選択したトラックに Mousse がある状態で [SetFX.lua](SetFX.lua) を実行する。初期値の `room`、`Mix (%)`、`25` を確定すると、トラック直下の Mousse 全台の Mix が 25% になる。スロット位置や FX の改名は問わない。未挿入のトラックには追加しない。戻すには Undo を 1 回。継続的な連動は作らない。
+
+パラメーター名は単位を含めた完全一致。指定するのはノブの位置（入力欄は 0〜100、Lua は 0〜1）で、Hz や秒の実数値とは異なる。段階式の値は FX が丸める場合がある。対象にオフライン、同名パラメーター、エンベロープ、検出した LFO・リンク・音声変調があれば全体を中止する。マスター、入力 FX、コンテナ内部は対象外。戻り値は書き込んだ台数、失敗時は false と理由、キャンセル時は nil。
 
 ## アイテムと MIDI ノートを探す
 
@@ -30,7 +69,7 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 
 ## 足りない FX だけを追加する
 
-通常トラックを複数選び、[FavoriteFX.lua](FavoriteFX.lua) を実行する。`eq` は ReaEQ、`room` は Mousse、`delay` は Madeleine。先頭の表で短い名前と FX ブラウザの正式名を指定できる。REAPER のお気に入りフォルダとは独立した表。
+通常トラックを複数選び、[FavoriteFX.lua](FavoriteFX.lua) を実行する。`eq` は ReaEQ、`room` は Mousse、`delay` は Madeleine。[個人設定](#lua-で操作を組み合わせる)で別名を追加できる。REAPER のお気に入りフォルダとは独立した表。
 
 トラック直下に同じ FX がなければ末尾に 1 台追加する。改名やバイパスをしても既存の FX として数える。コンテナ内、入力 FX、マスターは判定外。全トラックの追加を 1 回の Undo で戻せる。未導入、正式名の重複、対象なしの場合は選択も FX も変えない。
 

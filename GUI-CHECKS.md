@@ -1,5 +1,10 @@
 # REAPER で試すこと
 
+## Set FX と個人用 Waffle（2026-12-22）
+
+- REAPER 7.86 / macOS。[新規タブの試験](tests/set_fx_reaper.lua) でスロット 1 と 2 の Mousse（片方は改名）を 25% に変更し、一度ずつの Undo / Redo を確認。未選択・未挿入のトラックを保持。同値再実行、範囲外、存在しない名前で変更回数が増えず、エンベロープがあると他の対象も変更しない。単独アクションの入力欄でも拒否を確認。外部 FX、録音中の動作は未検証。
+- 個人設定の f、a、v で検索・別名付き追加・変更の各入力欄を確認。Rack の見出しとタブの重なりを修正。Chocolat と Whipped Cream の 920×460、760×220 で Rack を目視。Tab / Enter で狭い Chocolat の Routing、Whipped Cream の Routing と Pantry を確認。全パネルの全倍率とマウス操作は未確認。
+
 ## アイテムと MIDI ノートの検索（2026-12-22）
 
 - REAPER 7.86 / macOS。Project Media/FX Bay の Media Items で選択連動をオフにし、Euclid で Euclidean rhythm が残り、NoMatchPF000 で 0 件、Clear で一覧が戻ることを確認。連動オンでの操作は未検証。

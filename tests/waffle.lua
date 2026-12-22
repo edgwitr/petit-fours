@@ -128,3 +128,16 @@ for code in examples:gmatch('```lua\n(.-)\n```') do
 end
 assert(count==3)
 print('Default rack and documented Waffle configurations OK')
+gfx.w,gfx.h=760,220
+local calls=0
+w.setup{panels={'rack','routing','pantry'},keys={v=function() calls=calls+1 end}}
+assert(w.compact and w.short)
+click(320,18)
+assert(w.current=='routing')
+click(420,36)
+assert(w.current=='pantry')
+gfx.h=120
+keystroke=string.byte('v')
+draw()
+assert(calls==1)
+print('Short dock: tabs and focused keys OK')
