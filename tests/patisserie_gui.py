@@ -106,7 +106,8 @@ qa_frame==1 ? (
 
   qa_n=pastry_capacity();
   check(pastry_row(model,qa_n)+12==pastry_extra(model,1) &&
-    pastry_extra(model,qa_n)+pastry_max_inputs()-2==pastry_pattern(model,1) &&
+    pastry_extra(model,qa_n)+pastry_max_inputs()-2==model+pastry_plate_slot(2) &&
+    model+pastry_plate_slot(3)+1==pastry_pattern(model,1) &&
     pastry_pattern(model,qa_n)+68==pastry_links(model,1) &&
     pastry_link(model,qa_n,11)+2==pastry_tables(model) &&
     pastry_tables(model)+qa_n==archive_base && archive_base+pastry_archive_size()==snapshot && states+(voices+1)*voice_width==preview,"layout");
@@ -383,6 +384,27 @@ src+='''
     qa_ok+=trial.pastry_compile(model); qa_i+=1;
   );
   check(qa_ok==125,"forest");
+  pastry_empty(model);
+  check(pastry_try(15,2,midi_pitch,1) && pastry_try(15,3,midi_gate,1) &&
+    !pastry_try(15,2,pastry_bowl(),0) && !pastry_try(15,3,midi_velocity,0),"outTypes");
+  pastry_plan(0); gate_seen=0; pf_midi_event(144,69,127); render(8);
+  check(abs(export_cv-69/127)<0.001 && gate_seen,"outFirst");
+  pf_midi_event(144,48,127); render(8);
+  check(abs(export_cv-48/127)<0.001,"outRecent");
+  pf_midi_event(128,48,0); render(8);
+  check(abs(export_cv-69/127)<0.001,"outReturn");
+  pf_midi_event(128,69,0); render(8);
+  check(!export_cv && gate_seen,"outPulse");
+  gate_seen=0; render(16); check(!gate_seen,"outEnd");
+  pf_midi_event(176,120,0);
+  pastry_add(2); pastry_add(15);
+  check(pastry_try(15,2,1,1) && pastry_try(15,3,2,1),"outWires");
+  pastry_plan(0); pf_midi_event(144,60,127); render(ceil(srate*0.05));
+  pf_midi_event(128,60,0); render(32);
+  check(export_cv>0 && audible[1]==2,"outRelease");
+  pastry_move(1,-1); pastry_remove(0); pastry_add(15);
+  check(!pastry_input(model,15,3) && pastry_input(model,15,2)==1,"outReuse");
+  pf_midi_event(176,120,0);
   pastry_empty(model); selected=13;
 );
 qa_cap=qa_pick=0; qa_scale=min(gfx_w/974,gfx_h/668);
@@ -664,7 +686,7 @@ steps=[
 ]
 if wide:
     src=common+'''
-  check(qa_n==64 && pastry_ports()==385 && pastry_fixed()==834,"wide");
+  check(qa_n==64 && pastry_ports()==387 && pastry_fixed()==834,"wide");
   loop(63,pastry_add(1);); pastry_add(2);
   check(pastry_input(model,64,1)==66 && pastry_valid(model),"defaultGate");
   model[65]=32; check(!pastry_valid(model),"highDuplicate"); model[65]=64;

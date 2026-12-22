@@ -1,8 +1,13 @@
 # REAPER で試すこと
 
+## Patisserie の外部 CV・Gate（2026-12-22）
+
+- REAPER 7.86 / macOS、96 kHz、512 サンプル。[試験曲](tests/patisserie_out.py) を保存・再読込し、[3 秒の試験](tests/patisserie_out.lua) を実行。Plate の Audio は Off。Molasses → CV Out → Mousse Decay と Millet → Gate Out → Mousse Mix を同時に接続。リンク元 CV の正規化値は約 0.689〜0.736、Mix は 0% と 100% の両方に追従。トラックのピークは 1.5 × 10⁻¹⁶ 程度。ブロックをまたぐ遅れは許容し、サンプル単位の同期は未検証。
+- [保存試験](tests/patisserie_file.py) は 12 枠・64 枠合計 70 件一致。[画面・配線試験](tests/patisserie_gui.py) は 459 件合格。検査用コピーで Plate を開き Chocolat と Whipped Cream の描画倍率 100%・75% を目視。端子と値の切れ・重なりなし。実ウィンドウの幅変更、150%・200%、手動でのリンク選択、他社 FX は未確認。
+
 ## Honey Room（2026-12-22）
 
-- macOS / REAPER 7.86。[実機試験](tests/honey_room.lua) で配布チェーンを空トラックの FXCHAIN に読み込み、RPP を保存・再読込。マスター送信を切って再生。Macro 1 を 0 → 75% に設定すると Mousse の Decay は 1.4 → 3.6 秒。Mix は最大 31%、Plate を −60 dB にすると 10% に戻った。PARAMBASE は対象 JSFX の秒・% で指定した。
+- macOS / REAPER 7.86。[実機試験](tests/honey_room.lua) で検証用チェーンを空トラックの FXCHAIN に読み込み、RPP を保存・再読込。マスター送信を切って再生。Macro 1 を 0 → 75% に設定すると Mousse の Decay は 1.4 → 3.6 秒。Mix は最大 31%、Plate を −60 dB にすると 10% に戻った。PARAMBASE は対象 JSFX の秒・% で指定した。
 - FX ブラウザからの手動挿入、既存 FX の後ろに追加した場合、聴感は未確認。GUI と DSP の変更なし。
 
 ## Clips から Tart・Granita へ（2026-12-22）

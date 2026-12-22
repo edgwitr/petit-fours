@@ -96,19 +96,16 @@ Charlotte で別々の発振器を組み合わせるなら Oscillator の Linear
 
 **Reset patch → Clear patch** で配線とマクロを初期化して MIDI モードに戻す。Plate の音量は維持する。
 
-### Patisserie からリバーブを動かす
+### CV と Gate を後段の FX に送る
 
-[Honey Room](FXChains/Honey%20Room.RfxChain) は Honey Steps と Mousse を組み合わせた REAPER 標準の FX チェーン。リソースフォルダの `FXChains` にファイルを置き、空のトラックに FX ブラウザの FX Chains から追加する。両方の JSFX が必要。Honey Steps の配線はチェーン内にあり、プリセットの事前登録は不要。Auto なので再生すると音が出る。
+1. 同じトラックに Patisserie → Mousse の順で追加し、Patisserie で **PF Honey Steps** を選ぶ。
+2. **Plate / Output** の右で **CV → Molasses F**、**Gate → Millet B** を選ぶ。送り手の **Route to...** から Plate の端子を選んでもよい。変調だけを使う場合は Audio を Off にする。
+3. Mousse の Decay を触り、**Param → Parameter modulation/MIDI link → Link from MIDI or FX parameter** で Patisserie の **CV Out (%)** を選ぶ。Mix には同じ手順で **Gate Out (%)** を選ぶ。再生すると音程の滑りに沿って残響時間が動き、打点ごとに Mix が切り替わる。深さはリンク先の Scale で調整する。
 
-- **Macro 1** を上げると Millet の打数が増え、同時に Mousse の Decay が伸びる。0% で 1.4 秒、75% で約 3.6 秒。Macro 2 は音程の移動時間を変える。
-- **Plate** を絞ると、Mousse の Mix が 10% に近づく。入力音量に応じて最大 35% まで上がる。ここで検出するのは Mousse に入る左右の音声全体。途中に音量を変える FX を足すと反応も変わる。
+CV と Gate は同時に各 1 本。1 本を複数の FX で受けられる。どちらも Plate の音量から独立し、音声ブロックごとに更新する。
 
-自分のチェーンで試すには、同じトラックの後段 FX で対象のノブを動かし、**Param → Parameter modulation/MIDI link** を開く。
-
-1. ノブ同士を連動させる場合は **Link from MIDI or FX parameter** から Patisserie の Macro 1 を選ぶ。例では Decay の基準を 1.4 秒、Scale を 25% に設定。
-2. 出音に反応させる場合は **Audio control signal** で 1+2 を選ぶ。例では Mix の基準を 10%、正方向に 25%、範囲を −48〜−18 dB、Attack を 10 ms、Release を 100 ms に設定。
-
-マクロは全体で共有する。パッチ内部の Millet の各打点や声ごとの CV を直接取り出す機能はない。リンクごと再利用するには、両 FX を一緒に FX チェーンとして保存する。
+- **CV Out** はブロック末尾の −100〜+100%。REAPER のリンクでは 0% が中央。和音では最後に押した鍵を優先し、離すと残った鍵に戻る。全鍵を離した後はつないだエンベロープの余韻も出力する。
+- **Gate Out** は発音中のどれかの声で Gate が一度でも正になると、そのブロックを 100% にする。それ以外は 0%。同じブロック内の複数の打点は区別できない。正確なサンプル位置が必要な接続はパッチ内に置く。
 
 ### 鍵盤なしで演奏する
 

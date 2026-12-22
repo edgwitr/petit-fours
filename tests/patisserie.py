@@ -5,10 +5,13 @@ BOWL,GATE,PITCH,VELOCITY=-1,-2,-3,-4
 def port(src):
     return [-2,-src-1] if src<=GATE else [src,1]
 
-def records(rows,patterns=(),output=BOWL,links=(),tables=None,ids=None,version=4):
+def records(rows,patterns=(),output=BOWL,links=(),tables=None,ids=None,version=4,cv=0,gate=0):
     ids=list(range(1,len(rows)+1)) if ids is None else ids
     assert len(rows)==len(ids)==len(set(ids)) and all(i>0 for i in ids)
     values=[version,len(rows),*ids,*port(output)]
+    if cv or gate:
+        values[0]=5
+        values+=port(cv)+port(gate)
     patterns=iter(patterns)
     for i,row in enumerate(rows,1):
         k=row[0]

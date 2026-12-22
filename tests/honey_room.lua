@@ -1,7 +1,7 @@
--- Run as a REAPER action. New tab, no master send. Test the shipped chain after RPP recall.
+-- Run as a REAPER action. New tab, no master send. Check the fixture after RPP recall.
 local r=reaper
 local dir=debug.getinfo(1,'S').source:match('^@(.+[/\\])')
-local f <close> = assert(io.open(dir..'../FXChains/Honey Room.RfxChain','rb'))
+local f <close> = assert(io.open(dir..'Honey Room.RfxChain','rb'))
 local path=os.tmpname()
 os.remove(path)
 assert(r.RecursiveCreateDirectory(path,0)>0)

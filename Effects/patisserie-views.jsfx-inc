@@ -256,7 +256,11 @@ function salt_view(id,r) (
 function plate_view(id,r) (
   <? knob(1,459,235,"Level","%.1f dB",0); ?>;
   meter(278,340,362,1+pf_db(peak)/60);
-  ui_dim(); ui_text(700,350,"REAPER     L + R",1,0);
+  ui_dim(); ui_text(700,317,"REAPER     L + R",1,0);
+  sprintf(#cv_out,"CV Out     %+.1f %%",slider12);
+  ui_ink(); ui_text(700,360,#cv_out,1,0);
+  ui_text(700,404,slider13 ? "Gate Out     On" : "Gate Out     Off",1,0);
+  ui_dim(); ui_text(459,400,"Link CV Out or Gate Out in the next FX",1,1);
 );
 
 function motion_view(id,r) local(c,k) (

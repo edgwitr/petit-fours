@@ -15,6 +15,8 @@ outlet(3,"Velocity",2);
 node(6,"Plate","Output",0,0);
 adapter(engine_fixed,"plate");
 inlet(1,"Audio",1,0);
+inlet(2,"CV",2,0);
+inlet(3,"Gate",4,0);
 
 node(1,"Sugar","OSC",1,1);
 adapter(engine_oscillator,"osc");

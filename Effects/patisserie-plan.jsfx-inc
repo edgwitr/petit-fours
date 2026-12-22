@@ -60,7 +60,11 @@ function pastry_plan(playing) local(i,j,r,s,c,k,dirty,reset,row,p,src) (
     // Only an envelope upstream of Plate may prolong a wired voice.
     // Visit consumers first. Bowl depends on every enabled send.
     memset(audible,0,pastry_endpoints());
+    cv_src=patch_ok ? snapshot[pastry_plate_slot(2)] : 0;
+    gate_src=patch_ok ? snapshot[pastry_plate_slot(3)] : 0;
+    // Bit 1 sustains audio. Bit 2 lets a control-only envelope finish independently.
     audible[snapshot[1]]=1;
+    cv_src ? audible[pastry_owner(cv_src)]|=2;
     j=count; loop(count,
       j-=1; i=order[j];
       i!=pastry_bowl() ? (
@@ -69,7 +73,7 @@ function pastry_plan(playing) local(i,j,r,s,c,k,dirty,reset,row,p,src) (
         audible[i] ? (
           p=1; loop(pastry_inputs(s[0]),
             src=pastry_input(snapshot,i,p);
-            src ? audible[pastry_owner(src)]=1;
+            src ? audible[pastry_owner(src)]|=audible[i];
             p+=1;
           );
         );

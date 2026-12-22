@@ -1,3 +1,4 @@
+// v5 adds CV and Gate after Audio only for patches using external modulation.
 // v4 stores absolute Pitch and relative FM separately.
 // Only display positions are referenced by wires. Slot IDs are preferences for restoring labels and DSP evaluation order on larger hosts.
 @init
@@ -56,13 +57,13 @@ function pastry_file(base) local(writing,version,n,ok,i,j,id,compact,src,tail,ar
   writing=file_avail(0)<0;
   archive=base+pastry_size();
   writing && archived_cells ? file_mem(0,archive,archived_cells) : (
-    writing ? (version=4; n=pastry_count(base);) : (
+    writing ? (version=base[pastry_plate_slot(2)] || base[pastry_plate_slot(3)] ? 5 : 4; n=pastry_count(base);) : (
       pastry_empty(base); version=n=load_error=archived_cells=0;
     );
     writing || file_avail(0)>0 ? (
       file_var(0,version); file_var(0,n);
-      !writing && ((version!=2 && version!=3 && version!=4) || n>pastry_capacity()) ? (
-        load_error=version==2 || version==3 || version==4 ? n : -1;
+      !writing && ((version!=2 && version!=3 && version!=4 && version!=5) || n>pastry_capacity()) ? (
+        load_error=version==2 || version==3 || version==4 || version==5 ? n : -1;
         archive[0]=version; archive[1]=n;
         archived_cells=2+file_mem(0,archive+2,pastry_archive_size()-2);
         file_avail(0)>0 ? archived_cells=0;
@@ -82,8 +83,11 @@ function pastry_file(base) local(writing,version,n,ok,i,j,id,compact,src,tail,ar
           compact ? (i=0; loop(n,base[2+i]=i+1; i+=1;););
         );
         ok ? (
-          src=pastry_file_port(base,n,base[1],writing);
-          !writing ? base[1]=src;
+          i=1; loop(version==5 ? 3 : 1,
+            src=pastry_file_port(base,n,base[pastry_plate_slot(i)],writing);
+            !writing ? base[pastry_plate_slot(i)]=src;
+            i+=1;
+          );
           i=0; loop(n,
             ok ? ok=pastry_file_row(base,n,base[2+i],writing,version);
             i+=1;

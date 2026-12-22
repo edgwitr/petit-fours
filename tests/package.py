@@ -32,8 +32,8 @@ assert input_panels == {'Effects/panel.jsfx-inc'}, input_panels
 fx = root / 'Effects'
 assert 'ui_light=gmem[0]==2;' in (fx/'panel.jsfx-inc').read_text()
 modules = {Path(name).name for name in files if name.startswith('Effects/') and name.endswith('.jsfx')}
-# The chain is self-contained and carries the same graph as PF Honey Steps.
-chain = (root/'FXChains/Honey Room.RfxChain').read_text()
+# The test fixture is self-contained and carries the same graph as PF Honey Steps.
+chain = (root/'tests/Honey Room.RfxChain').read_text()
 assert re.findall(r'<JS "petit-fours/(.+?\.jsfx)"', chain) == ['patisserie.jsfx', 'mousse.jsfx']
 bank = (fx/'patisserie.jsfx.rpl').read_text()
 preset = base64.b64decode(re.search(r'<PRESET `PF Honey Steps`([^>]+)>', bank)[1])

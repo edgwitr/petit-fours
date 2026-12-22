@@ -15,7 +15,7 @@ if '--clean' in sys.argv:
         probe.unlink()
     sys.exit()
 
-from patisserie import GATE, records, patch, key_rows, links
+from patisserie import GATE, PITCH, records, patch, key_rows, links
 
 def chunks(project):
     return [base64.b64decode(s) for s in re.findall(r'<JS_SER\s+([^>]+)>',project)]
@@ -35,6 +35,7 @@ cases.append(records([[1,0,0,0,75,0,0,0,5,1,0.5,0],
                       [26,GATE,0,0,100,30,80,0,120,260,300,400],
                       [27,2,3,0,75,0,0,0,0,0,0,0,GATE],
                       [24,4,0,0,75,80,200,0,0,0,0,0]],links=[(3,4,1,-50),(3,11,2,40)]))
+cases.extend([records([],cv=PITCH,gate=GATE),records(key_rows,cv=2,gate=GATE,ids=[7,2,11,1])])
 empty=records([])
 sparse=records(key_rows,links=links+[(4,4,8,-55)],tables={1:5},ids=[64,2,31,1])
 small=records(key_rows,links=links,tables={1:4},ids=[7,2,11,1])
@@ -50,7 +51,7 @@ for gate in (0,4):
     wafer=[11,0,0,0,75,1,2,0,0,0,0,0]
     cases.append(records([sugar,[3,1,3,*salt[3:]],yeast,wafer],[[1,-1]],ids=[1,3,2,4]))
 # Invalid IDs, broken final record, unknown version and invalid outlet.
-broken=[small[:2]+[2]+small[3:],small[:-2],[99]+small[1:],small[:7]+[9]+small[8:]]
+broken=[records([],gate=PITCH),small[:2]+[2]+small[3:],small[:-2],[99]+small[1:],small[:7]+[9]+small[8:]]
 # Legacy first cables are relative except in the former Absolute mode.
 converted={}
 for version in (2,3):
@@ -68,7 +69,7 @@ chain=''
 for wide in (False,True):
     for values in cases+broken:
         saved=converted.get(tuple(values),values).copy()
-        if values in broken and values[0]==4:
+        if values in broken and values[0] in (4,5):
             saved=empty
         elif not wide and values[1:]==sparse[1:]:
             saved[2:6]=[1,2,3,4]

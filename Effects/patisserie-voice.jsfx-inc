@@ -2,15 +2,15 @@
 function pastry_pitch(src,fallback) (
   src ? pf_note_step(pf_cv_note(signals[src]),base_hz) : fallback;
 );
-function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,cv,src) (
+function pastry_voice(p,row,step) local(gate,alive,tail,priority,i,j,r,c,b,v,dt,k,raw,cv,src) (
   active_now=1; gate=p[0]!=4;
   !p[6] ? (memset(row,0,voice_width); p[6]=1;);
   p[14]+=gate_slew*(gate-p[14]);
   p[14]<0.00001 ? p[14]=0 : p[14]>0.99999 ? p[14]=1;
   signals[midi_gate]=auto_mode ? 0 : p[14];
   // Key position spans MIDI 0..127. Recover linear velocity from the voice gain.
-  signals[midi_pitch]=pf_note_cv(p[1]); signals[midi_velocity]=auto_mode ? 0 : p[4]*p[4];
-  alive=gate || (auto_mode && p[14]); raw=j=0;
+  signals[midi_pitch]=auto_mode ? 0 : pf_note_cv(p[1]); signals[midi_velocity]=auto_mode ? 0 : p[4]*p[4];
+  tail=0; alive=gate || (auto_mode && p[14]); raw=j=0;
   loop(count,
     i=order[j]; j+=1;
     i==bowl_id ? (signals[i]=audio[i]=raw;) : (
@@ -85,7 +85,7 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,cv,src) 
         b[1] ? (
           b[1]+=1000/srate;
           b[1]-1>=c[0]+c[2]+c[4]+c[6] ? b[1]=0;
-          alive|=b[1]>0 && audible[i];
+          b[1]>0 ? tail|=audible[i];
         );
         audio[i]=0;
       ) : <? handles(engine_hold); ?> ? (
@@ -113,7 +113,7 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,cv,src) 
         src=r[1];
         cv=src==pastry_midi() ? !auto_mode : signals[src]>0;
         signals[i]=pf_adsr_gate(b,gate && cv,p[3],c[0],c[1],c[2],c[3]);
-        alive|=b[0]!=0 && audible[i];
+        b[0]!=0 ? tail|=audible[i];
         audio[i]=0;
       ) : <? handles(engine_vca); ?> ? (
         src=r[1]; cv=signals[r[2]];
@@ -123,6 +123,13 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,cv,src) 
     );
     meters[i]=max(meters[i],abs(signals[i]));
   );
+  // Most recent held note, then most recent release. Keep narrow pulses for one block.
+  cv_src && (gate || (tail&2)) ? (
+    priority=p[3]+gate*(age+1);
+    priority>export_priority ? (export_priority=priority; export_cv=signals[cv_src];);
+  );
+  gate_src && gate && signals[gate_src]>0 ? gate_seen=1;
+  alive|=tail&1;
   v=audio[snapshot[1]];
   // End the whole voice smoothly, never individual wires. Auto already
   // fades in pastry_tick. Keep the final fade independent of MIDI Gate.
@@ -132,7 +139,7 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,cv,src) 
     v*=p[15];
   );
   p[5]=abs(v);
-  !alive ? p[0]=0;
+  !alive && !(tail&2) ? p[0]=0;
   v;
 );
 function pastry_tick() local(y,p,row,i,j,s,c,k) (
@@ -146,6 +153,7 @@ function pastry_tick() local(y,p,row,i,j,s,c,k) (
       <? emit_coefficients(sample_pass); ?>
     );
   );
+  export_priority=export_cv=0;
   active_now=y=p=0; row=states;
   auto_mode ? (
     solo[0] && patch_ok ? (
