@@ -42,8 +42,7 @@ local function link(t,path,head,tail)
   assert(state(t)==data,'Linked state rejected')
 end
 
-local function recall(t,preset,pool,dir)
-  assert(r.TrackFX_SetPreset(t,0,preset))
+local function extract(t,pool)
   local data,head,tail=state(t)
   local n,hz=string.unpack('<ff',data)
   assert(n>=2 and n<=768000 and n%1==0 and hz>=8000 and hz<=768000 and hz%1==0 and #data==8+4*n)
@@ -53,8 +52,24 @@ local function recall(t,preset,pool,dir)
   if not r.file_exists(path) then media.export({pcm=pcm,ch=1,hz=hz},path) end
   local bytes=read(path)
   assert(#bytes==44+#pcm and bytes:sub(45)==pcm and string.unpack('<I4',bytes,25)==hz)
+  return name,bytes,head,tail
+end
+
+local function recall(t,preset,pool,dir)
+  assert(r.TrackFX_SetPreset(t,0,preset))
+  local name,bytes,head,tail=extract(t,pool)
   link(t,put(dir,name,bytes),head,tail)
   return name
+end
+
+-- Import once in a disposable track, then use REAPER's Save preset as a new name.
+local function pantry(t,folder)
+  assert(folder:match('^[%w_-]+$'))
+  local dir=r.GetResourcePath()..'/Data/'..folder
+  r.RecursiveCreateDirectory(dir,0)
+  local name,_,head,tail=extract(t,dir)
+  link(t,folder..'/'..name,head,tail)
+  return dir..'/'..name
 end
 
 local function relocate(t,dir)
@@ -66,4 +81,4 @@ local function relocate(t,dir)
   assert(key(string.pack('<ff',(#bytes-44)/4,(string.unpack('<I4',bytes,25)))..bytes:sub(45))==name)
   link(t,dir..'/'..name,head,tail)
 end
-return {recall=recall,relocate=relocate}
+return {pantry=pantry,recall=recall,relocate=relocate}
