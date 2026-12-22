@@ -1,5 +1,10 @@
 # REAPER で試すこと
 
+## Honey Room（2026-12-22）
+
+- macOS / REAPER 7.86。[実機試験](tests/honey_room.lua) で配布チェーンを空トラックの FXCHAIN に読み込み、RPP を保存・再読込。マスター送信を切って再生。Macro 1 を 0 → 75% に設定すると Mousse の Decay は 1.4 → 3.6 秒。Mix は最大 31%、Plate を −60 dB にすると 10% に戻った。PARAMBASE は対象 JSFX の秒・% で指定した。
+- FX ブラウザからの手動挿入、既存 FX の後ろに追加した場合、聴感は未確認。GUI と DSP の変更なし。
+
 ## Clips から Tart・Granita へ（2026-12-22）
 
 - REAPER 7.86 / macOS。[試験](tests/clip_instruments.lua) では録音バッファとメニュー選択を模擬。48 kHz ステレオ float の 1 超えと逆相を含む入力で両楽器を作成。各 1 回の Undo / Redo、再読込後の元セル、再保存した両楽器の全 96,000 サンプルを照合。上限超過時はトラックを追加しない。
