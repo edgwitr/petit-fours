@@ -20,6 +20,7 @@ local function liveEdit(_,fn)
 end
 local native=dofile(dir..'native.lua')
 local focusI,focusJ=1,1
+local modal,perform=opts.modal,false
 local project,tracks=preview.project,preview.tracks
 local names,choices=opts.names or {},opts.choices or {}
 local ordinary=not opts.source
@@ -68,7 +69,7 @@ local function tooltip(text)
     r.TrackCtl_SetToolTip(text,x+16,y+16,true)
   end
 end
-local poll,close=launch.listen(project)
+local poll,close,receive=launch.listen(project,modal)
 r.atexit(function() close() if drag then tooltip('') end dismiss() stop() end)
 local function editCell(action)
   local i,j=focusI,focusJ
@@ -134,7 +135,9 @@ end
 local shortcuts={[57]='item',[109]='edit',[111]='open',[108]='length'}
 local function frame()
   local k=g.getchar()
+  if modal and k==0 then k=receive() end
   if k==27 and drag then tooltip('') drag=nil k=0 end
+  if modal and perform and not editor and k==27 then perform=false k=0 end
   if k<0 or (k==27 and not editor) or r.EnumProjects(-1,'')~=project then
     dismiss()
     stop()
@@ -183,11 +186,39 @@ local function frame()
       ui.pending=function() selectCell(single.i,single.col) end
     end
   end
+  local moved=false
+  local hot=lookup(k)
+  if modal and not editor and not printing then
+    if perform then
+      -- Performance keys must never fall through to destructive editing commands.
+      if k~=32 and k~=91 and k~=93 then k=0 end
+    else
+      hot=nil
+      if k==105 then perform=true k=0
+      elseif k==72 then k=104
+      elseif k==76 then k=108
+      elseif k==104 or k==106 or k==107 or k==108 then
+        local dx=k==104 and -1 or k==108 and 1 or 0
+        local dy=k==107 and -1 or k==106 and 1 or 0
+        focusI=math.max(1,math.min(#tracks,focusI+dy))
+        focusJ=math.max(1,math.min(paging and bank.maxCols or 4,focusJ+dx))
+        offset=(focusJ-1)//4*4
+        moved=true
+        k=0
+      elseif k==13 and not locked and tracks[focusI] then
+        local clip=content[focusI] and content[focusI][focusJ]
+        if not ordinary or clip and (clip.kind or #clip>0) then
+          ui.pending=function() selectCell(focusI,focusJ) end
+        end
+      end
+    end
+  end
   if paging then
     if k==112 or k==91 then shift(-4) elseif k==110 or k==93 then shift(4) end
   end
   if editing and not editor then
     if k==9 and #tracks>0 then
+      moved=modal
       focusJ=offset+focusJ%4+1
       if focusJ==offset+1 then focusI=focusI%#tracks+1 end
     end
@@ -260,8 +291,12 @@ local function frame()
       log=nil
     end
   end
-  local hot=lookup(k)
-  if hot and not locked then ui.pending=function() selectCell(hot[1],column(hot[2])) end end
+  if hot and not locked then
+    if modal and hot[2]<5 and (not hot[1] or tracks[hot[1]]) then
+      focusI,focusJ=hot[1] or focusI,column(hot[2])
+    end
+    ui.pending=function() selectCell(hot[1],column(hot[2])) end
+  end
   if #tracks==0 then
     ui.text(0,4,g.w,'Add a track',5,13,true)
   elseif w<32 or g.h<240 or (w<128 and g.h<620) then
@@ -286,6 +321,16 @@ local function frame()
       if offset>=36 and offset<g.h then header=math.floor(offset) end
     end
     local rowHeight=math.min(mini and 208 or 136,(g.h-header)//3)
+    if moved and modal and aligned and tracks[focusI] then
+      local y=r.GetMediaTrackInfo_Value(tracks[focusI],'I_TCPY')
+      local h=r.GetMediaTrackInfo_Value(tracks[focusI],'I_TCPH')
+      local overflow=y+math.min(h,g.h-header)-(g.h-header)
+      if y<0 then r.CSurf_OnScroll(0,math.floor(y/8))
+      elseif overflow>0 then r.CSurf_OnScroll(0,math.ceil(overflow/8)) end
+    elseif moved and not aligned then
+      local visible=math.max(1,(g.h-header)//rowHeight)
+      scroll=math.max(focusI-visible,math.min(scroll,focusI-1))
+    end
     if not aligned and (g.mouse_wheel or 0)~=0 then
       scroll=math.max(0,math.min(#tracks-3,scroll+(g.mouse_wheel>0 and -1 or 1)))
     end
@@ -302,7 +347,18 @@ local function frame()
       rows[i]={top,edge-top}
       bottom=math.max(bottom,edge)
     end
-    if paging and w>=168 then
+    if modal and not printing then
+      local mode=perform and 'LIVE' or 'MOVE'
+      local status=mode..'  '..focusI..' / '..focusJ
+      if w>=260 then status=status..(perform and '   Esc → Move' or '   i → Live') end
+      local room=w-(w>=132 and 68 or 0)
+      if paging and room>=216 then
+        ui.button(pad+room-54,4,24,'‹',offset>0 and function() shift(-4) end,nil,28)
+        ui.button(pad+room-27,4,24,'›',offset+4<bank.maxCols and function() shift(4) end,nil,28)
+        room=room-56
+      end
+      ui.text(pad,4,room,status,perform and 8 or 6,13)
+    elseif paging and w>=168 then
       local start=pad+(w>=248 and 60 or 0)
       local span=math.min(144,w-68-(start-pad))
       if start>pad then ui.text(pad,4,56,locked and 'Busy' or 'Clips',4,17) end
@@ -311,7 +367,7 @@ local function frame()
       ui.button(start+span-24,4,24,'›',offset+4<bank.maxCols and function() shift(4) end,nil,28)
     elseif not printing and w>=132 then ui.text(pad,4,w-64,locked and 'Busy' or 'Clips',4,17) end
     if printing then ui.text(pad,4,w,'Printing 1 bar · Space cancels',7,14,true)
-    elseif not locked then ui.button(g.w-pad-math.min(w,64),4,math.min(w,64),lab and 'Stop' or 'Play',toggle,lab and 7 or 6,28) end
+    elseif not locked and (not modal or w>=132) then ui.button(g.w-pad-math.min(w,64),4,math.min(w,64),lab and 'Stop' or 'Play',toggle,lab and 7 or 6,28) end
     local selected=editing and not lab and r.CountSelectedMediaItems and r.CountSelectedMediaItems(project)==1
     if not printing and ordinary and content[focusI].folder and header>=96 and not mini then
       local hint=editing and (narrow and 'Tab · M Edit · O Load · L Bars' or 'P/N page · Tab select · M Edit · O load · L bars') or 'Stop to edit'
@@ -319,14 +375,17 @@ local function frame()
       elseif selected then hint='Copy selected item · 9 or click'
       elseif editing and lab then hint=deferred and 'Edits on next Play' or 'M Edit · Next bar'
       elseif editing and log then hint='H arrange · Y print bar' end
+      if modal and editing and not drag then
+        hint=perform and '[ ] Page · Esc Move' or 'hjkl Move · Enter Launch · M Edit'
+      end
       ui.text(pad,header-67,w,hint,selected and 6 or 5,13,true)
     end
     for j=1,5 do
       local col=column(j)
       local function launch() selectCell(nil,col) end
       if header>=76 and not mini then
-        local label=col==0 and 'Rest' or 'S'..col
-        local key=labelKey(nil,j)
+        local label=col==0 and (width<42 and '–' or 'Rest') or 'S'..col
+        local key=(not modal or perform) and labelKey(nil,j)
         if key and width>=56 and col<100 then label=key..'  '..label end
         ui.button(pad+(j-1)*width,header-32,width-4,label,not locked and launch,nil,28)
       end
@@ -367,7 +426,7 @@ local function frame()
           if hover and j<5 and action and not editI then editI,editJ=i,col end
           local on=active==col
           local queued=target==col and not on
-          local label=labelKey(i,j) or (j==5 and '–' or 'S'..col)
+          local label=(not modal or perform) and labelKey(i,j) or (j==5 and '–' or 'S'..col)
           local split=height>=49 and width>=44
           local detail
           if split or width>=68 then
@@ -387,6 +446,7 @@ local function frame()
             else selectCell(i,col) end
           end
           local function play()
+            if modal and j<5 then focusI,focusJ=i,col end
             if copyable then
               editI,editJ,action=i,col,'item'
             elseif empty and editing then
@@ -397,9 +457,9 @@ local function frame()
           end
           local accent=on and 6 or queued and (lab and 8 or 5)
           if empty or (row and row.bypass) then accent=nil end
-          if fileCell and editing and (focusI==i and focusJ==col or
+          if (modal and focusI==i and focusJ==col) or fileCell and editing and (focusI==i and focusJ==col or
               drag and drag.i==i and drag.col==col) then
-            ui.box(x-1,top-1,width-2,height-3,6)
+            ui.box(x-1,top-1,width-2,height-3,modal and 8 or 6)
           end
           local prompt=empty and (clip.missing and '?' or copyable and (width>=46 and 'Copy' or '↓') or '+')
           ui.button(x,top,width-4,split and '' or prompt or label,not locked and not (row and row.bypass) and play,accent,height-5)
@@ -423,7 +483,12 @@ local function frame()
       end
     end
     if bottom+30<=g.h and not mini then
-      ui.text(pad,bottom,w,narrow and 'Space   /   Esc' or 'Space  Play / Stop     Esc  Close',5,13,true)
+      local hint=narrow and 'Space   /   Esc' or 'Space  Play / Stop     Esc  Close'
+      if modal then
+        hint=perform and 'Space Stop / Play · Esc Move' or 'hjkl Move · Enter Launch · Esc Close'
+        if narrow then hint=perform and 'Esc Move' or 'hjkl Move · Enter Launch' end
+      end
+      ui.text(pad,bottom,w,hint,5,13,true)
     end
   end
   if ui.pending and not action then

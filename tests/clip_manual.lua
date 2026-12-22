@@ -192,6 +192,40 @@ end
 r.EnumProjects=function() return current,'/tmp/PetitClipLab.RPP' end
 assert(not pcall(manual,{rows={[4]='zz'}}))
 assert(not pcall(manual,{rows={[4]='m'}}))
+local pf=dofile('Actions/init.lua')
+local labels={}
+gfx.w=350
+gfx.drawstr=function(s) labels[s]=true end
+local function send(c)
+  labels={}
+  key=c:byte()
+  frame()
+end
+pf.clips.open{modal=true,rows={'12340','qwert','asdfg','uijk;'}}
+send('1') send('h') send('k')
+assert(pf.clips.forward(project,108) and pf.clips.forward(project,106))
+key=0 frame() frame()
+assert(not playing and labels['MOVE  2 / 2   i → Live'])
+send('l') send('l') send('l') send('\r')
+assert(labels['MOVE  2 / 5   i → Live'] and not playing)
+send('h') send('h') send('h') send('h') send('k')
+send('\r')
+assert(playing and choice(1)==1)
+send('2')
+assert(choice(1)==1)
+send('i') send('2')
+assert(choice(1)==2 and labels['LIVE  1 / 2   Esc → Move'])
+send('j')
+assert(choice(4)==3)
+send('m') send('h') send('l')
+assert(playing and choice(4)==3)
+send('\27') send('j') send('k')
+assert(playing and choice(4)==3 and labels['MOVE  4 / 3   i → Live'])
+send(' ') assert(not playing)
+exit()
+assert(not pf.clips.forward(project,108))
+gfx.drawstr=noop
+print('Clips: silent navigation, page crossings, Enter, Live bindings and Esc OK')
 manual{rows={[4]=' u  k'},scenes='ij'}
 local oldW=gfx.w
 gfx.w=20

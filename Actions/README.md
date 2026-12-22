@@ -52,6 +52,21 @@ if pf.tracks.select('fx:Mousse') then
 end
 ```
 
+### 個人設定から他の操作を呼ぶ
+
+| 目的 | Lua の入口 |
+| --- | --- |
+| リズムをセルに書く | `pf.rhythm(36, 8, 3, 0, 2)` で 2 列目、`pf.biscuit(0)` でアレンジへ |
+| FX の処理順を調べる | `pf.fx.flow(track)` で一覧を取得。引数なしなら選択トラックをコンソールに表示 |
+| 最後に触ったノブに LFO を設定する | `pf.fx.assign()` |
+| 保存曲から素材を探す | `pf.pantry().scan(path, callback)`。Waffle のパネル名は `pantry` |
+| Clips を画面なしで鳴らす | `pf.clips.launch(2, 3)`、`pf.clips.scene(3)`、`pf.clips.stop()` |
+| モーダル操作で Clips を開く | 別のアクションで `pf.clips.open { modal = true }` |
+
+Waffle の keys には、入力欄を開く `r = pf.run(pf.rhythm)`、`b = pf.run(pf.biscuit)`、`l = pf.run(pf.fx.assign)`、コンソールを開く `x = pf.run(pf.fx.flow)`、選択セット用の `t = pf.prompt(pf.tracks.sets)` を指定できる。`pf.run` は Waffle の引数を渡さずに実行する。
+
+Flavours.eel と単独の Pantry.lua は登録済みアクションのコマンド ID を Actions 一覧からコピーし、`pf.command(id)` をキーに割り当てる。EEL の実装や別ウィンドウの描画は元のアクションに任せる。ID は個人設定に置く。
+
 ## FX のノブを揃える
 
 選択したトラックに Mousse がある状態で [SetFX.lua](SetFX.lua) を実行する。初期値の `room`、`Mix (%)`、`25` を確定すると、トラック直下の Mousse 全台の Mix が 25% になる。スロット位置や FX の改名は問わない。未挿入のトラックには追加しない。戻すには Undo を 1 回。継続的な連動は作らない。
@@ -184,6 +199,28 @@ Tiramisu は 576,000 フレーム以内の素材を中央のド（MIDI 60）基�
 対象は標準配置の FX が RPP に保存したデータ。外部リンク、ファクトリー波形、通常のメディアアイテムは対象外。元 WAV のタグ、切り詰めた部分、モノ化前の左右の音は復元できない。元の曲を保存し直した場合は一覧を開き直す。
 
 ## Clips のキーと単独アクション
+
+### 移動と演奏を切り替える
+
+次の短い Lua を新しいアクションとして登録する。通常の Clips.lua は従来の演奏キーで起動する。同じプロジェクトで開く Clips は一つだけ。
+
+```lua
+local pf = dofile(reaper.GetResourcePath() .. '/Scripts/petit-fours/init.lua')
+pf.clips.open { modal = true }
+```
+
+| モード | キー | 操作 |
+| --- | --- | --- |
+| MOVE（起動時） | h / j / k / l | 左・下・上・右。再生は変えず、保存済みの曲では横方向にページをまたぐ |
+| MOVE | Enter | フォーカス中のセルを演奏。空セルでは開始しない。他の行の選択は維持 |
+| MOVE | i | LIVE に入る。再生は開始しない |
+| MOVE | m / o / Shift+L / Shift+H | 編集・読み込み・長さ変更・演奏履歴をアレンジに書き出し |
+| LIVE | 行とシーンの演奏キー | 下記の rows と scenes を使用。編集用キーは無効 |
+| LIVE | Esc | 再生を続けたまま MOVE に戻る |
+| 共通 | Space / [ / ] | 再生停止の切替・前ページ・次ページ |
+| MOVE | Esc | Clips を閉じる。編集中やドラッグ中はまずその操作を取り消す |
+
+上部にモードと「行 / 列」を表示する。移動先と再生中のセルは別々に表示する。Waffle の keys に `c = pf.clips.dock(id)` を加えると、上記アクションのコマンド ID で別ドックを開ける。Waffle にフォーカスが残ってもキーが Clips に届く。転送中は Tab で Waffle に戻り、再度 c で同じ Clips を操作する。Clips 自体にフォーカスがあるときの Tab は従来のセル移動。
 
 ### ドックのキーを変える
 

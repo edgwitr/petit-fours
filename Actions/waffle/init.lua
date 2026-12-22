@@ -126,8 +126,14 @@ function M.run(action)
 end
 local function frame()
   local key=g.getchar()
-  if key<0 or key==27 then g.quit() return end
   local proj=r.EnumProjects(-1,'')
+  if M.forward then
+    if proj~=M.project or key==9 or g.mouse_cap&1~=0 or not M.clips.forward(proj,key) then
+      M.forward,M.message=nil,nil
+      if key==9 then key=0 end
+    elseif key>0 then key=0 end
+  end
+  if key<0 or key==27 then g.quit() return end
   if proj~=M.project then M.project,M.pages,M.message=proj,{},nil end
   local track=r.GetSelectedTrack(0,0)
   if M.track~=track or M.changed~=r.GetProjectStateChangeCount(0) then

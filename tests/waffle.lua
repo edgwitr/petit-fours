@@ -141,3 +141,37 @@ keystroke=string.byte('v')
 draw()
 assert(calls==1)
 print('Short dock: tabs and focused keys OK')
+
+-- An independent Clips action must not take over Waffle after closing.
+local state,opened={},0
+reaper.GetExtState=function(_,id) return state[id] or '' end
+reaper.SetExtState=function(_,id,v) state[id]=v end
+reaper.DeleteExtState=function(_,id) state[id]=nil end
+local pf=dofile('Actions/init.lua')
+local close,receive
+reaper.NamedCommandLookup=function(id) return id=='_QA' and 17 or 0 end
+reaper.Main_OnCommand=function(id)
+  assert(id==17)
+  opened=opened+1
+  local poll
+  poll,close,receive=pf.clips.listen(project,true)
+end
+assert(not pcall(pf.command('_missing')))
+local function typeKey(k) keystroke=string.byte(k) draw() end
+gfx.h=220
+keystroke=0
+w=pf.setup{waffle={panels={'rack','routing'},keys={c=pf.clips.dock('_QA'),l='routing'}}}
+typeKey('c') typeKey('l')
+assert(w.current=='rack' and receive()==108 and receive()==0)
+typeKey('\t') typeKey('l')
+assert(w.current=='routing' and not w.forward)
+typeKey('c') typeKey('\27')
+assert(opened==1 and receive()==27)
+close()
+typeKey('l')
+assert(not w.forward and not next(state))
+assert(type(pf.pantry().scan)=='function')
+local argc
+pf.run(function(...) argc=select('#',...) end)(w)
+assert(argc==0)
+print('Lua setup: keyboard handoff, Tab, Esc, reuse, missing action and cleanup OK')
