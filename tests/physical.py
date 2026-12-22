@@ -117,9 +117,10 @@ for name in PHYSICAL:
       );
       qa_i==floor(0.17*srate) ? (
         qa_new=2*stride;
+        !(abs(stride[15]-pf_pitch(stride))<0.000000001 && finger[1]>0.9 && !finger[0]) ? qa_bad=1;
         !(0[0]==2 && stride[0]==2 && stride[1]==53 && !qa_new[0] && stride[8]==qa_dir && stride[16]==qa_head+steps) ? qa_bad=1;
       );
-      qa_i==floor(0.19*srate) && stride[0]!=2 ? qa_bad=1;
+      qa_i==floor(0.19*srate) && (stride[0]!=2 || finger[1]>0.01) ? qa_bad=1;
       qa_i==floor(0.37*srate) ? (
         qa_p=qa_held=0;
         loop(voices, qa_p[0] && qa_p[0]!=4 ? qa_held+=1; qa_p+=stride;);

@@ -11,6 +11,8 @@ memset(shell,0,(mode_count+bridge_modes)*6);
 // Cello: keep three partials per open string alive across note changes.
 // Bandwidth sets decay in seconds independently of pitch.
 open_strings>0 ? (
+  finger=pf_reserve(voices);
+  memset(finger,0,voices);
   stopped=pf_reserve(open_strings);
   muting=pf_reserve(open_strings);
   memset(muting,0,open_strings);
@@ -162,6 +164,12 @@ function cello_connect(p) local(q,prev,repeat_note) (
   q>=0 ? (
     q[1]=p[1]; q[3]=q[14]=p[3];
     q[11]=p[11]; q[12]=p[12];
+    // A new finger stops the string immediately. Keep both travelling
+    // waves, but soften the brief discontinuity at the bridge.
+    prev>=0 ? (
+      q[15]=pf_pitch(q);
+      finger[q/stride]=1;
+    );
     q[10]=p[4];
     prev<0 ? (
       // Re-engage the hair over the first few cycles, leaving the paths intact.
@@ -199,6 +207,7 @@ p=sum=upper=settled_force=0; buf=paths; back=returns;
 loop(voices,
   p[0] ? (
     p[14]!=p[3] ? (
+      open_strings>0 ? finger[p/stride]=0;
       memset(back,0,6);
       p[30]=p[31]=0;
       p[7]=p[9]=0; p[8]=stroke; // start phase, hair lowpass, signed bow contact
@@ -285,6 +294,10 @@ loop(voices,
     contact_width>0 ? (
       width=contact_width*(1.6-p[4])*(1.3-0.88*p[6]-3*sway);
       string_idx==3 ? width*=0.65;
+      open_strings>0 ? (
+        width+=0.052*finger[p/stride];
+        finger[p/stride]*=1-lift_rate;
+      );
       k=1-exp(-steps/(period*width));
       p[30]+=k*(force-p[30]);
       p[31]+=k*(p[30]-p[31]);
