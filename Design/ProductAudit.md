@@ -85,7 +85,7 @@ python3 -B tests/package.py
 | Waffle の設定 | [クリップランチャーの設定](../Actions/waffle/README.md) だけを残した。独立した操作は Lua から直接呼ぶ |
 | MIDI 編集 | Clips は標準エディターのテイクを照合して閉じた時に保存する。旧 Grid は 64 ステップを空き範囲に挿入する独立した試作。両者の重複を理由に一括削除しない。CC やテキストを黙って消さない検査も残す |
 | Routing、Automation、Arrange | 独自パネルは廃止。各操作は REAPER 標準画面に任せる |
-| その他の Actions | TrackSearch と TrackSets は検索と保存の別用途。Flavours は一括配色、Touch & Assign は標準 LFO 設定後に終了。Pantry の単独版とパネルは同じ scan を呼ぶ。常駐スクリプトへの統合は不要 |
+| その他の Actions | TrackSearch と TrackSets は検索と保存の別用途。Flavours は一括配色、Touch & Assign は標準 LFO 設定後に終了。Extract Media は media.lua の scan を呼ぶ。常駐スクリプトへの統合は不要 |
 | テーマ、プリセット | 未設定の Chocolat、任意の Theme Setup を維持。既存の起動ファイルを保護する処理は残す。308 音色とラック 11 音色の数は機能の重複を示さない。同じ入力、同じ音量で比べてから整理する |
 
 ### 互換性にかかる実際の費用

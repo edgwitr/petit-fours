@@ -60,7 +60,7 @@
 ## Pantry の録音素材
 
 - [x] macOS / REAPER 7.86。検証用 JSFX で 32 kHz のステレオ WAV を各製品の保存処理に通し、元 WAV を移動。標準の FX 名に戻した RPP から Tart ↔ Granita、Charlotte・Patisserie の共有バンクと Tiramisu の 2 スロット → Tiramisu、Charlotte の編集波形 → Churro を空の曲に追加。Undo・Redo、再読込・再保存後の録音 6 件と書き出した WAV の PCM が保存元とバイト単位で一致。試聴は未実施。
-- [x] 48 kHz ステレオ 576,000 フレームを Tiramisu に追加。7 枠すべて同じ長さの合成 RPP は Lua で全件検出。[Lua 5.4 の回帰試験](tests/pantry/audio.lua) は共有バンク、IR・波形の併存、リンク除外、壊れたデータ、WAV の上書き拒否を確認。
+- [x] 48 kHz ステレオ 576,000 フレームを Tiramisu に追加。7 枠すべて同じ長さの合成 RPP は Lua で全件検出。[Lua 5.4 の回帰試験](tests/extract_media.lua) は共有バンク、IR・波形の併存、リンク除外、壊れたデータ、WAV の上書き拒否を確認。
 - [x] Waffle の Pantry を実機で表示。検証用にテーマ名を切り替え、Chocolat と Whipped Cream の 920×580・760×430 で一覧と Use... の余白、狭い幅のページボタンを確認。他の表示倍率は未確認。
 
 ## Waffle の操作分離

@@ -6,7 +6,7 @@ local function run(scene)
   local track=r.GetSelectedTrack(0,0)
   local ok,chunk=r.GetTrackStateChunk(track,'',false)
   assert(ok,'Cannot read track')
-  local decode=assert(loadfile(dir..'Pantry.lua'))('module').decode
+  local decode=dofile(dir..'media.lua').decode
   local data,swing
   -- Only a direct track FX. Ignore input FX, containers and item takes.
   local lines=chunk:gmatch('[^\r\n]+')

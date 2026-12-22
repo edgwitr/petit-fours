@@ -9,7 +9,8 @@ pf.rhythm=action('Rhythm')
 pf.biscuit=action('Biscuit')
 pf.fx.flow=action('FXFlow')
 pf.fx.assign=action('Petit Fours Touch and Assign')
-pf.pantry=function() return action('Pantry')('module') end
+pf.media=action('media')
+pf.extract=action('Extract Media')
 pf.clips=dofile(dir..'waffle/launcher.lua')
 pf.clips.open=action('Waffle')
 -- Use the registered action for EEL and windows that need their own gfx context.

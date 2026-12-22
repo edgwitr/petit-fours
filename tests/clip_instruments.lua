@@ -13,7 +13,7 @@ r.Main_openProject('noprompt:'..file)
 assert(select(2,r.EnumProjects(-1,''))==file)
 local lab=dofile(dir..'waffle/lab.lua')
 local ui=dofile(dir..'waffle/init.lua')
-local pantry=assert(loadfile(dir..'Pantry.lua'))('module')
+local media=dofile(dir..'media.lua')
 local choice
 local function module(name,env)
   return assert(loadfile(dir..'waffle/'..name..'.lua','t',setmetatable(env,{__index=_G})))(lab.bank)
@@ -31,14 +31,14 @@ cells.edit(ui,lab.bank,lab.rows,1,1,{wav=printFX.wav()})
 local clip=lab.rows[1][1]
 local expected=string.rep(string.pack('<ff',.375,0),n//2)
 assert(clip.sample(0)==1 and clip.mono()==expected)
-local ok,err=pcall(pantry.fromClip,{count=768001,hz=hz,mono=error},'slice')
+local ok,err=pcall(media.fromClip,{count=768001,hz=hz,mono=error},'slice')
 assert(not ok and err:find('Trim WAV') and r.CountTracks(0)==1)
 local hosts={'slice','granita'}
 for i,name in ipairs(hosts) do
   choice=i+7
   local target=cells.edit(ui,lab.bank,lab.rows,1,1,'menu')
   assert(target==name)
-  pantry.fromClip(clip,target)
+  media.fromClip(clip,target)
   assert(r.CountTracks(0)==i+1)
   r.Undo_DoUndo2(0)
   assert(r.CountTracks(0)==i)
@@ -51,7 +51,7 @@ local saved=dofile(dir..'waffle/lab.lua').rows[1][1]
 assert(saved.file==clip.file and saved.mono()==expected)
 r.Main_SaveProject(0,false)
 local count=0
-pantry.scan(file,function(asset,host)
+media.scan(file,function(asset,host)
   count=count+1
   assert(host==hosts[count] and asset.ch==1 and asset.n==n and asset.hz==hz and asset.pcm==expected)
 end)

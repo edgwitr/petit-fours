@@ -20,7 +20,7 @@
 [標準プリセットの移行](Design/Presets.md)に続き、以下の 5 件を比較した。[実機結果と判断の根拠](GUI-CHECKS.md#標準機能の棚卸し)を参照。
 
 - [x] **計測器**　Scale を廃止し、[Soundcheck](Examples/Soundcheck.RPP) は同梱の Loudness Meter に移行。逆相でも左右のパワーを測れる Loupe と IR 用の FFT 処理は維持。
-- [x] **Waffle** はクリップランチャーに限定。統合パネル・Device Rack・独自 Routing を撤去。素材の取り出しは単独の Pantry に残す。
+- [x] **Waffle** はクリップランチャーに限定。統合パネル・Device Rack・独自 Routing を撤去。素材の取り出しは単独の Extract Media に残す。
 - [x] **Wet/Dry**　Crumb で標準 Wet と独自 Mix を比較。音色固有の比率とラックの個別調整は Mix に保存し、FX 全体の混合は REAPER に任せる。
 - [x] **ゲインリダクション**　Press・Shell・Crown・Shard の単体版で既存の減衰量を REAPER に通知。製品を開いたまま dB 値を読める表示も残す。
 - [x] **クリップの読み込み**　既存の Take は[標準 API](Actions/waffle/performance.lua) で取り込み、空のアレンジからの読み込みと長尺 WAV の先読みは[ファイルを直接扱う](Actions/waffle/bank.lua)。仮アイテムは標準 MIDI 編集時に限定する。
@@ -66,7 +66,7 @@
 
 ### 4. 素材を製品の外でも使えるようにする
 
-- [x] ★★★ **[Pantry](Actions/README.md#pantry) から録音素材を取り出す。** Oat・Ice、Tart・Granita、Tiramisu の保存形式を変えず、別の曲で新規トラック作成と float WAV 出力を共通化。元 WAV を外して[実機で確認](GUI-CHECKS.md)。
+- [x] ★★★ **[Extract Media](Actions/README.md#extract-media) から録音素材を取り出す。** Oat・Ice、Tart・Granita、Tiramisu の保存形式を変えず、別の曲で新規トラック作成と float WAV 出力を共通化。元 WAV を外して[実機で確認](GUI-CHECKS.md)。
 - [x] ★★☆ **[Tart と Granita](Effects/capture.jsfx-inc) の共通処理を絞る。** 録音・保存・MIDI・エンベロープを共有。Tart は Oat、Granita は Ice だけを読み込む。[実機で録音と再読み込み、変更前後の波形を確認](GUI-CHECKS.md#tart-と-granita-の再生処理)。
 
 ## 分野別の課題
@@ -85,7 +85,7 @@
    - [x] Patisserie の [追加メニュー](Guide.md#部品と配線) を用途別 4 列に整理。配線例を REAPER 標準プリセット PF Honey Steps に収録。
 3. **製品間の連携**
    - [x] [Biscuit のパターン](Actions/README.md#biscuit-のパターンを書き出す) を標準 MIDI アイテムと Waffle に渡す。アクセント、ゴースト、Swing、Undo / Redo と保存を実機で照合。
-   - [x] [Waffle の WAV](Design/Waffle.md) を Pantry 経由で Tart・Granita に取り込む。[実機検査](tests/clip_instruments.lua) で Undo / Redo と保存後の PCM を照合。
+   - [x] [Waffle の WAV](Design/Waffle.md) を media.lua 経由で Tart・Granita に取り込む。[実機検査](tests/clip_instruments.lua) で Undo / Redo と保存後の PCM を照合。
    - [x] [Patisserie の CV・Gate](Guide.md#cv-と-gate-を後段の-fx-に送る) を Plate から後段 FX へ渡す。REAPER 標準リンクの保存・再生を[実機で確認](tests/patisserie_out.lua)。
    - [Honey Room](tests/honey_room.lua) はマクロ連動・音量追従の検証専用。Charlotte と Assort のチェーンは標準機能で解決できない課題が出るまで保留。
 4. **Lua の制作手順**
@@ -98,16 +98,22 @@
 **音作りと同じように、制作環境も小さな部品から組み立てる。** mini.nvim に倣い、使いたい機能だけを短い Lua 設定で組み合わせられるようにする。REAPER 本体の設定や個人のショートカットはそのまま使えるようにする。
 
 - [x] [Lua の入口](Actions/init.lua) から、演奏キーやモード、FX の別名、単独アクションを設定する。
-- [ ] 素材を読み込んで曲を保存し、元の場所から移した後にも開けるかを音源別に検査する。通常の保存・再生で Pantry を操作する必要がないことを確かめる。
 - [x] Waffle の [MOVE と LIVE](Actions/README.md#移動と演奏を切り替える) を選択式にし、[移動・演奏・終了](tests/clip_manual.lua) を検査。
 - [ ] **REAPER 本体への適用範囲を決める。** トラック検索 → セル選択 → 再生・停止 → アレンジへ戻るまでのクリック数とキー数を比較する。標準アクションとキー設定で足りる範囲を先に確認し、MIDI エディターやテキスト欄に移ったときに入力を奪わないことを確かめる。
 
 ### 素材をプロジェクトと一緒に持ち運ぶ
 
+お気に入りは標準プリセットに保存し、通常の制作に追加の Lua を要求しない。以下の順に進める。
+
+1. [x] 過去の曲から取り出す操作を Extract Media に限定し、Biscuit・Waffle と共有する処理は media.lua に分ける。Pantry の製品名を解放する。
+2. [x] [素材を保存する単体 5 製品とラック 3 製品の Undo 容量](Design/Media.md#素材を持つ全8製品のundo容量) を実測。別 FX の編集 3 回で最大構成の Tiramisu は 41 → 164 MB、別トラックで編集すると 41 MB のまま。
+3. [ ] プリセットの自立性と Undo 負荷を両立する方法を比較する。複数台、リンク時、実用的な長さの素材を比較し、履歴上限到達後に戻せる操作数を確認する。
+4. [ ] 測定結果から製品別に Embedded と Linked の扱いを決める。判断まで既存のリンク機能を維持する。
+
+- [ ] 素材を読み込んで曲を保存し、元の場所から移した後にも開けるかを音源別に検査する。通常の保存・再生で Extract Media を操作する必要がないことを確かめる。
 - [x] Ganache・Tart・Churro 単体の埋め込み素材を [標準プリセットで別の曲へ移す](Design/Presets.md#埋め込み素材の再利用)。プリセット削除後も保存先の曲から同じ PCM を再現した。
 - [ ] Ganache の 4 経路の True Stereo は別途負荷を測って判断する。
 - [ ] 配布前に別 OS でのファイル選択と保存を確認。大きな曲で取り出し時間とメモリを測る。Tiramisu 単体の最大容量は検証済み。
-- [ ] Tiramisu のリンク時・複数台の Undo を比較する。外部リンク廃止は保留。
 - [ ] 元の WAV と Data がない別環境で再生とレンダーを照合。手順と制限を README に反映。
 
 ### 制作画面とクリップ

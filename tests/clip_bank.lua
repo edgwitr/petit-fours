@@ -148,7 +148,7 @@ local cut=bank.row(dir,4,4)[6]
 assert(errors==2 and cut.bars==2 and cut.count==24000 and cut.file~=originalWav.file)
 assert(cut.sample(0)==originalWav.sample(12000) and r.file_exists(dir..'/'..originalWav.file))
 assert(not pcall(cut.trim,200,100) and not pcall(cut.trim,0,501))
--- Exercise the dock's right-click dispatch on page two, including Pantry loading.
+-- Exercise the dock's right-click dispatch on page two, including media loading.
 do
   local chunk
   r.InsertTrackAtIndex,r.SetOnlyTrackSelected,r.TrackList_AdjustWindows=noop,noop,noop

@@ -12,7 +12,7 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 | [FavoriteFX.lua](FavoriteFX.lua) | 選択トラックのうち指定の FX がないものにだけ追加する |
 | [SetFX.lua](SetFX.lua) | 選択トラックの同じ FX で一つのノブを同じ位置に揃える |
 | [FXFlow.lua](FXFlow.lua) | 選択した各トラックの FX をコンテナの中まで処理順に一覧する |
-| [Pantry.lua](Pantry.lua) | 保存済み RPP の埋め込み素材を選んで取り込む |
+| [Extract Media.lua](Extract%20Media.lua) | 保存済み RPP の埋め込み素材を選んで取り込む |
 | [Waffle.lua](Waffle.lua) | 右ドックの Waffle で [MIDI と WAV](../Design/Waffle.md#空のアレンジで試す) を演奏・編集する。[通常曲](../Design/Waffle.md#通常の曲で試す) では選択に関係なく全トラックを表示する |
 | [Flavours.eel](Flavours.eel) | 選択トラックを上からミント、ラベンダー、アプリコット、ベリー、スカイ、ピスタチオの順に色分けする。変更は一度の Undo で戻せる |
 | [Petit Fours Touch and Assign.lua](Petit%20Fours%20Touch%20and%20Assign.lua) | 最後に操作した FX パラメータに REAPER 標準の LFO を設定する |
@@ -50,7 +50,7 @@ end
 | リズムをセルに書く | `pf.rhythm(36, 8, 3, 0, 2)` で 2 列目、`pf.biscuit(0)` でアレンジへ |
 | FX の処理順を調べる | `pf.fx.flow(track)` で一覧を取得。引数なしなら選択トラックをコンソールに表示 |
 | 最後に触ったノブに LFO を設定する | `pf.fx.assign()` |
-| 保存曲から素材を探す | `pf.pantry().scan(path, callback)` |
+| 保存曲から素材を探す | `pf.media().scan(path, callback)` |
 | Waffle を画面なしで鳴らす | `pf.clips.launch(2, 3)`、`pf.clips.scene(3)`、`pf.clips.stop()` |
 | モーダル操作で Waffle を開く | 別のアクションで `pf.clips.open { modal = true }` |
 
@@ -157,9 +157,11 @@ REAPER 7 の単体アクション。追加の拡張は不要。
 現在値を基準に REAPER 標準の LFO を追加する。調整と解除は FX の Param → Parameter modulation/MIDI link から行える。直後なら Undo で戻せる。
 既存の LFO、オーディオ信号による変調、パラメータリンクが有効な対象は変更しない。入力 FX、テイク FX、コンテナ内部は対象外。
 
-## Pantry
+## Extract Media
 
-[Pantry.lua](Pantry.lua) は REAPER 7 標準の Lua だけで動作する。通常の再生や保存には登録不要。Ganache・Tart・Churro の単体版で音色ごと繰り返し使う場合は、[標準プリセットに保存](../Guide.md#お気に入りを別の曲で使う) しておけば曲を探す手間も省ける。
+旧 Pantry.lua の登録は Extract Media.lua に入れ替える。media.lua は同じディレクトリに置き、アクション登録は不要。Lua からは `pf.extract()` で開く。
+
+[Extract Media.lua](Extract%20Media.lua) は REAPER 7 標準の Lua だけで動作する。通常の再生や保存には登録不要。Ganache・Tart・Churro の単体版で音色ごと繰り返し使う場合は、[標準プリセットに保存](../Guide.md#お気に入りを別の曲で使う) しておけば曲を探す手間も省ける。
 
 1. 取り込み先の曲でアクションを実行し、素材が入った保存済みの RPP を選ぶ。元の曲を開く必要はない。
 2. メニューで素材を選ぶ。番号は対象 FX の出現順。Oat と Ice が共有する同じバンクは一度だけ表示する。

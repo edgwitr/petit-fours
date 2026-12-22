@@ -19,4 +19,4 @@ pf.setup {
 
 ## 旧版からの移行
 
-旧 Clips.lua の登録を Waffle.lua に移す。旧 Waffle.lua が開いていた FX ラックと統合パネル、独自 Routing は廃止。FX と送信は REAPER 標準画面で扱う。別の曲から埋め込み素材を取り出すときだけ [Pantry.lua](../README.md#pantry) を使う。既存の `Clips/` フォルダや RPP のセル情報はそのまま読み込める。
+旧 Clips.lua の登録を Waffle.lua に移す。旧 Waffle.lua が開いていた FX ラックと統合パネル、独自 Routing は廃止。FX と送信は REAPER 標準画面で扱う。別の曲から埋め込み素材を取り出すときだけ [Extract Media.lua](../README.md#extract-media) を使う。既存の `Clips/` フォルダや RPP のセル情報はそのまま読み込める。

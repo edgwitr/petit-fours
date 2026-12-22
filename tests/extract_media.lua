@@ -1,4 +1,4 @@
--- Run from the project root with Lua 5.4. Mock only the REAPER track boundary.
+-- Run from the project root with Lua 5.4. Mock the track and menu boundaries.
 local chunk
 local function noop() end
 reaper={
@@ -10,7 +10,8 @@ reaper={
   TrackFX_GetFXName=function() return true,'Petit Fours' end,
   file_exists=function(path) return io.open(path,'rb')~=nil end,
 }
-local m=assert(loadfile('Actions/Pantry.lua'))('test')
+local pf=dofile('Actions/init.lua')
+local m=pf.media()
 local function record(host,state)
   m.insert({fx=host,state=state})
   return chunk
@@ -38,6 +39,17 @@ local a=scan(record('charlotte',rack..wave..ir)..record('patisserie',rack)..
 assert(#a==8 and a[1].state==ir and a[2].pcm==mono and a[3].pcm==stereo)
 assert(a[4].state==floats(1)..wave and a[5].pcm==mono and a[6].pcm==stereo)
 assert(a[7].label:find('Slot 4 音.wav',1,true) and a[8].pcm==mono)
+-- Run the registered action through both menus. Pick the first bank as Granita.
+reaper.GetUserFileNameForRead=function() return true,path end
+reaper.ShowMessageBox=error
+local menus=0
+gfx={init=noop,quit=noop,showmenu=function(labels)
+  menus=menus+1
+  assert(labels:find(menus==1 and 'Charlotte' or 'New Granita track'))
+  return 2
+end}
+pf.extract()
+assert(menus==2 and chunk:find('granita.jsfx') and scan(chunk)[1].pcm==mono)
 for _,target in ipairs{'slice','granita','tiramisu'} do
   m.insert(a[2],target)
   assert(scan(chunk)[1].pcm==mono)
@@ -56,4 +68,4 @@ local wav=f:read('a')
 f:close()
 os.remove(path)
 assert(wav:sub(45)==stereo and string.unpack('<I4',wav,25)==32000)
-print('Pantry audio OK')
+print('Media audio OK')

@@ -39,7 +39,7 @@ startup=root/'Scripts/__startup.lua'
 assert not startup.exists() and not fx.exists()
 out.mkdir()
 shutil.copytree(repo/'Effects',fx)
-shutil.copy(repo/'Actions/Pantry.lua',out)
+shutil.copy(repo/'Actions/media.lua',out)
 with wave.open(str(out/'origin.wav'),'wb') as f:
     f.setparams((2,2,48000,0,'NONE',''))
     f.writeframes(pcm)

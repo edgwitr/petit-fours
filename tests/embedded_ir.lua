@@ -49,7 +49,7 @@ local function run()
     assert(os.rename(out..'origin.wav',out..'offline.bin'))
     phase('cold')
   else
-    local m=assert(loadfile(out..'Pantry.lua'))('test')
+    local m=dofile(out..'media.lua')
     r.Main_OnCommand(40859,0)
     for _,host in ipairs({'ganache','assort','charlotte'}) do
       local count=0

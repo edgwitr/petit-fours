@@ -1,4 +1,4 @@
--- Import saved Petit Fours material without opening the source project.
+-- Shared JS_SER decoding, embedded media and track creation. No UI on load.
 local r,M=reaper,{}
 local alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
 local enc,dec={},{}
@@ -173,6 +173,7 @@ local readers={slice=tape,granita=tape,tiramisu=multisample,
 local irHosts={ganache=true,assort=true,charlotte=true}
 local names={charlotte='Charlotte',patisserie='Patisserie',assort='Assort',
   slice='Tart',granita='Granita',tiramisu='Tiramisu',cinnamon='Churro',ganache='Ganache'}
+M.names=names
 function M.scan(path,visit)
   local f <close> = assert(io.open(path,'rb'))
   local number=0
@@ -221,7 +222,7 @@ local function instrument(asset,name)
   assert(name=='tiramisu' and asset.n<=576000,'Tape exceeds Tiramisu capacity')
   local map=string.pack('<ffffffffff',4,1,2,0,127,1,127,60,0,0)..
     string.rep('\0',4*(prefix-10))..string.pack('<f',1)..string.rep('\0',4*(mapSize-prefix-1))
-  return map..string.pack('<fffI4',asset.n,asset.hz,asset.ch,10)..'Pantry.wav\0\0'..asset.pcm..string.rep('\0',24)
+  return map..string.pack('<fffI4',asset.n,asset.hz,asset.ch,10)..'Sample.wav\0\0'..asset.pcm..string.rep('\0',24)
 end
 
 function M.insert(asset,target)
@@ -256,57 +257,4 @@ function M.fromClip(clip,target)
   return M.insert({pcm=clip.mono(),ch=1,n=clip.count,hz=clip.hz},target)
 end
 
-function M.title(asset,host,i)
-  local source=names[host] or host
-  return ('%d. %s / %s%s'):format(i,source,asset.fx=='ganache' and 'IR / ' or '',asset.label)
-end
-
-function M.use(asset,path)
-  if not asset.ch then return M.insert(asset) end
-  local targets,labels={},{}
-  local function add(id)
-    targets[#targets+1]=id
-    labels[#labels+1]='New '..names[id]..' track'
-  end
-  if asset.pcm then
-    if asset.ch==1 then add('slice') add('granita') end
-    if asset.n<=576000 then add('tiramisu') end
-  else add('ganache') end
-  labels[#labels+1]='Export float WAV...'
-  gfx.x,gfx.y=gfx.mouse_x,gfx.mouse_y
-  local choice=gfx.showmenu(table.concat(labels,'|'))
-  if targets[choice] then M.insert(asset,targets[choice])
-  elseif choice==#labels then
-    local accepted,dest=r.GetUserInputs('Export audio',1,'New WAV path,extrawidth=320',path..'.wav')
-    if accepted then M.export(asset,dest) end
-  end
-end
-
-function M.pick(path,choice,title)
-  local picked=false
-  M.scan(path,function(asset,host,i)
-    choice=choice-1
-    if choice==0 and title==M.title(asset,host,i) then
-      picked=true
-      M.use(asset,path)
-      return true
-    end
-  end)
-  assert(picked,'Source changed. Reopen the project in Pantry.')
-end
-
-local function run()
-  local ok,path=r.GetUserFileNameForRead('','Petit Fours - Source project','RPP')
-  if not ok then return end
-  local labels={}
-  M.scan(path,function(...) labels[#labels+1]=M.title(...) end)
-  assert(#labels>0,'No embedded Petit Fours samples, IRs or wavetables found')
-  gfx.init('Petit Fours - Pantry',1,1)
-  gfx.x,gfx.y=0,0
-  local choice=gfx.showmenu(table.concat(labels,'|'))
-  if choice>0 then M.pick(path,choice,labels[choice]) end
-  gfx.quit()
-end
-if ...=='test' or ...=='module' then return M end
-local ok,err=pcall(run)
-if not ok then r.ShowMessageBox(tostring(err),'Petit Fours - Pantry',0) end
+return M

@@ -27,7 +27,7 @@
 
 ## Actions の役割
 
-[Waffle.lua](../Actions/Waffle.lua) はクリップランチャー。FX と Routing は REAPER 標準画面、素材の取り出しは単独の Pantry を使う。
+[Waffle.lua](../Actions/Waffle.lua) はクリップランチャー。FX と Routing は REAPER 標準画面、素材の取り出しは単独の Extract Media を使う。
 
 旧 Launcher、ClipCapture、PanelLab と Grid を撤去した。未演奏の組み合わせの一括配置と 4 小節のステップ下書きは廃止。演奏した内容は Waffle の H、単体の配置はドラッグを使う。テーマ連動は Chocolat を標準とし、任意の Theme Setup と既存設定の移行経路を残す。
 
@@ -35,7 +35,7 @@
 
 - **楽器とラック**　[Hosts](Hosts.md) の Charlotte の自動出力、Patisserie の明示配線、Assort の入力処理は用途が異なる。音源追加時の動作は各ホストが決める。発音管理、変調計算、素材検証を共有する。
 - **音作り**　Biscuit の Shift はゴーストノート、Tiramisu では 1 フレーム調整、共通ノブでは微調整。代替操作があるか個別に確かめる。アレンジ上の修飾キー監視とは影響範囲が違う。
-- **素材とプリセット**　Ganache と Cinnamon は曲に保存し、別の曲で再利用するときだけ Pantry を実行する。再生のたびに常駐処理を要求しない。保存失敗時の復旧や元素材の保持も残す。
+- **素材とプリセット**　Ganache と Cinnamon は曲に保存し、お気に入りは標準プリセットから呼び出す。過去の曲から素材だけを取り出すときは Extract Media を使う。再生のたびに常駐処理を要求しない。保存失敗時の復旧や元素材の保持も残す。
 - **小さな Actions**　TrackSearch はその場の条件、TrackSets は保存した選択を扱う。個別登録を保ち、複合操作は [短い設定例](../Actions/waffle/README.md) に置く。
 - **デモ**　同じ製品名だけで重複判定しない。音色を聴く曲、配線を試せる曲、自動検査専用の曲を区別し、配布候補を減らす前に主役、展開、操作箇所を試聴する。
 

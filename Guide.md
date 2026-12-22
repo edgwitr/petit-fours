@@ -317,7 +317,7 @@ Ganache の IR、Tart のサンプル、Churro の編集波形は、単体版で
 2. 次の曲で同じ FX を追加し、上部のプリセット欄からその名前を選ぶ。ノブの設定も切り替わる。
 3. 曲を保存する。素材も曲に入るので、後からプリセットを削除してもその曲は再生できる。
 
-元の曲も Pantry も開く必要はない。プリセットに残していなかった素材や、設定を含めず素材だけを取り出したい場合は [Pantry](Actions/README.md#pantry) を使う。
+元の曲も Extract Media も開く必要はない。プリセットに残していなかった素材や、設定を含めず素材だけを取り出したい場合は [Extract Media](Actions/README.md#extract-media) を使う。
 
 ### Ganache で外部 IR を使う
 
