@@ -3,6 +3,11 @@ local r, g = reaper, gfx
 local M = {fonts={},panels={},config={actions={}}}
 -- A routing or rack action never needs the clip bank.
 M.clips=dofile(dir..'launcher.lua')
+local scan
+function M.fxflow(track,topOnly)
+  scan=scan or assert(loadfile(dir..'../FXFlow.lua'))
+  return scan(track,topOnly)
+end
 local themes = {
   dark = {0x1c1518,0x2b2225,0x47373d,0xfff2de,0xd1bdb5,0x6debc0,0xff8099,0xffb46f},
   light = {0xfff8eb,0xfffdfc,0xf2e4d1,0x392520,0x695249,0x08694f,0xac2345,0x964414},

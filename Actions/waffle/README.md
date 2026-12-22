@@ -6,6 +6,10 @@ REAPER 7 の内蔵 Lua と gfx で動く試作。Actions フォルダをまと�
 
 [GingerSnap.RPP](../../Examples/GingerSnap.RPP) の先頭トラックを選ぶと、Biscuit、Assort の順に設定値を表示する。名前で個別の編集画面を開き、On / Off でバイパスを切り替える。値とバーは読み取り専用。先頭の選択トラックに追従し、長いチェーンは左右の矢印で送る。標準の Mixer へはドックのタブで戻る。閉じるときはラックにフォーカスして Esc。曲のレイアウトや選択状態は変更しない。
 
+ラックは [FX Flow](../FXFlow.lua) と同じ処理で最上位の FX を読む。番号の後の `||` は直前と並列、`||M` は並列で MIDI もマージする。印のない FX は直列。FXFlow.lua のアクション登録は不要。
+
+自作の操作では `waffle.fxflow(track)` でコンテナ内部を含む一覧、`waffle.fxflow(track, true)` で最上位だけを取得する。各行に REAPER の FX 番号 index、表示用の path、深さ depth、名前 name、子の数 children（通常の FX は nil）、並列モード parallel（0 / 1 / 2）、有効状態 enabled が入る。未選択や読み取り失敗では false と理由を返す。[使用例](../README.md#fx-の処理順を比べる)
+
 Waffle.lua の setup 内で `parameters = { Scone = { 3, 1, 2 }, Assort = { 2, 3 } },` のように、表示するパラメーターの番号を 0 起点で指定できる。高さに収まる分だけ表示する。単独表示は `dock = 0`。旧 Waffle.lua をキーに登録していた場合も動作がラックに変わる。
 
 ## 自分の操作を作る

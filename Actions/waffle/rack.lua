@@ -1,10 +1,16 @@
 local r=reaper
-local last
+local last,changed,rows
 return function(w)
   local t=w.track
   if not t then w.text(16,10,500,'Select a track to see its devices',6) return end
-  if t~=last then last=t w.pages.rack=0 end
-  local count=r.TrackFX_GetCount(t)
+  if t~=last then rows=nil last=t w.pages.rack=0 end
+  if not rows or changed~=w.changed or #rows~=r.TrackFX_GetCount(t) then
+    local err
+    rows,err=w.fxflow(t,true)
+    if not rows then w.text(16,10,500,err,7) return end
+    changed=w.changed
+  end
+  local count=#rows
   local first,final=w.page(count,(gfx.w-218)//252)
   w.text(16,6,180,'DEVICE RACK',6,16)
   w.text(16,38,180,w.name(t),4,15)
@@ -13,10 +19,12 @@ return function(w)
   for i=first,final do
     local x=206+(i-first)*252
     local enabled=r.TrackFX_GetEnabled(t,i)
-    local _,name=r.TrackFX_GetFXName(t,i,'')
+    local fx=rows[i+1]
+    local name=fx.name
     name=name:gsub('^JS: ',''):gsub('^Petit Fours %- ','')
     w.box(x,42,240,gfx.h-50,2)
-    w.button(x+6,48,164,(i+1)..'   '..name,function() r.TrackFX_Show(t,i,3) end,enabled and 6)
+    local link=fx.parallel==2 and ' ||M ' or fx.parallel==1 and ' || ' or '   '
+    w.button(x+6,48,164,fx.path..link..name,function() r.TrackFX_Show(t,i,3) end,enabled and 6)
     w.button(x+176,48,58,enabled and 'On' or 'Off',function()
       w.edit('Bypass '..name,function() r.TrackFX_SetEnabled(t,i,not enabled) end)
     end,not enabled and 7)

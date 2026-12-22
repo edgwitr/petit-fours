@@ -47,6 +47,12 @@ assert(button==t2 and t2.I_SOLO==1 and undo==2)
 print('Waffle: mouse, sends, feedback, custom panel and key sequence OK')
 
 local shown
+local parallel,labels=1,{}
+gfx.drawstr=function(s) labels[s]=true end
+reaper.TrackFX_GetNamedConfigParm=function(t,i,k)
+  if k=='parallel' and i==1 then return true,tostring(parallel) end
+  return false,''
+end
 reaper.TrackFX_GetCount=function(t) return t==t1 and 2 or 1 end
 reaper.TrackFX_GetFXName=function(_,i) return true,i==0 and 'Scone' or 'Assort' end
 reaper.TrackFX_GetEnabled=function(t,i) return t[i]~=false end
@@ -56,10 +62,12 @@ reaper.TrackFX_Show=function(t,i,mode) shown={t,i,mode} end
 gfx.h=238
 active=t1
 dofile('Actions/Waffle.lua')
+assert(labels['2 || Assort'])
+parallel=2
 click(500,60)
 assert(shown[1]==t1 and shown[2]==1 and shown[3]==3)
 click(640,60)
-assert(t1[1]==false and undo==3)
+assert(t1[1]==false and undo==3 and labels['2 ||M Assort'])
 active=t2
 click(390,60)
 assert(t2[0]==false and t1[0]==nil and undo==4)

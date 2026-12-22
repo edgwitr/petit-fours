@@ -7,12 +7,29 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 | --- | --- |
 | [TrackSearch.lua](TrackSearch.lua) | 名前、番号、FX の条件でトラックを選ぶ |
 | [TrackSets.lua](TrackSets.lua) | 選択したトラックの組み合わせに名前を付けて曲に保存する |
+| [FXFlow.lua](FXFlow.lua) | 選択した各トラックの FX をコンテナの中まで処理順に一覧する |
 | [Waffle.lua](Waffle.lua) | 選択トラックの Device Rack をドックに表示する |
 | [Clips.lua](Clips.lua) | 右ドックの Clips で [MIDI と WAV](../Design/Waffle.md#空のアレンジで試す) を演奏・編集する。[通常曲](../Design/Waffle.md#通常の曲で試す) では選択に関係なく全トラックを表示する |
 | [Flavours.eel](Flavours.eel) | 選択トラックを上からミント、ラベンダー、アプリコット、ベリー、スカイ、ピスタチオの順に色分けする。変更は一度の Undo で戻せる |
 | [Petit Fours Touch and Assign.lua](Petit%20Fours%20Touch%20and%20Assign.lua) | 最後に操作した FX パラメータに REAPER 標準の LFO を設定する |
 
 旧 ClipManual.lua は Clips.lua に改名した。アクションを手動登録した場合は新しいファイルを登録し、必要なショートカットを移す。旧 ClipCapture と PanelLab は廃止。自動演奏テストは [tests/ClipLab.lua](../tests/ClipLab.lua) に移した。通常の演奏には登録不要。Clips の更新時は Actions と Effects を一緒に更新する。
+
+## FX の処理順を比べる
+
+複数のトラックを選んで FXFlow.lua を実行すると、ReaScript コンソールにトラック別の一覧が出る。単体で使え、選択や配線は変えない。個々の FX の編集には標準の FX チェーンを使う。
+
+`1.1.2` は先頭のコンテナの中の先頭のコンテナにある 2 番目の FX。`serial` は直列、`parallel` は同じ階層の直前の FX と並列、`parallel + MIDI` は並列で MIDI もマージする。`[bypass]` はその FX 自体のバイパスを示す。通常トラックの通常 FX が対象で、マスター、入力 FX、各ピンの配線は含まない。コンテナ内部の取得には REAPER 7.06 以降を使う。
+
+[Waffle.lua](Waffle.lua) の冒頭 2 行に続けて書くと、選択した先頭トラックのバイパス中の FX だけを列挙できる。
+
+```lua
+local rows, err = waffle.fxflow(reaper.GetSelectedTrack(0, 0))
+if not rows then return reaper.ShowConsoleMsg(err .. '\n') end
+for _, fx in ipairs(rows) do
+  if not fx.enabled then reaper.ShowConsoleMsg(fx.path .. ' ' .. fx.name .. '\n') end
+end
+```
 
 ## トラックを探して覚える
 

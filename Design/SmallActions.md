@@ -18,7 +18,7 @@ Petit Fours で mini.nvim から学ぶのは、よく使われている拡張が
 | [SWS ReaConsole](https://sws-extension.org/reaconsole.php) | **実装済み** [Track Search](../Actions/TrackSearch.lua) で名前・番号・挿入 FX を条件にトラックを選ぶ | CandyRush で `fx:assort` は 5〜8 番、`berry fx:assort` は 7 番。空振りで選択を保つ |
 | [SWS Snapshots](https://sws-extension.org/snapshots.php) | **実装済み** [Track Sets](../Actions/TrackSets.lua) で選択だけを曲に保存する | `+Wet` で登録。並べ替えや改名後も `Wet` で同じトラックへ。音量や FX を巻き戻さない |
 | [DSG Plugin Picker](https://reapertips.com/post/reaper-script-showcase) | 候補。自分で列挙した音源や FX だけを短い名前で選び、選択トラックに挿す | 未導入、同名、対象なしなら挿さない。成功時は 1 回で Undo |
-| [Paranormal FX Router](https://reapertips.com/post/advanced-fx-browsing-in-reaper) | 候補。選択トラックの FX の直列・並列と処理順を読み取り専用で表示する | Device Rack の順序と照合。入れ子の FX を含め、開いても配線を変えない |
+| [Paranormal FX Router](https://reapertips.com/post/advanced-fx-browsing-in-reaper) | [FX Flow](../Actions/FXFlow.lua) で複数トラックの直列・並列とバイパスを一覧し、Device Rack で最上位の並列を示す | REAPER 7.86 で二重コンテナを含む 6 件と並列 2 種を確認。読み取り前後でトラックの状態データとプロジェクト変更回数が一致 |
 | [Reapertips Speed Trainer](https://reapertips.com/post/reaper-script-showcase) | 候補。難所を指定回数ループするたびに再生速度を上げる | 停止・中断時に元の速度に戻る。手動の速度変更を上書きしない |
 | [Playtime 2](https://www.helgoboss.org/projects/playtime) | [Clip Lab で検証中](Waffle.md#クリップ再生の実験)。各パートの次の小節だけを予約する | 既存アイテムを増やさず、別パートの演奏を保つ。音声や異なる長さへの拡張は別途判断 |
 
