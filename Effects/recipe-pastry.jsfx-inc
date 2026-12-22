@@ -290,4 +290,25 @@ voice_dial(5,osc_tune);
 voice_dial(6,slice_pos);
 voice_dial(7,grain_size);
 dial(8,"CV amount","%+.0f %%",100,-100,100,1,0);
+
+node(22,"Millet","Euclidean",6,1);
+adapter(engine_rhythm,"millet");
+inlet(1,"Clock",6,0);
+inlet(2,"Reset",6,0);
+outlet(1,"Out",6);
+dial(5,"Steps","%.0f",8,1,128,1,0);
+dial(6,"Hits","%.0f",3,0,128,1,0);
+dial(7,"Rotation","%+.0f",0,-127,127,1,0);
+
+node(23,"Sieve","Logic",0,1);
+adapter(engine_logic,"logic");
+inlet(1,"A",6,0);
+inlet(2,"B",6,0);
+outlet(1,"Out",6);
+choice(5,0);
+item("AND");
+item("OR");
+item("XOR");
+item("A without B");
+item("NOT A");
 ?>

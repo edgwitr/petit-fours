@@ -14,6 +14,8 @@ engine_compare=10;
 engine_hold=11;
 engine_sampler=12;
 engine_ingredient=13;
+engine_rhythm=14;
+engine_logic=15;
 midi_source=pastry_slots+2;
 // Replay the same declarations for each lookup. No table survives into audio memory.
 // Emit only populated branches. s is the post-macro snapshot in both passes.

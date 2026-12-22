@@ -105,7 +105,7 @@ for block in nodes:
     for default, items in re.findall(r'choice\(\d+,(\d+)\);((?:\s*item\("[^"]+"\);)*)',body):
         assert int(default)<items.count('item('), name
 assert not parts, parts
-assert len(kinds)==21
+assert len(kinds)==23
 assert used_engines==set(engines)|{'fixed'} and used_panels==set(panels)
 stack = (fx/'recipe-stack-rows.jsfx-inc').read_text()
 rows = re.findall(r'^generator\((\d+),"([^"]+)",(\d+),([01]),"([^"]+)","(\w+)"\);',stack,re.M)

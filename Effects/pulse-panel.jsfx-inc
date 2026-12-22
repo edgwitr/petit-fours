@@ -13,3 +13,13 @@ function ui_signed_meter(x,y,label,v) local(span) (
   ui_color(); ui_box(x+166+min(0,span),y-3,abs(span),6);
   sprintf(#pct,"%+.1f %%",100*v); ui_text(x+332,y,#pct,3,1);
 );
+function ui_millet(x,y,w,n,hits,rot,current) local(j,dx,on) (
+  j=0; dx=w/n;
+  loop(n,
+    on=pf_euclid(j,n,hits,rot);
+    on ? ui_color() : ui_dim();
+    ui_box(x+j*dx,y+(on ? 0 : 10),max(1,dx-2),on ? 24 : 4);
+    j+1==current ? (ui_orange(); ui_box(x+j*dx,y+30,max(3,dx-2),4););
+    j+=1;
+  );
+);

@@ -1,0 +1,33 @@
+desc:Petit Fours - Sieve (Gate logic)
+options:gmem=PetitFoursTheme
+tags: modulation
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"A (%)",0,0,100,1,"");
+control(2,"B (%)",0,0,100,1,"");
+control(3,"Logic",0,0,4,1,"{AND,OR,XOR,A without B,NOT A}");
+control(4,"Out (%)",0,0,100,1,"");
+?>
+import trigger.jsfx-inc
+import panel.jsfx-inc
+import pulse-panel.jsfx-inc
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@block
+slider4=100*pf_sieve(slider1,slider2,slider3);
+sliderchange(8);
+@sample
+spl0=spl0; spl1=spl1;
+
+@gfx 520 272
+ui_begin(520,272,"SIEVE","GATE LOGIC",0.96,0.70,0.53,0.56,0.23,0.09);
+ui_panel(14,50,492,214);
+ui_choice(3,0,0,21,64,90,"AND"); ui_choice(3,1,0,111,64,90,"OR");
+ui_choice(3,2,0,201,64,90,"XOR"); ui_choice(3,3,0,291,64,116,"A without B");
+ui_choice(3,4,0,407,64,92,"NOT A");
+<? knob(1,160,155,"A","%.0f %%",0); ?>;
+<? knob(2,360,155,"B","%.0f %%",0); ?>;
+ui_signed_meter(79,235,"Out",slider4*0.01);

@@ -2,6 +2,7 @@
 local rhythm=dofile('Actions/waffle/rhythm.lua')
 local bank=dofile('Actions/waffle/bank.lua')
 local pattern=rhythm.euclid
+assert(table.concat(pattern(13,5,-1),',')=='2,5,7,10,12')
 assert(table.concat(pattern(8,3),',')=='0,3,6')
 assert(table.concat(pattern(8,3,-1),',')=='2,5,7')
 assert(not pcall(pattern,0,0) and not pcall(pattern,4,5) and not pcall(pattern,4,2,.5))

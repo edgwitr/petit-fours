@@ -54,6 +54,14 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,cv,src) 
         c[6]=signals[r[1]]; c[7]=signals[r[2]]+r[6]*0.01;
         signals[i]=c[8]=r[1] && pf_compare(c[6],c[7],r[5]);
         audio[i]=0;
+      ) : <? handles(engine_rhythm); ?> ? (
+        b[5]!=p[3] ? (memset(b,0,5); b[5]=p[3];);
+        signals[i]=c[8]=pf_millet(b,signals[r[1]],signals[r[2]],r[5],r[6],r[7]);
+        c[6]=b[3]; audio[i]=0;
+      ) : <? handles(engine_logic); ?> ? (
+        c[6]=signals[r[1]]; c[7]=signals[r[2]];
+        signals[i]=c[8]=pf_sieve(c[6],c[7],r[5]);
+        audio[i]=0;
       ) : <? handles(engine_hold); ?> ? (
         b[2]!=p[3] ? (b[0]=b[1]=0; b[2]=p[3];);
         c[6]=signals[r[1]]; c[7]=signals[r[2]];

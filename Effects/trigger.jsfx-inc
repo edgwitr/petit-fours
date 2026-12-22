@@ -16,3 +16,23 @@ function pf_rising(state,gate) local(high,edge) (
 function pf_sample_hold(previous,capture,input,randomize) (
   capture ? (randomize ? rand(2)-1 : input) : previous;
 );
+
+// Same rotation as Actions/waffle/rhythm.lua. EEL % takes absolute operands.
+function pf_euclid(step,n,hits,rot) (
+  ((step+n-(rot-floor(rot/n)*n))*min(n,hits))%n<hits;
+);
+// Clock edge, reset edge, next step, current step + 1, latched hit.
+// A coincident reset and clock plays step zero. Preserve the input pulse width.
+function pf_millet(b,clk,rst,n,hits,rot) (
+  pf_rising(b+1,rst) ? b[2]=b[3]=b[4]=0;
+  pf_rising(b,clk) ? (
+    b[3]=1+(b[2]%n);
+    b[2]=b[3]%n;
+    b[4]=pf_euclid(b[3]-1,n,hits,rot);
+  );
+  b[0] && b[4];
+);
+function pf_sieve(a,b,op) local(x,y) (
+  x=a>0; y=b>0;
+  op==0 ? x && y : op==1 ? x || y : op==2 ? x!=y : op==3 ? x && !y : !x;
+);

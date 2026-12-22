@@ -114,5 +114,7 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Flour �
 | [Turntable](turntable.jsfx) | Pan + tremolo | 5 Pan | — | — |
 | [Twist](twist.jsfx) | Phaser | 11 Phaser | — | — |
 | [Sesame](wafer.jsfx) | Step Sequencer | 変調 | — | 11 Sesame · なし → CV |
+| [Millet](millet.jsfx) | Euclidean gate | — | — | 22 Millet · Clock (CV/Gate), Reset (CV/Gate) → CV/Gate |
+| [Sieve](sieve.jsfx) | Gate logic | — | — | 23 Sieve · A (CV/Gate), B (CV/Gate) → CV/Gate |
 | [Poppy](whisk.jsfx) | Clock | — | — | 15 Poppy · なし → CV/Gate |
 | [Yeast](yeast.jsfx) | MIDI ADSR | — | — | 2 Yeast · Gate (CV/Gate) → CV |

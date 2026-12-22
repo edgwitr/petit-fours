@@ -1,0 +1,41 @@
+desc:Petit Fours - Millet (Euclidean gate)
+options:gmem=PetitFoursTheme
+tags: modulation
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Clock (%)",0,0,100,1,"");
+control(2,"Reset (%)",0,0,100,1,"");
+control(3,"Steps",8,1,128,1,"");
+control(4,"Hits",3,0,128,1,"");
+control(5,"Rotation",0,-127,127,1,"");
+control(6,"Out (%)",0,0,100,1,"");
+?>
+import trigger.jsfx-inc
+import panel.jsfx-inc
+import pulse-panel.jsfx-inc
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+memset(0,0,5);
+playing=0;
+@block
+(play_state&1) && !playing ? memset(0,0,5);
+playing=play_state&1;
+slider6=100*pf_millet(0,slider1,slider2,slider3,slider4,slider5);
+sliderchange(32);
+@sample
+spl0=spl0; spl1=spl1;
+
+@gfx 520 302
+ui_begin(520,302,"MILLET","EUCLIDEAN GATE",0.96,0.70,0.53,0.56,0.23,0.09);
+ui_panel(14,50,492,244);
+ui_millet(35,73,450,slider3,slider4,slider5,0[3]);
+<? knob(1,66,174,"Clock","%.0f %%",0); ?>;
+<? knob(2,163,174,"Reset","%.0f %%",0); ?>;
+<? knob(3,260,174,"Steps","%.0f",0); ?>;
+<? knob(4,357,174,"Hits","%.0f",0); ?>;
+<? knob(5,454,174,"Rotation","%+.0f",0); ?>;
+ui_signed_meter(79,258,"Out",slider6*0.01);

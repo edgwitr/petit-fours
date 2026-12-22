@@ -2,7 +2,7 @@
 
 FX 追加画面では製品名の後ろに機能名が並ぶ。`Petit Fours reverb` で検索すると、残響を合成する **Mousse (Reverb)** と、IR を使う **Ganache (Convolution Reverb / IR)** が見つかる。古い名前が残るときは FX 追加画面で F5 を押し、チェーンを開き直す。
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全90種。Init を除く234種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全92種。Init を除く234種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -69,7 +69,7 @@ Charlotte で別々の発振器を組み合わせるなら Oscillator の Linear
 
 ### 部品と配線
 
-- **Objects** の + Add で Sugar（発振器）、Yeast（ADSR）、Salt（VCA）、Flour（ノイズ）、Cinnamon（ウェーブテーブル）、Sift（フィルター）、Ratio（変調演算）、Sesame（ステップ）、Icing（描画 LFO）、Fold（クロスフェード）、Tapioca（音階クオンタイザー）、Poppy（クロック）、Cutter（比較器）、Sprinkle（サンプル＆ホールド）、Oat（サンプラー）、Cacao（FM）、Almond（加算）、Ice（粒状合成）を合計 12 個まで自由に組み合わせる。7 個目から下のボタンでページを切り替える。文字 A〜L は部品の ID。Up / Down で並べ替えても音と配線は変わらない。
+- **Objects** の + Add で Sugar（発振器）、Yeast（ADSR）、Salt（VCA）、Flour（ノイズ）、Cinnamon（ウェーブテーブル）、Sift（フィルター）、Ratio（変調演算）、Sesame（ステップ）、Icing（描画 LFO）、Fold（クロスフェード）、Tapioca（音階クオンタイザー）、Poppy（クロック）、Millet（ユークリッドリズムと分周）、Sieve（ゲート論理演算）、Cutter（比較器）、Sprinkle（サンプル＆ホールド）、Oat（サンプラー）、Cacao（FM）、Almond（加算）、Ice（粒状合成）を合計 12 個まで自由に組み合わせる。7 個目から下のボタンでページを切り替える。文字 A〜L は部品の ID。Up / Down で並べ替えても音と配線は変わらない。
 - **Parameters** は選択した部品の設定。ノブは Shift で微調整、ダブルクリックで初期値に戻す。
 - **I/O** の入力名を押すと接続元を選べる。Off で切断する。送り手の **Route to...** からも複数の宛先に接続できる。チェック付きの項目を選び直すと切断、replace はその端子の接続元を置換する。循環する候補は表示されない。
 - **Bowl** で各部品の送信を切り替える。部品側の Connect / Disconnect も同じ操作。Plate の Audio には Bowl または Audio 出力を持つ部品を選べる。Remove で部品を削除すると、その部品に関わる接続だけが消える。
@@ -102,6 +102,14 @@ Sesame を 2 台追加し、リズムと音程を別々に決める。
 - **Poppy A** は 0.25 拍ごとにパルスを送る。Cycle で間隔、Width で 1 周のうちゲートが開く割合を調整する。Song は曲の拍に同期し、Note は打鍵ごとに先頭から始まる。
 - **Cutter B** は Signal と「Ref + Threshold」を比べる。Above は上回る間、Below は下回る間だけ 1 を出す。同値なら 0。Ref を外すと Threshold だけで判定する。使用例では Sesame C が Ref を動かす。
 - **Sprinkle E** は Clock がゼロ以下から正に変わった瞬間に、Hold なら Input の値、Random なら新しい乱数を取り込む。使用例では Sugar D の三角波から拾った値を Tapioca F が D マイナーペンタトニックに合わせる。Random に替えるとリズムを保ったまま音程が変わる。
+
+### 同じクロックから 2 つのリズムを作る
+
+1. Auto で Poppy を Song、Cycle 0.5 拍、Width 50% にする。Out を 2 台の Millet の Clock につなぐ。
+2. どちらも Rotation 0 にする。1 台目は Steps 8、Hits 3 で 1・4・7 番目に、2 台目は Steps 4、Hits 1 で 1・5 番目にゲートが開く。Hits 1 なら Steps がそのまま分周数になる。
+3. Sieve の A に 1 台目、B に 2 台目をつなぐ。XOR なら重なる先頭が消えて 4・5・7 番目、AND なら先頭だけが残る。Out を素材の入った Oat の Trigger につなぎ、Oat を Bowl に送る。
+
+Millet の Steps は Clock の立ち上がりを数える（1〜128）。Hits 0 は全休符、Steps 以上は全打。Rotation は正で右、負で左にずれる。通ったゲートの長さは Clock と同じ。再生開始時は最初のパルスを 1 番目とする。曲の途中への移動やループで頭を合わせたいときは Reset にもパルスを送る。Reset が立ち上がると出力を閉じ、次の Clock から先頭に戻る。両方が同時に立ち上がればその場で先頭を演奏する。
 
 ### 2 つの音をステップで混ぜる
 
@@ -449,6 +457,9 @@ Milk を Churro の前に置き、REAPER のパラメーターリンクで Milk 
 
 - **Tapioca** は Input の 50% を Center とし、0〜100% を ±Span の範囲に変換して音階に合わせる。Out は MIDI ノート番号を 127 で割った値を百分率で出す。Tune は C4（60）からの差を ±24 半音に収めて Churro の Tune に送る。MIDI ノートは生成しない。
 - **Poppy** の Cycle は拍単位。Song は再生位置に同期し、Free はテンポに合わせて位相を進め続ける。Width を上げると音が長くなる。
+- **Millet** は REAPER のパラメータリンクで Poppy の Out を Clock に受け、打点を均等に散らす。単体版のリンクはブロック単位なので、短いパルスを取りこぼす場合はサンプル単位で処理する Patisserie を使う。
+- **Sieve** は正の入力をオンとする。AND は両方、OR は少なくとも片方、XOR は片方だけ、A without B は A だけがオンのときに 100% を出す。NOT A は B に関係なく A がオフの間に 100% を出す。
+
 - **Cutter** は Signal と Ref + Threshold を比較し、条件を満たす間だけ Out が 100% になる。使用例では Poppy を Signal、Sesame を Ref に接続し、Out で Salt の Gain を開閉する。Threshold を 12% から 40% に上げると休符が増える。
 
 3 つとも入力音はそのまま通す。Out の更新はオーディオブロック単位。ブロックより短いパルスは取りこぼすことがある。サンプル単位での配線には Patisserie を使える。

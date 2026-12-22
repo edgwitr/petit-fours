@@ -1,5 +1,10 @@
 # REAPER で試すこと
 
+## Millet と Sieve（2026-12-22）
+
+- [x] macOS / REAPER 7.86。[Patisserie](tests/patisserie_gui.py) 423 件合格。Poppy の位相を検査用に進め、8 分割 3 打、4 分周、XOR を 16 パルス確認。再開後の 13 分割 5 打・回転 −1、Reset と Clock の同時入力、論理演算 5 種も検査。[保存検査](tests/patisserie_file.py) は通常版と 64 枠版を含め 62 件合格。
+- [x] 単体版と Patisserie の検査用コピーで Chocolat と Whipped Cream、描画倍率 100% と 75% を目視。縮小時は文字が小さいが切れや重なりなし。実ウィンドウの幅変更、OS 側の倍率変更、150%・200%、単体間の短いパルスの伝達と聴感は未確認。
+
 ## Tart と Granita の再生処理
 
 - [x] macOS / REAPER 7.86、48 kHz。変更前の d85fd74 と [比較用 JSFX](tests/source_parity.py) で同じ 32 kHz の素材を再生。検査用に出力を @block で測定し、マスター送信を切った。複音、ベンド、離鍵、再打鍵を含む各 16,000 サンプルで Tart の Once・Loop・Reverse・Rev loop・Scrub と Granita の最大差はすべて 0。Once 以外は Start 20%、Position 42%、In 10%、Out 88%。
