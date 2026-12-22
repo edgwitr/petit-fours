@@ -7,6 +7,7 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 | --- | --- |
 | [TrackSearch.lua](TrackSearch.lua) | 名前、番号、FX の条件でトラックを選ぶ |
 | [TrackSets.lua](TrackSets.lua) | 選択したトラックの組み合わせに名前を付けて曲に保存する |
+| [Rhythm.lua](Rhythm.lua) | 1 小節のユークリッドリズムを MIDI アイテムまたは Clips の空セルに作る |
 | [FXFlow.lua](FXFlow.lua) | 選択した各トラックの FX をコンテナの中まで処理順に一覧する |
 | [Waffle.lua](Waffle.lua) | 選択トラックの Device Rack をドックに表示する |
 | [Clips.lua](Clips.lua) | 右ドックの Clips で [MIDI と WAV](../Design/Waffle.md#空のアレンジで試す) を演奏・編集する。[通常曲](../Design/Waffle.md#通常の曲で試す) では選択に関係なく全トラックを表示する |
@@ -149,7 +150,15 @@ clips.launch(4, 2)
 ドックのエディター表示中、プリント中、通常再生中は外部からの新しい演奏予約を受け付けない。画面なしでは H の演奏履歴と Y のプリントは使えない。
 
 
-## Lua でリズムを作る試作
+## リズムを作る
+
+Actions フォルダをまとめて置き、Rhythm.lua を登録する。テンポ・拍子マーカーのない固定 4/4 の曲で、停止中に通常トラックを 1 本選ぶ。Clips の画面は開かなくてよい。
+
+Biscuit の MIDI モードなら `36,13,5,-1,5` で 13 分割にキックを 5 打、1 ステップ前にずらしてシーン 5 に入れる。最後の値を 0 にすると、編集カーソルから 4 拍の標準 MIDI アイテムを作る。セルへの保存は保存済みの曲で行う。既存のセルや重なるアイテム、0 打は書き込まずに止まる。各操作は 1 回で Undo できる。セル用の MIDI ファイルは Redo 用に Clips/Media に残る。
+
+Lua からは Waffle.lua の dir 定義に続けて `local rhythm = assert(loadfile(dir .. 'Rhythm.lua'))` と置き、`rhythm(36, 13, 5, -1, 5)` で実行する。失敗を扱うには pcall を使う。
+
+### 打点だけを使う
 
 [リズム部品](waffle/rhythm.lua) は REAPER を起動せずに使える。Waffle.lua の dir 定義に続けて以下を実行する。
 

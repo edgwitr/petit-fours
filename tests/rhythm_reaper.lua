@@ -1,0 +1,47 @@
+-- Run in REAPER. Uses new temporary project tabs, never starts transport.
+local r=reaper
+local dir=debug.getinfo(1,'S').source:match('^@(.+[/\\])')..'../Actions/'
+local rhythm=assert(loadfile(dir..'Rhythm.lua'))
+local path=os.tmpname()
+os.remove(path)
+assert(r.RecursiveCreateDirectory(path,0)>0)
+local file=path..'/Rhythm.RPP'
+r.Main_OnCommand(40859,0)
+assert(r.CountTracks(0)==0 and r.GetPlayState()==0)
+r.InsertTrackAtIndex(0,false)
+local function track() return r.GetTrack(0,0) end
+r.SetOnlyTrackSelected(track())
+r.SetMediaTrackInfo_Value(track(),'B_MAINSEND',0)
+assert(r.TrackFX_AddByName(track(),'JS: petit-fours/biscuit.jsfx',false,-1)>=0,'Install Biscuit')
+r.Main_SaveProjectEx(0,file,0)
+r.Main_openProject("noprompt:"..file)
+assert(select(2,r.EnumProjects(-1,''))==file)
+r.SetOnlyTrackSelected(track())
+local function read() return dofile(dir..'waffle/lab.lua').rows[1] end
+local function add(scene) return rhythm(36,13,5,-1,scene) end
+r.SetEditCurPos(0,false,false)
+assert(add(5)==5)
+local original=read()[5].file
+assert(original and not pcall(add,5) and read()[5].file==original)
+r.Undo_DoUndo2(0)
+assert(not read()[5] or not read()[5].file,'Cell Undo')
+r.Undo_DoRedo2(0)
+assert(read()[5].file==original,'Cell Redo')
+assert(add(0)==5 and r.CountMediaItems(0)==1)
+assert(not pcall(add,0) and not pcall(add,1),'Protect item and arrangement cell')
+r.Undo_DoUndo2(0)
+assert(r.CountMediaItems(0)==0 and read()[5].file==original,'Item Undo')
+r.Undo_DoRedo2(0)
+local function check()
+  local row=read()
+  assert(#row[1]==5 and #row[5]==5 and row[5].file==original)
+  for i,v in ipairs(row[1]) do
+    for j=1,5 do assert(math.abs(v[j]-row[5][i][j])<1e-6,'Note mismatch '..i..'/'..j..' '..v[j]..' vs '..row[5][i][j]) end
+  end
+end
+check()
+r.Main_SaveProject(0,false)
+r.Main_OnCommand(40859,0)
+r.Main_openProject('noprompt:'..file)
+check()
+r.ShowConsoleMsg('Rhythm PASS: Biscuit, protected cells, MIDI item, Undo/Redo, reload\n')

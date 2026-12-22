@@ -19,7 +19,8 @@ reaper={
   end,
   DeleteTrackMediaItem=function(t,it) assert(it.track==t) items[it]=nil end,
   CreateNewMIDIItemInProj=item,GetActiveTake=function(it) return it end,
-  MIDI_GetPPQPosFromProjQN=id,MIDI_InsertNote=function(it,_,_,a,b) it.note={a,b} return true end,
+  MIDI_GetPPQPosFromProjQN=function(it,q) return (q-it.a)*960 end,
+  MIDI_InsertNote=function(it,_,_,a,b) it.note={a,b} return true end,
   MIDI_Sort=function() end,GetSetMediaItemTakeInfo_String=set,
   SetMediaTrackInfo_Value=set,GetMediaTrackInfo_Value=function() return 1 end,
   GetSetMediaTrackInfo_String=set,AddMediaItemToTrack=item,AddTakeToMediaItem=function(it) return it end,
@@ -55,7 +56,7 @@ local count=0
 for it in pairs(items) do
   count=count+1
   if it.note then
-    assert(it.a==it.note[1] and it.b==it.note[2])
+    assert(it.note[1]==0 and it.note[2]==(it.b-it.a)*960)
     assert(it.a==20 and it.b==28 or it.a==36 and it.b==40)
   else
     assert(it.D_POSITION==32 and it.D_LENGTH==4 and it.D_PLAYRATE==.25 and it.B_PPITCH==0)
@@ -91,7 +92,13 @@ items={}
 row[1].bars,snap=1,0
 drop(1)
 local midiItem=next(items)
-assert(midiItem.track==tracks[2] and midiItem.a==5.25 and midiItem.note[2]==9.25 and row[1][1][2]==12)
+assert(midiItem.track==tracks[2] and midiItem.a==5.25 and midiItem.note[2]==3840 and row[1][1][2]==12)
+items={}
+local beat=dofile('Actions/waffle/rhythm.lua').notes(36,13,5,-1)
+p.insert(ui,{},beat,tracks[2],5.25,bank)
+local generated=next(items)
+local events=bank.events(beat,960)
+assert(generated.note[1]==events[#events-1][1] and generated.note[2]==events[#events][1])
 print('Drop: target, snap on/off, folder pin, MIDI clipping, WAV rate, cancellation and rollback OK')
 mem[82]=10
 p.poll(log)

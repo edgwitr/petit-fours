@@ -78,7 +78,7 @@
 
 1. **MIDI**。REAPER 7.86 の同梱 FX を起点にする。Arpeggiator、Chorderizer、Map To Key、Velocity and Timing Humanizer、MIDI Delay、Velocity Control、Note Filter と標準ルーティング、Megababy の確率指定で、分散和音・和音生成・音階補正・揺らぎ・反復・強弱・振り分け・確率を試す。Tapioca と音階を共有する場合は同音への集約、離鍵、途中の移調を検査する。
    - [x] [ユークリッドリズム](Actions/waffle/rhythm.lua) の打点と MIDI 変換を分離し、[Clips の読み書きで検査](tests/rhythm.lua)。1〜128 分割、休符、全打、回転を含む。単独の Lua 試作。
-   - [ ] 同じ打点を Clips の空セルと REAPER の MIDI アイテムに渡し、Biscuit で比較する。既存セル保護、Undo、再読込を確認。リアルタイムの発音予約は必要になってから検討する。
+   - [x] [Rhythm](Actions/README.md#リズムを作る) から Clips の空セルと標準 MIDI アイテムへ出力。[REAPER 7.86 の無音試験](tests/rhythm_reaper.lua) で Biscuit の 13 分割 5 打を 960 PPQ で比較し、ティック単位の丸めを統一。既存セル・アイテムの保護、Undo / Redo、保存後の再読込を確認した。音声の比較は未実施。
 2. **モジュラー**。クロック分周、Gate シーケンサー、論理演算、信号切替、Slew Limiter、Syrup の音量追従、Peel の多段エンベロープを候補にする。最初は Poppy のクロックから上と同じリズムを作れるか確認する。停止・再開、先頭の発音、負方向の回転を照合する。
 3. **製品間の連携**。Biscuit のパターンを標準 MIDI アイテムと Clips へ渡す。アクセント、ゴースト、Swing の保持を確認する。Clips の録音を Tart・Granita で再利用、Patisserie から他 FX の変調、Charlotte と Assort の組み合わせの再利用は、Pantry・標準リンク・FX チェーンで足りる範囲を先に確認する。
 4. **Lua の制作手順**。Track Search・Track Sets・FX Flow に続き、下記のお気に入り FX、アイテムと MIDI ノートの検索・絞り込み、パラメーターの一括変更を比較する。空振り時の選択維持と一度の Undo を基準にする。

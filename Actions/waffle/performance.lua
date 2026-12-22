@@ -64,7 +64,7 @@ local function write(track,folder,origin,e,items)
     local it=assert(r.CreateNewMIDIItemInProj(track,a,b))
     items[it]=track
     take=assert(r.GetActiveTake(it))
-    local function tick(q) return r.MIDI_GetPPQPosFromProjQN(take,4*(origin+e.start)+q) end
+    local function tick(q) return math.floor(r.MIDI_GetPPQPosFromProjQN(take,4*(origin+e.start)+q)+0.5) end
     for _,v in ipairs(clip) do
       if v[1]<4*e.bars then
         assert(r.MIDI_InsertNote(take,false,false,tick(v[1]),tick(math.min(4*e.bars,v[2])),v[3],v[4],v[5],true))
@@ -72,7 +72,7 @@ local function write(track,folder,origin,e,items)
     end
     r.MIDI_Sort(take)
   end
-  r.GetSetMediaItemTakeInfo_String(take,'P_NAME','Clips · S'..e.col,true)
+  r.GetSetMediaItemTakeInfo_String(take,'P_NAME',e.col and 'Clips · S'..e.col or 'Euclidean rhythm',true)
 end
 
 local function transaction(ui,label,fn)
@@ -101,11 +101,15 @@ end
 function P.drop(ui,rows,row,col,bank,track,pos)
   if not track then track,pos=P.target() end
   if not track then return end
-  local origin=r.TimeMap2_timeToQN(0,pos)/4
   local clip=row[col]
   assert(clip and clip.kind,'Choose a populated cell')
-  transaction(ui,'Copy clip to arrangement',function(items)
-    write(track,row.folder,origin,{clip=clip,col=col,start=0,bars=clip.bars},items)
+  P.insert(ui,rows,clip,track,pos,bank,row.folder,col)
+end
+
+function P.insert(ui,rows,clip,track,pos,bank,folder,col)
+  local origin=r.TimeMap2_timeToQN(0,pos)/4
+  transaction(ui,col and 'Copy clip to arrangement' or 'Insert rhythm',function(items)
+    write(track,folder,origin,{clip=clip,col=col,start=0,bars=clip.bars},items)
     if r.SetMediaItemSelected then
       r.SelectAllMediaItems(0,false)
       local item=next(items)
@@ -113,7 +117,7 @@ function P.drop(ui,rows,row,col,bank,track,pos)
     end
     -- The new item could otherwise hide the destination's numbered folder.
     for _,dest in ipairs(rows) do
-      if dest.track==track and not dest.saved and not dest.source then bank.save(dest) end
+      if dest.track==track and (col or dest.folder) and not dest.saved and not dest.source then bank.save(dest) end
     end
   end)
 end
