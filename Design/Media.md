@@ -58,6 +58,19 @@ PCM は 1 値 4 バイトで、管理値と RPP の文字列化を除く。全�
 2. 曲を開き初期状態だけの履歴を読む。別途同じ曲を開き直し、Crumb の Bits を 7 → 8 → 9 → 10 と変える。各回を Undo_BeginBlock2、TrackFX_SetParam、TrackFX_EndParamEdit、Undo_EndBlock2（フラグ 2）の順で確定する。別名保存し、初期状態と独立した 3 件のみがあることを画面で確認して容量を読む。
 3. 保存前後の JS_SER を Base64 復号して比較。全条件でバイト単位の一致を確認した。さらに [media.lua](../Actions/media.lua) の scan で保存後の 8 製品から合計 23 件を検出した。別トラックの対照は重複するため件数から除いた。
 
+### RS5k の大容量プリセットとリンク切れ
+
+2026-12-23、macOS、REAPER 7.86。ReaSamplOmatic5000 に 48 kHz の WAV を 1 件ずつ設定し、標準の「＋ → Save preset…」で保存した。パスとプリセット名はそれぞれ同じ長さに揃えた。
+
+| WAV | 元ファイル（バイト） | プリセットの Len（バイト） | Undo History 呼出後 → 6 操作後（MB） |
+| --- | ---: | ---: | ---: |
+| 16 秒、モノ、16 bit | 1,536,044 | 368 | 0.00 → 0.00 |
+| 30 分、ステレオ、24 bit | 518,400,044 | 368 | 0.00 → 0.00 |
+
+両方とも INI の Data と RPP の VST 状態に元 WAV の絶対パスが入った。新しい RS5k にプリセットを呼び出し、後段の Crumb の Bits と RS5k の音量を各 3 回変更。履歴は 6 件増えた。0.00 は表示精度内の値で、再生用メモリは測っていない。
+
+REAPER を終了して 30 分の WAV を退避し、再起動後にプリセットを呼び出すと「Replace missing file」が開いた。Leave file offline でも TrackFX_SetPreset は true を返したが、MIDI のレンダーは無音。同じ WAV を曲の Media に置くと、新規 FX へのプリセット呼び出しと移動前に保存した RPP の再読込の両方で FILE0 が Media 内を指し、1 秒分の出力 PCM が移動前と完全一致した。同名異素材の判別や JSFX での自動探索はこの試験の対象外。
+
 ### プリセットと編集時の履歴
 
 2026-12-22、macOS arm64、REAPER 7.86。上の Ganache と同じ最大長 IR を標準の「＋ → Save preset…」で 1 件保存。空の Ganache に TrackFX_SetPreset で呼び出した。編集前後の Undo History 表示を比較した。
