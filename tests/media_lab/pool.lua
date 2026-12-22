@@ -8,7 +8,7 @@ local function read(path)
 end
 
 -- Filename is a lookup hint. Compare the entire WAV before reusing it.
-local key=dofile(root..'pantry.lua').name
+local key=dofile(root..'../../Actions/pantry.lua').name
 
 local function put(dir,name,bytes)
   local path=dir..'/'..name

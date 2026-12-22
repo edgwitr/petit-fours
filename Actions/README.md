@@ -12,12 +12,30 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 | [FavoriteFX.lua](FavoriteFX.lua) | 選択トラックのうち指定の FX がないものにだけ追加する |
 | [SetFX.lua](SetFX.lua) | 選択トラックの同じ FX で一つのノブを同じ位置に揃える |
 | [FXFlow.lua](FXFlow.lua) | 選択した各トラックの FX をコンテナの中まで処理順に一覧する |
+| [Pantry Bank.lua](Pantry%20Bank.lua) | Tart・Granita の RPL を軽量版または配布用に変換する |
+| [Pantry Sync.lua](Pantry%20Sync.lua) | 保存済みの曲と Pantry の間で不足している WAV を補う |
 | [Extract Media.lua](Extract%20Media.lua) | 保存済み RPP の埋め込み素材を選んで取り込む |
 | [Waffle.lua](Waffle.lua) | 右ドックの Waffle で [MIDI と WAV](../Design/Waffle.md#空のアレンジで試す) を演奏・編集する。[通常曲](../Design/Waffle.md#通常の曲で試す) では選択に関係なく全トラックを表示する |
 | [Flavours.eel](Flavours.eel) | 選択トラックを上からミント、ラベンダー、アプリコット、ベリー、スカイ、ピスタチオの順に色分けする。変更は一度の Undo で戻せる |
 | [Petit Fours Touch and Assign.lua](Petit%20Fours%20Touch%20and%20Assign.lua) | 最後に操作した FX パラメータに REAPER 標準の LFO を設定する |
 
 旧 Clips.lua の登録は [Waffle.lua](Waffle.lua) に移す。[移行方法](waffle/README.md#旧版からの移行) を参照。
+
+## Pantry
+
+Tart と Granita の Pantry 参照音色に対応する。配布元を信頼できる素材だけを使う。REAPER リソースの `Scripts/petit-fours/` に Actions 一式を置き、Effects も同じ版に更新する。
+
+1. 素材を埋め込んだ標準 RPL を **Pantry Bank** で選び、Yes で `Data/Pantry/` に展開する。入力と同じ場所にできた ` - Pantry.rpl` を FX の **＋ → Import preset library** で取り込む。以後は標準一覧で選ぶ。元の RPL と登録済みの音色は変換処理で変更しない。
+2. **Pantry Sync** をセッションごとに一度実行する。自動起動する場合は下記の設定を起動用 Lua に追加する。Waffle とは別アクションで動作する。
+3. 通常どおり保存する。停止中に同期させてから RPP と隣の `Media/` を一緒に渡す。受け手も同じ JSFX と同期を有効にする。既存の WAV は削除しない。
+4. 音色を配布するときは軽量 RPL を **Pantry Bank** で選び、No で ` - Portable.rpl` を生成する。曲で変更したノブを含めるには変更後の音色を保存して標準機能で書き出した対応 RPL を使う。
+
+```lua
+local pf = reaper.GetResourcePath() .. "/Scripts/petit-fours/init.lua"
+if reaper.file_exists(pf) then dofile(pf).setup { pantry = true } end
+```
+
+同期は保存後の監視で、終了直前の保存や保存直後に編集を再開した場合は検出できないことがある。配布前は停止して Media を確認する。再同期は Pantry Sync の再起動、または `pf.pantry().project(path)` で保存済み RPP を指定する。未保存の変更、直接ドロップした素材、既存の絶対パス、通常の埋め込みは自動変換しない。バンク変換は全音色が同じ保存形式の対応 RPL に限る。衝突時は上書きせず、同期エラーはコンソールに表示する。
 
 ## Lua で操作を組み合わせる
 
@@ -140,7 +158,7 @@ end
 2. REAPER の Actions → Show action list → New action → Load ReaScript から `Theme Setup.lua` を読み込み、選択して Run。表示された起動ファイルの場所を確認して Yes を選ぶ。
 3. REAPER を再起動し、Options → Themes で Chocolat と Whipped Cream を切り替える。設定後は配布元のフォルダを移動しても起動できる。
 
-設定先は実行中の REAPER が返すリソースフォルダの `Scripts/__startup.lua`。既存ファイルは同じ場所に `.petit-fours.bak`（重複時は連番）として保存し、先頭に区切り付きで連動処理を追加する。起動ファイルの構文や区切りに問題があれば書き込みを中止する。旧版の単独ローダーは移行できる。既存の起動処理へ旧ローダーを手動で混ぜた場合はその部分だけを外してから使う。
+設定先は実行中の REAPER が返すリソースフォルダの `Scripts/__startup.lua`。既存ファイルは同じ場所に `.petit-fours.bak`（重複時は連番）として保存し、先頭に区切り付きで連動処理を追加する。起動ファイルの構文や区切りに問題があれば書き込みを中止する。先頭にある旧版ローダーは末尾の追加設定を残して移行できる。既存の起動処理へ旧ローダーを手動で混ぜた場合はその部分だけを外してから使う。
 
 - 旧版のセットアップで自動起動を設定した場合も、Effects と一緒に連動処理を更新する。更新時は新しい配布元の `Theme Setup.lua` を再実行して Yes、解除時は No を選び、REAPER を再起動する。Cancel は変更しない。
 - 今回だけ使う場合は `Theme.lua` を直接実行する。停止すると Chocolat に戻る。

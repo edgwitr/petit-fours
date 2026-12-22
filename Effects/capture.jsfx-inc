@@ -23,10 +23,15 @@ function pf_tape_restore() local(n) (
   n=recall.pf_media_read(file_open(#tape_path),samples,staging,pf_tape_limit(),0);
   tape[0]=n>1 ? n : 0; tape[1]=recall.rate;
   shortened=recall.truncated;
-  restore_link=0;
+  pantry_seen=gmem[2]; restore_link=0;
 );
 function pf_capture_block() (
   pf_midi_block();
+  // Retry only missing Pantry links when Lua has finished restoring files.
+  linked && !tape[0] && !pending && !recording && pantry_seen!=gmem[2] ? (
+    pantry_seen=gmem[2];
+    !strncmp(#tape_path,"Pantry/",7) ? restore_link=1;
+  );
   restore_link ? pf_tape_restore();
   pending ? (
     memset(0,0,voices*stride);

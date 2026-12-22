@@ -53,9 +53,10 @@ local function setup()
            and not body:find(last, finish+1, true), "Check theme markers in " .. path)
     body = body:sub(finish+#last):gsub("^\r?\n", "", 1)
   elseif body:find("/Scripts/petit-fours/Theme.lua", 1, true) then
-    -- Only migrate the standalone legacy loader, never remove other startup code.
-    assert(body == read(dir .. "__startup.lua"), "Remove the old Theme.lua loader first: " .. path)
-    body = ""
+    -- Only strip the exact legacy prefix. Preserve any appended startup actions.
+    local legacy = read(dir .. "__startup.lua")
+    assert(body:sub(1,#legacy) == legacy, "Remove the old Theme.lua loader first: " .. path)
+    body = body:sub(#legacy+1)
     start = 1
   end
   local prompt = start and "Yes: update theme sync.\nNo: remove theme sync.\nCancel: keep current settings."

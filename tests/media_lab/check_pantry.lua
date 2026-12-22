@@ -14,7 +14,7 @@ local function write(path,bytes)
   assert(f:write(bytes))
 end
 local media=dofile('Actions/media.lua')
-local m=dofile('tests/media_lab/pantry.lua')
+local m=dofile('Actions/pantry.lua')
 local function convert(a,b,pack) return m.convert(dir..a,dir..b,dir,'Pantry',pack) end
 local data=string.pack('<ffff',2,48000,0.125,-0.75)
 local file=m.name(data)
@@ -49,3 +49,40 @@ assert(not pcall(convert,'mini','broken',true))
 assert(not reaper.file_exists(dir..'broken'))
 assert(not pcall(m.sync,'',dir,'Pantry',dir..'Media',false))
 print('Pantry round trip, rollback, duplicate references, conflicts and missing RPP OK')
+
+-- Automatic direction and host polling. Only committed RPP paths participate.
+assert(os.remove(wav))
+local n,recovered=sync(nil)
+assert(n==1 and recovered==1 and read(wav)==bytes)
+assert(os.remove(dir..'Media/'..file))
+n,recovered=sync(nil)
+assert(n==1 and recovered==0 and read(dir..'Media/'..file)==bytes)
+local now,owner,scheduled,checks=0,nil,nil,{}
+local tabs={{path='',dirty=0,rev=0},{path='b.RPP',dirty=0,rev=1}}
+function reaper.genGuid() return 'qa' end
+function reaper.SetExtState(_,_,v) owner=v end
+function reaper.GetExtState() return owner end
+function reaper.EnumProjects(i) local t=tabs[i+1];if t then return t,t.path end end
+function reaper.GetProjectStateChangeCount(t) return t.rev end
+function reaper.IsProjectDirty(t) return t.dirty end
+function reaper.GetPlayStateEx(t) return t.play or 0 end
+function reaper.time_precise() return now end
+function reaper.defer(fn) scheduled=fn end
+function m.project(path) checks[#checks+1]=path end
+local function tick() now=now+1;scheduled() end
+m.watch()
+tick()
+assert(#checks==1 and checks[1]=='b.RPP')
+local a=tabs[1]
+a.path='a.rpp';tick()
+a.dirty=1;a.rev=2;tick()
+assert(#checks==2)
+a.play=1;a.dirty=0;tick()
+assert(#checks==2)
+a.play=0;tick()
+assert(#checks==3)
+a.path='copy.RPP';tick()
+assert(#checks==4 and checks[4]==a.path)
+owner='replacement';a.rev=3;tick()
+assert(#checks==4)
+print('Automatic restore, collection, tabs, first save, playback deferral, Save As and replacement OK')

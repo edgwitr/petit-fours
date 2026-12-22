@@ -10,6 +10,7 @@ pf.biscuit=action('Biscuit')
 pf.fx.flow=action('FXFlow')
 pf.fx.assign=action('Petit Fours Touch and Assign')
 pf.media=action('media')
+pf.pantry=action('pantry')
 pf.extract=action('Extract Media')
 pf.clips=dofile(dir..'waffle/launcher.lua')
 pf.clips.open=action('Waffle')
@@ -26,6 +27,12 @@ function pf.fx.add(key,accept) return add(key,favorites,accept) end
 function pf.fx.set(key,param,value) return set(key,param,value,favorites) end
 function pf.setup(opts)
   for key,name in pairs(opts.favorites or {}) do favorites[key]=name end
+  if opts.pantry then
+    -- Separate ReaScript so Waffle and other clients keep their gmem attachment.
+    local id=reaper.AddRemoveReaScript(true,0,dir..'Pantry Sync.lua',true)
+    assert(id~=0,'Could not register Pantry Sync')
+    reaper.Main_OnCommand(id,0)
+  end
   if opts.waffle then
     assert(not opts.waffle.panels,'Panel setup retired. Use pf.clips.open { modal = true }.')
     return pf.clips.open(opts.waffle)
