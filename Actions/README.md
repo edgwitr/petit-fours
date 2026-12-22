@@ -7,6 +7,7 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 | --- | --- |
 | [TrackSearch.lua](TrackSearch.lua) | 名前、番号、FX の条件でトラックを選ぶ |
 | [TrackSets.lua](TrackSets.lua) | 選択したトラックの組み合わせに名前を付けて曲に保存する |
+| [Biscuit.lua](Biscuit.lua) | Biscuit のパターンを MIDI アイテムまたは Clips の空セルにコピーする |
 | [Rhythm.lua](Rhythm.lua) | 1 小節のユークリッドリズムを MIDI アイテムまたは Clips の空セルに作る |
 | [FXFlow.lua](FXFlow.lua) | 選択した各トラックの FX をコンテナの中まで処理順に一覧する |
 | [Waffle.lua](Waffle.lua) | 選択トラックの Device Rack をドックに表示する |
@@ -157,6 +158,14 @@ Actions フォルダをまとめて置き、Rhythm.lua を登録する。テン�
 Biscuit の MIDI モードなら `36,13,5,-1,5` で 13 分割にキックを 5 打、1 ステップ前にずらしてシーン 5 に入れる。最後の値を 0 にすると、編集カーソルから 4 拍の標準 MIDI アイテムを作る。セルへの保存は保存済みの曲で行う。既存のセルや重なるアイテム、0 打は書き込まずに止まる。各操作は 1 回で Undo できる。セル用の MIDI ファイルは Redo 用に Clips/Media に残る。
 
 Lua からは Waffle.lua の dir 定義に続けて `local rhythm = assert(loadfile(dir .. 'Rhythm.lua'))` と置き、`rhythm(36, 13, 5, -1, 5)` で実行する。失敗を扱うには pcall を使う。
+
+### Biscuit のパターンを書き出す
+
+1. Actions 一式を置き、Biscuit.lua を登録する。テンポ・拍子マーカーのない固定 4/4 で停止し、通常のトラック FX 直下に Biscuit を 1 台置いたトラックを 1 本選ぶ。コンテナ内、入力 FX、テイク FX は対象外。
+2. Biscuit.lua を実行する。0 は編集カーソルから 4 拍の MIDI アイテム、1 以上は同じトラックの Clips のシーン番号。セルに書く前に曲を保存する。重なるアイテムや使用中のセルは上書きしない。Undo / Redo は 1 回ずつ。
+3. 書き出したノートを Biscuit で鳴らすときは **Source を MIDI** に切り替える。Pattern のままでは内蔵ステップが鳴る。書き出しは元のキット、パターン、Source を変更しない。
+
+10 パート × 16 ステップの強弱をそのままベロシティにし、現在の Swing を偶数番目（2、4、…、16）の開始位置に反映する。長さは 32 分音符。Swing のオートメーションは追わない。Lua からは `assert(loadfile(dir .. 'Biscuit.lua'))(5)` でシーン 5 に送れる。
 
 ### 打点だけを使う
 

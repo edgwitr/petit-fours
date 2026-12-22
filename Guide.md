@@ -2,7 +2,7 @@
 
 FX 追加画面では製品名の後ろに機能名が並ぶ。`Petit Fours reverb` で検索すると、残響を合成する **Mousse (Reverb)** と、IR を使う **Ganache (Convolution Reverb / IR)** が見つかる。古い名前が残るときは FX 追加画面で F5 を押し、チェーンを開き直す。
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全94種。Init を除く234種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全94種。Init を除く235種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -69,7 +69,20 @@ Charlotte で別々の発振器を組み合わせるなら Oscillator の Linear
 
 ### 部品と配線
 
-- **Objects** の + Add で Sugar（発振器）、Yeast（ADSR）、Salt（VCA）、Flour（ノイズ）、Cinnamon（ウェーブテーブル）、Sift（フィルター）、Ratio（変調演算）、Sesame（ステップ）、Icing（描画 LFO）、Fold（クロスフェード）、Tapioca（音階クオンタイザー）、Poppy（クロック）、Millet（ユークリッドリズムと分周）、Sieve（ゲート論理演算）、Molasses（変化速度の制限）、Syrup（音量追従）、Peel（多段エンベロープ）、Scoop（制御信号の切替）、Cutter（比較器）、Sprinkle（サンプル＆ホールド）、Oat（サンプラー）、Cacao（FM）、Almond（加算）、Ice（粒状合成）を合計 12 個まで自由に組み合わせる。7 個目から下のボタンでページを切り替える。文字 A〜L は部品の ID。Up / Down で並べ替えても音と配線は変わらない。
+**PF Honey Steps** を FX 上部のプリセット欄で選び、Auto の Run を押す。Millet が 8 分割の 1・4・7 番目で Scoop を切り替え、Sugar の三角波が C3 と C4 の間を滑る。Macro 1 は打数、Macro 2 は上下の移動時間。プリセットを選ぶと配線ごと入れ替わるので、編集中のパッチは先に別名で保存しておく。
+
+**+ Add** で次の 4 列が開く。部品を押すとその設定画面に戻る。Cancel で追加せずに閉じる。
+
+| Oscillators | Audio & Level | Rhythm & Logic | Modulation |
+| --- | --- | --- | --- |
+| Sugar（発振器） | Yeast（ADSR） | Sesame（ステップ） | Ratio（演算） |
+| Flour（ノイズ） | Salt（VCA） | Poppy（クロック） | Icing（描画 LFO） |
+| Cinnamon（ウェーブテーブル） | Sift（フィルター） | Cutter（比較器） | Tapioca（音階補正） |
+| Cacao（FM） | Fold（クロスフェード） | Millet（ユークリッドリズムと分周） | Sprinkle（サンプル＆ホールド） |
+| Almond（加算） | Oat（サンプラー） | Sieve（論理演算） | Molasses（変化速度の制限） |
+| Ice（粒状合成） | Syrup（音量追従） | Scoop（切替） | Peel（多段エンベロープ） |
+
+- **Objects** では部品を合計 12 個まで自由に組み合わせる。7 個目から下のボタンでページを切り替える。文字 A〜L は部品の ID。Up / Down で並べ替えても音と配線は変わらない。
 - **Parameters** は選択した部品の設定。ノブは Shift で微調整、ダブルクリックで初期値に戻す。
 - **I/O** の入力名を押すと接続元を選べる。Off で切断する。送り手の **Route to...** からも複数の宛先に接続できる。チェック付きの項目を選び直すと切断、replace はその端子の接続元を置換する。循環する候補は表示されない。
 - **Bowl** で各部品の送信を切り替える。部品側の Connect / Disconnect も同じ操作。Plate の Audio には Bowl または Audio 出力を持つ部品を選べる。Remove で部品を削除すると、その部品に関わる接続だけが消える。
@@ -246,6 +259,7 @@ Cello は太い弦の滑り出しを丸くし、Violin は弦の往復を 1 サ�
 - [Biscuit.RPP](Examples/Biscuit.RPP) では内蔵ビートを再生しながら左上でキットを替えられる。パッドを押し、ステップ上の **Kit** で追従、音色名で固定。下線が固定の目印。**All follow kit** で固定を一括解除する。
 - **Kick / Snare / CH / OH** を選ぶと左上に調整バーが出る。左右ドラッグでキックの減衰、スネアの胴鳴り、開閉別のハットの明るさを調整し、ダブルクリックで 50% に戻す。次の打音から反映される。
 - **Pattern** は REAPER のテンポに同期する。パッドを押して音を選び、下のステップをクリックすると通常、アクセント、休符の順に変わる。Shift + クリックでゴーストノート。ステップを編集すると自動で Pattern に切り替わる。
+- [Biscuit.lua](Actions/README.md#biscuit-のパターンを書き出す) で現在のパターンを標準 MIDI アイテムや Clips にコピーできる。書き出し先を鳴らすときは Source を MIDI にする。
 - **Load** で Four Floor、Pocket、Fill または Clear を選ぶと全パートを書き換える。FACTORY の音色変更では打ち込みを保持する。Swing は内蔵パターンにだけ効く。
 - **MIDI** が新規挿入時の初期設定。パッドの左から順に 36、38、39、42、46、43、50、37、56、49。CH で OH の余韻を止められる。
 
@@ -576,7 +590,7 @@ REAPER からは Output、グループ A の ADSR、Macro 1〜8、Assort Mix と
 
 Assort 左下の Factory presets と Charlotte 右上の FX + Mods presets から Peach Melba、Carousel、Sugar Glass、Praline Sundae、Sugar Dip、Honey Twist、Reel Cream、Ginger Snap、Sugar Rush、Cafe Creme、Mille Stripe を選べる。Empty rack は全レーンを空にする。
 
-**73 製品・221 音色**は REAPER の FX 画面上部のプリセット欄から選ぶ。一覧の名前には `PF ` が付く。初期値に戻すには Reset to factory default を選ぶ。編集した音色は「+」の Save preset で別名保存しておくと、配布音色の更新と区別できる。
+**74 製品・222 音色**は REAPER の FX 画面上部のプリセット欄から選ぶ。一覧の名前には `PF ` が付く。初期値に戻すには Reset to factory default を選ぶ。編集した音色は「+」の Save preset で別名保存しておくと、配布音色の更新と区別できる。
 
 音色が表示されないときは JSFX と同じ場所に対応するファイル（例 `crumb.jsfx.rpl`）があるか確認し、「+」の Import preset library から読み込む。同名の自作音色を残すには Import with new name を選ぶ。
 
@@ -586,6 +600,7 @@ Assort 左下の Factory presets と Charlotte 右上の FX + Mods presets か�
 
 | FX | プリセット |
 | --- | --- |
+| Patisserie | Honey Steps |
 | Biscuit | Arcade, Neon Room, Deep Pocket, Night Drive |
 
 | Sugar | Ramp, Pulse, A3 Tone |

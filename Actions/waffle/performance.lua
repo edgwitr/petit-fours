@@ -72,7 +72,7 @@ local function write(track,folder,origin,e,items)
     end
     r.MIDI_Sort(take)
   end
-  r.GetSetMediaItemTakeInfo_String(take,'P_NAME',e.col and 'Clips · S'..e.col or 'Euclidean rhythm',true)
+  r.GetSetMediaItemTakeInfo_String(take,'P_NAME',e.col and 'Clips · S'..e.col or clip.name or 'Euclidean rhythm',true)
 end
 
 local function transaction(ui,label,fn)

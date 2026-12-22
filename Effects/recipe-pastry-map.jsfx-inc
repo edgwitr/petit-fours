@@ -69,14 +69,14 @@ function pattern_coefficients() (
   prepare("memcpy(pastry_pattern(snapshot,i),pastry_pattern(model,i),pastry_pattern_width());");
   cycle_coefficients("pf_pattern(pastry_pattern(snapshot,i),c[1])");
 );
-function node(id,name,role,cells,addable) (
+function node(id,name,role,cells,group) (
   finish_coefficients(); kind=id;
   stage==0 ? width=max(width,cells);
-  stage==1 && addable ? (printf("j==%d ? %d :\n",menu,id); menu+=1;);
-  stage==2 && addable ? printf("k==%d ? 1 :\n",id);
+  stage==1 && group ? (printf("j==%d ? %d :\n",menu,id); menu+=1;);
+  stage==2 && group ? printf("k==%d ? %d :\n",id,group);
   stage==3 ? printf("k==%d ? \"%s\" :\n",id,name);
   stage==4 ? printf("k==%d ? \" / %s\" :\n",id,role);
-  stage==11 && addable ? printf("k==%d ? r[4]=75;\n",id);
+  stage==11 && group ? printf("k==%d ? r[4]=75;\n",id);
 );
 function adapter(engine,view) (
   stage==16 ? printf("view_kind==%d ? %s_view(selected,view_row) :\n",kind,view);

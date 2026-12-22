@@ -1,5 +1,11 @@
 # REAPER で試すこと
 
+## 追加メニュー、Honey Steps、Biscuit（2026-12-22）
+
+- [x] REAPER 7.86 で [Patisserie](tests/patisserie_gui.py) 450 件合格。検査用コピーで Chocolat と Whipped Cream の描画倍率 100% と 75% を目視。4 列 × 6 行で切れや重なりなし。実ウィンドウの幅変更と 150%・200% は未確認。
+- [x] 新規 FX の画面を開く前の TrackFX_SetPreset は初回失敗。画面を開くと PF Honey Steps が標準欄に現れ、Auto とマクロを確認。RPP 保存後の JS_SER は配布データと 468 バイト一致。マスター送信を切って約 2.2 秒再生しピーク 0.0944。聴感は未確認。
+- [x] [Biscuit と Rhythm](tests/rhythm_reaper.lua) を一時プロジェクトで実行。Pocket の Swing 25% で MIDI アイテムとセルを比較。960 PPQ のキック 0、ハット 780、スネア 1740 tick で強さ 112、48、45 を確認。重複拒否、Source 維持、Undo / Redo、保存と再読込も合格。
+
 ## Scoop、Molasses、Syrup、Peel（2026-12-22）
 
 - [x] macOS / REAPER 7.86。[Patisserie](tests/patisserie_gui.py) 450 件合格。Sesame と Poppy の連続打点、Scoop の入力選択と循環拒否、Fold の切替、Molasses の初期値・上下の変化量・目標値への到達、Syrup の音量追従、Peel の再トリガーと離鍵後の完走を含む。[保存検査](tests/patisserie_file.py) は通常版と 64 枠版の計 64 件で再保存したデータが一致。

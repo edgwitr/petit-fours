@@ -54,6 +54,8 @@ local function decode(lines)
   error('Incomplete project')
 end
 
+M.decode=decode
+
 local function wave(s)
   if #s<260 then return end
   local n=string.unpack('<f',s)

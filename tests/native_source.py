@@ -110,7 +110,7 @@ def host_sections(path):
 
 
 def preset_bank(path):
-    """Read slider-only REAPER libraries. Output parameters must stay unset."""
+    """Check slider slots and any expected serialized patch. Output parameters must stay unset."""
     from base64 import b64decode
     bank = path.with_suffix('.jsfx.rpl')
     lines = iter(bank.read_text().splitlines())
@@ -133,12 +133,20 @@ def preset_bank(path):
             if part == '  >':
                 break
             data.append(part.strip())
-        raw = b64decode(''.join(data), validate=True).decode()
+        header,sep,payload = b64decode(''.join(data), validate=True).partition(b'\0')
+        assert sep, bank
+        raw = header.decode() + '\0'
         values, _, title = raw.partition(' "')
         assert title == f'PF {name}"\0', (bank, name)
         slots = values.split()
         assert len(slots)==64, (bank, name)
-        assert all(v=='-' for v in slots[len(controls):]), (bank, name)
+        if path.stem=='patisserie':
+            import struct
+            from patisserie import honey_steps
+            assert name=='Honey Steps' and slots==['-18','-','1']+['0']*8+['-']*53
+            assert payload==struct.pack(f'<{len(honey_steps)}f',*honey_steps)
+        else:
+            assert not payload and all(v=='-' for v in slots[len(controls):]), (bank, name)
         for v, (lo, hi) in zip(slots, controls):
             assert lo <= float(v) <= hi, (bank, name, v)
         rows[name] = slots[:len(controls)]

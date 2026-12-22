@@ -1,4 +1,5 @@
 <?
+// Last field groups the Add menu: 0 fixed, 1 oscillators, 2 audio & level, 3 rhythm & logic, 4 modulation.
 // Stable IDs. Inputs and outputs use Audio=1, CV=2, Gate=4.
 
 node(4,"Bowl","Mixer",0,0);
@@ -38,7 +39,7 @@ dial(9,"Beats","%.3f",1,0.125,8,0.125,1);
 dial(10,"FM","%.2f st",0.5,0,24,0.01,0);
 dial(11,"Contour","%.2f st",0,-24,24,0.01,0);
 
-node(2,"Yeast","ADSR",3,1);
+node(2,"Yeast","ADSR",3,2);
 adapter(engine_envelope,"env");
 prepare("c[0]=pf_env_attack(s[5]); c[1]=pf_env_decay(s[6]);");
 prepare("c[2]=s[7]*0.01; c[3]=pf_env_release(s[8]);");
@@ -49,7 +50,7 @@ dial(6,"Decay","%.0f ms",120,1,3000,1,1);
 dial(7,"Sustain","%.0f %%",100,0,100,1,0);
 dial(8,"Release","%.0f ms",85,1,4000,1,1);
 
-node(3,"Salt","VCA",0,1);
+node(3,"Salt","VCA",0,2);
 adapter(engine_vca,"salt");
 smooth(4,"s[4]*0.01",fade_from_zero);
 inlet(1,"Audio",1,0);
@@ -91,7 +92,7 @@ dial(9,"Beats","%.3f",1,0.125,8,0.125,1);
 dial(10,"FM","%.2f st",0.5,0,24,0.01,0);
 dial(11,"Scan","%+.0f %%",50,-100,100,1,0);
 
-node(9,"Sift","Filter",2,1);
+node(9,"Sift","Filter",2,2);
 adapter(engine_filter,"sift");
 smooth(0,"s[6]",start_at_target);
 prepare("c[3]=pf_sift_d(s[7]);");
@@ -111,7 +112,7 @@ voice_dial(6,sift_cutoff);
 voice_dial(7,sift_reso);
 dial(8,"Depth","%+.2f oct",2,-4,4,0.01,0);
 
-node(10,"Ratio","Math",0,1);
+node(10,"Ratio","Math",0,4);
 adapter(engine_math,"ratio");
 smooth(0,"s[6]*0.01",start_at_target);
 smooth(1,"s[7]*0.01",start_at_target);
@@ -128,7 +129,7 @@ item("Mean");
 dial(6,"Amount A","%+.1f %%",100,-100,100,0.1,0);
 dial(7,"Amount B","%+.1f %%",100,-100,100,0.1,0);
 
-node(11,"Sesame","Step",2,1);
+node(11,"Sesame","Step",2,3);
 adapter(engine_cycle,"pattern");
 pattern_coefficients();
 outlet(1,"Out",2);
@@ -137,7 +138,7 @@ item("Note");
 item("Song");
 dial(6,"Cycle","%.2f beats",2,0.25,16,0.25,0);
 
-node(12,"Icing","Draw LFO",2,1);
+node(12,"Icing","Draw LFO",2,4);
 adapter(engine_cycle,"pattern");
 pattern_coefficients();
 outlet(1,"Out",2);
@@ -146,7 +147,7 @@ item("Note");
 item("Song");
 dial(6,"Cycle","%.2f beats",2,0.25,16,0.25,0);
 
-node(13,"Fold","Crossfade",0,1);
+node(13,"Fold","Crossfade",0,2);
 adapter(engine_fade,"fold");
 prepare("c[2]=pastry_input(snapshot,i,3);");
 smooth(4,"s[4]*0.01",start_at_target);
@@ -158,7 +159,7 @@ outlet(1,"Out",1);
 dial(4,"Blend","%.1f %%",0,0,100,0.1,0);
 dial(5,"Depth","%+.1f %%",50,-100,100,0.1,0);
 
-node(14,"Tapioca","Quantizer",3,1);
+node(14,"Tapioca","Quantizer",3,4);
 adapter(engine_scale,"pearl");
 prepare("c[0]=pf_scale_mask(s[5]);");
 inlet(1,"CV",2,0);
@@ -184,7 +185,7 @@ item("B");
 dial(7,"Center","%.0f",60,0,127,1,0);
 dial(8,"Span","%.0f st",12,1,48,1,0);
 
-node(15,"Poppy","Clock",2,1);
+node(15,"Poppy","Clock",2,3);
 adapter(engine_cycle,"clock");
 prepare("c[2]=s[7]*0.01;");
 cycle_coefficients("pf_clock_gate(c[1],c[2])");
@@ -195,7 +196,7 @@ item("Song");
 dial(6,"Cycle","%.3f",0.5,0.125,8,0.125,0);
 dial(7,"Width","%.0f %%",50,1,99,1,0);
 
-node(16,"Cutter","Comparator",0,1);
+node(16,"Cutter","Comparator",0,3);
 adapter(engine_compare,"trigger");
 inlet(1,"Signal",6,0);
 inlet(2,"Ref",6,0);
@@ -205,7 +206,7 @@ item("Above");
 item("Below");
 dial(6,"Threshold","%+.0f %%",0,-100,100,1,0);
 
-node(17,"Sprinkle","S&H",3,1);
+node(17,"Sprinkle","S&H",3,4);
 adapter(engine_hold,"trigger");
 inlet(1,"Input",6,0);
 inlet(2,"Clock",6,0);
@@ -214,7 +215,7 @@ choice(5,1);
 item("Random");
 item("Hold");
 
-node(18,"Oat","Sampler",14,1);
+node(18,"Oat","Sampler",14,2);
 adapter(engine_sampler,"slice");
 prepare("c[0]=pastry_input(snapshot,i,3); c[1]=pastry_input(snapshot,i,4); c[2]=pastry_input(snapshot,i,5);");
 smooth(3,"s[9]*0.01",start_at_target);
@@ -291,7 +292,7 @@ voice_dial(6,slice_pos);
 voice_dial(7,grain_size);
 dial(8,"CV amount","%+.0f %%",100,-100,100,1,0);
 
-node(22,"Millet","Euclidean",6,1);
+node(22,"Millet","Euclidean",6,3);
 adapter(engine_rhythm,"millet");
 inlet(1,"Clock",6,0);
 inlet(2,"Reset",6,0);
@@ -300,7 +301,7 @@ dial(5,"Steps","%.0f",8,1,128,1,0);
 dial(6,"Hits","%.0f",3,0,128,1,0);
 dial(7,"Rotation","%+.0f",0,-127,127,1,0);
 
-node(23,"Sieve","Logic",0,1);
+node(23,"Sieve","Logic",0,3);
 adapter(engine_logic,"logic");
 inlet(1,"A",6,0);
 inlet(2,"B",6,0);
@@ -312,7 +313,7 @@ item("XOR");
 item("A without B");
 item("NOT A");
 
-node(24,"Molasses","Slew",2,1);
+node(24,"Molasses","Slew",2,4);
 adapter(engine_slew,"motion");
 prepare("c[0]=pf_ramp_step(s[5],1); c[1]=pf_ramp_step(s[6],1);");
 inlet(1,"CV",6,0);
@@ -320,7 +321,7 @@ outlet(1,"Out",2);
 dial(5,"Rise","%.0f ms",80,1,4000,1,1);
 dial(6,"Fall","%.0f ms",80,1,4000,1,1);
 
-node(25,"Syrup","Follower",2,1);
+node(25,"Syrup","Follower",2,2);
 adapter(engine_follower,"motion");
 prepare("c[0]=pf_slew(s[5]*0.001); c[1]=pf_slew(s[6]*0.001); c[2]=pf_gain(s[7]);");
 inlet(1,"Audio",1,0);
@@ -329,7 +330,7 @@ dial(5,"Attack","%.0f ms",8,1,4000,1,1);
 dial(6,"Release","%.0f ms",180,1,4000,1,1);
 dial(7,"Boost","%.1f dB",6,0,36,0.1,0);
 
-node(26,"Peel","MSEG",3,1);
+node(26,"Peel","MSEG",3,4);
 adapter(engine_segments,"peel");
 prepare("j=0; loop(4,c[2*j]=s[8+j]; c[2*j+1]=s[4+j]*0.01; j+=1;);");
 inlet(1,"Trigger",6,midi_source);
@@ -343,7 +344,7 @@ dial(9,"Fall","%.0f ms",260,1,4000,1,1);
 dial(10,"Lift","%.0f ms",300,1,4000,1,1);
 dial(11,"Tail","%.0f ms",400,1,4000,1,1);
 
-node(27,"Scoop","Switch",0,1);
+node(27,"Scoop","Switch",0,3);
 adapter(engine_switch,"switch");
 prepare("c[0]=pastry_input(snapshot,i,3);");
 inlet(1,"A",6,0);

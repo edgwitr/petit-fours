@@ -127,6 +127,7 @@ spl0=spl1=pastry_tick();
 load_error>0 ? sprintf(#ui_hint,"Patch needs %d slots. Reopen in a larger build.",load_error) :
 load_error ? strcpy(#ui_hint,"Invalid or unsupported patch. Check the original before saving.") :
 strcpy(#ui_hint,!patch_ok ? "Invalid patch. Check connections." :
+  adding ? "Choose a module to add it to the patch." :
   slider3 && !model[2] ? "Add Sugar, connect it to Bowl, then press Run." :
   slider3 ? "Auto uses one voice. Play the project or use Run. MIDI outputs are idle." :
   can_start_keys() ? "Select Bowl, add Sugar and Salt, then tap Test A3." :
@@ -145,7 +146,7 @@ load_error ? (
   ui_ink(); ui_text(460,190,load_error>0 ? #needed : "Unsupported or invalid patch.",1,1);
   ui_text(460,220,archived_cells ? "Original data retained. Factory replaces it." : "Reopen the original without saving.",1,1);
 ) : (
-  targets_macro ? macro_targets() : (
+  targets_macro ? macro_targets() : adding ? add_menu() : (
     object_list();
     ui_caption(274,83,"PARAMETERS"); ui_ink(); ui_text(274,121,object_label(selected,#title),2,0);
     ui_caption(700,83,"I/O"); ui_caption(700,122,"INPUTS");

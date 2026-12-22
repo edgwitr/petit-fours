@@ -2,7 +2,8 @@
 <? pastry_slots=12; include("recipe-pastry-map.jsfx-inc"); ?>
 function pastry_menu_kind(j) (<? emit_nodes(1); ?> 0;);
 function pastry_menu_size() (<? printf("%d",menu); ?>;);
-function pastry_module(k) (<? emit_nodes(2); ?> 0;);
+function pastry_group(k) (<? emit_nodes(2); ?> 0;);
+function pastry_module(k) (pastry_group(k)>0;);
 function module_name(k) (<? emit_nodes(3); ?> "";);
 function module_role(k) (<? emit_nodes(4); ?> "";);
 function pastry_max_inputs() (<? printf("%d",max_in); ?>;);

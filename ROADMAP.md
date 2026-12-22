@@ -83,8 +83,10 @@
    - [x] Poppy → [Millet](Effects/millet.jsfx) でユークリッドリズムと分周、[Sieve](Effects/sieve.jsfx) でゲートの論理演算。単体版と Patisserie で処理を共有。[実機検査](GUI-CHECKS.md) で再開、先頭、負の回転、Reset を確認。
    - [x] [任意の打点と信号切替](Guide.md#好きな打点を描き音程を切り替える)。Sesame と Poppy を Sieve の AND で組み合わせて隣接打点を分離。音声は Fold、CV と Gate は Scoop で切り替える。Molasses で上昇・下降の速度を指定する。
    - [x] [Syrup と Peel](Guide.md#音量や打点で音色を動かす) を Patisserie に追加。声ごとの音量追従、4 区間の再トリガー、離鍵後の完走、マクロと配線の保存を検査。
-   - [ ] 追加メニューが 24 項目になり、縮小表示では文字とクリック範囲が小さい。次の部品追加前に一覧の配置を見直す。
-3. **製品間の連携**。Biscuit のパターンを標準 MIDI アイテムと Clips へ渡す。アクセント、ゴースト、Swing の保持を確認する。Clips の録音を Tart・Granita で再利用、Patisserie から他 FX の変調、Charlotte と Assort の組み合わせの再利用は、Pantry・標準リンク・FX チェーンで足りる範囲を先に確認する。
+   - [x] Patisserie の [追加メニュー](Guide.md#部品と配線) を用途別 4 列に整理。配線例を REAPER 標準プリセット PF Honey Steps に収録。
+3. **製品間の連携**
+   - [x] [Biscuit のパターン](Actions/README.md#biscuit-のパターンを書き出す) を標準 MIDI アイテムと Clips に渡す。アクセント、ゴースト、Swing、Undo / Redo と保存を実機で照合。
+   - [ ] Clips の録音を Tart・Granita で再利用、Patisserie から他 FX の変調、Charlotte と Assort の組み合わせの再利用は、Pantry・標準リンク・FX チェーンで足りる範囲を先に確認する。
 4. **Lua の制作手順**。Track Search・Track Sets・FX Flow に続き、下記のお気に入り FX、アイテムと MIDI ノートの検索・絞り込み、パラメーターの一括変更を比較する。空振り時の選択維持と一度の Undo を基準にする。
 
 ### 素材をプロジェクトと一緒に持ち運ぶ

@@ -46,39 +46,47 @@ function start_keys() local(osc,amp) (
     selected=amp; page=mix_page=adding=ui_click=0;
   );
 );
-function object_list() local(n,i,id,pos,j,h,rows,p) (
+function add_menu() local(col,x,y,j,k) (
+  ui_panel(16,58,942,430);
+  ui_button(142,68,82,30,"Cancel",0) ? (adding=ui_click=0;);
+  ui_caption(30,83,"OBJECTS");
+  col=1; loop(4,
+    x=30+230*(col-1); y=155;
+    ui_caption(x,127,col==1 ? "OSCILLATORS" : col==2 ? "AUDIO & LEVEL" :
+      col==3 ? "RHYTHM & LOGIC" : "MODULATION");
+    j=0; loop(pastry_menu_size(),
+      k=pastry_menu_kind(j); j+=1;
+      pastry_group(k)==col ? (
+        sprintf(#item,"%s%s",module_name(k),module_role(k));
+        ui_button(x,y,221,44,#item,0) ? object_add(k);
+        y+=52;
+      );
+    );
+    col+=1;
+  );
+);
+function object_list() local(n,i,id,pos,j,rows,p) (
   rows=object_rows();
   n=pastry_count(model);
   selected<1 || !pastry_kind(model,selected) ? selected=n ? model[2] : pastry_bowl();
   ui_caption(30,83,"OBJECTS");
-  n<pastry_capacity() ? (
-    ui_button(142,68,82,30,adding ? "Cancel" : "+ Add",adding) ? adding=!adding;
-  ) : (adding=0; ui_dim(); sprintf(#full,"%d / %d",n,n); ui_text(182,83,#full,3,1););
+  n<pastry_capacity() && ui_button(142,68,82,30,"+ Add",0) ? (adding=1; ui_click=0;);
+  n>=pastry_capacity() ? (ui_dim(); sprintf(#full,"%d / %d",n,n); ui_text(182,83,#full,3,1););
   pos=-1;
-  adding ? (
-    h=floor(370/pastry_menu_size());
-    j=0; loop(pastry_menu_size(),
-      i=pastry_menu_kind(j);
-      sprintf(#item,"+ %s%s",module_name(i),module_role(i));
-      ui_button(30,109+h*j,194,h-2,#item,0) ? object_add(i);
-      j+=1;
-    );
-  ) : (
-    page=min(page,ui_page_for(n-1,rows));
-    p=ui_pager(30,303,194,n,rows,page);
-    i=p*rows;
-    p!=page ? selected=model[2+i];
-    page=p;
-    j=0; loop(min(rows,n-i),
-      id=model[2+i];
-      ui_button(30,109+32*j,194,29,object_label(id,#item),selected==id) ? selected=id;
-      selected==id ? pos=i;
-      i+=1; j+=1;
-    );
-    ui_button(30,334,194,32,"Bowl / Mixer",selected==pastry_bowl()) ? selected=pastry_bowl();
-    ui_button(30,371,194,32,"Plate / Output",selected==pastry_plate()) ? selected=pastry_plate();
-    ui_button(30,408,194,23,"MIDI / Keyboard",selected==pastry_midi()) ? selected=pastry_midi();
+  page=min(page,ui_page_for(n-1,rows));
+  p=ui_pager(30,303,194,n,rows,page);
+  i=p*rows;
+  p!=page ? selected=model[2+i];
+  page=p;
+  j=0; loop(min(rows,n-i),
+    id=model[2+i];
+    ui_button(30,109+32*j,194,29,object_label(id,#item),selected==id) ? selected=id;
+    selected==id ? pos=i;
+    i+=1; j+=1;
   );
+  ui_button(30,334,194,32,"Bowl / Mixer",selected==pastry_bowl()) ? selected=pastry_bowl();
+  ui_button(30,371,194,32,"Plate / Output",selected==pastry_plate()) ? selected=pastry_plate();
+  ui_button(30,408,194,23,"MIDI / Keyboard",selected==pastry_midi()) ? selected=pastry_midi();
   pos>=0 && !adding ? (
     ui_button(30,433,46,34,"Up",0) ? (pastry_move(pos,-1); page=ui_page_for(pos-1,rows););
     ui_button(80,433,56,34,"Down",0) ? (pastry_move(pos,1); page=ui_page_for(min(n-1,pos+1),rows););

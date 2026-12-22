@@ -74,7 +74,7 @@ for block in nodes:
     assert (engine in engines if int(addable) else engine=='fixed') and view in panels, name
     used_engines.add(engine)
     used_panels.add(view)
-    assert 0 <= int(width) and addable in ('0','1')
+    assert 0 <= int(width) and 0<=int(addable)<=4
     if int(addable):
         assert parts.pop(int(kind)) == name.strip('"'), name
     inputs = dict(re.findall(r'^inlet\(\d+,"([^"]+)",(\d+)', body, re.M))
@@ -107,6 +107,8 @@ for block in nodes:
         assert int(default)<items.count('item('), name
 assert not parts, parts
 assert len(kinds)==27
+groups=[int(b.split(');',1)[0].split(',')[-1]) for b in nodes]
+assert all(groups.count(i)==6 for i in range(1,5))
 assert used_engines==set(engines)|{'fixed'} and used_panels==set(panels)
 stack = (fx/'recipe-stack-rows.jsfx-inc').read_text()
 rows = re.findall(r'^generator\((\d+),"([^"]+)",(\d+),([01]),"([^"]+)","(\w+)"\);',stack,re.M)
