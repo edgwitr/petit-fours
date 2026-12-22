@@ -7,6 +7,9 @@ import subprocess
 import sys
 import wave
 
+if not Path(__file__).with_name('transfer.cpp').is_file():
+    sys.exit('Archived C++ experiment. Use the full checkout at 9e384a2 (see README.md).')
+
 root=Path(sys.argv[1]).resolve()
 here=Path(__file__).resolve().parent
 assert root.parent==Path('/tmp').resolve() and root.name.startswith('PFHost.')

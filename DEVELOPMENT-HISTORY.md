@@ -315,7 +315,7 @@
 
 ### [Tiramisu ／ Multisampler の設計案](Design/Tiramisu.md)
 
-[操作見本](Design/Tiramisu.html) は音を出さずに打鍵の強さと発音する層の関係を確認できる。単体版の試奏は [AfterDinner.RPP](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/AfterDinner.RPP)。
+[設計時の操作見本](https://github.com/edgwitr/petit-fours/blob/9e384a2f2b590ca8512652bbe1331a10d72992f7/Design/Tiramisu.html) で打鍵の強さと発音する層の関係を確認した。単体版の試奏は [AfterDinner.RPP](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/AfterDinner.RPP)。
 
 - Slice は 1 素材をすぐ弾ける軽量機として維持する。Granita は粒状合成を担当する。
 - A 実装済み。単体 Tiramisu の内蔵音、鍵域・強弱分割、レイヤー、ペダル、8打鍵と試奏。共用の zones、voice、Yeast を使用。

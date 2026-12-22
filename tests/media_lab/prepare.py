@@ -7,6 +7,9 @@ import sys
 import wave
 from pathlib import Path
 
+if not Path(__file__).with_name('probe.cpp').is_file():
+    sys.exit('Archived C++ experiment. Use the full checkout at 9e384a2 (see README.md).')
+
 root=Path(sys.argv[1]).resolve()
 assert root.parent == Path('/tmp').resolve() and root.name.startswith('PFHost.')
 assert (root/'REAPER.app').is_dir() and (root/'reaper.ini').exists()
