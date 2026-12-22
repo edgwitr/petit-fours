@@ -80,7 +80,7 @@ function tir_event(status,key,vel) (
 );
 // Stage the entire drop before publishing. Shared tapes are never overwritten.
 function tir_matches(id,t,n,hz,ch) (n==t[0] && hz==t[1] && ch==tir_channels(id)[0];);
-function tir_stage(path,i) local(id,n,t) (
+function tir_stage(path,i,ingest) local(id,n,t) (
   id=2; while(id<=8 && tir_refs(model,id))(id+=1;);
   id>8 ? (id=tir_row(model,i)[0]; tir_builtin(id) || tir_refs(model,id)>1 ? id=0;);
   relink ? id=relink; t=tir_tape(id ? id : 1);
@@ -89,6 +89,8 @@ function tir_stage(path,i) local(id,n,t) (
     drop.truncated ? 3 : n<2 ? 4 :
     relink && !tir_matches(id,t,n,drop.rate,drop.channels) ? 7 : (
       strcpy(#tir_pending,path); drop_shared=relink; relink=0;
+      drop_link=ingest || drop_shared;
+      ingest ? pf_pantry_send(scratch,n,drop.rate,drop.channels);
       drop_ch=drop.channels; drop_n=n; drop_rate=drop.rate; drop_row=i; pending=id; 0;
     );
   );
@@ -104,7 +106,21 @@ function tir_listen(id) local(p,v) (
     v[8]=v[9]=v[10]=1; v[11]=v[12]=v[14]=0; v[13]=1;
   );
 );
-function tir_block() local(i,t,z,p,n,state) (
+function tir_restore(i,t) local(n) (
+  n=recall.pf_media_load(pf_pantry_open(900+i),t+2,scratch,tir_limit(),0,1);
+  !recall.truncated && tir_matches(i,t,n,recall.rate,recall.channels);
+);
+function tir_block() local(i,t,z,p,state) (
+  !rebind && !pending && pantry_seen!=gmem[2] ? (
+    i=2; loop(7,
+      tir_mode(i)[0]==2 && !strncmp(900+i,"Pantry/",7) ? (
+        t=tir_tape(i);
+        tir_restore(i,t) ? (
+          tir_mode(i)[0]=1; pf_source_audio(bank,tir_count(),i,t,tir_channels(i)[0]); revision+=1;
+        );
+      ); i+=1;
+    ); pantry_seen=gmem[2];
+  );
   rebind || panic ? (
     memset(0,0,events); memset(lit,0,32); memset(turns,0,128*8);
     memset(preview_turns,0,128*8); panic=preview=0;
@@ -112,20 +128,17 @@ function tir_block() local(i,t,z,p,n,state) (
   rebind ? (
     i=1; loop(tir_count(),
       t=tir_tape(i); state=tir_mode(i);
-      state[0] ? (
-        n=recall.pf_media_load(file_open(900+i),t+2,scratch,tir_limit(),0,1);
-        state[0]=!recall.truncated && tir_matches(i,t,n,recall.rate,recall.channels) ? 1 : 2;
-      );
+      state[0] ? state[0]=tir_restore(i,t) ? 1 : 2;
       pf_source_audio(bank,tir_count(),i,state[0]==2 ? 0 : t,tir_channels(i)[0]); i+=1;
     ); revision+=1;
-    rebind=0;
+    rebind=0; pantry_seen=gmem[2];
   );
-  pending ? (
+  pending && pf_pantry_ready(#tir_pending) ? (
     t=tir_tape(pending); pf_source_audio(bank,tir_count(),pending,t,drop_ch);
     tir_channels(pending)[0]=drop_ch;
     t[0]=drop_n; t[1]=drop_rate; memcpy(t+2,scratch,drop_n*drop_ch);
     strcpy(900+pending,#tir_pending);
-    tir_mode(pending)[0]=drop_shared ? 1 : 0;
+    tir_mode(pending)[0]=drop_link ? 1 : 0;
     !drop_shared ? (z=tir_row(model,drop_row); z[0]=pending; z[6]=z[7]=0;);
     revision+=1; pending=0; sliderchange(-1);
   );

@@ -1,8 +1,9 @@
--- Convert native mono tape banks before import. Never edit an INI or RPP.
+-- Convert native tape banks before import. Never edit an INI or RPP.
 local root=debug.getinfo(1,'S').source:match('^@(.+[/\\])')
 local media=dofile(root..'media.lua')
 local M={}
-local titles={['Tart (Sampler)']=true,['Granita (Granular Sampler)']=true}
+local multi='Tiramisu (Multisampler)'
+local titles={[multi]=true,['Tart (Sampler)']=true,['Granita (Granular Sampler)']=true}
 local function read(path,max)
   local f <close> = assert(io.open(path,'rb'))
   assert(f:seek('end')<=max,'Oversized file')
@@ -10,23 +11,25 @@ local function read(path,max)
   return f:read('a')
 end
 
-local function name(data)
+local function name(data,ch)
+  ch=ch or 1
   local n,hz=string.unpack('<ff',data)
-  assert(n>=2 and n<=768000 and n%1==0 and hz>=8000 and hz<=768000 and hz%1==0 and #data==8+4*n,'Invalid tape')
+  assert(n>=2 and n<=(ch==2 and 576000 or 768000) and n%1==0 and hz>=8000 and hz<=768000 and hz%1==0 and #data==8+4*n*ch,'Invalid tape')
   for i=9,#data,4 do assert(math.abs((string.unpack('<f',data,i)))<math.huge,'Invalid PCM') end
-  local id=0
+  local id=ch==2 and 1 or 0
   for i=1,#data do id=id*31+data:byte(i) end
   return ('PF-%016x.wav'):format(id)
 end
 M.name=name
 
 local function fromWave(path,file)
-  local w=read(path,3072044)
-  local hz=string.unpack('<I4',w,25)
+  local w=read(path,4608044)
+  local ch,hz=string.unpack('<I2I4',w,23)
+  assert(ch==1 or ch==2)
   local pcm=w:sub(45)
-  local data=string.pack('<ff',#pcm/4,hz)..pcm
-  assert(name(data)==file and w==media.wavBytes({pcm=pcm,ch=1,hz=hz}),'Invalid Pantry WAV')
-  return data,w
+  local data=string.pack('<ff',#pcm/(4*ch),hz)..pcm
+  assert(name(data,ch)==file and w==media.wavBytes({pcm=pcm,ch=ch,hz=hz}),'Invalid Pantry WAV')
+  return data,w,ch
 end
 
 local function reference(data,folder)
@@ -68,15 +71,44 @@ local function folderName(folder)
   return folder
 end
 
-function M.convert(src,dest,dataDir,folder,pack)
-  local dir=dataDir..'/'..folderName(folder)..'/'
+local function store(dir,put,pcm,hz,ch)
+  local file=name(string.pack('<ff',#pcm/(4*ch),hz)..pcm,ch)
+  put(dir..'/'..file,media.wavBytes({pcm=pcm,ch=ch,hz=hz}),true)
+  return file
+end
+
+local function convertMap(data,folder,dir,put,pack)
+  local parts,at={},1
+  assert(media.multisample(data,function(path,n,hz,ch,start,first,last)
+    parts[#parts+1]=data:sub(at,start-1)
+    local pcm=''
+    if pack then
+      local file=assert(n<0 and path:match('^'..folder..'/(PF%-%x+%.wav)$'),'Expected Pantry links')
+      assert(#file==23)
+      local tape,_,channels=fromWave(dir..file,file)
+      assert(channels==ch and tape:sub(1,8)==string.pack('<ff',-n,hz),'Changed tape')
+      path,pcm=file,tape:sub(9)
+    else
+      assert(n>0,'Expected embedded tapes')
+      path=folder..'/'..store(dir,put,data:sub(first,last-1),hz,ch)
+    end
+    parts[#parts+1]=string.pack('<fffs4',-n,hz,ch,path)..string.rep('\0',-#path%4)..pcm
+    at=last
+  end),'Invalid Tiramisu map')
+  parts[#parts+1]=data:sub(at)
+  return table.concat(parts)
+end
+
+function M.convert(src,dest,dataDir,folder,pack,custom)
+  local dir=(custom or dataDir..'/'..folderName(folder))..'/'
   return transaction(function(put)
     local f <close> = assert(io.open(src,'rb'))
     assert(f:seek('end')<=32*1024*1024,'Bank too large')
     f:seek('set')
     local function line() return (assert(f:read('l')):gsub('\r$','')) end
     local title=line()
-    assert(titles[title:match('^<REAPER_PRESET_LIBRARY "JS: Petit Fours %- (.+)"$')],'Unsupported product')
+    local product=title:match('^<REAPER_PRESET_LIBRARY "JS: Petit Fours %- (.+)"$')
+    assert(titles[product],'Unsupported product')
     local out={title}
     local seen,size={},0
     while true do
@@ -96,13 +128,17 @@ function M.convert(src,dest,dataDir,folder,pack)
         count=count+1
       end
       assert(count==64)
-      if pack then
+      if product==multi then
+        data=convertMap(data,folder,dir,put,pack)
+      elseif pack then
         local file=reference(data,folder)
-        data=fromWave(dir..file,file)
+        local tape,_,ch=fromWave(dir..file,file)
+        assert(ch==1,'Mono tape required')
+        data=tape
       else
-        local file=name(data)
-        local _,hz=string.unpack('<ff',data)
-        put(dir..file,media.wavBytes({pcm=data:sub(9),ch=1,hz=hz}),true)
+        local n,hz=string.unpack('<ff',data)
+        assert(#data==8+4*n)
+        local file=store(dir,put,data:sub(9),hz,1)
         local path=folder..'/'..file
         data=string.pack('<fs4',-1,path)..string.rep('\0',-#path%4)
       end
@@ -122,12 +158,17 @@ local function references(rpp,folder)
   local files={}
   for line in f:lines() do
     local fx=line:match('^%s*<JS "?petit%-fours[/\\](%a+)%.jsfx"?%s')
-    if fx=='slice' or fx=='granita' then
+    if fx=='slice' or fx=='granita' or fx=='tiramisu' then
       assert(f:read('l'))
       assert(assert(f:read('l')):match('^%s*>%s*$'))
       if assert(f:read('l')):match('^%s*<JS_SER%s*$') then
         local mark=f:seek()
-        if assert(f:read('l')):match('^%s*AACAv') then
+        if fx=='tiramisu' then
+          media.multisample(media.decode(f:lines()),function(path,n)
+            local file=n<0 and path:match('^'..folder..'/(PF%-%x+%.wav)$')
+            if file and #file==23 then files[file]=true end
+          end)
+        elseif assert(f:read('l')):match('^%s*AACAv') then
           assert(f:seek('set',mark))
           local data=media.decode(f:lines())
           if data:sub(9,9+#folder)==folder..'/' then files[reference(data,folder)]=true end
@@ -139,8 +180,8 @@ local function references(rpp,folder)
 end
 
 -- restore=nil reconciles both directions. Never overwrite conflicting files.
-function M.sync(rpp,dataDir,folder,mediaDir,restore)
-  local dir=dataDir..'/'..folderName(folder)
+function M.sync(rpp,dataDir,folder,mediaDir,restore,custom)
+  local dir=custom or dataDir..'/'..folderName(folder)
   local restored=0
   local count=transaction(function(put)
     local num=0
@@ -151,10 +192,10 @@ function M.sync(rpp,dataDir,folder,mediaDir,restore)
       if toPool then src,dest=dest,src end
       local target=dest..'/'..file
       if reaper.file_exists(target) then
-        assert(read(src..'/'..file,3072044)==read(target,3072044),'Destination conflict: '..target)
+        assert(read(src..'/'..file,4608044)==read(target,4608044),'Destination conflict: '..target)
       else
         local _,wav=fromWave(src..'/'..file,file)
-        if reaper.RecursiveCreateDirectory then reaper.RecursiveCreateDirectory(dest,0) end
+        if (not custom or not toPool) and reaper.RecursiveCreateDirectory then reaper.RecursiveCreateDirectory(dest,0) end
         if toPool then restored=restored+1 end
         put(target,wav,true)
       end
@@ -166,14 +207,19 @@ function M.sync(rpp,dataDir,folder,mediaDir,restore)
 end
 
 local r=reaper
+local function location()
+  local path=r.GetExtState('PetitFours','PantryPath')
+  if path~='' then return path end
+end
+
 local function signal()
-  -- Same named memory as both instruments. No PCM or project data here.
+  -- Notify missing links only after a verified write.
   r.gmem_attach('PetitFoursTheme')
   r.gmem_write(2,r.gmem_read(2)+1)
 end
 function M.project(path)
   local parent=assert(path:match('^(.*[/\\])[^/\\]+$'),'Save the project first')
-  local n,restored=M.sync(path,r.GetResourcePath()..'/Data','Pantry',parent..'Media')
+  local n,restored=M.sync(path,r.GetResourcePath()..'/Data','Pantry',parent..'Media',nil,location())
   if restored>0 then signal() end
   return n,restored
 end
@@ -182,21 +228,68 @@ function M.bank(src,pack)
   local stem=assert(src:match('^(.*)%.[rR][pP][lL]$'),'Choose a .rpl file')
   local dest=stem..(pack and ' - Portable.rpl' or ' - Pantry.rpl')
   local data=r.GetResourcePath()..'/Data'
-  if not pack then r.RecursiveCreateDirectory(data..'/Pantry',0) end
-  local n=M.convert(src,dest,data,'Pantry',pack)
+  if not pack and not location() then r.RecursiveCreateDirectory(data..'/Pantry',0) end
+  local n=M.convert(src,dest,data,'Pantry',pack,location())
   if not pack then signal() end
   return dest,n
+end
+
+-- The GUI publishes already decoded samples. Never open a path supplied by a drop request.
+-- 3 enabled, 4 ticket, 5 status, 6..8 dimensions, 9 deadline, 10..32 result,
+-- 40..940 UTF-8 directory, 1024 onwards interleaved PCM. One outstanding request.
+local function receive()
+  local get,set=r.gmem_read,r.gmem_write
+  local ticket=get(4)
+  if ticket==0 or get(5)~=1 then return end
+  local ok,file=pcall(function()
+    local n,hz,ch=get(6),get(7),get(8)
+    assert((ch==1 or ch==2) and n%1==0 and n>=2 and n<=(ch==1 and 768000 or 576000))
+    assert(hz>=8000 and hz<=768000 and hz%1==0)
+    local blocks,part={},{}
+    for i=1,n*ch do
+      part[#part+1]=string.pack('<f',get(1023+i))
+      if #part==4096 or i==n*ch then blocks[#blocks+1]=table.concat(part);part={} end
+    end
+    local pcm=table.concat(blocks)
+    local dir=location()
+    if not dir then
+      dir=r.GetResourcePath()..'/Data/Pantry'
+      r.RecursiveCreateDirectory(dir,0)
+    end
+    assert(get(4)==ticket and get(5)==1,'Drop cancelled')
+    return transaction(function(put) return store(dir..'/',put,pcm,hz,ch) end)
+  end)
+  if get(4)~=ticket then return end
+  if ok then
+    for i=1,#file do set(9+i,file:byte(i)) end
+    set(5,2)
+  else
+    set(5,-1)
+    r.ShowConsoleMsg('Pantry • keeping original link: '..tostring(file)..'\n')
+  end
 end
 
 function M.watch()
   local key='PantryOwner'
   local owner=r.genGuid()
   r.SetExtState('PetitFours',key,owner,false)
+  r.gmem_attach('PetitFoursTheme')
+  local path=location() or ''
+  local set=r.gmem_write
+  set(3,0)
+  for i=1,#path do set(40+i,path:byte(i)) end
+  set(40,#path)
+  set(3,1)
+  signal()
+  r.atexit(function()
+    if r.GetExtState('PetitFours',key)==owner then set(3,0) end
+  end)
   local known,nextCheck={},0
   local function tick()
     local now=r.time_precise()
+    if r.GetExtState('PetitFours',key)~=owner then return end
+    receive()
     if now>=nextCheck then
-      if r.GetExtState('PetitFours',key)~=owner then return end
       nextCheck=now+0.3
       local active={}
       local i=0

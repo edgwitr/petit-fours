@@ -11,16 +11,18 @@ function pf_capture_init() (
   recording=request=pending=0;
   ext_tail_size=-1;
 );
-function pf_tape_stage(path) local(n) (
-  n=drop.pf_media_read(file_open(path),staging,staging,pf_tape_limit(),0);
+function pf_tape_stage(path,ingest) local(n) (
+  n=drop.pf_media_read(pf_pantry_open(path),staging,staging,pf_tape_limit(),0);
   n>1 ? (
     strcpy(#staged_path,path);
+    staged_link=ingest || linked;
+    ingest ? pf_pantry_send(staging,n,drop.rate,1);
     pending=n;
   );
   n>1;
 );
 function pf_tape_restore() local(n) (
-  n=recall.pf_media_read(file_open(#tape_path),samples,staging,pf_tape_limit(),0);
+  n=recall.pf_media_read(pf_pantry_open(#tape_path),samples,staging,pf_tape_limit(),0);
   tape[0]=n>1 ? n : 0; tape[1]=recall.rate;
   shortened=recall.truncated;
   pantry_seen=gmem[2]; restore_link=0;
@@ -33,12 +35,12 @@ function pf_capture_block() (
     !strncmp(#tape_path,"Pantry/",7) ? restore_link=1;
   );
   restore_link ? pf_tape_restore();
-  pending ? (
+  pending && pf_pantry_ready(#staged_path) ? (
     memset(0,0,voices*stride);
     memcpy(samples,staging,pending);
     tape[0]=pending; tape[1]=drop.rate;
     shortened=drop.truncated;
-    strcpy(#tape_path,#staged_path);
+    strcpy(#tape_path,#staged_path); linked=staged_link;
     recording=rejected=pending=0;
     sliderchange(-1);
   );
@@ -61,7 +63,7 @@ function pf_capture_save() local(base,n,rate) (
     );
   ) : (
     memset(0,0,8*16);
-    recording=request=pending=linked=restore_link=shortened=rejected=0;
+    pantry_ticket=recording=request=pending=linked=restore_link=shortened=rejected=0;
     strcpy(#tape_path,"");
     base[0]=base[1]=0;
     file_avail(0)>0 ? (
@@ -102,7 +104,7 @@ local(p,v,ratio,n,sum,trigger) (
 function ui_capture(w,cursor) local(n,j,x,y,prev,ready) (
   ui_panel(14,178,w+144,100);
   ready=!pending && !request && !restore_link;
-  ui_read_drop() && ready && !recording ? rejected=!pf_tape_stage(#drop_path);
+  ui_read_drop() && ready && !recording ? rejected=!pf_tape_stage(#drop_path,1);
   n=tape[0];
   ui_button(24,188,108,29,recording ? "Stop" : "Capture",recording) && ready && !pending ? request=1;
   n>1 ? (
@@ -124,7 +126,7 @@ function ui_capture(w,cursor) local(n,j,x,y,prev,ready) (
       linked=!linked; rejected=0; ui_changed();
     );
     ui_button(116,285,70,24,"Reload",0) && ready && !pending ?
-      rejected=!pf_tape_stage(#tape_path);
+      rejected=!pf_tape_stage(#tape_path,0);
     pf_media_basename(#clip_label,#tape_path);
     rejected ? ui_warning() : ui_dim();
     gfx_setfont(3); gfx_x=196*ui_s; gfx_y=285*ui_s;

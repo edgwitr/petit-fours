@@ -269,7 +269,7 @@ function tir_panel() local(choice,dropped) (
     );
     tir_map_panel(); tir_list(); tir_zone_panel();
     tir_wave();
-    dropped ? notice=tir_stage(#drop_path,selected);
+    dropped ? notice=tir_stage(#drop_path,selected,1);
     tir_strip(2,432,7,152,"Attack","%.0f ms",1,1000,1,3,1);
     tir_strip(3,596,7,152,"Release","%.0f ms",5,3000,1,180,1);
     tir_strip(1,760,7,152,"Output","%.1f dB",-60,0,0.1,-15,0);

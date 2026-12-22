@@ -92,18 +92,23 @@ end
 -- and padded to whole 32-bit cells. Never open a link from another project.
 local prefix=2+32*(8+3)
 local mapSize=prefix+32*15
-local function multisample(s)
+local function multisample(s,visitSlot)
   if #s<4*mapSize or string.unpack('<f',s)~=4 then return end
   local assets,p={},4*mapSize+1
   for id=2,8 do
-    local n,hz,ch,size
+    local start,n,hz,ch,size=p
     n,p=string.unpack('<f',s,p)
     if n~=0 then
       hz,ch,size,p=string.unpack('<ffI4',s,p)
       assert(dimensions(math.abs(n),hz,ch,576000) and size<=16384,'Invalid tape header')
       local name=s:sub(p,p+size-1)
       p=p+((size+3)//4)*4
-      if n>0 then
+      if visitSlot then
+        local first=p
+        if n>0 then p=p+4*n*ch end
+        assert(p<=#s+1,'Truncated tape')
+        visitSlot(name,n,hz,ch,start,first,p)
+      elseif n>0 then
         name=name:gsub('.*[/\\]',''):gsub('[%c|]',' ')
         assets[#assets+1]=sample(s,p,n,hz,ch,('Slot %d %s'):format(id,name))
         p=p+4*n*ch
@@ -113,6 +118,8 @@ local function multisample(s)
   assert(p==#s+1,'Invalid tape bank')
   return assets
 end
+
+M.multisample=multisample
 
 -- A rack writes each referenced tape once, then an optional table.
 -- Validate the complete suffix before returning any candidate.

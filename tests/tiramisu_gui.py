@@ -63,7 +63,7 @@ qa_wheel=qa_menu=qa_cap=qa_x=qa_y=0;
       test(tir_mode(3)[0]==1 && tir_tape(3)[2]==0.75 && tir_tape(3)[3]==-0.25,"linked");
     ) : (
       test(tir_mode(3)[0]==2 && !tir_row(plan,32)[0],"offline");
-      relink=3; test(!tir_stage("FOLDER/coffee.wav",32),"relink"); tir_block();
+      relink=3; test(!tir_stage("FOLDER/coffee.wav",32,0),"relink"); tir_block();
       test(tir_mode(3)[0]==1 && tir_row(plan,32)[6]==64,"recovered");
     );
     frame=100;
@@ -73,7 +73,7 @@ qa_wheel=qa_menu=qa_cap=qa_x=qa_y=0;
     tir_channels(2)[0]=1; tir_tape(2)[0]=256; tir_tape(2)[1]=32000;
     rebind=1; tir_block(); test(tir_mode(2)[0]==2,"channel mismatch");
     qa_time=time_precise();
-    test(!tir_stage("FOLDER/long.wav",1),"long"); tir_block();
+    test(!tir_stage("FOLDER/long.wav",1,0),"long"); tir_block();
     qa_ms=1000*(time_precise()-qa_time);
     test(tir_tape(2)[0]==576000 && tir_tape(2)[1152001]==-0.25,"last");
     tir_factory(model,2); revision+=1; tir_block();
@@ -203,7 +203,7 @@ frame==10 ? (
   test(model[1]==3,"remove");
   loop(3,tir_add(model,3,0,0););
   test(!tir_add(model,3,0,0) && model[1]==6,"depth");
-  test(!tir_stage("FOLDER/coffee.wav",3),"load"); tir_block();
+  test(!tir_stage("FOLDER/coffee.wav",3,0),"load"); tir_block();
   tir_listen(2); loop(80,tir_sample(););
   test(spl0>0 && abs(spl0+3*spl1)<0.00001,"stereo");
   probe_v=tir_first(128);
@@ -215,7 +215,7 @@ frame==10 ? (
   tir_tape(2)[16]=0.75; qa_gen.pf_sampler_tick(probe_v,101);
   test(probe_v[4]>=2 && probe_v[4]<8,"wrap");
   test(tir_refs(model,1)==5 && tir_refs(model,2)==1,"shared");
-  test(tir_stage("FOLDER/missing.wav",3)==4 && !pending,"missing");
+  test(tir_stage("FOLDER/missing.wav",3,0)==4 && !pending,"missing");
   tir_factory(model,1); tir_row(model,1)[0]=2;
   j=1; loop(31,tir_add(model,j,1,j); j+=1;);
   test(tir_valid_map(model) && model[1]==32 && !tir_add(model,32,1,32),"full");
@@ -232,7 +232,7 @@ frame==22 ? test(tir_row(plan,3)[6]==64 && revision==saved_rev+1,"wave");
 frame==25 ? test(slider2>3 && !ui_active,"amp");
 frame==27 ? (
   test(sources_tab,"tab");
-  test(!tir_stage("FOLDER/linked.wav",32),"second"); tir_block(); tir_select(32);
+  test(!tir_stage("FOLDER/linked.wav",32,0),"second"); tir_block(); tir_select(32);
   tir_row(model,32)[6]=64;
   pf_link_set(tir_meta(model,32)+1,4,-12,0); slider8=100;
   revision+=1; panic=1; tir_block();

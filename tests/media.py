@@ -71,11 +71,11 @@ function check(ok,tag) (
   ) : (
     check(exact.pf_media_read(file_open(#berry),staging,staging,256,0)==256 && !exact.truncated,"exact");
     check(shorter.pf_media_read(file_open(#berry),staging,staging,255,0)==255 && shorter.truncated,"limit");
-    check(pf_tape_stage(#berry) && !tape[0],"stage");
+    check(pf_tape_stage(#berry,0) && !tape[0],"stage");
     pf_capture_block();
     check(tape[0]==256 && tape[1]==32000 && samples[0]==0.25 && samples[255]==0.25,"stereo");
-    check(!pf_tape_stage(#missing) && tape[0]==256 && !pending,"keep");
-    check(!pf_tape_stage("FOLDER/surround.wav") && samples[0]==0.25,"channels");
+    check(!pf_tape_stage(#missing,0) && tape[0]==256 && !pending,"keep");
+    check(!pf_tape_stage("FOLDER/surround.wav",0) && samples[0]==0.25,"channels");
     check(pf_sample_read(samples,1.5,256)==0.25 && !pf_sample_read(samples,256,256),"bounds");
     pf_midi_event(144,60,80); pf_midi_event(144,60,90); pf_midi_event(145,60,100);
     pf_midi_event(144,60,0);

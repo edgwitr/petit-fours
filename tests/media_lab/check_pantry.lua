@@ -61,7 +61,12 @@ local now,owner,scheduled,checks=0,nil,nil,{}
 local tabs={{path='',dirty=0,rev=0},{path='b.RPP',dirty=0,rev=1}}
 function reaper.genGuid() return 'qa' end
 function reaper.SetExtState(_,_,v) owner=v end
-function reaper.GetExtState() return owner end
+function reaper.GetExtState(_,key) return key=='PantryOwner' and owner or '' end
+local shared={}
+function reaper.gmem_attach() end
+function reaper.gmem_write(i,x) shared[i]=x end
+function reaper.gmem_read(i) return shared[i] or 0 end
+function reaper.atexit() end
 function reaper.EnumProjects(i) local t=tabs[i+1];if t then return t,t.path end end
 function reaper.GetProjectStateChangeCount(t) return t.rev end
 function reaper.IsProjectDirty(t) return t.dirty end
@@ -86,3 +91,40 @@ assert(#checks==4 and checks[4]==a.path)
 owner='replacement';a.rev=3;tick()
 assert(#checks==4)
 print('Automatic restore, collection, tabs, first save, playback deferral, Save As and replacement OK')
+
+-- A custom root must not leak into a bank. Stereo slot 3, all other slots empty.
+local custom=dir..'Media'
+local pcm=string.pack('<ffff',0.1,-0.2,0.3,-0.4)
+local stereo=m.name(string.pack('<ff',2,48000)..pcm,2)
+local function tirBank(data)
+  local bankText=bank(data):gsub('Tart %(Sampler%)','Tiramisu (Multisampler)')
+  return bankText
+end
+local function map(n,path,audio)
+  return string.pack('<f',4)..string.rep('\0',834*4)..
+    string.pack('<fffs4',n,48000,2,path)..string.rep('\0',-#path%4)..audio..string.rep('\0',20)
+end
+local mini=map(-2,'Pantry/'..stereo,'')
+write(dir..'tir',tirBank(map(2,stereo,pcm)))
+assert(m.convert(dir..'tir',dir..'tir-mini',dir,'Pantry',false,custom)==1)
+assert(read(dir..'tir-mini')==tirBank(mini))
+assert(m.convert(dir..'tir-mini',dir..'tir-pack',dir,'Pantry',true,custom)==1)
+assert(read(dir..'tir-pack')==read(dir..'tir'))
+local song=dir..'multi.rpp'
+write(song,'<JS petit-fours/tiramisu.jsfx ""\n-\n>\n<JS_SER\n'..media.encode(mini)..'\n>\n')
+assert(m.sync(song,dir,'Pantry',custom,true)==1)
+assert(read(dir..'Pantry/'..stereo)==read(custom..'/'..stereo))
+local warning
+function reaper.GetExtState(_,key) return key=='PantryOwner' and owner or custom end
+function reaper.ShowConsoleMsg(msg) warning=msg end
+m.watch()
+shared[4],shared[5],shared[6],shared[7],shared[8]=1,1,2,48000,2
+shared[1024],shared[1025],shared[1026],shared[1027]=0.1,-0.2,0.3,-0.4
+tick()
+assert(shared[5]==2 and shared[40]==#custom)
+for i=1,23 do assert(shared[9+i]==stereo:byte(i)) end
+custom=dir..'unmounted'
+shared[4],shared[5]=2,1
+tick()
+assert(shared[5]==-1 and warning:find('keeping original link',1,true))
+print('Custom path, stereo drops, Tiramisu bank and recovery, offline root OK')

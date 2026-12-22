@@ -12,7 +12,7 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 | [FavoriteFX.lua](FavoriteFX.lua) | 選択トラックのうち指定の FX がないものにだけ追加する |
 | [SetFX.lua](SetFX.lua) | 選択トラックの同じ FX で一つのノブを同じ位置に揃える |
 | [FXFlow.lua](FXFlow.lua) | 選択した各トラックの FX をコンテナの中まで処理順に一覧する |
-| [Pantry Bank.lua](Pantry%20Bank.lua) | Tart・Granita の RPL を軽量版または配布用に変換する |
+| [Pantry Bank.lua](Pantry%20Bank.lua) | Tart・Granita・Tiramisu の RPL を軽量版または配布用に変換する |
 | [Pantry Sync.lua](Pantry%20Sync.lua) | 保存済みの曲と Pantry の間で不足している WAV を補う |
 | [Extract Media.lua](Extract%20Media.lua) | 保存済み RPP の埋め込み素材を選んで取り込む |
 | [Waffle.lua](Waffle.lua) | 右ドックの Waffle で [MIDI と WAV](../Design/Waffle.md#空のアレンジで試す) を演奏・編集する。[通常曲](../Design/Waffle.md#通常の曲で試す) では選択に関係なく全トラックを表示する |
@@ -23,9 +23,9 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 
 ## Pantry
 
-Tart と Granita の Pantry 参照音色に対応する。配布元を信頼できる素材だけを使う。REAPER リソースの `Scripts/petit-fours/` に Actions 一式を置き、Effects も同じ版に更新する。
+Tart・Granita・Tiramisu の直接ドロップとプリセットに対応する。配布元を信頼できる素材だけを使う。REAPER リソースの `Scripts/petit-fours/` に Actions 一式を置き、Effects も同じ版に更新する。
 
-1. 素材を埋め込んだ標準 RPL を **Pantry Bank** で選び、Yes で `Data/Pantry/` に展開する。入力と同じ場所にできた ` - Pantry.rpl` を FX の **＋ → Import preset library** で取り込む。以後は標準一覧で選ぶ。元の RPL と登録済みの音色は変換処理で変更しない。
+1. 配布音色を使う場合は素材を埋め込んだ標準 RPL を **Pantry Bank** で選び、Yes で設定先（既定は `Data/Pantry/`） に展開する。入力と同じ場所にできた ` - Pantry.rpl` を FX の **＋ → Import preset library** で取り込む。以後は標準一覧で選ぶ。元の RPL と登録済みの音色は変換処理で変更しない。
 2. **Pantry Sync** をセッションごとに一度実行する。自動起動する場合は下記の設定を起動用 Lua に追加する。Waffle とは別アクションで動作する。
 3. 通常どおり保存する。停止中に同期させてから RPP と隣の `Media/` を一緒に渡す。受け手も同じ JSFX と同期を有効にする。既存の WAV は削除しない。
 4. 音色を配布するときは軽量 RPL を **Pantry Bank** で選び、No で ` - Portable.rpl` を生成する。曲で変更したノブを含めるには変更後の音色を保存して標準機能で書き出した対応 RPL を使う。
@@ -35,7 +35,17 @@ local pf = reaper.GetResourcePath() .. "/Scripts/petit-fours/init.lua"
 if reaper.file_exists(pf) then dofile(pf).setup { pantry = true } end
 ```
 
-同期は保存後の監視で、終了直前の保存や保存直後に編集を再開した場合は検出できないことがある。配布前は停止して Media を確認する。再同期は Pantry Sync の再起動、または `pf.pantry().project(path)` で保存済み RPP を指定する。未保存の変更、直接ドロップした素材、既存の絶対パス、通常の埋め込みは自動変換しない。バンク変換は全音色が同じ保存形式の対応 RPL に限る。衝突時は上書きせず、同期エラーはコンソールに表示する。
+保存先を選ぶ場合は `Scripts/__startup.lua` の既存の setup 内で `pantry = true` を次のように書き換える。他の設定は残す。
+
+```lua
+pantry = { path = "/Volumes/Samples/Pantry" },
+```
+
+指定先は作成済みのフォルダーの絶対パス（900 バイト以内）。外付けドライブの未接続時に同名のフォルダーを作らない。変更時は既存の WAV を自分でコピーしてから REAPER を起動する。曲と音色には共通の `Pantry/PF-….wav` が残る。
+
+同期中に FX へ音声をドロップすると、取り込んだ範囲を WAV にして保存する。Tart・Granita はモノラル、Tiramisu はステレオにも対応。同じ音声は再利用する。同期停止中、他の取り込み中、5 秒の制限超過、書き込み失敗時は元ファイルへのリンクを残す。元ファイルを移動せず、復旧後に再ドロップする。手動で Embedded にすると Undo にも音声が入る。
+
+同期は保存後の監視で、終了直前の保存や保存直後に編集を再開した場合は検出できないことがある。配布前は停止して Media を確認する。再同期は Pantry Sync の再起動、または `pf.pantry().project(path)` で保存済み RPP を指定する。未保存の変更、既存の絶対パス、通常の埋め込みは自動変換しない。バンク変換は全音色が同じ保存形式の対応 RPL に限る。衝突時は上書きせず、同期エラーはコンソールに表示する。
 
 ## Lua で操作を組み合わせる
 

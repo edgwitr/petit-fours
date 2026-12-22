@@ -21,6 +21,7 @@ import voice.jsfx-inc
 import midi.jsfx-inc
 import pool.jsfx-inc
 import media.jsfx-inc
+import pantry.jsfx-inc
 import sampler.jsfx-inc
 import cup.jsfx-inc
 import zones.jsfx-inc

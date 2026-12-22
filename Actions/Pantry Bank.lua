@@ -1,6 +1,6 @@
 local r=reaper
 local dir=debug.getinfo(1,'S').source:match('^@(.+[/\\])')
-local ok,path=r.GetUserFileNameForRead('','Tart / Granita • Choose a preset library','rpl')
+local ok,path=r.GetUserFileNameForRead('','Tart / Granita / Tiramisu • Choose a preset library','rpl')
 if not ok then return end
 local choice=r.ShowMessageBox('Yes: Extract samples into Pantry\nNo: Embed Pantry samples for sharing','Pantry',3)
 if choice~=6 and choice~=7 then return end

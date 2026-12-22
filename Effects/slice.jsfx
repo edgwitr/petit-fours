@@ -17,6 +17,7 @@ import voice.jsfx-inc
 import midi.jsfx-inc
 import panel.jsfx-inc
 import media.jsfx-inc
+import pantry.jsfx-inc
 import sampler.jsfx-inc
 in_pin:A Left
 in_pin:A Right

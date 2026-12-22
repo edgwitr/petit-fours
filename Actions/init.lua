@@ -29,6 +29,10 @@ function pf.setup(opts)
   for key,name in pairs(opts.favorites or {}) do favorites[key]=name end
   if opts.pantry then
     -- Separate ReaScript so Waffle and other clients keep their gmem attachment.
+    local folder=opts.pantry==true and '' or opts.pantry.path
+    assert(type(folder)=='string' and (folder=='' or folder:match('^/') or folder:match('^%a:[/\\]'))
+      and #folder<=900,'Pantry needs an absolute directory')
+    reaper.SetExtState('PetitFours','PantryPath',folder,false)
     local id=reaper.AddRemoveReaScript(true,0,dir..'Pantry Sync.lua',true)
     assert(id~=0,'Could not register Pantry Sync')
     reaper.Main_OnCommand(id,0)
