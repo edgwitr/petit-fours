@@ -8,11 +8,7 @@ local function read(path)
 end
 
 -- Filename is a lookup hint. Compare the entire WAV before reusing it.
-local function key(bytes)
-  local id=0
-  for i=1,#bytes do id=(id*31+bytes:byte(i)) end
-  return ('PF-%016x.wav'):format(id)
-end
+local key=dofile(root..'pantry.lua').name
 
 local function put(dir,name,bytes)
   local path=dir..'/'..name

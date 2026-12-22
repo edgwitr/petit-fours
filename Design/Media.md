@@ -137,6 +137,27 @@ REAPER を終了して 30 分の WAV を退避し、再起動後にプリセッ�
 
 これは Data 内の相対参照。プロジェクトの Media への自動収集や別 PC での復旧は含まない。配布ファイルの直接インポートや既存登録の自動変換も未検証。次は曲内コピーだけを受け取った環境で、内容を確認して不足分だけ Pantry に補充し、FX 状態を書き換えずに再読込できるかを試す。
 
+### Pantry の配布と曲の復旧
+
+2026-12-23、macOS、REAPER 7.86。[検証用 Lua](../tests/media_lab/pantry.lua) で RPL を登録前に変換した。配布用 RPL は 16 秒のモノ素材と 64 スロットの設定から標準形式で組み立てた各 1 音色。前節の INI の Len と違い、表は RPL ファイル全体のバイト数。
+
+| 音源 | 配布用 | 軽量版 | 再埋め込み |
+| --- | ---: | ---: | --- |
+| Tart | 4,256,320 | 373 | 配布用と全バイト一致 |
+| Granita | 4,256,334 | 387 | 配布用と全バイト一致 |
+
+同じ素材は Pantry に 1 件（3,072,044 バイトの float WAV）。Tart で標準の Import preset library から軽量版を取り込み、TrackFX_SetPreset で呼び出して保存。3,888 バイトの RPP を走査し、参照中の WAV を Media に 1 件コピーした。テスト音色と検証用 Pantry を削除して終了し、RPP と Media を一緒に移動した。
+
+再起動直後にそのまま開くと無音。曲を閉じて Media から Pantry に 1 件補充してから同じ RPP を開くと、JSFX の標準探索で発音した。RPP と FX 状態の書き換えは不要。変換前、軽量版、復旧後の先頭 1 秒（48 kHz、24 bit、ステレオ）の PCM が完全一致した。Granita は軽量 RPL のリンクを入れた試験 RPP を開き、同じ Pantry で埋め込み版と PCM 一致。標準インポートは Tart のみで実測した。
+
+**検証用の呼び出し方**　空の試験用 Data 配下に専用フォルダと、曲の隣に Media を先に作る。引数 folder は Data 直下の英数字の名前。実測では PantryQA232 を使った。
+
+- `convert(src, dest, dataDir, folder, false)` で素材を展開して別ファイルの軽量 RPL を作成。最後を true にすると再埋め込み。標準一覧への登録は REAPER で行う。
+- `sync(rpp, dataDir, folder, mediaDir, false)` は保存済み RPP から必要な素材を収集。最後を true にすると曲を開く前に Media から補充する。未保存の変更は読まない。
+- [回帰試験](../tests/media_lab/check_pantry.lua) は空の Pantry と Media を含む新規ディレクトリを引数にリポジトリ直下で Lua 5.4 から実行する。重複、既存ファイルの保護、不正な後続レコードで新規 WAV を巻き戻す動作を検査する。
+
+対象は Tart と Granita の単一形式のバンク。混在形式、外部制作の任意の RPL、他 OS、別 PC、既存の未保存曲、同時書き込みや強制終了時の復旧は未検証。ファイル名の数値は重複検出用で、信頼性の証明には使えない。試験用の信頼できる入力だけを扱う。保存や起動に常駐処理は追加していない。
+
 ### 通常ノブと既存のオートメーション
 
 2026-12-23、macOS arm64、REAPER 7.86。**通常ノブからエンベロープを自動生成しない。** 音色の設定は今の [ui_write](../Effects/panel.jsfx-inc) と [slider_automate](https://www.reaper.fm/sdk/js/advfunc.php#slider_automate) を維持する。曲のオートメーションを使うかどうかはユーザーが決める。

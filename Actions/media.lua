@@ -202,13 +202,18 @@ function M.scan(path,visit)
   end
 end
 
-function M.export(asset,path)
-  assert(asset.ch and not r.file_exists(path),'Choose a new WAV filename')
+function M.wavBytes(asset)
   local ch,hz=asset.ch,asset.hz
   local pcm=asset.pcm or asset.state:sub(21,-9)
+  return string.pack('<c4I4c4c4I4I2I2I4I4I2I2c4I4',
+    'RIFF',36+#pcm,'WAVE','fmt ',16,3,ch,hz,hz*ch*4,ch*4,32,'data',#pcm)..pcm
+end
+
+function M.export(asset,path)
+  assert(asset.ch and not r.file_exists(path),'Choose a new WAV filename')
+  local bytes=M.wavBytes(asset)
   local f=assert(io.open(path,'wb'))
-  local ok,err=f:write(string.pack('<c4I4c4c4I4I2I2I4I4I2I2c4I4',
-    'RIFF',36+#pcm,'WAVE','fmt ',16,3,ch,hz,hz*ch*4,ch*4,32,'data',#pcm),pcm)
+  local ok,err=f:write(bytes)
   assert(f:close())
   assert(ok,err)
 end
