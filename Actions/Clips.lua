@@ -81,6 +81,11 @@ local function editCell(action)
       if not action then return dismiss() end
     end
     local result=cells.edit(lab and {edit=liveEdit} or ui,bank,content,i,j,action,applying and editor)
+    if result=='slice' or result=='granita' then
+      assert(not lab and r.GetPlayState()==0,'Stop playback before creating an instrument')
+      local pantry=assert(loadfile(dir..'../Pantry.lua'))('module')
+      return pantry.fromClip(content[i][j],result)
+    end
     if result=='item' then
       assert(not lab and r.CountSelectedMediaItems(project)==1,'Stop and select one item')
       local draft=performance.item(r.GetSelectedMediaItem(project,0))

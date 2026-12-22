@@ -148,6 +148,24 @@ local cut=bank.row(dir,4,4)[6]
 assert(errors==2 and cut.bars==2 and cut.count==24000 and cut.file~=originalWav.file)
 assert(cut.sample(0)==originalWav.sample(12000) and r.file_exists(dir..'/'..originalWav.file))
 assert(not pcall(cut.trim,200,100) and not pcall(cut.trim,0,501))
+-- Exercise the dock's right-click dispatch on page two, including Pantry loading.
+do
+  local chunk
+  r.InsertTrackAtIndex,r.SetOnlyTrackSelected,r.TrackList_AdjustWindows=noop,noop,noop
+  r.SetTrackStateChunk=function(_,s) chunk=s return true end
+  r.GetTrackStateChunk=function() return true,chunk end
+  r.TrackFX_GetFXName=function() return true,'Petit Fours' end
+  for i,name in ipairs({'slice','granita'}) do
+    gfx.showmenu=function(menu)
+      assert(menu:find('New Tart track') and menu:find('New Granita track'))
+      return i+7
+    end
+    gfx.mouse_cap=2 press(0)
+    gfx.mouse_cap=0 press(0)
+    assert(errors==2 and chunk:find('petit-fours/'..name..'.jsfx',1,true))
+  end
+  gfx.showmenu=nil
+end
 local function dragCell(x,to)
   gfx.mouse_x,gfx.mouse_cap=x,1
   press(0)

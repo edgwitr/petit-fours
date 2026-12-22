@@ -1,5 +1,10 @@
 # REAPER で試すこと
 
+## Clips から Tart・Granita へ（2026-12-22）
+
+- REAPER 7.86 / macOS。[試験](tests/clip_instruments.lua) では録音バッファとメニュー選択を模擬。48 kHz ステレオ float の 1 超えと逆相を含む入力で両楽器を作成。各 1 回の Undo / Redo、再読込後の元セル、再保存した両楽器の全 96,000 サンプルを照合。上限超過時はトラックを追加しない。
+- Chocolat の通常幅で元セルの波形と両トラックを目視。[ドック試験](tests/clip_bank.lua) では 2 ページ目の右クリックから両 FX の生成までを模擬。実画面ではポップアップの表示・選択を確認できず。狭幅、Whipped Cream、倍率別、実音の試聴は未確認。ボタンの配置・画像は変更なし。
+
 ## 追加メニュー、Honey Steps、Biscuit（2026-12-22）
 
 - [x] REAPER 7.86 で [Patisserie](tests/patisserie_gui.py) 450 件合格。検査用コピーで Chocolat と Whipped Cream の描画倍率 100% と 75% を目視。4 列 × 6 行で切れや重なりなし。実ウィンドウの幅変更と 150%・200% は未確認。

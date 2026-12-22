@@ -86,7 +86,9 @@
    - [x] Patisserie の [追加メニュー](Guide.md#部品と配線) を用途別 4 列に整理。配線例を REAPER 標準プリセット PF Honey Steps に収録。
 3. **製品間の連携**
    - [x] [Biscuit のパターン](Actions/README.md#biscuit-のパターンを書き出す) を標準 MIDI アイテムと Clips に渡す。アクセント、ゴースト、Swing、Undo / Redo と保存を実機で照合。
-   - [ ] Clips の録音を Tart・Granita で再利用、Patisserie から他 FX の変調、Charlotte と Assort の組み合わせの再利用は、Pantry・標準リンク・FX チェーンで足りる範囲を先に確認する。
+   - [x] [Clips の WAV](Design/Waffle.md) を Pantry 経由で Tart・Granita に取り込む。[実機検査](tests/clip_instruments.lua) で Undo / Redo と保存後の PCM を照合。
+   - [ ] Patisserie から他 FX を変調する。REAPER 標準のパラメーターリンクと音声制御で届く範囲を確認する。
+   - [ ] Charlotte と Assort の組み合わせを標準 FX チェーンで保存・再利用できる範囲を確認する。
 4. **Lua の制作手順**。Track Search・Track Sets・FX Flow に続き、下記のお気に入り FX、アイテムと MIDI ノートの検索・絞り込み、パラメーターの一括変更を比較する。空振り時の選択維持と一度の Undo を基準にする。
 
 ### 素材をプロジェクトと一緒に持ち運ぶ

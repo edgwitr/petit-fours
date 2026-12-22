@@ -153,12 +153,12 @@ local function wav(s,disk)
   local scale=float and 1 or 2^(bits-1)
   local count=size//align
   local data=not disk and bytes(offset,size)
-  local function decodeFrame(data,j)
+  local function decodeFrame(data,j,raw)
     local l,p=string.unpack(decode,data,1+j*align)
     local r=ch==1 and l or string.unpack(decode,data,p)
     if float then
       assert(math.abs(l)<math.huge and math.abs(r)<math.huge,'Invalid float sample')
-      l,r=math.max(-1,math.min(1,l)),math.max(-1,math.min(1,r))
+      if not raw then l,r=math.max(-1,math.min(1,l)),math.max(-1,math.min(1,r)) end
     end
     return l/scale,r/scale
   end
@@ -198,7 +198,15 @@ local function wav(s,disk)
     end
     return last-first
   end
-  return {sample=sample,count=count,peaks=peaks,hz=hz,trim=trim,disk=disk,page=disk and page},math.max(1,math.floor(count/hz/reaper.TimeMap2_QNToTime(0,4)+.5))
+  local function mono()
+    local block,parts=data or bytes(offset,size),{}
+    for j=0,count-1 do
+      local l,r=decodeFrame(block,j,true)
+      parts[j+1]=string.pack('<f',(l+r)*.5)
+    end
+    return table.concat(parts)
+  end
+  return {sample=sample,mono=mono,count=count,peaks=peaks,hz=hz,trim=trim,disk=disk,page=disk and page},math.max(1,math.floor(count/hz/reaper.TimeMap2_QNToTime(0,4)+.5))
 end
 
 local function writeAudio(clip,frames,at)

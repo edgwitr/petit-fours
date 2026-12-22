@@ -102,7 +102,10 @@ function C.edit(ui,bank,rows,i,j,action,editor)
     local selected=g.showmenu('Load MIDI or WAV…|'..(clip.kind and clip.file and '' or '#')..'Loop length…|'..
       (clip.file and '' or '#')..'Clear cell|'..(clip.trim and 'Trim WAV (M)|' or (canEdit and '' or '#')..'REAPER MIDI (M)|')..
       (clip.file and clip.kind and '' or '#')..'Copy clip|'..
-      (C.copy and not clip.file and not clip.kind and '' or '#')..'Paste clip|Copy selected item (9)')
+      (C.copy and not clip.file and not clip.kind and '' or '#')..'Paste clip|Copy selected item (9)'..
+      (clip.mono and '||New Tart track (mono)|New Granita track (mono)' or ''))
+    if selected==8 then return 'slice' end
+    if selected==9 then return 'granita' end
     action=({'open','length','clear','edit','copy','paste','item'})[selected]
     if not action then return end
   end

@@ -249,6 +249,13 @@ function M.insert(asset,target)
   assert(ok,err)
 end
 
+function M.fromClip(clip,target)
+  assert(clip.mono and (target=='slice' or target=='granita'),'Choose a WAV cell and a mono instrument')
+  assert(clip.count<=768000,'Trim WAV (M) to 768000 frames or less')
+  assert(dimensions(clip.count,clip.hz,1,768000),'Unsupported WAV duration or sample rate')
+  return M.insert({pcm=clip.mono(),ch=1,n=clip.count,hz=clip.hz},target)
+end
+
 function M.title(asset,host,i)
   local source=names[host] or host
   return ('%d. %s / %s%s'):format(i,source,asset.fx=='ganache' and 'IR / ' or '',asset.label)
