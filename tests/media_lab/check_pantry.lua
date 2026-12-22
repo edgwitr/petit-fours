@@ -128,3 +128,29 @@ shared[4],shared[5]=2,1
 tick()
 assert(shared[5]==-1 and warning:find('keeping original link',1,true))
 print('Custom path, stereo drops, Tiramisu bank and recovery, offline root OK')
+
+local pf=dofile('Actions/init.lua')
+pf.setup{}
+assert(owner=='qa' and shared[3]==1)
+pf.setup{pantry=false}
+tick()
+assert(shared[3]==0 and shared[40]==#(dir..'Media'))
+print('Explicit false stops the watcher and preserves session lookup OK')
+
+local function irBank(payload)
+  return (bank(payload):gsub('Tart %(Sampler%)','Ganache (Convolution Reverb / IR)'))
+end
+local ir=string.pack('<fffff',7341021,2,48000,2,1)..pcm..string.pack('<ff',4,7341021)
+local ref='Pantry/'..stereo
+local tail=string.pack('<ffs4',7341022,1,ref)..'\0\0'..string.pack('<ff',#ref,7341022)
+write(dir..'ir',irBank(ir))
+assert(convert('ir','ir-mini')==1 and read(dir..'ir-mini')==irBank(tail))
+assert(convert('ir-mini','ir-pack',true)==1 and read(dir..'ir-pack')==irBank(ir))
+for _,host in ipairs({'ganache','assort','charlotte'}) do
+  local path=dir..host..'.RPP'
+  local body=host=='ganache' and '' or string.rep('\0',132)
+  write(path,'<JS petit-fours/'..host..'.jsfx ""\n-\n>\n<JS_SER\n'..media.encode(body..tail)..'\n>\n')
+  assert(m.sync(path,dir,'Pantry',dir..'Media',false)==1)
+end
+assert(not pcall(media.irLink,tail:sub(1,-9)..string.pack('<ff',4096,7341022)))
+print('Shared rack and standalone IR, truncated stereo bank round trip and invalid footer OK')

@@ -1,5 +1,5 @@
 desc:Petit Fours - Ganache (Convolution Reverb / IR)
-options:maxmem=16777216 gmem=PetitFoursTheme
+options:maxmem=17825792 gmem=PetitFoursTheme
 tags: stereo convolution
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-ganache.jsfx-inc"); ?>
@@ -8,6 +8,7 @@ slider6:0<0,1,1{Stereo,Mono sum}>-IR channels
 import math.jsfx-inc
 import fft.jsfx-inc
 import media.jsfx-inc
+import pantry.jsfx-inc
 import impulse.jsfx-inc
 import panel.jsfx-inc
 import preset.jsfx-inc
@@ -21,6 +22,7 @@ out_pin:Right
 memset(0,0,<? printf("%d",current[2]); ?>);
 slew=pf_slew(0.008); first=1;
 ext_tail_size=-1;
+ir_stage=16777216;
 pf_ir_reset();
 
 @serialize

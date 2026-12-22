@@ -3,7 +3,8 @@ local root=debug.getinfo(1,'S').source:match('^@(.+[/\\])')
 local media=dofile(root..'media.lua')
 local M={}
 local multi='Tiramisu (Multisampler)'
-local titles={[multi]=true,['Tart (Sampler)']=true,['Granita (Granular Sampler)']=true}
+local ganache='Ganache (Convolution Reverb / IR)'
+local titles={[ganache]=true,[multi]=true,['Tart (Sampler)']=true,['Granita (Granular Sampler)']=true}
 local function read(path,max)
   local f <close> = assert(io.open(path,'rb'))
   assert(f:seek('end')<=max,'Oversized file')
@@ -77,6 +78,24 @@ local function store(dir,put,pcm,hz,ch)
   return file
 end
 
+local function convertIR(data,folder,dir,put,pack)
+  if pack then
+    local path,body,cut=media.irLink(data)
+    assert(body=='','Expected a Ganache link')
+    local file=assert(path:match('^'..folder..'/(PF%-%x+%.wav)$'),'Expected a Pantry IR')
+    assert(#file==23)
+    local tape,_,ch=fromWave(dir..file,file)
+    local n,hz=string.unpack('<ff',tape)
+    assert(n<=393216,'IR too long')
+    return string.pack('<fffff',7341021,n,hz,ch,cut)..tape:sub(9)..string.pack('<ff',n*ch,7341021)
+  end
+  local ir,body=media.impulse(data)
+  assert(body=='','Expected an embedded Ganache IR')
+  local path=folder..'/'..store(dir,put,data:sub(21,-9),ir.hz,ir.ch)
+  local cut=string.unpack('<f',data,17)
+  return string.pack('<ffs4',7341022,cut,path)..string.rep('\0',-#path%4)..string.pack('<ff',#path,7341022)
+end
+
 local function convertMap(data,folder,dir,put,pack)
   local parts,at={},1
   assert(media.multisample(data,function(path,n,hz,ch,start,first,last)
@@ -128,7 +147,9 @@ function M.convert(src,dest,dataDir,folder,pack,custom)
         count=count+1
       end
       assert(count==64)
-      if product==multi then
+      if product==ganache then
+        data=convertIR(data,folder,dir,put,pack)
+      elseif product==multi then
         data=convertMap(data,folder,dir,put,pack)
       elseif pack then
         local file=reference(data,folder)
@@ -152,21 +173,26 @@ function M.convert(src,dest,dataDir,folder,pack,custom)
   end)
 end
 
--- Read only link records, not embedded PCM. Accept line wrapping in external paths.
+-- Tape links start with -1. Maps and racks can contain multiple kinds of media.
 local function references(rpp,folder)
   local f <close> = assert(io.open(rpp,'rb'))
   local files={}
   for line in f:lines() do
     local fx=line:match('^%s*<JS "?petit%-fours[/\\](%a+)%.jsfx"?%s')
-    if fx=='slice' or fx=='granita' or fx=='tiramisu' then
+    if fx=='slice' or fx=='granita' or fx=='tiramisu' or media.irHosts[fx] then
       assert(f:read('l'))
       assert(assert(f:read('l')):match('^%s*>%s*$'))
       if assert(f:read('l')):match('^%s*<JS_SER%s*$') then
         local mark=f:seek()
-        if fx=='tiramisu' then
+        local function collect(path)
+          local file=path and path:match('^'..folder..'/(PF%-%x+%.wav)$')
+          if file and #file==23 then files[file]=true end
+        end
+        if media.irHosts[fx] then
+          collect(media.irLink(media.decode(f:lines())))
+        elseif fx=='tiramisu' then
           media.multisample(media.decode(f:lines()),function(path,n)
-            local file=n<0 and path:match('^'..folder..'/(PF%-%x+%.wav)$')
-            if file and #file==23 then files[file]=true end
+            if n<0 then collect(path) end
           end)
         elseif assert(f:read('l')):match('^%s*AACAv') then
           assert(f:seek('set',mark))
@@ -287,7 +313,11 @@ function M.watch()
   local known,nextCheck={},0
   local function tick()
     local now=r.time_precise()
-    if r.GetExtState('PetitFours',key)~=owner then return end
+    local current=r.GetExtState('PetitFours',key)
+    if current~=owner then
+      if current=='' then set(3,0) end
+      return
+    end
     receive()
     if now>=nextCheck then
       nextCheck=now+0.3

@@ -27,7 +27,10 @@ function pf.fx.add(key,accept) return add(key,favorites,accept) end
 function pf.fx.set(key,param,value) return set(key,param,value,favorites) end
 function pf.setup(opts)
   for key,name in pairs(opts.favorites or {}) do favorites[key]=name end
-  if opts.pantry then
+  if opts.pantry==false then
+    -- Let the watcher release its own gmem attachment on its next tick.
+    reaper.SetExtState('PetitFours','PantryOwner','',false)
+  elseif opts.pantry then
     -- Separate ReaScript so Waffle and other clients keep their gmem attachment.
     local folder=opts.pantry==true and '' or opts.pantry.path
     assert(type(folder)=='string' and (folder=='' or folder:match('^/') or folder:match('^%a:[/\\]'))

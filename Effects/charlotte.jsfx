@@ -1,5 +1,5 @@
 desc:Petit Fours - Charlotte (Rack Synth)
-options:maxmem=65011712 gmem=PetitFoursTheme
+options:maxmem=66060288 gmem=PetitFoursTheme
 tags: instrument synth polyphonic stereo
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-stack.jsfx-inc"); ?>
@@ -70,6 +70,7 @@ import group-output.jsfx-inc
 import bands.jsfx-inc
 import space.jsfx-inc
 import fft.jsfx-inc
+import pantry.jsfx-inc
 import impulse.jsfx-inc
 import cleanup.jsfx-inc
 import fx-map.jsfx-inc
@@ -88,6 +89,7 @@ out_pin:Right
 
 @init
 pf_clip_init(); pf_host_wave_init();
+ir_stage=65011712;
 pf_ir_reset();
 pf_midi_init(<? printf("%d",polyphony); ?>,32,20);
 // 0..255 voices; 256..335 channel state; 344..367 modulation sources;

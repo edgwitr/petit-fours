@@ -9,6 +9,7 @@ slider5:0<0,2,1{Input,Test impulse,Raw PCM}>Mode
 import math.jsfx-inc
 import fft.jsfx-inc
 import media.jsfx-inc
+import pantry.jsfx-inc
 import impulse.jsfx-inc
 @init
 raw=11534336;

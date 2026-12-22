@@ -21,6 +21,7 @@ import bands.jsfx-inc
 import space.jsfx-inc
 import fft.jsfx-inc
 import media.jsfx-inc
+import pantry.jsfx-inc
 import impulse.jsfx-inc
 import cleanup.jsfx-inc
 import fx-map.jsfx-inc

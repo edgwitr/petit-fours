@@ -48,6 +48,7 @@ options:maxmem=16777216
 import math.jsfx-inc
 import fft.jsfx-inc
 import media.jsfx-inc
+import pantry.jsfx-inc
 import impulse.jsfx-inc
 @serialize
 writing=file_avail(0)<0;

@@ -176,6 +176,12 @@ macOS、REAPER 7.86。JSFX がデコードした PCM を共有メモリで一件
 - Tiramisu の実機保存状態を使った RPL 変換試験では 5,001 → 6,388,989 → 5,001 バイトで元と一致。標準メニュー経由の検証は別途行う。
 - ノブを 3 回編集後の Undo History 表示は Tiramisu で 0.01 MB。指定先が存在しない Tart は元 WAV を参照し、0.00 MB。表示精度以下の増分は判断できない。
 
+### Ganache とラックの IR リンク
+
+macOS、REAPER 7.86 の独立環境。試験用 FX で @gfx からドロップ処理を呼び、48 kHz ステレオ 1 秒を Ganache・Assort・Charlotte へ順に投入した。Pantry の WAV は 384,044 バイトが一つ。JS_SER の末尾は 3 製品とも 52 バイトのリンク（タグ 7341022、切り詰めフラグ、file_string、パス長、タグ）。単体の従来の埋め込みは 384,028 バイト。同期中に pantry=false を指定すると監視が止まり、次のドロップは元 WAV の絶対パスを保存した。
+
+保存した RPP に同期関数を実行し Media に収集。元 WAV と Pantry の WAV を退避し、再起動後の自動補充で全バイト一致。IR を使わない設定では再初期化時に有効長が 0 になる。File 使用を有効にした試験では 3 製品とも復元後の先頭サンプルが左 0.25、右 −0.125。畳み込み結果全体、Finder からの実ドラッグ、実機 RPL メニューは未測定。Lua ではステレオ IR のバンク往復と Charlotte の他素材の抽出を検査した。
+
 ### 通常ノブと既存のオートメーション
 
 2026-12-23、macOS arm64、REAPER 7.86。**通常ノブからエンベロープを自動生成しない。** 音色の設定は今の [ui_write](../Effects/panel.jsfx-inc) と [slider_automate](https://www.reaper.fm/sdk/js/advfunc.php#slider_automate) を維持する。曲のオートメーションを使うかどうかはユーザーが決める。

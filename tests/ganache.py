@@ -21,6 +21,7 @@ def source(name):
     return (fx/(name+'.jsfx-inc')).read_text()
 src=title+'\noptions:maxmem=16777216\n@init\n'
 for name in ('math','delay','fft','media','impulse'):
+    if name=='impulse' and not baseline: src+=source('pantry').split('@init')[1]+'\n'
     src+=source(name).split('@init')[1]+'\n'
 if fixed:
     src=src.replace('1+floor(i*128/w)','1+i+floor(i/2)').replace('256*(i%(w/128))','0').replace('128 : w','w : w')

@@ -159,6 +159,18 @@ local function rack(s)
   end
 end
 
+-- IR links are the final field even when a rack also owns samples and a wave.
+function M.irLink(s)
+  if #s<20 then return end
+  local n,tag=string.unpack('<ff',s,-8)
+  if tag~=7341022 then return end
+  assert(n>0 and n<=1023 and n%1==0 and #s>=20+n+(-n%4),'Invalid IR path size')
+  local start=#s-19-n-(-n%4)
+  local magic,cut,path=string.unpack('<ffs4',s,start)
+  assert(magic==tag and #path==n and (cut==0 or cut==1),'Invalid IR link')
+  return path,s:sub(1,start-1),cut
+end
+
 local function impulse(s)
   if #s<32 then return end
   local count,tag=string.unpack('<ff',s,-8)
@@ -175,9 +187,11 @@ local function impulse(s)
     label=('%d ch, %d Hz, %.3f s'):format(ch,hz,n/hz)},s:sub(1,start-1)
 end
 
+M.impulse=impulse
 local readers={slice=tape,granita=tape,tiramisu=multisample,
   charlotte=rack,patisserie=rack,cinnamon=function(s) return {wave(s:sub(5))} end}
 local irHosts={ganache=true,assort=true,charlotte=true}
+M.irHosts=irHosts
 local names={charlotte='Charlotte',patisserie='Patisserie',assort='Assort',
   slice='Tart',granita='Granita',tiramisu='Tiramisu',cinnamon='Churro',ganache='Ganache'}
 M.names=names
@@ -193,6 +207,8 @@ function M.scan(path,visit)
       if (f:read('l') or ''):match('^%s*>') and (f:read('l') or ''):match('^%s*<JS_SER%s*$') then
         local data=decode(f:lines())
         if irHosts[host] then
+          local _,body=M.irLink(data)
+          data=body or data
           local ir,rest=impulse(data)
           if ir then
             if visit(ir,host,number) then return end

@@ -41,11 +41,15 @@ function pf_ir_normalize(dst,raw,n,ch,kernel) local(i,energy,scale) (
 // Keep unnormalized, interleaved audio across transport and rate changes.
 // Kernel 0 is scratch only while rebuilding, before pf_ir_compile writes it.
 function pf_ir_raw() (pf_ir_pool()+1048576;);
-function pf_ir_external() (ir_frames>0;);
+function pf_ir_external() (ir_frames>0 || strlen(#ir_link););
 function pf_ir_reset() (pf_ir_reload=1; pf_ir_length=pf_ir_truncated=0;);
 function pf_ir_file() local(tag,n,hz,ch,cut,cells,endtag,ok) (
   file_avail(0)<0 ? (
-    ir_frames ? (
+    strlen(#ir_link) ? (
+      tag=7341022; cells=strlen(#ir_link);
+      file_var(0,tag); file_var(0,ir_cut); file_string(0,#ir_link);
+      file_var(0,cells); file_var(0,tag);
+    ) : ir_frames ? (
       tag=7341021; cells=ir_frames*ir_channels;
       file_var(0,tag); file_var(0,ir_frames); file_var(0,ir_rate);
       file_var(0,ir_channels); file_var(0,ir_cut);
@@ -54,9 +58,14 @@ function pf_ir_file() local(tag,n,hz,ch,cut,cells,endtag,ok) (
       file_var(0,cells); file_var(0,tag);
     );
   ) : (
-    ir_frames=ir_failed=ir_browse=0; strcpy(#ir_path,"");
+    ir_frames=ir_failed=ir_browse=ir_pending=pantry_ticket=0;
+    strcpy(#ir_path,""); strcpy(#ir_link,""); ir_seen=-1;
     tag=0; ir_failed=file_avail(0)>0; ir_failed ? file_var(0,tag);
-    tag==7341021 ? (
+    tag==7341022 ? (
+      file_var(0,ir_cut); file_string(0,#ir_link);
+      file_var(0,cells); file_var(0,endtag);
+      cells!=strlen(#ir_link) || endtag!=tag ? strcpy(#ir_link,"");
+    ) : tag==7341021 ? (
       file_var(0,n); file_var(0,hz); file_var(0,ch); file_var(0,cut);
       ok=n>0 && n<=pf_ir_limit() && floor(n)==n && (ch==1 || ch==2) && hz>=8000 && hz<=768000;
       ok && file_mem(0,pf_ir_raw(),n*ch)==n*ch ? (
@@ -99,6 +108,7 @@ function pf_ir_select(index,fd) local(tmp,n) (
   n=ir_input.pf_media_load(fd,tmp,tmp,pf_ir_limit(),srate,1);
   ir_failed=!n || !(mem_multiply_sum(-1,tmp,n*ir_input.channels)>0.000000001);
   !ir_failed ? (
+    strcpy(#ir_link,"");
     ir_channels=ir_input.channels; ir_frames=n; ir_rate=ir_input.rate;
     ir_cut=ir_input.truncated; ir_browse=0;
     memcpy(pf_ir_raw(),tmp,n*ir_channels);
@@ -107,11 +117,42 @@ function pf_ir_select(index,fd) local(tmp,n) (
   pf_ir_build(index);
   !ir_failed ? sliderchange(-1);
 );
-// A drop imports even on a bypassed rack row. A restored snapshot never opens a file.
+// Decode on the GUI thread. Keep the previous kernel live until the transfer finishes.
+function pf_ir_drop(path) local(n) (
+  !ir_pending ? (
+    n=ir_drop.pf_media_load(file_open(path),ir_stage,ir_stage,pf_ir_limit(),srate,1);
+    ir_failed=!n || !(mem_multiply_sum(-1,ir_stage,n*ir_drop.channels)>0.000000001);
+    !ir_failed ? (
+      strcpy(#ir_path,path);
+      pf_pantry_send(ir_stage,n,ir_drop.rate,ir_drop.channels);
+      ir_pending=n;
+    );
+  );
+);
+function pf_ir_restore(index) local(n,tmp) (
+  ir_seen=gmem[2]; tmp=pf_ir_kernel(0);
+  n=ir_input.pf_media_load(pf_pantry_open(#ir_link),tmp,tmp,pf_ir_limit(),
+    !strncmp(#ir_link,"Pantry/",7) ? 0 : srate,1);
+  ir_failed=!n || !(mem_multiply_sum(-1,tmp,n*ir_input.channels)>0.000000001);
+  !ir_failed ? (
+    ir_channels=ir_input.channels; ir_frames=n; ir_rate=ir_input.rate;
+    memcpy(pf_ir_raw(),tmp,n*ir_channels);
+  );
+  pf_ir_build(index);
+);
 function pf_ir_needs_list(active,index,mono) (
   pf_ir_mono=mono;
-  strlen(#ir_path) ? (
-    pf_ir_select(index,file_open(#ir_path)); strcpy(#ir_path,""); 0;
+  ir_pending ? (
+    pf_pantry_ready(#ir_path) ? (
+      strcpy(#ir_link,#ir_path);
+      ir_frames=ir_pending; ir_rate=ir_drop.rate; ir_channels=ir_drop.channels; ir_cut=ir_drop.truncated;
+      memcpy(pf_ir_raw(),ir_stage,ir_frames*ir_channels);
+      ir_pending=ir_failed=ir_browse=0;
+      pf_ir_build(index); sliderchange(-1);
+    );
+    0;
+  ) : !ir_frames && strlen(#ir_link) && ir_seen!=gmem[2] ? (
+    pf_ir_restore(index); 0;
   ) : active && pf_ir_changed(index) ? (
     (ir_frames && !(ir_browse && pf_ir_last!=index)) || (ir_failed && !ir_browse) ? (
       pf_ir_build(index); 0;

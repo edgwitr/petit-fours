@@ -69,3 +69,9 @@ f:close()
 os.remove(path)
 assert(wav:sub(45)==stereo and string.unpack('<I4',wav,25)==32000)
 print('Media audio OK')
+
+local link='Pantry/PF-0123456789abcdef.wav'
+local suffix=floats(7341022,0)..string.pack('<s4',link)..'\0\0'..floats(#link,7341022)
+local linked=scan(record('charlotte',rack..wave..suffix))
+assert(#linked==3 and linked[1].pcm==mono and linked[2].pcm==stereo and linked[3].state==floats(1)..wave)
+os.remove(path)

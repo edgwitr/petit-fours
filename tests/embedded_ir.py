@@ -49,8 +49,7 @@ for host in hosts:
     # Drive the actual import and save functions in the portable copy only.
     inject=f'''
 !ir_frames ? (
-  strcpy(#ir_path,"{out}/origin.wav");
-  pf_ir_needs_list(0,0,0);
+  pf_ir_select(0,file_open("{out}/origin.wav"));
   {'pf_host_wave()[0]=1; pf_host_wave()[1]=0.5;' if host=='charlotte' else ''}
 );
 '''

@@ -1,13 +1,12 @@
 @init
 function ui_ir_drop(x,y,w,h) (
   ui_drop_at(x,y,w,h) ? (
-    strcpy(#ir_path,#drop_path); pf_ir_reload=1;
-    1;
+    pf_ir_drop(#drop_path);
   ) : 0;
 );
 function ui_ir_source(x,y,w) (
   pf_ir_external() ? (
-    strcpy(#ir_label,ir_failed ? "Failed / kept" : "Embedded");
+    strcpy(#ir_label,!ir_frames ? "Missing IR" : ir_failed ? "Failed / kept" : strlen(#ir_link) ? "Linked" : "Embedded");
     ui_dim(); gfx_setfont(1); gfx_x=x*ui_s; gfx_y=(y+5)*ui_s;
     gfx_drawstr(#ir_label,0,(x+w-60)*ui_s,(y+25)*ui_s);
     ui_button(x+w-56,y,56,25,"List",ir_browse) ? (

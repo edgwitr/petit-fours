@@ -1,5 +1,5 @@
 desc:Petit Fours - Assort (Stereo FX rack)
-options:maxmem=65011712 gmem=PetitFoursTheme
+options:maxmem=66060288 gmem=PetitFoursTheme
 tags: stereo modulation rack
 <? include("recipe.jsfx-inc"); ?>
 <?
@@ -39,6 +39,7 @@ import bands.jsfx-inc
 import space.jsfx-inc
 import fft.jsfx-inc
 import media.jsfx-inc
+import pantry.jsfx-inc
 import impulse.jsfx-inc
 import cleanup.jsfx-inc
 import fx-map.jsfx-inc
@@ -59,6 +60,7 @@ out_pin:Left
 out_pin:Right
 
 @init
+ir_stage=65011712;
 pf_ir_reset();
 patch=0; src=pf_box_size(); state=src+24;
 size=ceil(0.03*srate)+4;
