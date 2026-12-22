@@ -1,5 +1,7 @@
 # Petit Fours の素材を曲と一緒に持ち運ぶ
 
+2026-12-23 [曲内 JSFX と相対参照の比較](../tests/media_lab/Portable.md)。Tart と Granita はフォルダ移動後も再生できた。標準の別名保存では素材が揃わないため試作に限定する。
+
 2026-12-19 採用方針。Ganache は正規化前の PCM を直接埋め込み、[Extract Media](../Actions/Extract%20Media.lua) が保存済みの曲から IR と編集波形を取り出す。共有メモリと拡張への依存は避ける。以下は検討時点の記録。
 
 2026-12-18 検討記録。製品への適用は[ロードマップ](../ROADMAP.md)で追う。
