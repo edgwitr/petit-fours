@@ -1,6 +1,6 @@
 # Petit Fours 開発ロードマップ
 
-2026-12-22 更新。**設計理念から見直す七つの課題を完了。** [製品間の連携](#音楽を組み立てる部品) で Patisserie の CV・Gate 出力を実機確認。
+2026-12-22 更新。**設計理念から見直す七つの課題を完了。** [Lua の制作手順](#音楽を組み立てる部品) で Favorite FX を実機確認。次はアイテムと MIDI ノートの検索。
 
 [実装記録](DEVELOPMENT-HISTORY.md) ｜ [実機確認](GUI-CHECKS.md) ｜ [制作・試奏のルール](AGENTS.md) ｜ [操作の棚卸し](Design/Simplicity.md) ｜ [製品比較の記録](Design/ProductAudit.md)
 
@@ -89,7 +89,10 @@
    - [x] [Clips の WAV](Design/Waffle.md) を Pantry 経由で Tart・Granita に取り込む。[実機検査](tests/clip_instruments.lua) で Undo / Redo と保存後の PCM を照合。
    - [x] [Patisserie の CV・Gate](Guide.md#cv-と-gate-を後段の-fx-に送る) を Plate から後段 FX へ渡す。REAPER 標準リンクの保存・再生を[実機で確認](tests/patisserie_out.lua)。
    - [Honey Room](tests/honey_room.lua) はマクロ連動・音量追従の検証専用。Charlotte と Assort のチェーンは標準機能で解決できない課題が出るまで保留。
-4. **Lua の制作手順**。Track Search・Track Sets・FX Flow に続き、[お気に入り FX](Design/SmallActions.md#お気に入り-fx-の挿入案)、アイテムと MIDI ノートの検索・絞り込み、パラメーターの一括変更を比較する。空振り時の選択維持と一度の Undo を基準にする。
+4. **Lua の制作手順**
+   - [x] Track Search・Track Sets・FX Flow に続き、[Favorite FX](Design/SmallActions.md#お気に入り-fx-の挿入案) で選択トラックに不足する FX を追加。改名・バイパス・再実行・Undo / Redo を確認。
+   - [ ] アイテムと MIDI ノートの検索・絞り込みを標準操作と比較する。空振り時は選択を保つ。
+   - [ ] パラメーターの一括変更を比較する。変更を一度の Undo で戻せることを基準にする。
 
 ### 素材をプロジェクトと一緒に持ち運ぶ
 

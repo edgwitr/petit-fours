@@ -9,6 +9,7 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 | [TrackSets.lua](TrackSets.lua) | 選択したトラックの組み合わせに名前を付けて曲に保存する |
 | [Biscuit.lua](Biscuit.lua) | Biscuit のパターンを MIDI アイテムまたは Clips の空セルにコピーする |
 | [Rhythm.lua](Rhythm.lua) | 1 小節のユークリッドリズムを MIDI アイテムまたは Clips の空セルに作る |
+| [FavoriteFX.lua](FavoriteFX.lua) | 選択トラックのうち指定の FX がないものにだけ追加する |
 | [FXFlow.lua](FXFlow.lua) | 選択した各トラックの FX をコンテナの中まで処理順に一覧する |
 | [Waffle.lua](Waffle.lua) | 選択トラックの Device Rack をドックに表示する |
 | [Clips.lua](Clips.lua) | 右ドックの Clips で [MIDI と WAV](../Design/Waffle.md#空のアレンジで試す) を演奏・編集する。[通常曲](../Design/Waffle.md#通常の曲で試す) では選択に関係なく全トラックを表示する |
@@ -16,6 +17,30 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 | [Petit Fours Touch and Assign.lua](Petit%20Fours%20Touch%20and%20Assign.lua) | 最後に操作した FX パラメータに REAPER 標準の LFO を設定する |
 
 旧 ClipManual.lua は Clips.lua に改名した。アクションを手動登録した場合は新しいファイルを登録し、必要なショートカットを移す。旧 ClipCapture と PanelLab は廃止。自動演奏テストは [tests/ClipLab.lua](../tests/ClipLab.lua) に移した。通常の演奏には登録不要。Clips の更新時は Actions と Effects を一緒に更新する。
+
+## 足りない FX だけを追加する
+
+通常トラックを複数選び、[FavoriteFX.lua](FavoriteFX.lua) を実行する。`eq` は ReaEQ、`room` は Mousse、`delay` は Madeleine。先頭の表で短い名前と FX ブラウザの正式名を指定できる。REAPER のお気に入りフォルダとは独立した表。
+
+トラック直下に同じ FX がなければ末尾に 1 台追加する。改名やバイパスをしても既存の FX として数える。コンテナ内、入力 FX、マスターは判定外。全トラックの追加を 1 回の Undo で戻せる。未導入、正式名の重複、対象なしの場合は選択も FX も変えない。
+
+たとえば Actions フォルダに次の Lua を置くと、選択したトラックのうち並列処理があるものだけに、未挿入の EQ を追加できる。
+
+```lua
+local dir = debug.getinfo(1, 'S').source:match('^@(.+[/\\])')
+local add = assert(loadfile(dir .. 'FavoriteFX.lua'))
+local scan = assert(loadfile(dir .. 'FXFlow.lua'))
+local n, err = add('eq', nil, function(track, found)
+  if found then return false end
+  for _, fx in ipairs(assert(scan(track, true))) do
+    if fx.parallel > 0 then return true end
+  end
+  return false
+end)
+if err then reaper.ShowMessageBox(err, 'Favorite FX', 0) end
+```
+
+第 2 引数には独自の表を渡せる。第 3 引数の関数は挿入前に全対象について呼ばれ、既存の FX があっても true を返せば重ねられる。条件判定中はプロジェクトを変更しない。
 
 ## FX の処理順を比べる
 

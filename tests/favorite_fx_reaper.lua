@@ -1,0 +1,37 @@
+-- Run as a REAPER action with Petit Fours installed. New tab, no playback.
+local r=reaper
+local dir=debug.getinfo(1,'S').source:match('^@(.+[/\\])')..'../Actions/'
+local add=assert(loadfile(dir..'FavoriteFX.lua'))
+local scan=assert(loadfile(dir..'FXFlow.lua'))
+local previous=r.EnumProjects(-1,'')
+r.Main_OnCommand(40859,0)
+assert(r.EnumProjects(-1,'')~=previous and r.CountTracks(0)==0)
+for i=0,3 do r.InsertTrackAtIndex(i,false) end
+local function track(i) return r.GetTrack(0,i) end
+r.SetOnlyTrackSelected(track(0))
+assert(add('eq')==1)
+assert(r.TrackFX_SetNamedConfigParm(track(0),0,'renamed_name','My tone'))
+r.TrackFX_SetEnabled(track(0),0,false)
+r.SetOnlyTrackSelected(track(1))
+assert(add('room')==1)
+r.SetTrackSelected(track(0),true)
+r.SetTrackSelected(track(2),true)
+local first=r.TrackFX_GetFXGUID(track(1),0)
+local function check(n)
+  assert(r.CountSelectedTracks(0)==3 and not r.IsTrackSelected(track(3)))
+  assert(r.TrackFX_GetCount(track(0))==1 and not r.TrackFX_GetEnabled(track(0),0))
+  assert(r.TrackFX_GetFXGUID(track(1),0)==first)
+  assert(r.TrackFX_GetCount(track(1))==1+n and r.TrackFX_GetCount(track(2))==n)
+  assert(r.TrackFX_GetCount(track(3))==0)
+end
+assert(add('eq')==2)
+check(1)
+local revision=r.GetProjectStateChangeCount(0)
+assert(add('eq')==0 and not add('missing',{missing='JS: PF Unknown QA'}))
+assert(r.GetProjectStateChangeCount(0)==revision)
+r.Undo_DoUndo2(0)
+check(0)
+r.Undo_DoRedo2(0)
+check(1)
+assert(add('delay',nil,function(t) return #assert(scan(t))>1 end)==1)
+assert(r.TrackFX_GetCount(track(1))==3)
