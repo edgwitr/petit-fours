@@ -11,12 +11,22 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 | [Rhythm.lua](Rhythm.lua) | 1 小節のユークリッドリズムを MIDI アイテムまたは Clips の空セルに作る |
 | [FavoriteFX.lua](FavoriteFX.lua) | 選択トラックのうち指定の FX がないものにだけ追加する |
 | [FXFlow.lua](FXFlow.lua) | 選択した各トラックの FX をコンテナの中まで処理順に一覧する |
+| [Pantry.lua](Pantry.lua) | 保存済み RPP の埋め込み素材を選んで取り込む |
 | [Waffle.lua](Waffle.lua) | 選択トラックの Device Rack をドックに表示する |
 | [Clips.lua](Clips.lua) | 右ドックの Clips で [MIDI と WAV](../Design/Waffle.md#空のアレンジで試す) を演奏・編集する。[通常曲](../Design/Waffle.md#通常の曲で試す) では選択に関係なく全トラックを表示する |
 | [Flavours.eel](Flavours.eel) | 選択トラックを上からミント、ラベンダー、アプリコット、ベリー、スカイ、ピスタチオの順に色分けする。変更は一度の Undo で戻せる |
 | [Petit Fours Touch and Assign.lua](Petit%20Fours%20Touch%20and%20Assign.lua) | 最後に操作した FX パラメータに REAPER 標準の LFO を設定する |
 
 旧 ClipManual.lua は Clips.lua に改名した。アクションを手動登録した場合は新しいファイルを登録し、必要なショートカットを移す。旧 ClipCapture と PanelLab は廃止。自動演奏テストは [tests/ClipLab.lua](../tests/ClipLab.lua) に移した。通常の演奏には登録不要。Clips の更新時は Actions と Effects を一緒に更新する。
+
+## アイテムと MIDI ノートを探す
+
+どちらも REAPER 標準で使える。検索だけなら選択と分けて操作する。
+
+- **アイテム** — View → Project Media/FX Bay → Media Items で Filter に名前の一部を入力する。Options → Filter on で検索対象を確認する。現在の選択を保って探すときは Mirror selection in bay and project をオフにしておく。一覧とアレンジの選択を連動させたいときだけオンにする。0 件なら Clear で条件を消す。
+- **MIDI ノート** — MIDI エディターの Filter で Event type を Note にする。例えばスネアが 38 番なら、音程を 38〜38、ベロシティを 1〜64 にして弱い打音だけを探せる。長さや小節内の位置も指定できる。Show only events that pass filter で先に確認し、候補があるときだけ Set selection で置き換える。今の選択を広げるなら Add to selection、除外するなら Remove from selection。作業後は Filter をオフに戻す。
+
+[REAPER User Guide 7.62 の MIDI フィルター（237〜238 ページ）](https://dlz.reaper.fm/userguide/ReaperUserGuide762x.pdf#page=237) も参照。
 
 ## 足りない FX だけを追加する
 

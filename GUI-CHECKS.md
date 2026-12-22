@@ -1,5 +1,10 @@
 # REAPER で試すこと
 
+## アイテムと MIDI ノートの検索（2026-12-22）
+
+- REAPER 7.86 / macOS。Project Media/FX Bay の Media Items で選択連動をオフにし、Euclid で Euclidean rhythm が残り、NoMatchPF000 で 0 件、Clear で一覧が戻ることを確認。連動オンでの操作は未検証。
+- 同じテイクを標準 MIDI エディターで開き、Filter のオフ → オン → オフを確認。ノート条件と選択操作はガイドで確認。0 件で Set selection を実行した場合の選択保持は未検証。
+
 ## Patisserie の外部 CV・Gate（2026-12-22）
 
 - REAPER 7.86 / macOS、96 kHz、512 サンプル。[試験曲](tests/patisserie_out.py) を保存・再読込し、[3 秒の試験](tests/patisserie_out.lua) を実行。Plate の Audio は Off。Molasses → CV Out → Mousse Decay と Millet → Gate Out → Mousse Mix を同時に接続。リンク元 CV の正規化値は約 0.689〜0.736、Mix は 0% と 100% の両方に追従。トラックのピークは 1.5 × 10⁻¹⁶ 程度。ブロックをまたぐ遅れは許容し、サンプル単位の同期は未検証。

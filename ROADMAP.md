@@ -1,6 +1,6 @@
 # Petit Fours 開発ロードマップ
 
-2026-12-22 更新。**設計理念から見直す七つの課題を完了。** [Lua の制作手順](#音楽を組み立てる部品) で Favorite FX を実機確認。次はアイテムと MIDI ノートの検索。
+2026-12-22 更新。**設計理念から見直す七つの課題を完了。** [Lua の制作手順](#音楽を組み立てる部品) でアイテムと MIDI ノートの検索を標準操作に整理。次はパラメーターの一括変更。
 
 [実装記録](DEVELOPMENT-HISTORY.md) ｜ [実機確認](GUI-CHECKS.md) ｜ [制作・試奏のルール](AGENTS.md) ｜ [操作の棚卸し](Design/Simplicity.md) ｜ [製品比較の記録](Design/ProductAudit.md)
 
@@ -91,7 +91,7 @@
    - [Honey Room](tests/honey_room.lua) はマクロ連動・音量追従の検証専用。Charlotte と Assort のチェーンは標準機能で解決できない課題が出るまで保留。
 4. **Lua の制作手順**
    - [x] Track Search・Track Sets・FX Flow に続き、[Favorite FX](Design/SmallActions.md#お気に入り-fx-の挿入案) で選択トラックに不足する FX を追加。改名・バイパス・再実行・Undo / Redo を確認。
-   - [ ] アイテムと MIDI ノートの検索・絞り込みを標準操作と比較する。空振り時は選択を保つ。
+   - [x] アイテムと MIDI ノートは [REAPER 標準の絞り込み](Actions/README.md#アイテムと-midi-ノートを探す) を使う。候補を先に表示し、0 件なら選択を更新しない。
    - [ ] パラメーターの一括変更を比較する。変更を一度の Undo で戻せることを基準にする。
 
 ### 素材をプロジェクトと一緒に持ち運ぶ
