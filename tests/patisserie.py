@@ -12,7 +12,7 @@ def records(rows,patterns=(),output=BOWL,links=(),tables=None,ids=None,version=4
     patterns=iter(patterns)
     for i,row in enumerate(rows,1):
         k=row[0]
-        inputs=0 if k in (7,11,12,15) else 1 if k in (2,14) else 5 if k==18 else 3 if k==13 else 2
+        inputs=0 if k in (7,11,12,15) else 1 if k in (2,14,24,25,26) else 5 if k==18 else 3 if k in (13,27) else 2
         if k in (1,8) and version>=4:
             inputs=3
             if len(row)==12: row=[*row,0]

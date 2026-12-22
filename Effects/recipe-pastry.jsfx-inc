@@ -311,4 +311,43 @@ item("OR");
 item("XOR");
 item("A without B");
 item("NOT A");
+
+node(24,"Molasses","Slew",2,1);
+adapter(engine_slew,"motion");
+prepare("c[0]=pf_ramp_step(s[5],1); c[1]=pf_ramp_step(s[6],1);");
+inlet(1,"CV",6,0);
+outlet(1,"Out",2);
+dial(5,"Rise","%.0f ms",80,1,4000,1,1);
+dial(6,"Fall","%.0f ms",80,1,4000,1,1);
+
+node(25,"Syrup","Follower",2,1);
+adapter(engine_follower,"motion");
+prepare("c[0]=pf_slew(s[5]*0.001); c[1]=pf_slew(s[6]*0.001); c[2]=pf_gain(s[7]);");
+inlet(1,"Audio",1,0);
+outlet(1,"Out",2);
+dial(5,"Attack","%.0f ms",8,1,4000,1,1);
+dial(6,"Release","%.0f ms",180,1,4000,1,1);
+dial(7,"Boost","%.1f dB",6,0,36,0.1,0);
+
+node(26,"Peel","MSEG",3,1);
+adapter(engine_segments,"peel");
+prepare("j=0; loop(4,c[2*j]=s[8+j]; c[2*j+1]=s[4+j]*0.01; j+=1;);");
+inlet(1,"Trigger",6,midi_source);
+outlet(1,"Out",2);
+dial(4,"Point 0","%.0f %%",100,0,100,1,0);
+dial(5,"Point 1","%.0f %%",30,0,100,1,0);
+dial(6,"Point 2","%.0f %%",80,0,100,1,0);
+dial(7,"Point 3","%.0f %%",0,0,100,1,0);
+dial(8,"Rise","%.0f ms",120,1,4000,1,1);
+dial(9,"Fall","%.0f ms",260,1,4000,1,1);
+dial(10,"Lift","%.0f ms",300,1,4000,1,1);
+dial(11,"Tail","%.0f ms",400,1,4000,1,1);
+
+node(27,"Scoop","Switch",0,1);
+adapter(engine_switch,"switch");
+prepare("c[0]=pastry_input(snapshot,i,3);");
+inlet(1,"A",6,0);
+inlet(2,"B",6,0);
+inlet(3,"Select",6,0);
+outlet(1,"Out",6);
 ?>

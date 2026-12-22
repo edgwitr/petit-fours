@@ -30,6 +30,11 @@ cases=[records(key_rows,links=links)]
 cases.append(records([[15,0,0,0,75,1,0.25,50,0,0,0,0],
                       [22,1,0,0,75,13,5,-1,0,0,0,0],
                       [23,1,2,0,75,2,0,0,0,0,0,0]],links=[(2,6,1,25)]))
+cases.append(records([[1,0,0,0,75,0,0,0,5,1,0.5,0],
+                      [25,1,0,0,75,8,180,6,0,0,0,0],
+                      [26,GATE,0,0,100,30,80,0,120,260,300,400],
+                      [27,2,3,0,75,0,0,0,0,0,0,0,GATE],
+                      [24,4,0,0,75,80,200,0,0,0,0,0]],links=[(3,4,1,-50),(3,11,2,40)]))
 empty=records([])
 sparse=records(key_rows,links=links+[(4,4,8,-55)],tables={1:5},ids=[64,2,31,1])
 small=records(key_rows,links=links,tables={1:4},ids=[7,2,11,1])

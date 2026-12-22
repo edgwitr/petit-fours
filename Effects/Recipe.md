@@ -72,7 +72,7 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Flour �
 | [Loupe](parfait.jsfx) | Spectrum Analyzer | — | — | — |
 | [Patisserie](patisserie.jsfx) | Modular synth | — | — | — |
 | [Tapioca](pearl.jsfx) | Pitch Quantizer | — | — | 14 Tapioca · CV (CV) → CV |
-| [Peel](peel.jsfx) | MIDI MSEG | — | — | — |
+| [Peel](peel.jsfx) | MIDI MSEG | — | — | 26 Peel · Trigger (CV/Gate) → CV |
 | [Pinch](pinch.jsfx) | Gain | 6 Trim | — | — |
 | [Popcorn](popcorn.jsfx) | Sync delay | 13 Sync delay | — | — |
 | [Bonbon](pralinette.jsfx) | Repeater | 39 Repeat | — | — |
@@ -94,7 +94,7 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Flour �
 | [Strudel](strudel.jsfx) | Crossover | 25 Crossover | — | — |
 | [Sugar](sugar.jsfx) | Oscillator | — | 1 Oscillator | 1 Sugar · Pitch (CV), Contour (CV), FM (CV) → Audio/CV |
 | [Swirl](swirl.jsfx) | Stereo rotation | 3 Rotate | — | — |
-| [Syrup](syrup.jsfx) | Envelope Follower | — | — | — |
+| [Syrup](syrup.jsfx) | Envelope Follower | — | — | 25 Syrup · Audio (Audio) → CV |
 | [Taffy](taffy.jsfx) | Stereo delay | 32 Stereo delay | — | — |
 | [Tatin](tatin.jsfx) | Reverse | 35 Reverse | — | — |
 | [Tiramisu](tiramisu.jsfx) | Multisampler | — | — | — |
@@ -115,6 +115,8 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Flour �
 | [Twist](twist.jsfx) | Phaser | 11 Phaser | — | — |
 | [Sesame](wafer.jsfx) | Step Sequencer | 変調 | — | 11 Sesame · なし → CV |
 | [Millet](millet.jsfx) | Euclidean gate | — | — | 22 Millet · Clock (CV/Gate), Reset (CV/Gate) → CV/Gate |
+| [Molasses](molasses.jsfx) | Slew limiter | — | — | 24 Molasses · CV (CV/Gate) → CV |
+| [Scoop](scoop.jsfx) | CV switch | — | — | 27 Scoop · A (CV/Gate), B (CV/Gate), Select (CV/Gate) → CV/Gate |
 | [Sieve](sieve.jsfx) | Gate logic | — | — | 23 Sieve · A (CV/Gate), B (CV/Gate) → CV/Gate |
 | [Poppy](whisk.jsfx) | Clock | — | — | 15 Poppy · なし → CV/Gate |
 | [Yeast](yeast.jsfx) | MIDI ADSR | — | — | 2 Yeast · Gate (CV/Gate) → CV |

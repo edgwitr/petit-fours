@@ -1,0 +1,30 @@
+desc:Petit Fours - Scoop (CV switch)
+options:gmem=PetitFoursTheme
+tags: modulation
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"A",0,0,100,0.1,"");
+control(2,"B",100,0,100,0.1,"");
+control(3,"Select",0,0,100,0.1,"");
+control(4,"Out (%)",0,0,100,0.01,"");
+?>
+import trigger.jsfx-inc
+import panel.jsfx-inc
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@block
+value=pf_select(slider1,slider2,slider3)*0.01;
+slider4=100*value; sliderchange(8);
+@sample
+spl0=spl0; spl1=spl1;
+
+@gfx 520 236
+ui_begin(520,236,"SCOOP","CV SWITCH",0.96,0.70,0.53,0.56,0.23,0.09);
+ui_panel(14,50,492,122);
+<? knob(1,96,110,"A","%.1f %%",0); ?>;
+<? knob(2,260,110,"B","%.1f %%",0); ?>;
+<? knob(3,424,110,"Select","%.1f %%",0); ?>;
+ui_dim(); ui_box(18,180,484,5); ui_color(); ui_box(18,180,484*value,5);

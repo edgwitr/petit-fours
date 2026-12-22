@@ -38,6 +38,7 @@ print(len(registry),'rack definitions, processors, reset sizes, sidechains and l
 
 parts = host_parts('Patisserie')
 pastry = (fx/'recipe-pastry.jsfx-inc').read_text()
+assert pastry.count("?>")==1 and pastry.rstrip().endswith("?>") and pastry.startswith("<?")
 voices = voice_fields()
 addresses = re.findall(r'(\w+)=(\d+);',(fx/'recipe-voice.jsfx-inc').read_text())
 assert {name for name,_ in addresses}==set(voices)
@@ -105,7 +106,7 @@ for block in nodes:
     for default, items in re.findall(r'choice\(\d+,(\d+)\);((?:\s*item\("[^"]+"\);)*)',body):
         assert int(default)<items.count('item('), name
 assert not parts, parts
-assert len(kinds)==23
+assert len(kinds)==27
 assert used_engines==set(engines)|{'fixed'} and used_panels==set(panels)
 stack = (fx/'recipe-stack-rows.jsfx-inc').read_text()
 rows = re.findall(r'^generator\((\d+),"([^"]+)",(\d+),([01]),"([^"]+)","(\w+)"\);',stack,re.M)

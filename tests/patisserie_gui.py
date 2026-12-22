@@ -113,7 +113,7 @@ qa_frame==1 ? (
   check(midi_gate==qa_n+2 && midi_pitch==2*qa_n+6 && midi_velocity==3*qa_n+10,"midiIds");
   snapshot[0]=5347;
   check(pastry_valid(model),"emptyModel");
-  check(pastry_menu_size()==20 && !pastry_module(4) && !pastry_module(5) && !pastry_module(6),"catalog");
+  check(pastry_menu_size()==24 && !pastry_module(4) && !pastry_module(5) && !pastry_module(6),"catalog");
   qa_idx=0;
   loop(pastry_menu_size(),
     qa_kind=pastry_menu_kind(qa_idx);
@@ -168,6 +168,43 @@ qa_frame==1 ? (
     && !pf_millet(qa_reference,1,1,4,1,0),"resetEdge");
   memset(qa_reference,0,5);
   slider3=0; pastry_transport(0); pastry_empty(model); rebuild=1;
+  // Sesame masks the clock. Adjacent hits still have separate rising edges.
+  pastry_add(15); pastry_add(11); pastry_add(23); pastry_add(27);
+  pastry_add(24); pastry_add(26); pastry_add(1); pastry_add(25); pastry_add(13);
+  qa_seq=pastry_pattern(model,2); qa_seq[3]=4;
+  qa_seq[4]=1; qa_seq[5]=0.5; qa_seq[6]=-1; qa_seq[7]=0;
+  qa_sel=pastry_row(model,4); qa_fade=pastry_row(model,9); qa_fade[5]=100;
+  qa_peel=pastry_row(model,6); qa_peel[8]=qa_peel[9]=qa_peel[10]=qa_peel[11]=2;
+  check(pastry_try(3,1,1,1) && pastry_try(3,2,2,1) && pastry_try(4,1,2,1) &&
+    pastry_try(4,2,1,1) && pastry_try(4,3,3,1) && pastry_try(5,1,4,1) &&
+    pastry_try(6,1,3,1) && pastry_try(8,1,7,1) && pastry_try(9,1,7,1) &&
+    pastry_try(9,3,3,1) && !pastry_try(8,1,5,0) && pastry_try(4,1,7,0) && !pastry_try(4,1,9,0) &&
+    !pastry_try(4,3,5,0) && pastry_valid(model),"motionWire");
+  slider3=1; pastry_transport(1); pastry_plan(1);
+  coeff[10]=coeff[20]=0; coeff[11]=0.75; coeff[21]=0.55; render(1);
+  check(signals[4]==-1 && signals[5]==-1 && !signals[6],"firstCV");
+  coeff[21]=0.3; coeff[11]=0; render(1);
+  check(signals[3] && signals[4]==1 && abs(signals[5]+1-12.5/srate)<0.000001 &&
+    !signals[6] && !audio[9],"selectB");
+  render(ceil(srate*0.001));
+  check(signals[6]>0.49 && signals[6]<0.52 && signals[8]>0 && signals[8]<=1,"rise");
+  coeff[11]=0.75; render(1);
+  check(!signals[3] && signals[4]==0.5 && audio[9]==audio[7],"selectA");
+  coeff[11]=0; coeff[21]=0.05; render(1);
+  check(signals[3] && !signals[6],"retrigger");
+  coeff[21]=0.55; qa_before=signals[5]; render(1);
+  check(!signals[3] && signals[4]==-1 && abs(qa_before-signals[5]-12.5/srate)<0.000001,"fall");
+  render(ceil(srate*0.009)); check(!signals[6],"oneShot");
+  check(pf_ramp(0,1,0.3,0.1)==0.3 && pf_ramp(1,0,0.3,0.1)==0.9 &&
+    pf_ramp(0.8,1,0.3,0.1)==1 && pf_ramp(0.02,0,0.3,0.1)==0,"slewLimits");
+  slider3=0; pastry_transport(0); pastry_empty(model); rebuild=1;
+  pastry_add(1); pastry_add(26); pastry_add(3);
+  qa_peel=pastry_row(model,2); qa_peel[8]=qa_peel[9]=qa_peel[10]=qa_peel[11]=5;
+  pastry_wire(model,3,1,1); pastry_wire(model,3,2,2); pastry_wire(model,13,3,3);
+  pastry_plan(0); pf_midi_event(144,60,100); render(10); pf_midi_event(128,60,0);
+  render(ceil(srate*0.014)); check(signals[2]>0.6 && active_now,"peelTail");
+  render(ceil(srate*0.03)); check(!active_now,"peelEnd");
+  pastry_empty(model); rebuild=1;
   // Run between notes. Block targets follow the macro snapshot, not live edits.
   pastry_add(8); pastry_add(9); pastry_add(10); pastry_add(15);
   qa_osc=pastry_row(model,1); qa_filter=pastry_row(model,2);
@@ -359,7 +396,7 @@ steps=[
     (350,170,1,'check(pastry_row(model,1)[9]==5 && !qa_undo,"cancelShape");'),
     (490,25,1,'check(!pastry_count(model),"clearAlmond");',1),
     (175,83,1,'check(adding,"menu");'),
-    (100,370,1,'qa_slice=pastry_row(model,1); check(qa_slice[0]==18 && qa_slice[1]==midi_gate,"sliceAdd");'),
+    (100,326,1,'qa_slice=pastry_row(model,1); check(qa_slice[0]==18 && qa_slice[1]==midi_gate,"sliceAdd");'),
     (603,231,1,'check(qa_slice[7]==4,"scrub");'),
     (385,232,1,'check(qa_slice[7]==1,"loop");'),
     (490,25,1,'check(pastry_input(model,1,3)==midi_pitch && qa_slice[3],"cup");',4),
@@ -386,20 +423,20 @@ steps=[
     (350,180,1,'check(!a[3] && !render(512),"cut");'),
     (350,180,1,'check(a[3] && render(512)>0.05,"restore");'),
     (175,83,1,''),
-    (100,136,1,'b=pastry_row(model,2); check(b[0]==2 && b[1]==14,"env");'),
+    (100,131,1,'b=pastry_row(model,2); check(b[0]==2 && b[1]==14,"env");'),
     (175,83,1,''),
-    (100,154,1,'c=pastry_row(model,3); check(c[0]==3 && c[2]==14,"vca");'),
+    (100,146,1,'c=pastry_row(model,3); check(c[0]==3 && c[2]==14,"vca");'),
     (855,165,1,'check(c[1]==1,"audioMenu");',2),
     (855,211,1,'check(c[2]==2,"cvMenu");',3),
     (862,330,1,'check(c[3] && !pastry_try(3,1,13,1) && c[1]==1,"noLoop");'),
     (120,123,1,''),
     (860,330,1,'check(!a[3] && render(4096)>0.05,"viaVCA");'),
     (175,83,1,''),
-    (100,136,1,'d=pastry_row(model,4); check(d[0]==2 && d[5]==4,"env2"); d[5]=900;'),
+    (100,131,1,'d=pastry_row(model,4); check(d[0]==2 && d[5]==4,"env2"); d[5]=900;'),
     (175,83,1,''),
-    (100,154,1,'e=pastry_row(model,5); check(e[0]==3 && !e[1] && e[2]==14,"vca2");'),
+    (100,146,1,'e=pastry_row(model,5); check(e[0]==3 && !e[1] && e[2]==14,"vca2");'),
     (175,83,1,''),
-    (100,118,1,'f=pastry_row(model,6); check(f[0]==1 && !f[5],"osc2");'),
+    (100,116,1,'f=pastry_row(model,6); check(f[0]==1 && !f[5],"osc2");'),
     (0,0,0,'check(pastry_try(5,1,6,1) && pastry_try(5,2,4,1) && pastry_try(13,5,5,1),"parallel");'),
     (0,0,0,'render(ceil(srate*0.1)); check(states[object_width+1]>0.99 && states[3*object_width+1]<0.2 && states[3*object_width+1]>0.1,"separate");'),
     (50,450,1,'check(selected==6 && model[6]==6 && e[1]==6,"move");'),
@@ -407,7 +444,7 @@ steps=[
     (0,0,0,'check(pastry_try(1,1,6,1) && !pastry_try(6,2,1,1) && pastry_try(1,2,4,1),"fm");'),
     (0,0,0,'check(pastry_try(2,1,1,0) && !pastry_try(15,1,2,1),"types");'),
     (175,83,1,''),
-    (100,118,1,'check(selected==7 && page==1,"page");'),
+    (100,116,1,'check(selected==7 && page==1,"page");'),
     (50,450,1,'check(selected==7 && !page && model[7]==7 && model[8]==6 && e[1]==6 && a[1]==6,"crossPage");'),
     (108,450,1,'check(selected==7 && page && model[7]==6 && model[8]==7 && pastry_valid(model),"crossBack");'),
     (108,450,1,'check(selected==7 && page && model[8]==7 && !model[9],"lastRow");'),
@@ -419,7 +456,7 @@ steps=[
     (120,219,1,'check(selected==4,"pick");'),
     (175,450,1,'check(!e[2] && !a[2] && c[2]==2 && a[1]==6,"prune");'),
     (175,83,1,''),
-    (100,118,1,'check(selected==4 && d[0]==1 && !d[1] && d[8]==5 && !states[3*object_width+1],"reuse");'),
+    (100,116,1,'check(selected==4 && d[0]==1 && !d[1] && d[8]==5 && !states[3*object_width+1],"reuse");'),
     (0,0,0,'check(pastry_valid(model) && patch_ok,"valid"); pf_midi_event(176,64,127); pf_midi_event(128,69,0); check(render(2048)>0.02,"pedal");'),
     (0,0,0,'pf_midi_event(176,64,0); render(ceil(srate*0.25)); check(!render(128) && !0[0],"end");'),
     (804,515,1,'check(render(4096)>0.03,"preview"); render(ceil(srate)); check(!preview[0],"tail");'),
@@ -430,7 +467,7 @@ steps=[
     (120,123,1,'check(selected==1,"first");'),
     (0,0,0,'pastry_empty(model); selected=13; page=0;'),
     (175,83,1,''),
-    (100,172,1,'check(a[0]==7 && a[5]==2 && !pastry_try(1,1,14,0),"flour");'),
+    (100,161,1,'check(a[0]==7 && a[5]==2 && !pastry_try(1,1,14,0),"flour");'),
     (320,165,1,'check(!a[5],"soft");'),
     (862,330,1,'pf_midi_event(144,69,127); check(a[3] && render(4096)>0.001 && states[1]!=0,"noise");'),
     (450,165,1,'check(a[5]==1 && render(512)>0.01,"white");'),
@@ -439,7 +476,7 @@ steps=[
     (0,0,0,'check(render(512)>0.01 && pastry_add(7)==3,"noise2");'),
     (0,0,0,'render(512); check(states[1]!=states[2*object_width+1],"noiseState");'),
     (175,83,1,''),
-    (100,190,1,'check(d[0]==8 && d[4]==75 && d[5]==25 && !d[6] && d[11]==50,"table");'),
+    (100,176,1,'check(d[0]==8 && d[4]==75 && d[5]==25 && !d[6] && d[11]==50,"table");'),
     (537,85,1,'check(pastry_tables(model)[3]==2 && pastry_tables(snapshot)[3]==pf_table_bank(table_base,2),"bank");',3),
     (0,0,0,'check(pastry_try(15,1,4,1),"direct");'),
     (0,0,0,'check(render(4096)>0.05,"tableAudio");'),
@@ -467,7 +504,7 @@ steps=[
     (0,0,0,'check(pastry_tables(snapshot)[3]==user_bank && render(1024)>0.01 && drawing+68<=10485760,"retain");'),
     (0,0,0,'pastry_empty(model); selected=13; page=0; pastry_add(1); pastry_add(2); a[4]=100; b[8]=500;'),
     (175,83,1,''),
-    (100,208,1,'check(selected==3 && c[0]==9 && c[6]==2400 && c[7]==15 && !render(512),"sift");'),
+    (100,191,1,'check(selected==3 && c[0]==9 && c[6]==2400 && c[7]==15 && !render(512),"sift");'),
     (855,165,1,'check(c[1]==1 && !pastry_try(3,1,2,0),"siftIn");',2),
     (862,330,1,'check(c[3] && !pastry_try(3,1,13,0) && render(4096)>0.05,"siftSend"); c[6]=30;'),
     (0,0,0,'render(ceil(srate*0.15)); check(render(2048)<0.005,"low");'),
@@ -484,7 +521,7 @@ steps=[
     (0,0,0,'check(render(512)>0.01 && pastry_valid(model),"tailSift");'),
     (0,0,0,'pf_midi_event(176,120,0); pastry_empty(model); selected=13; page=0; pastry_add(2); pastry_add(2); a[7]=80; b[7]=50; a[6]=b[6]=1;'),
     (175,83,1,''),
-    (100,226,1,'check(selected==3 && c[0]==10 && !c[5] && c[6]==100 && c[7]==100,"ratio");'),
+    (100,206,1,'check(selected==3 && c[0]==10 && !c[5] && c[6]==100 && c[7]==100,"ratio");'),
     (855,165,1,'check(c[1]==1 && !c[2],"inputA");',2),
     (855,211,1,'pf_midi_event(144,69,127); render(ceil(srate*0.1)); check(c[2]==2 && abs(signals[3]-0.4)<0.001 && !audio[3],"multiply");',3),
     (450,168,1,'render(1); check(c[5]==1 && signals[3]==1,"addClip");'),
@@ -506,14 +543,14 @@ steps=[
     (0,0,0,'render(ceil(srate*0.15)); check(patch_ok && pastry_valid(model),"ratioRecall");'),
     (0,0,0,'pf_midi_event(176,120,0); pastry_empty(model); selected=13; page=0;'),
     (175,83,1,''),
-    (100,244,1,'qa_step=pastry_pattern(model,1); check(selected==1 && a[0]==11 && a[5] && qa_step[3]==8,"wafer");'),
+    (100,221,1,'qa_step=pastry_pattern(model,1); check(selected==1 && a[0]==11 && a[5] && qa_step[3]==8,"wafer");'),
     (342,364,1,'check(qa_step[3]==16,"length");',16),
     (342,405,1,'check(!qa_step[4] && !qa_step[11],"clearStep");'),
     (632,206,1,'check(qa_step[19]==1,"lastStep");'),
     (632,206,1,'check(!qa_step[19],"resetStep");'),
     (282,206,1,'check(qa_step[4]==1 && !pastry_try(15,1,1,0) && !pastry_try(1,1,2,0),"stepCV");'),
     (175,83,1,''),
-    (100,262,1,'qa_curve=pastry_pattern(model,2); check(selected==2 && b[0]==12 && !b[5] && qa_curve[3]==64,"icing");'),
+    (100,236,1,'qa_curve=pastry_pattern(model,2); check(selected==2 && b[0]==12 && !b[5] && qa_curve[3]==64,"icing");'),
     (638,302,1,'check(qa_curve[67]==-1 && qa_step[4]==1,"lastPoint");'),
     (0,0,0,'qa_curve[67]=1.1; check(!pastry_valid(model),"badCurve"); qa_curve[67]=-1; qa_step[3]=17; check(!pastry_valid(model),"badStep"); qa_step[3]=16;'),
     (0,0,0,'pastry_add(8); check(pastry_try(3,1,1,1) && pastry_try(3,2,2,1) && pastry_try(13,3,3,1),"patternRoutes");'),
@@ -523,10 +560,10 @@ steps=[
     (50,450,1,'check(model[2]==2 && c[2]==2 && qa_curve[67]==-1,"movePattern");'),
     (175,450,1,'check(!c[2] && c[1]==1 && qa_step[3]==16,"removePattern");'),
     (175,83,1,''),
-    (100,262,1,'check(selected==2 && qa_curve[67]>-1 && pastry_valid(model) && patch_ok,"reusePattern");'),
+    (100,236,1,'check(selected==2 && qa_curve[67]>-1 && pastry_valid(model) && patch_ok,"reusePattern");'),
     (0,0,0,'pf_midi_event(176,120,0); pastry_empty(model); selected=13; page=0; pastry_add(8); pastry_add(7); pastry_add(11);'),
     (175,83,1,''),
-    (100,280,1,'check(selected==4 && d[0]==13 && !d[4] && d[5]==50,"fold");'),
+    (100,251,1,'check(selected==4 && d[0]==13 && !d[4] && d[5]==50,"fold");'),
     (855,165,1,'check(d[1]==1,"foldA");',2),
     (855,211,1,'check(d[2]==2,"foldB");',3),
     (862,330,1,'pf_midi_event(144,60,80); check(render(4096)>0.01 && audio[4]==audio[1],"left"); d[4]=100;'),
@@ -559,7 +596,7 @@ steps=[
     (730,25,1,'check(auto_mode && !running && patch_ok,"autoFinal");'),
     (0,0,0,'pastry_empty(model); selected=13; pastry_add(11); pastry_add(1); pastry_add(8); qa_step=pastry_pattern(model,1); qa_step[4]=0.1; check(pf_snap_note(61,0,2741)==62 && pf_snap_note(60.99,0,2741)==60 && pf_snap_note(60.5,0,4095)==61,"tie"); check(pf_snap_note(-20,1,1193)==1 && pf_snap_note(130,0,1193)==127 && pf_snap_note(128,1,1193)==126,"edges");'),
     (175,83,1,''),
-    (100,298,1,'check(selected==4 && d[0]==14 && d[7]==60 && d[8]==12,"pearlAdd");'),
+    (100,266,1,'check(selected==4 && d[0]==14 && d[7]==60 && d[8]==12,"pearlAdd");'),
     (855,165,1,'check(d[1]==1 && !pastry_try(15,1,4,0) && !pastry_try(4,1,14,0),"pearlType");',2),
     (410,168,1,'check(d[5]==1,"major");'),
     (100,156,1,'check(selected==2 && pastry_try(13,2,2,1),"sugarPitch");'),
@@ -575,14 +612,14 @@ steps=[
     (100,220,1,'check(pastry_valid(model) && patch_ok,"finalPitch");'),
     (0,0,0,'pastry_empty(model); selected=13; page=0; pastry_add(11); qa_step=pastry_pattern(model,1); qa_step[4]=0.6; qa_step[5]=-0.4;'),
     (175,83,1,''),
-    (100,316,1,'check(selected==2 && b[0]==15 && b[5]==1 && b[6]==0.5 && b[7]==50,"whisk");'),
+    (100,281,1,'check(selected==2 && b[0]==15 && b[5]==1 && b[6]==0.5 && b[7]==50,"whisk");'),
     (340,168,1,'check(!b[5],"local"); pf_midi_event(144,60,100); render(1); check(signals[2]==1,"open"); states[object_width]=0.5; render(1); check(!signals[2],"width"); pf_midi_event(176,120,0);'),
     (559,168,1,'check(b[5],"song");'),
     (175,83,1,''),
-    (100,334,1,'check(selected==3 && c[0]==16 && !c[5],"cutter");'),
+    (100,296,1,'check(selected==3 && c[0]==16 && !c[5],"cutter");'),
     (855,165,1,'check(c[1]==2 && !pastry_try(15,1,3,0),"cutIn");',3),
     (175,83,1,''),
-    (100,352,1,'check(selected==4 && d[0]==17 && d[5]==1,"sprinkle");'),
+    (100,311,1,'check(selected==4 && d[0]==17 && d[5]==1,"sprinkle");'),
     (855,165,1,'check(d[1]==1,"holdInput");',2),
     (855,211,1,'check(d[2]==3 && !pastry_try(3,2,4,0) && !pastry_try(13,4,4,0),"holdClock");',4),
     (730,25,1,''),

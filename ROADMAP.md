@@ -81,7 +81,9 @@
    - [x] [Rhythm](Actions/README.md#リズムを作る) から Clips の空セルと標準 MIDI アイテムへ出力。[REAPER 7.86 の無音試験](tests/rhythm_reaper.lua) で Biscuit の 13 分割 5 打を 960 PPQ で比較し、ティック単位の丸めを統一。既存セル・アイテムの保護、Undo / Redo、保存後の再読込を確認した。音声の比較は未実施。
 2. **モジュラー**
    - [x] Poppy → [Millet](Effects/millet.jsfx) でユークリッドリズムと分周、[Sieve](Effects/sieve.jsfx) でゲートの論理演算。単体版と Patisserie で処理を共有。[実機検査](GUI-CHECKS.md) で再開、先頭、負の回転、Reset を確認。
-   - [ ] 任意の打点を指定する Gate シーケンサー、信号切替、Slew Limiter、Syrup の音量追従、Peel の多段エンベロープを検討する。
+   - [x] [任意の打点と信号切替](Guide.md#好きな打点を描き音程を切り替える)。Sesame と Poppy を Sieve の AND で組み合わせて隣接打点を分離。音声は Fold、CV と Gate は Scoop で切り替える。Molasses で上昇・下降の速度を指定する。
+   - [x] [Syrup と Peel](Guide.md#音量や打点で音色を動かす) を Patisserie に追加。声ごとの音量追従、4 区間の再トリガー、離鍵後の完走、マクロと配線の保存を検査。
+   - [ ] 追加メニューが 24 項目になり、縮小表示では文字とクリック範囲が小さい。次の部品追加前に一覧の配置を見直す。
 3. **製品間の連携**。Biscuit のパターンを標準 MIDI アイテムと Clips へ渡す。アクセント、ゴースト、Swing の保持を確認する。Clips の録音を Tart・Granita で再利用、Patisserie から他 FX の変調、Charlotte と Assort の組み合わせの再利用は、Pantry・標準リンク・FX チェーンで足りる範囲を先に確認する。
 4. **Lua の制作手順**。Track Search・Track Sets・FX Flow に続き、下記のお気に入り FX、アイテムと MIDI ノートの検索・絞り込み、パラメーターの一括変更を比較する。空振り時の選択維持と一度の Undo を基準にする。
 

@@ -62,6 +62,32 @@ function pastry_voice(p,row,step) local(gate,alive,i,j,r,c,b,v,dt,k,raw,cv,src) 
         c[6]=signals[r[1]]; c[7]=signals[r[2]];
         signals[i]=c[8]=pf_sieve(c[6],c[7],r[5]);
         audio[i]=0;
+      ) : <? handles(engine_switch); ?> ? (
+        c[6]=signals[r[1]]; c[7]=signals[r[2]];
+        signals[i]=c[8]=pf_select(c[6],c[7],signals[c[0]]);
+        audio[i]=0;
+      ) : <? handles(engine_slew); ?> ? (
+        c[6]=signals[r[1]];
+        // Start each voice on its first pitch, never glide from MIDI zero.
+        b[1]!=p[3] ? (b[0]=c[6]; b[1]=p[3];);
+        signals[i]=c[8]=b[0]=pf_ramp(b[0],c[6],c[0],c[1]);
+        audio[i]=0;
+      ) : <? handles(engine_follower); ?> ? (
+        b[1]!=p[3] ? (b[0]=0; b[1]=p[3];);
+        c[6]=min(1,abs(audio[r[1]])*c[2]);
+        signals[i]=c[8]=b[0]=pf_follow(b[0],c[6],c[0],c[1]);
+        audio[i]=0;
+      ) : <? handles(engine_segments); ?> ? (
+        b[2]!=p[3] ? (b[0]=b[1]=0; b[2]=p[3];);
+        cv=r[1]==midi_gate ? !auto_mode : signals[r[1]];
+        pf_rising(b,gate && cv>0) ? b[1]=1;
+        signals[i]=c[8]=b[1] ? pf_segments(c,4,b[1]-1) : 0;
+        b[1] ? (
+          b[1]+=1000/srate;
+          b[1]-1>=c[0]+c[2]+c[4]+c[6] ? b[1]=0;
+          alive|=b[1]>0 && audible[i];
+        );
+        audio[i]=0;
       ) : <? handles(engine_hold); ?> ? (
         b[2]!=p[3] ? (b[0]=b[1]=0; b[2]=p[3];);
         c[6]=signals[r[1]]; c[7]=signals[r[2]];

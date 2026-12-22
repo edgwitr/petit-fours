@@ -1,5 +1,10 @@
 # REAPER で試すこと
 
+## Scoop、Molasses、Syrup、Peel（2026-12-22）
+
+- [x] macOS / REAPER 7.86。[Patisserie](tests/patisserie_gui.py) 450 件合格。Sesame と Poppy の連続打点、Scoop の入力選択と循環拒否、Fold の切替、Molasses の初期値・上下の変化量・目標値への到達、Syrup の音量追従、Peel の再トリガーと離鍵後の完走を含む。[保存検査](tests/patisserie_file.py) は通常版と 64 枠版の計 64 件で再保存したデータが一致。
+- [x] 検査用コピーで新規の単体 2 製品と Patisserie の 4 パネル、追加メニューを Chocolat と Whipped Cream、描画倍率 100% と 75% で目視。切れや重なりなし。75% では追加メニューが細かい。実ウィンドウの幅変更、150%・200%、単体のパラメータリンク経由の出力と聴感は未確認。
+
 ## Millet と Sieve（2026-12-22）
 
 - [x] macOS / REAPER 7.86。[Patisserie](tests/patisserie_gui.py) 423 件合格。Poppy の位相を検査用に進め、8 分割 3 打、4 分周、XOR を 16 パルス確認。再開後の 13 分割 5 打・回転 −1、Reset と Clock の同時入力、論理演算 5 種も検査。[保存検査](tests/patisserie_file.py) は通常版と 64 枠版を含め 62 件合格。

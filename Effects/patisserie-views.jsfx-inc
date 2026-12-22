@@ -258,3 +258,34 @@ function plate_view(id,r) (
   meter(278,340,362,1+pf_db(peak)/60);
   ui_dim(); ui_text(700,350,"REAPER     L + R",1,0);
 );
+
+function motion_view(id,r) local(c,k) (
+  c=coeff+10*id; k=r[0];
+  ui_signed_meter(278,196,k==24 ? "In" : "Peak",voice_active ? c[6] : 0);
+  ui_signed_meter(278,251,"Out",voice_active ? c[8] : 0);
+  ui_dim(); ui_text(459,303,k==24 ? "Time per 100% change" : "Per-voice audio level",1,1);
+  pastry_knob(k,r,5,k==24 ? 367 : 339,393);
+  pastry_knob(k,r,6,k==24 ? 538 : 459,393);
+  k==25 ? pastry_knob(k,r,7,579,393);
+);
+function switch_view(id,r) local(c) (
+  c=coeff+10*id;
+  ui_signed_meter(278,185,"A",voice_active ? c[6] : 0);
+  ui_signed_meter(278,239,"B",voice_active ? c[7] : 0);
+  ui_signed_meter(278,293,"Sel",voice_active ? signals[c[0]] : 0);
+  ui_signed_meter(278,347,"Out",voice_active ? c[8] : 0);
+  ui_dim(); ui_text(459,414,"Select above zero chooses B",1,1);
+);
+function peel_view(id,r) local(j,x,y,nx,ny,total) (
+  total=shown[8]+shown[9]+shown[10]+shown[11];
+  x=282; y=212; j=0;
+  loop(4,
+    nx=x+352*shown[8+j]/total; ny=212-0.62*shown[4+j];
+    ui_color(); ui_line(x,y,nx,ny); gfx_circle(nx*ui_s,ny*ui_s,3*ui_s,1,1);
+    x=nx; y=ny;
+    pastry_knob(26,r,8+j,319+94*j,277);
+    pastry_knob(26,r,4+j,319+94*j,394);
+    j+=1;
+  );
+  meter(283,464,352,voice_active ? (coeff+10*id)[8] : 0);
+);

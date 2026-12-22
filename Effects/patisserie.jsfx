@@ -28,6 +28,7 @@ import osc.jsfx-inc
 import generator.jsfx-inc
 import wavetable.jsfx-inc
 import env.jsfx-inc
+import contour.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
 import patch.jsfx-inc
