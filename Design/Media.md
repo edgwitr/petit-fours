@@ -79,6 +79,22 @@ PCM は 1 値 4 バイトで、管理値と RPP の文字列化を除く。全�
 
 **保存場所の比較。** 同じトラックで Ganache をテイク FX または入力 FX に移すと、通常チェーンの Bits を 3 回編集しても 4.0 MB のまま。処理する音が変わるので一般的な代替には使わない。別試験で IR の Base64 を SetProjExtState に 4,000 文字ずつ入れて Ganache を削除すると 0.00 → 0.00 MB。RPP 再読込後に全バイトを回収できたが、この状態では Ganache が音を出せない。プリセットと再生への自動復元、素材交換の履歴の解決が必要なので採用しない。
 
+### 保存前に Lua で素材を収集できるか
+
+2026-12-23、macOS arm64、REAPER 7.86。16 秒のモノ素材を埋め込んだ Tart の試験曲で、標準メニューの保存を Lua の defer から監視した。各回で EnumProjects のパス、GetProjectStateChangeCount、IsProjectDirty、[GetCurrentProjectInLoadSave](https://www.reaper.fm/sdk/reascript/reascripthelp.html#GetCurrentProjectInLoadSave) を記録した。
+
+| 操作 | 変更カウンタ | 未保存フラグ | パス |
+| --- | ---: | ---: | --- |
+| 開いた直後 | 2 | 0 | USave.RPP |
+| Level を変更 | 3 | 1 | USave.RPP |
+| 保存 | 3 | 0 | USave.RPP |
+| 変更せず再保存 | 3 | 0 | USave.RPP |
+| 別名保存 | 4 | 0 | USaveNew.RPP |
+
+579 回の観測で保存中のプロジェクトを取得できた回数は 0。通常保存後の変化を検出できても、書き込み前に毎回介入できる保証はない。終了時保存、バックアップ、他 OS は未検証。監視後に RPP を書き換えたり、自動で二度目の保存を走らせたりしない。
+
+大きな標準プリセットを読み込んでから曲の保存まで待つと、その間の FX 編集で既に履歴が増える。次は読み込みを Lua から開始し、作業トラックに大きな状態を確定する前に素材を曲内に展開できるか検査する。プリセット呼び出しと変換を 1 回の Undo にまとめた場合の履歴容量、交換前後の復元、既存の配線とオートメーションを比較する。通常のプリセット選択や保存を置き換えず、未保存曲では埋め込みを維持する。
+
 ### 通常ノブと既存のオートメーション
 
 2026-12-23、macOS arm64、REAPER 7.86。**通常ノブからエンベロープを自動生成しない。** 音色の設定は今の [ui_write](../Effects/panel.jsfx-inc) と [slider_automate](https://www.reaper.fm/sdk/js/advfunc.php#slider_automate) を維持する。曲のオートメーションを使うかどうかはユーザーが決める。
