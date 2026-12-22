@@ -3,7 +3,7 @@ local r=reaper
 local dir=debug.getinfo(1,'S').source:match('^@(.+[/\\])')
 local project,path=r.EnumProjects(-1,'')
 local tracks,printRow,source=...
-assert(r.GetPlayState()==0,'Stop transport before opening Clips')
+assert(r.GetPlayState()==0,'Stop transport before opening Waffle')
 local bank=dofile(dir..'bank.lua')
 local preview=not tracks
 local lab

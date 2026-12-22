@@ -1,5 +1,10 @@
 # REAPER で試すこと
 
+## Waffle をクリップランチャーに統一（2026-12-22）
+
+- REAPER 7.86 / macOS、Chocolat。再起動後に個人用 Waffle.lua を実行。Rhythm.RPP の既存セルを右の Waffle タブに表示し、下に標準 Mixer が残ることを確認。l → i で LIVE の第 2 列へ移り、Esc 2 回で終了。改名後の Whipped Cream、別倍率と再生音は未確認。
+- これ以前の統合パネルとキー転送の記録は撤去前の試験結果。現行の操作は [Waffle](Actions/waffle/README.md) を参照。
+
 ## Clips の MOVE と LIVE（2026-12-22）
 
 - macOS / REAPER 7.86、試験用 Rhythm.RPP。Chocolat と Whipped Cream の 350×510 と 190×510 で両モードを目視。狭幅の休符を短縮し、通常幅のページボタンを再確認。別倍率は未検証。
@@ -58,10 +63,10 @@
 - [x] 48 kHz ステレオ 576,000 フレームを Tiramisu に追加。7 枠すべて同じ長さの合成 RPP は Lua で全件検出。[Lua 5.4 の回帰試験](tests/pantry/audio.lua) は共有バンク、IR・波形の併存、リンク除外、壊れたデータ、WAV の上書き拒否を確認。
 - [x] Waffle の Pantry を実機で表示。検証用にテーマ名を切り替え、Chocolat と Whipped Cream の 920×580・760×430 で一覧と Use... の余白、狭い幅のページボタンを確認。他の表示倍率は未確認。
 
-## Clips と Waffle の操作分離
+## Waffle の操作分離
 
 - [x] REAPER 7.86 で [clip_stream.py](tests/clip_stream.py) の PetitStream.RPP を同じフォルダに PetitHeadless.RPP として複製し、[ClipLab.lua](tests/ClipLab.lua) を実行。[画面なしの試験](tests/clip_headless.lua)で 4 行目だけ → 全 8 行 → 4 行目だけ休符 → 停止。各行の選択・信号の有無と停止後の一時 FX・ループ・カーソル復元を確認。別途、シーン切替だけ別の一時 ReaScript から送っても合格。PetitAudioLab もステレオと MIDI で 8 小節合格。
-- [x] Lua 5.4 の [ドック試験](tests/clip_manual.lua) で縮小時の 4 行目、独自キー、シーン、別タブへの切替、[Waffle](tests/waffle.lua) で同じ操作列のボタン・キー・単独実行を模擬。実機の MIDI コントローラーは未確認。
+- [x] Lua 5.4 の [ドック試験](tests/clip_manual.lua) で縮小時の 4 行目、独自キー、シーン、別タブへの切替、[Waffle](https://github.com/edgwitr/petit-fours/blob/98aca71/tests/waffle.lua) で同じ操作列のボタン・キー・単独実行を模擬。実機の MIDI コントローラーは未確認。
 
 ## Cacao・Almond の共通メニュー
 
@@ -650,7 +655,7 @@ REAPER 7.86、macOS arm64。Glasshouse の 3 トラック目の Biscuit を原�
 2026-12-21、REAPER 7.86、macOS arm64、48 kHz。実機試験はマスターへの送信を切った一時プロジェクトで行った。
 
 - [x] **計測器**　Soundcheck の同一チェーンで旧 Scale と Cockos Loudness Meter を比較。両方とも最大値は左右 −8.6 dBTP、積算値は順に −24.0、−23.9 LUFS。標準品の True Peak と再生開始時リセットを有効にし、差し替え後も同じ最大値と積算値を確認。旧 Scale の Target ボタンは引き継がない。逆相の正弦波では Cockos Frequency Spectrum Analyzer にピークが出ず、Loupe は 996 Hz・−6.0 dBFS。View のエンベロープで Hold にして無音に移ると表示を維持し、Live に戻すと消えた。[FFT とノイズ除去の試験](tests/meter_gui.py) は 7/7。
-- [x] **Waffle**　標準のトラック、ミキサー、アレンジ、エンベロープで扱える基本操作のための 4 画面を撤去。独自の縮小一覧と書き込みモード変更前の確認はなくなる。Routing はフォルダー経由の戻りも調べ、循環する Send を作らない。[Lua 試験](tests/waffle.lua) で設定例を実行し、標準コマンドの呼び出し順、送信の循環拒否、ラックの選択追従を確認。REAPER API と描画はモック。
+- [x] **Waffle**　標準のトラック、ミキサー、アレンジ、エンベロープで扱える基本操作のための 4 画面を撤去。独自の縮小一覧と書き込みモード変更前の確認はなくなる。Routing はフォルダー経由の戻りも調べ、循環する Send を作らない。[Lua 試験](https://github.com/edgwitr/petit-fours/blob/98aca71/tests/waffle.lua) で設定例を実行し、標準コマンドの呼び出し順、送信の循環拒否、ラックの選択追従を確認。REAPER API と描画はモック。
 - [x] **Crumb**　996.09375 Hz、振幅 0.5、5 bit、5500 Hz。原音と処理音を直線補間した基準に対して、Wet 0・50・100%（Mix 100%）の固定値と、Wet または Mix を各 1 秒ずつ同じ順に動かしたオートメーションを比較。各段の 0.5〜0.9 秒で最大誤差は 1.2×10⁻¹⁴ 未満。遷移中の一致は対象外。Wet 50% で PF Arcade を選び保存すると Wet は 50%、Mix は 78%。音色に含まれる Mix を削るとこの設定を再現できない。
 - [x] **減衰量**　試験用複製で [ext_gr_meter](https://www.reaper.fm/sdk/js/vars.php) の値を記録。振幅 0.95 で Press −11.70 dB、Crown・Shard（入力 +12、上限 −6 dB）−17.55 dB。無音に戻すと約 0 dB。Shell は開いて約 0、閉じて −60 dB。4 台とも 1 秒間のバイパス中は原音、解除後は処理音に復帰。バイパス中は通知値の記録が直前の値を保持する。ホストのテーマ別のメーター描画は未確認。
 - [x] **Clips**　[既存アイテム](Actions/waffle/performance.lua) は MIDI_GetNote と CreateTakeAudioAccessor が使える。セルだけの曲には Take がなく、同じ方法を使うにはアイテムの作成・削除が増える。[バンク](tests/clip_bank.lua)・[容量](tests/clip_capacity.lua)・[演奏](tests/clip_performance.lua) を Lua 5.4 で検査し、キャンセル時の後始末と失敗時の復元を確認。[長尺 WAV 試験素材](tests/clip_stream.py) [8 本の先読み](tests/clip_pages.lua)（44.1・48・96 kHz）をアイテムなしで読み、各 1・9・16・1 小節目のフレーム数と左右の信号を照合。今回はファイル読み込みと模擬共有メモリの検査で、実時間の負荷測定は含めない。

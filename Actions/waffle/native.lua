@@ -56,7 +56,7 @@ function N.open(project,track,draft,title,live)
     end
     local take=assert(r.GetActiveTake(item))
     self.take=take
-    r.GetSetMediaItemTakeInfo_String(take,'P_NAME','Clips · '..title,true)
+    r.GetSetMediaItemTakeInfo_String(take,'P_NAME','Waffle · '..title,true)
     local function tick(q) return r.MIDI_GetPPQPosFromProjQN(take,origin+q) end
     for _,n in ipairs(draft) do
       assert(r.MIDI_InsertNote(take,false,false,tick(n[1]),tick(n[2]),n[3],n[4],n[5],true))

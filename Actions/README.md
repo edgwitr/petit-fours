@@ -7,18 +7,17 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 | --- | --- |
 | [TrackSearch.lua](TrackSearch.lua) | 名前、番号、FX の条件でトラックを選ぶ |
 | [TrackSets.lua](TrackSets.lua) | 選択したトラックの組み合わせに名前を付けて曲に保存する |
-| [Biscuit.lua](Biscuit.lua) | Biscuit のパターンを MIDI アイテムまたは Clips の空セルにコピーする |
-| [Rhythm.lua](Rhythm.lua) | 1 小節のユークリッドリズムを MIDI アイテムまたは Clips の空セルに作る |
+| [Biscuit.lua](Biscuit.lua) | Biscuit のパターンを MIDI アイテムまたは Waffle の空セルにコピーする |
+| [Rhythm.lua](Rhythm.lua) | 1 小節のユークリッドリズムを MIDI アイテムまたは Waffle の空セルに作る |
 | [FavoriteFX.lua](FavoriteFX.lua) | 選択トラックのうち指定の FX がないものにだけ追加する |
 | [SetFX.lua](SetFX.lua) | 選択トラックの同じ FX で一つのノブを同じ位置に揃える |
 | [FXFlow.lua](FXFlow.lua) | 選択した各トラックの FX をコンテナの中まで処理順に一覧する |
 | [Pantry.lua](Pantry.lua) | 保存済み RPP の埋め込み素材を選んで取り込む |
-| [Waffle.lua](Waffle.lua) | 選択トラックの Device Rack をドックに表示する |
-| [Clips.lua](Clips.lua) | 右ドックの Clips で [MIDI と WAV](../Design/Waffle.md#空のアレンジで試す) を演奏・編集する。[通常曲](../Design/Waffle.md#通常の曲で試す) では選択に関係なく全トラックを表示する |
+| [Waffle.lua](Waffle.lua) | 右ドックの Waffle で [MIDI と WAV](../Design/Waffle.md#空のアレンジで試す) を演奏・編集する。[通常曲](../Design/Waffle.md#通常の曲で試す) では選択に関係なく全トラックを表示する |
 | [Flavours.eel](Flavours.eel) | 選択トラックを上からミント、ラベンダー、アプリコット、ベリー、スカイ、ピスタチオの順に色分けする。変更は一度の Undo で戻せる |
 | [Petit Fours Touch and Assign.lua](Petit%20Fours%20Touch%20and%20Assign.lua) | 最後に操作した FX パラメータに REAPER 標準の LFO を設定する |
 
-旧 ClipManual.lua は Clips.lua に改名した。アクションを手動登録した場合は新しいファイルを登録し、必要なショートカットを移す。旧 ClipCapture と PanelLab は廃止。自動演奏テストは [tests/ClipLab.lua](../tests/ClipLab.lua) に移した。通常の演奏には登録不要。Clips の更新時は Actions と Effects を一緒に更新する。
+旧 Clips.lua の登録は [Waffle.lua](Waffle.lua) に移す。[移行方法](waffle/README.md#旧版からの移行) を参照。
 
 ## Lua で操作を組み合わせる
 
@@ -28,19 +27,11 @@ Actions フォルダの中身をまとめて REAPER リソースフォルダの 
 local pf = dofile(reaper.GetResourcePath() .. '/Scripts/petit-fours/init.lua')
 pf.setup {
   favorites = { hall = 'JS: Petit Fours - Mousse (Reverb)' },
-  waffle = {
-    dock = 1, panels = { 'rack', 'routing', 'pantry' },
-    keys = {
-      f = pf.prompt(pf.tracks.select),
-      a = pf.prompt(pf.fx.add),
-      v = pf.prompt(pf.fx.set),
-      n = { 'next_track', 'stop', 'home', 'play' },
-    },
-  },
 }
+pf.fx.add('hall')
 ```
 
-この例では Waffle にフォーカスがある間だけ、f で検索、a で FX 追加、v で一括変更、n で次のトラックを選んで曲頭から再生する。別名はこの Lua で呼ぶ追加・変更にだけ有効。単独アクションの既定値や別のスクリプトには影響しない。テーマ連動は従来どおり起動時に別途設定する。
+この別名は同じ Lua 内の追加・変更だけに有効。テーマ連動は起動時に別途設定する。
 
 画面なしなら次のように検索の成功を確認してから変更する。空振りでも直前の選択が残るため、検索結果を確認せずに続行しない。保存した選択は `pf.tracks.sets('名前')` で呼べる。
 
@@ -59,13 +50,13 @@ end
 | リズムをセルに書く | `pf.rhythm(36, 8, 3, 0, 2)` で 2 列目、`pf.biscuit(0)` でアレンジへ |
 | FX の処理順を調べる | `pf.fx.flow(track)` で一覧を取得。引数なしなら選択トラックをコンソールに表示 |
 | 最後に触ったノブに LFO を設定する | `pf.fx.assign()` |
-| 保存曲から素材を探す | `pf.pantry().scan(path, callback)`。Waffle のパネル名は `pantry` |
-| Clips を画面なしで鳴らす | `pf.clips.launch(2, 3)`、`pf.clips.scene(3)`、`pf.clips.stop()` |
-| モーダル操作で Clips を開く | 別のアクションで `pf.clips.open { modal = true }` |
+| 保存曲から素材を探す | `pf.pantry().scan(path, callback)` |
+| Waffle を画面なしで鳴らす | `pf.clips.launch(2, 3)`、`pf.clips.scene(3)`、`pf.clips.stop()` |
+| モーダル操作で Waffle を開く | 別のアクションで `pf.clips.open { modal = true }` |
 
-Waffle の keys には、入力欄を開く `r = pf.run(pf.rhythm)`、`b = pf.run(pf.biscuit)`、`l = pf.run(pf.fx.assign)`、コンソールを開く `x = pf.run(pf.fx.flow)`、選択セット用の `t = pf.prompt(pf.tracks.sets)` を指定できる。`pf.run` は Waffle の引数を渡さずに実行する。
+入力欄を使う場合は独立したアクションから `pf.rhythm()`、`pf.biscuit()`、`pf.fx.assign()`、`pf.tracks.sets()` を呼ぶ。
 
-Flavours.eel と単独の Pantry.lua は登録済みアクションのコマンド ID を Actions 一覧からコピーし、`pf.command(id)` をキーに割り当てる。EEL の実装や別ウィンドウの描画は元のアクションに任せる。ID は個人設定に置く。
+Flavours.eel は登録済みアクションのコマンド ID を使い、`pf.command(id)()` で実行できる。
 
 ## FX のノブを揃える
 
@@ -112,10 +103,11 @@ if err then reaper.ShowMessageBox(err, 'Favorite FX', 0) end
 
 `1.1.2` は先頭のコンテナの中の先頭のコンテナにある 2 番目の FX。`serial` は直列、`parallel` は同じ階層の直前の FX と並列、`parallel + MIDI` は並列で MIDI もマージする。`[bypass]` はその FX 自体のバイパスを示す。通常トラックの通常 FX が対象で、マスター、入力 FX、各ピンの配線は含まない。コンテナ内部の取得には REAPER 7.06 以降を使う。
 
-[Waffle.lua](Waffle.lua) の冒頭 2 行に続けて書くと、選択した先頭トラックのバイパス中の FX だけを列挙できる。
+選択した先頭トラックのバイパス中の FX だけを列挙する例。
 
 ```lua
-local rows, err = waffle.fxflow(reaper.GetSelectedTrack(0, 0))
+local pf = dofile(reaper.GetResourcePath() .. '/Scripts/petit-fours/init.lua')
+local rows, err = pf.fx.flow(reaper.GetSelectedTrack(0, 0))
 if not rows then return reaper.ShowConsoleMsg(err .. '\n') end
 for _, fx in ipairs(rows) do
   if not fx.enabled then reaper.ShowConsoleMsg(fx.path .. ' ' .. fx.name .. '\n') end
@@ -132,20 +124,7 @@ end
 
 検索は空白で区切った全条件に一致する通常トラックを選ぶ。単語はトラック名の部分一致、`#番号` は 1 始まり、`fx:単語` は通常の FX チェーンの直下にある表示名の部分一致。英字の大小は区別しない。マスター、入力 FX、コンテナ内部は検索しない。セット名は 72 バイト以内。先頭の + と - は操作に使う。削除されたトラックは読み飛ばし、該当が 0 本なら現在の選択を保つ。自動録音待機など選択に連動する設定は REAPER に従う。
 
-短い設定から呼ぶには、同じフォルダに置いた Waffle.lua の setup より前で必要なファイルだけを読み込む。下の例では F が毎回の検索、W が保存した組み合わせの呼び出しになる。キーはラックにフォーカスがあるときに有効。
-
-```lua
-local search = assert(loadfile(dir .. 'TrackSearch.lua'))
-local recall = assert(loadfile(dir .. 'TrackSets.lua'))
-waffle.setup {
-  dock = 1, title = 'Device Rack', panels = { 'rack' },
-  keys = {
-    f = function(w) local n, err = search('berry fx:assort') w.message = err end,
-    w = function(w) local n, err = recall('Wet') w.message = err end,
-    [' '] = 'play',
-  },
-}
-```
+条件検索には `pf.tracks.select("berry fx:assort")`、保存セットには `pf.tracks.sets("Wet")` を使う。
 
 どちらも成功時は件数、該当なしは `false, メッセージ`、キャンセルや空入力は `nil` を返す。検索後に別の処理を続けるときは、結果が正の件数であることを確認する。
 
@@ -183,7 +162,7 @@ REAPER 7 の単体アクション。追加の拡張は不要。
 [Pantry.lua](Pantry.lua) は REAPER 7 標準の Lua だけで動作する。通常の再生や保存には登録不要。
 
 1. 取り込み先の曲でアクションを実行し、素材が入った保存済みの RPP を選ぶ。元の曲を開く必要はない。
-2. メニューで素材を選ぶ。[Waffle](waffle/README.md) では Pantry の「Open RPP...」から曲を選び、各行の「Use...」を押す。番号は対象 FX の出現順。Oat と Ice が共有する同じバンクは一度だけ表示する。
+2. メニューで素材を選ぶ。番号は対象 FX の出現順。Oat と Ice が共有する同じバンクは一度だけ表示する。
 3. 下表の取り込み先から選ぶ。新規トラックには素材だけを移し、音色設定は初期値を使う。追加は一度の Undo で戻せる。
 4. 録音と IR は「Export float WAV...」で新しいパスに書き出せる。既存ファイルは上書きしない。IR は正規化前のデータを使う。
 
@@ -198,11 +177,11 @@ Tiramisu は 576,000 フレーム以内の素材を中央のド（MIDI 60）基�
 
 対象は標準配置の FX が RPP に保存したデータ。外部リンク、ファクトリー波形、通常のメディアアイテムは対象外。元 WAV のタグ、切り詰めた部分、モノ化前の左右の音は復元できない。元の曲を保存し直した場合は一覧を開き直す。
 
-## Clips のキーと単独アクション
+## Waffle のキーと単独アクション
 
 ### 移動と演奏を切り替える
 
-次の短い Lua を新しいアクションとして登録する。通常の Clips.lua は従来の演奏キーで起動する。同じプロジェクトで開く Clips は一つだけ。
+次の短い Lua を新しいアクションとして登録する。通常の Waffle.lua は従来の演奏キーで起動する。同じプロジェクトで開く Waffle は一つだけ。
 
 ```lua
 local pf = dofile(reaper.GetResourcePath() .. '/Scripts/petit-fours/init.lua')
@@ -218,17 +197,17 @@ pf.clips.open { modal = true }
 | LIVE | 行とシーンの演奏キー | 下記の rows と scenes を使用。編集用キーは無効 |
 | LIVE | Esc | 再生を続けたまま MOVE に戻る |
 | 共通 | Space / [ / ] | 再生停止の切替・前ページ・次ページ |
-| MOVE | Esc | Clips を閉じる。編集中やドラッグ中はまずその操作を取り消す |
+| MOVE | Esc | Waffle を閉じる。編集中やドラッグ中はまずその操作を取り消す |
 
-上部にモードと「行 / 列」を表示する。移動先と再生中のセルは別々に表示する。Waffle の keys に `c = pf.clips.dock(id)` を加えると、上記アクションのコマンド ID で別ドックを開ける。Waffle にフォーカスが残ってもキーが Clips に届く。転送中は Tab で Waffle に戻り、再度 c で同じ Clips を操作する。Clips 自体にフォーカスがあるときの Tab は従来のセル移動。
+上部にモードと「行 / 列」を表示する。移動先と再生中のセルは別々に表示する。Tab は次のセルに移動する。
 
 ### ドックのキーを変える
 
-Actions 内で別名の Lua ファイルに次の例を保存し、Clips.lua の代わりに登録する。初期の 3 行を残し、4 行目に U・I・J・K・セミコロンを追加する例。
+Actions 内で別名の Lua ファイルに次の例を保存し、Waffle.lua の代わりに登録する。初期の 3 行を残し、4 行目に U・I・J・K・セミコロンを追加する例。
 
 ```lua
 local dir = debug.getinfo(1,'S').source:match('^@(.+[/\\])')
-assert(loadfile(dir..'Clips.lua')){
+assert(loadfile(dir..'Waffle.lua')){
   rows = { '12340', 'qwert', 'asdfg', 'uijk;' },
   scenes = 'zxcvb',
 }
@@ -240,7 +219,7 @@ assert(loadfile(dir..'Clips.lua')){
 
 ### 画面なしで演奏する
 
-Actions 内に次の 3 行を保存し、アクションリストでキーや MIDI を割り当てる。音源や WAV の用意は[通常の Clips](../Design/Waffle.md#空のアレンジで試す)と同じ。録音や通常再生を止めてから使う。
+Actions 内に次の 3 行を保存し、アクションリストでキーや MIDI を割り当てる。音源や WAV の用意は[通常の Waffle](../Design/Waffle.md#空のアレンジで試す)と同じ。録音や通常再生を止めてから使う。
 
 ```lua
 local dir = debug.getinfo(1,'S').source:match('^@(.+[/\\])')
@@ -264,31 +243,31 @@ clips.launch(4, 2)
 
 ## リズムを作る
 
-Actions フォルダをまとめて置き、Rhythm.lua を登録する。テンポ・拍子マーカーのない固定 4/4 の曲で、停止中に通常トラックを 1 本選ぶ。Clips の画面は開かなくてよい。
+Actions フォルダをまとめて置き、Rhythm.lua を登録する。テンポ・拍子マーカーのない固定 4/4 の曲で、停止中に通常トラックを 1 本選ぶ。Waffle の画面は開かなくてよい。
 
 Biscuit の MIDI モードなら `36,13,5,-1,5` で 13 分割にキックを 5 打、1 ステップ前にずらしてシーン 5 に入れる。最後の値を 0 にすると、編集カーソルから 4 拍の標準 MIDI アイテムを作る。セルへの保存は保存済みの曲で行う。既存のセルや重なるアイテム、0 打は書き込まずに止まる。各操作は 1 回で Undo できる。セル用の MIDI ファイルは Redo 用に Clips/Media に残る。
 
-Lua からは Waffle.lua の dir 定義に続けて `local rhythm = assert(loadfile(dir .. 'Rhythm.lua'))` と置き、`rhythm(36, 13, 5, -1, 5)` で実行する。失敗を扱うには pcall を使う。
+Lua からは Lua の入口を読み込み、`pf.rhythm(36, 13, 5, -1, 5)` で実行する。失敗を扱うには pcall を使う。
 
 ### Biscuit のパターンを書き出す
 
 1. Actions 一式を置き、Biscuit.lua を登録する。テンポ・拍子マーカーのない固定 4/4 で停止し、通常のトラック FX 直下に Biscuit を 1 台置いたトラックを 1 本選ぶ。コンテナ内、入力 FX、テイク FX は対象外。
-2. Biscuit.lua を実行する。0 は編集カーソルから 4 拍の MIDI アイテム、1 以上は同じトラックの Clips のシーン番号。セルに書く前に曲を保存する。重なるアイテムや使用中のセルは上書きしない。Undo / Redo は 1 回ずつ。
+2. Biscuit.lua を実行する。0 は編集カーソルから 4 拍の MIDI アイテム、1 以上は同じトラックの Waffle のシーン番号。セルに書く前に曲を保存する。重なるアイテムや使用中のセルは上書きしない。Undo / Redo は 1 回ずつ。
 3. 書き出したノートを Biscuit で鳴らすときは **Source を MIDI** に切り替える。Pattern のままでは内蔵ステップが鳴る。書き出しは元のキット、パターン、Source を変更しない。
 
 10 パート × 16 ステップの強弱をそのままベロシティにし、現在の Swing を偶数番目（2、4、…、16）の開始位置に反映する。長さは 32 分音符。Swing のオートメーションは追わない。Lua からは `assert(loadfile(dir .. 'Biscuit.lua'))(5)` でシーン 5 に送れる。
 
 ### 打点だけを使う
 
-[リズム部品](waffle/rhythm.lua) は REAPER を起動せずに使える。Waffle.lua の dir 定義に続けて以下を実行する。
+[リズム部品](waffle/rhythm.lua) は REAPER を起動せずに使える。Actions フォルダを作業ディレクトリにして以下を実行する。
 
 ```lua
-local rhythm = dofile(dir .. 'waffle/rhythm.lua')
+local rhythm = dofile('waffle/rhythm.lua')
 local steps = rhythm.euclid(8, 3)       -- 0, 3, 6
 local kick = rhythm.notes(36, 8, 3)     -- Biscuit のキック
 local hat = rhythm.notes(42, 16, 7, 1)  -- 1 ステップ後ろへずらす
 ```
 
-[ユークリッドリズム](https://ehess.modelisationsavoirs.fr/atiam/biblio/Toussaint-BRIDGES2005.pdf) の打点を均等に散らす。分割数は 1〜128、打数は 0〜分割数、回転は整数。打点は 0 始まり。notes は 4/4 の 1 小節を Clips のノート形式で返す。チャンネル 1、強さ 100、長さは半ステップ。0 打は休符で、空のままでは Clips に保存できない。セルや曲には自動で書き込まない。
+[ユークリッドリズム](https://ehess.modelisationsavoirs.fr/atiam/biblio/Toussaint-BRIDGES2005.pdf) の打点を均等に散らす。分割数は 1〜128、打数は 0〜分割数、回転は整数。打点は 0 始まり。notes は 4/4 の 1 小節を Waffle のノート形式で返す。チャンネル 1、強さ 100、長さは半ステップ。0 打は休符で、空のままでは Waffle に保存できない。セルや曲には自動で書き込まない。
 
 開発時はリポジトリ直下で `lua tests/rhythm.lua beat.mid` を実行すると、3 パートを重ねた試聴用 MIDI を新規出力できる。Biscuit を MIDI モードにして読み込む。

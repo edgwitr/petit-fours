@@ -9,7 +9,7 @@ return function(opts)
       local key=line:sub(j,j):lower()
       if key~=' ' then
         assert(key:match('^[!-~]$') and not bindings[key] and not ('[]pnymolh89'):find(key,1,true),
-          'Duplicate or reserved Clips key: '..key)
+          'Duplicate or reserved Waffle key: '..key)
         bindings[key]={row,j}
       end
     end

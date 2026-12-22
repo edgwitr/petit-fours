@@ -72,7 +72,7 @@ local function write(track,folder,origin,e,items)
     end
     r.MIDI_Sort(take)
   end
-  r.GetSetMediaItemTakeInfo_String(take,'P_NAME',e.col and 'Clips · S'..e.col or clip.name or 'Euclidean rhythm',true)
+  r.GetSetMediaItemTakeInfo_String(take,'P_NAME',e.col and 'Waffle · S'..e.col or clip.name or 'Euclidean rhythm',true)
 end
 
 local function transaction(ui,label,fn)
@@ -132,7 +132,7 @@ function P.append(ui,log)
   assert(total>0,'No played cells')
   -- Keep the four launcher source bars clear, even in an empty project.
   local origin=math.max(4,math.ceil(r.TimeMap2_timeToQN(0,r.GetProjectLength(0))/4-1e-8))
-  transaction(ui,'Append Clips performance',function(items,tracks)
+  transaction(ui,'Append Waffle performance',function(items,tracks)
     for _,line in ipairs(log) do
       local audio
       for _,e in ipairs(line) do
@@ -147,7 +147,7 @@ function P.append(ui,log)
             for _,key in ipairs({'D_VOL','D_PAN','B_MUTE'}) do
               assert(r.SetMediaTrackInfo_Value(audio,key,r.GetMediaTrackInfo_Value(line.track,key)))
             end
-            r.GetSetMediaTrackInfo_String(audio,'P_NAME',ui.name(line.track)..' · Clips',true)
+            r.GetSetMediaTrackInfo_String(audio,'P_NAME',ui.name(line.track)..' · Waffle',true)
             r.GetSetMediaTrackInfo_String(audio,'P_EXT:PetitFoursClips','v2|',true)
           end
           track=audio

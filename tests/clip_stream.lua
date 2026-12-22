@@ -1,4 +1,4 @@
--- Use the same project reader, transient players and queue as Actions/Clips.lua.
+-- Use the same project reader, transient players and queue as Actions/Waffle.lua.
 local r=reaper
 local dir=debug.getinfo(1,'S').source:match('^@(.+[/\\])')..'../Actions/waffle/'
 local project=r.EnumProjects(-1,'')

@@ -82,9 +82,9 @@ python3 -B tests/package.py
 | 対象 | 提案 |
 | --- | --- |
 | Clips と旧 Launcher | 現行の H は鳴った小節を記録する。旧版は未演奏の選択から曲末に MIDI を先に作る。撤去済みの launcher.lua 166 行と入口 10 行を撤去できる条件は、後者の用途を手放せること。[clips.lua](../Actions/waffle/clips.lua) の読み取りは現行も使用する。ファイルごとの削除は避ける |
-| Waffle の設定 | [共通の実行部](../Actions/waffle/init.lua) は関数、配列、標準アクション番号、独自 actions を受け付ける。旧 Launcher のコマンドはパネルが提供し、利用者は keys で割り当てる。Clips の固定キーを全て設定項目にする前に、選択、演奏、編集の衝突を調べる |
+| Waffle の設定 | [クリップランチャーの設定](../Actions/waffle/README.md) だけを残した。独立した操作は Lua から直接呼ぶ |
 | MIDI 編集 | Clips は標準エディターのテイクを照合して閉じた時に保存する。旧 Grid は 64 ステップを空き範囲に挿入する独立した試作。両者の重複を理由に一括削除しない。CC やテキストを黙って消さない検査も残す |
-| Routing、Automation、Arrange | 送信作成時の帰還チェックとミュート、書き込みモードの確認、既存レーンへの移動は価値がある。ポイント編集、フェード、重なりは本体に任せる。Tracks と Mixer で同じ制御を再実装する前に既存の選択・トグルを使う |
+| Routing、Automation、Arrange | 独自パネルは廃止。各操作は REAPER 標準画面に任せる |
 | その他の Actions | TrackSearch と TrackSets は検索と保存の別用途。Flavours は一括配色、Touch & Assign は標準 LFO 設定後に終了。Pantry の単独版とパネルは同じ scan を呼ぶ。常駐スクリプトへの統合は不要 |
 | テーマ、プリセット | 未設定の Chocolat、任意の Theme Setup を維持。既存の起動ファイルを保護する処理は残す。308 音色とラック 11 音色の数は機能の重複を示さない。同じ入力、同じ音量で比べてから整理する |
 

@@ -9,32 +9,11 @@ local function key(project) return tostring(project) end
 local function set(id,value) r.SetExtState(section,id,value,false) end
 local function get(id) return r.GetExtState(section,id) end
 
--- A modal dock owns its own input queue, separate from transport requests.
-local function input(project) return 'keys.'..key(project) end
-function M.forward(project,k)
-  local id=input(project)
-  local queue=get(id)
-  if queue=='' then return false end
-  if k>0 and k<128 then set(id,queue..string.char(k)) end
-  return true
-end
-
-function M.listen(project,modal)
+function M.listen(project)
   local id=key(project)
-  assert(get(id)=='','Clips already open in this project')
+  assert(get(id)=='','Waffle already open in this project')
   set(id,'ready')
-  local keys=input(project)
-  if modal then set(keys,'>') end
-  local function receive()
-    local queue=get(keys)
-    if #queue<2 then return 0 end
-    set(keys,'>'..queue:sub(3))
-    return queue:byte(2)
-  end
-  local function close()
-    r.DeleteExtState(section,id,false)
-    if modal then r.DeleteExtState(section,keys,false) end
-  end
+  local function close() r.DeleteExtState(section,id,false) end
   local function poll(selectCell,stop,blocked)
     local queue=get(id)
     if queue=='ready' then return end
@@ -45,7 +24,7 @@ function M.listen(project,modal)
       if not blocked then selectCell(row~=0 and row or nil,col) end
     end
   end
-  return poll,close,receive
+  return poll,close
 end
 
 function M.select(choices,n,row,col)

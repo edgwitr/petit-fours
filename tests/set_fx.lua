@@ -39,10 +39,8 @@ duplicate,fail=false,tracks[2]
 assert(not set() and writes==4 and not undo)
 assert(tracks[1][1]==.1 and tracks[1][2]==.2 and tracks[2][1]==.3)
 fail=nil
-local w={}
-local edit=pf.prompt(pf.fx.set)
-assert(not edit(w))
+assert(not pf.fx.set(false))
 prompt='test;Mix (%);25'
-assert(edit(w)==3 and set()==0 and writes==7)
+assert(pf.fx.set(false)==3 and set()==0 and writes==7)
 assert(not dofile('Actions/init.lua').fx.set('test','Mix (%)',.2))
 print('FX batch: preflight, rollback, prompt, repeated instances and alias isolation OK')

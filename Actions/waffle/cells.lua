@@ -44,7 +44,7 @@ function C.input()
       local more,other=g.getdropfile(1)
       g.getdropfile(-1)
       if more and more~=0 and other and other~='' then
-        r.ShowMessageBox('Drop one file per cell.','Clips',0)
+        r.ShowMessageBox('Drop one file per cell.','Waffle',0)
       else return path end
     end
   end

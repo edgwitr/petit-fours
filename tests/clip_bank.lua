@@ -116,7 +116,7 @@ gfx.clienttoscreen=function(x,y) return x,y end
 gfx.getchar=function() return 0 end
 gfx.measurestr=function(s) return #s*6 end
 gfx.init,gfx.setfont,gfx.set,gfx.circle,gfx.rect,gfx.drawstr,gfx.update=noop,noop,noop,noop,noop,noop,noop
-dofile('Actions/Clips.lua')
+dofile('Actions/Waffle.lua')
 drop=dir..'/Clips/03/4.mid'
 frame()
 local edited=bank.row(dir,4,4)

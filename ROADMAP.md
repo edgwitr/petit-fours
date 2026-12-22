@@ -1,6 +1,6 @@
 # Petit Fours 開発ロードマップ
 
-2026-12-22 更新。**設計理念から見直す七つの課題を完了。** FX の一括変更と [Lua の個人設定](Actions/README.md#lua-で操作を組み合わせる) を実装。[Clips のモーダル操作](Actions/README.md#移動と演奏を切り替える) を追加。次は本体とドック間の操作を比較する。
+2026-12-22 更新。**設計理念から見直す七つの課題を完了。** FX の一括変更と [Lua の個人設定](Actions/README.md#lua-で操作を組み合わせる) を実装。[Waffle のモーダル操作](Actions/README.md#移動と演奏を切り替える) を追加。Waffle の対象をクリップランチャーに限定。
 
 [実装記録](DEVELOPMENT-HISTORY.md) ｜ [実機確認](GUI-CHECKS.md) ｜ [制作・試奏のルール](AGENTS.md) ｜ [操作の棚卸し](Design/Simplicity.md) ｜ [製品比較の記録](Design/ProductAudit.md)
 
@@ -8,8 +8,8 @@
 
 | 区分 | 進め方 |
 | --- | --- |
-| 完了したサブ項目 | 計測器 → Waffle の初期パネル → Wet/Dry → ゲインリダクション → Clips の読み込み |
-| [本筋](#設計理念から見直す七つの課題) | 端子仕様、Charlotte の専用枠撤廃、発音部品の編集、Clips と Waffle の操作、素材の再利用、録音処理の整理まで完了 |
+| 完了したサブ項目 | 計測器 → Waffle の初期パネル → Wet/Dry → ゲインリダクション → Waffle の読み込み |
+| [本筋](#設計理念から見直す七つの課題) | 端子仕様、Charlotte の専用枠撤廃、発音部品の編集、Waffle の操作、素材の再利用、録音処理の整理まで完了 |
 | 分野別の課題 | [作曲と連携](#音楽を組み立てる部品) ｜ [Lua 設定とモーダル操作](#lua-設定とモーダル操作) ｜ [素材管理](#素材をプロジェクトと一緒に持ち運ぶ) ｜ [制作画面](#制作画面とクリップ) ｜ [物理モデリング](#物理モデリング) |
 | 製品仕様が固まったら | [音色とデモの制作・配布確認](#演奏導入リリース) |
 
@@ -20,10 +20,10 @@
 [標準プリセットの移行](Design/Presets.md)に続き、以下の 5 件を比較した。[実機結果と判断の根拠](GUI-CHECKS.md#標準機能の棚卸し)を参照。
 
 - [x] **計測器**　Scale を廃止し、[Soundcheck](Examples/Soundcheck.RPP) は同梱の Loudness Meter に移行。逆相でも左右のパワーを測れる Loupe と IR 用の FFT 処理は維持。
-- [x] **Waffle**　tracks・mixer・arrange・automation を撤去し、[設定例](Actions/waffle/README.md)から標準操作を呼ぶ。ミュートした Send の作成と循環検出を行う Routing、Device Rack、Pantry、Clips は維持。
+- [x] **Waffle** はクリップランチャーに限定。統合パネル・Device Rack・独自 Routing を撤去。素材の取り出しは単独の Pantry に残す。
 - [x] **Wet/Dry**　Crumb で標準 Wet と独自 Mix を比較。音色固有の比率とラックの個別調整は Mix に保存し、FX 全体の混合は REAPER に任せる。
 - [x] **ゲインリダクション**　Press・Shell・Crown・Shard の単体版で既存の減衰量を REAPER に通知。製品を開いたまま dB 値を読める表示も残す。
-- [x] **Clips**　既存の Take は[標準 API](Actions/waffle/performance.lua) で取り込み、空のアレンジからの読み込みと長尺 WAV の先読みは[ファイルを直接扱う](Actions/waffle/bank.lua)。仮アイテムは標準 MIDI 編集時に限定する。
+- [x] **クリップの読み込み**　既存の Take は[標準 API](Actions/waffle/performance.lua) で取り込み、空のアレンジからの読み込みと長尺 WAV の先読みは[ファイルを直接扱う](Actions/waffle/bank.lua)。仮アイテムは標準 MIDI 編集時に限定する。
 
 ## 設計理念から見直す七つの課題
 
@@ -62,8 +62,7 @@
 
 ### 3. 画面を開かずに制作手順を組めるようにする
 
-- [x] ★★★ **[Clips](Actions/Clips.lua) の演奏を画面から切り離した。** [キー割り当て](Actions/waffle/clip_keys.lua)は任意の行とシーンに対応。[共通の演奏操作](Actions/waffle/launcher.lua)を別の ReaScript から呼べる。試験曲専用の条件と読み込みは tests に移した。
-- [x] ★★☆ **[Waffle](Actions/waffle/init.lua) の操作を単独で呼べるようにした。** 次のトラックを選択 → 停止 → 曲頭 → 再生を同じ定義で単独の Lua・キー・ボタンから呼ぶ[試験](tests/waffle.lua)を追加。
+- [x] ★★★ **[Waffle](Actions/Waffle.lua) の演奏を画面から切り離した。** [キー割り当て](Actions/waffle/clip_keys.lua)は任意の行とシーンに対応。[共通の演奏操作](Actions/waffle/launcher.lua)を別の ReaScript から呼べる。試験曲専用の条件と読み込みは tests に移した。
 
 ### 4. 素材を製品の外でも使えるようにする
 
@@ -77,16 +76,16 @@
 次の順に小さく比較する。共通化するのは計算やデータの意味。MIDI の発音・消音、CV の連続値、Gate の立ち上がりは受け側で扱う。Lua と JSFX にまたがる場合は同じ入力と期待値で検査する。全候補を製品化する前提は置かない。
 
 1. **MIDI**。REAPER 7.86 の同梱 FX を起点にする。Arpeggiator、Chorderizer、Map To Key、Velocity and Timing Humanizer、MIDI Delay、Velocity Control、Note Filter と標準ルーティング、Megababy の確率指定で、分散和音・和音生成・音階補正・揺らぎ・反復・強弱・振り分け・確率を試す。Tapioca と音階を共有する場合は同音への集約、離鍵、途中の移調を検査する。
-   - [x] [ユークリッドリズム](Actions/waffle/rhythm.lua) の打点と MIDI 変換を分離し、[Clips の読み書きで検査](tests/rhythm.lua)。1〜128 分割、休符、全打、回転を含む。単独の Lua 試作。
-   - [x] [Rhythm](Actions/README.md#リズムを作る) から Clips の空セルと標準 MIDI アイテムへ出力。[REAPER 7.86 の無音試験](tests/rhythm_reaper.lua) で Biscuit の 13 分割 5 打を 960 PPQ で比較し、ティック単位の丸めを統一。既存セル・アイテムの保護、Undo / Redo、保存後の再読込を確認した。音声の比較は未実施。
+   - [x] [ユークリッドリズム](Actions/waffle/rhythm.lua) の打点と MIDI 変換を分離し、[Waffle の読み書きで検査](tests/rhythm.lua)。1〜128 分割、休符、全打、回転を含む。単独の Lua 試作。
+   - [x] [Rhythm](Actions/README.md#リズムを作る) から Waffle の空セルと標準 MIDI アイテムへ出力。[REAPER 7.86 の無音試験](tests/rhythm_reaper.lua) で Biscuit の 13 分割 5 打を 960 PPQ で比較し、ティック単位の丸めを統一。既存セル・アイテムの保護、Undo / Redo、保存後の再読込を確認した。音声の比較は未実施。
 2. **モジュラー**
    - [x] Poppy → [Millet](Effects/millet.jsfx) でユークリッドリズムと分周、[Sieve](Effects/sieve.jsfx) でゲートの論理演算。単体版と Patisserie で処理を共有。[実機検査](GUI-CHECKS.md) で再開、先頭、負の回転、Reset を確認。
    - [x] [任意の打点と信号切替](Guide.md#好きな打点を描き音程を切り替える)。Sesame と Poppy を Sieve の AND で組み合わせて隣接打点を分離。音声は Fold、CV と Gate は Scoop で切り替える。Molasses で上昇・下降の速度を指定する。
    - [x] [Syrup と Peel](Guide.md#音量や打点で音色を動かす) を Patisserie に追加。声ごとの音量追従、4 区間の再トリガー、離鍵後の完走、マクロと配線の保存を検査。
    - [x] Patisserie の [追加メニュー](Guide.md#部品と配線) を用途別 4 列に整理。配線例を REAPER 標準プリセット PF Honey Steps に収録。
 3. **製品間の連携**
-   - [x] [Biscuit のパターン](Actions/README.md#biscuit-のパターンを書き出す) を標準 MIDI アイテムと Clips に渡す。アクセント、ゴースト、Swing、Undo / Redo と保存を実機で照合。
-   - [x] [Clips の WAV](Design/Waffle.md) を Pantry 経由で Tart・Granita に取り込む。[実機検査](tests/clip_instruments.lua) で Undo / Redo と保存後の PCM を照合。
+   - [x] [Biscuit のパターン](Actions/README.md#biscuit-のパターンを書き出す) を標準 MIDI アイテムと Waffle に渡す。アクセント、ゴースト、Swing、Undo / Redo と保存を実機で照合。
+   - [x] [Waffle の WAV](Design/Waffle.md) を Pantry 経由で Tart・Granita に取り込む。[実機検査](tests/clip_instruments.lua) で Undo / Redo と保存後の PCM を照合。
    - [x] [Patisserie の CV・Gate](Guide.md#cv-と-gate-を後段の-fx-に送る) を Plate から後段 FX へ渡す。REAPER 標準リンクの保存・再生を[実機で確認](tests/patisserie_out.lua)。
    - [Honey Room](tests/honey_room.lua) はマクロ連動・音量追従の検証専用。Charlotte と Assort のチェーンは標準機能で解決できない課題が出るまで保留。
 4. **Lua の制作手順**
@@ -98,9 +97,9 @@
 
 **音作りと同じように、制作環境も小さな部品から組み立てる。** mini.nvim に倣い、使いたい機能だけを短い Lua 設定で組み合わせられるようにする。REAPER 本体の設定や個人のショートカットはそのまま使えるようにする。
 
-- [x] **個人設定を一か所に集める。** [Lua の入口](Actions/init.lua) を追加。 [Waffle の設定例](Actions/waffle/README.md) を出発点に、表示パネル、キー、よく使う FX の別名、標準アクションを組み合わせた手順を製品ファイルの編集なしで定義する。起動時のテーマ連動と必要なときに呼ぶ操作を分け、設定がなくても各アクションは単独で動かす。
-- [ ] **いつもの入口から開く。** oil.nvim に倣い、Routing と Automation をそれぞれ標準画面か Waffle から選べるか調べる。まず Routing で、未選択トラックを押したときの対象、ドラッグでの Send 作成、右クリックメニュー、Lua 未導入時の標準操作を実機確認する。維持できない場合は標準ボタンを残す。
-- [x] **マウスなしでクリップを演奏する。** [MOVE と LIVE](Actions/README.md#移動と演奏を切り替える) を任意で有効化。Waffle から別ドックにキーを渡し、Tab で戻る。[移動と演奏](tests/clip_manual.lua) と [ドックの連携](tests/waffle.lua) を検査。
+- [x] [Lua の入口](Actions/init.lua) から、演奏キーやモード、FX の別名、単独アクションを設定する。
+- [ ] 素材を読み込んで曲を保存し、元の場所から移した後にも開けるかを音源別に検査する。通常の保存・再生で Pantry を操作する必要がないことを確かめる。
+- [x] Waffle の [MOVE と LIVE](Actions/README.md#移動と演奏を切り替える) を選択式にし、[移動・演奏・終了](tests/clip_manual.lua) を検査。
 - [ ] **REAPER 本体への適用範囲を決める。** トラック検索 → セル選択 → 再生・停止 → アレンジへ戻るまでのクリック数とキー数を比較する。標準アクションとキー設定で足りる範囲を先に確認し、MIDI エディターやテキスト欄に移ったときに入力を奪わないことを確かめる。
 
 ### 素材をプロジェクトと一緒に持ち運ぶ
@@ -114,8 +113,7 @@
 
 **作曲の中心は REAPER。** アレンジ、編集、ミキシングは本体の画面と操作を使う。Waffle はクリップの録音・演奏・編集とアレンジの行き来を支える。独立した作曲画面は作らない。
 
-- [ ] ラック固有の操作と小型ノブを縮小表示で再点検。波形や配線は装飾と区別する。
-- [x] [FX Flow](Actions/README.md#fx-の処理順を比べる) で複数トラックの処理順を比較し、Device Rack と読み取り処理を共有する。編集は標準 FX チェーンに任せる。
+- [x] [FX Flow](Actions/README.md#fx-の処理順を比べる) で複数トラックの処理順を比較する。編集は標準 FX チェーンに任せる。
 - [ ] 実マウスと高 DPI、テーマ切替、ドッキング、大規模プロジェクト、録音中の挙動を確認。既存 MIDI の読み戻しと再生位置の同期を検討。
 - [ ] [GUI 案](Design/Waffle.md#一度は試す-gui-案) から、クリップをフォルダ単位で切り替える Scene Folder と、セル録音時の入力確認を優先して比較する。
 

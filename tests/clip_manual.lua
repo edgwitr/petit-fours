@@ -162,7 +162,7 @@ local fx={{'synth'},{'bass'},{'drums'},{'four'},{'five'}}
 flags[4],flags[5]=0,0
 reaper.CountTracks=function() return #fx end
 local selected={3,1}
-local manual=assert(loadfile('Actions/Clips.lua'))
+local manual=assert(loadfile('Actions/Waffle.lua'))
 local r=reaper
 r.EnumProjects=function() return current,'/tmp/Music.RPP' end
 r.CountSelectedTracks=function() return #selected end
@@ -201,10 +201,9 @@ local function send(c)
   key=c:byte()
   frame()
 end
-pf.clips.open{modal=true,rows={'12340','qwert','asdfg','uijk;'}}
+pf.setup{waffle={modal=true,rows={'12340','qwert','asdfg','uijk;'}}}
 send('1') send('h') send('k')
-assert(pf.clips.forward(project,108) and pf.clips.forward(project,106))
-key=0 frame() frame()
+send('l') send('j')
 assert(not playing and labels['MOVE  2 / 2   i → Live'])
 send('l') send('l') send('l') send('\r')
 assert(labels['MOVE  2 / 5   i → Live'] and not playing)
@@ -223,7 +222,7 @@ send('\27') send('j') send('k')
 assert(playing and choice(4)==3 and labels['MOVE  4 / 3   i → Live'])
 send(' ') assert(not playing)
 exit()
-assert(not pf.clips.forward(project,108))
+assert(not next(state))
 gfx.drawstr=noop
 print('Clips: silent navigation, page crossings, Enter, Live bindings and Esc OK')
 manual{rows={[4]=' u  k'},scenes='ij'}
@@ -245,7 +244,7 @@ exit()
 gfx.w=oldW
 local screen=gfx
 gfx=nil
-local clips=dofile('Actions/waffle/init.lua').clips
+local clips=pf.clips
 assert(not pcall(clips.launch,6,1) and not pcall(clips.launch,1,1.5))
 clips.launch(4,2)
 assert(playing and choice(4)==2 and choice(1)==0)
