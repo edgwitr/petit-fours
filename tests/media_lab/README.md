@@ -27,9 +27,9 @@ file と hybrid は別名保存後、ほかは最初の保存後のサイズ。�
 - 別途、eel_gmem_attach の返すメモリを C++ 側で直接操作する試作は、一時環境でクラッシュ 1 回と異常値を観測。クラッシュ原因までは特定していない。直接操作コードは破棄した。bus は公開 API を介した別方式。
 - C++ は [公開ヘッダー](https://github.com/justinfrankel/reaper-sdk/blob/main/sdk/reaper_plugin.h) の必要部分を参照した最小 ABI 宣言でビルド。SDK 一式を取得できなかった。出荷するなら公式ヘッダーでのビルド、署名、各 OS の検証が必要。キャッシュ名、素材名、サンプル形式、配置、転送先は試験用に固定。任意の曲、異なる素材を持つ複数タブ、未保存曲、競合、失敗からの復旧には対応しない。
 
-## 再現手順
+## ポータブル環境の準備
 
-C++ の試作は検証を終えて削除した。以下の比較を再現する場合は、[試作を含む版](https://github.com/edgwitr/petit-fours/tree/9e384a2f2b590ca8512652bbe1331a10d72992f7/tests/media_lab)（`9e384a2`）のリポジトリ一式を使う。
+Pantry や IR の試験には初回設定までを共用し、以降は各試験の手順に従う。
 
 空の一時ディレクトリに REAPER.app をコピーし、その隣に reaper.ini を作成する。初回起動でポータブル版と確認し、オーディオデバイスを選び、空のプロジェクトで終了する。通常の REAPER は同時起動しない。以下はこのディレクトリから実行する。
 
@@ -38,9 +38,11 @@ lab=$(mktemp -d /tmp/PFHost.XXXX)
 cp -R /Applications/REAPER.app "$lab/"
 printf '[REAPER]\n' > "$lab/reaper.ini"
 open "$lab/REAPER.app"
-# 初回設定後に終了してから実行
-python3 prepare.py "$lab"
 ```
+
+## 再現手順
+
+素材保存の比較スクリプトは検証を終えて削除した。再現には [試作を含む版](https://github.com/edgwitr/petit-fours/tree/9e384a2f2b590ca8512652bbe1331a10d72992f7/tests/media_lab)（`9e384a2`）のリポジトリ一式を使う。初回設定後に終了してから旧版の tests/media_lab で `python3 prepare.py "$lab"` を実行する。
 
 1. コピーしたアプリを起動。起動スクリプトは約 9 秒後に空のタブで始まる。results/warm/run.log の done を確認。file.RPP が開いた状態で Save project as を使い、cases 内に Relocated.RPP として保存。Create subdirectory と Copy all media をオン、変換と移動はオフ。
 2. cases/file.RPP を開き直し、Project Bay の Source Media で tone.wav を右クリック。Move/copy file → Copy file to project media directory。保存。cases/hybrid.RPP を開き、手順 1 と同じ設定で Mixed.RPP を別名保存。毎回、検証後は空の新規曲にしてから終了する。
