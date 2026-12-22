@@ -147,3 +147,19 @@ clips.launch(4, 2)
 ドックが開いていればその選択を使う。ドックがなければ最初に再生したスクリプトが停止まで動き、ほかのアクションからの要求を受け取る。最初のスクリプト自体を再実行すると REAPER の再起動確認が出る場合がある。繰り返し同じキーで演奏するときはドックを先に開く方法もある。プロジェクトを切り替えると終了する。画面なしではトラックの追加・削除・並べ替えでも終了する。共有メモリを使うため同時に演奏できる曲は 1 曲。曲を保存する前に停止する。
 
 ドックのエディター表示中、プリント中、通常再生中は外部からの新しい演奏予約を受け付けない。画面なしでは H の演奏履歴と Y のプリントは使えない。
+
+
+## Lua でリズムを作る試作
+
+[リズム部品](waffle/rhythm.lua) は REAPER を起動せずに使える。Waffle.lua の dir 定義に続けて以下を実行する。
+
+```lua
+local rhythm = dofile(dir .. 'waffle/rhythm.lua')
+local steps = rhythm.euclid(8, 3)       -- 0, 3, 6
+local kick = rhythm.notes(36, 8, 3)     -- Biscuit のキック
+local hat = rhythm.notes(42, 16, 7, 1)  -- 1 ステップ後ろへずらす
+```
+
+[ユークリッドリズム](https://ehess.modelisationsavoirs.fr/atiam/biblio/Toussaint-BRIDGES2005.pdf) の打点を均等に散らす。分割数は 1〜128、打数は 0〜分割数、回転は整数。打点は 0 始まり。notes は 4/4 の 1 小節を Clips のノート形式で返す。チャンネル 1、強さ 100、長さは半ステップ。0 打は休符で、空のままでは Clips に保存できない。セルや曲には自動で書き込まない。
+
+開発時はリポジトリ直下で `lua tests/rhythm.lua beat.mid` を実行すると、3 パートを重ねた試聴用 MIDI を新規出力できる。Biscuit を MIDI モードにして読み込む。
