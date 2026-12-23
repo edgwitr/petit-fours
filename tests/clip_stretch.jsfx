@@ -1,0 +1,67 @@
+desc:PF Stretch Probe
+options:gmem=PFStretchProbe
+import math.jsfx-inc
+import media.jsfx-inc
+import grain.jsfx-inc
+
+@init
+// 48 kHz stereo test fixture. Planar copies allow two independent Granita voices.
+left=64; right=left+96000; n=96000; hop=960;
+i=0;
+loop(n,
+  left[i]=0.5*sin(2*$pi*440*i/48000);
+  right[i]=i%12000<480 ? 0.6*sin(2*$pi*i/48) : 0;
+  i+=1;
+);
+// Match a decimated stereo overlap. Share the chosen offset across channels.
+function pf_align(pred,ref) local(best,err,j,k,a,b,x) (
+  best=1000000; k=-240;
+  loop(121,
+    x=pred+k; j=0; err=0;
+    loop(60,
+      a=(x+j)%n; b=(ref+j)%n;
+      err+=(left[a]-left[b])*(left[a]-left[b])+(right[a]-right[b])*(right[a]-right[b]);
+      j+=16;
+    );
+    err<best ? (best=err; chosen=x;);
+    k+=4;
+  );
+  chosen;
+);
+function run_block(mode,rate,len) local(i,j,k,t0,p,a,b,w) (
+  i=0;
+  t0=time_precise();
+  loop(len,
+    j=pos%hop;
+    mode==1 ? (
+      p=pos*rate/n;
+      l=pf_grain_tick(0,left,n,p,hop*2,1,!pos,1);
+      r=pf_grain_tick(8,right,n,p,hop*2,1,!pos,1);
+    ) : (
+      !j ? (
+        ref=pos ? (cur+hop)%n : 0;
+        cur=pos ? pf_align(floor(pos*rate),ref) : 0;
+      );
+      a=(ref+j)%n; b=(cur+j)%n; w=pf_hann(j/(2*hop));
+      l=pf_fade(left[a],left[b],w);
+      r=pf_fade(right[a],right[b],w);
+    );
+    k=32+2*pos;
+    gmem[k]=l; gmem[k+1]=r;
+    pos+=1;
+  );
+  dt=time_precise()-t0;
+  total+=dt; longest=max(longest,dt);
+);
+@block
+
+gmem[0]>0 && gmem[0]!=done ? (
+  !pos ? (total=longest=0; rate=gmem[1]; goal=floor(n/rate+0.5););
+  run_block(gmem[2],rate,min(512,goal-pos));
+  pos>=goal ? (
+    gmem[4]=total; gmem[5]=longest; gmem[6]=pos;
+    pos=0; done=gmem[0]; gmem[3]=done;
+  );
+);
+@sample
+spl0=spl1=0;
