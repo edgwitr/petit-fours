@@ -25,6 +25,7 @@ out_pin:Left
 out_pin:Right
 
 @init
+pf_layer_init(slider6,32);
 steps=2; bridge_loss=0.09; nut_loss=0.04; contact_width=0;
 bow_load=0.83; grip=0.78; heat_time=0.0015; hair_hz=3200;
 air_q=16; scale_base=1.27; scale_range=0.009; bridge_scale=0.65;

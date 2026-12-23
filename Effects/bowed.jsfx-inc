@@ -1,4 +1,3 @@
-pf_layer_init(slider6,32);
 // Separate trips to and from the moving bridge. The stopped end is
 // effectively rigid, so the other side still needs just one round trip.
 paths=pf_path_init(3,steps);
@@ -11,6 +10,7 @@ memset(shell,0,(mode_count+bridge_modes)*6);
 // Cello: keep three partials per open string alive across note changes.
 // Bandwidth sets decay in seconds independently of pitch.
 open_strings>0 ? (
+  strings=pf_reserve(voices);
   finger=pf_reserve(voices);
   memset(finger,0,voices);
   stopped=pf_reserve(open_strings);
@@ -30,7 +30,7 @@ open_strings>0 ? (
     string_id+=1;
   );
 );
-bridge_motion=0; stroke=1;
+bridge_motion=0; stroke=1; impedance=1;
 air_cut=pf_lowpass(36);
 radiation_cut=pf_lowpass(radiation_hz);
 
@@ -143,43 +143,55 @@ function bow_force(p,relative,load) local(limit,traction,slip,work) (
 heat_rate=pf_slew(heat_time*steps);
 hair_rate=pf_lowpass(hair_hz);
 
-function cello_string(note) (min(open_strings-1,max(0,floor((note-36)/7))););
+// Left hand: choose once at note-on. An unreachable preference falls
+// back to the highest playable string. Never remap an already held note.
+function cello_string(note) local(high) (
+  high=min(open_strings-1,max(0,floor((note-36)/7)));
+  preferred>0 && preferred-1<=high ? preferred-1 : high;
+);
 
-// A held note on the same string passes its bow to a new finger.
-// A recently released unison keeps its travelling waves but needs a new stroke.
-function cello_connect(p) local(q,prev,repeat_note) (
-  q=0; prev=repeat_note=-1;
+// Right hand: a repeated or detached note needs a fresh stroke. Overlap
+// can carry a stroke across strings without copying the old string's wave.
+function cello_slur(same,overlap) (
+  bow_style==2 ? overlap : bow_style==0 && same;
+);
+function cello_connect(p) local(q,prev,repeat_note,id,overlap,carry) (
+  id=cello_string(p[1]);
+  strings[p/stride]=id;
+  q=overlap=0; prev=repeat_note=-1;
   loop(voices,
     q[2]==p[2] && q[3]<=last_press ? (
-      q[0]==2 && q[6]>0 && q[11] && q[1]!=p[1] &&
-      cello_string(q[1])==cello_string(p[1]) ? (
-        prev<0 || q[3]>prev[3] ? prev=q;
+      q[0]==2 && q[6]>0 && q[11] && q[1]!=p[1] ? (
+        overlap=1;
+        strings[q/stride]==id && (prev<0 || q[3]>prev[3]) ? prev=q;
       );
-      q[0]==4 && q[1]==p[1] && q[5]>0.2 && bow_motion>0.04 ? (
+      q[0]==4 && q[1]==p[1] && strings[q/stride]==id && q[5]>0.2 && bow_motion>0.04 ? (
         repeat_note<0 || q[3]>repeat_note[3] ? repeat_note=q;
       );
     );
     q+=stride;
   );
-  q=prev>=0 ? prev : repeat_note;
+  carry=cello_slur(prev>=0,overlap);
+  // A different string needs its own attack. Do not steal a decaying
+  // unison in place of a slur from another string.
+  // Transfer part of the moving bow's speed, never the old displacement.
+  p[5]=carry && prev<0 ? min(0.38,0.32*bow_motion/max(0.1,p[4])) : 0;
+  q=prev>=0 ? prev : carry ? -1 : repeat_note;
   q>=0 ? (
     q[1]=p[1]; q[3]=q[14]=p[3];
     q[11]=p[11]; q[12]=p[12];
-    // A new finger stops the string immediately. Keep both travelling
-    // waves, but soften the brief discontinuity at the bridge.
     prev>=0 ? (
       q[15]=pf_pitch(q);
       finger[q/stride]=1;
     );
-    q[10]=p[4];
-    prev<0 ? (
-      // Re-engage the hair over the first few cycles, leaving the paths intact.
+    carry ? q[10]=p[4] : (
+      // Re-engage the hair without clearing the travelling waves.
       q[0]=q[13]=1; q[4]=p[4]; q[5]*=0.5;
       q[7]=q[8]=0; q[10]=bow_motion;
     );
     p[0]=0;
   );
-  prev<0;
+  !carry;
 );
 
 @block
@@ -187,6 +199,7 @@ pf_layer_block(slider4,10,100,slider5,slider6);
 slider7!=body_size ? bowed_size(slider7);
 pressure=0.03+0.003*slider2;
 contact=slider3*0.01;
+open_strings>0 ? (preferred=slider8; bow_style=slider9;);
 
 @sample
 pf_layer_begin(1);
@@ -222,8 +235,9 @@ loop(voices,
     depth=wheel_smooth[p[2]];
     depth>0.00001 ? period*=pf_cents(28*depth*sin(2*$pi*p[27]));
     open_strings>0 ? (
-      // Assume the highest playable string for damping and fingering.
-      string_idx=cello_string(p[1]);
+      string_idx=strings[p/stride];
+      wire=wires+4*string_idx;
+      impedance=wire[0]; bridge_loss=wire[1]; nut_loss=wire[2]; contact_width=wire[3];
       p[0]!=4 && p[1]>36+7*string_idx ? stopped[string_idx]=1;
       // A moving bow can catch the next note sooner. Keep the attack
       // control meaningful and soften the onset of piano notes.
@@ -239,7 +253,7 @@ loop(voices,
     // Vary the grip, not the pitch. Let the bow lift off at release.
     p[26]+=hair_rate*(pf_noise()-p[26]);
     drive=slider1*0.01*amp;
-    load=bow_load*pressure*(0.42+0.58*amp)*(1+0.032*p[26]);
+    load=bow_load/impedance*pressure*(0.42+0.58*amp)*(1+0.032*p[26]);
     p[0]==4 ? (
       bow_start>0 ? p[8]-=lift_rate*p[8] : p[8]=p[5];
       load*=abs(p[8]);
@@ -294,8 +308,8 @@ loop(voices,
     // A wider contact smooths the abrupt slip edge, especially on the bass side.
     contact_width>0 ? (
       width=contact_width*(1.6-p[4])*(1.3-0.88*p[6]-3*sway);
-      string_idx==3 ? width*=0.65;
       open_strings>0 ? (
+        force*=impedance;
         width+=0.052*finger[p/stride];
         finger[p/stride]*=1-lift_rate;
       );

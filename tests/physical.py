@@ -223,6 +223,65 @@ for name in PHYSICAL:
       qa_i+=1;
     );
     pf_voice_silence(0);
+    // Same pitch on the D and A strings. A preference change must not
+    // move a held voice. Separate re-bows in place, Slur crosses strings.
+    qa_trial=0;
+    loop(2,
+      bow_motion=0; preferred=3; bow_style=qa_trial+1;
+      !(cello_string(43)==1 && cello_string(57)==2) ? qa_bad=1;
+      pf_midi_event(144,57,100);
+      qa_i=0;
+      loop(ceil(0.17*srate),
+        qa_i==floor(0.1*srate) ? preferred=qa_trial ? 4 : 3;
+        qa_i==floor(0.12*srate) ? pf_midi_event(144,59,100);
+        """+sample+"""
+        qa_i==floor(0.11*srate) && (strings[0]!=2 || !stopped[2]) ? qa_bad=1;
+        qa_i==floor(0.12*srate) ? (
+          qa_trial ? (
+            !(strings[0]==2 && strings[1]==3 && stride[5]>0.1 && stride[8]==0[8] && stride[16]==steps) ? qa_bad=1;
+          ) : (
+            !(0[1]==59 && 0[8]==-1 && 0[16]>steps && !stride[0]) ? qa_bad=1;
+          );
+        );
+        qa_i+=1;
+      );
+      pf_voice_silence(0); qa_trial+=1;
+    );
+    preferred=bow_style=0;
+    // E4 on D and A. Compare H6/H1 before contact smoothing, at the
+    // body input, in bridge feedback and in the final radiated signal.
+    qa_trial=0;
+    loop(2,
+      preferred=3+qa_trial;
+      pf_midi_event(144,64,100);
+      memset(qa_bins,0,20);
+      qa_i=0;
+      loop(ceil(0.93*srate),
+        """+sample.replace('    // Average the bridge force', '    qa_raw=force*impedance*amp;\n    // Average the bridge force')+"""
+        qa_i>=0.74*srate ? (
+          qa_t=qa_i/srate;
+          qa_a=qa_t*2*$pi*440*2^(-5/12);
+          qa_w=0.5-0.5*cos(2*$pi*(qa_t-0.74)/0.19);
+          qa_b=qa_bins; qa_k=0;
+          loop(5,
+            qa_v=qa_w*(qa_k==0 ? qa_raw : qa_k==1 ? force*amp : qa_k==2 ? sum : qa_k==3 ? bridge_motion : qa_out);
+            qa_b[0]+=qa_v*cos(qa_a); qa_b[1]+=qa_v*sin(qa_a);
+            qa_b[2]+=qa_v*cos(6*qa_a); qa_b[3]+=qa_v*sin(6*qa_a);
+            qa_b+=4; qa_k+=1;
+          );
+        );
+        qa_i+=1;
+      );
+      qa_b=qa_bins; qa_row_out=qa_bins+20+5*qa_trial;
+      loop(5,
+        qa_fund=qa_b[0]^2+qa_b[1]^2;
+        !(qa_fund>0.00000001) ? qa_bad=1;
+        qa_row_out[0]=10*log10(max(0.000000000001,qa_b[2]^2+qa_b[3]^2)/max(0.000000000001,qa_fund));
+        qa_b+=4; qa_row_out+=1;
+      );
+      pf_voice_silence(0); qa_trial+=1;
+    );
+    preferred=0;
 """
     elif 'pf_wind_envelope(' in sample:
         expression = """
@@ -256,7 +315,7 @@ for name in PHYSICAL:
 qa_rows={rows}; qa_notes=pf_reserve(qa_rows);
 {notes}
 qa_results=pf_reserve({max(9,2*rows)});
-@gfx 620 {270+40*(rows-3)}
+@gfx 620 {270+40*(rows-3)+50*(name=="cello")}
 '''+'''
 gfx_setfont(1,"Arial",16);
 gfx_set(0.12,0.08,0.09); gfx_rect(0,0,gfx_w,gfx_h);
@@ -328,7 +387,13 @@ gfx_printf("Mode 2 soft / hard %.3f / %.3f    Tube at 300 ms %.2f dB",qa_soft,qa
 gfx_y=250; gfx_x=20;
 gfx_printf("Mode 2 at 300 ms: Marimba %.2f / Glockenspiel %.2f dB",qa_marimba,qa_ratio);
 ''' if name=='canele' else
-     'gfx_printf("G2  H5-8 / H1-8: %.1f%% -> %.1f%%    Bow: %.2f / %.2f",qa_first,qa_last,qa_carry,qa_rest);' if name=='cello' else
+     'gfx_printf("G2  H5-8 / H1-8: %.1f%% -> %.1f%%    Bow: %.2f / %.2f",qa_first,qa_last,qa_carry,qa_rest);' +
+     '''
+gfx_x=20; gfx_y=382;
+gfx_printf("E4 H6/H1 dB    D    %.1f    %.1f    %.1f    %.1f    %.1f",qa_bins[20],qa_bins[21],qa_bins[22],qa_bins[23],qa_bins[24]);
+gfx_x=20; gfx_y=404;
+gfx_printf("E4 H6/H1 dB    A    %.1f    %.1f    %.1f    %.1f    %.1f",qa_bins[25],qa_bins[26],qa_bins[27],qa_bins[28],qa_bins[29]);
+''' if name=='cello'  else
      'gfx_printf("Velocity 20/52/100 RMS %.5f %.5f %.5f",qa_results[6],qa_results[7],qa_results[8]);' if expression else '')+'''
 qa_done=1; gfx_x=20; gfx_y=20;
 gfx_printf("'''+name+'''   %d Hz    pitch / release   %s",srate,qa_bad ? "FAIL" : "PASS");
