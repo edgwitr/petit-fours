@@ -2,7 +2,7 @@
 
 FX 追加画面では製品名の後ろに機能名が並ぶ。`Petit Fours reverb` で検索すると、残響を合成する **Mousse (Reverb)** と、IR を使う **Ganache (Convolution Reverb / IR)** が見つかる。古い名前が残るときは FX 追加画面で F5 を押し、チェーンを開き直す。
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全94種。Init を除く239種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全95種。Init を除く239種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -222,6 +222,8 @@ Octet の 4 番（Piano）、5 番（Guitar）、7 番（Cello）を順にソロ
 打弦と膜は打鍵時に硬さと位置が決まる。Decay は押鍵中の減衰、Release は離鍵後の余韻を調整する。
 
 ## 管と擦弦
+
+[BowStudy.RPP](Examples/BowStudy.RPP) は同じバッハの冒頭を **Pudding Bow** で弾く。弓と弦の接触だけを聴くため、胴と残響は加えていない。**Speed** は弓速、**Pressure** は弓圧、**Position** は駒から弓までの距離を弦長に対する比率で指定する。最後のソで Speed 50%、Position 14% のまま Pressure を 45%、65%、80% と変えて弾き直す。滑りの回数や音程も変わり、極端な組み合わせでは安定した音が出ない。Attack と Release は音量の立ち上がりと余韻を調整する。
 
 [Prelude.RPP](Examples/Prelude.RPP) は J. S. Bach の無伴奏チェロ組曲第 1 番 BWV 1007〈プレリュード〉冒頭 4 小節を Pudding Cello だけで演奏する。第 5 小節の頭の低いソを伸ばして試奏を終える。テンポは 72。最初のソからレ、シへの移弦と、4 小節目のラと最後のファ♯から低いソへの移り変わりを聴き比べる。Mousse の Mix は 18%、Decay は 1.8 秒。FX チェーンで Mousse 左のチェックを外すと、チェロ単体で聴ける。
 

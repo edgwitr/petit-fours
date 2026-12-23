@@ -283,6 +283,30 @@ for name in PHYSICAL:
     );
     preferred=0;
 """
+    elif name == 'bow':
+        # Count slip onsets over 40 free periods after ten periods of run-in.
+        expression = """
+    qa_trial=0;
+    loop(3,
+      pf_voice_silence(0);
+      pf_midi_event(144,60,112);
+      slider1=qa_trial==2 ? 60 : 50;
+      slider2=qa_trial==0 ? 65 : 80;
+      """+block+"""
+      bow_reset(mode_start);
+      qa_i=qa_slips=0;
+      loop(4800,
+        qa_prev=0[7];
+        bow_tick(0,mode_start,pickup);
+        qa_i>=960 && !qa_prev && 0[7] ? qa_slips+=1;
+        qa_i+=1;
+      );
+      qa_results[6+qa_trial]=qa_slips;
+      qa_trial==1 ? (qa_slips<55 ? qa_bad=1;) : (abs(qa_slips-40)>2 ? qa_bad=1;);
+      qa_trial+=1;
+    );
+    slider1=50; slider2=65;
+"""
     elif 'pf_wind_envelope(' in sample:
         expression = """
     qa_v=0; qa_prev=0;
@@ -394,6 +418,7 @@ gfx_printf("E4 H6/H1 dB    D    %.1f    %.1f    %.1f    %.1f    %.1f",qa_bins[20
 gfx_x=20; gfx_y=404;
 gfx_printf("E4 H6/H1 dB    A    %.1f    %.1f    %.1f    %.1f    %.1f",qa_bins[25],qa_bins[26],qa_bins[27],qa_bins[28],qa_bins[29]);
 ''' if name=='cello'  else
+     'gfx_printf("Slips / 40 periods: default %.0f   pressure 80 %.0f   speed 60 + pressure 80 %.0f",qa_results[6],qa_results[7],qa_results[8]);' if name=='bow' else
      'gfx_printf("Velocity 20/52/100 RMS %.5f %.5f %.5f",qa_results[6],qa_results[7],qa_results[8]);' if expression else '')+'''
 qa_done=1; gfx_x=20; gfx_y=20;
 gfx_printf("'''+name+'''   %d Hz    pitch / release   %s",srate,qa_bad ? "FAIL" : "PASS");

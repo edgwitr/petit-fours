@@ -105,6 +105,7 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Flour �
 | [Pudding Flute](souffle.jsfx) | Flute | — | — | — |
 | [Pudding Violin](violin.jsfx) | Bowed string | — | — | — |
 | [Pudding Viola](croissant.jsfx) | Bowed string | — | — | — |
+| [Pudding Bow](bow.jsfx) | Modal bowed string | — | — | — |
 | [Pudding Cello](cello.jsfx) | Bowed string | — | — | — |
 | [Pudding Clarinet](choux.jsfx) | Single reed | — | — | — |
 | [Pudding Guitar](linguette.jsfx) | Plucked string | — | — | — |

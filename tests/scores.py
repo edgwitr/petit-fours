@@ -261,6 +261,7 @@ facets=[part([[(t,d,n+24*(i//2),v) for t,d,n,v in call] if i==j else []
               for j in range(4)]) for i in range(4)]
 scores={'Inlay': inlay, 'Facets': facets,
         'Prelude': [prelude()],
+        'BowStudy': [prelude()],
         'Arco': strings,
         'Rosin': rosin,
         'Nocturne': nocturne,

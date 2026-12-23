@@ -12,6 +12,8 @@
 
 ## Pudding の独奏
 
+[BowStudy](BowStudy.RPP) — Pudding Bow で弓と弦の接触を聴く。Prelude と同じ MIDI を使用。
+
 [Prelude](Prelude.RPP) — J. S. Bach、無伴奏チェロ組曲第 1 番 BWV 1007 より〈プレリュード〉冒頭の試奏。
 
 ## Pudding の合奏

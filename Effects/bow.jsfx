@@ -1,0 +1,118 @@
+desc:Petit Fours - Pudding Bow (Modal bowed string)
+options:gmem=PetitFoursTheme
+tags: instrument bowed string
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Speed (%)",50,25,75,1,"");
+control(2,"Pressure (%)",65,30,90,1,"");
+control(3,"Position (%)",14,8,24,1,"");
+control(4,"Attack (ms)",8,1,150,1,":log");
+control(5,"Release (ms)",120,20,1000,1,":log");
+control(6,"Level (dB)",-15,-48,0,1,"");
+?>
+import math.jsfx-inc
+import env.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import layer-voice.jsfx-inc
+import modes.jsfx-inc
+import panel.jsfx-inc
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+@init
+pf_layer_init(slider6,18);
+pf_modes_init(24);
+shape=pf_reserve(mode_count);
+pickup=pf_reserve(voices*mode_count);
+dc_loss=pf_slew(0.012);
+
+// One free string period takes 96 integration steps at every pitch.
+// q[2] is modal velocity, q[3] is displacement scaled by angular frequency.
+function bow_reset(q) local(k) (
+  k=1;
+  loop(mode_count,
+    pf_mode_set(q,k/96,6.908*96/(srate*(0.024+0.0006*k*k)));
+    q[2]=q[3]=0;
+    k+=1; q+=4;
+  );
+);
+function bow_tick(p,start,weights) local(q,i,v,bridge,relative,force) (
+  q=start; i=v=bridge=0;
+  loop(mode_count,
+    bridge+=weights[i]*pf_mode_tick(q);
+    v+=shape[i]*q[2];
+    i+=1; q+=4;
+  );
+  p[0]!=4 ? (
+    // Accelerate from rest. Static friction aims for the bow speed
+    // halfway through the impulse. Sliding has a lower capture threshold.
+    relative=speed*min(1,p[6]/576)-v;
+    p[6]+=1;
+    force=relative*contact_gain;
+    abs(force)>pressure ? p[7]=1 : abs(force)<0.3*pressure ? p[7]=0;
+    p[7] ? force=sign(relative)*0.23*pressure;
+    q=start; i=0;
+    loop(mode_count,
+      q[2]+=shape[i]*force;
+      i+=1; q+=4;
+    );
+  );
+  bridge;
+);
+
+@block
+pf_layer_block(slider4,10,100,slider5,slider6);
+speed=0.003*slider1;
+pressure=slider2/960;
+position!=slider3 ? (
+  position=slider3; i=norm=0;
+  loop(mode_count,
+    shape[i]=sin($pi*0.01*position*(i+1));
+    norm+=shape[i]^2; i+=1;
+  );
+);
+contact_gain=1/(0.5*norm+0.015/pressure);
+
+@sample
+pf_layer_begin(0);
+p=sum=0; bank=mode_start; weights=pickup;
+loop(voices,
+  p[0] ? (
+    step=pf_pitch(p);
+    p[14]!=p[3] ? (
+      bow_reset(bank);
+      p[6]=p[7]=p[8]=p[9]=p[10]=p[16]=0;
+    );
+    pf_modes_changed(p,step) ? (
+      // Taper only the bridge pickup. Contact still sees all modes.
+      i=0;
+      loop(mode_count,
+        weights[i]=min(1,max(0,(0.5-step*(i+1))*10));
+        i+=1;
+      );
+    );
+    // Under the default load the measured period is 96.52 steps.
+    p[8]+=96.52*step;
+    while(p[8]>=1) (
+      p[9]=p[10]; p[10]=bow_tick(p,bank,weights);
+      p[8]-=1;
+    );
+    signal=p[9]+p[8]*(p[10]-p[9]);
+    p[16]+=dc_loss*(signal-p[16]);
+    sum+=(signal-p[16])*pf_layer_envelope(p);
+  );
+  bank+=4*mode_count; weights+=mode_count; p+=stride;
+);
+spl0=spl1=pf_soft(sum*layer_gain);
+
+@gfx 604 220
+ui_begin(604,220,"BOW","PUDDING",0.95,0.77,0.43,0.52,0.26,0.08);
+ui_panel(14,56,576,128);
+<? knob(1,62,120,"Speed","%.0f %%",0); ?>;
+<? knob(2,158,120,"Pressure","%.0f %%",0); ?>;
+<? knob(3,254,120,"Position","%.0f %%",0); ?>;
+<? knob(4,350,120,"Attack","%.0f ms",1); ?>;
+<? knob(5,446,120,"Release","%.0f ms",1); ?>;
+<? knob(6,542,120,"Level","%.0f dB",0); ?>;

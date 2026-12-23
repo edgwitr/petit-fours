@@ -52,7 +52,7 @@ Cacao、Almond、Ice は Charlotte と Patisserie の両方で選べる。[発�
 | 役割 | モジュール |
 | --- | --- |
 | シンセ、ラック、ドラム | Scone、Cassata、Truffle、Torte、Charlotte、Assort、Biscuit、Patisserie |
-| 物理モデリング | Pudding Guitar、Pudding Mallet、Pudding Flute、Pudding Violin、Pudding Viola、Pudding Cello、Pudding Clarinet、Pudding Brass、Pudding Piano、Pudding Drum |
+| 物理モデリング | Pudding Guitar、Pudding Mallet、Pudding Flute、Pudding Violin、Pudding Viola、Pudding Cello、Pudding Bow、Pudding Clarinet、Pudding Brass、Pudding Piano、Pudding Drum |
 | 発振、録音素材 | Sugar、Puff、Churro、Tart、Granita、Tiramisu |
 | 分岐、合流 | Flake、Batter、Fold |
 | 変調、演算 | Glaze、Milk、Yeast、Sprinkle、Sesame、Icing、Ratio、Tapioca、Poppy、Millet、Sieve、Molasses、Scoop、Cutter、Syrup、Peel |
