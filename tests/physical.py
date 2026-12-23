@@ -24,7 +24,8 @@ for name in PHYSICAL:
     # Check the body independently of the string and the release envelope.
     body_tick = 'bowed_body' if 'function bowed_body(' in header else 'pf_body_tick'
     if name == 'financier':
-        body_tick = 'piano_board'
+        header += '\nfunction qa_board(x) (piano_board(x,0););\n'
+        body_tick = 'qa_board'
     if name == 'bow':
         body_tick = 'bow_radiate'
         header = header.replace('  bow_sound(low,high);','  qa_muted ? 0 : bow_sound(low,high);')
@@ -42,6 +43,18 @@ for name in PHYSICAL:
     expression = ''
     if name == 'financier':
         expression = """
+    // Both bridges must excite the other end of the same soundboard.
+    qa_side=0;
+    loop(2,
+      qa_i=qa_cross=0;
+      loop(ceil(0.4*srate),
+        piano_board(qa_i==0 && qa_side,qa_i==0 && !qa_side);
+        qa_cross=max(qa_cross,abs(qa_side ? bass_bridge : bridge));
+        qa_i+=1;
+      );
+      !(qa_cross>0.00001 && abs(bass_bridge)+abs(bridge)<0.00001) ? qa_bad=1;
+      qa_side+=1;
+    );
     // Compare held notes with reference recordings in three 200 ms windows.
     qa_reg=pf_reserve(27);
     qa_r=0;
@@ -102,8 +115,12 @@ for name in PHYSICAL:
       qa_case+=1;
     );
     // Time the first hammer release at two velocities over the full keyboard.
+    qa_prev=100;
     qa_key=21; qa_min=100; qa_long=qa_pairs=qa_loud=0;
     loop(88,
+      qa_scale.piano_scale(qa_key);
+      !(qa_scale.length_m<qa_prev && qa_scale.density>0 && qa_scale.load>0) ? qa_bad=1;
+      qa_prev=qa_scale.length_m;
       qa_v=0;
       loop(2,
         pf_voice_silence(0);
