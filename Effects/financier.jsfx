@@ -24,7 +24,15 @@ out_pin:Left
 out_pin:Right
 
 @init
-pf_layer_init(slider6,26);
+pf_layer_init(slider6,30);
+// Shared frame response to hammer force and a delayed key stop.
+frame=pf_reserve(15);
+memset(frame,0,15);
+pf_body_mode(frame,96,0.092,0.80);
+pf_body_mode(frame+5,172,0.070,0.56);
+pf_body_mode(frame+10,307,0.041,0.38);
+shock_rate=pf_lowpass(520);
+shock_state=0;
 pf_modes_init(48);
 contacts=pf_reserve(voices*mode_count);
 // Crown catches only peaks above -1 dBFS, with no lookahead.
@@ -131,6 +139,10 @@ local(bass,treble,strike,strings,hz,spread,stiff,life,n,j,k,offset,ratio,dt,loss
     p[23]=0.62+0.35*bass-0.26*treble;
     p[24]=(0.55+0.8*bass)/(strings*srate);
     p[25]=0.56*bass;
+    p[26]=ceil(srate*(0.012-0.007*p[4]));
+    p[27]=0;
+    p[28]=1-pf_slew((0.165-0.090*treble)*(220/hz)^0.17);
+    p[29]=min(1.8,max(0.55,(hz/200)^0.32));
     p[16]=strings;
     p[17]=(0.71+0.29*treble)*min(1.65,(hz/240)^0.12)/strings;
   );
@@ -167,6 +179,8 @@ function piano_strike(p,q,b) local(impulse,i,tone) (
     impulse=26*p[6]^2.5*p[9];
     p[7]-=impulse;
     p[19]+=impulse;
+    shock+=impulse*p[4];
+    p[27]+=impulse;
     p[8]=i=tone=0;
     loop(p[18],
       q[2]+=impulse*b[i];
@@ -177,6 +191,19 @@ function piano_strike(p,q,b) local(impulse,i,tone) (
     p[8]*=0.21/p[16];
     tone;
   );
+);
+
+// Read the in-phase motion of the struck unison during the initial
+// transfer. Its pitch and beating follow the sustained string modes.
+function piano_prompt(p,q) local(core) (
+  core=0;
+  loop(min(p[16],p[18]),
+    core+=q[3];
+    p[18]>=2*p[16] ? core+=0.26*q[3+4*p[16]];
+    q+=4;
+  );
+  p[27]*=p[28];
+  core*p[27]*p[29];
 );
 
 // Apply the common bridge reaction to the lowest eight modes per
@@ -249,7 +276,7 @@ pf_modes_refresh(slider3,slider4);
 @sample
 pf_layer_begin(0);
 piano_rail();
-p=sum=send=raised=0; modes=mode_start;
+shock=p=sum=send=raised=0; modes=mode_start;
 loop(voices,
   p[0] ? (
     step=pf_pitch(p);
@@ -263,6 +290,8 @@ loop(voices,
     piano_return(p,modes,bridge*level);
     p[10]+=p[20]*(p[23]-p[10]);
     voice=(tone*p[17]*p[10]+p[19]*knock_gain*pf_noise())*level;
+    p[26]>0 && (p[26]-=1)==0 ? shock+=0.32*p[4]^2;
+    voice+=piano_prompt(p,modes)*p[17]*level;
     sum+=voice;
     pedals[p[2]] ? (send+=voice; raised=1;);
   );
@@ -270,7 +299,10 @@ loop(voices,
 );
 resonance=piano_resonance(send,raised);
 mechanism=piano_action();
-piano_out=0.64*piano_board(sum+resonance+mechanism)*layer_gain;
+shock_state+=shock_rate*(shock*srate/48000-shock_state);
+impact=210*pf_body_radiate(frame,3,shock_state);
+// Match the listening test trim of -2 dB before peak protection.
+piano_out=0.50837*piano_board(sum+resonance+mechanism+impact)*layer_gain;
 piano_gain=pf_crown(piano_gain,abs(piano_out),ceiling,recovery);
 spl0=spl1=piano_out*piano_gain;
 
