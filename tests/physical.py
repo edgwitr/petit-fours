@@ -290,6 +290,60 @@ for name in PHYSICAL:
     elif name == 'bow':
         # Count slip onsets over 40 free periods after ten periods of run-in.
         expression = """
+    // Match the two Iowa comparison windows used for Prelude.
+    qa_bins=pf_reserve(32); qa_shares=pf_reserve(8);
+    qa_n=0;
+    loop(4,
+      pf_voice_silence(0);
+      qa_key=qa_n==3 ? 59 : 43+7*qa_n;
+      pf_midi_event(144,qa_key,100);
+      """+block+"""
+      qa_i=qa_window=0;
+      memset(qa_bins,0,32);
+      loop(ceil(0.96*srate),
+        """+sample+"""
+        qa_t=qa_i/srate-(qa_window ? 0.70 : 0.17);
+        qa_t>=0 && qa_t<0.25 ? (
+          qa_a=2*$pi*qa_i*pf_note_step(qa_key,base_hz);
+          qa_w=pf_hann(qa_t*4)*qa_out;
+          qa_k=1; qa_bin=qa_bins;
+          loop(16,
+            qa_bin[0]+=qa_w*cos(qa_a*qa_k); qa_bin[1]+=qa_w*sin(qa_a*qa_k);
+            qa_bin+=2; qa_k+=1;
+          );
+        ) : qa_t>=0.25 && qa_window<2 ? (
+          qa_bin=qa_bins; qa_k=qa_total=qa_high=0;
+          loop(16,
+            qa_pow=qa_bin[0]^2+qa_bin[1]^2;
+            qa_total+=qa_pow; qa_k>=4 ? qa_high+=qa_pow;
+            qa_bin+=2; qa_k+=1;
+          );
+          !(qa_total>1) ? qa_bad=1;
+          qa_shares[2*qa_n+qa_window]=100*qa_high/qa_total;
+          memset(qa_bins,0,32);
+          qa_window+=1;
+        );
+        qa_i+=1;
+      );
+      qa_n+=1;
+    );
+    // Overlapping B3 to A3 carries the stroke. A lifted finger or
+    // another channel starts from rest, even with a release tail.
+    qa_case=0;
+    loop(3,
+      pf_voice_silence(0); pf_voice_silence(1);
+      pf_midi_event(144,59,90);
+      """+block+"""
+      loop(ceil(0.12*srate),
+        """+sample+"""
+      );
+      qa_case==1 ? pf_midi_event(128,59,0);
+      pf_midi_event(qa_case==2 ? 145 : 144,57,90);
+      """+sample+"""
+      (stride[6]>576)!=(qa_case==0) ? qa_bad=1;
+      qa_case+=1;
+    );
+    pf_voice_silence(1);
     // Same D3 and integration clock at both rates. Remove only hair noise.
     qa_frames=ceil(0.2*srate);
     qa_ref=pf_reserve(qa_frames);
@@ -299,7 +353,7 @@ for name in PHYSICAL:
       pf_midi_event(144,50,127);
       """+block+"""
       front=rear=breath=bridge_motion=0;
-      qa_i=0; loop(9,body[qa_i]=body[qa_i+1]=0; qa_i+=4;);
+      qa_i=0; loop(body_modes,body[qa_i]=body[qa_i+1]=0; qa_i+=4;);
       coupling=qa_saved*qa_trial;
       qa_i=0;
       loop(qa_frames,
@@ -386,7 +440,7 @@ for name in PHYSICAL:
 qa_rows={rows}; qa_notes=pf_reserve(qa_rows);
 {notes}
 qa_results=pf_reserve({max(9,2*rows)});
-@gfx 620 {270+40*(rows-3)+50*(name in ("cello","bow"))}
+@gfx 620 {270+40*(rows-3)+50*(name=="cello")+110*(name=="bow")}
 '''+'''
 gfx_setfont(1,"Arial",16);
 gfx_set(0.12,0.08,0.09); gfx_rect(0,0,gfx_w,gfx_h);
@@ -466,6 +520,8 @@ gfx_x=20; gfx_y=404;
 gfx_printf("E4 H6/H1 dB    A    %.1f    %.1f    %.1f    %.1f    %.1f",qa_bins[25],qa_bins[26],qa_bins[27],qa_bins[28],qa_bins[29]);
 ''' if name=='cello'  else
      'gfx_y=237; gfx_printf("Return on/off: %.3f%% RMS difference",100*qa_change); gfx_x=20; gfx_y=260; gfx_printf("4x coupling: drive %.3f motion %.7f leak %.7f tail %.9f",qa_drive,qa_motion,qa_leak,qa_max); gfx_x=20; gfx_y=283;' +
+     'gfx_x=20;gfx_y=310;gfx_printf("H5-16 %% early / late       G2 %.1f / %.1f      D3 %.1f / %.1f",qa_shares[0],qa_shares[1],qa_shares[2],qa_shares[3]);' +
+     'gfx_x=20;gfx_y=336;gfx_printf("                                   A3 %.1f / %.1f      B3 %.1f / %.1f",qa_shares[4],qa_shares[5],qa_shares[6],qa_shares[7]);gfx_x=20;gfx_y=283;' +
      'gfx_printf("Slips / 40 periods: default %.0f   pressure 80 %.0f   speed 60 + pressure 80 %.0f",qa_results[6],qa_results[7],qa_results[8]);' if name=='bow' else
      'gfx_printf("Velocity 20/52/100 RMS %.5f %.5f %.5f",qa_results[6],qa_results[7],qa_results[8]);' if expression else '')+'''
 qa_done=1; gfx_x=20; gfx_y=20;

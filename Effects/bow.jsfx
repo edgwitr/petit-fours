@@ -24,20 +24,22 @@ out_pin:Left
 out_pin:Right
 
 @init
-pf_layer_init(slider6,22);
+pf_layer_init(slider6,24);
 pf_modes_init(24);
 shape=pf_reserve(mode_count);
 pickup=pf_reserve(voices*mode_count);
 hair_fast=pf_lowpass(5900); hair_slow=pf_lowpass(920);
 hair_gain=sqrt(srate/48000);
 hair_decay=pf_slew(0.002);
+stroke_rate=pf_slew(0.065); stroke_gain=0.007*sqrt(6/stroke_rate);
 dc_loss=pf_slew(0.012);
 
 // One bridge, two plates and a cavity shared by all eight strings.
 // Pairs are velocity and displacement integrator states. The next two
 // cells hold tuning and losses. Velocities are in normalized units.
-body=pf_reserve(36);
-memset(body,0,36);
+body_modes=14;
+body=pf_reserve(4*body_modes);
+memset(body,0,4*body_modes);
 function bow_part(offset,hz,q) local(m) (
   m=body+offset;
   m[2]=pf_warp(hz,0.4); m[3]=1/q;
@@ -52,13 +54,18 @@ belly=bow_part(20,536,7);
 arch=bow_part(24,785,5);
 edge=bow_part(28,1270,4);
 upper=bow_part(32,2580,3);
+lower=bow_part(36,155,8);
+waist=bow_part(40,686,14);
+wing=bow_part(44,882,12);
+shoulder=bow_part(48,1210,10);
+crown=bow_part(52,2120,8);
 function bow_velocity(m,drive) (
   pf_svf(m,drive,m[2],m[3],1);
 );
 coupling=0.000085;
 bridge_motion=front=rear=breath=0;
 function bow_sound(low,high) (
-  1.55*front-1.3*rear+1.7*breath+1.18*low+1.05*high;
+  1.55*front-1.3*rear+1.05*breath+0.75*low+1.42*high;
 );
 function bow_radiate(load) local(force,rock,post,pump,low,high) (
   // Bridge spring transmits force to the top. Opposite velocities
@@ -72,7 +79,13 @@ function bow_radiate(load) local(force,rock,post,pump,low,high) (
   breath=bow_velocity(cavity,pump+0.75*force);
   low=bow_velocity(rib,force)+0.85*bow_velocity(belly,force);
   high=bow_velocity(arch,force)+0.95*bow_velocity(edge,force)+bow_velocity(upper,force+0.55*rock);
+
   bridge_motion=coupling*pf_soft(rock+front-0.58*rear+0.75*breath+0.35*low);
+  // Additional plate modes radiate with either polarity. Keep them
+  // outside the mechanical return so their signs cannot reverse damping.
+  low+=1.25*bow_velocity(lower,force)-0.78*bow_velocity(waist,force);
+  high+=1.19*bow_velocity(shoulder,force)-1.40*bow_velocity(wing,force+0.4*rock);
+  high-=0.18*bow_velocity(crown,force);
   bow_sound(low,high);
 );
 
@@ -84,6 +97,30 @@ function bow_reset(q) local(k) (
     pf_mode_set(q,k/96,6.908*96/(srate*(0.024+0.0006*k*k)));
     q[2]=q[3]=0;
     k+=1; q+=4;
+  );
+);
+// A nearby finger change can continue a moving bow. Only copy a
+// previously sounding, physically held note. Leave its MIDI release intact.
+function bow_start(p,bank) local(src,last,stamp,interval) (
+  src=stamp=0;
+  loop(voices,
+    interval=abs(src[1]-p[1]);
+    src[2]==p[2] && src[11] && src[3]>stamp && src[3]<p[3] &&
+      src[14]==src[3] && src[6]>=576 && interval>0 && interval<=3 ? (
+      last=src; stamp=src[3];
+    );
+    src+=stride;
+  );
+  stamp ? (
+    memcpy(bank,mode_start+4*mode_count*(last/stride),4*mode_count);
+    memcpy(p+6,last+6,5);
+    p[16]=last[16];
+    memcpy(p+18,last+18,6);
+  ) : (
+    bow_reset(bank);
+    p[6]=p[7]=p[8]=p[9]=p[10]=p[16]=0;
+    memset(p+17,0,7);
+    p[22]=0.20*(p[4]-0.78);
   );
 );
 function bow_tick(p,start,weights) local(q,i,v,bridge,relative,force,ramp) (
@@ -99,7 +136,7 @@ function bow_tick(p,start,weights) local(q,i,v,bridge,relative,force,ramp) (
     // Accelerate from rest. Static friction aims for the bow speed
     // halfway through the impulse. Sliding has a lower capture threshold.
     ramp=min(1,p[6]/576);
-    relative=speed*ramp-v;
+    relative=speed*ramp*(1+p[22]+stroke_gain*p[23])-v;
     p[6]+=1;
     force=relative*contact_gain;
     abs(force)>pressure ? p[7]=1 : abs(force)<0.3*pressure ? p[7]=0;
@@ -136,11 +173,7 @@ p=sum=0; bank=mode_start; weights=pickup;
 loop(voices,
   p[0] ? (
     step=pf_pitch(p);
-    p[14]!=p[3] ? (
-      bow_reset(bank);
-      p[6]=p[7]=p[8]=p[9]=p[10]=p[16]=0;
-      memset(p+17,0,5);
-    );
+    p[14]!=p[3] ? bow_start(p,bank);
     pf_modes_changed(p,step) ? (
       p[17]=1-exp(-1/(0.002*srate*96.52*step));
       // Taper only the bridge pickup. Contact still sees all modes.
@@ -150,6 +183,8 @@ loop(voices,
         i+=1;
       );
     );
+    p[22]-=stroke_rate*p[22];
+    p[23]+=stroke_rate*(pf_noise()-p[23]);
     p[18]+=hair_fast*(pf_noise()-p[18]);
     p[19]+=hair_slow*(p[18]-p[19]);
     p[20]=(p[18]-p[19])*hair_gain;
