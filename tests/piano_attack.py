@@ -13,11 +13,11 @@ local.mkdir()
 for inc in re.findall(r'(?:import |include\(")([\w.-]+\.jsfx-inc)', src):
     shutil.copy(fx / inc, local / inc)
 
-# Pass the 1f1fa43 JSFX to audition the treble attack at the same hardness.
+# Pass the d83b40b JSFX to audition the treble decay at the same hardness.
 versions = []
 if len(sys.argv)>1:
-    versions.append(('F Impact', Path(sys.argv[1]).read_text()))
-versions.append(('G Strike', src))
+    versions.append(('G Strike', Path(sys.argv[1]).read_text()))
+versions.append(('H Sustain', src))
 edges = [(48*i, 40, key, 90) for i, key in enumerate((31,32,33,34,43,44,45,46))]
 phrase = [(0, 48, 45, 96), (60, 42, 57, 83), (108, 48, 60, 104),
           (168, 60, 69, 93), (240, 34, 76, 85),
@@ -25,11 +25,11 @@ phrase = [(0, 48, 45, 96), (60, 42, 57, 83), (108, 48, 60, 104),
           (288, 68, 71, 71)]
 
 
-def midi(sequence):
+def midi(sequence, length):
     events = []
     for start, length, key, velocity in sequence:
         events.extend([(start, 144, key, velocity), (start+length, 128, key, 0)])
-    events.append((384, 176, 123, 0))
+    events.append((96*length, 176, 123, 0))
     notes = ''
     last = 0
     for tick, status, key, velocity in sorted(events):
@@ -44,18 +44,25 @@ normal = [(t, length, key, 90) for t, length, key, _ in phrase]
 wound = [(96*i, 88, key, 90) for i, key in enumerate((33,34,43,44))]
 registers = [(48*i, 40, key, 90) for i, key in enumerate((21,36,48,60,72,84,96,108))]
 treble = [(48*i, 36, key, 90) for i, key in enumerate((76,81,84,88,93,96,100,108))]
+# A fresh instrument per held key keeps undamped treble notes isolated.
+for key in (96, 100, 88, 93, 108):
+    for label, code in versions:
+        cases.append((f'{label} {key}', code, [(0, 168, key, 90)]))
+held = len(cases)
 for section, sequence in [('Treble', treble), ('V90', normal), ('Registers', registers),
                           ('Breaks', edges), ('Wound', wound), ('Phrase', phrase)]:
     for label, code in versions:
         cases.append((label+' '+section, code, sequence))
 for index, (label, code, sequence) in enumerate(cases):
-    notes = midi(sequence)
-    name = f'PF-Treble-{index}.jsfx'
+    length = 2 if index < held else 4
+    position = 2*min(index, held)+4*max(0, index-held)
+    notes = midi(sequence, length)
+    name = f'PF-Sustain-{index}.jsfx'
     (local / name).write_text('desc:'+label+'\n'+code.split('\n',1)[1])
-    rpp += f'''  MARKER {index+1} {4*index} "{label}" 0 0 1 B 0
+    rpp += f'''  MARKER {index+1} {position} "{label}" 0 0 1 B 0
   <TRACK
     NAME "{label}"
-    TRACKHEIGHT 80 0 0 0 0 0
+    TRACKHEIGHT 42 0 0 0 0 0
     VOLPAN 1 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
@@ -67,8 +74,8 @@ for index, (label, code, sequence) in enumerate(cases):
       WAK 0 0
     >
     <ITEM
-      POSITION {4*index}
-      LENGTH 4
+      POSITION {position}
+      LENGTH {length}
       LOOP 0
       NAME "{label}"
       <SOURCE MIDI
@@ -77,6 +84,6 @@ for index, (label, code, sequence) in enumerate(cases):
     >
   >
 '''
-path = folder / 'Treble.RPP'
+path = folder / 'Sustain.RPP'
 path.write_text(rpp+'>\n')
 print(path)
