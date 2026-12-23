@@ -23,6 +23,10 @@ for name in PHYSICAL:
     header = header.replace(code.splitlines()[0], 'desc:Physical QA '+name)
     # Check the body independently of the string and the release envelope.
     body_tick = 'bowed_body' if 'function bowed_body(' in header else 'pf_body_tick'
+    if name == 'bow':
+        body_tick = 'bow_radiate'
+        header = header.replace('  bow_sound(low,high);','  qa_muted ? 0 : bow_sound(low,high);')
+        assert 'qa_muted ?' in header
     body = f"""
     qa_i=qa_tail=qa_late=0;
     loop(ceil(0.4*srate),
@@ -32,7 +36,7 @@ for name in PHYSICAL:
       qa_i+=1;
     );
     !(qa_tail>0.00001 && qa_late<0.000001) ? qa_bad=1;
-    """ if 'pf_body_init(' in header or 'function bowed_body(' in header else ''
+    """ if name == 'bow' or 'pf_body_init(' in header or 'function bowed_body(' in header else ''
     expression = ''
     if name == 'financier':
         expression = """
@@ -286,6 +290,49 @@ for name in PHYSICAL:
     elif name == 'bow':
         # Count slip onsets over 40 free periods after ten periods of run-in.
         expression = """
+    // Same D3 and integration clock at both rates. Remove only hair noise.
+    qa_frames=ceil(0.2*srate);
+    qa_ref=pf_reserve(qa_frames);
+    qa_saved=coupling; qa_trial=qa_delta=qa_energy=0;
+    loop(2,
+      pf_voice_silence(0);
+      pf_midi_event(144,50,127);
+      """+block+"""
+      front=rear=breath=bridge_motion=0;
+      qa_i=0; loop(9,body[qa_i]=body[qa_i+1]=0; qa_i+=4;);
+      coupling=qa_saved*qa_trial;
+      qa_i=0;
+      loop(qa_frames,
+        """+sample.replace('pf_noise()', '0')+"""
+        qa_trial ? qa_delta+=(sum-qa_ref[qa_i])^2 : (
+          qa_ref[qa_i]=sum; qa_energy+=sum^2;
+        );
+        qa_i+=1;
+      );
+      qa_trial+=1;
+    );
+    qa_change=sqrt(qa_delta/qa_energy);
+    !(qa_change>0.0001 && qa_change<2) ? qa_bad=1;
+    // With radiation weights removed the bridge must still move.
+    coupling=qa_saved*4; qa_muted=1;
+    qa_i=qa_drive=qa_motion=qa_leak=qa_max=0;
+    pf_voice_silence(0);
+    """+block+"""
+    loop(ceil(srate*1.25),
+      qa_i==0 ? (
+        qa_n=0;
+        loop(8,pf_midi_event(144,36+qa_n*5,127); qa_n+=1;);
+      );
+      qa_i==floor(0.8*srate) ? pf_midi_event(176,123,0);
+      """+sample+"""
+      qa_drive=max(qa_drive,abs(sum));
+      qa_motion=max(qa_motion,abs(bridge_motion));
+      qa_leak=max(qa_leak,abs(qa_out));
+      qa_i>srate*1.2 ? qa_max=max(qa_max,abs(bridge_motion));
+      qa_i+=1;
+    );
+    !(qa_drive>0.01 && qa_drive<30 && qa_motion>0.000001 && qa_leak==0 && qa_max<0.00000001) ? qa_bad=1;
+    coupling=qa_saved; bridge_motion=qa_muted=0;
     qa_trial=0;
     loop(3,
       pf_voice_silence(0);
@@ -339,7 +386,7 @@ for name in PHYSICAL:
 qa_rows={rows}; qa_notes=pf_reserve(qa_rows);
 {notes}
 qa_results=pf_reserve({max(9,2*rows)});
-@gfx 620 {270+40*(rows-3)+50*(name=="cello")}
+@gfx 620 {270+40*(rows-3)+50*(name in ("cello","bow"))}
 '''+'''
 gfx_setfont(1,"Arial",16);
 gfx_set(0.12,0.08,0.09); gfx_rect(0,0,gfx_w,gfx_h);
@@ -418,6 +465,7 @@ gfx_printf("E4 H6/H1 dB    D    %.1f    %.1f    %.1f    %.1f    %.1f",qa_bins[20
 gfx_x=20; gfx_y=404;
 gfx_printf("E4 H6/H1 dB    A    %.1f    %.1f    %.1f    %.1f    %.1f",qa_bins[25],qa_bins[26],qa_bins[27],qa_bins[28],qa_bins[29]);
 ''' if name=='cello'  else
+     'gfx_y=237; gfx_printf("Return on/off: %.3f%% RMS difference",100*qa_change); gfx_x=20; gfx_y=260; gfx_printf("4x coupling: drive %.3f motion %.7f leak %.7f tail %.9f",qa_drive,qa_motion,qa_leak,qa_max); gfx_x=20; gfx_y=283;' +
      'gfx_printf("Slips / 40 periods: default %.0f   pressure 80 %.0f   speed 60 + pressure 80 %.0f",qa_results[6],qa_results[7],qa_results[8]);' if name=='bow' else
      'gfx_printf("Velocity 20/52/100 RMS %.5f %.5f %.5f",qa_results[6],qa_results[7],qa_results[8]);' if expression else '')+'''
 qa_done=1; gfx_x=20; gfx_y=20;

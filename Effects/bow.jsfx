@@ -16,6 +16,7 @@ import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
 import layer-voice.jsfx-inc
+import filter.jsfx-inc
 import modes.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
@@ -32,6 +33,49 @@ hair_gain=sqrt(srate/48000);
 hair_decay=pf_slew(0.002);
 dc_loss=pf_slew(0.012);
 
+// One bridge, two plates and a cavity shared by all eight strings.
+// Pairs are velocity and displacement integrator states. The next two
+// cells hold tuning and losses. Velocities are in normalized units.
+body=pf_reserve(36);
+memset(body,0,36);
+function bow_part(offset,hz,q) local(m) (
+  m=body+offset;
+  m[2]=pf_warp(hz,0.4); m[3]=1/q;
+  m;
+);
+foot=bow_part(0,2250,1.2);
+top=bow_part(4,186,9);
+back=bow_part(8,286,12);
+cavity=bow_part(12,101,11);
+rib=bow_part(16,407,8);
+belly=bow_part(20,536,7);
+arch=bow_part(24,785,5);
+edge=bow_part(28,1270,4);
+upper=bow_part(32,2580,3);
+function bow_velocity(m,drive) (
+  pf_svf(m,drive,m[2],m[3],1);
+);
+coupling=0.000085;
+bridge_motion=front=rear=breath=0;
+function bow_sound(low,high) (
+  1.55*front-1.3*rear+1.7*breath+1.18*low+1.05*high;
+);
+function bow_radiate(load) local(force,rock,post,pump,low,high) (
+  // Bridge spring transmits force to the top. Opposite velocities
+  // across the plates drive the air, whose reaction loads both plates.
+  force=pf_svf(foot,load-0.14*front,foot[2],foot[3],0);
+  rock=foot[0]*foot[3];
+  post=0.32*(front-rear);
+  pump=0.54*(front-rear);
+  front=bow_velocity(top,force-post-0.35*breath);
+  rear=bow_velocity(back,post+0.35*breath-0.58*force);
+  breath=bow_velocity(cavity,pump+0.75*force);
+  low=bow_velocity(rib,force)+0.85*bow_velocity(belly,force);
+  high=bow_velocity(arch,force)+0.95*bow_velocity(edge,force)+bow_velocity(upper,force+0.55*rock);
+  bridge_motion=coupling*pf_soft(rock+front-0.58*rear+0.75*breath+0.35*low);
+  bow_sound(low,high);
+);
+
 // One free string period takes 96 integration steps at every pitch.
 // q[2] is modal velocity, q[3] is displacement scaled by angular frequency.
 function bow_reset(q) local(k) (
@@ -45,6 +89,8 @@ function bow_reset(q) local(k) (
 function bow_tick(p,start,weights) local(q,i,v,bridge,relative,force,ramp) (
   q=start; i=v=bridge=0;
   loop(mode_count,
+    // A moving endpoint unloads the same modes that drive the bridge.
+    q[3]-=weights[i]*bridge_motion*p[5]*p[4];
     bridge+=weights[i]*pf_mode_tick(q);
     v+=shape[i]*q[2];
     i+=1; q+=4;
@@ -121,7 +167,7 @@ loop(voices,
   );
   bank+=4*mode_count; weights+=mode_count; p+=stride;
 );
-spl0=spl1=pf_soft(sum*layer_gain);
+spl0=spl1=pf_soft(bow_radiate(sum)*layer_gain);
 
 @gfx 604 220
 ui_begin(604,220,"BOW","PUDDING",0.95,0.77,0.43,0.52,0.26,0.08);
