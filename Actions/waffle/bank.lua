@@ -3,20 +3,30 @@ local meter=dofile(debug.getinfo(1,'S').source:match('^@(.+[/\\])')..'meter.lua'
 local B={stride=80,capacity=8388608,maxBytes=8*1024*1024,maxBars=2048,maxCols=65536}
 B.printFrames=(B.maxBytes-44)//8 -- stereo float WAV, including its header
 -- Main ReaScript thread only. Consumers read interleaved L/R in order.
-function B.readTake(take,hz,n,consume)
+-- With chunkFrames, consume a Lua array and its zero-based sample offset.
+function B.readTake(take,hz,n,consume,chunkFrames)
   local r=reaper
-  local buf=r.new_array(8192)
+  local size=2*(chunkFrames or 4096)
+  local buf=r.new_array(size)
   local acc=assert(r.CreateTakeAudioAccessor(take))
   local ok,result=pcall(function()
     local base=r.GetAudioAccessorStartTime(acc)
-    local function read(i)
-      if i%8192==0 then
-        local count=math.min(4096,n-i//2)
-        assert(r.GetAudioAccessorSamples(acc,hz,2,base+i/(2*hz),count,buf)==1,'Missing audio')
-      end
-      return buf[1+i%8192]
+    local function fetch(i)
+      local count=math.min(size//2,n-i//2)
+      assert(r.GetAudioAccessorSamples(acc,hz,2,base+i/(2*hz),count,buf)==1,'Missing audio')
+      return count*2
     end
-    return consume(read)
+    if chunkFrames then
+      for i=0,2*n-1,size do
+        local samples=fetch(i)
+        consume(buf.table(1,samples),i)
+      end
+      return
+    end
+    return consume(function(i)
+      if i%size==0 then fetch(i) end
+      return buf[1+i%size]
+    end)
   end)
   r.DestroyAudioAccessor(acc)
   assert(ok,result)

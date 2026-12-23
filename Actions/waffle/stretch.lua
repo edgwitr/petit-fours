@@ -30,14 +30,18 @@ local function render(bank,path,n,at,rate,period,offset,slope)
       assert(r.SetTakeStretchMarkerSlope(take,0,slope))
     end
     r.UpdateItemInProject(item)
-    bank.readTake(take,rate,n,function(read)
-      local write,min,max=r.gmem_write,math.min,math.max
-      for j=0,2*n-1 do
-        local v=read(j)
-        assert(math.abs(v)<math.huge,'Invalid audio')
-        write(at+j,max(-1,min(1,v)))
+    bank.readTake(take,rate,n,function(buf,first)
+      local write=r.gmem_write
+      local base=at+first-1
+      for j=1,#buf do
+        local v=buf[j]
+        if v>1 or v< -1 or v~=v then
+          assert(math.abs(v)<math.huge,'Invalid audio')
+          v=v>0 and 1 or -1
+        end
+        write(base+j,v)
       end
-    end)
+    end,offset and 8192 or 4096)
   end)
   r.DeleteTrack(track)
   assert(ok,err)

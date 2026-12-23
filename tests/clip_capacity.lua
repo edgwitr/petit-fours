@@ -156,3 +156,25 @@ local bad=new(lab,function() return 500 end)
 bad.register(clip,lab.rows[1],300,{200,-48000})
 assert(not pcall(bad.select,{1}) and locks==0 and tr==0 and closed==1 and bad.renders==0)
 print('Pitch cache: capacity fallback and failed native read cleanup OK')
+
+-- The tail of a batch must not publish stale samples from the preceding read.
+reaper.new_array=function(size)
+  local b={}
+  function b.table(first,n)
+    assert(first==1 and n<=size)
+    return {table.unpack(b,1,n)}
+  end
+  return b
+end
+reaper.GetAudioAccessorSamples=function(_,hz,ch,t,n,b)
+  for j=1,n*ch do b[j]=t*hz*ch+j end
+  return 1
+end
+local copied=0
+bank.readTake(true,48000,11,function(buf,i)
+  assert(i==copied and #buf==math.min(8,22-i))
+  for j,v in ipairs(buf) do assert(v==i+j) end
+  copied=copied+#buf
+end,4)
+assert(copied==22 and closed==2)
+print('Pitch cache: interleaved batches and partial final read OK')

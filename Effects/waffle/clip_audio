@@ -56,6 +56,7 @@ gate ? (
   while(midirecv(o,m,a,b)) (clip_pass(o) ? midisend(o,m,a,b););
 );
 pos=0;
+entered=0;
 running && bar>=0 && active>0 && !page_addr && size<0 ? pitch_buffer();
 
 @sample
@@ -89,6 +90,7 @@ running ? (
       overlap=join;
     );
     clip_enter(n,1);
+    entered=1;
     crossings=base+52+slot;
     gmem[crossings]=previous=0;
     frames=page_addr ? gmem[page_addr+1] : -size;
@@ -119,6 +121,8 @@ running ? (
       x=min(1,page_pos*page_period/frames);
       page_pos*=2/(1-slope+sqrt((1-slope)*(1-slope)+4*slope*x));
     );
+    // Until the next @block, step still describes the preceding meter.
+    entered && stretched ? page_pos=(q-4*n)/step*page_rate/(srate*page_period);
     read_pos=page_addr ? page_pos : progress;
     read_pos-=floor(read_pos);
     seen_head ? (
