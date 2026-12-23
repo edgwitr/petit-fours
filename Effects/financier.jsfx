@@ -95,13 +95,16 @@ function piano_resonance(input,open) local(q,tone) (
 // One, two or three slightly detuned strings. A fixed voice budget
 // gives the longest strings more partials. Keep mode order across bends.
 function piano_prepare(p,q,b,step,hit)
-local(treble,strike,strings,hz,spread,stiff,life,n,j,k,offset,ratio,dt,loss) (
+local(bass,treble,strike,strings,hz,spread,stiff,life,n,j,k,offset,ratio,dt,loss) (
   strings=p[1]<33 ? 1 : p[1]<45 ? 2 : 3;
   hz=p[12]*srate;
   treble=min(1,max(0,(p[1]-76)/32));
-  spread=min(3.1,(365)/hz);
+  // Long wound strings lose less energy at the bridge. Keep their
+  // partials together through the attack, including across string breaks.
+  bass=min(1,max(0,(76-p[1])/43));
+  spread=min(0.45+2.65*(1-bass)^4,240/hz);
   stiff=mode_material*(0.000008+0.000012*(hz/800)^1.6+0.000014*(40/hz)^2);
-  life=mode_decay*min(2.3,(260/hz)^0.56);
+  life=mode_decay*(1.04+4.3*bass^1.6-0.32*treble);
   hit ? (
     p[6]=0; p[7]=p[4]; p[8]=0;
     p[9]=1/max(max(5,srate*0.000105),min(0.215/step,srate*0.00039*(1.55-hard)*(220/hz)^0.44));
@@ -110,10 +113,10 @@ local(treble,strike,strings,hz,spread,stiff,life,n,j,k,offset,ratio,dt,loss) (
     // Rapid initial energy transfer, then a slower string tail.
     p[19]=0; p[20]=pf_slew((0.095-0.039*treble)*(220/hz)^0.28);
     p[21]=p[1]>=first_open ? ceil(life*srate*1.5) : 0;
-    p[22]=2*(1-exp(-1.45*(1-treble)/srate))/strings;
-    p[23]=0.62-0.26*treble;
+    p[22]=2*(1-exp(-1.20*(1-bass)^3*(1-treble)/srate))/strings;
+    p[23]=0.62+0.35*bass-0.26*treble;
     p[24]=0;
-    p[25]=0.56*(1-treble);
+    p[25]=0.40*bass;
     p[16]=strings;
     p[17]=(0.71+0.29*treble)*min(1.65,(hz/240)^0.12)/strings;
   );
@@ -128,7 +131,8 @@ local(treble,strike,strings,hz,spread,stiff,life,n,j,k,offset,ratio,dt,loss) (
       pf_mode_set(q,dt,life/loss);
       hit ? (
         q[2]=q[3]=0;
-        b[k]=sin($pi*n*strike)/sqrt(n);
+        // Finite felt width attenuates short wavelengths.
+        b[k]=sin($pi*n*strike)/sqrt(n)/(1+((n-1)*hz*(1.4-hard)/540)^2);
       );
       dt<0.48 ? p[18]=k+1 : (q[2]=q[3]=0;);
       q+=4; j+=1; k+=1;

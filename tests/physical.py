@@ -42,6 +42,32 @@ for name in PHYSICAL:
     expression = ''
     if name == 'financier':
         expression = """
+    // Compare held notes with reference recordings in three 200 ms windows.
+    qa_reg=pf_reserve(27);
+    qa_r=0;
+    loop(9,
+      pf_voice_silence(0);
+      pf_midi_event(144,min(108,21+12*qa_r),90);
+      qa_i=qa_first=qa_mid=qa_end=qa_diff=qa_prev=qa_weight=0;
+      loop(ceil(srate*0.98),
+        """+sample+"""
+        qa_t=qa_i/srate;
+        qa_t>=0.03 && qa_t<0.23 ? (
+          qa_first+=qa_out^2;
+          qa_y=qa_out*(0.5-0.5*cos(2*$pi*(qa_t-0.03)/0.2));
+          qa_diff+=(qa_y-qa_prev)^2;
+          qa_weight+=qa_y^2; qa_prev=qa_y;
+        );
+        qa_t>=0.32 && qa_t<0.52 ? qa_mid+=qa_out^2;
+        qa_t>=0.78 ? qa_end+=qa_out^2;
+        qa_i+=1;
+      );
+      !(qa_first>0 && qa_weight>0) ? qa_bad=1;
+      qa_reg[3*qa_r]=sqrt(qa_diff/qa_weight)*srate/(2*$pi);
+      qa_reg[3*qa_r+1]=10*log10(qa_mid/qa_first);
+      qa_reg[3*qa_r+2]=10*log10(qa_end/qa_first);
+      qa_r+=1;
+    );
     // Measure isolated rail motion, then check both key directions.
     pf_voice_silence(0);
     qa_i=qa_up=qa_down=0;
@@ -505,7 +531,7 @@ for name in PHYSICAL:
 qa_rows={rows}; qa_notes=pf_reserve(qa_rows);
 {notes}
 qa_results=pf_reserve({max(9,2*rows)});
-@gfx 620 {270+40*(rows-3)+50*(name=="cello")+110*(name=="bow")+90*(name=="financier")}
+@gfx 620 {270+40*(rows-3)+50*(name=="cello")+110*(name=="bow")+245*(name=="financier")}
 '''+'''
 gfx_setfont(1,"Arial",16);
 gfx_set(0.12,0.08,0.09); gfx_rect(0,0,gfx_w,gfx_h);
@@ -568,7 +594,15 @@ gfx_x=20; gfx_y=68+40*qa_rows; gfx_printf("8 voices + retrigger: %.4f peak",qa_c
 gfx_x=20; gfx_y=93+40*qa_rows;
 '''+('gfx_printf("Body impulse: %.6f at 10+ ms, %.8f at 350+ ms",qa_tail,qa_late);' if body else '')+'''
 gfx_x=20; gfx_y=118+40*qa_rows;
-'''+('gfx_x=20;gfx_y=300;gfx_printf("Rail down/up peak: %.6f / %.6f",qa_up,qa_down);gfx_x=20;gfx_y=238;gfx_printf("CC64 sympathetic peak %.4f",qa_wet);gfx_x=20;gfx_y=268;gfx_printf("88 keys: %.3f-%.3f ms    shorter %d    stronger %d",qa_min,qa_long,qa_pairs,qa_loud);' if name=='financier' else
+'''+('''
+gfx_x=20;gfx_y=330;gfx_printf("MIDI     RMS Hz    320 / 780 ms (dB relative to 30 ms)");
+qa_r=0;
+loop(9,
+  gfx_x=20+290*floor(qa_r/5);gfx_y=355+22*(qa_r%5);
+  gfx_printf("%3d       %4.0f       %5.1f / %5.1f",min(108,21+12*qa_r),qa_reg[3*qa_r],qa_reg[3*qa_r+1],qa_reg[3*qa_r+2]);
+  qa_r+=1;
+);
+'''+'gfx_x=20;gfx_y=300;gfx_printf("Rail down/up peak: %.6f / %.6f",qa_up,qa_down);gfx_x=20;gfx_y=238;gfx_printf("CC64 sympathetic peak %.4f",qa_wet);gfx_x=20;gfx_y=268;gfx_printf("88 keys: %.3f-%.3f ms    shorter %d    stronger %d",qa_min,qa_long,qa_pairs,qa_loud);' if name=='financier' else
      '''
 gfx_y=212; gfx_x=20;
 gfx_printf("Hard first 5 ms difference energy: wood %.2f / steel %.2f dB",qa_wood,qa_steel);
