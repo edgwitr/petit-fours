@@ -102,9 +102,10 @@ assert(not next(items))
 area,fail='arrange',true
 assert(not pcall(drop,5) and not next(items))
 fail=false
+row[5].preserve=true
 drop(5)
 local wavItem=next(items)
-assert(wavItem.track==tracks[2] and wavItem.D_POSITION==5 and wavItem.D_LENGTH==8 and wavItem.D_PLAYRATE==.25)
+assert(wavItem.B_PPITCH==1 and wavItem.track==tracks[2] and wavItem.D_POSITION==5 and wavItem.D_LENGTH==8 and wavItem.D_PLAYRATE==.25)
 items={}
 row[1].bars,snap=1,0
 drop(1)

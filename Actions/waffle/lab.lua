@@ -48,6 +48,13 @@ end
 local players,flags=lab.players or {},{}
 lab.lanes=lanes
 local cache={}
+local stretch=not source and dofile(dir..'stretch.lua')(lab,function(size)
+  if at+size>address then return end
+  local block=at
+  at=at+size
+  return block
+end)
+lab.stretch=stretch
 lab.dirs,lab.versions={},{}
 for lane,i in ipairs(lanes) do
   local row,t=rows[i],tracks[i]
@@ -67,7 +74,7 @@ for lane,i in ipairs(lanes) do
   write(base+14,row.folder and 1 or 0)
   write(base+13,row.midi and row.audio and 1 or 0)
   if lab.load then at=lab.load(i,lane,at,scale)
-  else at=bank.load(row,lane,at,scale,cache) end
+  else at=bank.load(row,lane,at,scale,cache,stretch) end
   write(base,lane)
   for j=0,3 do write(base+34+4*j,-1) end
 end
@@ -96,7 +103,7 @@ function lab.stage(content)
   for i,row in pairs(changed) do
     write(at,#row)
     directories[row],lab.versions[at]=at,row
-    at=bank.load(row,nil,at+1,scale,cache)
+    at=bank.load(row,nil,at+1,scale,cache,stretch)
   end
   for i,row in ipairs(content) do lab.dirs[i]=directories[row] end
   return true
@@ -241,6 +248,7 @@ local function start()
       transport()
       monitor()
       if pump then pump() end
+      if stretch then stretch.update() end
     end
   end
   for _,v in ipairs(players) do

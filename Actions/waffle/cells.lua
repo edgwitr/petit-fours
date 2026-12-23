@@ -111,6 +111,10 @@ function C.edit(ui,bank,rows,i,j,action,editor)
     elseif clip.mono then
       extra,commands='New Tart track (mono)|New Granita track (mono)',{'slice','granita'}
     end
+    if clip.kind=='wav' and not ui.stage and (not clip.page or clip.preserve) then
+      extra=extra..'|'..(clip.preserve and '!' or '')..'Preserve pitch'
+      commands[#commands+1]='preserve'
+    end
     if clip.kind=='mid' and not clip.missing then
       extra=(extra and extra..'|' or '')..'Overdub MIDI'
       commands=commands or {}
@@ -125,8 +129,12 @@ function C.edit(ui,bank,rows,i,j,action,editor)
       (clip.file and clip.kind and '' or '#')..'Copy clip|'..
       (C.copy and not clip.file and not clip.kind and '' or '#')..'Paste clip|Copy selected item (9)'..
       (extra and '||'..extra or ''))
-    if selected>7 then return commands[selected-7] end
-    action=({'open','length','clear','edit','copy','paste','item'})[selected]
+    if selected>7 then
+      action=commands[selected-7]
+      if action~='preserve' then return action end
+    else
+      action=({'open','length','clear','edit','copy','paste','item'})[selected]
+    end
     if not action then return end
   end
   if action=='item' then
@@ -134,7 +142,10 @@ function C.edit(ui,bank,rows,i,j,action,editor)
     return 'item'
   end
   local path,bars,body,signature
-  if action=='copy' then
+  if action=='preserve' then
+    assert(clip.kind=='wav' and not ui.stage and (not clip.page or clip.preserve),'Choose a short WAV while stopped')
+    bars=clip.bars
+  elseif action=='copy' then
     assert(clip.file and clip.kind,'Copy a saved MIDI or WAV cell')
     C.copy=clip
     return
@@ -175,6 +186,8 @@ function C.edit(ui,bank,rows,i,j,action,editor)
     bars=value=='' and unit or assert(tonumber(value),'Enter quarter notes or leave blank for one bar')/4
   elseif action~='clear' then path=action end
   local changed=bank.edit(row,j,path,bars,body)
+  if action=='preserve' then changed[j].preserve=not clip.preserve end
+  if action=='edit' and clip.trim then changed[j].preserve=clip.preserve end
   if signature then changed[j].signature=signature end
   C.commit(ui,bank,rows,{[i]=changed},editor)
 end

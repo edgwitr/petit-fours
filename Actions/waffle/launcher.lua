@@ -59,6 +59,7 @@ function M.start(tracks,choices,printRow,source)
   for lane,i in ipairs(lab.lanes) do lab.bases[i]=lane*lab.bank.stride end
   function lab.publish(restart)
     if restart then scene=scene+1 end
+    if lab.stretch then lab.stretch.select(choices) end
     if lab.queue then return lab.queue(choices,scene) end
     -- Publish the inactive page in one write so a scene changes as a unit.
     page=1-page

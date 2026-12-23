@@ -2,6 +2,27 @@
 local meter=dofile(debug.getinfo(1,'S').source:match('^@(.+[/\\])')..'meter.lua')
 local B={stride=80,capacity=8388608,maxBytes=8*1024*1024,maxBars=2048,maxCols=65536}
 B.printFrames=(B.maxBytes-44)//8 -- stereo float WAV, including its header
+-- Main ReaScript thread only. Consumers read interleaved L/R in order.
+function B.readTake(take,hz,n,consume)
+  local r=reaper
+  local buf=r.new_array(8192)
+  local acc=assert(r.CreateTakeAudioAccessor(take))
+  local ok,result=pcall(function()
+    local base=r.GetAudioAccessorStartTime(acc)
+    local function read(i)
+      if i%8192==0 then
+        local count=math.min(4096,n-i//2)
+        assert(r.GetAudioAccessorSamples(acc,hz,2,base+i/(2*hz),count,buf)==1,'Missing audio')
+      end
+      return buf[1+i%8192]
+    end
+    return consume(read)
+  end)
+  r.DestroyAudioAccessor(acc)
+  assert(ok,result)
+  return result
+end
+
 local function checkBars(n)
   assert(n>=1/64 and n<=B.maxBars,'Choose a loop between 1/16 and 8192 quarter notes')
   return n
@@ -358,10 +379,11 @@ function B.row(folder,number,track,samples)
     row.saved=true
     assert(s:match('^v[123]|'),'Unknown clip format')
     for numberText,bars,file in s:gmatch('(%d+):([%d.]+):([^|]+)|') do
-      local signature
+      local signature,preserve
       if s:match('^v3|') then
         signature,file=file:match('^(%d+/%d+):(.+)$')
         meter.ratio(assert(signature,'Invalid clip meter'))
+        if file:sub(1,2)=='P:' then preserve=true file=file:sub(3) end
       end
       local col=tonumber(numberText)
       extend(row,col)
@@ -379,6 +401,7 @@ function B.row(folder,number,track,samples)
         row[col]={file=file,bars=tonumber(bars),missing=true}
       end
       if signature then row[col].signature=signature end
+      row[col].preserve=preserve
     end
   else
     local dir=('Clips/%02d/'):format(number)
@@ -402,7 +425,7 @@ end
 function B.save(row)
   local fields={'v3|'}
   for j,clip in ipairs(row) do
-    if clip.file then fields[#fields+1]=('%d:%.15g:%s:%s|'):format(j,clip.bars,clip.signature or '4/4',clip.file) end
+    if clip.file then fields[#fields+1]=('%d:%.15g:%s:%s|'):format(j,clip.bars,clip.signature or '4/4',(clip.preserve and 'P:' or '')..clip.file) end
   end
   local data=table.concat(fields)
   assert(reaper.GetSetMediaTrackInfo_String(row.track,B.key,data,true))
@@ -500,7 +523,7 @@ function B.layout(rows,ordinary,reserved)
   return lanes,at,math.min(1,free/(2*math.max(1,frames)))
 end
 
-function B.load(row,lane,at,scale,cache)
+function B.load(row,lane,at,scale,cache,stretch)
   local write,dir=reaper.gmem_write,at
   at=B.directory(lane,at,row)
   for col,clip in ipairs(row) do
@@ -525,7 +548,7 @@ function B.load(row,lane,at,scale,cache)
     end
     if cache then cache[key]=data end
     write(p+1,data[1])
-    write(p+2,data[2])
+    write(p+2,stretch and clip.preserve and clip.count and stretch.register(clip,row,p,data) or data[2])
   end
   return at
 end

@@ -117,3 +117,42 @@ assert(ratio==.5)
 bank.capacity=first+headers+2049*6-1
 assert(not pcall(bank.layout,rows,true))
 print('Clips: SMF1, 2049 notes, 128 bars, PCM32/float32, packed addresses, 600 lanes, capacity checks OK')
+
+-- No cache space must leave the source pointer valid. Failed reads must
+-- release the accessor, UI lock and scratch track before propagating.
+local tr,locks,closed=0,0,0
+local clip={count=48000,hz=48000,bars=1,sample=function() end,file='tone.wav'}
+local lab={bank=bank,lanes={1},rows={{folder=folder,clip}},versions={},dirs={}}
+local new=dofile('Actions/waffle/stretch.lua')
+reaper.GetPlayState=function() return 0 end
+reaper.GetCursorPosition=function() return 0 end
+reaper.TimeMap_GetTimeSigAtTime=function() return 4,4,120 end
+reaper.gmem_read=function() return 0 end
+local full=new(lab,function() return nil end)
+assert(full.register(clip,lab.rows[1],300,{200,-48000})==-48000)
+full.select({1})
+assert(full.warning and full.renders==0)
+local function yes() return true end
+reaper.CountTracks=function() return tr end
+reaper.InsertTrackAtIndex=function() tr=tr+1 end
+reaper.DeleteTrack=function() tr=tr-1 end
+reaper.PreventUIRefresh=function(n) locks=locks+n end
+reaper.GetTrack=yes
+reaper.SetMediaTrackInfo_Value=yes
+reaper.AddMediaItemToTrack=yes
+reaper.SetMediaItemInfo_Value=yes
+reaper.AddTakeToMediaItem=yes
+reaper.PCM_Source_CreateFromFile=yes
+reaper.SetMediaItemTake_Source=yes
+reaper.SetMediaItemTakeInfo_Value=yes
+reaper.GetMediaSourceLength=function() return 1 end
+reaper.UpdateItemInProject=yes
+reaper.CreateTakeAudioAccessor=yes
+reaper.GetAudioAccessorStartTime=function() return 0 end
+reaper.new_array=function() return {} end
+reaper.GetAudioAccessorSamples=function() return -1 end
+reaper.DestroyAudioAccessor=function() closed=closed+1 end
+local bad=new(lab,function() return 500 end)
+bad.register(clip,lab.rows[1],300,{200,-48000})
+assert(not pcall(bad.select,{1}) and locks==0 and tr==0 and closed==1 and bad.renders==0)
+print('Pitch cache: capacity fallback and failed native read cleanup OK')

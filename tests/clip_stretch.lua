@@ -77,35 +77,17 @@ local function run()
       local wav=p.item(item).wav
       local elapsed=r.time_precise()-t
       inspect(preserve==1 and 'Preserve' or 'Tape',rate,wav,elapsed*1000,preserve==1 and 440 or 440*rate)
-      if preserve==1 and rate~=1 then
-        local row=bank.row(folder,1,track)
-        bank.save(bank.edit(row,rate==1.5 and 1 or 2,'test.wav',1,wav))
-      end
     end
   end
 end
 -- Accessors run on the main ReaScript thread, before the deferred transport test.
 run()
 assert(r.DeleteTrackMediaItem(track,item))
+local row=bank.edit(bank.row(folder,1,track),1,file,1)
+row[1].preserve=true
+bank.save(bank.edit(row,2,row[1]))
 local launch=dofile(dir..'launcher.lua')
-local function playback()
-  for _,rate in ipairs{1.5,.75,1} do
-    r.SetCurrentBPM(0,120*rate,false)
-    r.SetEditCurPos(0,false,false)
-    lab=launch.start({track},{rate==1.5 and 1 or 2},1)
-    local deadline=r.time_precise()+5
-    while r.gmem_read(3)==0 do
-      assert(r.time_precise()<deadline,'Capture timeout')
-      lab.pump()
-      coroutine.yield()
-    end
-    local wav=p.wav()
-    lab.stop()
-    lab=nil
-    assert(r.CountTrackMediaItems(track)==0)
-    inspect('Cell',rate,wav,0,rate==1 and 440/.75 or 440)
-    for i=1,8 do coroutine.yield() end
-  end
+local function probes()
   local fx=r.TrackFX_AddByName(track,'JS: PF Stretch Probe',false,-1000)
   assert(fx>=0,'Install tests/clip_stretch.jsfx beside grain.jsfx-inc')
   r.gmem_attach('PFStretchProbe')
@@ -130,11 +112,108 @@ local function playback()
   w(0,0)
   r.OnStopButton()
 end
-local co=coroutine.create(playback)
-local function tick()
-  assert(r.EnumProjects(-1,'')==project,'Project changed')
-  local ok,msg=coroutine.resume(co)
-  assert(ok,msg)
-  if coroutine.status(co)~='dead' then r.defer(tick) end
+
+local function compare()
+  local co=coroutine.create(probes)
+  local function tick()
+    assert(r.EnumProjects(-1,'')==project,'Project changed')
+    local ok,msg=coroutine.resume(co)
+    assert(ok,msg)
+    if coroutine.status(co)~='dead' then r.defer(tick) end
+  end
+  tick()
 end
-tick()
+
+-- Extend the existing print tap, keeping the ordinary launch and pump path.
+local function transition(manual,ramp)
+  local function marker(time,bpm)
+    assert(r.SetTempoTimeSigMarker(project,-1,time,-1,-1,bpm,4,4,ramp and time==0 or false))
+  end
+  r.SetEditCurPos(0,false,false)
+  if ramp then marker(0,120) marker(4,150)
+  elseif not manual then marker(0,120) marker(2,180) marker(10/3,90) marker(6,180) end
+  lab=launch.start({track},{1},1)
+  local g=r.gmem_read
+  local seconds=(manual or ramp) and 5 or 7
+  r.gmem_write(11,seconds)
+  local deadline=r.time_precise()+seconds+5
+  local changed=false
+  local function tick()
+    if g(3)==0 then
+      assert(r.GetPlayState()==1 and r.time_precise()<deadline,'Tempo capture interrupted')
+      lab.pump()
+      if manual and not changed and r.GetPlayPosition()>1 then
+        r.SetCurrentBPM(0,180,false)
+        changed=true
+      end
+      return r.defer(tick)
+    end
+    local function check(t)
+      local a,b,count=nil,nil,0
+      for i=math.floor(t*hz),math.floor((t+.6)*hz) do
+        local addr=g(2)+2*i
+        if g(addr-2)<=0 and g(addr)>0 then
+          a,b,count=a or i,i,count+1
+        end
+      end
+      local freq=(count-1)*hz/(b-a)
+      r.ShowConsoleMsg(('At %.2f s: %.2f Hz, %d renders\n'):format(t,freq,lab.stretch.renders))
+      assert(math.abs(freq-440)<(ramp and 15 or 5))
+    end
+    assert(g(3)==seconds*hz)
+    local low,high=math.huge,0
+    for k=0,seconds*20-1 do
+      local first,last,count=nil,nil,0
+      for i=k*2400+1,(k+1)*2400-1 do
+        local addr=g(2)+2*i
+        if g(addr-2)<=0 and g(addr)>0 then first,last,count=first or i,i,count+1 end
+      end
+      assert(count>1,'Silent window')
+      local f=(count-1)*hz/(last-first)
+      low,high=math.min(f,low),math.max(f,high)
+    end
+    r.ShowConsoleMsg(('50 ms windows: %.2f to %.2f Hz\n'):format(low,high))
+    check(.2) check(2.2) check(3.8)
+    if ramp then check(1.2) check(3.1) elseif not manual then check(6.2) end
+    assert(lab.stretch.renders==(manual and 1 or ramp and 6 or 2))
+    lab.stop()
+    lab=nil
+    assert(r.CountTracks(project)==1 and r.CountTrackMediaItems(track)==0)
+    r.SetCurrentBPM(0,120,false)
+    if manual then r.defer(function() transition(false) end)
+    else
+      for i=r.CountTempoTimeSigMarkers(project)-1,0,-1 do r.DeleteTempoTimeSigMarker(project,i) end
+      if ramp then r.defer(compare) else r.defer(function() transition(false,true) end) end
+    end
+  end
+  r.defer(tick)
+end
+local rates={1.5,.75,1}
+local index=1
+local function capture()
+  local rate=rates[index]
+  r.SetCurrentBPM(0,120*rate,false)
+  r.SetEditCurPos(0,false,false)
+  lab=launch.start({track},{1},1)
+  assert(lab.stretch.renders==(rate==1 and 0 or 1))
+  lab.stretch.select({2})
+  lab.stretch.select({1})
+  assert(lab.stretch.renders==(rate==1 and 0 or 1))
+  local deadline=r.time_precise()+5
+  local function tick()
+    if r.gmem_read(3)==0 then
+      assert(r.time_precise()<deadline,'Capture timeout')
+      lab.pump()
+      return r.defer(tick)
+    end
+    local wav=p.wav()
+    lab.stop()
+    lab=nil
+    assert(r.CountTrackMediaItems(track)==0)
+    inspect('Cell',rate,wav,0,440)
+    index=index+1
+    if rates[index] then r.defer(capture) else r.defer(function() transition(true) end) end
+  end
+  r.defer(tick)
+end
+capture()

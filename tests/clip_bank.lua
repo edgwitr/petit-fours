@@ -164,6 +164,16 @@ do
     gfx.mouse_cap=0 press(0)
     assert(errors==2 and chunk:find('petit-fours/'..name..'.jsfx',1,true))
   end
+  for _,enabled in ipairs{true,false} do
+    gfx.showmenu=function(menu)
+      assert(menu:find('Preserve pitch') and (menu:find('!Preserve pitch')~=nil)==not enabled)
+      return 10
+    end
+    gfx.mouse_cap=2 press(0)
+    gfx.mouse_cap=0 press(0)
+    local saved=bank.row(dir,4,4)[6]
+    assert((not not saved.preserve)==enabled and saved.file==cut.file)
+  end
   gfx.showmenu=nil
 end
 local function dragCell(x,to)

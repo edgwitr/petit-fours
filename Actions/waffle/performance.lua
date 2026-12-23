@@ -68,7 +68,7 @@ local function write(track,folder,origin,e,items)
     assert(r.SetMediaItemInfo_Value(it,'D_POSITION',a))
     assert(r.SetMediaItemInfo_Value(it,'D_LENGTH',b-a))
     if e.offset then assert(r.SetMediaItemTakeInfo_Value(take,'D_STARTOFFS',e.offset*r.GetMediaSourceLength(src)/clip.bars)) end
-    assert(r.SetMediaItemTakeInfo_Value(take,'B_PPITCH',0))
+    assert(r.SetMediaItemTakeInfo_Value(take,'B_PPITCH',clip.preserve and 1 or 0))
     assert(r.SetMediaItemTakeInfo_Value(take,'D_PLAYRATE',r.GetMediaSourceLength(src)*e.bars/clip.bars/(b-a)))
   else
     local it=assert(r.CreateNewMIDIItemInProj(track,a,b))
@@ -203,21 +203,7 @@ function P.item(item)
   -- Read only the audible source range of the active take, before FX.
   local hz=48000
   local n=math.floor(length*hz+.5)
-  local buf=r.new_array(8192)
-  local acc=assert(r.CreateTakeAudioAccessor(take))
-  local ok,wav=pcall(function()
-    local base=r.GetAudioAccessorStartTime(acc)
-    local function read(i)
-      if i%8192==0 then
-        local count=math.min(4096,n-i//2)
-        assert(r.GetAudioAccessorSamples(acc,hz,2,base+i/(2*hz),count,buf)==1,'Missing audio')
-      end
-      return buf[1+i%8192]
-    end
-    return stereo(n,hz,read,0)
-  end)
-  r.DestroyAudioAccessor(acc)
-  assert(ok,wav)
+  local wav=bank.readTake(take,hz,n,function(read) return stereo(n,hz,read,0) end)
   return {bars=bars,wav=wav,signature=signature}
 end
 return P

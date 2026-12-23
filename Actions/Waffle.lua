@@ -240,8 +240,8 @@ local function frame()
     if not ok then r.ShowMessageBox(tostring(err),'Waffle',0) end
     state=r.GetPlayState()
   end
-  if lab and log and not printing then
-    performance.poll(log)
+  if lab and (log or printing) then
+    if log then performance.poll(log) end
     if lab.pump and state==1 then
       local ok,err=pcall(lab.pump)
       if not ok then stop() r.ShowMessageBox(tostring(err),'Waffle',0) end
@@ -447,6 +447,8 @@ local function frame()
     end
     if deferred then
       ui.text(pad,4,w-68,'Edits on next Play',8,13)
+    elseif lab and lab.stretch and lab.stretch.warning then
+      ui.text(pad,4,w-68,lab.stretch.warning,8,13)
     elseif modal and not printing then
       local mode=perform and 'LIVE' or 'MOVE'
       local status=mode..'  '..focusI..' / '..focusJ

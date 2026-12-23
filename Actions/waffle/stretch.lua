@@ -1,0 +1,126 @@
+-- Short WAVs keep the original buffer. A session owns the rendered variants.
+-- Cache headers are published only after the last stereo frame is available.
+local r=reaper
+local hz=48000
+local function render(bank,path,n,at)
+  local index=r.CountTracks(0)
+  r.InsertTrackAtIndex(index,false)
+  assert(r.CountTracks(0)==index+1,'Cannot create stretch track')
+  local track=assert(r.GetTrack(0,index))
+  local ok,err=pcall(function()
+    assert(r.SetMediaTrackInfo_Value(track,'B_MAINSEND',0))
+    assert(r.SetMediaTrackInfo_Value(track,'B_SHOWINTCP',0))
+    assert(r.SetMediaTrackInfo_Value(track,'B_SHOWINMIXER',0))
+    local item=assert(r.AddMediaItemToTrack(track))
+    -- A temporary project end behind the playhead can stop an empty arrangement.
+    local pos=r.GetPlayState()==1 and r.GetPlayPosition()+2 or 0
+    assert(r.SetMediaItemInfo_Value(item,'D_POSITION',pos))
+    assert(r.SetMediaItemInfo_Value(item,'B_LOOPSRC',0))
+    assert(r.SetMediaItemInfo_Value(item,'D_LENGTH',n/hz))
+    local take=assert(r.AddTakeToMediaItem(item))
+    local src=assert(r.PCM_Source_CreateFromFile(path),'Missing WAV')
+    if not r.SetMediaItemTake_Source(take,src) then r.PCM_Source_Destroy(src) error('Cannot attach WAV') end
+    assert(r.SetMediaItemTakeInfo_Value(take,'B_PPITCH',1))
+    assert(r.SetMediaItemTakeInfo_Value(take,'D_PLAYRATE',r.GetMediaSourceLength(src)*hz/n))
+    r.UpdateItemInProject(item)
+    bank.readTake(take,hz,n,function(read)
+      for j=0,2*n-1 do
+        local v=read(j)
+        assert(math.abs(v)<math.huge,'Invalid audio')
+        r.gmem_write(at+j,math.max(-1,math.min(1,v)))
+      end
+    end)
+  end)
+  r.DeleteTrack(track)
+  assert(ok,err)
+end
+
+return function(lab,allocate)
+  local s={renders=0}
+  local groups,byClip,choices={},{}
+  local write=r.gmem_write
+  function s.register(clip,row,p,data)
+    if clip.page then return data[2] end
+    local group=groups[clip.sample] or {}
+    groups[clip.sample]=group
+    local entry=group[clip.bars]
+    if not entry then
+      entry={path=row.folder..'/'..clip.file,slots={},speeds={},frames=-data[2]}
+      group[clip.bars]=entry
+    end
+    byClip[clip]=entry
+    entry.slots[#entry.slots+1]=p
+    if entry.head then return -10000000-entry.head end
+    return data[2]
+  end
+  local function prepare(clip,bpm)
+    local entry=byClip[clip]
+    if not entry or not bpm or bpm<=0 then return end
+    local n=math.floor(clip.bars*240*hz/bpm+.5)
+    local key=math.floor(bpm*1000+.5)
+    if entry.speeds[key] then return end
+    entry.speeds[key]=true
+    local original=math.abs(clip.count/clip.hz*hz-n)<=1
+    local at=n>1 and (original or n<=lab.bank.printFrames) and allocate(4+(original and 0 or 2*n))
+    if not at then
+      s.warning='Pitch cache full'
+      return
+    end
+    if not original then
+      r.PreventUIRefresh(1)
+      local ok,err=pcall(render,lab.bank,entry.path,n,at+4)
+      r.PreventUIRefresh(-1)
+      assert(ok,err)
+      s.renders=s.renders+1
+    end
+    write(at,key)
+    write(at+1,original and 0 or n)
+    write(at+2,entry.head or 0)
+    write(at+3,entry.frames)
+    entry.head=at
+    for _,p in ipairs(entry.slots) do write(p+2,-10000000-at) end
+  end
+  local function selected(bpm,one)
+    for lane,i in ipairs(lab.lanes) do
+      local row=lab.versions[lab.dirs[i]] or lab.rows[i]
+      local before=s.renders
+      prepare(row[choices[i]],bpm)
+      if one and before~=s.renders then return true end
+      -- A queued launch can leave another clip playing up to the boundary.
+      local base=lane*lab.bank.stride
+      local n=r.gmem_read(base+2)
+      if n>0 then
+        local slot=(n-1)%4
+        local playing=lab.versions[r.gmem_read(base+56+slot)] or lab.rows[i]
+        prepare(playing[r.gmem_read(base+33+4*slot)],bpm)
+      end
+      if one and before~=s.renders then return true end
+    end
+  end
+  function s.select(request)
+    choices=request
+    if not next(groups) then return end
+    local t=r.GetPlayState()==1 and r.GetPlayPosition() or r.GetCursorPosition()
+    selected(select(3,r.TimeMap_GetTimeSigAtTime(lab.project,t)))
+  end
+  function s.update()
+    if not next(groups) then return end
+    local t=r.GetPlayPosition()
+    local i=r.FindTempoTimeSigMarker(lab.project,t)
+    local _,_,bpm=r.TimeMap_GetTimeSigAtTime(lab.project,t)
+    if i+1<r.CountTempoTimeSigMarkers(lab.project) then
+      local _,_,_,_,start,_,_,linear=r.GetTempoTimeSigMarker(lab.project,math.max(0,i))
+      local _,_,_,_,target=r.GetTempoTimeSigMarker(lab.project,i+1)
+      if i>=0 and linear and start~=target then
+        -- Bound the number of variants, even on very long accelerandi.
+        local steps=math.max(1,math.min(12,math.ceil(math.abs(math.log(target/start))/.04)))
+        local step=(target-start)/steps
+        local k=math.max(0,math.min(steps,math.floor((bpm-start)/step+.5)))
+        if not selected(start+step*k,true) and k<steps then selected(start+step*(k+1),true) end
+        return
+      end
+      if not selected(bpm,true) then selected(target,true) end
+    else selected(bpm,true) end
+  end
+  return s
+end
