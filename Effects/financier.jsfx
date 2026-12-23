@@ -44,6 +44,7 @@ pf_body_mode(upper,4400,0.0026,0.36);
 pf_body_mode(upper+5,5900,0.0020,0.32);
 pf_body_mode(upper+10,8100,0.0015,0.19);
 upper_feed=pf_reserve(voices);
+rise=pf_reserve(voices);
 upper_rate=pf_slew(0.055);
 // Crown catches only peaks above -1 dBFS, with no lookahead.
 piano_gain=1; ceiling=pf_gain(-1); recovery=pf_slew(0.06);
@@ -159,7 +160,7 @@ function piano_resonance(input,open) local(q,tone) (
 // One, two or three slightly detuned strings. A fixed voice budget
 // gives the longest strings more partials. Keep mode order across bends.
 function piano_prepare(p,q,b,step,hit)
-local(bright,weight,edge,high,width,trim,bass,treble,strike,strings,hz,spread,stiff,life,n,j,k,offset,ratio,dt,loss) (
+local(bloom,bright,weight,edge,high,width,trim,bass,treble,strike,strings,hz,spread,stiff,life,n,j,k,offset,ratio,dt,loss) (
   hit ? scale.piano_scale(min(108,max(21,p[1])));
   strings=hit ? scale.strings : p[16];
   hz=p[12]*srate;
@@ -179,8 +180,7 @@ local(bright,weight,edge,high,width,trim,bass,treble,strike,strings,hz,spread,st
     high=high^2*(3-2*high);
     edge=min(1,abs(p[1]-60)/6);
     edge=edge^2*(3-2*edge);
-    // Leave the middle register intact. Open the contact bandwidth
-    // and shorten the strongly coupled part of the high unisons.
+    // Keep the impact bright while narrowing the excitation of the high strings.
     bright=min(1,max(0,(p[1]-76)/18));
     bright=bright^2*(3-2*bright);
     width=pf_fade(3200,1400+2200*bright,high)*0.0068/scale.contact;
@@ -197,11 +197,12 @@ local(bright,weight,edge,high,width,trim,bass,treble,strike,strings,hz,spread,st
     // Taper the level correction away from each change in string count.
     strings==2 ? trim*=1-0.21*max(0,1-(p[1]-first_pair)/6);
     strings==3 ? trim*=1-0.12*max(0,1-(p[1]-first_plain)/6);
-    // Give the full string spectrum the first few milliseconds.
-    // Reduce the separate fundamental boost above E5.
-    p[10]=1+0.42*bright;
+    // Let the lower treble hold its initial energy through the first
+    // 40 ms. Taper this out where the upper register falls away faster.
+    bloom=bright*min(1,max(0,(100-p[1])/5));
+    p[10]=1+0.42*bright+0.15*bloom;
     // Rapid initial energy transfer, then a slower string tail.
-    p[19]=0; p[20]=pf_slew((0.095-0.039*treble)*(1-0.45*bright)*(220/hz)^0.28);
+    p[19]=0; p[20]=pf_slew((0.095-0.039*treble)*(1-0.45*bright+1.45*bloom)*(220/hz)^0.28);
     p[21]=p[1]>=first_open ? ceil(life*srate*1.5) : 0;
     p[22]=2*(1-exp(-(1.20*(1-bass)^3*(1-treble)+0.42*bright)/srate))/strings;
     p[23]=(0.62+0.35*bass-0.26*treble)*(1-0.22*bright);
@@ -209,9 +210,11 @@ local(bright,weight,edge,high,width,trim,bass,treble,strike,strings,hz,spread,st
     p[25]=0.56*bass;
     p[26]=ceil(srate*(0.012-0.007*p[4]));
     p[27]=0;
-    p[28]=1-pf_slew((0.165-0.090*treble)*(1-0.68*bright)*(220/hz)^0.17);
+    p[28]=1-pf_slew((0.165-0.090*treble)*(1-0.68*bright+0.6*bloom)*(220/hz)^0.17);
     p[29]=min(1.8,max(0.55,(hz/200)^0.32));
-    p[29]*=1-0.72*bright;
+    p[29]*=1-0.72*bright+0.18*bloom;
+    // Bring the fundamental forward as the hammer impulse subsides.
+    rise[p/stride]=4*bloom;
     p[16]=strings;
     p[17]=trim*(1+0.22*bright)*(0.71+0.29*treble)*min(1.65,(hz/240)^0.12)/strings;
   );
@@ -220,12 +223,15 @@ local(bright,weight,edge,high,width,trim,bass,treble,strike,strings,hz,spread,st
     ratio=n*sqrt(1+stiff*(n*n-1));
     // Finite felt width attenuates short wavelengths.
     // Coordinates face the bridge, opposite the hammer end.
-    hit ? weight=sin($pi*n*(1-strike))/sqrt(n)/(1+((n-1)*hz*(1.4-hard)/width)^2);
+    hit ? (
+      weight=sin($pi*n*(1-strike))/sqrt(n)/(1+((n-1)*hz*(1.4-hard)/width)^2);
+      weight/=1+32*bright*(n-1)^2;
+    );
     j=0;
     loop(strings,
       offset=(j-(strings-1)*0.5)*spread;
       dt=step*ratio*pf_cents(offset);
-      loss=(1+(0.12+0.22*treble)*(n-1)+(0.003+0.006*treble)*(n-1)^2)*(1+0.12*j);
+      loss=(1+(0.12+0.22*treble+1.8*min(1,2*treble))*(n-1)+(0.003+0.006*treble)*(n-1)^2)*(1+0.12*j);
       pf_mode_set(q,dt,life/loss);
       hit ? (
         q[2]=q[3]=0;
@@ -277,7 +283,7 @@ function piano_prompt(p,q) local(core) (
     q+=4;
   );
   p[27]*=p[28];
-  core*p[27]*p[29];
+  core*p[27]*(p[29]+rise[p/stride]*upper_feed[p/stride]);
 );
 
 // Apply the common bridge reaction to the lowest eight modes per
