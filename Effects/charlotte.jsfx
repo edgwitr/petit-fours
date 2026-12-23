@@ -42,6 +42,7 @@ import voice.jsfx-inc
 import midi.jsfx-inc
 import stereo.jsfx-inc
 import media.jsfx-inc
+import pantry.jsfx-inc
 import sampler.jsfx-inc
 import cup.jsfx-inc
 import sample-bank.jsfx-inc
@@ -70,7 +71,6 @@ import group-output.jsfx-inc
 import bands.jsfx-inc
 import space.jsfx-inc
 import fft.jsfx-inc
-import pantry.jsfx-inc
 import impulse.jsfx-inc
 import cleanup.jsfx-inc
 import fx-map.jsfx-inc

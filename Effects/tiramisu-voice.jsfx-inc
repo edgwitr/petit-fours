@@ -90,7 +90,7 @@ function tir_stage(path,i,ingest) local(id,n,t) (
     relink && !tir_matches(id,t,n,drop.rate,drop.channels) ? 7 : (
       strcpy(#tir_pending,path); drop_shared=relink; relink=0;
       drop_link=ingest || drop_shared;
-      ingest ? pf_pantry_send(scratch,n,drop.rate,drop.channels);
+      ingest ? transfer.pf_pantry_send(scratch,n,drop.rate,drop.channels,0);
       drop_ch=drop.channels; drop_n=n; drop_rate=drop.rate; drop_row=i; pending=id; 0;
     );
   );
@@ -133,7 +133,7 @@ function tir_block() local(i,t,z,p,state) (
     ); revision+=1;
     rebind=0; pantry_seen=gmem[2];
   );
-  pending && pf_pantry_ready(#tir_pending) ? (
+  pending && transfer.pf_pantry_ready(#tir_pending) ? (
     t=tir_tape(pending); pf_source_audio(bank,tir_count(),pending,t,drop_ch);
     tir_channels(pending)[0]=drop_ch;
     t[0]=drop_n; t[1]=drop_rate; memcpy(t+2,scratch,drop_n*drop_ch);

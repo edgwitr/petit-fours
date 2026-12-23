@@ -123,7 +123,7 @@ M.multisample=multisample
 
 -- A rack writes each referenced tape once, then an optional table.
 -- Validate the complete suffix before returning any candidate.
-local function rack(s)
+local function rack(s,visit)
   local marker=string.pack('<f',-1801)
   local pos=1
   while true do
@@ -136,21 +136,29 @@ local function rack(s)
       if not (ref>=0 and ref<=4 and ref%1==0) then ok=false break end
       used[ref]=true
     end
-    local p,assets=pos+256,{}
+    local p,assets,links=pos+256,{},{}
     for id=1,4 do
       if ok and used[id] then
         if p+11>#s then ok=false break end
         local n,hz,ch=string.unpack('<fff',s,p)
-        ok=dimensions(n,hz,ch,192000) and p+11+4*n*ch<=#s
-        if ok then
+        ok=dimensions(math.abs(n),hz,ch,192000)
+        if ok and n<0 and p+15<=#s then
+          local len=string.unpack('<I4',s,p+12)
+          ok=len>0 and len<=1023 and p+15+len+(-len%4)<=#s
+          if ok then
+            links[#links+1]=s:sub(p+16,p+15+len)
+            p=p+16+len+(-len%4)
+          end
+        elseif ok and n>0 and p+11+4*n*ch<=#s then
           assets[#assets+1]={p+12,n,hz,ch,'Bank '..id}
           p=p+12+4*n*ch
-        end
+        else ok=false end
       end
     end
     if ok and #s-p<6404 then
       local w=wave(s:sub(p))
       if w or p==#s+1 or (#s-p==3 and string.unpack('<f',s,p)==0) then
+        if visit then for _,path in ipairs(links) do visit(path) end return end
         for i,args in ipairs(assets) do assets[i]=sample(s,table.unpack(args)) end
         assets[#assets+1]=w
         return assets
@@ -158,6 +166,8 @@ local function rack(s)
     end
   end
 end
+
+M.rack=rack
 
 -- IR links are the final field even when a rack also owns samples and a wave.
 function M.irLink(s)

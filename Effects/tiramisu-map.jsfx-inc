@@ -189,7 +189,7 @@ function tir_file() local(m,i,t,n,r,ok,writing,state,path,ch) (
   !writing ? (
     tir_headers();
     !ok || !tir_valid_map(m) ? tir_factory(m,2);
-    pantry_ticket=pending=wave_drag=relink=page=follow=0; rebind=1; selected=1;
+    transfer.pantry_ticket=pending=wave_drag=relink=page=follow=0; rebind=1; selected=1;
     preview=ui_active=ui_cell=0; revision+=1;
   );
 );

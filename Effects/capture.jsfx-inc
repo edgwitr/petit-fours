@@ -16,7 +16,7 @@ function pf_tape_stage(path,ingest) local(n) (
   n>1 ? (
     strcpy(#staged_path,path);
     staged_link=ingest || linked;
-    ingest ? pf_pantry_send(staging,n,drop.rate,1);
+    ingest ? transfer.pf_pantry_send(staging,n,drop.rate,1,0);
     pending=n;
   );
   n>1;
@@ -35,7 +35,7 @@ function pf_capture_block() (
     !strncmp(#tape_path,"Pantry/",7) ? restore_link=1;
   );
   restore_link ? pf_tape_restore();
-  pending && pf_pantry_ready(#staged_path) ? (
+  pending && transfer.pf_pantry_ready(#staged_path) ? (
     memset(0,0,voices*stride);
     memcpy(samples,staging,pending);
     tape[0]=pending; tape[1]=drop.rate;
@@ -63,7 +63,7 @@ function pf_capture_save() local(base,n,rate) (
     );
   ) : (
     memset(0,0,8*16);
-    pantry_ticket=recording=request=pending=linked=restore_link=shortened=rejected=0;
+    transfer.pantry_ticket=recording=request=pending=linked=restore_link=shortened=rejected=0;
     strcpy(#tape_path,"");
     base[0]=base[1]=0;
     file_avail(0)>0 ? (

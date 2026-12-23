@@ -63,7 +63,7 @@ Velocity は接続先だけに効く。Plate につながる Yeast の余韻が�
 | Almond | 左で全倍音、オクターブ強調、3 の倍数の倍音強調を選ぶ。右は高域の傾きで、−3 dB/oct は明るく、−12 dB/oct は柔らかい。Even は偶数倍音の量、Damping は高い倍音が消える速さを調整する | Even |
 | Ice | Position で波形上の場所を選び、Size で粒の長さを 5〜500 ms に調整する。ゆっくりした LFO で位置を動かすと音の表情が変わる | Position |
 
-Ice は内蔵の Ceramic Cup ですぐに鳴る。波形に WAV を落とすとその部品の素材が変わる。C4 が原速。ステレオは左右を平均してから粒にする。Oat と同じ 4 素材の枠を共有し、1 素材は最大 192,000 フレーム。音声は曲に保存される。
+Ice は内蔵の Ceramic Cup ですぐに鳴る。波形に WAV を落とすとその部品の素材が変わる。C4 が原速。ステレオは左右を平均してから粒にする。Oat と同じ 4 素材の枠を共有し、1 素材は最大 192,000 フレーム。ドロップ時の保存方法は Oat と共通。
 
 Charlotte で別々の発振器を組み合わせるなら Oscillator の Linear FM を使う。オペレーターの接続を編集するなら Truffle、16 倍音を個別に調整するなら Torte を選ぶ。
 
@@ -160,7 +160,7 @@ Fold の入力に Sugar と Cinnamon をつなぎ、Sesame の出力で混合比
 - **Sugar と Cinnamon** は Note（鍵盤追従）、Free（Hz 指定）、Sync（1 周の拍数）を選べる。20 Hz 未満の Free / Sync は変調専用。Pitch 接続中は入力の音程を優先する。FM で音程の変調幅を半音単位で指定する。Sugar の Contour は 2 つ目の音程入力で初期値は 0 st。
 - **Oat** は 1 台につき 1 素材。Trigger の立ち上がりで In〜Out の範囲を再生する。初期値は MIDI Gate。Auto では Poppy などをつなぐ。Pitch 未接続なら原速、MIDI Pitch なら C4 が原速。FM は変化幅を半音単位で指定する。出力はモノ。音量の形は Yeast と Salt で作れる。
 - **Start** は発音時に読む開始位置。Once / Loop では先頭から、Reverse / Rev loop では末尾からの距離。**Scrub** では **Position** が読み取り位置そのものになる。Cup Keys を選び、Icing → Position をつないで鍵盤を押すと、描いた線に沿って波形をたどる。位置を止めると音も止まる。Start と Position の入力はノブに加算される。
-- **素材の変更** は波形に WAV をドロップ。Cup で内蔵音に戻す。Patisserie、Charlotte とも各インスタンスで異なる WAV は最大 4 種類、各 192,000 フレームまで（48 kHz で 4 秒）。同じ音声は内部で共有し、RPP には使用中の素材だけを一度ずつ保存する。差し替えは選んだ Oat だけに効く。旧 A〜D 方式の Oat パッチは作り直しが必要。
+- **素材の変更** は波形に WAV をドロップ。Cup で内蔵音に戻す。Patisserie、Charlotte とも各インスタンスで異なる WAV は最大 4 種類、各 192,000 フレームまで（48 kHz で 4 秒）。同じ音声は内部で共有する。[Pantry Sync](Actions/README.md#pantry) が有効なら Samples に取り込み、曲の保存後に Media/Samples へもコピーする。同期停止中や失敗時は元ファイルが必要。既存の埋め込み素材はそのまま開ける。差し替えは選んだ Oat だけに効く。旧 A〜D 方式の Oat パッチは作り直しが必要。
 - **Cinnamon** の Position は波形の位置。右の Position 入力で変調元を選び、Scan で深さと方向を調整する。使用例では Scan を 0% にすると波形が止まる。
 - **Flour** は Soft、White、Air の 3 色。Soft と Air は Tone で帯域を調整できる。White は全帯域を通す。
 - **Sift** の Audio に音声、Cutoff に変調元を選ぶ。Low pass / Band pass / High pass を切り替え、Depth で変調幅を ±4 オクターブまで指定できる。たとえば 600 Hz に Depth +2 で Yeast をつなぐと、最大 2400 Hz まで開く。曲線と右の周波数は発音中の 1 ボイスを表示する。

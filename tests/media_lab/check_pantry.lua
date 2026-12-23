@@ -13,11 +13,15 @@ local function write(path,bytes)
   local f <close> = assert(io.open(path,'wb'))
   assert(f:write(bytes))
 end
+function reaper.RecursiveCreateDirectory(path)
+  assert(path:sub(1,#dir)==dir and not path:find("'",1,true))
+  assert(os.execute("mkdir -p '"..path.."'"))
+end
 local media=dofile('Actions/media.lua')
 local m=dofile('Actions/pantry.lua')
 local function convert(a,b,pack) return m.convert(dir..a,dir..b,dir,'Pantry',pack) end
 local data=string.pack('<ffff',2,48000,0.125,-0.75)
-local file=m.name(data)
+local file='Samples/'..m.name(data)
 local wav=dir..'Pantry/'..file
 local header=('0 60 -15 '..('- '):rep(61)..'"QA"\0')
 local title='<REAPER_PRESET_LIBRARY "JS: Petit Fours - Tart (Sampler)"\n'
@@ -104,7 +108,7 @@ local function map(n,path,audio)
   return string.pack('<f',4)..string.rep('\0',834*4)..
     string.pack('<fffs4',n,48000,2,path)..string.rep('\0',-#path%4)..audio..string.rep('\0',20)
 end
-local mini=map(-2,'Pantry/'..stereo,'')
+local mini=map(-2,'Pantry/Samples/'..stereo,'')
 write(dir..'tir',tirBank(map(2,stereo,pcm)))
 assert(m.convert(dir..'tir',dir..'tir-mini',dir,'Pantry',false,custom)==1)
 assert(read(dir..'tir-mini')==tirBank(mini))
@@ -113,7 +117,7 @@ assert(read(dir..'tir-pack')==read(dir..'tir'))
 local song=dir..'multi.rpp'
 write(song,'<JS petit-fours/tiramisu.jsfx ""\n-\n>\n<JS_SER\n'..media.encode(mini)..'\n>\n')
 assert(m.sync(song,dir,'Pantry',custom,true)==1)
-assert(read(dir..'Pantry/'..stereo)==read(custom..'/'..stereo))
+assert(read(dir..'Pantry/Samples/'..stereo)==read(custom..'/Samples/'..stereo))
 local warning
 function reaper.GetExtState(_,key) return key=='PantryOwner' and owner or custom end
 function reaper.ShowConsoleMsg(msg) warning=msg end
@@ -141,8 +145,8 @@ local function irBank(payload)
   return (bank(payload):gsub('Tart %(Sampler%)','Ganache (Convolution Reverb / IR)'))
 end
 local ir=string.pack('<fffff',7341021,2,48000,2,1)..pcm..string.pack('<ff',4,7341021)
-local ref='Pantry/'..stereo
-local tail=string.pack('<ffs4',7341022,1,ref)..'\0\0'..string.pack('<ff',#ref,7341022)
+local ref='Pantry/IR/'..stereo
+local tail=string.pack('<ffs4',7341022,1,ref)..string.rep('\0',-#ref%4)..string.pack('<ff',#ref,7341022)
 write(dir..'ir',irBank(ir))
 assert(convert('ir','ir-mini')==1 and read(dir..'ir-mini')==irBank(tail))
 assert(convert('ir-mini','ir-pack',true)==1 and read(dir..'ir-pack')==irBank(ir))
@@ -154,3 +158,34 @@ for _,host in ipairs({'ganache','assort','charlotte'}) do
 end
 assert(not pcall(media.irLink,tail:sub(1,-9)..string.pack('<ff',4096,7341022)))
 print('Shared rack and standalone IR, truncated stereo bank round trip and invalid footer OK')
+
+-- Same PCM, two purposes. A shared rack slot appears once alongside an embedded slot.
+local function rack(path)
+  local body=string.pack('<ffff',-1801,1,3,1)..string.rep('\0',61*4)
+    ..string.pack('<fffs4',-2,48000,2,path)..string.rep('\0',-#path%4)
+    ..string.pack('<fff',2,48000,2)..pcm..string.pack('<f',1)..string.rep('\0',64*4)
+  local assets=media.rack(body)
+  assert(#assets==2 and assets[1].pcm==pcm and assets[2].fx=='cinnamon')
+  return body
+end
+local function rackSong(host,path,extra,label)
+  local file=dir..(label or host)..'-rack.RPP'
+  write(file,'<JS petit-fours/'..host..'.jsfx ""\n-\n>\n<JS_SER\n'..media.encode(rack(path)..extra)..'\n>\n')
+  return file
+end
+local sample='Samples/'..stereo
+local charlotte=rackSong('charlotte','Pantry/'..sample,tail)
+local patisserie=rackSong('patisserie','Pantry/'..sample,'')
+assert(m.sync(charlotte,dir,'Pantry',dir..'Media',false)==2)
+assert(m.sync(patisserie,dir,'Pantry',dir..'Media',false)==1)
+assert(os.remove(dir..'Pantry/'..sample) and os.remove(dir..'Pantry/IR/'..stereo))
+local total,restored=m.sync(charlotte,dir,'Pantry',dir..'Media')
+assert(total==2 and restored==2)
+assert(read(dir..'Pantry/'..sample)==read(dir..'Pantry/IR/'..stereo))
+local flat=rackSong('patisserie','Pantry/'..stereo,'','legacy')
+write(dir..'Pantry/'..stereo,read(dir..'Pantry/'..sample))
+assert(m.sync(flat,dir,'Pantry',dir..'Media',false)==1)
+assert(read(dir..'Media/'..stereo)==read(dir..'Pantry/'..sample))
+local bad=rackSong('patisserie','Pantry/../'..stereo,'','bad')
+assert(m.sync(bad,dir,'Pantry',dir..'Media',false)==0)
+print('Rack links, mixed slots, wave and IR, flat paths, recovery and invalid subdirectory OK')

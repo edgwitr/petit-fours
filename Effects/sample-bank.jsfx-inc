@@ -9,7 +9,7 @@ function pf_clip_init() local(t,i,x,a) (
     x=i/48000; a=x*261.625565*2*$pi;
     t[4+i]=pf_cup(a,x); i+=1;
   );
-  clip_pending=clip_error=0; clip_pole=1-exp(-2*$pi*12/srate);
+  clip_pole=1-exp(-2*$pi*12/srate);
 );
 // Stable host IDs own references. Zero is Cup. No address is serialized.
 function pf_clip_refs() (8388480;);
@@ -21,9 +21,22 @@ function pf_clip_clear() (memset(pf_clip_refs(),0,65); clip_pending=0;);
 function pf_clip_used(id,except) local(i,n) (
   i=1; n=0; loop(64,i!=except && pf_clip_refs()[i]==id ? n+=1; i+=1;); n;
 );
+// Slots 901..904 hold links. Keep expected frames separately while a WAV is missing.
+function pf_clip_restore() local(id,t,n) (
+  clip_seen=gmem[2]; id=1;
+  loop(4,
+    t=pf_clip(id);
+    !t[0] && pf_clip_used(id,0) && strlen(900+id) ? (
+      n=clip_restore.pf_media_load(pf_pantry_open(900+id),t+4,t+4,pf_clip_limit(),0,1);
+      n && !clip_restore.truncated && n==pf_clip_refs()[65+id] &&
+        clip_restore.rate==t[1] && clip_restore.channels==t[2] ? (t[0]=n; t[3]+=1;);
+    );
+    id+=1;
+  );
+);
 function pf_clip_file(has_tail) local(w,id,t,n,h,c,ok,i,tag,refs) (
   w=file_avail(0)<0; refs=pf_clip_refs(); tag=-1801;
-  !w ? (pf_clip_clear(); clip_error=0;);
+  !w ? (pf_clip_clear(); clip_error=clip_transfer.pantry_ticket=0; clip_seen=-1;);
   ok=1; i=1; n=0;
   w ? loop(64,n+=refs[i]>0; i+=1;);
   (w ? n || has_tail : file_avail(0)>0) ? (
@@ -32,11 +45,16 @@ function pf_clip_file(has_tail) local(w,id,t,n,h,c,ok,i,tag,refs) (
     id=1; loop(4,
       t=pf_clip(id);
       ok && pf_clip_used(id,0) ? (
-        n=t[0]; h=t[1]; c=t[2];
+        n=w && strlen(900+id) ? -refs[65+id] : t[0]; h=t[1]; c=t[2];
         file_var(0,n); file_var(0,h); file_var(0,c);
-        ok=n>=2 && n<=pf_clip_limit() && floor(n)==n && (c==1 || c==2) && h>=8000 && h<=768000;
-        ok ? ok=file_mem(0,t+4,n*c)==n*c;
-        !w && ok ? (t[0]=n; t[1]=h; t[2]=c; t[3]+=1;);
+        ok=abs(n)>=2 && abs(n)<=pf_clip_limit() && floor(n)==n && (c==1 || c==2) && h>=8000 && h<=768000;
+        ok ? (
+          n<0 ? (file_string(0,900+id); ok=strlen(900+id)>0;) : (
+            !w ? strcpy(900+id,"");
+            ok=file_mem(0,t+4,n*c)==n*c;
+          );
+        );
+        !w && ok ? (refs[65+id]=abs(n); t[0]=max(0,n); t[1]=h; t[2]=c; t[3]+=1;);
       ); id+=1;
     );
     !ok && !w ? (pf_clip_clear(); clip_error=1;);
@@ -53,14 +71,20 @@ function pf_clip_match(s) local(id,t,i,match) (
     ); id+=1;
   ); match;
 );
-function pf_clip_stage(id,fd) local(t,n) (
+function pf_clip_stage(id,path) local(t,n) (
   t=pf_clip(5);
-  n=clip_io.pf_media_load(fd,t+4,t+4,pf_clip_limit(),0,1);
+  n=clip_io.pf_media_load(file_open(path),t+4,t+4,pf_clip_limit(),0,1);
   clip_error=clip_io.truncated ? 2 : n<2 ? 1 : 0;
-  !clip_error ? (t[0]=n; t[1]=clip_io.rate; t[2]=clip_io.channels; clip_match=pf_clip_match(t); clip_pending=id;);
+  !clip_error ? (
+    t[0]=n; t[1]=clip_io.rate; t[2]=clip_io.channels; clip_match=pf_clip_match(t);
+    strcpy(#clip_path,path);
+    clip_transfer.pf_pantry_send(t+4,n,t[1],t[2],0);
+    clip_pending=id;
+  );
 );
 function pf_clip_commit() local(t,s,id,owner) (
-  clip_pending ? (
+  clip_seen!=gmem[2] ? pf_clip_restore();
+  clip_pending && clip_transfer.pf_pantry_ready(#clip_path) ? (
     owner=clip_pending; id=clip_match;
     !id ? (
       id=1; while(id<=4 && pf_clip_used(id,owner))(id+=1;);
@@ -69,7 +93,13 @@ function pf_clip_commit() local(t,s,id,owner) (
         memcpy(t+4,s+4,s[0]*s[2]); memcpy(t,s,3); t[3]+=1;
       );
     );
-    id<=4 ? (pf_clip_refs()[owner]=id; sliderchange(-1);) : clip_error=3;
+    id<=4 ? (
+      // Only upgrade a shared slot to a verified Pantry link, never to another original.
+      !clip_match || !pf_clip_used(id,owner) || !strncmp(#clip_path,"Pantry/",7) ? (
+        strcpy(900+id,#clip_path); pf_clip_refs()[65+id]=pf_clip(id)[0];
+      );
+      pf_clip_refs()[owner]=id; sliderchange(-1);
+    ) : clip_error=3;
     clip_pending=0;
   );
 );

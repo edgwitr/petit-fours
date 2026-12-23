@@ -29,14 +29,30 @@ local function fromWave(path,file)
   assert(ch==1 or ch==2)
   local pcm=w:sub(45)
   local data=string.pack('<ff',#pcm/(4*ch),hz)..pcm
-  assert(name(data,ch)==file and w==media.wavBytes({pcm=pcm,ch=ch,hz=hz}),'Invalid Pantry WAV')
+  assert(name(data,ch)==file:sub(-23) and w==media.wavBytes({pcm=pcm,ch=ch,hz=hz}),'Invalid Pantry WAV')
   return data,w,ch
+end
+
+-- Old flat references stay valid. Never accept arbitrary subpaths from a project.
+local function relative(path,folder)
+  if not path then return end
+  local sub,file=path:match('^'..folder..'/([%a]*/?)(PF%-%x+%.wav)$')
+  if file and #file==23 and (sub=='' or sub=='IR/' or sub=='Samples/') then return sub..file end
+end
+
+local function ensure(dir,sub)
+  if reaper.RecursiveCreateDirectory then
+    -- Do not recreate a missing external mount when making a category.
+    local ok,_,err=os.rename(dir,dir)
+    assert(ok or err==13,'Pantry unavailable: '..dir)
+    reaper.RecursiveCreateDirectory(dir..'/'..sub,0)
+  end
 end
 
 local function reference(data,folder)
   local tag,path,pos=string.unpack('<fs4',data)
-  local file=path:match('^'..folder..'/(PF%-%x+%.wav)$')
-  assert(tag==-1 and file and #file==23 and data:sub(pos)==string.rep('\0',-#path%4),'Unexpected Pantry reference')
+  local file=relative(path,folder)
+  assert(tag==-1 and file and data:sub(pos)==string.rep('\0',-#path%4),'Unexpected Pantry reference')
   return file
 end
 
@@ -72,8 +88,10 @@ local function folderName(folder)
   return folder
 end
 
-local function store(dir,put,pcm,hz,ch)
-  local file=name(string.pack('<ff',#pcm/(4*ch),hz)..pcm,ch)
+local function store(dir,put,pcm,hz,ch,ir)
+  local sub=ir and 'IR' or 'Samples'
+  ensure(dir,sub)
+  local file=sub..'/'..name(string.pack('<ff',#pcm/(4*ch),hz)..pcm,ch)
   put(dir..'/'..file,media.wavBytes({pcm=pcm,ch=ch,hz=hz}),true)
   return file
 end
@@ -82,8 +100,7 @@ local function convertIR(data,folder,dir,put,pack)
   if pack then
     local path,body,cut=media.irLink(data)
     assert(body=='','Expected a Ganache link')
-    local file=assert(path:match('^'..folder..'/(PF%-%x+%.wav)$'),'Expected a Pantry IR')
-    assert(#file==23)
+    local file=assert(relative(path,folder),'Expected a Pantry IR')
     local tape,_,ch=fromWave(dir..file,file)
     local n,hz=string.unpack('<ff',tape)
     assert(n<=393216,'IR too long')
@@ -91,7 +108,7 @@ local function convertIR(data,folder,dir,put,pack)
   end
   local ir,body=media.impulse(data)
   assert(body=='','Expected an embedded Ganache IR')
-  local path=folder..'/'..store(dir,put,data:sub(21,-9),ir.hz,ir.ch)
+  local path=folder..'/'..store(dir,put,data:sub(21,-9),ir.hz,ir.ch,true)
   local cut=string.unpack('<f',data,17)
   return string.pack('<ffs4',7341022,cut,path)..string.rep('\0',-#path%4)..string.pack('<ff',#path,7341022)
 end
@@ -102,11 +119,10 @@ local function convertMap(data,folder,dir,put,pack)
     parts[#parts+1]=data:sub(at,start-1)
     local pcm=''
     if pack then
-      local file=assert(n<0 and path:match('^'..folder..'/(PF%-%x+%.wav)$'),'Expected Pantry links')
-      assert(#file==23)
+      local file=assert(n<0 and relative(path,folder),'Expected Pantry links')
       local tape,_,channels=fromWave(dir..file,file)
       assert(channels==ch and tape:sub(1,8)==string.pack('<ff',-n,hz),'Changed tape')
-      path,pcm=file,tape:sub(9)
+      path,pcm=file:sub(-23),tape:sub(9)
     else
       assert(n>0,'Expected embedded tapes')
       path=folder..'/'..store(dir,put,data:sub(first,last-1),hz,ch)
@@ -179,17 +195,24 @@ local function references(rpp,folder)
   local files={}
   for line in f:lines() do
     local fx=line:match('^%s*<JS "?petit%-fours[/\\](%a+)%.jsfx"?%s')
-    if fx=='slice' or fx=='granita' or fx=='tiramisu' or media.irHosts[fx] then
+    if fx=='slice' or fx=='granita' or fx=='tiramisu' or fx=='patisserie' or media.irHosts[fx] then
       assert(f:read('l'))
       assert(assert(f:read('l')):match('^%s*>%s*$'))
       if assert(f:read('l')):match('^%s*<JS_SER%s*$') then
         local mark=f:seek()
         local function collect(path)
-          local file=path and path:match('^'..folder..'/(PF%-%x+%.wav)$')
-          if file and #file==23 then files[file]=true end
+          local file=relative(path,folder)
+          if file then files[file]=true end
         end
-        if media.irHosts[fx] then
-          collect(media.irLink(media.decode(f:lines())))
+        if media.irHosts[fx] or fx=='patisserie' then
+          local data=media.decode(f:lines())
+          if media.irHosts[fx] then
+            local path,body=media.irLink(data)
+            collect(path)
+            if not body and fx=='charlotte' then body=select(2,media.impulse(data)) end
+            data=body or data
+          end
+          if fx=='charlotte' or fx=='patisserie' then media.rack(data,collect) end
         elseif fx=='tiramisu' then
           media.multisample(media.decode(f:lines()),function(path,n)
             if n<0 then collect(path) end
@@ -222,6 +245,8 @@ function M.sync(rpp,dataDir,folder,mediaDir,restore,custom)
       else
         local _,wav=fromWave(src..'/'..file,file)
         if (not custom or not toPool) and reaper.RecursiveCreateDirectory then reaper.RecursiveCreateDirectory(dest,0) end
+        local sub=file:match("^(%a+)/")
+        if sub then ensure(dest,sub) end
         if toPool then restored=restored+1 end
         put(target,wav,true)
       end
@@ -283,11 +308,12 @@ local function receive()
       r.RecursiveCreateDirectory(dir,0)
     end
     assert(get(4)==ticket and get(5)==1,'Drop cancelled')
-    return transaction(function(put) return store(dir..'/',put,pcm,hz,ch) end)
+    return transaction(function(put) return store(dir,put,pcm,hz,ch,get(33)==1) end)
   end)
   if get(4)~=ticket then return end
   if ok then
-    for i=1,#file do set(9+i,file:byte(i)) end
+    local leaf=file:sub(-23)
+    for i=1,23 do set(9+i,leaf:byte(i)) end
     set(5,2)
   else
     set(5,-1)

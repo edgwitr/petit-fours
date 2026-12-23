@@ -15,9 +15,10 @@ function ui_clip(owner,x,y,w,h,mark) local(t,id,j,a,c,peak,k,mid) (
   );
   ui_ink(); a=x+min(1,max(0,mark))*w; ui_box(a,y,2,h);
   sprintf(#clip_info,"%s   %.2f s   /   Drop WAV",id ? (c==2?"Stereo":"Mono") : "Ceramic Cup",t[0]/max(1,t[1]));
+  id && !t[0] ? strcpy(#clip_info,"Missing WAV  /  Drop to replace");
   clip_error==3 ? strcpy(#clip_info,"4 distinct WAVs in use") :
     clip_error ? strcpy(#clip_info,clip_error==2 ? "Too long  /  Max 192000 frames" : "Cannot read audio");
   ui_dim(); ui_text(x,y+h+11,#clip_info,3,0);
   id && ui_button(x+w-58,y+h+1,58,21,"Cup",0) ? (pf_clip_drop(owner); clip_error=0; ui_changed(););
-  ui_drop_at(x,y,w,h+22) && !clip_pending ? pf_clip_stage(owner,file_open(#drop_path));
+  ui_drop_at(x,y,w,h+22) && !clip_pending && !wave_pending ? pf_clip_stage(owner,#drop_path);
 );

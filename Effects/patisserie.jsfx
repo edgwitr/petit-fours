@@ -35,6 +35,7 @@ import voice.jsfx-inc
 import midi.jsfx-inc
 import patch.jsfx-inc
 import media.jsfx-inc
+import pantry.jsfx-inc
 import sampler.jsfx-inc
 import cup.jsfx-inc
 import sample-bank.jsfx-inc

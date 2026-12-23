@@ -17,19 +17,20 @@ for name in ('patisserie','charlotte'):
         continue
     names.append(path.name)
     src=host_sections(fx/(name+'.jsfx'))
-    src=header+'\n'+src.split('\n',1)[1]
+    src=header+'\n'+src.split('\n',1)[1].replace('gmem=PetitFoursTheme','gmem=RackQA')
     head,tail=src.split('@block')
     size,panel=tail.split('@gfx ')[1].split('\n',1)
     src=head+'@sample\nspl0=spl1=0;\n@gfx '+size+'\n'+panel+'''
 function verify(ok,msg) (
   total+=1; ok ? passed+=1 : (strcat(#errors," "); strcat(#errors,msg););
 );
+pf_clip_commit();
 !checked ? (
   checked=1; tape=pf_clip(1); loaded=tape[0]!=0;
   verify(pf_next_cell<8000000 && pf_clip(5)+4+2*pf_clip_limit()<=10485760,"bounds");
   !loaded ? (
-    pf_clip_stage(OWNER,file_open("FOLDER/stereo.wav")); pf_clip_commit();
-    pf_clip_stage(2,file_open("FOLDER/stereo.wav")); pf_clip_commit();
+    pf_clip_stage(OWNER,"FOLDER/stereo.wav"); pf_clip_commit();
+    pf_clip_stage(2,"FOLDER/stereo.wav"); pf_clip_commit();
     verify(pf_clip_refs()[2]==1 && pf_clip_refs()[OWNER]==1,"shared");
     pf_clip_drop(2); verify(pf_clip_refs()[OWNER]==1,"isolated");
   );
