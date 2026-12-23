@@ -182,27 +182,16 @@ function P.item(item)
   local length=r.GetMediaItemInfo_Value(item,'D_LENGTH')
   local origin=r.TimeMap2_timeToQN(0,start)
   local span=r.TimeMap2_timeToQN(0,start+length)-origin
-  local bars=math.max(1,math.floor(span/4+.5))
-  assert(bars<=bank.maxBars,'Item too long')
   if r.TakeIsMIDI(take) then
-    local ok,n,cc,text=r.MIDI_CountEvts(take)
-    assert(ok and cc==0 and text==0,'Use a notes-only MIDI item')
-    if r.GetMediaItemInfo_Value(item,'B_LOOPSRC')~=0 then
-      local size,qn=r.GetMediaSourceLength(r.GetMediaItemTake_Source(take))
-      assert(qn and r.GetMediaItemTakeInfo_Value(take,'D_STARTOFFS')==0 and
-        span*r.GetMediaItemTakeInfo_Value(take,'D_PLAYRATE')<=size+1e-6,'Glue looped MIDI first')
-    end
     local draft={bars=math.ceil(span/4-1e-7),ppq=960}
-    local function q(tick) return r.MIDI_GetProjQNFromPPQPos(take,tick)-origin end
-    for i=0,n-1 do
-      local found,_,muted,a,b,ch,p,v=r.MIDI_GetNote(take,i)
-      if found and not muted then
-        local first,last=math.max(0,q(a)),math.min(span,q(b))
-        if last>first then draft[#draft+1]={first,last,ch,p,v} end
-      end
-    end
+    assert(draft.bars<=bank.maxBars,'Item too long')
+    assert(bank.notes(item,take,origin,origin+span,true,function(a,b,ch,p,v)
+      draft[#draft+1]={a-origin,b-origin,ch,p,v}
+    end))
     return draft
   end
+  local bars=math.max(1,math.floor(span/4+.5))
+  assert(bars<=bank.maxBars,'Item too long')
   -- Read only the audible source range of the active take, before FX.
   local hz=48000
   local n=math.floor(length*hz+.5)

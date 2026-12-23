@@ -123,6 +123,32 @@ r.MIDI_GetProjQNFromPPQPos=id
 r.TakeIsMIDI=function() return true end
 local draft=p.item(source)
 assert(#draft==1 and draft.bars==2 and draft[1][1]==0 and draft[1][2]==8)
+-- Four source beats, double speed, slipped by half a project beat.
+local read=dofile('Actions/waffle/clips.lua').read
+local info=r.GetMediaItemInfo_Value
+local props={D_POSITION=8,D_LENGTH=4.25,B_LOOPSRC=1}
+r.GetMediaItemInfo_Value=function(_,k) return props[k] or 0 end
+r.CountTrackMediaItems=function() return 1 end
+r.GetTrackMediaItem=function() return source end
+r.GetMediaItemTake_Source=function() return source end
+r.GetMediaSourceLength=function() return 4,true end
+r.GetMediaItemTakeInfo_Value=function(_,k) assert(k=='D_PLAYRATE') return 2 end
+r.MIDI_GetProjQNFromPPQPos=function(_,q) return 7.5+q/2 end
+r.MIDI_GetNote=function(_,i) return true,false,i==1,.5,2,2,60,90 end
+local loop=p.item(source)
+assert(loop.bars==2 and #loop==3 and loop[1][1]==0 and loop[1][2]==.5)
+assert(loop[2][1]==1.75 and loop[2][2]==2.5 and loop[3][1]==3.75 and loop[3][2]==4.25)
+local row=read({source},nil,bank)[1]
+assert(not row.bypass and #row[3]==3 and row[3][3][2]==4 and #row[4]==0)
+props.D_LENGTH=1.75
+assert(#p.item(source)==1)
+props.D_LENGTH=100
+row=read({source},nil,bank)[1]
+assert(#row[3]==3 and #row[4]==2 and #row==4)
+r.GetMediaSourceLength=function() return 0,true end
+assert(not pcall(p.item,source) and read({source},nil,bank)[1].bypass)
+r.GetMediaItemInfo_Value=info
+print('Looped MIDI: rate, slip, muted note, exact end, partial repeats, four-bar preview and invalid period OK')
 r.TakeIsMIDI=function() return false end
 local closed=0
 r.CreateTakeAudioAccessor=function() return source end

@@ -120,6 +120,39 @@ function B.overdub(clip,take)
   return out
 end
 
+-- PPQ conversion already includes the take offset and playback rate.
+function B.notes(item,take,first,last,strict,emit)
+  local r=reaper
+  local ok,count,cc,text=r.MIDI_CountEvts(take)
+  if not ok or strict and (cc~=0 or text~=0) then return false,'Use a notes-only MIDI item' end
+  local period,total=0,0
+  if r.GetMediaItemInfo_Value(item,'B_LOOPSRC')~=0 then
+    local size,qn=r.GetMediaSourceLength(r.GetMediaItemTake_Source(take))
+    local rate=r.GetMediaItemTakeInfo_Value(take,'D_PLAYRATE')
+    if not qn or rate<=0 or size<=0 then return false,'Invalid MIDI loop length' end
+    period=size/rate
+  end
+  for i=0,count-1 do
+    local found,_,muted,a,b,ch,p,v=r.MIDI_GetNote(take,i)
+    if found and not muted then
+      a,b=r.MIDI_GetProjQNFromPPQPos(take,a),r.MIDI_GetProjQNFromPPQPos(take,b)
+      local lo,hi=0,0
+      if period>0 then
+        -- Only iterations intersecting the half-open item range.
+        lo=math.floor((first-b)/period)+1
+        hi=math.ceil((last-a)/period)-1
+      end
+      total=total+math.max(0,hi-lo+1)
+      if total*8>B.maxBytes then return false,'Clip exceeds 8 MiB' end
+      for pass=lo,hi do
+        local x,y=math.max(first,a+pass*period),math.min(last,b+pass*period)
+        if y>x+1e-8 then emit(x,y,ch,p,v) end
+      end
+    end
+  end
+  return true
+end
+
 -- File export and playback share release-before-attack ordering.
 function B.events(notes,scale)
   local out={}

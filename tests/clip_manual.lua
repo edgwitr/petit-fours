@@ -25,7 +25,7 @@ reaper={
   GetActiveTake=function(i) return i end,TakeIsMIDI=function() return true end,
   MIDI_CountEvts=function() return true,1 end,
   MIDI_GetNote=function(i) return true,false,false,0,1,0,60+i,90 end,
-  MIDI_GetProjTimeFromPPQPos=id,TimeMap2_timeToQN=id,TimeMap2_QNToTime=id,
+  MIDI_GetProjQNFromPPQPos=id,TimeMap2_timeToQN=id,TimeMap2_QNToTime=id,
   TrackFX_GetFXName=function() return true,'Clip Lab' end,TrackFX_GetParamName=function() return true,'Session' end,
   TrackFX_GetParam=function(i,_,k) return k==0 and i or params[i] or 0 end,
   TrackFX_SetParam=function(i,_,k,v) assert(k==1) params[i]=v return true end,
