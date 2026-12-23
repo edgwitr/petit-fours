@@ -187,7 +187,9 @@ local(bright,weight,edge,high,width,trim,bass,treble,strike,strings,hz,spread,st
     // Taper the level correction away from each change in string count.
     strings==2 ? trim*=1-0.21*max(0,1-(p[1]-first_pair)/6);
     strings==3 ? trim*=1-0.12*max(0,1-(p[1]-first_plain)/6);
-    p[10]=1;
+    // Give the full string spectrum the first few milliseconds.
+    // Reduce the separate fundamental boost above E5.
+    p[10]=1+0.42*bright;
     // Rapid initial energy transfer, then a slower string tail.
     p[19]=0; p[20]=pf_slew((0.095-0.039*treble)*(1-0.45*bright)*(220/hz)^0.28);
     p[21]=p[1]>=first_open ? ceil(life*srate*1.5) : 0;
@@ -197,9 +199,9 @@ local(bright,weight,edge,high,width,trim,bass,treble,strike,strings,hz,spread,st
     p[25]=0.56*bass;
     p[26]=ceil(srate*(0.012-0.007*p[4]));
     p[27]=0;
-    p[28]=1-pf_slew((0.165-0.090*treble)*(1-0.52*bright)*(220/hz)^0.17);
+    p[28]=1-pf_slew((0.165-0.090*treble)*(1-0.68*bright)*(220/hz)^0.17);
     p[29]=min(1.8,max(0.55,(hz/200)^0.32));
-    p[29]*=1-0.27*bright;
+    p[29]*=1-0.72*bright;
     p[16]=strings;
     p[17]=trim*(1+0.22*bright)*(0.71+0.29*treble)*min(1.65,(hz/240)^0.12)/strings;
   );
