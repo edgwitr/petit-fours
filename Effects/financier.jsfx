@@ -3,7 +3,7 @@ options:gmem=PetitFoursTheme
 tags: instrument struck string
 <? include("recipe.jsfx-inc"); ?>
 <?
-control(1,"Hammer (%)",74,0,100,1,"");
+control(1,"Hammer (%)",88,0,100,1,"");
 control(2,"Strike (%)",35,0,100,1,"");
 control(3,"Decay (s)",4.2,0.1,12,0.1,":log");
 control(4,"Stiffness (%)",15,0,100,1,"");
@@ -43,7 +43,7 @@ board_rate=pf_lowpass(112);
 bridge_rate=pf_lowpass(2600);
 knock_decay=pf_slew(0.008);
 knock_gain=0.30*sqrt(srate/48000);
-board_modes=16;
+board_modes=18;
 board=pf_reserve(board_modes*5);
 memset(board,0,board_modes*5);
 pf_body_mode(board,89,0.19,0.74);
@@ -53,20 +53,23 @@ pf_body_mode(board+15,337,0.065,0.84);
 pf_body_mode(board+20,530,0.038,0.81);
 pf_body_mode(board+25,920,0.019,1.06);
 pf_body_mode(board+30,1680,0.010,1.05);
-pf_body_mode(board+35,3260,0.005,0.94);
+pf_body_mode(board+35,3260,0.005,0.69);
 pf_body_mode(board+40,112,0.18,0.62);
 pf_body_mode(board+45,182,0.16,0.74);
 pf_body_mode(board+50,272,0.11,0.71);
 pf_body_mode(board+55,412,0.085,0.66);
 pf_body_mode(board+60,690,0.048,0.65);
 pf_body_mode(board+65,1230,0.025,0.54);
-pf_body_mode(board+70,454,0.058,0.26);
-pf_body_mode(board+75,637,0.036,0.25);
+pf_body_mode(board+70,454,0.058,0.42);
+pf_body_mode(board+75,637,0.036,0.46);
+// Spread the upper register across the gap between 1.68 and 3.26 kHz.
+pf_body_mode(board+80,2120,0.013,0.54);
+pf_body_mode(board+85,2680,0.009,0.47);
 // Modal participation at the short bridge, in the same order as above.
 // Each mode has one state. Use the same weights to drive and read it.
 short_weights=pf_reserve(board_modes);
 mem_set_values(short_weights,1.14,1.08,1.04,0.96,0.92,0.84,0.78,0.72,
-               1.12,1.06,1.00,0.95,0.88,0.81,0.94,0.89);
+               1.12,1.06,1.00,0.95,0.88,0.81,0.94,0.89,0.76,0.74);
 function piano_board(x,low) local(q,w,motion,short_motion,i,y) (
   q=board; motion=short_motion=i=0;
   loop(board_modes,
