@@ -31,7 +31,7 @@ function tir_source_row(id,y) local(n,z,missing,j) (
     !missing && ui_button(580,y,38,28,"Play",0) ? preview=-2-id;
     missing ? (ui_warning(); ui_text(599,y+14,"Lost",3,1););
     tir_builtin(id) ? strcpy(#tr,tir_title(id)) : (
-      pf_media_basename(#tr,900+id); !strlen(#tr) ? sprintf(#tr,"Tape %d",id);
+      pf_media_title(#tr,900+id); !strlen(#tr) ? sprintf(#tr,"Tape %d",id);
     );
     ui_button(622,y,108,28,"",z[0]==id) ? tir_assign(id);
     gfx_setfont(3); gfx_x=628*ui_s; gfx_y=y*ui_s;
@@ -43,7 +43,7 @@ function tir_source_row(id,y) local(n,z,missing,j) (
       tir_select(j);
     );
     !tir_builtin(id) ? (
-      ui_dim(); ui_text(622,y+37,!n ? "Not saved" : missing ? "Missing" : pf_media_label(tir_mode(id)[0]),3,0);
+      ui_dim(); ui_text(622,y+37,!n ? "Not saved" : missing ? "Missing" : pf_media_label(tir_mode(id)[0],900+id),3,0);
     );
   );
 );

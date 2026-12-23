@@ -85,7 +85,7 @@ pf_ir_file();
 reset_state ? (pf_box_reset(patch,state); reset_state=0;);
 pdc_bot_ch=0; pdc_top_ch=2; pdc_delay=pf_box_plan(patch,state,src);
 pf_ir_needed=state[13];
-pf_ir_needs_list(pf_ir_needed,slider12,slider13) ? pf_ir_select(slider12,file_open(slider12));
+pf_ir_needs_list(pf_ir_needed,slider12,slider13) ? pf_ir_list(slider12,file_open(slider12),12);
 in_to=pf_gain(slider1); out_to=pf_gain(slider2); wet_to=slider3*0.01;
 mi=1; loop(8,src[mi]=slider(3+mi)*0.01; mi+=1;);
 

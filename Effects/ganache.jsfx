@@ -29,7 +29,7 @@ pf_ir_reset();
 pf_ir_file();
 
 @block
-pf_ir_needs_list(slider1,slider5,slider6) ? pf_ir_select(slider5,file_open(slider5));
+pf_ir_needs_list(slider1,slider5,slider6) ? pf_ir_list(slider5,file_open(slider5),5);
 
 @sample
 <? smooth_range("slider",2,3,0); ?>

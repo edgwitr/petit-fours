@@ -31,6 +31,7 @@ with wave.open(str(folder/'long.wav'),'wb') as wav:
     wav.setparams((2,2,48000,0,'NONE',''))
     wav.writeframes(struct.pack('<hh',16384,-8192)*576000)
 src=probe_source(host_sections(fx/'tiramisu.jsfx'), title)
+src=src.replace('gmem=PetitFoursTheme','gmem=PetitFoursTiramisuQA')
 src=src.replace("import link-panel.jsfx-inc","").replace("@init",(fx/"link-panel.jsfx-inc").read_text()+chr(10),1)
 src=src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
 src=src.replace('mouse_', 'qa_')
@@ -232,7 +233,7 @@ frame==22 ? test(tir_row(plan,3)[6]==64 && revision==saved_rev+1,"wave");
 frame==25 ? test(slider2>3 && !ui_active,"amp");
 frame==27 ? (
   test(sources_tab,"tab");
-  test(!tir_stage("FOLDER/linked.wav",32,0),"second"); tir_block(); tir_select(32);
+  test(!tir_stage("FOLDER/linked.wav",32,1),"second"); tir_block(); tir_select(32);
   tir_row(model,32)[6]=64;
   pf_link_set(tir_meta(model,32)+1,4,-12,0); slider8=100;
   revision+=1; panic=1; tir_block();

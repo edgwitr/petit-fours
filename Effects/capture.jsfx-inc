@@ -122,12 +122,10 @@ function ui_capture(w,cursor) local(n,j,x,y,prev,ready) (
   sprintf(#duration,"%.2f s%s",n/max(1,tape[1]),shortened ? "  (trim)" : "");
   ui_dim(); ui_text(78,244,#duration,3,1);
   !recording && strlen(#tape_path) ? (
-    ui_button(14,285,96,24,pf_media_label(linked),linked) && ready && !pending && n>1 ? (
-      linked=!linked; rejected=0; ui_changed();
-    );
+    ui_dim(); ui_text(62,297,pf_media_label(linked,#tape_path),3,1);
     ui_button(116,285,70,24,"Reload",0) && ready && !pending ?
       rejected=!pf_tape_stage(#tape_path,0);
-    pf_media_basename(#clip_label,#tape_path);
+    pf_media_title(#clip_label,#tape_path);
     rejected ? ui_warning() : ui_dim();
     gfx_setfont(3); gfx_x=196*ui_s; gfx_y=285*ui_s;
     gfx_drawstr(rejected ? "Load failed" : #clip_label,4,430*ui_s,309*ui_s);

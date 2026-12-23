@@ -197,7 +197,7 @@ reset_state ? (
 );
 pdc_bot_ch=0; pdc_top_ch=2; pdc_delay=pf_box_plan(patch,fx_state,fx_src);
 pf_ir_needed=fx_state[13];
-pf_ir_needs_list(pf_ir_needed,slider15,slider16) ? pf_ir_select(slider15,file_open(slider15));
+pf_ir_needs_list(pf_ir_needed,slider15,slider16) ? pf_ir_list(slider15,file_open(slider15),15);
 fx_target=slider14*0.01;
 memset(src+17,0,6);
 env_n=pf_rack_env_prepare(rates,rack_params,env_coeff,env_states);

@@ -43,4 +43,15 @@ function pf_media_filename_offset(path) local(i) (
   i;
 );
 function pf_media_basename(dest,path) (strcpy_substr(dest,path,pf_media_filename_offset(path)););
-function pf_media_label(linked) (linked ? "Linked" : "Embedded";);
+function pf_media_label(linked,path) (
+  !linked ? "Embedded" : !strncmp(path,"Pantry/",7) ? "Pantry" : "Linked";
+);
+// Hide the generated suffix only in the UI. Preserve the stored filename.
+function pf_media_title(dest,path) local(n) (
+  pf_media_basename(dest,path);
+  n=strlen(dest)-26;
+  n>0 && !strncmp(path,"Pantry/",7) ? (
+    strcpy_substr(#pf_suffix,dest,n,6);
+    !strcmp(#pf_suffix," - PF-") ? str_delsub(dest,n,22);
+  );
+);
