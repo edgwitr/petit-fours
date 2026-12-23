@@ -11,7 +11,6 @@ control(5,"Release (ms)",205,20,3000,1,":log");
 control(6,"Level (dB)",-12,-48,0,1,"");
 ?>
 import math.jsfx-inc
-import delay.jsfx-inc
 import osc.jsfx-inc
 import dynamics.jsfx-inc
 import env.jsfx-inc
@@ -50,16 +49,7 @@ upper_rate=pf_slew(0.055);
 // Crown catches only peaks above -1 dBFS, with no lookahead.
 piano_gain=1; ceiling=pf_gain(-1); recovery=pf_slew(0.06);
 // Resonant soundboard shared by all notes, including pedal returns.
-bass_bridge=bridge=board_dc=side_dc=0;
-// Two close pickups sample the same board with different modal weights.
-// Additional paths via an open lid (metres, prototype geometry).
-lid_l=srate*0.94/343;
-lid_r=srate*0.59/343;
-lid_size=ceil(max(lid_l,lid_r))+2;
-lid=pf_reserve(lid_size);
-memset(lid,0,lid_size);
-lid_pos=lid_state=0;
-lid_rate=pf_lowpass(6800);
+bass_bridge=bridge=board_dc=0;
 board_rate=pf_lowpass(112);
 bridge_rate=pf_lowpass(2600);
 knock_decay=pf_slew(0.008);
@@ -103,8 +93,6 @@ function piano_board(x,low) local(q,w,motion,short_motion,i,y) (
   bridge+=bridge_rate*(motion-bridge);
   bass_bridge+=bridge_rate*(short_motion-bass_bridge);
   board_dc+=board_rate*(motion-board_dc);
-  side_dc+=board_rate*(short_motion-motion-side_dc);
-  board_side=short_motion-motion-side_dc;
   motion-board_dc;
 );
 
@@ -209,12 +197,11 @@ local(bloom,bright,weight,edge,high,width,trim,bass,treble,strike,strings,hz,spr
     // Taper the level correction away from each change in string count.
     strings==2 ? trim*=1-0.21*max(0,1-(p[1]-first_pair)/6);
     strings==3 ? trim*=1-0.12*max(0,1-(p[1]-first_plain)/6);
-    // Let the lower treble hold its initial energy through the first
-    // 40 ms. Taper this out where the upper register falls away faster.
+    // Taper the extra sustain as the upper register falls away faster.
     bloom=bright*min(1,max(0,(100-p[1])/5));
-    p[10]=1+0.42*bright+0.15*bloom;
+    p[10]=1+0.42*bright+0.15*bloom-1.4*bloom*(1-bright);
     // Rapid initial energy transfer, then a slower string tail.
-    p[19]=0; p[20]=pf_slew((0.095-0.039*treble)*(1-0.45*bright+1.45*bloom)*(220/hz)^0.28);
+    p[19]=0; p[20]=pf_slew((0.095-0.039*treble)*(1-0.17*bright+1.35*bloom)*(220/hz)^0.28);
     p[21]=p[1]>=first_open ? ceil(life*srate*1.5) : 0;
     p[22]=2*(1-exp(-(1.20*(1-bass)^3*(1-treble)+0.42*bright)/srate))/strings;
     p[23]=(0.62+0.35*bass-0.26*treble)*(1-0.22*bright);
@@ -222,11 +209,12 @@ local(bloom,bright,weight,edge,high,width,trim,bass,treble,strike,strings,hz,spr
     p[25]=0.56*bass;
     p[26]=ceil(srate*(0.012-0.007*p[4]));
     p[27]=0;
-    p[28]=1-pf_slew((0.165-0.090*treble)*(1-0.68*bright+0.6*bloom)*(220/hz)^0.17);
+    p[28]=1-pf_slew((0.165-0.090*treble)*(1-0.46*bright+1.45*bloom)*(220/hz)^0.17);
     p[29]=min(1.8,max(0.55,(hz/200)^0.32));
-    p[29]*=1-0.72*bright+0.18*bloom;
-    // Bring the fundamental forward as the hammer impulse subsides.
-    rise[p/stride]=4*bloom;
+    p[29]*=1-0.72*bright-0.07*bloom;
+    // Shift energy from the initial hit to the ringing unison,
+    // especially while crossing into the treble.
+    rise[p/stride]=bloom*(2.3+17*(1-bright)) + 0.62*bright;
     p[16]=strings;
     p[17]=trim*(1+0.22*bright)*(0.71+0.29*treble)*min(1.65,(hz/240)^0.12)/strings;
   );
@@ -389,7 +377,7 @@ loop(voices,
       // Keep the extra broadband contact noise at the very front.
       bite=attack_gain[p/stride];
       p[19]*=1-knock_decay*(1+1.6*bite);
-      voice+=p[19]*knock_gain*(1+12*bite)*pf_noise()*level;
+      voice+=p[19]*knock_gain*(1+4*bite)*pf_noise()*level;
     );
     p[26]>0 && (p[26]-=1)==0 ? shock+=0.32*p[4]^2;
     p[27]>0.000001 ? voice+=piano_prompt(p,modes)*p[17]*level;
@@ -404,19 +392,10 @@ shock_state+=shock_rate*(shock*srate/48000-shock_state);
 impact=210*pf_body_radiate(frame,3,shock_state);
 // Restore 1.35 dB for felt loss at ordinary playing levels.
 radiated=piano_board(sum+resonance+mechanism+impact,low_sum);
-upper_sound=pf_body_radiate(upper,3,upper_sum);
-direct=radiated+upper_sound;
-side=1.25*board_side-0.31*upper_sound;
-// One filtered bounce per pickup. Keep both paths outside the bridge loop.
-lid_state+=lid_rate*(direct-lid_state);
-lid[lid_pos]=lid_state;
-left=direct+side+0.23*pf_tap(lid,lid_pos,lid_size,lid_l);
-right=direct-side+0.29*pf_tap(lid,lid_pos,lid_size,lid_r);
-lid_pos=pf_advance(lid_pos,lid_size);
-output_gain=0.56*layer_gain;
-piano_gain=pf_crown(piano_gain,max(abs(left),abs(right))*output_gain,ceiling,recovery);
-spl0=left*output_gain*piano_gain;
-spl1=right*output_gain*piano_gain;
+piano_out=0.59386*(radiated+pf_body_radiate(upper,3,upper_sum))*layer_gain;
+piano_gain=pf_crown(piano_gain,abs(piano_out),ceiling,recovery);
+spl0=spl1=piano_out*piano_gain;
+
 @gfx 604 220
 ui_begin(604,220,"PIANO","PUDDING",0.95,0.77,0.43,0.52,0.26,0.08);
 ui_panel(14,56,576,128);

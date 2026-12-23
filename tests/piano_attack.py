@@ -13,11 +13,11 @@ local.mkdir()
 for inc in re.findall(r'(?:import |include\(")([\w.-]+\.jsfx-inc)', src):
     shutil.copy(fx / inc, local / inc)
 
-# Pass the 3c4f154 JSFX to audition the lid and pickups at the same hardness.
+# Pass the 3c4f154 JSFX to audition the treble strings at the same hardness.
 versions = []
 if len(sys.argv)>1:
     versions.append(('K Mono', Path(sys.argv[1]).read_text()))
-versions.append(('M Lid', src))
+versions.append(('P Strings', src))
 edges = [(48*i, 40, key, 90) for i, key in enumerate((31,32,33,34,43,44,45,46))]
 phrase = [(0, 48, 45, 96), (60, 42, 57, 83), (108, 48, 60, 104),
           (168, 60, 69, 93), (240, 34, 76, 85),
