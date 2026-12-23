@@ -16,7 +16,7 @@ function pf_tape_stage(path,ingest) local(n) (
   n>1 ? (
     strcpy(#staged_path,path);
     staged_link=ingest || linked;
-    ingest ? transfer.pf_pantry_send(staging,n,drop.rate,1,0);
+    ingest ? transfer.pf_pantry_send(staging,n,drop.rate,1,0,path);
     pending=n;
   );
   n>1;

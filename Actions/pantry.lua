@@ -4,6 +4,8 @@ local media=dofile(root..'media.lua')
 local M={}
 local multi='Tiramisu (Multisampler)'
 local ganache='Ganache (Convolution Reverb / IR)'
+local racks={['Charlotte (Rack Synth)']='charlotte',['Patisserie (Modular synth)']='patisserie',
+  ['Assort (Stereo FX rack)']='assort'}
 local titles={[ganache]=true,[multi]=true,['Tart (Sampler)']=true,['Granita (Granular Sampler)']=true}
 local function read(path,max)
   local f <close> = assert(io.open(path,'rb'))
@@ -36,8 +38,12 @@ end
 -- Old flat references stay valid. Never accept arbitrary subpaths from a project.
 local function relative(path,folder)
   if not path then return end
-  local sub,file=path:match('^'..folder..'/([%a]*/?)(PF%-%x+%.wav)$')
-  if file and #file==23 and (sub=='' or sub=='IR/' or sub=='Samples/') then return sub..file end
+  local sub,file=path:match('^'..folder..'/(%a+/)([^/]+)$')
+  if not sub then sub,file='',path:match('^'..folder..'/([^/]+)$') end
+  if not file or #file>200 or file:find('[%c\\:*?"<>|]') then return end
+  local prefix,id=file:match('^(.-)(PF%-%x+%.wav)$')
+  if id and #id==23 and (prefix=='' or prefix:sub(-3)==' - ') and
+      (sub=='' or sub=='IR/' or sub=='Samples/') then return sub..file end
 end
 
 local function ensure(dir,sub)
@@ -88,10 +94,33 @@ local function folderName(folder)
   return folder
 end
 
-local function store(dir,put,pcm,hz,ch,ir)
+-- Keep the readable stem, with the existing PCM identity at the end.
+local function leafName(source,id)
+  local stem=(source or ''):gsub('.*[/\\]',''):gsub('%.[^%.]+$','')
+  stem=stem:gsub(' %- PF%-%x+$',''):gsub('[%c\\/:*?"<>|]','_'):gsub('^[%. ]+','')
+  if stem:match('^PF%-%x+$') then stem='' end
+  if #stem>88 then stem=stem:sub(1,utf8.offset(stem,0,89)-1) end
+  stem=stem:gsub('[%. ]+$','')
+  return stem=='' and id or stem..' - '..id
+end
+
+local function store(dir,put,pcm,hz,ch,ir,source)
   local sub=ir and 'IR' or 'Samples'
   ensure(dir,sub)
-  local file=sub..'/'..name(string.pack('<ff',#pcm/(4*ch),hz)..pcm,ch)
+  local id=name(string.pack('<ff',#pcm/(4*ch),hz)..pcm,ch)
+  local leaf=leafName(source,id)
+  local base=dir..'/'..sub
+  if reaper.EnumerateFiles and not reaper.file_exists(base..'/'..leaf) then
+    reaper.EnumerateFiles(base,-1)
+    local i=0
+    while true do
+      local old=reaper.EnumerateFiles(base,i)
+      if not old then break end
+      if old:sub(-23)==id and relative('Pantry/'..old,'Pantry') then leaf=old break end
+      i=i+1
+    end
+  end
+  local file=sub..'/'..leaf
   put(dir..'/'..file,media.wavBytes({pcm=pcm,ch=ch,hz=hz}),true)
   return file
 end
@@ -113,6 +142,38 @@ local function convertIR(data,folder,dir,put,pack)
   return string.pack('<ffs4',7341022,cut,path)..string.rep('\0',-#path%4)..string.pack('<ff',#path,7341022)
 end
 
+local function convertRack(data,host,folder,dir,put,pack)
+  local tail=''
+  if host~='patisserie' then
+    local path,body=media.irLink(data)
+    if not path then body=select(2,media.impulse(data)) end
+    if body then
+      tail=data:sub(#body+1)
+      if path then assert(relative(path,folder),'External IR: import into Pantry first') end
+      if (pack and path) or (not pack and not path) then tail=convertIR(tail,folder,dir,put,pack) end
+      data=body
+    end
+  end
+  local parts,at={},1
+  if host~='assort' then
+    local valid=media.rack(data,function(path,n,hz,ch,start,last)
+      local file=path and assert(relative(path,folder),'External sample: import into Pantry first')
+      if pack and path then
+        local tape,_,channels=fromWave(dir..file,file)
+        assert(channels==ch and tape:sub(1,8)==string.pack('<ff',-n,hz),'Changed sample')
+        parts[#parts+1]=data:sub(at,start-1)..string.pack('<fff',-n,hz,ch)..tape:sub(9)
+        at=last
+      elseif not pack and not path then
+        local link=folder..'/'..store(dir,put,data:sub(start+12,last-1),hz,ch)
+        parts[#parts+1]=data:sub(at,start-1)..string.pack('<fffs4',-n,hz,ch,link)..string.rep('\0',-#link%4)
+        at=last
+      end
+    end)
+    assert(valid or not data:find(string.pack('<f',-1801),1,true),'Invalid rack bank')
+  end
+  return table.concat(parts)..data:sub(at)..tail
+end
+
 local function convertMap(data,folder,dir,put,pack)
   local parts,at={},1
   assert(media.multisample(data,function(path,n,hz,ch,start,first,last)
@@ -122,10 +183,11 @@ local function convertMap(data,folder,dir,put,pack)
       local file=assert(n<0 and relative(path,folder),'Expected Pantry links')
       local tape,_,channels=fromWave(dir..file,file)
       assert(channels==ch and tape:sub(1,8)==string.pack('<ff',-n,hz),'Changed tape')
-      path,pcm=file:sub(-23),tape:sub(9)
+      path,pcm=file:match('[^/]+$'),tape:sub(9)
+      path=path:gsub(' %- PF%-%x+%.wav$','.wav')
     else
       assert(n>0,'Expected embedded tapes')
-      path=folder..'/'..store(dir,put,data:sub(first,last-1),hz,ch)
+      path=folder..'/'..store(dir,put,data:sub(first,last-1),hz,ch,false,path)
     end
     parts[#parts+1]=string.pack('<fffs4',-n,hz,ch,path)..string.rep('\0',-#path%4)..pcm
     at=last
@@ -143,7 +205,7 @@ function M.convert(src,dest,dataDir,folder,pack,custom)
     local function line() return (assert(f:read('l')):gsub('\r$','')) end
     local title=line()
     local product=title:match('^<REAPER_PRESET_LIBRARY "JS: Petit Fours %- (.+)"$')
-    assert(titles[product],'Unsupported product')
+    assert(titles[product] or racks[product],'Unsupported product')
     local out={title}
     local seen,size={},0
     while true do
@@ -155,15 +217,28 @@ function M.convert(src,dest,dataDir,folder,pack,custom)
       local raw=media.decode(f:lines())
       local pos=assert(raw:find('\0',1,true))
       local header,data=raw:sub(1,pos),raw:sub(pos+1)
-      local slots=assert(header:match('^([^"]+)"([^"]+)"%z$'))
-      assert(header==slots..'"'..label..'"\0')
+      local suffix='"'..label..'"\0'
+      assert(header:sub(-#suffix)==suffix)
+      local slots=header:sub(1,-#suffix-1)
+      -- REAPER stores the amp_models file selector as a quoted name in the slider row.
+      local selector=({[ganache]=5,assort=12,charlotte=15})[racks[product] or product]
+      if selector then
+        local before,after=slots:match('^([^"]*)"[^"%c]*"([^"]*)$')
+        if before then
+          local _,n=before:gsub('%S+','')
+          assert(n+1==selector and before:match('%s$') and after:match('^%s'))
+          slots=before..'-'..after
+        end
+      end
       local count=0
       for v in slots:gmatch('%S+') do
         assert(v=='-' or (tonumber(v) and math.abs(tonumber(v))<math.huge))
         count=count+1
       end
       assert(count==64)
-      if product==ganache then
+      if racks[product] then
+        data=convertRack(data,racks[product],folder,dir,put,pack)
+      elseif product==ganache then
         data=convertIR(data,folder,dir,put,pack)
       elseif product==multi then
         data=convertMap(data,folder,dir,put,pack)
@@ -286,8 +361,8 @@ function M.bank(src,pack)
 end
 
 -- The GUI publishes already decoded samples. Never open a path supplied by a drop request.
--- 3 enabled, 4 ticket, 5 status, 6..8 dimensions, 9 deadline, 10..32 result,
--- 40..940 UTF-8 directory, 1024 onwards interleaved PCM. One outstanding request.
+-- 3 enabled, 4 ticket, 5 status, 6..8 dimensions, 9 deadline, 33 category, 34 byte count,
+-- 40..940 UTF-8 directory, 1024..1153023 interleaved PCM, 1153024 onwards basename/result. One outstanding request.
 local function receive()
   local get,set=r.gmem_read,r.gmem_write
   local ticket=get(4)
@@ -296,6 +371,10 @@ local function receive()
     local n,hz,ch=get(6),get(7),get(8)
     assert((ch==1 or ch==2) and n%1==0 and n>=2 and n<=(ch==1 and 768000 or 576000))
     assert(hz>=8000 and hz<=768000 and hz%1==0)
+    local bytes={}
+    for i=1,math.min(255,get(34)) do bytes[i]=string.char(get(1153023+i)%256) end
+    local source=table.concat(bytes)
+    if not utf8.len(source) then source='' end
     local blocks,part={},{}
     for i=1,n*ch do
       part[#part+1]=string.pack('<f',get(1023+i))
@@ -308,12 +387,13 @@ local function receive()
       r.RecursiveCreateDirectory(dir,0)
     end
     assert(get(4)==ticket and get(5)==1,'Drop cancelled')
-    return transaction(function(put) return store(dir,put,pcm,hz,ch,get(33)==1) end)
+    return transaction(function(put) return store(dir,put,pcm,hz,ch,get(33)==1,source) end)
   end)
   if get(4)~=ticket then return end
   if ok then
-    local leaf=file:sub(-23)
-    for i=1,23 do set(9+i,leaf:byte(i)) end
+    local leaf=file:match('[^/]+$')
+    set(34,#leaf)
+    for i=1,#leaf do set(1153023+i,leaf:byte(i)) end
     set(5,2)
   else
     set(5,-1)

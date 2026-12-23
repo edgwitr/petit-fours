@@ -126,7 +126,7 @@ shared[4],shared[5],shared[6],shared[7],shared[8]=1,1,2,48000,2
 shared[1024],shared[1025],shared[1026],shared[1027]=0.1,-0.2,0.3,-0.4
 tick()
 assert(shared[5]==2 and shared[40]==#custom)
-for i=1,23 do assert(shared[9+i]==stereo:byte(i)) end
+for i=1,23 do assert(shared[1153023+i]==stereo:byte(i)) end
 custom=dir..'unmounted'
 shared[4],shared[5]=2,1
 tick()
@@ -189,3 +189,51 @@ assert(read(dir..'Media/'..stereo)==read(dir..'Pantry/'..sample))
 local bad=rackSong('patisserie','Pantry/../'..stereo,'','bad')
 assert(m.sync(bad,dir,'Pantry',dir..'Media',false)==0)
 print('Rack links, mixed slots, wave and IR, flat paths, recovery and invalid subdirectory OK')
+
+local function rackBank(product,state,selector)
+  local s=bank(state):gsub('Tart %(Sampler%)',product)
+  if selector then
+    local row=('- '):rep(selector-1)..'"Room One.wav" '..('- '):rep(64-selector)
+    s=s:gsub('  <PRESET.*','  <PRESET `QA`\n    '..media.encode(row..'"QA"\0'..state):gsub('\n','\n    ')..'\n  >\n>\n')
+  end
+  return s
+end
+local body=rack('Pantry/'..sample)
+for _,case in ipairs{
+  {'Charlotte (Rack Synth)',body..tail,15},
+  {'Patisserie (Modular synth)',body},
+  {'Assort (Stereo FX rack)',string.rep('\0',132)..tail,12},
+} do
+  local key=case[1]
+  write(dir..key,rackBank(table.unpack(case)))
+  assert(convert(key,key..'-portable',true)==1)
+  assert(convert(key..'-portable',key..'-light')==1)
+  assert(convert(key..'-light',key..'-again',true)==1)
+  assert(read(dir..key..'-portable')==read(dir..key..'-again'))
+end
+write(dir..'external',rackBank('Charlotte (Rack Synth)',rack('/tmp/outside.wav')..tail,15))
+assert(not pcall(convert,'external','unsafe',true) and not reaper.file_exists(dir..'unsafe'))
+print('Rack libraries, mixed sample storage, quoted selector and external path rejection OK')
+
+custom=dir..'Pantry'
+m.watch()
+local function drop(source,value)
+  shared[4],shared[5],shared[34],shared[1024]=shared[4]+1,1,#source,value
+  for i=1,#source do shared[1153023+i]=source:byte(i) end
+  tick()
+  assert(shared[5]==2,warning)
+  return string.char(table.unpack(shared,1153024,1153023+shared[34]))
+end
+local first=drop('ベル Room 01.wav',0.45)
+assert(first:match('^ベル Room 01 %- PF%-%x+%.wav$'))
+function reaper.EnumerateFiles(_,i) if i==0 then return first end end
+assert(drop('別名.aiff',0.45)==first)
+assert(drop('ベル Room 01.wav',0.6)~=first)
+local long=drop('../'..('音'):rep(60)..'.wav',0.7)
+assert(utf8.len(long) and #long<=114 and not long:find('/'))
+local named=rackSong('patisserie','Pantry/Samples/'..first,'','named')
+assert(m.sync(named,dir,'Pantry',dir..'Media',false)==1)
+assert(os.remove(custom..'/Samples/'..first))
+assert(m.sync(named,dir,'Pantry',dir..'Media',true)==1)
+assert(read(custom..'/Samples/'..first)==read(dir..'Media/Samples/'..first))
+print('UTF-8 names, collisions, deduplication, length limit and named restore OK')

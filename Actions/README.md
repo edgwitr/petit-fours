@@ -12,7 +12,7 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 | [FavoriteFX.lua](FavoriteFX.lua) | 選択トラックのうち指定の FX がないものにだけ追加する |
 | [SetFX.lua](SetFX.lua) | 選択トラックの同じ FX で一つのノブを同じ位置に揃える |
 | [FXFlow.lua](FXFlow.lua) | 選択した各トラックの FX をコンテナの中まで処理順に一覧する |
-| [Pantry Bank.lua](Pantry%20Bank.lua) | Tart・Granita・Tiramisu・Ganache の RPL を軽量版または配布用に変換する |
+| [Pantry Bank.lua](Pantry%20Bank.lua) | サンプラー・Ganache・ラックの RPL を軽量版または配布用に変換する |
 | [Pantry Sync.lua](Pantry%20Sync.lua) | 保存済みの曲と Pantry の間で不足している WAV を補う |
 | [Extract Media.lua](Extract%20Media.lua) | 保存済み RPP の埋め込み素材を選んで取り込む |
 | [Waffle.lua](Waffle.lua) | 右ドックの Waffle で [MIDI と WAV](../Design/Waffle.md#空のアレンジで試す) を演奏・編集する。[通常曲](../Design/Waffle.md#通常の曲で試す) では選択に関係なく全トラックを表示する |
@@ -23,7 +23,7 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 
 ## Pantry
 
-Tart・Granita・Tiramisu・Ganache の直接ドロップとプリセットに対応する。Assort・Charlotte 内の Ganache と Charlotte・Patisserie の Oat・Ice はドロップと曲の同期に対応する。ラック全体の RPL 変換は未対応。配布元を信頼できる素材だけを使う。REAPER リソースの `Scripts/petit-fours/` に Actions 一式を置き、Effects も同じ版に更新する。
+Tart・Granita・Tiramisu・Ganache の直接ドロップとプリセットに対応する。Assort・Charlotte 内の Ganache と Charlotte・Patisserie の Oat・Ice はドロップと曲の同期に対応する。Pantry Bank は Charlotte・Patisserie・Assort のラック全体も変換できる。配布元を信頼できる素材だけを使う。REAPER リソースの `Scripts/petit-fours/` に Actions 一式を置き、Effects も同じ版に更新する。
 
 1. 配布音色を使う場合は素材を埋め込んだ標準 RPL を **Pantry Bank** で選び、Yes で設定先（既定は `Data/Pantry/`） に展開する。入力と同じ場所にできた ` - Pantry.rpl` を FX の **＋ → Import preset library** で取り込む。以後は標準一覧で選ぶ。元の RPL と登録済みの音色は変換処理で変更しない。
 2. **Pantry Sync** をセッションごとに一度実行する。自動起動する場合は下記の設定を起動用 Lua に追加する。Waffle とは別アクションで動作する。
@@ -48,13 +48,15 @@ pantry = { path = "/Volumes/Samples/Pantry" },
 | Ganache のドロップ IR | `IR/` | `Media/IR/` |
 | Tart・Granita・Tiramisu・Oat・Ice | `Samples/` | `Media/Samples/` |
 
-曲と音色には `Pantry/IR/PF-….wav` または `Pantry/Samples/PF-….wav` を保存する。用途はドロップ先で決まる。同じ音声を両方に使うと用途ごとに一つ保存する。以前の `Pantry/PF-….wav` もそのまま読み込む。旧ファイルは移動しない。任意の WAV をこのフォルダーに置いても自動登録されない。
+ドロップした WAV は元の名前と音声識別子を組み合わせて保存する。たとえば `ベル Room 01.wav` の参照は `Pantry/Samples/ベル Room 01 - PF-a6f99911a40143cf.wav` になる。Media Explorer で元の名前を検索できる。親フォルダー名は含めず、使えない記号は置換し、名前部分は UTF-8 で最大 88 バイトに収める。手動で改名するとリンクが切れる。
+
+同名でも音声が異なれば別ファイルになる。同じ用途で同じ音声を取り込んだ場合は最初に保存した名前を再利用する。元の名前が記録されていない埋め込み素材は、別環境での展開時に識別子だけの名前になる。用途はドロップ先で決まる。同じ音声を両方に使うと用途ごとに一つ保存する。以前の `Pantry/PF-….wav` もそのまま読み込む。旧ファイルは移動しない。任意の WAV をこのフォルダーに置いても自動登録されない。
 
 `pf.setup { pantry = false }` は次の監視周期で自動取り込みと曲の同期を止める。設定を省略すると実行中の同期は変わらない。いずれもファイルは削除しない。停止後も同一セッション中は指定済みの保存先を読み込める。再起動後にカスタム保存先を使うにはパスを再指定する。既定の Data/Pantry は同期なしでも参照できる。同期停止中は曲の Media から自動復旧しない。
 
 同期中に FX へ音声をドロップすると、取り込んだ範囲を WAV にして保存する。Tart・Granita はモノラル、Tiramisu・Ganache・Oat・Ice はステレオにも対応。同じ音声は再利用する。同期停止中、他の取り込み中、5 秒の制限超過、書き込み失敗時は元ファイルへのリンクを残す。元ファイルを移動せず、復旧後に再ドロップする。サンプラーで手動で Embedded にすると Undo にも音声が入る。
 
-同期は保存後の監視で、終了直前の保存や保存直後に編集を再開した場合は検出できないことがある。配布前は停止して Media を確認する。再同期は Pantry Sync の再起動、または `pf.pantry().project(path)` で保存済み RPP を指定する。未保存の変更、既存の絶対パス、通常の埋め込みは自動変換しない。バンク変換は全音色が同じ保存形式の対応 RPL に限る。衝突時は上書きせず、同期エラーはコンソールに表示する。
+同期は保存後の監視で、終了直前の保存や保存直後に編集を再開した場合は検出できないことがある。配布前は停止して Media を確認する。再同期は Pantry Sync の再起動、または `pf.pantry().project(path)` で保存済み RPP を指定する。未保存の変更、既存の絶対パス、通常の埋め込みは自動変換しない。ラックは埋め込みと Pantry 参照を混在できる。配布用に変換する前に元 WAV への直接リンクは再ドロップで Pantry に取り込む。単体製品の変換は全音色が同じ保存形式の RPL に限る。衝突時は上書きせず、同期エラーはコンソールに表示する。
 
 ## Lua で操作を組み合わせる
 

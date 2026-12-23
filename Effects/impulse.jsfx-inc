@@ -124,7 +124,7 @@ function pf_ir_drop(path) local(n) (
     ir_failed=!n || !(mem_multiply_sum(-1,ir_stage,n*ir_drop.channels)>0.000000001);
     !ir_failed ? (
       strcpy(#ir_path,path);
-      transfer.pf_pantry_send(ir_stage,n,ir_drop.rate,ir_drop.channels,1);
+      transfer.pf_pantry_send(ir_stage,n,ir_drop.rate,ir_drop.channels,1,path);
       ir_pending=n;
     );
   );

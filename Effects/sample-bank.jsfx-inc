@@ -78,7 +78,7 @@ function pf_clip_stage(id,path) local(t,n) (
   !clip_error ? (
     t[0]=n; t[1]=clip_io.rate; t[2]=clip_io.channels; clip_match=pf_clip_match(t);
     strcpy(#clip_path,path);
-    clip_transfer.pf_pantry_send(t+4,n,t[1],t[2],0);
+    clip_transfer.pf_pantry_send(t+4,n,t[1],t[2],0,path);
     clip_pending=id;
   );
 );

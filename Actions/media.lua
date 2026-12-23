@@ -136,29 +136,34 @@ local function rack(s,visit)
       if not (ref>=0 and ref<=4 and ref%1==0) then ok=false break end
       used[ref]=true
     end
-    local p,assets,links=pos+256,{},{}
+    local p,assets,slots=pos+256,{},{}
     for id=1,4 do
       if ok and used[id] then
         if p+11>#s then ok=false break end
+        local start,path=p,nil
         local n,hz,ch=string.unpack('<fff',s,p)
         ok=dimensions(math.abs(n),hz,ch,192000)
         if ok and n<0 and p+15<=#s then
           local len=string.unpack('<I4',s,p+12)
           ok=len>0 and len<=1023 and p+15+len+(-len%4)<=#s
           if ok then
-            links[#links+1]=s:sub(p+16,p+15+len)
+            path=s:sub(p+16,p+15+len)
             p=p+16+len+(-len%4)
           end
         elseif ok and n>0 and p+11+4*n*ch<=#s then
           assets[#assets+1]={p+12,n,hz,ch,'Bank '..id}
           p=p+12+4*n*ch
         else ok=false end
+        if ok and visit then slots[#slots+1]={path,n,hz,ch,start,p} end
       end
     end
     if ok and #s-p<6404 then
       local w=wave(s:sub(p))
       if w or p==#s+1 or (#s-p==3 and string.unpack('<f',s,p)==0) then
-        if visit then for _,path in ipairs(links) do visit(path) end return end
+        if visit then
+          for _,slot in ipairs(slots) do visit(table.unpack(slot,1,6)) end
+          return true
+        end
         for i,args in ipairs(assets) do assets[i]=sample(s,table.unpack(args)) end
         assets[#assets+1]=w
         return assets
