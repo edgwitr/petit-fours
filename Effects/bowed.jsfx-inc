@@ -308,7 +308,7 @@ loop(voices,
       upper+=force*amp;
       // Let the bridge colour build as the hair catches, then ease off.
       settled=min(0.8,p[6]);
-      settled_force+=force*amp*settled*(3.7-3.51*settled);
+      settled_force+=force*amp*settled*(3.7-3.13*settled);
     ) : sum+=force*amp;
   );
   buf+=3*path_size; back+=6; p+=stride;
