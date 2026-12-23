@@ -3,7 +3,7 @@ options:gmem=PetitFoursTheme
 tags: instrument modal percussion
 <? include("recipe.jsfx-inc"); ?>
 <?
-control(1,"Metal (%)",12,0,100,1,"");
+control(1,"Instrument",0,0,3,1,"{Xylophone,Marimba,Vibraphone,Glockenspiel}");
 control(2,"Hardness (%)",62,0,100,1,"");
 control(3,"Decay (s)",1.6,0.1,10,0.1,":log");
 control(4,"Strike (%)",32,5,50,1,"");
@@ -26,16 +26,25 @@ out_pin:Right
 pf_layer_init(slider6,20);
 pf_modes_init(5);
 
-// Four damped rotations. Metal changes the spacing and persistence of
-// upper modes. Keep the fundamental fixed and suppress ultrasonic modes.
-function prepare(q,step,metal,decay) local(i,ratio,loss) (
+// Four bar modes. Loss is the additional inverse decay time in 1/s.
+function prepare(q,step,bar,decay) local(i,ratio,loss) (
   i=0;
   loop(4,
-    // Tuned bars share a double octave. Keep the inharmonic metal
-    // modes in the strike instead of sustaining a second pitched voice.
-    ratio=i==0 ? 1 : i==1 ? 4 : i==2 ? pf_fade(9.2,7.3,metal) : pf_fade(15.2,12.1,metal);
-    loss=i==0 ? 0 : i==1 ? 1.05 : i==2 ? 3 : 9;
-    pf_mode_set(q,step*ratio,1/((1+3.2*i)/decay+metal*loss));
+    bar==3 ? (
+      // A steel bar keeps a distinct, long-lived inharmonic second mode.
+      ratio=i==0 ? 1 : i==1 ? 2.72 : i==2 ? 5.4 : 8.93;
+      loss=(1+0.45*i)/decay+(i<2 ? 0 : i==2 ? 1.8 : 5);
+    ) : bar==2 ? (
+      ratio=i==0 ? 1 : i==1 ? 4 : i==2 ? 7.3 : 12.1;
+      loss=(1+3.2*i)/decay+(i==0 ? 0 : i==1 ? 1.05 : i==2 ? 3 : 9);
+    ) : bar==1 ? (
+      ratio=i==0 ? 1 : i==1 ? 4 : i==2 ? 10 : 17;
+      loss=(1+4.5*i)/decay;
+    ) : (
+      ratio=i==0 ? 1 : i==1 ? 4 : i==2 ? 9.2 : 15.2;
+      loss=(1+3.2*i)/decay;
+    );
+    pf_mode_set(q,step*ratio,1/loss);
     q+=4; i+=1;
   );
   // Air column tuned to the fundamental, with faster radiation loss.
@@ -46,19 +55,18 @@ function prepare(q,step,metal,decay) local(i,ratio,loss) (
 // of contact time. Shorten contact on high bars to retain the fundamental.
 function mallet_hit(p,q,step) local(n,i,weight,hard) (
   hard=slider2*0.01;
+  bar==1 ? hard*=0.8 : bar==3 ? hard=0.5+0.5*hard;
   n=max(2,floor(0.5+min(0.36/step,
     srate*(0.00014+0.00086*(1-hard)^2)*(1.45-0.6*p[4]))));
   p[6]=n; p[7]=$pi/n; p[8]=sin(0.5*p[7]);
   i=0; weight=1;
   loop(4,
     p[16+i]=weight*sin($pi*(i+1)*strike);
-    weight*=0.47+0.08*metal+0.18*hard;
+    weight*=(bar==3 ? 0.63 : bar==2 ? 0.55 : bar==1 ? 0.37 : 0.47)+0.18*hard;
     i+=1;
   );
   // Keep the tuned overtone behind the pitch, with a brief metallic edge.
-  p[17]*=1-0.28*metal;
-  p[18]*=1+0.8*metal;
-  p[19]*=1+0.6*metal;
+  bar==2 ? (p[17]*=0.72; p[18]*=1.8; p[19]*=1.6;);
   loop(5, q[2]=q[3]=0; q+=4;);
 );
 function mallet_drive(p,q) local(force,i) (
@@ -84,9 +92,9 @@ function mallet_tick(q) local(tube,i,bar,air) (
 
 @block
 pf_layer_block(1,10,100,slider5,slider6);
-metal=slider1*0.01;
+bar=floor(slider1+0.5);
 strike=slider4*0.01;
-pf_modes_refresh(slider3,slider1);
+pf_modes_refresh(slider3,bar);
 tube_gain=slider7*0.01;
 couple_s=sin(20*tube_gain/srate);
 couple_c=cos(20*tube_gain/srate);
@@ -98,7 +106,7 @@ loop(voices,
   p[0] ? (
     step=pf_pitch(p); q=modes;
     hit=p[14]!=p[3];
-    pf_modes_changed(p,step) ? prepare(q,step,metal,slider3);
+    pf_modes_changed(p,step) ? prepare(q,step,bar,slider3);
     hit ? mallet_hit(p,q,step);
     p[6]>0 ? mallet_drive(p,q);
     sum+=mallet_tick(q)*pf_layer_envelope(p);
@@ -107,13 +115,16 @@ loop(voices,
 );
 spl0=spl1=sum*layer_gain;
 
-@gfx 604 220
-ui_begin(604,220,"MALLET","PUDDING",0.95,0.77,0.43,0.52,0.26,0.08);
-ui_panel(14,56,576,128);
-<? knob(1,58,120,"Metal","%.0f %%",0); ?>;
-<? knob(2,139,120,"Hardness","%.0f %%",0); ?>;
-<? knob(3,220,120,"Decay","%.1f s",1); ?>;
-<? knob(4,301,120,"Strike","%.0f %%",0); ?>;
-<? knob(5,382,120,"Release","%.0f ms",1); ?>;
-<? knob(7,463,120,"Tube","%.0f %%",0); ?>;
-<? knob(6,544,120,"Level","%.0f dB",0); ?>;
+@gfx 604 260
+ui_begin(604,260,"MALLET","PUDDING",0.95,0.77,0.43,0.52,0.26,0.08);
+ui_choice(1,0,0,14,54,144,"Xylophone");
+ui_choice(1,1,0,158,54,144,"Marimba");
+ui_choice(1,2,0,302,54,144,"Vibraphone");
+ui_choice(1,3,0,446,54,144,"Glockenspiel");
+ui_panel(14,94,576,128);
+<? knob(2,62,158,"Hardness","%.0f %%",0); ?>;
+<? knob(3,158,158,"Decay","%.1f s",1); ?>;
+<? knob(4,254,158,"Strike","%.0f %%",0); ?>;
+<? knob(5,350,158,"Release","%.0f ms",1); ?>;
+<? knob(7,446,158,"Tube","%.0f %%",0); ?>;
+<? knob(6,542,158,"Level","%.0f dB",0); ?>;

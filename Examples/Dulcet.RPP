@@ -79,7 +79,7 @@
     TRACKHEIGHT 112 0 0 0 0 0
     PEAKCOL 25814201
     SEL 0
-    NAME "Pudding Mallet / Bronze"
+    NAME "Pudding Mallet / Vibraphone"
     VOLPAN 1.03 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
@@ -88,7 +88,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/canele.jsfx" ""
-        100 77 4.5 38 820 -17 32
+        2 77 4.5 38 820 -17 32
       >
       WAK 0 0
     >

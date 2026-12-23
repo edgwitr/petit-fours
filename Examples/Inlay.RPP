@@ -6,7 +6,7 @@
     TRACKHEIGHT 112 0 0 0 0 0
     PEAKCOL 28370285
     SEL 1
-    NAME "Pudding Mallet / Maple"
+    NAME "Pudding Mallet / Xylophone"
     VOLPAN 0.85 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
@@ -21,7 +21,7 @@
     >
     <ITEM
       POSITION 0
-      LENGTH 8.5714285714
+      LENGTH 12.8571428571
       LOOP 0
       <SOURCE MIDI
         HASDATA 1 960 QN
@@ -43,38 +43,22 @@
         E 240 80 40 00
         E 0 90 3c 47
         E 180 80 3c 00
-        E 3900 90 32 5d
-        E 16 90 39 5d
-        E 464 80 32 00
-        E 0 80 39 00
-        E 240 90 3c 4c
+        E 12300 90 3c 4c
         E 240 80 3c 00
-        E 480 90 35 57
-        E 16 90 3c 57
-        E 464 80 35 00
-        E 0 80 3c 00
-        E 480 90 40 4a
+        E 1440 90 40 4a
         E 240 80 40 00
         E 240 90 43 5d
         E 480 80 43 00
         E 240 90 45 3e
         E 168 80 45 00
-        E 72 90 2e 5f
-        E 16 90 35 5f
-        E 464 80 2e 00
-        E 0 80 35 00
-        E 480 90 3c 4a
+        E 1032 90 3c 4a
         E 240 80 3c 00
         E 240 90 3d 4f
         E 240 80 3d 00
         E 0 90 40 57
         E 240 80 40 00
-        E 0 90 32 63
-        E 16 90 39 5f
-        E 16 90 42 63
-        E 1168 80 32 00
-        E 0 80 39 00
-        E 0 80 42 00
+        E 0 90 42 63
+        E 1200 80 42 00
         E 720 b0 7b 00
       >
     >
@@ -82,9 +66,9 @@
   <TRACK
     LAYOUTS "Waffle" "Waffle"
     TRACKHEIGHT 112 0 0 0 0 0
-    PEAKCOL 25814201
+    PEAKCOL 28370285
     SEL 0
-    NAME "Pudding Mallet / Bronze"
+    NAME "Pudding Mallet / Marimba"
     VOLPAN 0.85 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
@@ -93,17 +77,79 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/canele.jsfx" ""
-        100 77 4.5 38 820 -17 32
+        1 46 3.2 41 670 -16 41
       >
       WAK 0 0
     >
     <ITEM
       POSITION 0
-      LENGTH 8.5714285714
+      LENGTH 12.8571428571
       LOOP 0
       <SOURCE MIDI
         HASDATA 1 960 QN
-        E 3840 90 3e 6a
+        E 3840 90 32 6a
+        E 480 80 32 00
+        E 0 90 39 52
+        E 240 80 39 00
+        E 0 90 3c 41
+        E 240 80 3c 00
+        E 240 90 40 66
+        E 480 80 40 00
+        E 240 90 3e 59
+        E 240 80 3e 00
+        E 0 90 39 4a
+        E 240 80 39 00
+        E 240 90 35 5b
+        E 480 80 35 00
+        E 240 90 34 40
+        E 240 80 34 00
+        E 0 90 30 47
+        E 180 80 30 00
+        E 7740 90 32 5d
+        E 16 90 39 5d
+        E 464 80 32 00
+        E 0 80 39 00
+        E 960 90 35 57
+        E 16 90 3c 57
+        E 464 80 35 00
+        E 0 80 3c 00
+        E 1920 90 2e 5f
+        E 16 90 35 5f
+        E 464 80 2e 00
+        E 0 80 35 00
+        E 1440 90 32 63
+        E 16 90 39 63
+        E 1184 80 32 00
+        E 0 80 39 00
+        E 720 b0 7b 00
+      >
+    >
+  >
+  <TRACK
+    LAYOUTS "Waffle" "Waffle"
+    TRACKHEIGHT 112 0 0 0 0 0
+    PEAKCOL 28370285
+    SEL 0
+    NAME "Pudding Mallet / Vibraphone"
+    VOLPAN 0.85 0 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 0
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS "petit-fours/canele.jsfx" ""
+        2 77 4.5 38 820 -17 32
+      >
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 0
+      LENGTH 12.8571428571
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 7680 90 3e 6a
         E 480 80 3e 00
         E 0 90 45 52
         E 240 80 45 00
@@ -121,17 +167,13 @@
         E 240 80 40 00
         E 0 90 3c 47
         E 180 80 3c 00
-        E 540 90 4c 50
+        E 4380 90 4c 50
         E 480 80 4c 00
         E 240 90 4f 5b
         E 480 80 4f 00
-        E 240 90 51 55
-        E 480 80 51 00
-        E 240 90 4c 4a
+        E 960 90 4c 4a
         E 480 80 4c 00
-        E 240 90 4a 46
-        E 240 80 4a 00
-        E 240 90 45 55
+        E 720 90 45 55
         E 24 90 4c 55
         E 696 80 45 00
         E 0 80 4c 00
@@ -140,11 +182,61 @@
         E 240 90 43 4e
         E 480 80 43 00
         E 240 90 47 53
-        E 24 90 4c 4f
-        E 24 90 51 53
-        E 1392 80 47 00
+        E 24 90 4c 53
+        E 1416 80 47 00
         E 0 80 4c 00
-        E 0 80 51 00
+        E 480 b0 7b 00
+      >
+    >
+  >
+  <TRACK
+    LAYOUTS "Waffle" "Waffle"
+    TRACKHEIGHT 112 0 0 0 0 0
+    PEAKCOL 28370285
+    SEL 0
+    NAME "Pudding Mallet / Glockenspiel"
+    VOLPAN 0.85 0 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 0
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS "petit-fours/canele.jsfx" ""
+        3 88 5.8 34 1550 -20 0
+      >
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 0
+      LENGTH 12.8571428571
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 11520 90 4a 6a
+        E 480 80 4a 00
+        E 0 90 51 52
+        E 240 80 51 00
+        E 0 90 54 41
+        E 240 80 54 00
+        E 240 90 58 66
+        E 480 80 58 00
+        E 240 90 56 59
+        E 240 80 56 00
+        E 0 90 51 4a
+        E 240 80 51 00
+        E 240 90 4d 5b
+        E 480 80 4d 00
+        E 240 90 4c 40
+        E 240 80 4c 00
+        E 0 90 48 47
+        E 180 80 48 00
+        E 1980 90 5d 55
+        E 480 80 5d 00
+        E 960 90 56 46
+        E 240 80 56 00
+        E 2160 90 5d 4e
+        E 1440 80 5d 00
         E 480 b0 7b 00
       >
     >

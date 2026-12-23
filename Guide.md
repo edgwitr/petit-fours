@@ -2,7 +2,7 @@
 
 FX 追加画面では製品名の後ろに機能名が並ぶ。`Petit Fours reverb` で検索すると、残響を合成する **Mousse (Reverb)** と、IR を使う **Ganache (Convolution Reverb / IR)** が見つかる。古い名前が残るときは FX 追加画面で F5 を押し、チェーンを開き直す。
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全94種。Init を除く235種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全94種。Init を除く237種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -253,7 +253,11 @@ Cello は太い弦の滑り出しを丸くし、Violin は弦の往復を 1 サ�
 
 **Pudding Guitar** は弦の振動を短いディレイに循環させる。Wire で Pick を端から中央へ動かして弾き直すと、倍音のバランスが変わる。Hardness で弾き始めの硬さ、Damping で高音の減衰を調整する。
 
-**Pudding Mallet** の [Inlay.RPP](Examples/Inlay.RPP) では同じ旋律を 1 小節目は木琴の Maple、2 小節目はヴィブラフォン寄りの鉄琴 Bronze で演奏する。後半は 2 台の掛け合い。Metal で高い部分音の間隔と余韻、Strike で打点を変える。Hardness を上げるか強く弾くと、ばちが早く離れる。Tube は基音に合わせた共鳴管と音板の結びつき。0% で音板だけになり、上げると打音直後に基音が膨らみ、余韻が短くなる。旧設定の先頭 6 項目は同じ順序だが、打撃と減衰の変更で音は変わる。
+**Pudding Mallet** の [Inlay.RPP](Examples/Inlay.RPP) は 6 小節。1〜4 小節は同じ旋律をシロフォン、マリンバ（1 オクターブ下）、ヴィブラフォン、グロッケン（1 オクターブ上）の順に弾き、最後に 4 台が合流する。
+
+上のボタンは楽器の構造だけを切り替える。ばちや余韻も一緒に変えるには同名の REAPER プリセットを選ぶ。Felt はマリンバを柔らかいばちで弾く設定。Strike は打点。Hardness を上げるか強く弾くと、ばちが早く離れる。Tube は基音に合わせた共鳴管との結びつき。グロッケンのプリセットは 0% で音板だけを鳴らす。
+
+旧 Metal は Instrument に変更。旧曲の Metal の値やオートメーションは引き継げない。Maple は Xylophone、Bronze は Vibraphone を選び直す。
 
 両方とも Decay は鍵盤を押したままの減衰の目安。短いノートの余韻は Release で調整する。
 
@@ -695,7 +699,7 @@ Assort 左下の Factory presets と Charlotte 右上の FX + Mods presets か�
 | Pudding Violin | Cantabile, Sul Tasto, Detache |
 | Pudding Viola | Viola, Spiccato |
 | Pudding Cello | Arco, Dolce, Marcato |
-| Pudding Mallet | Maple, Bronze, Felt |
+| Pudding Mallet | Xylophone, Marimba, Vibraphone, Glockenspiel, Felt |
 | Pudding Guitar | Nylon, Wire, Mute |
 | Pinch | Soft Trim, Half Level, Headroom, Quiet Check |
 | Spatula | Mono Check, Side Check, Wide Glass, Narrow Bass, Swap LR |

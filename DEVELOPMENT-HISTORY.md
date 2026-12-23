@@ -2,6 +2,14 @@
 
 以下の進捗、候補、保留事項は整理前のもの。現在の優先順位と未完了の作業は [開発ロードマップ](ROADMAP.md) を参照。
 
+## Mallet の音板 4 種
+
+試聴でシロフォン 70 点、ヴィブラフォン 50 点となった Maple と Bronze の音を基準に、[Mallet](Effects/canele.jsfx) の第 1 パラメーターを Metal から Instrument に変更した。旧 Metal の連続値は非互換。同梱曲とライブラリは更新済み。既存の打撃、4 モード、共鳴管を共有し、楽器ごとに音板の周波数比、損失、ばちの応答を設定した。
+
+- [Inlay](Examples/Inlay.RPP) の前半 4 小節は同じ旋律を 4 台で順に演奏。マリンバは 1 オクターブ下、グロッケンは 1 オクターブ上。後半 2 小節で掛け合いと合奏を確認する。
+- REAPER の [単音検査](tests/physical.py) は C4、velocity 100。打撃 300 ms 後の第 2 モードの基音比は 48 / 96 kHz でマリンバ −36.19 / −36.26 dB、グロッケン −3.72 / −3.73 dB。音板内部の測定値。実録音との比較は未実施。
+- Chocolat と Whipped Cream の通常幅と狭い幅で選択ボタンとノブを確認。4 台の音色設定は [ガイド](Guide.md#pudding-guitar-と-pudding-mallet) に記載。
+
 ## Bronze の打音と余韻
 
 初回の試聴評価は木琴 60 点、鉄琴 10 点。旧 Bronze は 2.76 倍のモードを強く励起し、減衰時間も約 3.46 秒と長かった。[ヴィブラフォンの実測例](https://val.npust.edu.tw/wp-content/uploads/2021/11/259-ICSV-Discussions-of-Sound-Characteristics-of-Vibraphone-by-Different-Playing-Techniques.pdf)の C4 で測られた 262.5 Hz と 1050 Hz を参考に第 2 モードを 4 倍へ変更。上の 2 モードは試聴で 7.3、12.1 倍に設定。最初の試作は木琴に近づきすぎたので打撃直後の高域を戻した。Metal 0% の Maple は維持。中間値と Bronze の音は変わる。
