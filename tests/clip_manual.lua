@@ -339,7 +339,7 @@ frame()
 exit()
 left,right=4,20
 clips.launch(4,2)
-assert(cursor==0 and left==0 and right==16)
+assert(cursor==7 and left==4 and right==20 and rep==0)
 assert(playing and choice(4)==2 and choice(1)==0)
 remote.scene(3)
 remote.launch(4,6)

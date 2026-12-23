@@ -61,6 +61,8 @@ print('MIDI cell: input/channel, timestamps, velocity, chord, retrigger, release
 
 input=4096+63*32
 local pos=0
+reaper.GetSetRepeatEx=function() return 1 end
+reaper.GetSet_LoopTimeRange2=function() return 0,8 end
 reaper.GetPlayPositionEx=function() return pos end
 local function frame(time)
   pos=time%8
@@ -114,6 +116,28 @@ send(144,64,88,62,0,2)
 assert(not frame(10.1) and not frame(11))
 local take=frame(12)
 assert(#take==2 and take[1][1]==1 and take[2][1]==4)
+-- No repeat: a take spans the old forced wrap point.
+reaper.GetSetRepeatEx=function() return 0 end
+pos=7.9
+rec=capture(0,1,'Lead',1,true)
+send(144,71,90,62,0,8.25)
+pos=8.5
+assert(not rec:frame(ui,0,true))
+pos=10.1
+local linear=rec:frame(ui,0,true)
+assert(linear[1][1]==.5 and linear[1][4]==71)
+-- A one-bar repeat at measure six must not reset a two-bar recording.
+reaper.GetSetRepeatEx=function() return 1 end
+reaper.GetSet_LoopTimeRange2=function() return 10,12 end
+pos=11.9
+rec=capture(0,1,'Lead',2,true)
+for i=1,2 do
+  send(144,70+i,90,62,0,10.1)
+  for _,t in ipairs{10.2,11,11.8} do pos=t assert(not rec:frame(ui,0,true)) end
+end
+pos=10.2
+local repeated=rec:frame(ui,0,true)
+assert(#repeated==2 and repeated[2][1]-repeated[1][1]==4)
 local bank=dofile('Actions/waffle/bank.lua')
 local mix=bank.overdub(original,take)
 assert(mix.bars==2 and #mix==4 and mix[1][2]==1 and mix[4][5]==88)

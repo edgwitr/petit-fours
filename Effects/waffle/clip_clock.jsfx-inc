@@ -1,28 +1,41 @@
 @init
+// Count played bars independently of the project measure and repeat length.
+slot=-1;
+function clip_clock() local(jump) (
+  start=beat_position;
+  jump=abs(start-last_end)>step*2;
+  wrapped=jump && bar>=0 && start<last_end &&
+    abs(start-4*floor(start/4+0.5))<=step*2 &&
+    abs(last_end-4*(bar+1))<=step*2;
+  wrapped ? bar=-2;
+  last_end=start+samplesblock*step;
+  jump && !wrapped;
+);
 // The MIDI player precedes the instrument. On mixed lanes it publishes the
 // exact boundary decision for the audio player later in the same FX chain.
 function clip_enter(n,audio) local(target request scene dir follows revision oldspan) (
   follows=audio && gmem[base+13];
   bank=gmem[base+14];
   oldspan=span;
-  history=base+32+4*(n%4);
+  slot=bank ? (slot+1)%4 : n%4;
+  history=base+32+4*slot;
   follows ? (
-    revision=gmem[base+56+n%4];
+    revision=gmem[base+56+slot];
     target=gmem[history+1];
-    phase=gmem[base+24+n%4];
+    phase=gmem[base+24+slot];
     page_addr=gmem[base+64];
   ) : (
     request=gmem[1];
     scene=floor(request/2);
     target=request ? gmem[base+70+(request&1)] : gmem[base];
     revision=request ? gmem[base+72+(request&1)] : 0;
-    gmem[base+56+n%4]=revision;
+    gmem[base+56+slot]=revision;
     target<1 || target>(revision ? gmem[revision] : gmem[base+16]) ? target=0;
   );
   dir=revision ? revision+1 : gmem[base+15];
   span=target ? gmem[dir+3*(target-1)] : 1;
   !follows ? (
-    phase=scene!=last_scene || bar<0 || active!=target || span!=oldspan ||
+    phase=scene!=last_scene || bar==-1 || active!=target || span!=oldspan ||
       (bank && target && ptr!=gmem[dir+3*(target-1)+1]) ? 0 : (phase+1)%span;
     // A file-backed cell has a stable negative address. Latch the complete
     // page and its actual phase, even when Lua missed a deadline.
@@ -31,12 +44,12 @@ function clip_enter(n,audio) local(target request scene dir follows revision old
     gmem[base+64]=page_addr;
     gmem[base+65]=scene;
     last_scene=scene;
-    gmem[base+24+n%4]=phase;
+    gmem[base+24+slot]=phase;
     gmem[history+1]=target;
     gmem[history+2]=n;
     gmem[history+3]=0;
     gmem[history+4]=0;
-    gmem[base+4+n%4]=start;
+    gmem[base+4+slot]=start;
     gmem[base+2]+=1;
   );
   bar=n;

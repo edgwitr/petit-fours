@@ -40,7 +40,7 @@ local versions={[900]={{kind="mid",{0,4,1,72,88}}}}
 local log=p.begin{versions=versions,lanes={1},rows={row},tracks=tracks,bank={stride=80}}
 local function bar(n,col,phase)
   local j=(n-1)%4
-  mem[82],mem[113+4*j],mem[114+4*j],mem[104+j]=n,col,j,phase
+  mem[82],mem[113+4*j],mem[114+4*j],mem[104+j]=n,col,5+j,phase
 end
 bar(1,1,0) bar(2,1,1) bar(3,0,0) bar(4,5,0)
 p.poll(log)

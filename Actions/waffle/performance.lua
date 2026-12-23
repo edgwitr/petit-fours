@@ -17,7 +17,7 @@ function P.poll(log)
     while line.seen<count do
       local bar=line.seen%4
       local addr=base+32+4*bar
-      if r.gmem_read(addr+2)~=bar then log.lost=true return end
+      if r.gmem_read(addr+2)<0 then log.lost=true return end
       local col=math.floor(r.gmem_read(addr+1))
       local row=line.versions and line.versions[r.gmem_read(base+56+bar)] or line.row
       local clip=row[col]

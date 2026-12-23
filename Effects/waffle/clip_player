@@ -75,9 +75,7 @@ running && slider3 ? (
     ) : midi_bus!=0 ? midisend(o,m,a,b);
   );
   midi_bus=0;
-  // Keep each phrase moving across the fixture's four-bar transport loop.
-  wrapped=bar==3 && abs(last_end-16)<=step*2 && abs(start)<=step*2;
-  abs(start-last_end)>step*2 && !wrapped ? (
+  clip_clock() ? (
     flush(0);
     bar=-1;
   );
@@ -113,7 +111,6 @@ running && slider3 ? (
     );
     n+=1;
   );
-  last_end=finish;
 ) : (
   bar>=0 ? (
     midi_bus=0;
@@ -121,6 +118,7 @@ running && slider3 ? (
     release_keys();
   );
   bar=-1;
+  slot=-1;
   last_end=-1;
   while(midirecv(o,m,a,b)) (midisend(o,m,a,b););
 );

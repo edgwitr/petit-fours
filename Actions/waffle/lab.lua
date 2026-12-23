@@ -86,7 +86,6 @@ function lab.stage(content)
   for i,row in ipairs(content) do lab.dirs[i]=directories[row] end
   return true
 end
-local old=r.GetCursorPosition()
 local stopped=false
 local inserted={}
 local function visit(t,players,fn)
@@ -99,7 +98,6 @@ local function visit(t,players,fn)
   chain(0,r.TrackFX_GetCount(t))
   if players.input then chain(0x1000000,r.TrackFX_GetRecCount(t)) end
 end
-local restore
 -- A native Undo can remove the FX independently of the running script.
 function lab.intact()
   for t,group in pairs(inserted) do
@@ -115,7 +113,6 @@ local function stop()
   if read(0)==session then write(0,0) end
   if not r.ValidatePtr(project,'ReaProject*') then return end
   if r.GetPlayStateEx(project)==1 then r.OnStopButtonEx(project) end
-  r.SetEditCurPos2(project,old,false,false)
   for _,v in ipairs(players) do
     if r.ValidatePtr2(project,v[1],'MediaTrack*') and r.TrackFX_GetParam(v[1],v[2],1)==session then
       r.TrackFX_SetParam(v[1],v[2],1,v[3])
@@ -132,7 +129,7 @@ local function stop()
       if now&2~=0 then r.SetMediaTrackInfo_Value(t,'I_PERFFLAGS',now&~2) end
     end
   end
-  if restore then restore() end
+  if lab.restore then lab.restore() end
 end
 
 -- Follow REAPER's arm and monitor switches even when a key is held.
@@ -148,7 +145,7 @@ local function monitor()
   end
 end
 
-local function start(loop)
+local function start()
   assert(read(0)==0,'Clip Lab already running')
   if not source then
     for lane,i in ipairs(lanes) do
@@ -199,29 +196,13 @@ local function start(loop)
       if pump then pump() end
     end
   end
-  if loop then
-    local function range(set,a,b)
-      return r.GetSet_LoopTimeRange2(project,set,true,a or 0,b or 0,false)
-    end
-    local a,b=range(false)
-    local finish=r.TimeMap2_QNToTime(project,16)
-    local repeatMode=r.GetSetRepeatEx(project,-1)
-    restore=function()
-      if not r.ValidatePtr(project,'ReaProject*') then return end
-      local x,y=range(false)
-      if x==0 and math.abs(y-finish)<1e-6 then range(true,a,b) end
-      if repeatMode==0 then r.GetSetRepeatEx(project,0) end
-    end
-    range(true,0,finish)
-    r.GetSetRepeatEx(project,1)
-  end
-  r.SetEditCurPos(0,false,false)
   for _,v in ipairs(players) do
     assert(r.TrackFX_SetParam(v[1],v[2],1,session))
   end
   for t,bits in pairs(flags) do
     if bits&2==0 then assert(r.SetMediaTrackInfo_Value(t,'I_PERFFLAGS',bits|2)) end
   end
+  if lab.prepare then lab.prepare() end
   write(0,session)
   r.OnPlayButton()
 end

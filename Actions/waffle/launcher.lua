@@ -66,7 +66,7 @@ function M.start(tracks,choices,printRow,source)
     r.gmem_write(1,2*scene+page)
   end
   lab.publish()
-  local ok,err=pcall(lab.start,true)
+  local ok,err=pcall(lab.start)
   if not ok then lab.stop() error(err) end
   return lab
 end

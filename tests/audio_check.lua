@@ -44,6 +44,6 @@ return function(lab)
     end
     r.defer(tick)
   end
-  lab.start(true)
+  lab.start()
   r.defer(tick)
 end

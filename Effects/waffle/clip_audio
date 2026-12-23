@@ -24,10 +24,7 @@ printing ? (
   frames_wanted>gmem[5] ? (gmem[3]=-1; printing=0;);
 );
 step=tempo/(60*srate);
-start=beat_position;
-wrapped=bar==3 && abs(last_end-16)<=step*2 && abs(start)<=step*2;
-!running || (abs(start-last_end)>step*2 && !wrapped) ? bar=-1;
-last_end=start+samplesblock*step;
+!running ? (bar=-1; slot=-1;) : clip_clock() ? bar=-1;
 pos=0;
 
 @sample
@@ -45,13 +42,13 @@ running ? (
   n=floor(q/4);
   n!=bar ? (
     clip_enter(n,1);
-    crossings=base+52+(bar%4);
+    crossings=base+52+slot;
     gmem[crossings]=previous=0;
     frames=page_addr ? gmem[page_addr+1] : -size;
     samples_at=page_addr ? page_addr+2 : ptr;
     // A page edge is not a clip edge.
     page_addr ? (
-      probe=base+60+bar%4;
+      probe=base+60+slot;
       gmem[probe]=1;
     );
   );

@@ -119,6 +119,14 @@ local function tooltip(text)
 end
 local poll,close=launch.listen(project)
 r.atexit(function() close() if drag then tooltip('') end dismiss() stop() end)
+-- The audio thread may already be preparing the next measure.
+local function playingSlot(base,bar)
+  if not base then return end
+  local slot=(r.gmem_read(base+2)-1)%4
+  if r.gmem_read(base+34+4*slot)==bar then return slot end
+  slot=(slot-1)%4
+  if r.gmem_read(base+34+4*slot)==bar then return slot end
+end
 local function editCell(action)
   local i,j=focusI,focusJ
   local ok,err=pcall(function()
@@ -148,9 +156,9 @@ local function editCell(action)
       local phase=0
       if clip and lab then
         local base=bases[i]
-        local slot=math.floor(r.TimeMap2_timeToQN(project,r.GetPlayPositionEx(project))/4)%4
-        assert(not deferred and base and choices[i]==j and r.gmem_read(base+33+4*slot)==j
-          and r.gmem_read(base+34+4*slot)==slot and r.gmem_read(base+56+slot)==(lab.dirs[i] or 0),
+        local slot=playingSlot(base,math.floor(r.TimeMap2_timeToQN(project,r.GetPlayPositionEx(project))/4))
+        assert(not deferred and slot and choices[i]==j and r.gmem_read(base+33+4*slot)==j
+          and r.gmem_read(base+56+slot)==(lab.dirs[i] or 0),
           'Launch this MIDI cell and wait for playback before overdubbing')
         phase=r.gmem_read(base+24+slot)
       end
@@ -487,10 +495,10 @@ local function frame()
       if rh>=(mini and 65 or 16) then
         local inset=rh>=60 and 25 or 2
         local height=(rh-inset)//(mini and 5 or 1)
-        local addr=(base or 0)+32+4*(bar%4)
-        local active=lab and base and r.gmem_read(addr+2)==bar and r.gmem_read(addr+1)
-        local phase=lab and base and r.gmem_read(base+24+bar%4) or 0
-        local played=active and (lab.versions[r.gmem_read(base+56+bar%4)] or lab.rows[i])
+        local slot=lab and playingSlot(base,bar)
+        local active=slot and r.gmem_read(base+33+4*slot)
+        local phase=slot and r.gmem_read(base+24+slot) or 0
+        local played=active and (lab.versions[r.gmem_read(base+56+slot)] or lab.rows[i])
         local length=played and played[active] and played[active].bars or 1
         local group=sceneRow(i)
         local target=choices[i]

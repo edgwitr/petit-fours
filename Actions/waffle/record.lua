@@ -17,9 +17,13 @@ return function(project,track,title,bars,live,phase,overdub)
   local bar=barLength()
   local notes,held,latest={bars=bars,ppq=960},{},{}
   local duration=bars*bar
-  local loop=bar*4
+  local loop=0
+  if live and r.GetSetRepeatEx(project,-1)==1 then
+    local a,b=r.GetSet_LoopTimeRange2(project,false,true,0,0,false)
+    loop=b-a
+  end
   local previous=live and r.GetPlayPositionEx(project)
-  local pass=0
+  local elapsed=previous
   local waitBars=overdub and bars-phase or 1
   local start=live and (math.floor(previous/bar)+waitBars)*bar or nil
   local last=r.MIDI_GetRecentInputEvent(0)
@@ -31,7 +35,7 @@ return function(project,track,title,bars,live,phase,overdub)
     end
   end
   local function distance(a,b)
-    return (a-b+loop/2)%loop-loop/2
+    return loop>0 and (a-b+loop/2)%loop-loop/2 or a-b
   end
   local function poll()
     local now=r.time_precise()
@@ -40,15 +44,14 @@ return function(project,track,title,bars,live,phase,overdub)
       local delta=distance(pos,previous)
       assert(delta>=-.05 and delta<bar and barLength()==bar,
         'Transport changed. Recording cancelled.')
-      if previous-pos>loop/2 then pass=pass+1
-      elseif pos-previous>loop/2 then pass=pass-1 end
-      previous,now=pos,pass*loop+pos
+      elapsed=elapsed+delta
+      previous,now=pos,elapsed
     end
     local events,index={},0
     local seq,msg,offset,dev,pos=r.MIDI_GetRecentInputEvent(0)
     local newest=seq
     while seq~=0 and seq~=last do
-      -- Match the event to the nearest pass of the four-bar transport.
+      -- Match the event to the nearest pass of the transport.
       if not live or pos and pos>=0 then
         local time=live and now+distance(pos,previous) or now+offset/rate
         events[#events+1]={msg,time,dev}

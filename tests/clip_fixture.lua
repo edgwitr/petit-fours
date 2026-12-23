@@ -54,7 +54,23 @@ return function(lengths)
       end
       return bank.load(rows[i],lane,at,scale)
     end
-    return {rows=rows,tracks=tracks,players=players,audio=audio,expected=expected,
+    -- Only the disposable four-column fixture needs a fixed transport loop.
+    local function range(set,a,b)
+      return r.GetSet_LoopTimeRange2(project,set,true,a or 0,b or 0,false)
+    end
+    local left,right=range(false)
+    local cursor,rep=r.GetCursorPosition(),r.GetSetRepeatEx(project,-1)
+    local function prepare()
+      range(true,0,r.TimeMap2_QNToTime(project,16))
+      r.GetSetRepeatEx(project,1)
+      r.SetEditCurPos(0,false,false)
+    end
+    local function restore()
+      range(true,left,right)
+      r.GetSetRepeatEx(project,rep)
+      r.SetEditCurPos2(project,cursor,false,false)
+    end
+    return {prepare=prepare,restore=restore,rows=rows,tracks=tracks,players=players,audio=audio,expected=expected,
             reserve=frames and frames*16,load=load}
   end
 end

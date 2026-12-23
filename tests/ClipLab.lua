@@ -153,5 +153,5 @@ local function tick()
   end
   r.defer(tick)
 end
-lab.start(true)
+lab.start()
 r.defer(tick)

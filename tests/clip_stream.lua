@@ -15,7 +15,8 @@ r.atexit(lab.stop)
 assert(lab.queue and #lab.lanes==8,'Regenerate the stream fixture')
 local read,now=r.gmem_read,r.time_precise
 lab.queue(choices,1)
-lab.start(true)
+assert(r.GetCursorPosition()==0 and r.GetSetRepeatEx(project,-1)==0,'Start at zero without repeat')
+lab.start()
 local checked,worst,minimum=0,0,1
 local deadline=now()+40
 local function finish(err)
@@ -43,7 +44,7 @@ local function tick()
       local ref=16*(i-1)+phase+1
       local edge=read(base+60+index)*32
       if phase>0 then minimum=math.min(minimum,edge) end
-      if read(p+1)~=1 or read(p+2)~=index or read(base+24+index)~=phase or
+      if read(p+1)~=1 or read(p+2)~=checked or read(base+24+index)~=phase or
         not (phase==0 or edge>.985 and edge<=1.001) or
         not (math.abs(a-2864.8)<7 and math.abs(64*b/a-ref)<.18) then
         return finish(('Lane %d expected %d got %.3f, edge %.4f, phase %d, sum %.2f'):format(

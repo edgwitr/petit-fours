@@ -14,7 +14,7 @@ return function(lab)
   local function late(n)
     if n==0 then return false end
     local pos=r.GetPlayPosition2()
-    return count()~=n or (n-1)%4~=math.floor(pos/seconds) or seconds-pos%seconds<.05
+    return count()~=n or read(lab.bank.stride+34+4*((n-1)%4))~=math.floor(pos/seconds) or seconds-pos%seconds<.05
   end
   local function prepare(i,base,n,page)
     local row=lab.versions[lab.dirs[i]] or lab.rows[i]

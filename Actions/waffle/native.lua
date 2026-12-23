@@ -46,10 +46,10 @@ function N.open(project,track,draft,title,live)
     if r.CountTrackMediaItems(track)>0 then
       origin=4*math.ceil(r.TimeMap2_timeToQN(project,r.GetProjectLength(project))/4)
     end
-    if live then origin=math.max(origin,16) end
     self.origin=origin
     local item=assert(r.CreateNewMIDIItemInProj(track,origin,origin+self.bars*4,true))
     self.item=item
+    if live then r.SetMediaItemInfo_Value(item,"B_MUTE",1) end
     if not r.GetSetMediaItemInfo_String(item,'P_EXT:PetitFoursDraft',self.id,true) then
       r.DeleteTrackMediaItem(track,item)
       error('Could not mark MIDI draft')
