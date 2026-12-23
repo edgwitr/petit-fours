@@ -60,9 +60,19 @@ local function stop()
   end
   dirty,deferred,printing,click=false,false,nil,nil
 end
+-- Only an empty, fully collapsed folder can lend its cells to its children.
+local function sceneRow(i)
+  local t=ordinary and tracks[i]
+  if not t or r.GetMediaTrackInfo_Value(t,'I_FOLDERCOMPACT')~=2
+    or r.GetMediaTrackInfo_Value(t,'I_FOLDERDEPTH')~=1 or r.CountTrackMediaItems(t)>0 then return false end
+  for _,c in ipairs(content[i]) do
+    if c.file or c.kind or #c>0 then return false end
+  end
+  return true
+end
 local function selectCell(i,col,group)
   if i and (not tracks[i] or not group and content[i] and content[i].bypass) then return end
-  if not launch.select(choices,#tracks,i,col,group) then return end
+  if not launch.select(choices,#tracks,i,col,group,not lab and col~=0) then return end
   if lab then lab.publish(not i)
   elseif col~=0 then start() end
 end
@@ -221,7 +231,9 @@ local function frame()
         k=0
       elseif k==13 and not locked and tracks[focusI] then
         local clip=content[focusI] and content[focusI][focusJ]
-        if not ordinary or clip and (clip.kind or #clip>0) then
+        if sceneRow(focusI) then
+          ui.pending=function() selectCell(focusI,focusJ,true) end
+        elseif not ordinary or clip and (clip.kind or #clip>0) then
           ui.pending=function() selectCell(focusI,focusJ) end
         end
       end
@@ -309,7 +321,7 @@ local function frame()
     if modal and hot[2]<5 and (not hot[1] or tracks[hot[1]]) then
       focusI,focusJ=hot[1] or focusI,column(hot[2])
     end
-    ui.pending=function() selectCell(hot[1],column(hot[2])) end
+    ui.pending=function() selectCell(hot[1],column(hot[2]),hot[1] and sceneRow(hot[1])) end
   end
   if #tracks==0 then
     ui.text(0,4,g.w,'Add a track',5,13,true)
@@ -417,11 +429,22 @@ local function frame()
         local phase=lab and base and r.gmem_read(base+24+bar%4) or 0
         local played=active and (lab.versions[r.gmem_read(base+56+bar%4)] or lab.rows[i])
         local length=played and played[active] and played[active].bars or 1
+        local group=sceneRow(i)
         local target=choices[i]
+        if group then
+          target=nil
+          for child=i+1,launch.folderEnd(project,i) do
+            if not content[child].bypass then
+              if target and target~=choices[child] then target=nil break end
+              target=choices[child]
+            end
+          end
+        end
         if inset==25 then
           if ordinary then names[i]=ui.name(tracks[i]) end
           ui.text(pad,y-3,mini and w or w-48,names[i],4,15,mini)
           local status=content[i] and (content[i].bypass or lab and content[i].arrangement and not base) and 'Thru' or active==0 and 'Rest' or active and ('%d/%d'):format(phase+1,length) or ''
+          if group then status='Group' end
           local muted=r.GetMediaTrackInfo_Value(tracks[i],'B_MUTE')==1
           if not mini then ui.text(g.w-pad-45,y-3,45,muted and 'Mute' or status,muted and 7 or 5,13,true) end
         end
@@ -429,6 +452,13 @@ local function frame()
           local col=column(j)
           local x=pad+(j-1)%cols*width
           local top=y+inset+(j-1)//cols*height
+          if group then
+            local title=col==0 and (width<42 and '–' or 'Rest') or 'S'..col
+            local function playGroup() selectCell(i,col,true) end
+            ui.button(x,top,width-4,title,not locked and playGroup,target==col and 5,height-5)
+            if modal and focusI==i and focusJ==col then ui.box(x,top,width-4,2,8) end
+            goto nextCell
+          end
           local row=content[i]
           local clip=row and col>0 and (row[col] or {})
           local bars=clip and clip.bars or 1
@@ -495,6 +525,7 @@ local function frame()
           if on and col>0 then
             ui.box(x+3,top+height-10,math.floor((width-10)*(phase+q%4/4)/length),3,1)
           end
+          ::nextCell::
         end
       end
     end
@@ -516,7 +547,7 @@ local function frame()
     end
   end
   if action then
-    if editing and editI and content[editI] and content[editI].folder then
+    if editing and editI and content[editI] and content[editI].folder and not sceneRow(editI) then
       focusI,focusJ=editI,editJ
       editCell(action)
       revision=version()

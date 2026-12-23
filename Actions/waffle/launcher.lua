@@ -28,7 +28,7 @@ function M.listen(project)
 end
 
 -- REAPER keeps a folder's descendants contiguous, including folded tracks.
-local function folderEnd(project,row)
+function M.folderEnd(project,row)
   local parent=r.GetTrack(project,row-1)
   if not parent then return row end
   local depth=r.GetTrackDepth(parent)
@@ -40,10 +40,11 @@ local function folderEnd(project,row)
   return last
 end
 
-function M.select(choices,n,row,col,group)
+function M.select(choices,n,row,col,group,cold)
   local first,last=row or 1,row or n
-  if group then first,last=row+1,folderEnd(0,row) end
+  if group then first,last=row+1,M.folderEnd(0,row) end
   if first>last or last>n then return false end
+  if group and cold then for i=1,n do choices[i]=0 end end
   for i=first,last do choices[i]=col end
   return true
 end
@@ -75,7 +76,7 @@ local function request(row,col,group)
   assert(math.type(row)=='integer' and row>=0 and row<=r.CountTracks(project),'Invalid track')
   maxCols=maxCols or dofile(dir..'bank.lua').maxCols
   assert(math.type(col)=='integer' and col>=0 and col<=maxCols,'Invalid column')
-  if group then assert(folderEnd(project,row)>row,'Choose a folder track') end
+  if group then assert(M.folderEnd(project,row)>row,'Choose a folder track') end
   local id=key(project)
   local queue=get(id)
   if queue~='' then

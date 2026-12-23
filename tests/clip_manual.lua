@@ -293,6 +293,31 @@ press(' ',2,2,0)
 assert(choice(4)==7 and not playing)
 exit()
 gfx.w=oldW
+local originalCount,originalInfo=r.CountTrackMediaItems,r.GetMediaTrackInfo_Value
+local compact=2
+r.CountTrackMediaItems=function(t) return t==1 and 0 or originalCount(t) end
+r.GetMediaTrackInfo_Value=function(t,k)
+  if t==1 and k=='I_FOLDERCOMPACT' then return compact end
+  if t==1 and k=='I_FOLDERDEPTH' then return 1 end
+  return originalInfo(t,k)
+end
+-- The empty parent has no player. Lane 1 belongs to track 2.
+local setPlayer=r.TrackFX_SetParam
+r.TrackFX_SetParam=function(t,i,k,v) return setPlayer(t,i,k,k==0 and v+1 or v) end
+manual{dock=false}
+click(110,143)
+assert(playing and choice(1)==2 and choice(2)==2 and choice(3)==2 and choice(4)==0)
+remote.launch(5,4)
+send('3')
+assert(choice(1)==3 and choice(2)==3 and choice(3)==3 and choice(4)==4)
+click(310,143)
+assert(choice(1)==0 and choice(2)==0 and choice(3)==0 and choice(4)==4)
+compact=0
+send('2')
+assert(choice(1)==0 and choice(4)==4)
+exit()
+r.CountTrackMediaItems,r.GetMediaTrackInfo_Value=originalCount,originalInfo
+r.TrackFX_SetParam=setPlayer
 local screen=gfx
 gfx=nil
 local clips=pf.clips
