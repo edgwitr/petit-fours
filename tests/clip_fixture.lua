@@ -7,8 +7,19 @@ return function(lengths)
     assert(audio or path:match('PetitClipLab%.RPP$'),'Open the generated Clip Lab project')
     assert(r.CountTracks(0)==3 and r.CountMediaItems(0)==3)
     local tracks={r.GetTrack(0,0),r.GetTrack(0,1),r.GetTrack(0,2)}
-    local rows=dofile(dir..'../Actions/waffle/clips.lua').read(nil,nil,bank)
-    if audio then rows={{{},{},{},{}},{{},{},{},{}},assert(rows[1])} end
+    local rows={}
+    for i,t in ipairs(tracks) do
+      local row={{},{},{},{}}
+      rows[i]=row
+      if not audio or i==3 then
+        local item=r.GetTrackMediaItem(t,0)
+        assert(bank.notes(item,r.GetActiveTake(item),0,16,function(a,b,ch,p,v)
+          local col=1+math.floor(a/4)
+          local base=4*(col-1)
+          table.insert(row[col],{a-base,math.min(4,b-base),ch,p,v})
+        end))
+      end
+    end
     assert(#rows==3)
     local spans=lengths or {audio and {1,1,1,1} or {3,2,1,1},{1,2,1,1},{1,1,1,4}}
     local players,expected={},{}

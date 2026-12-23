@@ -84,18 +84,6 @@ for _,bars in ipairs{1,2,4,8,16} do
   assert(take[bars][1]==4*(bars-1) and take[bars][2]==4*bars)
   if bars>1 then assert(take[1][2]==1) end
 end
--- With the loop starting at bar six, the next downbeat wraps to the chosen loop start.
-pos=17.25
-rec=capture(0,1,'Lead',1,true)
-send(144,67,93,62,0,10)
-pos=10.1
-assert(not rec:frame(ui,0,true))
-send(128,67,0,62,0,10.5)
-pos=11
-assert(not rec:frame(ui,0,true))
-pos=12.1
-local shifted=rec:frame(ui,0,true)
-assert(#shifted==1 and shifted[1][1]==0 and shifted[1][2]==1)
 pos=5
 rec=capture(0,1,'Lead',2,true)
 for i=6,9 do assert(not frame(i)) end

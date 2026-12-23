@@ -28,14 +28,17 @@ assert(not read()[5] or not read()[5].file,'Cell Undo')
 r.Undo_DoRedo2(0)
 assert(read()[5].file==original,'Cell Redo')
 assert(add(0)==5 and r.CountMediaItems(0)==1)
-assert(not pcall(add,0) and not pcall(add,1),'Protect item and arrangement cell')
+assert(not pcall(add,0) and not read()[1].kind,'Protect item without populating a cell')
 r.Undo_DoUndo2(0)
 assert(r.CountMediaItems(0)==0 and read()[5].file==original,'Item Undo')
 r.Undo_DoRedo2(0)
+local perf=assert(loadfile(dir..'waffle/performance.lua'))(dofile(dir..'waffle/bank.lua'))
+local function item(i) return perf.item(r.GetTrackMediaItem(track(),i)) end
 local function check()
   local row=read()
-  assert(#row[1]==5 and #row[5]==5 and row[5].file==original)
-  for i,v in ipairs(row[1]) do
+  local notes=item(0)
+  assert(not row[1].kind and #notes==5 and #row[5]==5 and row[5].file==original)
+  for i,v in ipairs(notes) do
     for j=1,5 do assert(math.abs(v[j]-row[5][i][j])<1e-6,'Note mismatch '..i..'/'..j..' '..v[j]..' vs '..row[5][i][j]) end
   end
 end
@@ -70,7 +73,8 @@ local function verify()
     assert(out['0/36']==112 and out['1740/38']==45 and out['780/42']==48,'Swing or velocities')
     return out
   end
-  local a,b=events(row[2]),events(row[6])
+  assert(not row[2].kind)
+  local a,b=events(item(1)),events(row[6])
   for k,v in pairs(a) do assert(b[k]==v,k) end
 end
 verify()

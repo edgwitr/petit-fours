@@ -63,12 +63,18 @@ for it in pairs(items) do
   end
 end
 assert(count==3 and table.concat(peaks)=='012')
+local length=reaper.GetProjectLength
+reaper.GetProjectLength=function() return 0 end
+items={}
+p.append(ui,{{track=tracks[1],row=row,{clip=row[1],col=1,start=0,bars=1}}})
+assert(next(items).a==0)
+reaper.GetProjectLength=length
 local audioRow={folder='/song',{kind='wav',count=4,page=true,file='5.wav',bars=4}}
 local history=p.begin{lanes={1},rows={audioRow},tracks=tracks,bank=bank}
 mem[136]=0
 for i,phase in ipairs{0,1,1,2} do bar(i,1,phase) p.poll(history) end
 assert(not history.lost and #history[1]==2 and history[1][2].offset==1 and history[1][2].bars==2)
-local area,snap,pinned='mcp',1,false
+local area,snap='mcp',1
 reaper.GetMousePosition=function() return 800,200 end
 reaper.GetThingFromPoint=function() return nil,area end
 reaper.GetTrackFromPoint=function() return tracks[2],0 end
@@ -77,17 +83,17 @@ reaper.GetSet_ArrangeView2=function(_,set,x,x2) assert(not set and x==800 and x2
 reaper.GetToggleCommandState=function(cmd) assert(cmd==1157) return snap end
 reaper.SnapToGrid=function(_,pos) return math.floor(pos) end
 local function drop(col)
-  p.drop(ui,{{track=tracks[2]}},row,col,{save=function() pinned=true end})
+  p.drop(ui,row,col)
 end
 items={}
 drop(5)
-assert(not next(items) and not pinned)
+assert(not next(items))
 area,fail='arrange',true
-assert(not pcall(drop,5) and not next(items) and not pinned)
+assert(not pcall(drop,5) and not next(items))
 fail=false
 drop(5)
 local wavItem=next(items)
-assert(pinned and wavItem.track==tracks[2] and wavItem.D_POSITION==5 and wavItem.D_LENGTH==8 and wavItem.D_PLAYRATE==.25)
+assert(wavItem.track==tracks[2] and wavItem.D_POSITION==5 and wavItem.D_LENGTH==8 and wavItem.D_PLAYRATE==.25)
 items={}
 row[1].bars,snap=1,0
 drop(1)
@@ -95,11 +101,11 @@ local midiItem=next(items)
 assert(midiItem.track==tracks[2] and midiItem.a==5.25 and midiItem.note[2]==3840 and row[1][1][2]==12)
 items={}
 local beat=dofile('Actions/waffle/rhythm.lua').notes(36,13,5,-1)
-p.insert(ui,{},beat,tracks[2],5.25,bank)
+p.insert(ui,beat,tracks[2],5.25)
 local generated=next(items)
 local events=bank.events(beat,960)
 assert(generated.note[1]==events[#events-1][1] and generated.note[2]==events[#events][1])
-print('Drop: target, snap on/off, folder pin, MIDI clipping, WAV rate, cancellation and rollback OK')
+print('Drop: target, snap on/off, MIDI clipping, WAV rate, cancellation and rollback OK')
 mem[82]=10
 p.poll(log)
 assert(log.lost and not pcall(p.append,ui,log))
@@ -124,7 +130,6 @@ r.TakeIsMIDI=function() return true end
 local draft=p.item(source)
 assert(#draft==1 and draft.bars==2 and draft[1][1]==0 and draft[1][2]==8)
 -- Four source beats, double speed, slipped by half a project beat.
-local read=dofile('Actions/waffle/clips.lua').read
 local info=r.GetMediaItemInfo_Value
 local props={D_POSITION=8,D_LENGTH=4.25,B_LOOPSRC=1}
 r.GetMediaItemInfo_Value=function(_,k) return props[k] or 0 end
@@ -138,17 +143,12 @@ r.MIDI_GetNote=function(_,i) return true,false,i==1,.5,2,2,60,90 end
 local loop=p.item(source)
 assert(loop.bars==2 and #loop==3 and loop[1][1]==0 and loop[1][2]==.5)
 assert(loop[2][1]==1.75 and loop[2][2]==2.5 and loop[3][1]==3.75 and loop[3][2]==4.25)
-local row=read({source},nil,bank)[1]
-assert(not row.bypass and #row[3]==3 and row[3][3][2]==4 and #row[4]==0)
 props.D_LENGTH=1.75
 assert(#p.item(source)==1)
-props.D_LENGTH=100
-row=read({source},nil,bank)[1]
-assert(#row[3]==3 and #row[4]==2 and #row==4)
 r.GetMediaSourceLength=function() return 0,true end
-assert(not pcall(p.item,source) and read({source},nil,bank)[1].bypass)
+assert(not pcall(p.item,source))
 r.GetMediaItemInfo_Value=info
-print('Looped MIDI: rate, slip, muted note, exact end, partial repeats, four-bar preview and invalid period OK')
+print('Looped MIDI: rate, slip, muted note, exact end, partial repeats, invalid period OK')
 r.TakeIsMIDI=function() return false end
 local closed=0
 r.CreateTakeAudioAccessor=function() return source end

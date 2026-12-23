@@ -23,7 +23,7 @@ reaper={
   CountTrackMediaItems=function() return 1 end,GetTrackMediaItem=function(i) return i end,
   GetMediaItemInfo_Value=function(_,k) return k=='D_LENGTH' and 16 or 0 end,
   GetActiveTake=function(i) return i end,TakeIsMIDI=function() return true end,
-  MIDI_CountEvts=function() return true,1 end,
+  MIDI_CountEvts=function() return true,1,0,0 end,
   MIDI_GetNote=function(i) return true,false,false,0,1,0,60+i,90 end,
   MIDI_GetProjQNFromPPQPos=id,TimeMap2_timeToQN=id,TimeMap2_QNToTime=id,
   TrackFX_GetFXName=function() return true,'Clip Lab' end,TrackFX_GetParamName=function() return true,'Session' end,
@@ -173,7 +173,14 @@ r.TimeMap_GetTimeSigAtTime=function() return 4,4,100 end
 r.CountTempoTimeSigMarkers=function() return 0 end
 r.GetSetMediaTrackInfo_String=function() return true,'' end
 r.EnumerateFiles=noop
-r.file_exists=function() return false end
+r.file_exists=function() return true end
+local open=io.open
+local midi=dofile('Actions/waffle/bank.lua').encode({bars=1,ppq=960,{0,1,0,61,90}})
+local function midfile() return {read=function() return midi end,close=noop} end
+io.open=midfile
+local preview=dofile('Actions/waffle/lab.lua')
+assert(not preview.rows[1][1].kind and #preview.rows[1][1]==0)
+r.GetSetMediaTrackInfo_String=function(t) return true,r.CountTrackMediaItems(t)==0 and '' or 'v2|1:1:Clips/test.mid|' end
 local value=r.GetMediaTrackInfo_Value
 r.GetMediaTrackInfo_Value=function(t,k) return k=='I_FXEN' and 1 or value(t,k) end
 local function add(t,_,_,where)
@@ -331,12 +338,8 @@ remote.stop()
 frame()
 exit()
 left,right=4,20
-local getNote=r.MIDI_GetNote
-r.MIDI_GetNote=function(i) return true,false,false,4,5,0,60+i,90 end
-local preview=dofile('Actions/waffle/lab.lua')
-assert(preview.origin==4 and preview.rows[4][1][1][1]==0)
 clips.launch(4,2)
-assert(cursor==4 and left==4 and right==20 and mem[6]==4)
+assert(cursor==0 and left==0 and right==16)
 assert(playing and choice(4)==2 and choice(1)==0)
 remote.scene(3)
 remote.launch(4,6)
@@ -347,13 +350,9 @@ remote.stop()
 frame()
 assert(not playing and mem[0]==0 and #fx[4]==1 and not next(state))
 exit()
-assert(cursor==7 and left==4 and right==20 and rep==0)
-r.MIDI_GetNote=getNote
-left,right=5,21
-assert(preview.bank.loopOrigin(project)==0)
+assert(left==4 and right==20 and cursor==7)
 left,right=2,6
 clips.launch(4,1)
-assert(cursor==0 and left==0 and right==16 and mem[6]==0)
 current={}
 frame()
 assert(not playing and mem[0]==0 and #fx[4]==1 and not next(state))
@@ -391,11 +390,11 @@ exit()
 local path=arg[1] or '/tmp'
 r.EnumProjects=function() return current,path..'/test.RPP' end
 r.GetSetMediaTrackInfo_String=function(t)
-  return true,t==1 and 'v1|5:1:Clips/01/1.wav|' or ''
+  return true,t==1 and 'v2|1:1:Clips/test.mid|5:1:Clips/01/1.wav|' or 'v2|1:1:Clips/test.mid|'
 end
 r.file_exists=function() return true end
-local open=io.open
 io.open=function(file,mode)
+  if file:match("%.mid$") then return midfile() end
   assert(file==path..'/Clips/01/1.wav' and mode=='rb')
   local fmt=string.pack('<I2I2I4I4I2I2',1,1,48000,96000,2,16)
   local wav='RIFF'..string.pack('<I4',38)..'WAVEfmt '..string.pack('<I4',16)..fmt..'data'..string.pack('<I4',2)..'xx'
@@ -524,6 +523,7 @@ key=32 frame()
 assert(undo and not playing and #fx[1]==1 and metadata:find('5:4:'))
 exit()
 r.TakeIsMIDI=function() return true end
+metadata="v2|1:1:Clips/test.mid|5:1:Clips/01/1.wav|"
 manual()
 r.TrackFX_AddByName=function(t,name,...)
   if name:find('MIDI') then return -1 end

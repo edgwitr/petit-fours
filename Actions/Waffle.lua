@@ -9,7 +9,7 @@ local lookup,labelKey=dofile(dir..'clip_keys.lua')(opts)
 local preview=loadLab(nil,nil,opts.source)
 local lab
 local cells=dofile(dir..'cells.lua')
-local content,bank,origin=preview.rows,preview.bank,preview.origin
+local content,bank=preview.rows,preview.bank
 local performance=assert(loadfile(dir..'performance.lua'))(bank)
 local editor,log,printing,click,drag
 -- Keep temporary players out of the cell assignment undo point.
@@ -148,7 +148,7 @@ local function editCell(action)
       local phase=0
       if clip and lab then
         local base=bases[i]
-        local slot=math.floor((r.TimeMap2_timeToQN(project,r.GetPlayPositionEx(project))-lab.origin)/4)%4
+        local slot=math.floor(r.TimeMap2_timeToQN(project,r.GetPlayPositionEx(project))/4)%4
         assert(not deferred and base and choices[i]==j and r.gmem_read(base+33+4*slot)==j
           and r.gmem_read(base+34+4*slot)==slot and r.gmem_read(base+56+slot)==(lab.dirs[i] or 0),
           'Launch this MIDI cell and wait for playback before overdubbing')
@@ -156,7 +156,7 @@ local function editCell(action)
       end
       editor=dofile(dir..'record.lua')(project,tracks[i],names[i]..'  /  S'..j,bars,lab~=nil,phase,clip)
     elseif result=='midi' then
-      editor=native.open(project,tracks[i],content[i][j] or {},names[i]..'  /  S'..j,lab and lab.origin+16)
+      editor=native.open(project,tracks[i],content[i][j] or {},names[i]..'  /  S'..j,lab~=nil)
     else
       if editor and not lab then choices[i]=j end
       editor=nil
@@ -180,7 +180,7 @@ local function refresh()
       if t~=r.GetTrack(project,i-1) then changed=true break end
     end
   end
-  if not changed and (lab or origin==bank.loopOrigin(project)) and revision==version() then return end
+  if not changed and revision==version() then return end
   if not changed and lab and lab.intact() then revision=version() return end
   revision=version()
   stop()
@@ -189,7 +189,7 @@ local function refresh()
   for i,t in ipairs(tracks) do previous[t]=choices[i] end
   local nextLab=loadLab()
   if nextLab.rows[1] and content[1] and nextLab.rows[1].folder~=content[1].folder then cells.copy=nil end
-  tracks,content,origin=nextLab.tracks,nextLab.rows,nextLab.origin
+  tracks,content=nextLab.tracks,nextLab.rows
   if changed then focusI,focusJ,scroll=1,offset+1,0 end
   for i,t in ipairs(tracks) do names[i],choices[i]=ui.name(t),previous[t] or 1 end
 end
@@ -300,7 +300,7 @@ local function frame()
   end
   local editI,editJ,drop
   if shortcuts[k] then editI,editJ=focusI,focusJ end
-  local q=lab and r.TimeMap2_timeToQN(0,r.GetPlayPosition())-lab.origin or 0
+  local q=lab and r.TimeMap2_timeToQN(0,r.GetPlayPosition()) or 0
   local bar=math.floor(q/4)
   ui.theme()
   ui.box(0,0,g.w,g.h,1)
@@ -320,7 +320,7 @@ local function frame()
         drag=nil
         if d.moved then
           if mx>=0 and mx<g.w and my>=0 and my<g.h then drop=d
-          elseif not lab then ui.pending=function() performance.drop(ui,content,d.row,d.col,bank) end end
+          elseif not lab then ui.pending=function() performance.drop(ui,d.row,d.col) end end
         else ui.pending=d.tap end
       elseif d.moved and r.TrackCtl_SetToolTip then
         local t,pos
@@ -369,7 +369,7 @@ local function frame()
     end
   elseif paging and editing and not lab and k==56 then
     ui.pending=function()
-      performance.drop(ui,content,content[focusI],focusJ,bank,tracks[focusI],r.GetCursorPosition())
+      performance.drop(ui,content[focusI],focusJ,tracks[focusI],r.GetCursorPosition())
     end
   elseif editing and not lab and k==104 then
     ui.pending=function()
@@ -506,7 +506,7 @@ local function frame()
         if inset==25 then
           if ordinary then names[i]=ui.name(tracks[i]) end
           ui.text(pad,y-3,mini and w or w-48,names[i],4,15,mini)
-          local status=content[i] and (content[i].bypass or lab and content[i].arrangement and not base) and 'Thru' or active==0 and 'Rest' or active and ('%d/%d'):format(phase+1,length) or ''
+          local status=content[i] and (content[i].bypass or lab and not base) and 'Thru' or active==0 and 'Rest' or active and ('%d/%d'):format(phase+1,length) or ''
           if group then status='Group' end
           local muted=r.GetMediaTrackInfo_Value(tracks[i],'B_MUTE')==1
           if not mini then ui.text(g.w-pad-45,y-3,45,muted and 'Mute' or status,muted and 7 or 5,13,true) end

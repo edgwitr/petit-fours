@@ -62,7 +62,7 @@ function C.commit(ui,bank,rows,changes,editor,project)
     local undo={}
     local ok,err=pcall(function()
       for k,v in ipairs(rows) do
-        if changes[k] or v.folder and not v.saved and not v.source then
+        if changes[k] or v.folder and not v.saved then
           local _,old=r.GetSetMediaTrackInfo_String(v.track,bank.key,'',false)
           undo[v]=old or ''
           bank.save(changes[k] or v)
@@ -101,7 +101,7 @@ function C.edit(ui,bank,rows,i,j,action,editor)
   local row=rows[i]
   local clip=row[j] or {}
   local canEdit=clip.kind~='wav' and not clip.missing
-  assert(not row.bypass,'Thru: enable track FX and check for repeated MIDI items')
+  assert(not row.bypass,'Save the project and enable track FX')
   if action=='menu' then
     g.x,g.y=g.mouse_x,g.mouse_y
     local extra,commands

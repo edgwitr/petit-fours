@@ -98,15 +98,15 @@ function P.target()
   return track,math.max(0,pos)
 end
 
-function P.drop(ui,rows,row,col,bank,track,pos)
+function P.drop(ui,row,col,track,pos)
   if not track then track,pos=P.target() end
   if not track then return end
   local clip=row[col]
   assert(clip and clip.kind,'Choose a populated cell')
-  P.insert(ui,rows,clip,track,pos,bank,row.folder,col)
+  P.insert(ui,clip,track,pos,row.folder,col)
 end
 
-function P.insert(ui,rows,clip,track,pos,bank,folder,col)
+function P.insert(ui,clip,track,pos,folder,col)
   local origin=r.TimeMap2_timeToQN(0,pos)/4
   transaction(ui,col and 'Copy clip to arrangement' or 'Insert rhythm',function(items)
     write(track,folder,origin,{clip=clip,col=col,start=0,bars=clip.bars},items)
@@ -114,10 +114,6 @@ function P.insert(ui,rows,clip,track,pos,bank,folder,col)
       r.SelectAllMediaItems(0,false)
       local item=next(items)
       r.SetMediaItemSelected(item,true)
-    end
-    -- The new item could otherwise hide the destination's numbered folder.
-    for _,dest in ipairs(rows) do
-      if dest.track==track and (col or dest.folder) and not dest.saved and not dest.source then bank.save(dest) end
     end
   end)
 end
@@ -130,8 +126,7 @@ function P.append(ui,log)
     total=total+#line
   end
   assert(total>0,'No played cells')
-  -- Keep the four launcher source bars clear, even in an empty project.
-  local origin=math.max(4,math.ceil(r.TimeMap2_timeToQN(0,r.GetProjectLength(0))/4-1e-8))
+  local origin=math.max(0,math.ceil(r.TimeMap2_timeToQN(0,r.GetProjectLength(0))/4-1e-8))
   transaction(ui,'Append Waffle performance',function(items,tracks)
     for _,line in ipairs(log) do
       local audio
@@ -185,7 +180,7 @@ function P.item(item)
   if r.TakeIsMIDI(take) then
     local draft={bars=math.ceil(span/4-1e-7),ppq=960}
     assert(draft.bars<=bank.maxBars,'Item too long')
-    assert(bank.notes(item,take,origin,origin+span,true,function(a,b,ch,p,v)
+    assert(bank.notes(item,take,origin,origin+span,function(a,b,ch,p,v)
       draft[#draft+1]={a-origin,b-origin,ch,p,v}
     end))
     return draft

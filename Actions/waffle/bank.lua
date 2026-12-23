@@ -120,24 +120,11 @@ function B.overdub(clip,take)
   return out
 end
 
--- Keep partial or off-grid REAPER loops available for restoration on stop.
-function B.loopOrigin(project)
-  local r=reaper
-  local a,b=r.GetSet_LoopTimeRange2(project,false,true,0,0,false)
-  if a<=0 or b<=a then return 0 end
-  local q=r.TimeMap2_timeToQN(project,a)
-  local first=4*math.floor(q/4+.5)
-  if first>=0 and math.abs(q-first)<1e-6 and math.abs(r.TimeMap2_timeToQN(project,b)-first-16)<1e-6 then
-    return first
-  end
-  return 0
-end
-
 -- PPQ conversion already includes the take offset and playback rate.
-function B.notes(item,take,first,last,strict,emit)
+function B.notes(item,take,first,last,emit)
   local r=reaper
   local ok,count,cc,text=r.MIDI_CountEvts(take)
-  if not ok or strict and (cc~=0 or text~=0) then return false,'Use a notes-only MIDI item' end
+  if not ok or cc~=0 or text~=0 then return false,'Use a notes-only MIDI item' end
   local period,total=0,0
   if r.GetMediaItemInfo_Value(item,'B_LOOPSRC')~=0 then
     local size,qn=r.GetMediaSourceLength(r.GetMediaItemTake_Source(take))
@@ -344,8 +331,8 @@ local function extend(row,col)
   for j=#row+1,col do row[j]={} end
 end
 
-function B.row(folder,number,track,source,samples)
-  local row={folder=folder,track=track,source=source,{},{},{},{}}
+function B.row(folder,number,track,samples)
+  local row={folder=folder,track=track,{},{},{},{}}
   local ok,s=reaper.GetSetMediaTrackInfo_String(track,B.key,'',false)
   row.assignment=ok and s or ''
   if ok and s~='' then
@@ -368,7 +355,7 @@ function B.row(folder,number,track,source,samples)
         row[col]={file=file,bars=tonumber(bars),missing=true}
       end
     end
-  elseif not source then
+  else
     local dir=('Clips/%02d/'):format(number)
     local function load(name,col)
       extend(row,col)
@@ -382,12 +369,6 @@ function B.row(folder,number,track,source,samples)
       local col,ext=name:lower():match('^([1-9]%d*)%.(%w+)$')
       if ext=='mid' or ext=='midi' or ext=='wav' then load(name,tonumber(col)) end
       i=i+1
-    end
-  end
-  if source then
-    for col,notes in ipairs(source) do
-      if #notes>0 then notes.kind,notes.bars='mid',1 end
-      if not row[col].file then row[col]=notes end
     end
   end
   return row
@@ -408,7 +389,6 @@ function B.edit(row,col,path,bars,body)
   local nextRow=table.move(row,1,#row,1,{})
   extend(nextRow,col)
   nextRow.folder,nextRow.track,nextRow.bypass=row.folder,row.track,row.bypass
-  nextRow.source,nextRow.arrangement=row.source,row.arrangement
   if type(path)=='table' then
     nextRow[col]=path
   elseif path then
@@ -441,7 +421,7 @@ function B.edit(row,col,path,bars,body)
     assert(old.kind,'Empty clip')
     nextRow[col]=withBars(old,bars)
   else
-    nextRow[col]=row.source and row.source[col] or {}
+    nextRow[col]={}
   end
   return nextRow
 end

@@ -7,22 +7,20 @@ assert(r.GetPlayState()==0,'Stop transport before opening Waffle')
 local bank=dofile(dir..'bank.lua')
 local preview=not tracks
 local lab
-local origin=source and 0 or bank.loopOrigin(project)
 if source then
   lab=source(project,path,bank)
 else
   tracks=dofile(dir..'project.lua')(project,tracks)
   local folder=path:match('^(.+)[/\\]')
-  lab={tracks=tracks,rows=dofile(dir..'clips.lua').read(tracks,folder,bank,origin)}
+  lab={tracks=tracks,rows=dofile(dir..'clips.lua').read(tracks,folder,bank)}
 end
-lab.bank,lab.project,lab.origin=bank,project,origin
+lab.bank,lab.project=bank,project
 if preview then return lab end
 tracks=lab.tracks
 local rows=lab.rows
 r.gmem_attach('PetitFoursClipLab4')
 local read,write=r.gmem_read,r.gmem_write
 assert(read(0)==0,'Clip Lab already running')
-write(6,origin) -- Project quarter note of the first launcher bar.
 write(1,0) -- Automated plans use the individual lane addresses.
 local session=math.random(1,16777215)
 local reserve=printRow and 2*bank.printFrames or lab.reserve
@@ -182,7 +180,14 @@ local function start(loop)
           inputs[t]=lane*bank.stride+76
         end
       end
-      if row.arrangement then insert('stereo',0,3) end
+      -- A MIDI player already removes arrangement MIDI. Gate any other input before FX.
+      for j=0,r.CountTrackMediaItems(t)-1 do
+        local take=r.GetActiveTake(r.GetTrackMediaItem(t,j))
+        if take and (not row.midi or not r.TakeIsMIDI(take)) then
+          insert('stereo',0,3)
+          break
+        end
+      end
       if printRow==i then insert('stereo',r.TrackFX_GetCount(t),2) end
     end
   end
@@ -194,24 +199,23 @@ local function start(loop)
       if pump then pump() end
     end
   end
-  local first=r.TimeMap2_QNToTime(project,origin)
   if loop then
     local function range(set,a,b)
       return r.GetSet_LoopTimeRange2(project,set,true,a or 0,b or 0,false)
     end
     local a,b=range(false)
-    local finish=r.TimeMap2_QNToTime(project,origin+16)
+    local finish=r.TimeMap2_QNToTime(project,16)
     local repeatMode=r.GetSetRepeatEx(project,-1)
     restore=function()
       if not r.ValidatePtr(project,'ReaProject*') then return end
       local x,y=range(false)
-      if math.abs(x-first)<1e-6 and math.abs(y-finish)<1e-6 then range(true,a,b) end
+      if x==0 and math.abs(y-finish)<1e-6 then range(true,a,b) end
       if repeatMode==0 then r.GetSetRepeatEx(project,0) end
     end
-    range(true,first,finish)
+    range(true,0,finish)
     r.GetSetRepeatEx(project,1)
   end
-  r.SetEditCurPos(first,false,false)
+  r.SetEditCurPos(0,false,false)
   for _,v in ipairs(players) do
     assert(r.TrackFX_SetParam(v[1],v[2],1,session))
   end

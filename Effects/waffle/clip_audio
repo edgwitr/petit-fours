@@ -24,7 +24,7 @@ printing ? (
   frames_wanted>gmem[5] ? (gmem[3]=-1; printing=0;);
 );
 step=tempo/(60*srate);
-start=beat_position-gmem[6];
+start=beat_position;
 wrapped=bar==3 && abs(last_end-16)<=step*2 && abs(start)<=step*2;
 !running || (abs(start-last_end)>step*2 && !wrapped) ? bar=-1;
 last_end=start+samplesblock*step;

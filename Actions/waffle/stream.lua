@@ -13,7 +13,7 @@ return function(lab)
   end
   local function late(n)
     if n==0 then return false end
-    local pos=r.GetPlayPosition2()-lab.origin/4*seconds
+    local pos=r.GetPlayPosition2()
     return count()~=n or (n-1)%4~=math.floor(pos/seconds) or seconds-pos%seconds<.05
   end
   local function prepare(i,base,n,page)

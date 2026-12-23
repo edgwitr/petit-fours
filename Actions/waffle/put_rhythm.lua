@@ -24,7 +24,7 @@ return function(track,notes,scene)
              'Choose an empty bar at the edit cursor')
     end
     local performance=assert(loadfile(dir..'performance.lua'))(bank)
-    performance.insert(ui,lab.rows,notes,track,pos,bank)
+    performance.insert(ui,notes,track,pos)
   end
   return #notes
 end

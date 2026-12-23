@@ -13,7 +13,6 @@ reaper={
     return false
   end,
   TimeMap2_QNToTime=function() return 2.4 end,
-  GetSet_LoopTimeRange2=function() return 0,0 end,
   gmem_write=function(k,v) mem[k]=v end,
   CountTrackMediaItems=function() return 0 end,
   GetMediaTrackInfo_Value=function(t,k) if k=='I_FXEN' then return 1 end assert(k=='IP_TRACKNUMBER') return t end,
@@ -225,10 +224,9 @@ assert(not pcall(cells.edit,ui,bank,rows,2,1,'midi'))
 for _,v in ipairs({saved,edited[2]}) do os.remove(dir..'/'..v.file) end
 print('MIDI: timing and retrigger OK')
 
--- Arrangement-backed slots fall through to the untouched notes after Clear.
-local source={{{0,.25,0,61,100}},{{0,1,0,67,88}},{},{}}
-local overlay=bank.row(dir,8,8,source)
-assert(overlay[1].kind=='mid' and overlay[1]==source[1])
+-- A saved MIDI cell edits independently of any arrangement notes.
+local overlay=bank.row(dir,8,8)
+overlay[1]={kind='mid',bars=1,{0,.25,0,61,100}}
 local native=dofile('Actions/waffle/native.lua')
 local original,item,take={},{},{}
 local selected,tag,removed=true,nil,0
@@ -281,9 +279,10 @@ r.MIDIEditor_GetTake=function() return take end
 e:show()
 assert(not e.failed and e:frame(ui,27,true)=='cancel')
 cells.edit(ui,bank,{overlay},1,1,e:read(bank.maxBars),e)
-local loaded=bank.row(dir,8,8,source)
-assert(removed==1 and loaded[1][1][1]==1/16 and loaded[1][1][4]==64 and loaded[2]==source[2])
-assert(bank.edit(loaded,1)[1]==source[1] and source[1][1][4]==61)
+local loaded=bank.row(dir,8,8)
+assert(removed==1 and loaded[1][1][1]==1/16 and loaded[1][1][4]==64 and not loaded[2].kind)
+bank.save(bank.edit(loaded,1))
+assert(not bank.row(dir,8,8)[1].kind)
 os.remove(dir..'/'..loaded[1].file)
 open():close()
 assert(removed==2)

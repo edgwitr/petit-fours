@@ -58,7 +58,7 @@ bank.maxBytes=limit
 assert(#clip.trim(0,1)==44+48*8)
 assert(os.remove(folder..'/'..clip.file))
 local pos,stall,calls=.2,false,0
-reaper.GetPlayPosition2=function() return 12+pos end
+reaper.GetPlayPosition2=function() return pos end
 reaper.time_precise=function() return 0 end
 reaper.gmem_read=function(i) return mem[i] or 0 end
 local function transfer(phase,bars,addr)
@@ -66,7 +66,7 @@ local function transfer(phase,bars,addr)
   if stall then pos=2.39 end
   return 4
 end
-local lab={origin=20,bank=bank,lanes={1},dirs={},versions={},rows={{{page=transfer,bars=4}}},buffers={{1000,1010,1020}}}
+local lab={bank=bank,lanes={1},dirs={},versions={},rows={{{page=transfer,bars=4}}},buffers={{1000,1010,1020}}}
 dofile('Actions/waffle/stream.lua')(lab)
 lab.queue({1},1)
 assert(mem[1]==3 and mem[155]==1000)
