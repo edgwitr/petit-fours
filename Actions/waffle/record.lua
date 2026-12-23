@@ -1,6 +1,6 @@
 -- Start on the next bar in Waffle, or the first attack while stopped.
 local r=reaper
-return function(project,track,title,bars,live)
+return function(project,track,title,bars,live,phase,overdub)
   local input=r.GetMediaTrackInfo_Value(track,'I_RECINPUT')
   assert(input>=0 and input&4096~=0,'Choose a MIDI input on the track (or Virtual MIDI Keyboard)')
   local device,channel=(input>>5)&63,input&31
@@ -20,7 +20,8 @@ return function(project,track,title,bars,live)
   local loop=bar*4
   local previous=live and r.GetPlayPositionEx(project)
   local pass=0
-  local start=live and (math.floor(previous/bar)+1)*bar or nil
+  local waitBars=overdub and bars-phase or 1
+  local start=live and (math.floor(previous/bar)+waitBars)*bar or nil
   local last=r.MIDI_GetRecentInputEvent(0)
   local function close(key,tick)
     local note=held[key]
@@ -82,7 +83,7 @@ return function(project,track,title,bars,live)
     if start and now-start>=duration then return #notes>0 and notes or 'cancel' end
     if start then return nil,math.floor((now-start)/bar)+1 end
   end
-  local capture={recording=true,live=live,close=function() end}
+  local capture={recording=true,live=live,overdub=overdub,close=function() end}
   function capture:frame(ui,k,enabled)
     if k==27 or not enabled or not r.ValidatePtr2(project,track,'MediaTrack*')
       or r.GetMediaTrackInfo_Value(track,'I_RECINPUT')~=input then return 'cancel' end
@@ -90,8 +91,8 @@ return function(project,track,title,bars,live)
     if not ok then r.ShowMessageBox(result,'Waffle',0) return 'cancel' end
     if result then return result end
     ui.text(6,4,gfx.w-12,title,4,16,true)
-    local label=not index and 'MIDI · play to start' or index<1 and 'MIDI · next bar'
-      or ('Recording MIDI · %d / %d'):format(index,bars)
+    local label=not index and 'MIDI · play to start' or index<1 and ('Starts in %d'):format(1-index)
+      or ('%s · %d / %d'):format(overdub and 'Overdub' or 'Recording MIDI',index,bars)
     ui.text(6,38,gfx.w-12,label,7,14,true)
     ui.text(6,68,gfx.w-12,'Esc · Cancel',5,13,true)
   end

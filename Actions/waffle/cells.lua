@@ -110,7 +110,11 @@ function C.edit(ui,bank,rows,i,j,action,editor)
     elseif clip.mono then
       extra,commands='New Tart track (mono)|New Granita track (mono)',{'slice','granita'}
     end
-    if not clip.file and not clip.kind then
+    if clip.kind=='mid' and not clip.missing then
+      extra=(extra and extra..'|' or '')..'Overdub MIDI'
+      commands=commands or {}
+      commands[#commands+1]='overdub'
+    elseif not clip.file and not clip.kind then
       extra=(extra and extra..'|' or '')..'>Record MIDI|1 bar|2 bars|4 bars|8 bars|<16 bars'
       commands=commands or {}
       for _,bars in ipairs{1,2,4,8,16} do commands[#commands+1]=bars end

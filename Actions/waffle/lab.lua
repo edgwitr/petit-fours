@@ -41,6 +41,7 @@ for lane,i in ipairs(lanes) do
   local base=lane*bank.stride
   for k=8,13 do write(base+k,0) end
   write(base+2,0)
+  write(base+76,0)
   for _,k in ipairs{64,65,74,75} do write(base+k,0) end
   if row.width>0 then
     lab.buffers=lab.buffers or {}
@@ -88,16 +89,23 @@ end
 local old=r.GetCursorPosition()
 local stopped=false
 local inserted={}
+local function visit(t,players,fn)
+  local function chain(offset,count)
+    for i=count-1,0,-1 do
+      local fx=offset+i
+      if players.ids[r.TrackFX_GetFXGUID(t,fx)] then fn(t,fx) end
+    end
+  end
+  chain(0,r.TrackFX_GetCount(t))
+  if players.input then chain(0x1000000,r.TrackFX_GetRecCount(t)) end
+end
 local restore
 -- A native Undo can remove the FX independently of the running script.
 function lab.intact()
-  for t,guids in pairs(inserted) do
+  for t,group in pairs(inserted) do
     local found=0
-    for fx=0,r.TrackFX_GetCount(t)-1 do
-      if guids[r.TrackFX_GetFXGUID(t,fx)] then found=found+1 end
-    end
-    for _ in pairs(guids) do found=found-1 end
-    if found~=0 then return false end
+    visit(t,group,function() found=found+1 end)
+    if found~=group.count then return false end
   end
   return true
 end
@@ -113,11 +121,9 @@ local function stop()
       r.TrackFX_SetParam(v[1],v[2],1,v[3])
     end
   end
-  for t,guids in pairs(inserted) do
+  for t,group in pairs(inserted) do
     if r.ValidatePtr2(project,t,'MediaTrack*') then
-      for fx=r.TrackFX_GetCount(t)-1,0,-1 do
-        if guids[r.TrackFX_GetFXGUID(t,fx)] then r.TrackFX_Delete(t,fx) end
-      end
+      visit(t,group,r.TrackFX_Delete)
     end
   end
   for t,oldFlags in pairs(flags) do
@@ -129,16 +135,35 @@ local function stop()
   if restore then restore() end
 end
 
+-- Follow REAPER's arm and monitor switches even when a key is held.
+local inputs={}
+local function monitor()
+  for t,addr in pairs(inputs) do
+    if r.ValidatePtr2(project,t,'MediaTrack*') then
+      local input=r.GetMediaTrackInfo_Value(t,'I_RECINPUT')
+      local enabled=input>=0 and input&4096~=0 and r.GetMediaTrackInfo_Value(t,'I_RECARM')==1
+        and r.GetMediaTrackInfo_Value(t,'I_RECMON')~=0
+      write(addr,enabled and input+1 or 0)
+    end
+  end
+end
+
 local function start(loop)
   assert(read(0)==0,'Clip Lab already running')
   if not source then
     for lane,i in ipairs(lanes) do
       local t=tracks[i]
-      inserted[t]={}
-      local function insert(player,index,mode)
-        local fx=r.TrackFX_AddByName(t,'JS: Petit Fours - Clip Lab ('..player..' test)',false,-1000-index)
+      local group={ids={},count=0}
+      inserted[t]=group
+      local function insert(player,index,mode,input)
+        local fx=r.TrackFX_AddByName(t,'JS: Petit Fours - Clip Lab ('..player..' test)',input or false,input and -1 or -1000-index)
         assert(fx>=0,'Install Petit Fours Clip Lab players')
-        inserted[t][r.TrackFX_GetFXGUID(t,fx)]=true
+        if input then
+          fx=fx|0x1000000
+          group.input=true
+        end
+        group.ids[r.TrackFX_GetFXGUID(t,fx)]=true
+        group.count=group.count+1
         if mode then assert(r.TrackFX_SetParam(t,fx,mode,1)) end
         assert(r.TrackFX_SetParam(t,fx,0,lane) and r.TrackFX_SetParam(t,fx,1,session))
       end
@@ -147,9 +172,24 @@ local function start(loop)
         local instrument=r.TrackFX_GetInstrument(t)
         insert('stereo',instrument>=0 and instrument+1 or row.midi and r.TrackFX_GetCount(t) or 0)
       end
-      if row.midi then insert('MIDI',0) end
+      if row.midi then
+        insert('MIDI',0)
+        local input=r.GetMediaTrackInfo_Value(t,'I_RECINPUT')
+        if input>=0 and input&4096~=0 then
+          insert('MIDI',0,2,true)
+          inputs[t]=lane*bank.stride+76
+        end
+      end
       if row.arrangement then insert('stereo',0,3) end
       if printRow==i then insert('stereo',r.TrackFX_GetCount(t),2) end
+    end
+  end
+  if next(inputs) then
+    monitor()
+    local pump=lab.pump
+    function lab.pump()
+      monitor()
+      if pump then pump() end
     end
   end
   if loop then

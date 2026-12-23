@@ -142,8 +142,19 @@ local function editCell(action)
       local draft=performance.item(r.GetSelectedMediaItem(project,0))
       cells.edit(ui,bank,content,i,j,draft)
     end
-    if type(result)=='number' then
-      editor=dofile(dir..'record.lua')(project,tracks[i],names[i]..'  /  S'..j,result,lab~=nil)
+    if result=='overdub' or type(result)=='number' then
+      local clip=result=='overdub' and content[i][j]
+      local bars=clip and clip.bars or result
+      local phase=0
+      if clip and lab then
+        local base=bases[i]
+        local slot=math.floor(r.TimeMap2_timeToQN(project,r.GetPlayPositionEx(project))/4)%4
+        assert(not deferred and base and choices[i]==j and r.gmem_read(base+33+4*slot)==j
+          and r.gmem_read(base+34+4*slot)==slot and r.gmem_read(base+56+slot)==(lab.dirs[i] or 0),
+          'Launch this MIDI cell and wait for playback before overdubbing')
+        phase=r.gmem_read(base+24+slot)
+      end
+      editor=dofile(dir..'record.lua')(project,tracks[i],names[i]..'  /  S'..j,bars,lab~=nil,phase,clip)
     elseif result=='midi' then
       editor=native.open(project,tracks[i],content[i][j] or {},names[i]..'  /  S'..j,lab~=nil)
     else
@@ -323,6 +334,7 @@ local function frame()
   if editor then
     local result=editor:frame(ui,k,editing)
     if type(result)=='table' then
+      local source=editor.overdub
       dismiss()
       local row=content[focusI]
       local _,current=r.GetSetMediaTrackInfo_String(tracks[focusI],bank.key,'',false)
@@ -330,6 +342,7 @@ local function frame()
       local valid=lab and lab.intact() and r.GetTrack(project,focusI-1)==tracks[focusI]
         or not lab and version()==revision and r.GetPlayState()==0
       if valid and current==original.assignment then
+        if source then result=bank.overdub(source,result) end
         if editCell(result) and not lab then choices[focusI]=focusJ end
       else r.ShowMessageBox('Project changed. Recording cancelled.','Waffle',0) end
     elseif result=='cancel' then dismiss()

@@ -99,3 +99,34 @@ assert(not rec:frame(ui,0,true))
 now=now+1
 assert(rec:frame(ui,0,true)[1][2]==16)
 print('MIDI cell: stopped 4 bars, live 1/2/4/8/16, multiple wraps, silence and seek OK')
+
+-- A two-bar cell in its first bar must wait through the second before capture.
+pos=5
+local original={bars=2,ppq=480,kind='mid',{0,3,0,60,80},{1,2,1,60,75},{4,5,0,64,55}}
+rec=capture(0,1,'Lead',2,true,0,original)
+send(144,70,90,62,0,5.5)
+assert(not frame(6) and not frame(7))
+send(144,60,98,62,0,.5)
+assert(not frame(8.6))
+send(128,60,0,62,0,1)
+assert(not frame(9.2))
+send(144,64,88,62,0,2)
+assert(not frame(10.1) and not frame(11))
+local take=frame(12)
+assert(#take==2 and take[1][1]==1 and take[2][1]==4)
+local bank=dofile('Actions/waffle/bank.lua')
+local mix=bank.overdub(original,take)
+assert(mix.bars==2 and #mix==4 and mix[1][2]==1 and mix[4][5]==88)
+assert(original[1][2]==3 and original[3][5]==55 and #original==3)
+local active={}
+for _,event in ipairs(bank.events(mix,mix.ppq)) do
+  local k,v=event[2],event[3]
+  if v==0 then assert(active[k]) active[k]=nil else assert(not active[k]) active[k]=true end
+end
+assert(not next(active))
+local menu=dofile('Actions/waffle/cells.lua')
+gfx.showmenu=function(s) assert(s:find('Overdub MIDI')) return 10 end
+assert(menu.edit({stage=true},bank,{{original}},1,1,'menu')=='overdub')
+gfx.showmenu=function(s) assert(s:find('Overdub MIDI')) return 8 end
+assert(menu.edit({},bank,{{original}},1,1,'menu')=='overdub')
+print('Overdub: loop head, overlapping notes, separate channels, simultaneous retrigger and immutable original OK')

@@ -2,12 +2,16 @@ desc:Petit Fours - Clip Lab (MIDI test)
 options:gmem=PetitFoursClipLab4
 slider1:1<1,65535,1>Lane
 slider2:0<0,16777215,1>-Session
+slider3:0<0,1,1>-Input tag
 import clip_clock.jsfx-inc
 in_pin:none
 out_pin:none
 
 @init
 ext_noinit=1;
+ext_midi_bus=1;
+held=0;
+keys=2048;
 bar=-1;
 active=0;
 last_end=-1;
@@ -21,12 +25,56 @@ finish=start+samplesblock*step;
 function flush(offset) local(i) (
   i=0;
   loop(2048,
-    held[i] ? (midisend(offset,128+(i>>7),i&127,0); held[i]=0;);
+    held[i] ? (
+      !keys[i] ? midisend(offset,128+(i>>7),i&127,0);
+      held[i]=0;
+    );
     i+=1;
   );
 );
-running ? (
-  while(midirecv(o,m,a,b)) (0;);
+function release_keys() local(i) (
+  midi_bus=0;
+  i=0;
+  loop(2048,
+    keys[i] ? midisend(0,128+(i>>7),i&127,0);
+    keys[i]=0;
+    i+=1;
+  );
+);
+running && slider3 ? (
+  // Only the copy at the end of the input FX chain marks the keyboard.
+  while(midirecv(o,m,a,b)) (
+    midi_bus==0 ? midi_bus=15;
+    midisend(o,m,a,b);
+  );
+) : running ? (
+  monitor!=gmem[base+76] ? (
+    release_keys();
+    monitor=gmem[base+76];
+  );
+  while(midirecv(o,m,a,b)) (
+    midi_bus==15 && monitor ? (
+      midi_bus=0;
+      type=m&240;
+      key=(m&15)*128+a;
+      type==144 || type==128 ? (
+        down=type==144 && b>0;
+        down && (held[key] || keys[key]) ? midisend(o,128+(key>>7),a,0);
+        down || keys[key] ? (
+          held[key]=0;
+          keys[key]=down;
+          midisend(o,m,a,b);
+        );
+      ) : (
+        type==176 && (a==120 || a==123) ? (
+          memset(held+(m&15)*128,0,128);
+          memset(keys+(m&15)*128,0,128);
+        );
+        midisend(o,m,a,b);
+      );
+    ) : midi_bus!=0 ? midisend(o,m,a,b);
+  );
+  midi_bus=0;
   // Keep each phrase moving across the fixture's four-bar transport loop.
   wrapped=bar==3 && abs(last_end-16)<=step*2 && abs(start)<=step*2;
   abs(start-last_end)>step*2 && !wrapped ? (
@@ -52,7 +100,7 @@ running ? (
         vel=gmem[ptr+2+cursor*3];
         off=max(0,min(samplesblock-1,floor((at-start)/step+0.00001)));
         // A seek starts a fresh phrase. Skip elapsed attacks and orphan releases.
-        at>=start-step*0.5 && (vel || held[key]) ? (
+        at>=start-step*0.5 && !keys[key] && (vel || held[key]) ? (
           midisend(off,(vel ? 144 : 128)+(key>>7),key&127,vel);
           held[key]=vel;
           vel ? (
@@ -67,7 +115,11 @@ running ? (
   );
   last_end=finish;
 ) : (
-  bar>=0 ? flush(0);
+  bar>=0 ? (
+    midi_bus=0;
+    flush(0);
+    release_keys();
+  );
   bar=-1;
   last_end=-1;
   while(midirecv(o,m,a,b)) (midisend(o,m,a,b););

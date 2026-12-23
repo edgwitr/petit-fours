@@ -82,6 +82,44 @@ local function midi(s)
   return notes,checkBars(math.max(1,math.ceil(last/(4*ppq))))
 end
 
+-- Preserve original tick positions. On one key a new attack ends the previous note.
+function B.overdub(clip,take)
+  local ppq=clip.ppq or take.ppq
+  if ppq<take.ppq then ppq=ppq*math.ceil(take.ppq/ppq) end
+  local out={bars=clip.bars,ppq=ppq}
+  local function tick(q) return math.floor(q*ppq+.5) end
+  local function append(notes,layer)
+    for _,n in ipairs(notes) do
+      local a,b=tick(n[1]),tick(n[2])
+      if layer==0 or a<clip.bars*4*ppq then
+        out[#out+1]={a/ppq,math.max(a+1,b)/ppq,n[3],n[4],n[5],layer}
+      end
+    end
+  end
+  append(clip,0)
+  append(take,1)
+  table.sort(out,function(a,b)
+    if a[1]~=b[1] then return a[1]<b[1] end
+    return a[6]<b[6]
+  end)
+  local last,count={},0
+  for _,n in ipairs(out) do
+    local key=n[3]*128+n[4]
+    local index=last[key]
+    local old=out[index]
+    n[6]=nil
+    if old and old[1]==n[1] then
+      out[index]=n
+    else
+      if old then old[2]=math.min(old[2],n[1]) end
+      count=count+1
+      last[key],out[count]=count,n
+    end
+  end
+  for i=#out,count+1,-1 do out[i]=nil end
+  return out
+end
+
 -- File export and playback share release-before-attack ordering.
 function B.events(notes,scale)
   local out={}
