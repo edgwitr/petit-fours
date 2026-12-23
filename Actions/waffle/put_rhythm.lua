@@ -2,6 +2,7 @@
 local r=reaper
 local dir=debug.getinfo(1,'S').source:match('^@(.+[/\\])')
 return function(track,notes,scene)
+  assert(r.GetPlayState()==0,'Stop playback first')
   assert(#notes>0,'Choose at least one hit')
   local ui=dofile(dir..'init.lua')
   local lab=dofile(dir..'lab.lua')

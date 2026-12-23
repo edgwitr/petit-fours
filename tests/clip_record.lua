@@ -149,7 +149,7 @@ for _,event in ipairs(bank.events(mix,mix.ppq)) do
 end
 assert(not next(active))
 local menu=dofile('Actions/waffle/cells.lua')
-gfx.showmenu=function(s) assert(s:find('Overdub MIDI')) return 10 end
+gfx.showmenu=function(s) assert(s:find('Overdub MIDI')) return 11 end
 assert(menu.edit({stage=true},bank,{{original}},1,1,'menu')=='overdub')
 gfx.showmenu=function(s) assert(s:find('Overdub MIDI')) return 8 end
 assert(menu.edit({},bank,{{original}},1,1,'menu')=='overdub')

@@ -52,45 +52,59 @@ running && slider3 ? (
     release_keys();
     monitor=gmem[base+76];
   );
-  while(midirecv(o,m,a,b)) (
-    midi_bus==15 && monitor ? (
-      midi_bus=0;
-      type=m&240;
-      key=(m&15)*128+a;
-      type==144 || type==128 ? (
-        down=type==144 && b>0;
-        down && (held[key] || keys[key]) ? midisend(o,128+(key>>7),a,0);
-        down || keys[key] ? (
-          held[key]=0;
-          keys[key]=down;
-          midisend(o,m,a,b);
-        );
-      ) : (
-        type==176 && (a==120 || a==123) ? (
-          memset(held+(m&15)*128,0,128);
-          memset(keys+(m&15)*128,0,128);
-        );
-        midisend(o,m,a,b);
-      );
-    ) : midi_bus!=0 ? midisend(o,m,a,b);
-  );
   midi_bus=0;
   clip_clock() ? (
     flush(0);
     bar=-1;
   );
+  input=midirecv(o,m,a,b);
+  bus=midi_bus;
   // Scan both bars if the buffer crosses a boundary.
   n=floor(start/4);
   loop(2,
     edge=n*4;
     edge<finish ? (
       n!=bar ? (
+        offset=max(0,floor((edge-start)/step+0.00001));
+        thru=active==-1;
         clip_enter(n,0);
+        // Notes already sounding when Waffle joined may predate this FX.
+        thru && active!=-1 ? (
+          ch=0;
+          loop(16,midisend(offset,176+ch,123,0); ch+=1;);
+        );
         !bank || !phase ? (
-          flush(max(0,floor((edge-start)/step+0.00001)));
+          flush(offset);
           cursor=0;
         );
       );
+      limit=edge+4>=finish ? samplesblock : floor((edge+4-start)/step+0.00001);
+      while(input && o<limit) (
+        midi_bus=bus;
+        midi_bus==15 && monitor ? (
+          midi_bus=0;
+          type=m&240;
+          key=(m&15)*128+a;
+          type==144 || type==128 ? (
+            down=type==144 && b>0;
+            down && (held[key] || keys[key]) ? midisend(o,128+(key>>7),a,0);
+            down || keys[key] ? (
+              held[key]=0;
+              keys[key]=down;
+              midisend(o,m,a,b);
+            );
+          ) : (
+            type==176 && (a==120 || a==123) ? (
+              memset(held+(m&15)*128,0,128);
+              memset(keys+(m&15)*128,0,128);
+            );
+            midisend(o,m,a,b);
+          );
+        ) : midi_bus!=0 || active==-1 ? midisend(o,m,a,b);
+        input=midirecv(o,m,a,b);
+        bus=midi_bus;
+      );
+      midi_bus=0;
       count=max(0,size);
       origin=bank ? edge-4*phase : edge;
       while(cursor<count && (at=origin+gmem[ptr+cursor*3])<min(finish,edge+4)) (

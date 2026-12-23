@@ -15,7 +15,7 @@ written=0;
 base=slider1*80;
 enabled=play_state==1 && slider2>0 && slider2==gmem[0] && tempo>0;
 gate=enabled && slider4;
-gate ? (while(midirecv(o,m,a,b)) (0;););
+
 running=enabled && !slider3 && !slider4;
 printing=enabled && slider3 && gmem[3]==0;
 printing ? (
@@ -24,11 +24,18 @@ printing ? (
   frames_wanted>gmem[5] ? (gmem[3]=-1; printing=0;);
 );
 step=tempo/(60*srate);
-!running ? (bar=-1; slot=-1;) : clip_clock() ? bar=-1;
+!running && !gate ? (bar=-1; slot=-1;) : clip_clock() ? bar=-1;
+gate ? (
+  clip_gate();
+  while(midirecv(o,m,a,b)) (clip_pass(o) ? midisend(o,m,a,b););
+);
 pos=0;
 
 @sample
-gate ? spl0=spl1=0;
+gate ? (
+  !clip_pass(pos) ? spl0=spl1=0;
+  pos+=1;
+);
 printing ? (
   dest=gmem[2]+2*written;
   gmem[dest]=spl0;
@@ -52,8 +59,8 @@ running ? (
       gmem[probe]=1;
     );
   );
-  !gmem[base+13] ? spl0=spl1=0;
-  active && frames>0 ? (
+  active!=-1 && !gmem[base+13] ? spl0=spl1=0;
+  active>0 && frames>0 ? (
     fraction=(q-4*n)/4;
     idx=min(frames-1,max(0,(bank && !page_addr ? (phase+fraction)/span : fraction)*frames));
     i=floor(idx);

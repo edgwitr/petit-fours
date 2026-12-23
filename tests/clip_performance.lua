@@ -46,6 +46,8 @@ bar(1,1,0) bar(2,1,1) bar(3,0,0) bar(4,5,0)
 p.poll(log)
 mem[136]=900
 bar(5,1,0) p.poll(log)
+bar(6,-1,0) p.poll(log)
+assert(#log[1]==3 and log[1].seen==6 and not log.lost)
 assert(log[1][1].clip==row[1] and log[1][3].clip==versions[900][1])
 assert(#log[1]==3 and log[1][1].bars==2)
 fail=true

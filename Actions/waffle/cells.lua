@@ -106,7 +106,7 @@ function C.edit(ui,bank,rows,i,j,action,editor)
     g.x,g.y=g.mouse_x,g.mouse_y
     local extra,commands
     if ui.stage then
-      extra,commands='Undo live edit|Redo live edit',{'undo','redo'}
+      extra,commands='Undo live edit|Redo live edit|Back to arrangement',{'undo','redo','arrange'}
     elseif clip.mono then
       extra,commands='New Tart track (mono)|New Granita track (mono)',{'slice','granita'}
     end

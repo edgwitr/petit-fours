@@ -337,6 +337,21 @@ assert(playing and choice(2)==0 and choice(3)==0 and choice(4)==0)
 remote.stop()
 frame()
 exit()
+playing=true
+local play=r.OnPlayButton
+r.OnPlayButton=function() error('Restarted transport') end
+clips.launch(4,1)
+assert(choice(1)==-1 and choice(4)==1 and mem[6]==1)
+remote.arrange(4)
+remote.launch(2,2)
+frame()
+assert(choice(4)==-1 and choice(2)==2 and choice(5)==-1)
+remote.stop()
+frame()
+exit()
+assert(playing and mem[0]==0 and #fx[4]==1 and not next(state))
+playing=false
+r.OnPlayButton=play
 left,right=4,20
 clips.launch(4,2)
 assert(cursor==7 and left==4 and right==20 and rep==0)
@@ -478,6 +493,19 @@ assert(playing and table.concat(fx[1],',')=='midi,synth,audio')
 assert(mem[80+13]==1 and mem[mem[80+15]+14]==-1)
 press(' ',5,5,5)
 assert(table.concat(fx[1])=='synth')
+-- Joining through the dock uses the same selection and release as actions.
+exit()
+playing=true
+manual()
+click(30,132)
+assert(choice(1)==1 and choice(2)==-1 and mem[6]==1)
+gfx.showmenu=function(s) assert(s:find('Back to arrangement')) return 10 end
+gfx.mouse_cap=2 frame()
+gfx.mouse_cap=0 frame()
+assert(choice(1)==-1 and playing)
+key=32 frame()
+assert(playing and mem[0]==0)
+playing=false
 -- Native arrangement audio stays outside the grid. Only a populated row gets a gate.
 exit()
 r.TakeIsMIDI=function() return false end

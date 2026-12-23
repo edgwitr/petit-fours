@@ -11,12 +11,32 @@ function clip_clock() local(jump) (
   last_end=start+samplesblock*step;
   jump && !wrapped;
 );
+// -1 passes the arrangement, 0 rests. Join on the next complete bar.
+function clip_target(request,n) (
+  gmem[6] && slot<0 && start>n*4+step*2 ? -1 :
+    request ? gmem[base+70+(request&1)] : gmem[base];
+);
+// The input gate must leave the synth and all downstream FX running.
+function clip_gate() local(n) (
+  n=floor(start/4);
+  bar!=n ? (
+    active=bar>=0 && bar==n-1 && crossed ? next_target : clip_target(gmem[1],n);
+    bar=n;
+    slot=0;
+  );
+  boundary=floor(((n+1)*4-start)/step+0.00001);
+  crossed=start+samplesblock*step>(n+1)*4;
+  crossed ? next_target=clip_target(gmem[1],n+1);
+);
+function clip_pass(offset) (!crossed || offset<boundary ? active==-1 : next_target==-1;);
 // The MIDI player precedes the instrument. On mixed lanes it publishes the
 // exact boundary decision for the audio player later in the same FX chain.
 function clip_enter(n,audio) local(target request scene dir follows revision oldspan) (
   follows=audio && gmem[base+13];
   bank=gmem[base+14];
   oldspan=span;
+  request=gmem[1];
+  target=clip_target(request,n);
   slot=bank ? (slot+1)%4 : n%4;
   history=base+32+4*slot;
   follows ? (
@@ -25,21 +45,19 @@ function clip_enter(n,audio) local(target request scene dir follows revision old
     phase=gmem[base+24+slot];
     page_addr=gmem[base+64];
   ) : (
-    request=gmem[1];
     scene=floor(request/2);
-    target=request ? gmem[base+70+(request&1)] : gmem[base];
     revision=request ? gmem[base+72+(request&1)] : 0;
     gmem[base+56+slot]=revision;
-    target<1 || target>(revision ? gmem[revision] : gmem[base+16]) ? target=0;
+    target< -1 || target>(revision ? gmem[revision] : gmem[base+16]) ? target=0;
   );
   dir=revision ? revision+1 : gmem[base+15];
-  span=target ? gmem[dir+3*(target-1)] : 1;
+  span=target>0 ? gmem[dir+3*(target-1)] : 1;
   !follows ? (
     phase=scene!=last_scene || bar==-1 || active!=target || span!=oldspan ||
-      (bank && target && ptr!=gmem[dir+3*(target-1)+1]) ? 0 : (phase+1)%span;
+      (bank && target>0 && ptr!=gmem[dir+3*(target-1)+1]) ? 0 : (phase+1)%span;
     // A file-backed cell has a stable negative address. Latch the complete
     // page and its actual phase, even when Lua missed a deadline.
-    page_addr=target && gmem[dir+3*(target-1)+1]<0 ? gmem[base+74+(request&1)] : 0;
+    page_addr=target>0 && gmem[dir+3*(target-1)+1]<0 ? gmem[base+74+(request&1)] : 0;
     page_addr ? phase=gmem[page_addr];
     gmem[base+64]=page_addr;
     gmem[base+65]=scene;
@@ -54,7 +72,7 @@ function clip_enter(n,audio) local(target request scene dir follows revision old
   );
   bar=n;
   active=target;
-  source=bank ? active : active ? 1+(active-1+phase)%4 : 0;
+  source=bank ? max(0,active) : active>0 ? 1+(active-1+phase)%4 : 0;
   cell=dir+3*(source-1);
   ptr=source ? gmem[cell+1] : 0;
   size=source ? gmem[cell+2] : 0;

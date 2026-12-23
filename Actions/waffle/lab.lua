@@ -3,7 +3,8 @@ local r=reaper
 local dir=debug.getinfo(1,'S').source:match('^@(.+[/\\])')
 local project,path=r.EnumProjects(-1,'')
 local tracks,printRow,source=...
-assert(r.GetPlayState()==0,'Stop transport before opening Waffle')
+local state=r.GetPlayState()
+assert(state==0 or state==1 and not source and not printRow,'Stop recording or paused playback first')
 local bank=dofile(dir..'bank.lua')
 local preview=not tracks
 local lab
@@ -21,6 +22,8 @@ local rows=lab.rows
 r.gmem_attach('PetitFoursClipLab4')
 local read,write=r.gmem_read,r.gmem_write
 assert(read(0)==0,'Clip Lab already running')
+lab.joined=state==1
+write(6,lab.joined and 1 or 0)
 write(1,0) -- Automated plans use the individual lane addresses.
 local session=math.random(1,16777215)
 local reserve=printRow and 2*bank.printFrames or lab.reserve
@@ -112,7 +115,7 @@ local function stop()
   stopped=true
   if read(0)==session then write(0,0) end
   if not r.ValidatePtr(project,'ReaProject*') then return end
-  if r.GetPlayStateEx(project)==1 then r.OnStopButtonEx(project) end
+  if not lab.joined and r.GetPlayStateEx(project)==1 then r.OnStopButtonEx(project) end
   for _,v in ipairs(players) do
     if r.ValidatePtr2(project,v[1],'MediaTrack*') and r.TrackFX_GetParam(v[1],v[2],1)==session then
       r.TrackFX_SetParam(v[1],v[2],1,v[3])
@@ -204,7 +207,7 @@ local function start()
   end
   if lab.prepare then lab.prepare() end
   write(0,session)
-  r.OnPlayButton()
+  if not lab.joined then r.OnPlayButton() end
 end
 lab.start,lab.stop=start,stop
 return lab

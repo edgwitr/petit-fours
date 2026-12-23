@@ -103,6 +103,7 @@ local function sceneRow(i)
 end
 local function selectCell(i,col,group)
   if i and (not tracks[i] or not group and content[i] and content[i].bypass) then return end
+  if not lab and col<0 then return end
   if not launch.select(choices,#tracks,i,col,group,not lab and col~=0) then return end
   if lab then lab.publish(not i)
   elseif col~=0 then start() end
@@ -138,6 +139,7 @@ local function editCell(action)
       if not action then return dismiss() end
     end
     local result=cells.edit(lab and live or ui,bank,content,i,j,action,applying and editor)
+    if result=='arrange' then return selectCell(i,-1) end
     if result=='undo' then return rewind(undo,redo) end
     if result=='redo' then return rewind(redo,undo) end
     if result=='slice' or result=='granita' then
@@ -216,7 +218,7 @@ local function frame()
     return
   end
   if editor and editor.live and k==32 then dismiss() stop() k=0 end
-  if not editor and (r.GetPlayState()==0 or lab) then refresh() end
+  if not editor and (r.GetPlayState()<=1 or lab) then refresh() end
   for i,t in ipairs(tracks) do
     if (not editor or editor.recording) and not r.ValidatePtr2(project,t,'MediaTrack*') then
       dismiss() stop() g.quit() return
@@ -244,12 +246,12 @@ local function frame()
     end
   end
   if lab and state~=1 then stop() end
-  local locked=printing or not lab and state~=0
+  local locked=printing or state~=0 and (state~=1 or not ordinary and not lab)
   local ok,err=pcall(poll,selectCell,stop,locked or editor)
   if not ok then stop() r.ShowMessageBox(tostring(err),'Waffle',0) end
   if editor and editor.live and not lab then dismiss() end
   local action=cells.input()
-  local editing=ordinary and not locked
+  local editing=ordinary and not locked and (state==0 or lab~=nil)
   local paging=not printing and ordinary and content[1] and content[1].folder and not editor
   ui.pending=nil
   if click then
@@ -466,7 +468,10 @@ local function frame()
       ui.button(start+span-24,4,24,'›',offset+4<bank.maxCols and function() shift(4) end,nil,28)
     elseif not printing and w>=132 then ui.text(pad,4,w-64,locked and 'Busy' or 'Waffle',4,17) end
     if printing then ui.text(pad,4,w,'Printing 1 bar · Space cancels',7,14,true)
-    elseif not locked and (not modal or w>=132) then ui.button(g.w-pad-math.min(w,64),4,math.min(w,64),lab and 'Stop' or 'Play',toggle,lab and 7 or 6,28) end
+    elseif not locked and (not modal or w>=132) then
+      local label=lab and (lab.joined and 'Leave' or 'Stop') or state==1 and 'Join' or 'Play'
+      ui.button(g.w-pad-math.min(w,64),4,math.min(w,64),label,toggle,lab and 7 or 6,28)
+    end
     local selected=editing and not lab and r.CountSelectedMediaItems and r.CountSelectedMediaItems(project)==1
     if not printing and ordinary and content[focusI].folder and header>=96 and not mini then
       local hint=editing and (narrow and 'Tab · M Edit · O Load · L Bars' or 'P/N page · Tab select · M Edit · O load · L bars') or 'Stop to edit'
@@ -515,6 +520,8 @@ local function frame()
           if ordinary then names[i]=ui.name(tracks[i]) end
           ui.text(pad,y-3,mini and w or w-48,names[i],4,15,mini)
           local status=content[i] and (content[i].bypass or lab and not base) and 'Thru' or active==0 and 'Rest' or active and ('%d/%d'):format(phase+1,length) or ''
+          if active==-1 then status='Thru'
+          elseif lab and base and target==-1 then status='→Thru' end
           if group then status='Group' end
           local muted=r.GetMediaTrackInfo_Value(tracks[i],'B_MUTE')==1
           if not mini then ui.text(g.w-pad-45,y-3,45,muted and 'Mute' or status,muted and 7 or 5,13,true) end
@@ -566,7 +573,8 @@ local function frame()
             if modal and j<5 then focusI,focusJ=i,col end
             if copyable then
               editI,editJ,action=i,col,'item'
-            elseif empty and editing then
+            elseif empty then
+              if not editing then return end
               editI,editJ,action=i,col,'open'
             elseif fileCell and clip.kind and editing then
               drag={x=g.mouse_x,y=g.mouse_y,i=i,row=row,col=col,tap=tap}

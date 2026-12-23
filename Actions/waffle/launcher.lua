@@ -18,7 +18,7 @@ function M.listen(project)
     local queue=get(id)
     if queue=='ready' then return end
     set(id,'ready')
-    for group,row,col in queue:gmatch(' (f?)(%d+):(%d+)') do
+    for group,row,col in queue:gmatch(' (f?)(%d+):(%-?%d+)') do
       row,col=tonumber(row),tonumber(col)
       if row==0 and col==0 then stop() return end
       if not blocked then selectCell(row~=0 and row or nil,col,group=='f') end
@@ -44,7 +44,10 @@ function M.select(choices,n,row,col,group,cold)
   local first,last=row or 1,row or n
   if group then first,last=row+1,M.folderEnd(0,row) end
   if first>last or last>n then return false end
-  if group and cold then for i=1,n do choices[i]=0 end end
+  if cold and row then
+    if r.GetPlayState()==1 then for i=1,n do choices[i]=-1 end
+    elseif group then for i=1,n do choices[i]=0 end end
+  end
   for i=first,last do choices[i]=col end
   return true
 end
@@ -75,7 +78,7 @@ local function request(row,col,group)
   local project=r.EnumProjects(-1,'')
   assert(math.type(row)=='integer' and row>=0 and row<=r.CountTracks(project),'Invalid track')
   maxCols=maxCols or dofile(dir..'bank.lua').maxCols
-  assert(math.type(col)=='integer' and col>=0 and col<=maxCols,'Invalid column')
+  assert(math.type(col)=='integer' and col>=(group and 0 or -1) and col<=maxCols,'Invalid column')
   if group then assert(M.folderEnd(project,row)>row,'Choose a folder track') end
   local id=key(project)
   local queue=get(id)
@@ -83,11 +86,11 @@ local function request(row,col,group)
     set(id,queue..(' %s%d:%d'):format(group and 'f' or '',row,col))
     return
   end
-  if col==0 then return end
+  if col<=0 then return end
   local tracks=dofile(dir..'project.lua')(project)
   assert(#tracks>0,'Add a track')
   local choices={}
-  M.select(choices,#tracks,row~=0 and row or nil,col,group)
+  M.select(choices,#tracks,row~=0 and row or nil,col,group,true)
   local lab=M.start(tracks,choices)
   local poll,close=M.listen(project)
   local function finish()
@@ -124,6 +127,10 @@ end
 function M.scene(col)
   assert(col and col>0,'Use a positive column number')
   request(0,col)
+end
+function M.arrange(track)
+  assert(track and track>0,'Use a positive track number')
+  request(track,-1)
 end
 function M.stop(track)
   assert(track==nil or track>0,'Use a positive track number')
