@@ -1,4 +1,4 @@
-// Pantry Sync shares only the current drop. Keep the original path until the WAV is verified.
+// Pantry Sync accepts six independent drops. Keep the original path until the WAV is verified.
 @init
 function pf_pantry_open(path) local(i,n,sub) (
   n=gmem[40];
@@ -13,31 +13,34 @@ function pf_pantry_open(path) local(i,n,sub) (
       file_open(sprintf(#pf_file,"%s/%s",#pf_root,#pf_leaf)) : -1;
   ) : file_open(path);
 );
-function pf_pantry_send(src,n,hz,ch,ir,path) instance(pantry_ticket) local(i,now,len) (
+function pf_pantry_send(src,n,hz,ch,ir,path) instance(pantry_ticket,slot) local(i,now,len) (
   now=time_precise(); pantry_ticket=0;
-  gmem[3] && (!gmem[4] || now>gmem[9]) ? (
-    gmem[5]=0; pantry_ticket=now+1; gmem[4]=pantry_ticket;
+  // Six disjoint buffers including max stereo PCM and basename, below 8 Mi cells.
+  slot=0;
+  while(slot<6924288 && gmem[slot+4] && now<=gmem[slot+9])(slot+=1154048;);
+  gmem[3] && slot<6924288 ? (
+    gmem[slot+5]=0; pantry_ticket=now+1; gmem[slot+4]=pantry_ticket;
     pf_media_basename(#pf_source,path);
-    len=min(255,strlen(#pf_source)); gmem[34]=len;
-    i=0; loop(len,gmem[1153024+i]=str_getchar(#pf_source,i); i+=1;);
-    gmem[33]=ir; gmem[6]=n; gmem[7]=hz; gmem[8]=ch; gmem[9]=now+5;
+    len=min(255,strlen(#pf_source)); gmem[slot+34]=len;
+    i=0; loop(len,gmem[slot+1153024+i]=str_getchar(#pf_source,i); i+=1;);
+    gmem[slot+33]=ir; gmem[slot+6]=n; gmem[slot+7]=hz; gmem[slot+8]=ch; gmem[slot+9]=now+5;
     i=0; loop(n,
-      gmem[1024+i]=src[i]; i+=1;
-      ch==2 ? (gmem[1024+i]=src[i]; i+=1;);
+      gmem[slot+1024+i]=src[i]; i+=1;
+      ch==2 ? (gmem[slot+1024+i]=src[i]; i+=1;);
     );
-    gmem[5]=1;
+    gmem[slot+5]=1;
   );
 );
 // Called from @block. Never wait for disk I/O on the audio thread.
-function pf_pantry_ready(path) instance(pantry_ticket) local(i,done) (
+function pf_pantry_ready(path) instance(pantry_ticket,slot) local(i,done) (
   done=1;
   pantry_ticket ? (
-    gmem[4]==pantry_ticket ? (
-      gmem[5]==2 ? (
-        strcpy(path,gmem[33] ? "Pantry/IR/" : "Pantry/Samples/"); i=0;
-        loop(min(255,gmem[34]),str_setchar(path,i+(gmem[33] ? 10 : 15),gmem[1153024+i]);i+=1;);
-      ) : gmem[5]==1 && gmem[3] && time_precise()<gmem[9] ? done=0;
-      done ? gmem[4]=0;
+    gmem[slot+4]==pantry_ticket ? (
+      gmem[slot+5]==2 ? (
+        strcpy(path,gmem[slot+33] ? "Pantry/IR/" : "Pantry/Samples/"); i=0;
+        loop(min(255,gmem[slot+34]),str_setchar(path,i+(gmem[slot+33] ? 10 : 15),gmem[slot+1153024+i]);i+=1;);
+      ) : gmem[slot+5]==1 && gmem[3] && time_precise()<gmem[slot+9] ? done=0;
+      done ? gmem[slot+4]=0;
     );
     done ? pantry_ticket=0;
   );

@@ -237,3 +237,44 @@ assert(os.remove(custom..'/Samples/'..first))
 assert(m.sync(named,dir,'Pantry',dir..'Media',true)==1)
 assert(read(custom..'/Samples/'..first)==read(dir..'Media/Samples/'..first))
 print('UTF-8 names, collisions, deduplication, length limit and named restore OK')
+
+-- Six simultaneously published requests. A failing transfer cannot block its neighbours.
+local stride=1154048
+for i=0,5 do
+  local b=i*stride
+  shared[b+4],shared[b+5],shared[b+6],shared[b+7],shared[b+8]=i+1,1,2,48000,1
+  shared[b+33],shared[b+34]=i%2,0
+  shared[b+1024],shared[b+1025]=i/8,-0.25
+end
+shared[stride+8]=3
+for i=1,6 do tick() end
+for i=0,5 do
+  local b=i*stride
+  assert(shared[b+5]==(i==1 and -1 or 2))
+  if i~=1 then
+    local leaf=string.char(table.unpack(shared,b+1153024,b+1153023+shared[b+34]))
+    local wav=read(custom..(i%2==0 and '/Samples/' or '/IR/')..leaf)
+    assert(wav:sub(45)==string.pack('<ff',i/8,-0.25))
+  end
+  shared[b+4]=0
+end
+local finish
+function reaper.atexit(fn) finish=fn end
+function reaper.EnumProjects(i)
+  local t=tabs[i==-1 and 1 or i+1]
+  if t then return t,t.path end
+end
+local saves=0
+function reaper.Main_SaveProject(t) saves=saves+1;t.dirty=0 end
+m.watch()
+local before=#checks
+shared[4],shared[9]=9,now+1
+assert(not pcall(m.save) and saves==0)
+shared[4]=0
+m.save()
+assert(saves==1 and #checks==before+1 and checks[#checks]==a.path)
+a.path='final.RPP'
+finish()
+assert(shared[3]==0 and #checks==before+4)
+assert(checks[before+2]=='final.RPP' and checks[before+3]=='b.RPP' and checks[before+4]=='copy.RPP')
+print('Concurrent transfers, isolated failure, guarded save and final project sweep OK')

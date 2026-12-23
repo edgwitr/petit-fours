@@ -362,9 +362,11 @@ end
 
 -- The GUI publishes already decoded samples. Never open a path supplied by a drop request.
 -- 3 enabled, 4 ticket, 5 status, 6..8 dimensions, 9 deadline, 33 category, 34 byte count,
--- 40..940 UTF-8 directory, 1024..1153023 interleaved PCM, 1153024 onwards basename/result. One outstanding request.
-local function receive()
-  local get,set=r.gmem_read,r.gmem_write
+-- 40..940 UTF-8 directory, 1024..1153023 interleaved PCM, 1153024 onwards basename/result. Per slot.
+local stride,capacity=1154048,6
+local function receive(base)
+  local function get(i) return r.gmem_read(base+i) end
+  local function set(i,v) r.gmem_write(base+i,v) end
   local ticket=get(4)
   if ticket==0 or get(5)~=1 then return end
   local ok,file=pcall(function()
@@ -401,6 +403,23 @@ local function receive()
   end
 end
 
+-- Save via REAPER and collect the exact file before returning to the caller.
+function M.save(as)
+  local proj,prior=r.EnumProjects(-1,'')
+  assert(proj and r.GetPlayStateEx(proj)==0,'Stop playback before collecting media')
+  r.gmem_attach('PetitFoursTheme')
+  if r.gmem_read(3)~=0 then
+    for i=0,capacity-1 do
+      local base=i*stride
+      assert(r.gmem_read(base+4)==0 or r.time_precise()>r.gmem_read(base+9),'Finish the current drop first')
+    end
+  end
+  if as then r.Main_OnCommand(40022,0) else r.Main_SaveProject(proj,false) end
+  local current,path=r.EnumProjects(-1,'')
+  if current~=proj or path=='' or (as and path==prior) or r.IsProjectDirty(proj)~=0 then return end
+  return M.project(path)
+end
+
 function M.watch()
   local key='PantryOwner'
   local owner=r.genGuid()
@@ -413,10 +432,31 @@ function M.watch()
   set(40,#path)
   set(3,1)
   signal()
+  local known,nextCheck,cursor={},0,0
+  local function sync(path)
+    local ok,err=pcall(M.project,path)
+    if not ok then r.ShowConsoleMsg('Pantry • '..path..'\n'..tostring(err)..'\n') end
+  end
   r.atexit(function()
-    if r.GetExtState('PetitFours',key)==owner then set(3,0) end
+    if r.GetExtState('PetitFours',key)~=owner then return end
+    set(3,0)
+    -- A final Save or Save As may have happened after the last defer tick.
+    local seen={}
+    local function flush(file)
+      if file:lower():match('%.rpp$') and not seen[file] then
+        seen[file]=true
+        sync(file)
+      end
+    end
+    local i=0
+    while true do
+      local proj,file=r.EnumProjects(i,'')
+      if not proj then break end
+      flush(file)
+      i=i+1
+    end
+    for _,old in pairs(known) do flush(old.path) end
   end)
-  local known,nextCheck={},0
   local function tick()
     local now=r.time_precise()
     local current=r.GetExtState('PetitFours',key)
@@ -424,7 +464,12 @@ function M.watch()
       if current=='' then set(3,0) end
       return
     end
-    receive()
+    -- Round robin. Limit WAV assembly and verification to one per defer cycle.
+    for _=1,capacity do
+      local base=cursor*stride
+      cursor=(cursor+1)%capacity
+      if r.gmem_read(base+5)==1 then receive(base) break end
+    end
     if now>=nextCheck then
       nextCheck=now+0.3
       local active={}
@@ -439,8 +484,7 @@ function M.watch()
         local pending=not old or old.path~=path or old.pending or
           (not dirty and (old.dirty or old.rev~=rev))
         if pending and path:lower():match('%.rpp$') and r.GetPlayStateEx(proj)==0 then
-          local ok,err=pcall(M.project,path)
-          if not ok then r.ShowConsoleMsg('Pantry • '..path..'\n'..tostring(err)..'\n') end
+          sync(path)
           pending=false
         end
         active[proj]={path=path,rev=rev,dirty=dirty,pending=pending}
