@@ -53,13 +53,14 @@ function prepare(q,step,bar,decay) local(i,ratio,loss) (
 
 // A sampled half sine has sum 1/sin(pi/(2*N)). Keep impulse independent
 // of contact time. Shorten contact on high bars to retain the fundamental.
-function mallet_hit(p,q,step) local(n,i,weight,hard,edge,hz) (
+function mallet_hit(p,q,step) local(n,i,weight,hard,edge,hz,wood) (
+  wood=bar==0;
   hard=slider2*0.01;
   // Extend the hard end beyond the original two reference sounds.
-  edge=bar==0 ? max(0,(hard-0.74)/0.26) : bar==3 ? max(0,(hard-0.88)/0.12) : 0;
+  edge=wood ? max(0,(hard-0.74)/0.26) : bar==3 ? max(0,(hard-0.88)/0.12) : 0;
   bar==1 ? hard*=0.8 : bar==3 ? hard=0.5+0.5*hard;
   n=max(2,floor(0.5+min(0.36/step,
-    srate*(0.00014-0.00008*edge+0.00086*(1-hard)^2)*(1.45-0.6*p[4]))));
+    srate*(0.00014-(wood ? 0.00004 : 0.00008)*edge+0.00086*(1-hard)^2)*(1.45-0.6*p[4]))));
   p[6]=n; p[7]=$pi/n; p[8]=sin(0.5*p[7]);
   // Two short contact resonances follow the strike, not the sustained tube.
   p[10]=0;
@@ -67,9 +68,11 @@ function mallet_hit(p,q,step) local(n,i,weight,hard,edge,hz) (
     p[5]=max(p[5],0.78*edge);
     p[9]=edge*p[4]*(0.25+0.18*sin($pi*strike));
     p[10]=ceil(0.028*srate);
-    hz=(bar==0 ? 3300 : 6100)+2*step*srate;
+    // The wooden strike is lower and dies sooner than steel.
+    wood ? p[9]*=0.75;
+    hz=(wood ? 2100 : 6100)+2*step*srate;
     memset(p+20,0,8);
-    pf_mode_set(p+20,hz/srate,0.022);
+    pf_mode_set(p+20,hz/srate,wood ? 0.010 : 0.022);
     pf_mode_set(p+24,1.63*hz/srate,0.009);
   );
   i=0; weight=1;
@@ -78,6 +81,7 @@ function mallet_hit(p,q,step) local(n,i,weight,hard,edge,hz) (
     weight*=(bar==3 ? 0.63 : bar==2 ? 0.55 : bar==1 ? 0.37 : 0.47)+0.18*hard;
     i+=1;
   );
+  wood ? p[19]*=1-0.3*edge;
   // Keep the tuned overtone behind the pitch, with a brief metallic edge.
   bar==2 ? (p[17]*=0.72; p[18]*=1.8; p[19]*=1.6;);
   loop(5, q[2]=q[3]=0; q+=4;);

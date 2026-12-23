@@ -255,9 +255,9 @@ inlay=[
               [(0,2,(46,53),95),(8,5,(50,57),99)],16),
     statement(2,0,[(2,2,76,80),(5,2,79,91),(11,2,76,74)],
               [(0,3,(69,76),85),(3,1,72,67),(5,2,67,78),(8,6,(71,76),83)],24),
-    statement(3,1,[(8,2,93,85),(14,1,86,70)],[(8,6,93,78)])]
+    statement(3,2,[(8,2,105,85),(14,1,98,70)],[(8,6,105,78)])]
 # Preserve the same velocities and strike points within each pair.
-facets=[part([[(t,d,n+12*(i//2),v) for t,d,n,v in call] if i==j else []
+facets=[part([[(t,d,n+24*(i//2),v) for t,d,n,v in call] if i==j else []
               for j in range(4)]) for i in range(4)]
 scores={'Inlay': inlay, 'Facets': facets,
         'Prelude': [prelude()],

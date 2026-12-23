@@ -122,7 +122,7 @@ for name in PHYSICAL:
       slider2=qa_j%2 ? 100 : qa_j<2 ? 74 : 88;
       slider3=qa_j<2 ? 1.3 : 5.8; slider7=qa_j<2 ? 72 : 0;
       """+block+"""
-      pf_midi_event(144,qa_j<2 ? 62 : 74,100);
+      pf_midi_event(144,qa_j<2 ? 62 : 86,100);
       qa_i=qa_diff=qa_last=qa_peak=0;
       loop(ceil(0.03*srate),
         """+sample+"""
@@ -134,7 +134,7 @@ for name in PHYSICAL:
       !(qa_peak>0 && qa_peak<1 && 0[10]==0) ? qa_bad=1;
       qa_j%2 ? (
         qa_delta=10*log10(qa_diff/qa_ref);
-        !(qa_samples<qa_length && qa_delta>1) ? qa_bad=1;
+        !(qa_samples<qa_length && qa_delta>1 && (qa_j==3 || qa_delta<4)) ? qa_bad=1;
         qa_j==1 ? qa_wood=qa_delta : qa_steel=qa_delta;
       ) : (qa_ref=qa_diff; qa_length=qa_samples;);
       qa_j+=1;
