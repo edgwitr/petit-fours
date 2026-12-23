@@ -24,12 +24,13 @@ out_pin:Left
 out_pin:Right
 
 @init
-pf_layer_init(slider6,21);
+pf_layer_init(slider6,26);
 pf_modes_init(48);
 contacts=pf_reserve(voices*mode_count);
 // Crown catches only peaks above -1 dBFS, with no lookahead.
 piano_gain=1; ceiling=pf_gain(-1); recovery=pf_slew(0.06);
 // Resonant soundboard shared by all notes, including pedal returns.
+bass_rate=pf_lowpass(370);
 knock_decay=pf_slew(0.008);
 knock_gain=0.30*sqrt(srate/48000);
 board=pf_reserve(8*5);
@@ -58,6 +59,17 @@ loop(24,
 coupling=0.86*(1-exp(-6.908/(1.4*srate)));
 damper=pf_env_release(85);
 ring_left=0;
+felt_delay=ceil(0.008*srate);
+felt_fall=1-pf_slew(0.009);
+felt_rate=pf_lowpass(720);
+felt_gain=0.055*sqrt(srate/48000);
+travel_rate=pf_slew(0.004);
+rail_fall=1-pf_slew(0.027);
+lift_rate=pf_lowpass(2200);
+rail=travel=movement=brush=felt_noise=0;
+rail_state=pf_reserve(16);
+memset(rail_state,0,16);
+first_open=90;
 function piano_resonance(input,open) local(q,tone) (
   open ? ring_left=ceil(0.15*srate);
   ring_left>0 ? (
@@ -70,7 +82,11 @@ function piano_resonance(input,open) local(q,tone) (
     );
     !open ? (
       ring_left-=1;
-      !ring_left ? memset(sympathetic,0,24*4);
+      // Preserve pole coefficients for the next pedal press.
+      !ring_left ? (
+        q=sympathetic;
+        loop(24,q[2]=q[3]=0; q+=4;);
+      );
     );
     tone;
   ) : 0;
@@ -79,10 +95,11 @@ function piano_resonance(input,open) local(q,tone) (
 // One, two or three slightly detuned strings. A fixed voice budget
 // gives the longest strings more partials. Keep mode order across bends.
 function piano_prepare(p,q,b,step,hit)
-local(strike,strings,hz,spread,stiff,life,n,j,k,offset,ratio,dt,loss) (
+local(treble,strike,strings,hz,spread,stiff,life,n,j,k,offset,ratio,dt,loss) (
   strings=p[1]<33 ? 1 : p[1]<45 ? 2 : 3;
   hz=p[12]*srate;
-  spread=min(2.4,365/hz);
+  treble=min(1,max(0,(p[1]-76)/32));
+  spread=min(3.1,(365)/hz);
   stiff=mode_material*(0.000008+0.000012*(hz/800)^1.6+0.000014*(40/hz)^2);
   life=mode_decay*min(2.3,(260/hz)^0.56);
   hit ? (
@@ -91,9 +108,14 @@ local(strike,strings,hz,spread,stiff,life,n,j,k,offset,ratio,dt,loss) (
     strike=0.047+0.23*position;
     p[10]=1;
     // Rapid initial energy transfer, then a slower string tail.
-    p[19]=0; p[20]=pf_slew(0.056*(220/hz)^0.28);
+    p[19]=0; p[20]=pf_slew((0.095-0.039*treble)*(220/hz)^0.28);
+    p[21]=p[1]>=first_open ? ceil(life*srate*1.5) : 0;
+    p[22]=2*(1-exp(-1.45*(1-treble)/srate))/strings;
+    p[23]=0.62-0.26*treble;
+    p[24]=0;
+    p[25]=0.56*(1-treble);
     p[16]=strings;
-    p[17]=min(1.65,(hz/240)^0.12)/strings;
+    p[17]=(0.71+0.29*treble)*min(1.65,(hz/240)^0.12)/strings;
   );
   k=0; n=1; p[18]=0;
   loop(mode_count/strings,
@@ -102,7 +124,7 @@ local(strike,strings,hz,spread,stiff,life,n,j,k,offset,ratio,dt,loss) (
     loop(strings,
       offset=(j-(strings-1)*0.5)*spread;
       dt=step*ratio*pf_cents(offset);
-      loss=(1+0.34*(n-1)+0.009*(n-1)^2)*(1+0.12*j);
+      loss=(1+(0.12+0.22*treble)*(n-1)+(0.003+0.006*treble)*(n-1)^2)*(1+0.12*j);
       pf_mode_set(q,dt,life/loss);
       hit ? (
         q[2]=q[3]=0;
@@ -138,6 +160,62 @@ function piano_strike(p,q,b) local(impulse,i,tone) (
   );
 );
 
+// The bridge drains energy from the in-phase motion of each unison.
+// Apply the same reaction to each string. Opposing motion survives.
+function piano_return(p,q) local(shared) (
+  p[16]==2 ? (
+    loop(min(8,floor(p[18]/2)),
+      shared=p[22]*(q[3]+q[7]);
+      q[3]-=shared; q[7]-=shared; q+=8;
+    );
+  ) : p[16]==3 ? (
+    loop(min(8,floor(p[18]/3)),
+      shared=p[22]*(q[3]+q[7]+q[11]);
+      q[3]-=shared; q[7]-=shared; q[11]-=shared; q+=12;
+    );
+  );
+);
+// CC64 moves a rail even in silence. Track each channel independently.
+// A key moves its own damper only when it is not already lifted.
+function piano_rail() local(ch) (
+  ch=lowered=0;
+  loop(16,
+    rail_state[ch]!=pedals[ch] ? (
+      !pedals[ch] ? lowered|=1<<ch;
+      rail_state[ch]=pedals[ch];
+      rail+=pedals[ch] ? 2.3 : 3.1;
+    );
+    ch+=1;
+  );
+);
+function piano_level(p,hit) local(held) (
+  p[1]>=first_open ? (
+    p[0]!=4 ? pf_layer_envelope(p) : (
+      (p[21]-=1)<=0 ? p[0]=0;
+      p[5]*p[4];
+    );
+  ) : (
+    held=pedals[p[2]] || presses[p[2]*128+p[1]]>0;
+    hit && !pedals[p[2]] && presses[p[2]*128+p[1]]==1 ? travel+=0.6*p[4];
+    p[0]!=4 ? pf_layer_envelope(p) : (
+      !p[21] && !held && !(lowered & (1<<p[2])) ? travel+=0.85*p[4];
+      p[21]+=1;
+      p[21]<felt_delay ? p[5]*p[4] : pf_layer_envelope(p);
+    );
+  );
+);
+// Follow the travel rather than emitting a click at either end stop.
+// Combine simultaneous lifts before exciting the common soundboard.
+function piano_action() local(noise) (
+  rail*=rail_fall;
+  travel*=felt_fall;
+  movement+=travel_rate*(min(4,travel+rail)-movement);
+  noise=movement>0.000001 ? movement*pf_noise() : 0;
+  brush+=lift_rate*(noise-brush);
+  felt_noise+=felt_rate*(brush-felt_noise);
+  felt_gain*(0.33*brush+0.67*felt_noise);
+);
+
 @block
 pf_layer_block(1,10,100,slider5,slider6);
 hard=slider1*0.01;
@@ -146,6 +224,7 @@ pf_modes_refresh(slider3,slider4);
 
 @sample
 pf_layer_begin(0);
+piano_rail();
 p=sum=send=raised=0; modes=mode_start;
 loop(voices,
   p[0] ? (
@@ -156,15 +235,20 @@ loop(voices,
     tone=p[9]>0 ? piano_strike(p,modes,b) : pf_modes_tick(modes,p[18]);
     // The abrupt load and the felt impact both excite the soundboard.
     p[19]*=1-knock_decay;
-    p[10]+=p[20]*(0.36-p[10]);
-    voice=(tone*p[17]*p[10]+p[19]*knock_gain*pf_noise())*pf_layer_envelope(p);
+    piano_return(p,modes);
+    p[10]+=p[20]*(p[23]-p[10]);
+    // Soundboard radiation favours higher partials of the bass strings.
+    p[24]+=bass_rate*(tone-p[24]);
+    tone+=p[25]*(0.55*tone-p[24]);
+    voice=(tone*p[17]*p[10]+p[19]*knock_gain*pf_noise())*piano_level(p,hit);
     sum+=voice;
     pedals[p[2]] ? (send+=voice; raised=1;);
   );
   p+=stride; modes+=4*mode_count;
 );
 resonance=piano_resonance(send,raised);
-piano_out=0.64*piano_board(sum+resonance)*layer_gain;
+mechanism=piano_action();
+piano_out=0.64*piano_board(sum+resonance+mechanism)*layer_gain;
 piano_gain=pf_crown(piano_gain,abs(piano_out),ceiling,recovery);
 spl0=spl1=piano_out*piano_gain;
 

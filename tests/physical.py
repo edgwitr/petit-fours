@@ -42,6 +42,39 @@ for name in PHYSICAL:
     expression = ''
     if name == 'financier':
         expression = """
+    // Measure isolated rail motion, then check both key directions.
+    pf_voice_silence(0);
+    qa_i=qa_up=qa_down=0;
+    loop(ceil(0.85*srate),
+      qa_i==floor(0.12*srate) ? pf_midi_event(176,64,127);
+      qa_i==floor(0.42*srate) ? pf_midi_event(176,64,0);
+      """+sample+"""
+      qa_i>0.12*srate && qa_i<0.32*srate ? qa_up=max(qa_up,abs(qa_out));
+      qa_i>0.42*srate && qa_i<0.62*srate ? qa_down=max(qa_down,abs(qa_out));
+      qa_i>0.80*srate && abs(qa_out)>0.00001 ? qa_bad=1;
+      qa_i+=1;
+    );
+    !(min(qa_up,qa_down)>0.00001 && max(qa_up,qa_down)<0.05) ? qa_bad=1;
+    qa_case=0;
+    loop(4,
+      pf_voice_silence(0);
+      qa_key=qa_case<2 ? 60 : 89+qa_case-2;
+      pf_midi_event(176,64,qa_case==1 ? 127 : 0);
+      qa_i=qa_lift=qa_drop=0;
+      loop(ceil(0.22*srate),
+        qa_i==floor(0.03*srate) ? pf_midi_event(144,qa_key,90);
+        qa_i==floor(0.10*srate) ? pf_midi_event(128,qa_key,0);
+        qa_i==floor(0.15*srate) ? pf_midi_event(176,64,0);
+        """+sample+"""
+        qa_i==floor(0.03*srate) ? qa_lift=travel;
+        qa_i==floor(0.10*srate) ? qa_drop=travel;
+        qa_case==1 && qa_i==floor(0.15*srate) && travel>0.01 ? qa_bad=1;
+        qa_i+=1;
+      );
+      (qa_lift>0.1)!=(qa_case==0 || qa_case==2) ? qa_bad=1;
+      (qa_drop>0.1)!=(qa_case==0 || qa_case==2) ? qa_bad=1;
+      qa_case+=1;
+    );
     // Time the first hammer release at two velocities over the full keyboard.
     qa_key=21; qa_min=100; qa_long=qa_pairs=qa_loud=0;
     loop(88,
@@ -70,6 +103,8 @@ for name in PHYSICAL:
     );
     qa_pairs<80 || qa_loud<85 ? qa_bad=1;
     pf_voice_silence(0);
+    // Re-engage after the earlier pedal tail has fully cleared. The
+    // resonator states should reset without erasing their coefficients.
     qa_i=qa_wet=0;
     pf_midi_event(144,60,90);
     pf_midi_event(177,64,127);
@@ -82,7 +117,7 @@ for name in PHYSICAL:
       """+sample+"""
       qa_i<0.1*srate && abs(resonance)>0.000001 ? qa_bad=1;
       qa_i>0.3*srate && qa_i<0.5*srate ? qa_wet=max(qa_wet,abs(resonance));
-      qa_i>0.82*srate && abs(qa_out)>0.00001 ? qa_bad=1;
+      qa_i>0.82*srate && (abs(resonance)>0.00001 || abs(sum)>0.00001) ? qa_bad=1;
       qa_i+=1;
     );
     !(qa_wet>0.01 && qa_wet<1) ? qa_bad=1;
@@ -470,7 +505,7 @@ for name in PHYSICAL:
 qa_rows={rows}; qa_notes=pf_reserve(qa_rows);
 {notes}
 qa_results=pf_reserve({max(9,2*rows)});
-@gfx 620 {270+40*(rows-3)+50*(name=="cello")+110*(name=="bow")+55*(name=="financier")}
+@gfx 620 {270+40*(rows-3)+50*(name=="cello")+110*(name=="bow")+90*(name=="financier")}
 '''+'''
 gfx_setfont(1,"Arial",16);
 gfx_set(0.12,0.08,0.09); gfx_rect(0,0,gfx_w,gfx_h);
@@ -533,7 +568,7 @@ gfx_x=20; gfx_y=68+40*qa_rows; gfx_printf("8 voices + retrigger: %.4f peak",qa_c
 gfx_x=20; gfx_y=93+40*qa_rows;
 '''+('gfx_printf("Body impulse: %.6f at 10+ ms, %.8f at 350+ ms",qa_tail,qa_late);' if body else '')+'''
 gfx_x=20; gfx_y=118+40*qa_rows;
-'''+('gfx_printf("CC64 sympathetic peak %.4f",qa_wet);gfx_x=20;gfx_y=268;gfx_printf("88 keys: %.3f-%.3f ms    shorter %d    stronger %d",qa_min,qa_long,qa_pairs,qa_loud);' if name=='financier' else
+'''+('gfx_x=20;gfx_y=300;gfx_printf("Rail down/up peak: %.6f / %.6f",qa_up,qa_down);gfx_x=20;gfx_y=238;gfx_printf("CC64 sympathetic peak %.4f",qa_wet);gfx_x=20;gfx_y=268;gfx_printf("88 keys: %.3f-%.3f ms    shorter %d    stronger %d",qa_min,qa_long,qa_pairs,qa_loud);' if name=='financier' else
      '''
 gfx_y=212; gfx_x=20;
 gfx_printf("Hard first 5 ms difference energy: wood %.2f / steel %.2f dB",qa_wood,qa_steel);
