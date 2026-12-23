@@ -146,7 +146,7 @@ function piano_resonance(input,open) local(q,tone) (
 // One, two or three slightly detuned strings. A fixed voice budget
 // gives the longest strings more partials. Keep mode order across bends.
 function piano_prepare(p,q,b,step,hit)
-local(edge,high,width,trim,bass,treble,strike,strings,hz,spread,stiff,life,n,j,k,offset,ratio,dt,loss) (
+local(weight,edge,high,width,trim,bass,treble,strike,strings,hz,spread,stiff,life,n,j,k,offset,ratio,dt,loss) (
   hit ? scale.piano_scale(min(108,max(21,p[1])));
   strings=hit ? scale.strings : p[16];
   hz=p[12]*srate;
@@ -195,6 +195,9 @@ local(edge,high,width,trim,bass,treble,strike,strings,hz,spread,stiff,life,n,j,k
   k=0; n=1; p[18]=0;
   loop(mode_count/strings,
     ratio=n*sqrt(1+stiff*(n*n-1));
+    // Finite felt width attenuates short wavelengths.
+    // Coordinates face the bridge, opposite the hammer end.
+    hit ? weight=sin($pi*n*(1-strike))/sqrt(n)/(1+((n-1)*hz*(1.4-hard)/width)^2);
     j=0;
     loop(strings,
       offset=(j-(strings-1)*0.5)*spread;
@@ -203,9 +206,7 @@ local(edge,high,width,trim,bass,treble,strike,strings,hz,spread,stiff,life,n,j,k
       pf_mode_set(q,dt,life/loss);
       hit ? (
         q[2]=q[3]=0;
-        // Finite felt width attenuates short wavelengths.
-        // Coordinates face the bridge, opposite the hammer end.
-        b[k]=sin($pi*n*(1-strike))/sqrt(n)/(1+((n-1)*hz*(1.4-hard)/width)^2);
+        b[k]=weight;
       );
       dt<0.48 ? p[18]=k+1 : (q[2]=q[3]=0;);
       q+=4; j+=1; k+=1;
@@ -216,13 +217,16 @@ local(edge,high,width,trim,bass,treble,strike,strings,hz,spread,stiff,life,n,j,k
 // Integrate compression and rebound in units of the nominal contact
 // time. Only positive compression pushes the string. p[8] is its
 // velocity at the strike point, projected with the same spatial weights.
-function piano_strike(p,q,b) local(impulse,i,tone) (
-  p[6]+=p[9]*(p[7]-p[8]);
+function piano_strike(p,q,b) local(impulse,i,tone,speed) (
+  speed=p[7]-p[8];
+  p[6]+=p[9]*speed;
   p[6]<=0 ? (
     p[9]=0;
     pf_modes_tick(q,p[18]);
   ) : (
-    impulse=26*p[6]^2.5*p[9];
+    // Compressed felt stiffens toward the core. Rate-dependent loss
+    // reduces force on rebound without pulling the string back.
+    impulse=(18+105*p[6]^2)*p[6]^2.5*p[9]*max(0,1+0.48*speed);
     p[7]-=impulse;
     p[19]+=impulse;
     shock+=impulse*p[4];
@@ -331,13 +335,16 @@ loop(voices,
     pf_modes_changed(p,step) ? piano_prepare(p,modes,b,step,hit);
     tone=p[9]>0 ? piano_strike(p,modes,b) : pf_modes_tick(modes,p[18]);
     // The abrupt load and the felt impact both excite the soundboard.
-    p[19]*=1-knock_decay;
     level=piano_level(p,hit);
     piano_return(p,modes,(p[30] ? bass_bridge : bridge)*level);
     p[10]+=p[20]*(p[23]-p[10]);
-    voice=(tone*p[17]*p[10]+p[19]*knock_gain*pf_noise())*level;
+    voice=tone*p[17]*p[10]*level;
+    p[19]>0.000001 ? (
+      p[19]*=1-knock_decay;
+      voice+=p[19]*knock_gain*pf_noise()*level;
+    );
     p[26]>0 && (p[26]-=1)==0 ? shock+=0.32*p[4]^2;
-    voice+=piano_prompt(p,modes)*p[17]*level;
+    p[27]>0.000001 ? voice+=piano_prompt(p,modes)*p[17]*level;
     p[30] ? low_sum+=voice : sum+=voice;
     pedals[p[2]] ? (send+=voice; raised=1;);
   );
@@ -347,8 +354,8 @@ resonance=piano_resonance(send,raised);
 mechanism=piano_action();
 shock_state+=shock_rate*(shock*srate/48000-shock_state);
 impact=210*pf_body_radiate(frame,3,shock_state);
-// Match the listening test trim of -2 dB before peak protection.
-piano_out=0.50837*piano_board(sum+resonance+mechanism+impact,low_sum)*layer_gain;
+// Restore 1.35 dB for felt loss at ordinary playing levels.
+piano_out=0.59386*piano_board(sum+resonance+mechanism+impact,low_sum)*layer_gain;
 piano_gain=pf_crown(piano_gain,abs(piano_out),ceiling,recovery);
 spl0=spl1=piano_out*piano_gain;
 

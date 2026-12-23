@@ -122,9 +122,9 @@ for name in PHYSICAL:
       !(qa_scale.length_m<qa_prev && qa_scale.density>0 && qa_scale.load>0) ? qa_bad=1;
       qa_prev=qa_scale.length_m;
       qa_v=0;
-      loop(2,
+      loop(3,
         pf_voice_silence(0);
-        pf_midi_event(144,qa_key,qa_v ? 112 : 48);
+        pf_midi_event(144,qa_key,qa_v==0 ? 48 : qa_v==1 ? 90 : 112);
         """+block+"""
         qa_i=qa_duration=qa_level=0;
         loop(ceil(0.012*srate),
@@ -136,10 +136,10 @@ for name in PHYSICAL:
         !(qa_duration>0 && !0[9] && qa_level>0.001 && qa_level<10*qa_i) ? qa_bad=1;
         qa_duration*=1000/srate;
         qa_min=min(qa_min,qa_duration); qa_long=max(qa_long,qa_duration);
-        qa_v ? (
+        qa_v==2 ? (
           qa_duration<qa_soft ? qa_pairs+=1;
           qa_level>qa_low ? qa_loud+=1;
-        ) : (qa_soft=qa_duration; qa_low=qa_level;);
+        ) : qa_v==0 ? (qa_soft=qa_duration; qa_low=qa_level;);
         qa_v+=1;
       );
       qa_key+=1;

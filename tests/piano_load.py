@@ -1,18 +1,24 @@
 """Open printed muted RPPs in REAPER. Read the FX, close, then run with --clean.
 Measure on the GUI thread, not in the audio callback. One chord per frame.
 """
+import argparse
 import re
-import sys
 import tempfile
 from pathlib import Path
 from native_source import fx, preset_bank
 
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--velocity', type=int, default=127)
+parser.add_argument('--clean', action='store_true')
+args = parser.parse_args()
+if not 1 <= args.velocity <= 127:
+    parser.error('Velocity must be in 1..127')
 probe = fx/'financier-load-check.jsfx'
 title = 'desc:Piano load QA\n'
-if '--clean' in sys.argv:
+if args.clean:
     if probe.exists() and probe.read_text().startswith(title):
         probe.unlink()
-    sys.exit()
+    raise SystemExit
 
 src = (fx/'financier.jsfx').read_text()
 head, tail = src.split('@block')
@@ -33,6 +39,7 @@ block = re.sub(r'slider(\d)', r'qa_param[\1]', block)
 sample = re.sub(r'slider(\d)', r'qa_param[\1]', sample)
 with probe.open('x') as f:
     f.write(title+head.split('\n',1)[1]+'''
+qa_velocity='''+str(args.velocity)+''';
 qa_param=pf_reserve(7);
 qa_keys=pf_reserve(8);
 mem_set_values(qa_keys,0,7,12,16,19,23,26,31);
@@ -60,7 +67,7 @@ qa_case<6 ? (
     qa_i==0 || qa_i==floor(qa_len*0.75) ? (
       qa_j=0;
       loop(8,
-        pf_midi_event(qa_i==0 ? 144 : 128,qa_root+qa_keys[qa_j],127);
+        pf_midi_event(qa_i==0 ? 144 : 128,qa_root+qa_keys[qa_j],qa_velocity);
         qa_j+=1;
       );
     );
@@ -77,7 +84,7 @@ qa_case<6 ? (
   );
 );
 gfx_x=14; gfx_y=12;
-gfx_printf("%d Hz    %s    sample peak / DSP time as %% of audio duration",srate,
+gfx_printf("%d Hz    Vel %d    %s    peak / DSP time as %% of audio",srate,qa_velocity,
   qa_case<6 ? "Running" : qa_fail ? "FAIL" : "PASS");
 qa_row=0;
 loop(6,
