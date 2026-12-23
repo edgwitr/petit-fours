@@ -142,7 +142,7 @@ end
 local shortcuts={[57]='item',[109]='edit',[111]='open',[108]='length'}
 local function frame()
   local k=g.getchar()
-  -- Only handle unmodified keys and Shift inside the focused dock.
+  -- Only handle unmodified keys and Shift inside the focused window.
   if modal and k>0 and (g.getchar(65537)&2==0 or g.mouse_cap&52~=0) then k=0 end
   if find and find.query and k==27 then find.query=nil k=0 end
   if k==27 and drag then tooltip('') drag=nil k=0 end
@@ -533,6 +533,6 @@ for i=0,15 do
   if side==3 then dock=1|(i<<8) break end
   if side==1 then dock=1|(i<<8) end
 end
-g.init('Waffle',350,490,dock)
+g.init('Waffle',350,490,opts.dock==false and 0 or dock)
 if opts.autoplay then start() end
 r.defer(frame)

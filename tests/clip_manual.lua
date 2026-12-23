@@ -203,6 +203,7 @@ local function send(c)
   frame()
 end
 pf.setup{waffle={modal=true,rows={'12340','qwert','asdfg','uijk;'}}}
+assert(dock==1025)
 local function typeKeys(s)
   for c in s:gmatch('.') do send(c) end
 end
@@ -254,6 +255,12 @@ assert(playing and choice(4)==3 and labels['MOVE  4 / 3   i → Live'])
 send(' ') assert(not playing)
 exit()
 assert(not next(state))
+dofile('Actions/Waffle Keys.lua')
+assert(dock==0)
+typeKeys('jl')
+assert(labels['MOVE  2 / 2   i → Live'] and not playing)
+send('\27')
+exit()
 gfx.drawstr=noop
 print('Clips: focus, search, UTF-8, wrap, silent navigation, page crossings, Enter, Live bindings and Esc OK')
 manual{rows={[4]=' u  k'},scenes='ij'}
