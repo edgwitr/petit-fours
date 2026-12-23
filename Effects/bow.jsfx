@@ -11,6 +11,7 @@ control(5,"Release (ms)",120,20,1000,1,":log");
 control(6,"Level (dB)",-15,-48,0,1,"");
 ?>
 import math.jsfx-inc
+import osc.jsfx-inc
 import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
@@ -22,10 +23,13 @@ out_pin:Left
 out_pin:Right
 
 @init
-pf_layer_init(slider6,18);
+pf_layer_init(slider6,22);
 pf_modes_init(24);
 shape=pf_reserve(mode_count);
 pickup=pf_reserve(voices*mode_count);
+hair_fast=pf_lowpass(5900); hair_slow=pf_lowpass(920);
+hair_gain=sqrt(srate/48000);
+hair_decay=pf_slew(0.002);
 dc_loss=pf_slew(0.012);
 
 // One free string period takes 96 integration steps at every pitch.
@@ -38,7 +42,7 @@ function bow_reset(q) local(k) (
     k+=1; q+=4;
   );
 );
-function bow_tick(p,start,weights) local(q,i,v,bridge,relative,force) (
+function bow_tick(p,start,weights) local(q,i,v,bridge,relative,force,ramp) (
   q=start; i=v=bridge=0;
   loop(mode_count,
     bridge+=weights[i]*pf_mode_tick(q);
@@ -48,11 +52,16 @@ function bow_tick(p,start,weights) local(q,i,v,bridge,relative,force) (
   p[0]!=4 ? (
     // Accelerate from rest. Static friction aims for the bow speed
     // halfway through the impulse. Sliding has a lower capture threshold.
-    relative=speed*min(1,p[6]/576)-v;
+    ramp=min(1,p[6]/576);
+    relative=speed*ramp-v;
     p[6]+=1;
     force=relative*contact_gain;
     abs(force)>pressure ? p[7]=1 : abs(force)<0.3*pressure ? p[7]=0;
     p[7] ? force=sign(relative)*0.23*pressure;
+    // Microscopic variations in drag excite the string. Track the
+    // sliding work separately for the broadband contact at the bridge.
+    p[21]+=p[17]*(abs(force*relative)-p[21]);
+    force+=p[20]*pressure*(0.012*(1-ramp)+0.003*p[7])*ramp;
     q=start; i=0;
     loop(mode_count,
       q[2]+=shape[i]*force;
@@ -84,8 +93,10 @@ loop(voices,
     p[14]!=p[3] ? (
       bow_reset(bank);
       p[6]=p[7]=p[8]=p[9]=p[10]=p[16]=0;
+      memset(p+17,0,5);
     );
     pf_modes_changed(p,step) ? (
+      p[17]=1-exp(-1/(0.002*srate*96.52*step));
       // Taper only the bridge pickup. Contact still sees all modes.
       i=0;
       loop(mode_count,
@@ -93,13 +104,18 @@ loop(voices,
         i+=1;
       );
     );
+    p[18]+=hair_fast*(pf_noise()-p[18]);
+    p[19]+=hair_slow*(p[18]-p[19]);
+    p[20]=(p[18]-p[19])*hair_gain;
     // Under the default load the measured period is 96.52 steps.
     p[8]+=96.52*step;
     while(p[8]>=1) (
       p[9]=p[10]; p[10]=bow_tick(p,bank,weights);
       p[8]-=1;
     );
+    p[0]==4 ? p[21]*=1-hair_decay;
     signal=p[9]+p[8]*(p[10]-p[9]);
+    signal+=p[20]*(3.5*sqrt(p[21])+2.6*sqrt(pressure*speed)*max(0,1-p[6]/960)*(p[0]!=4));
     p[16]+=dc_loss*(signal-p[16]);
     sum+=(signal-p[16])*pf_layer_envelope(p);
   );
