@@ -30,7 +30,7 @@ function pitch_buffer() local(head key a best delta distance count) (
     count=gmem[best+1];
     addr=count ? best+4 : ptr;
     frames>0 && addr!=samples_at ? (
-      old_frames=frames; old_at=samples_at; fade=96;
+      old_frames=frames; old_at=samples_at; fade=384;
       old_pos=next_pos; old_step=native_step;
     );
     samples_at=addr;
@@ -75,11 +75,31 @@ running ? (
   pos+=1;
   n=floor(q/4);
   n!=bar ? (
+    // Copy a short tail before releasing the old page to the producer.
+    join=stretched && bar>=0 && prior_width<=span ? min(192,floor(383*srate/page_rate)) : 0;
+    join ? (
+      j=0; tail_at=samples_at+2*frames;
+      loop(join,
+        x=j*page_rate/srate; f=x-floor(x); p=tail_at+2*floor(x);
+        k=2*j;
+        k[0]=gmem[p]+f*(gmem[p+2]-gmem[p]);
+        k[1]=gmem[p+1]+f*(gmem[p+3]-gmem[p+1]);
+        j+=1;
+      );
+      overlap=join;
+    );
     clip_enter(n,1);
     crossings=base+52+slot;
     gmem[crossings]=previous=0;
     frames=page_addr ? gmem[page_addr+1] : -size;
-    samples_at=page_addr ? page_addr+2 : ptr;
+    page_period=page_addr ? gmem[page_addr+2] : 0;
+    stretched=page_period<0;
+    page_period=abs(page_period);
+    prior_width=measure;
+    !stretched || !phase ? join=0;
+    slope=page_addr ? gmem[page_addr+3] : 0;
+    page_rate=page_addr ? gmem[page_addr+4] : 0;
+    samples_at=page_addr ? page_addr+5 : ptr;
     seen_head=fade=hold=have_pos=0;
     active>0 && !page_addr && size< -10000000 ? (frames=0; pitch_buffer(););
     // A page edge is not a clip edge.
@@ -93,7 +113,13 @@ running ? (
     fraction=(q-4*n)/4;
     progress=bank ? (phase+fraction*measure)/span : fraction;
     progress-=floor(progress);
-    read_pos=page_addr ? fraction*measure/span : progress;
+    // Invert the linear tempo ramp baked into the native take.
+    page_pos=fraction*measure/span;
+    slope ? (
+      x=min(1,page_pos*page_period/frames);
+      page_pos*=2/(1-slope+sqrt((1-slope)*(1-slope)+4*slope*x));
+    );
+    read_pos=page_addr ? page_pos : progress;
     read_pos-=floor(read_pos);
     seen_head ? (
       hold>0 && have_pos ? (
@@ -101,7 +127,7 @@ running ? (
         hold-=1;
         !hold ? (
           old_pos=read_pos; old_step=native_step;
-          old_at=samples_at; old_frames=frames; fade=96;
+          old_at=samples_at; old_frames=frames; fade=384;
           hold=-1;
         );
       );
@@ -109,21 +135,28 @@ running ? (
       next_pos-=floor(next_pos);
       have_pos=1;
     );
-    idx=min(frames-1,max(0,read_pos*(page_addr ? -size : frames)));
+    idx=min(frames-1,max(0,read_pos*(page_addr ? page_period : frames)));
     i=floor(idx);
     f=idx-i;
     p=samples_at+2*i;
     next=p+2*(i<frames-1);
-    gain=page_addr ? min(1,min(progress,1-progress)*(-size)/96)
+    gain=page_addr ? min(1,min(progress,1-progress)*page_period/96)
          : min(1,min(idx,frames-1-idx)/96);
     left=gmem[p]+f*(gmem[next]-gmem[p]);
     right=gmem[p+1]+f*(gmem[next+1]-gmem[p+1]);
+    join>0 ? (
+      k=2*(overlap-join);
+      left+=(k[0]-left)*join/overlap;
+      right+=(k[1]-right)*join/overlap;
+      join-=1;
+    );
     fade>0 ? (
       prev=old_at+2*floor(old_pos*old_frames);
+      weight=0.5-0.5*cos($pi*fade/384);
       old_pos+=old_step;
       old_pos-=floor(old_pos);
-      left+=(gmem[prev]-left)*fade/96;
-      right+=(gmem[prev+1]-right)*fade/96;
+      left+=(gmem[prev]-left)*weight;
+      right+=(gmem[prev+1]-right)*weight;
       fade-=1;
     );
     spl0+=gain*left;

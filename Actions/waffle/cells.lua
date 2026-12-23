@@ -111,7 +111,7 @@ function C.edit(ui,bank,rows,i,j,action,editor)
     elseif clip.mono then
       extra,commands='New Tart track (mono)|New Granita track (mono)',{'slice','granita'}
     end
-    if clip.kind=='wav' and not ui.stage and (not clip.page or clip.preserve) then
+    if clip.kind=='wav' and not ui.stage then
       extra=extra..'|'..(clip.preserve and '!' or '')..'Preserve pitch'
       commands[#commands+1]='preserve'
     end
@@ -143,7 +143,7 @@ function C.edit(ui,bank,rows,i,j,action,editor)
   end
   local path,bars,body,signature
   if action=='preserve' then
-    assert(clip.kind=='wav' and not ui.stage and (not clip.page or clip.preserve),'Choose a short WAV while stopped')
+    assert(clip.kind=='wav' and not ui.stage,'Choose a short WAV while stopped')
     bars=clip.bars
   elseif action=='copy' then
     assert(clip.file and clip.kind,'Copy a saved MIDI or WAV cell')

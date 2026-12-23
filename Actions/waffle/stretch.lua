@@ -1,8 +1,8 @@
--- Short WAVs keep the original buffer. A session owns the rendered variants.
+-- Short WAVs cache complete variants. Long WAVs render into the next page.
 -- Cache headers are published only after the last stereo frame is available.
 local r=reaper
 local hz=48000
-local function render(bank,path,n,at)
+local function render(bank,path,n,at,rate,period,offset,slope)
   local index=r.CountTracks(0)
   r.InsertTrackAtIndex(index,false)
   assert(r.CountTracks(0)==index+1,'Cannot create stretch track')
@@ -15,19 +15,27 @@ local function render(bank,path,n,at)
     -- A temporary project end behind the playhead can stop an empty arrangement.
     local pos=r.GetPlayState()==1 and r.GetPlayPosition()+2 or 0
     assert(r.SetMediaItemInfo_Value(item,'D_POSITION',pos))
-    assert(r.SetMediaItemInfo_Value(item,'B_LOOPSRC',0))
-    assert(r.SetMediaItemInfo_Value(item,'D_LENGTH',n/hz))
+    assert(r.SetMediaItemInfo_Value(item,'B_LOOPSRC',offset and 1 or 0))
+    assert(r.SetMediaItemInfo_Value(item,'D_LENGTH',n/rate))
     local take=assert(r.AddTakeToMediaItem(item))
     local src=assert(r.PCM_Source_CreateFromFile(path),'Missing WAV')
     if not r.SetMediaItemTake_Source(take,src) then r.PCM_Source_Destroy(src) error('Cannot attach WAV') end
+    if offset then assert(r.SetMediaItemTakeInfo_Value(take,'D_STARTOFFS',offset)) end
     assert(r.SetMediaItemTakeInfo_Value(take,'B_PPITCH',1))
-    assert(r.SetMediaItemTakeInfo_Value(take,'D_PLAYRATE',r.GetMediaSourceLength(src)*hz/n))
+    assert(r.SetMediaItemTakeInfo_Value(take,'D_PLAYRATE',r.GetMediaSourceLength(src)*rate/period))
+    if slope then
+      local length=(n-bank.pageTail)*r.GetMediaSourceLength(src)/period
+      assert(r.SetTakeStretchMarker(take,-1,0,offset)==0)
+      assert(r.SetTakeStretchMarker(take,-1,length,offset+length)==1)
+      assert(r.SetTakeStretchMarkerSlope(take,0,slope))
+    end
     r.UpdateItemInProject(item)
-    bank.readTake(take,hz,n,function(read)
+    bank.readTake(take,rate,n,function(read)
+      local write,min,max=r.gmem_write,math.min,math.max
       for j=0,2*n-1 do
         local v=read(j)
         assert(math.abs(v)<math.huge,'Invalid audio')
-        r.gmem_write(at+j,math.max(-1,math.min(1,v)))
+        write(at+j,max(-1,min(1,v)))
       end
     end)
   end)
@@ -39,6 +47,23 @@ return function(lab,allocate)
   local s={renders=0}
   local groups,byClip,choices={},{}
   local write=r.gmem_write
+  local function fill(path,n,at,rate,period,offset,slope)
+    r.PreventUIRefresh(1)
+    local ok,err=pcall(render,lab.bank,path,n,at,rate,period,offset,slope)
+    r.PreventUIRefresh(-1)
+    assert(ok,err)
+    s.renders=s.renders+1
+  end
+  function s.page(clip,phase,at,bpm,slope,width)
+    local span=math.min(width,clip.bars)
+    local seconds=span*240/bpm
+    local rate=math.min(hz,math.floor((lab.bank.pageWidth(clip)-lab.bank.pageTail)/seconds+1e-7))
+    assert(rate>=8000,'Tempo too slow for pitch-preserving pages')
+    local frames=math.ceil(seconds*rate-1e-7)
+    local period=clip.bars*240*rate/bpm
+    fill(clip.disk.path,frames+lab.bank.pageTail,at,rate,period,phase/clip.bars*clip.count/clip.hz,slope)
+    return frames,-period,rate
+  end
   function s.register(clip,row,p,data)
     if clip.page then return data[2] end
     local group=groups[clip.sample] or {}
@@ -67,11 +92,7 @@ return function(lab,allocate)
       return
     end
     if not original then
-      r.PreventUIRefresh(1)
-      local ok,err=pcall(render,lab.bank,entry.path,n,at+4)
-      r.PreventUIRefresh(-1)
-      assert(ok,err)
-      s.renders=s.renders+1
+      fill(entry.path,n,at+4,hz,n)
     end
     write(at,key)
     write(at+1,original and 0 or n)

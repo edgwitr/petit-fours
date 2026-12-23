@@ -2,7 +2,28 @@
 -- after every lane is ready. A missed deadline leaves the previous request intact.
 return function(lab)
   local r,read,write=reaper,reaper.gmem_read,reaper.gmem_write
-  local wanted,scene,job,done
+  local wanted,scene,job,done,prepared
+  local meter=dofile(debug.getinfo(1,'S').source:match('^@(.+[/\\])')..'meter.lua')
+  local function nextTempo(n)
+    local t=r.GetPlayState()==1 and r.GetPlayPosition() or r.GetCursorPosition()
+    if n>0 then
+      local grid=read(lab.bank.stride+77)
+      local edge=read(lab.bank.stride+78)+4-grid%4
+      local a,b=read(7),read(8)
+      if b>a and edge>=b then edge=a+(edge-b)%(b-a) end
+      t=meter.time(edge)
+    else
+      t=meter.time(4*math.floor(meter.at(t)/4))
+    end
+    local num,den,bpm=r.TimeMap_GetTimeSigAtTime(lab.project,t+1e-6)
+    local width=num/den
+    local finish=r.TimeMap2_QNToTime(lab.project,r.TimeMap2_timeToQN(lab.project,t)+4*width)
+    local _,_,last=r.TimeMap_GetTimeSigAtTime(lab.project,finish-1e-6)
+    if math.abs(last-bpm)>.01 and r.FindTempoTimeSigMarker(lab.project,t+1e-6)==r.FindTempoTimeSigMarker(lab.project,finish-1e-6) then
+      return (bpm+last)/2,(last-bpm)/(last+bpm),width
+    end
+    return bpm,nil,width
+  end
   local function count()
     local n=read(lab.bank.stride+2)
     for lane=2,#lab.lanes do
@@ -32,7 +53,7 @@ return function(lab)
          previous[col] and previous[col].sample==clip.sample and previous[col].bars==clip.bars then
         phase=(read(base+24+(n-1)%4)+width)%clip.bars
       end
-      if queued>0 and read(queued)==phase and read(base+71-page)==col and
+      if not clip.preserve and queued>0 and read(queued)==phase and read(base+71-page)==col and
          read(base+73-page)==(lab.dirs[i] or 0) then
         block=queued
       else
@@ -40,7 +61,17 @@ return function(lab)
           if addr~=playing and addr~=queued then block=addr break end
         end
         assert(block>0,'No free WAV buffer')
-        local frames=clip.page(phase,clip.bars,block+2,lab.bank.maxMeasure)
+        local frames,period,slope,rate
+        if clip.preserve then
+          if not job.bpm then job.bpm,job.slope,job.width=nextTempo(n) end
+          slope=clip.bars>=job.width and job.slope
+          frames,period,rate=lab.stretch.page(clip,phase,block+5,job.bpm,slope,job.width)
+        else
+          frames=clip.page(phase,clip.bars,block+5,lab.bank.maxMeasure)
+        end
+        write(block+2,period or clip.count)
+        write(block+3,slope or 0)
+        write(block+4,rate or 0)
         write(block,phase)
         write(block+1,frames)
       end
@@ -51,7 +82,11 @@ return function(lab)
   end
   function lab.pump()
     local n=count()
-    if not n or done==n or late(n) then return end
+    if not n or late(n) then return end
+    if done==n then
+      if not prepared or n==0 or math.abs(prepared-nextTempo(n))<.01 then return end
+      done=nil
+    end
     if not job or job.n~=n then job={n=n,lane=1,page=1-(read(1)&1)} end
     local t=r.time_precise()
     repeat
@@ -61,7 +96,7 @@ return function(lab)
       job.lane=lane+1
       if lane==#lab.lanes then
         write(1,2*scene+job.page)
-        done,job=n,nil
+        prepared,done,job=job.bpm,n,nil
         return
       end
     until n>0 and r.time_precise()-t>.005

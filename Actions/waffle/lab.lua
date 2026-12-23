@@ -67,7 +67,7 @@ for lane,i in ipairs(lanes) do
   for _,k in ipairs{64,65,74,75} do write(base+k,0) end
   if row.width>0 then
     lab.buffers=lab.buffers or {}
-    local size=2+2*row.width
+    local size=5+2*row.width
     lab.buffers[i]={at,at+size,at+size*2}
     at=at+size*3
   end

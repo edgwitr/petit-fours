@@ -489,7 +489,12 @@ function B.directory(lane,at,row)
   return at+3*n
 end
 
+-- Page header: phase, frames, signed period, tempo slope, sample rate.
+B.pageTail=384
 function B.pageWidth(clip)
+  if clip.preserve then
+    return B.pageTail+math.ceil(96000*math.min(clip.bars,B.maxMeasure or 1))
+  end
   return math.min(clip.count,math.ceil(clip.count*(B.maxMeasure or 1)/clip.bars))
 end
 function B.layout(rows,ordinary,reserved)
@@ -510,7 +515,7 @@ function B.layout(rows,ordinary,reserved)
       end
     end
     if midi or audio or not ordinary then
-      if width>0 then slots=slots+3*(2+width*2) end
+      if width>0 then slots=slots+3*(5+width*2) end
       row.width=width
       lanes[#lanes+1]=i
       slots=slots+3*#row
