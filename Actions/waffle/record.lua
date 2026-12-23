@@ -1,4 +1,5 @@
 -- Start on the next bar in Waffle, or the first attack while stopped.
+local meter=dofile(debug.getinfo(1,'S').source:match('^@(.+[/\\])')..'meter.lua')
 local r=reaper
 return function(project,track,title,bars,live,phase,overdub,position)
   local input=r.GetMediaTrackInfo_Value(track,'I_RECINPUT')
@@ -11,25 +12,25 @@ return function(project,track,title,bars,live,phase,overdub,position)
     rate=ok and tonumber(value)
     assert(rate and rate>0,'Open the audio device before recording MIDI')
   end
-  local function barLength()
-    return r.TimeMap2_QNToTime(project,4)-r.TimeMap2_QNToTime(project,0)
+  local cursor=not live and (r.GetCursorPosition and r.GetCursorPosition() or 0)
+  local origin=not live and meter.at(cursor)
+  local function grid(time)
+    return meter.at(cursor+time)-origin
   end
-  local bar=barLength()
   local notes,held,latest={bars=bars,ppq=960},{},{}
-  local duration=bars*bar
+  local duration=bars*4
   local loop=0
   if live and r.GetSetRepeatEx(project,-1)==1 then
     local a,b=r.GetSet_LoopTimeRange2(project,false,true,0,0,false)
-    loop=b-a
+    loop=meter.at(b)-meter.at(a)
   end
-  local previous=live and r.GetPlayPositionEx(project)
+  local previous=live and meter.at(r.GetPlayPositionEx(project))
   local elapsed,serial=previous,0
   if position then
     elapsed,serial=position()
-    elapsed=elapsed*bar/4
   end
   local waitBars=overdub and bars-phase or 1
-  local start=live and (math.floor(elapsed/bar)+waitBars)*bar or nil
+  local start=live and (math.floor(elapsed/4)+waitBars)*4 or nil
   local last=r.MIDI_GetRecentInputEvent(0)
   local function close(key,tick)
     local note=held[key]
@@ -44,14 +45,14 @@ return function(project,track,title,bars,live,phase,overdub,position)
   local function poll()
     local now=r.time_precise()
     if live then
-      local pos=r.GetPlayPositionEx(project)
+      local pos=meter.at(r.GetPlayPositionEx(project))
       local delta=distance(pos,previous)
       if position then
         local q,seek=position()
         assert(seek==serial,'Seek detected. Recording cancelled.')
-        delta=q*bar/4-elapsed
+        delta=q-elapsed
       end
-      assert(delta>=-.05 and delta<bar and barLength()==bar,
+      assert(delta>=-.1 and delta<4,
         'Transport changed. Recording cancelled.')
       elapsed=elapsed+delta
       previous,now=pos,elapsed
@@ -62,7 +63,7 @@ return function(project,track,title,bars,live,phase,overdub,position)
     while seq~=0 and seq~=last do
       -- Match the event to the nearest pass of the transport.
       if not live or pos and pos>=0 then
-        local time=live and now+distance(pos,previous) or now+offset/rate
+        local time=live and now+distance(meter.at(pos),previous) or now+offset/rate
         events[#events+1]={msg,time,dev}
       end
       index=index+1
@@ -78,7 +79,8 @@ return function(project,track,title,bars,live,phase,overdub,position)
         local attack=status>>4==9 and vel>0
         if attack and not start then start=time end
         if start and time>=start-1e-8 then
-          local tick=math.max(0,math.floor((time-start)*3840/bar+.5))
+          local offset=live and time-start or grid(time-start)
+          local tick=math.max(0,math.floor(offset*960+.5))
           if tick>=3840*bars then break end
           local key=(status&15)*128+pitch
           local prev=latest[key]
@@ -92,8 +94,11 @@ return function(project,track,title,bars,live,phase,overdub,position)
         end
       end
     end
-    if start and now-start>=duration then return #notes>0 and notes or 'cancel' end
-    if start then return nil,math.floor((now-start)/bar)+1 end
+    if start then
+      local offset=live and now-start or grid(now-start)
+      if offset>=duration then return #notes>0 and notes or 'cancel' end
+      return nil,math.floor(offset/4)+1
+    end
   end
   local capture={recording=true,live=live,overdub=overdub,close=function() end}
   function capture:frame(ui,k,enabled)

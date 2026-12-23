@@ -1,5 +1,6 @@
 -- The editor needs a real take. Only remove the item we created.
 local r=reaper
+local meter=dofile(debug.getinfo(1,'S').source:match('^@(.+[/\\])')..'meter.lua')
 local N={}
 N.__index=N
 function N:valid()
@@ -44,10 +45,10 @@ function N.open(project,track,draft,title,live)
     -- Never overlap an existing arrangement, even on tracks with later items.
     local origin=0
     if r.CountTrackMediaItems(track)>0 then
-      origin=4*math.ceil(r.TimeMap2_timeToQN(project,r.GetProjectLength(project))/4)
+      origin=4*math.ceil(meter.at(r.GetProjectLength(project))/4)
     end
     self.origin=origin
-    local item=assert(r.CreateNewMIDIItemInProj(track,origin,origin+self.bars*4,true))
+    local item=assert(r.CreateNewMIDIItemInProj(track,meter.toQN(origin),meter.toQN(origin+self.bars*4),true))
     self.item=item
     if live then r.SetMediaItemInfo_Value(item,"B_MUTE",1) end
     if not r.GetSetMediaItemInfo_String(item,'P_EXT:PetitFoursDraft',self.id,true) then
@@ -57,7 +58,7 @@ function N.open(project,track,draft,title,live)
     local take=assert(r.GetActiveTake(item))
     self.take=take
     r.GetSetMediaItemTakeInfo_String(take,'P_NAME','Waffle · '..title,true)
-    local function tick(q) return r.MIDI_GetPPQPosFromProjQN(take,origin+q) end
+    local function tick(q) return r.MIDI_GetPPQPosFromProjQN(take,meter.toQN(origin+q)) end
     for _,n in ipairs(draft) do
       assert(r.MIDI_InsertNote(take,false,false,tick(n[1]),tick(n[2]),n[3],n[4],n[5],true))
     end
@@ -79,9 +80,9 @@ function N:read(maxBars)
   local ok,count,cc,text=r.MIDI_CountEvts(take)
   assert(cc==0 and text==0,'Only notes can be saved. Remove controllers and text or cancel.')
   assert(ok,'Cannot read notes')
-  local function q(tick) return r.MIDI_GetProjQNFromPPQPos(take,tick)-self.origin end
-  local draft={bars=self.bars,ppq=math.floor(r.MIDI_GetPPQPosFromProjQN(take,self.origin+1)-
-    r.MIDI_GetPPQPosFromProjQN(take,self.origin)+.5)}
+  local function q(tick) return meter.fromQN(r.MIDI_GetProjQNFromPPQPos(take,tick))-self.origin end
+  local draft={bars=self.bars,ppq=math.floor(r.MIDI_GetPPQPosFromProjQN(take,meter.toQN(self.origin)+1)-
+    r.MIDI_GetPPQPosFromProjQN(take,meter.toQN(self.origin))+.5)}
   for i=0,count-1 do
     local found,_,muted,a,b,ch,p,v=r.MIDI_GetNote(take,i)
     assert(found and not muted and q(a)>=-1e-7 and q(b)<=4*maxBars+1e-7,'Use unmuted notes within '..maxBars..' bars')

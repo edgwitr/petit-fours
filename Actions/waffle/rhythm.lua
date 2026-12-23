@@ -1,4 +1,4 @@
--- 4/4, one bar. Return ascending zero-based step numbers, independent of MIDI.
+-- One normalized bar. Return ascending zero-based step numbers, independent of MIDI.
 local R={}
 function R.euclid(steps,hits,shift)
   shift=shift or 0

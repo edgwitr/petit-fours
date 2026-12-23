@@ -17,7 +17,8 @@ return function(track,notes,scene)
     dofile(dir..'cells.lua').edit(ui,bank,lab.rows,i,scene,notes)
   else
     local pos=r.GetCursorPosition()
-    local stop=r.TimeMap2_QNToTime(0,r.TimeMap2_timeToQN(0,pos)+4)
+    local meter=dofile(dir..'meter.lua')
+    local stop=meter.time(meter.at(pos)+4)
     for j=0,r.CountTrackMediaItems(track)-1 do
       local item=r.GetTrackMediaItem(track,j)
       local start=r.GetMediaItemInfo_Value(item,'D_POSITION')

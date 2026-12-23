@@ -69,7 +69,7 @@ local lab={bank=bank,lanes={1},dirs={},versions={},rows={{{page=transfer,bars=4}
 dofile('Actions/waffle/stream.lua')(lab)
 lab.queue({1},1)
 assert(mem[1]==3 and mem[155]==1000)
-mem[114],mem[157]=5,20.3
+mem[114],mem[157],mem[97]=5,20.3,4/2.4
 mem[0],mem[82],mem[144],mem[145],mem[113]=99,1,1000,1,1
 lab.pump()
 assert(mem[1]==2 and mem[154]==1010 and mem[1010]==1)

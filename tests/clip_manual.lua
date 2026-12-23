@@ -579,6 +579,13 @@ key=32 frame()
 assert(#fx[1]==1)
 frame()
 r.TakeIsMIDI=function() return true end
+exit()
+r.TimeMap_GetTimeSigAtTime=function() return 7,8,110 end
 r.CountTempoTimeSigMarkers=function() return 1 end
-assert(not pcall(manual))
+r.GetTempoTimeSigMarker=function() return true,1.75,1,0,150,5,4 end
+r.TimeMap2_timeToBeats=function() return 0,1,5,7,4 end
+manual()
+key=32 frame()
+assert(playing and mem[10]==6 and mem[mem[9]+3]==7 and mem[mem[9]+5]==5)
+exit()
 print('Project clips: selection, idle preview, FX identity, rollback and input checks OK')

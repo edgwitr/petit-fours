@@ -2,7 +2,6 @@
 -- after every lane is ready. A missed deadline leaves the previous request intact.
 return function(lab)
   local r,read,write=reaper,reaper.gmem_read,reaper.gmem_write
-  local seconds=r.TimeMap2_QNToTime(0,4)
   local wanted,scene,job,done
   local function count()
     local n=read(lab.bank.stride+2)
@@ -13,8 +12,9 @@ return function(lab)
   end
   local function late(n)
     if n==0 then return false end
-    local pos=read(lab.bank.stride+77)*seconds/4
-    return count()~=n or read(lab.bank.stride+34+4*((n-1)%4))~=math.floor(pos/seconds) or seconds-pos%seconds<.05
+    local pos=read(lab.bank.stride+77)
+    local speed=read(lab.bank.stride+17)
+    return count()~=n or read(lab.bank.stride+34+4*((n-1)%4))~=math.floor(pos/4) or 4-pos%4<speed*.05
   end
   local function prepare(i,base,n,page)
     local row=lab.versions[lab.dirs[i]] or lab.rows[i]

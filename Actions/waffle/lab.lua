@@ -5,6 +5,7 @@ local project,path=r.EnumProjects(-1,'')
 local tracks,printRow,source=...
 local state=r.GetPlayState()
 assert(state==0 or state==1 and not source and not printRow,'Stop recording or paused playback first')
+local meter=dofile(dir..'meter.lua')
 local bank=dofile(dir..'bank.lua')
 local preview=not tracks
 local lab
@@ -27,8 +28,16 @@ write(6,lab.joined and 1 or 0)
 write(1,0) -- Automated plans use the individual lane addresses.
 local session=math.random(1,16777215)
 local reserve=printRow and 2*bank.printFrames or lab.reserve
-local lanes,at,scale=bank.layout(rows,not source,reserve)
+local map=source and {0,0,4} or meter.map(project)
+local lanes,at,scale=bank.layout(rows,not source,(reserve or 0)+#map)
+local address=bank.capacity-(reserve or 0)-#map
+write(9,address)
+write(10,#map)
+for j,value in ipairs(map) do write(address+j-1,value) end
 if printRow then
+  local cursor=r.GetCursorPosition()
+  lab.printSeconds=meter.time(meter.at(cursor)+4)-cursor
+  write(11,lab.printSeconds)
   assert(rows[printRow].audio or rows[printRow].midi,'Choose a track with a playing cell')
   write(2,bank.capacity-reserve)
   write(3,0)
@@ -80,7 +89,7 @@ function lab.stage(content)
       end
     end
   end
-  if finish>bank.capacity then return false end
+  if finish>math.min(address,bank.capacity) then return false end
   for i,row in pairs(changed) do
     write(at,#row)
     directories[row],lab.versions[at]=at,row
@@ -149,16 +158,27 @@ local function monitor()
 end
 
 -- Only read the native loop. The audio thread owns clip time.
+local version
 local function transport()
+  local revision=r.GetProjectStateChangeCount and r.GetProjectStateChangeCount(project)
+  if not source and revision~=version then
+    if version then
+      local current=meter.map(project)
+      for i=1,math.max(#map,#current) do
+        assert(map[i]==current[i],'Meter map changed. Restart Waffle playback.')
+      end
+    end
+    version=revision
+  end
   local a,b=0,0
   if r.GetSetRepeatEx(project,-1)==1 then
     a,b=r.GetSet_LoopTimeRange2(project,false,true,0,0,false)
   end
-  write(7,r.TimeMap2_timeToQN(project,a))
-  write(8,r.TimeMap2_timeToQN(project,b))
+  write(7,meter.at(a))
+  write(8,meter.at(b))
 end
 function lab.position()
-  local q=r.TimeMap2_timeToQN(project,r.GetPlayPosition())
+  local q=meter.at(r.GetPlayPosition())
   local base=bank.stride
   if source or #lanes==0 or read(base+2)==0 then return q,0 end
   -- Compensate output latency even when the render cursor has already wrapped.

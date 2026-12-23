@@ -4,8 +4,16 @@ slot=-1;
 // Project time can repeat inside a bar. Run the grid on elapsed samples
 // across that splice, but follow the destination beat on a manual seek.
 function clip_clock(audio) local(jump wrap len) (
-  start=beat_position;
-  jump=abs(start-last_end)>step*2;
+  // Convert denominator beats to the same four units/bar as the cells.
+  map=gmem[9];
+  limit_map=map+gmem[10];
+  meter_ptr<map || meter_ptr>=limit_map || beat_position<gmem[meter_ptr] ? meter_ptr=map;
+  while(meter_ptr+3<limit_map && beat_position>=gmem[meter_ptr+3]) (meter_ptr+=3;);
+  width=max(1,gmem[meter_ptr+2]);
+  start=gmem[meter_ptr+1]+(beat_position-gmem[meter_ptr])*4/width;
+  step=tempo*ts_denom/(60*srate*width);
+  jump=abs(play_position-time_end)>2/srate;
+  time_end=play_position+samplesblock/srate;
   finish=start+samplesblock*step;
   len=gmem[8]-gmem[7];
   wrap=jump && len>0 && abs(last_end-gmem[8])<=step*2 &&
@@ -20,6 +28,7 @@ function clip_clock(audio) local(jump wrap len) (
     start+=shift;
     finish=clock_end=start+samplesblock*step;
     !audio || (!gate && !gmem[base+13]) ? (
+      gmem[base+17]=step*srate;
       gmem[base+77]=finish;
       gmem[base+78]=last_end;
       gmem[base+79]=seek_count;

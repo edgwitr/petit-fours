@@ -60,7 +60,7 @@ local bases={}
 local function start(printRow)
   lab=launch.start(tracks,choices,printRow,opts.source)
   bases=lab.bases
-  if printRow then printing=r.time_precise()+5+r.TimeMap2_QNToTime(0,4) end
+  if printRow then printing=r.time_precise()+5+lab.printSeconds end
   content=lab.rows
   if ordinary and not printRow then
     undo,redo={},{}
@@ -384,7 +384,6 @@ local function frame()
     end
   elseif editing and not lab and k==104 then
     ui.pending=function()
-      dofile(dir..'project.lua')(project,tracks)
       performance.append(ui,log)
       log=nil
     end

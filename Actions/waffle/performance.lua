@@ -1,5 +1,6 @@
 -- Keep the decisions made by the players, including rests and scene restarts.
 local r,P=reaper,{}
+local meter=dofile(debug.getinfo(1,'S').source:match('^@(.+[/\\])')..'meter.lua')
 local bank=...
 function P.begin(lab)
   local log={}
@@ -40,7 +41,7 @@ end
 
 -- One item writer for a full cell and for a partial performance pass.
 local function write(track,folder,origin,e,items)
-  local function time(bar) return r.TimeMap2_QNToTime(0,4*(origin+bar)) end
+  local function time(bar) return meter.time(4*(origin+bar)) end
   local clip=e.clip
   local a,b=time(e.start),time(e.start+e.bars)
   local take
@@ -59,12 +60,12 @@ local function write(track,folder,origin,e,items)
     assert(r.SetMediaItemInfo_Value(it,'D_LENGTH',b-a))
     if e.offset then assert(r.SetMediaItemTakeInfo_Value(take,'D_STARTOFFS',e.offset*r.GetMediaSourceLength(src)/clip.bars)) end
     assert(r.SetMediaItemTakeInfo_Value(take,'B_PPITCH',0))
-    assert(r.SetMediaItemTakeInfo_Value(take,'D_PLAYRATE',r.GetMediaSourceLength(src)/(time(clip.bars)-time(0))))
+    assert(r.SetMediaItemTakeInfo_Value(take,'D_PLAYRATE',r.GetMediaSourceLength(src)*e.bars/clip.bars/(b-a)))
   else
     local it=assert(r.CreateNewMIDIItemInProj(track,a,b))
     items[it]=track
     take=assert(r.GetActiveTake(it))
-    local function tick(q) return math.floor(r.MIDI_GetPPQPosFromProjQN(take,4*(origin+e.start)+q)+0.5) end
+    local function tick(q) return math.floor(r.MIDI_GetPPQPosFromProjQN(take,meter.toQN(4*(origin+e.start)+q))+0.5) end
     for _,v in ipairs(clip) do
       if v[1]<4*e.bars then
         assert(r.MIDI_InsertNote(take,false,false,tick(v[1]),tick(math.min(4*e.bars,v[2])),v[3],v[4],v[5],true))
@@ -107,7 +108,7 @@ function P.drop(ui,row,col,track,pos)
 end
 
 function P.insert(ui,clip,track,pos,folder,col)
-  local origin=r.TimeMap2_timeToQN(0,pos)/4
+  local origin=meter.at(pos)/4
   transaction(ui,col and 'Copy clip to arrangement' or 'Insert rhythm',function(items)
     write(track,folder,origin,{clip=clip,col=col,start=0,bars=clip.bars},items)
     if r.SetMediaItemSelected then
@@ -126,7 +127,7 @@ function P.append(ui,log)
     total=total+#line
   end
   assert(total>0,'No played cells')
-  local origin=math.max(0,math.ceil(r.TimeMap2_timeToQN(0,r.GetProjectLength(0))/4-1e-8))
+  local origin=math.max(0,math.ceil(meter.at(r.GetProjectLength(0))/4-1e-8))
   transaction(ui,'Append Waffle performance',function(items,tracks)
     for _,line in ipairs(log) do
       local audio
@@ -176,12 +177,14 @@ function P.item(item)
   local start=r.GetMediaItemInfo_Value(item,'D_POSITION')
   local length=r.GetMediaItemInfo_Value(item,'D_LENGTH')
   local origin=r.TimeMap2_timeToQN(0,start)
-  local span=r.TimeMap2_timeToQN(0,start+length)-origin
+  local last=r.TimeMap2_timeToQN(0,start+length)
+  local first=meter.fromQN(origin)
+  local span=meter.fromQN(last)-first
   if r.TakeIsMIDI(take) then
     local draft={bars=math.ceil(span/4-1e-7),ppq=960}
     assert(draft.bars<=bank.maxBars,'Item too long')
-    assert(bank.notes(item,take,origin,origin+span,function(a,b,ch,p,v)
-      draft[#draft+1]={a-origin,b-origin,ch,p,v}
+    assert(bank.notes(item,take,origin,last,function(a,b,ch,p,v)
+      draft[#draft+1]={meter.fromQN(a)-first,meter.fromQN(b)-first,ch,p,v}
     end))
     return draft
   end

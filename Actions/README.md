@@ -327,7 +327,7 @@ clips.launch(4, 2)
 
 ## リズムを作る
 
-Actions フォルダをまとめて置き、Rhythm.lua を登録する。テンポ・拍子マーカーのない固定 4/4 の曲で、停止中に通常トラックを 1 本選ぶ。Waffle の画面は開かなくてよい。
+Actions フォルダをまとめて置き、Rhythm.lua を登録する。曲の拍子に合わせて 1 小節を分割する。停止中に通常トラックを 1 本選ぶ。Waffle の画面は開かなくてよい。
 
 Biscuit の MIDI モードなら `36,13,5,-1,5` で 13 分割にキックを 5 打、1 ステップ前にずらしてシーン 5 に入れる。最後の値を 0 にすると、編集カーソルから 4 拍の標準 MIDI アイテムを作る。セルへの保存は保存済みの曲で行う。既存のセルや重なるアイテム、0 打は書き込まずに止まる。各操作は 1 回で Undo できる。セル用の MIDI ファイルは Redo 用に Clips/Media に残る。
 
@@ -335,7 +335,7 @@ Lua からは Lua の入口を読み込み、`pf.rhythm(36, 13, 5, -1, 5)` で�
 
 ### Biscuit のパターンを書き出す
 
-1. Actions 一式を置き、Biscuit.lua を登録する。テンポ・拍子マーカーのない固定 4/4 で停止し、通常のトラック FX 直下に Biscuit を 1 台置いたトラックを 1 本選ぶ。コンテナ内、入力 FX、テイク FX は対象外。
+1. Actions 一式を置き、Biscuit.lua を登録する。再生を止めて、通常のトラック FX 直下に Biscuit を 1 台置いたトラックを 1 本選ぶ。コンテナ内、入力 FX、テイク FX は対象外。
 2. Biscuit.lua を実行する。0 は編集カーソルから 4 拍の MIDI アイテム、1 以上は同じトラックの Waffle のシーン番号。セルに書く前に曲を保存する。重なるアイテムや使用中のセルは上書きしない。Undo / Redo は 1 回ずつ。
 3. 書き出したノートを Biscuit で鳴らすときは **Source を MIDI** に切り替える。Pattern のままでは内蔵ステップが鳴る。書き出しは元のキット、パターン、Source を変更しない。
 
@@ -352,6 +352,6 @@ local kick = rhythm.notes(36, 8, 3)     -- Biscuit のキック
 local hat = rhythm.notes(42, 16, 7, 1)  -- 1 ステップ後ろへずらす
 ```
 
-[ユークリッドリズム](https://ehess.modelisationsavoirs.fr/atiam/biblio/Toussaint-BRIDGES2005.pdf) の打点を均等に散らす。分割数は 1〜128、打数は 0〜分割数、回転は整数。打点は 0 始まり。notes は 4/4 の 1 小節を Waffle のノート形式で返す。チャンネル 1、強さ 100、長さは半ステップ。0 打は休符で、空のままでは Waffle に保存できない。セルや曲には自動で書き込まない。
+[ユークリッドリズム](https://ehess.modelisationsavoirs.fr/atiam/biblio/Toussaint-BRIDGES2005.pdf) の打点を均等に散らす。分割数は 1〜128、打数は 0〜分割数、回転は整数。打点は 0 始まり。notes は 1 小節を Waffle のノート形式で返す。チャンネル 1、強さ 100、長さは半ステップ。0 打は休符で、空のままでは Waffle に保存できない。セルや曲には自動で書き込まない。
 
 開発時はリポジトリ直下で `lua tests/rhythm.lua beat.mid` を実行すると、3 パートを重ねた試聴用 MIDI を新規出力できる。Biscuit を MIDI モードにして読み込む。

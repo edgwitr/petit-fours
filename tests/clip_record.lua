@@ -13,6 +13,7 @@ reaper={
   end,
   time_precise=function() return now end,
   TimeMap2_QNToTime=function(_,q) return q/2 end,
+  TimeMap2_timeToQN=function(_,t) return t*2 end,
   ValidatePtr2=function() return true end,
   ShowMessageBox=function() errors=errors+1 end
 }

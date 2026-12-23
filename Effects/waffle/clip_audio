@@ -20,10 +20,9 @@ running=enabled && !slider3 && !slider4;
 printing=enabled && slider3 && gmem[3]==0;
 printing ? (
   gmem[4]=srate;
-  frames_wanted=floor(240*srate/tempo+0.5);
+  frames_wanted=floor(gmem[11]*srate+0.5);
   frames_wanted>gmem[5] ? (gmem[3]=-1; printing=0;);
 );
-step=tempo/(60*srate);
 !running && !gate ? (bar=-1; slot=-1;) : clip_clock(1) && !gmem[base+14] ? bar=-1;
 gate ? (
   clip_gate();

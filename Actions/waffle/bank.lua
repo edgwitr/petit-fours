@@ -1,4 +1,5 @@
 -- Files stay relative to the project. Each track stores its own slots.
+local meter=dofile(debug.getinfo(1,'S').source:match('^@(.+[/\\])')..'meter.lua')
 local B={stride=80,capacity=8388608,maxBytes=8*1024*1024,maxBars=2048,maxCols=65536}
 B.printFrames=(B.maxBytes-44)//8 -- stereo float WAV, including its header
 local function checkBars(n)
@@ -32,8 +33,9 @@ local function track(s,offset,notes)
     if b>=128 then status=b else i=i-1 end
     assert(status,'Missing MIDI status')
     if status==255 or status==240 or status==247 then
-      if status==255 then byte() end
+      local meta=status==255 and byte()
       local skip=vlq()
+      if meta==1 and skip==10 and s:sub(i,i+9)=='WaffleGrid' then notes.grid=true end
       i=i+skip
       assert(i<=limit,'Truncated MIDI event')
       status=nil
@@ -79,7 +81,14 @@ local function midi(s)
       ends[key]=v[2]
     end
   end
-  return notes,checkBars(math.max(1,math.ceil(last/(4*ppq))))
+  -- Waffle writes normalized bars. Untagged SMFs use the project's grid.
+  if not notes.grid then
+    for _,note in ipairs(notes) do
+      note[1],note[2]=meter.fromQN(note[1]),meter.fromQN(note[2])
+    end
+    last=meter.fromQN(last/ppq)*ppq
+  end
+  return notes,checkBars(math.max(1,math.ceil(last/(4*ppq)-1e-9)))
 end
 
 -- Preserve original tick positions. On one key a new attack ends the previous note.
@@ -188,7 +197,7 @@ function B.encode(self)
     parts[i]=delta(e[1]-last)..string.char(status+(e[2]>>7),e[2]&127,e[3])
     last=e[1]
   end
-  local body=table.concat(parts)..delta(math.max(0,4*self.bars*self.ppq-last))..'\xff\x2f\0'
+  local body='\0\xff\x01\x0aWaffleGrid'..table.concat(parts)..delta(math.max(0,4*self.bars*self.ppq-last))..'\xff\x2f\0'
   return string.pack('>c4I4I2I2I2c4I4','MThd',6,0,1,self.ppq,'MTrk',#body)..body
 end
 
@@ -277,7 +286,8 @@ local function wav(s,disk)
     end
     return table.concat(parts)
   end
-  return {sample=sample,mono=mono,count=count,peaks=peaks,hz=hz,trim=trim,disk=disk,page=disk and page},math.max(1,math.floor(count/hz/reaper.TimeMap2_QNToTime(0,4)+.5))
+  local bars=reaper.TimeMap_QNToMeasures and meter.at(count/hz)/4 or count/hz/meter.time(4)
+  return {sample=sample,mono=mono,count=count,peaks=peaks,hz=hz,trim=trim,disk=disk,page=disk and page},math.max(1,math.floor(bars+.5))
 end
 
 local function writeAudio(clip,frames,at)
