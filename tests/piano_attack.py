@@ -13,11 +13,11 @@ local.mkdir()
 for inc in re.findall(r'(?:import |include\(")([\w.-]+\.jsfx-inc)', src):
     shutil.copy(fx / inc, local / inc)
 
-# Pass the 3c4f154 JSFX to audition the treble strings at the same hardness.
+# Pass the 4165273 JSFX to audition the treble strings at the same hardness.
 versions = []
 if len(sys.argv)>1:
-    versions.append(('K Mono', Path(sys.argv[1]).read_text()))
-versions.append(('P Strings', src))
+    versions.append(('P Strings', Path(sys.argv[1]).read_text()))
+versions.append(('T Strings', src))
 edges = [(48*i, 40, key, 90) for i, key in enumerate((31,32,33,34,43,44,45,46))]
 phrase = [(0, 48, 45, 96), (60, 42, 57, 83), (108, 48, 60, 104),
           (168, 60, 69, 93), (240, 34, 76, 85),
@@ -45,11 +45,12 @@ wound = [(96*i, 88, key, 90) for i, key in enumerate((33,34,43,44))]
 registers = [(48*i, 40, key, 90) for i, key in enumerate((21,36,48,60,72,84,96,108))]
 treble = [(48*i, 36, key, 90) for i, key in enumerate((76,81,84,88,93,96,100,108))]
 # A fresh instrument per held key keeps undamped treble notes isolated.
-for key in (96, 100, 93, 88, 108):
+for key in (93, 96, 100, 88, 108):
     for label, code in versions:
         cases.append((f'{label} {key}', code, [(0, 168, key, 90)]))
 held = len(cases)
-for section, sequence in [('Treble', treble), ('V90', normal), ('Registers', registers),
+neighbors = [(36*i, 32, 89+i, 90) for i in range(9)]
+for section, sequence in [('F6-C#7', neighbors), ('Treble', treble), ('V90', normal), ('Registers', registers),
                           ('Breaks', edges), ('Wound', wound), ('Phrase', phrase)]:
     for label, code in versions:
         cases.append((label+' '+section, code, sequence))

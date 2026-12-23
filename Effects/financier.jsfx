@@ -45,6 +45,7 @@ pf_body_mode(upper+5,5900,0.0020,0.32);
 pf_body_mode(upper+10,8100,0.0015,0.19);
 upper_feed=pf_reserve(voices);
 rise=pf_reserve(voices);
+ring=pf_reserve(voices);
 upper_rate=pf_slew(0.055);
 // Crown catches only peaks above -1 dBFS, with no lookahead.
 piano_gain=1; ceiling=pf_gain(-1); recovery=pf_slew(0.06);
@@ -160,7 +161,7 @@ function piano_resonance(input,open) local(q,tone) (
 // One, two or three slightly detuned strings. A fixed voice budget
 // gives the longest strings more partials. Keep mode order across bends.
 function piano_prepare(p,q,b,step,hit)
-local(bloom,bright,weight,edge,high,width,trim,bass,treble,strike,strings,hz,spread,stiff,life,n,j,k,offset,ratio,dt,loss) (
+local(tail,bloom,bright,weight,edge,high,width,trim,bass,treble,strike,strings,hz,spread,stiff,life,n,j,k,offset,ratio,dt,loss) (
   hit ? scale.piano_scale(min(108,max(21,p[1])));
   strings=hit ? scale.strings : p[16];
   hz=p[12]*srate;
@@ -199,9 +200,13 @@ local(bloom,bright,weight,edge,high,width,trim,bass,treble,strike,strings,hz,spr
     strings==3 ? trim*=1-0.12*max(0,1-(p[1]-first_plain)/6);
     // Taper the extra sustain as the upper register falls away faster.
     bloom=bright*min(1,max(0,(100-p[1])/5));
+    // Crossfade from the prompt unison into a slower string response.
+    tail=max(0,1-((p[1]-93)/5)^2);
+    tail*=tail;
+    ring[p/stride]=2.45*tail;
     p[10]=1+0.42*bright+0.15*bloom-1.4*bloom*(1-bright);
     // Rapid initial energy transfer, then a slower string tail.
-    p[19]=0; p[20]=pf_slew((0.095-0.039*treble)*(1-0.17*bright+1.35*bloom)*(220/hz)^0.28);
+    p[19]=0; p[20]=pf_slew((0.095-0.039*treble)*(1-0.17*bright+1.35*bloom-1.45*tail)*(220/hz)^0.28);
     p[21]=p[1]>=first_open ? ceil(life*srate*1.5) : 0;
     p[22]=2*(1-exp(-(1.20*(1-bass)^3*(1-treble)+0.42*bright)/srate))/strings;
     p[23]=(0.62+0.35*bass-0.26*treble)*(1-0.22*bright);
@@ -214,7 +219,7 @@ local(bloom,bright,weight,edge,high,width,trim,bass,treble,strike,strings,hz,spr
     p[29]*=1-0.72*bright-0.07*bloom;
     // Shift energy from the initial hit to the ringing unison,
     // especially while crossing into the treble.
-    rise[p/stride]=bloom*(2.3+17*(1-bright)) + 0.62*bright;
+    rise[p/stride]=bloom*(2.3-2.45*tail+17*(1-bright)) + 0.62*bright;
     p[16]=strings;
     p[17]=trim*(1+0.22*bright)*(0.71+0.29*treble)*min(1.65,(hz/240)^0.12)/strings;
   );
@@ -371,6 +376,9 @@ loop(voices,
     voice=tone*p[17]*p[10]*level;
     p[1]>76 ? (
       upper_feed[p/stride]+=upper_rate*(attack_gain[p/stride]-upper_feed[p/stride]);
+      transfer=upper_feed[p/stride];
+      transfer*=transfer;
+      voice+=tone*p[17]*level*ring[p/stride]*transfer*transfer*transfer;
       upper_sum+=voice*upper_feed[p/stride];
     );
     p[19]>0.000001 ? (
