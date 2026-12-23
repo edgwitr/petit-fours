@@ -20,7 +20,7 @@ last_end=-1;
 base=slider1*80;
 running=play_state==1 && slider2>0 && gmem[0]==slider2 && tempo>0;
 step=tempo/(60*srate);
-start=beat_position;
+start=beat_position-gmem[6];
 finish=start+samplesblock*step;
 function flush(offset) local(i) (
   i=0;

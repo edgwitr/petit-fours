@@ -9,7 +9,7 @@ local lookup,labelKey=dofile(dir..'clip_keys.lua')(opts)
 local preview=loadLab(nil,nil,opts.source)
 local lab
 local cells=dofile(dir..'cells.lua')
-local content,bank=preview.rows,preview.bank
+local content,bank,origin=preview.rows,preview.bank,preview.origin
 local performance=assert(loadfile(dir..'performance.lua'))(bank)
 local editor,log,printing,click,drag
 -- Keep temporary players out of the cell assignment undo point.
@@ -148,7 +148,7 @@ local function editCell(action)
       local phase=0
       if clip and lab then
         local base=bases[i]
-        local slot=math.floor(r.TimeMap2_timeToQN(project,r.GetPlayPositionEx(project))/4)%4
+        local slot=math.floor((r.TimeMap2_timeToQN(project,r.GetPlayPositionEx(project))-lab.origin)/4)%4
         assert(not deferred and base and choices[i]==j and r.gmem_read(base+33+4*slot)==j
           and r.gmem_read(base+34+4*slot)==slot and r.gmem_read(base+56+slot)==(lab.dirs[i] or 0),
           'Launch this MIDI cell and wait for playback before overdubbing')
@@ -156,7 +156,7 @@ local function editCell(action)
       end
       editor=dofile(dir..'record.lua')(project,tracks[i],names[i]..'  /  S'..j,bars,lab~=nil,phase,clip)
     elseif result=='midi' then
-      editor=native.open(project,tracks[i],content[i][j] or {},names[i]..'  /  S'..j,lab~=nil)
+      editor=native.open(project,tracks[i],content[i][j] or {},names[i]..'  /  S'..j,lab and lab.origin+16)
     else
       if editor and not lab then choices[i]=j end
       editor=nil
@@ -180,7 +180,7 @@ local function refresh()
       if t~=r.GetTrack(project,i-1) then changed=true break end
     end
   end
-  if not changed and revision==version() then return end
+  if not changed and (lab or origin==bank.loopOrigin(project)) and revision==version() then return end
   if not changed and lab and lab.intact() then revision=version() return end
   revision=version()
   stop()
@@ -189,7 +189,7 @@ local function refresh()
   for i,t in ipairs(tracks) do previous[t]=choices[i] end
   local nextLab=loadLab()
   if nextLab.rows[1] and content[1] and nextLab.rows[1].folder~=content[1].folder then cells.copy=nil end
-  tracks,content=nextLab.tracks,nextLab.rows
+  tracks,content,origin=nextLab.tracks,nextLab.rows,nextLab.origin
   if changed then focusI,focusJ,scroll=1,offset+1,0 end
   for i,t in ipairs(tracks) do names[i],choices[i]=ui.name(t),previous[t] or 1 end
 end
@@ -300,7 +300,7 @@ local function frame()
   end
   local editI,editJ,drop
   if shortcuts[k] then editI,editJ=focusI,focusJ end
-  local q=lab and r.TimeMap2_timeToQN(0,r.GetPlayPosition()) or 0
+  local q=lab and r.TimeMap2_timeToQN(0,r.GetPlayPosition())-lab.origin or 0
   local bar=math.floor(q/4)
   ui.theme()
   ui.box(0,0,g.w,g.h,1)

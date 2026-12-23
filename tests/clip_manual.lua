@@ -330,7 +330,13 @@ assert(playing and choice(2)==0 and choice(3)==0 and choice(4)==0)
 remote.stop()
 frame()
 exit()
+left,right=4,20
+local getNote=r.MIDI_GetNote
+r.MIDI_GetNote=function(i) return true,false,false,4,5,0,60+i,90 end
+local preview=dofile('Actions/waffle/lab.lua')
+assert(preview.origin==4 and preview.rows[4][1][1][1]==0)
 clips.launch(4,2)
+assert(cursor==4 and left==4 and right==20 and mem[6]==4)
 assert(playing and choice(4)==2 and choice(1)==0)
 remote.scene(3)
 remote.launch(4,6)
@@ -341,7 +347,13 @@ remote.stop()
 frame()
 assert(not playing and mem[0]==0 and #fx[4]==1 and not next(state))
 exit()
+assert(cursor==7 and left==4 and right==20 and rep==0)
+r.MIDI_GetNote=getNote
+left,right=5,21
+assert(preview.bank.loopOrigin(project)==0)
+left,right=2,6
 clips.launch(4,1)
+assert(cursor==0 and left==0 and right==16 and mem[6]==0)
 current={}
 frame()
 assert(not playing and mem[0]==0 and #fx[4]==1 and not next(state))

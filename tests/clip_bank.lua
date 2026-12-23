@@ -13,6 +13,7 @@ reaper={
     return false
   end,
   TimeMap2_QNToTime=function() return 2.4 end,
+  GetSet_LoopTimeRange2=function() return 0,0 end,
   gmem_write=function(k,v) mem[k]=v end,
   CountTrackMediaItems=function() return 0 end,
   GetMediaTrackInfo_Value=function(t,k) if k=='I_FXEN' then return 1 end assert(k=='IP_TRACKNUMBER') return t end,

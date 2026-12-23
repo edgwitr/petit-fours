@@ -120,6 +120,19 @@ function B.overdub(clip,take)
   return out
 end
 
+-- Keep partial or off-grid REAPER loops available for restoration on stop.
+function B.loopOrigin(project)
+  local r=reaper
+  local a,b=r.GetSet_LoopTimeRange2(project,false,true,0,0,false)
+  if a<=0 or b<=a then return 0 end
+  local q=r.TimeMap2_timeToQN(project,a)
+  local first=4*math.floor(q/4+.5)
+  if first>=0 and math.abs(q-first)<1e-6 and math.abs(r.TimeMap2_timeToQN(project,b)-first-16)<1e-6 then
+    return first
+  end
+  return 0
+end
+
 -- PPQ conversion already includes the take offset and playback rate.
 function B.notes(item,take,first,last,strict,emit)
   local r=reaper
