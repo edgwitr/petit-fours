@@ -16,4 +16,4 @@
 
 ## Pudding の合奏
 
-[Octet](Octet.RPP) ・ [Arco](Arco.RPP) ・ [Rosin](Rosin.RPP) ・ [Nocturne](Nocturne.RPP) ・ [Dulcet](Dulcet.RPP) ・ [Serenade](Serenade.RPP) ・ [Parade](Parade.RPP)
+[Octet](Octet.RPP) ・ [Arco](Arco.RPP) ・ [Rosin](Rosin.RPP) ・ [Nocturne](Nocturne.RPP) ・ [Inlay](Inlay.RPP) ・ [Dulcet](Dulcet.RPP) ・ [Serenade](Serenade.RPP) ・ [Parade](Parade.RPP)

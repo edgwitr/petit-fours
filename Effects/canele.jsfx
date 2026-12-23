@@ -9,6 +9,7 @@ control(3,"Decay (s)",1.6,0.1,10,0.1,":log");
 control(4,"Strike (%)",32,5,50,1,"");
 control(5,"Release (ms)",440,20,3000,1,":log");
 control(6,"Level (dB)",-17,-48,0,1,"");
+control(7,"Tube (%)",55,0,100,1,"");
 ?>
 import math.jsfx-inc
 import env.jsfx-inc
@@ -22,8 +23,8 @@ out_pin:Left
 out_pin:Right
 
 @init
-pf_layer_init(slider6,16);
-pf_modes_init(4);
+pf_layer_init(slider6,20);
+pf_modes_init(5);
 
 // Four damped rotations. Metal changes the spacing and persistence of
 // upper modes. Keep the fundamental fixed and suppress ultrasonic modes.
@@ -35,6 +36,44 @@ function prepare(q,step,metal,decay) local(i,ratio) (
     pf_mode_set(q,step*ratio,decay/(1+i*(3.2-2.9*metal)));
     q+=4; i+=1;
   );
+  // Air column tuned to the fundamental, with faster radiation loss.
+  pf_mode_set(q,step,min(0.12,decay*0.5));
+);
+
+// A sampled half sine has sum 1/sin(pi/(2*N)). Keep impulse independent
+// of contact time. Shorten contact on high bars to retain the fundamental.
+function mallet_hit(p,q,step) local(n,i,weight,hard) (
+  hard=slider2*0.01;
+  n=max(2,floor(0.5+min(0.36/step,
+    srate*(0.00014+0.00086*(1-hard)^2)*(1.45-0.6*p[4]))));
+  p[6]=n; p[7]=$pi/n; p[8]=sin(0.5*p[7]);
+  i=0; weight=1;
+  loop(4,
+    p[16+i]=weight*sin($pi*(i+1)*strike);
+    weight*=0.47+0.28*metal+0.18*hard;
+    i+=1;
+  );
+  loop(5, q[2]=q[3]=0; q+=4;);
+);
+function mallet_drive(p,q) local(force,i) (
+  force=p[8]*sin((p[6]-0.5)*p[7]);
+  i=0;
+  loop(4, q[2]+=force*p[16+i]; q+=4; i+=1;);
+  p[6]-=1;
+);
+
+// Orthogonal exchange of both quadratures conserves squared amplitude
+// before damping. Energy in the tube can flow back into the bar.
+function mallet_tick(q) local(tube,i,bar,air) (
+  tube=q+16;
+  i=2;
+  loop(2,
+    bar=q[i]; air=tube[i];
+    q[i]=couple_c*bar-couple_s*air;
+    tube[i]=couple_s*bar+couple_c*air;
+    i+=1;
+  );
+  pf_modes_tick(q,4)+tube_gain*pf_mode_tick(tube);
 );
 
 @block
@@ -42,6 +81,9 @@ pf_layer_block(1,10,100,slider5,slider6);
 metal=slider1*0.01;
 strike=slider4*0.01;
 pf_modes_refresh(slider3,slider1);
+tube_gain=slider7*0.01;
+couple_s=sin(20*tube_gain/srate);
+couple_c=cos(20*tube_gain/srate);
 
 @sample
 pf_layer_begin(0);
@@ -51,17 +93,9 @@ loop(voices,
     step=pf_pitch(p); q=modes;
     hit=p[14]!=p[3];
     pf_modes_changed(p,step) ? prepare(q,step,metal,slider3);
-    hit ? (
-      // A single impulse, weighted by mallet hardness and strike point.
-      i=0; weight=1;
-      loop(4,
-        q[2]=weight*sin($pi*(i+1)*strike);
-        q[3]=0;
-        weight*=0.12+0.85*p[4]*slider2*0.01;
-        q+=4; i+=1;
-      );
-    );
-    sum+=pf_modes_tick(modes,mode_count)*pf_layer_envelope(p);
+    hit ? mallet_hit(p,q,step);
+    p[6]>0 ? mallet_drive(p,q);
+    sum+=mallet_tick(q)*pf_layer_envelope(p);
   );
   p+=stride; modes+=4*mode_count;
 );
@@ -70,9 +104,10 @@ spl0=spl1=sum*layer_gain;
 @gfx 604 220
 ui_begin(604,220,"MALLET","PUDDING",0.95,0.77,0.43,0.52,0.26,0.08);
 ui_panel(14,56,576,128);
-<? knob(1,62,120,"Metal","%.0f %%",0); ?>;
-<? knob(2,158,120,"Hardness","%.0f %%",0); ?>;
-<? knob(3,254,120,"Decay","%.1f s",1); ?>;
-<? knob(4,350,120,"Strike","%.0f %%",0); ?>;
-<? knob(5,446,120,"Release","%.0f ms",1); ?>;
-<? knob(6,542,120,"Level","%.0f dB",0); ?>;
+<? knob(1,58,120,"Metal","%.0f %%",0); ?>;
+<? knob(2,139,120,"Hardness","%.0f %%",0); ?>;
+<? knob(3,220,120,"Decay","%.1f s",1); ?>;
+<? knob(4,301,120,"Strike","%.0f %%",0); ?>;
+<? knob(5,382,120,"Release","%.0f ms",1); ?>;
+<? knob(7,463,120,"Tube","%.0f %%",0); ?>;
+<? knob(6,544,120,"Level","%.0f dB",0); ?>;

@@ -1,0 +1,152 @@
+<REAPER_PROJECT 0.1 "7.35" 0
+  TEMPO 112 4 4
+  SAMPLERATE 48000 1 0
+  <TRACK
+    LAYOUTS "Waffle" "Waffle"
+    TRACKHEIGHT 112 0 0 0 0 0
+    PEAKCOL 28370285
+    SEL 1
+    NAME "Pudding Mallet / Maple"
+    VOLPAN 0.85 0 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 1
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS "petit-fours/canele.jsfx" ""
+        0 74 1.3 29 360 -16 72
+      >
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 0
+      LENGTH 8.5714285714
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 0 90 3e 6a
+        E 480 80 3e 00
+        E 0 90 45 52
+        E 240 80 45 00
+        E 0 90 48 41
+        E 240 80 48 00
+        E 240 90 4c 66
+        E 480 80 4c 00
+        E 240 90 4a 59
+        E 240 80 4a 00
+        E 0 90 45 4a
+        E 240 80 45 00
+        E 240 90 41 5b
+        E 480 80 41 00
+        E 240 90 40 40
+        E 240 80 40 00
+        E 0 90 3c 47
+        E 180 80 3c 00
+        E 3900 90 32 5d
+        E 16 90 39 5d
+        E 464 80 32 00
+        E 0 80 39 00
+        E 240 90 3c 4c
+        E 240 80 3c 00
+        E 480 90 35 57
+        E 16 90 3c 57
+        E 464 80 35 00
+        E 0 80 3c 00
+        E 480 90 40 4a
+        E 240 80 40 00
+        E 240 90 43 5d
+        E 480 80 43 00
+        E 240 90 45 3e
+        E 168 80 45 00
+        E 72 90 2e 5f
+        E 16 90 35 5f
+        E 464 80 2e 00
+        E 0 80 35 00
+        E 480 90 3c 4a
+        E 240 80 3c 00
+        E 240 90 3d 4f
+        E 240 80 3d 00
+        E 0 90 40 57
+        E 240 80 40 00
+        E 0 90 32 63
+        E 16 90 39 5f
+        E 16 90 42 63
+        E 1168 80 32 00
+        E 0 80 39 00
+        E 0 80 42 00
+        E 720 b0 7b 00
+      >
+    >
+  >
+  <TRACK
+    LAYOUTS "Waffle" "Waffle"
+    TRACKHEIGHT 112 0 0 0 0 0
+    PEAKCOL 25814201
+    SEL 0
+    NAME "Pudding Mallet / Bronze"
+    VOLPAN 0.85 0 -1 -1 1
+    MAINSEND 1 0
+    <FXCHAIN
+      SHOW 0
+      LASTSEL 0
+      DOCKED 0
+      BYPASS 0 0 0
+      <JS "petit-fours/canele.jsfx" ""
+        100 79 4.5 22 1300 -19 25
+      >
+      WAK 0 0
+    >
+    <ITEM
+      POSITION 0
+      LENGTH 8.5714285714
+      LOOP 0
+      <SOURCE MIDI
+        HASDATA 1 960 QN
+        E 3840 90 3e 6a
+        E 480 80 3e 00
+        E 0 90 45 52
+        E 240 80 45 00
+        E 0 90 48 41
+        E 240 80 48 00
+        E 240 90 4c 66
+        E 480 80 4c 00
+        E 240 90 4a 59
+        E 240 80 4a 00
+        E 0 90 45 4a
+        E 240 80 45 00
+        E 240 90 41 5b
+        E 480 80 41 00
+        E 240 90 40 40
+        E 240 80 40 00
+        E 0 90 3c 47
+        E 180 80 3c 00
+        E 540 90 4c 50
+        E 480 80 4c 00
+        E 240 90 4f 5b
+        E 480 80 4f 00
+        E 240 90 51 55
+        E 480 80 51 00
+        E 240 90 4c 4a
+        E 480 80 4c 00
+        E 240 90 4a 46
+        E 240 80 4a 00
+        E 240 90 45 55
+        E 24 90 4c 55
+        E 696 80 45 00
+        E 0 80 4c 00
+        E 0 90 48 43
+        E 240 80 48 00
+        E 240 90 43 4e
+        E 480 80 43 00
+        E 240 90 47 53
+        E 24 90 4c 4f
+        E 24 90 51 53
+        E 1392 80 47 00
+        E 0 80 4c 00
+        E 0 80 51 00
+        E 480 b0 7b 00
+      >
+    >
+  >
+>

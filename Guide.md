@@ -183,7 +183,7 @@ Fold の入力に Sugar と Cinnamon をつなぎ、Sesame の出力で混合比
 
 ### Pudding の合奏
 
-[Octet](Examples/Octet.RPP) ・ [Arco](Examples/Arco.RPP) ・ [Rosin](Examples/Rosin.RPP) ・ [Nocturne](Examples/Nocturne.RPP) ・ [Dulcet](Examples/Dulcet.RPP) ・ [Serenade](Examples/Serenade.RPP) ・ [Parade](Examples/Parade.RPP)
+[Octet](Examples/Octet.RPP) ・ [Arco](Examples/Arco.RPP) ・ [Rosin](Examples/Rosin.RPP) ・ [Nocturne](Examples/Nocturne.RPP) ・ [Inlay](Examples/Inlay.RPP) ・ [Dulcet](Examples/Dulcet.RPP) ・ [Serenade](Examples/Serenade.RPP) ・ [Parade](Examples/Parade.RPP)
 
 ## 音源の探し方
 
@@ -253,7 +253,7 @@ Cello は太い弦の滑り出しを丸くし、Violin は弦の往復を 1 サ�
 
 **Pudding Guitar** は弦の振動を短いディレイに循環させる。Wire で Pick を端から中央へ動かして弾き直すと、倍音のバランスが変わる。Hardness で弾き始めの硬さ、Damping で高音の減衰を調整する。
 
-**Pudding Mallet** は打撃で 4 つの振動を起こす。Maple から Metal を上げて同じ鍵盤を叩くと、木から金属へ響きが変わる。Strike は叩く位置、Hardness はばちの硬さ。高音では再生帯域を超える成分が減る。
+**Pudding Mallet** の [Inlay.RPP](Examples/Inlay.RPP) では同じ旋律を 1 小節目は木琴の Maple、2 小節目は鉄琴をイメージした Bronze で演奏する。後半は 2 台の掛け合い。Metal で音板の振動の間隔と余韻、Strike で打点を変える。Hardness を上げるか強く弾くと、ばちが早く離れる。Tube は基音に合わせた共鳴管と音板の結びつき。0% で音板だけになり、上げると打音直後に基音が膨らみ、余韻が短くなる。旧設定の先頭 6 項目は同じ順序だが、打撃と減衰の変更で音は変わる。
 
 両方とも Decay は鍵盤を押したままの減衰の目安。短いノートの余韻は Release で調整する。
 
