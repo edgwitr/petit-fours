@@ -28,12 +28,14 @@ pf_modes_init(5);
 
 // Four damped rotations. Metal changes the spacing and persistence of
 // upper modes. Keep the fundamental fixed and suppress ultrasonic modes.
-function prepare(q,step,metal,decay) local(i,ratio) (
+function prepare(q,step,metal,decay) local(i,ratio,loss) (
   i=0;
   loop(4,
-    ratio=i==0 ? 1 : i==1 ? pf_fade(4,2.76,metal) :
-      i==2 ? pf_fade(9.2,5.4,metal) : pf_fade(15.2,8.93,metal);
-    pf_mode_set(q,step*ratio,decay/(1+i*(3.2-2.9*metal)));
+    // Tuned bars share a double octave. Keep the inharmonic metal
+    // modes in the strike instead of sustaining a second pitched voice.
+    ratio=i==0 ? 1 : i==1 ? 4 : i==2 ? pf_fade(9.2,7.3,metal) : pf_fade(15.2,12.1,metal);
+    loss=i==0 ? 0 : i==1 ? 1.05 : i==2 ? 3 : 9;
+    pf_mode_set(q,step*ratio,1/((1+3.2*i)/decay+metal*loss));
     q+=4; i+=1;
   );
   // Air column tuned to the fundamental, with faster radiation loss.
@@ -50,9 +52,13 @@ function mallet_hit(p,q,step) local(n,i,weight,hard) (
   i=0; weight=1;
   loop(4,
     p[16+i]=weight*sin($pi*(i+1)*strike);
-    weight*=0.47+0.28*metal+0.18*hard;
+    weight*=0.47+0.08*metal+0.18*hard;
     i+=1;
   );
+  // Keep the tuned overtone behind the pitch, with a brief metallic edge.
+  p[17]*=1-0.28*metal;
+  p[18]*=1+0.8*metal;
+  p[19]*=1+0.6*metal;
   loop(5, q[2]=q[3]=0; q+=4;);
 );
 function mallet_drive(p,q) local(force,i) (

@@ -2,6 +2,12 @@
 
 以下の進捗、候補、保留事項は整理前のもの。現在の優先順位と未完了の作業は [開発ロードマップ](ROADMAP.md) を参照。
 
+## Bronze の打音と余韻
+
+初回の試聴評価は木琴 60 点、鉄琴 10 点。旧 Bronze は 2.76 倍のモードを強く励起し、減衰時間も約 3.46 秒と長かった。[ヴィブラフォンの実測例](https://val.npust.edu.tw/wp-content/uploads/2021/11/259-ICSV-Discussions-of-Sound-Characteristics-of-Vibraphone-by-Different-Playing-Techniques.pdf)の C4 で測られた 262.5 Hz と 1050 Hz を参考に第 2 モードを 4 倍へ変更。上の 2 モードは試聴で 7.3、12.1 倍に設定。最初の試作は木琴に近づきすぎたので打撃直後の高域を戻した。Metal 0% の Maple は維持。中間値と Bronze の音は変わる。
+
+REAPER で旧版と新版を Inlay の同一旋律で比較。C4、velocity 100、Bronze の音板内部で第 2 モード対基音は 10 ms 後に −10.03 / −10.02 dB、300 ms 後に −38.87 / −38.87 dB（48 / 96 kHz）。両方で音程・離鍵・8 声と再打鍵が合格。録音スペクトルとの一致は未検証。
+
 ## Mallet の打撃と共鳴管
 
 2026-12-23。[Inlay](Examples/Inlay.RPP) は 112 BPM の 4 小節。REAPER 7.86 で Maple、Bronze、掛け合いの順に通して再生した。旧 6 パラメーターの順番は維持し、7 番に Tube を追加。既存曲も音が変わる。同梱の 3 プリセットと Octet、Dulcet を更新。

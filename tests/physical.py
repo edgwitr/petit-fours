@@ -58,6 +58,7 @@ for name in PHYSICAL:
         # At fixed velocity and strike point, compare the second mode and
         # the late fundamental. Check energy in both oscillators after contact.
         expression = """
+    qa_metal=slider1; qa_hardness=slider2; qa_decay=slider3; qa_strike=slider4; qa_tube=slider7;
     // Isolate contact time at fixed impulse, A3/A4, quarter to one ms.
     qa_run=0;
     loop(6,
@@ -73,11 +74,12 @@ for name in PHYSICAL:
       qa_run+=1;
     );
     qa_j=0;
-    loop(3,
+    loop(4,
       pf_voice_silence(0);
       slider1=0; slider2=qa_j==0 ? 20 : 90; slider7=qa_j==2 ? 100 : 0;
+      qa_j==3 ? (slider1=100; slider2=77; slider3=4.5; slider4=38; slider7=32;);
       """+block+"""
-      pf_midi_event(144,57,100);
+      pf_midi_event(144,qa_j==3 ? 60 : 57,100);
       qa_i=qa_air=0;
       loop(ceil(0.3*srate),
         """+sample+"""
@@ -86,18 +88,26 @@ for name in PHYSICAL:
         qa_i>0 && !0[6] && qa_finished && qa_energy>qa_last+0.000000001 ? qa_bad=1;
         qa_finished=!0[6]; qa_last=qa_energy;
         qa_i==ceil(0.01*srate) ? qa_upper=sqrt(qa_b[6]^2+qa_b[7]^2);
+        qa_j==3 ? (
+          qa_ratio=10*log10(max(0.000000000001,qa_b[6]^2+qa_b[7]^2)/max(0.000000000001,qa_b[2]^2+qa_b[3]^2));
+          qa_i==floor(0.01*srate) ? qa_attack=qa_ratio;
+        );
         qa_i+=1;
       );
       qa_j==0 ? qa_soft=qa_upper :
       qa_j==1 ? (
         qa_hard=qa_upper; qa_dry=qa_energy;
         !(qa_air==0 && qa_hard>qa_soft*1.2) ? qa_bad=1;
-      ) : (
+      ) : qa_j==2 ? (
         qa_loss=10*log10(qa_energy/qa_dry);
         !(qa_air>0.01 && qa_loss < -3 && qa_loss > -60) ? qa_bad=1;
+      ) : (
+        qa_multiple=atan2(qa_b[5],qa_b[4])/atan2(qa_b[1],qa_b[0]);
+        !(abs(qa_multiple-4)<0.001 && qa_attack > -18 && qa_attack < -6 && qa_ratio < -30) ? qa_bad=1;
       );
       qa_j+=1;
     );
+    slider1=qa_metal; slider2=qa_hardness; slider3=qa_decay; slider4=qa_strike; slider7=qa_tube;
 """
     elif name == 'cello':
         # G2, then a stopped E3 on the D string, then A3 after a rest.
@@ -279,7 +289,14 @@ gfx_x=20; gfx_y=93+40*qa_rows;
 '''+('gfx_printf("Body impulse: %.6f at 10+ ms, %.8f at 350+ ms",qa_tail,qa_late);' if body else '')+'''
 gfx_x=20; gfx_y=118+40*qa_rows;
 '''+('gfx_printf("CC64 sympathetic peak %.4f",qa_wet);' if name=='financier' else
-     'gfx_printf("Mode 2 soft / hard %.3f / %.3f    Tube at 300 ms %.2f dB",qa_soft,qa_hard,qa_loss); gfx_y=226; gfx_x=20; gfx_printf("A3 %.3f %.3f %.3f    A4 %.3f %.3f %.3f",qa_contact[0],qa_contact[1],qa_contact[2],qa_contact[3],qa_contact[4],qa_contact[5]);' if name=='canele' else
+     '''
+gfx_y=212; gfx_x=20;
+gfx_printf("A3 %.3f %.3f %.3f    A4 %.3f %.3f %.3f",qa_contact[0],qa_contact[1],qa_contact[2],qa_contact[3],qa_contact[4],qa_contact[5]);
+gfx_y=231; gfx_x=20;
+gfx_printf("Mode 2 soft / hard %.3f / %.3f    Tube at 300 ms %.2f dB",qa_soft,qa_hard,qa_loss);
+gfx_y=250; gfx_x=20;
+gfx_printf("Bronze %.2fx   10 / 300 ms: %.2f / %.2f dB",qa_multiple,qa_attack,qa_ratio);
+''' if name=='canele' else
      'gfx_printf("G2  H5-8 / H1-8: %.1f%% -> %.1f%%    Bow: %.2f / %.2f",qa_first,qa_last,qa_carry,qa_rest);' if name=='cello' else
      'gfx_printf("Velocity 20/52/100 RMS %.5f %.5f %.5f",qa_results[6],qa_results[7],qa_results[8]);' if expression else '')+'''
 qa_done=1; gfx_x=20; gfx_y=20;
