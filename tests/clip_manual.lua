@@ -7,10 +7,11 @@ local cursor,left,right,rep=7,2,6,0
 local function noop() end
 local function id(_,q) return q end
 local dock,scroll=nil,0
+local focused=true
 gfx={dock=function() return dock end,clienttoscreen=function(x,y) return x,900-y end,
      mouse_x=0,mouse_y=0,mouse_cap=0,circle=noop,measurestr=function(s) return #s*7 end,
      w=590,h=242,init=function(_,_,_,v) dock=v end,setfont=noop,set=noop,rect=noop,drawstr=noop,
-     update=noop,quit=noop,getchar=function() return key end}
+     update=noop,quit=noop,getchar=function(c) if c==65537 then return focused and 3 or 5 end return key end}
 reaper={
   DockGetPosition=function(i) return i==4 and 1 or 0 end,
   time_precise=function() return 0 end,GetLastColorThemeFile=function() return '' end,
@@ -202,6 +203,34 @@ local function send(c)
   frame()
 end
 pf.setup{waffle={modal=true,rows={'12340','qwert','asdfg','uijk;'}}}
+local function typeKeys(s)
+  for c in s:gmatch('.') do send(c) end
+end
+focused=false
+typeKeys('/ij ')
+focused=true
+gfx.mouse_cap=4
+send('j')
+gfx.mouse_cap=0
+assert(labels['MOVE  1 / 1   i → Live'] and not playing)
+typeKeys('/#3\r')
+assert(labels['MOVE  3 / 1   i → Live'] and not playing)
+typeKeys('/j m\r')
+assert(labels['No match  /j m|'] and not playing)
+send('\27')
+typeKeys('/Track\rn')
+assert(labels['MOVE  5 / 1   i → Live'])
+gfx.mouse_cap=8
+send('n')
+gfx.mouse_cap=0
+send('N')
+assert(labels['MOVE  3 / 1   i → Live'])
+send('/')
+key=(117<<24)|utf8.codepoint('曲')
+frame()
+assert(labels['/曲|'])
+typeKeys('\8#1\r')
+assert(labels['MOVE  1 / 1   i → Live'] and not playing)
 send('1') send('h') send('k')
 send('l') send('j')
 assert(not playing and labels['MOVE  2 / 2   i → Live'])
@@ -210,6 +239,8 @@ assert(labels['MOVE  2 / 5   i → Live'] and not playing)
 send('h') send('h') send('h') send('h') send('k')
 send('\r')
 assert(playing and choice(1)==1)
+typeKeys('/#2\r')
+assert(playing and choice(1)==1 and labels['MOVE  2 / 1   i → Live'])
 send('2')
 assert(choice(1)==1)
 send('i') send('2')
@@ -224,7 +255,7 @@ send(' ') assert(not playing)
 exit()
 assert(not next(state))
 gfx.drawstr=noop
-print('Clips: silent navigation, page crossings, Enter, Live bindings and Esc OK')
+print('Clips: focus, search, UTF-8, wrap, silent navigation, page crossings, Enter, Live bindings and Esc OK')
 manual{rows={[4]=' u  k'},scenes='ij'}
 local oldW=gfx.w
 gfx.w=20

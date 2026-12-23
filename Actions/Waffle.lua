@@ -27,6 +27,14 @@ local ordinary=not opts.source
 local fixture=preview.lengths
 for i,t in ipairs(tracks) do names[i],choices[i]=names[i] or ui.name(t),choices[i] or 1 end
 preview=nil
+local find=modal and dofile(dir..'find.lua')
+local reveal=false
+if modal and ordinary and r.CountSelectedTracks(project)==1 then
+  local selected=r.GetSelectedTrack(project,0)
+  for i,t in ipairs(tracks) do
+    if t==selected then focusI,reveal=i,true break end
+  end
+end
 local offset=0
 local function shift(delta)
   local nextOffset=math.max(0,math.min(bank.maxCols-4,offset+delta))
@@ -135,6 +143,9 @@ end
 local shortcuts={[57]='item',[109]='edit',[111]='open',[108]='length'}
 local function frame()
   local k=g.getchar()
+  -- Only handle unmodified keys and Shift inside the focused dock.
+  if modal and k>0 and (g.getchar(65537)&2==0 or g.mouse_cap&52~=0) then k=0 end
+  if find and find.query and k==27 then find.query=nil k=0 end
   if k==27 and drag then tooltip('') drag=nil k=0 end
   if modal and perform and not editor and k==27 then perform=false k=0 end
   if k<0 or (k==27 and not editor) or r.EnumProjects(-1,'')~=project then
@@ -185,7 +196,8 @@ local function frame()
       ui.pending=function() selectCell(single.i,single.col) end
     end
   end
-  local moved=false
+  local moved=reveal
+  reveal=false
   local hot=lookup(k)
   if modal and not editor and not printing then
     if perform then
@@ -193,7 +205,11 @@ local function frame()
       if k~=32 and k~=91 and k~=93 then k=0 end
     else
       hot=nil
-      if k==105 then perform=true k=0
+      if find.query or k==47 or k==110 or k==78 then
+        local row=find.input(k,tracks,focusI,g.mouse_cap&8~=0)
+        if row then focusI,moved=row,true end
+        k=0
+      elseif k==105 then perform=true k=0
       elseif k==72 then k=104
       elseif k==76 then k=108
       elseif k==104 or k==106 or k==107 or k==108 then
@@ -231,6 +247,7 @@ local function frame()
   ui.box(0,0,g.w,g.h,1)
   local down=g.mouse_cap&1~=0
   ui.clicked,ui.down=down and not ui.down,down
+  if find and (ui.clicked or action) then find.query=nil end
   local previous=ui.clicked and click
   if ui.clicked then click=nil end
   local mx,my=g.mouse_x,g.mouse_y
@@ -355,6 +372,8 @@ local function frame()
         ui.button(pad+room-27,4,24,'›',offset+4<bank.maxCols and function() shift(4) end,nil,28)
         room=room-56
       end
+      if find.query then status=find.status()
+      elseif not perform and room>=242 then status=status..'   / Find' end
       ui.text(pad,4,room,status,perform and 8 or 6,13)
     elseif paging and w>=168 then
       local start=pad+(w>=248 and 60 or 0)
@@ -374,7 +393,7 @@ local function frame()
       elseif editing and lab then hint=deferred and 'Edits on next Play' or 'M Edit · Next bar'
       elseif editing and log then hint='H arrange · Y print bar' end
       if modal and editing and not drag then
-        hint=perform and '[ ] Page · Esc Move' or 'hjkl Move · Enter Launch · M Edit'
+        hint=perform and '[ ] Page · Esc Move' or 'hjkl Move · / Find · Enter Launch'
       end
       ui.text(pad,header-67,w,hint,selected and 6 or 5,13,true)
     end
@@ -483,8 +502,8 @@ local function frame()
     if bottom+30<=g.h and not mini then
       local hint=narrow and 'Space   /   Esc' or 'Space  Play / Stop     Esc  Close'
       if modal then
-        hint=perform and 'Space Stop / Play · Esc Move' or 'hjkl Move · Enter Launch · Esc Close'
-        if narrow then hint=perform and 'Esc Move' or 'hjkl Move · Enter Launch' end
+        hint=perform and 'Space Stop / Play · Esc Move' or 'hjkl Move · / Find · Enter Launch · Esc Close'
+        if narrow then hint=perform and 'Esc Move' or 'hjkl · / Find · Enter' end
       end
       ui.text(pad,bottom,w,hint,5,13,true)
     end

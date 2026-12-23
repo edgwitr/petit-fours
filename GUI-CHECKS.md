@@ -1,5 +1,22 @@
 # REAPER で試すこと
 
+## Waffle の検索と標準操作（2026-12-23）
+
+macOS、REAPER 7.86 の隔離環境。tests/empty_clips.py の EmptyClips.RPP（Bells、Bass、Biscuit、アレンジは空）を使用。個人設定と同じ modal = true で、音量を絞り、キー、行、列、演奏状態を記録。以下は実行できた手順の数で最短保証はない。
+
+| 目的 | 操作 | クリック | 打鍵 |
+| --- | --- | ---: | ---: |
+| REAPER の一覧で Bass を探し、行を選んで戻る | View → Track Manager → b a Tab ↓ Esc | 2 | 5 |
+| Waffle の先頭行から Bass へ移動 | / b a Enter | 0 | 4 |
+| 同じ検索から第 2 列の再生・停止・終了まで | / b a Enter l Enter Space Esc | 0 | 8 |
+| Bass 選択で起動後、第 2 列の再生・停止・終了 | l Enter Space Esc | 0 | 4 |
+
+- 標準アクション 40906 で Track Manager を開ける。検索欄の Enter だけではフォーカスは移らず、Tab → ↓ で Bass 行が選択された。これは一覧の選択まで。空のアレンジで Waffle のセルを発音する部分は標準操作と共通ではない。
+- Waffle は起動操作を除きドックにフォーカスがある状態から数えた。今回の起動直後はフォーカスがなく、別途余白を 1 回クリックした。起動時の強制フォーカスや本体のキー横取りは行わない。
+- Bells 選択のまま Bass の第 2 列を演奏。別試行で Bass の第 2 列を再生中に /be → Enter で Bells の同じ列に移動。Bass の再生セルは変わらず、Space 停止後に MOVE の Esc でタブが閉じた。
+- Biscuit S2 を m で開き、標準 MIDI エディターで j k Esc を入力。Track Manager の検索欄では「hjkl i /mn」を入力。どちらも Waffle のキー記録に混入しなかった。
+- /b → Enter → n で Bass → Biscuit → Bells。自動操作の Shift+N は小文字 n、修飾フラグ 0 として届いたため実機の逆送りは未確認。大文字、Shift フラグ、UTF-8 の削除は Lua で検査。日本語 IME、別 OS、別テーマ、聴感は未検証。
+
 ## Waffle をクリップランチャーに統一（2026-12-22）
 
 - REAPER 7.86 / macOS、Chocolat。再起動後に個人用 Waffle.lua を実行。Rhythm.RPP の既存セルを右の Waffle タブに表示し、下に標準 Mixer が残ることを確認。l → i で LIVE の第 2 列へ移り、Esc 2 回で終了。改名後の Whipped Cream、別倍率と再生音は未確認。
