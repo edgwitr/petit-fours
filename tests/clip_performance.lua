@@ -50,6 +50,11 @@ bar(6,-1,0) p.poll(log)
 assert(#log[1]==3 and log[1].seen==6 and not log.lost)
 assert(log[1][1].clip==row[1] and log[1][3].clip==versions[900][1])
 assert(#log[1]==3 and log[1][1].bars==2)
+local poly=p.begin{lanes={1},rows={{{kind='mid',bars=.875}}},tracks=tracks,bank={stride=80}}
+mem[136]=0
+bar(1,1,0) bar(2,1,.125)
+p.poll(poly)
+assert(#poly[1]==3 and poly[1][2].start==.875 and poly[1][2].bars==.875 and poly[1][3].bars==.25)
 fail=true
 assert(not pcall(p.append,ui,log) and #tracks==1 and not next(items))
 fail=false
@@ -147,7 +152,7 @@ r.GetMediaItemTakeInfo_Value=function(_,k) assert(k=='D_PLAYRATE') return 2 end
 r.MIDI_GetProjQNFromPPQPos=function(_,q) return 7.5+q/2 end
 r.MIDI_GetNote=function(_,i) return true,false,i==1,.5,2,2,60,90 end
 local loop=p.item(source)
-assert(loop.bars==2 and #loop==3 and loop[1][1]==0 and loop[1][2]==.5)
+assert(loop.bars==4.25/4 and #loop==3 and loop[1][1]==0 and loop[1][2]==.5)
 assert(loop[2][1]==1.75 and loop[2][2]==2.5 and loop[3][1]==3.75 and loop[3][2]==4.25)
 props.D_LENGTH=1.75
 assert(#p.item(source)==1)

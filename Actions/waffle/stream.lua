@@ -21,6 +21,8 @@ return function(lab)
     local col=wanted[i] or 0
     local clip=row[col]
     local block=0
+    local width=read(base+18)
+    if width==0 then width=1 end
     if clip and clip.page then
       local playing=read(base+64)
       local queued=read(base+74+1-page)
@@ -28,7 +30,7 @@ return function(lab)
       local previous=lab.versions[read(base+56+(n-1)%4)] or lab.rows[i]
       if n>0 and read(base+65)==scene and read(base+33+4*((n-1)%4))==col and
          previous[col] and previous[col].sample==clip.sample and previous[col].bars==clip.bars then
-        phase=(read(base+24+(n-1)%4)+1)%clip.bars
+        phase=(read(base+24+(n-1)%4)+width)%clip.bars
       end
       if queued>0 and read(queued)==phase and read(base+71-page)==col and
          read(base+73-page)==(lab.dirs[i] or 0) then
@@ -38,7 +40,7 @@ return function(lab)
           if addr~=playing and addr~=queued then block=addr break end
         end
         assert(block>0,'No free WAV buffer')
-        local frames=clip.page(phase,clip.bars,block+2)
+        local frames=clip.page(phase,clip.bars,block+2,lab.bank.maxMeasure)
         write(block,phase)
         write(block+1,frames)
       end

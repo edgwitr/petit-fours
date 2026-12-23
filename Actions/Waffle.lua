@@ -11,7 +11,7 @@ local lab
 local cells=dofile(dir..'cells.lua')
 local content,bank=preview.rows,preview.bank
 local performance=assert(loadfile(dir..'performance.lua'))(bank)
-local editor,log,printing,click,drag
+local editor,log,printing,click,drag,printSignature,printLength
 -- Keep temporary players out of the cell assignment undo point.
 local undo,redo,deferred
 local function stage(changes)
@@ -60,6 +60,7 @@ local bases={}
 local function start(printRow)
   lab=launch.start(tracks,choices,printRow,opts.source)
   bases=lab.bases
+  if printRow then printSignature,printLength=dofile(dir..'meter.lua').signature(r.GetCursorPosition()) end
   if printRow then printing=r.time_precise()+5+lab.printSeconds end
   content=lab.rows
   if ordinary and not printRow then
@@ -162,7 +163,7 @@ local function editCell(action)
         assert(not deferred and slot and choices[i]==j and r.gmem_read(base+33+4*slot)==j
           and r.gmem_read(base+56+slot)==(lab.dirs[i] or 0),
           'Launch this MIDI cell and wait for playback before overdubbing')
-        phase=r.gmem_read(base+24+slot)
+        phase=(r.gmem_read(base+24+slot)+lab.position()%4/4*r.gmem_read(base+28+slot))%bars
       end
       local position=lab and #lab.lanes>0 and lab.position
       editor=dofile(dir..'record.lua')(project,tracks[i],names[i]..'  /  S'..j,bars,lab~=nil,phase,clip,position)
@@ -234,7 +235,7 @@ local function frame()
       assert(done~=0,'No signal from recorder. Check mute and FX.')
       local row=content[focusI]
       assert(not (row[focusJ] or {}).file,'Cell changed')
-      editCell({wav=performance.wav()})
+      editCell({wav=performance.wav(),signature=printSignature,bars=printLength})
     end)
     if not ok then r.ShowMessageBox(tostring(err),'Waffle',0) end
     state=r.GetPlayState()
@@ -474,7 +475,7 @@ local function frame()
     end
     local selected=editing and not lab and r.CountSelectedMediaItems and r.CountSelectedMediaItems(project)==1
     if not printing and ordinary and content[focusI].folder and header>=96 and not mini then
-      local hint=editing and (narrow and 'Tab · M Edit · O Load · L Bars' or 'P/N page · Tab select · M Edit · O load · L bars') or 'Stop to edit'
+      local hint=editing and (narrow and 'Tab · M Edit · O Load · L Loop' or 'P/N page · Tab select · M Edit · O load · L loop') or 'Stop to edit'
       if drag and drag.moved then hint=lab and 'Move · Swap' or 'Move · Swap · Copy to arrange'
       elseif selected then hint='Copy selected item · 9 or click'
       elseif editing and lab then hint=deferred and 'Edits on next Play' or 'M Edit · Next bar'
@@ -505,6 +506,8 @@ local function frame()
         local phase=slot and r.gmem_read(base+24+slot) or 0
         local played=active and (lab.versions[r.gmem_read(base+56+slot)] or lab.rows[i])
         local length=played and played[active] and played[active].bars or 1
+        local unit=slot and r.gmem_read(base+28+slot) or 1
+        local progress=(phase+q%4/4*unit)%length
         local group=sceneRow(i)
         local target=choices[i]
         if group then
@@ -519,7 +522,7 @@ local function frame()
         if inset==25 then
           if ordinary then names[i]=ui.name(tracks[i]) end
           ui.text(pad,y-3,mini and w or w-48,names[i],4,15,mini)
-          local status=content[i] and (content[i].bypass or lab and not base) and 'Thru' or active==0 and 'Rest' or active and ('%d/%d'):format(phase+1,length) or ''
+          local status=content[i] and (content[i].bypass or lab and not base) and 'Thru' or active==0 and 'Rest' or active and (played[active] and played[active].signature or ('%g/%g'):format(phase+1,length)) or ''
           if active==-1 then status='Thru'
           elseif lab and base and target==-1 then status='→Thru' end
           if group then status='Group' end
@@ -554,7 +557,7 @@ local function frame()
           local split=height>=49 and width>=44
           local detail
           if split or width>=68 then
-            detail=j==5 and 'Rest' or bars..'b'
+            detail=j==5 and 'Rest' or clip and clip.signature or bars..'b'
             if opts.details and opts.details[i] then detail=opts.details[i][j] or detail end
             if not split then label=label..' '..detail end
           end
@@ -602,7 +605,7 @@ local function frame()
             end
           end
           if on and col>0 then
-            ui.box(x+3,top+height-10,math.floor((width-10)*(phase+q%4/4)/length),3,1)
+            ui.box(x+3,top+height-10,math.floor((width-10)*progress/length),3,1)
           end
           ::nextCell::
         end

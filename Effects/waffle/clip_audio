@@ -61,12 +61,16 @@ running ? (
   active!=-1 && !gmem[base+13] ? spl0=spl1=0;
   active>0 && frames>0 ? (
     fraction=(q-4*n)/4;
-    idx=min(frames-1,max(0,(bank && !page_addr ? (phase+fraction)/span : fraction)*frames));
+    progress=bank ? (phase+fraction*measure)/span : fraction;
+    progress-=floor(progress);
+    read_pos=page_addr ? fraction*measure/span : progress;
+    read_pos-=floor(read_pos);
+    idx=min(frames-1,max(0,read_pos*(page_addr ? -size : frames)));
     i=floor(idx);
     f=idx-i;
     p=samples_at+2*i;
     next=p+2*(i<frames-1);
-    gain=page_addr ? min(1,min(phase ? 96 : idx,phase+1<span ? 96 : frames-1-idx)/96)
+    gain=page_addr ? min(1,min(progress,1-progress)*(-size)/96)
          : min(1,min(idx,frames-1-idx)/96);
     spl0+=gain*(gmem[p]+f*(gmem[next]-gmem[p]));
     spl1+=gain*(gmem[p+1]+f*(gmem[next+1]-gmem[p+1]));

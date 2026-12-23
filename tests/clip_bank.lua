@@ -70,7 +70,7 @@ assert(bank.edit(mixed,12)[12].kind==nil)
 os.remove(dir..'/'..mixed[12].file)
 assert(not pcall(bank.edit,rows[3],2,nil,0))
 assert(not pcall(bank.edit,rows[3],2,nil,2049))
-reaper.GetUserInputs=function() return true,'3' end
+reaper.GetUserInputs=function() return true,'4/4,12' end
 cells.edit(ui,bank,rows,3,2,'length')
 local restored=bank.row(dir,99,4)
 assert(restored[2].bars==3 and restored[2].file==stored and restored[2].peaks[1]>0)
@@ -142,7 +142,7 @@ press(0)
 local extra=bank.row(dir,4,4)
 assert(extra[6].peaks and extra[2].kind=='mid' and errors==2)
 local originalWav=extra[6]
-r.GetUserInputs=function() return true,'250,750,2' end
+r.GetUserInputs=function() return true,'250,750,8' end
 for _,button in ipairs({1,0,1,0}) do gfx.mouse_cap=button press(0) end
 local cut=bank.row(dir,4,4)[6]
 assert(errors==2 and cut.bars==2 and cut.count==24000 and cut.file~=originalWav.file)

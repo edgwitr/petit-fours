@@ -5,7 +5,7 @@ local bank=...
 function P.begin(lab)
   local log={}
   for lane,i in ipairs(lab.lanes) do
-    log[#log+1]={base=lane*lab.bank.stride,row=lab.rows[i],versions=lab.versions,track=lab.tracks[i],seen=0}
+    log[#log+1]={base=lane*lab.bank.stride,elapsed=0,row=lab.rows[i],versions=lab.versions,track=lab.tracks[i],seen=0}
   end
   return log
 end
@@ -23,17 +23,26 @@ function P.poll(log)
       local row=line.versions and line.versions[r.gmem_read(base+56+bar)] or line.row
       local clip=row[col]
       local phase=r.gmem_read(base+24+bar)
-      local last=line[#line]
+      local width=r.gmem_read(base+28+bar)
+      if width<=0 then width=1 end
       if clip and (clip.kind or #clip>0) then
-        if phase==0 then
-          line[#line+1]={clip=clip,col=col,start=line.seen,bars=1}
-        elseif last and last.col==col and last.start+last.bars==line.seen and (last.offset or 0)+last.bars==phase then
-          last.bars=last.bars+1
-        elseif clip.page then
-          -- A missed refill repeats one bar. Keep its source offset in the performance.
-          line[#line+1]={clip=clip,col=col,start=line.seen,bars=1,offset=phase}
-        else log.lost=true return end
+        local left=width
+        while left>1e-9 do
+          local span=clip.bars or math.huge
+          local part=math.min(left,span-phase)
+          if part<=0 then log.lost=true return end
+          local last=line[#line]
+          local start=line.elapsed+width-left
+          if phase>0 and last and last.clip==clip and last.col==col and
+             math.abs(last.start+last.bars-start)<1e-8 and math.abs((last.offset or 0)+last.bars-phase)<1e-8 then
+            last.bars=last.bars+part
+          else
+            line[#line+1]={clip=clip,col=col,start=start,bars=part,offset=phase>0 and phase or nil}
+          end
+          left,phase=left-part,0
+        end
       end
+      line.elapsed=line.elapsed+width
       line.seen=line.seen+1
     end
   end
@@ -41,7 +50,7 @@ end
 
 -- One item writer for a full cell and for a partial performance pass.
 local function write(track,folder,origin,e,items)
-  local function time(bar) return meter.time(4*(origin+bar)) end
+  local function time(bar) return r.TimeMap2_QNToTime(0,4*(origin+bar)) end
   local clip=e.clip
   local a,b=time(e.start),time(e.start+e.bars)
   local take
@@ -65,10 +74,11 @@ local function write(track,folder,origin,e,items)
     local it=assert(r.CreateNewMIDIItemInProj(track,a,b))
     items[it]=track
     take=assert(r.GetActiveTake(it))
-    local function tick(q) return math.floor(r.MIDI_GetPPQPosFromProjQN(take,meter.toQN(4*(origin+e.start)+q))+0.5) end
+    local function tick(q) return math.floor(r.MIDI_GetPPQPosFromProjQN(take,4*(origin+e.start)+q)+0.5) end
     for _,v in ipairs(clip) do
-      if v[1]<4*e.bars then
-        assert(r.MIDI_InsertNote(take,false,false,tick(v[1]),tick(math.min(4*e.bars,v[2])),v[3],v[4],v[5],true))
+      local offset=4*(e.offset or 0)
+      if v[1]>=offset and v[1]<offset+4*e.bars then
+        assert(r.MIDI_InsertNote(take,false,false,tick(v[1]-offset),tick(math.min(4*e.bars,v[2]-offset)),v[3],v[4],v[5],true))
       end
     end
     r.MIDI_Sort(take)
@@ -108,7 +118,7 @@ function P.drop(ui,row,col,track,pos)
 end
 
 function P.insert(ui,clip,track,pos,folder,col)
-  local origin=meter.at(pos)/4
+  local origin=r.TimeMap2_timeToQN(0,pos)/4
   transaction(ui,col and 'Copy clip to arrangement' or 'Insert rhythm',function(items)
     write(track,folder,origin,{clip=clip,col=col,start=0,bars=clip.bars},items)
     if r.SetMediaItemSelected then
@@ -127,7 +137,7 @@ function P.append(ui,log)
     total=total+#line
   end
   assert(total>0,'No played cells')
-  local origin=math.max(0,math.ceil(meter.at(r.GetProjectLength(0))/4-1e-8))
+  local origin=meter.toQN(4*math.max(0,math.ceil(meter.at(r.GetProjectLength(0))/4-1e-8)))/4
   transaction(ui,'Append Waffle performance',function(items,tracks)
     for _,line in ipairs(log) do
       local audio
@@ -178,17 +188,17 @@ function P.item(item)
   local length=r.GetMediaItemInfo_Value(item,'D_LENGTH')
   local origin=r.TimeMap2_timeToQN(0,start)
   local last=r.TimeMap2_timeToQN(0,start+length)
-  local first=meter.fromQN(origin)
-  local span=meter.fromQN(last)-first
+  local span=last-origin
+  local signature=meter.signature(start)
   if r.TakeIsMIDI(take) then
-    local draft={bars=math.ceil(span/4-1e-7),ppq=960}
+    local draft={bars=span/4,ppq=960,signature=signature}
     assert(draft.bars<=bank.maxBars,'Item too long')
     assert(bank.notes(item,take,origin,last,function(a,b,ch,p,v)
-      draft[#draft+1]={meter.fromQN(a)-first,meter.fromQN(b)-first,ch,p,v}
+      draft[#draft+1]={a-origin,b-origin,ch,p,v}
     end))
     return draft
   end
-  local bars=math.max(1,math.floor(span/4+.5))
+  local bars=span/4
   assert(bars<=bank.maxBars,'Item too long')
   -- Read only the audible source range of the active take, before FX.
   local hz=48000
@@ -208,6 +218,6 @@ function P.item(item)
   end)
   r.DestroyAudioAccessor(acc)
   assert(ok,wav)
-  return {bars=bars,wav=wav}
+  return {bars=bars,wav=wav,signature=signature}
 end
 return P

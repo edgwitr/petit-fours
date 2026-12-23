@@ -528,7 +528,7 @@ r.GetSetMediaTrackInfo_String=function(t,k,s,set)
 end
 r.Undo_BeginBlock2=function() assert(#fx[1]==1) end
 r.Undo_EndBlock2=function() undo=true end
-r.GetUserInputs=function() return true,'3' end
+r.GetUserInputs=function() return true,'4/4,12' end
 manual()
 key=110 frame()
 key=122 frame()
@@ -537,7 +537,7 @@ key=108 frame()
 assert(playing and not metadata and mem[mem[80+15]+12]==1 and not undo)
 local staged=mem[80+72+(mem[1]&1)]
 assert(mem[staged]==5 and mem[staged+13]==3 and mem[staged+14]==mem[mem[95]+13])
-r.GetUserInputs=function() return true,'2' end
+r.GetUserInputs=function() return true,'4/4,8' end
 key=108 frame()
 local again=mem[80+72+(mem[1]&1)]
 assert(mem[again+13]==2 and mem[staged+13]==3 and mem[again+14]==mem[staged+14])
@@ -551,7 +551,7 @@ end
 assert(history(8)==3 and mem[80+72+(mem[1]&1)]==staged)
 assert(history(9)==2 and mem[80+72+(mem[1]&1)]==again and not metadata)
 assert(history(8)==3)
-r.GetUserInputs=function() return true,'4' end
+r.GetUserInputs=function() return true,'4/4,16' end
 key=108 frame()
 assert(history(9)==4) -- a new edit discards the redo branch
 print('Live WAV: undo, redo, reused samples, current page OK')
@@ -586,6 +586,6 @@ r.GetTempoTimeSigMarker=function() return true,1.75,1,0,150,5,4 end
 r.TimeMap2_timeToBeats=function() return 0,1,5,7,4 end
 manual()
 key=32 frame()
-assert(playing and mem[10]==6 and mem[mem[9]+3]==7 and mem[mem[9]+5]==5)
+assert(playing and mem[10]==8 and mem[mem[9]+4]==7 and mem[mem[9]+6]==5)
 exit()
 print('Project clips: selection, idle preview, FX identity, rollback and input checks OK')

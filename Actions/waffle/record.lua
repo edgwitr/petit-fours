@@ -12,25 +12,31 @@ return function(project,track,title,bars,live,phase,overdub,position)
     rate=ok and tonumber(value)
     assert(rate and rate>0,'Open the audio device before recording MIDI')
   end
-  local cursor=not live and (r.GetCursorPosition and r.GetCursorPosition() or 0)
-  local origin=not live and meter.at(cursor)
-  local function grid(time)
-    return meter.at(cursor+time)-origin
-  end
-  local notes,held,latest={bars=bars,ppq=960},{},{}
-  local duration=bars*4
+  local cursor=live and r.GetPlayPositionEx(project) or (r.GetCursorPosition and r.GetCursorPosition() or 0)
+  local function qn(t) return r.TimeMap2_timeToQN(project,t) end
+  local origin=qn(cursor)
+  local function grid(time) return qn(cursor+time)-origin end
   local loop=0
   if live and r.GetSetRepeatEx(project,-1)==1 then
     local a,b=r.GetSet_LoopTimeRange2(project,false,true,0,0,false)
-    loop=meter.at(b)-meter.at(a)
+    loop=qn(b)-qn(a)
   end
-  local previous=live and meter.at(r.GetPlayPositionEx(project))
-  local elapsed,serial=previous,0
-  if position then
-    elapsed,serial=position()
+  local previous,elapsed,serial=origin,origin,0
+  local host=meter.fromQN(origin)
+  if position then host,serial=position() end
+  local signature,unit=meter.signature(cursor)
+  local first=live and (math.floor(host/4)+1)*4 or host
+  local start=live and origin+(first-host)*unit or nil
+  local duration
+  if overdub then
+    signature=overdub.signature or signature
+    duration=4*bars
+    if live then start=origin+4*(bars-phase) end
+  else
+    duration=meter.toQN(first+bars*4)-meter.toQN(first)
+    if live then signature=meter.signature(meter.time(first)) end
   end
-  local waitBars=overdub and bars-phase or 1
-  local start=live and (math.floor(elapsed/4)+waitBars)*4 or nil
+  local notes,held,latest={bars=duration/4,signature=signature,ppq=960},{},{}
   local last=r.MIDI_GetRecentInputEvent(0)
   local function close(key,tick)
     local note=held[key]
@@ -45,12 +51,11 @@ return function(project,track,title,bars,live,phase,overdub,position)
   local function poll()
     local now=r.time_precise()
     if live then
-      local pos=meter.at(r.GetPlayPositionEx(project))
+      local pos=qn(r.GetPlayPositionEx(project))
       local delta=distance(pos,previous)
       if position then
-        local q,seek=position()
+        local _,seek=position()
         assert(seek==serial,'Seek detected. Recording cancelled.')
-        delta=q-elapsed
       end
       assert(delta>=-.1 and delta<4,
         'Transport changed. Recording cancelled.')
@@ -63,7 +68,7 @@ return function(project,track,title,bars,live,phase,overdub,position)
     while seq~=0 and seq~=last do
       -- Match the event to the nearest pass of the transport.
       if not live or pos and pos>=0 then
-        local time=live and now+distance(meter.at(pos),previous) or now+offset/rate
+        local time=live and now+distance(qn(pos),previous) or now+offset/rate
         events[#events+1]={msg,time,dev}
       end
       index=index+1
@@ -81,14 +86,14 @@ return function(project,track,title,bars,live,phase,overdub,position)
         if start and time>=start-1e-8 then
           local offset=live and time-start or grid(time-start)
           local tick=math.max(0,math.floor(offset*960+.5))
-          if tick>=3840*bars then break end
+          if tick>=960*duration then break end
           local key=(status&15)*128+pitch
           local prev=latest[key]
           if attack and prev and tick<=math.floor(prev[1]*960+.5) then
-            prev[2],prev[5],held[key]=4*bars,vel,prev -- same-tick retrigger cannot be a second non-overlapping note
+            prev[2],prev[5],held[key]=duration,vel,prev -- same-tick retrigger cannot be a second non-overlapping note
           elseif attack then
             close(key,tick)
-            local note={tick/960,4*bars,status&15,pitch,vel}
+            local note={tick/960,duration,status&15,pitch,vel}
             notes[#notes+1],held[key],latest[key]=note,note,note
           else close(key,tick) end
         end
@@ -97,7 +102,7 @@ return function(project,track,title,bars,live,phase,overdub,position)
     if start then
       local offset=live and now-start or grid(now-start)
       if offset>=duration then return #notes>0 and notes or 'cancel' end
-      return nil,math.floor(offset/4)+1
+      return nil,math.floor(offset/(4*meter.ratio(signature)))+1
     end
   end
   local capture={recording=true,live=live,overdub=overdub,close=function() end}
@@ -109,7 +114,7 @@ return function(project,track,title,bars,live,phase,overdub,position)
     if result then return result end
     ui.text(6,4,gfx.w-12,title,4,16,true)
     local label=not index and 'MIDI · play to start' or index<1 and ('Starts in %d'):format(1-index)
-      or ('%s · %d / %d'):format(overdub and 'Overdub' or 'Recording MIDI',index,bars)
+      or ('%s · %d / %d'):format(overdub and 'Overdub' or 'Recording MIDI',index,math.ceil(duration/(4*meter.ratio(signature))))
     ui.text(6,38,gfx.w-12,label,7,14,true)
     ui.text(6,68,gfx.w-12,'Esc · Cancel',5,13,true)
   end

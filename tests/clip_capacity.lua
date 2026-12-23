@@ -47,12 +47,13 @@ local tiny=wav(3,string.pack('<ff',.5,-.75))
 assert(parse('wav',tiny)[1].count==1 and not pcall(parse,'wav',tiny..'x'))
 local src=folder..'/Clips/Media/'..reaper.genGuid()..'.wav'
 local file=assert(io.open(src,'wb'))
-assert(file:write(wav(3,string.pack('<ff',.5,-.75):rep(96))))
+assert(file:write(wav(3,string.pack('<ff',.5,-.75):rep(95)..string.pack('<ff',.25,-.75))))
 assert(file:close())
 local disk=bank.edit(empty,1,src,2)
 assert(os.remove(src))
 local clip=disk[1]
 assert(clip.page(1,2,300)==48 and mem[300]==.5 and mem[395]==-.75)
+assert(clip.page(1.5,2,300)==48 and mem[346]==.25 and mem[348]==.5)
 assert(clip.sample(0)==.5 and not pcall(clip.trim,0,1))
 bank.maxBytes=limit
 assert(#clip.trim(0,1)==44+48*8)

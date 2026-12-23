@@ -2,6 +2,8 @@
 
 Petit Fours で mini.nvim から学ぶのは、よく使われている拡張が解決した問題を一つ選び、自分たちの道具だけで解ける最小単位に作り直すこと。使い手が一つだけ持ち帰れて、必要になったら短い設定で組み合わせられる形にする。
 
+[Ableton Live の Clip Time Signature](https://www.ableton.com/en/live-manual/12/clip-view/#clip-time-signature) から、拍子表示と実際の発音位置を分ける考え方を Waffle に採用した。7/8 と 5/4 の先頭音を実機で数え、表示だけ変えても周期が変わらないことを [Lua](../tests/clip_meter.lua) で検査する。
+
 ## 採用の基準
 
 - 最初に「どの曲で、何を選び、何が変わるか」を一文で書く。REAPER 標準の操作だけで十分なら、その手順を紹介する。

@@ -106,7 +106,7 @@ print('MIDI cell: stopped 4 bars, live 1/2/4/8/16, multiple wraps, silence and s
 -- A two-bar cell in its first bar must wait through the second before capture.
 pos=5
 local original={bars=2,ppq=480,kind='mid',{0,3,0,60,80},{1,2,1,60,75},{4,5,0,64,55}}
-rec=capture(0,1,'Lead',2,true,0,original)
+rec=capture(0,1,'Lead',2,true,.5,original)
 send(144,70,90,62,0,5.5)
 assert(not frame(6) and not frame(7))
 send(144,60,98,62,0,.5)

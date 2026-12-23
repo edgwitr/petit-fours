@@ -3,7 +3,7 @@ local meter=dofile(debug.getinfo(1,'S').source:match('^@(.+[/\\])')..'meter.lua'
 local B={stride=80,capacity=8388608,maxBytes=8*1024*1024,maxBars=2048,maxCols=65536}
 B.printFrames=(B.maxBytes-44)//8 -- stereo float WAV, including its header
 local function checkBars(n)
-  assert(n>=1 and n<=B.maxBars and n%1==0,'Choose 1 to '..B.maxBars..' bars')
+  assert(n>=1/64 and n<=B.maxBars,'Choose a loop between 1/16 and 8192 quarter notes')
   return n
 end
 
@@ -35,7 +35,10 @@ local function track(s,offset,notes)
     if status==255 or status==240 or status==247 then
       local meta=status==255 and byte()
       local skip=vlq()
-      if meta==1 and skip==10 and s:sub(i,i+9)=='WaffleGrid' then notes.grid=true end
+      if meta==88 and skip==4 and t==0 then
+        local num,power=s:byte(i,i+1)
+        if num>0 and power<=6 then notes.signature=num..'/'..(1<<power) end
+      end
       i=i+skip
       assert(i<=limit,'Truncated MIDI event')
       status=nil
@@ -58,7 +61,7 @@ local function track(s,offset,notes)
       end
     end
   end
-  for _,note in pairs(held) do note[2]=math.max(note[1]+1/ppq,math.ceil(t/(4*ppq))*4) end
+  for _,note in pairs(held) do note[2]=math.max(note[1]+1/ppq,t/ppq) end
   return limit,t
 end
 
@@ -81,21 +84,14 @@ local function midi(s)
       ends[key]=v[2]
     end
   end
-  -- Waffle writes normalized bars. Untagged SMFs use the project's grid.
-  if not notes.grid then
-    for _,note in ipairs(notes) do
-      note[1],note[2]=meter.fromQN(note[1]),meter.fromQN(note[2])
-    end
-    last=meter.fromQN(last/ppq)*ppq
-  end
-  return notes,checkBars(math.max(1,math.ceil(last/(4*ppq)-1e-9)))
+  return notes,checkBars(math.max(1/64,last/(4*ppq)))
 end
 
 -- Preserve original tick positions. On one key a new attack ends the previous note.
 function B.overdub(clip,take)
   local ppq=clip.ppq or take.ppq
   if ppq<take.ppq then ppq=ppq*math.ceil(take.ppq/ppq) end
-  local out={bars=clip.bars,ppq=ppq}
+  local out={bars=clip.bars,ppq=ppq,signature=clip.signature}
   local function tick(q) return math.floor(q*ppq+.5) end
   local function append(notes,layer)
     for _,n in ipairs(notes) do
@@ -197,7 +193,9 @@ function B.encode(self)
     parts[i]=delta(e[1]-last)..string.char(status+(e[2]>>7),e[2]&127,e[3])
     last=e[1]
   end
-  local body='\0\xff\x01\x0aWaffleGrid'..table.concat(parts)..delta(math.max(0,4*self.bars*self.ppq-last))..'\xff\x2f\0'
+  local n,d=(self.signature or '4/4'):match('^(%d+)/(%d+)$')
+  local signature=string.char(0,255,88,4,tonumber(n),math.floor(math.log(tonumber(d),2)+.5),24,8)
+  local body=signature..table.concat(parts)..delta(math.max(0,math.floor(4*self.bars*self.ppq+.5)-last))..'\xff\x2f\0'
   return string.pack('>c4I4I2I2I2c4I4','MThd',6,0,1,self.ppq,'MTrk',#body)..body
 end
 
@@ -267,16 +265,19 @@ local function wav(s,disk)
     local body='WAVE'..chunk('fmt ',fmt)..chunk('data',bytes(offset+a*align,(b-a)*align))
     return 'RIFF'..string.pack('<I4',#body)..body
   end
-  local function page(phase,bars,at)
-    local first,last=phase*count//bars,(phase+1)*count//bars
-    local block=bytes(offset+first*align,(last-first)*align)
+  local function page(phase,bars,at,width)
+    local first=math.floor(phase*count/bars)%count
+    local frames=math.min(count,math.ceil((width or 1)*count/bars))
+    local tail=math.min(frames,count-first)
+    local block=bytes(offset+first*align,tail*align)
+    if tail<frames then block=block..bytes(offset,(frames-tail)*align) end
     local write=reaper.gmem_write
-    for j=0,last-first-1 do
+    for j=0,frames-1 do
       local l,r=decodeFrame(block,j)
       write(at+2*j,l)
       write(at+2*j+1,r)
     end
-    return last-first
+    return frames
   end
   local function mono()
     local block,parts=data or bytes(offset,size),{}
@@ -286,8 +287,9 @@ local function wav(s,disk)
     end
     return table.concat(parts)
   end
-  local bars=reaper.TimeMap_QNToMeasures and meter.at(count/hz)/4 or count/hz/meter.time(4)
-  return {sample=sample,mono=mono,count=count,peaks=peaks,hz=hz,trim=trim,disk=disk,page=disk and page},math.max(1,math.floor(bars+.5))
+  local _,unit=meter.signature()
+  local bars=count/hz/meter.time(4)
+  return {sample=sample,mono=mono,count=count,peaks=peaks,hz=hz,trim=trim,disk=disk,page=disk and page},math.max(1,math.floor(bars+.5))*unit
 end
 
 local function writeAudio(clip,frames,at)
@@ -307,10 +309,16 @@ local function writeAudio(clip,frames,at)
 end
 
 B.key='P_EXT:PetitFoursClips'
+-- Metadata-only edits keep the same event buffer and playback position.
+function B.identity(clip)
+  return clip.sample or clip.eventsKey or clip
+end
+
 local function withBars(clip,bars)
   local copy={}
   for k,v in pairs(clip) do copy[k]=v end
   copy.bars=checkBars(bars)
+  if clip.kind=="mid" then copy.eventsKey=B.identity(clip) end
   return copy
 end
 
@@ -332,6 +340,7 @@ local function parse(file,body,bars,path)
   if kind=='midi' then kind='mid' end
   assert(kind=='wav' or kind=='mid','Choose a MIDI or WAV file')
   local clip,auto=(kind=='wav' and wav or midi)(body,disk)
+  clip.signature=clip.signature or meter.signature()
   clip.bars,clip.file,clip.kind=checkBars(bars or auto),file,kind
   return clip,body
 end
@@ -347,8 +356,13 @@ function B.row(folder,number,track,samples)
   row.assignment=ok and s or ''
   if ok and s~='' then
     row.saved=true
-    assert(s:match('^v[12]|'),'Unknown clip format')
-    for numberText,bars,file in s:gmatch('(%d+):(%d+):([^|]+)|') do
+    assert(s:match('^v[123]|'),'Unknown clip format')
+    for numberText,bars,file in s:gmatch('(%d+):([%d.]+):([^|]+)|') do
+      local signature
+      if s:match('^v3|') then
+        signature,file=file:match('^(%d+/%d+):(.+)$')
+        meter.ratio(assert(signature,'Invalid clip meter'))
+      end
       local col=tonumber(numberText)
       extend(row,col)
       assert(file:match('^Clips/') and not file:find('..',1,true),'Invalid clip path')
@@ -364,6 +378,7 @@ function B.row(folder,number,track,samples)
       else
         row[col]={file=file,bars=tonumber(bars),missing=true}
       end
+      if signature then row[col].signature=signature end
     end
   else
     local dir=('Clips/%02d/'):format(number)
@@ -385,9 +400,9 @@ function B.row(folder,number,track,samples)
 end
 
 function B.save(row)
-  local fields={'v2|'}
+  local fields={'v3|'}
   for j,clip in ipairs(row) do
-    if clip.file then fields[#fields+1]=('%d:%d:%s|'):format(j,clip.bars,clip.file) end
+    if clip.file then fields[#fields+1]=('%d:%.15g:%s:%s|'):format(j,clip.bars,clip.signature or '4/4',clip.file) end
   end
   local data=table.concat(fields)
   assert(reaper.GetSetMediaTrackInfo_String(row.track,B.key,data,true))
@@ -445,12 +460,15 @@ function B.directory(lane,at,row)
   end
   for j=1,n do
     local span=row[j].bars or 1
-    assert(math.type(span)=='integer' and span>=1 and span<=B.maxBars,'Invalid clip length')
+    checkBars(span)
     reaper.gmem_write(at+3*(j-1),span)
   end
   return at+3*n
 end
 
+function B.pageWidth(clip)
+  return math.min(clip.count,math.ceil(clip.count*(B.maxMeasure or 1)/clip.bars))
+end
 function B.layout(rows,ordinary,reserved)
   local lanes,slots,frames,seen={},0,0,{}
   for i,row in ipairs(rows) do
@@ -459,7 +477,7 @@ function B.layout(rows,ordinary,reserved)
       for _,clip in ipairs(row) do
         slots=slots+6*#clip
         if clip.page then
-          width=math.max(width,math.ceil(clip.count/clip.bars))
+          width=math.max(width,B.pageWidth(clip))
         elseif clip.count and not (ordinary and seen[clip.sample]) then
           frames=frames+clip.count
           if clip.sample then seen[clip.sample]=true end
@@ -487,10 +505,10 @@ function B.load(row,lane,at,scale,cache)
   at=B.directory(lane,at,row)
   for col,clip in ipairs(row) do
     local p=dir+3*(col-1)
-    local key=clip.sample or clip
+    local key=B.identity(clip)
     local data=cache and cache[key]
     if clip.page then
-      data={-p,0} -- stable identity for the shared MIDI/audio clock
+      data={-p,-clip.count} -- stable identity for the shared MIDI/audio clock
     elseif not data and clip.count then
       local frames=math.floor(clip.count*scale)
       assert(frames>0,'Insufficient shared memory for audio')

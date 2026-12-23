@@ -8,8 +8,9 @@ function clip_clock(audio) local(jump wrap len) (
   map=gmem[9];
   limit_map=map+gmem[10];
   meter_ptr<map || meter_ptr>=limit_map || beat_position<gmem[meter_ptr] ? meter_ptr=map;
-  while(meter_ptr+3<limit_map && beat_position>=gmem[meter_ptr+3]) (meter_ptr+=3;);
+  while(meter_ptr+4<limit_map && beat_position>=gmem[meter_ptr+4]) (meter_ptr+=4;);
   width=max(1,gmem[meter_ptr+2]);
+  measure=width/gmem[meter_ptr+3];
   start=gmem[meter_ptr+1]+(beat_position-gmem[meter_ptr])*4/width;
   step=tempo*ts_denom/(60*srate*width);
   jump=abs(play_position-time_end)>2/srate;
@@ -70,6 +71,7 @@ function clip_enter(n,audio) local(target request scene dir follows revision old
   follows ? (
     revision=gmem[base+56+slot];
     target=gmem[history+1];
+    measure=gmem[base+28+slot];
     phase=gmem[base+24+slot];
     page_addr=gmem[base+64];
   ) : (
@@ -81,8 +83,16 @@ function clip_enter(n,audio) local(target request scene dir follows revision old
   dir=revision ? revision+1 : gmem[base+15];
   span=target>0 ? gmem[dir+3*(target-1)] : 1;
   !follows ? (
+    // A launch is quantized to the host. A loop is measured in whole notes.
+    bank && meter_ptr+4<limit_map && n*4-shift>=gmem[meter_ptr+5] ?
+      measure=gmem[meter_ptr+6]/gmem[meter_ptr+7];
     phase=scene!=last_scene || bar==-1 || active!=target || span!=oldspan ||
-      (bank && target>0 && ptr!=gmem[dir+3*(target-1)+1]) ? 0 : (phase+1)%span;
+      (bank && target>0 && ptr!=gmem[dir+3*(target-1)+1]) ? 0 : phase+(bank ? prior_measure : 1);
+    phase-=floor(phase/span+0.000000001)*span;
+    abs(phase)<0.000000001 ? phase=0;
+    prior_measure=measure;
+    gmem[base+28+slot]=measure;
+    gmem[base+18]=measure;
     // A file-backed cell has a stable negative address. Latch the complete
     // page and its actual phase, even when Lua missed a deadline.
     page_addr=target>0 && gmem[dir+3*(target-1)+1]<0 ? gmem[base+74+(request&1)] : 0;

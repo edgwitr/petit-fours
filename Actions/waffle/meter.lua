@@ -1,5 +1,17 @@
 -- Four internal units per measure, independent of REAPER beats and MIDI QN.
 local M={}
+-- Clip lengths use whole notes internally (4 QN), never project measures.
+function M.signature(time)
+  if not reaper.TimeMap_GetTimeSigAtTime then return '4/4',1 end
+  local n,d=reaper.TimeMap_GetTimeSigAtTime(0,time or 0)
+  return n..'/'..d,n/d
+end
+function M.ratio(signature)
+  local n,d=signature:match('^(%d+)/(%d+)$')
+  n,d=tonumber(n),tonumber(d)
+  assert(n and n>=1 and n<=255 and d>=1 and d<=64 and d&(d-1)==0,'Use a meter such as 7/8 or 5/4')
+  return n/d
+end
 function M.fromQN(q)
   if not reaper.TimeMap_QNToMeasures then return q end
   local index,a,b=reaper.TimeMap_QNToMeasures(0,q)
@@ -24,7 +36,7 @@ end
 function M.map(project)
   local r=reaper
   local num,den=r.TimeMap_GetTimeSigAtTime(project,0)
-  local map={0,0,num}
+  local map={0,0,num,den}
   for i=0,r.CountTempoTimeSigMarkers(project)-1 do
     local _,time,_,_,_,n,d=r.GetTempoTimeSigMarker(project,i)
     if time>0 and n>0 and (n~=num or d~=den) then
@@ -33,6 +45,7 @@ function M.map(project)
       map[#map+1]=full
       map[#map+1]=measure*4
       map[#map+1]=n
+      map[#map+1]=d
       num,den=n,d
     end
   end

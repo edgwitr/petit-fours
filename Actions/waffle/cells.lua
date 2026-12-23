@@ -1,4 +1,5 @@
 local r,g=reaper,gfx
+local meter=dofile(debug.getinfo(1,'S').source:match('^@(.+[/\\])')..'meter.lua')
 local C={}
 function C.draw(ui,clip,x,y,w,h,ink,bars)
   if clip.peaks then
@@ -132,7 +133,7 @@ function C.edit(ui,bank,rows,i,j,action,editor)
     assert(not clip.file and not clip.kind,'Choose an empty cell')
     return 'item'
   end
-  local path,bars,body
+  local path,bars,body,signature
   if action=='copy' then
     assert(clip.file and clip.kind,'Copy a saved MIDI or WAV cell')
     C.copy=clip
@@ -143,18 +144,21 @@ function C.edit(ui,bank,rows,i,j,action,editor)
   elseif type(action)=='table' and action.row then
     return transfer(ui,bank,rows,i,j,action)
   elseif action=='edit' and clip.trim then
-    local defaults=('0,%.6f,%d'):format(clip.count*1000/clip.hz,clip.bars)
-    local ok,s=r.GetUserInputs('Trim WAV · new copy',3,'Start (ms),End (ms),Loop bars',defaults)
+    local defaults=('0,%.6f,%g'):format(clip.count*1000/clip.hz,clip.bars*4)
+    local ok,s=r.GetUserInputs('Trim WAV · new copy',3,'Start (ms),End (ms),Loop QN',defaults)
     if not ok then return end
     local a,b,n=s:match('^([^,]+),([^,]+),([^,]+)$')
-    assert(tonumber(a) and tonumber(b) and tonumber(n),'Enter start, end and bars')
-    path,bars,body='trim.wav',tonumber(n),clip.trim(tonumber(a),tonumber(b))
+    assert(tonumber(a) and tonumber(b) and tonumber(n),'Enter start, end and length in quarter notes')
+    signature=clip.signature
+    path,bars,body='trim.wav',tonumber(n)/4,clip.trim(tonumber(a),tonumber(b))
   elseif action=='midi' or action=='edit' then
     assert(canEdit,'Choose an empty or MIDI cell')
     return 'midi'
   elseif type(action)=='table' and action.wav then
+    signature=action.signature
     path,bars,body='print.wav',action.bars or 1,action.wav
   elseif type(action)=='table' then
+    signature=action.signature
     path,bars,body='notes.mid',action.bars,bank.encode(action)
   elseif action=='open' then
     local ok,file=r.GetUserFileNameForRead('','Choose a MIDI or WAV clip','')
@@ -163,11 +167,15 @@ function C.edit(ui,bank,rows,i,j,action,editor)
   elseif action=='length' then
     assert(not clip.kind or clip.file,'Save the MIDI as a clip first')
     if not clip.kind then return end
-    local ok,s=r.GetUserInputs('Clip length',1,'Bars (1–'..bank.maxBars..')',tostring(clip.bars))
+    local ok,s=r.GetUserInputs('Clip loop',2,'Meter (display),Length (quarter notes)',(clip.signature or '4/4')..','..tostring(clip.bars*4))
     if not ok then return end
-    bars=assert(tonumber(s),'Enter a number of bars')
+    local value
+    signature,value=s:match('^%s*(%d+/%d+)%s*,%s*(.-)%s*$')
+    local unit=meter.ratio(assert(signature,'Enter a meter and a length'))
+    bars=value=='' and unit or assert(tonumber(value),'Enter quarter notes or leave blank for one bar')/4
   elseif action~='clear' then path=action end
   local changed=bank.edit(row,j,path,bars,body)
+  if signature then changed[j].signature=signature end
   C.commit(ui,bank,rows,{[i]=changed},editor)
 end
 return C

@@ -28,7 +28,9 @@ write(6,lab.joined and 1 or 0)
 write(1,0) -- Automated plans use the individual lane addresses.
 local session=math.random(1,16777215)
 local reserve=printRow and 2*bank.printFrames or lab.reserve
-local map=source and {0,0,4} or meter.map(project)
+local map=source and {0,0,4,4} or meter.map(project)
+bank.maxMeasure=0
+for i=3,#map,4 do bank.maxMeasure=math.max(bank.maxMeasure,map[i]/map[i+1]) end
 local lanes,at,scale=bank.layout(rows,not source,(reserve or 0)+#map)
 local address=bank.capacity-(reserve or 0)-#map
 write(9,address)
@@ -53,6 +55,7 @@ for lane,i in ipairs(lanes) do
   local base=lane*bank.stride
   for k=8,13 do write(base+k,0) end
   write(base+2,0)
+  for k=18,23 do write(base+k,0) end
   for k=76,79 do write(base+k,0) end
   for _,k in ipairs{64,65,74,75} do write(base+k,0) end
   if row.width>0 then
@@ -80,8 +83,8 @@ function lab.stage(content)
       finish=finish+1+3*#row
       for _,clip in ipairs(row) do
         if clip.count and not original.audio or #clip>0 and not original.midi then return false end
-        if clip.page and math.ceil(clip.count/clip.bars)>(original.width or 0) then return false end
-        if not clip.page and not cache[clip.sample or clip] then
+        if clip.page and bank.pageWidth(clip)>(original.width or 0) then return false end
+        if not clip.page and not cache[bank.identity(clip)] then
           local frames=clip.count and math.floor(clip.count*scale)
           if frames==0 then return false end
           finish=finish+(frames and 2*frames or 6*#clip)

@@ -50,7 +50,8 @@ running && slider3 ? (
     monitor=gmem[base+76];
   );
   midi_bus=0;
-  clip_clock(0) ? (
+  seeking=clip_clock(0);
+  seeking ? (
     flush(0);
     cursor=0;
     !gmem[base+14] ? bar=-1;
@@ -75,6 +76,7 @@ running && slider3 ? (
           flush(offset);
           cursor=0;
         );
+        cycle=floor(max(0,start-edge)*measure/(4*span));
       );
       limit=edge+4>=finish ? samplesblock : floor((edge+4-start)/step+0.00001);
       while(input && o<limit) (
@@ -104,21 +106,38 @@ running && slider3 ? (
       );
       midi_bus=0;
       count=max(0,size);
-      origin=bank ? edge-4*phase : edge;
-      while(cursor<count && (at=origin+gmem[ptr+cursor*3])<min(finish,edge+4)) (
-        key=gmem[ptr+1+cursor*3];
-        vel=gmem[ptr+2+cursor*3];
-        off=max(0,min(samplesblock-1,floor((at-start)/step+0.00001)));
-        // A seek starts a fresh phrase. Skip elapsed attacks and orphan releases.
-        at>=start-step*0.5 && !keys[key] && (vel || held[key]) ? (
-          midisend(off,(vel ? 144 : 128)+(key>>7),key&127,vel);
-          held[key]=vel;
-          vel ? (
-            gmem[history+3]+=1;
-            gmem[history+4]=(gmem[history+4]*131+key)%1000003;
+      // A single host block can contain the tail and the next attack.
+      rate=bank ? measure : 1;
+      stop=min(finish,edge+4);
+      seeking ? (
+        cycle=floor((phase+max(0,start-edge)*rate/4)/span);
+        seeking=0;
+      );
+      while(
+        origin=bank ? edge+4*(cycle*span-phase)/rate : edge;
+        tail=bank ? origin+4*span/rate : edge+4;
+        while(cursor<count && (at=origin+gmem[ptr+cursor*3]/rate)<min(stop,tail)) (
+          key=gmem[ptr+1+cursor*3];
+          vel=gmem[ptr+2+cursor*3];
+          off=max(0,min(samplesblock-1,floor((at-start)/step+0.00001)));
+          // A seek starts a fresh phrase. Skip elapsed attacks and orphan releases.
+          at>=start-step*0.5 && !keys[key] && (vel || held[key]) ? (
+            midisend(off,(vel ? 144 : 128)+(key>>7),key&127,vel);
+            held[key]=vel;
+            vel ? (
+              gmem[history+3]+=1;
+              gmem[history+4]=(gmem[history+4]*131+key)%1000003;
+            );
           );
+          cursor+=1;
         );
-        cursor+=1;
+        again=bank && tail<stop;
+        again ? (
+          flush(max(0,floor((tail-start)/step+0.00001)));
+          cursor=0;
+          cycle+=1;
+        );
+        again;
       );
     );
     n+=1;
