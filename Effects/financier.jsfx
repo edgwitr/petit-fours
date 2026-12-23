@@ -30,11 +30,14 @@ contacts=pf_reserve(voices*mode_count);
 // Crown catches only peaks above -1 dBFS, with no lookahead.
 piano_gain=1; ceiling=pf_gain(-1); recovery=pf_slew(0.06);
 // Resonant soundboard shared by all notes, including pedal returns.
-bass_rate=pf_lowpass(370);
+bridge=board_dc=0;
+board_rate=pf_lowpass(112);
+bridge_rate=pf_lowpass(2600);
 knock_decay=pf_slew(0.008);
 knock_gain=0.30*sqrt(srate/48000);
-board=pf_reserve(8*5);
-memset(board,0,8*5);
+board_modes=14;
+board=pf_reserve(board_modes*5);
+memset(board,0,board_modes*5);
 pf_body_mode(board,89,0.19,0.74);
 pf_body_mode(board+5,145,0.14,0.83);
 pf_body_mode(board+10,221,0.098,0.87);
@@ -43,8 +46,19 @@ pf_body_mode(board+20,530,0.038,0.81);
 pf_body_mode(board+25,920,0.019,1.06);
 pf_body_mode(board+30,1680,0.010,1.05);
 pf_body_mode(board+35,3260,0.005,0.94);
-function piano_board(x) (
-  pf_body_radiate(board,8,x);
+pf_body_mode(board+40,112,0.18,0.62);
+pf_body_mode(board+45,182,0.16,0.74);
+pf_body_mode(board+50,272,0.11,0.71);
+pf_body_mode(board+55,412,0.085,0.66);
+pf_body_mode(board+60,690,0.048,0.65);
+pf_body_mode(board+65,1230,0.025,0.54);
+function piano_board(x) local(motion) (
+  motion=pf_body_radiate(board,board_modes,x);
+  // The bridge follows local board motion. Slow bulk displacement
+  // contributes to the reaction but radiates poorly.
+  bridge+=bridge_rate*(motion-bridge);
+  board_dc+=board_rate*(motion-board_dc);
+  motion-board_dc;
 );
 
 // Two octaves of unstruck strings share the bridge. Only voices on
@@ -115,8 +129,8 @@ local(bass,treble,strike,strings,hz,spread,stiff,life,n,j,k,offset,ratio,dt,loss
     p[21]=p[1]>=first_open ? ceil(life*srate*1.5) : 0;
     p[22]=2*(1-exp(-1.20*(1-bass)^3*(1-treble)/srate))/strings;
     p[23]=0.62+0.35*bass-0.26*treble;
-    p[24]=0;
-    p[25]=0.40*bass;
+    p[24]=(0.55+0.8*bass)/(strings*srate);
+    p[25]=0.56*bass;
     p[16]=strings;
     p[17]=(0.71+0.29*treble)*min(1.65,(hz/240)^0.12)/strings;
   );
@@ -132,7 +146,8 @@ local(bass,treble,strike,strings,hz,spread,stiff,life,n,j,k,offset,ratio,dt,loss
       hit ? (
         q[2]=q[3]=0;
         // Finite felt width attenuates short wavelengths.
-        b[k]=sin($pi*n*strike)/sqrt(n)/(1+((n-1)*hz*(1.4-hard)/540)^2);
+        // Coordinates face the bridge, opposite the hammer end.
+        b[k]=sin($pi*n*(1-strike))/sqrt(n)/(1+((n-1)*hz*(1.4-hard)/1400)^2);
       );
       dt<0.48 ? p[18]=k+1 : (q[2]=q[3]=0;);
       q+=4; j+=1; k+=1;
@@ -164,17 +179,20 @@ function piano_strike(p,q,b) local(impulse,i,tone) (
   );
 );
 
-// The bridge drains energy from the in-phase motion of each unison.
-// Apply the same reaction to each string. Opposing motion survives.
-function piano_return(p,q) local(shared) (
-  p[16]==2 ? (
+// Apply the common bridge reaction to the lowest eight modes per
+// string, including single bass strings. Unisons also share local loss.
+function piano_return(p,q,load) local(shared,back) (
+  back=p[24]*load;
+  p[16]==1 ? (
+    loop(min(8,p[18]),q[3]-=back; q+=4;);
+  ) : p[16]==2 ? (
     loop(min(8,floor(p[18]/2)),
-      shared=p[22]*(q[3]+q[7]);
+      shared=back+p[22]*(q[3]+q[7]);
       q[3]-=shared; q[7]-=shared; q+=8;
     );
-  ) : p[16]==3 ? (
+  ) : (
     loop(min(8,floor(p[18]/3)),
-      shared=p[22]*(q[3]+q[7]+q[11]);
+      shared=back+p[22]*(q[3]+q[7]+q[11]);
       q[3]-=shared; q[7]-=shared; q[11]-=shared; q+=12;
     );
   );
@@ -204,7 +222,9 @@ function piano_level(p,hit) local(held) (
     p[0]!=4 ? pf_layer_envelope(p) : (
       !p[21] && !held && !(lowered & (1<<p[2])) ? travel+=0.85*p[4];
       p[21]+=1;
-      p[21]<felt_delay ? p[5]*p[4] : pf_layer_envelope(p);
+      // The felt takes longer to stop a heavy bass string.
+      p[21]>=felt_delay ? p[5]=pf_env_tick(p,p[5],0,0,0,layer_release+(1-layer_release)*p[25]);
+      p[5]*p[4];
     );
   );
 );
@@ -239,12 +259,10 @@ loop(voices,
     tone=p[9]>0 ? piano_strike(p,modes,b) : pf_modes_tick(modes,p[18]);
     // The abrupt load and the felt impact both excite the soundboard.
     p[19]*=1-knock_decay;
-    piano_return(p,modes);
+    level=piano_level(p,hit);
+    piano_return(p,modes,bridge*level);
     p[10]+=p[20]*(p[23]-p[10]);
-    // Soundboard radiation favours higher partials of the bass strings.
-    p[24]+=bass_rate*(tone-p[24]);
-    tone+=p[25]*(0.55*tone-p[24]);
-    voice=(tone*p[17]*p[10]+p[19]*knock_gain*pf_noise())*piano_level(p,hit);
+    voice=(tone*p[17]*p[10]+p[19]*knock_gain*pf_noise())*level;
     sum+=voice;
     pedals[p[2]] ? (send+=voice; raised=1;);
   );
