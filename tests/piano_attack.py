@@ -13,13 +13,11 @@ local.mkdir()
 for inc in re.findall(r'(?:import |include\(")([\w.-]+\.jsfx-inc)', src):
     shutil.copy(fx / inc, local / inc)
 
-# Pass the previous JSFX (5ef94c8) to compare the two hammer settings
-# on the old board, then switch only the board.
+# Pass the 832017d JSFX to audition both scales at the same hardness.
 versions = []
 if len(sys.argv)>1:
-    old = Path(sys.argv[1]).read_text()
-    versions = [('A Previous', old, 74), ('B Hammer', old, 88)]
-versions.append(('C Board', src, 88))
+    versions.append(('C Board', Path(sys.argv[1]).read_text()))
+versions.append(('D Strings', src))
 edges = [(48*i, 40, key, 90) for i, key in enumerate((31,32,33,34,43,44,45,46))]
 phrase = [(0, 48, 45, 96), (60, 42, 57, 83), (108, 48, 60, 104),
           (168, 60, 69, 93), (240, 34, 76, 85),
@@ -43,12 +41,15 @@ def midi(sequence):
 rpp = '<REAPER_PROJECT 0.1 "7.35" 0\n  TEMPO 120 4 4\n'
 cases = []
 normal = [(t, length, key, 90) for t, length, key, _ in phrase]
-for section, sequence in [('V90', normal), ('Phrase', phrase), ('Breaks', edges)]:
-    for label, code, hammer in versions:
-        cases.append((label+' '+section, code, hammer, sequence))
-for index, (label, code, hammer, sequence) in enumerate(cases):
+wound = [(96*i, 88, key, 90) for i, key in enumerate((33,34,43,44))]
+registers = [(48*i, 40, key, 90) for i, key in enumerate((21,36,48,60,72,84,96,108))]
+for section, sequence in [('Breaks', edges), ('Wound', wound), ('V90', normal),
+                          ('Registers', registers), ('Phrase', phrase)]:
+    for label, code in versions:
+        cases.append((label+' '+section, code, sequence))
+for index, (label, code, sequence) in enumerate(cases):
     notes = midi(sequence)
-    name = f'PF-Voicing-{index}.jsfx'
+    name = f'PF-Strings-{index}.jsfx'
     (local / name).write_text('desc:'+label+'\n'+code.split('\n',1)[1])
     rpp += f'''  MARKER {index+1} {4*index} "{label}" 0 0 1 B 0
   <TRACK
@@ -60,7 +61,7 @@ for index, (label, code, hammer, sequence) in enumerate(cases):
       SHOW 0
       BYPASS 0 0 0
       <JS "{name}" ""
-        {hammer} 35 4.2 15 205 -12
+        88 35 4.2 15 205 -12
       >
       WAK 0 0
     >
@@ -75,6 +76,6 @@ for index, (label, code, hammer, sequence) in enumerate(cases):
     >
   >
 '''
-path = folder / 'Voicing.RPP'
+path = folder / 'Strings.RPP'
 path.write_text(rpp+'>\n')
 print(path)

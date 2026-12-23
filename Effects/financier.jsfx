@@ -50,14 +50,14 @@ pf_body_mode(board,89,0.19,0.74);
 pf_body_mode(board+5,145,0.14,0.83);
 pf_body_mode(board+10,221,0.098,0.87);
 pf_body_mode(board+15,337,0.065,0.84);
-pf_body_mode(board+20,530,0.038,0.81);
+pf_body_mode(board+20,519,0.036,0.78);
 pf_body_mode(board+25,920,0.019,1.06);
 pf_body_mode(board+30,1680,0.010,1.05);
 pf_body_mode(board+35,3260,0.005,0.69);
 pf_body_mode(board+40,112,0.18,0.62);
 pf_body_mode(board+45,182,0.16,0.74);
 pf_body_mode(board+50,272,0.11,0.71);
-pf_body_mode(board+55,412,0.085,0.66);
+pf_body_mode(board+55,402,0.057,0.60);
 pf_body_mode(board+60,690,0.048,0.65);
 pf_body_mode(board+65,1230,0.025,0.54);
 pf_body_mode(board+70,454,0.058,0.42);
@@ -88,13 +88,17 @@ function piano_board(x,low) local(q,w,motion,short_motion,i,y) (
 // Prototype scale in SI units. Winding adds mass below the bridge break.
 // Derive line density for the desired pitch, independent of pitch bend.
 first_pair=33; first_plain=45;
-function piano_scale(key) instance(length_m,tension,density,hammer,load,contact,strings) local(u,f,wound) (
+function piano_scale(key) instance(length_m,tension,density,hammer,load,contact,strings,bend) local(u,f,wound,core) (
   u=(key-21)/87;
   f=440*pf_semitones(key-69);
   wound=max(0,(first_plain-key)/24);
   length_m=wound>0 ? 1.45+0.55*wound : 1.45*(110/f)^0.92;
   tension=760+170*wound-100*u;
   density=tension/(2*f*length_m)^2;
+  // Approximate the load-bearing steel diameter separately from
+  // the mass of the winding. B = pi^2 EI / (tension * length^2).
+  core=min(sqrt(4*density/($pi*7850)),0.00108+0.00032*wound);
+  bend=$pi^3*200000000000*core^4/(64*tension*length_m^2);
   hammer=0.012-0.006*u;
   strings=key<first_pair ? 1 : key<first_plain ? 2 : 3;
   load=length_m*density*strings;
@@ -150,15 +154,17 @@ function piano_resonance(input,open) local(q,tone) (
 // gives the longest strings more partials. Keep mode order across bends.
 function piano_prepare(p,q,b,step,hit)
 local(weight,edge,high,width,trim,bass,treble,strike,strings,hz,spread,stiff,life,n,j,k,offset,ratio,dt,loss) (
-  hit ? scale.piano_scale(min(108,max(21,p[1])));
-  strings=hit ? scale.strings : p[16];
+  scale.piano_scale(min(108,max(21,p[1])));
+  strings=scale.strings;
   hz=p[12]*srate;
   treble=min(1,max(0,(p[1]-76)/32));
   // Long wound strings lose less energy at the bridge. Keep their
   // partials together through the attack, including across string breaks.
   bass=min(1,max(0,(76-p[1])/43));
-  spread=min(0.45+2.65*(1-bass)^4,240/hz);
-  stiff=mode_material*(0.000008+0.000012*(hz/800)^1.6+0.000014*(40/hz)^2);
+  // Two wound strings beat slowly. Keep the treble spread bounded.
+  spread=min(strings==2 ? 1.20 : 0.65+2.45*(1-bass)^4,240/hz);
+  // Soften the rise at the short end of this provisional scale.
+  stiff=mode_material/15*scale.bend/(1+scale.bend/0.003);
   life=mode_decay*(1.04+4.3*bass^1.6-0.32*treble);
   hit ? (
     p[30]=p[1]<first_plain;
@@ -174,6 +180,8 @@ local(weight,edge,high,width,trim,bass,treble,strike,strings,hz,spread,stiff,lif
     p[9]=1/max(max(5,srate*0.000105),min(0.215/step,srate*0.00039*(1.55-hard)*(220/hz)^0.44));
     // Retain M's strike and contact profile while testing the new scale.
     p[9]/=(1+0.56*edge*(1-high^4))*sqrt(scale.hammer/0.0093);
+    // A firmer attack on wound strings, eased across both breaks.
+    p[9]*=1+0.30*min(1,max(0,(first_plain+4-p[1])/8));
     p[9]=min(0.2,p[9]);
     strike=(0.047+0.23*position)*(1-0.35*edge*(1-high));
     trim=1+edge*(1-high)*(0.19+0.48*high);
@@ -184,7 +192,8 @@ local(weight,edge,high,width,trim,bass,treble,strike,strings,hz,spread,stiff,lif
     // Rapid initial energy transfer, then a slower string tail.
     p[19]=0; p[20]=pf_slew((0.095-0.039*treble)*(220/hz)^0.28);
     p[21]=p[1]>=first_open ? ceil(life*srate*1.5) : 0;
-    p[22]=2*(1-exp(-1.20*(1-bass)^3*(1-treble)/srate))/strings;
+    // Shared bridge loss acts on the in-phase part of a unison.
+    p[22]=2*(1-exp(-(0.24*bass+1.20*(1-bass)^3)*(1-treble)/srate))/strings;
     p[23]=0.62+0.35*bass-0.26*treble;
     p[24]=(0.55+0.8*bass)/(strings*srate);
     p[25]=0.56*bass;
@@ -197,16 +206,18 @@ local(weight,edge,high,width,trim,bass,treble,strike,strings,hz,spread,stiff,lif
   );
   k=0; n=1; p[18]=0;
   loop(mode_count/strings,
-    ratio=n*sqrt(1+stiff*(n*n-1));
+    loss=1+(0.12+0.22*treble)*(n-1)+(0.003+0.006*treble+0.006*bass)*(n-1)^2;
     // Finite felt width attenuates short wavelengths.
     // Coordinates face the bridge, opposite the hammer end.
     hit ? weight=sin($pi*n*(1-strike))/sqrt(n)/(1+((n-1)*hz*(1.4-hard)/width)^2);
     j=0;
     loop(strings,
-      offset=(j-(strings-1)*0.5)*spread;
-      dt=step*ratio*pf_cents(offset);
-      loss=(1+(0.12+0.22*treble)*(n-1)+(0.003+0.006*treble)*(n-1)^2)*(1+0.12*j);
-      pf_mode_set(q,dt,life/loss);
+      offset=j-(strings-1)*0.5;
+      // Slight core differences let upper partials drift independently
+      // without moving the fundamental of the unison.
+      ratio=n*sqrt(1+stiff*(1+0.045*offset)*(n*n-1));
+      dt=step*ratio*pf_cents(offset*spread);
+      pf_mode_set(q,dt,life/(loss*(1+0.12*j)));
       hit ? (
         q[2]=q[3]=0;
         b[k]=weight;
