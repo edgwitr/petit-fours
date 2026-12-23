@@ -37,7 +37,7 @@ dc_loss=pf_slew(0.012);
 // One bridge, two plates and a cavity shared by all eight strings.
 // Pairs are velocity and displacement integrator states. The next two
 // cells hold tuning and losses. Velocities are in normalized units.
-body_modes=14;
+body_modes=9;
 body=pf_reserve(4*body_modes);
 memset(body,0,4*body_modes);
 function bow_part(offset,hz,q) local(m) (
@@ -54,18 +54,13 @@ belly=bow_part(20,536,7);
 arch=bow_part(24,785,5);
 edge=bow_part(28,1270,4);
 upper=bow_part(32,2580,3);
-lower=bow_part(36,155,8);
-waist=bow_part(40,686,14);
-wing=bow_part(44,882,12);
-shoulder=bow_part(48,1210,10);
-crown=bow_part(52,2120,8);
 function bow_velocity(m,drive) (
   pf_svf(m,drive,m[2],m[3],1);
 );
 coupling=0.000085;
 bridge_motion=front=rear=breath=0;
 function bow_sound(low,high) (
-  1.55*front-1.3*rear+1.05*breath+0.75*low+1.42*high;
+  1.55*front-1.3*rear+1.7*breath+1.18*low+1.05*high;
 );
 function bow_radiate(load) local(force,rock,post,pump,low,high) (
   // Bridge spring transmits force to the top. Opposite velocities
@@ -79,13 +74,7 @@ function bow_radiate(load) local(force,rock,post,pump,low,high) (
   breath=bow_velocity(cavity,pump+0.75*force);
   low=bow_velocity(rib,force)+0.85*bow_velocity(belly,force);
   high=bow_velocity(arch,force)+0.95*bow_velocity(edge,force)+bow_velocity(upper,force+0.55*rock);
-
   bridge_motion=coupling*pf_soft(rock+front-0.58*rear+0.75*breath+0.35*low);
-  // Additional plate modes radiate with either polarity. Keep them
-  // outside the mechanical return so their signs cannot reverse damping.
-  low+=1.25*bow_velocity(lower,force)-0.78*bow_velocity(waist,force);
-  high+=1.19*bow_velocity(shoulder,force)-1.40*bow_velocity(wing,force+0.4*rock);
-  high-=0.18*bow_velocity(crown,force);
   bow_sound(low,high);
 );
 

@@ -259,7 +259,12 @@ inlay=[
 # Preserve the same velocities and strike points within each pair.
 facets=[part([[(t,d,n+24*(i//2),v) for t,d,n,v in call] if i==j else []
               for j in range(4)]) for i in range(4)]
-scores={'Inlay': inlay, 'Facets': facets,
+# Same touch across eight registers. Only the closing chord uses the pedal.
+compass=part([[(0,3,a,48),(4,4,a,103),(9,1.6,a+2,70),(11,4,a+3,85)]
+              for a in range(21,106,12)]+[
+    [(0,4,(57,64,72,83),91),(5,2,81,66),(7,1,76,58),
+     (8,6,(33,52,59,60,67,76,81),80)]],roll=26,pedal=[(136,142)])
+scores={'Compass': [compass], 'Inlay': inlay, 'Facets': facets,
         'Prelude': [prelude()],
         'BowStudy': [prelude()],
         'Arco': strings,
