@@ -12,22 +12,26 @@ local.mkdir()
 for inc in re.findall(r'(?:import |include\(")([\w.-]+\.jsfx-inc)', src):
     shutil.copy(fx / inc, local / inc)
 
-# D is the existing sound. Compare a harder hammer against a broader
-# transfer of string motion, keeping the same impact and initial pitch.
-start = src.index('  core=0;', src.index('function piano_prompt'))
-end = src.index('  p[27]*=', start)
-broad = src[:start]+"""  core=0; n=1;
-  loop(min(6,floor(p[18]/p[16])),
-    group=0;
-    loop(p[16], group+=q[3]; q+=4;);
-    core+=group*(n==1 ? 1 : 0.88*(7-n)/5);
-    n+=1;
-  );
-"""+src[end:]
-broad = broad.replace('local(core)', 'local(core,n,group)')
+# Isolate low-cut, felt width and gaps between board resonances.
+def change(code, old, new):
+    assert code.count(old) == 1, old
+    return code.replace(old, new)
 
 
-# All four passes use the same note lengths, dynamics and rests.
+low = change(src, 'board_rate=pf_lowpass(112)', 'board_rate=pf_lowpass(42)')
+bright = change(src, '(1.4-hard)/1400', '(1.4-hard)/3200')
+
+
+def wider(code):
+    # Broaden the resonances by shortening their decay at fixed peak gain.
+    def shorten(match):
+        return match[1] + str(round(float(match[2])/1.65, 6)) + ','
+    result, count = re.subn(r'(pf_body_mode\(board[^,]*,\d+,)([0-9.]+),', shorten, code)
+    assert count == 14
+    return result
+
+
+# All five passes use the same note lengths, dynamics and rests.
 phrase = [(0, 48, 45, 96), (60, 42, 57, 83), (108, 48, 60, 104),
           (168, 60, 69, 93), (240, 34, 76, 85),
           (288, 68, 45, 78), (288, 68, 60, 83), (288, 68, 64, 73),
@@ -43,12 +47,13 @@ for tick, status, key, velocity in sorted(events):
     last = tick
 
 rpp = '<REAPER_PROJECT 0.1 "7.35" 0\n  TEMPO 120 4 4\n'
-cases = [('D Reference', src, 42, 0),
-         ('E Harder', src, 74, 0),
-         ('F Broader', broad, 42, -1.9),
-         ('G Combined', broad, 74, -2.0)]
-for index, (label, code, hammer, db) in enumerate(cases):
-    name = f'PF-Felt-{label[0]}.jsfx'
+cases = [('E Reference', src, 0),
+         ('H Less low cut', low, -0.63),
+         ('I More treble', bright, 0),
+         ('J Wider board', wider(src), -2.74),
+         ('K Treble + board', wider(bright), -2.74)]
+for index, (label, code, db) in enumerate(cases):
+    name = f'PF-Board-{label[0]}.jsfx'
     (local / name).write_text('desc:'+label+'\n'+code.split('\n',1)[1])
     rpp += f'''  MARKER {index+1} {4*index} "{label}" 0 0 1 B 0
   <TRACK
@@ -60,7 +65,7 @@ for index, (label, code, hammer, db) in enumerate(cases):
       SHOW 0
       BYPASS 0 0 0
       <JS "{name}" ""
-        {hammer} 35 4.2 15 205 -12
+        74 35 4.2 15 205 -12
       >
       WAK 0 0
     >
@@ -75,6 +80,6 @@ for index, (label, code, hammer, db) in enumerate(cases):
     >
   >
 '''
-path = folder / 'Felt.RPP'
+path = folder / 'Board.RPP'
 path.write_text(rpp+'>\n')
 print(path)

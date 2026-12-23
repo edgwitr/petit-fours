@@ -3,7 +3,7 @@ options:gmem=PetitFoursTheme
 tags: instrument struck string
 <? include("recipe.jsfx-inc"); ?>
 <?
-control(1,"Hammer (%)",42,0,100,1,"");
+control(1,"Hammer (%)",74,0,100,1,"");
 control(2,"Strike (%)",35,0,100,1,"");
 control(3,"Decay (s)",4.2,0.1,12,0.1,":log");
 control(4,"Stiffness (%)",15,0,100,1,"");
