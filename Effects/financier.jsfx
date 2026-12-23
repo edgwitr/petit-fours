@@ -11,6 +11,7 @@ control(5,"Release (ms)",205,20,3000,1,":log");
 control(6,"Level (dB)",-12,-48,0,1,"");
 ?>
 import math.jsfx-inc
+import delay.jsfx-inc
 import osc.jsfx-inc
 import dynamics.jsfx-inc
 import env.jsfx-inc
@@ -49,7 +50,16 @@ upper_rate=pf_slew(0.055);
 // Crown catches only peaks above -1 dBFS, with no lookahead.
 piano_gain=1; ceiling=pf_gain(-1); recovery=pf_slew(0.06);
 // Resonant soundboard shared by all notes, including pedal returns.
-bass_bridge=bridge=board_dc=0;
+bass_bridge=bridge=board_dc=side_dc=0;
+// Two close pickups sample the same board with different modal weights.
+// Additional paths via an open lid (metres, prototype geometry).
+lid_l=srate*0.94/343;
+lid_r=srate*0.59/343;
+lid_size=ceil(max(lid_l,lid_r))+2;
+lid=pf_reserve(lid_size);
+memset(lid,0,lid_size);
+lid_pos=lid_state=0;
+lid_rate=pf_lowpass(6800);
 board_rate=pf_lowpass(112);
 bridge_rate=pf_lowpass(2600);
 knock_decay=pf_slew(0.008);
@@ -93,6 +103,8 @@ function piano_board(x,low) local(q,w,motion,short_motion,i,y) (
   bridge+=bridge_rate*(motion-bridge);
   bass_bridge+=bridge_rate*(short_motion-bass_bridge);
   board_dc+=board_rate*(motion-board_dc);
+  side_dc+=board_rate*(short_motion-motion-side_dc);
+  board_side=short_motion-motion-side_dc;
   motion-board_dc;
 );
 
@@ -392,10 +404,19 @@ shock_state+=shock_rate*(shock*srate/48000-shock_state);
 impact=210*pf_body_radiate(frame,3,shock_state);
 // Restore 1.35 dB for felt loss at ordinary playing levels.
 radiated=piano_board(sum+resonance+mechanism+impact,low_sum);
-piano_out=0.59386*(radiated+pf_body_radiate(upper,3,upper_sum))*layer_gain;
-piano_gain=pf_crown(piano_gain,abs(piano_out),ceiling,recovery);
-spl0=spl1=piano_out*piano_gain;
-
+upper_sound=pf_body_radiate(upper,3,upper_sum);
+direct=radiated+upper_sound;
+side=1.25*board_side-0.31*upper_sound;
+// One filtered bounce per pickup. Keep both paths outside the bridge loop.
+lid_state+=lid_rate*(direct-lid_state);
+lid[lid_pos]=lid_state;
+left=direct+side+0.23*pf_tap(lid,lid_pos,lid_size,lid_l);
+right=direct-side+0.29*pf_tap(lid,lid_pos,lid_size,lid_r);
+lid_pos=pf_advance(lid_pos,lid_size);
+output_gain=0.56*layer_gain;
+piano_gain=pf_crown(piano_gain,max(abs(left),abs(right))*output_gain,ceiling,recovery);
+spl0=left*output_gain*piano_gain;
+spl1=right*output_gain*piano_gain;
 @gfx 604 220
 ui_begin(604,220,"PIANO","PUDDING",0.95,0.77,0.43,0.52,0.26,0.08);
 ui_panel(14,56,576,128);
