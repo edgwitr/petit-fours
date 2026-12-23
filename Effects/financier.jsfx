@@ -11,6 +11,7 @@ control(5,"Release (ms)",205,20,3000,1,":log");
 control(6,"Level (dB)",-12,-48,0,1,"");
 ?>
 import math.jsfx-inc
+import osc.jsfx-inc
 import dynamics.jsfx-inc
 import env.jsfx-inc
 import voice.jsfx-inc
@@ -23,11 +24,27 @@ out_pin:Left
 out_pin:Right
 
 @init
-pf_layer_init(slider6,16);
-pf_modes_init(12);
+pf_layer_init(slider6,21);
+pf_modes_init(48);
+contacts=pf_reserve(voices*mode_count);
 // Crown catches only peaks above -1 dBFS, with no lookahead.
 piano_gain=1; ceiling=pf_gain(-1); recovery=pf_slew(0.06);
-pf_body_init(113,239,517,0.23);
+// Resonant soundboard shared by all notes, including pedal returns.
+knock_decay=pf_slew(0.008);
+knock_gain=0.30*sqrt(srate/48000);
+board=pf_reserve(8*5);
+memset(board,0,8*5);
+pf_body_mode(board,89,0.19,0.74);
+pf_body_mode(board+5,145,0.14,0.83);
+pf_body_mode(board+10,221,0.098,0.87);
+pf_body_mode(board+15,337,0.065,0.84);
+pf_body_mode(board+20,530,0.038,0.81);
+pf_body_mode(board+25,920,0.019,1.06);
+pf_body_mode(board+30,1680,0.010,1.05);
+pf_body_mode(board+35,3260,0.005,0.94);
+function piano_board(x) (
+  pf_body_radiate(board,8,x);
+);
 
 // Two octaves of unstruck strings share the bridge. Only voices on
 // channels with raised dampers feed it. The original voices sustain as usual.
@@ -59,6 +76,68 @@ function piano_resonance(input,open) local(q,tone) (
   ) : 0;
 );
 
+// One, two or three slightly detuned strings. A fixed voice budget
+// gives the longest strings more partials. Keep mode order across bends.
+function piano_prepare(p,q,b,step,hit)
+local(strike,strings,hz,spread,stiff,life,n,j,k,offset,ratio,dt,loss) (
+  strings=p[1]<33 ? 1 : p[1]<45 ? 2 : 3;
+  hz=p[12]*srate;
+  spread=min(2.4,365/hz);
+  stiff=mode_material*(0.000008+0.000012*(hz/800)^1.6+0.000014*(40/hz)^2);
+  life=mode_decay*min(2.3,(260/hz)^0.56);
+  hit ? (
+    p[6]=0; p[7]=p[4]; p[8]=0;
+    p[9]=1/max(max(5,srate*0.000105),min(0.215/step,srate*0.00039*(1.55-hard)*(220/hz)^0.44));
+    strike=0.047+0.23*position;
+    p[10]=1;
+    // Rapid initial energy transfer, then a slower string tail.
+    p[19]=0; p[20]=pf_slew(0.056*(220/hz)^0.28);
+    p[16]=strings;
+    p[17]=min(1.65,(hz/240)^0.12)/strings;
+  );
+  k=0; n=1; p[18]=0;
+  loop(mode_count/strings,
+    ratio=n*sqrt(1+stiff*(n*n-1));
+    j=0;
+    loop(strings,
+      offset=(j-(strings-1)*0.5)*spread;
+      dt=step*ratio*pf_cents(offset);
+      loss=(1+0.34*(n-1)+0.009*(n-1)^2)*(1+0.12*j);
+      pf_mode_set(q,dt,life/loss);
+      hit ? (
+        q[2]=q[3]=0;
+        b[k]=sin($pi*n*strike)/sqrt(n);
+      );
+      dt<0.48 ? p[18]=k+1 : (q[2]=q[3]=0;);
+      q+=4; j+=1; k+=1;
+    );
+    n+=1;
+  );
+);
+// Integrate compression and rebound in units of the nominal contact
+// time. Only positive compression pushes the string. p[8] is its
+// velocity at the strike point, projected with the same spatial weights.
+function piano_strike(p,q,b) local(impulse,i,tone) (
+  p[6]+=p[9]*(p[7]-p[8]);
+  p[6]<=0 ? (
+    p[9]=0;
+    pf_modes_tick(q,p[18]);
+  ) : (
+    impulse=26*p[6]^2.5*p[9];
+    p[7]-=impulse;
+    p[19]+=impulse;
+    p[8]=i=tone=0;
+    loop(p[18],
+      q[2]+=impulse*b[i];
+      tone+=pf_mode_tick(q);
+      p[8]+=b[i]*q[2];
+      q+=4; i+=1;
+    );
+    p[8]*=0.21/p[16];
+    tone;
+  );
+);
+
 @block
 pf_layer_block(1,10,100,slider5,slider6);
 hard=slider1*0.01;
@@ -72,31 +151,20 @@ loop(voices,
   p[0] ? (
     step=pf_pitch(p);
     hit=p[14]!=p[3];
-    pf_modes_changed(p,step) ? (
-      q=modes; i=0;
-      loop(mode_count,
-        // Stiff strings stretch the upper partials. A short, hard
-        // hammer contact excites more of them near the bridge.
-        n=i+1;
-        ratio=n*sqrt(1+slider4*0.000012*(n*n-1));
-        pf_mode_set(q,step*ratio,slider3/(1+0.09*i*i));
-        hit ? (
-          contact=0.06+0.34*position;
-          felt=1-hard*p[4];
-          q[2]=sin($pi*n*contact)/(n*(1+0.12*i*i*felt*felt));
-          q[3]=0;
-        );
-        i+=1; q+=4;
-      );
-    );
-    voice=pf_modes_tick(modes,mode_count)*pf_layer_envelope(p);
+    b=contacts+p/stride*mode_count;
+    pf_modes_changed(p,step) ? piano_prepare(p,modes,b,step,hit);
+    tone=p[9]>0 ? piano_strike(p,modes,b) : pf_modes_tick(modes,p[18]);
+    // The abrupt load and the felt impact both excite the soundboard.
+    p[19]*=1-knock_decay;
+    p[10]+=p[20]*(0.36-p[10]);
+    voice=(tone*p[17]*p[10]+p[19]*knock_gain*pf_noise())*pf_layer_envelope(p);
     sum+=voice;
     pedals[p[2]] ? (send+=voice; raised=1;);
   );
   p+=stride; modes+=4*mode_count;
 );
 resonance=piano_resonance(send,raised);
-piano_out=pf_body_tick(sum+resonance)*layer_gain;
+piano_out=0.64*piano_board(sum+resonance)*layer_gain;
 piano_gain=pf_crown(piano_gain,abs(piano_out),ceiling,recovery);
 spl0=spl1=piano_out*piano_gain;
 

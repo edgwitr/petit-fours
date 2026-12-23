@@ -23,6 +23,8 @@ for name in PHYSICAL:
     header = header.replace(code.splitlines()[0], 'desc:Physical QA '+name)
     # Check the body independently of the string and the release envelope.
     body_tick = 'bowed_body' if 'function bowed_body(' in header else 'pf_body_tick'
+    if name == 'financier':
+        body_tick = 'piano_board'
     if name == 'bow':
         body_tick = 'bow_radiate'
         header = header.replace('  bow_sound(low,high);','  qa_muted ? 0 : bow_sound(low,high);')
@@ -36,10 +38,38 @@ for name in PHYSICAL:
       qa_i+=1;
     );
     !(qa_tail>0.00001 && qa_late<0.000001) ? qa_bad=1;
-    """ if name == 'bow' or 'pf_body_init(' in header or 'function bowed_body(' in header else ''
+    """ if name in ('bow','financier') or 'pf_body_init(' in header or 'function bowed_body(' in header else ''
     expression = ''
     if name == 'financier':
         expression = """
+    // Time the first hammer release at two velocities over the full keyboard.
+    qa_key=21; qa_min=100; qa_long=qa_pairs=qa_loud=0;
+    loop(88,
+      qa_v=0;
+      loop(2,
+        pf_voice_silence(0);
+        pf_midi_event(144,qa_key,qa_v ? 112 : 48);
+        """+block+"""
+        qa_i=qa_duration=qa_level=0;
+        loop(ceil(0.012*srate),
+          """+sample+"""
+          0[9]>0 ? qa_duration+=1;
+          qa_level+=abs(tone);
+          qa_i+=1;
+        );
+        !(qa_duration>0 && !0[9] && qa_level>0.001 && qa_level<10*qa_i) ? qa_bad=1;
+        qa_duration*=1000/srate;
+        qa_min=min(qa_min,qa_duration); qa_long=max(qa_long,qa_duration);
+        qa_v ? (
+          qa_duration<qa_soft ? qa_pairs+=1;
+          qa_level>qa_low ? qa_loud+=1;
+        ) : (qa_soft=qa_duration; qa_low=qa_level;);
+        qa_v+=1;
+      );
+      qa_key+=1;
+    );
+    qa_pairs<80 || qa_loud<85 ? qa_bad=1;
+    pf_voice_silence(0);
     qa_i=qa_wet=0;
     pf_midi_event(144,60,90);
     pf_midi_event(177,64,127);
@@ -440,7 +470,7 @@ for name in PHYSICAL:
 qa_rows={rows}; qa_notes=pf_reserve(qa_rows);
 {notes}
 qa_results=pf_reserve({max(9,2*rows)});
-@gfx 620 {270+40*(rows-3)+50*(name=="cello")+110*(name=="bow")}
+@gfx 620 {270+40*(rows-3)+50*(name=="cello")+110*(name=="bow")+55*(name=="financier")}
 '''+'''
 gfx_setfont(1,"Arial",16);
 gfx_set(0.12,0.08,0.09); gfx_rect(0,0,gfx_w,gfx_h);
@@ -503,7 +533,7 @@ gfx_x=20; gfx_y=68+40*qa_rows; gfx_printf("8 voices + retrigger: %.4f peak",qa_c
 gfx_x=20; gfx_y=93+40*qa_rows;
 '''+('gfx_printf("Body impulse: %.6f at 10+ ms, %.8f at 350+ ms",qa_tail,qa_late);' if body else '')+'''
 gfx_x=20; gfx_y=118+40*qa_rows;
-'''+('gfx_printf("CC64 sympathetic peak %.4f",qa_wet);' if name=='financier' else
+'''+('gfx_printf("CC64 sympathetic peak %.4f",qa_wet);gfx_x=20;gfx_y=268;gfx_printf("88 keys: %.3f-%.3f ms    shorter %d    stronger %d",qa_min,qa_long,qa_pairs,qa_loud);' if name=='financier' else
      '''
 gfx_y=212; gfx_x=20;
 gfx_printf("Hard first 5 ms difference energy: wood %.2f / steel %.2f dB",qa_wood,qa_steel);
