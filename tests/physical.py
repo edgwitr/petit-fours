@@ -70,7 +70,7 @@ for name in PHYSICAL:
       loop(qa_n, mallet_drive(qa_p,qa_q); pf_mode_tick(qa_q+4););
       qa_amp=sqrt(qa_q[6]^2+qa_q[7]^2);
       qa_run%3!=0 && qa_amp>=qa_prev ? qa_bad=1;
-      qa_contact[qa_run]=qa_prev=qa_amp;
+      qa_prev=qa_amp;
       qa_run+=1;
     );
     qa_j=0;
@@ -112,6 +112,31 @@ for name in PHYSICAL:
           !(qa_marimba < -25 && qa_ratio > -12 && qa_ratio < 0 && qa_air==0) ? qa_bad=1;
         );
       );
+      qa_j+=1;
+    );
+    // Compare early high-frequency energy (first difference) at fixed level.
+    qa_j=0;
+    loop(4,
+      pf_voice_silence(0);
+      slider1=qa_j<2 ? 0 : 3; slider4=qa_j<2 ? 29 : 34;
+      slider2=qa_j%2 ? 100 : qa_j<2 ? 74 : 88;
+      slider3=qa_j<2 ? 1.3 : 5.8; slider7=qa_j<2 ? 72 : 0;
+      """+block+"""
+      pf_midi_event(144,qa_j<2 ? 62 : 74,100);
+      qa_i=qa_diff=qa_last=qa_peak=0;
+      loop(ceil(0.03*srate),
+        """+sample+"""
+        qa_i==0 ? qa_samples=0[6]+1;
+        qa_i<0.005*srate ? qa_diff+=(qa_out-qa_last)^2;
+        qa_peak=max(qa_peak,abs(qa_out));
+        qa_last=qa_out; qa_i+=1;
+      );
+      !(qa_peak>0 && qa_peak<1 && 0[10]==0) ? qa_bad=1;
+      qa_j%2 ? (
+        qa_delta=10*log10(qa_diff/qa_ref);
+        !(qa_samples<qa_length && qa_delta>1) ? qa_bad=1;
+        qa_j==1 ? qa_wood=qa_delta : qa_steel=qa_delta;
+      ) : (qa_ref=qa_diff; qa_length=qa_samples;);
       qa_j+=1;
     );
     slider1=qa_bar; slider2=qa_hardness; slider3=qa_decay; slider4=qa_strike; slider7=qa_tube;
@@ -226,8 +251,7 @@ for name in PHYSICAL:
       !(qa_share>0.04 && qa_share<0.8) ? qa_bad=1;
     );
     """ if name=='cello' else ''
-    if name=='canele':
-        header+='\nqa_contact=pf_reserve(6);\n'
+
     test = header+f'''
 qa_rows={rows}; qa_notes=pf_reserve(qa_rows);
 {notes}
@@ -298,7 +322,7 @@ gfx_x=20; gfx_y=118+40*qa_rows;
 '''+('gfx_printf("CC64 sympathetic peak %.4f",qa_wet);' if name=='financier' else
      '''
 gfx_y=212; gfx_x=20;
-gfx_printf("A3 %.3f %.3f %.3f    A4 %.3f %.3f %.3f",qa_contact[0],qa_contact[1],qa_contact[2],qa_contact[3],qa_contact[4],qa_contact[5]);
+gfx_printf("Hard first 5 ms difference energy: wood %.2f / steel %.2f dB",qa_wood,qa_steel);
 gfx_y=231; gfx_x=20;
 gfx_printf("Mode 2 soft / hard %.3f / %.3f    Tube at 300 ms %.2f dB",qa_soft,qa_hard,qa_loss);
 gfx_y=250; gfx_x=20;

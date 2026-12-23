@@ -23,7 +23,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-pf_layer_init(slider6,20);
+pf_layer_init(slider6,28);
 pf_modes_init(5);
 
 // Four bar modes. Loss is the additional inverse decay time in 1/s.
@@ -53,12 +53,25 @@ function prepare(q,step,bar,decay) local(i,ratio,loss) (
 
 // A sampled half sine has sum 1/sin(pi/(2*N)). Keep impulse independent
 // of contact time. Shorten contact on high bars to retain the fundamental.
-function mallet_hit(p,q,step) local(n,i,weight,hard) (
+function mallet_hit(p,q,step) local(n,i,weight,hard,edge,hz) (
   hard=slider2*0.01;
+  // Extend the hard end beyond the original two reference sounds.
+  edge=bar==0 ? max(0,(hard-0.74)/0.26) : bar==3 ? max(0,(hard-0.88)/0.12) : 0;
   bar==1 ? hard*=0.8 : bar==3 ? hard=0.5+0.5*hard;
   n=max(2,floor(0.5+min(0.36/step,
-    srate*(0.00014+0.00086*(1-hard)^2)*(1.45-0.6*p[4]))));
+    srate*(0.00014-0.00008*edge+0.00086*(1-hard)^2)*(1.45-0.6*p[4]))));
   p[6]=n; p[7]=$pi/n; p[8]=sin(0.5*p[7]);
+  // Two short contact resonances follow the strike, not the sustained tube.
+  p[10]=0;
+  edge>0 ? (
+    p[5]=max(p[5],0.78*edge);
+    p[9]=edge*p[4]*(0.25+0.18*sin($pi*strike));
+    p[10]=ceil(0.028*srate);
+    hz=(bar==0 ? 3300 : 6100)+2*step*srate;
+    memset(p+20,0,8);
+    pf_mode_set(p+20,hz/srate,0.022);
+    pf_mode_set(p+24,1.63*hz/srate,0.009);
+  );
   i=0; weight=1;
   loop(4,
     p[16+i]=weight*sin($pi*(i+1)*strike);
@@ -73,6 +86,10 @@ function mallet_drive(p,q) local(force,i) (
   force=p[8]*sin((p[6]-0.5)*p[7]);
   i=0;
   loop(4, q[2]+=force*p[16+i]; q+=4; i+=1;);
+  p[10]>0 ? (
+    p[22]+=force*p[9];
+    p[26]+=force*p[9]*0.65;
+  );
   p[6]-=1;
 );
 
@@ -109,7 +126,12 @@ loop(voices,
     pf_modes_changed(p,step) ? prepare(q,step,bar,slider3);
     hit ? mallet_hit(p,q,step);
     p[6]>0 ? mallet_drive(p,q);
-    sum+=mallet_tick(q)*pf_layer_envelope(p);
+    tone=mallet_tick(q);
+    p[10]>0 ? (
+      tone+=pf_modes_tick(p+20,2);
+      p[10]-=1;
+    );
+    sum+=tone*pf_layer_envelope(p);
   );
   p+=stride; modes+=4*mode_count;
 );

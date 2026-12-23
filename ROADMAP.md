@@ -184,6 +184,7 @@
 - [x] Mallet の接触時間と基音に合わせた共鳴管の双方向結合を実装。[Inlay](Examples/Inlay.RPP) で木琴と鉄琴を比較。[測定条件](DEVELOPMENT-HISTORY.md#mallet-の打撃と共鳴管)を記録。
 - [x] [Bronze の打音と余韻](DEVELOPMENT-HISTORY.md#bronze-の打音と余韻)を分けて調整。Inlay の同一旋律で旧版と比較。
 - [x] [Mallet の音板 4 種](DEVELOPMENT-HISTORY.md#mallet-の音板-4-種)を実装。Inlay でシロフォン、マリンバ、ヴィブラフォン、グロッケンの順に試奏。
+- [x] シロフォンとグロッケンに硬いばちを追加。[Facets](Examples/Facets.RPP) で同じ旋律の通常版と Hard 版を比較。[打撃の測定](DEVELOPMENT-HISTORY.md#mallet-の硬いばち)を記録。
 - [ ] 4 種の実録音で打撃直後の雑音・高いモードの減衰と音域差を比較する。音板の反発による離れ方、共鳴管の離調と損失、Piano への適用を別々に検討する。
 - [ ] Cello は持続中の接触幅処理前後・駒への入力・戻り・放射を分けて測る。発音開始は滑りの誘導だけを変えて調べる。未調整の音と Prelude で再確認する。
 
