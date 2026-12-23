@@ -1,16 +1,27 @@
--- One bar from the first attack. REAPER timestamps input in audio samples.
+-- Start on the next bar in Waffle, or the first attack while stopped.
 local r=reaper
-return function(project,track,title)
+return function(project,track,title,bars,live)
   local input=r.GetMediaTrackInfo_Value(track,'I_RECINPUT')
   assert(input>=0 and input&4096~=0,'Choose a MIDI input on the track (or Virtual MIDI Keyboard)')
   local device,channel=(input>>5)&63,input&31
-  local ok,rate=r.GetAudioDeviceInfo('SRATE')
-  rate=ok and tonumber(rate)
-  assert(rate and rate>0,'Open the audio device before recording MIDI')
-  local bar=r.TimeMap2_QNToTime(project,4)-r.TimeMap2_QNToTime(project,0)
-  local notes,held,latest={bars=1,ppq=960},{},{}
+  bars=bars or 1
+  local rate
+  if not live then
+    local ok,value=r.GetAudioDeviceInfo('SRATE')
+    rate=ok and tonumber(value)
+    assert(rate and rate>0,'Open the audio device before recording MIDI')
+  end
+  local function barLength()
+    return r.TimeMap2_QNToTime(project,4)-r.TimeMap2_QNToTime(project,0)
+  end
+  local bar=barLength()
+  local notes,held,latest={bars=bars,ppq=960},{},{}
+  local duration=bars*bar
+  local loop=bar*4
+  local previous=live and r.GetPlayPositionEx(project)
+  local pass=0
+  local start=live and (math.floor(previous/bar)+1)*bar or nil
   local last=r.MIDI_GetRecentInputEvent(0)
-  local start
   local function close(key,tick)
     local note=held[key]
     if note then
@@ -18,51 +29,70 @@ return function(project,track,title)
       held[key]=nil
     end
   end
+  local function distance(a,b)
+    return (a-b+loop/2)%loop-loop/2
+  end
   local function poll()
     local now=r.time_precise()
-    local events={}
-    local seq,msg,offset,dev=r.MIDI_GetRecentInputEvent(0)
+    if live then
+      local pos=r.GetPlayPositionEx(project)
+      local delta=distance(pos,previous)
+      assert(delta>=-.05 and delta<bar and barLength()==bar,
+        'Transport changed. Recording cancelled.')
+      if previous-pos>loop/2 then pass=pass+1
+      elseif pos-previous>loop/2 then pass=pass-1 end
+      previous,now=pos,pass*loop+pos
+    end
+    local events,index={},0
+    local seq,msg,offset,dev,pos=r.MIDI_GetRecentInputEvent(0)
     local newest=seq
     while seq~=0 and seq~=last do
-      events[#events+1]={msg,offset,dev}
-      seq,msg,offset,dev=r.MIDI_GetRecentInputEvent(#events)
+      -- Match the event to the nearest pass of the four-bar transport.
+      if not live or pos and pos>=0 then
+        local time=live and now+distance(pos,previous) or now+offset/rate
+        events[#events+1]={msg,time,dev}
+      end
+      index=index+1
+      seq,msg,offset,dev,pos=r.MIDI_GetRecentInputEvent(index)
     end
     assert(seq==last,'MIDI input history overflow. Try again.')
     last=newest
     for i=#events,1,-1 do
-      local data,ts,id=table.unpack(events[i])
+      local data,time,id=table.unpack(events[i])
       local status,pitch,vel=data:byte(1,3)
       if vel and (status>>4==8 or status>>4==9) and id&65536==0
         and (device==63 or device==id&65535) and (channel==0 or channel==(status&15)+1) then
-        local time=now+ts/rate
         local attack=status>>4==9 and vel>0
         if attack and not start then start=time end
-        if start then
+        if start and time>=start-1e-8 then
           local tick=math.max(0,math.floor((time-start)*3840/bar+.5))
-          if tick>=3840 then break end
+          if tick>=3840*bars then break end
           local key=(status&15)*128+pitch
           local prev=latest[key]
           if attack and prev and tick<=math.floor(prev[1]*960+.5) then
-            prev[2],prev[5],held[key]=4,vel,prev -- same-tick retrigger cannot be a second non-overlapping note
+            prev[2],prev[5],held[key]=4*bars,vel,prev -- same-tick retrigger cannot be a second non-overlapping note
           elseif attack then
             close(key,tick)
-            local note={tick/960,4,status&15,pitch,vel}
+            local note={tick/960,4*bars,status&15,pitch,vel}
             notes[#notes+1],held[key],latest[key]=note,note,note
           else close(key,tick) end
         end
       end
     end
-    if start and now-start>=bar then return notes end
+    if start and now-start>=duration then return #notes>0 and notes or 'cancel' end
+    if start then return nil,math.floor((now-start)/bar)+1 end
   end
-  local capture={recording=true,close=function() end}
+  local capture={recording=true,live=live,close=function() end}
   function capture:frame(ui,k,enabled)
     if k==27 or not enabled or not r.ValidatePtr2(project,track,'MediaTrack*')
       or r.GetMediaTrackInfo_Value(track,'I_RECINPUT')~=input then return 'cancel' end
-    local ok,result=pcall(poll)
+    local ok,result,index=pcall(poll)
     if not ok then r.ShowMessageBox(result,'Waffle',0) return 'cancel' end
     if result then return result end
     ui.text(6,4,gfx.w-12,title,4,16,true)
-    ui.text(6,38,gfx.w-12,start and 'Recording MIDI · 1 bar' or 'MIDI · play to start',7,14,true)
+    local label=not index and 'MIDI · play to start' or index<1 and 'MIDI · next bar'
+      or ('Recording MIDI · %d / %d'):format(index,bars)
+    ui.text(6,38,gfx.w-12,label,7,14,true)
     ui.text(6,68,gfx.w-12,'Esc · Cancel',5,13,true)
   end
   return capture

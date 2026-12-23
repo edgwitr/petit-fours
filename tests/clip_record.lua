@@ -1,7 +1,7 @@
 local now,input,events,seq,errors=0,4096+62*32+2,{},0,0
-local function send(status,pitch,vel,id,offset)
+local function send(status,pitch,vel,id,offset,pos)
   seq=seq+1
-  table.insert(events,1,{seq,string.char(status,pitch,vel),offset or 0,id or 62})
+  table.insert(events,1,{seq,string.char(status,pitch,vel),offset or 0,id or 62,pos})
 end
 gfx={w=350}
 reaper={
@@ -58,3 +58,44 @@ assert(rec:frame(ui,0,true)=='cancel' and errors==1)
 input=-1
 assert(not pcall(capture,0,1,'Lead'))
 print('MIDI cell: input/channel, timestamps, velocity, chord, retrigger, release, cancel, overflow OK')
+
+input=4096+63*32
+local pos=0
+reaper.GetPlayPositionEx=function() return pos end
+local function frame(time)
+  pos=time%8
+  return rec:frame(ui,0,true)
+end
+for _,bars in ipairs{1,2,4,8,16} do
+  pos=7.25
+  rec=capture(0,1,'Lead',bars,true)
+  send(144,50,91,62,0,7.9) -- before the downbeat
+  send(144,51,91,62,0,-1) -- input while stopped
+  for i=0,bars-1 do
+    local t=8+i*2
+    send(144,60+i,93,62,0,t%8)
+    assert(not frame(t+.1))
+    if i<bars-1 then send(128,60+i,0,62,0,(t+.5)%8) end
+    assert(not frame(t+1))
+  end
+  send(144,90,93,62,0,(8+bars*2)%8)
+  local take=frame(8+bars*2+.01)
+  assert(take.bars==bars and #take==bars and take[1][4]==60)
+  assert(take[bars][1]==4*(bars-1) and take[bars][2]==4*bars)
+  if bars>1 then assert(take[1][2]==1) end
+end
+pos=5
+rec=capture(0,1,'Lead',2,true)
+for i=6,9 do assert(not frame(i)) end
+assert(frame(10)=='cancel') -- no material
+pos=5
+rec=capture(0,1,'Lead',2,true)
+assert(frame(4)=='cancel' and errors==2) -- seek
+rec=capture(0,1,'Lead',4)
+send(144,70,99)
+assert(not rec:frame(ui,0,true))
+now=now+7
+assert(not rec:frame(ui,0,true))
+now=now+1
+assert(rec:frame(ui,0,true)[1][2]==16)
+print('MIDI cell: stopped 4 bars, live 1/2/4/8/16, multiple wraps, silence and seek OK')

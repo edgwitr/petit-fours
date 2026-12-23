@@ -142,9 +142,8 @@ local function editCell(action)
       local draft=performance.item(r.GetSelectedMediaItem(project,0))
       cells.edit(ui,bank,content,i,j,draft)
     end
-    if result=='record' then
-      assert(not lab,'Stop Waffle before recording a MIDI cell')
-      editor=dofile(dir..'record.lua')(project,tracks[i],names[i]..'  /  S'..j)
+    if type(result)=='number' then
+      editor=dofile(dir..'record.lua')(project,tracks[i],names[i]..'  /  S'..j,result,lab~=nil)
     elseif result=='midi' then
       editor=native.open(project,tracks[i],content[i][j] or {},names[i]..'  /  S'..j,lab~=nil)
     else
@@ -197,9 +196,12 @@ local function frame()
     g.quit()
     return
   end
+  if editor and editor.live and k==32 then dismiss() stop() k=0 end
   if not editor and (r.GetPlayState()==0 or lab) then refresh() end
   for i,t in ipairs(tracks) do
-    if not r.ValidatePtr2(project,t,'MediaTrack*') and not editor then stop() g.quit() return end
+    if (not editor or editor.recording) and not r.ValidatePtr2(project,t,'MediaTrack*') then
+      dismiss() stop() g.quit() return
+    end
   end
   local state=r.GetPlayState()
   if printing and (state~=1 or k==32) then stop() k=0 state=r.GetPlayState() end
@@ -226,6 +228,7 @@ local function frame()
   local locked=printing or not lab and state~=0
   local ok,err=pcall(poll,selectCell,stop,locked or editor)
   if not ok then stop() r.ShowMessageBox(tostring(err),'Waffle',0) end
+  if editor and editor.live and not lab then dismiss() end
   local action=cells.input()
   local editing=ordinary and not locked
   local paging=not printing and ordinary and content[1] and content[1].folder and not editor
@@ -323,8 +326,11 @@ local function frame()
       dismiss()
       local row=content[focusI]
       local _,current=r.GetSetMediaTrackInfo_String(tracks[focusI],bank.key,'',false)
-      if version()==revision and current==row.assignment and r.GetPlayState()==0 then
-        if editCell(result) then choices[focusI]=focusJ end
+      local original=lab and lab.rows[focusI] or row
+      local valid=lab and lab.intact() and r.GetTrack(project,focusI-1)==tracks[focusI]
+        or not lab and version()==revision and r.GetPlayState()==0
+      if valid and current==original.assignment then
+        if editCell(result) and not lab then choices[focusI]=focusJ end
       else r.ShowMessageBox('Project changed. Recording cancelled.','Waffle',0) end
     elseif result=='cancel' then dismiss()
     elseif result then editCell(result) end

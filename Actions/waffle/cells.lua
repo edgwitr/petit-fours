@@ -107,10 +107,13 @@ function C.edit(ui,bank,rows,i,j,action,editor)
     local extra,commands
     if ui.stage then
       extra,commands='Undo live edit|Redo live edit',{'undo','redo'}
-    elseif not clip.file and not clip.kind then
-      extra,commands='Record MIDI…',{'record'}
     elseif clip.mono then
       extra,commands='New Tart track (mono)|New Granita track (mono)',{'slice','granita'}
+    end
+    if not clip.file and not clip.kind then
+      extra=(extra and extra..'|' or '')..'>Record MIDI|1 bar|2 bars|4 bars|8 bars|<16 bars'
+      commands=commands or {}
+      for _,bars in ipairs{1,2,4,8,16} do commands[#commands+1]=bars end
     end
     local selected=g.showmenu('Load MIDI or WAV…|'..(clip.kind and clip.file and '' or '#')..'Loop length…|'..
       (clip.file and '' or '#')..'Clear cell|'..(clip.trim and 'Trim WAV (M)|' or (canEdit and '' or '#')..'REAPER MIDI (M)|')..
