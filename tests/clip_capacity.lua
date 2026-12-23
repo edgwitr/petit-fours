@@ -178,3 +178,32 @@ bank.readTake(true,48000,11,function(buf,i)
 end,4)
 assert(copied==22 and closed==2)
 print('Pitch cache: interleaved batches and partial final read OK')
+
+-- Limit preroll at both ends of the file and discard exactly the prefix.
+local startOffset,muted,writes
+reaper.SetMediaTrackInfo_Value=function(_,key,v)
+  if key=='B_MUTE' then muted=v end
+  return true
+end
+reaper.SetMediaItemTakeInfo_Value=function(_,key,v)
+  if key=='D_STARTOFFS' then startOffset=v end
+  return true
+end
+local page={disk={path='tone.wav'},count=48000,hz=48000,bars=1,preserve=true}
+for _,pair in ipairs{{0,0},{0.01,480},{0.5,1920},{0.9,0}} do
+  local phase,skip=table.unpack(pair)
+  writes=0
+  reaper.GetAudioAccessorSamples=function(_,hz,ch,t,n,b)
+    for j=1,n*ch do b[j]=(math.floor(t*hz+.5)*ch+j)/100000 end
+    return 1
+  end
+  reaper.gmem_write=function(i,v)
+    assert(i==500+writes and v==(skip*2+writes+1)/100000)
+    writes=writes+1
+  end
+  local frames,period,rate=bad.page(page,phase,500,240,nil,.25)
+  assert(rate==48000 and period==-48000 and frames==12000)
+  assert(math.abs(startOffset-(phase-skip/rate)%1)<1e-9)
+  assert(muted==1 and writes==2*(frames+bank.pageTail) and locks==0 and tr==0)
+end
+print('WAV page: muted take, bounded preroll and exact output bounds OK')

@@ -11,29 +11,40 @@ local function render(bank,path,n,at,rate,period,offset,slope)
     assert(r.SetMediaTrackInfo_Value(track,'B_MAINSEND',0))
     assert(r.SetMediaTrackInfo_Value(track,'B_SHOWINTCP',0))
     assert(r.SetMediaTrackInfo_Value(track,'B_SHOWINMIXER',0))
+    -- Only the take accessor needs this audio. Keep it out of live playback.
+    assert(r.SetMediaTrackInfo_Value(track,'B_MUTE',1))
     local item=assert(r.AddMediaItemToTrack(track))
     -- A temporary project end behind the playhead can stop an empty arrangement.
     local pos=r.GetPlayState()==1 and r.GetPlayPosition()+2 or 0
     assert(r.SetMediaItemInfo_Value(item,'D_POSITION',pos))
     assert(r.SetMediaItemInfo_Value(item,'B_LOOPSRC',offset and 1 or 0))
-    assert(r.SetMediaItemInfo_Value(item,'D_LENGTH',n/rate))
     local take=assert(r.AddTakeToMediaItem(item))
     local src=assert(r.PCM_Source_CreateFromFile(path),'Missing WAV')
     if not r.SetMediaItemTake_Source(take,src) then r.PCM_Source_Destroy(src) error('Cannot attach WAV') end
-    if offset then assert(r.SetMediaItemTakeInfo_Value(take,'D_STARTOFFS',offset)) end
+    local length=r.GetMediaSourceLength(src)
+    -- Warm up constant-rate pages only within one uninterrupted source span.
+    -- Discard the prefix on copy, preserving the beat and the buffer bounds.
+    local lead=0
+    if offset and not slope and offset/length+n/period<1 then
+      lead=math.min(math.floor(offset/length*period),math.floor(rate*0.04))
+    end
+    assert(r.SetMediaItemInfo_Value(item,'D_LENGTH',(n+lead)/rate))
+    if offset then
+      assert(r.SetMediaItemTakeInfo_Value(take,'D_STARTOFFS',math.max(0,offset-lead*length/period)))
+    end
     assert(r.SetMediaItemTakeInfo_Value(take,'B_PPITCH',1))
-    assert(r.SetMediaItemTakeInfo_Value(take,'D_PLAYRATE',r.GetMediaSourceLength(src)*rate/period))
+    assert(r.SetMediaItemTakeInfo_Value(take,'D_PLAYRATE',length*rate/period))
     if slope then
-      local length=(n-bank.pageTail)*r.GetMediaSourceLength(src)/period
+      local span=(n-bank.pageTail)*length/period
       assert(r.SetTakeStretchMarker(take,-1,0,offset)==0)
-      assert(r.SetTakeStretchMarker(take,-1,length,offset+length)==1)
+      assert(r.SetTakeStretchMarker(take,-1,span,offset+span)==1)
       assert(r.SetTakeStretchMarkerSlope(take,0,slope))
     end
     r.UpdateItemInProject(item)
-    bank.readTake(take,rate,n,function(buf,first)
+    bank.readTake(take,rate,n+lead,function(buf,first)
       local write=r.gmem_write
-      local base=at+first-1
-      for j=1,#buf do
+      local base=at+first-1-2*lead
+      for j=math.max(1,1+2*lead-first),#buf do
         local v=buf[j]
         if v>1 or v< -1 or v~=v then
           assert(math.abs(v)<math.huge,'Invalid audio')

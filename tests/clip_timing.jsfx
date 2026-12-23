@@ -1,0 +1,45 @@
+desc:PF Waffle Timing Probe
+options:gmem=PFWaffleTiming
+slider1:1<1,8,1>Lane
+
+@init
+ext_noinit=1;
+
+@block
+play_state==1 ? (
+  base=slider1*65536;
+  started && abs(play_position-expected)>2/srate ? gmem[base+4]+=1;
+  expected=play_position+samplesblock/srate;
+  started=1;
+);
+
+@sample
+play_state==1 ? (
+  level=abs(spl0);
+  !heard && level>0.001 ? (
+    heard=1;
+    gmem[base]=time_precise();
+    gmem[base+1]=frame;
+  );
+  quiet=level<0.001 ? quiet+1 : 0;
+  gmem[base+2]=max(gmem[base+2],quiet);
+  gmem[base+3]=max(gmem[base+3],abs(spl0-last));
+  abs(spl1)>0.15 && (!hits || frame-hit>0.06*srate) ? (
+    hit=frame;
+    hits<16000 ? gmem[base+16+hits]=hit;
+    hits+=1; gmem[base+5]=hits;
+  );
+  last<=0 && spl0>0 ? (
+    !cross ? first=frame;
+    endpos=frame;
+    cross+=1;
+  );
+  last=spl0;
+  frame+=1;
+  frame%4800==0 ? (
+    windows<48000 ? gmem[base+16016+windows]=cross>1 ? (cross-1)*srate/(endpos-first) : 0;
+    windows+=1;
+    cross=0;
+  );
+  gmem[base+6]=frame;
+);
