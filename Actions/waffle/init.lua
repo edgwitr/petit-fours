@@ -56,8 +56,8 @@ function M.button(x,y,w,title,fn,active,h)
   if w>10 then M.text(x,y+(h-30)//2,w,title,(active or (over and fn)) and 1 or 4,14,true) end
   if over and M.clicked and fn then M.pending=fn end
 end
-function M.edit(label,fn)
-  local proj=r.EnumProjects(-1,'')
+function M.edit(label,fn,project)
+  local proj=project or r.EnumProjects(-1,'')
   r.Undo_BeginBlock2(proj)
   local ok,err=pcall(fn)
   r.Undo_EndBlock2(proj,'Waffle - '..label,-1)

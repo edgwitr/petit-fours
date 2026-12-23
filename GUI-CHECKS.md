@@ -1,5 +1,13 @@
 # REAPER で試すこと
 
+## Waffle の素材交換と MIDI 録音（2026-12-23）
+
+macOS、REAPER 7.86、EmptyClips.RPP、100 BPM、マスターを絞った隔離環境。入力座標・キー・メニュー番号を試験用 Lua で注入。実マウスと聴感は未確認。
+
+- Bells の WAV 1 ↔ 2、Undo live edit、Redo live edit。プレイヤーが小節ごとに読んだ索引は 0 → 1844168 → 0 → 1844168。旧版と新版を再利用し、演奏中の曲にはまだ元の割り当てが残った。
+- 停止後 Waffle - Assign clips で 2.wav、標準 Undo で 1.wav、Redo で 2.wav。Bells の FX はいずれも 0。さらに古い履歴には Remove FX が残る。一時 FX の追加と削除を別々のブロックで囲っても、演奏をまたいで囲っても復活し得た。
+- 空の S5 で Record MIDI。StuffMIDIMessage で入力 62（仮想鍵盤）へノート 62、ベロシティ 90 を送信。Clips/Media の MIDI を再読し、開始 0、チャンネル 1、音程と強さを照合。標準 Undo で空に戻り、Redo で同じファイルが復元された。機器とチャンネルの絞り込み、同音再打、和音、入力履歴の欠落とキャンセルは [Lua 試験](tests/clip_record.lua)。
+
 ## 本体の移動モードと Waffle Keys（2026-12-23）
 
 macOS、REAPER 7.86 の隔離環境で EmptyClips.RPP を使用。マスターを絞り、キー・選択行・列・再生状態を計測。

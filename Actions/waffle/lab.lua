@@ -57,11 +57,12 @@ for lane,i in ipairs(lanes) do
 end
 if lab.buffers then dofile(dir..'stream.lua')(lab) end
 -- Append immutable directories. A move spanning two rows must fit as a unit.
+local directories={}
 function lab.stage(content)
   local changed,finish={},at
   for i,row in ipairs(content) do
     local original=rows[i]
-    if row~=(lab.versions[lab.dirs[i]] or original) then
+    if row~=original and not directories[row] then
       changed[i]=row
       finish=finish+1+3*#row
       for _,clip in ipairs(row) do
@@ -78,15 +79,28 @@ function lab.stage(content)
   if finish>bank.capacity then return false end
   for i,row in pairs(changed) do
     write(at,#row)
-    lab.dirs[i],lab.versions[at]=at,row
+    directories[row],lab.versions[at]=at,row
     at=bank.load(row,nil,at+1,scale,cache)
   end
+  for i,row in ipairs(content) do lab.dirs[i]=directories[row] end
   return true
 end
 local old=r.GetCursorPosition()
 local stopped=false
 local inserted={}
 local restore
+-- A native Undo can remove the FX independently of the running script.
+function lab.intact()
+  for t,guids in pairs(inserted) do
+    local found=0
+    for fx=0,r.TrackFX_GetCount(t)-1 do
+      if guids[r.TrackFX_GetFXGUID(t,fx)] then found=found+1 end
+    end
+    for _ in pairs(guids) do found=found-1 end
+    if found~=0 then return false end
+  end
+  return true
+end
 local function stop()
   if stopped then return end
   stopped=true

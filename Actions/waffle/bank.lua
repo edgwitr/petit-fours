@@ -263,6 +263,7 @@ end
 function B.row(folder,number,track,source,samples)
   local row={folder=folder,track=track,source=source,{},{},{},{}}
   local ok,s=reaper.GetSetMediaTrackInfo_String(track,B.key,'',false)
+  row.assignment=ok and s or ''
   if ok and s~='' then
     row.saved=true
     assert(s:match('^v[12]|'),'Unknown clip format')
@@ -313,7 +314,9 @@ function B.save(row)
   for j,clip in ipairs(row) do
     if clip.file then fields[#fields+1]=('%d:%d:%s|'):format(j,clip.bars,clip.file) end
   end
-  assert(reaper.GetSetMediaTrackInfo_String(row.track,B.key,table.concat(fields),true))
+  local data=table.concat(fields)
+  assert(reaper.GetSetMediaTrackInfo_String(row.track,B.key,data,true))
+  row.assignment=data
   row.saved=true
 end
 

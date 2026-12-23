@@ -12,11 +12,26 @@ local cells=dofile(dir..'cells.lua')
 local content,bank=preview.rows,preview.bank
 local performance=assert(loadfile(dir..'performance.lua'))(bank)
 local editor,log,printing,click,drag
--- Keep the performance and its history immutable. Group edits after removing transient FX.
-local dirty,deferred=false,false
-local function liveEdit(_,fn)
-  fn()
-  dirty=true
+-- Keep temporary players out of the cell assignment undo point.
+local undo,redo,deferred
+local function stage(changes)
+  local inverse={}
+  local nextRows=table.move(content,1,#content,1,{})
+  for i,row in pairs(changes) do inverse[i],nextRows[i]=content[i],row end
+  deferred=not lab.stage(nextRows)
+  content=nextRows
+  if not deferred then lab.publish() end
+  return inverse
+end
+local live={}
+function live.stage(changes)
+  undo[#undo+1]=stage(changes)
+  redo={}
+end
+local function rewind(from,to)
+  if #from==0 then return end
+  to[#to+1]=stage(from[#from])
+  table.remove(from)
 end
 local native=dofile(dir..'native.lua')
 local focusI,focusJ=1,1
@@ -48,17 +63,33 @@ local function start(printRow)
   if printRow then printing=r.time_precise()+5+r.TimeMap2_QNToTime(0,4) end
   content=lab.rows
   if ordinary and not printRow then
-    content=table.move(content,1,#content,1,{})
+    undo,redo={},{}
     log=performance.begin(lab)
   end
 end
 local function stop()
-  if lab then lab.stop() lab=nil end
+  local session=lab
+  lab=nil
+  if session then session.stop() end
   if log then for _,line in ipairs(log) do line.versions=nil end end
-  if dirty and r.ValidatePtr(project,'ReaProject*') then
-    r.Undo_OnStateChange2(project,'Waffle - Assign clips')
+  deferred,printing,click=false,nil,nil
+  if session and undo and #undo>0 and r.ValidatePtr(project,'ReaProject*') then
+    local ok,err=pcall(function()
+      local changes={}
+      for i,row in ipairs(session.rows) do
+        assert(r.ValidatePtr2(project,row.track,'MediaTrack*'),'Track removed')
+        local _,current=r.GetSetMediaTrackInfo_String(row.track,bank.key,'',false)
+        assert(current==row.assignment,'Cell assignments changed outside Waffle')
+        if row~=content[i] then changes[i]=content[i] end
+      end
+      if next(changes) then cells.commit(ui,bank,session.rows,changes,nil,project) end
+    end)
+    if not ok then
+      content=session.rows
+      r.ShowMessageBox('Live edits not saved: '..tostring(err),'Waffle',0)
+    end
   end
-  dirty,deferred,printing,click=false,false,nil,nil
+  undo,redo=nil,nil
 end
 -- Only an empty, fully collapsed folder can lend its cells to its children.
 local function sceneRow(i)
@@ -98,7 +129,9 @@ local function editCell(action)
       action=editor:read(bank.maxBars)
       if not action then return dismiss() end
     end
-    local result=cells.edit(lab and {edit=liveEdit} or ui,bank,content,i,j,action,applying and editor)
+    local result=cells.edit(lab and live or ui,bank,content,i,j,action,applying and editor)
+    if result=='undo' then return rewind(undo,redo) end
+    if result=='redo' then return rewind(redo,undo) end
     if result=='slice' or result=='granita' then
       assert(not lab and r.GetPlayState()==0,'Stop playback before creating an instrument')
       local media=dofile(dir..'../media.lua')
@@ -109,21 +142,21 @@ local function editCell(action)
       local draft=performance.item(r.GetSelectedMediaItem(project,0))
       cells.edit(ui,bank,content,i,j,draft)
     end
-    if result=='midi' then
+    if result=='record' then
+      assert(not lab,'Stop Waffle before recording a MIDI cell')
+      editor=dofile(dir..'record.lua')(project,tracks[i],names[i]..'  /  S'..j)
+    elseif result=='midi' then
       editor=native.open(project,tracks[i],content[i][j] or {},names[i]..'  /  S'..j,lab~=nil)
     else
       if editor and not lab then choices[i]=j end
       editor=nil
-      if lab and not printing and dirty then
-        deferred=not lab.stage(content)
-        if not deferred then lab.publish() end
-      end
     end
   end)
   if not ok then
     if editor then editor.failed=true end
     r.ShowMessageBox(tostring(err),'Waffle',0)
   end
+  return ok
 end
 
 local scroll=0
@@ -137,7 +170,8 @@ local function refresh()
       if t~=r.GetTrack(project,i-1) then changed=true break end
     end
   end
-  if not changed and (lab or revision==version()) then return end
+  if not changed and revision==version() then return end
+  if not changed and lab and lab.intact() then revision=version() return end
   revision=version()
   stop()
   dismiss()
@@ -264,7 +298,7 @@ local function frame()
   local mx,my=g.mouse_x,g.mouse_y
   if drag then
     local d=drag
-    if k~=0 or action or lab or not editing or editor or content[d.i]~=d.row then
+    if k~=0 or action or not editing or editor or content[d.i]~=d.row then
       drag=nil
     else
       d.moved=d.moved or math.abs(mx-d.x)+math.abs(my-d.y)>=5
@@ -272,10 +306,11 @@ local function frame()
         drag=nil
         if d.moved then
           if mx>=0 and mx<g.w and my>=0 and my<g.h then drop=d
-          else ui.pending=function() performance.drop(ui,content,d.row,d.col,bank) end end
+          elseif not lab then ui.pending=function() performance.drop(ui,content,d.row,d.col,bank) end end
         else ui.pending=d.tap end
       elseif d.moved and r.TrackCtl_SetToolTip then
-        local t,pos=performance.target()
+        local t,pos
+        if not lab then t,pos=performance.target() end
         local to=t and ('%s · %.2fs'):format(ui.name(t),pos) or 'Move / swap'
         tooltip(('S%d %s  →  %s'):format(d.col,d.row[d.col].kind:upper(),to))
       end
@@ -284,9 +319,16 @@ local function frame()
   end
   if editor then
     local result=editor:frame(ui,k,editing)
-    if result=='cancel' then dismiss()
+    if type(result)=='table' then
+      dismiss()
+      local row=content[focusI]
+      local _,current=r.GetSetMediaTrackInfo_String(tracks[focusI],bank.key,'',false)
+      if version()==revision and current==row.assignment and r.GetPlayState()==0 then
+        if editCell(result) then choices[focusI]=focusJ end
+      else r.ShowMessageBox('Project changed. Recording cancelled.','Waffle',0) end
+    elseif result=='cancel' then dismiss()
     elseif result then editCell(result) end
-    revision=version()
+    if not editor then revision=nil elseif not editor.recording then revision=version() end
     g.update()
     r.defer(frame)
     return
@@ -373,7 +415,9 @@ local function frame()
       rows[i]={top,edge-top}
       bottom=math.max(bottom,edge)
     end
-    if modal and not printing then
+    if deferred then
+      ui.text(pad,4,w-68,'Edits on next Play',8,13)
+    elseif modal and not printing then
       local mode=perform and 'LIVE' or 'MOVE'
       local status=mode..'  '..focusI..' / '..focusJ
       if w>=260 then status=status..(perform and '   Esc → Move' or '   i → Live') end
@@ -399,7 +443,7 @@ local function frame()
     local selected=editing and not lab and r.CountSelectedMediaItems and r.CountSelectedMediaItems(project)==1
     if not printing and ordinary and content[focusI].folder and header>=96 and not mini then
       local hint=editing and (narrow and 'Tab · M Edit · O Load · L Bars' or 'P/N page · Tab select · M Edit · O load · L bars') or 'Stop to edit'
-      if drag and drag.moved then hint='Move · Swap · Copy to arrange'
+      if drag and drag.moved then hint=lab and 'Move · Swap' or 'Move · Swap · Copy to arrange'
       elseif selected then hint='Copy selected item · 9 or click'
       elseif editing and lab then hint=deferred and 'Edits on next Play' or 'M Edit · Next bar'
       elseif editing and log then hint='H arrange · Y print bar' end
@@ -497,7 +541,7 @@ local function frame()
               editI,editJ,action=i,col,'item'
             elseif empty and editing then
               editI,editJ,action=i,col,'open'
-            elseif fileCell and clip.kind and editing and not lab then
+            elseif fileCell and clip.kind and editing then
               drag={x=g.mouse_x,y=g.mouse_y,i=i,row=row,col=col,tap=tap}
             else tap() end
           end

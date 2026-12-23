@@ -51,7 +51,12 @@ function C.input()
   return click and 'menu' or nil
 end
 
-local function commit(ui,bank,rows,changes,editor)
+function C.commit(ui,bank,rows,changes,editor,project)
+  if ui.stage then
+    ui.stage(changes)
+    if editor then editor:close() end
+    return
+  end
   ui.edit('Assign clips',function()
     -- Pin numbered folders too. Roll back earlier writes if a later track fails.
     local undo={}
@@ -67,12 +72,12 @@ local function commit(ui,bank,rows,changes,editor)
     if not ok then
       for v,old in pairs(undo) do
         r.GetSetMediaTrackInfo_String(v.track,bank.key,old,true)
-        v.saved=old~=''
+        v.saved,v.assignment=old~='',old
       end
       error(err)
     end
     if editor then editor:close() end
-  end)
+  end,project)
   for k,v in pairs(changes) do rows[k]=v end
 end
 
@@ -89,7 +94,7 @@ local function transfer(ui,bank,rows,i,j,drag)
   else target=nil end
   local changes={[i]=bank.edit(dst,j,clip)}
   changes[a]=bank.edit(changes[a] or src,b,target)
-  commit(ui,bank,rows,changes)
+  C.commit(ui,bank,rows,changes)
 end
 
 function C.edit(ui,bank,rows,i,j,action,editor)
@@ -99,13 +104,20 @@ function C.edit(ui,bank,rows,i,j,action,editor)
   assert(not row.bypass,'Thru: enable track FX and check for repeated MIDI items')
   if action=='menu' then
     g.x,g.y=g.mouse_x,g.mouse_y
+    local extra,commands
+    if ui.stage then
+      extra,commands='Undo live edit|Redo live edit',{'undo','redo'}
+    elseif not clip.file and not clip.kind then
+      extra,commands='Record MIDI…',{'record'}
+    elseif clip.mono then
+      extra,commands='New Tart track (mono)|New Granita track (mono)',{'slice','granita'}
+    end
     local selected=g.showmenu('Load MIDI or WAV…|'..(clip.kind and clip.file and '' or '#')..'Loop length…|'..
       (clip.file and '' or '#')..'Clear cell|'..(clip.trim and 'Trim WAV (M)|' or (canEdit and '' or '#')..'REAPER MIDI (M)|')..
       (clip.file and clip.kind and '' or '#')..'Copy clip|'..
       (C.copy and not clip.file and not clip.kind and '' or '#')..'Paste clip|Copy selected item (9)'..
-      (clip.mono and '||New Tart track (mono)|New Granita track (mono)' or ''))
-    if selected==8 then return 'slice' end
-    if selected==9 then return 'granita' end
+      (extra and '||'..extra or ''))
+    if selected>7 then return commands[selected-7] end
     action=({'open','length','clear','edit','copy','paste','item'})[selected]
     if not action then return end
   end
@@ -149,6 +161,6 @@ function C.edit(ui,bank,rows,i,j,action,editor)
     bars=assert(tonumber(s),'Enter a number of bars')
   elseif action~='clear' then path=action end
   local changed=bank.edit(row,j,path,bars,body)
-  commit(ui,bank,rows,{[i]=changed},editor)
+  C.commit(ui,bank,rows,{[i]=changed},editor)
 end
 return C

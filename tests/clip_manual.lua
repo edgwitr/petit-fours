@@ -479,23 +479,37 @@ r.GetSetMediaTrackInfo_String=function(t,k,s,set)
   if set and t==1 then metadata=s end
   return true,t==1 and (metadata or 'v1|5:1:Clips/01/1.wav|') or ''
 end
-r.Undo_OnStateChange2=function() assert(#fx[1]==1) undo=true end
+r.Undo_BeginBlock2=function() assert(#fx[1]==1) end
+r.Undo_EndBlock2=function() undo=true end
 r.GetUserInputs=function() return true,'3' end
 manual()
 key=110 frame()
 key=122 frame()
 assert(playing and gate==1 and #fx[1]==3 and #fx[2]==1)
 key=108 frame()
-assert(playing and metadata:find('5:3:') and mem[mem[80+15]+12]==1 and not undo)
+assert(playing and not metadata and mem[mem[80+15]+12]==1 and not undo)
 local staged=mem[80+72+(mem[1]&1)]
 assert(mem[staged]==5 and mem[staged+13]==3 and mem[staged+14]==mem[mem[95]+13])
 r.GetUserInputs=function() return true,'2' end
 key=108 frame()
 local again=mem[80+72+(mem[1]&1)]
 assert(mem[again+13]==2 and mem[staged+13]==3 and mem[again+14]==mem[staged+14])
-print('Live WAV: immutable edits, reused samples, current page OK')
+local function history(n)
+  gfx.showmenu=function() return n end
+  gfx.mouse_x,gfx.mouse_y,gfx.mouse_cap=30,132,2
+  key=0 frame()
+  gfx.mouse_cap=0 frame()
+  return mem[mem[80+72+(mem[1]&1)]+13]
+end
+assert(history(8)==3 and mem[80+72+(mem[1]&1)]==staged)
+assert(history(9)==2 and mem[80+72+(mem[1]&1)]==again and not metadata)
+assert(history(8)==3)
+r.GetUserInputs=function() return true,'4' end
+key=108 frame()
+assert(history(9)==4) -- a new edit discards the redo branch
+print('Live WAV: undo, redo, reused samples, current page OK')
 key=32 frame()
-assert(undo and not playing and #fx[1]==1)
+assert(undo and not playing and #fx[1]==1 and metadata:find('5:4:'))
 exit()
 r.TakeIsMIDI=function() return true end
 manual()
