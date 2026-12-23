@@ -23,7 +23,7 @@
 | [Pinch](../Effects/recipe-pinch.jsfx-inc) のラック用 Mix | Gain −20 dB で Mix を 0、50、100% と動かすと 0、−5.19、−20 dB。Gain を直線的に動かすと中間は −10 dB。固定値は換算できるが変調の曲線が変わる | 維持。Gain と Mix に別の変調を割り当てた曲も保つ |
 | [Macaron と Opera](../Effects/time.jsfx-inc) | 移調処理を共有。Macaron は単声、Opera は 2〜4 声 | 両方維持。Opera は追加声をフェードアウト後に休止 |
 | [Glaze](../Effects/glaze.jsfx) と標準リンク | Glaze は音を変えず A〜D の 4 つのつまみを提供する。複数 FX の操作を一か所に集められるが、リンク自体の設定は必要。Touch and Assign は単独の周期変調に使える | 単独の LFO は標準機能を優先。複数の手動マクロのため Glaze は残す |
-| [サンプラーの保存方式](../Effects/media.jsfx-inc) | Embedded は音声を含むため曲が大きくなる。Linked は外部ファイルが必要。Relative も移動先の Data に同じ素材が必要 | 新規は前二者に絞った。Shift による相対名の生成と同名ファイルの比較を撤去。既存の相対名は Linked として開く |
+| [サンプラーの保存方式](../Effects/media.jsfx-inc) | Embedded は音声を含むため曲が大きくなる。Linked は外部ファイルが必要。Relative も移動先の Data に同じ素材が必要 | 2026-12-23 更新。外部素材は [Pantry](Media.md#一覧の-ir-と保存方式) に自動収集し、同期なしでは元を参照する。手動切り替えは廃止。録音と既存の埋め込み素材は維持 |
 
 ## Actions の役割
 

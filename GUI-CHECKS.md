@@ -1,5 +1,12 @@
 # REAPER で試すこと
 
+## Waffle のフォルダ演奏（2026-12-23）
+
+macOS、REAPER 7.86 の隔離環境。マスターを絞り、プレイヤーの再生記録を読んだ。
+
+- 試験用の小節数を通常のセルと同じ bars に統一し、MIDI 検算を tests に移した。PetitAudioLab のステレオと MIDI 混在 8 小節、PetitClipLab の MIDI 12 小節、シーク、境界 98 ms 前の休符予約、停止が通った。どちらもアイテム数は 3 のまま。
+- tests/empty_clips.py の EmptyClips.RPP で Clips/01〜03 を 02〜04 に移し、先頭に空の親を挿入。Bells と Bass を子にして親を折り畳み、Biscuit を外に残した。画面なしで scene(4) を開始し、1 小節目に folder(1, 2)、2 小節目に folder(1, 0) を予約。子 2 本はともに 4 → 2 → 休符。Biscuit は 4 列目の 2 小節ループを 0 → 1 → 0 と継続した。入れ子とドックへの転送は tests/clip_manual.lua で検査。
+
 ## Waffle の検索と標準操作（2026-12-23）
 
 macOS、REAPER 7.86 の隔離環境。tests/empty_clips.py の EmptyClips.RPP（Bells、Bass、Biscuit、アレンジは空）を使用。個人設定と同じ modal = true で、音量を絞り、キー、行、列、演奏状態を記録。以下は実行できた手順の数で最短保証はない。

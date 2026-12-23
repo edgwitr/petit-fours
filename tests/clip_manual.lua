@@ -267,6 +267,19 @@ press('j',2,2,2)
 assert(choice(4)==2)
 press('z',2,2,2)
 local remote=dofile('Actions/waffle/launcher.lua')
+local depths={0,1,2,1,0}
+r.GetTrackDepth=function(t) return depths[t] end
+assert(not pcall(remote.folder,4,1) and not pcall(remote.folder,1,-1))
+local before=mem[1]
+remote.folder(1,3)
+key=0
+frame()
+assert(choice(1)==2 and choice(2)==3 and choice(3)==3 and choice(4)==3 and choice(5)==2)
+assert(mem[1]==(before~1)) -- one publication, no scene reset
+remote.folder(2,0)
+frame()
+assert(choice(3)==0 and choice(2)==3 and choice(4)==3)
+remote.launch(2,2)
 remote.launch(4,7)
 remote.stop(3)
 press(' ',2,2,0)
@@ -277,6 +290,14 @@ local screen=gfx
 gfx=nil
 local clips=pf.clips
 assert(not pcall(clips.launch,6,1) and not pcall(clips.launch,1,1.5))
+clips.folder(1,2)
+assert(playing and choice(1)==0 and choice(2)==2 and choice(3)==2 and choice(4)==2 and choice(5)==0)
+remote.folder(1,0)
+frame()
+assert(playing and choice(2)==0 and choice(3)==0 and choice(4)==0)
+remote.stop()
+frame()
+exit()
 clips.launch(4,2)
 assert(playing and choice(4)==2 and choice(1)==0)
 remote.scene(3)

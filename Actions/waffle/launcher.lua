@@ -18,18 +18,34 @@ function M.listen(project)
     local queue=get(id)
     if queue=='ready' then return end
     set(id,'ready')
-    for row,col in queue:gmatch(' (%d+):(%d+)') do
+    for group,row,col in queue:gmatch(' (f?)(%d+):(%d+)') do
       row,col=tonumber(row),tonumber(col)
       if row==0 and col==0 then stop() return end
-      if not blocked then selectCell(row~=0 and row or nil,col) end
+      if not blocked then selectCell(row~=0 and row or nil,col,group=='f') end
     end
   end
   return poll,close
 end
 
-function M.select(choices,n,row,col)
-  if row then choices[row]=col
-  else for i=1,n do choices[i]=col end end
+-- REAPER keeps a folder's descendants contiguous, including folded tracks.
+local function folderEnd(project,row)
+  local parent=r.GetTrack(project,row-1)
+  if not parent then return row end
+  local depth=r.GetTrackDepth(parent)
+  local last=row
+  for i=row+1,r.CountTracks(project) do
+    if r.GetTrackDepth(r.GetTrack(project,i-1))<=depth then break end
+    last=i
+  end
+  return last
+end
+
+function M.select(choices,n,row,col,group)
+  local first,last=row or 1,row or n
+  if group then first,last=row+1,folderEnd(0,row) end
+  if first>last or last>n then return false end
+  for i=first,last do choices[i]=col end
+  return true
 end
 
 function M.start(tracks,choices,printRow,source)
@@ -54,22 +70,23 @@ function M.start(tracks,choices,printRow,source)
   return lab
 end
 
-local function request(row,col)
+local function request(row,col,group)
   local project=r.EnumProjects(-1,'')
   assert(math.type(row)=='integer' and row>=0 and row<=r.CountTracks(project),'Invalid track')
   maxCols=maxCols or dofile(dir..'bank.lua').maxCols
   assert(math.type(col)=='integer' and col>=0 and col<=maxCols,'Invalid column')
+  if group then assert(folderEnd(project,row)>row,'Choose a folder track') end
   local id=key(project)
   local queue=get(id)
   if queue~='' then
-    set(id,queue..(' %d:%d'):format(row,col))
+    set(id,queue..(' %s%d:%d'):format(group and 'f' or '',row,col))
     return
   end
   if col==0 then return end
   local tracks=dofile(dir..'project.lua')(project)
   assert(#tracks>0,'Add a track')
   local choices={}
-  M.select(choices,#tracks,row~=0 and row or nil,col)
+  M.select(choices,#tracks,row~=0 and row or nil,col,group)
   local lab=M.start(tracks,choices)
   local poll,close=M.listen(project)
   local function finish()
@@ -79,9 +96,8 @@ local function request(row,col)
     lab=nil
   end
   r.atexit(finish)
-  local function selectCell(i,j)
-    M.select(choices,#tracks,i,j)
-    lab.publish(not i)
+  local function selectCell(i,j,folder)
+    if M.select(choices,#tracks,i,j,folder) then lab.publish(not i) end
   end
   local function tick()
     if r.EnumProjects(-1,'')~=project or r.GetPlayState()~=1 or
@@ -99,6 +115,10 @@ end
 function M.launch(track,col)
   assert(track and track>0 and col and col>0,'Use positive track and column numbers')
   request(track,col)
+end
+function M.folder(track,col)
+  assert(track and track>0,'Use a positive folder track number')
+  request(track,col,true)
 end
 function M.scene(col)
   assert(col and col>0,'Use a positive column number')

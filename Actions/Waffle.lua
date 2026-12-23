@@ -24,7 +24,6 @@ local modal,perform=opts.modal,false
 local project,tracks=preview.project,preview.tracks
 local names,choices=opts.names or {},opts.choices or {}
 local ordinary=not opts.source
-local fixture=preview.lengths
 for i,t in ipairs(tracks) do names[i],choices[i]=names[i] or ui.name(t),choices[i] or 1 end
 preview=nil
 local find=modal and dofile(dir..'find.lua')
@@ -61,9 +60,9 @@ local function stop()
   end
   dirty,deferred,printing,click=false,false,nil,nil
 end
-local function selectCell(i,col)
-  if i and (not tracks[i] or content[i] and content[i].bypass) then return end
-  launch.select(choices,#tracks,i,col)
+local function selectCell(i,col,group)
+  if i and (not tracks[i] or not group and content[i] and content[i].bypass) then return end
+  if not launch.select(choices,#tracks,i,col,group) then return end
   if lab then lab.publish(not i)
   elseif col~=0 then start() end
 end
@@ -417,7 +416,7 @@ local function frame()
         local active=lab and base and r.gmem_read(addr+2)==bar and r.gmem_read(addr+1)
         local phase=lab and base and r.gmem_read(base+24+bar%4) or 0
         local played=active and (lab.versions[r.gmem_read(base+56+bar%4)] or lab.rows[i])
-        local length=played and played[active] and played[active].bars or (active and fixture and fixture[i][active]) or 1
+        local length=played and played[active] and played[active].bars or 1
         local target=choices[i]
         if inset==25 then
           if ordinary then names[i]=ui.name(tracks[i]) end
@@ -432,7 +431,7 @@ local function frame()
           local top=y+inset+(j-1)//cols*height
           local row=content[i]
           local clip=row and col>0 and (row[col] or {})
-          local bars=clip and clip.bars or (fixture and fixture[i][col]) or 1
+          local bars=clip and clip.bars or 1
           local fileCell=clip and row.folder and not row.bypass
           local empty=clip and row.folder and not clip.kind
           local hover=mx>=x and mx<x+width-4 and my>=top and my<top+height-5

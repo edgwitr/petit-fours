@@ -360,14 +360,15 @@ function B.edit(row,col,path,bars,body)
 end
 
 -- One directory per lane. Each cell stores bars, address and signed count (negative for audio).
-function B.directory(lane,at,n,lengths,row)
+function B.directory(lane,at,row)
+  local n=#row
   if lane then
     reaper.gmem_write(lane*B.stride+15,at)
     reaper.gmem_write(lane*B.stride+16,n)
   end
   for j=1,n do
-    local span=row and row[j].bars or lengths and lengths[j] or 1
-    assert(math.type(span)=='integer' and span>=1 and span<=(row and B.maxBars or 4),'Invalid clip length')
+    local span=row[j].bars or 1
+    assert(math.type(span)=='integer' and span>=1 and span<=B.maxBars,'Invalid clip length')
     reaper.gmem_write(at+3*(j-1),span)
   end
   return at+3*n
@@ -377,7 +378,7 @@ function B.layout(rows,ordinary,reserved)
   local lanes,slots,frames,seen={},0,0,{}
   for i,row in ipairs(rows) do
     local midi,audio,width=false,false,0
-    if row and not row.bypass then
+    if not row.bypass then
       for _,clip in ipairs(row) do
         slots=slots+6*#clip
         if clip.page then
@@ -392,10 +393,10 @@ function B.layout(rows,ordinary,reserved)
     end
     if midi or audio or not ordinary then
       if width>0 then slots=slots+3*(2+width*2) end
-      if row then row.width=width end
+      row.width=width
       lanes[#lanes+1]=i
-      slots=slots+3*(row and #row or 4)
-      if row then row.midi,row.audio=midi,audio end
+      slots=slots+3*#row
+      row.midi,row.audio=midi,audio
     end
   end
   local at=(#lanes+1)*B.stride
@@ -404,9 +405,9 @@ function B.layout(rows,ordinary,reserved)
   return lanes,at,math.min(1,free/(2*math.max(1,frames)))
 end
 
-function B.load(row,lane,at,scale,expected,lengths,cache)
+function B.load(row,lane,at,scale,cache)
   local write,dir=reaper.gmem_write,at
-  at=B.directory(lane,at,#row,lengths,row.folder and row)
+  at=B.directory(lane,at,row)
   for col,clip in ipairs(row) do
     local p=dir+3*(col-1)
     local key=clip.sample or clip
@@ -425,11 +426,6 @@ function B.load(row,lane,at,scale,expected,lengths,cache)
       for _,v in ipairs(ev) do
         write(at,v[1]) write(at+1,v[2]) write(at+2,v[3])
         at=at+3
-      end
-      if expected then
-        local hash=0
-        for _,v in ipairs(ev) do if v[3]>0 then hash=(hash*131+v[2])%1000003 end end
-        expected[col]={#ev//2,hash,ev}
       end
     end
     if cache then cache[key]=data end

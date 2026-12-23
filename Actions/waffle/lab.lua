@@ -42,16 +42,16 @@ for lane,i in ipairs(lanes) do
   for k=8,13 do write(base+k,0) end
   write(base+2,0)
   for _,k in ipairs{64,65,74,75} do write(base+k,0) end
-  if row and (row.width or 0)>0 then
+  if row.width>0 then
     lab.buffers=lab.buffers or {}
     local size=2+2*row.width
     lab.buffers[i]={at,at+size,at+size*2}
     at=at+size*3
   end
-  write(base+14,row and row.folder and 1 or 0)
-  write(base+13,row and row.midi and row.audio and 1 or 0)
+  write(base+14,row.folder and 1 or 0)
+  write(base+13,row.midi and row.audio and 1 or 0)
   if lab.load then at=lab.load(i,lane,at,scale)
-  else at=bank.load(row,lane,at,scale,nil,nil,cache) end
+  else at=bank.load(row,lane,at,scale,cache) end
   write(base,lane)
   for j=0,3 do write(base+34+4*j,-1) end
 end
@@ -79,7 +79,7 @@ function lab.stage(content)
   for i,row in pairs(changed) do
     write(at,#row)
     lab.dirs[i],lab.versions[at]=at,row
-    at=bank.load(row,nil,at+1,scale,nil,nil,cache)
+    at=bank.load(row,nil,at+1,scale,cache)
   end
   return true
 end
