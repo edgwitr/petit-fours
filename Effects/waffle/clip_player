@@ -20,8 +20,6 @@ last_end=-1;
 base=slider1*80;
 running=play_state==1 && slider2>0 && gmem[0]==slider2 && tempo>0;
 step=tempo/(60*srate);
-start=beat_position;
-finish=start+samplesblock*step;
 function flush(offset) local(i) (
   i=0;
   loop(2048,
@@ -53,9 +51,10 @@ running && slider3 ? (
     monitor=gmem[base+76];
   );
   midi_bus=0;
-  clip_clock() ? (
+  clip_clock(0) ? (
     flush(0);
-    bar=-1;
+    cursor=0;
+    !gmem[base+14] ? bar=-1;
   );
   input=midirecv(o,m,a,b);
   bus=midi_bus;

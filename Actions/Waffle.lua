@@ -158,13 +158,14 @@ local function editCell(action)
       local phase=0
       if clip and lab then
         local base=bases[i]
-        local slot=playingSlot(base,math.floor(r.TimeMap2_timeToQN(project,r.GetPlayPositionEx(project))/4))
+        local slot=playingSlot(base,math.floor(lab.position()/4))
         assert(not deferred and slot and choices[i]==j and r.gmem_read(base+33+4*slot)==j
           and r.gmem_read(base+56+slot)==(lab.dirs[i] or 0),
           'Launch this MIDI cell and wait for playback before overdubbing')
         phase=r.gmem_read(base+24+slot)
       end
-      editor=dofile(dir..'record.lua')(project,tracks[i],names[i]..'  /  S'..j,bars,lab~=nil,phase,clip)
+      local position=lab and #lab.lanes>0 and lab.position
+      editor=dofile(dir..'record.lua')(project,tracks[i],names[i]..'  /  S'..j,bars,lab~=nil,phase,clip,position)
     elseif result=='midi' then
       editor=native.open(project,tracks[i],content[i][j] or {},names[i]..'  /  S'..j,lab~=nil)
     else
@@ -310,7 +311,7 @@ local function frame()
   end
   local editI,editJ,drop
   if shortcuts[k] then editI,editJ=focusI,focusJ end
-  local q=lab and r.TimeMap2_timeToQN(0,r.GetPlayPosition()) or 0
+  local q=lab and lab.position() or 0
   local bar=math.floor(q/4)
   ui.theme()
   ui.box(0,0,g.w,g.h,1)

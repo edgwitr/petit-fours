@@ -76,6 +76,10 @@ local history=p.begin{lanes={1},rows={audioRow},tracks=tracks,bank=bank}
 mem[136]=0
 for i,phase in ipairs{0,1,1,2} do bar(i,1,phase) p.poll(history) end
 assert(not history.lost and #history[1]==2 and history[1][2].offset==1 and history[1][2].bars==2)
+mem[159]=1
+p.poll(history)
+assert(history.lost and not pcall(p.append,ui,history))
+mem[159]=0
 local area,snap='mcp',1
 reaper.GetMousePosition=function() return 800,200 end
 reaper.GetThingFromPoint=function() return nil,area end

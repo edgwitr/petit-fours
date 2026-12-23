@@ -428,6 +428,14 @@ local printLab=assert(loadfile('Actions/waffle/lab.lua'))({1,2,3,4,5},1)
 assert(mem[5]==printLab.bank.printFrames and mem[2]+2*mem[5]==printLab.bank.capacity)
 -- Stage a replacement MIDI phrase alongside WAV without mutating either original.
 local live=assert(loadfile('Actions/waffle/lab.lua'))({1,2,3,4,5})
+-- Audio has wrapped into a 2.5-beat loop, but the audible cursor has not.
+local playPosition=r.GetPlayPosition
+r.GetPlayPosition=function() return 3.7 end
+mem[7],mem[8],mem[82],mem[157],mem[158],mem[159]=1.25,3.75,2,6.3,1.3,0
+assert(math.abs(live.position()-6.2)<1e-8)
+r.GetPlayPosition=function() return 1.26 end
+assert(math.abs(live.position()-6.26)<1e-8)
+r.GetPlayPosition=playPosition
 local rows=table.move(live.rows,1,5,1,{})
 local bank=live.bank
 local note={kind='mid',bars=3,{0,4,0,68,99}}

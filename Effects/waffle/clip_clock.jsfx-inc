@@ -1,15 +1,34 @@
 @init
 // Count played bars independently of the project measure and repeat length.
 slot=-1;
-function clip_clock() local(jump) (
+// Project time can repeat inside a bar. Run the grid on elapsed samples
+// across that splice, but follow the destination beat on a manual seek.
+function clip_clock(audio) local(jump wrap len) (
   start=beat_position;
   jump=abs(start-last_end)>step*2;
-  wrapped=jump && bar>=0 && start<last_end &&
-    abs(start-4*floor(start/4+0.5))<=step*2 &&
-    abs(last_end-4*(bar+1))<=step*2;
-  wrapped ? bar=-2;
-  last_end=start+samplesblock*step;
-  jump && !wrapped;
+  finish=start+samplesblock*step;
+  len=gmem[8]-gmem[7];
+  wrap=jump && len>0 && abs(last_end-gmem[8])<=step*2 &&
+    abs(start-gmem[7])<=step*2;
+  last_end=finish;
+  gmem[base+14] ? (
+    bar<0 ? shift=0 : wrap ? shift=clock_end-start : jump ? (
+      // Keep the latched bar (including a streamed page) and pending request.
+      shift=4*(bar-floor(start/4));
+      seek_count+=1;
+    );
+    start+=shift;
+    finish=clock_end=start+samplesblock*step;
+    !audio || (!gate && !gmem[base+13]) ? (
+      gmem[base+77]=finish;
+      gmem[base+78]=last_end;
+      gmem[base+79]=seek_count;
+    );
+  ) : (
+    // Four-column test projects index history by arrangement measure.
+    wrap ? bar=-2;
+  );
+  jump && !wrap;
 );
 // -1 passes the arrangement, 0 rests. Join on the next complete bar.
 function clip_target(request,n) (

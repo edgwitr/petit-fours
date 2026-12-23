@@ -1,6 +1,6 @@
 -- Start on the next bar in Waffle, or the first attack while stopped.
 local r=reaper
-return function(project,track,title,bars,live,phase,overdub)
+return function(project,track,title,bars,live,phase,overdub,position)
   local input=r.GetMediaTrackInfo_Value(track,'I_RECINPUT')
   assert(input>=0 and input&4096~=0,'Choose a MIDI input on the track (or Virtual MIDI Keyboard)')
   local device,channel=(input>>5)&63,input&31
@@ -23,9 +23,13 @@ return function(project,track,title,bars,live,phase,overdub)
     loop=b-a
   end
   local previous=live and r.GetPlayPositionEx(project)
-  local elapsed=previous
+  local elapsed,serial=previous,0
+  if position then
+    elapsed,serial=position()
+    elapsed=elapsed*bar/4
+  end
   local waitBars=overdub and bars-phase or 1
-  local start=live and (math.floor(previous/bar)+waitBars)*bar or nil
+  local start=live and (math.floor(elapsed/bar)+waitBars)*bar or nil
   local last=r.MIDI_GetRecentInputEvent(0)
   local function close(key,tick)
     local note=held[key]
@@ -42,6 +46,11 @@ return function(project,track,title,bars,live,phase,overdub)
     if live then
       local pos=r.GetPlayPositionEx(project)
       local delta=distance(pos,previous)
+      if position then
+        local q,seek=position()
+        assert(seek==serial,'Seek detected. Recording cancelled.')
+        delta=q*bar/4-elapsed
+      end
       assert(delta>=-.05 and delta<bar and barLength()==bar,
         'Transport changed. Recording cancelled.')
       elapsed=elapsed+delta

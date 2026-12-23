@@ -44,7 +44,7 @@ for lane,i in ipairs(lanes) do
   local base=lane*bank.stride
   for k=8,13 do write(base+k,0) end
   write(base+2,0)
-  write(base+76,0)
+  for k=76,79 do write(base+k,0) end
   for _,k in ipairs{64,65,74,75} do write(base+k,0) end
   if row.width>0 then
     lab.buffers=lab.buffers or {}
@@ -148,6 +148,26 @@ local function monitor()
   end
 end
 
+-- Only read the native loop. The audio thread owns clip time.
+local function transport()
+  local a,b=0,0
+  if r.GetSetRepeatEx(project,-1)==1 then
+    a,b=r.GetSet_LoopTimeRange2(project,false,true,0,0,false)
+  end
+  write(7,r.TimeMap2_timeToQN(project,a))
+  write(8,r.TimeMap2_timeToQN(project,b))
+end
+function lab.position()
+  local q=r.TimeMap2_timeToQN(project,r.GetPlayPosition())
+  local base=bank.stride
+  if source or #lanes==0 or read(base+2)==0 then return q,0 end
+  -- Compensate output latency even when the render cursor has already wrapped.
+  local delta=q-read(base+78)
+  local len=read(8)-read(7)
+  if len>0 and delta>len/2 then delta=delta-len end
+  return read(base+77)+delta,read(base+79)
+end
+
 local function start()
   assert(read(0)==0,'Clip Lab already running')
   if not source then
@@ -191,10 +211,11 @@ local function start()
       if printRow==i then insert('stereo',r.TrackFX_GetCount(t),2) end
     end
   end
-  if next(inputs) then
+  if not source then
     monitor()
     local pump=lab.pump
     function lab.pump()
+      transport()
       monitor()
       if pump then pump() end
     end
@@ -206,6 +227,7 @@ local function start()
     if bits&2==0 then assert(r.SetMediaTrackInfo_Value(t,'I_PERFFLAGS',bits|2)) end
   end
   if lab.prepare then lab.prepare() end
+  transport()
   write(0,session)
   if not lab.joined then r.OnPlayButton() end
 end

@@ -13,7 +13,7 @@ function P.poll(log)
   for _,line in ipairs(log) do
     local base=line.base
     local count=r.gmem_read(base+2)
-    if count-line.seen>4 then log.lost=true return end
+    if r.gmem_read(base+79)>0 or count-line.seen>4 then log.lost=true return end
     while line.seen<count do
       local bar=line.seen%4
       local addr=base+32+4*bar

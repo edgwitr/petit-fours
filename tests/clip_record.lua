@@ -138,6 +138,24 @@ end
 pos=10.2
 local repeated=rec:frame(ui,0,true)
 assert(#repeated==2 and repeated[2][1]-repeated[1][1]==4)
+-- One clip bar spans several native repeats. Arm after the first wrap.
+reaper.GetSet_LoopTimeRange2=function() return .625,1.875 end
+local q,serial=6.5,0
+local function position() return q,serial end
+pos=.75
+rec=capture(0,1,'Lead',1,true,0,nil,position)
+for i=1,12 do
+  q=6.5+i*.5
+  pos=.625+(q/2-.625)%1.25
+  if q==8 or q==11 then send(144,q+50,93,62,0,pos) end
+  local result=rec:frame(ui,0,true)
+  if q==12 then assert(#result==2 and result[1][1]==0 and result[2][1]==3) break end
+  assert(not result)
+end
+rec=capture(0,1,'Lead',1,true,0,nil,position)
+serial=1
+assert(rec:frame(ui,0,true)=='cancel')
+print('Fractional repeats: clip downbeat, timestamp alignment and seek cancellation OK')
 local bank=dofile('Actions/waffle/bank.lua')
 local mix=bank.overdub(original,take)
 assert(mix.bars==2 and #mix==4 and mix[1][2]==1 and mix[4][5]==88)
