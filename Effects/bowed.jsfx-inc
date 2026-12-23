@@ -66,7 +66,7 @@ function bowed_size(size) local(scale,foot) (
     // The lowest of these modes also moves the bridge under all strings.
     bowed_mode(12,628*scale,10,0.6,1.5);
     bowed_mode(13,1040*scale,17,0,2.35);
-    bowed_mode(14,1670*scale,17,0,-2.8);
+    bowed_mode(14,1670*scale,17,0,-1.65);
     bowed_mode(15,2070*scale,13,0,1.55);
     bowed_mode(16,2160*foot,14,0,-2.4);
     bowed_mode(17,2540*foot,11,0,2.4);
@@ -75,9 +75,9 @@ function bowed_size(size) local(scale,foot) (
     // The treble bridge foot feeds three low modes that follow Body.
     bowed_mode(20,468*scale,26,0,1.27);
     bowed_mode(21,525*scale,26,0,2.5);
-    bowed_mode(22,560*scale,26,0,2.05);
-    bowed_mode(23,470,12,0,-0.35);
-    bowed_mode(24,1045,18,0,2.8);
+    bowed_mode(22,560*scale,24,0,0.12);
+    bowed_mode(23,520,17,0,0.45);
+    bowed_mode(24,1045,18,0,4.0);
     bowed_mode(25,1330,12,0,1.7);
     bowed_mode(26,1740,22,0,-0.6);
     bowed_mode(27,1976,42,0,3.1);
