@@ -120,7 +120,6 @@ for name in PHYSICAL:
     loop(88,
       qa_scale.piano_scale(qa_key);
       !(qa_scale.length_m<qa_prev && qa_scale.density>0 && qa_scale.load>0) ? qa_bad=1;
-      !(qa_scale.bend>0 && qa_scale.bend<0.03) ? qa_bad=1;
       qa_prev=qa_scale.length_m;
       qa_v=0;
       loop(3,

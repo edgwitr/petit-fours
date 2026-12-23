@@ -13,11 +13,11 @@ local.mkdir()
 for inc in re.findall(r'(?:import |include\(")([\w.-]+\.jsfx-inc)', src):
     shutil.copy(fx / inc, local / inc)
 
-# Pass the 832017d JSFX to audition both scales at the same hardness.
+# Pass the 832017d JSFX to audition the treble attack at the same hardness.
 versions = []
 if len(sys.argv)>1:
     versions.append(('C Board', Path(sys.argv[1]).read_text()))
-versions.append(('D Strings', src))
+versions.append(('E Treble', src))
 edges = [(48*i, 40, key, 90) for i, key in enumerate((31,32,33,34,43,44,45,46))]
 phrase = [(0, 48, 45, 96), (60, 42, 57, 83), (108, 48, 60, 104),
           (168, 60, 69, 93), (240, 34, 76, 85),
@@ -43,13 +43,14 @@ cases = []
 normal = [(t, length, key, 90) for t, length, key, _ in phrase]
 wound = [(96*i, 88, key, 90) for i, key in enumerate((33,34,43,44))]
 registers = [(48*i, 40, key, 90) for i, key in enumerate((21,36,48,60,72,84,96,108))]
-for section, sequence in [('Breaks', edges), ('Wound', wound), ('V90', normal),
-                          ('Registers', registers), ('Phrase', phrase)]:
+treble = [(48*i, 36, key, 90) for i, key in enumerate((76,81,84,88,93,96,100,108))]
+for section, sequence in [('Treble', treble), ('V90', normal), ('Registers', registers),
+                          ('Breaks', edges), ('Wound', wound), ('Phrase', phrase)]:
     for label, code in versions:
         cases.append((label+' '+section, code, sequence))
 for index, (label, code, sequence) in enumerate(cases):
     notes = midi(sequence)
-    name = f'PF-Strings-{index}.jsfx'
+    name = f'PF-Treble-{index}.jsfx'
     (local / name).write_text('desc:'+label+'\n'+code.split('\n',1)[1])
     rpp += f'''  MARKER {index+1} {4*index} "{label}" 0 0 1 B 0
   <TRACK
@@ -76,6 +77,6 @@ for index, (label, code, sequence) in enumerate(cases):
     >
   >
 '''
-path = folder / 'Strings.RPP'
+path = folder / 'Treble.RPP'
 path.write_text(rpp+'>\n')
 print(path)

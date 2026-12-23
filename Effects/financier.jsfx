@@ -31,10 +31,17 @@ memset(frame,0,15);
 pf_body_mode(frame,96,0.092,0.80);
 pf_body_mode(frame+5,172,0.070,0.56);
 pf_body_mode(frame+10,307,0.041,0.38);
+// Short bridge response to the sharp force pulse of treble hammers.
+attack_board=pf_reserve(15);
+memset(attack_board,0,15);
+pf_body_mode(attack_board,1370,0.035,0.72);
+pf_body_mode(attack_board+5,2840,0.030,0.83);
+pf_body_mode(attack_board+10,4350,0.014,0.54);
 shock_rate=pf_lowpass(520);
 shock_state=0;
 pf_modes_init(48);
 contacts=pf_reserve(voices*mode_count);
+attack_gain=pf_reserve(voices);
 // Crown catches only peaks above -1 dBFS, with no lookahead.
 piano_gain=1; ceiling=pf_gain(-1); recovery=pf_slew(0.06);
 // Resonant soundboard shared by all notes, including pedal returns.
@@ -50,14 +57,14 @@ pf_body_mode(board,89,0.19,0.74);
 pf_body_mode(board+5,145,0.14,0.83);
 pf_body_mode(board+10,221,0.098,0.87);
 pf_body_mode(board+15,337,0.065,0.84);
-pf_body_mode(board+20,519,0.036,0.78);
+pf_body_mode(board+20,530,0.038,0.81);
 pf_body_mode(board+25,920,0.019,1.06);
 pf_body_mode(board+30,1680,0.010,1.05);
 pf_body_mode(board+35,3260,0.005,0.69);
 pf_body_mode(board+40,112,0.18,0.62);
 pf_body_mode(board+45,182,0.16,0.74);
 pf_body_mode(board+50,272,0.11,0.71);
-pf_body_mode(board+55,402,0.057,0.60);
+pf_body_mode(board+55,412,0.085,0.66);
 pf_body_mode(board+60,690,0.048,0.65);
 pf_body_mode(board+65,1230,0.025,0.54);
 pf_body_mode(board+70,454,0.058,0.42);
@@ -88,17 +95,13 @@ function piano_board(x,low) local(q,w,motion,short_motion,i,y) (
 // Prototype scale in SI units. Winding adds mass below the bridge break.
 // Derive line density for the desired pitch, independent of pitch bend.
 first_pair=33; first_plain=45;
-function piano_scale(key) instance(length_m,tension,density,hammer,load,contact,strings,bend) local(u,f,wound,core) (
+function piano_scale(key) instance(length_m,tension,density,hammer,load,contact,strings) local(u,f,wound) (
   u=(key-21)/87;
   f=440*pf_semitones(key-69);
   wound=max(0,(first_plain-key)/24);
   length_m=wound>0 ? 1.45+0.55*wound : 1.45*(110/f)^0.92;
   tension=760+170*wound-100*u;
   density=tension/(2*f*length_m)^2;
-  // Approximate the load-bearing steel diameter separately from
-  // the mass of the winding. B = pi^2 EI / (tension * length^2).
-  core=min(sqrt(4*density/($pi*7850)),0.00108+0.00032*wound);
-  bend=$pi^3*200000000000*core^4/(64*tension*length_m^2);
   hammer=0.012-0.006*u;
   strings=key<first_pair ? 1 : key<first_plain ? 2 : 3;
   load=length_m*density*strings;
@@ -153,18 +156,16 @@ function piano_resonance(input,open) local(q,tone) (
 // One, two or three slightly detuned strings. A fixed voice budget
 // gives the longest strings more partials. Keep mode order across bends.
 function piano_prepare(p,q,b,step,hit)
-local(weight,edge,high,width,trim,bass,treble,strike,strings,hz,spread,stiff,life,n,j,k,offset,ratio,dt,loss) (
-  scale.piano_scale(min(108,max(21,p[1])));
-  strings=scale.strings;
+local(bright,weight,edge,high,width,trim,bass,treble,strike,strings,hz,spread,stiff,life,n,j,k,offset,ratio,dt,loss) (
+  hit ? scale.piano_scale(min(108,max(21,p[1])));
+  strings=hit ? scale.strings : p[16];
   hz=p[12]*srate;
   treble=min(1,max(0,(p[1]-76)/32));
   // Long wound strings lose less energy at the bridge. Keep their
   // partials together through the attack, including across string breaks.
   bass=min(1,max(0,(76-p[1])/43));
-  // Two wound strings beat slowly. Keep the treble spread bounded.
-  spread=min(strings==2 ? 1.20 : 0.65+2.45*(1-bass)^4,240/hz);
-  // Soften the rise at the short end of this provisional scale.
-  stiff=mode_material/15*scale.bend/(1+scale.bend/0.003);
+  spread=min(0.45+2.65*(1-bass)^4,240/hz);
+  stiff=mode_material*(0.000008+0.000012*(hz/800)^1.6+0.000014*(40/hz)^2);
   life=mode_decay*(1.04+4.3*bass^1.6-0.32*treble);
   hit ? (
     p[30]=p[1]<first_plain;
@@ -175,13 +176,17 @@ local(weight,edge,high,width,trim,bass,treble,strike,strings,hz,spread,stiff,lif
     high=high^2*(3-2*high);
     edge=min(1,abs(p[1]-60)/6);
     edge=edge^2*(3-2*edge);
-    width=pf_fade(3200,1400,high)*0.0068/scale.contact;
+    // Leave the middle register intact. Open the contact bandwidth
+    // and shorten the strongly coupled part of the high unisons.
+    bright=min(1,max(0,(p[1]-76)/18));
+    bright=bright^2*(3-2*bright);
+    width=pf_fade(3200,1400+2200*bright,high)*0.0068/scale.contact;
+
+    attack_gain[p/stride]=bright*(0.25+0.75*hard);
     p[6]=0; p[7]=p[4]; p[8]=0;
     p[9]=1/max(max(5,srate*0.000105),min(0.215/step,srate*0.00039*(1.55-hard)*(220/hz)^0.44));
     // Retain M's strike and contact profile while testing the new scale.
     p[9]/=(1+0.56*edge*(1-high^4))*sqrt(scale.hammer/0.0093);
-    // A firmer attack on wound strings, eased across both breaks.
-    p[9]*=1+0.30*min(1,max(0,(first_plain+4-p[1])/8));
     p[9]=min(0.2,p[9]);
     strike=(0.047+0.23*position)*(1-0.35*edge*(1-high));
     trim=1+edge*(1-high)*(0.19+0.48*high);
@@ -190,34 +195,32 @@ local(weight,edge,high,width,trim,bass,treble,strike,strings,hz,spread,stiff,lif
     strings==3 ? trim*=1-0.12*max(0,1-(p[1]-first_plain)/6);
     p[10]=1;
     // Rapid initial energy transfer, then a slower string tail.
-    p[19]=0; p[20]=pf_slew((0.095-0.039*treble)*(220/hz)^0.28);
+    p[19]=0; p[20]=pf_slew((0.095-0.039*treble)*(1-0.45*bright)*(220/hz)^0.28);
     p[21]=p[1]>=first_open ? ceil(life*srate*1.5) : 0;
-    // Shared bridge loss acts on the in-phase part of a unison.
-    p[22]=2*(1-exp(-(0.24*bass+1.20*(1-bass)^3)*(1-treble)/srate))/strings;
-    p[23]=0.62+0.35*bass-0.26*treble;
+    p[22]=2*(1-exp(-1.20*(1-bass)^3*(1-treble)/srate))/strings;
+    p[23]=(0.62+0.35*bass-0.26*treble)*(1-0.22*bright);
     p[24]=(0.55+0.8*bass)/(strings*srate);
     p[25]=0.56*bass;
     p[26]=ceil(srate*(0.012-0.007*p[4]));
     p[27]=0;
-    p[28]=1-pf_slew((0.165-0.090*treble)*(220/hz)^0.17);
+    p[28]=1-pf_slew((0.165-0.090*treble)*(1-0.52*bright)*(220/hz)^0.17);
     p[29]=min(1.8,max(0.55,(hz/200)^0.32));
+    p[29]*=1-0.27*bright;
     p[16]=strings;
-    p[17]=trim*(0.71+0.29*treble)*min(1.65,(hz/240)^0.12)/strings;
+    p[17]=trim*(1+0.22*bright)*(0.71+0.29*treble)*min(1.65,(hz/240)^0.12)/strings;
   );
   k=0; n=1; p[18]=0;
   loop(mode_count/strings,
-    loss=1+(0.12+0.22*treble)*(n-1)+(0.003+0.006*treble+0.006*bass)*(n-1)^2;
+    ratio=n*sqrt(1+stiff*(n*n-1));
     // Finite felt width attenuates short wavelengths.
     // Coordinates face the bridge, opposite the hammer end.
     hit ? weight=sin($pi*n*(1-strike))/sqrt(n)/(1+((n-1)*hz*(1.4-hard)/width)^2);
     j=0;
     loop(strings,
-      offset=j-(strings-1)*0.5;
-      // Slight core differences let upper partials drift independently
-      // without moving the fundamental of the unison.
-      ratio=n*sqrt(1+stiff*(1+0.045*offset)*(n*n-1));
-      dt=step*ratio*pf_cents(offset*spread);
-      pf_mode_set(q,dt,life/(loss*(1+0.12*j)));
+      offset=(j-(strings-1)*0.5)*spread;
+      dt=step*ratio*pf_cents(offset);
+      loss=(1+(0.12+0.22*treble)*(n-1)+(0.003+0.006*treble)*(n-1)^2)*(1+0.12*j);
+      pf_mode_set(q,dt,life/loss);
       hit ? (
         q[2]=q[3]=0;
         b[k]=weight;
@@ -244,6 +247,7 @@ function piano_strike(p,q,b) local(impulse,i,tone,speed) (
     p[7]-=impulse;
     p[19]+=impulse;
     shock+=impulse*p[4];
+    attack_force+=impulse*p[4]*attack_gain[p/stride];
     p[27]+=impulse;
     p[8]=i=tone=0;
     loop(p[18],
@@ -340,7 +344,7 @@ pf_modes_refresh(slider3,slider4);
 @sample
 pf_layer_begin(0);
 piano_rail();
-shock=p=low_sum=sum=send=raised=0; modes=mode_start;
+attack_force=shock=p=low_sum=sum=send=raised=0; modes=mode_start;
 loop(voices,
   p[0] ? (
     step=pf_pitch(p);
@@ -355,7 +359,7 @@ loop(voices,
     voice=tone*p[17]*p[10]*level;
     p[19]>0.000001 ? (
       p[19]*=1-knock_decay;
-      voice+=p[19]*knock_gain*pf_noise()*level;
+      voice+=p[19]*knock_gain*(1+5*attack_gain[p/stride])*pf_noise()*level;
     );
     p[26]>0 && (p[26]-=1)==0 ? shock+=0.32*p[4]^2;
     p[27]>0.000001 ? voice+=piano_prompt(p,modes)*p[17]*level;
@@ -368,6 +372,7 @@ resonance=piano_resonance(send,raised);
 mechanism=piano_action();
 shock_state+=shock_rate*(shock*srate/48000-shock_state);
 impact=210*pf_body_radiate(frame,3,shock_state);
+impact+=150*pf_body_radiate(attack_board,3,attack_force*srate/48000);
 // Restore 1.35 dB for felt loss at ordinary playing levels.
 piano_out=0.59386*piano_board(sum+resonance+mechanism+impact,low_sum)*layer_gain;
 piano_gain=pf_crown(piano_gain,abs(piano_out),ceiling,recovery);
