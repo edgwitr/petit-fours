@@ -181,6 +181,16 @@ side+=0.59386*layer_gain*ring_side;
     p[1]>=first_open && p[1]<=108 ? own[p[1]-first_open]+=voice;""").replace(pickup, signal+pickup)
 
 
+def balance_treble(code):
+    """AS: reduce the extra partial send and sustain the centre treble string."""
+    send = '(23-17*min(1,max(0,(p[1]-91)/9)))'
+    hold = 'hold[voices+p/stride]=3.1*tail;'
+    assert code.count(send) == code.count(hold) == 1
+    # Let the second partial bloom around C6/E6 without boosting the attack.
+    return code.replace(send, '(2+8*max(0,1-((p[1]-86)/5)^2)*upper_feed[p/stride])').replace(hold, hold+"""
+    hold[voices+p/stride]+=6*max(0,1-abs(p[1]-96)/6);""")
+
+
 def direct_action(code, close=False):
     """Hear the existing frame and action directly, outside bridge feedback."""
     output = 'piano_out=0.59386*(radiated+'
@@ -214,6 +224,7 @@ board_trials = {
     '--contrast': ('Contrast', 'AF', 'AH', 'AI'),
     '--bloom': ('Bloom', 'AF', 'AJ'),
     '--unison': ('Unison', 'AJ', 'AK', 'AL', 'AM'),
+    '--balance': ('Balance', 'AQ', 'AR', 'AS'),
     '--open': ('Open', 'AO', 'AP', 'AQ'),
     '--rim': ('Rim', 'AM', 'AN', 'AO'),
 }
@@ -221,7 +232,7 @@ option = sys.argv[1] if len(sys.argv) > 1 else ''
 compare_hold = option in board_trials
 reference = compare_hold or compare_ring or sys.argv[1:2] == ['--reference']
 if reference and len(sys.argv) > 3:
-    sys.exit('usage: piano_attack.py (--reference | --ring | --hold | --knock | --width | --shimmer | --action | --contrast | --bloom | --unison | --rim | --open) [DIRECTORY_WITH_IOWA_MF_AIFF]')
+    sys.exit('usage: piano_attack.py (--reference | --ring | --hold | --knock | --width | --shimmer | --action | --contrast | --bloom | --unison | --rim | --open | --balance) [DIRECTORY_WITH_IOWA_MF_AIFF]')
 compare_board = reference or sys.argv[1:] == ['--board']
 if not (compare_board or compare_tail or compare_strike) and len(sys.argv)>1:
     versions.append(('T Strings', Path(sys.argv[1]).read_text()))
@@ -289,6 +300,7 @@ if compare_board:
             ab = treble_unison(wider)
             ac = sustained_unison(ab)
             title, *labels = board_trials[option]
+            use_rim = option in ('--rim', '--open', '--balance')
             filename = f'Piano-{title}.RPP'
             sounds = {'AB': ab, 'AC': ac}
             for label, parent, transform in [('AD', 'AC', hammer_frame), ('AE', 'AD', stereo_board),
@@ -300,21 +312,25 @@ if compare_board:
                 sounds['AG'] = direct_action(sounds['AF'])
             if 'AH' in labels:
                 sounds['AH'] = direct_action(sounds['AF'], close=True)
-            if set(labels).intersection(('AI', 'AJ', 'AM', 'AO')):
+            if use_rim or option in ('--contrast', '--bloom', '--unison'):
                 # AJ isolates AI's board from its close action pickup.
                 sounds['AJ'] = shimmer_board(sounds['AE'], partials=23, width=2.75)
             if 'AI' in labels:
                 sounds['AI'] = direct_action(sounds['AJ'], close=True)
-            if 'AM' in labels or 'AO' in labels:
+            if use_rim or option == '--unison':
                 sounds['AK'] = closer_unison(sounds['AJ'])
                 sounds['AL'] = softer_partials(sounds['AJ'])
                 sounds['AM'] = softer_partials(sounds['AK'])
-            if 'AO' in labels:
+            if use_rim:
                 sounds['AN'] = rim_reflections(sounds['AM'], 0.60)
                 sounds['AO'] = rim_reflections(sounds['AM'], 1.15)
-            if option == '--open':
+            if option in ('--open', '--balance'):
                 sounds['AP'] = open_strings(sounds['AO'])
                 sounds['AQ'] = open_strings(sounds['AO'], duplex=True)
+                if option == '--balance':
+                    # Scale both pickups before the rim, leaving AO's direct sound alone.
+                    sounds['AR'] = sounds['AQ'].replace('0.59386*layer_gain*ring_', '0.05*0.59386*layer_gain*ring_')
+                    sounds['AS'] = balance_treble(sounds['AR'])
             versions = [(label, sounds[label]) for label in labels]
             if option == '--unison':
                 # Recorded metadata comes from the original reference set.
@@ -332,7 +348,7 @@ if compare_board:
                     ('A5', 81, 'e846a6c12058ec8b', 10052, -40.22, -31.77, -30.45, -30.53, -28.32, -26.26, -26.25, -26.07, -22.48, -22.57),
                     ('G6', 91, '4ba2516bd67b315b', 8861, -45.49, -30.49, -30.12, -30.41, -30.03, -28.86, -28.81, -27.70, -25.54, -26.19),
                 ]
-                if 'AO' in labels:
+                if use_rim:
                     recordings.update({t[1]: t[:5] for t in takes})
                     # AM, AN, AO. Start at C7, then check E7 and AJ's lower range.
                     levels = {96: (-26.75, -26.07, -25.27),
@@ -340,13 +356,20 @@ if compare_board:
                               84: (-24.83, -25.45, -25.49),
                               88: (-24.08, -24.32, -23.77),
                               81: (-22.57, -22.48, -22.23)}
-                    if option == '--open':
+                    if option in ('--open', '--balance'):
                         # AO, AP, AQ. Same held keys and reference offsets as --rim.
                         levels = {96: (-25.27, -24.93, -25.32),
                                   100: (-30.75, -30.77, -31.27),
                                   84: (-25.49, -24.40, -24.70),
                                   88: (-23.77, -23.68, -24.23),
                                   81: (-22.23, -21.11, -21.27)}
+                    if option == '--balance':
+                        # AQ, AR, AS.
+                        levels = {96: (-25.32, -25.14, -22.64),
+                                  100: (-31.27, -30.92, -30.08),
+                                  84: (-24.70, -25.50, -25.65),
+                                  88: (-24.23, -23.84, -23.87),
+                                  81: (-21.27, -22.22, -22.36)}
                     takes = [(*recordings[key], *db) for key, db in levels.items()]
                 else:
                     takes = [(*take[:5], *(take[5+columns.index(label)] for label in labels)) for take in takes]
