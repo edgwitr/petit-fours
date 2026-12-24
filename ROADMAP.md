@@ -1,6 +1,6 @@
 # Petit Fours 開発ロードマップ
 
-2026-12-24 更新。**第一期の設計課題は完了。第二期は①物理モデリングと② MIDI の比較を並行中。** 試聴の合間に[プロジェクト構造の改善](#第二期の並行作業とプロジェクト構造の改善)を進める。分野別の残件と配布前の確認は引き続き追跡する。
+2026-12-24 更新。**第一期の設計課題は完了。第二期は①物理モデリングと② Patisserie の Notes 端子設計を並行中。** 試聴の合間に[プロジェクト構造の改善](#第二期の並行作業とプロジェクト構造の改善)を進める。分野別の残件と配布前の確認は引き続き追跡する。
 
 [実装記録](DEVELOPMENT-HISTORY.md) ｜ [実機確認](GUI-CHECKS.md) ｜ [検査の実行](tests/README.md) ｜ [制作・試奏のルール](AGENTS.md) ｜ [操作の棚卸し](Design/Simplicity.md) ｜ [製品比較の記録](Design/ProductAudit.md)
 
@@ -16,7 +16,7 @@
 ### 第二期　楽器の音と制作の部品
 
 1. **進行中**　[物理モデリング](#物理モデリング)。Mallet は音板 4 種を試作済み。Pudding Piano は [W の実測](DEVELOPMENT-HISTORY.md#pudding-piano-w-の音域別比較2026-12-24)と試聴評価 78 点を次の比較基準にする。Cello と Bow は一旦保留。
-2. **実機比較済み・制作検証待ち**　[MIDI の拡充候補](#音楽を組み立てる部品)。単体 Tapioca に MIDI Snap を追加。次は既存曲で使い、同音への集約と再打鍵の扱いを確認する。外部入力の確率処理は用途が固まるまで保留。
+2. **設計中**　[MIDI の拡充候補](#音楽を組み立てる部品)は単体利用と内部配線を別々に評価する。単体は同梱 FX と Tapioca の MIDI Snap を活用。Patisserie は [Notes 端子](Design/Patisserie.md#第二期の設計案-notes-端子) → 和音生成 → 分散・確率の順に検証する。
 3. **その後**　採用した部品を実際の曲で検証し、[音色・デモと配布](#演奏導入リリース)へつなぐ。Pantry の移設確認、Lua のキー対応表、Waffle の実出力測定は分野別に残す。新しい制作画面を前提にしない。
 
 ### 第二期の並行作業とプロジェクト構造の改善
@@ -111,15 +111,18 @@
 
 1. **MIDI**。REAPER 7.86 の[同一入力による無音比較](tests/midi_compare.py)。チャンネル 2 の 61・62 と 3 の 61 を保持し、離鍵と CC64 を送った。以下はイベント比較に基づく判断。タイミング精度と確率の分布は未測定。
 
-   | 用途 | 判断と設定例 |
-   | --- | --- |
-   | 分散和音・和音生成 | 単一チャンネルなら同梱 Arpeggiator の Up、Rate 1、Chorderizer の +4 / +7。どちらも今回の出力は ch 1。 |
-   | 音階補正 | Map To Key の C では 3 音とも ch 1 の 62。複数チャンネルを保持する用途に単体 [Tapioca](Effects/pearl.jsfx) の MIDI Snap を採用。同じ ch の同音だけを束ねた。Patisserie とは [音階と最近音の計算](Effects/pitch.jsfx-inc) を共有。 |
-   | 強弱・タイミング | 同梱 Velocity Control の倍率 0.5 で 83 → 41、87 → 43。揺らぎは Velocity and Timing Humanizer、一定の遅れは MIDI Delay の 50 ms。 |
-   | 反復 | 同梱 Note Repeater の Size 1 beat。出力は ch 1。複数 ch の反復は保留。 |
-   | 振り分け | 同梱 Note Filter の下限 62、CC 通過。特定音の移送は Route Note To Channel で 61 → ch 5、トラック間は標準 Send。 |
-   | 確率 | 自前のステップ列には Megababy の確率指定を使う。空パターンでは入力が通過。外部入力を確率で間引く処理は用途待ち。 |
+   | 用途 | 単体の判断と設定例 | Patisserie 内部での判断 |
+   | --- | --- | --- |
+   | 分散和音・和音生成 | 単一チャンネルなら同梱 Arpeggiator の Up、Rate 1、Chorderizer の +4 / +7。どちらも今回の出力は ch 1。 | 優先。和音全体を声の割り当て前に加工する。 |
+   | 音階補正 | Map To Key の C では 3 音とも ch 1 の 62。複数チャンネルを保持する用途に単体 [Tapioca](Effects/pearl.jsfx) の MIDI Snap を採用。同じ ch の同音だけを束ねた。Patisserie とは [音階と最近音の計算](Effects/pitch.jsfx-inc) を共有。 | 既存の声別 CV 補正は維持。分散前の和音補正は別途検討。 |
+   | 強弱・タイミング | 同梱 Velocity Control の倍率 0.5 で 83 → 41、87 → 43。揺らぎは Velocity and Timing Humanizer、一定の遅れは MIDI Delay の 50 ms。 | 強弱は既存の CV 演算を先に試す。発音時刻の移動は Notes の予約処理待ち。 |
+   | 反復 | 同梱 Note Repeater の Size 1 beat。出力は ch 1。複数 ch の反復は保留。 | 分散とクロック・再発音を共有できるか検証。 |
+   | 振り分け | 同梱 Note Filter の下限 62、CC 通過。特定音の移送は Route Note To Channel で 61 → ch 5、トラック間は標準 Send。 | Notes の分岐と条件付きの振り分けを区別。後者は用途待ち。 |
+   | 確率 | 自前のステップ列には Megababy の確率指定を使う。空パターンでは入力が通過。外部入力を確率で間引く処理は用途待ち。 | 優先。Gate の間引きと押鍵単位の採否を分ける。 |
 
+   - [x] [Notes の設計](Design/Patisserie.md#第二期の設計案-notes-端子)と[無音の参照モデル](tests/notes.py)。標準 FX を前段に挿せるだけでは内部の要件を満たした扱いにしない。
+   - [ ] Keyboard → Voices の直結・切断、型と循環の拒否、保存復元を JSFX で確認。次に和音生成を挿し、同音の逆順離鍵、ペダル、発音枠の再利用を実機検証。
+   - [ ] 分散・確率と共通クロックを試し、再配線時の消音と負荷を測る。単体 MIDI Snap の再打鍵は既存曲で確認。
    - [x] MIDI Snap の出力 6 イベントが一致。離鍵まで補正先を固定。内部試験でモード変更、再打鍵、別バス、ポリフォニック・プレッシャー、All Notes Off も検査。
    - [x] [ユークリッドリズム](Actions/waffle/rhythm.lua) の打点と MIDI 変換を分離し、[Waffle の読み書きで検査](tests/rhythm.lua)。1〜128 分割、休符、全打、回転を含む。単独の Lua 試作。
    - [x] [Rhythm](Actions/README.md#リズムを作る) から Waffle の空セルと標準 MIDI アイテムへ出力。[REAPER 7.86 の無音試験](tests/rhythm_reaper.lua) で Biscuit の 13 分割 5 打を 960 PPQ で比較し、ティック単位の丸めを統一。既存セル・アイテムの保護、Undo / Redo、保存後の再読込を確認した。音声の比較は未実施。
