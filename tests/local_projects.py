@@ -27,7 +27,7 @@ if all((steinway/f'mf{note}.aiff').is_file() for note in notes):
     cases.extend(['piano_attack --reference', 'piano_attack --ring'])
 hold_notes = {'C6': 84, 'E6': 88, 'D6': 86, 'A5': 81, 'G6': 91}
 if all((steinway/f'mf{note}.aiff').is_file() for note in hold_notes):
-    cases.append('piano_attack --hold')
+    cases.extend(['piano_attack --hold', 'piano_attack --knock'])
 
 
 def snapshot():
@@ -59,12 +59,13 @@ def check(case, folder):
         assert refs and all(Path(ref).name == ref for ref in refs), case
         used.update(refs)
     assert used == {p.name for p in local.glob('*.jsfx')}, case
-    if case in ('piano_attack --reference', 'piano_attack --ring', 'piano_attack --hold'):
-        keys = hold_notes if case.endswith('--hold') else notes
+    if case in ('piano_attack --reference', 'piano_attack --ring', 'piano_attack --hold', 'piano_attack --knock'):
+        keys = hold_notes if case.endswith(('--hold', '--knock')) else notes
         order = list(reversed(keys)) if case.endswith('--ring') else list(keys)
         labels = {'--reference': ('Steinway mf', 'W', 'AA'),
                   '--ring': ('Steinway mf', 'AA', 'AB'),
-                  '--hold': ('Steinway mf', 'AB', 'AC')}[args[0]]
+                  '--hold': ('Steinway mf', 'AB', 'AC'),
+                  '--knock': ('Steinway mf', 'AC', 'AD')}[args[0]]
         tracks = text.split('  <TRACK')[1:]
         assert len(tracks) == 3*len(keys)
         for i, track in enumerate(tracks):
@@ -76,8 +77,9 @@ def check(case, folder):
             else:
                 assert f'E 0 90 {keys[note]:02x} 5a' in track
                 effect = (local/refs[2*(i//3)+i%3-1]).read_text()
-                assert ('piano_out-side' in effect) == (label in ('AB', 'AC'))
-                assert ('hold_rate=' in effect) == (label == 'AC')
+                assert ('piano_out-side' in effect) == (label in ('AB', 'AC', 'AD'))
+                assert ('hold_rate=' in effect) == (label in ('AC', 'AD'))
+                assert ('frame+10,465,' in effect) == (label == 'AD')
     if case == 'piano_attack --strike':
         tracks = text.split('  <TRACK')[1:]
         assert len(tracks) == 15

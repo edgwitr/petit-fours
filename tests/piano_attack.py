@@ -60,15 +60,29 @@ hold_rate=pf_slew(0.32);""")
     upper_sum+=voice*upper_feed[p/stride];""")
 
 
+def hammer_frame(code):
+    """AD: let a short frame response carry more of the contact sound."""
+    for before, after in (
+        ('frame,96,0.092,0.80', 'frame,96,0.092,0.18'),
+        ('frame+5,172,0.070,0.56', 'frame+5,172,0.070,0.14'),
+        ('frame+10,307,0.041,0.38', 'frame+10,465,0.050,0.70'),
+        ('knock_gain=0.30*', 'knock_gain=0.075*'),
+    ):
+        assert code.count(before) == 1
+        code = code.replace(before, after)
+    return code
+
+
 # Pass the 71b84df JSFX to audition the full range at the same hardness.
 versions = []
 compare_tail = sys.argv[1:] == ['--tail']
 compare_strike = sys.argv[1:] == ['--strike']
 compare_ring = sys.argv[1:2] == ['--ring']
-compare_hold = sys.argv[1:2] == ['--hold']
+compare_knock = sys.argv[1:2] == ['--knock']
+compare_hold = compare_knock or sys.argv[1:2] == ['--hold']
 reference = compare_hold or compare_ring or sys.argv[1:2] == ['--reference']
 if reference and len(sys.argv) > 3:
-    sys.exit('usage: piano_attack.py (--reference | --ring | --hold) [DIRECTORY_WITH_IOWA_MF_AIFF]')
+    sys.exit('usage: piano_attack.py (--reference | --ring | --hold | --knock) [DIRECTORY_WITH_IOWA_MF_AIFF]')
 compare_board = reference or sys.argv[1:] == ['--board']
 if not (compare_board or compare_tail or compare_strike) and len(sys.argv)>1:
     versions.append(('T Strings', Path(sys.argv[1]).read_text()))
@@ -134,7 +148,8 @@ if compare_board:
         elif compare_hold:
             filename = 'Piano-Hold.RPP'
             ab = treble_unison(wider)
-            versions = [('AB', ab), ('AC', sustained_unison(ab))]
+            ac = sustained_unison(ab)
+            versions = [('AB', ab), ('AC', ac)]
             takes = [
                 ('C6', 84, '897480810c72f06e', 13295, -42.78, -30.85, -28.68),
                 ('E6', 88, '04994729611273ff', 8743, -38.99, -29.40, -28.10),
@@ -142,6 +157,12 @@ if compare_board:
                 ('A5', 81, 'e846a6c12058ec8b', 10052, -40.22, -31.77, -30.45),
                 ('G6', 91, '4ba2516bd67b315b', 8861, -45.49, -30.49, -30.12),
             ]
+            if compare_knock:
+                filename = 'Piano-Knock.RPP'
+                versions = [('AC', ac), ('AD', hammer_frame(ac))]
+                ad_levels = {84: -28.78, 88: -28.25, 86: -28.63, 81: -30.53, 91: -30.41}
+                takes = [(note, key, digest, frame, recorded, level, ad_levels[key])
+                         for note, key, digest, frame, recorded, _, level in takes]
         rpp += '  SAMPLERATE 48000 1 0\n  ZOOM 34 0 0\n'
         directory = Path(sys.argv[2]) if len(sys.argv) == 3 else fx.parent/'Examples/Media/Steinway-B'
         for note, key, digest, frame, recorded, *levels in takes:
