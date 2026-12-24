@@ -9,13 +9,45 @@ from probe_project import LocalProject
 src = (fx/'financier.jsfx').read_text()
 trial = LocalProject('PianoAttack')
 
+def treble_unison(code):
+    """AB audition only. Read the three existing fundamentals before summing."""
+    def change(before, after):
+        nonlocal code
+        assert code.count(before) == 1
+        code = code.replace(before, after)
+
+    # Let the outer strings drift apart. Keep the centre at concert pitch.
+    change('240/hz);', '240/hz)+min(3.2,5.7*treble^2);')
+    # Retain more bridge motion once the top notes lose their prompt attack.
+    change('p[24]=(0.55', '''p[23]+=0.34*min(1,max(0,(p[1]-93)/5));
+    p[24]=(0.55''')
+    change('upper_sum=shock=', 'side=upper_sum=shock=')
+    change('    upper_sum+=voice*upper_feed[p/stride];', """
+    // Project the same motion into a centred core and a lateral difference.
+    // Both start at zero when the strings move together.
+    bite=attack_gain[p/stride];
+    transfer=p[10]+ring[p/stride]*transfer*transfer*transfer
+             +p[27]*(p[29]+rise[p/stride]*upper_feed[p/stride]);
+    transfer*=bite*p[17]*level;
+    voice+=0.38*transfer*(2*modes[7]-modes[3]-modes[11]);
+    side+=0.39*transfer*(modes[3]-modes[11]);
+    upper_sum+=voice*upper_feed[p/stride];""")
+    change('piano_gain=pf_crown(piano_gain,abs(piano_out),ceiling,recovery);',
+           """side*=0.59386*layer_gain;
+piano_gain=pf_crown(piano_gain,abs(piano_out)+abs(side),ceiling,recovery);""")
+    change('spl0=spl1=piano_out*piano_gain;', """spl0=(piano_out+side)*piano_gain;
+spl1=(piano_out-side)*piano_gain;""")
+    return code
+
+
 # Pass the 71b84df JSFX to audition the full range at the same hardness.
 versions = []
 compare_tail = sys.argv[1:] == ['--tail']
 compare_strike = sys.argv[1:] == ['--strike']
-reference = sys.argv[1:2] == ['--reference']
+compare_ring = sys.argv[1:2] == ['--ring']
+reference = compare_ring or sys.argv[1:2] == ['--reference']
 if reference and len(sys.argv) > 3:
-    sys.exit('usage: piano_attack.py --reference [DIRECTORY_WITH_IOWA_MF_AIFF]')
+    sys.exit('usage: piano_attack.py (--reference | --ring) [DIRECTORY_WITH_IOWA_MF_AIFF]')
 compare_board = reference or sys.argv[1:] == ['--board']
 if not (compare_board or compare_tail or compare_strike) and len(sys.argv)>1:
     versions.append(('T Strings', Path(sys.argv[1]).read_text()))
@@ -72,6 +104,11 @@ if compare_board:
             ('E7', 100, '7bade370ef37f110', 4463, -49.08, -35.5, -35.4),
         ]
         filename = 'Piano-Reference.RPP'
+        if compare_ring:
+            filename = 'Piano-Ring.RPP'
+            versions = [('AA', wider), ('AB', treble_unison(wider))]
+            takes.reverse()
+            ab_levels = {100: -34.92, 96: -30.81, 93: -30.99, 88: -29.40, 84: -30.85}
         rpp += '  SAMPLERATE 48000 1 0\n  ZOOM 34 0 0\n'
         directory = Path(sys.argv[2]) if len(sys.argv) == 3 else fx.parent/'Examples/Media/Steinway-B'
         for note, key, digest, frame, recorded, w, aa in takes:
@@ -82,7 +119,8 @@ if compare_board:
                 sys.exit(f'Uncalibrated recording: {path}')
             # Keep the first 10 ms before the onset. Fade before the next key.
             cases.append((f'{note} Steinway mf', None, (path, frame), recorded))
-            for (label, code), db in zip(versions, (w, aa)):
+            levels = (aa, ab_levels[key]) if compare_ring else (w, aa)
+            for (label, code), db in zip(versions, levels):
                 cases.append((f'{note} {label}', code, [(0, 168, key, 90)], db))
     else:
         sections = [(label, [(48*i, 42, k, 90) for i, k in enumerate(notes)])

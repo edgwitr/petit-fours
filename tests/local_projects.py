@@ -24,7 +24,7 @@ cases = [
 steinway = fx.parent/'Examples/Media/Steinway-B'
 notes = {'C6': 84, 'E6': 88, 'A6': 93, 'C7': 96, 'E7': 100}
 if all((steinway/f'mf{note}.aiff').is_file() for note in notes):
-    cases.append('piano_attack --reference')
+    cases.extend(['piano_attack --reference', 'piano_attack --ring'])
 
 
 def snapshot():
@@ -56,17 +56,22 @@ def check(case, folder):
         assert refs and all(Path(ref).name == ref for ref in refs), case
         used.update(refs)
     assert used == {p.name for p in local.glob('*.jsfx')}, case
-    if case == 'piano_attack --reference':
+    if case in ('piano_attack --reference', 'piano_attack --ring'):
+        ring = case.endswith('--ring')
+        order = list(reversed(notes)) if ring else list(notes)
+        labels = ('Steinway mf', 'AA', 'AB') if ring else ('Steinway mf', 'W', 'AA')
         tracks = text.split('  <TRACK')[1:]
         assert len(tracks) == 3*len(notes)
         for i, track in enumerate(tracks):
-            note = list(notes)[i//3]
-            label = ('Steinway mf', 'W', 'AA')[i%3]
+            note = order[i//3]
+            label = labels[i%3]
             assert f'NAME "{note} {label}"' in track and f'POSITION {2*i}\n' in track
             if i%3 == 0:
                 assert f'FILE "{steinway}/mf{note}.aiff"' in track and '<JS ' not in track
             else:
                 assert f'E 0 90 {notes[note]:02x} 5a' in track
+                effect = (local/refs[2*(i//3)+i%3-1]).read_text()
+                assert ('piano_out-side' in effect) == (label == 'AB')
     if case == 'piano_attack --strike':
         tracks = text.split('  <TRACK')[1:]
         assert len(tracks) == 15
