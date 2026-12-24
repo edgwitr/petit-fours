@@ -1,11 +1,12 @@
-// Shared eight-note amplitude envelope. Import math, env, voice and midi first.
+// Shared amplitude envelope. Import math, env, voice and midi first.
 @init
-function pf_layer_init(db,width) (
-  pf_midi_init(8,width,0);
+function pf_layer_init_voices(db,width,count) (
+  pf_midi_init(count,width,0);
   layer_slew=pf_slew(0.005);
   layer_gain=pf_gain(db);
   ext_tail_size=-1;
 );
+function pf_layer_init(db,width) (pf_layer_init_voices(db,width,8););
 function pf_layer_block(a,d,s,r,db) (
   layer_attack=pf_env_attack(a);
   layer_decay=pf_env_decay(d);

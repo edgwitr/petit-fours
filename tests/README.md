@@ -13,7 +13,7 @@
 | MIDI 比較 | `python3 -B tests/midi_compare.py` | MIDI.RPP を先頭から再生。先頭トラックの QA output が PASS 6 events。右表はスクリプトの順に件数と先頭 2 イベント。SnapTest.RPP で両配色・2 幅を確認 |
 | 単体製品 | `python3 -B tests/standalone.py` | 出力された RPP を開き、保存・再読込・再保存してから同じコマンドに `--check RPPのパス` を追加 |
 | 物理モデル | `python3 -B tests/physical.py 48000` | 楽器ごとに出力された RPP を開き、FX の検査結果を見る |
-| ピアノの負荷 | `python3 -B tests/piano_load.py --velocity 90` | 48 / 96 kHz の各 RPP で負荷とピークを確認 |
+| ピアノの負荷 | `python3 -B tests/piano_load.py --velocity 90` | 48 / 96 kHz の各 RPP で 16 声、ペダル有無の負荷とピークを確認 |
 | ピアノの試聴 | `python3 -B tests/piano_attack.py` | 音が出る。比較する JSFX のパスを末尾に追加できる |
 
 ## 検査用 JSFX の置き場所

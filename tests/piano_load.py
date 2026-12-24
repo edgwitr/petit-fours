@@ -34,11 +34,11 @@ sample = re.sub(r'slider(\d)', r'qa_param[\1]', sample)
 code = (title+head.split('\n',1)[1]+'''
 qa_velocity='''+str(args.velocity)+''';
 qa_param=pf_reserve(7);
-qa_keys=pf_reserve(8);
-mem_set_values(qa_keys,0,7,12,16,19,23,26,31);
+qa_keys=pf_reserve(16);
+mem_set_values(qa_keys,0,7,12,16,19,23,26,31,2,5,9,14,17,21,24,28);
 qa_result=pf_reserve(12);
 memset(qa_result,0,12);
-qa_case=qa_hit=qa_fail=0; pf_gain_limit=pf_gain(-0.999);
+qa_case=qa_hit=0; qa_fail=voices!=16; pf_gain_limit=pf_gain(-0.999);
 @sample
 spl0=spl1=0;
 @gfx 640 280
@@ -52,14 +52,14 @@ qa_case<6 ? (
     qa_j=0; loop(24, sympathetic[4*qa_j+2]=sympathetic[4*qa_j+3]=0; qa_j+=1;);
     ring_left=0; layer_gain=layer_target; piano_gain=1;
   );
-  // Same 8-note voicing over 12 roots. Discard one warmup chord for timing.
+  // Full voice pool over 12 roots. Discard one warmup chord for timing.
   qa_root=36+(qa_hit*7)%12;
   qa_i=0; qa_len=srate/8;
   qa_start=time_precise();
   loop(qa_len,
     qa_i==0 || qa_i==floor(qa_len*0.75) ? (
       qa_j=0;
-      loop(8,
+      loop(16,
         pf_midi_event(qa_i==0 ? 144 : 128,qa_root+qa_keys[qa_j],qa_velocity);
         qa_j+=1;
       );
@@ -77,7 +77,7 @@ qa_case<6 ? (
   );
 );
 gfx_x=14; gfx_y=12;
-gfx_printf("%d Hz    Vel %d    %s    peak / DSP time as %% of audio",srate,qa_velocity,
+gfx_printf("%d Hz    Vel %d    %d voices    %s    peak / DSP %%",srate,qa_velocity,voices,
   qa_case<6 ? "Running" : qa_fail ? "FAIL" : "PASS");
 qa_row=0;
 loop(6,

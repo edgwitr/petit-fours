@@ -24,9 +24,8 @@ out_pin:Left
 out_pin:Right
 
 @init
-// The shared layer owns allocation and stealing. 8 x 32 fills [0,bends).
 // Keep per-voice extras outside this pool and reset them on a new stamp.
-pf_layer_init(slider6,32);
+pf_layer_init_voices(slider6,32,16);
 // Shared frame response to hammer force and a delayed key stop.
 frame=pf_reserve(15);
 memset(frame,0,15);

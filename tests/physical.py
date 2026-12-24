@@ -38,10 +38,19 @@ for name in PHYSICAL:
     expression = ''
     if name == 'financier':
         retrigger = """
-      // The ninth press steals the oldest slot. The first note-off
+      qa_i==0 ? (
+        qa_slot=0;
+        loop(voices,
+          !(qa_slot[0] && qa_slot[11]==1 && qa_slot[14]==qa_slot[3]
+            && qa_slot[18]>0 && qa_slot[9]>0) ? qa_bad=1;
+          qa_slot+=stride;
+        );
+        !(event_limit-events==32768*4 && frame==event_limit) ? qa_bad=1;
+      );
+      // The seventeenth press steals the oldest slot. The first note-off
       // belongs to the stolen press, so the replacement must stay live.
       qa_i==floor(0.12*srate) ? (
-        !(voices==8 && voices*stride<=bends && 0[1]==45 && 0[11]==2
+        !(voices==16 && voices*stride<=bends && 0[1]==45 && 0[11]==2
           && 0[14]==age && 0[9]>0) ? qa_bad=1;
       );
       qa_i==floor(0.18*srate) ? (
@@ -601,7 +610,7 @@ loop(qa_rows,
     qa_i=qa_chord=0;
     '''+block+'''
     loop(ceil(srate*0.75),
-      qa_i==0 ? (qa_n=0; loop(8, pf_midi_event(144,45+qa_n*4,90); qa_n+=1;););
+      qa_i==0 ? (qa_n=0; loop(voices, pf_midi_event(144,45+floor(32*qa_n/voices),90); qa_n+=1;););
       qa_i==floor(0.12*srate) ? pf_midi_event(144,45,100);
       qa_i==floor(0.18*srate) ? pf_midi_event(128,45,0);
       qa_i==floor(0.25*srate) ? pf_midi_event(176,123,0);
@@ -614,7 +623,7 @@ loop(qa_rows,
     !(qa_chord>0.001 && qa_chord<1) ? qa_bad=1;
     '''+expression+'''
 );
-gfx_x=20; gfx_y=68+40*qa_rows; gfx_printf("8 voices + retrigger: %.4f peak",qa_chord);
+gfx_x=20; gfx_y=68+40*qa_rows; gfx_printf("%d voices + retrigger: %.4f peak",voices,qa_chord);
 gfx_x=20; gfx_y=93+40*qa_rows;
 '''+('gfx_printf("Body impulse: %.6f at 10+ ms, %.8f at 350+ ms",qa_tail,qa_late);' if body else '')+'''
 gfx_x=20; gfx_y=118+40*qa_rows;
