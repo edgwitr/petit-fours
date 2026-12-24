@@ -27,7 +27,8 @@ if all((steinway/f'mf{note}.aiff').is_file() for note in notes):
     cases.extend(['piano_attack --reference', 'piano_attack --ring'])
 hold_notes = {'C6': 84, 'E6': 88, 'D6': 86, 'A5': 81, 'G6': 91}
 board_labels = {'--hold': ('AB', 'AC'), '--knock': ('AC', 'AD'),
-                '--width': ('AD', 'AE'), '--shimmer': ('AE', 'AF')}
+                '--width': ('AD', 'AE'), '--shimmer': ('AE', 'AF'),
+                '--action': ('AF', 'AG')}
 if all((steinway/f'mf{note}.aiff').is_file() for note in hold_notes):
     cases.extend(f'piano_attack {option}' for option in board_labels)
 
@@ -77,12 +78,19 @@ def check(case, folder):
             else:
                 assert f'E 0 90 {keys[note]:02x} 5a' in track
                 effect = (local/refs[2*(i//3)+i%3-1]).read_text()
-                assert ('piano_out-side' in effect) == (label in ('AB', 'AC', 'AD', 'AE', 'AF'))
-                assert ('hold_rate=' in effect) == (label in ('AC', 'AD', 'AE', 'AF'))
-                assert ('frame+10,465,' in effect) == (label in ('AD', 'AE', 'AF'))
-                assert ('side_low' in effect) == (label in ('AE', 'AF'))
-                assert ('voice+=6*transfer' in effect) == (label == 'AF')
-                assert ('1.58*(lateral-side_low)' in effect) == (label == 'AF')
+                assert ('piano_out-side' in effect) == (label in ('AB', 'AC', 'AD', 'AE', 'AF', 'AG'))
+                assert ('hold_rate=' in effect) == (label in ('AC', 'AD', 'AE', 'AF', 'AG'))
+                assert ('frame+10,465,' in effect) == (label in ('AD', 'AE', 'AF', 'AG'))
+                assert ('side_low' in effect) == (label in ('AE', 'AF', 'AG'))
+                assert ('voice+=6*transfer' in effect) == (label in ('AF', 'AG'))
+                assert ('1.58*(lateral-side_low)' in effect) == (label in ('AF', 'AG'))
+                assert ('action_mid=' in effect) == (label == 'AG')
+                assert ('side=(action_side+' in effect) == (label == 'AG')
+                if label == 'AG':
+                    baseline = (local/refs[2*(i//3)]).read_text()
+                    # The direct pickup belongs after the bridge and board.
+                    end = 'radiated=piano_board(sum+resonance+mechanism+impact,low_sum);'
+                    assert end in effect and effect.split('@init')[1].split(end)[0] == baseline.split('@init')[1].split(end)[0]
     if case == 'piano_attack --strike':
         tracks = text.split('  <TRACK')[1:]
         assert len(tracks) == 15
