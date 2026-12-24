@@ -1,7 +1,8 @@
 """Measure the local AT prototype, then build 88-key Steinway comparisons.
 
 Run piano_attack.py --survey, render AT-Measure.RPP in REAPER with its saved
-settings, then run this script with that AT-Measure.wav. No audio is installed.
+settings, then run this script with that AT-Measure.wav. For the C6 study use
+--focus and C6-Measure.wav instead. No audio is installed.
 """
 import array
 import csv
@@ -23,17 +24,47 @@ CHECK_PITCH = {(21, 'ff')}
 HEADER = '<REAPER_PROJECT 0.1 "7.86" 0\n  TEMPO 120 4 4\n  SAMPLERATE 48000 1 0\n'
 
 
-def prepare(trial, code):
+FOCUS = {83: 'B5', 84: 'C6', 86: 'D6'}
+# Channel 11 repeats AT as a control. Channels 0..7 cover all combinations.
+CONDITIONS = ('AT', 'No pickup', 'No extension', 'No pickup or extension',
+              'Normal loss', 'Only extension', 'Only pickup', 'All three off',
+              'No extra partials', 'No rise', 'No string side', 'Repeat AT')
+
+
+def focus_probe(code):
+    # The low three channel bits independently disable the delayed centre
+    # pickup, longer centre fundamental and reduction in shared string loss.
+    edits = [
+        ('hold[voices+p/stride]=3.1*tail;', 'hold[voices+p/stride]=(p[2]<8 && (p[2]&1)) ? 0 : 3.1*tail;'),
+        ('n==1 && j==1 ? 1+tail', 'n==1 && j==1 && !(p[2]<8 && (p[2]&2)) ? 1+tail'),
+        ('p[22]*=1-0.8*tail;', '!(p[2]<8 && (p[2]&4)) ? p[22]*=1-0.8*tail;'),
+        ('voice+=(2+8*max', 'voice+=(2+(p[2]==8 ? 0 : 8)*max'),
+        ('rise[p/stride]=bloom*', 'rise[p/stride]=p[2]==9 ? 0 : bloom*'),
+        ('side+=0.39*transfer', 'p[2]!=10 ? side+=0.39*transfer'),
+    ]
+    for old, new in edits:
+        assert code.count(old) == 1, old
+        code = code.replace(old, new)
+    return code
+
+
+def prepare(trial, code, focus=False):
+    name = 'C6-Measure' if focus else 'AT-Measure'
+    if focus:
+        code = focus_probe(code)
     trial.effect('AT.jsfx', probe_source(code, 'desc:Pudding Piano AT calibration'))
     events = []
+    channels = len(CONDITIONS) if focus else 1
+    keys = FOCUS if focus else KEYS
     # 3 seconds per test. Stop the undamped treble before the next strike.
-    for key in KEYS:
+    for key in keys:
         for velocity in LEVELS.values():
-            events.extend([f'E {12 if not events else 72} 90 {key:02x} {velocity:02x}',
-                           f'E 180 80 {key:02x} 00', 'E 36 b0 78 00'])
-    path = trial.folder/'AT-Measure.RPP'
+            for ch in range(channels):
+                events.extend([f'E {12 if not events else 72} 9{ch:x} {key:02x} {velocity:02x}',
+                               f'E 180 8{ch:x} {key:02x} 00', f'E 36 b{ch:x} 78 00'])
+    path = trial.folder/f'{name}.RPP'
     path.write_text(HEADER+f'''  RENDER_FILE "{trial.folder}"
-  RENDER_PATTERN "AT-Measure"
+  RENDER_PATTERN "{name}"
   RENDER_FMT 0 2 48000
   RENDER_RANGE 1 0 0 18 1000
   RENDER_DITHER 0
@@ -53,7 +84,7 @@ def prepare(trial, code):
     >
     <ITEM
       POSITION 0
-      LENGTH 792
+      LENGTH {3*len(keys)*len(LEVELS)*channels}
       LOOP 0
       <SOURCE MIDI
         HASDATA 1 48 QN
@@ -99,6 +130,8 @@ def model(wav, index):
     start = 3*index + .125
     wav.setpos(round(start*48000))
     raw = wav.readframes(96000)
+    if len(raw) != 96000*6:
+        raise ValueError(f'Incomplete render at slot {index}')
     # Extend 24-bit PCM to 32 bits by adding a zero low byte.
     data = bytearray(96000*8)
     for i in range(3):
@@ -112,13 +145,12 @@ def model(wav, index):
     return start, result
 
 
-def project(folder, name, keys, names, clips, flagged, match):
-    # Two audio tracks keep the survey independent of JSFX polyphony and tails.
-    tracks = {'Steinway': [], 'AT': []}
+def project(folder, name, keys, names, clips, flagged, match, sources=('Steinway', 'AT'), levels=LEVELS):
+    tracks = {source: [] for source in sources}
     markers = []
     position = 0
     for key in keys:
-        for level in LEVELS:
+        for level in levels:
             pair = (key, level)
             label = f'{names[key]} {level}'
             if pair in MISSING:
@@ -154,8 +186,38 @@ def project(folder, name, keys, names, clips, flagged, match):
     print(path)
 
 
+def focus_comparison(render, directory):
+    clips = {}
+    with (directory/'index.csv').open() as index:
+        for row in csv.DictReader(index):
+            key = int(row['MIDI'])
+            if key in FOCUS:
+                path = directory/row['File']
+                start, metrics, _ = recording(path, row['SHA256'])
+                clips[key, row['Dynamic'], 'Steinway'] = (path, start, *metrics)
+    with wave.open(str(render)) as wav:
+        if (wav.getnchannels(), wav.getframerate(), wav.getsampwidth()) != (2, 48000, 3):
+            raise ValueError('Use the original 48 kHz stereo 24-bit render settings')
+        slot = 0
+        for key in FOCUS:
+            for level in LEVELS:
+                for name in CONDITIONS:
+                    start, metrics = model(wav, slot)
+                    clips[key, level, name] = (render, start, *metrics)
+                    slot += 1
+    with (render.parent/'C6-Focus.csv').open('w', newline='') as out:
+        writer = csv.writer(out, lineterminator='\n')
+        writer.writerow(['Key', 'Dynamic', 'Condition', 'RMS dBFS', 'Sustain dB'])
+        for (key, level, name), (_, _, rms, sustain) in clips.items():
+            writer.writerow([FOCUS[key], level, name, rms, sustain])
+    project(render.parent, 'C6-Focus', (84, 83, 86), FOCUS, clips, set(), True,
+            ('Steinway', 'AT', 'No pickup', 'No extension', 'No rise'), ('mf', 'pp', 'ff'))
+
+
 def compare(render):
     directory = fx.parent/'Examples/Media/Steinway-B'
+    if render.name == 'C6-Measure.wav':
+        return focus_comparison(render, directory)
     names, clips, seen, flagged = {}, {}, {}, CHECK_PITCH.copy()
     with (directory/'index.csv').open() as index:
         for row in csv.DictReader(index):

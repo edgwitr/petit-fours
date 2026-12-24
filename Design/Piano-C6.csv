@@ -1,0 +1,118 @@
+Key,Dynamic,Condition,RMS dBFS,Sustain dB
+B5,pp,Steinway,-58.11,-9.15
+B5,mf,Steinway,-41.32,-18.79
+B5,ff,Steinway,-24.87,-22.72
+C6,pp,Steinway,-56.84,-9.57
+C6,mf,Steinway,-42.77,-18.22
+C6,ff,Steinway,-28.3,-20.94
+D6,pp,Steinway,-57.55,-8.69
+D6,mf,Steinway,-41.47,-19.97
+D6,ff,Steinway,-23.04,-27.01
+B5,pp,AT,-46.87,-15.56
+B5,pp,No pickup,-48.52,-31.57
+B5,pp,No extension,-47.56,-24.07
+B5,pp,No pickup or extension,-48.84,-42.6
+B5,pp,Normal loss,-47.76,-18.59
+B5,pp,Only extension,-49.13,-37.41
+B5,pp,Only pickup,-48.34,-27.5
+B5,pp,All three off,-49.4,-48.15
+B5,pp,No extra partials,-46.87,-15.55
+B5,pp,No rise,-48.85,-13.26
+B5,pp,No string side,-46.85,-15.55
+B5,pp,Repeat AT,-46.87,-15.56
+B5,mf,AT,-33.87,-17.74
+B5,mf,No pickup,-35.09,-33.88
+B5,mf,No extension,-34.44,-26.31
+B5,mf,No pickup or extension,-35.39,-45.04
+B5,mf,Normal loss,-34.66,-20.75
+B5,mf,Only extension,-35.68,-39.7
+B5,mf,Only pickup,-35.14,-29.71
+B5,mf,All three off,-35.94,-50.43
+B5,mf,No extra partials,-33.87,-17.73
+B5,mf,No rise,-36.32,-14.99
+B5,mf,No string side,-33.85,-17.73
+B5,mf,Repeat AT,-33.87,-17.73
+B5,ff,AT,-18.78,-20.13
+B5,ff,No pickup,-19.73,-35.92
+B5,ff,No extension,-19.26,-28.9
+B5,ff,No pickup or extension,-19.99,-46.35
+B5,ff,Normal loss,-19.52,-22.92
+B5,ff,Only extension,-20.31,-41.42
+B5,ff,Only pickup,-19.93,-31.96
+B5,ff,All three off,-20.55,-49.54
+B5,ff,No extra partials,-18.86,-20.05
+B5,ff,No rise,-21.22,-17.2
+B5,ff,No string side,-18.77,-20.12
+B5,ff,Repeat AT,-18.78,-20.13
+C6,pp,AT,-50.71,-15.2
+C6,pp,No pickup,-52.32,-32.86
+C6,pp,No extension,-51.44,-24.68
+C6,pp,No pickup or extension,-52.65,-46.58
+C6,pp,Normal loss,-51.61,-18.02
+C6,pp,Only extension,-52.93,-37.76
+C6,pp,Only pickup,-52.22,-27.27
+C6,pp,All three off,-53.21,-49.0
+C6,pp,No extra partials,-50.71,-15.2
+C6,pp,No rise,-53.13,-12.38
+C6,pp,No string side,-50.67,-15.21
+C6,pp,Repeat AT,-50.7,-15.2
+C6,mf,AT,-37.69,-17.31
+C6,mf,No pickup,-38.9,-35.09
+C6,mf,No extension,-38.31,-26.85
+C6,mf,No pickup or extension,-39.22,-48.75
+C6,mf,Normal loss,-38.52,-20.1
+C6,mf,Only extension,-39.51,-39.94
+C6,mf,Only pickup,-39.03,-29.39
+C6,mf,All three off,-39.79,-50.95
+C6,mf,No extra partials,-37.7,-17.3
+C6,mf,No rise,-40.74,-13.88
+C6,mf,No string side,-37.65,-17.32
+C6,mf,Repeat AT,-37.69,-17.31
+C6,ff,AT,-22.36,-19.53
+C6,ff,No pickup,-23.28,-36.51
+C6,ff,No extension,-22.87,-29.14
+C6,ff,No pickup or extension,-23.57,-44.42
+C6,ff,Normal loss,-23.16,-22.12
+C6,ff,Only extension,-23.92,-40.46
+C6,ff,Only pickup,-23.58,-31.33
+C6,ff,All three off,-24.17,-45.38
+C6,ff,No extra partials,-22.55,-19.33
+C6,ff,No rise,-25.31,-16.08
+C6,ff,No string side,-22.33,-19.54
+C6,ff,Repeat AT,-22.37,-19.53
+D6,pp,AT,-49.17,-15.82
+D6,pp,No pickup,-50.58,-32.08
+D6,pp,No extension,-49.91,-25.37
+D6,pp,No pickup or extension,-50.94,-46.76
+D6,pp,Normal loss,-49.98,-17.65
+D6,pp,Only extension,-51.14,-33.96
+D6,pp,Only pickup,-50.6,-26.06
+D6,pp,All three off,-51.48,-46.14
+D6,pp,No extra partials,-49.17,-15.82
+D6,pp,No rise,-52.65,-11.84
+D6,pp,No string side,-49.08,-15.93
+D6,pp,Repeat AT,-49.17,-15.82
+D6,mf,AT,-36.02,-18.05
+D6,mf,No pickup,-37.06,-34.38
+D6,mf,No extension,-36.65,-27.62
+D6,mf,No pickup or extension,-37.43,-48.99
+D6,mf,Normal loss,-36.77,-19.85
+D6,mf,Only extension,-37.65,-36.21
+D6,mf,Only pickup,-37.31,-28.27
+D6,mf,All three off,-37.97,-48.38
+D6,mf,No extra partials,-36.02,-18.05
+D6,mf,No rise,-40.41,-13.15
+D6,mf,No string side,-35.92,-18.17
+D6,mf,Repeat AT,-36.02,-18.05
+D6,ff,AT,-20.93,-20.26
+D6,ff,No pickup,-21.74,-35.7
+D6,ff,No extension,-21.46,-29.79
+D6,ff,No pickup or extension,-22.08,-45.38
+D6,ff,Normal loss,-21.62,-21.88
+D6,ff,Only extension,-22.32,-37.41
+D6,ff,Only pickup,-22.09,-30.19
+D6,ff,All three off,-22.63,-46.2
+D6,ff,No extra partials,-21.01,-20.18
+D6,ff,No rise,-25.39,-14.99
+D6,ff,No string side,-20.83,-20.39
+D6,ff,Repeat AT,-20.92,-20.26

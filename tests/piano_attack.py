@@ -263,14 +263,15 @@ board_trials = {
     '--rim': ('Rim', 'AM', 'AN', 'AO'),
 }
 option = sys.argv[1] if len(sys.argv) > 1 else ''
-touch = option in ('--touch', '--survey')
+focus = option == '--focus'
+touch = focus or option in ('--touch', '--survey')
 dynamics = touch or option == '--dynamics'
 if dynamics:
     option = '--balance'
 compare_hold = option in board_trials
 reference = compare_hold or compare_ring or sys.argv[1:2] == ['--reference']
 if reference and len(sys.argv) > 3:
-    sys.exit('usage: piano_attack.py (--reference | --ring | --hold | --knock | --width | --shimmer | --action | --contrast | --bloom | --unison | --rim | --open | --balance | --dynamics | --touch | --survey) [DIRECTORY_WITH_IOWA_MF_AIFF]')
+    sys.exit('usage: piano_attack.py (--reference | --ring | --hold | --knock | --width | --shimmer | --action | --contrast | --bloom | --unison | --rim | --open | --balance | --dynamics | --touch | --survey | --focus) [DIRECTORY_WITH_IOWA_MF_AIFF]')
 compare_board = reference or sys.argv[1:] == ['--board']
 if not (compare_board or compare_tail or compare_strike) and len(sys.argv)>1:
     versions.append(('T Strings', Path(sys.argv[1]).read_text()))
@@ -430,9 +431,9 @@ if compare_board:
             if touch:
                 filename = 'Piano-Touch-Tone.RPP'
                 versions = [('AT', piano_touch(sounds['AS']))]
-                if sys.argv[1] == '--survey':
+                if focus or sys.argv[1] == '--survey':
                     from piano_survey import prepare
-                    print(prepare(trial, versions[0][1]))
+                    print(prepare(trial, versions[0][1], focus))
                     sys.exit()
                 # AT at -24 dB output, with headroom for fortissimo.
                 touch_levels = {96: (-47.12, -20.24), 100: (-53.84, -27.32),
