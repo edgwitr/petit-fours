@@ -254,7 +254,9 @@
 - [x] [AG の機構音](DEVELOPMENT-HISTORY.md#pudding-piano-ag-の機構音) は AF と聴き分けにくかった。
 - [x] [AH と AI の比較](DEVELOPMENT-HISTORY.md#pudding-piano-ah-と-ai-の比較) で直接音の強調は不採用。AI の響きの評価は保留。
 - [x] [AJ](DEVELOPMENT-HISTORY.md#pudding-piano-aj-と原音の立ち上がり) は A5・C6・D6・E6・G6 で好評。E7 のうなりを再検討する。
-- [ ] [E7 のうなり](DEVELOPMENT-HISTORY.md#pudding-piano-e7-のうなり) を実録 → AJ → AK → AL → AM で比較。C7・A6 へのつながりと余韻の左寄りを確認する。打音は低い響きと弦の重なりを引き続き検討。A5 のモノ合成、離鍵、ペダル、他の音域、強弱、和音も未確認。
+- [x] [E7 のうなり](DEVELOPMENT-HISTORY.md#pudding-piano-e7-のうなり) は AK と AM の差が小さく、C7 でやや好評の AM を仮基準にする。
+- [ ] [側板の反射](DEVELOPMENT-HISTORY.md#pudding-piano-an-と-ao-の側板反射) を実録 → AM → AN → AO で比較。打音のあとに楽器全体の響きが残るか、C7・E7 の左寄りと A5 の右寄り、C7・A5 のモノ合成を確認。A6 へのつながり、離鍵、ペダル、他の音域、強弱、和音も未確認。
+- [ ] チェロでも胴の響きの左右差が空間の感じに影響するか検討する。
 - [ ] AA の E7 の余韻、MIDI 77〜78 の差、中低音への影響、弱打・強打を確認して採否を決める。
 
 - [ ] A4 と巻線の余韻の高域不足、C6 の減衰、A6 の 150 ms 付近の膨らみと弱い Hammer での余韻、E6 の立ち上がり、E7 以上の打音を単音で聴き、《木枯らし》の冒頭 14.4 秒からのベル感と、ペダル中に 8 声を超える箇所と 17 声目の音切れを確認する。その後に弱打と強打の音色差を検討する。

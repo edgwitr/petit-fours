@@ -111,6 +111,26 @@ def softer_partials(code):
     return code.replace(send, 'voice+=(23-17*min(1,max(0,(p[1]-91)/9)))*transfer*upper_feed[p/stride];')
 
 
+def rim_reflections(code, gain):
+    """Listen to AM through a short, fixed version of the existing Mousse network."""
+    # Unequal paths of 3.4 to 7.6 ms, before applying the decay coefficients.
+    paths = (165, 185, 217, 238, 271, 300, 324, 366)
+    taps = '\n'.join(f'rim.n{i}=floor({n}*srate/48000+0.5);' for i, n in enumerate(paths))
+    init = f"""rim.pf_room_init(pf_reserve(10*ceil(0.16*srate)));
+{taps}
+rim.pf_room_set(0,0.21,5700,100);
+"""
+    # Return only to the listener. Leave the bridge, strings and direct attack alone.
+    signal = f"""rim.pf_room_tick(piano_out,piano_out);
+piano_out+={gain}*0.5*(rim.out_l+rim.out_r);
+side+={gain}*0.5*(rim.out_l-rim.out_r);
+"""
+    limiter = 'piano_gain=pf_crown('
+    assert code.count(limiter) == code.count('@block') == 1
+    return code.replace('import modes.jsfx-inc', 'import modes.jsfx-inc\nimport reverb.jsfx-inc').replace(
+        '@block', init+'@block').replace(limiter, signal+limiter)
+
+
 def direct_action(code, close=False):
     """Hear the existing frame and action directly, outside bridge feedback."""
     output = 'piano_out=0.59386*(radiated+'
@@ -144,12 +164,13 @@ board_trials = {
     '--contrast': ('Contrast', 'AF', 'AH', 'AI'),
     '--bloom': ('Bloom', 'AF', 'AJ'),
     '--unison': ('Unison', 'AJ', 'AK', 'AL', 'AM'),
+    '--rim': ('Rim', 'AM', 'AN', 'AO'),
 }
 option = sys.argv[1] if len(sys.argv) > 1 else ''
 compare_hold = option in board_trials
 reference = compare_hold or compare_ring or sys.argv[1:2] == ['--reference']
 if reference and len(sys.argv) > 3:
-    sys.exit('usage: piano_attack.py (--reference | --ring | --hold | --knock | --width | --shimmer | --action | --contrast | --bloom | --unison) [DIRECTORY_WITH_IOWA_MF_AIFF]')
+    sys.exit('usage: piano_attack.py (--reference | --ring | --hold | --knock | --width | --shimmer | --action | --contrast | --bloom | --unison | --rim) [DIRECTORY_WITH_IOWA_MF_AIFF]')
 compare_board = reference or sys.argv[1:] == ['--board']
 if not (compare_board or compare_tail or compare_strike) and len(sys.argv)>1:
     versions.append(('T Strings', Path(sys.argv[1]).read_text()))
@@ -213,7 +234,7 @@ if compare_board:
             takes = [(note, key, digest, frame, recorded, aa, ab_levels[key])
                      for note, key, digest, frame, recorded, w, aa in reversed(takes)]
         elif compare_hold:
-            e7 = next(take[:5] for take in takes if take[0] == 'E7')
+            recordings = {take[1]: take[:5] for take in takes}
             ab = treble_unison(wider)
             ac = sustained_unison(ab)
             title, *labels = board_trials[option]
@@ -228,15 +249,18 @@ if compare_board:
                 sounds['AG'] = direct_action(sounds['AF'])
             if 'AH' in labels:
                 sounds['AH'] = direct_action(sounds['AF'], close=True)
-            if 'AI' in labels or 'AJ' in labels:
+            if 'AI' in labels or 'AJ' in labels or 'AM' in labels:
                 # AJ isolates AI's board from its close action pickup.
                 sounds['AJ'] = shimmer_board(sounds['AE'], partials=23, width=2.75)
             if 'AI' in labels:
                 sounds['AI'] = direct_action(sounds['AJ'], close=True)
-            if option == '--unison':
+            if 'AM' in labels:
                 sounds['AK'] = closer_unison(sounds['AJ'])
                 sounds['AL'] = softer_partials(sounds['AJ'])
                 sounds['AM'] = softer_partials(sounds['AK'])
+            if option == '--rim':
+                sounds['AN'] = rim_reflections(sounds['AM'], 0.60)
+                sounds['AO'] = rim_reflections(sounds['AM'], 1.15)
             versions = [(label, sounds[label]) for label in labels]
             if option == '--unison':
                 # Recorded metadata comes from the original reference set.
@@ -254,9 +278,19 @@ if compare_board:
                     ('A5', 81, 'e846a6c12058ec8b', 10052, -40.22, -31.77, -30.45, -30.53, -28.32, -26.26, -26.25, -26.07, -22.48, -22.57),
                     ('G6', 91, '4ba2516bd67b315b', 8861, -45.49, -30.49, -30.12, -30.41, -30.03, -28.86, -28.81, -27.70, -25.54, -26.19),
                 ]
-                takes = [(*take[:5], *(take[5+columns.index(label)] for label in labels)) for take in takes]
+                if option == '--rim':
+                    recordings.update({t[1]: t[:5] for t in takes})
+                    # AM, AN, AO. Start at C7, then check E7 and AJ's lower range.
+                    levels = {96: (-26.75, -26.07, -25.27),
+                              100: (-33.30, -32.33, -30.75),
+                              84: (-24.83, -25.45, -25.49),
+                              88: (-24.08, -24.32, -23.77),
+                              81: (-22.57, -22.48, -22.23)}
+                    takes = [(*recordings[key], *db) for key, db in levels.items()]
+                else:
+                    takes = [(*take[:5], *(take[5+columns.index(label)] for label in labels)) for take in takes]
                 if option == '--bloom':
-                    takes.append((*e7, -35.45, -33.93))
+                    takes.append((*recordings[100], -35.45, -33.93))
         rpp += '  SAMPLERATE 48000 1 0\n  ZOOM 34 0 0\n'
         directory = Path(sys.argv[2]) if len(sys.argv) == 3 else fx.parent/'Examples/Media/Steinway-B'
         for note, key, digest, frame, recorded, *levels in takes:
