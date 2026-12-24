@@ -3,19 +3,11 @@ Simulates mouse input and menu choices at the JSFX boundary only.
 """
 from native_source import fx, probe_source, racks
 import sys
-from probe_project import LocalProject
+from probe_project import LocalProject, fx_block
 
 stripe='--stripe' in sys.argv
 
 src = probe_source((fx/'assort.jsfx').read_text(), 'desc:Assort QA')
-src = src.replace('import assort-panel.jsfx-inc','').replace('@init',(fx/'assort-panel.jsfx-inc').read_text()+'\n',1)
-src = src.replace('import pattern-panel.jsfx-inc','').replace('@init',(fx/'pattern-panel.jsfx-inc').read_text()+'\n',1)
-src = src.replace('import link-panel.jsfx-inc','').replace('@init',(fx/'link-panel.jsfx-inc').read_text()+'\n',1)
-src = src.replace('import impulse-panel.jsfx-inc','').replace('@init',(fx/'impulse-panel.jsfx-inc').read_text()+'\n',1)
-src = src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
-src=src.replace('gfx_showmenu(items)','qa_menu')
-for key in ('x','y','cap'):
-    src = src.replace('mouse_'+key,'qa_'+key)
 start = ['qa_frame+=1; qa_s=min(gfx_w/860,gfx_h/740); qa_menu=qa_cap=0;']
 end = []
 def click(x,y,check,menu=0,dy=0):
@@ -59,8 +51,8 @@ click(390,95,'patch[298]==3 && !patch[302] && patch[35]==8',3)
 click(185,146,'patch[297]==3 && patch[298]==2',1)
 click(185,122,'patch[297]==2 && patch[298]==3',2)
 click(185,122,'patch[297]==3 && !patch[20]',6)
-click(820,725,'patch[3]')
-click(100,635,'patch[1] && patch[32]==3 && patch[3]',2)
+click(626,662,'slider3<100',dy=20)
+click(100,635,'patch[1] && patch[32]==3 && slider3<100',2)
 click(100,635,'!patch[1] && patch[8]==4',3)
 click(100,635,'!patch[8] && !patch[20] && !patch[32] && !patch[320]',4)
 click(100,635,'patch[8]==1 && patch[20]==2',1)
@@ -96,6 +88,8 @@ click(115,305,'patch[8]==8 && !candy_page',8)
 click(115,305,'patch[8]==9',9)
 click(115,305,'patch[8]==11',11)
 click(115,305,'patch[8]==10',10)
+click(255,305,'patch[344]==2 && pf_box_hidden(10,3,2)',3)
+click(255,305,'patch[344]==1 && !pf_box_hidden(10,3,1)',2)
 click(350,305,'candy_page')
 click(70,355,'patch[345]>0.8',dy=-45)
 click(115,305,'patch[8]==7',7)
@@ -117,8 +111,8 @@ click(350,365,'patch[374]==23')
 click(350,395,'patch[374]==31')
 click(100,635,'!patch[374]',5)
 click(100,635,'patch[8]==10 && patch[344]==1 && patch[20]==18 && patch[32]==17',6)
-click(252,305,'!patch[344]')
-click(252,305,'patch[344]')
+click(252,305,'!patch[344]',1)
+click(252,305,'patch[344]==1',2)
 click(115,305,'patch[8]==16 && !patch[344]',16)
 click(252,305,'patch[344]')
 click(350,305,'candy_page')
@@ -382,13 +376,17 @@ qa_frame==8 ? (
   qa.left<0.03 && qa.right==-qa.left ? qa_pass+=1 : strcat(#qa_fail," duck");
   pf_box_set(100000,1,15); pf_lane_add(100000,100302,10);
   100354[0]=1; 100000[1]=1; pf_lane_edit(100000,100302,100308,0,3);
-  memset(101880,0,512); pf_box_plan(100000,101880,101856);
-  qa.pf_box_audio(100000,101880,101856,size,1,0,0);
-  spl3=0;
-  loop(15,qa.pf_box_audio(100000,101880,101856,size,1,0,0););
-  !101880[41] ? qa_pass+=1 : strcat(#qa_fail," earlykey");
-  qa.pf_box_audio(100000,101880,101856,size,1,0,0);
-  101880[41]>0 && !qa.left && !qa.right ? qa_pass+=1 : strcat(#qa_fail," keydelay");
+  loop(2,
+    spl3=1;
+    memset(101880,0,512); pf_box_plan(100000,101880,101856);
+    qa.pf_box_audio(100000,101880,101856,size,1,0,0);
+    spl3=0;
+    loop(15,qa.pf_box_audio(100000,101880,101856,size,1,0,0););
+    !101880[41] ? qa_pass+=1 : strcat(#qa_fail," earlykey");
+    qa.pf_box_audio(100000,101880,101856,size,1,0,0);
+    (100354[0]==2 ? abs(101880[41]-12)<0.00001 : 101880[41]>0) && !qa.left && !qa.right ? qa_pass+=1 : strcat(#qa_fail," keydelay");
+    100354[0]+=1;
+  );
 );
 qa_frame>=9 && qa_frame<=14 ? (
   qa_type=qa_frame+10;
@@ -594,7 +592,8 @@ qa_frame==26 ? (
 );
 ui_ink(); sprintf(#qa_msg,"QA %d/TOTAL   Fail%s",qa_pass,#qa_fail);
 ui_text(480,725,#qa_msg,1,1);
-'''.replace('TOTAL',str(len(end)+110))
+'''.replace('TOTAL',str(len(end)+112))
 trial = LocalProject('AssortQA')
-effect = 'assort-stripe-check.jsfx' if stripe else 'assort-check.jsfx'
-trial.muted('AssortQA', [trial.block(effect, src, '0 0 100 0 0 0 0 0 0 0 0')])
+effect = 'assort-stripe-panel.jsfx' if stripe else 'assort-ui-check.jsfx'
+trial.mouse_probe(effect, src)
+trial.muted('AssortQA', [fx_block(effect, '0 0 100 0 0 0 0 0 0 0 0', '')])

@@ -290,7 +290,7 @@ function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,e,mode,label,skip,has_m
     );
     t==47 && ui_ir_drop(x,y,409,148) ? (q[2]=1; ui_changed(););
     mode=e[0];
-    has_mode=strlen(pf_mode_menu(t)) && t!=10 && t!=16;
+    has_mode=strlen(pf_mode_menu(t)) && t!=16;
     has_mode ? (
       candy_button(x+213,y+7,pf_fx_extended(t) ? 84 : 184,pf_mode_label(t,mode),1) ? (
         m=ui_popup(x+213,y+32,pf_mode_menu(t));
@@ -298,7 +298,7 @@ function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,e,mode,label,skip,has_m
       );
     );
     pf_fx_extended(t) ? (
-      t==10 || t==16 ? (
+      t==16 ? (
         label=pf_mode_label(t,mode);
         candy_button(x+213,y+7,84,label,mode) ? (mode=e[0]=!mode; ui_changed(););
       );

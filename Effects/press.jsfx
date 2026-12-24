@@ -22,7 +22,7 @@ outgain=pf_gain(slider5);
 mix=slider6/100;
 @block
 ext_gr_meter=-max(0,gr);
-attack=pf_slew(slider3/1000);
+attack=pf_press_attack(slider7,slider3/1000);
 release=pf_slew(slider4/1000);
 slope=1-1/slider2;
 target=pf_gain(slider5);
@@ -41,10 +41,14 @@ ui_reduction(660,gr);
 ui_panel(14,106,632,122);
 <? knob(1,70,166,"Threshold","%.1f dB",0); ?>;
 <? knob(2,174,166,"Ratio","%.1f:1",0); ?>;
-<? knob(3,278,166,"Attack","%.1f ms",1); ?>;
+slider7==2 ? (
+  ui_dim(); ui_text(278,137,"Attack",1,1);
+  ui_color(); ui_text(278,166,"Instant",3,1);
+) : <? knob(3,278,166,"Attack","%.1f ms",1); ?>;
 <? knob(4,382,166,"Release","%.0f ms",1); ?>;
 <? knob(5,486,166,"Output","%.1f dB",0); ?>;
 <? knob(6,590,166,"Mix","%.0f %%",0); ?>;
-ui_choice(7,0,0,14,236,150,"Main");
-ui_choice(7,1,0,164,236,150,"External 3/4");
-ui_dim(); ui_text(330,251,slider7 ? "Send the key signal to channels 3/4." : "Detector follows the stereo input.",1,0);
+ui_choice(7,0,0,14,236,115,"Main");
+ui_choice(7,1,0,129,236,135,"External 3/4");
+ui_choice(7,2,0,264,236,135,"Instant 3/4");
+ui_dim(); ui_text(412,251,slider7 ? "Send key audio to channels 3/4." : "Follows the stereo input.",1,0);

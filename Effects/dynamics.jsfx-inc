@@ -3,6 +3,8 @@
 function pf_knee(over) (
   over < -3 ? 0 : over > 3 ? over : (over+3)*(over+3)/12;
 );
+// Instant key mode follows the current stereo peak without lookahead.
+function pf_press_attack(mode,seconds) (mode==2 ? 1 : pf_slew(seconds););
 function pf_press(gr,peak,threshold,slope,attack,release) local(over,wanted) (
   over=pf_db(peak)-threshold;
   wanted=slope*pf_knee(over);

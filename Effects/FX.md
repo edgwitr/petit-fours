@@ -14,7 +14,7 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 | --- | --- | --- | --- |
 | ローパス・バンドパス・ハイパス | [Sift](sift.jsfx) | LP / BP / HP、Cutoff、Resonance、Mix | 同左 |
 | 1 バンド EQ | [Coulis](coulis.jsfx) | Bell、Low shelf、High shelf、Notch | 同左 |
-| コンプレッサー | [Press](press.jsfx) 左右連動、外部キー 3/4 | Main / Key 3/4、Threshold、Ratio、Mix、Attack、Release、Output | 未搭載 |
+| コンプレッサー | [Press](press.jsfx) 左右連動、外部キー 3/4 | Main / Key 3/4 / Instant 3/4、Threshold、Ratio、Mix、Attack、Release、Output | 未搭載 |
 | ノイズゲート・エキスパンダー | [Shell](shell.jsfx) | Gate / Expand、Threshold、Range、Ratio、Attack、Hold、Release | 未搭載 |
 | ピークリミッター | [Crown](crown.jsfx) | Input、Ceiling、Release | 未搭載 |
 | クリッパー | [Shard](shard.jsfx) | Input、Ceiling、Softness | 未搭載 |

@@ -1,5 +1,13 @@
 # REAPER で試すこと
 
+## Press の Instant 3/4（2026-12-25）
+
+REAPER 7.86、48 kHz、マスター送信なし。試聴は未実施。
+
+- [単体・Assort・Charlotte](tests/duck.py) で PF Duck と同じ設定（−32 dB、8:1、Attack 1 ms、Release 210 ms、Mix 100%）にし、3/4 に 1 サンプルだけ −0.5 と 1 を入力。最初の減衰は通常 0.57730 dB、Instant 28.00000 dB。Instant は 210 ms 後に 10.30062 dB。右を左の −0.5 倍に保ち、誤差は表示上 0.000000000。Charlotte は最終飽和の直前で比較。
+- [Assort の疑似操作](tests/assort_gui.py) は --stripe で 304/304。並列レーンの結合後に置いた Press は両モードとも 16 サンプル待ち、Instant は到達時に 12 dB 減衰。単体とラックの比較は 53/53、3 レートのストレス検査は 636/636。
+- 単体の Instant を Chocolat と Whipped Cream で各 660 × 302、460 × 210 の一時コピーで確認。切れや重なりなし。狭幅の補足文字は小さい。
+
 ## Meringue と Trifle（2026-12-25）
 
 REAPER 7.86、48 kHz。マスター送信なし。試聴は未実施。
