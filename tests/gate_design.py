@@ -23,9 +23,9 @@ def merged(mask):
     return mask & ~4 | (2 if mask & 4 else 0)
 
 
-def pairs(convert):
+def pairs(convert, accept_gate=()):
     return {(src, dst) for src, out in outputs.items() for dst, accept in inputs.items()
-            if src[0] != dst[0] and convert(out) & convert(accept)}
+            if src[0] != dst[0] and convert(out) & convert(accept | (4 if dst in accept_gate else 0))}
 
 
 current = pairs(lambda mask: mask)
@@ -40,6 +40,19 @@ print('Compatible pairs:', len(current), '->', len(relaxed))
 assert all(src == ('MIDI', 'Gate') or dst == ('Plate', 'Gate') for src, dst in added)
 print('Added from MIDI Gate:', sum(src == ('MIDI', 'Gate') for src, dst in added))
 print('Added by input:', Counter(dst[1] for src, dst in added))
+
+
+# Compare a receiver-only change with relabelling MIDI Gate as CV everywhere.
+midi = ('MIDI', 'Gate')
+ratio = {('Ratio', 'Input A'), ('Ratio', 'Input B')}
+math_only = pairs(lambda mask: mask, ratio)
+assert math_only - current == {(midi, dst) for dst in ratio}
+send_cv = {(src, dst) for src, dst in added if src == midi}
+receive_cv = added - send_cv
+assert all(dst == ('Plate', 'Gate') for src, dst in receive_cv)
+assert (midi, ('Sift', 'Audio')) in send_cv
+assert (midi, ('Plate', 'Audio')) not in relaxed
+print('Ratio inputs only:', len(math_only), 'MIDI Gate as CV:', len(current | send_cv))
 
 
 def edges(values, high, low):
@@ -68,6 +81,22 @@ for rate in (48000, 96000):
     assert edges([1, 0, 1], 0, 0) == 2
     print(rate, 'Hz: smoothed gate reaches zero after', len(tail), 'samples')
 
+# Plate Gate latches any positive sample of a held voice for one block.
+# Compare direct CV and Cutter Above 50% with an unconnected Ref.
+def plate_gate(values, block, threshold):
+    return [int(any(x > threshold for x in values[i:i+block]))
+            for i in range(0, len(values), block)]
+
+
+pulse = [0.001] * 128 + [1] + [0.001] * 255
+assert plate_gate(pulse, 128, 0) == [1, 1, 1]
+assert plate_gate(pulse, 128, 0.5) == [0, 1, 0]
+assert plate_gate(pulse, 64, 0.5) == [0, 0, 1, 0, 0, 0]
+assert plate_gate([0.5, 0.5], 1, 0.5) == [0, 0]
+# A 50% threshold would also discard legitimate quiet gates.
+assert plate_gate([0, 0.25, 0], 1, 0) == [0, 1, 0]
+assert plate_gate([0, 0.25, 0], 1, 0.5) == [0, 0, 0]
+
 # If a receiver sees only final state, Off and On in one sample lose the edge.
 assert edges([1, 1], 0, 0) == 1
 for name, values, expected in [('near zero', [0, 0.001, 0, 0.001], (2, 0, 0)),
@@ -82,6 +111,12 @@ for name, values, expected in [('near zero', [0, 0.001, 0, 0.001], (2, 0, 0)),
 universal = pairs(lambda mask: 1)
 extra = universal - relaxed
 assert relaxed <= universal
+assert (('Sugar', 'Raw'), ('Plate', 'Audio')) in universal - relaxed
+assert (('Sugar', 'Raw'), ('Sift', 'Audio')) in current
+assert (('Sift', 'Out'), ('Plate', 'Audio')) in current
+# Pre-v6 reconstruction uses the Audio bit to distinguish Out from Raw.
+assert not inputs['Sugar', 'FM'] & 1 and inputs['Sift', 'Audio'] & 1
+assert all(not (inputs[dst] | 4) & 1 for dst in ratio)
 print('All numeric ports:', len(universal), 'beyond CV/Gate:', len(extra))
 print('Added by input mask:', Counter(inputs[dst] for src, dst in extra))
 dual = {name for (name, port), mask in outputs.items() if port == 'Raw'}
