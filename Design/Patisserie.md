@@ -150,6 +150,42 @@ v6 で下記の試案 1 と 3 の一部を実装。Out と Raw を別端子に�
 | [REAKTOR Blocks Framework](https://docs.native-instruments.com/pdf-guides/REAKTOR_Blocks_Framework_Manual_English.pdf#page=21) | 部品間の信号をオーディオレートに統一し、高速な変調と相互接続を可能にする | 現在も声別の制御は毎サンプル評価できる。最初に試すのはフィルター出力からの変調と LFO のフィルター処理 |
 | [REAKTOR Primary](https://docs.native-instruments.com/pdf-guides/REAKTOR_6_Building_in_Primary_English_0419.pdf) | Audio と Event、Mono と Poly を区別し、Voice Combiner で声をまとめる。Macro は入出力を持つ部分回路 | 共通処理・声別処理・合算後の境界を明示する。既存の Macro ノブとは別に、部分回路の保存を検討。Primary の Event と本案の Notes は別概念 |
 
+### 声の範囲と部品交換の境界
+
+2026-12-24 の設計判断。製品コードは変更していない。[比較スクリプト](../tests/gate_design.py)で途中参加のモデルと端子の集計を再現できる。
+
+#### どの時点で誰が処理するか
+
+| 時点 | 現行の責務 | 提案 |
+| --- | --- | --- |
+| 編集時 | [配線候補](../Effects/patisserie-patch.jsfx-inc)を trial で検査し、model に反映 | 交換でも同じ検査を使う。候補を作る段階で素材や発音状態を消さない |
+| ブロック境界 | [plan](../Effects/patisserie-plan.jsfx-inc) が snapshot を作り、状態初期化、係数準備、依存順と余韻経路の決定を行う | 配線変更と再初期化の理由を区別。並べ替えで位相を消さず、同じ ID の交換では edits を更新する |
+| 1 サンプルに 1 回 | [tick](../Effects/patisserie-voice.jsfx-inc) が MIDI を処理し、係数、平滑化、Song 位相を進める | 共有の打点を試すならこの位置。発音数が 0 でも進め、8 声でも 1 回だけ進める |
+| 発音中の各声 | 入力、発振器、フィルター、エンベロープ、声の世代、離鍵後の余韻 | 共有の値を読む処理と、声ごとに進める状態を分ける。残響など全声を合算した後の処理は REAPER の後段 FX に任せる |
+
+**共有する基準は入力と履歴。** Salt、Ratio、Fold、Cutter、Sieve、Scoop は宣言上の声別状態が 0 セルでも、MIDI Velocity や声別の発振器が入れば結果は声ごとに違う。例えば 2 声の信号と音量が (1, 1) と (−1, 0) なら、各声で Salt を通して足すと 1、先に信号を足すと 0 になる。メーター用の c[8] は声ごとに上書きされ得る。共有出力の置き場として流用しない。
+
+**同じクロックでも打点は別。** Poppy、Sesame、Icing の Song は [cycle_coefficients](../Effects/recipe-pastry-map.jsfx-inc) が既に共有値 c[7] を計算する。Millet は声の世代が変わると [pf_millet](../Effects/trigger.jsfx-inc) の前回入力とカウンターを初期化する。8 分割 3 打、回転 0、Reset なし、1 番から数えると次の差が出る。
+
+| 2 番目のパルスで打鍵 | その声で出る打点 |
+| --- | --- |
+| 現行の声別 Millet | 2・5・8 |
+| 1 番目から走る共有 Millet を読む案 | 4・7 |
+
+共有化は演奏仕様を変える。既存パッチの Millet は声別のままにする。まず検査用に Poppy Song 直結、Reset 未接続で比べる。ソング位置に追従する案では、周期内の位相だけから何周目かは求められない。固定周期なら REAPER の beat_position と周期から通算周期を求め、先頭から再生した場合と途中シークを照合する。クロックの加工や声別 Reset を許す場合にはこの式が使えない。共有の採否はこの制約と、停止・再開、ループ、同時打鍵、途中参加、0 / 1 / 8 声の計測結果で決める。既存の Song 出力も声がない間に Plate が出力するとは限らない。
+
+#### 交換で守るもの
+
+[登録表](../Effects/recipe-pastry.jsfx-inc)の追加可能な 24 種、方向を区別した 552 通りを調べた。入力番号が同じで型ビットが重なる 486 組のうち、表示名一致は 38 組、異なるものは 448 組。別の位置に同名入力がある例も 20 組ある。これは端子の組数で、交換の成功率ではない。実際の接続可否は元の出力と新しい入力で判定する。
+
+- Sugar → Cinnamon では Pitch、FM、Out、Raw を候補にする。Contour → Position は外す。ノブは Level、Tune、同期方式、Rate、Beats、FM が候補。セル 5 の波形選択と Position、セル 11 の Contour と Scan は継承しない。
+- Sugar → Oat では Pitch が 1 → 3、FM が 3 → 2、Tune が 6 → 5 に移る。FM の深さは範囲と刻みが違う。端子の配線とノブ・マクロの移行を別に判定する。
+- 表示名だけを恒久的なキーにしない。まず既存の voice_dial の共通定義を使い、複数部品で共有する意味だけを登録表に明記する。交換ペアごとの処理や、別の登録表を作らない。新規部品には既存の adapter、prepare、smooth、per_sample を優先する。
+
+**確定までの順序。** 同じ ID と表示順で新しい部品の既定値を作る。入力、他部品と Plate への出力、Bowl 送り、マクロ、素材について、維持・解除の差分を表示する。未接続と既定の MIDI Gate を混同しない。実際の候補で型と循環を検査し、キャンセルや失敗なら元のモデルを保つ。成功時だけ変更通知を一度送り、交換先の状態を初期化する。下流の Sprinkle、Millet などは入力 ID が同じでも信号源が変わるので、保持値とエッジ履歴を残すか個別に試験する。
+
+**最初の整理箇所。** 現行の candidate はヘッダー分のみ。Insert Sift はここに収まるが、[pastry_append](../Effects/patisserie-patch.jsfx-inc) は Sesame と Icing のパターンをヘッダー外に書く。既存の candidate に対して任意種類の追加を呼ばない。交換試作では、配線確認用のレコード初期化と、確定時のパターン・テーブル・クリップ・マクロ更新を分ける。削除して追加する方式では、既存の送りや素材が先に消える。12 / 64 枠満杯での交換、キャンセル、Undo / Redo、復元、余韻中の交換を検査する。
+
 ### 最初に試す回路
 
 **1. 同じ波を聴きながら変調にも使う。** Sugar を Sift と Cinnamon FM に分岐し、Sugar の Level を下げる。現状では Sift 側だけ小さくなる。[声別処理](../Effects/patisserie-voice.jsfx-inc)は音源 7 種で変調用と音声用に異なる値を持つ。波形 0.8、安定後の Level 25% なら順に 0.8 と 0.2。Sugar と Cinnamon の低周波設定では、[係数計算](../Effects/recipe-pastry-map.jsfx-inc)で聴取用だけを止める場合もある。この区別を廃止すると既存の変調量か音量が変わる。

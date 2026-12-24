@@ -1,5 +1,6 @@
 """Compare candidate connections and edge policies, without loading REAPER."""
 from collections import Counter
+from itertools import permutations
 from math import exp
 import re
 
@@ -8,10 +9,13 @@ from native_source import fx
 # One instance per kind. Compare type compatibility before graph cycle checks.
 recipe = (fx/'recipe-pastry.jsfx-inc').read_text()
 inputs, outputs = {}, {}
+addable = []
 for line in recipe.splitlines():
-    node = re.match(r'node\(\d+,"([^"]+)"', line)
+    node = re.match(r'node\(\d+,"([^"]+)","[^"]+",\d+,(\d+)\);', line)
     if node:
         owner = node[1]
+        if int(node[2]):
+            addable.append(owner)
     port = re.match(r'(inlet|outlet)\(\d+,"([^"]+)",(\d+)', line)
     if port:
         ports = inputs if port[1] == 'inlet' else outputs
@@ -142,3 +146,29 @@ def ports(name):
 
 assert ports('Sugar') == ['Pitch', 'Contour', 'FM']
 assert ports('Cinnamon') == ['Pitch', 'Position', 'FM']
+assert ports('Oat')[1:3] == ['FM', 'Pitch']
+
+# Ordered replacements. Mask overlap is a candidate, never a transfer rule.
+same = different = moved = 0
+for old, new in permutations(addable, 2):
+    left, right = ports(old), ports(new)
+    for a, b in zip(left, right):
+        if inputs[old, a] & inputs[new, b]:
+            same += a == b
+            different += a != b
+    moved += sum(label in right and right.index(label) != i for i, label in enumerate(left))
+print('Replacement pairs:', len(addable)*(len(addable)-1),
+      'same slot with overlapping masks (same/different labels):', same, different,
+      'same label in another slot:', moved)
+
+# One 8/3 cycle, no rotation or reset. A new voice first reads the second
+# clock pulse while high. A shared clock alone does not share the step count.
+def millet_hits(start):
+    return [pulse for pulse in range(start, 8) if ((pulse-start)*3) % 8 < 3]
+
+
+assert millet_hits(0) == [0, 3, 6]
+assert millet_hits(1) == [1, 4, 7]
+assert [pulse for pulse in millet_hits(0) if pulse >= 1] == [3, 6]
+print('Millet 8/3, joining on pulse 2 (one-based):',
+      'per voice', [i+1 for i in millet_hits(1)], 'shared', [i+1 for i in millet_hits(0) if i >= 1])
