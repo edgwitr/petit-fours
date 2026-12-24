@@ -1,5 +1,14 @@
 # REAPER で試すこと
 
+## 画面とリンクの再読込（2026-12-25）
+
+macOS、REAPER 7.86、48 kHz、512 samples。マスター送信を切り、FX チェーンを閉じて保存。再読込には SHOW だけを戻した RPP のコピーを使用。試聴なし。
+
+- Biscuit 77/77、Icing 20/20、Nougat 4/4。Icing は panel だけを後に展開すると preset の ui_changed が未定義になるため、3 本とも製品の import 順を維持して一時フォルダの入力処理だけを差し替えた。Nougat は廃止済みの内蔵プリセット選択を Shift 微調整に変更。Treble は −15 から −13.7 dB、Bass はリセット後 −18 dB。自動操作を外した製品コードで 3 本を再保存し、操作値と Biscuit 160・Icing 68 個の float が一致。Icing のリアルタイム出力は比較から除外。
+- Meter は初回と再読込で 7/7。FFT 0.5、Hann 0.25、残留ハム 0.00007853。
+- Keys は再生中に初回・再読込とも PASS。Tune −8〜+9 st、不一致 0、ピーク 0.12044。Sugar と Yeast のリンクは両条件で変動し、音声ピークは制御のみ 0、音声あり 0.03162 で再読込後も一致。
+- Cinnamon は先頭の点を編集、Undo、Redo して 9 フレームを照合。Patisserie は Off → MIDI Gate → 空 → MIDI Gate → Off → Velocity の 6 状態を全バイト照合。製品の書き出し形式に合わせて検査の期待値を 4 から 6 に修正。
+
 ## Waffle とアレンジの同時演奏（2026-12-23）
 
 macOS、48 kHz、512 samples、240 BPM、固定 4/4。マスターを絞り、Lua からランチャーを起動。アレンジのトラックは検査用 FX、クリップはプレイヤーの MIDI 送信記録と WAV の振幅で照合。

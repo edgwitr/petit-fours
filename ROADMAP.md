@@ -30,7 +30,8 @@
 - [x] 統合試験、Patisserie、FX 比較、ラック負荷、発振器検査を移行。MIDI 比較を含む計 25 条件を各 2 回生成。製品側への書き込みなし。
 - [x] Biscuit・Meter・Nougat・Pattern・Keys・Sources の画面とリンク検査を LocalProject に移行。7 条件で旧版と検査用 JSFX が一致し、リンクと Biscuit の RPP は検査用 JSFX の参照先だけ変更。全 53 条件を各 2 回生成し、製品側の変更なし。
 - [x] 保存・Undo・素材関連の残り 10 本を LocalProject に移行。2026-12-25 に全 69 条件を各 2 回生成し、製品側の変更なし。[IR 移設試験](tests/portable_ir.py) は REAPER 7.86 で元 WAV を退避後、相対・絶対パスとも開けない状態で復元を確認。
-- [ ] 画面とリンクの 6 本を REAPER で保存・再読込し、表示と接続を確認。移行した Undo の履歴と、IR 移設以外の素材検査も実機で再確認。
+- [x] 画面とリンクの 6 本（7 条件）を REAPER 7.86 で保存・再読込。Biscuit・Icing・Nougat は[製品コードで再保存](tests/panel_restore.py)して照合。Cinnamon の点編集と Patisserie の配線編集は Undo・Redo 後の保存値が一致。[実機記録](GUI-CHECKS.md#画面とリンクの再読込2026-12-25)
+- [ ] Cinnamon の波形置換、Tiramisu の Undo と素材の履歴サイズ、IR 移設以外の素材検査を移行後の構成で再確認。
 
 #### 2. 製品定義とホストの重複を減らす
 

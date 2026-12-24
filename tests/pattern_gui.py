@@ -1,16 +1,10 @@
 """Run the standalone editor with deterministic mouse input in a muted REAPER tab."""
 from native_source import fx, probe_source
-from probe_project import LocalProject
+from probe_project import LocalProject, fx_block
 
 trial = LocalProject("PatternQA")
 header='desc:Pattern QA'
 src=probe_source((fx/'icing.jsfx').read_text(), header)
-for name in ('pattern-source','pattern-panel','panel'):
-    part=name+'.jsfx-inc'
-    src=src.replace('import '+part,'').replace('@init',(fx/part).read_text()+'\n',1)
-src=src.replace('gfx_showmenu(items)','qa_menu')
-for key in ('x','y','cap'):
-    src=src.replace('mouse_'+key,'qa_'+key)
 actions=[
     (0,0,0,0,'pf_pattern_valid(1,3) && 1[36]==1'),
     (425,88,1,0,'!1[4] && !1[36]'),
@@ -41,4 +35,5 @@ for i,(x,y,cap,menu,test) in enumerate(actions):
     checks.append(f'qa_frame=={frame+(1 if menu else 0)} && ({test}) ? qa_ok+=1;')
 src=src.replace('@gfx 520 334','@gfx 520 334\n'+'\n'.join(script))
 src+='\n'+'\n'.join(checks)+f'\nui_ink(); sprintf(#qa,"QA %d/{len(actions)}",qa_ok); ui_text(380,317,#qa,3,1);\n'
-trial.muted("PatternQA", [trial.block("pattern-check.jsfx", src)])
+trial.mouse_probe("pattern-check.jsfx", src)
+trial.muted("PatternQA", [fx_block("pattern-check.jsfx", "-", "")])

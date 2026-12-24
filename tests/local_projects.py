@@ -269,7 +269,10 @@ def check(case, folder):
         assert len(used) == len(PRODUCTS)
     for path in local.iterdir():
         for ref in re.findall(r'(?:^\s*import\s+|include\(")([^"\s]+)', path.read_text(), re.M):
-            if name == 'drops' and ref == 'panel.jsfx-inc':
+            if name in ('pattern_gui', 'biscuit_gui', 'nougat_gui') and ref == 'panel.jsfx-inc':
+                panel = (local/ref).read_text()
+                assert 'qa_cap' in panel and 'mouse_cap' not in panel and 'gfx_showmenu(' not in panel
+            elif name == 'drops' and ref == 'panel.jsfx-inc':
                 panel = (local/ref).read_text()
                 assert 'qa_event>0' in panel and 'gfx_getdropfile(0,#drop_path)' not in panel
             else:

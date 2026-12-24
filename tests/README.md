@@ -23,3 +23,9 @@
 新しい検査は、マスターに送らない FX チェーンなら `muted`、単音付きなら `note` を使う。インストール済み製品の検査には従来の `project` を使う。[REAPER のプロジェクト内 JSFX](https://www.reaper.fm/download-old.php?ver=5x) を使うため、保存後も RPP と Effects は同じフォルダに置く。
 
 [IR 移設試験](portable_ir.py) は Import OK を確認して上書き保存し、タブを閉じてから `python3 -B tests/portable_ir.py --check 保存先.RPP` を実行する。元の検査用 WAV は拡張子を .offline に変更する。移設先には RPP、検査用 JSFX と元のプロジェクト内の依存ファイルだけをコピーする。移設先のトラック FX で Restore OK、relative 0、absolute 0 を確認する。自動検査では WAV から保存状態を組み立ててコピー範囲を検査する。REAPER での保存・復元は別途確認する。
+
+## 画面操作の保存と復元
+
+1. `python3 -B tests/biscuit_gui.py`、`pattern_gui.py`、`nougat_gui.py` をそれぞれ実行し、出力された RPP を REAPER で開く。順に 77/77、20/20、4/4 を確認し、FX チェーンを閉じて上書き保存する。
+2. `python3 -B tests/panel_restore.py 元の.RPP` で、保存値をそのままに自動操作のない製品コードで開くコピーを作る。元のプロジェクトを閉じ、コピーを開いて表示を確認する。FX チェーンを閉じてコピーを上書き保存する。
+3. `python3 -B tests/panel_restore.py --check 元の.RPP コピー.RPP` でノブとパターンを比較する。Icing の Out は再生位置で変わるので除く。

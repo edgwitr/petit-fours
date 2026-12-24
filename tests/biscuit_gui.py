@@ -4,11 +4,6 @@ from probe_project import LocalProject
 
 trial = LocalProject("BiscuitQA")
 s=probe_source((fx/'biscuit.jsfx').read_text(), 'desc:Biscuit QA')
-for lib in ('preset.jsfx-inc','panel.jsfx-inc'):
-    s=s.replace('import '+lib,'').replace('@init',(fx/lib).read_text()+'\n',1)
-s=s.replace('gfx_showmenu(items)','qa_menu')
-for key in ('x','y','cap'):
-    s=s.replace('mouse_'+key,'qa_'+key)
 before=['qa_frame+=1; qa_s=min(gfx_w/782,gfx_h/464); qa_menu=qa_cap=0;']
 after=[]
 def click(x,y,check,menu=0,right=False,shift=False):
@@ -82,7 +77,7 @@ qa_frame==2 ? (
 );
 ui_ink(); sprintf(#qa_result,"QA %d/TOTAL  Fail%s",qa_pass,#qa_fail); ui_text(357,449,#qa_result,3,0);
 '''.replace('TOTAL',str(len(after)+43))
-trial.effect("biscuit-check.jsfx", s)
+trial.mouse_probe("biscuit-check.jsfx", s)
 song = (fx.parent/'Examples/Biscuit.RPP').read_text()
 s = song.replace('petit-fours/biscuit.jsfx', 'biscuit-check.jsfx').replace('MAINSEND 1', 'MAINSEND 0')
 path = trial.folder/"BiscuitQA.RPP"

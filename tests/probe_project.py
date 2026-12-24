@@ -21,6 +21,12 @@ class LocalProject:
         for path in libraries(name, code):
             self.copy(path)
 
+    def mouse_probe(self, name, code):
+        """Inject pointer input in the project's own panel, keeping import order."""
+        self.effect(name, simulated_input(code))
+        panel = self.effects/'panel.jsfx-inc'
+        panel.write_text(simulated_input(panel.read_text()))
+
     def copy(self, path):
         dest = self.effects/path.name
         data = path.read_bytes()
@@ -52,6 +58,12 @@ class LocalProject:
     def block(self, name, code, params='-', state=''):
         self.effect(name, code)
         return fx_block(name, params, state)
+
+
+def simulated_input(code):
+    for key in ('x', 'y', 'cap'):
+        code = code.replace('mouse_'+key, 'qa_'+key)
+    return code.replace('gfx_showmenu(items)', 'qa_menu')
 
 
 def fx_block(name, params, state):
