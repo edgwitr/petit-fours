@@ -1,18 +1,16 @@
 """Open the printed muted RPP. --baseline uses the previous committed engine.
---fixed compares uniform 512-frame partitions. Close the tab before --clean."""
+--fixed compares uniform 512-frame partitions."""
+from probe_project import LocalProject
 from pathlib import Path
-import re, struct, subprocess, sys, tempfile, wave
+import re, struct, subprocess, sys, wave
 
 root=Path(__file__).resolve().parents[1]
 fx=root/'Effects'
 mode='base' if '--baseline' in sys.argv else 'fixed' if '--fixed' in sys.argv else 'long'
-probe=fx/f'ganache-{mode}-check.jsfx'
+probe=f'ganache-{mode}-check.jsfx'
 title='desc:Ganache QA'
-if '--clean' in sys.argv:
-    for probe in fx.glob('ganache-*-check.jsfx'):
-        if probe.read_text().startswith(title): probe.unlink()
-    sys.exit()
-folder=Path(tempfile.mkdtemp(prefix='Ganache-'))
+trial = LocalProject('Ganache')
+folder = trial.folder
 baseline='--baseline' in sys.argv
 fixed='--fixed' in sys.argv
 def source(name):
@@ -89,22 +87,4 @@ gfx_x=12; gfx_y=14; gfx_printf("QA %d/9     rate / length / frames / load+setup 
 gfx_x=12; gfx_y=52; gfx_drawstr(#log);
 gfx_x=12; gfx_y=310; gfx_printf("Cab 48 kHz   setup %.3f ms   48000 samples %.2f ms",1000*cab_setup,1000*cab_time);
 '''.replace('FILE_MODEL','3' if baseline else '1').replace('CASES','\n'.join(cases)).replace('RIGHT','0' if baseline else '0[4]')
-with probe.open('x') as out: out.write(src)
-project=folder/'GanacheQA.RPP'
-project.write_text(f'''<REAPER_PROJECT 0.1 "7.35" 0
-  <TRACK
-    NAME "Ganache QA"
-    MAINSEND 0 0
-    <FXCHAIN
-      SHOW 1
-      LASTSEL 0
-      BYPASS 0 0 0
-      <JS "petit-fours/{probe.name}" ""
-        -
-      >
-      WAK 0 0
-    >
-  >
->
-''')
-print(project)
+trial.muted('GanacheQA',[trial.block(probe,src)])

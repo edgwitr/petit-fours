@@ -1,28 +1,20 @@
-"""Open printed project in a new REAPER tab. Save and reopen, then --clean."""
+"""Open printed project in a new REAPER tab. Save and reopen."""
+from probe_project import LocalProject, fx_block
 from native_source import fx, host_sections
 from native_source import probe_source
-from pathlib import Path
-import sys, tempfile, wave, struct
+import sys, wave, struct
 
-fixture=fx/'tiramisu-check.jsfx'
+fixture='tiramisu-check.jsfx'
 title='desc:Tiramisu QA'
-if '--clean' in sys.argv:
-    if fixture.exists() and fixture.read_text().startswith(title):
-        fixture.unlink()
-    sys.exit()
 if '--undo' in sys.argv:
     src=probe_source((fx/'tiramisu.jsfx').read_text(), title)
     src=src.replace('tir_panel();', """qa_frame+=1;
 qa_frame==60 ? (ui_click=1; ui_x=990; ui_y=220; cuts[0]=36;);
 tir_panel();""")
-    with fixture.open('x') as f:f.write(src)
-    from probe_project import project as make_project
-    song=make_project('tiramisu.jsfx')
-    project=Path(tempfile.mkdtemp(prefix='TirUndo-'))/'TirUndo.RPP'
-    project.write_text(song.replace('tiramisu.jsfx',fixture.name).replace('MAINSEND 1','MAINSEND 0'))
-    print(project)
+    LocalProject('TirUndo').note('TirUndo',fixture,src)
     sys.exit()
-folder=Path(tempfile.mkdtemp(prefix='Tir-'))
+trial = LocalProject('Tir')
+folder = trial.folder
 with wave.open(str(folder/'coffee.wav'),'wb') as wav:
     wav.setparams((2,2,32000,0,'NONE',''))
     wav.writeframes(struct.pack('<hh',24576,-8192)*256)
@@ -272,9 +264,5 @@ gfx_set(0,0,0); gfx_rect(0,0,gfx_w,48);
 gfx_set(1,1,1); gfx_x=10; gfx_y=10; gfx_setfont(2);
 gfx_printf("Tiramisu QA %d/%d    %d Hz   %.2f ms   %d cells   Fail%s",passed,total,srate,qa_ms,pf_next_cell,#errors);
 '''
-with fixture.open('x') as f:
-    f.write(src.replace('FOLDER',folder.as_posix()))
-project=folder/'PFTir.RPP'
-project.write_text('<REAPER_PROJECT 0.1 "7.35" 0\n  <TRACK\n    MAINSEND 0 0\n    <FXCHAIN\n      SHOW 1\n      LASTSEL 0\n'+
-    ''.join('      BYPASS 0 0 0\n      <JS "petit-fours/'+name+'.jsfx" ""\n        -\n      >\n      WAK 0 0\n' for name in ('tiramisu-check','tiramisu'))+'    >\n  >\n>\n')
-print(project)
+trial.muted('PFTir',[trial.block(fixture,src.replace('FOLDER',folder.as_posix())),
+                     fx_block('petit-fours/tiramisu.jsfx','-','')])

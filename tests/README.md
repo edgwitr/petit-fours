@@ -20,4 +20,6 @@
 
 [LocalProject](probe_project.py) は実行ごとに一時フォルダを作り、RPP の隣の Effects に検査用 JSFX と必要な import・include をまとめる。試験後はフォルダごと破棄できる。再実行前の `--clean` は不要。比較用に以前の JSFX を渡した場合も、共通部品には現在の作業ツリーを使う。
 
-新しい検査は、マスターに送らない FX チェーンなら `muted`、単音付きなら `note` を使う。インストール済み製品の検査には従来の `project` を使う。素材の移動・復元など、まだ製品側に検査ファイルを生成する試験は各スクリプト冒頭の手順に従う。
+新しい検査は、マスターに送らない FX チェーンなら `muted`、単音付きなら `note` を使う。インストール済み製品の検査には従来の `project` を使う。[REAPER のプロジェクト内 JSFX](https://www.reaper.fm/download-old.php?ver=5x) を使うため、保存後も RPP と Effects は同じフォルダに置く。
+
+[IR 移設試験](portable_ir.py) は Import OK を確認して上書き保存し、タブを閉じてから `python3 -B tests/portable_ir.py --check 保存先.RPP` を実行する。元の検査用 WAV は拡張子を .offline に変更する。移設先には RPP、検査用 JSFX と元のプロジェクト内の依存ファイルだけをコピーする。移設先のトラック FX で Restore OK、relative 0、absolute 0 を確認する。自動検査では WAV から保存状態を組み立ててコピー範囲を検査する。REAPER での保存・復元は別途確認する。

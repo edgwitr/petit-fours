@@ -1,23 +1,16 @@
 """Open each muted project, leave the FX visible until Done. Inspect Edit >
-Undo History after closing the FX window. Close the projects before --clean. Slider 1 selects the workload.
-Use --scope /path/to/saved/UndoMediaLoad.RPP after --clean for edit scope tests.
+Undo History after closing the FX window. Slider 1 selects the workload.
+Use --scope /path/to/saved/UndoMediaLoad.RPP for edit scope tests.
 """
+from probe_project import LocalProject, fx_block
 from pathlib import Path
 import sys
-import tempfile
 
 fx = Path(__file__).resolve().parents[1]/'Effects'
-probe = fx/'undo-media-check.jsfx'
+probe = 'undo-media-check.jsfx'
 title = 'desc:Tiramisu Undo QA'
-control = fx/'undo-control-check.jsfx'
+control = 'undo-control-check.jsfx'
 control_title = 'desc:Undo control QA'
-if '--clean' in sys.argv:
-    if control.exists() and control.read_text().startswith(control_title+'\n'):
-        control.unlink()
-    if probe.exists() and probe.read_text().startswith(title+'\n'):
-        probe.unlink()
-    sys.exit()
-
 src = title+'\n'+(fx/'tiramisu.jsfx').read_text().split('\n',1)[1]
 src = src.split('@gfx ')[0].replace('tir_file();','''qa_start=time_precise();
 tir_file();
@@ -54,17 +47,16 @@ ui_caption(18,74,qa_frame>=(slider1==-12 ? 270 : slider1==-11 ? 180 : 110) ? "Do
 ui_ink(); gfx_setfont(1,"Arial",16); gfx_x=16; gfx_y=103;
 gfx_printf("Zones %d    Pan %d    Writes %d    Last tir_file %.2f ms    Macro %d   Tape 2 %.6f",model[1],tir_mix(model,1)[1],qa_writes,qa_ms,slider5,tir_tape(3)[2]);
 '''
-folder = Path(tempfile.mkdtemp(prefix='UndoMedia-'))
+trial = LocalProject('UndoMedia')
+folder = trial.folder
 
-with probe.open('x') as f:
-    f.write(src)
+trial.effect(probe,src)
 if '--scope' in sys.argv:
     # Reuse an identical saved PCM payload in each project. Only the active
     # editor changes. Close its window once before reading Undo History.
     source = Path(sys.argv[-1]).read_text()
     state = source[source.index('      <JS_SER'):].split('\n      >',1)[0]+'\n      >\n'
-    with control.open('x') as f:
-        f.write(control_title+'''
+    trial.effect(control,control_title+'''
 @serialize
 file_var(0,edits);
 @sample
@@ -77,13 +69,11 @@ qa_frame>=48 && (qa_frame-48)%48==0 && qa_frame<=144 ? (
 gfx_set(1,1,1); gfx_setfont(1,"Arial",17); gfx_x=gfx_y=12;
 gfx_printf("%s  Edits %d",qa_frame>=180 ? "Done" : "Measuring",edits);
 ''')
-    def slot(path,level=-15,data=''):
-        return f'      BYPASS 0 0 0\n      <JS "petit-fours/{path.name}" ""\n        {level}\n      >\n'+data+'      WAK 0 0\n'
     def track(slots,show):
         return f'  <TRACK\n    MAINSEND 0 0\n    <FXCHAIN\n      SHOW {show}\n      LASTSEL {max(0,show-1)}\n'+slots+'    >\n  >\n'
-    large = slot(probe,-15,state)
-    small = slot(control)
-    for label,tracks in [('Base',track(large,1)),('Macro',track(slot(probe,-11,state),1)),
+    large = fx_block(probe,-15,state)
+    small = fx_block(control,-15,'')
+    for label,tracks in [('Base',track(large,1)),('Macro',track(fx_block(probe,-11,state),1)),
                          ('Chain',track(large+small,2)),('Other',track(large,0)+track(small,1))]:
         project = folder/f'UndoMedia{label}.RPP'
         project.write_text('<REAPER_PROJECT 0.1 "7.35" 0\n'+tracks+'>\n')
@@ -91,20 +81,4 @@ gfx_printf("%s  Edits %d",qa_frame>=180 ? "Done" : "Measuring",edits);
     sys.exit()
 
 for i,label in enumerate(('Load','Pan','Swap','Slow')):
-    project = folder/f'UndoMedia{label}.RPP'
-    project.write_text(f'''<REAPER_PROJECT 0.1 "7.35" 0
-  <TRACK
-    MAINSEND 0 0
-    <FXCHAIN
-      SHOW 1
-      LASTSEL 0
-      BYPASS 0 0 0
-      <JS "petit-fours/{probe.name}" ""
-        {-15+i}
-      >
-      WAK 0 0
-    >
-  >
->
-''')
-    print(project)
+    trial.muted('UndoMedia'+label,[fx_block(probe,-15+i,'')])

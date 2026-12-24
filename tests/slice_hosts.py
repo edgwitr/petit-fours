@@ -1,21 +1,15 @@
-"""Open printed RPP, inspect both QA headers, save/reload, close and --clean."""
+"""Open printed RPP, inspect both QA headers, save/reload."""
+from probe_project import LocalProject, fx_block
 from native_source import fx,host_sections
-import sys,tempfile,struct,wave
-from pathlib import Path
-folder=None if '--clean' in sys.argv else Path(tempfile.mkdtemp(prefix='Slice-'))
-if folder:
-    with wave.open(str(folder/'stereo.wav'),'wb') as wav:
-        wav.setparams((2,2,48000,0,'NONE',''))
-        wav.writeframes(struct.pack('<hh',16384,-8192)*256)
-names=[]
+import struct,wave
+trial=LocalProject('Slice')
+folder=trial.folder
+with wave.open(str(folder/'stereo.wav'),'wb') as wav:
+    wav.setparams((2,2,48000,0,'NONE',''))
+    wav.writeframes(struct.pack('<hh',16384,-8192)*256)
+blocks=[]
 for name in ('patisserie','charlotte'):
-    path=fx/(name+'-slice-check.jsfx')
     header='desc:Slice QA '+name
-    if not folder:
-        if path.exists() and path.read_text().startswith(header):
-            path.unlink()
-        continue
-    names.append(path.name)
     src=host_sections(fx/(name+'.jsfx'))
     src=header+'\n'+src.split('\n',1)[1].replace('gmem=PetitFoursTheme','gmem=RackQA')
     head,tail=src.split('@block')
@@ -93,10 +87,7 @@ gfx_set(0,0,0); gfx_rect(0,0,gfx_w,48);
 gfx_set(1,1,1); gfx_x=gfx_y=10; gfx_setfont(2);
 gfx_printf("Slice %s %d/%d  %s",loaded?"reload":"new",passed,total,#errors);
 '''
-    with path.open('x') as f:
-        f.write(src.replace('FOLDER',str(folder)).replace('OWNER','1'))
-if folder:
-    project=folder/'SliceQA.RPP'
-    project.write_text('<REAPER_PROJECT 0.1 "7.35" 0\n  <TRACK\n    MAINSEND 0 0\n    <FXCHAIN\n      SHOW 1\n      LASTSEL 0\n'+
-        ''.join('      BYPASS 0 0 0\n      <JS "petit-fours/'+name+'" ""\n        -\n      >\n      WAK 0 0\n' for name in names+['patisserie.jsfx','charlotte.jsfx'])+'    >\n  >\n>\n')
-    print(project)
+    blocks.append(trial.block(name+'-slice-check.jsfx',src.replace('FOLDER',str(folder)).replace('OWNER','1')))
+for name in ('patisserie','charlotte'):
+    blocks.append(fx_block('petit-fours/'+name+'.jsfx','-',''))
+trial.muted('SliceQA',blocks)

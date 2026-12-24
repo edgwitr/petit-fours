@@ -2,21 +2,15 @@
 three FX edits (Off, MIDI Gate, empty) and redo three times. Ignore window
 actions. Save after each edit in the temporary project. With timestamped
 Backups enabled, run --check PROJECT, or supply all six files in order.
-Run with --clean after closing the test tab.
 """
+from probe_project import LocalProject
 from pathlib import Path
 from native_source import probe_source
 import sys
-import tempfile
 
 fx=Path(__file__).resolve().parents[1]/'Effects'
-fixture=fx/'patisserie-undo-check.jsfx'
+fixture='patisserie-undo-check.jsfx'
 header='desc:Patisserie Undo QA'
-if '--clean' in sys.argv:
-    if fixture.exists() and fixture.read_text().startswith(header):
-        fixture.unlink()
-    sys.exit()
-
 if '--check' in sys.argv:
     import base64
     import re
@@ -49,22 +43,5 @@ qa_frame==150 ? pastry_try(2,2,0,1);
 qa_frame==240 ? pastry_try(2,2,midi_velocity,1);
 pastry_count(model)==2 ? selected=2;
 ''')
-with fixture.open('x') as f:
-    f.write(src)
-with tempfile.NamedTemporaryFile(mode='w',prefix='PastryUndo',suffix='.RPP',delete=False) as f:
-    f.write(f'''<REAPER_PROJECT 0.1 "7.35" 0
-  <TRACK
-    NAME "Undo QA"
-    MAINSEND 0 0
-    <FXCHAIN
-      SHOW 1
-      LASTSEL 0
-      BYPASS 0 0 0
-      <JS "petit-fours/{fixture.name}" ""
-        -18 0 0
-      >
-    >
-  >
->
-''')
-    print(f.name)
+trial=LocalProject('PastryUndo')
+trial.muted('PastryUndo',[trial.block(fixture,src,'-18 0 0')])

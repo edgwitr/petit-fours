@@ -2,10 +2,11 @@
 on the printed project (96 kHz). With --drop use a new project, check Embedded 1,
 save and reopen for Saved 1. Move Walls.wav away and verify the embedded IR still plays.
 Use --drop --list to simulate returning to the file list. Expect List 1 and the existing IR until a replacement succeeds.
-For a normal run, inspect the automatic reload in each QA. Close before --clean."""
+For a normal run, inspect the automatic reload in each QA."""
+from probe_project import LocalProject
 from native_source import fx, host_sections
 from pathlib import Path
-import sys, struct, tempfile, wave
+import sys, struct, wave
 
 names=('ganache','assort','charlotte')
 def sound(folder,swap):
@@ -20,15 +21,13 @@ if '--swap' in sys.argv:
     sound(folder,True)
     (folder/'reload').touch()
     sys.exit()
-folder=Path(tempfile.mkdtemp(prefix='Walls-')) if '--clean' not in sys.argv else None
+trial=LocalProject('Walls')
+folder=trial.folder
 drops='--drop' in sys.argv
 blocks=[]
 for name,num in zip(names,(5,12,15)):
-    path=fx/f'{name}-walls-check.jsfx'
+    path=f'{name}-walls-check.jsfx'
     header='desc:Walls QA '+name
-    if not folder:
-        if path.exists() and path.read_text().startswith(header):path.unlink()
-        continue
     src=header+'\n'+host_sections(fx/(name+'.jsfx')).split('\n',1)[1]
     src,gui=src.split('@gfx ')
     if not drops:
@@ -105,11 +104,7 @@ gfx_set(0,0,0); gfx_rect(0,0,gfx_w,45);
 gfx_x=gfx_y=10; gfx_set(1,1,1); gfx_setfont(1,"Arial",16);
 gfx_printf("Embedded %d   List %d   Saved %d   IR %d   Plan errors %d   Reload %d   Last %.4f",pf_ir_external(),ir_browse,qa_saved,pf_ir_length,qa_wrong,qa_swapped,qa_last);
 '''
-    with path.open('x') as f:f.write(src)
     values='1 0 100 0 - 0' if num==5 and not drops else '-'
-    blocks.append(f'      BYPASS 0 0 0\n      <JS "petit-fours/{path.name}" ""\n        {values}\n      >\n      WAK 0 0\n')
-if folder:
-    sound(folder,False)
-    project=folder/'Walls.RPP'
-    project.write_text('<REAPER_PROJECT 0.1 "7.35" 0\n  <TRACK\n    MAINSEND 0 0\n    <FXCHAIN\n      SHOW 1\n      LASTSEL 0\n'+''.join(blocks)+'    >\n  >\n>\n')
-    print(project)
+    blocks.append(trial.block(path,src,values))
+sound(folder,False)
+trial.muted('Walls',blocks)

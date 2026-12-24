@@ -1,22 +1,17 @@
 """Create a muted REAPER fixture. Select QA, save the project, run --check PATH.
-Reopen after moving the test WAV to check offline links. Close before --clean.
+Reopen after moving the test WAV to check offline links.
 """
+from probe_project import LocalProject, fx_block
 import base64
 from pathlib import Path
 import re
 import struct
 import sys
-import tempfile
 import wave
 
 fx=Path(__file__).resolve().parents[1]/'Effects'
-probe=fx/'media-check.jsfx'
+probe='media-check.jsfx'
 title='desc:Media QA'
-if '--clean' in sys.argv:
-    if probe.exists() and probe.read_text().startswith(title):
-        probe.unlink()
-    sys.exit()
-
 def pcm(values):
     return struct.pack(f'<{len(values)}f',*values)
 
@@ -34,7 +29,8 @@ if '--check' in sys.argv:
     print('Reference, embedded PCM and rejected short record OK')
     sys.exit()
 
-folder=Path(tempfile.mkdtemp(prefix='PetitMedia-'))
+trial = LocalProject('PetitMedia')
+folder = trial.folder
 wav(folder/'berry cake.wav',32000,(24576,-8192),256)
 wav(folder/'long.wav',48000,(16384,),600000)
 wav(folder/'silence.wav',48000,(0,),20)
@@ -162,15 +158,13 @@ gfx_x=12; gfx_y=72;
 gfx_printf("Linked %d    Frames %d    Rate %d",linked,tape[0],tape[1]);
 gfx_x=12; gfx_y=112; gfx_drawstr(#tape_path);
 '''.replace('FOLDER',folder.as_posix())
-with probe.open('x') as out:
-    out.write(source)
-def block(name,values=None):
-    chunk='      BYPASS 0 0 0\n      <JS "petit-fours/'+name+'.jsfx" ""\n        -\n      >\n'
+def installed(name,values=None):
+    state=''
     if values:
-        chunk+='      <JS_SER\n        '+base64.b64encode(pcm(values)).decode()+'\n      >\n'
-    return chunk+'      WAK 0 0\n'
-project=folder/'Media.RPP'
-project.write_text('<REAPER_PROJECT 0.1 "7.35" 0\n  <TRACK\n    MAINSEND 0 0\n    <FXCHAIN\n      SHOW 1\n      LASTSEL 0\n'+
-    block('media-check')+block('slice',[4,32000,0.5,-0.5,0.25,-0.25])+block('granita',[8,44100,1])+
-    ''.join(block(name) for name in ('ganache','assort','charlotte'))+'    >\n  >\n>\n')
-print(project)
+        state='      <JS_SER\n        '+base64.b64encode(pcm(values)).decode()+'\n      >\n'
+    return fx_block('petit-fours/'+name+'.jsfx','-',state)
+
+trial.muted('Media',[trial.block(probe,source),
+                     installed('slice',[4,32000,0.5,-0.5,0.25,-0.25]),
+                     installed('granita',[8,44100,1]),
+                     *(installed(name) for name in ('ganache','assort','charlotte'))])

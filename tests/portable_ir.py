@@ -1,25 +1,20 @@
 """Open the printed RPP in REAPER and save after Import OK. Close the tab.
-Run --check PATH, open the printed copy, verify Restore OK, close and --clean.
-Only the QA effect is installed. Both projects and the WAV stay in temp dirs.
+Run --check PATH, open the printed copy, verify Restore OK.
+The QA effect travels with the project. Both projects and the WAV stay in temp dirs.
 """
+from probe_project import LocalProject
 import base64
 from pathlib import Path
 import re
 import struct
 import sys
-import tempfile
 import wave
 
-fx = Path(__file__).resolve().parents[1]/'Effects'
-probe = fx/'portable-ir-check.jsfx'
+from native_source import libraries
+probe = 'portable-ir-check.jsfx'
 title = 'desc:Portable IR QA'
 frames = 393216
 pattern = [(8192,4096),(-2048,1024),(16384,-8192),(1024,-4096)]
-if '--clean' in sys.argv:
-    if probe.exists() and probe.read_text().startswith(title+'\n'):
-        probe.unlink()
-    sys.exit()
-
 if '--check' in sys.argv:
     path = Path(sys.argv[-1]).resolve()
     assert path.name=='PortableIR.RPP' and path.parent.name.startswith('IRSource-')
@@ -30,7 +25,13 @@ if '--check' in sys.argv:
     assert raw==struct.pack('<3f',frames,48000,2)+expected*(frames//4)
     assert bytes(str(path.parent),'utf8') not in data
     print(f'{len(raw)} state bytes, {len(blob)} encoded bytes including whitespace, {len(data)} RPP bytes')
-    dest = Path(tempfile.mkdtemp(prefix='IRMove-'))/'MovedIR.RPP'
+    moved = LocalProject('IRMove')
+    effects = path.parent/'Effects'
+    code = (effects/probe).read_text()
+    moved.copy(effects/probe)
+    for lib in libraries(probe, code, effects):
+        moved.copy(lib)
+    dest = moved.folder/'MovedIR.RPP'
     dest.write_bytes(data)
     wav = path.parent/'PF-portable-only.wav'
     if wav.exists():
@@ -38,7 +39,8 @@ if '--check' in sys.argv:
     print(dest)
     sys.exit()
 
-folder = Path(tempfile.mkdtemp(prefix='IRSource-'))
+trial = LocalProject('IRSource')
+folder = trial.folder
 wav = folder/'PF-portable-only.wav'
 with wave.open(str(wav),'wb') as out:
     out.setparams((2,2,48000,0,'NONE',''))
@@ -67,6 +69,7 @@ writing || file_avail(0)>0 ? (
     hz=io.rate; ch=io.channels; count=n*ch; sliderchange(-1);
   );
   ok=count==2*pf_ir_limit() && hz==48000 && ch==2 && raw[0]==0.25 && raw[count-1]==-0.125;
+  restored ? ok=ok && !relative && !absolute;
   ok ? ok=pf_ir_normalize(pf_ir_pool(),raw,n,ch,pf_ir_kernel(0))==n;
 );
 @sample
@@ -76,22 +79,4 @@ gfx_set(1,1,1); gfx_setfont(1,"Arial",17); gfx_x=gfx_y=12;
 gfx_printf("%s %s    frames %d    rate %d    ch %d    relative %d    absolute %d",
   restored?"Restore":"Import",ok?"OK":"FAIL",n,hz,ch,relative,absolute);
 '''
-with probe.open('x') as f:
-    f.write(src)
-project = folder/'PortableIR.RPP'
-project.write_text(f'''<REAPER_PROJECT 0.1 "7.35" 0
-  <TRACK
-    MAINSEND 0 0
-    <FXCHAIN
-      SHOW 1
-      LASTSEL 0
-      BYPASS 0 0 0
-      <JS "petit-fours/{probe.name}" ""
-        -
-      >
-      WAK 0 0
-    >
-  >
->
-''')
-print(project)
+trial.muted('PortableIR',[trial.block(probe,src)])

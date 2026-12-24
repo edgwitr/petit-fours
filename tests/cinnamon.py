@@ -35,16 +35,9 @@ trial = LocalProject('Cinnamon')
 folder = trial.folder
 if set(sys.argv) & {'--demo','--hosts','--rates'}:
     # Generate an editable study in a temporary project, never a factory sample.
-    points=[]
-    for j in range(9):
-        p=j/8
-        for i in range(64):
-            t=2*math.pi*i/64
-            v=math.sin(t+0.65*p*math.sin(2*t))+p*(0.36*math.sin(2*t)+0.22*math.sin(5*t+2*p))
-            points.append(v)
-    gain=0.98/max(map(abs,points))
-    points=[x*gain for x in points]
+    from cinnamon_frames import frames, study
     if '--hosts' in sys.argv:
+        points=frames()
         from patisserie import records,key_rows,links
         from charlotte import empty,LANE,ROWS
         char=empty()
@@ -60,10 +53,7 @@ if set(sys.argv) & {'--demo','--hosts','--rates'}:
             project.write_text(song)
             print(project)
         sys.exit()
-    buf=struct.pack(f'<{2+len(points)}f',1,9,*points)
-    data='\n'.join('        '+line for line in textwrap.wrap(base64.b64encode(buf).decode(),112))
-    song=make_project('cinnamon.jsfx','0 0 8 480 70 230 -19 0 0',send=1)
-    song=song.replace('      WAK','      <JS_SER\n'+data+'\n      >\n      WAK',1)
+    song=make_project('cinnamon.jsfx',*study(),send=1)
     if '--rates' in sys.argv:
         # Isolate 440 Hz across the whole wheel, on one note.
         song=song.split('    <ITEM')[0]+"""    <ITEM

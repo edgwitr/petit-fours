@@ -1,36 +1,22 @@
-"""Open the muted RPP and select each FX. Close before --clean.
+"""Open the muted RPP and select each FX.
 Inject paths and logical pointer positions at the Finder boundary only.
 """
+from probe_project import LocalProject
 from native_source import fx, host_sections
-from pathlib import Path
-import math, re, struct, sys, tempfile, wave
+import math, re, struct, wave
 
 names = ('patisserie','charlotte','cinnamon','slice','granita','tiramisu')
-probes = {name: fx/f'{name}-drop-check.jsfx' for name in names}
-panel = fx/'drop-check.jsfx-inc'
-if '--clean' in sys.argv:
-    if panel.exists() and panel.read_text().startswith('// Drop QA'):
-        panel.unlink()
-    for name,path in probes.items():
-        if path.exists() and path.read_text().startswith('desc:Drop QA '+name+'\n'):
-            path.unlink()
-    sys.exit()
-
-folder = Path(tempfile.mkdtemp(prefix='PetitDrops-'))
+trial = LocalProject('PetitDrops')
+folder = trial.folder
 for channels in (1,2):
     with wave.open(str(folder/f'Wave {channels}.wav'),'wb') as wav:
         wav.setparams((channels,2,48000,0,'NONE',''))
         wav.writeframes(b''.join(struct.pack('<h',round(16384*math.sin(i*math.pi/128)))*channels
                                  for i in range(256)))
 
-with panel.open('x') as f:
-    source = (fx/'panel.jsfx-inc').read_text()
-    f.write('// Drop QA\n'+source.replace('gfx_getdropfile(0,#drop_path)','qa_event>0')
-            .replace('gfx_getdropfile(-1)','qa_event=0'))
-
 # Run one real panel frame per step, with audio commits under test control.
 blocks = []
-for name,path in probes.items():
+for name in names:
     src = host_sections(fx/(name+'.jsfx'))
     src = 'desc:Drop QA '+name+'\n'+src.split('\n',1)[1]
     head,gui = src.split('@gfx ')
@@ -82,10 +68,12 @@ for name,path in probes.items():
 gfx_x=gfx_y=10; gfx_set(1,1,1); gfx_setfont(1,"Arial",17);
 gfx_printf("{name}   %d/{len(steps)}    Failed%s",qa_ok,#fails);
 '''
-    code = code.replace('import panel.jsfx-inc','import drop-check.jsfx-inc')
-    with path.open('x') as f:
-        f.write(code)
-    blocks.append(f'      BYPASS 0 0 0\n      <JS "petit-fours/{path.name}" ""\n        -\n      >\n      WAK 0 0\n')
-project = folder/'Drops.RPP'
-project.write_text('<REAPER_PROJECT 0.1 "7.35" 0\n  <TRACK\n    MAINSEND 0 0\n    <FXCHAIN\n      SHOW 1\n      LASTSEL 0\n'+''.join(blocks)+'    >\n  >\n>\n')
-print(project)
+    blocks.append(trial.block(f'{name}-drop-check.jsfx', code))
+
+# Patch only the private copy shared by these six probes.
+panel = trial.effects/'panel.jsfx-inc'
+source = panel.read_text()
+assert 'gfx_getdropfile(0,#drop_path)' in source
+panel.write_text(source.replace('gfx_getdropfile(0,#drop_path)','qa_event>0')
+                       .replace('gfx_getdropfile(-1)','qa_event=0'))
+trial.muted('Drops', blocks)
