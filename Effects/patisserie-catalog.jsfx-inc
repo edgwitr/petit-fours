@@ -15,6 +15,8 @@ function pastry_accept(k,p) (<? emit_nodes(5); ?> 0;);
 function pastry_input_name(k,p) (<? emit_nodes(6); ?> "";);
 function pastry_output_mask(k,p) (<? emit_nodes(7); ?> 0;);
 function pastry_output_name(k,p) (<? emit_nodes(8); ?> "";);
+function pastry_input_key(k,p) (<? emit_nodes(20); ?> 0;);
+function pastry_field_key(k,cell) (<? emit_nodes(21); ?> 0;);
 function pastry_cap(k) (pastry_output_mask(k,1););
 function pastry_dial_name(k,cell) (<? emit_nodes(14); ?> "";);
 function pastry_offset(v,d,lo,hi,tick,curve) local(value) (

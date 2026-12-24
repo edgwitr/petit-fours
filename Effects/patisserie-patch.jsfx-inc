@@ -120,6 +120,22 @@ function pastry_wire(base,dst,p,src) local(r) (
   p<=2 ? (r=pastry_row(base,dst); r[p]=src;) :
     (r=pastry_extra(base,dst); r[p-3]=src;);
 );
+// Validate exactly the header that will be installed. Pattern and media
+// storage never belongs to a routing candidate.
+function pastry_commit(id) local(k) (
+  memcpy(model,candidate,pastry_header());
+  id ? (
+    k=pastry_kind(model,id);
+    pastry_has_pattern(k) ? pf_pattern_init(pastry_pattern(model,id),k-9,1);
+    edits[id]+=1;
+  );
+  ui_changed();
+);
+function pastry_check_edit(id,apply) local(ok) (
+  ok=trial.pastry_compile(candidate);
+  ok && apply ? pastry_commit(id);
+  ok;
+);
 function pastry_try(dst,p,src,apply) local(ok) (
   // Reject nonexistent ports before indexing the packed patch record.
   ok=dst==pastry_bowl() ? p>=1 && p<=pastry_capacity() && (src==0 || src==p) :
@@ -127,50 +143,95 @@ function pastry_try(dst,p,src,apply) local(ok) (
   ok && p==floor(p) ? (
     memcpy(candidate,model,pastry_header());
     pastry_wire(candidate,dst,p,src);
-    ok=trial.pastry_compile(candidate);
-  ) : ok=0;
-  ok && apply ? (pastry_wire(model,dst,p,src); ui_changed(););
-  ok;
+    pastry_check_edit(0,apply);
+  ) : 0;
 );
 function pastry_count(base) (pf_order_count(base+2,pastry_capacity()););
-function pastry_append(base,k) local(i,r,n) (
-  pastry_module(k) ? (
-    i=pf_pool_free(base+pastry_records(),pastry_record_width(),1,pastry_capacity());
-    n=pf_order_tail(base+2,pastry_capacity(),i);
-    n>=0 ? (
-      r=pastry_row(base,i); pf_pool_reset(r,pastry_record_width(),0);
-      memset(pastry_extra(base,i),0,pastry_max_inputs()-2);
-      pastry_defaults(k,r);
-      pastry_has_pattern(k) ? pf_pattern_init(pastry_pattern(base,i),k-9,1);
-      r[0]=k;
-      base[2+n]=i;
-      i;
-    ) : 0;
+function pastry_init_row(base,i,k) local(r) (
+  r=pastry_row(base,i); pf_pool_reset(r,pastry_record_width(),0);
+  memset(pastry_extra(base,i),0,pastry_max_inputs()-2);
+  pastry_defaults(k,r);
+  r[0]=k;
+);
+function pastry_append(k) local(i,n) (
+  memcpy(candidate,model,pastry_header());
+  i=pf_pool_free(candidate+pastry_records(),pastry_record_width(),1,pastry_capacity());
+  n=pf_order_tail(candidate+2,pastry_capacity(),i);
+  n>=0 && pastry_module(k) ? (
+    pastry_init_row(candidate,i,k);
+    candidate[2+n]=i;
+    i;
   ) : 0;
 );
 function pastry_add(k) local(i) (
-  i=pastry_append(model,k);
-  i ? (edits[i]+=1; ui_changed(););
-  i;
+  i=pastry_append(k);
+  i && pastry_check_edit(i,1) ? i : 0;
 );
-// Only the header is staged. New nodes with tables or patterns need full storage.
-function pastry_insert_sift(dst,p,apply) local(src,i,ok) (
+function pastry_insert_sift(dst,p,apply) local(src,i) (
   src=pastry_input(model,dst,p);
   src && (pastry_mask(model,src)&pastry_accept(9,1)) &&
     (pastry_accept(pastry_kind(model,dst),p)&pastry_cap(9)) ? (
-    memcpy(candidate,model,pastry_header());
-    i=pastry_append(candidate,9);
+    i=pastry_append(9);
     i ? (
       pastry_wire(candidate,i,1,src);
       pastry_wire(candidate,dst,p,i);
-      ok=trial.pastry_compile(candidate);
-      ok && apply ? (
-        memcpy(model,candidate,pastry_header());
-        edits[i]+=1; ui_changed();
-      );
-      ok;
+      pastry_check_edit(i,apply);
     ) : 0;
   ) : 0;
+);
+// Replacement keeps the ID, so Out and Raw retain their endpoint numbers.
+// Test each consumer against the new source, including Plate and Bowl.
+function pastry_replace_preview(id,k) local(old,r,t,p,q,key,src,dst,kind,v) (
+  old=pastry_kind(model,id);
+  id>=1 && id<=pastry_capacity() && pastry_module(old) && pastry_module(k) && old!=k ? (
+    memcpy(candidate,model,pastry_header());
+    pastry_init_row(candidate,id,k);
+    r=pastry_row(model,id); t=pastry_row(candidate,id);
+    memset(candidate_links,0,pastry_link_width());
+    strcpy(#lost_inputs,""); strcpy(#lost_macros,""); lost_outputs=0;
+    p=1; loop(pastry_inputs(old),
+      src=pastry_input(model,id,p);
+      key=pastry_input_key(old,p);
+      q=1; while(key && q<=pastry_inputs(k) && pastry_input_key(k,q)!=key) (q+=1;);
+      key && q<=pastry_inputs(k) && (!src || (pastry_mask(model,src)&pastry_accept(k,q))) ? (
+        pastry_wire(candidate,id,q,src);
+      ) : src ? (
+        strcat(#lost_inputs," "); strcat(#lost_inputs,pastry_input_name(old,p));
+      );
+      p+=1;
+    );
+    p=4; loop(8,
+      key=pastry_field_key(old,p); v=pastry_link(model,id,p);
+      q=4; while(key && q<12 && pastry_field_key(k,q)!=key) (q+=1;);
+      key && q<12 ? (
+        t[q]=r[p]; memcpy(candidate_links+2*(q-4),v,2);
+      ) : v[0] ? (
+        sprintf(#lost_link," M%d/%s",v[0],pastry_dial_name(old,p));
+        strcat(#lost_macros,#lost_link);
+      );
+      p+=1;
+    );
+    r[3] ? (pastry_cap(k)&1 ? t[3]=1 : lost_outputs+=1;);
+    dst=1; loop(pastry_plate(),
+      kind=pastry_kind(candidate,dst);
+      p=1; loop(pastry_inputs(kind),
+        src=pastry_input(candidate,dst,p);
+        pastry_owner(src)==id && !(pastry_mask(candidate,src)&pastry_accept(kind,p)) ? (
+          pastry_wire(candidate,dst,p,0); lost_outputs+=1;
+        );
+        p+=1;
+      );
+      dst+=1;
+    );
+    pastry_params_valid(k,t) && pastry_check_edit(id,0);
+  ) : 0;
+);
+function pastry_replace_commit(id) local(k) (
+  k=pastry_kind(candidate,id);
+  k!=18 && k!=21 ? pf_clip_drop(id);
+  pastry_tables(model)[id-1]=0;
+  memcpy(pastry_links(model,id),candidate_links,pastry_link_width());
+  pastry_commit(id);
 );
 function pastry_remove(pos) local(i,p,id) (
   id=pf_order_remove(model+2,pastry_capacity(),pos);

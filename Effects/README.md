@@ -334,6 +334,8 @@ Loupe は 4096 点の Hann 窓を 1024 サンプルずつ移動する。左右�
 
 ## Patisserie
 
+Replace は同じ ID のまま、配線候補のヘッダーと対象 1 枠のマクロを検査する。パターン初期化、テーブル選択のリセット、不要なクリップ参照の解除は確定時だけ行う。[登録表](recipe-pastry.jsfx-inc)で共有する入力に `carry_input`、同じ仕様のローカル設定に `carry_field` を付ける。共通の `voice_dial` は同じ定義を自動的に引き継ぐ。キーは編集時だけに使い、曲には保存しない。追加可能な部品の出力 1 は Out、出力 2 は Raw とし、送り先の型が許す線だけを残す。
+
 [部品定義](recipe-pastry.jsfx-inc) の node に保存 ID、名前、役割、声ごとの状態セル数、追加可否を書く。inlet と outlet の端子番号は 1 から始まり、信号種別は Audio 1、CV 2、Gate 4 のビット和で表す。dial と choice の番号は保存レコード内の位置。node に続く adapter で発音処理と描画関数を指定する。たとえば Sugar と Cinnamon はどちらも `adapter(engine_oscillator,"osc")` を使い、Sesame、Icing と Poppy は同じ engine_cycle で異なる画面を持てる。
 
 [実行と描画の対応](recipe-pastry-map.jsfx-inc) は読み込み時に展開する。[ボイス](patisserie-voice.jsfx-inc) の handles が実行対象を決め、描画時には [各部品の画面](patisserie-views.jsfx-inc) の関数を呼ぶ。固定端子は engine_fixed を使う。

@@ -105,7 +105,18 @@ function dial(i,label,fmt,def,lo,hi,step,curve) (
   stage==12 ? printf(" && (k!=%d || (r[%d]>=%g && r[%d]<=%g))\n",kind,i,lo==0.01?0.00999:lo,i,hi);
 );
 include("recipe-voice.jsfx-inc");
-function voice_dial(i,p) (dial(i,p[0],p[1],p[2],p[3],p[4],p[5],p[6]););
+// Edit-time keys only. Shared voice fields already have unique addresses.
+// A missing key deliberately prevents transfer, even for identical cell numbers.
+function carry_input(i,key) (
+  stage==20 ? printf("k==%d && p==%d ? %d :\n",kind,i,key);
+);
+function carry_field(i,key) (
+  stage==21 ? printf("k==%d && cell==%d ? %d :\n",kind,i,key);
+);
+function voice_dial(i,p) (
+  carry_field(i,p);
+  dial(i,p[0],p[1],p[2],p[3],p[4],p[5],p[6]);
+);
 function choice(i,def) (
   cell=i; index=0;
   stage==11 ? printf("k==%d ? r[%d]=%d;\n",kind,i,def);

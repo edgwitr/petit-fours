@@ -52,6 +52,8 @@ if wide:
     assert src.count('pastry_slots=12;')==1
     src=src.replace('pastry_slots=12;', 'pastry_slots=64;')
 src=src.replace('gfx_showmenu(items)','qa_pick')
+# A separate reply to the confirmation popup in the same click.
+src=src.replace('ui_popup(818,98,#swap_menu)==2', 'qa_confirm==2')
 for key in ('x','y','cap'):
     src=src.replace('mouse_'+key,'qa_'+key)
 # Keep all test voice state on the drawing thread. No host MIDI or output.
@@ -143,6 +145,51 @@ qa_frame==1 ? (
   pf_midi_event(128,60,0); render(ceil(srate*0.02));
   check(!0[0] && !stride[0] && !signals[2],"ratioGateOff");
   pf_midi_event(176,120,0); pastry_empty(model); rebuild=1;
+  // Replace in a full rack. Preview must never touch tables, links or patterns.
+  pastry_add(1); pastry_add(3); pastry_add(10);
+  loop(qa_n-3,pastry_add(1););
+  pastry_move(0,1);
+  qa_src=pastry_row(model,1); qa_src[6]=7; qa_src[7]=2; qa_src[10]=3;
+  pf_link_set(pastry_link(model,1,6),2,-40,0); pf_link_set(pastry_link(model,1,11),5,50,0);
+  pastry_wire(model,1,1,midi_pitch); pastry_wire(model,1,2,midi_velocity);
+  pastry_wire(model,1,3,midi_velocity); pastry_wire(model,2,1,1);
+  pastry_wire(model,3,1,pastry_endpoint(1,2)); pastry_wire(model,pastry_plate(),1,1);
+  pastry_wire(model,pastry_bowl(),1,1);
+  qa_edit=edits[1]; qa_curve=pastry_pattern(model,1); qa_curve[4]=0.375;
+  qa_undo=0; ui_edit_begin();
+  check(!pastry_replace_preview(1,1) && !pastry_replace_preview(1,6) &&
+    !pastry_replace_preview(pastry_bowl(),1) && pastry_replace_preview(1,11),"replacePreview");
+  ui_edit_end();
+  check(!qa_undo && qa_curve[4]==0.375 && edits[1]==qa_edit &&
+    qa_src[0]==1 && qa_src[2]==midi_velocity && pastry_link(model,1,11)[0]==5 &&
+    lost_outputs==4 && model[1]==1,"replaceCancel");
+  check(pastry_replace_preview(1,8) && !lost_outputs && strlen(#lost_inputs) &&
+    strlen(#lost_macros),"replaceCinnamon");
+  qa_undo=0; ui_edit_begin(); pastry_replace_commit(1); ui_edit_end();
+  check(qa_undo==1 && edits[1]==qa_edit+1 && pastry_count(model)==qa_n &&
+    model[3]==1 && model[1]==1 && qa_src[0]==8 && qa_src[1]==midi_pitch &&
+    !qa_src[2] && qa_src[3] && qa_src[5]==25 && qa_src[6]==7 && qa_src[7]==2 &&
+    qa_src[10]==3 && qa_src[11]==50 && pastry_input(model,1,3)==midi_velocity &&
+    pastry_input(model,2,1)==1 && pastry_input(model,3,1)==pastry_endpoint(1,2) &&
+    !pastry_link(model,1,11)[0] && pastry_link(model,1,6)[0]==2 && pastry_valid(model),"replaceFull");
+  pastry_tables(model)[0]=5;
+  check(pastry_replace_preview(1,18) && pastry_tables(model)[0]==5,"replaceTable");
+  pastry_replace_commit(1); qa_link=pastry_link(model,1,5);
+  check(!pastry_tables(model)[0] && qa_src[1]==midi_gate && qa_src[2]==midi_velocity &&
+    pastry_input(model,1,3)==midi_pitch && qa_src[5]==7 && qa_src[6]==12 &&
+    qa_link[0]==2 && qa_link[1]==-40 && pastry_valid(model),"replaceOat");
+  pf_clip_refs()[1]=1;
+  check(pastry_replace_preview(1,21),"replaceIce"); pastry_replace_commit(1);
+  check(pf_clip_refs()[1]==1 && pastry_replace_preview(1,12),"replaceClip");
+  pastry_replace_commit(1);
+  check(!pf_clip_refs()[1] && pf_pattern_valid(qa_curve,3) && !model[1] &&
+    !pastry_input(model,2,1) && !pastry_input(model,3,1) && !qa_src[3] &&
+    pastry_valid(model),"replaceDetach");
+  check(pastry_replace_preview(2,26),"replacePeel"); pastry_replace_commit(2);
+  pastry_wire(model,2,1,0);
+  check(pastry_replace_preview(2,18),"replaceOff"); pastry_replace_commit(2);
+  check(!pastry_input(model,2,1) && !pastry_input(model,2,2),"replaceNoGhost");
+  pastry_empty(model); rebuild=1;
   // Same source feeds audio and modulation. Verify both taps in both sizes.
   pastry_add(1); pastry_add(9); pastry_add(8); pastry_add(12);
   qa_osc=pastry_row(model,1); qa_osc[4]=25;
@@ -462,6 +509,10 @@ qa_cap=qa_pick=0; qa_scale=min(gfx_w/974,gfx_h/668);
 steps=[
     (0,0,0,'pf_midi_event(144,69,127); check(!render(256) && patch_ok,"empty");'),
     (0,0,0,'check(!pastry_try(15,1,1,0),"missing");'),
+    (0,0,0,'selected=pastry_add(1); qa_confirm=1;'),
+    (875,83,1,'check(selected==1 && pastry_kind(model,1)==1 && !qa_undo,"replaceMenuCancel"); qa_confirm=2;',5),
+    (875,83,1,'check(selected==1 && pastry_kind(model,1)==8 && qa_undo==1,"replaceMenuApply");',5),
+    (175,450,1,'check(!pastry_count(model),"replaceMenuClear");'),
     (0,0,0,'selected=pastry_add(20);'),
     (350,170,1,'check(pastry_row(model,1)[9]==2 && qa_undo==1,"harmonics");',3),
     (555,170,1,'check(pastry_row(model,1)[9]==5 && qa_undo==1,"tilt");',2),

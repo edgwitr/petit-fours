@@ -83,6 +83,9 @@ Charlotte で別々の発振器を組み合わせるなら Oscillator の Linear
 | Ice（粒状合成） | Syrup（音量追従） | Scoop（切替） | Peel（多段エンベロープ） |
 
 - **Objects** では部品を合計 12 個まで自由に組み合わせる。7 個目から下のボタンでページを切り替える。文字 A〜L は部品の ID。Up / Down で並べ替えても音と配線は変わらない。
+- **Replace...** で選択中の部品を同じ ID のまま交換する。12 枠すべて使っていても空きは不要。右上の I/O から交換先を選ぶと、外れる入力、送りの総数と先頭 6 件、解除するマクロ、素材の扱いが表示される。**Cancel** で元に戻り、**Replace** で確定する。MIDI・Bowl・Plate は固定。
+  - Sugar → Cinnamon は Pitch、FM、Out、Raw を維持する。Contour は外れ、Position と Scan は初期値になる。Sugar → Oat は Pitch と FM の入力位置、Tune とそのマクロの位置も移る。Oat の Trigger には既定の MIDI Gate が入る。
+  - 引き継ぎ対象外の設定は初期値に戻る。Oat と Ice の間ではサンプルを維持する。それ以外への交換はサンプルの割り当てを解除する。元の音声ファイルは削除しない。Sesame と Icing の交換では新しいパターンから始まる。
 - **Parameters** は選択した部品の設定。ノブは Shift で微調整、ダブルクリックで初期値に戻す。
 - **I/O** の入力名を押すと接続元を選べる。Off で切断する。送り手の **Route to...** からも複数の宛先に接続できる。チェック付きの項目を選び直すと切断、replace はその端子の接続元を置換する。循環する候補は表示されない。
 - **Bowl** で各部品の送信を切り替える。部品側の Connect / Disconnect も同じ操作。Plate の Audio には Bowl または Audio 出力を持つ部品を選べる。Remove で部品を削除すると、その部品に関わる接続だけが消える。

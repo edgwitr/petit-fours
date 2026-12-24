@@ -72,6 +72,7 @@ snapshot=pf_reserve(pastry_size());
 row_base=pastry_row(snapshot,1); row_width=pastry_record_width(); bowl_id=pastry_bowl();
 shown=pf_reserve(pastry_record_width());
 candidate=pf_reserve(pastry_header());
+candidate_links=pf_reserve(pastry_link_width());
 graph.store=pf_reserve(pf_patch_size(pastry_plate(),pastry_ports()));
 trial.store=pf_reserve(pf_patch_size(pastry_plate(),pastry_ports()));
 edits=pf_reserve(pastry_capacity()+1);
@@ -158,6 +159,7 @@ load_error ? (
 ) : (
   targets_macro ? macro_targets() : adding ? add_menu() : (
     object_list();
+    selected>=1 && selected<=pastry_capacity() && ui_button(818,68,124,30,"Replace...",0) ? object_replace(selected);
     ui_caption(274,83,"PARAMETERS"); ui_ink(); ui_text(274,121,object_label(selected,#title),2,0);
     ui_caption(700,83,"I/O"); ui_caption(700,122,"INPUTS");
     view_kind=pastry_kind(model,selected);

@@ -172,3 +172,43 @@ assert millet_hits(1) == [1, 4, 7]
 assert [pulse for pulse in millet_hits(0) if pulse >= 1] == [3, 6]
 print('Millet 8/3, joining on pulse 2 (one-based):',
       'per voice', [i+1 for i in millet_hits(1)], 'shared', [i+1 for i in millet_hits(0) if i >= 1])
+
+# Replace keys are opt-in. Shared voice fields implicitly use their Recipe ID.
+keys = dict(re.findall(r'\b(\w+_(?:in|field))=(\d+);', recipe))
+transfers = {}
+signatures = {}
+for body in re.split(r'^node\(', recipe, flags=re.M)[1:]:
+    name = body.split('"')[1]
+    if name not in addable:
+        continue
+    ins, fields = {}, {}
+    for slot, key in re.findall(r'^carry_input\((\d+),(\w+)\);', body, re.M):
+        i = int(slot)
+        assert 1 <= i <= len(ports(name)) and keys[key] not in ins and i not in ins.values()
+        ins[keys[key]] = i
+    for source, slot, key in re.findall(r'^(voice_dial|carry_field)\((\d+),(\w+)\);', body, re.M):
+        if source == 'carry_field':
+            # Choices share all items. Local dials share label, unit, limits and steps.
+            choice = re.search(r'^choice\('+slot+r',\d+\);((?:\nitem\(.*?\);)+)', body, re.M)
+            signature = choice[1] if choice else re.search(r'^dial\('+slot+r',(.*)', body, re.M)[1]
+            key = keys[key]
+            assert signatures.setdefault(key, signature) == signature
+        assert key not in fields and slot not in fields.values()
+        fields[key] = slot
+    transfers[name] = ins, fields
+
+
+def routes(old, new, index):
+    left, right = transfers[old][index], transfers[new][index]
+    return {left[key]: right[key] for key in left.keys() & right.keys()}
+
+
+for old, new in permutations(addable, 2):
+    for i, j in routes(old, new, 0).items():
+        assert inputs[old, ports(old)[i-1]] & inputs[new, ports(new)[j-1]]
+    assert all(4 <= int(i) <= 11 for i in routes(old, new, 1).values())
+assert routes('Sugar', 'Cinnamon', 0) == {1: 1, 3: 3}
+assert routes('Sugar', 'Cinnamon', 1) == {str(i): str(i) for i in (4, 6, 7, 8, 9, 10)}
+assert routes('Sugar', 'Oat', 0) == {1: 3, 3: 2}
+assert routes('Sugar', 'Oat', 1) == {'4': '4', '6': '5'}
+assert routes('Peel', 'Oat', 0) == {1: 1}

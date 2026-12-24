@@ -65,6 +65,55 @@ function add_menu() local(col,x,y,j,k) (
     col+=1;
   );
 );
+// Both popups finish in one GUI pass. Only acceptance changes the patch.
+function object_replace(id) local(old,j,k,pick,dst,p,src,shown_count) (
+  old=pastry_kind(model,id);
+  strcpy(#swap_menu,"");
+  j=0; loop(pastry_menu_size(),
+    k=pastry_menu_kind(j);
+    j ? strcat(#swap_menu,"|");
+    k==old ? strcat(#swap_menu,"!");
+    strcat(#swap_menu,module_name(k)); j+=1;
+  );
+  pick=ui_popup(818,98,#swap_menu);
+  pick>0 ? (
+    k=pastry_menu_kind(pick-1);
+    k!=old ? (
+      pastry_replace_preview(id,k) ? (
+        sprintf(#swap_menu,"Cancel|Replace %s with %s||#Unmatched settings reset",module_name(old),module_name(k));
+        strlen(#lost_inputs) ? (strcat(#swap_menu,"|#Disconnect inputs:"); strcat(#swap_menu,#lost_inputs););
+        strlen(#lost_macros) ? (strcat(#swap_menu,"|#Unlink:"); strcat(#swap_menu,#lost_macros););
+        lost_outputs ? (
+          sprintf(#swap_line,"|#Disconnect %d outgoing wire(s)",lost_outputs);
+          strcat(#swap_menu,#swap_line);
+          shown_count=0;
+          pastry_row(model,id)[3] && !pastry_row(candidate,id)[3] ? (
+            strcat(#swap_menu,"|#  Bowl"); shown_count+=1;
+          );
+          dst=1; loop(pastry_plate(),
+            p=1; loop(pastry_inputs(pastry_kind(model,dst)),
+              src=pastry_input(model,dst,p);
+              shown_count<6 && pastry_owner(src)==id && !pastry_input(candidate,dst,p) ? (
+                sprintf(#swap_line,"|#  %s / %s",object_name(dst,#dest),pastry_input_name(pastry_kind(model,dst),p));
+                strcat(#swap_menu,#swap_line); shown_count+=1;
+              );
+              p+=1;
+            );
+            dst+=1;
+          );
+          lost_outputs>shown_count ? strcat(#swap_menu,"|#  ...");
+        );
+        pastry_has_pattern(old) ? strcat(#swap_menu,"|#Discard pattern");
+        old==8 ? strcat(#swap_menu,"|#Reset table selection");
+        pf_clip_refs()[id] && k!=18 && k!=21 ? strcat(#swap_menu,"|#Detach sample");
+        ui_popup(818,98,#swap_menu)==2 ? (
+          pastry_replace_commit(id);
+          focus_id=focus_cell=macro_arm=0;
+        );
+      ) : ui_popup(818,98,"#Cannot connect this replacement|Cancel");
+    );
+  );
+);
 function object_list() local(n,i,id,pos,j,rows,p) (
   rows=object_rows();
   n=pastry_count(model);

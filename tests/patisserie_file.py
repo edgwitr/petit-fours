@@ -49,6 +49,11 @@ for gate in (0,4):
 for a,b in ((GATE,VELOCITY),(VELOCITY,GATE)):
     ratio=[10,a,b,0,75,0,100,100,0,0,0,0]
     cases.append(records([sugar,ratio,[3,1,2,*salt[3:]]],version=6,cv=2))
+# Replacement results: moved Tune link, remapped pitch/FM, and both Out and Raw consumers.
+for source,tune in (([8,PITCH,0,1,75,25,7,2,5,1,3,50,VELOCITY],6),
+                    ([18,GATE,VELOCITY,1,75,7,12,0,0,0,0,100,PITCH,0,0],5)):
+    cases.append(records([source,salt,[10,(1,2),0,0,75,0,100,100,0,0,0,0]],
+                         ids=[7,2,11],links=[(1,tune,2,-40)],output=1,version=6))
 # Invalid IDs, broken final record, unknown version and invalid outlet.
 broken=[records([],gate=PITCH),small[:2]+[2]+small[3:],small[:-2],[99]+small[1:],small[:7]+[9]+small[8:]]
 # Legacy first cables are relative except in the former Absolute mode.
