@@ -8,7 +8,7 @@
 | 検査用プロジェクトの分離 | `python3 -B tests/local_projects.py` | 一時フォルダに各条件を2回生成し、参照先と製品側の変更有無を検査。REAPER は起動しない |
 | 統合試験 | `python3 -B tests/hosts.py` | 子プロジェクト削除後も検査 6 件とインストール済み 4 製品が開けること |
 | 発振器 | `python3 -B tests/ingredients.py` | 両 FX を選択し、保存・再読込の前後で各 19/19 |
-| Gate と CV | `python3 -B tests/gate_design.py` | 宣言上の接続候補と平滑化・しきい値の反例。実機の遅延測定は含まない |
+| Gate と CV | `python3 -B tests/gate_design.py` | 全数値を開放した場合の接続候補、Level の前後、置換時の端子、平滑化・しきい値の反例。実機の遅延測定は含まない |
 | Notes 端子の設計 | `python3 -B tests/notes.py` | Python の参照モデルで MIDI の先入れ順と発音 ID を 24 通り比較し、声の再利用も検査。製品の実機試験は別途行う |
 | MIDI 比較 | `python3 -B tests/midi_compare.py` | MIDI.RPP を先頭から再生。先頭トラックの QA output が PASS 6 events。右表はスクリプトの順に件数と先頭 2 イベント。SnapTest.RPP で両配色・2 幅を確認 |
 | 単体製品 | `python3 -B tests/standalone.py` | 出力された RPP を開き、保存・再読込・再保存してから同じコマンドに `--check RPPのパス` を追加 |
