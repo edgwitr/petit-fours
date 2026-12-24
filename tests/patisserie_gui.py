@@ -123,6 +123,42 @@ qa_frame==1 ? (
     pastry_empty(model); qa_idx+=1;
   );
   check(snapshot[0]==5347,"guard"); snapshot[0]=0;
+  // Same source feeds audio and modulation. Verify both taps in both sizes.
+  pastry_add(1); pastry_add(9); pastry_add(8); pastry_add(12);
+  qa_osc=pastry_row(model,1); qa_osc[4]=25;
+  qa_raw_port=pastry_endpoint(1,2);
+  check(pastry_try(2,1,1,1) && pastry_try(3,3,qa_raw_port,1) &&
+    pastry_try(pastry_plate(),2,qa_raw_port,1) &&
+    !pastry_try(pastry_plate(),1,qa_raw_port,0),"rawRoutes");
+  pastry_plan(0); pf_midi_event(144,69,100); render(ceil(srate*0.1));
+  qa_delta=qa_sum=0;
+  loop(256,
+    pastry_tick(); qa_sum+=abs(signals[1]);
+    qa_delta+=abs(4*signals[1]-signals[qa_raw_port])+abs(export_cv-signals[qa_raw_port]);
+  );
+  check(qa_sum>1 && qa_delta<0.0001,"rawLevel");
+  qa_osc[4]=0; pastry_plan(0); render(ceil(srate*0.1));
+  qa_sum=0; loop(128,pastry_tick(); qa_sum+=abs(signals[qa_raw_port]););
+  check(abs(signals[1])<0.000001 && qa_sum>1,"zeroLevelRaw");
+  check(pastry_try(2,1,4,1) && pastry_try(3,3,2,1) &&
+    !pastry_try(2,1,pastry_endpoint(3,2),0),"filterCV");
+  qa_wave=pastry_pattern(model,4); qa_i=0;
+  loop(64,qa_wave[4+qa_i]=0.25; qa_i+=1;);
+  pastry_plan(0); render(ceil(srate*0.1));
+  check(abs(signals[2]-0.25)<0.001 && pastry_input(snapshot,3,3)==2,"filteredSignal");
+  pastry_remove(0);
+  check(!model[pastry_plate_slot(2)] && pastry_valid(model),"dropRaw");
+  pf_midi_event(176,120,0); pastry_empty(model); rebuild=1;
+  pastry_add(1); pastry_add(3); pastry_add(8);
+  pastry_try(2,1,1,1); pastry_try(3,3,qa_raw_port,1);
+  check(pastry_insert_sift(2,1,0) && pastry_count(model)==3 &&
+    !pastry_insert_sift(2,2,1) && !pastry_insert_sift(3,1,1),"insertPreview");
+  qa_undo=0; ui_edit_begin(); qa_insert=pastry_insert_sift(2,1,1); ui_edit_end();
+  check(qa_insert && qa_undo==1 && pastry_kind(model,4)==9 && pastry_input(model,4,1)==1 &&
+    pastry_input(model,2,1)==4 && pastry_input(model,3,3)==qa_raw_port && pastry_valid(model),"insertBranch");
+  loop(qa_n-4,pastry_add(1););
+  check(!pastry_insert_sift(2,1,1) && pastry_input(model,2,1)==4,"insertFull");
+  pastry_empty(model); rebuild=1;
   // Expected step sets also checked in tests/rhythm.lua. Sample the real
   // Poppy output high twice and low once, without waiting for host tempo.
   pastry_add(15); pastry_add(22); pastry_add(22); pastry_add(23);
@@ -180,11 +216,11 @@ qa_frame==1 ? (
   check(signals[4]==-1 && signals[5]==-1 && !signals[6],"firstCV");
   coeff[21]=0.3; coeff[11]=0; render(1);
   check(signals[3] && signals[4]==1 && abs(signals[5]+1-12.5/srate)<0.000001 &&
-    !signals[6] && !audio[9],"selectB");
+    !signals[6] && !signals[9],"selectB");
   render(ceil(srate*0.001));
   check(signals[6]>0.49 && signals[6]<0.52 && signals[8]>0 && signals[8]<=1,"rise");
   coeff[11]=0.75; render(1);
-  check(!signals[3] && signals[4]==0.5 && audio[9]==audio[7],"selectA");
+  check(!signals[3] && signals[4]==0.5 && signals[9]==signals[7],"selectA");
   coeff[11]=0; coeff[21]=0.05; render(1);
   check(signals[3] && !signals[6],"retrigger");
   coeff[21]=0.55; qa_before=signals[5]; render(1);
@@ -195,7 +231,7 @@ qa_frame==1 ? (
   slider3=0; pastry_transport(0); pastry_empty(model); rebuild=1;
   pastry_add(1); pastry_add(26); pastry_add(3);
   qa_peel=pastry_row(model,2); qa_peel[8]=qa_peel[9]=qa_peel[10]=qa_peel[11]=5;
-  pastry_wire(model,3,1,1); pastry_wire(model,3,2,2); pastry_wire(model,13,3,3);
+  pastry_wire(model,3,1,1); pastry_wire(model,3,2,2); pastry_wire(model,pastry_bowl(),3,3);
   pastry_plan(0); pf_midi_event(144,60,100); render(10); pf_midi_event(128,60,0);
   render(ceil(srate*0.014)); check(signals[2]>0.6 && active_now,"peelTail");
   render(ceil(srate*0.03)); check(!active_now,"peelEnd");
@@ -247,7 +283,7 @@ qa_frame==1 ? (
   pf_midi_event(176,120,0);
   check(pastry_try(pastry_bowl(),1,1,1),"splitBowl");
   pastry_plan(0); pf_midi_event(144,69,127); render(ceil(srate*0.06));
-  check(abs(audio[pastry_bowl()]-audio[1]-audio[4])<0.00001,"bothHeld");
+  check(abs(signals[pastry_bowl()]-signals[1]-signals[4])<0.00001,"bothHeld");
   pf_midi_event(128,69,0); render(ceil(srate*0.03));
   pf_midi_event(176,120,0);
   // A raw split stays raw. Add a real Gate-controlled Salt to stop
@@ -257,17 +293,17 @@ qa_frame==1 ? (
   pf_midi_event(128,69,0); render(ceil(srate*0.03));
   qa_err=qa_raw=0;
   loop(256,
-    qa_v=pastry_tick(); qa_raw+=abs(audio[1]);
-    qa_err+=abs(qa_v/gain-audio[1]-audio[4]);
+    qa_v=pastry_tick(); qa_raw+=abs(signals[1]);
+    qa_err+=abs(qa_v/gain-signals[1]-signals[4]);
   );
   check(qa_raw>1 && qa_err<0.00001 && signals[3]>0.5,"wiredSplit");
   pf_midi_event(176,120,0);
   check(pastry_add(3)==5 && pastry_try(5,1,1,1) && pastry_try(5,2,midi_gate,1) &&
     pastry_try(pastry_bowl(),1,0,1) && pastry_try(pastry_bowl(),5,5,1),"wireBranch");
   pastry_plan(0); pf_midi_event(144,69,32); render(ceil(srate*0.06));
-  check(abs(audio[5]-audio[1])<0.00001,"wiredGateHeld");
+  check(abs(signals[5]-signals[1])<0.00001,"wiredGateHeld");
   pf_midi_event(128,69,0); render(ceil(srate*0.03));
-  check(!audio[5] && signals[3]>0.5 && render(512)>0.01,"wiredGateTail");
+  check(!signals[5] && signals[3]>0.5 && render(512)>0.01,"wiredGateTail");
   pf_midi_event(176,120,0);
   check(pastry_try(5,2,midi_velocity,1) && pastry_try(pastry_plate(),1,5,1),"wireVelocity");
   pastry_plan(0); pf_midi_event(144,69,32); render(ceil(srate*0.06));
@@ -443,7 +479,7 @@ steps=[
     (175,83,1,''),
     (370,229,1,'c=pastry_row(model,3); check(c[0]==3 && c[2]==14,"vca");'),
     (855,165,1,'check(c[1]==1,"audioMenu");',2),
-    (855,211,1,'check(c[2]==2,"cvMenu");',3),
+    (855,211,1,'check(c[2]==2,"cvMenu");',4),
     (862,330,1,'check(c[3] && !pastry_try(3,1,13,1) && c[1]==1,"noLoop");'),
     (120,123,1,''),
     (860,330,1,'check(!a[3] && render(4096)>0.05,"viaVCA");'),
@@ -505,7 +541,7 @@ steps=[
     (603,388,1,'check(d[4]==75,"level");'),
     (315,388,1,''),
     (315,388,1,'check(d[5]==25,"position");'),
-    (0,0,0,'check(pastry_add(8)==5 && pastry_try(4,2,5,1) && !pastry_try(5,1,4,0),"scan"); e[5]=0; e[7]=1; e[4]=0; d[11]=-50;'),
+    (0,0,0,'check(pastry_add(8)==5 && pastry_try(4,2,pastry_endpoint(5,2),1) && !pastry_try(5,1,4,0),"scan"); e[5]=0; e[7]=1; e[4]=0; d[11]=-50;'),
     (0,0,0,'render(ceil(srate*0.15)); check(coeff[48]>0.6 && states[3*object_width]!=states[4*object_width] && pastry_tables(snapshot)[4]==table_base,"depth"); d[11]=101; check(!pastry_valid(model),"range"); d[11]=50;'),
     (0,0,0,'check(pastry_valid(model) && patch_ok && render(512)>0.05,"mixed");'),
     (0,0,0,'selected=4;'),
@@ -521,15 +557,15 @@ steps=[
     (0,0,0,'pastry_empty(model); selected=13; page=0; pastry_add(1); pastry_add(2); a[4]=100; b[8]=500;'),
     (175,83,1,''),
     (370,281,1,'check(selected==3 && c[0]==9 && c[6]==2400 && c[7]==15 && !render(512),"sift");'),
-    (855,165,1,'check(c[1]==1 && !pastry_try(3,1,2,0),"siftIn");',2),
+    (855,165,1,'check(c[1]==1 && pastry_try(3,1,2,0),"siftIn");',2),
     (862,330,1,'check(c[3] && !pastry_try(3,1,13,0) && render(4096)>0.05,"siftSend"); c[6]=30;'),
     (0,0,0,'render(ceil(srate*0.15)); check(render(2048)<0.005,"low");'),
     (450,165,1,'check(c[5]==1 && render(2048)>0.005,"band");'),
     (570,165,1,'check(c[5]==2 && render(2048)>0.05,"high"); c[4]=0;'),
-    (320,165,1,'render(ceil(srate*0.1)); check(!c[5] && abs(audio[3]-audio[1])<0.0001,"dry"); c[4]=100;'),
+    (320,165,1,'render(ceil(srate*0.1)); check(!c[5] && abs(signals[3]-signals[1])<0.0001,"dry"); c[4]=100;'),
     (315,388,1,''),
     (315,388,1,'check(c[6]==2400,"cutReset");'),
-    (855,211,1,'render(ceil(srate*0.12)); check(c[2]==2 && abs(coeff[38]-9600)<1,"envCut"); c[8]=-2;',3),
+    (855,211,1,'render(ceil(srate*0.12)); check(c[2]==2 && abs(coeff[38]-9600)<1,"envCut"); c[8]=-2;',4),
     (0,0,0,'render(ceil(srate*0.12)); check(abs(coeff[38]-600)<1,"negative"); c[8]=5; check(!pastry_valid(model),"cutRange"); c[8]=2;'),
     (0,0,0,'check(pastry_add(3)==4 && pastry_try(4,1,3,1) && pastry_try(4,2,2,1) && pastry_try(15,1,4,1) && !pastry_try(3,1,4,0),"siftVca");'),
     (0,0,0,'pf_midi_event(128,69,0); render(ceil(srate*0.03)); check(!0[14] && render(512)>0.01,"release");'),
@@ -539,7 +575,7 @@ steps=[
     (175,83,1,''),
     (830,177,1,'check(selected==3 && c[0]==10 && !c[5] && c[6]==100 && c[7]==100,"ratio");'),
     (855,165,1,'check(c[1]==1 && !c[2],"inputA");',2),
-    (855,211,1,'pf_midi_event(144,69,127); render(ceil(srate*0.1)); check(c[2]==2 && abs(signals[3]-0.4)<0.001 && !audio[3],"multiply");',3),
+    (855,211,1,'pf_midi_event(144,69,127); render(ceil(srate*0.1)); check(c[2]==2 && abs(signals[3]-0.4)<0.001,"multiply");',3),
     (450,168,1,'render(1); check(c[5]==1 && signals[3]==1,"addClip");'),
     (580,168,1,'render(1); check(c[5]==2 && abs(signals[3]-0.3)<0.001,"subtract");'),
     (320,202,1,'render(1); check(c[5]==3 && abs(signals[3]-0.5)<0.001,"min");'),
@@ -551,11 +587,11 @@ steps=[
     (0,0,0,'check(pastry_add(10)==4 && pastry_try(4,1,3,1) && pastry_try(4,2,2,1) && !pastry_try(3,2,4,0),"cascade");'),
     (0,0,0,'render(ceil(srate*0.1)); check(abs(signals[4]-0.2)<0.001,"chain"); d[5]=6; check(!pastry_valid(model),"badOp"); d[5]=0;'),
     (855,211,1,'render(1); check(!c[2] && !signals[3] && !signals[4],"offZero");',1),
-    (0,0,0,'pastry_add(1); pastry_add(9); pastry_add(3); e[7]=1; pastry_try(3,2,5,1); pastry_try(6,2,3,1); pastry_try(7,2,4,1); check(!pastry_try(5,2,4,0) && !pastry_try(3,1,6,0),"noFeedback");'),
+    (0,0,0,'pastry_add(1); pastry_add(9); pastry_add(3); e[7]=1; pastry_try(3,2,pastry_endpoint(5,2),1); pastry_try(6,2,3,1); pastry_try(7,2,4,1); check(!pastry_try(5,2,4,0) && !pastry_try(3,1,6,0),"noFeedback");'),
     (0,0,0,'render(ceil(srate*0.15)); check(abs(signals[3]+0.8)<0.002 && coeff[68]<810 && coeff[68]>780,"sweep");'),
     (0,0,0,'pf_midi_event(128,69,0); render(ceil(srate*0.03)); check(!0[0] && !render(128) && pastry_valid(model),"gateTail");'),
     (0,0,0,'pastry_remove(4); check(!c[2] && c[1]==1 && d[1]==3,"pruneRatio");'),
-    (0,0,0,'pastry_add(1); e[7]=1; pastry_try(3,2,5,1); pf_midi_event(176,120,0); pf_midi_event(144,69,127);'),
+    (0,0,0,'pastry_add(1); e[7]=1; pastry_try(3,2,pastry_endpoint(5,2),1); pf_midi_event(176,120,0); pf_midi_event(144,69,127);'),
     (0,0,0,'render(ceil(srate*0.15)); check(patch_ok && pastry_valid(model),"ratioRecall");'),
     (0,0,0,'pf_midi_event(176,120,0); pastry_empty(model); selected=13; page=0;'),
     (175,83,1,''),
@@ -582,11 +618,11 @@ steps=[
     (370,333,1,'check(selected==4 && d[0]==13 && !d[4] && d[5]==50,"fold");'),
     (855,165,1,'check(d[1]==1,"foldA");',2),
     (855,211,1,'check(d[2]==2,"foldB");',3),
-    (862,330,1,'pf_midi_event(144,60,80); check(render(4096)>0.01 && audio[4]==audio[1],"left"); d[4]=100;'),
-    (0,0,0,'render(ceil(srate*0.1)); check(abs(audio[4]-audio[2])<0.00001,"right"); d[4]=50;'),
-    (855,257,1,'check(pastry_input(model,4,3)==3 && !pastry_try(4,3,14,1) && !pastry_try(4,1,13,1),"foldCV");',4),
+    (862,330,1,'pf_midi_event(144,60,80); check(render(4096)>0.01 && signals[4]==signals[1],"left"); d[4]=100;'),
+    (0,0,0,'render(ceil(srate*0.1)); check(abs(signals[4]-signals[2])<0.00001,"right"); d[4]=50;'),
+    (855,257,1,'check(pastry_input(model,4,3)==3 && !pastry_try(4,3,14,1) && !pastry_try(4,1,13,1),"foldCV");',6),
     (0,0,0,'render(ceil(srate*0.1)); check(abs(coeff[48]-(0.5+signals[3]*0.5))<0.0001 && pastry_valid(model),"waferMix");'),
-    (855,257,1,'render(1); check(pastry_input(snapshot,4,3)==46 && abs(signals[46]-80/127)<0.0001 && abs(coeff[48]-(0.5+40/127))<0.0001,"vel");',6),
+    (855,257,1,'render(1); check(pastry_input(snapshot,4,3)==46 && abs(signals[46]-80/127)<0.0001 && abs(coeff[48]-(0.5+40/127))<0.0001,"vel");',8),
     (100,419,1,'check(selected==14 && midi_port==1,"keyboard");'),
     (330,265,1,'check(midi_port==2 && abs(signals[30]-60/127)<0.0001,"key");'),
     (828,387,1,'check(a[1]==30 && !pastry_try(15,1,30,0) && !pastry_try(1,2,17,0),"keySend");',1),
@@ -598,12 +634,12 @@ steps=[
     (100,220,1,'check(selected==3,"pickSesame");'),
     (175,450,1,'check(!pastry_input(model,4,3) && d[1]==1 && d[2]==2 && pastry_valid(model),"dropSesame");'),
     (0,0,0,'pastry_add(2); pastry_add(3); pastry_try(5,1,1,1); pastry_try(5,2,3,1); pastry_try(4,1,5,1); check(!pastry_try(5,1,4,1),"foldCycle");'),
-    (0,0,0,'render(4096); pf_midi_event(128,60,0); render(ceil(srate*0.015)); check(abs(audio[4]-0.5*(audio[5]+audio[2]))<0.0001 && audible[3],"wiredFold");'),
+    (0,0,0,'render(4096); pf_midi_event(128,60,0); render(ceil(srate*0.015)); check(abs(signals[4]-0.5*(signals[5]+signals[2]))<0.0001 && audible[3],"wiredFold");'),
     (100,185,1,'check(selected==4 && patch_ok && pastry_valid(model),"foldFinal");'),
     (0,0,0,'pastry_empty(model); pastry_add(1); pastry_add(2); pastry_add(3); pastry_add(11); selected=2; pastry_try(3,1,1,1); pastry_try(3,2,2,1); pastry_try(13,3,3,1); pf_midi_event(144,57,127);'),
     (730,25,1,'check(auto_mode && !0[0] && !running && !render(128),"idle");'),
     (804,515,1,'check(running && !render(4096) && !signals[14] && !signals[30] && !signals[46],"noKeys");'),
-    (855,165,1,'check(b[1]==4 && !pastry_try(2,1,3,0) && pastry_valid(model),"gateRoute");',3),
+    (855,165,1,'check(b[1]==4 && !pastry_try(2,1,3,0) && pastry_valid(model),"gateRoute");',4),
     (0,0,0,'coeff[41]=0; check(render(ceil(srate*0.012))>0.01 && signals[2]>0.99,"attack"); coeff[41]=0.125; render(128); check(signals[2]<0.99 && signals[2]>0,"release"); coeff[41]=0.25; render(ceil(srate*0.01)); check(signals[2]>0.99,"again");'),
     (804,515,1,'render(ceil(srate*0.03)); check(!running && !solo[0] && !render(64),"stop"); qa_play=1;'),
     (0,0,0,'coeff[41]=0; check(running && !manual_run && render(4096)>0.01,"transport"); qa_play=0;'),
@@ -617,7 +653,7 @@ steps=[
     (410,168,1,'check(d[5]==1,"major");'),
     (100,156,1,'check(selected==2 && pastry_try(13,2,2,1),"sugarPitch");'),
     (804,515,1,'check(render(1024)>0.001 && !b[7],"unpatchedNote");'),
-    (855,165,1,'coeff[11]=0; check(b[1]==4 && !pastry_try(4,1,2,0) && render(512)>0.01 && coeff[48]==62 && abs(pf_cv_note(signals[4])-62)<0.0001,"pearlOut");',4),
+    (855,165,1,'coeff[11]=0; check(b[1]==4 && !pastry_try(4,1,2,0) && render(512)>0.01 && coeff[48]==62 && abs(pf_cv_note(signals[4])-62)<0.0001,"pearlOut");',5),
     (100,220,1,'check(selected==4,"returnTapioca");'),
     (600,168,1,'coeff[11]=0; render(1); check(d[5]==3 && coeff[48]==60,"scaleChange");'),
     (320,240,1,'coeff[11]=0; render(1); check(d[6]==1 && coeff[48]==61,"rootChange");'),

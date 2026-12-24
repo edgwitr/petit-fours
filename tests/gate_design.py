@@ -84,23 +84,20 @@ extra = universal - relaxed
 assert relaxed <= universal
 print('All numeric ports:', len(universal), 'beyond CV/Gate:', len(extra))
 print('Added by input mask:', Counter(inputs[dst] for src, dst in extra))
-dual = {name for (name, port), mask in outputs.items() if mask == 3}
+dual = {name for (name, port), mask in outputs.items() if port == 'Raw'}
 print('Pre/Post Level:', sorted(dual))
 assert (('Sugar', 'Out'), ('Sift', 'Audio')) in current
 assert (('Sugar', 'Out'), ('Cinnamon', 'FM')) in current
-assert (('Sift', 'Out'), ('Cinnamon', 'FM')) in extra
-assert (('Icing', 'Out'), ('Sift', 'Audio')) in extra
+assert (('Sift', 'Out'), ('Cinnamon', 'FM')) in current
+assert (('Icing', 'Out'), ('Sift', 'Audio')) in current
 assert (('Ratio', 'Out'), ('Plate', 'Audio')) in extra
 
-# A single implicit tap cannot preserve both branches if Level is not unity.
-raw, level = 0.8, 0.25
-before, after = raw, raw * level
-assert after == 0.2
-for tap in (before, after):
-    assert (tap, tap) != (before, after)
-# A control-only module currently writes zero in its audio slot.
-# A mask change alone would silently read that zero.
-assert inputs['Sift', 'Audio'] == 1 and outputs['Icing', 'Out'] == 2
+assert len(dual) == 7
+for name in dual:
+    assert outputs[name, 'Raw'] == 2 and outputs[name, 'Out'] == 3
+    assert ((name, 'Raw'), ('Plate', 'Audio')) not in current
+    assert ((name, 'Raw'), ('Sift', 'Audio')) in current
+
 # Compatibility by position alone would map a waveform control to table position.
 def ports(name):
     return [port for owner, port in inputs if owner == name]

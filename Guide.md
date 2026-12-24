@@ -49,11 +49,11 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全9
 
 ### 音量と余韻を配線する
 
-Velocity は接続先だけに効く。Plate につながる Yeast の余韻が終わるまで、直結音も含めて声が続く。離鍵で止めたい枝には MIDI Gate → Salt Control をつなぐ。従来の v2 もこの動作で読み込み、保存すると v4 になる。以前の自動ゲートと打鍵による音量補正は外れ、音が変わる場合がある。
+Velocity は接続先だけに効く。Plate につながる Yeast の余韻が終わるまで、直結音も含めて声が続く。離鍵で止めたい枝には MIDI Gate → Salt Control をつなぐ。従来の v2 もこの動作で読み込み、保存すると v6 になる。以前の自動ゲートと打鍵による音量補正は外れ、音が変わる場合がある。
 
 ### Cacao・Almond・Ice を鳴らす
 
-**Patisserie** では Objects の **+ Add** から素材を選び、右の **Bowl → Connect** を押して **Test A3** で試す。Pitch を Off にすると鍵盤を追う。Tapioca などをつなぐと入力 CV が表す音程を使う。2 番目の入力に Yeast や Icing をつなぎ、CV amount で変化の向きと深さを決める。出力は Audio と CV の両方に使え、Level は Audio だけに効く。
+**Patisserie** では Objects の **+ Add** から素材を選び、右の **Bowl → Connect** を押して **Test A3** で試す。Pitch を Off にすると鍵盤を追う。Tapioca などをつなぐと入力 CV が表す音程を使う。2 番目の入力に Yeast や Icing をつなぎ、CV amount で変化の向きと深さを決める。Out は Level 後の信号を音声にも変調にも送る。Level と独立して変調するには Raw を使う。
 
 **Charlotte** では GEN の **+ Add** でグループへ加えて鍵盤を弾く。Tune、Level、Pan と下の 2 つのノブはすべて **+ Mod** に対応する。
 
@@ -163,11 +163,12 @@ Fold の入力に Sugar と Cinnamon をつなぎ、Sesame の出力で混合比
 - **素材の変更** は波形に WAV をドロップ。Cup で内蔵音に戻す。Patisserie、Charlotte とも各インスタンスで異なる WAV は最大 4 種類、各 192,000 フレームまで（48 kHz で 4 秒）。同じ音声は内部で共有する。[Pantry Sync](Actions/README.md#pantry) が有効なら Samples に取り込み、曲の保存後に Media/Samples へもコピーする。同期停止中や失敗時は元ファイルが必要。既存の埋め込み素材はそのまま開ける。差し替えは選んだ Oat だけに効く。旧 A〜D 方式の Oat パッチは作り直しが必要。
 - **Cinnamon** の Position は波形の位置。右の Position 入力で変調元を選び、Scan で深さと方向を調整する。使用例では Scan を 0% にすると波形が止まる。
 - **Flour** は Soft、White、Air の 3 色。Soft と Air は Tone で帯域を調整できる。White は全帯域を通す。
-- **Sift** の Audio に音声、Cutoff に変調元を選ぶ。Low pass / Band pass / High pass を切り替え、Depth で変調幅を ±4 オクターブまで指定できる。たとえば 600 Hz に Depth +2 で Yeast をつなぐと、最大 2400 Hz まで開く。曲線と右の周波数は発音中の 1 ボイスを表示する。
+- 接続済みの入力名を押して **Insert Sift** を選ぶと、その入力の手前だけにフィルターが入る。他の分岐は残る。空き枠があり、接続できるときだけ表示される。
+- **Sift** の Audio に音声または CV、Cutoff に変調元を選ぶ。Low pass / Band pass / High pass を切り替え、Depth で変調幅を ±4 オクターブまで指定できる。たとえば 600 Hz に Depth +2 で Yeast をつなぐと、最大 2400 Hz まで開く。曲線と右の周波数は発音中の 1 ボイスを表示する。Icing → Sift → Cinnamon FM のように変調にも使える。低域通過では直流も通るので、CV を処理した出力を Plate の Audio に送るときは注意する。
 - **Ratio** は Input A と Input B に変調元を選び、Amount A / B でそれぞれの強さと向きを調整する。未接続の入力は 0。積、和、差、最小、最大、平均のいずれかを選び、結果を −100〜+100% に収める。A、B、Out のメーターは発音中の 1 ボイスを表示する。出力は変調専用で、別の Ratio にも送れる。
 - **Sesame J** は Song で 2 拍を 16 ステップに分け、**Icing K** は Note で Cinnamon A の FM 入力で音程を打鍵ごとに揺らす。いずれも Cycle は 1 周の拍数。Song は全ボイスが同じ位置を共有し、再生中は曲の拍に合わせる。Note は鍵盤を押すたびにその音だけ先頭から始める。
 - Sesame の段数は 1〜16、Icing は 64 点。グラフをドラッグして描き、ダブルクリックで 1 点、Clear で全体を中央の 0 に戻す。新しい接続先は **Route to...** から選ぶ。
-- Sugar、Cinnamon、Flour は Level を下げても変調に使える。音量にエンベロープを付けるには Yeast と Salt を組み合わせる。
+- Sugar、Cinnamon、Flour、Oat、Cacao、Almond、Ice の **Raw** は Level をゼロにしても変調に使える。音量にエンベロープを付けるには Yeast と Salt を組み合わせる。
 
 部品と配線はプロジェクトに保存する。旧固定枠のパッチは自動変換されない。REAPER から Plate、Voice mode、Macro 1〜8 を操作できる。[開発ロードマップ](ROADMAP.md)
 

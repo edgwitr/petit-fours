@@ -133,19 +133,42 @@ function pastry_try(dst,p,src,apply) local(ok) (
   ok;
 );
 function pastry_count(base) (pf_order_count(base+2,pastry_capacity()););
-function pastry_add(k) local(i,r,n) (
+function pastry_append(base,k) local(i,r,n) (
   pastry_module(k) ? (
-    i=pf_pool_free(model+pastry_records(),pastry_record_width(),1,pastry_capacity());
-    n=pf_order_tail(model+2,pastry_capacity(),i);
+    i=pf_pool_free(base+pastry_records(),pastry_record_width(),1,pastry_capacity());
+    n=pf_order_tail(base+2,pastry_capacity(),i);
     n>=0 ? (
-      r=pastry_row(model,i); pf_pool_reset(r,pastry_record_width(),0);
-      memset(pastry_extra(model,i),0,pastry_max_inputs()-2);
+      r=pastry_row(base,i); pf_pool_reset(r,pastry_record_width(),0);
+      memset(pastry_extra(base,i),0,pastry_max_inputs()-2);
       pastry_defaults(k,r);
-      pastry_has_pattern(k) ? pf_pattern_init(pastry_pattern(model,i),k-9,1);
+      pastry_has_pattern(k) ? pf_pattern_init(pastry_pattern(base,i),k-9,1);
       r[0]=k;
-      edits[i]+=1;
-      model[2+n]=i;
-      ui_changed(); i;
+      base[2+n]=i;
+      i;
+    ) : 0;
+  ) : 0;
+);
+function pastry_add(k) local(i) (
+  i=pastry_append(model,k);
+  i ? (edits[i]+=1; ui_changed(););
+  i;
+);
+// Only the header is staged. New nodes with tables or patterns need full storage.
+function pastry_insert_sift(dst,p,apply) local(src,i,ok) (
+  src=pastry_input(model,dst,p);
+  src && (pastry_mask(model,src)&pastry_accept(9,1)) &&
+    (pastry_accept(pastry_kind(model,dst),p)&pastry_cap(9)) ? (
+    memcpy(candidate,model,pastry_header());
+    i=pastry_append(candidate,9);
+    i ? (
+      pastry_wire(candidate,i,1,src);
+      pastry_wire(candidate,dst,p,i);
+      ok=trial.pastry_compile(candidate);
+      ok && apply ? (
+        memcpy(model,candidate,pastry_header());
+        edits[i]+=1; ui_changed();
+      );
+      ok;
     ) : 0;
   ) : 0;
 );

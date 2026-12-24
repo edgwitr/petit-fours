@@ -15,7 +15,7 @@ cases = [
     'standalone', 'midi', 'load', 'source_parity HEAD', 'charlotte_groups',
     'charlotte_automation', 'charlotte_sift_undo', 'charlotte_gui',
     'charlotte_gui --light', 'assort_gui', 'assort_gui --stripe', 'cinnamon',
-    'mint_gui', 'sprout_gui', 'patisserie_gui', 'patisserie_gui --wide',
+    'mint_gui', 'sprout_gui', 'patisserie_gui', 'patisserie_gui --wide', 'patisserie_file',
     'fx_parity', 'rack_stress', 'hosts', 'ingredients', 'midi_compare',
 ]
 

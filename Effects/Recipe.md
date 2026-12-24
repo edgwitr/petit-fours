@@ -14,7 +14,7 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Flour �
 | 端子 | 接続時 | 未接続時 |
 | --- | --- | --- |
 | Audio | 音としてミックスや加工に送る。音源の Level はこの経路に効く | その入力からは無音 |
-| CV | 連続値で制御する。正負を使える。音源の Audio/CV 出力では Level の前から取る | 変調量は 0。基準値は各部品で決める |
+| CV | 連続値で制御する。正負を使える。音源の Raw は Level 前、Out は Level 後。分岐しても同じ端子の値は共通 | 変調量は 0。基準値は各部品で決める |
 | Pitch | 絶対音程。CV を 0〜1 に収めて 127 倍した MIDI ノート番号。Tune はそこからの移調量 | Sugar・Cinnamon は Note / Free / Sync に戻る。Cacao・Almond・Ice は Note、Oat は原速が基準 |
 | FM | 相対変調。入力 CV × FM ノブの値を半音単位で加える。+12 st で周波数は 2 倍 | 音程を変えない |
 | Gate | 0 より大きい間はオン。Yeast は離鍵後に再発音しない | オフ |
@@ -37,7 +37,7 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Flour �
 | [Chantilly](chantilly.jsfx) | Vocoder | 46 Vocoder | — | — |
 | [Charlotte](charlotte.jsfx) | Rack Synth | — | — | — |
 | [Chime](chime.jsfx) | Resonator | 42 Resonator | — | — |
-| [Churro](cinnamon.jsfx) | Wavetable Synth | — | 5 Cinnamon | 8 Cinnamon · Pitch (CV), Position (CV), FM (CV) → Audio/CV |
+| [Churro](cinnamon.jsfx) | Wavetable Synth | — | 5 Cinnamon | 8 Cinnamon · Pitch (CV), Position (CV), FM (CV) → Out (Audio/CV), Raw (CV) |
 | [Clarify](clarify.jsfx) | Noise reduction | 50 Noise reduction | — | — |
 | [Confetti](confetti.jsfx) | Live Granulator | 41 Live grains | — | — |
 | [Coulis](coulis.jsfx) | Single-band EQ | 7 EQ | 4 Coulis | — |
@@ -50,13 +50,13 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Flour �
 | [Fizz](fizz.jsfx) | Frequency Shifter | 37 Freq shift | — | — |
 | [Flake](flake.jsfx) | Splitter | — | — | — |
 | [Flan](flan.jsfx) | Flanger | 19 Flanger | — | — |
-| [Puff](flour.jsfx) | Noise layer | — | 2 Flour | 7 Flour · なし → Audio/CV |
+| [Puff](flour.jsfx) | Noise layer | — | 2 Flour | 7 Flour · なし → Out (Audio/CV), Raw (CV) |
 | [Fold](fold.jsfx) | Crossfade | — | — | 13 Fold · Audio A (Audio), Audio B (Audio), Blend (CV) → Audio |
 | [Fondant](fondant.jsfx) | Mono bass | 31 Mono bass | — | — |
 | [Ganache](ganache.jsfx) | Convolution Reverb / IR | 47 Convolution | — | — |
 | [Gelato](gelato.jsfx) | Freeze | 40 Freeze | — | — |
 | [Glaze](glaze.jsfx) | Macro source | — | — | — |
-| [Granita](granita.jsfx) | Granular Sampler | — | 10 Ice | 21 Ice · Pitch (CV), Position (CV) → Audio/CV |
+| [Granita](granita.jsfx) | Granular Sampler | — | 10 Ice | 21 Ice · Pitch (CV), Position (CV) → Out (Audio/CV), Raw (CV) |
 | [Honeycomb](honeycomb.jsfx) | Comb Filter | 21 Comb | — | — |
 | [Icing](icing.jsfx) | Draw LFO | 変調 | — | 12 Icing · なし → CV |
 | [Jelly](jelly.jsfx) | Vibrato | 20 Vibrato | — | — |
@@ -85,14 +85,14 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Flour �
 | [Shard](shard.jsfx) | Clipper | 18 Clipper | — | — |
 | [Shell](shell.jsfx) | Gate / Expander | 16 Gate | — | — |
 | [Sherbet](sherbet.jsfx) | De-esser | 28 De-esser | — | — |
-| [Sift](sift.jsfx) | Stereo filter | 1 Filter | 3 Sift | 9 Sift · Audio (Audio), Cutoff (CV) → Audio |
+| [Sift](sift.jsfx) | Stereo filter | 1 Filter | 3 Sift | 9 Sift · Audio (Audio/CV), Cutoff (CV) → Audio/CV |
 | [Skim](skim.jsfx) | DC cut | 48 DC cut | — | — |
-| [Tart](slice.jsfx) | Sampler | — | 7 Oat | 18 Oat · Trigger (CV/Gate), FM (CV), Pitch (CV), Start (CV), Position (CV) → Audio/CV |
+| [Tart](slice.jsfx) | Sampler | — | 7 Oat | 18 Oat · Trigger (CV/Gate), FM (CV), Pitch (CV), Start (CV), Position (CV) → Out (Audio/CV), Raw (CV) |
 | [Spatula](spatula.jsfx) | Stereo Meter | 12 Stereo | — | — |
 | [Sprinkle](sprinkle.jsfx) | Random / hold | — | — | 17 Sprinkle · Input (CV/Gate), Clock (CV/Gate) → CV |
 | [Scone](sprout.jsfx) | Poly synth | — | — | — |
 | [Strudel](strudel.jsfx) | Crossover | 25 Crossover | — | — |
-| [Sugar](sugar.jsfx) | Oscillator | — | 1 Oscillator | 1 Sugar · Pitch (CV), Contour (CV), FM (CV) → Audio/CV |
+| [Sugar](sugar.jsfx) | Oscillator | — | 1 Oscillator | 1 Sugar · Pitch (CV), Contour (CV), FM (CV) → Out (Audio/CV), Raw (CV) |
 | [Swirl](swirl.jsfx) | Stereo rotation | 3 Rotate | — | — |
 | [Syrup](syrup.jsfx) | Envelope Follower | — | — | 25 Syrup · Audio (Audio) → CV |
 | [Taffy](taffy.jsfx) | Stereo delay | 32 Stereo delay | — | — |
@@ -110,8 +110,8 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Flour �
 | [Pudding Clarinet](choux.jsfx) | Single reed | — | — | — |
 | [Pudding Guitar](linguette.jsfx) | Plucked string | — | — | — |
 | [Pudding Mallet](canele.jsfx) | Modal bars | — | — | — |
-| [Torte](torte.jsfx) | Additive Synth | — | 9 Almond | 20 Almond · Pitch (CV), Even (CV) → Audio/CV |
-| [Truffle](truffle.jsfx) | FM Synth | — | 8 Cacao | 19 Cacao · Pitch (CV), Depth (CV) → Audio/CV |
+| [Torte](torte.jsfx) | Additive Synth | — | 9 Almond | 20 Almond · Pitch (CV), Even (CV) → Out (Audio/CV), Raw (CV) |
+| [Truffle](truffle.jsfx) | FM Synth | — | 8 Cacao | 19 Cacao · Pitch (CV), Depth (CV) → Out (Audio/CV), Raw (CV) |
 | [Turntable](turntable.jsfx) | Pan + tremolo | 5 Pan | — | — |
 | [Twist](twist.jsfx) | Phaser | 11 Phaser | — | — |
 | [Sesame](wafer.jsfx) | Step Sequencer | 変調 | — | 11 Sesame · なし → CV |

@@ -75,12 +75,12 @@ candidate=pf_reserve(pastry_header());
 graph.store=pf_reserve(pf_patch_size(pastry_plate(),pastry_ports()));
 trial.store=pf_reserve(pf_patch_size(pastry_plate(),pastry_ports()));
 edits=pf_reserve(pastry_capacity()+1);
-options=pf_reserve(3*max(pastry_ports(),pastry_endpoints()));
+options=pf_reserve(3*max(2*pastry_ports(),pastry_endpoints()));
 order=pf_reserve(pastry_capacity()+1);
 coeff=pf_reserve((pastry_capacity()+1)*10);
 audible=pf_reserve(pastry_endpoints());
 signals=pf_reserve(pastry_endpoints());
-audio=pf_reserve(pastry_endpoints());
+raw_out=signals+pastry_stride(); // Outlet 2 for each oscillator.
 meters=pf_reserve(pastry_plate());
 object_width=pastry_state_width(); voice_width=pastry_capacity()*object_width;
 states=pf_reserve(voice_width*(voices+1));

@@ -13,7 +13,7 @@ function pastry_voice(p,row,step) local(gate,alive,tail,priority,i,j,r,c,b,v,dt,
   tail=0; alive=gate || (auto_mode && p[14]); raw=j=0;
   loop(count,
     i=order[j]; j+=1;
-    i==bowl_id ? (signals[i]=audio[i]=raw;) : (
+    i==bowl_id ? (signals[i]=raw;) : (
       r=row_base+row_width*(i-1); c=coeff+10*i; b=row+object_width*(i-1); k=r[0];
       <? handles(engine_oscillator); ?> ? (
         dt=c[0] ? c[0] : pastry_pitch(r[1],step)*c[2];
@@ -23,7 +23,7 @@ function pastry_voice(p,row,step) local(gate,alive,tail,priority,i,j,r,c,b,v,dt,
           c[8]=max(0,min(1,c[7]+signals[r[2]]*c[6]*0.01));
           signals[i]=pf_wave_tick(b,pastry_tables(snapshot)[i-1],dt,c[8]);
         ) : signals[i]=pf_osc_tick(b,r[5]+1,dt);
-        audio[i]=c[3] ? signals[i]*c[4] : 0;
+        raw_out[i]=signals[i]; signals[i]=c[3] ? raw_out[i]*c[4] : 0;
       ) : <? handles(engine_ingredient); ?> ? (
         dt=pastry_pitch(r[1],step)*c[2];
         cv=c[5]+signals[r[2]]*r[8]*(k==19 ? 0.12 : 1);
@@ -31,7 +31,7 @@ function pastry_voice(p,row,step) local(gate,alive,tail,priority,i,j,r,c,b,v,dt,
         v=b[src]!=p[3]; b[src]=p[3];
         signals[i]=k==19 ? pf_cacao(b,dt,v,cv,c[6],c[7]) :
           k==20 ? pf_almond(b,dt,v,cv,c[6],c[7]) : pf_ice(b,i,dt,v,cv,c[6]);
-        audio[i]=signals[i]*c[4];
+        raw_out[i]=signals[i]; signals[i]*=c[4];
       ) : <? handles(engine_sampler); ?> ? (
         b[13]!=p[3] ? (b[0]=b[12]=0; b[13]=p[3];);
         cv=r[1]==midi_gate ? gate && !auto_mode : signals[r[1]];
@@ -39,44 +39,38 @@ function pastry_voice(p,row,step) local(gate,alive,tail,priority,i,j,r,c,b,v,dt,
         dt=c[5]+signals[r[2]]*c[6]+(c[0] ? pf_cv_note(signals[c[0]])-60 : 0);
         signals[i]=b[0] ? clip_out.pf_clip_tick(b,pf_semitones(max(-120,min(120,dt))),r[7],c[3]+signals[c[2]]) : 0;
         c[8]=b[0] ? (b[3]-b[8]-4+b[4]*b[6])/(b[6]*b[8][0]) : 0;
-        audio[i]=signals[i]*c[4];
+        raw_out[i]=signals[i]; signals[i]*=c[4];
       ) : <? handles(engine_scale); ?> ? (
         c[8]=pf_pearl_tick(b,r[7]+r[8]*signals[r[1]],r[6],c[0]);
         signals[i]=pf_note_cv(c[8]);
-        audio[i]=0;
       ) : <? handles(engine_fade); ?> ? (
         c[8]=max(0,min(1,c[4]+c[5]*signals[c[2]]));
-        signals[i]=audio[i]=pf_fade(audio[r[1]],audio[r[2]],c[8]);
+        signals[i]=pf_fade(signals[r[1]],signals[r[2]],c[8]);
       ) : <? handles(engine_noise); ?> ? (
         signals[i]=pf_noise_tick(b,r[5],c[1]);
-        audio[i]=signals[i]*c[4];
+        raw_out[i]=signals[i]; signals[i]*=c[4];
       ) : <? handles(engine_compare); ?> ? (
         c[6]=signals[r[1]]; c[7]=signals[r[2]]+r[6]*0.01;
         signals[i]=c[8]=r[1] && pf_compare(c[6],c[7],r[5]);
-        audio[i]=0;
       ) : <? handles(engine_rhythm); ?> ? (
         b[5]!=p[3] ? (memset(b,0,5); b[5]=p[3];);
         signals[i]=c[8]=pf_millet(b,signals[r[1]],signals[r[2]],r[5],r[6],r[7]);
-        c[6]=b[3]; audio[i]=0;
+        c[6]=b[3];
       ) : <? handles(engine_logic); ?> ? (
         c[6]=signals[r[1]]; c[7]=signals[r[2]];
         signals[i]=c[8]=pf_sieve(c[6],c[7],r[5]);
-        audio[i]=0;
       ) : <? handles(engine_switch); ?> ? (
         c[6]=signals[r[1]]; c[7]=signals[r[2]];
         signals[i]=c[8]=pf_select(c[6],c[7],signals[c[0]]);
-        audio[i]=0;
       ) : <? handles(engine_slew); ?> ? (
         c[6]=signals[r[1]];
         // Start each voice on its first pitch, never glide from MIDI zero.
         b[1]!=p[3] ? (b[0]=c[6]; b[1]=p[3];);
         signals[i]=c[8]=b[0]=pf_ramp(b[0],c[6],c[0],c[1]);
-        audio[i]=0;
       ) : <? handles(engine_follower); ?> ? (
         b[1]!=p[3] ? (b[0]=0; b[1]=p[3];);
-        c[6]=min(1,abs(audio[r[1]])*c[2]);
+        c[6]=min(1,abs(signals[r[1]])*c[2]);
         signals[i]=c[8]=b[0]=pf_follow(b[0],c[6],c[0],c[1]);
-        audio[i]=0;
       ) : <? handles(engine_segments); ?> ? (
         b[2]!=p[3] ? (b[0]=b[1]=0; b[2]=p[3];);
         cv=r[1]==midi_gate ? !auto_mode : signals[r[1]];
@@ -87,39 +81,35 @@ function pastry_voice(p,row,step) local(gate,alive,tail,priority,i,j,r,c,b,v,dt,
           b[1]-1>=c[0]+c[2]+c[4]+c[6] ? b[1]=0;
           b[1]>0 ? tail|=audible[i];
         );
-        audio[i]=0;
       ) : <? handles(engine_hold); ?> ? (
         b[2]!=p[3] ? (b[0]=b[1]=0; b[2]=p[3];);
         c[6]=signals[r[1]]; c[7]=signals[r[2]];
         b[1]=pf_sample_hold(b[1],pf_rising(b,c[7]),c[6],!r[5]);
-        signals[i]=c[8]=b[1]; audio[i]=0;
+        signals[i]=c[8]=b[1];
       ) : <? handles(engine_cycle); ?> ? (
         b[1]!=p[3] ? (b[0]=0; b[1]=p[3];);
         r[5] ? signals[i]=c[7] : (
           c[8]=b[0]; signals[i]=k==15 ? pf_clock_gate(c[8],c[2]) : pf_pattern(pastry_pattern(snapshot,i),b[0]);
         );
         b[0]=pf_lfo_tick(b[0],c[0]);
-        audio[i]=0;
       ) : <? handles(engine_math); ?> ? (
         c[6]=signals[r[1]]*c[0]; c[7]=signals[r[2]]*c[1];
         signals[i]=c[8]=pf_math(c[6],c[7],r[5]);
-        audio[i]=0;
       ) : <? handles(engine_filter); ?> ? (
         c[8]=r[2] ? pf_mod_octaves(c[0],signals[r[2]],c[5],30,18000) : c[0];
         dt=r[2] ? pf_sift_g(c[8]) : c[2];
-        signals[i]=audio[i]=pf_sift_tick(b,audio[r[1]],dt,c[1],r[5],c[4]);
+        signals[i]=pf_sift_tick(b,signals[r[1]],dt,c[1],r[5],c[4]);
       ) : <? handles(engine_envelope); ?> ? (
         // A positive CV opens the gate. Note-off prevents new attacks during release.
         src=r[1];
         cv=src==pastry_midi() ? !auto_mode : signals[src]>0;
         signals[i]=pf_adsr_gate(b,gate && cv,p[3],c[0],c[1],c[2],c[3]);
         b[0]!=0 ? tail|=audible[i];
-        audio[i]=0;
       ) : <? handles(engine_vca); ?> ? (
         src=r[1]; cv=signals[r[2]];
-        signals[i]=audio[i]=pf_vca(audio[src],cv)*c[4];
+        signals[i]=pf_vca(signals[src],cv)*c[4];
       );
-      r[3] ? raw+=audio[i];
+      r[3] ? raw+=signals[i];
     );
     meters[i]=max(meters[i],abs(signals[i]));
   );
@@ -130,7 +120,7 @@ function pastry_voice(p,row,step) local(gate,alive,tail,priority,i,j,r,c,b,v,dt,
   );
   gate_src && gate && signals[gate_src]>0 ? gate_seen=1;
   alive|=tail&1;
-  v=audio[snapshot[1]];
+  v=signals[snapshot[1]];
   // End the whole voice smoothly, never individual wires. Auto already
   // fades in pastry_tick. Keep the final fade independent of MIDI Gate.
   auto_mode || alive ? p[15]=1 : (

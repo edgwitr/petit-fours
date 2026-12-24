@@ -108,7 +108,7 @@ function route_pick() local(choice,key) (
   choice=ui_popup(ui_x,ui_y,#routes);
   choice>0 && choice<=choices ? (
     key=options+3*(choice-1);
-    pastry_try(key[0],key[1],key[2],1);
+    key[2]==-1 ? pastry_insert_sift(key[0],key[1],1) : pastry_try(key[0],key[1],key[2],1);
   );
 );
 function input_menu(dst,p,src) local(i,k,j,out,mask) (
@@ -125,6 +125,11 @@ function input_menu(dst,p,src) local(i,k,j,out,mask) (
     );
     i+=1;
   );
+  src && pastry_insert_sift(dst,p,0) ? (
+    strcat(#routes,"||Insert Sift");
+    options[3*choices]=dst; options[3*choices+1]=p;
+    options[3*choices+2]=-1; choices+=1;
+  );
   route_pick();
 );
 function input_port(dst,p,y) local(src) (
@@ -132,7 +137,7 @@ function input_port(dst,p,y) local(src) (
   ui_ink(); ui_text(700,y,pastry_input_name(pastry_kind(model,dst),p),1,0);
   ui_button(792,y-16,150,32,source_name(src,#port),src!=0) ? input_menu(dst,p,src);
 );
-function outputs(id) local(i,p,k,r,n,linked,src,mask,show,out,dy) (
+function outputs(id) local(i,p,k,r,n,linked,src,mask,show,out,dy,j,ports) (
   dy=dense_ports ? 42 : 0;
   r=id<=pastry_capacity() ? pastry_row(model,id) : 0;
   id<=pastry_capacity() && (pastry_cap(r[0])&1) ? (
@@ -144,26 +149,34 @@ function outputs(id) local(i,p,k,r,n,linked,src,mask,show,out,dy) (
   );
   show=ui_button(700,370+dy,242,34,"Route to...",0);
   choices=n=0; strcpy(#routes,""); strcpy(#links,"");
-  out=pastry_endpoint(id,id==pastry_midi() ? midi_port : 1);
-  mask=pastry_mask(model,out);
-  i=1; loop(pastry_plate(),
-    k=pastry_kind(model,i);
-    p=1; loop(pastry_inputs(k),
-      i!=id && (mask & pastry_accept(k,p)) ? (
-        src=pastry_input(model,i,p);
-        linked=src==out;
-        object_name(i,#dest);
-        strcat(#dest," "); strcat(#dest,pastry_input_name(k,p));
-        linked ? (
-          !n ? strcpy(#links,#dest); n+=1;
-        ) : src ? (
-          strcat(#dest,"  (replace "); strcat(#dest,source_name(src,#old)); strcat(#dest,")");
+  ports=id==pastry_midi() ? 1 : pastry_outputs(pastry_kind(model,id));
+  j=1; loop(ports,
+    out=pastry_endpoint(id,id==pastry_midi() ? midi_port : j);
+    mask=pastry_mask(model,out);
+    i=1; loop(pastry_plate(),
+      k=pastry_kind(model,i);
+      p=1; loop(pastry_inputs(k),
+        i!=id && (mask & pastry_accept(k,p)) ? (
+          src=pastry_input(model,i,p);
+          linked=src==out;
+          object_name(i,#dest);
+          ports>1 ? (
+            strcpy(#target,#dest); strcpy(#dest,pastry_output_name(pastry_kind(model,id),j));
+            strcat(#dest," > "); strcat(#dest,#target);
+          );
+          strcat(#dest," "); strcat(#dest,pastry_input_name(k,p));
+          linked ? (
+            !n ? strcpy(#links,#dest); n+=1;
+          ) : src ? (
+            strcat(#dest,"  (replace "); strcat(#dest,source_name(src,#old)); strcat(#dest,")");
+          );
+          show ? route_item(i,p,linked ? 0 : out,#dest,linked);
         );
-        show ? route_item(i,p,linked ? 0 : out,#dest,linked);
+        p+=1;
       );
-      p+=1;
+      i+=1;
     );
-    i+=1;
+    j+=1;
   );
   n>1 ? sprintf(#links,"%d destinations",n);
   show ? route_pick();

@@ -366,7 +366,9 @@ slider3 は MIDI（0）と Auto（1）を切り替える。Auto は試聴と排�
 
 [trigger.jsfx-inc](trigger.jsfx-inc) にパルス判定、比較、立ち上がり検出、値の保持をまとめた。Poppy（種類 15）は Sesame と Icing の Note / Song 位相処理を使い、パターン用の保存領域は使わない。Cutter（16）は Signal 未接続時に 0 を出す。Sprinkle（17）は各声の 3 セルに前のゲート、保持値、発音 ID を持つ。入力の配線とモードの変更時には状態をクリアする。pf_sample_hold は単体版、Charlotte、Patisserie で共有し、各ホストが更新のタイミングを決める。単体版はブロック単位で 0〜100% を出力する。
 
-### パッチの保存形式 v4
+### パッチの保存形式 v6
+
+v6 は Plate の Audio、CV、Gate を常に保存する。音源 7 種の出力 1 は Out（Level 後）、2 は Raw（Level 前）。v2〜v5 は全種類を読み終えてから、旧 CV 宛ての線を Raw に移す。旧 Sift の Audio 入力は Out のまま。
 
 v4 は Sugar と Cinnamon の第 3 入力に FM を追加。v2・v3 の第 1 入力は旧 Absolute なら Pitch に残し、それ以外なら FM に移す。旧 Absolute は配線を外したときや未接続のまま読み込んだときに Note で鳴る。Oat の旧 Speed は同じ端子のまま FM に改名した。
 
@@ -376,7 +378,7 @@ v4 は Sugar と Cinnamon の第 3 入力に FM を追加。v2・v3 の第 1 入
 
 部品数が上限を超える場合と未対応の版では発音と編集を止める。8192 セル以内なら元のデータを保持したまま再保存できる。Factory を選ぶと置き換わる。破損や退避領域を超える場合は上書きせずに閉じる。未対応の版は変換しない。
 
-容量間の検証は `python3 tests/patisserie_file.py` で作った一時 RPP を REAPER で開き、保存して閉じる。`python3 tests/patisserie_file.py --check <保存したRPP>` で各 JS_SER を照合し、`python3 tests/patisserie_file.py --clean` で検証用 FX を片付ける。
+容量間の検証は `python3 tests/patisserie_file.py` で作った一時 RPP を REAPER で開き、保存して閉じる。`python3 tests/patisserie_file.py --check <保存したRPP>` で各 JS_SER を照合する。検証用 FX は一時プロジェクト内に置く。
 
 Recipe の dial がマクロの対象。pastry_apply はブロックごとにオーディオ用のコピーへ変化量を加え、表示用にも同じ計算を行う。深さはノブの可動範囲に対する割合で、対数ノブは比率で変化する。上下限と刻みは dial の定義に従う。choice や入力端子は割り当てられない。部品を消すと該当 ID の割り当ても消える。
 

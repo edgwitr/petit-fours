@@ -5,16 +5,11 @@ from native_source import probe_source
 import re
 import struct
 import sys
-import tempfile
+from probe_project import LocalProject
 
 fx=Path(__file__).resolve().parents[1]/'Effects'
-probe=fx/'pastry-file-check.jsfx'
+probe='pastry-file-check.jsfx'
 title='desc:Patisserie 64 File QA'
-if '--clean' in sys.argv:
-    if probe.exists() and probe.read_text().startswith(title):
-        probe.unlink()
-    sys.exit()
-
 from patisserie import GATE, PITCH, records, patch, key_rows, links
 
 def chunks(project):
@@ -64,6 +59,14 @@ for version in (2,3):
             else: row[1]=0; row.append(2)
             converted[tuple(before)]=records([row,pitch])
             cases.append(before)
+# A forward reference with a pre-Level control and post-Level audio.
+for cv in (0, 2):
+    before=records([[3,2,2,1,100,0,0,0,0,0,0,0],sugar],cv=cv)
+    after=records([[3,2,(2,2),1,100,0,0,0,0,0,0,0],sugar],version=6,cv=(2,2) if cv else 0)
+    converted[tuple(before)]=after
+    cases.extend([before,after])
+# v6 keeps the user's explicit choice of post-Level CV.
+cases.append(records([sugar,[3,1,1,*salt[3:]]],version=6,cv=1))
 expected=[]
 chain=''
 for wide in (False,True):
@@ -73,9 +76,14 @@ for wide in (False,True):
             saved=empty
         elif not wide and values[1:]==sparse[1:]:
             saved[2:6]=[1,2,3,4]
+        if saved[0] in (4,5) and (wide or saved[1]<=12):
+            if saved[0]==4:
+                at=4+saved[1]
+                saved[at:at]=[0,1,0,1]
+            saved[0]=6
         expected.append(pack(saved))
-        name=probe.name if wide else 'patisserie.jsfx'
-        chain+=f'      BYPASS 0 0 0\n      <JS "petit-fours/{name}" ""\n'+patch(values)+'      WAK 0 0\n'
+        name=probe if wide else 'pastry-normal-check.jsfx'
+        chain+=f'      BYPASS 0 0 0\n      <JS "{name}" ""\n'+patch(values)+'      WAK 0 0\n'
 
 if '--check' in sys.argv:
     results=chunks(Path(sys.argv[sys.argv.index('--check')+1]).read_text())
@@ -92,18 +100,7 @@ for part in ('patisserie-file','patisserie-patch','patisserie-catalog'):
     name=part+'.jsfx-inc'
     body=catalog if part=='patisserie-catalog' else (fx/name).read_text()
     src=src.replace('import '+name,'').replace('@init',body+'\n',1)
-with probe.open('x') as f:
-    f.write(src)
-with tempfile.NamedTemporaryFile(mode='w',prefix='PastryFile',suffix='.RPP',delete=False) as f:
-    f.write('''<REAPER_PROJECT 0.1 "7.35" 0
-  <TRACK
-    NAME "File round trip"
-    MAINSEND 0 0
-    <FXCHAIN
-      SHOW 1
-      LASTSEL 0
-'''+chain+'''    >
-  >
->
-''')
-    print(f.name)
+trial=LocalProject('PastryFile')
+trial.effect(probe,src)
+trial.effect('pastry-normal-check.jsfx',(fx/'patisserie.jsfx').read_text())
+trial.muted('PastryFile',[chain])

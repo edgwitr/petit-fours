@@ -3,14 +3,15 @@ import struct,base64,textwrap
 # The demo rows use display positions. Negative IDs identify permanent sources.
 BOWL,GATE,PITCH,VELOCITY=-1,-2,-3,-4
 def port(src):
+    if isinstance(src, tuple): return list(src)
     return [-2,-src-1] if src<=GATE else [src,1]
 
 def records(rows,patterns=(),output=BOWL,links=(),tables=None,ids=None,version=4,cv=0,gate=0):
     ids=list(range(1,len(rows)+1)) if ids is None else ids
     assert len(rows)==len(ids)==len(set(ids)) and all(i>0 for i in ids)
     values=[version,len(rows),*ids,*port(output)]
-    if cv or gate:
-        values[0]=5
+    if version>=5 or cv or gate:
+        values[0]=max(5,version)
         values+=port(cv)+port(gate)
     patterns=iter(patterns)
     for i,row in enumerate(rows,1):
@@ -22,7 +23,7 @@ def records(rows,patterns=(),output=BOWL,links=(),tables=None,ids=None,version=4
         assert len(row)==12+max(0,inputs-2)
         values += [k,*row[3:12]]
         for src in (row[1:3]+row[12:])[:inputs]:
-            assert VELOCITY<=src<=len(rows)
+            assert isinstance(src, tuple) or VELOCITY<=src<=len(rows)
             values+=port(src)
         if k in (11,12):
             points=next(patterns)
