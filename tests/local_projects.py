@@ -50,7 +50,7 @@ if all((steinway/f'mf{note}.aiff').is_file() for note in rim_notes):
 
 
 if all((steinway/f'{level}{note}.aiff').is_file() for note in rim_notes for level in ('pp', 'mf', 'ff')):
-    cases.append('piano_attack --dynamics')
+    cases.extend(['piano_attack --dynamics', 'piano_attack --touch'])
 
 
 def snapshot():
@@ -161,8 +161,11 @@ def check(case, folder):
                     close = (local/refs[first+slot-2]).read_text()
                     assert effect.split('@init')[1].replace('23*transfer', '6*transfer').replace(
                         '2.75*(lateral', '1.58*(lateral') == close.split('@init')[1]
-    if case == 'piano_attack --dynamics':
-        assert [p.name for p in paths] == ['Piano-Dynamics.RPP', 'Piano-Range.RPP']
+    if case in ('piano_attack --dynamics', 'piano_attack --touch'):
+        touch = args[0] == '--touch'
+        label = 'AT' if touch else 'AS'
+        expected = ['Piano-Touch-Tone.RPP', 'Piano-Touch.RPP'] if touch else ['Piano-Dynamics.RPP', 'Piano-Range.RPP']
+        assert [p.name for p in paths] == expected
         matched = paths[0].read_text()
         assert re.sub('VOLPAN .*', '', matched) == re.sub('VOLPAN .*', '', text)
         trims = re.findall('VOLPAN .*', text)
@@ -173,13 +176,16 @@ def check(case, folder):
         assert len(tracks) == 30 and len(refs) == 15
         baseline = (local/refs[0]).read_text().split('@init')[1]
         assert 'voice+=(2+8*max' in baseline
+        assert ('touch=pf_reserve(2*voices)' in baseline) == touch
+        assert ('level*=touch[p/stride]' in baseline) == touch
         for i, ref in enumerate(refs):
             note = list(rim_notes)[i//3]
             level, velocity = [('pp', 40), ('mf', 90), ('ff', 127)][i%3]
             recorded, model = tracks[i*2:i*2+2]
             assert f'FILE "{steinway}/{level}{note}.aiff"' in recorded
             assert f'POSITION {4*i}\n' in recorded and f'POSITION {4*i+2}\n' in model
-            assert f'NAME "{note} AS {level} v{velocity}"' in model
+            assert f'NAME "{note} {label} {level} v{velocity}"' in model
+            assert f'88 35 4.2 15 205 {-24 if touch else -12}' in model
             assert f'E 0 90 {rim_notes[note]:02x} {velocity:02x}' in model
             assert (local/ref).read_text().split('@init')[1] == baseline
     if case == 'piano_attack --strike':

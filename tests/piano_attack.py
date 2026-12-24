@@ -191,6 +191,40 @@ def balance_treble(code):
     hold[voices+p/stride]+=6*max(0,1-abs(p[1]-96)/6);""")
 
 
+def piano_touch(code):
+    """AT: keep AS at velocity 90 and change only this piano's response."""
+    # The shared allocator stores sqrt(velocity/127). Compute gains at note-on.
+    edits = [
+        ('@block', 'touch=pf_reserve(2*voices);\n@block'),
+        ('  hit=p[14]!=p[3];', """  hit=p[14]!=p[3];
+  hit ? (
+    delta=floor(127*p[4]^2+0.5)-90;
+    accent=(max(0,delta)/37)^2;
+    touch[p/stride]=pf_gain(0.09*delta+8.2*accent);
+    // Keep the highest unisons clear. Fade in above the three-string break.
+    band=min(1,max(0,min((p[1]-76)/5,(96-p[1])/8)));
+    colour=delta>0 ? 18.5*accent : 0.16*delta*min(1,max(0,(86-p[1])/5));
+    touch[voices+p/stride]=pf_gain(band*colour)-1;
+  );"""),
+        ('voice,transfer,bite)', 'voice,transfer,bite,delta,accent,band,colour)'),
+        ('  voice=tone*p[17]*p[10]*level;', """  level*=touch[p/stride];
+  colour=touch[voices+p/stride];
+  colour ? (
+    // Let bright partials rise with the existing upper pickup after impact.
+    colour>0 ? colour*=(upper_feed[p/stride]/max(0.000001,attack_gain[p/stride]))^2;
+    tone+=colour*(tone-modes[3]-modes[7]-modes[11]);
+  );
+  voice=tone*p[17]*p[10]*level;"""),
+        ('shock+=impulse*', 'shock+=touch[p/stride]*impulse*'),
+        ('shock+=0.32*', 'shock+=touch[p/stride]*0.32*'),
+        ('travel+=0.6*', 'travel+=touch[p/stride]*0.6*'),
+    ]
+    for old, new in edits:
+        assert code.count(old) == 1, old
+        code = code.replace(old, new)
+    return code
+
+
 def direct_action(code, close=False):
     """Hear the existing frame and action directly, outside bridge feedback."""
     output = 'piano_out=0.59386*(radiated+'
@@ -229,13 +263,14 @@ board_trials = {
     '--rim': ('Rim', 'AM', 'AN', 'AO'),
 }
 option = sys.argv[1] if len(sys.argv) > 1 else ''
-dynamics = option == '--dynamics'
+touch = option == '--touch'
+dynamics = touch or option == '--dynamics'
 if dynamics:
     option = '--balance'
 compare_hold = option in board_trials
 reference = compare_hold or compare_ring or sys.argv[1:2] == ['--reference']
 if reference and len(sys.argv) > 3:
-    sys.exit('usage: piano_attack.py (--reference | --ring | --hold | --knock | --width | --shimmer | --action | --contrast | --bloom | --unison | --rim | --open | --balance | --dynamics) [DIRECTORY_WITH_IOWA_MF_AIFF]')
+    sys.exit('usage: piano_attack.py (--reference | --ring | --hold | --knock | --width | --shimmer | --action | --contrast | --bloom | --unison | --rim | --open | --balance | --dynamics | --touch) [DIRECTORY_WITH_IOWA_MF_AIFF]')
 compare_board = reference or sys.argv[1:] == ['--board']
 if not (compare_board or compare_tail or compare_strike) and len(sys.argv)>1:
     versions.append(('T Strings', Path(sys.argv[1]).read_text()))
@@ -392,12 +427,20 @@ if compare_board:
                 'A5': (('e4aef0dea79abb66', 7475, -49.68, -30.87), ('7325ba24e7928a33', 17149, -28.30, -18.73)),
             }
             versions = [('AS', sounds['AS'])]
+            if touch:
+                filename = 'Piano-Touch-Tone.RPP'
+                versions = [('AT', piano_touch(sounds['AS']))]
+                # AT at -24 dB output, with headroom for fortissimo.
+                touch_levels = {96: (-47.12, -20.24), 100: (-53.84, -27.32),
+                                84: (-50.70, -22.36), 88: (-49.24, -20.80),
+                                81: (-47.37, -19.24)}
         for note, key, digest, frame, recorded, *levels in takes:
             mf = (digest, frame, recorded)
             if dynamics:
                 pp, ff = extra[note]
-                layers = [('pp', 40, pp[:3], [pp[3]]), ('mf', 90, mf, [levels[-1]]),
-                          ('ff', 127, ff[:3], [ff[3]])]
+                soft, loud = touch_levels[key] if touch else (pp[3], ff[3])
+                layers = [('pp', 40, pp[:3], [soft]), ('mf', 90, mf, [levels[-1] - (12 if touch else 0)]),
+                          ('ff', 127, ff[:3], [loud])]
             else:
                 layers = [('mf', 90, mf, levels)]
             for dynamic, velocity, (checksum, onset, rms), trims in layers:
@@ -477,7 +520,7 @@ for index, (label, code, sequence, db) in enumerate(cases):
       SHOW 0
       BYPASS 0 0 0
       <JS "{name}" ""
-        88 35 4.2 15 205 -12
+        88 35 4.2 15 205 {-24 if touch else -12}
       >
       WAK 0 0
     >'''
@@ -511,6 +554,6 @@ path.write_text(rpp+'>\n')
 print(path)
 
 if dynamics:
-    path = trial.folder / 'Piano-Range.RPP'
+    path = trial.folder / ('Piano-Touch.RPP' if touch else 'Piano-Range.RPP')
     path.write_text(natural+'>\n')
     print(path)
