@@ -61,7 +61,7 @@ Cacao、Almond、Ice は Charlotte と Patisserie の両方で選べる。[発�
 | ステレオ、定位 | Swirl、Spatula、Domino、Fondant、Taffy、Turntable |
 | 歪み、音色変換 | Crumb、Caramel、Donut、Palmier、Toffee、Brioche |
 | 揺れ、回転 | Ripple、Twist、Ribbon、Flan、Jelly、Honeycomb、Blancmange、Roulade |
-| 時間、空間、粒子 | Popcorn、Mousse、Madeleine、Millefeuille、Tatin、Bonbon、Gelato、Confetti、Ganache |
+| 時間、空間、粒子 | Popcorn、Mousse、Madeleine、Millefeuille、Tatin、Mochi、Bonbon、Gelato、Confetti、Ganache |
 | 音程、共鳴、声 | Macaron、Fizz、Opera、Chime、Eclair、Chantilly |
 | 計測 | Loupe |
 

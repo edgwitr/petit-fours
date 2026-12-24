@@ -52,4 +52,5 @@ include("recipe-clarify.jsfx-inc");
 include("recipe-ribbon.jsfx-inc");
 include("recipe-meringue.jsfx-inc");
 include("recipe-trifle.jsfx-inc");
+include("recipe-mochi.jsfx-inc");
 ?>

@@ -7,10 +7,11 @@
 | 配布内容 | `python3 -B tests/package.py` | 製品一覧、プリセット、依存ファイル、デモの参照 |
 | 検査用プロジェクトの分離 | `python3 -B tests/local_projects.py` | 一時フォルダに各条件を2回生成し、参照先と製品側の変更有無を検査。REAPER は起動しない |
 | 統合試験 | `python3 -B tests/hosts.py` | 子プロジェクト削除後も検査 6 件とインストール済み 4 製品が開けること |
+| テープ停止と音量変調 | `python3 -B tests/tape.py` | 48 kHz、120 BPM、停止中に先頭の FX が 10/10。約 3 秒後に Assort と Charlotte で PASS を確認 |
 | 帯域別レーン | `python3 -B tests/band_lanes.py` | Assort、Charlotte とも Case 9 で PASS。48 kHz、512 samples で検査。別途 `--stock` で同梱 3BandSplitter と 3BandJoiner を通し、最後の FX で Stock PASS を確認 |
 | 帯域別レーンの保存 | `python3 -B tests/band_controls.py` | 両 FX を順番に選んで PASS を確認。一時 RPP を保存して開き直し、両方で RESTORED を確認 |
 | 高速ダッキング | `python3 -B tests/duck.py` | 3 つの FX がすべて PASS。通常と即時の初動、210 ms 後の減衰、左右連動を確認 |
-| ラック操作 | `python3 -B tests/assort_gui.py --stripe` | 最後に 304/304。Press の検出メニュー、Attack の表示条件、並列結合後のキーの遅延を含む |
+| ラック操作 | `python3 -B tests/assort_gui.py --stripe` | 最後に 305/305。Press の検出メニュー、Attack の表示条件、並列結合後のキーの遅延を含む |
 | 上下圧縮 | `python3 -B tests/compression.py` | 3 本を別タブで開く。Curve 18/18、Assort と Charlotte は PASS、Menu 1 を確認 |
 | Ribbon | `python3 -B tests/ribbon.py` | 3 本を別タブで開き各 PASS。左インパルスのエネルギー・中心応答・群遅延・右出力を確認。`--panel` はノブを逆方向に動かし 207 Hz、Q 2 を確認 |
 | 発振器 | `python3 -B tests/ingredients.py` | 両 FX を選択し、保存・再読込の前後で各 19/19 |

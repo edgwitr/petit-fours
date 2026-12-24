@@ -209,3 +209,37 @@ local(base,n,pos,age,phase,k,head,w) (
   this.pf_time_write(b,l,r,0);
   this.pf_wet(l,r,mix);
 );
+
+// The read head falls behind the input by 1 - speed samples each tick.
+// Long partial reversals can fill the ring. Crossfade to a newer tap before
+// the write head overtakes it. A full stop discards the lag, not the input.
+function pf_tape_stop(b,l,r,brake,stop,mix,start)
+instance(left,right,speed) local(n,base,lag,span,fade,gain,wet) (
+  b[2]=pf_ramp(b[2],stop>=50,1/pf_time_ms(brake),1/pf_time_ms(start));
+  // Snap accumulated rounding error before resetting the read position.
+  b[2]<0.000000001 ? b[2]=0 : b[2]>0.999999999 ? b[2]=1;
+  speed=1-b[2];
+  this.pf_time_write(b,l,r,0);
+  b[2]<=0 || speed<=0 ? (
+    b[3]=0; left=l*speed; right=r*speed;
+  ) : (
+    n=pf_time_size(); base=b+64;
+    lag=b[3]+b[2];
+    left=pf_time_read(base,b[0],b[1],1+lag);
+    right=pf_time_read(base+n,b[0],b[1],1+lag);
+    span=n/2;
+    lag>span ? (
+      fade=min(1,(lag-span)/min(span-4,srate*0.005));
+      left=pf_fade(left,pf_time_read(base,b[0],b[1],1+lag-span),fade);
+      right=pf_fade(right,pf_time_read(base+n,b[0],b[1],1+lag-span),fade);
+      fade>=1 ? lag-=span;
+    );
+    b[3]=lag;
+    // Fade to silence near zero speed and back to live at full speed.
+    gain=min(1,5*speed);
+    wet=min(1,10*b[2]);
+    left=pf_fade(l,left*gain,wet);
+    right=pf_fade(r,right*gain,wet);
+  );
+  this.pf_wet(l,r,mix);
+);

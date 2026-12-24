@@ -3,12 +3,12 @@
 音作りやミックスで使う処理を、どこから呼び出せるかで整理した。対象は Petit Fours 内の実装。
 REAPER 標準 FX や外部プラグインは含めない。下の番号は開発順の提案。未実装の項目は製品名を決めていない。
 
-- **単体**は REAPER の FX チェーンに挿せる JSFX。共通ラックに対応するものは 53 種。
-- **ラック**は Assort と Charlotte の Assort FX の共通メニュー。単体 FX 全 53 種に対応。Charlotte では全ボイスを合算した後に処理する。
+- **単体**は REAPER の FX チェーンに挿せる JSFX。共通ラックに対応するものは 54 種。
+- **ラック**は Assort と Charlotte の Assort FX の共通メニュー。単体 FX 全 54 種に対応。Charlotte では全ボイスを合算した後に処理する。
 - **発音部**は Charlotte の GENERATORS 内。音ごとに処理できる。現時点で音声を加工する行は Sift と Coulis。
-- **未搭載**はその場所で直接選べないという意味。ノブの有無と信号処理を確認した。単体版とラック版は全 53 種の代表設定で波形を比較済み。条件は [共通処理の検証](README.md#共通処理の追加と検証) を参照。
+- **未搭載**はその場所で直接選べないという意味。ノブの有無と信号処理を確認した。単体版とラック版は全 54 種の代表設定で波形を比較済み。条件は [共通処理の検証](README.md#共通処理の追加と検証) を参照。
 
-## FX 53 種と単体メーター 2 種
+## FX 54 種と単体メーター 2 種
 
 | 用途 | 単体 | ラック | 発音部 |
 | --- | --- | --- | --- |
@@ -44,6 +44,7 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 | ディレイ・ピンポン | [Popcorn](popcorn.jsfx) 拍同期、Tone、Feedback | 拍同期、Feedback、Tone、Ping-pong、Mix。最大 159998 サンプル | 未搭載 |
 | ディレイ（ms） | [Madeleine](madeleine.jsfx) | Time、Feedback、Mix | 未搭載 |
 | マルチタップ | [Millefeuille](millefeuille.jsfx) | Early、Feedback、Mix、Middle、Late、Spread | 未搭載 |
+| テープ停止・再始動 | [Mochi](mochi.jsfx) | Brake、Stop、Mix、Start | 未搭載 |
 | 逆再生 | [Tatin](tatin.jsfx) | Slice、Feedback、Mix | 未搭載 |
 | 移調 | [Macaron](macaron.jsfx) | Pitch、Window、Mix | 未搭載 |
 | 周波数シフト | [Fizz](fizz.jsfx) | Shift、Mix | 未搭載 |
@@ -88,7 +89,7 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 | 1 | Sift の共通化 | 単体・ラック・発音部でモードと係数変換を共通化。ラックの HP と Mix 0% を検証済み |
 | 2 | パラメトリック EQ | Coulis を 3 か所に実装。4 モードの中心周波数での応答を検証済み |
 | 3 | 既存 FX の差分解消 | Turntable の同期・位相・Shape を追加。Pinch の Mix は維持。Donut の位相を修正。Ripple の初期遅延を修正し、Swirl、Donut を含めた全 FX で代表設定の波形を照合 |
-| 4 | モジュール登録の共通化 | [Recipe](recipe-rack.jsfx-inc) から追加・置換メニュー、名称、初期値、表示形式を生成。全 53 種のラック設定を単体と共有。発音部は Sift と Coulis の連続値、Charlotte の変調先表示を共通化。6 種のモード名と初期値も単体から生成。ラック固有の切り替えは各ホストで管理 |
+| 4 | モジュール登録の共通化 | [Recipe](recipe-rack.jsfx-inc) から追加・置換メニュー、名称、初期値、表示形式を生成。全 54 種のラック設定を単体と共有。発音部は Sift と Coulis の連続値、Charlotte の変調先表示を共通化。6 種のモード名と初期値も単体から生成。ラック固有の切り替えは各ホストで管理 |
 | 5 | 既存 8 種のラック対応 | Salt、Crumb、Twist、Press、Spatula、Popcorn、Mousse、Caramel を追加済み。Caramel の 16 サンプル遅延は並列経路の時間合わせも確認 |
 | 6 | 基本ダイナミクス | ノイズゲート / エキスパンダー、ピークリミッター、クリッパー、外部サイドチェイン対応の Press とダッキング |
 | 7 | 音色と動き | フランジャー、ビブラート、コームフィルター、ウェーブフォルダー、ウォウ・フラッター、テープサチュレーション |

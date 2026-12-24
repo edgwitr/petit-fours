@@ -48,5 +48,6 @@ function pf_fx_label(fmt,v) (
   fmt==72 ? sprintf(#val,"%.1f Hz",pf_fx_mains_value(v)) :
   fmt==73 ? sprintf(#val,"%.0f dB",pf_fx_floor_value(v)) :
   fmt==74 ? sprintf(#val,"%.0f dB",pf_fx_range_value(v)) :
+  fmt==75 ? strcpy(#val,v>=0.5 ? "Stop" : "Live") :
   strcpy(#val,"");
 );

@@ -353,7 +353,7 @@ function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,e,mode,label,skip,has_m
 );
 function candy_factory(x,y,label) local(menu_pick) (
   candy_button(x,y,147,label,0) ? (
-    menu_pick=ui_popup(x,y+25,"Peach Melba|Carousel|Sugar Glass||Empty rack|Praline Sundae|Sugar Dip (key 3/4)|Honey Twist|Reel Cream|Ginger Snap|Sugar Rush|Cafe Creme|Mille Stripe");
+    menu_pick=ui_popup(x,y+25,"Peach Melba|Carousel|Sugar Glass||Empty rack|Praline Sundae|Sugar Dip (key 3/4)|Honey Twist|Reel Cream|Ginger Snap|Sugar Rush|Cafe Creme|Mille Stripe|Sugar Pump|Sugar Gate");
     menu_pick ? (pf_box_patch(patch,menu_pick); box_removed=-1; selected=candy_page=box_edit=paint=ui_cell=0; reset_state=1; ui_changed(););
   );
 );

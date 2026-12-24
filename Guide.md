@@ -2,7 +2,7 @@
 
 FX 追加画面では「機能名 - お菓子名 (Petit Fours)」の順で表示する。`Petit Fours comp` でコンプレッサーを絞り込み、`OTT` で Trifle を探せる。古い名前が残るときは FX 追加画面で F5 を押し、チェーンを開き直す。ファイル名と既存のラック ID は変更していない。表示名を直接指定するスクリプトでは新しい名前を使う。
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全98種。Init を除く239種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全99種。Init を除く239種類の FACTORY プリセットと、13種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -366,6 +366,8 @@ Ganache の IR、Tart のサンプル、Churro の編集波形は、単体版で
 
 - Madeleine は ms 指定のディレイ。Millefeuille の More で 2、3 本目の時刻と左右の広がりを調整できる。Tatin は短い区間を逆向きに重ねる。Feedback は最大 92%。遅延の上限は 159998 サンプル、Tatin の Slice は最大 79998 サンプルなので、高いサンプルレートでは設定より短くなることがある。
 - Macaron は単声、Opera は 2〜4 声の移調。各声は ±12 半音（単体版は 0.1 半音刻み）。声数を選び、共通の Window と Mix を調整する。ラックでは More に Window と追加声がある。旧 Balance は Voice C に変更。以前の 2 声は均等配分になるため、旧 Balance のオートメーションは見直す。短い窓を重ねる方式で、フォルマント補正や調性の自動判定は行わない。Fizz は各周波数に同じ Hz を足す。
+- **Tape Stop - Mochi** の **Stop** を押すと Brake（初期値 360 ms）で減速し、**Live** で Start（120 ms）をかけて現在の入力へ戻る。どちらも 20〜750 ms。画面上部で速度を確認できる。停止中も録音は続き、停止前の位置から続きを再生する機能はない。完全に無音にするには Mix を 100% にする。
+- ラックの Mochi は **Stop** を 50% 以上にすると減速し、下げると再始動する。**More >** で Start を調整できる。Stop をマクロに割り当てると、オートメーションで繰り返し操作できる。単体の Stop ボタンに比べてラックではつまみの平滑化が入る。
 - Bonbon は 1 拍を四分音符として区間を反復。Gelato は固定した断片を重ねて音を伸ばす。どちらも Hold が 50% 以上で録音済みの区間を保持する。履歴が短いときは必要な長さを待つ。長さの変更は次の捕捉時に反映。保持した音声はプロジェクトに保存されない。
 - Confetti は入力を録音し続け、Lookback で指定した過去の位置から音の粒を取り出す。Scatter で読み出す時刻をばらつかせる。
 
@@ -452,7 +454,7 @@ Macro 2 を上げるとフィルターの原音が混ざる。Ripple の Depth �
 Factory presets で Carousel（A の後で B と C を並列処理）、Sugar Glass（リング変調）、Empty rack も選べる。
 プリセットを切り替えても外部のノブと配色は維持する。
 
-- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Donut、Turntable、Pinch、Coulis、Salt、Crumb、Press、Twist、Spatula、Popcorn、Mousse、Caramel、Shell、Crown、Shard、Flan、Jelly、Honeycomb、Palmier、Blancmange、Toffee、Strudel、Nougat、Quince、Sherbet、Brittle、Domino、Fondant、Taffy、Madeleine、Millefeuille、Tatin、Macaron、Fizz、Opera、Bonbon、Gelato、Confetti、Chime、Eclair、Roulade、Brioche、Chantilly、Ganache、Skim、Decaf、Clarify、Ribbon、Meringue、Trifle の 53 種。同じ種類も複数挿せる。
+- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Donut、Turntable、Pinch、Coulis、Salt、Crumb、Press、Twist、Spatula、Popcorn、Mousse、Caramel、Shell、Crown、Shard、Flan、Jelly、Honeycomb、Palmier、Blancmange、Toffee、Strudel、Nougat、Quince、Sherbet、Brittle、Domino、Fondant、Taffy、Madeleine、Millefeuille、Tatin、Macaron、Fizz、Opera、Bonbon、Gelato、Confetti、Chime、Eclair、Roulade、Brioche、Chantilly、Ganache、Skim、Decaf、Clarify、Ribbon、Meringue、Trifle、Mochi の 54 種。同じ種類も複数挿せる。
 - 行を選ぶと左下で調整できる。左下の FX 名で置き換え、On でバイパス、**Edit** で上下移動、別レーンの末尾への移動、削除。移動時は変調設定も保持する。
 - A〜D の 4 レーンは左から右へ、各レーン内は上から下へ進む。上部の境界ボタンをクリックすると、その左右が **Serial**（直列）と **Parallel**（並列）で切り替わる。左下の SIGNAL FLOW で全体を確認できる。
 - 並列で結んだレーンは同じ入力を受け、次の直列レーンの手前で合流する。たとえば B+C と C+D を選ぶと A の出力が B、C、D に分かれる。空のレーンは原音を通す。
@@ -466,6 +468,13 @@ Factory presets で Carousel（A の後で B と C を並列処理）、Sugar Gl
 - **Ratio** の A と B は Zero、Macro 1〜8、自分より前の枠から選ぶ。掛け算、足し算、引き算、最小、最大、平均に対応。マクロは 0〜1、波形と演算結果は −1〜1。Ratio を重ねて複数の変調元を 1 つのノブに送れる。
 - **+ Mod** で変調元を選び、深さの右の **+** で最大 4 つまで重ねる。**Edit** で一覧を開き、各行の深さを正負の両方向にドラッグする。**Del** はその行だけ解除する。短い縦線は変調後の値を示す。数値は上下ドラッグ、Shift で微調整、ダブルクリックで初期化。
 - REAPER には Input、Output、Mix、Macro 1〜8 を公開。内部設定はプロジェクトまたは REAPER の FX プリセットに保存する。
+
+### Sugar Pump と Sugar Gate
+
+Assort の **Factory presets** または Charlotte の **FX + Mods presets** で選ぶ。どちらも外部キーを使わず、曲の拍に合わせて Salt の Gain を動かす。初期周期は四分音符 1 拍。
+
+- **Sugar Pump** は拍頭で音量を約 10% まで下げ、拍の 4 分の 3 をかけて元に戻す。Icing A の曲線を描き替えると戻り方が変わる。下がりすぎる場合は Salt の変調量を −90% から 0% に近づける。
+- **Sugar Gate** は拍の前半を通し、後半を閉じる。Sesame A の 2 ステップを編集して開閉のパターンを変えられる。
 
 ### Mille Stripe で試す
 
@@ -659,7 +668,7 @@ REAPER からは Output、グループ A の ADSR、Macro 1〜8、Assort Mix と
 
 開発中のシンセは初期値から音を作り、REAPER の FX プリセットかプロジェクトに保存する。Charlotte v16 では旧 Matrix の Output 変調を廃止した。全体の音量は Output を直接自動化する。
 
-Assort 左下の Factory presets と Charlotte 右上の FX + Mods presets から Peach Melba、Carousel、Sugar Glass、Praline Sundae、Sugar Dip、Honey Twist、Reel Cream、Ginger Snap、Sugar Rush、Cafe Creme、Mille Stripe を選べる。Empty rack は全レーンを空にする。
+Assort 左下の Factory presets と Charlotte 右上の FX + Mods presets から Peach Melba、Carousel、Sugar Glass、Praline Sundae、Sugar Dip、Honey Twist、Reel Cream、Ginger Snap、Sugar Rush、Cafe Creme、Mille Stripe、Sugar Pump、Sugar Gate を選べる。Empty rack は全レーンを空にする。
 
 **74 製品・222 音色**は REAPER の FX 画面上部のプリセット欄から選ぶ。一覧の名前には `PF ` が付く。初期値に戻すには Reset to factory default を選ぶ。編集した音色は「+」の Save preset で別名保存しておくと、配布音色の更新と区別できる。
 

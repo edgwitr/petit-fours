@@ -1,0 +1,15 @@
+<?
+control(1,"Brake (ms)",360,20,750,1,":log");
+control(2,"Stop (%)",0,0,100,1,"");
+control(3,"Mix (%)",100,0,100,1,"");
+control(4,"Start (ms)",120,20,750,1,":log");
+unit(54,"Mochi","Tape Stop",64,0,0,0);
+field(0,1,"Brake",54,1);
+field(1,2,"Stop",75,0);
+field(2,3,"Mix",53,0);
+field(3,4,"Start",54,1);
+_suppress=rack_pass!=2;
+?>
+unit.pf_tape_stop(slot,x,y,pf_fx_slice_value(a),pf_fx_hold_value(d),pf_fx_percent_value(w),pf_fx_slice_value(h1));
+u=unit.left; v=unit.right; w=1;
+<? _suppress=0; finish(); ?>

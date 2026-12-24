@@ -30,7 +30,7 @@ function pf_lane_edit(p,lane,other,i,cmd) local(id) (
     id;
   ) : 0;
 );
-function pf_box_patch(p,n) local(a,b) (
+function pf_box_patch(p,n) local(a,b,r,i) (
   memset(p,0,pf_box_size()); memset(pf_box_weights(p),1,4);
   a=pf_box_lane(p,0); b=pf_box_lane(p,1);
   n<4 ? (pf_box_mod(p,0,1); pf_box_mod(p,1,1); p[324]=0.6; p[325]=1;);
@@ -91,6 +91,20 @@ function pf_box_patch(p,n) local(a,b) (
     pf_box_mod(p,0,2); pf_box_mod(p,1,4); pf_box_mod(p,2,3);
     p[10]=0.53; p[11]=10; p[12]=0.37;
     p[13]=0.3; p[14]=11; p[15]=0.2;
+  ) : n==13 || n==14 ? (
+    // One beat of Icing gain recovery or one open/closed Sesame pair.
+    pf_lane_add(p,a,8);
+    pf_box_mod(p,0,n==13 ? 3 : 2);
+    pf_box_header(p,0)[1]=3/63;
+    r=pf_box_record(p,0);
+    p[11]=9;
+    n==13 ? (
+      p[10]=1; p[12]=-0.9;
+      i=0; loop(64,r[4+i]=max(0,1-i/48)^2; i+=1;);
+    ) : (
+      p[10]=p[12]=0.5;
+      r[3]=2; r[4]=1; r[5]=-1;
+    );
   );
   p[0]=pf_box_version();
 );
