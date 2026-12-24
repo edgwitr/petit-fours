@@ -1,5 +1,6 @@
 """Generate an isolated REAPER listening test using project-local JSFX."""
 from pathlib import Path
+import re
 import sys
 from native_source import fx, probe_source
 from probe_project import LocalProject
@@ -11,7 +12,8 @@ trial = LocalProject('PianoAttack')
 versions = []
 compare_tail = sys.argv[1:] == ['--tail']
 compare_strike = sys.argv[1:] == ['--strike']
-if not (compare_tail or compare_strike) and len(sys.argv)>1:
+compare_board = sys.argv[1:] == ['--board']
+if not (compare_board or compare_tail or compare_strike) and len(sys.argv)>1:
     versions.append(('T Strings', Path(sys.argv[1]).read_text()))
 versions.append(('W Strings', src))
 edges = [(48*i, 40, key, 90) for i, key in enumerate((31,32,33,34,43,44,45,46))]
@@ -41,7 +43,25 @@ wound = [(96*i, 88, key, 90) for i, key in enumerate((33,34,43,44))]
 registers = [(48*i, 40, key, 90) for i, key in enumerate((21,36,48,60,72,84,96,108))]
 treble = [(48*i, 36, key, 90) for i, key in enumerate((76,81,84,88,93,96,100,108))]
 # A fresh instrument per held key keeps undamped treble notes isolated.
-if compare_strike:
+if compare_board:
+    filename = 'Piano-Board.RPP'
+    # Broaden the six upper board resonances without a per-key gain table.
+    def broaden(match):
+        hz, decay, weight = map(float, match.group(2, 3, 4))
+        if hz < 920:
+            return match[0]
+        return f'{match[1]}{decay/2.2:.9f},{weight*0.52:.6f});'
+
+    wider = re.sub(r'^(pf_body_mode\(board[^,]*,([0-9]+),)([0-9.]+),([0-9.]+)\);',
+                   broaden, src, flags=re.M)
+    assert sum(a != b for a, b in zip(src.splitlines(), wider.splitlines())) == 6
+    versions = [('W', src), ('AA', wider)]
+    keys = ()
+    sections = [(label, [(48*i, 42, k, 90) for i, k in enumerate(notes)])
+                for label, notes in [('Range', (84, 88, 93, 96, 100)),
+                                     ('Adjacent', (85, 86, 87, 88, 89, 90, 91, 92))]]
+elif compare_strike:
+    filename = 'Piano-WYZ.RPP'
     # Y narrows the treble excitation. Keep the fundamental weight unchanged.
     term = 'weight/=1+32*bright*(n-1)^2;'
     assert src.count(term) == 1
@@ -57,6 +77,7 @@ if compare_strike:
     keys = (84, 88, 93, 96, 100)
     sections = []
 elif compare_tail:
+    filename = 'Piano-WX.RPP'
     # Extend only the fundamental/second-partial send in piano_prompt.
     # Use the existing smooth treble transition. No change at either end.
     term = '(1-0.46*bright+1.45*bloom)'
@@ -66,6 +87,7 @@ elif compare_tail:
     keys = (84, 81, 86, 88, 90, 93, 76, 94)
     sections = []
 else:
+    filename = 'Sustain.RPP'
     keys = (60, 69, 72, 45, 48, 57, 81, 84, 24, 33, 36, 93, 96, 100, 88, 108)
     neighbors = [(36*i, 32, 89+i, 90) for i in range(9)]
     sections = [('F6-C#7', neighbors), ('Treble', treble), ('V90', normal), ('Registers', registers),
@@ -77,9 +99,10 @@ held = len(cases)
 for section, sequence in sections:
     for label, code in versions:
         cases.append((label+' '+section, code, sequence))
+position = 0
+section_length = 5 if compare_board else 4
 for index, (label, code, sequence) in enumerate(cases):
-    length = 2 if index < held else 4
-    position = 2*min(index, held)+4*max(0, index-held)
+    length = 2 if index < held else section_length
     notes = midi(sequence, length)
     name = f'PF-Sustain-{index}.jsfx'
     trial.effect(name, probe_source(code, 'desc:'+label))
@@ -108,7 +131,7 @@ for index, (label, code, sequence) in enumerate(cases):
     >
   >
 '''
-filename = 'Piano-WYZ.RPP' if compare_strike else 'Piano-WX.RPP' if compare_tail else 'Sustain.RPP'
+    position += length
 path = trial.folder / filename
 path.write_text(rpp+'>\n')
 print(path)

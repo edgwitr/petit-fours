@@ -244,7 +244,8 @@
 [第二期の追調査](Design/PhysicalModels.md#第二期の追調査-2026-12-23)を踏まえ、Pudding Piano は W（efcfd0f）のベロシティ 90 を基準に[比較試験](tests/piano_attack.py)を続ける。
 
 - [x] W と [試作 X](DEVELOPMENT-HISTORY.md#pudding-piano-x-の余韻試験) を比較。高音の打撃感が課題。余韻延長は保留。
-- [ ] [W・Y・Z](DEVELOPMENT-HISTORY.md#pudding-piano-yz-の高音試験) で倍音を抑える効果と打撃音の鋭さを聴き分ける。
+- [x] [W・Y・Z](DEVELOPMENT-HISTORY.md#pudding-piano-yz-の高音試験) は音色の変化を確認。実物に近づいたかは不明で採用保留。
+- [ ] [響板の試作 AA](DEVELOPMENT-HISTORY.md#pudding-piano-aa-の音量差) で隣り合う鍵の強弱を試聴。E7 の余韻、MIDI 77〜78 の差、中低音への影響、弱打・強打も確認する。
 
 - [ ] A4 と巻線の余韻の高域不足、C6 の減衰、A6 の 150 ms 付近の膨らみと弱い Hammer での余韻、E6 の立ち上がり、E7 以上の打音を単音で聴き、《木枯らし》の冒頭 14.4 秒からのベル感と、ペダル中に 8 声を超える箇所と 17 声目の音切れを確認する。その後に弱打と強打の音色差を検討する。
 

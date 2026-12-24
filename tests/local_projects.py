@@ -11,7 +11,7 @@ from probe_project import LocalProject
 
 tests = Path(__file__).resolve().parent
 cases = [
-    'piano_attack', 'piano_attack --tail', 'piano_attack --strike', 'piano_load', 'physical 48000', 'physical 96000',
+    'piano_attack', 'piano_attack --tail', 'piano_attack --strike', 'piano_attack --board', 'piano_load', 'physical 48000', 'physical 96000',
     'standalone', 'midi', 'load', 'source_parity HEAD', 'charlotte_groups',
     'charlotte_automation', 'charlotte_sift_undo', 'charlotte_gui',
     'charlotte_gui --light', 'assort_gui', 'assort_gui --stripe', 'cinnamon',
