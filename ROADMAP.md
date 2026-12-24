@@ -16,7 +16,7 @@
 ### 第二期　楽器の音と制作の部品
 
 1. **進行中**　[物理モデリング](#物理モデリング)。Mallet は音板 4 種を試作済み。Pudding Piano は [W の実測](DEVELOPMENT-HISTORY.md#pudding-piano-w-の音域別比較2026-12-24)と試聴評価 78 点を次の比較基準にする。Cello と Bow は一旦保留。
-2. **設計中**　[MIDI の拡充候補](#音楽を組み立てる部品)は単体利用と内部配線を別々に評価する。単体は同梱 FX と Tapioca の MIDI Snap を活用。Patisserie は [Notes 端子](Design/Patisserie.md#第二期の設計案-notes-端子) → 和音生成 → 分散・確率の順に検証する。
+2. **設計中**　[MIDI の拡充候補](#音楽を組み立てる部品)は単体利用と内部配線を別々に評価する。単体は同梱 FX と Tapioca の MIDI Snap を活用。Patisserie は [Gate と CV の境界](Design/Patisserie.md#gate-と-cv-の統合を判断する) → [Notes 端子](Design/Patisserie.md#第二期の設計案-notes-端子) → 和音生成 → 分散・確率の順に検証する。
 3. **その後**　採用した部品を実際の曲で検証し、[音色・デモと配布](#演奏導入リリース)へつなぐ。Pantry の移設確認、Lua のキー対応表、Waffle の実出力測定は分野別に残す。新しい制作画面を前提にしない。
 
 ### 第二期の並行作業とプロジェクト構造の改善
@@ -122,6 +122,9 @@
 
    - [x] [Notes の設計](Design/Patisserie.md#第二期の設計案-notes-端子)と[無音の参照モデル](tests/notes.py)。標準 FX を前段に挿せるだけでは内部の要件を満たした扱いにしない。
    - [x] [MIDI と Notes の比較](Design/Patisserie.md#midi-と-notes-の比較)。3 鍵の離鍵順を 4 条件 × 6 通り比較。直結は既存 MIDI、加工時だけ発音 ID を添える案を実機検証の第一候補とする。端子は Notes 一つで、Gate は声の割り当て後に作る。
+   - [x] [既存方式と反例](Design/Patisserie.md#gate-と-cv-の統合を判断する)。Bitwig・VCV Rack・REAPER・CLAP を調査。[型としきい値の比較](tests/gate_design.py)では統合で増える 40 組が 2 端子に集中。Gate 専用の伝送は増やさず、端子名と型は暫定維持。
+   - [ ] **次の実機比較**　同じ声での 5 ms の切れ目、同一サンプルの再打鍵、ペダル保持を 48 / 96 kHz で試す。生の状態・平滑値・声の世代を記録し、Salt のクリック、Oat の発音回数、Yeast の再開、Plate の出力を照合する。
+   - [ ] MIDI Gate → Ratio と任意 CV → Plate Gate を検査用コピーで個別に開放。Cutter 経由と比較し、操作数・誤接続・既存パッチの出力・保存復元を確認して型の統合範囲を決める。しきい値の変更とは分ける。
    - [ ] Keyboard → Voices の直結・切断、型と循環の拒否、保存復元を JSFX で確認。次に和音生成を挿し、同音の逆順離鍵、ペダル、発音枠の再利用を実機検証。
    - [ ] 分散・確率と共通クロックを試し、再配線時の消音と負荷を測る。単体 MIDI Snap の再打鍵は既存曲で確認。
    - [x] MIDI Snap の出力 6 イベントが一致。離鍵まで補正先を固定。内部試験でモード変更、再打鍵、別バス、ポリフォニック・プレッシャー、All Notes Off も検査。
