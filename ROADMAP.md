@@ -257,7 +257,8 @@
 - [x] [E7 のうなり](DEVELOPMENT-HISTORY.md#pudding-piano-e7-のうなり) は AK と AM の差が小さく、C7 でやや好評の AM を仮基準にする。
 - [x] [側板の反射](DEVELOPMENT-HISTORY.md#pudding-piano-an-と-ao-の側板反射) は AO が好評。ただし差は小さく、高音の空間感が不足。
 - [x] [高音弦の共鳴](DEVELOPMENT-HISTORY.md#pudding-piano-ap-と-aq-の高音弦) は方向性が良いが、高音で基音との釣り合いが悪く、中音でも倍音が鳴りすぎる。
-- [ ] [基音と倍音](DEVELOPMENT-HISTORY.md#pudding-piano-ar-と-as-の基音と倍音) を実録 → AQ → AR → AS で比較。C7・E7 の芯と広がり、C6・E6 の余韻と A5 の倍音を確認。さらに低い音域、A6 へのつながり、モノ合成、離鍵、ペダル、強弱、和音も未確認。
+- [x] [基音と倍音](DEVELOPMENT-HISTORY.md#pudding-piano-ar-と-as-の基音と倍音) は AS が好評。mf の仮基準にする。
+- [ ] [AS の強弱](DEVELOPMENT-HISTORY.md#pudding-piano-as-の強弱) を実録と比較。mf の音を保ち、強打時の音量差と A5・C6・E6 の第 2 倍音の増え方を検討。さらに低い音域、A6 へのつながり、モノ合成、離鍵、ペダル、和音も未確認。
 - [ ] チェロでも胴の響きの左右差が空間の感じに影響するか検討する。
 - [ ] AA の E7 の余韻、MIDI 77〜78 の差、中低音への影響、弱打・強打を確認して採否を決める。
 

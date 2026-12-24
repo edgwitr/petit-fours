@@ -229,10 +229,13 @@ board_trials = {
     '--rim': ('Rim', 'AM', 'AN', 'AO'),
 }
 option = sys.argv[1] if len(sys.argv) > 1 else ''
+dynamics = option == '--dynamics'
+if dynamics:
+    option = '--balance'
 compare_hold = option in board_trials
 reference = compare_hold or compare_ring or sys.argv[1:2] == ['--reference']
 if reference and len(sys.argv) > 3:
-    sys.exit('usage: piano_attack.py (--reference | --ring | --hold | --knock | --width | --shimmer | --action | --contrast | --bloom | --unison | --rim | --open | --balance) [DIRECTORY_WITH_IOWA_MF_AIFF]')
+    sys.exit('usage: piano_attack.py (--reference | --ring | --hold | --knock | --width | --shimmer | --action | --contrast | --bloom | --unison | --rim | --open | --balance | --dynamics) [DIRECTORY_WITH_IOWA_MF_AIFF]')
 compare_board = reference or sys.argv[1:] == ['--board']
 if not (compare_board or compare_tail or compare_strike) and len(sys.argv)>1:
     versions.append(('T Strings', Path(sys.argv[1]).read_text()))
@@ -377,16 +380,38 @@ if compare_board:
                     takes.append((*recordings[100], -35.45, -33.93))
         rpp += '  SAMPLERATE 48000 1 0\n  ZOOM 34 0 0\n'
         directory = Path(sys.argv[2]) if len(sys.argv) == 3 else fx.parent/'Examples/Media/Steinway-B'
+        if dynamics:
+            filename = 'Piano-Dynamics.RPP'
+            # Digest, onset at 44.1 kHz and 700 ms RMS for Iowa and AS at pp and ff.
+            # The recording labels are not measured MIDI velocities.
+            extra = {
+                'C7': (('53a7246c3afcd5e2', 18392, -63.52, -30.63), ('b2c65f8508d53c9c', 18753, -32.57, -19.64)),
+                'E7': (('80ecea690d327021', 3827, -60.70, -37.33), ('bd3f53c1c2fed6ee', 21224, -36.12, -26.84)),
+                'C6': (('8bbf93badcb6ddc8', 5226, -56.84, -34.19), ('3c01f95dc0474531', 20936, -28.30, -21.98)),
+                'E6': (('414da3d6e102a610', 7843, -53.53, -32.74), ('f1a0682001f76095', 22018, -23.11, -20.19)),
+                'A5': (('e4aef0dea79abb66', 7475, -49.68, -30.87), ('7325ba24e7928a33', 17149, -28.30, -18.73)),
+            }
+            versions = [('AS', sounds['AS'])]
         for note, key, digest, frame, recorded, *levels in takes:
-            path = directory.resolve() / f'mf{note}.aiff'
-            if not path.is_file():
-                sys.exit(f'Missing Steinway B reference: {path}')
-            if not hashlib.sha256(path.read_bytes()).hexdigest().startswith(digest):
-                sys.exit(f'Uncalibrated recording: {path}')
-            # Keep the first 10 ms before the onset. Fade before the next key.
-            cases.append((f'{note} Steinway mf', None, (path, frame), recorded))
-            for (label, code), db in zip(versions, levels):
-                cases.append((f'{note} {label}', code, [(0, 168, key, 90)], db))
+            mf = (digest, frame, recorded)
+            if dynamics:
+                pp, ff = extra[note]
+                layers = [('pp', 40, pp[:3], [pp[3]]), ('mf', 90, mf, [levels[-1]]),
+                          ('ff', 127, ff[:3], [ff[3]])]
+            else:
+                layers = [('mf', 90, mf, levels)]
+            for dynamic, velocity, (checksum, onset, rms), trims in layers:
+                path = directory.resolve() / f'{dynamic}{note}.aiff'
+                if not path.is_file():
+                    sys.exit(f'Missing Steinway B reference: {path}')
+                if not hashlib.sha256(path.read_bytes()).hexdigest().startswith(checksum):
+                    sys.exit(f'Uncalibrated recording: {path}')
+                # Keep the first 10 ms before the onset. Fade before the next key.
+                cases.append((f'{note} Steinway {dynamic}', None, (path, onset), rms))
+                assert len(versions) == len(trims)
+                for (label, code), db in zip(versions, trims):
+                    name = f'{note} {label}' + (f' {dynamic} v{velocity}' if dynamics else '')
+                    cases.append((name, code, [(0, 168, key, velocity)], db))
     else:
         sections = [(label, [(48*i, 42, k, 90) for i, k in enumerate(notes)])
                     for label, notes in [('Range', (84, 88, 93, 96, 100)),
@@ -431,6 +456,7 @@ for section, sequence in sections:
     for label, code in versions:
         cases.append((label+' '+section, code, sequence, None))
 position = 0
+natural = rpp
 section_length = 5 if compare_board else 4
 for index, (label, code, sequence, db) in enumerate(cases):
     length = 2 if index < held else section_length
@@ -458,7 +484,7 @@ for index, (label, code, sequence, db) in enumerate(cases):
         source = f'''      <SOURCE MIDI
         HASDATA 1 48 QN
 {notes}      >'''
-    rpp += f'''  MARKER {index+1} {position} "{label}" 0 0 1 B 0
+    track = f'''  MARKER {index+1} {position} "{label}" 0 0 1 B 0
   <TRACK
     NAME "{label}"
     TRACKHEIGHT 42 0 0 0 0 0
@@ -474,7 +500,17 @@ for index, (label, code, sequence, db) in enumerate(cases):
     >
   >
 '''
+    rpp += track
+    if dynamics:
+        # Keep the original pp/mf/ff differences with one trim per key and source.
+        ff_db = cases[6*(index//6)+4+index%2][3]
+        natural += track.replace(f'VOLPAN {gain} ', f'VOLPAN {10**((-34-ff_db)/20)} ')
     position += length
 path = trial.folder / filename
 path.write_text(rpp+'>\n')
 print(path)
+
+if dynamics:
+    path = trial.folder / 'Piano-Range.RPP'
+    path.write_text(natural+'>\n')
+    print(path)

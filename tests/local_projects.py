@@ -49,6 +49,10 @@ if all((steinway/f'mf{note}.aiff').is_file() for note in rim_notes):
     cases.extend(['piano_attack --rim', 'piano_attack --open', 'piano_attack --balance'])
 
 
+if all((steinway/f'{level}{note}.aiff').is_file() for note in rim_notes for level in ('pp', 'mf', 'ff')):
+    cases.append('piano_attack --dynamics')
+
+
 def snapshot():
     return {p.name: p.stat().st_mtime_ns for p in fx.iterdir() if p.is_file()}
 
@@ -157,6 +161,27 @@ def check(case, folder):
                     close = (local/refs[first+slot-2]).read_text()
                     assert effect.split('@init')[1].replace('23*transfer', '6*transfer').replace(
                         '2.75*(lateral', '1.58*(lateral') == close.split('@init')[1]
+    if case == 'piano_attack --dynamics':
+        assert [p.name for p in paths] == ['Piano-Dynamics.RPP', 'Piano-Range.RPP']
+        matched = paths[0].read_text()
+        assert re.sub('VOLPAN .*', '', matched) == re.sub('VOLPAN .*', '', text)
+        trims = re.findall('VOLPAN .*', text)
+        for i in range(0, 30, 6):
+            assert trims[i:i+6] == trims[i:i+2]*3
+        assert trims != re.findall('VOLPAN .*', matched)
+        tracks = text.split('  <TRACK')[1:]
+        assert len(tracks) == 30 and len(refs) == 15
+        baseline = (local/refs[0]).read_text().split('@init')[1]
+        assert 'voice+=(2+8*max' in baseline
+        for i, ref in enumerate(refs):
+            note = list(rim_notes)[i//3]
+            level, velocity = [('pp', 40), ('mf', 90), ('ff', 127)][i%3]
+            recorded, model = tracks[i*2:i*2+2]
+            assert f'FILE "{steinway}/{level}{note}.aiff"' in recorded
+            assert f'POSITION {4*i}\n' in recorded and f'POSITION {4*i+2}\n' in model
+            assert f'NAME "{note} AS {level} v{velocity}"' in model
+            assert f'E 0 90 {rim_notes[note]:02x} {velocity:02x}' in model
+            assert (local/ref).read_text().split('@init')[1] == baseline
     if case == 'piano_attack --strike':
         tracks = text.split('  <TRACK')[1:]
         assert len(tracks) == 15
