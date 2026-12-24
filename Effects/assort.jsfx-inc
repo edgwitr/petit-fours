@@ -1,5 +1,5 @@
-// Patch[1856]: version, three parallel link bits (AB, BC, CD), reserved,
-// reserved, 24 FX records at +8, four lists of six IDs at +296,
+// Patch[1856]: version, three parallel link bits (AB, BC, CD), split controls,
+// 24 FX records at +8, four lists of six IDs at +296,
 // six modulator headers at +320 and four parallel weights at +340. At +344 each ID
 // owns a mode and three more value/source/depth triples.
 // Sources[15]: none, macros 1..8, modulators 9..14. State[pf_box_cells()]
@@ -115,8 +115,22 @@ function pf_slot(st,id) (st+5376+id*320512;);
 function pf_echo_limit() (min(160000,ceil(8*srate)+2););
 function pf_box_uses_file(q) (!q[1] && pf_fx_ir(q[0]) && pf_fx_model_value(q[2]););
 function pf_box_plan(p,st,src) local(i,j,q,n,peak,first,total,links,lane,external) (
-  st[13]=0; st[15]=p[1]&7;
-  links=p[1]&7; i=first=peak=total=0;
+  links=pf_box_links(p,p[7]);
+  st[13]=0; st[15]=links;
+  // After the modulator list: four filter states, two coefficients and targets.
+  p[7] ? (
+    st[5330]=pf_band_coeff(pf_low_split(p[2]));
+    st[5331]=pf_band_coeff(pf_high_split(p[3]));
+    !st[511] ? (
+      memset(st+5324,0,4);
+      st[5328]=st[5330]; st[5329]=st[5331];
+    );
+  );
+  st[511]!=p[7] ? (
+    i=0; loop(4,st[6+i]=pf_box_weight(p,i,p[7]); i+=1;);
+    st[511]=p[7];
+  );
+  i=first=peak=total=0;
   loop(4,
     lane=pf_box_lane(p,i); n=j=0;
     lane[0] ? st[15]=1;
@@ -163,10 +177,20 @@ local(extra,i,id,lane,j,q,b,t,a,d,w,f,x,y,z,pos,buf,u,v,al,ar,links,idx,weight,t
   ) : st[12]=0;
   // Each maximal connected run shares one input. Close the run before
   // starting the next serial stage. Capture all links once per sample.
-  links=p[1]&7; idx=0; lane=pf_box_lane(p,0);
+  links=pf_box_links(p,st[511]);
+  st[511] ? (
+    st[5328]+=k*(st[5330]-st[5328]);
+    st[5329]+=k*(st[5331]-st[5329]);
+    split.pf_three_band(st+5324,l,r,st[5328],st[5329]);
+  );
+  idx=0; lane=pf_box_lane(p,0);
   gl=l; gr=r; al=ar=total=0;
   loop(4,
     x=gl; y=gr; lag=elapsed;
+    st[511] && idx<3 ? (
+      x=idx==0 ? split.ll : idx==1 ? split.ml : split.hl;
+      y=idx==0 ? split.lr : idx==1 ? split.mr : split.hr;
+    );
     j=0;
     while(j<6 && lane[j]) (
       id=max(0,min(23,floor(lane[j])-1));
@@ -201,11 +225,12 @@ local(extra,i,id,lane,j,q,b,t,a,d,w,f,x,y,z,pos,buf,u,v,al,ar,links,idx,weight,t
       align.pf_box_align(st,idx,x,y); x=align.left; y=align.right;
     ) : st[506+idx]=0;
     joined=links & (1<<idx);
-    st[6+idx]+=k*(pf_box_weights(p)[idx]-st[6+idx]);
+    st[6+idx]+=k*(pf_box_weight(p,idx,st[511])-st[6+idx]);
     weight=joined || (links & ((1<<idx)>>1)) ? st[6+idx] : 1;
     al+=x*weight; ar+=y*weight; total+=weight;
     !joined ? (
       elapsed=lag+st[496+idx];
+      st[511] && idx==2 ? total=1;
       gl=total>0 ? al/total : 0;
       gr=total>0 ? ar/total : 0;
       al=ar=total=0;

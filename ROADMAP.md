@@ -122,7 +122,8 @@
 - [ ] Meringue と Trifle をドラムや残響の長い素材で音量を揃えて試聴し、アタック、余韻、ノイズの持ち上がりと初期値を評価する。
 - [x] **高速ダッキング**　[Compactor](https://kilohearts.com/products/compactor) を参考に、Press の単体・Assort・Charlotte に Instant 3/4 を追加。同梱 MIDI EQ Ducker は MIDI 入力を使う。ここではラック内の音声キーと前段の遅延補正を共用し、先読みなしで処理する。[Duck との比較](GUI-CHECKS.md) を記録。
 - [ ] キックとベースで Instant 3/4 と通常の Duck を聴き比べ、急な減衰によるクリックと Release の戻りを確認する。
-- [ ] **帯域別レーン**　[Multipass](https://kilohearts.com/products/multipass) を参考に、まず同梱 3BandSplitter / Joiner と Assort の並列 Strudel を比較。共通の分割点で帯域を動かせる仕組みを 3 帯域から試す。全レーンを素通しにしたときの再合成と遅延差を測る。
+- [x] **帯域別レーン**　[Multipass](https://kilohearts.com/products/multipass) を参考に Assort と Charlotte に 3 Band を追加。共通の 2 分割点で A〜C に低・中・高域を送り、D は合流後に処理する。同梱 3BandSplitter / Joiner と並列 Strudel を比較し、[素通し、遅延補正、保存を検証](GUI-CHECKS.md)。
+- [ ] 3 Band をドラムとベースで試聴。隣の帯域への漏れ、低域だけを圧縮したときの境界、高域を歪ませたときの出力、モード切り替え時のクリックを確認する。
 - [ ] **Tape Stop**　Tatin と Bonbon の録音・読出し処理を点検。停止と復帰の速度曲線、バッファの折り返し、切り替え時のピークを検査する。
 
 #### 既存の部品で試すもの

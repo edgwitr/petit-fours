@@ -25,6 +25,7 @@ cases = [
     'tiramisu_gui', 'tiramisu_gui --undo', 'drops', 'slice_hosts', 'media',
     'ganache', 'ganache --fixed', 'ganache --baseline', 'ganache_hosts',
     'ganache_hosts --drop', 'ganache_hosts --drop --list', 'portable_ir',
+    'band_lanes', 'band_lanes --stock', 'band_controls',
     'compression', 'duck', 'ribbon', 'ribbon --panel', 'fx_parity', 'rack_stress', 'hosts', 'ingredients', 'midi_compare',
 ]
 
@@ -126,6 +127,9 @@ def check(case, folder):
         if path.name == 'MIDI.RPP':
             assert sum('/' in ref for ref in refs) == 10
             refs = [ref for ref in refs if '/' not in ref]
+        if case == 'band_lanes --stock':
+            assert refs[1:3] == ['loser/3BandSplitter','loser/3BandJoiner']
+            refs = refs[:1]+refs[3:]
         if name == 'hosts':
             assert len(refs)==10 and refs[6:]==['petit-fours/'+p+'.jsfx'
                 for p in ('patisserie','charlotte','assort','ganache')]
@@ -269,7 +273,7 @@ def check(case, folder):
         assert len(used) == len(PRODUCTS)
     for path in local.iterdir():
         for ref in re.findall(r'(?:^\s*import\s+|include\(")([^"\s]+)', path.read_text(), re.M):
-            if case in ('hosts', 'assort_gui', 'assort_gui --stripe', 'pattern_gui', 'biscuit_gui', 'nougat_gui', 'ribbon --panel') and ref == 'panel.jsfx-inc':
+            if case in ('band_controls', 'hosts', 'assort_gui', 'assort_gui --stripe', 'pattern_gui', 'biscuit_gui', 'nougat_gui', 'ribbon --panel') and ref == 'panel.jsfx-inc':
                 panel = (local/ref).read_text()
                 assert panel == simulated_input((fx/ref).read_text()), case
                 assert 'qa_cap' in panel and 'mouse_cap' not in panel and 'gfx_showmenu(' not in panel

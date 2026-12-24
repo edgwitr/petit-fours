@@ -13,6 +13,9 @@ function candy_drag(addr,x,y,w,lo,def,fmt) local(hot,n) (
   lo<0 ? ui_orange() : ui_color();
   ui_box(x+w*(lo<0 ? min(n,0.5) : 0),y+22,w*(lo<0 ? abs(n-0.5) : n),3);
   hot || ui_cell==addr ? ui_color() : ui_ink();
+  fmt==-55 ? sprintf(#val,"%.0f Hz",pf_low_split(addr[0])) :
+  fmt==-56 ? sprintf(#val,"%.0f Hz",pf_high_split(addr[0])) :
+  fmt==-57 ? sprintf(#val,"%.0f %%",100*(1+addr[0])) :
   fmt<0 ? pf_rack_label(fmt,addr[0]) :
   fmt>=51 ? pf_fx_label(fmt,addr[0]) :
   fmt==6 ? sprintf(#val,"%.2f beats",pf_box_cycle(addr[0])) :
@@ -62,7 +65,12 @@ function candy_lane(side,x,top) local(lane,other,n,i,y,id,q,m,h,dest,linked) (
     i+=1;
   );
   linked=patch[1] & ((1<<side) | ((1<<side)>>1));
-  linked ? (
+  patch[7] ? (
+    side==3 ? (ui_dim(); ui_text(x+101,top+206,"Post",3,1);) : (
+      ui_caption(x+9,top+206,side==0 ? "Low" : side==1 ? "Mid" : "High");
+      candy_drag(patch+4+side,x+77,top+192,114,-1,0,-57);
+    );
+  ) : linked ? (
     ui_caption(x+9,top+206,"Weight"); candy_drag(pf_box_weights(patch)+side,x+77,top+192,114,0,1,0);
   ) : (ui_dim(); ui_text(x+101,top+206,"Serial",3,1););
 );
@@ -405,16 +413,26 @@ function candy_targets(source) local(side,order,i,id,t,j,v,r) (
 );
 // Both panels show the same routing, with different button widths.
 function candy_routing(x,y,step,w,compact) local(i,flag) (
-  i=0; strcpy(#flow,"A");
-  loop(3,
-    flag=1<<i;
-    sprintf(#link,patch[1]&flag ? "%c + %c" : "%c > %c",65+i,66+i);
-    !compact ? strcat(#link,patch[1]&flag ? "   Parallel" : "   Serial");
-    candy_button(x+step*i,y,w,#link,patch[1]&flag) ? (
-      patch[1]=patch[1]~flag; ui_changed();
+  candy_button(compact ? 1152 : 664,13,compact ? 64 : 76,"3 Band",patch[7]) ? (
+    patch[7]=!patch[7]; ui_changed();
+  );
+  patch[7] ? (
+    strcpy(#flow,"A Low + B Mid + C High   >   D");
+    candy_drag(patch+2,x,y,w,-1,0,-55);
+    candy_drag(patch+3,x+step,y,w,-1,0,-56);
+    ui_dim(); ui_text(x+2*step+w/2,y+13,compact ? "D Post" : "D   /   Post",3,1);
+  ) : (
+    i=0; strcpy(#flow,"A");
+    loop(3,
+      flag=1<<i;
+      sprintf(#link,patch[1]&flag ? "%c + %c" : "%c > %c",65+i,66+i);
+      !compact ? strcat(#link,patch[1]&flag ? "   Parallel" : "   Serial");
+      candy_button(x+step*i,y,w,#link,patch[1]&flag) ? (
+        patch[1]=patch[1]~flag; ui_changed();
+      );
+      sprintf(#part,patch[1]&flag ? " + %c" : "   >   %c",66+i);
+      strcat(#flow,#part); i+=1;
     );
-    sprintf(#part,patch[1]&flag ? " + %c" : "   >   %c",66+i);
-    strcat(#flow,#part); i+=1;
   );
 );
 // Formatting is shared. Each host owns the caption, controls and placement.
@@ -438,10 +456,10 @@ function candy_stats(kind,meter,compact) local(seconds,limit,q) (
     limit=(pf_echo_limit()-2)/srate;
     sprintf(#stats,compact ? "Sync    %.1f ms" : "%.1f ms",1000*min(seconds,limit));
     !compact && seconds>limit ? strcat(#stats,"   Rack time limit");
-  ) : strcpy(#stats,"Toggle > for serial or + for parallel.");
+  ) : patch[7] ? strcpy(#stats,"Drag the two split frequencies above.") : strcpy(#stats,"Toggle > for serial or + for parallel.");
 );
 function candy_editor(first_macro,fx_state,sources) local(gu,gm,meter,kind) (
-  candy_routing(150,13,210,148,0);
+  candy_routing(150,13,182,140,0);
   !selected || !pf_box_row(patch,selected)[0] ? (
     selected=pf_box_first(patch,0,4);
   );

@@ -5,6 +5,10 @@ function pf_box_version() (4;);
 function pf_box_lane(p,i) (p+296+6*i;);
 function pf_box_header(p,i) (p+320+3*i;);
 function pf_box_weights(p) (p+340;);
+// Header 2..3: log cutoff offsets, 4..6: band gain offsets, 7: split.
+// Keep the normal links and weights intact while the split is active.
+function pf_box_links(p,split_mode) (split_mode ? 3 : p[1]&7;);
+function pf_box_weight(p,i,split_mode) (split_mode && i<3 ? 1+p[4+i] : pf_box_weights(p)[i];);
 function pf_box_row(p,id) (pf_pool_row(p+8,12,id););
 function pf_box_extra(p,id) (p+344+10*(id-1););
 // Value, source and signed depth. Main and More share the same field index.
@@ -44,6 +48,8 @@ function pf_box_reset(p,st) (
 // Each live row must occur exactly once across all four lanes.
 function pf_box_valid(p) local(ok,seen,i,j,lane,gap,id,t) (
   ok=p[0]==pf_box_version() && p[1]>=0 && p[1]<=7 && p[1]==floor(p[1]);
+  ok*=p[7]==0 || p[7]==1;
+  i=2; loop(5,ok*=abs(p[i])<=1; i+=1;);
   seen=i=0;
   loop(4,
     lane=pf_box_lane(p,i); gap=j=0;
