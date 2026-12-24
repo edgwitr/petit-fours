@@ -11,7 +11,7 @@ from probe_project import LocalProject
 
 tests = Path(__file__).resolve().parent
 cases = [
-    'piano_attack', 'piano_attack --tail', 'piano_load', 'physical 48000', 'physical 96000',
+    'piano_attack', 'piano_attack --tail', 'piano_attack --strike', 'piano_load', 'physical 48000', 'physical 96000',
     'standalone', 'midi', 'load', 'source_parity HEAD', 'charlotte_groups',
     'charlotte_automation', 'charlotte_sift_undo', 'charlotte_gui',
     'charlotte_gui --light', 'assort_gui', 'assort_gui --stripe', 'cinnamon',
@@ -49,6 +49,17 @@ def check(case, folder):
         assert refs and all(Path(ref).name == ref for ref in refs), case
         used.update(refs)
     assert used == {p.name for p in local.glob('*.jsfx')}, case
+    if case == 'piano_attack --strike':
+        tracks = text.split('  <TRACK')[1:]
+        assert len(tracks) == 15
+        for i, track in enumerate(tracks):
+            label = 'WYZ'[i % 3]
+            key = (84, 88, 93, 96, 100)[i // 3]
+            assert f'NAME "{label} {key}"' in track and f'POSITION {2*i}\n' in track
+            assert f'E 0 90 {key:02x} 5a' in track
+            code = (local/refs[i]).read_text()
+            assert ('96*bright*(n-1)^2' in code) == (label != 'W')
+            assert ('upper_sum+=1.5*bite*transfer' in code) == (label == 'Z')
     if name == 'standalone':
         assert len(used) == len(PRODUCTS)
     for path in local.iterdir():

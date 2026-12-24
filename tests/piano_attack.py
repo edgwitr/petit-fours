@@ -10,7 +10,8 @@ trial = LocalProject('PianoAttack')
 # Pass the 71b84df JSFX to audition the full range at the same hardness.
 versions = []
 compare_tail = sys.argv[1:] == ['--tail']
-if not compare_tail and len(sys.argv)>1:
+compare_strike = sys.argv[1:] == ['--strike']
+if not (compare_tail or compare_strike) and len(sys.argv)>1:
     versions.append(('T Strings', Path(sys.argv[1]).read_text()))
 versions.append(('W Strings', src))
 edges = [(48*i, 40, key, 90) for i, key in enumerate((31,32,33,34,43,44,45,46))]
@@ -40,7 +41,22 @@ wound = [(96*i, 88, key, 90) for i, key in enumerate((33,34,43,44))]
 registers = [(48*i, 40, key, 90) for i, key in enumerate((21,36,48,60,72,84,96,108))]
 treble = [(48*i, 36, key, 90) for i, key in enumerate((76,81,84,88,93,96,100,108))]
 # A fresh instrument per held key keeps undamped treble notes isolated.
-if compare_tail:
+if compare_strike:
+    # Y narrows the treble excitation. Keep the fundamental weight unchanged.
+    term = 'weight/=1+32*bright*(n-1)^2;'
+    assert src.count(term) == 1
+    narrow = src.replace(term, 'weight/=1+96*bright*(n-1)^2;')
+    # Z also sends the same brief felt noise to the existing upper board.
+    # Reuse the random draw and its envelope, with no extra pitched modes.
+    noise = 'p[19]*knock_gain*(knock[p/stride]+4*bite)*pf_noise()*level'
+    assert narrow.count('voice+='+noise+';') == 1
+    sharp = narrow.replace('voice+='+noise+';', f"""transfer={noise};
+    voice+=transfer;
+    upper_sum+=1.5*bite*transfer;""")
+    versions = [('W', src), ('Y', narrow), ('Z', sharp)]
+    keys = (84, 88, 93, 96, 100)
+    sections = []
+elif compare_tail:
     # Extend only the fundamental/second-partial send in piano_prompt.
     # Use the existing smooth treble transition. No change at either end.
     term = '(1-0.46*bright+1.45*bloom)'
@@ -92,6 +108,7 @@ for index, (label, code, sequence) in enumerate(cases):
     >
   >
 '''
-path = trial.folder / ('Piano-WX.RPP' if compare_tail else 'Sustain.RPP')
+filename = 'Piano-WYZ.RPP' if compare_strike else 'Piano-WX.RPP' if compare_tail else 'Sustain.RPP'
+path = trial.folder / filename
 path.write_text(rpp+'>\n')
 print(path)
