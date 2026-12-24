@@ -23,9 +23,9 @@ def merged(mask):
     return mask & ~4 | (2 if mask & 4 else 0)
 
 
-def pairs(convert, accept_gate=()):
-    return {(src, dst) for src, out in outputs.items() for dst, accept in inputs.items()
-            if src[0] != dst[0] and convert(out) & convert(accept | (4 if dst in accept_gate else 0))}
+def pairs(convert, ports=inputs):
+    return {(src, dst) for src, out in outputs.items() for dst, accept in ports.items()
+            if src[0] != dst[0] and convert(out) & convert(accept)}
 
 
 current = pairs(lambda mask: mask)
@@ -45,14 +45,17 @@ print('Added by input:', Counter(dst[1] for src, dst in added))
 # Compare a receiver-only change with relabelling MIDI Gate as CV everywhere.
 midi = ('MIDI', 'Gate')
 ratio = {('Ratio', 'Input A'), ('Ratio', 'Input B')}
-math_only = pairs(lambda mask: mask, ratio)
-assert math_only - current == {(midi, dst) for dst in ratio}
+assert all(inputs[dst] == 6 for dst in ratio)
+assert outputs['Ratio', 'Out'] == 2
+before = pairs(lambda mask: mask, {**inputs, **dict.fromkeys(ratio, 2)})
+assert current == before | {(midi, dst) for dst in ratio}
+assert (('Ratio', 'Out'), ('Plate', 'Gate')) not in current
 send_cv = {(src, dst) for src, dst in added if src == midi}
 receive_cv = added - send_cv
 assert all(dst == ('Plate', 'Gate') for src, dst in receive_cv)
 assert (midi, ('Sift', 'Audio')) in send_cv
 assert (midi, ('Plate', 'Audio')) not in relaxed
-print('Ratio inputs only:', len(math_only), 'MIDI Gate as CV:', len(current | send_cv))
+print('Before Ratio accepted Gate:', len(before), 'MIDI Gate as CV:', len(current | send_cv))
 
 
 def edges(values, high, low):
@@ -116,7 +119,6 @@ assert (('Sugar', 'Raw'), ('Sift', 'Audio')) in current
 assert (('Sift', 'Out'), ('Plate', 'Audio')) in current
 # Pre-v6 reconstruction uses the Audio bit to distinguish Out from Raw.
 assert not inputs['Sugar', 'FM'] & 1 and inputs['Sift', 'Audio'] & 1
-assert all(not (inputs[dst] | 4) & 1 for dst in ratio)
 print('All numeric ports:', len(universal), 'beyond CV/Gate:', len(extra))
 print('Added by input mask:', Counter(inputs[dst] for src, dst in extra))
 dual = {name for (name, port), mask in outputs.items() if port == 'Raw'}

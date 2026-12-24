@@ -78,7 +78,7 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Flour �
 | [Bonbon](pralinette.jsfx) | Repeater | 39 Repeat | — | — |
 | [Press](press.jsfx) | Compressor | 10 Compressor | — | — |
 | [Quince](quince.jsfx) | Dynamic EQ | 27 Dynamic EQ | — | — |
-| [Ratio](ratio.jsfx) | Mod math | 変調 | — | 10 Ratio · Input A (CV), Input B (CV) → CV |
+| [Ratio](ratio.jsfx) | Mod math | 変調 | — | 10 Ratio · Input A (CV/Gate), Input B (CV/Gate) → CV |
 | [Ripple](ripple.jsfx) | Chorus | 2 Chorus | — | — |
 | [Roulade](roulade.jsfx) | Rotary | 44 Rotary | — | — |
 | [Salt](salt.jsfx) | VCA | 8 VCA | — | 3 Salt · Audio (Audio), Control (CV/Gate) → Audio |

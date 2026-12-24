@@ -10,7 +10,7 @@ from probe_project import LocalProject
 fx=Path(__file__).resolve().parents[1]/'Effects'
 probe='pastry-file-check.jsfx'
 title='desc:Patisserie 64 File QA'
-from patisserie import GATE, PITCH, records, patch, key_rows, links
+from patisserie import GATE, PITCH, VELOCITY, records, patch, key_rows, links
 
 def chunks(project):
     return [base64.b64decode(s) for s in re.findall(r'<JS_SER\s+([^>]+)>',project)]
@@ -45,6 +45,10 @@ for gate in (0,4):
     yeast=[2,gate,0,0,75,4,120,100,500,0,0,0]
     wafer=[11,0,0,0,75,1,2,0,0,0,0,0]
     cases.append(records([sugar,[3,1,3,*salt[3:]],yeast,wafer],[[1,-1]],ids=[1,3,2,4]))
+# Both MIDI outlet orders must survive a v6 round trip in either rack size.
+for a,b in ((GATE,VELOCITY),(VELOCITY,GATE)):
+    ratio=[10,a,b,0,75,0,100,100,0,0,0,0]
+    cases.append(records([sugar,ratio,[3,1,2,*salt[3:]]],version=6,cv=2))
 # Invalid IDs, broken final record, unknown version and invalid outlet.
 broken=[records([],gate=PITCH),small[:2]+[2]+small[3:],small[:-2],[99]+small[1:],small[:7]+[9]+small[8:]]
 # Legacy first cables are relative except in the former Absolute mode.

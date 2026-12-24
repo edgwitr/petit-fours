@@ -358,7 +358,7 @@ Flour は pf_noise_tick のフィルター状態 2 セル、Cinnamon は pf_tabl
 
 Sift は単体版、Charlotte と同じ pf_sift_tick を呼ぶ。ボイスと ID ごとに 2 セルの積分器を持つ。発振器から Sift を通って Bowl や Plate に直結する経路には出力時に MIDI ゲートを掛ける。Salt の前後では Salt 側が余韻を管理する。
 
-Ratio はセル 5 に pf_math の演算番号、6 と 7 に符号付きの入力倍率（%）を保存する。変調にはボイスごとの符号付き出力を使う。Salt の Control に届く経路では発振器成分だけに MIDI ゲートを掛けてから演算し、Yeast の余韻を残す。
+Ratio はセル 5 に pf_math の演算番号、6 と 7 に符号付きの入力倍率（%）を保存する。A と B は CV と Gate を受け付ける。MIDI Gate は Salt と同じ平滑化済みの値を使う。出力は CV のみで、離鍵による制御は明示的に配線する。
 
 単体版、Charlotte、Patisserie は pattern.jsfx-inc の読み出しと pattern-panel.jsfx-inc の描画・編集を共有する。レコードは種類（2 または 3）、予約 2 セル、長さ、符号付き 64 点。単体版は pattern-source.jsfx-inc で保存とプリセットを扱い、Out を 0〜100% に変換する。Patisserie の Song は全ボイス共通で 1 サンプルにつき 1 回だけ進み、Note は発音 ID ごとにリセットする。Charlotte の Step は 1 ステップ単位で速度を指定する。
 

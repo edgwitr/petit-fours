@@ -123,6 +123,26 @@ qa_frame==1 ? (
     pastry_empty(model); qa_idx+=1;
   );
   check(snapshot[0]==5347,"guard"); snapshot[0]=0;
+  // Ratio reads the same smoothed Gate as Salt, without converting it to a trigger.
+  pastry_add(1); pastry_add(10); pastry_add(3);
+  check(pastry_try(2,1,midi_gate,1) && pastry_try(2,2,midi_velocity,1) &&
+    pastry_try(3,1,1,1) && pastry_try(3,2,2,1) && pastry_try(pastry_bowl(),3,3,1) &&
+    !pastry_try(pastry_plate(),3,2,0) && !pastry_try(2,1,2,1) &&
+    pastry_input(model,2,1)==midi_gate && pastry_valid(model),"ratioGateRoute");
+  pastry_plan(0); pf_midi_event(144,60,64); render(1);
+  check(abs(signals[2]-gate_slew*64/127)<0.000001,"ratioGateRise");
+  render(ceil(srate*0.1));
+  check(abs(signals[2]-64/127)<0.000001 && abs(signals[3]-signals[1]*64/127)<0.000001,"ratioGateLevel");
+  pf_midi_event(176,64,127); pf_midi_event(128,60,0); render(ceil(srate*0.02));
+  check(signals[2]>0.5,"ratioGatePedal");
+  pf_midi_event(176,64,0); render(ceil(srate*0.005));
+  check(signals[2]>0 && signals[2]<0.01,"ratioGateFall");
+  // Re-strike during the old voice's fade. The fresh slot has its own velocity.
+  pf_midi_event(144,60,96); render(1);
+  check(stride[0] && abs(signals[2]-gate_slew*96/127)<0.000001,"ratioGateRetrigger");
+  pf_midi_event(128,60,0); render(ceil(srate*0.02));
+  check(!0[0] && !stride[0] && !signals[2],"ratioGateOff");
+  pf_midi_event(176,120,0); pastry_empty(model); rebuild=1;
   // Same source feeds audio and modulation. Verify both taps in both sizes.
   pastry_add(1); pastry_add(9); pastry_add(8); pastry_add(12);
   qa_osc=pastry_row(model,1); qa_osc[4]=25;
@@ -574,6 +594,11 @@ steps=[
     (0,0,0,'pf_midi_event(176,120,0); pastry_empty(model); selected=13; page=0; pastry_add(2); pastry_add(2); a[7]=80; b[7]=50; a[6]=b[6]=1;'),
     (175,83,1,''),
     (830,177,1,'check(selected==3 && c[0]==10 && !c[5] && c[6]==100 && c[7]==100,"ratio");'),
+    (855,165,1,'check(c[1]==midi_gate && qa_undo==1,"ratioInputGate");',4),
+    (100,419,1,'check(selected==midi_gate && midi_port==1,"ratioKeyboard");'),
+    (828,387,1,'check(c[2]==midi_gate && qa_undo==1,"ratioSendGate");',4),
+    (100,188,1,'check(selected==3,"ratioReturn");'),
+    (855,211,1,'check(!c[2],"ratioDisconnect");',1),
     (855,165,1,'check(c[1]==1 && !c[2],"inputA");',2),
     (855,211,1,'pf_midi_event(144,69,127); render(ceil(srate*0.1)); check(c[2]==2 && abs(signals[3]-0.4)<0.001,"multiply");',3),
     (450,168,1,'render(1); check(c[5]==1 && signals[3]==1,"addClip");'),
@@ -583,7 +608,7 @@ steps=[
     (580,202,1,'render(1); check(c[5]==5 && abs(signals[3]-0.65)<0.001,"mean"); c[6]=-100;'),
     (320,168,1,'render(ceil(srate*0.1)); check(abs(signals[3]+0.4)<0.001,"signed");'),
     (367,393,1,''),
-    (367,393,1,'check(c[6]==100 && !pastry_try(15,1,3,0) && !pastry_try(13,3,3,0) && !pastry_try(3,2,14,0),"cvOnly");'),
+    (367,393,1,'check(c[6]==100 && !pastry_try(15,1,3,0) && !pastry_try(13,3,3,0) && pastry_try(3,2,midi_gate,0) && !pastry_try(15,3,3,0),"ratioCvOut");'),
     (0,0,0,'check(pastry_add(10)==4 && pastry_try(4,1,3,1) && pastry_try(4,2,2,1) && !pastry_try(3,2,4,0),"cascade");'),
     (0,0,0,'render(ceil(srate*0.1)); check(abs(signals[4]-0.2)<0.001,"chain"); d[5]=6; check(!pastry_valid(model),"badOp"); d[5]=0;'),
     (855,211,1,'render(1); check(!c[2] && !signals[3] && !signals[4],"offZero");',1),
