@@ -11,7 +11,7 @@ from probe_project import LocalProject
 
 tests = Path(__file__).resolve().parent
 cases = [
-    'piano_attack', 'piano_attack --tail', 'piano_attack --strike', 'piano_attack --board', 'piano_load', 'physical 48000', 'physical 96000',
+    'piano_attack', 'piano_attack --survey', 'piano_attack --tail', 'piano_attack --strike', 'piano_attack --board', 'piano_load', 'physical 48000', 'physical 96000',
     'standalone', 'midi', 'load', 'source_parity HEAD', 'charlotte_groups',
     'charlotte_automation', 'charlotte_sift_undo', 'charlotte_gui',
     'charlotte_gui --light', 'assort_gui', 'assort_gui --stripe', 'cinnamon',
@@ -188,6 +188,13 @@ def check(case, folder):
             assert f'88 35 4.2 15 205 {-24 if touch else -12}' in model
             assert f'E 0 90 {rim_notes[note]:02x} {velocity:02x}' in model
             assert (local/ref).read_text().split('@init')[1] == baseline
+    if case == 'piano_attack --survey':
+        assert refs == ['AT.jsfx'] and 'touch=pf_reserve' in (local/refs[0]).read_text()
+        assert 'RENDER_FMT 0 2 48000' in text and 'LENGTH 792' in text
+        events = re.findall(r'E (\d+) 90 (..) (..)', text)
+        assert events == [('12' if k == 21 and v == 40 else '72', f'{k:02x}', f'{v:02x}')
+                          for k in range(21, 109) for v in (40, 90, 127)]
+        assert text.count('E 36 b0 78 00') == 264
     if case == 'piano_attack --strike':
         tracks = text.split('  <TRACK')[1:]
         assert len(tracks) == 15
