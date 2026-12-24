@@ -45,7 +45,10 @@ for name in PHYSICAL:
             && qa_slot[18]>0 && qa_slot[9]>0) ? qa_bad=1;
           qa_slot+=stride;
         );
-        !(event_limit-events==32768*4 && frame==event_limit) ? qa_bad=1;
+        // The shared board and pedal state precede the entire piano voice bank.
+        !(event_limit-events==32768*4 && frame==event_limit
+          && mode_start==rail_state+16 && contacts==mode_start+4*voices*mode_count
+          && attack_gain==contacts+voices*mode_count && knock+voices<=qa_notes) ? qa_bad=1;
       );
       // The seventeenth press steals the oldest slot. The first note-off
       // belongs to the stolen press, so the replacement must stay live.

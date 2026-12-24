@@ -24,7 +24,6 @@ out_pin:Left
 out_pin:Right
 
 @init
-// Keep per-voice extras outside this pool and reset them on a new stamp.
 pf_layer_init_voices(slider6,32,16);
 // Shared frame response to hammer force and a delayed key stop.
 frame=pf_reserve(15);
@@ -34,9 +33,6 @@ pf_body_mode(frame+5,172,0.070,0.56);
 pf_body_mode(frame+10,307,0.041,0.38);
 shock_rate=pf_lowpass(520);
 shock_state=0;
-pf_modes_init(48);
-contacts=pf_reserve(voices*mode_count);
-attack_gain=pf_reserve(voices);
 // Broad, short upper soundboard modes. Drive them only from treble
 // string motion, with a gradual handoff after hammer contact.
 upper=pf_reserve(15);
@@ -44,10 +40,6 @@ memset(upper,0,15);
 pf_body_mode(upper,4400,0.0026,0.36);
 pf_body_mode(upper+5,5900,0.0020,0.32);
 pf_body_mode(upper+10,8100,0.0015,0.19);
-upper_feed=pf_reserve(voices);
-rise=pf_reserve(voices);
-ring=pf_reserve(voices);
-knock=pf_reserve(voices);
 upper_rate=pf_slew(0.055);
 // Crown catches only peaks above -1 dBFS, with no lookahead.
 piano_gain=1; ceiling=pf_gain(-1); recovery=pf_slew(0.06);
@@ -159,6 +151,16 @@ function piano_resonance(input,open) local(q,tone) (
     tone;
   ) : 0;
 );
+
+// Keep all voice-dependent piano buffers after the shared resonators
+// and pedal state. piano_prepare resets each slot on a new note stamp.
+pf_modes_init(48);
+contacts=pf_reserve(voices*mode_count);
+attack_gain=pf_reserve(voices);
+upper_feed=pf_reserve(voices);
+rise=pf_reserve(voices);
+ring=pf_reserve(voices);
+knock=pf_reserve(voices);
 
 // One, two or three slightly detuned strings. A fixed voice budget
 // gives the longest strings more partials. Keep mode order across bends.
