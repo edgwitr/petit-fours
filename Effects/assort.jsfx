@@ -1,4 +1,4 @@
-desc:Petit Fours - Assort (Stereo FX rack)
+desc:Stereo FX rack - Assort (Petit Fours)
 options:maxmem=66060288 gmem=PetitFoursTheme
 tags: stereo modulation rack
 <? include("recipe.jsfx-inc"); ?>

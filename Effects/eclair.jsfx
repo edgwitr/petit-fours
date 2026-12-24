@@ -1,4 +1,4 @@
-desc:Petit Fours - Eclair (Formant Filter)
+desc:Formant Filter - Eclair (Petit Fours)
 options:gmem=PetitFoursTheme
 tags: stereo formant
 <? include("recipe.jsfx-inc"); ?>

@@ -1,4 +1,4 @@
-desc:Petit Fours - Batter (Mixer)
+desc:Mixer - Batter (Petit Fours)
 options:gmem=PetitFoursTheme
 tags: routing
 <? include("recipe.jsfx-inc"); ?>

@@ -1,4 +1,4 @@
-desc:Petit Fours - Brittle (Transient Shaper)
+desc:Transient Shaper - Brittle (Petit Fours)
 options:gmem=PetitFoursTheme
 tags: stereo transient
 <? include("recipe.jsfx-inc"); ?>

@@ -66,6 +66,8 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Flour �
 | [Millefeuille](millefeuille.jsfx) | Multi-Tap Delay | 34 Multi tap | — | — |
 | [Cassata](mint.jsfx) | Stereo synth | — | — | — |
 | [Mousse](mousse.jsfx) | Reverb | 14 Reverb | — | — |
+| [Meringue](meringue.jsfx) | Up-Down Compressor | 52 Up-down comp | — | — |
+| [Trifle](trifle.jsfx) | OTT-style 3-Band Compressor | 53 OTT comp | — | — |
 | [Nougat](nougat.jsfx) | Two-Band Compressor | 26 Two-band comp | — | — |
 | [Opera](opera.jsfx) | Harmonizer | 38 Harmony | — | — |
 | [Palmier](palmier.jsfx) | Wavefolder | 22 Wavefolder | 6 Palmier | — |

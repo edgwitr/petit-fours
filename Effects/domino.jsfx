@@ -1,4 +1,4 @@
-desc:Petit Fours - Domino (M/S matrix)
+desc:M/S matrix - Domino (Petit Fours)
 options:gmem=PetitFoursTheme
 tags: stereo m/s matrix
 <? include("recipe.jsfx-inc"); ?>

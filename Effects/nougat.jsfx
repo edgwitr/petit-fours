@@ -1,4 +1,4 @@
-desc:Petit Fours - Nougat (Two-Band Compressor)
+desc:Two-Band Compressor - Nougat (Petit Fours)
 options:gmem=PetitFoursTheme
 tags: stereo two-band comp
 <? include("recipe.jsfx-inc"); ?>

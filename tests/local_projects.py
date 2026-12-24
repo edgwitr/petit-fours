@@ -25,7 +25,7 @@ cases = [
     'tiramisu_gui', 'tiramisu_gui --undo', 'drops', 'slice_hosts', 'media',
     'ganache', 'ganache --fixed', 'ganache --baseline', 'ganache_hosts',
     'ganache_hosts --drop', 'ganache_hosts --drop --list', 'portable_ir',
-    'ribbon', 'ribbon --panel', 'fx_parity', 'rack_stress', 'hosts', 'ingredients', 'midi_compare',
+    'compression', 'ribbon', 'ribbon --panel', 'fx_parity', 'rack_stress', 'hosts', 'ingredients', 'midi_compare',
 ]
 
 

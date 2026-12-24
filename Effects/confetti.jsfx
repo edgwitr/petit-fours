@@ -1,4 +1,4 @@
-desc:Petit Fours - Confetti (Live Granulator)
+desc:Live Granulator - Confetti (Petit Fours)
 options:gmem=PetitFoursTheme
 tags: stereo live grains
 <? include("recipe.jsfx-inc"); ?>

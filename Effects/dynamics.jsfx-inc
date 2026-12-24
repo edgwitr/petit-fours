@@ -1,8 +1,11 @@
 // Stereo-linked detectors. Reduction is positive dB.
 @init
+function pf_knee(over) (
+  over < -3 ? 0 : over > 3 ? over : (over+3)*(over+3)/12;
+);
 function pf_press(gr,peak,threshold,slope,attack,release) local(over,wanted) (
   over=pf_db(peak)-threshold;
-  wanted=slope*(over < -3 ? 0 : over > 3 ? over : (over+3)*(over+3)/12);
+  wanted=slope*pf_knee(over);
   pf_follow(gr,wanted,attack,release);
 );
 // State: held peak, remaining hold samples, gain. A 3 dB hysteresis
@@ -30,4 +33,24 @@ function pf_shard(x,ceiling,softness) local(v,k,u) (
     u=1+k-v;
     sign(x)*ceiling*(1-u*u/(4*k));
   );
+);
+
+// Stereo peak, low correction and high correction. Negative slopes expand.
+// Fade lift out below -72 dB. Never carry the last quiet gain into a hit.
+function pf_bidir(b,peak,lo,hi,up,down,attack,release) local(db,lift,cut) (
+  b[0]=max(peak,b[0]*(1-release));
+  db=pf_db(b[0]);
+  lift=up*min(24,pf_knee(lo-db))*min(1,max(0,(db+90)/18));
+  cut=down*pf_knee(db-hi);
+  b[1]+=attack*(lift-b[1]);
+  b[2]+=attack*(cut-b[2]);
+  min(b[1],max(0,lift))-b[2];
+);
+function pf_meringue(b,l,r,low,high,up,down,time,trim)
+instance(left,right,change) local(speed,gain) (
+  speed=0.25*16^time;
+  change=pf_bidir(b,pf_peak(l,r),36*low-60,24*high-24,1.9*up-0.95,1.9*down-0.95,
+    pf_slew(0.003*speed),pf_slew(0.1*speed));
+  gain=pf_gain(change+24*trim-12);
+  left=l*gain; right=r*gain;
 );

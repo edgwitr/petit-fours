@@ -1,4 +1,4 @@
-desc:Petit Fours - Bonbon (Repeater)
+desc:Repeater - Bonbon (Petit Fours)
 options:gmem=PetitFoursTheme
 tags: stereo repeat
 <? include("recipe.jsfx-inc"); ?>

@@ -1,4 +1,4 @@
-desc:Petit Fours - Turntable (Pan + tremolo)
+desc:Pan + tremolo - Turntable (Petit Fours)
 options:gmem=PetitFoursTheme
 tags: auto-pan tremolo stereo
 <? include("recipe.jsfx-inc"); ?>

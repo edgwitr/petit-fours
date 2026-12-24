@@ -1,4 +1,4 @@
-desc:Petit Fours - Taffy (Stereo delay)
+desc:Stereo delay - Taffy (Petit Fours)
 options:gmem=PetitFoursTheme
 tags: stereo stereo delay
 <? include("recipe.jsfx-inc"); ?>

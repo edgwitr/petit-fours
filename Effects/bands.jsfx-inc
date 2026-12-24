@@ -68,3 +68,26 @@ function pf_stereo_delay(b,size,l,r,a,d) instance(left,right) local(pos,age) (
   this.pf_delay_pair(b+16,size,pos,age,l,r,0.02*srate*a,0.02*srate*d);
   b[0]=pf_advance(pos,size); b[1]=min(size,age+1);
 );
+
+// Two complementary splits, then three independent stereo detectors.
+// Add gain differences to the original to keep the neutral path exact.
+function pf_trifle(b,l,r,depth,time,up,down,tone,trim)
+instance(left,right,bass,mid,treble)
+local(speed,attack,release,g,ll,lr,ml,mr,hl,hr,tilt,out) (
+  speed=0.25*16^time;
+  attack=pf_slew(0.003*speed); release=pf_slew(0.1*speed);
+  g=pf_band_coeff(120);
+  ll=pf_band_lp(b,l,g); lr=pf_band_lp(b+1,r,g);
+  g=pf_band_coeff(2500);
+  ml=pf_band_lp(b+2,l-ll,g); mr=pf_band_lp(b+3,r-lr,g);
+  hl=l-ll-ml; hr=r-lr-mr;
+  tilt=24*tone-12;
+  bass=depth*(pf_bidir(b+4,pf_peak(ll,lr),-36,-18,up,down,attack,release)-tilt);
+  mid=depth*pf_bidir(b+7,pf_peak(ml,mr),-36,-18,up,down,attack,release);
+  treble=depth*(pf_bidir(b+10,pf_peak(hl,hr),-36,-18,up,down,attack,release)+tilt);
+  out=pf_gain(24*trim-12);
+  g=pf_gain(bass)-1; l+=ll*g; r+=lr*g;
+  g=pf_gain(mid)-1; l+=ml*g; r+=mr*g;
+  g=pf_gain(treble)-1;
+  left=out*(l+hl*g); right=out*(r+hr*g);
+);

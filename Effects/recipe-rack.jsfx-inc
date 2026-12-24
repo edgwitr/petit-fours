@@ -50,4 +50,6 @@ include("recipe-skim.jsfx-inc");
 include("recipe-decaf.jsfx-inc");
 include("recipe-clarify.jsfx-inc");
 include("recipe-ribbon.jsfx-inc");
+include("recipe-meringue.jsfx-inc");
+include("recipe-trifle.jsfx-inc");
 ?>

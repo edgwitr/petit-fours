@@ -70,7 +70,7 @@ Actions フォルダの中身をまとめて REAPER リソースフォルダの 
 ```lua
 local pf = dofile(reaper.GetResourcePath() .. '/Scripts/petit-fours/init.lua')
 pf.setup {
-  favorites = { hall = 'JS: Petit Fours - Mousse (Reverb)' },
+  favorites = { hall = 'JS: Reverb - Mousse (Petit Fours)' },
 }
 pf.fx.add('hall')
 ```

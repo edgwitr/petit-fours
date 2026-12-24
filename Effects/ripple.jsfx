@@ -1,4 +1,4 @@
-desc:Petit Fours - Ripple (Chorus)
+desc:Chorus - Ripple (Petit Fours)
 options:gmem=PetitFoursTheme
 tags: chorus stereo
 <? include("recipe.jsfx-inc"); ?>

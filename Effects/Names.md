@@ -2,7 +2,7 @@
 
 名前は音の動きや操作を思い出す手がかりにする。[Recipe](Recipe.md) に機能を併記し、似た処理は素材や時間の単位で選べるようにする。各 FX の詳細は [対応表](FX.md) を参照。
 
-REAPER の表示名は `Petit Fours - 製品名 (機能名)`。機能名は [Recipe](Recipe.md) の第 2 列を使い、JSFX の `desc:` と対応する .rpl の先頭行に同じ名前を記す。パネルとラックでは短い製品名を使う。
+音声 FX の表示名は `機能名 - 製品名 (Petit Fours)`、音源などは `Petit Fours - 製品名 (機能名)`。機能名は [Recipe](Recipe.md) の第 2 列と合わせ、JSFX の `desc:` と対応する .rpl の先頭行に同じ名前を記す。ラックの選択メニューも機能名を先に置く。
 
 物理モデリング音源は「Pudding ＋ 楽器名」で探せる。パネル左上に楽器名、右上にシリーズ名を表示する。既存の RPP が参照する JSFX ファイル名は維持する。
 
@@ -57,7 +57,7 @@ Cacao、Almond、Ice は Charlotte と Patisserie の両方で選べる。[発�
 | 分岐、合流 | Flake、Batter、Fold |
 | 変調、演算 | Glaze、Milk、Yeast、Sprinkle、Sesame、Icing、Ratio、Tapioca、Poppy、Millet、Sieve、Molasses、Scoop、Cutter、Syrup、Peel |
 | フィルター、EQ、補正 | Sift、Coulis、Strudel、Quince、Sherbet、Skim、Decaf、Clarify |
-| 音量、ダイナミクス | Pinch、Salt、Press、Shell、Crown、Shard、Nougat、Brittle |
+| 音量、ダイナミクス | Pinch、Salt、Press、Shell、Crown、Shard、Nougat、Meringue、Trifle、Brittle |
 | ステレオ、定位 | Swirl、Spatula、Domino、Fondant、Taffy、Turntable |
 | 歪み、音色変換 | Crumb、Caramel、Donut、Palmier、Toffee、Brioche |
 | 揺れ、回転 | Ripple、Twist、Ribbon、Flan、Jelly、Honeycomb、Blancmange、Roulade |

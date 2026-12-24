@@ -1,4 +1,4 @@
-desc:Petit Fours - Ribbon (Phase dispersion)
+desc:Phase dispersion - Ribbon (Petit Fours)
 options:gmem=PetitFoursTheme
 tags: stereo allpass dispersion
 <? include("recipe.jsfx-inc"); ?>

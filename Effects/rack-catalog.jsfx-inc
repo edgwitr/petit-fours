@@ -21,13 +21,13 @@ lookup("fx_key",4);
 lookup("fx_ir",5);
 ?>
 function pf_fx_count() (<? printf("%d",count); ?>;);
-function pf_fx_menu() ("<? i=1; loop(count,printf("%s%s",i>1?"|":"",row(i)[0]); i+=1;); ?>";);
+function pf_fx_menu() ("<? i=1; loop(count,printf("%s%s - %s",i>1?"|":"",row(i)[1],row(i)[0]); i+=1;); ?>";);
 function pf_fx_short(t) (
 <? i=1; loop(count,printf("t==%d ? \"%s\" :\n",i,row(i)[0]); i+=1;); ?>
   "Unknown";
 );
 function pf_fx_title(t) (
-<? i=1; loop(count,printf("t==%d ? \"%s   /   %s\" :\n",i,row(i)[0],row(i)[1]); i+=1;); ?>
+<? i=1; loop(count,printf("t==%d ? \"%s   /   %s\" :\n",i,row(i)[1],row(i)[0]); i+=1;); ?>
   "Unknown";
 );
 function pf_mode_menu(t) (
@@ -126,6 +126,8 @@ function pf_rack_label(fmt,v) (
   fmt==-49 ? sprintf(#val,"%.1f dB",0+18*v) :
   fmt==-50 ? sprintf(#val,"%.0f Hz",2000*(12000/2000)^v) :
   fmt==-51 ? sprintf(#val,"%.0f Hz",30*(600/30)^v) :
+  fmt==-53 ? sprintf(#val,"%.1f dB",-60+36*v) :
+  fmt==-54 ? sprintf(#val,"%.0f %%",25*16^v) :
   fmt==-52 ? sprintf(#val,"%.2f ms",0+20*v) :
   strcpy(#val,"");
 );

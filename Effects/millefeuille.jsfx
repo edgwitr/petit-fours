@@ -1,4 +1,4 @@
-desc:Petit Fours - Millefeuille (Multi-Tap Delay)
+desc:Multi-Tap Delay - Millefeuille (Petit Fours)
 options:gmem=PetitFoursTheme
 tags: stereo multi tap
 <? include("recipe.jsfx-inc"); ?>

@@ -1,4 +1,4 @@
-desc:Petit Fours - Coulis (Single-band EQ)
+desc:Single-band EQ - Coulis (Petit Fours)
 options:gmem=PetitFoursTheme
 tags: filter eq stereo
 <? include("recipe.jsfx-inc"); ?>

@@ -1,4 +1,4 @@
-desc:Petit Fours - Fizz (Frequency Shifter)
+desc:Frequency Shifter - Fizz (Petit Fours)
 options:gmem=PetitFoursTheme
 tags: stereo freq shift
 <? include("recipe.jsfx-inc"); ?>

@@ -45,7 +45,13 @@ assert len(catalog)==len(PRODUCTS)==len(STEMS)
 PHYSICAL = {stem:title[8:] for stem,title in PRODUCTS.items() if title.startswith('Pudding ')}
 
 
-DISPLAY_NAMES = {stem:f'{title} ({role})' for title,stem,role,*_ in catalog}
+# Audio FX sort by role. Instruments and control sources keep their family names.
+DISPLAY_NAMES = {
+    stem: (f'{role} - {title} (Petit Fours)'
+           if rack[0].isdigit() or stem in ('assort', 'batter', 'flake', 'fold', 'parfait')
+           else f'Petit Fours - {title} ({role})')
+    for title, stem, role, rack, *_ in catalog
+}
 
 
 def product_name(stem):
@@ -138,7 +144,7 @@ def preset_bank(path):
     from base64 import b64decode
     bank = path.with_suffix('.jsfx.rpl')
     lines = iter(bank.read_text().splitlines())
-    assert next(lines) == f'<REAPER_PRESET_LIBRARY "JS: Petit Fours - {DISPLAY_NAMES[path.stem]}"', bank
+    assert next(lines) == f'<REAPER_PRESET_LIBRARY "JS: {DISPLAY_NAMES[path.stem]}"', bank
     sliders = re.findall(r'^slider(\d+):[^<]+<([^,]+),([^,]+),', source(path), re.M)
     controls = []
     for i, lo, hi in sliders:

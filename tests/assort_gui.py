@@ -1,7 +1,7 @@
 """Open the printed RPP in a fresh REAPER tab. Check the footer.
 Simulates mouse input and menu choices at the JSFX boundary only.
 """
-from native_source import fx, probe_source
+from native_source import fx, probe_source, racks
 import sys
 from probe_project import LocalProject
 
@@ -130,7 +130,7 @@ click(100,635,'patch[8]==22 && patch[20]==19 && patch[32]==21 && patch[44]==24 &
 click(350,305,'candy_page')
 click(70,355,'patch[345]<0.75',dy=40)
 click(100,635,'patch[8]==20 && patch[20]==23 && patch[32]==24 && patch[356]==3',8)
-for t in range(19,51):
+for t in range(19,len(racks())+1):
     click(115,305,f'patch[8]=={t}',t)
 click(100,635,'patch[8]==29 && patch[20]==26 && patch[32]==28 && patch[44]==31 && patch[50]==4',9)
 click(100,635,'patch[8]==45 && patch[20]==43 && patch[32]==44 && patch[44]==47 && patch[53]==4',menu=11)

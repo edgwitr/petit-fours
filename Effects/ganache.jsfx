@@ -1,4 +1,4 @@
-desc:Petit Fours - Ganache (Convolution Reverb / IR)
+desc:Convolution Reverb / IR - Ganache (Petit Fours)
 options:maxmem=17825792 gmem=PetitFoursTheme
 tags: stereo convolution
 <? include("recipe.jsfx-inc"); ?>

@@ -65,7 +65,7 @@ for name in modules:
         assert gfx.count("ui_edit_begin();") == gfx.count("ui_edit_end();") == 1, name
         assert gfx.index("ui_edit_begin();") < gfx.index("ui_begin(") < gfx.index("ui_edit_end();"), name
         assert "sliderchange(-1)" not in gfx, name
-    assert source.splitlines()[0] == 'desc:Petit Fours - '+native_source.DISPLAY_NAMES[Path(name).stem], name
+    assert source.splitlines()[0] == 'desc:'+native_source.DISPLAY_NAMES[Path(name).stem], name
     title = label.upper()
     if Path(name).stem in native_source.PHYSICAL:
         title = native_source.PHYSICAL[Path(name).stem].upper()+'","PUDDING'

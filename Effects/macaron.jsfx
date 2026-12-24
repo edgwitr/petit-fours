@@ -1,4 +1,4 @@
-desc:Petit Fours - Macaron (Pitch shift)
+desc:Pitch shift - Macaron (Petit Fours)
 options:gmem=PetitFoursTheme
 tags: stereo pitch shift
 <? include("recipe.jsfx-inc"); ?>

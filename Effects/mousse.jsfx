@@ -1,4 +1,4 @@
-desc:Petit Fours - Mousse (Reverb)
+desc:Reverb - Mousse (Petit Fours)
 options:gmem=PetitFoursTheme
 tags: reverb stereo
 <? include("recipe.jsfx-inc"); ?>

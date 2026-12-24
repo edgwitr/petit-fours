@@ -7,3 +7,13 @@ function ui_reduction(width,db) local(w,n) (
   ui_color(); ui_box(134+w-n,68,n,11);
   sprintf(#reduction,"%.1f dB",db); ui_text(width-74,74,#reduction,2,1);
 );
+
+// Bipolar meter for the actual correction before output trim.
+function ui_correction(x,label,db) local(span) (
+  span=min(65,abs(db)*65/24);
+  ui_dim(); ui_text(x,67,label,3,1); ui_box(x-65,84,130,3);
+  db<0 ? ui_orange() : ui_color();
+  ui_box(x-(db<0 ? span : 0),81,span,9);
+  ui_ink(); ui_box(x,79,1,13);
+  sprintf(#change,"%+.1f dB",db); ui_text(x,104,#change,1,1);
+);

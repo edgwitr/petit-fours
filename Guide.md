@@ -1,8 +1,8 @@
 # Petit Fours 操作ガイド
 
-FX 追加画面では製品名の後ろに機能名が並ぶ。`Petit Fours reverb` で検索すると、残響を合成する **Mousse (Reverb)** と、IR を使う **Ganache (Convolution Reverb / IR)** が見つかる。古い名前が残るときは FX 追加画面で F5 を押し、チェーンを開き直す。
+FX 追加画面では「機能名 - お菓子名 (Petit Fours)」の順で表示する。`Petit Fours comp` でコンプレッサーを絞り込み、`OTT` で Trifle を探せる。古い名前が残るときは FX 追加画面で F5 を押し、チェーンを開き直す。ファイル名と既存のラック ID は変更していない。表示名を直接指定するスクリプトでは新しい名前を使う。
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全96種。Init を除く239種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全98種。Init を除く239種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -406,6 +406,16 @@ Reel Cream は Jelly → Blancmange → Toffee の直列。Macro 2 で緩いう�
 - Palmier は Drive で波形を折り返し、Round で角を丸める。Toffee は高域を強調してから飽和させ、強調分を戻す。どちらも Tone で高域を調整できる。
 - 単体画面のグラフは変調や波形変換の模式図。音声の実測波形とは異なる。
 
+## Up-Down Compressor - Meringue
+
+Low より小さな音を Upward で持ち上げ、High より大きな音を Downward で抑える。片側だけ使うときはもう片方を 0% にする。負の値で伸張に切り替わる。例えば Upward を負にすると小さな音がさらに小さくなる。上部のメーターは左右共通のゲイン変化を示す。
+
+## OTT-style 3-Band Compressor - Trifle
+
+120 Hz と 2.5 kHz で 3 帯域に分け、それぞれ −36 dB 以下を持ち上げ、−18 dB 以上を抑える。Depth は初期値 40%。余韻やノイズが目立つ場合は Upward を下げる。Tone を上げると低域が下がり高域が上がる。Depth 0% で Tone も無効になり、Output 0 dB なら原音に戻る。
+
+どちらも Time を上げると反応と戻りが遅くなる。Output は最後の音量調整に使う。Assort と Charlotte では **Up-down comp - Meringue** と **OTT comp - Trifle** を選ぶ。
+
 ## Ribbon
 
 キックの立ち上がりやベースの輪郭を変える位相分散 FX。単体と Assort・Charlotte の FX レーンで使える。**Center** で遅らせたい周波数を選び、**Q** を上げるとその周辺の遅れが長くなる。単体版の下段には中心周波数での群遅延を表示する。上限はサンプルレートの 45%。
@@ -438,7 +448,7 @@ Macro 2 を上げるとフィルターの原音が混ざる。Ripple の Depth �
 Factory presets で Carousel（A の後で B と C を並列処理）、Sugar Glass（リング変調）、Empty rack も選べる。
 プリセットを切り替えても外部のノブと配色は維持する。
 
-- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Donut、Turntable、Pinch、Coulis、Salt、Crumb、Press、Twist、Spatula、Popcorn、Mousse、Caramel、Shell、Crown、Shard、Flan、Jelly、Honeycomb、Palmier、Blancmange、Toffee、Strudel、Nougat、Quince、Sherbet、Brittle、Domino、Fondant、Taffy、Madeleine、Millefeuille、Tatin、Macaron、Fizz、Opera、Bonbon、Gelato、Confetti、Chime、Eclair、Roulade、Brioche、Chantilly、Ganache、Skim、Decaf、Clarify、Ribbon の 51 種。同じ種類も複数挿せる。
+- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Donut、Turntable、Pinch、Coulis、Salt、Crumb、Press、Twist、Spatula、Popcorn、Mousse、Caramel、Shell、Crown、Shard、Flan、Jelly、Honeycomb、Palmier、Blancmange、Toffee、Strudel、Nougat、Quince、Sherbet、Brittle、Domino、Fondant、Taffy、Madeleine、Millefeuille、Tatin、Macaron、Fizz、Opera、Bonbon、Gelato、Confetti、Chime、Eclair、Roulade、Brioche、Chantilly、Ganache、Skim、Decaf、Clarify、Ribbon、Meringue、Trifle の 53 種。同じ種類も複数挿せる。
 - 行を選ぶと左下で調整できる。左下の FX 名で置き換え、On でバイパス、**Edit** で上下移動、別レーンの末尾への移動、削除。移動時は変調設定も保持する。
 - A〜D の 4 レーンは左から右へ、各レーン内は上から下へ進む。上部の境界ボタンをクリックすると、その左右が **Serial**（直列）と **Parallel**（並列）で切り替わる。左下の SIGNAL FLOW で全体を確認できる。
 - 並列で結んだレーンは同じ入力を受け、次の直列レーンの手前で合流する。たとえば B+C と C+D を選ぶと A の出力が B、C、D に分かれる。空のレーンは原音を通す。
@@ -765,9 +775,9 @@ Pulse は毎秒 4 回の音量変化、Glass は原音を残さず金属的な�
 
 新しい JSFX では [Recipe](Effects/README.md#単体-jsfx-の生成) の control と knob でスライダーと GUI の値域を共有する。最小構成は [pinch.jsfx](Effects/pinch.jsfx) を参照。
 
-## Petit Fours - Spatula
+## Stereo Meter - Spatula (Petit Fours)
 
-FX ブラウザで `Petit Fours - Spatula` を検索する。見つからない場合は FX 一覧を更新する。
+FX ブラウザで `Stereo Meter - Spatula (Petit Fours)` を検索する。見つからない場合は FX 一覧を更新する。
 初期状態はゲイン 0 dB、幅 100%、左右とも正極性で入力をそのまま通す。
 
 - Width は中央の音を保ちながら左右の差を調整する。0% でモノ、100% で原音、200% で差成分が 2 倍になる。
@@ -776,7 +786,7 @@ FX ブラウザで `Petit Fours - Spatula` を検索する。見つからない�
 - PEAK は出力のサンプルピーク。0 dBFS 以上で数値が約 1 秒赤くなる。リミッターは入っていないので、幅を広げた際は Gain で調整する。
 - CORRELATION は出力の左右相関。+1 は同相、-1 に近いほどモノ化で打ち消しやすい。無音や片側のみのときは「--」を表示する。
 
-## Petit Fours - Caramel
+## Drive - Caramel (Petit Fours)
 
 波形の曲線を表示するステレオ用の歪みエフェクト。Drive で入力を押し込み、Mix で原音と混ぜる。
 Compensation は −12 dBFS の基準信号に対するレベル補正で、素材ごとの聴感音量を揃える機能ではない。
@@ -815,7 +825,7 @@ MIDI エディタの CC レーンで「01 Mod Wheel」を選び、値を 0 → 1
 
 ビブラートは Motion と独立しており、5 Hz、ホイール最大で ±30 セント。
 
-## Petit Fours - Popcorn
+## Sync delay - Popcorn (Petit Fours)
 
 [原音](Examples/Sprout.wav) と [Popcorn を通した音](Examples/Popcorn.wav) をヘッドホンで聴き比べる。
 試聴版は Scone のステレオミックスに初期設定の処理を C に移して適用し、末尾に 4 秒の余韻を加えたもの。
@@ -833,7 +843,7 @@ REAPER で同じ設定を試すには Master FX に Popcorn を追加する。
 下のグラフは中央の単発音に対する最初の 8 回の反響の目安。上段の水色が左、下段のオレンジが右。
 Sync やテンポが変わると、25 ms かけて新しい間隔に切り替わる。
 
-## Petit Fours - Mousse
+## Reverb - Mousse (Petit Fours)
 
 8 本の遅延を混ぜて左右に返す。
 Pre-delay は反響までの追加時間。Decay は低域の残響時間の目安で、Damping の周波数を下げると

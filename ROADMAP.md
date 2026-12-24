@@ -116,8 +116,10 @@
 
 - [x] **位相分散**　[Disperser](https://kilohearts.com/products/disperser) を参考に [Ribbon](Effects/ribbon.jsfx) を追加。固定角を指定する同梱 Phase Rotator、原音と混ぜて谷を動かす Twist と使い分ける。[実測](GUI-CHECKS.md#ribbon-の位相分散2026-12-25)は単体・両ラックで一致。
 - [ ] Ribbon をキックとベースで試聴し、Center と Q の初期値、低域での余韻、ピークの変化を評価する。
-- [ ] **上下方向の圧縮と伸張**　[Dynamics](https://kilohearts.com/products/dynamics) の入出力曲線を参考に、Press・Shell と検出器を共有できるか確認する。小音量の持ち上げには上限を設け、無音、しきい値の前後、左右連動を検査する。
-- [ ] **3 帯域の圧縮**　[Xfer OTT](https://xferrecords.com/freeware) と [Live の Multiband Dynamics](https://www.ableton.com/en/manual/live-audio-effect-reference/) を参考に、上下方向の圧縮を低・中・高に適用。Nougat は簡易 2 帯域版として残す。Depth、Time、Upward、Downward、Tone、Output の 6 ノブを試す。Depth 0 の原音一致、境界周波数、残響とノイズの持ち上がりを確認する。
+- [x] **上下方向の圧縮と伸張**　[Dynamics](https://kilohearts.com/products/dynamics)  を参考に [Meringue](Effects/meringue.jsfx) を追加。Press のニーを共通化し、強音で持ち上げを即時解除する検出器を Trifle と共有。持ち上げは最大 24 dB、−72 dB から弱めて −90 dB で止める。
+- [x] **3 帯域の圧縮**　[Xfer OTT](https://xferrecords.com/freeware) と [Live の Multiband Dynamics](https://www.ableton.com/en/manual/live-audio-effect-reference/) を参考に [Trifle](Effects/trifle.jsfx) を追加。120 Hz と 2.5 kHz で分割し、帯域ごとに左右連動。Nougat は 2 帯域版として維持。[検査結果](GUI-CHECKS.md) に原音一致と境界の測定を記録。
+- [x] FX の検索名とラック選択メニューを機能名優先に変更。旧ファイル名と保存 ID を維持。
+- [ ] Meringue と Trifle をドラムや残響の長い素材で音量を揃えて試聴し、アタック、余韻、ノイズの持ち上がりと初期値を評価する。
 - [ ] **高速ダッキング**　[Compactor](https://kilohearts.com/products/compactor) を参考に、Key 3/4 の瞬間値でベースを避ける。Press の Duck と同じキーで比較。先読みを使う場合は並列経路と遅延補正も検査する。
 - [ ] **帯域別レーン**　[Multipass](https://kilohearts.com/products/multipass) を参考に、まず同梱 3BandSplitter / Joiner と Assort の並列 Strudel を比較。共通の分割点で帯域を動かせる仕組みを 3 帯域から試す。全レーンを素通しにしたときの再合成と遅延差を測る。
 - [ ] **Tape Stop**　Tatin と Bonbon の録音・読出し処理を点検。停止と復帰の速度曲線、バッファの折り返し、切り替え時のピークを検査する。

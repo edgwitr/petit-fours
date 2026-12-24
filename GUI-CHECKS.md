@@ -1,5 +1,14 @@
 # REAPER で試すこと
 
+## Meringue と Trifle（2026-12-25）
+
+REAPER 7.86、48 kHz。マスター送信なし。試聴は未実施。
+
+- [圧縮検査](tests/compression.py) は 18/18。上下圧縮・伸張、6 dB のニー、持ち上げ上限、強音への切り替え、無音、Depth 0、左右連動、Time、45 / 120 / 500 / 2500 / 9000 Hz を確認。原音・左右の誤差は表示上 0.000000000。
+- Assort と Charlotte で Meringue → Trifle の初期値を直列にした。左入力 −48 dB → −42 dB → −40.20 dB、−6 dB → −12 dB → −13.92 dB の計算に最終出力が一致。右は左の −0.5 倍を維持。Charlotte は最終飽和の直前で測定。
+- [単体とラック](tests/fx_parity.py) は 53/53、最大絶対誤差は表示上 0.0000000000。[ラック検査](tests/rack_stress.py) は 3 レートを模擬し 636/636、Failed 0。
+- Chocolat と Whipped Cream の一時コピーで 660 × 280 と 460 × 195 の表示を確認。狭幅では補足文字が小さい。FX 追加画面で F5 の後に `Petit Fours comp` を検索し、Press、Nougat、Meringue、Trifle の機能名が先頭に出ることを確認。
+
 ## Ribbon の位相分散（2026-12-25）
 
 REAPER 7.86、48 kHz、512 samples。マスター送信なし。試聴は未実施。

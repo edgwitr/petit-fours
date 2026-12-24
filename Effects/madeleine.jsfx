@@ -1,4 +1,4 @@
-desc:Petit Fours - Madeleine (Delay)
+desc:Delay - Madeleine (Petit Fours)
 options:gmem=PetitFoursTheme
 tags: stereo ms delay
 <? include("recipe.jsfx-inc"); ?>

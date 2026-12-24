@@ -7,6 +7,7 @@
 | 配布内容 | `python3 -B tests/package.py` | 製品一覧、プリセット、依存ファイル、デモの参照 |
 | 検査用プロジェクトの分離 | `python3 -B tests/local_projects.py` | 一時フォルダに各条件を2回生成し、参照先と製品側の変更有無を検査。REAPER は起動しない |
 | 統合試験 | `python3 -B tests/hosts.py` | 子プロジェクト削除後も検査 6 件とインストール済み 4 製品が開けること |
+| 上下圧縮 | `python3 -B tests/compression.py` | 3 本を別タブで開く。Curve 18/18、Assort と Charlotte は PASS、Menu 1 を確認 |
 | Ribbon | `python3 -B tests/ribbon.py` | 3 本を別タブで開き各 PASS。左インパルスのエネルギー・中心応答・群遅延・右出力を確認。`--panel` はノブを逆方向に動かし 207 Hz、Q 2 を確認 |
 | 発振器 | `python3 -B tests/ingredients.py` | 両 FX を選択し、保存・再読込の前後で各 19/19 |
 | Gate と CV | `python3 -B tests/gate_design.py` | 全数値を開放した場合の接続候補、Level の前後、置換時の端子、平滑化・しきい値の反例。実機の遅延測定は含まない |

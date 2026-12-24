@@ -1,4 +1,4 @@
-desc:Petit Fours - Swirl (Stereo rotation)
+desc:Stereo rotation - Swirl (Petit Fours)
 options:gmem=PetitFoursTheme
 tags: stereo utility
 <? include("recipe.jsfx-inc"); ?>

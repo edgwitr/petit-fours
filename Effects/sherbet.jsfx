@@ -1,4 +1,4 @@
-desc:Petit Fours - Sherbet (De-esser)
+desc:De-esser - Sherbet (Petit Fours)
 options:gmem=PetitFoursTheme
 tags: stereo de-esser
 <? include("recipe.jsfx-inc"); ?>

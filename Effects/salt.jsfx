@@ -1,4 +1,4 @@
-desc:Petit Fours - Salt (VCA)
+desc:VCA - Salt (Petit Fours)
 options:gmem=PetitFoursTheme
 tags: routing
 <? include("recipe.jsfx-inc"); ?>

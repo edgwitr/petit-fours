@@ -1,4 +1,4 @@
-desc:Petit Fours - Tatin (Reverse)
+desc:Reverse - Tatin (Petit Fours)
 options:gmem=PetitFoursTheme
 tags: stereo reverse
 <? include("recipe.jsfx-inc"); ?>
