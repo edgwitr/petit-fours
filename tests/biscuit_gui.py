@@ -1,16 +1,8 @@
-"""Run the generated project in REAPER, close the project, then use --clean."""
-from pathlib import Path
-from native_source import probe_source
-import tempfile
-import sys
+"""Check Biscuit on a muted copy of its example."""
+from native_source import fx, probe_source
+from probe_project import LocalProject
 
-root=Path(__file__).resolve().parents[1]
-fx=root/'Effects'
-fixture=fx/'biscuit-check.jsfx'
-if '--clean' in sys.argv:
-    if fixture.exists() and fixture.read_text().startswith('desc:Biscuit QA\n'):
-        fixture.unlink()
-    sys.exit()
+trial = LocalProject("BiscuitQA")
 s=probe_source((fx/'biscuit.jsfx').read_text(), 'desc:Biscuit QA')
 for lib in ('preset.jsfx-inc','panel.jsfx-inc'):
     s=s.replace('import '+lib,'').replace('@init',(fx/lib).read_text()+'\n',1)
@@ -90,8 +82,9 @@ qa_frame==2 ? (
 );
 ui_ink(); sprintf(#qa_result,"QA %d/TOTAL  Fail%s",qa_pass,#qa_fail); ui_text(357,449,#qa_result,3,0);
 '''.replace('TOTAL',str(len(after)+43))
-with fixture.open('x') as f:
-    f.write(s)
-with tempfile.NamedTemporaryFile(mode='w',prefix='BiscuitQA',suffix='.RPP',delete=False) as f:
-    f.write((root/'Examples/Biscuit.RPP').read_text().replace('biscuit.jsfx','biscuit-check.jsfx').replace('MAINSEND 1','MAINSEND 0'))
-    print(f.name)
+trial.effect("biscuit-check.jsfx", s)
+song = (fx.parent/'Examples/Biscuit.RPP').read_text()
+s = song.replace('petit-fours/biscuit.jsfx', 'biscuit-check.jsfx').replace('MAINSEND 1', 'MAINSEND 0')
+path = trial.folder/"BiscuitQA.RPP"
+path.write_text(s)
+print(path)

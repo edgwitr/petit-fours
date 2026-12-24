@@ -1,17 +1,10 @@
 """Measure real REAPER links and inspect each standalone panel on muted copies."""
-from pathlib import Path
-import sys
-import tempfile
+from native_source import fx
+from probe_project import LocalProject
 
-root=Path(__file__).resolve().parents[1]
-probe=root/'Effects/keys-check.jsfx'
+trial = LocalProject("KeysQA")
 header='desc:Sugar Keys QA'
-if '--clean' in sys.argv:
-    if probe.exists() and probe.read_text().startswith(header):
-        probe.unlink()
-    sys.exit()
-with probe.open('x') as f:
-    f.write(header+'''
+trial.effect("keys-check.jsfx", header+'''
 slider1:0<0,100,0.0001>Pitch
 slider2:0<-24,24,1>Tune
 slider3:0<0,100,1>Clock
@@ -35,12 +28,12 @@ gfx_x=20; gfx_y=78; gfx_printf("Poppy %d    Cutter %d    Peak %.5f",clocks,gates
 gfx_x=20; gfx_y=124;
 gfx_printf(!bad && lo<hi && gates>0 && clocks>gates && peak>0 ? "PASS" : "Check playback");
 ''')
-project=(root/'Examples/SugarKeys.RPP').read_text().replace('MAINSEND 1','MAINSEND 0')
-extra='      BYPASS 0 0 0\n      <JS "petit-fours/keys-check.jsfx" ""\n        -\n      >\n'
+project=(fx.parent/'Examples/SugarKeys.RPP').read_text().replace('MAINSEND 1','MAINSEND 0')
+extra='      BYPASS 0 0 0\n      <JS "keys-check.jsfx" ""\n        -\n      >\n'
 for dst,(src,param) in enumerate([(1,5),(1,6),(2,3),(3,4)]):
     extra+=f'      <PROGRAMENV {dst} 0\n        PARAMBASE {-24 if dst==1 else 0}\n        PLINK 1 {src}:{src-6} {param} 0\n      >\n'
 s=project.replace('SHOW 2\n      LASTSEL 1','SHOW 7\n      LASTSEL 6')
 s=s.replace('    >\n    <ITEM',extra+'      WAK 0 0\n    >\n    <ITEM',1)
-with tempfile.NamedTemporaryFile(mode='w',prefix='KeysQA',suffix='.RPP',delete=False) as f:
-    f.write(s)
-    print(f.name)
+path = trial.folder/"KeysQA.RPP"
+path.write_text(s)
+print(path)

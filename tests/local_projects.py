@@ -16,6 +16,8 @@ cases = [
     'charlotte_automation', 'charlotte_sift_undo', 'charlotte_gui',
     'charlotte_gui --light', 'assort_gui', 'assort_gui --stripe', 'cinnamon',
     'mint_gui', 'sprout_gui', 'patisserie_gui', 'patisserie_gui --wide', 'patisserie_file',
+    'keys_gui', 'sources_gui', 'sources_gui --audio', 'biscuit_gui',
+    'meter_gui', 'nougat_gui', 'pattern_gui',
     'fx_parity', 'rack_stress', 'hosts', 'ingredients', 'midi_compare',
 ]
 
@@ -72,6 +74,15 @@ def check(case, folder):
         assert path.parent == local.parent
         assert 'MAINSEND 0' in text or name == 'piano_attack', case
         refs = re.findall(r'<JS "([^"]+)"', text)
+        if name in ('keys_gui', 'sources_gui'):
+            example = 'SugarKeys' if name == 'keys_gui' else 'Sesame'
+            source = (fx.parent/'Examples'/(example+'.RPP')).read_text()
+            products = (re.findall(r'<JS "([^"]+)"', source) if name == 'keys_gui'
+                        else ['petit-fours/sugar.jsfx', 'petit-fours/yeast.jsfx'])
+            assert [r for r in refs if '/' in r] == products, case
+            assert text.count('PLINK ') == (source.count('PLINK ')+4 if name == 'keys_gui' else 2)
+            assert 'MAINSEND 1' not in text
+            refs = [r for r in refs if '/' not in r]
         if path.name == 'MIDI.RPP':
             assert sum('/' in ref for ref in refs) == 10
             refs = [ref for ref in refs if '/' not in ref]

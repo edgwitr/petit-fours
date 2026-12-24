@@ -1,14 +1,7 @@
 """Run synthetic meter and cleanup checks in an isolated REAPER project."""
-from pathlib import Path
-import sys
-import tempfile
+from probe_project import LocalProject
 
-fx=Path(__file__).resolve().parents[1]/'Effects'
-fixture=fx/'meter-check.jsfx'
-if '--clean' in sys.argv:
-    if fixture.exists() and fixture.read_text().startswith('desc:Meter QA\n'):
-        fixture.unlink()
-    sys.exit()
+trial = LocalProject("MeterQA")
 src="""desc:Meter QA
 import math.jsfx-inc
 import delay.jsfx-inc
@@ -60,22 +53,4 @@ gfx_printf("Meter and cleanup    %d of %d     %d Hz     frame %d",passed,total,s
 gfx_x=20; gfx_y=72; gfx_printf("FFT %.6f   Hann %.6f",amp,side);
 gfx_x=20; gfx_y=130; gfx_printf("Residual hum %.8f     Failed%s",err,#errors);
 """
-with fixture.open('x') as f:
-    f.write(src)
-with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='MeterQA',delete=False) as f:
-    f.write("""<REAPER_PROJECT 0.1 "7.35" 0
-  <TRACK
-    MAINSEND 0 0
-    <FXCHAIN
-      SHOW 1
-      LASTSEL 0
-      BYPASS 0 0 0
-      <JS "petit-fours/meter-check.jsfx" ""
-        -
-      >
-      WAK 0 0
-    >
-  >
->
-""")
-    print(f.name)
+trial.muted("MeterQA", [trial.block("meter-check.jsfx", src)])

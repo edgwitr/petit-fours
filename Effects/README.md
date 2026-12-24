@@ -314,7 +314,7 @@ pf_zone_set(rows+pf_zone_width(),1,60,127,1,127,60,128,0);
 
 Loupe は 4096 点の Hann 窓を 1024 サンプルずつ移動する。左右を複素入力にまとめ、正負の周波数のパワーを合わせて逆相でも測れるようにする。
 
-48 kHz で `python3 tests/meter_gui.py` の一時 RPP を開き、20 フレーム以降に 7 of 7 と空の Failed 欄を確認する。逆相正弦波、DC、ハム、微小信号、Range 0 の初期出力を検査する。閉じて `python3 tests/meter_gui.py --clean` を実行する。
+48 kHz で `python3 tests/meter_gui.py` の一時 RPP を開き、20 フレーム以降に 7 of 7 と空の Failed 欄を確認する。逆相正弦波、DC、ハム、微小信号、Range 0 の初期出力を検査する。終了後は一時フォルダごと破棄できる。
 
 ### ラックの安定性検査
 
@@ -330,7 +330,7 @@ Loupe は 4096 点の Hann 窓を 1024 サンプルずつ移動する。左右�
 2. 単体で REAPER に読み込み、変調元は後段 FX で受信値を測る。音声を加工しない部品は入出力をそのまま通す。
 3. 動作を確認してから Patisserie、Charlotte、Assort などに組み込む。共通のノブや選択肢は単体の slider 宣言から取得し、DSP と描画を共有する。Patisserie の追加メニューに登録する部品は、同名の単体版がないと生成検査に通らない。
 
-単体の Tapioca・Poppy・Cutter は `python3 tests/keys_gui.py` で作る一時プロジェクトを再生し、末尾の計測用 FX で PASS を確認する。タブを閉じたら `python3 tests/keys_gui.py --clean` を実行する。RPP の PARAMBASE は接続先の実単位で指定する。Churro の Tune は下限が −24 なので、全域を使うには −24 を指定する。
+単体の Tapioca・Poppy・Cutter は `python3 tests/keys_gui.py` で作る一時プロジェクトを再生し、末尾の計測用 FX で PASS を確認する。タブを閉じたら一時フォルダごと破棄できる。RPP の PARAMBASE は接続先の実単位で指定する。Churro の Tune は下限が −24 なので、全域を使うには −24 を指定する。
 
 ## Patisserie
 

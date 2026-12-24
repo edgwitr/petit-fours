@@ -1,17 +1,11 @@
 """Verify actual REAPER parameter links in a muted project, not DSP copies."""
-from pathlib import Path
 import sys
-import tempfile
+from native_source import fx
+from probe_project import LocalProject
 
-root=Path(__file__).resolve().parents[1]
-probe=root/'Effects/sources-check.jsfx'
+trial = LocalProject("LinkQA")
 header='desc:Source links QA'
-if '--clean' in sys.argv:
-    if probe.exists() and probe.read_text().startswith(header):
-        probe.unlink()
-    sys.exit()
-with probe.open('x') as f:
-    f.write(header+'''
+trial.effect("sources-check.jsfx", header+'''
 slider1:0<0,100,0.01>Sugar
 slider2:0<0,100,0.01>Yeast
 @init
@@ -33,7 +27,7 @@ gfx_printf("Yeast    %.2f .. %.2f     now %.2f",lo2,hi2,slider2);
 gfx_x=30; gfx_y=150;
 gfx_printf("Audio peak %.5f",peak);
 ''')
-project=(root/'Examples/Sesame.RPP').read_text().replace('Sesame / Position + Milk / Blend','Source links QA')
+project=(fx.parent/'Examples/Sesame.RPP').read_text().replace('Sesame / Position + Milk / Blend','Source links QA')
 chain='''      SHOW 3
       LASTSEL 2
       BYPASS 0 0 0
@@ -47,7 +41,7 @@ chain='''      SHOW 3
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/sources-check.jsfx" ""
+      <JS "sources-check.jsfx" ""
         -
       >
       <PROGRAMENV 0 0
@@ -63,6 +57,7 @@ chain='''      SHOW 3
 '''
 if '--audio' in sys.argv:
     chain=chain.replace('        -','        0 220 -30 1',1)
-with tempfile.NamedTemporaryFile(mode='w',prefix='LinkQA',suffix='.RPP',delete=False) as f:
-    f.write(project[:project.index('      SHOW')].replace('MAINSEND 1','MAINSEND 0')+chain+project[project.index('    <ITEM'):])
-    print(f.name)
+s = project[:project.index('      SHOW')].replace('MAINSEND 1','MAINSEND 0')+chain+project[project.index('    <ITEM'):]
+path = trial.folder/"LinkQA.RPP"
+path.write_text(s)
+print(path)
