@@ -73,16 +73,29 @@ def hammer_frame(code):
     return code
 
 
+def stereo_board(code):
+    """AE: read both components of three existing board modes after their tick."""
+    before = 'side*=0.59386*layer_gain;'
+    assert code.count(before) == 1
+    return code.replace('board_dc=0;', 'board_dc=side_low=0;\nside_rate=pf_lowpass(550);').replace(before, """// 920, 1230 and 1680 Hz. Only the stereo output sees this pickup.
+lateral=0.80*board[28]+0.62*board[27]
+       +0.8*board[68]+0.8*board[67]
+       +0.45*board[33]+0.70*board[32];
+side_low+=side_rate*(lateral-side_low);
+side=(0.25*side+lateral-side_low)*0.59386*layer_gain;""")
+
+
 # Pass the 71b84df JSFX to audition the full range at the same hardness.
 versions = []
 compare_tail = sys.argv[1:] == ['--tail']
 compare_strike = sys.argv[1:] == ['--strike']
 compare_ring = sys.argv[1:2] == ['--ring']
-compare_knock = sys.argv[1:2] == ['--knock']
+compare_width = sys.argv[1:2] == ['--width']
+compare_knock = compare_width or sys.argv[1:2] == ['--knock']
 compare_hold = compare_knock or sys.argv[1:2] == ['--hold']
 reference = compare_hold or compare_ring or sys.argv[1:2] == ['--reference']
 if reference and len(sys.argv) > 3:
-    sys.exit('usage: piano_attack.py (--reference | --ring | --hold | --knock) [DIRECTORY_WITH_IOWA_MF_AIFF]')
+    sys.exit('usage: piano_attack.py (--reference | --ring | --hold | --knock | --width) [DIRECTORY_WITH_IOWA_MF_AIFF]')
 compare_board = reference or sys.argv[1:] == ['--board']
 if not (compare_board or compare_tail or compare_strike) and len(sys.argv)>1:
     versions.append(('T Strings', Path(sys.argv[1]).read_text()))
@@ -146,23 +159,27 @@ if compare_board:
             takes = [(note, key, digest, frame, recorded, aa, ab_levels[key])
                      for note, key, digest, frame, recorded, w, aa in reversed(takes)]
         elif compare_hold:
-            filename = 'Piano-Hold.RPP'
             ab = treble_unison(wider)
             ac = sustained_unison(ab)
+            filename, start = 'Piano-Hold.RPP', 0
             versions = [('AB', ab), ('AC', ac)]
-            takes = [
-                ('C6', 84, '897480810c72f06e', 13295, -42.78, -30.85, -28.68),
-                ('E6', 88, '04994729611273ff', 8743, -38.99, -29.40, -28.10),
-                ('D6', 86, 'ea88c70c5289721d', 11031, -41.47, -30.40, -28.52),
-                ('A5', 81, 'e846a6c12058ec8b', 10052, -40.22, -31.77, -30.45),
-                ('G6', 91, '4ba2516bd67b315b', 8861, -45.49, -30.49, -30.12),
-            ]
             if compare_knock:
-                filename = 'Piano-Knock.RPP'
-                versions = [('AC', ac), ('AD', hammer_frame(ac))]
-                ad_levels = {84: -28.78, 88: -28.25, 86: -28.63, 81: -30.53, 91: -30.41}
-                takes = [(note, key, digest, frame, recorded, level, ad_levels[key])
-                         for note, key, digest, frame, recorded, _, level in takes]
+                ad = hammer_frame(ac)
+                filename, start = 'Piano-Knock.RPP', 1
+                versions.append(('AD', ad))
+                if compare_width:
+                    filename, start = 'Piano-Width.RPP', 2
+                    versions.append(('AE', stereo_board(ad)))
+            versions = versions[start:]
+            # Seven hundred ms RMS in order: recording, AB, AC, AD, AE.
+            takes = [
+                ('C6', 84, '897480810c72f06e', 13295, -42.78, -30.85, -28.68, -28.78, -28.07),
+                ('E6', 88, '04994729611273ff', 8743, -38.99, -29.40, -28.10, -28.25, -27.61),
+                ('D6', 86, 'ea88c70c5289721d', 11031, -41.47, -30.40, -28.52, -28.63, -27.35),
+                ('A5', 81, 'e846a6c12058ec8b', 10052, -40.22, -31.77, -30.45, -30.53, -28.32),
+                ('G6', 91, '4ba2516bd67b315b', 8861, -45.49, -30.49, -30.12, -30.41, -30.03),
+            ]
+            takes = [(*take[:5], *take[5+start:7+start]) for take in takes]
         rpp += '  SAMPLERATE 48000 1 0\n  ZOOM 34 0 0\n'
         directory = Path(sys.argv[2]) if len(sys.argv) == 3 else fx.parent/'Examples/Media/Steinway-B'
         for note, key, digest, frame, recorded, *levels in takes:
