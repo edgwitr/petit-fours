@@ -249,7 +249,8 @@
 - [x] [AB の高音の余韻](DEVELOPMENT-HISTORY.md#pudding-piano-ab-の高音の余韻) は好評。比較後半の持続音が弱い。
 - [x] [AC の持続音](DEVELOPMENT-HISTORY.md#pudding-piano-ac-の持続音) は単音試聴で好評。次の比較の基準にする。
 - [x] [AD の打撃音](DEVELOPMENT-HISTORY.md#pudding-piano-ad-の打撃音) は単音で概ね好評。次の試聴の基準にする。
-- [ ] [AE の響板](DEVELOPMENT-HISTORY.md#pudding-piano-ae-の響板) を実録 → AD → AE で試聴。A5・C6 の打撃の芯、A5・G6 の左右の偏りと減衰、モノ合成、強弱、和音、離鍵を確認する。
+- [x] [AE の響板](DEVELOPMENT-HISTORY.md#pudding-piano-ae-の響板) は単音で少し広がった。左右差と高い響きをさらに強めて比較する。
+- [ ] [AF の広がりと倍音](DEVELOPMENT-HISTORY.md#pudding-piano-af-の広がりと倍音) を実録 → AE → AF で試聴。打撃の芯と高い響き、A5 のモノ合成、A5・G6 の定位と減衰、他の音域、強弱、和音、離鍵を確認する。
 - [ ] AA の E7 の余韻、MIDI 77〜78 の差、中低音への影響、弱打・強打を確認して採否を決める。
 
 - [ ] A4 と巻線の余韻の高域不足、C6 の減衰、A6 の 150 ms 付近の膨らみと弱い Hammer での余韻、E6 の立ち上がり、E7 以上の打音を単音で聴き、《木枯らし》の冒頭 14.4 秒からのベル感と、ペダル中に 8 声を超える箇所と 17 声目の音切れを確認する。その後に弱打と強打の音色差を検討する。

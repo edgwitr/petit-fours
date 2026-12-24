@@ -26,8 +26,10 @@ notes = {'C6': 84, 'E6': 88, 'A6': 93, 'C7': 96, 'E7': 100}
 if all((steinway/f'mf{note}.aiff').is_file() for note in notes):
     cases.extend(['piano_attack --reference', 'piano_attack --ring'])
 hold_notes = {'C6': 84, 'E6': 88, 'D6': 86, 'A5': 81, 'G6': 91}
+board_labels = {'--hold': ('AB', 'AC'), '--knock': ('AC', 'AD'),
+                '--width': ('AD', 'AE'), '--shimmer': ('AE', 'AF')}
 if all((steinway/f'mf{note}.aiff').is_file() for note in hold_notes):
-    cases.extend(['piano_attack --hold', 'piano_attack --knock', 'piano_attack --width'])
+    cases.extend(f'piano_attack {option}' for option in board_labels)
 
 
 def snapshot():
@@ -59,14 +61,11 @@ def check(case, folder):
         assert refs and all(Path(ref).name == ref for ref in refs), case
         used.update(refs)
     assert used == {p.name for p in local.glob('*.jsfx')}, case
-    if case in ('piano_attack --reference', 'piano_attack --ring', 'piano_attack --hold', 'piano_attack --knock', 'piano_attack --width'):
-        keys = hold_notes if case.endswith(('--hold', '--knock', '--width')) else notes
+    if case.startswith('piano_attack ') and args[0] in ('--reference', '--ring', *board_labels):
+        keys = hold_notes if args[0] in board_labels else notes
         order = list(reversed(keys)) if case.endswith('--ring') else list(keys)
-        labels = {'--reference': ('Steinway mf', 'W', 'AA'),
-                  '--ring': ('Steinway mf', 'AA', 'AB'),
-                  '--hold': ('Steinway mf', 'AB', 'AC'),
-                  '--knock': ('Steinway mf', 'AC', 'AD'),
-                  '--width': ('Steinway mf', 'AD', 'AE')}[args[0]]
+        pair = {'--reference': ('W', 'AA'), '--ring': ('AA', 'AB'), **board_labels}[args[0]]
+        labels = ('Steinway mf', *pair)
         tracks = text.split('  <TRACK')[1:]
         assert len(tracks) == 3*len(keys)
         for i, track in enumerate(tracks):
@@ -78,10 +77,12 @@ def check(case, folder):
             else:
                 assert f'E 0 90 {keys[note]:02x} 5a' in track
                 effect = (local/refs[2*(i//3)+i%3-1]).read_text()
-                assert ('piano_out-side' in effect) == (label in ('AB', 'AC', 'AD', 'AE'))
-                assert ('hold_rate=' in effect) == (label in ('AC', 'AD', 'AE'))
-                assert ('frame+10,465,' in effect) == (label in ('AD', 'AE'))
-                assert ('side_low' in effect) == (label == 'AE')
+                assert ('piano_out-side' in effect) == (label in ('AB', 'AC', 'AD', 'AE', 'AF'))
+                assert ('hold_rate=' in effect) == (label in ('AC', 'AD', 'AE', 'AF'))
+                assert ('frame+10,465,' in effect) == (label in ('AD', 'AE', 'AF'))
+                assert ('side_low' in effect) == (label in ('AE', 'AF'))
+                assert ('voice+=6*transfer' in effect) == (label == 'AF')
+                assert ('1.58*(lateral-side_low)' in effect) == (label == 'AF')
     if case == 'piano_attack --strike':
         tracks = text.split('  <TRACK')[1:]
         assert len(tracks) == 15

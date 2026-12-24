@@ -85,17 +85,29 @@ side_low+=side_rate*(lateral-side_low);
 side=(0.25*side+lateral-side_low)*0.59386*layer_gain;""")
 
 
+def shimmer_board(code):
+    """AF: spread the board and send more string partials to its upper modes."""
+    send = 'upper_sum+=voice*upper_feed[p/stride];'
+    pickup = '0.25*side+lateral-side_low'
+    assert code.count(send) == code.count(pickup) == 1
+    return code.replace(send, """// Above MIDI 76 the first three modes are the unison fundamentals.
+    transfer=(tone-modes[3]-modes[7]-modes[11])*p[17]*level;
+    voice+=6*transfer*upper_feed[p/stride];
+    upper_sum+=voice*upper_feed[p/stride];""").replace(
+        pickup, '0.25*side+1.58*(lateral-side_low)')
+
+
 # Pass the 71b84df JSFX to audition the full range at the same hardness.
 versions = []
 compare_tail = sys.argv[1:] == ['--tail']
 compare_strike = sys.argv[1:] == ['--strike']
 compare_ring = sys.argv[1:2] == ['--ring']
-compare_width = sys.argv[1:2] == ['--width']
-compare_knock = compare_width or sys.argv[1:2] == ['--knock']
-compare_hold = compare_knock or sys.argv[1:2] == ['--hold']
+board_trials = {'--hold': 'Hold', '--knock': 'Knock', '--width': 'Width', '--shimmer': 'Shimmer'}
+option = sys.argv[1] if len(sys.argv) > 1 else ''
+compare_hold = option in board_trials
 reference = compare_hold or compare_ring or sys.argv[1:2] == ['--reference']
 if reference and len(sys.argv) > 3:
-    sys.exit('usage: piano_attack.py (--reference | --ring | --hold | --knock | --width) [DIRECTORY_WITH_IOWA_MF_AIFF]')
+    sys.exit('usage: piano_attack.py (--reference | --ring | --hold | --knock | --width | --shimmer) [DIRECTORY_WITH_IOWA_MF_AIFF]')
 compare_board = reference or sys.argv[1:] == ['--board']
 if not (compare_board or compare_tail or compare_strike) and len(sys.argv)>1:
     versions.append(('T Strings', Path(sys.argv[1]).read_text()))
@@ -161,23 +173,19 @@ if compare_board:
         elif compare_hold:
             ab = treble_unison(wider)
             ac = sustained_unison(ab)
-            filename, start = 'Piano-Hold.RPP', 0
+            filename = f'Piano-{board_trials[option]}.RPP'
+            start = list(board_trials).index(option)
             versions = [('AB', ab), ('AC', ac)]
-            if compare_knock:
-                ad = hammer_frame(ac)
-                filename, start = 'Piano-Knock.RPP', 1
-                versions.append(('AD', ad))
-                if compare_width:
-                    filename, start = 'Piano-Width.RPP', 2
-                    versions.append(('AE', stereo_board(ad)))
-            versions = versions[start:]
-            # Seven hundred ms RMS in order: recording, AB, AC, AD, AE.
+            for label, transform in [('AD', hammer_frame), ('AE', stereo_board), ('AF', shimmer_board)][:start]:
+                versions.append((label, transform(versions[-1][1])))
+            versions = versions[-2:]
+            # Seven hundred ms RMS in order: recording, AB, AC, AD, AE, AF.
             takes = [
-                ('C6', 84, '897480810c72f06e', 13295, -42.78, -30.85, -28.68, -28.78, -28.07),
-                ('E6', 88, '04994729611273ff', 8743, -38.99, -29.40, -28.10, -28.25, -27.61),
-                ('D6', 86, 'ea88c70c5289721d', 11031, -41.47, -30.40, -28.52, -28.63, -27.35),
-                ('A5', 81, 'e846a6c12058ec8b', 10052, -40.22, -31.77, -30.45, -30.53, -28.32),
-                ('G6', 91, '4ba2516bd67b315b', 8861, -45.49, -30.49, -30.12, -30.41, -30.03),
+                ('C6', 84, '897480810c72f06e', 13295, -42.78, -30.85, -28.68, -28.78, -28.07, -27.13),
+                ('E6', 88, '04994729611273ff', 8743, -38.99, -29.40, -28.10, -28.25, -27.61, -26.54),
+                ('D6', 86, 'ea88c70c5289721d', 11031, -41.47, -30.40, -28.52, -28.63, -27.35, -25.84),
+                ('A5', 81, 'e846a6c12058ec8b', 10052, -40.22, -31.77, -30.45, -30.53, -28.32, -26.26),
+                ('G6', 91, '4ba2516bd67b315b', 8861, -45.49, -30.49, -30.12, -30.41, -30.03, -28.86),
             ]
             takes = [(*take[:5], *take[5+start:7+start]) for take in takes]
         rpp += '  SAMPLERATE 48000 1 0\n  ZOOM 34 0 0\n'
