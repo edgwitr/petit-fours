@@ -85,26 +85,33 @@ side_low+=side_rate*(lateral-side_low);
 side=(0.25*side+lateral-side_low)*0.59386*layer_gain;""")
 
 
-def shimmer_board(code):
-    """AF: spread the board and send more string partials to its upper modes."""
+def shimmer_board(code, partials=6, width=1.58):
+    """Spread the board and send more string partials to its upper modes."""
     send = 'upper_sum+=voice*upper_feed[p/stride];'
     pickup = '0.25*side+lateral-side_low'
     assert code.count(send) == code.count(pickup) == 1
-    return code.replace(send, """// Above MIDI 76 the first three modes are the unison fundamentals.
+    return code.replace(send, f"""// Above MIDI 76 the first three modes are the unison fundamentals.
     transfer=(tone-modes[3]-modes[7]-modes[11])*p[17]*level;
-    voice+=6*transfer*upper_feed[p/stride];
+    voice+={partials}*transfer*upper_feed[p/stride];
     upper_sum+=voice*upper_feed[p/stride];""").replace(
-        pickup, '0.25*side+1.58*(lateral-side_low)')
+        pickup, f'0.25*side+{width}*(lateral-side_low)')
 
 
-def direct_action(code):
-    """AG: hear the existing frame and action directly, outside bridge feedback."""
+def direct_action(code, close=False):
+    """Hear the existing frame and action directly, outside bridge feedback."""
     output = 'piano_out=0.59386*(radiated+'
     pickup = 'side=(0.25*side+'
     assert code.count(output) == code.count(pickup) == 1
-    return code.replace(output, """// The hammer and key stop share the 96, 172 and 465 Hz frame modes.
-action_mid=28*(frame[3]+frame[8])-16*frame[13]+1.5*mechanism;
-action_side=45*(frame[2]-frame[7])-62*frame[12]+felt_gain*(brush-felt_noise);
+    # AH and AI share the close pickup. Keep AG for the earlier comparison.
+    if close:
+        mid = '165*(frame[3]+frame[8])+150*frame[13]+9*mechanism'
+        side = '130*(frame[2]-frame[7])-135*frame[12]+5*felt_gain*(brush-felt_noise)'
+    else:
+        mid = '28*(frame[3]+frame[8])-16*frame[13]+1.5*mechanism'
+        side = '45*(frame[2]-frame[7])-62*frame[12]+felt_gain*(brush-felt_noise)'
+    return code.replace(output, f"""// The hammer and key stop share the 96, 172 and 465 Hz frame modes.
+action_mid={mid};
+action_side={side};
 piano_out=0.59386*(radiated+action_mid+""").replace(
         pickup, 'side=(action_side+0.25*side+')
 
@@ -114,13 +121,19 @@ versions = []
 compare_tail = sys.argv[1:] == ['--tail']
 compare_strike = sys.argv[1:] == ['--strike']
 compare_ring = sys.argv[1:2] == ['--ring']
-board_trials = {'--hold': 'Hold', '--knock': 'Knock', '--width': 'Width', '--shimmer': 'Shimmer',
-                '--action': 'Action'}
+board_trials = {
+    '--hold': ('Hold', 'AB', 'AC'),
+    '--knock': ('Knock', 'AC', 'AD'),
+    '--width': ('Width', 'AD', 'AE'),
+    '--shimmer': ('Shimmer', 'AE', 'AF'),
+    '--action': ('Action', 'AF', 'AG'),
+    '--contrast': ('Contrast', 'AF', 'AH', 'AI'),
+}
 option = sys.argv[1] if len(sys.argv) > 1 else ''
 compare_hold = option in board_trials
 reference = compare_hold or compare_ring or sys.argv[1:2] == ['--reference']
 if reference and len(sys.argv) > 3:
-    sys.exit('usage: piano_attack.py (--reference | --ring | --hold | --knock | --width | --shimmer | --action) [DIRECTORY_WITH_IOWA_MF_AIFF]')
+    sys.exit('usage: piano_attack.py (--reference | --ring | --hold | --knock | --width | --shimmer | --action | --contrast) [DIRECTORY_WITH_IOWA_MF_AIFF]')
 compare_board = reference or sys.argv[1:] == ['--board']
 if not (compare_board or compare_tail or compare_strike) and len(sys.argv)>1:
     versions.append(('T Strings', Path(sys.argv[1]).read_text()))
@@ -186,22 +199,31 @@ if compare_board:
         elif compare_hold:
             ab = treble_unison(wider)
             ac = sustained_unison(ab)
-            filename = f'Piano-{board_trials[option]}.RPP'
-            start = list(board_trials).index(option)
-            versions = [('AB', ab), ('AC', ac)]
-            for label, transform in [('AD', hammer_frame), ('AE', stereo_board), ('AF', shimmer_board),
-                                     ('AG', direct_action)][:start]:
-                versions.append((label, transform(versions[-1][1])))
-            versions = versions[-2:]
-            # Seven hundred ms RMS in order: recording, AB, AC, AD, AE, AF, AG.
+            title, *labels = board_trials[option]
+            filename = f'Piano-{title}.RPP'
+            sounds = {'AB': ab, 'AC': ac}
+            for label, parent, transform in [('AD', 'AC', hammer_frame), ('AE', 'AD', stereo_board),
+                                             ('AF', 'AE', shimmer_board)]:
+                if labels[-1] in sounds:
+                    break
+                sounds[label] = transform(sounds[parent])
+            if 'AG' in labels:
+                sounds['AG'] = direct_action(sounds['AF'])
+            if 'AH' in labels:
+                sounds['AH'] = direct_action(sounds['AF'], close=True)
+                wide = shimmer_board(sounds['AE'], partials=23, width=2.75)
+                sounds['AI'] = direct_action(wide, close=True)
+            versions = [(label, sounds[label]) for label in labels]
+            # Seven hundred ms RMS in order: recording, then each trial below.
+            columns = ('AB', 'AC', 'AD', 'AE', 'AF', 'AG', 'AH', 'AI')
             takes = [
-                ('C6', 84, '897480810c72f06e', 13295, -42.78, -30.85, -28.68, -28.78, -28.07, -27.13, -27.11),
-                ('E6', 88, '04994729611273ff', 8743, -38.99, -29.40, -28.10, -28.25, -27.61, -26.54, -26.51),
-                ('D6', 86, 'ea88c70c5289721d', 11031, -41.47, -30.40, -28.52, -28.63, -27.35, -25.84, -25.82),
-                ('A5', 81, 'e846a6c12058ec8b', 10052, -40.22, -31.77, -30.45, -30.53, -28.32, -26.26, -26.25),
-                ('G6', 91, '4ba2516bd67b315b', 8861, -45.49, -30.49, -30.12, -30.41, -30.03, -28.86, -28.81),
+                ('C6', 84, '897480810c72f06e', 13295, -42.78, -30.85, -28.68, -28.78, -28.07, -27.13, -27.11, -26.75, -24.59),
+                ('E6', 88, '04994729611273ff', 8743, -38.99, -29.40, -28.10, -28.25, -27.61, -26.54, -26.51, -25.98, -23.74),
+                ('D6', 86, 'ea88c70c5289721d', 11031, -41.47, -30.40, -28.52, -28.63, -27.35, -25.84, -25.82, -25.46, -22.59),
+                ('A5', 81, 'e846a6c12058ec8b', 10052, -40.22, -31.77, -30.45, -30.53, -28.32, -26.26, -26.25, -26.07, -22.48),
+                ('G6', 91, '4ba2516bd67b315b', 8861, -45.49, -30.49, -30.12, -30.41, -30.03, -28.86, -28.81, -27.70, -25.54),
             ]
-            takes = [(*take[:5], *take[5+start:7+start]) for take in takes]
+            takes = [(*take[:5], *(take[5+columns.index(label)] for label in labels)) for take in takes]
         rpp += '  SAMPLERATE 48000 1 0\n  ZOOM 34 0 0\n'
         directory = Path(sys.argv[2]) if len(sys.argv) == 3 else fx.parent/'Examples/Media/Steinway-B'
         for note, key, digest, frame, recorded, *levels in takes:

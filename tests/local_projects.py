@@ -28,7 +28,7 @@ if all((steinway/f'mf{note}.aiff').is_file() for note in notes):
 hold_notes = {'C6': 84, 'E6': 88, 'D6': 86, 'A5': 81, 'G6': 91}
 board_labels = {'--hold': ('AB', 'AC'), '--knock': ('AC', 'AD'),
                 '--width': ('AD', 'AE'), '--shimmer': ('AE', 'AF'),
-                '--action': ('AF', 'AG')}
+                '--action': ('AF', 'AG'), '--contrast': ('AF', 'AH', 'AI')}
 if all((steinway/f'mf{note}.aiff').is_file() for note in hold_notes):
     cases.extend(f'piano_attack {option}' for option in board_labels)
 
@@ -65,32 +65,41 @@ def check(case, folder):
     if case.startswith('piano_attack ') and args[0] in ('--reference', '--ring', *board_labels):
         keys = hold_notes if args[0] in board_labels else notes
         order = list(reversed(keys)) if case.endswith('--ring') else list(keys)
-        pair = {'--reference': ('W', 'AA'), '--ring': ('AA', 'AB'), **board_labels}[args[0]]
-        labels = ('Steinway mf', *pair)
+        variants = {'--reference': ('W', 'AA'), '--ring': ('AA', 'AB'), **board_labels}[args[0]]
+        labels = ('Steinway mf', *variants)
         tracks = text.split('  <TRACK')[1:]
-        assert len(tracks) == 3*len(keys)
+        assert len(tracks) == len(labels)*len(keys)
         for i, track in enumerate(tracks):
-            note = order[i//3]
-            label = labels[i%3]
+            group, slot = divmod(i, len(labels))
+            note = order[group]
+            label = labels[slot]
             assert f'NAME "{note} {label}"' in track and f'POSITION {2*i}\n' in track
-            if i%3 == 0:
+            if slot == 0:
                 assert f'FILE "{steinway}/mf{note}.aiff"' in track and '<JS ' not in track
             else:
                 assert f'E 0 90 {keys[note]:02x} 5a' in track
-                effect = (local/refs[2*(i//3)+i%3-1]).read_text()
-                assert ('piano_out-side' in effect) == (label in ('AB', 'AC', 'AD', 'AE', 'AF', 'AG'))
-                assert ('hold_rate=' in effect) == (label in ('AC', 'AD', 'AE', 'AF', 'AG'))
-                assert ('frame+10,465,' in effect) == (label in ('AD', 'AE', 'AF', 'AG'))
-                assert ('side_low' in effect) == (label in ('AE', 'AF', 'AG'))
-                assert ('voice+=6*transfer' in effect) == (label in ('AF', 'AG'))
-                assert ('1.58*(lateral-side_low)' in effect) == (label in ('AF', 'AG'))
-                assert ('action_mid=' in effect) == (label == 'AG')
-                assert ('side=(action_side+' in effect) == (label == 'AG')
-                if label == 'AG':
-                    baseline = (local/refs[2*(i//3)]).read_text()
+                first = len(variants)*group
+                effect = (local/refs[first+slot-1]).read_text()
+                assert ('piano_out-side' in effect) == ('AB' <= label <= 'AI')
+                assert ('hold_rate=' in effect) == ('AC' <= label <= 'AI')
+                assert ('frame+10,465,' in effect) == ('AD' <= label <= 'AI')
+                assert ('side_low' in effect) == ('AE' <= label <= 'AI')
+                assert ('voice+=6*transfer' in effect) == ('AF' <= label <= 'AH')
+                assert ('1.58*(lateral-side_low)' in effect) == ('AF' <= label <= 'AH')
+                assert ('action_mid=' in effect) == ('AG' <= label <= 'AI')
+                assert ('side=(action_side+' in effect) == ('AG' <= label <= 'AI')
+                assert ('9*mechanism' in effect) == (label in ('AH', 'AI'))
+                assert ('voice+=23*transfer' in effect) == (label == 'AI')
+                assert ('2.75*(lateral-side_low)' in effect) == (label == 'AI')
+                if label in ('AG', 'AH'):
+                    baseline = (local/refs[first]).read_text()
                     # The direct pickup belongs after the bridge and board.
                     end = 'radiated=piano_board(sum+resonance+mechanism+impact,low_sum);'
                     assert end in effect and effect.split('@init')[1].split(end)[0] == baseline.split('@init')[1].split(end)[0]
+                if label == 'AI':
+                    close = (local/refs[first+1]).read_text()
+                    assert effect.split('@init')[1].replace('23*transfer', '6*transfer').replace(
+                        '2.75*(lateral', '1.58*(lateral') == close.split('@init')[1]
     if case == 'piano_attack --strike':
         tracks = text.split('  <TRACK')[1:]
         assert len(tracks) == 15
