@@ -1,5 +1,6 @@
 """Generate an isolated REAPER listening test using project-local JSFX."""
 from pathlib import Path
+import hashlib
 import re
 import sys
 from native_source import fx, probe_source
@@ -12,7 +13,10 @@ trial = LocalProject('PianoAttack')
 versions = []
 compare_tail = sys.argv[1:] == ['--tail']
 compare_strike = sys.argv[1:] == ['--strike']
-compare_board = sys.argv[1:] == ['--board']
+reference = sys.argv[1:2] == ['--reference']
+if reference and len(sys.argv) > 3:
+    sys.exit('usage: piano_attack.py --reference [DIRECTORY_WITH_IOWA_MF_AIFF]')
+compare_board = reference or sys.argv[1:] == ['--board']
 if not (compare_board or compare_tail or compare_strike) and len(sys.argv)>1:
     versions.append(('T Strings', Path(sys.argv[1]).read_text()))
 versions.append(('W Strings', src))
@@ -56,10 +60,34 @@ if compare_board:
                    broaden, src, flags=re.M)
     assert sum(a != b for a, b in zip(src.splitlines(), wider.splitlines())) == 6
     versions = [('W', src), ('AA', wider)]
-    keys = ()
-    sections = [(label, [(48*i, 42, k, 90) for i, k in enumerate(notes)])
-                for label, notes in [('Range', (84, 88, 93, 96, 100)),
-                                     ('Adjacent', (85, 86, 87, 88, 89, 90, 91, 92))]]
+    keys = sections = ()
+    if reference:
+        # Iowa Steinway B mf. First onset frame at 44.1 kHz and first
+        # 700 ms RMS (recording, W, AA). Never apply these trims to other takes.
+        takes = [
+            ('C6', 84, '897480810c72f06e', 13295, -42.78, -31.2, -30.7),
+            ('E6', 88, '04994729611273ff', 8743, -38.99, -31.7, -29.1),
+            ('A6', 93, 'e5b2cc6e9894e7fb', 8998, -45.06, -26.7, -29.7),
+            ('C7', 96, 'dc6dbb6fde60ac33', 11193, -51.61, -29.7, -30.1),
+            ('E7', 100, '7bade370ef37f110', 4463, -49.08, -35.5, -35.4),
+        ]
+        filename = 'Piano-Reference.RPP'
+        rpp += '  SAMPLERATE 48000 1 0\n  ZOOM 34 0 0\n'
+        directory = Path(sys.argv[2]) if len(sys.argv) == 3 else fx.parent/'Examples/Media/Steinway-B'
+        for note, key, digest, frame, recorded, w, aa in takes:
+            path = directory.resolve() / f'mf{note}.aiff'
+            if not path.is_file():
+                sys.exit(f'Missing Steinway B reference: {path}')
+            if not hashlib.sha256(path.read_bytes()).hexdigest().startswith(digest):
+                sys.exit(f'Uncalibrated recording: {path}')
+            # Keep the first 10 ms before the onset. Fade before the next key.
+            cases.append((f'{note} Steinway mf', None, (path, frame), recorded))
+            for (label, code), db in zip(versions, (w, aa)):
+                cases.append((f'{note} {label}', code, [(0, 168, key, 90)], db))
+    else:
+        sections = [(label, [(48*i, 42, k, 90) for i, k in enumerate(notes)])
+                    for label, notes in [('Range', (84, 88, 93, 96, 100)),
+                                         ('Adjacent', (85, 86, 87, 88, 89, 90, 91, 92))]]
 elif compare_strike:
     filename = 'Piano-WYZ.RPP'
     # Y narrows the treble excitation. Keep the fundamental weight unchanged.
@@ -94,40 +122,52 @@ else:
                 ('Breaks', edges), ('Wound', wound), ('Phrase', phrase)]
 for key in keys:
     for label, code in versions:
-        cases.append((f'{label} {key}', code, [(0, 168, key, 90)]))
+        cases.append((f'{label} {key}', code, [(0, 168, key, 90)], None))
 held = len(cases)
 for section, sequence in sections:
     for label, code in versions:
-        cases.append((label+' '+section, code, sequence))
+        cases.append((label+' '+section, code, sequence, None))
 position = 0
 section_length = 5 if compare_board else 4
-for index, (label, code, sequence) in enumerate(cases):
+for index, (label, code, sequence, db) in enumerate(cases):
     length = 2 if index < held else section_length
-    notes = midi(sequence, length)
-    name = f'PF-Sustain-{index}.jsfx'
-    trial.effect(name, probe_source(code, 'desc:'+label))
-    rpp += f'''  MARKER {index+1} {position} "{label}" 0 0 1 B 0
-  <TRACK
-    NAME "{label}"
-    TRACKHEIGHT 42 0 0 0 0 0
-    VOLPAN 1 0 -1 -1 1
-    MAINSEND 1 0
-    <FXCHAIN
+    gain = 1 if db is None else 10**((-34-db)/20)
+    if code is None:
+        path, frame = sequence
+        chain = ''
+        source = f'''      SOFFS {frame/44100-0.010}
+      FADEOUT 1 0.12 0 1 0 0 0
+      <SOURCE WAVE
+        FILE "{path}"
+      >'''
+    else:
+        notes = midi(sequence, length)
+        name = f'PF-Sustain-{index}.jsfx'
+        trial.effect(name, probe_source(code, 'desc:'+label))
+        chain = f'''    <FXCHAIN
       SHOW 0
       BYPASS 0 0 0
       <JS "{name}" ""
         88 35 4.2 15 205 -12
       >
       WAK 0 0
-    >
+    >'''
+        source = f'''      <SOURCE MIDI
+        HASDATA 1 48 QN
+{notes}      >'''
+    rpp += f'''  MARKER {index+1} {position} "{label}" 0 0 1 B 0
+  <TRACK
+    NAME "{label}"
+    TRACKHEIGHT 42 0 0 0 0 0
+    VOLPAN {gain} 0 -1 -1 1
+    MAINSEND 1 0
+{chain}
     <ITEM
       POSITION {position}
       LENGTH {length}
       LOOP 0
       NAME "{label}"
-      <SOURCE MIDI
-        HASDATA 1 48 QN
-{notes}      >
+{source}
     >
   >
 '''

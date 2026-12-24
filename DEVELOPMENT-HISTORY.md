@@ -770,3 +770,11 @@ Piano-WYZ の全 15 打はベロシティ 90、トラック音量 0 dB。REAPER 
 W の響板の周波数応答に深い谷がある。AA は 920 Hz 以上の 6 共鳴だけ減衰時間を 1/2.2、重みを 0.52 倍にして帯域を広げた。MIDI 76〜108 の隣接 32 組で RMS 差の絶対値は平均 3.05 → 1.09 dB、最大 7.3（86〜87）→ 4.7 dB（77〜78）。表示値は 0.1 dB 刻み。聴感の均一さは未確認。共有響板の変更は低音の倍音にも及ぶので通常版は W を維持。
 
 `python3 -B tests/piano_attack.py --board` で Piano-Board.RPP を生成する。0 秒と 5 秒で上記 5 鍵、10 秒と 15 秒で MIDI 85〜92 を W → AA の順に比較。試聴では各音を短くしており、測定とは保持時間が異なる。
+
+### Steinway B の参照音
+
+AA の音量比較は好評。次の音色比較から、同じ鍵の実録を試作と並べる。[アイオワ大学の Steinway & Sons Model B](https://theremin.music.uiowa.edu/MISpiano.html) を使用。演奏 Evan Mazunik、録音 Michael Cash、2001 年 11 月。原音は 44.1 kHz、16 bit、ステレオ。参照用 AIFF は Git 管理外の Examples/Media/Steinway-B に置き、音源の発音処理や配布パッケージには含めない。
+
+- `python3 -B tests/piano_attack.py --reference` で Piano-Reference.RPP を生成する。C6・E6・A6・C7・E7 ごとに実録 mf → W → AA の順に 2 秒ずつ。W・AA は Hammer 88、ベロシティ 90。実録の mf と同じ打鍵強度とは限らない。
+- 実録は右チャンネルのピークの 2.5% を最初に超える 10 ms 前から使う。発音から 700 ms の左右の平均電力を基準にトラック音量を −34 dBFS RMS 相当に調整。REAPER 7.86、48 kHz、無音測定用コピーで同じ鍵の最大差は 0.18 dB。聴感上の大きさとピークは揃えていない。
+- `python3 -B tests/piano_attack.py --board` は従来の音量比較。トラック音量を補正せずに W と AA の鍵ごとの差を確認できる。
