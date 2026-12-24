@@ -44,7 +44,8 @@ if all((steinway/f'mf{note}.aiff').is_file() for note in unison_notes):
 rim_notes = {'C7': 96, 'E7': 100, 'C6': 84, 'E6': 88, 'A5': 81}
 if all((steinway/f'mf{note}.aiff').is_file() for note in rim_notes):
     board_labels['--rim'] = ('AM', 'AN', 'AO')
-    cases.append('piano_attack --rim')
+    board_labels['--open'] = ('AO', 'AP', 'AQ')
+    cases.extend(['piano_attack --rim', 'piano_attack --open'])
 
 
 def snapshot():
@@ -82,7 +83,7 @@ def check(case, folder):
             keys = {**hold_notes, 'E7': 100}
         elif args[0] == '--unison':
             keys = unison_notes
-        elif args[0] == '--rim':
+        elif args[0] in ('--rim', '--open'):
             keys = rim_notes
         order = list(reversed(keys)) if case.endswith('--ring') else list(keys)
         variants = {'--reference': ('W', 'AA'), '--ring': ('AA', 'AB'), **board_labels}[args[0]]
@@ -100,19 +101,27 @@ def check(case, folder):
                 assert f'E 0 90 {keys[note]:02x} 5a' in track
                 first = len(variants)*group
                 effect = (local/refs[first+slot-1]).read_text()
-                assert ('piano_out-side' in effect) == ('AB' <= label <= 'AO')
-                assert ('hold_rate=' in effect) == ('AC' <= label <= 'AO')
-                assert ('frame+10,465,' in effect) == ('AD' <= label <= 'AO')
-                assert ('side_low' in effect) == ('AE' <= label <= 'AO')
+                assert ('piano_out-side' in effect) == ('AB' <= label <= 'AQ')
+                assert ('hold_rate=' in effect) == ('AC' <= label <= 'AQ')
+                assert ('frame+10,465,' in effect) == ('AD' <= label <= 'AQ')
+                assert ('side_low' in effect) == ('AE' <= label <= 'AQ')
                 assert ('voice+=6*transfer' in effect) == ('AF' <= label <= 'AH')
                 assert ('1.58*(lateral-side_low)' in effect) == ('AF' <= label <= 'AH')
                 assert ('action_mid=' in effect) == ('AG' <= label <= 'AI')
                 assert ('side=(action_side+' in effect) == ('AG' <= label <= 'AI')
                 assert ('9*mechanism' in effect) == (label in ('AH', 'AI'))
                 assert ('voice+=23*transfer' in effect) == (label in ('AI', 'AJ', 'AK'))
-                assert ('2.75*(lateral-side_low)' in effect) == ('AI' <= label <= 'AO')
-                assert ('rim.pf_room_tick' in effect) == (label in ('AN', 'AO'))
-                if label in ('AN', 'AO'):
+                assert ('2.75*(lateral-side_low)' in effect) == ('AI' <= label <= 'AQ')
+                assert ('rim.pf_room_tick' in effect) == ('AN' <= label <= 'AQ')
+                assert ('drive-own[i]' in effect) == (label in ('AP', 'AQ'))
+                assert ('pf_body_radiate(q,2,drive)' in effect) == (label == 'AQ')
+                if label in ('AP', 'AQ'):
+                    baseline = (local/refs[first]).read_text().split('@init')[1]
+                    candidate = effect.split('@init')[1]
+                    assert candidate.split('open_count=')[0] == baseline.split('@block')[0]
+                    assert 'own[p[1]-first_open]+=voice;' in candidate
+                    assert candidate.split('rim.pf_room_tick')[1] == baseline.split('rim.pf_room_tick')[1]
+                if args[0] == '--rim' and label in ('AN', 'AO'):
                     dry = (local/refs[first]).read_text().split('@init')[1]
                     candidate = effect.split('@init')[1]
                     assert candidate.split('rim.pf_room_init')[0] == dry.split('@block')[0]

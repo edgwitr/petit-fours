@@ -131,6 +131,56 @@ side+={gain}*0.5*(rim.out_l-rim.out_r);
         '@block', init+'@block').replace(limiter, signal+limiter)
 
 
+def open_strings(code, duplex=False):
+    """Add passive treble strings after AO's bridge, outside the voice pool."""
+    # One mode per open key. AQ adds two short sections at approximate
+    # harmonic ratios, not measured lengths from the reference piano.
+    init = """open_count=109-first_open;
+open_bank=pf_reserve(open_count*5);
+own=pf_reserve(open_count);
+memset(own,0,open_count);
+"""
+    if duplex:
+        init += "ends=pf_reserve(open_count*10);\n"
+    init += """i=0;
+loop(open_count,
+  f=srate*pf_note_step(first_open+i,base_hz);
+  pf_body_mode(open_bank+5*i,f,0.82-0.019*i,2.8);
+"""
+    if duplex:
+        init += """  pf_body_mode(ends+10*i,f*2.003,0.31,1.9);
+  pf_body_mode(ends+10*i+5,f*3.014,0.19,1.3);
+"""
+    init += """  i+=1;
+);
+"""
+    # Exclude each struck key's own voice from its passive fundamental.
+    # Use both displacement components for spatially distinct pickups.
+    signal = """i=ring_mid=ring_side=0;
+drive=sum+low_sum;
+loop(open_count,
+  q=open_bank+5*i;
+  ring_mid+=pf_body_radiate(q,1,drive-own[i]);
+  ring_side+=(0.72-0.08*i)*q[2];
+  own[i]=0;
+"""
+    if duplex:
+        signal += """  q=ends+10*i;
+  ring_mid+=pf_body_radiate(q,2,drive);
+  ring_side+=0.65*(q[2]-q[7]);
+"""
+    signal += """  i+=1;
+);
+piano_out+=0.59386*layer_gain*ring_mid;
+side+=0.59386*layer_gain*ring_side;
+"""
+    source = 'voice=piano_voice(p,modes);'
+    pickup = 'rim.pf_room_tick(piano_out,piano_out);'
+    assert code.count(source) == code.count(pickup) == code.count('@block') == 1
+    return code.replace('@block', init+'@block').replace(source, source+"""
+    p[1]>=first_open && p[1]<=108 ? own[p[1]-first_open]+=voice;""").replace(pickup, signal+pickup)
+
+
 def direct_action(code, close=False):
     """Hear the existing frame and action directly, outside bridge feedback."""
     output = 'piano_out=0.59386*(radiated+'
@@ -164,13 +214,14 @@ board_trials = {
     '--contrast': ('Contrast', 'AF', 'AH', 'AI'),
     '--bloom': ('Bloom', 'AF', 'AJ'),
     '--unison': ('Unison', 'AJ', 'AK', 'AL', 'AM'),
+    '--open': ('Open', 'AO', 'AP', 'AQ'),
     '--rim': ('Rim', 'AM', 'AN', 'AO'),
 }
 option = sys.argv[1] if len(sys.argv) > 1 else ''
 compare_hold = option in board_trials
 reference = compare_hold or compare_ring or sys.argv[1:2] == ['--reference']
 if reference and len(sys.argv) > 3:
-    sys.exit('usage: piano_attack.py (--reference | --ring | --hold | --knock | --width | --shimmer | --action | --contrast | --bloom | --unison | --rim) [DIRECTORY_WITH_IOWA_MF_AIFF]')
+    sys.exit('usage: piano_attack.py (--reference | --ring | --hold | --knock | --width | --shimmer | --action | --contrast | --bloom | --unison | --rim | --open) [DIRECTORY_WITH_IOWA_MF_AIFF]')
 compare_board = reference or sys.argv[1:] == ['--board']
 if not (compare_board or compare_tail or compare_strike) and len(sys.argv)>1:
     versions.append(('T Strings', Path(sys.argv[1]).read_text()))
@@ -249,18 +300,21 @@ if compare_board:
                 sounds['AG'] = direct_action(sounds['AF'])
             if 'AH' in labels:
                 sounds['AH'] = direct_action(sounds['AF'], close=True)
-            if 'AI' in labels or 'AJ' in labels or 'AM' in labels:
+            if set(labels).intersection(('AI', 'AJ', 'AM', 'AO')):
                 # AJ isolates AI's board from its close action pickup.
                 sounds['AJ'] = shimmer_board(sounds['AE'], partials=23, width=2.75)
             if 'AI' in labels:
                 sounds['AI'] = direct_action(sounds['AJ'], close=True)
-            if 'AM' in labels:
+            if 'AM' in labels or 'AO' in labels:
                 sounds['AK'] = closer_unison(sounds['AJ'])
                 sounds['AL'] = softer_partials(sounds['AJ'])
                 sounds['AM'] = softer_partials(sounds['AK'])
-            if option == '--rim':
+            if 'AO' in labels:
                 sounds['AN'] = rim_reflections(sounds['AM'], 0.60)
                 sounds['AO'] = rim_reflections(sounds['AM'], 1.15)
+            if option == '--open':
+                sounds['AP'] = open_strings(sounds['AO'])
+                sounds['AQ'] = open_strings(sounds['AO'], duplex=True)
             versions = [(label, sounds[label]) for label in labels]
             if option == '--unison':
                 # Recorded metadata comes from the original reference set.
@@ -278,7 +332,7 @@ if compare_board:
                     ('A5', 81, 'e846a6c12058ec8b', 10052, -40.22, -31.77, -30.45, -30.53, -28.32, -26.26, -26.25, -26.07, -22.48, -22.57),
                     ('G6', 91, '4ba2516bd67b315b', 8861, -45.49, -30.49, -30.12, -30.41, -30.03, -28.86, -28.81, -27.70, -25.54, -26.19),
                 ]
-                if option == '--rim':
+                if 'AO' in labels:
                     recordings.update({t[1]: t[:5] for t in takes})
                     # AM, AN, AO. Start at C7, then check E7 and AJ's lower range.
                     levels = {96: (-26.75, -26.07, -25.27),
@@ -286,6 +340,13 @@ if compare_board:
                               84: (-24.83, -25.45, -25.49),
                               88: (-24.08, -24.32, -23.77),
                               81: (-22.57, -22.48, -22.23)}
+                    if option == '--open':
+                        # AO, AP, AQ. Same held keys and reference offsets as --rim.
+                        levels = {96: (-25.27, -24.93, -25.32),
+                                  100: (-30.75, -30.77, -31.27),
+                                  84: (-25.49, -24.40, -24.70),
+                                  88: (-23.77, -23.68, -24.23),
+                                  81: (-22.23, -21.11, -21.27)}
                     takes = [(*recordings[key], *db) for key, db in levels.items()]
                 else:
                     takes = [(*take[:5], *(take[5+columns.index(label)] for label in labels)) for take in takes]
