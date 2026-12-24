@@ -34,8 +34,20 @@ for name in PHYSICAL:
     );
     !(qa_tail>0.00001 && qa_late<0.000001) ? qa_bad=1;
     """ if name in ('bow','financier') or 'pf_body_init(' in header or 'function bowed_body(' in header else ''
+    retrigger = ''
     expression = ''
     if name == 'financier':
+        retrigger = """
+      // The ninth press steals the oldest slot. The first note-off
+      // belongs to the stolen press, so the replacement must stay live.
+      qa_i==floor(0.12*srate) ? (
+        !(voices==8 && voices*stride<=bends && 0[1]==45 && 0[11]==2
+          && 0[14]==age && 0[9]>0) ? qa_bad=1;
+      );
+      qa_i==floor(0.18*srate) ? (
+        !(0[11]==1 && 0[0] && 0[0]!=4) ? qa_bad=1;
+      );
+        """
         expression = """
     // Both bridges must excite the other end of the same soundboard.
     qa_side=0;
@@ -594,6 +606,7 @@ loop(qa_rows,
       qa_i==floor(0.18*srate) ? pf_midi_event(128,45,0);
       qa_i==floor(0.25*srate) ? pf_midi_event(176,123,0);
       '''+sample+'''
+      '''+retrigger+'''
       qa_chord=max(qa_chord,abs(qa_out));
       qa_i>0.7*srate && abs(qa_out)>0.00001 ? qa_bad=1;
       qa_i+=1;

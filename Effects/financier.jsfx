@@ -24,6 +24,8 @@ out_pin:Left
 out_pin:Right
 
 @init
+// The shared layer owns allocation and stealing. 8 x 32 fills [0,bends).
+// Keep per-voice extras outside this pool and reset them on a new stamp.
 pf_layer_init(slider6,32);
 // Shared frame response to hammer force and a delayed key stop.
 frame=pf_reserve(15);
@@ -258,10 +260,24 @@ local(band,contact_mix,mid,tail,bloom,bright,weight,edge,high,width,trim,bass,tr
     n+=1;
   );
 );
+// Advance each active mode exactly once. Return the audible sum and
+// store the motion at the contact point for the next hammer step.
+function piano_drive_strings(p,q,b,impulse) local(i,tone) (
+  p[8]=i=tone=0;
+  loop(p[18],
+    q[2]+=impulse*b[i];
+    tone+=pf_mode_tick(q);
+    p[8]+=b[i]*q[2];
+    q+=4; i+=1;
+  );
+  p[8]*=p[31]/p[16];
+  tone;
+);
+
 // Integrate compression and rebound in units of the nominal contact
 // time. Only positive compression pushes the string. p[8] is its
 // velocity at the strike point, projected with the same spatial weights.
-function piano_strike(p,q,b) local(impulse,i,tone,speed) (
+function piano_strike(p,q,b) local(impulse,speed) (
   speed=p[7]-p[8];
   p[6]+=p[9]*speed;
   p[6]<=0 ? (
@@ -276,15 +292,7 @@ function piano_strike(p,q,b) local(impulse,i,tone,speed) (
     // Drive the same frame as the bass, with a stronger treble impulse.
     shock+=impulse*p[4]*(1+1.8*attack_gain[p/stride]);
     p[27]+=impulse;
-    p[8]=i=tone=0;
-    loop(p[18],
-      q[2]+=impulse*b[i];
-      tone+=pf_mode_tick(q);
-      p[8]+=b[i]*q[2];
-      q+=4; i+=1;
-    );
-    p[8]*=p[31]/p[16];
-    tone;
+    piano_drive_strings(p,q,b,impulse);
   );
 );
 
@@ -362,6 +370,36 @@ function piano_action() local(noise) (
   felt_gain*(0.33*brush+0.67*felt_noise);
 );
 
+// Read the previous bridge response. Accumulate the frame and upper
+// sends here, before mixing the two bridges once per sample.
+function piano_voice(p,modes) local(step,hit,b,tone,level,voice,transfer,bite) (
+  step=pf_pitch(p);
+  hit=p[14]!=p[3];
+  b=contacts+p/stride*mode_count;
+  pf_modes_changed(p,step) ? piano_prepare(p,modes,b,step,hit);
+  tone=p[9]>0 ? piano_strike(p,modes,b) : pf_modes_tick(modes,p[18]);
+  level=piano_level(p,hit);
+  piano_return(p,modes,(p[30] ? bass_bridge : bridge)*level);
+  p[10]+=p[20]*(p[23]-p[10]);
+  voice=tone*p[17]*p[10]*level;
+  p[1]>76 ? (
+    upper_feed[p/stride]+=upper_rate*(attack_gain[p/stride]-upper_feed[p/stride]);
+    transfer=upper_feed[p/stride];
+    transfer*=transfer;
+    voice+=tone*p[17]*level*ring[p/stride]*transfer*transfer*transfer;
+    upper_sum+=voice*upper_feed[p/stride];
+  );
+  p[19]>0.000001 ? (
+    // Keep the extra broadband contact noise at the very front.
+    bite=attack_gain[p/stride];
+    p[19]*=1-knock_decay*(1+1.6*bite);
+    voice+=p[19]*knock_gain*(knock[p/stride]+4*bite)*pf_noise()*level;
+  );
+  p[26]>0 && (p[26]-=1)==0 ? shock+=0.32*p[4]^2;
+  p[27]>0.000001 ? voice+=piano_prompt(p,modes)*p[17]*level;
+  voice;
+);
+
 @block
 pf_layer_block(1,10,100,slider5,slider6);
 hard=slider1*0.01;
@@ -374,36 +412,13 @@ piano_rail();
 upper_sum=shock=p=low_sum=sum=send=raised=0; modes=mode_start;
 loop(voices,
   p[0] ? (
-    step=pf_pitch(p);
-    hit=p[14]!=p[3];
-    b=contacts+p/stride*mode_count;
-    pf_modes_changed(p,step) ? piano_prepare(p,modes,b,step,hit);
-    tone=p[9]>0 ? piano_strike(p,modes,b) : pf_modes_tick(modes,p[18]);
-    // The abrupt load and the felt impact both excite the soundboard.
-    level=piano_level(p,hit);
-    piano_return(p,modes,(p[30] ? bass_bridge : bridge)*level);
-    p[10]+=p[20]*(p[23]-p[10]);
-    voice=tone*p[17]*p[10]*level;
-    p[1]>76 ? (
-      upper_feed[p/stride]+=upper_rate*(attack_gain[p/stride]-upper_feed[p/stride]);
-      transfer=upper_feed[p/stride];
-      transfer*=transfer;
-      voice+=tone*p[17]*level*ring[p/stride]*transfer*transfer*transfer;
-      upper_sum+=voice*upper_feed[p/stride];
-    );
-    p[19]>0.000001 ? (
-      // Keep the extra broadband contact noise at the very front.
-      bite=attack_gain[p/stride];
-      p[19]*=1-knock_decay*(1+1.6*bite);
-      voice+=p[19]*knock_gain*(knock[p/stride]+4*bite)*pf_noise()*level;
-    );
-    p[26]>0 && (p[26]-=1)==0 ? shock+=0.32*p[4]^2;
-    p[27]>0.000001 ? voice+=piano_prompt(p,modes)*p[17]*level;
+    voice=piano_voice(p,modes);
     p[30] ? low_sum+=voice : sum+=voice;
     pedals[p[2]] ? (send+=voice; raised=1;);
   );
   p+=stride; modes+=4*mode_count;
 );
+// Shared response, independent of the number of active voices.
 resonance=piano_resonance(send,raised);
 mechanism=piano_action();
 shock_state+=shock_rate*(shock*srate/48000-shock_state);
