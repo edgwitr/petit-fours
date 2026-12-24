@@ -146,6 +146,8 @@
    - [x] [Rhythm](Actions/README.md#リズムを作る) から Waffle の空セルと標準 MIDI アイテムへ出力。[REAPER 7.86 の無音試験](tests/rhythm_reaper.lua) で Biscuit の 13 分割 5 打を 960 PPQ で比較し、ティック単位の丸めを統一。既存セル・アイテムの保護、Undo / Redo、保存後の再読込を確認した。音声の比較は未実施。
 2. **モジュラー**
    - [x] Poppy → [Millet](Effects/millet.jsfx) でユークリッドリズムと分周、[Sieve](Effects/sieve.jsfx) でゲートの論理演算。単体版と Patisserie で処理を共有。[実機検査](GUI-CHECKS.md) で再開、先頭、負の回転、Reset を確認。
+   - [x] Patisserie の Icing は新規追加時に Song。Millet の Follow は Song の Poppy 直結・Reset なしで曲位置に追従。Note は鍵ごとに数える。
+   - [ ] 両サイズで Follow の途中再生、停止・再開、ループ、途中打鍵、保存復元と表示を実機確認。
    - [x] [任意の打点と信号切替](Guide.md#好きな打点を描き音程を切り替える)。Sesame と Poppy を Sieve の AND で組み合わせて隣接打点を分離。音声は Fold、CV と Gate は Scoop で切り替える。Molasses で上昇・下降の速度を指定する。
    - [x] [Syrup と Peel](Guide.md#音量や打点で音色を動かす) を Patisserie に追加。声ごとの音量追従、4 区間の再トリガー、離鍵後の完走、マクロと配線の保存を検査。
    - [x] Patisserie の [追加メニュー](Guide.md#部品と配線) を用途別 4 列に整理。配線例を REAPER 標準プリセット PF Honey Steps に収録。

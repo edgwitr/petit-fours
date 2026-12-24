@@ -1,7 +1,7 @@
 """Compare candidate connections and edge policies, without loading REAPER."""
 from collections import Counter
 from itertools import permutations
-from math import exp
+from math import exp, floor
 import re
 
 from native_source import fx
@@ -172,6 +172,22 @@ assert millet_hits(1) == [1, 4, 7]
 assert [pulse for pulse in millet_hits(0) if pulse >= 1] == [3, 6]
 print('Millet 8/3, joining on pulse 2 (one-based):',
       'per voice', [i+1 for i in millet_hits(1)], 'shared', [i+1 for i in millet_hits(0) if i >= 1])
+
+# Compare block-local phase and whole cycles with absolute sample positions.
+# Binary-exact increments isolate step indexing from host tempo rounding.
+for start in (-1025, 0, 384, 101, 384, -23):
+    beat = start / 256
+    cycle = floor(beat / 0.5)
+    phase = beat / 0.5 - cycle
+    for sample in range(start, start + 2048):
+        step = cycle - floor(cycle / 8) * 8
+        gate = phase < 0.5 and step * 3 % 8 < 3
+        pulse, offset = divmod(sample, 128)
+        assert step == pulse % 8
+        assert gate == (pulse % 8 in (0, 3, 6) and offset < 64)
+        phase += 1 / 128
+        cycle += floor(phase)
+        phase -= floor(phase)
 
 # Replace keys are opt-in. Shared voice fields implicitly use their Recipe ID.
 keys = dict(re.findall(r'\b(\w+_(?:in|field))=(\d+);', recipe))

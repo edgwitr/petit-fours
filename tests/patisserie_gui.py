@@ -233,6 +233,24 @@ qa_frame==1 ? (
   qa_div[5]=4; qa_div[6]=1; qa_op[5]=2;
   check(pastry_try(2,1,1,1) && pastry_try(3,1,1,1) && pastry_try(4,1,2,1) &&
     pastry_try(4,2,3,1) && !pastry_try(2,2,4,1) && pastry_valid(model),"gateWire");
+  check(qa_m[8] && qa_div[8],"defaultFollow");
+  qa_div[8]=0; pastry_plan(0);
+  coeff[13]=1; coeff[11]=0; render(1);
+  check(coeff[20]==coeff+10 && !coeff[30] && coeff[26]==2 && !coeff[27],"silentSong");
+  pf_midi_event(144,60,90); render(1);
+  check(!signals[2] && signals[3] && coeff[36]==1,"joinSecond");
+  coeff[13]=-1; coeff[11]=1-coeff[10]*0.5; render(1);
+  check(coeff[26]==8 && !signals[2],"negativeStep");
+  pf_midi_event(144,64,90); render(1);
+  check(coeff[26]==1 && signals[2],"sharedWrap");
+  coeff[13]=3; coeff[11]=0.1; render(1);
+  check(coeff[26]==4 && signals[2],"seekFourth");
+  coeff[11]=0.75; render(1); check(!signals[2],"songWidth");
+  pf_midi_event(176,120,0);
+  pastry_wire(model,2,2,midi_gate); pastry_plan(0); check(!coeff[20],"resetCountsEdges");
+  pastry_wire(model,2,2,0); qa_clock=pastry_row(model,1);
+  qa_clock[5]=0; pastry_plan(0); check(!coeff[20],"noteCountsEdges");
+  qa_clock[5]=1; qa_m[8]=0;
   slider3=1; pastry_transport(1); pastry_plan(1);
   qa_i=0; qa_ok=1;
   loop(16,
@@ -678,7 +696,8 @@ steps=[
     (632,206,1,'check(!qa_step[19],"resetStep");'),
     (282,206,1,'check(qa_step[4]==1 && !pastry_try(15,1,1,0) && !pastry_try(1,1,2,0),"stepCV");'),
     (175,83,1,''),
-    (830,229,1,'qa_curve=pastry_pattern(model,2); check(selected==2 && b[0]==12 && !b[5] && qa_curve[3]==64,"icing");'),
+    (830,229,1,'qa_curve=pastry_pattern(model,2); check(selected==2 && b[0]==12 && b[5] && qa_curve[3]==64,"icing");'),
+    (335,168,1,'check(!b[5],"icingNote");'),
     (638,302,1,'check(qa_curve[67]==-1 && qa_step[4]==1,"lastPoint");'),
     (0,0,0,'qa_curve[67]=1.1; check(!pastry_valid(model),"badCurve"); qa_curve[67]=-1; qa_step[3]=17; check(!pastry_valid(model),"badStep"); qa_step[3]=16;'),
     (0,0,0,'pastry_add(8); check(pastry_try(3,1,1,1) && pastry_try(3,2,2,1) && pastry_try(13,3,3,1),"patternRoutes");'),

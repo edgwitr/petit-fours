@@ -31,6 +31,12 @@ function pastry_empty(base) (
 function pastry_kind(base,id) (
   id>=1 && id<=pastry_capacity() ? (pastry_row(base,id))[0] : id==pastry_bowl() ? 4 : id==pastry_midi() ? 5 : id==pastry_plate() ? 6 : 0;
 );
+// Only a direct Song clock with no external Reset has a known song step.
+function pastry_song_clock(base,r) local(src) (
+  src=r[1];
+  r[8] && !r[2] && src>=1 && src<=pastry_capacity() &&
+    pastry_kind(base,src)==15 && pastry_row(base,src)[5] ? src : 0;
+);
 function pastry_mask(base,src) (
   src>0 && src<pastry_endpoints() && src==floor(src) ?
     pastry_output_mask(pastry_kind(base,pastry_owner(src)),pastry_outlet(src)) : 0;

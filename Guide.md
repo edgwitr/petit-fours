@@ -136,7 +136,10 @@ Sesame を 2 台追加し、リズムと音程を別々に決める。
 2. どちらも Rotation 0 にする。1 台目は Steps 8、Hits 3 で 1・4・7 番目に、2 台目は Steps 4、Hits 1 で 1・5 番目にゲートが開く。Hits 1 なら Steps がそのまま分周数になる。
 3. Sieve の A に 1 台目、B に 2 台目をつなぐ。XOR なら重なる先頭が消えて 4・5・7 番目、AND なら先頭だけが残る。Out を素材の入った Oat の Trigger につなぎ、Oat を Bowl に送る。
 
-Millet の Steps は Clock の立ち上がりを数える（1〜128）。Hits 0 は全休符、Steps 以上は全打。Rotation は正で右、負で左にずれる。通ったゲートの長さは Clock と同じ。再生開始時は最初のパルスを 1 番目とする。曲の途中への移動やループで頭を合わせたいときは Reset にもパルスを送る。Reset が立ち上がると出力を閉じ、次の Clock から先頭に戻る。両方が同時に立ち上がればその場で先頭を演奏する。
+Millet の Steps は 1 周の分割数（1〜128）。Hits 0 は全休符、Steps 以上は全打。Rotation は正で右、負で左にずれる。通ったゲートの長さは Clock と同じ。
+
+- **Follow**（新規追加時）は Song の Poppy を Clock に直結し、Reset を空けると曲の位置に合わせる。上の 1 台目なら 2 番目で鍵を押しても次の打点は 4 番目。曲の途中からの再生やループでも同じ位置で鳴る。停止中は Poppy の進みに従う。
+- **Note** は鍵ごとに最初に受けたパルスを 1 番目として数える。以前のパッチはこちら。Follow でも Poppy が Note のとき、別の部品から Clock を受けるとき、Reset をつないだときはこの数え方になる。Reset が立ち上がると出力を閉じ、次の Clock から先頭に戻る。両方が同時に立ち上がればその場で先頭を演奏する。
 
 ### 好きな打点を描き、音程を切り替える
 
@@ -171,7 +174,7 @@ Fold の入力に Sugar と Cinnamon をつなぎ、Sesame の出力で混合比
 - **Ratio** は Input A と Input B に CV または Gate を選び、Amount A / B でそれぞれの強さと向きを調整する。未接続の入力は 0。積、和、差、最小、最大、平均のいずれかを選び、結果を −100〜+100% に収める。A、B、Out のメーターは発音中の 1 ボイスを表示する。出力は変調専用で、別の Ratio にも送れる。
   - 打鍵の強さで音量を変えるには、Sugar Out → Salt Audio、Salt → Bowl をつなぐ。Ratio の Input A に MIDI Gate、Input B に MIDI Velocity を選び、A × B、両方 100% で Ratio Out → Salt Control をつなぐ。A と B は交換できる。MIDI Gate は約 1 ms の時定数で滑らかに変化する。離鍵後に長い余韻が欲しい場合は Gate の代わりに Yeast Out を使う。
   - MIDI Gate を Ratio に直結したパッチは、この接続に対応する版で開く。以前の版では配線検査で拒否される。
-- **Sesame J** は Song で 2 拍を 16 ステップに分け、**Icing K** は Note で Cinnamon A の FM 入力で音程を打鍵ごとに揺らす。いずれも Cycle は 1 周の拍数。Song は全ボイスが同じ位置を共有し、再生中は曲の拍に合わせる。Note は鍵盤を押すたびにその音だけ先頭から始める。
+- **Sesame J** は Song で 2 拍を 16 ステップに分け、**Icing K** は Note で Cinnamon A の FM 入力で音程を打鍵ごとに揺らす。新しく追加した Sesame、Icing、Poppy は Song で始まる。Cycle は 1 周の拍数。Song は全ボイスが同じ位置を共有し、再生中は曲の拍に合わせる。Note は鍵盤を押すたびにその音だけ先頭から始める。
 - Sesame の段数は 1〜16、Icing は 64 点。グラフをドラッグして描き、ダブルクリックで 1 点、Clear で全体を中央の 0 に戻す。新しい接続先は **Route to...** から選ぶ。
 - Sugar、Cinnamon、Flour、Oat、Cacao、Almond、Ice の **Raw** は Level をゼロにしても変調に使える。音量にエンベロープを付けるには Yeast と Salt を組み合わせる。
 

@@ -22,6 +22,11 @@ def pack(data):
     return struct.pack(f'<{len(data)}f',*data)
 
 cases=[records(key_rows,links=links)]
+# Follow a clock with a later slot ID. Keep the older Note case below.
+cases.append(records([[22,2,0,0,75,8,3,0,1,0,0,0],
+                      [15,0,0,0,75,1,0.5,50,0,0,0,0]],gate=1,version=6))
+for mode in (0,1):
+    cases.append(records([[12,0,0,0,75,mode,2,0,0,0,0,0]],[[0]*64],cv=1,version=6))
 cases.append(records([[15,0,0,0,75,1,0.25,50,0,0,0,0],
                       [22,1,0,0,75,13,5,-1,0,0,0,0],
                       [23,1,2,0,75,2,0,0,0,0,0,0]],links=[(2,6,1,25)]))

@@ -167,7 +167,7 @@ adapter(engine_cycle,"pattern");
 pattern_coefficients();
 outlet(1,"Out",2);
 carry_field(5,cycle_mode_field);
-choice(5,0);
+choice(5,1);
 item("Note");
 item("Song");
 dial(6,"Cycle","%.2f beats",2,0.25,16,0.25,0);
@@ -215,6 +215,10 @@ dial(8,"Span","%.0f st",12,1,48,1,0);
 node(15,"Poppy","Clock",2,3);
 adapter(engine_cycle,"clock");
 prepare("c[2]=s[7]*0.01;");
+// Retain the whole cycle as well as the fractional phase. Sample both
+// before advancing, even when no voice is playing.
+prepare("playing ? c[3]=floor(beat_position/s[6]) : running && !solo[6] ? c[3]=0;");
+per_sample("c[4]=c[3]; c[3]+=floor(c[1]+c[0]);");
 cycle_coefficients("pf_clock_gate(c[1],c[2])");
 outlet(1,"Out",6);
 carry_field(5,cycle_mode_field);
@@ -335,6 +339,7 @@ dial(8,"CV amount","%+.0f %%",100,-100,100,1,0);
 
 node(22,"Millet","Euclidean",6,3);
 adapter(engine_rhythm,"millet");
+per_sample("c[0] ? pastry_song_millet(c,s);");
 inlet(1,"Clock",6,0);
 carry_input(1,clock_in);
 inlet(2,"Reset",6,0);
@@ -342,6 +347,10 @@ outlet(1,"Out",6);
 dial(5,"Steps","%.0f",8,1,128,1,0);
 dial(6,"Hits","%.0f",3,0,128,1,0);
 dial(7,"Rotation","%+.0f",0,-127,127,1,0);
+// Unused cell 8 was zero in existing patches: retain their per-note counter.
+choice(8,1);
+item("Note");
+item("Follow");
 
 node(23,"Sieve","Logic",0,3);
 adapter(engine_logic,"logic");

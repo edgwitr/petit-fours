@@ -61,11 +61,14 @@ function clock_view(id,r) local(c,ph) (
   ui_dim(); ui_text(700,165,r[5] ? "Follow song position" : "Restart on each note",1,0);
   ui_text(700,330,"Pulse / Gate",1,0);
 );
-function millet_view(id,r) local(c) (
+function millet_view(id,r) local(c,song,live) (
   c=coeff+10*id;
-  ui_millet(278,179,360,shown[5],shown[6],shown[7],voice_active ? c[6] : 0);
-  ui_signed_meter(278,260,"Out",voice_active ? c[8] : 0);
-  ui_dim(); ui_text(459,304,"One hit divides the clock by Steps",1,1);
+  option(r,8,0,274,150,186); option(r,8,1,460,150,186);
+  song=pastry_song_clock(model,r); live=song || voice_active;
+  ui_millet(278,195,360,shown[5],shown[6],shown[7],live ? c[6] : 0);
+  ui_signed_meter(278,260,"Out",song ? c[7] : voice_active ? c[8] : 0);
+  ui_dim(); ui_text(459,304,song ? "Following song position" :
+    r[8] ? "Per note: use Song Poppy without Reset" : "Restart on each note",1,1);
   pastry_knob(22,r,5,339,393); pastry_knob(22,r,6,459,393); pastry_knob(22,r,7,579,393);
 );
 function logic_view(id,r) local(c) (

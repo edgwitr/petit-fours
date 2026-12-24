@@ -17,7 +17,7 @@ function pastry_transport(playing) local(start) (
 );
 // Snapshot on the block boundary. Never dereference GUI routing in @sample.
 // State is indexed by (voice, stable ID), independent of sorting and display.
-function pastry_plan(playing) local(i,j,r,s,c,k,dirty,reset,row,p,src) (
+function pastry_plan(playing) local(i,j,r,s,c,k,dirty,reset,row,p,src,clock) (
   dirty=rebuild || snapshot[1]!=model[1];
   snapshot[1]=model[1];
   j=pastry_fixed(); loop(pastry_header()-pastry_fixed(),
@@ -30,7 +30,12 @@ function pastry_plan(playing) local(i,j,r,s,c,k,dirty,reset,row,p,src) (
     r[0]==14 && (s[5]!=r[5] || s[6]!=r[6]) ? reset=1;
     // Do not keep a captured note after disconnecting or replacing its source.
     r[0]==17 && (s[1]!=r[1] || s[2]!=r[2] || s[5]!=r[5]) ? reset=1;
-    r[0]==22 && (s[1]!=r[1] || s[2]!=r[2] || (playing && !was_playing)) ? reset=1;
+    r[0]==22 ? (
+      // Read the editing model here: the clock may have a later slot ID.
+      clock=pastry_song_clock(model,r);
+      clock=clock ? coeff+10*clock : 0;
+      (s[1]!=r[1] || s[2]!=r[2] || clock!=c[0] || (playing && !was_playing)) ? reset=1;
+    );
     r[0]>=24 && r[0]<=26 && s[1]!=r[1] ? reset=1;
     r[0]==18 && (s[1]!=r[1] || s[7]!=r[7]) ? reset=1;
     dirty|=reset || s[1]!=r[1] || s[2]!=r[2] || s[3]!=r[3];
@@ -41,6 +46,7 @@ function pastry_plan(playing) local(i,j,r,s,c,k,dirty,reset,row,p,src) (
     );
     memcpy(s,r,pastry_record_width()); k=s[0];
     k ? pastry_apply(model,i,s);
+    k==22 ? (c[0]=clock; clock ? c[6]=0;);
     <? emit_coefficients(block_pass); ?>
     i+=1;
   );
