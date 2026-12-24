@@ -1,16 +1,15 @@
 """REAPER fixtures for installed products and project-local JSFX."""
 from pathlib import Path
-import re
 import tempfile
 
-from native_source import fx
+from native_source import libraries
 
 
 class LocalProject:
     """Keep generated JSFX beside the RPP, out of the installed Effects tree."""
 
-    def __init__(self, name):
-        self.folder = Path(tempfile.mkdtemp(prefix=name+'-'))
+    def __init__(self, name, parent=None):
+        self.folder = Path(tempfile.mkdtemp(prefix=name+'-', dir=parent))
         self.effects = self.folder/'Effects'
         self.effects.mkdir()
 
@@ -19,15 +18,17 @@ class LocalProject:
             raise ValueError(name)
         with (self.effects/name).open('x') as out:
             out.write(code)
-        self.dependencies(code)
+        for path in libraries(name, code):
+            self.copy(path)
 
-    def dependencies(self, code):
-        for lib in re.findall(r'(?:^[ \t]*import[ \t]+|include\(")([\w.-]+\.jsfx-inc)', code, re.M):
-            dest = self.effects/lib
-            if not dest.exists():
-                data = (fx/lib).read_bytes()
-                dest.write_bytes(data)
-                self.dependencies(data.decode())
+    def copy(self, path):
+        dest = self.effects/path.name
+        data = path.read_bytes()
+        if dest.exists():
+            if dest.read_bytes() != data:
+                raise ValueError(f'Conflicting JSFX dependency: {path.name}')
+        else:
+            dest.write_bytes(data)
 
     def note(self, name, effect, code, state=''):
         block = self.block(effect, code, state=state)

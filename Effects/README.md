@@ -7,7 +7,7 @@
 
 [ingredients](ingredients.jsfx-inc) が両ホスト用の FM の接続と倍音の初期配分を定義する。[共通メニュー](ingredient-panel.jsfx-inc) の左と右を 0 始まりの「左 + 3 × 右」で行に保存する（Charlotte は q[6]、Patisserie は r[9]）。各ホストは起動時に 2 × 9 × 16 セルの係数表を作り、ボイスごとに発音状態だけを持つ。Ice は安定した行 ID から [素材バンク](sample-bank.jsfx-inc) を参照する。独立音源は個別の設定を直接 DSP に渡す。
 
-`python3 -B tests/ingredients.py` で一時 RPP を作る。REAPER で両 FX を選び、各 19/19 を確認して保存する。再度開いて両方が Reload 19/19 なら 3 種の ID と Cacao・Almond の設定が復元され、再構築した各 9 通りの出力の絶対値の和に差があり、Ice も発音している。閉じてから同じコマンドに `--clean` を付けて検査用 FX を消す。
+`python3 -B tests/ingredients.py` で一時 RPP を作る。REAPER で両 FX を選び、各 19/19 を確認して保存する。再度開いて両方が Reload 19/19 なら 3 種の ID と Cacao・Almond の設定が復元され、再構築した各 9 通りの出力の絶対値の和に差があり、Ice も発音している。
 
 - 発音部品は 1 声の状態と音程・制御値を受け取り、1 サンプルを返す。MIDI、スライダー、画面、保存先を参照しない。倍音や各オペレーターの減衰は音色の一部なので発音部品が進める。
 - 独立シンセは打鍵を処理し、各声の領域を確保する。ノブの単位変換、全体の ADSR、合算、出力補正、プリセット、素材の読込と保存を担当する。
@@ -19,7 +19,7 @@
 | [Almond](additive.jsfx-inc) | lfo の後に読み込む。`pf_additive_tick(v,weights,step,trigger,damping,even)`。even は偶数倍音の係数。Torte は 1 に固定。16 個の係数は `pf_additive_weight` に倍音番号 1〜16、振幅、dB/oct を渡して作る。合算後の正規化は親が行う | 2 セル。位相と減衰 |
 | [Ice](grain.jsfx-inc) | math、media の後に読み込む。`pf_grain_tick(v,data,n,position,span,ratio,trigger,ch)`。PCM、フレーム数、位置 0〜1、粒長（出力サンプル数）、読取速度、再打鍵、チャンネル数を渡す。ステレオは交互配置で読み、左右を平均する | 3 セル。位相と 2 粒の開始点 |
 
-状態領域は初期化時にゼロにし、trigger は発音開始の 1 サンプルだけ 1 にする。step は 1 サンプルあたりの周期数。FM と加算では再打鍵時に位相を保つ。旧版との照合は `python3 -B tests/source_parity.py af2d8f2` で生成した無音 RPP を REAPER で開き、4 件の PASS を確認して閉じ、同じスクリプトの `--clean` を実行する。
+状態領域は初期化時にゼロにし、trigger は発音開始の 1 サンプルだけ 1 にする。step は 1 サンプルあたりの周期数。FM と加算では再打鍵時に位相を保つ。旧版との照合は `python3 -B tests/source_parity.py af2d8f2` で生成した無音 RPP を REAPER で開き、4 件の PASS を確認する。
 
 ## 共有部品一覧
 
@@ -70,7 +70,7 @@ Sift と Coulis は filter-map でラックの値を実単位へ変換する。C
 - pf_delay_pair は入力を書いてから読み、0 サンプルの遅延にも対応する。age は今回の書き込みより前の有効サンプル数。再利用時は 0 に戻す。帰還系の読み出しには書き込み前に pf_echo_read を使う。
 - pf_semitones と pf_cents は比率を返す。pf_pan_gain は左右にそれぞれ -pan と pan を渡す。中央で各チャンネルが 1 になる。
 - ルートで `python3 tests/package.py` を実行すると import 順に pf_ 関数の未定義と重複を検査する。
-- `python3 tests/fx_parity.py` が表示する一時 RPP を REAPER の別タブで開く。全件終了後に 50 of 50 を確認し、閉じて `python3 tests/fx_parity.py --clean` を実行する。単体の初期化・ブロック・サンプル処理を抽出し、代表値を固定してラック 1 枠と左右の出力を先頭から比較する。最大絶対誤差の許容値は 0.000001 未満。Popcorn は同じ短いタップとバッファ長で比較する。オートメーション時の平滑化と長い残響の一致はこの検査の対象外。
+- `python3 tests/fx_parity.py` が表示する一時 RPP を REAPER の別タブで開く。全件終了後に 50 of 50 を確認する。単体の初期化・ブロック・サンプル処理を抽出し、代表値を固定してラック 1 枠と左右の出力を先頭から比較する。最大絶対誤差の許容値は 0.000001 未満。Popcorn は同じ短いタップとバッファ長で比較する。オートメーション時の平滑化と長い残響の一致はこの検査の対象外。
 
 ## MIDI とボイス
 
@@ -161,7 +161,6 @@ osc の pf_unison と pf_pwm、delay の pf_chorus と pf_echo を使用する�
 
 `python3 tests/mint.py` で操作子と行列の保存範囲を検査する。
 `python3 tests/mint_gui.py` が出力する RPP を別タブで開き、停止中に GUI 26/26（通常画面 14 件、埋め込み 3 配置 × 4 マクロ） を確認する。
-テスト用タブを閉じてから `python3 tests/mint_gui.py --clean` で一時 FX を削除する。
 
 ## Charlotte の変調と保存形式
 
@@ -184,6 +183,8 @@ GEN は表示順 16 個、ID ごとの 8 セル × 16 行、変調 40 セル × 
 ## Recipe への登録
 
 [対応表](Recipe.md) に掲載する前に、単体版で音と操作を確認する。共通の演算は import で読み込む。ホストごとの接続方法は以下に定義する。
+
+新製品は [Recipe.md](Recipe.md) の表にファイル名・表示名・ホスト ID を一度登録する。[検査側](../tests/native_source.py) もここから一覧を読む。[Names](Names.md) は命名の由来、[Guide](../Guide.md) は操作例、[Hosts](../Design/Hosts.md) は設計判断を扱う。既存製品への操作追加なら表の追加は不要。公開前に `python3 -B tests/package.py` で製品名・ID・リンクを照合する。検証用 RPP の扱いは[検査手順](../tests/README.md)を参照。
 
 ### 共通ノブのサイズと変調表示
 
@@ -235,7 +236,6 @@ Charlotte の追加行と Assort の FX は candy_link で変調元メニュー�
 [assort-mod.jsfx-inc](assort-mod.jsfx-inc) が両ホストの変調を処理する。v4 の先頭 344 セルは基本設定、レーン、変調ヘッダー、並列ウェイト。320 から各枠に種類、速度、LFO 波形を持つ。584 からの 6 × 68 セルは pattern.jsfx-inc の共通形式。Global LFO はそのうち各枠の +1 に位相角、+2 に拍同期（1）と Uni（2）のフラグを持つ。Ratio は入力 A、B と演算番号を使う。入力 0 はゼロ、1〜8 はマクロ、9〜14 は先行する A〜F。削除時に参照を解除し、読み込み時に入力順とパターンを検査する。
 344 からの 24 × 10 セルは各 FX のモードと、追加 3 項目の値・変調元・深さ。
 `python3 tests/assort_gui.py` が出力する RPP を別タブで開き、QA 244/244 と空の Fail 欄を確認する。
-タブを保存せずに閉じ、`python3 tests/assort_gui.py --clean` で検証用ファイルを片付ける。
 
 各 FX の ID に 320512 セルのアドレス範囲を割り当てる。先頭 512 は小さな状態、残りを
 Ripple、Popcorn または Mousse のバッファに使う。交換時は書き込み済みサンプル数をリセットし、
@@ -316,7 +316,7 @@ Loupe は 4096 点の Hann 窓を 1024 サンプルずつ移動する。左右�
 
 ### ラックの安定性検査
 
-`python3 tests/rack_stress.py` が表示する一時 RPP を別タブで開く。600 / 600、Failed 0 を確認し、閉じて同じコマンドに `--clean` を付ける。単体とラックの比較には別途 fx_parity.py を使う。
+`python3 tests/rack_stress.py` が表示する一時 RPP を別タブで開く。600 / 600、Failed 0 を確認する。単体とラックの比較には別途 fx_parity.py を使う。
 
 - 50 種 × 3 レート × 4 条件。検査用のコード内だけで srate を 44100、48000、96000 に切り替える。ホストのレート変更やデバイス再初期化は対象外。
 - 各 4096 サンプルで無音、全ノブ下限、全ノブ上限、マクロ急変を試す。無音時の残留、絶対値 1000 以上や非数、隣接スロットの先頭への書き込みを検出する。長い残響や複数枠の組み合わせは別途検証する。
@@ -346,7 +346,7 @@ Loupe は 4096 点の Hann 窓を 1024 サンプルずつ移動する。左右�
 
 [patisserie-catalog.jsfx-inc](patisserie-catalog.jsfx-inc) の `pastry_slots` が収容数 N を決める。Bowl、MIDI、Plate は順に N+1、N+2、N+3。出力ごとの間隔は N+4。各領域の位置は初期化前にも計算できる。オブジェクト一覧は 6 件、Bowl は音声出力のある部品を 12 件ずつ表示する。
 
-通常版は N=12。保存形式は収容数に依存しない。別容量を試すには `python3 tests/patisserie_gui.py --wide` で独立した 64 枠の検証用 FX と RPP を作る。テスト後は同じコマンドに `--clean` を追加して FX を片付ける。
+通常版は N=12。保存形式は収容数に依存しない。別容量を試すには `python3 tests/patisserie_gui.py --wide` で独立した 64 枠の検証用 FX と RPP を作る。
 
 [patisserie-patch.jsfx-inc](patisserie-patch.jsfx-inc) がオブジェクトの追加・削除、接続候補とメモリ上の配置を管理する。通常版の ID 1〜12 は共通枠、13 は Bowl、14 は MIDI Keyboard、15 は Plate。0 は未接続。表示順と実行順は別に管理する。送信元は ID + 16 × (出力番号 − 1) で表す。MIDI の Gate は 14、Pitch は 30、Velocity は 46。接続の可否は端子ごとに判定し、循環は部品 ID で検査する。
 
@@ -380,7 +380,7 @@ v4 は Sugar と Cinnamon の第 3 入力に FM を追加。v2・v3 の第 1 入
 
 Recipe の dial がマクロの対象。pastry_apply はブロックごとにオーディオ用のコピーへ変化量を加え、表示用にも同じ計算を行う。深さはノブの可動範囲に対する割合で、対数ノブは比率で変化する。上下限と刻みは dial の定義に従う。choice や入力端子は割り当てられない。部品を消すと該当 ID の割り当ても消える。
 
-リポジトリ直下で `python3 tests/patisserie_gui.py` を実行し、表示された一時 RPP を REAPER で開く。GUI の入力とメニュー選択を模擬して DSP を検査する。正常なら QA の合格数と総数が一致する。タブを閉じて `python3 tests/patisserie_gui.py --clean` でテスト用 JSFX を削除する。`python3 tests/patisserie.py --demo` は Patisserie のパッチを更新し、Marbling、Clockwork、TapiocaDrift、SugarPulse を生成する。
+リポジトリ直下で `python3 tests/patisserie_gui.py` を実行し、表示された一時 RPP を REAPER で開く。GUI の入力とメニュー選択を模擬して DSP を検査する。正常なら QA の合格数と総数が一致する。`python3 tests/patisserie.py --demo` は Patisserie のパッチを更新し、Marbling、Clockwork、TapiocaDrift、SugarPulse を生成する。
 
 ### 配線表と実行順
 

@@ -1,18 +1,12 @@
 """Exercise the real panel and audio methods in an isolated REAPER tab."""
-from pathlib import Path
+from probe_project import LocalProject
+from native_source import fx
 from native_source import probe_source
 import native_source
 import sys
-import tempfile
 
-fx=Path(__file__).resolve().parents[1]/'Effects'
 wide='--wide' in sys.argv
-fixture=fx/('patisserie-wide-check.jsfx' if wide else 'patisserie-check.jsfx')
 header='desc:Patisserie Wide QA' if wide else 'desc:Patisserie QA'
-if '--clean' in sys.argv:
-    if fixture.exists() and fixture.read_text().startswith(header):
-        fixture.unlink()
-    sys.exit()
 src=probe_source(native_source.host_sections(fx/'patisserie.jsfx'), header)
 # Test multi-node patches through the same reset and routing operations.
 cases="""function pastry_bind(id,cell,source,depth) local(v) (
@@ -724,21 +718,5 @@ src+='qa_undo=0;\n'+panel+'\n'+block+'\n'+'\n'.join(checks)+'''
 ui_ink(); sprintf(#result,"QA %d/%d   Fail%s",qa_pass,qa_total,#fail);
 ui_text(362,26,#result,3,1);
 '''
-with fixture.open('x') as f:
-    f.write(src)
-with tempfile.NamedTemporaryFile(mode='w',prefix='PastryQA',suffix='.RPP',delete=False) as f:
-    f.write('''<REAPER_PROJECT 0.1 "7.35" 0
-  <TRACK
-    MAINSEND 0 0
-    <FXCHAIN
-      SHOW 1
-      LASTSEL 0
-      BYPASS 0 0 0
-      <JS "petit-fours/patisserie-check.jsfx" ""
-        -
-      >
-    >
-  >
->
-'''.replace('patisserie-check.jsfx',fixture.name))
-    print(f.name)
+trial = LocalProject('PastryQA')
+trial.muted('PastryQA', [trial.block('patisserie-wide-check.jsfx' if wide else 'patisserie-check.jsfx', src)])

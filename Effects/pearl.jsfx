@@ -1,6 +1,6 @@
 desc:Petit Fours - Tapioca (Pitch Quantizer)
 options:gmem=PetitFoursTheme
-tags: modulation
+tags: modulation MIDI
 <? include("recipe.jsfx-inc"); ?>
 <?
 control(1,"Input (%)",50,0,100,0.1,"");
@@ -10,6 +10,7 @@ control(4,"Scale",0,0,3,1,"{Chromatic,Major,Minor,Min pent}");
 control(5,"Root",0,0,11,1,"{C,C#,D,D#,E,F,F#,G,G#,A,A#,B}");
 control(7,"Out (%)",0,0,100,0.0001,"");
 control(8,"Tune (st)",0,-24,24,1,"");
+control(9,"MIDI",0,0,1,1,"{Thru,Snap}");
 ?>
 import pitch.jsfx-inc
 import panel.jsfx-inc
@@ -19,8 +20,49 @@ in_pin:Right
 out_pin:Left
 out_pin:Right
 
+@init
+// Each bus/channel has 128 input mappings, press counts and output counts.
+// Keep the first destination until the last matching release.
+ext_midi_bus=1;
+memset(0,0,256*384);
+function tapioca_route(bus,status,key,velocity,enabled,root,mask)
+local(kind,base,input,output,target,send) (
+  kind=status&240;
+  base=(bus*16+(status&15))*384;
+  send=key;
+  kind==144 || kind==128 ? (
+    input=base+key;
+    kind==144 && velocity ? (
+      // Negative counts mark unmodified Thru notes, including retriggers.
+      !input[128] ? (
+        input[0]=enabled ? pf_snap_note(key,root,mask) : key;
+        input[128]=!enabled && !base[256+key] ? -1 : 1;
+      ) : input[128]+=sign(input[128]);
+      target=input[0]; output=base+256+target;
+      output[0]+=1;
+      send=input[128]<0 || output[0]==1 ? target : -1;
+    ) : input[128] ? (
+      input[128]-=sign(input[128]);
+      target=input[0]; output=base+256+target;
+      output[0]-=1;
+      send=output[0] && input[128]>=0 ? -1 : target;
+    ) : base[256+key] ? send=-1;
+  ) : kind==160 && base[128+key] ? (
+    send=base[key]; // Polyphonic pressure follows the held key.
+  ) : kind==176 && (key==120 || key>=123) ? (
+    memset(base+128,0,256);
+  );
+  send;
+);
+
 @block
-note=pf_snap_note(slider2+(slider1*0.02-1)*slider3,slider5,pf_scale_mask(slider4));
+// Track notes that start in Thru so changing modes cannot strand them.
+mask=pf_scale_mask(slider4);
+while(midirecv(offset,status,key,velocity)) (
+  outkey=tapioca_route(midi_bus,status,key,velocity,slider9,slider5,mask);
+  outkey>=0 ? midisend(offset,status,outkey,velocity);
+);
+note=pf_snap_note(slider2+(slider1*0.02-1)*slider3,slider5,mask);
 slider7=100*pf_note_cv(note);
 slider8=max(-24,min(24,note-60));
 sliderchange(192);
@@ -35,6 +77,7 @@ function key_label(n) (
   n==8 ? "G#" : n==9 ? "A" : n==10 ? "A#" : "B";
 );
 ui_begin(520,344,"TAPIOCA","QUANTIZER",0.96,0.70,0.53,0.56,0.23,0.09);
+ui_choice(9,0,0,172,11,72,"Thru"); ui_choice(9,1,0,244,11,96,"MIDI Snap");
 ui_panel(14,50,492,252);
 ui_choice(4,0,0,21,60,120,"Chromatic"); ui_choice(4,1,0,141,60,120,"Major");
 ui_choice(4,2,0,261,60,120,"Minor"); ui_choice(4,3,0,381,60,120,"Min pent");

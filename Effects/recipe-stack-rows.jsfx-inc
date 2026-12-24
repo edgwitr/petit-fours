@@ -103,7 +103,7 @@ stack_field(8,2,3,600,100,osc_pan,osc_pan[2]);
 stack_field(8,3,4,708,12,fm_depth,fm_depth[2]);
 stack_field(8,4,5,816,100,fm_feedback,fm_feedback[2]);
 stack_section(stack_prepare_pass); ?>
-q[6]=cacao_ops+16*q[6];
+q[6]=pf_cacao_ops(q[6]);
 q[1]=pf_semitones(q[1]); q[2]*=0.01; q[3]*=0.01;
 <? stack_end(); stack_section(stack_voice_pass); ?>
 y=pf_stack_tap(b)[0];
@@ -118,9 +118,9 @@ stack_field(9,2,3,600,100,osc_pan,osc_pan[2]);
 stack_field(9,3,4,708,100,add_even,add_even[2]);
 stack_field(9,4,5,816,100,add_damp,add_damp[2]);
 stack_section(stack_prepare_pass); ?>
-q[6]=almond_weights+16*q[6];
+q[6]=pf_almond_weights(q[6]);
 q[1]=pf_semitones(q[1]); q[2]*=0.01; q[3]*=0.01;
-q[5]=exp(-q[5]*0.03/srate);
+q[5]=pf_additive_damping(q[5]);
 <? stack_end(); stack_section(stack_voice_pass); ?>
 y=pf_stack_tap(b)[0];
 left+=y*pf_pan_gain(-q[3]); right+=y*pf_pan_gain(q[3]);

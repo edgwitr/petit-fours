@@ -53,7 +53,7 @@ loop(16,
   weights[16+i]=pf_additive_weight(i+1,0.01*slider(8+i),slider1);
   i+=1;
 );
-damping=exp(-slider2*0.03/srate);
+damping=pf_additive_damping(slider2);
 
 @sample
 pf_layer_begin(0);

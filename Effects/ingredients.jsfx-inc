@@ -1,11 +1,13 @@
 // Each row stores shape + 3 * spectrum. Only the compiled plan holds pointers.
 @init
+function pf_cacao_ops(code) (cacao_ops+16*code;);
+function pf_almond_weights(code) (almond_weights+16*code;);
 function pf_ingredient_valid(code) (code>=0 && code<9 && floor(code)==code;);
 function pf_ingredients_init() local(code,shape,spectrum,ops,weights,h,tilt,level,sum,almond_sum) (
   cacao_ops=pf_reserve(9*16); almond_weights=pf_reserve(9*16);
   code=0; loop(9,
     shape=code%3; spectrum=floor(code/3);
-    ops=cacao_ops+16*code;
+    ops=pf_cacao_ops(code);
     ops[0]=1;
     ops[1]=spectrum==0 ? 2 : spectrum==1 ? 1 : 1.41;
     ops[2]=spectrum==0 ? 3 : spectrum==1 ? 2 : 2.71;
@@ -17,7 +19,7 @@ function pf_ingredients_init() local(code,shape,spectrum,ops,weights,h,tilt,leve
       ops[12+h]=min(h,3-shape);
       h+=1;
     );
-    weights=almond_weights+16*code;
+    weights=pf_almond_weights(code);
     tilt=spectrum==0 ? -6.0206 : spectrum==1 ? -12 : -3;
     sum=0; h=1; loop(16,
       level=shape==0 ? 1 : shape==1 ? ((h & (h-1)) ? 0.1 : 1) :

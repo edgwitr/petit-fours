@@ -1,23 +1,15 @@
 """Compare real standalone sections against a one-slot rack in REAPER.
-Open the printed RPP, read the summary, close the tab, then run with --clean.
+Open the printed RPP, read the summary.
 No master send. Each frame runs one pair, using independent memory regions.
 """
-from pathlib import Path
+from probe_project import LocalProject
+from native_source import fx
 import native_source
 import re
-import sys
-import tempfile
 
-root=Path(__file__).resolve().parents[1]
-fx=root/'Effects'
-fixture=fx/'parity-check.jsfx'
-if '--clean' in sys.argv:
-    if fixture.exists() and fixture.read_text().startswith('desc:FX Parity QA\n'):
-        fixture.unlink()
-    sys.exit()
 
 rack=native_source.source(fx/'assort.jsfx')
-imports=rack[rack.index('import '):rack.index('import preset')]
+imports=rack[rack.index('import '):rack.index('import panel.jsfx-inc')]
 catalog=(fx/'rack-catalog.jsfx-inc').read_text()
 names=native_source.racks()
 # Use audible settings where Init is neutral. Turntable is tempo-synced.
@@ -159,22 +151,5 @@ gfx_x=20; gfx_y=60; gfx_printf("Max absolute error  %.10f",qa_worst);
 gfx_x=20; gfx_y=100; gfx_drawstr(#errors);
 gfx_x=20; gfx_y=160; gfx_printf("Frames %d    Smoothing step %d/1",qa_frame,qa_step);
 '''.replace('TOTAL',str(len(names)))
-with fixture.open('x') as f:
-    f.write(src)
-with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='ParityQA',delete=False) as f:
-    f.write('''<REAPER_PROJECT 0.1 "7.35" 0
-  TEMPO 120 4 4
-  <TRACK
-    MAINSEND 0
-    <FXCHAIN
-      SHOW 1
-      LASTSEL 0
-      BYPASS 0 0 0
-      <JS "petit-fours/parity-check.jsfx" ""
-        -
-      >
-    >
-  >
->
-''')
-    print(f.name)
+trial = LocalProject('ParityQA')
+trial.muted('ParityQA', [trial.block('parity-check.jsfx', src)])

@@ -19,8 +19,8 @@ for name in files:
         source = (root/name).read_text()
         if re.search(r"\bgfx_(?:getdropfile|showmenu)\s*\(", source):
             input_panels.add(name)
-        for lib in re.findall(r'include\("([^"]+)"\)', source):
-            assert 'Effects/'+lib in files, (name,lib)
+        for lib in native_source.libraries(name, source):
+            assert 'Effects/'+lib.name in files, (name,lib)
     assert not name.lower().endswith(('.ini', '.reaperthemezip', '-check.jsfx', '-check.jsfx-inc', '.rpp-bak', '.reapeaks')), name
     if name.endswith('.md'):
         for target in re.findall(r'\]\(([^)#]+)', (root/name).read_text()):
@@ -47,7 +47,13 @@ index = (fx/'Names.md').read_text().split('## 現在の名前')[1].split('## 名
 assert sorted(word for row in index.splitlines() if row.startswith('|') for word in re.findall(r'(?:Pudding )?[A-Za-z]+',row.split('|')[2])) == sorted(native_source.STEMS)
 assert not re.search(r'spl[01]\s*[-+*/]?=',native_source.source(fx/'parfait.jsfx'))
 # A shared display must not pull the convolution engine into unrelated FX.
-assert {name for name in modules if 'import impulse.jsfx-inc' in (fx/name).read_text()} == {
+def dependents(library):
+    return {name for name in modules if fx/library in
+            native_source.libraries(name, (fx/name).read_text())}
+
+
+assert dependents('capture.jsfx-inc') == {'slice.jsfx','granita.jsfx'}
+assert dependents('impulse.jsfx-inc') == {
     'ganache.jsfx', 'charlotte.jsfx', 'assort.jsfx'}
 for name in modules:
     source = native_source.source(fx / name)
@@ -80,7 +86,8 @@ for name in modules:
             defined.update('pf_box_'+n for n in re.findall(r'^fields\("(\w+)"',body,re.M))
         missing = set(re.findall(r'\b(pf_\w+)\s*\(',code))-defined
         assert not missing, (name,origin,missing)
-    for part in re.findall(r'^import (\S+)', source, re.M):
+    for part, _ in native_source.dependencies(source):
+        if not part: continue
         assert part.endswith('.jsfx-inc') and 'Effects/' + part in files, (name, part)
         check_functions((fx/part).read_text(), part)
     check_functions(source, name)
@@ -124,7 +131,8 @@ total = 0
 for filename in sorted(modules):
     label = native_source.product_name(Path(filename).stem)
     body = native_source.host_sections(fx/filename)
-    for lib in re.findall(r'^import (\S+)',body,re.M):
+    for lib, _ in native_source.dependencies(body):
+        if not lib: continue
         body += '\n'+(fx/lib).read_text()
     names = [n for n in re.findall(r'ui_entry\("([^"]+)"',body) if n!='Init']
     if filename in banks:

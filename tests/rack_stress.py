@@ -1,21 +1,14 @@
 """Make a silent REAPER fixture. Run one case per FX at each simulated rate.
 DSP uses the production source with srate replaced locally, never the device rate.
 """
-from pathlib import Path
+from probe_project import LocalProject
+from native_source import fx
 import native_source
 import re
-import sys
-import tempfile
 
-fx=Path(__file__).resolve().parents[1]/'Effects'
-fixture=fx/'stress-check.jsfx'
 header='desc:Rack Stress QA\n'
-if '--clean' in sys.argv:
-    if fixture.exists() and fixture.read_text().startswith(header):
-        fixture.unlink()
-    sys.exit()
 
-host=native_source.source(fx/'assort.jsfx').split('import preset')[0]
+host=native_source.source(fx/'assort.jsfx').split('import panel.jsfx-inc')[0]
 parts=[]
 for name in re.findall(r'^import (\S+)',host,re.M):
     source=(fx/name).read_text()
@@ -106,22 +99,5 @@ gfx_x=18; gfx_y=100; gfx_printf("Slowest 4096 samples incl. setup   %s   %.2f ms
 gfx_x=18; gfx_y=185; gfx_printf("Parallel IR %d/1    Error %.8f",qa_pair,qa_err);
 gfx_x=18; gfx_y=142; gfx_drawstr(#errors);
 '''.replace('COUNT',str(count))
-with fixture.open('x') as f:
-    f.write(src)
-with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='StressQA',delete=False) as f:
-    f.write('''<REAPER_PROJECT 0.1 "7.35" 0
-  TEMPO 120 4 4
-  <TRACK
-    MAINSEND 0 0
-    <FXCHAIN
-      SHOW 1
-      LASTSEL 0
-      BYPASS 0 0 0
-      <JS "petit-fours/stress-check.jsfx" ""
-        -
-      >
-    >
-  >
->
-''')
-    print(f.name)
+trial = LocalProject('StressQA')
+trial.muted('StressQA', [trial.block('stress-check.jsfx', src)])

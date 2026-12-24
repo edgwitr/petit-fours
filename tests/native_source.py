@@ -5,6 +5,30 @@ import re
 fx = Path(__file__).resolve().parents[1]/'Effects'
 
 
+def dependencies(code):
+    """Direct import/include edges in declaration order."""
+    return re.findall(r'^[ \t]*import[ \t]+(\S+)|include\("([^"]+)"\)', code, re.M)
+
+
+def libraries(name, code, directory=fx):
+    """Resolve nested dependencies once, reporting the path to a missing file."""
+    seen = set()
+
+    def visit(text, chain):
+        for imported, included in dependencies(text):
+            lib = imported or included
+            if lib in seen:
+                continue
+            path = directory/lib
+            if not re.fullmatch(r'[\w.-]+\.jsfx-inc', lib) or not path.is_file():
+                raise FileNotFoundError(' -> '.join((*chain, lib)))
+            seen.add(lib)
+            yield path
+            yield from visit(path.read_text(), (*chain, lib))
+
+    yield from visit(code, (name,))
+
+
 # Former Theme slots stay vacant so automation and parameter links keep their IDs.
 HOLES = {'ganache':[4], 'cinnamon':[8], 'biscuit':[14],
              'icing':[2], 'patisserie':[2], 'wafer':[2], 'peel':[9], 'pearl':[6],

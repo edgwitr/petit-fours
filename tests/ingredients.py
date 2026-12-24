@@ -1,19 +1,11 @@
-"""Open the muted RPP in REAPER. Check both panels, save, reopen, then --clean."""
-from pathlib import Path
-import tempfile
-import sys
+"""Open the muted RPP in REAPER. Check both panels, save, reopen."""
+from probe_project import LocalProject
 from native_source import fx
 
-# Keep the audio thread idle while the test drives each host from @gfx.
-
-project = '<REAPER_PROJECT 0.1 "7.86" 0\n  <TRACK\n    MAINSEND 0 0\n    <FXCHAIN\n      SHOW 1\n      LASTSEL 0\n'
+trial = LocalProject('Ingredients')
+blocks = []
 for host in ('charlotte','patisserie'):
-    path = fx/(host+'-ingredients-check.jsfx')
     title = 'desc:Ingredients QA '+host
-    if '--clean' in sys.argv:
-        if path.exists() and path.read_text().startswith(title+'\n'):
-            path.unlink()
-        continue
     source = (fx/(host+'.jsfx')).read_text()
     source = title+'\n'+source.split('\n',1)[1]
     head,tail = source.split('@block')
@@ -82,10 +74,5 @@ gfx_set(0,0,0); gfx_rect(0,0,430,42); gfx_set(1,1,1);
 gfx_setfont(1,"Arial",16); gfx_x=8; gfx_y=10;
 gfx_printf("%s  %d/19   Cacao, Almond, Ice:%s",qa_loaded?"Reload":"New",qa_pass,#peaks);
 '''
-    with path.open('x') as out:
-        out.write(code)
-    project += f'      BYPASS 0 0 0\n      <JS "petit-fours/{path.name}" ""\n        -\n      >\n      WAK 0 0\n'
-if '--clean' not in sys.argv:
-    target = Path(tempfile.mkdtemp(prefix='Ingredients-'))/'Ingredients.RPP'
-    target.write_text(project+'    >\n  >\n>\n')
-    print(target)
+    blocks.append(trial.block(host+'-ingredients-check.jsfx', code))
+trial.muted('Ingredients', blocks)

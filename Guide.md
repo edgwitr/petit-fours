@@ -518,7 +518,9 @@ Milk を Churro の前に置き、REAPER のパラメーターリンクで Milk 
 
 [SugarKeys.RPP](Examples/SugarKeys.RPP) では 1 本の長い C4 を REAPER のパラメータリンクで演奏する。Sesame のステップを描き替えると、音程とリズムが一緒に変わる。Biscuit は別トラックでドラムを担当する。
 
-- **Tapioca** は Input の 50% を Center とし、0〜100% を ±Span の範囲に変換して音階に合わせる。Out は MIDI ノート番号を 127 で割った値を百分率で出す。Tune は C4（60）からの差を ±24 半音に収めて Churro の Tune に送る。MIDI ノートは生成しない。
+- **Tapioca** は Input の 50% を Center とし、0〜100% を ±Span の範囲に変換して音階に合わせる。Out は MIDI ノート番号を 127 で割った値を百分率で出す。Tune は C4（60）からの差を ±24 半音に収めて Churro の Tune に送る。
+  - MIDI を補正するときは音源の前に単体 Tapioca を置き、上部の **Thru**（初期値）を **MIDI Snap** に切り替え、Scale と Root を選ぶ。最寄りの音へ移し、同距離なら高い方を選ぶ。Center・Span は CV 専用。Patisserie 内では従来どおり CV を補正する。
+  - 同じバス・チャンネルで同じ音に重なると、最初の強さで鳴り、最後の離鍵で止まる。例として C Major で C♯ と D を押すと D が一つ鳴る。押したまま設定を変えても離鍵先は変わらない。
 - **Poppy** の Cycle は拍単位。Song は再生位置に同期し、Free はテンポに合わせて位相を進め続ける。Width を上げると音が長くなる。
 - **Millet** は REAPER のパラメータリンクで Poppy の Out を Clock に受け、打点を均等に散らす。単体版のリンクはブロック単位なので、短いパルスを取りこぼす場合はサンプル単位で処理する Patisserie を使う。
 - **Scoop** は Select が正なら B、それ以外は A を Out に送る。**Molasses** は Input の上昇と下降の速さを別々に制限する。単体版は 0〜100% を REAPER のパラメータリンクでブロックごとに受け渡す。負の値やサンプル単位の制御には Patisserie を使う。

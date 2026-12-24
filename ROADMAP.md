@@ -1,6 +1,6 @@
 # Petit Fours 開発ロードマップ
 
-2026-12-24 更新。**第一期の設計課題は完了。第二期は第 1 項の物理モデリングを進行中。** 試聴の合間に[プロジェクト構造の改善](#第二期の並行作業とプロジェクト構造の改善)を進める。分野別の残件と配布前の確認は引き続き追跡する。
+2026-12-24 更新。**第一期の設計課題は完了。第二期は①物理モデリングと② MIDI の比較を並行中。** 試聴の合間に[プロジェクト構造の改善](#第二期の並行作業とプロジェクト構造の改善)を進める。分野別の残件と配布前の確認は引き続き追跡する。
 
 [実装記録](DEVELOPMENT-HISTORY.md) ｜ [実機確認](GUI-CHECKS.md) ｜ [検査の実行](tests/README.md) ｜ [制作・試奏のルール](AGENTS.md) ｜ [操作の棚卸し](Design/Simplicity.md) ｜ [製品比較の記録](Design/ProductAudit.md)
 
@@ -16,7 +16,7 @@
 ### 第二期　楽器の音と制作の部品
 
 1. **進行中**　[物理モデリング](#物理モデリング)。Mallet は音板 4 種を試作済み。Pudding Piano は [W の実測](DEVELOPMENT-HISTORY.md#pudding-piano-w-の音域別比較2026-12-24)と試聴評価 78 点を次の比較基準にする。Cello と Bow は一旦保留。
-2. **次の比較**　[MIDI の拡充候補](#音楽を組み立てる部品)を比較する。分散和音、コード生成、音階補正、強弱・タイミング、反復、確率を同じ短いフレーズで試す。REAPER 同梱 FX だけで完結する操作は設定例に残す。足りない機能は用途を記録し、単体版と Patisserie で共有できる計算を切り出せるか検討する。候補ごとに採用・保留・標準機能で充足を決める。
+2. **実機比較済み・制作検証待ち**　[MIDI の拡充候補](#音楽を組み立てる部品)。単体 Tapioca に MIDI Snap を追加。次は既存曲で使い、同音への集約と再打鍵の扱いを確認する。外部入力の確率処理は用途が固まるまで保留。
 3. **その後**　採用した部品を実際の曲で検証し、[音色・デモと配布](#演奏導入リリース)へつなぐ。Pantry の移設確認、Lua のキー対応表、Waffle の実出力測定は分野別に残す。新しい制作画面を前提にしない。
 
 ### 第二期の並行作業とプロジェクト構造の改善
@@ -26,23 +26,24 @@
 #### 1. 検査用ファイルを製品から分離する
 
 - [x] [LocalProject](tests/probe_project.py) に 15 本の生成処理を移行。[18 条件](tests/local_projects.py)を各 2 回生成し、製品側の Effects が変わらないことを確認。
-- [ ] **最優先　統合試験の参照切れを修正する。** [hosts.py](tests/hosts.py) は子の RPP から FX の記述だけを抜き出す。Assort と Charlotte の検査用 JSFX はそれぞれ子の Effects に存在し、統合先には存在しないことを一時フォルダで確認した。統合先に検査用 JSFX と依存ファイルを集める。同名で中身が違う場合は停止する。製品 4 本はインストール先を参照したまま、検査 6 件を含む全 10 件を REAPER で開けること。子の作業フォルダを外しても再読込できること。
-- [ ] `--clean` を含む検査スクリプトは 22 本。まず上記の親と [Patisserie](tests/patisserie_gui.py)・[FX 比較](tests/fx_parity.py)・[ラック負荷](tests/rack_stress.py) を一緒に移す。残りは出力先と削除対象で分類する。[IR 移設試験](tests/portable_ir.py) は移設先に検査コードだけを渡し、元の WAV を参照できない条件を守る。移行ごとに連続生成と保存・再読込を検査する。
+- [x] [統合試験](tests/hosts.py) は子の検査 6 件と依存ファイルを集め、同名で内容が違えば停止。子フォルダを破棄後、インストール済み製品 4 本を含む全 10 件を REAPER 7.86 で開き直した。全ラックの数値再測定は別途行う。
+- [x] 統合試験、Patisserie、FX 比較、ラック負荷、発振器検査を移行。MIDI 比較を含む計 25 条件を各 2 回生成。製品側への書き込みなし。
+- [ ] 残る `--clean` 付き 17 本は GUI・リンク、保存・Undo、素材を伴う移設試験の順で移行。各 RPP の保存・再読込も確認する。[IR 移設試験](tests/portable_ir.py) は検査コードだけを移し、元の WAV を参照できない条件を守る。
 
 #### 2. 製品定義とホストの重複を減らす
 
-- [ ] 最初の対象は Almond の減衰係数。`exp(-値*0.03/srate)` が [Torte](Effects/torte.jsfx)、[Charlotte](Effects/recipe-stack-rows.jsfx-inc)、[Patisserie](Effects/recipe-pastry.jsfx-inc) にある。3 者が既に読む [additive](Effects/additive.jsfx-inc) に変換だけを置く。最小・初期・最大値を 48 / 96 kHz で比較し、各ホストの平滑化と保存値を維持する。
-- [ ] Cacao と Almond の表を引く `16 * code` は初期化と両ホストに分散している。[ingredients](Effects/ingredients.jsfx-inc) に表の配置を閉じ込め、各 9 通りの音と保存・復元を[両ホストで確認](tests/ingredients.py)する。Charlotte の自動加算、Patisserie の端子、各ホストの保存 ID とノブ位置は個別に保つ。
+- [x] Almond の減衰式を [additive](Effects/additive.jsfx-inc) に集約。Torte・Charlotte・Patisserie の旧式と引数置換後の式を照合し、48 / 96 kHz、0・12・100% の計 18 条件で係数一致。平滑化と保存値は従来どおり。
+- [x] [ingredients](Effects/ingredients.jsfx-inc) に Cacao・Almond の表の位置計算を集約。[両ホスト](tests/ingredients.py) で各 9 通りと Ice を検査し、新規・保存後の再読込とも各 19/19。保存 ID とノブ位置は維持。
 
 #### 3. モジュール間の依存関係を確認する
 
-- [ ] [配布検査](tests/package.py) の読み込み順・関数参照の確認と、[試験生成](tests/probe_project.py) の依存ファイル収集で import と include の読み取り方を揃える。直接参照と間接参照を区別し、欠落時は「製品 → 部品 → 欠けたファイル」を表示する。検査側は独立した照合を残し、入れ子の include を欠いた場合に失敗することを確かめる。
-- [ ] 95 製品ごとに必要な部品を確認する。まず [Tart と Granita](Effects/capture.jsfx-inc) の再生処理の分離と、Ganache・Charlotte・Assort に限定した畳み込み処理の検査を基準にする。共通化の前後で単体版に他製品の DSP や画面部品が増えていないことを確認する。
+- [x] 配布検査と試験生成で [import・include の探索](tests/native_source.py) を共用。欠落経路を表示し、入れ子の欠落と同名衝突を[独立検査](tests/local_projects.py)で確認。
+- [x] 95 製品で変更前後の依存先が一致。[配布検査](tests/package.py) で間接参照も含め capture を Tart・Granita、impulse を Ganache・Charlotte・Assort に限定。
 
 #### 4. ファイルと文書の置き場所を揃える
 
 - [x] 開発順には現在の比較基準と次の判断を残し、ピアノの試作履歴は[実装記録](DEVELOPMENT-HISTORY.md)、検査の入口は[検査手順](tests/README.md)に集約。
-- [ ] [登録手順](Effects/README.md#recipe-への登録)、[製品と保存 ID](Effects/Recipe.md)、[操作ガイド](Guide.md)、[設計資料](Design/Hosts.md) の記載範囲を明示する。製品を 1 件追加する手順をたどり、同じ一覧の手更新を減らす。[製品検査](tests/products.py)と配布検査で名前・ID・リンクを照合する。RPP と FXChain が参照する製品ファイルの移動は行わない。
+- [x] [登録手順](Effects/README.md#recipe-への登録) に文書の役割を明記。製品名・保存 ID の正本は [Recipe](Effects/Recipe.md)。製品名、ホスト ID、リンクは製品・配布検査で確認。
 
 ### 標準機能の棚卸し
 
@@ -108,7 +109,18 @@
 
 次の順に小さく比較する。共通化するのは計算やデータの意味。MIDI の発音・消音、CV の連続値、Gate の立ち上がりは受け側で扱う。Lua と JSFX にまたがる場合は同じ入力と期待値で検査する。全候補を製品化する前提は置かない。
 
-1. **MIDI**。REAPER 7.86 の同梱 FX を起点にする。Arpeggiator、Chorderizer、Map To Key、Velocity and Timing Humanizer、MIDI Delay、Velocity Control、Note Filter と標準ルーティング、Megababy の確率指定で、分散和音・和音生成・音階補正・揺らぎ・反復・強弱・振り分け・確率を試す。Tapioca と音階を共有する場合は同音への集約、離鍵、途中の移調を検査する。
+1. **MIDI**。REAPER 7.86 の[同一入力による無音比較](tests/midi_compare.py)。チャンネル 2 の 61・62 と 3 の 61 を保持し、離鍵と CC64 を送った。以下はイベント比較に基づく判断。タイミング精度と確率の分布は未測定。
+
+   | 用途 | 判断と設定例 |
+   | --- | --- |
+   | 分散和音・和音生成 | 単一チャンネルなら同梱 Arpeggiator の Up、Rate 1、Chorderizer の +4 / +7。どちらも今回の出力は ch 1。 |
+   | 音階補正 | Map To Key の C では 3 音とも ch 1 の 62。複数チャンネルを保持する用途に単体 [Tapioca](Effects/pearl.jsfx) の MIDI Snap を採用。同じ ch の同音だけを束ねた。Patisserie とは [音階と最近音の計算](Effects/pitch.jsfx-inc) を共有。 |
+   | 強弱・タイミング | 同梱 Velocity Control の倍率 0.5 で 83 → 41、87 → 43。揺らぎは Velocity and Timing Humanizer、一定の遅れは MIDI Delay の 50 ms。 |
+   | 反復 | 同梱 Note Repeater の Size 1 beat。出力は ch 1。複数 ch の反復は保留。 |
+   | 振り分け | 同梱 Note Filter の下限 62、CC 通過。特定音の移送は Route Note To Channel で 61 → ch 5、トラック間は標準 Send。 |
+   | 確率 | 自前のステップ列には Megababy の確率指定を使う。空パターンでは入力が通過。外部入力を確率で間引く処理は用途待ち。 |
+
+   - [x] MIDI Snap の出力 6 イベントが一致。離鍵まで補正先を固定。内部試験でモード変更、再打鍵、別バス、ポリフォニック・プレッシャー、All Notes Off も検査。
    - [x] [ユークリッドリズム](Actions/waffle/rhythm.lua) の打点と MIDI 変換を分離し、[Waffle の読み書きで検査](tests/rhythm.lua)。1〜128 分割、休符、全打、回転を含む。単独の Lua 試作。
    - [x] [Rhythm](Actions/README.md#リズムを作る) から Waffle の空セルと標準 MIDI アイテムへ出力。[REAPER 7.86 の無音試験](tests/rhythm_reaper.lua) で Biscuit の 13 分割 5 打を 960 PPQ で比較し、ティック単位の丸めを統一。既存セル・アイテムの保護、Undo / Redo、保存後の再読込を確認した。音声の比較は未実施。
 2. **モジュラー**

@@ -6,7 +6,8 @@ import subprocess
 import sys
 import tempfile
 
-from native_source import fx, PRODUCTS
+from native_source import fx, PRODUCTS, libraries
+from probe_project import LocalProject
 
 tests = Path(__file__).resolve().parent
 cases = [
@@ -14,7 +15,8 @@ cases = [
     'standalone', 'midi', 'load', 'source_parity HEAD', 'charlotte_groups',
     'charlotte_automation', 'charlotte_sift_undo', 'charlotte_gui',
     'charlotte_gui --light', 'assort_gui', 'assort_gui --stripe', 'cinnamon',
-    'mint_gui', 'sprout_gui',
+    'mint_gui', 'sprout_gui', 'patisserie_gui', 'patisserie_gui --wide',
+    'fx_parity', 'rack_stress', 'hosts', 'ingredients', 'midi_compare',
 ]
 
 
@@ -37,6 +39,13 @@ def check(case, folder):
         assert path.parent == local.parent
         assert 'MAINSEND 0' in text or name == 'piano_attack', case
         refs = re.findall(r'<JS "([^"]+)"', text)
+        if path.name == 'MIDI.RPP':
+            assert sum('/' in ref for ref in refs) == 10
+            refs = [ref for ref in refs if '/' not in ref]
+        if name == 'hosts':
+            assert len(refs)==10 and refs[6:]==['petit-fours/'+p+'.jsfx'
+                for p in ('patisserie','charlotte','assort','ganache')]
+            refs = refs[:6]
         assert refs and all(Path(ref).name == ref for ref in refs), case
         used.update(refs)
     assert used == {p.name for p in local.glob('*.jsfx')}, case
@@ -50,6 +59,24 @@ def check(case, folder):
 
 before = snapshot()
 with tempfile.TemporaryDirectory(prefix='PF projects ') as tmp:
+    folder = Path(tmp)
+    lib = folder/'nested.jsfx-inc'
+    lib.write_text('include("missing.jsfx-inc");')
+    try:
+        list(libraries('fixture', 'import nested.jsfx-inc', folder))
+    except FileNotFoundError as error:
+        assert str(error) == 'fixture -> nested.jsfx-inc -> missing.jsfx-inc'
+    else:
+        raise AssertionError('missing nested include accepted')
+    trial = LocalProject('Conflict', parent=folder)
+    trial.copy(lib)
+    lib.write_text('different')
+    try:
+        trial.copy(lib)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('conflicting dependencies accepted')
     for case in cases:
         first = check(case, Path(tmp))
         assert first != check(case, Path(tmp))
