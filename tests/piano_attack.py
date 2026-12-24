@@ -10,7 +10,7 @@ src = (fx/'financier.jsfx').read_text()
 trial = LocalProject('PianoAttack')
 
 def treble_unison(code):
-    """AB audition only. Read the three existing fundamentals before summing."""
+    """AB and AC auditions. Read the three existing fundamentals before summing."""
     def change(before, after):
         nonlocal code
         assert code.count(before) == 1
@@ -40,14 +40,35 @@ spl1=(piano_out-side)*piano_gain;""")
     return code
 
 
+def sustained_unison(code):
+    """AC: taper the extra sustain away before AB's high treble."""
+    code = code.replace('knock=pf_reserve(voices);', """knock=pf_reserve(voices);
+hold=pf_reserve(2*voices);
+hold_rate=pf_slew(0.32);""")
+    code = code.replace('  k=0; n=1; p[18]=0;', """  // Keep one stable pitch as the outside strings move out of phase.
+  tail=max(0,1-((p[1]-85)/8)^2)^2;
+  hit ? (
+    hold[p/stride]=0;
+    hold[voices+p/stride]=3.1*tail;
+    p[22]*=1-0.8*tail;
+  );
+  k=0; n=1; p[18]=0;""")
+    code = code.replace('life/(loss*(1+0.12*j))',
+                        'life*(n==1 && j==1 ? 1+tail : 1)/(loss*(1+0.12*j))')
+    return code.replace('    upper_sum+=voice*upper_feed[p/stride];', """    hold[p/stride]+=hold_rate*(hold[voices+p/stride]-hold[p/stride]);
+    voice+=modes[7]*hold[p/stride]*p[17]*level;
+    upper_sum+=voice*upper_feed[p/stride];""")
+
+
 # Pass the 71b84df JSFX to audition the full range at the same hardness.
 versions = []
 compare_tail = sys.argv[1:] == ['--tail']
 compare_strike = sys.argv[1:] == ['--strike']
 compare_ring = sys.argv[1:2] == ['--ring']
-reference = compare_ring or sys.argv[1:2] == ['--reference']
+compare_hold = sys.argv[1:2] == ['--hold']
+reference = compare_hold or compare_ring or sys.argv[1:2] == ['--reference']
 if reference and len(sys.argv) > 3:
-    sys.exit('usage: piano_attack.py (--reference | --ring) [DIRECTORY_WITH_IOWA_MF_AIFF]')
+    sys.exit('usage: piano_attack.py (--reference | --ring | --hold) [DIRECTORY_WITH_IOWA_MF_AIFF]')
 compare_board = reference or sys.argv[1:] == ['--board']
 if not (compare_board or compare_tail or compare_strike) and len(sys.argv)>1:
     versions.append(('T Strings', Path(sys.argv[1]).read_text()))
@@ -104,14 +125,26 @@ if compare_board:
             ('E7', 100, '7bade370ef37f110', 4463, -49.08, -35.5, -35.4),
         ]
         filename = 'Piano-Reference.RPP'
+        ab_levels = {100: -34.92, 96: -30.81, 93: -30.99, 88: -29.40, 84: -30.85}
         if compare_ring:
             filename = 'Piano-Ring.RPP'
             versions = [('AA', wider), ('AB', treble_unison(wider))]
-            takes.reverse()
-            ab_levels = {100: -34.92, 96: -30.81, 93: -30.99, 88: -29.40, 84: -30.85}
+            takes = [(note, key, digest, frame, recorded, aa, ab_levels[key])
+                     for note, key, digest, frame, recorded, w, aa in reversed(takes)]
+        elif compare_hold:
+            filename = 'Piano-Hold.RPP'
+            ab = treble_unison(wider)
+            versions = [('AB', ab), ('AC', sustained_unison(ab))]
+            takes = [
+                ('C6', 84, '897480810c72f06e', 13295, -42.78, -30.85, -28.68),
+                ('E6', 88, '04994729611273ff', 8743, -38.99, -29.40, -28.10),
+                ('D6', 86, 'ea88c70c5289721d', 11031, -41.47, -30.40, -28.52),
+                ('A5', 81, 'e846a6c12058ec8b', 10052, -40.22, -31.77, -30.45),
+                ('G6', 91, '4ba2516bd67b315b', 8861, -45.49, -30.49, -30.12),
+            ]
         rpp += '  SAMPLERATE 48000 1 0\n  ZOOM 34 0 0\n'
         directory = Path(sys.argv[2]) if len(sys.argv) == 3 else fx.parent/'Examples/Media/Steinway-B'
-        for note, key, digest, frame, recorded, w, aa in takes:
+        for note, key, digest, frame, recorded, *levels in takes:
             path = directory.resolve() / f'mf{note}.aiff'
             if not path.is_file():
                 sys.exit(f'Missing Steinway B reference: {path}')
@@ -119,7 +152,6 @@ if compare_board:
                 sys.exit(f'Uncalibrated recording: {path}')
             # Keep the first 10 ms before the onset. Fade before the next key.
             cases.append((f'{note} Steinway mf', None, (path, frame), recorded))
-            levels = (aa, ab_levels[key]) if compare_ring else (w, aa)
             for (label, code), db in zip(versions, levels):
                 cases.append((f'{note} {label}', code, [(0, 168, key, 90)], db))
     else:
