@@ -25,7 +25,7 @@ cases = [
     'tiramisu_gui', 'tiramisu_gui --undo', 'drops', 'slice_hosts', 'media',
     'ganache', 'ganache --fixed', 'ganache --baseline', 'ganache_hosts',
     'ganache_hosts --drop', 'ganache_hosts --drop --list', 'portable_ir',
-    'fx_parity', 'rack_stress', 'hosts', 'ingredients', 'midi_compare',
+    'ribbon', 'ribbon --panel', 'fx_parity', 'rack_stress', 'hosts', 'ingredients', 'midi_compare',
 ]
 
 
@@ -269,7 +269,7 @@ def check(case, folder):
         assert len(used) == len(PRODUCTS)
     for path in local.iterdir():
         for ref in re.findall(r'(?:^\s*import\s+|include\(")([^"\s]+)', path.read_text(), re.M):
-            if name in ('pattern_gui', 'biscuit_gui', 'nougat_gui') and ref == 'panel.jsfx-inc':
+            if case in ('pattern_gui', 'biscuit_gui', 'nougat_gui', 'ribbon --panel') and ref == 'panel.jsfx-inc':
                 panel = (local/ref).read_text()
                 assert 'qa_cap' in panel and 'mouse_cap' not in panel and 'gfx_showmenu(' not in panel
             elif name == 'drops' and ref == 'panel.jsfx-inc':

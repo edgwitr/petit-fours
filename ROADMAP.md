@@ -10,7 +10,7 @@
 | --- | --- |
 | 第一期・完了したサブ項目 | 計測器 → Waffle の初期パネル → Wet/Dry → ゲインリダクション → Waffle の読み込み |
 | 第一期・完了した[本筋](#設計理念から見直す七つの課題) | 端子仕様、Charlotte の専用枠撤廃、発音部品の編集、Waffle の操作、素材の再利用、録音処理の整理まで完了 |
-| 分野別の課題 | [作曲と連携](#音楽を組み立てる部品) ｜ [Lua 設定とモーダル操作](#lua-設定とモーダル操作) ｜ [素材管理](#素材をプロジェクトと一緒に持ち運ぶ) ｜ [制作画面](#制作画面とクリップ) ｜ [物理モデリング](#物理モデリング) |
+| 分野別の課題 | [エフェクト](#音作りに使うエフェクト) ｜ [作曲と連携](#音楽を組み立てる部品) ｜ [Lua 設定とモーダル操作](#lua-設定とモーダル操作) ｜ [素材管理](#素材をプロジェクトと一緒に持ち運ぶ) ｜ [制作画面](#制作画面とクリップ) ｜ [物理モデリング](#物理モデリング) |
 | 製品仕様が固まったら | [音色とデモの制作・配布確認](#演奏導入リリース) |
 
 ### 第二期　楽器の音と制作の部品
@@ -107,6 +107,31 @@
 - [x] ★★☆ **[Tart と Granita](Effects/capture.jsfx-inc) の共通処理を絞る。** 録音・保存・MIDI・エンベロープを共有。Tart は Oat、Granita は Ice だけを読み込む。[実機で録音と再読み込み、変更前後の波形を確認](GUI-CHECKS.md#tart-と-granita-の再生処理)。
 
 ## 分野別の課題
+
+### 音作りに使うエフェクト
+
+[現行の単体・ラック対応表](Effects/FX.md) と [Kilohearts の製品群](https://kilohearts.com/products/kilohearts_subscription) を照合。公開されている操作と用途を参考に、必要な処理を独自に設計する。REAPER 同梱 FX と既存の組み合わせを先に試す。単体・Assort・Charlotte で計算とパラメーターを共有し、試聴前に無音、急変、左右、保存、処理負荷を確認する。
+
+#### 先に数値で確かめるもの
+
+- [x] **位相分散**　[Disperser](https://kilohearts.com/products/disperser) を参考に [Ribbon](Effects/ribbon.jsfx) を追加。固定角を指定する同梱 Phase Rotator、原音と混ぜて谷を動かす Twist と使い分ける。[実測](GUI-CHECKS.md#ribbon-の位相分散2026-12-25)は単体・両ラックで一致。
+- [ ] Ribbon をキックとベースで試聴し、Center と Q の初期値、低域での余韻、ピークの変化を評価する。
+- [ ] **上下方向の圧縮と伸張**　[Dynamics](https://kilohearts.com/products/dynamics) の入出力曲線を参考に、Press・Shell と検出器を共有できるか確認する。小音量の持ち上げには上限を設け、無音、しきい値の前後、左右連動を検査する。
+- [ ] **3 帯域の圧縮**　[Xfer OTT](https://xferrecords.com/freeware) と [Live の Multiband Dynamics](https://www.ableton.com/en/manual/live-audio-effect-reference/) を参考に、上下方向の圧縮を低・中・高に適用。Nougat は簡易 2 帯域版として残す。Depth、Time、Upward、Downward、Tone、Output の 6 ノブを試す。Depth 0 の原音一致、境界周波数、残響とノイズの持ち上がりを確認する。
+- [ ] **高速ダッキング**　[Compactor](https://kilohearts.com/products/compactor) を参考に、Key 3/4 の瞬間値でベースを避ける。Press の Duck と同じキーで比較。先読みを使う場合は並列経路と遅延補正も検査する。
+- [ ] **帯域別レーン**　[Multipass](https://kilohearts.com/products/multipass) を参考に、まず同梱 3BandSplitter / Joiner と Assort の並列 Strudel を比較。共通の分割点で帯域を動かせる仕組みを 3 帯域から試す。全レーンを素通しにしたときの再合成と遅延差を測る。
+- [ ] **Tape Stop**　Tatin と Bonbon の録音・読出し処理を点検。停止と復帰の速度曲線、バッファの折り返し、切り替え時のピークを検査する。
+
+#### 既存の部品で試すもの
+
+| 参考にするもの | 最初の試作と採用の判断 |
+| --- | --- |
+| [Shaper](https://kilohearts.com/products/shaper)・[Shaper Table](https://kilohearts.com/products/shaper_table) | 描画した入出力曲線 1 枚から始め、Churro のフレーム補間と Caramel の折り返し対策を検討。DC と倍音を測る |
+| Kickstart 2・Trance Gate・ShaperBox・Gross Beat | Icing / Sesame → Salt で音量カーブを作り、外部トリガーと時間操作を別々に評価する |
+| RC-20・Faturator・Decapitator・Saturn | Blancmange、Crumb、Toffee、Mousse のラック音色から試す。入力強弱を保つ歪みと帯域別の歪みは別に比較する |
+| Ladder Filter・Nonlinear Filter・Phase Distortion | Sift との共振の違い、自己発振の上限、入力による位相変調を確認。採否には試聴が必要 |
+| Ensemble・Dual Delay・Channel Mixer・3-Band EQ | Ripple、Madeleine、Spatula、Coulis と標準 FX で不足する操作を絞る。Slice EQ・Carve EQ 相当の多バンド編集は ReaEQ と比較してから決める |
+| [Filter Table](https://kilohearts.com/products/filter_table)・Supermassive・Soothe2・Gullfoss | 周波数応答の補間、長い拡散残響、共振抑制、周波数バランスの自動補正を別々の研究課題とし、CPU 負荷と遅延を測ってから採用する |
 
 ### Patisserie の再設計
 

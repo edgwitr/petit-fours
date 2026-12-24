@@ -2,7 +2,7 @@
 
 FX 追加画面では製品名の後ろに機能名が並ぶ。`Petit Fours reverb` で検索すると、残響を合成する **Mousse (Reverb)** と、IR を使う **Ganache (Convolution Reverb / IR)** が見つかる。古い名前が残るときは FX 追加画面で F5 を押し、チェーンを開き直す。
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全95種。Init を除く239種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全96種。Init を除く239種類の FACTORY プリセットと、11種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -406,6 +406,12 @@ Reel Cream は Jelly → Blancmange → Toffee の直列。Macro 2 で緩いう�
 - Palmier は Drive で波形を折り返し、Round で角を丸める。Toffee は高域を強調してから飽和させ、強調分を戻す。どちらも Tone で高域を調整できる。
 - 単体画面のグラフは変調や波形変換の模式図。音声の実測波形とは異なる。
 
+## Ribbon
+
+キックの立ち上がりやベースの輪郭を変える位相分散 FX。単体と Assort・Charlotte の FX レーンで使える。**Center** で遅らせたい周波数を選び、**Q** を上げるとその周辺の遅れが長くなる。単体版の下段には中心周波数での群遅延を表示する。上限はサンプルレートの 45%。
+
+初期値は 600 Hz、Q 1。まず原音を混ぜずに試す。設定が一定なら周波数ごとの振幅は保たれるが、波形のピークは変わる。並列で原音を足すと位相差で一部の帯域が弱まる。低域で余韻が長すぎる場合は Q を下げる。
+
 ## Assort
 
 **Factory presets → Praline Sundae** からラックを呼び出せる。マクロの位置はホスト側に残る。
@@ -432,7 +438,7 @@ Macro 2 を上げるとフィルターの原音が混ざる。Ripple の Depth �
 Factory presets で Carousel（A の後で B と C を並列処理）、Sugar Glass（リング変調）、Empty rack も選べる。
 プリセットを切り替えても外部のノブと配色は維持する。
 
-- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Donut、Turntable、Pinch、Coulis、Salt、Crumb、Press、Twist、Spatula、Popcorn、Mousse、Caramel、Shell、Crown、Shard、Flan、Jelly、Honeycomb、Palmier、Blancmange、Toffee、Strudel、Nougat、Quince、Sherbet、Brittle、Domino、Fondant、Taffy、Madeleine、Millefeuille、Tatin、Macaron、Fizz、Opera、Bonbon、Gelato、Confetti、Chime、Eclair、Roulade、Brioche、Chantilly、Ganache、Skim、Decaf、Clarify の 50 種。同じ種類も複数挿せる。
+- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Donut、Turntable、Pinch、Coulis、Salt、Crumb、Press、Twist、Spatula、Popcorn、Mousse、Caramel、Shell、Crown、Shard、Flan、Jelly、Honeycomb、Palmier、Blancmange、Toffee、Strudel、Nougat、Quince、Sherbet、Brittle、Domino、Fondant、Taffy、Madeleine、Millefeuille、Tatin、Macaron、Fizz、Opera、Bonbon、Gelato、Confetti、Chime、Eclair、Roulade、Brioche、Chantilly、Ganache、Skim、Decaf、Clarify、Ribbon の 51 種。同じ種類も複数挿せる。
 - 行を選ぶと左下で調整できる。左下の FX 名で置き換え、On でバイパス、**Edit** で上下移動、別レーンの末尾への移動、削除。移動時は変調設定も保持する。
 - A〜D の 4 レーンは左から右へ、各レーン内は上から下へ進む。上部の境界ボタンをクリックすると、その左右が **Serial**（直列）と **Parallel**（並列）で切り替わる。左下の SIGNAL FLOW で全体を確認できる。
 - 並列で結んだレーンは同じ入力を受け、次の直列レーンの手前で合流する。たとえば B+C と C+D を選ぶと A の出力が B、C、D に分かれる。空のレーンは原音を通す。

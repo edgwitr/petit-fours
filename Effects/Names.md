@@ -60,7 +60,7 @@ Cacao、Almond、Ice は Charlotte と Patisserie の両方で選べる。[発�
 | 音量、ダイナミクス | Pinch、Salt、Press、Shell、Crown、Shard、Nougat、Brittle |
 | ステレオ、定位 | Swirl、Spatula、Domino、Fondant、Taffy、Turntable |
 | 歪み、音色変換 | Crumb、Caramel、Donut、Palmier、Toffee、Brioche |
-| 揺れ、回転 | Ripple、Twist、Flan、Jelly、Honeycomb、Blancmange、Roulade |
+| 揺れ、回転 | Ripple、Twist、Ribbon、Flan、Jelly、Honeycomb、Blancmange、Roulade |
 | 時間、空間、粒子 | Popcorn、Mousse、Madeleine、Millefeuille、Tatin、Bonbon、Gelato、Confetti、Ganache |
 | 音程、共鳴、声 | Macaron、Fizz、Opera、Chime、Eclair、Chantilly |
 | 計測 | Loupe |
@@ -81,4 +81,5 @@ Cacao、Almond、Ice は Charlotte と Patisserie の両方で選べる。[発�
 - Scone は基本的なポリシンセ、Cassata はステレオの重なりを作る。Charlotte はジェネレーターと Assort のレーンを組み合わせる独立した系統。Patisserie は空の作業台から部品をつなぐモジュラーシンセ。
 - Turntable はケーキの回転台とパンの動きが重なる。
 - Popcorn と Madeleine は それぞれ拍同期とミリ秒指定のディレイ。Madeleine は過去の音が戻ってくる記憶のイメージ。
+- Ribbon は飴をリボン状に引き伸ばすように、打音の一部を時間方向に広げる。
 - Loupe（ルーペ）は周波数ごとの細部を読む。Skim、Decaf、Clarify は何を取り除くかで選ぶ下ごしらえの道具。

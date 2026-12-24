@@ -49,4 +49,5 @@ include("recipe-ganache.jsfx-inc");
 include("recipe-skim.jsfx-inc");
 include("recipe-decaf.jsfx-inc");
 include("recipe-clarify.jsfx-inc");
+include("recipe-ribbon.jsfx-inc");
 ?>
