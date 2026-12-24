@@ -1,15 +1,8 @@
-"""Open printed project, inspect results, save, reopen and inspect again, then --clean."""
-from pathlib import Path
-import sys
-import tempfile
-from native_source import fx,host_sections
+"""Open printed project, inspect results, save, reopen and inspect again."""
+from probe_project import LocalProject
+from native_source import fx, host_sections
 
-probe=fx/'charlotte-groups-check.jsfx'
 header='desc:Charlotte Group QA'
-if '--clean' in sys.argv:
-    if probe.exists() and probe.read_text().startswith(header):
-        probe.unlink()
-    sys.exit()
 
 source=host_sections(fx/'charlotte.jsfx')
 head,body=source.split('@block')
@@ -72,26 +65,9 @@ function expect(ok,msg) (
   gen_sel=2; sliderchange(-1);
 );
 '''
-with probe.open('x') as out:
-    out.write(head+test.replace('BLOCK',block.replace('pf_midi_block();','')).replace('SAMPLE',sample)+ui+'''
+code = (head+test.replace('BLOCK',block.replace('pf_midi_block();','')).replace('SAMPLE',sample)+ui+'''
 ui_ink(); sprintf(#qa_report,"Group QA %d/%d %s",qa_pass,qa_total,#qa_error);
 ui_text(512,813,#qa_report,3,1);
 ''')
-song='''<REAPER_PROJECT 0.1 "7.86" 0
-  <TRACK
-    MAINSEND 0 0
-    <FXCHAIN
-      SHOW 1
-      LASTSEL 0
-      BYPASS 0 0 0
-      <JS "petit-fours/charlotte.jsfx" ""
-        -
-      >
-      WAK 0 0
-    >
-  >
->
-'''
-project=Path(tempfile.mkdtemp())/'GroupQA.RPP'
-project.write_text(song.replace('MAINSEND 1','MAINSEND 0').replace('petit-fours/charlotte.jsfx','petit-fours/'+probe.name))
-print(project)
+trial = LocalProject('GroupQA')
+trial.muted('GroupQA', [trial.block('charlotte-groups-check.jsfx', code)])

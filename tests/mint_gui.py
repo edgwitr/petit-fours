@@ -1,17 +1,9 @@
 """Open the printed RPP in a new REAPER tab, wait 4 seconds, check footer.
-The test track has no master send. Close the tab before running --clean.
+The test track has no master send.
 """
-from pathlib import Path
-from native_source import probe_source
-import sys
-import tempfile
+from native_source import fx, probe_source
+from probe_project import LocalProject
 
-fx = Path(__file__).resolve().parents[1]/'Effects'
-fixture = fx/'mint-check.jsfx'
-if '--clean' in sys.argv:
-    if fixture.exists() and fixture.read_text().startswith('desc:Cassata QA\n'):
-        fixture.unlink()
-    sys.exit()
 
 src = probe_source((fx/'mint.jsfx').read_text(), 'desc:Cassata QA')
 src = src.replace('import panel.jsfx-inc','').replace('import poly.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n'+(fx/'poly.jsfx-inc').read_text()+'\n',1)
@@ -63,11 +55,5 @@ src+='\n'+'\n'.join(end)+'''
 ui_ink(); sprintf(#qa_msg,"GUI %d/TOTAL  failed %s",qa_pass,#qa_fail);
 ui_text(350,761,#qa_msg,1,0);
 '''.replace('TOTAL',str(len(end)))
-from probe_project import project as make_project
-project=make_project('mint.jsfx').split('  <TRACK\n')[1]
-project=project.replace('MAINSEND 1','MAINSEND 0').replace('mint.jsfx',fixture.name)
-with fixture.open('x') as f:
-    f.write(src)
-with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='MintGUI',delete=False) as f:
-    f.write('<REAPER_PROJECT 0.1 "7.35" 0\n  <TRACK\n'+project+'>\n')
-    print(f.name)
+trial = LocalProject('MintGUI')
+trial.note('MintGUI', 'mint-check.jsfx', src)

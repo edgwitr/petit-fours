@@ -1,21 +1,15 @@
 """Play the temporary muted project from zero. Inspect the footer after 8 s.
-Save, close and --check the RPP, then --clean the generated JSFX.
+Save, close and --check the RPP.
 """
 from pathlib import Path
-from native_source import probe_source
+from native_source import fx, probe_source
 import sys
-import tempfile
+from probe_project import LocalProject
 
 import native_source
 
-root=Path(__file__).resolve().parents[1]
-fx=root/'Effects'
-fixture=fx/'charlotte-automation-check.jsfx'
+
 header='desc:Charlotte Automation QA'
-if '--clean' in sys.argv:
-    if fixture.exists() and fixture.read_text().startswith(header):
-        fixture.unlink()
-    sys.exit()
 
 if '--check' in sys.argv:
     import charlotte
@@ -55,10 +49,5 @@ env='''      <PARMENV 5 0 100 0
         VIS 1 1 1
         ARM 0
 '''+points+'      >\n'
-with fixture.open('x') as f:
-    f.write(src)
-from probe_project import project as make_project
-project=make_project(fixture.name).replace('      WAK',env+'      WAK',1)
-with tempfile.NamedTemporaryFile(mode='w',prefix='MacroAutomation',suffix='.RPP',delete=False) as f:
-    f.write(project)
-    print(f.name)
+trial = LocalProject('MacroAutomation')
+trial.note('MacroAutomation', 'charlotte-automation-check.jsfx', src, state=env)

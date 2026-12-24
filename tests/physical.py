@@ -1,17 +1,11 @@
 """Generate muted REAPER checks from the real instrument sample loops."""
-from pathlib import Path
 import sys
-import tempfile
-from native_source import PHYSICAL, host_sections
+from native_source import fx, PHYSICAL, host_sections
+from probe_project import LocalProject
 
-fx = Path(__file__).resolve().parents[1]/'Effects'
-rate = int(sys.argv[1]) if len(sys.argv)>1 and sys.argv[1]!='--clean' else 0
+rate = int(sys.argv[1]) if len(sys.argv)>1 else 0
+trial = LocalProject('Physical')
 for name in PHYSICAL:
-    dest = fx/(name+'-pitch-check.jsfx')
-    if '--clean' in sys.argv:
-        if dest.exists() and dest.read_text().startswith('desc:Physical QA'):
-            dest.unlink()
-        continue
     code = host_sections(fx/(name+'.jsfx')).split('@gfx')[0]
     header, rest = code.split('@block')
     block, sample = rest.split('@sample')
@@ -643,22 +637,4 @@ gfx_printf("E4 H6/H1 dB    A    %.1f    %.1f    %.1f    %.1f    %.1f",qa_bins[25
 qa_done=1; gfx_x=20; gfx_y=20;
 gfx_printf("'''+name+'''   %d Hz    pitch / release   %s",srate,qa_bad ? "FAIL" : "PASS");
 '''
-    with dest.open('x') as f:
-        f.write(test)
-    with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix=name,delete=False) as f:
-        f.write(f'''<REAPER_PROJECT 0.1 "7.35" 0
-  SAMPLERATE {rate} {int(bool(rate))} 0
-  <TRACK
-    MAINSEND 0
-    <FXCHAIN
-      SHOW 1
-      LASTSEL 0
-      BYPASS 0 0 0
-      <JS "petit-fours/{dest.name}" ""
-        -
-      >
-    >
-  >
->
-''')
-        print(f.name)
+    trial.muted(name, [trial.block(name+'-pitch-check.jsfx', test)], rate)

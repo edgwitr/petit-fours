@@ -319,7 +319,7 @@ REAPER で旧版と新版を Inlay の同一旋律で比較。C4、velocity 100�
 
 - 2026-12-21 [Serenade](Examples/Serenade.RPP) で笛、リード、擦弦を試奏。[導波路](Effects/waveguide.jsfx-inc) の遅延、端数補正、損失を Pudding Guitar と共有。弓の摩擦と吹き口の処理は別々に保った。
 - REAPER 7.86、48 / 96 kHz で MIDI 40・64・88、初期音色、Release 80 ms を検査。Pudding Strings の 48 kHz 高音は弓と弦の計算を 2 倍にして絶対誤差 3.26 → 0.17 セント。両レートでの最大絶対誤差は Pudding Flute 1.78、Pudding Strings 0.80、Pudding Clarinet 2.75 セント。Pudding Guitar は共通化後に 96 kHz で再確認。
-- 試験は `python3 -B tests/physical.py 48000` で生成した RPP を開き、表示周波数と PASS を確認。試験を閉じて `python3 -B tests/physical.py --clean` 後に 96000 でも繰り返す。
+- 試験は `python3 -B tests/physical.py 48000` で生成した RPP を開き、表示周波数と PASS を確認。96000 でも繰り返す。現在は各試験の RPP と同じ場所に検査用 Effects を生成するため、実行の間に掃除は不要。
 
 - 2026-12-21 [Dulcet](Examples/Dulcet.RPP) で Wire と Bronze を同じ旋律で比較。MIDI と発音管理は既存部品を共有。弦の循環と打音の共鳴は処理が異なるので個別に保つ。
 - [音程・離鍵試験](tests/physical.py) は REAPER 7.86、48 kHz、初期音色（離鍵試験は Release 80 ms）、MIDI 40・64・88 で両方合格。音程差の絶対値は最大 0.16 セント。

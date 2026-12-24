@@ -1,17 +1,11 @@
 """Generate an isolated REAPER listening test using project-local JSFX."""
 from pathlib import Path
-import re
-import shutil
-import tempfile
 import sys
+from native_source import fx, probe_source
+from probe_project import LocalProject
 
-fx = Path(__file__).resolve().parents[1] / 'Effects'
-src = (fx / 'financier.jsfx').read_text()
-folder = Path(tempfile.mkdtemp(prefix='PianoAttack-'))
-local = folder / 'Effects'
-local.mkdir()
-for inc in re.findall(r'(?:import |include\(")([\w.-]+\.jsfx-inc)', src):
-    shutil.copy(fx / inc, local / inc)
+src = (fx/'financier.jsfx').read_text()
+trial = LocalProject('PianoAttack')
 
 # Pass the 71b84df JSFX to audition the full range at the same hardness.
 versions = []
@@ -59,7 +53,7 @@ for index, (label, code, sequence) in enumerate(cases):
     position = 2*min(index, held)+4*max(0, index-held)
     notes = midi(sequence, length)
     name = f'PF-Sustain-{index}.jsfx'
-    (local / name).write_text('desc:'+label+'\n'+code.split('\n',1)[1])
+    trial.effect(name, probe_source(code, 'desc:'+label))
     rpp += f'''  MARKER {index+1} {position} "{label}" 0 0 1 B 0
   <TRACK
     NAME "{label}"
@@ -85,6 +79,6 @@ for index, (label, code, sequence) in enumerate(cases):
     >
   >
 '''
-path = folder / 'Sustain.RPP'
+path = trial.folder / 'Sustain.RPP'
 path.write_text(rpp+'>\n')
 print(path)

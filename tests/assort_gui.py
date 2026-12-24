@@ -1,18 +1,11 @@
-"""Open the printed RPP in a fresh REAPER tab. Check the footer, close, run --clean.
+"""Open the printed RPP in a fresh REAPER tab. Check the footer.
 Simulates mouse input and menu choices at the JSFX boundary only.
 """
-from pathlib import Path
-from native_source import probe_source
+from native_source import fx, probe_source
 import sys
-import tempfile
+from probe_project import LocalProject
 
-fx = Path(__file__).resolve().parents[1]/'Effects'
 stripe='--stripe' in sys.argv
-fixture = fx/('assort-stripe-check.jsfx' if stripe else 'assort-check.jsfx')
-if '--clean' in sys.argv:
-    if fixture.exists() and fixture.read_text().startswith('desc:Assort QA\n'):
-        fixture.unlink()
-    sys.exit()
 
 src = probe_source((fx/'assort.jsfx').read_text(), 'desc:Assort QA')
 src = src.replace('import assort-panel.jsfx-inc','').replace('@init',(fx/'assort-panel.jsfx-inc').read_text()+'\n',1)
@@ -602,21 +595,6 @@ qa_frame==26 ? (
 ui_ink(); sprintf(#qa_msg,"QA %d/TOTAL   Fail%s",qa_pass,#qa_fail);
 ui_text(480,725,#qa_msg,1,1);
 '''.replace('TOTAL',str(len(end)+110))
-with fixture.open('x') as f:
-    f.write(src)
-with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='AssortQA',delete=False) as f:
-    f.write("""<REAPER_PROJECT 0.1 "7.35" 0
-  <TRACK
-    MAINSEND 0
-    <FXCHAIN
-      SHOW 1
-      LASTSEL 0
-      BYPASS 0 0 0
-      <JS "petit-fours/assort-check.jsfx" ""
-        0 0 100 0 0 0 0 0 0 0 0
-      >
-    >
-  >
->
-""".replace("assort-check.jsfx",fixture.name))
-    print(f.name)
+trial = LocalProject('AssortQA')
+effect = 'assort-stripe-check.jsfx' if stripe else 'assort-check.jsfx'
+trial.muted('AssortQA', [trial.block(effect, src, '0 0 100 0 0 0 0 0 0 0 0')])

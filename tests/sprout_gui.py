@@ -1,18 +1,10 @@
 """Open the fresh RPP in a new REAPER tab. Check GUI 12/12 before playback.
 Play for 6 seconds and check DSP 12/12. Transport start resets GUI counters.
-The test track has no master send. Close the tab before running --clean.
+The test track has no master send.
 """
-from pathlib import Path
-from native_source import probe_source
-import sys
-import tempfile
+from native_source import fx, probe_source
+from probe_project import LocalProject
 
-fx = Path(__file__).resolve().parents[1]/'Effects'
-fixture = fx/'sprout-check.jsfx'
-if '--clean' in sys.argv:
-    if fixture.exists() and fixture.read_text().startswith('desc:Scone QA\n'):
-        fixture.unlink()
-    sys.exit()
 
 src = probe_source((fx/'sprout.jsfx').read_text(), 'desc:Scone QA')
 src = src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
@@ -89,22 +81,9 @@ play_state&1 && qa_time<12*qa_period ? (
   );
 );
 @gfx 720 486''')
-with fixture.open('x') as f:
-    f.write(src)
-with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='SproutQA',delete=False) as f:
-    f.write("""<REAPER_PROJECT 0.1 "7.35" 0
-  TEMPO 120 4 4
-  <TRACK
-    MAINSEND 0
-    <FXCHAIN
-      SHOW 1
-      LASTSEL 0
-      BYPASS 0 0 0
-      <JS "petit-fours/sprout-check.jsfx" ""
-        0 7 18 1800 20 2 8 330 50 280 -12 0 4 24 0
-      >
-    >
-    <ITEM
+trial = LocalProject('SproutQA')
+block = trial.block('sprout-check.jsfx', src, '0 7 18 1800 20 2 8 330 50 280 -12 0 4 24 0')
+trial.muted('SproutQA', [block], items='''    <ITEM
       POSITION 0
       LENGTH 8
       <SOURCE MIDI
@@ -112,7 +91,4 @@ with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='SproutQA',delete
         E 15360 b0 7b 00
       >
     >
-  >
->
-""")
-    print(f.name)
+''')

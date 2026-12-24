@@ -1,18 +1,15 @@
 """Generate muted REAPER comparisons against a specified Git revision.
-Open the printed projects, check PASS, close them, then run with --clean.
+Open the printed projects, check PASS.
 """
-from pathlib import Path
+from probe_project import LocalProject
 import re
 import subprocess
 import sys
-import tempfile
 from native_source import fx
 
 title='desc:Source parity '
-clean=sys.argv[1:]==['--clean']
-if not clean:
-    revision=subprocess.check_output(['git','rev-parse','--verify',sys.argv[1]+'^{commit}'],text=True).strip()
-    folder=Path(tempfile.mkdtemp(prefix='Sources-'))
+revision=subprocess.check_output(['git','rev-parse','--verify',sys.argv[1]+'^{commit}'],text=True).strip()
+trial = LocalProject('Sources')
 
 def old(name):
     return subprocess.check_output(['git','show',revision+':Effects/'+name],text=True)
@@ -52,10 +49,6 @@ def render(src,reference,clip):
     '''
 
 for name in ('truffle','torte','granita','slice'):
-    probe=fx/(name+'-source-check.jsfx')
-    if clean:
-        if probe.exists() and probe.read_text().startswith(title): probe.unlink()
-        continue
     src=(fx/(name+'.jsfx')).read_text()
     before=old(name+'.jsfx')
     clip=name in ('slice','granita')
@@ -88,22 +81,5 @@ qa_ref=3000000;
 gfx_setfont(1,"Arial",17); gfx_set(1,1,1); gfx_x=12; gfx_y=24;
 gfx_printf("'''+name+'''  %s   peak %.5f   max difference %.12f",qa_done && !qa_bad && qa_peak>0.001 ? "PASS" : "FAIL",qa_peak,qa_diff);
 '''
-    with probe.open('x') as out:
-        out.write(code.replace('spl0=spl1=', 'qa_out='))
-    path=folder/(name+'.RPP')
-    path.write_text(f'''<REAPER_PROJECT 0.1 "7.35" 0
-  SAMPLERATE 48000 1 0
-  <TRACK
-    MAINSEND 0
-    <FXCHAIN
-      SHOW 1
-      LASTSEL 0
-      BYPASS 0 0 0
-      <JS "petit-fours/{probe.name}" ""
-        -
-      >
-    >
-  >
->
-''')
-    print(path)
+    block = trial.block(name+'-source-check.jsfx', code.replace('spl0=spl1=', 'qa_out='))
+    trial.muted(name, [block], 48000)

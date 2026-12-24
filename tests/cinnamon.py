@@ -1,15 +1,10 @@
-"""Muted REAPER probe. Save the tab, run --check PATH, then --clean."""
+"""Muted REAPER probe. Save the tab, run --check PATH."""
 from pathlib import Path
-from probe_project import project as make_project
-import base64, math, re, struct, sys, tempfile, wave, textwrap
+from native_source import fx
+from probe_project import LocalProject, project as make_project
+import base64, math, re, struct, sys, wave, textwrap
 
-fx=Path(__file__).resolve().parents[1]/'Effects'
-probe=fx/'cinnamon-check.jsfx'
 title='desc:Cinnamon QA'
-if '--clean' in sys.argv:
-    if probe.exists() and probe.read_text().startswith(title):
-        probe.unlink()
-    sys.exit()
 if '--check' in sys.argv:
     text=Path(sys.argv[sys.argv.index('--check')+1]).read_text()
     buf=base64.b64decode(re.search(r'<JS_SER(.*?)>',text,re.S)[1])
@@ -36,7 +31,8 @@ if '--check-rates' in sys.argv:
             print(rate,'Hz, A4 and CC1 harmonic ratios',peaks)
     sys.exit()
 
-folder=Path(tempfile.mkdtemp(prefix='Cinnamon-'))
+trial = LocalProject('Cinnamon')
+folder = trial.folder
 if set(sys.argv) & {'--demo','--hosts','--rates'}:
     # Generate an editable study in a temporary project, never a factory sample.
     points=[]
@@ -196,7 +192,4 @@ qa==19 ? (
 );
 '''.replace('FOLDER',str(folder)))
 source+='\nui_ink(); sprintf(#qa,"QA %d/%d  25 frames %.2f ms %s",passed,total,build_ms,#errors); ui_text(285,470,#qa,3,0);\n'
-with probe.open('x') as f: f.write(source)
-project=folder/'CinnamonQA.RPP'
-project.write_text(make_project('cinnamon.jsfx').replace('cinnamon.jsfx','cinnamon-check.jsfx').replace('MAINSEND 1','MAINSEND 0'))
-print(project)
+trial.note('CinnamonQA', 'cinnamon-check.jsfx', source)

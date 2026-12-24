@@ -1,24 +1,18 @@
-"""Open printed muted RPPs in REAPER. Read the FX, close, then run with --clean.
+"""Open printed muted RPPs in REAPER. Read the FX.
 Measure on the GUI thread, not in the audio callback. One chord per frame.
 """
 import argparse
 import re
-import tempfile
-from pathlib import Path
+from probe_project import LocalProject
 from native_source import fx, preset_bank
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--velocity', type=int, default=127)
-parser.add_argument('--clean', action='store_true')
 args = parser.parse_args()
 if not 1 <= args.velocity <= 127:
     parser.error('Velocity must be in 1..127')
-probe = fx/'financier-load-check.jsfx'
+trial = LocalProject('Piano')
 title = 'desc:Piano load QA\n'
-if args.clean:
-    if probe.exists() and probe.read_text().startswith(title):
-        probe.unlink()
-    raise SystemExit
 
 src = (fx/'financier.jsfx').read_text()
 head, tail = src.split('@block')
@@ -37,8 +31,7 @@ for i, (name, values) in enumerate(rows.items()):
         f'qa_param[{j}]={v};' for j,v in enumerate(values,1)) + ');\n'
 block = re.sub(r'slider(\d)', r'qa_param[\1]', block)
 sample = re.sub(r'slider(\d)', r'qa_param[\1]', sample)
-with probe.open('x') as f:
-    f.write(title+head.split('\n',1)[1]+'''
+code = (title+head.split('\n',1)[1]+'''
 qa_velocity='''+str(args.velocity)+''';
 qa_param=pf_reserve(7);
 qa_keys=pf_reserve(8);
@@ -97,22 +90,6 @@ loop(6,
   qa_row+=1;
 );
 ''')
-folder = Path(tempfile.mkdtemp(prefix='Piano-'))
+probe = trial.block('financier-load-check.jsfx', code)
 for rate in (48000,96000):
-    path = folder/f'Piano{rate}.RPP'
-    path.write_text(f'''<REAPER_PROJECT 0.1 "7.35" 0
-  SAMPLERATE {rate} 1 0
-  <TRACK
-    MAINSEND 0
-    <FXCHAIN
-      SHOW 1
-      LASTSEL 0
-      BYPASS 0 0 0
-      <JS "petit-fours/{probe.name}" ""
-        -
-      >
-    >
-  >
->
-''')
-    print(path)
+    trial.muted(f'Piano{rate}', [probe], rate)

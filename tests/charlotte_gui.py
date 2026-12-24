@@ -1,21 +1,13 @@
 """Build a temporary REAPER fixture. Replay logical input at the JSFX
 boundary only, then monitor real mouse input and display what JSFX receives.
-Menu results are simulated throughout. No system mouse events. Run with --clean after closing the test project.
+Menu results are simulated throughout. No system mouse events.
 """
-from pathlib import Path
-from native_source import probe_source
+from native_source import fx, probe_source
 import native_source
 import sys
-import tempfile
+from probe_project import LocalProject
 
-root = Path(__file__).resolve().parents[1]
-fx = root / 'Effects'
 light='--light' in sys.argv
-fixture = fx / ('charlotte-light-check.jsfx' if light else 'charlotte-routing-check.jsfx')
-if '--clean' in sys.argv:
-    if fixture.exists() and fixture.read_text().startswith('desc:Charlotte GUI check\n'):
-        fixture.unlink()
-    sys.exit()
 
 frames = []
 def click(x,y,test='',menu=0,button=1,dy=0):
@@ -273,22 +265,6 @@ ui_text(435,813,#qa_msg,3,1);
 '''.replace('TOTAL',str(sum(block.count('qa_pass+=1') for block in end)))
 src=src.replace('gmem=PetitFoursTheme','gmem=CharlotteRoutingQA'+str(int(light)))
 src=src.replace('@gfx 1330 830',('@gfx 985 615' if light else '@gfx 1330 830')+'\ngmem[0]='+str(2 if light else 1)+';')
-with fixture.open('x') as f:
-    f.write(src)
-with tempfile.NamedTemporaryFile(mode='w',suffix='.RPP',prefix='CharlotteGUI',delete=False) as f:
-    f.write(f"""<REAPER_PROJECT 0.1 "7.86" 0
-  <TRACK
-    MAINSEND 0 0
-    <FXCHAIN
-      SHOW 1
-      LASTSEL 0
-      BYPASS 0 0 0
-      <JS "petit-fours/{fixture.name}" ""
-        -
-      >
-      WAK 0 0
-    >
-  >
->
-""")
-    print(f.name)
+trial = LocalProject('CharlotteGUI')
+effect = 'charlotte-light-check.jsfx' if light else 'charlotte-routing-check.jsfx'
+trial.muted('CharlotteGUI', [trial.block(effect, src)])

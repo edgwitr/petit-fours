@@ -1,10 +1,10 @@
-"""Open the printed muted project, save once, close, then --check PATH and --clean."""
+"""Open the printed muted project, save once, close, then --check PATH."""
 import base64
 from pathlib import Path
 import re
 import struct
 import sys
-import tempfile
+from probe_project import LocalProject
 from native_source import fx
 
 hosts = sorted(p for p in fx.glob('*.jsfx') if not p.name.endswith('-check.jsfx')
@@ -43,20 +43,12 @@ spl0=spl1=0;
 @serialize
 file_var(0,qa_fifo); file_var(0,qa_pedal); file_var(0,qa_wheel);
 """
-blocks=[]
+trial = LocalProject('KeysQA')
+blocks = []
 for p in hosts:
-    probe=fx/(p.stem+'-midi-check.jsfx')
     title='desc:MIDI QA '+p.stem
-    if '--clean' in sys.argv:
-        if probe.exists() and probe.read_text().startswith(title+'\n'):
-            probe.unlink()
-        continue
     body=p.read_text().split('\n',1)[1].split('@gfx')[0]
     body=re.sub(r'@serialize.*?@block','@block',body,flags=re.S)
-    with probe.open('x') as out:
-        out.write(title+'\n'+body.replace('@sample\n',events)+result)
-    blocks.append(f'      BYPASS 0 0 0\n      <JS "petit-fours/{probe.name}" ""\n        -\n      >\n      WAK 0 0\n')
-if blocks:
-    path=Path(tempfile.mkdtemp(prefix='Midi-'))/'KeysQA.RPP'
-    path.write_text('<REAPER_PROJECT 0.1 "7.35" 0\n  <TRACK\n    MAINSEND 0 0\n    <FXCHAIN\n'+''.join(blocks)+'    >\n  >\n>\n')
-    print(path)
+    code = title+'\n'+body.replace('@sample\n',events)+result
+    blocks.append(trial.block(p.stem+'-midi-check.jsfx', code))
+trial.muted('KeysQA', blocks, show=False)

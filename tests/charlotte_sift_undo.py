@@ -1,20 +1,15 @@
 """Open the muted test project, wait for the first Sift to disappear.
 Save, undo Edit FX (skip Close FX chain), save, redo and save.
-Run --check PROJECT with timestamped Backups, then close and --clean.
+Run --check PROJECT with timestamped Backups, then close.
 """
 from pathlib import Path
-from native_source import probe_source
+from native_source import fx, probe_source
 from charlotte import read_states, LANE, ROWS, LINKS
 import sys
-import tempfile
+from probe_project import LocalProject
 
-root=Path(__file__).resolve().parents[1]
-fixture=root/'Effects/charlotte-sift-undo-check.jsfx'
+
 header='desc:Charlotte Sift Undo QA'
-if '--clean' in sys.argv:
-    if fixture.exists() and fixture.read_text().startswith(header):
-        fixture.unlink()
-    sys.exit()
 
 if '--check' in sys.argv:
     path=Path(sys.argv[sys.argv.index('--check')+1])
@@ -29,7 +24,7 @@ if '--check' in sys.argv:
     print('Sift removal, Undo and Redo preserved the second Sift')
     sys.exit()
 
-src=probe_source((root/'Effects/charlotte.jsfx').read_text(), header)
+src=probe_source((fx/'charlotte.jsfx').read_text(), header)
 src=src.replace('charlotte_lane();','''qa_frame+=1;
 qa_frame==1 && !lane[0] ? (
   charlotte_add(3); charlotte_add(3);
@@ -38,10 +33,5 @@ qa_frame==1 && !lane[0] ? (
 );
 qa_frame==120 && lane[0]==1 ? (ui_x=286; ui_y=103; ui_click=1;);
 charlotte_lane();''')
-with fixture.open('x') as f:
-    f.write(src)
-from probe_project import project
-song=project(fixture.name)
-with tempfile.NamedTemporaryFile(mode='w',prefix='SiftUndo',suffix='.RPP',delete=False) as f:
-    f.write(song)
-    print(f.name)
+trial = LocalProject('SiftUndo')
+trial.note('SiftUndo', 'charlotte-sift-undo-check.jsfx', src)

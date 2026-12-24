@@ -1,0 +1,18 @@
+# Petit Fours の検査
+
+リポジトリのルートで実行する。Python は開発用で、製品の再生には不要。
+
+| 目的 | コマンド | 確認するもの |
+| --- | --- | --- |
+| 配布内容 | `python3 -B tests/package.py` | 製品一覧、プリセット、依存ファイル、デモの参照 |
+| 検査用プロジェクトの分離 | `python3 -B tests/local_projects.py` | 一時フォルダに各条件を2回生成し、参照先と製品側の変更有無を検査。REAPER は起動しない |
+| 単体製品 | `python3 -B tests/standalone.py` | 出力された RPP を開き、保存・再読込・再保存してから同じコマンドに `--check RPPのパス` を追加 |
+| 物理モデル | `python3 -B tests/physical.py 48000` | 楽器ごとに出力された RPP を開き、FX の検査結果を見る |
+| ピアノの負荷 | `python3 -B tests/piano_load.py --velocity 90` | 48 / 96 kHz の各 RPP で負荷とピークを確認 |
+| ピアノの試聴 | `python3 -B tests/piano_attack.py` | 音が出る。比較する JSFX のパスを末尾に追加できる |
+
+## 検査用 JSFX の置き場所
+
+[LocalProject](probe_project.py) は実行ごとに一時フォルダを作り、RPP の隣の Effects に検査用 JSFX と必要な import・include をまとめる。試験後はフォルダごと破棄できる。再実行前の `--clean` は不要。比較用に以前の JSFX を渡した場合も、共通部品には現在の作業ツリーを使う。
+
+新しい検査は、マスターに送らない FX チェーンなら `muted`、単音付きなら `note` を使う。インストール済み製品の検査には従来の `project` を使う。素材の移動・復元など、まだ製品側に検査ファイルを生成する試験は各スクリプト冒頭の手順に従う。

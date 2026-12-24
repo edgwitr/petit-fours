@@ -1,11 +1,9 @@
-"""Open the muted project, select each FX until Done, close, then --clean.
+"""Open the muted project, select each FX until Done.
 Time production DSP on the graphics thread, never stall the audio callback.
 """
 from native_source import fx
-from pathlib import Path
 import re
-import sys
-import tempfile
+from probe_project import LocalProject
 
 rack = '''
 pf_box_patch(patch,4);
@@ -52,18 +50,14 @@ def bench(name, body):
 gfx_x=12; gfx_y=48; gfx_printf("Reserved low cells %d   sum %.5f",{size},qa_sum);
 ''' + ''.join(f'gfx_x=12; gfx_y={84+34*i}; gfx_printf("{label} / 256    %.2f us",qa_times[{i}]);\n' for i,label in enumerate(labels))
 
-blocks=[]
+trial = LocalProject('LoadQA')
+blocks = []
 for name in ('assort','charlotte','patisserie'):
-    probe=fx/(name+'-load-check.jsfx')
     title='desc:Load QA '+name+'\n'
-    if '--clean' in sys.argv:
-        if probe.exists() and probe.read_text().startswith(title): probe.unlink()
-        continue
     body=(fx/(name+'.jsfx')).read_text().split('\n',1)[1].split('@gfx')[0]
     init,run=bench(name,body)
     init=init.split('@serialize')[0]
-    with probe.open('x') as out:
-        out.write(title+init+'''
+    code = (title+init+'''
 qa_times=8300000; memset(qa_times,0,3);
 @sample
 spl0=spl1=0;
@@ -72,8 +66,5 @@ gfx_setfont(1,"Arial",18); gfx_set(1,1,1);
 '''+run+'''
 gfx_x=12; gfx_y=12; gfx_printf("%s   %d Hz",qa_done ? "Done" : "Running",srate);
 ''')
-    blocks.append(f'      BYPASS 0 0 0\n      <JS "petit-fours/{probe.name}" ""\n        -\n      >\n      WAK 0 0\n')
-if blocks:
-    path=Path(tempfile.mkdtemp(prefix='Load-'))/'LoadQA.RPP'
-    path.write_text('<REAPER_PROJECT 0.1 "7.35" 0\n  TEMPO 120 4 4\n  <TRACK\n    MAINSEND 0 0\n    <FXCHAIN\n      SHOW 1\n'+''.join(blocks)+'    >\n  >\n>\n')
-    print(path)
+    blocks.append(trial.block(name+'-load-check.jsfx', code))
+trial.muted('LoadQA', blocks, show=True)
