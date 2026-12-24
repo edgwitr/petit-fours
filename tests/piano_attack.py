@@ -97,6 +97,20 @@ def shimmer_board(code, partials=6, width=1.58):
         pickup, f'0.25*side+{width}*(lateral-side_low)')
 
 
+def closer_unison(code):
+    """Limit the beat rate without changing concert pitch or lower keys."""
+    spread = 'spread=min(0.45+2.65*(1-bass)^4,240/hz)+min(3.2,5.7*treble^2);'
+    assert code.count(spread) == 1
+    return code.replace(spread, spread + '\n  spread=min(spread,2400/hz);')
+
+
+def softer_partials(code):
+    """Keep AJ through G6, then taper the extra partial send to AF by E7."""
+    send = 'voice+=23*transfer*upper_feed[p/stride];'
+    assert code.count(send) == 1
+    return code.replace(send, 'voice+=(23-17*min(1,max(0,(p[1]-91)/9)))*transfer*upper_feed[p/stride];')
+
+
 def direct_action(code, close=False):
     """Hear the existing frame and action directly, outside bridge feedback."""
     output = 'piano_out=0.59386*(radiated+'
@@ -129,12 +143,13 @@ board_trials = {
     '--action': ('Action', 'AF', 'AG'),
     '--contrast': ('Contrast', 'AF', 'AH', 'AI'),
     '--bloom': ('Bloom', 'AF', 'AJ'),
+    '--unison': ('Unison', 'AJ', 'AK', 'AL', 'AM'),
 }
 option = sys.argv[1] if len(sys.argv) > 1 else ''
 compare_hold = option in board_trials
 reference = compare_hold or compare_ring or sys.argv[1:2] == ['--reference']
 if reference and len(sys.argv) > 3:
-    sys.exit('usage: piano_attack.py (--reference | --ring | --hold | --knock | --width | --shimmer | --action | --contrast | --bloom) [DIRECTORY_WITH_IOWA_MF_AIFF]')
+    sys.exit('usage: piano_attack.py (--reference | --ring | --hold | --knock | --width | --shimmer | --action | --contrast | --bloom | --unison) [DIRECTORY_WITH_IOWA_MF_AIFF]')
 compare_board = reference or sys.argv[1:] == ['--board']
 if not (compare_board or compare_tail or compare_strike) and len(sys.argv)>1:
     versions.append(('T Strings', Path(sys.argv[1]).read_text()))
@@ -218,19 +233,30 @@ if compare_board:
                 sounds['AJ'] = shimmer_board(sounds['AE'], partials=23, width=2.75)
             if 'AI' in labels:
                 sounds['AI'] = direct_action(sounds['AJ'], close=True)
+            if option == '--unison':
+                sounds['AK'] = closer_unison(sounds['AJ'])
+                sounds['AL'] = softer_partials(sounds['AJ'])
+                sounds['AM'] = softer_partials(sounds['AK'])
             versions = [(label, sounds[label]) for label in labels]
-            # Seven hundred ms RMS in order: recording, then each trial below.
-            columns = ('AB', 'AC', 'AD', 'AE', 'AF', 'AG', 'AH', 'AI', 'AJ')
-            takes = [
-                ('C6', 84, '897480810c72f06e', 13295, -42.78, -30.85, -28.68, -28.78, -28.07, -27.13, -27.11, -26.75, -24.59, -24.83),
-                ('E6', 88, '04994729611273ff', 8743, -38.99, -29.40, -28.10, -28.25, -27.61, -26.54, -26.51, -25.98, -23.74, -24.08),
-                ('D6', 86, 'ea88c70c5289721d', 11031, -41.47, -30.40, -28.52, -28.63, -27.35, -25.84, -25.82, -25.46, -22.59, -22.79),
-                ('A5', 81, 'e846a6c12058ec8b', 10052, -40.22, -31.77, -30.45, -30.53, -28.32, -26.26, -26.25, -26.07, -22.48, -22.57),
-                ('G6', 91, '4ba2516bd67b315b', 8861, -45.49, -30.49, -30.12, -30.41, -30.03, -28.86, -28.81, -27.70, -25.54, -26.19),
-            ]
-            takes = [(*take[:5], *(take[5+columns.index(label)] for label in labels)) for take in takes]
-            if option == '--bloom':
-                takes.append((*e7, -35.45, -33.93))
+            if option == '--unison':
+                # Recorded metadata comes from the original reference set.
+                levels = {100: (-33.93, -33.31, -33.96, -33.30),
+                          96: (-27.83, -26.75, -27.66, -26.75),
+                          93: (-26.63, -26.11, -26.30, -26.11)}
+                takes = [(*t[:5], *levels[t[1]]) for t in reversed(takes) if t[1] in levels]
+            else:
+                # Seven hundred ms RMS in order: recording, then each trial below.
+                columns = ('AB', 'AC', 'AD', 'AE', 'AF', 'AG', 'AH', 'AI', 'AJ')
+                takes = [
+                    ('C6', 84, '897480810c72f06e', 13295, -42.78, -30.85, -28.68, -28.78, -28.07, -27.13, -27.11, -26.75, -24.59, -24.83),
+                    ('E6', 88, '04994729611273ff', 8743, -38.99, -29.40, -28.10, -28.25, -27.61, -26.54, -26.51, -25.98, -23.74, -24.08),
+                    ('D6', 86, 'ea88c70c5289721d', 11031, -41.47, -30.40, -28.52, -28.63, -27.35, -25.84, -25.82, -25.46, -22.59, -22.79),
+                    ('A5', 81, 'e846a6c12058ec8b', 10052, -40.22, -31.77, -30.45, -30.53, -28.32, -26.26, -26.25, -26.07, -22.48, -22.57),
+                    ('G6', 91, '4ba2516bd67b315b', 8861, -45.49, -30.49, -30.12, -30.41, -30.03, -28.86, -28.81, -27.70, -25.54, -26.19),
+                ]
+                takes = [(*take[:5], *(take[5+columns.index(label)] for label in labels)) for take in takes]
+                if option == '--bloom':
+                    takes.append((*e7, -35.45, -33.93))
         rpp += '  SAMPLERATE 48000 1 0\n  ZOOM 34 0 0\n'
         directory = Path(sys.argv[2]) if len(sys.argv) == 3 else fx.parent/'Examples/Media/Steinway-B'
         for note, key, digest, frame, recorded, *levels in takes:

@@ -35,6 +35,12 @@ if all((steinway/f'mf{note}.aiff').is_file() for note in hold_notes):
     cases.extend(f'piano_attack {option}' for option in board_labels)
 
 
+unison_notes = {'E7': 100, 'C7': 96, 'A6': 93}
+if all((steinway/f'mf{note}.aiff').is_file() for note in unison_notes):
+    board_labels['--unison'] = ('AJ', 'AK', 'AL', 'AM')
+    cases.append('piano_attack --unison')
+
+
 def snapshot():
     return {p.name: p.stat().st_mtime_ns for p in fx.iterdir() if p.is_file()}
 
@@ -68,6 +74,8 @@ def check(case, folder):
         keys = hold_notes if args[0] in board_labels else notes
         if args[0] == '--bloom':
             keys = {**hold_notes, 'E7': 100}
+        elif args[0] == '--unison':
+            keys = unison_notes
         order = list(reversed(keys)) if case.endswith('--ring') else list(keys)
         variants = {'--reference': ('W', 'AA'), '--ring': ('AA', 'AB'), **board_labels}[args[0]]
         labels = ('Steinway mf', *variants)
@@ -84,23 +92,31 @@ def check(case, folder):
                 assert f'E 0 90 {keys[note]:02x} 5a' in track
                 first = len(variants)*group
                 effect = (local/refs[first+slot-1]).read_text()
-                assert ('piano_out-side' in effect) == ('AB' <= label <= 'AJ')
-                assert ('hold_rate=' in effect) == ('AC' <= label <= 'AJ')
-                assert ('frame+10,465,' in effect) == ('AD' <= label <= 'AJ')
-                assert ('side_low' in effect) == ('AE' <= label <= 'AJ')
+                assert ('piano_out-side' in effect) == ('AB' <= label <= 'AM')
+                assert ('hold_rate=' in effect) == ('AC' <= label <= 'AM')
+                assert ('frame+10,465,' in effect) == ('AD' <= label <= 'AM')
+                assert ('side_low' in effect) == ('AE' <= label <= 'AM')
                 assert ('voice+=6*transfer' in effect) == ('AF' <= label <= 'AH')
                 assert ('1.58*(lateral-side_low)' in effect) == ('AF' <= label <= 'AH')
                 assert ('action_mid=' in effect) == ('AG' <= label <= 'AI')
                 assert ('side=(action_side+' in effect) == ('AG' <= label <= 'AI')
                 assert ('9*mechanism' in effect) == (label in ('AH', 'AI'))
-                assert ('voice+=23*transfer' in effect) == (label in ('AI', 'AJ'))
-                assert ('2.75*(lateral-side_low)' in effect) == (label in ('AI', 'AJ'))
+                assert ('voice+=23*transfer' in effect) == (label in ('AI', 'AJ', 'AK'))
+                assert ('2.75*(lateral-side_low)' in effect) == ('AI' <= label <= 'AM')
                 if label in ('AG', 'AH'):
                     baseline = (local/refs[first]).read_text()
                     # The direct pickup belongs after the bridge and board.
                     end = 'radiated=piano_board(sum+resonance+mechanism+impact,low_sum);'
                     assert end in effect and effect.split('@init')[1].split(end)[0] == baseline.split('@init')[1].split(end)[0]
-                if label in ('AI', 'AJ'):
+                if args[0] == '--unison':
+                    baseline = (local/refs[first]).read_text().split('@init')[1]
+                    candidate = effect.split('@init')[1]
+                    cap = '  spread=min(spread,2400/hz);\n'
+                    taper = '(23-17*min(1,max(0,(p[1]-91)/9)))'
+                    assert (cap in candidate) == (label in ('AK', 'AM'))
+                    assert (taper in candidate) == (label in ('AL', 'AM'))
+                    assert candidate.replace(cap, '').replace(taper, '23') == baseline
+                elif label in ('AI', 'AJ'):
                     # AI vs AH and AJ vs AF differ only in the board settings.
                     close = (local/refs[first+slot-2]).read_text()
                     assert effect.split('@init')[1].replace('23*transfer', '6*transfer').replace(
