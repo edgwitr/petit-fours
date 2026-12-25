@@ -1,4 +1,47 @@
-# Petit Fours　命名候補 84 件
+# Petit Fours の命名選考
+
+## 確定した発音素材と楽器（2026-12-25）
+
+完成した楽器と、そのお菓子に使う材料を組にして選ぶ。以下の素材名と楽器名は他の用途に割り当てない。Patisserie、Assort、Waffle は固定。表の左から右に、同じ順で対応する。
+
+| 発音方式 | 現行素材 | 現行楽器 | 採用素材 | 採用楽器 |
+| --- | --- | --- | --- | --- |
+| 基本波形（ポリ、ステレオ） | Sugar | Scone、Cassata | Flour | Madeleine、Palmier |
+| ノイズ | Flour | Puff | Oats | Crumble |
+| ウェーブテーブル | Cinnamon | Churro | Cocoa | Marble Cake |
+| サンプル再生（単一、マルチ） | Oat | Tart、Tiramisu | Cream | Cream Puff、Millefeuille |
+| 4 オペレーター FM | Cacao | Truffle | Butter | Pound Cake |
+| 16 倍音の加算 | Almond | Torte | Almond | Florentine |
+| グラニュラー | Ice | Granita | Syrup | Granita |
+
+製品への反映は全体の選考後に行う。[現行名](../Effects/Names.md) のうち Flour はノイズから基本波形へ移す。Madeleine（Delay）、Palmier（Wavefolder）、Millefeuille（Multi-Tap Delay）、Syrup（Envelope Follower）は移動元の改名も必要。Butter と Batter の紛らわしさも Mixer の選考時に確認する。
+
+## 変調・演算 16 種の候補（未確定）
+
+現行名と過去案を伏せ、確定済みの名前を除いて 3 人が独立に提案した。変調源は粒の並びや時間変化が伝わる食材、演算と制御は操作を連想できる製菓道具も候補に含めた。
+
+| 機能 | 現行 | A | B | C |
+| --- | --- | --- | --- | --- |
+| Macro | Glaze | Spice | Spices | Dragee |
+| LFO | Milk | Jelly | Taffy | Candy Cane |
+| MIDI ADSR | Yeast | Meringue | Meringue | Gelatin |
+| Random / Hold | Sprinkle | Sprinkles | Sprinkles | Sprinkles |
+| Step Sequencer | Sesame | Pearls | Chocolate | Choc Bar |
+| Draw LFO | Icing | Icing | Icing | Icing |
+| Mod Math | Ratio | Mixer | Mixer | Mixer |
+| Pitch Quantizer | Tapioca | Sieve | Comb | Comb |
+| Clock | Poppy | Drops | Pearls | Sugar Cube |
+| Euclidean Gate | Millet | Divider | Sesame | Pie Marker |
+| Gate Logic | Sieve | Stencil | Stencil | Cutters |
+| Slew Limiter | Molasses | Honey | Honey | Spatula |
+| CV Switch | Scoop | Coupler | Tongs | Divider |
+| Comparator | Cutter | Scale | Sieve | Scale |
+| Envelope Follower | Syrup | Sponge | Probe | Glaze |
+| MIDI MSEG | Peel | Caramel | Caramel | Caramel |
+
+Mixer は音声ミキサー、Comb は Comb Filter、Scale は音階と混同しやすい。Jelly、Taffy、Meringue、Spatula、Caramel は現行 FX と重なるため、採用時にはそれぞれの移動先も決める。
+
+## 参考記録　旧候補 84 件
 
 **未採用の比較案。** 2026-12-25。現行の [Recipe](../Effects/Recipe.md) から機能名だけを取り出して順序を混ぜ、会話履歴やソースを渡さず別のエージェントに命名を依頼した。候補の重複を避け、商標や一般語に寄った案は再提案を依頼。理由は短く編集した。番号はこの表専用。
 
@@ -8,11 +51,11 @@
 - **別製品の現行名 25 件**。「現 12」は現在 12 番で使用中。移動元も合わせて決める必要がある。
 - **現行製品にない名前 53 件**。「ファイル 16」は 16 番のファイル名と衝突する。現行名のリンクから実際のファイルを確認できる。
 
-## 先に検討したい案
+### 先に検討したい案
 
 機能との対応が明快で、現行製品名と重ならないものは 18 Pinwheel、23 Biscotti、58 Marshmallow、65 Speculoos、79 Croissant。43 Petitfour はシリーズ名と、52 Butter は Batter と近く、現行名の維持も検討したい。03・68・14 は Churro と Millefeuille が順に移るため一緒に比較する。
 
-## 全候補
+### 全候補
 
 | 番号 | 機能 | 現行名 | 候補 | 連想 | 注意点 |
 | --- | --- | --- | --- | --- | --- |
