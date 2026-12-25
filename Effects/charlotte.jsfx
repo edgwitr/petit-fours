@@ -172,7 +172,7 @@ fmt_version=16;
   file_var(0,fmt_version);
   fmt_version==16 ? (
     file_mem(0,pf_midi_end(),452)!=452 && reading ? memset(pf_midi_end(),0,452);
-    pf_box_file_main(file_box,4); pf_box_file_mods(file_box); pf_box_file_layers(file_box);
+    pf_box_file_fixed(file_box,4);
     file_mem(0,file_lane,pf_stack_size())!=pf_stack_size() && reading ? memset(file_lane,0,pf_stack_size());
     file_mem(0,file_groups,pf_groups_size())!=pf_groups_size() && reading ? pf_groups_init(file_groups);
     file_mem(0,file_links,64)!=64 && reading ? memset(file_links,0,64);
@@ -220,7 +220,9 @@ out_to=pf_gain(slider1);
 pf_midi_block();
 
 @sample
+before_notes=age;
 pf_midi_sample(smooth);
+fx_state[5340]=age!=before_notes;
 // One global clock, independent of voice count, dry mix and empty FX lanes.
 pf_box_mod_tick(patch,fx_state,fx_src);
 lane_watch[0] ? pf_stack_refresh(lane_watch,fx_src+1);

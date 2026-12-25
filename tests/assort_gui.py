@@ -190,8 +190,8 @@ qa_frame==4 ? (
     !qa_extra[4] ? qa_pass+=1 : strcat(#qa_fail," compact");
   qa_extra[2]=3; pf_layer_restore(qa_pair,qa_extra,14);
   qa_pair[0]==3 && !qa_extra[0] && !qa_extra[2] ? qa_pass+=1 : strcat(#qa_fail," restore");
-  qa_i=1; qa_ok=pf_box_size()==1856+24*132;
-  loop(16,pf_box_patch(100000,qa_i); qa_ok*=pf_box_valid(100000); qa_i+=1;);
+  qa_i=1; qa_ok=pf_box_size()==1856+24*264;
+  loop(19,pf_box_patch(100000,qa_i); qa_ok*=pf_box_valid(100000); qa_i+=1;);
   qa_ok ? qa_pass+=1 : strcat(#qa_fail," banks");
   pf_box_patch(100000,12);
   qa_lane=pf_box_lane(100000,0); qa_other=pf_box_lane(100000,1);

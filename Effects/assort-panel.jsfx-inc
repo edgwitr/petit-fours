@@ -234,10 +234,15 @@ function candy_mod_editor(fx_state,sources,left,top) local(i,q,r,k,j,x,m) (
     sprintf(#ratio_read,"A  %+.2f       B  %+.2f       Out  %+.2f",sources[r[1]],sources[r[2]],sources[9+i]);
     ui_ink(); ui_text(left+203,top+193,#ratio_read,3,1);
   ) : (
-    ui_pattern_length(r,left+12,top+43,107);
+    k==3 ? (
+      candy_button(left+12,top+43,107,q[2]==1 ? "Key 3/4" : q[2]==2 ? "MIDI" : "Song",q[2]) ? (
+        m=ui_popup(left+12,top+68,"Song|Key 3/4|MIDI");
+        m ? (q[2]=m-1; ui_changed(););
+      );
+    ) : ui_pattern_length(r,left+12,top+43,107);
     candy_drag(q+1,left+132,top+43,140,0,7/63,6);
     ui_pattern_clear(r,left+287,top+43,109);
-    ui_pattern_editor(r,fx_state[i],left+12,top+80,384,103);
+    ui_pattern_draw(r,fx_state[i],left+12,top+80,384,103,k==3 && q[2]);
     ui_dim(); ui_text(left+204,top+202,"Drag to draw   /   Double click to center",1,1);
   );
 );
@@ -268,10 +273,12 @@ function candy_modulators(fx_state,sources,left,top,title) local(i,q,r,k,j,y,m,a
           v=51*sources[9+i]; ui_box(left+310+min(0,v),y+8,abs(v),8);
         ) : (
           ui_color(); j=0; loop(104,
-            v=k==1 ? pf_lfo_wave(j/104,q[2]) : pf_pattern(r,j/104);
+            v=k==1 ? pf_lfo_wave(j/104,q[2]) : pf_pattern(r,k==3 && q[2] ? min(63/64,j/104) : j/104);
             ui_box(left+258+j,y+12-10*v,1.6,2); j+=1;
           );
-          ui_orange(); ui_box(left+258+103*(k==1 ? pf_box_lfo_phase(patch,i,fx_state[i]) : fx_state[i]),y,2,24);
+          fx_state[i]>=0 ? (
+            ui_orange(); ui_box(left+258+103*(k==1 ? pf_box_lfo_phase(patch,i,fx_state[i]) : fx_state[i]),y,2,24);
+          );
         );
         candy_button(left+370,y,27,"x",0) ? (
           ui_popup(left+238,y+25,"Remove modulator and its links")==1 ? (
@@ -292,7 +299,7 @@ function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,e,mode,label,skip,has_m
   ui_panel(x,y,409,148);
   id ? (
     q=pf_box_row(patch,id); t=q[0]; e=pf_box_extra(patch,id);
-    t==55 && candy_page ? curve=ui_transfer_tabs(pf_box_curve(patch,id),x+12,y+7,94) :
+    t==55 && candy_page ? curve=ui_transfer_tabs(pf_box_curve(patch,id),x+12,y+7,194) :
     candy_button(x+12,y+7,194,pf_fx_title(t),0) ? (
       m=ui_popup(x+12,y+32,pf_fx_menu());
       m && m!=t ? (pf_box_set(patch,id,m); t=m; candy_page=0; ui_changed(););
@@ -360,7 +367,7 @@ function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,e,mode,label,skip,has_m
 );
 function candy_factory(x,y,label) local(menu_pick) (
   candy_button(x,y,147,label,0) ? (
-    menu_pick=ui_popup(x,y+25,"Peach Melba|Carousel|Sugar Glass||Empty rack|Praline Sundae|Sugar Dip (key 3/4)|Honey Twist|Reel Cream|Ginger Snap|Sugar Rush|Cafe Creme|Mille Stripe|Sugar Pump|Sugar Gate|Cocoa Dust|Almond Swirl");
+    menu_pick=ui_popup(x,y+25,"Peach Melba|Carousel|Sugar Glass||Empty rack|Praline Sundae|Sugar Dip (key 3/4)|Honey Twist|Reel Cream|Ginger Snap|Sugar Rush|Cafe Creme|Mille Stripe|Sugar Pump|Sugar Gate|Cocoa Dust|Almond Swirl|Sugar Key (key 3/4)|Sugar Note|Praline Arc");
     menu_pick ? (pf_box_patch(patch,menu_pick); box_removed=-1; selected=candy_page=box_edit=paint=ui_cell=0; reset_state=1; ui_changed(););
   );
 );

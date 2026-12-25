@@ -42,8 +42,19 @@ function pf_transfer_seed(q,kind) local(i,x) (
   );
   q[65]+=1;
 );
+// Four non-periodic frames in Morph order. Fill the middle pair on
+// import so every Morph position retains the old two-curve response.
+function pf_transfer_span(q) local(i) (
+  i=0; loop(65,
+    q[66+i]=pf_fade(q[i],q[198+i],1/3);
+    q[132+i]=pf_fade(q[i],q[198+i],2/3);
+    i+=1;
+  );
+  q[131]+=1; q[197]+=1;
+);
 function pf_transfer_init(q) (
-  pf_transfer_seed(q,2); pf_transfer_seed(q+66,3);
+  pf_transfer_seed(q,2); pf_transfer_seed(q+198,3);
+  pf_transfer_span(q);
 );
 function pf_transfer_file(q) local(i,ok) (
   file_avail(0)<0 ? file_mem(0,q,65) : (
@@ -52,9 +63,14 @@ function pf_transfer_file(q) local(i,ok) (
     ok ? (q[32]=0; q[65]+=1;) : pf_transfer_seed(q,2);
   );
 );
-function pf_transfer_pair_file(q,pair) (
+// Write A, B first. Rack records carry an explicit count since more
+// slots or media may follow. Standalone stops at end of stream.
+function pf_transfer_table_file(q,extra) (
   pf_transfer_file(q);
-  pair && file_avail(0)!=0 ? pf_transfer_file(q+66) : pf_transfer_seed(q+66,3);
+  extra && file_avail(0)!=0 ? pf_transfer_file(q+198) : pf_transfer_seed(q+198,3);
+  extra==3 && file_avail(0)!=0 ? (
+    pf_transfer_file(q+66); pf_transfer_file(q+132);
+  ) : pf_transfer_span(q);
 );
 function pf_transfer(q,x) local(t,j) (
   t=max(0,min(64,32+32*x)); j=min(63,floor(t));
@@ -80,11 +96,11 @@ function pf_transfer_read(b,x) local(v) (
 );
 
 // Each endpoint fades edits independently. Morph follows the host's smoothed value.
-function pf_transfer_mix(b,x) local(m) (
-  m=b[264];
-  m<=0 ? pf_transfer_read(b,x) :
-  m>=1 ? pf_transfer_read(b+132,x) :
-  pf_fade(pf_transfer_read(b,x),pf_transfer_read(b+132,x),m);
+function pf_transfer_mix(b,x) local(m,f) (
+  m=b[529]; f=b+b[528];
+  m<=0 ? pf_transfer_read(f,x) :
+  m>=1 ? pf_transfer_read(f+132,x) :
+  pf_fade(pf_transfer_read(f,x),pf_transfer_read(f+132,x),m);
 );
 function pf_sat_process(x,offset,pos,drive,warm,hard,pole,mix,makeup,trim,curve) instance(last, dc) local(buf, even, odd, wet) (
   buf = offset + pos;
@@ -107,12 +123,15 @@ function pf_sat_process(x,offset,pos,drive,warm,hard,pole,mix,makeup,trim,curve)
 function pf_sat_channel(x,offset,pos,drive,warm,hard,pole,mix,makeup,trim) (
   this.pf_sat_process(x,offset,pos,drive,warm,hard,pole,mix,makeup,trim,0);
 );
-// Ring pairs 0..383, cursor and DC states 384..388, A/B fades 389..652, Morph 653.
+// Ring pairs 0..383, cursor and DC states 384..388, frame fades 389..916, interval 917..918.
 function pf_marzipan(b,q,l,r,drive,trim,mix,morph) instance(left,right) local(pos,g,out,pole) (
-  !b[389] ? b[521]=0;
+  !b[389] ? b[521]=b[653]=b[785]=0;
   pf_transfer_tick(b+389,q);
   pf_transfer_tick(b+521,q+66);
-  b[653]=morph;
+  pf_transfer_tick(b+653,q+132);
+  pf_transfer_tick(b+785,q+198);
+  pos=min(2,floor(3*morph));
+  b[917]=132*pos; b[918]=3*morph-pos;
   pos=b[384]=(b[384]-1)&31;
   g=pf_gain(drive); out=pf_gain(trim); pole=1-pf_lowpass(10);
   stage.last=b[385]; stage.dc=b[386];

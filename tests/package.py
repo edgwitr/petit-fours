@@ -13,10 +13,29 @@ subprocess.run(["python3", "tests/recipes.py"], cwd=root, check=True)
 subprocess.run(["python3", "tests/products.py"], cwd=root, check=True)
 files = set(subprocess.check_output(
     ['git', 'ls-files', '-z'], cwd=root, text=True).split('\0'))
+# Check literal UI calls before launching REAPER. Ignore commas inside
+# strings and nested calls. Generated calls are covered by host probes.
+def check_buttons(name, source):
+    tokens = re.sub(r'"(?:\\.|[^"\\])*"|//[^\n]*', '', source)
+    for call in re.finditer(r'\b(?:ui_button|candy_button)\s*\(', tokens):
+        depth, count = 1, 1
+        for char in tokens[call.end():]:
+            if char == '(':
+                depth += 1
+            elif char == ')':
+                depth -= 1
+                if not depth:
+                    break
+            elif char == ',' and depth == 1:
+                count += 1
+        expected = 6 if call[0].startswith('ui_button') else 5
+        assert depth == 0 and count == expected, (name, tokens.count('\n',0,call.start())+1, count)
+
 input_panels = set()
 for name in files:
     if name.startswith('Effects/') and name.endswith(('.jsfx','.jsfx-inc')):
         source = (root/name).read_text()
+        check_buttons(name,source)
         if re.search(r"\bgfx_(?:getdropfile|showmenu)\s*\(", source):
             input_panels.add(name)
         for lib in native_source.libraries(name, source):
@@ -47,6 +66,12 @@ index = (fx/'Names.md').read_text().split('## 現在の名前')[1].split('## 名
 assert sorted(word for row in index.splitlines() if row.startswith('|') for word in re.findall(r'(?:Pudding )?[A-Za-z]+',row.split('|')[2])) == sorted(native_source.STEMS)
 assert not re.search(r'spl[01]\s*[-+*/]?=',native_source.source(fx/'parfait.jsfx'))
 # A shared display must not pull the convolution engine into unrelated FX.
+# Only top-level libraries belong to the catalog. Waffle has its own players.
+used = {lib.name for name in modules for lib in native_source.libraries(name, (fx/name).read_text())}
+shipped = {Path(path).name for path in files if Path(path).parent == Path("Effects") and path.endswith(".jsfx-inc")}
+assert used == shipped, sorted(shipped ^ used)
+print(len(used), 'shared libraries reachable from',len(modules),'products')
+
 def dependents(library):
     return {name for name in modules if fx/library in
             native_source.libraries(name, (fx/name).read_text())}

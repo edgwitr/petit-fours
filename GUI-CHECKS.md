@@ -1,5 +1,14 @@
 # REAPER で試すこと
 
+## 外部トリガーと 4 枚の曲線（2026-12-25）
+
+REAPER 7.86、48 kHz、512 samples、120 BPM。マスター送信なし。試聴は未実施。
+
+- [Sugar Key / Sugar Note](tests/pump.py) は Assort と Charlotte で各 Audio 2/2、MIDI 2/2、Timing 1。検査用に 3/4 の左右へ別々にパルスを与え、持続中の二重発火がなく、無音後の再検出と終了後の待機を確認。MIDI は 1 ブロック内のオフセット 17、43 で再始動し、29 のベロシティ 0 を無視。Assort 経由で Charlotte にも到達した。実際のキックでの検出精度は未評価。
+- [従来の拍同期](tests/tape.py) は両ラックで PASS。[Marzipan](tests/shaper.py) は 10/10。初期曲線の 401 点で従来の線形補間との差は 0.000001 未満。中間曲線を別々に書き換え、4 位置の参照値を検査した。
+- 旧 1 枚、旧 2 枚、新 4 枚の Draw を新しい単体と両ラックで開き、9 通りすべて RESTORED。旧 2 枚の点 48 は A が 0.5、B が −0.25 で、中間 2 枚は 0.25 と 0。新しい形式を旧版で開く動作は対象外。
+- 単体とラックの比較 55/55、負荷 660/660、Assort 操作 306/306、パターン編集 20/20。Chocolat と Whipped Cream の通常幅と 72% で 4 枚のタブと Key 3/4 の配置を確認。狭幅は文字が小さい。外部トリガー時の末尾の折り返しを修正後、MIDI の待機表示を暗色の Assort 通常幅・Charlotte 狭幅、明色の Assort 狭幅・Charlotte 通常幅で再確認。
+
 ## Marzipan の A/B と Almond Swirl（2026-12-25）
 
 REAPER 7.86、48 kHz、512 samples。マスター送信なし。試聴は未実施。

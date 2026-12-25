@@ -73,9 +73,7 @@ ext_tail_size=-1;
 
 @serialize
 box_read=file_avail(0)>=0;
-pf_box_file_main(0,1);
-pf_box_file_mods(0);
-pf_box_file_layers(0);
+pf_box_file_fixed(0,1);
 pf_box_file_curves(0);
 box_read ? (
   layer_pair=targets_macro=targets_page=box_edit=paint=ui_cell=selected=0; reset_state=1;
@@ -89,10 +87,27 @@ pdc_bot_ch=0; pdc_top_ch=2; pdc_delay=pf_box_plan(patch,state,src);
 pf_ir_needed=state[13];
 pf_ir_needs_list(pf_ir_needed,slider12,slider13) ? pf_ir_list(slider12,file_open(slider12),12);
 in_to=pf_gain(slider1); out_to=pf_gain(slider2); wet_to=slider3*0.01;
+// Store only trigger timestamps. Forward all incoming events unchanged.
+note_queue=state+pf_box_cells(); note_count=note_read=note_sample=0;
+state[5332]&2 ? (
+  while(midirecv(offset,msg,data)) (
+    midisend(offset,msg,data);
+    (msg&240)==144 && (data&65280) && note_count<32768 ? (
+      note_queue[note_count]=offset; note_count+=1;
+    );
+  );
+);
 mi=1; loop(8,src[mi]=slider(3+mi)*0.01; mi+=1;);
 
 @sample
 ing+=smooth*(in_to-ing); outg+=smooth*(out_to-outg); wet+=smooth*(wet_to-wet);
+state[5332]&2 ? (
+  state[5340]=0;
+  while(note_read<note_count && note_queue[note_read]<=note_sample) (
+    state[5340]=1; note_read+=1;
+  );
+  note_sample+=1;
+);
 pf_box_mod_tick(patch,state,src);
 box.pf_box_render(patch,state,src,size,smooth,spl0*ing,spl1*ing,spl0,spl1,wet);
 spl0=outg*box.left;

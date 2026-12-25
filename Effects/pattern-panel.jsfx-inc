@@ -14,7 +14,7 @@ function ui_pattern_clear(q,x,y,w) (
     memset(q+4,0,64); ui_click=0; ui_changed();
   );
 );
-function ui_pattern_editor(q,phase,left,top,width,height)
+function ui_pattern_draw(q,phase,left,top,width,height,once)
 local(n,j,x,y,mid,amp,hot,w) (
   n=pf_pattern_length(q); w=width/n;
   mid=top+height/2; amp=height/2-4;
@@ -27,8 +27,11 @@ local(n,j,x,y,mid,amp,hot,w) (
     q[0]==2 ? (
       ui_box(x+1,min(y,mid),w-2,max(1,abs(y-mid)));
       ui_ink(); ui_line(x+1,y,x+w-1,y);
-    ) : ui_line(x,y,x+w,mid-amp*q[4+(j+1)%64]);
+    ) : ui_line(x,y,x+w,mid-amp*q[4+(once ? min(63,j+1) : (j+1)%64)]);
     j+=1;
   );
-  x=left+width*phase; ui_orange(); ui_line(x,top,x,top+height);
+  phase>=0 ? (x=left+width*phase; ui_orange(); ui_line(x,top,x,top+height););
+);
+function ui_pattern_editor(q,phase,left,top,width,height) (
+  ui_pattern_draw(q,phase,left,top,width,height,0);
 );

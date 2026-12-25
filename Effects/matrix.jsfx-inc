@@ -1,16 +1,4 @@
-// Accumulate one route, using three consecutive host sliders: source, destination, depth (%).
 @init
-function pf_matrix_route(sources,targets,id) local(index) (
-  index=slider(id+1);
-  targets[index]+=sources[slider(id)]*slider(id+2)*0.01;
-);
-function pf_matrix_add(sources,targets,first_id,count) (
-  loop(count,
-    pf_matrix_route(sources,targets,first_id);
-    first_id+=3;
-  );
-);
-
 // Dense signed depths in patch memory. Compile only active source routes
 // once per block. Macros are shared by every voice, so fold them into bias.
 // Via IDs index raw sources then macros. Rack sources follow macros, then unity.

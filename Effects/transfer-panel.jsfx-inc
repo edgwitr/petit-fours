@@ -1,16 +1,20 @@
 // Signed input runs left to right. Unlike a wavetable, the ends never join.
 @init
-function ui_transfer_tabs(base,x,y,w) (
-  ui_button(x,y,w,25,"Edit A",!transfer_b) ? transfer_b=0;
-  ui_button(x+w+6,y,w,25,"Edit B",transfer_b) ? transfer_b=1;
-  base+66*transfer_b;
+function ui_transfer_tabs(base,x,y,w) local(i,step) (
+  step=(w+6)/4;
+  i=0; loop(4,
+    ui_button(x+step*i,y,step-6,25,i==0 ? "A" : i==1 ? "1" : i==2 ? "2" : "B",transfer_frame==i) ? transfer_frame=i;
+    i+=1;
+  );
+  base+66*transfer_frame;
 );
 function ui_transfer_menu(q,x,y,w) local(m,j,other) (
   ui_button(x,y,w,25,"Shape",0) ? (
-    m=ui_popup(x,y+25,"Linear|Soft|Fold|Asymmetric||Mirror right to left|Copy other here");
+    m=ui_popup(x,y+25,"Linear|Soft|Fold|Asymmetric||Mirror right to left|Copy A here|Copy B here||Rebuild 1 and 2 from A and B");
     m ? (
-      m==6 ? (
-        other=q+(transfer_b ? -66 : 66);
+      m==8 ? pf_transfer_span(q-66*transfer_frame) :
+      m>=6 ? (
+        other=q-66*transfer_frame+(m==7 ? 198 : 0);
         memcpy(q,other,65); q[65]+=1;
       ) : m==5 ? (
         j=1; loop(32,q[32-j]=-q[32+j]; j+=1;);

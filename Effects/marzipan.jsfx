@@ -16,13 +16,13 @@ out_pin:Right
 pdc_delay=<? printf("%d",current[3]); ?>;
 pdc_bot_ch=0; pdc_top_ch=2;
 memset(0,0,<? printf("%d",current[2]); ?>);
-!700[65] ? pf_transfer_init(700);
+!1000[65] ? pf_transfer_init(1000);
 first=1; slew=pf_slew(0.008);
 @serialize
-pf_transfer_pair_file(700,1);
+pf_transfer_table_file(1000,3);
 @sample
 <? smooth_sliders(4); ?>
-fx.pf_marzipan(0,700,spl0,spl1,v1,v2,v3*0.01,v4*0.01);
+fx.pf_marzipan(0,1000,spl0,spl1,v1,v2,v3*0.01,v4*0.01);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 560 396
@@ -30,7 +30,7 @@ ui_edit_begin();
 ui_begin(560,396,"MARZIPAN","WAVESHAPER",0.97,0.65,0.48,0.57,0.21,0.08);
 ui_panel(14,50,532,192);
 ui_caption(30,72,"INPUT   /   OUTPUT");
-curve=ui_transfer_tabs(700,197,59,94);
+curve=ui_transfer_tabs(1000,197,59,194);
 ui_transfer_menu(curve,428,59,104);
 ui_transfer(curve,32,90,496,140);
 ui_panel(14,248,532,114);

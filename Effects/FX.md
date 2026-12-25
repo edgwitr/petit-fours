@@ -18,7 +18,7 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 | ノイズゲート・エキスパンダー | [Shell](shell.jsfx) | Gate / Expand、Threshold、Range、Ratio、Attack、Hold、Release | 未搭載 |
 | ピークリミッター | [Crown](crown.jsfx) | Input、Ceiling、Release | 未搭載 |
 | クリッパー | [Shard](shard.jsfx) | Input、Ceiling、Softness | 未搭載 |
-| 描画式ウェーブシェイパー | [Marzipan](marzipan.jsfx) | Draw A/B、Shape、Drive、Output、Mix、Morph | 未搭載 |
+| 描画式ウェーブシェイパー | [Marzipan](marzipan.jsfx) | Draw A/1/2/B、Shape、Drive、Output、Mix、Morph | 未搭載 |
 | 歪み・サチュレーション | [Caramel](caramel.jsfx) 3 曲線、音量補正 | 3 曲線、Drive、Compensation、Mix、Output | 未搭載 |
 | ビット深度・サンプルレート低減 | [Crumb](crumb.jsfx) | Bits、Sample rate、Mix | 未搭載 |
 | コーラス | [Ripple](ripple.jsfx) | Rate、Depth、Mix。単体版と同じ操作項目 | 未搭載 |

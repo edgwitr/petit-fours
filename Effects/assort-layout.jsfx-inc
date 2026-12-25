@@ -18,7 +18,7 @@ function pf_box_field(p,id,j) (
 function pf_box_main_size() (584;);
 function pf_box_mod_size() (6*68;);
 function pf_box_more(p,id,j) (p+pf_box_main_size()+pf_box_mod_size()+36*(id-1)+6*j;);
-function pf_box_curve(p,id) (pf_box_more(p,25,0)+132*(id-1););
+function pf_box_curve(p,id) (pf_box_more(p,25,0)+264*(id-1););
 function pf_box_size() (pf_box_curve(0,25););
 // Only live shapers add data, in slot ID order, after fixed host records.
 function pf_box_file_curves(p) local(id,e) (
@@ -27,8 +27,8 @@ function pf_box_file_curves(p) local(id,e) (
       // The mode cell counts additional curves, so single-curve slots
       // never consume the next slot or Charlotte media on restore.
       e=pf_box_extra(p,id);
-      pf_transfer_pair_file(pf_box_curve(p,id),e[0]==1);
-      e[0]=1;
+      pf_transfer_table_file(pf_box_curve(p,id),e[0]);
+      e[0]=3;
     );
     id+=1;
   );
@@ -56,7 +56,7 @@ function pf_box_first(p,start,n) local(id) (
   id;
 );
 function pf_box_reset(p,st) (
-  memset(st,0,512); memcpy(st+6,pf_box_weights(p),4);
+  memset(st,0,512); memset(st+5332,0,9); memcpy(st+6,pf_box_weights(p),4);
 );
 // Check the packed lists before dereferencing any saved slot ID.
 // Each live row must occur exactly once across all four lanes.
