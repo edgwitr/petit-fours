@@ -98,7 +98,7 @@ h1{font-size:21px}h2{font-size:17px}.progress{width:100%;margin-top:10px}
 <header>
 <div class="brand">Petit Fours <span>NAMING ROOM</span></div>
 <select id="switchRound" aria-label="公募を切り替える">
-<option value="product">製品編</option><option value="sweets">お菓子編</option><option value="verbs">動詞編</option></select>
+<option value="final">製品編・最終案</option><option value="product">製品編・初案</option><option value="sweets">お菓子編</option><option value="verbs">動詞編</option></select>
 <div class="tools"><button id="undo" disabled>元に戻す</button>
 <button id="load">読み込む</button><input type="file" id="file" hidden accept=".json">
 <button id="save">途中保存</button><button id="export">表を保存</button><button class="primary" id="copy">結果をコピー</button></div>
@@ -124,10 +124,10 @@ h1{font-size:21px}h2{font-size:17px}.progress{width:100%;margin-top:10px}
 <progress id="meter" max="93" value="0"></progress><small id="status" role="status"></small></div>
 </div>
 <section class="panel" id="concepts" hidden>
-<div class="spread"><h2>5 人の設計方針</h2><small>案を開くと、全 93 枠を一覧できます。</small></div>
+<div class="spread"><h2>5 人の提案</h2><small>記号は初案と最終案で共通です。</small></div>
 <div class="tools" id="designs"></div>
 <p id="vision"></p>
-<details id="preview"><summary>この案の全体を見る</summary><div id="catalog"></div></details>
+<details id="preview"><summary>この案の全体を見る</summary><label id="differences" hidden><input type="checkbox" id="onlyChanges"> 変更した枠だけ表示（初案 → 最終案）</label><div id="catalog"></div></details>
 </section>
 <main>
 <aside><nav id="nav" aria-label="分類"></nav><select id="category" aria-label="分類"></select></aside>
@@ -362,7 +362,7 @@ Splitter|Cake Slicer|Pastry Cutter|Cake Slicer|Pizza Wheel|Apple Divider
 Mixer / Crossfade|Eggbeater|Blender|Blender|Stand Mixer|Blender
 Spectrum Analyzer|Rainbow Cake|Rainbow Cake|Rainbow Cake|Rainbow Cake|Rainbow Cake
 `;
-const source = `
+const initialSource = `
 #ラック・楽器シリーズ
 ステレオ FX ラック|Opera Cake|Mille Feuille|Banana Split|Banana Split|Petit Gateau
 ドラムマシン|Macaron|Macaron|Macaron|Bonbon|Macaron
@@ -468,12 +468,124 @@ Splitter|Egg Separator|Cake Knife|Cake Slicer|Pizza Cutter|Pastry Wheel
 Mixer / Crossfade|Hand Mixer|Blender|Hand Mixer|Whisk|Hand Mixer
 Spectrum Analyzer|Rainbow Cake|Rainbow Cake|Rainbow Cake|Rainbow Cake|Rainbow Cake
 `;
+const source = `
+#ラック・楽器シリーズ
+ステレオ FX ラック|Opera Cake|Mille Feuille|Icebox Cake|Banana Split|Cassata
+ドラムマシン|Macaron|Macaron|Macaron|Bonbon|Macaron
+物理モデル（11 楽器共通）|Madeleine|Gingerbread Man|Canele|Cannolo|Tuile
+#発音素材と完成楽器
+基本波形素材|Butter|Flour|Butter|Butter|Butter
+Poly Synth|Shortbread|Shortbread|Madeleine|Sable|Madeleine
+Stereo Synth|Palmier|Palmier|Palmier|Palmier|Palmier
+ノイズ素材|Coconut|Puffed Rice|Coconut|Coconut|Egg White
+Noise Layer|Lamington|Chocolate Crackle|Congolais|Lamington|Meringue
+Wavetable素材|Cream|Egg Whites|Almond|Chestnut Paste|Jam
+Wavetable Synth|Cream Horn|Meringue|Financier|Mont Blanc|Swiss Roll
+録音再生素材|Ladyfingers|Chocolate|Cream|Pastry Cream|Chocolate
+Sampler|Tiramisu|Chocolate Truffle|Chou|Eclair|Chocolate Truffle
+Multisampler|Charlotte|Rocky Road|Croquembouche|Croquembouche|Opera Cake
+4オペレーターFM素材|Eggs|Butter|Cocoa|Espresso|Almond
+FM Synth|Quatre Quarts|Pound Cake|Brownie|Tiramisu|Battenberg
+16倍音加算素材|Almonds|Filo|Filo|Crepe Batter|Filo
+Additive Synth|Florentine|Baklava|Baklava|Mille Crepes|Baklava
+録音を粒にする素材|Semolina|Tapioca Pearls|Rice|Sugar|Rice
+Granular Sampler|Basbousa|Tapioca Pudding|Rice Pudding|Rock Candy|Rice Pudding
+#変調・演算
+Macro|Rolling Pin|Rolling Pin|Rolling Pin|Rolling Pin|Rolling Pin
+LFO|Whisk|Whisk|Whisk|Hand Mixer|Whisk
+MIDI ADSR|Piping Bag|Piping Bag|Piping Bag|Piping Bag|Piping Bag
+Random / Hold|Cookie Scoop|Melon Baller|Scoop|Scoop|Cookie Scoop
+Step Sequencer|Muffin Tin|Muffin Tin|Muffin Tin|Muffin Tin|Muffin Tin
+Draw LFO|Pastry Brush|Icing Pen|Pastry Brush|Icing Pen|Pastry Brush
+Mod Math|Kitchen Scale|Kitchen Scale|Scales|Measuring Cup|Measuring Cup
+Pitch Quantizer|Cookie Cutter|Cookie Cutter|Cookie Cutter|Cookie Cutter|Cookie Cutter
+Clock|Kitchen Timer|Timer|Kitchen Timer|Kitchen Timer|Kitchen Timer
+Euclidean Gate|Pie Divider|Pie Divider|Pastry Wheel|Pastry Wheel|Pie Divider
+Gate Logic|Sieve|Cookie Press|Tongs|Tongs|Sieve
+Slew Limiter|Spatula|Spatula|Spatula|Spatula|Spatula
+CV Switch|Funnel|Tongs|Funnel|Funnel|Funnel
+Comparator|Measuring Cup|Measuring Spoon|Measuring Spoon|Balance Scale|Kitchen Scale
+Envelope Follower|Thermometer|Thermometer|Thermometer|Thermometer|Candy Thermometer
+MIDI MSEG|Palette Knife|Pastry Wheel|Pastry Comb|Piping Tips|Icing Comb
+#フィルター・EQ・補正
+Stereo filter|Flan|Chiffon Cake|Panna Cotta|Blancmange|Chiffon Cake
+Single-band EQ|Financier|Financier|Tartlet|Tartlet|Financier
+Crossover|Marble Cake|Banana Split|Banana Split|Half Moon Cookie|Layer Cake
+Dynamic EQ|Souffle|Lava Cake|Souffle|Souffle|Souffle
+De-esser|Mousse|Mousse|Bavarois|Mousse|Pastille
+DC cut|Angel Cake|Lemon Bar|Shortbread|Lemon Drop|Shortbread
+Hum removal|Snowball Cookie|Hummingbird Cake|Blancmange|Hummingbird Cake|Mint Humbug
+Noise reduction|Blancmange|Blancmange|Meringue|Snowball Cookie|Blancmange
+#音量・ダイナミクス
+Gain|Pound Cake|Souffle|Cupcake|Cupcake|Pound Cake
+VCA|Chiffon Cake|Cream Puff|Fondant|Rum Baba|Cream Puff
+Compressor|Fudge|Brownie|Fudge|Fudge|Brownie
+Gate / Expander|Cream Puff|Popping Candy|Popover|Cream Puff|Profiterole
+Peak Limiter|Gingersnap|Mont Blanc|Florentine|Meringue Kiss|Florentine
+Clipper|Biscotti|Vanilla Slice|Biscotti|Shortbread|Peanut Brittle
+Two-Band Compressor|Whoopie Pie|Whoopie Pie|Sandwich Cookie|Macaron|Sandwich Cookie
+Transient Shaper|Popping Candy|Gingersnap|Honeycomb Toffee|Peanut Brittle|Brandy Snap
+Up-Down Compressor|Baked Alaska|Tiramisu|Chiffon Cake|Marshmallow|Whoopie Pie
+OTT-style 3-Band Compressor|Nanaimo Bar|Spumoni|Nanaimo Bar|Nanaimo Bar|Tres Leches
+#ステレオ・定位
+Stereo rotation|Pinwheel Cookie|Swiss Roll|Swiss Roll|Pinwheel Cookie|Pinwheel Cookie
+Pan + tremolo|Jelly|Panna Cotta|Jelly|Panna Cotta|Panna Cotta
+M/S matrix|Battenberg|Battenberg|Battenberg|Baked Alaska|Linzer Cookie
+Mono bass|Mud Pie|Mud Pie|Pound Cake|Mud Pie|Mud Cake
+Stereo delay|Banana Split|Zebra Cake|Split Seconds|Battenberg|Checkerboard Cake
+#歪み・音色変換
+Ring modulation|Doughnut|Doughnut|Doughnut|Doughnut|Doughnut
+Bitcrusher|Peanut Brittle|Peanut Brittle|Peanut Brittle|Apple Crumble|Apple Crumble
+Drive|Creme Brulee|Burnt Cheesecake|Creme Brulee|Creme Brulee|Toffee
+Wavefolder|Baklava|Fortune Cookie|Crepe Suzette|Fortune Cookie|Crepe Suzette
+Tape|Swiss Roll|Saltwater Taffy|Licorice Wheel|Swiss Roll|Saltwater Taffy
+Amp Simulator|Lava Cake|Rock Cake|Lava Cake|Lava Cake|Lava Cake
+Waveshaper|Chocolate Pretzel|Churro|Churros|Churro|Churro
+#揺れ・回転・位相
+Chorus|Trifle|Pavlova|Trifle|Charlotte|Pavlova
+Phaser|Parfait|Marble Cake|Marble Cake|Marble Cake|Marble Cake
+Flanger|Ribbon Candy|Ribbon Candy|Ribbon Cake|Raspberry Ripple|Ribbon Candy
+Vibrato|Panna Cotta|Jelly|Flan|Flan|Jelly
+Comb Filter|Honeycomb Toffee|Honeycomb Toffee|Bear Claw|Honeycomb Toffee|Honeycomb Candy
+Wow + Flutter|Raspberry Ripple|Flan|Rum Baba|Floating Island|Flan
+Rotary|Baumkuchen|Pinwheel Cookie|Cinnamon Roll|Cinnamon Roll|Paris Brest
+Phase dispersion|Eton Mess|Spritz Cookie|Pavlova|Cotton Candy|Cotton Candy
+#時間・空間・粒子
+Sync delay|Checkerboard Cookie|Baumkuchen|Checkerboard Cookie|Pizzella|Canele
+Reverb|Pavlova|Cotton Candy|Tiramisu|Angel Food Cake|Chantilly Cake
+Delay|Millefeuille|Mille Crepes|Millefeuille|Mille Feuille|Millefeuille
+Multi-Tap Delay|Profiteroles|Croquembouche|Baumkuchen|Struffoli|Croquembouche
+Reverse|Tarte Tatin|Tarte Tatin|Tarte Tatin|Tarte Tatin|Tarte Tatin
+Repeater|Churros|Biscotti|Poffertjes|Baumkuchen|Biscotti
+Freeze|Sorbet|Semifreddo|Semifreddo|Sorbet|Sorbet
+Live Granulator|Granita|Granita|Granita|Granita|Granita
+Convolution Reverb / IR|Dobos Torte|Charlotte|Baked Alaska|Madeleine|Baked Alaska
+Tape Stop|Molasses Cookie|Molasses Cookie|Affogato|Treacle Tart|Fudge
+#音程・共鳴・声
+Pitch shift|Croquembouche|Floating Island|Angel Cake|Chiffon Cake|Floating Island
+Frequency Shifter|Floating Island|Lemon Drop|Lemon Posset|Sherbet|Lemon Drop
+Harmonizer|Cassata|Cassata|Opera Cake|Spumone|Spumoni
+Resonator|Canele|Cannolo|Kouglof|Canele|Kouign Amann
+Formant Filter|Paris Brest|Eclair|Meringue Kiss|Peach Melba|Eclair
+Vocoder|Eclair|Opera Cake|Conversation Tart|Opera Cake|Conversation Heart
+#分岐・合流・計測
+Stereo Meter|Butterfly Cake|Lunettes|Lunettes|Lunettes de Romans|Ladyfinger
+Splitter|Egg Separator|Cake Knife|Cake Slicer|Pizza Cutter|Pastry Wheel
+Mixer / Crossfade|Hand Mixer|Blender|Hand Mixer|Whisk|Hand Mixer
+Spectrum Analyzer|Rainbow Cake|Rainbow Cake|Rainbow Cake|Rainbow Cake|Rainbow Cake
+`;
+const initial=location.hash==='#product';
 const previous=location.hash==='#verbs';
 const sweets=location.hash==='#sweets';
 const product=!previous&&!sweets;
-const round=previous?'動詞編':sweets?'お菓子編':'製品編';
+const revised=product&&!initial;
+const round=previous?'動詞編':sweets?'お菓子編':initial?'製品編・初案':'製品編・最終案';
+const originalNames=new Map(initialSource.trim().split('\n').filter(l=>!l.startsWith('#')).map(l=>{
+  const [role,...names]=l.split('|');
+  return [role,names];
+}));
 const groups=[], rows=[], labels=['A','B','C','D','E'];
-for(const line of (previous?previousSource:sweets?sweetsSource:source).trim().split('\n')){
+for(const line of (previous?previousSource:sweets?sweetsSource:initial?initialSource:source).trim().split('\n')){
   if(line.startsWith('#')){ groups.push(line.slice(1)); continue; }
   const [role,...names]=line.split('|');
   rows.push({role,names,group:groups.length-1});
@@ -497,10 +609,10 @@ for(const ballot of ballots){
 const bundles=ballots.filter(b=>b.members.length>1);
 const choice=(b,map)=>b.options.find(o=>b.members.every((r,i)=>map.get(r.role)===o.names[i]));
 const $=id=>document.getElementById(id);
-const key=previous?'patisserie.naming.v3':sweets?'patisserie.naming.sweets.v1':'patisserie.naming.product.v1';
+const key=previous?'patisserie.naming.v3':sweets?'patisserie.naming.sweets.v1':initial?'patisserie.naming.product.v1':'patisserie.naming.product.final.v1';
 document.title+=' ｜ '+round;
 document.querySelector('h1').textContent+=' ｜ '+round;
-$('switchRound').value=previous?'verbs':sweets?'sweets':'product';
+$('switchRound').value=previous?'verbs':sweets?'sweets':initial?'product':'final';
 $('switchRound').onchange=e=>{location.hash=e.target.value;};
 window.addEventListener('hashchange',()=>location.reload());
 
@@ -729,31 +841,50 @@ function render(){
     list.append(section);
   }
 }
-const visions=[
+const initialVisions=[
   "洋菓子店のショーケースを音で歩く。ButterからShortbreadとPalmierを焼き、圧縮は密度、変調は揺れ、残響は層と余韻で選ぶ。",
   "小さな洋菓子店のショーケースを思い描き、幾重にも重なるBaklavaは倍音加算、輪の形のDoughnutはリング変調と、菓子の姿や食感を音の仕組みに重ねる。",
   "小さな洋菓子店のショーケースを描く。ButterからMadeleineとPalmierを焼き、音の重なりは菓子の層、揺れは口当たり、変調は職人の道具で表す。",
   "音の形を菓子の造形に映す洋菓子店。左右に開くPalmier、粒が弾けるRock Candyのように、素材から完成品まで目と耳で味わえる名前を選ぶ。",
   "小菓子店のショーケースをイメージし、ButterからMadeleineとPalmierへ、音の重なりは菓子の層に、揺れは口どけに重ねて選ぶ。"
 ];
+const visions=[
+  "Butterから始まる素材と楽器の系譜は残し、固定名と響きが重なるWaffle Coneを櫛目のあるHoneycomb Toffeeに変更。音の動きと菓子の形が重なるよう磨いた。",
+  "層を倍音に見立てたBaklavaは残し、Mille Feuilleと同じ菓子を指すNapoleonは三色のSpumoniに、固定名と響きが重なるBubble Waffleは二度焼きのBiscottiに変更。",
+  "ButterとPalmierの左右対称の連想は残し、Sampler系は一粒のChouから塔のCroquemboucheへ。Swiss Rollと同じ菓子を指すJelly Rollは、震えるFlanに替えた。",
+  "左右に開くPalmierや蜜の粒が連なるStruffoliは残し、甘味の曖昧なPopoverはRum Babaに、砕ける質感の弱いCrunch CakeはApple Crumbleに変更。単品で呼べる菓子は単数形に揃えた。",
+  "ButterからMadeleineとPalmierへ続く素材の物語は残し、甘い菓子と伝わるようChouxをCream Puffに、左右の時間差が目に浮かぶようDanish BraidをCheckerboard Cakeに改めた。"
+];
 function showDesign(i){
   const label=labels[i];
-  $('vision').textContent=visions[i];
+  $('vision').textContent=initial?initialVisions[i]:visions[i];
+  const changed=rows.filter(row=>row.names[i]!==originalNames.get(row.role)[i]);
+  $('differences').hidden=!revised;
+  $('differences').onchange=()=>showDesign(i);
+  const onlyChanges=revised&&$('onlyChanges').checked;
   $('designs').replaceChildren();
   labels.forEach((name,j)=>{
     const tab=button(name+' 案',()=>showDesign(j));
     tab.setAttribute('aria-pressed',String(j===i));
     $('designs').append(tab);
   });
-  $('preview').querySelector('summary').textContent=label+' 案の全 93 枠を見る';
+  $('preview').querySelector('summary').textContent=label+' 案'+
+    (revised?'　'+changed.length+' 枠変更 ／ '+(rows.length-changed.length)+' 枠継続':'　全 93 枠を見る');
   $('catalog').replaceChildren();
   groups.forEach((title,j)=>{
     const section=document.createElement('section');
     const heading=document.createElement('h3');
     heading.textContent=title;section.append(heading);
-    for(const row of rows.filter(r=>r.group===j)){
+    const subset=(onlyChanges?changed:rows).filter(r=>r.group===j);
+    if(!subset.length)return;
+    for(const row of subset){
       const line=document.createElement('p'), name=document.createElement('b');
-      name.textContent=row.names[i];line.append(row.role,name);section.append(line);
+      if(revised&&changed.includes(row)){
+        const old=document.createElement('small');
+        old.textContent=originalNames.get(row.role)[i]+' → ';
+        name.append(old);
+      }
+      name.append(row.names[i]);line.append(row.role,name);section.append(line);
     }
     $('catalog').append(section);
   });
