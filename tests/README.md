@@ -6,7 +6,9 @@
 | --- | --- | --- |
 | 全製品の棚卸し | `python3 -B tests/inventory.py` | Recipe と追跡中のファイルから各製品のホスト対応、スライダー、依存数、保存、RPL、曲中の配置を集計。Patisserie の v6 と Charlotte の v16 はデモがなくても小さな保存データで確認。使い方は[全体監査](../Design/ProductAudit.md)を参照 |
 | Patisserie の保存 | `python3 -B tests/patisserie_file.py` | 一時 RPP を REAPER で再保存し、同じスクリプトに `--check 一時RPPのパス` を渡す。通常版と 64 枠版で計 66 件。Undo の操作順は [patisserie_undo.py](patisserie_undo.py) 冒頭を参照 |
+| Pantry の受信と移設 | `python3 -B tests/ganache_hosts.py --pantry` | 新規 Walls.RPP を停止中に開き、REAPER の Run ReaScript で [receive.lua](media_lab/receive.lua) を実行。検査用の曲を 2 回保存する。隣の results 末尾が PASS になったら同じ Python スクリプトに `--check-pantry 一時RPPのパス` を渡し、出力された Pending と Restored を再起動後に開く。各 3 台で OK 1 を確認 |
 | リスト再選択と転送 | `python3 -B tests/ir_transfer.py` | Transfer.RPP を 48 kHz で開いて停止中に 24/24、Early publications 0、Guards 8/8。専用の共有メモリを使い、Lua・保存・実再生を含めない |
+| Pantry の失敗時と競合 | Lua 5.4 で `lua tests/media_lab/check_pantry.lua 一時ディレクトリ` | 空の Pantry と Media サブディレクトリを作ってから実行。転送取消、期限切れ、枠の再利用、不正 PCM、既存素材 ID、バンク変換と同期を照合 |
 | 配布内容 | `python3 -B tests/package.py` | 製品一覧、プリセット、依存ファイル、デモの参照 |
 | 検査用プロジェクトの分離 | `python3 -B tests/local_projects.py` | 一時フォルダに各条件を2回生成し、参照先と製品側の変更有無を検査。REAPER は起動しない |
 | FX の処理時間とメモリ配置 | `python3 -B tests/rack_profile.py` | 停止中に 55/55。Brioche の漏れと遅延、Chantilly の経路切り替えの各誤差がゼロ。セル数は最後に変更した位置までの範囲 |
