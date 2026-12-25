@@ -455,7 +455,7 @@ Low より小さな音を Upward で持ち上げ、High より大きな音を Do
 | 3 | Mousse の Mix | 35% |
 | 4 | Spatula の Width | 12% |
 
-Popcorn は音符ボタンで拍を選ぶ。ラック版では片側 159998 サンプルまで（48 kHz で約 3.33 秒）。
+Popcorn は音符ボタンで拍を選ぶ。ラック版では片側 159998 サンプルまで。48 kHz で約 3.33 秒、96 kHz で約 1.67 秒。たとえば 96 kHz・60 BPM の 1/2 は単体で 2 秒、ラックで約 1.67 秒になる。通常幅では上限に達すると Rack time limit と表示する。
 上限に達すると **Rack time limit** と実際の時間を表示する。長い反響には単体版を使える。
 Spatula ではピークと相関を確認できる。Caramel の遅延は並列レーンと全体の Mix で自動補正する。
 
@@ -470,7 +470,7 @@ Macro 2 を上げるとフィルターの原音が混ざる。Ripple の Depth �
 Factory presets で Carousel（A の後で B と C を並列処理）、Sugar Glass（リング変調）、Empty rack も選べる。
 プリセットを切り替えても外部のノブと配色は維持する。
 
-- **+ Add effect** で各レーンに最大 6 個の FX を追加する。Sift、Ripple、Swirl、Donut、Turntable、Pinch、Coulis、Salt、Crumb、Press、Twist、Spatula、Popcorn、Mousse、Caramel、Shell、Crown、Shard、Flan、Jelly、Honeycomb、Palmier、Blancmange、Toffee、Strudel、Nougat、Quince、Sherbet、Brittle、Domino、Fondant、Taffy、Madeleine、Millefeuille、Tatin、Macaron、Fizz、Opera、Bonbon、Gelato、Confetti、Chime、Eclair、Roulade、Brioche、Chantilly、Ganache、Skim、Decaf、Clarify、Ribbon、Meringue、Trifle、Mochi、Marzipan の 55 種。同じ種類も複数挿せる。
+- **+ Add effect** で各レーンに最大 6 個の FX を追加する。[用途と操作の一覧](Effects/FX.md)から選べる。同じ種類も複数挿せる。
 - 行を選ぶと左下で調整できる。左下の FX 名で置き換え、On でバイパス、**Edit** で上下移動、別レーンの末尾への移動、削除。移動時は変調設定も保持する。
 - A〜D の 4 レーンは左から右へ、各レーン内は上から下へ進む。上部の境界ボタンをクリックすると、その左右が **Serial**（直列）と **Parallel**（並列）で切り替わる。左下の SIGNAL FLOW で全体を確認できる。
 - 並列で結んだレーンは同じ入力を受け、次の直列レーンの手前で合流する。たとえば B+C と C+D を選ぶと A の出力が B、C、D に分かれる。空のレーンは原音を通す。
@@ -640,7 +640,7 @@ Oscillator、Cinnamon、Cacao、Almond、Ice の間では Ring と Linear FM を
 
 ### グループで音を重ねる
 
-**+ Group** で新しいグループを作る。行頭の文字で所属を変え、Up / Down で同じグループ内を並べ替える。Sift などの処理は同じグループ内で上にある音源にかかる。発振器の接続は別のグループに移しても残る。グループごとに ADSR、Gain、Pan と出力先を設定できる。To FX は共有ラックへ、Direct はラックを通さず出力する。
+**+ Group** で新しいグループを作る。行頭の文字で所属を変え、Up / Down で同じグループ内を並べ替える。Sift、Coulis、Palmier は同じグループ内で上にある音源にかかる。発振器の接続は別のグループに移しても残る。グループごとに ADSR、Gain、Pan と出力先を設定できる。To FX は共有ラックへ、Direct はラックを通さず出力する。
 
 ### 変調を割り当てる
 

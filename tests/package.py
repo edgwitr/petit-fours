@@ -86,7 +86,7 @@ for name in modules:
     assert re.search(r'^options:.*gmem=PetitFoursTheme$',source,re.M), name
     assert '>-Theme' not in source and 'ui_local_theme' not in source, name
     label = native_source.product_name(Path(name).stem)
-    if label in {"Patisserie", "Charlotte", "Assort", "Biscuit", "Cassata", "Icing", "Sesame"}:
+    if label in {"Patisserie", "Charlotte", "Assort", "Biscuit", "Cassata", "Icing", "Sesame", "Marzipan", "Churro", "Tiramisu"}:
         gfx = source.split("@gfx")[-1]
         assert gfx.count("ui_edit_begin();") == gfx.count("ui_edit_end();") == 1, name
         assert gfx.index("ui_edit_begin();") < gfx.index("ui_begin(") < gfx.index("ui_edit_end();"), name

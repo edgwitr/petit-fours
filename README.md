@@ -30,4 +30,4 @@ Petit Fours は、REAPER で音色や制作の手順を自分で組み立てる�
 - [操作ガイド](Guide.md)で各製品の使い方や[プリセット一覧](Guide.md#factory-プリセット)を見る
 - [部品と端子の対応表](Effects/Recipe.md)でラックに組み込める機能を調べる
 - [テーマ](Themes/README.md)と[アクション](Actions/README.md)で制作画面や操作を変える
-- [ロードマップ](ROADMAP.md)で開発の方針と試作の進み具合を確認する
+- [ロードマップ](ROADMAP.md)で次の作業を、[製品監査](Design/ProductAudit.md)で統廃合の判断と検証範囲を確認する

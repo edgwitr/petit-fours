@@ -3,7 +3,8 @@ from pathlib import Path
 import base64, re, struct, sys
 import native_source
 
-LANE = 1 + 452 + 1856
+RACK = 1 + 452
+LANE = RACK + 1856
 ROWS = LANE + 16
 LINKS = ROWS + 16*8
 GROUPS = LINKS + 16*40

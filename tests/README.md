@@ -4,6 +4,8 @@
 
 | 目的 | コマンド | 確認するもの |
 | --- | --- | --- |
+| 全製品の棚卸し | `python3 -B tests/inventory.py` | Recipe と追跡中のファイルから各製品のホスト対応、スライダー、依存数、保存、RPL、曲中の配置を集計。Patisserie の v4〜6 と Charlotte の v16 はデモがなくても小さな保存データで確認。使い方は[全体監査](../Design/ProductAudit.md)を参照 |
+| リスト再選択と転送 | `python3 -B tests/ir_transfer.py` | Transfer.RPP を 48 kHz で開いて停止中に 24/24。専用の共有メモリを使い、Lua・保存・実再生を含めない |
 | 配布内容 | `python3 -B tests/package.py` | 製品一覧、プリセット、依存ファイル、デモの参照 |
 | 検査用プロジェクトの分離 | `python3 -B tests/local_projects.py` | 一時フォルダに各条件を2回生成し、参照先と製品側の変更有無を検査。REAPER は起動しない |
 | FX の処理時間とメモリ配置 | `python3 -B tests/rack_profile.py` | 停止中に 55/55。Brioche の漏れと遅延、Chantilly の経路切り替えの各誤差がゼロ。セル数は最後に変更した位置までの範囲 |

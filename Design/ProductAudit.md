@@ -1,97 +1,74 @@
-# Petit Fours 全製品の棚卸し
+# Petit Fours 第二次全体監査
 
-> **棚卸し後の変更**　Bloom と専用デモ 3 曲を撤去。その後、旧 Launcher と Grid も撤去。以下は撤去前の記録。現在の集計は inventory.py で再現できる。
+2026-12-25、製品コードは [9dec172](https://github.com/edgwitr/petit-fours/tree/9dec172d8e7601a3e4579089189074607afe5ab3)。次の作業は[ロードマップ](../ROADMAP.md)、以前の調査は[実装記録](../DEVELOPMENT-HISTORY.md#第二次全体監査までの到達点)へ。
 
-2026-12-20、対象は f397f9d。[操作の棚卸し](Simplicity.md) に続き、製品の境界、重複実装、保存形式、標準機能に戻せる操作を調べた。今回は調査と検査の追加まで。既存の音色、保存形式、キー配置は維持した。
+**最初に直すのは素材を扱う経路と保存形式。** 製品の統合は Batter と Fold から比較する。代表設定での波形一致だけで、長い時間設定、再読込、変調中の一致までは保証できない。新しい FX を増やす前にこの差を測る。
 
-## 先に手を付ける三件
+## 何を数えたか
 
-| 順 | 提案 | 判断材料 | 成功の条件 |
-| --- | --- | --- | --- |
-| 1 | Mint と Bloom のパラメーター定義を一か所に置く | Mint の 43 個中 41 個は番号、名前、初期値、範囲、刻みが Bloom と一致。両方を手で直す必要がある | 生成後の全 103 定義が変更前と一致。MintGarden と Bloom で音色呼出、マクロ、保存復帰を比較 |
-| 2 | 旧 Launcher 固有のコマンド解釈を Waffle の共通処理から外す | 旧パネルだけの audition、launch、scene1〜4 を全パネルの実行部が知っている | ClipCapture と PanelLab から同じ設定を使え、Device Rack 単独時に旧再生処理を読み込まない。既存の短い設定で動くことを検査 |
-| 3 | ラックの Pinch で Mix の役割を検証する | 固定値なら Gain 一つで同じ出力になる。Mix に変調を当てた場合は挙動が違う | 保存済みの割り当て、初期値と変調時の音量カーブを比較。別々に動かす用途が残る限り削らない |
+リポジトリ直下で `python3 -B tests/inventory.py` を実行すると、[Recipe](../Effects/Recipe.md) の各製品について、組み込める場所、スライダー数、間接参照を含む依存数、独自保存、配布 RPL、デモへの配置と代表曲が出る。追跡中の JSFX 100 本、共有ファイル 165 本、デモ 20 曲が対象。合計 580 個は非表示や出力を含むスライダー ID。音質、個々の利用頻度、全製品の実時間負荷は集計から判断できない。
 
-最初の二件は利用者の操作を変えずに進められる。三件目は実験。ファイル数や登場回数だけを理由に廃止する製品は今回見つからなかった。
+| 製品を部品として使える場所 | 製品数 | 対象 |
+| --- | ---: | --- |
+| 共通 FX ラックのみ | 51 | [FX 一覧](../Effects/FX.md)のうち下の 4 製品を除く |
+| 共通 FX ＋ Charlotte 発音部 | 2 | Coulis、Palmier |
+| 共通 FX ＋ Patisserie | 1 | Salt |
+| 共通 FX ＋両方の発音部 | 1 | Sift |
+| ラック変調 ＋ Patisserie | 3 | Icing、Ratio、Sesame |
+| Charlotte 発音部 ＋ Patisserie | 7 | Churro、Puff、Granita、Tart、Sugar、Torte、Truffle |
+| Patisserie のみ | 12 | Cutter、Fold、Tapioca、Peel、Sprinkle、Syrup、Millet、Molasses、Scoop、Sieve、Poppy、Yeast |
+| 上記の部品に対応しない製品 | 23 | ホスト 3、Pudding 11、Batter、Biscuit、Flake、Glaze、Milk、Cassata、Loupe、Scone、Tiramisu |
 
-## 調査範囲と再現
+共通 FX は 55 種。変調 3 種は別枠。Patisserie は 24 種に固定の Bowl・MIDI・Plate を加えて 27 種。対応は同じ役割を持つという意味で、たとえば Tart と Oat で録音や編集の全操作が一致するわけではない。
 
-Git 管理下の単体 JSFX 80 本、共有 include 156 本、Actions の Lua 31 本と EEL 1 本を対象に、宣言、呼び出し先、重なる処理を調べた。生成されたローカルの検査用 JSFX は除外。[Recipe](../Effects/Recipe.md) を正本とし、[inventory.py](../tests/inventory.py) でスライダー定義と 50 曲の配置を照合した。リポジトリ直下で次を実行できる。
+- 曲に直接登場する製品は 37。ラック内だけの 4 種は GingerSnap の Brittle、Fondant、Nougat、Sherbet。残る 59 種に Charlotte と Patisserie も含む。音色と検査用パッチは集計外。デモを減らした影響が大きく、未配置を廃止理由にしない。
+- [配布検査](../tests/package.py)では標準 RPL が 74 製品・226 音色。製品内の選択肢を含む FACTORY は 239、共有ラックは別に 18。RPL がなくても曲への保存はできる。独自の `@serialize` を持つ 13 製品と標準 RPL 配布が重なるのは Patisserie だけ。
+- 今回は全製品の静的照合に、後述の転送試験と既存の実機記録を組み合わせた。以下の統廃合は設計判断。製品の削除・改名・保存形式の変更はまだ行っていない。
 
-```sh
-python3 -B tests/inventory.py
-python3 -B tests/package.py
-```
+## 統合と廃止の判断
 
-- 製品ごとに数えたスライダーは計 507 個。出力、非表示、ファイル選択も含む。画面上のノブの個数や DSP 負荷は示さない。
-- **42 製品が単体で登場、21 製品がホスト内だけで登場、17 製品は明示配置なし**。Assort と Charlotte の FX 順序、Charlotte の発音列、Patisserie のモジュール記録を読み、同じ曲内の反復を一件にまとめた。バイパスや未接続も含む。単体とホストの両方にある製品は最初の 42 に含む。
-- Sift は単体 0 曲、ホスト内 18 曲。Cinnamon は単体 9 曲、ホスト内 10 曲。Charlotte の Oscillator は Recipe に従い Sugar に対応付けた。設定範囲は異なる。
-- Assort.RPP の 1 台、CandyRush.RPP の 4 台、FirstKeys.RPP の 1 台には個別の保存パッチがない。初期化時に補われる部品、選択可能な全プリセット、ユーザーの曲は集計外。たとえば Swirl と Donut は共有ラックのプリセットにも登場する。Madeleine.RPP という曲名も単体 FX の使用を意味しない。
-- 明示配置のない 17 製品は Batter、Donut、Chantilly、Chime、Domino、Fizz、Gelato、Glaze、Macaron、Madeleine、Opera、Peel、Quince、Strudel、Swirl、Syrup、Taffy。先に Macaron と Opera、Glaze と標準リンクを同じ素材で比較する。全製品の試聴、CPU 計測、利用頻度調査は今回の範囲外。
+| 対象 | 判断と根拠 | 採用条件・影響 |
+| --- | --- | --- |
+| [Batter](../Effects/batter.jsfx) と [Fold](../Effects/fold.jsfx) | 統合を試す。どちらも 4 入力、3/4 を消去、5 ms 平滑化。Batter は A×a＋B×b、Fold は A×(1−x)＋B×x。a＋b＝1 の範囲だけ同じ | Fold に Blend と独立 A/B のモードを試す。無音、両方 100%、逆相、連続変調、途中切替を比較。Blend の 1 操作と既存の端子を保てれば Batter 単体の廃止候補。Dry と Parallel の 2 音色を作り直す。Patisserie 内の Fold は 1 入力の Blend 操作を維持 |
+| Flake | 維持。1/2 を残し 3/4 を作る分岐で、上の 2 製品とは信号の向きが逆 | Sesame と SugarYeast の 4ch 配線を標準ピン操作だけで再現し、Copy の変調が不要か確認 |
+| Pinch・Salt・Spatula | 当面維持。Salt の線形ゲインは無音まで下がり CV で駆動できる。Pinch は −36〜0 dB。Spatula は −60〜+12 dB に加え幅や極性を扱う | Pinch のラック Mix は Gain −20 dB、Mix 50% で約 −5.19 dB。dB の中間値 −10 とは異なる。固定の減衰だけなら標準ゲインも候補。独立変調の検査を先に行う |
+| Macaron・Opera・Fizz・Donut | 分離を維持。前二者は移調の計算を共有し、1 声と 2〜4 声で操作量と負荷が違う。Hz シフトとリング変調は別の処理 | [声数別の測定](../DEVELOPMENT-HISTORY.md#opera-の声数)を基準にする。Opera に 1 声を追加しても、単体の窓幅・音程・Mix の即時操作が隠れるなら統合しない |
+| Madeleine・Millefeuille・Popcorn・Taffy | 単位やタップの意味を残す。1 タップ、3 タップの分布、拍同期と左右交互、左右別の短い時間差を区別 | 同じ履歴の読出しは共有する。単体とラックの上限は下記の境界条件で検査 |
+| Press・Meringue・Trifle・Nougat | 検出と帯域分割の共有を優先。外部キー、上下方向、3 帯域、2 帯域で手順が異なる | Trifle と 3 Band ＋ Meringue は同じ設定手数・計算量かを比較。固定構成の速さを失う統合は見送る |
+| Scone・Cassata・Charlotte・Patisserie | 弾き始めの操作、固定の音作り、音源の積み重ね、明示配線で入口を分ける | Scone は 14 ID、Cassata は 43 ID と独自保存を持つ。Scone の最短操作を Cassata の Init から再現し、手数、公開パラメーター、8 声の負荷を比較してから再判定。製品名とファイル名の対応は [Names](../Effects/Names.md) に従う |
+| Pudding 11 製品 | 弓・息・打撃ごとに比較。楽器別の調整を捨てる一括統合は保留 | Bow の実験モデルと弦楽器の出力を同一視しない。実録比較と多声負荷を揃える。試聴の順は Piano C6 が先 |
+| Glaze・Milk・Icing・Sesame・Peel | 標準リンクを使い、4 手動マクロ、周期、描画、段階、MIDI 再始動を区別 | 単純な LFO は標準機能を先に試す。外部へ渡す値の保存、再開、位相の差を確認する |
 
-## 製品ごとの判断
+### Batter の統合で失う範囲
 
-各製品を主な用途で一度ずつ分類した。細かな設定項目は [FX 一覧](../Effects/FX.md) を参照。
+[配布 RPL](../Effects/batter.jsfx.rpl) の Dry は 100/0、Parallel は 80/20。どちらも Fold の Blend 0%、20% で表せる。初期値 50/50 も同じ。別々のつまみで片方だけ下げたり、両方を最大にしたりする操作は失われる。Batter は同梱曲への直接配置がなく、Fold は Sesame と SugarYeast の変調先なので、試作では Fold の先頭パラメーターを保つ。
 
-| 対象 | 残す違いと、減らせそうな仕様 |
-| --- | --- |
-| Sprout、Mint、Bloom | Sprout は 14 パラメーターで素早く音色を決められる。Mint は 2 発振器、Bloom は 3 基の接続と相互変調が主役。Mint のマクロや音色をそのまま残し、共通定義から整理する |
-| Charlotte、Patisserie、Assort | 音源の自動出力、端子の明示配線、入力音の加工で最初の操作が違う。追加時の挙動は分け、共有箇所は下表に限定する |
-| Biscuit | パッド、キット、アクセント、ゴーストがまとまっている。パターン編集時の自動モード変更が外部 MIDI 演奏を中断しないか試す。一般のピアノロール機能は増やさない |
-| Sugar、Flour、Cinnamon | 周期波、ノイズ、波形間の移動。Sugar の制御出力と音声出力、Flour の打鍵エンベロープには単体の用途がある。ホスト側の全操作を移植しない |
-| Slice、Granita、Tiramisu、Confetti | 通常再生、録音素材の粒状再生、複数ゾーン、連続入力の粒状処理。録音部分を既に共有する前二者から保存先の選択を試す |
-| Glaze、Milk、Sesame、Icing | 4 マクロ、周期波、段階列、描画曲線。単発の LFO は Touch & Assign を先に案内。Glaze は複数 FX を一緒に動かす例で単体の価値を評価 |
-| Yeast、Peel、Syrup | 打鍵 ADSR、複数点の形状、入力音量追従。Peel の必要性は ADSR で作れない二段の動きが伝わるかで評価する |
-| Ratio、Cutter、Tapioca、Poppy、Sprinkle | 演算、比較、音階への量子化、拍クロック、ランダム保持。小部品として残す。定番の組合せはパッチ例に置く |
-| Flake、Batter、Fold | 分岐、独立した二つのゲイン、単一のブレンド。Batter の係数和は自由で Fold は常に 1。単純な分岐は標準の送信経路も案内する |
-| Pinch、Salt、Spatula | dB 減衰、ゼロまで落とせる線形 VCA、幅・位相・監視。Pinch のラック専用 Mix だけを再評価する |
-| Domino、Swirl、Turntable、Roulade | M/S 変換、角度回転、周期パン、帯域を分けた回転。Turntable の拍同期とラックでの Hz 指定は両方残す価値を比較 |
-| Sift、Coulis、Quince、Sherbet | 通過帯域、静的 EQ、動的 EQ、歯擦音抑制。後二者は検出帯域と Q の違いを同じ声で確認する |
-| Strudel、Fondant、Nougat | 帯域別ゲイン、低域モノ化、二帯域圧縮。分割後の処理が異なる。分割係数の計算を変更するときに一緒に検査 |
-| Press、Shell、Crown、Shard、Brittle | 圧縮、ゲート、上限管理、クリップ、過渡音。外部キーや先読みを一律に追加しない。遅延と外部入力はラック検査に残す |
-| Caramel、Palmier、Brioche、Toffee、Crumb | 歪み曲線、折り返し、アンプ、テープ、量子化。Caramel と Brioche は同音量で比較し、Bias や補正の価値を判断 |
-| Skim、Decaf、Clarify | 直流、電源ハム、広い帯域の雑音を処理。Soundcheck の調整例を入口にし、全 FX に補正スイッチを追加しない |
-| Taffy、Madeleine、Popcorn、Millefeuille | 左右別 0〜20 ms、帰還付き ms、拍同期、複数タップ。時間単位を選ぶ操作を各製品に重ねない |
-| Ripple、Flan、Jelly、Blancmange、Twist | コーラス、帰還付きフランジャー、ビブラート、二種の揺れ、位相変化。共通の速度表示を優先し、個別の要点を残す |
-| Bonbon、Gelato、Tatin | 拍同期の反復、音程を変えられる凍結、逆再生。Hold の説明を揃える。拍と ms の保存値は混ぜない |
-| Macaron、Opera、Fizz、Donut | 一声移調、2〜4 声の個別移調、Hz シフト、リング変調。先頭二つは既に pf_transpose を共有。[声数別の処理時間](Simplicity.md#opera)を比較済み |
-| Honeycomb、Chime、Eclair、Chantilly | 帰還コーム、共振、母音、ボコーダー。外部キーを使う Chantilly は発振器だけの例と外部入力例を対にする |
-| Mousse、Ganache | 合成残響と IR。IR のファイル選択、復帰、失敗時の保持は Ganache 系だけに置く |
-| Scale、Loupe | ラウドネス・真のピークとスペクトラム。入力を変えない性質を維持。各ラックに同じ計測画面を増やさない |
+[計算式](../Effects/math.jsfx-inc)を倍精度で 1 秒ずつ比較した。初期係数を 0.5 とし、257 サンプルごとに Blend を 0、0.2、1、0.5 の順に循環。Batter は同時に 1−Blend と Blend を設定し、両方とも 5 ms の平滑化を適用。入力をサンプル番号 n から (n mod 127 − 63)/64 と (n mod 97 − 48)/48 で作ると 44.1 / 48 / 96 kHz の最大絶対差は 2×10⁻¹⁵ 未満。これは式の比較。実際に別のつまみを異なる時刻に動かす場合は補数関係が崩れる。
 
-## 実装の境界を追った結果
+## 共有処理の境界
 
-### シンセとホスト
+[参照の探索](../tests/native_source.py)では panel と recipe が各 100 製品、math 88、delay 38、lfo 36、filter 31。逆に 32 ファイルは参照元が 1 製品。Charlotte は 127、Assort は 94、Patisserie は 51 ファイルへ到達する。プリプロセッサの定義を含むため、数は変更の影響範囲を示す。CPU や常駐量には換算できない。
 
-- [Mint](../Effects/mint.jsfx) と Bloom で異なる先頭 43 枠は 1 と 7 の Wave。Bloom には Table と Noise がある。[poly](../Effects/poly.jsfx-inc) と [matrix](../Effects/matrix.jsfx-inc) は既に共有。次は A と B の波形選択肢を引数にして宣言を共有する。オフライン検査の [native_source.py](../tests/native_source.py) も同じ宣言を展開する必要がある。検査側に定義を再掲すると利点が消える。保存領域は 192 と 324 セルで別々に保つ。
-- Assort と Charlotte は [共通ラック](../Effects/assort.jsfx-inc) の追加、移動、保存、DSP を共有する。追加時は空き ID とレーン末尾を確認し、復元時は 584 セルの本体を検証する。不正時の初期パッチは Assort が 1、Charlotte が 4。表示と初期化の差を消すと音源追加時の挙動まで変わる。
-- Sift は単体、共通 FX、Charlotte 発音部、Patisserie にまたがる好例。[値域](../Effects/recipe-voice.jsfx-inc) と [ラック定義](../Effects/recipe-sift.jsfx-inc) を共用しながら、ボイス単位の処理と合算後の処理を選べる。ホストを統合するより、値域から表示への変換を変更するときに 4 経路を比較するほうがよい。
-- [Pinch](../Effects/recipe-pinch.jsfx-inc) ではラックの最終出力倍率が `1 − Mix + Mix × 10^(Gain/20)` になる（Mix は 0〜1）。例えば −20 dB、Mix 50% なら倍率 0.55、約 −5.19 dB。静止値は一つの Gain に置き換えられる。変調元を二つ持つ状態や補間中の値まで同じになる保証はない。
+- Assort と Charlotte はレーンの合流・遅延補正・固定レコードを共有する。Charlotte の発音前後の区別は残す。Sift は単体、合算後、声別、配線先で比較する。発音部の Palmier は Drive、Round、Mix、Tone を持つ。以前の FX 一覧にあった「未搭載」を訂正し、[発音部の登録](../Effects/recipe-stack-rows.jsfx-inc)と表を検査するようにした。
+- [代表波形 55/55 と負荷 660/660](../GUI-CHECKS.md#機能差と回帰検査)は既測。Turntable の自由速度と Mix、Pinch の Mix はラック独自。Spatula は 5 スイッチをまとめて保存し、Ganache の素材とチャンネルはラック単位。ラックの枠ごとに IR を複製する前に共有の範囲を画面に示す。
+- [Popcorn の比較試験](../tests/fx_parity.py)はバッファと短いタップを揃える。製品の[単体](../Effects/popcorn.jsfx)は最大 8 秒相当、[ラック](../Effects/assort.jsfx-inc)は片側 159998 サンプルまで。96 kHz・60 BPM の 1/2 は要求 192000、差 32002 サンプル（約 333 ms）。48 kHz では両方 96000。通常幅の上限表示も含め、上限前後を別試験にする。
+- 24 枠の状態領域は 320512 × 24 セル。IR は PCM とカーネルを共有し、履歴は枠別。[既測](../GUI-CHECKS.md#1-回目の-performance-meter)の 254 → 302 MB は REAPER 全体の表示。上限の `maxmem` や短時間の最終書込位置から節約量を決めない。空、短い処理 24 個、長い遅延 24 個、複数 IR を別々に起動し、再利用後も計測する。
 
-### 素材の入力から復元まで
+## 素材・Undo・形式変更
 
-| 対象 | 受付・検証 | 反映・保存・失敗時 | 判断 |
-| --- | --- | --- | --- |
-| Ganache、Assort、Charlotte | [IR パネル](../Effects/impulse-panel.jsfx-inc) がドロップを受け、[impulse](../Effects/impulse.jsfx-inc) が作業領域に読む | 成功した音声を複写し、フレーム、レート、チャンネル、末尾を保存・検査。読込失敗時は既存 IR を保持 | 保存処理を維持。ホストごとのスライダー番号だけを揃えるための変更は不要 |
-| Cinnamon、Charlotte、Patisserie | [入力パネル](../Effects/cinnamon-panel.jsfx-inc) でモノ、周期、上限、倍音を検査 | 成功時だけ次の波形を公開。[波形](../Effects/wavetable-user.jsfx-inc) を保存。ホストは [素材の順序](../Effects/wavetable-host.jsfx-inc) を共有 | 別のインポート画面を増やさない。無音、ステレオ、長すぎる入力を共通テストに残す |
-| Slice、Granita、Tiramisu | [保存方式](../Effects/media.jsfx-inc) の切替で相対参照の成立を確認。失敗は −1 | [録音](../Effects/capture.jsfx-inc) は単一の素材、[ゾーン](../Effects/tiramisu-map.jsfx-inc) はチャンネルと共有参照を保存。不一致なら切替を中止 | 先に選択操作だけを共通化。Relative の削除は既存曲の参照先を確認してから判断 |
-| Charlotte と Patisserie の Slice | [共有バンク](../Effects/sample-bank.jsfx-inc) で長すぎる素材を拒否し、既存素材と照合 | 次ブロックで確定。最大 4 素材、不足時は割り当てを保つ。保存は所有 ID とデータ | 単体の録音機能を移植しない。容量と参照の保護を維持 |
+1. **送信**。[リスト選択](../Effects/impulse.jsfx-inc)は分割読込の最後に[共有メモリへ全 PCM を送る](../Effects/pantry.jsfx-inc)。8 秒ステレオで 768000 値。[今回の独立試験](../GUI-CHECKS.md#リスト再選択と-pantry-送信2026-12-25)で再選択の最長区間の平均は 1.276 → 4.209 ms。ドロップは画面側。分割送信では全量が揃ってから受信側に公開し、中止、6 枠満杯、同期終了時も元の参照を残す。
+2. **履歴**。[以前の埋め込み試験](Media.md#素材を持つ全8製品のundo容量)で他の FX を 3 回編集すると Tiramisu は +123 MB、Charlotte は +36 MB。[4 台の別試験](Media.md#4-台の-undo-と保存時の同期)で Pantry 参照なら 160 操作を戻せた。素材量と製品が異なるため、前者にも同じ効果が出るか再測定する。Tart・Granita の録音や波形編集まで外部参照に変えない。
+3. **旧形式の廃止候補**。[Patisserie](../Effects/patisserie-file.jsfx-inc) は v6 で書き、v2〜5 も読む。v4 以前と v5 以降で Plate の接続数が異なる。[Honey Steps](../tests/patisserie.py) は既定 v4 で [RPL](../Effects/patisserie.jsfx.rpl) と [Honey Room](../tests/Honey%20Room.RfxChain) にも入っている。先に v6 で再構築し、Raw、Pitch、マクロ、3 出力を比較。その後に旧 FM の変換と Raw 昇格処理を外す。未知版・過容量・途中切れの保護は別責務。現状の退避は 8192 セルに上限がある。
+4. **編集**。独自保存 13 製品のうち編集開始・終了を対にする 10 製品は配布検査を拡大。残りの Ganache、Tart、Granita は素材選択と録音等の確定時点を個別に検証する。18 製品の旧 Theme 欠番は RPL と PLINK の番号体系が違う。詰めるだけの変更は保留し、[対応検査](../tests/package.py)を残す。
 
-### REAPER に任せる範囲と短い設定
+## MIDI と配線
 
-| 対象 | 提案 |
-| --- | --- |
-| Clips と旧 Launcher | 現行の H は鳴った小節を記録する。旧版は未演奏の選択から曲末に MIDI を先に作る。撤去済みの launcher.lua 166 行と入口 10 行を撤去できる条件は、後者の用途を手放せること。[clips.lua](../Actions/waffle/clips.lua) の読み取りは現行も使用する。ファイルごとの削除は避ける |
-| Waffle の設定 | [クリップランチャーの設定](../Actions/waffle/README.md) だけを残した。独立した操作は Lua から直接呼ぶ |
-| MIDI 編集 | Clips は標準エディターのテイクを照合して閉じた時に保存する。旧 Grid は 64 ステップを空き範囲に挿入する独立した試作。両者の重複を理由に一括削除しない。CC やテキストを黙って消さない検査も残す |
-| Routing、Automation、Arrange | 独自パネルは廃止。各操作は REAPER 標準画面に任せる |
-| その他の Actions | TrackSearch と TrackSets は検索と保存の別用途。Flavours は一括配色、Touch & Assign は標準 LFO 設定後に終了。Extract Media は media.lua の scan を呼ぶ。常駐スクリプトへの統合は不要 |
-| テーマ、プリセット | 未設定の Chocolat、任意の Theme Setup を維持。既存の起動ファイルを保護する処理は残す。308 音色とラック 11 音色の数は機能の重複を示さない。同じ入力、同じ音量で比べてから整理する |
+[Notes の参照モデル](../tests/notes.py)を再実行した。3 鍵を同じチャンネル・音高に変換した場合、離鍵の順序 6 通りのうち、元の鍵と正しく対応したのは先入れ順で 1 通り、発音 ID で 6 通り。和音の一部が重なる場合は 3 通りと 6 通り。最後の残音だけを検査するとすべて合格してしまう。加工した経路だけに ID を付け、途中の各離鍵で「どの声が残ったか」を実機で検査する。
 
-### 互換性にかかる実際の費用
+[配線モデル](../tests/gate_design.py)では 8 分割 3 打の Millet に 2 打点目から参加すると、声別カウンターは 2、5、8、共有クロックは 4、7 で発火する。途中参加の意味が異なるため、Song と Note を一つの暗黙動作にまとめない。いずれも実曲での発生率や JSFX の負荷を示す実験ではない。
 
-- [Patisserie](../Effects/patisserie-file.jsfx-inc) は v2 と v3 を同じレイアウトで読み、v3 で書く。未知形式や容量超過で未解釈のデータを退避する処理には保存時の消失を防ぐ目的がある。旧版の許可を外しても退避処理は必要。
-- [Clips](../Actions/waffle/bank.lua) の v1 と v2 は一つのパターンで読む。旧版を弾いても別の読み込み関数は消えない。Charlotte は v15、Mint は v6、Bloom は v7 の各形式を判定している。ローカルの古い検査用ファイルを配布コードに含めて数えない。
-- [検査用の欠番表](../tests/native_source.py) は 19 製品で 25 枠。詰めると自動化やリンク先の番号がずれる。今回の調査では番号を詰めることで解消する操作上の問題は見つからなかった。
+## 制作手順と追加候補
 
-次の変更では、同じ入力から同じ保存結果が得られるかを先に比較する。利用者の操作が変わる候補は、減る手順と失う操作を対にして判断する。
+Waffle はセルとアレンジの往復、Biscuit は打点の編集、Tiramisu は鍵域と強弱の割当を担当する。標準 MIDI、FX チェーン、ルーティングに任せる範囲は[比較記録](../DEVELOPMENT-HISTORY.md#midi-の標準機能との比較)を参照。TrackSearch はその場の検索、TrackSets は選択の再利用。短い Lua から個別に呼べる入口を残す。Chocolat と Whipped Cream の切替、狭い幅、Shift の意味は実操作の再検査に回す。
+
+外部製品との比較は既存の[機能表](../Effects/FX.md)と過去の調査に基づく。今回は競合の最新カタログの網羅性を調べていない。新機能は既存の組み合わせで欠ける操作を先に決める。研究候補は[計画の末尾](../ROADMAP.md#音作りに使うエフェクト)に分離した。

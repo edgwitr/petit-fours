@@ -2,6 +2,40 @@
 
 以下の進捗、候補、保留事項は整理前のもの。現在の優先順位と未完了の作業は [開発ロードマップ](ROADMAP.md) を参照。
 
+## 第二次全体監査までの到達点
+
+2026-12-25。[整理前の計画と実験条件](https://github.com/edgwitr/petit-fours/blob/9dec172d8e7601a3e4579089189074607afe5ab3/ROADMAP.md)には、番号付きリストと下位項目を含め完了 156 件、未完了 62 件があった。以下は完了分の要約。現行の優先順位は [ROADMAP](ROADMAP.md)、統廃合の判断は[第二次全体監査](Design/ProductAudit.md)に置く。
+
+- 第一期は絶対音程 Pitch と相対変調 FM、外せる初期配線、Charlotte の発音部の統一、素材の再利用と録音処理を整理。独自計測器 Scale は同梱 Loudness Meter に、FX 編集とルーティングは標準画面に戻した。独自 Mix は音色とラック内の操作に残した。[実機確認](GUI-CHECKS.md#標準機能の棚卸し)
+- 第一次監査後に Bloom と専用曲 Bloom、Lilac、Unfold を撤去。5 曲の 6 か所を当時の Mint に差し替えた。元の Bloom は fa8e394 に残る。旧 Launcher、ClipCapture、PanelLab、Grid を撤去。Waffle の演奏履歴は H から復元し、通常の編集は右クリックと M に揃えた。JSFX の初期化はダブルクリックに統一した。
+- 検査プロジェクトを製品から分離。Almond の減衰、Cacao・Almond の位置計算、依存探索を共有。Patisserie で音源 7 種の Out と Raw を分離し、枝への Sift 挿入、Ratio の Gate 入力と部品交換を追加。[配線仕様](Design/Patisserie.md)
+- 55 FX の単体・ラック差を調査。Ribbon、Meringue、Trifle、Mochi、Marzipan を追加し、3 Band、Icing の外部トリガー、4 枚の曲線、4 倍処理と遅延補正を実装。IR と 24 枠の同時起動を分散。[測定記録](GUI-CHECKS.md)
+- Pantry の IR と Samples を分け、曲、RPL、Undo、保存時の同期を比較。[素材管理](Design/Media.md)。Waffle は小節先読みとアレンジの併用へ移行。Rhythm と Biscuit は標準 MIDI とセルへの書き出しを共用。[操作](Actions/README.md)
+
+### MIDI の標準機能との比較
+
+REAPER 7.86、[同一入力による無音比較](tests/midi_compare.py)。チャンネル 2 の 61・62 と 3 の 61 を保持し、離鍵と CC64 を送った。タイミング精度と確率の分布は対象外。
+
+| 用途 | 単体の判断と設定例 | Patisserie 内部での判断 |
+| --- | --- | --- |
+| 分散和音・和音生成 | 単一チャンネルなら同梱 Arpeggiator の Up、Rate 1、Chorderizer の +4 / +7。どちらも今回の出力は ch 1。 | 優先。和音全体を声の割り当て前に加工する。 |
+| 音階補正 | Map To Key の C では 3 音とも ch 1 の 62。複数チャンネルを保持する用途に単体 [Tapioca](Effects/pearl.jsfx) の MIDI Snap を採用。同じ ch の同音だけを束ねた。Patisserie とは [音階と最近音の計算](Effects/pitch.jsfx-inc) を共有。 | 既存の声別 CV 補正は維持。分散前の和音補正は別途検討。 |
+| 強弱・タイミング | 同梱 Velocity Control の倍率 0.5 で 83 → 41、87 → 43。揺らぎは Velocity and Timing Humanizer、一定の遅れは MIDI Delay の 50 ms。 | 強弱は既存の CV 演算を先に試す。発音時刻の移動は Notes の予約処理待ち。 |
+| 反復 | 同梱 Note Repeater の Size 1 beat。出力は ch 1。複数 ch の反復は保留。 | 分散とクロック・再発音を共有できるか検証。 |
+| 振り分け | 同梱 Note Filter の下限 62、CC 通過。特定音の移送は Route Note To Channel で 61 → ch 5、トラック間は標準 Send。 | Notes の分岐と条件付きの振り分けを区別。後者は用途待ち。 |
+| 確率 | 自前のステップ列には Megababy の確率指定を使う。空パターンでは入力が通過。外部入力を確率で間引く処理は用途待ち。 | 優先。Gate の間引きと押鍵単位の採否を分ける。 |
+
+### 旧 Waffle の容量試験
+
+- 旧 Waffle のファイル上限は 8 MiB。Lua から JSFX に録音可能なフレーム数を渡す。全セルの再生には別に 8,388,608 個の共有メモリ枠があり、収まらないと再生用のサンプル数を減らす。元ファイルには変更を加えない。
+- Lua で上限だけを一時的に 16 MiB にし、48 kHz のステレオ float32、32 秒（120 BPM、4/4 の 16 小節、12,288,044 バイト）の WAV を別ファイルとして各行に読み込んだ。録音領域の予約なしで bank.layout が返す比率は 1〜2 本で 100%、3 本で 91.0%、4 本で 68.3%。音質や実時間負荷は未測定。現在の長尺 WAV は[小節先読み](Design/Waffle.md#長い-wav-の小節先読み試験)に移行した。
+
+### Opera の声数
+
+声数はラックのモード選択で切り替える。Main に A、B、Mix、More に Window、C、D。使わない声のつまみを隠す。単体版も 7 番目のパラメーターが声数。旧 5 番の Balance は C に置き換わる。以前の設定を開いたときは追加声を使う前に C と D の値や変調を確認する。
+
+REAPER 7.86、48 kHz の `tests/fx_parity.py` で 48,000 サンプルを各 1 回計測。Macaron は 6.14 ms、Opera は 2 声 11.65 ms、3 声 15.40 ms、4 声 20.20 ms。描画内で直接呼んだ移調関数の経過時間で、ホストの CPU 使用率とは異なる。全声を原音と同じ高さにして 2 → 3 → 4 → 2 声に変更し、左右の定数入力と出力の差が 0.000001 以内に収まった。追加声の重みは約 8 ms で変化し、合計で割る。異なる音程の聴感上の音量までは揃わない。
+
 ## Cello の C4 の中域
 
 [Prelude](Examples/Prelude.RPP) 第 2・3 小節の C4 を対象に、A 線の前処理を全て外す案、1045 Hz の共鳴を弱める案、胴と駒の配分を変える案を比較。全撤去では短音で第 3 倍音がさらに強まり、第 4 倍音が弱まった。弓位置と MIDI は維持し、Body 76 で 785 Hz 付近の放射を弱め、A 線の 263、520、1045 Hz 付近を調整した。固定音名による分岐はないため、他の音にも影響する。
@@ -231,7 +265,7 @@ REAPER で旧版と新版を Inlay の同一旋律で比較。C4、velocity 100�
 - [x] セルごとの固定ノート枠と行ごとの固定音声枠を撤去。複数トラックの SMF 形式 1 と整数・浮動小数点 32 bit WAV に対応。
 - [x] 4 列ずつページを送り、同一行の MIDI と WAV を小節単位で切り替える。
 - [x] WAV の範囲を別ファイルに切り出す。Clips 演奏中の編集を次の小節に反映し、演奏履歴に各版を残す。
-- [x] ファイル容量の判定を共通化。同じ WAV を参照する保存済みセルの重複読み込みを解消。[16 小節の容量試験](Design/Simplicity.md#次に比較するもの)。
+- [x] ファイル容量の判定を共通化。同じ WAV を参照する保存済みセルの重複読み込みを解消。[16 小節の容量試験](#旧-waffle-の容量試験)。
 - [x] [小節先読み試験](Design/Waffle.md#長い-wav-の小節先読み試験) で 8 MiB 超の WAV を 8 行で再生。1 行の直前変更も 8 回確認した。
 - [x] [8 ファイルの連続再生](Design/Waffle.md#8-ファイルの連続再生) で小節境界の振幅と直前変更、締切後の要求を 1 小節繰り越す動作を確認。
 - [x] 通常の Clips で長い WAV を小節ごとに先読み。44.1・48・96 kHz 混在、転送を途中で止めた後の復帰とシーン再開を実機確認。
@@ -248,7 +282,7 @@ REAPER で旧版と新版を Inlay の同一旋律で比較。C4、velocity 100�
 
 ## 音源・FX の検討候補
 
-- [x] Opera に 2〜4 声の個別移調を追加。単体版とラック版の出力、声数変更時の音量、[Macaron との負荷比較](Design/Simplicity.md#opera)を確認。自動音程検出とスケール追従は対象外。
+- [x] Opera に 2〜4 声の個別移調を追加。単体版とラック版の出力、声数変更時の音量、[Macaron との負荷比較](#opera-の声数)を確認。自動音程検出とスケール追従は対象外。
 
 - [x] [Truffle と Torte](Guide.md#truffle-と-torte) を独立した FM・加算音源として追加。8 音の MIDI と ADSR を Flour、Cinnamon と共有。デモ [Counterpoint](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/Counterpoint.RPP) で両方を試奏。
 
