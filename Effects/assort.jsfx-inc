@@ -1,4 +1,4 @@
-// Patch[3440]: version, three parallel link bits (AB, BC, CD), split controls,
+// Patch[5024]: version, three parallel link bits (AB, BC, CD), split controls,
 // 24 FX records at +8, four lists of six IDs at +296,
 // six modulator headers at +320 and four parallel weights at +340. At +344 each ID
 // owns a mode and three more value/source/depth triples.
@@ -11,7 +11,7 @@ function pf_box_set(p,id,t) local(j,q,e) (
   memset(e,0,10); e[0]=pf_mode_default(t);
   pf_pool_reset(q,12,1);
   j=0; loop(6,pf_box_field(p,id,j)[0]=pf_box_default(t,j); j+=1;);
-  t==55 ? pf_transfer_seed(pf_box_curve(p,id),2);
+  t==55 ? (e[0]=1; pf_transfer_init(pf_box_curve(p,id)););
   q[0]=t;
 );
 function pf_lane_count(lane) (pf_order_count(lane,6););
@@ -111,6 +111,10 @@ function pf_box_patch(p,n) local(a,b,r,i) (
     p[7]=1;
     pf_lane_add(p,a+12,55);
     p[16]=0.4;
+  ) : n==16 ? (
+    // Almond Swirl: Macro 1 blends Soft into Fold.
+    pf_lane_add(p,a,55);
+    r=pf_box_field(p,1,3); r[1]=1; r[2]=1;
   );
   p[0]=pf_box_version();
 );

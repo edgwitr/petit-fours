@@ -16,13 +16,13 @@ out_pin:Right
 pdc_delay=<? printf("%d",current[3]); ?>;
 pdc_bot_ch=0; pdc_top_ch=2;
 memset(0,0,<? printf("%d",current[2]); ?>);
-!600[65] ? pf_transfer_seed(600,2);
+!700[65] ? pf_transfer_init(700);
 first=1; slew=pf_slew(0.008);
 @serialize
-pf_transfer_file(600);
+pf_transfer_pair_file(700,1);
 @sample
-<? smooth_sliders(3); ?>
-fx.pf_marzipan(0,600,spl0,spl1,v1,v2,v3*0.01);
+<? smooth_sliders(4); ?>
+fx.pf_marzipan(0,700,spl0,spl1,v1,v2,v3*0.01,v4*0.01);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 560 396
@@ -30,11 +30,12 @@ ui_edit_begin();
 ui_begin(560,396,"MARZIPAN","WAVESHAPER",0.97,0.65,0.48,0.57,0.21,0.08);
 ui_panel(14,50,532,192);
 ui_caption(30,72,"INPUT   /   OUTPUT");
-ui_dim(); ui_text(260,72,"Drag to draw",1,1);
-ui_transfer_menu(600,428,59,104);
-ui_transfer(600,32,90,496,140);
+curve=ui_transfer_tabs(700,197,59,94);
+ui_transfer_menu(curve,428,59,104);
+ui_transfer(curve,32,90,496,140);
 ui_panel(14,248,532,114);
-<? knob(1,105,305,"Drive","%.1f dB",0); ?>;
-<? knob(2,280,305,"Output","%.1f dB",0); ?>;
-<? knob(3,455,305,"Mix","%.0f %%",0); ?>;
+<? knob(1,81,305,"Drive","%.1f dB",0); ?>;
+<? knob(2,214,305,"Output","%.1f dB",0); ?>;
+<? knob(3,347,305,"Mix","%.0f %%",0); ?>;
+<? knob(4,480,305,"Morph","%.1f %%",0); ?>;
 ui_edit_end();

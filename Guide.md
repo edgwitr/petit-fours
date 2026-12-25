@@ -2,7 +2,7 @@
 
 FX 追加画面では「機能名 - お菓子名 (Petit Fours)」の順で表示する。`Petit Fours comp` でコンプレッサーを絞り込み、`OTT` で Trifle を探せる。古い名前が残るときは FX 追加画面で F5 を押し、チェーンを開き直す。ファイル名と既存のラック ID は変更していない。表示名を直接指定するスクリプトでは新しい名前を使う。
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全100種。Init を除く239種類の FACTORY プリセットと、14種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全100種。Init を除く239種類の FACTORY プリセットと、15種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -364,11 +364,15 @@ Ganache の IR、Tart のサンプル、Churro の編集波形は、単体版で
 
 ## Waveshaper - Marzipan
 
-**Shape** で Linear、Soft（初期値）、Fold、Asymmetric を選び、グラフをドラッグして歪み方を描く。横軸は Drive をかけた入力、縦軸は出力で、どちらも −1〜1。範囲を超えた入力には両端の値を使う。Linear でも強く押し込むとクリップする。
+**Edit A** と **Edit B** で描く曲線を選ぶ。初期値は A が Soft、B が Fold。**Morph** が 0% なら A、100% なら B、50% なら同じ入力に対する両方の出力を等分に混ぜる。編集先を変えても Morph は動かない。B の変化を確認するときは Morph を上げる。
+
+**Shape** で Linear、Soft、Fold、Asymmetric を選び、グラフをドラッグして歪み方を描く。横軸は Drive をかけた入力、縦軸は出力で、どちらも −1〜1。範囲を超えた入力には両端の値を使う。Linear でも強く押し込むとクリップする。
 
 - 65 点の間は直線でつながる。中央は無音を保つため 0 に固定。ダブルクリックでその点を 0 に戻す。**Mirror right to left** で右半分の符号を反転して左半分に写す。
 - **Drive**（+6 dB）で入力を調整し、**Mix**（100%）で原音と混ぜ、**Output**（−6 dB）で全体の音量を合わせる。曲線の変更は 5 ms で切り替える。2 倍オーバーサンプリングと直流除去を使用し、原音も含めて 16 サンプル遅れる。
 - Assort と Charlotte では **Shaper - Marzipan** を追加し、**Draw >** で描画、**< Main** でつまみに戻る。曲線はスロットごとに保存される。
+- **Shape → Copy other here** は編集中の曲線をもう一方の内容で上書きする。例えば A から少しだけ変えたい場合は Edit B を選び、コピーしてから一部分を描き直す。
+- **Almond Swirl** は Macro 1 に Morph を割り当てたプリセット。0% から 100% へ上げると Soft から Fold へ移る。独自に割り当てる場合は **Draw >** の Morph の下の **+ Mod** からマクロや LFO を選ぶ。
 - **Cocoa Dust** は 3 Band の C（高域）に Soft を Mix 40% でかける。A、B、D は空。まず高側の分割点（初期値 3600 Hz）と Mix で加工の範囲と量を調整する。
 
 ## 時間と音程
@@ -677,7 +681,7 @@ REAPER からは Output、グループ A の ADSR、Macro 1〜8、Assort Mix と
 
 開発中のシンセは初期値から音を作り、REAPER の FX プリセットかプロジェクトに保存する。Charlotte v16 では旧 Matrix の Output 変調を廃止した。全体の音量は Output を直接自動化する。
 
-Assort 左下の Factory presets と Charlotte 右上の FX + Mods presets から Peach Melba、Carousel、Sugar Glass、Praline Sundae、Sugar Dip、Honey Twist、Reel Cream、Ginger Snap、Sugar Rush、Cafe Creme、Mille Stripe、Sugar Pump、Sugar Gate、Cocoa Dust を選べる。Empty rack は全レーンを空にする。
+Assort 左下の Factory presets と Charlotte 右上の FX + Mods presets から Peach Melba、Carousel、Sugar Glass、Praline Sundae、Sugar Dip、Honey Twist、Reel Cream、Ginger Snap、Sugar Rush、Cafe Creme、Mille Stripe、Sugar Pump、Sugar Gate、Cocoa Dust、Almond Swirl を選べる。Empty rack は全レーンを空にする。
 
 **74 製品・222 音色**は REAPER の FX 画面上部のプリセット欄から選ぶ。一覧の名前には `PF ` が付く。初期値に戻すには Reset to factory default を選ぶ。編集した音色は「+」の Save preset で別名保存しておくと、配布音色の更新と区別できる。
 

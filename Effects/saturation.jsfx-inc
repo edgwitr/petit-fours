@@ -42,12 +42,19 @@ function pf_transfer_seed(q,kind) local(i,x) (
   );
   q[65]+=1;
 );
+function pf_transfer_init(q) (
+  pf_transfer_seed(q,2); pf_transfer_seed(q+66,3);
+);
 function pf_transfer_file(q) local(i,ok) (
   file_avail(0)<0 ? file_mem(0,q,65) : (
     ok=file_avail(0)>0 && file_mem(0,q,65)==65;
     i=0; loop(65,ok*=abs(q[i])<=1; i+=1;);
     ok ? (q[32]=0; q[65]+=1;) : pf_transfer_seed(q,2);
   );
+);
+function pf_transfer_pair_file(q,pair) (
+  pf_transfer_file(q);
+  pair && file_avail(0)!=0 ? pf_transfer_file(q+66) : pf_transfer_seed(q+66,3);
 );
 function pf_transfer(q,x) local(t,j) (
   t=max(0,min(64,32+32*x)); j=min(63,floor(t));
@@ -56,7 +63,7 @@ function pf_transfer(q,x) local(t,j) (
 // At each edit, start the new fade from the currently audible shape.
 function pf_transfer_tick(b,q) local(i) (
   b[0]!=q[65] ? (
-    !b[0] ? (memcpy(b+67,q,65); b[1]=1;) : (
+    !b[0] ? (memcpy(b+2,q,65); memcpy(b+67,q,65); b[1]=1;) : (
       i=0; loop(65,
         b[2+i]=pf_fade(b[2+i],b[67+i],b[1]);
         i+=1;
@@ -72,14 +79,21 @@ function pf_transfer_read(b,x) local(v) (
   b[1]>=1 ? v : pf_fade(pf_transfer(b+2,x),v,b[1]);
 );
 
+// Each endpoint fades edits independently. Morph follows the host's smoothed value.
+function pf_transfer_mix(b,x) local(m) (
+  m=b[264];
+  m<=0 ? pf_transfer_read(b,x) :
+  m>=1 ? pf_transfer_read(b+132,x) :
+  pf_fade(pf_transfer_read(b,x),pf_transfer_read(b+132,x),m);
+);
 function pf_sat_process(x,offset,pos,drive,warm,hard,pole,mix,makeup,trim,curve) instance(last, dc) local(buf, even, odd, wet) (
   buf = offset + pos;
   even = buf + 64;
   odd = buf + 128;
   buf[32] = buf[0] = x;
   curve ? (
-    even[32]=even[0]=pf_transfer_read(curve,buf[8]*drive);
-    odd[32]=odd[0]=pf_transfer_read(curve,2*pf_fir(buf)*drive);
+    even[32]=even[0]=pf_transfer_mix(curve,buf[8]*drive);
+    odd[32]=odd[0]=pf_transfer_mix(curve,2*pf_fir(buf)*drive);
   ) : (
     even[32]=even[0]=pf_shape(buf[8]*drive,warm,hard);
     odd[32]=odd[0]=pf_shape(2*pf_fir(buf)*drive,warm,hard);
@@ -93,9 +107,12 @@ function pf_sat_process(x,offset,pos,drive,warm,hard,pole,mix,makeup,trim,curve)
 function pf_sat_channel(x,offset,pos,drive,warm,hard,pole,mix,makeup,trim) (
   this.pf_sat_process(x,offset,pos,drive,warm,hard,pole,mix,makeup,trim,0);
 );
-// Ring pairs 0..383, cursor and DC states 384..388, fade state 389..520.
-function pf_marzipan(b,q,l,r,drive,trim,mix) instance(left,right) local(pos,g,out,pole) (
+// Ring pairs 0..383, cursor and DC states 384..388, A/B fades 389..652, Morph 653.
+function pf_marzipan(b,q,l,r,drive,trim,mix,morph) instance(left,right) local(pos,g,out,pole) (
+  !b[389] ? b[521]=0;
   pf_transfer_tick(b+389,q);
+  pf_transfer_tick(b+521,q+66);
+  b[653]=morph;
   pos=b[384]=(b[384]-1)&31;
   g=pf_gain(drive); out=pf_gain(trim); pole=1-pf_lowpass(10);
   stage.last=b[385]; stage.dc=b[386];

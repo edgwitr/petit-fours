@@ -1,5 +1,13 @@
 # REAPER で試すこと
 
+## Marzipan の A/B と Almond Swirl（2026-12-25）
+
+REAPER 7.86、48 kHz、512 samples。マスター送信なし。試聴は未実施。
+
+- [Math](tests/shaper.py) は 9/9。Morph 0〜100% の 401 点で、曲線の参照値と A/B から求めた線形補間値の差は 0.000001 未満。Morph 37% を含む単体とラックの比較は 55/55。ストレス検査 660/660、Assort 通常操作 300/300。
+- Draw で A の反転、B へのコピーと部分編集、両ラックの Macro 1 の割り当てを検査。単体、Assort、Charlotte とも保存・再読込後に 48 番の点は A が 0.5、B が −0.25。前版の Draw を新しい処理で開くと A は 0.5、B は Fold の 1、Morph は 0%。旧版での再読込は対象外。
+- Chocolat と Whipped Cream の標準寸法と 72% 表示で単体と両ラックの Edit A/B、Morph、グラフを目視。切れや重なりは見当たらず、狭幅では文字が小さい。
+
 ## Marzipan と Cocoa Dust（2026-12-25）
 
 REAPER 7.86、48 kHz、512 samples。マスター送信なし。試聴は未実施。

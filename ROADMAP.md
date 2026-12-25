@@ -128,6 +128,7 @@
 - [x] **拍同期の音量変調**　Sugar Pump と Sugar Gate を追加。Icing と Sesame から Salt を動かし、両ラックで出力を測定。
 - [x] **[Shaper](https://kilohearts.com/products/shaper) 系の描画**　同梱の waveshapers/graphdist と Liteon/waveshapermulti を調査。Marzipan は 1 枚の曲線を単体・両ラックで編集できる。Caramel の 2 倍処理を共用し、[倍音、直流、折り返し](GUI-CHECKS.md) を測定。
 - [x] **Cocoa Dust**　3 Band の高域に Marzipan を入れたプリセットを追加。
+- [x] **[Shaper Table](https://kilohearts.com/products/shaper_table) 系の補間**　Marzipan で 2 枚を描画、コピー、保存。両端が独立した 65 点の曲線なので既存の線形補間を使う。Almond Swirl は Macro 1 で Morph を動かす。
 - [ ] Marzipan の Fold と自由描画で高域の折り返しや編集中のクリックを試聴する。Cocoa Dust は音量を揃えて原音と比較する。
 - [ ] Mochi の再始動時の原音への戻り方と、Sugar Pump / Sugar Gate の拍頭のクリック、変調の深さを試聴する。
 
@@ -135,7 +136,7 @@
 
 | 参考にするもの | 最初の試作と採用の判断 |
 | --- | --- |
-| [Shaper Table](https://kilohearts.com/products/shaper_table) | Marzipan の複数曲線の間をマクロで連続移動する。Churro のフレーム補間の再利用と保存容量を検討する |
+| Shaper Table の拡張 | 3 枚以上の中間曲線が必要か、まず Almond Swirl のマクロ操作で評価する |
 | Kickstart 2・Trance Gate・ShaperBox・Gross Beat | 拍同期は Sugar Pump / Sugar Gate で試作済み。外部トリガーによる曲線の再始動と時間操作は別々に評価する |
 | RC-20・Faturator・Decapitator・Saturn | Blancmange、Crumb、Toffee、Mousse のラック音色から試す。入力強弱を保つ歪みと帯域別の歪みは別に比較する |
 | Ladder Filter・Nonlinear Filter・Phase Distortion | Sift との共振の違い、自己発振の上限、入力による位相変調を確認。採否には試聴が必要 |
