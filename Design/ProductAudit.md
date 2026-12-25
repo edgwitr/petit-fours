@@ -58,7 +58,7 @@
 
 1. **送信**。[リスト選択](../Effects/impulse.jsfx-inc)は分割読込の最後に[共有メモリへ全 PCM を送る](../Effects/pantry.jsfx-inc)。8 秒ステレオで 768000 値。[今回の独立試験](../GUI-CHECKS.md#リスト再選択と-pantry-送信2026-12-25)で再選択の最長区間の平均は 1.276 → 4.209 ms。ドロップは画面側。分割送信では全量が揃ってから受信側に公開し、中止、6 枠満杯、同期終了時も元の参照を残す。
 2. **履歴**。[以前の埋め込み試験](Media.md#素材を持つ全8製品のundo容量)で他の FX を 3 回編集すると Tiramisu は +123 MB、Charlotte は +36 MB。[4 台の別試験](Media.md#4-台の-undo-と保存時の同期)で Pantry 参照なら 160 操作を戻せた。素材量と製品が異なるため、前者にも同じ効果が出るか再測定する。Tart・Granita の録音や波形編集まで外部参照に変えない。
-3. **旧形式の廃止候補**。[Patisserie](../Effects/patisserie-file.jsfx-inc) は v6 で書き、v2〜5 も読む。v4 以前と v5 以降で Plate の接続数が異なる。[Honey Steps](../tests/patisserie.py) は既定 v4 で [RPL](../Effects/patisserie.jsfx.rpl) と [Honey Room](../tests/Honey%20Room.RfxChain) にも入っている。先に v6 で再構築し、Raw、Pitch、マクロ、3 出力を比較。その後に旧 FM の変換と Raw 昇格処理を外す。未知版・過容量・途中切れの保護は別責務。現状の退避は 8192 セルに上限がある。
+3. **旧形式の廃止（対応済み）**。[Patisserie](../Effects/patisserie-file.jsfx-inc) と [Honey Steps](../tests/patisserie.py)、[RPL](../Effects/patisserie.jsfx.rpl)、[Honey Room](../tests/Honey%20Room.RfxChain) を v6 に統一。v2〜5 の変換を撤去。
 4. **編集**。独自保存 13 製品のうち編集開始・終了を対にする 10 製品は配布検査を拡大。残りの Ganache、Tart、Granita は素材選択と録音等の確定時点を個別に検証する。18 製品の旧 Theme 欠番は RPL と PLINK の番号体系が違う。詰めるだけの変更は保留し、[対応検査](../tests/package.py)を残す。
 
 ## MIDI と配線

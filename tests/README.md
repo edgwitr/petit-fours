@@ -4,8 +4,9 @@
 
 | 目的 | コマンド | 確認するもの |
 | --- | --- | --- |
-| 全製品の棚卸し | `python3 -B tests/inventory.py` | Recipe と追跡中のファイルから各製品のホスト対応、スライダー、依存数、保存、RPL、曲中の配置を集計。Patisserie の v4〜6 と Charlotte の v16 はデモがなくても小さな保存データで確認。使い方は[全体監査](../Design/ProductAudit.md)を参照 |
-| リスト再選択と転送 | `python3 -B tests/ir_transfer.py` | Transfer.RPP を 48 kHz で開いて停止中に 24/24。専用の共有メモリを使い、Lua・保存・実再生を含めない |
+| 全製品の棚卸し | `python3 -B tests/inventory.py` | Recipe と追跡中のファイルから各製品のホスト対応、スライダー、依存数、保存、RPL、曲中の配置を集計。Patisserie の v6 と Charlotte の v16 はデモがなくても小さな保存データで確認。使い方は[全体監査](../Design/ProductAudit.md)を参照 |
+| Patisserie の保存 | `python3 -B tests/patisserie_file.py` | 一時 RPP を REAPER で再保存し、同じスクリプトに `--check 一時RPPのパス` を渡す。通常版と 64 枠版で計 66 件。Undo の操作順は [patisserie_undo.py](patisserie_undo.py) 冒頭を参照 |
+| リスト再選択と転送 | `python3 -B tests/ir_transfer.py` | Transfer.RPP を 48 kHz で開いて停止中に 24/24、Early publications 0、Guards 8/8。専用の共有メモリを使い、Lua・保存・実再生を含めない |
 | 配布内容 | `python3 -B tests/package.py` | 製品一覧、プリセット、依存ファイル、デモの参照 |
 | 検査用プロジェクトの分離 | `python3 -B tests/local_projects.py` | 一時フォルダに各条件を2回生成し、参照先と製品側の変更有無を検査。REAPER は起動しない |
 | FX の処理時間とメモリ配置 | `python3 -B tests/rack_profile.py` | 停止中に 55/55。Brioche の漏れと遅延、Chantilly の経路切り替えの各誤差がゼロ。セル数は最後に変更した位置までの範囲 |
@@ -56,3 +57,4 @@ live_rack.py は Charlotte のブロック処理とサンプル処理を一時 J
 3. 先頭 2 区間で Voices 8、Key 0.200、RMS が非零、IR 96000 × 2、Slots 24 を確認。Invalid は範囲外・非数、Gaps は再生位置が予測から 2 サンプルを超えて外れたブロック数。Step は左右の隣接差の最大値、>.25 は片方でも 0.25 を超えたサンプル数。無音の最長値は 2〜90 秒に両側の絶対値が 1e-7 未満になった連続サンプル数。End peak は最終ブロック内のピーク。
 4. Switch は追加準備と最初の処理を合わせた時間。Avg、Max、Late、Blocks はこの 1 ブロックを除外する。Late は測定処理込みの経過時間が 1 ブロック分を超えた回数。先読み再生やデバイスのバッファがあるため、Late と実際の出力欠落は別途評価する。Max at は最大値が出たブロックの再生位置。
 5. Through fade は設定開始から Mix 復帰を含むブロックの末尾まで。First read はファイルを開いて最初の最大 98304 フレームを処理する時間。先頭を含め全ブロックの Worst と Late を確認し、Pending 0 で終了を判定する。検査はリスト選択のファイルを一時 WAV に固定し、Pantry への送信を省く。長い素材は `python3 -B tests/live_rack.py --long` で同じ試験を行い、IR 384000 × 2 を確認する。
+6. どちらの長さでも `--reselect` を追加すると、40 秒に送信なし、50 秒に送信ありで同じ IR を再読込。Copy Off / On の両方で OK 1 を確認し、復帰までのブロック数・最大時間・超過数を記録。専用の共有メモリで送信までを試す。Lua とディスク保存は含まない。
