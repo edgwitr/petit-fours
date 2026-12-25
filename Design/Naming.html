@@ -67,6 +67,10 @@ dialog p{margin:14px 0;white-space:pre-line;overflow-wrap:anywhere}
 dialog .tools{justify-content:flex-end}
 #empty{padding:24px}
 #saved{font-size:12px}
+.bundle{grid-template-columns:repeat(var(--options),minmax(0,1fr))}
+.bundle .role{grid-column:1/-1;display:flex;gap:10px;align-items:center}
+.bundle .role small,.bundle .clear{margin:0}
+.bundle .pick small{margin:10px 0 3px}
 @media(max-width:960px){
 main{display:block}nav{display:none}#category{display:block;width:100%;margin-bottom:10px}
 .hero svg{width:100px}.brand span{display:none}
@@ -239,14 +243,27 @@ const groups=[], rows=[], labels=['A','B','C','D','E'];
 for(const line of source.trim().split('\n')){
   if(line.startsWith('#')){ groups.push(line.slice(1)); continue; }
   const [role,...names]=line.split('|');
-  const options=new Map();
-  names.forEach((name,i)=>{
-    if(!options.has(name))options.set(name,[]);
-    options.get(name).push(labels[i]);
-  });
-  rows.push({role,options,group:groups.length-1});
+  rows.push({role,names,group:groups.length-1});
 }
-const key='patisserie.naming.v2';
+// Keep individual roles for progress and export. Vote on complete submissions.
+const ballots=[];
+for(const row of rows){
+  if(row.group!==1||row.role.endsWith('素材'))ballots.push({members:[]});
+  row.ballot=ballots.at(-1);
+  row.ballot.members.push(row);
+}
+for(const ballot of ballots){
+  ballot.options=[];
+  labels.forEach((label,i)=>{
+    const names=ballot.members.map(r=>r.names[i]);
+    const same=ballot.options.find(o=>o.names.every((n,j)=>n===names[j]));
+    if(same)same.sources.push(label);
+    else ballot.options.push({names,sources:[label]});
+  });
+}
+const bundles=ballots.filter(b=>b.members.length>1);
+const choice=(b,map)=>b.options.find(o=>b.members.every((r,i)=>map.get(r.role)===o.names[i]));
+const key='patisserie.naming.v3';
 const $=id=>document.getElementById(id);
 const byRole=new Map(rows.map(row=>[row.role,row]));
 const normalize=name=>name.toLowerCase().replaceAll(" ","");
@@ -254,9 +271,27 @@ const owners=choices=>new Map([...choices].map(([role,name])=>[normalize(name),r
 // Check that every undecided role can still receive a distinct name.
 // Augment only the temporary matching, never the user's selections.
 function blocked(choices){
+  const pending=bundles.filter(b=>!choice(b,choices));
+  const trial=new Map(choices);
+  function complete(i){
+    if(i===pending.length)return unmatched(trial);
+    const b=pending[i], used=owners(trial);
+    let failure;
+    for(const o of b.options){
+      if(o.names.some(n=>used.has(normalize(n))))continue;
+      b.members.forEach((r,j)=>trial.set(r.role,o.names[j]));
+      failure=complete(i+1);
+      b.members.forEach(r=>trial.delete(r.role));
+      if(!failure.length)return [];
+    }
+    return failure||b.members;
+  }
+  return complete(0);
+}
+function unmatched(choices){
   const fixed=owners(choices), match=new Map();
   function assign(row,seen){
-    for(const option of row.options.keys()){
+    for(const option of row.names){
       const name=normalize(option);
       if(fixed.has(name)||seen.has(name))continue;
       seen.add(name);
@@ -279,9 +314,15 @@ function encode(choices){
 }
 function decode(text){
   const data=JSON.parse(text);
-  if(data?.format!==key||!data.choices||Array.isArray(data.choices)||typeof data.choices!=='object')throw Error();
+  const legacy=data?.format==="patisserie.naming.v2";
+  if((!legacy&&data?.format!==key)||!data.choices||Array.isArray(data.choices)||typeof data.choices!=='object')throw Error();
   const map=new Map(Object.entries(data.choices));
-  for(const [role,name] of map)if(!byRole.get(role)?.options.has(name))throw Error();
+  for(const [role,name] of map)if(!byRole.get(role)?.names.includes(name))throw Error();
+  for(const b of bundles){
+    if(!b.members.some(r=>map.has(r.role))||choice(b,map))continue;
+    if(!legacy)throw Error();
+    b.members.forEach(r=>map.delete(r.role));
+  }
   if(owners(map).size!==map.size||blocked(map).length)throw Error();
   return map;
 }
@@ -299,7 +340,7 @@ function change(next){
   const stuck=blocked(next);
   if(stuck.length){
     const used=owners(next);
-    const other=new Set(stuck.flatMap(r=>[...r.options.keys()].map(n=>used.get(normalize(n)))).filter(Boolean));
+    const other=new Set(stuck.flatMap(r=>r.names.map(n=>used.get(normalize(n)))).filter(Boolean));
     ask('この組み合わせでは全枠を選べません',
         '候補が足りなくなる機能：'+stuck.map(r=>r.role).join('、')+'。\n変更はしていません。先に次の機能の選択を見直せます。',
         [...other].filter(r=>selected.get(r)===next.get(r)).map(r=>[r,()=>jump(byRole.get(r))]));
@@ -325,17 +366,19 @@ function ask(title,text,actions=[]){
   }
   dialog.showModal();
 }
-function choose(row,name,owner){
+function choose(ballot,option,conflicts=[]){
   const next=new Map(selected);
-  if(!name)next.delete(row.role);
-  else next.set(row.role,name);
-  if(!owner||owner===row.role){change(next);return;}
-  next.delete(owner);
-  ask(name+' は使用中です',
-    owner+' から '+row.role+' に移すと、'+owner+' は未選択に戻ります。',
-    [['使用先を見る',()=>jump(byRole.get(owner))],['移す',()=>change(next)]]);
+  const clear=b=>b.members.forEach(r=>next.delete(r.role));
+  clear(ballot);
+  conflicts.forEach(role=>clear(byRole.get(role).ballot));
+  if(option)ballot.members.forEach((r,i)=>next.set(r.role,option.names[i]));
+  if(!conflicts.length){change(next);return;}
+  ask('使用中の名前があります',
+    conflicts.map(r=>selected.get(r)+'（'+r+'）').join('、')+' を移すと、使用元の選択はセットごと解除されます。',
+    [['使用先を見る',()=>jump(byRole.get(conflicts[0]))],['移す',()=>change(next)]]);
 }
 function jump(row){
+  row=row.ballot.members[0];
   $('remaining').checked=false;
   openGroup(row.group);
   const el=$('r'+rows.indexOf(row));
@@ -374,11 +417,11 @@ function render(){
   $('category').value=group;
   $('prev').disabled=group===0;
   $('forward').disabled=group===groups.length-1;
-  const shown=rows.filter(r=>(!$('remaining').checked||!selected.has(r.role))&&
-    (query?[r.role,...r.options.keys()].some(t=>t.toLowerCase().includes(query)):r.group===group));
+  const shown=ballots.filter(b=>(!$('remaining').checked||!choice(b,selected))&&
+    (query?b.members.some(r=>[r.role,...r.names].some(t=>t.toLowerCase().includes(query))):b.members[0].group===group));
   $('chapter').textContent=query?'SEARCH  /  '+shown.length+' 件':'SECTION  '+String(group+1).padStart(2,'0')+'  /  '+groups.length;
   $('heading').textContent=query?'全分類の検索結果':groups[group];
-  $('note').textContent=(!query&&group===1?'素材の下に対応する楽器が並びます。':'')+
+  $('note').textContent=(!query&&group===1?'素材と楽器をセットで選びます。進捗は名前の数です。':'')+
     '点線の候補は他の機能で使用中です。押すと使用先を確認できます。';
   const list=$('list');
   list.replaceChildren();
@@ -387,25 +430,29 @@ function render(){
     p.textContent=query?'該当する項目がありません。':'この分類は選択済みです。';
     list.append(p);
   }
-  for(const row of shown){
+  for(const ballot of shown){
+    const {members,options}=ballot;
+    const row=members[0], current=choice(ballot,selected);
     const index=rows.indexOf(row);
     const section=document.createElement('div');
-    section.style.setProperty('--options',row.options.size);
-    section.className='row';section.id='r'+index;
+    section.style.setProperty('--options',options.length);
+    section.className=members.length>1?'row bundle':'row';section.id='r'+index;
     section.setAttribute('role','group');section.setAttribute('aria-label',row.role);
     const role=document.createElement('div');role.className='role';
     const tag=document.createElement('small');
     tag.textContent=String(index+1).padStart(2,'0')+(selected.has(row.role)?'　✓':'')+(query?'　'+groups[row.group]:'');
     role.append(tag,row.role);section.append(role);
     if(selected.has(row.role)){
-      const clear=button('解除',()=>choose(row,null));
+      const clear=button('解除',()=>choose(ballot,null));
       clear.className='clear';role.append(clear);
     }
-    for(const [name,sources] of row.options){
-      const owner=used.get(normalize(name)), on=owner===row.role, busy=owner&&!on;
+    for(const option of options){
+      const {names,sources}=option;
+      const conflicts=names.map(n=>used.get(normalize(n))).filter(r=>r&&byRole.get(r).ballot!==ballot);
+      const on=current===option, busy=conflicts.length>0;
       const el=document.createElement('label');
       const radio=document.createElement('input');
-      radio.type='radio';radio.name='role'+index;radio.value=name;
+      radio.type='radio';radio.name='role'+index;radio.value=names.join(' / ');
       radio.checked=on;
       radio.dataset.pick=index+'-'+sources[0];
       radio.onchange=()=>{
@@ -413,12 +460,17 @@ function render(){
         radio.checked=false;
         const previous=section.querySelector('.chosen input');
         if(previous)previous.checked=true;
-        choose(row,name,owner);
+        choose(ballot,option,conflicts);
       };
       el.className='pick'+(busy?' busy':on?' chosen':'');
-      el.append(radio,name);
+      el.append(radio,names[0]);
+      members.slice(1).forEach((r,i)=>{
+        const caption=document.createElement('small');
+        caption.textContent=r.role;
+        el.append(caption,names[i+1]);
+      });
       const detail=document.createElement('small');
-      detail.textContent=(on?'✓ ':'')+sources.join(' · ')+(busy?' ／ '+owner+' で使用中':'');
+      detail.textContent=(on?'✓ ':'')+sources.join(' · ')+(busy?' ／ '+conflicts.join('・')+' で使用中':'');
       el.append(detail);section.append(el);
       if(active===radio.dataset.pick)queueMicrotask(()=>radio.focus({preventScroll:true}));
     }
@@ -476,13 +528,17 @@ $('export').onclick=()=>{
       text+='\n## '+groups[row.group]+'\n\n| 機能 | 選択名 | 出典 |\n| --- | --- | --- |\n';
     previousGroup=row.group;
     const name=selected.get(row.role);
-    text+='| '+row.role+' | '+(name||'未選択')+' | '+(name?row.options.get(name).join('・'):'—')+' |\n';
+    text+='| '+row.role+' | '+(name||'未選択')+' | '+(name?choice(row.ballot,selected).sources.join('・'):'—')+' |\n';
   }
   download('Naming.md',text,'text/markdown;charset=utf-8');
 };
 try{
-  const saved=localStorage.getItem(key);
-  if(saved){selected=decode(saved);$('saved').textContent='復元済み';}
+  const saved=localStorage.getItem(key)??localStorage.getItem('patisserie.naming.v2');
+  if(saved){
+    selected=decode(saved);$('saved').textContent='復元済み';
+    if(selected.size<Object.keys(JSON.parse(saved).choices).length)
+      ask('シンセの選び方が変わりました','応募案と一致しないセットや選択途中のセットは、改めてお選びください。以前の保存データは残っています。');
+  }
 }catch{$('saved').textContent='自動復元できません';}
 render();
 </script>
