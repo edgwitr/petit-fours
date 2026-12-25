@@ -1,18 +1,20 @@
-# 名前の選考室
+# 名前の選考室 ｜ お菓子編
 
 [選考フォーム](Naming.html) をブラウザで開き、選んだ分だけ「結果をコピー」でチャットに貼り付けられます。途中保存は JSON、一覧の保存は Markdown です。
 
 固定名はモジュラー **Patisserie**、クリップランチャー **Waffle**、ラックシンセ **Sweets**。5 人が同じ機能一覧から独立に提案しました。各列は一人分です。
 
-発音素材は製菓材料、完成楽器は対応する材料のお菓子。変調・演算と分岐・合流は調理器具、計測を含む FX は製菓に関する英語の動詞です。FX ラックの名称は製菓にまつわる自由案です。
+発音素材は製菓材料、完成楽器はその材料を使うお菓子です。変調・演算と分岐・合流は調理器具、それ以外は FX ラック・計測器を含めてすべてお菓子です。
+
+前回の動詞編にはフォーム上部から戻れます。選考内容は別々に保存されます。
 
 ## ラック・楽器シリーズ
 
 | 機能 | A | B | C | D | E |
 | --- | --- | --- | --- | --- | --- |
-| ステレオ FX ラック | Bakehouse | Bakehouse | Oven | Bakery | Bakehouse |
-| ドラムマシン | Gingersnap | Gingersnap | Gingersnap | Popcorn | Crunch |
-| 物理モデル（11 楽器共通） | Jawbreaker | Taffy | Taffy | Praline | Taffy |
+| ステレオ FX ラック | Macaron | Millefeuille | Banana Split | Millefeuille | Macaron |
+| ドラムマシン | Taiko Manju | Dorayaki | Popcorn Balls | Bonbon | Taiko Manju |
+| 物理モデル（11 楽器共通） | Monaka | Nerikiri | Animal Crackers | Mochi | Canele |
 
 ## 発音素材と完成楽器
 
@@ -20,138 +22,138 @@
 
 | 機能 | A | B | C | D | E |
 | --- | --- | --- | --- | --- | --- |
-| 基本波形素材 | Flour | Flour | Butter | Butter | Flour |
-| Poly Synth | Biscuit | Biscuit | Shortbread | Shortbread | Puff |
-| Stereo Synth | Pretzel | Palmier | Palmier | Palmier | Palmier |
-| ノイズ素材 | Salt | Soda | Sugar | Salt | Sugar |
-| Noise Layer | Cracker | Honeycomb | Brittle | Pretzel | Crackle |
-| Wavetable素材 | Cocoa | Cream | Cream | Cream | Cream |
-| Wavetable Synth | Truffle | Eclair | Roulade | Eclair | Gelato |
-| 録音再生素材 | Butter | Butter | Chocolate | Cocoa | Butter |
-| Sampler | Shortbread | Shortbread | Truffle | Truffle | Cookie |
-| Multisampler | Millefeuille | Millefeuille | Bonbons | Bonbon | Millefeuille |
-| 4オペレーターFM素材 | Almond | Cocoa | Almond | Almond | Cocoa |
-| FM Synth | Macaron | Truffle | Marzipan | Macaron | Fudge |
-| 16倍音加算素材 | Honey | Egg | Flour | Honey | Egg |
-| Additive Synth | Baklava | Meringue | Millefeuille | Baklava | Meringue |
-| 録音を粒にする素材 | Sugar | Oats | Oats | Rice | Almond |
-| Granular Sampler | Gumdrop | Crumble | Granola | Mochi | Praline |
+| 基本波形素材 | Butter | Flour | Butter | Butter | Butter |
+| Poly Synth | Shortbread | Brioche | Madeleine | Madeleine | Madeleine |
+| Stereo Synth | Butterfly Cake | Palmier | Palmier | Palmier | Palmier |
+| ノイズ素材 | Sesame | Sugar | Sesame | Sesame | Poppy Seed |
+| Noise Layer | Sesame Snaps | Popping Candy | Sesame Brittle | Sesame Brittle | Makowiec |
+| Wavetable素材 | Flour | Butter | Cream | Egg | Egg |
+| Wavetable Synth | Baumkuchen | Madeleine | Mille Crepe | Taiyaki | Baumkuchen |
+| 録音再生素材 | Custard | Cream | Anko | Cocoa | Sponge Cake |
+| Sampler | Eclair | Eclair | Monaka | Brownie | Cassata |
+| Multisampler | Mille Feuille | Profiterole | Dorayaki | Opera Cake | Trifle |
+| 4オペレーターFM素材 | Cocoa | Cocoa | Cocoa | Almond Flour | Cocoa |
+| FM Synth | Brownie | Brownie | Brownie | Macaron | Brownie |
+| 16倍音加算素材 | Filo | Egg Whites | Pistachio | Phyllo | Filo |
+| Additive Synth | Baklava | Meringue | Baklava | Baklava | Baklava |
+| 録音を粒にする素材 | Sugar | Rice | Sugar | Ice | Rice |
+| Granular Sampler | Konpeito | Ohagi | Konpeito | Kakigori | Ohagi |
 
 ## 変調・演算
 
 | 機能 | A | B | C | D | E |
 | --- | --- | --- | --- | --- | --- |
-| Macro | Roller | Handle | Ladle | Knob | Knob |
-| LFO | Beater | Whisk | Whisk | Whisk | Whisk |
-| MIDI ADSR | Piping Bag | Plunger | Syringe | Plunger | Nozzle |
-| Random / Hold | Shaker | Shaker | Scoop | Scoop | Shaker |
-| Step Sequencer | Tray | Tray | Tray | Tray | Tray |
-| Draw LFO | Stylus | Spatula | Skewer | Spatula | Pen |
-| Mod Math | Scale | Scale | Scale | Scale | Scale |
+| Macro | Rolling Pin | Rolling Pin | Rolling Pin | Rolling Pin | Rolling Pin |
+| LFO | Whisk | Whisk | Whisk | Whisk | Whisk |
+| MIDI ADSR | Piping Bag | Piping Bag | Piping Bag | Piping Bag | Piping Bag |
+| Random / Hold | Scoop | Pepper Mill | Ice Tray | Pepper Mill | Cookie Scoop |
+| Step Sequencer | Muffin Tin | Muffin Tin | Muffin Tin | Muffin Tin | Muffin Tin |
+| Draw LFO | Pastry Brush | Icing Pen | Pastry Brush | Pastry Brush | Pastry Brush |
+| Mod Math | Measuring Cup | Measuring Cup | Measuring Cup | Measuring Cup | Measuring Cup |
 | Pitch Quantizer | Sieve | Sieve | Sieve | Sieve | Sieve |
-| Clock | Timer | Timer | Timer | Timer | Timer |
-| Euclidean Gate | Wheel | Wheel | Wheel | Wheel | Wheel |
-| Gate Logic | Tongs | Tongs | Shears | Tongs | Cutter |
-| Slew Limiter | Spatula | Scraper | Spatula | Scraper | Spatula |
-| CV Switch | Turner | Valve | Tongs | Funnel | Tongs |
-| Comparator | Balance | Balance | Balance | Balance | Gauge |
-| Envelope Follower | Probe | Probe | Probe | Probe | Probe |
-| MIDI MSEG | Stencil | Cornet | Stencil | PipingBag | Stencil |
+| Clock | Egg Timer | Egg Timer | Egg Timer | Egg Timer | Egg Timer |
+| Euclidean Gate | Pie Divider | Dough Docker | Doughnut Pan | Doughnut Cutter | Pastry Wheel |
+| Gate Logic | Cookie Cutter | Tongs | Cookie Press | Cookie Press | Tongs |
+| Slew Limiter | Spatula | Spatula | Spatula | Spatula | Spatula |
+| CV Switch | Tongs | Funnel | Funnel | Tongs | Funnel |
+| Comparator | Kitchen Scale | Kitchen Scale | Kitchen Scale | Balance Scale | Kitchen Scale |
+| Envelope Follower | Candy Thermometer | Thermometer | Thermometer | Baster | Thermometer |
+| MIDI MSEG | Pastry Wheel | Pastry Wheel | Pastry Wheel | Icing Comb | Cookie Press |
 
 ## フィルター・EQ・補正
 
 | 機能 | A | B | C | D | E |
 | --- | --- | --- | --- | --- | --- |
-| Stereo filter | Strain | Strain | Strain | Strain | Sift |
-| Single-band EQ | Season | Season | Season | Season | Season |
-| Crossover | Separate | Divide | Separate | Split | Separate |
-| Dynamic EQ | Temper | Temper | Temper | Temper | Temper |
-| De-esser | Sift | Sift | Soften | Soften | Soften |
-| DC cut | Drain | Level | Drain | Skim | Drain |
-| Hum removal | Skim | Skim | Skim | Drain | Strain |
-| Noise reduction | Clarify | Clarify | Sift | Clarify | Skim |
+| Stereo filter | Linzer Cookie | Linzer Cookie | Sandwich Cookie | Parfait | Monaka |
+| Single-band EQ | Thumbprint Cookie | Doughnut | Financier | Monaka | Financier |
+| Crossover | Hot Cross Bun | Battenberg | Hot Cross Bun | Hot Cross Bun | Hot Cross Bun |
+| Dynamic EQ | Souffle | Souffle | Souffle | Souffle | Souffle |
+| De-esser | Marshmallow | Marshmallow | Marshmallow | Marshmallow | Marshmallow |
+| DC cut | Castella | Castella | Lemon Bar | Castella | Castella |
+| Hum removal | Bienenstich | Honeycomb Toffee | Bienenstich | Honeycomb Toffee | Meringue |
+| Noise reduction | Cotton Candy | Blancmange | Snowball Cookie | Blancmange | Blancmange |
 
 ## 音量・ダイナミクス
 
 | 機能 | A | B | C | D | E |
 | --- | --- | --- | --- | --- | --- |
-| Gain | Raise | Boost | Raise | Boost | Boost |
-| VCA | Pour | Pour | Pour | Pour | Pump |
-| Compressor | Press | Press | Press | Press | Press |
-| Gate / Expander | Open | Crack | Seal | Seal | Open |
-| Peak Limiter | Cap | Cap | Cap | Cap | Cap |
-| Clipper | Snip | Trim | Trim | Snip | Trim |
-| Two-Band Compressor | Sandwich | Sandwich | Sandwich | Sandwich | Sandwich |
-| Transient Shaper | Sharpen | Shape | Shape | Shape | Shape |
-| Up-Down Compressor | Knead | Knead | Level | Knead | Knead |
-| OTT-style 3-Band Compressor | Laminate | Laminate | Knead | Stack | Pack |
+| Gain | Popover | Pound Cake | Pound Cake | Pound Cake | Mont Blanc |
+| VCA | Mochi | Panna Cotta | Cream Puff | Pudding | Cream Puff |
+| Compressor | Panforte | Fudge | Panini Dolci | Panforte | Panini Dolci |
+| Gate / Expander | Fortune Cookie | Cream Puff | Fortune Cookie | Cream Puff | Fortune Cookie |
+| Peak Limiter | Mont Blanc | Mont Blanc | Mont Blanc | Mont Blanc | Icebox Cake |
+| Clipper | Fudge | Florentine | Florentine | Shortbread | Shortbread |
+| Two-Band Compressor | Whoopie Pie | Whoopie Pie | Whoopie Pie | Whoopie Pie | Whoopie Pie |
+| Transient Shaper | Lemon Drop | Ginger Snap | Popover | Konpeito | Konpeito |
+| Up-Down Compressor | Upside Down Cake | Dutch Baby | Angel Cake | Tiramisu | Yoyo Biscuit |
+| OTT-style 3-Band Compressor | Trifle | Napoleon | Tres Leches | Trifle | Neapolitan Ice Cream |
 
 ## ステレオ・定位
 
 | 機能 | A | B | C | D | E |
 | --- | --- | --- | --- | --- | --- |
-| Stereo rotation | Twist | Twist | Turn | Twist | Twist |
-| Pan + tremolo | Swing | Rock | Rock | Swing | Swing |
-| M/S matrix | Blend | Blend | Blend | Blend | Blend |
-| Mono bass | Bind | Bind | Bind | Bind | Bind |
-| Stereo delay | Stagger | Stagger | Stagger | Stagger | Stagger |
+| Stereo rotation | Swiss Roll | Pinwheel Cookie | Cinnamon Roll | Swiss Roll | Swiss Roll |
+| Pan + tremolo | Panna Cotta | Jelly Roll | Jelly Bean | Panna Cotta | Jelly Roll |
+| M/S matrix | Daifuku | Sandwich Cookie | Battenberg | Battenberg | Battenberg |
+| Mono bass | Yokan | Basque Cheesecake | Fudge | Daifuku | Daifuku |
+| Stereo delay | Palmier | Cat Tongues | Twisted Cruller | Banana Split | Baci Di Dama |
 
 ## 歪み・音色変換
 
 | 機能 | A | B | C | D | E |
 | --- | --- | --- | --- | --- | --- |
-| Ring modulation | Marble | Marble | Beat | Beat | Glaze |
-| Bitcrusher | Crush | Crush | Crush | Crush | Crush |
-| Drive | Toast | Toast | Bake | Roast | Toast |
-| Wavefolder | Fold | Fold | Fold | Fold | Fold |
-| Tape | Glaze | Glaze | Glaze | Glaze | Melt |
-| Amp Simulator | Roast | Torch | Toast | Bake | Roast |
-| Waveshaper | Mold | Carve | Mold | Mold | Mold |
+| Ring modulation | Doughnut | Baumkuchen | Doughnut | Doughnut | Doughnut |
+| Bitcrusher | Peanut Brittle | Praline | Honeycomb Toffee | Crumble | Peanut Brittle |
+| Drive | Gingersnap | Churro | Lava Cake | Churro | Churro |
+| Wavefolder | Gujiya | Croissant | Turnover | Fortune Cookie | Crepe |
+| Tape | Fruit Leather | Swiss Roll | Swiss Roll | Fruit Leather | Fruit Leather |
+| Amp Simulator | Lava Cake | Lava Cake | Rock Cake | Rock Cake | Rock Cake |
+| Waveshaper | Churro | Pretzel Cookie | Taiyaki | Canele | Taiyaki |
 
 ## 揺れ・回転・位相
 
 | 機能 | A | B | C | D | E |
 | --- | --- | --- | --- | --- | --- |
-| Chorus | Whip | Whip | Whip | Whip | Whip |
-| Phaser | Swirl | Swirl | Swirl | Swirl | Swirl |
-| Flanger | Scrape | Flute | Scrape | Flute | Flute |
-| Vibrato | Jiggle | Jiggle | Jiggle | Jiggle | Jiggle |
-| Comb Filter | Score | Rake | Comb | Comb | Comb |
-| Wow + Flutter | Wobble | Wobble | Wobble | Wobble | Wobble |
-| Rotary | Spin | Spin | Spin | Spin | Spin |
-| Phase dispersion | Scatter | Scatter | Scatter | Scatter | Scatter |
+| Chorus | Croquembouche | Macarons | Macarons | Dango | Profiteroles |
+| Phaser | Pinwheel Cookie | Marble Cake | Marble Cake | Baumkuchen | Pinwheel Cookie |
+| Flanger | Paris Brest | Ribbon Candy | Ribbon Candy | Ribbon Candy | Spiral Cookie |
+| Vibrato | Coffee Jelly | Warabi Mochi | Panna Cotta | Jelly | Panna Cotta |
+| Comb Filter | Honeycomb Toffee | Stroopwafel | Churros | Stroopwafel | Honeycomb Toffee |
+| Wow + Flutter | Flan | Saltwater Taffy | Blancmange | Cotton Candy | Flan |
+| Rotary | Jalebi | Spiral Cookies | Baumkuchen | Pinwheel Cookie | Kouign Amann |
+| Phase dispersion | Nonpareils | Konpeito | Cotton Candy | Faloodeh | Eton Mess |
 
 ## 時間・空間・粒子
 
 | 機能 | A | B | C | D | E |
 | --- | --- | --- | --- | --- | --- |
-| Sync delay | Beat | Beat | Pulse | Pulse | Beat |
-| Reverb | Bloom | Bloom | Bloom | Bloom | Soak |
-| Delay | Time | Time | Time | Time | Rest |
-| Multi-Tap Delay | Drizzle | Drizzle | Drizzle | Drizzle | Drizzle |
-| Reverse | Flip | Flip | Flip | Flip | Flip |
-| Repeater | Roll | Roll | Stamp | Roll | Layer |
-| Freeze | Freeze | Freeze | Freeze | Freeze | Freeze |
-| Live Granulator | Crumble | Grate | Crumble | Crumble | Crumble |
-| Convolution Reverb / IR | Infuse | Infuse | Soak | Infuse | Infuse |
-| Tape Stop | Chill | Set | Cool | Chill | Chill |
+| Sync delay | Canele | Biscotti | Biscotti | Checkerboard Cake | Checkerboard Cookie |
+| Reverb | Angel Food Cake | Pavlova | Pavlova | Pavlova | Pavlova |
+| Delay | Mille Crepes | Shortbread | Mille Feuille | Financier | Mille Feuille |
+| Multi-Tap Delay | Mitarashi Dango | Dango | Dango | Croquembouche | Bubble Waffle |
+| Reverse | Tarte Tatin | Tarte Tatin | Tarte Tatin | Tarte Tatin | Tarte Tatin |
+| Repeater | Kue Lapis | Karinto | Stroopwafel | Profiteroles | Dango |
+| Freeze | Kulfi | Sorbet | Kulfi | Kulfi | Kulfi |
+| Live Granulator | Kakigori | Kakigori | Kakigori | Granita | Granita |
+| Convolution Reverb / IR | Baked Alaska | Baked Alaska | Baked Alaska | Baked Alaska | Baked Alaska |
+| Tape Stop | Dondurma | Caramel Apple | Caramel Flan | Turkish Delight | Turkish Delight |
 
 ## 音程・共鳴・声
 
 | 機能 | A | B | C | D | E |
 | --- | --- | --- | --- | --- | --- |
-| Pitch shift | Lift | Lift | Lift | Rise | Lift |
-| Frequency Shifter | Slide | Slide | Slide | Shift | Slide |
-| Harmonizer | Layer | Layer | Layer | Layer | Pair |
-| Resonator | Ring | Ring | Rise | Ring | Bloom |
-| Formant Filter | Shape | Mold | Pipe | Carve | Carve |
-| Vocoder | Coat | Pipe | Coat | Coat | Pipe |
+| Pitch shift | Chiffon Cake | Angel Food | High Hat Cupcake | Angel Food | Angel Food Cake |
+| Frequency Shifter | Sherbet | Lemon Drop | Raspberry Ripple | Lemon Drop | Mooncake |
+| Harmonizer | Neapolitan Ice Cream | Opera Cake | Opera Cake | Neapolitan Ice Cream | Dobos Torte |
+| Resonator | Suzu Castella | Canele | Canele | Kouglof | Rum Baba |
+| Formant Filter | Langue De Chat | Peach Melba | Peach Melba | Gummy Bear | Cannoli |
+| Vocoder | Opera Cake | Turkish Delight | Cat Tongues | Popping Candy | Opera Cake |
 
 ## 分岐・合流・計測
 
 | 機能 | A | B | C | D | E |
 | --- | --- | --- | --- | --- | --- |
-| Stereo Meter | Weigh | Weigh | Weigh | Weigh | Balance |
-| Splitter | Funnel | Divider | Divider | Divider | Divider |
-| Mixer / Crossfade | Whisk | Blender | Mixer | Blender | Mixer |
-| Spectrum Analyzer | Inspect | Grade | Measure | Sift | Measure |
+| Stereo Meter | Lunettes | Ladyfingers | Ladyfingers | Biscotti | Biscotti |
+| Splitter | Cake Slicer | Pastry Cutter | Cake Slicer | Pizza Wheel | Apple Divider |
+| Mixer / Crossfade | Eggbeater | Blender | Blender | Stand Mixer | Blender |
+| Spectrum Analyzer | Rainbow Cake | Rainbow Cake | Rainbow Cake | Rainbow Cake | Rainbow Cake |
