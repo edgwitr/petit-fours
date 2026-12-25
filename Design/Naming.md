@@ -125,6 +125,135 @@ Churro はウェーブテーブル音源から、Molasses は Slew Limiter か�
 
 確定名を維持する場合は Baklava、Dango、Bonbon が有力。Opera は現行 Harmonizer、Bonbon は現行 Repeater から移せる。楽器を優先して再検討する場合のみ、Popcorn（Sync Delay の代案は Checkerboard）と Marzipan（Waveshaper の代案は Fondant）が対象。FX の採用名は変更していない。
 
+## 全体を一度に命名した比較案（未採用）
+
+固定名は Patisserie、Assort、Waffle。3 人にそれぞれ、発音素材から楽器を作る関係を伝え、現行名と段階別の選考結果を伏せて全体を一度に命名してもらった。各列は独立した案で、上の表の決定は維持する。物理モデルは 11 楽器を共通の 1 枠にまとめた。番号は今回の比較用でラック ID とは異なる。
+
+### 材料と完成楽器
+
+| 番号 | 役割 | 段階別 | 一括 A | 一括 B | 一括 C |
+| ---: | --- | --- | --- | --- | --- |
+| 1 | 基本波形素材 | Flour | Dough | Butter | Flour |
+| 2 | Poly Synth | Madeleine | Brioche | Shortbread | Brioche |
+| 3 | 左右に広げるStereo Synth | Palmier | Palmier | Palmier | Palmier |
+| 4 | ノイズ素材 | Oats | Cocoa | Cocoa | Sugar |
+| 5 | Noise Layer楽器 | Crumble | Tiramisu | Tiramisu | Dacquoise |
+| 6 | Wavetable素材 | Cocoa | Batter | Jam | Cocoa |
+| 7 | 位置を動かすWavetable Synth | Marble Cake | Baumkuchen | Roulade | Marble Cake |
+| 8 | 録音再生素材 | Cream | Fruit | Chocolate | Jam |
+| 9 | Sampler | Cream Puff | Compote | Truffle | Jam Tart |
+| 10 | Multisampler（鍵域・強弱で重ねる） | Millefeuille | Trifle | Opera | Battenberg |
+| 11 | 4オペレーターFM素材 | Butter | Butter | Egg | Egg |
+| 12 | FM Synth | Pound Cake | Millefeuille | Souffle | Pound Cake |
+| 13 | 16倍音加算素材 | Almond | Almond | Almond | Almond |
+| 14 | Additive Synth | Florentine | Florentine | Nougat | Florentine |
+| 15 | 録音を粒にする素材 | Syrup | Ice | Crumbs | Rice |
+| 16 | Granular Sampler | Granita | Kakigori | Crumble | Ohagi |
+
+### 変調と演算
+
+| 番号 | 役割 | 段階別 | 一括 A | 一括 B | 一括 C |
+| ---: | --- | --- | --- | --- | --- |
+| 17 | Macro | Spice | Scoop | Scoop | Scoop |
+| 18 | LFO | Jelly | Whisk | Rocker | Whisk |
+| 19 | MIDI ADSR | Meringue | Yeast | Yeast | Gelatin |
+| 20 | Random / Hold | Sprinkles | Sprinkles | Sprinkles | Dice |
+| 21 | Step Sequencer | Chocolate | Chips | Mold | Mold |
+| 22 | Draw LFO | Icing | Icing | Icing | Piping Bag |
+| 23 | Mod Math | Ratio | Recipe | Measure | Recipe |
+| 24 | Pitch Quantizer | Sieve | Sieve | Comb | Comb |
+| 25 | Clock | Sugar Cube | Timer | Timer | Timer |
+| 26 | Euclidean Gate | Sesame | Pearls | Chips | Pie Marker |
+| 27 | Gate Logic | Stencil | Stencil | Cutters | Stencil |
+| 28 | Slew Limiter | Honey | Honey | Glaze | Honey |
+| 29 | CV Switch | Tongs | Funnel | Spout | Nozzle |
+| 30 | Comparator | Scale | Scale | Balance | Spoon |
+| 31 | Envelope Follower | Glaze | Probe | Foil | Hydrometer |
+| 32 | MIDI MSEG | Caramel | Piping Bag | Fondant | Cutter |
+
+### FX と計測 1
+
+| 番号 | 役割 | 段階別 | 一括 A | 一括 B | 一括 C |
+| ---: | --- | --- | --- | --- | --- |
+| 33 | Stereo filter | Chinois | Pretzel | Linzer | Pretzel |
+| 34 | Chorus | Trifle | Cotton Candy | Meringue | Mille Crepe |
+| 35 | Stereo rotation | Pinwheel | Pinwheel | Pinwheel | Pinwheel |
+| 36 | Ring modulation | Donut | Donut | Cruller | Donut |
+| 37 | Pan + tremolo | Taffy | Butterfly Cake | Blancmange | Taiyaki |
+| 38 | Gain | Souffle | Souffle | Syrup | Syrup |
+| 39 | Single-band EQ | Thumbprint | Madeleine | Kiss | Cherry |
+| 40 | VCA | Piping Bag | Marshmallow | Honey | Spigot |
+| 41 | Bitcrusher | Brittle | Brittle | Brittle | Brittle |
+| 42 | Compressor | Brownie | Brownie | Brownie | Brownie |
+| 43 | Phaser | Zebra Cake | Marble Cake | Marble | Baumkuchen |
+| 44 | Stereo Meter | Calipers | Calipers | Ruler | Balance |
+| 45 | Sync delay | Popcorn | Chocolate Bar | Battenberg | Checkerboard Cake |
+| 46 | Reverb | Cotton Candy | Pavlova | Pavlova | Cotton Candy |
+| 47 | Drive | Creme Brulee | Creme Brulee | Caramel | Caramel |
+| 48 | Gate / Expander | Popover | Cream Puff | Profiterole | Sifter |
+| 49 | Peak Limiter | Cake Leveler | Icebox Cake | Florentine | Fondant |
+| 50 | Clipper | Cookie Cutter | Shortbread | Slice | Shortbread |
+| 51 | Flanger | Ribbon Candy | Candy Cane | Ribbon | Ribbon Candy |
+| 52 | Vibrato | Panna Cotta | Jelly | Jelly | Jelly |
+| 53 | Comb Filter | Churro | Churro | Churro | Churro |
+| 54 | Wavefolder | Crepe | Fortune Cookie | Croissant | Croissant |
+| 55 | Wow + Flutter | Blancmange | Flan | Flan | Flan |
+| 56 | Tape | Swiss Roll | Swiss Roll | Toffee | Roll Cake |
+| 57 | Crossover | Pastry Wheel | Battenberg | Divider | Divider |
+| 58 | Two-Band Compressor | Macaron | Macaron | Macaron | Macaron |
+| 59 | Dynamic EQ | Mochi | Lava Cake | Mochi | Souffle |
+| 60 | De-esser | Zester | Truffle | Ganache | Mousse |
+
+### FX と計測 2
+
+| 番号 | 役割 | 段階別 | 一括 A | 一括 B | 一括 C |
+| ---: | --- | --- | --- | --- | --- |
+| 61 | Transient Shaper | Eclair | Jawbreaker | Eclair | Canele |
+| 62 | M/S matrix | Battenberg | Babka | Corer | Sandwich |
+| 63 | Mono bass | Cheesecake | Mont Blanc | Bundt | Cheesecake |
+| 64 | Stereo delay | Ladyfingers | Cat Tongues | Cannoli | Twist Donut |
+| 65 | Delay | Wafer | Eclair | Biscotti | Madeleine |
+| 66 | Multi-Tap Delay | Profiteroles | Profiteroles | Croquembouche | Dango |
+| 67 | Reverse | Tatin | Tarte Tatin | Tatin | Tatin |
+| 68 | Pitch shift | Marshmallow | Chimney Cake | Taffy | Chiffon |
+| 69 | Frequency Shifter | Offset Spatula | Layer Cake | Dobos | Layer Cake |
+| 70 | Harmonizer | Neapolitan | Neapolitan | Neapolitan | Neapolitan |
+| 71 | Repeater | Biscotti | Biscotti | Baumkuchen | Biscotti |
+| 72 | Freeze | Sorbet | Sorbet | Sorbet | Sorbet |
+| 73 | Live Granulator | Shaved Ice | Granita | Granita | Granita |
+| 74 | Resonator | Canele | Canele | Canele | Cream Puff |
+| 75 | Formant Filter | Oblea | Cannoli | Baba | Financier |
+| 76 | Rotary | Baumkuchen | Lollipop | Kurtos | Lollipop |
+| 77 | Amp Simulator | S'more | Rock Cake | Fudge | Praline |
+| 78 | Vocoder | Mooncake | Mooncake | Marzipan | Marzipan |
+| 79 | Convolution Reverb / IR | Springerle | Speculoos | Madeleine | Mooncake |
+| 80 | DC cut | Scraper | Angel Food | Leveler | Leveler |
+| 81 | Hum removal | Cherry Pitter | Linzertorte | Pitter | Corer |
+| 82 | Noise reduction | Skimmer | Glace Fruit | Sieve | Skimmer |
+| 83 | Phase dispersion | Spun Sugar | Kataifi | Kataifi | Sprinkles |
+| 84 | Up-Down Compressor | Whoopie Pie | Dorayaki | Dorayaki | Whoopie Pie |
+| 85 | OTT-style 3-Band Compressor | Napoleon | Opera | Napoleon | Napoleon |
+| 86 | Tape Stop | Molasses | Taffy | Dondurma | Taffy |
+| 87 | Waveshaper | Marzipan | Marzipan | Pretzel | Gummy |
+| 88 | Splitter | Divider | Divider | Knife | Pie Server |
+| 89 | Mixer / Crossfade | Whisk | Spatula | Whisk | Spatula |
+| 90 | Spectrum Analyzer | Loupe | Loupe | Loupe | Loupe |
+
+### 楽器とシリーズ
+
+| 番号 | 役割 | 段階別 | 一括 A | 一括 B | 一括 C |
+| ---: | --- | --- | --- | --- | --- |
+| 91 | Rack Synth | 未定 | Croquembouche | Sundae | Opera |
+| 92 | Drum Machine | 未定 | Bonbon | Bonbon | Mochi |
+| 93 | 物理モデル共通名 | 未定 | Praline | Praline | Bonbon |
+
+### 組み合わせの意図
+
+- A・B の Cocoa → Tiramisu は、ノイズを音の表面に薄く重ねる操作をココアの仕上げに見立てた。C は Cocoa を波形の断面が変わる Marble Cake に使う。
+- 録音素材の粒状再生は A が氷を削る Ice → Kakigori、B が砕いた粒を散らす Crumbs → Crumble、C が米粒の残し方で食感を変える Rice → Ohagi。3 案ともライブ入力には凍るそばから削る Granita を使う。
+- ラックは A が部品をつないで塔にする Croquembouche、B がレーンごとに違うソースをかける Sundae、C が何層も重ねる Opera。
+- A・B は箱の仕切りに打音を並べる Bonbon と、中身を楽器ごとに変える Praline を組にした。C は打つ動作を Mochi に託し、Bonbon を物理モデルの共通名にした。
+
 ## 参考記録　旧候補 84 件
 
 **未採用の比較案。** 2026-12-25。現行の [Recipe](../Effects/Recipe.md) から機能名だけを取り出して順序を混ぜ、会話履歴やソースを渡さず別のエージェントに命名を依頼した。候補の重複を避け、商標や一般語に寄った案は再提案を依頼。理由は短く編集した。番号はこの表専用。
