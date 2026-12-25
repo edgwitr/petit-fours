@@ -14,6 +14,7 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 | [FXFlow.lua](FXFlow.lua) | 選択した各トラックの FX をコンテナの中まで処理順に一覧する |
 | [Pantry Bank.lua](Pantry%20Bank.lua) | サンプラー・Ganache・ラックの RPL を軽量版または配布用に変換する |
 | [Pantry Save.lua](Pantry%20Save.lua) | 停止中に標準保存を実行し、Pantry の参照素材をその場で収集する |
+| [Pantry Save As.lua](Pantry%20Save%20As.lua) | 標準の別名保存ダイアログで保存し、新しい保存先に参照素材を収集する |
 | [Pantry Sync.lua](Pantry%20Sync.lua) | 保存済みの曲と Pantry の間で不足している WAV を補う |
 | [Extract Media.lua](Extract%20Media.lua) | 保存済み RPP の埋め込み素材を選んで取り込む |
 | [Waffle.lua](Waffle.lua) | 右ドックの Waffle で [MIDI と WAV](../Design/Waffle.md#空のアレンジで試す) を演奏・編集する。[通常曲](../Design/Waffle.md#通常の曲で試す) では選択に関係なく全トラックを表示する |
@@ -59,9 +60,9 @@ pantry = { path = "/Volumes/Samples/Pantry" },
 
 標準保存は通常 0.3 秒ごとに検出し、再生中は停止まで待つ。同期に失敗すると、約 1 秒、4 秒、16 秒の間隔で最大 3 回再試行する。未保存の編集があっても保存済みの曲を対象とし、再生中は停止まで待つ。最初と最後の失敗をコンソールに表示する。終了時にも把握済みの保存先を再確認する。初回保存・別名保存の直後に終了すると新しいパスを取得できないことがある。保存直後に編集を再開した場合も検出が遅れることがある。
 
-すぐ閉じる場合は取り込み完了後、停止中に **Pantry Save** を実行すると、標準保存後に同期を終えてから戻る。標準のショートカットは変更しない。Lua からは `pf.pantry().save()`、別名保存には `pf.pantry().save(true)`。REAPER の保存後にコピーが失敗しても保存済み RPP は残る。元 WAV への直接リンクは収集対象外。
+**保存後すぐに曲を閉じる場合**は取り込み完了後に再生を停止し、上書きには **Pantry Save**、別名保存には **Pantry Save As** を使う。別名保存では新しい保存先を選ぶ。どちらも保存後に参照素材を収集してから戻る。標準のショートカットは変更しない。Lua からは `pf.pantry().save()`、別名保存には `pf.pantry().save(true)`。REAPER の保存後にコピーが失敗しても保存済み RPP は残る。元 WAV への直接リンクは収集対象外。
 
-配布前は停止して Media を確認する。再同期は Pantry Sync の再起動、または `pf.pantry().project(path)` で保存済み RPP を指定する。未保存の変更、既存の絶対パス、通常の埋め込みは自動変換しない。ラックは埋め込みと Pantry 参照を混在できる。配布用に変換する前に元 WAV への直接リンクは再ドロップで Pantry に取り込む。単体製品の変換は全音色が同じ保存形式の RPL に限る。衝突時は上書きせず、同期エラーはコンソールに表示する。
+配布前は停止して Media を確認する。再同期は Pantry Sync の再起動、または `pf.pantry().project(path)` で保存済み RPP を指定する。未保存の変更、既存の絶対パス、通常の埋め込みは自動変換しない。Pantry Bank は同一製品の RPL 内で埋め込みと Pantry 参照が混在していても、指定した形式に揃える。Tiramisu のゾーンごと、ラックのサンプルと IR ごとに形式が異なってもよい。元 WAV への直接リンクは変換前に再ドロップで Pantry に取り込む。衝突時は上書きせず、同期エラーはコンソールに表示する。
 
 ## Lua で操作を組み合わせる
 

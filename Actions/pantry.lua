@@ -136,34 +136,26 @@ local function store(dir,put,pcm,hz,ch,ir,source,id)
 end
 
 local function convertIR(data,folder,dir,put,pack)
-  if pack then
-    local path,body,cut=media.irLink(data)
-    assert(body=='','Expected a Ganache link')
+  local path,body,cut=media.irLink(data)
+  if path then
     local file=assert(relative(path,folder),'Expected a Pantry IR')
+    if not pack then return body,data:sub(#body+1) end
     local tape,_,ch=fromWave(dir..file,file)
     local n,hz=string.unpack('<ff',tape)
     assert(n<=393216,'IR too long')
-    return string.pack('<fffff',7341021,n,hz,ch,cut)..tape:sub(9)..string.pack('<ff',n*ch,7341021)
+    return body,string.pack('<fffff',7341021,n,hz,ch,cut)..tape:sub(9)..string.pack('<ff',n*ch,7341021)
   end
-  local ir,body=media.impulse(data)
-  assert(body=='','Expected an embedded Ganache IR')
-  local path=folder..'/'..store(dir,put,data:sub(21,-9),ir.hz,ir.ch,true)
-  local cut=string.unpack('<f',data,17)
-  return string.pack('<ffs4',7341022,cut,path)..string.rep('\0',-#path%4)..string.pack('<ff',#path,7341022)
+  local ir,prefix=media.impulse(data)
+  if not ir then return data,'' end
+  if pack then return prefix,ir.state end
+  local link=folder..'/'..store(dir,put,ir.state:sub(21,-9),ir.hz,ir.ch,true)
+  local truncated=string.unpack('<f',ir.state,17)
+  return prefix,string.pack('<ffs4',7341022,truncated,link)..string.rep('\0',-#link%4)..string.pack('<ff',#link,7341022)
 end
 
 local function convertRack(data,host,folder,dir,put,pack)
   local tail=''
-  if host~='patisserie' then
-    local path,body=media.irLink(data)
-    if not path then body=select(2,media.impulse(data)) end
-    if body then
-      tail=data:sub(#body+1)
-      if path then assert(relative(path,folder),'External IR: import into Pantry first') end
-      if (pack and path) or (not pack and not path) then tail=convertIR(tail,folder,dir,put,pack) end
-      data=body
-    end
-  end
+  if host~='patisserie' then data,tail=convertIR(data,folder,dir,put,pack) end
   local parts,at={},1
   if host~='assort' then
     local valid=media.rack(data,function(path,n,hz,ch,start,last)
@@ -187,16 +179,16 @@ end
 local function convertMap(data,folder,dir,put,pack)
   local parts,at={},1
   assert(media.multisample(data,function(path,n,hz,ch,start,first,last)
+    local file=n<0 and assert(relative(path,folder),'Expected Pantry links')
+    if (pack and n>0) or (not pack and n<0) then return end
     parts[#parts+1]=data:sub(at,start-1)
     local pcm=''
     if pack then
-      local file=assert(n<0 and relative(path,folder),'Expected Pantry links')
       local tape,_,channels=fromWave(dir..file,file)
       assert(channels==ch and tape:sub(1,8)==string.pack('<ff',-n,hz),'Changed tape')
       path,pcm=file:match('[^/]+$'),tape:sub(9)
       path=path:gsub(' %- PF%-%x+%.wav$','.wav')
     else
-      assert(n>0,'Expected embedded tapes')
       path=folder..'/'..store(dir,put,data:sub(first,last-1),hz,ch,false,path)
     end
     parts[#parts+1]=string.pack('<fffs4',-n,hz,ch,path)..string.rep('\0',-#path%4)..pcm
@@ -249,20 +241,29 @@ function M.convert(src,dest,dataDir,folder,pack,custom)
       if racks[product] then
         data=convertRack(data,racks[product],folder,dir,put,pack)
       elseif product==ganache then
-        data=convertIR(data,folder,dir,put,pack)
+        local prefix,tail=convertIR(data,folder,dir,put,pack)
+        assert(prefix=='','Invalid Ganache state')
+        data=tail
       elseif product==multi then
         data=convertMap(data,folder,dir,put,pack)
-      elseif pack then
+      elseif string.unpack('<f',data)==-1 then
         local file=reference(data,folder)
-        local tape,_,ch=fromWave(dir..file,file)
-        assert(ch==1,'Mono tape required')
-        data=tape
+        if pack then
+          local tape,_,ch=fromWave(dir..file,file)
+          assert(ch==1,'Mono tape required')
+          data=tape
+        end
       else
         local n,hz=string.unpack('<ff',data)
         assert(#data==8+4*n)
-        local file=store(dir,put,data:sub(9),hz,1)
-        local path=folder..'/'..file
-        data=string.pack('<fs4',-1,path)..string.rep('\0',-#path%4)
+        if n>0 then
+          local id=name(data)
+          if not pack then
+            local file=store(dir,put,data:sub(9),hz,1,false,nil,id)
+            local path=folder..'/'..file
+            data=string.pack('<fs4',-1,path)..string.rep('\0',-#path%4)
+          end
+        end
       end
       size=size+#header+#data
       assert(size<=24*1024*1024,'Expanded bank too large')
@@ -449,6 +450,11 @@ function M.save(as)
   local current,path=r.EnumProjects(-1,'')
   if current~=proj or path=='' or (as and path==prior) or r.IsProjectDirty(proj)~=0 then return end
   return M.project(path)
+end
+
+function M.saveAction(as)
+  local ok,err=pcall(M.save,as)
+  if not ok then r.ShowMessageBox(tostring(err),'Pantry • Collection incomplete',0) end
 end
 
 function M.watch()

@@ -159,6 +159,34 @@ end
 assert(not pcall(media.irLink,tail:sub(1,-9)..string.pack('<ff',4096,7341022)))
 print('Shared rack and standalone IR, truncated stereo bank round trip and invalid footer OK')
 
+-- Independent presets in the same library can use different storage modes.
+local function pair(product,x,y)
+  local second=media.encode(header:gsub('"QA"','"QB"')..y)
+  return (bank(x):sub(1,-3)..'  <PRESET `QB`\n    '..second:gsub('\n','\n    ')..'\n  >\n>\n')
+    :gsub('Tart %(Sampler%)',product)
+end
+for _,case in ipairs{
+  {'Tart (Sampler)',data,link},
+  {'Granita (Granular Sampler)',data,link},
+  {'Ganache (Convolution Reverb / IR)',ir,tail},
+} do
+  local product,full,light=table.unpack(case)
+  local key=product:match("^%a+").."-mixed"
+  write(dir..key,pair(product,full,light))
+  assert(convert(key,key..'-packed',true)==2 and read(dir..key..'-packed')==pair(product,full,full))
+  assert(convert(key,key..'-light')==2 and read(dir..key..'-light')==pair(product,light,light))
+end
+local function two(first,second)
+  return tirBank(first:sub(1,-21)..second:sub(835*4+1,-5))
+end
+local embedded=map(2,stereo,pcm)
+write(dir..'zones',two(embedded,mini))
+assert(m.convert(dir..'zones',dir..'zones-light',dir,'Pantry',false,dir..'Media')==1)
+assert(read(dir..'zones-light')==two(mini,mini))
+assert(m.convert(dir..'zones',dir..'zones-full',dir,'Pantry',true,dir..'Media')==1)
+assert(read(dir..'zones-full')==two(embedded,embedded))
+print('Mixed standalone presets and two Tiramisu storage modes in one map OK')
+
 -- Same PCM, two purposes. A shared rack slot appears once alongside an embedded slot.
 local function rack(path)
   local body=string.pack('<ffff',-1801,1,3,1)..string.rep('\0',61*4)
@@ -381,3 +409,25 @@ now=now+30
 tick()
 assert(#tries==8 and tries[8]==a.path)
 print('Bounded retries, dirty project recovery, playback deferral and Save As timer replacement OK')
+
+-- Save As returns synchronously. Cancel, a different tab and unsaved edits
+-- must never route collection to the previously active project.
+local command
+function reaper.Main_OnCommand(id) assert(id==40022) command() end
+tabs={a}
+a.dirty=0
+local prior=#tries
+command=function() end
+m.save(true)
+assert(#tries==prior)
+command=function() tabs={{path='different.RPP',dirty=0}} end
+m.save(true)
+assert(#tries==prior)
+tabs={a}
+command=function() a.path='dirty.RPP' a.dirty=1 end
+m.save(true)
+assert(#tries==prior)
+command=function() a.path='handoff.RPP' a.dirty=0 end
+m.saveAction(true)
+assert(#tries==prior+1 and tries[#tries]=='handoff.RPP')
+print('Save As cancellation, changed tab, dirty file and immediate collection OK')
