@@ -68,20 +68,46 @@ local function render()
   assert(r.file_exists(dir..'Response.wav'))
 end
 local function samples()
-  local files=r.file_exists(dir..'ice') and 3 or 2
+  local mixed=r.file_exists(dir..'mixed')
+  local files=mixed and 4 or r.file_exists(dir..'ice') and 3 or 2
   local moved=not r.file_exists(dir..'Original.wav')
   if moved then
     while not ready(1) do coroutine.yield() end
+    local copy=dir..'collect.rpp'
+    -- Publish the saved path before the file is readable, then resume editing.
+    -- Only the fixture is visible to the watcher.
+    function api.EnumProjects(i)
+      if i==0 then return project,copy end
+    end
+    while #log==0 do tick() coroutine.yield() end
+    assert(log[1]:find(copy,1,true) and get(2)>0)
+    local generation=get(2)
     write('collect.rpp',canonical(read(path)))
-    local n,restored=pantry.project(dir..'collect.rpp')
-    assert(n==files and restored==files)
+    r.MarkProjectDirty(project)
+    while get(2)==generation do tick() coroutine.yield() end
+    assert(r.IsProjectDirty(project)~=0 and #log==1)
+    log[1]='Watcher retried unreadable RPP during editing'
+    local n,restored=pantry.project(copy)
+    assert(n==files and restored==0)
     report('5 offline hosts, %d files restored',files)
   else
     set(960,1)
     while get(973)~=1 or get(974)~=1 do coroutine.yield() end
     report('Both rack drops cancelled and slots freed')
     set(960,2)
-    while not ready(3) do coroutine.yield() end
+    while not ready(3) or mixed and get(955)~=1 do coroutine.yield() end
+    if mixed then
+      local tickets={}
+      for i=0,5 do
+        tickets[i]=get(i*1154048+4)
+        assert(tickets[i]~=0 and get(i*1154048+5)==1)
+      end
+      set(960,3)
+      while get(956)==0 do coroutine.yield() end
+      assert(get(956)==1)
+      for i=0,5 do assert(get(i*1154048+4)==tickets[i] and get(i*1154048+5)==1) end
+      report('Seventh request kept original path, six tickets unchanged')
+    end
     set(960,0)
     assert(r.EnumProjects(-1,'')==project and r.GetPlayStateEx(project)==0)
     for i=0,#hosts-1 do assert(r.GetMediaTrackInfo_Value(r.GetTrack(project,i),'B_MAINSEND')==0) end
@@ -89,9 +115,9 @@ local function samples()
     for i=1,4 do coroutine.yield() end
     r.OnStopButtonEx(project)
     coroutine.yield()
-    assert(ready(3),'Starting transport lost a drop')
+    assert(ready(3) and (not mixed or get(955)==1),'Starting transport lost a drop')
     set(960,2)
-    report('5 pending drops survived playback start')
+    report('%d pending drops survived playback start',mixed and 6 or 5)
   end
   while not ready(2) do tick() coroutine.yield() end
   set(960,0)

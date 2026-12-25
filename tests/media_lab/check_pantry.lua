@@ -328,3 +328,56 @@ finish()
 assert(shared[3]==0 and #checks==before+4)
 assert(checks[before+2]=='final.RPP' and checks[before+3]=='b.RPP' and checks[before+4]=='copy.RPP')
 print('Concurrent transfers, isolated failure, guarded save and final project sweep OK')
+
+-- A failed read remains pending even if editing resumes. A new path replaces
+-- the old timer. Permanent conflicts stop after three retries.
+local tries,warnings,fail={},0,true
+function reaper.ShowConsoleMsg(msg)
+  assert(msg:find('unreadable',1,true))
+  warnings=warnings+1
+end
+function m.project(path)
+  tries[#tries+1]=path
+  if fail then error('unreadable') end
+end
+tabs={a}
+a.path='first.RPP'
+m.watch()
+assert(#tries==1 and warnings==1)
+a.play=1
+a.dirty=1
+a.rev=a.rev+1
+tick()
+assert(#tries==1)
+fail=false
+a.play=0
+tick()
+assert(#tries==2 and tries[2]==a.path)
+tick()
+assert(#tries==2)
+fail=true
+a.path='other.RPP'
+tick()
+tick()
+assert(#tries==4)
+now=now+2
+tick()
+assert(#tries==4)
+tick()
+assert(#tries==5)
+now=now+15
+tick()
+assert(#tries==6 and warnings==3)
+now=now+60
+tick()
+assert(#tries==6)
+a.dirty=0
+tick()
+assert(#tries==7)
+a.path='new.RPP'
+fail=false
+tick()
+now=now+30
+tick()
+assert(#tries==8 and tries[8]==a.path)
+print('Bounded retries, dirty project recovery, playback deferral and Save As timer replacement OK')

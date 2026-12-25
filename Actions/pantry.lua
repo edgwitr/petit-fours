@@ -464,9 +464,10 @@ function M.watch()
   set(3,1)
   signal()
   local known,nextCheck,cursor,jobs={},0,0,{}
-  local function sync(path)
+  local function sync(path,quiet)
     local ok,err=pcall(M.project,path)
-    if not ok then r.ShowConsoleMsg('Pantry • '..path..'\n'..tostring(err)..'\n') end
+    if not ok and not quiet then r.ShowConsoleMsg('Pantry • '..path..'\n'..tostring(err)..'\n') end
+    return ok
   end
   r.atexit(function()
     if r.GetExtState('PetitFours',key)~=owner then return end
@@ -516,13 +517,21 @@ function M.watch()
         local rev=r.GetProjectStateChangeCount(proj)
         local dirty=r.IsProjectDirty(proj)~=0
         local old=known[proj]
-        local pending=not old or old.path~=path or old.pending or
-          (not dirty and (old.dirty or old.rev~=rev))
-        if pending and path:lower():match('%.rpp$') and r.GetPlayStateEx(proj)==0 then
-          sync(path)
-          pending=false
+        local item={path=path,rev=rev,dirty=dirty}
+        if not old or old.path~=path or (not dirty and (old.dirty or old.rev~=rev)) then
+          item.due=now
+        else
+          item.due,item.failures=old.due,old.failures
         end
-        active[proj]={path=path,rev=rev,dirty=dirty,pending=pending}
+        if item.due and now>=item.due and path:lower():match('%.rpp$') and r.GetPlayStateEx(proj)==0 then
+          -- Retry transient file errors without rescanning permanent conflicts forever.
+          local failures=item.failures or 0
+          item.due,item.failures=nil,nil
+          if not sync(path,failures==1 or failures==2) and failures<3 then
+            item.due,item.failures=r.time_precise()+4^failures,failures+1
+          end
+        end
+        active[proj]=item
       end
       known=active
     end

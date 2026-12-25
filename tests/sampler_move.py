@@ -29,9 +29,15 @@ def saved(path):
         refs.append([ref.decode().split('/',1)[1] for ref in links])
         assert b'Original.wav' not in raw and b'Samplers-' not in raw
     assert refs[0]==refs[1] and len(refs[0])==len(refs[3])==len(refs[4])==1
+    shared=refs[3][0]
     assert refs[2]==(refs[3]+refs[4] if ice else refs[3])
     refs={name for group in refs for name in group}
     assert len(refs)==(3 if ice else 2)
+    if (root/'mixed').exists():
+        ir=re.findall(rb'Pantry/IR/([^/\x00]+?PF-[0-9a-f]{16}\.wav)',base64.b64decode(slots[-1]))
+        assert len(ir)==1 and 'Samples/'+ir[0].decode()==shared
+        assert (root/'Pool/IR'/ir[0].decode()).read_bytes()==(root/'Pool/Samples'/ir[0].decode()).read_bytes()
+        refs.add('IR/'+ir[0].decode())
     for name in refs:
         assert (root/'Pool'/name).read_bytes()==(root/'Media'/name).read_bytes()
     return root
@@ -48,9 +54,9 @@ def pcm_peak(block):
 if '--check' in sys.argv:
     a,b=map(saved,sys.argv[2:])
     assert a!=b and not list(b.rglob('Original.wav'))
-    assert (a/'ice').exists()==(b/'ice').exists()
-    for wav in (a/'Media/Samples').glob('*.wav'):
-        assert wav.read_bytes()==(b/'Pool/Samples'/wav.name).read_bytes()
+    for flag in ('ice','mixed'): assert (a/flag).exists()==(b/flag).exists()
+    for wav in (a/'Media').rglob('*.wav'):
+        assert wav.read_bytes()==(b/'Pool'/wav.relative_to(a/'Media')).read_bytes()
     before,after=audio(a),audio(b)
     assert len(before)==len(after)
     for i,host in enumerate(hosts):
@@ -75,7 +81,8 @@ scope='PFSamplers'+folder.name.split('-')[-1]
 project=folder/'Samplers.RPP'
 if '--move' in sys.argv:
     root=saved(sys.argv[-1])
-    if (root/'ice').exists(): (folder/'ice').touch()
+    for flag in ('ice','mixed'):
+        if (root/flag).exists(): (folder/flag).touch()
     shutil.copytree(root/'Media',folder/'Media')
     shutil.copyfile(root/project.name,project)
     for src in (root/'Effects').iterdir():
@@ -86,7 +93,9 @@ if '--move' in sys.argv:
     print(project)
     sys.exit()
 
-ice='--ice' in sys.argv
+mixed='--mixed' in sys.argv
+if mixed: (folder/'mixed').touch()
+ice=mixed or '--ice' in sys.argv
 if ice:
     (folder/'ice').touch()
     (folder/'Second').mkdir()
@@ -132,6 +141,21 @@ for i,host in enumerate(hosts):
     if ice and i==4:
         stage=stage.replace('charlotte_add(7)','charlotte_add(10)')
         source=folder/'Second/Original.wav'
+    if mixed and i==0:
+        extra='''gmem[960]==3 && !gmem[956] ? (
+  strcpy(#overflow,"Seventh.wav");
+  overflow.pf_pantry_send(staging,2,srate,1,0,#overflow);
+  gmem[956]=!overflow.pantry_ticket && overflow.pf_pantry_ready(#overflow) &&
+    !strcmp(#overflow,"Seventh.wav") ? 1 : -1;
+);'''
+    if mixed and i==4:
+        stage+=f'''
+  pf_box_patch(patch,4); pf_lane_add(patch,patch+296,47);
+  patch[1]=patch[10]=patch[16]=1; patch[13]=0.6666666865348816; // float32(2/3) after RPP serialization
+  reset_state=1;
+  pf_ir_drop("{folder}/Original.wav");'''
+        extra='gmem[955]=ir_pending && transfer.pantry_ticket;'
+        loaded+=' && pf_ir_needed && pf_ir_length==48000 && !strncmp(#ir_link,"Pantry/IR/",10)'
     cancel='' if i<3 else f'''gmem[960]==1 && !qa_cancelled ? (
   pf_clip_stage(1,"{folder}/Original.wav");
   qa_slot=clip_transfer.slot; qa_ticket=clip_transfer.pantry_ticket;
