@@ -2,7 +2,7 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Petit Fours — 名前の選考室</title>
+<title>Patisserie — 名前の選考室</title>
 <style>
 *{box-sizing:border-box}
 :root{--paper:#faf6ef;--ink:#382428;--red:#982841;--edge:#e6dbcf;--soft:#f9e5e6;--muted:#785f5c;--green:#266153}
@@ -50,10 +50,14 @@ nav .done span{color:var(--green)}
 .row{display:grid;grid-template-columns: clamp(144px,23%,200px) repeat(var(--options),minmax(0,1fr));align-items:stretch;gap:8px;padding:13px 17px;border-top:1px solid var(--edge)}
 .role{align-self:center;font-weight:600;overflow-wrap:anywhere}
 .role small{display:block;font:11px system-ui;color:var(--green);margin-bottom:3px}
-.pick{position:relative;padding:11px 6px 9px;line-height:1.2;overflow-wrap:anywhere;font:600 16px/1.2 Georgia,serif;background:#fff;min-height:62px}
+.clear{display:block;font-size:11px;padding:2px 8px;margin-top:5px}
+.pick input{display:block;margin:0 auto 6px;accent-color:var(--red);cursor:pointer}
+.pick:focus-within{outline:2px solid #bd6d30}
+.pick:hover{border-color:var(--red)}
+.pick{cursor:pointer;border:1px solid var(--edge);border-radius:9px;text-align:center;padding:11px 6px 9px;line-height:1.2;overflow-wrap:anywhere;font:600 16px/1.2 Georgia,serif;background:#fff;min-height:62px}
 .pick small{display:block;font:11px/1.45 system-ui;margin-top:5px}
-.pick[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
-.pick[aria-pressed=true] small{color:white}
+.pick.chosen{background:var(--red);color:#fff;border-color:var(--red)}
+.pick.chosen small{color:white}
 .pick.busy{border-style:dashed;background:#f6f2ed;color:var(--muted)}
 .pick.busy small{color:var(--red)}
 footer{padding:15px 0}
@@ -79,10 +83,10 @@ h1{font-size:21px}h2{font-size:17px}.progress{width:100%;margin-top:10px}
 </style>
 <div class="wrap">
 <header>
-<div class="brand">Petit Fours <span>NAMING ROOM</span></div>
+<div class="brand">Patisserie <span>NAMING ROOM</span></div>
 <div class="tools"><button id="undo" disabled>元に戻す</button>
 <button id="load">読み込む</button><input type="file" id="file" hidden accept=".json">
-<button id="save">途中保存</button><button id="export" class="primary">結果を書き出す</button></div>
+<button id="save">途中保存</button><button id="export">表を保存</button><button class="primary" id="copy">結果をコピー</button></div>
 </header>
 <div class="hero">
 <svg viewBox="0 0 160 125" aria-hidden="true">
@@ -100,7 +104,7 @@ h1{font-size:21px}h2{font-size:17px}.progress{width:100%;margin-top:10px}
 <path stroke="#fff3ad" stroke-width="2.5" stroke-linecap="round" d="M95 23v2m6 4v2m11-4v2m-6 6v1"/>
 <path stroke="#c88936" stroke-width="2" d="M34 16v16m-8-8h16m97-17v12m-6-6h12"/>
 </svg>
-<div class="intro"><h1>名前の選考室</h1><p>機能ごとにひとつ選択。もう一度押すと解除できます。<br>同じ名前の候補は、出典をまとめて表示しています。</p></div>
+<div class="intro"><h1>名前の選考室</h1><p>固定名　Patisserie ／ Waffle ／ Sweets<br>5 人の公募案から各 1 つ。共通案は A〜E の記号を併記しています。</p></div>
 <div class="progress"><div class="spread"><span><strong id="count">0</strong> / 93 枠</span><span id="saved"></span></div>
 <progress id="meter" max="93" value="0"></progress><small id="status" role="status"></small></div>
 </div>
@@ -118,7 +122,7 @@ h1{font-size:21px}h2{font-size:17px}.progress{width:100%;margin-top:10px}
 <div id="list"></div>
 </div>
 <footer><button id="prev">← 前の分類</button><button id="forward" class="primary">次の分類 →</button></footer>
-<p class="hint">このブラウザに自動保存します。別の環境に移すときは「途中保存」で JSON を保存してください。<br>「結果を書き出す」で、選択済みと未選択をまとめた Markdown 表を保存できます。</p>
+<p class="hint">このブラウザに自動保存します。別の環境に移すときは「途中保存」で JSON を保存してください。<br>途中でも「結果をコピー」でチャットに貼り付けられます。「表を保存」は未選択を含む Markdown 表です。</p>
 </section></main></div>
 <dialog id="dialog" aria-labelledby="question"><h2 id="question"></h2><p id="message"></p><div class="tools" id="actions"></div></dialog>
 <noscript>選考には JavaScript が必要です。</noscript>
@@ -126,133 +130,134 @@ h1{font-size:21px}h2{font-size:17px}.progress{width:100%;margin-top:10px}
 'use strict';
 // Snapshot of Design/Naming.md. The file also works directly from disk.
 const source = `
-#楽器とシリーズ
-ラックシンセ|未選定|Croquembouche|Sundae|Opera
-ドラムマシン|未選定|Bonbon|Bonbon|Mochi
-物理モデル（11 楽器共通）|未選定|Praline|Praline|Bonbon
+#ラック・楽器シリーズ
+ステレオ FX ラック|Bakehouse|Bakehouse|Oven|Bakery|Bakehouse
+ドラムマシン|Gingersnap|Gingersnap|Gingersnap|Popcorn|Crunch
+物理モデル（11 楽器共通）|Jawbreaker|Taffy|Taffy|Praline|Taffy
 #発音素材と完成楽器
-基本波形素材|Flour|Dough|Butter|Flour
-Poly Synth|Madeleine|Brioche|Shortbread|Brioche
-Stereo Synth|Palmier|Palmier|Palmier|Palmier
-ノイズ素材|Oats|Cocoa|Cocoa|Sugar
-Noise Layer|Crumble|Tiramisu|Tiramisu|Dacquoise
-Wavetable素材|Cocoa|Batter|Jam|Cocoa
-Wavetable Synth|Marble Cake|Baumkuchen|Roulade|Marble Cake
-録音再生素材|Cream|Fruit|Chocolate|Jam
-Sampler|Cream Puff|Compote|Truffle|Jam Tart
-Multisampler|Millefeuille|Trifle|Opera|Battenberg
-4オペレーターFM素材|Butter|Butter|Egg|Egg
-FM Synth|Pound Cake|Millefeuille|Souffle|Pound Cake
-16倍音加算素材|Almond|Almond|Almond|Almond
-Additive Synth|Florentine|Florentine|Nougat|Florentine
-録音を粒にする素材|Syrup|Ice|Crumbs|Rice
-Granular Sampler|Granita|Kakigori|Crumble|Ohagi
+基本波形素材|Flour|Flour|Butter|Butter|Flour
+Poly Synth|Biscuit|Biscuit|Shortbread|Shortbread|Puff
+Stereo Synth|Pretzel|Palmier|Palmier|Palmier|Palmier
+ノイズ素材|Salt|Soda|Sugar|Salt|Sugar
+Noise Layer|Cracker|Honeycomb|Brittle|Pretzel|Crackle
+Wavetable素材|Cocoa|Cream|Cream|Cream|Cream
+Wavetable Synth|Truffle|Eclair|Roulade|Eclair|Gelato
+録音再生素材|Butter|Butter|Chocolate|Cocoa|Butter
+Sampler|Shortbread|Shortbread|Truffle|Truffle|Cookie
+Multisampler|Millefeuille|Millefeuille|Bonbons|Bonbon|Millefeuille
+4オペレーターFM素材|Almond|Cocoa|Almond|Almond|Cocoa
+FM Synth|Macaron|Truffle|Marzipan|Macaron|Fudge
+16倍音加算素材|Honey|Egg|Flour|Honey|Egg
+Additive Synth|Baklava|Meringue|Millefeuille|Baklava|Meringue
+録音を粒にする素材|Sugar|Oats|Oats|Rice|Almond
+Granular Sampler|Gumdrop|Crumble|Granola|Mochi|Praline
 #変調・演算
-Macro|Spice|Scoop|Scoop|Scoop
-LFO|Jelly|Whisk|Rocker|Whisk
-MIDI ADSR|Meringue|Yeast|Yeast|Gelatin
-Random / Hold|Sprinkles|Sprinkles|Sprinkles|Dice
-Step Sequencer|Chocolate|Chips|Mold|Mold
-Draw LFO|Icing|Icing|Icing|Piping Bag
-Mod Math|Ratio|Recipe|Measure|Recipe
-Pitch Quantizer|Sieve|Sieve|Comb|Comb
-Clock|Sugar Cube|Timer|Timer|Timer
-Euclidean Gate|Sesame|Pearls|Chips|Pie Marker
-Gate Logic|Stencil|Stencil|Cutters|Stencil
-Slew Limiter|Honey|Honey|Glaze|Honey
-CV Switch|Tongs|Funnel|Spout|Nozzle
-Comparator|Scale|Scale|Balance|Spoon
-Envelope Follower|Glaze|Probe|Foil|Hydrometer
-MIDI MSEG|Caramel|Piping Bag|Fondant|Cutter
+Macro|Roller|Handle|Ladle|Knob|Knob
+LFO|Beater|Whisk|Whisk|Whisk|Whisk
+MIDI ADSR|Piping Bag|Plunger|Syringe|Plunger|Nozzle
+Random / Hold|Shaker|Shaker|Scoop|Scoop|Shaker
+Step Sequencer|Tray|Tray|Tray|Tray|Tray
+Draw LFO|Stylus|Spatula|Skewer|Spatula|Pen
+Mod Math|Scale|Scale|Scale|Scale|Scale
+Pitch Quantizer|Sieve|Sieve|Sieve|Sieve|Sieve
+Clock|Timer|Timer|Timer|Timer|Timer
+Euclidean Gate|Wheel|Wheel|Wheel|Wheel|Wheel
+Gate Logic|Tongs|Tongs|Shears|Tongs|Cutter
+Slew Limiter|Spatula|Scraper|Spatula|Scraper|Spatula
+CV Switch|Turner|Valve|Tongs|Funnel|Tongs
+Comparator|Balance|Balance|Balance|Balance|Gauge
+Envelope Follower|Probe|Probe|Probe|Probe|Probe
+MIDI MSEG|Stencil|Cornet|Stencil|PipingBag|Stencil
 #フィルター・EQ・補正
-Stereo filter|Chinois|Pretzel|Linzer|Pretzel
-Single-band EQ|Thumbprint|Madeleine|Kiss|Cherry
-Crossover|Pastry Wheel|Battenberg|Divider|Divider
-Dynamic EQ|Mochi|Lava Cake|Mochi|Souffle
-De-esser|Zester|Truffle|Ganache|Mousse
-DC cut|Scraper|Angel Food|Leveler|Leveler
-Hum removal|Cherry Pitter|Linzertorte|Pitter|Corer
-Noise reduction|Skimmer|Glace Fruit|Sieve|Skimmer
+Stereo filter|Strain|Strain|Strain|Strain|Sift
+Single-band EQ|Season|Season|Season|Season|Season
+Crossover|Separate|Divide|Separate|Split|Separate
+Dynamic EQ|Temper|Temper|Temper|Temper|Temper
+De-esser|Sift|Sift|Soften|Soften|Soften
+DC cut|Drain|Level|Drain|Skim|Drain
+Hum removal|Skim|Skim|Skim|Drain|Strain
+Noise reduction|Clarify|Clarify|Sift|Clarify|Skim
 #音量・ダイナミクス
-Gain|Souffle|Souffle|Syrup|Syrup
-VCA|Piping Bag|Marshmallow|Honey|Spigot
-Compressor|Brownie|Brownie|Brownie|Brownie
-Gate / Expander|Popover|Cream Puff|Profiterole|Sifter
-Peak Limiter|Cake Leveler|Icebox Cake|Florentine|Fondant
-Clipper|Cookie Cutter|Shortbread|Slice|Shortbread
-Two-Band Compressor|Macaron|Macaron|Macaron|Macaron
-Transient Shaper|Eclair|Jawbreaker|Eclair|Canele
-Up-Down Compressor|Whoopie Pie|Dorayaki|Dorayaki|Whoopie Pie
-OTT-style 3-Band Compressor|Napoleon|Opera|Napoleon|Napoleon
+Gain|Raise|Boost|Raise|Boost|Boost
+VCA|Pour|Pour|Pour|Pour|Pump
+Compressor|Press|Press|Press|Press|Press
+Gate / Expander|Open|Crack|Seal|Seal|Open
+Peak Limiter|Cap|Cap|Cap|Cap|Cap
+Clipper|Snip|Trim|Trim|Snip|Trim
+Two-Band Compressor|Sandwich|Sandwich|Sandwich|Sandwich|Sandwich
+Transient Shaper|Sharpen|Shape|Shape|Shape|Shape
+Up-Down Compressor|Knead|Knead|Level|Knead|Knead
+OTT-style 3-Band Compressor|Laminate|Laminate|Knead|Stack|Pack
 #ステレオ・定位
-Stereo rotation|Pinwheel|Pinwheel|Pinwheel|Pinwheel
-Pan + tremolo|Taffy|Butterfly Cake|Blancmange|Taiyaki
-M/S matrix|Battenberg|Babka|Corer|Sandwich
-Mono bass|Cheesecake|Mont Blanc|Bundt|Cheesecake
-Stereo delay|Ladyfingers|Cat Tongues|Cannoli|Twist Donut
+Stereo rotation|Twist|Twist|Turn|Twist|Twist
+Pan + tremolo|Swing|Rock|Rock|Swing|Swing
+M/S matrix|Blend|Blend|Blend|Blend|Blend
+Mono bass|Bind|Bind|Bind|Bind|Bind
+Stereo delay|Stagger|Stagger|Stagger|Stagger|Stagger
 #歪み・音色変換
-Ring modulation|Donut|Donut|Cruller|Donut
-Bitcrusher|Brittle|Brittle|Brittle|Brittle
-Drive|Creme Brulee|Creme Brulee|Caramel|Caramel
-Wavefolder|Crepe|Fortune Cookie|Croissant|Croissant
-Tape|Swiss Roll|Swiss Roll|Toffee|Roll Cake
-Amp Simulator|S'more|Rock Cake|Fudge|Praline
-Waveshaper|Marzipan|Marzipan|Pretzel|Gummy
+Ring modulation|Marble|Marble|Beat|Beat|Glaze
+Bitcrusher|Crush|Crush|Crush|Crush|Crush
+Drive|Toast|Toast|Bake|Roast|Toast
+Wavefolder|Fold|Fold|Fold|Fold|Fold
+Tape|Glaze|Glaze|Glaze|Glaze|Melt
+Amp Simulator|Roast|Torch|Toast|Bake|Roast
+Waveshaper|Mold|Carve|Mold|Mold|Mold
 #揺れ・回転・位相
-Chorus|Trifle|Cotton Candy|Meringue|Mille Crepe
-Phaser|Zebra Cake|Marble Cake|Marble|Baumkuchen
-Flanger|Ribbon Candy|Candy Cane|Ribbon|Ribbon Candy
-Vibrato|Panna Cotta|Jelly|Jelly|Jelly
-Comb Filter|Churro|Churro|Churro|Churro
-Wow + Flutter|Blancmange|Flan|Flan|Flan
-Rotary|Baumkuchen|Lollipop|Kurtos|Lollipop
-Phase dispersion|Spun Sugar|Kataifi|Kataifi|Sprinkles
+Chorus|Whip|Whip|Whip|Whip|Whip
+Phaser|Swirl|Swirl|Swirl|Swirl|Swirl
+Flanger|Scrape|Flute|Scrape|Flute|Flute
+Vibrato|Jiggle|Jiggle|Jiggle|Jiggle|Jiggle
+Comb Filter|Score|Rake|Comb|Comb|Comb
+Wow + Flutter|Wobble|Wobble|Wobble|Wobble|Wobble
+Rotary|Spin|Spin|Spin|Spin|Spin
+Phase dispersion|Scatter|Scatter|Scatter|Scatter|Scatter
 #時間・空間・粒子
-Sync delay|Popcorn|Chocolate Bar|Battenberg|Checkerboard Cake
-Reverb|Cotton Candy|Pavlova|Pavlova|Cotton Candy
-Delay|Wafer|Eclair|Biscotti|Madeleine
-Multi-Tap Delay|Profiteroles|Profiteroles|Croquembouche|Dango
-Reverse|Tatin|Tarte Tatin|Tatin|Tatin
-Repeater|Biscotti|Biscotti|Baumkuchen|Biscotti
-Freeze|Sorbet|Sorbet|Sorbet|Sorbet
-Live Granulator|Shaved Ice|Granita|Granita|Granita
-Convolution Reverb / IR|Springerle|Speculoos|Madeleine|Mooncake
-Tape Stop|Molasses|Taffy|Dondurma|Taffy
+Sync delay|Beat|Beat|Pulse|Pulse|Beat
+Reverb|Bloom|Bloom|Bloom|Bloom|Soak
+Delay|Time|Time|Time|Time|Rest
+Multi-Tap Delay|Drizzle|Drizzle|Drizzle|Drizzle|Drizzle
+Reverse|Flip|Flip|Flip|Flip|Flip
+Repeater|Roll|Roll|Stamp|Roll|Layer
+Freeze|Freeze|Freeze|Freeze|Freeze|Freeze
+Live Granulator|Crumble|Grate|Crumble|Crumble|Crumble
+Convolution Reverb / IR|Infuse|Infuse|Soak|Infuse|Infuse
+Tape Stop|Chill|Set|Cool|Chill|Chill
 #音程・共鳴・声
-Pitch shift|Marshmallow|Chimney Cake|Taffy|Chiffon
-Frequency Shifter|Offset Spatula|Layer Cake|Dobos|Layer Cake
-Harmonizer|Neapolitan|Neapolitan|Neapolitan|Neapolitan
-Resonator|Canele|Canele|Canele|Cream Puff
-Formant Filter|Oblea|Cannoli|Baba|Financier
-Vocoder|Mooncake|Mooncake|Marzipan|Marzipan
+Pitch shift|Lift|Lift|Lift|Rise|Lift
+Frequency Shifter|Slide|Slide|Slide|Shift|Slide
+Harmonizer|Layer|Layer|Layer|Layer|Pair
+Resonator|Ring|Ring|Rise|Ring|Bloom
+Formant Filter|Shape|Mold|Pipe|Carve|Carve
+Vocoder|Coat|Pipe|Coat|Coat|Pipe
 #分岐・合流・計測
-Stereo Meter|Calipers|Calipers|Ruler|Balance
-Splitter|Divider|Divider|Knife|Pie Server
-Mixer / Crossfade|Whisk|Spatula|Whisk|Spatula
-Spectrum Analyzer|Loupe|Loupe|Loupe|Loupe
+Stereo Meter|Weigh|Weigh|Weigh|Weigh|Balance
+Splitter|Funnel|Divider|Divider|Divider|Divider
+Mixer / Crossfade|Whisk|Blender|Mixer|Blender|Mixer
+Spectrum Analyzer|Inspect|Grade|Measure|Sift|Measure
 `;
-const groups=[], rows=[], labels=['段階別','A','B','C'];
+const groups=[], rows=[], labels=['A','B','C','D','E'];
 for(const line of source.trim().split('\n')){
   if(line.startsWith('#')){ groups.push(line.slice(1)); continue; }
   const [role,...names]=line.split('|');
   const options=new Map();
   names.forEach((name,i)=>{
-    if(name==='未選定')return;
     if(!options.has(name))options.set(name,[]);
     options.get(name).push(labels[i]);
   });
   rows.push({role,options,group:groups.length-1});
 }
-const key='petit-fours.naming.v1';
+const key='patisserie.naming.v2';
 const $=id=>document.getElementById(id);
 const byRole=new Map(rows.map(row=>[row.role,row]));
-const owners=choices=>new Map([...choices].map(([role,name])=>[name,role]));
+const normalize=name=>name.toLowerCase().replaceAll(" ","");
+const owners=choices=>new Map([...choices].map(([role,name])=>[normalize(name),role]));
 // Check that every undecided role can still receive a distinct name.
 // Augment only the temporary matching, never the user's selections.
 function blocked(choices){
   const fixed=owners(choices), match=new Map();
   function assign(row,seen){
-    for(const name of row.options.keys()){
+    for(const option of row.options.keys()){
+      const name=normalize(option);
       if(fixed.has(name)||seen.has(name))continue;
       seen.add(name);
       if(!match.has(name)||assign(match.get(name),seen)){
@@ -294,7 +299,7 @@ function change(next){
   const stuck=blocked(next);
   if(stuck.length){
     const used=owners(next);
-    const other=new Set(stuck.flatMap(r=>[...r.options.keys()].map(n=>used.get(n))).filter(Boolean));
+    const other=new Set(stuck.flatMap(r=>[...r.options.keys()].map(n=>used.get(normalize(n)))).filter(Boolean));
     ask('この組み合わせでは全枠を選べません',
         '候補が足りなくなる機能：'+stuck.map(r=>r.role).join('、')+'。\n変更はしていません。先に次の機能の選択を見直せます。',
         [...other].filter(r=>selected.get(r)===next.get(r)).map(r=>[r,()=>jump(byRole.get(r))]));
@@ -322,7 +327,7 @@ function ask(title,text,actions=[]){
 }
 function choose(row,name,owner){
   const next=new Map(selected);
-  if(owner===row.role)next.delete(row.role);
+  if(!name)next.delete(row.role);
   else next.set(row.role,name);
   if(!owner||owner===row.role){change(next);return;}
   next.delete(owner);
@@ -335,7 +340,7 @@ function jump(row){
   openGroup(row.group);
   const el=$('r'+rows.indexOf(row));
   el.scrollIntoView({block:'center'});
-  el.querySelector('[aria-pressed=true],button').focus({preventScroll:true});
+  el.querySelector('input:checked, input').focus({preventScroll:true});
 }
 function openGroup(index){
   group=index;
@@ -348,6 +353,7 @@ function render(){
   const used=owners(selected);
   const query=$('search').value.trim().toLowerCase();
   const active=document.activeElement?.dataset.pick;
+  $('copy').disabled=!selected.size;
   $('undo').disabled=!historyStack.length;
   $('next').disabled=selected.size===rows.length;
   $('count').textContent=$('meter').value=selected.size;
@@ -391,16 +397,30 @@ function render(){
     const tag=document.createElement('small');
     tag.textContent=String(index+1).padStart(2,'0')+(selected.has(row.role)?'　✓':'')+(query?'　'+groups[row.group]:'');
     role.append(tag,row.role);section.append(role);
+    if(selected.has(row.role)){
+      const clear=button('解除',()=>choose(row,null));
+      clear.className='clear';role.append(clear);
+    }
     for(const [name,sources] of row.options){
-      const owner=used.get(name), on=owner===row.role, busy=owner&&!on;
-      const el=button(name,()=>choose(row,name,owner));
-      el.dataset.pick=index+'-'+sources[0];
-      el.className='pick'+(busy?' busy':'');
-      el.setAttribute('aria-pressed',String(on));
+      const owner=used.get(normalize(name)), on=owner===row.role, busy=owner&&!on;
+      const el=document.createElement('label');
+      const radio=document.createElement('input');
+      radio.type='radio';radio.name='role'+index;radio.value=name;
+      radio.checked=on;
+      radio.dataset.pick=index+'-'+sources[0];
+      radio.onchange=()=>{
+        // Keep the confirmed choice visible while a transfer is pending.
+        radio.checked=false;
+        const previous=section.querySelector('.chosen input');
+        if(previous)previous.checked=true;
+        choose(row,name,owner);
+      };
+      el.className='pick'+(busy?' busy':on?' chosen':'');
+      el.append(radio,name);
       const detail=document.createElement('small');
       detail.textContent=(on?'✓ ':'')+sources.join(' · ')+(busy?' ／ '+owner+' で使用中':'');
       el.append(detail);section.append(el);
-      if(active===el.dataset.pick)queueMicrotask(()=>el.focus({preventScroll:true}));
+      if(active===radio.dataset.pick)queueMicrotask(()=>radio.focus({preventScroll:true}));
     }
     list.append(section);
   }
@@ -423,7 +443,7 @@ function download(file,text,type){
   link.download=file;document.body.append(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),10000);
 }
-$('save').onclick=()=>download('PetitFours.json',encode(selected),'application/json');
+$('save').onclick=()=>download('Naming.json',encode(selected),'application/json');
 $('load').onclick=()=>$('file').click();
 $('file').onchange=async e=>{
   const file=e.target.files[0];e.target.value='';
@@ -435,8 +455,21 @@ $('file').onchange=async e=>{
     ask('読み込めませんでした','このフォームで保存した JSON を指定してください。重複や候補外の名前は読み込めません。現在の選択は維持しています。');
   }
 };
+$('copy').onclick=async()=>{
+  const lines=rows.filter(r=>selected.has(r.role)).map(r=>r.role+' → '+selected.get(r.role));
+  const result=['命名選考（'+lines.length+' / '+rows.length+'）','固定　Patisserie・Waffle・Sweets',...lines].join('\n');
+  try{
+    await navigator.clipboard.writeText(result);
+    $('status').textContent='コピーしました。チャットに貼り付けてください。';
+  }catch{
+    ask('選考結果','下の内容をコピーしてチャットに貼り付けてください。');
+    const area=document.createElement('textarea');
+    area.readOnly=true;area.value=result;area.rows=9;area.style.width='100%';
+    $('message').append(area);area.select();
+  }
+};
 $('export').onclick=()=>{
-  let text='# Petit Fours 命名結果（'+selected.size+' / '+rows.length+'）\n';
+  let text='# Patisserie 命名結果（'+selected.size+' / '+rows.length+'）\n';
   let previousGroup=-1;
   for(const row of rows){
     if(row.group!==previousGroup)
@@ -445,7 +478,7 @@ $('export').onclick=()=>{
     const name=selected.get(row.role);
     text+='| '+row.role+' | '+(name||'未選択')+' | '+(name?row.options.get(name).join('・'):'—')+' |\n';
   }
-  download('PetitFours.md',text,'text/markdown;charset=utf-8');
+  download('Naming.md',text,'text/markdown;charset=utf-8');
 };
 try{
   const saved=localStorage.getItem(key);
