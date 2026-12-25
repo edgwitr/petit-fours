@@ -27,6 +27,14 @@ instance(rate,truncated,channels) local(n,i) (
   fd>=0 ? file_close(fd);
   n;
 );
+// Linked banks already know the exact dimensions. Check before writing
+// directly into an offline slot, leaving any staged replacement untouched.
+function pf_media_restore(fd,dst,n,hz,ch) instance(rate,truncated,channels) local(ok) (
+  ok=n>=2 && this.pf_media_info(fd,n,0)==n && !truncated && rate==hz && channels==ch;
+  ok ? ok=file_mem(fd,dst,n*ch)==n*ch;
+  fd>=0 ? file_close(fd);
+  ok;
+);
 function pf_media_read(fd,dst,raw,limit,target) (
   this.pf_media_load(fd,dst,raw,limit,target,0);
 );

@@ -8,7 +8,8 @@ function pf_capture_init() (
   samples=tape+2;
   staging=pf_reserve(2*pf_tape_limit());
   cap_attack=pf_env_attack(4); cap_release=pf_env_release(160);
-  recording=request=pending=0;
+  // Starting transport preserves an in-flight drop. Loading a patch cancels it.
+  recording=request=0;
   ext_tail_size=-1;
 );
 function pf_tape_stage(path,ingest) local(n) (
@@ -63,7 +64,8 @@ function pf_capture_save() local(base,n,rate) (
     );
   ) : (
     memset(0,0,8*16);
-    transfer.pantry_ticket=recording=request=pending=linked=restore_link=shortened=rejected=0;
+    transfer.pf_pantry_cancel();
+    recording=request=pending=linked=restore_link=shortened=rejected=0;
     strcpy(#tape_path,"");
     base[0]=base[1]=0;
     file_avail(0)>0 ? (

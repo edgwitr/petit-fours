@@ -67,6 +67,12 @@ function check(ok,tag) (
   ) : (
     check(exact.pf_media_read(file_open(#berry),staging,staging,256,0)==256 && !exact.truncated,"exact");
     check(shorter.pf_media_read(file_open(#berry),staging,staging,255,0)==255 && shorter.truncated,"limit");
+    staging[0]=42;
+    check(!bank.pf_media_restore(file_open(#berry),staging,255,32000,2) && staging[0]==42,"long");
+    check(!bank.pf_media_restore(file_open(#berry),staging,257,32000,2) && staging[0]==42,"short");
+    check(!bank.pf_media_restore(file_open(#berry),staging,256,48000,2) && staging[0]==42,"rate");
+    check(!bank.pf_media_restore(file_open(#berry),staging,256,32000,1) && staging[0]==42,"mono");
+    check(bank.pf_media_restore(file_open(#berry),staging,256,32000,2) && staging[0]==0.75 && staging[511]==-0.25,"bank");
     check(pf_tape_stage(#berry,0) && !tape[0],"stage");
     pf_capture_block();
     check(tape[0]==256 && tape[1]==32000 && samples[0]==0.25 && samples[255]==0.25,"stereo");

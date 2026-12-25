@@ -1,4 +1,4 @@
--- Run on a fresh ganache_hosts.py --pantry project in REAPER. Only this
+-- Run on a fresh ganache_hosts.py --pantry or sampler_move.py project in REAPER. Only this
 -- disposable project is saved. No installation, user pool or global watcher.
 local r=reaper
 local function read(path)
@@ -6,17 +6,19 @@ local function read(path)
   return f:read('a')
 end
 local project,path=r.EnumProjects(-1,'')
-local dir=assert(path:match('^(.*/Walls%-[%w_]+/)Walls%.RPP$'),'Open the Pantry Walls fixture')
+local samplers=path:match('^(.*/Samplers%-[%w_]+/)Samplers%.RPP$')
+local dir=assert(samplers or path:match('^(.*/Walls%-[%w_]+/)Walls%.RPP$'),'Open a Pantry fixture')
 local scope=read(dir..'scope')
-assert(scope:match('^PFWalls[%w_]+$') and not r.file_exists(dir..'results'))
+assert(scope:match(samplers and '^PFSamplers[%w_]+$' or '^PFWalls[%w_]+$') and not r.file_exists(dir..'results'))
 local function write(name,bytes)
   assert(not r.file_exists(dir..name))
   local f <close> = assert(io.open(dir..name,'wb'))
   assert(f:write(bytes))
 end
-local hosts={'ganache','assort','charlotte'}
+local suffix=samplers and '-sampler-check.jsfx' or '-walls-check.jsfx'
+local hosts=samplers and {'slice','granita','tiramisu','patisserie','charlotte'} or {'ganache','assort','charlotte'}
 for _,host in ipairs(hosts) do
-  local name=host..'-walls-check.jsfx'
+  local name=host..suffix
   assert(read(path):find(name,1,true) and read(dir..'Effects/'..name):find('gmem='..scope,1,true))
 end
 local owner,tick
@@ -41,9 +43,68 @@ local function save()
   assert(r.IsProjectDirty(project)==0)
   return read(path)
 end
-local function ready(v) return get(950)==v and get(951)==v and get(952)==v end
+local function ready(v)
+  for i=1,#hosts do if get(949+i)~=v then return false end end
+  return true
+end
+local function canonical(text)
+  -- Use canonical FX names in a separate copy for the product RPP scanner.
+  for _,host in ipairs(hosts) do
+    local n
+    text,n=text:gsub(host..suffix:gsub('(%W)','%%%1'),'petit-fours/'..host..'.jsfx')
+    assert(n>=1)
+  end
+  return text
+end
+
+local function render()
+  assert(r.EnumProjects(-1,'')==project and r.GetPlayStateEx(project)==0)
+  assert(r.CountTracks(project)==#hosts and not r.file_exists(dir..'Response.wav'))
+  r.GetSetProjectInfo_String(project,'RENDER_FILE',dir,true)
+  r.GetSetProjectInfo_String(project,'RENDER_PATTERN','Response',true)
+  for i=0,#hosts-1 do r.SetMediaTrackInfo_Value(r.GetTrack(project,i),'B_MAINSEND',1) end
+  r.Main_OnCommand(42230,0)
+  for i=0,#hosts-1 do r.SetMediaTrackInfo_Value(r.GetTrack(project,i),'B_MAINSEND',0) end
+  assert(r.file_exists(dir..'Response.wav'))
+end
+local function samples()
+  local files=r.file_exists(dir..'ice') and 3 or 2
+  local moved=not r.file_exists(dir..'Original.wav')
+  if moved then
+    while not ready(1) do coroutine.yield() end
+    write('collect.rpp',canonical(read(path)))
+    local n,restored=pantry.project(dir..'collect.rpp')
+    assert(n==files and restored==files)
+    report('5 offline hosts, %d files restored',files)
+  else
+    set(960,1)
+    while get(973)~=1 or get(974)~=1 do coroutine.yield() end
+    report('Both rack drops cancelled and slots freed')
+    set(960,2)
+    while not ready(3) do coroutine.yield() end
+    set(960,0)
+    assert(r.EnumProjects(-1,'')==project and r.GetPlayStateEx(project)==0)
+    for i=0,#hosts-1 do assert(r.GetMediaTrackInfo_Value(r.GetTrack(project,i),'B_MAINSEND')==0) end
+    r.OnPlayButtonEx(project)
+    for i=1,4 do coroutine.yield() end
+    r.OnStopButtonEx(project)
+    coroutine.yield()
+    assert(ready(3),'Starting transport lost a drop')
+    set(960,2)
+    report('5 pending drops survived playback start')
+  end
+  while not ready(2) do tick() coroutine.yield() end
+  set(960,0)
+  local text=canonical(save())
+  if not moved then
+    write('collect.rpp',text)
+    assert(pantry.project(dir..'collect.rpp')==files)
+  end
+  render()
+end
 local function run()
   pantry.watch()
+  if samplers then return samples() end
   while not ready(1) do coroutine.yield() end
   -- Force reselection after one slice in each occupied slot.
   local tickets={}
@@ -70,14 +131,7 @@ local function run()
     coroutine.yield()
   end
   report('3 hosts: %d ticks, %.3f ms total, %.3f ms max',count,total,max)
-  local text=save()
-  -- Use canonical FX names in a separate copy for the product RPP scanner.
-  for _,host in ipairs(hosts) do
-    local n
-    text,n=text:gsub(host..'%-walls%-check%.jsfx','petit-fours/'..host..'.jsfx')
-    assert(n>=1)
-  end
-  write('collect.rpp',text)
+  write('collect.rpp',canonical(save()))
   local at=now()
   assert(pantry.project(dir..'collect.rpp')==1)
   report('collect %.3f ms',1000*(now()-at))
@@ -142,7 +196,7 @@ local function advance()
   if ok and coroutine.status(worker)~='dead' and now()-start<30 then return r.defer(advance) end
   set(3,0)
   report('%s',ok and coroutine.status(worker)=='dead' and 'PASS' or
-    debug.traceback(worker,tostring(err or ('Timeout '..get(950)..' '..get(951)..' '..get(952)))))
+    debug.traceback(worker,tostring(err or ('Timeout '..get(950)..' '..get(951)..' '..get(952)..' '..get(953)..' '..get(954)))))
   write('results',table.concat(log,'\n')..'\n')
 end
 advance()

@@ -106,9 +106,8 @@ function tir_listen(id) local(p,v) (
     v[8]=v[9]=v[10]=1; v[11]=v[12]=v[14]=0; v[13]=1;
   );
 );
-function tir_restore(i,t) local(n) (
-  n=recall.pf_media_load(pf_pantry_open(900+i),t+2,scratch,tir_limit(),0,1);
-  !recall.truncated && tir_matches(i,t,n,recall.rate,recall.channels);
+function tir_restore(i,t) (
+  recall.pf_media_restore(pf_pantry_open(900+i),t+2,t[0],t[1],tir_channels(i)[0]);
 );
 function tir_block() local(i,t,z,p,state) (
   !rebind && !pending && pantry_seen!=gmem[2] ? (

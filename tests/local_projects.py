@@ -22,7 +22,7 @@ cases = [
     'keys_gui', 'sources_gui', 'sources_gui --audio', 'biscuit_gui',
     'meter_gui', 'nougat_gui', 'pattern_gui',
     'cinnamon_undo', 'cinnamon_undo --replace', 'patisserie_undo', 'undo_media',
-    'tiramisu_gui', 'tiramisu_gui --undo', 'drops', 'slice_hosts', 'media',
+    'tiramisu_gui', 'tiramisu_gui --undo', 'drops', 'sampler_move', 'sampler_move --ice', 'slice_hosts', 'media',
     'ganache', 'ganache --fixed', 'ganache --baseline', 'ganache_hosts',
     'ganache_hosts --pantry', 'ganache_hosts --drop', 'ganache_hosts --drop --list', 'portable_ir',
     'shaper', 'pump', 'tape', 'band_lanes', 'band_lanes --stock', 'band_controls',

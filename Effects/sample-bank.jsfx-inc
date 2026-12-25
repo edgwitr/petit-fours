@@ -13,11 +13,15 @@ function pf_clip_init() local(t,i,x,a) (
 );
 // Stable host IDs own references. Zero is Cup. No address is serialized.
 function pf_clip_refs() (8388480;);
+function pf_clip_cancel() (
+  clip_transfer.pf_pantry_cancel();
+  clip_pending=0;
+);
 function pf_clip_drop(id) (
   pf_clip_refs()[id]=0;
-  clip_pending==id ? clip_pending=0;
+  clip_pending==id ? pf_clip_cancel();
 );
-function pf_clip_clear() (memset(pf_clip_refs(),0,65); clip_pending=0;);
+function pf_clip_clear() (memset(pf_clip_refs(),0,65); pf_clip_cancel(););
 function pf_clip_used(id,except) local(i,n) (
   i=1; n=0; loop(64,i!=except && pf_clip_refs()[i]==id ? n+=1; i+=1;); n;
 );
@@ -27,16 +31,17 @@ function pf_clip_restore() local(id,t,n) (
   loop(4,
     t=pf_clip(id);
     !t[0] && pf_clip_used(id,0) && strlen(900+id) ? (
-      n=clip_restore.pf_media_load(pf_pantry_open(900+id),t+4,t+4,pf_clip_limit(),0,1);
-      n && !clip_restore.truncated && n==pf_clip_refs()[65+id] &&
-        clip_restore.rate==t[1] && clip_restore.channels==t[2] ? (t[0]=n; t[3]+=1;);
+      n=pf_clip_refs()[65+id];
+      clip_restore.pf_media_restore(pf_pantry_open(900+id),t+4,n,t[1],t[2]) ? (
+        t[0]=n; t[3]+=1;
+      );
     );
     id+=1;
   );
 );
 function pf_clip_file(has_tail) local(w,id,t,n,h,c,ok,i,tag,refs) (
   w=file_avail(0)<0; refs=pf_clip_refs(); tag=-1801;
-  !w ? (pf_clip_clear(); clip_error=clip_transfer.pantry_ticket=0; clip_seen=-1;);
+  !w ? (pf_clip_clear(); clip_error=0; clip_seen=-1;);
   ok=1; i=1; n=0;
   w ? loop(64,n+=refs[i]>0; i+=1;);
   (w ? n || has_tail : file_avail(0)>0) ? (
