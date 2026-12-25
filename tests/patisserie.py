@@ -6,18 +6,15 @@ def port(src):
     if isinstance(src, tuple): return list(src)
     return [-2,-src-1] if src<=GATE else [src,1]
 
-def records(rows,patterns=(),output=BOWL,links=(),tables=None,ids=None,version=4,cv=0,gate=0):
+def records(rows,patterns=(),output=BOWL,links=(),tables=None,ids=None,cv=0,gate=0):
     ids=list(range(1,len(rows)+1)) if ids is None else ids
     assert len(rows)==len(ids)==len(set(ids)) and all(i>0 for i in ids)
-    values=[version,len(rows),*ids,*port(output)]
-    if version>=5 or cv or gate:
-        values[0]=max(5,version)
-        values+=port(cv)+port(gate)
+    values=[6,len(rows),*ids,*port(output),*port(cv),*port(gate)]
     patterns=iter(patterns)
     for i,row in enumerate(rows,1):
         k=row[0]
         inputs=0 if k in (7,11,12,15) else 1 if k in (2,14,24,25,26) else 5 if k==18 else 3 if k in (13,27) else 2
-        if k in (1,8) and version>=4:
+        if k in (1,8):
             inputs=3
             if len(row)==12: row=[*row,0]
         assert len(row)==12+max(0,inputs-2)

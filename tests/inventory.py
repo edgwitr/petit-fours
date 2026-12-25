@@ -32,10 +32,8 @@ def patch(host, data):
     # Follow the order lists, not stale slots. Count placement even if bypassed.
     if host == 'Patisserie':
         version, n = data[0], int(data[1])
-        assert version in (4,5,6), version
-        # v5 added two extra Plate connections. v6 changed the output
-        # meaning of some saved ports, not the row lengths.
-        pos = 2+n+2*(3 if version>=5 else 1)
+        assert version == 6, version
+        pos = 8+n
         for _ in range(n):
             k = int(data[pos])
             yield pastry[k]
@@ -62,9 +60,8 @@ def patch(host, data):
 # Demos may contain neither host. Exercise both readers on small fixtures.
 assert list(patch('Patisserie',honey_steps)) == [
     'Poppy','Millet','Tapioca','Tapioca','Scoop','Molasses','Sugar']
-for version in (5,6):
-    graph = records([[8,0,0,0,75,25,0,0,5,1,0.5,50]],version=version)
-    assert list(patch('Patisserie',graph)) == ['Churro']
+graph = records([[8,0,0,0,75,25,0,0,5,1,0.5,50]])
+assert list(patch('Patisserie',graph)) == ['Churro']
 state = charlotte.empty()
 state[charlotte.LANE] = 3
 state[charlotte.ROWS+16] = 7

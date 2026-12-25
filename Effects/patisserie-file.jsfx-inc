@@ -1,6 +1,4 @@
 // v6 stores separate Out and Raw wires and always writes all three Plate ports.
-// v5 adds CV and Gate after Audio only for patches using external modulation.
-// v4 stores absolute Pitch and relative FM separately.
 // Only display positions are referenced by wires. Slot IDs are preferences for restoring labels and DSP evaluation order on larger hosts.
 @init
 // Reserve a bounded opaque copy for patches this build cannot play.
@@ -19,21 +17,16 @@ function pastry_file_port(base,n,src,writing) local(id,pos,p) (
 );
 // File order: kind, send and controls, connected or empty input ports,
 // pattern or table selection, then a bit mask and live macro pairs.
-function pastry_file_row(base,n,id,writing,version) local(r,k,p,src,ok,v,mask,bit,t,legacy) (
+function pastry_file_row(base,n,id,writing) local(r,k,p,src,ok,v,mask,bit,t) (
   r=pastry_row(base,id);
   ok=file_mem(0,r,1)==1;
   k=r[0];
   ok &= pastry_module(k) && file_mem(0,r+3,pastry_record_width()-3)==pastry_record_width()-3;
   ok ? (
-    legacy=version<4 && (k==1 || k==8);
-    p=1; loop(pastry_inputs(k)-legacy,
+    p=1; loop(pastry_inputs(k),
       src=pastry_file_port(base,n,pastry_input(base,id,p),writing);
       !writing ? pastry_wire(base,id,p,src);
       p+=1;
-    );
-    // Before v4 the first cable was FM except in Absolute mode.
-    legacy ? (
-      r[7]==3 ? r[7]=0 : (pastry_wire(base,id,3,r[1]); r[1]=0;);
     );
     pastry_has_pattern(k) ? ok=file_mem(0,pastry_pattern(base,id),pastry_pattern_width())==pastry_pattern_width();
     k==8 ? (
@@ -54,21 +47,6 @@ function pastry_file_row(base,n,id,writing,version) local(r,k,p,src,ok,v,mask,bi
   );
   ok;
 );
-// Older patches selected pre-Level by destination. Resolve after all rows load:
-// sources can appear later in display order. Sift formerly accepted only Audio.
-function pastry_upgrade_raw(base,n) local(i,id,k,p,src) (
-  i=0; loop(n+1,
-    id=i<n ? base[2+i] : pastry_plate(); k=pastry_kind(base,id);
-    p=1; loop(pastry_inputs(k),
-      src=pastry_input(base,id,p);
-      src>=1 && src<=pastry_capacity() && !(pastry_accept(k,p)&1) &&
-        pastry_outputs(pastry_kind(base,src))==2 ?
-          pastry_wire(base,id,p,pastry_endpoint(src,2));
-      p+=1;
-    );
-    i+=1;
-  );
-);
 function pastry_file(base) local(writing,version,n,ok,i,j,id,compact,src,tail,archive) (
   writing=file_avail(0)<0;
   archive=base+pastry_size();
@@ -78,8 +56,8 @@ function pastry_file(base) local(writing,version,n,ok,i,j,id,compact,src,tail,ar
     );
     writing || file_avail(0)>0 ? (
       file_var(0,version); file_var(0,n);
-      !writing && ((version!=2 && version!=3 && version!=4 && version!=5 && version!=6) || n>pastry_capacity()) ? (
-        load_error=version==2 || version==3 || version==4 || version==5 || version==6 ? n : -1;
+      !writing && (version!=6 || n>pastry_capacity()) ? (
+        load_error=version==6 ? n : -1;
         archive[0]=version; archive[1]=n;
         archived_cells=2+file_mem(0,archive+2,pastry_archive_size()-2);
         file_avail(0)>0 ? archived_cells=0;
@@ -99,13 +77,13 @@ function pastry_file(base) local(writing,version,n,ok,i,j,id,compact,src,tail,ar
           compact ? (i=0; loop(n,base[2+i]=i+1; i+=1;););
         );
         ok ? (
-          i=1; loop(version>=5 ? 3 : 1,
+          i=1; loop(3,
             src=pastry_file_port(base,n,base[pastry_plate_slot(i)],writing);
             !writing ? base[pastry_plate_slot(i)]=src;
             i+=1;
           );
           i=0; loop(n,
-            ok ? ok=pastry_file_row(base,n,base[2+i],writing,version);
+            ok ? ok=pastry_file_row(base,n,base[2+i],writing);
             i+=1;
           );
           // An explicit terminator catches a truncated final zero-valued mask.
@@ -113,7 +91,6 @@ function pastry_file(base) local(writing,version,n,ok,i,j,id,compact,src,tail,ar
           ok &= tail==-2;
         );
         !writing ? (
-          ok && version<6 ? pastry_upgrade_raw(base,n);
           ok && pastry_valid(base) ? pastry_check_links(base) : (
             load_error=-1;
             pastry_empty(base);

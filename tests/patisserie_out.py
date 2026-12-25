@@ -2,7 +2,8 @@
 from patisserie import honey_steps,patch
 import tempfile
 # Keep Molasses (6) and Millet (2) active but disconnect Plate audio.
-graph=[5,*honey_steps[1:9],0,1,6,1,2,1,*honey_steps[11:]]
+graph=honey_steps.copy()
+graph[9:15]=[0,1,6,1,2,1]
 with tempfile.NamedTemporaryFile(mode='w',prefix='PlateOut',suffix='.RPP',delete=False) as f:
     f.write('''<REAPER_PROJECT 0.1 "7.86" 0
   TEMPO 120 4 4

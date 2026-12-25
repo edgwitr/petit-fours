@@ -23,7 +23,7 @@ Patisserie は Salt の Control に端子の値をそのまま渡す。Ratio で
 
 ## 保存
 
-v2・v3 の相対音程の配線を FM に読み替え、保存時は v6 に統一する。v6 は Plate の Audio、CV、Gate を常に保存する。音源 7 種の出力 1 は Out（Level 後）、2 は Raw（Level 前）。v2〜v5 は全種類を読み終えてから、旧 CV 宛ての線を Raw に移す。旧 Sift の Audio 入力は Out のまま。 v6 は旧版で演奏できない。自動の強弱や経路別のゲートを使っていた旧曲は音が変わる。部品や配線の自動追加はしない。
+保存形式は v6 に統一した。Plate の Audio、CV、Gate を常に保存する。音源 7 種の出力 1 は Out（Level 後）、2 は Raw（Level 前）。接続先から出力を推定しない。v2〜5 を含む未対応版と枠数超過のデータは 8192 セルまで元のまま退避する。破損や退避不能の警告が出た場合は上書きしない。
 
 ## 第二期の設計案 Notes 端子
 
@@ -102,7 +102,7 @@ v2・v3 の相対音程の配線を FM に読み替え、保存時は v6 に統�
 
 **反例。** 1 声を保持し、0.001 の上に 1 サンプルだけ 1 を置く。128 サンプルずつ 3 ブロックの中央ブロック先頭にパルスを置くと、Plate Gate に直結できた場合は 3 ブロックともオン。Cutter の Above 50% を挟むと中央だけオンになる。一方で 0.25 のパルスはこれで消える。しきい値は使い手が選ぶ。現行でも Scoop で連続値を渡せるため、型だけで常時オンは防げない。
 
-**音声と保存。** Raw → Plate Audio を禁じても Raw → Sift → Plate Audio は通る。型の制限だけで直流を除去できない。実機では Sift の Dry と Low pass で定常値と配線切替時の隣接サンプル差を調べる。[旧形式の読み込み](../Effects/patisserie-file.jsfx-inc)は v2〜5 の音源出力を現在の入力の Audio ビットで Out と Raw に振り分ける。全入力に Audio を許すなら、先に旧入力の役割を固定しないと、例として Sugar → Cinnamon FM が Level の影響を受ける。Ratio の Gate 追加だけならこのビットは変わらない。
+**音声と保存。** Raw → Plate Audio を禁じても Raw → Sift → Plate Audio は通る。型の制限だけで直流を除去できない。実機では Sift の Dry と Low pass で定常値と配線切替時の隣接サンプル差を調べる。
 
 **実機での確認項目。** MIDI Gate × Velocity → Salt Control と、MIDI Gate → Salt Control を同じ発振器で比較する。保持中の定常値、5 ms 間隔の再打鍵、CC64、離鍵後の余韻を分けて確認。A・B の両側で入力メニュー、Route to、循環拒否、保存再読込、Undo / Redo を検査する。専用の変換部品や新しい保存形式は追加しない。
 
