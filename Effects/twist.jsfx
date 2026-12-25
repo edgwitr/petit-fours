@@ -1,4 +1,4 @@
-desc:Phaser - Twist (Petit Fours)
+desc:Petit Fours Phaser - Marble Cake
 options:gmem=PetitFoursTheme
 tags: phaser stereo
 <? include("recipe.jsfx-inc"); ?>
@@ -42,7 +42,7 @@ spl0=pf_fade(spl0,pf_phaser_channel(0,spl0,center,span,pf_lfo_sine(phase,0)),wet
 spl1=pf_fade(spl1,pf_phaser_channel(4,spl1,center,span,pf_lfo_cosine(phase)),wet);
 
 @gfx 480 310
-ui_begin(480,310,"TWIST","STEREO PHASER",0.95,0.68,0.91,0.53333,0.21569,0.46275);
+ui_begin(480,310,"MARBLE CAKE","STEREO PHASER",0.95,0.68,0.91,0.53333,0.21569,0.46275);
 ui_panel(14,49,452,105);
 ui_caption(28,67,"SWEEP   /   LOG FREQUENCY");
 ui_dim(); ui_line(28,114,452,114);

@@ -1,4 +1,4 @@
-desc:Waveshaper - Marzipan (Petit Fours)
+desc:Petit Fours Waveshaper - Churro
 options:gmem=PetitFoursTheme
 tags: stereo distortion waveshaper draw
 <? include("recipe.jsfx-inc"); ?>
@@ -27,7 +27,7 @@ spl0=fx.left; spl1=fx.right;
 
 @gfx 560 396
 ui_edit_begin();
-ui_begin(560,396,"MARZIPAN","WAVESHAPER",0.97,0.65,0.48,0.57,0.21,0.08);
+ui_begin(560,396,"CHURRO","WAVESHAPER",0.97,0.65,0.48,0.57,0.21,0.08);
 ui_panel(14,50,532,192);
 ui_caption(30,72,"INPUT   /   OUTPUT");
 curve=ui_transfer_tabs(1000,197,59,194);

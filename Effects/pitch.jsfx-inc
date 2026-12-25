@@ -1,4 +1,4 @@
-// Tapioca. Import math first. One bit per semitone, bit zero is the root.
+// Cookie Cutter. Import math first. One bit per semitone, bit zero is the root.
 // Control voltages use MIDI note / 127, including fractional notes.
 @init
 function pf_note_cv(note) (max(0,min(127,note))/127;);

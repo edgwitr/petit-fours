@@ -123,7 +123,7 @@ parade=[
          '0/40/2/105 4/52/1.4/95 7/59/.7/79 9/56/.7/91 10/52/.7/95 11/47/.7/105 12/45/2.6/120',swing=23),
     beats([[0,6,10],[0,6,9],[0,6,8,14],[0,6,12]],23,'light',stop=True)]
 
-# Pudding Octet. Pass the pickup between the winds, then bring it back in harmony.
+# Bonbon Octet. Pass the pickup between the winds, then bring it back in harmony.
 pickup='0/76/2.5/102 3/79/.8/84 5/81/1.4/98 7/83/3.3/112 11/79/.9/83 14/76/1.3/94'
 answer='0/74/2.4/98 3/71/.75/78 5/69/1.4/92 7/67/3/104 11/64/1.6/85 14/66/1.2/92'
 changes=[[53,57,60,64],[52,55,59,62],[50,54,57,60],[49,55,59,64],

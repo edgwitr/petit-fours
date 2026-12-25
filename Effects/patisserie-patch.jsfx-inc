@@ -2,12 +2,12 @@
 // Header: version, output source, display IDs. Each record:
 // kind, input 1, input 2, send, level, shape/A, tune/D, clock/S, Hz/R,
 // beats, FM depth, envelope depth. Unused display entries are zero.
-// Object kinds 1 Sugar, 2 Yeast, 3 Salt, 7 Flour, 8 Cinnamon, 9 Sift, 10 Ratio.
-// 11 Sesame, 12 Icing: clock (0 Note, 1 Song) and cycle beats in 5..6.
-// Ratio: operation, signed A and B amounts (%) in cells 5..7.
-// Sift: Mix in cell 4, pass, cutoff, resonance and depth (octaves) in 5..8.
-// Flour: shape, tone in cells 5..6. Cinnamon: position in cell 5,
-// FM and position depths in cells 10..11. Cells 6..9 match Sugar.
+// Object kinds 1 Butter, 2 Piping Bag, 3 Cream Puff, 7 Coconut, 8 Cream, 9 Chiffon Cake, 10 Kitchen Scale.
+// 11 Muffin Tin, 12 Pastry Brush: clock (0 Note, 1 Song) and cycle beats in 5..6.
+// Kitchen Scale: operation, signed A and B amounts (%) in cells 5..7.
+// Chiffon Cake: Mix in cell 4, pass, cutoff, resonance and depth (octaves) in 5..8.
+// Coconut: shape, tone in cells 5..6. Cream: position in cell 5,
+// FM and position depths in cells 10..11. Cells 6..9 match Butter.
 @init
 // Endpoint = stable node + stride * (output number - 1). Output 1 keeps its node ID.
 // Extra inputs are stored separately so existing records and parameter IDs stay stable.
@@ -17,7 +17,7 @@ function pastry_outlet(src) (1+floor(src/pastry_stride()););
 function pastry_endpoints() (pastry_stride()*pastry_max_outputs(););
 function pastry_ports() (pastry_capacity()*(pastry_max_inputs()+1)+pastry_inputs(6););
 function pastry_extra(base,id) (base+pastry_fixed()+(id-1)*(pastry_max_inputs()-2););
-// Cinnamon has no unused dial cells. Its bank follows the macro tail by ID.
+// Cream has no unused dial cells. Its bank follows the macro tail by ID.
 function pastry_tables(base) (pastry_links(base,pastry_bowl()););
 function pastry_size() (pastry_tables(0)+pastry_capacity(););
 function pastry_pattern(base,id) (base+pastry_header()+pastry_pattern_width()*(id-1););

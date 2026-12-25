@@ -19,7 +19,7 @@ function stack_menu(empty) local(i) (
 // Five (source, signed depth) pairs per row. The slot is a saved key.
 function stack_slot(k,j) (9000+(k*5+j)*7;);
 include("recipe-voice.jsfx-inc");
-// Keep the saved slot, modulation span and layout in Charlotte.
+// Keep the saved slot, modulation span and layout in Sweets.
 // The same binding drives insert, reset, drag, label and modulation limits.
 function stack_field(k,j,cell,x,span,p,def) local(r) (
   r=stack_slot(k,j);

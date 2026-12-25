@@ -2,7 +2,7 @@
 control(1,"Pitch (st)",7,-12,12,0.1,"");
 control(2,"Window (ms)",60,15,150,1,":log");
 control(3,"Mix (%)",55,0,100,1,"");
-unit(36,"Macaron","Pitch shift",64,0,0,0);
+unit(36,"Floating Island","Pitch shift",64,0,0,0);
 field(0,1,"Pitch",55,0);
 field(1,2,"Window",56,1);
 field(2,3,"Mix",53,0);

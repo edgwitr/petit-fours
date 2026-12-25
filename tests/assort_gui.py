@@ -7,7 +7,7 @@ from probe_project import LocalProject, fx_block
 
 stripe='--stripe' in sys.argv
 
-src = probe_source((fx/'assort.jsfx').read_text(), 'desc:Assort QA')
+src = probe_source((fx/'assort.jsfx').read_text(), 'desc:Dobos Torte QA')
 start = ['qa_sources=100000+pf_box_size(); qa_state=qa_sources+24; qa_frame+=1; qa_s=min(gfx_w/860,gfx_h/740); qa_menu=qa_cap=0;']
 end = []
 def click(x,y,check,menu=0,dy=0):

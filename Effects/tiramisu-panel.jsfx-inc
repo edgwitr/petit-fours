@@ -264,7 +264,7 @@ function tir_panel() local(choice,dropped) (
     ui_click ? notice=0;
     dropped || (ui_click && (ui_x>=568 || ui_y>=466)) ? follow=0;
     ui_button(218,12,144,28,"Factory   /   Map",0) ? (
-      choice=ui_popup(218,42,"Init|After Dinner|Duet|Carousel|Affogato");
+      choice=ui_popup(218,42,"Init|After Hours|Duet|Carousel|Velocity Layers");
       choice ? (tir_factory(model,choice); tir_select(1); ui_changed(););
     );
     tir_map_panel(); tir_list(); tir_zone_panel();

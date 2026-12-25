@@ -1,7 +1,7 @@
 <?
 control(1,"Split (Hz)",130,30,600,1,":log");
 control(2,"Amount (%)",100,0,100,1,"");
-unit(31,"Fondant","Mono bass",16,0,0,0);
+unit(31,"Mud Pie","Mono bass",16,0,0,0);
 field(0,1,"Split",-51,1);
 field(1,2,"Amount",-2,0);
 _suppress=rack_pass!=2;

@@ -15,7 +15,7 @@ products = {ns.product_name(p.stem): p for p in files if p.suffix == '.jsfx'}
 controls = {name: re.findall(r'^slider\d+:.*', ns.source(p), re.M) for name, p in products.items()}
 racks = ns.racks()
 # Map host-local ingredients back to their public products. Oscillator,
-# Cinnamon and Oat are not standalone titles. Keep rack modulators separate.
+# Cream and Chocolate are not standalone titles. Keep rack modulators separate.
 voices = {int(v.split()[0]):title for title,_,_,_,v,_ in ns.catalog if v!='—'}
 pastry = {int(p.split()[0]):title for title,_,_,_,_,p in ns.catalog if p!='—'}
 inputs = {}
@@ -41,7 +41,7 @@ def patch(host, data):
             pos += 1 + 2*bin(int(data[pos])).count('1')
         assert data[pos] == -2
         return
-    if host == 'Charlotte':
+    if host == 'Sweets':
         assert data[0] == 16
         order = data[charlotte.LANE:charlotte.ROWS]
         rows = data[charlotte.ROWS:charlotte.LINKS]
@@ -59,13 +59,13 @@ def patch(host, data):
 
 # Demos may contain neither host. Exercise both readers on small fixtures.
 assert list(patch('Patisserie',honey_steps)) == [
-    'Poppy','Millet','Tapioca','Tapioca','Scoop','Molasses','Sugar']
+    'Kitchen Timer','Pie Divider','Cookie Cutter','Cookie Cutter','Funnel','Spatula','Butter']
 graph = records([[8,0,0,0,75,25,0,0,5,1,0.5,50]])
-assert list(patch('Patisserie',graph)) == ['Churro']
+assert list(patch('Patisserie',graph)) == ['Cream Horn']
 state = charlotte.empty()
 state[charlotte.LANE] = 3
 state[charlotte.ROWS+16] = 7
-assert list(patch('Charlotte',state)) == ['Tart']
+assert list(patch('Sweets',state)) == ['Truffle']
 
 direct, nested = defaultdict(set), defaultdict(set)
 songs = [p for p in files if p.suffix == '.RPP']
@@ -76,7 +76,7 @@ for song in songs:
     for name, body in entries:
         host = ns.product_name(name)
         direct[host].add(song.stem)
-        if host not in ('Assort', 'Charlotte', 'Patisserie'):
+        if host not in ('Dobos Torte', 'Sweets', 'Patisserie'):
             continue
         if '<JS_SER' not in body:
             print('No stored patch:', song.stem, host)
@@ -97,7 +97,7 @@ for title,stem,role,r,v,p in ns.catalog:
 assert {name for name,cols in hosts.items() if 'R' in cols} == set(racks)
 serialized = {name for name,path in products.items() if '@serialize' in path.read_text()}
 banks = {name for name,path in products.items() if path.with_suffix('.jsfx.rpl') in files}
-print('Host combinations (R rack, M modulator, C Charlotte GEN, P Patisserie):',sorted(Counter(hosts.values()).items()))
+print('Host combinations (R rack, M modulator, C Sweets GEN, P Patisserie):',sorted(Counter(hosts.values()).items()))
 print('Libraries:',len(reach),'single consumer:',sum(n==1 for n in reach.values()))
 print('Most shared:',sorted(reach.items(),key=lambda item:(-item[1],item[0]))[:10])
 print('Serialize:',len(serialized),'RPL:',len(banks),'both:',sorted(banks & serialized))

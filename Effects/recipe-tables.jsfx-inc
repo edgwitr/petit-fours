@@ -5,9 +5,9 @@ function table_entry(id,label) (
 );
 table_names=11000; table_count=0;
 table_entry(0,"Classic");
-table_entry(1,"Mille Crepe");
-table_entry(2,"Caramel");
-table_entry(3,"Rock Candy");
-table_entry(4,"Raspberry");
-table_entry(5,"Petit Fours");
+table_entry(1,"Harmonic Rise");
+table_entry(2,"Sine Bloom");
+table_entry(3,"Odd Harmonics");
+table_entry(4,"Peak Sweep");
+table_entry(5,"Tiered Pulse");
 ?>

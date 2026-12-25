@@ -42,15 +42,11 @@ catalog = re.findall(r'^\| \[([\w ]+)\]\(([\w-]+)\.jsfx\) \| ([^|]+) \| ([^|]+) 
 PRODUCTS = {stem:title for title,stem,*_ in catalog}
 STEMS = {title:stem for stem,title in PRODUCTS.items()}
 assert len(catalog)==len(PRODUCTS)==len(STEMS)
-PHYSICAL = {stem:title[8:] for stem,title in PRODUCTS.items() if title.startswith('Pudding ')}
+PHYSICAL = {stem:title.split(" ", 1)[1] for stem,title in PRODUCTS.items() if title.startswith('Bonbon ')}
 
 
-# Audio FX sort by role. Instruments and control sources keep their family names.
 DISPLAY_NAMES = {
-    stem: (f'{role} - {title} (Petit Fours)'
-           if rack[0].isdigit() or stem in ('assort', 'batter', 'flake', 'parfait')
-           else f'Petit Fours - {title} ({role})')
-    for title, stem, role, rack, *_ in catalog
+    stem: f'Petit Fours {role} - {title}' for title, stem, role, *_ in catalog
 }
 
 
@@ -67,9 +63,9 @@ def probe_source(code, header):
 def host_parts(column):
     parts = {}
     for title,stem,role,rack,voice,node in catalog:
-        cell = {'Charlotte':voice, 'Patisserie':node}[column]
+        cell = {'Sweets':voice, 'Patisserie':node}[column]
         if cell == '—': continue
-        number,label = cell.split(' · ')[0].split()
+        number,label = cell.split(' · ')[0].split(maxsplit=1)
         assert int(number) not in parts
         parts[int(number)] = label
     return parts
@@ -108,7 +104,7 @@ def source(path):
         entries=re.findall(r'^table_entry\((\d+),"([^"]+)"\);',(fx/'recipe-tables.jsfx-inc').read_text(),re.M)
         assert [int(i) for i,_ in entries]==list(range(len(entries)))
         names=[name for _,name in entries]
-        assert names[:6]==['Classic','Mille Crepe','Caramel','Rock Candy','Raspberry','Petit Fours']
+        assert names[:6]==['Classic','Harmonic Rise','Sine Bloom','Odd Harmonics','Peak Sweep','Tiered Pulse']
         assert 'printf("slider9:0<0,%d,1{",table_count-1);' in body
         body+='\ncontrol(9,"Table",0,0,'+str(len(names)-1)+',1,"{'+','.join(names)+'}");'
     rows = re.findall(r'^control\((\d+),"([^"]+)",([-.\d]+),([-.\d]+),([-.\d]+),([-.\d]+),"([^"]*)"\);',body,re.M)
@@ -173,7 +169,7 @@ def preset_bank(path):
         if path.stem=='patisserie':
             import struct
             from patisserie import honey_steps
-            assert name=='Honey Steps' and slots==['-18','-','1']+['0']*8+['-']*53
+            assert name=='Clocked Steps' and slots==['-18','-','1']+['0']*8+['-']*53
             assert payload==struct.pack(f'<{len(honey_steps)}f',*honey_steps)
         else:
             assert not payload and all(v=='-' for v in slots[len(controls):]), (bank, name)

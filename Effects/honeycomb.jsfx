@@ -1,4 +1,4 @@
-desc:Comb Filter - Honeycomb (Petit Fours)
+desc:Petit Fours Comb Filter - Honeycomb Toffee
 options:gmem=PetitFoursTheme
 tags: stereo comb
 <? include("recipe.jsfx-inc"); ?>
@@ -33,7 +33,7 @@ spl0=pf_fade(spl0,fx.left,v3);
 spl1=pf_fade(spl1,fx.right,v3);
 
 @gfx 530 310
-ui_begin(530,310,"HONEYCOMB","COMB",1,0.84,0.44,0.54,0.33,0.05);
+ui_begin(530,310,"HONEYCOMB TOFFEE","COMB",1,0.84,0.44,0.54,0.33,0.05);
 ui_motion(21,0,slider1,slider2*0.01,0);
 ui_panel(14,155,502,120);
 <? knob(1,102,217,"Frequency","%.0f Hz",1); ?>;

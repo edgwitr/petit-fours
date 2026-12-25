@@ -1,4 +1,4 @@
-desc:Flanger - Flan (Petit Fours)
+desc:Petit Fours Flanger - Ribbon Candy
 options:gmem=PetitFoursTheme
 tags: stereo flanger
 <? include("recipe.jsfx-inc"); ?>
@@ -34,7 +34,7 @@ spl0=pf_fade(spl0,fx.left,v3);
 spl1=pf_fade(spl1,fx.right,v3);
 
 @gfx 530 310
-ui_begin(530,310,"FLAN","FLANGER",1,0.77,0.4,0.56,0.29,0.08);
+ui_begin(530,310,"RIBBON CANDY","FLANGER",1,0.77,0.4,0.56,0.29,0.08);
 ui_motion(19,0,slider1,slider2*0.01,slider4*0.01);
 ui_panel(14,155,502,120);
 <? knob(1,81,217,"Rate","%.2f Hz",1); ?>;

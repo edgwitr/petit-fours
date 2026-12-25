@@ -24,7 +24,7 @@ local data=string.pack('<ffff',2,48000,0.125,-0.75)
 local file='Samples/'..m.name(data)
 local wav=dir..'Pantry/'..file
 local header=('0 60 -15 '..('- '):rep(61)..'"QA"\0')
-local title='<REAPER_PRESET_LIBRARY "JS: Petit Fours - Tart (Sampler)"\n'
+local title='<REAPER_PRESET_LIBRARY "JS: Petit Fours Sampler - Truffle"\n'
 local function bank(payload)
   return title..'  <PRESET `QA`\n    '..media.encode(header..payload):gsub('\n','\n    ')..'\n  >\n>\n'
 end
@@ -101,7 +101,7 @@ local custom=dir..'Media'
 local pcm=string.pack('<ffff',0.1,-0.2,0.3,-0.4)
 local stereo=m.name(string.pack('<ff',2,48000)..pcm,2)
 local function tirBank(data)
-  local bankText=bank(data):gsub('Tart %(Sampler%)','Tiramisu (Multisampler)')
+  local bankText=bank(data):gsub('Sampler %- Truffle','Multisampler - Rocky Road')
   return bankText
 end
 local function map(n,path,audio)
@@ -131,7 +131,7 @@ custom=dir..'unmounted'
 shared[4],shared[5]=2,1
 tick()
 assert(shared[5]==-1 and warning:find('keeping original link',1,true))
-print('Custom path, stereo drops, Tiramisu bank and recovery, offline root OK')
+print('Custom path, stereo drops, Rocky Road bank and recovery, offline root OK')
 
 local pf=dofile('Actions/init.lua')
 pf.setup{}
@@ -142,7 +142,7 @@ assert(shared[3]==0 and shared[40]==#(dir..'Media'))
 print('Explicit false stops the watcher and preserves session lookup OK')
 
 local function irBank(payload)
-  return (bank(payload):gsub('Tart %(Sampler%)','Ganache (Convolution Reverb / IR)'))
+  return (bank(payload):gsub('Sampler %- Truffle','Convolution Reverb / IR - Baked Alaska'))
 end
 local ir=string.pack('<fffff',7341021,2,48000,2,1)..pcm..string.pack('<ff',4,7341021)
 local ref='Pantry/IR/'..stereo
@@ -163,12 +163,12 @@ print('Shared rack and standalone IR, truncated stereo bank round trip and inval
 local function pair(product,x,y)
   local second=media.encode(header:gsub('"QA"','"QB"')..y)
   return (bank(x):sub(1,-3)..'  <PRESET `QB`\n    '..second:gsub('\n','\n    ')..'\n  >\n>\n')
-    :gsub('Tart %(Sampler%)',product)
+    :gsub('Sampler %- Truffle',product)
 end
 for _,case in ipairs{
-  {'Tart (Sampler)',data,link},
-  {'Granita (Granular Sampler)',data,link},
-  {'Ganache (Convolution Reverb / IR)',ir,tail},
+  {'Sampler - Truffle',data,link},
+  {'Granular Sampler - Rice Pudding',data,link},
+  {'Convolution Reverb / IR - Baked Alaska',ir,tail},
 } do
   local product,full,light=table.unpack(case)
   local key=product:match("^%a+").."-mixed"
@@ -185,7 +185,7 @@ assert(m.convert(dir..'zones',dir..'zones-light',dir,'Pantry',false,dir..'Media'
 assert(read(dir..'zones-light')==two(mini,mini))
 assert(m.convert(dir..'zones',dir..'zones-full',dir,'Pantry',true,dir..'Media')==1)
 assert(read(dir..'zones-full')==two(embedded,embedded))
-print('Mixed standalone presets and two Tiramisu storage modes in one map OK')
+print('Mixed standalone presets and two Rocky Road storage modes in one map OK')
 
 -- Same PCM, two purposes. A shared rack slot appears once alongside an embedded slot.
 local function rack(path)
@@ -219,7 +219,7 @@ assert(m.sync(bad,dir,'Pantry',dir..'Media',false)==0)
 print('Rack links, mixed slots, wave and IR, flat paths, recovery and invalid subdirectory OK')
 
 local function rackBank(product,state,selector)
-  local s=bank(state):gsub('Tart %(Sampler%)',product)
+  local s=bank(state):gsub('Sampler %- Truffle',product)
   if selector then
     local row=('- '):rep(selector-1)..'"Room One.wav" '..('- '):rep(64-selector)
     s=s:gsub('  <PRESET.*','  <PRESET `QA`\n    '..media.encode(row..'"QA"\0'..state):gsub('\n','\n    ')..'\n  >\n>\n')
@@ -228,9 +228,9 @@ local function rackBank(product,state,selector)
 end
 local body=rack('Pantry/'..sample)
 for _,case in ipairs{
-  {'Charlotte (Rack Synth)',body..tail,15},
-  {'Patisserie (Modular synth)',body},
-  {'Assort (Stereo FX rack)',string.rep('\0',132)..tail,12},
+  {'Rack Synth - Sweets',body..tail,15},
+  {'Modular synth - Patisserie',body},
+  {'Stereo FX rack - Dobos Torte',string.rep('\0',132)..tail,12},
 } do
   local key=case[1]
   write(dir..key,rackBank(table.unpack(case)))
@@ -239,7 +239,7 @@ for _,case in ipairs{
   assert(convert(key..'-light',key..'-again',true)==1)
   assert(read(dir..key..'-portable')==read(dir..key..'-again'))
 end
-write(dir..'external',rackBank('Charlotte (Rack Synth)',rack('/tmp/outside.wav')..tail,15))
+write(dir..'external',rackBank('Rack Synth - Sweets',rack('/tmp/outside.wav')..tail,15))
 assert(not pcall(convert,'external','unsafe',true) and not reaper.file_exists(dir..'unsafe'))
 print('Rack libraries, mixed sample storage, quoted selector and external path rejection OK')
 

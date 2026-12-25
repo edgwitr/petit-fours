@@ -1,4 +1,4 @@
-desc:Petit Fours - Scoop (CV switch)
+desc:Petit Fours CV switch - Funnel
 options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
@@ -22,7 +22,7 @@ slider4=100*value; sliderchange(8);
 spl0=spl0; spl1=spl1;
 
 @gfx 520 236
-ui_begin(520,236,"SCOOP","CV SWITCH",0.96,0.70,0.53,0.56,0.23,0.09);
+ui_begin(520,236,"FUNNEL","CV SWITCH",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_panel(14,50,492,122);
 <? knob(1,96,110,"A","%.1f %%",0); ?>;
 <? knob(2,260,110,"B","%.1f %%",0); ?>;

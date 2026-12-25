@@ -22,12 +22,12 @@ function emit(when, code) (
 );
 
 param=cursor=0;
-module(8,"Salt / ",0);
+module(8,"Cream Puff / ",0);
 control("Gain",100,0,100,0.1,"");
 emit(1,"salt.reset_gain(slider%d);\n");
 emit(3,"salt.smooth_gain(slider%d); spl0=pf_vca(spl0,salt.level); spl1=pf_vca(spl1,salt.level);\n");
 
-module(1,"Sift / ",4);
+module(1,"Chiffon Cake / ",4);
 control("Cutoff (Hz)",2400,30,18000,1,"");
 control("Resonance (%)",15,0,100,1,"");
 control("Mix (%)",100,0,100,1,"");

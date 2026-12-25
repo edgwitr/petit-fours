@@ -162,7 +162,7 @@ function pastry_tick() local(y,p,row,i,j,s,c,k) (
   auto_mode ? (
     solo[0] && patch_ok ? (
       y=pastry_voice(solo,states+voice_width*voices,220/srate);
-      // Fade even patches that bypass the direct-output gate via Salt.
+      // Fade even patches that bypass the direct-output gate via Cream Puff.
       y*=solo[14];
       !running && !solo[14] ? solo[0]=0;
     );

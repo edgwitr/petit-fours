@@ -1,4 +1,4 @@
-desc:Up-Down Compressor - Meringue (Petit Fours)
+desc:Petit Fours Up-Down Compressor - Marshmallow
 options:gmem=PetitFoursTheme
 tags: stereo dynamics compressor
 <? include("recipe.jsfx-inc"); ?>
@@ -30,7 +30,7 @@ fx.pf_meringue(0,spl0,spl1,v1,v2,v3,v4,v5,v6);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 660 280
-ui_begin(660,280,"MERINGUE","UP-DOWN COMP",0.62,0.85,1,0.12,0.35,0.55);
+ui_begin(660,280,"MARSHMALLOW","UP-DOWN COMP",0.62,0.85,1,0.12,0.35,0.55);
 ui_panel(14,50,632,70);
 ui_correction(330,"GAIN CHANGE",fx.change);
 ui_dim(); ui_text(120,85,"Negative: expand",1,1);

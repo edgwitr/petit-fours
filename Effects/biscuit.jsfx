@@ -1,4 +1,4 @@
-desc:Petit Fours - Biscuit (Drum machine)
+desc:Petit Fours Drum machine - Macaron
 options:gmem=PetitFoursTheme
 tags: instrument drums percussion sequencer
 <? include("recipe.jsfx-inc"); ?>
@@ -142,10 +142,10 @@ spl0=gain*kit.left; spl1=gain*kit.right;
 
 @gfx 782 464
 ui_edit_begin();
-ui_begin(782,464,"BISCUIT","DRUM MACHINE",1,0.61,0.34,0.61,0.22,0.07);
+ui_begin(782,464,"MACARON","DRUM MACHINE",1,0.61,0.34,0.61,0.22,0.07);
 ui_bank();
 <? initial(13); ?>
-ui_entry("Arcade"); ui_param(98); ui_param(86); ui_param(69); ui_param(58); ui_param(51); ui_param(80); ui_param(75); ui_param(68); ui_param(55); ui_param(55); ui_param(0); ui_param(1); ui_param(-9); ui_end_entry();
+ui_entry("Arcade Kit"); ui_param(98); ui_param(86); ui_param(69); ui_param(58); ui_param(51); ui_param(80); ui_param(75); ui_param(68); ui_param(55); ui_param(55); ui_param(0); ui_param(1); ui_param(-9); ui_end_entry();
 ui_entry("Neon Room"); ui_param(95); ui_param(91); ui_param(76); ui_param(42); ui_param(55); ui_param(71); ui_param(69); ui_param(55); ui_param(48); ui_param(47); ui_param(0); ui_param(-2); ui_param(-9); ui_end_entry();
 ui_entry("Deep Pocket"); ui_param(94); ui_param(77); ui_param(63); ui_param(53); ui_param(48); ui_param(74); ui_param(74); ui_param(61); ui_param(50); ui_param(50); ui_param(1); ui_param(0); ui_param(-10); ui_end_entry();
 ui_entry("Night Drive"); ui_param(99); ui_param(68); ui_param(78); ui_param(60); ui_param(48); ui_param(68); ui_param(68); ui_param(66); ui_param(48); ui_param(53); ui_param(1); ui_param(-2); ui_param(-10); ui_end_entry();

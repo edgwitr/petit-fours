@@ -1,6 +1,6 @@
 <?
 control(1,"Gain",100,0,100,0.1,"");
-unit(8,"Salt","VCA",0,0,0,0);
+unit(8,"Cream Puff","VCA",0,0,0,0);
 field(0,1,"Gain",-15,0);
 _suppress=rack_pass!=2;
 ?>

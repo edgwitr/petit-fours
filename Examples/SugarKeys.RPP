@@ -1,7 +1,7 @@
 <REAPER_PROJECT 0.1 "7.35" 0
   TEMPO 100 4 4
   <TRACK
-    NAME "Tapioca / Poppy / Cutter"
+    NAME "Cookie Cutter / Kitchen Timer / Measuring Spoon"
     VOLPAN 0.7 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
@@ -76,7 +76,7 @@
     >
   >
   <TRACK
-    NAME "Biscuit"
+    NAME "Macaron"
     VOLPAN 0.48 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN

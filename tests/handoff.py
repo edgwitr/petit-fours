@@ -1,4 +1,4 @@
-"""Build an isolated Charlotte preset and Save As check from sampler_move --mixed."""
+"""Build an isolated Sweets preset and Save As check from sampler_move --mixed."""
 import base64
 from pathlib import Path
 import re
@@ -49,7 +49,7 @@ def preset(label,state):
     header=('-12 10 450 65 350 '+'0 '*8+'100 - 0 '+'- '*48+'"'+label+'"\0').encode()
     data=base64.b64encode(header+state).decode()
     return '  <PRESET `'+label+'`\n'+''.join('    '+data[i:i+128]+'\n' for i in range(0,len(data),128))+'  >\n'
-title='<REAPER_PRESET_LIBRARY "JS: Petit Fours - Charlotte (Rack Synth)"\n'
+title='<REAPER_PRESET_LIBRARY "JS: Petit Fours Rack Synth - Sweets"\n'
 labels=['QA Embedded','QA Sample link','QA IR link','QA Linked']
 states=[embedded+ir,body+ir,embedded+tail,raw]
 for name,variants in [('Mixed',states),('Portable',[states[0]]*4),('Light',[raw]*4)]:

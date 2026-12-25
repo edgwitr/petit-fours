@@ -2,11 +2,11 @@
 local root=debug.getinfo(1,'S').source:match('^@(.+[/\\])')
 local media=dofile(root..'media.lua')
 local M={}
-local multi='Tiramisu (Multisampler)'
-local ganache='Ganache (Convolution Reverb / IR)'
-local racks={['Charlotte (Rack Synth)']='charlotte',['Patisserie (Modular synth)']='patisserie',
-  ['Assort (Stereo FX rack)']='assort'}
-local titles={[ganache]=true,[multi]=true,['Tart (Sampler)']=true,['Granita (Granular Sampler)']=true}
+local multi='Multisampler - Rocky Road'
+local ganache='Convolution Reverb / IR - Baked Alaska'
+local racks={['Rack Synth - Sweets']='charlotte',['Modular synth - Patisserie']='patisserie',
+  ['Stereo FX rack - Dobos Torte']='assort'}
+local titles={[ganache]=true,[multi]=true,['Sampler - Truffle']=true,['Granular Sampler - Rice Pudding']=true}
 local function read(path,max)
   local f <close> = assert(io.open(path,'rb'))
   assert(f:seek('end')<=max,'Oversized file')
@@ -193,7 +193,7 @@ local function convertMap(data,folder,dir,put,pack)
     end
     parts[#parts+1]=string.pack('<fffs4',-n,hz,ch,path)..string.rep('\0',-#path%4)..pcm
     at=last
-  end),'Invalid Tiramisu map')
+  end),'Invalid Rocky Road map')
   parts[#parts+1]=data:sub(at)
   return table.concat(parts)
 end
@@ -206,7 +206,7 @@ function M.convert(src,dest,dataDir,folder,pack,custom)
     f:seek('set')
     local function line() return (assert(f:read('l')):gsub('\r$','')) end
     local title=line()
-    local product=title:match('^<REAPER_PRESET_LIBRARY "JS: Petit Fours %- (.+)"$')
+    local product=title:match('^<REAPER_PRESET_LIBRARY "JS: Petit Fours (.+)"$')
     assert(titles[product] or racks[product],'Unsupported product')
     local out={title}
     local seen,size={},0
@@ -242,7 +242,7 @@ function M.convert(src,dest,dataDir,folder,pack,custom)
         data=convertRack(data,racks[product],folder,dir,put,pack)
       elseif product==ganache then
         local prefix,tail=convertIR(data,folder,dir,put,pack)
-        assert(prefix=='','Invalid Ganache state')
+        assert(prefix=='','Invalid Baked Alaska state')
         data=tail
       elseif product==multi then
         data=convertMap(data,folder,dir,put,pack)

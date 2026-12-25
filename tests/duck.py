@@ -1,4 +1,4 @@
-"""Compare PF Duck and instant detection in Press and both rack hosts."""
+"""Compare PF Duck and instant detection in Fudge and both rack hosts."""
 from native_source import fx, probe_source
 from probe_project import LocalProject
 

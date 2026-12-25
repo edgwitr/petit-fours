@@ -5,7 +5,7 @@ control(3,"Mix (%)",42,0,100,1,"");
 control(4,"Middle (ms)",250,1,1500,0.1,":log");
 control(5,"Late (ms)",375,1,1500,0.1,":log");
 control(6,"Spread (%)",80,0,100,1,"");
-unit(34,"Millefeuille","Multi tap",64,0,0,0);
+unit(34,"Croquembouche","Multi tap",64,0,0,0);
 field(0,1,"Early",51,1);
 field(1,2,"Feedback",52,0);
 field(2,3,"Mix",53,0);

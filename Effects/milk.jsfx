@@ -1,4 +1,4 @@
-desc:Petit Fours - Milk (LFO source)
+desc:Petit Fours LFO source - Whisk
 options:gmem=PetitFoursTheme
 tags: modulation LFO
 <? include("recipe.jsfx-inc"); ?>
@@ -34,7 +34,7 @@ spl0=spl0;
 spl1=spl1;
 
 @gfx 480 274
-ui_begin(480,274,"MILK","LFO",0.45,0.91,0.77,0.05,0.40,0.33);
+ui_begin(480,274,"WHISK","LFO",0.45,0.91,0.77,0.05,0.40,0.33);
 ui_panel(14,50,452,62);
 ui_color();
 i=0;

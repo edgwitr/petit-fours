@@ -4,7 +4,7 @@ control(2,"Tone (Hz)",3800,800,9000,1,":log");
 control(3,"Mix (%)",100,0,100,1,"");
 control(4,"Bias (%)",45,0,100,1,"");
 control(5,"Output (dB)",-2,-24,12,0.1,"");
-unit(45,"Brioche","Amp",367,16,0,0);
+unit(45,"Lava Cake","Amp",367,16,0,0);
 field(0,1,"Drive",65,0);
 field(1,2,"Tone",66,1);
 field(2,3,"Mix",53,0);

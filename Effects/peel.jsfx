@@ -1,4 +1,4 @@
-desc:Petit Fours - Peel (MIDI MSEG)
+desc:Petit Fours MIDI MSEG - Decorating Pen
 options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
@@ -53,7 +53,7 @@ remaining-=1;
 !remaining ? (slider10=100*value; sliderchange(512););
 
 @gfx 520 356
-ui_begin(520,356,"PEEL","MIDI MSEG",0.96,0.70,0.53,0.56,0.23,0.09);
+ui_begin(520,356,"DECORATING PEN","MIDI MSEG",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_panel(14,50,492,122);
 <? knob(1,76,110,"Rise","%.0f ms",1); ?>;
 <? knob(2,198,110,"Fall","%.0f ms",1); ?>;

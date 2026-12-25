@@ -1,4 +1,4 @@
-desc:OTT-style 3-Band Compressor - Trifle (Petit Fours)
+desc:Petit Fours OTT-style 3-Band Compressor - Nanaimo Bar
 options:gmem=PetitFoursTheme
 tags: stereo dynamics compressor
 <? include("recipe.jsfx-inc"); ?>
@@ -33,7 +33,7 @@ fx.pf_trifle(0,spl0,spl1,v1,v2,v3,v4,v5,v6);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 660 280
-ui_begin(660,280,"TRIFLE","3-BAND COMP",0.62,0.85,1,0.12,0.35,0.55);
+ui_begin(660,280,"NANAIMO BAR","3-BAND COMP",0.62,0.85,1,0.12,0.35,0.55);
 ui_panel(14,50,632,70);
 ui_correction(120,"LOW  < 120 Hz",fx.bass);
 ui_correction(330,"MID",fx.mid);

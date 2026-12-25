@@ -1,4 +1,4 @@
-"""Check Cassata parameters and matrix storage."""
+"""Check Palmier parameters and matrix storage."""
 from pathlib import Path
 import native_source,re
 root = Path(__file__).resolve().parents[1]

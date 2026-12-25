@@ -7,7 +7,7 @@ import base64, re, struct, sys
 
 root=Path(__file__).resolve().parents[1]
 fixture='cinnamon-undo-check.jsfx'
-header='desc:Churro Undo QA'
+header='desc:Cream Horn Undo QA'
 if '--check' in sys.argv:
     path=Path(sys.argv[-1])
     backups=sorted((path.parent/'Backups').glob(path.stem+'-*.rpp-bak'))

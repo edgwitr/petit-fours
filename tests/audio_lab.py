@@ -1,4 +1,4 @@
-"""Make a disposable listening test with two stereo WAVs and a Biscuit lane."""
+"""Make a disposable listening test with two stereo WAVs and a Macaron lane."""
 from pathlib import Path
 from math import sin, tau, exp
 import struct

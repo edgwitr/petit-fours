@@ -3,7 +3,7 @@ from native_source import fx, probe_source
 from probe_project import LocalProject, fx_block
 
 trial = LocalProject("NougatQA")
-src=probe_source((fx/'nougat.jsfx').read_text(), 'desc:Nougat QA')
+src=probe_source((fx/'nougat.jsfx').read_text(), 'desc:Whoopie Pie QA')
 src=src.replace('@gfx 530 280','''@gfx 530 280
 qa_frame+=1; qa_s=min(gfx_w/530,gfx_h/280);
 qa_x=165*qa_s; qa_y=186*qa_s; qa_cap=0;

@@ -87,13 +87,13 @@ function pf_box_patch(p,n) local(a,b,r,i) (
     p[34]=0.22; p[35]=3; p[36]=0.68;
     p[52]=0.08; p[53]=4; p[54]=0.6;
   ) : n==12 ? (
-    // Mille Stripe: Sesame A x Macro 1 -> Sift, Icing C -> resonance.
+    // Stepped Filter: Muffin Tin A x Macro 1 -> Chiffon Cake, Pastry Brush C -> resonance.
     pf_lane_add(p,a,1);
     pf_box_mod(p,0,2); pf_box_mod(p,1,4); pf_box_mod(p,2,3);
     p[10]=0.53; p[11]=10; p[12]=0.37;
     p[13]=0.3; p[14]=11; p[15]=0.2;
   ) : n==13 || n==14 || n==17 || n==18 ? (
-    // One beat of Icing gain recovery or one open/closed Sesame pair.
+    // One beat of Pastry Brush gain recovery or one open/closed Muffin Tin pair.
     pf_lane_add(p,a,8);
     pf_box_mod(p,0,n==14 ? 2 : 3);
     pf_box_header(p,0)[1]=3/63;
@@ -108,12 +108,12 @@ function pf_box_patch(p,n) local(a,b,r,i) (
       r[3]=2; r[4]=1; r[5]=-1;
     );
   ) : n==15 ? (
-    // Cocoa Dust: keep bass and mids dry, add softened peaks above 3.6 kHz.
+    // High Band Drive: keep bass and mids dry, add softened peaks above 3.6 kHz.
     p[7]=1;
     pf_lane_add(p,a+12,55);
     p[16]=0.4;
   ) : n==16 || n==19 ? (
-    // Almond Swirl: Macro 1 blends Soft into Fold.
+    // Soft to Fold: Macro 1 blends Soft into Fold.
     pf_lane_add(p,a,55);
     n==19 ? (
       r=pf_box_curve(p,1);

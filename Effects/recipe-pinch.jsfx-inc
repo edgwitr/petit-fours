@@ -1,6 +1,6 @@
 <?
 control(1,"Gain (dB)",0,-36,0,0.1,"");
-unit(6,"Pinch","Trim",0,0,0,0);
+unit(6,"Pound Cake","Trim",0,0,0,0);
 field(0,1,"Gain",-11,0);
 rack_pass ? control(62,"Mix",100,0,100,1,"");
 field(2,62,"Mix",-2,0);

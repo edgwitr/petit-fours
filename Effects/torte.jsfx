@@ -1,4 +1,4 @@
-desc:Petit Fours - Torte (Additive Synth)
+desc:Petit Fours Additive Synth - Baklava
 options:gmem=PetitFoursTheme
 tags: instrument synth Additive
 <? include("recipe.jsfx-inc"); ?>
@@ -75,7 +75,7 @@ loop(voices,
 spl0=spl1=sum*layer_gain/sqrt(max(1,power));
 
 @gfx 660 568
-ui_begin(660,568,"TORTE","ADDITIVE",0.95,0.68,0.56,0.57,0.22,0.13);
+ui_begin(660,568,"BAKLAVA","ADDITIVE",0.95,0.68,0.56,0.57,0.22,0.13);
 ui_panel(14,52,632,362);
 ui_i=0;
 loop(16,

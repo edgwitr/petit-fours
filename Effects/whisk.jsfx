@@ -1,4 +1,4 @@
-desc:Petit Fours - Poppy (Clock)
+desc:Petit Fours Clock - Kitchen Timer
 options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
@@ -30,7 +30,7 @@ phase=pf_lfo_tick(phase,samplesblock*pf_lfo_sync(tempo,slider1));
 spl0=spl0; spl1=spl1;
 
 @gfx 520 272
-ui_begin(520,272,"POPPY","CLOCK",0.96,0.70,0.53,0.56,0.23,0.09);
+ui_begin(520,272,"KITCHEN TIMER","CLOCK",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_panel(14,50,492,180);
 ui_choice(3,0,1,21,60,240,"Free"); ui_choice(3,1,1,261,60,240,"Song");
 <? knob(1,79,159,"Cycle","%.3f beats",0); ?>;

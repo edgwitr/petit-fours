@@ -1,4 +1,4 @@
-// Basic shapes and Icing share a cycle. Shape 5 reads the 64 signed points.
+// Basic shapes and Pastry Brush share a cycle. Shape 5 reads the 64 signed points.
 // Phase offset is applied at readout only so edits cannot accumulate drift.
 @init
 function pf_curve_step(rate,sync,bpm) (

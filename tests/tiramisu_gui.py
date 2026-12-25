@@ -5,7 +5,7 @@ from native_source import probe_source
 import sys, wave, struct
 
 fixture='tiramisu-check.jsfx'
-title='desc:Tiramisu QA'
+title='desc:Rocky Road QA'
 if '--undo' in sys.argv:
     src=probe_source((fx/'tiramisu.jsfx').read_text(), title)
     src=src.replace('tir_panel();', """qa_frame+=1;
@@ -262,7 +262,7 @@ frame==79 ? (
 frame==80 ? (test(selected==31,"edit lock"); relink=follow=0;);
 gfx_set(0,0,0); gfx_rect(0,0,gfx_w,48);
 gfx_set(1,1,1); gfx_x=10; gfx_y=10; gfx_setfont(2);
-gfx_printf("Tiramisu QA %d/%d    %d Hz   %.2f ms   %d cells   Fail%s",passed,total,srate,qa_ms,pf_next_cell,#errors);
+gfx_printf("Rocky Road QA %d/%d    %d Hz   %.2f ms   %d cells   Fail%s",passed,total,srate,qa_ms,pf_next_cell,#errors);
 '''
 trial.muted('PFTir',[trial.block(fixture,src.replace('FOLDER',folder.as_posix())),
                      fx_block('petit-fours/tiramisu.jsfx','-','')])

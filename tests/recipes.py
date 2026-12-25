@@ -22,13 +22,13 @@ for i,name in enumerate(registry,1):
         assert int(j)<6 and j not in cells and int(fmt)!=0,name
         assert re.search(rf'(?:control|voice_slider)\({n},',recipe,re.M)
         cells.add(j)
-    # Spatula packs five switches into mode. Ganache delegates file and
+    # Lunettes packs five switches into mode. Baked Alaska delegates file and
     # channel selection to the host. Rack-only controls use IDs above 59.
     standalone=set(map(int,re.findall(r'^slider(\d+):',text,re.M)))
     exposed=set(map(int,re.findall(r'^field\(\d+,(\d+),',recipe,re.M)))
     exposed.update(map(int,re.findall(r'^modes\((\d+),',recipe,re.M)))
-    assert standalone-exposed=={'Spatula':{3,4,5,6,7},'Ganache':{5,6}}.get(name,set()),name
-    assert exposed-standalone=={'Turntable':{60,62},'Pinch':{62}}.get(name,set()),name
+    assert standalone-exposed=={'Lunettes':{3,4,5,6,7},'Baked Alaska':{5,6}}.get(name,set()),name
+    assert exposed-standalone=={'Panna Cotta':{60,62},'Pound Cake':{62}}.get(name,set()),name
     hidden = re.findall(r'^hidden_in\((\d+),(\d+)\);',recipe,re.M)
     assert len(set(hidden))==len(hidden)
     assert all(slot in cells for slot,_ in hidden)
@@ -120,12 +120,12 @@ assert used_engines==set(engines)|{'fixed'} and used_panels==set(panels)
 stack = (fx/'recipe-stack-rows.jsfx-inc').read_text()
 rows = re.findall(r'^generator\((\d+),"([^"]+)",(\d+),([01]),"([^"]+)","(\w+)"\);',stack,re.M)
 assert [int(row[0]) for row in rows]==list(range(1,11))
-assert host_parts('Charlotte') == {int(r[0]):r[1] for r in rows}
+assert host_parts('Sweets') == {int(r[0]):r[1] for r in rows}
 assert len({row[1] for row in rows})==len(rows)
 # Check the public FX table against the actual per-voice processors.
 matrix = (fx/'FX.md').read_text().split('### 組み合わせて使えるもの')[0]
 listed = re.findall(r'^\| [^|]+ \| \[([^]]+)\]\(([\w-]+)\.jsfx\)[^|]*\| [^|]+ \| ([^|]+) \|$',matrix,re.M)
-assert sorted(name for name,_,_ in listed)==sorted(registry+['Loupe'])
+assert sorted(name for name,_,_ in listed)==sorted(registry+['Rainbow Cake'])
 assert all(STEMS[name]==stem for name,stem,_ in listed)
 assert {name for name,_,gen in listed if gen=='同左'} == {r[1] for r in rows if r[3]=='1'}
 lane = (fx/'charlotte-lane-panel.jsfx-inc').read_text()
@@ -163,4 +163,4 @@ host = source(fx/'charlotte.jsfx')
 assert 'named_' not in host and 'slider17' not in host
 assert all(f'slider{i+6}:0<0,100,0.1>-Macro {i+1}' in host for i in range(8))
 assert 'slider' not in stack
-print(len(kinds),'Patisserie kinds and',len(rows),'uniform Charlotte modules OK')
+print(len(kinds),'Patisserie kinds and',len(rows),'uniform Sweets modules OK')

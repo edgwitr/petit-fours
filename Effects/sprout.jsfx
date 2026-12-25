@@ -1,4 +1,4 @@
-desc:Petit Fours - Scone (Poly synth)
+desc:Petit Fours Poly synth - Madeleine
 options:gmem=PetitFoursTheme
 tags: instrument synth polyphonic
 <? include("recipe.jsfx-inc"); ?>
@@ -124,7 +124,7 @@ spl0=sum_l*gain;
 spl1=sum_r*gain;
 
 @gfx 720 486
-ui_begin(720,486,"SCONE","8 VOICE POLY",0.72,0.88,0.56,0.27059,0.39608,0.1451);
+ui_begin(720,486,"MADELEINE","8 VOICE POLY",0.72,0.88,0.56,0.27059,0.39608,0.1451);
 
 ui_panel(14,52,340,145);
 ui_panel(362,52,344,145);

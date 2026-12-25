@@ -28,7 +28,7 @@ function tir_frames() (57600;);
 function tir_offset(i) (min(i-1,1)*(tir_frames()+4)+max(0,min(i-2,7))*(2*tir_limit()+4)+max(0,i-9)*(tir_frames()+4););
 function tir_tape(i) (pf_midi_end()+tir_size()+tir_offset(i););
 function tir_title(i) (
-  i==1 ? "Ceramic Cup" : i==9 ? "Walnut" : i==10 ? "Sugar Glass" : "Velvet";
+  i==1 ? "Ceramic Cup" : i==9 ? "Walnut" : i==10 ? "Glass Chime" : "Velvet";
 );
 function tir_channels(i) (tir_tape(i+1)-2;);
 function tir_headers() local(i,t) (
@@ -82,7 +82,7 @@ function tir_factory(m,preset) local(i,a) (
       ); i+=1;
     );
   ) : preset==5 ? (
-    // Affogato: soft pad to glass, cup accent above the split, wooden key-up.
+    // Velocity Layers: soft pad to glass, cup accent above the split, wooden key-up.
     m[1]=4;
     pf_zone_set(tir_row(m,1),11,0,127,1,95,60,0,0);
     pf_zone_set(tir_row(m,2),10,0,67,48,127,60,0,0);

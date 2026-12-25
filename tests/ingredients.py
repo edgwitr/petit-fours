@@ -72,7 +72,7 @@ pastry_wire(model,pastry_bowl(),1,1); rebuild=1; pastry_plan(0);
 );
 gfx_set(0,0,0); gfx_rect(0,0,430,42); gfx_set(1,1,1);
 gfx_setfont(1,"Arial",16); gfx_x=8; gfx_y=10;
-gfx_printf("%s  %d/19   Cacao, Almond, Ice:%s",qa_loaded?"Reload":"New",qa_pass,#peaks);
+gfx_printf("%s  %d/19   Sugar, Filo, Rice:%s",qa_loaded?"Reload":"New",qa_pass,#peaks);
 '''
     blocks.append(trial.block(host+'-ingredients-check.jsfx', code))
 trial.muted('Ingredients', blocks)

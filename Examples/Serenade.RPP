@@ -5,7 +5,7 @@
     TRACKHEIGHT 112 0 0 0 0 0
     PEAKCOL 28370285
     SEL 1
-    NAME "Pudding Flute / Silver"
+    NAME "Bonbon Flute / Silver"
     VOLPAN 1 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
@@ -67,7 +67,7 @@
     TRACKHEIGHT 112 0 0 0 0 0
     PEAKCOL 25814201
     SEL 0
-    NAME "Pudding Clarinet / Cane"
+    NAME "Bonbon Clarinet / Cane"
     VOLPAN 1.06 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
@@ -127,7 +127,7 @@
     TRACKHEIGHT 112 0 0 0 0 0
     PEAKCOL 20811515
     SEL 0
-    NAME "Pudding Viola / Viola"
+    NAME "Bonbon Viola / Viola"
     VOLPAN 0.67 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
@@ -187,7 +187,7 @@
     TRACKHEIGHT 112 0 0 0 0 0
     PEAKCOL 22826239
     SEL 0
-    NAME "Biscuit / Pocket"
+    NAME "Macaron / Pocket"
     VOLPAN 0.55 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN

@@ -1,4 +1,4 @@
-desc:Bitcrusher - Crumb (Petit Fours)
+desc:Petit Fours Bitcrusher - Peanut Brittle
 options:gmem=PetitFoursTheme
 tags: bitcrusher stereo
 <? include("recipe.jsfx-inc"); ?>
@@ -37,7 +37,7 @@ spl0=pf_fade(spl0,crusher.left,wet);
 spl1=pf_fade(spl1,crusher.right,wet);
 
 @gfx 480 310
-ui_begin(480,310,"CRUMB","BIT CRUSHER",1,0.78,0.51,0.52157,0.27843,0.07451);
+ui_begin(480,310,"PEANUT BRITTLE","BIT CRUSHER",1,0.78,0.51,0.52157,0.27843,0.07451);
 
 ui_panel(14,49,452,105);
 ui_caption(28,67,"QUANTIZATION");

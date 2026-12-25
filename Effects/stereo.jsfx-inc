@@ -1,4 +1,4 @@
-// Shared stereo transforms. Spatula owns 4 matrix cells then 5 meter cells.
+// Shared stereo transforms. Lunettes owns 4 matrix cells then 5 meter cells.
 @init
 function pf_rotate(l,r,angle) instance(left,right) local(c,s) (
   c=cos(angle); s=sin(angle);

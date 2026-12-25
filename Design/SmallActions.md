@@ -17,7 +17,7 @@ Petit Fours で mini.nvim から学ぶのは、よく使われている拡張が
 
 | 着想元 | Petit Fours で試す一手 | 判定方法 |
 | --- | --- | --- |
-| [SWS ReaConsole](https://sws-extension.org/reaconsole.php) | **実装済み** [Track Search](../Actions/TrackSearch.lua) で名前・番号・挿入 FX を条件にトラックを選ぶ | CandyRush で `fx:assort` は 5〜8 番、`berry fx:assort` は 7 番。空振りで選択を保つ |
+| [SWS ReaConsole](https://sws-extension.org/reaconsole.php) | **実装済み** [Track Search](../Actions/TrackSearch.lua) で名前・番号・挿入 FX を条件にトラックを選ぶ | CandyRush で `fx:dobos` は 5〜8 番、`berry fx:dobos` は 7 番。空振りで選択を保つ |
 | [SWS Snapshots](https://sws-extension.org/snapshots.php) | **実装済み** [Track Sets](../Actions/TrackSets.lua) で選択だけを曲に保存する | `+Wet` で登録。並べ替えや改名後も `Wet` で同じトラックへ。音量や FX を巻き戻さない |
 | [DSG Plugin Picker](https://reapertips.com/post/reaper-script-showcase) | [Favorite FX](../Actions/FavoriteFX.lua) で指定した FX を選択トラックに条件付きで追加する | 未導入、同名、対象なしなら挿さない。成功時は 1 回で Undo |
 | [Paranormal FX Router](https://reapertips.com/post/advanced-fx-browsing-in-reaper) | [FX Flow](../Actions/FXFlow.lua) で複数トラックの直列・並列とバイパスを一覧し | REAPER 7.86 で二重コンテナを含む 6 件と並列 2 種を確認。読み取り前後でトラックの状態データとプロジェクト変更回数が一致 |
@@ -36,7 +36,7 @@ REAPER 7.86 の Main アクションを列挙。スロット別バイパス（50
 
 ## 検索と記憶の使い分け
 
-「今 Assort を使っている全パート」は毎回検索する。「昨日一緒に調整した 4 本」は選択を保存する。前者は FX を外すと結果が変わる。後者は同じトラックを追い続ける。[操作例とキー設定](../Actions/README.md#トラックを探して覚える) を参照。
+「今 Dobos Torte を使っている全パート」は毎回検索する。「昨日一緒に調整した 4 本」は選択を保存する。前者は FX を外すと結果が変わる。後者は同じトラックを追い続ける。[操作例とキー設定](../Actions/README.md#トラックを探して覚える) を参照。
 
 アイテム名は Project Media/FX Bay、ノートの強さや長さは MIDI エディターの Filter で探せる。どちらも候補を見てから選択できるため専用アクションは増やさない。[標準操作の手順](../Actions/README.md#アイテムと-midi-ノートを探す) に沿って試し、複数テイクをまたぐ条件など具体的に足りない操作が出たら再検討する。
 

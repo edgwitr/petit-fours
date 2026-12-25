@@ -1,4 +1,4 @@
-desc:Petit Fours - Pudding Bow (Modal bowed string)
+desc:Petit Fours Modal bowed string - Bonbon Bow
 options:gmem=PetitFoursTheme
 tags: instrument bowed string
 <? include("recipe.jsfx-inc"); ?>
@@ -194,7 +194,7 @@ loop(voices,
 spl0=spl1=pf_soft(bow_radiate(sum)*layer_gain);
 
 @gfx 604 220
-ui_begin(604,220,"BOW","PUDDING",0.95,0.77,0.43,0.52,0.26,0.08);
+ui_begin(604,220,"BOW","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
 ui_panel(14,56,576,128);
 <? knob(1,62,120,"Speed","%.0f %%",0); ?>;
 <? knob(2,158,120,"Pressure","%.0f %%",0); ?>;

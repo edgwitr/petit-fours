@@ -1,4 +1,4 @@
-desc:Ring modulation - Donut (Petit Fours)
+desc:Petit Fours Ring modulation - Doughnut
 options:gmem=PetitFoursTheme
 tags: ring modulation stereo
 <? include("recipe.jsfx-inc"); ?>
@@ -29,7 +29,7 @@ spl0*=gain; spl1*=gain;
 phase=pf_lfo_tick(phase,pf_lfo_step(hz));
 
 @gfx 440 210
-ui_begin(440,210,"DONUT","RING MOD",1,0.78,0.49,0.51,0.27,0.09);
+ui_begin(440,210,"DOUGHNUT","RING MOD",1,0.78,0.49,0.51,0.27,0.09);
 ui_panel(14,50,412,124);
 <? knob(1,119,111,"Frequency","%.1f Hz",1); ?>;
 <? knob(2,321,111,"Mix","%.0f %%",0); ?>;

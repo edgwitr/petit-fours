@@ -1,4 +1,4 @@
-desc:Drive - Caramel (Petit Fours)
+desc:Petit Fours Drive - Creme Brulee
 options:gmem=PetitFoursTheme
 tags: saturation distortion waveshaper stereo
 <? include("recipe.jsfx-inc"); ?>
@@ -51,7 +51,7 @@ peak = pf_peak_hold(peak,level,decay);
 over = level >= 1 ? srate : max(0, over - 1);
 
 @gfx 500 350
-ui_begin(500,350,"CARAMEL","WAVESHAPER",1,0.61,0.44,0.61176,0.21961,0.09412);
+ui_begin(500,350,"CREME BRULEE","WAVESHAPER",1,0.61,0.44,0.61176,0.21961,0.09412);
 
 ui_panel(14,49,472,113);
 ui_choice(2,0,0,16,171,156,"Silk");

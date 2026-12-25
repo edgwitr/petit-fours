@@ -95,7 +95,7 @@ macOS REAPER 7.86、100 BPM、48 kHz、512 samples。先読みありでは、境
 
 **トラック出力を録る**　録りたいセルを再生して停止。同じ行の空セルに Tab で枠を移し Y を押す。編集カーソルの位置から再生し、対象トラックの FX 末尾、フェーダー前のステレオ出力を 1 小節だけ録って自動停止する。Space で途中キャンセル。録音待機・モニター・入力は変更しない。外部入力の直接録音は未対応。保存先は Clips/Media の 32 bit float WAV。8 MiB を超える長さと無音は保存しない。再生時はその行の後段 FX がもう一度かかりうる。
 
-**WAV を楽器にする**　停止中に録音または読み込み済みの WAV セルを右クリックして「New Tart track (mono)」か「New Granita track (mono)」を選ぶ。media.lua が新規トラックの楽器に波形を埋め込む。セルの小節数には合わせず、WAV 本来の長さとサンプルレートを使う。ステレオは左右を平均するため逆相の成分は消える。上限は 768,000 フレーム（48 kHz で 16 秒、96 kHz で 8 秒）。超える場合は先に M で必要な部分を切り出す。元セルと WAV は取り込みで変わらず、追加は 1 回の Undo で戻せる。
+**WAV を楽器にする**　停止中に録音または読み込み済みの WAV セルを右クリックして「New Truffle track (mono)」か「New Rice Pudding track (mono)」を選ぶ。media.lua が新規トラックの楽器に波形を埋め込む。セルの小節数には合わせず、WAV 本来の長さとサンプルレートを使う。ステレオは左右を平均するため逆相の成分は消える。上限は 768,000 フレーム（48 kHz で 16 秒、96 kHz で 8 秒）。超える場合は先に M で必要な部分を切り出す。元セルと WAV は取り込みで変わらず、追加は 1 回の Undo で戻せる。
 
 **演奏をアレンジに残す**　Waffle で演奏した後、停止して次の再生や終了の前に H を押す。実際に始まった小節を最後の 1 小節まで丸ごと採用し、休符の間隔を保つ。曲末の小節境界（空の曲では第 1 小節の頭）に追加する。MIDI は元のトラック、WAV は元の音量・パン・ミュートを引き継ぐ新規トラックに置く。音声は素材を参照し、元トラックの FX・ルーティング・オートメーションは複製しない。手動シークを含む演奏は小節単位では再現できないため H で書き出せない。ミュート変更は記録しない。履歴はランチャーを閉じると消える。書き出したアイテムは通常どおり RPP に保存できる。
 
@@ -116,9 +116,9 @@ macOS REAPER 7.86、100 BPM、48 kHz、512 samples。先読みありでは、境
 
 再現用に `python3 tests/empty_clips.py /tmp/waffle-demo` を未作成のフォルダ名で実行し、生成された EmptyClips.RPP を開く。Lua 5.4 で `lua tests/clip_bank.lua /tmp/waffle-demo` を実行するとデータの読み込みも検査できる。`lua tests/clip_capacity.lua /tmp/waffle-demo` で容量と境界を検査する。
 
-長尺の試奏には `python3 tests/empty_clips.py /tmp/waffle-long --long` で LongClips.RPP を生成する。シーン 1 の Biscuit は 96 小節、Bells と Bass は各 1 小節。
+長尺の試奏には `python3 tests/empty_clips.py /tmp/waffle-long --long` で LongClips.RPP を生成する。シーン 1 の Macaron は 96 小節、Bells と Bass は各 1 小節。
 
-混在の試奏には `python3 tests/empty_clips.py /tmp/waffle-mixed --mixed` で MixedClips.RPP を生成する。全行のミュートを解除済み。N の後、Z（ベルの WAV）→ X（Biscuit の MIDI）→ C（ベースの WAV）→ N → X（10 列目の MIDI）を 1 小節以上ずつ聴く。
+混在の試奏には `python3 tests/empty_clips.py /tmp/waffle-mixed --mixed` で MixedClips.RPP を生成する。全行のミュートを解除済み。N の後、Z（ベルの WAV）→ X（Macaron の MIDI）→ C（ベースの WAV）→ N → X（10 列目の MIDI）を 1 小節以上ずつ聴く。
 
 ### 通常の曲で試す
 
@@ -243,7 +243,7 @@ REAPER 7.86、48 kHz、512 サンプル。左に 440 Hz、右に 250 ms 間隔�
 |---|---|---|
 | 速度変更のみ | 659.99 / 8 / 0.04 ms | 330.00 / 8 / 0.06 ms |
 | REAPER 音程維持 → セル出力 | 438.82 / 8 / 2.17 ms | 439.49 / 8 / 1.69 ms |
-| Granita の粒子処理を左右独立で使用 | 460.05 / 8 / 6.75 ms | 430.00 / 9 / 9.90 ms |
+| Rice Pudding の粒子処理を左右独立で使用 | 460.05 / 8 / 6.75 ms | 430.00 / 9 / 9.90 ms |
 | WSOLA 試作 | 439.99 / 8 / 9.17 ms | 440.14 / 9 / 13.21 ms |
 
 [REAPER のテイク設定](https://www.reaper.fm/sdk/reascript/reascripthelp.html#SetMediaItemTakeInfo_Value) の B_PPITCH を使う。出力を切った非表示の一時トラックにテイクを置き、[GetAudioAccessorSamples](https://www.reaper.fm/sdk/reascript/reascripthelp.html#GetAudioAccessorSamples) で読み取ってトラックを削除する。再生中は空の曲が途中で止まらないよう再生位置の先に置く。伸縮結果は共有メモリにだけ書き、全フレームが揃ったら JSFX に渡す。Waffle のセル設定 v3 のパスの前に P: が付く。旧版はこの設定を読めないため Actions と Effects を合わせて更新する。

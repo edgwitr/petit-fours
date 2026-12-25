@@ -1,4 +1,4 @@
-desc:Repeater - Bonbon (Petit Fours)
+desc:Petit Fours Repeater - Baumkuchen
 options:gmem=PetitFoursTheme
 tags: stereo repeat
 <? include("recipe.jsfx-inc"); ?>
@@ -25,7 +25,7 @@ fx.pf_repeat(0,spl0,spl1,slider1,slider2,v3);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
-ui_begin(604,304,"BONBON","REPEAT",0.88,0.68,1,0.48,0.20,0.57);
+ui_begin(604,304,"BAUMKUCHEN","REPEAT",0.88,0.68,1,0.48,0.20,0.57);
 ui_time(39);
 ui_panel(14,150,576,120);
 <? knob(1,110,211,"Length","%.3f beats",0); ?>;

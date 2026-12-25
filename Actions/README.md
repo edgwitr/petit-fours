@@ -7,12 +7,12 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 | --- | --- |
 | [TrackSearch.lua](TrackSearch.lua) | 名前、番号、FX の条件でトラックを選ぶ |
 | [TrackSets.lua](TrackSets.lua) | 選択したトラックの組み合わせに名前を付けて曲に保存する |
-| [Biscuit.lua](Biscuit.lua) | Biscuit のパターンを MIDI アイテムまたは Waffle の空セルにコピーする |
+| [Biscuit.lua](Biscuit.lua) | Macaron のパターンを MIDI アイテムまたは Waffle の空セルにコピーする |
 | [Rhythm.lua](Rhythm.lua) | 1 小節のユークリッドリズムを MIDI アイテムまたは Waffle の空セルに作る |
 | [FavoriteFX.lua](FavoriteFX.lua) | 選択トラックのうち指定の FX がないものにだけ追加する |
 | [SetFX.lua](SetFX.lua) | 選択トラックの同じ FX で一つのノブを同じ位置に揃える |
 | [FXFlow.lua](FXFlow.lua) | 選択した各トラックの FX をコンテナの中まで処理順に一覧する |
-| [Pantry Bank.lua](Pantry%20Bank.lua) | サンプラー・Ganache・ラックの RPL を軽量版または配布用に変換する |
+| [Pantry Bank.lua](Pantry%20Bank.lua) | サンプラー・Baked Alaska・ラックの RPL を軽量版または配布用に変換する |
 | [Pantry Save.lua](Pantry%20Save.lua) | 停止中に標準保存を実行し、Pantry の参照素材をその場で収集する |
 | [Pantry Save As.lua](Pantry%20Save%20As.lua) | 標準の別名保存ダイアログで保存し、新しい保存先に参照素材を収集する |
 | [Pantry Sync.lua](Pantry%20Sync.lua) | 保存済みの曲と Pantry の間で不足している WAV を補う |
@@ -25,7 +25,7 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 
 ## Pantry
 
-Tart・Granita・Tiramisu・Ganache の直接ドロップとプリセットに対応する。Assort・Charlotte 内の Ganache と Charlotte・Patisserie の Oat・Ice はドロップと曲の同期に対応する。Pantry Bank は Charlotte・Patisserie・Assort のラック全体も変換できる。配布元を信頼できる素材だけを使う。REAPER リソースの `Scripts/petit-fours/` に Actions 一式を置き、Effects も同じ版に更新する。
+Truffle・Rice Pudding・Rocky Road・Baked Alaska の直接ドロップとプリセットに対応する。Dobos Torte・Sweets 内の Baked Alaska と Sweets・Patisserie の Chocolate・Rice はドロップと曲の同期に対応する。Pantry Bank は Sweets・Patisserie・Dobos Torte のラック全体も変換できる。配布元を信頼できる素材だけを使う。REAPER リソースの `Scripts/petit-fours/` に Actions 一式を置き、Effects も同じ版に更新する。
 
 1. 配布音色を使う場合は素材を埋め込んだ標準 RPL を **Pantry Bank** で選び、Yes で設定先（既定は `Data/Pantry/`） に展開する。入力と同じ場所にできた ` - Pantry.rpl` を FX の **＋ → Import preset library** で取り込む。以後は標準一覧で選ぶ。元の RPL と登録済みの音色は変換処理で変更しない。
 2. **Pantry Sync** をセッションごとに一度実行する。自動起動する場合は下記の設定を起動用 Lua に追加する。Waffle とは別アクションで動作する。
@@ -47,8 +47,8 @@ pantry = { path = "/Volumes/Samples/Pantry" },
 
 | 用途 | 素材庫の中 | 曲の隣 |
 | --- | --- | --- |
-| Ganache のドロップ IR | `IR/` | `Media/IR/` |
-| Tart・Granita・Tiramisu・Oat・Ice | `Samples/` | `Media/Samples/` |
+| Baked Alaska のドロップ IR | `IR/` | `Media/IR/` |
+| Truffle・Rice Pudding・Rocky Road・Chocolate・Rice | `Samples/` | `Media/Samples/` |
 
 ドロップした WAV は元の名前と音声識別子を組み合わせて保存する。たとえば `ベル Room 01.wav` の参照は `Pantry/Samples/ベル Room 01 - PF-a6f99911a40143cf.wav` になる。Media Explorer で元の名前を検索できる。親フォルダー名は含めず、使えない記号は置換し、名前部分は UTF-8 で最大 88 バイトに収める。手動で改名するとリンクが切れる。
 
@@ -56,13 +56,13 @@ pantry = { path = "/Volumes/Samples/Pantry" },
 
 `pf.setup { pantry = false }` は次の監視周期で自動取り込みと曲の同期を止める。設定を省略すると実行中の同期は変わらない。いずれもファイルは削除しない。停止後も同一セッション中は指定済みの保存先を読み込める。再起動後にカスタム保存先を使うにはパスを再指定する。既定の Data/Pantry は同期なしでも参照できる。同期停止中は曲の Media から自動復旧しない。
 
-同期中に FX へ音声をドロップするか、Ganache（Assort・Charlotte 内を含む）の一覧で IR を選ぶと、取り込んだ範囲を WAV にして保存する。Tart・Granita はモノラル、Tiramisu・Ganache・Oat・Ice はステレオにも対応。同じ音声は再利用する。同時に 6 件まで受け付ける。Lua が少しずつ順番に受信し、照合済みの WAV だけを参照に切り替える。一覧から読み込んだ IR の送信中に保存すると、その時点で読み込み済みの IR 本体が曲に入る。完了後の保存で短い参照に切り替わる。1 か所への複数ファイルの一括投入には対応しない。同期停止中、6 枠が使用中、転送が 5 秒間進まない場合、書き込み失敗時は元ファイルへのリンクを残す。元ファイルを移動せず、復旧後に再ドロップする。一覧からの IR は Data からの相対参照が残るので、同じ候補を Read list で取り込み直す。
+同期中に FX へ音声をドロップするか、Baked Alaska（Dobos Torte・Sweets 内を含む）の一覧で IR を選ぶと、取り込んだ範囲を WAV にして保存する。Truffle・Rice Pudding はモノラル、Rocky Road・Baked Alaska・Chocolate・Rice はステレオにも対応。同じ音声は再利用する。同時に 6 件まで受け付ける。Lua が少しずつ順番に受信し、照合済みの WAV だけを参照に切り替える。一覧から読み込んだ IR の送信中に保存すると、その時点で読み込み済みの IR 本体が曲に入る。完了後の保存で短い参照に切り替わる。1 か所への複数ファイルの一括投入には対応しない。同期停止中、6 枠が使用中、転送が 5 秒間進まない場合、書き込み失敗時は元ファイルへのリンクを残す。元ファイルを移動せず、復旧後に再ドロップする。一覧からの IR は Data からの相対参照が残るので、同じ候補を Read list で取り込み直す。
 
 標準保存は通常 0.3 秒ごとに検出し、再生中は停止まで待つ。同期に失敗すると、約 1 秒、4 秒、16 秒の間隔で最大 3 回再試行する。未保存の編集があっても保存済みの曲を対象とし、再生中は停止まで待つ。最初と最後の失敗をコンソールに表示する。終了時にも把握済みの保存先を再確認する。初回保存・別名保存の直後に終了すると新しいパスを取得できないことがある。保存直後に編集を再開した場合も検出が遅れることがある。
 
 **保存後すぐに曲を閉じる場合**は取り込み完了後に再生を停止し、上書きには **Pantry Save**、別名保存には **Pantry Save As** を使う。別名保存では新しい保存先を選ぶ。どちらも保存後に参照素材を収集してから戻る。標準のショートカットは変更しない。Lua からは `pf.pantry().save()`、別名保存には `pf.pantry().save(true)`。REAPER の保存後にコピーが失敗しても保存済み RPP は残る。元 WAV への直接リンクは収集対象外。
 
-配布前は停止して Media を確認する。再同期は Pantry Sync の再起動、または `pf.pantry().project(path)` で保存済み RPP を指定する。未保存の変更、既存の絶対パス、通常の埋め込みは自動変換しない。Pantry Bank は同一製品の RPL 内で埋め込みと Pantry 参照が混在していても、指定した形式に揃える。Tiramisu のゾーンごと、ラックのサンプルと IR ごとに形式が異なってもよい。元 WAV への直接リンクは変換前に再ドロップで Pantry に取り込む。衝突時は上書きせず、同期エラーはコンソールに表示する。
+配布前は停止して Media を確認する。再同期は Pantry Sync の再起動、または `pf.pantry().project(path)` で保存済み RPP を指定する。未保存の変更、既存の絶対パス、通常の埋め込みは自動変換しない。Pantry Bank は同一製品の RPL 内で埋め込みと Pantry 参照が混在していても、指定した形式に揃える。Rocky Road のゾーンごと、ラックのサンプルと IR ごとに形式が異なってもよい。元 WAV への直接リンクは変換前に再ドロップで Pantry に取り込む。衝突時は上書きせず、同期エラーはコンソールに表示する。
 
 ## Lua で操作を組み合わせる
 
@@ -71,7 +71,7 @@ Actions フォルダの中身をまとめて REAPER リソースフォルダの 
 ```lua
 local pf = dofile(reaper.GetResourcePath() .. '/Scripts/petit-fours/init.lua')
 pf.setup {
-  favorites = { hall = 'JS: Reverb - Mousse (Petit Fours)' },
+  favorites = { hall = 'JS: Petit Fours Reverb - Pavlova' },
 }
 pf.fx.add('hall')
 ```
@@ -82,7 +82,7 @@ pf.fx.add('hall')
 
 ```lua
 local pf = dofile(reaper.GetResourcePath() .. '/Scripts/petit-fours/init.lua')
-if pf.tracks.select('fx:Mousse') then
+if pf.tracks.select('fx:Pavlova') then
   local n, err = pf.fx.set('room', 'Mix (%)', 0.25)
   if err then reaper.ShowMessageBox(err, 'Set FX', 0) end
 end
@@ -105,7 +105,7 @@ Flavours.eel は登録済みアクションのコマンド ID を使い、`pf.co
 
 ## FX のノブを揃える
 
-選択したトラックに Mousse がある状態で [SetFX.lua](SetFX.lua) を実行する。初期値の `room`、`Mix (%)`、`25` を確定すると、トラック直下の Mousse 全台の Mix が 25% になる。スロット位置や FX の改名は問わない。未挿入のトラックには追加しない。戻すには Undo を 1 回。継続的な連動は作らない。
+選択したトラックに Pavlova がある状態で [SetFX.lua](SetFX.lua) を実行する。初期値の `room`、`Mix (%)`、`25` を確定すると、トラック直下の Pavlova 全台の Mix が 25% になる。スロット位置や FX の改名は問わない。未挿入のトラックには追加しない。戻すには Undo を 1 回。継続的な連動は作らない。
 
 パラメーター名は単位を含めた完全一致。指定するのはノブの位置（入力欄は 0〜100、Lua は 0〜1）で、Hz や秒の実数値とは異なる。段階式の値は FX が丸める場合がある。対象にオフライン、同名パラメーター、エンベロープ、検出した LFO・リンク・音声変調があれば全体を中止する。マスター、入力 FX、コンテナ内部は対象外。戻り値は書き込んだ台数、失敗時は false と理由、キャンセル時は nil。
 
@@ -120,7 +120,7 @@ Flavours.eel は登録済みアクションのコマンド ID を使い、`pf.co
 
 ## 足りない FX だけを追加する
 
-通常トラックを複数選び、[FavoriteFX.lua](FavoriteFX.lua) を実行する。`eq` は ReaEQ、`room` は Mousse、`delay` は Madeleine。[個人設定](#lua-で操作を組み合わせる)で別名を追加できる。REAPER のお気に入りフォルダとは独立した表。
+通常トラックを複数選び、[FavoriteFX.lua](FavoriteFX.lua) を実行する。`eq` は ReaEQ、`room` は Pavlova、`delay` は Millefeuille。[個人設定](#lua-で操作を組み合わせる)で別名を追加できる。REAPER のお気に入りフォルダとは独立した表。
 
 トラック直下に同じ FX がなければ末尾に 1 台追加する。改名やバイパスをしても既存の FX として数える。コンテナ内、入力 FX、マスターは判定外。全トラックの追加を 1 回の Undo で戻せる。未導入、正式名の重複、対象なしの場合は選択も FX も変えない。
 
@@ -163,13 +163,13 @@ end
 
 各ファイルは単独で登録できる。SWS、Waffle、専用テーマは不要。[Octet.RPP](../Examples/Octet.RPP) では次のように試せる。
 
-1. Track Search に `fx:pudding` を入力して 8 トラックを選ぶ。
+1. Track Search に `fx:bonbon` を入力して 8 トラックを選ぶ。
 2. Track Sets で `+Wet` を入力する。次にプロジェクトを保存すると、各トラックの識別子が RPP に残る。
 3. Track Search に `#2` を入力して移動し、Track Sets に `Wet` と入力すると 8 本に戻る。`-Wet` は登録の削除。上書きと削除は確認してから行う。
 
 検索は空白で区切った全条件に一致する通常トラックを選ぶ。単語はトラック名の部分一致、`#番号` は 1 始まり、`fx:単語` は通常の FX チェーンの直下にある表示名の部分一致。英字の大小は区別しない。マスター、入力 FX、コンテナ内部は検索しない。セット名は 72 バイト以内。先頭の + と - は操作に使う。削除されたトラックは読み飛ばし、該当が 0 本なら現在の選択を保つ。自動録音待機など選択に連動する設定は REAPER に従う。
 
-条件検索には `pf.tracks.select("berry fx:assort")`、保存セットには `pf.tracks.sets("Wet")` を使う。
+条件検索には `pf.tracks.select("berry fx:dobos")`、保存セットには `pf.tracks.sets("Wet")` を使う。
 
 どちらも成功時は件数、該当なしは `false, メッセージ`、キャンセルや空入力は `nil` を返す。検索後に別の処理を続けるときは、結果が正の件数であることを確認する。
 
@@ -206,21 +206,21 @@ REAPER 7 の単体アクション。追加の拡張は不要。
 
 旧 Pantry.lua の登録は Extract Media.lua に入れ替える。media.lua は同じディレクトリに置き、アクション登録は不要。Lua からは `pf.extract()` で開く。
 
-[Extract Media.lua](Extract%20Media.lua) は REAPER 7 標準の Lua だけで動作する。通常の再生や保存には登録不要。Ganache・Tart・Churro の単体版で音色ごと繰り返し使う場合は、[標準プリセットに保存](../Guide.md#お気に入りを別の曲で使う) しておけば曲を探す手間も省ける。
+[Extract Media.lua](Extract%20Media.lua) は REAPER 7 標準の Lua だけで動作する。通常の再生や保存には登録不要。Baked Alaska・Truffle・Cream Horn の単体版で音色ごと繰り返し使う場合は、[標準プリセットに保存](../Guide.md#お気に入りを別の曲で使う) しておけば曲を探す手間も省ける。
 
 1. 取り込み先の曲でアクションを実行し、素材が入った保存済みの RPP を選ぶ。元の曲を開く必要はない。
-2. メニューで素材を選ぶ。番号は対象 FX の出現順。Oat と Ice が共有する同じバンクは一度だけ表示する。
+2. メニューで素材を選ぶ。番号は対象 FX の出現順。Chocolate と Rice が共有する同じバンクは一度だけ表示する。
 3. 下表の取り込み先から選ぶ。新規トラックには素材だけを移し、音色設定は初期値を使う。追加は一度の Undo で戻せる。
 4. 録音と IR は「Export float WAV...」で新しいパスに書き出せる。既存ファイルは上書きしない。IR は正規化前のデータを使う。
 
 | 保存元 | 新規トラック |
 |---|---|
-| Tart・Granita のモノ録音 | Tart・Granita・Tiramisu |
-| Charlotte・Patisserie 内の Oat・Ice、Tiramisu の埋め込みスロット | Tiramisu。モノの場合は Tart・Granita も選べる |
-| Ganache・Assort・Charlotte の IR | Ganache。処理する音をこのトラックへ送る |
-| Churro・Patisserie・Charlotte の編集波形 | 選択すると直接 Churro を追加 |
+| Truffle・Rice Pudding のモノ録音 | Truffle・Rice Pudding・Rocky Road |
+| Sweets・Patisserie 内の Chocolate・Rice、Rocky Road の埋め込みスロット | Rocky Road。モノの場合は Truffle・Rice Pudding も選べる |
+| Baked Alaska・Dobos Torte・Sweets の IR | Baked Alaska。処理する音をこのトラックへ送る |
+| Cream Horn・Patisserie・Sweets の編集波形 | 選択すると直接 Cream Horn を追加 |
 
-Tiramisu は 576,000 フレーム以内の素材を中央のド（MIDI 60）基準で全鍵に割り当てる。これを超える Tart・Granita の録音はそのまま両者間で移せる。
+Rocky Road は 576,000 フレーム以内の素材を中央のド（MIDI 60）基準で全鍵に割り当てる。これを超える Truffle・Rice Pudding の録音はそのまま両者間で移せる。
 
 対象は標準配置の FX が RPP に保存したデータ。外部リンク、ファクトリー波形、通常のメディアアイテムは対象外。元 WAV のタグ、切り詰めた部分、モノ化前の左右の音は復元できない。元の曲を保存し直した場合は一覧を開き直す。
 
@@ -279,7 +279,7 @@ pf.clips.open { modal = true }
 
 起動時に通常トラックを 1 本だけ選んでいればその行の 1 列目から始まる。複数選択・選択なしでは先頭から始まる。全トラックの行を保つ。右ドックでは最初に余白をクリックする場合がある。クリックを省くには `pf.clips.open { modal = true, dock = false }` または Waffle Keys.lua を使う。後者の LIVE は 4 行目に `uijk;` を追加する。
 
-たとえば `/ba` → Enter → `l` → Enter で Bass の 2 列目を鳴らす。最初の Enter は移動だけ。Space で停止し、Esc で閉じる。検索は Track Search と同じく名前、`#12`、`fx:ganache` を空白で組み合わせる。MOVE のページ移動には `[` と `]` を使う。通常版の N は従来どおり次ページ。
+たとえば `/ba` → Enter → `l` → Enter で Bass の 2 列目を鳴らす。最初の Enter は移動だけ。Space で停止し、Esc で閉じる。検索は Track Search と同じく名前、`#12`、`fx:alaska` を空白で組み合わせる。MOVE のページ移動には `[` と `]` を使う。通常版の N は従来どおり次ページ。
 
 上部にモードと「行 / 列」を表示する。移動先と再生中のセルは別々に表示する。Tab は次のセルに移動する。
 
@@ -330,15 +330,15 @@ clips.launch(4, 2)
 
 Actions フォルダをまとめて置き、Rhythm.lua を登録する。曲の拍子に合わせて 1 小節を分割する。停止中に通常トラックを 1 本選ぶ。Waffle の画面は開かなくてよい。
 
-Biscuit の MIDI モードなら `36,13,5,-1,5` で 13 分割にキックを 5 打、1 ステップ前にずらしてシーン 5 に入れる。最後の値を 0 にすると、編集カーソルから 4 拍の標準 MIDI アイテムを作る。セルへの保存は保存済みの曲で行う。既存のセルや重なるアイテム、0 打は書き込まずに止まる。各操作は 1 回で Undo できる。セル用の MIDI ファイルは Redo 用に Clips/Media に残る。
+Macaron の MIDI モードなら `36,13,5,-1,5` で 13 分割にキックを 5 打、1 ステップ前にずらしてシーン 5 に入れる。最後の値を 0 にすると、編集カーソルから 4 拍の標準 MIDI アイテムを作る。セルへの保存は保存済みの曲で行う。既存のセルや重なるアイテム、0 打は書き込まずに止まる。各操作は 1 回で Undo できる。セル用の MIDI ファイルは Redo 用に Clips/Media に残る。
 
 Lua からは Lua の入口を読み込み、`pf.rhythm(36, 13, 5, -1, 5)` で実行する。失敗を扱うには pcall を使う。
 
-### Biscuit のパターンを書き出す
+### Macaron のパターンを書き出す
 
-1. Actions 一式を置き、Biscuit.lua を登録する。再生を止めて、通常のトラック FX 直下に Biscuit を 1 台置いたトラックを 1 本選ぶ。コンテナ内、入力 FX、テイク FX は対象外。
+1. Actions 一式を置き、Biscuit.lua を登録する。再生を止めて、通常のトラック FX 直下に Macaron を 1 台置いたトラックを 1 本選ぶ。コンテナ内、入力 FX、テイク FX は対象外。
 2. Biscuit.lua を実行する。0 は編集カーソルから 4 拍の MIDI アイテム、1 以上は同じトラックの Waffle のシーン番号。セルに書く前に曲を保存する。重なるアイテムや使用中のセルは上書きしない。Undo / Redo は 1 回ずつ。
-3. 書き出したノートを Biscuit で鳴らすときは **Source を MIDI** に切り替える。Pattern のままでは内蔵ステップが鳴る。書き出しは元のキット、パターン、Source を変更しない。
+3. 書き出したノートを Macaron で鳴らすときは **Source を MIDI** に切り替える。Pattern のままでは内蔵ステップが鳴る。書き出しは元のキット、パターン、Source を変更しない。
 
 10 パート × 16 ステップの強弱をそのままベロシティにし、現在の Swing を偶数番目（2、4、…、16）の開始位置に反映する。長さは 32 分音符。Swing のオートメーションは追わない。Lua からは `assert(loadfile(dir .. 'Biscuit.lua'))(5)` でシーン 5 に送れる。
 
@@ -349,10 +349,10 @@ Lua からは Lua の入口を読み込み、`pf.rhythm(36, 13, 5, -1, 5)` で�
 ```lua
 local rhythm = dofile('waffle/rhythm.lua')
 local steps = rhythm.euclid(8, 3)       -- 0, 3, 6
-local kick = rhythm.notes(36, 8, 3)     -- Biscuit のキック
+local kick = rhythm.notes(36, 8, 3)     -- Macaron のキック
 local hat = rhythm.notes(42, 16, 7, 1)  -- 1 ステップ後ろへずらす
 ```
 
 [ユークリッドリズム](https://ehess.modelisationsavoirs.fr/atiam/biblio/Toussaint-BRIDGES2005.pdf) の打点を均等に散らす。分割数は 1〜128、打数は 0〜分割数、回転は整数。打点は 0 始まり。notes は 1 小節を Waffle のノート形式で返す。チャンネル 1、強さ 100、長さは半ステップ。0 打は休符で、空のままでは Waffle に保存できない。セルや曲には自動で書き込まない。
 
-開発時はリポジトリ直下で `lua tests/rhythm.lua beat.mid` を実行すると、3 パートを重ねた試聴用 MIDI を新規出力できる。Biscuit を MIDI モードにして読み込む。
+開発時はリポジトリ直下で `lua tests/rhythm.lua beat.mid` を実行すると、3 パートを重ねた試聴用 MIDI を新規出力できる。Macaron を MIDI モードにして読み込む。

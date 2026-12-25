@@ -1,6 +1,6 @@
 # Petit Fours 開発ロードマップ
 
-2026-12-25 更新。第一期の設計課題は完了。第二期は、素材の移設と復元を安定させ、Patisserie の配線と発音管理を見直す。試聴を再開したら Pudding Piano の C6 から進める。
+2026-12-25 更新。第一期の設計課題は完了。第二期は、素材の移設と復元を安定させ、Patisserie の配線と発音管理を見直す。試聴を再開したら Bonbon Piano の C6 から進める。
 
 [第二次全体監査](Design/ProductAudit.md) ｜ [実装履歴](DEVELOPMENT-HISTORY.md#第二次全体監査までの到達点) ｜ [測定結果](GUI-CHECKS.md) ｜ [検査手順](tests/README.md) ｜ [製品と端子](Effects/Recipe.md)
 
@@ -8,7 +8,7 @@
 
 | 順 | 課題 | 完了の判断 |
 | --- | --- | --- |
-| 1 | [FX の統廃合と時間の上限](#製品の統廃合と共通化) | Batter の実曲変調と Popcorn の時間上限を測る |
+| 1 | [FX の統廃合と時間の上限](#製品の統廃合と共通化) | Hand Mixer の実曲変調と Checkerboard Cookie の時間上限を測る |
 | 2 | [素材の移設と復元](#素材と負荷) | 初回保存、同期中断、低速ディスクでの挙動を検証する |
 | 3 | [Notes と声の割り当て](#patisserie-と発音管理) | 直結、和音生成、再配線で保持音や誤った離鍵が残らず、声数別の負荷が分かる |
 
@@ -17,24 +17,24 @@
 ## 素材と負荷
 
 - [ ] [分割受信の実測](GUI-CHECKS.md#pantry-の分割受信と移設2026-12-25)を踏まえ、低速の素材庫で最終書込・検証と UI の応答を個別に測る。3 ホストで実ドロップ、一覧の読込失敗、同期停止を検証。途中保存での履歴量も確認する。
-- [ ] [別名保存と混在バンク](GUI-CHECKS.md#別名保存と混在バンク2026-12-25)に続き、未保存曲の初回保存直後の終了と、上書き保存直後に監視前に編集を再開した場合を確認する。Assort と Patisserie の RPL も標準メニューから取り込む。
-- [ ] Churro の Cinnamon 波形置換、Tiramisu の Undo、最大長の複数素材と他 FX の編集を新しい一時プロジェクトで再測定。埋め込みと参照で履歴量、戻せた操作数、取り出し時間、RAM を分ける。
+- [ ] [別名保存と混在バンク](GUI-CHECKS.md#別名保存と混在バンク2026-12-25)に続き、未保存曲の初回保存直後の終了と、上書き保存直後に監視前に編集を再開した場合を確認する。Dobos Torte と Patisserie の RPL も標準メニューから取り込む。
+- [ ] Cream Horn の Cream 波形置換、Rocky Road の Undo、最大長の複数素材と他 FX の編集を新しい一時プロジェクトで再測定。埋め込みと参照で履歴量、戻せた操作数、取り出し時間、RAM を分ける。
 - [ ] 両ラックを別々に起動し、空、軽い FX 24 個、長い遅延、複数 File、交換後で常駐量とブロック時間を比較。全音源は同一条件で和音、発音上限超え、ペダル連打、極端な音域と設定、短いバッファ、96 kHz を測る。
 
 ## 製品の統廃合と共通化
 
 - [x] [採用名](Design/NamingDecision.md)を全 93 枠で決定。
-- [ ] 採用名を実装に反映する。製品名の入れ替えと既存ファイル名の衝突をまとめて扱う。
-- [ ] [Batter 統合後](GUI-CHECKS.md#batter-の統合2026-12-25)の Sesame と SugarYeast を実再生し、変調範囲と 3/4 ch の消去を確認する。Flake の分岐を標準ピン操作と比較する。
-- [ ] Popcorn の単体とラックを実際のバッファ長で比較。48 / 96 kHz、1/2、60・72・120 BPM と上限の前後で初回タップ、テンポ変更、履歴再利用と狭い幅の表示を確認。Bonbon の保持長も調べる。
-- [ ] Scone と Cassata の初期音から同じ音色に到達する手数と 8 声の負荷を比較。Sift は単体、共通ラック、Charlotte 発音部、Patisserie の 4 経路で平滑化・保存・切替を検査。Coulis と Palmier も発音前後の違いを確認する。
+- [x] [採用名を実装に反映](Effects/Recipe.md)。既存の曲で別の音源を読み込まないようファイル名と保存 ID を維持。
+- [ ] [Hand Mixer 統合後](GUI-CHECKS.md#batter-の統合2026-12-25)の Muffin Tin と SugarYeast を実再生し、変調範囲と 3/4 ch の消去を確認する。Egg Separator の分岐を標準ピン操作と比較する。
+- [ ] Checkerboard Cookie の単体とラックを実際のバッファ長で比較。48 / 96 kHz、1/2、60・72・120 BPM と上限の前後で初回タップ、テンポ変更、履歴再利用と狭い幅の表示を確認。Baumkuchen の保持長も調べる。
+- [ ] Madeleine と Palmier の初期音から同じ音色に到達する手数と 8 声の負荷を比較。Chiffon Cake は単体、共通ラック、Sweets 発音部、Patisserie の 4 経路で平滑化・保存・切替を検査。Financier と Crepe Suzette も発音前後の違いを確認する。
 
 ## Patisserie と発音管理
 
-- [ ] Ratio の入力と Route to、ペダル、再打鍵、保存再読込、Sift 経由の直流、切替の段差と実際の Undo / Redo を確認。
-- [ ] 通常版と検査用 64 枠版で満杯時の交換、取消、素材とマクロ、保存、履歴、余韻、下流の保持値を照合。Millet の Follow は Song と声別で途中再生・ループ・途中打鍵・再開を比べる。配線図と一覧の使い勝手も確認。
-- [ ] [Gate と CV](Design/Patisserie.md#gate-と-cv-の統合を判断する)。48 / 96 kHz で 5 ms の切れ目、同一サンプルの再打鍵とペダルを使い、平滑前後、声の世代、Salt・Oat・Yeast・Plate を記録。任意 CV → Plate Gate と Cutter 経由を試験版で比較し、型としきい値を別々に判断する。
-- [ ] [Notes](Design/Patisserie.md#第二期の設計案-notes-端子)。Keyboard → Voices の直結と切断、型・循環の拒否、保存を先に検査。次に和音生成、同音の逆順離鍵、声の再利用、ペダル、分散、確率、共通クロック、再配線時の消音を試す。単体 Tapioca の MIDI Snap は既存曲で再打鍵を確認。
+- [ ] Kitchen Scale の入力と Route to、ペダル、再打鍵、保存再読込、Chiffon Cake 経由の直流、切替の段差と実際の Undo / Redo を確認。
+- [ ] 通常版と検査用 64 枠版で満杯時の交換、取消、素材とマクロ、保存、履歴、余韻、下流の保持値を照合。Pie Divider の Follow は Song と声別で途中再生・ループ・途中打鍵・再開を比べる。配線図と一覧の使い勝手も確認。
+- [ ] [Gate と CV](Design/Patisserie.md#gate-と-cv-の統合を判断する)。48 / 96 kHz で 5 ms の切れ目、同一サンプルの再打鍵とペダルを使い、平滑前後、声の世代、Cream Puff・Chocolate・Piping Bag・Plate を記録。任意 CV → Plate Gate と Measuring Spoon 経由を試験版で比較し、型としきい値を別々に判断する。
+- [ ] [Notes](Design/Patisserie.md#第二期の設計案-notes-端子)。Keyboard → Voices の直結と切断、型・循環の拒否、保存を先に検査。次に和音生成、同音の逆順離鍵、声の再利用、ペダル、分散、確率、共通クロック、再配線時の消音を試す。単体 Cookie Cutter の MIDI Snap は既存曲で再打鍵を確認。
 - [ ] 部分回路の複製と入出力の公開を試し、1 / 8 声で計測。枠の拡張、ステレオ化、遅延付き帰還は具体的な回路が必要になってから決める。
 
 ## Waffle と Lua
@@ -56,10 +56,10 @@
 
 ### FX とラックの聴感
 
-- [ ] キックとベースで Ribbon の Center・Q・余韻・ピーク、Press の Instant 3/4 と Duck のクリックと Release を比較。
-- [ ] 音量を揃えたドラムと長い残響で Meringue・Trifle のアタック、余韻、ノイズと初期値を確認。3 Band は漏れ、低域圧縮と高域歪みの境界、切替のクリックを確認。
-- [ ] Sugar Key の検出漏れ、Sugar Note の連打、Mochi の再始動、Sugar Pump / Gate の拍頭と変調量、Praline Arc の音量差を確認。
-- [ ] Marzipan の強い Fold と自由描画で端点ゼロ、高域の折り返し、編集時のクリックを比べる。Cocoa Dust は音量を揃えて原音と比較。
+- [ ] キックとベースで Cotton Candy の Center・Q・余韻・ピーク、Fudge の Instant 3/4 と Duck のクリックと Release を比較。
+- [ ] 音量を揃えたドラムと長い残響で Marshmallow・Nanaimo Bar のアタック、余韻、ノイズと初期値を確認。3 Band は漏れ、低域圧縮と高域歪みの境界、切替のクリックを確認。
+- [ ] Key Pump の検出漏れ、MIDI Pump の連打、Molasses Cookie の再始動、Beat Pump / Gate の拍頭と変調量、Curve Sweep の音量差を確認。
+- [ ] Churro の強い Fold と自由描画で端点ゼロ、高域の折り返し、編集時のクリックを比べる。High Band Drive は音量を揃えて原音と比較。
 
 ## 設備・別環境が必要な検査
 
@@ -72,13 +72,13 @@
 
 | 用途 | 最初の比較 |
 | --- | --- |
-| 時間操作と歪み | ShaperBox・Gross Beat の時間操作を音量変調と分ける。RC-20・Faturator・Decapitator・Saturn 系は Blancmange、Crumb、Toffee、Mousse と帯域別ラックを先に試す |
-| フィルターと位相 | Ladder・Nonlinear Filter と Sift の共振・自己発振、Phase Distortion の入力依存を試聴 |
-| 既存 FX の拡張 | Ensemble、Dual Delay、Channel Mixer、3-Band EQ を Ripple、Madeleine、Spatula、Coulis で比較。Slice EQ・Carve EQ は ReaEQ で不足する編集を確認 |
-| 計算量と遅延の大きい候補 | Ganache の 4 経路 True Stereo、Filter Table の応答補間、Supermassive 系の拡散、Soothe2 系の共振抑制、Gullfoss 系の自動補正を個別に計測 |
+| 時間操作と歪み | ShaperBox・Gross Beat の時間操作を音量変調と分ける。RC-20・Faturator・Decapitator・Saturn 系は Flan、Peanut Brittle、Swiss Roll、Pavlova と帯域別ラックを先に試す |
+| フィルターと位相 | Ladder・Nonlinear Filter と Chiffon Cake の共振・自己発振、Phase Distortion の入力依存を試聴 |
+| 既存 FX の拡張 | Ensemble、Dual Delay、Channel Mixer、3-Band EQ を Trifle、Millefeuille、Lunettes、Financier で比較。Slice EQ・Carve EQ は ReaEQ で不足する編集を確認 |
+| 計算量と遅延の大きい候補 | Baked Alaska の 4 経路 True Stereo、Filter Table の応答補間、Supermassive 系の拡散、Soothe2 系の共振抑制、Gullfoss 系の自動補正を個別に計測 |
 
 ## リリース前
 
-- [ ] 仕様が固まった音源から音色と短いデモを作り直す。Glasshouse の旧作例を参考に主役、展開、締めを確認し、必要なら Biscuit とベースを加える。単体とホストの接続、マクロ、再生中の音色変更、変調出力、ペダルと最大発音を実演する。
+- [ ] 仕様が固まった音源から音色と短いデモを作り直す。Glasshouse の旧作例を参考に主役、展開、締めを確認し、必要なら Macaron とベースを加える。単体とホストの接続、マクロ、再生中の音色変更、変調出力、ペダルと最大発音を実演する。
 - [ ] 元の曲を残す移設用コピーを検討。標準 Save As の不足、標準プリセットへの戻し方、配線・オートメーション、同名の自作音色を含む更新、RPL なしの復元を新規環境で試す。手順・制約・旧曲の扱いをガイドに反映。
 - [ ] [一括試験](tests/hosts.py)、[配布検査](tests/package.py)、[一時プロジェクト検査](tests/local_projects.py)を実行。作業用 RPP の混入を除き、初回導入からデモ再生、素材復旧、再保存・再読込まで確認する。

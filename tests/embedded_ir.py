@@ -32,7 +32,7 @@ if '--check' in sys.argv:
     assert (out/'export.wav').read_bytes()[44:]==raw[20:-8]
     copied=re.findall(rb'<JS_SER\s+([^>]+)>',(out/'reuse.RPP').read_bytes())
     assert [base64.b64decode(x) for x in copied]==[raw,struct.pack('<3f',1,1,.5)+bytes(63*4)]
-    print('Three hosts passed embedded stereo, mono, failed replacement, cold save and Charlotte wave checks')
+    print('Three hosts passed embedded stereo, mono, failed replacement, cold save and Sweets wave checks')
     sys.exit()
 
 startup=root/'Scripts/__startup.lua'

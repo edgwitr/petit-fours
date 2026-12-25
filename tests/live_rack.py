@@ -26,7 +26,7 @@ block, sample = body.split('@sample')
 block=block.replace('pf_ir_list(slider15,file_open(slider15),15);',
     f'(qa_read=time_precise(); pf_ir_list(slider15,file_open("{ir}"),{15 if reselect else 0}); qa_switch ? qa_ir_ms=(time_precise()-qa_read)*1000;);')
 init = init.split('@serialize')[0]
-code = 'desc:Charlotte playback check\n'+init.split('\n',1)[1]+'''
+code = 'desc:Sweets playback check\n'+init.split('\n',1)[1]+'''
 pf_box_patch(patch,4);
 pf_stack_add(lane,1); pf_stack_add(lane,3);
 pf_groups_init(groups);

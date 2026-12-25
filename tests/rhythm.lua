@@ -54,4 +54,4 @@ for i,n in ipairs({36,38,39,42,46,41,47,37,56,49}) do
 end
 assert(not pcall(rhythm.biscuit,data,41) and not pcall(rhythm.biscuit,data:sub(2),0))
 assert(not pcall(rhythm.biscuit,string.pack('<f',128)..data:sub(5),0))
-print('Biscuit: ten pads, swing, velocities and malformed state OK')
+print('Macaron: ten pads, swing, velocities and malformed state OK')

@@ -82,7 +82,7 @@ for stem in ('assort','charlotte'):
     code = code.replace('box.pf_box_render(','''qa_n=floor(srate/3);
 qa_x=qa_i<qa_n ? pf_gain(-48) : pf_gain(-6);
 '''+inputs+'\nbox.pf_box_render(',1)
-    # -48 -> -42 -> -40.2, -6 -> -12 -> -13.92. For DC only the low band remains. Measure before Charlotte's ceiling.
+    # -48 -> -42 -> -40.2, -6 -> -12 -> -13.92. For DC only the low band remains. Measure before Sweets's ceiling.
     code = code.split('@gfx')[0]+'''
 spl0=spl1=0;
 qa_i<2*qa_n ? (
@@ -92,8 +92,8 @@ qa_i<2*qa_n ? (
   qa_err=max(qa_err,abs(box.right+0.5*box.left));
 );
 @gfx 640 148
-qa_menu=!strcmp(pf_fx_short(52),"Meringue") && !strcmp(pf_fx_short(53),"Trifle")
-  && match("*Up-down comp - Meringue|OTT comp - Trifle*",pf_fx_menu());
+qa_menu=!strcmp(pf_fx_short(52),"Marshmallow") && !strcmp(pf_fx_short(53),"Nanaimo Bar")
+  && match("*Up-down comp - Marshmallow|OTT comp - Nanaimo Bar*",pf_fx_menu());
 qa_ok=qa_menu && qa_i==2*qa_n && abs(qa_quiet+40.2)<0.01 && abs(qa_loud+13.92)<0.01 && !qa_err;
 gfx_set(1,1,1); gfx_setfont(1,"Arial",18); gfx_x=14; gfx_y=18;
 gfx_printf("HOST   %s    Low %.4f dB    High %.4f dB",qa_ok?"PASS":"CHECK",qa_quiet,qa_loud);

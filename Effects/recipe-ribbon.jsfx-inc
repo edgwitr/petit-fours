@@ -1,7 +1,7 @@
 <?
 control(1,"Center (Hz)",600,30,18000,1,":log");
 control(2,"Q",1,0.25,16,0.01,":log");
-unit(51,"Ribbon","Phase dispersion",48,0,0,0);
+unit(51,"Cotton Candy","Phase dispersion",48,0,0,0);
 field(0,1,"Center",-1,1);
 field(1,2,"Q",-14,1);
 _suppress=rack_pass!=2;

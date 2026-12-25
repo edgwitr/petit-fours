@@ -1,4 +1,4 @@
-desc:Reverb - Mousse (Petit Fours)
+desc:Petit Fours Reverb - Pavlova
 options:gmem=PetitFoursTheme
 tags: reverb stereo
 <? include("recipe.jsfx-inc"); ?>
@@ -24,7 +24,7 @@ spl0=room.out_l;
 spl1=room.out_r;
 
 @gfx 480 310
-ui_begin(480,310,"MOUSSE","STEREO REVERB",0.83,0.73,1,0.43922,0.26275,0.57255);
+ui_begin(480,310,"PAVLOVA","STEREO REVERB",0.83,0.73,1,0.43922,0.26275,0.57255);
 
 ui_panel(14,49,452,105);
 ui_caption(27,67,"DECAY   /   -60 dB");

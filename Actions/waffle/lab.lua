@@ -206,7 +206,7 @@ local function start()
       local group={ids={},count=0}
       inserted[t]=group
       local function insert(player,index,mode,input)
-        local fx=r.TrackFX_AddByName(t,'JS: Petit Fours - Clip Lab ('..player..' test)',input or false,input and -1 or -1000-index)
+        local fx=r.TrackFX_AddByName(t,'JS: Petit Fours Clip Lab ('..player..' test) - Waffle',input or false,input and -1 or -1000-index)
         assert(fx>=0,'Install Petit Fours Clip Lab players')
         if input then
           fx=fx|0x1000000

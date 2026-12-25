@@ -1,4 +1,4 @@
-desc:Petit Fours - Pudding Cello (Bowed string)
+desc:Petit Fours Bowed string - Bonbon Cello
 options:gmem=PetitFoursTheme
 tags: instrument bowed string
 <? include("recipe.jsfx-inc"); ?>
@@ -52,7 +52,7 @@ mobility_gain=0.004; direct_gain=0.17; shell_gain=0.31; radiation_hz=4200;
 <? include("bowed.jsfx-inc"); ?>
 
 @gfx 604 300
-ui_begin(604,300,"CELLO","PUDDING",0.94,0.67,0.52,0.55,0.20,0.10);
+ui_begin(604,300,"CELLO","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
 <? include("bowed-panel.jsfx-inc"); ?>
 ui_caption(24,211,"String");
 ui_choice(8,0,0,100,196,98,"Auto");

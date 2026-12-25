@@ -1,4 +1,4 @@
-"""Build a muted normal-plugin reload from saved Charlotte GUI and --stripe fixtures.
+"""Build a muted normal-plugin reload from saved Sweets GUI and --stripe fixtures.
 
 Save after the routing checks finish. In Stripe
 save after the last drag. Pass both paths in that order. Open the printed
@@ -20,7 +20,7 @@ if sys.argv[1]=='--check':
     text=path.read_text()
     assert 'petit-fours/assort.jsfx' in text and 'petit-fours/charlotte.jsfx' in text
     verify(*(s for s in read_states(text) if len(s)>160))
-    print('Charlotte and Mille Stripe edits restored')
+    print('Sweets and Stepped Filter edits restored')
 else:
     a,b=map(Path,sys.argv[1:])
     left,right=a.read_text(),b.read_text()

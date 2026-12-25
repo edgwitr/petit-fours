@@ -1,7 +1,7 @@
 <?
 control(1,"Frequency (Hz)",110,1,2000,0.1,"");
 control(2,"Mix (%)",30,0,100,1,"");
-unit(4,"Donut","Ring",0,0,0,0);
+unit(4,"Doughnut","Ring",0,0,0,0);
 field(0,1,"Frequency",-6,1);
 field(2,2,"Mix",-2,0);
 _suppress=rack_pass!=2;

@@ -1,9 +1,9 @@
-"""Check Biscuit on a muted copy of its example."""
+"""Check Macaron on a muted copy of its example."""
 from native_source import fx, probe_source
 from probe_project import LocalProject
 
 trial = LocalProject("BiscuitQA")
-s=probe_source((fx/'biscuit.jsfx').read_text(), 'desc:Biscuit QA')
+s=probe_source((fx/'biscuit.jsfx').read_text(), 'desc:Macaron QA')
 before=['qa_frame+=1; qa_s=min(gfx_w/782,gfx_h/464); qa_menu=qa_cap=0;']
 after=[]
 def click(x,y,check,menu=0,right=False,shift=False):

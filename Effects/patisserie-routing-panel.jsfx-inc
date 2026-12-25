@@ -175,7 +175,7 @@ function input_menu(dst,p,src) local(i,k,j,out,mask) (
     i+=1;
   );
   src && pastry_insert_sift(dst,p,0) ? (
-    strcat(#routes,"||Insert Sift");
+    strcat(#routes,"||Insert Chiffon Cake");
     options[3*choices]=dst; options[3*choices+1]=p;
     options[3*choices+2]=-1; choices+=1;
   );

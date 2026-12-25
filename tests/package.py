@@ -3,6 +3,7 @@ import base64
 from urllib.parse import unquote
 from posixpath import normpath
 from pathlib import Path
+import unicodedata
 import native_source
 import struct
 import re
@@ -52,11 +53,11 @@ assert input_panels == {'Effects/panel.jsfx-inc'}, input_panels
 fx = root / 'Effects'
 assert 'ui_light=gmem[0]==2;' in (fx/'panel.jsfx-inc').read_text()
 modules = {Path(name).name for name in files if name.startswith('Effects/') and name.endswith('.jsfx')}
-# The test fixture is self-contained and carries the same graph as PF Honey Steps.
+# The test fixture is self-contained and carries the same graph as PF Clocked Steps.
 chain = (root/'tests/Honey Room.RfxChain').read_text()
 assert re.findall(r'<JS "petit-fours/(.+?\.jsfx)"', chain) == ['patisserie.jsfx', 'mousse.jsfx']
 bank = (fx/'patisserie.jsfx.rpl').read_text()
-preset = base64.b64decode(re.search(r'<PRESET `PF Honey Steps`([^>]+)>', bank)[1])
+preset = base64.b64decode(re.search(r'<PRESET `PF Clocked Steps`([^>]+)>', bank)[1])
 assert base64.b64decode(re.search(r'<JS_SER([^>]+)>', chain)[1]) == preset.split(b'\0', 1)[1]
 # Check the public module table against the shipped files and stable rack IDs.
 menu = native_source.racks()
@@ -65,7 +66,7 @@ assert sorted(stem+'.jsfx' for stem in native_source.PRODUCTS) == sorted(modules
 rack_ids = [(int(slot.split()[0]),label) for label,_,_,slot,*_ in native_source.catalog if slot[0].isdigit()]
 assert sorted(rack_ids) == list(enumerate(menu,1))
 index = (fx/'Names.md').read_text().split('## 現在の名前')[1].split('## 名前の由来')[0]
-assert sorted(word for row in index.splitlines() if row.startswith('|') for word in re.findall(r'(?:Pudding )?[A-Za-z]+',row.split('|')[2])) == sorted(native_source.STEMS)
+assert sorted(word for row in index.splitlines() if row.startswith('| ') and not row.startswith(('| 役割 |','| ---')) for word in row.split('|')[2].strip().split('、')) == sorted(native_source.STEMS)
 assert not re.search(r'spl[01]\s*[-+*/]?=',native_source.source(fx/'parfait.jsfx'))
 # A shared display must not pull the convolution engine into unrelated FX.
 # Only top-level libraries belong to the catalog. Waffle has its own players.
@@ -87,7 +88,7 @@ for name in modules:
     assert re.search(r'^options:.*gmem=PetitFoursTheme$',source,re.M), name
     assert '>-Theme' not in source and 'ui_local_theme' not in source, name
     label = native_source.product_name(Path(name).stem)
-    if label in {"Patisserie", "Charlotte", "Assort", "Biscuit", "Cassata", "Icing", "Sesame", "Marzipan", "Churro", "Tiramisu"}:
+    if label in {"Patisserie", "Sweets", "Dobos Torte", "Macaron", "Palmier", "Pastry Brush", "Muffin Tin", "Churro", "Cream Horn", "Rocky Road"}:
         gfx = source.split("@gfx")[-1]
         assert gfx.count("ui_edit_begin();") == gfx.count("ui_edit_end();") == 1, name
         assert gfx.index("ui_edit_begin();") < gfx.index("ui_begin(") < gfx.index("ui_edit_end();"), name
@@ -95,7 +96,7 @@ for name in modules:
     assert source.splitlines()[0] == 'desc:'+native_source.DISPLAY_NAMES[Path(name).stem], name
     title = label.upper()
     if Path(name).stem in native_source.PHYSICAL:
-        title = native_source.PHYSICAL[Path(name).stem].upper()+'","PUDDING'
+        title = native_source.PHYSICAL[Path(name).stem].upper()+'","BONBON'
     assert re.search(r'ui_begin\(\d+,\d+,"'+title+'"', source), name
     if "import dynamics-panel.jsfx-inc" in source:
         assert source.index("import panel.jsfx-inc") < source.index("import dynamics-panel.jsfx-inc"), name
@@ -150,8 +151,8 @@ for path in demos:
 banks = {Path(name).stem for name in files if name.startswith('Effects/') and name.endswith('.rpl')}
 assert banks <= modules
 native_count = 0
-catalog = readme.split('## FACTORY プリセット')[1].split('## Milk')[0]
-rows = re.findall(r'^\| ((?:Pudding )?\w+) \| (.+) \|$', catalog, re.M)[1:]
+catalog = readme.split('## FACTORY プリセット')[1].split('## Whisk')[0]
+rows = re.findall(r'^\| ([\w ]+) \| (.+) \|$', catalog, re.M)[1:]
 listed = dict(rows)
 assert len(rows) == len(listed)
 total = 0
@@ -162,11 +163,14 @@ for filename in sorted(modules):
         if not lib: continue
         body += '\n'+(fx/lib).read_text()
     names = [n for n in re.findall(r'ui_entry\("([^"]+)"',body) if n!='Init']
+    if filename in ('wafer.jsfx', 'icing.jsfx'):
+        call = r'pattern_bank\(' + ('q' if filename=='wafer.jsfx' else '1')
+        names = list(re.search(call+r',"([^"]+)","([^"]+)"\);',body).groups())
     if filename in banks:
         assert not names and 'import preset.jsfx-inc' not in body
         names = list(native_source.preset_bank(fx/filename))
         native_count += len(names)
-    if label =='Tiramisu':
+    if label =='Rocky Road':
         names = re.search(r'ui_popup\(\d+,\d+,"Init\|([^"]+)"',body)[1].split('|')
     if not names:
         continue
@@ -175,9 +179,43 @@ for filename in sorted(modules):
     assert names == row.split(', '), (label,names,row)
 assert not listed, listed
 print(len(banks), 'REAPER libraries,', native_count, 'native presets checked')
-rack = re.search(r'"(Peach Melba\|[^"]+)"',(fx/'assort-panel.jsfx-inc').read_text())[1]
+rack = re.search(r'"(Filter Bloom\|[^"]+)"',(fx/'assort-panel.jsfx-inc').read_text())[1]
 presets = [n.split(' (')[0] for n in rack.split('|') if n and n!='Empty rack']
 assert '、'.join(presets) in catalog
+
+# Check names independent of the JSFX description and of the preset bank prefix.
+def name_key(name):
+    return ''.join(c for c in unicodedata.normalize('NFKD', name.casefold()) if c.isalnum())
+
+
+decisions = {}
+for line in (root/'Design/NamingDecision.md').read_text().splitlines():
+    if line.startswith('| ') and '**' in line:
+        role, title = line.split('|')[1:3]
+        decisions.update(zip(re.split(' → | ＋ ', role.strip()),
+                             re.split(' → | ＋ ', title.strip(' *'))))
+assert len(decisions) == 93
+roles = {role.casefold(): name for role, name in decisions.items()}
+roles.update({'oscillator': decisions['基本波形素材'], 'stereo fx rack': decisions['ステレオ FX ラック'],
+              'drum machine': decisions['ドラムマシン'], 'rack synth': 'Sweets', 'modular synth': 'Patisserie'})
+for title, stem, role, *_ in native_source.catalog:
+    if stem in native_source.PHYSICAL:
+        assert title == decisions['物理モデル（11 楽器共通）']+' '+native_source.PHYSICAL[stem]
+    else:
+        assert title == roles[role.casefold().removesuffix(' source')], stem
+materials = [name for role, name in decisions.items() if role.endswith('素材')]
+for host, slots in [('Sweets', (1,2,5,7,8,9,10)), ('Patisserie', (1,7,8,18,19,20,21))]:
+    parts = native_source.host_parts(host)
+    assert [parts[i] for i in slots] == materials
+for player in ('clip_player', 'clip_audio', 'clip_monitor'):
+    assert re.fullmatch(r'desc:Petit Fours .+ - Waffle', (fx/'waffle'/player).read_text().splitlines()[0])
+reserved = set(decisions.values()) | set(native_source.STEMS) | {'Petit Fours','Waffle'}
+taken = {name_key(n) for n in reserved}
+sounds = [s for _, values in rows for s in values.split(', ')] + presets
+for sound in sounds:
+    assert name_key(sound) not in taken, sound
+    taken.add(name_key(sound))
+print(len(sounds), 'distinct preset names, no product collisions')
 assert f'全{len(modules)}種。Init を除く{total}種類の FACTORY プリセットと、{len(presets)}種類の共有ラックプリセット' in readme,total
 print(len(demos),'projects,',total,'factory and',len(presets),'rack presets checked')
 # PLINK indexes the compact parameter list, not the JSFX slider slots.
@@ -196,7 +234,7 @@ for song in ('Sesame','SugarYeast'):
     assert section.split('>')[0].split()==['0','50','50','0']+['-']*60
     assert '<PROGRAMENV 0 0' in section.split('WAK')[0]
 assert native_source.preset_bank(fx/'batter.jsfx')=={
-    'Dry':['0','100','0','1'], 'Parallel':['20','80','20','1'],
+    'Direct A':['0','100','0','1'], 'Parallel':['20','80','20','1'],
     'Center':['50','50','50','0'], 'Branch B':['100','50','50','0']}
 # RPP PARAMBASE uses the target's native units. Zero adds two octaves to Tune.
 demo=(root/'Examples/SugarKeys.RPP').read_text()
@@ -217,7 +255,7 @@ demo = (root/'Examples/GingerSnap.RPP').read_text()
 assert demo.index('biscuit.jsfx') < demo.index('assort.jsfx')
 patch=struct.unpack('<584f',base64.b64decode(demo.split('<JS_SER')[1].split('>')[0]))
 assert patch[0:2]==(4,0) and patch[296:320:6]==(1,2,3,4)
-assert [menu[int(t)-1] for t in patch[8:56:12]]==['Brittle','Nougat','Sherbet','Fondant']
+assert [menu[int(t)-1] for t in patch[8:56:12]]==['Gingersnap','Whoopie Pie','Mousse','Mud Pie']
 assert [patch[i] for i in (11,26,38,50)]==[1,2,3,4]
 for project, kit in [('Biscuit',0), ('Soundcheck',0)]:
     demo = (root/'Examples'/f'{project}.RPP').read_text()

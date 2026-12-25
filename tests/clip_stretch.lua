@@ -105,7 +105,7 @@ local function probes()
         assert(r.time_precise()<deadline,'Probe timeout')
         coroutine.yield()
       end
-      report(mode==1 and 'Granita' or 'WSOLA',rate,g(6),
+      report(mode==1 and 'Rice Pudding' or 'WSOLA',rate,g(6),
         function(i) return g(32+2*i),g(33+2*i) end,g(4)*1000,g(5)*1000)
     end
   end

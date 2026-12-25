@@ -1,10 +1,10 @@
-"""Compare Batter with the two former mixer equations on four signals."""
+"""Compare Hand Mixer with the two former mixer equations on four signals."""
 import sys
 from native_source import fx
 from probe_project import LocalProject, fx_block
 
 if '--panel' in sys.argv:
-    trial=LocalProject('Batter')
+    trial=LocalProject('Hand Mixer')
     src=(fx/'batter.jsfx').read_text().replace('PetitFoursTheme','PFMixerTest')
     src=src.replace('ui_begin(520,230',"""!qa_frame ? qa_loaded=slider4;
 qa_frame+=1;
@@ -18,7 +18,7 @@ qa_frame>6 ? (
 );
 """
     trial.mouse_probe('batter-check.jsfx',src)
-    trial.muted('Batter',[fx_block('batter-check.jsfx','35 80 20 0','')])
+    trial.muted('Hand Mixer',[fx_block('batter-check.jsfx','35 80 20 0','')])
     sys.exit()
 
 sample=(fx/'batter.jsfx').read_text().split('@sample')[1].split('@gfx')[0]
@@ -26,7 +26,7 @@ for i,field in enumerate(('blend','a','b','mode'),1):
     sample=sample.replace('slider'+str(i),field)
 
 trial=LocalProject('FoldMix')
-code=f'''desc:Fold and Batter comparison
+code=f'''desc:Fold and Hand Mixer comparison
 import math.jsfx-inc
 @init
 function batter(first,second) instance(x,y) (
@@ -77,7 +77,7 @@ spl0=spl1=spl2=spl3=0;
 gfx_set(1,1,1); gfx_setfont(1,"Arial",17);
 gfx_x=12; gfx_y=10;
 gfx_printf("%d Hz     %d frames     PASS %d",srate,i,i==65536 && max(max(mix_error,blend_error),max(silence,max(full,cancel)))<0.000001);
-gfx_x=12; gfx_y=50; gfx_printf("Batter and switch %.15f   Fold %.15f",mix_error,blend_error);
+gfx_x=12; gfx_y=50; gfx_printf("Hand Mixer and switch %.15f   Fold %.15f",mix_error,blend_error);
 gfx_x=12; gfx_y=92; gfx_printf("Mute %.9f   Sum %.9f   Opposite %.9f",silence,full,cancel);
 '''
 trial.muted('FoldMix',[trial.block('mix-check.jsfx',code)],rate=48000)

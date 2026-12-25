@@ -57,7 +57,7 @@ function charlotte_index() local(i,j,id,x,y,on,k) (
         ui_click=ui_arm=paint=box_edit=0;
         i==2 ? (
           !k ? (
-            k=ui_popup(x,y+21,"LFO|Sesame|Icing|Ratio");
+            k=ui_popup(x,y+21,"Whisk (LFO)|Muffin Tin|Pastry Brush|Kitchen Scale");
             k ? (pf_box_mod(patch,j,k); ui_changed(););
           );
           k ? box_edit=j+1;

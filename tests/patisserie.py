@@ -48,7 +48,7 @@ key_rows=[
 ]
 links=[(1,5,1,64),(3,6,1,24),(2,6,2,20),(2,8,2,24)]
 
-# PF Honey Steps. Song clock, 3 of 8, C3 / C4, selector, asymmetric glide, triangle.
+# PF Clocked Steps. Song clock, 3 of 8, C3 / C4, selector, asymmetric glide, triangle.
 honey_steps=records([
     [15,0,0,0,75,1,0.5,50,0,0,0,0],
     [22,1,0,0,75,8,3,0,0,0,0,0],

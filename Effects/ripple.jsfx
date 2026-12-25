@@ -1,4 +1,4 @@
-desc:Chorus - Ripple (Petit Fours)
+desc:Petit Fours Chorus - Trifle
 options:gmem=PetitFoursTheme
 tags: chorus stereo
 <? include("recipe.jsfx-inc"); ?>
@@ -39,7 +39,7 @@ chorus.pf_chorus(0,size,pf_lfo_step(rate),depth,wet,spl0,spl1);
 spl0=chorus.left; spl1=chorus.right;
 
 @gfx 480 310
-ui_begin(480,310,"RIPPLE","STEREO CHORUS",0.56,0.89,0.79,0.07843,0.39216,0.32941);
+ui_begin(480,310,"TRIFLE","STEREO CHORUS",0.56,0.89,0.79,0.07843,0.39216,0.32941);
 ui_panel(14,49,452,105);
 ui_caption(28,67,"DELAY MODULATION");
 ui_dim(); ui_line(28,114,452,114);

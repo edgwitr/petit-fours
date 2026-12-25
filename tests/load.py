@@ -27,7 +27,7 @@ def bench(name, body):
     sample = re.sub(r'\bspl([01])\b',r'qa_s\1',sample)
     setup = pastry if name=='patisserie' else rack
     size = 'state+pf_box_cells()' if name=='assort' else 'pf_next_cell'
-    labels = ['Empty','12 loose','Reconnect'] if name=='patisserie' else ['Empty','F only','24 Sift','24 Chantilly']
+    labels = ['Empty','12 loose','Reconnect'] if name=='patisserie' else ['Empty','F only','24 Chiffon Cake','24 Conversation Tart']
     return init, f'''
 !qa_done ? (
   !qa_pass ? ({setup});

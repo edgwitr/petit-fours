@@ -1,4 +1,4 @@
-desc:Petit Fours - Syrup (Envelope Follower)
+desc:Petit Fours Envelope Follower - Thermometer
 options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
@@ -27,7 +27,7 @@ remaining-=1;
 !remaining ? (slider5=100*value; sliderchange(16););
 
 @gfx 520 236
-ui_begin(520,236,"SYRUP","FOLLOWER",0.96,0.70,0.53,0.56,0.23,0.09);
+ui_begin(520,236,"THERMOMETER","FOLLOWER",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_panel(14,50,492,122);
 <? knob(1,96,110,"Attack","%.0f ms",1); ?>;
 <? knob(2,260,110,"Release","%.0f ms",1); ?>;

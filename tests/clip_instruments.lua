@@ -19,7 +19,7 @@ local function module(name,env)
   return assert(loadfile(dir..'waffle/'..name..'.lua','t',setmetatable(env,{__index=_G})))(lab.bank)
 end
 local cells=module('cells',{gfx={showmenu=function(menu)
-  assert(menu:find('New Tart') and menu:find('New Granita'))
+  assert(menu:find('New Truffle') and menu:find('New Rice Pudding'))
   return choice
 end}})
 local n,hz=96000,48000

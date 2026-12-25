@@ -4,7 +4,7 @@ from native_source import fx
 from probe_project import LocalProject, project as make_project
 import base64, math, re, struct, sys, wave, textwrap
 
-title='desc:Cinnamon QA'
+title='desc:Cream QA'
 if '--check' in sys.argv:
     text=Path(sys.argv[sys.argv.index('--check')+1]).read_text()
     buf=base64.b64decode(re.search(r'<JS_SER(.*?)>',text,re.S)[1])
@@ -31,7 +31,7 @@ if '--check-rates' in sys.argv:
             print(rate,'Hz, A4 and CC1 harmonic ratios',peaks)
     sys.exit()
 
-trial = LocalProject('Cinnamon')
+trial = LocalProject('Cream')
 folder = trial.folder
 if set(sys.argv) & {'--demo','--hosts','--rates'}:
     # Generate an editable study in a temporary project, never a factory sample.

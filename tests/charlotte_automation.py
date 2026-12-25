@@ -9,7 +9,7 @@ from probe_project import LocalProject
 import native_source
 
 
-header='desc:Charlotte Automation QA'
+header='desc:Sweets Automation QA'
 
 if '--check' in sys.argv:
     import charlotte

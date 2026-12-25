@@ -1,4 +1,4 @@
-desc:Petit Fours - Pudding Brass (Lip brass)
+desc:Petit Fours Lip brass - Bonbon Brass
 options:gmem=PetitFoursTheme
 tags: instrument lip brass
 <? include("recipe.jsfx-inc"); ?>
@@ -56,7 +56,7 @@ dc+=pole*(sum-dc);
 spl0=spl1=(sum-dc)*layer_gain;
 
 @gfx 604 220
-ui_begin(604,220,"BRASS","PUDDING",0.95,0.77,0.43,0.52,0.26,0.08);
+ui_begin(604,220,"BRASS","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
 ui_panel(14,56,576,128);
 <? knob(1,62,120,"Breath","%.0f %%",0); ?>;
 <? knob(2,158,120,"Lips","%.0f %%",0); ?>;

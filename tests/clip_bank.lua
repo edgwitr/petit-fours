@@ -157,7 +157,7 @@ do
   r.TrackFX_GetFXName=function() return true,'Petit Fours' end
   for i,name in ipairs({'slice','granita'}) do
     gfx.showmenu=function(menu)
-      assert(menu:find('New Tart track') and menu:find('New Granita track'))
+      assert(menu:find('New Truffle track') and menu:find('New Rice Pudding track'))
       return i+7
     end
     gfx.mouse_cap=2 press(0)

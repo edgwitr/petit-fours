@@ -1,4 +1,4 @@
-"""Check Scone parameter layout."""
+"""Check Madeleine parameter layout."""
 from pathlib import Path
 import native_source
 import re

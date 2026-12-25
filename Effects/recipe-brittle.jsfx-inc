@@ -2,7 +2,7 @@
 control(1,"Attack (dB)",5,-12,12,0.1,"");
 control(2,"Sustain (dB)",0,-12,12,0.1,"");
 control(3,"Mix (%)",100,0,100,1,"");
-unit(29,"Brittle","Transient",16,0,0,0);
+unit(29,"Gingersnap","Transient",16,0,0,0);
 field(0,1,"Attack",-22,0);
 field(1,2,"Sustain",-22,0);
 field(2,3,"Mix",-2,0);

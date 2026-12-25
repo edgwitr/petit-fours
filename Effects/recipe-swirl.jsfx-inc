@@ -1,7 +1,7 @@
 <?
 control(1,"Angle (deg)",0,-45,45,0.1,"");
 control(2,"Mix (%)",100,0,100,1,"");
-unit(3,"Swirl","Rotate",0,0,0,0);
+unit(3,"Pinwheel Cookie","Rotate",0,0,0,0);
 field(0,1,"Angle",-5,0);
 field(2,2,"Mix",-2,0);
 _suppress=rack_pass!=2;

@@ -31,7 +31,7 @@ gfx_printf("Stock %s   Error %.9f   Mid %.5f   High %.5f",
     path.write_text(path.read_text().replace('<TRACK','<TRACK\n    NCHAN 6').replace('SHOW 1','SHOW 4').replace('LASTSEL 0','LASTSEL 3'))
     sys.exit()
 
-# Run one test per block through each actual render call. Use dry Caramel
+# Run one test per block through each actual render call. Use dry Creme Brulee
 # stages for known 16-sample latency, two upstream and one after the sum.
 blocks=[]
 for stem in ('assort','charlotte'):
@@ -58,7 +58,7 @@ qa_case<9 ? (
     patch[qa_case]=0;
   );
   qa_case==7 ? (
-    // Three parallel Strudel paths, with high -> low and high -> high.
+    // Three parallel Banana Split paths, with high -> low and high -> high.
     patch[7]=0; patch[1]=3; patch[340]=1;
     qa_j=0;
     loop(5,
@@ -102,7 +102,7 @@ qa_i+=1;
 gfx_set(1,1,1); gfx_setfont(1,"Arial",18); gfx_x=15; gfx_y=18;
 gfx_printf("HOST  %s   Case %d   Error %.10f   Plan %d",
   qa_case==9 && !qa_fail && qa_err<0.000001 ? "PASS" : "CHECK",qa_case,qa_err,qa_fail);
-gfx_x=15; gfx_y=53; gfx_printf("Parallel Strudel gain %.6f",qa_parallel);
+gfx_x=15; gfx_y=53; gfx_printf("Parallel Banana Split gain %.6f",qa_parallel);
 '''.replace('HOST',stem)
     blocks.append(trial.block(stem+'-lanes.jsfx',code))
 trial.muted('Bands',blocks)

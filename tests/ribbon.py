@@ -3,7 +3,7 @@ import sys
 from native_source import fx, probe_source
 from probe_project import LocalProject, fx_block
 
-trial = LocalProject('Ribbon')
+trial = LocalProject('Cotton Candy')
 if '--panel' in sys.argv:
     code = (fx/'ribbon.jsfx').read_text().replace('@gfx 420 236', '''@gfx 420 236
 qa_frame+=1; qa_s=min(gfx_w/420,gfx_h/236);
@@ -16,7 +16,7 @@ qa_y=(112+(qa_frame==5 ? 25 : qa_frame==10 ? -25 : 0))*qa_s;
     sys.exit()
 
 for stem in ('ribbon', 'assort', 'charlotte'):
-    code = probe_source((fx/(stem+'.jsfx')).read_text(), 'desc:Ribbon QA '+stem)
+    code = probe_source((fx/(stem+'.jsfx')).read_text(), 'desc:Cotton Candy QA '+stem)
     if stem != 'ribbon':
         # Configure the actual host before its first routing plan.
         code = code.replace('@block', '''@block
@@ -26,7 +26,7 @@ for stem in ('ribbon', 'assort', 'charlotte'):
   qa_started=1;
 );
 ''', 1)
-        # Measure at the rack boundary, before Charlotte's output saturation.
+        # Measure at the rack boundary, before Sweets's output saturation.
         start = 'box.pf_box_render'
         inputs = 'yl=qa_in; yr=0;' if stem=='charlotte' else 'spl0=qa_in; spl1=0;'
         outputs = 'qa_y=box.left; qa_r=box.right;'

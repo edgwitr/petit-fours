@@ -1,4 +1,4 @@
-desc:Mixer / Crossfade - Batter (Petit Fours)
+desc:Petit Fours Mixer / Crossfade - Hand Mixer
 options:gmem=PetitFoursTheme
 tags: routing mixer crossfade
 <? include("recipe.jsfx-inc"); ?>
@@ -30,7 +30,7 @@ spl0=pf_mix(spl0,spl2,x,y); spl1=pf_mix(spl1,spl3,x,y);
 spl2=spl3=0;
 
 @gfx 520 230
-ui_begin(520,230,"BATTER","MIXER / CROSSFADE",0.96,0.70,0.53,0.56,0.23,0.09);
+ui_begin(520,230,"HAND MIXER","MIXER / CROSSFADE",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_choice(4,0,0,14,50,246,"Blend");
 ui_choice(4,1,0,260,50,246,"A + B");
 ui_panel(14,85,492,122);

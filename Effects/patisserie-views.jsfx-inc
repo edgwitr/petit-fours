@@ -68,7 +68,7 @@ function millet_view(id,r) local(c,song,live) (
   ui_millet(278,195,360,shown[5],shown[6],shown[7],live ? c[6] : 0);
   ui_signed_meter(278,260,"Out",song ? c[7] : voice_active ? c[8] : 0);
   ui_dim(); ui_text(459,304,song ? "Following song position" :
-    r[8] ? "Per note: use Song Poppy without Reset" : "Restart on each note",1,1);
+    r[8] ? "Per note: use Song Kitchen Timer without Reset" : "Restart on each note",1,1);
   pastry_knob(22,r,5,339,393); pastry_knob(22,r,6,459,393); pastry_knob(22,r,7,579,393);
 );
 function logic_view(id,r) local(c) (
@@ -87,7 +87,7 @@ function trigger_view(id,r) local(c,cut) (
   ui_signed_meter(278,300,"Out",voice_active ? c[8] : 0);
   cut ? pastry_knob(16,r,6,459,393) : (
     ui_ink(); ui_text(459,379,r[5] ? "Sample Input on each rising edge" : "Pick a random value on each rising edge",1,1);
-    ui_dim(); ui_text(459,409,"Connect Poppy or a CV to Clock.",1,1);
+    ui_dim(); ui_text(459,409,"Connect Kitchen Timer or a CV to Clock.",1,1);
   );
   ui_dim(); ui_text(700,252,cut ? "Ref + Threshold" : r[5] ? "Clock opens above zero" : "Random ignores Input",1,0);
   ui_text(700,330,cut ? "Gate / 0 or 1" : "Held CV",1,0);
@@ -238,15 +238,15 @@ function mixer_view(selected_id,selected_row) local(n,i,id,r,x,y,first,j,rows) (
   );
   !n && can_start_keys() ? (
     ui_caption(275,165,"PLAY FROM MIDI");
-    ui_ink(); ui_text(275,193,"Sugar  >  Salt  >  Bowl  >  Plate",3,0);
-    ui_dim(); ui_text(275,218,"MIDI Gate  >  Salt Control",1,0);
-    ui_button(275,246,368,42,"+ Sugar and Salt    /    2 slots",1) ? start_keys();
+    ui_ink(); ui_text(275,193,"Butter  >  Cream Puff  >  Bowl  >  Plate",3,0);
+    ui_dim(); ui_text(275,218,"MIDI Gate  >  Cream Puff Control",1,0);
+    ui_button(275,246,368,42,"+ Butter and Cream Puff    /    2 slots",1) ? start_keys();
     ui_caption(275,344,"WIRE BY HAND");
     ui_dim(); ui_text(275,370,"Add an oscillator with no output connected.",1,0);
-    ui_button(275,394,368,38,"+ Sugar only    /    1 slot",0) ? object_add(1);
+    ui_button(275,394,368,38,"+ Butter only    /    1 slot",0) ? object_add(1);
   ) : !n ? (
-    ui_dim(); ui_text(460,220, pastry_count(model)<pastry_capacity() ? "Start with an oscillator" : "Remove an object to make room for Sugar",1,1);
-    pastry_count(model)<pastry_capacity() ? ui_button(345,252,230,38,"+ Sugar / OSC",1) ? object_add(1);
+    ui_dim(); ui_text(460,220, pastry_count(model)<pastry_capacity() ? "Start with an oscillator" : "Remove an object to make room for Butter",1,1);
+    pastry_count(model)<pastry_capacity() ? ui_button(345,252,230,38,"+ Butter / OSC",1) ? object_add(1);
   );
   ui_dim(); ui_text(700,165,"Toggle sends in the middle.",1,0);
   ui_text(700,192,"Set levels on each object.",1,0);

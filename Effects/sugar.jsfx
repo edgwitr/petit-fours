@@ -1,4 +1,4 @@
-desc:Petit Fours - Sugar (Oscillator)
+desc:Petit Fours Oscillator - Butter
 options:gmem=PetitFoursTheme
 tags: modulation oscillator
 <? include("recipe.jsfx-inc"); ?>
@@ -44,7 +44,7 @@ remaining==0 ? (
 strcpy(#ui_hint,slider2<20 ? "Below 20 Hz: Out only. Use low rates for parameter links." :
   slider4 ? "Continuous tone on L + R. Level affects audio only." :
   "Out updates once per block. Use low rates for modulation.");
-ui_begin(600,294,"SUGAR","OSCILLATOR",0.53,0.89,0.77,0.05,0.40,0.33);
+ui_begin(600,294,"BUTTER","OSCILLATOR",0.53,0.89,0.77,0.05,0.40,0.33);
 ui_panel(14,52,572,46);
 ui_choice(1,0,0,26,60,136,"Sine"); ui_choice(1,1,0,163,60,136,"Tri");
 ui_choice(1,2,0,300,60,136,"Saw"); ui_choice(1,3,0,437,60,136,"Pulse");

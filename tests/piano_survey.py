@@ -52,7 +52,7 @@ def prepare(trial, code, focus=False):
     name = 'C6-Measure' if focus else 'AT-Measure'
     if focus:
         code = focus_probe(code)
-    trial.effect('AT.jsfx', probe_source(code, 'desc:Pudding Piano AT calibration'))
+    trial.effect('AT.jsfx', probe_source(code, 'desc:Bonbon Piano AT calibration'))
     events = []
     channels = len(CONDITIONS) if focus else 1
     keys = FOCUS if focus else KEYS

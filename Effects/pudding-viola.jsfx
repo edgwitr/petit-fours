@@ -1,4 +1,4 @@
-desc:Petit Fours - Pudding Viola (Bowed string)
+desc:Petit Fours Bowed string - Bonbon Viola
 options:gmem=PetitFoursTheme
 tags: instrument bowed string
 <? include("recipe.jsfx-inc"); ?>
@@ -33,5 +33,5 @@ mobility_gain=0.006; direct_gain=0.36; shell_gain=0.88; radiation_hz=3400;
 <? include("bowed.jsfx-inc"); ?>
 
 @gfx 604 220
-ui_begin(604,220,"VIOLA","PUDDING",0.94,0.67,0.52,0.55,0.20,0.10);
+ui_begin(604,220,"VIOLA","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
 <? include("bowed-panel.jsfx-inc"); ?>

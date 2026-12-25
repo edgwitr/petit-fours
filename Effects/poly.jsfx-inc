@@ -1,4 +1,4 @@
-// Cassata sliders 1..43, voice slots and 16 destinations.
+// Palmier sliders 1..43, voice slots and 16 destinations.
 // Allocate the matrix and voice smoothing buffers before calling pf_poly_init.
 @init
 function pf_poly_init() (
@@ -142,7 +142,7 @@ function pf_filter_panel() (
   ui_knob(16,844,366,"Output","%.1f dB",-48,0,0.1,-12,0);
   pf_poly_adsr(12,436,17,"AMP");
   ui_panel(470,436,458,126);
-  ui_caption(483,454,"RIPPLE"); ui_caption(599,454,"POPCORN");
+  ui_caption(483,454,"TRIFLE"); ui_caption(599,454,"CHECKERBOARD COOKIE");
   ui_knob(34,530,508,"Chorus","%.0f %%",0,100,1,0,0);
   ui_knob(35,638,508,"Delay","%.0f %%",0,70,1,0,0);
   ui_knob(36,752,508,"Time","%.2f beats",0.25,2,0.25,0.75,0);

@@ -66,7 +66,7 @@ done==COUNT && !tested ? (
 gfx_set(0.09,0.07,0.08); gfx_rect(0,0,gfx_w,gfx_h);
 gfx_setfont(1,"Arial",16); gfx_set(1,0.92,0.8);
 gfx_x=10; gfx_y=10;
-gfx_printf("%d / COUNT   %d Hz     Median us / 256      Slot span (cells)      Brioche leak %.8f   dry %.8f   Vocoder %.8f",done,srate,bleed,dry,err);
+gfx_printf("%d / COUNT   %d Hz     Median us / 256      Slot span (cells)      Lava Cake leak %.8f   dry %.8f   Vocoder %.8f",done,srate,bleed,dry,err);
 i=0; loop(done,
   x=12+333*floor(i/19); y=45+27*(i%19);
   gfx_x=x; gfx_y=y; gfx_drawstr(pf_fx_short(i+1));

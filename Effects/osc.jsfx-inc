@@ -1,4 +1,4 @@
-// Sugar / OSC. Phase in cycles. Correct the saw wrap and both edges of a square.
+// Butter / OSC. Phase in cycles. Correct the saw wrap and both edges of a square.
 @init
 function pf_blep(t,dt) local(u) (
   t < dt ? (u=t/dt; 2*u-u*u-1;) :

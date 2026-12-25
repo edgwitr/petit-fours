@@ -1,4 +1,4 @@
-desc:Convolution Reverb / IR - Ganache (Petit Fours)
+desc:Petit Fours Convolution Reverb / IR - Baked Alaska
 options:maxmem=17825792 gmem=PetitFoursTheme
 tags: stereo convolution
 <? include("recipe.jsfx-inc"); ?>
@@ -50,7 +50,7 @@ function ui_response() local(i,x,y,u,peak) (
     u=min(40,78*peak); ui_box(32+4*i,121-u,3,u); i+=1;
   );
 );
-ui_begin(604,304,"GANACHE","CONVOLUTION",0.88,0.68,1,0.48,0.20,0.57);
+ui_begin(604,304,"BAKED ALASKA","CONVOLUTION",0.88,0.68,1,0.48,0.20,0.57);
 ui_bank();
 <? initial(3); ?>
 ui_entry("Full Cab"); ui_param(0); ui_param(-9); ui_param(100); ui_end_entry();

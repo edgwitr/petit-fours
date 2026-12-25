@@ -1,4 +1,4 @@
-desc:Splitter - Flake (Petit Fours)
+desc:Petit Fours Splitter - Egg Separator
 options:gmem=PetitFoursTheme
 tags: routing
 <? include("recipe.jsfx-inc"); ?>
@@ -22,6 +22,6 @@ x+=k*(slider1*0.01-x);
 pf_split(spl0,spl1,x);
 
 @gfx 520 210
-ui_begin(520,210,"FLAKE","SPLITTER",0.96,0.70,0.53,0.56,0.23,0.09);
+ui_begin(520,210,"EGG SEPARATOR","SPLITTER",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_panel(14,50,492,122);
 <? knob(1,260,110,"Copy","%.1f %%",0); ?>;

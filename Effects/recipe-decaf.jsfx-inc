@@ -3,7 +3,7 @@ control(1,"Mains (Hz)",50,45,65,0.1,"");
 control(2,"Focus (Q)",42,2,80,0.1,":log");
 control(3,"Mix (%)",100,0,100,1,"");
 control(4,"Harmonics (%)",75,0,100,1,"");
-unit(49,"Decaf","Hum removal",24,0,0,0);
+unit(49,"Hummingbird Cake","Hum removal",24,0,0,0);
 field(0,1,"Mains",72,0);
 field(1,2,"Focus",62,1);
 field(2,3,"Mix",53,0);

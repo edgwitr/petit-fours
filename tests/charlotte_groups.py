@@ -2,7 +2,7 @@
 from probe_project import LocalProject
 from native_source import fx, host_sections
 
-header='desc:Charlotte Group QA'
+header='desc:Sweets Group QA'
 
 source=host_sections(fx/'charlotte.jsfx')
 head,body=source.split('@block')
@@ -46,7 +46,7 @@ function expect(ok,msg) (
     ) : expect(0[0]==4 && qa_r>0.01,"release");
     qa_phase+=1;
   );
-  // Duo routes A direct and B through stereo Mousse. Test voices before its tail.
+  // Duo routes A direct and B through stereo Pavlova. Test voices before its tail.
   qa_l=qa_r=0;
   loop(256,
     SAMPLE

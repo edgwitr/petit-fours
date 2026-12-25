@@ -7,7 +7,7 @@ r.Main_OnCommand(40859,0)
 assert(r.EnumProjects(-1,'')~=previous and r.CountTracks(0)==0)
 for i=0,3 do r.InsertTrackAtIndex(i,false) end
 local function track(i) return r.GetTrack(0,i) end
-pf.setup {favorites={space='JS: Reverb - Mousse (Petit Fours)'}}
+pf.setup {favorites={space='JS: Petit Fours Reverb - Pavlova'}}
 assert(pf.tracks.select('#2')==1)
 assert(pf.fx.add('eq')==1)
 r.SetTrackSelected(track(0),true)

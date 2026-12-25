@@ -1,4 +1,4 @@
-desc:Petit Fours - Pudding Clarinet (Single reed)
+desc:Petit Fours Single reed - Bonbon Clarinet
 options:gmem=PetitFoursTheme
 tags: instrument single reed
 <? include("recipe.jsfx-inc"); ?>
@@ -52,7 +52,7 @@ dc+=pole*(sum-dc);
 spl0=spl1=(sum-dc)*layer_gain;
 
 @gfx 604 220
-ui_begin(604,220,"CLARINET","PUDDING",0.94,0.67,0.52,0.55,0.20,0.10);
+ui_begin(604,220,"CLARINET","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
 ui_panel(14,56,576,128);
 <? knob(1,62,120,"Breath","%.0f %%",0); ?>;
 <? knob(2,158,120,"Reed","%.0f %%",0); ?>;

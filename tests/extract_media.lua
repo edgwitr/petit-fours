@@ -39,13 +39,13 @@ local a=scan(record('charlotte',rack..wave..ir)..record('patisserie',rack)..
 assert(#a==8 and a[1].state==ir and a[2].pcm==mono and a[3].pcm==stereo)
 assert(a[4].state==floats(1)..wave and a[5].pcm==mono and a[6].pcm==stereo)
 assert(a[7].label:find('Slot 4 音.wav',1,true) and a[8].pcm==mono)
--- Run the registered action through both menus. Pick the first bank as Granita.
+-- Run the registered action through both menus. Pick the first bank as Rice Pudding.
 reaper.GetUserFileNameForRead=function() return true,path end
 reaper.ShowMessageBox=error
 local menus=0
 gfx={init=noop,quit=noop,showmenu=function(labels)
   menus=menus+1
-  assert(labels:find(menus==1 and 'Charlotte' or 'New Granita track'))
+  assert(labels:find(menus==1 and 'Sweets' or 'New Rice Pudding track'))
   return 2
 end}
 pf.extract()

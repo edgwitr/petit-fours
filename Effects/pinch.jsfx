@@ -1,4 +1,4 @@
-desc:Gain - Pinch (Petit Fours)
+desc:Petit Fours Gain - Pound Cake
 options:gmem=PetitFoursTheme
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-pinch.jsfx-inc"); ?>
@@ -23,7 +23,7 @@ spl0 *= gain;
 spl1 *= gain;
 
 @gfx 440 210
-ui_begin(440,210,"PINCH","STEREO GAIN",1,0.89,0.69,0.44706,0.28235,0.13333);
+ui_begin(440,210,"POUND CAKE","STEREO GAIN",1,0.89,0.69,0.44706,0.28235,0.13333);
 
 ui_panel(14,50,412,124);
 <? knob(1,103,111,"Gain","%.1f dB",0); ?>;

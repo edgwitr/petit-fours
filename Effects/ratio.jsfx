@@ -1,4 +1,4 @@
-desc:Petit Fours - Ratio (Mod math)
+desc:Petit Fours Mod math - Kitchen Scale
 options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
@@ -22,7 +22,7 @@ slider5=100*value; sliderchange(16);
 spl0=spl0;
 
 @gfx 520 268
-ui_begin(520,268,"RATIO","MATH",0.96,0.70,0.53,0.56,0.23,0.09);
+ui_begin(520,268,"KITCHEN SCALE","MATH",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_panel(14,50,492,122);
 <? knob(1,137,110,"A","%.1f %%",0); ?>;
 <? knob(2,383,110,"B","%.1f %%",0); ?>;

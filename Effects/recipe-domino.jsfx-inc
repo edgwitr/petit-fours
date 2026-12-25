@@ -1,7 +1,7 @@
 <?
 control(1,"First (dB)",0,-12,12,0.1,"");
 control(2,"Second (dB)",0,-12,12,0.1,"");
-unit(30,"Domino","M/S matrix",16,0,0,0);
+unit(30,"Battenberg","M/S matrix",16,0,0,0);
 field(0,1,"First",-22,0);
 field(1,2,"Second",-22,0);
 _suppress=rack_pass!=2;

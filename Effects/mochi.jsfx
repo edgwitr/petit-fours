@@ -1,4 +1,4 @@
-desc:Tape Stop - Mochi (Petit Fours)
+desc:Petit Fours Tape Stop - Molasses Cookie
 options:gmem=PetitFoursTheme
 tags: stereo tape stop
 <? include("recipe.jsfx-inc"); ?>
@@ -24,7 +24,7 @@ fx.pf_tape_stop(0,spl0,spl1,v1,slider2,v3,v4);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
-ui_begin(604,304,"MOCHI","TAPE STOP",0.88,0.68,1,0.48,0.20,0.57);
+ui_begin(604,304,"MOLASSES COOKIE","TAPE STOP",0.88,0.68,1,0.48,0.20,0.57);
 ui_panel(14,52,576,90);
 ui_dim(); ui_line(32,111,572,111);
 ui_color(); ui_box(32,93,540*fx.speed,18);

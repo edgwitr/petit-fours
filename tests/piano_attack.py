@@ -112,7 +112,7 @@ def softer_partials(code):
 
 
 def rim_reflections(code, gain):
-    """Listen to AM through a short, fixed version of the existing Mousse network."""
+    """Listen to AM through a short, fixed version of the existing Pavlova network."""
     # Unequal paths of 3.4 to 7.6 ms, before applying the decay coefficients.
     paths = (165, 185, 217, 238, 271, 300, 324, 366)
     taps = '\n'.join(f'rim.n{i}=floor({n}*srate/48000+0.5);' for i, n in enumerate(paths))

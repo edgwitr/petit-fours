@@ -36,10 +36,10 @@ current = pairs(lambda mask: mask)
 relaxed = pairs(merged)
 added = relaxed - current
 assert current <= relaxed
-assert (('MIDI', 'Gate'), ('Sugar', 'Pitch')) in added
+assert (('MIDI', 'Gate'), ('Butter', 'Pitch')) in added
 assert (('MIDI', 'Velocity'), ('Plate', 'Gate')) in added
-assert (('Poppy', 'Out'), ('Sugar', 'Pitch')) in current
-assert (('MIDI', 'Gate'), ('Salt', 'Control')) in current
+assert (('Kitchen Timer', 'Out'), ('Butter', 'Pitch')) in current
+assert (('MIDI', 'Gate'), ('Cream Puff', 'Control')) in current
 print('Compatible pairs:', len(current), '->', len(relaxed))
 assert all(src == ('MIDI', 'Gate') or dst == ('Plate', 'Gate') for src, dst in added)
 print('Added from MIDI Gate:', sum(src == ('MIDI', 'Gate') for src, dst in added))
@@ -48,18 +48,18 @@ print('Added by input:', Counter(dst[1] for src, dst in added))
 
 # Compare a receiver-only change with relabelling MIDI Gate as CV everywhere.
 midi = ('MIDI', 'Gate')
-ratio = {('Ratio', 'Input A'), ('Ratio', 'Input B')}
+ratio = {('Kitchen Scale', 'Input A'), ('Kitchen Scale', 'Input B')}
 assert all(inputs[dst] == 6 for dst in ratio)
-assert outputs['Ratio', 'Out'] == 2
+assert outputs['Kitchen Scale', 'Out'] == 2
 before = pairs(lambda mask: mask, {**inputs, **dict.fromkeys(ratio, 2)})
 assert current == before | {(midi, dst) for dst in ratio}
-assert (('Ratio', 'Out'), ('Plate', 'Gate')) not in current
+assert (('Kitchen Scale', 'Out'), ('Plate', 'Gate')) not in current
 send_cv = {(src, dst) for src, dst in added if src == midi}
 receive_cv = added - send_cv
 assert all(dst == ('Plate', 'Gate') for src, dst in receive_cv)
-assert (midi, ('Sift', 'Audio')) in send_cv
+assert (midi, ('Chiffon Cake', 'Audio')) in send_cv
 assert (midi, ('Plate', 'Audio')) not in relaxed
-print('Before Ratio accepted Gate:', len(before), 'MIDI Gate as CV:', len(current | send_cv))
+print('Before Kitchen Scale accepted Gate:', len(before), 'MIDI Gate as CV:', len(current | send_cv))
 
 
 def edges(values, high, low):
@@ -89,7 +89,7 @@ for rate in (48000, 96000):
     print(rate, 'Hz: smoothed gate reaches zero after', len(tail), 'samples')
 
 # Plate Gate latches any positive sample of a held voice for one block.
-# Compare direct CV and Cutter Above 50% with an unconnected Ref.
+# Compare direct CV and Measuring Spoon Above 50% with an unconnected Ref.
 def plate_gate(values, block, threshold):
     return [int(any(x > threshold for x in values[i:i+block]))
             for i in range(0, len(values), block)]
@@ -118,35 +118,35 @@ for name, values, expected in [('near zero', [0, 0.001, 0, 0.001], (2, 0, 0)),
 universal = pairs(lambda mask: 1)
 extra = universal - relaxed
 assert relaxed <= universal
-assert (('Sugar', 'Raw'), ('Plate', 'Audio')) in universal - relaxed
-assert (('Sugar', 'Raw'), ('Sift', 'Audio')) in current
-assert (('Sift', 'Out'), ('Plate', 'Audio')) in current
+assert (('Butter', 'Raw'), ('Plate', 'Audio')) in universal - relaxed
+assert (('Butter', 'Raw'), ('Chiffon Cake', 'Audio')) in current
+assert (('Chiffon Cake', 'Out'), ('Plate', 'Audio')) in current
 # Pre-v6 reconstruction uses the Audio bit to distinguish Out from Raw.
-assert not inputs['Sugar', 'FM'] & 1 and inputs['Sift', 'Audio'] & 1
+assert not inputs['Butter', 'FM'] & 1 and inputs['Chiffon Cake', 'Audio'] & 1
 print('All numeric ports:', len(universal), 'beyond CV/Gate:', len(extra))
 print('Added by input mask:', Counter(inputs[dst] for src, dst in extra))
 dual = {name for (name, port), mask in outputs.items() if port == 'Raw'}
 print('Pre/Post Level:', sorted(dual))
-assert (('Sugar', 'Out'), ('Sift', 'Audio')) in current
-assert (('Sugar', 'Out'), ('Cinnamon', 'FM')) in current
-assert (('Sift', 'Out'), ('Cinnamon', 'FM')) in current
-assert (('Icing', 'Out'), ('Sift', 'Audio')) in current
-assert (('Ratio', 'Out'), ('Plate', 'Audio')) in extra
+assert (('Butter', 'Out'), ('Chiffon Cake', 'Audio')) in current
+assert (('Butter', 'Out'), ('Cream', 'FM')) in current
+assert (('Chiffon Cake', 'Out'), ('Cream', 'FM')) in current
+assert (('Pastry Brush', 'Out'), ('Chiffon Cake', 'Audio')) in current
+assert (('Kitchen Scale', 'Out'), ('Plate', 'Audio')) in extra
 
 assert len(dual) == 7
 for name in dual:
     assert outputs[name, 'Raw'] == 2 and outputs[name, 'Out'] == 3
     assert ((name, 'Raw'), ('Plate', 'Audio')) not in current
-    assert ((name, 'Raw'), ('Sift', 'Audio')) in current
+    assert ((name, 'Raw'), ('Chiffon Cake', 'Audio')) in current
 
 # Compatibility by position alone would map a waveform control to table position.
 def ports(name):
     return [port for owner, port in inputs if owner == name]
 
 
-assert ports('Sugar') == ['Pitch', 'Contour', 'FM']
-assert ports('Cinnamon') == ['Pitch', 'Position', 'FM']
-assert ports('Oat')[1:3] == ['FM', 'Pitch']
+assert ports('Butter') == ['Pitch', 'Contour', 'FM']
+assert ports('Cream') == ['Pitch', 'Position', 'FM']
+assert ports('Chocolate')[1:3] == ['FM', 'Pitch']
 
 # Ordered replacements. Mask overlap is a candidate, never a transfer rule.
 same = different = moved = 0
@@ -170,7 +170,7 @@ def millet_hits(start):
 assert millet_hits(0) == [0, 3, 6]
 assert millet_hits(1) == [1, 4, 7]
 assert [pulse for pulse in millet_hits(0) if pulse >= 1] == [3, 6]
-print('Millet 8/3, joining on pulse 2 (one-based):',
+print('Pie Divider 8/3, joining on pulse 2 (one-based):',
       'per voice', [i+1 for i in millet_hits(1)], 'shared', [i+1 for i in millet_hits(0) if i >= 1])
 
 # Compare block-local phase and whole cycles with absolute sample positions.
@@ -223,8 +223,8 @@ for old, new in permutations(addable, 2):
     for i, j in routes(old, new, 0).items():
         assert inputs[old, ports(old)[i-1]] & inputs[new, ports(new)[j-1]]
     assert all(4 <= int(i) <= 11 for i in routes(old, new, 1).values())
-assert routes('Sugar', 'Cinnamon', 0) == {1: 1, 3: 3}
-assert routes('Sugar', 'Cinnamon', 1) == {str(i): str(i) for i in (4, 6, 7, 8, 9, 10)}
-assert routes('Sugar', 'Oat', 0) == {1: 3, 3: 2}
-assert routes('Sugar', 'Oat', 1) == {'4': '4', '6': '5'}
-assert routes('Peel', 'Oat', 0) == {1: 1}
+assert routes('Butter', 'Cream', 0) == {1: 1, 3: 3}
+assert routes('Butter', 'Cream', 1) == {str(i): str(i) for i in (4, 6, 7, 8, 9, 10)}
+assert routes('Butter', 'Chocolate', 0) == {1: 3, 3: 2}
+assert routes('Butter', 'Chocolate', 1) == {'4': '4', '6': '5'}
+assert routes('Decorating Pen', 'Chocolate', 0) == {1: 1}

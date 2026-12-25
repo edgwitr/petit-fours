@@ -31,4 +31,4 @@ if __name__=='__main__':
     assert len(empty())==END==3286
     for path in sys.argv[1:]:
         verify(next(read_states(Path(path).read_text())))
-    print('Charlotte v16 layout checked')
+    print('Sweets v16 layout checked')

@@ -1,7 +1,7 @@
 <?
 control(1,"Shift (Hz)",32,-500,500,0.1,"");
 control(2,"Mix (%)",55,0,100,1,"");
-unit(37,"Fizz","Freq shift",64,0,0,0);
+unit(37,"Lemon Drop","Freq shift",64,0,0,0);
 field(0,1,"Shift",57,0);
 field(1,2,"Mix",53,0);
 _suppress=rack_pass!=2;

@@ -9,7 +9,7 @@ import sys
 from native_source import fx
 from probe_project import LocalProject
 
-# File stem, persisted sliders, serialized float count. Icing's Out is live.
+# File stem, persisted sliders, serialized float count. Pastry Brush's Out is live.
 panels = {
     'nougat-check.jsfx': ('nougat', range(1, 6), 0),
     'pattern-check.jsfx': ('icing', (1, 4, 5, 6, 7, 8), 68),

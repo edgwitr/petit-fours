@@ -11,7 +11,7 @@ subprocess.run([sys.executable,str(Path(__file__).with_name('audio_lab.py')),str
 (out/'Clips'/'Media').mkdir(parents=True)
 project=(out/'PetitAudioLab.RPP').read_text().split('  <TRACK\n')
 rpp=project[0]
-for i,name in enumerate(['Bells','Bass','Biscuit'],1):
+for i,name in enumerate(['Bells','Bass','Macaron'],1):
     folder=out/'Clips'/f'{i:02d}'
     folder.mkdir(parents=True)
     rpp+=f'  <TRACK\n    NAME "{name}"\n    LAYOUTS "" "Waffle"\n    TRACKHEIGHT 104 0 0 0 0 0\n    SEL 1\n    MAINSEND 1 0\n'

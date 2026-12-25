@@ -1,4 +1,4 @@
-desc:Petit Fours - Sieve (Gate logic)
+desc:Petit Fours Gate logic - Sieve
 options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>

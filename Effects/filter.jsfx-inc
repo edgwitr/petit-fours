@@ -23,7 +23,7 @@ function pf_svf(buf,x,g,damping,mode) (
     mode==0 ? 1 : mode==1 ? 0 : -1);
 );
 
-// Sift hosts supply Hz and resonance in percent.
+// Chiffon Cake hosts supply Hz and resonance in percent.
 function pf_warp(hz,limit) (tan($pi*min(limit,hz/srate)););
 function pf_sift_g(hz) (pf_warp(max(30,hz),0.45););
 function pf_sift_d(percent) (1.5-0.012*percent;);

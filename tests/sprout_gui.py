@@ -6,7 +6,7 @@ from native_source import fx, probe_source
 from probe_project import LocalProject
 
 
-src = probe_source((fx/'sprout.jsfx').read_text(), 'desc:Scone QA')
+src = probe_source((fx/'sprout.jsfx').read_text(), 'desc:Madeleine QA')
 src = src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
 src=src.replace('gfx_showmenu(items)','qa_menu')
 for key in ('x','y','cap'):

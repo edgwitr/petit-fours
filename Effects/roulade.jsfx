@@ -1,4 +1,4 @@
-desc:Rotary - Roulade (Petit Fours)
+desc:Petit Fours Rotary - Cinnamon Roll
 options:gmem=PetitFoursTheme
 tags: stereo rotary
 <? include("recipe.jsfx-inc"); ?>
@@ -30,7 +30,7 @@ fx.pf_rotary(0,spl0,spl1,v1,v2,v3,v4);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
-ui_begin(604,304,"ROULADE","ROTARY",0.88,0.68,1,0.48,0.20,0.57);
+ui_begin(604,304,"CINNAMON ROLL","ROTARY",0.88,0.68,1,0.48,0.20,0.57);
 ui_space(44);
 ui_panel(14,150,576,120);
 <? knob(1,86,211,"Speed","%.1f Hz",1); ?>;

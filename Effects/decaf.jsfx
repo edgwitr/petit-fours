@@ -1,4 +1,4 @@
-desc:Hum removal - Decaf (Petit Fours)
+desc:Petit Fours Hum removal - Hummingbird Cake
 options:gmem=PetitFoursTheme
 tags: stereo hum removal
 <? include("recipe.jsfx-inc"); ?>
@@ -27,7 +27,7 @@ fx.pf_hum_notch(0,spl0,spl1,v1,v2,v3,v4);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
-ui_begin(604,304,"DECAF","HUM REMOVAL",0.88,0.68,1,0.48,0.20,0.57);
+ui_begin(604,304,"HUMMINGBIRD CAKE","HUM REMOVAL",0.88,0.68,1,0.48,0.20,0.57);
 ui_cleanup(49);
 ui_panel(14,150,576,120);
 <? knob(1,86,211,"Mains","%.1f Hz",0); ?>;

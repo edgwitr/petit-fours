@@ -1,4 +1,4 @@
-desc:Single-band EQ - Coulis (Petit Fours)
+desc:Petit Fours Single-band EQ - Financier
 options:gmem=PetitFoursTheme
 tags: filter eq stereo
 <? include("recipe.jsfx-inc"); ?>
@@ -23,7 +23,7 @@ spl0=pf_eq_tick(0,5,spl0);
 spl1=pf_eq_tick(0,7,spl1);
 
 @gfx 500 328
-ui_begin(500,328,"COULIS","EQUALIZER",1,0.51,0.63,0.65,0.12,0.29);
+ui_begin(500,328,"FINANCIER","EQUALIZER",1,0.51,0.63,0.65,0.12,0.29);
 ui_panel(14,51,472,244);
 ui_choice(4,0,0,24,59,113,"Bell");
 ui_choice(4,1,0,137,59,113,"Low shelf");

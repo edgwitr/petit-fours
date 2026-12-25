@@ -1,4 +1,4 @@
-desc:Petit Fours - Icing (Draw LFO)
+desc:Petit Fours Draw LFO - Pastry Brush
 options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
@@ -51,13 +51,13 @@ spl0=spl0;
 @gfx 520 334
 strcpy(#ui_hint,"Out 0-100%    /    Note resets on last key");
 ui_edit_begin();
-ui_begin(520,334,"ICING","DRAW LFO",0.96,0.70,0.53,0.56,0.23,0.09);
+ui_begin(520,334,"PASTRY BRUSH","DRAW LFO",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_pick ? (
   ui_patch_value(4,0); ui_patch_value(5,0); ui_patch_value(6,5);
   ui_patch_value(7,1); ui_patch_value(8,0);
 );
 ui_custom=slider4 || slider5 || slider6!=5 || slider7!=1 || slider8;
-pattern_bank(1);
+pattern_bank(1,"Drawn Ramp","Drawn Gate");
 ui_panel(14,55,492,116);
 slider8 ? ui_knob_sized(7,67,111,"Rate","%.2f Hz",0.01,32,0.01,1,1,1)
         : ui_knob_sized(1,67,111,"Cycle","%.2f beats",0.25,16,0.25,2,0,1);

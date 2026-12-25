@@ -24,7 +24,7 @@ spl0=spl1=0;
 @gfx 540 180
 gfx_setfont(1,"Arial",19); gfx_set(1,1,1);
 gfx_x=20; gfx_y=32; gfx_printf("Tune %d .. %d st    Pitch mismatches %d",lo,hi,bad);
-gfx_x=20; gfx_y=78; gfx_printf("Poppy %d    Cutter %d    Peak %.5f",clocks,gates,peak);
+gfx_x=20; gfx_y=78; gfx_printf("Kitchen Timer %d    Measuring Spoon %d    Peak %.5f",clocks,gates,peak);
 gfx_x=20; gfx_y=124;
 gfx_printf(!bad && lo<hi && gates>0 && clocks>gates && peak>0 ? "PASS" : "Check playback");
 ''')

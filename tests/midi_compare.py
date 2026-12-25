@@ -70,7 +70,7 @@ expect(tapioca_route(15,159,61,90,0,0,4095),61);
 expect(tapioca_route(15,143,61,0,0,0,4095),61);
 gmem[100]=failed+1;
 """
-source = probe_source(src,'desc:Tapioca QA').replace('gmem=PetitFoursTheme','gmem=PetitFoursMidiQA')
+source = probe_source(src,'desc:Cookie Cutter QA').replace('gmem=PetitFoursTheme','gmem=PetitFoursMidiQA')
 trial.effect('pearl-check.jsfx',source.replace('@block',checks+'@block'))
 tracks = []
 for name,params in [('pearl-check.jsfx','50 60 12 1 0 - - - 1')]+modes:

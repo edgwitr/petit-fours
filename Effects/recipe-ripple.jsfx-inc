@@ -2,7 +2,7 @@
 control(1,"Rate (Hz)",0.42,0.05,3,0.01,"");
 control(2,"Depth (ms)",3.5,0,8,0.1,"");
 control(3,"Mix (%)",45,0,100,1,"");
-unit(2,"Ripple","Chorus",0,0,0,0);
+unit(2,"Trifle","Chorus",0,0,0,0);
 field(0,1,"Rate",-3,1);
 field(1,2,"Depth",-4,0);
 field(2,3,"Mix",-2,0);

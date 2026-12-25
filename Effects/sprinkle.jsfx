@@ -1,4 +1,4 @@
-desc:Petit Fours - Sprinkle (Random / hold)
+desc:Petit Fours Random / hold - Cookie Scoop
 options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
@@ -26,7 +26,7 @@ phase+=samplesblock*slider1/srate;
 spl0=spl0;
 
 @gfx 520 268
-ui_begin(520,268,"SPRINKLE","RANDOM / HOLD",0.96,0.70,0.53,0.56,0.23,0.09);
+ui_begin(520,268,"COOKIE SCOOP","RANDOM / HOLD",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_panel(14,50,492,122);
 <? knob(1,137,110,"Rate","%.2f Hz",0); ?>;
 <? knob(2,383,110,"Input","%.1f %%",0); ?>;

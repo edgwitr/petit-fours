@@ -6,7 +6,7 @@ control(4,"Window (ms)",70,15,150,1,":log");
 control(5,"VoiceC (st)",12,-12,12,0.1,"");
 control(6,"VoiceD (st)",-12,-12,12,0.1,"");
 control(7,"Voices",0,0,2,1,"{2 voices,3 voices,4 voices}");
-unit(38,"Opera","Harmony",64,0,0,0);
+unit(38,"Cassata","Harmony",64,0,0,0);
 field(0,1,"VoiceA",55,0);
 field(1,2,"VoiceB",55,0);
 field(2,3,"Mix",53,0);

@@ -1,4 +1,4 @@
-desc:Petit Fours - Glaze (Macro source)
+desc:Petit Fours Macro source - Rolling Pin
 options:gmem=PetitFoursTheme
 <? include("recipe.jsfx-inc"); ?>
 <?
@@ -19,7 +19,7 @@ spl0=spl0;
 spl1=spl1;
 
 @gfx 480 210
-ui_begin(480,210,"GLAZE","MACROS",0.45,0.91,0.77,0.05,0.40,0.33);
+ui_begin(480,210,"ROLLING PIN","MACROS",0.45,0.91,0.77,0.05,0.40,0.33);
 ui_panel(14,50,452,124);
 <? knob(1,72,111,"A","%.1f %%",0); ?>;
 <? knob(2,184,111,"B","%.1f %%",0); ?>;

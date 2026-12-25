@@ -64,7 +64,7 @@ cases.append(honey_steps)
 for src in (2,(2,2)):
     cases.append(records([[3,2,src,1,100,0,0,0,0,0,0,0],sugar],cv=src))
 broken=[records([],gate=PITCH),small[:2]+[2]+small[3:],small[:-2],small[:7]+[9]+small[8:]]
-# Unrecognized patches stay opaque, including the actual former Honey Steps.
+# Unrecognized patches stay opaque, including the actual former Clocked Steps.
 unknown=[[v,*small[1:]] for v in (2,3,5,99)]+[[4,*honey_steps[1:11],*honey_steps[15:]]]
 expected=[]
 chain=''

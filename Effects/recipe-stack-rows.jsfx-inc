@@ -1,7 +1,7 @@
 <?
 // q is the saved row on insert and the working plan on prepare/render.
 // Only render touches per-voice state b. The host handles note stamps.
-generator(1,"Oscillator",4,0,"OSCILLATOR","osc");
+generator(1,"Butter",4,0,"BUTTER","osc");
 stack_field(1,0,2,380,12,osc_tune,osc_tune[2]);
 stack_field(1,1,3,487,100,osc_level,50);
 stack_field(1,2,4,594,100,osc_pan,osc_pan[2]);
@@ -14,7 +14,7 @@ y=pf_stack_tap(b)[0];
 left+=y*pf_pan_gain(-q[4]); right+=y*pf_pan_gain(q[4]);
 <? stack_end();
 
-generator(2,"Flour",3,0,"FLOUR","flour");
+generator(2,"Coconut",3,0,"COCONUT","flour");
 stack_field(2,0,1,410,100,flour_level,flour_level[2]);
 stack_field(2,1,2,545,4,flour_tone,flour_tone[2]);
 stack_hide(2,1,3,1);
@@ -27,7 +27,7 @@ y=pf_noise_tick(b,q[3],b[2])*q[1];
 left+=y; right+=y;
 <? stack_end();
 
-generator(3,"Sift",4,1,"SIFT","sift");
+generator(3,"Chiffon Cake",4,1,"CHIFFON CAKE","sift");
 stack_field(3,0,1,480,4,sift_cutoff,sift_cutoff[2]);
 stack_field(3,1,2,610,100,sift_reso,18);
 stack_field(3,2,4,740,100,sift_mix,sift_mix[2]);
@@ -41,7 +41,7 @@ left=pf_sift_tick(b,left,g,damp,q[3],q[4]);
 right=pf_sift_tick(b+2,right,g,damp,q[3],q[4]);
 <? stack_end();
 
-generator(4,"Coulis",4,1,"COULIS","coulis");
+generator(4,"Financier",4,1,"FINANCIER","coulis");
 stack_field(4,0,1,460,4,eq_freq,eq_freq[2]);
 stack_field(4,1,2,610,18,eq_gain,eq_gain[2]);
 stack_field(4,2,3,760,3,eq_q,eq_q[2]);
@@ -52,7 +52,7 @@ pf_eq_prepare(q+1,q[1],q[2],q[3],q[4]);
 left=pf_eq_tick(q+1,b,left); right=pf_eq_tick(q+1,b+2,right);
 <? stack_end();
 
-generator(5,"Cinnamon",2,0,"CINNAMON","cinnamon");
+generator(5,"Cream",2,0,"CREAM","cinnamon");
 stack_compact();
 stack_field(5,0,1,408,100,wt_position,wt_position[2]);
 stack_field(5,1,2,532,12,osc_tune,osc_tune[2]);
@@ -65,7 +65,7 @@ y=pf_stack_tap(b)[0];
 left+=y*pf_pan_gain(-q[4]); right+=y*pf_pan_gain(q[4]);
 <? stack_end();
 
-generator(6,"Palmier",10,1,"PALMIER","plain");
+generator(6,"Crepe Suzette",10,1,"CREPE SUZETTE","plain");
 stack_field(6,0,1,408,36,palm_drive,palm_drive[2]);
 stack_field(6,1,2,532,100,palm_round,palm_round[2]);
 stack_field(6,2,3,656,100,palm_mix,palm_mix[2]);
@@ -77,7 +77,7 @@ left=pf_fade(left,pf_fold_channel(b,left,q[1],q[2],q[4]),q[3]);
 right=pf_fade(right,pf_fold_channel(b+5,right,q[1],q[2],q[4]),q[3]);
 <? stack_end();
 
-generator(7,"Oat",12,0,"OAT","slice");
+generator(7,"Chocolate",12,0,"CHOCOLATE","slice");
 stack_compact();
 stack_field(7,0,1,384,12,osc_tune,osc_tune[2]);
 stack_field(7,1,2,492,100,osc_level,osc_level[2]);
@@ -95,7 +95,7 @@ b[0] ? (
 );
 <? stack_end();
 
-generator(8,"Cacao",13,0,"CACAO","ingredient");
+generator(8,"Sugar",13,0,"SUGAR","ingredient");
 stack_compact();
 stack_field(8,0,1,384,12,osc_tune,osc_tune[2]);
 stack_field(8,1,2,492,100,osc_level,osc_level[2]);
@@ -110,7 +110,7 @@ y=pf_stack_tap(b)[0];
 left+=y*pf_pan_gain(-q[3]); right+=y*pf_pan_gain(q[3]);
 <? stack_end();
 
-generator(9,"Almond",2,0,"ALMOND","ingredient");
+generator(9,"Filo",2,0,"FILO","ingredient");
 stack_compact();
 stack_field(9,0,1,384,12,osc_tune,osc_tune[2]);
 stack_field(9,1,2,492,100,osc_level,osc_level[2]);
@@ -126,7 +126,7 @@ y=pf_stack_tap(b)[0];
 left+=y*pf_pan_gain(-q[3]); right+=y*pf_pan_gain(q[3]);
 <? stack_end();
 
-generator(10,"Ice",3,0,"ICE","ice");
+generator(10,"Rice",3,0,"RICE","ice");
 stack_compact();
 stack_field(10,0,1,384,12,osc_tune,osc_tune[2]);
 stack_field(10,1,2,492,100,osc_level,osc_level[2]);

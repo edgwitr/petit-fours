@@ -1,4 +1,4 @@
-desc:Frequency Shifter - Fizz (Petit Fours)
+desc:Petit Fours Frequency Shifter - Lemon Drop
 options:gmem=PetitFoursTheme
 tags: stereo freq shift
 <? include("recipe.jsfx-inc"); ?>
@@ -25,7 +25,7 @@ fx.pf_frequency_shift(0,spl0,spl1,v1,v2);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
-ui_begin(604,304,"FIZZ","FREQ SHIFT",0.88,0.68,1,0.48,0.20,0.57);
+ui_begin(604,304,"LEMON DROP","FREQ SHIFT",0.88,0.68,1,0.48,0.20,0.57);
 ui_time(37);
 ui_panel(14,150,576,120);
 <? knob(1,158,211,"Shift","%.1f Hz",0); ?>;

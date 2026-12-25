@@ -5,7 +5,7 @@ control(3,"Upward (%)",50,-95,95,1,"");
 control(4,"Downward (%)",50,-95,95,1,"");
 control(5,"Time (%)",100,25,400,1,":log");
 control(6,"Output (dB)",0,-12,12,0.1,"");
-unit(52,"Meringue","Up-down comp",3,0,0,0);
+unit(52,"Marshmallow","Up-down comp",3,0,0,0);
 field(0,1,"Low",-53,0);
 field(1,2,"High",-42,0);
 field(2,3,"Upward",-44,0);

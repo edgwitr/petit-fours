@@ -1,4 +1,4 @@
--- Disposable saved projects only. One Tart or Granita as the first track FX.
+-- Disposable saved projects only. One Truffle or Rice Pudding as the first track FX.
 local root=debug.getinfo(1,'S').source:match('^@(.+[/\\])')
 local media=dofile(root..'../../Actions/media.lua')
 local r=reaper

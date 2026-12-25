@@ -1,4 +1,4 @@
-desc:Petit Fours - Pudding Piano (Struck string)
+desc:Petit Fours Struck string - Bonbon Piano
 options:gmem=PetitFoursTheme
 tags: instrument struck string
 <? include("recipe.jsfx-inc"); ?>
@@ -41,7 +41,7 @@ pf_body_mode(upper,4400,0.0026,0.36);
 pf_body_mode(upper+5,5900,0.0020,0.32);
 pf_body_mode(upper+10,8100,0.0015,0.19);
 upper_rate=pf_slew(0.055);
-// Crown catches only peaks above -1 dBFS, with no lookahead.
+// Florentine catches only peaks above -1 dBFS, with no lookahead.
 piano_gain=1; ceiling=pf_gain(-1); recovery=pf_slew(0.06);
 // Resonant soundboard shared by all notes, including pedal returns.
 bass_bridge=bridge=board_dc=0;
@@ -431,7 +431,7 @@ piano_gain=pf_crown(piano_gain,abs(piano_out),ceiling,recovery);
 spl0=spl1=piano_out*piano_gain;
 
 @gfx 604 220
-ui_begin(604,220,"PIANO","PUDDING",0.95,0.77,0.43,0.52,0.26,0.08);
+ui_begin(604,220,"PIANO","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
 ui_panel(14,56,576,128);
 <? knob(1,62,120,"Hammer","%.0f %%",0); ?>;
 <? knob(2,158,120,"Strike","%.0f %%",0); ?>;

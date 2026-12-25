@@ -1,4 +1,4 @@
-"""Open the muted test project, wait for the first Sift to disappear.
+"""Open the muted test project, wait for the first Chiffon Cake to disappear.
 Save, undo Edit FX (skip Close FX chain), save, redo and save.
 Run --check PROJECT with timestamped Backups, then close.
 """
@@ -9,7 +9,7 @@ import sys
 from probe_project import LocalProject
 
 
-header='desc:Charlotte Sift Undo QA'
+header='desc:Sweets Chiffon Cake Undo QA'
 
 if '--check' in sys.argv:
     path=Path(sys.argv[sys.argv.index('--check')+1])
@@ -21,7 +21,7 @@ if '--check' in sys.argv:
         assert v[0]==16 and v[LANE:LANE+2]==([1,2] if present else [2,0]),file
         assert v[ROWS+1]==(760 if present else 0) and v[ROWS+9]==1200,file
         assert v[LINKS+40]==1 and abs(v[LINKS+41]+0.55)<1e-6,file
-    print('Sift removal, Undo and Redo preserved the second Sift')
+    print('Chiffon Cake removal, Undo and Redo preserved the second Chiffon Cake')
     sys.exit()
 
 src=probe_source((fx/'charlotte.jsfx').read_text(), header)

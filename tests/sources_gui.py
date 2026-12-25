@@ -6,8 +6,8 @@ from probe_project import LocalProject
 trial = LocalProject("LinkQA")
 header='desc:Source links QA'
 trial.effect("sources-check.jsfx", header+'''
-slider1:0<0,100,0.01>Sugar
-slider2:0<0,100,0.01>Yeast
+slider1:0<0,100,0.01>Butter
+slider2:0<0,100,0.01>Piping Bag
 @init
 lo1=lo2=100;
 hi1=hi2=peak=0;
@@ -21,13 +21,13 @@ spl0=spl1=0;
 gfx_setfont(1,"Arial",20);
 gfx_set(1,1,1);
 gfx_x=30; gfx_y=50;
-gfx_printf("Sugar      %.2f .. %.2f     now %.2f",lo1,hi1,slider1);
+gfx_printf("Butter      %.2f .. %.2f     now %.2f",lo1,hi1,slider1);
 gfx_x=30; gfx_y=100;
-gfx_printf("Yeast    %.2f .. %.2f     now %.2f",lo2,hi2,slider2);
+gfx_printf("Piping Bag    %.2f .. %.2f     now %.2f",lo2,hi2,slider2);
 gfx_x=30; gfx_y=150;
 gfx_printf("Audio peak %.5f",peak);
 ''')
-project=(fx.parent/'Examples/Sesame.RPP').read_text().replace('Sesame / Position + Milk / Blend','Source links QA')
+project=(fx.parent/'Examples/Sesame.RPP').read_text().replace('Muffin Tin / Position + Whisk / Blend','Source links QA')
 chain='''      SHOW 3
       LASTSEL 2
       BYPASS 0 0 0

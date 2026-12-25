@@ -1,4 +1,4 @@
-desc:Stereo Meter - Spatula (Petit Fours)
+desc:Petit Fours Stereo Meter - Lunettes
 options:gmem=PetitFoursTheme
 tags: utility stereo gain meter
 <? include("recipe.jsfx-inc"); ?>
@@ -33,7 +33,7 @@ over_r=abs(spl1)>=1 ? srate : max(0,over_r-1);
 
 @gfx 520 362
 peak_l=0[4]; peak_r=0[5]; power_l=0[6]; power_r=0[7]; cross_lr=0[8];
-ui_begin(520,362,"SPATULA","STEREO TOOLS",1,0.89,0.69,0.44706,0.28235,0.13333);
+ui_begin(520,362,"LUNETTES","STEREO TOOLS",1,0.89,0.69,0.44706,0.28235,0.13333);
 
 ui_panel(14,49,492,121);
 <? knob(1,74,108,"Gain","%.1f dB",0); ?>;

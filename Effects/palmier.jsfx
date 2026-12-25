@@ -1,4 +1,4 @@
-desc:Wavefolder - Palmier (Petit Fours)
+desc:Petit Fours Wavefolder - Crepe Suzette
 options:gmem=PetitFoursTheme
 tags: stereo wavefolder
 <? include("recipe.jsfx-inc"); ?>
@@ -34,7 +34,7 @@ spl0=pf_fade(spl0,fx.left,v3);
 spl1=pf_fade(spl1,fx.right,v3);
 
 @gfx 530 310
-ui_begin(530,310,"PALMIER","WAVEFOLDER",0.84,0.67,1,0.45,0.24,0.62);
+ui_begin(530,310,"CREPE SUZETTE","WAVEFOLDER",0.84,0.67,1,0.45,0.24,0.62);
 ui_motion(22,0,slider1,slider2*0.01,slider4);
 ui_panel(14,155,502,120);
 <? voice_knob(1,81,217); ?>;

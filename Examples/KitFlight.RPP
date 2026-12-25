@@ -1,7 +1,7 @@
 <REAPER_PROJECT 0.1 "7.35" 0
   TEMPO 100 4 4
   <TRACK
-    NAME "Biscuit / Crisp"
+    NAME "Macaron / Crisp"
     VOLPAN 0.75 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
@@ -61,7 +61,7 @@
     >
   >
   <TRACK
-    NAME "Biscuit / Deep"
+    NAME "Macaron / Deep"
     VOLPAN 0.75 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
@@ -121,7 +121,7 @@
     >
   >
   <TRACK
-    NAME "Biscuit / Dry"
+    NAME "Macaron / Dry"
     VOLPAN 0.75 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
@@ -181,7 +181,7 @@
     >
   >
   <TRACK
-    NAME "Biscuit / Alloy"
+    NAME "Macaron / Alloy"
     VOLPAN 0.75 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN

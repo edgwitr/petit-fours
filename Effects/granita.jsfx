@@ -1,4 +1,4 @@
-desc:Petit Fours - Granita (Granular Sampler)
+desc:Petit Fours Granular Sampler - Rice Pudding
 options:gmem=PetitFoursTheme
 tags: instrument sampler
 <? include("recipe.jsfx-inc"); ?>
@@ -37,7 +37,7 @@ pf_capture_tick(slider1*0.01,slider4,slider2,cap_gain);
 
 @gfx 520 316
 strcpy(#ui_hint," ");
-ui_begin(520,316,"GRANITA","GRANULAR",0.96,0.70,0.53,0.56,0.23,0.09);
+ui_begin(520,316,"RICE PUDDING","GRANULAR",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_panel(14,50,492,122);
 <? knob(1,76,110,"Position","%.1f %%",0); ?>;
 <? knob(2,198,110,"Root","%.0f",0); ?>;

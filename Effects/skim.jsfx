@@ -1,4 +1,4 @@
-desc:DC cut - Skim (Petit Fours)
+desc:Petit Fours DC cut - Shortbread
 options:gmem=PetitFoursTheme
 tags: stereo dc cut
 <? include("recipe.jsfx-inc"); ?>
@@ -27,7 +27,7 @@ fx.pf_dc_cut(0,spl0,spl1,v1,v2);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
-ui_begin(604,304,"SKIM","DC CUT",0.88,0.68,1,0.48,0.20,0.57);
+ui_begin(604,304,"SHORTBREAD","DC CUT",0.88,0.68,1,0.48,0.20,0.57);
 ui_cleanup(48);
 ui_panel(14,150,576,120);
 <? knob(1,158,211,"Cutoff","%.1f Hz",1); ?>;

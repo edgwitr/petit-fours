@@ -1,4 +1,4 @@
-desc:Gate / Expander - Shell (Petit Fours)
+desc:Petit Fours Gate / Expander - Fortune Cookie
 options:gmem=PetitFoursTheme
 tags: dynamics stereo gate / expander
 <? include("recipe.jsfx-inc"); ?>
@@ -24,7 +24,7 @@ gr=-pf_db(gain);
 spl0*=gain; spl1*=gain;
 
 @gfx 660 302
-ui_begin(660,302,"SHELL","GATE / EXPANDER",0.52,0.88,0.79,0.14,0.44,0.35);
+ui_begin(660,302,"FORTUNE COOKIE","GATE / EXPANDER",0.52,0.88,0.79,0.14,0.44,0.35);
 ui_reduction(660,gr);
 ui_panel(14,106,632,122);
 <? knob(1,70,166,"Threshold","%.1f dB",0); ?>;

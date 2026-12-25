@@ -2,7 +2,7 @@
 control(1,"Input (dB)",0,-12,24,0.1,"");
 control(2,"Ceiling (dB)",-1,-24,0,0.1,"");
 control(3,"Softness (%)",0,0,100,1,"");
-unit(18,"Shard","Clipper",0,0,0,0);
+unit(18,"Biscotti","Clipper",0,0,0,0);
 field(0,1,"Input",-41,0);
 field(1,2,"Ceiling",-42,0);
 field(2,3,"Softness",-2,0);

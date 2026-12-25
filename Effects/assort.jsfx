@@ -1,4 +1,4 @@
-desc:Stereo FX rack - Assort (Petit Fours)
+desc:Petit Fours Stereo FX rack - Dobos Torte
 options:maxmem=66060288 gmem=PetitFoursTheme
 tags: stereo modulation rack
 <? include("recipe.jsfx-inc"); ?>
@@ -15,7 +15,7 @@ control(9,"Macro 6 (%)",0,0,100,0.1,"");
 control(10,"Macro 7 (%)",0,0,100,0.1,"");
 control(11,"Macro 8 (%)",0,0,100,0.1,"");
 ?>
-slider12:/amp_models:none:-Ganache IR file
+slider12:/amp_models:none:-Baked Alaska IR file
 slider13:0<0,1,1{Stereo,Mono sum}>-IR channels
 import order.jsfx-inc
 import pool.jsfx-inc
@@ -118,7 +118,7 @@ spl1=outg*box.right;
 slider_show(slider12,pf_ir_needed && (!pf_ir_external() || ir_browse)); slider_show(slider13,pf_ir_needed);
 !ui_prev ? ui_cell=0;
 ui_edit_begin();
-ui_begin(860,740,"ASSORT","FX RACK",1,0.68,0.54,0.58,0.21,0.11);
+ui_begin(860,740,"DOBOS TORTE","FX RACK",1,0.68,0.54,0.58,0.21,0.11);
 ui_read_drop();
 layer_pair ? candy_fx_layers(160,190) : targets_macro ? (
   candy_targets_begin(14,50);

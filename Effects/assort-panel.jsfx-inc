@@ -77,7 +77,7 @@ function candy_lane(side,x,top) local(lane,other,n,i,y,id,q,m,h,dest,linked) (
 function candy_source_label(n) local(k) (
   n>8 ? (
     k=pf_box_kind(patch,n-9);
-    sprintf(#from,"%s %c",k==2 ? "Sesame" : k==3 ? "Icing" : k==4 ? "Ratio" : "LFO",56+n);
+    sprintf(#from,"%s %c",k==2 ? "Muffin Tin" : k==3 ? "Pastry Brush" : k==4 ? "Kitchen Scale" : "Whisk",56+n);
   ) : n ? sprintf(#from,"M%d",n) : strcpy(#from,"Zero");
 );
 function candy_source_menu(x,y,limit) local(j,m,n) (
@@ -290,7 +290,7 @@ function candy_modulators(fx_state,sources,left,top,title) local(i,q,r,k,j,y,m,a
       i+=1;
     );
     available>=0 && candy_button(left+265,top+6,132,"+ Add mod",0) ? (
-      m=ui_popup(left+265,top+31,"LFO|Sesame|Icing|Ratio");
+      m=ui_popup(left+265,top+31,"Whisk (LFO)|Muffin Tin|Pastry Brush|Kitchen Scale");
       m ? (pf_box_mod(patch,available,m); m>1 ? box_edit=available+1; ui_changed(););
     );
   );
@@ -367,11 +367,11 @@ function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,e,mode,label,skip,has_m
 );
 function candy_factory(x,y,label) local(menu_pick) (
   candy_button(x,y,147,label,0) ? (
-    menu_pick=ui_popup(x,y+25,"Peach Melba|Carousel|Sugar Glass||Empty rack|Praline Sundae|Sugar Dip (key 3/4)|Honey Twist|Reel Cream|Ginger Snap|Sugar Rush|Cafe Creme|Mille Stripe|Sugar Pump|Sugar Gate|Cocoa Dust|Almond Swirl|Sugar Key (key 3/4)|Sugar Note|Praline Arc");
+    menu_pick=ui_popup(x,y+25,"Filter Bloom|Parallel Swings|Glass Ring||Empty rack|Warm Echo|Sidechain Duck (key 3/4)|Folded Resonance|Worn Reel|Drum Punch|Reverse Scatter|Rotary Vowels|Stepped Filter|Beat Pump|Half Beat Gate|High Band Drive|Soft to Fold|Key Pump (key 3/4)|MIDI Pump|Curve Sweep");
     menu_pick ? (pf_box_patch(patch,menu_pick); box_removed=-1; selected=candy_page=box_edit=paint=ui_cell=0; reset_state=1; ui_changed(););
   );
 );
-// Both rack hosts use the same selector, list and navigation. Charlotte
+// Both rack hosts use the same selector, list and navigation. Sweets
 // emits its voice destinations before calling candy_targets().
 function candy_targets_begin(x,y) local(i) (
   ui_panel(x,y,832,452);

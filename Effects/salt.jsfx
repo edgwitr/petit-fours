@@ -1,4 +1,4 @@
-desc:VCA - Salt (Petit Fours)
+desc:Petit Fours VCA - Cream Puff
 options:gmem=PetitFoursTheme
 tags: routing
 <? include("recipe.jsfx-inc"); ?>
@@ -17,6 +17,6 @@ x+=k*(slider1*0.01-x);
 spl0=pf_vca(spl0,x); spl1=pf_vca(spl1,x);
 
 @gfx 520 210
-ui_begin(520,210,"SALT","VCA",0.96,0.70,0.53,0.56,0.23,0.09);
+ui_begin(520,210,"CREAM PUFF","VCA",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_panel(14,50,492,122);
 <? knob(1,260,110,"Gain","%.1f %%",0); ?>;

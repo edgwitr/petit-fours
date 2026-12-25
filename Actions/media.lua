@@ -88,7 +88,7 @@ local function tape(s)
   return {sample(s,9,n,hz,1,'Tape')}
 end
 
--- Tiramisu v4: map, seven sparse user slots. file_string is byte counted
+-- Rocky Road v4: map, seven sparse user slots. file_string is byte counted
 -- and padded to whole 32-bit cells. Never open a link from another project.
 local prefix=2+32*(8+3)
 local mapSize=prefix+32*15
@@ -207,8 +207,8 @@ local readers={slice=tape,granita=tape,tiramisu=multisample,
   charlotte=rack,patisserie=rack,cinnamon=function(s) return {wave(s:sub(5))} end}
 local irHosts={ganache=true,assort=true,charlotte=true}
 M.irHosts=irHosts
-local names={charlotte='Charlotte',patisserie='Patisserie',assort='Assort',
-  slice='Tart',granita='Granita',tiramisu='Tiramisu',cinnamon='Churro',ganache='Ganache'}
+local names={charlotte='Sweets',patisserie='Patisserie',assort='Dobos Torte',
+  slice='Truffle',granita='Rice Pudding',tiramisu='Rocky Road',cinnamon='Cream Horn',ganache='Baked Alaska'}
 M.names=names
 function M.scan(path,visit)
   local f <close> = assert(io.open(path,'rb'))
@@ -259,10 +259,10 @@ end
 -- New instruments get one full-range zone, without the source patch or path.
 local function instrument(asset,name)
   if name=='slice' or name=='granita' then
-    assert(asset.ch==1,'Choose Tiramisu for stereo')
+    assert(asset.ch==1,'Choose Rocky Road for stereo')
     return string.pack('<ff',asset.n,asset.hz)..asset.pcm
   end
-  assert(name=='tiramisu' and asset.n<=576000,'Tape exceeds Tiramisu capacity')
+  assert(name=='tiramisu' and asset.n<=576000,'Tape exceeds Rocky Road capacity')
   local map=string.pack('<ffffffffff',4,1,2,0,127,1,127,60,0,0)..
     string.rep('\0',4*(prefix-10))..string.pack('<f',1)..string.rep('\0',4*(mapSize-prefix-1))
   return map..string.pack('<fffI4',asset.n,asset.hz,asset.ch,10)..'Sample.wav\0\0'..asset.pcm..string.rep('\0',24)

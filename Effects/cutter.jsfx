@@ -1,4 +1,4 @@
-desc:Petit Fours - Cutter (Comparator)
+desc:Petit Fours Comparator - Measuring Spoon
 options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
@@ -25,7 +25,7 @@ sliderchange(32);
 spl0=spl0; spl1=spl1;
 
 @gfx 520 332
-ui_begin(520,332,"CUTTER","COMPARATOR",0.96,0.70,0.53,0.56,0.23,0.09);
+ui_begin(520,332,"MEASURING SPOON","COMPARATOR",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_panel(14,50,492,244);
 ui_choice(4,0,0,21,60,240,"Above"); ui_choice(4,1,0,261,60,240,"Below");
 ui_signed_meter(79,111,"In",slider1*0.01);

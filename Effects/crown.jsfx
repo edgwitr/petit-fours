@@ -1,4 +1,4 @@
-desc:Peak Limiter - Crown (Petit Fours)
+desc:Petit Fours Peak Limiter - Florentine
 options:gmem=PetitFoursTheme
 tags: dynamics stereo peak limiter
 <? include("recipe.jsfx-inc"); ?>
@@ -28,7 +28,7 @@ gr=-pf_db(gain);
 spl0*=gain; spl1*=gain;
 
 @gfx 480 264
-ui_begin(480,264,"CROWN","PEAK LIMITER",1,0.8,0.45,0.52,0.31,0.09);
+ui_begin(480,264,"FLORENTINE","PEAK LIMITER",1,0.8,0.45,0.52,0.31,0.09);
 ui_reduction(480,gr);
 ui_panel(14,106,452,122);
 <? knob(1,92,166,"Input","%.1f dB",0); ?>;

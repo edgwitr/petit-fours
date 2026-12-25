@@ -3,7 +3,7 @@ control(1,"Brake (ms)",360,20,750,1,":log");
 control(2,"Stop (%)",0,0,100,1,"");
 control(3,"Mix (%)",100,0,100,1,"");
 control(4,"Start (ms)",120,20,750,1,":log");
-unit(54,"Mochi","Tape Stop",64,0,0,0);
+unit(54,"Molasses Cookie","Tape Stop",64,0,0,0);
 field(0,1,"Brake",54,1);
 field(1,2,"Stop",75,0);
 field(2,3,"Mix",53,0);

@@ -1,4 +1,4 @@
-desc:Petit Fours - Yeast (MIDI ADSR)
+desc:Petit Fours MIDI ADSR - Piping Bag
 options:gmem=PetitFoursTheme
 tags: modulation
 <? include("recipe.jsfx-inc"); ?>
@@ -40,7 +40,7 @@ remaining-=1;
 remaining==0 ? (slider6=100*value; sliderchange(32););
 
 @gfx 520 230
-ui_begin(520,230,"YEAST","MIDI ADSR",0.96,0.70,0.53,0.56,0.23,0.09);
+ui_begin(520,230,"PIPING BAG","MIDI ADSR",0.96,0.70,0.53,0.56,0.23,0.09);
 ui_panel(14,50,492,122);
 <? knob(1,76,110,"Attack","%.0f ms",1); ?>;
 <? knob(2,198,110,"Decay","%.0f ms",1); ?>;

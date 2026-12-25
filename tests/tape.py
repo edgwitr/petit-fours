@@ -103,7 +103,7 @@ qa_i<2*qa_beat ? (
 qa_ok=qa_phase==3 && qa_i==2*qa_beat && !qa_bad && qa_peak<=0.500001 &&
   qa_err<0.000001 && !qa_stop && qa_live==0.5 && abs(qa_min-0.05)<0.00001 &&
   qa_max>0.499 && qa_on>0.499 && qa_off<0.001 &&
-  match("*Tape Stop - Mochi*",pf_fx_menu());
+  match("*Tape Stop - Molasses Cookie*",pf_fx_menu());
 gfx_set(1,1,1); gfx_setfont(1,"Arial",18); gfx_x=12; gfx_y=18;
 gfx_printf("HOST   %s    Stop %.5f    Live %.5f    Peak %.5f",qa_ok?"PASS":"CHECK",qa_stop,qa_live,qa_peak);
 gfx_x=12; gfx_y=58; gfx_printf("Pump %.5f / %.5f    Gate %.5f / %.5f",qa_min,qa_max,qa_on,qa_off);

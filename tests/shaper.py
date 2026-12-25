@@ -175,7 +175,7 @@ qa_n==1 ? (
     extra='''
 qa_other=pf_box_curve(patch,2);
 qa_ok*=qa_other[48]==1 && patch[8]==55 && patch[20]==55 &&
-  (qa_loaded || qa_preset) && match("*Shaper - Marzipan",pf_fx_menu());
+  (qa_loaded || qa_preset) && match("*Shaper - Churro",pf_fx_menu());
 ''' if rack else ''
     code+='''
 qa_ok=abs(qa_q[81]+0.175)<0.00001 && qa_q[146]==-0.5 && abs(qa_q[243]+0.25)<0.00001 && abs(qa_q[259]+0.5)<0.00001 &&

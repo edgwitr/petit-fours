@@ -1,7 +1,7 @@
-"""Build a silent REAPER link test from the Honey Steps graph. Run patisserie_out.lua on it."""
+"""Build a silent REAPER link test from the Clocked Steps graph. Run patisserie_out.lua on it."""
 from patisserie import honey_steps,patch
 import tempfile
-# Keep Molasses (6) and Millet (2) active but disconnect Plate audio.
+# Keep Spatula (6) and Pie Divider (2) active but disconnect Plate audio.
 graph=honey_steps.copy()
 graph[9:15]=[0,1,6,1,2,1]
 with tempfile.NamedTemporaryFile(mode='w',prefix='PlateOut',suffix='.RPP',delete=False) as f:

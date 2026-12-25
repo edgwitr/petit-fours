@@ -1,4 +1,4 @@
-desc:Petit Fours - Puff (Noise layer)
+desc:Petit Fours Noise layer - Lamington
 options:gmem=PetitFoursTheme
 tags: instrument synth layer
 <? include("recipe.jsfx-inc"); ?>
@@ -42,7 +42,7 @@ spl0+=layer;
 spl1+=layer;
 
 @gfx 660 264
-ui_begin(660,264,"PUFF","NOISE",0.53,0.89,0.77,0.05,0.40,0.33);
+ui_begin(660,264,"LAMINGTON","NOISE",0.53,0.89,0.77,0.05,0.40,0.33);
 ui_panel(14,50,632,48);
 ui_choice(1,0,2,26,59,198,"Soft");
 ui_choice(1,1,2,228,59,198,"White");

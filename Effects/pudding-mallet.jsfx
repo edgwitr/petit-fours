@@ -1,4 +1,4 @@
-desc:Petit Fours - Pudding Mallet (Modal bars)
+desc:Petit Fours Modal bars - Bonbon Mallet
 options:gmem=PetitFoursTheme
 tags: instrument modal percussion
 <? include("recipe.jsfx-inc"); ?>
@@ -142,7 +142,7 @@ loop(voices,
 spl0=spl1=sum*layer_gain;
 
 @gfx 604 260
-ui_begin(604,260,"MALLET","PUDDING",0.95,0.77,0.43,0.52,0.26,0.08);
+ui_begin(604,260,"MALLET","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
 ui_choice(1,0,0,14,54,144,"Xylophone");
 ui_choice(1,1,0,158,54,144,"Marimba");
 ui_choice(1,2,0,302,54,144,"Vibraphone");

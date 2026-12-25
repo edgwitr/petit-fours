@@ -2,7 +2,7 @@
 control(1,"Frequency (Hz)",220,40,2000,1,":log");
 control(2,"Feedback (%)",55,-95,95,1,"");
 control(3,"Mix (%)",40,0,100,1,"");
-unit(21,"Honeycomb","Comb",10,0,0,0);
+unit(21,"Honeycomb Toffee","Comb",10,0,0,0);
 field(0,1,"Frequency",-47,1);
 field(1,2,"Feedback",-44,0);
 field(2,3,"Mix",-2,0);

@@ -1,4 +1,4 @@
-desc:Petit Fours - Cassata (Stereo synth)
+desc:Petit Fours Stereo synth - Palmier
 options:gmem=PetitFoursTheme
 tags: instrument synth polyphonic stereo
 <? include("recipe.jsfx-inc"); ?>
@@ -146,7 +146,7 @@ function mint_matrix() local(i,j,x,y) (
 );
 gfx_ext_flags&1 ? pf_embed_macros(0.43,0.93,0.76,0.06,0.38,0.29) : (
 ui_edit_begin();
-ui_begin(940,780,"CASSATA","STEREO SYNTH",0.43,0.93,0.76,0.06,0.38,0.29);
+ui_begin(940,780,"PALMIER","STEREO SYNTH",0.43,0.93,0.76,0.06,0.38,0.29);
 pf_poly_tab(116,0,"MAIN"); pf_poly_tab(232,1,"MODULATION");
 !page ? (
   mint_osc(0,52); mint_osc(1,178);

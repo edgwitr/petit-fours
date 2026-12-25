@@ -1,7 +1,7 @@
 <?
 control(1,"Left (ms)",0,0,20,0.01,"");
 control(2,"Right (ms)",7,0,20,0.01,"");
-unit(32,"Taffy","Stereo delay",16,0,0,0);
+unit(32,"Sandwich Cookie","Stereo delay",16,0,0,0);
 field(0,1,"Left",-52,0);
 field(1,2,"Right",-52,0);
 _suppress=rack_pass!=2;

@@ -5,7 +5,7 @@ import media.jsfx-inc
 import grain.jsfx-inc
 
 @init
-// 48 kHz stereo test fixture. Planar copies allow two independent Granita voices.
+// 48 kHz stereo test fixture. Planar copies allow two independent Rice Pudding voices.
 left=64; right=left+96000; n=96000; hop=960;
 i=0;
 loop(n,

@@ -127,7 +127,7 @@ function ui_wave_select(slot,position,x,y,w) (
 );
 function ui_wave_dialog() (
   ui_panel(14,50,632,270);
-  ui_caption(25,77,"CINNAMON");
+  ui_caption(25,77,"CREAM");
   ui_dim(); ui_text(25,183,"User edits affect",3,0);
   ui_text(25,201,"all User oscillators",3,0);
   ui_text(25,219,"in this synth.",3,0);

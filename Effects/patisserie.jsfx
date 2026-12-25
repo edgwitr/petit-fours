@@ -1,4 +1,4 @@
-desc:Petit Fours - Patisserie (Modular synth)
+desc:Petit Fours Modular synth - Patisserie
 options:maxmem=10485760 gmem=PetitFoursTheme
 tags: instrument modular synth
 <? include("recipe.jsfx-inc"); ?>
@@ -139,9 +139,9 @@ load_error>0 ? sprintf(#ui_hint,"Patch needs %d slots. Reopen in a larger build.
 load_error ? strcpy(#ui_hint,"Invalid or unsupported patch. Check the original before saving.") :
 strcpy(#ui_hint,!patch_ok ? "Invalid patch. Check connections." :
   adding ? "Choose a module to add it to the patch." :
-  slider3 && !model[2] ? "Add Sugar, connect it to Bowl, then press Run." :
+  slider3 && !model[2] ? "Add Butter, connect it to Bowl, then press Run." :
   slider3 ? "Auto uses one voice. Play the project or use Run. MIDI outputs are idle." :
-  can_start_keys() ? "Select Bowl, add Sugar and Salt, then tap Test A3." :
+  can_start_keys() ? "Select Bowl, add Butter and Cream Puff, then tap Test A3." :
   !model[1] && !cv_src && !gate_src ? "Select Plate and choose an audio input." :
   "Select a source in I/O or use Route to... for multiple destinations.");
 ui_edit_begin();

@@ -25,7 +25,7 @@ function qa_patch(pick) local(a,b,c,d,r) (
     pastry_bind(b,6,2,20); pastry_bind(b,8,2,24);
     ui_patch_value(4,35); ui_patch_value(5,20);
   ) : pick==3 ? (
-    // Marble Swirl: complementary oscillators share a moving crossfade.
+    // Marble Pinwheel Cookie: complementary oscillators share a moving crossfade.
     a=pastry_add(1); b=pastry_add(8); c=pastry_add(12); d=pastry_add(13);
     r=pastry_row(model,b); r[5]=70; r[6]=12;
     r=pastry_row(model,c); r[5]=1; r[6]=4;
@@ -125,7 +125,7 @@ qa_frame==1 ? (
     pastry_empty(model); qa_idx+=1;
   );
   check(snapshot[0]==5347,"guard"); snapshot[0]=0;
-  // Ratio reads the same smoothed Gate as Salt, without converting it to a trigger.
+  // Kitchen Scale reads the same smoothed Gate as Cream Puff, without converting it to a trigger.
   pastry_add(1); pastry_add(10); pastry_add(3);
   check(pastry_try(2,1,midi_gate,1) && pastry_try(2,2,midi_velocity,1) &&
     pastry_try(3,1,1,1) && pastry_try(3,2,2,1) && pastry_try(pastry_bowl(),3,3,1) &&
@@ -227,7 +227,7 @@ qa_frame==1 ? (
   check(!pastry_insert_sift(2,1,1) && pastry_input(model,2,1)==4,"insertFull");
   pastry_empty(model); rebuild=1;
   // Expected step sets also checked in tests/rhythm.lua. Sample the real
-  // Poppy output high twice and low once, without waiting for host tempo.
+  // Kitchen Timer output high twice and low once, without waiting for host tempo.
   pastry_add(15); pastry_add(22); pastry_add(22); pastry_add(23);
   qa_m=pastry_row(model,2); qa_div=pastry_row(model,3); qa_op=pastry_row(model,4);
   qa_div[5]=4; qa_div[6]=1; qa_op[5]=2;
@@ -284,7 +284,7 @@ qa_frame==1 ? (
     && !pf_millet(qa_reference,1,1,4,1,0),"resetEdge");
   memset(qa_reference,0,5);
   slider3=0; pastry_transport(0); pastry_empty(model); rebuild=1;
-  // Sesame masks the clock. Adjacent hits still have separate rising edges.
+  // Muffin Tin masks the clock. Adjacent hits still have separate rising edges.
   pastry_add(15); pastry_add(11); pastry_add(23); pastry_add(27);
   pastry_add(24); pastry_add(26); pastry_add(1); pastry_add(25); pastry_add(13);
   qa_seq=pastry_pattern(model,2); qa_seq[3]=4;
@@ -354,7 +354,7 @@ qa_frame==1 ? (
   pf_midi_event(128,69,0); render(ceil(srate*0.03));
   check(!0[0] && !render(128),"bareOff");
 
-  // Same oscillator, now shaped by Sugar -> Sift -> Salt -> Bowl.
+  // Same oscillator, now shaped by Butter -> Chiffon Cake -> Cream Puff -> Bowl.
   pastry_add(9); pastry_add(2); pastry_add(3);
   qa_env=pastry_row(model,3); qa_env[8]=500;
   check(qa_env[1]==midi_gate && pastry_input(model,4,2)==midi_gate,"initialGates");
@@ -371,7 +371,7 @@ qa_frame==1 ? (
   check(abs(signals[pastry_bowl()]-signals[1]-signals[4])<0.00001,"bothHeld");
   pf_midi_event(128,69,0); render(ceil(srate*0.03));
   pf_midi_event(176,120,0);
-  // A raw split stays raw. Add a real Gate-controlled Salt to stop
+  // A raw split stays raw. Add a real Gate-controlled Cream Puff to stop
   // just that branch, leaving the other envelope untouched.
   check(audible[3] && !signals[midi_gate],"wiredPlan");
   pf_midi_event(144,69,32); render(ceil(srate*0.06));
@@ -397,7 +397,7 @@ qa_frame==1 ? (
   check(!0[0] && !render(128),"unusedEnvelope");
   pastry_remove(4); pastry_try(pastry_plate(),1,pastry_bowl(),1);
   pastry_try(pastry_bowl(),1,1,1);
-  // Repeat the same note, moving Yeast past Sift during the second tail.
+  // Repeat the same note, moving Piping Bag past Chiffon Cake during the second tail.
   // Capture one second: 500 ms to -60 dB, then down to the voice cutoff.
   qa_pass_index=0; qa_max_error=0;
   loop(2,
@@ -468,12 +468,12 @@ src+='''
     qa_j=2;
     loop(4,
       qa_phase=states+object_width*(qa_j-1);
-      check(abs(qa_phase[0]*srate-qa_hz)<0.01,qa_j==2 ? "Sugar" : qa_j==3 ? "Cinnamon" : qa_j==4 ? "Cacao" : "Almond");
+      check(abs(qa_phase[0]*srate-qa_hz)<0.01,qa_j==2 ? "Butter" : qa_j==3 ? "Cream" : qa_j==4 ? "Sugar" : "Filo");
       qa_j+=1;
     );
-    check(abs(qa_ice_step*srate-qa_hz)<0.01,"Ice");
+    check(abs(qa_ice_step*srate-qa_hz)<0.01,"Rice");
     qa_cursor=states+object_width*6;
-    check(abs(qa_cursor[4]*srate/48000*261.625565-qa_hz)<0.01,"Oat");
+    check(abs(qa_cursor[4]*srate/48000*261.625565-qa_hz)<0.01,"Chocolate");
     pf_midi_event(176,120,0); qa_i+=1;
   );
   // Disconnect absolute Pitch. Full velocity at +12 st doubles A4.

@@ -1,4 +1,4 @@
-desc:Petit Fours - Charlotte (Rack Synth)
+desc:Petit Fours Rack Synth - Sweets
 options:maxmem=66060288 gmem=PetitFoursTheme
 tags: instrument synth polyphonic stereo
 <? include("recipe.jsfx-inc"); ?>
@@ -17,9 +17,9 @@ control(10,"Macro 5",0,0,100,0.1,"");
 control(11,"Macro 6",0,0,100,0.1,"");
 control(12,"Macro 7",0,0,100,0.1,"");
 control(13,"Macro 8",0,0,100,0.1,"");
-control(14,"Assort Mix (%)",100,0,100,0.1,"");
+control(14,"Dobos Torte Mix (%)",100,0,100,0.1,"");
 ?>
-slider15:/amp_models:none:-Ganache IR file
+slider15:/amp_models:none:-Baked Alaska IR file
 slider16:0<0,1,1{Stereo,Mono sum}>-IR channels
 import order.jsfx-inc
 import pool.jsfx-inc
@@ -274,7 +274,7 @@ slider_show(slider15,pf_ir_needed && (!pf_ir_external() || ir_browse)); slider_s
 !ui_prev ? ui_cell=0;
 !ui_page ? (ui_page=1; ui_selected=3;);
 ui_edit_begin();
-ui_begin(1330,830,"CHARLOTTE","ASSORT",0.43,0.93,0.76,0.06,0.38,0.29);
+ui_begin(1330,830,"SWEETS","DOBOS TORTE",0.43,0.93,0.76,0.06,0.38,0.29);
 rack_recalled ? (
   targets_macro=targets_page=paint=ui_arm=ui_cell=rack_recalled=0;
   gen_sel=table_zoom=0;

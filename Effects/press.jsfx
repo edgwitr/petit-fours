@@ -1,4 +1,4 @@
-desc:Compressor - Press (Petit Fours)
+desc:Petit Fours Compressor - Fudge
 options:gmem=PetitFoursTheme
 tags: compressor stereo
 <? include("recipe.jsfx-inc"); ?>
@@ -36,7 +36,7 @@ spl0*=gain;
 spl1*=gain;
 
 @gfx 660 302
-ui_begin(660,302,"PRESS","COMPRESSOR",1,0.69,0.72,0.6,0.16,0.23);
+ui_begin(660,302,"FUDGE","COMPRESSOR",1,0.69,0.72,0.6,0.16,0.23);
 ui_reduction(660,gr);
 ui_panel(14,106,632,122);
 <? knob(1,70,166,"Threshold","%.1f dB",0); ?>;

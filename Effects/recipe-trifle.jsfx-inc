@@ -5,7 +5,7 @@ control(3,"Upward (%)",75,0,100,1,"");
 control(4,"Downward (%)",80,0,100,1,"");
 control(5,"Tone (dB)",0,-12,12,0.1,"");
 control(6,"Output (dB)",0,-12,12,0.1,"");
-unit(53,"Trifle","OTT comp",13,0,0,0);
+unit(53,"Nanaimo Bar","OTT comp",13,0,0,0);
 field(0,1,"Depth",-2,0);
 field(1,2,"Time",-54,1);
 field(2,3,"Upward",-2,0);
