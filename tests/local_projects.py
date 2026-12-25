@@ -26,7 +26,7 @@ cases = [
     'ganache', 'ganache --fixed', 'ganache --baseline', 'ganache_hosts',
     'ganache_hosts --drop', 'ganache_hosts --drop --list', 'portable_ir',
     'shaper', 'pump', 'tape', 'band_lanes', 'band_lanes --stock', 'band_controls',
-    'compression', 'duck', 'ribbon', 'ribbon --panel', 'fx_parity', 'rack_stress', 'rack_profile', 'live_rack', 'live_rack --long', 'echo_ring', 'ir_cost', 'ir_transfer', 'drive_cost', 'hosts', 'ingredients', 'midi_compare',
+    'compression', 'duck', 'ribbon', 'ribbon --panel', 'fx_parity', 'rack_stress', 'rack_profile', 'live_rack', 'live_rack --long', 'live_rack --long --reselect', 'echo_ring', 'ir_cost', 'ir_transfer', 'drive_cost', 'hosts', 'ingredients', 'midi_compare',
 ]
 
 
@@ -144,6 +144,8 @@ def check(case, folder):
         frames=384000 if '--long' in args else 96000
         code=(local/'live.jsfx').read_text()
         assert ir.stat().st_size==44+4*frames and str(ir) in code
+        if '--reselect' in args:
+            assert 'QA_RESELECT' not in code and 'gmem=PFProbe' in code and str(ir) in (local/'impulse.jsfx-inc').read_text()
         assert 'pf_box_start(fx_state)' in code and 'qa_worst=max' in code
     if case.startswith('piano_attack ') and args[0] in ('--reference', '--ring', *board_labels):
         keys = hold_notes if args[0] in board_labels else notes
@@ -285,6 +287,9 @@ def check(case, folder):
                 panel = (local/ref).read_text()
                 assert panel == simulated_input((fx/ref).read_text()), case
                 assert 'qa_cap' in panel and 'mouse_cap' not in panel and 'gfx_showmenu(' not in panel
+            elif name == 'live_rack' and '--reselect' in args and ref == 'impulse.jsfx-inc':
+                assert (local/ref).read_text() == (fx/ref).read_text().replace(
+                    'strcpy_fromslider(#ir_link,ir_selector);',f'strcpy(#ir_link,"{ir}");')
             elif name == 'drops' and ref == 'panel.jsfx-inc':
                 panel = (local/ref).read_text()
                 assert 'qa_event>0' in panel and 'gfx_getdropfile(0,#drop_path)' not in panel

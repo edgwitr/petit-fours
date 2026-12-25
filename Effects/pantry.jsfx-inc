@@ -13,8 +13,16 @@ function pf_pantry_open(path) local(i,n,sub) (
       file_open(sprintf(#pf_file,"%s/%s",#pf_root,#pf_leaf)) : -1;
   ) : file_open(path);
 );
-function pf_pantry_send(src,n,hz,ch,ir,path) instance(pantry_ticket,slot) local(i,now,len) (
-  now=time_precise(); pantry_ticket=0;
+function pf_pantry_cancel() instance(pantry_ticket,slot,remaining) (
+  pantry_ticket && gmem[slot+4]==pantry_ticket ? (gmem[slot+5]=0; gmem[slot+4]=0;);
+  pantry_ticket=remaining=0;
+);
+// A queued source stays immutable until publication or cancellation.
+// Status 0 reserves a slot without exposing a partially written file to Lua.
+function pf_pantry_queue(src,n,hz,ch,ir,path)
+instance(pantry_ticket,slot,remaining,cursor,channels,offset) local(i,now,len) (
+  this.pf_pantry_cancel();
+  now=time_precise();
   // Six disjoint buffers including max stereo PCM and basename, below 8 Mi cells.
   slot=0;
   while(slot<6924288 && gmem[slot+4] && now<=gmem[slot+9])(slot+=1154048;);
@@ -24,25 +32,46 @@ function pf_pantry_send(src,n,hz,ch,ir,path) instance(pantry_ticket,slot) local(
     len=min(255,strlen(#pf_source)); gmem[slot+34]=len;
     i=0; loop(len,gmem[slot+1153024+i]=str_getchar(#pf_source,i); i+=1;);
     gmem[slot+33]=ir; gmem[slot+6]=n; gmem[slot+7]=hz; gmem[slot+8]=ch; gmem[slot+9]=now+5;
-    i=0; loop(n,
-      gmem[slot+1024+i]=src[i]; i+=1;
-      ch==2 ? (gmem[slot+1024+i]=src[i]; i+=1;);
-    );
+    remaining=n; cursor=src; channels=ch; offset=0;
+  );
+);
+function pf_pantry_copy(limit)
+instance(pantry_ticket,slot,remaining,cursor,channels,offset) local(i,n) (
+  n=min(limit,remaining); i=offset;
+  loop(n,
+    gmem[slot+1024+i]=cursor[i]; i+=1;
+    channels==2 ? (gmem[slot+1024+i]=cursor[i]; i+=1;);
+  );
+  remaining-=n; offset=i;
+  !remaining && gmem[slot+4]==pantry_ticket ? (
+    gmem[slot+9]=time_precise()+5;
     gmem[slot+5]=1;
   );
 );
+// GUI drops and stopped selections may reuse their source immediately.
+function pf_pantry_send(src,n,hz,ch,ir,path) instance(pantry_ticket) (
+  this.pf_pantry_queue(src,n,hz,ch,ir,path);
+  pantry_ticket ? this.pf_pantry_copy(n);
+);
+function pf_pantry_ir(src,n,hz,ch,path,live) (
+  live ? this.pf_pantry_queue(src,n,hz,ch,1,path) :
+    this.pf_pantry_send(src,n,hz,ch,1,path);
+);
 // Called from @block. Never wait for disk I/O on the audio thread.
-function pf_pantry_ready(path) instance(pantry_ticket,slot) local(i,done) (
+function pf_pantry_ready(path) instance(pantry_ticket,slot,remaining) local(i,done) (
   done=1;
   pantry_ticket ? (
     gmem[slot+4]==pantry_ticket ? (
-      gmem[slot+5]==2 ? (
+      remaining ? (
+        gmem[3] && time_precise()<gmem[slot+9] ? (
+          this.pf_pantry_copy(32768); done=0;
+        );
+      ) : gmem[slot+5]==2 ? (
         strcpy(path,gmem[slot+33] ? "Pantry/IR/" : "Pantry/Samples/"); i=0;
         loop(min(255,gmem[slot+34]),str_setchar(path,i+(gmem[slot+33] ? 10 : 15),gmem[slot+1153024+i]);i+=1;);
       ) : gmem[slot+5]==1 && gmem[3] && time_precise()<gmem[slot+9] ? done=0;
-      done ? gmem[slot+4]=0;
     );
-    done ? pantry_ticket=0;
+    done ? this.pf_pantry_cancel();
   );
   done;
 );

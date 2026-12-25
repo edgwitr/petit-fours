@@ -17,17 +17,22 @@ with wave.open(str(ir),'wb') as out:
     out.writeframes(struct.pack('<hh',16000,12000)+bytes(4*(frames-2))+struct.pack('<hh',-3000,4500))
 
 host = (fx/'charlotte.jsfx').read_text().split('@gfx')[0]
+reselect='--reselect' in sys.argv
+if reselect:
+    host=host.replace('gmem=PetitFoursTheme','gmem=PFProbe'+trial.folder.name.split('-')[-1])
+    assert 'gmem=PFProbe' in host
 init, body = host.split('@block')
 block, sample = body.split('@sample')
 block=block.replace('pf_ir_list(slider15,file_open(slider15),15);',
-    f'(qa_read=time_precise(); pf_ir_list(slider15,file_open("{ir}"),0); qa_ir_ms=(time_precise()-qa_read)*1000;);')
+    f'(qa_read=time_precise(); pf_ir_list(slider15,file_open("{ir}"),{15 if reselect else 0}); qa_switch ? qa_ir_ms=(time_precise()-qa_read)*1000;);')
 init = init.split('@serialize')[0]
 code = 'desc:Charlotte playback check\n'+init.split('\n',1)[1]+'''
 pf_box_patch(patch,4);
 pf_stack_add(lane,1); pf_stack_add(lane,3);
 pf_groups_init(groups);
-qa_stats=pf_reserve(48);
-memset(qa_stats,0,48);
+qa_stats=pf_reserve(64);
+memset(qa_stats,0,64);
+qa_pass=qa_pick=0;
 qa_loaded=qa_pos=qa_started=qa_bad=qa_gaps=qa_silent=qa_runmax=0;
 qa_pending=qa_count=qa_worst=qa_over=qa_ir_ms=0;
 qa_setup=qa_switch=qa_change=qa_slots=qa_l=qa_r=0;
@@ -54,6 +59,10 @@ qa_run ? (
     reset_state=qa_loaded=1;
     qa_setup=(time_precise()-qa_start)*1000;
   );
+  QA_RESELECT && qa_pass<2 && play_position>=40+10*qa_pass ? (
+    qa_pick=qa_stats+48+8*qa_pass;
+    gmem[3]=qa_pass; qa_pass+=1; pf_ir_read_list();
+  );
   qa_started && abs(play_position-qa_expect)>2/srate ? qa_gaps+=1;
   qa_expect=play_position+samplesblock/srate;
   qa_started=1;
@@ -79,6 +88,15 @@ qa_run ? (
   qa_pos+=1;
   (qa_n-=1)==0 ? (
     qa_time=(time_precise()-qa_t)*1000;
+    qa_pick ? (
+      qa_pick[0]+=1; qa_pick[1]=max(qa_pick[1],qa_time);
+      qa_pick[2]+=qa_time>1000*samplesblock/srate;
+      !ir_read && !ir_work && pf_ir_length && !listing.remaining && !fx_state[5341] && !fx_state[5342] ? (
+        qa_pick[3]=qa_pass==1 ? !gmem[5] : gmem[5]==1 && gmem[6]==ir_frames &&
+          gmem[1024]==16000/32768 && gmem[1023+2*ir_frames]==4500/32768;
+        qa_pick=0;
+      );
+    );
     qa_pending ? (
       qa_elapsed=qa_time+qa_switch*qa_setup;
       qa_worst=max(qa_worst,qa_elapsed); qa_over+=qa_elapsed>1000*samplesblock/srate;
@@ -99,7 +117,7 @@ qa_run ? (
   );
 );
 spl0=spl1=0;
-@gfx 980 331
+@gfx 980 370
 gfx_setfont(1,"Arial",17); gfx_set(1,1,1);
 gfx_x=12; gfx_y=12;
 gfx_printf("%d Hz / %d    %.2f s   IR %d x %d   Setup %.2f ms   Invalid %d   Gaps %d",srate,samplesblock,qa_pos/srate,pf_ir_length,ir_file.channels,qa_setup,qa_bad,qa_gaps);
@@ -126,7 +144,15 @@ gfx_printf("First read %.3f ms    Patch %.3f ms    Other + first sample %.3f ms 
 gfx_x=12; gfx_y=289;
 gfx_printf("Through fade   %d blocks    %.2f ms    Worst %.3f ms    Late %d    Pending %d",
   qa_count,1000*qa_count*samplesblock/srate,qa_worst,qa_over,qa_pending);
+QA_RESELECT ? (
+  gfx_x=12; gfx_y=328; qa_i=0; loop(2,
+    qa_a=qa_stats+48+8*qa_i;
+    gfx_printf("Copy %s   %d blocks   Worst %.3f ms   Late %d   OK %d       ",qa_i?"On":"Off",qa_a[0],qa_a[1],qa_a[2],qa_a[3]);
+    qa_i+=1;
+  );
+);
 '''
+code=code.replace('QA_RESELECT',str(int(reselect)))
 # Independent test signal into the real 3/4 pins, silent after note-off.
 key = '''desc:External key probe
 in_pin:L
@@ -143,6 +169,10 @@ spl2=spl3=n<90*srate ? 0.2*sin(2*$pi*375*n/srate) : 0;
 n+=1;
 '''
 blocks = [trial.block('key.jsfx',key),trial.block('live.jsfx',code)]
+if reselect:
+    # Supply a known file instead of a host-specific Data menu.
+    inc=trial.effects/'impulse.jsfx-inc'
+    inc.write_text(inc.read_text().replace('strcpy_fromslider(#ir_link,ir_selector);',f'strcpy(#ir_link,"{ir}");'))
 # Simultaneous voice allocation test. No monitoring or master send.
 events=''.join(f'        E {0 if i else 1920} 90 {48+i:02x} 40\n' for i in range(8))
 items='''    <ITEM
