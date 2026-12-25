@@ -7,6 +7,7 @@
 | 配布内容 | `python3 -B tests/package.py` | 製品一覧、プリセット、依存ファイル、デモの参照 |
 | 検査用プロジェクトの分離 | `python3 -B tests/local_projects.py` | 一時フォルダに各条件を2回生成し、参照先と製品側の変更有無を検査。REAPER は起動しない |
 | FX の処理時間とメモリ配置 | `python3 -B tests/rack_profile.py` | 停止中に 55/55。Brioche の漏れと遅延、Chantilly の経路切り替えの各誤差がゼロ。セル数は最後に変更した位置までの範囲 |
+| 実再生の複合負荷 | `python3 -B tests/live_rack.py` | Live.RPP を新規タブで開き、48 kHz、512 samples、リピートなしで先頭から 120 秒再生。下記手順を参照 |
 | ラック負荷 | `python3 -B tests/load.py` | 各 FX を Done まで表示。両ラックで空、変調のみ、Sift 24 個、Chantilly 24 個を比較。条件は [測定記録](../GUI-CHECKS.md) を参照 |
 | 統合試験 | `python3 -B tests/hosts.py` | 子プロジェクト削除後も検査 6 件とインストール済み 4 製品が開けること |
 | テープ停止と音量変調 | `python3 -B tests/tape.py` | 48 kHz、120 BPM、停止中に先頭の FX が 10/10。約 3 秒後に Assort と Charlotte で PASS を確認 |
@@ -14,7 +15,7 @@
 | 帯域別レーンの保存 | `python3 -B tests/band_controls.py` | 両 FX を順番に選んで PASS を確認。一時 RPP を保存して開き直し、両方で RESTORED を確認 |
 | 高速ダッキング | `python3 -B tests/duck.py` | 3 つの FX がすべて PASS。通常と即時の初動、210 ms 後の減衰、左右連動を確認 |
 | 外部トリガー | `python3 -B tests/pump.py` | 2 段目と 3 段目で Audio 2/2、MIDI 2/2、Timing 1 を確認 |
-| 描画式 Waveshaper | `python3 -B tests/shaper.py` | Math は 10/10。Morph の 401 点と 4 枚の位置を含む。Draw の 3 つの FX を順に選び、すべて PASS になってから保存。開き直して各 FX が RESTORED になることを確認 |
+| 描画式 Waveshaper | `python3 -B tests/shaper.py` | Math は 14/14。Morph の 401 点、4 枚の位置、連続編集と高域の残差を含む。Draw の 3 つの FX を順に選び、すべて PASS になってから保存。開き直して各 FX が RESTORED になることを確認 |
 | ラック操作 | `python3 -B tests/assort_gui.py --stripe` | 最後に 306/306。Press の検出メニュー、Attack の表示条件、並列結合後のキーの遅延を含む |
 | 上下圧縮 | `python3 -B tests/compression.py` | 3 本を別タブで開く。Curve 18/18、Assort と Charlotte は PASS、Menu 1 を確認 |
 | Ribbon | `python3 -B tests/ribbon.py` | 3 本を別タブで開き各 PASS。左インパルスのエネルギー・中心応答・群遅延・右出力を確認。`--panel` はノブを逆方向に動かし 207 Hz、Q 2 を確認 |
@@ -40,3 +41,12 @@
 1. `python3 -B tests/biscuit_gui.py`、`pattern_gui.py`、`nougat_gui.py` をそれぞれ実行し、出力された RPP を REAPER で開く。順に 77/77、20/20、4/4 を確認し、FX チェーンを閉じて上書き保存する。
 2. `python3 -B tests/panel_restore.py 元の.RPP` で、保存値をそのままに自動操作のない製品コードで開くコピーを作る。元のプロジェクトを閉じ、コピーを開いて表示を確認する。FX チェーンを閉じてコピーを上書き保存する。
 3. `python3 -B tests/panel_restore.py --check 元の.RPP コピー.RPP` でノブとパターンを比較する。Icing の Out は再生位置で変わるので除く。
+
+## 実再生の複合負荷
+
+live_rack.py は Charlotte のブロック処理とサンプル処理を一時 JSFX に取り込み、検査用の初期設定とメーターを加える。起動ごとに別の一時フォルダを作る。IR の絶対パスはこの検査内でだけ使用する。保存せず閉じ、再試験には新しい一時プロジェクトを使う。
+
+1. Performance Meter で停止時、発音中、ラック作動後の CPU、FX CPU、RAM use を読む。プロジェクトを複数開いたままのメモリ比較は避ける。
+2. 1 秒で 8 声を同時発音。30 秒で外部キーを使う Chantilly、Marzipan、ステレオ WAV を読む Ganache、1/2 同期の Popcorn 21 個を追加する。90 秒で全ノートとキーを止める。マスター送信は切り、計測後の出力もゼロにする。
+3. 先頭 2 区間で Voices 8、Key 0.200、RMS が非零、IR 96000 × 2、Slots 24 を確認。Invalid は範囲外・非数、Gaps は再生位置が予測から 2 サンプルを超えて外れたブロック数。Step は左右の隣接差の最大値、>.25 は片方でも 0.25 を超えたサンプル数。無音の最長値は 2〜90 秒に両側の絶対値が 1e-7 未満になった連続サンプル数。End peak は最終ブロック内のピーク。
+4. Switch は追加準備と最初の処理を合わせた時間。Avg、Max、Late、Blocks はこの 1 ブロックを除外する。Late は測定処理込みの経過時間が 1 ブロック分を超えた回数。先読み再生やデバイスのバッファがあるため、Late と実際の出力欠落は別途評価する。Max at は最大値が出たブロックの再生位置。

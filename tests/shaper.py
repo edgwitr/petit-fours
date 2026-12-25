@@ -32,9 +32,39 @@ function measure(kind,step) local(i,x,y,a,t,w,n) (
   mean/=n; h2=2*sqrt(h2*h2+q2*q2)/n; h3=2*sqrt(h3*h3+q3*q3)/n;
   raw=abs(raw)*2/n;
 );
+// At 5/16 of srate only DC and the fundamental are in band. Project
+// those out over whole cycles, then measure all remaining energy.
+function residual(power,dc,si,co,n) (
+  sqrt(max(0,power/n-(dc/n)^2-2*((si/n)^2+(co/n)^2)));
+);
+function spectrum(kind) local(n,i,t,x,y,z,sy,cy,sz,cz,py,pz,dy,dz) (
+  memset(0,0,913);
+  kind ? pf_transfer_seed(3000,0,kind);
+  n=4800; i=-16*ceil(srate*0.4/16);
+  sy=cy=sz=cz=py=pz=dy=dz=0;
+  loop(n-i,
+    t=i*5*$pi/8; x=sin(t);
+    kind ? (
+      sh.pf_marzipan(0,3000,x,0,0,0,1,0);
+      z=pf_transfer(3000,x);
+    ) : (
+      sh.pf_sat_stereo(0,x,0,2,0,0,1-pf_lowpass(10),1,1,1,0);
+      z=pf_shape(2*x,0,0);
+    );
+    i>=0 ? (
+      y=sh.left;
+      dy+=y; py+=y*y; sy+=y*x; cy+=y*cos(t);
+      dz+=z; pz+=z*z; sz+=z*x; cz+=z*cos(t);
+    );
+    i+=1;
+  );
+  direct=residual(pz,dz,sz,cz,n);
+  filtered=residual(py,dy,sy,cy,n);
+  check(direct>0.01 && filtered<direct && 2*sqrt(sy*sy+cy*cy)/n>0.1,"spectrum");
+);
 @sample
 spl0=spl1=0;
-@gfx 640 146
+@gfx 710 196
 !done ? (
   done=1;
   pf_transfer_init(3000);
@@ -80,11 +110,26 @@ spl0=spl1=0;
     jump=max(jump,abs(sh.left-prev)); prev=sh.left;
   );
   check(jump<0.03 && sh.left<0,"edit");
+  // Retarget before the previous 5 ms transition completes.
+  i=0; repeat_jump=0;
+  loop(ceil(0.05*srate),
+    !(i%41) ? (3000[64]*=-1; 3000[260]+=1;);
+    prev=sh.left; sh.pf_marzipan(0,3000,1,0,0,0,1,0);
+    repeat_jump=max(repeat_jump,abs(sh.left-prev)); i+=1;
+  );
+  check(repeat_jump<0.03,"retarget");
+  spectrum(2); soft_in=direct; soft_out=filtered;
+  spectrum(3); fold_in=direct; fold_out=filtered;
+  spectrum(0); silk_in=direct; silk_out=filtered;
 );
 gfx_set(1,1,1); gfx_setfont(1,"Arial",17); gfx_x=12; gfx_y=12;
 gfx_printf("Shape %d / %d    H3 %.7f   H2 %.7f   DC %.9f",passed,total,soft,even,dc);
 gfx_x=12; gfx_y=53;
 gfx_printf("Alias %.7f -> %.7f    Edit %.7f    Failed%s",raw,alias,jump,#errors);
+gfx_x=12; gfx_y=94;
+gfx_printf("Residual RMS   Soft %.7f -> %.7f     Fold %.7f -> %.7f",soft_in,soft_out,fold_in,fold_out);
+gfx_x=12; gfx_y=135;
+gfx_printf("Silk %.7f -> %.7f    Repeated edit %.7f",silk_in,silk_out,repeat_jump);
 ''')])
 blocks=[]
 for stem,w,h,x,y in [('marzipan',560,396,0,0),('assort',860,740,14,284),('charlotte',1330,830,904,314)]:
