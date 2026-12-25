@@ -12,7 +12,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-// 2x polyphase FIR. Two 16-sample delays at 2x = 16 host samples.
+// 4x polyphase FIR. The shared dry path is delayed by 16 host samples.
 pdc_delay=<? printf("%d",current[3]); ?>;
 pdc_bot_ch = 0;
 pdc_top_ch = 2;

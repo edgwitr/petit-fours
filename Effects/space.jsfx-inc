@@ -16,13 +16,13 @@ function pf_rotor(b,buf,n,l,r,rate,depth) instance(left,right) local(p,s,c,trave
   left*=1+0.53*c; right*=1-0.53*c;
   b[0]=pf_advance(p,n); b[1]=min(n,b[1]+1);
 );
-// Each 199-cell channel owns a 194-cell saturator and five filter cells.
+// Each 151-cell channel owns a 146-cell saturator and five filter cells.
 function pf_amp(b,x,pos,gain,tone,makeup,bias) local(g,y) (
   g=pf_band_coeff(95);
-  x-=pf_band_lp(b+194,x,g);
+  x-=pf_band_lp(b+146,x,g);
   y=pf_sat_channel(x,b,pos,gain,bias,0,1-pf_lowpass(18),1,makeup,1,0);
-  y=pf_svf(b+195,y,pf_sift_g(tone),1.24,0);
-  pf_svf(b+197,y,pf_sift_g(6100),1.5,0);
+  y=pf_svf(b+147,y,pf_sift_g(tone),1.24,0);
+  pf_svf(b+149,y,pf_sift_g(6100),1.5,0);
 );
 
 function pf_three_bands(b,l,r,q,first,second,third,gain) instance(left,right) local(i,g,weight) (
@@ -62,7 +62,7 @@ local(p,gain,weight,x) (
   weight=bias*0.01; x=pf_sat_makeup(gain,weight,0,1)*pf_gain(trim);
   // Cursor at 0, two dry rings at 1..64, then the two amp channels.
   left=pf_amp(b+65,l,p,gain,tone,x,weight);
-  right=pf_amp(b+264,r,p,gain,tone,x,weight);
+  right=pf_amp(b+216,r,p,gain,tone,x,weight);
   // Match the 16 samples of oversampling delay even at fully dry Mix.
   b[1+p]=l; b[33+p]=r;
   l=b[1+((p+16)&31)]; r=b[33+((p+16)&31)];

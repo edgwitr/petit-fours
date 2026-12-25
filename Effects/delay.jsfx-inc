@@ -34,20 +34,35 @@ function pf_echo_time(size,beats,bpm) instance(a,b) local(target) (
   !a ? a=b=target;
   a==b && abs(target-a)>0.001 ? b=target;
 );
+// Both echo channels use the same delay. Interleave their histories so
+// starting a long delay touches one region and interpolation shares a cursor.
+function pf_echo_tap(base,pos,size,t,age) instance(left,right) local(x,i,j,f) (
+  t>=age+1 ? left=right=0 : (
+    x=pos-t; x+=size*(x<0);
+    i=floor(x); f=x-i;
+    j=base+2*pf_advance(i,size); i=base+2*i;
+    // The older neighbour may still belong to the previous slot occupant.
+    t>age ? (left=f*j[0]; right=f*j[1];) : (
+      left=pf_fade(i[0],j[0],f); right=pf_fade(i[1],j[1],f);
+    );
+  );
+);
 function pf_echo(base,size,step,fb,tone,ping,mix,l,r)
-instance(pos,a,b,fade,lp_l,lp_r,left,right,age) local(dl,dr,mid) (
-  dl=pf_echo_read(base,pos,size,a,age); dr=pf_echo_read(base+size,pos,size,a,age);
+instance(pos,a,b,fade,lp_l,lp_r,left,right,age) local(dl,dr,mid,dst) (
+  tap.pf_echo_tap(base,pos,size,a,age);
+  dl=tap.left; dr=tap.right;
   a!=b ? (
     fade=min(1,fade+step);
-    dl+=fade*(pf_echo_read(base,pos,size,b,age)-dl);
-    dr+=fade*(pf_echo_read(base+size,pos,size,b,age)-dr);
+    tap.pf_echo_tap(base,pos,size,b,age);
+    dl=pf_fade(dl,tap.left,fade); dr=pf_fade(dr,tap.right,fade);
     fade>=1 ? (a=b; fade=0;);
   );
   lp_l+=tone*(dl-lp_l); lp_r+=tone*(dr-lp_r);
   age=min(size,age+1);
   mid=0.5*(l+r);
-  base[pos]=l+ping*(mid-l)+fb*(lp_l+ping*(lp_r-lp_l));
-  base[size+pos]=(1-ping)*r+fb*(lp_r+ping*(lp_l-lp_r));
+  dst=base+2*pos;
+  dst[0]=l+ping*(mid-l)+fb*(lp_l+ping*(lp_r-lp_l));
+  dst[1]=(1-ping)*r+fb*(lp_r+ping*(lp_l-lp_r));
   pos=pf_advance(pos,size);
   left=pf_fade(l,lp_l,mix); right=pf_fade(r,lp_r,mix);
 );

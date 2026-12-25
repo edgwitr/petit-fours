@@ -14,7 +14,7 @@ function check(ok,label) (
 // Coherent bins. Compare the 3rd harmonic of a 5/16-rate input with
 // direct lookup. At the host sample rate this folds down to 1/16.
 function measure(kind,step) local(i,x,y,a,t,w,n) (
-  pf_transfer_seed(3000,0,kind); memset(0,0,913);
+  pf_transfer_seed(3000,0,kind); memset(0,0,817);
   n=4800; i=-ceil(srate*0.4);
   mean=h2=h3=q2=q3=raw=0;
   loop(n-i,
@@ -38,7 +38,7 @@ function residual(power,dc,si,co,n) (
   sqrt(max(0,power/n-(dc/n)^2-2*((si/n)^2+(co/n)^2)));
 );
 function spectrum(kind) local(n,i,t,x,y,z,sy,cy,sz,cz,py,pz,dy,dz) (
-  memset(0,0,913);
+  memset(0,0,817);
   kind ? pf_transfer_seed(3000,0,kind);
   n=4800; i=-16*ceil(srate*0.4/16);
   sy=cy=sz=cz=py=pz=dy=dz=0;
@@ -60,7 +60,7 @@ function spectrum(kind) local(n,i,t,x,y,z,sy,cy,sz,cz,py,pz,dy,dz) (
   );
   direct=residual(pz,dz,sz,cz,n);
   filtered=residual(py,dy,sy,cy,n);
-  check(direct>0.01 && filtered<direct && 2*sqrt(sy*sy+cy*cy)/n>0.1,"spectrum");
+  check(direct>0.01 && filtered<0.001 && filtered<direct && 2*sqrt(sy*sy+cy*cy)/n>0.1,"spectrum");
 );
 @sample
 spl0=spl1=0;
@@ -74,7 +74,7 @@ spl0=spl1=0;
     a.pf_marzipan(1000,3000,x,0,0,0,1,0);
     b.pf_marzipan(2000,3000,x,0,0,0,1,1);
     peak=max(peak,abs(a.left-b.left));
-    mixerr=max(mixerr,abs(pf_transfer_mix(389,x)-pf_fade(pf_transfer(3000,x),pf_transfer(3195,x),m)));
+    mixerr=max(mixerr,abs(pf_transfer_mix(293,x)-pf_fade(pf_transfer(3000,x),pf_transfer(3195,x),m)));
     i+=1;
   );
   check(peak>0.1,"endpoints");
@@ -82,10 +82,10 @@ spl0=spl1=0;
   pf_transfer_seed(3000,1,4); pf_transfer_seed(3000,2,1);
   i=0; loop(4,
     loop(500,sh.pf_marzipan(0,3000,-0.5,0,0,0,1,i/3););
-    frameerr=max(frameerr,abs(pf_transfer_mix(389,-0.5)-3000[65*i+16])); i+=1;
+    frameerr=max(frameerr,abs(pf_transfer_mix(293,-0.5)-3000[65*i+16])); i+=1;
   );
   check(frameerr<0.000001,"frames");
-  memset(0,0,913);
+  memset(0,0,817);
   pf_transfer_seed(3000,0,1);
   check(pf_transfer(3000,-2)==-1 && pf_transfer(3000,2)==1 &&
     pf_transfer(3000,-0.234)==-0.234 && !pf_transfer(3000,0),"linear");
@@ -101,7 +101,7 @@ spl0=spl1=0;
   measure(2,5/16); alias=h3;
   check(raw>0.12 && alias<0.01,"alias");
   check(!err,"leak");
-  pf_transfer_seed(3000,0,1); memset(0,0,913);
+  pf_transfer_seed(3000,0,1); memset(0,0,817);
   loop(80,sh.pf_marzipan(0,3000,1,0,0,0,1,0););
   3000[64]=-1; 3000[260]+=1;
   prev=sh.left;

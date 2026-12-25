@@ -1,4 +1,4 @@
-// Per channel: three mirrored 32-sample rings and two DC filter cells.
+// One 146-cell channel: 96 outer, 48 inner, two DC history cells.
 @init
 
 
@@ -6,9 +6,11 @@
 // to add even harmonics; subtract the idle value before the DC filter.
 function pf_shape(x, warmth, edge) local(base, z) (
   base = pf_soft(x);
-  z = min(1.5, max(-1.5, x));
-  base + warmth * (1.25 * (pf_soft(x * 1.25 + 0.6) - 0.514495755428) - base)
+  warmth===0 && edge===0 ? base : (
+    z = min(1.5, max(-1.5, x));
+    base + warmth * (1.25 * (pf_soft(x * 1.25 + 0.6) - 0.514495755428) - base)
        + edge * (z - z*z*z * (4/27) - base);
+  );
 );
 
 // Match the peak-to-peak span of a -12 dBFS reference.
@@ -18,17 +20,17 @@ function pf_sat_makeup(gain,warm,hard,amount) local(ref,v,span) (
   (ref/max(0.001,span))^amount;
 );
 
-// Odd taps of a normalized Blackman-windowed half-band filter.
-// Mirrored ring buffers keep all 16 samples contiguous across the wrap.
-function pf_fir(p) (
-    0.313274088148 * (p[7] + p[8])
-  - 0.091911008034 * (p[6] + p[9])
-  + 0.042468063439 * (p[5] + p[10])
-  - 0.020170804917 * (p[4] + p[11])
-  + 0.008789360366 * (p[3] + p[12])
-  - 0.003228999568 * (p[2] + p[13])
-  + 0.000853939594 * (p[1] + p[14])
-  - 0.000074639027 * (p[0] + p[15])
+// 4x polyphase half-bands. Mirrored rings keep every dot product contiguous.
+// 17 taps at 4x and 25 at 2x. See tests/halfband.py for the fit.
+// Each branch sums to 0.5. Round trip delay = 2*(8/4 + 12/2) = 16.
+function pf_sat_inner_fir(p) (
+   0.304831381263*(p[3]+p[4])-0.071090693108*(p[2]+p[5])
+  +0.019539720289*(p[1]+p[6])-0.003280408444*(p[0]+p[7]);
+);
+function pf_sat_outer_fir(p) (
+   0.315157411591*(p[5]+p[6])-0.096289323709*(p[4]+p[7])
+  +0.048012444929*(p[3]+p[8])-0.024567262845*(p[2]+p[9])
+  +0.011407349624*(p[1]+p[10])-0.003720619591*(p[0]+p[11]);
 );
 
 // Four adjacent 65-point frames in Morph order. One revision per table.
@@ -98,32 +100,41 @@ function pf_transfer_mix(b,x) local(f,v) (
   v=pf_transfer_read(f+260,x,b[3]);
   b[1]>=1 ? v : pf_fade(pf_transfer_read(f,x,b[3]),v,b[1]);
 );
-function pf_sat_channel(x,offset,pos,drive,warm,hard,pole,mix,makeup,trim,curve) local(buf, even, odd, wet, dc) (
-  buf = offset + pos;
-  even = buf + 64;
-  odd = buf + 128;
-  buf[32] = buf[0] = x;
+// One tick at twice the host rate. Each mirrored 8-cell ring holds
+// one of the input, even output and odd output histories.
+function pf_sat_inner(b,x,drive,warm,hard,curve) local(e,o) (
+  e=b+16; o=b+32;
+  b[8]=b[0]=x;
   curve ? (
-    even[32]=even[0]=pf_transfer_mix(curve,buf[8]*drive);
-    odd[32]=odd[0]=pf_transfer_mix(curve,2*pf_fir(buf)*drive);
+    e[8]=e[0]=pf_transfer_mix(curve,b[4]*drive);
+    o[8]=o[0]=pf_transfer_mix(curve,2*pf_sat_inner_fir(b)*drive);
   ) : (
-    even[32]=even[0]=pf_shape(buf[8]*drive,warm,hard);
-    odd[32]=odd[0]=pf_shape(2*pf_fir(buf)*drive,warm,hard);
+    e[8]=e[0]=pf_shape(b[4]*drive,warm,hard);
+    o[8]=o[0]=pf_shape(2*pf_sat_inner_fir(b)*drive,warm,hard);
   );
-  wet = 0.5 * even[8] + pf_fir(odd + 1);
-  dc = offset[193] = wet - offset[192] + pole * offset[193];
-  offset[192] = wet;
-  (buf[16] * (1 - mix) + dc * makeup * mix) * trim;
+  0.5*e[4]+pf_sat_inner_fir(o+1);
+);
+function pf_sat_channel(x,b,pos,drive,warm,hard,pole,mix,makeup,trim,curve)
+local(q,e,o,dry,wet,dc) (
+  q=b+(pos&15); e=q+32; o=q+64;
+  // The cell about to be overwritten is exactly 16 host samples old.
+  dry=q[0]; q[16]=q[0]=x;
+  e[16]=e[0]=pf_sat_inner(b+96+((2*pos)&7),q[6],drive,warm,hard,curve);
+  o[16]=o[0]=pf_sat_inner(b+96+((2*pos-1)&7),2*pf_sat_outer_fir(q),drive,warm,hard,curve);
+  wet=0.5*e[6]+pf_sat_outer_fir(o+1);
+  dc=b[145]=wet-b[144]+pole*b[145];
+  b[144]=wet;
+  (dry*(1-mix)+dc*makeup*mix)*trim;
 );
 
 // Shared stereo stage, including the 16-sample dry delay.
 function pf_sat_stereo(b,l,r,drive,warm,hard,pole,mix,makeup,trim,curve)
 instance(left,right) local(pos) (
-  pos=b[388]=(b[388]-1)&31;
+  pos=b[292]=(b[292]-1)&15;
   left=pf_sat_channel(l,b,pos,drive,warm,hard,pole,mix,makeup,trim,curve);
-  right=pf_sat_channel(r,b+194,pos,drive,warm,hard,pole,mix,makeup,trim,curve);
+  right=pf_sat_channel(r,b+146,pos,drive,warm,hard,pole,mix,makeup,trim,curve);
 );
 function pf_marzipan(b,q,l,r,drive,trim,mix,morph) (
-  pf_transfer_tick(b+389,q,morph);
-  this.pf_sat_stereo(b,l,r,pf_gain(drive),0,0,1-pf_lowpass(10),mix,1,pf_gain(trim),b+389);
+  pf_transfer_tick(b+293,q,morph);
+  this.pf_sat_stereo(b,l,r,pf_gain(drive),0,0,1-pf_lowpass(10),mix,1,pf_gain(trim),b+293);
 );

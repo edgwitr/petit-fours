@@ -3,7 +3,7 @@ control(1,"Drive (dB)",6,0,36,0.1,"");
 control(2,"Output (dB)",-6,-24,12,0.1,"");
 control(3,"Mix (%)",100,0,100,1,"");
 control(4,"Morph (%)",0,0,100,0.1,"");
-unit(55,"Marzipan","Shaper",391,16,0,0);
+unit(55,"Marzipan","Shaper",295,16,0,0);
 field(0,1,"Drive",-33,0);
 field(1,2,"Output",-34,0);
 field(2,3,"Mix",-2,0);

@@ -35,6 +35,7 @@ qa_run ? (
   qa_switch ? (
     qa_start=time_precise();
     pf_ir_select(slider15,file_open("IR_PATH"));
+    qa_ir_ms=(time_precise()-qa_start)*1000;
     qa_j=0;
     loop(24,
       qa_kind=qa_j==0 ? 46 : qa_j==1 ? 55 : qa_j==2 ? 47 : 13;
@@ -58,6 +59,7 @@ qa_run ? (
 @sample
 '''+sample+'''
 qa_run ? (
+  qa_switch && qa_n==samplesblock ? qa_first=(time_precise()-qa_t)*1000;
   qa_y=max(abs(spl0),abs(spl1));
   !(abs(spl0)<=1 && abs(spl1)<=1) ? qa_bad+=1;
   qa_silent=play_position>=2 && qa_phase<2 && qa_y<0.0000001 ? qa_silent+1 : 0;
@@ -87,7 +89,7 @@ qa_run ? (
   );
 );
 spl0=spl1=0;
-@gfx 980 264
+@gfx 980 302
 gfx_setfont(1,"Arial",17); gfx_set(1,1,1);
 gfx_x=12; gfx_y=12;
 gfx_printf("%d Hz / %d    %.2f s   IR %d x %d   Setup %.2f ms   Invalid %d   Gaps %d",srate,samplesblock,qa_pos/srate,pf_ir_length,ir_file.channels,qa_setup,qa_bad,qa_gaps);
@@ -108,6 +110,9 @@ gfx_x=12; gfx_y=192;
 gfx_printf("0-30 s synth   /   30-90 s rack   /   90-120 s release       End peak %.8f      Slots %d",qa_stats[43],qa_slots);
 gfx_x=12; gfx_y=222;
 gfx_printf("Switch incl. setup %.3f ms    Budget %.3f ms    Longest silent run (2-90 s) %d samples",qa_change,1000*samplesblock/srate,qa_runmax);
+gfx_x=12; gfx_y=256;
+gfx_printf("IR %.3f ms    Patch %.3f ms    Block + first sample %.3f ms    Remaining %.3f ms",
+  qa_ir_ms,qa_setup-qa_ir_ms,qa_first,qa_change-qa_setup-qa_first);
 '''
 # Independent test signal into the real 3/4 pins, silent after note-off.
 key = '''desc:External key probe

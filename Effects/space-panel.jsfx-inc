@@ -25,7 +25,7 @@ function ui_space(t) local(i,x,y,u,v,w,z) (
       gfx_circle(x*ui_s,y*ui_s,6*ui_s,1); i+=1;
     );
   ) : t==45 ? (
-    ui_caption(32,68,"PREAMP    /    2x");
+    ui_caption(32,68,"PREAMP    /    4x");
     ui_color(); loop(181,
       y=101-19*pf_shape((i/90-1)*pf_gain(slider1),slider4*0.01,0);
       i ? ui_line(29+i*3,v,32+i*3,y); v=y; i+=1;

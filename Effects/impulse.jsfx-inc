@@ -9,12 +9,11 @@ function pf_ir_history(id) (pf_ir_pool()+1048576*(4+2*id););
 
 // A tier of width w starts exactly w samples into the response.
 // fft_real packs DC and Nyquist in the first pair. Keep native bin order.
-function pf_ir_spectra(dst,ir,n,w) local(q,i,k) (
+function pf_ir_spectra(dst,ir,n,w) local(q,k) (
   q=ir+w;
   while(q<ir+n) (
     k=min(w,ir+n-q);
-    // Two real forward transforms and one real inverse need 1/(4N).
-    i=0; loop(k,dst[i]=q[i]/(8*w); i+=1;);
+    memcpy(dst,q,k);
     memset(dst+k,0,2*w-k);
     fft_real(dst,2*w);
     q+=w; dst+=2*w;
@@ -174,6 +173,9 @@ function pf_ir_needs_list(active,index,mono) (
 function pf_ir_tier(t,w,n,work,kernel,hist) (
   t[0]=w; t[1]=max(0,ceil(n/w)-1); t[2]=work;
   t[3]=kernel; t[4]=hist; t[5]=t[6]=0;
+  // Two real forward transforms and one inverse require 1/(4N).
+  // Apply it once to the overlap sum, leaving both halves unscaled.
+  t[7]=1/(8*w);
   t[1] ? memset(work,0,12*w);
 );
 // The only built-in response fits entirely in the direct FIR.
@@ -230,7 +232,7 @@ local(w,parts,f,h,x,j,p,idx,acc,tmp,out,src,a,k,offset,count) (
       loop(2*count-k,acc[offset+k]+=tmp[k]; k+=1;);
       !p ? (
         ifft_real(acc,2*w);
-        k=0; loop(w,out[k]=acc[k]+out[w+k]; k+=1;);
+        k=0; loop(w,out[k]=(acc[k]+out[w+k])*t[7]; k+=1;);
         memcpy(out+w,acc+w,w); memset(acc,0,2*w);
       );
       j+=1;

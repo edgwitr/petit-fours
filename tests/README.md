@@ -7,6 +7,9 @@
 | 配布内容 | `python3 -B tests/package.py` | 製品一覧、プリセット、依存ファイル、デモの参照 |
 | 検査用プロジェクトの分離 | `python3 -B tests/local_projects.py` | 一時フォルダに各条件を2回生成し、参照先と製品側の変更有無を検査。REAPER は起動しない |
 | FX の処理時間とメモリ配置 | `python3 -B tests/rack_profile.py` | 停止中に 55/55。Brioche の漏れと遅延、Chantilly の経路切り替えの各誤差がゼロ。セル数は最後に変更した位置までの範囲 |
+| IR 切り替え | `python3 -B tests/ir_cost.py` | Cost を 48 kHz で開き 12/12。各素材の初回と続く 5 回の平均を比較。Read はファイルを開いてデコードするまで、Copy は検証と PCM 退避を含む |
+| ディレイの左右配置 | `python3 -B tests/echo_ring.py` | Echo が PASS。書き込み済みの長さ、分数遅延、テンポ変更、リング境界を従来の左右別計算と比較 |
+| 歪みの処理倍率 | `python3 -B tests/drive_cost.py` | Drive を 48 kHz で開き、実装と試作 2 案のピーク位置、基本波、残差 RMS、計算時間を比較 |
 | 実再生の複合負荷 | `python3 -B tests/live_rack.py` | Live.RPP を新規タブで開き、48 kHz、512 samples、リピートなしで先頭から 120 秒再生。下記手順を参照 |
 | ラック負荷 | `python3 -B tests/load.py` | 各 FX を Done まで表示。両ラックで空、変調のみ、Sift 24 個、Chantilly 24 個を比較。条件は [測定記録](../GUI-CHECKS.md) を参照 |
 | 統合試験 | `python3 -B tests/hosts.py` | 子プロジェクト削除後も検査 6 件とインストール済み 4 製品が開けること |

@@ -5,7 +5,9 @@ function pf_poly_init() (
 fan_a=pf_reserve(10); fan_b=pf_reserve(10);
 chorus_size=ceil(0.03*srate)+4; chorus_buf=pf_reserve(2*chorus_size);
 echo_size=min(3000000,ceil(4*srate)+2); echo_buf=pf_reserve(2*echo_size);
-memset(factory,0,pf_next_cell-factory);
+// The matrix may already have been restored. Clear runtime controls
+// only. Both delay readers gate their histories by age.
+memset(via,0,chorus_buf-via);
 chorus.age=echo.age=chorus.phase=chorus.pos=echo.pos=echo.a=echo.b=echo.fade=echo.lp_l=echo.lp_r=0;
 phase_a=phase_b=initialized=0;
 smooth=pf_slew(0.005); ext_tail_size=-1;

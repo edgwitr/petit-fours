@@ -10,8 +10,17 @@ src = src.replace('import panel.jsfx-inc','').replace('import poly.jsfx-inc','')
 src=src.replace('gfx_showmenu(items)','qa_menu')
 for key in ('x','y','cap'):
     src = src.replace('mouse_'+key,'qa_'+key)
+# A restored matrix precedes runtime scratch. Simulate stale delay memory
+# on reinitialization without relying on the host's serialization order.
+src=src.replace('pf_poly_init();', """
+grid[191]=-37; via[0]=9;
+pf_poly_init();
+qa_init=grid[191]==-37 && !via[0];
+grid[191]=0;
+chorus_buf[0]=echo_buf[0]=0.88;
+""")
 start = ['!(play_state&1) && !qa_time ? qa_frame+=1; qa_s=min(gfx_w/940,gfx_h/780); qa_menu=qa_cap=0;']
-end = []
+end = ['qa_frame==2 ? (qa_init ? qa_pass+=1 : strcat(#qa_fail," init"));']
 def click(x,y,check,menu=0,dy=0,button=1):
     for cap,offset in [(button,0),(button,dy),(0,dy)]:
         i = len(start)+5
@@ -37,7 +46,8 @@ click(860,112,'slider30==50')
 click(275,25,'page')
 # Drive the embedded branch at three aspect ratios inside REAPER.
 src=src.replace('gfx_ext_flags&1 ?', 'qa_embed ?')
-start.append('qa_embed=0;')
+# Reset Macro 4 after the preceding full-panel drag.
+start.append(f'qa_embed=0; qa_frame=={len(start)+5} ? slider43=0;')
 for w,h,cols in [(320,64,4),(128,128,2),(72,180,1)]:
     for n in range(4):
         x=(n%cols+.5)*w/cols
