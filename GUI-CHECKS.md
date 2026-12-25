@@ -1,5 +1,11 @@
 # REAPER で試すこと
 
+## Batter の統合（2026-12-25）
+
+REAPER 7.86、48 kHz。統合後の [Batter](Effects/batter.jsfx) の @sample を取り出して [FoldMix](tests/fold_mix.py) で旧 2 式と再比較。4 ch、65536 フレームで PASS。最大差は独立音量と切替で小数点以下 15 桁まで 0、Blend で約 10⁻¹⁵。アプリの自動クリックではモード変更を確認できなかったため、専用コピーのパネル入力に 1 フレームの押下を渡した。Blend 35%、A 80%、B 20% で A + B に切り替え、保存した RPP の値は 35、80、20、1。FX の表示指定だけを変えたコピーを開き直し、全値の復元を確認した。
+
+Chocolat と Whipped Cream で通常表示の Blend と縮小表示の A + B を確認。文字やつまみの重なりなし。縮小は検査用コピーの描画倍率を 2/3 にしたもので、実際のウィンドウ幅の変更は未確認。Sesame と SugarYeast の変調先は保存データで照合した。再生中の変調は未測定。
+
 ## 別名保存と混在バンク（2026-12-25）
 
 REAPER 7.86、macOS、48 kHz。[Handoff](tests/handoff.py) で下記の Charlotte を使用。Ice に 44.1 kHz、Ganache に 48 kHz のステレオ WAV を各 48000 フレーム。両方埋め込み、サンプルだけ参照、IR だけ参照、両方参照の 4 音色を標準の Import preset library から検査用 FX に取り込んだ。TrackFX_SetPreset で順に呼び出すと全件で両素材を読み込み、IR が有効。再保存後の JS_SER は各入力と全バイト一致。別途、軽量版・配布版への変換と再変換はそれぞれ期待した RPL と全バイト一致。検査後は一時登録した 4 音色を削除した。

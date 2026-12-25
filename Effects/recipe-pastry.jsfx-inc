@@ -173,8 +173,8 @@ item("Song");
 dial(6,"Cycle","%.2f beats",2,0.25,16,0.25,0);
 carry_field(6,cycle_field);
 
-node(13,"Fold","Crossfade",0,2);
-adapter(engine_fade,"fold");
+node(13,"Batter","Crossfade",0,2);
+adapter(engine_fade,"batter");
 prepare("c[2]=pastry_input(snapshot,i,3);");
 smooth(4,"s[4]*0.01",start_at_target);
 smooth(5,"s[5]*0.01",start_at_target);

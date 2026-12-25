@@ -2,6 +2,8 @@
 
 2026-12-25、製品コードは [9dec172](https://github.com/edgwitr/petit-fours/tree/9dec172d8e7601a3e4579089189074607afe5ab3)。次の作業は[ロードマップ](../ROADMAP.md)、以前の調査は[実装記録](../DEVELOPMENT-HISTORY.md#第二次全体監査までの到達点)へ。
 
+[監査後の統合](../GUI-CHECKS.md#batter-の統合2026-12-25)で Fold を Batter にまとめた。以下の集計と候補は監査時点のもの。
+
 **最初に直すのは素材を扱う経路と保存形式。** 製品の統合は Batter と Fold から比較する。代表設定での波形一致だけで、長い時間設定、再読込、変調中の一致までは保証できない。新しい FX を増やす前にこの差を測る。
 
 ## 何を数えたか
@@ -29,7 +31,7 @@
 
 | 対象 | 判断と根拠 | 採用条件・影響 |
 | --- | --- | --- |
-| [Batter](../Effects/batter.jsfx) と [Fold](../Effects/fold.jsfx) | 統合を試す。どちらも 4 入力、3/4 を消去、5 ms 平滑化。Batter は A×a＋B×b、Fold は A×(1−x)＋B×x。a＋b＝1 の範囲だけ同じ | Fold に Blend と独立 A/B のモードを試す。無音、両方 100%、逆相、連続変調、途中切替を比較。Blend の 1 操作と既存の端子を保てれば Batter 単体の廃止候補。Dry と Parallel の 2 音色を作り直す。Patisserie 内の Fold は 1 入力の Blend 操作を維持 |
+| [Batter](../Effects/batter.jsfx) と 旧 Fold | 統合を試す。どちらも 4 入力、3/4 を消去、5 ms 平滑化。Batter は A×a＋B×b、Fold は A×(1−x)＋B×x。a＋b＝1 の範囲だけ同じ | Fold に Blend と独立 A/B のモードを試す。無音、両方 100%、逆相、連続変調、途中切替を比較。Blend の 1 操作と既存の端子を保てれば Batter 単体の廃止候補。Dry と Parallel の 2 音色を作り直す。Patisserie 内の Fold は 1 入力の Blend 操作を維持 |
 | Flake | 維持。1/2 を残し 3/4 を作る分岐で、上の 2 製品とは信号の向きが逆 | Sesame と SugarYeast の 4ch 配線を標準ピン操作だけで再現し、Copy の変調が不要か確認 |
 | Pinch・Salt・Spatula | 当面維持。Salt の線形ゲインは無音まで下がり CV で駆動できる。Pinch は −36〜0 dB。Spatula は −60〜+12 dB に加え幅や極性を扱う | Pinch のラック Mix は Gain −20 dB、Mix 50% で約 −5.19 dB。dB の中間値 −10 とは異なる。固定の減衰だけなら標準ゲインも候補。独立変調の検査を先に行う |
 | Macaron・Opera・Fizz・Donut | 分離を維持。前二者は移調の計算を共有し、1 声と 2〜4 声で操作量と負荷が違う。Hz シフトとリング変調は別の処理 | [声数別の測定](../DEVELOPMENT-HISTORY.md#opera-の声数)を基準にする。Opera に 1 声を追加しても、単体の窓幅・音程・Mix の即時操作が隠れるなら統合しない |
@@ -39,9 +41,9 @@
 | Pudding 11 製品 | 弓・息・打撃ごとに比較。楽器別の調整を捨てる一括統合は保留 | Bow の実験モデルと弦楽器の出力を同一視しない。実録比較と多声負荷を揃える。試聴の順は Piano C6 が先 |
 | Glaze・Milk・Icing・Sesame・Peel | 標準リンクを使い、4 手動マクロ、周期、描画、段階、MIDI 再始動を区別 | 単純な LFO は標準機能を先に試す。外部へ渡す値の保存、再開、位相の差を確認する |
 
-### Batter の統合で失う範囲
+### 統合前の Batter と Fold
 
-[配布 RPL](../Effects/batter.jsfx.rpl) の Dry は 100/0、Parallel は 80/20。どちらも Fold の Blend 0%、20% で表せる。初期値 50/50 も同じ。別々のつまみで片方だけ下げたり、両方を最大にしたりする操作は失われる。Batter は同梱曲への直接配置がなく、Fold は Sesame と SugarYeast の変調先なので、試作では Fold の先頭パラメーターを保つ。
+統合前の配布 RPL の Dry は 100/0、Parallel は 80/20。どちらも Fold の Blend 0%、20% で表せる。初期値 50/50 も同じ。別々のつまみで片方だけ下げたり、両方を最大にしたりする操作は失われる。Batter は同梱曲への直接配置がなく、Fold は Sesame と SugarYeast の変調先なので、試作では Fold の先頭パラメーターを保つ。
 
 [計算式](../Effects/math.jsfx-inc)を倍精度で 1 秒ずつ比較した。初期係数を 0.5 とし、257 サンプルごとに Blend を 0、0.2、1、0.5 の順に循環。Batter は同時に 1−Blend と Blend を設定し、両方とも 5 ms の平滑化を適用。入力をサンプル番号 n から (n mod 127 − 63)/64 と (n mod 97 − 48)/48 で作ると 44.1 / 48 / 96 kHz の最大絶対差は 2×10⁻¹⁵ 未満。これは式の比較。実際に別のつまみを異なる時刻に動かす場合は補数関係が崩れる。
 

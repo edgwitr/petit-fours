@@ -14,7 +14,7 @@ if not 1 <= args.velocity <= 127:
 trial = LocalProject('Piano')
 title = 'desc:Piano load QA\n'
 
-src = (fx/'financier.jsfx').read_text()
+src = (fx/'pudding-piano.jsfx').read_text()
 head, tail = src.split('@block')
 block, sample = tail.split('@gfx')[0].split('@sample')
 # Inject MIDI directly. Skip host I/O but keep the envelope and gain setup.
@@ -22,7 +22,7 @@ layer = (fx/'layer-voice.jsfx-inc').read_text().split('@init')[1]
 head = head.replace('import layer-voice.jsfx-inc', '').replace('@init', '@init\n'+layer.replace('pf_midi_block();', ''))
 sample = sample.replace('spl0=spl1=', 'qa_out=')
 assert 'function pf_layer_block' in head and 'qa_out=' in sample
-rows = preset_bank(fx/'financier.jsfx')
+rows = preset_bank(fx/'pudding-piano.jsfx')
 assert len(rows)==3
 presets = ''
 for i, (name, values) in enumerate(rows.items()):
@@ -90,6 +90,6 @@ loop(6,
   qa_row+=1;
 );
 ''')
-probe = trial.block('financier-load-check.jsfx', code)
+probe = trial.block('pudding-piano-load-check.jsfx', code)
 for rate in (48000,96000):
     trial.muted(f'Piano{rate}', [probe], rate)

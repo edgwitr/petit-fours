@@ -71,7 +71,7 @@ direct, nested = defaultdict(set), defaultdict(set)
 songs = [p for p in files if p.suffix == '.RPP']
 for song in songs:
     text = song.read_text()
-    entries = re.findall(r'<JS "petit-fours/(\w+)\.jsfx"([^>]*>\s*(?:<JS_SER[^>]*>)?)', text)
+    entries = re.findall(r'<JS "petit-fours/([\w-]+)\.jsfx"([^>]*>\s*(?:<JS_SER[^>]*>)?)', text)
     assert len(entries) == text.count('<JS "petit-fours/'), song
     for name, body in entries:
         host = ns.product_name(name)

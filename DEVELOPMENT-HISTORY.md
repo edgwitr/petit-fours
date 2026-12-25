@@ -4,6 +4,8 @@
 
 ## 第二次監査後の変更（2026-12-25）
 
+- 旧 Fold を [Batter](Effects/batter.jsfx) に統合。Blend は先頭、独立 A・B は 2・3 番、Mode は 4 番。Patisserie は 13 番の名前を Batter に変更し、Blend 端子と Depth を維持。単体の旧パスと旧 Batter の設定は自動移行しない。4 音色と 2 曲の変調先を更新。[検査](GUI-CHECKS.md#batter-の統合2026-12-25)
+- Pudding 11 楽器と付属 RPL 10 本を `pudding-楽器名` に揃え、同梱曲と検査の参照を更新した。音源と RPL の内容は同一。旧ファイル名の対応は Piano＝financier、Mallet＝canele、Guitar＝linguette、Drum＝savarin、Viola＝croissant、Flute＝souffle、Brass＝cornet、Clarinet＝choux、Violin＝violin、Cello＝cello、Bow＝bow。
 - [Pantry Save As](Actions/README.md#pantry) を追加。Pantry Bank は単体製品でも埋め込みと参照が混在する RPL を変換できる。保存形式は変更なし。[実機記録](GUI-CHECKS.md#別名保存と混在バンク2026-12-25)
 - Pantry の自動同期で、一時的な読込失敗を検出済みの保存先ごとに最大 3 回再試行。別名保存を検出すると新しいパスを優先。[混在時の実機検査](GUI-CHECKS.md#ir-とサンプルの混在2026-12-25)
 - サンプラーの転送取消で Pantry 枠を解放。Tart・Granita は再生開始時に取り込みを維持し、Tiramisu と両ラックは復元時に長さ・レート・チャンネルを照合後、格納先へ直接読み込む。[移設前後の比較](GUI-CHECKS.md#サンプラーの移設とレンダー2026-12-25)
@@ -61,7 +63,7 @@ REAPER 7.86、48 kHz の `tests/fx_parity.py` で 48,000 サンプルを各 1 �
 
 ## Cello の弦選択と運弓
 
-[Cello](Effects/cello.jsfx) は C・G・D・A 線ごとに相対インピーダンス、駒側と指板側の損失、接触幅を指定。係数は G 線を基準にした仮値。弓の荷重を相対インピーダンスで割り、駒へ渡す力には掛ける。弦別に状態を固定した 4 本のシミュレーションではなく、従来の 8 声に発音時の弦を記憶させる。String と Bow を末尾に追加。[Prelude](Examples/Prelude.RPP) は Slur で試奏。指替えでは弦の往復波を保持し、移弦では波をコピーせず弓の動きの一部だけを引き継ぐ。胴と弓の動きは全声で共有する。
+[Cello](Effects/pudding-cello.jsfx) は C・G・D・A 線ごとに相対インピーダンス、駒側と指板側の損失、接触幅を指定。係数は G 線を基準にした仮値。弓の荷重を相対インピーダンスで割り、駒へ渡す力には掛ける。弦別に状態を固定した 4 本のシミュレーションではなく、従来の 8 声に発音時の弦を記憶させる。String と Bow を末尾に追加。[Prelude](Examples/Prelude.RPP) は Slur で試奏。指替えでは弦の往復波を保持し、移弦では波をコピーせず弓の動きの一部だけを引き継ぐ。胴と弓の動きは全声で共有する。
 
 [実機検査](tests/physical.py) は REAPER 7.86、48 / 96 kHz。チェロの 6 音、同時打鍵、再打鍵、弦指定の保持、同じ弦での弓返しと移弦時のスラーを確認。Violin・Viola も両レートで音程と離鍵の検査に合格。Chocolat と Whipped Cream の通常幅と狭い幅で 2 列の表示を確認。
 
@@ -90,7 +92,7 @@ A 線の前処理を通ると比が約 7.6〜7.7 dB 上がった。補正はフ�
 
 ## Mallet の音板 4 種
 
-試聴でシロフォン 70 点、ヴィブラフォン 50 点となった Maple と Bronze の音を基準に、[Mallet](Effects/canele.jsfx) の第 1 パラメーターを Metal から Instrument に変更した。旧 Metal の連続値は非互換。同梱曲とライブラリは更新済み。既存の打撃、4 モード、共鳴管を共有し、楽器ごとに音板の周波数比、損失、ばちの応答を設定した。
+試聴でシロフォン 70 点、ヴィブラフォン 50 点となった Maple と Bronze の音を基準に、[Mallet](Effects/pudding-mallet.jsfx) の第 1 パラメーターを Metal から Instrument に変更した。旧 Metal の連続値は非互換。同梱曲とライブラリは更新済み。既存の打撃、4 モード、共鳴管を共有し、楽器ごとに音板の周波数比、損失、ばちの応答を設定した。
 
 - [Inlay](Examples/Inlay.RPP) の前半 4 小節は同じ旋律を 4 台で順に演奏。マリンバは 1 オクターブ下、グロッケンは 1 オクターブ上。後半 2 小節で掛け合いと合奏を確認する。
 - REAPER の [単音検査](tests/physical.py) は C4、velocity 100。打撃 300 ms 後の第 2 モードの基音比は 48 / 96 kHz でマリンバ −36.19 / −36.26 dB、グロッケン −3.72 / −3.73 dB。音板内部の測定値。実録音との比較は未実施。

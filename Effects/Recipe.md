@@ -22,12 +22,14 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Flour �
 
 **配線例**　Tapioca の Center を 60、音階を Chromatic にして Pitch に送る。Tune と変調が 0 なら Sugar・Cinnamon・Cacao・Almond は C4、Ice と Oat は素材の原速。72 にすると 1 オクターブ上がる。0 も有効な音程。Oat は別途 Trigger が必要で、Scrub では Position が再生位置を決める。追加時の MIDI Gate などの初期配線は外せる。
 
+Patisserie の Batter は Blend とその変調専用。単体では A/B の音量も独立して設定できる。
+
 ## モジュール一覧
 
 | 単体版 | 役割 | 共通ラック | Charlotte 発音部 | Patisserie 素材名と入力 → 出力 |
 | --- | --- | --- | --- | --- |
 | [Assort](assort.jsfx) | Stereo FX rack | — | — | — |
-| [Batter](batter.jsfx) | Mixer | — | — | — |
+| [Batter](batter.jsfx) | Mixer / Crossfade | — | — | 13 Batter · Audio A (Audio), Audio B (Audio), Blend (CV) → Audio |
 | [Biscuit](biscuit.jsfx) | Drum machine | — | — | — |
 | [Donut](bonbon.jsfx) | Ring modulation | 4 Ring | — | — |
 | [Brioche](brioche.jsfx) | Amp Simulator | 45 Amp | — | — |
@@ -51,7 +53,6 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Flour �
 | [Flake](flake.jsfx) | Splitter | — | — | — |
 | [Flan](flan.jsfx) | Flanger | 19 Flanger | — | — |
 | [Puff](flour.jsfx) | Noise layer | — | 2 Flour | 7 Flour · なし → Out (Audio/CV), Raw (CV) |
-| [Fold](fold.jsfx) | Crossfade | — | — | 13 Fold · Audio A (Audio), Audio B (Audio), Blend (CV) → Audio |
 | [Fondant](fondant.jsfx) | Mono bass | 31 Mono bass | — | — |
 | [Ganache](ganache.jsfx) | Convolution Reverb / IR | 47 Convolution | — | — |
 | [Gelato](gelato.jsfx) | Freeze | 40 Freeze | — | — |
@@ -104,17 +105,17 @@ Charlotte 発音部は対応する行の種類を示す。Oscillator と Flour �
 | [Tatin](tatin.jsfx) | Reverse | 35 Reverse | — | — |
 | [Tiramisu](tiramisu.jsfx) | Multisampler | — | — | — |
 | [Toffee](toffee.jsfx) | Tape | 24 Tape | — | — |
-| [Pudding Brass](cornet.jsfx) | Lip brass | — | — | — |
-| [Pudding Piano](financier.jsfx) | Struck string | — | — | — |
-| [Pudding Drum](savarin.jsfx) | Drum head | — | — | — |
-| [Pudding Flute](souffle.jsfx) | Flute | — | — | — |
-| [Pudding Violin](violin.jsfx) | Bowed string | — | — | — |
-| [Pudding Viola](croissant.jsfx) | Bowed string | — | — | — |
-| [Pudding Bow](bow.jsfx) | Modal bowed string | — | — | — |
-| [Pudding Cello](cello.jsfx) | Bowed string | — | — | — |
-| [Pudding Clarinet](choux.jsfx) | Single reed | — | — | — |
-| [Pudding Guitar](linguette.jsfx) | Plucked string | — | — | — |
-| [Pudding Mallet](canele.jsfx) | Modal bars | — | — | — |
+| [Pudding Brass](pudding-brass.jsfx) | Lip brass | — | — | — |
+| [Pudding Piano](pudding-piano.jsfx) | Struck string | — | — | — |
+| [Pudding Drum](pudding-drum.jsfx) | Drum head | — | — | — |
+| [Pudding Flute](pudding-flute.jsfx) | Flute | — | — | — |
+| [Pudding Violin](pudding-violin.jsfx) | Bowed string | — | — | — |
+| [Pudding Viola](pudding-viola.jsfx) | Bowed string | — | — | — |
+| [Pudding Bow](pudding-bow.jsfx) | Modal bowed string | — | — | — |
+| [Pudding Cello](pudding-cello.jsfx) | Bowed string | — | — | — |
+| [Pudding Clarinet](pudding-clarinet.jsfx) | Single reed | — | — | — |
+| [Pudding Guitar](pudding-guitar.jsfx) | Plucked string | — | — | — |
+| [Pudding Mallet](pudding-mallet.jsfx) | Modal bars | — | — | — |
 | [Torte](torte.jsfx) | Additive Synth | — | 9 Almond | 20 Almond · Pitch (CV), Even (CV) → Out (Audio/CV), Raw (CV) |
 | [Truffle](truffle.jsfx) | FM Synth | — | 8 Cacao | 19 Cacao · Pitch (CV), Depth (CV) → Out (Audio/CV), Raw (CV) |
 | [Turntable](turntable.jsfx) | Pan + tremolo | 5 Pan | — | — |

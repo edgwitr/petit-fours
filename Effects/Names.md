@@ -4,7 +4,9 @@
 
 音声 FX の表示名は `機能名 - 製品名 (Petit Fours)`、音源などは `Petit Fours - 製品名 (機能名)`。機能名は [Recipe](Recipe.md) の第 2 列と合わせ、JSFX の `desc:` と対応する .rpl の先頭行に同じ名前を記す。ラックの選択メニューも機能名を先に置く。
 
-物理モデリング音源は「Pudding ＋ 楽器名」で探せる。パネル左上に楽器名、右上にシリーズ名を表示する。既存の RPP が参照する JSFX ファイル名は維持する。
+物理モデリング音源は「Pudding ＋ 楽器名」で探せる。パネル左上に楽器名、右上にシリーズ名を表示する。ファイル名は `pudding-楽器名.jsfx` とし、楽器名は小文字で書く。
+
+[命名候補 84 件](../Design/Naming.md) は検討用。現行の製品名は以下の一覧を参照。
 
 ## 音源の命名
 
@@ -20,7 +22,7 @@
 | 16 倍音の加算 | Almond | Torte | Torte |
 | 粒の重ね合わせ | Ice | Granita | Granita |
 
-Cacao、Almond、Ice は Charlotte と Patisserie の両方で選べる。[発音処理](README.md#発音部品の境界)はそれぞれ Truffle、Torte、Granita と共有する。ホストで選べる部品は [Recipe](Recipe.md) に記載する。素材名とファイルの識別子は独立している。既存の JSFX パスとホストの保存 ID は変えず、名称の変更に合わせてデモとガイドを更新する。
+Cacao、Almond、Ice は Charlotte と Patisserie の両方で選べる。[発音処理](README.md#発音部品の境界)はそれぞれ Truffle、Torte、Granita と共有する。ホストで選べる部品は [Recipe](Recipe.md) に記載する。素材名とファイルの識別子は独立している。ホストの保存 ID は維持し、名称の変更に合わせてデモとガイドを更新する。
 
 ## 変調と計測の命名
 
@@ -54,7 +56,7 @@ Cacao、Almond、Ice は Charlotte と Patisserie の両方で選べる。[発�
 | シンセ、ラック、ドラム | Scone、Cassata、Truffle、Torte、Charlotte、Assort、Biscuit、Patisserie |
 | 物理モデリング | Pudding Guitar、Pudding Mallet、Pudding Flute、Pudding Violin、Pudding Viola、Pudding Cello、Pudding Bow、Pudding Clarinet、Pudding Brass、Pudding Piano、Pudding Drum |
 | 発振、録音素材 | Sugar、Puff、Churro、Tart、Granita、Tiramisu |
-| 分岐、合流 | Flake、Batter、Fold |
+| 分岐、合流 | Flake、Batter |
 | 変調、演算 | Glaze、Milk、Yeast、Sprinkle、Sesame、Icing、Ratio、Tapioca、Poppy、Millet、Sieve、Molasses、Scoop、Cutter、Syrup、Peel |
 | フィルター、EQ、補正 | Sift、Coulis、Strudel、Quince、Sherbet、Skim、Decaf、Clarify |
 | 音量、ダイナミクス | Pinch、Salt、Press、Shell、Crown、Shard、Nougat、Meringue、Trifle、Brittle |

@@ -13,7 +13,7 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/linguette.jsfx" ""
+      <JS "petit-fours/pudding-guitar.jsfx" ""
         9 76 5.2 8 560 -14
       >
       WAK 0 0
@@ -87,7 +87,7 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/canele.jsfx" ""
+      <JS "petit-fours/pudding-mallet.jsfx" ""
         2 77 4.5 38 820 -17 32
       >
       WAK 0 0
@@ -153,7 +153,7 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/linguette.jsfx" ""
+      <JS "petit-fours/pudding-guitar.jsfx" ""
         36 38 0.7 83 90 -11
       >
       WAK 0 0

@@ -1,8 +1,8 @@
 # Petit Fours 操作ガイド
 
-FX 追加画面では「機能名 - お菓子名 (Petit Fours)」の順で表示する。`Petit Fours comp` でコンプレッサーを絞り込み、`OTT` で Trifle を探せる。古い名前が残るときは FX 追加画面で F5 を押し、チェーンを開き直す。ファイル名と既存のラック ID は変更していない。表示名を直接指定するスクリプトでは新しい名前を使う。
+FX 追加画面では「機能名 - お菓子名 (Petit Fours)」の順で表示する。`Petit Fours comp` でコンプレッサーを絞り込み、`OTT` で Trifle を探せる。古い名前が残るときは FX 追加画面で F5 を押し、チェーンを開き直す。Pudding は `pudding-piano.jsfx` などの楽器名に統一し、旧 Fold は Batter に統合した。旧パスの曲は自動移行しない。旧 Batter の A・B は新しい A + B モードの第 2・第 3 パラメーターに設定し直す。
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全100種。Init を除く239種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全99種。Init を除く239種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -78,7 +78,7 @@ Charlotte で別々の発振器を組み合わせるなら Oscillator の Linear
 | Sugar（発振器） | Yeast（ADSR） | Sesame（ステップ） | Ratio（演算） |
 | Flour（ノイズ） | Salt（VCA） | Poppy（クロック） | Icing（描画 LFO） |
 | Cinnamon（ウェーブテーブル） | Sift（フィルター） | Cutter（比較器） | Tapioca（音階補正） |
-| Cacao（FM） | Fold（クロスフェード） | Millet（ユークリッドリズムと分周） | Sprinkle（サンプル＆ホールド） |
+| Cacao（FM） | Batter（クロスフェード） | Millet（ユークリッドリズムと分周） | Sprinkle（サンプル＆ホールド） |
 | Almond（加算） | Oat（サンプラー） | Sieve（論理演算） | Molasses（変化速度の制限） |
 | Ice（粒状合成） | Syrup（音量追従） | Scoop（切替） | Peel（多段エンベロープ） |
 
@@ -146,7 +146,7 @@ Millet の Steps は 1 周の分割数（1〜128）。Hits 0 は全休符、Step
 1. Auto で Sesame を Song、8 ステップ、Cycle 4 拍にして、鳴らす位置だけ中央線より上に描く。Poppy は Song、Cycle 0.5 拍、Width 50%。Sieve の A に Sesame、B に Poppy をつなぎ AND を選ぶ。連続する打点の間にも休みが入り、1 打ずつトリガーできる。分割数を変えたら Sesame の Cycle を Poppy の Cycle × ステップ数に合わせる。
 2. 2 台の Tapioca の Center を 60 と 72 にして Scoop の A と B に送る。Select に Sieve をつなぐと、正の間だけ B、ほかは A になる。未接続の Select は A を選ぶ。
 3. Scoop → Molasses → Sugar の Pitch とつなぎ、Sugar を Bowl に送る。Molasses の Rise と Fall はそれぞれ CV が 100% 変わるのにかかる時間。1 オクターブの移動なら設定値の 12/127 なので、Rise 1,000 ms で約 94 ms。最初の入力値から始まり、上昇と下降の速さを別々に決められる。
-4. 音声を切り替える場合は、2 音を Fold の Audio A・B に入れ、Blend 0%、Depth 100% で Sieve を Blend 端子へ送る。切替時のクリックが気になるときは間に Molasses を挟む。
+4. 音声を切り替える場合は、2 音を Batter の Audio A・B に入れ、Blend 0%、Depth 100% で Sieve を Blend 端子へ送る。切替時のクリックが気になるときは間に Molasses を挟む。
 
 ### 音量や打点で音色を動かす
 
@@ -155,7 +155,7 @@ Millet の Steps は 1 周の分割数（1〜128）。Hits 0 は全休符、Step
 
 ### 2 つの音をステップで混ぜる
 
-Fold の入力に Sugar と Cinnamon をつなぎ、Sesame の出力で混合比を動かす。
+Batter の入力に Sugar と Cinnamon をつなぎ、Sesame の出力で混合比を動かす。
 
 ### ひとつの音を ADSR で鳴らす
 
@@ -252,7 +252,7 @@ Cello の **String** は新しい音で優先する弦。Auto は開放音が指
 
 Cello は太い弦の滑り出しを丸くし、Violin は弦の往復を 1 サンプルに 4 回計算して高域の減衰を抑える。Viola は従来の中音域の設定。各楽器の **Body** を上げると、その楽器の範囲で共鳴が低い帯域に移る。
 
-旧 Pudding Strings はファイル名とノブの順序を維持して Viola に改名した。既存曲の旧 Cello 音色もそのまま Viola で開く。専用の Cello を試すには別トラックに追加し、Arco 音色で同じ MIDI を鳴らして比べる。
+旧 Pudding Strings の後継は Viola。専用の Cello を試すには別トラックに追加し、Arco 音色で同じ MIDI を鳴らして比べる。
 
 [Rosin.RPP](Examples/Rosin.RPP) の 1 小節目は Viola のまっすぐなロングトーン。2 小節目は同じ音を伸ばしながらモジュレーションホイール（CC1）を上げ、音を切る前に戻す。後半は Cello が別のタイミングで揺れる。自分で弾くときも、まずホイールを下げて弓が弦を捉える音を聴き、そこから少しずつ上げてみよう。
 
@@ -508,10 +508,10 @@ Assort の **Factory presets** または Charlotte 右上の **FX + Mods presets
 Sesame は 1〜16 ステップ、Icing は 64 点を直接編集できる。単体版の Cycle は 1 周の拍数。Icing は波形名から基本 5 波形と Draw を切り替えられる。Phase は開始位置。Beats の Song は曲位置に追従し、Free は連続、Note は最後の打鍵でリセットする。Hz では Free と Note が使える。Out は 1 本で、0〜100% をブロック単位で更新する。ダブルクリックで 1 点、Clear で全体を中央（Out 50%）に戻す。点はプロジェクト内に保存する。旧版の各点のオートメーションは引き継がない。旧版からのリンクは新しい Out につなぎ直す。
 
 [Sesame.RPP](Examples/Sesame.RPP) では Sesame が 2 拍を 8 ステップに分けて Churro の Position を動かす。
-Milk は Fold の Blend を周期的に動かし、Caramel を通した音と原音を行き来する。
+Milk は Batter の Blend を周期的に動かし、Caramel を通した音と原音を行き来する。
 同じ接続を作るには、同一トラックの FX チェーンで Sesame を Churro の前に置く。Churro の Position を動かし、Param → Parameter modulation/MIDI link で前段の Sesame の Out を選ぶ。MIDI ノートを弾き、リンクの Scale で動きの幅を調整する。
 
-並列処理には 3/4ch が空いている 4ch トラックを使う。Flake → Caramel → Fold の順に置くと、Flake が原音を 3/4ch に複製し、Caramel が 1/2ch を加工する。Fold の Blend で加工音と原音を混ぜる。独立した音量で足す場合は Fold の位置に Batter を置く。
+並列処理には 3/4ch が空いている 4ch トラックを使う。Flake → Caramel → Batter の順に置くと、Flake が原音を 3/4ch に複製し、Caramel が 1/2ch を加工する。Batter の Blend で加工音と原音を混ぜる。独立した音量で足す場合は A + B に切り替え、A と B をそれぞれ調整する。モードごとに直前の設定を保持する。
 
 ## 録った音を弾く
 
@@ -596,7 +596,7 @@ Milk を Churro の前に置き、REAPER のパラメーターリンクで Milk 
 
 ## Sugar と Yeast を変調に使う
 
-[SugarYeast.RPP](Examples/SugarYeast.RPP) では Sugar の三角波が Churro の Position を動かし、MIDI で起動した Yeast が Fold の Blend を動かす。各変調元の Out は同じトラックの後段 FX から REAPER の Parameter Modulation/MIDI Link で選べる。
+[SugarYeast.RPP](Examples/SugarYeast.RPP) では Sugar の三角波が Churro の Position を動かし、MIDI で起動した Yeast が Batter の Blend を動かす。各変調元の Out は同じトラックの後段 FX から REAPER の Parameter Modulation/MIDI Link で選べる。
 
 - Sugar（Y）は鍵盤や ADSR を持たない発振器。初期状態の Ctrl は入力音をそのまま通す。+ Audio を選び 20 Hz 以上にすると同じ波を左右に加算する。Level は音声だけに効く。A3 Tone は 220 Hz の連続音。旧 MIDI 音源版の設定とは互換性がない。
 - Yeast（H）は各 MIDI ノートの ADSR を計算し、最大値を Out に送る。ノートごとに変調先を分けるなら Patisserie の Yeast を使う。
@@ -720,8 +720,7 @@ Assort 左下の Factory presets と Charlotte 右上の FX + Mods presets か�
 | Cutter | High Shelf, Low Slice |
 | Salt | Silence, Half |
 | Flake | Dry, Light |
-| Batter | Dry, Parallel |
-| Fold | Center, Branch B |
+| Batter | Dry, Parallel, Center, Branch B |
 | Milk | Breath, Tide, Chop |
 | Donut | Pulse, Copper, Glass |
 | Glaze | Mist, Lagoon |

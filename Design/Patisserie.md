@@ -15,7 +15,7 @@
 
 ## 声の終わりと経路の終わり
 
-Patisserie は Salt の Control に端子の値をそのまま渡す。Ratio で合成した CV、Fold の各入力、Bowl の送りにも経路ごとのゲートを加えない。Velocity は打鍵値 ÷ 127。音量を作るには [Madeleine](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/Madeleine.RPP) のように Yeast と掛け合わせて Salt へ送る。
+Patisserie は Salt の Control に端子の値をそのまま渡す。Ratio で合成した CV、Batter の各入力、Bowl の送りにも経路ごとのゲートを加えない。Velocity は打鍵値 ÷ 127。音量を作るには [Madeleine](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/Madeleine.RPP) のように Yeast と掛け合わせて Salt へ送る。
 
 このため、直結音と長い Release を混ぜたときは直結音も残る。直結音だけを離鍵で止めるには、短い枝にもう一つ Salt を置き、Control に MIDI Gate をつなぐ。外せば無音になる。
 
@@ -163,7 +163,7 @@ v6 で下記の試案 1 と 3 の一部を実装。Out と Raw を別端子に�
 | 1 サンプルに 1 回 | [tick](../Effects/patisserie-voice.jsfx-inc) が MIDI を処理し、係数、平滑化、Song 位相を進める | Millet の曲同期はこの位置。発音数が 0 でも進め、8 声でも 1 回だけ進める |
 | 発音中の各声 | 入力、発振器、フィルター、エンベロープ、声の世代、離鍵後の余韻 | 共有の値を読む処理と、声ごとに進める状態を分ける。残響など全声を合算した後の処理は REAPER の後段 FX に任せる |
 
-**共有する基準は入力と履歴。** Salt、Ratio、Fold、Cutter、Sieve、Scoop は宣言上の声別状態が 0 セルでも、MIDI Velocity や声別の発振器が入れば結果は声ごとに違う。例えば 2 声の信号と音量が (1, 1) と (−1, 0) なら、各声で Salt を通して足すと 1、先に信号を足すと 0 になる。メーター用の c[8] は声ごとに上書きされ得る。共有出力の置き場として流用しない。
+**共有する基準は入力と履歴。** Salt、Ratio、Batter、Cutter、Sieve、Scoop は宣言上の声別状態が 0 セルでも、MIDI Velocity や声別の発振器が入れば結果は声ごとに違う。例えば 2 声の信号と音量が (1, 1) と (−1, 0) なら、各声で Salt を通して足すと 1、先に信号を足すと 0 になる。メーター用の c[8] は声ごとに上書きされ得る。共有出力の置き場として流用しない。
 
 **同じクロックでも打点は別。** Poppy、Sesame、Icing の Song は [cycle_coefficients](../Effects/recipe-pastry-map.jsfx-inc) が既に共有値 c[7] を計算する。Millet の Note は声の世代が変わると [pf_millet](../Effects/trigger.jsfx-inc) の前回入力とカウンターを初期化する。8 分割 3 打、回転 0、Reset なし、1 番から数えると次の差が出る。
 

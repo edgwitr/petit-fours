@@ -1,10 +1,12 @@
-desc:Mixer - Batter (Petit Fours)
+desc:Mixer / Crossfade - Batter (Petit Fours)
 options:gmem=PetitFoursTheme
-tags: routing
+tags: routing mixer crossfade
 <? include("recipe.jsfx-inc"); ?>
 <?
-control(1,"A",50,0,100,0.1,"");
-control(2,"B",50,0,100,0.1,"");
+control(1,"Blend",0,0,100,0.1,"");
+control(2,"A",50,0,100,0.1,"");
+control(3,"B",50,0,100,0.1,"");
+control(4,"Mode",0,0,1,1,"{Blend,A + B}");
 ?>
 import math.jsfx-inc
 import panel.jsfx-inc
@@ -18,15 +20,23 @@ out_pin:B Left
 out_pin:B Right
 
 @init
-k=pf_slew(0.005); x=slider1*0.01; y=slider2*0.01;
+k=pf_slew(0.005);
+x=(slider4 ? slider2 : 100-slider1)*0.01;
+y=(slider4 ? slider3 : slider1)*0.01;
 @sample
-x+=k*(slider1*0.01-x);
-y+=k*(slider2*0.01-y);
+x+=k*((slider4 ? slider2 : 100-slider1)*0.01-x);
+y+=k*((slider4 ? slider3 : slider1)*0.01-y);
 spl0=pf_mix(spl0,spl2,x,y); spl1=pf_mix(spl1,spl3,x,y);
 spl2=spl3=0;
 
-@gfx 520 210
-ui_begin(520,210,"BATTER","MIXER",0.96,0.70,0.53,0.56,0.23,0.09);
-ui_panel(14,50,492,122);
-<? knob(1,137,110,"A","%.1f %%",0); ?>;
-<? knob(2,383,110,"B","%.1f %%",0); ?>;
+@gfx 520 230
+ui_begin(520,230,"BATTER","MIXER / CROSSFADE",0.96,0.70,0.53,0.56,0.23,0.09);
+ui_choice(4,0,0,14,50,246,"Blend");
+ui_choice(4,1,0,260,50,246,"A + B");
+ui_panel(14,85,492,122);
+slider4 ? (
+  <? knob(2,137,145,"A","%.1f %%",0); ?>;
+  <? knob(3,383,145,"B","%.1f %%",0); ?>;
+) : (
+  <? knob(1,260,145,"Blend","%.1f %%",0); ?>;
+);

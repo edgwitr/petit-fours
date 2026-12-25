@@ -37,7 +37,7 @@ HOLES = {'ganache':[4], 'cinnamon':[8], 'biscuit':[14],
 
 
 # The public table connects product titles, filenames and host-local names.
-catalog = re.findall(r'^\| \[([\w ]+)\]\((\w+)\.jsfx\) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$',
+catalog = re.findall(r'^\| \[([\w ]+)\]\(([\w-]+)\.jsfx\) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$',
                      (fx/'Recipe.md').read_text(), re.M)
 PRODUCTS = {stem:title for title,stem,*_ in catalog}
 STEMS = {title:stem for stem,title in PRODUCTS.items()}
@@ -48,7 +48,7 @@ PHYSICAL = {stem:title[8:] for stem,title in PRODUCTS.items() if title.startswit
 # Audio FX sort by role. Instruments and control sources keep their family names.
 DISPLAY_NAMES = {
     stem: (f'{role} - {title} (Petit Fours)'
-           if rack[0].isdigit() or stem in ('assort', 'batter', 'flake', 'fold', 'parfait')
+           if rack[0].isdigit() or stem in ('assort', 'batter', 'flake', 'parfait')
            else f'Petit Fours - {title} ({role})')
     for title, stem, role, rack, *_ in catalog
 }
@@ -132,7 +132,7 @@ def host_sections(path):
     """Expose native host sections to simulated input and block instrumentation."""
     if path.stem in ('slice','granita'):
         return path.read_text().replace('<? include("capture.jsfx-inc"); ?>', (path.parent/'capture.jsfx-inc').read_text())
-    if path.stem in ('violin','croissant','cello'):
+    if path.stem in ('pudding-violin','pudding-viola','pudding-cello'):
         return re.sub(r'<\? include\("(bowed(?:-panel)?\.jsfx-inc)"\); \?>',
                       lambda m: (path.parent/m[1]).read_text(),path.read_text())
     pattern = r'<\? include\("(' + path.stem + r'-[a-z-]+\.jsfx-inc)"\); \?>'

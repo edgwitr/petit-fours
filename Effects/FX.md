@@ -75,7 +75,7 @@ REAPER 標準 FX や外部プラグインは含めない。保存 ID は [Recipe
 | --- | --- | --- |
 | 音量の周期変調、リズムゲート | Milk、Sesame、Icing などで Salt を変調 | 入力音量に追従するゲートには Shell を使う |
 | オートフィルター、エンベロープワウ | Milk や Syrup で Sift の Cutoff を変調 | 単体 FX 間のリンクが必要。Assort 内では 全モードの Cutoff を LFO で動かせる |
-| 並列処理、原音とのブレンド | Flake で分岐し、Batter で加算または Fold でクロスフェード。Assort はレーン間の並列と Weight を使う | 3 Band で低・中・高を並列にし、4 本目を合流後に使う |
+| 並列処理、原音とのブレンド | Flake で分岐し、Batter で加算またはクロスフェード。Assort はレーン間の並列と Weight を使う | 3 Band で低・中・高を並列にし、4 本目を合流後に使う |
 | サンプル再生・グラニュラー | Slice、Granita で録音した音を MIDI 演奏 | 連続入力には Confetti を使用 |
 
 ## 追加と検査

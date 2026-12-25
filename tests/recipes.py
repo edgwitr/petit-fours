@@ -124,7 +124,7 @@ assert host_parts('Charlotte') == {int(r[0]):r[1] for r in rows}
 assert len({row[1] for row in rows})==len(rows)
 # Check the public FX table against the actual per-voice processors.
 matrix = (fx/'FX.md').read_text().split('### 組み合わせて使えるもの')[0]
-listed = re.findall(r'^\| [^|]+ \| \[([^]]+)\]\((\w+)\.jsfx\)[^|]*\| [^|]+ \| ([^|]+) \|$',matrix,re.M)
+listed = re.findall(r'^\| [^|]+ \| \[([^]]+)\]\(([\w-]+)\.jsfx\)[^|]*\| [^|]+ \| ([^|]+) \|$',matrix,re.M)
 assert sorted(name for name,_,_ in listed)==sorted(registry+['Loupe'])
 assert all(STEMS[name]==stem for name,stem,_ in listed)
 assert {name for name,_,gen in listed if gen=='同左'} == {r[1] for r in rows if r[3]=='1'}

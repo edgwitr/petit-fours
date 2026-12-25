@@ -17,7 +17,7 @@ function slice_view(id,r) local(j,mark) (
   pastry_knob(18,r,10,507,299); pastry_knob(18,r,11,601,299);
   pastry_knob(18,r,5,335,410); pastry_knob(18,r,6,460,410); pastry_knob(18,r,4,585,410);
 );
-function fold_view(id,r) local(x) (
+function batter_view(id,r) local(x) (
   x=voice_active ? (coeff+10*id)[8] : shown[4]*0.01;
   ui_dim(); ui_line(302,193,616,267); ui_line(302,267,616,193);
   ui_ink(); ui_text(290,193,"A",1,1); ui_text(628,193,"B",1,1);

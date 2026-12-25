@@ -13,7 +13,7 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/souffle.jsfx" ""
+      <JS "petit-fours/pudding-flute.jsfx" ""
         62 22 36 30 180 -14
       >
       WAK 0 0
@@ -95,7 +95,7 @@
       LASTSEL 1
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/choux.jsfx" ""
+      <JS "petit-fours/pudding-clarinet.jsfx" ""
         58 45 54 23 175 -14
       >
       WAK 0 0
@@ -183,7 +183,7 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/cornet.jsfx" ""
+      <JS "petit-fours/pudding-brass.jsfx" ""
         59 42 35 35 210 -14
       >
       WAK 0 0
@@ -253,7 +253,7 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/financier.jsfx" ""
+      <JS "petit-fours/pudding-piano.jsfx" ""
         92 27 6.5 9 310 -14
       >
       WAK 0 0
@@ -451,7 +451,7 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/linguette.jsfx" ""
+      <JS "petit-fours/pudding-guitar.jsfx" ""
         29 18 3.8 52 320 -12
       >
       WAK 0 0
@@ -557,7 +557,7 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/canele.jsfx" ""
+      <JS "petit-fours/pudding-mallet.jsfx" ""
         0 74 1.3 29 360 -16 72
       >
       WAK 0 0
@@ -637,7 +637,7 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/cello.jsfx" ""
+      <JS "petit-fours/pudding-cello.jsfx" ""
         72 70 16 44 330 -10 76
       >
       WAK 0 0
@@ -731,7 +731,7 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/savarin.jsfx" ""
+      <JS "petit-fours/pudding-drum.jsfx" ""
         78 49 0.9 42 510 -15
       >
       WAK 0 0

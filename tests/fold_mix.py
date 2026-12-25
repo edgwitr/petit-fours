@@ -1,27 +1,46 @@
-"""Run the two current JSFX sample sections and a dual-mode prototype on four signals."""
+"""Compare Batter with the two former mixer equations on four signals."""
+import sys
 from native_source import fx
-from probe_project import LocalProject
+from probe_project import LocalProject, fx_block
 
-def sample(name):
-    src=(fx/(name+'.jsfx')).read_text()
-    return src.split('@sample')[1].split('@gfx')[0].replace('slider1','first').replace('slider2','second')
+if '--panel' in sys.argv:
+    trial=LocalProject('Batter')
+    src=(fx/'batter.jsfx').read_text().replace('PetitFoursTheme','PFMixerTest')
+    src=src.replace('ui_begin(520,230',"""!qa_frame ? qa_loaded=slider4;
+qa_frame+=1;
+qa_x=380; qa_y=65; qa_cap=!qa_loaded && qa_frame==5;
+ui_begin(520,230""")
+    src+="""
+qa_frame>6 ? (
+  ui_ink();
+  ui_text(455,219,slider4==1 && slider1==35 && slider2==80 && slider3==20 ?
+    (qa_loaded ? "Restored" : "Switched") : "FAIL",0,1);
+);
+"""
+    trial.mouse_probe('batter-check.jsfx',src)
+    trial.muted('Batter',[fx_block('batter-check.jsfx','35 80 20 0','')])
+    sys.exit()
+
+sample=(fx/'batter.jsfx').read_text().split('@sample')[1].split('@gfx')[0]
+for i,field in enumerate(('blend','a','b','mode'),1):
+    sample=sample.replace('slider'+str(i),field)
 
 trial=LocalProject('FoldMix')
 code=f'''desc:Fold and Batter comparison
 import math.jsfx-inc
 @init
 function batter(first,second) instance(x,y) (
-  {sample('batter')}
-);
-function fold(first) instance(x) (
-  {sample('fold')}
-);
-// Switch the targets, retaining both filter states across changes.
-function both(mode,blend,a,b) instance(x,y) (
-  x+=k*((mode ? a : 100-blend)*0.01-x);
-  y+=k*((mode ? b : blend)*0.01-y);
+  x+=k*(first*0.01-x); y+=k*(second*0.01-y);
   spl0=pf_mix(spl0,spl2,x,y); spl1=pf_mix(spl1,spl3,x,y);
   spl2=spl3=0;
+);
+function fold(first) instance(x) (
+  x+=k*(first*0.01-x);
+  spl0=pf_fade(spl0,spl2,x); spl1=pf_fade(spl1,spl3,x);
+  spl2=spl3=0;
+);
+function both(mode,blend,a,b) instance(x,y) (
+  {sample}
 );
 function input4() (
   spl0=al; spl1=ar; spl2=bl; spl3=br;

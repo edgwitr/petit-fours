@@ -26,7 +26,7 @@ cases = [
     'ganache', 'ganache --fixed', 'ganache --baseline', 'ganache_hosts',
     'ganache_hosts --pantry', 'ganache_hosts --drop', 'ganache_hosts --drop --list', 'portable_ir',
     'shaper', 'pump', 'tape', 'band_lanes', 'band_lanes --stock', 'band_controls',
-    'compression', 'duck', 'ribbon', 'ribbon --panel', 'fx_parity', 'rack_stress', 'rack_profile', 'live_rack', 'live_rack --long', 'live_rack --long --reselect', 'echo_ring', 'ir_cost', 'ir_transfer', 'drive_cost', 'fold_mix', 'hosts', 'ingredients', 'midi_compare',
+    'compression', 'duck', 'ribbon', 'ribbon --panel', 'fx_parity', 'rack_stress', 'rack_profile', 'live_rack', 'live_rack --long', 'live_rack --long --reselect', 'echo_ring', 'ir_cost', 'ir_transfer', 'drive_cost', 'fold_mix', 'fold_mix --panel', 'hosts', 'ingredients', 'midi_compare',
 ]
 
 
@@ -283,7 +283,7 @@ def check(case, folder):
         assert len(used) == len(PRODUCTS)
     for path in local.iterdir():
         for ref in re.findall(r'(?:^\s*import\s+|include\(")([^"\s]+)', path.read_text(), re.M):
-            if case in ('shaper', 'band_controls', 'hosts', 'assort_gui', 'assort_gui --stripe', 'pattern_gui', 'biscuit_gui', 'nougat_gui', 'ribbon --panel') and ref == 'panel.jsfx-inc':
+            if case in ('shaper', 'band_controls', 'hosts', 'assort_gui', 'assort_gui --stripe', 'pattern_gui', 'biscuit_gui', 'nougat_gui', 'ribbon --panel', 'fold_mix --panel') and ref == 'panel.jsfx-inc':
                 panel = (local/ref).read_text()
                 assert panel == simulated_input((fx/ref).read_text()), case
                 assert 'qa_cap' in panel and 'mouse_cap' not in panel and 'gfx_showmenu(' not in panel
