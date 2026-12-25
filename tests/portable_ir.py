@@ -70,7 +70,7 @@ writing || file_avail(0)>0 ? (
   );
   ok=count==2*pf_ir_limit() && hz==48000 && ch==2 && raw[0]==0.25 && raw[count-1]==-0.125;
   restored ? ok=ok && !relative && !absolute;
-  ok ? ok=pf_ir_normalize(pf_ir_pool(),raw,n,ch,pf_ir_kernel(0))==n;
+  ok ? (ir_frames=n; ir_rate=hz; ir_channels=ch; pf_ir_build(0); ok=pf_ir_length==n;);
 );
 @sample
 spl0=spl1=0;

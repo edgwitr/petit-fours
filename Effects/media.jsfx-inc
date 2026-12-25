@@ -1,27 +1,30 @@
 // Read a bounded clip. raw holds 2*limit cells and may equal dst.
 // No partial publish on short reads. IR requests the host rate, tape keeps pitch metadata.
 @init
-function pf_media_load(fd,dst,raw,limit,target,stereo)
-instance(rate,truncated,channels) local(ch,n,i,hz) (
+// The caller owns fd, including malformed files and cancelled reads.
+function pf_media_info(fd,limit,target)
+instance(rate,truncated,channels) local(ch,n,hz) (
   rate=truncated=channels=n=0;
   fd>=0 ? (
     ch=target ? 'rqsr' : 0; hz=target;
     file_riff(fd,ch,hz);
     (ch==1 || ch==2) && hz>=8000 && hz<=768000 ? (
       n=floor(file_avail(fd)/ch);
-      truncated=n>limit;
-      n=min(n,limit);
-      n>0 && file_mem(fd,raw,n*ch)==n*ch ? (
-        channels=stereo ? ch : 1;
-        ch==channels ? (raw!=dst ? memcpy(dst,raw,n*ch);) : (
-          i=0; loop(n,dst[i]=(raw[i*2]+raw[i*2+1])*0.5; i+=1;);
-        );
-        rate=hz;
-      ) : n=0;
+      n>0 ? (truncated=n>limit; channels=ch; rate=hz; n=min(n,limit);) : n=0;
     );
-    file_close(fd);
   );
-  !n ? truncated=0;
+  n;
+);
+function pf_media_load(fd,dst,raw,limit,target,stereo)
+instance(rate,truncated,channels) local(n,i) (
+  n=this.pf_media_info(fd,limit,target);
+  n && file_mem(fd,raw,n*channels)==n*channels ? (
+    stereo || channels==1 ? (raw!=dst ? memcpy(dst,raw,n*channels);) : (
+      i=0; loop(n,dst[i]=(raw[i*2]+raw[i*2+1])*0.5; i+=1;);
+      channels=1;
+    );
+  ) : n=rate=truncated=channels=0;
+  fd>=0 ? file_close(fd);
   n;
 );
 function pf_media_read(fd,dst,raw,limit,target) (

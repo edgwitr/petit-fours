@@ -50,7 +50,7 @@ function pf_box_first(p,start,n) local(id) (
   id;
 );
 function pf_box_reset(p,st) (
-  memset(st,0,512); memset(st+5332,0,9); memcpy(st+6,pf_box_weights(p),4);
+  memset(st,0,512); memset(st+5332,0,9); st[5341]=-1; st[5342]=0; memcpy(st+6,pf_box_weights(p),4);
 );
 // Check the packed lists before dereferencing any saved slot ID.
 // Each live row must occur exactly once across all four lanes.

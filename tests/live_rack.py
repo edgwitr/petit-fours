@@ -2,21 +2,25 @@
 Use project-local copies and discard the project after the run.
 """
 import struct
+import sys
 import wave
 
 from native_source import fx
 from probe_project import LocalProject
 
 trial = LocalProject('LiveRack')
+frames = 384000 if '--long' in sys.argv else 96000
 ir = trial.folder/'impulse.wav'
 with wave.open(str(ir),'wb') as out:
     out.setparams((2,2,48000,0,'NONE',''))
     # Opposite taps near the end keep both channels and the last partition.
-    out.writeframes(struct.pack('<hh',16000,12000)+bytes(4*95998)+struct.pack('<hh',-3000,4500))
+    out.writeframes(struct.pack('<hh',16000,12000)+bytes(4*(frames-2))+struct.pack('<hh',-3000,4500))
 
 host = (fx/'charlotte.jsfx').read_text().split('@gfx')[0]
 init, body = host.split('@block')
 block, sample = body.split('@sample')
+block=block.replace('pf_ir_list(slider15,file_open(slider15),15);',
+    f'(qa_read=time_precise(); pf_ir_list(slider15,file_open("{ir}"),0); qa_ir_ms=(time_precise()-qa_read)*1000;);')
 init = init.split('@serialize')[0]
 code = 'desc:Charlotte playback check\n'+init.split('\n',1)[1]+'''
 pf_box_patch(patch,4);
@@ -25,6 +29,7 @@ pf_groups_init(groups);
 qa_stats=pf_reserve(48);
 memset(qa_stats,0,48);
 qa_loaded=qa_pos=qa_started=qa_bad=qa_gaps=qa_silent=qa_runmax=0;
+qa_pending=qa_count=qa_worst=qa_over=qa_ir_ms=0;
 qa_setup=qa_switch=qa_change=qa_slots=qa_l=qa_r=0;
 @block
 qa_run=play_state&1;
@@ -34,8 +39,7 @@ qa_run ? (
   qa_switch=qa_phase && !qa_loaded;
   qa_switch ? (
     qa_start=time_precise();
-    pf_ir_select(slider15,file_open("IR_PATH"));
-    qa_ir_ms=(time_precise()-qa_start)*1000;
+    pf_ir_read_list(); qa_pending=1;
     qa_j=0;
     loop(24,
       qa_kind=qa_j==0 ? 46 : qa_j==1 ? 55 : qa_j==2 ? 47 : 13;
@@ -55,7 +59,7 @@ qa_run ? (
   qa_started=1;
   qa_n=samplesblock; qa_t=time_precise();
 );
-'''.replace('IR_PATH',str(ir))+block+'''
+'''+block+'''
 @sample
 '''+sample+'''
 qa_run ? (
@@ -75,6 +79,12 @@ qa_run ? (
   qa_pos+=1;
   (qa_n-=1)==0 ? (
     qa_time=(time_precise()-qa_t)*1000;
+    qa_pending ? (
+      qa_elapsed=qa_time+qa_switch*qa_setup;
+      qa_worst=max(qa_worst,qa_elapsed); qa_over+=qa_elapsed>1000*samplesblock/srate;
+      qa_count+=1;
+      !ir_read && !ir_work && pf_ir_length && !fx_state[5341] && !fx_state[5342] ? qa_pending=0;
+    );
     qa_switch ? qa_change=qa_setup+qa_time : (
       qa_time>qa_row[7] ? qa_row[12]=play_position;
       qa_row[6]+=qa_time;
@@ -89,7 +99,7 @@ qa_run ? (
   );
 );
 spl0=spl1=0;
-@gfx 980 302
+@gfx 980 331
 gfx_setfont(1,"Arial",17); gfx_set(1,1,1);
 gfx_x=12; gfx_y=12;
 gfx_printf("%d Hz / %d    %.2f s   IR %d x %d   Setup %.2f ms   Invalid %d   Gaps %d",srate,samplesblock,qa_pos/srate,pf_ir_length,ir_file.channels,qa_setup,qa_bad,qa_gaps);
@@ -111,8 +121,11 @@ gfx_printf("0-30 s synth   /   30-90 s rack   /   90-120 s release       End pea
 gfx_x=12; gfx_y=222;
 gfx_printf("Switch incl. setup %.3f ms    Budget %.3f ms    Longest silent run (2-90 s) %d samples",qa_change,1000*samplesblock/srate,qa_runmax);
 gfx_x=12; gfx_y=256;
-gfx_printf("IR %.3f ms    Patch %.3f ms    Block + first sample %.3f ms    Remaining %.3f ms",
-  qa_ir_ms,qa_setup-qa_ir_ms,qa_first,qa_change-qa_setup-qa_first);
+gfx_printf("First read %.3f ms    Patch %.3f ms    Other + first sample %.3f ms    Remaining %.3f ms",
+  qa_ir_ms,qa_setup,qa_first-qa_ir_ms,qa_change-qa_setup-qa_first);
+gfx_x=12; gfx_y=289;
+gfx_printf("Through fade   %d blocks    %.2f ms    Worst %.3f ms    Late %d    Pending %d",
+  qa_count,1000*qa_count*samplesblock/srate,qa_worst,qa_over,qa_pending);
 '''
 # Independent test signal into the real 3/4 pins, silent after note-off.
 key = '''desc:External key probe

@@ -24,7 +24,7 @@ for name in ('math','delay','fft','media','impulse'):
 if fixed:
     src=src.replace('1+floor(i*128/w)','1+i+floor(i/2)').replace('256*(i%(w/128))','0').replace('128 : w','w : w')
     src=src.replace('p<=t[6] ? (','loop(i==w-1 ? 1 : 1+(i%2),p<=t[6] ? (').replace('  );\n);\nfunction pf_impulse','  ); p+=1;);\n);\nfunction pf_impulse')
-    src=src.replace('min(n,4096)','n').replace('ir,n,4096','ir,0,4096').replace('b+20,4096,n','b+20,4096,0')
+    src=src.replace('i+32768','ir_n').replace('min(n,4096)','n').replace('ir+first,n-first,4096','ir+first,0,4096').replace('b+20,4096,n','b+20,4096,0')
 src=re.sub(r'\bsrate\b','rate_qa',src)
 cases=[]
 for rate in [44100,48000,96000]:

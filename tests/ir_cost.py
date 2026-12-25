@@ -11,11 +11,11 @@ options:maxmem=16777216
 '''
 for name in ('math','delay','fft','media','pantry','impulse'):
     code += (fx/(name+'.jsfx-inc')).read_text().split('@init')[1]+'\n'
-for fn,mark,label in [('select','ir_failed=','read'),('select','pf_ir_build(index);','copy'),
-                      ('normalize','pf_ir_compile(kernel,dst,n);','norm')]:
+for fn,mark,label in [('accept','ir_failed=','read'),('accept','pf_ir_build(index);','copy'),
+                      ('step','end=min(ir_n,i+32768);\n    pf_ir_range','norm')]:
     start=code.index('function pf_ir_'+fn+'(')
     point=code.index(mark,start,code.index('\n);',start))
-    code=code[:point]+f'qa_{label}=time_precise(); '+code[point:]
+    code=code[:point]+('!i ? ' if label=='norm' else '')+f'qa_{label}=time_precise(); '+code[point:]
 cases=[]
 for frames in (96000, 384000):
     path=trial.folder/f'ir-{frames}.wav'

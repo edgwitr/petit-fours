@@ -26,7 +26,7 @@ cases = [
     'ganache', 'ganache --fixed', 'ganache --baseline', 'ganache_hosts',
     'ganache_hosts --drop', 'ganache_hosts --drop --list', 'portable_ir',
     'shaper', 'pump', 'tape', 'band_lanes', 'band_lanes --stock', 'band_controls',
-    'compression', 'duck', 'ribbon', 'ribbon --panel', 'fx_parity', 'rack_stress', 'rack_profile', 'live_rack', 'echo_ring', 'ir_cost', 'drive_cost', 'hosts', 'ingredients', 'midi_compare',
+    'compression', 'duck', 'ribbon', 'ribbon --panel', 'fx_parity', 'rack_stress', 'rack_profile', 'live_rack', 'live_rack --long', 'echo_ring', 'ir_cost', 'drive_cost', 'hosts', 'ingredients', 'midi_compare',
 ]
 
 
@@ -137,11 +137,14 @@ def check(case, folder):
         assert refs and all(Path(ref).name == ref for ref in refs), case
         used.update(refs)
     assert used == {p.name for p in local.glob('*.jsfx')}, case
-    if case=='live_rack':
+    if name=='live_rack':
         assert 'NCHAN 4' in text and 'LENGTH 120' in text and text.count(' 90 ')==8
         assert 'LASTSEL 1' in text and refs==['key.jsfx','live.jsfx']
         ir=local.parent/'impulse.wav'
-        assert ir.stat().st_size==44+4*96000 and str(ir) in (local/'live.jsfx').read_text()
+        frames=384000 if '--long' in args else 96000
+        code=(local/'live.jsfx').read_text()
+        assert ir.stat().st_size==44+4*frames and str(ir) in code
+        assert 'pf_box_start(fx_state)' in code and 'qa_worst=max' in code
     if case.startswith('piano_attack ') and args[0] in ('--reference', '--ring', *board_labels):
         keys = hold_notes if args[0] in board_labels else notes
         if args[0] == '--bloom':

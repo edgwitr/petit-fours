@@ -272,9 +272,27 @@ local(extra,i,id,lane,j,q,b,t,a,d,w,f,x,y,z,buf,u,v,al,ar,links,idx,weight,total
   left=gl; right=gr;
 );
 // Both hosts keep modulation running even when no audio lane is present.
+// A newly reset rack can wait for a live File build. Keep the dry ring
+// running, then start the cold slots near the end of a fresh block.
+function pf_box_start(st) (
+  st[5341]<0 ? (
+    st[13] && (ir_read || ir_work) ? st[5341]=-2 : (
+      st[5341]==-2 && ir_live ? (
+        st[5341]=max(0,samplesblock-64);
+        st[5342]=ceil(srate*0.005);
+      ) : st[5341]=0;
+    );
+  );
+);
 function pf_box_render(p,st,src,size,k,l,r,dry_l,dry_r,wet) instance(left,right) (
   st[15] ? (
-    this.pf_box_audio(p,st,src,size,k,l,r);
+    st[5341]==-2 || st[5341]>0 ? (
+      st[5341]>0 ? st[5341]-=1;
+      left=right=wet=0;
+    ) : (
+      this.pf_box_audio(p,st,src,size,k,l,r);
+      st[5342]>0 ? (wet*=1-st[5342]/ceil(srate*0.005); st[5342]-=1;);
+    );
     this.pf_box_mix(st,dry_l,dry_r,wet);
   ) : (
     left=pf_fade(dry_l,l,wet); right=pf_fade(dry_r,r,wet);

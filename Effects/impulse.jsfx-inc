@@ -19,29 +19,29 @@ function pf_ir_spectra(dst,ir,n,w) local(q,k) (
     q+=w; dst+=2*w;
   );
 );
-function pf_ir_compile(dst,ir,n) (
-  pf_ir_spectra(dst,ir,min(n,4096),512);
-  pf_ir_spectra(dst+8192,ir,n,4096);
+// Ranges start on late partition boundaries. The first range owns the early tier.
+function pf_ir_range(dst,ir,n,first) (
+  !first ? pf_ir_spectra(dst,ir,min(n,4096),512);
+  first=max(0,first-4096);
+  pf_ir_spectra(dst+8192+2*first,ir+first,n-first,4096);
 );
-function pf_ir_normalize(dst,raw,n,ch,kernel) local(i,energy,scale) (
-  energy=mem_multiply_sum(-1,raw,n*ch)/ch;
-  energy>0.000000001 ? (
-    scale=1/sqrt(energy); i=0;
-    loop(n,
-      dst[i]=raw[ch*i]*scale;
-      ch==2 ? dst[n+i]=raw[2*i+1]*scale;
-      i+=1;
-    );
-    pf_ir_compile(kernel,dst,n);
-    ch==2 ? pf_ir_compile(kernel+1048576,dst+n,n);
-  ) : n=0;
-  n;
+function pf_ir_compile(dst,ir,n) (pf_ir_range(dst,ir,n,0););
+function pf_ir_scale(dst,raw,n,ch,scale,i,end) (
+  loop(end-i,
+    dst[i]=raw[ch*i]*scale;
+    ch==2 ? dst[n+i]=raw[2*i+1]*scale;
+    i+=1;
+  );
 );
 // Keep unnormalized, interleaved audio across transport and rate changes.
 // Kernel 0 is scratch only while rebuilding, before pf_ir_compile writes it.
 function pf_ir_raw() (pf_ir_pool()+1048576;);
 function pf_ir_external() (ir_frames>0 || strlen(#ir_link););
-function pf_ir_reset() (pf_ir_reload=1; pf_ir_length=pf_ir_truncated=0;);
+function pf_ir_close() (
+  ir_read ? file_close(ir_fd);
+  ir_read=0;
+);
+function pf_ir_reset() (pf_ir_close(); ir_work=ir_running=ir_live=0; pf_ir_reload=1; pf_ir_length=pf_ir_truncated=0;);
 function pf_ir_file() local(tag,n,hz,ch,cut,cells,endtag,ok) (
   file_avail(0)<0 ? (
     strlen(#ir_link) ? (
@@ -80,50 +80,101 @@ function pf_ir_file() local(tag,n,hz,ch,cut,cells,endtag,ok) (
 );
 function pf_ir_read_list() (ir_failed=0; ir_browse=1; pf_ir_last=-2; pf_ir_reload=1;);
 function pf_ir_changed(index) (pf_ir_reload || pf_ir_last!=index || pf_ir_avg!=pf_ir_mono;);
-function pf_ir_build(index) local(n,ch,src,tmp,i,p,l,r) (
-  pf_ir_reload=0; pf_ir_last=index; pf_ir_avg=pf_ir_mono;
-  pf_ir_length=pf_ir_truncated=0;
-  ir_frames ? (
-    src=pf_ir_raw(); tmp=pf_ir_kernel(0);
-    n=max(1,floor(ir_frames*srate/ir_rate+0.5));
-    pf_ir_truncated=ir_cut || n>pf_ir_limit(); n=min(n,pf_ir_limit());
-    ch=ir_file.channels=pf_ir_mono ? 1 : ir_channels;
-    ir_rate!=srate || ch!=ir_channels ? (
-      i=0; loop(n,
-        p=i*ir_rate/srate;
-        l=pf_sample_channel(src,p,ir_frames,ir_channels,0);
-        r=ir_channels==2 ? pf_sample_channel(src+1,p,ir_frames,2,0) : l;
-        ch==2 ? (tmp[2*i]=l; tmp[2*i+1]=r;) : tmp[i]=(l+r)*0.5;
-        i+=1;
-      );
-      src=tmp;
+// The file and both kernels share one job. Keep length zero until both
+// channels are complete. A new build replaces the cursor, even on failure.
+function pf_ir_step() local(i,end,p,l,r,ch,energy) (
+  i=ir_cursor; ch=ir_file.channels;
+  ir_work==1 ? (
+    end=min(ir_n,i+4096);
+    loop(end-i,
+      p=i*ir_rate/srate;
+      l=pf_sample_channel(pf_ir_raw(),p,ir_frames,ir_channels,0);
+      r=ir_channels==2 ? pf_sample_channel(pf_ir_raw()+1,p,ir_frames,2,0) : l;
+      ch==2 ? (ir_src[2*i]=l; ir_src[2*i+1]=r;) : ir_src[i]=(l+r)*0.5;
+      i+=1;
     );
-    pf_ir_length=pf_ir_normalize(pf_ir_pool(),src,n,ch,pf_ir_kernel(0));
+  ) : ir_work==2 ? (
+    !i ? (
+      energy=mem_multiply_sum(-1,ir_src,ir_n*ch)/ch;
+      energy>0.000000001 ? ir_scale=1/sqrt(energy) : ir_work=0;
+    );
+    end=min(ir_n,i+32768);
+    ir_work ? pf_ir_scale(pf_ir_pool(),ir_src,ir_n,ch,ir_scale,i,end);
+  ) : (
+    end=min(ir_n,i+32768);
+    pf_ir_range(pf_ir_kernel(0),pf_ir_pool(),end,i);
+    ch==2 ? pf_ir_range(pf_ir_kernel(1),pf_ir_pool()+ir_n,end,i);
   );
-  pf_ir_version+=1;
+  ir_cursor=end;
+  ir_work && end==ir_n ? (
+    ir_cursor=0;
+    ir_work==3 ? (pf_ir_length=ir_n; ir_deferred ? pf_ir_version+=1; ir_work=0;) : ir_work+=1;
+  );
 );
-function pf_ir_select(index,fd) local(tmp,n) (
-  tmp=pf_ir_kernel(0);
-  n=ir_input.pf_media_load(fd,tmp,tmp,pf_ir_limit(),srate,1);
+function pf_ir_advance() (
+  ir_work ? (
+    while(
+      pf_ir_step();
+      ir_work && !ir_live;
+    );
+  );
+);
+function pf_ir_build(index) (
+  pf_ir_reload=0; pf_ir_last=index; pf_ir_avg=pf_ir_mono;
+  ir_work=ir_cursor=pf_ir_length=pf_ir_truncated=0;
+  pf_ir_version+=1; ir_deferred=ir_live;
+  ir_frames ? (
+    ir_n=max(1,floor(ir_frames*srate/ir_rate+0.5));
+    pf_ir_truncated=ir_cut || ir_n>pf_ir_limit(); ir_n=min(ir_n,pf_ir_limit());
+    ir_file.channels=pf_ir_mono ? 1 : ir_channels;
+    ir_work=ir_rate!=srate || ir_file.channels!=ir_channels ? 1 : 2;
+    ir_src=ir_work==1 ? pf_ir_kernel(0) : pf_ir_raw();
+    !ir_live ? pf_ir_advance();
+  );
+);
+// Decode directly on first use. Only replacements need rollback storage.
+function pf_ir_destination() (ir_frames ? pf_ir_kernel(0) : pf_ir_raw(););
+function pf_ir_accept(index,tmp,n) (
   ir_failed=!n || !(mem_multiply_sum(-1,tmp,n*ir_input.channels)>0.000000001);
   !ir_failed ? (
     strcpy(#ir_link,"");
     ir_channels=ir_input.channels; ir_frames=n; ir_rate=ir_input.rate;
     ir_cut=ir_input.truncated; ir_browse=0;
-    memcpy(pf_ir_raw(),tmp,n*ir_channels);
+    tmp!=pf_ir_raw() ? memcpy(pf_ir_raw(),tmp,n*ir_channels);
   );
   ir_failed && !ir_frames ? ir_browse=1;
   pf_ir_build(index);
 );
-// Use the selected IR immediately, even with the editor closed or Sync off.
-function pf_ir_list(index,fd,selector) (
-  pf_ir_select(index,fd);
-  !ir_failed ? (
-    strcpy_fromslider(#ir_link,selector);
-    listing.pf_pantry_send(pf_ir_raw(),ir_frames,ir_rate,ir_channels,1,#ir_link);
-    sliderchange(-1);
+// Only the audio thread owns this handle. Never serialize partial PCM.
+function pf_ir_read_chunk() local(ch,count) (
+  ch=ir_input.channels;
+  count=min(ir_read-ir_offset,ir_live ? 98304 : ir_read)*ch;
+  file_mem(ir_fd,ir_dst+ir_offset*ch,count)==count ? ir_offset+=count/ch : ir_offset=-1;
+  ir_offset<0 || ir_offset==ir_read ? (
+    pf_ir_close();
+    pf_ir_accept(pf_ir_last,ir_dst,max(0,ir_offset));
+    !ir_failed && ir_selector ? (
+      strcpy_fromslider(#ir_link,ir_selector);
+      listing.pf_pantry_send(pf_ir_raw(),ir_frames,ir_rate,ir_channels,1,#ir_link);
+      sliderchange(-1);
+    );
   );
 );
+function pf_ir_list(index,fd,selector) (
+  pf_ir_close();
+  ir_read=ir_input.pf_media_info(fd,pf_ir_limit(),srate);
+  ir_read ? (
+    ir_fd=fd; ir_selector=selector; ir_dst=pf_ir_destination();
+    pf_ir_last=index; pf_ir_reload=ir_offset=ir_work=0;
+    // A replacement stages PCM over the previous kernel.
+    pf_ir_read_chunk();
+    ir_read && pf_ir_length ? (pf_ir_length=0; pf_ir_version+=1;);
+  ) : (
+    fd>=0 ? file_close(fd);
+    pf_ir_accept(index,0,0);
+  );
+);
+function pf_ir_select(index,fd) (pf_ir_list(index,fd,0););
 // Decode on the GUI thread. Keep the previous kernel live until the transfer finishes.
 function pf_ir_drop(path) local(n) (
   !ir_pending ? (
@@ -137,20 +188,25 @@ function pf_ir_drop(path) local(n) (
   );
 );
 function pf_ir_restore(index) local(n,tmp) (
-  ir_seen=gmem[2]; tmp=pf_ir_kernel(0);
+  ir_seen=gmem[2]; tmp=pf_ir_raw();
   n=ir_input.pf_media_load(pf_pantry_open(#ir_link),tmp,tmp,pf_ir_limit(),
     !strncmp(#ir_link,"Pantry/",7) ? 0 : srate,1);
   ir_failed=!n || !(mem_multiply_sum(-1,tmp,n*ir_input.channels)>0.000000001);
   !ir_failed ? (
     ir_channels=ir_input.channels; ir_frames=n; ir_rate=ir_input.rate;
-    memcpy(pf_ir_raw(),tmp,n*ir_channels);
   );
   pf_ir_build(index);
 );
 function pf_ir_needs_list(active,index,mono) (
+  // Restore synchronously on transport start. Slice only mid-play changes.
+  ir_live=ir_running && (play_state&1);
+  ir_running=play_state&1;
   pf_ir_mono=mono;
   listing.pantry_ticket && listing.pf_pantry_ready(#ir_link) ? sliderchange(-1);
-  ir_pending ? (
+  ir_read && (ir_pending || pf_ir_reload || index!=pf_ir_last) ? (
+    pf_ir_close(); pf_ir_reload=1;
+  );
+  ir_read ? (pf_ir_read_chunk(); 0;) : ir_pending ? (
     transfer.pf_pantry_ready(#ir_path) ? (
       listing.pantry_ticket=0;
       strcpy(#ir_link,#ir_path);
@@ -158,7 +214,7 @@ function pf_ir_needs_list(active,index,mono) (
       memcpy(pf_ir_raw(),ir_stage,ir_frames*ir_channels);
       ir_pending=ir_failed=ir_browse=0;
       pf_ir_build(index); sliderchange(-1);
-    );
+    ) : pf_ir_advance();
     0;
   ) : !ir_frames && strlen(#ir_link) && ir_seen!=gmem[2] ? (
     pf_ir_restore(index); 0;
@@ -166,7 +222,7 @@ function pf_ir_needs_list(active,index,mono) (
     (ir_frames && !(ir_browse && pf_ir_last!=index)) || (ir_failed && !ir_browse) ? (
       pf_ir_build(index); 0;
     ) : 1;
-  ) : 0;
+  ) : (pf_ir_advance(); 0;);
 );
 // Each tier has two independent channels. For each, reserve an accumulator,
 // a product buffer and the overlap/output block. Ignore history until filled.
