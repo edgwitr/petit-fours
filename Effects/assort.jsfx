@@ -51,6 +51,7 @@ import panel.jsfx-inc
 import link-panel.jsfx-inc
 import pattern-panel.jsfx-inc
 import impulse-panel.jsfx-inc
+import transfer-panel.jsfx-inc
 import assort-panel.jsfx-inc
 in_pin:Left
 in_pin:Right
@@ -75,6 +76,7 @@ box_read=file_avail(0)>=0;
 pf_box_file_main(0,1);
 pf_box_file_mods(0);
 pf_box_file_layers(0);
+pf_box_file_curves(0);
 box_read ? (
   layer_pair=targets_macro=targets_page=box_edit=paint=ui_cell=selected=0; reset_state=1;
 );

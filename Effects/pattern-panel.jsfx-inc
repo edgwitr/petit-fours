@@ -15,30 +15,12 @@ function ui_pattern_clear(q,x,y,w) (
   );
 );
 function ui_pattern_editor(q,phase,left,top,width,height)
-local(n,j,x,y,mid,amp,hot,v,w,k,dir) (
+local(n,j,x,y,mid,amp,hot,w) (
   n=pf_pattern_length(q); w=width/n;
   mid=top+height/2; amp=height/2-4;
   hot=ui_hit(left,top,width,height);
   j=max(0,min(n-1,floor((ui_x-left)/w)));
-  hot && ui_click ? (
-    ui_double(-q,100+j) ? (q[4+j]=0; ui_changed();) : (paint=q; paint_last=-1;);
-    ui_click=0;
-  );
-  paint==q ? (
-    ui_down ? (
-      (abs(ui_x-ui_press_x)>5 || abs(ui_y-ui_press_y)>5) ? ui_candidate=0;
-      v=max(-1,min(1,(mid-ui_y)/amp));
-      abs(v)<0.035 ? v=0;
-      paint_last>=0 && j!=paint_last ? (
-        dir=sign(j-paint_last); k=paint_last;
-        loop(abs(j-paint_last),
-          k+=dir;
-          q[4+k]=paint_v+(v-paint_v)*(k-paint_last)/(j-paint_last);
-        );
-      );
-      q[4+j]=v; paint_v=v; paint_last=j;
-    ) : (paint=0; ui_changed(););
-  );
+  ui_draw_points(q+4,j,hot,mid,amp);
   ui_dim(); ui_line(left,mid,left+width,mid);
   j=0; loop(n,
     x=left+w*j; y=mid-amp*q[4+j]; ui_color();

@@ -322,9 +322,12 @@ function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,e,mode,label,skip,has_m
         );
         j+=1;
       );
+    ) : t==55 ? (
+      ui_transfer_menu(pf_box_curve(patch,id),x+213,y+7,84);
+      candy_button(x+302,y+7,95,candy_page ? "< Main" : "Draw >",candy_page) ? candy_page=!candy_page;
     ) : t==47 ? ui_ir_source(x+213,y+7,184) : !has_mode ? (ui_dim(); ui_text(x+302,y+19,"Click name to replace",1,1););
     j=pf_fx_extended(t) && candy_page ? 3 : 0;
-    loop(3,
+    t==55 && candy_page ? ui_transfer(pf_box_curve(patch,id),x+14,y+38,381,102) : loop(3,
       label=pf_box_label(t,j);
       skip=pf_box_hidden(t,j,mode);
       strlen(label) && !skip ? (
@@ -353,7 +356,7 @@ function candy_slot(id,x,y,sources) local(q,t,j,v,cx,m,k,e,mode,label,skip,has_m
 );
 function candy_factory(x,y,label) local(menu_pick) (
   candy_button(x,y,147,label,0) ? (
-    menu_pick=ui_popup(x,y+25,"Peach Melba|Carousel|Sugar Glass||Empty rack|Praline Sundae|Sugar Dip (key 3/4)|Honey Twist|Reel Cream|Ginger Snap|Sugar Rush|Cafe Creme|Mille Stripe|Sugar Pump|Sugar Gate");
+    menu_pick=ui_popup(x,y+25,"Peach Melba|Carousel|Sugar Glass||Empty rack|Praline Sundae|Sugar Dip (key 3/4)|Honey Twist|Reel Cream|Ginger Snap|Sugar Rush|Cafe Creme|Mille Stripe|Sugar Pump|Sugar Gate|Cocoa Dust");
     menu_pick ? (pf_box_patch(patch,menu_pick); box_removed=-1; selected=candy_page=box_edit=paint=ui_cell=0; reset_state=1; ui_changed(););
   );
 );

@@ -25,7 +25,7 @@ cases = [
     'tiramisu_gui', 'tiramisu_gui --undo', 'drops', 'slice_hosts', 'media',
     'ganache', 'ganache --fixed', 'ganache --baseline', 'ganache_hosts',
     'ganache_hosts --drop', 'ganache_hosts --drop --list', 'portable_ir',
-    'tape', 'band_lanes', 'band_lanes --stock', 'band_controls',
+    'shaper', 'tape', 'band_lanes', 'band_lanes --stock', 'band_controls',
     'compression', 'duck', 'ribbon', 'ribbon --panel', 'fx_parity', 'rack_stress', 'hosts', 'ingredients', 'midi_compare',
 ]
 
@@ -273,7 +273,7 @@ def check(case, folder):
         assert len(used) == len(PRODUCTS)
     for path in local.iterdir():
         for ref in re.findall(r'(?:^\s*import\s+|include\(")([^"\s]+)', path.read_text(), re.M):
-            if case in ('band_controls', 'hosts', 'assort_gui', 'assort_gui --stripe', 'pattern_gui', 'biscuit_gui', 'nougat_gui', 'ribbon --panel') and ref == 'panel.jsfx-inc':
+            if case in ('shaper', 'band_controls', 'hosts', 'assort_gui', 'assort_gui --stripe', 'pattern_gui', 'biscuit_gui', 'nougat_gui', 'ribbon --panel') and ref == 'panel.jsfx-inc':
                 panel = (local/ref).read_text()
                 assert panel == simulated_input((fx/ref).read_text()), case
                 assert 'qa_cap' in panel and 'mouse_cap' not in panel and 'gfx_showmenu(' not in panel

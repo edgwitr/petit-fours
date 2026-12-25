@@ -59,7 +59,7 @@ Cacao、Almond、Ice は Charlotte と Patisserie の両方で選べる。[発�
 | フィルター、EQ、補正 | Sift、Coulis、Strudel、Quince、Sherbet、Skim、Decaf、Clarify |
 | 音量、ダイナミクス | Pinch、Salt、Press、Shell、Crown、Shard、Nougat、Meringue、Trifle、Brittle |
 | ステレオ、定位 | Swirl、Spatula、Domino、Fondant、Taffy、Turntable |
-| 歪み、音色変換 | Crumb、Caramel、Donut、Palmier、Toffee、Brioche |
+| 歪み、音色変換 | Crumb、Caramel、Marzipan、Donut、Palmier、Toffee、Brioche |
 | 揺れ、回転 | Ripple、Twist、Ribbon、Flan、Jelly、Honeycomb、Blancmange、Roulade |
 | 時間、空間、粒子 | Popcorn、Mousse、Madeleine、Millefeuille、Tatin、Mochi、Bonbon、Gelato、Confetti、Ganache |
 | 音程、共鳴、声 | Macaron、Fizz、Opera、Chime、Eclair、Chantilly |

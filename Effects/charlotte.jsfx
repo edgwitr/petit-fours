@@ -79,6 +79,7 @@ import assort-layout.jsfx-inc
 import assort-mod.jsfx-inc
 import assort.jsfx-inc
 import impulse-panel.jsfx-inc
+import transfer-panel.jsfx-inc
 import assort-panel.jsfx-inc
 in_pin:Unused L
 in_pin:Unused R
@@ -175,6 +176,7 @@ fmt_version=16;
     file_mem(0,file_lane,pf_stack_size())!=pf_stack_size() && reading ? memset(file_lane,0,pf_stack_size());
     file_mem(0,file_groups,pf_groups_size())!=pf_groups_size() && reading ? pf_groups_init(file_groups);
     file_mem(0,file_links,64)!=64 && reading ? memset(file_links,0,64);
+    pf_box_file_curves(file_box);
     reading ? (
       !pf_stack_valid(file_lane) ? memset(file_lane,0,pf_stack_size());
       pf_stack_restore(file_lane);

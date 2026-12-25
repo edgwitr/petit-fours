@@ -1,0 +1,123 @@
+"""Run Math and all three Draw FX. Save Draw after PASS, reopen for RESTORED."""
+from native_source import fx, probe_source
+from probe_project import LocalProject, simulated_input
+
+trial=LocalProject('Shape')
+trial.muted('Math',[trial.block('shape-math.jsfx','''desc:Shaper QA
+import math.jsfx-inc
+import saturation.jsfx-inc
+@init
+function check(ok,label) (
+  total+=1;
+  ok ? passed+=1 : (strcat(#errors," "); strcat(#errors,label););
+);
+// Coherent bins. Compare the 3rd harmonic of a 5/16-rate input with
+// direct lookup. At the host sample rate this folds down to 1/16.
+function measure(kind,step) local(i,x,y,a,t,w,n) (
+  pf_transfer_seed(600,kind); memset(0,0,521);
+  n=4800; i=-ceil(srate*0.4);
+  mean=h2=h3=q2=q3=raw=0;
+  loop(n-i,
+    t=i*step*2*$pi; x=sin(t);
+    sh.pf_marzipan(0,600,x,0,0,0,1);
+    i>=0 ? (
+      y=sh.left;
+      err=max(err,abs(sh.right)); mean+=y;
+      h2+=y*sin(2*t); q2+=y*cos(2*t);
+      h3+=y*sin(3*t); q3+=y*cos(3*t);
+      raw+=pf_transfer(600,x)*sin(3*t);
+    );
+    i+=1;
+  );
+  mean/=n; h2=2*sqrt(h2*h2+q2*q2)/n; h3=2*sqrt(h3*h3+q3*q3)/n;
+  raw=abs(raw)*2/n;
+);
+@sample
+spl0=spl1=0;
+@gfx 640 146
+!done ? (
+  done=1;
+  pf_transfer_seed(600,1);
+  check(pf_transfer(600,-2)==-1 && pf_transfer(600,2)==1 &&
+    pf_transfer(600,-0.234)==-0.234 && !pf_transfer(600,0),"linear");
+  i=0; loop(128,
+    sh.pf_marzipan(0,600,i==0,0,12,0,0);
+    dry=max(dry,abs(sh.left-(i==16))); i+=1;
+  );
+  check(!dry,"dry");
+  measure(2,1/48); soft=h3;
+  check(h2<0.00001 && soft>0.12 && soft<0.13,"soft");
+  measure(4,1/48); even=h2; dc=mean;
+  check(even>0.12 && abs(dc)<0.00001,"asym");
+  measure(2,5/16); alias=h3;
+  check(raw>0.12 && alias<0.01,"alias");
+  check(!err,"leak");
+  pf_transfer_seed(600,1); memset(0,0,521);
+  loop(80,sh.pf_marzipan(0,600,1,0,0,0,1););
+  600[64]=-1; 600[65]+=1;
+  prev=sh.left;
+  loop(ceil(srate*0.01),
+    sh.pf_marzipan(0,600,1,0,0,0,1);
+    jump=max(jump,abs(sh.left-prev)); prev=sh.left;
+  );
+  check(jump<0.03 && sh.left<0,"edit");
+);
+gfx_set(1,1,1); gfx_setfont(1,"Arial",17); gfx_x=12; gfx_y=12;
+gfx_printf("Shape %d / %d    H3 %.7f   H2 %.7f   DC %.9f",passed,total,soft,even,dc);
+gfx_x=12; gfx_y=53;
+gfx_printf("Alias %.7f -> %.7f    Edit %.7f    Failed%s",raw,alias,jump,#errors);
+''')])
+blocks=[]
+for stem,w,h,x,y in [('marzipan',560,396,0,0),('assort',860,740,14,284),('charlotte',1330,830,904,314)]:
+    code=probe_source((fx/(stem+'.jsfx')).read_text(),'desc:Draw QA '+stem)
+    rack=stem!='marzipan'
+    q='pf_box_curve(patch,1)' if rack else '600'
+    init='''
+  !qa_loaded ? (
+    pf_box_patch(patch,15);
+    qa_preset=patch[7] && patch[308]==1 && patch[8]==55 && patch[16]==0.4;
+    pf_box_patch(patch,4);
+    pf_lane_add(patch,patch+296,55);
+    pf_lane_add(patch,patch+302,55);
+    pf_transfer_seed(pf_box_curve(patch,2),3);
+    selected=1; reset_state=1;
+  );
+''' if rack else ''
+    events=[]
+    if rack:
+        events.append((x+350,y+19,1,0))
+    ox,oy,width,amp=(x+14,y+89,381,47) if rack else (32,160,496,66)
+    events += [(0,0,0,0),(ox+width*0.75,oy-amp/2,1,0),
+               (ox+width,oy+amp/2,1,0),(0,0,0,0),
+               (x+252 if rack else 470,y+19 if rack else 70,1,5),(0,0,0,0)]
+    steps='\n'.join(f'qa_n=={i} ? (qa_x={a}*qa_s; qa_y={b}*qa_s; qa_cap={cap}; qa_menu={menu};);'
+                    for i,(a,b,cap,menu) in enumerate(events,3))
+    code=code.replace(f'@gfx {w} {h}',f'''@gfx 620 112
+qa_q={q}; qa_n+=1; qa_cap=qa_menu=0; qa_s=min(gfx_w/{w},gfx_h/{h});
+qa_n==1 ? (
+  qa_loaded=qa_q[64]<0;
+  {init}
+);
+!qa_loaded ? (
+{steps}
+);
+''')
+    extra='''
+qa_other=pf_box_curve(patch,2);
+qa_ok*=qa_other[48]==1 && patch[8]==55 && patch[20]==55 &&
+  (qa_loaded || qa_preset) && match("*Shaper - Marzipan",pf_fx_menu());
+''' if rack else ''
+    code+='''
+qa_ok=abs(qa_q[48]-0.5)<0.00001 && abs(qa_q[64]+0.5)<0.00001 &&
+  abs(qa_q[0]-0.5)<0.00001 && !qa_q[32] && !qa_q[56];
+'''+extra+'''
+gfx_set(0,0,0); gfx_rect(0,0,gfx_w,gfx_h);
+gfx_set(1,1,1); gfx_setfont(1,"Arial",18); gfx_x=12; gfx_y=18;
+gfx_printf("HOST   %s   Left %.3f   X=0 %.3f   Right %.3f",
+  qa_ok ? (qa_loaded ? "RESTORED" : "PASS") : "CHECK",qa_q[0],qa_q[32],qa_q[64]);
+gfx_x=12; gfx_y=58; gfx_printf("Points %.4f / %.4f    Preset %d   PDC %d",qa_q[48],qa_q[56],qa_preset,pdc_delay);
+'''.replace('HOST',stem)
+    blocks.append(trial.block(stem+'-shape-qa.jsfx',code))
+panel=trial.effects/'panel.jsfx-inc'
+panel.write_text(simulated_input(panel.read_text()))
+trial.muted('Draw',blocks)

@@ -53,4 +53,5 @@ include("recipe-ribbon.jsfx-inc");
 include("recipe-meringue.jsfx-inc");
 include("recipe-trifle.jsfx-inc");
 include("recipe-mochi.jsfx-inc");
+include("recipe-marzipan.jsfx-inc");
 ?>

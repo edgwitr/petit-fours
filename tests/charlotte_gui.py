@@ -53,6 +53,7 @@ src = probe_source(native_source.host_sections(fx/'charlotte.jsfx'), 'desc:Charl
 src = src.replace('import cinnamon-panel.jsfx-inc','').replace('@init',(fx/'cinnamon-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import sample-bank-panel.jsfx-inc','').replace('@init',(fx/'sample-bank-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import assort-panel.jsfx-inc','').replace('@init',(fx/'assort-panel.jsfx-inc').read_text()+'\n',1)
+src=src.replace('import transfer-panel.jsfx-inc','').replace('@init',(fx/'transfer-panel.jsfx-inc').read_text()+'\n',1)
 src=src.replace('import pattern-panel.jsfx-inc','').replace('@init',(fx/'pattern-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import wavetable-panel.jsfx-inc','').replace('@init',(fx/'wavetable-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import link-panel.jsfx-inc','').replace('@init',(fx/'link-panel.jsfx-inc').read_text()+'\n',1)

@@ -1,0 +1,31 @@
+// Signed input runs left to right. Unlike a wavetable, the ends never join.
+@init
+function ui_transfer_menu(q,x,y,w) local(m,j) (
+  ui_button(x,y,w,25,"Shape",0) ? (
+    m=ui_popup(x,y+25,"Linear|Soft|Fold|Asymmetric||Mirror right to left");
+    m ? (
+      m==5 ? (
+        j=1; loop(32,q[32-j]=-q[32+j]; j+=1;);
+        q[65]+=1;
+      ) : pf_transfer_seed(q,m);
+      ui_changed();
+    );
+  );
+);
+function ui_transfer(q,x,y,w,h) local(j,mid,amp,step,hot,at) (
+  mid=y+h/2; amp=h/2-4; step=w/64;
+  hot=ui_hit(x,y,w,h);
+  j=min(64,max(0,floor((ui_x-x)/step+0.5)));
+  at=j;
+  ui_draw_points(q,j,hot,mid,amp) ? (q[32]=0; q[65]+=1;);
+  ui_dim(); ui_line(x,mid,x+w,mid); ui_line(x+w/2,y,x+w/2,y+h);
+  ui_pair(0.85,0.78,0.71,0.31,0.26,0.25);
+  ui_line(x,mid+amp,x+w,mid-amp);
+  ui_color(); j=0;
+  loop(64,
+    ui_line(x+step*j,mid-amp*q[j],x+step*(j+1),mid-amp*q[j+1]);
+    j+=1;
+  );
+  ui_orange(); ui_disc(x+w/2,mid,3);
+  hot ? (ui_ink(); ui_disc(x+step*at,mid-amp*q[at],3););
+);

@@ -176,6 +176,30 @@ function ui_double(id,option) local(now,matched) (
   ui_press_x=ui_x; ui_press_y=ui_y;
   matched;
 );
+// Write all skipped columns between mouse events. A nonzero point
+// address identifies the active drawing across frames.
+function ui_draw_points(points,j,hot,mid,amp) local(v,dir,k) (
+  hot && ui_click ? (
+    ui_double(-points,100+j) ? (points[j]=0; ui_changed();) : (paint=points; paint_last=-1;);
+    ui_click=0;
+  );
+  paint==points ? (
+    ui_down ? (
+      (abs(ui_x-ui_press_x)>5 || abs(ui_y-ui_press_y)>5) ? ui_candidate=0;
+      v=max(-1,min(1,(mid-ui_y)/amp));
+      abs(v)<0.035 ? v=0;
+      paint_last>=0 && j!=paint_last ? (
+        dir=sign(j-paint_last); k=paint_last;
+        loop(abs(j-paint_last),
+          k+=dir;
+          points[k]=paint_v+(v-paint_v)*(k-paint_last)/(j-paint_last);
+        );
+      );
+      points[j]=v; paint_v=v; paint_last=j;
+    ) : (paint=0; ui_changed(););
+  );
+  paint==points || (hot && ui_down);
+);
 // Serialized vertical fields. The host owns the scale and rounding.
 // Return true on reset or release so it can clear dependent assignments.
 function ui_cell_drag(addr,hot,def) local(done) (
