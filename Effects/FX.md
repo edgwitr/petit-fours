@@ -40,7 +40,7 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 | OTT 風 3 帯域圧縮 | [Trifle](trifle.jsfx) | Depth、Time、Upward、Downward、Tone、Output | 未搭載 |
 | 位相分散 | [Ribbon](ribbon.jsfx) | Center、Q | 未搭載 |
 | フェイザー | [Twist](twist.jsfx) | Rate、Center、Mix、Sweep | 未搭載 |
-| オートパン・トレモロ | [Turntable](turntable.jsfx) 拍同期、左右位相、波形調整 | 拍同期、左右位相、波形調整、Mix | 未搭載 |
+| オートパン・トレモロ | [Turntable](turntable.jsfx) 拍同期、左右位相、波形調整 | 自由速度または拍同期、左右位相、波形調整、Mix | 未搭載 |
 | リング変調 | [Donut](bonbon.jsfx) | Frequency、Mix | GEN の発振器間で RM が可能。音声処理用の行は未搭載 |
 | ディレイ・ピンポン | [Popcorn](popcorn.jsfx) 拍同期、Tone、Feedback | 拍同期、Feedback、Tone、Ping-pong、Mix。最大 159998 サンプル | 未搭載 |
 | ディレイ（ms） | [Madeleine](madeleine.jsfx) | Time、Feedback、Mix | 未搭載 |
@@ -62,7 +62,7 @@ REAPER 標準 FX や外部プラグインは含めない。下の番号は開発
 | 電源ハム除去 | [Decaf](decaf.jsfx) | Mains、Focus、Mix、Harmonics | 未搭載 |
 | 8 帯域ノイズ低減 | [Clarify](clarify.jsfx) | Threshold、Range、Mix、Release | 未搭載 |
 | スペクトラム | [Loupe](parfait.jsfx) | 未搭載 | 未搭載 |
-| 畳み込み・キャビネットIR | [Ganache](ganache.jsfx) | Model、Trim、Mix | 未搭載 |
+| 畳み込み・キャビネットIR | [Ganache](ganache.jsfx) | Model、Trim、Mix。IR ファイルとチャンネルはラック全体で共有 | 未搭載 |
 | リバーブ | [Mousse](mousse.jsfx) プリディレイ、減衰時間、高域減衰 | Pre-delay、Decay、Damping、Mix | 未搭載 |
 | ゲイン調整 | [Pinch](pinch.jsfx) −36〜0 dB | 同じ減衰範囲に Mix を追加 | 発振器の Level と共通 Output あり。独立したゲイン行は未搭載 |
 | VCA | [Salt](salt.jsfx) 0〜100% | 0〜100% | 共通の音量 ADSR あり |

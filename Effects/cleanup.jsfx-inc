@@ -14,8 +14,8 @@ local(q,i,s,g,gain) (
   loop(6,
     s=b+4*i; g=pf_sift_g(mains*(i+1));
     gain=i ? harmonics*0.01 : 1;
-    left-=gain*pf_svf(s,left,g,q,1);
-    right-=gain*pf_svf(s+2,right,g,q,1);
+    pair.pf_svf_pair(s,left,right,g,q);
+    left-=gain*pair.left; right-=gain*pair.right;
     i+=1;
   );
   this.pf_wet(l,r,mix);

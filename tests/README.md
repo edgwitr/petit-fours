@@ -6,6 +6,8 @@
 | --- | --- | --- |
 | 配布内容 | `python3 -B tests/package.py` | 製品一覧、プリセット、依存ファイル、デモの参照 |
 | 検査用プロジェクトの分離 | `python3 -B tests/local_projects.py` | 一時フォルダに各条件を2回生成し、参照先と製品側の変更有無を検査。REAPER は起動しない |
+| FX の処理時間とメモリ配置 | `python3 -B tests/rack_profile.py` | 停止中に 55/55。Brioche の漏れと遅延、Chantilly の経路切り替えの各誤差がゼロ。セル数は最後に変更した位置までの範囲 |
+| ラック負荷 | `python3 -B tests/load.py` | 各 FX を Done まで表示。両ラックで空、変調のみ、Sift 24 個、Chantilly 24 個を比較。条件は [測定記録](../GUI-CHECKS.md) を参照 |
 | 統合試験 | `python3 -B tests/hosts.py` | 子プロジェクト削除後も検査 6 件とインストール済み 4 製品が開けること |
 | テープ停止と音量変調 | `python3 -B tests/tape.py` | 48 kHz、120 BPM、停止中に先頭の FX が 10/10。約 3 秒後に Assort と Charlotte で PASS を確認 |
 | 帯域別レーン | `python3 -B tests/band_lanes.py` | Assort、Charlotte とも Case 9 で PASS。48 kHz、512 samples で検査。別途 `--stock` で同梱 3BandSplitter と 3BandJoiner を通し、最後の FX で Stock PASS を確認 |

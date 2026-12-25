@@ -7,8 +7,8 @@ function pf_vowel(i,v) local(a,e,y,o,u) (
   v<1 ? pf_fade(a,e,v) : v<2 ? pf_fade(e,y,v-1) :
   v<3 ? pf_fade(y,o,v-2) : pf_fade(o,u,v-3);
 );
-function pf_rotor(b,buf,l,r,rate,depth) instance(left,right) local(p,s,c,n,travel) (
-  n=ceil(srate*0.005)+4; p=b[0];
+function pf_rotor(b,buf,n,l,r,rate,depth) instance(left,right) local(p,s,c,travel) (
+  p=b[0];
   b[2]=pf_lfo_tick(b[2],pf_lfo_step(rate));
   s=depth*pf_lfo_sine(b[2],0); c=depth*pf_lfo_cosine(b[2]);
   travel=0.001*srate;
@@ -16,13 +16,11 @@ function pf_rotor(b,buf,l,r,rate,depth) instance(left,right) local(p,s,c,n,trave
   left*=1+0.53*c; right*=1-0.53*c;
   b[0]=pf_advance(p,n); b[1]=min(n,b[1]+1);
 );
-// Restore per-slot history before using the shared Caramel oversampler.
+// Each 199-cell channel owns a 194-cell saturator and five filter cells.
 function pf_amp(b,x,pos,gain,tone,makeup,bias) local(g,y) (
   g=pf_band_coeff(95);
-  x-=pf_band_lp(b+192,x,g);
-  stage.last=b[193]; stage.dc=b[194];
-  y=stage.pf_sat_channel(x,b,pos,gain,bias,0,1-pf_lowpass(18),1,makeup,1);
-  b[193]=stage.last; b[194]=stage.dc;
+  x-=pf_band_lp(b+194,x,g);
+  y=pf_sat_channel(x,b,pos,gain,bias,0,1-pf_lowpass(18),1,makeup,1,0);
   y=pf_svf(b+195,y,pf_sift_g(tone),1.24,0);
   pf_svf(b+197,y,pf_sift_g(6100),1.5,0);
 );
@@ -32,8 +30,8 @@ function pf_three_bands(b,l,r,q,first,second,third,gain) instance(left,right) lo
   loop(3,
     g=pf_sift_g(i==0 ? first : i==1 ? second : third);
     weight=i==0 ? 1 : i==1 ? 0.74 : 0.44;
-    left+=weight*pf_svf(b+4*i,l,g,q,1);
-    right+=weight*pf_svf(b+4*i+2,r,g,q,1);
+    pair.pf_svf_pair(b+4*i,l,r,g,q);
+    left+=weight*pair.left; right+=weight*pair.right;
     i+=1;
   );
   left*=gain; right*=gain;
@@ -49,10 +47,11 @@ function pf_formant(b,l,r,vowel,focus,mix,shift) instance(left,right) local(v,pi
 );
 
 function pf_rotary(b,l,r,speed,depth,mix,split) instance(left,right)
-local(g,low,high) (
+local(g,low,high,n) (
+  n=ceil(srate*0.005)+4;
   g=pf_band_coeff(split); low=pf_band_lp(b,l,g); high=pf_band_lp(b+1,r,g);
-  drum.pf_rotor(b+4,b+512,low,high,speed*0.73,depth*0.007);
-  horn.pf_rotor(b+8,b+160512,l-low,r-high,speed,depth*0.01);
+  drum.pf_rotor(b+4,b+12,n,low,high,speed*0.73,depth*0.007);
+  horn.pf_rotor(b+8,b+12+2*n,n,l-low,r-high,speed,depth*0.01);
   left=drum.left+horn.left; right=drum.right+horn.right;
   this.pf_wet(l,r,mix);
 );
@@ -61,16 +60,17 @@ function pf_amplifier(b,l,r,drive,tone,mix,bias,trim) instance(left,right)
 local(p,gain,weight,x) (
   p=b[0]=(b[0]-1)&31; gain=pf_gain(drive);
   weight=bias*0.01; x=pf_sat_makeup(gain,weight,0,1)*pf_gain(trim);
-  left=pf_amp(b+64,l,p,gain,tone,x,weight);
+  // Cursor at 0, two dry rings at 1..64, then the two amp channels.
+  left=pf_amp(b+65,l,p,gain,tone,x,weight);
   right=pf_amp(b+264,r,p,gain,tone,x,weight);
   // Match the 16 samples of oversampling delay even at fully dry Mix.
-  b[4+p]=l; b[36+p]=r;
-  l=b[4+((p+16)&31)]; r=b[36+((p+16)&31)];
+  b[1+p]=l; b[33+p]=r;
+  l=b[1+((p+16)&31)]; r=b[33+((p+16)&31)];
   this.pf_wet(l,r,mix);
 );
 
 function pf_vocoder(b,l,r,pitch,release,mix,blend,trim,key) instance(left,right)
-local(step,carrier,weight,x,y,up,down,i,hz,s,g,low,high,env,gain) (
+local(step,carrier,weight,x,y,up,down,hz,s,g,den,low,high,env,gain,mono,side) (
   left=right=0;
   // With Key at 100%, inputs 1/2 are the carrier and 3/4 articulate it.
   step=pf_lfo_step(pitch); carrier=pf_wave(3,b[0],step);
@@ -78,19 +78,35 @@ local(step,carrier,weight,x,y,up,down,i,hz,s,g,low,high,env,gain) (
   weight=blend*0.01;
   x=pf_fade(carrier,l,weight); y=pf_fade(carrier,r,weight);
   up=pf_slew(0.003); down=pf_slew(0.001*release);
-  i=0; hz=115;
-  loop(12,
-    s=b+8+10*i;
-    !b[1] ? (s[9]=pf_sift_g(hz););
-    g=s[9];
-    low=pf_svf(s,l,g,0.38,1); high=pf_svf(s+2,r,g,0.38,1);
-    env=pf_fade(pf_peak(low,high),abs(pf_svf(s+4,key,g,0.38,1)),weight);
-    env=s[8]=pf_follow(s[8],env,up,down);
-    left+=env*pf_svf(s+6,x,g,0.38,1);
-    right+=env*pf_svf(b+132+2*i,y,g,0.38,1);
-    i+=1; hz*=1.47;
+  // Five SVFs per band share fixed coefficients until the next reset.
+  !b[1] ? (
+    s=b+3; hz=115;
+    loop(12,
+      s[11]=pf_sift_g(hz); s[12]=pf_svf_den(s[11],0.38);
+      s+=13; hz*=1.47;
+    );
+    b[1]=1;
   );
-  b[1]=1;
-  gain=pf_gain(trim); left*=gain; right*=gain;
+  // Until the carrier first diverges, both synthesis filters have
+  // identical histories. Copy once, then keep both tails even at Key 0.
+  s=b+3;
+  b[1]==1 && x!==y ? (
+    loop(12, s[8]=s[6]; s[9]=s[7]; s+=13;);
+    b[1]=2; s=b+3;
+  );
+  mono=b[1]==1;
+  key!==0 ? b[2]=1;
+  side=b[2];
+  loop(12,
+    g=s[11]; den=s[12];
+    low=sv.pf_svf_band(s,l,g,den); high=sv.pf_svf_band(s+2,r,g,den);
+    env=pf_fade(pf_peak(low,high),side ? abs(sv.pf_svf_band(s+4,key,g,den)) : 0,weight);
+    env=s[10]=pf_follow(s[10],0.38*env,up,down);
+    left+=env*sv.pf_svf_band(s+6,x,g,den);
+    !mono ? right+=env*sv.pf_svf_band(s+8,y,g,den);
+    s+=13;
+  );
+  mono ? right=left;
+  gain=0.38*pf_gain(trim); left*=gain; right*=gain;
   this.pf_wet(l,r,mix);
 );

@@ -6,30 +6,32 @@ function ui_transfer_tabs(base,x,y,w) local(i,step) (
     ui_button(x+step*i,y,step-6,25,i==0 ? "A" : i==1 ? "1" : i==2 ? "2" : "B",transfer_frame==i) ? transfer_frame=i;
     i+=1;
   );
-  base+66*transfer_frame;
+  base;
 );
-function ui_transfer_menu(q,x,y,w) local(m,j,other) (
+function ui_transfer_menu(base,x,y,w) local(m,j,other,q) (
   ui_button(x,y,w,25,"Shape",0) ? (
     m=ui_popup(x,y+25,"Linear|Soft|Fold|Asymmetric||Mirror right to left|Copy A here|Copy B here||Rebuild 1 and 2 from A and B");
     m ? (
-      m==8 ? pf_transfer_span(q-66*transfer_frame) :
+      q=pf_transfer_frame(base,transfer_frame);
+      m==8 ? pf_transfer_span(base) :
       m>=6 ? (
-        other=q-66*transfer_frame+(m==7 ? 198 : 0);
-        memcpy(q,other,65); q[65]+=1;
+        other=pf_transfer_frame(base,m==7 ? 3 : 0);
+        memcpy(q,other,65); base[260]+=1;
       ) : m==5 ? (
         j=1; loop(32,q[32-j]=-q[32+j]; j+=1;);
-        q[65]+=1;
-      ) : pf_transfer_seed(q,m);
+        base[260]+=1;
+      ) : pf_transfer_seed(base,transfer_frame,m);
       ui_changed();
     );
   );
 );
-function ui_transfer(q,x,y,w,h) local(j,mid,amp,step,hot,at) (
+function ui_transfer(base,x,y,w,h) local(j,mid,amp,step,hot,at,q) (
+  q=pf_transfer_frame(base,transfer_frame);
   mid=y+h/2; amp=h/2-4; step=w/64;
   hot=ui_hit(x,y,w,h);
   j=min(64,max(0,floor((ui_x-x)/step+0.5)));
   at=j;
-  ui_draw_points(q,j,hot,mid,amp) ? (q[32]=0; q[65]+=1;);
+  ui_draw_points(q,j,hot,mid,amp) ? (q[32]=0; base[260]+=1;);
   ui_dim(); ui_line(x,mid,x+w,mid); ui_line(x+w/2,y,x+w/2,y+h);
   ui_pair(0.85,0.78,0.71,0.31,0.26,0.25);
   ui_line(x,mid+amp,x+w,mid-amp);

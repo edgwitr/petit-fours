@@ -3,7 +3,7 @@ control(1,"Vowel (%)",25,0,100,1,"");
 control(2,"Focus (Q)",7,2,80,0.1,":log");
 control(3,"Mix (%)",75,0,100,1,"");
 control(4,"Shift (st)",0,-12,12,0.1,"");
-unit(43,"Eclair","Formant",512,0,0,0);
+unit(43,"Eclair","Formant",12,0,0,0);
 field(0,1,"Vowel",53,0);
 field(1,2,"Focus",62,1);
 field(2,3,"Mix",53,0);

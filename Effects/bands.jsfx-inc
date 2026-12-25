@@ -34,11 +34,9 @@ function pf_band_reduce(b,l,r,hl,hr,d,w,attack) instance(left,right) local(peak,
   gain=pf_gain(-min(18*w,b[4]))-1;
   left=l+gain*hl; right=r+gain*hr;
 );
-function pf_dynamic_eq(b,l,r,a,d,w,h) local(g,hl,hr) (
-  g=pf_sift_g(30*600^a);
-  hl=pf_svf(b,l,g,1/(0.25*64^h),1);
-  hr=pf_svf(b+2,r,g,1/(0.25*64^h),1);
-  this.pf_band_reduce(b,l,r,hl,hr,d,w,0.003);
+function pf_dynamic_eq(b,l,r,a,d,w,h) (
+  pair.pf_svf_pair(b,l,r,pf_sift_g(30*600^a),1/(0.25*64^h));
+  this.pf_band_reduce(b,l,r,pair.left,pair.right,d,w,0.003);
 );
 function pf_deess(b,l,r,a,d,w) local(g,hl,hr) (
   g=pf_band_coeff(2000*6^a);

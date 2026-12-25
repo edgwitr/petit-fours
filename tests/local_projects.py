@@ -26,7 +26,7 @@ cases = [
     'ganache', 'ganache --fixed', 'ganache --baseline', 'ganache_hosts',
     'ganache_hosts --drop', 'ganache_hosts --drop --list', 'portable_ir',
     'shaper', 'pump', 'tape', 'band_lanes', 'band_lanes --stock', 'band_controls',
-    'compression', 'duck', 'ribbon', 'ribbon --panel', 'fx_parity', 'rack_stress', 'hosts', 'ingredients', 'midi_compare',
+    'compression', 'duck', 'ribbon', 'ribbon --panel', 'fx_parity', 'rack_stress', 'rack_profile', 'hosts', 'ingredients', 'midi_compare',
 ]
 
 

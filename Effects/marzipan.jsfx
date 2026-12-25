@@ -16,10 +16,10 @@ out_pin:Right
 pdc_delay=<? printf("%d",current[3]); ?>;
 pdc_bot_ch=0; pdc_top_ch=2;
 memset(0,0,<? printf("%d",current[2]); ?>);
-!1000[65] ? pf_transfer_init(1000);
+!1000[260] ? pf_transfer_init(1000);
 first=1; slew=pf_slew(0.008);
 @serialize
-pf_transfer_table_file(1000,3);
+pf_transfer_table_file(1000);
 @sample
 <? smooth_sliders(4); ?>
 fx.pf_marzipan(0,1000,spl0,spl1,v1,v2,v3*0.01,v4*0.01);

@@ -18,18 +18,12 @@ function pf_box_field(p,id,j) (
 function pf_box_main_size() (584;);
 function pf_box_mod_size() (6*68;);
 function pf_box_more(p,id,j) (p+pf_box_main_size()+pf_box_mod_size()+36*(id-1)+6*j;);
-function pf_box_curve(p,id) (pf_box_more(p,25,0)+264*(id-1););
+function pf_box_curve(p,id) (pf_box_more(p,25,0)+pf_transfer_cells()*(id-1););
 function pf_box_size() (pf_box_curve(0,25););
 // Only live shapers add data, in slot ID order, after fixed host records.
-function pf_box_file_curves(p) local(id,e) (
+function pf_box_file_curves(p) local(id) (
   id=1; loop(24,
-    pf_box_row(p,id)[0]==55 ? (
-      // The mode cell counts additional curves, so single-curve slots
-      // never consume the next slot or Charlotte media on restore.
-      e=pf_box_extra(p,id);
-      pf_transfer_table_file(pf_box_curve(p,id),e[0]);
-      e[0]=3;
-    );
+    pf_box_row(p,id)[0]==55 ? pf_transfer_table_file(pf_box_curve(p,id));
     id+=1;
   );
 );

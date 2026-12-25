@@ -22,6 +22,13 @@ for i,name in enumerate(registry,1):
         assert int(j)<6 and j not in cells and int(fmt)!=0,name
         assert re.search(rf'(?:control|voice_slider)\({n},',recipe,re.M)
         cells.add(j)
+    # Spatula packs five switches into mode. Ganache delegates file and
+    # channel selection to the host. Rack-only controls use IDs above 59.
+    standalone=set(map(int,re.findall(r'^slider(\d+):',text,re.M)))
+    exposed=set(map(int,re.findall(r'^field\(\d+,(\d+),',recipe,re.M)))
+    exposed.update(map(int,re.findall(r'^modes\((\d+),',recipe,re.M)))
+    assert standalone-exposed=={'Spatula':{3,4,5,6,7},'Ganache':{5,6}}.get(name,set()),name
+    assert exposed-standalone=={'Turntable':{60,62},'Pinch':{62}}.get(name,set()),name
     hidden = re.findall(r'^hidden_in\((\d+),(\d+)\);',recipe,re.M)
     assert len(set(hidden))==len(hidden)
     assert all(slot in cells for slot,_ in hidden)
