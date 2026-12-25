@@ -122,7 +122,7 @@ local warning
 function reaper.GetExtState(_,key) return key=='PantryOwner' and owner or custom end
 function reaper.ShowConsoleMsg(msg) warning=msg end
 m.watch()
-shared[4],shared[5],shared[6],shared[7],shared[8]=1,1,2,48000,2
+shared[4],shared[5],shared[6],shared[7],shared[8],shared[9]=1,1,2,48000,2,now+5
 shared[1024],shared[1025],shared[1026],shared[1027]=0.1,-0.2,0.3,-0.4
 tick()
 assert(shared[5]==2 and shared[40]==#custom)
@@ -218,6 +218,7 @@ print('Rack libraries, mixed sample storage, quoted selector and external path r
 custom=dir..'Pantry'
 m.watch()
 local function drop(source,value)
+  shared[9]=now+5
   shared[4],shared[5],shared[34],shared[1024]=shared[4]+1,1,#source,value
   for i=1,#source do shared[1153023+i]=source:byte(i) end
   tick()
@@ -243,6 +244,7 @@ local stride=1154048
 for i=0,5 do
   local b=i*stride
   shared[b+4],shared[b+5],shared[b+6],shared[b+7],shared[b+8]=i+1,1,2,48000,1
+  shared[b+9]=now+10
   shared[b+33],shared[b+34]=i%2,0
   shared[b+1024],shared[b+1025]=i/8,-0.25
 end
@@ -258,6 +260,54 @@ for i=0,5 do
   end
   shared[b+4]=0
 end
+-- Interrupted, recycled and concurrent transfers. Compare every byte with
+-- the original ID algorithm, including a short last batch and a negative zero.
+local function request(b,ticket,n)
+  shared[b+4],shared[b+5],shared[b+6]=ticket,1,n
+  shared[b+7],shared[b+8],shared[b+33],shared[b+34]=48000.0,2.0,1,0
+  shared[b+9]=now+5
+  for i=1,n do shared[b+1022+i*2],shared[b+1023+i*2]=ticket/32,-0.0 end
+end
+local function wanted(t,n)
+  local data=string.pack('<ff',t/32,-0.0):rep(n)
+  local raw=string.pack('<ff',n,48000)..data
+  local id=1
+  for i=1,#raw do id=id*31+raw:byte(i) end
+  return custom..'/IR/'..('PF-%016x.wav'):format(id),data
+end
+request(0,16,16385)
+tick()
+now=now+6
+tick()
+assert(shared[9]<now and shared[5]==1 and not reaper.file_exists((wanted(16,16385))))
+request(0,17,32769)
+tick()
+assert(shared[5]==1 and shared[9]==now+5 and not reaper.file_exists((wanted(17,32769))))
+request(0,18,16385)
+request(stride,19,16385)
+for i=1,4 do tick() end
+for i=0,1 do
+  local path,data=wanted(18+i,16385)
+  assert(shared[i*stride+5]==2 and read(path):sub(45)==data)
+  shared[i*stride+4]=0
+end
+assert(not reaper.file_exists((wanted(17,32769))))
+request(0,20,16385)
+tick()
+shared[4],shared[5]=0,0
+tick()
+assert(not reaper.file_exists((wanted(20,16385))))
+for _,bad in ipairs({0/0,math.huge,-math.huge,1e100}) do
+  request(0,21,16385)
+  shared[1024+32769]=bad
+  tick()
+  assert(shared[5]==1)
+  tick()
+  assert(shared[5]==-1 and warning:find('Invalid PCM'))
+end
+shared[4]=0
+print('Sliced transfer, new ticket, cancellation, final batch, float overflow and original IDs OK')
+
 local finish
 function reaper.atexit(fn) finish=fn end
 function reaper.EnumProjects(i)

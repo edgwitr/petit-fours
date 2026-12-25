@@ -44,7 +44,8 @@ function pf_ir_close() (
 function pf_ir_reset() (pf_ir_close(); ir_work=ir_running=ir_live=0; pf_ir_reload=1; pf_ir_length=pf_ir_truncated=0;);
 function pf_ir_file() local(tag,n,hz,ch,cut,cells,endtag,ok) (
   file_avail(0)<0 ? (
-    strlen(#ir_link) ? (
+    // A save before Lua acknowledges must travel without the original Data folder.
+    strlen(#ir_link) && !listing.pantry_ticket ? (
       tag=7341022; cells=strlen(#ir_link);
       file_var(0,tag); file_var(0,ir_cut); file_string(0,#ir_link);
       file_var(0,cells); file_var(0,tag);

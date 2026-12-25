@@ -2,6 +2,7 @@
 on the printed project (96 kHz). With --drop use a new project, check Embedded 1,
 save and reopen for Saved 1. Move Walls.wav away and verify the embedded IR still plays.
 Use --drop --list to simulate returning to the file list. Expect List 1 and the existing IR until a replacement succeeds.
+With --pantry use media_lab/receive.lua then --check-pantry PATH on the saved RPP.
 For a normal run, inspect the automatic reload in each QA."""
 from probe_project import LocalProject
 from native_source import fx, host_sections
@@ -15,6 +16,48 @@ def sound(folder,swap):
         wav.writeframes(struct.pack('<hh',8192,4096)+bytes(4*95998)+
                         struct.pack('<hh',-4096 if swap else 4096,-8192))
 
+if '--check-pantry' in sys.argv:
+    import base64, re, shutil
+    project=Path(sys.argv[-1]).resolve()
+    root=project.parent
+    assert root.name.startswith('Walls-') and project.name=='Walls.RPP'
+    assert (root/'results').read_text().endswith('PASS\n')
+    wav,=(root/'Media/IR').glob('*.wav')
+    data=wav.read_bytes()
+    assert data==(root/'Pool/IR'/wav.name).read_bytes()==(root/'Moved/Pantry/IR'/wav.name).read_bytes()
+    link=('Pantry/IR/'+wav.name).encode()
+    linked=struct.pack('<ffI',7341022,0,len(link))+link+bytes(-len(link)%4)+struct.pack('<ff',len(link),7341022)
+    embedded=struct.pack('<5f',7341021,48000,48000,2,0)+data[44:]+struct.pack('<ff',96000,7341021)
+    def states(path):
+        raw=re.findall(rb'<JS_SER\s+([^>]+)>',path.read_bytes())
+        assert len(raw)==3
+        return [base64.b64decode(v) for v in raw]
+    for before,after in zip(states(root/'pending.rpp'),states(project)):
+        assert before.endswith(embedded) and after.endswith(linked)
+    # Give each project only its new pool (empty for the mid-transfer save).
+    for label,rpp in [('Pending',root/'pending.rpp'),('Restored',project)]:
+        copy=LocalProject(label)
+        if label=='Restored':
+            shutil.copytree(root/'Moved/Pantry',copy.folder/'Pantry')
+        scope='PFMove'+copy.folder.name.split('-')[-1]
+        for src in (root/'Effects').iterdir():
+            code=src.read_text().replace((root/'scope').read_text(),scope)
+            code=code.replace(str(root),str(copy.folder))
+            code=code.replace(str(root).removeprefix('/private'),str(copy.folder))
+            assert root.name not in code
+            if src.suffix=='.jsfx':
+                assert 'gmem='+scope in code
+                code=code.replace('@init',f'''@init
+strcpy(#qa_pool,"{copy.folder}/Pantry");
+qa_pos=0; gmem[40]=strlen(#qa_pool);
+loop(gmem[40],gmem[41+qa_pos]=str_getchar(#qa_pool,qa_pos); qa_pos+=1;);
+''',1)
+            (copy.effects/src.name).write_text(code)
+        out=copy.folder/(label+'.RPP')
+        out.write_bytes(rpp.read_bytes().replace(b'      SHOW 0',b'      SHOW 1',1))
+        print(out)
+    sys.exit()
+
 if '--swap' in sys.argv:
     folder=Path(sys.argv[-1]).resolve().parent
     assert folder.name.startswith('Walls-') and (folder/'Walls.wav').is_file()
@@ -23,6 +66,8 @@ if '--swap' in sys.argv:
     sys.exit()
 trial=LocalProject('Walls')
 folder=trial.folder
+pantry='--pantry' in sys.argv
+scope='PFWalls'+folder.name.split('-')[-1]
 drops='--drop' in sys.argv
 blocks=[]
 for name,num in zip(names,(5,12,15)):
@@ -104,7 +149,22 @@ gfx_set(0,0,0); gfx_rect(0,0,gfx_w,45);
 gfx_x=gfx_y=10; gfx_set(1,1,1); gfx_setfont(1,"Arial",16);
 gfx_printf("Embedded %d   List %d   Saved %d   IR %d   Plan errors %d   Reload %d   Last %.4f",pf_ir_external(),ir_browse,qa_saved,pf_ir_length,qa_wrong,qa_swapped,qa_last);
 '''
+    if pantry:
+        assert not drops
+        src=src.replace('gmem=PetitFoursTheme','gmem='+scope)
+        assert 'gmem='+scope in src
+        src=src.replace('@block',f'''@block
+gmem[3] && qa_requested!=1+gmem[953] && strncmp(#ir_link,"Pantry/",7) ? (
+  qa_requested=1+gmem[953]; pf_ir_read_list();
+);
+gmem[{950+len(blocks)}]=listing.pantry_ticket ? 1 :
+  !strncmp(#ir_link,"Pantry/",7) && pf_ir_length==srate && qa_i>=srate && qa_err<0.000001 && qa_last>0 ? 2 : 0;
+''')
     values='1 0 100 0 - 0' if num==5 and not drops else '-'
     blocks.append(trial.block(path,src,values))
+if pantry:
+    (folder/'Pool').mkdir()
+    (folder/'scope').write_text(scope)
+    trial.ir_menu(folder/'Walls.wav')
 sound(folder,False)
 trial.muted('Walls',blocks)

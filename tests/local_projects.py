@@ -24,7 +24,7 @@ cases = [
     'cinnamon_undo', 'cinnamon_undo --replace', 'patisserie_undo', 'undo_media',
     'tiramisu_gui', 'tiramisu_gui --undo', 'drops', 'slice_hosts', 'media',
     'ganache', 'ganache --fixed', 'ganache --baseline', 'ganache_hosts',
-    'ganache_hosts --drop', 'ganache_hosts --drop --list', 'portable_ir',
+    'ganache_hosts --pantry', 'ganache_hosts --drop', 'ganache_hosts --drop --list', 'portable_ir',
     'shaper', 'pump', 'tape', 'band_lanes', 'band_lanes --stock', 'band_controls',
     'compression', 'duck', 'ribbon', 'ribbon --panel', 'fx_parity', 'rack_stress', 'rack_profile', 'live_rack', 'live_rack --long', 'live_rack --long --reselect', 'echo_ring', 'ir_cost', 'ir_transfer', 'drive_cost', 'hosts', 'ingredients', 'midi_compare',
 ]
@@ -287,7 +287,10 @@ def check(case, folder):
                 panel = (local/ref).read_text()
                 assert panel == simulated_input((fx/ref).read_text()), case
                 assert 'qa_cap' in panel and 'mouse_cap' not in panel and 'gfx_showmenu(' not in panel
-            elif name == 'live_rack' and '--reselect' in args and ref == 'impulse.jsfx-inc':
+            elif (case=='ganache_hosts --pantry' or (name=='live_rack' and '--reselect' in args)) and ref=='impulse.jsfx-inc':
+                if name=='ganache_hosts':
+                    ir=local.parent/'Walls.wav'
+                    assert 'gmem=PFWalls' in path.read_text()
                 assert (local/ref).read_text() == (fx/ref).read_text().replace(
                     'strcpy_fromslider(#ir_link,ir_selector);',f'strcpy(#ir_link,"{ir}");')
             elif name == 'drops' and ref == 'panel.jsfx-inc':

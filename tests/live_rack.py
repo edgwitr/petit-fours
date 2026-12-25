@@ -170,9 +170,7 @@ n+=1;
 '''
 blocks = [trial.block('key.jsfx',key),trial.block('live.jsfx',code)]
 if reselect:
-    # Supply a known file instead of a host-specific Data menu.
-    inc=trial.effects/'impulse.jsfx-inc'
-    inc.write_text(inc.read_text().replace('strcpy_fromslider(#ir_link,ir_selector);',f'strcpy(#ir_link,"{ir}");'))
+    trial.ir_menu(ir)
 # Simultaneous voice allocation test. No monitoring or master send.
 events=''.join(f'        E {0 if i else 1920} 90 {48+i:02x} 40\n' for i in range(8))
 items='''    <ITEM

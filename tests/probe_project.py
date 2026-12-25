@@ -21,6 +21,14 @@ class LocalProject:
         for path in libraries(name, code):
             self.copy(path)
 
+    def ir_menu(self, path):
+        """Use a known file in place of the host's Data menu in a local copy."""
+        inc=self.effects/'impulse.jsfx-inc'
+        code=inc.read_text()
+        selector='strcpy_fromslider(#ir_link,ir_selector);'
+        assert code.count(selector)==1
+        inc.write_text(code.replace(selector,f'strcpy(#ir_link,"{path}");'))
+
     def mouse_probe(self, name, code):
         """Inject pointer input in the project's own panel, keeping import order."""
         self.effect(name, simulated_input(code))

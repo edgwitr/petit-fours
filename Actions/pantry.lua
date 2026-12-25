@@ -14,14 +14,24 @@ local function read(path,max)
   return f:read('a')
 end
 
+-- Continue the same byte-wise ID across aligned float32 blocks. Reject
+-- exponent 255 (NaN and infinity), including overflow during float packing.
+local function extend(id,data)
+  for i=1,#data,4 do
+    local a,b,c,d=data:byte(i,i+3)
+    assert(d&127~=127 or c<128,'Invalid PCM')
+    id=(((id*31+a)*31+b)*31+c)*31+d
+  end
+  return id
+end
+-- REAPER returns doubles even for channel counts. Start with a Lua integer.
+local function seed(ch) return ch==2 and 1 or 0 end
+local function filename(id) return ('PF-%016x.wav'):format(id) end
 local function name(data,ch)
   ch=ch or 1
   local n,hz=string.unpack('<ff',data)
   assert(n>=2 and n<=(ch==2 and 576000 or 768000) and n%1==0 and hz>=8000 and hz<=768000 and hz%1==0 and #data==8+4*n*ch,'Invalid tape')
-  for i=9,#data,4 do assert(math.abs((string.unpack('<f',data,i)))<math.huge,'Invalid PCM') end
-  local id=ch==2 and 1 or 0
-  for i=1,#data do id=id*31+data:byte(i) end
-  return ('PF-%016x.wav'):format(id)
+  return filename(extend(seed(ch),data))
 end
 M.name=name
 
@@ -104,10 +114,10 @@ local function leafName(source,id)
   return stem=='' and id or stem..' - '..id
 end
 
-local function store(dir,put,pcm,hz,ch,ir,source)
+local function store(dir,put,pcm,hz,ch,ir,source,id)
   local sub=ir and 'IR' or 'Samples'
   ensure(dir,sub)
-  local id=name(string.pack('<ff',#pcm/(4*ch),hz)..pcm,ch)
+  id=id or name(string.pack('<ff',#pcm/(4*ch),hz)..pcm,ch)
   local leaf=leafName(source,id)
   local base=dir..'/'..sub
   if reaper.EnumerateFiles and not reaper.file_exists(base..'/'..leaf) then
@@ -364,34 +374,55 @@ end
 -- 3 enabled, 4 ticket, 5 status, 6..8 dimensions, 9 deadline, 33 category, 34 byte count,
 -- 40..940 UTF-8 directory, 1024..1153023 interleaved PCM, 1153024 onwards basename/result. Per slot.
 local stride,capacity=1154048,6
-local function receive(base)
+-- One slice per defer tick across all six slots. Pack in batches so that a
+-- long stereo file does not allocate one Lua string per sample.
+local batch=512
+local format='<'..('f'):rep(batch)
+local function receive(base,job)
   local function get(i) return r.gmem_read(base+i) end
   local function set(i,v) r.gmem_write(base+i,v) end
   local ticket=get(4)
   if ticket==0 or get(5)~=1 then return end
   local ok,file=pcall(function()
-    local n,hz,ch=get(6),get(7),get(8)
-    assert((ch==1 or ch==2) and n%1==0 and n>=2 and n<=(ch==1 and 768000 or 576000))
-    assert(hz>=8000 and hz<=768000 and hz%1==0)
-    local bytes={}
-    for i=1,math.min(255,get(34)) do bytes[i]=string.char(get(1153023+i)%256) end
-    local source=table.concat(bytes)
-    if not utf8.len(source) then source='' end
-    local blocks,part={},{}
-    for i=1,n*ch do
-      part[#part+1]=string.pack('<f',get(1023+i))
-      if #part==4096 or i==n*ch then blocks[#blocks+1]=table.concat(part);part={} end
+    if not job or job.ticket~=ticket then
+      local n,hz,ch=get(6),get(7),get(8)
+      assert((ch==1 or ch==2) and n%1==0 and n>=2 and n<=(ch==1 and 768000 or 576000))
+      assert(hz>=8000 and hz<=768000 and hz%1==0)
+      local bytes={}
+      for i=1,math.min(255,get(34)) do bytes[i]=string.char(get(1153023+i)%256) end
+      local source=table.concat(bytes)
+      job={ticket=ticket,hz=hz,ch=ch,ir=get(33)==1,source=utf8.len(source) and source or '',
+        count=n*ch,offset=0,blocks={},id=extend(seed(ch),string.pack('<ff',n,hz))}
     end
-    local pcm=table.concat(blocks)
+    local part,blocks={},{}
+    local last=math.min(job.count,job.offset+32768)
+    local sample=r.gmem_read
+    for start=job.offset,last-1,batch do
+      local size=math.min(batch,last-start)
+      for i=1,size do part[i]=sample(base+1023+start+i) end
+      local fmt=size==batch and format or '<'..('f'):rep(size)
+      blocks[#blocks+1]=string.pack(fmt,table.unpack(part,1,size))
+    end
+    local chunk=table.concat(blocks)
+    job.id=extend(job.id,chunk)
+    job.blocks[#job.blocks+1]=chunk
+    job.offset=last
+    if get(4)~=ticket or get(5)~=1 then return end
+    if last<job.count then
+      set(9,r.time_precise()+5)
+      return
+    end
     local dir=location()
     if not dir then
       dir=r.GetResourcePath()..'/Data/Pantry'
       r.RecursiveCreateDirectory(dir,0)
     end
-    assert(get(4)==ticket and get(5)==1,'Drop cancelled')
-    return transaction(function(put) return store(dir,put,pcm,hz,ch,get(33)==1,source) end)
+    return transaction(function(put)
+      return store(dir,put,table.concat(job.blocks),job.hz,job.ch,job.ir,job.source,filename(job.id))
+    end)
   end)
-  if get(4)~=ticket then return end
+  if get(4)~=ticket or get(5)~=1 then return end
+  if ok and not file then return job end
   if ok then
     local leaf=file:match('[^/]+$')
     set(34,#leaf)
@@ -432,7 +463,7 @@ function M.watch()
   set(40,#path)
   set(3,1)
   signal()
-  local known,nextCheck,cursor={},0,0
+  local known,nextCheck,cursor,jobs={},0,0,{}
   local function sync(path)
     local ok,err=pcall(M.project,path)
     if not ok then r.ShowConsoleMsg('Pantry • '..path..'\n'..tostring(err)..'\n') end
@@ -464,11 +495,15 @@ function M.watch()
       if current=='' then set(3,0) end
       return
     end
-    -- Round robin. Limit WAV assembly and verification to one per defer cycle.
+    -- Drop abandoned buffers even if no replacement arrives.
     for _=1,capacity do
       local base=cursor*stride
       cursor=(cursor+1)%capacity
-      if r.gmem_read(base+5)==1 then receive(base) break end
+      if r.gmem_read(base+5)==1 and r.gmem_read(base+4)~=0 and now<r.gmem_read(base+9) then
+        jobs[base]=receive(base,jobs[base])
+        break
+      end
+      jobs[base]=nil
     end
     if now>=nextCheck then
       nextCheck=now+0.3
