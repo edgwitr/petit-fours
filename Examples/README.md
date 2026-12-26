@@ -14,6 +14,8 @@
 
 [Compass](Compass.RPP) — Bonbon Piano の A0〜C8。各音域で同じ弱打・強打と短い上行を比較する。
 
+[WinterWind](WinterWind.RPP) — F. Chopin、エチュード Op. 25-11《木枯らし》全曲。Bonbon Piano の弱音、速い高音、ペダルを試す。音符とペダルは [Humdrum Chopin First Editions](https://github.com/pl-wnifc/humdrum-chopin-first-editions)（© Fryderyk Chopin Institute、[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）を MIDI に変換したもの。テンポと強弱はこのリポジトリで付けた。
+
 [BowStudy](BowStudy.RPP) — Bonbon Bow で弓と弦が駒を介して鳴らす胴の響きを聴く。BWV 1007 冒頭 4 小節の MIDI を使用。
 
 [Prelude](Prelude.RPP) — J. S. Bach、無伴奏チェロ組曲第 1 番 BWV 1007 より〈プレリュード〉全曲。弓とビブラートを 5 種の CC で書いた版。

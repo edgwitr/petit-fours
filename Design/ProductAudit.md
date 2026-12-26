@@ -38,7 +38,7 @@
 | Millefeuille・Croquembouche・Checkerboard Cookie・Sandwich Cookie | 単位やタップの意味を残す。1 タップ、3 タップの分布、拍同期と左右交互、左右別の短い時間差を区別 | 同じ履歴の読出しは共有する。単体とラックの上限は下記の境界条件で検査 |
 | Fudge・Marshmallow・Nanaimo Bar・Whoopie Pie | 検出と帯域分割の共有を優先。外部キー、上下方向、3 帯域、2 帯域で手順が異なる | Nanaimo Bar と 3 Band ＋ Marshmallow は同じ設定手数・計算量かを比較。固定構成の速さを失う統合は見送る |
 | Madeleine・Palmier・Sweets・Patisserie | 弾き始めの操作、固定の音作り、音源の積み重ね、明示配線で入口を分ける | Madeleine は 14 ID、Palmier は 43 ID と独自保存を持つ。Madeleine の最短操作を Palmier の Init から再現し、手数、公開パラメーター、8 声の負荷を比較してから再判定。製品名とファイル名の対応は [Names](../Effects/Names.md) に従う |
-| Bonbon 11 製品 | 弓・息・打撃ごとに比較。楽器別の調整を捨てる一括統合は保留 | Bow の実験モデルと弦楽器の出力を同一視しない。実録比較と多声負荷を揃える。試聴の順は Piano C6 が先 |
+| Bonbon 11 製品 | 弓・息・打撃ごとに比較。楽器別の調整を捨てる一括統合は保留 | Bow の実験モデルと弦楽器の出力を同一視しない。実録比較と多声負荷を揃える。試聴は作り直した Piano が先 |
 | Rolling Pin・Whisk・Pastry Brush・Muffin Tin・Decorating Pen | 標準リンクを使い、4 手動マクロ、周期、描画、段階、MIDI 再始動を区別 | 単純な LFO は標準機能を先に試す。外部へ渡す値の保存、再開、位相の差を確認する |
 
 ### 統合前の Hand Mixer と Fold

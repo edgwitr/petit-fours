@@ -5,15 +5,9 @@ Close REAPER first. Set REAPER to the executable when it is not on PATH.
 These checks find broken notes. They do not judge how the cello sounds.
 """
 import math
-import os
-from pathlib import Path
-import shutil
-import subprocess
 import sys
-import tempfile
 
-from listen import audio
-from native_source import fx
+from rendered import render
 
 rate = int(sys.argv[1]) if len(sys.argv) > 1 else 48000
 ON, OFF, CC = 0x90, 0x80, 0xb0
@@ -58,52 +52,7 @@ for number, value in ((16, 0), (16, 127), (17, 20), (17, 110), (18, 20), (18, 11
 length = clock+10
 
 
-def render(folder):
-    tick, lines = 0, []
-    for second, status, a, b in sorted(events, key=lambda e: (round(e[0]*1920), e[1] == ON)):
-        at = round(second*1920)
-        lines.append(f'E {at-tick} {status:02x} {a:02x} {b:02x}')
-        tick = at
-    lines.append(f'E {round(length*1920)-tick} b0 7b 00')
-    shutil.copytree(fx, folder/'Effects')
-    (folder/'Cello.RPP').write_text(f'''<REAPER_PROJECT 0.1 "7.0" 0
-  TEMPO 120 4 4
-  SAMPLERATE {rate} 1 0
-  RENDER_FILE "{folder}"
-  RENDER_PATTERN "Cello"
-  RENDER_FMT 0 2 {rate}
-  RENDER_RANGE 1 0 0 18 1000
-  <RENDER_CFG
-    ZXZhdxgAAA==
-  >
-  <TRACK
-    <FXCHAIN
-      BYPASS 0 0 0
-      <JS "<Project>/bonbon-cello.jsfx" ""
-        {still}
-      >
-      WAK 0 0
-    >
-    <ITEM
-      POSITION 0
-      LENGTH {length}
-      LOOP 0
-      <SOURCE MIDI
-        HASDATA 1 960 QN
-        {(chr(10)+' '*8).join(lines)}
-      >
-    >
-  >
->
-''')
-    reaper = os.environ.get('REAPER') or shutil.which('reaper') or '/Applications/REAPER.app/Contents/MacOS/REAPER'
-    subprocess.run([reaper, '-nosplash', '-renderproject', str(folder/'Cello.RPP')], capture_output=True, timeout=300)
-    return audio(folder/'Cello.wav')
-
-
-with tempfile.TemporaryDirectory() as folder:
-    got, left, right = render(Path(folder).resolve())
-assert got == rate and len(left) > 0.99*length*rate
+left, right = render('bonbon-cello', still, events, length, rate)
 mono = [(a+b)/2 for a, b in zip(left, right)]
 
 

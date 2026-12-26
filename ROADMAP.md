@@ -1,6 +1,6 @@
 # Petit Fours 開発ロードマップ
 
-2026-12-25 更新。第一期の設計課題は完了。第二期は、素材の移設と復元を安定させ、Patisserie の配線と発音管理を見直す。試聴を再開したら Bonbon Piano の C6 から進める。
+2026-12-25 更新。第一期の設計課題は完了。第二期は、素材の移設と復元を安定させ、Patisserie の配線と発音管理を見直す。試聴は作り直した Bonbon Piano から進める。
 
 [第二次全体監査](Design/ProductAudit.md) ｜ [実装履歴](DEVELOPMENT-HISTORY.md#第二次全体監査までの到達点) ｜ [測定結果](GUI-CHECKS.md) ｜ [検査手順](tests/README.md) ｜ [製品と端子](Effects/Recipe.md)
 
@@ -51,10 +51,9 @@
 
 ### 物理モデリング
 
-- [ ] **Piano は C6 が先。** [AT と AU〜AX](DEVELOPMENT-HISTORY.md#pudding-piano-c6-の試聴-auax)の評価を引き継ぎ、冒頭 80 ms の平均音量を揃えて最初の 10 ms だけを変える。C6 付近が良かった理由を絞るまで低音の調整は保留。
-- [ ] 次に C5・C7 以上へ広げ、巻線・裸線と 88 鍵の音量、音程、減衰、うなりを実録と比較。AA の E7、MIDI 77〜78、A4 と巻線の高域、C6 の減衰、A6 の 150 ms 付近と弱打、E6 の打鍵、E7 以上の打音を再確認。モノ合成、離鍵、ペダル、和音、《木枯らし》冒頭 14.4 秒のベル感と 8 声超・17 声目も確認する。
+- [ ] [作り直した Piano](DEVELOPMENT-HISTORY.md#piano-の作り直し2026-12-26)を《木枯らし》で試聴する。C6 だけでなく、冒頭の弱音、右手の高音、左手の主題、ペダルの濁り、最後の強打を分けて採点する。直すときも全鍵共通の式を変え、音域ごとの補正は足さない。
 - [ ] [Mallet と打撃モデル](Design/PhysicalModels.md)。4 音板の初期雑音と高次モードの減衰、ばちの離れ方、共鳴管の離調と損失を実録と比較。Piano・Drum と弱打／強打の接触時間を分けて評価。
-- [ ] [Cello の噛みと引き継ぎ](DEVELOPMENT-HISTORY.md#cello-の噛みと引き継ぎ2026-12-26)を、CC なしの PreludePlain（目標 70 点）と全 CC の Prelude（目標 100 点）で試聴する。音色は採用。良ければ同じ作り（小さなビブラートと密な胴の共鳴、共有の駒）を Violin・Viola に広げ、`bowed.jsfx-inc` を置き換える。
+- [ ] [Cello の噛みと引き継ぎ](DEVELOPMENT-HISTORY.md#cello-の噛みと引き継ぎ2026-12-26)は、CC なしの PreludePlain で目標の 70 点。全 CC の Prelude は採点待ち。次は同じ作り（小さなビブラートと密な胴の共鳴、共有の駒）を Violin・Viola に広げ、`bowed.jsfx-inc` を置き換える。
 - [ ] 保留中の Bow は単音の捕捉・滑り・短音を比較。
 - [ ] 励振器と共鳴体の双方向結合を保ち、Guitar の弦と指・ピックの離れ方、Flute・Clarinet・Brass の息の強弱、管端反射と音のつながりを比較する。
 

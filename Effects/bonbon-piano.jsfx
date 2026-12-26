@@ -3,439 +3,283 @@ options:gmem=PetitFoursTheme
 tags: instrument struck string
 <? include("recipe.jsfx-inc"); ?>
 <?
-control(1,"Hammer (%)",88,0,100,1,"");
-control(2,"Strike (%)",35,0,100,1,"");
-control(3,"Decay (s)",4.2,0.1,12,0.1,":log");
-control(4,"Stiffness (%)",15,0,100,1,"");
-control(5,"Release (ms)",205,20,3000,1,":log");
+control(1,"Hammer (%)",50,0,100,1,"");
+control(2,"Strike (%)",50,0,100,1,"");
+control(3,"Decay (%)",50,0,100,1,"");
+control(4,"Stiffness (%)",50,0,100,1,"");
+control(5,"Release (ms)",180,30,3000,1,":log");
 control(6,"Level (dB)",-12,-48,0,1,"");
+control(7,"Resonance (%)",50,0,100,1,"");
+control(8,"Width (%)",50,0,100,1,"");
 ?>
 import math.jsfx-inc
-import osc.jsfx-inc
-import dynamics.jsfx-inc
-import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
-import layer-voice.jsfx-inc
-import modes.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
 out_pin:Right
 
+// A felt hammer meets the partials of a stiff string. Each partial rings twice:
+// a loud part that the board drains quickly and a faint part that stays. Every
+// key follows the same smooth laws; only a fixed scatter tells neighbours apart.
 @init
-pf_layer_init_voices(slider6,32,16);
-// Shared frame response to hammer force and a delayed key stop.
-frame=pf_reserve(15);
-memset(frame,0,15);
-pf_body_mode(frame,96,0.092,0.80);
-pf_body_mode(frame+5,172,0.070,0.56);
-pf_body_mode(frame+10,307,0.041,0.38);
-shock_rate=pf_lowpass(520);
-shock_state=0;
-// Broad, short upper soundboard modes. Drive them only from treble
-// string motion, with a gradual handoff after hammer contact.
-upper=pf_reserve(15);
-memset(upper,0,15);
-pf_body_mode(upper,4400,0.0026,0.36);
-pf_body_mode(upper+5,5900,0.0020,0.32);
-pf_body_mode(upper+10,8100,0.0015,0.19);
-upper_rate=pf_slew(0.055);
-// Florentine catches only peaks above -1 dBFS, with no lookahead.
-piano_gain=1; ceiling=pf_gain(-1); recovery=pf_slew(0.06);
-// Resonant soundboard shared by all notes, including pedal returns.
-bass_bridge=bridge=board_dc=0;
-board_rate=pf_lowpass(112);
-bridge_rate=pf_lowpass(2600);
-knock_decay=pf_slew(0.008);
-knock_gain=0.30*sqrt(srate/48000);
-board_modes=18;
-board=pf_reserve(board_modes*5);
-memset(board,0,board_modes*5);
-pf_body_mode(board,89,0.19,0.74);
-pf_body_mode(board+5,145,0.14,0.83);
-pf_body_mode(board+10,221,0.098,0.87);
-pf_body_mode(board+15,337,0.065,0.84);
-pf_body_mode(board+20,530,0.038,0.81);
-pf_body_mode(board+25,920,0.019,1.06);
-pf_body_mode(board+30,1680,0.010,1.05);
-pf_body_mode(board+35,3260,0.005,0.69);
-pf_body_mode(board+40,112,0.18,0.62);
-pf_body_mode(board+45,182,0.16,0.74);
-pf_body_mode(board+50,272,0.11,0.71);
-pf_body_mode(board+55,412,0.085,0.66);
-pf_body_mode(board+60,690,0.048,0.65);
-pf_body_mode(board+65,1230,0.025,0.54);
-pf_body_mode(board+70,454,0.058,0.42);
-pf_body_mode(board+75,637,0.036,0.46);
-// Spread the upper register across the gap between 1.68 and 3.26 kHz.
-pf_body_mode(board+80,2120,0.013,0.54);
-pf_body_mode(board+85,2680,0.009,0.47);
-// Modal participation at the short bridge, in the same order as above.
-// Each mode has one state. Use the same weights to drive and read it.
-short_weights=pf_reserve(board_modes);
-mem_set_values(short_weights,1.14,1.08,1.04,0.96,0.92,0.84,0.78,0.72,
-               1.12,1.06,1.00,0.95,0.88,0.81,0.94,0.89,0.76,0.74);
-function piano_board(x,low) local(q,w,motion,short_motion,i,y) (
-  q=board; motion=short_motion=i=0;
-  loop(board_modes,
-    w=short_weights[i];
-    q[3]+=q[4]*(x+w*low);
-    y=pf_mode_tick(q);
-    motion+=y; short_motion+=w*y;
-    q+=5; i+=1;
+pf_midi_init(64,16,0);
+span=32; // Banks advance once per span and mem_multiply_sum reads them in between.
+function scatter(a,b) local(x) (x=sin(a*12.9898+b*78.233)*43758.5453; x-floor(x););
+
+// Bank: 0 modes, 1 rows (span+1) x modes x (im,re), 2 input weights modes x 2 x span,
+// 3 instant response, 4 hammer response, 5 hammer weights, 6 settings stamp.
+banks=pf_reserve(90*8); memset(banks,0,90*8);
+function bank_room(q,modes) (
+  q[1]=pf_reserve((span+1)*2*modes); q[2]=pf_reserve(2*span*modes);
+  q[3]=pf_reserve(span); q[4]=pf_reserve(span); q[5]=pf_reserve(modes);
+);
+function bank_clear(q,modes) (q[0]=modes; memset(q[3],0,span); memset(q[4],0,span););
+// hz, loss in dB per second, gain at the output, gain at the hammer relative to it.
+function bank_mode(q,m,hz,loss,gain,touch) local(r,c,s,re,im,t,k,row,kern) (
+  r=10^(-loss/20/srate); c=r*cos(2*$pi*hz/srate); s=r*sin(2*$pi*hz/srate);
+  re=1; im=k=0; row=q[1]+2*m; kern=q[2]+2*span*m;
+  loop(span+2,
+    k<=span ? (row[0]=im; row[1]=re; row+=2*q[0];);
+    k>1 ? (kern[span+1-k]=gain*re; kern[2*span+1-k]=gain*im;);
+    k>0 && k<=span ? (q[3][span-k]+=gain*im; q[4][span-k]+=gain*touch*im;);
+    t=re*c-im*s; im=re*s+im*c; re=t; k+=1;
   );
-  bridge+=bridge_rate*(motion-bridge);
-  bass_bridge+=bridge_rate*(short_motion-bass_bridge);
-  board_dc+=board_rate*(motion-board_dc);
-  motion-board_dc;
+  q[5][m]=touch;
+);
+function bank_turn(q,state,live) local(turn,re,im) (
+  turn=q[1]+span*2*q[0];
+  loop(live,
+    re=state[0]; im=state[1];
+    state[0]=re*turn[1]-im*turn[0]; state[1]=re*turn[0]+im*turn[1];
+    state+=2; turn+=2;
+  );
+);
+function bank_drive(q,state,input) local(kern) (
+  kern=q[2];
+  loop(q[0],
+    state[0]+=mem_multiply_sum(input,kern,span);
+    state[1]+=mem_multiply_sum(input,kern+span,span);
+    state+=2; kern+=2*span;
+  );
+);
+function bank_read(q,state,live) (mem_multiply_sum(state,q[1]+at*2*q[0],2*live););
+
+// Room for the partials of each key, without stiffness.
+function key_hz(key) (440*2^((key-69)/12););
+function key_stiff(key) (exp(-8.05-0.0865*(key-21))+exp(-10.85+0.0855*(key-33)););
+top_hz=min(16000,0.45*srate); most=0;
+key=21; loop(88,
+  count=2*min(110,floor(top_hz/key_hz(key))+1); most=max(most,count);
+  bank_room(banks+8*(key-21),count); key+=1;
+);
+// Hammer, string and loss laws along the keyboard.
+function key_loud(u) (exp(-1.1*(u-0.5)););
+function key_build(key) local(q,u,v,hz,stiff,n,k,f,phi,fast,slow,faint,mass,loud,long,sign) (
+  q=banks+8*(key-21); u=(key-21)/87; v=(key-60)/30; hz=key_hz(key);
+  stiff=key_stiff(key)*2^((slider4-50)/25); long=2^((slider3-50)/25);
+  mass=exp(-1.69-6.22*u+0.9*u*u); loud=key_loud(u);
+  n=0; while(n<110 && hz*(n+1)*sqrt(1+stiff*(n+1)*(n+1))<top_hz) (n+=1;);
+  bank_clear(q,2*n);
+  fast=28.3*10^(0.19*v+0.096*v*v)/long; slow=6.6*10^(0.17*v)/long;
+  faint=10^(-(18+6.5*v)/20); k=1; sign=1;
+  loop(n,
+    f=hz*k*sqrt(1+stiff*k*k);
+    phi=sin($pi*k*max(0.02,0.0024*slider2))*exp(-(0.0077*k*exp(0.48*u))^2);
+    gain=sign*4*hz*phi*loud;
+    bank_mode(q,2*k-2,f,fast*(f/1000)^0.24*10^(0.3*(2*scatter(key,k)-1)),gain,sign*phi/(4*$pi*f*hz*mass*loud));
+    bank_mode(q,2*k-1,f*(1+0.00116*(2*scatter(key+0.75,k)-1)),slow*10^(0.3*(2*scatter(key+0.5,k)-1)),
+      gain*faint*10^(0.45*(2*scatter(key+0.25,k)-1)),0);
+    sign=-sign; k+=1;
+  );
+  q[6]=settings;
 );
 
-// Prototype scale in SI units. Winding adds mass below the bridge break.
-// Derive line density for the desired pitch, independent of pitch bend.
-first_pair=33; first_plain=45;
-function piano_scale(key) instance(length_m,tension,density,hammer,load,contact,strings) local(u,f,wound) (
-  u=(key-21)/87;
-  f=440*pf_semitones(key-69);
-  wound=max(0,(first_plain-key)/24);
-  length_m=wound>0 ? 1.45+0.55*wound : 1.45*(110/f)^0.92;
-  tension=760+170*wound-100*u;
-  density=tension/(2*f*length_m)^2;
-  hammer=0.012-0.006*u;
-  strings=key<first_pair ? 1 : key<first_plain ? 2 : 3;
-  load=length_m*density*strings;
-  contact=0.009-0.005*u;
+// One soundboard for all keys: a dense plate and a faint room.
+curve=pf_reserve(9);
+mem_set_values(curve,-10.85,-8.91,-2.22,-2.79,2.98,0.67,1.13,-8.42,-15.41);
+function board_db(hz) local(x,i) (
+  x=max(0,min(7.9999,log(hz/50)/log(2))); i=floor(x);
+  curve[i]+(x-i)*(curve[i+1]-curve[i]);
 );
-
-// Two octaves of unstruck strings share the bridge. Only voices on
-// channels with raised dampers feed it. The original voices sustain as usual.
-sympathetic=pf_reserve(24*4);
-memset(sympathetic,0,24*4);
-i=0;
-loop(24,
-  pf_mode_set(sympathetic+4*i,pf_note_step(60+i,base_hz),1.4);
-  i+=1;
+plate=pf_reserve(4*420); // Hz, gain, bandwidth in the first moments, angle
+count=0; hz=48;
+while(count<420 && hz<min(20000,0.46*srate)) (
+  plate[count]=hz; hz+=max(9,min(0.055*hz,34+hz*0.0008))*(0.7+0.6*scatter(count,1)); count+=1;
 );
-coupling=0.86*(1-exp(-6.908/(1.4*srate)));
-damper=pf_env_release(85);
-ring_left=0;
-felt_delay=ceil(0.008*srate);
-felt_fall=1-pf_slew(0.009);
-felt_rate=pf_lowpass(720);
-felt_gain=0.055*sqrt(srate/48000);
-travel_rate=pf_slew(0.004);
-rail_fall=1-pf_slew(0.027);
-lift_rate=pf_lowpass(2200);
-rail=travel=movement=brush=felt_noise=0;
-rail_state=pf_reserve(16);
-memset(rail_state,0,16);
-first_open=90;
-function piano_resonance(input,open) local(q,tone) (
-  open ? ring_left=ceil(0.15*srate);
-  ring_left>0 ? (
-    q=sympathetic; tone=0;
-    loop(24,
-      !open ? (q[2]*=damper; q[3]*=damper;);
-      q[3]+=input*coupling;
-      tone+=pf_mode_tick(q);
-      q+=4;
+board_l=banks+8*88; board_r=pf_reserve(8);
+bank_room(board_l,count); bank_room(board_r,count); bank_clear(board_l,count); bank_clear(board_r,count);
+plate_state=pf_reserve(2*count); plate_right=pf_reserve(2*count); memset(plate_state,0,2*count); memset(plate_right,0,2*count);
+k=0; loop(count,
+  hz=plate[k]; far=k%4==3;
+  life=max(0.012,min(0.45,0.28*(hz/300)^-0.35*10^(0.25*(2*scatter(k,2)-1))));
+  far ? life=max(0.25,min(1.6,1.1*(hz/500)^-0.35));
+  gain=(far ? 0.05 : 1)*10^(board_db(hz)/20)*10^(0.2*(2*scatter(k,3)-1))*48000/srate;
+  turn=2.6*(scatter(k,4)-0.5)+$pi*(k%2 ? 1.25 : 0.25);
+  bank_mode(board_l,k,hz,60/life,gain*sin(turn),0);
+  bank_mode(board_r,k,hz,60/life,gain*cos(turn),0);
+  plate[k+420]=gain; plate[k+840]=2.2/life+4; plate[k+1260]=turn;
+  k+=1;
+);
+// Voicing: how much louder than its neighbours the board would make each key.
+function key_reach(key) local(sum,n,f,k,x,y,d,a,li,lr,ri,rr) (
+  sum=0; n=1;
+  loop(6,
+    f=key_hz(key)*n*sqrt(1+key_stiff(key)*n*n); li=lr=ri=rr=k=0;
+    f<top_hz ? loop(count,
+      x=plate[k]*plate[k]-f*f; y=f*plate[k+840]; d=plate[k+420]*plate[k]/(x*x+y*y); a=plate[k+1260];
+      x*=d; y*=d; lr+=x*sin(a); li+=y*sin(a); rr+=x*cos(a); ri+=y*cos(a); k+=1;
     );
-    !open ? (
-      ring_left-=1;
-      // Preserve pole coefficients for the next pedal press.
-      !ring_left ? (
-        q=sympathetic;
-        loop(24,q[2]=q[3]=0; q+=4;);
-      );
-    );
-    tone;
-  ) : 0;
+    sum+=(lr*lr+li*li+rr*rr+ri*ri)/(n*n); n+=1;
+  );
+  sum
+);
+reach=pf_reserve(88); voicing=pf_reserve(88);
+key=0; loop(88,reach[key]=log(key_reach(key+21)); key+=1;);
+key=0; loop(88,
+  mean=n=0; k=max(0,key-12); while(k<=min(87,key+12)) (mean+=reach[k]; n+=1; k+=1;);
+  voicing[key]=exp(0.5*(mean/n-reach[key])); key+=1;
 );
 
-// Keep all voice-dependent piano buffers after the shared resonators
-// and pedal state. piano_prepare resets each slot on a new note stamp.
-pf_modes_init(48);
-contacts=pf_reserve(voices*mode_count);
-attack_gain=pf_reserve(voices);
-upper_feed=pf_reserve(voices);
-rise=pf_reserve(voices);
-ring=pf_reserve(voices);
-knock=pf_reserve(voices);
-
-// One, two or three slightly detuned strings. A fixed voice budget
-// gives the longest strings more partials. Keep mode order across bends.
-function piano_prepare(p,q,b,step,hit)
-local(band,contact_mix,mid,tail,bloom,bright,weight,edge,high,width,trim,bass,treble,strike,strings,hz,spread,stiff,life,n,j,k,offset,ratio,dt,loss) (
-  hit ? scale.piano_scale(min(108,max(21,p[1])));
-  strings=hit ? scale.strings : p[16];
-  hz=p[12]*srate;
-  treble=min(1,max(0,(p[1]-76)/32));
-  // Long wound strings lose less energy at the bridge. Keep their
-  // partials together through the attack, including across string breaks.
-  bass=min(1,max(0,(76-p[1])/43));
-  mid=max(0,1-((p[1]-65)/20)^2);
-  spread=min(0.45+2.65*(1-bass)^4,240/hz);
-  stiff=mode_material*(0.000008+0.000012*(hz/800)^1.6+0.000014*(40/hz)^2);
-  contact_mix=mid*min(1,max(0,(80-p[1])/8));
-  life=mode_decay*(1.04+0.34*mid+4.3*bass^1.6-0.32*treble);
-  hit ? (
-    p[30]=p[1]<first_plain;
-    // Hammer inertia relative to the complete unison, normalized and
-    // bounded for the compression solver.
-    p[31]=0.21*min(1.8,max(0.5,(scale.hammer/scale.load)^0.32));
-    high=min(1,max(0,(p[1]-60)/16));
-    high=high^2*(3-2*high);
-    edge=min(1,abs(p[1]-60)/6);
-    edge=edge^2*(3-2*edge);
-    // Keep the impact bright while narrowing the excitation of the high strings.
-    bright=min(1,max(0,(p[1]-76)/18));
-    bright=bright^2*(3-2*bright);
-    width=pf_fade(3200,1400+2200*bright,high)*0.0068/scale.contact;
-
-    upper_feed[p/stride]=0;
-    attack_gain[p/stride]=bright*(0.25+0.75*hard);
-    p[6]=0; p[7]=p[4]; p[8]=0;
-    p[9]=1/max(max(5,srate*0.000105),min(0.215/step,srate*0.00039*(1.55-hard)*(220/hz)^0.44));
-    // Retain M's strike and contact profile while testing the new scale.
-    p[9]/=(1+0.56*edge*(1-high^4))*sqrt(scale.hammer/0.0093);
-    p[9]=min(0.2,p[9]);
-    strike=(0.047+0.23*position)*(1-0.35*edge*(1-high));
-    trim=1+edge*(1-high)*(0.19+0.48*high);
-    // Taper the level correction away from each change in string count.
-    strings==2 ? trim*=1-0.21*max(0,1-(p[1]-first_pair)/6);
-    strings==3 ? trim*=1-0.12*max(0,1-(p[1]-first_plain)/6);
-    // Taper the extra sustain as the upper register falls away faster.
-    bloom=bright*min(1,max(0,(100-p[1])/5));
-    // Crossfade from the prompt unison into a slower string response.
-    tail=max(0,1-((p[1]-93)/5)^2);
-    tail*=tail;
-    ring[p/stride]=2.45*tail;
-    p[10]=1+0.42*bright+0.15*bloom-1.4*bloom*(1-bright);
-    // Rapid initial energy transfer, then a slower string tail.
-    p[19]=0; p[20]=pf_slew((0.095-0.039*treble)*(1-0.17*bright+1.35*bloom-1.45*tail)*(220/hz)^0.28);
-    p[21]=p[1]>=first_open ? ceil(life*srate*1.5) : 0;
-    p[22]=2*(1-exp(-(1.20*(1-bass)^3*(1-treble)+0.42*bright)/srate))/strings;
-    p[23]=(0.62+0.35*bass-0.26*treble)*(1-0.22*bright);
-    p[24]=(0.55+0.8*bass)/(strings*srate);
-    p[25]=0.56*bass;
-    p[26]=ceil(srate*(0.012-0.007*p[4]));
-    p[27]=0;
-    p[28]=1-pf_slew((0.165+0.14*mid-0.090*treble)*(1-0.46*bright+1.45*bloom)*(220/hz)^0.17);
-    p[29]=min(1.8,max(0.55,(hz/200)^0.32));
-    p[29]*=1-0.72*bright-0.07*bloom;
-    // Shift energy from the initial hit to the ringing unison,
-    // especially while crossing into the treble.
-    rise[p/stride]=bloom*(2.3-2.45*tail+17*(1-bright)) + 0.62*bright;
-    // The wound section has few modes reaching the attack band.
-    knock[p/stride]=1+3.6*max(0,1-abs(p[1]-43)/12);
-    p[16]=strings;
-    p[17]=trim*(1+0.22*bright)*(0.71+0.29*treble)*min(1.65,(hz/240)^0.12)/strings;
-  );
-  k=0; n=1; p[18]=0;
-  loop(mode_count/strings,
-    ratio=n*sqrt(1+stiff*(n*n-1));
-    // Finite felt width attenuates short wavelengths.
-    // Coordinates face the bridge, opposite the hammer end.
-    hit ? (
-      weight=sin($pi*n*(1-strike))/sqrt(n)/(1+((n-1)*hz*(1.4-hard)/width)^2);
-      // The contact patch averages short waves over the felt.
-      band=(n-1)*hz/(860+520*hard);
-      weight/=1+contact_mix*band^4;
-      weight/=1+32*bright*(n-1)^2;
-    );
-    loss=(1+(0.12+0.22*treble+1.8*min(1,2*treble))*(n-1)+(0.003+0.006*treble)*(n-1)^2);
-    // Keep the weak high partials audible after the felt releases.
-    loss/=1+0.85*contact_mix*min(1,max(0,(hz*ratio-1700)/900));
-    j=0;
-    loop(strings,
-      offset=(j-(strings-1)*0.5)*spread;
-      dt=step*ratio*pf_cents(offset);
-      pf_mode_set(q,dt,life/(loss*(1+0.12*j)));
-      hit ? (
-        q[2]=q[3]=0;
-        b[k]=weight;
-      );
-      dt<0.48 ? p[18]=k+1 : (q[2]=q[3]=0;);
-      q+=4; j+=1; k+=1;
-    );
-    n+=1;
-  );
+// With the pedal down, the free strings of every other key answer the bridge.
+halo=banks+8*89; bank_room(halo,138); bank_clear(halo,138);
+halo_state=pf_reserve(276); memset(halo_state,0,276);
+k=0; loop(138,
+  key=21+(k%69); n=1+floor(k/69);
+  bank_mode(halo,k,key_hz(key)*n*(1+0.0004*(scatter(key,n+40)-0.5)),12*10^(0.27*(key-60)/30),
+    0.000003*48000/srate*(scatter(key,n+50)<0.5 ? -1 : 1),0);
+  k+=1;
 );
-// Advance each active mode exactly once. Return the audible sum and
-// store the motion at the contact point for the next hammer step.
-function piano_drive_strings(p,q,b,impulse) local(i,tone) (
-  p[8]=i=tone=0;
-  loop(p[18],
-    q[2]+=impulse*b[i];
-    tone+=pf_mode_tick(q);
-    p[8]+=b[i]*q[2];
-    q+=4; i+=1;
-  );
-  p[8]*=p[31]/p[16];
-  tone;
-);
+halo_damp=1-exp(-span/(0.05*srate));
 
-// Integrate compression and rebound in units of the nominal contact
-// time. Only positive compression pushes the string. p[8] is its
-// velocity at the strike point, projected with the same spatial weights.
-function piano_strike(p,q,b) local(impulse,speed) (
-  speed=p[7]-p[8];
-  p[6]+=p[9]*speed;
-  p[6]<=0 ? (
-    p[9]=0;
-    pf_modes_tick(q,p[18]);
-  ) : (
-    // Compressed felt stiffens toward the core. Rate-dependent loss
-    // reduces force on rebound without pulling the string back.
-    impulse=(18+105*p[6]^2)*p[6]^2.5*p[9]*max(0,1+0.48*speed);
-    p[7]-=impulse;
-    p[19]+=impulse;
-    // Drive the same frame as the bass, with a stronger treble impulse.
-    shock+=impulse*p[4]*(1+1.8*attack_gain[p/stride]);
-    p[27]+=impulse;
-    piano_drive_strings(p,q,b,impulse);
-  );
+// Voice: 0 live modes, 1 bank, 2 in contact, 3 hammer position, 4 speed, 5 string position,
+// 6 samples since the blow, 7 last contact, 8 level, 9 felt, 10 exponent, 11 mass, 12 thump, 13 fall.
+room=16+span+4*most;
+sound=pf_reserve(voices*room); memset(sound,0,voices*room);
+bridge=pf_reserve(span); memset(bridge,0,span); strings=pf_reserve(span);
+at=ringing=halo_level=0; level=0.000028*pf_gain(slider6);
+thump_length=ceil(0.004*srate); regrip=exp(-1/(0.02*srate));
+function voice_strike(p,w) local(key,q,u,v,z) (
+  key=max(21,min(108,p[1])); q=banks+8*(key-21); u=(key-21)/87; v=p[4]*p[4];
+  q[6]!=settings ? key_build(key);
+  // The same string cannot ring twice.
+  z=sound; loop(voices,z!=w && z[1]==q ? (z[13]=regrip; z[0]=min(z[0],q[0]);); z+=room;);
+  memset(w,0,room);
+  w[0]=q[0]; w[1]=q; w[2]=1; w[8]=voicing[key-21]*v^1.2; w[13]=1;
+  w[4]=6.68*v^0.677;
+  w[9]=exp(20.55+8.66*(u-0.5)+0.63*(u-0.5)^2)*2^((slider1-50)/12);
+  w[10]=2.29+0.617*(u-0.5);
+  w[11]=exp(-4.84-1.45*(u-0.5));
+  w[12]=6*w[4];
+  p[14]=p[3]; p[5]=1;
 );
-
-// Read the in-phase motion of the struck unison during the initial
-// transfer. Its pitch and beating follow the sustained string modes.
-function piano_prompt(p,q) local(core) (
-  core=0;
-  loop(min(p[16],p[18]),
-    core+=q[3];
-    p[18]>=2*p[16] ? core+=0.26*q[3+4*p[16]];
-    q+=4;
+// How far the hammer would sink in without this blow, and how far one newton holds it off.
+// The felt gives back exactly the work done on it between the two samples, less its loss,
+// so the contact cannot feed itself at any sampling rate.
+function felt_force(from,to,give,k,e) local(y,start,stored,loss,f,slope,now) (
+  y=to; start=k*max(from,0)^e; stored=start*max(from,0)/(e+1); loss=max(0,1+0.196*(to-from)*srate);
+  loop(8,
+    now=k*max(y,0)^e;
+    abs(y-from)>0.000000001 ? (
+      f=(now*max(y,0)/(e+1)-stored)/(y-from); slope=(now-f)/(y-from);
+    ) : (f=start; slope=0.5*e*start/max(from,0.000000001););
+    y-=(y-to+give*loss*f)/(1+give*loss*max(0,slope));
   );
-  p[27]*=p[28];
-  core*p[27]*(p[29]+rise[p/stride]*upper_feed[p/stride]);
+  max(0,(to-y)/give);
 );
-
-// Apply the common bridge reaction to the lowest eight modes per
-// string, including single bass strings. Unisons also share local loss.
-function piano_return(p,q,load) local(shared,back) (
-  back=p[24]*load;
-  p[16]==1 ? (
-    loop(min(8,p[18]),q[3]-=back; q+=4;);
-  ) : p[16]==2 ? (
-    loop(min(8,floor(p[18]/2)),
-      shared=back+p[22]*(q[3]+q[7]);
-      q[3]-=shared; q[7]-=shared; q+=8;
+function voice_blow(w) local(from,to,free,push,force) (
+  push=w[1][4][span-1]/srate;
+  free=bank_read(w[1],w+16+span+2*most,w[0])+mem_multiply_sum(w+16,w[1][4]+span-1-at,at);
+  from=w[3]-w[5]; to=w[3]+w[4]/srate-free; force=0;
+  from>0 || to>0 ? (
+    force=felt_force(from,to,1/(w[11]*srate*srate)+push,w[9],w[10]);
+    w[7]=w[6];
+  );
+  w[4]-=force/w[11]/srate; w[3]+=w[4]/srate; w[5]=free+force*push;
+  (w+16)[at]=force/srate;
+  w[6]+=1;
+);
+function voice_turn(w) local(q,s,t,i) (
+  q=w[1]; s=w+16+span;
+  bank_turn(q,s,w[0]);
+  w[2] ? (
+    bank_drive(q,s,w+16); memset(w+16,0,span);
+    w[6]>0.03*srate || w[6]-w[7]>0.008*srate ? w[2]=0 : (
+      t=s+2*most; i=0;
+      loop(w[0],t[0]=s[0]*q[5][i]; t[1]=s[1]*q[5][i]; t+=2; s+=2; i+=1;);
     );
   ) : (
-    loop(min(8,floor(p[18]/3)),
-      shared=back+p[22]*(q[3]+q[7]+q[11]);
-      q[3]-=shared; q[7]-=shared; q[11]-=shared; q+=12;
-    );
+    // Let go of the highest partials once they have died.
+    while(w[0]>0 && abs((s+2*w[0])[-2])+abs((s+2*w[0])[-1])+abs((s+2*w[0])[-4])+abs((s+2*w[0])[-3])<0.0007) (w[0]-=2;);
   );
-);
-// CC64 moves a rail even in silence. Track each channel independently.
-// A key moves its own damper only when it is not already lifted.
-function piano_rail() local(ch) (
-  ch=lowered=0;
-  loop(16,
-    rail_state[ch]!=pedals[ch] ? (
-      !pedals[ch] ? lowered|=1<<ch;
-      rail_state[ch]=pedals[ch];
-      rail+=pedals[ch] ? 2.3 : 3.1;
-    );
-    ch+=1;
-  );
-);
-function piano_level(p,hit) local(held) (
-  p[1]>=first_open ? (
-    p[0]!=4 ? pf_layer_envelope(p) : (
-      (p[21]-=1)<=0 ? p[0]=0;
-      p[5]*p[4];
-    );
-  ) : (
-    held=pedals[p[2]] || presses[p[2]*128+p[1]]>0;
-    hit && !pedals[p[2]] && presses[p[2]*128+p[1]]==1 ? travel+=0.6*p[4];
-    p[0]!=4 ? pf_layer_envelope(p) : (
-      !p[21] && !held && !(lowered & (1<<p[2])) ? travel+=0.85*p[4];
-      p[21]+=1;
-      // The felt takes longer to stop a heavy bass string.
-      p[21]>=felt_delay ? p[5]=pf_env_tick(p,p[5],0,0,0,layer_release+(1-layer_release)*p[25]);
-      p[5]*p[4];
-    );
-  );
-);
-// Follow the travel rather than emitting a click at either end stop.
-// Combine simultaneous lifts before exciting the common soundboard.
-function piano_action() local(noise) (
-  rail*=rail_fall;
-  travel*=felt_fall;
-  movement+=travel_rate*(min(4,travel+rail)-movement);
-  noise=movement>0.000001 ? movement*pf_noise() : 0;
-  brush+=lift_rate*(noise-brush);
-  felt_noise+=felt_rate*(brush-felt_noise);
-  felt_gain*(0.33*brush+0.67*felt_noise);
 );
 
-// Read the previous bridge response. Accumulate the frame and upper
-// sends here, before mixing the two bridges once per sample.
-function piano_voice(p,modes) local(step,hit,b,tone,level,voice,transfer,bite) (
-  step=pf_pitch(p);
-  hit=p[14]!=p[3];
-  b=contacts+p/stride*mode_count;
-  pf_modes_changed(p,step) ? piano_prepare(p,modes,b,step,hit);
-  tone=p[9]>0 ? piano_strike(p,modes,b) : pf_modes_tick(modes,p[18]);
-  level=piano_level(p,hit);
-  piano_return(p,modes,(p[30] ? bass_bridge : bridge)*level);
-  p[10]+=p[20]*(p[23]-p[10]);
-  voice=tone*p[17]*p[10]*level;
-  p[1]>76 ? (
-    upper_feed[p/stride]+=upper_rate*(attack_gain[p/stride]-upper_feed[p/stride]);
-    transfer=upper_feed[p/stride];
-    transfer*=transfer;
-    voice+=tone*p[17]*level*ring[p/stride]*transfer*transfer*transfer;
-    upper_sum+=voice*upper_feed[p/stride];
-  );
-  p[19]>0.000001 ? (
-    // Keep the extra broadband contact noise at the very front.
-    bite=attack_gain[p/stride];
-    p[19]*=1-knock_decay*(1+1.6*bite);
-    voice+=p[19]*knock_gain*(knock[p/stride]+4*bite)*pf_noise()*level;
-  );
-  p[26]>0 && (p[26]-=1)==0 ? shock+=0.32*p[4]^2;
-  p[27]>0.000001 ? voice+=piano_prompt(p,modes)*p[17]*level;
-  voice;
-);
+@slider
+settings=1+slider2+128*slider3+128*128*slider4;
 
 @block
-pf_layer_block(1,10,100,slider5,slider6);
-hard=slider1*0.01;
-position=slider2*0.01;
-pf_modes_refresh(slider3,slider4);
+level_target=0.000028*pf_gain(slider6); wide=slider8*0.02; halo_level=slider7*0.02;
+level_rate=pf_slew(0.01);
+pf_midi_block();
 
 @sample
-pf_layer_begin(0);
-piano_rail();
-upper_sum=shock=p=low_sum=sum=send=raised=0; modes=mode_start;
+pf_midi_events();
+level+=level_rate*(level_target-level);
+pedal=ch=0; loop(16,pedal|=pedals[ch]; ch+=1;);
+sum=p=0; w=sound;
 loop(voices,
   p[0] ? (
-    voice=piano_voice(p,modes);
-    p[30] ? low_sum+=voice : sum+=voice;
-    pedals[p[2]] ? (send+=voice; raised=1;);
+    p[14]!=p[3] ? voice_strike(p,w);
+    w[2] ? voice_blow(w);
+    // The top keys have no dampers.
+    p[0]==4 && p[1]<90 ? w[8]*=exp(-6.9/(srate*slider5*0.001*10^(-0.25*(p[1]-60)/30)));
+    w[8]*=w[13];
+    x=bank_read(w[1],w+16+span,w[0]);
+    w[2] ? x+=mem_multiply_sum(w+16,w[1][3]+span-1-at,at+1);
+    w[12] && w[6]<=thump_length ? x+=w[12]*(0.5-0.5*cos(2*$pi*w[6]/(thump_length+1)));
+    sum+=x*w[8];
   );
-  p+=stride; modes+=4*mode_count;
+  p+=16; w+=room;
 );
-// Shared response, independent of the number of active voices.
-resonance=piano_resonance(send,raised);
-mechanism=piano_action();
-shock_state+=shock_rate*(shock*srate/48000-shock_state);
-impact=210*pf_body_radiate(frame,3,shock_state);
-// Restore 1.35 dB for felt loss at ordinary playing levels.
-radiated=piano_board(sum+resonance+mechanism+impact,low_sum);
-piano_out=0.59386*(radiated+pf_body_radiate(upper,3,upper_sum))*layer_gain;
-piano_gain=pf_crown(piano_gain,abs(piano_out),ceiling,recovery);
-spl0=spl1=piano_out*piano_gain;
+strings[at]=sum; // The halo must not hear itself.
+pedal || ringing ? sum+=halo_level*bank_read(halo,halo_state,halo[0]);
+bridge[at]=sum;
+left=bank_read(board_l,plate_state,count)+mem_multiply_sum(bridge,board_l[3]+span-1-at,at+1);
+right=bank_read(board_r,plate_right,count)+mem_multiply_sum(bridge,board_r[3]+span-1-at,at+1);
+at+=1;
+at>=span ? (
+  p=0; w=sound;
+  loop(voices,
+    p[0] ? (
+      voice_turn(w);
+      p[5]=w[8];
+      !w[2] && (w[0]<=0 || w[8]<0.0001) ? (p[0]=0; w[0]=0;);
+    );
+    p+=16; w+=room;
+  );
+  bank_turn(board_l,plate_state,count); bank_drive(board_l,plate_state,bridge);
+  bank_turn(board_r,plate_right,count); bank_drive(board_r,plate_right,bridge);
+  pedal || ringing ? (
+    bank_turn(halo,halo_state,halo[0]);
+    pedal ? (bank_drive(halo,halo_state,strings); ringing=ceil(0.5*srate/span);) : (
+      k=0; loop(2*halo[0],halo_state[k]*=1-halo_damp; k+=1;);
+      ringing-=1; !ringing ? memset(halo_state,0,2*halo[0]);
+    );
+  );
+  memset(bridge,0,span); at=0;
+);
+middle=0.5*(left+right); side=0.5*(left-right)*wide;
+spl0=(middle+side)*level; spl1=(middle-side)*level;
 
 @gfx 604 220
 ui_begin(604,220,"PIANO","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
 ui_panel(14,56,576,128);
-<? knob(1,62,120,"Hammer","%.0f %%",0); ?>;
-<? knob(2,158,120,"Strike","%.0f %%",0); ?>;
-<? knob(3,254,120,"Decay","%.1f s",1); ?>;
-<? knob(4,350,120,"Stiffness","%.0f %%",0); ?>;
-<? knob(5,446,120,"Release","%.0f ms",1); ?>;
-<? knob(6,542,120,"Level","%.0f dB",0); ?>;
+<? knob(1,50,120,"Hammer","%.0f %%",0); ?>;
+<? knob(2,122,120,"Strike","%.0f %%",0); ?>;
+<? knob(3,194,120,"Decay","%.0f %%",0); ?>;
+<? knob(4,266,120,"Stiffness","%.0f %%",0); ?>;
+<? knob(5,338,120,"Release","%.0f ms",1); ?>;
+<? knob(7,410,120,"Resonance","%.0f %%",0); ?>;
+<? knob(8,482,120,"Width","%.0f %%",0); ?>;
+<? knob(6,554,120,"Level","%.0f dB",0); ?>;

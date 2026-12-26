@@ -6,7 +6,7 @@ from probe_project import LocalProject
 rate = int(sys.argv[1]) if len(sys.argv)>1 else 0
 trial = LocalProject('Physical')
 for name in PHYSICAL:
-    if name == 'bonbon-cello': continue # Rings on after release. See cello.py.
+    if name in ('bonbon-cello', 'bonbon-piano'): continue # See cello.py and piano.py.
     code = host_sections(fx/(name+'.jsfx')).split('@gfx')[0]
     header, rest = code.split('@block')
     block, sample = rest.split('@sample')
@@ -18,9 +18,6 @@ for name in PHYSICAL:
     header = header.replace(code.splitlines()[0], 'desc:Physical QA '+name)
     # Check the body independently of the string and the release envelope.
     body_tick = 'bowed_body' if 'function bowed_body(' in header else 'pf_body_tick'
-    if name == 'bonbon-piano':
-        header += '\nfunction qa_board(x) (piano_board(x,0););\n'
-        body_tick = 'qa_board'
     if name == 'bonbon-bow':
         body_tick = 'bow_radiate'
         header = header.replace('  bow_sound(low,high);','  qa_muted ? 0 : bow_sound(low,high);')
@@ -34,158 +31,9 @@ for name in PHYSICAL:
       qa_i+=1;
     );
     !(qa_tail>0.00001 && qa_late<0.000001) ? qa_bad=1;
-    """ if name in ('bonbon-bow','bonbon-piano') or 'pf_body_init(' in header or 'function bowed_body(' in header else ''
-    retrigger = ''
+    """ if name == 'bonbon-bow' or 'pf_body_init(' in header or 'function bowed_body(' in header else ''
     expression = ''
-    if name == 'bonbon-piano':
-        retrigger = """
-      qa_i==0 ? (
-        qa_slot=0;
-        loop(voices,
-          !(qa_slot[0] && qa_slot[11]==1 && qa_slot[14]==qa_slot[3]
-            && qa_slot[18]>0 && qa_slot[9]>0) ? qa_bad=1;
-          qa_slot+=stride;
-        );
-        // The shared board and pedal state precede the entire piano voice bank.
-        !(event_limit-events==32768*4 && frame==event_limit
-          && mode_start==rail_state+16 && contacts==mode_start+4*voices*mode_count
-          && attack_gain==contacts+voices*mode_count && knock+voices<=qa_notes) ? qa_bad=1;
-      );
-      // The seventeenth press steals the oldest slot. The first note-off
-      // belongs to the stolen press, so the replacement must stay live.
-      qa_i==floor(0.12*srate) ? (
-        !(voices==16 && voices*stride<=bends && 0[1]==45 && 0[11]==2
-          && 0[14]==age && 0[9]>0) ? qa_bad=1;
-      );
-      qa_i==floor(0.18*srate) ? (
-        !(0[11]==1 && 0[0] && 0[0]!=4) ? qa_bad=1;
-      );
-        """
-        expression = """
-    // Both bridges must excite the other end of the same soundboard.
-    qa_side=0;
-    loop(2,
-      qa_i=qa_cross=0;
-      loop(ceil(0.4*srate),
-        piano_board(qa_i==0 && qa_side,qa_i==0 && !qa_side);
-        qa_cross=max(qa_cross,abs(qa_side ? bass_bridge : bridge));
-        qa_i+=1;
-      );
-      !(qa_cross>0.00001 && abs(bass_bridge)+abs(bridge)<0.00001) ? qa_bad=1;
-      qa_side+=1;
-    );
-    // Compare held notes with reference recordings in three 200 ms windows.
-    qa_reg=pf_reserve(27);
-    qa_r=0;
-    loop(9,
-      pf_voice_silence(0);
-      pf_midi_event(144,min(108,21+12*qa_r),90);
-      qa_i=qa_first=qa_mid=qa_end=qa_diff=qa_prev=qa_weight=0;
-      loop(ceil(srate*0.98),
-        """+sample+"""
-        qa_t=qa_i/srate;
-        qa_t>=0.03 && qa_t<0.23 ? (
-          qa_first+=qa_out^2;
-          qa_y=qa_out*(0.5-0.5*cos(2*$pi*(qa_t-0.03)/0.2));
-          qa_diff+=(qa_y-qa_prev)^2;
-          qa_weight+=qa_y^2; qa_prev=qa_y;
-        );
-        qa_t>=0.32 && qa_t<0.52 ? qa_mid+=qa_out^2;
-        qa_t>=0.78 ? qa_end+=qa_out^2;
-        qa_i+=1;
-      );
-      !(qa_first>0 && qa_weight>0) ? qa_bad=1;
-      qa_reg[3*qa_r]=sqrt(qa_diff/qa_weight)*srate/(2*$pi);
-      qa_reg[3*qa_r+1]=10*log10(qa_mid/qa_first);
-      qa_reg[3*qa_r+2]=10*log10(qa_end/qa_first);
-      qa_r+=1;
-    );
-    // Measure isolated rail motion, then check both key directions.
-    pf_voice_silence(0);
-    qa_i=qa_up=qa_down=0;
-    loop(ceil(0.85*srate),
-      qa_i==floor(0.12*srate) ? pf_midi_event(176,64,127);
-      qa_i==floor(0.42*srate) ? pf_midi_event(176,64,0);
-      """+sample+"""
-      qa_i>0.12*srate && qa_i<0.32*srate ? qa_up=max(qa_up,abs(qa_out));
-      qa_i>0.42*srate && qa_i<0.62*srate ? qa_down=max(qa_down,abs(qa_out));
-      qa_i>0.80*srate && abs(qa_out)>0.00001 ? qa_bad=1;
-      qa_i+=1;
-    );
-    !(min(qa_up,qa_down)>0.00001 && max(qa_up,qa_down)<0.05) ? qa_bad=1;
-    qa_case=0;
-    loop(4,
-      pf_voice_silence(0);
-      qa_key=qa_case<2 ? 60 : 89+qa_case-2;
-      pf_midi_event(176,64,qa_case==1 ? 127 : 0);
-      qa_i=qa_lift=qa_drop=0;
-      loop(ceil(0.22*srate),
-        qa_i==floor(0.03*srate) ? pf_midi_event(144,qa_key,90);
-        qa_i==floor(0.10*srate) ? pf_midi_event(128,qa_key,0);
-        qa_i==floor(0.15*srate) ? pf_midi_event(176,64,0);
-        """+sample+"""
-        qa_i==floor(0.03*srate) ? qa_lift=travel;
-        qa_i==floor(0.10*srate) ? qa_drop=travel;
-        qa_case==1 && qa_i==floor(0.15*srate) && travel>0.01 ? qa_bad=1;
-        qa_i+=1;
-      );
-      (qa_lift>0.1)!=(qa_case==0 || qa_case==2) ? qa_bad=1;
-      (qa_drop>0.1)!=(qa_case==0 || qa_case==2) ? qa_bad=1;
-      qa_case+=1;
-    );
-    // Time the first hammer release at three velocities over the full keyboard.
-    qa_prev=100;
-    qa_key=21; qa_min=100; qa_long=qa_pairs=qa_loud=0;
-    loop(88,
-      qa_scale.piano_scale(qa_key);
-      !(qa_scale.length_m<qa_prev && qa_scale.density>0 && qa_scale.load>0) ? qa_bad=1;
-      qa_prev=qa_scale.length_m;
-      qa_v=0;
-      loop(3,
-        pf_voice_silence(0);
-        pf_midi_event(144,qa_key,qa_v==0 ? 48 : qa_v==1 ? 90 : 112);
-        """+block+"""
-        qa_i=qa_duration=qa_level=0;
-        loop(ceil(0.012*srate),
-          """+sample+"""
-          0[9]>0 ? qa_duration+=1;
-          qa_level+=abs(tone);
-          qa_i+=1;
-        );
-        !(qa_duration>0 && !0[9] && qa_level>0.001 && qa_level<10*qa_i) ? qa_bad=1;
-        qa_duration*=1000/srate;
-        qa_min=min(qa_min,qa_duration); qa_long=max(qa_long,qa_duration);
-        qa_v==2 ? (
-          qa_duration<qa_soft ? qa_pairs+=1;
-          qa_level>qa_low ? qa_loud+=1;
-        ) : qa_v==0 ? (qa_soft=qa_duration; qa_low=qa_level;);
-        qa_v+=1;
-      );
-      qa_key+=1;
-    );
-    qa_pairs<80 || qa_loud<85 ? qa_bad=1;
-    pf_voice_silence(0);
-    // Re-engage after the earlier pedal tail has fully cleared. The
-    // resonator states should reset without erasing their coefficients.
-    qa_i=qa_wet=0;
-    pf_midi_event(144,60,90);
-    pf_midi_event(177,64,127);
-    loop(ceil(0.9*srate),
-      qa_i==floor(0.1*srate) ? pf_midi_event(176,64,127);
-      qa_i==floor(0.2*srate) ? pf_midi_event(128,60,0);
-      qa_i==floor(0.5*srate) ? pf_midi_event(176,64,0);
-      qa_i==floor(0.6*srate) ? pf_midi_event(176,64,127);
-      qa_i==floor(0.65*srate) ? pf_midi_event(176,64,0);
-      """+sample+"""
-      qa_i<0.1*srate && abs(resonance)>0.000001 ? qa_bad=1;
-      qa_i>0.3*srate && qa_i<0.5*srate ? qa_wet=max(qa_wet,abs(resonance));
-      qa_i>0.82*srate && (abs(resonance)>0.00001 || abs(sum)>0.00001) ? qa_bad=1;
-      qa_i+=1;
-    );
-    !(qa_wet>0.01 && qa_wet<1) ? qa_bad=1;
-    pf_midi_event(177,64,0);
-"""
-    elif name == 'bonbon-mallet':
+    if name == 'bonbon-mallet':
         # At fixed velocity and strike point, compare the second mode and
         # the late fundamental. Check energy in both oscillators after contact.
         expression = """
@@ -417,7 +265,7 @@ for name in PHYSICAL:
 qa_rows={rows}; qa_notes=pf_reserve(qa_rows);
 {notes}
 qa_results=pf_reserve({max(9,2*rows)});
-@gfx 620 {270+40*(rows-3)+110*(name=="bonbon-bow")+245*(name=="bonbon-piano")}
+@gfx 620 {270+40*(rows-3)+110*(name=="bonbon-bow")}
 '''+'''
 gfx_setfont(1,"Arial",16);
 gfx_set(0.12,0.08,0.09); gfx_rect(0,0,gfx_w,gfx_h);
@@ -468,7 +316,6 @@ loop(qa_rows,
       qa_i==floor(0.18*srate) ? pf_midi_event(128,45,0);
       qa_i==floor(0.25*srate) ? pf_midi_event(176,123,0);
       '''+sample+'''
-      '''+retrigger+'''
       qa_chord=max(qa_chord,abs(qa_out));
       qa_i>0.7*srate && abs(qa_out)>0.00001 ? qa_bad=1;
       qa_i+=1;
@@ -481,15 +328,6 @@ gfx_x=20; gfx_y=93+40*qa_rows;
 '''+('gfx_printf("Body impulse: %.6f at 10+ ms, %.8f at 350+ ms",qa_tail,qa_late);' if body else '')+'''
 gfx_x=20; gfx_y=118+40*qa_rows;
 '''+('''
-gfx_x=20;gfx_y=330;gfx_printf("MIDI     RMS Hz    320 / 780 ms (dB relative to 30 ms)");
-qa_r=0;
-loop(9,
-  gfx_x=20+290*floor(qa_r/5);gfx_y=355+22*(qa_r%5);
-  gfx_printf("%3d       %4.0f       %5.1f / %5.1f",min(108,21+12*qa_r),qa_reg[3*qa_r],qa_reg[3*qa_r+1],qa_reg[3*qa_r+2]);
-  qa_r+=1;
-);
-'''+'gfx_x=20;gfx_y=300;gfx_printf("Rail down/up peak: %.6f / %.6f",qa_up,qa_down);gfx_x=20;gfx_y=238;gfx_printf("CC64 sympathetic peak %.4f",qa_wet);gfx_x=20;gfx_y=268;gfx_printf("88 keys: %.3f-%.3f ms    shorter %d    stronger %d",qa_min,qa_long,qa_pairs,qa_loud);' if name=='bonbon-piano' else
-     '''
 gfx_y=212; gfx_x=20;
 gfx_printf("Hard first 5 ms difference energy: wood %.2f / steel %.2f dB",qa_wood,qa_steel);
 gfx_y=231; gfx_x=20;
