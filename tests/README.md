@@ -38,7 +38,7 @@
 | 物理モデル | `python3 -B tests/physical.py 48000` | 楽器ごとに出力された RPP を開き、FX の検査結果を見る |
 | ピアノの負荷 | `python3 -B tests/piano_load.py --velocity 90` | 48 / 96 kHz の各 RPP で 16 声、ペダル有無の負荷とピークを確認 |
 | Patisserie の Lua | `lua tests/patch.lua` | 同梱プリセットの往復がバイト単位で一致すること、24 素材、誤記と循環の拒否、書き換え、素材の引き継ぎ、失敗時の復元。REAPER の代わりに保存データだけを持つ模型を使う |
-| Patisserie の Lua（実機） | REAPER で [patch_reaper.lua](patch_reaper.lua) を実行 | Patch PASS。新規作成、書き換え、Undo / Redo、保存と再読込、21 素材。最後に不正な値を渡し、音源が拒否することも確認 |
+| Patisserie の Lua（実機） | REAPER で [patch_reaper.lua](patch_reaper.lua) を実行 | Patch PASS。新規作成、書き換え、Undo / Redo、保存と再読込、全 24 素材。最後に不正な値を渡し、音源が拒否することも確認 |
 | 試聴の一巡 | `python3 -B tests/listen_check.py` | 合成音で AIFF の読込、立ち上がり、音量、名前の秘匿、採点と記録を検査。使い方は[下記](#試聴の一巡) |
 | ピアノの試聴 | `python3 -B tests/piano_attack.py` | 音が出る。比較する JSFX のパスを末尾に追加できる |
 

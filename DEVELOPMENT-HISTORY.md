@@ -10,7 +10,7 @@
 
 パターンを書き出す Macaron.lua（旧 Biscuit.lua）と Lua の入口 `pf.macaron()` を削除した。REAPER に登録済みなら Action List から外す。書き出し済みの MIDI とセルには影響しない。
 
-Lua 5.4 と Python の検査に加え、Linux 版 REAPER 7.86 で [patch_reaper.lua](tests/patch_reaper.lua) が合格。新規作成、書き換え、Undo / Redo、保存と再読込、21 素材、不正な値の拒否を確認した。Bonbon Piano と Cello の書き出しから Blind.RPP の作成まで通した。macOS での自動書き出し、実録の頭出し、画面で編集した音色の書き出しは未確認。
+Lua 5.4 と Python の検査に加え、Linux 版 REAPER 7.86 で [patch_reaper.lua](tests/patch_reaper.lua) が合格。新規作成、書き換え、Undo / Redo、保存と再読込、全 24 素材、不正な値の拒否を確認した。Bonbon Piano と Cello の書き出しから Blind.RPP の作成まで通した。macOS での自動書き出し、実録の頭出し、画面で編集した音色の書き出しは未確認。
 
 ## ファイル名を採用名に統一（2026-12-26）
 
