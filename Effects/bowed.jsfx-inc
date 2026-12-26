@@ -1,7 +1,7 @@
 // Shared by Bonbon Violin, Viola and Cello. The host sets the lowest open string,
 // pitch (how much higher its body lies than a cello), modes, the string losses,
 // bow_weight (at the default pressure), string_impedance, body_low, curve_hz and
-// curve_db.
+// curve_db. evenness is how far the player's hand makes up for a weak note.
 // Four strings share one bridge and one body. Each string is a pair of delay
 // lines around the bow. Life in a held note comes from a narrow vibrato
 // sweeping the partials across many sharp body modes, not from added noise.
@@ -11,6 +11,7 @@ wrap=path-1;
 string=pf_reserve(strings*32);
 paths=pf_reserve(strings*2*path);
 body=pf_reserve(modes*8);
+hand=pf_reserve(128);
 memset(string,0,strings*32); memset(paths,0,strings*2*path); memset(body,0,modes*8);
 level=pf_gain(slider6); body_size=-1;
 stroke=-1; sounded_at=-srate; register=0; last_press=stroked_at=pressed_at=bridge=force_1=force_2=hair=tremor=clock=0;
@@ -43,6 +44,33 @@ function scatter(k,column) local(x) (
   x=sin((k+1)*12.9898+column*78.233+3.553)*43758.5453;
   x-floor(x);
 );
+// How loud a sawtooth force of each pitch leaves this body. The hand answers by
+// drawing weak notes faster and strong ones slower, the same rule for all keys.
+function hand_shape() local(n,k,j,m,w,c,d,re,im,a,lr,li,rr,ri,power,mean) (
+  mean=0; n=lowest;
+  loop(43,
+    power=0; k=1;
+    loop(12,
+      w=2*$pi*k*440*2^((n-69)/12)/srate; c=cos(w); d=sin(w); lr=li=rr=ri=0; m=body;
+      w<2.6 ? loop(modes,
+        re=1-m[2]*c-m[3]*cos(2*w); im=m[2]*d+m[3]*sin(2*w);
+        a=m[4]/(re*re+im*im+0.000000000001);
+        lr+=a*m[5]*re; li+=a*m[5]*im; rr+=a*m[6]*re; ri+=a*m[6]*im;
+        m+=8;
+      );
+      power+=(lr*lr+li*li+rr*rr+ri*ri)*(d/k)^2;
+      k+=1;
+    );
+    hand[n]=log(power+0.000000000001)/2+log(string_impedance[min(3,floor((n-lowest)/7))])
+      -max(0,n-lowest-21)*0.029;
+    mean+=hand[n]/43; n+=1;
+  );
+  n=0;
+  loop(128,
+    hand[n]=n<lowest || n>=lowest+43 ? 1 : exp(max(-0.7,min(0.9,evenness*(mean-hand[n]))));
+    n+=1;
+  );
+);
 function body_shape(size) local(k,m,hz,placed,q,r,gain,spread,turn,scale,low) (
   scale=2^((50-size)*0.006);
   k=0; m=body; hz=0;
@@ -66,6 +94,7 @@ function body_shape(size) local(k,m,hz,placed,q,r,gain,spread,turn,scale,low) (
     m+=8; k+=1;
   );
   body_size=size;
+  hand_shape();
 );
 function path_read(line,at,distance) local(i,f,a,b,c,d) (
   i=floor(distance); f=distance-i;
@@ -102,7 +131,7 @@ function string_press(p) local(i,s,held,chord) (
   s[18]=held && !chord && separate==0;
   !chord && !s[18] ? (stroke=-stroke; stroked_at=clock;);
   chord ? 0 : pressed_at=clock;
-  s[3]=p; s[4]=p[14]=p[3]; s[7]=stroke; s[8]=p[4]*p[4]; s[10]=1; s[15]=0;
+  s[3]=p; s[4]=p[14]=p[3]; s[7]=stroke; s[8]=p[4]*p[4]*hand[p[1]]; s[10]=1; s[15]=0;
   // A string that already sounds needs less help than one starting from rest.
   s[23]=bite_for(p,s[18]);
   s[27]=pf_gesture(p[2],2,s[23]);
