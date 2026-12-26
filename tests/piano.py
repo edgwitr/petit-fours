@@ -64,6 +64,11 @@ assert abs(steps[worst]) < 7
 loud = [level(mono, ladder+1.4*i, ladder+1.4*i+0.5) for i in range(4)]
 print('Velocity 10/40/80/127:', *(f'{v:.1f}' for v in loud))
 assert all(b-a > 4 for a, b in zip(loud, loud[1:]))
+# A harder blow must also be brighter. The second difference stands for the high partials.
+sharp = [mono[i+1]-2*mono[i]+mono[i-1] for i in range(1, len(mono)-1)]
+bright = [level(sharp, ladder+1.4*i, ladder+1.4*i+0.3)-level(mono, ladder+1.4*i, ladder+1.4*i+0.3) for i in range(4)]
+print('High partials against the whole:', *(f'{v:.1f}' for v in bright), 'dB')
+assert bright[3] > bright[1]+3
 for i, key in enumerate(held):
     at = long+2.4*i
     early, late, gone = level(mono, at, at+0.3), level(mono, at+1, at+1.2), level(mono, at+2.1, at+2.3)

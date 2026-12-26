@@ -37,13 +37,15 @@ function bank_room(q,modes) (
 );
 function bank_clear(q,modes) (q[0]=modes; memset(q[3],0,span); memset(q[4],0,span););
 // hz, loss in dB per second, gain at the output, gain at the hammer relative to it.
-function bank_mode(q,m,hz,loss,gain,touch) local(r,c,s,re,im,t,k,row,kern) (
+// A push moves a mode by its sine. Its speed, which is what a board radiates, follows the cosine.
+function bank_mode(q,m,hz,loss,gain,touch,speed) local(r,c,s,re,im,t,k,row,kern,a,b) (
   r=10^(-loss/20/srate); c=r*cos(2*$pi*hz/srate); s=r*sin(2*$pi*hz/srate);
   re=1; im=k=0; row=q[1]+2*m; kern=q[2]+2*span*m;
   loop(span+2,
     k<=span ? (row[0]=im; row[1]=re; row+=2*q[0];);
-    k>1 ? (kern[span+1-k]=gain*re; kern[2*span+1-k]=gain*im;);
-    k>0 && k<=span ? (q[3][span-k]+=gain*im; q[4][span-k]+=gain*touch*im;);
+    a=gain*(speed ? -im : re); b=gain*(speed ? re : im);
+    k>1 ? (kern[span+1-k]=a; kern[2*span+1-k]=b;);
+    k>0 && k<=span ? (q[3][span-k]+=b; q[4][span-k]+=touch*b;);
     t=re*c-im*s; im=re*s+im*c; re=t; k+=1;
   );
   q[5][m]=touch;
@@ -74,72 +76,71 @@ key=21; loop(88,
   count=2*min(110,floor(top_hz/key_hz(key))+1); most=max(most,count);
   bank_room(banks+8*(key-21),count); key+=1;
 );
-// Hammer, string and loss laws along the keyboard.
-function key_loud(u) (exp(-1.1*(u-0.5)););
-function key_build(key) local(q,u,v,hz,stiff,n,k,f,phi,fast,slow,faint,mass,loud,long,sign) (
-  q=banks+8*(key-21); u=(key-21)/87; v=(key-60)/30; hz=key_hz(key);
-  stiff=key_stiff(key)*2^((slider4-50)/25); long=2^((slider3-50)/25);
-  mass=exp(-1.69-6.22*u+0.9*u*u); loud=key_loud(u);
-  n=0; while(n<110 && hz*(n+1)*sqrt(1+stiff*(n+1)*(n+1))<top_hz) (n+=1;);
-  bank_clear(q,2*n);
-  fast=28.3*10^(0.19*v+0.096*v*v)/long; slow=6.6*10^(0.17*v)/long;
-  faint=10^(-(18+6.5*v)/20); k=1; sign=1;
-  loop(n,
-    f=hz*k*sqrt(1+stiff*k*k);
-    phi=sin($pi*k*max(0.02,0.0024*slider2))*exp(-(0.0077*k*exp(0.48*u))^2);
-    gain=sign*4*hz*phi*loud;
-    bank_mode(q,2*k-2,f,fast*(f/1000)^0.24*10^(0.3*(2*scatter(key,k)-1)),gain,sign*phi/(4*$pi*f*hz*mass*loud));
-    bank_mode(q,2*k-1,f*(1+0.00116*(2*scatter(key+0.75,k)-1)),slow*10^(0.3*(2*scatter(key+0.5,k)-1)),
-      gain*faint*10^(0.45*(2*scatter(key+0.25,k)-1)),0);
-    sign=-sign; k+=1;
-  );
-  q[6]=settings;
-);
-
 // One soundboard for all keys: a dense plate and a faint room.
 curve=pf_reserve(9);
-mem_set_values(curve,-10.85,-8.91,-2.22,-2.79,2.98,0.67,1.13,-8.42,-15.41);
+mem_set_values(curve,-38.3,-10.2,-1.8,-3.3,1.5,9.5,19.4,20.1,17.8);
 function board_db(hz) local(x,i) (
   x=max(0,min(7.9999,log(hz/50)/log(2))); i=floor(x);
   curve[i]+(x-i)*(curve[i+1]-curve[i]);
 );
-plate=pf_reserve(4*420); // Hz, gain, bandwidth in the first moments, angle
+plate=pf_reserve(4*460); // Hz, gain, bandwidth in the first moments, angle
 count=0; hz=48;
-while(count<420 && hz<min(20000,0.46*srate)) (
-  plate[count]=hz; hz+=max(9,min(0.055*hz,34+hz*0.0008))*(0.7+0.6*scatter(count,1)); count+=1;
+while(count<460 && hz<min(20000,0.46*srate)) (
+  plate[count]=hz; hz+=max(9,min(0.03*hz,34+hz*0.0008))*(0.7+0.6*scatter(count,1)); count+=1;
 );
 board_l=banks+8*88; board_r=pf_reserve(8);
 bank_room(board_l,count); bank_room(board_r,count); bank_clear(board_l,count); bank_clear(board_r,count);
 plate_state=pf_reserve(2*count); plate_right=pf_reserve(2*count); memset(plate_state,0,2*count); memset(plate_right,0,2*count);
 k=0; loop(count,
   hz=plate[k]; far=k%4==3;
-  life=max(0.012,min(0.45,0.28*(hz/300)^-0.35*10^(0.25*(2*scatter(k,2)-1))));
+  life=max(0.012,min(0.45,0.2*(hz/300)^-0.35*10^(0.25*(2*scatter(k,2)-1))));
   far ? life=max(0.25,min(1.6,1.1*(hz/500)^-0.35));
   gain=(far ? 0.05 : 1)*10^(board_db(hz)/20)*10^(0.2*(2*scatter(k,3)-1))*48000/srate;
   turn=2.6*(scatter(k,4)-0.5)+$pi*(k%2 ? 1.25 : 0.25);
-  bank_mode(board_l,k,hz,60/life,gain*sin(turn),0);
-  bank_mode(board_r,k,hz,60/life,gain*cos(turn),0);
-  plate[k+420]=gain; plate[k+840]=2.2/life+4; plate[k+1260]=turn;
+  bank_mode(board_l,k,hz,60/life,gain*sin(turn),0,1);
+  bank_mode(board_r,k,hz,60/life,gain*cos(turn),0,1);
+  plate[k+460]=gain; plate[k+920]=2.2/life+4; plate[k+1380]=turn;
   k+=1;
 );
-// Voicing: how much louder than its neighbours the board would make each key.
-function key_reach(key) local(sum,n,f,k,x,y,d,a,li,lr,ri,rr) (
-  sum=0; n=1;
-  loop(6,
-    f=key_hz(key)*n*sqrt(1+key_stiff(key)*n*n); li=lr=ri=rr=k=0;
-    f<top_hz ? loop(count,
-      x=plate[k]*plate[k]-f*f; y=f*plate[k+840]; d=plate[k+420]*plate[k]/(x*x+y*y); a=plate[k+1260];
-      x*=d; y*=d; lr+=x*sin(a); li+=y*sin(a); rr+=x*cos(a); ri+=y*cos(a); k+=1;
-    );
-    sum+=(lr*lr+li*li+rr*rr+ri*ri)/(n*n); n+=1;
+// Voicing. A partial may fall on a peak of the board or between two. A technician
+// evens this out: every partial is moved most of the way to the local average.
+function board_reach(f) local(k,x,y,d,a,li,lr,ri,rr) (
+  li=lr=ri=rr=k=0;
+  loop(count,
+    x=plate[k]*plate[k]-f*f; y=f*plate[k+920]; d=plate[k+460]*f/(x*x+y*y); a=plate[k+1380];
+    x*=d; y*=d; lr+=x*sin(a); li+=y*sin(a); rr+=x*cos(a); ri+=y*cos(a); k+=1;
   );
-  sum
+  0.5*log(lr*lr+li*li+rr*rr+ri*ri);
 );
-reach=pf_reserve(88); voicing=pf_reserve(88);
-key=0; loop(88,reach[key]=log(key_reach(key+21)); key+=1;);
-key=0; loop(88,
-  mean=n=0; k=max(0,key-12); while(k<=min(87,key+12)) (mean+=reach[k]; n+=1; k+=1;);
-  voicing[key]=exp(0.5*(mean/n-reach[key])); key+=1;
+reach=pf_reserve(228); smooth=pf_reserve(228); // Quarter tones from A0.
+k=0; loop(228,reach[k]=board_reach(27.5*2^(k/24)); k+=1;);
+k=0; loop(228,
+  mean=n=0; i=max(0,k-16); while(i<228 && i<=k+16) (mean+=reach[i]; n+=1; i+=1;);
+  smooth[k]=mean/n; k+=1;
+);
+function voicing(f) (exp(0.8*(smooth[max(0,min(227,floor(24*log(f/27.5)/log(2)+0.5)))]-board_reach(f))););
+
+// Hammer, string and loss laws along the keyboard.
+function key_loud(u) (exp(-1.1*(u-0.5)););
+function key_build(key) local(q,u,v,hz,stiff,n,k,f,phi,fast,slow,faint,mass,loud,long,even,sign) (
+  q=banks+8*(key-21); u=(key-21)/87; v=(key-60)/30; hz=key_hz(key);
+  stiff=key_stiff(key)*2^((slider4-50)/25); long=2^((slider3-50)/25);
+  mass=exp(-1.71-6.18*u+0.9*u*u); loud=key_loud(u);
+  n=0; while(n<110 && hz*(n+1)*sqrt(1+stiff*(n+1)*(n+1))<top_hz) (n+=1;);
+  bank_clear(q,2*n);
+  fast=28.3*10^(0.19*v+0.096*v*v)/long; slow=6.6*10^(0.17*v)/long;
+  faint=10^(-(18+6.5*v)/20); k=1; sign=1;
+  loop(n,
+    f=hz*k*sqrt(1+stiff*k*k);
+    phi=sin($pi*k*max(0.02,0.00244*slider2));
+    even=k<=16 ? voicing(f) : 1;
+    gain=sign*4*hz*phi*loud*even;
+    bank_mode(q,2*k-2,f,fast*(f/1000)^0.24*10^(0.3*(2*scatter(key,k)-1)),gain,sign*phi/(4*$pi*f*hz*mass*loud*even),0);
+    bank_mode(q,2*k-1,f*(1+0.00116*(2*scatter(key+0.75,k)-1)),slow*10^(0.3*(2*scatter(key+0.5,k)-1)),
+      gain*faint*10^(0.45*(2*scatter(key+0.25,k)-1)),0,0);
+    sign=-sign; k+=1;
+  );
+  q[6]=settings;
 );
 
 // With the pedal down, the free strings of every other key answer the bridge.
@@ -148,7 +149,7 @@ halo_state=pf_reserve(276); memset(halo_state,0,276);
 k=0; loop(138,
   key=21+(k%69); n=1+floor(k/69);
   bank_mode(halo,k,key_hz(key)*n*(1+0.0004*(scatter(key,n+40)-0.5)),12*10^(0.27*(key-60)/30),
-    0.000003*48000/srate*(scatter(key,n+50)<0.5 ? -1 : 1),0);
+    0.000003*48000/srate*(scatter(key,n+50)<0.5 ? -1 : 1),0,0);
   k+=1;
 );
 halo_damp=1-exp(-span/(0.05*srate));
@@ -166,19 +167,19 @@ function voice_strike(p,w) local(key,q,u,v,z) (
   // The same string cannot ring twice.
   z=sound; loop(voices,z!=w && z[1]==q ? (z[13]=regrip; z[0]=min(z[0],q[0]);); z+=room;);
   memset(w,0,room);
-  w[0]=q[0]; w[1]=q; w[2]=1; w[8]=voicing[key-21]*v^1.2; w[13]=1;
-  w[4]=6.68*v^0.677;
-  w[9]=exp(20.55+8.66*(u-0.5)+0.63*(u-0.5)^2)*2^((slider1-50)/12);
-  w[10]=2.29+0.617*(u-0.5);
-  w[11]=exp(-4.84-1.45*(u-0.5));
-  w[12]=6*w[4];
+  w[0]=q[0]; w[1]=q; w[2]=1; w[8]=v^0.8; w[13]=1;
+  w[4]=7.45*v;
+  w[9]=exp(19.31+6.58*(u-0.5))*2^((slider1-50)/12);
+  w[10]=2.44+0.86*(u-0.5);
+  w[11]=exp(-4.76-1.81*(u-0.5));
+  w[12]=9.0*w[4];
   p[14]=p[3]; p[5]=1;
 );
 // How far the hammer would sink in without this blow, and how far one newton holds it off.
 // The felt gives back exactly the work done on it between the two samples, less its loss,
 // so the contact cannot feed itself at any sampling rate.
 function felt_force(from,to,give,k,e) local(y,start,stored,loss,f,slope,now) (
-  y=to; start=k*max(from,0)^e; stored=start*max(from,0)/(e+1); loss=max(0,1+0.196*(to-from)*srate);
+  y=to; start=k*max(from,0)^e; stored=start*max(from,0)/(e+1); loss=max(0,1+0.203*(to-from)*srate);
   loop(8,
     now=k*max(y,0)^e;
     abs(y-from)>0.000000001 ? (
@@ -219,7 +220,7 @@ function voice_turn(w) local(q,s,t,i) (
 settings=1+slider2+128*slider3+128*128*slider4;
 
 @block
-level_target=0.000028*pf_gain(slider6); wide=slider8*0.02; halo_level=slider7*0.02;
+level_target=0.000028*pf_gain(slider6); wide=slider8*0.016; halo_level=slider7*0.02;
 level_rate=pf_slew(0.01);
 pf_midi_block();
 
