@@ -26,37 +26,41 @@ out_pin:Right
 // the contact, so the upper modes wake up. The frame only adds the knock.
 @init
 pf_midi_init(16,16,0);
-bars=8; strike_init(bars,0.15,0.0000001);
+bars=9; strike_init(bars,0.15,0.0000001);
 banks=pf_reserve(voices*8); i=0; loop(voices,bank_room(banks+8*i,bars); i+=1;);
 ratios=pf_reserve(bars); losses=pf_reserve(bars);
 level_rate=pf_slew(0.01); level=0.03*pf_gain(slider6); regrip=exp(-1/(0.012*srate)); sway=0;
 // Frame and room: short, dense and quiet.
 board_init(72); k=0; hz=170;
 loop(72,
-  board_mode(k,min(hz,0.47*srate),260+0.09*hz,hz<0.45*srate ? 0.3*(0.4+1.2*scatter(k,3))*(k%2 ? -1 : 1)*(hz/1000)^-0.4 : 0,2*$pi*scatter(k,4));
+  board_mode(k,min(hz,0.47*srate),400+0.12*hz,hz<0.45*srate ? 0.3*(0.4+1.2*scatter(k,3))*(k%2 ? -1 : 1)*(hz/1000)^-0.4 : 0,2*$pi*scatter(k,4));
   hz*=1.06+0.015*scatter(k,1); k+=1;
 );
 
 // Bars are cut so that the second mode is in tune, except the plain steel plate.
+// own and steep give the loss of the lowest mode, over and climb that of the rest.
 function bar_shape(kind) (
-  kind==0 ? (mem_set_values(ratios,1,3,6.8,11.4,16.2,4.1,8.9,13.5); own=20; steep=0.85; wood=2; heavy=0.2; hammer=0.02; short=0.6; loud=1.7;) :
-  kind==1 ? (mem_set_values(ratios,1,4,9.7,16.4,24,5.3,11.6,19); own=17; steep=0.75; wood=2.6; heavy=0.5; hammer=0.032; short=1.8; loud=1.1;) :
-  kind==2 ? (mem_set_values(ratios,1,4,10.1,17.8,27,6.2,12.4,21); own=5; steep=0.55; wood=2.2; heavy=0.45; hammer=0.03; short=1; loud=0.75;) :
-            (mem_set_values(ratios,1,2.756,5.404,8.933,13.34,3.9,7.3,11.2); own=1.6; steep=0.6; wood=1.7; heavy=0.16; hammer=0.02; short=0.6; loud=1.2;);
+  kind==0 ? (mem_set_values(ratios,1,3,6.8,11.4,16.2,4.1,8.9,13.5); own=20; steep=0.85; over=45; climb=0.6; heavy=0.2; hammer=0.02; short=0.6; loud=1.7; twist=0.1;) :
+  kind==1 ? (mem_set_values(ratios,1,4,10.1,17.2,25,5.3,11.6,19); own=17; steep=0.75; over=26; climb=1.3; heavy=0.5; hammer=0.032; short=0.5; loud=1.1; twist=0.05;) :
+  kind==2 ? (mem_set_values(ratios,1,4,10.1,17.8,27,6.2,12.4,21); own=3; steep=0.5; over=13; climb=1; heavy=0.45; hammer=0.03; short=0.9; loud=0.75; twist=0.35;) :
+            (mem_set_values(ratios,1,2.756,5.404,8.933,13.34,3.9,7.3,11.2); own=1.8; steep=1.2; over=12; climb=0.9; heavy=0.16; hammer=0.02; short=0.6; loud=1.2; twist=0.35;);
 );
-// The first five modes bend the bar, the last three twist it.
+// The first five modes bend the bar, the next three twist it. The last one is the
+// air in the tube, which takes about five swings to fill and holds the tone back.
 function bar_build(w,hz) local(q,k,f,phi,mass,loss,rad) (
   q=w[1]; bank_clear(q,bars); k=0;
   mass=heavy*(523/hz)^0.7;
-  loop(bars,
+  loop(bars-1,
     f=hz*ratios[k];
-    phi=k<5 ? (k%2 ? sin((k+1.5)*$pi*place) : cos((k+1.5)*$pi*place)) : 0.35*(k%2 ? cos((k-4)*$pi*place) : sin((k-4)*$pi*place));
+    phi=k<5 ? (k%2 ? sin((k+1.5)*$pi*place) : cos((k+1.5)*$pi*place)) : twist*(k%2 ? cos((k-4)*$pi*place) : sin((k-4)*$pi*place));
     abs(phi)<0.03 ? phi=0.03;
-    loss=own*(f/392)^steep*(k ? wood*(1+0.25*k) : 1+0.8*tube)/long;
+    loss=(k ? over*(f/523)^climb*(0.75+0.25*k) : own*(f/392)^steep*(1+0.8*tube))/long;
     rad=f*(k ? 0.35 : 0.35+1.3*tube)/(1+f/900);
     f<0.45*srate ? bank_mode(q,k,f,loss,phi*rad,phi/(rad*0.25*mass*2*$pi*f),0) : bank_mode(q,k,100,1000,0,0,0);
     k+=1;
   );
+  phi=cos(1.5*$pi*place); rad=1.3*tube*hz/(1+hz/900);
+  bank_mode(q,k,hz,own*(hz/392)^steep*(1+0.8*tube)/long+8.7*hz/5,-phi*rad,0,0);
   w[14]=hz;
 );
 function bar_strike(p,w) local(q,z,v,hz,e) (
@@ -66,12 +70,12 @@ function bar_strike(p,w) local(q,z,v,hz,e) (
   v=p[4]*p[4]; w[8]=loud; w[4]=0.15+4.6*v^1.25; w[11]=hammer;
   // Wound mallets stiffen as they are squeezed, bare ones hardly change.
   e=2.6-0.009*slider2; w[10]=e;
-  w[9]=felt_for(0.0026*exp(-0.032*slider2)*(523/hz)^0.5*short,hammer,e);
+  w[9]=felt_for(0.0026*exp(-0.032*slider2)*(523/hz)^0.2*short,hammer,e);
   p[14]=p[3]; p[5]=1;
 );
 
 @slider
-bar=slider1; tube=slider7*0.01; long=2^((slider3-50)/20); place=0.5-slider4*0.01;
+bar=slider1; tube=slider7*0.01; long=2^((slider3-50)/20); place=0.3-slider4*0.006;
 bar_shape(bar);
 
 @block
@@ -86,7 +90,7 @@ knock=west=east=p=0; w=sound; q=banks;
 loop(voices,
   p[0] ? (
     p[14]!=p[3] ? (w[1]=q; bar_strike(p,w););
-    w[2] ? (strike_blow(w); knock+=2*(w+16)[at]*w[8];);
+    w[2] ? (strike_blow(w); knock+=4*(w+16)[at]*w[8];);
     p[0]==4 ? w[8]*=fall;
     w[8]*=w[13];
     x=bank_read(w[1],w+16+span,w[0]);

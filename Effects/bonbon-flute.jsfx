@@ -6,7 +6,7 @@ tags: instrument flute
 control(1,"Breath (%)",50,0,100,1,"");
 control(2,"Air (%)",50,0,100,1,"");
 control(3,"Edge (%)",50,0,100,1,"");
-control(4,"Attack (ms)",40,5,500,1,":log");
+control(4,"Attack (ms)",60,5,500,1,":log");
 control(5,"Release (ms)",90,20,1000,1,":log");
 control(6,"Level (dB)",-12,-48,0,1,"");
 control(7,"Vibrato (%)",50,0,100,1,"");
@@ -28,8 +28,8 @@ out_pin:Right
 // side, which is where the even partials come from.
 @init
 wind_init(1,1);
-vibrato_swell=0.16; vibrato_cents=12;
-curve=pf_reserve(9); mem_set_values(curve,-12,-10,-7,-2.8,1.6,3.7,1.8,0.6,0);
+vibrato_swell=0.16; vibrato_cents=12; hiss=pf_lowpass(2500);
+curve=pf_reserve(9); mem_set_values(curve,-10.4,-8.6,-6.3,-2.5,1.4,1.1,-5.5,-11,-14.9);
 wind_radiate(58);
 
 @block
@@ -40,17 +40,23 @@ wind_begin_sample();
 p=sum=0; w=pipes;
 loop(voices,
   p[0] ? (
-    wind_tick(p,w) || at==0 ? wind_loss(w,2200+20*w[10],0.88);
+    wind_tick(p,w) || at==0 ? (
+      // A short pipe loses more through its open end, so it rings less.
+      x=srate/period/700; w[25]=0.55/(1+0.5*x*x);
+      wind_loss(w,2200+20*w[10],w[25]);
+    );
     q=w+16;
     back=pf_path(q,w[0],period-w[14],period);
-    w[20]+=w[13]*(back-w[20]); back=0.88*w[20];
-    w[23]+=0.25*(air-w[23]);
-    // The flow switches sides once a period, softly for a quiet breath.
-    lean=0.35+0.009*w[10]; depth=(1.15+(0.3+0.034*slider1)*breath^1.3)*(1+lean*lean)^1.5;
-    swing=wind_swing(w,back+(0.04+0.0032*w[9])*breath*w[23]);
-    wave=back+w[15]*(breath*(pf_soft(depth*swing*sway/max(0.02,breath)+lean)-pf_soft(lean))+start);
+    w[20]+=w[13]*(back-w[20]); back=w[25]*w[20];
+    w[23]+=hiss*(air-w[23]); w[24]+=hiss*(w[23]-w[24]);
+    // The flow switches sides once a period, softly for a quiet breath. The jet
+    // spends longer on one side of the edge, and that share never sits still.
+    depth=1.3+(0.35+0.047*slider1)*breath^1.3;
+    lean=depth*(0.2+0.0045*w[10])*(1+0.08*wind_shiver+0.2*shake);
+    swing=sin(turn)+(0.05+0.005*w[9])*w[23];
+    wave=back+w[15]*breath*(pf_soft(depth*swing+lean)-pf_soft(lean));
     pf_send(q,w[0],wave);
-    sum+=wave*min(1,3*breath);
+    sum+=(wave+(0.02+0.0027*w[9])*breath*w[24]*(1+0.5*swing))*min(1,3*breath);
   );
   p+=stride; w+=40;
 );

@@ -6,7 +6,7 @@ tags: instrument single reed
 control(1,"Breath (%)",50,0,100,1,"");
 control(2,"Reed (%)",50,0,100,1,"");
 control(3,"Bore (%)",50,0,100,1,"");
-control(4,"Attack (ms)",45,5,500,1,":log");
+control(4,"Attack (ms)",60,5,500,1,":log");
 control(5,"Release (ms)",90,20,1000,1,":log");
 control(6,"Level (dB)",-12,-48,0,1,"");
 control(7,"Vibrato (%)",0,0,100,1,"");
@@ -28,8 +28,8 @@ out_pin:Right
 // makes it beat, and the tone gains its upper partials.
 @init
 wind_init(1,1);
-vibrato_swell=0.12; vibrato_cents=8; reed=pf_lowpass(3000); reed_lag=0.3+0.0000175*srate;
-curve=pf_reserve(9); mem_set_values(curve,-1.4,0.9,4,6.8,8,7.9,7,6.5,6.1);
+vibrato_swell=0.12; vibrato_cents=8; reed=pf_lowpass(3000); hiss=pf_lowpass(2500); holes=pf_lowpass(1500); reed_lag=0.3+0.0000192*srate;
+curve=pf_reserve(9); mem_set_values(curve,-1.1,0.3,2.1,3.4,3.5,-0.4,-5.5,-10.1,-13.1);
 wind_radiate(58);
 
 @block
@@ -43,16 +43,19 @@ loop(voices,
     wind_tick(p,w) || at==0 ? wind_loss(w,1200+36*w[10],0.96);
     q=w+16;
     // Closed end: the wave returns inverted after half a period.
-    back=pf_path(q,w[0],max(2,0.5*period-w[14]-reed_lag),period);
+    back=pf_path(q,w[0],max(2,0.5*period-w[14]-reed_lag*(1-0.45*(breath-0.35))),period);
     w[20]+=w[13]*(back-w[20]); back=-0.96*w[20];
-    press=min(1.1,(0.33+0.5*breath^1.3)*(0.75+0.005*slider1)*min(1,breath*12))+0.01*breath*air+0.15*start;
+    press=min(1.1,(0.4+0.42*breath^1.3)*(0.75+0.005*slider1)*min(1,breath*12))+0.01*breath*air+0.15*start;
     w[21]+=reed*(w[22]-press-w[21]);
-    open=(0.2+0.003*(100-w[9]))*max(0,1+w[21]);
+    open=(0.2+0.003*(100-w[9]))*(1+0.12*wind_shiver)*max(0,1+w[21]);
     drop=press-2*back;
     flow=0.5*sign(drop)*open*(sqrt(open*open+4*abs(drop))-open);
     w[22]=2*back+flow;
     pf_send(q,w[0],back+flow);
-    sum+=(back+flow)*min(1,3*breath);
+    // The open holes hold back only the low partials. Above about 1500 Hz the puffs
+    // of the reed get out directly, even partials included.
+    w[23]+=holes*(flow-w[23]); x=flow-w[23]; w[26]+=holes*(x-w[26]); w[24]+=hiss*(air-w[24]); w[25]+=hiss*(w[24]-w[25]);
+    sum+=(back+flow+8*(x-w[26])+0.035*breath*w[25]*(0.4+3*open*(1+w[21])))*min(1,3*breath)*(0.8+0.25*breath);
   );
   p+=stride; w+=40;
 );

@@ -53,11 +53,10 @@
 
 - [x] [作り直した Piano](DEVELOPMENT-HISTORY.md#piano-の作り直し2026-12-26)は《木枯らし》で 90 点。直すときも全鍵共通の式を変え、音域ごとの補正は足さない。
 - [ ] [独奏 8 曲](Examples/README.md#bonbon-の独奏)を楽器ごとに採点する。楽器の音と演奏（CC、テンポ）を分けて評価する。
-- [ ] 作り直した [Mallet・Drum](DEVELOPMENT-HISTORY.md#mallet-と-drum-の作り直し2026-12-26) は Ragtime と Timpani で試聴する。合奏での混ざり方は [Facets](Examples/Facets.RPP)、[Inlay](Examples/Inlay.RPP)、[Parade](Examples/Parade.RPP)。Drum は実録と比べていない。
+- [ ] [実録音に合わせた 7 楽器](DEVELOPMENT-HISTORY.md#独奏の試聴と実録音に合わせた作り直し2026-12-26)を Bourree、Etude、Allemande、Capriccio、Napolitaine、Ragtime、Timpani で再試聴する。
 - [ ] [Cello の噛みと引き継ぎ](DEVELOPMENT-HISTORY.md#cello-の噛みと引き継ぎ2026-12-26)は、CC なしの PreludePlain で目標の 70 点。全 CC の Prelude は採点待ち。
 - [ ] [Violin・Viola](DEVELOPMENT-HISTORY.md#独奏曲と擦弦の音量差2026-12-26) は Bourree と Sarabande で試聴する。Viola は実録がなく、胴の特性は推定。音量を揃える仕組みが良ければ Cello にも使う。
 - [ ] 保留中の Bow は単音の捕捉・滑り・短音を比較。
-- [ ] 作り直した [管 3 種](DEVELOPMENT-HISTORY.md#fluteclarinetbrass-の作り直し2026-12-26)は Allemande・Capriccio・Napolitaine、[Guitar](DEVELOPMENT-HISTORY.md#guitar-の作り直し2026-12-26) は Etude で試聴する。Clarinet は高音の倍音が実録とまだ離れている。
 
 ### FX とラックの聴感
 

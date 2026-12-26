@@ -26,7 +26,7 @@ out_pin:Right
 // skin, so the pitch starts high and falls. The shell answers the blow.
 @init
 pf_midi_init(16,16,0);
-heads=24; strike_init(heads,0.2,0.000001);
+drawn=24; heads=64; strike_init(heads,0.2,0.000001);
 banks=pf_reserve(voices*8); i=0; loop(voices,bank_room(banks+8*i,heads); i+=1;);
 level_rate=pf_slew(0.01); level=0.013*pf_gain(slider6); regrip=exp(-1/(0.012*srate)); stick=0.03;
 // Zeros of the Bessel functions, and how many diameters stay still in each mode.
@@ -34,6 +34,10 @@ zeros=pf_reserve(heads); lines=pf_reserve(heads); shapes=pf_reserve(heads);
 mem_set_values(zeros,2.405,3.832,5.136,5.520,6.380,7.016,7.588,8.417,8.654,8.771,9.761,9.936,
   10.173,11.065,11.086,11.620,11.792,12.225,12.339,13.015,13.324,13.354,13.589,14.373);
 mem_set_values(lines,0,1,2,0,3,1,4,2,0,5,3,6,1,4,7,2,0,8,5,3,1,9,6,4);
+// Above those the modes crowd together. Their spacing follows the area of the skin.
+k=drawn; loop(heads-drawn,
+  zeros[k]=zeros[k-1]+4/zeros[k-1]*(0.6+0.8*scatter(k,7)); lines[k]=2+floor(6*scatter(k,8)); k+=1;
+);
 board_init(48); k=0; hz=130;
 loop(48,
   board_mode(k,min(hz,0.47*srate),140+0.12*hz,hz<0.45*srate ? 1.2*(0.4+1.2*scatter(k,3))*(k%2 ? -1 : 1)*(hz/1000)^0.9 : 0,2*$pi*scatter(k,4));
@@ -44,15 +48,16 @@ function bessel(m,x) local(t,sum) (
   t=sum=0; loop(48,t+=$pi/48; sum+=cos(m*(t-$pi/96)-x*sin(t-$pi/96)););
   sum/48;
 );
-// The air in a kettle weighs the low modes down until they line up as 2:3:4.
+// The air in a kettle weighs the low modes down until they line up as 2:3:4. The
+// mode that pumps this air sits near 125 Hz whatever the tuning, and thumps.
 function head_ratio(z) (z/sqrt(1+8*kettle/z););
 function head_build(w,hz) local(q,k,f,phi,mass,loss,rad,root) (
   q=w[1]; bank_clear(q,heads); k=0; mass=2*(110/hz)^0.7; lean=kettle^3;
   root=head_ratio(2.405)^(1-lean)*head_ratio(3.832)^lean;
   loop(heads,
-    f=hz*head_ratio(zeros[k])/root; phi=shapes[k];
+    f=hz*head_ratio(zeros[k])/root; k==0 ? f+=lean*(125-f); phi=shapes[k];
     // Modes that push the whole skin one way give their energy to the air first.
-    loss=60/slider3*(lines[k] ? 1 : 1+14*lean)*(f/hz)^(1.7-0.012*slider4);
+    loss=60/slider3*(lines[k] ? (lines[k]==1 ? 1+0.3*lean : 1-0.3*lean) : 1+5*lean)*(f/hz)^(1.5-0.014*slider4)*2^(k>2 ? 1.6*scatter(k,6)-0.8 : 0);
     rad=f*(lines[k] ? 0.8/(1+0.6*lines[k]) : 1)/(1+f/700);
     f<0.45*srate ? bank_mode(q,k,f,loss,phi*rad,phi/(rad*mass*2*$pi*f),0) : bank_mode(q,k,100,1000,0,0,0);
     k+=1;
@@ -65,8 +70,8 @@ function drum_strike(p,w) local(q,z,v) (
   q=w[1]; memset(w,0,room); w[1]=q; w[0]=heads; w[2]=1; w[8]=even; w[13]=1; w[15]=p[1];
   v=p[4]*p[4]; w[4]=0.2+5.3*v^1.2; w[11]=stick; w[12]=0.05*slider8*v;
   head_build(w,drum_hz(p,w));
-  w[10]=2.6-0.009*slider1;
-  w[9]=felt_for(0.006*exp(-0.032*slider1),stick,w[10]);
+  w[10]=3.5-0.009*slider1;
+  w[9]=felt_for(0.03*exp(-0.045*slider1),stick,w[10]);
   p[14]=p[3]; p[5]=1;
 );
 
@@ -74,7 +79,7 @@ function drum_strike(p,w) local(q,z,v) (
 // The tip of the stick covers a small patch, too wide for the finest ripples.
 kettle=slider7*0.01; k=power=0;
 loop(heads,
-  shapes[k]=bessel(lines[k],zeros[k]*(0.2+0.007*slider2))/abs(bessel(lines[k]+1,zeros[k]))*(lines[k] ? 1.414 : 1)*exp(-(0.09*zeros[k])^2);
+  shapes[k]=k>=drawn ? (scatter(k,9)<0.5 ? -0.6 : 0.6)*exp(-(0.06*zeros[k])^2) : bessel(lines[k],zeros[k]*(0.2+0.007*slider2))/abs(bessel(lines[k]+1,zeros[k]))*(lines[k] ? 1.414 : 1)*exp(-(0.06*zeros[k])^2);
   abs(shapes[k])<0.01 ? shapes[k]=0.01;
   power+=shapes[k]*shapes[k]; k+=1;
 );
@@ -101,7 +106,7 @@ loop(voices,
   );
   p+=stride; w+=room; q+=8;
 );
-board_tick(knock+0.00002*sum) ? (
+board_tick(knock+0.0001*sum) ? (
   p=0; w=sound;
   loop(voices,
     p[0] ? (

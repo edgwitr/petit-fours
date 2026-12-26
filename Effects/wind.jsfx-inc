@@ -3,7 +3,7 @@
 @init
 // Pipe: 0 line, 1 stamp, 2 pitch, 3 breath, 4 seconds since the note, 5 seconds since
 // the tongue, 6 tongue, 7 vibrato phase, 8 vibrato, 9 second knob, 10 third knob,
-// 11 seed, 12 written or automatic breath, 13 loss, 14 loss delay, 15 what the loss takes at the played pitch.
+// 11 place in the period, 12 written or automatic breath, 13 loss, 14 loss delay, 15 what the loss takes at the played pitch.
 // The host owns 16..39.
 function wind_init(lines,factor) local(i) (
   pf_midi_init(8,16,0);
@@ -12,7 +12,8 @@ function wind_init(lines,factor) local(i) (
   pipes=pf_reserve(voices*40); spare=pf_reserve(40); memset(pipes,0,voices*40);
   loop(voices,pipes[0]=i; i+=lines*path_size; pipes+=40;); pipes-=voices*40;
   wind_clock=wind_wander=0; wind_pressed=-srate;
-  wander_rate=pf_lowpass(6); wander_gain=sqrt(6/wander_rate);
+  wander_rate=pf_lowpass(3); wander_gain=sqrt(6/wander_rate);
+  wind_shiver=0; shiver_rate=pf_lowpass(14); shiver_gain=sqrt(6/shiver_rate);
   level=pf_gain(slider6);
 );
 // The body of a wind instrument is a smooth radiation curve in octaves from 60 Hz.
@@ -52,7 +53,7 @@ function wind_begin(p,w) local(q,z,from,last,line) (
   w[1]=p[3]; w[4]=0; wind_pressed=wind_clock;
 );
 // Sets breath, period, puff (tongue transient) and air (noise),
-// start (the first push at the played pitch). Returns true at a new note.
+// turn (the angle inside the period) and start (the first push at the played pitch). Returns true at a new note.
 function wind_tick(p,w) local(ch,goal,shake,hit) (
   hit=w[1]!=p[3]; hit ? wind_begin(p,w);
   ch=p[2]; w[4]+=1/srate; w[5]+=1/srate;
@@ -65,12 +66,13 @@ function wind_tick(p,w) local(ch,goal,shake,hit) (
   goal=p[0]==4 ? 0 : p[4]*p[4]*w[12];
   w[3]+=(goal>w[3] ? min(1,wind_rise*(1+3*w[6])) : wind_fall)*(goal-w[3]);
   puff=w[6]*exp(-w[5]*70);
-  breath=max(0,w[3]*(1+vibrato_swell*shake+0.03*wind_wander+0.6*puff));
-  w[2]+=layer_slew*(pf_pitch(p)*(1+0.0006*vibrato_cents*shake+0.0006*wind_wander)-w[2]);
+  breath=max(0,w[3]*(1+vibrato_swell*shake+0.04*wind_wander+0.05*wind_shiver+0.6*puff));
+  w[2]+=layer_slew*(pf_pitch(p)*(1+0.0006*vibrato_cents*shake+0.0012*wind_wander+0.0012*wind_shiver)-w[2]);
   period=max(4,1/w[2]);
   air=pf_noise();
   // A trained player is on the note from the first moment.
-  w[5]<0.25 ? (w[11]+=w[2]; w[11]-=floor(w[11]); start=breath*exp(-w[5]*25)*sin(2*$pi*w[11]);) : start=0;
+  w[11]+=w[2]; w[11]-=floor(w[11]); turn=2*$pi*w[11];
+  start=w[5]<0.25 ? breath*exp(-w[5]*25)*sin(turn) : 0;
   p[0]==4 && w[3]<0.0004 ? p[0]=0;
   hit;
 );
@@ -78,18 +80,11 @@ function wind_begin_sample() (
   pf_midi_events(); wind_clock+=1;
   level+=layer_slew*(level_target-level);
   wind_wander+=wander_rate*(pf_noise()*wander_gain-wind_wander);
+  wind_shiver+=shiver_rate*(pf_noise()*shiver_gain-wind_shiver);
 );
 // One-pole loss at the open end, with the delay it adds at the played pitch.
 function wind_loss(w,hz,keep) local(b,t) (
   b=exp(-2*$pi*hz/srate); t=2*$pi/period;
   w[13]=1-b; w[14]=atan2(b*sin(t),1-b*cos(t))/t;
   w[15]=1-keep*(1-b)/sqrt(1-2*b*cos(t)+b*b);
-);
-// Lips and jets swing at the played pitch. Sets sway, the size of the swing, and
-// returns its place between -1 and 1.
-function wind_swing(w,wave) local(tune) (
-  tune=2*sin($pi/period);
-  w[21]+=tune*(wave-w[21]-w[22]); w[22]+=tune*w[21];
-  sway=sqrt(w[21]*w[21]+w[22]*w[22])+0.000001;
-  w[21]/sway;
 );
