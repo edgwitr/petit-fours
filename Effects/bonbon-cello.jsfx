@@ -13,6 +13,7 @@ control(7,"Body (%)",50,0,100,1,"");
 control(8,"String",0,0,4,1,"{Auto,C,G,D,A}");
 control(9,"Bow",0,0,1,1,"{Auto,Separate}");
 control(10,"Vibrato (%)",50,0,100,1,"");
+control(11,"Bite (%)",50,0,100,1,"");
 ?>
 import math.jsfx-inc
 import osc.jsfx-inc
@@ -36,7 +37,7 @@ paths=pf_reserve(strings*2*path);
 body=pf_reserve(modes*8);
 memset(string,0,strings*32); memset(paths,0,strings*2*path); memset(body,0,modes*8);
 level=pf_gain(slider6); body_size=-1;
-stroke=-1; last_press=pressed_at=bridge=force_1=force_2=hair=tremor=clock=0;
+stroke=-1; sounded_at=-srate; register=0; last_press=stroked_at=pressed_at=bridge=force_1=force_2=hair=tremor=clock=0;
 function pole(a) (a^(48000/srate););
 static_grip=0.91306; sliding_grip=0.38561; slip_speed=0.15813; twist=0.7377; bend_loss=0.005377;
 open_pole=pole(0.11361); finger_pole=pole(0.34583); bridge_pole=pole(0.44825);
@@ -119,7 +120,9 @@ function path_read(line,at,distance) local(i,f,a,b,c,d) (
 // 5 bow speed, 6 bow weight, 7 direction, 8 stroke strength, 9 finger, 10 held,
 // 11 nut loss, 12 bridge loss, 13 twist, 14 sticking, 15 seconds since the note,
 // 16 vibrato phase, 17 stopped, 18 slur, 19 detune,
-// 20 periods since the hair caught the string.
+// 20 periods since the hair caught the string, 21 vibrato, 22 bow expression,
+// 23 bite inferred for this note, 24 accent, 25 bow pressure, 26 contact,
+// 27 bite in use.
 function string_for(note,chord) local(i,s) (
   i=max(0,min(strings-1,floor((note-36)/7)));
   preferred>0 ? i=min(i,preferred-1);
@@ -128,16 +131,29 @@ function string_for(note,chord) local(i,s) (
   i;
 );
 function string_alive(s) (s[10] && s[3][0]!=0 && s[3][0]!=4 && s[3][3]==s[4];);
+// Without CC16 the way of playing decides: overlapping notes connect, a gap
+// or a hard key bites as the note starts. Bite shortens the guided start and
+// roughens the hair, for as long as CC16 holds it.
+function bite_for(p,slur) (
+  slur ? 0 : min(1,slider11*0.02*(0.12+0.45*min(1,(clock-sounded_at)/(0.12*srate))
+    +0.35*max(0,(p[4]*p[4]-0.7)/0.3)));
+);
 function string_press(p) local(i,s,held,chord) (
   chord=clock-pressed_at<0.03*srate;
   i=held=0; loop(strings,s=string+32*i; s[10]=string_alive(s); held|=s[10]; i+=1;);
   i=string_for(p[1],chord); s=string+32*i;
   s[18]=held && !chord && separate==0;
-  !chord && !s[18] ? stroke=-stroke;
+  !chord && !s[18] ? (stroke=-stroke; stroked_at=clock;);
   chord ? 0 : pressed_at=clock;
   s[3]=p; s[4]=p[14]=p[3]; s[7]=stroke; s[8]=p[4]*p[4]; s[10]=1; s[15]=0;
   // A string that already sounds needs less help than one starting from rest.
-  s[20]=s[18] && abs(s[5])>0.02 ? 4 : 0;
+  s[23]=bite_for(p,s[18]);
+  s[27]=pf_gesture(p[2],2,s[23]);
+  s[20]=max(9*s[27],s[18] && abs(s[5])>0.02 ? 4 : 0);
+  // Notes far from the recent register, bass or peak, lean out a little.
+  register==0 ? register=p[1];
+  s[24]=0.97+0.06*rand(1)+0.006*min(14,abs(p[1]-register));
+  register+=0.2*(p[1]-register);
   s[17]=p[1]>36+7*i;
   s[19]=s[17] ? 0.0012*(rand(2)-1) : 0;
 );
@@ -146,14 +162,13 @@ function string_press(p) local(i,s,held,chord) (
 level_target=pf_gain(slider6);
 preferred=slider8; separate=slider9;
 slider7!=body_size ? body_shape(slider7);
-bow_speed=slider1*0.0074; bow_weight=0.52941*2^((slider2-50)/40);
-contact=0.060036*2^((slider3-50)/60);
+bow_speed=slider1*0.0074;
 attack_step=1000/(slider4*srate); lift=1-exp(-3000/(slider5*srate));
-vibrato=slider10*0.02*8.98;
+vibrato=slider10*0.02*8.98/30;
 pf_midi_block();
 
 @sample
-pf_midi_sample(wheel_rate);
+pf_midi_events();
 clock+=1; level+=wheel_rate*(level_target-level);
 age!=last_press ? (
   p=0; loop(voices,p[0] && p[14]!=p[3] ? string_press(p); p+=stride;);
@@ -166,24 +181,32 @@ force=0; s=string; line=paths; at=clock&wrap; i=0;
 loop(strings,
   p=s[3];
   s[10]=string_alive(s);
+  s[10] ? sounded_at=clock;
   s[15]+=1/srate;
   s[9]+=finger_rate*(s[17]-s[9]);
   s[10] ? (
     ch=p[2]; hz=p[12]*srate*pf_semitones(pf_bend(ch));
+    // Long notes warm up and one bow swells, then eases, unless CC1 or CC11 say.
+    age_s=(clock-stroked_at)/srate;
+    s[21]+=wheel_rate*(pf_gesture(ch,0,vibrato*max(0,min(1,(s[15]-0.08)*3.3))
+      *(1+0.4*max(0,min(1,s[15]-0.5))))-s[21]);
+    s[22]+=wheel_rate*(pf_gesture(ch,1,s[24]*(0.84+0.16*min(1,age_s/0.7)-0.12*max(0,min(1,(age_s-1.2)/2.5))))-s[22]);
+    s[27]+=wheel_rate*(pf_gesture(ch,2,s[23]*exp(-16*s[15]))-s[27]);
+    s[25]+=wheel_rate*(100*pf_gesture(ch,3,slider2*0.01)-s[25]);
+    s[26]+=wheel_rate*(100*pf_gesture(ch,4,slider3*0.01)-s[26]);
     s[17] ? (
       s[16]+=(5.4+0.25*tremor)/srate; s[16]-=floor(s[16]);
-      cents=vibrato*max(0,min(1,(s[15]-0.08)*3.3))+28*wheel_smooth[ch];
-      hz*=1+s[19]+cents*0.00057762*sin(2*$pi*s[16]);
+      hz*=1+s[19]+30*s[21]*0.00057762*sin(2*$pi*s[16]);
     ) : s[16]=0;
     s[2]=srate/hz;
-    strength=s[8]*(1-ebb[ch]);
+    strength=s[8]*s[22];
     goal=s[7]*bow_speed*strength;
     // Turn the bow quickly, then build the new stroke at the Attack rate.
     s[5]*goal<0 ? (
       s[5]*=1-turn_rate;
       abs(s[5])<0.01 ? s[5]=0;
     ) : (
-      step=(0.03+abs(goal))*attack_step*(s[18] ? 4 : 1);
+      step=(0.03+abs(goal))*attack_step*(s[18] ? 4 : 1+1.5*s[27]);
       s[5]+=max(-step,min(step,goal-s[5]));
     );
     s[6]+=bow_rate*(0.65+0.5*strength-s[6]);
@@ -194,7 +217,7 @@ loop(strings,
   nut_pole=open_pole+(finger_pole-open_pole)*s[9];
   period=s[1]-nut_pole/(1-nut_pole)-bridge_delay;
   // The bow follows the hand part of the way towards the bridge.
-  place=min(0.24,contact*sqrt(srate/s[1]/s[0])*(1+0.035197*tremor));
+  place=min(0.24,0.060036*2^((s[26]-50)/60)*sqrt(srate/s[1]/s[0])*(1+0.035197*tremor));
   from_nut=path_read(line,at,period*(1-place)-1);
   from_bridge=path_read(line+path,at,period*place-1);
   s[11]=(1-nut_pole)*from_nut+nut_pole*s[11];
@@ -204,16 +227,17 @@ loop(strings,
   force+=2*string_impedance[i]*s[12];
   pull=0;
   s[6]>0.001 ? (
-    speed=s[5]*(1+0.017181*grain);
+    speed=s[5]*(1+(0.017181+0.3*max(0,s[27]-0.25))*grain);
     // Weight follows speed inside the range where the string slips once a cycle.
-    weight=s[6]*bow_weight*2*(abs(s[5])+0.004)/(place*(static_grip-sliding_grip))
+    // Pressing a third harder than this already pulls the pitch away.
+    weight=s[6]*0.52941*2^((s[25]-50)/(s[25]>50 ? 155 : 40))*(1+4*s[27]*exp(-16*s[15]))*2*(abs(s[5])+0.004)/(place*(static_grip-sliding_grip))
       *max(0,(1+0.10877*tremor)*(1+0.001072*grain));
     give=0.5*(1+twist);
     moving=down+up-0.5*twist*s[13];
     pull=(speed-moving)/give;
     s[20]<9 && s[5]*s[7]>0 ? (
       // A trained hand makes the string slip once a period from the very first
-      // one. After nine periods friction alone decides.
+      // one, then friction alone decides. Bite skips part of this help.
       s[20]+=1/s[1]; phase=s[20]-floor(s[20]);
       s[14]=phase<1-1.25*place;
       s[14] ? 0 : pull=sign(speed-moving)*weight*sliding_grip;
@@ -247,15 +271,17 @@ loop(modes,
 spl0=left*level; spl1=right*level;
 
 @gfx 604 310
+strcpy(#ui_hint,"CC1 Vibrato    CC11 Bow    CC16 Bite    CC17 Pressure    CC18 Contact");
 ui_begin(604,310,"CELLO","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
 <? include("bowed-panel.jsfx-inc"); ?>
 ui_caption(24,211,"String");
-ui_choice(8,0,0,100,196,76,"Auto");
-ui_choice(8,1,0,176,196,76,"C");
-ui_choice(8,2,0,252,196,76,"G");
-ui_choice(8,3,0,328,196,76,"D");
-ui_choice(8,4,0,404,196,76,"A");
+ui_choice(8,0,0,100,196,60,"Auto");
+ui_choice(8,1,0,160,196,60,"C");
+ui_choice(8,2,0,220,196,60,"G");
+ui_choice(8,3,0,280,196,60,"D");
+ui_choice(8,4,0,340,196,60,"A");
 ui_caption(24,247,"Bow");
-ui_choice(9,0,0,100,232,190,"Auto");
-ui_choice(9,1,0,290,232,190,"Separate");
+ui_choice(9,0,0,100,232,150,"Auto");
+ui_choice(9,1,0,250,232,150,"Separate");
+<? knob(11,463,238,"Bite","%.0f %%",0); ?>;
 <? knob(10,544,238,"Vibrato","%.0f %%",0); ?>;

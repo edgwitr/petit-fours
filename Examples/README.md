@@ -16,7 +16,9 @@
 
 [BowStudy](BowStudy.RPP) — Bonbon Bow で弓と弦が駒を介して鳴らす胴の響きを聴く。BWV 1007 冒頭 4 小節の MIDI を使用。
 
-[Prelude](Prelude.RPP) — J. S. Bach、無伴奏チェロ組曲第 1 番 BWV 1007 より〈プレリュード〉全曲。CC11 の抑揚とスラー付き。
+[Prelude](Prelude.RPP) — J. S. Bach、無伴奏チェロ組曲第 1 番 BWV 1007 より〈プレリュード〉全曲。弓とビブラートを 5 種の CC で書いた版。
+
+[PreludePlain](PreludePlain.RPP) — 同じ曲を同じ強さ・一定のテンポで並べ、CC を書かない版。Cello の自動の表情だけで鳴らす。
 
 ## Bonbon の合奏
 

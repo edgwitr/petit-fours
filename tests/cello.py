@@ -17,7 +17,7 @@ from native_source import fx
 
 rate = int(sys.argv[1]) if len(sys.argv) > 1 else 48000
 ON, OFF, CC = 0x90, 0x80, 0xb0
-still = '50 50 50 70 60 -10 50 0 0 0'  # Vibrato 0
+still = '50 50 50 70 60 -10 50 0 0 0 50'  # Vibrato 0
 notes = (36, 43, 47, 50, 54, 57, 60, 64, 69, 76)
 events, clock = [], 0.2
 for note in notes:
@@ -40,10 +40,21 @@ for pair in pairs:
 chord = clock
 events += [(clock, ON, 67, 90), (clock, ON, 59, 90), (clock+1.2, OFF, 67, 0), (clock+1.2, OFF, 59, 0)]
 clock += 2.6
-strokes, repeated = clock, (43, 50, 57, 59, 60, 64)*2
+strokes, repeated = clock, (43, 50, 57, 64)*3
 for i, note in enumerate(repeated):
     events += [(clock+0.23*i, ON, note, 80), (clock+0.23*(i+1), OFF, note, 0)]
 clock += 0.23*len(repeated)
+clock += 1
+# The same strokes with written gestures, then without: CC16 bite, CC17 pressure, CC18 contact.
+written = []
+for number, value in ((16, 0), (16, 127), (17, 20), (17, 110), (18, 20), (18, 110)):
+    written.append(clock)
+    events.append((clock-0.1, CC, number, value))
+    for i, note in enumerate(repeated):
+        events += [(clock+0.23*i, ON, note, 80), (clock+0.23*(i+1), OFF, note, 0)]
+    clock += 0.23*len(repeated)
+    events.append((clock+0.3, CC, 121, 0))
+    clock += 0.8
 length = clock+10
 
 
@@ -142,14 +153,23 @@ slurred, turned = sum(dips[::2])/len(pairs), sum(dips[1::2])/len(pairs)
 print('Dip at each slur / new stroke:', *(f'{a:.1f}/{b:.1f}' for a, b in zip(dips[::2], dips[1::2])), f'mean {slurred:.1f}/{turned:.1f} dB')
 assert slurred > turned+1
 # Short strokes must ring at their pitch early on. A scraping start has weak, unsteady partials.
-clear = []
-for i, note in enumerate(repeated):
-    start, hz = strokes+0.23*i+0.05, hertz(note)
-    tone = sum(abs(partial(start, start+0.09, k*hz))**2 for k in range(1, 13))
-    rest = sum(abs(partial(start, start+0.09, (k+0.5)*hz))**2 for k in range(1, 13))
-    clear.append(10*math.log10(tone/rest))
-print('Clarity 50-140 ms into each stroke:', *(f'{v:.0f}' for v in clear), f'mean {sum(clear)/len(clear):.1f} dB')
-assert sum(clear)/len(clear) > 24
+def clarity(begin, start, length):
+    """Level at the partials against the level between them, averaged over the short strokes."""
+    clear = []
+    for i, note in enumerate(repeated):
+        at, hz = begin+0.23*i+start, hertz(note)
+        power = lambda shift: sum(abs(partial(at, at+length, (k+shift)*hz))**2 for k in range(1, 13))
+        clear.append(10*math.log10(3*power(0)/(power(0.4)+power(0.5)+power(0.6))))
+    return sum(clear)/len(clear)
+
+
+plain = clarity(strokes, 0.02, 0.18)
+smooth, biting = (clarity(t, 0.02, 0.18) for t in written[:2])
+print(f'Clarity: automatic {plain:.1f} dB, CC16 0/127 {smooth:.1f}/{biting:.1f} dB')
+assert plain > 20 and smooth > biting+5
+loud = [level(t, t+0.23*len(repeated)) for t in written[2:]]
+print('Level, CC17 20/110, CC18 20/110:', *(f'{v:.1f}' for v in loud))
+assert loud[1] > loud[0]+0.5 and loud[2] > loud[3]+3
 pair = [abs(partial(chord+0.5, chord+1.1, hertz(n))) for n in (59, 67)]
 assert min(pair) > 0.05*max(pair)
 side = sum((a-b)**2 for a, b in zip(left, right))/sum(a*a+b*b for a, b in zip(left, right))

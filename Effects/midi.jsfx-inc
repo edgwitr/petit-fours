@@ -15,11 +15,16 @@ function pf_midi_init(count,slots,random_slot) local(extra) (
   extra=max(0,count*slots-256);
   voices=count; stride=slots; pf_random_slot=random_slot;
   bends=256+extra; pedals=280+extra; wheel=304+extra; wheel_smooth=320+extra;
-  // CC11 as the part taken away, so cleared memory means full expression.
-  // Hosts apply it with the inertia of their own bow or breath.
-  ebb=336+extra;
+  // Eight cells per channel: CC1, CC11, CC16, CC17, CC18. Zero means the
+  // player has not written that gesture and the host may supply its own.
+  written=384+extra;
   presses=512+extra; events=presses+16*128; event_limit=pf_next_cell=pf_midi_end()+extra; age=0; base_hz=440/srate;
   memset(0,0,events);
+);
+function pf_write(ch,slot,d2) (written[8*ch+slot]=1+d2/127;);
+// A written gesture replaces the automatic one completely.
+function pf_gesture(ch,slot,automatic) (
+  written[8*ch+slot] ? written[8*ch+slot]-1 : automatic;
 );
 function pf_midi_event(status, d1, d2) local(ch, kind) (
   ch = status & 15;
@@ -28,11 +33,12 @@ function pf_midi_event(status, d1, d2) local(ch, kind) (
   kind == 128 || kind == 144 ? pf_voice_release(ch,d1,0) :
   kind == 224 ? bends[ch] = (d1 + d2*128 - 8192) / 8192 :
   kind == 176 ? (
-    d1 == 1 ? wheel[ch] = d2 / 127 :
-    d1 == 11 ? ebb[ch] = 1 - d2 / 127 :
+    d1 == 1 ? (wheel[ch] = d2 / 127; pf_write(ch,0,d2);) :
+    d1 == 11 ? pf_write(ch,1,d2) :
+    d1 >= 16 && d1 <= 18 ? pf_write(ch,d1-14,d2) :
     d1 == 64 ? pf_voice_pedal(ch,d2 >= 64) :
     d1 == 123 ? pf_voice_release(ch,0,1) :
-    d1 == 121 ? (bends[ch] = wheel[ch] = ebb[ch] = 0; pf_voice_pedal(ch,0);) :
+    d1 == 121 ? (bends[ch] = wheel[ch] = 0; memset(written+8*ch,0,8); pf_voice_pedal(ch,0);) :
     d1 == 120 ? pf_voice_silence(ch);
   );
 );
