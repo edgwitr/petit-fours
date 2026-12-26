@@ -68,6 +68,7 @@ def digest(files):
 
 
 def write_render(folder, product, files, plan, settings):
+    # A bare name would load the installed instrument in both projects.
     (folder/'Effects').mkdir(parents=True)
     for name, data in files.items():
         (folder/'Effects'/name).write_bytes(data)
@@ -96,7 +97,7 @@ def write_render(folder, product, files, plan, settings):
     MAINSEND 1 0
     <FXCHAIN
       SHOW 0
-{fx_block(product+'.jsfx', settings, '')}    >
+{fx_block(f'<Project>/{product}.jsfx', settings, '')}    >
     <ITEM
       POSITION 0
       LENGTH {length}
@@ -246,6 +247,8 @@ def mix(session):
         renders[name] = audio(path)
         if len(renders[name][1]) < round(((len(trials)-1)*slot+.125+seconds)*renders[name][0]):
             raise SystemExit(f'Incomplete render: {path}')
+    if len({sound[1].tobytes() for sound in renders.values()}) < len(renders):
+        raise SystemExit('Both renders are identical. The change does not reach these notes')
     # Reject broken takes before writing anything.
     takes = {}
     for i, (note, velocity) in enumerate(trials):

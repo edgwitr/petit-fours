@@ -6,7 +6,7 @@
 
 [patch.lua](Actions/patch.lua) で Patisserie の音色を[名前付きの表](Actions/README.md#patisserie-を-lua-で組む)から組み立て、画面で作った音色を同じ形に書き出せるようにした。保存形式は v6 のまま。端子と範囲は Effects の宣言を読み、Lua 側に写しを持たない。REAPER 標準の API は FX のパラメータだけを扱い、配線は保存データの中にあるため独自に実装した。
 
-[listen.py](tests/listen.py) は変更前後の音源を書き出し、名前を隠した比較用の曲と採点表を作る。点数は Design/Listening.csv に残す。使い方は[試聴の一巡](tests/README.md#試聴の一巡)を参照。
+[listen.py](tests/listen.py) は変更前後の音源を書き出し、名前を隠した比較用の曲と採点表を作る。点数は Design/Listening.csv に残す。初版は同名のインストール済み音源を新旧両方で鳴らしていたため、曲の隣のファイルを `<Project>/` で指定し、書き出しが同一なら止まるように直した。使い方は[試聴の一巡](tests/README.md#試聴の一巡)を参照。
 
 Chocolate の In を 99.9% にして保存すると、32 ビットの丸めで上限を超え、開き直したときに音色全体が空になる不具合を修正した。Patisserie の全ノブで、読込時の範囲検査が丸め誤差を許す。Butter と Cream の Rate にあった個別の例外は不要になり削除。修正前の版で保存した 99.9% の音色も、ファイルに残っていれば開ける。
 
