@@ -5,7 +5,8 @@
 // fine is the number of string steps in a sample: the bow has to catch and let go
 // inside a few samples when notes are high. blunt is how much a light bow rounds
 // the corner of the string wave, sway the depth and the haste of the automatic vibrato.
-// open_strings=0 lets a finger play the open notes.
+// open_strings=0 lets a finger play the open notes. flow is the share of its speed
+// that the bow has at once after it turns.
 // Four strings share one bridge and one body. Each string is a pair of delay
 // lines around the bow. Life in a held note comes from a narrow vibrato
 // sweeping the partials across many sharp body modes, not from added noise.
@@ -194,7 +195,7 @@ loop(strings,
     // Turn the bow quickly, then build the new stroke at the Attack rate.
     s[5]*goal<0 ? (
       s[5]*=1-turn_rate;
-      abs(s[5])<0.01 ? s[5]=0;
+      abs(s[5])<max(0.01,0.3*flow*abs(goal)) ? s[5]=flow*goal;
     ) : (
       step=(0.03+abs(goal))*attack_step*(s[18] ? 4 : 1+1.5*s[27]);
       s[5]+=max(-step,min(step,goal-s[5]));

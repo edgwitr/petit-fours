@@ -1,18 +1,22 @@
 // Shared player for the wind instruments: breath, tongue, vibrato, slurs and the
 // air around the tone. Import math, osc, voice, midi, waveguide and bank first.
-// The host sets unrest, how much the fast shiver of the breath reaches the tone.
+// The host sets unrest, how much the fast shiver of the breath reaches the tone,
+// wind_drift, how much the pitch wanders, wind_scoop, how far below it a note starts, and
+// one_pipe=1 when a tongued note takes over the pipe that still rings, as on a real
+// instrument, and the fingers switch its length at once instead of bending it.
 @init
 // Pipe: 0 line, 1 stamp, 2 pitch, 3 breath, 4 seconds since the note, 5 seconds since
 // the tongue, 6 tongue, 7 vibrato phase, 8 vibrato, 9 second knob, 10 third knob,
 // 11 place in the period, 12 written or automatic breath, 13 loss, 14 loss delay, 15 what the loss takes at the played pitch.
-// The host owns 16..39.
+// The host owns 16..29. 30 length in use, 32 fade from the old length, 33 old length, 34..36 its path, 37 old period, 38 tongue closing, 39 scoop.
+// 31 is set when the tongue only touched a pipe that was sounding.
 function wind_init(lines,factor) local(i) (
   pf_midi_init(8,16,0);
   layer_slew=pf_slew(0.004); wind_rate=pf_slew(0.008);
   i=pf_path_init(lines,factor);
   pipes=pf_reserve(voices*40); spare=pf_reserve(40); memset(pipes,0,voices*40);
   loop(voices,pipes[0]=i; i+=lines*path_size; pipes+=40;); pipes-=voices*40;
-  wind_clock=wind_wander=0; wind_pressed=-srate;
+  switch_step=1/(0.012*srate); wind_clock=wind_wander=0; wind_pressed=-srate;
   wander_rate=pf_lowpass(3); wander_gain=sqrt(6/wander_rate);
   wind_shiver=0; shiver_rate=pf_lowpass(14); shiver_gain=unrest*sqrt(6/shiver_rate);
   level=pf_gain(slider6);
@@ -35,27 +39,36 @@ function wind_block() (
   level_target=pf_gain(slider6);
   pf_midi_block();
 );
-function wind_begin(p,w) local(q,z,from,last,line) (
+function wind_begin(p,w) local(q,z,from,last,line,slur) (
   from=last=0; q=0; z=pipes;
   wind_clock-wind_pressed>0.03*srate ? loop(voices,
     q!=p && q[0] && q[0]!=4 && q[2]==p[2] && z[1]==q[3] && z[3]>0.01 && q[3]>last ? (from=z; last=q[3]; line=q;);
     q+=stride; z+=40;
   );
+  slur=from;
+  !from && one_pipe && wind_clock-wind_pressed>0.03*srate ? (
+    q=p-stride*((w-pipes)/40); z=pipes;
+    loop(voices,q[0] && q[2]==p[2] && z[3]>0.01 && z[1]>last && (q==p || (q[0]==4 && z[1]==q[3])) ? (from=z; last=z[1]; line=q;); q+=stride; z+=40;);
+  );
   from ? (
     // A held key hands its vibrating air to the next one.
-    line[0]=0; line=w[0]; memcpy(w,from,40); from[0]=line; from[1]=0;
+    from!=w ? (line[0]=0; line=w[0]; memcpy(w,from,40); from[0]=line; from[1]=0;);
     w[6]=0;
+    slur ? 0 : (w[5]=0; w[6]=pf_gesture(p[2],2,slider8*0.01*(0.4+0.6*p[4]*p[4])); w[38]=1; w[31]=1;);
+    one_pipe ? (w[32]=1; w[33]=w[30]; w[36]=w[18]; w[37]=1/w[2]; w[2]=pf_pitch(p););
   ) : (
     line=w[0]; memset(w,0,40); w[0]=line;
     w[2]=pf_pitch(p); w[6]=pf_gesture(p[2],2,slider8*0.01*(0.4+0.6*p[4]*p[4]));
     w[9]=100*pf_gesture(p[2],3,slider2*0.01); w[10]=100*pf_gesture(p[2],4,slider3*0.01);
     w[12]=pf_gesture(p[2],1,0.88);
   );
+  // The note speaks a little below its pitch and below full strength, never twice the same.
+  one_pipe && !slur ? w[39]=wind_scoop*(rand(1)+rand(1));
   w[1]=p[3]; w[4]=0; wind_pressed=wind_clock;
 );
 // Sets breath, period, puff (tongue transient) and air (noise),
 // turn (the angle inside the period) and start (the first push at the played pitch). Returns true at a new note.
-function wind_tick(p,w) local(ch,goal,shake,hit) (
+function wind_tick(p,w) local(ch,goal,shake,hit,settle) (
   hit=w[1]!=p[3]; hit ? wind_begin(p,w);
   ch=p[2]; w[4]+=1/srate; w[5]+=1/srate;
   w[12]+=wind_rate*(pf_gesture(ch,1,0.88+0.12*min(1,w[5]/0.5)-0.14*max(0,min(1,(w[4]-1.2)/2.5)))-w[12]);
@@ -64,16 +77,19 @@ function wind_tick(p,w) local(ch,goal,shake,hit) (
   w[10]+=wind_rate*(100*pf_gesture(ch,4,slider3*0.01)-w[10]);
   w[7]+=(5.2+0.3*wind_wander)/srate; w[7]-=floor(w[7]);
   shake=w[8]*sin(2*$pi*w[7]);
-  goal=p[0]==4 ? 0 : p[4]*p[4]*w[12];
-  w[3]+=(goal>w[3] ? min(1,wind_rise*(1+3*w[6])) : wind_fall)*(goal-w[3]);
+  // Between tongued notes the breath stays up, so the tone is back at once.
+  settle=one_pipe ? exp(-w[5]*22)*(1-0.7*w[31]) : 0;
+  goal=p[0]==4 ? 0 : p[4]*p[4]*w[12]*(1-0.35*settle);
+  w[38] ? (w[5]>0.012 ? w[38]=0 : w[3]+=2*layer_slew*(0.4*goal-w[3]);) :
+  w[3]+=(goal>w[3] ? min(1,wind_rise*(1+(one_pipe ? 1.5 : 3)*w[6]+4*w[31])) : wind_fall)*(goal-w[3]);
   puff=w[6]*exp(-w[5]*70);
   breath=max(0,w[3]*(1+vibrato_swell*shake+0.04*wind_wander+0.05*wind_shiver+0.6*puff));
-  w[2]+=layer_slew*(pf_pitch(p)*(1+0.0006*vibrato_cents*shake+0.0012*wind_wander+0.0012*wind_shiver)-w[2]);
+  w[2]+=layer_slew*(pf_pitch(p)*(1-w[39]*settle+0.0006*vibrato_cents*shake+0.0012*wind_drift*wind_wander+0.0012*wind_drift*wind_shiver)-w[2]);
   period=max(4,1/w[2]);
   air=pf_noise();
   // A trained player is on the note from the first moment.
   w[11]+=w[2]; w[11]-=floor(w[11]); turn=2*$pi*w[11];
-  start=w[5]<0.25 ? breath*exp(-w[5]*25)*sin(turn) : 0;
+  start=w[5]<0.25 && w[32]==0 ? breath*exp(-w[5]*25)*sin(turn) : 0;
   p[0]==4 && w[3]<0.0004 ? p[0]=0;
   hit;
 );
@@ -82,6 +98,15 @@ function wind_begin_sample() (
   level+=layer_slew*(level_target-level);
   wind_wander+=wander_rate*(pf_noise()*wander_gain-wind_wander);
   wind_shiver+=shiver_rate*(pf_noise()*shiver_gain-wind_shiver);
+);
+// The returning wave. After a change of fingers the old length fades out while the new one fades in.
+function wind_return(w,length) local(q,x,f) (
+  q=w+16; w[30]=length; x=pf_path(q,w[0],length,period);
+  w[32]>0 ? (
+    w[34]=q[0]; w[35]=q[1]; f=w[32]; w[32]=max(0,f-switch_step);
+    x+=f*f*(3-2*f)*(pf_path(w+34,w[0],w[33],w[37])-x);
+  );
+  x;
 );
 // One-pole loss at the open end, with the delay it adds at the played pitch.
 function wind_loss(w,hz,keep) local(b,t) (
