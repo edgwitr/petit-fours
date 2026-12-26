@@ -4,7 +4,7 @@ FX 追加画面では全製品が `Petit Fours 機能名 - 採用名` の順で�
 
 旧 Fold からの移行では、旧 Batter の A・B を Hand Mixer の A + B モードの第 2・第 3 パラメーターに設定し直します。
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全99種。Init を除く239種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全99種。Init を除く242種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -276,13 +276,13 @@ Violin・Viola・Cello は CC を書かなくても弾き方から表情を付�
 
 擦弦 3 種は弓に弦が付いて動く状態と、弓から滑る状態を行き来する。滑った直後は弦が弓に付きにくくなる。弦が駒を動かすと、胴の振動も駒を介して弦に戻る。
 
-管の独奏は 3 曲。[Allemande.RPP](Examples/Allemande.RPP) は Flute で、低い音から高い音への跳躍と息継ぎを聴く。[Capriccio.RPP](Examples/Capriccio.RPP) は Clarinet で、低音域と高音域を素早く行き来してもスラーがつながるかを聴く。[Napolitaine.RPP](Examples/Napolitaine.RPP) は Brass で、弱く軽い舌の切り方から最後の強い速吹きまでを聴く。CC11 が息、CC1 が揺れ、CC16 が舌の強さ。
+管の独奏は 3 曲。[Allemande.RPP](Examples/Allemande.RPP) は Flute で、低い音から高い音への跳躍と息継ぎを聴く。[Capriccio.RPP](Examples/Capriccio.RPP) は Clarinet で、低音域と高音域を素早く行き来してもスラーがつながるかを聴く。[Napolitaine.RPP](Examples/Napolitaine.RPP) は Brass の Trumpet で、弱く軽い舌の切り方から最後の強い速吹きまでを聴く。[Quatuor.RPP](Examples/Quatuor.RPP) は金管 4 種の四重奏で、Trumpet、Horn、Trombone の順に主役が移り、最後に全員で締める。CC11 が息、CC1 が揺れ、CC16 が舌の強さ。
 
 [Serenade.RPP](Examples/Serenade.RPP) は 108 BPM の 4 小節。最初の旋律を 1 番の笛、次の小節で 2 番のシングルリードが同じ強弱で吹く。後半は二声に分かれる。3 番をソロにすると、弓の切り返しが聴き取りやすい。
 
 - **Bonbon Flute** は開いた管の端で息が左右に振れる。**Air** は息のざらつき、**Edge** は息の当て方のずれで、上げると偶数倍音が増える。
 - **Bonbon Clarinet** はリードが閉じかけながら振れ、奇数倍音が目立つ。強く吹くとリードが管を塞ぎ、上の倍音が増える。**Reed** は音の詰まり方、**Bore** は管の明るさ。
-- **Bonbon Brass** は唇が 1 周期に 1 回だけ息を通す。強く吹くほど通る時間が短くなり、輝きが増す。**Lips** は唇の締め方、**Bell** は管の明るさ。
+- **Bonbon Brass** は Trumpet、Trombone、Horn、Tuba を選べる。唇が 1 周期に 1 回だけ息を通し、強く吹くほど通る時間が短くなって輝きが増す。**Lips** は唇の締め方、**Bell** は管の明るさ。
 - **Violin、Viola、Cello** は弓の位置から駒と弦の端へ向かう二つの波を使う。Viola で Speed と Pressure を交互に動かす。Contact を下げるほど駒寄りになる。弓圧と速度の組み合わせによって音がかすれたり途切れたりする。
 
 管の 3 種も CC を書かなくても表情が付く。打鍵の強さが息の強さになり、音量と音色が一緒に変わる。前の鍵を押したまま次を弾くとスラー、離して弾くと舌で切り直す。長い音は少しずつ膨らみ、Vibrato を上げた音は遅れて揺れる。CC を書いた項目だけが値どおりに動き、CC121 で自動に戻る。
@@ -805,7 +805,7 @@ Dobos Torte 左下の Factory presets と Sweets 右上の FX + Mods presets か
 | Trifle | Silk Doubler, Sea Glass, Worn Cassette, Deep Water |
 | Creme Brulee | Silk Bus, Warm Keys, Bass Ember, Drum Edge |
 | Checkerboard Cookie | Slapback, Triplet Run, Dotted Tape, Wide Quarter, Half Note Mist |
-| Bonbon Brass | Horn, Fanfare, Cup |
+| Bonbon Brass | Trumpet, Fanfare, Cup, Trombone, Horn, Tuba |
 | Bonbon Piano | Felt, Grand, Tack |
 | Bonbon Drum | Tom, Skin, Kettle |
 | Bonbon Flute | Silver, Bamboo, Fife |

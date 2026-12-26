@@ -32,10 +32,11 @@
 | [Allemande](Allemande.RPP) | Flute | J. S. Bach、無伴奏フルートのためのパルティータ BWV 1013 より〈アルマンド〉前半 | 1:08 |
 | [Capriccio](Capriccio.RPP) | Clarinet | E. Cavallini、カプリッチョ第 4 番。中間部を省いた短縮版 | 1:16 |
 | [Napolitaine](Napolitaine.RPP) | Brass | P. I. Tchaikovsky、《白鳥の湖》より〈ナポリの踊り〉のトランペット独奏部。伴奏なし | 1:02 |
+| [Quatuor](Quatuor.RPP) | Brass 4 種 | Trumpet、Horn、Trombone、Tuba のためのオリジナル | 1:08 |
 | [Ragtime](Ragtime.RPP) | Mallet | S. Joplin、〈メイプルリーフ・ラグ〉をマリンバで。第 1・2・4 部を繰り返しなしで | 1:06 |
 | [Timpani](Timpani.RPP) | Drum | ティンパニ 4 台のためのオリジナル | 0:50 |
 
-Timpani 以外の音符は [Mutopia Project](https://github.com/MutopiaProject/MutopiaProject) の楽譜（[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)）を MIDI に変換したもの。テンポ、強弱、CC はこのリポジトリで付けた。Flute のスラーと息継ぎも付け足した。
+Quatuor と Timpani 以外の音符は [Mutopia Project](https://github.com/MutopiaProject/MutopiaProject) の楽譜（[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)）を MIDI に変換したもの。テンポ、強弱、CC はこのリポジトリで付けた。Flute のスラーと息継ぎも付け足した。
 
 ## Bonbon の合奏
 

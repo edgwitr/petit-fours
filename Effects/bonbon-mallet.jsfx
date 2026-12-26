@@ -41,7 +41,7 @@ loop(72,
 // own and steep give the loss of the lowest mode, over and climb that of the rest.
 function bar_shape(kind) (
   kind==0 ? (mem_set_values(ratios,1,3,6.8,11.4,16.2,4.1,8.9,13.5); own=20; steep=0.85; over=45; climb=0.6; heavy=0.2; hammer=0.02; short=0.6; loud=1.7; twist=0.1;) :
-  kind==1 ? (mem_set_values(ratios,1,4,10.1,17.2,25,5.3,11.6,19); own=17; steep=0.75; over=26; climb=1.3; heavy=0.5; hammer=0.032; short=0.5; loud=1.1; twist=0.05;) :
+  kind==1 ? (mem_set_values(ratios,1,4,10.1,17.2,25,5.3,11.6,19); own=17; steep=0.75; over=26; climb=1.3; heavy=0.5; hammer=0.032; short=0.95; loud=1.1; twist=0.05;) :
   kind==2 ? (mem_set_values(ratios,1,4,10.1,17.8,27,6.2,12.4,21); own=3; steep=0.5; over=13; climb=1; heavy=0.45; hammer=0.03; short=0.9; loud=0.75; twist=0.35;) :
             (mem_set_values(ratios,1,2.756,5.404,8.933,13.34,3.9,7.3,11.2); own=1.8; steep=1.2; over=12; climb=0.9; heavy=0.16; hammer=0.02; short=0.6; loud=1.2; twist=0.35;);
 );

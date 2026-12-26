@@ -53,7 +53,8 @@
 
 - [x] [作り直した Piano](DEVELOPMENT-HISTORY.md#piano-の作り直し2026-12-26)は《木枯らし》で 90 点。直すときも全鍵共通の式を変え、音域ごとの補正は足さない。
 - [ ] [独奏 8 曲](Examples/README.md#bonbon-の独奏)を楽器ごとに採点する。楽器の音と演奏（CC、テンポ）を分けて評価する。
-- [ ] [実録音に合わせた 7 楽器](DEVELOPMENT-HISTORY.md#独奏の試聴と実録音に合わせた作り直し2026-12-26)を Bourree、Etude、Allemande、Capriccio、Napolitaine、Ragtime、Timpani で再試聴する。
+- [ ] [2 回目の採点で直した 5 楽器](DEVELOPMENT-HISTORY.md#2-回目の採点と金管-4-種2026-12-26)を Bourree、Napolitaine、Quatuor、Capriccio、Ragtime、Timpani で再試聴する。Flute は文句なしで完了。
+- [ ] Guitar の行き先を決める。今は胴をマイクで録ったアコースティック。
 - [ ] [Cello の噛みと引き継ぎ](DEVELOPMENT-HISTORY.md#cello-の噛みと引き継ぎ2026-12-26)は、CC なしの PreludePlain で目標の 70 点。全 CC の Prelude は採点待ち。
 - [ ] [Violin・Viola](DEVELOPMENT-HISTORY.md#独奏曲と擦弦の音量差2026-12-26) は Bourree と Sarabande で試聴する。Viola は実録がなく、胴の特性は推定。音量を揃える仕組みが良ければ Cello にも使う。
 - [ ] 保留中の Bow は単音の捕捉・滑り・短音を比較。

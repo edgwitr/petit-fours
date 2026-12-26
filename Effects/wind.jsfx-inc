@@ -1,5 +1,6 @@
 // Shared player for the wind instruments: breath, tongue, vibrato, slurs and the
 // air around the tone. Import math, osc, voice, midi, waveguide and bank first.
+// The host sets unrest, how much the fast shiver of the breath reaches the tone.
 @init
 // Pipe: 0 line, 1 stamp, 2 pitch, 3 breath, 4 seconds since the note, 5 seconds since
 // the tongue, 6 tongue, 7 vibrato phase, 8 vibrato, 9 second knob, 10 third knob,
@@ -13,13 +14,13 @@ function wind_init(lines,factor) local(i) (
   loop(voices,pipes[0]=i; i+=lines*path_size; pipes+=40;); pipes-=voices*40;
   wind_clock=wind_wander=0; wind_pressed=-srate;
   wander_rate=pf_lowpass(3); wander_gain=sqrt(6/wander_rate);
-  wind_shiver=0; shiver_rate=pf_lowpass(14); shiver_gain=sqrt(6/shiver_rate);
+  wind_shiver=0; shiver_rate=pf_lowpass(14); shiver_gain=unrest*sqrt(6/shiver_rate);
   level=pf_gain(slider6);
 );
 // The body of a wind instrument is a smooth radiation curve in octaves from 60 Hz.
 // The modes overlap and share one sign, so they add up instead of cancelling.
 function wind_radiate(modes) local(k,hz,i,x,db,wide) (
-  board_init(modes); k=0; hz=70;
+  bank_clear(board_l,modes); bank_clear(board_r,modes); k=0; hz=70;
   loop(modes,
     x=max(0,min(7.9999,log(hz/60)/log(2))); i=floor(x); db=curve[i]+(x-i)*(curve[i+1]-curve[i]);
     wide=$pi*hz/5;

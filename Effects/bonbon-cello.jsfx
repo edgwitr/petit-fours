@@ -28,7 +28,7 @@ out_pin:Right
 pf_midi_init(8,16,0);
 lowest=36; pitch=1; modes=96;
 open_pole=0.11361; finger_pole=0.34583; bridge_pole=0.44825; // At 48 kHz.
-bow_weight=0.52941; evenness=0;
+bow_weight=0.52941; evenness=0; fine=1; sway=1; blunt=0; open_strings=1;
 string_impedance=pf_reserve(4); mem_set_values(string_impedance,1,0.72,0.52,0.4);
 body_low=pf_reserve(7); mem_set_values(body_low,98,132,176,198,224,262,295);
 curve_hz=pf_reserve(15); mem_set_values(curve_hz,90,110,160,230,330,470,660,940,1330,1880,2660,3760,5300,7500,10000);

@@ -1,6 +1,6 @@
 """Render one Bonbon instrument in REAPER and measure the result.
 
-python3 -B tests/voices.py guitar|flute|clarinet|brass|mallet|drum [sample rate]
+python3 -B tests/voices.py guitar|flute|clarinet|brass|tuba|mallet|drum [sample rate]
 Close REAPER first. Set REAPER to the executable when it is not on PATH.
 These checks find broken notes. They do not judge how the instrument sounds.
 The bowed strings and the piano have their own files, bowed.py and piano.py.
@@ -19,14 +19,16 @@ CASES = {
         '0 0 0 5 20 -24 0 0', '100 100 100 5 1000 -24 100 100', '100 0 0 500 20 -24 100 0')),
     'clarinet': ('50 50 50 60 90 -12 0 40', range(50, 92, 3), 20, 9, (
         '0 0 0 5 20 -24 0 0', '100 100 100 5 1000 -24 100 100', '100 0 0 500 20 -24 100 0')),
-    'brass': ('50 50 50 50 90 -12 0 45', range(46, 85, 3), 20, 9, (
-        '0 0 0 5 20 -24 0 0', '100 100 100 5 1000 -24 100 100', '100 0 0 500 20 -24 100 0')),
+    'brass': ('50 50 50 50 90 -12 0 45 0', range(46, 85, 3), 20, 9, (
+        '0 0 0 5 20 -24 0 0 0', '100 100 100 5 1000 -24 100 100 1', '100 0 0 500 20 -24 100 0 3')),
+    'tuba': ('50 50 50 50 90 -12 0 45 3', range(29, 60, 3), 20, 9, ()),
     'mallet': ('2 50 50 40 500 -12 50 50', range(53, 90, 2), 5, 9, (
         '0 0 0 50 20 -24 0 0', '3 100 100 5 3000 -24 100 100', '1 100 100 50 3000 -24 100 100')),
     'drum': ('60 45 0.9 45 510 -12 10 0', range(36, 61, 2), 20, 9, (
         '0 0 0.1 0 20 -24 0 0', '100 100 12 100 3000 -24 100 100', '100 0 12 0 3000 -24 0 100')),
 }
-WINDS = ('flute', 'clarinet', 'brass')
+WINDS = ('flute', 'clarinet', 'brass', 'tuba')
+EFFECTS = {'tuba': 'brass'}
 name = sys.argv[1]
 values, notes, tuning, jump, ends = CASES[name]
 rate = int(sys.argv[2]) if len(sys.argv) > 2 else 48000
@@ -58,7 +60,7 @@ if name in WINDS:
                    (clock+0.55, OFF, middle+low, 0), (clock+1, OFF, middle+high, 0)]
         clock += 1.4
 length = clock+4
-left, right = render('bonbon-'+name, values, events, length, rate)
+left, right = render('bonbon-'+EFFECTS.get(name, name), values, events, length, rate)
 mono = [(a+b)/2 for a, b in zip(left, right)]
 
 
@@ -115,7 +117,7 @@ assert -30 < apart < 6 and top < 1 and level(mono, length-0.5, length) < -60
 for setting in ends:
     chord = [(0.1, ON, n, 127) for n in (notes[0], middle, notes[-1])]
     chord += [(1, OFF, n, 0) for n in (notes[0], middle, notes[-1])]
-    a, b = render('bonbon-'+name, setting, chord, 2, rate)
+    a, b = render('bonbon-'+EFFECTS.get(name, name), setting, chord, 2, rate)
     top = max(map(abs, a+b))
     print(f'{setting}: peak {top:.2f}')
     assert 0.0005 < top < 0.99

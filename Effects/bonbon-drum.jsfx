@@ -57,7 +57,7 @@ function head_build(w,hz) local(q,k,f,phi,mass,loss,rad,root) (
   loop(heads,
     f=hz*head_ratio(zeros[k])/root; k==0 ? f+=lean*(125-f); phi=shapes[k];
     // Modes that push the whole skin one way give their energy to the air first.
-    loss=60/slider3*(lines[k] ? (lines[k]==1 ? 1+0.3*lean : 1-0.3*lean) : 1+5*lean)*(f/hz)^(1.5-0.014*slider4)*2^(k>2 ? 1.6*scatter(k,6)-0.8 : 0);
+    loss=60/slider3*(lines[k] ? (k==1 ? 1-0.35*lean : 1+0.25*lean) : 1+5*lean)*(f/hz)^(1.5-0.014*slider4)*2^(k>2 ? 1.6*scatter(k,6)-0.8 : 0);
     rad=f*(lines[k] ? 0.8/(1+0.6*lines[k]) : 1)/(1+f/700);
     f<0.45*srate ? bank_mode(q,k,f,loss,phi*rad,phi/(rad*mass*2*$pi*f),0) : bank_mode(q,k,100,1000,0,0,0);
     k+=1;

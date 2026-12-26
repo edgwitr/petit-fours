@@ -27,10 +27,10 @@ out_pin:Right
 // A jet of breath swings across the edge of an open pipe. It sits a little to one
 // side, which is where the even partials come from.
 @init
-wind_init(1,1);
+unrest=1; wind_init(1,1);
 vibrato_swell=0.16; vibrato_cents=12; hiss=pf_lowpass(2500);
 curve=pf_reserve(9); mem_set_values(curve,-10.4,-8.6,-6.3,-2.5,1.4,1.1,-5.5,-11,-14.9);
-wind_radiate(58);
+board_init(58); wind_radiate(58);
 
 @block
 wind_block();
