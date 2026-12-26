@@ -1,15 +1,17 @@
-"""Render Bonbon Cello in REAPER and measure the result.
+"""Render Bonbon Violin, Viola or Cello in REAPER and measure the result.
 
-python3 -B tests/cello.py [sample rate]
+python3 -B tests/bowed.py violin|viola|cello [sample rate]
 Close REAPER first. Set REAPER to the executable when it is not on PATH.
-These checks find broken notes. They do not judge how the cello sounds.
+These checks find broken notes. They do not judge how the instrument sounds.
 """
 import math
 import sys
 
 from rendered import render
 
-rate = int(sys.argv[1]) if len(sys.argv) > 1 else 48000
+name = sys.argv[1]
+up = dict(cello=0, viola=12, violin=19)[name]  # Every note is written for the cello.
+rate = int(sys.argv[2]) if len(sys.argv) > 2 else 48000
 ON, OFF, CC = 0x90, 0x80, 0xb0
 still = '50 50 50 70 60 -10 50 0 0 0 50'  # Vibrato 0
 notes = (36, 43, 47, 50, 54, 57, 60, 64, 69, 76)
@@ -52,7 +54,8 @@ for number, value in ((16, 0), (16, 127), (17, 20), (17, 110), (18, 20), (18, 11
 length = clock+10
 
 
-left, right = render('bonbon-cello', still, events, length, rate)
+events = [(t, s, a+up if s in (ON, OFF) else a, b) for t, s, a, b in events]
+left, right = render('bonbon-'+name, still, events, length, rate)
 mono = [(a+b)/2 for a, b in zip(left, right)]
 
 
@@ -84,10 +87,10 @@ def cents(start, hz):
     return 1731*total/weight
 
 
-hertz = lambda note: 440*2**((note-69)/12)
+hertz = lambda note: 440*2**((note+up-69)/12)
 for i, note in enumerate(notes):
     error = cents(0.2+1.6*i+0.6, hertz(note))
-    print(f'MIDI {note}: {error:+.1f} cents, {level(0.2+1.6*i+0.5, 0.2+1.6*i+1.1):.1f} dB')
+    print(f'MIDI {note+up}: {error:+.1f} cents, {level(0.2+1.6*i+0.5, 0.2+1.6*i+1.1):.1f} dB')
     assert abs(error) < 12, note
 steps = [level(ladder+1.4*i+0.4, ladder+1.4*i+0.9) for i in range(4)]
 print('Velocity 20/45/80/127:', *(f'{v:.1f}' for v in steps))
@@ -124,4 +127,4 @@ assert min(pair) > 0.05*max(pair)
 side = sum((a-b)**2 for a, b in zip(left, right))/sum(a*a+b*b for a, b in zip(left, right))
 print(f'Stereo difference {side:.3f}, peak {max(map(abs, left+right)):.2f}, tail {level(length-0.5, length):.0f} dB')
 assert 0.01 < side < 1 and max(map(abs, left+right)) < 1 and level(length-0.5, length) < -60
-print(f'Bonbon Cello {rate} Hz: PASS')
+print(f'Bonbon {name.title()} {rate} Hz: PASS')

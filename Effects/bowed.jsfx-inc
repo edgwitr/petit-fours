@@ -1,117 +1,228 @@
-// Separate trips to and from the moving bridge. The stopped end is
-// effectively rigid, so the other side still needs just one round trip.
-paths=pf_path_init(3,steps);
-returns=pf_reserve(5*voices);
-mode_count=12;
-shell=pf_reserve(mode_count*6);
-memset(shell,0,mode_count*6);
-bridge_motion=0;
-air_cut=pf_lowpass(36);
-radiation_cut=pf_lowpass(radiation_hz);
-
-// Parallel damped oscillators. Mobility at the bridge is positive;
-// radiation towards the listener can have either polarity.
-// No sampled audio is used.
-function bowed_mode(i,hz,q,mobility,radiation) local(m) (
-  m=shell+6*i;
-  m[2]=pf_warp(hz,0.4);
-  m[3]=1/q;
-  m[4]=mobility;
-  m[5]=radiation;
+// Shared by Bonbon Violin, Viola and Cello. The host sets the lowest open string,
+// pitch (how much higher its body lies than a cello), modes, the string losses,
+// bow_weight (at the default pressure), string_impedance, body_low, curve_hz and
+// curve_db.
+// Four strings share one bridge and one body. Each string is a pair of delay
+// lines around the bow. Life in a held note comes from a narrow vibrato
+// sweeping the partials across many sharp body modes, not from added noise.
+strings=4;
+path=1024; while(path<srate/60) (path*=2;);
+wrap=path-1;
+string=pf_reserve(strings*32);
+paths=pf_reserve(strings*2*path);
+body=pf_reserve(modes*8);
+memset(string,0,strings*32); memset(paths,0,strings*2*path); memset(body,0,modes*8);
+level=pf_gain(slider6); body_size=-1;
+stroke=-1; sounded_at=-srate; register=0; last_press=stroked_at=pressed_at=bridge=force_1=force_2=hair=tremor=clock=0;
+function pole(a) (a^(48000/srate););
+static_grip=0.91306; sliding_grip=0.38561; slip_speed=0.15813; twist=0.7377; bend_loss=0.005377;
+open_pole=pole(open_pole); finger_pole=pole(finger_pole); bridge_pole=pole(bridge_pole);
+bridge_delay=bridge_pole/(1-bridge_pole);
+hair_rate=1-pole(1-0.066774); hair_gain=1.7*sqrt((2-hair_rate)/hair_rate);
+tremor_rate=pf_lowpass(11.543); tremor_gain=sqrt(6/tremor_rate);
+bridge_gain=0.048817;
+turn_rate=pf_slew(0.008); finger_rate=pf_slew(0.004); wheel_rate=pf_slew(0.005); bow_rate=pf_slew(0.03);
+i=0; loop(strings,
+  s=string+32*i;
+  s[0]=440*2^((lowest+7*i-69)/12); // open string
+  s[1]=s[2]=srate/s[0];        // period, target period
+  i+=1;
 );
-function bowed_size(size) local(scale,foot) (
-  scale=scale_base-scale_range*size;
-  foot=bridge_scale+0.35*scale;
-  // Air cavity, low plate bending, and higher shell modes.
-  bowed_mode(0,225*scale,air_q,0.32,1.28);
-  bowed_mode(1,343*scale,20,0.44,-0.61);
-  bowed_mode(2,405*scale,19,0.76,1.31);
-  bowed_mode(3,486*scale,17,0.82,1.17);
-  bowed_mode(4,615*scale,14,0.45,-0.48);
-  bowed_mode(5,742*scale,12,0.48,0.82);
-  bowed_mode(6,914*scale,10,0.37,0.76);
-  bowed_mode(7,1162*scale,8,0.29,-0.41);
-  bowed_mode(8,1409*scale,7,0.23,0.62);
-  // Broad bridge response, less dependent on the length of the body.
-  bowed_mode(9,1950*foot,3.8,0.32,0.72);
-  bowed_mode(10,2510*foot,3.2,0.36,0.92);
-  bowed_mode(11,3280*foot,4.5,0.15,0.43);
+
+// Broad radiation curve. Single modes carry a fixed scatter, so no note is
+// tuned on its own.
+curve=pf_reserve(2*15);
+i=0; loop(15,curve[2*i]=log(curve_hz[i]); curve[2*i+1]=curve_db[i]; i+=1;);
+function curve_read(hz) local(x,i,a) (
+  x=log(hz); i=0;
+  while(i<13 && x>curve[2*i+2]) (i+=1;);
+  a=curve+2*i;
+  a[1]+max(0,min(1,(x-a[0])/(a[2]-a[0])))*(a[3]-a[1]);
+);
+function scatter(k,column) local(x) (
+  x=sin((k+1)*12.9898+column*78.233+3.553)*43758.5453;
+  x-floor(x);
+);
+function body_shape(size) local(k,m,hz,placed,q,r,gain,spread,turn,scale,low) (
+  scale=2^((50-size)*0.006);
+  k=0; m=body; hz=0;
+  loop(modes,
+    hz=k<7 ? body_low[k] : hz+1.0936*max(38*pitch,hz*0.028)*(1+0.5*(scatter(k,1)-0.5));
+    q=k<7 ? 26.32 : (18+12*scatter(k,2))*2.0537;
+    placed=hz*scale;
+    placed<0.45*srate ? (
+      r=exp(-$pi*placed/q/srate);
+      m[2]=2*r*cos(2*$pi*placed/srate); m[3]=-r*r; m[4]=(1-r*r)*0.5;
+      gain=10^(curve_read(hz)/20+0.11501*2*(scatter(k,3)+scatter(k,4)-1)-0.1);
+      scatter(k,5)<0.5 ? gain=-gain;
+      // Low modes radiate evenly, high ones towards either side.
+      spread=max(0,min(1,log(hz/pitch/250)/log(8)))*1.2;
+      turn=spread*(scatter(k,6)-0.5)*2;
+      m[5]=gain*cos(turn-spread/2); m[6]=gain*cos(turn+spread/2);
+      low=hz/pitch;
+      m[7]=bridge_gain*(low<700 ? min(1,low/100)*(low<200 ? 1 : 1-0.6*log(low/200)/log(3.5))
+        : low<2500 ? 0.45 : 0.45*2500/low)*(0.4+scatter(k,7));
+    ) : memset(m,0,8);
+    m+=8; k+=1;
+  );
   body_size=size;
 );
-bowed_size(slider7);
-function bowed_body(force) local(m,speed,sound,v) (
-  m=shell; speed=sound=0;
-  loop(mode_count,
-    v=pf_svf(m,force,m[2],m[3],1);
-    speed+=v*m[4];
-    sound+=v*m[5];
-    m+=6;
-  );
-  // One host sample of coupling delay. The outgoing wave sees the
-  // common bridge velocity in addition to its own inverted reflection.
-  bridge_motion=mobility_gain*speed;
-  air+=air_cut*(force-air);
-  radiated+=radiation_cut*(direct_gain*(force-air)+shell_gain*sound-radiated);
-  radiated;
+function path_read(line,at,distance) local(i,f,a,b,c,d) (
+  i=floor(distance); f=distance-i;
+  a=line[(at-i+1)&wrap]; b=line[(at-i)&wrap]; c=line[(at-i-1)&wrap]; d=line[(at-i-2)&wrap];
+  -a*f*(f-1)*(f-2)/6+b*(f+1)*(f-1)*(f-2)/2-c*(f+1)*f*(f-2)/2+d*(f+1)*f*(f-1)/6;
 );
 
-// Units are velocity increments (force divided by twice string impedance).
-// While stuck the bow imposes its speed. Sliding dissipates work at the
-// contact and weakens the next grip until the rosin cools.
-function bow_force(p,relative,load) local(limit,traction,slip,work) (
-  limit=load*(1-0.21*p[29]);
-  abs(relative)>limit ? p[28]=1
-    : abs(relative)<grip*limit ? p[28]=0;
-  traction=p[28] ? sign(relative)*limit*(0.16+0.13/(1+abs(relative)/limit)) : relative;
-  slip=relative-traction;
-  work=min(1,140*abs(traction*slip));
-  p[29]+=heat_rate*(work-p[29]);
-  traction;
+// String cells: 0 open Hz, 1 period, 2 target period, 3 key slot, 4 key stamp,
+// 5 bow speed, 6 bow weight, 7 direction, 8 stroke strength, 9 finger, 10 held,
+// 11 nut loss, 12 bridge loss, 13 twist, 14 sticking, 15 seconds since the note,
+// 16 vibrato phase, 17 stopped, 18 slur, 19 detune,
+// 20 periods since the hair caught the string, 21 vibrato, 22 bow expression,
+// 23 bite inferred for this note, 24 accent, 25 bow pressure, 26 contact,
+// 27 bite in use.
+function string_for(note,chord) local(i,s) (
+  i=max(0,min(strings-1,floor((note-lowest)/7)));
+  preferred>0 ? i=min(i,preferred-1);
+  // Notes struck together take neighbouring strings, highest note first.
+  while(chord && i>0 && string[32*i+10] && string[32*i+15]<0.03) (i-=1;);
+  i;
 );
-heat_rate=pf_slew(heat_time*steps);
-hair_rate=pf_lowpass(hair_hz);
+function string_alive(s) (s[10] && s[3][0]!=0 && s[3][0]!=4 && s[3][3]==s[4];);
+// Without CC16 the way of playing decides: overlapping notes connect, a gap
+// or a hard key bites as the note starts. Bite shortens the guided start and
+// roughens the hair, for as long as CC16 holds it.
+function bite_for(p,slur) (
+  slur ? 0 : min(1,slider11*0.02*(0.12+0.45*min(1,(clock-sounded_at)/(0.12*srate))
+    +0.35*max(0,(p[4]*p[4]-0.7)/0.3)));
+);
+function string_press(p) local(i,s,held,chord) (
+  chord=clock-pressed_at<0.03*srate;
+  i=held=0; loop(strings,s=string+32*i; s[10]=string_alive(s); held|=s[10]; i+=1;);
+  i=string_for(p[1],chord); s=string+32*i;
+  s[18]=held && !chord && separate==0;
+  !chord && !s[18] ? (stroke=-stroke; stroked_at=clock;);
+  chord ? 0 : pressed_at=clock;
+  s[3]=p; s[4]=p[14]=p[3]; s[7]=stroke; s[8]=p[4]*p[4]; s[10]=1; s[15]=0;
+  // A string that already sounds needs less help than one starting from rest.
+  s[23]=bite_for(p,s[18]);
+  s[27]=pf_gesture(p[2],2,s[23]);
+  s[20]=max(9*s[27],s[18] && abs(s[5])>0.02 ? 4 : 0);
+  // Notes far from the recent register, bass or peak, lean out a little.
+  register==0 ? register=p[1];
+  s[24]=0.97+0.06*rand(1)+0.006*min(14,abs(p[1]-register));
+  register+=0.2*(p[1]-register);
+  s[17]=p[1]>lowest+7*i;
+  s[19]=s[17] ? 0.0012*(rand(2)-1) : 0;
+);
 
 @block
-pf_layer_block(slider4,10,100,slider5,slider6);
-slider7!=body_size ? bowed_size(slider7);
-pressure=0.03+0.003*slider2;
-contact=slider3*0.01;
+level_target=pf_gain(slider6);
+preferred=slider8; separate=slider9;
+slider7!=body_size ? body_shape(slider7);
+bow_speed=slider1*0.0074;
+attack_step=1000/(slider4*srate); lift=1-exp(-3000/(slider5*srate));
+vibrato=slider10*0.02*8.98/30;
+pf_midi_block();
 
 @sample
-pf_layer_begin(1);
-p=sum=0; buf=paths; back=returns;
-loop(voices,
-  p[0] ? (
-    p[14]!=p[3] ? (
-      memset(back,0,5);
-      p[28]=p[29]=0; // sliding flag and normalized contact heating
-    );
-    period=steps*pf_path_period(p);
-    p[27]+=(4.6+0.012*p[1])/srate; p[27]>=1 ? p[27]-=1;
-    depth=wheel_smooth[p[2]];
-    depth>0.00001 ? period*=pf_cents(28*depth*sin(2*$pi*p[27]));
-    amp=pf_layer_envelope(p);
-    // Vary the grip, not the pitch. Let the bow lift off at release.
-    p[26]+=hair_rate*(pf_noise()-p[26]);
-    drive=slider1*0.01*amp;
-    load=bow_load*pressure*(0.42+0.58*amp)*(1+0.032*p[26]);
-    p[0]==4 ? load*=p[5];
-    bridge=max(2,0.5*period*contact);
-    nut=max(2,period-2*bridge);
-    force=0;
-    loop(steps,
-      incident=pf_return(p+16,buf,bridge,bridge_loss,period);
-      outgoing=bridge_motion*amp-0.987*incident;
-      force+=(incident-outgoing)/steps;
-      a=pf_return(back,buf+2*path_size,bridge,bridge_loss,period);
-      pf_send(back,buf+2*path_size,outgoing);
-      b=-0.996*pf_return(p+21,buf+path_size,nut,nut_loss,period);
-      friction=bow_force(p,drive*contact-a-b,max(0.000001,load));
-      pf_send(p+16,buf,b+friction);
-      pf_send(p+21,buf+path_size,a+friction);
-    );
-    sum+=force*amp;
-  );
-  buf+=3*path_size; back+=5; p+=stride;
+pf_midi_events();
+clock+=1; level+=wheel_rate*(level_target-level);
+age!=last_press ? (
+  p=0; loop(voices,p[0] && p[14]!=p[3] ? string_press(p); p+=stride;);
+  last_press=age;
 );
-spl0=spl1=bowed_body(sum)*layer_gain;
+hair+=hair_rate*(rand(2)-1-hair); grain=hair*hair_gain;
+tremor+=tremor_rate*((rand(2)-1)*tremor_gain-tremor);
+p=0; loop(voices,p[0]==4 ? p[0]=0; p+=stride;);
+force=0; s=string; line=paths; at=clock&wrap; i=0;
+loop(strings,
+  p=s[3];
+  s[10]=string_alive(s);
+  s[10] ? sounded_at=clock;
+  s[15]+=1/srate;
+  s[9]+=finger_rate*(s[17]-s[9]);
+  s[10] ? (
+    ch=p[2]; hz=p[12]*srate*pf_semitones(pf_bend(ch));
+    // Long notes warm up and one bow swells, then eases, unless CC1 or CC11 say.
+    age_s=(clock-stroked_at)/srate;
+    s[21]+=wheel_rate*(pf_gesture(ch,0,vibrato*max(0,min(1,(s[15]-0.08)*3.3))
+      *(1+0.4*max(0,min(1,s[15]-0.5))))-s[21]);
+    s[22]+=wheel_rate*(pf_gesture(ch,1,s[24]*(0.84+0.16*min(1,age_s/0.7)-0.12*max(0,min(1,(age_s-1.2)/2.5))))-s[22]);
+    s[27]+=wheel_rate*(pf_gesture(ch,2,s[23]*exp(-16*s[15]))-s[27]);
+    s[25]+=wheel_rate*(100*pf_gesture(ch,3,slider2*0.01)-s[25]);
+    s[26]+=wheel_rate*(100*pf_gesture(ch,4,slider3*0.01)-s[26]);
+    s[17] ? (
+      s[16]+=(5.4+0.25*tremor)/srate; s[16]-=floor(s[16]);
+      hz*=1+s[19]+30*s[21]*0.00057762*sin(2*$pi*s[16]);
+    ) : s[16]=0;
+    s[2]=srate/hz;
+    strength=s[8]*s[22];
+    goal=s[7]*bow_speed*strength;
+    // Turn the bow quickly, then build the new stroke at the Attack rate.
+    s[5]*goal<0 ? (
+      s[5]*=1-turn_rate;
+      abs(s[5])<0.01 ? s[5]=0;
+    ) : (
+      step=(0.03+abs(goal))*attack_step*(s[18] ? 4 : 1+1.5*s[27]);
+      s[5]+=max(-step,min(step,goal-s[5]));
+    );
+    s[6]+=bow_rate*(0.65+0.5*strength-s[6]);
+  ) : (
+    s[5]*=1-lift; s[6]*=1-lift;
+  );
+  s[1]+=finger_rate*(s[2]-s[1]);
+  nut_pole=open_pole+(finger_pole-open_pole)*s[9];
+  period=s[1]-nut_pole/(1-nut_pole)-bridge_delay;
+  // The bow follows the hand part of the way towards the bridge.
+  place=min(0.24,0.060036*2^((s[26]-50)/60)*sqrt(srate/s[1]/s[0])*(1+0.035197*tremor));
+  from_nut=path_read(line,at,period*(1-place)-1);
+  from_bridge=path_read(line+path,at,period*place-1);
+  s[11]=(1-nut_pole)*from_nut+nut_pole*s[11];
+  s[12]=(1-bridge_pole)*from_bridge+bridge_pole*s[12];
+  down=-s[11]*(1-bend_loss*(1+s[9])*65*pitch*s[1]/srate);
+  up=bridge-s[12];
+  force+=2*string_impedance[i]*s[12];
+  pull=0;
+  s[6]>0.001 ? (
+    speed=s[5]*(1+(0.017181+0.3*max(0,s[27]-0.25))*grain);
+    // Weight follows speed inside the range where the string slips once a cycle.
+    // Pressing a third harder than this already pulls the pitch away.
+    weight=s[6]*bow_weight*2^((s[25]-50)/(s[25]>50 ? 155 : 40))*(1+4*s[27]*exp(-16*s[15]))*2*(abs(s[5])+0.004)/(place*(static_grip-sliding_grip))
+      *max(0,(1+0.10877*tremor)*(1+0.001072*grain));
+    give=0.5*(1+twist);
+    moving=down+up-0.5*twist*s[13];
+    pull=(speed-moving)/give;
+    s[20]<9 && s[5]*s[7]>0 ? (
+      // A trained hand makes the string slip once a period from the very first
+      // one, then friction alone decides. Bite skips part of this help.
+      s[20]+=1/s[1]; phase=s[20]-floor(s[20]);
+      s[14]=phase<1-1.25*place;
+      s[14] ? 0 : pull=sign(speed-moving)*weight*sliding_grip;
+    ) : s[14] && abs(pull)<=static_grip*weight ? 0 : (
+      gap=abs(moving-speed);
+      b=slip_speed-gap+give*weight*sliding_grip;
+      d=b*b-4*slip_speed*(give*weight*static_grip-gap);
+      slide=d<0 ? -1 : (sqrt(d)-b)*0.5;
+      slide<=0 ? (
+        s[14]=1; pull=max(-static_grip*weight,min(static_grip*weight,pull));
+      ) : (
+        s[14]=0;
+        pull=sign(speed-moving)*weight*(sliding_grip+(static_grip-sliding_grip)*slip_speed/(slip_speed+slide));
+      );
+    );
+  ) : s[14]=0;
+  // The string rolls under the bow, then springs back.
+  s[13]+=(1-exp(-2*$pi*6.5433/s[1]))*(pull-s[13]);
+  next=(at+1)&wrap;
+  line[next]=up+0.5*pull; line[path+next]=down+0.5*pull;
+  s+=32; line+=2*path; i+=1;
+);
+kick=force-force_2; force_2=force_1; force_1=force;
+left=right=bridge=0; m=body;
+loop(modes,
+  v=m[4]*kick+m[2]*m[0]+m[3]*m[1];
+  m[1]=m[0]; m[0]=v;
+  left+=m[5]*v; right+=m[6]*v; bridge+=m[7]*v;
+  m+=8;
+);
+spl0=left*level; spl1=right*level;

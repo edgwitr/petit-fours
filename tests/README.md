@@ -36,7 +36,7 @@
 | MIDI 比較 | `python3 -B tests/midi_compare.py` | MIDI.RPP を先頭から再生。先頭トラックの QA output が PASS 6 events。右表はスクリプトの順に件数と先頭 2 イベント。SnapTest.RPP で両配色・2 幅を確認 |
 | 単体製品 | `python3 -B tests/standalone.py` | 出力された RPP を開き、保存・再読込・再保存してから同じコマンドに `--check RPPのパス` を追加 |
 | 物理モデル | `python3 -B tests/physical.py 48000` | 楽器ごとに出力された RPP を開き、FX の検査結果を見る |
-| Cello | `python3 -B tests/cello.py 48000` | REAPER を終了してから実行。書き出した音の音程、強弱、CC11・16・17・18、スラー、和音、左右差、余韻を測る |
+| Violin・Viola・Cello | `python3 -B tests/bowed.py violin 48000`（`viola`、`cello` も） | REAPER を終了してから実行。書き出した音の音程、強弱、CC11・16・17・18、スラー、和音、左右差、余韻を測る |
 | Piano | `python3 -B tests/piano.py 48000` | REAPER を終了してから実行。全 88 鍵の音量の揃い、強弱、音程、減衰、連打、ペダルと 70 鍵の発音、ノブの両端での安定を測る |
 | Patisserie の Lua | `lua tests/patch.lua` | 同梱プリセットの往復がバイト単位で一致すること、24 素材、誤記と循環の拒否、書き換え、素材の引き継ぎ、失敗時の復元。REAPER の代わりに保存データだけを持つ模型を使う |
 | Patisserie の Lua（実機） | REAPER で [patch_reaper.lua](patch_reaper.lua) を実行 | Patch PASS。新規作成、書き換え、Undo / Redo、保存と再読込、全 24 素材。最後に不正な値を渡し、音源が拒否することも確認 |

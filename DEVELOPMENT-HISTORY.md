@@ -2,6 +2,14 @@
 
 以下の進捗、候補、保留事項は整理前のもの。現在の優先順位と未完了の作業は [開発ロードマップ](ROADMAP.md) を参照。
 
+## Violin と Viola を Cello の模型へ（2026-12-26）
+
+Cello の弦・駒・胴・弓を [bowed.jsfx-inc](Effects/bowed.jsfx-inc) に移し、3 つの楽器で共有した。楽器ごとに違うのは、開放弦、胴の大きさ、弦の損失、弓の重さ、低い 7 つの共鳴、放射の 15 点の曲線だけ。乱数を固定した Cello の出力は、移す前と波形まで一致した。
+
+Violin の曲線は [tonejs-instruments](https://www.npmjs.com/package/tonejs-instrument-violin-wav) の 15 音（CC BY 3.0）を分析して決めた。最大 40 本の倍音の強さを比べた差は平均 4.0 dB。録音は同梱していない。Viola は手元に録音がなく、同じ曲線を胴の大きさの比 1.27 で下げた推定。
+
+Violin で弓圧を強めると音程が最大 100 セント下がったため、弓の重さを楽器ごとの値にした。強めても下がるのは 20 セント以内。Violin と Viola のつまみは Cello と同じ 11 個になり、CC も共通。Contact の値の意味が変わり、和音は 1 弦 1 音の 4 声になった。両方とも未試聴。
+
 ## Piano の強弱（2026-12-26）
 
 作り直した Piano は、強く弾いても明るくならなかった。C4 を弱打から最強打まで変えると、実録では 2〜5 kHz の比率が約 27 dB 増えるのに 8 dB しか増えない。実録の素材は録音時に音量差が縮められていて、その音量にハンマーの速さを合わせたのが原因。層ごとの録音音量を切り離して当て直し、ハンマーの速さをベロシティに比例させた。同じ比較で約 24 dB になった。
@@ -39,7 +47,7 @@ Hammer・Strike・Decay・Stiffness は 50 が中央の値になり、Decay の�
 
 弓の下の弦の速さを調べると、弓の返しに約 60 ms、次の弓が乗るまでさらに約 50 ms かかり、その間は 1 周期に何度も細かく滑っていた。返しを時定数 8 ms に速め、最初の 9 周期だけ滑る時点を 1 周期に 1 回へ導く。以後は摩擦だけで決まる。鳴っている弦へのスラーでは残り 5 周期だけ導く。
 
-[cello.py](tests/cello.py) の短い連打で、発音 50〜140 ms の倍音と倍音間の比は平均 11.7 → 28.5 dB。導く長さを 7・8・10・12 周期とも比べた。短いと濁りが戻り、長いと YAMNet の Cello の値が下がったため 9 とした。検査は 24 dB を下限にする。改善後の音は未試聴。
+[cello.py（現 bowed.py）](tests/bowed.py) の短い連打で、発音 50〜140 ms の倍音と倍音間の比は平均 11.7 → 28.5 dB。導く長さを 7・8・10・12 周期とも比べた。短いと濁りが戻り、長いと YAMNet の Cello の値が下がったため 9 とした。検査は 24 dB を下限にする。改善後の音は未試聴。
 
 ## Cello の作り直し（2026-12-26）
 
@@ -57,7 +65,7 @@ Hammer・Strike・Decay・Stiffness は 50 が中央の値になり、Decay の�
 
 [Prelude](Examples/Prelude.RPP) は全 42 小節に広げた。音符とスラーは [Jan Vogler 版](https://tonebase-cello-client.s3.amazonaws.com/enrichment/editions/bach_-_cello_suite_no._1_in_g_major_--_jan_vogler_-_tonebase_cello_edition.pdf#page=1)の音符の座標から読み取り、指番号は使っていない。抑揚とテンポは自作。
 
-[bowed.jsfx-inc](Effects/bowed.jsfx-inc) からチェロ専用の処理を外し、353 行を 117 行にした。Violin と Viola の出力は変更前と完全に一致。[cello.py](tests/cello.py) は 44.1・48・96 kHz で合格（Linux 版 REAPER 7.86）。画面は Chocolat と Whipped Cream の通常幅と狭い幅を確認した。
+[bowed.jsfx-inc](Effects/bowed.jsfx-inc) からチェロ専用の処理を外し、353 行を 117 行にした。Violin と Viola の出力は変更前と完全に一致。[cello.py（現 bowed.py）](tests/bowed.py) は 44.1・48・96 kHz で合格（Linux 版 REAPER 7.86）。画面は Chocolat と Whipped Cream の通常幅と狭い幅を確認した。
 
 ## Cello の抑揚（2026-12-26）
 

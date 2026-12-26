@@ -3,35 +3,40 @@ options:gmem=PetitFoursTheme
 tags: instrument bowed string
 <? include("recipe.jsfx-inc"); ?>
 <?
-control(1,"Speed (%)",64,0,100,1,"");
-control(2,"Pressure (%)",62,0,100,1,"");
-control(3,"Contact (%)",22,10,45,1,"");
-control(4,"Attack (ms)",31,1,500,1,":log");
-control(5,"Release (ms)",215,20,3000,1,":log");
+control(1,"Speed (%)",50,0,100,1,"");
+control(2,"Pressure (%)",50,0,100,1,"");
+control(3,"Contact (%)",50,0,100,1,"");
+control(4,"Attack (ms)",45,5,500,1,":log");
+control(5,"Release (ms)",60,10,1000,1,":log");
 control(6,"Level (dB)",-13,-48,0,1,"");
-control(7,"Body (%)",49,0,100,1,"");
+control(7,"Body (%)",50,0,100,1,"");
+control(8,"String",0,0,4,1,"{Auto,G,D,A,E}");
+control(9,"Bow",0,0,1,1,"{Auto,Separate}");
+control(10,"Vibrato (%)",50,0,100,1,"");
+control(11,"Bite (%)",50,0,100,1,"");
 ?>
 import math.jsfx-inc
 import osc.jsfx-inc
-import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
-import layer-voice.jsfx-inc
-import waveguide.jsfx-inc
-import filter.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
 out_pin:Right
 
 @init
-pf_layer_init(slider6,32);
-steps=4; bridge_loss=0.055; nut_loss=0.025;
-bow_load=0.87; grip=0.78; heat_time=0.001; hair_hz=4400;
-air_q=16; scale_base=1.41; scale_range=0.003; bridge_scale=0.61;
-mobility_gain=0.005; direct_gain=0.52; shell_gain=0.99; radiation_hz=5600;
+pf_midi_init(8,16,0);
+lowest=55; pitch=2.6; modes=84;
+open_pole=0.03; finger_pole=0.1; bridge_pole=0.16; // At 48 kHz.
+bow_weight=0.36;
+string_impedance=pf_reserve(4); mem_set_values(string_impedance,1,0.85,0.72,0.65);
+body_low=pf_reserve(7); mem_set_values(body_low,276,330,405,466,545,620,700);
+curve_hz=pf_reserve(15); mem_set_values(curve_hz,195,240,280,360,440,540,680,900,1200,1600,2200,3000,4200,6000,9000);
+curve_db=pf_reserve(15); mem_set_values(curve_db,-24.7,-13.0,-5.3,-9.8,2.5,4.4,-4.9,-0.5,-2.9,-11.0,-5.3,-4.1,-4.0,-12.4,-16.3);
 <? include("bowed.jsfx-inc"); ?>
 
-@gfx 604 220
-ui_begin(604,220,"VIOLIN","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
+@gfx 604 310
+strcpy(#ui_hint,"CC1 Vibrato    CC11 Bow    CC16 Bite    CC17 Pressure    CC18 Contact");
+ui_begin(604,310,"VIOLIN","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
+name_1="G"; name_2="D"; name_3="A"; name_4="E";
 <? include("bowed-panel.jsfx-inc"); ?>

@@ -6,7 +6,7 @@ from probe_project import LocalProject
 rate = int(sys.argv[1]) if len(sys.argv)>1 else 0
 trial = LocalProject('Physical')
 for name in PHYSICAL:
-    if name in ('bonbon-cello', 'bonbon-piano'): continue # See cello.py and piano.py.
+    if name in ('bonbon-violin', 'bonbon-viola', 'bonbon-cello', 'bonbon-piano'): continue # See bowed.py and piano.py.
     code = host_sections(fx/(name+'.jsfx')).split('@gfx')[0]
     header, rest = code.split('@block')
     block, sample = rest.split('@sample')
@@ -17,7 +17,7 @@ for name in PHYSICAL:
     sample = sample.replace('spl0=spl1=', 'qa_out=')
     header = header.replace(code.splitlines()[0], 'desc:Physical QA '+name)
     # Check the body independently of the string and the release envelope.
-    body_tick = 'bowed_body' if 'function bowed_body(' in header else 'pf_body_tick'
+    body_tick = 'pf_body_tick'
     if name == 'bonbon-bow':
         body_tick = 'bow_radiate'
         header = header.replace('  bow_sound(low,high);','  qa_muted ? 0 : bow_sound(low,high);')
@@ -31,7 +31,7 @@ for name in PHYSICAL:
       qa_i+=1;
     );
     !(qa_tail>0.00001 && qa_late<0.000001) ? qa_bad=1;
-    """ if name == 'bonbon-bow' or 'pf_body_init(' in header or 'function bowed_body(' in header else ''
+    """ if name == 'bonbon-bow' or 'pf_body_init(' in header else ''
     expression = ''
     if name == 'bonbon-mallet':
         # At fixed velocity and strike point, compare the second mode and
@@ -258,7 +258,7 @@ for name in PHYSICAL:
       qa_results[6+qa_v]=qa_prev=qa_rms; qa_v+=1;
     );
 """
-    pitches = {'bonbon-violin': (62,76,90)}.get(name, (40,64,88))
+    pitches = (40,64,88)
     rows = len(pitches)
     notes = ''.join(f'qa_notes[{i}]={note};' for i,note in enumerate(pitches))
     test = header+f'''
