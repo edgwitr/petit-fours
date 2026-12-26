@@ -31,6 +31,8 @@
 
 ## Patisserie と発音管理
 
+- [ ] [Lua の音色](Actions/README.md#patisserie-を-lua-で組む)を実機で確認。新規作成、書き換え、Undo、画面で編集した音色の書き出し、素材を入れた Chocolate の並び替え。
+- [ ] Chocolate の In を 99.9% にして保存し、開き直す。32 ビット保存で 99.9000015 になり、読込時の上限 99.9 を超えて音色全体が拒否される可能性がある。
 - [ ] Kitchen Scale の入力と Route to、ペダル、再打鍵、保存再読込、Chiffon Cake 経由の直流、切替の段差と実際の Undo / Redo を確認。
 - [ ] 通常版と検査用 64 枠版で満杯時の交換、取消、素材とマクロ、保存、履歴、余韻、下流の保持値を照合。Pie Divider の Follow は Song と声別で途中再生・ループ・途中打鍵・再開を比べる。配線図と一覧の使い勝手も確認。
 - [ ] [Gate と CV](Design/Patisserie.md#gate-と-cv-の統合を判断する)。48 / 96 kHz で 5 ms の切れ目、同一サンプルの再打鍵とペダルを使い、平滑前後、声の世代、Cream Puff・Chocolate・Piping Bag・Plate を記録。任意 CV → Plate Gate と Measuring Spoon 経由を試験版で比較し、型としきい値を別々に判断する。
@@ -45,6 +47,8 @@
 - [ ] [Lua 設定](Actions/README.md#lua-で操作を組み合わせる)の Vim キー表を標準・独自・未割当・競合に分ける。モーダル操作は個人環境で無効のまま比較。PC 鍵盤演奏の入口は暫定 m、i は編集用。Waffle の MIDI 編集キーは維持。
 
 ## 試聴を再開したら
+
+比較と採点は[試聴の一巡](tests/README.md#試聴の一巡)を使う。初回は REAPER の自動書き出し、Blind.RPP の再生、実録の頭出しを確認する。
 
 ### 物理モデリング
 

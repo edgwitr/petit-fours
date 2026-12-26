@@ -2,13 +2,21 @@
 
 以下の進捗、候補、保留事項は整理前のもの。現在の優先順位と未完了の作業は [開発ロードマップ](ROADMAP.md) を参照。
 
+## Patisserie の Lua と試聴の記録（2026-12-26）
+
+[patch.lua](Actions/patch.lua) で Patisserie の音色を[名前付きの表](Actions/README.md#patisserie-を-lua-で組む)から組み立て、画面で作った音色を同じ形に書き出せるようにした。保存形式は v6 のまま。端子と範囲は Effects の宣言を読み、Lua 側に写しを持たない。REAPER 標準の API は FX のパラメータだけを扱い、配線は保存データの中にあるため独自に実装した。
+
+[listen.py](tests/listen.py) は変更前後の音源を書き出し、名前を隠した比較用の曲と採点表を作る。点数は Design/Listening.csv に残す。使い方は[試聴の一巡](tests/README.md#試聴の一巡)を参照。
+
+パターンを書き出す Macaron.lua（旧 Biscuit.lua）と Lua の入口 `pf.macaron()` を削除した。REAPER に登録済みなら Action List から外す。書き出し済みの MIDI とセルには影響しない。
+
+Lua 5.4 と Python の検査は合格。どちらも REAPER の実機では未確認。
+
 ## ファイル名を採用名に統一（2026-12-26）
 
 製品の JSFX、同梱 RPL、製品別の共有ファイルを採用名に揃えた。小文字にし、空白はハイフンにする。JSFX の処理、RPL の中身、ホストの保存 ID は変更なし。同梱曲、Actions、検査、文書のリンクも更新した。以下の履歴のリンクは新しいファイルを指す。
 
 素材抽出と Pantry の同期は、FX 名の判定がハイフンに対応していなかったため修正した。
-
-パターンを書き出す Actions/Biscuit.lua は Macaron.lua に、Lua の入口 `pf.biscuit()` は `pf.macaron()` に改名した。REAPER に登録済みなら登録し直す。
 
 以前の曲と FX チェーンは自動移行しない。**旧名のいくつかは別の製品の新名になった**ため、差し替えないとエラーにならず違う FX が開く。例えば旧 `macaron.jsfx` はピッチシフト、新 `macaron.jsfx` はドラムマシン。該当する名前は太字で示す。一括置換では順番に置き換えず、全体を一度に変換する。
 

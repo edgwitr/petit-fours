@@ -37,6 +37,8 @@
 | 単体製品 | `python3 -B tests/standalone.py` | 出力された RPP を開き、保存・再読込・再保存してから同じコマンドに `--check RPPのパス` を追加 |
 | 物理モデル | `python3 -B tests/physical.py 48000` | 楽器ごとに出力された RPP を開き、FX の検査結果を見る |
 | ピアノの負荷 | `python3 -B tests/piano_load.py --velocity 90` | 48 / 96 kHz の各 RPP で 16 声、ペダル有無の負荷とピークを確認 |
+| Patisserie の Lua | `lua tests/patch.lua` | 同梱プリセットの往復がバイト単位で一致すること、24 素材、誤記と循環の拒否、書き換え、素材の引き継ぎ、失敗時の復元。REAPER の代わりに保存データだけを持つ模型を使う |
+| 試聴の一巡 | `python3 -B tests/listen_check.py` | 合成音で AIFF の読込、立ち上がり、音量、名前の秘匿、採点と記録を検査。使い方は[下記](#試聴の一巡) |
 | ピアノの試聴 | `python3 -B tests/piano_attack.py` | 音が出る。比較する JSFX のパスを末尾に追加できる |
 
 ## 検査用 JSFX の置き場所
@@ -46,6 +48,24 @@
 新しい検査は、マスターに送らない FX チェーンなら `muted`、単音付きなら `note` を使う。インストール済み製品の検査には従来の `project` を使う。[REAPER のプロジェクト内 JSFX](https://www.reaper.fm/download-old.php?ver=5x) を使うため、保存後も RPP と Effects は同じフォルダに置く。
 
 [IR 移設試験](portable_ir.py) は Import OK を確認して上書き保存し、タブを閉じてから `python3 -B tests/portable_ir.py --check 保存先.RPP` を実行する。元の検査用 WAV は拡張子を .offline に変更する。移設先には RPP、検査用 JSFX と元のプロジェクト内の依存ファイルだけをコピーする。移設先のトラック FX で Restore OK、relative 0、absolute 0 を確認する。自動検査では WAV から保存状態を組み立ててコピー範囲を検査する。REAPER での保存・復元は別途確認する。
+
+## 試聴の一巡
+
+係数を変えたら、コミットする前に実行する。最後にコミットした版と作業中の版を比べる。
+
+```sh
+python3 -B tests/listen.py make bonbon-piano --label "低音の倍音を 40 本に" \
+  --notes 24,36,48 --velocities 40,90 --reference Examples/Media/Steinway-B
+```
+
+1. REAPER を終了してから実行する。両方の版を REAPER で書き出し、Blind.RPP と Scores.csv を作る。REAPER の場所が標準と違うときは環境変数 `REAPER` に実行ファイルを指定する。見つからないときは、表示された 2 つの Render.RPP を手で書き出し、`listen.py mix フォルダ` を実行する。
+2. Blind.RPP を聴く。試行ごとに Ref（実録）、A、B の順。鍵の順序と A・B の割り当ては毎回混ぜ、音量は揃えてある。
+3. Scores.csv に 0〜100 点と感想を書く。迷った試行は A・B とも空欄でよい。
+4. `python3 -B tests/listen.py log フォルダ` で正体と点差を表示し、Design/Listening.csv に足す。採用した変更と一緒にコミットする。
+
+音源のつまみだけを比べるなら `--old-settings` と `--settings` に値を並べる。以前の版と比べるなら `--old コミット`。実録は index.csv に MIDI、Dynamic（pp / mf / ff か強さの数値）、File を書いたフォルダを渡す。一つのファイルに複数の音が入っているときは Start 列に開始秒を書く。無い鍵は Ref なしで比べる。
+
+自動で止めるのは無音、クリップ、途中で切れた書き出しだけ。音の良し悪しは数値で判定しない。各音は初期設定で 2 秒、離鍵後の余韻は比べない。フォルダは Git の対象外の Examples/Media/Listening に作る。
 
 ## 画面操作の保存と復元
 
