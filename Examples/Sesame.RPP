@@ -10,7 +10,7 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/wafer.jsfx" ""
+      <JS "petit-fours/muffin-tin.jsfx" ""
         2 0 -
       >
       <JS_SER
@@ -20,7 +20,7 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/cinnamon.jsfx" ""
+      <JS "petit-fours/cream-horn.jsfx" ""
         0 0 5 80 95 180 -18 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       <PROGRAMENV 0 0
@@ -29,22 +29,22 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/flake.jsfx" ""
+      <JS "petit-fours/egg-separator.jsfx" ""
         - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/caramel.jsfx" ""
+      <JS "petit-fours/creme-brulee.jsfx" ""
         - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/milk.jsfx" ""
+      <JS "petit-fours/whisk.jsfx" ""
         - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/batter.jsfx" ""
+      <JS "petit-fours/hand-mixer.jsfx" ""
         0 50 50 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       <PROGRAMENV 0 0

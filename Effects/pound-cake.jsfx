@@ -1,0 +1,31 @@
+desc:Petit Fours Gain - Pound Cake
+options:gmem=PetitFoursTheme
+<? include("recipe.jsfx-inc"); ?>
+<? include("recipe-pound-cake.jsfx-inc"); ?>
+import math.jsfx-inc
+import panel.jsfx-inc
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+gain = target = pf_gain(slider1);
+smooth = pf_slew(0.01);
+
+@block
+// Read GUI and host changes on the audio thread, once per block.
+target = pf_gain(slider1);
+
+@sample
+gain += (target - gain) * smooth;
+spl0 *= gain;
+spl1 *= gain;
+
+@gfx 440 210
+ui_begin(440,210,"POUND CAKE","STEREO GAIN",1,0.89,0.69,0.44706,0.28235,0.13333);
+
+ui_panel(14,50,412,124);
+<? knob(1,103,111,"Gain","%.1f dB",0); ?>;
+ui_caption(225,85,"AMPLITUDE");
+ui_ink(); sprintf(#ui_ratio,"%.1f %%",100*pf_gain(slider1)); ui_text(282,121,#ui_ratio,2,1);

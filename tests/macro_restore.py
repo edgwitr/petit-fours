@@ -18,15 +18,15 @@ def verify(synth,rack):
 if sys.argv[1]=='--check':
     path=Path(sys.argv[2])
     text=path.read_text()
-    assert 'petit-fours/assort.jsfx' in text and 'petit-fours/charlotte.jsfx' in text
+    assert 'petit-fours/dobos-torte.jsfx' in text and 'petit-fours/sweets.jsfx' in text
     verify(*(s for s in read_states(text) if len(s)>160))
     print('Sweets and Stepped Filter edits restored')
 else:
     a,b=map(Path,sys.argv[1:])
     left,right=a.read_text(),b.read_text()
     verify(next(read_states(left)),next(read_states(right)))
-    left=left.replace('charlotte-routing-check.jsfx','charlotte.jsfx')
-    right=right.replace('assort-stripe-check.jsfx','assort.jsfx')
+    left=left.replace('charlotte-routing-check.jsfx','sweets.jsfx')
+    right=right.replace('assort-stripe-check.jsfx','dobos-torte.jsfx')
     assert 'MAINSEND 0' in left and 'MAINSEND 0' in right
     with tempfile.NamedTemporaryFile(mode='w',prefix='MacroRestore',suffix='.RPP',delete=False) as f:
         f.write(left.removesuffix('>\n')+'  <TRACK '+right.split('  <TRACK ',1)[1])

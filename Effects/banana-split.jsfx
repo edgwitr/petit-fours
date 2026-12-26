@@ -1,0 +1,43 @@
+desc:Petit Fours Crossover - Banana Split
+options:gmem=PetitFoursTheme
+tags: stereo crossover
+<? include("recipe.jsfx-inc"); ?>
+<? include("recipe-banana-split.jsfx-inc"); ?>
+import math.jsfx-inc
+import dynamics.jsfx-inc
+import filter.jsfx-inc
+import delay.jsfx-inc
+import bands.jsfx-inc
+import panel.jsfx-inc
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+memset(0,0,<? printf("%d",current[2]); ?>);
+size=ceil(0.03*srate)+4;
+slew=pf_slew(0.008); first=1;
+
+decay=exp(-8/srate);
+@block
+target1=log(slider1/30)/log(18000/30);
+target2=(slider2-(0))/200;
+target3=(slider3-(0))/200;
+
+@sample
+<? smooth_targets(3); ?>
+fx.pf_crossover(0,spl0,spl1,v1,v2,v3);
+spl0=fx.left; spl1=fx.right;
+peak_l=pf_peak_hold(peak_l,spl0,decay); peak_r=pf_peak_hold(peak_r,spl1,decay);
+
+@gfx 530 280
+ui_begin(530,280,"BANANA SPLIT","CROSSOVER",0.62,0.85,1,0.12,0.35,0.55);
+ui_panel(14,52,502,64);
+ui_ink(); ui_text(265,72,"Low + High at 100% restores the input",1,1);
+ui_color(); ui_box(26,91,478*min(1,peak_l),5);
+ui_orange(); ui_box(26,100,478*min(1,peak_r),5);
+ui_panel(14,125,502,118);
+<? knob(1,98,186,"Split","%.0f Hz",1); ?>;
+<? knob(2,265,186,"Low","%.0f %%",0); ?>;
+<? knob(3,432,186,"High","%.0f %%",0); ?>;

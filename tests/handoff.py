@@ -18,7 +18,7 @@ shutil.copytree(source.parent/'Media',root/'Pool')
 (root/'Copy').mkdir()
 scope='PF'+root.name.replace('-','')
 (root/'scope').write_text(scope)
-code=host_sections(fx/'charlotte.jsfx').replace('gmem=PetitFoursTheme','gmem='+scope)
+code=host_sections(fx/'sweets.jsfx').replace('gmem=PetitFoursTheme','gmem='+scope)
 code=code.split('@gfx ')[0]+'''
 gmem[950]=pf_clip(1)[0];
 gmem[951]=pf_ir_length;

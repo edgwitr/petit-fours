@@ -1,20 +1,13 @@
 <?
-control(1,"Pre-delay (ms)",24,0,150,1,"");
-control(2,"Decay (s)",3.2,0.2,12,0.1,"");
-control(3,"Damping (Hz)",5600,600,16000,1,":log");
-control(4,"Mix (%)",28,0,100,1,"");
-unit(14,"Pavlova","Reverb",0,0,0,0);
-field(0,1,"Pre-delay",-30,0);
-field(1,2,"Decay",-31,0);
-field(2,4,"Mix",-2,0);
-field(3,3,"Damping",-32,1);
+control(1,"Split (Hz)",6200,2000,12000,1,":log");
+control(2,"Threshold (dB)",-28,-48,0,0.1,"");
+control(3,"Range (dB)",6,0,18,0.1,"");
+unit(28,"Mousse","De-esser",16,0,0,0);
+field(0,1,"Split",-50,1);
+field(1,2,"Threshold",-18,0);
+field(2,3,"Range",-49,0);
 _suppress=rack_pass!=2;
 ?>
-room.pf_room_load(slot,fresh);
-// Refresh expensive decay coefficients every 32 samples.
-!b[5] ? room.pf_room_set(150*a,0.2+11.8*d,600*(80/3)^h1,100*w);
-b[5]=(b[5]+1)&31;
-room.pf_room_tick(x,y);
-room.pf_room_store(slot);
-u=room.out_l; v=room.out_r; w=1;
+bands.pf_deess(slot,x,y,a,d,w);
+u=bands.left; v=bands.right; w=1;
 <? _suppress=0; finish(); ?>

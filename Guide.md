@@ -1,6 +1,6 @@
 # Petit Fours 操作ガイド
 
-FX 追加画面では全製品が `Petit Fours 機能名 - 採用名` の順で並びます。例えば `Petit Fours Compressor - Fudge`、`Petit Fours Poly synth - Madeleine` です。古い名前が残るときは FX 追加画面で F5 を押して一覧を更新してください。既存の曲や FX チェーンの読み込みに使うファイル名は変更していません。[表示名とファイル名の対応表](Effects/Recipe.md) から確認できます。
+FX 追加画面では全製品が `Petit Fours 機能名 - 採用名` の順で並びます。例えば `Petit Fours Compressor - Fudge`、`Petit Fours Poly synth - Madeleine` です。古い名前が残るときは FX 追加画面で F5 を押して一覧を更新してください。ファイル名も採用名に揃えました。以前の曲や FX チェーンは旧ファイル名を参照しているため、[対応表](DEVELOPMENT-HISTORY.md#ファイル名を採用名に統一2026-12-26)を見て差し替えてください。[表示名とファイル名の対応表](Effects/Recipe.md) から確認できます。
 
 旧 Fold からの移行では、旧 Batter の A・B を Hand Mixer の A + B モードの第 2・第 3 パラメーターに設定し直します。
 
@@ -70,6 +70,8 @@ Rice は内蔵の Ceramic Cup ですぐに鳴る。波形に WAV を落とすと
 Sweets で別々の発振器を組み合わせるなら Butter の Linear FM を使う。オペレーターの接続を編集するなら Sugar Plum、16 倍音を個別に調整するなら Baklava を選ぶ。
 
 ### 部品と配線
+
+音色を文字で組み立てるには [Lua の書き方](Actions/README.md#patisserie-を-lua-で組む) を参照。画面で作った音色も Lua に書き出せる。
 
 **PF Clocked Steps** を FX 上部のプリセット欄で選び、Auto の Run を押す。Pie Divider が 8 分割の 1・4・7 番目で Funnel を切り替え、Butter の三角波が C3 と C4 の間を滑る。Macro 1 は打数、Macro 2 は上下の移動時間。プリセットを選ぶと配線ごと入れ替わるので、編集中のパッチは先に別名で保存しておく。
 
@@ -200,11 +202,11 @@ Hand Mixer の入力に Butter と Cream をつなぎ、Muffin Tin の出力で�
 
 鍵盤から弾く音源は REAPER の FX ブラウザで Madeleine（旧 Sprout）、Palmier（旧 Sorbet、Mint）、Lamington（旧 Coconut）、Cream Horn（旧 Cream）、Truffle（旧 Slice）を探す。旧名が残る場合は FX → Scan for new plugins で更新する。
 
-Sweets と Patisserie の内部ではノイズは **Coconut**、ウェーブテーブルは **Cream**、サンプラーは **Chocolate**（旧 Slice）。単体 JSFX のファイル名と保存パラメーターは同じ。
+Sweets と Patisserie の内部ではノイズは **Coconut**、ウェーブテーブルは **Cream**、サンプラーは **Chocolate**（旧 Slice）。保存パラメーターは同じ。
 
 ## Bonbon の合奏
 
-[Octet.RPP](Examples/Octet.RPP) は Bonbon のうち 8 種で演奏する 8 小節。FX ブラウザで `Bonbon` を検索すると楽器別に並ぶ。旧名が残る場合は FX → Scan for new plugins で更新する。ファイル名とパラメーターの順序は従来どおり。
+[Octet.RPP](Examples/Octet.RPP) は Bonbon のうち 8 種で演奏する 8 小節。FX ブラウザで `Bonbon` を検索すると楽器別に並ぶ。旧名が残る場合は FX → Scan for new plugins で更新する。パラメーターの順序は従来どおり。
 
 1〜3 番は Flute、Clarinet、Brass。順に旋律を受け渡し、後半では和音になる。4〜6 番は Piano、Guitar、Mallet。4 小節目でこの 3 本をソロにすると、下がるピアノと上がる撥弦、その上で鳴る木の打音を聴き分けられる。7 番の Cello と 8 番の Drum は低音とリズムを担当する。
 
@@ -299,7 +301,6 @@ Cello は太い弦の滑り出しを丸くし、Violin は弦の往復を 1 サ�
 - [Biscuit.RPP](Examples/Biscuit.RPP) では内蔵ビートを再生しながら左上でキットを替えられる。パッドを押し、ステップ上の **Kit** で追従、音色名で固定。下線が固定の目印。**All follow kit** で固定を一括解除する。
 - **Kick / Snare / CH / OH** を選ぶと左上に調整バーが出る。左右ドラッグでキックの減衰、スネアの胴鳴り、開閉別のハットの明るさを調整し、ダブルクリックで 50% に戻す。次の打音から反映される。
 - **Pattern** は REAPER のテンポに同期する。パッドを押して音を選び、下のステップをクリックすると通常、アクセント、休符の順に変わる。Shift + クリックでゴーストノート。ステップを編集すると自動で Pattern に切り替わる。
-- [Biscuit.lua](Actions/README.md#macaron-のパターンを書き出す) で現在のパターンを標準 MIDI アイテムや Waffle にコピーできる。書き出し先を鳴らすときは Source を MIDI にする。
 - **Load** で Four Floor、Pocket、Fill または Clear を選ぶと全パートを書き換える。FACTORY の音色変更では打ち込みを保持する。Swing は内蔵パターンにだけ効く。
 - **MIDI** が新規挿入時の初期設定。パッドの左から順に 36、38、39、42、46、43、50、37、56、49。CH で OH の余韻を止められる。
 
@@ -681,7 +682,7 @@ REAPER からは Output、グループ A の ADSR、Macro 1〜8、Dobos Torte Mi
 ## インストール
 
 1. REAPER の Options → Show REAPER resource path in explorer/finder でリソースフォルダを開く。
-2. その中に `Effects/petit-fours` を作り、配布元の `Effects` の中身を `.jsfx.rpl` も含めてまとめてコピーする。例として `Effects/petit-fours/cinnamon.jsfx` と `Effects/petit-fours/panel.jsfx-inc` が同じ階層に並ぶ。開発時は `petit-fours` を配布元の `Effects` へのシンボリックリンクにしてもよい。
+2. その中に `Effects/petit-fours` を作り、配布元の `Effects` の中身を `.jsfx.rpl` も含めてまとめてコピーする。例として `Effects/petit-fours/cream-horn.jsfx` と `Effects/petit-fours/panel.jsfx-inc` が同じ階層に並ぶ。開発時は `petit-fours` を配布元の `Effects` へのシンボリックリンクにしてもよい。
 3. FX ブラウザを更新し、`Petit Fours` で検索する。デモはこのフォルダ名で FX を参照する。
 4. Examples は任意の場所にフォルダごと置く。
 5. 任意で [テーマ連動](Actions/README.md#テーマ連動) を有効にする。配布元の `Actions/Theme Setup.lua` を REAPER のアクション一覧から一度実行し、Yes を選んで再起動する。Effects だけを導入すると JSFX は Chocolat 表示になる。
@@ -697,7 +698,7 @@ Dobos Torte 左下の Factory presets と Sweets 右上の FX + Mods presets か
 
 **74 製品・222 音色**は REAPER の FX 画面上部のプリセット欄から選ぶ。一覧の名前には `PF ` が付く。初期値に戻すには Reset to factory default を選ぶ。編集した音色は「+」の Save preset で別名保存しておくと、配布音色の更新と区別できる。
 
-音色が表示されないときは JSFX と同じ場所に対応するファイル（例 `crumb.jsfx.rpl`）があるか確認し、「+」の Import preset library から読み込む。同名の自作音色を残すには Import with new name を選ぶ。
+音色が表示されないときは JSFX と同じ場所に対応するファイル（例 `peanut-brittle.jsfx.rpl`）があるか確認し、「+」の Import preset library から読み込む。同名の自作音色を残すには Import with new name を選ぶ。
 
 **部分変更用の 13 種**は各製品内から選ぶ。Macaron のキットは打ち込みを保持し、Baked Alaska の設定は取り込んだ IR データを保持する。Muffin Tin・Pastry Brush はパターンや描画、Rocky Road はマップを切り替える。以下の表では標準音色の `PF ` を省略した。
 
@@ -812,7 +813,7 @@ Ring Pulse は毎秒 4 回の音量変化、Glass は原音を残さず金属的
 - Madeleine の折れ線は ADSR の概形。VOICES の数字は MIDI ノート番号で、青はリリース中の音。
 - Trifle、Panna Cotta、Marble Cake の線は左右の変調の概形で、色付きが左、灰色が右。Peanut Brittle は正弦波を処理した模式図。
 
-新しい JSFX では [Recipe](Effects/README.md#単体-jsfx-の生成) の control と knob でスライダーと GUI の値域を共有する。最小構成は [pinch.jsfx](Effects/pinch.jsfx) を参照。
+新しい JSFX では [Recipe](Effects/README.md#単体-jsfx-の生成) の control と knob でスライダーと GUI の値域を共有する。最小構成は [pound-cake.jsfx](Effects/pound-cake.jsfx) を参照。
 
 ## Petit Fours Stereo Meter - Lunettes
 

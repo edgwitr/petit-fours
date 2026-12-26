@@ -1,0 +1,312 @@
+desc:Petit Fours Rack Synth - Sweets
+options:maxmem=66060288 gmem=PetitFoursTheme
+tags: instrument synth polyphonic stereo
+<? include("recipe.jsfx-inc"); ?>
+<? include("recipe-stack.jsfx-inc"); ?>
+<?
+control(1,"Output",-12,-48,0,0.1,"");
+control(2,"Amp Attack",10,1,3000,1,":log");
+control(3,"Amp Decay",450,10,4000,1,":log");
+control(4,"Amp Sustain",65,0,100,1,"");
+control(5,"Amp Release",350,10,6000,1,":log");
+control(6,"Macro 1",0,0,100,0.1,"");
+control(7,"Macro 2",0,0,100,0.1,"");
+control(8,"Macro 3",0,0,100,0.1,"");
+control(9,"Macro 4",0,0,100,0.1,"");
+control(10,"Macro 5",0,0,100,0.1,"");
+control(11,"Macro 6",0,0,100,0.1,"");
+control(12,"Macro 7",0,0,100,0.1,"");
+control(13,"Macro 8",0,0,100,0.1,"");
+control(14,"Dobos Torte Mix (%)",100,0,100,0.1,"");
+?>
+slider15:/amp_models:none:-Baked Alaska IR file
+slider16:0<0,1,1{Stereo,Mono sum}>-IR channels
+import order.jsfx-inc
+import pool.jsfx-inc
+import math.jsfx-inc
+import dynamics.jsfx-inc
+import osc.jsfx-inc
+import generator.jsfx-inc
+import filter.jsfx-inc
+import mod.jsfx-inc
+import links.jsfx-inc
+import filter-map.jsfx-inc
+import wavetable.jsfx-inc
+import env.jsfx-inc
+import lfo.jsfx-inc
+import pattern.jsfx-inc
+import curve.jsfx-inc
+import trigger.jsfx-inc
+import rack.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import stereo.jsfx-inc
+import media.jsfx-inc
+import pantry.jsfx-inc
+import sampler.jsfx-inc
+import cup.jsfx-inc
+import sample-bank.jsfx-inc
+import fm.jsfx-inc
+import additive.jsfx-inc
+import grain.jsfx-inc
+import ingredients.jsfx-inc
+import wavetable-user.jsfx-inc
+import wavetable-host.jsfx-inc
+import panel.jsfx-inc
+import ingredient-panel.jsfx-inc
+import sample-bank-panel.jsfx-inc
+import link-panel.jsfx-inc
+import wavetable-panel.jsfx-inc
+import pattern-panel.jsfx-inc
+import cream-horn-panel.jsfx-inc
+import delay.jsfx-inc
+import alignment.jsfx-inc
+import time.jsfx-inc
+import reverb.jsfx-inc
+import saturation.jsfx-inc
+import motion.jsfx-inc
+import stack.jsfx-inc
+import oscillator-links.jsfx-inc
+import group-output.jsfx-inc
+import bands.jsfx-inc
+import space.jsfx-inc
+import fft.jsfx-inc
+import impulse.jsfx-inc
+import cleanup.jsfx-inc
+import fx-map.jsfx-inc
+import rack-catalog.jsfx-inc
+import dobos-torte-layout.jsfx-inc
+import dobos-torte-mod.jsfx-inc
+import dobos-torte.jsfx-inc
+import impulse-panel.jsfx-inc
+import transfer-panel.jsfx-inc
+import dobos-torte-panel.jsfx-inc
+in_pin:Unused L
+in_pin:Unused R
+in_pin:Key L
+in_pin:Key R
+out_pin:Left
+out_pin:Right
+
+@init
+pf_clip_init(); pf_host_wave_init();
+ir_stage=65011712;
+pf_ir_reset();
+pf_midi_init(<? printf("%d",polyphony); ?>,32,20);
+// 0..255 voices; 256..335 channel state; 344..367 modulation sources;
+// 512 onward MIDI queue.
+// Keep patch memory beyond the MIDI queue, even across @init.
+// The rack owns 8 shapes, 6 rates, 6 sync flags, 24 parameters and 408 mod cells.
+shapes=pf_reserve(8);
+rates=pf_reserve(6); synced=pf_reserve(6);
+phases=400; free_plan=406; note_plan=430; clock_edges=454;
+memset(clock_edges,0,12);
+rack_params=pf_reserve(24);
+mods=pf_reserve(408);
+// The FX patch follows the 452 synth cells. Only the patch persists.
+patch=pf_reserve(pf_box_size());
+lane=pf_reserve(pf_stack_size());
+groups=pf_reserve(pf_groups_size());
+osc_links=pf_reserve(64);
+osc_plan=pf_reserve(128);
+!pf_groups_valid(groups,lane) ? pf_groups_init(groups);
+direct_ring=pf_reserve(802);
+group_runs=pf_reserve(160); group_states=pf_reserve(384);
+memset(group_states,0,384);
+lane_plan=pf_reserve(144); lane_states=pf_reserve(<? printf("%d",16*row_cells); ?>);
+memset(lane_states,0,<? printf("%d",16*row_cells); ?>);
+pf_ingredients_init();
+table_base=pf_reserve(pf_table_cells()); pf_table_build(table_base);
+source_map=pf_reserve(65);
+fx_src=pf_reserve(29);
+lane_live=pf_reserve(29);
+lane_watch=pf_reserve(2*pf_stack_watch_size());
+fx_size=ceil(0.03*srate)+4;
+fx_state=pf_reserve(pf_box_cells());
+patch[0]!=pf_box_version() ? pf_box_patch(patch,4);
+reset_state=1; fx_mix=slider14*0.01;
+note_states=pf_reserve(144); note_phases=pf_reserve(6);
+memset(note_states,0,150);
+env_coeff=pf_reserve(30); env_states=pf_reserve(144);
+memset(env_states,0,144);
+clocked=pf_reserve(12); proc_order=pf_reserve(6); held_values=pf_reserve(96);
+memset(clocked,0,114); paint=0;
+ui_cell=ui_arm=ui_active=ui_prev=ui_candidate=0;
+src = 344;
+initialized = 0;
+smooth = pf_slew(0.006);
+ext_tail_size = -1;
+
+// Slots 0..5: stage, note, channel, age, velocity, amp.
+// Generator phases and filter history live in lane_states.
+// 11 held, 12 pitch, 20 per-note random.
+<? include("sweets-controls.jsfx-inc"); ?>
+function charlotte_insert(kind,g) local(n) (
+  n=pf_stack_count(lane);
+  pf_stack_add(lane,kind) ? (
+    gen_sel=pf_group_move(groups,lane,n,g); ui_changed();
+  );
+);
+function charlotte_add(kind) (
+  charlotte_insert(kind,lane[0] ? groups[lane[gen_sel]] : 0);
+);
+<? include("sweets-rack-panel.jsfx-inc"); ?>
+<? include("sweets-mod-panel.jsfx-inc"); ?>
+<? include("sweets-targets-panel.jsfx-inc"); ?>
+<? include("sweets-lane-panel.jsfx-inc"); ?>
+<? include("sweets-fx-panel.jsfx-inc"); ?>
+@serialize
+file_box=pf_midi_end()+452; file_lane=file_box+pf_box_size(); file_groups=file_lane+pf_stack_size();
+file_links=file_groups+pf_groups_size();
+// v16 stores exactly the same row and modulation layout for every GEN.
+reading=file_avail(0)>=0;
+reading ? (
+  memset(pf_midi_end(),0,452);
+  pf_box_patch(file_box,4); pf_groups_init(file_groups);
+  memset(file_lane,0,pf_stack_size()); memset(file_links,0,64);
+  layer_pair=fx_pair=box_edit=paint=ui_cell=selected=0;
+  rack_recalled=reset_state=lane_reset=1;
+);
+fmt_version=16;
+!reading || file_avail(0)>0 ? (
+  file_var(0,fmt_version);
+  fmt_version==16 ? (
+    file_mem(0,pf_midi_end(),452)!=452 && reading ? memset(pf_midi_end(),0,452);
+    pf_box_file_fixed(file_box,4);
+    file_mem(0,file_lane,pf_stack_size())!=pf_stack_size() && reading ? memset(file_lane,0,pf_stack_size());
+    file_mem(0,file_groups,pf_groups_size())!=pf_groups_size() && reading ? pf_groups_init(file_groups);
+    file_mem(0,file_links,64)!=64 && reading ? memset(file_links,0,64);
+    pf_box_file_curves(file_box);
+    reading ? (
+      !pf_stack_valid(file_lane) ? memset(file_lane,0,pf_stack_size());
+      pf_stack_restore(file_lane);
+      !pf_groups_valid(file_groups,file_lane) ? pf_groups_init(file_groups);
+      pf_osc_restore(file_lane,file_links);
+      pf_clock_restore(pf_midi_end()+8,pf_midi_end()+44,pf_midi_end()+20);
+    );
+  );
+);
+pf_host_media_file(pf_ir_external());
+
+pf_ir_file();
+
+@block
+pf_clip_commit(); pf_wave_commit();
+reset_state ? (
+  pf_box_reset(patch,fx_state);
+  direct_ring[0]=direct_ring[1]=0;
+  reset_state=0;
+);
+pdc_bot_ch=0; pdc_top_ch=2; pdc_delay=pf_box_plan(patch,fx_state,fx_src);
+pf_ir_needed=fx_state[13];
+pf_ir_needs_list(pf_ir_needed,slider15,slider16) ? pf_ir_list(slider15,file_open(slider15),15);
+pf_box_start(fx_state);
+fx_target=slider14*0.01;
+memset(src+17,0,6);
+env_n=pf_rack_env_prepare(rates,rack_params,env_coeff,env_states);
+lane_reset ? (memset(note_states,0,150); memset(phases,0,6); memset(clock_edges,0,12); memset(env_states,0,144););
+clocks.pf_rack_prepare(rates,synced,mods,rack_params,tempo,free_plan,note_plan,phases,note_states,clock_edges);
+lane_reset ? (memset(group_states,0,384); memset(lane_states,0,<? printf("%d",16*row_cells); ?>); lane_reset=0;);
+proc_n=pf_processors(mods,proc_order,held_values);
+macro_i=0; loop(8,src[9+macro_i]=slider(6+macro_i)*0.01; macro_i+=1;);
+memcpy(fx_src+1,src+9,8);
+lane_n=pf_stack_compile(lane,lane_plan,lane_states,fx_src+1,lane_watch);
+osc_n=pf_osc_compile(osc_links,lane_plan,lane_n,osc_plan);
+group_n=pf_groups_compile(groups,lane_plan,lane_n,group_runs,group_states);
+a_inc=pf_env_attack(slider2);
+a_fall=pf_env_decay(slider3);
+a_tail=pf_env_release(slider5);
+out_to=pf_gain(slider1);
+!initialized ? (out_gain=out_to; initialized=1;);
+pf_midi_block();
+
+@sample
+before_notes=age;
+pf_midi_sample(smooth);
+fx_state[5340]=age!=before_notes;
+// One global clock, independent of voice count, dry mix and empty FX lanes.
+pf_box_mod_tick(patch,fx_state,fx_src);
+lane_watch[0] ? pf_stack_refresh(lane_watch,fx_src+1);
+clocks.free_n ? pf_rack_tick(clocks.free_n,free_plan,phases,shapes+2,src+17,mods,clocked,clock_edges);
+out_gain+=smooth*(out_to-out_gain);
+sum_l=sum_r=bypass_l=bypass_r=0;
+voice_i=0;
+display_age=0;
+loop(voices,
+  p=voice_i*stride;
+  p[0] ? (
+    amp_a=pf_voice_env(group_states+3*voice_i,p[0],p[3],a_inc,a_fall,slider4*0.01,a_tail);
+    src[4]=amp_a; src[5]=p[4]*p[4];
+    src[6]=wheel_smooth[p[2]]; src[7]=p[20]; src[8]=(p[1]-60)/60;
+    env_n ? pf_rack_env_tick(env_n,env_coeff,env_states,voice_i,p[0],p[3],src+17);
+    clocks.note_n ? pf_rack_note_tick(clocks.note_n,note_plan,note_states,voice_i,p[3],mods,shapes+2,src+17,note_phases);
+    proc_n ? pf_process(proc_n,proc_order,mods,src,clocked,held_values,voice_i,p[3]);
+    lane_watch[pf_stack_watch_size()] ? (
+      memcpy(fx_src+18,src+4,5);
+      memcpy(fx_src+23,src+17,6);
+      pf_stack_refresh(lane_watch+pf_stack_watch_size(),fx_src+1);
+    );
+    p[3]>display_age ? (
+      display_age=p[3];
+      memcpy(lane_live+18,src+4,5); memcpy(lane_live+23,src+17,6);
+    );
+    fundamental=pf_pitch(p);
+    osc_n ? pf_osc_render(osc_plan,osc_n,voice_i,p[3],fundamental,table_base,smooth);
+    gen.pf_groups_render(group_runs,group_n,group_states,voice_i,p,amp_a,fundamental,smooth);
+    amp=p[4];
+    sum_l+=amp*gen.left; sum_r+=amp*gen.right;
+    bypass_l+=amp*gen.direct_l; bypass_r+=amp*gen.direct_r;
+  );
+  voice_i+=1;
+);
+// Soft ceiling for stacked chords.
+yl=sum_l*out_gain*0.42; yr=sum_r*out_gain*0.42;
+fx_mix+=smooth*(fx_target-fx_mix);
+box.pf_box_render(patch,fx_state,fx_src,fx_size,smooth,yl,yr,yl,yr,fx_mix);
+yl=box.left; yr=box.right;
+direct.pf_align(direct_ring+2,400,direct_ring,direct_ring+1,pdc_delay,
+  bypass_l*out_gain*0.42,bypass_r*out_gain*0.42);
+spl0=pf_soft(yl+direct.left);
+spl1=pf_soft(yr+direct.right);
+
+@gfx 1330 830
+slider_show(slider15,pf_ir_needed && (!pf_ir_external() || ir_browse)); slider_show(slider16,pf_ir_needed);
+!ui_prev ? ui_cell=0;
+!ui_page ? (ui_page=1; ui_selected=3;);
+ui_edit_begin();
+ui_begin(1330,830,"SWEETS","DOBOS TORTE",0.43,0.93,0.76,0.06,0.38,0.29);
+rack_recalled ? (
+  targets_macro=targets_page=paint=ui_arm=ui_cell=rack_recalled=0;
+  gen_sel=table_zoom=0;
+  ui_page=1; ui_selected=3;
+  ui_i=5;
+  loop(6,
+    rates[ui_i]!=0 ? (ui_page=3; ui_selected=16+ui_i;);
+    ui_i-=1;
+  );
+);
+ui_read_drop();
+wave_dialog ? ui_wave_dialog() : layer_pair ? (
+  layer_synth ? charlotte_layers(395,235) : candy_fx_layers(395,235);
+) : targets_macro ? charlotte_targets_view() : (
+ui_dim(); ui_text(206,26,"SYNTH",3,0);
+ui_dim(); ui_text(445,26,"Select a row to edit its sound and modulation",1,1);
+memcpy(lane_live+1,fx_src+1,14);
+!display_age ? memset(lane_live+18,0,11);
+charlotte_lane();
+ui_panel(450,306,434,246);
+ui_kind=ui_page==3 ? mods[(ui_selected-16)*68] : 0;
+ui_kind==2 || ui_kind==3 ? charlotte_pattern_editor(ui_selected-16) :
+charlotte_add_source();
+ui_panel(12,558,876,ui_page==4 ? 251 : 237);
+charlotte_tab(1,19,"SOURCES");
+charlotte_tab(2,116,"MACROS");
+charlotte_tab(3,213,"RACK");
+ui_page!=4 ? charlotte_grid();
+charlotte_effects();
+clock_warning>0 ? (
+  clock_warning-=1; ui_warning();
+  ui_text(663,812,"Free cannot follow Voice / Note. Disconnect LFO IN first.",1,1);
+);
+);
+ui_edit_end();

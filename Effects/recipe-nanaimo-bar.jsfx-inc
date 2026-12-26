@@ -1,0 +1,19 @@
+<?
+control(1,"Depth (%)",40,0,100,1,"");
+control(2,"Time (%)",100,25,400,1,":log");
+control(3,"Upward (%)",75,0,100,1,"");
+control(4,"Downward (%)",80,0,100,1,"");
+control(5,"Tone (dB)",0,-12,12,0.1,"");
+control(6,"Output (dB)",0,-12,12,0.1,"");
+unit(53,"Nanaimo Bar","OTT comp",13,0,0,0);
+field(0,1,"Depth",-2,0);
+field(1,2,"Time",-54,1);
+field(2,3,"Upward",-2,0);
+field(3,4,"Downward",-2,0);
+field(4,5,"Tone",-22,0);
+field(5,6,"Output",-22,0);
+_suppress=rack_pass!=2;
+?>
+unit.pf_trifle(slot,x,y,a,d,w,h1,h2,h3);
+u=unit.left; v=unit.right; w=1;
+<? _suppress=0; finish(); ?>

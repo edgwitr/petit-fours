@@ -4,7 +4,7 @@ from native_source import fx, host_sections
 
 header='desc:Sweets Group QA'
 
-source=host_sections(fx/'charlotte.jsfx')
+source=host_sections(fx/'sweets.jsfx')
 head,body=source.split('@block')
 block,body=body.split('@sample')
 sample,ui=body.split('@gfx 1330 830')

@@ -8,7 +8,7 @@
       SHOW 2
       LASTSEL 1
       BYPASS 0 0 0
-      <JS "petit-fours/wafer.jsfx" ""
+      <JS "petit-fours/muffin-tin.jsfx" ""
         4 0 -
       >
       <JS_SER
@@ -18,7 +18,7 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/pearl.jsfx" ""
+      <JS "petit-fours/cookie-cutter.jsfx" ""
         50 57 14 3 9 0 - -
       >
       <PROGRAMENV 0 0
@@ -27,12 +27,12 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/whisk.jsfx" ""
+      <JS "petit-fours/kitchen-timer.jsfx" ""
         0.25 57 1 0 -
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/cutter.jsfx" ""
+      <JS "petit-fours/measuring-spoon.jsfx" ""
         0 50 12 0 0 -
       >
       <PROGRAMENV 0 0
@@ -45,7 +45,7 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/cinnamon.jsfx" ""
+      <JS "petit-fours/cream-horn.jsfx" ""
         44 0 6 140 85 80 -16 0
       >
       <PROGRAMENV 1 0
@@ -54,7 +54,7 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/salt.jsfx" ""
+      <JS "petit-fours/cream-puff.jsfx" ""
         0 0
       >
       <PROGRAMENV 0 0
@@ -84,7 +84,7 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/biscuit.jsfx" ""
+      <JS "petit-fours/macaron.jsfx" ""
         93 79 57 50 49 77 71 57 46 47 0 0 -9 0 0 0
       >
       WAK 0 0

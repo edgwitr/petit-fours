@@ -10,7 +10,7 @@ from native_source import fx, source, host_sections
 products = sorted(p for p in fx.glob('*.jsfx') if not p.name.endswith('-check.jsfx'))
 if '--check' in sys.argv:
     saved = Path(sys.argv[-1]).read_text()
-    records = re.findall(r'<JS "?(?:petit-fours/)?(\w+)-solo-check\.jsfx"? [^>]*?\n\s*>\s*<JS_SER\s+([^>]+)>',saved,re.S)
+    records = re.findall(r'<JS "?(?:petit-fours/)?([\w-]+)-solo-check\.jsfx"? [^>]*?\n\s*>\s*<JS_SER\s+([^>]+)>',saved,re.S)
     names = [name for name,_ in records]
     expected = [p.stem for p in products]
     assert names==expected, (set(expected)-set(names),len(names))

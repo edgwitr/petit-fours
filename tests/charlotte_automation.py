@@ -22,7 +22,7 @@ if '--check' in sys.argv:
     assert state[charlotte.LINKS]==1
     sys.exit()
 
-src=probe_source(native_source.host_sections(fx/'charlotte.jsfx'), header)
+src=probe_source(native_source.host_sections(fx/'sweets.jsfx'), header)
 src=src.replace('@block\n','''@block
 play_state&1 && play_position<8 ? (
   qa_i=floor(play_position/2); qa_time=play_position-2*qa_i;

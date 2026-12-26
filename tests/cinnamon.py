@@ -43,7 +43,7 @@ if set(sys.argv) & {'--demo','--hosts','--rates'}:
         char=empty()
         char[LANE:LANE+2]=[1,2]
         char[ROWS:ROWS+16]=[5,8,0,50,-18,6,0,1,5,76,12,17,22,6,0,1]
-        for name,state in [('patisserie',records(key_rows,links=links,tables={1:6})),('charlotte',char)]:
+        for name,state in [('patisserie',records(key_rows,links=links,tables={1:6})),('sweets',char)]:
             song=make_project(name+'.jsfx',state='      <JS_SER\n      >\n',send=1)
             match=re.search(r'<JS_SER(.*?)>',song,re.S)
             state+=[-1801]+[0]*64+[9]+points
@@ -53,7 +53,7 @@ if set(sys.argv) & {'--demo','--hosts','--rates'}:
             project.write_text(song)
             print(project)
         sys.exit()
-    song=make_project('cinnamon.jsfx',*study(),send=1)
+    song=make_project('cream-horn.jsfx',*study(),send=1)
     if '--rates' in sys.argv:
         # Isolate 440 Hz across the whole wheel, on one note.
         song=song.split('    <ITEM')[0]+"""    <ITEM
@@ -106,8 +106,8 @@ wav('flat',[4096]*128)
 wav('stereo',cycle(256,1),2)
 wav('long',cycle(256,1)*26)
 wav('full',cycle(4096,1)*25)
-source=title+'\n'+(fx/'cinnamon.jsfx').read_text().split('\n',1)[1]
-for part in ('panel','wavetable-panel','pattern-panel','cinnamon-panel'):
+source=title+'\n'+(fx/'cream-horn.jsfx').read_text().split('\n',1)[1]
+for part in ('panel','wavetable-panel','pattern-panel','cream-horn-panel'):
     name=part+'.jsfx-inc'
     source=source.replace('import '+name,'').replace('@init\npf_layer_init',(fx/name).read_text()+'\n@init\npf_layer_init')
 for axis in ('x','y','cap'):

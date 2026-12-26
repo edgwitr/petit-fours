@@ -102,7 +102,8 @@ function dial(i,label,fmt,def,lo,hi,step,curve) (
   stage==14 ? printf("k==%d && cell==%d ? \"%s\" :\n",kind,i,label);
   stage==15 ? printf("k==%d && cell==%d ? pastry_offset(v,d,%g,%g,%g,%d) :\n",kind,i,lo,hi,step,curve);
   stage==11 ? printf("k==%d ? r[%d]=%g;\n",kind,i,def);
-  stage==12 ? printf(" && (k!=%d || (r[%d]>=%g && r[%d]<=%g))\n",kind,i,lo==0.01?0.00999:lo,i,hi);
+  // Saved cells are float32. Rounding may move a limit such as 99.9 outside itself.
+  stage==12 ? printf(" && (k!=%d || (r[%d]>=%.10g && r[%d]<=%.10g))\n",kind,i,lo-abs(lo)*0.0000001,i,hi+abs(hi)*0.0000001);
 );
 include("recipe-voice.jsfx-inc");
 // Edit-time keys only. Shared voice fields already have unique addresses.

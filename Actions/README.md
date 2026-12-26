@@ -7,7 +7,6 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 | --- | --- |
 | [TrackSearch.lua](TrackSearch.lua) | 名前、番号、FX の条件でトラックを選ぶ |
 | [TrackSets.lua](TrackSets.lua) | 選択したトラックの組み合わせに名前を付けて曲に保存する |
-| [Biscuit.lua](Biscuit.lua) | Macaron のパターンを MIDI アイテムまたは Waffle の空セルにコピーする |
 | [Rhythm.lua](Rhythm.lua) | 1 小節のユークリッドリズムを MIDI アイテムまたは Waffle の空セルに作る |
 | [FavoriteFX.lua](FavoriteFX.lua) | 選択トラックのうち指定の FX がないものにだけ追加する |
 | [SetFX.lua](SetFX.lua) | 選択トラックの同じ FX で一つのノブを同じ位置に揃える |
@@ -92,16 +91,64 @@ end
 
 | 目的 | Lua の入口 |
 | --- | --- |
-| リズムをセルに書く | `pf.rhythm(36, 8, 3, 0, 2)` で 2 列目、`pf.biscuit(0)` でアレンジへ |
+| リズムを書く | `pf.rhythm(36, 8, 3, 0, 2)` で 2 列目のセルへ、最後を 0 にするとアレンジへ |
+| Patisserie の音色を組む | [`pf.patch { ... }`](#patisserie-を-lua-で組む) |
 | FX の処理順を調べる | `pf.fx.flow(track)` で一覧を取得。引数なしなら選択トラックをコンソールに表示 |
 | 最後に触ったノブに LFO を設定する | `pf.fx.assign()` |
 | 保存曲から素材を探す | `pf.media().scan(path, callback)` |
 | Waffle を画面なしで鳴らす | `pf.clips.launch(2, 3)`、`pf.clips.scene(3)`、`pf.clips.stop()` |
 | モーダル操作で Waffle を開く | 別のアクションで `pf.clips.open { modal = true }` |
 
-入力欄を使う場合は独立したアクションから `pf.rhythm()`、`pf.biscuit()`、`pf.fx.assign()`、`pf.tracks.sets()` を呼ぶ。
+入力欄を使う場合は独立したアクションから `pf.rhythm()`、`pf.fx.assign()`、`pf.tracks.sets()` を呼ぶ。
 
 Flavours.eel は登録済みアクションのコマンド ID を使い、`pf.command(id)()` で実行できる。
+
+## Patisserie を Lua で組む
+
+部品に名前を付け、入力に相手の名前を書く。ケーブルの番号や並び順は書かない。
+
+```lua
+local pf = dofile(reaper.GetResourcePath() .. '/Scripts/petit-fours/init.lua')
+
+pf.patch {
+  osc    = { 'Butter', 'Saw' },
+  env    = { 'Piping Bag', release = 330 },
+  filter = { 'Chiffon Cake', audio = 'osc', cutoff = { 'env', 600 } },
+  vca    = { 'Cream Puff', audio = 'filter', control = 'env' },
+  out    = 'vca',
+}
+```
+
+Patisserie が 1 台あるトラックを 1 本選んで実行すると、その音色を書き換える。Patisserie がないトラックを選んだときと、何も選んでいないときは、新しいトラックに作る。1 回の Undo で戻る。書いた部品だけの音色になり、画面で足した部品は消える。トラック FX 直下が対象で、コンテナ内、入力 FX、テイク FX は変更しない。
+
+| 書くもの | 書き方 |
+| --- | --- |
+| 部品 | `名前 = { '部品名', ... }`。部品名は画面と同じ。最大 12 個 |
+| 選択肢 | 部品名の後に `'Saw'`、`'Sync'`、`'Odd Harmonics'` のように画面の表記で書く |
+| 入力とノブ | 画面の名前を小文字にし、空白を `_` にする。`cv_amount = 40`、`input_a = 'lfo'` |
+| 同じ名前の入力とノブ | 数値ならノブ、文字列なら配線、両方なら `cutoff = { 'env', 600 }` |
+| 2 番目以降の出力 | `'osc.raw'`、`'keyboard.pitch'`、`'keyboard.velocity'` |
+| 鍵盤の Gate | Piping Bag、Cream Puff などは画面と同じく最初からつながる。切るには `gate = false` |
+| Bowl | `mix = { 'osc', 'noise' }`。`out` を省くと Bowl が出力になる |
+| Plate | `out`、`cv`、`gate` |
+| Macro | `macros = { ['filter.cutoff'] = { 1, 40 } }` で Macro 1 を +40%。`macro = { 50 }` でつまみの位置 |
+| 全体 | `level = -18`（dB）、`mode = 'Auto'`。省くと書き換え前の値が残る |
+| 波形 | Muffin Tin は `points = { 1, -0.3, 0.7 }`（1〜16 個）。Pastry Brush は 64 個か `points = function(p) return 2 * p - 1 end`（p は 0〜1） |
+
+Chocolate の In は Lua の予約語なので `['in'] = 10` と書く。Sugar と Filo の 2 つのメニューは `timbre`（0〜8）にまとまっていて、左の選択 + 3 × 右の選択。どちらも 0 から数える。
+
+名前の間違い、範囲外の値、型の合わない配線、循環は、曲を変更する前に理由を出して止まる。端子、範囲、初期値は Effects の宣言から読むので、Effects/petit-fours も同じ版を置く。
+
+### 画面で作った音色を Lua にする
+
+```lua
+pf.patch.save('/保存先/lead.lua')   -- 選択トラックの Patisserie を書き出す
+pf.patch(dofile('/保存先/lead.lua')) -- 読み込んで適用する
+```
+
+初期値と違うところだけを書き出す。`order` は画面の並び順で、消しても音の配線は変わらない。`pf.patch.text()` は文字列で返す。保存は、この機能で書いたファイル以外を上書きしない。
+
+サンプルと User 波形は Lua に書き出さない。同じトラックで書き換えるときは、1 台目の Chocolate の素材は 1 台目の Chocolate に、という順で引き継ぐ。素材を持つ部品を減らす変更は止まるので、先に画面で外す。
 
 ## FX のノブを揃える
 
@@ -333,14 +380,6 @@ Actions フォルダをまとめて置き、Rhythm.lua を登録する。曲の�
 Macaron の MIDI モードなら `36,13,5,-1,5` で 13 分割にキックを 5 打、1 ステップ前にずらしてシーン 5 に入れる。最後の値を 0 にすると、編集カーソルから 4 拍の標準 MIDI アイテムを作る。セルへの保存は保存済みの曲で行う。既存のセルや重なるアイテム、0 打は書き込まずに止まる。各操作は 1 回で Undo できる。セル用の MIDI ファイルは Redo 用に Clips/Media に残る。
 
 Lua からは Lua の入口を読み込み、`pf.rhythm(36, 13, 5, -1, 5)` で実行する。失敗を扱うには pcall を使う。
-
-### Macaron のパターンを書き出す
-
-1. Actions 一式を置き、Biscuit.lua を登録する。再生を止めて、通常のトラック FX 直下に Macaron を 1 台置いたトラックを 1 本選ぶ。コンテナ内、入力 FX、テイク FX は対象外。
-2. Biscuit.lua を実行する。0 は編集カーソルから 4 拍の MIDI アイテム、1 以上は同じトラックの Waffle のシーン番号。セルに書く前に曲を保存する。重なるアイテムや使用中のセルは上書きしない。Undo / Redo は 1 回ずつ。
-3. 書き出したノートを Macaron で鳴らすときは **Source を MIDI** に切り替える。Pattern のままでは内蔵ステップが鳴る。書き出しは元のキット、パターン、Source を変更しない。
-
-10 パート × 16 ステップの強弱をそのままベロシティにし、現在の Swing を偶数番目（2、4、…、16）の開始位置に反映する。長さは 32 分音符。Swing のオートメーションは追わない。Lua からは `assert(loadfile(dir .. 'Biscuit.lua'))(5)` でシーン 5 に送れる。
 
 ### 打点だけを使う
 

@@ -1,0 +1,48 @@
+desc:Petit Fours Single-band EQ - Financier
+options:gmem=PetitFoursTheme
+tags: filter eq stereo
+<? include("recipe.jsfx-inc"); ?>
+<? include("recipe-financier.jsfx-inc"); ?>
+import math.jsfx-inc
+import filter.jsfx-inc
+import panel.jsfx-inc
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+slew=pf_slew(0.008);
+hz=slider1; db=slider2; quality=slider3;
+@sample
+hz+=slew*(slider1-hz);
+db+=slew*(slider2-db);
+quality+=slew*(slider3-quality);
+pf_eq_prepare(0,hz,db,quality,slider4);
+spl0=pf_eq_tick(0,5,spl0);
+spl1=pf_eq_tick(0,7,spl1);
+
+@gfx 500 328
+ui_begin(500,328,"FINANCIER","EQUALIZER",1,0.51,0.63,0.65,0.12,0.29);
+ui_panel(14,51,472,244);
+ui_choice(4,0,0,24,59,113,"Bell");
+ui_choice(4,1,0,137,59,113,"Low shelf");
+ui_choice(4,2,0,250,59,113,"High shelf");
+ui_choice(4,3,0,363,59,113,"Notch");
+// Evaluate the same transfer function on the unit circle for the plot.
+pf_eq_prepare(16,slider1,slider2,slider3,slider4);
+ui_dim(); ui_line(29,137,471,137);
+i=0; ui_color();
+loop(222,
+  freq=20*1000^(i/221);
+  z=pf_warp(freq,0.499)/16[0];
+  re=1-z*z; im=16[1]*z;
+  mag=((16[2]*re+16[4])^2+(16[2]*im+16[3]*z)^2)/(re*re+im*im);
+  yy=137-1.7*max(-22,min(22,10*log10(max(0.000001,mag))));
+  i ? ui_line(27+2*i,prev,29+2*i,yy);
+  prev=yy; i+=1;
+);
+<? voice_knob(1,95,232); ?>;
+slider4!=3 ? <? voice_knob(2,250,232); ?> :
+  (ui_dim(); ui_text(250,232,"Notch",1,1););
+<? voice_knob(3,405,232); ?>;

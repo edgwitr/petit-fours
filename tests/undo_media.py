@@ -11,7 +11,7 @@ probe = 'undo-media-check.jsfx'
 title = 'desc:Rocky Road Undo QA'
 control = 'undo-control-check.jsfx'
 control_title = 'desc:Undo control QA'
-src = title+'\n'+(fx/'tiramisu.jsfx').read_text().split('\n',1)[1]
+src = title+'\n'+(fx/'rocky-road.jsfx').read_text().split('\n',1)[1]
 src = src.split('@gfx ')[0].replace('tir_file();','''qa_start=time_precise();
 tir_file();
 file_avail(0)<0 ? (qa_writes+=1; qa_ms=1000*(time_precise()-qa_start););''')

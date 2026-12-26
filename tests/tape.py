@@ -64,9 +64,9 @@ gfx_printf("Tape %d / %d    Handoff step %.7f    Error %.9f",passed,total,delta,
 gfx_x=12; gfx_y=58; gfx_printf("Failed%s",#errors);
 ''')]
 
-for stem in ('assort','charlotte'):
+for stem in ('dobos-torte','sweets'):
     code=probe_source((fx/(stem+'.jsfx')).read_text(),'desc:Tape rack '+stem)
-    feed='spl0=0.5; spl1=-0.25;' if stem=='assort' else 'yl=0.5; yr=-0.25;'
+    feed='spl0=0.5; spl1=-0.25;' if stem=='dobos-torte' else 'yl=0.5; yr=-0.25;'
     code=code.replace('@block','''@block
 !qa_phase || (qa_i>=qa_beat*2 && qa_phase<3) ? (
   qa_phase+=1; qa_i=0; reset_state=1;

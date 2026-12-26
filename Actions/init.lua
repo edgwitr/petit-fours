@@ -6,11 +6,15 @@ end
 local favorites=dofile(dir..'fx/init.lua').favorites
 local pf={fx={},tracks={select=action('TrackSearch'),sets=action('TrackSets')}}
 pf.rhythm=action('Rhythm')
-pf.biscuit=action('Biscuit')
 pf.fx.flow=action('FXFlow')
 pf.fx.assign=action('Petit Fours Touch and Assign')
 pf.media=action('media')
 pf.pantry=action('pantry')
+-- pf.patch { ... } applies a patch. pf.patch.save(path) writes one.
+pf.patch=setmetatable({},{
+  __index=function(_,name) return action('patch')()[name] end,
+  __call=function(_,...) return action('patch')().apply(...) end,
+})
 pf.extract=action('Extract Media')
 pf.clips=dofile(dir..'waffle/launcher.lua')
 pf.clips.open=action('Waffle')

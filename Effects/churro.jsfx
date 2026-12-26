@@ -1,0 +1,41 @@
+desc:Petit Fours Waveshaper - Churro
+options:gmem=PetitFoursTheme
+tags: stereo distortion waveshaper draw
+<? include("recipe.jsfx-inc"); ?>
+<? include("recipe-churro.jsfx-inc"); ?>
+import math.jsfx-inc
+import saturation.jsfx-inc
+import panel.jsfx-inc
+import transfer-panel.jsfx-inc
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+pdc_delay=<? printf("%d",current[3]); ?>;
+pdc_bot_ch=0; pdc_top_ch=2;
+memset(0,0,<? printf("%d",current[2]); ?>);
+!1000[260] ? pf_transfer_init(1000);
+first=1; slew=pf_slew(0.008);
+@serialize
+pf_transfer_table_file(1000);
+@sample
+<? smooth_sliders(4); ?>
+fx.pf_marzipan(0,1000,spl0,spl1,v1,v2,v3*0.01,v4*0.01);
+spl0=fx.left; spl1=fx.right;
+
+@gfx 560 396
+ui_edit_begin();
+ui_begin(560,396,"CHURRO","WAVESHAPER",0.97,0.65,0.48,0.57,0.21,0.08);
+ui_panel(14,50,532,192);
+ui_caption(30,72,"INPUT   /   OUTPUT");
+curve=ui_transfer_tabs(1000,197,59,194);
+ui_transfer_menu(curve,428,59,104);
+ui_transfer(curve,32,90,496,140);
+ui_panel(14,248,532,114);
+<? knob(1,81,305,"Drive","%.1f dB",0); ?>;
+<? knob(2,214,305,"Output","%.1f dB",0); ?>;
+<? knob(3,347,305,"Mix","%.0f %%",0); ?>;
+<? knob(4,480,305,"Morph","%.1f %%",0); ?>;
+ui_edit_end();

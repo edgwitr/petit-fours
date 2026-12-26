@@ -24,7 +24,7 @@ if '--check' in sys.argv:
     print('Chiffon Cake removal, Undo and Redo preserved the second Chiffon Cake')
     sys.exit()
 
-src=probe_source((fx/'charlotte.jsfx').read_text(), header)
+src=probe_source((fx/'sweets.jsfx').read_text(), header)
 src=src.replace('charlotte_lane();','''qa_frame+=1;
 qa_frame==1 && !lane[0] ? (
   charlotte_add(3); charlotte_add(3);

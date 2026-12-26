@@ -1,47 +1,62 @@
-desc:Petit Fours OTT-style 3-Band Compressor - Nanaimo Bar
+desc:Petit Fours Chorus - Trifle
 options:gmem=PetitFoursTheme
-tags: stereo dynamics compressor
+tags: chorus stereo
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-trifle.jsfx-inc"); ?>
 import math.jsfx-inc
-import dynamics.jsfx-inc
+import lfo.jsfx-inc
 import delay.jsfx-inc
-import filter.jsfx-inc
-import bands.jsfx-inc
 import panel.jsfx-inc
-import dynamics-panel.jsfx-inc
 in_pin:Left
 in_pin:Right
 out_pin:Left
 out_pin:Right
 
 @init
-memset(0,0,<? printf("%d",current[2]); ?>);
-slew=pf_slew(0.008); first=1;
+first = 1;
+slew = pf_slew(0.008);
+size = ceil(0.03*srate)+4;
+chorus.age = chorus.pos = chorus.phase = 0;
+ext_tail_size = ceil(0.03*srate);
 
 @block
-target1=(slider1-(0))/100;
-target2=log(slider2/25)/log(16);
-target3=(slider3-(0))/100;
-target4=(slider4-(0))/100;
-target5=(slider5-(-12))/24;
-target6=(slider6-(-12))/24;
+// Read GUI and host changes on the audio thread, once per block.
+rate_to = slider1;
+depth_to = slider2*0.001*srate;
+wet_to = slider3*0.01;
+first ? (
+  rate = rate_to;
+  depth = depth_to;
+  wet = wet_to;
+  first = 0;
+);
 
 @sample
-<? smooth_targets(6); ?>
-fx.pf_trifle(0,spl0,spl1,v1,v2,v3,v4,v5,v6);
-spl0=fx.left; spl1=fx.right;
+rate += slew*(rate_to-rate);
+depth += slew*(depth_to-depth);
+wet += slew*(wet_to-wet);
+chorus.pf_chorus(0,size,pf_lfo_step(rate),depth,wet,spl0,spl1);
+spl0=chorus.left; spl1=chorus.right;
 
-@gfx 660 280
-ui_begin(660,280,"NANAIMO BAR","3-BAND COMP",0.62,0.85,1,0.12,0.35,0.55);
-ui_panel(14,50,632,70);
-ui_correction(120,"LOW  < 120 Hz",fx.bass);
-ui_correction(330,"MID",fx.mid);
-ui_correction(540,"HIGH  > 2.5 kHz",fx.treble);
-ui_panel(14,128,632,120);
-<? knob(1,75,189,"Depth","%.0f %%",0); ?>;
-<? knob(2,177,189,"Time","%.0f %%",1); ?>;
-<? knob(3,279,189,"Upward","%.0f %%",0); ?>;
-<? knob(4,381,189,"Downward","%.0f %%",0); ?>;
-<? knob(5,483,189,"Tone","%.1f dB",0); ?>;
-<? knob(6,585,189,"Output","%.1f dB",0); ?>;
+@gfx 480 310
+ui_begin(480,310,"TRIFLE","STEREO CHORUS",0.56,0.89,0.79,0.07843,0.39216,0.32941);
+ui_panel(14,49,452,105);
+ui_caption(28,67,"DELAY MODULATION");
+ui_dim(); ui_line(28,114,452,114);
+ui_ch=0;
+loop(2,
+  ui_ch ? ui_dim() : ui_color();
+  ui_i=0;
+  loop(213,
+    ui_t=ui_i/212;
+    ui_v=slider2/8*sin(ui_t*4*$pi+ui_ch*$pi/2);
+    ui_py=114-30*ui_v;
+    ui_i ? ui_line(26+2*ui_i,ui_prev_y,28+2*ui_i,ui_py);
+    ui_prev_y=ui_py;
+    ui_i+=1;
+  );
+  ui_ch+=1;
+);
+<? knob(1,89,218,"Rate","%.2f Hz",0); ?>;
+<? knob(2,240,218,"Depth","%.1f ms",0); ?>;
+<? knob(3,391,218,"Mix","%.0f %%",0); ?>;

@@ -1,0 +1,46 @@
+desc:Petit Fours Granular Sampler - Rice Pudding
+options:gmem=PetitFoursTheme
+tags: instrument sampler
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Position",0,0,100,0.1,"");
+control(2,"Root",60,0,127,1,"");
+control(3,"Level",-15,-60,-6,1,"");
+control(4,"Grain",90,10,500,1,":log");
+?>
+import math.jsfx-inc
+import env.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import panel.jsfx-inc
+import media.jsfx-inc
+import pantry.jsfx-inc
+import grain.jsfx-inc
+in_pin:A Left
+in_pin:A Right
+out_pin:A Left
+out_pin:A Right
+
+@init
+function capture_voice(p,n,position,size,ratio,trigger) (
+  pf_grain_tick(p+7,samples,n,position,size*0.001*srate,ratio,trigger,1);
+);
+<? include("capture.jsfx-inc"); ?>
+pf_capture_init();
+@serialize
+pf_capture_save();
+@block
+pf_capture_block();
+cap_gain=pf_gain(slider3);
+@sample
+pf_capture_tick(slider1*0.01,slider4,slider2,cap_gain);
+
+@gfx 520 316
+strcpy(#ui_hint," ");
+ui_begin(520,316,"RICE PUDDING","GRANULAR",0.96,0.70,0.53,0.56,0.23,0.09);
+ui_panel(14,50,492,122);
+<? knob(1,76,110,"Position","%.1f %%",0); ?>;
+<? knob(2,198,110,"Root","%.0f",0); ?>;
+<? knob(3,322,110,"Level","%.0f dB",0); ?>;
+<? knob(4,444,110,"Grain","%.0f ms",1); ?>;
+ui_capture(348,slider1*0.01);

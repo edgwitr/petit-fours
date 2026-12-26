@@ -3,7 +3,7 @@ from native_source import fx, probe_source
 from probe_project import LocalProject
 
 trial = LocalProject("BiscuitQA")
-s=probe_source((fx/'biscuit.jsfx').read_text(), 'desc:Macaron QA')
+s=probe_source((fx/'macaron.jsfx').read_text(), 'desc:Macaron QA')
 before=['qa_frame+=1; qa_s=min(gfx_w/782,gfx_h/464); qa_menu=qa_cap=0;']
 after=[]
 def click(x,y,check,menu=0,right=False,shift=False):
@@ -79,7 +79,7 @@ ui_ink(); sprintf(#qa_result,"QA %d/TOTAL  Fail%s",qa_pass,#qa_fail); ui_text(35
 '''.replace('TOTAL',str(len(after)+43))
 trial.mouse_probe("biscuit-check.jsfx", s)
 song = (fx.parent/'Examples/Biscuit.RPP').read_text()
-s = song.replace('petit-fours/biscuit.jsfx', 'biscuit-check.jsfx').replace('MAINSEND 1', 'MAINSEND 0')
+s = song.replace('petit-fours/macaron.jsfx', 'biscuit-check.jsfx').replace('MAINSEND 1', 'MAINSEND 0')
 path = trial.folder/"BiscuitQA.RPP"
 path.write_text(s)
 print(path)

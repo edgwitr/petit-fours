@@ -5,7 +5,7 @@ from probe_project import LocalProject, fx_block
 
 if '--panel' in sys.argv:
     trial=LocalProject('Hand Mixer')
-    src=(fx/'batter.jsfx').read_text().replace('PetitFoursTheme','PFMixerTest')
+    src=(fx/'hand-mixer.jsfx').read_text().replace('PetitFoursTheme','PFMixerTest')
     src=src.replace('ui_begin(520,230',"""!qa_frame ? qa_loaded=slider4;
 qa_frame+=1;
 qa_x=380; qa_y=65; qa_cap=!qa_loaded && qa_frame==5;
@@ -21,7 +21,7 @@ qa_frame>6 ? (
     trial.muted('Hand Mixer',[fx_block('batter-check.jsfx','35 80 20 0','')])
     sys.exit()
 
-sample=(fx/'batter.jsfx').read_text().split('@sample')[1].split('@gfx')[0]
+sample=(fx/'hand-mixer.jsfx').read_text().split('@sample')[1].split('@gfx')[0]
 for i,field in enumerate(('blend','a','b','mode'),1):
     sample=sample.replace('slider'+str(i),field)
 

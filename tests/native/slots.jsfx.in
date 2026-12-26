@@ -27,9 +27,9 @@ import cleanup.jsfx-inc
 import fx-map.jsfx-inc
 import rack-catalog.jsfx-inc
 import pattern.jsfx-inc
-import assort-layout.jsfx-inc
-import assort-mod.jsfx-inc
-import assort.jsfx-inc
+import dobos-torte-layout.jsfx-inc
+import dobos-torte-mod.jsfx-inc
+import dobos-torte.jsfx-inc
 @init
 function check(value,label) (
   total+=1;

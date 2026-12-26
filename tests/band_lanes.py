@@ -34,7 +34,7 @@ gfx_printf("Stock %s   Error %.9f   Mid %.5f   High %.5f",
 # Run one test per block through each actual render call. Use dry Creme Brulee
 # stages for known 16-sample latency, two upstream and one after the sum.
 blocks=[]
-for stem in ('assort','charlotte'):
+for stem in ('dobos-torte','sweets'):
     code=probe_source((fx/(stem+'.jsfx')).read_text(),'desc:Band lanes '+stem)
     code=code.replace('@block','''@block
 qa_case<9 ? (
@@ -74,7 +74,7 @@ qa_case<9 ? (
   !pf_box_valid(patch) ? qa_fail+=1;
 );
 ''',1)
-    feed='yl=qa_x; yr=qa_y;' if stem=='charlotte' else 'spl0=qa_x; spl1=qa_y;'
+    feed='yl=qa_x; yr=qa_y;' if stem=='sweets' else 'spl0=qa_x; spl1=qa_y;'
     code=code.replace('box.pf_box_render(','''qa_x=qa_i==1 ? 0.5 : 0;
 qa_y=qa_i==2 ? -0.25 : 0;
 qa_case>=8 ? (qa_x=sin(qa_i*0.25); qa_y=cos(qa_i*0.51););

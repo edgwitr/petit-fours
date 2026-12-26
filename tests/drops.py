@@ -5,7 +5,7 @@ from probe_project import LocalProject
 from native_source import fx, host_sections
 import math, re, struct, wave
 
-names = ('patisserie','charlotte','cinnamon','slice','granita','tiramisu')
+names = ('patisserie','sweets','cream-horn','truffle','rice-pudding','rocky-road')
 trial = LocalProject('PetitDrops')
 folder = trial.folder
 for channels in (1,2):
@@ -23,7 +23,7 @@ for name in names:
     size,gui = gui.split('\n',1)
     head = head.split('@block')[0]
     setup = '0;'
-    if name in ('patisserie','charlotte'):
+    if name in ('patisserie','sweets'):
         if name=='patisserie':
             setup = 'pastry_empty(model); selected=pastry_add(8); qa_slot=pastry_tables(model);'
             switch = 'selected=pastry_add(18); qa_owner=selected;'
@@ -38,15 +38,15 @@ for name in names:
             (0,400,225,'!wave[0]',''),
             (2,400,225,'wave_error==2 && qa_slot[0]==2 && !wave[0]',''),
             (1,400,225,'qa_slot[0]==pf_table_count() && wave[0]==1 && abs(wave[17]-0.5)<0.001 && !wave_dialog && cycle==64 && !ui_dropped','pf_wave_commit(); '+switch),
-            (2,400,225 if name=='charlotte' else 165,'clip_pending==qa_owner && !ui_dropped',back),
-            (1,400,140 if name=='charlotte' else 225,'wave_error==6 && pf_clip(5)[2]==2','pf_clip_commit();'),
-            (1,400,140 if name=='charlotte' else 225,'!wave_error && wave_pending && pf_clip_refs()[qa_owner]','pf_wave_commit(); wave_dialog=qa_slot;'),
+            (2,400,225 if name=='sweets' else 165,'clip_pending==qa_owner && !ui_dropped',back),
+            (1,400,140 if name=='sweets' else 225,'wave_error==6 && pf_clip(5)[2]==2','pf_clip_commit();'),
+            (1,400,140 if name=='sweets' else 225,'!wave_error && wave_pending && pf_clip_refs()[qa_owner]','pf_wave_commit(); wave_dialog=qa_slot;'),
             (1,400,225,'wave[0]==4 && !wave_error',''),
         ]
-    elif name=='cinnamon':
+    elif name=='cream-horn':
         steps = [(1,30,30,'wave[0]==1 && wave[pf_wave_size()]==1','pf_wave_commit();'),
                  (2,30,30,'wave_error==2 && wave[0]==1 && abs(wave[17]-0.5)<0.001','')]
-    elif name=='tiramisu':
+    elif name=='rocky-road':
         steps = [(2,30,30,'pending && drop_ch==2 && drop_row==selected && !follow','tir_block();'),
                  (0,30,30,'!pending && tir_tape(tir_row(model,selected)[0])[0]==256','')]
     else:

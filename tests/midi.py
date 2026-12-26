@@ -9,7 +9,7 @@ from native_source import fx
 
 hosts = sorted(p for p in fx.glob('*.jsfx') if not p.name.endswith('-check.jsfx')
                and 'import midi.jsfx-inc' in p.read_text())
-wheel = {'charlotte','cinnamon','mint','sprout'}
+wheel = {'sweets','cream-horn','palmier','madeleine'}
 if '--check' in sys.argv:
     records = re.findall(r'<JS_SER\s+([^>]+)>',Path(sys.argv[-1]).read_text())
     assert len(records)==len(hosts), len(records)

@@ -42,16 +42,3 @@ if arg[1] then
   assert(file:write(bytes))
   assert(file:close())
 end
-local hits={}
-for i=1,160 do hits[i]=0 end
-for i=0,9 do hits[1+16*i+i]=40+i end
-hits[16]=116
-local data=string.pack('<'..('f'):rep(160),table.unpack(hits))
-local kit=rhythm.biscuit(data,40)
-assert(#kit==11 and kit[11][1]==3.85 and kit[11][2]<4 and kit[11][5]==116)
-for i,n in ipairs({36,38,39,42,46,41,47,37,56,49}) do
-  assert(kit[i][4]==n and kit[i][5]==39+i)
-end
-assert(not pcall(rhythm.biscuit,data,41) and not pcall(rhythm.biscuit,data:sub(2),0))
-assert(not pcall(rhythm.biscuit,string.pack('<f',128)..data:sub(5),0))
-print('Macaron: ten pads, swing, velocities and malformed state OK')

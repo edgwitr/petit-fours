@@ -7,7 +7,7 @@ import sys, wave, struct
 fixture='tiramisu-check.jsfx'
 title='desc:Rocky Road QA'
 if '--undo' in sys.argv:
-    src=probe_source((fx/'tiramisu.jsfx').read_text(), title)
+    src=probe_source((fx/'rocky-road.jsfx').read_text(), title)
     src=src.replace('tir_panel();', """qa_frame+=1;
 qa_frame==60 ? (ui_click=1; ui_x=990; ui_y=220; cuts[0]=36;);
 tir_panel();""")
@@ -22,7 +22,7 @@ with wave.open(str(folder/'coffee.wav'),'wb') as wav:
 with wave.open(str(folder/'long.wav'),'wb') as wav:
     wav.setparams((2,2,48000,0,'NONE',''))
     wav.writeframes(struct.pack('<hh',16384,-8192)*576000)
-src=probe_source(host_sections(fx/'tiramisu.jsfx'), title)
+src=probe_source(host_sections(fx/'rocky-road.jsfx'), title)
 src=src.replace('gmem=PetitFoursTheme','gmem=PetitFoursTiramisuQA')
 src=src.replace("import link-panel.jsfx-inc","").replace("@init",(fx/"link-panel.jsfx-inc").read_text()+chr(10),1)
 src=src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
@@ -265,4 +265,4 @@ gfx_set(1,1,1); gfx_x=10; gfx_y=10; gfx_setfont(2);
 gfx_printf("Rocky Road QA %d/%d    %d Hz   %.2f ms   %d cells   Fail%s",passed,total,srate,qa_ms,pf_next_cell,#errors);
 '''
 trial.muted('PFTir',[trial.block(fixture,src.replace('FOLDER',folder.as_posix())),
-                     fx_block('petit-fours/tiramisu.jsfx','-','')])
+                     fx_block('petit-fours/rocky-road.jsfx','-','')])

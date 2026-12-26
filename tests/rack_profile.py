@@ -3,7 +3,7 @@ from native_source import fx, racks
 from probe_project import LocalProject
 
 trial = LocalProject('RackProfile')
-host = (fx/'assort.jsfx').read_text()
+host = (fx/'dobos-torte.jsfx').read_text()
 imports = host[host.index('import '):host.index('import panel.jsfx-inc')]
 code = '''desc:Petit Fours rack profile
 options:maxmem=65011712

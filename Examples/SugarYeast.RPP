@@ -10,12 +10,12 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/sugar.jsfx" ""
+      <JS "petit-fours/butter.jsfx" ""
         1 0.75 -30 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/cinnamon.jsfx" ""
+      <JS "petit-fours/cream-horn.jsfx" ""
         0 0 5 80 95 180 -18 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       <PROGRAMENV 0 0
@@ -24,22 +24,22 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/flake.jsfx" ""
+      <JS "petit-fours/egg-separator.jsfx" ""
         - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/caramel.jsfx" ""
+      <JS "petit-fours/creme-brulee.jsfx" ""
         - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/yeast.jsfx" ""
+      <JS "petit-fours/piping-bag.jsfx" ""
         30 220 32 240 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/batter.jsfx" ""
+      <JS "petit-fours/hand-mixer.jsfx" ""
         0 50 50 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       >
       <PROGRAMENV 0 0

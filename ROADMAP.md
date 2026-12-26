@@ -24,13 +24,14 @@
 ## 製品の統廃合と共通化
 
 - [x] [採用名](Design/NamingDecision.md)を全 93 枠で決定。
-- [x] [採用名を実装に反映](Effects/Recipe.md)。既存の曲で別の音源を読み込まないようファイル名と保存 ID を維持。
+- [x] [採用名を実装に反映](Effects/Recipe.md)。ファイル名も採用名に統一し、ホストの保存 ID は維持。
 - [ ] [Hand Mixer 統合後](GUI-CHECKS.md#batter-の統合2026-12-25)の Muffin Tin と SugarYeast を実再生し、変調範囲と 3/4 ch の消去を確認する。Egg Separator の分岐を標準ピン操作と比較する。
 - [ ] Checkerboard Cookie の単体とラックを実際のバッファ長で比較。48 / 96 kHz、1/2、60・72・120 BPM と上限の前後で初回タップ、テンポ変更、履歴再利用と狭い幅の表示を確認。Baumkuchen の保持長も調べる。
 - [ ] Madeleine と Palmier の初期音から同じ音色に到達する手数と 8 声の負荷を比較。Chiffon Cake は単体、共通ラック、Sweets 発音部、Patisserie の 4 経路で平滑化・保存・切替を検査。Financier と Crepe Suzette も発音前後の違いを確認する。
 
 ## Patisserie と発音管理
 
+- [ ] [Lua の音色](Actions/README.md#patisserie-を-lua-で組む)のうち、画面で編集した音色の書き出しと、素材を入れた Chocolate の並び替えを実機で確認。作成、書き換え、Undo、再読込は合格。
 - [ ] Kitchen Scale の入力と Route to、ペダル、再打鍵、保存再読込、Chiffon Cake 経由の直流、切替の段差と実際の Undo / Redo を確認。
 - [ ] 通常版と検査用 64 枠版で満杯時の交換、取消、素材とマクロ、保存、履歴、余韻、下流の保持値を照合。Pie Divider の Follow は Song と声別で途中再生・ループ・途中打鍵・再開を比べる。配線図と一覧の使い勝手も確認。
 - [ ] [Gate と CV](Design/Patisserie.md#gate-と-cv-の統合を判断する)。48 / 96 kHz で 5 ms の切れ目、同一サンプルの再打鍵とペダルを使い、平滑前後、声の世代、Cream Puff・Chocolate・Piping Bag・Plate を記録。任意 CV → Plate Gate と Measuring Spoon 経由を試験版で比較し、型としきい値を別々に判断する。
@@ -45,6 +46,8 @@
 - [ ] [Lua 設定](Actions/README.md#lua-で操作を組み合わせる)の Vim キー表を標準・独自・未割当・競合に分ける。モーダル操作は個人環境で無効のまま比較。PC 鍵盤演奏の入口は暫定 m、i は編集用。Waffle の MIDI 編集キーは維持。
 
 ## 試聴を再開したら
+
+比較と採点は[試聴の一巡](tests/README.md#試聴の一巡)を使う。Linux 版 REAPER では書き出しから Blind.RPP の作成まで確認済み。macOS の自動書き出しと実録の頭出しは初回に確認する。
 
 ### 物理モデリング
 

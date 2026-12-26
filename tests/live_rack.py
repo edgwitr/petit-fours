@@ -16,7 +16,7 @@ with wave.open(str(ir),'wb') as out:
     # Opposite taps near the end keep both channels and the last partition.
     out.writeframes(struct.pack('<hh',16000,12000)+bytes(4*(frames-2))+struct.pack('<hh',-3000,4500))
 
-host = (fx/'charlotte.jsfx').read_text().split('@gfx')[0]
+host = (fx/'sweets.jsfx').read_text().split('@gfx')[0]
 reselect='--reselect' in sys.argv
 if reselect:
     host=host.replace('gmem=PetitFoursTheme','gmem=PFProbe'+trial.folder.name.split('-')[-1])

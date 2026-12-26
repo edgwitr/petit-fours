@@ -8,7 +8,7 @@ import native_source
 import re
 
 
-rack=native_source.source(fx/'assort.jsfx')
+rack=native_source.source(fx/'dobos-torte.jsfx')
 imports=rack[rack.index('import '):rack.index('import panel.jsfx-inc')]
 catalog=(fx/'rack-catalog.jsfx-inc').read_text()
 names=native_source.racks()

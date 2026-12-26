@@ -1,0 +1,43 @@
+desc:Petit Fours Wavefolder - Crepe Suzette
+options:gmem=PetitFoursTheme
+tags: stereo wavefolder
+<? include("recipe.jsfx-inc"); ?>
+<? include("recipe-crepe-suzette.jsfx-inc"); ?>
+import math.jsfx-inc
+import lfo.jsfx-inc
+import delay.jsfx-inc
+import motion.jsfx-inc
+import panel.jsfx-inc
+import motion-panel.jsfx-inc
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+memset(0,0,<? printf("%d",current[2]); ?>);
+size=ceil(0.03*srate)+4;
+slew=pf_slew(0.008);
+first=1;
+ext_tail_size=size;
+
+@block
+target1=slider1;
+target2=slider2*0.01;
+target3=slider3*0.01;
+target4=slider4;
+
+@sample
+<? smooth_targets(4); ?>
+fx.pf_wavefolder(0,spl0,spl1,v1,v2,v4);
+spl0=pf_fade(spl0,fx.left,v3);
+spl1=pf_fade(spl1,fx.right,v3);
+
+@gfx 530 310
+ui_begin(530,310,"CREPE SUZETTE","WAVEFOLDER",0.84,0.67,1,0.45,0.24,0.62);
+ui_motion(22,0,slider1,slider2*0.01,slider4);
+ui_panel(14,155,502,120);
+<? voice_knob(1,81,217); ?>;
+<? voice_knob(2,204,217); ?>;
+<? voice_knob(3,326,217); ?>;
+<? voice_knob(4,449,217); ?>;

@@ -31,7 +31,7 @@
 
 | 対象 | 判断と根拠 | 採用条件・影響 |
 | --- | --- | --- |
-| [Hand Mixer](../Effects/batter.jsfx) と 旧 Fold | 統合を試す。どちらも 4 入力、3/4 を消去、5 ms 平滑化。Hand Mixer は A×a＋B×b、Fold は A×(1−x)＋B×x。a＋b＝1 の範囲だけ同じ | Fold に Blend と独立 A/B のモードを試す。無音、両方 100%、逆相、連続変調、途中切替を比較。Blend の 1 操作と既存の端子を保てれば Hand Mixer 単体の廃止候補。Dry と Parallel の 2 音色を作り直す。Patisserie 内の Fold は 1 入力の Blend 操作を維持 |
+| [Hand Mixer](../Effects/hand-mixer.jsfx) と 旧 Fold | 統合を試す。どちらも 4 入力、3/4 を消去、5 ms 平滑化。Hand Mixer は A×a＋B×b、Fold は A×(1−x)＋B×x。a＋b＝1 の範囲だけ同じ | Fold に Blend と独立 A/B のモードを試す。無音、両方 100%、逆相、連続変調、途中切替を比較。Blend の 1 操作と既存の端子を保てれば Hand Mixer 単体の廃止候補。Dry と Parallel の 2 音色を作り直す。Patisserie 内の Fold は 1 入力の Blend 操作を維持 |
 | Egg Separator | 維持。1/2 を残し 3/4 を作る分岐で、上の 2 製品とは信号の向きが逆 | Muffin Tin と SugarYeast の 4ch 配線を標準ピン操作だけで再現し、Copy の変調が不要か確認 |
 | Pound Cake・Cream Puff・Lunettes | 当面維持。Cream Puff の線形ゲインは無音まで下がり CV で駆動できる。Pound Cake は −36〜0 dB。Lunettes は −60〜+12 dB に加え幅や極性を扱う | Pound Cake のラック Mix は Gain −20 dB、Mix 50% で約 −5.19 dB。dB の中間値 −10 とは異なる。固定の減衰だけなら標準ゲインも候補。独立変調の検査を先に行う |
 | Floating Island・Cassata・Lemon Drop・Doughnut | 分離を維持。前二者は移調の計算を共有し、1 声と 2〜4 声で操作量と負荷が違う。Hz シフトとリング変調は別の処理 | [声数別の測定](../DEVELOPMENT-HISTORY.md#opera-の声数)を基準にする。Cassata に 1 声を追加しても、単体の窓幅・音程・Mix の即時操作が隠れるなら統合しない |
@@ -53,7 +53,7 @@
 
 - Dobos Torte と Sweets はレーンの合流・遅延補正・固定レコードを共有する。Sweets の発音前後の区別は残す。Chiffon Cake は単体、合算後、声別、配線先で比較する。発音部の Crepe Suzette は Drive、Round、Mix、Tone を持つ。以前の FX 一覧にあった「未搭載」を訂正し、[発音部の登録](../Effects/recipe-stack-rows.jsfx-inc)と表を検査するようにした。
 - [代表波形 55/55 と負荷 660/660](../GUI-CHECKS.md#機能差と回帰検査)は既測。Panna Cotta の自由速度と Mix、Pound Cake の Mix はラック独自。Lunettes は 5 スイッチをまとめて保存し、Baked Alaska の素材とチャンネルはラック単位。ラックの枠ごとに IR を複製する前に共有の範囲を画面に示す。
-- [Checkerboard Cookie の比較試験](../tests/fx_parity.py)はバッファと短いタップを揃える。製品の[単体](../Effects/popcorn.jsfx)は最大 8 秒相当、[ラック](../Effects/assort.jsfx-inc)は片側 159998 サンプルまで。96 kHz・60 BPM の 1/2 は要求 192000、差 32002 サンプル（約 333 ms）。48 kHz では両方 96000。通常幅の上限表示も含め、上限前後を別試験にする。
+- [Checkerboard Cookie の比較試験](../tests/fx_parity.py)はバッファと短いタップを揃える。製品の[単体](../Effects/checkerboard-cookie.jsfx)は最大 8 秒相当、[ラック](../Effects/dobos-torte.jsfx-inc)は片側 159998 サンプルまで。96 kHz・60 BPM の 1/2 は要求 192000、差 32002 サンプル（約 333 ms）。48 kHz では両方 96000。通常幅の上限表示も含め、上限前後を別試験にする。
 - 24 枠の状態領域は 320512 × 24 セル。IR は PCM とカーネルを共有し、履歴は枠別。[既測](../GUI-CHECKS.md#1-回目の-performance-meter)の 254 → 302 MB は REAPER 全体の表示。上限の `maxmem` や短時間の最終書込位置から節約量を決めない。空、短い処理 24 個、長い遅延 24 個、複数 IR を別々に起動し、再利用後も計測する。
 
 ## 素材・Undo・形式変更

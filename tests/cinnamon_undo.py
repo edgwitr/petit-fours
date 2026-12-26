@@ -24,7 +24,7 @@ if '--check' in sys.argv:
     sys.exit()
 from cinnamon_frames import study
 trial=LocalProject('CinnamonUndo')
-src=probe_source((root/'Effects/cinnamon.jsfx').read_text(), header)
+src=probe_source((root/'Effects/cream-horn.jsfx').read_text(), header)
 src=src.replace('ui_cinnamon(0,', '''qa_frame+=1;
 qa_frame==30 ? (ui_x=560; ui_y=270; ui_click=1;);
 qa_frame==80 ? (ui_x=180; ui_y=105; ui_down=ui_click=1;);

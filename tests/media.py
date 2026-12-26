@@ -35,7 +35,7 @@ wav(folder/'berry cake.wav',32000,(24576,-8192),256)
 wav(folder/'long.wav',48000,(16384,),600000)
 wav(folder/'silence.wav',48000,(0,),20)
 wav(folder/'surround.wav',48000,(1,2,3),20)
-source=title+'\noptions:maxmem=20971520\n'+(fx/'slice.jsfx').read_text().split('\n',1)[1]
+source=title+'\noptions:maxmem=20971520\n'+(fx/'truffle.jsfx').read_text().split('\n',1)[1]
 source=source.replace('import sampler.jsfx-inc','''import sampler.jsfx-inc
 import pool.jsfx-inc
 import zones.jsfx-inc
@@ -194,6 +194,6 @@ def installed(name,values=None):
     return fx_block('petit-fours/'+name+'.jsfx','-',state)
 
 trial.muted('Media',[trial.block(probe,source),
-                     installed('slice',[4,32000,0.5,-0.5,0.25,-0.25]),
-                     installed('granita',[8,44100,1]),
-                     *(installed(name) for name in ('ganache','assort','charlotte'))])
+                     installed('truffle',[4,32000,0.5,-0.5,0.25,-0.25]),
+                     installed('rice-pudding',[8,44100,1]),
+                     *(installed(name) for name in ('baked-alaska','dobos-torte','sweets'))])

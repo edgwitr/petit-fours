@@ -9,27 +9,27 @@
       LASTSEL 4
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/biscuit.jsfx" ""
+      <JS "petit-fours/macaron.jsfx" ""
         93 79 57 50 49 77 71 57 46 47 0 0 -9 0 0 0 2 1 0 0 0 0 0 0 0 0
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/skim.jsfx" ""
+      <JS "petit-fours/shortbread.jsfx" ""
         8 100 0
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/decaf.jsfx" ""
+      <JS "petit-fours/hummingbird-cake.jsfx" ""
         50 42 100 75 0
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/clarify.jsfx" ""
+      <JS "petit-fours/blancmange.jsfx" ""
         -52 12 100 125 0
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/parfait.jsfx" ""
+      <JS "petit-fours/rainbow-cake.jsfx" ""
         -96 0 0
       >
       WAK 0 0

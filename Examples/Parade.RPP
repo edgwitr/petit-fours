@@ -13,7 +13,7 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/pudding-brass.jsfx" ""
+      <JS "petit-fours/bonbon-brass.jsfx" ""
         84 74 81 12 125 -17
       >
       WAK 0 0
@@ -81,7 +81,7 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/pudding-piano.jsfx" ""
+      <JS "petit-fours/bonbon-piano.jsfx" ""
         92 27 6.5 9 310 -14
       >
       WAK 0 0
@@ -197,7 +197,7 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/pudding-drum.jsfx" ""
+      <JS "petit-fours/bonbon-drum.jsfx" ""
         78 49 0.9 42 510 -15
       >
       WAK 0 0
@@ -275,7 +275,7 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/biscuit.jsfx" ""
+      <JS "petit-fours/macaron.jsfx" ""
         93 79 57 50 49 77 71 57 46 47 2 0 -8 0 0 0 2 0 1 4 4 0 0 0 4 0 28 72 32 62
       >
       WAK 0 0

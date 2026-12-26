@@ -132,9 +132,9 @@ gfx_x=12; gfx_y=135;
 gfx_printf("Silk %.7f -> %.7f    Repeated edit %.7f",silk_in,silk_out,repeat_jump);
 ''')])
 blocks=[]
-for stem,w,h,x,y in [('marzipan',560,396,0,0),('assort',860,740,14,284),('charlotte',1330,830,904,314)]:
+for stem,w,h,x,y in [('churro',560,396,0,0),('dobos-torte',860,740,14,284),('sweets',1330,830,904,314)]:
     code=probe_source((fx/(stem+'.jsfx')).read_text(),'desc:Draw QA '+stem)
-    rack=stem!='marzipan'
+    rack=stem!='churro'
     q='pf_box_curve(patch,1)' if rack else '1000'
     init='''
   !qa_loaded ? (

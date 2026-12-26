@@ -1,0 +1,36 @@
+desc:Petit Fours Multi-Tap Delay - Croquembouche
+options:gmem=PetitFoursTheme
+tags: stereo multi tap
+<? include("recipe.jsfx-inc"); ?>
+<? include("recipe-croquembouche.jsfx-inc"); ?>
+import math.jsfx-inc
+import lfo.jsfx-inc
+import delay.jsfx-inc
+import time.jsfx-inc
+import panel.jsfx-inc
+import time-panel.jsfx-inc
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+memset(0,0,<? printf("%d",current[2]); ?>);
+slew=pf_slew(0.008); first=1;
+ext_tail_size=-1;
+
+@sample
+<? smooth_sliders(6); ?>
+fx.pf_multitap(0,spl0,spl1,v1,v2,v3,v4,v5,v6);
+spl0=fx.left; spl1=fx.right;
+
+@gfx 604 304
+ui_begin(604,304,"CROQUEMBOUCHE","MULTI TAP",0.88,0.68,1,0.48,0.20,0.57);
+ui_time(34);
+ui_panel(14,150,576,120);
+<? knob(1,62,211,"Early","%.1f ms",1); ?>;
+<? knob(2,158,211,"Feedback","%.0f %%",0); ?>;
+<? knob(3,254,211,"Mix","%.0f %%",0); ?>;
+<? knob(4,350,211,"Middle","%.1f ms",1); ?>;
+<? knob(5,446,211,"Late","%.1f ms",1); ?>;
+<? knob(6,542,211,"Spread","%.0f %%",0); ?>;

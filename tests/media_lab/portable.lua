@@ -58,7 +58,7 @@ local function project(fx,state)
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS petit-fours/crumb.jsfx ""
+      <JS petit-fours/peanut-brittle.jsfx ""
         -
       >
       WAK 0 0
@@ -89,7 +89,7 @@ local sample='Samples/Test.wav'
 local embedded=string.pack('<ff',frames,48000)..pcm
 local linked=string.pack('<fI4',-1,#sample)..sample..string.rep('\0',-#sample%4)
 media.export({n=frames,hz=48000,ch=1,pcm=pcm},root..'Effects/'..sample)
-for fx,name in pairs{slice='Truffle',granita='Rice Pudding'} do
+for fx,name in pairs{truffle='Truffle',['rice-pudding']='Rice Pudding'} do
   local localfx='PFTest'..name
   write('Effects/'..localfx..'.jsfx',standalone(fx))
   write('U'..name..'Full.RPP',project('petit-fours/'..fx,embedded))

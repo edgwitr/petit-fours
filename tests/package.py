@@ -55,19 +55,19 @@ assert 'ui_light=gmem[0]==2;' in (fx/'panel.jsfx-inc').read_text()
 modules = {Path(name).name for name in files if name.startswith('Effects/') and name.endswith('.jsfx')}
 # The test fixture is self-contained and carries the same graph as PF Clocked Steps.
 chain = (root/'tests/Honey Room.RfxChain').read_text()
-assert re.findall(r'<JS "petit-fours/(.+?\.jsfx)"', chain) == ['patisserie.jsfx', 'mousse.jsfx']
+assert re.findall(r'<JS "petit-fours/(.+?\.jsfx)"', chain) == ['patisserie.jsfx', 'pavlova.jsfx']
 bank = (fx/'patisserie.jsfx.rpl').read_text()
 preset = base64.b64decode(re.search(r'<PRESET `PF Clocked Steps`([^>]+)>', bank)[1])
 assert base64.b64decode(re.search(r'<JS_SER([^>]+)>', chain)[1]) == preset.split(b'\0', 1)[1]
 # Check the public module table against the shipped files and stable rack IDs.
 menu = native_source.racks()
-assert all(stem=='pudding-'+instrument.lower() for stem,instrument in native_source.PHYSICAL.items())
+assert all(stem=='bonbon-'+instrument.lower() for stem,instrument in native_source.PHYSICAL.items())
 assert sorted(stem+'.jsfx' for stem in native_source.PRODUCTS) == sorted(modules)
 rack_ids = [(int(slot.split()[0]),label) for label,_,_,slot,*_ in native_source.catalog if slot[0].isdigit()]
 assert sorted(rack_ids) == list(enumerate(menu,1))
 index = (fx/'Names.md').read_text().split('## 現在の名前')[1].split('## 名前の由来')[0]
 assert sorted(word for row in index.splitlines() if row.startswith('| ') and not row.startswith(('| 役割 |','| ---')) for word in row.split('|')[2].strip().split('、')) == sorted(native_source.STEMS)
-assert not re.search(r'spl[01]\s*[-+*/]?=',native_source.source(fx/'parfait.jsfx'))
+assert not re.search(r'spl[01]\s*[-+*/]?=',native_source.source(fx/'rainbow-cake.jsfx'))
 # A shared display must not pull the convolution engine into unrelated FX.
 # Only top-level libraries belong to the catalog. Waffle has its own players.
 used = {lib.name for name in modules for lib in native_source.libraries(name, (fx/name).read_text())}
@@ -80,9 +80,9 @@ def dependents(library):
             native_source.libraries(name, (fx/name).read_text())}
 
 
-assert dependents('capture.jsfx-inc') == {'slice.jsfx','granita.jsfx'}
+assert dependents('capture.jsfx-inc') == {'truffle.jsfx','rice-pudding.jsfx'}
 assert dependents('impulse.jsfx-inc') == {
-    'ganache.jsfx', 'charlotte.jsfx', 'assort.jsfx'}
+    'baked-alaska.jsfx', 'sweets.jsfx', 'dobos-torte.jsfx'}
 for name in modules:
     source = native_source.source(fx / name)
     assert re.search(r'^options:.*gmem=PetitFoursTheme$',source,re.M), name
@@ -119,9 +119,9 @@ for name in modules:
         assert part.endswith('.jsfx-inc') and 'Effects/' + part in files, (name, part)
         check_functions((fx/part).read_text(), part)
     check_functions(source, name)
-    if name in ('slice.jsfx','granita.jsfx'):
-        assert ('pf_grain_tick' in defined)==(name=='granita.jsfx'), name
-        assert ('pf_sampler_tick' in defined)==(name=='slice.jsfx'), name
+    if name in ('truffle.jsfx','rice-pudding.jsfx'):
+        assert ('pf_grain_tick' in defined)==(name=='rice-pudding.jsfx'), name
+        assert ('pf_sampler_tick' in defined)==(name=='truffle.jsfx'), name
 assert '(Guide.md)' in (root/'README.md').read_text()
 readme = (root/'Guide.md').read_text()
 demos = sorted(path for path in files if path.endswith('.RPP'))
@@ -134,8 +134,8 @@ for path in demos:
     assert chunks.count('<') == chunks.count('>') and project.rstrip().endswith('\n>'), path
     if path in ('Examples/Octet.RPP','Examples/Arco.RPP'):
         tracks = project.split('  <TRACK\n')[1:]
-        expected = (set(native_source.PHYSICAL)-{'pudding-violin','pudding-viola','pudding-bow'} if path.endswith('Octet.RPP')
-                    else {'pudding-violin','pudding-viola','pudding-cello'})
+        expected = (set(native_source.PHYSICAL)-{'bonbon-violin','bonbon-viola','bonbon-bow'} if path.endswith('Octet.RPP')
+                    else {'bonbon-violin','bonbon-viola','bonbon-cello'})
         assert len(tracks) == len(expected)
         for stem in expected:
             track, = [t for t in tracks if f'<JS "petit-fours/{stem}.jsfx"' in t]
@@ -163,8 +163,8 @@ for filename in sorted(modules):
         if not lib: continue
         body += '\n'+(fx/lib).read_text()
     names = [n for n in re.findall(r'ui_entry\("([^"]+)"',body) if n!='Init']
-    if filename in ('wafer.jsfx', 'icing.jsfx'):
-        call = r'pattern_bank\(' + ('q' if filename=='wafer.jsfx' else '1')
+    if filename in ('muffin-tin.jsfx', 'pastry-brush.jsfx'):
+        call = r'pattern_bank\(' + ('q' if filename=='muffin-tin.jsfx' else '1')
         names = list(re.search(call+r',"([^"]+)","([^"]+)"\);',body).groups())
     if filename in banks:
         assert not names and 'import preset.jsfx-inc' not in body
@@ -179,7 +179,7 @@ for filename in sorted(modules):
     assert names == row.split(', '), (label,names,row)
 assert not listed, listed
 print(len(banks), 'REAPER libraries,', native_count, 'native presets checked')
-rack = re.search(r'"(Filter Bloom\|[^"]+)"',(fx/'assort-panel.jsfx-inc').read_text())[1]
+rack = re.search(r'"(Filter Bloom\|[^"]+)"',(fx/'dobos-torte-panel.jsfx-inc').read_text())[1]
 presets = [n.split(' (')[0] for n in rack.split('|') if n and n!='Empty rack']
 assert '、'.join(presets) in catalog
 
@@ -230,41 +230,41 @@ for demo_path in demos:
                 assert sources[int(origin)][int(index)] in ('Out (%)','Tune (st)'), demo_path
 # Both modulation demos target Blend and start in crossfade mode.
 for song in ('Sesame','SugarYeast'):
-    section=(root/'Examples'/(song+'.RPP')).read_text().split('<JS "petit-fours/batter.jsfx" ""')[1]
+    section=(root/'Examples'/(song+'.RPP')).read_text().split('<JS "petit-fours/hand-mixer.jsfx" ""')[1]
     assert section.split('>')[0].split()==['0','50','50','0']+['-']*60
     assert '<PROGRAMENV 0 0' in section.split('WAK')[0]
-assert native_source.preset_bank(fx/'batter.jsfx')=={
+assert native_source.preset_bank(fx/'hand-mixer.jsfx')=={
     'Direct A':['0','100','0','1'], 'Parallel':['20','80','20','1'],
     'Center':['50','50','50','0'], 'Branch B':['100','50','50','0']}
 # RPP PARAMBASE uses the target's native units. Zero adds two octaves to Tune.
 demo=(root/'Examples/SugarKeys.RPP').read_text()
 assert re.findall(r'<JS "petit-fours/([\w-]+)\.jsfx"',demo)==[
-    'wafer','pearl','whisk','cutter','cinnamon','salt','biscuit']
+    'muffin-tin','cookie-cutter','kitchen-timer','measuring-spoon','cream-horn','cream-puff','macaron']
 assert re.findall(r'<PROGRAMENV (\d+) 0\s+PARAMBASE (-?\d+)\s+PLINK 1 (\d+:-\d+) (\d+) 0',demo)==[
     ('0','0','0:-1','1'),('0','0','2:-1','3'),('1','0','0:-3','1'),
     ('1','-24','1:-3','6'),('0','0','3:-2','4')]
 demo=(root/'Examples/Sesame.RPP').read_text()
-assert re.findall(r'<JS "petit-fours/([\w-]+)\.jsfx"',demo)==['wafer','cinnamon','flake','caramel','milk','batter']
+assert re.findall(r'<JS "petit-fours/([\w-]+)\.jsfx"',demo)==['muffin-tin','cream-horn','egg-separator','creme-brulee','whisk','hand-mixer']
 assert re.findall(r'PLINK 1 (\d+):-1 (\d+) 0',demo)==[('0','1'),('4','4')]
 wafer=struct.unpack('<68f',base64.b64decode(demo.split('<JS_SER')[1].split('>')[0]))
 assert wafer[:4]==(2,0,0,8) and [round(50*(v+1)) for v in wafer[4:12]]==[10,85,35,60,15,95,45,70]
 demo=(root/'Examples/SugarYeast.RPP').read_text()
-assert re.findall(r'<JS "petit-fours/([\w-]+)\.jsfx"',demo)==['sugar','cinnamon','flake','caramel','yeast','batter']
+assert re.findall(r'<JS "petit-fours/([\w-]+)\.jsfx"',demo)==['butter','cream-horn','egg-separator','creme-brulee','piping-bag','hand-mixer']
 assert re.findall(r'PLINK 1 (\d+):-1 (\d+) 0',demo)==[('0','4'),('4','4')]
 demo = (root/'Examples/GingerSnap.RPP').read_text()
-assert demo.index('biscuit.jsfx') < demo.index('assort.jsfx')
+assert demo.index('macaron.jsfx') < demo.index('dobos-torte.jsfx')
 patch=struct.unpack('<584f',base64.b64decode(demo.split('<JS_SER')[1].split('>')[0]))
 assert patch[0:2]==(4,0) and patch[296:320:6]==(1,2,3,4)
 assert [menu[int(t)-1] for t in patch[8:56:12]]==['Gingersnap','Whoopie Pie','Mousse','Mud Pie']
 assert [patch[i] for i in (11,26,38,50)]==[1,2,3,4]
 for project, kit in [('Biscuit',0), ('Soundcheck',0)]:
     demo = (root/'Examples'/f'{project}.RPP').read_text()
-    _, drums = demo.split('<JS "petit-fours/biscuit.jsfx"')
+    _, drums = demo.split('<JS "petit-fours/macaron.jsfx"')
     settings = list(map(float, drums.splitlines()[1].split()))
     assert settings[10]==kit and settings[14]==(project=='Biscuit'), project
     if project=='Soundcheck':
         assert settings[16:]==[2,1]+[0]*8
-        assert re.findall(r'<JS "petit-fours/([\w-]+)\.jsfx"',demo)==['biscuit','skim','decaf','clarify','parfait']
+        assert re.findall(r'<JS "petit-fours/([\w-]+)\.jsfx"',demo)==['macaron','shortbread','hummingbird-cake','blancmange','rainbow-cake']
         assert demo.count('<JS "analysis/loudness_meter"')==1
     if project=='Biscuit':
         continue
@@ -279,13 +279,13 @@ for project, kit in [('Biscuit',0), ('Soundcheck',0)]:
 print(len(modules), 'standalone JSFX, dependencies and demo references checked')
 
 # The gfx thread must not reuse audio accumulators or loop indices.
-for name in ('icing','wafer','truffle','torte'):
+for name in ('pastry-brush','muffin-tin','sugar-plum','baklava'):
     dsp,gui=native_source.source(fx/(name+'.jsfx')).split('@gfx')
     def writes(code):
         return set(re.findall(r'\b(\w+)\s*[+*/-]?=(?!=)',code))
     shared=writes(dsp.split('@block')[-1])&writes(gui)
     assert not shared,(name,shared)
-for name in ('truffle','torte',*native_source.PHYSICAL,'sugar','yeast','syrup','peel','slice','granita','icing','wafer','pearl','whisk','cutter','sprinkle','ratio','salt','flake','batter','biscuit','press','shell','crown','shard','flan','jelly','honeycomb','palmier','cassata','toffee','strudel','nougat','quince','sherbet','brittle','domino','fondant','taffy',*(native_source.STEMS[n] for n in menu[32:])):
+for name in ('sugar-plum','baklava',*native_source.PHYSICAL,'butter','piping-bag','thermometer','decorating-pen','truffle','rice-pudding','pastry-brush','muffin-tin','cookie-cutter','kitchen-timer','measuring-spoon','cookie-scoop','kitchen-scale','cream-puff','egg-separator','hand-mixer','macaron','fudge','fortune-cookie','florentine','biscotti','ribbon-candy','jelly','honeycomb-toffee','crepe-suzette','flan','swiss-roll','banana-split','whoopie-pie','souffle','mousse','gingersnap','battenberg','mud-pie','sandwich-cookie',*(native_source.STEMS[n] for n in menu[32:])):
     source=native_source.source(fx/(name+'.jsfx'))
     defaults=[]
     for i,value in re.findall(r'^slider(\d+):([^<]+)<',source,re.M):

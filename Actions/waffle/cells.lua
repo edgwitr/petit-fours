@@ -109,7 +109,7 @@ function C.edit(ui,bank,rows,i,j,action,editor)
     if ui.stage then
       extra,commands='Undo live edit|Redo live edit|Back to arrangement',{'undo','redo','arrange'}
     elseif clip.mono then
-      extra,commands='New Truffle track (mono)|New Rice Pudding track (mono)',{'slice','granita'}
+      extra,commands='New Truffle track (mono)|New Rice Pudding track (mono)',{'truffle','rice-pudding'}
     end
     if clip.kind=='wav' and not ui.stage then
       extra=extra..'|'..(clip.preserve and '!' or '')..'Preserve pitch'

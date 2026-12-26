@@ -128,7 +128,7 @@ listed = re.findall(r'^\| [^|]+ \| \[([^]]+)\]\(([\w-]+)\.jsfx\)[^|]*\| [^|]+ \|
 assert sorted(name for name,_,_ in listed)==sorted(registry+['Rainbow Cake'])
 assert all(STEMS[name]==stem for name,stem,_ in listed)
 assert {name for name,_,gen in listed if gen=='同左'} == {r[1] for r in rows if r[3]=='1'}
-lane = (fx/'charlotte-lane-panel.jsfx-inc').read_text()
+lane = (fx/'sweets-lane-panel.jsfx-inc').read_text()
 views = re.findall(r'^function charlotte_(\w+)_view\(id,q,base\)',lane,re.M)
 assert {r[5] for r in rows}==set(views) and len(views)==len(set(views))
 assert all(r[1].upper()==r[4] for r in rows)
@@ -159,7 +159,7 @@ assert len(slots)==39 and {(k,s) for k,s in slots if s==3}=={(i,3) for i in rang
 for k,j in re.findall(r'^stack_hide\((\d+),(\d+),',stack,re.M):
     assert (int(k),int(j)) in slots
     assert stack.index(f'stack_field({k},{j},') < stack.index(f'stack_hide({k},{j},')
-host = source(fx/'charlotte.jsfx')
+host = source(fx/'sweets.jsfx')
 assert 'named_' not in host and 'slider17' not in host
 assert all(f'slider{i+6}:0<0,100,0.1>-Macro {i+1}' in host for i in range(8))
 assert 'slider' not in stack
