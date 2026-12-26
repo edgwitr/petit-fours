@@ -16,6 +16,7 @@ import voice.jsfx-inc
 import midi.jsfx-inc
 import layer-voice.jsfx-inc
 import waveguide.jsfx-inc
+import wind.jsfx-inc
 import filter.jsfx-inc
 import panel.jsfx-inc
 in_pin:none

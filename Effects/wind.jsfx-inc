@@ -1,0 +1,15 @@
+// Shared breath for the wind instruments.
+@init
+// Soften the start of quiet notes without slowing accented attacks.
+// Keep the pressure high enough for the bore to speak at low velocities.
+function pf_wind_envelope(p) local(amp,soft) (
+  amp=pf_layer_envelope(p);
+  soft=max(0,1-p[4]/0.9);
+  amp*(1-soft*(1-0.72*p[5]));
+);
+
+// A short pressure pulse seeds the lowest bore mode.
+function pf_bore_seed(p) local(phase) (
+  phase=p[21]; p[21]=min(1,phase+p[15]);
+  phase<1 ? 0.21*min(1,0.5+p[4])*sin(2*$pi*phase) : 0;
+);

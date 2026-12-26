@@ -18,6 +18,16 @@ function pf_return(q,buf,length,loss,period) local(delay,frac,coef,at,x,y,v) (
   q[4]=q[3]; q[3]=y;
   v;
 );
+// The same tuned delay without loss, for hosts that model their own.
+function pf_path(q,buf,length,period) local(delay,frac,coef,at,x,y) (
+  delay=max(1,floor(length-0.5)); frac=length-delay;
+  period<64 ? frac=tan($pi*frac/period)/tan($pi/period);
+  coef=(1-frac)/(1+frac);
+  at=q[0]-delay; at<0 ? at+=path_size;
+  x=q[1]>=delay ? buf[at] : 0;
+  y=coef*x+q[2]; q[2]=x-coef*y;
+  y;
+);
 function pf_send(q,buf,v) (
   buf[q[0]]=v;
   q[0]=pf_advance(q[0],path_size);
@@ -32,18 +42,4 @@ function pf_path_period(p) local(step) (
   );
   p[15]+=layer_slew*(step-p[15]);
   max(3,1/p[15]);
-);
-
-// Soften the start of quiet notes without slowing accented attacks.
-// Keep the pressure high enough for the bore to speak at low velocities.
-function pf_wind_envelope(p) local(amp,soft) (
-  amp=pf_layer_envelope(p);
-  soft=max(0,1-p[4]/0.9);
-  amp*(1-soft*(1-0.72*p[5]));
-);
-
-// A short pressure pulse seeds the lowest bore mode.
-function pf_bore_seed(p) local(phase) (
-  phase=p[21]; p[21]=min(1,phase+p[15]);
-  phase<1 ? 0.21*min(1,0.5+p[4])*sin(2*$pi*phase) : 0;
 );

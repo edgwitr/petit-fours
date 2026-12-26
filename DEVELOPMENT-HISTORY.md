@@ -2,6 +2,16 @@
 
 以下の進捗、候補、保留事項は整理前のもの。現在の優先順位と未完了の作業は [開発ロードマップ](ROADMAP.md) を参照。
 
+## Guitar の作り直し（2026-12-26）
+
+全楽器を調べると、Guitar は強く弾いても明るくならず、胴の共鳴が 3 つしかなく、左右が同じで、96 kHz では高音が 4 dB 大きかった。Piano と Cello で効いたやり方に揃えた。
+
+- **弦**　減衰を 1 秒あたりの量で決めるので、サンプルレートで音が変わらない。44〜96 kHz で音程の誤差は 0.2 セント以内。
+- **弾き方**　指が離れる瞬間を 2 つの山として弦に入れる。強く弾くほど山が鋭くなる。
+- **胴**　104 の共鳴を左右へ別々の向きで放つ。計算は Piano の響板から切り出した [bank.jsfx-inc](Effects/bank.jsfx-inc) を共有する。切り出しの前後で Piano の出力は波形まで一致した。
+
+減衰と放射の曲線は、tonejs-instruments の [ナイロン弦](https://www.npmjs.com/package/tonejs-instrument-guitar-nylon-wav)と[鉄弦](https://www.npmjs.com/package/tonejs-instrument-guitar-acoustic-wav)（CC BY 3.0）の分析から決めた。録音は同梱していない。倍音ごとの強さの差は平均 5.8 dB。弾く位置が録音ごとに違うため、これ以上は合わせていない。Decay と Damping は秒と旧来の量から、50 を実録の値とする % に変わった。未試聴。
+
 ## Violin と Viola を Cello の模型へ（2026-12-26）
 
 Cello の弦・駒・胴・弓を [bowed.jsfx-inc](Effects/bowed.jsfx-inc) に移し、3 つの楽器で共有した。楽器ごとに違うのは、開放弦、胴の大きさ、弦の損失、弓の重さ、低い 7 つの共鳴、放射の 15 点の曲線だけ。乱数を固定した Cello の出力は、移す前と波形まで一致した。

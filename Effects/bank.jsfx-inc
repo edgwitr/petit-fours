@@ -1,0 +1,72 @@
+// Resonators in banks. A bank advances once per span and mem_multiply_sum reads
+// it in between, about ten times cheaper than ticking each mode in script.
+// Import midi first. `at` is the place inside the span; board_tick moves it.
+@init
+span=32;
+function scatter(a,b) local(x) (x=sin(a*12.9898+b*78.233)*43758.5453; x-floor(x););
+
+// Bank: 0 modes, 1 rows (span+1) x modes x (im,re), 2 input weights modes x 2 x span,
+// 3 instant response, 4 hammer response, 5 hammer weights, 6 free for the host.
+function bank_room(q,modes) (
+  q[1]=pf_reserve((span+1)*2*modes); q[2]=pf_reserve(2*span*modes);
+  q[3]=pf_reserve(span); q[4]=pf_reserve(span); q[5]=pf_reserve(modes);
+);
+function bank_clear(q,modes) (q[0]=modes; memset(q[3],0,span); memset(q[4],0,span););
+// hz, loss in dB per second, gain at the output, gain at the hammer relative to it.
+// A push moves a mode by its sine. Its speed, which is what a board radiates, follows the cosine.
+function bank_mode(q,m,hz,loss,gain,touch,speed) local(r,c,s,re,im,t,k,row,kern,a,b) (
+  r=10^(-loss/20/srate); c=r*cos(2*$pi*hz/srate); s=r*sin(2*$pi*hz/srate);
+  re=1; im=k=0; row=q[1]+2*m; kern=q[2]+2*span*m;
+  loop(span+2,
+    k<=span ? (row[0]=im; row[1]=re; row+=2*q[0];);
+    a=gain*(speed ? -im : re); b=gain*(speed ? re : im);
+    k>1 ? (kern[span+1-k]=a; kern[2*span+1-k]=b;);
+    k>0 && k<=span ? (q[3][span-k]+=b; q[4][span-k]+=touch*b;);
+    t=re*c-im*s; im=re*s+im*c; re=t; k+=1;
+  );
+  q[5][m]=touch;
+);
+function bank_turn(q,state,live) local(turn,re,im) (
+  turn=q[1]+span*2*q[0];
+  loop(live,
+    re=state[0]; im=state[1];
+    state[0]=re*turn[1]-im*turn[0]; state[1]=re*turn[0]+im*turn[1];
+    state+=2; turn+=2;
+  );
+);
+function bank_drive(q,state,input) local(kern) (
+  kern=q[2];
+  loop(q[0],
+    state[0]+=mem_multiply_sum(input,kern,span);
+    state[1]+=mem_multiply_sum(input,kern+span,span);
+    state+=2; kern+=2*span;
+  );
+);
+function bank_read(q,state,live) (mem_multiply_sum(state,q[1]+at*2*q[0],2*live););
+
+// One body for the whole instrument, heard from two sides. Each mode radiates
+// in a direction of its own.
+function board_init(modes) (
+  board_l=pf_reserve(8); board_r=pf_reserve(8); bank_room(board_l,modes); bank_room(board_r,modes);
+  bank_clear(board_l,modes); bank_clear(board_r,modes);
+  board_ls=pf_reserve(2*modes); board_rs=pf_reserve(2*modes); board_in=pf_reserve(span);
+  memset(board_ls,0,2*modes); memset(board_rs,0,2*modes); memset(board_in,0,span);
+  at=0;
+);
+function board_mode(k,hz,loss,gain,turn) (
+  bank_mode(board_l,k,hz,loss,gain*sin(turn),0,1);
+  bank_mode(board_r,k,hz,loss,gain*cos(turn),0,1);
+);
+// Sets left and right. Returns true once per span, when the host turns its own banks.
+function board_tick(x) (
+  board_in[at]=x;
+  left=bank_read(board_l,board_ls,board_l[0])+mem_multiply_sum(board_in,board_l[3]+span-1-at,at+1);
+  right=bank_read(board_r,board_rs,board_r[0])+mem_multiply_sum(board_in,board_r[3]+span-1-at,at+1);
+  at+=1;
+  at>=span ? (
+    bank_turn(board_l,board_ls,board_l[0]); bank_drive(board_l,board_ls,board_in);
+    bank_turn(board_r,board_rs,board_r[0]); bank_drive(board_r,board_rs,board_in);
+    memset(board_in,0,span); at=0;
+    1;
+  ) : 0;
+);

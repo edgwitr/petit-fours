@@ -8,7 +8,7 @@
 
 | 段階 | 状態 | 試すこと | 判断の目安 |
 | --- | --- | --- | --- |
-| 1 Bonbon Guitar | 試作済み | Karplus–Strong 法で撥弦。端数ディレイと減衰を調整 | 低中高の音程、連打時の古い音の混入、ピックの硬さ |
+| 1 Bonbon Guitar | 作り直し済み | 1 音 2 本の弦、指の幅と離す速さ、共有する胴 104 モード | 低中高の音程、連打時の古い音の混入、ピックの硬さ |
 | 2 Bonbon Mallet | 木琴 2 種・鉄琴 2 種を実装 | 短い打撃で複数の振動を励起。木と金属を比較 | 同じ鍵盤で基音を保ち、倍音の間隔と余韻を聴き分けられる |
 | 継続 共通化 | 導波路・振動モード・胴の共鳴を共有 | 励振・共鳴・胴鳴りの重複を点検 | 音作りの違いを残せる処理だけ共有。ホスト組み込みは必要性を再検討 |
 | 3 Bonbon Flute | 試作済み | 開管の導波路と息の非線形な応答 | 息の強さで音の立ち上がりが変わり、発振が暴走しない |
@@ -31,7 +31,7 @@
 | [SWAM Solo Strings 3.5.2](https://static.audiomodeling.com/manuals/strings/SWAM%20Solo%20Strings%20-%20User%20Manual%20-%20v3.5.2.pdf) | サンプルを用いない擦弦モデル。弓速に関わる Expression、弓圧、接点、弦の減衰、開放弦の共鳴を区別する | Cello・Viola・Violin の弓速と圧を別々に固定。移弦時だけ出る成分と単音にも残る成分を分ける。摩擦式の詳細は未確認 |
 | [SWAM Solo Woodwinds 3.8.0](https://static.audiomodeling.com/manuals/woodwinds/SWAM%20Solo%20Woodwinds%20-%20User%20Manual.pdf) ／ [Solo Brass 1.6.3](https://static.audiomodeling.com/manuals/brass/SWAM%20Solo%20Brass%20-%20User%20Manual%20-%20v1.6.3.pdf) | 木管の当該版はサンプル変形と物理合成の併用。金管ではベル共鳴や息の音を個別に調整できる | Flute・Clarinet・Brass ではまず息の雑音を止めて発振のしきい値を調べる。サンプルを必須にしない |
 | [Yamaha VL1](https://ca.yamaha.com/files/download/other_assets/9/321049/VL1E1.pdf) | 発振を駆動する部分と管・弦の組み合わせ、駆動部・管や弦・途中の観測点の出力を説明している | 管内の戻り波、リードや唇の応答、最終出力を別々に記録。楽器ごとに発振開始と音程の安定を調べる |
-| [AAS Strum GS-2 §5.3](https://www.applied-acoustics.com/strum-gs-2/manual/) | ピック形状、深さ、速度、剛性、減衰で励振を構成。手で弦を止める効果も分ける | Guitar の現在の三角形の初期変位と、弦がピックから離れるまで力を加える方式を比較 |
+| [AAS Strum GS-2 §5.3](https://www.applied-acoustics.com/strum-gs-2/manual/) | ピック形状、深さ、速度、剛性、減衰で励振を構成。手で弦を止める効果も分ける | Guitar は指が離れる速さと幅を強弱で変える。弦がピックに触れている間の力はまだ扱っていない |
 | [IK MODO BASS](https://www.ikmultimedia.com/joomla/images/ik_images/news/news_attachments/modo_bass_shipping_pr.pdf) | メーカーはモード合成の利用を明記 | 低音弦の余韻を導波路と少数の振動モードで比較。製品のモード数や係数は未確認 |
 | [Modartt Pianoteq](https://www.modartt.com/user_manual?product=pianoteq) | 響板の機械インピーダンスと音の長さ、周波数ごとの減衰の関係を説明 | Piano の低音・中音・高音で基音と高次成分の減衰を別々に測る。ペダル共鳴を切ってから比較 |
 | [Roland V-Piano 開発者談](https://articles.roland.com/roland-engineering-v-piano/) | 同じ鍵に対応する 3 本の弦を分けてモデル化し、仮想響板と組み合わせた | Piano の同音弦に微小な調律差を与え、うなりと二段階の減衰を別々に測る。単なる離調と結合を比較 |

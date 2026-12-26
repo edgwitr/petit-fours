@@ -15,6 +15,7 @@ control(8,"Width (%)",50,0,100,1,"");
 import math.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
+import bank.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
@@ -25,48 +26,7 @@ out_pin:Right
 // key follows the same smooth laws; only a fixed scatter tells neighbours apart.
 @init
 pf_midi_init(64,16,0);
-span=32; // Banks advance once per span and mem_multiply_sum reads them in between.
-function scatter(a,b) local(x) (x=sin(a*12.9898+b*78.233)*43758.5453; x-floor(x););
-
-// Bank: 0 modes, 1 rows (span+1) x modes x (im,re), 2 input weights modes x 2 x span,
-// 3 instant response, 4 hammer response, 5 hammer weights, 6 settings stamp.
-banks=pf_reserve(90*8); memset(banks,0,90*8);
-function bank_room(q,modes) (
-  q[1]=pf_reserve((span+1)*2*modes); q[2]=pf_reserve(2*span*modes);
-  q[3]=pf_reserve(span); q[4]=pf_reserve(span); q[5]=pf_reserve(modes);
-);
-function bank_clear(q,modes) (q[0]=modes; memset(q[3],0,span); memset(q[4],0,span););
-// hz, loss in dB per second, gain at the output, gain at the hammer relative to it.
-// A push moves a mode by its sine. Its speed, which is what a board radiates, follows the cosine.
-function bank_mode(q,m,hz,loss,gain,touch,speed) local(r,c,s,re,im,t,k,row,kern,a,b) (
-  r=10^(-loss/20/srate); c=r*cos(2*$pi*hz/srate); s=r*sin(2*$pi*hz/srate);
-  re=1; im=k=0; row=q[1]+2*m; kern=q[2]+2*span*m;
-  loop(span+2,
-    k<=span ? (row[0]=im; row[1]=re; row+=2*q[0];);
-    a=gain*(speed ? -im : re); b=gain*(speed ? re : im);
-    k>1 ? (kern[span+1-k]=a; kern[2*span+1-k]=b;);
-    k>0 && k<=span ? (q[3][span-k]+=b; q[4][span-k]+=touch*b;);
-    t=re*c-im*s; im=re*s+im*c; re=t; k+=1;
-  );
-  q[5][m]=touch;
-);
-function bank_turn(q,state,live) local(turn,re,im) (
-  turn=q[1]+span*2*q[0];
-  loop(live,
-    re=state[0]; im=state[1];
-    state[0]=re*turn[1]-im*turn[0]; state[1]=re*turn[0]+im*turn[1];
-    state+=2; turn+=2;
-  );
-);
-function bank_drive(q,state,input) local(kern) (
-  kern=q[2];
-  loop(q[0],
-    state[0]+=mem_multiply_sum(input,kern,span);
-    state[1]+=mem_multiply_sum(input,kern+span,span);
-    state+=2; kern+=2*span;
-  );
-);
-function bank_read(q,state,live) (mem_multiply_sum(state,q[1]+at*2*q[0],2*live););
+banks=pf_reserve(89*8); memset(banks,0,89*8);
 
 // Room for the partials of each key, without stiffness.
 function key_hz(key) (440*2^((key-69)/12););
@@ -88,17 +48,14 @@ count=0; hz=48;
 while(count<460 && hz<min(20000,0.46*srate)) (
   plate[count]=hz; hz+=max(9,min(0.03*hz,34+hz*0.0008))*(0.7+0.6*scatter(count,1)); count+=1;
 );
-board_l=banks+8*88; board_r=pf_reserve(8);
-bank_room(board_l,count); bank_room(board_r,count); bank_clear(board_l,count); bank_clear(board_r,count);
-plate_state=pf_reserve(2*count); plate_right=pf_reserve(2*count); memset(plate_state,0,2*count); memset(plate_right,0,2*count);
+board_init(count);
 k=0; loop(count,
   hz=plate[k]; far=k%4==3;
   life=max(0.012,min(0.45,0.2*(hz/300)^-0.35*10^(0.25*(2*scatter(k,2)-1))));
   far ? life=max(0.25,min(1.6,1.1*(hz/500)^-0.35));
   gain=(far ? 0.05 : 1)*10^(board_db(hz)/20)*10^(0.2*(2*scatter(k,3)-1))*48000/srate;
   turn=2.6*(scatter(k,4)-0.5)+$pi*(k%2 ? 1.25 : 0.25);
-  bank_mode(board_l,k,hz,60/life,gain*sin(turn),0,1);
-  bank_mode(board_r,k,hz,60/life,gain*cos(turn),0,1);
+  board_mode(k,hz,60/life,gain,turn);
   plate[k+460]=gain; plate[k+920]=2.2/life+4; plate[k+1380]=turn;
   k+=1;
 );
@@ -144,7 +101,7 @@ function key_build(key) local(q,u,v,hz,stiff,n,k,f,phi,fast,slow,faint,mass,loud
 );
 
 // With the pedal down, the free strings of every other key answer the bridge.
-halo=banks+8*89; bank_room(halo,138); bank_clear(halo,138);
+halo=banks+8*88; bank_room(halo,138); bank_clear(halo,138);
 halo_state=pf_reserve(276); memset(halo_state,0,276);
 k=0; loop(138,
   key=21+(k%69); n=1+floor(k/69);
@@ -158,8 +115,8 @@ halo_damp=1-exp(-span/(0.05*srate));
 // 6 samples since the blow, 7 last contact, 8 level, 9 felt, 10 exponent, 11 mass, 12 thump, 13 fall.
 room=16+span+4*most;
 sound=pf_reserve(voices*room); memset(sound,0,voices*room);
-bridge=pf_reserve(span); memset(bridge,0,span); strings=pf_reserve(span);
-at=ringing=halo_level=0; level=0.000028*pf_gain(slider6);
+strings=pf_reserve(span);
+ringing=halo_level=0; level=0.000028*pf_gain(slider6);
 thump_length=ceil(0.004*srate); regrip=exp(-1/(0.02*srate));
 function voice_strike(p,w) local(key,q,u,v,z) (
   key=max(21,min(108,p[1])); q=banks+8*(key-21); u=(key-21)/87; v=p[4]*p[4];
@@ -245,11 +202,7 @@ loop(voices,
 );
 strings[at]=sum; // The halo must not hear itself.
 pedal || ringing ? sum+=halo_level*bank_read(halo,halo_state,halo[0]);
-bridge[at]=sum;
-left=bank_read(board_l,plate_state,count)+mem_multiply_sum(bridge,board_l[3]+span-1-at,at+1);
-right=bank_read(board_r,plate_right,count)+mem_multiply_sum(bridge,board_r[3]+span-1-at,at+1);
-at+=1;
-at>=span ? (
+board_tick(sum) ? (
   p=0; w=sound;
   loop(voices,
     p[0] ? (
@@ -259,8 +212,6 @@ at>=span ? (
     );
     p+=16; w+=room;
   );
-  bank_turn(board_l,plate_state,count); bank_drive(board_l,plate_state,bridge);
-  bank_turn(board_r,plate_right,count); bank_drive(board_r,plate_right,bridge);
   pedal || ringing ? (
     bank_turn(halo,halo_state,halo[0]);
     pedal ? (bank_drive(halo,halo_state,strings); ringing=ceil(0.5*srate/span);) : (
@@ -268,7 +219,6 @@ at>=span ? (
       ringing-=1; !ringing ? memset(halo_state,0,2*halo[0]);
     );
   );
-  memset(bridge,0,span); at=0;
 );
 middle=0.5*(left+right); side=0.5*(left-right)*wide;
 spl0=(middle+side)*level; spl1=(middle-side)*level;
