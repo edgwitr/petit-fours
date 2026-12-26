@@ -1,10 +1,13 @@
-desc:Petit Fours Reverb - Pavlova
+desc:Petit Fours De-esser - Mousse
 options:gmem=PetitFoursTheme
-tags: reverb stereo
+tags: stereo de-esser
 <? include("recipe.jsfx-inc"); ?>
 <? include("recipe-mousse.jsfx-inc"); ?>
 import math.jsfx-inc
-import reverb.jsfx-inc
+import dynamics.jsfx-inc
+import filter.jsfx-inc
+import delay.jsfx-inc
+import bands.jsfx-inc
 import panel.jsfx-inc
 in_pin:Left
 in_pin:Right
@@ -12,32 +15,29 @@ out_pin:Left
 out_pin:Right
 
 @init
-ext_tail_size = -1;
-room.pf_room_init(0);
+memset(0,0,<? printf("%d",current[2]); ?>);
+size=ceil(0.03*srate)+4;
+slew=pf_slew(0.008); first=1;
 
+decay=exp(-8/srate);
 @block
-room.pf_room_set(slider1,slider2,slider3,slider4);
+target1=log(slider1/2000)/log(12000/2000);
+target2=(slider2-(-48))/48;
+target3=(slider3-(0))/18;
 
 @sample
-room.pf_room_tick(spl0,spl1);
-spl0=room.out_l;
-spl1=room.out_r;
+<? smooth_targets(3); ?>
+fx.pf_deess(0,spl0,spl1,v1,v2,v3);
+spl0=fx.left; spl1=fx.right;
+peak_l=pf_peak_hold(peak_l,spl0,decay); peak_r=pf_peak_hold(peak_r,spl1,decay);
 
-@gfx 480 310
-ui_begin(480,310,"PAVLOVA","STEREO REVERB",0.83,0.73,1,0.43922,0.26275,0.57255);
-
-ui_panel(14,49,452,105);
-ui_caption(27,67,"DECAY   /   -60 dB");
-ui_dim(); ui_line(28,140,450,140);
-ui_color();
-ui_i=0;
-loop(180,
-  ui_xp=28+422*(slider1*0.001+slider2*ui_i/180)/12.15;
-  ui_amp=52*(1-ui_i/180)*(0.65+0.35*sin(ui_i*21.7));
-  ui_line(ui_xp,140,ui_xp,140-ui_amp);
-  ui_i+=1;
-);
-<? knob(1,70,218,"Pre-delay","%.0f ms",0); ?>;
-<? knob(2,182,218,"Decay","%.1f s",0); ?>;
-<? knob(3,294,218,"Damping","%.0f Hz",1); ?>;
-<? knob(4,406,218,"Mix","%.0f %%",0); ?>;
+@gfx 530 280
+ui_begin(530,280,"MOUSSE","DE-ESSER",0.62,0.85,1,0.12,0.35,0.55);
+ui_panel(14,52,502,64);
+ui_ink(); ui_text(265,72,"Only the band above Split is attenuated",1,1);
+ui_color(); ui_box(26,91,478*min(1,peak_l),5);
+ui_orange(); ui_box(26,100,478*min(1,peak_r),5);
+ui_panel(14,125,502,118);
+<? knob(1,98,186,"Split","%.0f Hz",1); ?>;
+<? knob(2,265,186,"Threshold","%.1f dB",0); ?>;
+<? knob(3,432,186,"Range","%.1f dB",0); ?>;

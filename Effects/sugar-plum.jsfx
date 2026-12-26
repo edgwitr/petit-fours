@@ -1,0 +1,107 @@
+desc:Petit Fours FM Synth - Sugar Plum
+options:gmem=PetitFoursTheme
+tags: instrument synth FM
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Index",2,0,8,0.01,"");
+control(2,"Feedback (%)",6,0,100,1,"");
+control(3,"Attack (ms)",3,1,2000,1,":log");
+control(4,"Decay (ms)",600,5,4000,1,":log");
+control(5,"Sustain (%)",35,0,100,1,"");
+control(6,"Release (ms)",350,5,5000,1,":log");
+control(7,"Level (dB)",-15,-48,0,1,"");
+control(8,"A Ratio",1,0.25,12,0.01,"");
+control(9,"A Level (%)",95,0,100,1,"");
+control(10,"A Decay (ms)",5000,10,5000,1,":log");
+control(11,"B Ratio",2,0.25,12,0.01,"");
+control(12,"B Level (%)",40,0,100,1,"");
+control(13,"B Decay (ms)",620,10,5000,1,":log");
+control(14,"C Ratio",3,0.25,12,0.01,"");
+control(15,"C Level (%)",20,0,100,1,"");
+control(16,"C Decay (ms)",280,10,5000,1,":log");
+control(17,"D Ratio",4,0.25,12,0.01,"");
+control(18,"D Level (%)",10,0,100,1,"");
+control(19,"D Decay (ms)",130,10,5000,1,":log");
+control(20,"B to",1,0,1,1,"{Out,A}");
+control(21,"C to",1,0,2,1,"{Out,A,B}");
+control(22,"D to",3,0,3,1,"{Out,A,B,C}");
+?>
+import math.jsfx-inc
+import lfo.jsfx-inc
+import fm.jsfx-inc
+import env.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import layer-voice.jsfx-inc
+import panel.jsfx-inc
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+@init
+// Per voice: 14..26 FM state, 27 note stamp.
+pf_layer_init(slider7,28);
+ops=pf_reserve(16);
+<? layer_defaults(12); ?>
+memset(ops,0,16);
+dc=0; pole=pf_lowpass(14);
+first=1;
+
+@block
+pf_layer_block(slider3,slider4,slider5,slider6,slider7);
+i=0;
+loop(4,
+  ms=slider(10+3*i);
+  ops[8+i]=ms>=5000 ? 1 : pf_env_release(ms);
+  ops[12+i]=i ? pf_fm_route(i,slider(19+i)) : 0;
+  i+=1;
+);
+
+@sample
+pf_layer_begin(0);
+k=first ? 1 : layer_slew; first=0;
+depth+=k*(slider1-depth);
+feedback+=k*(slider2*0.01-feedback);
+i=0;
+loop(4,
+  ops[i]+=k*(slider(8+3*i)-ops[i]);
+  ops[4+i]+=k*(slider(9+3*i)*0.01-ops[4+i]);
+  i+=1;
+);
+p=sum=0;
+loop(voices,
+  p[0] ? (
+    hit=p[27]!=p[3]; p[27]=p[3];
+    sum+=pf_fm_tick(p+14,ops,pf_pitch(p),hit,depth,feedback)*pf_layer_envelope(p);
+  );
+  p+=stride;
+);
+// Asymmetric FM spectra can carry a DC component.
+dc+=pole*(sum-dc);
+spl0=spl1=(sum-dc)*layer_gain;
+
+@gfx 660 568
+ui_begin(660,568,"SUGAR PLUM","FM",0.95,0.68,0.56,0.57,0.22,0.13);
+ui_panel(14,52,632,362);
+ui_i=0;
+loop(4,
+  op_y=100+88*ui_i;
+  ui_ink(); ui_text(46,op_y,ui_i==0 ? "A" : ui_i==1 ? "B" : ui_i==2 ? "C" : "D",2,1);
+  ui_id=8+3*ui_i;
+  ui_knob_sized(ui_id,112,op_y,"Ratio","%.2f x",0.25,12,0.01,ui_defaults[ui_id],0,1);
+  ui_knob_sized(ui_id+1,214,op_y,"Level","%.0f %%",0,100,1,ui_defaults[ui_id+1],0,1);
+  ui_knob_sized(ui_id+2,316,op_y,"Decay",slider(ui_id+2)>=5000 ? "Hold" : "%.0f ms",10,5000,1,ui_defaults[ui_id+2],1,1);
+  ui_i ? (
+    ui_to=slider(19+ui_i);
+    ui_button(382,op_y-14,108,28,ui_to==1 ? "To A" : ui_to==2 ? "To B" : ui_to==3 ? "To C" : "Out",ui_to==0) ? (
+      ui_m=ui_popup(382,op_y+14,ui_i==1 ? "Out|A" : ui_i==2 ? "Out|A|B" : "Out|A|B|C");
+      ui_m ? ui_write(19+ui_i,ui_m-1,1);
+    );
+  ) : (ui_color(); ui_text(436,op_y,"Out",3,1););
+  ui_i+=1;
+);
+<? knob(1,570,152,"Index","%.2f",0); ?>;
+<? knob(2,570,300,"Feedback D","%.0f %%",0); ?>;
+ui_panel(14,424,632,108);
+ui_dim(); ui_text(69,478,"AMP",3,1);
+<? layer_controls(478); ?>;

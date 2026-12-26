@@ -12,7 +12,7 @@ import wave
 from native_source import fx,host_sections
 from probe_project import LocalProject
 
-hosts=('slice','granita','tiramisu','patisserie','charlotte')
+hosts=('truffle','rice-pudding','rocky-road','patisserie','sweets')
 
 def saved(path):
     path=Path(path).resolve()
@@ -65,7 +65,7 @@ if '--check' in sys.argv:
         peak=pcm_peak(block)
         print(host,'peak',peak,'matches',block==after[start:start+len(block)])
         assert peak>1000
-        if host=='tiramisu' and (a/'ice').exists():
+        if host=='rocky-road' and (a/'ice').exists():
             second=before[start+48000*6:start+60000*6]
             print('second zone peak',pcm_peak(second))
             assert second!=block and pcm_peak(second)>1000

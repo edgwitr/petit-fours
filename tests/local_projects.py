@@ -113,13 +113,13 @@ def check(case, folder):
             example = 'SugarKeys' if name == 'keys_gui' else 'Sesame'
             source = (fx.parent/'Examples'/(example+'.RPP')).read_text()
             products = (re.findall(r'<JS "([^"]+)"', source) if name == 'keys_gui'
-                        else ['petit-fours/sugar.jsfx', 'petit-fours/yeast.jsfx'])
+                        else ['petit-fours/butter.jsfx', 'petit-fours/piping-bag.jsfx'])
             assert [r for r in refs if '/' in r] == products, case
             assert text.count('PLINK ') == (source.count('PLINK ')+4 if name == 'keys_gui' else 2)
             assert 'MAINSEND 1' not in text
             refs = [r for r in refs if '/' not in r]
-        installed = {'PFTir.RPP': ['tiramisu'], 'SliceQA.RPP': ['patisserie','charlotte'],
-                     'Media.RPP': ['slice','granita','ganache','assort','charlotte']}
+        installed = {'PFTir.RPP': ['rocky-road'], 'SliceQA.RPP': ['patisserie','sweets'],
+                     'Media.RPP': ['truffle','rice-pudding','baked-alaska','dobos-torte','sweets']}
         if path.name in installed:
             products = ['petit-fours/'+stem+'.jsfx' for stem in installed[path.name]]
             assert refs[-len(products):] == products, case
@@ -132,7 +132,7 @@ def check(case, folder):
             refs = refs[:1]+refs[3:]
         if name == 'hosts':
             assert len(refs)==10 and refs[6:]==['petit-fours/'+p+'.jsfx'
-                for p in ('patisserie','charlotte','assort','ganache')]
+                for p in ('patisserie','sweets','dobos-torte','baked-alaska')]
             refs = refs[:6]
         assert refs and all(Path(ref).name == ref for ref in refs), case
         used.update(refs)

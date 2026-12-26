@@ -17,7 +17,7 @@ local function run(scene)
       if depth==1 then chain=false end
     elseif line:match('^%s*<') then
       if depth==1 then chain=line:match('^%s*<FXCHAIN%s*$') end
-      if chain and depth==2 and line:gsub('\\','/'):match('^%s*<JS "?petit%-fours/biscuit%.jsfx"?%s') then
+      if chain and depth==2 and line:gsub('\\','/'):match('^%s*<JS "?petit%-fours/macaron%.jsfx"?%s') then
         assert(not data,'Use a track with only one Macaron')
         local fields=(lines() or ''):gmatch('%S+')
         for i=1,15 do fields() end

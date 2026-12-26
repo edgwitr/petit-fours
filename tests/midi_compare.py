@@ -3,7 +3,7 @@ from probe_project import LocalProject, fx_block
 from native_source import fx, probe_source
 
 trial = LocalProject('MidiCompare')
-src = (fx/'pearl.jsfx').read_text()
+src = (fx/'cookie-cutter.jsfx').read_text()
 # Feed a collision, two simultaneous notes, and a separate channel. No instrument.
 send = trial.block('input-check.jsfx', '''desc:QA input
 @block

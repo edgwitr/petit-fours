@@ -12,7 +12,7 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/salt.jsfx" "Salt original"
+      <JS "petit-fours/cream-puff.jsfx" "Salt original"
         63.5 0
       >
       WAK 0 0
@@ -32,7 +32,7 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/sift.jsfx" "Sift original"
+      <JS "petit-fours/chiffon-cake.jsfx" "Sift original"
         850 32 92 0 0
       >
       WAK 0 0
@@ -52,12 +52,12 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/salt.jsfx" "Salt ref 0"
+      <JS "petit-fours/cream-puff.jsfx" "Salt ref 0"
         42.5 0
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/sift.jsfx" "Sift ref 0"
+      <JS "petit-fours/chiffon-cake.jsfx" "Sift ref 0"
         1450 65 83 0 0
       >
       WAK 0 0
@@ -77,12 +77,12 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/salt.jsfx" "Salt ref 1"
+      <JS "petit-fours/cream-puff.jsfx" "Salt ref 1"
         42.5 0
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/sift.jsfx" "Sift ref 1"
+      <JS "petit-fours/chiffon-cake.jsfx" "Sift ref 1"
         1450 65 83 1 0
       >
       WAK 0 0
@@ -102,12 +102,12 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/salt.jsfx" "Salt ref 2"
+      <JS "petit-fours/cream-puff.jsfx" "Salt ref 2"
         42.5 0
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/sift.jsfx" "Sift ref 2"
+      <JS "petit-fours/chiffon-cake.jsfx" "Sift ref 2"
         1450 65 83 2 0
       >
       WAK 0 0

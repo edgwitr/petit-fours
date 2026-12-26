@@ -8,12 +8,12 @@ import re
 
 header='desc:Rack Stress QA\n'
 
-host=native_source.source(fx/'assort.jsfx').split('import panel.jsfx-inc')[0]
+host=native_source.source(fx/'dobos-torte.jsfx').split('import panel.jsfx-inc')[0]
 parts=[]
 for name in re.findall(r'^import (\S+)',host,re.M):
     source=(fx/name).read_text()
     assert source.count('@init')==1,name
-    if name=='assort.jsfx-inc':
+    if name=='dobos-torte.jsfx-inc':
         # Include the branch sources inline so the simulated rate reaches adapters.
         defs = '\n'.join((fx/('recipe-'+native_source.STEMS[n]+'.jsfx-inc')).read_text() for n in native_source.racks())
         source=source.replace('rack_pass=2; include("recipe-rack.jsfx-inc"); rack_pass=0;', 'rack_pass=2; ?>\n'+defs+'\n<? rack_pass=0;')

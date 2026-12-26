@@ -31,7 +31,7 @@ function pantry.project(file)
   -- Only rewrite the private product name in a separate scanner copy.
   local target=assert(file:match('^(.*[/\\])[^/\\]+$'))
   assert((target==dir..'Copy/' or target==dir..'Edit/' or target==dir..'Close/') and not r.file_exists(target..'scan.rpp'),file)
-  local text,n=read(file):gsub(scope..'%.jsfx','petit-fours/charlotte.jsfx')
+  local text,n=read(file):gsub(scope..'%.jsfx','petit-fours/sweets.jsfx')
   assert(n==1)
   do
     local f <close> = assert(io.open(target..'scan.rpp','wb'))

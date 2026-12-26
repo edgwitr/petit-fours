@@ -31,7 +31,7 @@ def build():
             for dep in (path.parent/'Effects').iterdir():
                 trial.copy(dep)
             blocks.append(block+'\n')
-    for name in ('patisserie','charlotte','assort','ganache'):
+    for name in ('patisserie','sweets','dobos-torte','baked-alaska'):
         blocks.append(fx_block('petit-fours/'+name+'.jsfx', '-', ''))
     trial.muted('Hosts', blocks)
 

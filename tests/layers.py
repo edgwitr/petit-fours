@@ -2,7 +2,7 @@
 from pathlib import Path
 import native_source,re
 root=Path(__file__).resolve().parents[1]
-for source,name in enumerate(('flour','cinnamon'),1):
+for source,name in enumerate(('lamington','cream-horn'),1):
     code=native_source.source(Path(__file__).resolve().parents[1]/'Effects'/f'{name}.jsfx')
     defaults=re.findall(r'^slider[3-7]:([^<]+)',code,re.M)
     assert len(defaults)==5 and code.count('<? layer_controls(')==1, name

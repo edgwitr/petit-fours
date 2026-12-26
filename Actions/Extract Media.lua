@@ -5,7 +5,7 @@ local media=dofile(dir..'media.lua')
 
 local function title(asset,host,i)
   local source=media.names[host] or host
-  return ('%d. %s / %s%s'):format(i,source,asset.fx=='ganache' and 'IR / ' or '',asset.label)
+  return ('%d. %s / %s%s'):format(i,source,asset.fx=='baked-alaska' and 'IR / ' or '',asset.label)
 end
 
 local function use(asset,path)
@@ -16,9 +16,9 @@ local function use(asset,path)
     labels[#labels+1]='New '..media.names[id]..' track'
   end
   if asset.pcm then
-    if asset.ch==1 then add('slice') add('granita') end
-    if asset.n<=576000 then add('tiramisu') end
-  else add('ganache') end
+    if asset.ch==1 then add('truffle') add('rice-pudding') end
+    if asset.n<=576000 then add('rocky-road') end
+  else add('baked-alaska') end
   labels[#labels+1]='Export float WAV...'
   gfx.x,gfx.y=gfx.mouse_x,gfx.mouse_y
   local choice=gfx.showmenu(table.concat(labels,'|'))

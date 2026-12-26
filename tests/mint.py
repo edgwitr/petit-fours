@@ -3,7 +3,7 @@ from pathlib import Path
 import native_source,re
 root = Path(__file__).resolve().parents[1]
 fx = root / 'Effects'
-s = native_source.source(fx / 'mint.jsfx')
+s = native_source.source(fx / 'palmier.jsfx')
 for name in re.findall(r'^import (.+)',s,re.M):
     assert (fx/name).exists()
 params = re.findall(r'^slider(\d+):([^<]+)<([^,]+),([^,]+),([\d.]+)',s,re.M)

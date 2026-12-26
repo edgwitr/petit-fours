@@ -63,7 +63,7 @@ local function wave(s)
   for i=5,#s,4 do
     if not (math.abs((string.unpack('<f',s,i)))<=1) then return end
   end
-  return {fx='cinnamon',state=string.pack('<f',1)..s,label=(n==1 and '1 cycle' or ('%d cycles'):format(n))}
+  return {fx='cream-horn',state=string.pack('<f',1)..s,label=(n==1 and '1 cycle' or ('%d cycles'):format(n))}
 end
 
 local function dimensions(n,hz,ch,limit)
@@ -198,23 +198,24 @@ local function impulse(s)
   for i=start+20,#s-8,4 do
     assert(math.abs((string.unpack('<f',s,i)))<math.huge,'Invalid IR sample')
   end
-  return {fx='ganache',state=s:sub(start),hz=hz,ch=ch,
+  return {fx='baked-alaska',state=s:sub(start),hz=hz,ch=ch,
     label=('%d ch, %d Hz, %.3f s'):format(ch,hz,n/hz)},s:sub(1,start-1)
 end
 
 M.impulse=impulse
-local readers={slice=tape,granita=tape,tiramisu=multisample,
-  charlotte=rack,patisserie=rack,cinnamon=function(s) return {wave(s:sub(5))} end}
-local irHosts={ganache=true,assort=true,charlotte=true}
+local readers={truffle=tape,['rice-pudding']=tape,['rocky-road']=multisample,
+  sweets=rack,patisserie=rack,['cream-horn']=function(s) return {wave(s:sub(5))} end}
+local irHosts={['baked-alaska']=true,['dobos-torte']=true,sweets=true}
 M.irHosts=irHosts
-local names={charlotte='Sweets',patisserie='Patisserie',assort='Dobos Torte',
-  slice='Truffle',granita='Rice Pudding',tiramisu='Rocky Road',cinnamon='Cream Horn',ganache='Baked Alaska'}
+local names={sweets='Sweets',patisserie='Patisserie',['dobos-torte']='Dobos Torte',
+  truffle='Truffle',['rice-pudding']='Rice Pudding',['rocky-road']='Rocky Road',
+  ['cream-horn']='Cream Horn',['baked-alaska']='Baked Alaska'}
 M.names=names
 function M.scan(path,visit)
   local f <close> = assert(io.open(path,'rb'))
   local number=0
   for line in f:lines() do
-    local host=line:gsub('\\','/'):match('^%s*<JS "?petit%-fours/(%a+)%.jsfx"?%s')
+    local host=line:gsub('\\','/'):match('^%s*<JS "?petit%-fours/([%a-]+)%.jsfx"?%s')
     local reader=readers[host]
     if reader or irHosts[host] then
       number=number+1
@@ -258,22 +259,22 @@ end
 
 -- New instruments get one full-range zone, without the source patch or path.
 local function instrument(asset,name)
-  if name=='slice' or name=='granita' then
+  if name=='truffle' or name=='rice-pudding' then
     assert(asset.ch==1,'Choose Rocky Road for stereo')
     return string.pack('<ff',asset.n,asset.hz)..asset.pcm
   end
-  assert(name=='tiramisu' and asset.n<=576000,'Tape exceeds Rocky Road capacity')
+  assert(name=='rocky-road' and asset.n<=576000,'Tape exceeds Rocky Road capacity')
   local map=string.pack('<ffffffffff',4,1,2,0,127,1,127,60,0,0)..
     string.rep('\0',4*(prefix-10))..string.pack('<f',1)..string.rep('\0',4*(mapSize-prefix-1))
   return map..string.pack('<fffI4',asset.n,asset.hz,asset.ch,10)..'Sample.wav\0\0'..asset.pcm..string.rep('\0',24)
 end
 
 function M.insert(asset,target)
-  local name=target or (asset.pcm and (asset.ch==1 and 'slice' or 'tiramisu') or asset.fx)
+  local name=target or (asset.pcm and (asset.ch==1 and 'truffle' or 'rocky-road') or asset.fx)
   local data=asset.pcm and instrument(asset,name) or asset.state
   local state=('<TRACK\nNAME "%s"\n<FXCHAIN\nSHOW 0\nBYPASS 0 0 0\n'..
     '<JS petit-fours/%s.jsfx ""\n%s\n>\n<JS_SER\n%s\n>\nWAK 0 0\n>\n>\n')
-    :format(names[name],name,name=='ganache' and '1 -6 100' or '-',encode(data))
+    :format(names[name],name,name=='baked-alaska' and '1 -6 100' or '-',encode(data))
   local idx=r.CountTracks(0)
   r.Undo_BeginBlock2(0)
   r.InsertTrackAtIndex(idx,true)
@@ -294,7 +295,7 @@ function M.insert(asset,target)
 end
 
 function M.fromClip(clip,target)
-  assert(clip.mono and (target=='slice' or target=='granita'),'Choose a WAV cell and a mono instrument')
+  assert(clip.mono and (target=='truffle' or target=='rice-pudding'),'Choose a WAV cell and a mono instrument')
   assert(clip.count<=768000,'Trim WAV (M) to 768000 frames or less')
   assert(dimensions(clip.count,clip.hz,1,768000),'Unsupported WAV duration or sample rate')
   return M.insert({pcm=clip.mono(),ch=1,n=clip.count,hz=clip.hz},target)

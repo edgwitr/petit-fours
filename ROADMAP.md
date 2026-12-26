@@ -24,7 +24,7 @@
 ## 製品の統廃合と共通化
 
 - [x] [採用名](Design/NamingDecision.md)を全 93 枠で決定。
-- [x] [採用名を実装に反映](Effects/Recipe.md)。既存の曲で別の音源を読み込まないようファイル名と保存 ID を維持。
+- [x] [採用名を実装に反映](Effects/Recipe.md)。ファイル名も採用名に統一し、ホストの保存 ID は維持。
 - [ ] [Hand Mixer 統合後](GUI-CHECKS.md#batter-の統合2026-12-25)の Muffin Tin と SugarYeast を実再生し、変調範囲と 3/4 ch の消去を確認する。Egg Separator の分岐を標準ピン操作と比較する。
 - [ ] Checkerboard Cookie の単体とラックを実際のバッファ長で比較。48 / 96 kHz、1/2、60・72・120 BPM と上限の前後で初回タップ、テンポ変更、履歴再利用と狭い幅の表示を確認。Baumkuchen の保持長も調べる。
 - [ ] Madeleine と Palmier の初期音から同じ音色に到達する手数と 8 声の負荷を比較。Chiffon Cake は単体、共通ラック、Sweets 発音部、Patisserie の 4 経路で平滑化・保存・切替を検査。Financier と Crepe Suzette も発音前後の違いを確認する。

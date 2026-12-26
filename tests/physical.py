@@ -17,10 +17,10 @@ for name in PHYSICAL:
     header = header.replace(code.splitlines()[0], 'desc:Physical QA '+name)
     # Check the body independently of the string and the release envelope.
     body_tick = 'bowed_body' if 'function bowed_body(' in header else 'pf_body_tick'
-    if name == 'pudding-piano':
+    if name == 'bonbon-piano':
         header += '\nfunction qa_board(x) (piano_board(x,0););\n'
         body_tick = 'qa_board'
-    if name == 'pudding-bow':
+    if name == 'bonbon-bow':
         body_tick = 'bow_radiate'
         header = header.replace('  bow_sound(low,high);','  qa_muted ? 0 : bow_sound(low,high);')
         assert 'qa_muted ?' in header
@@ -33,10 +33,10 @@ for name in PHYSICAL:
       qa_i+=1;
     );
     !(qa_tail>0.00001 && qa_late<0.000001) ? qa_bad=1;
-    """ if name in ('pudding-bow','pudding-piano') or 'pf_body_init(' in header or 'function bowed_body(' in header else ''
+    """ if name in ('bonbon-bow','bonbon-piano') or 'pf_body_init(' in header or 'function bowed_body(' in header else ''
     retrigger = ''
     expression = ''
-    if name == 'pudding-piano':
+    if name == 'bonbon-piano':
         retrigger = """
       qa_i==0 ? (
         qa_slot=0;
@@ -184,7 +184,7 @@ for name in PHYSICAL:
     !(qa_wet>0.01 && qa_wet<1) ? qa_bad=1;
     pf_midi_event(177,64,0);
 """
-    elif name == 'pudding-mallet':
+    elif name == 'bonbon-mallet':
         # At fixed velocity and strike point, compare the second mode and
         # the late fundamental. Check energy in both oscillators after contact.
         expression = """
@@ -271,7 +271,7 @@ for name in PHYSICAL:
     );
     slider1=qa_bar; slider2=qa_hardness; slider3=qa_decay; slider4=qa_strike; slider7=qa_tube;
 """
-    elif name == 'pudding-cello':
+    elif name == 'bonbon-cello':
         # G2, then a stopped E3 on the D string, then A3 after a rest.
         expression = """
     // No reference recording needed. Compare upper partials in two G2 windows.
@@ -413,7 +413,7 @@ for name in PHYSICAL:
     );
     preferred=0;
 """
-    elif name == 'pudding-bow':
+    elif name == 'bonbon-bow':
         # Count slip onsets over 40 free periods after ten periods of run-in.
         expression = """
     // Match the two Iowa comparison windows used for Prelude.
@@ -551,7 +551,7 @@ for name in PHYSICAL:
       qa_results[6+qa_v]=qa_prev=qa_rms; qa_v+=1;
     );
 """
-    pitches = {'pudding-cello': (36,48,57,59,60,64), 'pudding-violin': (62,76,90)}.get(name, (40,64,88))
+    pitches = {'bonbon-cello': (36,48,57,59,60,64), 'bonbon-violin': (62,76,90)}.get(name, (40,64,88))
     rows = len(pitches)
     notes = ''.join(f'qa_notes[{i}]={note};' for i,note in enumerate(pitches))
     # Compare the fundamental with total power in the second Hann window.
@@ -560,13 +560,13 @@ for name in PHYSICAL:
       qa_share=3*(qa_re^2+qa_im^2)/(0.2*srate*qa_power);
       !(qa_share>0.04 && qa_share<0.8) ? qa_bad=1;
     );
-    """ if name=='pudding-cello' else ''
+    """ if name=='bonbon-cello' else ''
 
     test = header+f'''
 qa_rows={rows}; qa_notes=pf_reserve(qa_rows);
 {notes}
 qa_results=pf_reserve({max(9,2*rows)});
-@gfx 620 {270+40*(rows-3)+50*(name=="pudding-cello")+110*(name=="pudding-bow")+245*(name=="pudding-piano")}
+@gfx 620 {270+40*(rows-3)+50*(name=="bonbon-cello")+110*(name=="bonbon-bow")+245*(name=="bonbon-piano")}
 '''+'''
 gfx_setfont(1,"Arial",16);
 gfx_set(0.12,0.08,0.09); gfx_rect(0,0,gfx_w,gfx_h);
@@ -638,7 +638,7 @@ loop(9,
   gfx_printf("%3d       %4.0f       %5.1f / %5.1f",min(108,21+12*qa_r),qa_reg[3*qa_r],qa_reg[3*qa_r+1],qa_reg[3*qa_r+2]);
   qa_r+=1;
 );
-'''+'gfx_x=20;gfx_y=300;gfx_printf("Rail down/up peak: %.6f / %.6f",qa_up,qa_down);gfx_x=20;gfx_y=238;gfx_printf("CC64 sympathetic peak %.4f",qa_wet);gfx_x=20;gfx_y=268;gfx_printf("88 keys: %.3f-%.3f ms    shorter %d    stronger %d",qa_min,qa_long,qa_pairs,qa_loud);' if name=='pudding-piano' else
+'''+'gfx_x=20;gfx_y=300;gfx_printf("Rail down/up peak: %.6f / %.6f",qa_up,qa_down);gfx_x=20;gfx_y=238;gfx_printf("CC64 sympathetic peak %.4f",qa_wet);gfx_x=20;gfx_y=268;gfx_printf("88 keys: %.3f-%.3f ms    shorter %d    stronger %d",qa_min,qa_long,qa_pairs,qa_loud);' if name=='bonbon-piano' else
      '''
 gfx_y=212; gfx_x=20;
 gfx_printf("Hard first 5 ms difference energy: wood %.2f / steel %.2f dB",qa_wood,qa_steel);
@@ -646,18 +646,18 @@ gfx_y=231; gfx_x=20;
 gfx_printf("Mode 2 soft / hard %.3f / %.3f    Tube at 300 ms %.2f dB",qa_soft,qa_hard,qa_loss);
 gfx_y=250; gfx_x=20;
 gfx_printf("Mode 2 at 300 ms: Marimba %.2f / Glockenspiel %.2f dB",qa_marimba,qa_ratio);
-''' if name=='pudding-mallet' else
+''' if name=='bonbon-mallet' else
      'gfx_printf("G2  H5-8 / H1-8: %.1f%% -> %.1f%%    Bow: %.2f / %.2f",qa_first,qa_last,qa_carry,qa_rest);' +
      '''
 gfx_x=20; gfx_y=382;
 gfx_printf("E4 H6/H1 dB    D    %.1f    %.1f    %.1f    %.1f    %.1f",qa_bins[20],qa_bins[21],qa_bins[22],qa_bins[23],qa_bins[24]);
 gfx_x=20; gfx_y=404;
 gfx_printf("E4 H6/H1 dB    A    %.1f    %.1f    %.1f    %.1f    %.1f",qa_bins[25],qa_bins[26],qa_bins[27],qa_bins[28],qa_bins[29]);
-''' if name=='pudding-cello'  else
+''' if name=='bonbon-cello'  else
      'gfx_y=237; gfx_printf("Return on/off: %.3f%% RMS difference",100*qa_change); gfx_x=20; gfx_y=260; gfx_printf("4x coupling: drive %.3f motion %.7f leak %.7f tail %.9f",qa_drive,qa_motion,qa_leak,qa_max); gfx_x=20; gfx_y=283;' +
      'gfx_x=20;gfx_y=310;gfx_printf("H5-16 %% early / late       G2 %.1f / %.1f      D3 %.1f / %.1f",qa_shares[0],qa_shares[1],qa_shares[2],qa_shares[3]);' +
      'gfx_x=20;gfx_y=336;gfx_printf("                                   A3 %.1f / %.1f      B3 %.1f / %.1f",qa_shares[4],qa_shares[5],qa_shares[6],qa_shares[7]);gfx_x=20;gfx_y=283;' +
-     'gfx_printf("Slips / 40 periods: default %.0f   pressure 80 %.0f   speed 60 + pressure 80 %.0f",qa_results[6],qa_results[7],qa_results[8]);' if name=='pudding-bow' else
+     'gfx_printf("Slips / 40 periods: default %.0f   pressure 80 %.0f   speed 60 + pressure 80 %.0f",qa_results[6],qa_results[7],qa_results[8]);' if name=='bonbon-bow' else
      'gfx_printf("Velocity 20/52/100 RMS %.5f %.5f %.5f",qa_results[6],qa_results[7],qa_results[8]);' if expression else '')+'''
 qa_done=1; gfx_x=20; gfx_y=20;
 gfx_printf("'''+name+'''   %d Hz    pitch / release   %s",srate,qa_bad ? "FAIL" : "PASS");

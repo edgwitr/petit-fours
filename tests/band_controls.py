@@ -5,8 +5,8 @@ from probe_project import LocalProject, simulated_input
 trial = LocalProject('BandControls')
 blocks = []
 for stem, w, h, button, low, high, gain in (
-    ('assort',860,740,700,(210,24),(390,24),(140,255)),
-    ('charlotte',1330,830,1180,(1100,62),(1180,62),(1025,287)),
+    ('dobos-torte',860,740,700,(210,24),(390,24),(140,255)),
+    ('sweets',1330,830,1180,(1100,62),(1180,62),(1025,287)),
 ):
     code = probe_source((fx/(stem+'.jsfx')).read_text(),'desc:Band controls '+stem)
     events = [(button,25,0), (*low,-26), (*high,13), (*gain,39),

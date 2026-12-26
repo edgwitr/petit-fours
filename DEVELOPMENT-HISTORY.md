@@ -2,9 +2,115 @@
 
 以下の進捗、候補、保留事項は整理前のもの。現在の優先順位と未完了の作業は [開発ロードマップ](ROADMAP.md) を参照。
 
+## ファイル名を採用名に統一（2026-12-26）
+
+製品の JSFX、同梱 RPL、製品別の共有ファイルを採用名に揃えた。小文字にし、空白はハイフンにする。JSFX の処理、RPL の中身、ホストの保存 ID は変更なし。同梱曲、Actions、検査、文書のリンクも更新した。以下の履歴のリンクは新しいファイルを指す。
+
+素材抽出と Pantry の同期は、FX 名の判定がハイフンに対応していなかったため修正した。
+
+以前の曲と FX チェーンは自動移行しない。**旧名のいくつかは別の製品の新名になった**ため、差し替えないとエラーにならず違う FX が開く。例えば旧 `macaron.jsfx` はピッチシフト、新 `macaron.jsfx` はドラムマシン。該当する名前は太字で示す。一括置換では順番に置き換えず、全体を一度に変換する。
+
+| 旧 | 新 |
+| --- | --- |
+| assort | dobos-torte |
+| batter | hand-mixer |
+| biscuit | macaron |
+| bonbon | doughnut |
+| brioche | lava-cake |
+| brittle | gingersnap |
+| caramel | creme-brulee |
+| **cassata** | flan |
+| chantilly | conversation-tart |
+| charlotte | sweets |
+| chime | canele |
+| cinnamon | cream-horn |
+| clarify | blancmange |
+| confetti | granita |
+| coulis | financier |
+| crown | florentine |
+| crumb | peanut-brittle |
+| cutter | measuring-spoon |
+| decaf | hummingbird-cake |
+| domino | battenberg |
+| fizz | lemon-drop |
+| flake | egg-separator |
+| **flan** | ribbon-candy |
+| flour | lamington |
+| fondant | mud-pie |
+| ganache | baked-alaska |
+| gelato | sorbet |
+| glaze | rolling-pin |
+| **granita** | rice-pudding |
+| honeycomb | honeycomb-toffee |
+| icing | pastry-brush |
+| **macaron** | floating-island |
+| **madeleine** | millefeuille |
+| marzipan | churro |
+| meringue | marshmallow |
+| milk | whisk |
+| **millefeuille** | croquembouche |
+| millet | pie-divider |
+| mint | palmier |
+| mochi | molasses-cookie |
+| molasses | spatula |
+| **mousse** | pavlova |
+| nougat | whoopie-pie |
+| opera | cassata |
+| **palmier** | crepe-suzette |
+| parfait | rainbow-cake |
+| pearl | cookie-cutter |
+| peel | decorating-pen |
+| pinch | pound-cake |
+| popcorn | checkerboard-cookie |
+| pralinette | baumkuchen |
+| press | fudge |
+| pudding-bow | bonbon-bow |
+| pudding-brass | bonbon-brass |
+| pudding-cello | bonbon-cello |
+| pudding-clarinet | bonbon-clarinet |
+| pudding-drum | bonbon-drum |
+| pudding-flute | bonbon-flute |
+| pudding-guitar | bonbon-guitar |
+| pudding-mallet | bonbon-mallet |
+| pudding-piano | bonbon-piano |
+| pudding-viola | bonbon-viola |
+| pudding-violin | bonbon-violin |
+| quince | souffle |
+| ratio | kitchen-scale |
+| ribbon | cotton-candy |
+| ripple | trifle |
+| roulade | cinnamon-roll |
+| salt | cream-puff |
+| scoop | funnel |
+| shard | biscotti |
+| shell | fortune-cookie |
+| sherbet | mousse |
+| sift | chiffon-cake |
+| skim | shortbread |
+| slice | truffle |
+| **spatula** | lunettes |
+| sprinkle | cookie-scoop |
+| sprout | madeleine |
+| strudel | banana-split |
+| sugar | butter |
+| swirl | pinwheel-cookie |
+| syrup | thermometer |
+| taffy | sandwich-cookie |
+| tatin | tarte-tatin |
+| tiramisu | rocky-road |
+| toffee | swiss-roll |
+| torte | baklava |
+| **trifle** | nanaimo-bar |
+| **truffle** | sugar-plum |
+| turntable | panna-cotta |
+| twist | marble-cake |
+| wafer | muffin-tin |
+| **whisk** | kitchen-timer |
+| yeast | piping-bag |
+
 ## 第二次監査後の変更（2026-12-25）
 
-- 旧 Fold を [Batter](Effects/batter.jsfx) に統合。Blend は先頭、独立 A・B は 2・3 番、Mode は 4 番。Patisserie は 13 番の名前を Batter に変更し、Blend 端子と Depth を維持。単体の旧パスと旧 Batter の設定は自動移行しない。4 音色と 2 曲の変調先を更新。[検査](GUI-CHECKS.md#batter-の統合2026-12-25)
+- 旧 Fold を [Batter](Effects/hand-mixer.jsfx) に統合。Blend は先頭、独立 A・B は 2・3 番、Mode は 4 番。Patisserie は 13 番の名前を Batter に変更し、Blend 端子と Depth を維持。単体の旧パスと旧 Batter の設定は自動移行しない。4 音色と 2 曲の変調先を更新。[検査](GUI-CHECKS.md#batter-の統合2026-12-25)
 - Pudding 11 楽器と付属 RPL 10 本を `pudding-楽器名` に揃え、同梱曲と検査の参照を更新した。音源と RPL の内容は同一。旧ファイル名の対応は Piano＝financier、Mallet＝canele、Guitar＝linguette、Drum＝savarin、Viola＝croissant、Flute＝souffle、Brass＝cornet、Clarinet＝choux、Violin＝violin、Cello＝cello、Bow＝bow。
 - [Pantry Save As](Actions/README.md#pantry) を追加。Pantry Bank は単体製品でも埋め込みと参照が混在する RPL を変換できる。保存形式は変更なし。[実機記録](GUI-CHECKS.md#別名保存と混在バンク2026-12-25)
 - Pantry の自動同期で、一時的な読込失敗を検出済みの保存先ごとに最大 3 回再試行。別名保存を検出すると新しいパスを優先。[混在時の実機検査](GUI-CHECKS.md#ir-とサンプルの混在2026-12-25)
@@ -30,7 +136,7 @@ REAPER 7.86、[同一入力による無音比較](tests/midi_compare.py)。チ�
 | 用途 | 単体の判断と設定例 | Patisserie 内部での判断 |
 | --- | --- | --- |
 | 分散和音・和音生成 | 単一チャンネルなら同梱 Arpeggiator の Up、Rate 1、Chorderizer の +4 / +7。どちらも今回の出力は ch 1。 | 優先。和音全体を声の割り当て前に加工する。 |
-| 音階補正 | Map To Key の C では 3 音とも ch 1 の 62。複数チャンネルを保持する用途に単体 [Tapioca](Effects/pearl.jsfx) の MIDI Snap を採用。同じ ch の同音だけを束ねた。Patisserie とは [音階と最近音の計算](Effects/pitch.jsfx-inc) を共有。 | 既存の声別 CV 補正は維持。分散前の和音補正は別途検討。 |
+| 音階補正 | Map To Key の C では 3 音とも ch 1 の 62。複数チャンネルを保持する用途に単体 [Tapioca](Effects/cookie-cutter.jsfx) の MIDI Snap を採用。同じ ch の同音だけを束ねた。Patisserie とは [音階と最近音の計算](Effects/pitch.jsfx-inc) を共有。 | 既存の声別 CV 補正は維持。分散前の和音補正は別途検討。 |
 | 強弱・タイミング | 同梱 Velocity Control の倍率 0.5 で 83 → 41、87 → 43。揺らぎは Velocity and Timing Humanizer、一定の遅れは MIDI Delay の 50 ms。 | 強弱は既存の CV 演算を先に試す。発音時刻の移動は Notes の予約処理待ち。 |
 | 反復 | 同梱 Note Repeater の Size 1 beat。出力は ch 1。複数 ch の反復は保留。 | 分散とクロック・再発音を共有できるか検証。 |
 | 振り分け | 同梱 Note Filter の下限 62、CC 通過。特定音の移送は Route Note To Channel で 61 → ch 5、トラック間は標準 Send。 | Notes の分岐と条件付きの振り分けを区別。後者は用途待ち。 |
@@ -63,7 +169,7 @@ REAPER 7.86、48 kHz の `tests/fx_parity.py` で 48,000 サンプルを各 1 �
 
 ## Cello の弦選択と運弓
 
-[Cello](Effects/pudding-cello.jsfx) は C・G・D・A 線ごとに相対インピーダンス、駒側と指板側の損失、接触幅を指定。係数は G 線を基準にした仮値。弓の荷重を相対インピーダンスで割り、駒へ渡す力には掛ける。弦別に状態を固定した 4 本のシミュレーションではなく、従来の 8 声に発音時の弦を記憶させる。String と Bow を末尾に追加。[Prelude](Examples/Prelude.RPP) は Slur で試奏。指替えでは弦の往復波を保持し、移弦では波をコピーせず弓の動きの一部だけを引き継ぐ。胴と弓の動きは全声で共有する。
+[Cello](Effects/bonbon-cello.jsfx) は C・G・D・A 線ごとに相対インピーダンス、駒側と指板側の損失、接触幅を指定。係数は G 線を基準にした仮値。弓の荷重を相対インピーダンスで割り、駒へ渡す力には掛ける。弦別に状態を固定した 4 本のシミュレーションではなく、従来の 8 声に発音時の弦を記憶させる。String と Bow を末尾に追加。[Prelude](Examples/Prelude.RPP) は Slur で試奏。指替えでは弦の往復波を保持し、移弦では波をコピーせず弓の動きの一部だけを引き継ぐ。胴と弓の動きは全声で共有する。
 
 [実機検査](tests/physical.py) は REAPER 7.86、48 / 96 kHz。チェロの 6 音、同時打鍵、再打鍵、弦指定の保持、同じ弦での弓返しと移弦時のスラーを確認。Violin・Viola も両レートで音程と離鍵の検査に合格。Chocolat と Whipped Cream の通常幅と狭い幅で 2 列の表示を確認。
 
@@ -92,7 +198,7 @@ A 線の前処理を通ると比が約 7.6〜7.7 dB 上がった。補正はフ�
 
 ## Mallet の音板 4 種
 
-試聴でシロフォン 70 点、ヴィブラフォン 50 点となった Maple と Bronze の音を基準に、[Mallet](Effects/pudding-mallet.jsfx) の第 1 パラメーターを Metal から Instrument に変更した。旧 Metal の連続値は非互換。同梱曲とライブラリは更新済み。既存の打撃、4 モード、共鳴管を共有し、楽器ごとに音板の周波数比、損失、ばちの応答を設定した。
+試聴でシロフォン 70 点、ヴィブラフォン 50 点となった Maple と Bronze の音を基準に、[Mallet](Effects/bonbon-mallet.jsfx) の第 1 パラメーターを Metal から Instrument に変更した。旧 Metal の連続値は非互換。同梱曲とライブラリは更新済み。既存の打撃、4 モード、共鳴管を共有し、楽器ごとに音板の周波数比、損失、ばちの応答を設定した。
 
 - [Inlay](Examples/Inlay.RPP) の前半 4 小節は同じ旋律を 4 台で順に演奏。マリンバは 1 オクターブ下、グロッケンは 1 オクターブ上。後半 2 小節で掛け合いと合奏を確認する。
 - REAPER の [単音検査](tests/physical.py) は C4、velocity 100。打撃 300 ms 後の第 2 モードの基音比は 48 / 96 kHz でマリンバ −36.19 / −36.26 dB、グロッケン −3.72 / −3.73 dB。音板内部の測定値。実録音との比較は未実施。
@@ -245,7 +351,7 @@ REAPER で旧版と新版を Inlay の同一旋律で比較。C4、velocity 100�
 ## 5.5 共通 GUI をお菓子の意匠で揃える
 
 - [x] [共通パネル](Effects/panel.jsfx-inc) のタイトルにマカロンを添え、ノブにジャムサブレ、選択ボタンにチョコの形を使う。製品色、値の目盛り、操作範囲は維持する。
-- [x] [Biscuit](Effects/biscuit.jsfx) のフェーダー、パッド、ステップにも共通の丸みと縁を使う。
+- [x] [Biscuit](Effects/macaron.jsfx) のフェーダー、パッド、ステップにも共通の丸みと縁を使う。
 - [x] [Chocolat と Whipped Cream](Themes/README.md) のトラック、ミキサー、トランスポートにお菓子の操作部品を追加。標準の配置を維持。
 - [x] Whipped Cream のラベル、スクロールバー、メーターの暗い背景を修正。配布先で連動を導入・更新・解除できる [Lua 設定](Actions/README.md#テーマ連動) を追加。
 - [x] 上下のタブと中央の時刻表示に伸縮する角丸枠を追加。タブの選択と時刻表示のエラーを色で区別。
@@ -453,7 +559,7 @@ REAPER で旧版と新版を Inlay の同一旋律で比較。C4、velocity 100�
 
 2026-12-17。参考にした [Phase Plant の Generator Groups / Envelope Output](https://kilohearts.com/docs/phase_plant) ではグループ境界で自動加算が切れ、出力モジュールが受け取った音に音量カーブを掛けて送り出す。変調用の [Envelope](https://kilohearts.com/docs/modulation) とは別の役割。
 
-**変更前**　[Charlotte](Effects/charlotte.jsfx) は打鍵ごとに [全行](Effects/stack.jsfx-inc) をステレオ 1 組にまとめ、AMP、ベロシティ、音量変調を掛けてから全声を合算し、共通 FX に送る。和音の各音は独立。同じ鍵の各層は AMP と後続の処理を共有する。MOD や RACK の Env で一部の Level を変調しても、AMP が閉じた後の余韻は残せない。
+**変更前**　[Charlotte](Effects/sweets.jsfx) は打鍵ごとに [全行](Effects/stack.jsfx-inc) をステレオ 1 組にまとめ、AMP、ベロシティ、音量変調を掛けてから全声を合算し、共通 FX に送る。和音の各音は独立。同じ鍵の各層は AMP と後続の処理を共有する。MOD や RACK の Env で一部の Level を変調しても、AMP が閉じた後の余韻は残せない。
 
 | 案 | 操作と音の違い | 判断 |
 | --- | --- | --- |
@@ -472,10 +578,10 @@ REAPER で旧版と新版を Inlay の同一旋律で比較。C4、velocity 100�
 
 [Phase Plant](https://kilohearts.com/docs/phase_plant) と[変調の仕様](https://kilohearts.com/docs/modulation)を参考に、追加、一覧、波形編集、割り当てを一続きにする。配線はリストと + Mod を活かす。
 
-2026-12-18。右下の[変調元一覧](Effects/charlotte-mod-panel.jsfx-inc)と Assign を実装。追加行の接続は行 ID と項目に紐づき、Macro はブロックごと、Global と LFO A/B はサンプルごと、打鍵に依存する変調元や RACK を含む行は声ごとに更新。FX に割り当てられるのは Macro と Global。グループ出力と変調用 ADSR は独立させ、Patisserie は端子を自由に接続する構成のまま。
+2026-12-18。右下の[変調元一覧](Effects/sweets-mod-panel.jsfx-inc)と Assign を実装。追加行の接続は行 ID と項目に紐づき、Macro はブロックごと、Global と LFO A/B はサンプルごと、打鍵に依存する変調元や RACK を含む行は声ごとに更新。FX に割り当てられるのは Macro と Global。グループ出力と変調用 ADSR は独立させ、Patisserie は端子を自由に接続する構成のまま。
 
 1. **変調元を一か所に集める（初回実装済み）。** 固定 LFO A/B、音源 RACK、GLOBAL、MOD MATRIX に分かれた操作を下段の一覧と選択中の編集部に整理。Macro は演奏と外部制御の入口に残す。RACK の発振器は GENERATORS との役割を再検討する。
-2. **追加 LFO（C〜H 実装済み）。** Hz / 拍同期、位相、連続 / 打鍵リセット、単極 / 双極、基本波形 / 自由描画を実装。[単体 Icing](Effects/icing.jsfx) と [共通処理](Effects/curve.jsfx-inc) を先に検証。[Charlotte Sorbet](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlotteSorbet.RPP) で Note と Free を比較できる。固定 A/B と FX 共有 Global の編集項目をどこまで揃えるかは別途検討。
+2. **追加 LFO（C〜H 実装済み）。** Hz / 拍同期、位相、連続 / 打鍵リセット、単極 / 双極、基本波形 / 自由描画を実装。[単体 Icing](Effects/pastry-brush.jsfx) と [共通処理](Effects/curve.jsfx-inc) を先に検証。[Charlotte Sorbet](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlotteSorbet.RPP) で Note と Free を比較できる。固定 A/B と FX 共有 Global の編集項目をどこまで揃えるかは別途検討。
 3. **全体と各声の違いを明示する（初回実装済み）。** Global は音源と合算後の FX で共有、Voice は各打鍵で独立させる。Voice から合算後の FX を選べない理由を UI に表示する。プリセット交換時にどの割り当てが残るかも定義する。
 4. **一つのノブに複数の変調を重ねる（追加行と FX で最大 4 本を初回実装）。** 変調元からも変調先からも接続を確認でき、符号付きの深さを個別に調整・解除できるようにする。基準値、変化幅、現在値を区別する。共有部分は Assort にも反映する。変調元同士の接続や外部トリガーは循環検査と負荷計測の後に検討する。
 

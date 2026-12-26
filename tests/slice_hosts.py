@@ -8,7 +8,7 @@ with wave.open(str(folder/'stereo.wav'),'wb') as wav:
     wav.setparams((2,2,48000,0,'NONE',''))
     wav.writeframes(struct.pack('<hh',16384,-8192)*256)
 blocks=[]
-for name in ('patisserie','charlotte'):
+for name in ('patisserie','sweets'):
     header='desc:Slice QA '+name
     src=host_sections(fx/(name+'.jsfx'))
     src=header+'\n'+src.split('\n',1)[1].replace('gmem=PetitFoursTheme','gmem=RackQA')
@@ -88,6 +88,6 @@ gfx_set(1,1,1); gfx_x=gfx_y=10; gfx_setfont(2);
 gfx_printf("Slice %s %d/%d  %s",loaded?"reload":"new",passed,total,#errors);
 '''
     blocks.append(trial.block(name+'-slice-check.jsfx',src.replace('FOLDER',str(folder)).replace('OWNER','1')))
-for name in ('patisserie','charlotte'):
+for name in ('patisserie','sweets'):
     blocks.append(fx_block('petit-fours/'+name+'.jsfx','-',''))
 trial.muted('SliceQA',blocks)

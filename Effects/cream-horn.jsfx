@@ -1,0 +1,88 @@
+desc:Petit Fours Wavetable Synth - Cream Horn
+options:gmem=PetitFoursTheme
+tags: instrument synth layer
+<? include("recipe.jsfx-inc"); ?>
+<?
+include("recipe-voice.jsfx-inc");
+voice_slider(1,wt_position,"Position (%)","",wt_position[2]);
+voice_slider(2,osc_tune,"Tune (st)","",osc_tune[2]);
+control(3,"Attack (ms)",8,1,1500,1,":log");
+control(4,"Decay (ms)",150,5,2000,1,":log");
+control(5,"Sustain (%)",70,0,100,1,"");
+control(6,"Release (ms)",240,5,3000,1,":log");
+control(7,"Level (dB)",-20,-60,-6,1,"");
+include("recipe-tables.jsfx-inc");
+printf("slider9:0<0,%d,1{",table_count-1);
+i=0; loop(table_count,printf("%s%s",i ? "," : "",table_names[i]); i+=1;);
+printf("}>-Table\n");
+?>
+import math.jsfx-inc
+import osc.jsfx-inc
+import generator.jsfx-inc
+import env.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import wavetable.jsfx-inc
+import layer-voice.jsfx-inc
+import layer.jsfx-inc
+import media.jsfx-inc
+import wavetable-user.jsfx-inc
+import pattern.jsfx-inc
+import panel.jsfx-inc
+import wavetable-panel.jsfx-inc
+import pattern-panel.jsfx-inc
+import cream-horn-panel.jsfx-inc
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+pf_layer_init(slider7,16);
+pf_wave_init(pf_midi_end(),0);
+pf_next_cell=wave_raw+2*25*4096;
+bank=pf_reserve(pf_table_cells()); pf_table_build(bank);
+position=slider1*0.01;
+control=pf_semitones(slider2);
+
+@serialize
+saved_wave=pf_midi_end();
+reading=file_avail(0)>=0;
+reading ? saved_wave[pf_wave_size()]=0;
+file_var(0,saved_wave[pf_wave_size()]);
+pf_wave_file(saved_wave,0);
+reading ? (
+  !saved_wave[0] || saved_wave[pf_wave_size()]!=1 ? saved_wave[pf_wave_size()]=0;
+  pf_wave_reset();
+);
+
+@block
+pf_wave_commit();
+pf_layer_block(slider3,slider4,slider5,slider6,slider7);
+target=pf_semitones(slider2);
+using_wave=published && wave[pf_wave_size()]==1;
+active_bank=using_wave ? user_bank : pf_table_bank(bank,slider9);
+span=using_wave ? wave_span : 1;
+
+@sample
+control+=layer_slew*(target-control);
+position+=layer_slew*(slider1*0.01-position);
+layer=pf_layer_sample(2,span,control,active_bank,position);
+spl0+=layer;
+spl1+=layer;
+
+@gfx 660 486
+ui_edit_begin();
+ui_begin(660,486,"CREAM HORN","WAVETABLE",0.81,0.7,1,0.35,0.2,0.6);
+ui_panel(14,50,632,270);
+ui_caption(30,77,"TABLE");
+ui_read_drop();
+ui_cinnamon(0,1,bank,layer_display);
+<? voice_knob(1,91,201); ?>;
+ui_orange(); sprintf(#scan,"LIVE   %.1f %%",100*layer_display);
+ui_text(91,282,#scan,3,1);
+
+ui_panel(14,328,632,122);
+<? voice_knob(2,70,388); ?>;
+<? layer_controls(388); ?>;
+ui_edit_end();

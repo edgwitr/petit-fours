@@ -5,7 +5,7 @@ from probe_project import LocalProject, fx_block
 
 trial = LocalProject('Cotton Candy')
 if '--panel' in sys.argv:
-    code = (fx/'ribbon.jsfx').read_text().replace('@gfx 420 236', '''@gfx 420 236
+    code = (fx/'cotton-candy.jsfx').read_text().replace('@gfx 420 236', '''@gfx 420 236
 qa_frame+=1; qa_s=min(gfx_w/420,gfx_h/236);
 qa_x=(qa_frame<8 ? 115 : 305)*qa_s;
 qa_cap=qa_frame==4 || qa_frame==5 || qa_frame==9 || qa_frame==10;
@@ -15,9 +15,9 @@ qa_y=(112+(qa_frame==5 ? 25 : qa_frame==10 ? -25 : 0))*qa_s;
     trial.muted('Panel',[fx_block('ribbon-panel-check.jsfx','-','')])
     sys.exit()
 
-for stem in ('ribbon', 'assort', 'charlotte'):
+for stem in ('cotton-candy', 'dobos-torte', 'sweets'):
     code = probe_source((fx/(stem+'.jsfx')).read_text(), 'desc:Cotton Candy QA '+stem)
-    if stem != 'ribbon':
+    if stem != 'cotton-candy':
         # Configure the actual host before its first routing plan.
         code = code.replace('@block', '''@block
 !qa_started ? (
@@ -28,7 +28,7 @@ for stem in ('ribbon', 'assort', 'charlotte'):
 ''', 1)
         # Measure at the rack boundary, before Sweets's output saturation.
         start = 'box.pf_box_render'
-        inputs = 'yl=qa_in; yr=0;' if stem=='charlotte' else 'spl0=qa_in; spl1=0;'
+        inputs = 'yl=qa_in; yr=0;' if stem=='sweets' else 'spl0=qa_in; spl1=0;'
         outputs = 'qa_y=box.left; qa_r=box.right;'
     else:
         start = 'fx.pf_ribbon'

@@ -48,10 +48,10 @@ def render(src,reference,clip):
     );
     '''
 
-for name in ('truffle','torte','granita','slice'):
+for name in ('sugar-plum','baklava','rice-pudding','truffle'):
     src=(fx/(name+'.jsfx')).read_text()
     before=old(name+'.jsfx')
-    clip=name in ('slice','granita')
+    clip=name in ('truffle','rice-pudding')
     head=src.split('@init')[0].split('\n',1)[1]
     if clip:
         # Both engines are needed by the reference implementation only.

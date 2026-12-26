@@ -11,9 +11,9 @@ from probe_project import LocalProject
 
 # File stem, persisted sliders, serialized float count. Pastry Brush's Out is live.
 panels = {
-    'nougat-check.jsfx': ('nougat', range(1, 6), 0),
-    'pattern-check.jsfx': ('icing', (1, 4, 5, 6, 7, 8), 68),
-    'biscuit-check.jsfx': ('biscuit', range(1, 31), 160),
+    'nougat-check.jsfx': ('whoopie-pie', range(1, 6), 0),
+    'pattern-check.jsfx': ('pastry-brush', (1, 4, 5, 6, 7, 8), 68),
+    'biscuit-check.jsfx': ('macaron', range(1, 31), 160),
 }
 
 

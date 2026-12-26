@@ -15,7 +15,7 @@ blocks=[trial.block('trigger-input.jsfx','''desc:Trigger input QA
 @sample
 spl0=spl1=0;
 ''')]
-for stem,state,src in [('assort','state','src'),('charlotte','fx_state','fx_src')]:
+for stem,state,src in [('dobos-torte','state','src'),('sweets','fx_state','fx_src')]:
     code=probe_source((fx/(stem+'.jsfx')).read_text(),'desc:Trigger QA '+stem)
     code=code.replace('@block','''@block
 !qa_init ? (

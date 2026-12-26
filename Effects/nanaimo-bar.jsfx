@@ -1,0 +1,47 @@
+desc:Petit Fours OTT-style 3-Band Compressor - Nanaimo Bar
+options:gmem=PetitFoursTheme
+tags: stereo dynamics compressor
+<? include("recipe.jsfx-inc"); ?>
+<? include("recipe-nanaimo-bar.jsfx-inc"); ?>
+import math.jsfx-inc
+import dynamics.jsfx-inc
+import delay.jsfx-inc
+import filter.jsfx-inc
+import bands.jsfx-inc
+import panel.jsfx-inc
+import dynamics-panel.jsfx-inc
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+memset(0,0,<? printf("%d",current[2]); ?>);
+slew=pf_slew(0.008); first=1;
+
+@block
+target1=(slider1-(0))/100;
+target2=log(slider2/25)/log(16);
+target3=(slider3-(0))/100;
+target4=(slider4-(0))/100;
+target5=(slider5-(-12))/24;
+target6=(slider6-(-12))/24;
+
+@sample
+<? smooth_targets(6); ?>
+fx.pf_trifle(0,spl0,spl1,v1,v2,v3,v4,v5,v6);
+spl0=fx.left; spl1=fx.right;
+
+@gfx 660 280
+ui_begin(660,280,"NANAIMO BAR","3-BAND COMP",0.62,0.85,1,0.12,0.35,0.55);
+ui_panel(14,50,632,70);
+ui_correction(120,"LOW  < 120 Hz",fx.bass);
+ui_correction(330,"MID",fx.mid);
+ui_correction(540,"HIGH  > 2.5 kHz",fx.treble);
+ui_panel(14,128,632,120);
+<? knob(1,75,189,"Depth","%.0f %%",0); ?>;
+<? knob(2,177,189,"Time","%.0f %%",1); ?>;
+<? knob(3,279,189,"Upward","%.0f %%",0); ?>;
+<? knob(4,381,189,"Downward","%.0f %%",0); ?>;
+<? knob(5,483,189,"Tone","%.1f dB",0); ?>;
+<? knob(6,585,189,"Output","%.1f dB",0); ?>;

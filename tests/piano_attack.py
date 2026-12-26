@@ -6,7 +6,7 @@ import sys
 from native_source import fx, probe_source
 from probe_project import LocalProject
 
-src = (fx/'pudding-piano.jsfx').read_text()
+src = (fx/'bonbon-piano.jsfx').read_text()
 trial = LocalProject('PianoAttack')
 
 def treble_unison(code):

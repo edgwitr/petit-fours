@@ -38,9 +38,9 @@ Kilohearts の [Phase Plant 公式マニュアル](https://kilohearts.com/docs/p
 | --- | --- |
 | [Patisserie の計画](../Effects/patisserie-plan.jsfx-inc) と [発音](../Effects/patisserie-voice.jsfx-inc) | 接続変更時の順序計算と安定 ID は維持。Plate まで届く経路の印は余韻判定に使うが、切り離した部品も係数更新・発音・メーターの対象。未接続のまま時計を進める用途がある。12 枠の測定後も発振と時計は維持。スナップショットの先頭・幅と Bowl の ID を初期化時に求める |
 | [部品の判定](../Effects/patisserie-patch.jsfx-inc) | 未使用だった pastry_generator と pastry_tonal は削除済み。各 *_view はレシピから呼び出しを生成する |
-| [共通 FX](../Effects/assort.jsfx-inc) | pf_box_plan はブロック単位で遅延・外部キー・IR を調べる。pf_box_audio は毎サンプル各レーンの並びと結合を読み直す。変更の境界を揃える試作は、再生中の並べ替え・バイパス・外部キー・残響の維持を確認して採否を決める |
-| [Dobos Torte の画面](../Effects/assort-panel.jsfx-inc) と [Sweets の画面](../Effects/charlotte-fx-panel.jsfx-inc) | メーター・同期時間上限・IR 短縮の表示は candy_stats へ統合済み。送信先とレーン構成は各製品が決める |
-| [共通変調器](../Effects/assort-mod.jsfx-inc) | ブロックごとに使用中の ID を st[5318..5323] に詰める。st[14] はその個数、st[15] は FX または並列接続の有無。削除した変調器の出力と位相は同じブロックで消す |
+| [共通 FX](../Effects/dobos-torte.jsfx-inc) | pf_box_plan はブロック単位で遅延・外部キー・IR を調べる。pf_box_audio は毎サンプル各レーンの並びと結合を読み直す。変更の境界を揃える試作は、再生中の並べ替え・バイパス・外部キー・残響の維持を確認して採否を決める |
+| [Dobos Torte の画面](../Effects/dobos-torte-panel.jsfx-inc) と [Sweets の画面](../Effects/sweets-fx-panel.jsfx-inc) | メーター・同期時間上限・IR 短縮の表示は candy_stats へ統合済み。送信先とレーン構成は各製品が決める |
+| [共通変調器](../Effects/dobos-torte-mod.jsfx-inc) | ブロックごとに使用中の ID を st[5318..5323] に詰める。st[14] はその個数、st[15] は FX または並列接続の有無。削除した変調器の出力と位相は同じブロックで消す |
 
 ### 容量の基準
 

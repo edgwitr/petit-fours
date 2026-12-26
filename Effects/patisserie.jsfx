@@ -53,7 +53,7 @@ import wavetable-panel.jsfx-inc
 import pitch-panel.jsfx-inc
 import pulse-panel.jsfx-inc
 import pattern-panel.jsfx-inc
-import cinnamon-panel.jsfx-inc
+import cream-horn-panel.jsfx-inc
 import patisserie-catalog.jsfx-inc
 import patisserie-patch.jsfx-inc
 import patisserie-file.jsfx-inc

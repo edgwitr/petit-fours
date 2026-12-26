@@ -1,0 +1,43 @@
+desc:Petit Fours Tape - Swiss Roll
+options:gmem=PetitFoursTheme
+tags: stereo tape
+<? include("recipe.jsfx-inc"); ?>
+<? include("recipe-swiss-roll.jsfx-inc"); ?>
+import math.jsfx-inc
+import lfo.jsfx-inc
+import delay.jsfx-inc
+import motion.jsfx-inc
+import panel.jsfx-inc
+import motion-panel.jsfx-inc
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+memset(0,0,<? printf("%d",current[2]); ?>);
+size=ceil(0.03*srate)+4;
+slew=pf_slew(0.008);
+first=1;
+ext_tail_size=size;
+
+@block
+target1=slider1;
+target2=slider2*0.01;
+target3=slider3*0.01;
+target4=slider4;
+
+@sample
+<? smooth_targets(4); ?>
+fx.pf_tape(0,spl0,spl1,v1,v2,v4);
+spl0=pf_fade(spl0,fx.left,v3);
+spl1=pf_fade(spl1,fx.right,v3);
+
+@gfx 530 310
+ui_begin(530,310,"SWISS ROLL","TAPE",1,0.63,0.43,0.55,0.21,0.08);
+ui_motion(24,0,slider1,slider2*0.01,slider4);
+ui_panel(14,155,502,120);
+<? knob(1,81,217,"Drive","%.1f dB",0); ?>;
+<? knob(2,204,217,"Emphasis","%.0f %%",0); ?>;
+<? knob(3,326,217,"Mix","%.0f %%",0); ?>;
+<? knob(4,449,217,"Tone","%.0f Hz",1); ?>;

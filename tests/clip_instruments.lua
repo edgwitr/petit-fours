@@ -31,9 +31,9 @@ cells.edit(ui,lab.bank,lab.rows,1,1,{wav=printFX.wav()})
 local clip=lab.rows[1][1]
 local expected=string.rep(string.pack('<ff',.375,0),n//2)
 assert(clip.sample(0)==1 and clip.mono()==expected)
-local ok,err=pcall(media.fromClip,{count=768001,hz=hz,mono=error},'slice')
+local ok,err=pcall(media.fromClip,{count=768001,hz=hz,mono=error},'truffle')
 assert(not ok and err:find('Trim WAV') and r.CountTracks(0)==1)
-local hosts={'slice','granita'}
+local hosts={'truffle','rice-pudding'}
 for i,name in ipairs(hosts) do
   choice=i+7
   local target=cells.edit(ui,lab.bank,lab.rows,1,1,'menu')

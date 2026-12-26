@@ -4,7 +4,7 @@ from probe_project import LocalProject, fx_block
 
 trial = LocalProject("PatternQA")
 header='desc:Pattern QA'
-src=probe_source((fx/'icing.jsfx').read_text(), header)
+src=probe_source((fx/'pastry-brush.jsfx').read_text(), header)
 actions=[
     (0,0,0,0,'pf_pattern_valid(1,3) && 1[36]==1'),
     (425,88,1,0,'!1[4] && !1[36]'),

@@ -45,7 +45,7 @@ function qa_patch(pick) local(a,b,c,d,r) (
 """
 src=src.replace('function macro_count',cases+'function macro_count').replace(
     '&& ui_popup(454,41,"Clear patch") ? pastry_reset();','? qa_patch(qa_pick);')
-for part in ('cinnamon-panel','sample-bank-panel','patisserie-file','patisserie-patch','patisserie-catalog','wavetable-panel','pattern-panel','pulse-panel','pitch-panel','link-panel','ingredient-panel','panel'):
+for part in ('cream-horn-panel','sample-bank-panel','patisserie-file','patisserie-patch','patisserie-catalog','wavetable-panel','pattern-panel','pulse-panel','pitch-panel','link-panel','ingredient-panel','panel'):
     name=part+'.jsfx-inc'
     src=src.replace('import '+name,'').replace('@init',(fx/name).read_text()+'\n',1)
 if wide:

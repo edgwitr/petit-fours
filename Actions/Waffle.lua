@@ -143,7 +143,7 @@ local function editCell(action)
     if result=='arrange' then return selectCell(i,-1) end
     if result=='undo' then return rewind(undo,redo) end
     if result=='redo' then return rewind(redo,undo) end
-    if result=='slice' or result=='granita' then
+    if result=='truffle' or result=='rice-pudding' then
       assert(not lab and r.GetPlayState()==0,'Stop playback before creating an instrument')
       local media=dofile(dir..'../media.lua')
       return media.fromClip(content[i][j],result)

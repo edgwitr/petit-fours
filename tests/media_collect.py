@@ -49,7 +49,7 @@ for i, name in enumerate(names):
     link = str(path).encode()
     state = base64.b64encode(struct.pack('<fI',-1,len(link))+link+b'\0').decode()
     blocks.append(f'''      BYPASS 0 0 0
-      <JS "petit-fours/slice.jsfx" ""
+      <JS "petit-fours/truffle.jsfx" ""
         -
       >
       <JS_SER

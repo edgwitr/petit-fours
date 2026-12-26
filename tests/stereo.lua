@@ -47,7 +47,7 @@ local function effect(name,rate,a,b)
 end
 local function near(a,b) assert(math.abs(a-b)<1e-8,tostring(a).." vs "..b) end
 for _,rate in ipairs({44100,48000,96000}) do
-  local rotate,set=effect("swirl",rate,45,100)
+  local rotate,set=effect("pinwheel-cookie",rate,45,100)
   local l,r=rotate(0.5,0.5)
   near(l,0); near(r,math.sqrt(0.5))
   set(-45,100)
@@ -56,10 +56,10 @@ for _,rate in ipairs({44100,48000,96000}) do
     near(l*l+r*r,0.4)
   end
   near(l,0.4/math.sqrt(2))
-  local dry=effect("swirl",rate,-45,0)
+  local dry=effect("pinwheel-cookie",rate,-45,0)
   l,r=dry(0.2,0.7)
   near(l,0.2); near(r,0.7)
-  local ring,adjust=effect("bonbon",rate,220,100)
+  local ring,adjust=effect("doughnut",rate,220,100)
   local bins={[780]=0,[1000]=0,[1220]=0}
   for i=0,rate/10-1 do
     local t=2*math.pi*i/rate

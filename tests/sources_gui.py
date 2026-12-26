@@ -31,12 +31,12 @@ project=(fx.parent/'Examples/Sesame.RPP').read_text().replace('Muffin Tin / Posi
 chain='''      SHOW 3
       LASTSEL 2
       BYPASS 0 0 0
-      <JS "petit-fours/sugar.jsfx" ""
+      <JS "petit-fours/butter.jsfx" ""
         -
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/yeast.jsfx" ""
+      <JS "petit-fours/piping-bag.jsfx" ""
         -
       >
       WAK 0 0

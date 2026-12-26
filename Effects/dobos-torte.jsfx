@@ -1,0 +1,132 @@
+desc:Petit Fours Stereo FX rack - Dobos Torte
+options:maxmem=66060288 gmem=PetitFoursTheme
+tags: stereo modulation rack
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Input (dB)",0,-36,12,0.1,"");
+control(2,"Output (dB)",0,-36,12,0.1,"");
+control(3,"Mix (%)",100,0,100,0.1,"");
+control(4,"Macro 1 (%)",0,0,100,0.1,"");
+control(5,"Macro 2 (%)",0,0,100,0.1,"");
+control(6,"Macro 3 (%)",0,0,100,0.1,"");
+control(7,"Macro 4 (%)",0,0,100,0.1,"");
+control(8,"Macro 5 (%)",0,0,100,0.1,"");
+control(9,"Macro 6 (%)",0,0,100,0.1,"");
+control(10,"Macro 7 (%)",0,0,100,0.1,"");
+control(11,"Macro 8 (%)",0,0,100,0.1,"");
+?>
+slider12:/amp_models:none:-Baked Alaska IR file
+slider13:0<0,1,1{Stereo,Mono sum}>-IR channels
+import order.jsfx-inc
+import pool.jsfx-inc
+import math.jsfx-inc
+import stereo.jsfx-inc
+import dynamics.jsfx-inc
+import lfo.jsfx-inc
+import pattern.jsfx-inc
+import osc.jsfx-inc
+import filter.jsfx-inc
+import mod.jsfx-inc
+import links.jsfx-inc
+import filter-map.jsfx-inc
+import delay.jsfx-inc
+import alignment.jsfx-inc
+import time.jsfx-inc
+import reverb.jsfx-inc
+import saturation.jsfx-inc
+import motion.jsfx-inc
+import bands.jsfx-inc
+import space.jsfx-inc
+import fft.jsfx-inc
+import media.jsfx-inc
+import pantry.jsfx-inc
+import impulse.jsfx-inc
+import cleanup.jsfx-inc
+import fx-map.jsfx-inc
+import rack-catalog.jsfx-inc
+import dobos-torte-layout.jsfx-inc
+import dobos-torte-mod.jsfx-inc
+import dobos-torte.jsfx-inc
+import panel.jsfx-inc
+import link-panel.jsfx-inc
+import pattern-panel.jsfx-inc
+import impulse-panel.jsfx-inc
+import transfer-panel.jsfx-inc
+import dobos-torte-panel.jsfx-inc
+in_pin:Left
+in_pin:Right
+in_pin:Key L
+in_pin:Key R
+out_pin:Left
+out_pin:Right
+
+@init
+ir_stage=65011712;
+pf_ir_reset();
+patch=0; src=pf_box_size(); state=src+24;
+size=ceil(0.03*srate)+4;
+patch[0]!=pf_box_version() ? pf_box_patch(patch,1);
+pf_box_reset(patch,state);
+smooth=pf_slew(0.008);
+ing=pf_gain(slider1); outg=pf_gain(slider2); wet=slider3*0.01;
+ext_tail_size=-1;
+
+@serialize
+box_read=file_avail(0)>=0;
+pf_box_file_fixed(0,1);
+pf_box_file_curves(0);
+box_read ? (
+  layer_pair=targets_macro=targets_page=box_edit=paint=ui_cell=selected=0; reset_state=1;
+);
+
+pf_ir_file();
+
+@block
+reset_state ? (pf_box_reset(patch,state); reset_state=0;);
+pdc_bot_ch=0; pdc_top_ch=2; pdc_delay=pf_box_plan(patch,state,src);
+pf_ir_needed=state[13];
+pf_ir_needs_list(pf_ir_needed,slider12,slider13) ? pf_ir_list(slider12,file_open(slider12),12);
+pf_box_start(state);
+in_to=pf_gain(slider1); out_to=pf_gain(slider2); wet_to=slider3*0.01;
+// Store only trigger timestamps. Forward all incoming events unchanged.
+note_queue=state+pf_box_cells(); note_count=note_read=note_sample=0;
+state[5332]&2 ? (
+  while(midirecv(offset,msg,data)) (
+    midisend(offset,msg,data);
+    (msg&240)==144 && (data&65280) && note_count<32768 ? (
+      note_queue[note_count]=offset; note_count+=1;
+    );
+  );
+);
+mi=1; loop(8,src[mi]=slider(3+mi)*0.01; mi+=1;);
+
+@sample
+ing+=smooth*(in_to-ing); outg+=smooth*(out_to-outg); wet+=smooth*(wet_to-wet);
+state[5332]&2 ? (
+  state[5340]=0;
+  while(note_read<note_count && note_queue[note_read]<=note_sample) (
+    state[5340]=1; note_read+=1;
+  );
+  note_sample+=1;
+);
+pf_box_mod_tick(patch,state,src);
+box.pf_box_render(patch,state,src,size,smooth,spl0*ing,spl1*ing,spl0,spl1,wet);
+spl0=outg*box.left;
+spl1=outg*box.right;
+
+@gfx 860 740
+slider_show(slider12,pf_ir_needed && (!pf_ir_external() || ir_browse)); slider_show(slider13,pf_ir_needed);
+!ui_prev ? ui_cell=0;
+ui_edit_begin();
+ui_begin(860,740,"DOBOS TORTE","FX RACK",1,0.68,0.54,0.58,0.21,0.11);
+ui_read_drop();
+layer_pair ? candy_fx_layers(160,190) : targets_macro ? (
+  candy_targets_begin(14,50);
+  targets_macro ? candy_targets(targets_macro);
+) : (
+candy_editor(4,state,src);
+<? knob(1,471,662,"Input","%.1f dB",0); ?>;
+<? knob(3,626,662,"Mix","%.1f %%",0); ?>;
+<? knob(2,781,662,"Output","%.1f dB",0); ?>;
+);
+ui_edit_end();

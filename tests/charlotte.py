@@ -26,7 +26,7 @@ def verify(v):
     assert v[AUDIO:AUDIO+20]==[5,3,100,1, 1,3,100,0, 0,0,0,1, 3,2,100,0, 0,0,0,1]
 
 if __name__=='__main__':
-    src=native_source.source(Path(__file__).resolve().parents[1]/'Effects/charlotte.jsfx')
+    src=native_source.source(Path(__file__).resolve().parents[1]/'Effects/sweets.jsfx')
     assert list(map(int,re.findall(r'^slider(\d+):',src,re.M)))==list(range(1,17))
     assert len(empty())==END==3286
     for path in sys.argv[1:]:

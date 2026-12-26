@@ -1,0 +1,42 @@
+desc:Petit Fours Vocoder - Conversation Tart
+options:gmem=PetitFoursTheme
+tags: stereo vocoder
+<? include("recipe.jsfx-inc"); ?>
+<? include("recipe-conversation-tart.jsfx-inc"); ?>
+import math.jsfx-inc
+import lfo.jsfx-inc
+import delay.jsfx-inc
+import osc.jsfx-inc
+import filter.jsfx-inc
+import dynamics.jsfx-inc
+import bands.jsfx-inc
+import saturation.jsfx-inc
+import space.jsfx-inc
+import panel.jsfx-inc
+import space-panel.jsfx-inc
+in_pin:Left
+in_pin:Right
+in_pin:Key L
+in_pin:Key R
+out_pin:Left
+out_pin:Right
+
+@init
+memset(0,0,<? printf("%d",current[2]); ?>);
+slew=pf_slew(0.008); first=1;
+ext_tail_size=-1;
+
+@sample
+<? smooth_sliders(5); ?>
+fx.pf_vocoder(0,spl0,spl1,v1,v2,v3,v4,v5,(spl2+spl3)*0.5);
+spl0=fx.left; spl1=fx.right;
+
+@gfx 604 304
+ui_begin(604,304,"CONVERSATION TART","VOCODER",0.88,0.68,1,0.48,0.20,0.57);
+ui_space(46);
+ui_panel(14,150,576,120);
+<? knob(1,72,211,"Pitch","%.1f Hz",1); ?>;
+<? knob(2,187,211,"Release","%.0f ms",1); ?>;
+<? knob(3,302,211,"Mix","%.0f %%",0); ?>;
+<? knob(4,417,211,"Key","%.0f %%",0); ?>;
+<? knob(5,532,211,"Output","%.1f dB",0); ?>;

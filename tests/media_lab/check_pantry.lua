@@ -40,7 +40,7 @@ local function block(fx)
   return '<JS petit-fours/'..fx..'.jsfx ""\n-\n>\n<JS_SER\n'..media.encode(link)..'\n>\n'
 end
 local rpp=dir..'song.RPP'
-write(rpp,block('slice')..block('granita'))
+write(rpp,block('truffle')..block('rice-pudding'))
 local function sync(restore) return m.sync(rpp,dir,'Pantry',dir..'Media',restore) end
 assert(sync(false)==1 and sync(false)==1)
 local bytes=read(wav)
@@ -115,7 +115,7 @@ assert(read(dir..'tir-mini')==tirBank(mini))
 assert(m.convert(dir..'tir-mini',dir..'tir-pack',dir,'Pantry',true,custom)==1)
 assert(read(dir..'tir-pack')==read(dir..'tir'))
 local song=dir..'multi.rpp'
-write(song,'<JS petit-fours/tiramisu.jsfx ""\n-\n>\n<JS_SER\n'..media.encode(mini)..'\n>\n')
+write(song,'<JS petit-fours/rocky-road.jsfx ""\n-\n>\n<JS_SER\n'..media.encode(mini)..'\n>\n')
 assert(m.sync(song,dir,'Pantry',custom,true)==1)
 assert(read(dir..'Pantry/Samples/'..stereo)==read(custom..'/Samples/'..stereo))
 local warning
@@ -150,9 +150,9 @@ local tail=string.pack('<ffs4',7341022,1,ref)..string.rep('\0',-#ref%4)..string.
 write(dir..'ir',irBank(ir))
 assert(convert('ir','ir-mini')==1 and read(dir..'ir-mini')==irBank(tail))
 assert(convert('ir-mini','ir-pack',true)==1 and read(dir..'ir-pack')==irBank(ir))
-for _,host in ipairs({'ganache','assort','charlotte'}) do
+for _,host in ipairs({'baked-alaska','dobos-torte','sweets'}) do
   local path=dir..host..'.RPP'
-  local body=host=='ganache' and '' or string.rep('\0',132)
+  local body=host=='baked-alaska' and '' or string.rep('\0',132)
   write(path,'<JS petit-fours/'..host..'.jsfx ""\n-\n>\n<JS_SER\n'..media.encode(body..tail)..'\n>\n')
   assert(m.sync(path,dir,'Pantry',dir..'Media',false)==1)
 end
@@ -193,7 +193,7 @@ local function rack(path)
     ..string.pack('<fffs4',-2,48000,2,path)..string.rep('\0',-#path%4)
     ..string.pack('<fff',2,48000,2)..pcm..string.pack('<f',1)..string.rep('\0',64*4)
   local assets=media.rack(body)
-  assert(#assets==2 and assets[1].pcm==pcm and assets[2].fx=='cinnamon')
+  assert(#assets==2 and assets[1].pcm==pcm and assets[2].fx=='cream-horn')
   return body
 end
 local function rackSong(host,path,extra,label)
@@ -202,7 +202,7 @@ local function rackSong(host,path,extra,label)
   return file
 end
 local sample='Samples/'..stereo
-local charlotte=rackSong('charlotte','Pantry/'..sample,tail)
+local charlotte=rackSong('sweets','Pantry/'..sample,tail)
 local patisserie=rackSong('patisserie','Pantry/'..sample,'')
 assert(m.sync(charlotte,dir,'Pantry',dir..'Media',false)==2)
 assert(m.sync(patisserie,dir,'Pantry',dir..'Media',false)==1)

@@ -89,7 +89,7 @@ pf_midi_block();
 
 @sample
 pf_midi_sample(slew);
-// この後にボイスを処理する。実装例は sprout.jsfx を参照。
+// この後にボイスを処理する。実装例は madeleine.jsfx を参照。
 ```
 
 CC1 を使わない場合は pf_midi_sample(slew) の代わりに pf_midi_events() を呼ぶ。CC1 の受信は両方で行い、平滑化は前者だけで行う。
@@ -179,8 +179,8 @@ GEN は表示順 16 個、ID ごとの 8 セル × 16 行、変調 40 セル × 
 
 全 99 製品のソースはこのディレクトリにある。REAPER が読み込み時に EEL2 の `<? ... ?>` を展開する。編集後は FX を再読み込みする。外部のビルド手順はない。
 
-1. [Chiffon Cake](sift.jsfx) のように desc、ピン、import、各処理セクションを JSFX に書く。[共通関数](recipe.jsfx-inc) の include は独立したブロックに置き、次のブロックから関数を使う。
-2. `control(番号,名前,初期値,下限,上限,刻み,選択肢)` がスライダーを出力する。表示連動にはヘッダーで `options:gmem=PetitFoursTheme` を指定する。単体専用なら JSFX に直接書ける。共通ラックで使う場合は [recipe-sift.jsfx-inc](recipe-sift.jsfx-inc) のように切り出す。
+1. [Chiffon Cake](chiffon-cake.jsfx) のように desc、ピン、import、各処理セクションを JSFX に書く。[共通関数](recipe.jsfx-inc) の include は独立したブロックに置き、次のブロックから関数を使う。
+2. `control(番号,名前,初期値,下限,上限,刻み,選択肢)` がスライダーを出力する。表示連動にはヘッダーで `options:gmem=PetitFoursTheme` を指定する。単体専用なら JSFX に直接書ける。共通ラックで使う場合は [recipe-chiffon-cake.jsfx-inc](recipe-chiffon-cake.jsfx-inc) のように切り出す。
 3. `initial(項目数)` は先頭から指定数の初期値で Init を作る。`knob(番号,x,y,表示名,書式,カーブ)` は同じ値域とリセット値を使う。特殊な操作やプリセットは各製品の EEL2 で記述する。
 
 ## Recipe への登録
@@ -207,7 +207,7 @@ Sweets の Chocolate、Cream、Sugar、Filo、Rice は `generator` の直後に 
 ### 発音部の追加と状態管理
 
 - [Patisserie](recipe-pastry.jsfx-inc) の定義から端子とパラメータの検索関数を展開する。詳しくは下の Patisserie 節を参照。
-- [Sweets の行定義](recipe-stack-rows.jsfx-inc) の generator には保存 ID、表示名、状態セル数、入力の要否、見出し、描画関数名の一部を指定する。標準ノブだけなら plain を使う。波形やモードボタンなどは [行ごとの描画関数](charlotte-lane-panel.jsfx-inc) に置く。関数が 0 を返すと Recipe がノブと変調ボタンを描く。Cream の拡大中は 1 を返し、背面の操作も止める。最大幅と声数から行の領域を確保する。
+- [Sweets の行定義](recipe-stack-rows.jsfx-inc) の generator には保存 ID、表示名、状態セル数、入力の要否、見出し、描画関数名の一部を指定する。標準ノブだけなら plain を使う。波形やモードボタンなどは [行ごとの描画関数](sweets-lane-panel.jsfx-inc) に置く。関数が 0 を返すと Recipe がノブと変調ボタンを描く。Cream の拡大中は 1 を返し、背面の操作も止める。最大幅と声数から行の領域を確保する。
 
 ### 変調元の割り当て
 
@@ -231,16 +231,16 @@ Sweets の追加行と Dobos Torte の FX は candy_link で変調元メニュ�
 
 1. [一覧](recipe-rack.jsfx-inc) に製品の include を保存 ID 順に追加する。unit は ID、名前、分類、初期化セル数、遅延、外部キー、IR を指定する。
 2. field はラックの枠（0〜5）を単体のスライダーに結びつける。modes と option は選択肢を定義する。
-3. rack_pass が 0 の単体ではスライダー、1 の [カタログ](rack-catalog.jsfx-inc) では表示用の情報、2 の [ラック](assort.jsfx-inc) では処理分岐を展開する。入力は x・y、出力は u・v。内部で Mix 済みなら w を 1 にする。登録処理はサンプルごとに走らない。
+3. rack_pass が 0 の単体ではスライダー、1 の [カタログ](rack-catalog.jsfx-inc) では表示用の情報、2 の [ラック](dobos-torte.jsfx-inc) では処理分岐を展開する。入力は x・y、出力は u・v。内部で Mix 済みなら w を 1 にする。登録処理はサンプルごとに走らない。
 4. 交換時にスロット固有の状態を最大 512 セル初期化する。24 段直列の遅延は合計 400 サンプル未満に収める。
 
-[assort-layout.jsfx-inc](assort-layout.jsfx-inc) は共通ラック v4 の配置とレーン検査を担当する。FX の ID は 1 始まり、レーンと変調枠は 0 始まり。保存と復元は pf_box_file_fixed で本体、変調枠、変調層を順に処理する。Sweets は続けて GEN と接続を処理し、最後に両ホストで pf_box_file_curves を呼ぶ。レーン内の欠番、ID の範囲・重複、FX レコードとの対応、種類を確認し、異常なら Dobos Torte は初期プリセット、Sweets は空ラックに戻す。
+[dobos-torte-layout.jsfx-inc](dobos-torte-layout.jsfx-inc) は共通ラック v4 の配置とレーン検査を担当する。FX の ID は 1 始まり、レーンと変調枠は 0 始まり。保存と復元は pf_box_file_fixed で本体、変調枠、変調層を順に処理する。Sweets は続けて GEN と接続を処理し、最後に両ホストで pf_box_file_curves を呼ぶ。レーン内の欠番、ID の範囲・重複、FX レコードとの対応、種類を確認し、異常なら Dobos Torte は初期プリセット、Sweets は空ラックに戻す。
 
 3 Band では v4 の予約領域 2〜3 に分割点の対数位置、4〜6 に A〜C のゲインの 1 からの差（いずれも −1〜1）、7 に有効フラグを保存する。初期値はすべて 0。通常の接続ビットと Weight は保持する。分割点は 200 × 5^x Hz と 3600 × 3^y Hz。ブロック単位で目標係数を更新し、各サンプルで平滑化する。
 
 [bands.jsfx-inc](bands.jsfx-inc) の pf_three_band を Nanaimo Bar と共有する。一次ローパスで低域を取り出し、残りを中域と高域に分ける。A〜C は既存の並列遅延補正を使い、各出力にゲインを掛けて加算する。通常の並列処理だけが Weight の合計で割る。D は合流後の直列処理。状態 511 にモード、5324〜5331 にフィルター状態と係数を置き、切替時に初期化する。
 
-[assort-mod.jsfx-inc](assort-mod.jsfx-inc) が両ホストの変調を処理する。v4 の先頭 344 セルは基本設定、レーン、変調ヘッダー、並列ウェイト。320 から各枠に種類、速度、LFO 波形を持つ。584 からの 6 × 68 セルは pattern.jsfx-inc の共通形式。Global LFO はそのうち各枠の +1 に位相角、+2 に拍同期（1）と Uni（2）のフラグを持つ。Kitchen Scale は入力 A、B と演算番号を使う。入力 0 はゼロ、1〜8 はマクロ、9〜14 は先行する A〜F。削除時に参照を解除し、読み込み時に入力順とパターンを検査する。
+[dobos-torte-mod.jsfx-inc](dobos-torte-mod.jsfx-inc) が両ホストの変調を処理する。v4 の先頭 344 セルは基本設定、レーン、変調ヘッダー、並列ウェイト。320 から各枠に種類、速度、LFO 波形を持つ。584 からの 6 × 68 セルは pattern.jsfx-inc の共通形式。Global LFO はそのうち各枠の +1 に位相角、+2 に拍同期（1）と Uni（2）のフラグを持つ。Kitchen Scale は入力 A、B と演算番号を使う。入力 0 はゼロ、1〜8 はマクロ、9〜14 は先行する A〜F。削除時に参照を解除し、読み込み時に入力順とパターンを検査する。
 344 からの 24 × 10 セルは各 FX のモードと、追加 3 項目の値・変調元・深さ。
 `python3 tests/assort_gui.py` が出力する RPP を別タブで開き、QA 244/244 と空の Fail 欄を確認する。
 
@@ -315,7 +315,7 @@ pf_zone_set(rows+pf_zone_width(),1,60,127,1,127,60,128,0);
 
 [media](media.jsfx-inc) はファイルを閉じるまでを担当する。`clip.pf_media_load(fd,dst,raw,limit,target,1)` は元のチャンネル数を clip.channels に保持する。pf_media_read はモノに変換する。作業領域は上限の 2 倍。target が 0 の場合は元のレートを返し、IR ではホストのレートを要求する。読み切れないときは長さ 0 を返す。録音用バッファへの反映はブロックの先頭で行う。ドロップ時は画面側で先にデコードし、リンクの復元は画面を開かずに最初のブロックで行う。
 
-[Truffle](slice.jsfx) は Chocolate（sampler）、[Rice Pudding](granita.jsfx) は Rice（grain）だけを読み込む。各音源の `@init` で 1 声の出力を返す `capture_voice(p,n,position,size,ratio,trigger)` を定義してから [capture](capture.jsfx-inc) を include する。size は Truffle ではスクラブ位置、Rice Pudding では粒長（ms）。波形表示には各音源が幅とカーソル位置（0〜1）を渡す。
+[Truffle](truffle.jsfx) は Chocolate（sampler）、[Rice Pudding](rice-pudding.jsfx) は Rice（grain）だけを読み込む。各音源の `@init` で 1 声の出力を返す `capture_voice(p,n,position,size,ratio,trigger)` を定義してから [capture](capture.jsfx-inc) を include する。size は Truffle ではスクラブ位置、Rice Pudding では粒長（ms）。波形表示には各音源が幅とカーソル位置（0〜1）を渡す。
 
 録音の保存列はフレーム数、レート、モノラル PCM の順。先頭が −1 の場合だけ file_string でパスを保存する。復元時にはデータを読み切るまで長さを公開しない。欠損時もパスを保持する。
 

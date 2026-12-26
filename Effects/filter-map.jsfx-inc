@@ -1,9 +1,9 @@
 @init
 <? include("recipe.jsfx-inc"); ?>
-<? rack_pass=1; include("recipe-sift.jsfx-inc"); ?>
+<? rack_pass=1; include("recipe-chiffon-cake.jsfx-inc"); ?>
 function pf_sift_cutoff_value(v) (<? printf("%g*(%g/%g)^v",8[2],8[3],8[2]); ?>;);
 function pf_sift_resonance_value(v) (<? printf("%g+%g*v",16[2],16[3]-16[2]); ?>;);
-<? include("recipe-coulis.jsfx-inc"); ?>
+<? include("recipe-financier.jsfx-inc"); ?>
 function pf_coulis_frequency_value(v) (<? printf("%g*(%g/%g)^v",8[2],8[3],8[2]); ?>;);
 function pf_coulis_gain_value(v) (<? printf("%g+%g*v",16[2],16[3]-16[2]); ?>;);
 function pf_coulis_q_value(v) (<? printf("%g*(%g/%g)^v",24[2],24[3],24[2]); ?>;);

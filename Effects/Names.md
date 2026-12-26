@@ -2,7 +2,7 @@
 
 FX ブラウザでは全製品を `Petit Fours 機能名 - 採用名` で表示します。例えば `Petit Fours Compressor - Fudge`、`Petit Fours Rack Synth - Sweets` です。物理モデルは `Petit Fours Bowed string - Bonbon Violin` のようにシリーズ名に楽器名を添えます。Waffle の補助 FX も同じ順序です。
 
-[機能・ファイル・ラックと端子の対応](Recipe.md) の第 2 列が機能名です。JSFX の `desc:` と同梱プリセットのライブラリ名を一致させます。既存の曲や FX チェーンが同じ処理を読み込めるよう、ファイル名と保存 ID は維持しています。例えば `sugar.jsfx` は基本波形の Butter、FM 素材の Sugar を使う楽器は `truffle.jsfx` の Sugar Plum です。旧表示名で検索する外部スクリプトやお気に入りは更新してください。
+[機能・ファイル・ラックと端子の対応](Recipe.md) の第 2 列が機能名です。JSFX の `desc:` と同梱プリセットのライブラリ名を一致させます。ファイル名は採用名を小文字にし、空白をハイフンに置き換えたものです。ホストの保存 ID は変えていません。例えば `butter.jsfx` は基本波形の Butter、FM 素材の Sugar を使う楽器は `sugar-plum.jsfx` の Sugar Plum です。旧表示名で検索する外部スクリプトやお気に入りは更新してください。
 
 ## 音源の命名
 

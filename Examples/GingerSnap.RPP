@@ -9,12 +9,12 @@
       LASTSEL 1
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/biscuit.jsfx" ""
+      <JS "petit-fours/macaron.jsfx" ""
         93 79 57 50 49 77 71 57 46 47 0 0 -9 0 1 15
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/assort.jsfx" ""
+      <JS "petit-fours/dobos-torte.jsfx" ""
         0 -2 100 55 58 60 100 0 0 0 0
       >
       <JS_SER

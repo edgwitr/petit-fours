@@ -26,7 +26,7 @@ def bench(name, body):
     block = block.replace('pf_midi_block();','').replace('play_state&1','1')
     sample = re.sub(r'\bspl([01])\b',r'qa_s\1',sample)
     setup = pastry if name=='patisserie' else rack
-    size = 'state+pf_box_cells()' if name=='assort' else 'pf_next_cell'
+    size = 'state+pf_box_cells()' if name=='dobos-torte' else 'pf_next_cell'
     labels = ['Empty','12 loose','Reconnect'] if name=='patisserie' else ['Empty','F only','24 Chiffon Cake','24 Conversation Tart']
     return init, f'''
 !qa_done ? (
@@ -52,7 +52,7 @@ gfx_x=12; gfx_y=48; gfx_printf("Reserved low cells %d   sum %.5f",{size},qa_sum)
 
 trial = LocalProject('LoadQA')
 blocks = []
-for name in ('assort','charlotte','patisserie'):
+for name in ('dobos-torte','sweets','patisserie'):
     title='desc:Load QA '+name+'\n'
     body=(fx/(name+'.jsfx')).read_text().split('\n',1)[1].split('@gfx')[0]
     init,run=bench(name,body)

@@ -1,43 +1,166 @@
-desc:Petit Fours Wavefolder - Crepe Suzette
+desc:Petit Fours Stereo synth - Palmier
 options:gmem=PetitFoursTheme
-tags: stereo wavefolder
+tags: instrument synth polyphonic stereo
 <? include("recipe.jsfx-inc"); ?>
-<? include("recipe-palmier.jsfx-inc"); ?>
+<?
+control(1,"A Wave",3,0,4,1,"{Off,Sine,Triangle,Saw,Pulse}");
+control(2,"A Tune",0,-24,24,1,"");
+control(3,"A Level",72,0,100,1,"");
+control(4,"A Pan",-18,-100,100,1,"");
+control(5,"A Voices",1,1,5,1,"");
+control(6,"A Detune",9,0,36,0.1,"");
+control(7,"B Wave",2,0,4,1,"{Off,Sine,Triangle,Saw,Pulse}");
+control(8,"B Tune",0,-24,24,1,"");
+control(9,"B Level",44,0,100,1,"");
+control(10,"B Pan",18,-100,100,1,"");
+control(11,"B Voices",1,1,5,1,"");
+control(12,"B Detune",9,0,36,0.1,"");
+control(13,"Cutoff",2400,40,18000,1,":log");
+control(14,"Resonance",18,0,90,1,"");
+control(15,"Mode",0,0,2,1,"{Low,Band,High}");
+control(16,"Output",-12,-48,0,0.1,"");
+control(17,"Amp Attack",10,1,3000,1,":log");
+control(18,"Amp Decay",450,10,4000,1,":log");
+control(19,"Amp Sustain",65,0,100,1,"");
+control(20,"Amp Release",350,10,6000,1,":log");
+control(21,"Mod Attack",10,1,3000,1,":log");
+control(22,"Mod Decay",450,10,4000,1,":log");
+control(23,"Mod Sustain",65,0,100,1,"");
+control(24,"Mod Release",350,10,6000,1,":log");
+control(25,"LFO A (Hz)",0.4,0.05,16,0.01,":log");
+control(26,"LFO B (beats)",2,0.25,16,0.25,"");
+control(27,"Noise",0,0,100,1,"");
+control(28,"A Width",60,0,100,1,"");
+control(29,"B Width",60,0,100,1,"");
+control(30,"A Pulse width",50,5,95,1,"");
+control(31,"B Pulse width",50,5,95,1,"");
+control(32,"Sub",0,0,100,1,"");
+control(33,"Drive (dB)",0,0,24,0.1,"");
+control(34,"Chorus",0,0,100,1,"");
+control(35,"Delay",0,0,70,1,"");
+control(36,"Time (beats)",0.75,0.25,2,0.25,"");
+control(37,"Feedback",34,0,80,1,"");
+control(38,"LFO A shape",0,0,4,1,"{Sine,Triangle,Rise,Fall,Square}");
+control(39,"LFO B shape",0,0,4,1,"{Sine,Triangle,Rise,Fall,Square}");
+control(40,"Macro 1 Tone",0,0,100,0.1,"");
+control(41,"Macro 2 Blend",0,0,100,0.1,"");
+control(42,"Macro 3 Width",0,0,100,0.1,"");
+control(43,"Macro 4 Motion",0,0,100,0.1,"");
+?>
 import math.jsfx-inc
+import osc.jsfx-inc
+import filter.jsfx-inc
+import env.jsfx-inc
 import lfo.jsfx-inc
 import delay.jsfx-inc
-import motion.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import matrix.jsfx-inc
 import panel.jsfx-inc
-import motion-panel.jsfx-inc
-in_pin:Left
-in_pin:Right
+import poly.jsfx-inc
+in_pin:none
 out_pin:Left
 out_pin:Right
 
 @init
-memset(0,0,<? printf("%d",current[2]); ?>);
-size=ceil(0.03*srate)+4;
-slew=pf_slew(0.008);
-first=1;
-ext_tail_size=size;
+pf_midi_init(8,32,20);
+// Only the signed 12 x 16 matrix is serialized. The rest is runtime state.
+grid=pf_reserve(192);
+via=pf_reserve(144); bias=pf_reserve(16); routes=pf_reserve(576);
+src=pf_reserve(14); dest=pf_reserve(16); steps=pf_reserve(128);
+pf_poly_init();
+
+@serialize
+file_avail(0)<0 ? (
+  version=6; file_var(0,version); file_mem(0,pf_midi_end(),192);
+) : (
+  version=0; file_var(0,version);
+  version!=6 || file_mem(0,pf_midi_end(),192)!=192 ? memset(pf_midi_end(),0,192);
+  ui_cell=0;
+);
 
 @block
-target1=slider1;
-target2=slider2*0.01;
-target3=slider3*0.01;
-target4=slider4;
+pf_poly_block();
 
 @sample
-<? smooth_targets(4); ?>
-fx.pf_wavefolder(0,spl0,spl1,v1,v2,v4);
-spl0=pf_fade(spl0,fx.left,v3);
-spl1=pf_fade(spl1,fx.right,v3);
+pf_poly_sample();
+loop(voices,
+  p=voice_i*stride;
+  state=steps+voice_i*16;
+  p[0] ? (
+    pf_poly_note(p);
+    !state[0] ? memcpy(state,dest,16);
+    j=0; loop(16,state[j]+=smooth*(dest[j]-state[j]); j+=1;);
+    fundamental=pf_pitch(p);
+    // Slots 6..10 and 15..19 are the two phase banks. 21..24 are filters.
+    ua.pf_unison(p+6,fan_a,slider1,fundamental*pf_semitones(state[2]),count_a,state[4],state[6],state[10],state[12]);
+    ub.pf_unison(p+15,fan_b,slider7,fundamental*pf_semitones(state[3]),count_b,state[5],state[7],state[11],state[13]);
+    pf_poly_output(p,state,ua.left+ub.left,ua.right+ub.right,fundamental);
+  ) : state[0]=0;
+  voice_i+=1;
+);
+pf_poly_fx();
 
-@gfx 530 310
-ui_begin(530,310,"CREPE SUZETTE","WAVEFOLDER",0.84,0.67,1,0.45,0.24,0.62);
-ui_motion(22,0,slider1,slider2*0.01,slider4);
-ui_panel(14,155,502,120);
-<? voice_knob(1,81,217); ?>;
-<? voice_knob(2,204,217); ?>;
-<? voice_knob(3,326,217); ?>;
-<? voice_knob(4,449,217); ?>;
+@gfx 940 780
+function mint_osc(i,y) local(id,x) (
+  id=1+6*i;
+  ui_panel(12,y,916,120);
+  ui_caption(24,y+17,i ? "OSC B" : "OSC A");
+  x=22;
+  ui_choice(id,1,i ? 2 : 3,x,y+33,68,"Sine");
+  ui_choice(id,2,i ? 2 : 3,x+68,y+33,68,"Triangle");
+  ui_choice(id,3,i ? 2 : 3,x,y+65,68,"Saw");
+  ui_choice(id,4,i ? 2 : 3,x+68,y+65,68,"Pulse");
+  ui_choice(id,0,i ? 2 : 3,x+137,y+33,60,"Off");
+  slider(id)==4 ? ui_caption(x+138,y+80,"PWM");
+  ui_knob(id+1,274,y+60,"Tune","%.0f st",-24,24,1,0,0);
+  ui_knob(id+2,370,y+60,"Level","%.0f %%",0,100,1,i ? 44 : 72,0);
+  ui_knob(id+3,466,y+60,"Pan","%.0f",-100,100,1,i ? 18 : -18,0);
+  ui_knob(id+4,565,y+60,"Voices","%.0f",1,5,1,1,0);
+  ui_knob(id+5,662,y+60,"Detune","%.1f ct",0,36,0.1,9,0);
+  ui_knob(28+i,758,y+60,"Width","%.0f %%",0,100,1,60,0);
+  slider(id)==4 ? ui_knob(30+i,860,y+60,"Pulse width","%.0f %%",5,95,1,50,0)
+    : (ui_dim(); ui_text(860,y+60,"Pulse only",3,1););
+);
+function mint_matrix() local(i,j,x,y) (
+  ui_panel(12,280,916,339);
+  ui_caption(25,297,"SOURCE");
+  j=0; loop(16,
+    x=131+j*49;
+    ui_ink(); ui_text(x+23,297,
+      j==0 ? "Cut" : j==1 ? "Res" : j==2 ? "A st" : j==3 ? "B st" :
+      j==4 ? "A Vol" : j==5 ? "B Vol" : j==6 ? "A Pan" : j==7 ? "B Pan" :
+      j==8 ? "Noise" : j==9 ? "Amp" : j==10 ? "A Wid" : j==11 ? "B Wid" :
+      j==12 ? "A PW" : j==13 ? "B PW" : j==14 ? "Sub" : "Drive",3,1);
+    j+=1;
+  );
+  i=0; loop(12,
+    y=314+i*25;
+    i>=8 ? ui_color() : ui_ink();
+    ui_text(25,y+11,i==0 ? "LFO A" : i==1 ? "LFO B" : i==2 ? "Mod ADSR" :
+      i==3 ? "Amp ADSR" : i==4 ? "Velocity" : i==5 ? "Wheel" : i==6 ? "Random" :
+      i==7 ? "Key" : i==8 ? "1  Tone" : i==9 ? "2  Blend" : i==10 ? "3  Width" : "4  Motion x B",3,0);
+    j=0; loop(16,pf_poly_cell(i*16+j,131+j*49,y); j+=1;);
+    i+=1;
+  );
+);
+gfx_ext_flags&1 ? pf_embed_macros(0.43,0.93,0.76,0.06,0.38,0.29) : (
+ui_edit_begin();
+ui_begin(940,780,"PALMIER","STEREO SYNTH",0.43,0.93,0.76,0.06,0.38,0.29);
+pf_poly_tab(116,0,"MAIN"); pf_poly_tab(232,1,"MODULATION");
+!page ? (
+  mint_osc(0,52); mint_osc(1,178);
+  pf_filter_panel();
+  ui_dim(); ui_text(22,591,"Width and Detune use 2+ voices. Select Pulse to adjust its width.",1,0);
+) : (
+  pf_poly_adsr(12,52,21,"MOD ENV");
+  ui_panel(470,52,458,220);
+  pf_poly_lfo(0,54); pf_poly_lfo(1,162);
+  ui_caption(24,204,"MODULATION MATRIX");
+  ui_dim(); ui_text(24,229,"Drag a cell up or down. Double-click to clear.",1,0);
+  ui_text(24,252,"Motion scales LFO B. PW controls the Pulse wave.",1,0);
+  mint_matrix();
+);
+pf_macro_panel();
+);
+ui_edit_end();

@@ -1,19 +1,15 @@
 <?
-control(1,"Depth (%)",40,0,100,1,"");
-control(2,"Time (%)",100,25,400,1,":log");
-control(3,"Upward (%)",75,0,100,1,"");
-control(4,"Downward (%)",80,0,100,1,"");
-control(5,"Tone (dB)",0,-12,12,0.1,"");
-control(6,"Output (dB)",0,-12,12,0.1,"");
-unit(53,"Nanaimo Bar","OTT comp",13,0,0,0);
-field(0,1,"Depth",-2,0);
-field(1,2,"Time",-54,1);
-field(2,3,"Upward",-2,0);
-field(3,4,"Downward",-2,0);
-field(4,5,"Tone",-22,0);
-field(5,6,"Output",-22,0);
+control(1,"Rate (Hz)",0.42,0.05,3,0.01,"");
+control(2,"Depth (ms)",3.5,0,8,0.1,"");
+control(3,"Mix (%)",45,0,100,1,"");
+unit(2,"Trifle","Chorus",0,0,0,0);
+field(0,1,"Rate",-3,1);
+field(1,2,"Depth",-4,0);
+field(2,3,"Mix",-2,0);
 _suppress=rack_pass!=2;
 ?>
-unit.pf_trifle(slot,x,y,a,d,w,h1,h2,h3);
-u=unit.left; v=unit.right; w=1;
+chorus.phase=b[5]; chorus.pos=b[6]; chorus.age=b[7];
+chorus.pf_chorus(slot+512,size,pf_lfo_step(0.05*60^a),0.008*srate*d,w,x,y);
+b[5]=chorus.phase; b[6]=chorus.pos; b[7]=chorus.age;
+u=chorus.left; v=chorus.right; w=1;
 <? _suppress=0; finish(); ?>

@@ -12,7 +12,7 @@ r.InsertTrackAtIndex(0,false)
 local function track() return r.GetTrack(0,0) end
 r.SetOnlyTrackSelected(track())
 r.SetMediaTrackInfo_Value(track(),'B_MAINSEND',0)
-assert(r.TrackFX_AddByName(track(),'JS: petit-fours/biscuit.jsfx',false,-1)>=0,'Install Macaron')
+assert(r.TrackFX_AddByName(track(),'JS: petit-fours/macaron.jsfx',false,-1)>=0,'Install Macaron')
 r.Main_SaveProjectEx(0,file,0)
 r.Main_openProject("noprompt:"..file)
 assert(select(2,r.EnumProjects(-1,''))==file)

@@ -13,7 +13,7 @@ assert (root/'PF-LAB-ONLY').exists()
 repo=Path(__file__).resolve().parents[1]
 out=root/'embedded'
 fx=root/'Effects/petit-fours'
-hosts=['ganache','assort','charlotte']
+hosts=['baked-alaska','dobos-torte','sweets']
 n=48000
 pcm=struct.pack('<hhhh',8192,-4096,2048,1024)+bytes(4*(n-2))
 if '--check' in sys.argv:
@@ -24,7 +24,7 @@ if '--check' in sys.argv:
             data=base64.b64decode(re.search(rb'<JS_SER\s+([^>]+)>',s)[1])
             raw=struct.pack('<5f',7341021,n,48000,2,0)+struct.pack('<4f',.25,-.125,.0625,.03125)+bytes(8*(n-2))+struct.pack('<2f',2*n,7341021)
             assert data.endswith(raw) and b'origin.wav' not in data,host
-            if host=='charlotte':
+            if host=='sweets':
                 assert data[:-len(raw)].endswith(struct.pack('<2f',1,.5)+bytes(63*4))
         for stage in ['build','cold']:
             with wave.open(str(out/(stage+host+'.wav')),'rb') as f:
@@ -50,7 +50,7 @@ for host in hosts:
     inject=f'''
 !ir_frames ? (
   pf_ir_select(0,file_open("{out}/origin.wav"));
-  {'pf_host_wave()[0]=1; pf_host_wave()[1]=0.5;' if host=='charlotte' else ''}
+  {'pf_host_wave()[0]=1; pf_host_wave()[1]=0.5;' if host=='sweets' else ''}
 );
 '''
     source=source.replace('pf_ir_reset();','pf_ir_reset();'+inject)

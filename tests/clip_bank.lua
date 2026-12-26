@@ -155,7 +155,7 @@ do
   r.SetTrackStateChunk=function(_,s) chunk=s return true end
   r.GetTrackStateChunk=function() return true,chunk end
   r.TrackFX_GetFXName=function() return true,'Petit Fours' end
-  for i,name in ipairs({'slice','granita'}) do
+  for i,name in ipairs({'truffle','rice-pudding'}) do
     gfx.showmenu=function(menu)
       assert(menu:find('New Truffle track') and menu:find('New Rice Pudding track'))
       return i+7

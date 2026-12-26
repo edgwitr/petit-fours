@@ -16,7 +16,7 @@ with tempfile.NamedTemporaryFile(mode='w',prefix='PlateOut',suffix='.RPP',delete
       <JS "petit-fours/patisserie.jsfx" ""
 '''+patch(graph,True)+'''      WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/mousse.jsfx" ""
+      <JS "petit-fours/pavlova.jsfx" ""
         24 1.4 5600 10
       >
       <PROGRAMENV 1 0

@@ -5,7 +5,7 @@ from native_source import fx, probe_source
 from probe_project import LocalProject
 
 
-src = probe_source((fx/'mint.jsfx').read_text(), 'desc:Palmier QA')
+src = probe_source((fx/'palmier.jsfx').read_text(), 'desc:Palmier QA')
 src = src.replace('import panel.jsfx-inc','').replace('import poly.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n'+(fx/'poly.jsfx-inc').read_text()+'\n',1)
 src=src.replace('gfx_showmenu(items)','qa_menu')
 for key in ('x','y','cap'):

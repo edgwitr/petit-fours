@@ -1,0 +1,15 @@
+<?
+control(1,"Rate (Hz)",0.25,0.02,5,0.01,":log");
+control(2,"Depth (%)",65,0,100,1,"");
+control(3,"Mix (%)",50,0,100,1,"");
+control(4,"Feedback (%)",30,-95,95,1,"");
+unit(19,"Ribbon Candy","Flanger",10,0,0,0);
+field(0,1,"Rate",-43,1);
+field(1,2,"Depth",-2,0);
+field(2,3,"Mix",-2,0);
+field(3,4,"Feedback",-44,0);
+_suppress=rack_pass!=2;
+?>
+motion.pf_flanger(slot,slot+512,size,x,y,0.02*(5/0.02)^a,d,1.9*h1-0.95);
+u=motion.left; v=motion.right;
+<? _suppress=0; finish(); ?>
