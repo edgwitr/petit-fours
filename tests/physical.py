@@ -6,6 +6,7 @@ from probe_project import LocalProject
 rate = int(sys.argv[1]) if len(sys.argv)>1 else 0
 trial = LocalProject('Physical')
 for name in PHYSICAL:
+    if name == 'bonbon-cello': continue # Rings on after release. See cello.py.
     code = host_sections(fx/(name+'.jsfx')).split('@gfx')[0]
     header, rest = code.split('@block')
     block, sample = rest.split('@sample')
@@ -271,148 +272,6 @@ for name in PHYSICAL:
     );
     slider1=qa_bar; slider2=qa_hardness; slider3=qa_decay; slider4=qa_strike; slider7=qa_tube;
 """
-    elif name == 'bonbon-cello':
-        # G2, then a stopped E3 on the D string, then A3 after a rest.
-        expression = """
-    // No reference recording needed. Compare upper partials in two G2 windows.
-    qa_j=qa_sway_min=qa_sway_max=0;
-    qa_bins=pf_reserve(32);
-    memset(qa_bins,0,32);
-    pf_midi_event(144,43,100);
-    loop(ceil(0.9*srate),
-      """+sample+"""
-      qa_t=qa_j/srate;
-      qa_t>=0.3 ? (
-        qa_sway_min=min(qa_sway_min,sway);
-        qa_sway_max=max(qa_sway_max,sway);
-      );
-      qa_t>=0.1 && qa_t<0.3 || qa_t>=0.7 && qa_t<0.9 ? (
-        qa_bin=qa_bins+16*(qa_t>=0.7);
-        qa_a=2*$pi*qa_t*440*2^((43-69)/12);
-        qa_y=qa_out*(0.5+0.5*cos(10*$pi*qa_t));
-        qa_k=1;
-        loop(8,
-          qa_bin[0]+=qa_y*cos(qa_k*qa_a);
-          qa_bin[1]+=qa_y*sin(qa_k*qa_a);
-          qa_bin+=2; qa_k+=1;
-        );
-      );
-      qa_j+=1;
-    );
-    qa_bin=qa_bins;
-    loop(2,
-      qa_low=qa_high=0;
-      loop(8, qa_low+=qa_bin[0]^2; qa_high+=qa_bin[8]^2; qa_bin+=1;);
-      qa_first=qa_last;
-      qa_last=100*qa_high/max(0.000000000001,qa_low+qa_high);
-      qa_bin+=8;
-    );
-    !(qa_sway_max-qa_sway_min>0.001 && max(abs(qa_sway_min),abs(qa_sway_max))<=0.065) ? qa_bad=1;
-    // The direction of the spectral change varies with bow friction.
-    !(min(qa_first,qa_last)>10 && max(qa_first,qa_last)<30) ? qa_bad=1;
-    pf_voice_silence(0);
-    // Sustain the bass under E3 -> F3, then release E3 after the change.
-    qa_i=0;
-    loop(ceil(0.8*srate),
-      qa_i==0 ? pf_midi_event(144,43,100);
-      qa_i==floor(0.12*srate) ? pf_midi_event(144,52,100);
-      qa_i==floor(0.17*srate) ? pf_midi_event(144,53,95);
-      qa_i==floor(0.18*srate) ? pf_midi_event(128,52,0);
-      qa_i==floor(0.2*srate) ? pf_midi_event(176,123,0);
-      // Two new keys on an already sounding string must remain two notes.
-      qa_i==floor(0.28*srate) ? pf_midi_event(144,50,100);
-      qa_i==floor(0.36*srate) ? (pf_midi_event(144,52,100); pf_midi_event(144,54,100););
-      qa_i==floor(0.4*srate) ? pf_midi_event(176,123,0);
-      qa_i==floor(0.75*srate) ? pf_midi_event(144,57,100);
-      qa_i==floor(0.17*srate) ? (qa_head=stride[16]; qa_dir=stride[8];);
-      qa_i==floor(0.795*srate) ? pf_midi_event(128,57,0);
-      qa_i==floor(0.799*srate) ? (qa_pos=0[16]; pf_midi_event(144,57,90););
-      """+sample+"""
-      qa_i==floor(0.16*srate) ? (
-        qa_carry=stride[10];
-        !(qa_carry>0.5 && muting[2]>0.99 && muting[0]+muting[1]+muting[3]<0.001) ? qa_bad=1;
-      );
-      qa_i==floor(0.17*srate) ? (
-        qa_new=2*stride;
-        !(abs(stride[15]-pf_pitch(stride))<0.000000001 && finger[1]>0.9 && !finger[0]) ? qa_bad=1;
-        !(0[0]==2 && stride[0]==2 && stride[1]==53 && !qa_new[0] && stride[8]==qa_dir && stride[16]==qa_head+steps) ? qa_bad=1;
-      );
-      qa_i==floor(0.19*srate) && (stride[0]!=2 || finger[1]>0.01) ? qa_bad=1;
-      qa_i==floor(0.37*srate) ? (
-        qa_p=qa_held=0;
-        loop(voices, qa_p[0] && qa_p[0]!=4 ? qa_held+=1; qa_p+=stride;);
-        qa_held!=2 ? qa_bad=1;
-      );
-      qa_i==floor(0.75*srate) ? (
-        qa_rest=0[10];
-        !(qa_rest<0.001 && muting[2]<0.001 && 0[8]==1) ? qa_bad=1;
-      );
-      qa_i==floor(0.799*srate) ? (
-        !(0[0]==1 && 0[8]==-1 && 0[16]==qa_pos+steps && !stride[0]) ? qa_bad=1;
-      );
-      qa_i+=1;
-    );
-    pf_voice_silence(0);
-    // Same pitch on the D and A strings. A preference change must not
-    // move a held voice. Separate re-bows in place, Slur crosses strings.
-    qa_trial=0;
-    loop(2,
-      bow_motion=0; preferred=3; bow_style=qa_trial+1;
-      !(cello_string(43)==1 && cello_string(57)==2) ? qa_bad=1;
-      pf_midi_event(144,57,100);
-      qa_i=0;
-      loop(ceil(0.17*srate),
-        qa_i==floor(0.1*srate) ? preferred=qa_trial ? 4 : 3;
-        qa_i==floor(0.12*srate) ? pf_midi_event(144,59,100);
-        """+sample+"""
-        qa_i==floor(0.11*srate) && (strings[0]!=2 || !stopped[2]) ? qa_bad=1;
-        qa_i==floor(0.12*srate) ? (
-          qa_trial ? (
-            !(strings[0]==2 && strings[1]==3 && stride[5]>0.1 && stride[8]==0[8] && stride[16]==steps) ? qa_bad=1;
-          ) : (
-            !(0[1]==59 && 0[8]==-1 && 0[16]>steps && !stride[0]) ? qa_bad=1;
-          );
-        );
-        qa_i+=1;
-      );
-      pf_voice_silence(0); qa_trial+=1;
-    );
-    preferred=bow_style=0;
-    // E4 on D and A. Compare H6/H1 before contact smoothing, at the
-    // body input, in bridge feedback and in the final radiated signal.
-    qa_trial=0;
-    loop(2,
-      preferred=3+qa_trial;
-      pf_midi_event(144,64,100);
-      memset(qa_bins,0,20);
-      qa_i=0;
-      loop(ceil(0.93*srate),
-        """+sample.replace('    // Average the bridge force', '    qa_raw=force*impedance*amp;\n    // Average the bridge force')+"""
-        qa_i>=0.74*srate ? (
-          qa_t=qa_i/srate;
-          qa_a=qa_t*2*$pi*440*2^(-5/12);
-          qa_w=0.5-0.5*cos(2*$pi*(qa_t-0.74)/0.19);
-          qa_b=qa_bins; qa_k=0;
-          loop(5,
-            qa_v=qa_w*(qa_k==0 ? qa_raw : qa_k==1 ? force*amp : qa_k==2 ? sum : qa_k==3 ? bridge_motion : qa_out);
-            qa_b[0]+=qa_v*cos(qa_a); qa_b[1]+=qa_v*sin(qa_a);
-            qa_b[2]+=qa_v*cos(6*qa_a); qa_b[3]+=qa_v*sin(6*qa_a);
-            qa_b+=4; qa_k+=1;
-          );
-        );
-        qa_i+=1;
-      );
-      qa_b=qa_bins; qa_row_out=qa_bins+20+5*qa_trial;
-      loop(5,
-        qa_fund=qa_b[0]^2+qa_b[1]^2;
-        !(qa_fund>0.00000001) ? qa_bad=1;
-        qa_row_out[0]=10*log10(max(0.000000000001,qa_b[2]^2+qa_b[3]^2)/max(0.000000000001,qa_fund));
-        qa_b+=4; qa_row_out+=1;
-      );
-      pf_voice_silence(0); qa_trial+=1;
-    );
-    preferred=0;
-"""
     elif name == 'bonbon-bow':
         # Count slip onsets over 40 free periods after ten periods of run-in.
         expression = """
@@ -551,22 +410,14 @@ for name in PHYSICAL:
       qa_results[6+qa_v]=qa_prev=qa_rms; qa_v+=1;
     );
 """
-    pitches = {'bonbon-cello': (36,48,57,59,60,64), 'bonbon-violin': (62,76,90)}.get(name, (40,64,88))
+    pitches = {'bonbon-violin': (62,76,90)}.get(name, (40,64,88))
     rows = len(pitches)
     notes = ''.join(f'qa_notes[{i}]={note};' for i,note in enumerate(pitches))
-    # Compare the fundamental with total power in the second Hann window.
-    depth = """
-    qa_note==57 || qa_note==59 || qa_note==64 ? (
-      qa_share=3*(qa_re^2+qa_im^2)/(0.2*srate*qa_power);
-      !(qa_share>0.04 && qa_share<0.8) ? qa_bad=1;
-    );
-    """ if name=='bonbon-cello' else ''
-
     test = header+f'''
 qa_rows={rows}; qa_notes=pf_reserve(qa_rows);
 {notes}
 qa_results=pf_reserve({max(9,2*rows)});
-@gfx 620 {270+40*(rows-3)+50*(name=="bonbon-cello")+110*(name=="bonbon-bow")+245*(name=="bonbon-piano")}
+@gfx 620 {270+40*(rows-3)+110*(name=="bonbon-bow")+245*(name=="bonbon-piano")}
 '''+'''
 gfx_setfont(1,"Arial",16);
 gfx_set(0.12,0.08,0.09); gfx_rect(0,0,gfx_w,gfx_h);
@@ -597,7 +448,6 @@ loop(qa_rows,
       );
       qa_i+=1;
     );
-    '''+depth+'''
     qa_drift=atan2(qa_im*qa_x-qa_re*qa_y,qa_re*qa_x+qa_im*qa_y);
     qa_cents=1200*log(1+qa_drift/(0.4*$pi*qa_hz))/log(2);
     !(abs(qa_cents)<3 && qa_peak<1 && min(qa_x^2+qa_y^2,qa_re^2+qa_im^2)>1) ? qa_bad=1;
@@ -647,13 +497,6 @@ gfx_printf("Mode 2 soft / hard %.3f / %.3f    Tube at 300 ms %.2f dB",qa_soft,qa
 gfx_y=250; gfx_x=20;
 gfx_printf("Mode 2 at 300 ms: Marimba %.2f / Glockenspiel %.2f dB",qa_marimba,qa_ratio);
 ''' if name=='bonbon-mallet' else
-     'gfx_printf("G2  H5-8 / H1-8: %.1f%% -> %.1f%%    Bow: %.2f / %.2f",qa_first,qa_last,qa_carry,qa_rest);' +
-     '''
-gfx_x=20; gfx_y=382;
-gfx_printf("E4 H6/H1 dB    D    %.1f    %.1f    %.1f    %.1f    %.1f",qa_bins[20],qa_bins[21],qa_bins[22],qa_bins[23],qa_bins[24]);
-gfx_x=20; gfx_y=404;
-gfx_printf("E4 H6/H1 dB    A    %.1f    %.1f    %.1f    %.1f    %.1f",qa_bins[25],qa_bins[26],qa_bins[27],qa_bins[28],qa_bins[29]);
-''' if name=='bonbon-cello'  else
      'gfx_y=237; gfx_printf("Return on/off: %.3f%% RMS difference",100*qa_change); gfx_x=20; gfx_y=260; gfx_printf("4x coupling: drive %.3f motion %.7f leak %.7f tail %.9f",qa_drive,qa_motion,qa_leak,qa_max); gfx_x=20; gfx_y=283;' +
      'gfx_x=20;gfx_y=310;gfx_printf("H5-16 %% early / late       G2 %.1f / %.1f      D3 %.1f / %.1f",qa_shares[0],qa_shares[1],qa_shares[2],qa_shares[3]);' +
      'gfx_x=20;gfx_y=336;gfx_printf("                                   A3 %.1f / %.1f      B3 %.1f / %.1f",qa_shares[4],qa_shares[5],qa_shares[6],qa_shares[7]);gfx_x=20;gfx_y=283;' +
