@@ -6,7 +6,7 @@ from probe_project import LocalProject
 rate = int(sys.argv[1]) if len(sys.argv)>1 else 0
 trial = LocalProject('Physical')
 for name in PHYSICAL:
-    if name in ('bonbon-violin', 'bonbon-viola', 'bonbon-cello', 'bonbon-piano', 'bonbon-guitar'): continue # See bowed.py, piano.py and voices.py.
+    if name in ('bonbon-violin', 'bonbon-viola', 'bonbon-cello', 'bonbon-piano', 'bonbon-guitar', 'bonbon-flute', 'bonbon-clarinet', 'bonbon-brass'): continue # See bowed.py, piano.py and voices.py.
     code = host_sections(fx/(name+'.jsfx')).split('@gfx')[0]
     header, rest = code.split('@block')
     block, sample = rest.split('@sample')

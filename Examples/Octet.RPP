@@ -14,7 +14,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-flute.jsfx" ""
-        62 22 36 30 180 -14
+        50 40 50 40 90 -16 50 35
       >
       WAK 0 0
     >
@@ -96,7 +96,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-clarinet.jsfx" ""
-        58 45 54 23 175 -14
+        50 50 50 45 90 -14 0 40
       >
       WAK 0 0
     >
@@ -184,7 +184,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-brass.jsfx" ""
-        59 42 35 35 210 -14
+        45 45 25 45 110 -12 0 25
       >
       WAK 0 0
     >

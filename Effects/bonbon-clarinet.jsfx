@@ -3,61 +3,71 @@ options:gmem=PetitFoursTheme
 tags: instrument single reed
 <? include("recipe.jsfx-inc"); ?>
 <?
-control(1,"Breath (%)",58,0,100,1,"");
-control(2,"Reed (%)",45,0,100,1,"");
-control(3,"Bore (%)",54,0,100,1,"");
-control(4,"Attack (ms)",23,1,500,1,":log");
-control(5,"Release (ms)",175,20,3000,1,":log");
-control(6,"Level (dB)",-14,-48,0,1,"");
+control(1,"Breath (%)",50,0,100,1,"");
+control(2,"Reed (%)",50,0,100,1,"");
+control(3,"Bore (%)",50,0,100,1,"");
+control(4,"Attack (ms)",45,5,500,1,":log");
+control(5,"Release (ms)",90,20,1000,1,":log");
+control(6,"Level (dB)",-12,-48,0,1,"");
+control(7,"Vibrato (%)",0,0,100,1,"");
+control(8,"Tongue (%)",40,0,100,1,"");
 ?>
 import math.jsfx-inc
-import env.jsfx-inc
+import osc.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
-import layer-voice.jsfx-inc
 import waveguide.jsfx-inc
+import bank.jsfx-inc
 import wind.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
 out_pin:Right
 
+// The reed closes against the mouthpiece as the bore pulls on it. Blowing harder
+// makes it beat, and the tone gains its upper partials.
 @init
-pf_layer_init(slider6,28);
-dc=0; pole=pf_lowpass(16);
-paths=pf_path_init(1,1);
+wind_init(1,1);
+vibrato_swell=0.12; vibrato_cents=8; reed=pf_lowpass(3000); reed_lag=0.3+0.0000175*srate;
+curve=pf_reserve(9); mem_set_values(curve,-1.4,0.9,4,6.8,8,7.9,7,6.5,6.1);
+wind_radiate(58);
 
 @block
-pf_layer_block(slider4,10,100,slider5,slider6);
-loss=0.24-0.002*slider3;
+wind_block();
 
 @sample
-pf_layer_begin(0);
-p=sum=0; buf=paths;
+wind_begin_sample();
+p=sum=0; w=pipes;
 loop(voices,
   p[0] ? (
-    period=pf_path_period(p);
-    amp=pf_wind_envelope(p);
-    drive=slider1*0.01*max(amp,0.22*p[5]);
-    seed=pf_bore_seed(p);
-    // Closed end: inverted half-period return favours odd harmonics.
-    x=-pf_return(p+16,buf,max(2,period*0.5),loss,period);
-    gap=1-0.004*slider2;
-    tone=gap*pf_soft((x*(0.97+drive*(0.32+0.006*slider2))+seed)/gap);
-    pf_send(p+16,buf,tone);
-    sum+=tone*amp;
+    wind_tick(p,w) || at==0 ? wind_loss(w,1200+36*w[10],0.96);
+    q=w+16;
+    // Closed end: the wave returns inverted after half a period.
+    back=pf_path(q,w[0],max(2,0.5*period-w[14]-reed_lag),period);
+    w[20]+=w[13]*(back-w[20]); back=-0.96*w[20];
+    press=min(1.1,(0.33+0.5*breath^1.3)*(0.75+0.005*slider1)*min(1,breath*12))+0.01*breath*air+0.15*start;
+    w[21]+=reed*(w[22]-press-w[21]);
+    open=(0.2+0.003*(100-w[9]))*max(0,1+w[21]);
+    drop=press-2*back;
+    flow=0.5*sign(drop)*open*(sqrt(open*open+4*abs(drop))-open);
+    w[22]=2*back+flow;
+    pf_send(q,w[0],back+flow);
+    sum+=(back+flow)*min(1,3*breath);
   );
-  buf+=path_size; p+=stride;
+  p+=stride; w+=40;
 );
-dc+=pole*(sum-dc);
-spl0=spl1=(sum-dc)*layer_gain;
+board_tick(sum);
+spl0=left*level; spl1=right*level;
 
 @gfx 604 220
+strcpy(#ui_hint,"CC1 Vibrato    CC11 Breath    CC16 Tongue    CC17 Reed    CC18 Bore");
 ui_begin(604,220,"CLARINET","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
 ui_panel(14,56,576,128);
-<? knob(1,62,120,"Breath","%.0f %%",0); ?>;
-<? knob(2,158,120,"Reed","%.0f %%",0); ?>;
-<? knob(3,254,120,"Bore","%.0f %%",0); ?>;
-<? knob(4,350,120,"Attack","%.0f ms",1); ?>;
-<? knob(5,446,120,"Release","%.0f ms",1); ?>;
-<? knob(6,542,120,"Level","%.0f dB",0); ?>;
+<? knob(1,50,120,"Breath","%.0f %%",0); ?>;
+<? knob(2,122,120,"Reed","%.0f %%",0); ?>;
+<? knob(3,194,120,"Bore","%.0f %%",0); ?>;
+<? knob(4,266,120,"Attack","%.0f ms",1); ?>;
+<? knob(5,338,120,"Release","%.0f ms",1); ?>;
+<? knob(8,410,120,"Tongue","%.0f %%",0); ?>;
+<? knob(7,482,120,"Vibrato","%.0f %%",0); ?>;
+<? knob(6,554,120,"Level","%.0f dB",0); ?>;

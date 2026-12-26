@@ -3,66 +3,69 @@ options:gmem=PetitFoursTheme
 tags: instrument flute
 <? include("recipe.jsfx-inc"); ?>
 <?
-control(1,"Breath (%)",62,0,100,1,"");
-control(2,"Air (%)",22,0,100,1,"");
-control(3,"Edge (%)",36,0,100,1,"");
-control(4,"Attack (ms)",30,1,500,1,":log");
-control(5,"Release (ms)",180,20,3000,1,":log");
-control(6,"Level (dB)",-14,-48,0,1,"");
+control(1,"Breath (%)",50,0,100,1,"");
+control(2,"Air (%)",50,0,100,1,"");
+control(3,"Edge (%)",50,0,100,1,"");
+control(4,"Attack (ms)",40,5,500,1,":log");
+control(5,"Release (ms)",90,20,1000,1,":log");
+control(6,"Level (dB)",-12,-48,0,1,"");
+control(7,"Vibrato (%)",50,0,100,1,"");
+control(8,"Tongue (%)",35,0,100,1,"");
 ?>
 import math.jsfx-inc
 import osc.jsfx-inc
-import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
-import layer-voice.jsfx-inc
 import waveguide.jsfx-inc
+import bank.jsfx-inc
 import wind.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
 out_pin:Right
 
+// A jet of breath swings across the edge of an open pipe. It sits a little to one
+// side, which is where the even partials come from.
 @init
-pf_layer_init(slider6,28);
-dc=0; pole=pf_lowpass(16);
-paths=pf_path_init(1,1);
+wind_init(1,1);
+vibrato_swell=0.16; vibrato_cents=12;
+curve=pf_reserve(9); mem_set_values(curve,-12,-10,-7,-2.8,1.6,3.7,1.8,0.6,0);
+wind_radiate(58);
 
 @block
-pf_layer_block(slider4,10,100,slider5,slider6);
-loss=0.24-0.002*slider3;
-edge=pf_lowpass(950+slider3*18);
+wind_block();
 
 @sample
-pf_layer_begin(0);
-p=sum=0; buf=paths;
+wind_begin_sample();
+p=sum=0; w=pipes;
 loop(voices,
   p[0] ? (
-    period=pf_path_period(p);
-    amp=pf_wind_envelope(p);
-    drive=slider1*0.01*max(amp,0.22*p[5]);
-    seed=pf_bore_seed(p);
-    x=pf_return(p+16,buf,period,loss,period);
-    jet=x*(0.98+drive*(0.24+0.003*slider3))+seed;
-    jet+=slider2*0.00025*(1+0.8*(1-p[5]))*pf_noise();
-    // Bounded cubic jet transfer at the edge of the open pipe.
-    jet=max(-1,min(1,jet));
-    tone=jet*(1-jet*jet/3);
-    pf_send(p+16,buf,tone);
-    p[22]+=edge*(tone-p[22]);
-    sum+=p[22]*amp;
+    wind_tick(p,w) || at==0 ? wind_loss(w,2200+20*w[10],0.88);
+    q=w+16;
+    back=pf_path(q,w[0],period-w[14],period);
+    w[20]+=w[13]*(back-w[20]); back=0.88*w[20];
+    w[23]+=0.25*(air-w[23]);
+    // The flow switches sides once a period, softly for a quiet breath.
+    lean=0.35+0.009*w[10]; depth=(1.15+(0.3+0.034*slider1)*breath^1.3)*(1+lean*lean)^1.5;
+    swing=wind_swing(w,back+(0.04+0.0032*w[9])*breath*w[23]);
+    wave=back+w[15]*(breath*(pf_soft(depth*swing*sway/max(0.02,breath)+lean)-pf_soft(lean))+start);
+    pf_send(q,w[0],wave);
+    sum+=wave*min(1,3*breath);
   );
-  buf+=path_size; p+=stride;
+  p+=stride; w+=40;
 );
-dc+=pole*(sum-dc);
-spl0=spl1=(sum-dc)*layer_gain;
+board_tick(sum);
+spl0=left*level; spl1=right*level;
 
 @gfx 604 220
+strcpy(#ui_hint,"CC1 Vibrato    CC11 Breath    CC16 Tongue    CC17 Air    CC18 Edge");
 ui_begin(604,220,"FLUTE","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
 ui_panel(14,56,576,128);
-<? knob(1,62,120,"Breath","%.0f %%",0); ?>;
-<? knob(2,158,120,"Air","%.0f %%",0); ?>;
-<? knob(3,254,120,"Edge","%.0f %%",0); ?>;
-<? knob(4,350,120,"Attack","%.0f ms",1); ?>;
-<? knob(5,446,120,"Release","%.0f ms",1); ?>;
-<? knob(6,542,120,"Level","%.0f dB",0); ?>;
+<? knob(1,50,120,"Breath","%.0f %%",0); ?>;
+<? knob(2,122,120,"Air","%.0f %%",0); ?>;
+<? knob(3,194,120,"Edge","%.0f %%",0); ?>;
+<? knob(4,266,120,"Attack","%.0f ms",1); ?>;
+<? knob(5,338,120,"Release","%.0f ms",1); ?>;
+<? knob(8,410,120,"Tongue","%.0f %%",0); ?>;
+<? knob(7,482,120,"Vibrato","%.0f %%",0); ?>;
+<? knob(6,554,120,"Level","%.0f dB",0); ?>;

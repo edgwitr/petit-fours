@@ -1,6 +1,6 @@
 """Render one Bonbon instrument in REAPER and measure the result.
 
-python3 -B tests/voices.py guitar [sample rate]
+python3 -B tests/voices.py guitar|flute|clarinet|brass [sample rate]
 Close REAPER first. Set REAPER to the executable when it is not on PATH.
 These checks find broken notes. They do not judge how the instrument sounds.
 The bowed strings and the piano have their own files, bowed.py and piano.py.
@@ -15,7 +15,14 @@ ON, OFF, CC = 0x90, 0x80, 0xb0
 CASES = {
     'guitar': ('22 50 50 50 120 -14 50 0', range(40, 85, 2), 5, 9, (
         '3 100 100 0 20 -24 0 1', '50 0 0 100 3000 -24 100 0', '3 0 100 100 20 -24 100 1')),
+    'flute': ('50 40 50 40 90 -12 0 35', range(60, 97, 3), 20, 9, (
+        '0 0 0 5 20 -24 0 0', '100 100 100 5 1000 -24 100 100', '100 0 0 500 20 -24 100 0')),
+    'clarinet': ('50 50 50 45 90 -12 0 40', range(50, 92, 3), 20, 9, (
+        '0 0 0 5 20 -24 0 0', '100 100 100 5 1000 -24 100 100', '100 0 0 500 20 -24 100 0')),
+    'brass': ('50 50 50 30 90 -12 0 45', range(46, 85, 3), 20, 9, (
+        '0 0 0 5 20 -24 0 0', '100 100 100 5 1000 -24 100 100', '100 0 0 500 20 -24 100 0')),
 }
+WINDS = ('flute', 'clarinet', 'brass')
 name = sys.argv[1]
 values, notes, tuning, jump, ends = CASES[name]
 rate = int(sys.argv[2]) if len(sys.argv) > 2 else 48000
@@ -36,6 +43,16 @@ scale = [play(n, 90) for n in notes]
 middle = notes[len(notes)//2]
 ladder = [play(middle, v) for v in (10, 40, 80, 127)]
 repeats = [play(middle, 90, 0.08, 0.02) for _ in range(12)]
+if name in WINDS:
+    swell = play(middle, 100, 3)
+    events += [(swell+t, CC, 11, v) for t, v in ((1, 0), (2, 127))] + [(clock, CC, 121, 0)]
+    clock += 0.3
+    slurs = []
+    for low, high in ((0, 2), (4, 7), (7, 5)):
+        slurs.append(clock)
+        events += [(clock, ON, middle+low, 90), (clock+0.5, ON, middle+high, 90),
+                   (clock+0.55, OFF, middle+low, 0), (clock+1, OFF, middle+high, 0)]
+        clock += 1.4
 length = clock+4
 left, right = render('bonbon-'+name, values, events, length, rate)
 mono = [(a+b)/2 for a, b in zip(left, right)]
@@ -79,6 +96,11 @@ bright = [level(sharp, t, t+0.5)-v for t, v in zip(ladder, steps)]
 print('Velocity 10/40/80/127:', *(f'{v:.1f}' for v in steps), '| high partials', *(f'{v:.1f}' for v in bright))
 assert all(b-a > 2 for a, b in zip(steps, steps[1:])) and bright[3] > bright[1]+2
 print('Twelve quick repeats:', *(f'{level(mono, t, t+0.08):.0f}' for t in repeats))
+if name in WINDS:
+    before, quiet, after = (level(mono, swell+t, swell+t+0.4) for t in (0.5, 1.5, 2.5))
+    dips = [min(level(mono, t+0.5+k*0.01, t+0.53+k*0.01) for k in range(15))-level(mono, t+0.3, t+0.5) for t in slurs]
+    print(f'CC11 none/0/127: {before:.1f} {quiet:.1f} {after:.1f} dB. Dip at slurs:', *(f'{v:.1f}' for v in dips))
+    assert quiet < before-30 and abs(after-before) < 4 and min(dips) > -14
 side = [a-b for a, b in zip(left, right)]
 apart = level(side, 0, length)-level(mono, 0, length)
 top = max(map(abs, left+right))

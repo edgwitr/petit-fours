@@ -2,6 +2,18 @@
 
 以下の進捗、候補、保留事項は整理前のもの。現在の優先順位と未完了の作業は [開発ロードマップ](ROADMAP.md) を参照。
 
+## Flute・Clarinet・Brass の作り直し（2026-12-26）
+
+3 つとも、息を強めても音量が変わるだけで音色が動かず、CC11 も効かず、左右が同じだった。息、舌、ビブラート、スラー、CC の受け方を [wind.jsfx-inc](Effects/wind.jsfx-inc) で共有し、発音のしくみだけを楽器ごとに置いた。
+
+- **Clarinet**　リードの隙間と圧力差から流れを毎サンプル解く。強く吹くとリードが管を塞ぐ。
+- **Flute**　息の振れで流れの向きが切り替わる。弱い息ではなめらかに、強い息では急に切り替わる。
+- **Brass**　唇が 1 周期に 1 回だけ息を通し、強く吹くほど通る時間が短い。大きな波ほど管の中を先に進む変形も加えた。
+
+放射の曲線は tonejs-instruments の [flute](https://www.npmjs.com/package/tonejs-instrument-flute-wav)・[clarinet](https://www.npmjs.com/package/tonejs-instrument-clarinet-wav)・[trumpet](https://www.npmjs.com/package/tonejs-instrument-trumpet-wav)（CC BY 3.0）の分析から決めた。録音は同梱していない。普通の強さでの倍音の強さの差は平均で Flute 約 5 dB、Clarinet 約 7 dB、Brass 約 4 dB。録音は 1 段階の強さしかないため、弱音と強音の音色は楽器の一般的な性質に合わせた推定。
+
+舌で始める音は、最初の約 40 ms だけ弾いた高さの波で発振を助ける。検査の範囲で音程の誤差は 8 セント以内、強弱の幅は 30 dB 以上。旧来のつまみの値とは互換性がない。未試聴。
+
 ## Guitar の作り直し（2026-12-26）
 
 全楽器を調べると、Guitar は強く弾いても明るくならず、胴の共鳴が 3 つしかなく、左右が同じで、96 kHz では高音が 4 dB 大きかった。Piano と Cello で効いたやり方に揃えた。
