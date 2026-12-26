@@ -1,128 +1,37 @@
-"""Generate muted REAPER checks from the real instrument sample loops."""
+"""Generate a muted REAPER check from the sample loop of Bonbon Bow.
+
+The other instruments have bowed.py, piano.py and voices.py.
+"""
 import sys
-from native_source import fx, PHYSICAL, host_sections
+from native_source import fx, host_sections
 from probe_project import LocalProject
 
 rate = int(sys.argv[1]) if len(sys.argv)>1 else 0
 trial = LocalProject('Physical')
-for name in PHYSICAL:
-    if name in ('bonbon-violin', 'bonbon-viola', 'bonbon-cello', 'bonbon-piano', 'bonbon-guitar', 'bonbon-flute', 'bonbon-clarinet', 'bonbon-brass'): continue # See bowed.py, piano.py and voices.py.
-    code = host_sections(fx/(name+'.jsfx')).split('@gfx')[0]
-    header, rest = code.split('@block')
-    block, sample = rest.split('@sample')
-    # No host MIDI in @gfx. Inject notes using the production voice allocator.
-    attack = 'slider4' if 'pf_layer_block(slider4,' in block else '1'
-    block = block.replace(f'pf_layer_block({attack},10,100,slider5,slider6);',
-                          f'layer_attack=pf_env_attack({attack}); layer_hold=1; layer_release=pf_env_release(80); layer_target=layer_gain;')
-    sample = sample.replace('spl0=spl1=', 'qa_out=')
-    header = header.replace(code.splitlines()[0], 'desc:Physical QA '+name)
-    # Check the body independently of the string and the release envelope.
-    body_tick = 'pf_body_tick'
-    if name == 'bonbon-bow':
-        body_tick = 'bow_radiate'
-        header = header.replace('  bow_sound(low,high);','  qa_muted ? 0 : bow_sound(low,high);')
-        assert 'qa_muted ?' in header
-    body = f"""
+name = 'bonbon-bow'
+code = host_sections(fx/(name+'.jsfx')).split('@gfx')[0]
+header, rest = code.split('@block')
+block, sample = rest.split('@sample')
+# No host MIDI in @gfx. Inject notes using the production voice allocator.
+block = block.replace('pf_layer_block(slider4,10,100,slider5,slider6);',
+                      'layer_attack=pf_env_attack(slider4); layer_hold=1; layer_release=pf_env_release(80); layer_target=layer_gain;')
+sample = sample.replace('spl0=spl1=', 'qa_out=')
+header = header.replace(code.splitlines()[0], 'desc:Physical QA '+name)
+# Check the body independently of the string and the release envelope.
+header = header.replace('  bow_sound(low,high);','  qa_muted ? 0 : bow_sound(low,high);')
+assert 'qa_muted ?' in header
+body = """
     qa_i=qa_tail=qa_late=0;
     loop(ceil(0.4*srate),
-      qa_ring=abs({body_tick}(qa_i==0));
+      qa_ring=abs(bow_radiate(qa_i==0));
       qa_i>0.01*srate ? qa_tail=max(qa_tail,qa_ring);
       qa_i>0.35*srate ? qa_late=max(qa_late,qa_ring);
       qa_i+=1;
     );
     !(qa_tail>0.00001 && qa_late<0.000001) ? qa_bad=1;
-    """ if name == 'bonbon-bow' or 'pf_body_init(' in header else ''
-    expression = ''
-    if name == 'bonbon-mallet':
-        # At fixed velocity and strike point, compare the second mode and
-        # the late fundamental. Check energy in both oscillators after contact.
-        expression = """
-    qa_bar=slider1; qa_hardness=slider2; qa_decay=slider3; qa_strike=slider4; qa_tube=slider7;
-    // Isolate contact time at fixed impulse, A3/A4, quarter to one ms.
-    qa_run=0;
-    loop(6,
-      qa_q=mode_start;
-      prepare(qa_q,(qa_run<3 ? 220 : 440)/srate,0,1.6);
-      qa_n=floor(0.5+srate*0.00025*2^(qa_run%3));
-      qa_p=0; qa_p[6]=qa_n; qa_p[7]=$pi/qa_n; qa_p[8]=sin(0.5*qa_p[7]);
-      qa_p[17]=1; qa_q[6]=qa_q[7]=0;
-      loop(qa_n, mallet_drive(qa_p,qa_q); pf_mode_tick(qa_q+4););
-      qa_amp=sqrt(qa_q[6]^2+qa_q[7]^2);
-      qa_run%3!=0 && qa_amp>=qa_prev ? qa_bad=1;
-      qa_prev=qa_amp;
-      qa_run+=1;
-    );
-    qa_j=0;
-    loop(6,
-      pf_voice_silence(0);
-      slider1=0; slider2=qa_j==0 ? 20 : 90; slider7=qa_j==2 ? 100 : 0;
-      qa_j==3 ? (slider1=2; slider2=77; slider3=4.5; slider4=38; slider7=32;);
-      qa_j==4 ? (slider1=1; slider2=46; slider3=3.2; slider4=41; slider7=41;);
-      qa_j==5 ? (slider1=3; slider2=88; slider3=5.8; slider4=34; slider7=0;);
-      """+block+"""
-      pf_midi_event(144,qa_j>=3 ? 60 : 57,100);
-      qa_i=qa_air=0;
-      loop(ceil(0.3*srate),
-        """+sample+"""
-        qa_b=mode_start; qa_air=max(qa_air,abs(qa_b[19]));
-        qa_energy=qa_b[2]^2+qa_b[3]^2+qa_b[18]^2+qa_b[19]^2;
-        qa_i>0 && !0[6] && qa_finished && qa_energy>qa_last+0.000000001 ? qa_bad=1;
-        qa_finished=!0[6]; qa_last=qa_energy;
-        qa_i==ceil(0.01*srate) ? qa_upper=sqrt(qa_b[6]^2+qa_b[7]^2);
-        qa_j>=3 ? (
-          qa_ratio=10*log10(max(0.000000000001,qa_b[6]^2+qa_b[7]^2)/max(0.000000000001,qa_b[2]^2+qa_b[3]^2));
-          qa_i==floor(0.01*srate) ? qa_attack=qa_ratio;
-        );
-        qa_i+=1;
-      );
-      qa_j==0 ? qa_soft=qa_upper :
-      qa_j==1 ? (
-        qa_hard=qa_upper; qa_dry=qa_energy;
-        !(qa_air==0 && qa_hard>qa_soft*1.2) ? qa_bad=1;
-      ) : qa_j==2 ? (
-        qa_loss=10*log10(qa_energy/qa_dry);
-        !(qa_air>0.01 && qa_loss < -3 && qa_loss > -60) ? qa_bad=1;
-      ) : (
-        qa_multiple=atan2(qa_b[5],qa_b[4])/atan2(qa_b[1],qa_b[0]);
-        !(abs(qa_multiple-(qa_j==5 ? 2.72 : 4))<0.001) ? qa_bad=1;
-        qa_j==3 ? (
-          !(qa_attack > -18 && qa_attack < -6 && qa_ratio < -30) ? qa_bad=1;
-        ) : qa_j==4 ? qa_marimba=qa_ratio : (
-          !(qa_marimba < -25 && qa_ratio > -12 && qa_ratio < 0 && qa_air==0) ? qa_bad=1;
-        );
-      );
-      qa_j+=1;
-    );
-    // Compare early high-frequency energy (first difference) at fixed level.
-    qa_j=0;
-    loop(4,
-      pf_voice_silence(0);
-      slider1=qa_j<2 ? 0 : 3; slider4=qa_j<2 ? 29 : 34;
-      slider2=qa_j%2 ? 100 : qa_j<2 ? 74 : 88;
-      slider3=qa_j<2 ? 1.3 : 5.8; slider7=qa_j<2 ? 72 : 0;
-      """+block+"""
-      pf_midi_event(144,qa_j<2 ? 62 : 86,100);
-      qa_i=qa_diff=qa_last=qa_peak=0;
-      loop(ceil(0.03*srate),
-        """+sample+"""
-        qa_i==0 ? qa_samples=0[6]+1;
-        qa_i<0.005*srate ? qa_diff+=(qa_out-qa_last)^2;
-        qa_peak=max(qa_peak,abs(qa_out));
-        qa_last=qa_out; qa_i+=1;
-      );
-      !(qa_peak>0 && qa_peak<1 && 0[10]==0) ? qa_bad=1;
-      qa_j%2 ? (
-        qa_delta=10*log10(qa_diff/qa_ref);
-        !(qa_samples<qa_length && qa_delta>1 && (qa_j==3 || qa_delta<4)) ? qa_bad=1;
-        qa_j==1 ? qa_wood=qa_delta : qa_steel=qa_delta;
-      ) : (qa_ref=qa_diff; qa_length=qa_samples;);
-      qa_j+=1;
-    );
-    slider1=qa_bar; slider2=qa_hardness; slider3=qa_decay; slider4=qa_strike; slider7=qa_tube;
 """
-    elif name == 'bonbon-bow':
-        # Count slip onsets over 40 free periods after ten periods of run-in.
-        expression = """
+# Count slip onsets over 40 free periods after ten periods of run-in.
+expression = """
     // Match the two Iowa comparison windows used for Prelude.
     qa_bins=pf_reserve(32); qa_shares=pf_reserve(8);
     qa_n=0;
@@ -241,31 +150,14 @@ for name in PHYSICAL:
     );
     slider1=50; slider2=65;
 """
-    elif 'pf_wind_envelope(' in sample:
-        expression = """
-    qa_v=0; qa_prev=0;
-    loop(3,
-      qa_i=qa_power=0;
-      pf_midi_event(144,67,qa_v==0 ? 20 : qa_v==1 ? 52 : 100);
-      loop(ceil(0.6*srate),
-        qa_i==floor(0.35*srate) ? pf_midi_event(128,67,0);
-        """+sample+"""
-        qa_i>=0.15*srate && qa_i<0.35*srate ? qa_power+=qa_out*qa_out;
-        qa_i+=1;
-      );
-      qa_rms=sqrt(qa_power/(0.2*srate));
-      !(qa_rms>max(0.0001,qa_prev*1.1)) ? qa_bad=1;
-      qa_results[6+qa_v]=qa_prev=qa_rms; qa_v+=1;
-    );
-"""
-    pitches = (40,64,88)
-    rows = len(pitches)
-    notes = ''.join(f'qa_notes[{i}]={note};' for i,note in enumerate(pitches))
-    test = header+f'''
+pitches = (40,64,88)
+rows = len(pitches)
+notes = ''.join(f'qa_notes[{i}]={note};' for i,note in enumerate(pitches))
+test = header+f'''
 qa_rows={rows}; qa_notes=pf_reserve(qa_rows);
 {notes}
 qa_results=pf_reserve({max(9,2*rows)});
-@gfx 620 {270+40*(rows-3)+110*(name=="bonbon-bow")}
+@gfx 620 {380+40*(rows-3)}
 '''+'''
 gfx_setfont(1,"Arial",16);
 gfx_set(0.12,0.08,0.09); gfx_rect(0,0,gfx_w,gfx_h);
@@ -325,22 +217,13 @@ loop(qa_rows,
 );
 gfx_x=20; gfx_y=68+40*qa_rows; gfx_printf("%d voices + retrigger: %.4f peak",voices,qa_chord);
 gfx_x=20; gfx_y=93+40*qa_rows;
-'''+('gfx_printf("Body impulse: %.6f at 10+ ms, %.8f at 350+ ms",qa_tail,qa_late);' if body else '')+'''
-gfx_x=20; gfx_y=118+40*qa_rows;
-'''+('''
-gfx_y=212; gfx_x=20;
-gfx_printf("Hard first 5 ms difference energy: wood %.2f / steel %.2f dB",qa_wood,qa_steel);
-gfx_y=231; gfx_x=20;
-gfx_printf("Mode 2 soft / hard %.3f / %.3f    Tube at 300 ms %.2f dB",qa_soft,qa_hard,qa_loss);
-gfx_y=250; gfx_x=20;
-gfx_printf("Mode 2 at 300 ms: Marimba %.2f / Glockenspiel %.2f dB",qa_marimba,qa_ratio);
-''' if name=='bonbon-mallet' else
-     'gfx_y=237; gfx_printf("Return on/off: %.3f%% RMS difference",100*qa_change); gfx_x=20; gfx_y=260; gfx_printf("4x coupling: drive %.3f motion %.7f leak %.7f tail %.9f",qa_drive,qa_motion,qa_leak,qa_max); gfx_x=20; gfx_y=283;' +
-     'gfx_x=20;gfx_y=310;gfx_printf("H5-16 %% early / late       G2 %.1f / %.1f      D3 %.1f / %.1f",qa_shares[0],qa_shares[1],qa_shares[2],qa_shares[3]);' +
-     'gfx_x=20;gfx_y=336;gfx_printf("                                   A3 %.1f / %.1f      B3 %.1f / %.1f",qa_shares[4],qa_shares[5],qa_shares[6],qa_shares[7]);gfx_x=20;gfx_y=283;' +
-     'gfx_printf("Slips / 40 periods: default %.0f   pressure 80 %.0f   speed 60 + pressure 80 %.0f",qa_results[6],qa_results[7],qa_results[8]);' if name=='bonbon-bow' else
-     'gfx_printf("Velocity 20/52/100 RMS %.5f %.5f %.5f",qa_results[6],qa_results[7],qa_results[8]);' if expression else '')+'''
+gfx_printf("Body impulse: %.6f at 10+ ms, %.8f at 350+ ms",qa_tail,qa_late);
+gfx_x=20; gfx_y=237; gfx_printf("Return on/off: %.3f%% RMS difference",100*qa_change);
+gfx_x=20; gfx_y=260; gfx_printf("4x coupling: drive %.3f motion %.7f leak %.7f tail %.9f",qa_drive,qa_motion,qa_leak,qa_max);
+gfx_x=20; gfx_y=310; gfx_printf("H5-16 %% early / late       G2 %.1f / %.1f      D3 %.1f / %.1f",qa_shares[0],qa_shares[1],qa_shares[2],qa_shares[3]);
+gfx_x=20; gfx_y=336; gfx_printf("                                   A3 %.1f / %.1f      B3 %.1f / %.1f",qa_shares[4],qa_shares[5],qa_shares[6],qa_shares[7]);
+gfx_x=20; gfx_y=283; gfx_printf("Slips / 40 periods: default %.0f   pressure 80 %.0f   speed 60 + pressure 80 %.0f",qa_results[6],qa_results[7],qa_results[8]);
 qa_done=1; gfx_x=20; gfx_y=20;
 gfx_printf("'''+name+'''   %d Hz    pitch / release   %s",srate,qa_bad ? "FAIL" : "PASS");
 '''
-    trial.muted(name, [trial.block(name+'-pitch-check.jsfx', test)], rate)
+trial.muted(name, [trial.block(name+'-pitch-check.jsfx', test)], rate)

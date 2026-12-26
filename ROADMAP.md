@@ -52,10 +52,10 @@
 ### 物理モデリング
 
 - [ ] [作り直した Piano](DEVELOPMENT-HISTORY.md#piano-の作り直し2026-12-26)を《木枯らし》で試聴する。C6 だけでなく、冒頭の弱音、右手の高音、左手の主題、ペダルの濁り、最後の強打を分けて採点する。直すときも全鍵共通の式を変え、音域ごとの補正は足さない。
-- [ ] [Mallet と打撃モデル](Design/PhysicalModels.md)。4 音板の初期雑音と高次モードの減衰、ばちの離れ方、共鳴管の離調と損失を実録と比較。Piano・Drum と弱打／強打の接触時間を分けて評価。
+- [ ] 作り直した [Mallet・Drum](DEVELOPMENT-HISTORY.md#mallet-と-drum-の作り直し2026-12-26) を [Facets](Examples/Facets.RPP)、[Inlay](Examples/Inlay.RPP)、[Parade](Examples/Parade.RPP) で試聴する。Drum は実録と比べていない。
 - [ ] [Cello の噛みと引き継ぎ](DEVELOPMENT-HISTORY.md#cello-の噛みと引き継ぎ2026-12-26)は、CC なしの PreludePlain で目標の 70 点。全 CC の Prelude は採点待ち。同じ作りに揃えた [Violin・Viola](DEVELOPMENT-HISTORY.md#violin-と-viola-を-cello-の模型へ2026-12-26) を [Arco](Examples/Arco.RPP) で試聴する。Viola は実録がなく、胴の特性は推定。
 - [ ] 保留中の Bow は単音の捕捉・滑り・短音を比較。
-- [ ] 励振器と共鳴体の双方向結合を保ち、Guitar の弦と指・ピックの離れ方、Flute・Clarinet・Brass の息の強弱、管端反射と音のつながりを比較する。
+- [ ] 作り直した [管 3 種](DEVELOPMENT-HISTORY.md#fluteclarinetbrass-の作り直し2026-12-26)と [Guitar](DEVELOPMENT-HISTORY.md#guitar-の作り直し2026-12-26) を [Serenade](Examples/Serenade.RPP)、[Dulcet](Examples/Dulcet.RPP)、[Octet](Examples/Octet.RPP) で試聴する。Clarinet は高音の倍音が実録とまだ離れている。
 
 ### FX とラックの聴感
 

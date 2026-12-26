@@ -1,6 +1,6 @@
 """Render one Bonbon instrument in REAPER and measure the result.
 
-python3 -B tests/voices.py guitar|flute|clarinet|brass [sample rate]
+python3 -B tests/voices.py guitar|flute|clarinet|brass|mallet|drum [sample rate]
 Close REAPER first. Set REAPER to the executable when it is not on PATH.
 These checks find broken notes. They do not judge how the instrument sounds.
 The bowed strings and the piano have their own files, bowed.py and piano.py.
@@ -21,6 +21,10 @@ CASES = {
         '0 0 0 5 20 -24 0 0', '100 100 100 5 1000 -24 100 100', '100 0 0 500 20 -24 100 0')),
     'brass': ('50 50 50 30 90 -12 0 45', range(46, 85, 3), 20, 9, (
         '0 0 0 5 20 -24 0 0', '100 100 100 5 1000 -24 100 100', '100 0 0 500 20 -24 100 0')),
+    'mallet': ('2 50 50 40 500 -12 50 50', range(53, 90, 2), 5, 9, (
+        '0 0 0 50 20 -24 0 0', '3 100 100 5 3000 -24 100 100', '1 100 100 50 3000 -24 100 100')),
+    'drum': ('60 45 0.9 45 510 -12 10 0', range(36, 61, 2), 20, 9, (
+        '0 0 0.1 0 20 -24 0 0', '100 100 12 100 3000 -24 100 100', '100 0 12 0 3000 -24 0 100')),
 }
 WINDS = ('flute', 'clarinet', 'brass')
 name = sys.argv[1]
@@ -90,9 +94,11 @@ print('Level:', *(f'{v:.0f}' for v in loud))
 assert max(map(abs, tune)) < tuning
 assert max(abs(a-b) for a, b in zip(loud, loud[1:])) < jump
 steps = [level(mono, t, t+0.5) for t in ladder]
+# A blow is brightest at its start; a blown note takes its time.
+bite = 0.5 if name in WINDS else 0.1
 # The second difference stands for the high partials.
 sharp = [mono[i+1]-2*mono[i]+mono[i-1] for i in range(1, len(mono)-1)]
-bright = [level(sharp, t, t+0.5)-v for t, v in zip(ladder, steps)]
+bright = [level(sharp, t, t+bite)-level(mono, t, t+bite) for t in ladder]
 print('Velocity 10/40/80/127:', *(f'{v:.1f}' for v in steps), '| high partials', *(f'{v:.1f}' for v in bright))
 assert all(b-a > 2 for a, b in zip(steps, steps[1:])) and bright[3] > bright[1]+2
 print('Twelve quick repeats:', *(f'{level(mono, t, t+0.08):.0f}' for t in repeats))
@@ -112,5 +118,5 @@ for setting in ends:
     a, b = render('bonbon-'+name, setting, chord, 2, rate)
     top = max(map(abs, a+b))
     print(f'{setting}: peak {top:.2f}')
-    assert 0.0005 < top < 1
+    assert 0.0005 < top < 0.99
 print(f'Bonbon {name.title()} {rate} Hz: PASS')

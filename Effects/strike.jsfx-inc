@@ -1,0 +1,54 @@
+// A soft mallet or hammer meets a bank of modes and is thrown back. Import bank
+// first and call strike_init before use. Shared by Piano, Mallet and Drum.
+@init
+// Voice: 0 live modes, 1 bank, 2 in contact, 3 hammer position, 4 speed, 5 surface
+// position, 6 samples since the blow, 7 last contact, 8 level, 9 felt, 10 exponent,
+// 11 mass, 12 thump, 13 fall, 14 and 15 free. The host fills 0..2, 4 and 8..15.
+// Then come the force of one span, the modes, and their share of the contact point.
+// loss belongs to the felt; a mode below floor_level is dropped.
+function strike_init(modes,loss,floor_level) (
+  strike_most=modes; felt_loss=loss; strike_floor=floor_level;
+  room=16+span+4*modes; sound=pf_reserve(voices*room); memset(sound,0,voices*room);
+);
+// How far the hammer would sink in without this blow, and how far one newton holds it off.
+// The felt gives back exactly the work done on it between the two samples, less its loss,
+// so the contact cannot feed itself at any sampling rate.
+function felt_force(from,to,give,k,e) local(y,start,stored,loss,f,slope,now) (
+  y=to; start=k*max(from,0)^e; stored=start*max(from,0)/(e+1); loss=max(0,1+felt_loss*(to-from)*srate);
+  loop(8,
+    now=k*max(y,0)^e;
+    abs(y-from)>0.000000001 ? (
+      f=(now*max(y,0)/(e+1)-stored)/(y-from); slope=(now-f)/(y-from);
+    ) : (f=start; slope=0.5*e*start/max(from,0.000000001););
+    y-=(y-to+give*loss*f)/(1+give*loss*max(0,slope));
+  );
+  max(0,(to-y)/give);
+);
+// Felt that lets a mallet of this mass rest on a rigid surface for the given time at 2 m/s.
+function felt_for(seconds,mass,e) (mass*(2.9/seconds)^(e+1)*2^(1-e););
+function strike_blow(w) local(from,to,free,push,force) (
+  push=w[1][4][span-1]/srate;
+  free=bank_read(w[1],w+16+span+2*strike_most,w[0])+mem_multiply_sum(w+16,w[1][4]+span-1-at,at);
+  from=w[3]-w[5]; to=w[3]+w[4]/srate-free; force=0;
+  from>0 || to>0 ? (
+    force=felt_force(from,to,1/(w[11]*srate*srate)+push,w[9],w[10]);
+    w[7]=w[6];
+  );
+  w[4]-=force/w[11]/srate; w[3]+=w[4]/srate; w[5]=free+force*push;
+  (w+16)[at]=force/srate;
+  w[6]+=1;
+);
+function strike_turn(w) local(q,s,t,i) (
+  q=w[1]; s=w+16+span;
+  bank_turn(q,s,w[0]);
+  w[2] ? (
+    bank_drive(q,s,w+16); memset(w+16,0,span);
+    w[6]>0.03*srate || w[6]-w[7]>0.008*srate ? w[2]=0 : (
+      t=s+2*strike_most; i=0;
+      loop(w[0],t[0]=s[0]*q[5][i]; t[1]=s[1]*q[5][i]; t+=2; s+=2; i+=1;);
+    );
+  ) : (
+    // Let go of the highest partials once they have died.
+    while(w[0]>0 && abs((s+2*w[0])[-2])+abs((s+2*w[0])[-1])+abs((s+2*w[0])[-4])+abs((s+2*w[0])[-3])<strike_floor) (w[0]-=2;);
+  );
+);

@@ -14,7 +14,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-guitar.jsfx" ""
-        12 75 50 45 220 -22 50 1
+        12 75 50 45 220 -26 50 1
       >
       WAK 0 0
     >
@@ -88,7 +88,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-mallet.jsfx" ""
-        2 77 4.5 38 820 -17 32
+        2 50 50 40 820 -19 60 50
       >
       WAK 0 0
     >
@@ -154,7 +154,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-guitar.jsfx" ""
-        30 45 4 85 60 -8 50 0
+        30 45 4 85 60 -13 50 0
       >
       WAK 0 0
     >

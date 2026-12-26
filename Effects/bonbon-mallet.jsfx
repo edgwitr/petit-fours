@@ -4,153 +4,127 @@ tags: instrument modal percussion
 <? include("recipe.jsfx-inc"); ?>
 <?
 control(1,"Instrument",0,0,3,1,"{Xylophone,Marimba,Vibraphone,Glockenspiel}");
-control(2,"Hardness (%)",62,0,100,1,"");
-control(3,"Decay (s)",1.6,0.1,10,0.1,":log");
-control(4,"Strike (%)",32,5,50,1,"");
-control(5,"Release (ms)",440,20,3000,1,":log");
-control(6,"Level (dB)",-17,-48,0,1,"");
-control(7,"Tube (%)",55,0,100,1,"");
+control(2,"Hardness (%)",50,0,100,1,"");
+control(3,"Decay (%)",50,0,100,1,"");
+control(4,"Strike (%)",40,5,50,1,"");
+control(5,"Release (ms)",500,20,3000,1,":log");
+control(6,"Level (dB)",-12,-48,0,1,"");
+control(7,"Tube (%)",50,0,100,1,"");
+control(8,"Width (%)",50,0,100,1,"");
 ?>
 import math.jsfx-inc
-import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
-import layer-voice.jsfx-inc
-import modes.jsfx-inc
+import bank.jsfx-inc
+import strike.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
 out_pin:Right
 
+// A mallet presses on the bar until the bar throws it back. A hard blow shortens
+// the contact, so the upper modes wake up. The frame only adds the knock.
 @init
-pf_layer_init(slider6,28);
-pf_modes_init(5);
-
-// Four bar modes. Loss is the additional inverse decay time in 1/s.
-function prepare(q,step,bar,decay) local(i,ratio,loss) (
-  i=0;
-  loop(4,
-    bar==3 ? (
-      // A steel bar keeps a distinct, long-lived inharmonic second mode.
-      ratio=i==0 ? 1 : i==1 ? 2.72 : i==2 ? 5.4 : 8.93;
-      loss=(1+0.45*i)/decay+(i<2 ? 0 : i==2 ? 1.8 : 5);
-    ) : bar==2 ? (
-      ratio=i==0 ? 1 : i==1 ? 4 : i==2 ? 7.3 : 12.1;
-      loss=(1+3.2*i)/decay+(i==0 ? 0 : i==1 ? 1.05 : i==2 ? 3 : 9);
-    ) : bar==1 ? (
-      ratio=i==0 ? 1 : i==1 ? 4 : i==2 ? 10 : 17;
-      loss=(1+4.5*i)/decay;
-    ) : (
-      ratio=i==0 ? 1 : i==1 ? 4 : i==2 ? 9.2 : 15.2;
-      loss=(1+3.2*i)/decay;
-    );
-    pf_mode_set(q,step*ratio,1/loss);
-    q+=4; i+=1;
-  );
-  // Air column tuned to the fundamental, with faster radiation loss.
-  pf_mode_set(q,step,min(0.12,decay*0.5));
+pf_midi_init(16,16,0);
+bars=8; strike_init(bars,0.15,0.0000001);
+banks=pf_reserve(voices*8); i=0; loop(voices,bank_room(banks+8*i,bars); i+=1;);
+ratios=pf_reserve(bars); losses=pf_reserve(bars);
+level_rate=pf_slew(0.01); level=0.03*pf_gain(slider6); regrip=exp(-1/(0.012*srate)); sway=0;
+// Frame and room: short, dense and quiet.
+board_init(72); k=0; hz=170;
+loop(72,
+  board_mode(k,min(hz,0.47*srate),260+0.09*hz,hz<0.45*srate ? 0.3*(0.4+1.2*scatter(k,3))*(k%2 ? -1 : 1)*(hz/1000)^-0.4 : 0,2*$pi*scatter(k,4));
+  hz*=1.06+0.015*scatter(k,1); k+=1;
 );
 
-// A sampled half sine has sum 1/sin(pi/(2*N)). Keep impulse independent
-// of contact time. Shorten contact on high bars to retain the fundamental.
-function mallet_hit(p,q,step) local(n,i,weight,hard,edge,hz,wood) (
-  wood=bar==0;
-  hard=slider2*0.01;
-  // Extend the hard end beyond the original two reference sounds.
-  edge=wood ? max(0,(hard-0.74)/0.26) : bar==3 ? max(0,(hard-0.88)/0.12) : 0;
-  bar==1 ? hard*=0.8 : bar==3 ? hard=0.5+0.5*hard;
-  n=max(2,floor(0.5+min(0.36/step,
-    srate*(0.00014-(wood ? 0.00004 : 0.00008)*edge+0.00086*(1-hard)^2)*(1.45-0.6*p[4]))));
-  p[6]=n; p[7]=$pi/n; p[8]=sin(0.5*p[7]);
-  // Two short contact resonances follow the strike, not the sustained tube.
-  p[10]=0;
-  edge>0 ? (
-    p[5]=max(p[5],0.78*edge);
-    p[9]=edge*p[4]*(0.25+0.18*sin($pi*strike));
-    p[10]=ceil(0.028*srate);
-    // The wooden strike is lower and dies sooner than steel.
-    wood ? p[9]*=0.75;
-    hz=(wood ? 2100 : 6100)+2*step*srate;
-    memset(p+20,0,8);
-    pf_mode_set(p+20,hz/srate,wood ? 0.010 : 0.022);
-    pf_mode_set(p+24,1.63*hz/srate,0.009);
-  );
-  i=0; weight=1;
-  loop(4,
-    p[16+i]=weight*sin($pi*(i+1)*strike);
-    weight*=(bar==3 ? 0.63 : bar==2 ? 0.55 : bar==1 ? 0.37 : 0.47)+0.18*hard;
-    i+=1;
-  );
-  wood ? p[19]*=1-0.3*edge;
-  // Keep the tuned overtone behind the pitch, with a brief metallic edge.
-  bar==2 ? (p[17]*=0.72; p[18]*=1.8; p[19]*=1.6;);
-  loop(5, q[2]=q[3]=0; q+=4;);
+// Bars are cut so that the second mode is in tune, except the plain steel plate.
+function bar_shape(kind) (
+  kind==0 ? (mem_set_values(ratios,1,3,6.8,11.4,16.2,4.1,8.9,13.5); own=20; steep=0.85; wood=2; heavy=0.2; hammer=0.02; short=0.6; loud=1.7;) :
+  kind==1 ? (mem_set_values(ratios,1,4,9.7,16.4,24,5.3,11.6,19); own=17; steep=0.75; wood=2.6; heavy=0.5; hammer=0.032; short=1.8; loud=1.1;) :
+  kind==2 ? (mem_set_values(ratios,1,4,10.1,17.8,27,6.2,12.4,21); own=5; steep=0.55; wood=2.2; heavy=0.45; hammer=0.03; short=1; loud=0.75;) :
+            (mem_set_values(ratios,1,2.756,5.404,8.933,13.34,3.9,7.3,11.2); own=1.6; steep=0.6; wood=1.7; heavy=0.16; hammer=0.02; short=0.6; loud=1.2;);
 );
-function mallet_drive(p,q) local(force,i) (
-  force=p[8]*sin((p[6]-0.5)*p[7]);
-  i=0;
-  loop(4, q[2]+=force*p[16+i]; q+=4; i+=1;);
-  p[10]>0 ? (
-    p[22]+=force*p[9];
-    p[26]+=force*p[9]*0.65;
+// The first five modes bend the bar, the last three twist it.
+function bar_build(w,hz) local(q,k,f,phi,mass,loss,rad) (
+  q=w[1]; bank_clear(q,bars); k=0;
+  mass=heavy*(523/hz)^0.7;
+  loop(bars,
+    f=hz*ratios[k];
+    phi=k<5 ? (k%2 ? sin((k+1.5)*$pi*place) : cos((k+1.5)*$pi*place)) : 0.35*(k%2 ? cos((k-4)*$pi*place) : sin((k-4)*$pi*place));
+    abs(phi)<0.03 ? phi=0.03;
+    loss=own*(f/392)^steep*(k ? wood*(1+0.25*k) : 1+0.8*tube)/long;
+    rad=f*(k ? 0.35 : 0.35+1.3*tube)/(1+f/900);
+    f<0.45*srate ? bank_mode(q,k,f,loss,phi*rad,phi/(rad*0.25*mass*2*$pi*f),0) : bank_mode(q,k,100,1000,0,0,0);
+    k+=1;
   );
-  p[6]-=1;
+  w[14]=hz;
+);
+function bar_strike(p,w) local(q,z,v,hz,e) (
+  z=sound; loop(voices,z!=w && z[15]==p[1] ? z[13]=regrip; z+=room;);
+  q=w[1]; memset(w,0,room); w[1]=q; w[0]=bars; w[2]=1; w[13]=1; w[15]=p[1];
+  hz=440*pf_semitones(p[1]-69); bar_build(w,hz*pf_semitones(pf_bend(p[2])));
+  v=p[4]*p[4]; w[8]=loud; w[4]=0.15+4.6*v^1.25; w[11]=hammer;
+  // Wound mallets stiffen as they are squeezed, bare ones hardly change.
+  e=2.6-0.009*slider2; w[10]=e;
+  w[9]=felt_for(0.0026*exp(-0.032*slider2)*(523/hz)^0.5*short,hammer,e);
+  p[14]=p[3]; p[5]=1;
 );
 
-// Orthogonal exchange of both quadratures conserves squared amplitude
-// before damping. Energy in the tube can flow back into the bar.
-function mallet_tick(q) local(tube,i,bar,air) (
-  tube=q+16;
-  i=2;
-  loop(2,
-    bar=q[i]; air=tube[i];
-    q[i]=couple_c*bar-couple_s*air;
-    tube[i]=couple_s*bar+couple_c*air;
-    i+=1;
-  );
-  pf_modes_tick(q,4)+tube_gain*pf_mode_tick(tube);
-);
+@slider
+bar=slider1; tube=slider7*0.01; long=2^((slider3-50)/20); place=0.5-slider4*0.01;
+bar_shape(bar);
 
 @block
-pf_layer_block(1,10,100,slider5,slider6);
-bar=floor(slider1+0.5);
-strike=slider4*0.01;
-pf_modes_refresh(slider3,bar);
-tube_gain=slider7*0.01;
-couple_s=sin(20*tube_gain/srate);
-couple_c=cos(20*tube_gain/srate);
+level_target=0.03*pf_gain(slider6); fall=exp(-6.9/(srate*slider5*0.001)); wide=slider8*0.01;
+pf_midi_block();
 
 @sample
-pf_layer_begin(0);
-p=sum=0; modes=mode_start;
+pf_midi_events();
+level+=level_rate*(level_target-level);
+sway+=5.5/srate; sway-=floor(sway);
+knock=west=east=p=0; w=sound; q=banks;
 loop(voices,
   p[0] ? (
-    step=pf_pitch(p); q=modes;
-    hit=p[14]!=p[3];
-    pf_modes_changed(p,step) ? prepare(q,step,bar,slider3);
-    hit ? mallet_hit(p,q,step);
-    p[6]>0 ? mallet_drive(p,q);
-    tone=mallet_tick(q);
-    p[10]>0 ? (
-      tone+=pf_modes_tick(p+20,2);
-      p[10]-=1;
-    );
-    sum+=tone*pf_layer_envelope(p);
+    p[14]!=p[3] ? (w[1]=q; bar_strike(p,w););
+    w[2] ? (strike_blow(w); knock+=2*(w+16)[at]*w[8];);
+    p[0]==4 ? w[8]*=fall;
+    w[8]*=w[13];
+    x=bank_read(w[1],w+16+span,w[0]);
+    w[2] ? x+=mem_multiply_sum(w+16,w[1][3]+span-1-at,at+1);
+    // CC1 turns the fans in the tubes of the vibraphone.
+    bar==2 ? x*=1-0.45*pf_gesture(p[2],0,0)*(0.5-0.5*cos(2*$pi*sway));
+    x*=w[8];
+    pan=wide*max(-1,min(1,(p[1]-72)/28));
+    west+=x*(1-pan); east+=x*(1+pan);
   );
-  p+=stride; modes+=4*mode_count;
+  p+=stride; w+=room; q+=8;
 );
-spl0=spl1=sum*layer_gain;
+board_tick(knock) ? (
+  p=0; w=sound;
+  loop(voices,
+    p[0] ? (
+      strike_turn(w);
+      p[5]=w[8];
+      abs(440*pf_semitones(p[1]-69+pf_bend(p[2]))-w[14])>0.01 ? bar_build(w,440*pf_semitones(p[1]-69+pf_bend(p[2])));
+      !w[2] && (w[0]<=0 || w[8]<0.0001) ? (p[0]=0; w[0]=0;);
+    );
+    p+=stride; w+=room;
+  );
+);
+spl0=(west+left)*level; spl1=(east+right)*level;
 
 @gfx 604 260
+strcpy(#ui_hint,"CC1 Vibraphone fans");
 ui_begin(604,260,"MALLET","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
 ui_choice(1,0,0,14,54,144,"Xylophone");
 ui_choice(1,1,0,158,54,144,"Marimba");
 ui_choice(1,2,0,302,54,144,"Vibraphone");
 ui_choice(1,3,0,446,54,144,"Glockenspiel");
 ui_panel(14,94,576,128);
-<? knob(2,62,158,"Hardness","%.0f %%",0); ?>;
-<? knob(3,158,158,"Decay","%.1f s",1); ?>;
-<? knob(4,254,158,"Strike","%.0f %%",0); ?>;
-<? knob(5,350,158,"Release","%.0f ms",1); ?>;
-<? knob(7,446,158,"Tube","%.0f %%",0); ?>;
-<? knob(6,542,158,"Level","%.0f dB",0); ?>;
+<? knob(2,58,158,"Hardness","%.0f %%",0); ?>;
+<? knob(3,139,158,"Decay","%.0f %%",0); ?>;
+<? knob(4,220,158,"Strike","%.0f %%",0); ?>;
+<? knob(7,301,158,"Tube","%.0f %%",0); ?>;
+<? knob(5,382,158,"Release","%.0f ms",1); ?>;
+<? knob(8,463,158,"Width","%.0f %%",0); ?>;
+<? knob(6,544,158,"Level","%.0f dB",0); ?>;

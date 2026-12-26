@@ -10,56 +10,14 @@ function pf_mode_tick(q) local(re) (
   q[3]=q[2]*q[1]+q[3]*q[0]; q[2]=re;
   q[3];
 );
-function pf_modes_tick(q,count) local(tone) (
-  tone=0;
-  loop(count,
-    tone+=pf_mode_tick(q); q+=4;
-  );
-  tone;
-);
 
 // Store the modes outside the MIDI voice pool so their count can vary.
 function pf_modes_init(count) (
   mode_count=count;
   mode_start=pf_reserve(voices*count*4);
 );
-// Only decay and the material parameter change the poles. Excitation
-// settings are sampled at note-on and bends are checked per voice.
-function pf_modes_refresh(decay,material) local(p) (
-  decay!=mode_decay || material!=mode_material ? (
-    mode_decay=decay; mode_material=material;
-    p=0;
-    loop(voices,p[15]=0; p+=stride;);
-  );
-);
 function pf_modes_changed(p,step) local(changed) (
   changed=p[14]!=p[3] || p[15]!=step;
   p[14]=p[3]; p[15]=step;
   changed;
-);
-
-// A single body per instrument, excited by all its strings. Keep the
-// resonances fixed as notes change. Normalize injection by pole loss.
-function pf_body_mode(q,hz,seconds,weight) (
-  pf_mode_set(q,hz/srate,seconds);
-  q[4]=2*weight*(1-exp(-6.908/(seconds*srate)));
-);
-function pf_body_init(low,mid,high,tail) (
-  soundbox=pf_reserve(15);
-  memset(soundbox,0,15);
-  pf_body_mode(soundbox,low,tail,0.52);
-  pf_body_mode(soundbox+5,mid,tail*0.55,0.39);
-  pf_body_mode(soundbox+10,high,tail*0.21,0.32);
-);
-function pf_body_radiate(q,count,x) local(wet) (
-  wet=0;
-  loop(count,
-    q[3]+=q[4]*x;
-    wet+=pf_mode_tick(q);
-    q+=5;
-  );
-  wet;
-);
-function pf_body_tick(x) (
-  0.91*x+pf_body_radiate(soundbox,3,x);
 );
