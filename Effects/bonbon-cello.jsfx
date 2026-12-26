@@ -35,18 +35,19 @@ slip_noise=0.24; settle_rate=pf_slew(0.31);
 bow_motion=next_motion=0; motion_rate=pf_slew(0.032);
 open_strings=4; bow_start=5; lift_rate=pf_slew(0.004); grain_rate=pf_lowpass(580);
 steps=2;
-// Relative impedance, losses at bridge and fingerboard ends, contact width.
+// Relative impedance, losses at bridge and fingerboard ends, contact width,
+// and how much a lighter bow widens the contact. C and G already darken.
 // Starting estimates, normalized to the G string.
-function cello_wire(i,z,bridge_damp,nut_damp,width) local(w) (
-  w=wires+4*i;
-  w[0]=z; w[1]=bridge_damp; w[2]=nut_damp; w[3]=width;
+function cello_wire(i,z,bridge_damp,nut_damp,width,shade) local(w) (
+  w=wires+5*i;
+  w[0]=z; w[1]=bridge_damp; w[2]=nut_damp; w[3]=width; w[4]=shade;
 );
 bow_load=0.78; grip=0.8; heat_time=0.0025; hair_hz=2350;
-wires=pf_reserve(4*open_strings);
-cello_wire(0,1.10,0.195,0.110,0.0105);
-cello_wire(1,1.00,0.170,0.095,0.0090);
-cello_wire(2,0.94,0.150,0.087,0.0078);
-cello_wire(3,0.89,0.135,0.080,0.00585);
+wires=pf_reserve(5*open_strings);
+cello_wire(0,1.10,0.195,0.110,0.0105,0);
+cello_wire(1,1.00,0.170,0.095,0.0090,0);
+cello_wire(2,0.94,0.150,0.087,0.0078,0.06);
+cello_wire(3,0.89,0.135,0.080,0.00585,0.06);
 air_q=11; scale_base=0.66; scale_range=0.0025; bridge_scale=0.52;
 mobility_gain=0.004; direct_gain=0.17; shell_gain=0.31; radiation_hz=4200;
 <? include("bowed.jsfx-inc"); ?>
