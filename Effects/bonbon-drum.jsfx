@@ -29,7 +29,7 @@ pf_midi_init(16,16,0);
 drawn=24; heads=64; strike_init(heads,0.2,0.000001);
 banks=pf_reserve(voices*8); i=0; loop(voices,bank_room(banks+8*i,heads); i+=1;);
 level_rate=pf_slew(0.01); level=0.013*pf_gain(slider6); regrip=exp(-1/(0.012*srate)); stick=0.03;
-skins=pf_reserve(2*voices); memset(skins,0,2*voices); grit=pf_lowpass(500); grit_2=pf_lowpass(2500); rustle=sqrt(srate/48000); grain_1=grain_2=grain_3=0;
+skins=pf_reserve(3*voices); memset(skins,0,3*voices); tear=pf_lowpass(4500); edge=pf_lowpass(900); tear_1=tear_2=tear_3=0; grit=pf_lowpass(500); grit_2=pf_lowpass(2500); rustle=sqrt(srate/48000); grain_1=grain_2=grain_3=0;
 // Zeros of the Bessel functions, and how many diameters stay still in each mode.
 zeros=pf_reserve(heads); lines=pf_reserve(heads); shapes=pf_reserve(heads);
 mem_set_values(zeros,2.405,3.832,5.136,5.520,6.380,7.016,7.588,8.417,8.654,8.771,9.761,9.936,
@@ -74,7 +74,7 @@ function drum_strike(p,w) local(q,z,v) (
   head_build(w,drum_hz(p,w));
   w[10]=3.5-0.009*slider1;
   w[9]=felt_for(0.03*exp(-0.045*slider1),stick,w[10]);
-  (skins+2*(q-banks)/8)[1]=lean*0.0002/srate;
+  (skins+3*(q-banks)/8)[1]=lean*0.0002/srate;
   p[14]=p[3]; p[5]=1;
 );
 
@@ -90,30 +90,34 @@ loop(heads,
 even=14/sqrt(power)*(1+0.85*kettle^3);
 
 @block
-level_target=0.013*pf_gain(slider6); fall=exp(-6.9/(srate*slider5*0.001)); relax=exp(-span/(0.07*srate)); hush=10^(-60/20/srate);
+level_target=0.013*pf_gain(slider6); fall=exp(-6.9/(srate*slider5*0.001)); relax=exp(-span/(0.07*srate)); hush=10^(-60/20/srate); mend=10^(-360/20/srate);
 pf_midi_block();
 
 @sample
 pf_midi_events();
 level+=level_rate*(level_target-level);
-knock=sum=p=0; w=sound; q=banks; s=skins; ripple=0;
+knock=sum=p=0; w=sound; q=banks; s=skins; ripple=torn=0;
 loop(voices,
   p[0] ? (
     p[14]!=p[3] ? (w[1]=q; drum_strike(p,w););
-    w[2] ? (strike_blow(w); knock+=45*(w+16)[at]*w[8]; s[0]+=s[1]*sqr(sqr((w+16)[at]*srate)););
-    ripple+=s[0]/(1+s[0]/300)*w[8]; s[0]*=hush;
+    w[2] ? (strike_blow(w); knock+=45*(w+16)[at]*w[8]; k=(w+16)[at]*srate; s[0]+=s[1]*sqr(sqr(k)); s[2]+=s[1]*sqr(max(0,k-115)););
+    ripple+=s[0]/(1+s[0]/300)*w[8]; s[0]*=hush; torn+=s[2]/(1+s[2]*4000)*w[8]; s[2]*=mend;
     p[0]==4 ? w[8]*=fall;
     w[8]*=w[13];
     x=bank_read(w[1],w+16+span,w[0]);
     w[2] ? x+=mem_multiply_sum(w+16,w[1][3]+span-1-at,at+1);
     sum+=x*w[8];
   );
-  p+=stride; w+=room; q+=8; s+=2;
+  p+=stride; w+=room; q+=8; s+=3;
 );
 // The finest ripples of a kettle's skin are too many to count. They rustle, louder
 // with the fourth power of the blow, and die first.
 grain_1+=grit*((rand(2)-1)*rustle*ripple-grain_1); grain_2+=grit_2*(grain_1-grain_2); grain_3+=0.4*grit*(grain_2-grain_3);
 sum+=grain_2-grain_3;
+// Past a certain force the skin cracks like torn paper: scattered snaps, only on the hardest blows.
+x=rand(1)<18000/srate ? (rand(2)-1)*torn*1600000*srate/48000 : 0;
+tear_1+=tear*(x-tear_1); tear_2+=tear*(tear_1-tear_2); tear_3+=edge*(tear_2-tear_3);
+sum+=tear_2-tear_3;
 board_tick(knock+0.0001*sum) ? (
   p=0; w=sound;
   loop(voices,

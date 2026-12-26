@@ -54,7 +54,7 @@
 - [x] [作り直した Piano](DEVELOPMENT-HISTORY.md#piano-の作り直し2026-12-26)は《木枯らし》で 90 点。直すときも全鍵共通の式を変え、音域ごとの補正は足さない。
 - [ ] [独奏 8 曲](Examples/README.md#bonbon-の独奏)を楽器ごとに採点する。楽器の音と演奏（CC、テンポ）を分けて評価する。
 - [ ] [3 回目の採点で直した 4 楽器](DEVELOPMENT-HISTORY.md#3-回目の採点とシンセらしさの正体2026-12-26)を Csardas、Promenade、Quatuor、Capriccio、Timpani で再試聴する。Flute、Marimba、Viola は完了。
-- [ ] Timpani を強く叩いたとき、紙が破れるような音を出す。
+- [ ] [管を通る息と Timpani の破裂音](DEVELOPMENT-HISTORY.md#管を通る息とティンパニの破裂音2026-12-26)の量を試聴で決める。
 - [ ] Guitar の行き先を決める。今は胴をマイクで録ったアコースティック。
 - [ ] [Cello の噛みと引き継ぎ](DEVELOPMENT-HISTORY.md#cello-の噛みと引き継ぎ2026-12-26)は、CC なしの PreludePlain で目標の 70 点。全 CC の Prelude は採点待ち。
 - [ ] [Violin・Viola](DEVELOPMENT-HISTORY.md#独奏曲と擦弦の音量差2026-12-26) は Bourree と Sarabande で試聴する。Viola は実録がなく、胴の特性は推定。音量を揃える仕組みが良ければ Cello にも使う。

@@ -2,13 +2,14 @@
 // air around the tone. Import math, osc, voice, midi, waveguide and bank first.
 // The host sets unrest, how much the fast shiver of the breath reaches the tone,
 // wind_drift, how much the pitch wanders, wind_scoop, how far below it a note starts, and
+// wind_rush and wind_chiff, how loud the air in the pipe is and how much it bursts.
 // one_pipe=1 when a tongued note takes over the pipe that still rings, as on a real
 // instrument, and the fingers switch its length at once instead of bending it.
 @init
 // Pipe: 0 line, 1 stamp, 2 pitch, 3 breath, 4 seconds since the note, 5 seconds since
 // the tongue, 6 tongue, 7 vibrato phase, 8 vibrato, 9 second knob, 10 third knob,
 // 11 place in the period, 12 written or automatic breath, 13 loss, 14 loss delay, 15 what the loss takes at the played pitch.
-// The host owns 16..29. 30 length in use, 32 fade from the old length, 33 old length, 34..36 its path, 37 old period, 38 tongue closing, 39 scoop.
+// The host owns 16..26. 27..29 air in the pipe, 30 length in use, 32 fade from the old length, 33 old length, 34..36 its path, 37 old period, 38 tongue closing, 39 scoop.
 // 31 is set when the tongue only touched a pipe that was sounding.
 function wind_init(lines,factor) local(i) (
   pf_midi_init(8,16,0);
@@ -16,7 +17,7 @@ function wind_init(lines,factor) local(i) (
   i=pf_path_init(lines,factor);
   pipes=pf_reserve(voices*40); spare=pf_reserve(40); memset(pipes,0,voices*40);
   loop(voices,pipes[0]=i; i+=lines*path_size; pipes+=40;); pipes-=voices*40;
-  switch_step=1/(0.012*srate); wind_clock=wind_wander=0; wind_pressed=-srate;
+  switch_step=1/(0.012*srate); air_rise=pf_slew(0.003); air_dark=pf_lowpass(3500); wind_clock=wind_wander=0; wind_pressed=-srate;
   wander_rate=pf_lowpass(3); wander_gain=sqrt(6/wander_rate);
   wind_shiver=0; shiver_rate=pf_lowpass(14); shiver_gain=unrest*sqrt(6/shiver_rate);
   level=pf_gain(slider6);
@@ -107,6 +108,15 @@ function wind_return(w,length) local(q,x,f) (
     x+=f*f*(3-2*f)*(pf_path(w+34,w[0],w[33],w[37])-x);
   );
   x;
+);
+// Air rushing through the narrow pipe. It starts before the tone does, bursts when the
+// tongue lets go and stays under the note. It hardly grows with the breath, so soft notes are airier.
+function wind_air(w) local(goal) (
+  goal=min(1,8*breath)*breath^0.5*(1+wind_chiff*w[6]*exp(-w[5]*28)*(w[31] ? 0.4 : 1));
+  w[28]+=air_rise*(goal-w[28]);
+  w[27]+=air_dark*(air-w[27]);
+  w[29]+=air_dark*(w[27]-w[29]);
+  wind_rush*w[28]*w[29];
 );
 // One-pole loss at the open end, with the delay it adds at the played pitch.
 function wind_loss(w,hz,keep) local(b,t) (
