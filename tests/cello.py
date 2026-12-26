@@ -31,15 +31,20 @@ swell = clock
 events += [(clock, ON, 57, 100), (clock+1, CC, 11, 0), (clock+2, CC, 11, 127), (clock+3.2, CC, 11, 30),
            (clock+4.2, CC, 121, 0), (clock+5.4, OFF, 57, 0)]
 clock += 6
-slur = clock
-events += [(clock, ON, 59, 90), (clock+0.65, OFF, 59, 0), (clock+0.6, ON, 60, 90), (clock+1.2, OFF, 60, 0)]
-clock += 1.6
-apart = clock
-events += [(clock, ON, 59, 90), (clock+0.6, OFF, 59, 0), (clock+0.6, ON, 60, 90), (clock+1.2, OFF, 60, 0)]
-clock += 1.6
+joins, pairs = clock, ((59, 60), (52, 54), (45, 47), (62, 64), (55, 57), (50, 59))
+for pair in pairs:
+    for overlap in (0.05, 0):
+        first, second = pair
+        events += [(clock, ON, first, 90), (clock+0.6+overlap, OFF, first, 0), (clock+0.6, ON, second, 90), (clock+1.2, OFF, second, 0)]
+        clock += 1.6
 chord = clock
 events += [(clock, ON, 67, 90), (clock, ON, 59, 90), (clock+1.2, OFF, 67, 0), (clock+1.2, OFF, 59, 0)]
-length = clock+12
+clock += 2.6
+strokes, repeated = clock, (43, 50, 57, 59, 60, 64)*2
+for i, note in enumerate(repeated):
+    events += [(clock+0.23*i, ON, note, 80), (clock+0.23*(i+1), OFF, note, 0)]
+clock += 0.23*len(repeated)
+length = clock+10
 
 
 def render(folder):
@@ -131,9 +136,20 @@ before, quiet, after, low, reset = (level(swell+t, swell+t+0.4) for t in (0.55, 
 print(f'CC11 127/0/127/30/reset: {before:.1f} {quiet:.1f} {after:.1f} {low:.1f} {reset:.1f}')
 assert quiet < before-15 and low < before-6 and abs(after-before) < 3 and abs(reset-before) < 3
 # A slur keeps the bow moving. A new stroke turns it round.
-dips = [min(level(t+0.6+k*0.01, t+0.63+k*0.01) for k in range(12))-level(t+0.4, t+0.58) for t in (slur, apart)]
-print(f'Dip at the slur {dips[0]:.1f} dB, at the new stroke {dips[1]:.1f} dB')
-assert dips[0] > dips[1]+1
+dips = [min(level(t+0.6+k*0.01, t+0.63+k*0.01) for k in range(12))-level(t+0.4, t+0.58)
+        for t in (joins+1.6*i for i in range(2*len(pairs)))]
+slurred, turned = sum(dips[::2])/len(pairs), sum(dips[1::2])/len(pairs)
+print('Dip at each slur / new stroke:', *(f'{a:.1f}/{b:.1f}' for a, b in zip(dips[::2], dips[1::2])), f'mean {slurred:.1f}/{turned:.1f} dB')
+assert slurred > turned+1
+# Short strokes must ring at their pitch early on. A scraping start has weak, unsteady partials.
+clear = []
+for i, note in enumerate(repeated):
+    start, hz = strokes+0.23*i+0.05, hertz(note)
+    tone = sum(abs(partial(start, start+0.09, k*hz))**2 for k in range(1, 13))
+    rest = sum(abs(partial(start, start+0.09, (k+0.5)*hz))**2 for k in range(1, 13))
+    clear.append(10*math.log10(tone/rest))
+print('Clarity 50-140 ms into each stroke:', *(f'{v:.0f}' for v in clear), f'mean {sum(clear)/len(clear):.1f} dB')
+assert sum(clear)/len(clear) > 24
 pair = [abs(partial(chord+0.5, chord+1.1, hertz(n))) for n in (59, 67)]
 assert min(pair) > 0.05*max(pair)
 side = sum((a-b)**2 for a, b in zip(left, right))/sum(a*a+b*b for a, b in zip(left, right))
