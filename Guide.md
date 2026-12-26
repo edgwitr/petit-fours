@@ -299,7 +299,7 @@ Cello は太い弦の滑り出しを丸くし、Violin は弦の往復を 1 サ�
 - [Biscuit.RPP](Examples/Biscuit.RPP) では内蔵ビートを再生しながら左上でキットを替えられる。パッドを押し、ステップ上の **Kit** で追従、音色名で固定。下線が固定の目印。**All follow kit** で固定を一括解除する。
 - **Kick / Snare / CH / OH** を選ぶと左上に調整バーが出る。左右ドラッグでキックの減衰、スネアの胴鳴り、開閉別のハットの明るさを調整し、ダブルクリックで 50% に戻す。次の打音から反映される。
 - **Pattern** は REAPER のテンポに同期する。パッドを押して音を選び、下のステップをクリックすると通常、アクセント、休符の順に変わる。Shift + クリックでゴーストノート。ステップを編集すると自動で Pattern に切り替わる。
-- [Biscuit.lua](Actions/README.md#macaron-のパターンを書き出す) で現在のパターンを標準 MIDI アイテムや Waffle にコピーできる。書き出し先を鳴らすときは Source を MIDI にする。
+- [Macaron.lua](Actions/README.md#macaron-のパターンを書き出す) で現在のパターンを標準 MIDI アイテムや Waffle にコピーできる。書き出し先を鳴らすときは Source を MIDI にする。
 - **Load** で Four Floor、Pocket、Fill または Clear を選ぶと全パートを書き換える。FACTORY の音色変更では打ち込みを保持する。Swing は内蔵パターンにだけ効く。
 - **MIDI** が新規挿入時の初期設定。パッドの左から順に 36、38、39、42、46、43、50、37、56、49。CH で OH の余韻を止められる。
 

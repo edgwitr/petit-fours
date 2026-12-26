@@ -23,7 +23,7 @@ function R.notes(pitch,steps,hits,shift)
   return notes
 end
 -- Macaron stores ten rows of sixteen velocities. Swing delays odd sixteenths.
-function R.biscuit(data,swing)
+function R.macaron(data,swing)
   assert(#data==640 and swing>=0 and swing<=40,'Invalid Macaron state')
   local pitches={36,38,39,42,46,41,47,37,56,49}
   local notes={bars=1,ppq=960,name='Macaron pattern'}

@@ -28,7 +28,7 @@ local function run(scene)
     end
   end
   assert(data,'Add Macaron to the track FX chain')
-  local notes=dofile(dir..'waffle/rhythm.lua').biscuit(data,swing)
+  local notes=dofile(dir..'waffle/rhythm.lua').macaron(data,swing)
   return dofile(dir..'waffle/put_rhythm.lua')(track,notes,scene)
 end
 

@@ -7,7 +7,7 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 | --- | --- |
 | [TrackSearch.lua](TrackSearch.lua) | 名前、番号、FX の条件でトラックを選ぶ |
 | [TrackSets.lua](TrackSets.lua) | 選択したトラックの組み合わせに名前を付けて曲に保存する |
-| [Biscuit.lua](Biscuit.lua) | Macaron のパターンを MIDI アイテムまたは Waffle の空セルにコピーする |
+| [Macaron.lua](Macaron.lua) | Macaron のパターンを MIDI アイテムまたは Waffle の空セルにコピーする |
 | [Rhythm.lua](Rhythm.lua) | 1 小節のユークリッドリズムを MIDI アイテムまたは Waffle の空セルに作る |
 | [FavoriteFX.lua](FavoriteFX.lua) | 選択トラックのうち指定の FX がないものにだけ追加する |
 | [SetFX.lua](SetFX.lua) | 選択トラックの同じ FX で一つのノブを同じ位置に揃える |
@@ -92,14 +92,14 @@ end
 
 | 目的 | Lua の入口 |
 | --- | --- |
-| リズムをセルに書く | `pf.rhythm(36, 8, 3, 0, 2)` で 2 列目、`pf.biscuit(0)` でアレンジへ |
+| リズムをセルに書く | `pf.rhythm(36, 8, 3, 0, 2)` で 2 列目、`pf.macaron(0)` でアレンジへ |
 | FX の処理順を調べる | `pf.fx.flow(track)` で一覧を取得。引数なしなら選択トラックをコンソールに表示 |
 | 最後に触ったノブに LFO を設定する | `pf.fx.assign()` |
 | 保存曲から素材を探す | `pf.media().scan(path, callback)` |
 | Waffle を画面なしで鳴らす | `pf.clips.launch(2, 3)`、`pf.clips.scene(3)`、`pf.clips.stop()` |
 | モーダル操作で Waffle を開く | 別のアクションで `pf.clips.open { modal = true }` |
 
-入力欄を使う場合は独立したアクションから `pf.rhythm()`、`pf.biscuit()`、`pf.fx.assign()`、`pf.tracks.sets()` を呼ぶ。
+入力欄を使う場合は独立したアクションから `pf.rhythm()`、`pf.macaron()`、`pf.fx.assign()`、`pf.tracks.sets()` を呼ぶ。
 
 Flavours.eel は登録済みアクションのコマンド ID を使い、`pf.command(id)()` で実行できる。
 
@@ -336,11 +336,11 @@ Lua からは Lua の入口を読み込み、`pf.rhythm(36, 13, 5, -1, 5)` で�
 
 ### Macaron のパターンを書き出す
 
-1. Actions 一式を置き、Biscuit.lua を登録する。再生を止めて、通常のトラック FX 直下に Macaron を 1 台置いたトラックを 1 本選ぶ。コンテナ内、入力 FX、テイク FX は対象外。
-2. Biscuit.lua を実行する。0 は編集カーソルから 4 拍の MIDI アイテム、1 以上は同じトラックの Waffle のシーン番号。セルに書く前に曲を保存する。重なるアイテムや使用中のセルは上書きしない。Undo / Redo は 1 回ずつ。
+1. Actions 一式を置き、Macaron.lua を登録する。再生を止めて、通常のトラック FX 直下に Macaron を 1 台置いたトラックを 1 本選ぶ。コンテナ内、入力 FX、テイク FX は対象外。
+2. Macaron.lua を実行する。0 は編集カーソルから 4 拍の MIDI アイテム、1 以上は同じトラックの Waffle のシーン番号。セルに書く前に曲を保存する。重なるアイテムや使用中のセルは上書きしない。Undo / Redo は 1 回ずつ。
 3. 書き出したノートを Macaron で鳴らすときは **Source を MIDI** に切り替える。Pattern のままでは内蔵ステップが鳴る。書き出しは元のキット、パターン、Source を変更しない。
 
-10 パート × 16 ステップの強弱をそのままベロシティにし、現在の Swing を偶数番目（2、4、…、16）の開始位置に反映する。長さは 32 分音符。Swing のオートメーションは追わない。Lua からは `assert(loadfile(dir .. 'Biscuit.lua'))(5)` でシーン 5 に送れる。
+10 パート × 16 ステップの強弱をそのままベロシティにし、現在の Swing を偶数番目（2、4、…、16）の開始位置に反映する。長さは 32 分音符。Swing のオートメーションは追わない。Lua からは `assert(loadfile(dir .. 'Macaron.lua'))(5)` でシーン 5 に送れる。
 
 ### 打点だけを使う
 

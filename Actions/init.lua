@@ -6,7 +6,7 @@ end
 local favorites=dofile(dir..'fx/init.lua').favorites
 local pf={fx={},tracks={select=action('TrackSearch'),sets=action('TrackSets')}}
 pf.rhythm=action('Rhythm')
-pf.biscuit=action('Biscuit')
+pf.macaron=action('Macaron')
 pf.fx.flow=action('FXFlow')
 pf.fx.assign=action('Petit Fours Touch and Assign')
 pf.media=action('media')
