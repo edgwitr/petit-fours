@@ -37,7 +37,7 @@ r.Undo_DoUndo2(0)
 holds(r.GetTrack(0,0),graph,'Undo update')
 r.Undo_DoRedo2(0)
 
--- Every module and each limit that float32 rounds upwards.
+-- Every module, and the limits that float32 rounds outwards.
 for i,one in ipairs{
   {a={'Chocolate',['in']=99.9},b={'Rice'},c={'Sugar',timbre=8},d={'Filo'},e={'Cream','Odd Harmonics'},f={'Coconut'},
     g={'Hand Mixer'},h={'Decorating Pen'},i={'Thermometer'},j={'Butter',rate=0.01},mix={'a','b'}},

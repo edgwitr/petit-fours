@@ -62,7 +62,7 @@ assert(#got==#want,#got..' values')
 for i,v in ipairs(want) do assert(got[i]==v,('Value %d: %g, not %g'):format(i,got[i],v)) end
 assert(patch.build(reload(patch.source(graph)))==graph,'Example round trip')
 
--- Every module with its defaults. Limits must survive float32 storage.
+-- Every module with its defaults, then limits that float32 rounds outwards.
 local lib={}
 for id,name in assert(io.open('Effects/recipe-pastry.jsfx-inc')):read('a'):gmatch('\nnode%((%d+),"([^"]+)"') do
   if tonumber(id)<4 or tonumber(id)>6 then lib[#lib+1]=name end
@@ -72,11 +72,10 @@ for _,name in ipairs(lib) do
   local bytes=patch.build{x={name}}
   assert(patch.build(reload(patch.source(bytes)))==bytes,name)
 end
-for _,rate in ipairs{0.01,20000} do
-  local v=floats((patch.build{x={'Butter',rate=rate}}))[16]
-  assert(v>=0.00999 and v<=20000,'Rate limit')
+for _,one in ipairs{{'Butter',rate=0.01},{'Butter',rate=20000},{'Chocolate',['in']=99.9}} do
+  local bytes=patch.build{x=one}
+  assert(patch.build(reload(patch.source(bytes)))==bytes,'Limit')
 end
-assert(floats((patch.build{x={'Chocolate',['in']=99.9}}))[18]<=99.9,'Upper limit')
 local pen=patch.build{x={'Decorating Pen',point_0=12,tail=900,trigger=false},y={'Pastry Brush',points=function(p) return p*2-1 end},
   z={'Cream','Odd Harmonics','Sync',position={'y',10}},s={'Muffin Tin',points={1,-0.3,0.7}},mix={'z'},cv='x'}
 assert(patch.build(reload(patch.source(pen)))==pen,'Patterns, banks and a cut MIDI wire')

@@ -139,10 +139,7 @@ function M.build(spec)
   end
   local function number(v,where,lo,hi)
     assert(type(v)=='number' and v>=lo and v<=hi,('%s must be %g to %g'):format(where,lo,hi))
-    -- Stored as float32. Step inward if rounding crossed the limit.
-    local f=narrow(v)
-    if f>hi then f=narrow(v-math.abs(v)*1e-7) end
-    return f
+    return v
   end
   for _,name in ipairs(sorted(nodes)) do
     local node,row=nodes[name],spec[name]

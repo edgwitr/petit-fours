@@ -8,6 +8,8 @@
 
 [listen.py](tests/listen.py) は変更前後の音源を書き出し、名前を隠した比較用の曲と採点表を作る。点数は Design/Listening.csv に残す。使い方は[試聴の一巡](tests/README.md#試聴の一巡)を参照。
 
+Chocolate の In を 99.9% にして保存すると、32 ビットの丸めで上限を超え、開き直したときに音色全体が空になる不具合を修正した。Patisserie の全ノブで、読込時の範囲検査が丸め誤差を許す。Butter と Cream の Rate にあった個別の例外は不要になり削除。修正前の版で保存した 99.9% の音色も、ファイルに残っていれば開ける。
+
 パターンを書き出す Macaron.lua（旧 Biscuit.lua）と Lua の入口 `pf.macaron()` を削除した。REAPER に登録済みなら Action List から外す。書き出し済みの MIDI とセルには影響しない。
 
 Lua 5.4 と Python の検査に加え、Linux 版 REAPER 7.86 で [patch_reaper.lua](tests/patch_reaper.lua) が合格。新規作成、書き換え、Undo / Redo、保存と再読込、全 24 素材、不正な値の拒否を確認した。Bonbon Piano と Cello の書き出しから Blind.RPP の作成まで通した。macOS での自動書き出し、実録の頭出し、画面で編集した音色の書き出しは未確認。
