@@ -58,7 +58,8 @@
 - [ ] 擦弦の奏法を鍵で選んだときの印を実画面で確認する。
 - [x] 金管のフォルティシモは Triomphe で完璧の評価。Clarinet と Timpani も完了。
 - [x] Piano は完成の評価。
-- [ ] [Harpsichord](DEVELOPMENT-HISTORY.md#チェンバロで撥弦の弱点を探す2026-12-27) を Praeludium で試聴する。Guitar は、その結果で弦・弾き方・空間のどこを直すか決める。再設計した版は空間感がなく、弾いた音もチープで改善なしの評価。
+- [x] Harpsichord は 85 点。中低音は完璧の評価。
+- [ ] [作り直した Guitar と Harpsichord の高音](DEVELOPMENT-HISTORY.md#ギターをチェンバロの作りに替える2026-12-27)を Etude の Steel と Nylon、Praeludium で試聴する。
 - [ ] [Cello の噛みと引き継ぎ](DEVELOPMENT-HISTORY.md#cello-の噛みと引き継ぎ2026-12-26)は、CC なしの PreludePlain で目標の 70 点。全 CC の Prelude は採点待ち。
 - [ ] [Violin・Viola](DEVELOPMENT-HISTORY.md#独奏曲と擦弦の音量差2026-12-26) は Bourree と Sarabande で試聴する。Viola は実録がなく、胴の特性は推定。音量を揃える仕組みが良ければ Cello にも使う。
 - [ ] 保留中の Bow は単音の捕捉・滑り・短音を比較。

@@ -15,6 +15,7 @@ import voice.jsfx-inc
 import midi.jsfx-inc
 import bank.jsfx-inc
 import air.jsfx-inc
+import pluck.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
@@ -33,58 +34,22 @@ i=0; loop(2*keys,
   count=2*min(110,floor(top_hz/key_hz(lowest+i%keys))); most=max(most,count);
   bank_room(banks+8*i,count); i+=1;
 );
-// How strongly the instrument answers each octave from 60 Hz.
-curve=pf_reserve(9); mem_set_values(curve,-5,0,2.5,2.5,-2,-1.5,2,4,1);
-function curve_db(hz) local(x,i) (
-  x=max(0,min(7.9999,log(hz/60)/log(2))); i=floor(x);
-  curve[i]+(x-i)*(curve[i+1]-curve[i]);
-);
-
-// A dense board. Every fourth mode belongs to the room, starts faintly and stays.
-board_init(460); room_size=-1;
-plate=pf_reserve(4*460); // Hz, gain, bandwidth, angle
-function board_db(hz) local(k,x,y,d,lr,li,rr,ri) (
-  lr=li=rr=ri=k=0;
-  loop(460,
-    x=plate[k]*plate[k]-hz*hz; y=hz*plate[k+920]; d=plate[k+460]*hz/(x*x+y*y);
-    x*=d; y*=d; d=plate[k+1380]; lr+=x*sin(d); li+=y*sin(d); rr+=x*cos(d); ri+=y*cos(d); k+=1;
-  );
-  10*log10(lr*lr+li*li+rr*rr+ri*ri);
-);
-function board_shape(size) local(k,hz,far,life,gap,gain,turn) (
-  bank_clear(board_l,460); bank_clear(board_r,460);
-  k=0; hz=48;
-  loop(460,
-    far=k%4==3; gap=max(9,min(0.03*hz,34+hz*0.0008));
-    life=far ? max(0.25,min(1.6,1.1*(hz/500)^-0.35)) :
-      max(0.012,min(0.45,0.2*(hz/300)^-0.35*10^(0.25*(2*scatter(k,2)-1))));
-    // Close and lasting modes add up, so each one gives less.
-    gain=hz<0.46*srate ? (far ? 0.01*size : 1)*10^(curve_db(hz)/20+0.2*(2*scatter(k,3)-1))*sqrt(gap/life) : 0;
-    turn=$pi*(0.25+(k%2))+max(0.7,min(1.1,0.7+0.2*log(hz/250)))*(2*scatter(k,4)-1);
-    board_mode(k,min(hz,0.46*srate),60/life,gain*48000/srate,turn);
-    plate[k]=hz; plate[k+460]=gain; plate[k+920]=2.2/life+4; plate[k+1380]=turn;
-    hz+=gap*(0.7+0.6*scatter(k,1)); k+=1;
-  );
-  // How far the board as a whole lies above its curve.
-  board_mean=k=0; loop(60,hz=80*2^(k*0.11); board_mean+=(board_db(hz)-curve_db(hz))/60; k+=1;);
-  room_size=size;
-);
+pluck_init(460); mem_set_values(curve,-5,0,2.5,2.5,-2,-1.5,2,4,1); room_size=-1;
 
 // Loss of a partial in dB per second.
 function key_loss(u,hz) (5.5*exp(0.75*u)+2.6*(hz/1000)^1.35*exp(0.2*u););
 // The quill sits near the end of a long string and close to the middle of a short one. Its
-// width keeps any partial from vanishing. A partial may fall on a peak of the board or between
-// two, so the maker voices each one most of the way to the average. The second set is plucked closer to the nut.
+// width keeps any partial from vanishing. The second set is plucked closer to the nut.
 function key_build(q,key,near) local(u,hz,stiff,place,long,n,k,f,phi,a,v,loss,sum) (
-  u=(key-57)/30; hz=key_hz(key); stiff=0.00002*exp(1.3*u);
-  place=min(0.5,exp(-1.848+0.799*u+0.394*u*u))*(near ? 0.75 : 1);
+  u=(key-57)/30; hz=key_hz(key); stiff=0.000005+0.000012*exp(2.7*u);
+  place=min(0.5,0.1+0.0576*exp(2.58*u))*(near ? 0.75 : 1);
   long=2^((50-slider3)/25);
   n=0; while(n<110 && hz*(n+1)*sqrt(1+stiff*(n+1)*(n+1))<top_hz) (n+=1;);
-  bank_clear(q,2*n); sum=0; k=1;
+  bank_clear(q,2*n); q[7]=1/(1+exp((78-key)/5)); sum=0; k=1;
   loop(n,
     f=hz*k*sqrt(1+stiff*k*k); phi=sin($pi*k*place);
     a=sqrt(phi*phi+0.415)/k*(phi<0 ? -1 : 1)*(f/1000)^((slider2-50)*0.012)*10^(0.15*(2*scatter(key+near*100,k)-1));
-    v=k<=16 ? 10^(0.04*(curve_db(f)+board_mean-board_db(f))) : 1;
+    v=board_voice(q,k,f);
     loss=key_loss(u,f)*long*(slider1==3 ? 1+4*(f/300)^0.8 : 1);
     // Up and down the string drives the board. Sideways it hardly does, so that part stays.
     bank_mode(q,2*k-2,f,1.15*loss*10^(0.2*(2*scatter(key+0.5,k)-1)),0,a*v,0);
@@ -96,30 +61,28 @@ function key_build(q,key,near) local(u,hz,stiff,place,long,n,k,f,phi,a,v,loss,su
   q[6]=settings;
 );
 
-// Choir: 0 live modes, 1 bank, 2 loudness, 3 pull before the slip, then the modes.
 choir_size=8+2*most; room=choirs*choir_size;
 sound=pf_reserve(voices*room); memset(sound,0,voices*room);
-regrip=exp(-1/(0.004*srate)); let_go=exp(-1/(0.02*srate)); click_fade=exp(-1/(0.0012*srate));
-air_init(0.5); level=0; level_rate=pf_slew(0.01); click=0;
-function choir_pluck(w,key,near) local(q,k,s) (
+regrip=exp(-1/(0.004*srate)); click_fade=exp(-1/(0.0012*srate));
+level=0; level_rate=pf_slew(0.01); click=0;
+function set_pluck(w,key,near) local(q) (
   key=max(lowest,min(lowest+keys-1,key)); q=banks+8*(near*keys+key-lowest);
   q[6]!=settings ? key_build(q,key,near);
-  w[0]=q[0]; w[1]=q; w[2]=1; w[3]=0; s=w+8; k=0;
-  loop(q[0],s[0]=0; s[1]=q[5][k]; w[3]+=s[1]; s+=2; k+=1;);
+  choir_pluck(w,q,1,1);
 );
 // Slots 6 loudness, 7 release seen.
 function voice_pluck(p,w) local(i) (
   i=0; loop(voices,i*16!=p && (i*16)[0] && (i*16)[1]==p[1] ? (i*16)[0]=5; i+=1;);
   memset(w,0,room);
-  choir_pluck(w,p[1],0);
-  slider1==1 || slider1==2 ? choir_pluck(w+choir_size,p[1],1);
-  slider1==2 ? choir_pluck(w+2*choir_size,p[1]+12,1);
+  set_pluck(w,p[1],0);
+  slider1==1 || slider1==2 ? set_pluck(w+choir_size,p[1],1);
+  slider1==2 ? set_pluck(w+2*choir_size,p[1]+12,1);
   // A faster key is barely louder.
   p[6]=0.8+0.3*p[4]*p[4]; p[7]=0; p[14]=p[3]; click=max(click,p[6]);
 );
 
 @slider
-slider5!=room_size ? (board_shape(slider5); built+=1;);
+slider5!=room_size ? (board_shape(0,0,1,slider5); room_size=slider5; built+=1;);
 settings=1+slider2+128*slider3+128*128*(slider1==3)+128*256*built;
 
 @block
@@ -129,7 +92,7 @@ pf_midi_block();
 @sample
 pf_midi_events();
 level+=level_rate*(level_target-level);
-sum=p=0; w=sound;
+sum=direct=p=0; w=sound;
 loop(voices,
   p[0] ? (
     at==0 && p[14]!=p[3] ? voice_pluck(p,w);
@@ -137,9 +100,9 @@ loop(voices,
     p[0]==4 && !p[7] ? (p[7]=1; click=max(click,0.15););
     p[0]==4 ? p[6]*=fall : p[0]==5 ? p[6]*=regrip;
     p[14]==p[3] ? (
-      x=0; c=w;
-      loop(choirs,c[0] ? (x+=bank_read(c[1],c+8,c[0])-c[3]; c[3]*=let_go;); c+=choir_size;);
-      sum+=x*p[6];
+      x=straight_out=0; c=w;
+      loop(choirs,c[0] ? x+=choir_read(c); c+=choir_size;);
+      sum+=x*p[6]; direct+=straight_out*p[6];
     );
   );
   p+=16; w+=room;
@@ -150,21 +113,13 @@ board_tick(sum) ? (
   loop(voices,
     p[0] && p[14]==p[3] ? (
       c=w; loud=0;
-      loop(choirs,
-        c[0] ? (
-          bank_turn(c[1],c+8,c[0]);
-          while(c[0]>0 && abs((c+8+2*c[0])[-1])+abs((c+8+2*c[0])[-2])+abs((c+8+2*c[0])[-3])+abs((c+8+2*c[0])[-4])<0.00002) (c[0]-=2;);
-          loud+=c[0];
-        );
-        c+=choir_size;
-      );
+      loop(choirs,c[0] ? loud+=choir_turn(c); c+=choir_size;);
       p[5]=p[6]; !loud || p[6]<0.0001 ? p[0]=0;
     );
     p+=16; w+=room;
   );
 );
-was_left=left; was_right=right; air_tick(); near=slider5*0.02;
-spl0=(was_left+near*(left-was_left))*level*0.000055; spl1=(was_right+near*(right-was_right))*level*0.000055;
+pluck_out(direct,slider5*0.02,level*0.000055);
 
 @gfx 604 260
 ui_begin(604,260,"HARPSICHORD","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
