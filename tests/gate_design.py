@@ -57,7 +57,7 @@ assert (('Kitchen Scale', 'Out'), ('Plate', 'Gate')) not in current
 send_cv = {(src, dst) for src, dst in added if src == midi}
 receive_cv = added - send_cv
 assert all(dst == ('Plate', 'Gate') for src, dst in receive_cv)
-assert (midi, ('Chiffon Cake', 'Audio')) in send_cv
+assert (midi, ('Custard', 'Audio')) in send_cv
 assert (midi, ('Plate', 'Audio')) not in relaxed
 print('Before Kitchen Scale accepted Gate:', len(before), 'MIDI Gate as CV:', len(current | send_cv))
 
@@ -119,25 +119,25 @@ universal = pairs(lambda mask: 1)
 extra = universal - relaxed
 assert relaxed <= universal
 assert (('Butter', 'Raw'), ('Plate', 'Audio')) in universal - relaxed
-assert (('Butter', 'Raw'), ('Chiffon Cake', 'Audio')) in current
-assert (('Chiffon Cake', 'Out'), ('Plate', 'Audio')) in current
+assert (('Butter', 'Raw'), ('Custard', 'Audio')) in current
+assert (('Custard', 'Out'), ('Plate', 'Audio')) in current
 # Pre-v6 reconstruction uses the Audio bit to distinguish Out from Raw.
-assert not inputs['Butter', 'FM'] & 1 and inputs['Chiffon Cake', 'Audio'] & 1
+assert not inputs['Butter', 'FM'] & 1 and inputs['Custard', 'Audio'] & 1
 print('All numeric ports:', len(universal), 'beyond CV/Gate:', len(extra))
 print('Added by input mask:', Counter(inputs[dst] for src, dst in extra))
 dual = {name for (name, port), mask in outputs.items() if port == 'Raw'}
 print('Pre/Post Level:', sorted(dual))
-assert (('Butter', 'Out'), ('Chiffon Cake', 'Audio')) in current
+assert (('Butter', 'Out'), ('Custard', 'Audio')) in current
 assert (('Butter', 'Out'), ('Cream', 'FM')) in current
-assert (('Chiffon Cake', 'Out'), ('Cream', 'FM')) in current
-assert (('Pastry Brush', 'Out'), ('Chiffon Cake', 'Audio')) in current
+assert (('Custard', 'Out'), ('Cream', 'FM')) in current
+assert (('Pastry Brush', 'Out'), ('Custard', 'Audio')) in current
 assert (('Kitchen Scale', 'Out'), ('Plate', 'Audio')) in extra
 
 assert len(dual) == 7
 for name in dual:
     assert outputs[name, 'Raw'] == 2 and outputs[name, 'Out'] == 3
     assert ((name, 'Raw'), ('Plate', 'Audio')) not in current
-    assert ((name, 'Raw'), ('Chiffon Cake', 'Audio')) in current
+    assert ((name, 'Raw'), ('Custard', 'Audio')) in current
 
 # Compatibility by position alone would map a waveform control to table position.
 def ports(name):

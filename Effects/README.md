@@ -54,8 +54,8 @@
 | math → delay | 書き込み位置とバッファを指定して小数サンプルの遅延を補間。Checkerboard Cookie と Trifle を参照 |
 | math → saturation | Creme Brulee、Churro、Lava Cake の 4 倍処理。各チャンネル 146 セル。25 タップと 17 タップの半帯域 FIR を往復し、遅延は 12 + 4 = 16 サンプル。Lava Cake は 3 段なので 48 サンプル。係数は [halfband.py](../tests/halfband.py) で再計算 |
 | math、lfo、delay、saturation → motion | ラック ID 19〜24 の共通処理。ホストは物理単位で値を渡し、Mix を適用する。状態は 10 セル、可変遅延用の 2 本のリングは別領域 |
-| math → dynamics | Fudge、Fortune Cookie、Florentine、Biscotti の共通処理。単体のメーターは panel の後に dynamics-panel を読み込む |
-| math → reverb | 8 本の帰還経路とステレオ出力。Pavlova が最小例 |
+| math → dynamics | Fudge、Fortune Cookie、Fondant、Brownie の共通処理。単体のメーターは panel の後に dynamics-panel を読み込む |
+| math → reverb | 8 本の帰還経路とステレオ出力。Angel Cake が最小例 |
 | panel → preset | 画面部品。部分変更の照合・復元メニューが必要な製品だけ preset を追加。テーマは音色から独立させる |
 
 ## 共通処理の追加と検証
@@ -64,7 +64,7 @@
 
 mod を filter-map より先に読み込む。pf_mod_linear は線形、pf_mod_octaves はオクターブ単位の変調を範囲内に制限する。pf_mod_span は表示用の low / high をゼロにしてから各経路の符号付きの深さを加算する。単極は 0 から深さまで、双極は正負の両側に広がる。
 
-Chiffon Cake と Financier は filter-map でラックの値を実単位へ変換する。Confiserie の発音部の初期値は stack_defaults で生成する。発音部の Chiffon Cake は Resonance を 18% にする。単体とラックは 15%。変調範囲の描画と音声処理は同じ関数を呼ぶ。
+Custard と Financier は filter-map でラックの値を実単位へ変換する。Confiserie の発音部の初期値は stack_defaults で生成する。発音部の Custard は Resonance を 18% にする。単体とラックは 15%。変調範囲の描画と音声処理は同じ関数を呼ぶ。
 
 音の計算は単体、ラック、発音部から同じ関数を呼ぶ。ホスト側でスライダーの単位換算、変調、処理順、保存、バッファの割り当てを行う。状態は各ボイス・各 FX ごとに分ける。Checkerboard Cookie と Palmier の同期ディレイは 1 組の補間位置で左右交互に並べた履歴を読む。書き込み済みの長さを超えた部分をゼロと扱うため、初期化で全履歴を消去しない。たとえば Trifle と Palmier のコーラスは同じ pf_chorus を呼び、インスタンスの pos、phase、age を初期化する。ラック内で複数の Trifle を扱うときは各 ID の状態を呼び出し前に復元し、直後に保存する。
 
@@ -89,7 +89,7 @@ pf_midi_block();
 
 @sample
 pf_midi_sample(slew);
-// この後にボイスを処理する。実装例は madeleine.jsfx を参照。
+// この後にボイスを処理する。実装例は shortcake.jsfx を参照。
 ```
 
 CC1 を使わない場合は pf_midi_sample(slew) の代わりに pf_midi_events() を呼ぶ。CC1 の受信は両方で行い、平滑化は前者だけで行う。 CC1・11・16・17・18 は書かれたかどうかも記録する。`pf_gesture(ch,slot,自動の値)` は、書かれていれば 0〜1 の CC 値、なければ自動の値を返す。slot は順に 0〜4。CC121 で未記入に戻る。平滑化は使うホストが自分の弓や息の慣性で行う。
@@ -179,8 +179,8 @@ GEN は表示順 16 個、ID ごとの 8 セル × 16 行、変調 40 セル × 
 
 全 99 製品のソースはこのディレクトリにある。REAPER が読み込み時に EEL2 の `<? ... ?>` を展開する。編集後は FX を再読み込みする。外部のビルド手順はない。
 
-1. [Chiffon Cake](chiffon-cake.jsfx) のように desc、ピン、import、各処理セクションを JSFX に書く。[共通関数](recipe.jsfx-inc) の include は独立したブロックに置き、次のブロックから関数を使う。
-2. `control(番号,名前,初期値,下限,上限,刻み,選択肢)` がスライダーを出力する。表示連動にはヘッダーで `options:gmem=PetitFoursTheme` を指定する。単体専用なら JSFX に直接書ける。共通ラックで使う場合は [recipe-chiffon-cake.jsfx-inc](recipe-chiffon-cake.jsfx-inc) のように切り出す。
+1. [Custard](custard.jsfx) のように desc、ピン、import、各処理セクションを JSFX に書く。[共通関数](recipe.jsfx-inc) の include は独立したブロックに置き、次のブロックから関数を使う。
+2. `control(番号,名前,初期値,下限,上限,刻み,選択肢)` がスライダーを出力する。表示連動にはヘッダーで `options:gmem=PetitFoursTheme` を指定する。単体専用なら JSFX に直接書ける。共通ラックで使う場合は [recipe-custard.jsfx-inc](recipe-custard.jsfx-inc) のように切り出す。
 3. `initial(項目数)` は先頭から指定数の初期値で Init を作る。`knob(番号,x,y,表示名,書式,カーブ)` は同じ値域とリセット値を使う。特殊な操作やプリセットは各製品の EEL2 で記述する。
 
 ## Recipe への登録
@@ -199,9 +199,9 @@ Confiserie の Chocolate、Cream、Sugar、Filo、Rice は `generator` の直後
 
 [recipe-voice.jsfx-inc](recipe-voice.jsfx-inc) の voice_field に表示名、書式、初期値、下限、上限、刻み、カーブを登録する。レコードはプリプロセッサ内だけで使う。各製品が保存番号と配置を決める。
 
-- 単体版は voice_slider にスライダー番号、定義、ホスト表示名、オートメーションのオプション、初期値を渡す。通常は定義の [2] を使う。voice_knob は GUI 用のカーブを参照する。Chiffon Cake の Cutoff はホストでは線形、ノブとラックでは対数。Chiffon Cake、Financier、Crepe Suzette のラックも同じ定義から初期位置を求める。
+- 単体版は voice_slider にスライダー番号、定義、ホスト表示名、オートメーションのオプション、初期値を渡す。通常は定義の [2] を使う。voice_knob は GUI 用のカーブを参照する。Custard の Cutoff はホストでは線形、ノブとラックでは対数。Custard、Financier、Crepe Suzette のラックも同じ定義から初期位置を求める。
 - Confiserie は stack_field に種類、スロット、保存セル、横位置、変調幅、定義、初期値を渡す。stack_defaults が挿入時の値、stack_fields がノブ列を生成する。stack_hide はモードによってノブと変調ボタンを一緒に隠し、割り当ては保持する。変調幅が 0 の Crepe Suzette の Tone は手動専用。
-- Patisserie は voice_dial で保存セルに結び付ける。既存の dial と同じ経路でマクロや保存値の検査にも反映される。Butter と Cream の Rate は 5 Hz、単体 Butter は 1 Hz。Chiffon Cake の Resonance は単体版と Patisserie で 15%、Confiserie で 18%。
+- Patisserie は voice_dial で保存セルに結び付ける。既存の dial と同じ経路でマクロや保存値の検査にも反映される。Butter と Cream の Rate は 5 Hz、単体 Butter は 1 Hz。Custard の Resonance は単体版と Patisserie で 15%、Confiserie で 18%。
 - Lamington と Cream Horn の単体出力は dB。両者の layer_controls はスライダー 3〜7 の値域と初期値から ADSR と出力ノブを生成する。シンセ内の発振器は % で、Coconut は 20%、Cream は Confiserie で 50%、Patisserie で 75%。
 
 ### 発音部の追加と状態管理
@@ -245,15 +245,15 @@ Confiserie の追加行と Glacerie の FX は [layer-panel](layer-panel.jsfx-in
 `python3 tests/glacerie_gui.py` が出力する RPP を別タブで開き、QA 244/244 と空の Fail 欄を確認する。
 
 各 FX の ID に 320512 セルのアドレス範囲を割り当てる。先頭は小さな状態、513 番目からを
-Trifle、Checkerboard Cookie または Pavlova のバッファに使う。交換時は書き込み済みサンプル数をリセットし、
-古い音が混ざらないようにする。Pavlova の各ラインは最大 32000 サンプル。
+Trifle、Checkerboard Cookie または Angel Cake のバッファに使う。交換時は書き込み済みサンプル数をリセットし、
+古い音が混ざらないようにする。Angel Cake の各ラインは最大 32000 サンプル。
 ブロックの先頭で有効な Creme Brulee、Lava Cake、Churro の総数からレーンごとの遅延を求める。並列部分では最長レーンとの差を
 補い、直列部分の合計を原音と REAPER の PDC に適用する。Lava Cake 24 段を直列にした場合が最長で 1152 サンプル。
 
 外部キーは 3/4 の左右ピークを合成し、6 本目のリング（pf_box_ring の 5）の前半に保存する。
 Conversation Tart 用に後半へ左右平均の波形も保存する。Fudge と Conversation Tart は手前の Creme Brulee、Lava Cake、Churro の累積遅延だけ過去のキーを参照する。並列合流後は最長経路に合わせる。
 
-### Baked Alaska のメモリと検証
+### Madeleine のメモリと検証
 
 再生途中で File を切り替えると、単体と Glacerie は同じ作業位置を各インスタンス内で管理する。リストからは 1 ブロックにつき最大 98304 フレームを読む。初回は保存先に直接読み、選び直すときだけカーネル領域で検証してから PCM を置き換える。読込後、必要なレート変換・モノ化は 4096 フレームずつ、正規化と FFT は各 32768 フレームずつ進める。両チャンネルが揃うまで File はドライ。再選択でファイルを閉じて作業を置き換え、読込失敗時は保存中の PCM から作り直す。停止中と再生開始ブロックは同期処理する。
 
@@ -351,7 +351,7 @@ Replace は同じ ID のまま、配線候補のヘッダーと対象 1 枠の�
 
 [部品の登録](recipe-pastry.jsfx-inc) で adapter の後に係数処理を宣言する。各段階の中では宣言順に実行する。係数 c[0]〜c[7] は部品ごとに使え、c[8] は表示用、c[9] は編集世代用に予約している。
 
-- `prepare` は [ブロックごとの準備](patisserie-plan.jsfx-inc) でマクロ適用後の行 s を読む。Chiffon Cake はここで共振量を減衰係数に換算する。
+- `prepare` は [ブロックごとの準備](patisserie-plan.jsfx-inc) でマクロ適用後の行 s を読む。Custard はここで共振量を減衰係数に換算する。
 - `smooth(4,"s[4]*0.01",fade_from_zero)` はリセット時にゼロから音量を上げる。Cutoff などは `start_at_target` で目標値から始める。以降はどちらも毎サンプル、同じ式で求めた目標値に追従する。
 - `per_sample` は平滑化後の値を使う処理などに使う。サンプル処理は編集用 model を参照せず、全ボイスの前に一度だけ走る。共有クロックは無音時も進む。
 
@@ -367,7 +367,7 @@ Replace は同じ ID のまま、配線候補のヘッダーと対象 1 枠の�
 
 Coconut は pf_noise_tick のフィルター状態 2 セル、Cream は pf_table_tick の位相 1 セルをボイスと ID ごとに持つ。波形テーブルはインスタンス内で共有する。変調には Level 適用前の値を使う。
 
-Chiffon Cake は単体版、Confiserie と同じ pf_sift_tick を呼ぶ。ボイスと ID ごとに 2 セルの積分器を持つ。発振器から Chiffon Cake を通って Bowl や Plate に直結する経路には出力時に MIDI ゲートを掛ける。Cream Puff の前後では Cream Puff 側が余韻を管理する。
+Custard は単体版、Confiserie と同じ pf_sift_tick を呼ぶ。ボイスと ID ごとに 2 セルの積分器を持つ。発振器から Custard を通って Bowl や Plate に直結する経路には出力時に MIDI ゲートを掛ける。Cream Puff の前後では Cream Puff 側が余韻を管理する。
 
 Kitchen Scale はセル 5 に pf_math の演算番号、6 と 7 に符号付きの入力倍率（%）を保存する。A と B は CV と Gate を受け付ける。MIDI Gate は Cream Puff と同じ平滑化済みの値を使う。出力は CV のみで、離鍵による制御は明示的に配線する。
 
@@ -377,11 +377,11 @@ slider3 は MIDI（0）と Auto（1）を切り替える。Auto は試聴と排�
 
 [pitch.jsfx-inc](pitch.jsfx-inc) は MIDI ノート番号と正規化 CV の変換、音階の判定、Cookie Cutter の量子化を共有する。Cookie Cutter（種類 14）のセル 5〜8 は音階、ルート、中心音、幅。中心音 + CV × 幅から範囲内の最寄りの音を選び、同距離なら上を取る。音階かルートが変わったら各声のキャッシュをクリアする。[Pitch](Recipe.md#patisserie-の端子と信号) 接続時は入力を MIDI ノート番号に戻す。発振器は pf_note_step で位相増分を求め、Chocolate は C4 との差を再生速度に反映する。音名と音階の表示は pitch-panel、パルスと符号付きメーターは pulse-panel を共有する。
 
-[trigger.jsfx-inc](trigger.jsfx-inc) にパルス判定、比較、立ち上がり検出、値の保持をまとめた。Kitchen Timer（種類 15）は Muffin Tin と Pastry Brush の Note / Song 位相処理を使い、パターン用の保存領域は使わない。Measuring Spoon（16）は Signal 未接続時に 0 を出す。Cookie Scoop（17）は各声の 3 セルに前のゲート、保持値、発音 ID を持つ。入力の配線とモードの変更時には状態をクリアする。pf_sample_hold は単体版、Confiserie、Patisserie で共有し、各ホストが更新のタイミングを決める。単体版はブロック単位で 0〜100% を出力する。
+[trigger.jsfx-inc](trigger.jsfx-inc) にパルス判定、比較、立ち上がり検出、値の保持をまとめた。Kitchen Timer（種類 15）は Muffin Tin と Pastry Brush の Note / Song 位相処理を使い、パターン用の保存領域は使わない。Measuring Spoon（16）は Signal 未接続時に 0 を出す。Sugar Shaker（17）は各声の 3 セルに前のゲート、保持値、発音 ID を持つ。入力の配線とモードの変更時には状態をクリアする。pf_sample_hold は単体版、Confiserie、Patisserie で共有し、各ホストが更新のタイミングを決める。単体版はブロック単位で 0〜100% を出力する。
 
 ### パッチの保存形式 v6
 
-v6 は Plate の Audio、CV、Gate を常に保存する。音源 7 種の出力 1 は Out（Level 後）、2 は Raw（Level 前）。v2〜v5 は全種類を読み終えてから、旧 CV 宛ての線を Raw に移す。旧 Chiffon Cake の Audio 入力は Out のまま。
+v6 は Plate の Audio、CV、Gate を常に保存する。音源 7 種の出力 1 は Out（Level 後）、2 は Raw（Level 前）。v2〜v5 は全種類を読み終えてから、旧 CV 宛ての線を Raw に移す。旧 Custard の Audio 入力は Out のまま。
 
 v4 は Butter と Cream の第 3 入力に FM を追加。v2・v3 の第 1 入力は旧 Absolute なら Pitch に残し、それ以外なら FM に移す。旧 Absolute は配線を外したときや未接続のまま読み込んだときに Note で鳴る。Chocolate の旧 Speed は同じ端子のまま FM に改名した。
 

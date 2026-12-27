@@ -36,13 +36,13 @@ i+=1;
 ''')
 state=re.search(r'<JS_SER\s+[^>]+>',(out/'reuse.RPP').read_text())[0]
 for name,hz,mono in [('stereo',48000,0),('mono',48000,1),('double',96000,0)]:
-    s=(out/'baked-alaska-empty.RPP').read_text().replace('48000',str(hz))
-    s=s.replace('      <JS "petit-fours/baked-alaska.jsfx" ""\n        -\n      >',f'''      <JS test-click.jsfx ""
+    s=(out/'madeleine-empty.RPP').read_text().replace('48000',str(hz))
+    s=s.replace('      <JS "petit-fours/madeleine.jsfx" ""\n        -\n      >',f'''      <JS test-click.jsfx ""
         -
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS petit-fours/baked-alaska.jsfx ""
+      <JS petit-fours/madeleine.jsfx ""
         1 0 100 0 - {mono}
       >
       {state}''')

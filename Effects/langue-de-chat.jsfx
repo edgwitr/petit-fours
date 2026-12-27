@@ -1,8 +1,8 @@
-desc:Petit Fours Formant Filter - Eclair
+desc:Petit Fours Formant Filter - Langue de Chat
 options:gmem=PetitFoursTheme
 tags: stereo formant
 <? include("recipe.jsfx-inc"); ?>
-<? include("recipe-eclair.jsfx-inc"); ?>
+<? include("recipe-langue-de-chat.jsfx-inc"); ?>
 import math.jsfx-inc
 import lfo.jsfx-inc
 import delay.jsfx-inc
@@ -30,7 +30,7 @@ fx.pf_formant(0,spl0,spl1,v1,v2,v3,v4);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
-ui_begin(604,304,"ECLAIR","FORMANT",0.88,0.68,1,0.48,0.20,0.57);
+ui_begin(604,304,"LANGUE DE CHAT","FORMANT",0.88,0.68,1,0.48,0.20,0.57);
 ui_space(43);
 ui_panel(14,150,576,120);
 <? knob(1,86,211,"Vowel","%.0f %%",0); ?>;

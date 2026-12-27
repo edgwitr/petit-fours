@@ -35,7 +35,7 @@ def bench(name, body):
     setup = {'patisserie':pastry,'confiserie':layers}.get(name,rack)
     size = 'state+pf_box_cells()' if name=='glacerie' else 'pf_next_cell'
     labels = {'patisserie':['Empty','12 loose','Reconnect'],'confiserie':['Empty','8 saws','16 filtered saws']}.get(name,
-        ['Empty','F only','24 Chiffon Cake','24 Conversation Tart'])
+        ['Empty','F only','24 Custard','24 Conversation Tart'])
     return init, f'''
 !qa_done ? (
   !qa_pass ? ({setup});

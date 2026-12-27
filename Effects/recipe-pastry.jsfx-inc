@@ -113,7 +113,7 @@ dial(10,"FM","%.2f st",0.5,0,24,0.01,0);
 carry_field(10,fm_field);
 dial(11,"Scan","%+.0f %%",50,-100,100,1,0);
 
-node(9,"Chiffon Cake","Filter",2,2);
+node(9,"Custard","Filter",2,2);
 adapter(engine_filter,"sift");
 smooth(0,"s[6]",start_at_target);
 prepare("c[3]=pf_sift_d(s[7]);");
@@ -238,7 +238,7 @@ item("Above");
 item("Below");
 dial(6,"Threshold","%+.0f %%",0,-100,100,1,0);
 
-node(17,"Cookie Scoop","S&H",3,4);
+node(17,"Sugar Shaker","S&H",3,4);
 adapter(engine_hold,"trigger");
 inlet(1,"Input",6,0);
 inlet(2,"Clock",6,0);

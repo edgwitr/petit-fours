@@ -9,7 +9,7 @@ root = Path(__file__).resolve().parents[1] / 'Design'
 
 
 def table_rows(file):
-    for line in (root / file).read_text().splitlines():
+    for line in (root / file).read_text().split('## 選考後に変えた名前')[0].splitlines():
         if line.startswith('| ') and not line.startswith('| ---'):
             yield [cell.strip() for cell in line.strip('|').split('|')]
 

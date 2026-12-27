@@ -16,7 +16,7 @@ local function write(name,bytes)
   assert(f:write(bytes))
 end
 local suffix=samplers and '-sampler-check.jsfx' or '-walls-check.jsfx'
-local hosts=samplers and {'truffle','rice-pudding','rocky-road','patisserie','confiserie'} or {'baked-alaska','glacerie'}
+local hosts=samplers and {'truffle','rice-pudding','rocky-road','patisserie','confiserie'} or {'madeleine','glacerie'}
 for _,host in ipairs(hosts) do
   local name=host..suffix
   assert(read(path):find(name,1,true) and read(dir..'Effects/'..name):find('gmem='..scope,1,true))

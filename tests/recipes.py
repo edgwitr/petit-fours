@@ -22,12 +22,12 @@ for i,name in enumerate(registry,1):
         assert int(j)<6 and j not in cells and int(fmt)!=0,name
         assert re.search(rf'(?:control|voice_slider)\({n},',recipe,re.M)
         cells.add(j)
-    # Lunettes packs five switches into mode. Baked Alaska delegates file and
+    # Lunettes packs five switches into mode. Madeleine delegates file and
     # channel selection to the host. Rack-only controls use IDs above 59.
     standalone=set(map(int,re.findall(r'^slider(\d+):',text,re.M)))
     exposed=set(map(int,re.findall(r'^field\(\d+,(\d+),',recipe,re.M)))
     exposed.update(map(int,re.findall(r'^modes\((\d+),',recipe,re.M)))
-    assert standalone-exposed=={'Lunettes':{3,4,5,6,7},'Baked Alaska':{5,6}}.get(name,set()),name
+    assert standalone-exposed=={'Lunettes':{3,4,5,6,7},'Madeleine':{5,6}}.get(name,set()),name
     assert exposed-standalone=={'Panna Cotta':{60,62},'Pound Cake':{62}}.get(name,set()),name
     hidden = re.findall(r'^hidden_in\((\d+),(\d+)\);',recipe,re.M)
     assert len(set(hidden))==len(hidden)

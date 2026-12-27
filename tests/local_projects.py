@@ -86,7 +86,7 @@ def check(case, folder):
             assert 'MAINSEND 1' not in text
             refs = [r for r in refs if '/' not in r]
         installed = {'PFTir.RPP': ['rocky-road'], 'SliceQA.RPP': ['patisserie','confiserie'],
-                     'Media.RPP': ['truffle','rice-pudding','baked-alaska','glacerie','confiserie']}
+                     'Media.RPP': ['truffle','rice-pudding','madeleine','glacerie','confiserie']}
         if path.name in installed:
             products = ['petit-fours/'+stem+'.jsfx' for stem in installed[path.name]]
             assert refs[-len(products):] == products, case
@@ -99,7 +99,7 @@ def check(case, folder):
             refs = refs[:1]+refs[3:]
         if name == 'hosts':
             assert len(refs)==10 and refs[6:]==['petit-fours/'+p+'.jsfx'
-                for p in ('patisserie','confiserie','glacerie','baked-alaska')]
+                for p in ('patisserie','confiserie','glacerie','madeleine')]
             refs = refs[:6]
         assert refs and all(Path(ref).name == ref for ref in refs), case
         used.update(refs)

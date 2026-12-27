@@ -9,7 +9,7 @@ from native_source import fx, host_sections
 from pathlib import Path
 import sys, struct, wave
 
-names=('baked-alaska','glacerie')
+names=('madeleine','glacerie')
 def sound(folder,swap):
     with wave.open(str(folder/'Walls.wav'),'wb') as wav:
         wav.setparams((2,2,96000,0,'NONE',''))
@@ -77,7 +77,7 @@ for name,num in zip(names,(5,12)):
     src,gui=src.split('@gfx ')
     if not drops:
         src=src.replace(f'file_open(slider{num})',f'file_open("{folder}/Walls.wav")')
-    if name!='baked-alaska':
+    if name!='madeleine':
         src=src.replace('@block','''@block
 !qa_ready ? (
   qa_ready=1;
@@ -127,7 +127,7 @@ gfx_x=12; gfx_y=52; gfx_printf("Restored %d     generation %d    rate %d",qa_res
 gfx_x=12; gfx_y=110; gfx_printf("Reload %d    Plan errors %d    OK %d",qa_swapped,qa_wrong,!qa_wrong && qa_i==srate && qa_err<0.000001 && (qa_swapped ? qa_last<0 : qa_last>0));
 '''
     if drops:
-        x,y={'baked-alaska':(90,100),'glacerie':(120,350)}[name]
+        x,y={'madeleine':(90,100),'glacerie':(120,350)}[name]
         gui=gui.replace('ui_read_drop();',f'''ui_read_drop();
 !qa_injected ? (
   qa_injected=1; qa_saved=pf_ir_external();
@@ -136,7 +136,7 @@ gfx_x=12; gfx_y=110; gfx_printf("Reload %d    Plan errors %d    OK %d",qa_swappe
   );
 );''')
         if '--list' in sys.argv:
-            x,y={'baked-alaska':(186,168),'glacerie':(385,305)}[name]
+            x,y={'madeleine':(186,168),'glacerie':(385,305)}[name]
             gui=gui.replace('ui_read_drop();',f'''ui_read_drop();
 qa_frame+=1;
 qa_frame==10 ? (ui_x={x}; ui_y={y}; ui_click=1;);''')

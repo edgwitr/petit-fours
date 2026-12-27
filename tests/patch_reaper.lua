@@ -10,7 +10,7 @@ assert(r.CountTracks(0)==0 and r.GetPlayState()==0)
 local spec={
   osc={'Butter','Saw'},
   env={'Piping Bag',release=330},
-  filter={'Chiffon Cake',audio='osc',cutoff={'env',600}},
+  filter={'Custard',audio='osc',cutoff={'env',600}},
   vca={'Cream Puff',audio='filter',control='env'},
   out='vca',macros={['filter.cutoff']={1,40}},level=-20,macro={25},
 }
@@ -42,7 +42,7 @@ for i,one in ipairs{
   {a={'Chocolate',['in']=99.9},b={'Rice'},c={'Sugar',timbre=8},d={'Filo'},e={'Cream','Odd Harmonics'},f={'Coconut'},
     g={'Hand Mixer'},h={'Decorating Pen'},i={'Thermometer'},j={'Butter',rate=0.01},mix={'a','b'}},
   {a={'Kitchen Timer'},b={'Pie Divider',clock='a'},c={'Muffin Tin',points={1,-0.3,0.7}},d={'Pastry Brush'},
-    e={'Kitchen Scale','A - B'},f={'Cookie Cutter'},g={'Measuring Spoon'},h={'Cookie Scoop'},i={'Sieve'},j={'Spatula'},k={'Funnel'}},
+    e={'Kitchen Scale','A - B'},f={'Cookie Cutter'},g={'Measuring Spoon'},h={'Sugar Shaker'},i={'Sieve'},j={'Spatula'},k={'Funnel'}},
 } do
   r.SetOnlyTrackSelected(r.GetTrack(0,0))
   holds(patch.apply(one),(patch.build(one)),'Modules '..i)

@@ -33,7 +33,7 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/pavlova.jsfx" ""
+      <JS "petit-fours/angel-cake.jsfx" ""
         26 2.6 9000 24
       >
       WAK 0 0
@@ -627,7 +627,7 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/pavlova.jsfx" ""
+      <JS "petit-fours/angel-cake.jsfx" ""
         26 2.6 9000 24
       >
       WAK 0 0
@@ -1216,7 +1216,7 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/pavlova.jsfx" ""
+      <JS "petit-fours/angel-cake.jsfx" ""
         22 1.6 5200 15
       >
       WAK 0 0
@@ -1553,7 +1553,7 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/pavlova.jsfx" ""
+      <JS "petit-fours/angel-cake.jsfx" ""
         26 5 10000 38
       >
       WAK 0 0
@@ -1965,7 +1965,7 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/pavlova.jsfx" ""
+      <JS "petit-fours/angel-cake.jsfx" ""
         12 0.9 6000 9
       >
       WAK 0 0
@@ -2284,7 +2284,7 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/pavlova.jsfx" ""
+      <JS "petit-fours/angel-cake.jsfx" ""
         12 0.9 6000 9
       >
       WAK 0 0

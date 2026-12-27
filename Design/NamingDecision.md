@@ -1,6 +1,6 @@
 # Petit Fours ｜ 採用名
 
-モジュラーは **Patisserie**、クリップランチャーは **Waffle**、ラックシンセは **Confiserie**、ラックエフェクトは **Glacerie**。部品を組む 3 製品はお店の名前にそろえています。選考時はラックシンセが Sweets、ラックエフェクトが Dobos Torte で、2026-12-27 に変えました。下表は選考の記録なので当時の名前のまま。残りの 92 の名前は実装のとおりです。[機能とファイルの対応表](../Effects/Recipe.md) から各 JSFX を確認できます。
+モジュラーは **Patisserie**、クリップランチャーは **Waffle**、ラックシンセは **Confiserie**、ラックエフェクトは **Glacerie**。部品を組む 3 製品はお店の名前にそろえています。最初の表は選考の記録で、その後に変えた名前は[最後の表](#選考後に変えた名前)にあります。[機能とファイルの対応表](../Effects/Recipe.md) から各 JSFX を確認できます。
 
 シンセは材料と完成楽器を一組として、ほかは機能ごとに選びました。全 84 組で少なくとも 2 人が同じ案を提出しています。表の英字は [製品編の最終案](Naming.md) の A〜E と [再公募](NamingRunoff.md) の F〜Y です。票数は表記も順番も一致した累計です。
 
@@ -146,3 +146,21 @@
 | Splitter | **Egg Separator** | 3 | AQR |
 | Mixer / Crossfade | **Hand Mixer** | 3 | ACE |
 | Spectrum Analyzer | **Rainbow Cake** | 5 | ABCDE |
+
+## 選考後に変えた名前
+
+2026-12-27 に変更。菓子を作るときや食べるときに起きることが、音の変化と重なる名前を選びました。ラックシンセは表の外で決めた名前で、Sweets から Confiserie（糖菓店）に変えています。
+
+| 機能 | 今の名前 | 選考時の名前 | 理由 |
+| --- | --- | --- | --- |
+| ステレオ FX ラック | **Glacerie** | Dobos Torte | 部品を組む製品はお店の名前にそろえる |
+| Convolution Reverb / IR | **Madeleine** | Baked Alaska | 一口で昔の場所がよみがえる、プルーストの小説の菓子。型を写し取る点も同じ |
+| Poly Synth | **Shortcake** | Madeleine | 最初に手が伸びる定番 |
+| Formant Filter | **Langue de Chat** | Eclair | 猫の舌。舌の形で母音が変わる |
+| Reverb | **Angel Cake** | Pavlova | 空気をたっぷり含む。天井の高い教会の響き |
+| Harmonizer | **Neapolitan** | Cassata | 3 つの味が並ぶ。音程の違う声を並べる |
+| Tape Stop | **Taffy** | Molasses Cookie | 伸びて、垂れて、止まる |
+| Peak Limiter | **Fondant** | Florentine | 上から平らに覆う |
+| Clipper | **Brownie** | Biscotti | 四角く切る。波形の頭も四角くなる |
+| Stereo filter | **Custard** | Chiffon Cake | 漉してなめらかにする |
+| Random / Hold | **Sugar Shaker** | Cookie Scoop | 振るたびに散り方が違う |

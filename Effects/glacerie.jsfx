@@ -15,7 +15,7 @@ control(9,"Macro 6 (%)",0,0,100,0.1,"");
 control(10,"Macro 7 (%)",0,0,100,0.1,"");
 control(11,"Macro 8 (%)",0,0,100,0.1,"");
 ?>
-slider12:/amp_models:none:-Baked Alaska IR file
+slider12:/amp_models:none:-Madeleine IR file
 slider13:0<0,1,1{Stereo,Mono sum}>-IR channels
 import order.jsfx-inc
 import pool.jsfx-inc

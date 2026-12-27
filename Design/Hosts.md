@@ -18,14 +18,14 @@ Kilohearts の [Phase Plant 公式マニュアル](https://kilohearts.com/docs/p
 | Envelope Output・Curve Output ｜ 振幅を整え、既定は FX 1。出力を切って変調にだけ使える。FX、Master、Sideband へ送れる | AMP の Out 1/2、Out 3/4、Mod only で分ける。曲線・複数出力・サイドチェインは別途判断 |
 | Audio Rate Modulation・Mix・Aux ｜ 音源や処理器を変調元にでき、グループも越えられる。位相、周波数の線形変調、音程の指数変調、音量の乗算は効果が違う。Mix は上流の和を、Aux は指定した信号を受ける | まず発振器単体の出力を別の行の Phase と Ring に使う。上流の和との区別を保つ。既存の Sync は Confiserie 固有の互換対象。任意配線の実装は後回し |
 | Modulation ｜ マクロと変調器を共通の操作で割り当て、複数の変調や深さへの変調を編集できる | 既存のノブ、深さ、Via を生かす。音声レートの接続と通常の変調では対象を区別し、接続元からも追えるようにする |
-| Effect Lanes・Unison ｜ 3 レーン。右側のレーンか Master へ送り、左から連続した範囲に声別 FX を設定できる。音源単体と全体の Unison は作用範囲が異なる | 合算後の FX は Glacerie に分け、Out 3/4 で送り先を選ぶ。声別 FX は別の課題。まず声ごとの Chiffon Cake と合算後の FX で検証し、全ラックの声数分の複製は避ける |
+| Effect Lanes・Unison ｜ 3 レーン。右側のレーンか Master へ送り、左から連続した範囲に声別 FX を設定できる。音源単体と全体の Unison は作用範囲が異なる | 合算後の FX は Glacerie に分け、Out 3/4 で送り先を選ぶ。声別 FX は別の課題。まず声ごとの Custard と合算後の FX で検証し、全ラックの声数分の複製は避ける |
 
 ## 固定する理由の点検
 
 - Confiserie では旧 31 音色のうち固定 LFO を使うものが 18、MOD を使うものが 23、少なくとも片方を使うものが 30。必要な枠を音色ごとに生成すれば Init に常設する理由はない。v15 は旧形式を変換しない。グリッドは Mint と同じ行配置を使い、先頭 3 行を空ける。
 - 発音枠を奪うとき、[共通の割り当て](../Effects/voice.jsfx-inc) はリリース中の小さい声、次に古い声を選ぶ。Mint はその声のレベルを使う。Confiserie の AMP はグループ化の時点で打鍵ごとの初期化に変わった。旧 MOD だけが前の値を使っていたため、追加 ADSR と AMP の開始処理を [pf_voice_env](../Effects/env.jsfx-inc) に統一した。
 - [Mint](../Effects/poly.jsfx-inc) の B は Motion の信号にもなる。Sprout のビブラート、Macaron の拍、Patisserie の明示配線、Glacerie の共通 FX はそれぞれ楽器・ホストの機能として維持する。
-- Osc A/B・Coconut・Chiffon Cake はホストのスライダー番号とグリッドを維持し、追加行と同じノブ定義から変調幅、上下限、表示を生成する。先頭行の Tune だけが ±24 半音を超える差も解消した。
+- Osc A/B・Coconut・Custard はホストのスライダー番号とグリッドを維持し、追加行と同じノブ定義から変調幅、上下限、表示を生成する。先頭行の Tune だけが ±24 半音を超える差も解消した。
 - 定義名の検索結果から生成コード、テスト、利用例を照合。呼び出しのない pf_sift_mix_value、pf_links_clear、pf_matrix_mix、pf_mod_route を削除した。pf_source_bind は利用例、pf_patch_source と pf_stack_links_valid は検査が使う。
 
 ## Confiserie の処理と保存
@@ -54,14 +54,14 @@ Kilohearts の [Phase Plant 公式マニュアル](https://kilohearts.com/docs/p
 | --- | ---: | ---: |
 | Glacerie 空 | 53.43 | 5.88 |
 | Glacerie LFO F のみ | 197.87 | 46.41 |
-| Glacerie Chiffon Cake 24 段 | 956.41 | 829.39 |
+| Glacerie Custard 24 段 | 956.41 | 829.39 |
 | Confiserie 空 | 127.56 | 114.42 |
 | Confiserie LFO F のみ | 251.85 | 220.93 |
-| Confiserie Chiffon Cake 24 段 | 1044.69 | 859.70 |
+| Confiserie Custard 24 段 | 1044.69 | 859.70 |
 | Patisserie Auto 空 | 45.55 | 56.35 |
 | Butter 12 台未配線 | 518.31 | 439.33 |
 | 12 台目を Plate へ接続 | 611.45 | 584.95 |
 
-Glacerie は左右 ±0.1、Confiserie は無発音。24 段はレーンごとに初期値の Chiffon Cake 6 台を直列に接続。左出力の絶対値の総和は前後とも Glacerie 11039.07337、Patisserie 2216.23180。Patisserie の空は遅く出た。小さな差には実行ごとのばらつきも含む。
+Glacerie は左右 ±0.1、Confiserie は無発音。24 段はレーンごとに初期値の Custard 6 台を直列に接続。左出力の絶対値の総和は前後とも Glacerie 11039.07337、Patisserie 2216.23180。Patisserie の空は遅く出た。小さな差には実行ごとのばらつきも含む。
 
-廃止前の Baked Alaska の Hall は 384,000 フレーム。初回準備は 19.435 → 17.107 ms、同じホストの 2 台目は 0.054 → 0.102 ms。2 台分と照合処理を含む 256 サンプルの定常平均は 1096.7 → 1105.3 µs、全区間の最大は 1761.0 → 2034.9 µs。片方にインパルス、片方に無音を入れ、417,792 フレームにわたり左右の IR と末尾の無音を照合。最大誤差は表示上 0.0000000000。初回は依然として 1 ブロックの 2.67 ms を超える。この計測後に Room と Hall を廃止した。現在の内蔵 Cab は直接計算だけで鳴り、[外部 IR の検査](../tests/ganache.py) で初期化時間も測る。
+廃止前の Madeleine の Hall は 384,000 フレーム。初回準備は 19.435 → 17.107 ms、同じホストの 2 台目は 0.054 → 0.102 ms。2 台分と照合処理を含む 256 サンプルの定常平均は 1096.7 → 1105.3 µs、全区間の最大は 1761.0 → 2034.9 µs。片方にインパルス、片方に無音を入れ、417,792 フレームにわたり左右の IR と末尾の無音を照合。最大誤差は表示上 0.0000000000。初回は依然として 1 ブロックの 2.67 ms を超える。この計測後に Room と Hall を廃止した。現在の内蔵 Cab は直接計算だけで鳴り、[外部 IR の検査](../tests/ganache.py) で初期化時間も測る。

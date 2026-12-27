@@ -29,12 +29,12 @@
 - [ ] Checkerboard Cookie の単体とラックを実際のバッファ長で比較。48 / 96 kHz、1/2、60・72・120 BPM と上限の前後で初回タップ、テンポ変更、履歴再利用と狭い幅の表示を確認。Baumkuchen の保持長も調べる。
 - [ ] Glacerie の負荷対策。2026-12-27 に Linux のコンテナ、48 kHz、512 サンプルで [24 枠の実再生](tests/live_rack.py)を行い、処理が 10.667 ms に間に合わないブロックが 5624 中 423 あった。ほかの作業の後に取り組む。
 - [ ] [Slice の検査](tests/slice_hosts.py)で Patisserie の speed が 1 件失敗する。改名とラック分離より前から出ている。検査の期待値と処理のどちらが古いか調べる。
-- [ ] Madeleine と Palmier の初期音から同じ音色に到達する手数と 8 声の負荷を比較。Chiffon Cake は単体、共通ラック、Confiserie 発音部、Patisserie の 4 経路で平滑化・保存・切替を検査。Financier と Crepe Suzette も発音前後の違いを確認する。
+- [ ] Shortcake と Palmier の初期音から同じ音色に到達する手数と 8 声の負荷を比較。Custard は単体、共通ラック、Confiserie 発音部、Patisserie の 4 経路で平滑化・保存・切替を検査。Financier と Crepe Suzette も発音前後の違いを確認する。
 
 ## Patisserie と発音管理
 
 - [ ] [Lua の音色](Actions/README.md#patisserie-を-lua-で組む)のうち、画面で編集した音色の書き出しと、素材を入れた Chocolate の並び替えを実機で確認。作成、書き換え、Undo、再読込は合格。
-- [ ] Kitchen Scale の入力と Route to、ペダル、再打鍵、保存再読込、Chiffon Cake 経由の直流、切替の段差と実際の Undo / Redo を確認。
+- [ ] Kitchen Scale の入力と Route to、ペダル、再打鍵、保存再読込、Custard 経由の直流、切替の段差と実際の Undo / Redo を確認。
 - [ ] 通常版と検査用 64 枠版で満杯時の交換、取消、素材とマクロ、保存、履歴、余韻、下流の保持値を照合。Pie Divider の Follow は Song と声別で途中再生・ループ・途中打鍵・再開を比べる。配線図と一覧の使い勝手も確認。
 - [ ] [Gate と CV](Design/Patisserie.md#gate-と-cv-の統合を判断する)。48 / 96 kHz で 5 ms の切れ目、同一サンプルの再打鍵とペダルを使い、平滑前後、声の世代、Cream Puff・Chocolate・Piping Bag・Plate を記録。任意 CV → Plate Gate と Measuring Spoon 経由を試験版で比較し、型としきい値を別々に判断する。
 - [ ] [Notes](Design/Patisserie.md#第二期の設計案-notes-端子)。Keyboard → Voices の直結と切断、型・循環の拒否、保存を先に検査。次に和音生成、同音の逆順離鍵、声の再利用、ペダル、分散、確率、共通クロック、再配線時の消音を試す。単体 Cookie Cutter の MIDI Snap は既存曲で再打鍵を確認。
@@ -79,7 +79,7 @@
 
 - [ ] キックとベースで Cotton Candy の Center・Q・余韻・ピーク、Fudge の Instant 3/4 と Duck のクリックと Release を比較。
 - [ ] 音量を揃えたドラムと長い残響で Marshmallow・Nanaimo Bar のアタック、余韻、ノイズと初期値を確認。3 Band は漏れ、低域圧縮と高域歪みの境界、切替のクリックを確認。
-- [ ] Key Pump の検出漏れ、MIDI Pump の連打、Molasses Cookie の再始動、Beat Pump / Gate の拍頭と変調量、Curve Sweep の音量差を確認。
+- [ ] Key Pump の検出漏れ、MIDI Pump の連打、Taffy の再始動、Beat Pump / Gate の拍頭と変調量、Curve Sweep の音量差を確認。
 - [ ] Churro の強い Fold と自由描画で端点ゼロ、高域の折り返し、編集時のクリックを比べる。High Band Drive は音量を揃えて原音と比較。
 
 ## 設備・別環境が必要な検査
@@ -93,10 +93,10 @@
 
 | 用途 | 最初の比較 |
 | --- | --- |
-| 時間操作と歪み | ShaperBox・Gross Beat の時間操作を音量変調と分ける。RC-20・Faturator・Decapitator・Saturn 系は Flan、Peanut Brittle、Swiss Roll、Pavlova と帯域別ラックを先に試す |
-| フィルターと位相 | Ladder・Nonlinear Filter と Chiffon Cake の共振・自己発振、Phase Distortion の入力依存を試聴 |
+| 時間操作と歪み | ShaperBox・Gross Beat の時間操作を音量変調と分ける。RC-20・Faturator・Decapitator・Saturn 系は Flan、Peanut Brittle、Swiss Roll、Angel Cake と帯域別ラックを先に試す |
+| フィルターと位相 | Ladder・Nonlinear Filter と Custard の共振・自己発振、Phase Distortion の入力依存を試聴 |
 | 既存 FX の拡張 | Ensemble、Dual Delay、Channel Mixer、3-Band EQ を Trifle、Millefeuille、Lunettes、Financier で比較。Slice EQ・Carve EQ は ReaEQ で不足する編集を確認 |
-| 計算量と遅延の大きい候補 | Baked Alaska の 4 経路 True Stereo、Filter Table の応答補間、Supermassive 系の拡散、Soothe2 系の共振抑制、Gullfoss 系の自動補正を個別に計測 |
+| 計算量と遅延の大きい候補 | Madeleine の 4 経路 True Stereo、Filter Table の応答補間、Supermassive 系の拡散、Soothe2 系の共振抑制、Gullfoss 系の自動補正を個別に計測 |
 
 ## リリース前
 

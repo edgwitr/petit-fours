@@ -2,6 +2,27 @@
 
 以下の進捗、候補、保留事項は整理前のもの。現在の優先順位と未完了の作業は [開発ロードマップ](ROADMAP.md) を参照。
 
+## 10 製品の名前を変える（2026-12-27）
+
+公募の名前のうち、菓子と音の重なりが薄いものを替えた。理由は[採用名の表](Design/NamingDecision.md#選考後に変えた名前)に記録した。
+
+| 以前 | 今 |
+| --- | --- |
+| baked-alaska | madeleine |
+| **madeleine** | shortcake |
+| eclair | langue-de-chat |
+| pavlova | angel-cake |
+| cassata | neapolitan |
+| molasses-cookie | taffy |
+| florentine | fondant |
+| biscotti | brownie |
+| chiffon-cake | custard |
+| cookie-scoop | sugar-shaker |
+
+**madeleine.jsfx はポリシンセから畳み込みリバーブに変わった**。以前の曲を開くとエラーにならず別の FX が開くので、shortcake.jsfx に差し替える。ほかの 9 つは FX が見つからなくなる。同梱曲とプリセットは更新済み。ホストの保存 ID は変えていないので、ラックの中身はそのまま読める。
+
+コーラスの Trifle は Mille Crepe も考えたが、Millefeuille や Crepe Suzette と紛らわしいので見送った。FM 素材の Sugar は、材料名の並びと Sugar Plum との対を保つため変えなかった。
+
 ## リズムギターのカットの弾き方（2026-12-27）
 
 - 前回は全部の音を短く切ったので、試聴の評価は「改善後が 0 点」。カットは 1 音目を伸ばし、2・3 音目をほぼミュートで鳴らす弾き方だった。

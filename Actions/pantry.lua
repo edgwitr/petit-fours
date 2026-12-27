@@ -3,7 +3,7 @@ local root=debug.getinfo(1,'S').source:match('^@(.+[/\\])')
 local media=dofile(root..'media.lua')
 local M={}
 local multi='Multisampler - Rocky Road'
-local convolution='Convolution Reverb / IR - Baked Alaska'
+local convolution='Convolution Reverb / IR - Madeleine'
 local racks={['Rack Synth - Confiserie']='confiserie',['Modular synth - Patisserie']='patisserie',
   ['Stereo FX rack - Glacerie']='glacerie'}
 local titles={[convolution]=true,[multi]=true,['Sampler - Truffle']=true,['Granular Sampler - Rice Pudding']=true}
@@ -242,7 +242,7 @@ function M.convert(src,dest,dataDir,folder,pack,custom)
         data=convertRack(data,racks[product],folder,dir,put,pack)
       elseif product==convolution then
         local prefix,tail=convertIR(data,folder,dir,put,pack)
-        assert(prefix=='','Invalid Baked Alaska state')
+        assert(prefix=='','Invalid Madeleine state')
         data=tail
       elseif product==multi then
         data=convertMap(data,folder,dir,put,pack)

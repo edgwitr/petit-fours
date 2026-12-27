@@ -22,9 +22,9 @@ settings={
     'Lunettes':([-6,150,0,1,0,1,0],'p[10]=0.75; p[13]=0.75; p[344]=10;'),
     'Banana Split':([220,100,0],'p[16]=0;'),
     'Churro':([6,-6,100,37],'p[345]=0.37;'),
-    'Molasses Cookie':([360,100,100,120],'p[13]=1;'),
+    'Taffy':([360,100,100,120],'p[13]=1;'),
     'Baumkuchen':([0.125,100,100],'p[10]=0; p[13]=1;'),
-    'Cassata':([4,7,45,70,12,-12,2],'p[344]=2;'),
+    'Neapolitan':([4,7,45,70,12,-12,2],'p[344]=2;'),
     'Sorbet':([60,100,100,0],'p[10]=log(3)/log(37.5); p[13]=1;'),
     'Battenberg':([0,-6],'p[13]=0.25;'),
 }
@@ -55,7 +55,7 @@ for i,name in enumerate(names,1):
     values,patch=settings.get(name,(None,''))
     if values is None: values=sliders
     code=standalone.split('@init')[1].split('@gfx')[0]
-    if name in ("Baked Alaska","Churro"): code=code.split("@serialize")[0]+"@sample"+code.split("@sample")[1]
+    if name in ("Madeleine","Churro"): code=code.split("@serialize")[0]+"@sample"+code.split("@sample")[1]
     code=re.sub(r'//[^\n]*','',code).replace('@block','')
     code=re.sub(r'\bslider(\d+)\b',lambda m:'('+str(values[int(m[1])-1])+')',code)
     code=re.sub(r'\bspl([0123])\b',r'qa_s\1',code)
@@ -146,7 +146,7 @@ qa_frame==TOTAL+2 ? (
   qa_bad+=0[6]>0 || 0[7]>0;
 );
 gfx_set(1,0.94,0.86); gfx_x=20; gfx_y=240;
-gfx_printf("Cassata: hidden %d/1, errors %d, 1-4 voices %.2f / %.2f / %.2f / %.2f ms",qa_visible,qa_bad,400000[0],400000[1],400000[2],400000[3]);
+gfx_printf("Neapolitan: hidden %d/1, errors %d, 1-4 voices %.2f / %.2f / %.2f / %.2f ms",qa_visible,qa_bad,400000[0],400000[1],400000[2],400000[3]);
 gfx_x=20; gfx_y=200; gfx_printf("Stereo file %d/1   Error %.9f",qa_file_ok,qa_file_error); gfx_x=20; gfx_y=20;
 gfx_printf("Standalone / rack   %d of TOTAL   |   %d Hz",qa_pass,srate);
 gfx_x=20; gfx_y=60; gfx_printf("Max absolute error  %.10f",qa_worst);

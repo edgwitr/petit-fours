@@ -55,7 +55,7 @@ assert 'ui_light=gmem[0]==2;' in (fx/'panel.jsfx-inc').read_text()
 modules = {Path(name).name for name in files if name.startswith('Effects/') and name.endswith('.jsfx')}
 # The test fixture is self-contained and carries the same graph as PF Clocked Steps.
 chain = (root/'tests/Honey Room.RfxChain').read_text()
-assert re.findall(r'<JS "petit-fours/(.+?\.jsfx)"', chain) == ['patisserie.jsfx', 'pavlova.jsfx']
+assert re.findall(r'<JS "petit-fours/(.+?\.jsfx)"', chain) == ['patisserie.jsfx', 'angel-cake.jsfx']
 bank = (fx/'patisserie.jsfx.rpl').read_text()
 preset = base64.b64decode(re.search(r'<PRESET `PF Clocked Steps`([^>]+)>', bank)[1])
 assert base64.b64decode(re.search(r'<JS_SER([^>]+)>', chain)[1]) == preset.split(b'\0', 1)[1]
@@ -82,7 +82,7 @@ def dependents(library):
 
 assert dependents('capture.jsfx-inc') == {'truffle.jsfx','rice-pudding.jsfx'}
 assert dependents('impulse.jsfx-inc') == {
-    'baked-alaska.jsfx', 'glacerie.jsfx'}
+    'madeleine.jsfx', 'glacerie.jsfx'}
 for name in modules:
     source = native_source.source(fx / name)
     assert re.search(r'^options:.*gmem=PetitFoursTheme$',source,re.M), name
@@ -196,7 +196,7 @@ for line in (root/'Design/NamingDecision.md').read_text().splitlines():
                              re.split(' → | ＋ ', title.strip(' *'))))
 assert len(decisions) == 93
 roles = {role.casefold(): name for role, name in decisions.items()}
-roles.update({'oscillator': decisions['基本波形素材'], 'stereo fx rack': 'Glacerie',
+roles.update({'oscillator': decisions['基本波形素材'], 'stereo fx rack': decisions['ステレオ FX ラック'],
               'drum machine': decisions['ドラムマシン'], 'rack synth': 'Confiserie', 'modular synth': 'Patisserie'})
 for title, stem, role, *_ in native_source.catalog:
     if stem in native_source.PHYSICAL:
@@ -285,7 +285,7 @@ for name in ('pastry-brush','muffin-tin','sugar-plum','baklava'):
         return set(re.findall(r'\b(\w+)\s*[+*/-]?=(?!=)',code))
     shared=writes(dsp.split('@block')[-1])&writes(gui)
     assert not shared,(name,shared)
-for name in ('sugar-plum','baklava',*native_source.PHYSICAL,'butter','piping-bag','thermometer','decorating-pen','truffle','rice-pudding','pastry-brush','muffin-tin','cookie-cutter','kitchen-timer','measuring-spoon','cookie-scoop','kitchen-scale','cream-puff','egg-separator','hand-mixer','macaron','fudge','fortune-cookie','florentine','biscotti','ribbon-candy','jelly','honeycomb-toffee','crepe-suzette','flan','swiss-roll','banana-split','whoopie-pie','souffle','mousse','gingersnap','battenberg','mud-pie','sandwich-cookie',*(native_source.STEMS[n] for n in menu[32:])):
+for name in ('sugar-plum','baklava',*native_source.PHYSICAL,'butter','piping-bag','thermometer','decorating-pen','truffle','rice-pudding','pastry-brush','muffin-tin','cookie-cutter','kitchen-timer','measuring-spoon','sugar-shaker','kitchen-scale','cream-puff','egg-separator','hand-mixer','macaron','fudge','fortune-cookie','fondant','brownie','ribbon-candy','jelly','honeycomb-toffee','crepe-suzette','flan','swiss-roll','banana-split','whoopie-pie','souffle','mousse','gingersnap','battenberg','mud-pie','sandwich-cookie',*(native_source.STEMS[n] for n in menu[32:])):
     source=native_source.source(fx/(name+'.jsfx'))
     defaults=[]
     for i,value in re.findall(r'^slider(\d+):([^<]+)<',source,re.M):

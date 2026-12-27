@@ -87,7 +87,7 @@ Patisserie は Cream Puff の Control に端子の値をそのまま渡す。Kit
 **採用方針。** 声内の数値は引き続き一つの配列で運ぶ。Audio・CV・Gate は配線候補を決める役割として残す。Kitchen Scale の入力は両方とも CV と Gate、出力は CV とする。
 
 - **出力**が値を決める。Butter Out は Level 後、Raw は Level 前。分岐先ごとに値を変えない。MIDI Gate の平滑化は Cream Puff の音量にも使われる。演算後の数値から Note On の順序や再打鍵を復元しない。
-- **入力**が値の読み方を決める。Cream Puff は連続量、Cookie Scoop は立ち上がり、Measuring Spoon は指定した基準との比較を使う。鍵盤直結時の Chocolate や Piping Bag が参照する発音状態と、加工した信号の正値判定を分ける。未接続の Pitch と接続された 0 も区別する。
+- **入力**が値の読み方を決める。Cream Puff は連続量、Sugar Shaker は立ち上がり、Measuring Spoon は指定した基準との比較を使う。鍵盤直結時の Chocolate や Piping Bag が参照する発音状態と、加工した信号の正値判定を分ける。未接続の Pitch と接続された 0 も区別する。
 - **Plate** が声と時間をまとめる。[声別処理](../Effects/patisserie-voice.jsfx-inc)と[ホスト](../Effects/patisserie.jsfx)では Audio は各声の和、CV はブロック末の優先声（保持優先、次に新しさ）、Gate はブロック中に一度でも保持声で正値を見たか。ここを同じ読み方にすると短いパルスや和音の結果が変わる。REAPER との連携は引き続き CV Out / Gate Out のパラメーターリンクを使う。
 
 [無音比較](../tests/gate_design.py)は各種類を一つずつ置き、自己接続を除いた端子候補を数えた。循環検査や枠数の制限を加える前の値。
@@ -96,13 +96,13 @@ Patisserie は Cream Puff の Control に端子の値をそのまま渡す。Kit
 | --- | ---: | --- |
 | Kitchen Scale 変更前の v6 | 1,233 | 基準。Kitchen Timer や Measuring Spoon は既に Gate と CV の両方に使える |
 | Kitchen Scale の A・B を 2 から 6 にする | 1,235 | MIDI Gate × Velocity を直接計算できる。出力は CV のまま。採用。保存形式は v6 を維持 |
-| MIDI Gate の出力を 4 から 6 にする | 1,256 | Pitch、Chiffon Cake Audio などにも届く。数学演算を試す目的には範囲が広い |
+| MIDI Gate の出力を 4 から 6 にする | 1,256 | Pitch、Custard Audio などにも届く。数学演算を試す目的には範囲が広い |
 | Gate と CV を統合 | 1,282 | さらに Plate Gate の入力が 26 組増える。しきい値の選択は残る |
 | すべての数値を開放 | 1,516 | 音声による論理制御も可能。Raw → Plate Audio の直結や、旧形式の復元も考慮が必要 |
 
 **反例。** 1 声を保持し、0.001 の上に 1 サンプルだけ 1 を置く。128 サンプルずつ 3 ブロックの中央ブロック先頭にパルスを置くと、Plate Gate に直結できた場合は 3 ブロックともオン。Measuring Spoon の Above 50% を挟むと中央だけオンになる。一方で 0.25 のパルスはこれで消える。しきい値は使い手が選ぶ。現行でも Funnel で連続値を渡せるため、型だけで常時オンは防げない。
 
-**音声と保存。** Raw → Plate Audio を禁じても Raw → Chiffon Cake → Plate Audio は通る。型の制限だけで直流を除去できない。実機では Chiffon Cake の Dry と Low pass で定常値と配線切替時の隣接サンプル差を調べる。
+**音声と保存。** Raw → Plate Audio を禁じても Raw → Custard → Plate Audio は通る。型の制限だけで直流を除去できない。実機では Custard の Dry と Low pass で定常値と配線切替時の隣接サンプル差を調べる。
 
 **実機での確認項目。** MIDI Gate × Velocity → Cream Puff Control と、MIDI Gate → Cream Puff Control を同じ発振器で比較する。保持中の定常値、5 ms 間隔の再打鍵、CC64、離鍵後の余韻を分けて確認。A・B の両側で入力メニュー、Route to、循環拒否、保存再読込、Undo / Redo を検査する。専用の変換部品や新しい保存形式は追加しない。
 
@@ -136,7 +136,7 @@ Patisserie は Cream Puff の Control に端子の値をそのまま渡す。Kit
 
 ## Patisserie 全体の再設計調査
 
-v6 で下記の試案 1 と 3 の一部を実装。Out と Raw を別端子にし、Chiffon Cake は同じ信号を音声と変調に使える。Insert Chiffon Cake は候補をコンパイルしてから一度で反映する。以下の現状と集計値は変更前の記録。
+v6 で下記の試案 1 と 3 の一部を実装。Out と Raw を別端子にし、Custard は同じ信号を音声と変調に使える。Insert Custard は候補をコンパイルしてから一度で反映する。以下の現状と集計値は変更前の記録。
 
 2026-12-24。Bitwig The Grid と REAKTOR 6 の公開資料、現行の JSFX と宣言表を照合した。製品の内部コードや CPU 特性は推定しない。以下は候補であり、現行仕様は [Recipe](../Effects/Recipe.md) を参照。
 
@@ -184,23 +184,23 @@ v6 で下記の試案 1 と 3 の一部を実装。Out と Raw を別端子に�
 - Butter → Chocolate では Pitch が 1 → 3、FM が 3 → 2、Tune が 6 → 5 に移る。FM の深さは範囲と刻みが違う。端子の配線とノブ・マクロの移行を別に判定する。
 - 表示名だけを恒久的なキーにしない。まず既存の voice_dial の共通定義を使い、複数部品で共有する意味だけを登録表に明記する。交換ペアごとの処理や、別の登録表を作らない。新規部品には既存の adapter、prepare、smooth、per_sample を優先する。
 
-**確定までの順序。** 同じ ID と表示順で新しい部品の既定値を作る。入力、他部品と Plate への出力、Bowl 送り、マクロ、素材について、維持・解除の差分を表示する。未接続と既定の MIDI Gate を混同しない。実際の候補で型と循環を検査し、キャンセルや失敗なら元のモデルを保つ。成功時だけ変更通知を一度送り、交換先の状態を初期化する。下流の Cookie Scoop、Pie Divider などは入力 ID が同じでも信号源が変わるので、保持値とエッジ履歴を残すか個別に試験する。
+**確定までの順序。** 同じ ID と表示順で新しい部品の既定値を作る。入力、他部品と Plate への出力、Bowl 送り、マクロ、素材について、維持・解除の差分を表示する。未接続と既定の MIDI Gate を混同しない。実際の候補で型と循環を検査し、キャンセルや失敗なら元のモデルを保つ。成功時だけ変更通知を一度送り、交換先の状態を初期化する。下流の Sugar Shaker、Pie Divider などは入力 ID が同じでも信号源が変わるので、保持値とエッジ履歴を残すか個別に試験する。
 
-**実装。** [配線と交換](../Effects/patisserie-patch.jsfx-inc)では候補のヘッダーと 1 枠のリンクだけを仮置きする。通常追加と Chiffon Cake 挿入も同じ手順で検査し、パターンは確定後の model にだけ初期化する。入力と設定は [Recipe](../Effects/recipe-pastry.jsfx-inc) の共有キーで照合し、移行先のない項目は既定値に戻す。クリップは Chocolate と Rice の相互交換で維持する。出口は Out と Raw の番号を維持し、Bowl、Plate、各部品の入力を個別に再検査する。確認画面には外れる送りの総数と最大 6 件を表示。表示順、ID、v6 保存形式は変更しない。
+**実装。** [配線と交換](../Effects/patisserie-patch.jsfx-inc)では候補のヘッダーと 1 枠のリンクだけを仮置きする。通常追加と Custard 挿入も同じ手順で検査し、パターンは確定後の model にだけ初期化する。入力と設定は [Recipe](../Effects/recipe-pastry.jsfx-inc) の共有キーで照合し、移行先のない項目は既定値に戻す。クリップは Chocolate と Rice の相互交換で維持する。出口は Out と Raw の番号を維持し、Bowl、Plate、各部品の入力を個別に再検査する。確認画面には外れる送りの総数と最大 6 件を表示。表示順、ID、v6 保存形式は変更しない。
 
 **実機確認待ち。** [通常版と 64 枠の検査](../tests/patisserie_gui.py)で満杯時の交換、キャンセル、マクロ移動、素材解除を検査する。通常版のメニューは Butter → Cream を試す。[保存試験](../tests/patisserie_file.py)には交換後の形を表すパッチを追加。実際に交換した直後の Undo / Redo と復元、再生中の下流の保持値、両配色・2 幅の表示を別に確認する。
 
 ### 最初に試す回路
 
-**1. 同じ波を聴きながら変調にも使う。** Butter を Chiffon Cake と Cream FM に分岐し、Butter の Level を下げる。現状では Chiffon Cake 側だけ小さくなる。[声別処理](../Effects/patisserie-voice.jsfx-inc)は音源 7 種で変調用と音声用に異なる値を持つ。波形 0.8、安定後の Level 25% なら順に 0.8 と 0.2。Butter と Cream の低周波設定では、[係数計算](../Effects/recipe-pastry-map.jsfx-inc)で聴取用だけを止める場合もある。この区別を廃止すると既存の変調量か音量が変わる。
+**1. 同じ波を聴きながら変調にも使う。** Butter を Custard と Cream FM に分岐し、Butter の Level を下げる。現状では Custard 側だけ小さくなる。[声別処理](../Effects/patisserie-voice.jsfx-inc)は音源 7 種で変調用と音声用に異なる値を持つ。波形 0.8、安定後の Level 25% なら順に 0.8 と 0.2。Butter と Cream の低周波設定では、[係数計算](../Effects/recipe-pastry-map.jsfx-inc)で聴取用だけを止める場合もある。この区別を廃止すると既存の変調量か音量が変わる。
 
-検査版で Level 前の Raw と Level 後の Out を明示し、1 本の線は分岐先によらず同じ値を運ぶ案を試す。現在の 1 出力からの移行では接続先の旧入力種別に応じて線を振り分ける。Raw の直流や低周波を Plate に流す危険、Kitchen Scale の ±1 制限、Chiffon Cake の出力範囲、余韻判定も確認する。音量コントロールが不要な部品に一律で出力を増やさない。
+検査版で Level 前の Raw と Level 後の Out を明示し、1 本の線は分岐先によらず同じ値を運ぶ案を試す。現在の 1 出力からの移行では接続先の旧入力種別に応じて線を振り分ける。Raw の直流や低周波を Plate に流す危険、Kitchen Scale の ±1 制限、Custard の出力範囲、余韻判定も確認する。音量コントロールが不要な部品に一律で出力を増やさない。
 
-[候補の集計](../tests/gate_design.py)では各種類を 1 個とした Raw 分離前の 924 組、CV と Gate の統合で 964 組、全数値を開放すると 1,218 組。最後の差 254 組のうち 101 組は音声入力へ、153 組は制御系入力へ向かう。端子数を変える前の比較で、Notes は含めない。型だけ開放すると Pastry Brush → Chiffon Cake は Pastry Brush の音声用セルがゼロのため無音。データの読み出しと配線の許可は一緒に試す。
+[候補の集計](../tests/gate_design.py)では各種類を 1 個とした Raw 分離前の 924 組、CV と Gate の統合で 964 組、全数値を開放すると 1,218 組。最後の差 254 組のうち 101 組は音声入力へ、153 組は制御系入力へ向かう。端子数を変える前の比較で、Notes は含めない。型だけ開放すると Pastry Brush → Custard は Pastry Brush の音声用セルがゼロのため無音。データの読み出しと配線の許可は一緒に試す。
 
 **2. 鍵盤を弾く前から同じリズムが走る。** [Kitchen Timer の Song 位相](../Effects/recipe-pastry-map.jsfx-inc)は既に全声で共有される。[pastry_tick](../Effects/patisserie-voice.jsfx-inc) では MIDI 処理の後に係数を進め、各声でその値を読む。Pie Divider は打鍵ごとにカウンターを初期化する。Song → Pie Divider → 分散和音の経路だけを声に依存せず進め、Note 同期は各声に残す。打鍵なしからの開始、途中参加、停止・シーク、同時刻の打鍵を検査し、同じ拍の二重評価を防ぐ。声の合算は現在 Bowl が声ごとの素材を混ぜ、最後にホストが各声を加算する。合算後のリバーブ等は REAPER の後段 FX で足りる間はそこに置く。
 
-**3. 配線したまま部品を入れ替える。** まず Butter → Cream Puff の間に Chiffon Cake を挿し、Butter から別の変調先への分岐は維持する。次に Butter を Cream へ交換する。Pitch と FM は引き継げるが、双方の第 2 入力は Contour と Position で役割が異なる。番号一致だけで転送しない。端子の役割とノブの単位・範囲、マクロ割当を照合し、失う配線を事前表示する。枠不足、キャンセル、循環時は元の状態を保つ。複数の配線変更を一つの候補にまとめ、[既存のコンパイル](../Effects/patisserie-patch.jsfx-inc)に通して一度で確定する。
+**3. 配線したまま部品を入れ替える。** まず Butter → Cream Puff の間に Custard を挿し、Butter から別の変調先への分岐は維持する。次に Butter を Cream へ交換する。Pitch と FM は引き継げるが、双方の第 2 入力は Contour と Position で役割が異なる。番号一致だけで転送しない。端子の役割とノブの単位・範囲、マクロ割当を照合し、失う配線を事前表示する。枠不足、キャンセル、循環時は元の状態を保つ。複数の配線変更を一つの候補にまとめ、[既存のコンパイル](../Effects/patisserie-patch.jsfx-inc)に通して一度で確定する。
 
 ### 画面と再利用
 

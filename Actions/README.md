@@ -11,7 +11,7 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 | [FavoriteFX.lua](FavoriteFX.lua) | 選択トラックのうち指定の FX がないものにだけ追加する |
 | [SetFX.lua](SetFX.lua) | 選択トラックの同じ FX で一つのノブを同じ位置に揃える |
 | [FXFlow.lua](FXFlow.lua) | 選択した各トラックの FX をコンテナの中まで処理順に一覧する |
-| [Pantry Bank.lua](Pantry%20Bank.lua) | サンプラー・Baked Alaska・ラックの RPL を軽量版または配布用に変換する |
+| [Pantry Bank.lua](Pantry%20Bank.lua) | サンプラー・Madeleine・ラックの RPL を軽量版または配布用に変換する |
 | [Pantry Save.lua](Pantry%20Save.lua) | 停止中に標準保存を実行し、Pantry の参照素材をその場で収集する |
 | [Pantry Save As.lua](Pantry%20Save%20As.lua) | 標準の別名保存ダイアログで保存し、新しい保存先に参照素材を収集する |
 | [Pantry Sync.lua](Pantry%20Sync.lua) | 保存済みの曲と Pantry の間で不足している WAV を補う |
@@ -24,7 +24,7 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 
 ## Pantry
 
-Truffle・Rice Pudding・Rocky Road・Baked Alaska の直接ドロップとプリセットに対応する。Glacerie 内の Baked Alaska と Confiserie・Patisserie の Chocolate・Rice はドロップと曲の同期に対応する。Pantry Bank は Confiserie・Patisserie・Glacerie のラック全体も変換できる。配布元を信頼できる素材だけを使う。REAPER リソースの `Scripts/petit-fours/` に Actions 一式を置き、Effects も同じ版に更新する。
+Truffle・Rice Pudding・Rocky Road・Madeleine の直接ドロップとプリセットに対応する。Glacerie 内の Madeleine と Confiserie・Patisserie の Chocolate・Rice はドロップと曲の同期に対応する。Pantry Bank は Confiserie・Patisserie・Glacerie のラック全体も変換できる。配布元を信頼できる素材だけを使う。REAPER リソースの `Scripts/petit-fours/` に Actions 一式を置き、Effects も同じ版に更新する。
 
 1. 配布音色を使う場合は素材を埋め込んだ標準 RPL を **Pantry Bank** で選び、Yes で設定先（既定は `Data/Pantry/`） に展開する。入力と同じ場所にできた ` - Pantry.rpl` を FX の **＋ → Import preset library** で取り込む。以後は標準一覧で選ぶ。元の RPL と登録済みの音色は変換処理で変更しない。
 2. **Pantry Sync** をセッションごとに一度実行する。自動起動する場合は下記の設定を起動用 Lua に追加する。Waffle とは別アクションで動作する。
@@ -46,7 +46,7 @@ pantry = { path = "/Volumes/Samples/Pantry" },
 
 | 用途 | 素材庫の中 | 曲の隣 |
 | --- | --- | --- |
-| Baked Alaska のドロップ IR | `IR/` | `Media/IR/` |
+| Madeleine のドロップ IR | `IR/` | `Media/IR/` |
 | Truffle・Rice Pudding・Rocky Road・Chocolate・Rice | `Samples/` | `Media/Samples/` |
 
 ドロップした WAV は元の名前と音声識別子を組み合わせて保存する。たとえば `ベル Room 01.wav` の参照は `Pantry/Samples/ベル Room 01 - PF-a6f99911a40143cf.wav` になる。Media Explorer で元の名前を検索できる。親フォルダー名は含めず、使えない記号は置換し、名前部分は UTF-8 で最大 88 バイトに収める。手動で改名するとリンクが切れる。
@@ -55,7 +55,7 @@ pantry = { path = "/Volumes/Samples/Pantry" },
 
 `pf.setup { pantry = false }` は次の監視周期で自動取り込みと曲の同期を止める。設定を省略すると実行中の同期は変わらない。いずれもファイルは削除しない。停止後も同一セッション中は指定済みの保存先を読み込める。再起動後にカスタム保存先を使うにはパスを再指定する。既定の Data/Pantry は同期なしでも参照できる。同期停止中は曲の Media から自動復旧しない。
 
-同期中に FX へ音声をドロップするか、Baked Alaska（Glacerie 内を含む）の一覧で IR を選ぶと、取り込んだ範囲を WAV にして保存する。Truffle・Rice Pudding はモノラル、Rocky Road・Baked Alaska・Chocolate・Rice はステレオにも対応。同じ音声は再利用する。同時に 6 件まで受け付ける。Lua が少しずつ順番に受信し、照合済みの WAV だけを参照に切り替える。一覧から読み込んだ IR の送信中に保存すると、その時点で読み込み済みの IR 本体が曲に入る。完了後の保存で短い参照に切り替わる。1 か所への複数ファイルの一括投入には対応しない。同期停止中、6 枠が使用中、転送が 5 秒間進まない場合、書き込み失敗時は元ファイルへのリンクを残す。元ファイルを移動せず、復旧後に再ドロップする。一覧からの IR は Data からの相対参照が残るので、同じ候補を Read list で取り込み直す。
+同期中に FX へ音声をドロップするか、Madeleine（Glacerie 内を含む）の一覧で IR を選ぶと、取り込んだ範囲を WAV にして保存する。Truffle・Rice Pudding はモノラル、Rocky Road・Madeleine・Chocolate・Rice はステレオにも対応。同じ音声は再利用する。同時に 6 件まで受け付ける。Lua が少しずつ順番に受信し、照合済みの WAV だけを参照に切り替える。一覧から読み込んだ IR の送信中に保存すると、その時点で読み込み済みの IR 本体が曲に入る。完了後の保存で短い参照に切り替わる。1 か所への複数ファイルの一括投入には対応しない。同期停止中、6 枠が使用中、転送が 5 秒間進まない場合、書き込み失敗時は元ファイルへのリンクを残す。元ファイルを移動せず、復旧後に再ドロップする。一覧からの IR は Data からの相対参照が残るので、同じ候補を Read list で取り込み直す。
 
 標準保存は通常 0.3 秒ごとに検出し、再生中は停止まで待つ。同期に失敗すると、約 1 秒、4 秒、16 秒の間隔で最大 3 回再試行する。未保存の編集があっても保存済みの曲を対象とし、再生中は停止まで待つ。最初と最後の失敗をコンソールに表示する。終了時にも把握済みの保存先を再確認する。初回保存・別名保存の直後に終了すると新しいパスを取得できないことがある。保存直後に編集を再開した場合も検出が遅れることがある。
 
@@ -70,7 +70,7 @@ Actions フォルダの中身をまとめて REAPER リソースフォルダの 
 ```lua
 local pf = dofile(reaper.GetResourcePath() .. '/Scripts/petit-fours/init.lua')
 pf.setup {
-  favorites = { hall = 'JS: Petit Fours Reverb - Pavlova' },
+  favorites = { hall = 'JS: Petit Fours Reverb - Angel Cake' },
 }
 pf.fx.add('hall')
 ```
@@ -81,7 +81,7 @@ pf.fx.add('hall')
 
 ```lua
 local pf = dofile(reaper.GetResourcePath() .. '/Scripts/petit-fours/init.lua')
-if pf.tracks.select('fx:Pavlova') then
+if pf.tracks.select('fx:Angel Cake') then
   local n, err = pf.fx.set('room', 'Mix (%)', 0.25)
   if err then reaper.ShowMessageBox(err, 'Set FX', 0) end
 end
@@ -113,7 +113,7 @@ local pf = dofile(reaper.GetResourcePath() .. '/Scripts/petit-fours/init.lua')
 pf.patch {
   osc    = { 'Butter', 'Saw' },
   env    = { 'Piping Bag', release = 330 },
-  filter = { 'Chiffon Cake', audio = 'osc', cutoff = { 'env', 600 } },
+  filter = { 'Custard', audio = 'osc', cutoff = { 'env', 600 } },
   vca    = { 'Cream Puff', audio = 'filter', control = 'env' },
   out    = 'vca',
 }
@@ -152,7 +152,7 @@ pf.patch(dofile('/保存先/lead.lua')) -- 読み込んで適用する
 
 ## FX のノブを揃える
 
-選択したトラックに Pavlova がある状態で [SetFX.lua](SetFX.lua) を実行する。初期値の `room`、`Mix (%)`、`25` を確定すると、トラック直下の Pavlova 全台の Mix が 25% になる。スロット位置や FX の改名は問わない。未挿入のトラックには追加しない。戻すには Undo を 1 回。継続的な連動は作らない。
+選択したトラックに Angel Cake がある状態で [SetFX.lua](SetFX.lua) を実行する。初期値の `room`、`Mix (%)`、`25` を確定すると、トラック直下の Angel Cake 全台の Mix が 25% になる。スロット位置や FX の改名は問わない。未挿入のトラックには追加しない。戻すには Undo を 1 回。継続的な連動は作らない。
 
 パラメーター名は単位を含めた完全一致。指定するのはノブの位置（入力欄は 0〜100、Lua は 0〜1）で、Hz や秒の実数値とは異なる。段階式の値は FX が丸める場合がある。対象にオフライン、同名パラメーター、エンベロープ、検出した LFO・リンク・音声変調があれば全体を中止する。マスター、入力 FX、コンテナ内部は対象外。戻り値は書き込んだ台数、失敗時は false と理由、キャンセル時は nil。
 
@@ -167,7 +167,7 @@ pf.patch(dofile('/保存先/lead.lua')) -- 読み込んで適用する
 
 ## 足りない FX だけを追加する
 
-通常トラックを複数選び、[FavoriteFX.lua](FavoriteFX.lua) を実行する。`eq` は ReaEQ、`room` は Pavlova、`delay` は Millefeuille。[個人設定](#lua-で操作を組み合わせる)で別名を追加できる。REAPER のお気に入りフォルダとは独立した表。
+通常トラックを複数選び、[FavoriteFX.lua](FavoriteFX.lua) を実行する。`eq` は ReaEQ、`room` は Angel Cake、`delay` は Millefeuille。[個人設定](#lua-で操作を組み合わせる)で別名を追加できる。REAPER のお気に入りフォルダとは独立した表。
 
 トラック直下に同じ FX がなければ末尾に 1 台追加する。改名やバイパスをしても既存の FX として数える。コンテナ内、入力 FX、マスターは判定外。全トラックの追加を 1 回の Undo で戻せる。未導入、正式名の重複、対象なしの場合は選択も FX も変えない。
 
@@ -253,7 +253,7 @@ REAPER 7 の単体アクション。追加の拡張は不要。
 
 旧 Pantry.lua の登録は Extract Media.lua に入れ替える。media.lua は同じディレクトリに置き、アクション登録は不要。Lua からは `pf.extract()` で開く。
 
-[Extract Media.lua](Extract%20Media.lua) は REAPER 7 標準の Lua だけで動作する。通常の再生や保存には登録不要。Baked Alaska・Truffle・Cream Horn の単体版で音色ごと繰り返し使う場合は、[標準プリセットに保存](../Guide.md#お気に入りを別の曲で使う) しておけば曲を探す手間も省ける。
+[Extract Media.lua](Extract%20Media.lua) は REAPER 7 標準の Lua だけで動作する。通常の再生や保存には登録不要。Madeleine・Truffle・Cream Horn の単体版で音色ごと繰り返し使う場合は、[標準プリセットに保存](../Guide.md#お気に入りを別の曲で使う) しておけば曲を探す手間も省ける。
 
 1. 取り込み先の曲でアクションを実行し、素材が入った保存済みの RPP を選ぶ。元の曲を開く必要はない。
 2. メニューで素材を選ぶ。番号は対象 FX の出現順。Chocolate と Rice が共有する同じバンクは一度だけ表示する。
@@ -264,7 +264,7 @@ REAPER 7 の単体アクション。追加の拡張は不要。
 |---|---|
 | Truffle・Rice Pudding のモノ録音 | Truffle・Rice Pudding・Rocky Road |
 | Confiserie・Patisserie 内の Chocolate・Rice、Rocky Road の埋め込みスロット | Rocky Road。モノの場合は Truffle・Rice Pudding も選べる |
-| Baked Alaska・Glacerie の IR | Baked Alaska。処理する音をこのトラックへ送る |
+| Madeleine・Glacerie の IR | Madeleine。処理する音をこのトラックへ送る |
 | Cream Horn・Patisserie・Confiserie の編集波形 | 選択すると直接 Cream Horn を追加 |
 
 Rocky Road は 576,000 フレーム以内の素材を中央のド（MIDI 60）基準で全鍵に割り当てる。これを超える Truffle・Rice Pudding の録音はそのまま両者間で移せる。

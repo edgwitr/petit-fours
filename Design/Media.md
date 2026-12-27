@@ -4,7 +4,7 @@
 
 以下は方式を選んだ経緯。2026-12-23 [曲内 JSFX と相対参照の比較](../tests/media_lab/Portable.md)。Truffle と Rice Pudding はフォルダ移動後も再生できた。標準の別名保存では素材が揃わないため試作に限定する。
 
-2026-12-19 採用方針。Baked Alaska は正規化前の PCM を直接埋め込み、[Extract Media](../Actions/Extract%20Media.lua) が保存済みの曲から IR と編集波形を取り出す。共有メモリと拡張への依存は避ける。以下は検討時点の記録。
+2026-12-19 採用方針。Madeleine は正規化前の PCM を直接埋め込み、[Extract Media](../Actions/Extract%20Media.lua) が保存済みの曲から IR と編集波形を取り出す。共有メモリと拡張への依存は避ける。以下は検討時点の記録。
 
 2026-12-18 検討記録。製品への適用は[ロードマップ](../ROADMAP.md)で追う。
 
@@ -29,7 +29,7 @@
 | ホスト内 Slice | 使用中の素材を埋め込み | 維持。最大 4 × 192,000 × 2、約 5.86 MiB |
 | 単体 Slice・Rice Pudding | 初期は埋め込み。リンク可 | モノ 768,000 サンプルまで、約 2.93 MiB |
 | Rocky Road | 初期は埋め込み。リンク可 | 参照中の追加素材を各 1 回。最大 7 × 576,000 × 2、約 30.76 MiB |
-| Baked Alaska 単体・Glacerie・Confiserie | 外部パスまたは一覧 | 1 インスタンスに IR 1 本。393,216 × 2 で 3 MiB |
+| Madeleine 単体・Glacerie・Confiserie | 外部パスまたは一覧 | 1 インスタンスに IR 1 本。393,216 × 2 で 3 MiB |
 
 PCM は 1 値 4 バイトで、管理値と RPP の文字列化を除く。全台分が加算される。複数台での操作負荷とバックアップの影響は未測定。
 
@@ -45,7 +45,7 @@ PCM は 1 値 4 バイトで、管理値と RPP の文字列化を除く。全�
 | Cream Horn → Peanut Brittle | 25 周期 × 64 点 | 0.00 | 0.03 | 0.03 |
 | Truffle → Peanut Brittle | モノ 768,000 フレーム | 3.9 | 15 | 11.1 |
 | Rice Pudding → Peanut Brittle | モノ 768,000 フレーム | 3.9 | 15 | 11.1 |
-| Baked Alaska → Peanut Brittle | ステレオ IR 393,216 フレーム | 4.0 | 16 | 12 |
+| Madeleine → Peanut Brittle | ステレオ IR 393,216 フレーム | 4.0 | 16 | 12 |
 | Glacerie → Peanut Brittle | 同じ IR | 4.0 | 16 | 12 |
 | Patisserie → Peanut Brittle | ステレオ 192,000 フレーム × 4 ＋ 25 周期 | 7.8 | 31 | 23.2 |
 | Confiserie → Peanut Brittle | 上記の共有バンクと波形 ＋ IR | 11 | 47 | 36 |
@@ -75,16 +75,16 @@ REAPER を終了して 30 分の WAV を退避し、再起動後にプリセッ�
 
 ### プリセットと編集時の履歴
 
-2026-12-22、macOS arm64、REAPER 7.86。上の Baked Alaska と同じ最大長 IR を標準の「＋ → Save preset…」で 1 件保存。空の Baked Alaska に TrackFX_SetPreset で呼び出した。編集前後の Undo History 表示を比較した。
+2026-12-22、macOS arm64、REAPER 7.86。上の Madeleine と同じ最大長 IR を標準の「＋ → Save preset…」で 1 件保存。空の Madeleine に TrackFX_SetPreset で呼び出した。編集前後の Undo History 表示を比較した。
 
 | 条件 | 3 回編集した対象 | 前 → 後（MB） |
 | --- | --- | ---: |
 | プリセット保存後に FX 画面を閉じる | 後段の Peanut Brittle の Bits | 8.0 → 20 |
 | 別の曲で呼び出す | 後段の Bits | 4.0 → 16 |
 | その曲を保存して開き直す | 後段の Bits | 4.0 → 16 |
-| Baked Alaska だけをコンテナに入れる | コンテナ外の後段の Bits | 8.0 → 20 |
-| 呼び出した Baked Alaska | Trim の直接変更 | 4.0 → 16 |
-| 呼び出した Baked Alaska | Trim の標準エンベロープの点 | 4.0 → 4.0 |
+| Madeleine だけをコンテナに入れる | コンテナ外の後段の Bits | 8.0 → 20 |
+| 呼び出した Madeleine | Trim の直接変更 | 4.0 → 16 |
+| 呼び出した Madeleine | Trim の標準エンベロープの点 | 4.0 → 4.0 |
 
 画面を閉じる操作とコンテナ作成は各 1 件の履歴を作ったため、操作後を基準にした。直接変更は Undo_EndBlock2 のフラグ 2。ユーザープリセットは全試験を通して 1 件で、各 RPP の JS_SER は元の 3,145,756 バイトと一致した。保存しただけで素材がプリセットへの参照に置き換わることはなかった。[JSFX の保存仕様](https://www.reaper.fm/sdk/js/js.php#js_serialize) では読み書きの判定ができる。今回調べた公開仕様からは、Undo 書き込みだけ PCM を省くための判定方法は見つからなかった。
 
@@ -92,7 +92,7 @@ REAPER を終了して 30 分の WAV を退避し、再起動後にプリセッ�
 
 **素材の交換は通常の Undo に残す。** 1 秒の別 IR から上記プリセットに変更し、Undo → Redo。保存した JS_SER の各段階は A → B → A → B と一致した。履歴は初期状態と切り替え 1 件で 4.5 MB。エンベロープ試験とは別の曲で確認した。
 
-**保存場所の比較。** 同じトラックで Baked Alaska をテイク FX または入力 FX に移すと、通常チェーンの Bits を 3 回編集しても 4.0 MB のまま。処理する音が変わるので一般的な代替には使わない。別試験で IR の Base64 を SetProjExtState に 4,000 文字ずつ入れて Baked Alaska を削除すると 0.00 → 0.00 MB。RPP 再読込後に全バイトを回収できたが、この状態では Baked Alaska が音を出せない。プリセットと再生への自動復元、素材交換の履歴の解決が必要なので採用しない。
+**保存場所の比較。** 同じトラックで Madeleine をテイク FX または入力 FX に移すと、通常チェーンの Bits を 3 回編集しても 4.0 MB のまま。処理する音が変わるので一般的な代替には使わない。別試験で IR の Base64 を SetProjExtState に 4,000 文字ずつ入れて Madeleine を削除すると 0.00 → 0.00 MB。RPP 再読込後に全バイトを回収できたが、この状態では Madeleine が音を出せない。プリセットと再生への自動復元、素材交換の履歴の解決が必要なので採用しない。
 
 ### 保存前に Lua で素材を収集できるか
 
@@ -178,9 +178,9 @@ macOS、REAPER 7.86。JSFX がデコードした PCM を共有メモリで一件
 - Rocky Road の実機保存状態を使った RPL 変換試験では 5,001 → 6,388,989 → 5,001 バイトで元と一致。標準メニュー経由の検証は別途行う。
 - ノブを 3 回編集後の Undo History 表示は Rocky Road で 0.01 MB。指定先が存在しない Truffle は元 WAV を参照し、0.00 MB。表示精度以下の増分は判断できない。
 
-### Baked Alaska とラックの IR リンク
+### Madeleine とラックの IR リンク
 
-macOS、REAPER 7.86 の独立環境。試験用 FX で @gfx からドロップ処理を呼び、48 kHz ステレオ 1 秒を Baked Alaska・Glacerie・Confiserie へ順に投入した。Pantry の WAV は 384,044 バイトが一つ。JS_SER の末尾は 3 製品とも 52 バイトのリンク（タグ 7341022、切り詰めフラグ、file_string、パス長、タグ）。単体の従来の埋め込みは 384,028 バイト。同期中に pantry=false を指定すると監視が止まり、次のドロップは元 WAV の絶対パスを保存した。
+macOS、REAPER 7.86 の独立環境。試験用 FX で @gfx からドロップ処理を呼び、48 kHz ステレオ 1 秒を Madeleine・Glacerie・Confiserie へ順に投入した。Pantry の WAV は 384,044 バイトが一つ。JS_SER の末尾は 3 製品とも 52 バイトのリンク（タグ 7341022、切り詰めフラグ、file_string、パス長、タグ）。単体の従来の埋め込みは 384,028 バイト。同期中に pantry=false を指定すると監視が止まり、次のドロップは元 WAV の絶対パスを保存した。
 
 保存した RPP に同期関数を実行し Media に収集。元 WAV と Pantry の WAV を退避し、再起動後の自動補充で全バイト一致。IR を使わない設定では再初期化時に有効長が 0 になる。File 使用を有効にした試験では 3 製品とも復元後の先頭サンプルが左 0.25、右 −0.125。畳み込み結果全体、Finder からの実ドラッグ、実機 RPL メニューは未測定。Lua ではステレオ IR のバンク往復と Confiserie の他素材の抽出を検査した。
 
@@ -216,7 +216,7 @@ Confiserie の同じ @gfx 呼び出しで異なる 4 秒の WAV をサンプル�
 
 2026-12-23、macOS arm64、REAPER 7.86。**通常ノブからエンベロープを自動生成しない。** 音色の設定は今の [ui_write](../Effects/panel.jsfx-inc) と [slider_automate](https://www.reaper.fm/sdk/js/advfunc.php#slider_automate) を維持する。曲のオートメーションを使うかどうかはユーザーが決める。
 
-- **標準画面での編集。** 最大長 IR を持つ Baked Alaska に Trim の 3 点を置いた。停止中、中央の点を右クリックして Set point value で −12 → −9 → −15 → −6 dB に変更。両端の点は動かず、Edit envelope point が独立して 3 件でき、Undo History は 4.0 → 4.0 MB だった。連続ドラッグは操作環境から値を変更できず、未確認。
+- **標準画面での編集。** 最大長 IR を持つ Madeleine に Trim の 3 点を置いた。停止中、中央の点を右クリックして Set point value で −12 → −9 → −15 → −6 dB に変更。両端の点は動かず、Edit envelope point が独立して 3 件でき、Undo History は 4.0 → 4.0 MB だった。連続ドラッグは操作環境から値を変更できず、未確認。
 - **プリセットとの優先関係。** 別タブで元の 3 点（0、0.5、1 秒に −6、−12、−6 dB）を有効にし、同じ IR で Trim だけが異なる −18 dB の標準プリセットを適用。直後の TrackFX_GetParam と保存した RPP のスライダー値は −18 dB、再起動後の曲頭は −6 dB。全 3 点は維持された。インパルス入力に対する PCM（48 kHz、ステレオ、24 bit、1 秒）は適用前、適用後、再起動後の 3 回で全バイト一致し、カーブなしで −18 dB にした対照と異なった。自動で点を作ると、後から選んだ音色の値が再生に反映されない場合がある。
 - **ノブ処理の比較。** 実マウスの代わりに検証用コピーで入力座標と押下状態を描画フレームごとに与えた。製品のドラッグ計算、通知、保存処理を通し、カーブなしで Trim を −18 → −7.8 dB へ 3 回に分けて変更。初期状態、Edit FX parameter 3 件、Close FX config 1 件の合計は最大長 IR で 20 MB、外部 IR なしで 0.00 MB。カーブありでは −6 dB に戻り、確認できた Edit FX parameter は 1 件のみ。3 件分の比較から除外した。
 
@@ -226,7 +226,7 @@ Confiserie の同じ @gfx 呼び出しで異なる 4 秒の WAV をサンプル�
 
 2026-12-23、macOS、REAPER 7.86。Truffle・Rice Pudding・Rocky Road の保存方式は表示のみ。新規の外部素材は元ファイルを参照し、同期成功後に Pantry へ参照を切り替える。録音と既存の埋め込み素材は引き続き PCM を保持する。配布用の埋め込みは Pantry Bank で行う。
 
-検証用コピーで Baked Alaska・Glacerie・Confiserie の File 読み込み条件を有効にし、エディターを閉じたまま Data/amp_models の先頭に置いた「00 ベル.wav」（48 kHz、ステレオ、1 秒）を読み込んだ。ファイルスライダーから得た名前は既に amp_models/ を含む。3 製品とも同じ Pantry/IR 参照になり、標準保存後の Media/IR の WAV は素材庫とバイト一致。単体の JS_SER 復号後は 68 バイト。同期停止中の単体は 44 バイトの相対参照。4 曲を開き直し、畳み込み用 IR の長さがすべて 48,000 フレームに戻ることを確認した。これは保存状態の長さで、Undo History の実測値ではない。
+検証用コピーで Madeleine・Glacerie・Confiserie の File 読み込み条件を有効にし、エディターを閉じたまま Data/amp_models の先頭に置いた「00 ベル.wav」（48 kHz、ステレオ、1 秒）を読み込んだ。ファイルスライダーから得た名前は既に amp_models/ を含む。3 製品とも同じ Pantry/IR 参照になり、標準保存後の Media/IR の WAV は素材庫とバイト一致。単体の JS_SER 復号後は 68 バイト。同期停止中の単体は 44 バイトの相対参照。4 曲を開き直し、畳み込み用 IR の長さがすべて 48,000 フレームに戻ることを確認した。これは保存状態の長さで、Undo History の実測値ではない。
 
 ### 旧版での Rocky Road 単体試験
 

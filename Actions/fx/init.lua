@@ -1,6 +1,6 @@
 local favorites={
   eq='VST: ReaEQ (Cockos)',
-  room='JS: Petit Fours Reverb - Pavlova',
+  room='JS: Petit Fours Reverb - Angel Cake',
   delay='JS: Petit Fours Delay - Millefeuille',
 }
 local r=reaper

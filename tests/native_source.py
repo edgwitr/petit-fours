@@ -30,10 +30,10 @@ def libraries(name, code, directory=fx):
 
 
 # Former Theme slots stay vacant so automation and parameter links keep their IDs.
-HOLES = {'baked-alaska':[4], 'cream-horn':[8], 'macaron':[14],
+HOLES = {'madeleine':[4], 'cream-horn':[8], 'macaron':[14],
              'pastry-brush':[2], 'patisserie':[2], 'muffin-tin':[2], 'decorating-pen':[9], 'cookie-cutter':[6],
              'butter':[5], 'piping-bag':[5], 'whisk':[5], 'measuring-spoon':[5], 'rocky-road':[4],
-             'kitchen-scale':[4], 'kitchen-timer':[4], 'cookie-scoop':[4], 'truffle':[4], 'thermometer':[4]}
+             'kitchen-scale':[4], 'kitchen-timer':[4], 'sugar-shaker':[4], 'truffle':[4], 'thermometer':[4]}
 
 
 # The public table connects product titles, filenames and host-local names.

@@ -142,7 +142,7 @@ assert(shared[3]==0 and shared[40]==#(dir..'Media'))
 print('Explicit false stops the watcher and preserves session lookup OK')
 
 local function irBank(payload)
-  return (bank(payload):gsub('Sampler %- Truffle','Convolution Reverb / IR - Baked Alaska'))
+  return (bank(payload):gsub('Sampler %- Truffle','Convolution Reverb / IR - Madeleine'))
 end
 local ir=string.pack('<fffff',7341021,2,48000,2,1)..pcm..string.pack('<ff',4,7341021)
 local ref='Pantry/IR/'..stereo
@@ -150,9 +150,9 @@ local tail=string.pack('<ffs4',7341022,1,ref)..string.rep('\0',-#ref%4)..string.
 write(dir..'ir',irBank(ir))
 assert(convert('ir','ir-mini')==1 and read(dir..'ir-mini')==irBank(tail))
 assert(convert('ir-mini','ir-pack',true)==1 and read(dir..'ir-pack')==irBank(ir))
-for _,host in ipairs({'baked-alaska','glacerie'}) do
+for _,host in ipairs({'madeleine','glacerie'}) do
   local path=dir..host..'.RPP'
-  local body=host=='baked-alaska' and '' or string.rep('\0',132)
+  local body=host=='madeleine' and '' or string.rep('\0',132)
   write(path,'<JS petit-fours/'..host..'.jsfx ""\n-\n>\n<JS_SER\n'..media.encode(body..tail)..'\n>\n')
   assert(m.sync(path,dir,'Pantry',dir..'Media',false)==1)
 end
@@ -168,7 +168,7 @@ end
 for _,case in ipairs{
   {'Sampler - Truffle',data,link},
   {'Granular Sampler - Rice Pudding',data,link},
-  {'Convolution Reverb / IR - Baked Alaska',ir,tail},
+  {'Convolution Reverb / IR - Madeleine',ir,tail},
 } do
   local product,full,light=table.unpack(case)
   local key=product:match("^%a+").."-mixed"
