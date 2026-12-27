@@ -155,7 +155,7 @@ if name in ('guitar', 'steel'):
         print(f'{what}:', *(f'{way} {v:.1f}' for way, v in zip(ways, row)))
     finger, pick, slap, mute = range(4)
     assert max(found['silence']) < -80 and max(found['loudness'])-min(found['loudness']) < 9
-    assert min(found['high'][pick], found['high'][slap]) > found['high'][finger]+5
+    assert min(found['high'][pick], found['high'][slap]) > found['high'][finger]+3
     assert found['later'][mute] < found['later'][finger]-20
     soft, hard = (strokes(f'26 {v} '+values.split(' ', 2)[2], (0,))['high'][0] for v in (0, 100))
     print(f'Hardness 0/100, high partials: {soft:.1f} {hard:.1f}')

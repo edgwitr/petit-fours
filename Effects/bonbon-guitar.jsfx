@@ -107,6 +107,7 @@ function palm(w,hz) local(s,g,step) (
   g=10^(-45*span/srate/20); step=10^(-0.055*hz*span/srate/20); s=w+8;
   loop(w[0]/2,g*=step; s[0]*=g; s[1]*=g; s[2]*=g; s[3]*=g; s+=4;);
 );
+// A pick or a fret is as hard on nylon as on steel, so its touch is about as loud on both.
 // Slots 6 loudness, 7 way to play, 8 distance to the fret, 9 key, 10 its frets.
 function voice_pluck(p,w) local(i,q,key,force,way) (
   i=0; loop(voices,i*16!=p && (i*16)[0] && (i*16)[1]==p[1] ? (i*16)[0]=5; i+=1;);
@@ -114,9 +115,9 @@ function voice_pluck(p,w) local(i,q,key,force,way) (
   q[6]!=settings ? key_build(q,key);
   memset(w,0,room); force=p[4]*p[4];
   choir_pluck(w,q,10^(-0.05*key_hz(key)/1000*(slider8 ? 2 : 6)*soft*(way==1 || way==2 ? 0.4 : 1)*(1-force)^1.5),1);
-  i=(slider2-50)*0.01+(way==1 ? 1 : way==2 ? 0.8 : 0); i ? sharpen(w,key_hz(key),i);
+  i=(slider2-50)*0.01+(way==1 ? 0.45 : way==2 ? 0.5 : 0); i ? sharpen(w,key_hz(key),i);
   knock+=w[3]*force^1.2*thump*(way==2 ? 3 : 1);
-  p[6]=force^1.2*(way==2 ? 1.2 : 1); p[14]=p[3]; click=max(click,p[6]*force*1.4*nail*(way==1 ? 2.5 : way==3 ? 0.5 : 1));
+  p[6]=force^1.2*(way==2 ? 1.2 : 1); p[14]=p[3]; click=max(click,p[6]*force*1.4*nail*(way==3 ? 0.5 : way ? (slider8 ? 0.6 : 1.8) : 1));
   p[9]=key_hz(key); p[10]=frets+most*(key-lowest);
   p[8]=way==2 ? 0.05*abs(fret_swing(w,p[10]))/p[6] : 0;
 );
@@ -155,7 +156,7 @@ board_tick(sum) ? (
   loop(voices,
     p[0] && p[14]==p[3] ? (
       p[5]=p[6]; !choir_turn(w) || p[6]<0.0001 ? p[0]=0;
-      p[8] && fret_hit(w,p[10],p[8]) ? (p[8]*=1.15; click=max(click,p[6]*(slider8 ? 1.8 : 0.6)););
+      p[8] && fret_hit(w,p[10],p[8]) ? p[8]*=1.15;
       p[7]==3 ? palm(w,p[9]);
     );
     p+=16; w+=room;

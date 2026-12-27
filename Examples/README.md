@@ -31,8 +31,8 @@
 | [Variations](Variations.RPP) | Violin | 低音の鍵で奏法を切り替える、オリジナルの主題と変奏 | 1:12 |
 | [Sarabande](Sarabande.RPP) | Viola | J. S. Bach、無伴奏チェロ組曲第 3 番 BWV 1009 より〈サラバンド〉。1 オクターブ上、繰り返しなし | 1:35 |
 | [Etude](Etude.RPP) | Guitar | M. Carcassi、エチュード Op. 60-7。全曲 | 1:10 |
-| [Reel](Reel.RPP) | Guitar | ピックで弾くスチール弦のためのオリジナル。かき鳴らす和音と速い単音 | 0:39 |
-| [Slap](Slap.RPP) | Guitar、Macaron | スラップのためのオリジナル。低音の鍵で消した音を混ぜる | 0:30 |
+| [Reel](Reel.RPP) | Guitar | ピックで弾くスチール弦のためのオリジナル。かき鳴らす和音、速い単音、アルペジオ | 0:42 |
+| [Slap](Slap.RPP) | Guitar、Macaron | スラップのためのオリジナル。低音の鍵で Mute に切り替え、ゴーストノートを混ぜる | 0:30 |
 | [Praeludium](Praeludium.RPP) | Harpsichord | J. S. Bach、平均律クラヴィーア曲集第 1 巻 BWV 847 より〈前奏曲〉。全曲 | 1:33 |
 | [Allemande](Allemande.RPP) | Flute | J. S. Bach、無伴奏フルートのためのパルティータ BWV 1013 より〈アルマンド〉前半 | 1:08 |
 | [Capriccio](Capriccio.RPP) | Clarinet | E. Cavallini、カプリッチョ第 4 番。中間部を省いた短縮版 | 1:16 |

@@ -61,7 +61,7 @@
 - [x] Harpsichord は文句なしの評価。
 - [x] Guitar の Nylon は及第点。
 - [x] Guitar の Steel は及第点。指弾きの音は両方の弦とも変えない。
-- [ ] [Guitar のピック・スラップ・ミュート](DEVELOPMENT-HISTORY.md#ギターに弾き方を加える2026-12-27)を Reel と Slap で試聴する。
+- [ ] [柔らかくしたピックと、雑音をなくしたスラップ](DEVELOPMENT-HISTORY.md#ピックを柔らかくスラップの雑音をなくす2026-12-27)を Reel と Slap で試聴する。
 - [ ] 次の楽器の候補にハンマーダルシマー。
 - [ ] [Cello の噛みと引き継ぎ](DEVELOPMENT-HISTORY.md#cello-の噛みと引き継ぎ2026-12-26)は、CC なしの PreludePlain で目標の 70 点。全 CC の Prelude は採点待ち。
 - [ ] [Violin・Viola](DEVELOPMENT-HISTORY.md#独奏曲と擦弦の音量差2026-12-26) は Bourree と Sarabande で試聴する。Viola は実録がなく、胴の特性は推定。音量を揃える仕組みが良ければ Cello にも使う。
