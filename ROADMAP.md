@@ -62,8 +62,8 @@
 - [x] Guitar の Nylon は及第点。
 - [x] Guitar の Steel は及第点。指弾きの音は両方の弦とも変えない。
 - [x] Guitar のピックは Reel で 100 点。音を変えない。
-- [ ] [強いスラップとミュート](DEVELOPMENT-HISTORY.md#強いスラップとミュートで弦をバチンと鳴らす2026-12-27)を Slap で試聴する。
-- [ ] Guitar の指弾きの硬さを Etude の Hardness 50・65・80 で聴き比べ、標準の値を決める。
+- [x] Guitar の指弾きの硬さは、以前の 60% を標準にした。
+- [ ] [バチンの雑音の量](DEVELOPMENT-HISTORY.md#指弾きの標準の硬さとバチンの雑音2026-12-27)を Slap で聴き比べて決める。
 - [ ] 次の楽器の候補にハンマーダルシマー。
 - [ ] [Cello の噛みと引き継ぎ](DEVELOPMENT-HISTORY.md#cello-の噛みと引き継ぎ2026-12-26)は、CC なしの PreludePlain で目標の 70 点。全 CC の Prelude は採点待ち。
 - [ ] [Violin・Viola](DEVELOPMENT-HISTORY.md#独奏曲と擦弦の音量差2026-12-26) は Bourree と Sarabande で試聴する。Viola は実録がなく、胴の特性は推定。音量を揃える仕組みが良ければ Cello にも使う。
