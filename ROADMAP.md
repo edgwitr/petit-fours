@@ -55,10 +55,10 @@
 - [ ] [独奏 8 曲](Examples/README.md#bonbon-の独奏)を楽器ごとに採点する。楽器の音と演奏（CC、テンポ）を分けて評価する。
 - [x] Violin は音を変えなくてよい評価。
 - [x] 擦弦の奏法は、スピッカート以外ほぼ文句なしの評価。
-- [ ] [作り直したスピッカート](DEVELOPMENT-HISTORY.md#スピッカートとギターの胴の作り直し2026-12-27)を Variations で再試聴する。鍵で選んだときの印も実画面で確認する。
+- [ ] [粗さを足したスピッカート](DEVELOPMENT-HISTORY.md#ギターの再設計とスピッカートの粗さ2026-12-27)を Variations で再試聴する。鍵で選んだときの印も実画面で確認する。
 - [x] 金管のフォルティシモは Triomphe で完璧の評価。Clarinet と Timpani も完了。
 - [x] Piano は完成の評価。
-- [ ] [Guitar の胴と金属弦](DEVELOPMENT-HISTORY.md#スピッカートとギターの胴の作り直し2026-12-27)を Etude の Steel と Nylon で再試聴する。
+- [ ] [再設計した Guitar](DEVELOPMENT-HISTORY.md#ギターの再設計とスピッカートの粗さ2026-12-27)を Etude の Steel と Nylon で再試聴する。
 - [ ] [Cello の噛みと引き継ぎ](DEVELOPMENT-HISTORY.md#cello-の噛みと引き継ぎ2026-12-26)は、CC なしの PreludePlain で目標の 70 点。全 CC の Prelude は採点待ち。
 - [ ] [Violin・Viola](DEVELOPMENT-HISTORY.md#独奏曲と擦弦の音量差2026-12-26) は Bourree と Sarabande で試聴する。Viola は実録がなく、胴の特性は推定。音量を揃える仕組みが良ければ Cello にも使う。
 - [ ] 保留中の Bow は単音の捕捉・滑り・短音を比較。

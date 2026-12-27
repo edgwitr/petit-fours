@@ -23,111 +23,138 @@ in_pin:none
 out_pin:Left
 out_pin:Right
 
-// Each note is one string swinging in two directions. The strong one drives the
-// top and dies first; the faint one lasts. All strings share one wooden body.
+// Six strings hang on one bridge. They push it, the wooden body gives way at its own notes,
+// and what it gives is taken from the string that pushed and handed to the others. So the
+// body colours, drains and links the strings without a separate rule for any of these.
 @init
-pf_midi_init(8,32,0);
+pf_midi_init(6,32,0);
 layer_slew=pf_slew(0.005);
-paths=pf_path_init(2,1); steel_loss=70; bend=0.0173;
-rough=10; echo_a=floor(0.0073*srate); echo_b=floor(0.0047*srate);
-modes=104; board_init(2*modes); wood=2; wood_width=10;
-low=pf_reserve(7); mem_set_values(low,96,140,190,235,290,355,430);
-curve=pf_reserve(9);
-level=pf_gain(slider6); touch=0.08*48000/srate; body_size=body_kind=-1;
-regrip=exp(-1/(0.004*srate));
+strings=pf_reserve(voices*32); paths=pf_path_init(2,1); memset(strings,0,voices*32);
+modes=112; board_init(modes); body_size=kind=-1;
+bridge_modes=60; bridge_bank=pf_reserve(8); bank_room(bridge_bank,bridge_modes);
+bridge_state=pf_reserve(2*bridge_modes); bridge_in=pf_reserve(span);
+memset(bridge_state,0,2*bridge_modes); memset(bridge_in,0,span);
+low=pf_reserve(7); mem_set_values(low,98,190,225,290,360,410,460);
+yield=pf_reserve(7); mem_set_values(yield,0.028,0.0348,0.032,0.038,0.02,0.015,0.012);
+sharp=pf_reserve(7); mem_set_values(sharp,17.9,19.5,19.5,22.8,22.8,22.8,22.8);
+curve=pf_reserve(9); mem_set_values(curve,23.7,18.2,10.7,1.5,-7.24,-15.8,-17.1,-16.5,-15.1);
+open_note=pf_reserve(6); mem_set_values(open_note,40,45,50,55,59,64);
+weight=pf_reserve(6); stiff=pf_reserve(6);
+level=pf_gain(slider6); touch=0.0728*sqrt(srate/48000);
+lift=exp(-1/(0.001*srate)); press=0.331; second=0.192; skin=pf_lowpass(9000);
+bridge=was_left=was_right=scrape=loud=0; asleep=1;
 
 // The radiation curve steps by octaves from 60 Hz. Single modes add a fixed scatter.
 function curve_read(hz) local(x,i) (
   x=max(0,min(7.9999,log(hz/60)/log(2))); i=floor(x);
   curve[i]+(x-i)*(curve[i+1]-curve[i]);
 );
-// Half of the modes are broad and speak with the pluck, the other half ring on as wood.
-// The low ones take turns in direction, so no note falls into a hole between two.
-function body_shape(size,kind) local(k,j,hz,placed,wide,gain) (
-  kind ? mem_set_values(curve,33,50,45,23,15,10,14,11,5) :
-    mem_set_values(curve,34,50,43,25,20,5,5,2,-4);
-  bank_clear(board_l,2*modes); bank_clear(board_r,2*modes);
+// Seven known low notes of the box, then ever denser ones. Each gives way to a push and
+// radiates in a direction of its own.
+function body_shape(size) local(k,hz,placed,wide,part,gain) (
+  bank_clear(board_l,modes); bank_clear(board_r,modes); bank_clear(bridge_bank,bridge_modes);
   k=hz=0;
   loop(modes,
-    hz=k<7 ? low[k] : hz+max(38,hz*0.03)*(0.7+0.6*scatter(k,1));
-    j=0;
-    loop(2,
-      placed=hz*2^((50-size)*0.008)*(1+0.01*j*(2*scatter(k,6)-1));
-      wide=$pi*(j ? wood_width : placed/(k<7 ? 12 : 7+8*scatter(k,2))); // 1/s.
-      gain=10^((curve_read(hz)+(2*scatter(k,3+4*j)-1)*(j ? 4 : 1)-(k<7)*5)/20)*(j ? wood : 1);
-      board_mode(k+j*modes,min(placed,0.47*srate),8.686*wide,
-        placed<0.45*srate ? wide/48000*gain*((k<7 ? 1-k%2 : scatter(k,5))<0.5 ? -1 : 1) : 0,
-        $pi/4+max(0,min(1,log(hz/200)/log(6)))*1.1*(2*scatter(k,4)-1));
-      j+=1;
-    );
+    hz=k<7 ? low[k] : hz+max(38,hz*0.032)*(0.7+0.6*scatter(k,1));
+    placed=hz*2^((50-size)*0.008);
+    wide=placed<0.45*srate ? $pi*placed/(k<7 ? sharp[k] : 34.5*(hz/500)^0.318*10^(0.3*scatter(k,2)-0.15)) : 1000; // 1/s.
+    part=placed<0.45*srate ? 1-exp(-2*wide/srate) : 0;
+    placed=min(placed,0.45*srate);
+    k<bridge_modes ? bank_mode(bridge_bank,k,placed,8.686*wide,
+      part*(k<7 ? yield[k] : 0.00617*(hz/500)^-0.35*(0.3+1.4*scatter(k,7))),0,1);
+    gain=10^((curve_read(hz)+1.43*(2*scatter(k,3)-1))/20)*((k<7 ? k%2 : scatter(k,5)<0.5) ? -1 : 1);
+    board_mode(k,placed,8.686*wide,part*gain,
+      $pi/4+max(0,min(1,log(hz/200)/log(6)))*1.1*(2*scatter(k,4)-1));
     k+=1;
   );
-  body_size=size; body_kind=kind;
+  body_size=size;
+);
+// Push on the bridge and stiffness from the low string to the high one. A finger pulls every
+// string equally hard, so a light one swings further and none is weak. Steel swings its
+// overtones longer, slips off a narrower part of the finger and pulls harder.
+function string_set(steel) (
+  kind=steel;
+  steel ? (
+    mem_set_values(weight,0.62,0.47,0.37,0.28,0.17,0.15); mem_set_values(stiff,0.0212,0.0193,0.0168,0.0228,0.0203,0.0168);
+    treble=98.3; shelf=pf_lowpass(2400); finger=0.000226; thick=-0.466;
+  ) : (
+    mem_set_values(weight,0.55,0.42,0.34,0.42,0.3,0.24); mem_set_values(stiff,0.0181,0.0181,0.0181,0.0278,0.0267,0.0243);
+    treble=315; shelf=pf_lowpass(5100); finger=0.000345; thick=-0.835;
+  );
+  shelf_delay=(1-shelf)/shelf;
 );
 
-// The body drinks from the string wherever one of its own low notes lies close.
-// Those notes bark and fade, their neighbours ring on.
-function body_drain(hz) local(k,f,x,sum) (
-  sum=0; k=0;
-  loop(7,f=low[k]*2^((50-slider7)*0.008); x=12*(hz/f-f/hz); sum+=1/(1+x*x); k+=1;);
-  sum;
+// String: 0 voice+1, 2 period, 3 samples since the pluck, 4 finger width in samples,
+// 5 pluck point as a share of the period, 6 strength, 7 loss, 8 loss of the second direction,
+// 9 treble loss, 10 stiffness, 11 delay of these two at the fundamental, 14..19 paths,
+// 20..21 treble filters, 22..23 stiffness memory, 24 hand on the string in dB per second,
+// 25 push on the bridge, 26 rest of the push that a landing finger took away.
+// The free string that needs the fewest frets takes the note.
+function string_for(p) local(i,s,best,cost,least) (
+  i=0; least=1000;
+  loop(6,
+    s=strings+i*32; cost=p[1]-open_note[i];
+    cost<0 ? cost=100-cost;
+    s[0] ? (s[0]-1)[1]==p[1] ? cost=-1 : (s[0]-1)[0]==1 ? cost+=300;
+    cost<least ? (least=cost; best=s;);
+    i+=1;
+  );
+  best;
 );
-// Slots 16..18 and 20..22 paths, 24..25 loss filters, 26 samples since the pluck,
-// 8 share that the bridge gives back late, 6 and 7 stiffness, 19 and 23 its memory, 27 finger width in samples, 28 pick position, 29 strength, 30 loss, 31 treble loss.
-function string_loss(p) local(hz,w) (
-  hz=p[15]*srate;
-  p[30]=10^(-(2+14*hz/(hz+250)+18*body_drain(hz))*0.5*long*(p[0]==4 ? 1+release/long : 1)/20/hz);
-  p[31]=1-10^(-(slider8 ? steel_loss : 160)*dark*long/20/hz);
-  // A stiff string carries its overtones ahead of the fundamental.
-  p[7]=1+srate*bend/hz; p[6]=(1-p[7])/(1+p[7]);
-  // What it delays the fundamental itself, so the note stays in tune.
-  w=2*$pi*hz/srate; p[7]=1-2*atan2(p[6]*sin(w),1+p[6]*cos(w))/w;
-  // The wooden bridge returns a little of each swing late, so neighbouring overtones die at
-  // different speeds.
-  p[8]=1-10^(-rough*long/20/hz);
-  p[7]+=atan2(p[8]*sin(w*echo_a),1-p[8]+p[8]*cos(w*echo_a))/w;
+function string_pluck(p) local(i,s,buf) (
+  i=0; loop(6,strings[32*i]==p+1 ? strings[32*i]=0; i+=1;);
+  s=string_for(p);
+  s[0] ? (s[0]-1)[0]=0;
+  // The finger lands first and takes most of the old swing away. The bridge follows gently.
+  i=(s-strings)/32; buf=paths+2*path_size*i;
+  loop(2*path_size,buf[0]*=0.12; buf+=1;);
+  s[16]*=0.12; s[19]*=0.12; i=20; loop(4,s[i]*=0.12; i+=1;); s[26]+=0.88*s[25];
+  s[0]=p+1; s[3]=s[24]=0; s[6]=2.3*(p[4]*p[4])^1.2/weight[(s-strings)/32]; p[5]=1;
 );
-function string_pluck(p) local(q) (
-  q=0; loop(voices,q!=p && q[0] && q[1]==p[1] ? q[0]=5; q+=stride;);
-  p[24]=p[25]=p[26]=0;
-  p[27]=max(0.0001*srate,srate*soft*(slider8 ? 0.6 : 1)*2^(1.2-2.4*p[4]*p[4]));
-  p[28]=slider1*0.01; p[29]=(p[4]*p[4])^1.2*(p[15]*srate/250)^0.35;
-  p[5]=1;
+function string_loss(s,i) local(p,hz,w,c,open,fret) (
+  p=s[0]-1; open=(open_note[i]-52)/12; fret=p>=0 ? p[1]-open_note[i] : 0;
+  s[2]=p>=0 ? pf_path_period(p) : 1/pf_note_step(open_note[i],base_hz);
+  hz=srate/s[2]; w=2*$pi/s[2];
+  s[4]=max(1.5,srate*finger*soft*2^(open*thick+1.1-2.4*(p>=0 ? p[4]*p[4] : 0)));
+  s[5]=min(0.5,slider1*0.01*2^(fret/12))/2;
+  // A lifted finger stops the string. A string nobody plays rests against the hand.
+  s[24]+=0.1*((p<0 ? 18.6 : p[0]==4 ? release : 0)-s[24]);
+  s[7]=10^(-(4.84*long*sqrt(hz/200)+s[24])/20/hz);
+  s[8]=10^(-(5.74*long*sqrt(hz/200)+s[24])/20/hz);
+  s[9]=1-10^(-treble*dark*long*2^(open*-0.505)/20/hz);
+  // A stiff string carries its overtones ahead of the fundamental, which must stay in tune.
+  c=1+srate*stiff[i]*2^(fret/18)/hz; c=s[10]=(1-c)/(1+c);
+  s[11]=s[9]*shelf_delay+1-2*atan2(c*sin(w),1+c*cos(w))/w;
 );
-// The finger also knocks on the body and scrapes the string.
-function string_knock(p) local(t) (
-  t=p[26]/(0.005*srate); t<1 ? knock+=touch*p[29]*(1-t)*(1-t)*(0.3*sin(6*t)+4*(rand(2)-1));
-);
-// A finger pulls the string aside and lets go. One bend runs out at once and
-// its mirror image follows after the trip to the bridge and back.
-function string_bump(t,width) (t>0 && t<width ? pf_hann(t/width)*2/width : 0;);
+function string_step(t) (t<=0 ? 0 : t>=1 ? 1 : 0.5-0.5*cos($pi*t););
 function string_bend(q,x,c) local(v) (v=x-c*q[0]; x=c*v+q[0]; q[0]=v; x;);
-function string_late(q,buf,x,period,echo,share) local(at) (
-  at=q[0]-floor(period)-echo; at<0 ? at+=path_size;
-  q[1]>period+echo ? x+share*(buf[at]-x) : x;
-);
-function string_tick(p,buf,period) local(push,a,b,lag) (
-  push=p[29]*(string_bump(p[26],p[27])-string_bump(p[26]-p[28]*period,p[27]));
-  p[26]+=1;
-  lag=p[31]*shelf_delay+p[7];
-  a=pf_path(p+16,buf,period-lag,period);
-  b=pf_path(p+20,buf+path_size,period*1.0006-lag,period);
-  a=string_bend(p+19,a,p[6]); b=string_bend(p+23,b,p[6]);
-  a=string_late(p+16,buf,a,period,echo_a,p[8]); b=string_late(p+20,buf+path_size,b,period,echo_b,p[8]);
-  p[24]+=shelf*(a-p[24]); p[25]+=shelf*(b-p[25]);
-  a=p[30]*(a-p[31]*(a-p[24]))+push;
-  b=(0.65+0.35*p[30])*(b-0.35*p[31]*(b-p[25]))+0.5*push;
-  pf_send(p+16,buf,a); pf_send(p+20,buf+path_size,b);
-  p[5]+=0.002*(abs(a)+abs(b)-p[5]);
-  a+b;
+// A bend runs from the pluck point to the bridge and its mirror image follows after the
+// trip to the other end.
+function string_tick(s,buf,z) local(t,push,a,b) (
+  t=s[3]; push=0;
+  t<2*s[2] && s[0] ? (
+    push=s[6]*(string_step((t-s[5]*s[2])/s[4])-string_step((t-(1-s[5])*s[2])/s[4]));
+    // The finger itself presses and scrapes for six milliseconds.
+    t/=0.006*srate; t<1 ? force+=z*s[6]*(1-t)*(touch*(1-t)*scrape+press*sin($pi*t));
+  );
+  s[3]+=1;
+  a=string_bend(s+22,pf_path(s+14,buf,s[2]-s[11],s[2]),s[10]);
+  b=string_bend(s+23,pf_path(s+17,buf+path_size,s[2]*1.00036-s[11],s[2]),s[10]);
+  s[20]+=shelf*(a-s[20]); s[21]+=shelf*(b-s[21]);
+  a=s[7]*(a-s[9]*(a-s[20]))+push;
+  b=s[8]*(b-0.8*s[9]*(b-s[21]))+0.55*push;
+  pf_send(s+14,buf,a-bridge); pf_send(s+17,buf+path_size,b-second*bridge);
+  s[25]=z*(2*a-bridge+second*2*b); s[26]*=lift;
+  force+=s[25]+s[26];
+  abs(a)+abs(b);
 );
 
 @slider
-soft=0.0009*exp(-0.026*slider2);
+soft=exp(0.026*(50-slider2));
 long=2^((50-slider3)/20); dark=2^((slider4-50)/16);
 release=60000/slider5/7;
-shelf=pf_lowpass(4000); shelf_delay=(1-shelf)/shelf;
-slider7!=body_size || slider8!=body_kind ? body_shape(slider7,slider8);
+slider7!=body_size ? body_shape(slider7);
+slider8!=kind ? string_set(slider8);
 
 @block
 level_target=pf_gain(slider6);
@@ -136,21 +163,32 @@ pf_midi_block();
 @sample
 pf_midi_events();
 level+=layer_slew*(level_target-level);
-p=sum=knock=0; buf=paths;
-loop(voices,
-  p[0] ? (
-    hit=p[14]!=p[3]; period=pf_path_period(p);
-    hit ? string_pluck(p);
-    hit || at==0 ? string_loss(p);
-    string_knock(p); x=string_tick(p,buf,period);
-    p[0]==5 ? (p[29]*=regrip; x*=p[29]; p[29]<0.0001 ? p[0]=0;);
-    p[26]>2*period && p[5]<0.0000001 ? p[0]=0;
-    sum+=x;
+p=0; loop(voices,p[0] ? (asleep=0; p[14]!=p[3] ? string_pluck(p);); p+=stride;);
+spl0=spl1=0;
+!asleep ? (
+  force=i=0; s=strings; buf=paths; scrape+=skin*(rand(2)-1-scrape);
+  loop(6,
+    p=s[0]-1;
+    p>=0 && !p[0] ? (s[0]=0; memset(s+14,0,10););
+    s[3]==0 || at==0 ? string_loss(s,i);
+    x=string_tick(s,buf,weight[i]);
+    s[0] ? (
+      p[5]+=0.002*(x-p[5]);
+      s[3]>2*s[2] && p[5]<0.000001 ? p[0]=0;
+    );
+    s+=32; buf+=2*path_size; i+=1;
   );
-  buf+=2*path_size; p+=stride;
+  bridge_in[at]=force;
+  board_tick(force) ? (
+    bank_turn(bridge_bank,bridge_state,bridge_modes); bank_drive(bridge_bank,bridge_state,bridge_in);
+    memset(bridge_in,0,span);
+  );
+  bridge=bank_read(bridge_bank,bridge_state,bridge_modes)+mem_multiply_sum(bridge_in,bridge_bank[3]+span-1-at,at);
+  // The ear hears how fast the top moves.
+  spl0=(left-was_left)*level*srate/4800; spl1=(right-was_right)*level*srate/4800;
+  was_left=left; was_right=right;
+  loud=max(loud*0.9999,abs(left)+abs(right)); loud<0.0000001 ? asleep=1;
 );
-board_tick(sum+knock);
-spl0=left*level; spl1=right*level;
 
 @gfx 604 260
 ui_begin(604,260,"GUITAR","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);

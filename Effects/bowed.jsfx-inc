@@ -284,6 +284,8 @@ loop(strings,
       pull+=pluck_force*s[31]*(s[30]<pull_time ? 0.5-0.5*cos($pi*s[30]/pull_time)
         : 0.5+0.5*cos($pi*min(1,(s[30]-pull_time)/let_go)));
     );
+    // The hair of a landing bow scrapes, most at first.
+    bounce ? pull+=0.012*exp(-10*s[15])/place*weight*(rand(2)-1);
     // The string rolls under the bow, then springs back.
     s[13]+=(1-exp(-2*$pi*6.5433/s[1]))*(pull-s[13]);
     next=(now+1)&wrap;
