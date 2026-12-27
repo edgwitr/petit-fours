@@ -18,11 +18,11 @@ ui_choice(9,1,0,250,232,150,"Separate");
 <? knob(11,463,238,"Bite","%.0f %%",0); ?>;
 <? knob(10,544,238,"Vibrato","%.0f %%",0); ?>;
 ui_caption(24,283,"Play"); tap_names(322);
-ui_choice(12,0,0,100,268,78,"C1 Arco");
-ui_choice(12,1,0,178,268,82,"D1 Spiccato");
-ui_choice(12,2,0,260,268,82,"E1 Tremolo");
-ui_choice(12,3,0,342,268,82,"F1 Pizz");
-ui_choice(12,4,0,424,268,86,"G1 Harmonic");
-ui_choice(12,5,0,510,268,78,"A1 Glide");
+ui_choice(12,0,0,100,268,78,play_name("C%d Arco"));
+ui_choice(12,1,0,178,268,82,play_name("D%d Spiccato"));
+ui_choice(12,2,0,260,268,82,play_name("E%d Tremolo"));
+ui_choice(12,3,0,342,268,82,play_name("F%d Pizz"));
+ui_choice(12,4,0,424,268,86,play_name("G%d Harmonic"));
+ui_choice(12,5,0,510,268,78,play_name("A%d Glide"));
 // A key has chosen another way than the button.
 play!=slider12 ? (ui_color(); ui_box((play==0 ? 100 : play==5 ? 510 : 96+82*play),300,74,3););

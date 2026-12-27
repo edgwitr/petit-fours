@@ -128,7 +128,7 @@ def host_sections(path):
     """Expose native host sections to simulated input and block instrumentation."""
     if path.stem in ('truffle','rice-pudding'):
         return path.read_text().replace('<? include("capture.jsfx-inc"); ?>', (path.parent/'capture.jsfx-inc').read_text())
-    if path.stem in ('bonbon-violin','bonbon-viola','bonbon-cello'):
+    if path.stem in ('bonbon-violin','bonbon-viola','bonbon-cello','bonbon-contrabass'):
         return re.sub(r'<\? include\("(bowed(?:-panel)?\.jsfx-inc)"\); \?>',
                       lambda m: (path.parent/m[1]).read_text(),path.read_text())
     pattern = r'<\? include\("(' + path.stem + r'-[a-z-]+\.jsfx-inc)"\); \?>'

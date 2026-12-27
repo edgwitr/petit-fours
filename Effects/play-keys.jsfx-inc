@@ -1,9 +1,9 @@
-// Low white keys from C1 choose the way to play for the notes that follow, the black ones
-// tap the body. Import midi and tap first. The host sets play_ways, how many ways it knows.
+// Low white keys choose the way to play for the notes that follow, the black ones tap the
+// body. They start at C1, or at play_first where the instrument itself reaches that low. Import midi and tap first. The host sets play_ways, how many ways it knows.
 @init
-play=0; play_home=-1; rolling=0;
+play=0; play_home=-1; rolling=0; play_first=24;
 function play_for(key,now) (
-  key==24 ? 0 : key==26 ? 1 : key==28 ? 2 : key==29 ? 3 : key==31 ? 4 : key==33 ? 5 : now;
+  key-=play_first; key==0 ? 0 : key==2 ? 1 : key==4 ? 2 : key==5 ? 3 : key==7 ? 4 : key==9 ? 5 : now;
 );
 // The button counts again when it moves or when playback starts.
 function play_block(button) (
@@ -12,5 +12,7 @@ function play_block(button) (
 );
 // Takes the choosing keys out of the voices. Call after each new press.
 function play_keys() local(p,i) (
-  p=0; loop(voices,p[0] && p[1]<36 ? (i=play_for(p[1],play); i<play_ways ? play=i; tap_key(p[1],p[4]*p[4]); p[0]=0;); p+=stride;);
+  p=0; loop(voices,p[0] && p[1]<play_first+12 ? (i=play_for(p[1],play); i<play_ways ? play=i; tap_key(p[1]-play_first,p[4]*p[4]); p[0]=0;); p+=stride;);
 );
+// A button's name with the octave of its key.
+function play_name(form) (sprintf(#play_name,form,play_first/12-1); #play_name;);

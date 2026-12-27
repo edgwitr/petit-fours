@@ -4,7 +4,7 @@ FX 追加画面では全製品が `Petit Fours 機能名 - 採用名` の順で�
 
 旧 Fold からの移行では、旧 Batter の A・B を Hand Mixer の A + B モードの第 2・第 3 パラメーターに設定し直します。
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全100種。Init を除く248種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全101種。Init を除く251種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -34,7 +34,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全1
 | ドラムマシン | Macaron | MIDI や内蔵の 16 ステップでリズムを作る |
 | 物理モデリング | [Bonbon の合奏](#bonbon-の合奏) | 8 つの楽器を 1 曲で聴き比べる |
 | 物理モデリング | [Bonbon Brass、Bonbon Piano、Bonbon Drum](#金管と打弦と膜鳴) | 金管の吹き方、弦や膜を叩く位置を変える |
-| 物理モデリング | [Bonbon Flute、Bonbon Clarinet、Violin、Viola、Cello](#管と擦弦) | 息の強さや弓の動きを変えて持続音を作る |
+| 物理モデリング | [Bonbon Flute、Bonbon Clarinet、Violin、Viola、Cello、Contrabass](#管と擦弦) | 息の強さや弓の動きを変えて持続音を作る |
 | 物理モデリング | [Bonbon Guitar、Bonbon Mallet](#bonbon-guitar-と-bonbon-mallet) | 弦を弾く位置や打楽器の材質を変える |
 | 物理モデリング | [Bonbon Harpsichord](#bonbon-harpsichord) | 爪で弦を弾く鍵盤。弦の組を切り替える |
 | 専用シンセ | [Sugar Plum、Baklava](#sugar-plum-と-baklava) | FM の変調経路、加算合成の倍音を直接調整する |
@@ -249,7 +249,7 @@ Octet の 4 番（Piano）、5 番（Guitar）、7 番（Cello）を順にソロ
 
 [Csardas.RPP](Examples/Csardas.RPP) と [Bourree.RPP](Examples/Bourree.RPP) は Violin、[Sarabande.RPP](Examples/Sarabande.RPP) は Viola の独奏。Bourree では和音から速い動きへ移るところと、最も高い弦に上がったときの音量を聴く。Sarabande では長い音の膨らみと、3〜4 音の和音を崩さずに鳴らせているかを聴く。どちらも抑揚、ビブラート、噛み、弓圧、弓の位置を CC で書いてある。
 
-Violin・Viola・Cello は CC を書かなくても弾き方から表情を付ける。CC を書くと、その項目だけ自動をやめて値どおりに動く。書いた値は次の値まで続き、CC121 で全項目が自動に戻る。
+Violin・Viola・Cello・Contrabass は CC を書かなくても弾き方から表情を付ける。CC を書くと、その項目だけ自動をやめて値どおりに動く。書いた値は次の値まで続き、CC121 で全項目が自動に戻る。
 
 | CC | 項目 | 書かないとき | 0 | 127 |
 |---|---|---|---|---|
@@ -283,6 +283,8 @@ Violin・Viola・Cello は CC を書かなくても弾き方から表情を付�
 **Vibrato** は押さえた音に自動で付く揺れの深さ。小さな揺れが胴の多数の共鳴を横切り、倍音ごとに強弱が動く。この動きが音色を作るので、0 にすると電子音に近づく。開放弦（Cello は C2・G2・D3・A3、Viola はその 1 オクターブ上、Violin は G3・D4・A4・E5）では揺れない。CC1 を書くと自動の揺れと入れ替わる。
 
 [Arco.RPP](Examples/Arco.RPP) は 1 小節目が **Bonbon Cello**、2 小節目が **Bonbon Viola**、3 小節目が **Bonbon Violin**。それぞれ低・中・高音で同じ音型を弾き、4 小節目から重なる。楽器はトラックごとに選ぶ。音域での自動切り替えや発音制限はない。
+
+**Bonbon Contrabass** は E1・A1・D2・G2 の 4 度調弦。譜面ではなく実際に鳴る高さで弾く。最低音の E1 が Cello の奏法の鍵と重なるので、奏法と胴の鍵は 1 オクターブ下の C0（12）から始まる。[Walk.RPP](Examples/Walk.RPP) は Pizz で弾くウォーキングベース。2 小節はベースだけで、3 小節目からドラムとピアノが加わり、最後の 3 音だけ弓に持ち替える。
 
 3 つとも 4 本の弦が 1 つの駒と胴を共有し、弾いていない弦も響く。左右の音も異なる。同じ模型に、それぞれの弦の高さと太さ、胴の大きさと放射を与えている。**Body** を上げると胴が大きくなったように共鳴が下がる。
 
@@ -333,7 +335,7 @@ Violin・Viola・Cello は CC を書かなくても弾き方から表情を付�
 
 Harmonic は、開放弦の 12・7・5 フレットで出せる高さならその弦で鳴り、余韻が長い。ほかの高さは、1 オクターブ下を押さえた弦に触れて鳴らす。強さ 100 を超えると、指で叩いて鳴らしたようにバチンという音が少し混じる。
 
-低い黒鍵は胴を手で叩く。Violin、Viola、Cello も同じ配置で、音は胴の大きさに合わせて変わる。弦の奏法や鳴っている音はそのまま続くので、弾きながら叩ける。
+低い黒鍵は胴を手で叩く。Violin、Viola、Cello も同じ配置（Contrabass は 1 オクターブ下）で、音は胴の大きさに合わせて変わる。弦の奏法や鳴っている音はそのまま続くので、弾きながら叩ける。
 
 | 鍵（MIDI） | 叩き方 | ドラムに例えると |
 |---|---|---|
@@ -864,6 +866,7 @@ Dobos Torte 左下の Factory presets と Sweets 右上の FX + Mods presets か
 | Bonbon Violin | Cantabile, Sul Tasto, Detache |
 | Bonbon Viola | Viola, Spiccato |
 | Bonbon Cello | Arco, Dolce, Marcato |
+| Bonbon Contrabass | Low Bow, Walking Line, Heavy Rosin |
 | Bonbon Mallet | Xylophone, Marimba, Vibraphone, Glockenspiel, Felt Mallet, Xylophone Hard, Glockenspiel Hard |
 | Bonbon Guitar | Nylon, Wire, Mute, Flatpick, Slap String |
 | Bonbon Harpsichord | Single Eight, Double Eight, Full Stops, Lute Stop |

@@ -114,6 +114,7 @@ Patisserie の Hand Mixer は Blend とその変調専用。単体では A/B の
 | [Bonbon Viola](bonbon-viola.jsfx) | Bowed string | — | — | — |
 | [Bonbon Bow](bonbon-bow.jsfx) | Modal bowed string | — | — | — |
 | [Bonbon Cello](bonbon-cello.jsfx) | Bowed string | — | — | — |
+| [Bonbon Contrabass](bonbon-contrabass.jsfx) | Bowed string | — | — | — |
 | [Bonbon Clarinet](bonbon-clarinet.jsfx) | Single reed | — | — | — |
 | [Bonbon Guitar](bonbon-guitar.jsfx) | Plucked string | — | — | — |
 | [Bonbon Mallet](bonbon-mallet.jsfx) | Modal bars | — | — | — |

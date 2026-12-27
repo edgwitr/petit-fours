@@ -1,6 +1,6 @@
 """Tap the body of one string instrument in REAPER and measure the wood.
 
-python3 -B tests/taps.py guitar|violin|viola|cello [sample rate]
+python3 -B tests/taps.py guitar|violin|viola|cello|contrabass [sample rate]
 Close REAPER first. Set REAPER to the executable when it is not on PATH.
 """
 import math
@@ -12,6 +12,8 @@ name = sys.argv[1]
 rate = int(sys.argv[2]) if len(sys.argv) > 2 else 48000
 values = '26 50 50 50 120 -14 50 1' if name == 'guitar' else '50 50 50 30 300 -13 50 0 0 50 50'
 taps = dict(palm=25, thumb=27, fingers=30, knuckle=32, nail=34)
+if name == 'contrabass':
+    taps = {tap: key-12 for tap, key in taps.items()}
 events, starts, clock = [], {}, 0.2
 for velocity in (50, 110, 127):
     for tap, key in taps.items():
@@ -20,7 +22,7 @@ for velocity in (50, 110, 127):
         clock += 1
 rolls = clock
 for i in range(16):
-    events += [(clock, 0x90, 25+2*(i % 2), 127), (clock+0.05, 0x80, 25+2*(i % 2), 0)]
+    events += [(clock, 0x90, taps['palm']+2*(i % 2), 127), (clock+0.05, 0x80, taps['palm']+2*(i % 2), 0)]
     clock += 0.07
 length = clock+1.5
 left, right = render('bonbon-'+name, values, events, length, rate)

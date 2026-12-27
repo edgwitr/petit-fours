@@ -1,6 +1,6 @@
-"""Render Bonbon Violin, Viola or Cello in REAPER and measure the result.
+"""Render Bonbon Violin, Viola, Cello or Contrabass in REAPER and measure the result.
 
-python3 -B tests/bowed.py violin|viola|cello [sample rate]
+python3 -B tests/bowed.py violin|viola|cello|contrabass [sample rate]
 Close REAPER first. Set REAPER to the executable when it is not on PATH.
 These checks find broken notes. They do not judge how the instrument sounds.
 """
@@ -10,7 +10,7 @@ import sys
 from rendered import render
 
 name = sys.argv[1]
-up = dict(cello=0, viola=12, violin=19)[name]  # Every note is written for the cello.
+up = dict(contrabass=-8, cello=0, viola=12, violin=19)[name]  # Every note is written for the cello.
 rate = int(sys.argv[2]) if len(sys.argv) > 2 else 48000
 ON, OFF, CC = 0x90, 0x80, 0xb0
 still = '50 50 50 70 60 -10 50 0 0 0 50'  # Vibrato 0
@@ -36,7 +36,8 @@ for pair in pairs:
 chord = clock
 events += [(clock, ON, 67, 90), (clock, ON, 59, 90), (clock+1.2, OFF, 67, 0), (clock+1.2, OFF, 59, 0)]
 clock += 2.6
-strokes, repeated = clock, (43, 50, 57, 64)*3
+# A low bass needs longer windows, so it plays these at the cello's pitch.
+strokes, repeated = clock, tuple(n-up if name == 'contrabass' else n for n in (43, 50, 57, 64))*3
 for i, note in enumerate(repeated):
     events += [(clock+0.23*i, ON, note, 80), (clock+0.23*(i+1), OFF, note, 0)]
 clock += 0.23*len(repeated)
@@ -95,7 +96,7 @@ for i, note in enumerate(notes):
 steps = [level(ladder+1.4*i+0.4, ladder+1.4*i+0.9) for i in range(4)]
 print('Velocity 20/45/80/127:', *(f'{v:.1f}' for v in steps))
 assert all(b-a > 2 for a, b in zip(steps, steps[1:]))
-before, quiet, after, low, reset = (level(swell+t, swell+t+0.4) for t in (0.55, 1.55, 2.7, 3.75, 4.9))
+before, quiet, after, low, reset = (level(swell+t, swell+t+0.2) for t in (0.75, 1.75, 2.97, 3.95, 5.1))
 print(f'CC11 127/0/127/30/reset: {before:.1f} {quiet:.1f} {after:.1f} {low:.1f} {reset:.1f}')
 assert quiet < before-15 and low < before-6 and abs(after-before) < 3 and abs(reset-before) < 3
 # A slur keeps the bow moving. A new stroke turns it round.
@@ -128,12 +129,13 @@ side = sum((a-b)**2 for a, b in zip(left, right))/sum(a*a+b*b for a, b in zip(le
 print(f'Stereo difference {side:.3f}, peak {max(map(abs, left+right)):.2f}, tail {level(length-0.5, length):.0f} dB')
 assert 0.01 < side < 1 and max(map(abs, left+right)) < 1 and level(length-0.5, length) < -60
 
-# The white keys from C1 choose the way to play. Every way starts from silence here.
+# The low white keys choose the way to play. Every way starts from silence here.
+low = 12 if name == 'contrabass' else 0
 ways = dict(arco=24, spiccato=26, tremolo=28, pizzicato=29, harmonic=31, glide=33)
 events, starts = [], {}
 clock = 0.2
 for way, key in ways.items():
-    events += [(clock, ON, key, 100), (clock+0.05, OFF, key, 0)]
+    events += [(clock, ON, key-low, 100), (clock+0.05, OFF, key-low, 0)]
     starts[way] = clock+0.1
     # A harmonic is almost a pure tone. This one lies clear of the valleys of all three bodies.
     note = 71 if way == 'harmonic' else 57

@@ -30,7 +30,7 @@ out_pin:Right
 
 @init
 pf_midi_init(8,16,0);
-lowest=55; pitch=2.6; modes=84;
+lowest=55; interval=7; pitch=2.6; modes=84;
 open_pole=0.03; finger_pole=0.1; bridge_pole=0.16; // At 48 kHz.
 air_init(0.3); bow_weight=0.36; evenness=0.7; fine=4; sway=1.5; flow=0.45; blunt=5; open_strings=0;
 string_impedance=pf_reserve(4); mem_set_values(string_impedance,1,0.85,0.72,0.65);
