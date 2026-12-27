@@ -35,7 +35,7 @@ pf_midi_init(12,16,0);
 lowest=28; keys=69; strings=6; top_hz=min(9000,0.45*srate);
 open=pf_reserve(6); mem_set_values(open,40,45,50,55,59,64);
 wire=pf_reserve(24); mem_set_values(wire,
-  3,2.4,2,8,5,3, 3,3,3.5,5,6,8, 9,6.5,5,4.5,4,3.2, 0,0,0,0,0,0);
+  3,2.4,2,8,5,3, 3,3,3.5,5,6,8, 29,18,12,9,6.5,4.2, 0,0,0,0,0,0);
 edge_hz=1500; edges=pf_reserve(5); mem_set_values(edges,-0.6,0.45,0.7,0,-0.2);
 spots=pf_reserve(2); mem_set_values(spots,0.25,0.07);
 speaker=pf_reserve(6); mem_set_values(speaker,90,4900,120,2,2400,8);

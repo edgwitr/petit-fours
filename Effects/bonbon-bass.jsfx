@@ -36,7 +36,7 @@ lowest=24; keys=50; strings=4; top_hz=min(9000,0.45*srate); play_first=12;
 open=pf_reserve(4); mem_set_values(open,28,33,38,43);
 wire=pf_reserve(16); mem_set_values(wire,
   10,7,5,4, 4,5,6,7, 14,12,10,9, 0,0,0,0);
-edge_hz=400; edges=pf_reserve(5); mem_set_values(edges,-1.7,-0.6,0.35,-0.7,-0.8);
+edge_hz=400; edges=pf_reserve(5); mem_set_values(edges,-1,-0.3,0.45,-0.7,-0.5);
 spots=pf_reserve(2); mem_set_values(spots,0.18,0.09);
 speaker=pf_reserve(6); mem_set_values(speaker,38,6500,90,2,900,1);
 <? include("electric.jsfx-inc"); ?>

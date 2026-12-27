@@ -24,7 +24,7 @@ level=pf_gain(slider6); body_size=-1; tap_init(body_low,pitch);
 // The white keys below the instrument choose one for the next notes.
 play=slider12; play_ways=6; last_string=0;
 glide_rate=pf_slew(0.05); contact=0.11*pitch^-0.25; scrape=0.3*max(1,pitch^-2); // A thick string takes more to roughen.
-pull_time=0.006; let_go=0.001/pitch; pluck_force=8; pluck_loss=2.8*pitch^0.4; bounce_loss=1;
+pull_time=0.006; let_go=0.001/pitch; pluck_force=8; pluck_loss=2.8*pitch^0.4; bounce_loss=1; pluck_place=0.2; rustle=rub_low=rub_top=0; rustle_long=0.3;
 stroke=-1; sounded_at=-srate; register=0; last_press=stroked_at=pressed_at=bridge=force_1=force_2=hair=tremor=clock=0;
 function pole(a) (a^(48000/rate););
 static_grip=0.91306; sliding_grip=0.38561; slip_speed=0.15813; twist=0.7377; bend_loss=0.005377;
@@ -184,7 +184,7 @@ age!=last_press ? (
 hair+=hair_rate*(rand(2)-1-hair); grain=hair*hair_gain;
 tremor+=tremor_rate*((rand(2)-1)*tremor_gain-tremor);
 p=0; loop(voices,p[0]==4 ? p[0]=0; p+=stride;);
-force=0; s=string; line=paths; i=0;
+force=rub=0; s=string; line=paths; i=0;
 loop(strings,
   p=s[3];
   s[10]=string_alive(s);
@@ -236,7 +236,7 @@ loop(strings,
   // A harmonic swings in four parts, so a light, fast bow covers more of each, and the
   // touching finger soaks up the overtones. It takes nothing back from the body.
   soft=s[29]==4;
-  soft ? (place=min(0.3,4*place); corner=exp(-3.5/s[1]);) : s[29]==3 ? (place=0.2; corner=0;);
+  soft ? (place=min(0.3,4*place); corner=exp(-3.5/s[1]);) : s[29]==3 ? (place=pluck_place; corner=0;);
   now=at;
   loop(fine,
     from_nut=path_read(line,now,period*(1-place)-1);
@@ -292,6 +292,11 @@ loop(strings,
     line[next]=up+0.5*pull; line[path+next]=down+0.5*pull;
     now=next;
   );
+  // The skin rubs off the winding, then the string brushes the fingerboard as it swings by.
+  rustle && s[10] && s[29]==3 && s[30]>=pull_time && s[15]<1 ? (
+    s[20]+=1/s[1]; age_s=s[15]-pull_time;
+    rub+=s[31]*(exp(-age_s/0.006)+rustle_long*exp(-age_s/0.07)*max(0,cos(2*$pi*s[20]))^2);
+  );
   s+=32; line+=2*path; i+=1;
 );
 at=next; force/=fine;
@@ -302,5 +307,9 @@ loop(modes,
   m[1]=m[0]; m[0]=v;
   left+=m[5]*v; right+=m[6]*v; bridge+=m[7]*v;
   m+=8;
+);
+rub || abs(rub_top)>0.0000001 ? (
+  rub*=rustle*(rand(2)-1); rub_low+=pf_lowpass(1200)*(rub-rub_low); rub_top+=pf_lowpass(2500)*(rub-rub_low-rub_top);
+  left+=rub_top; right+=rub_top;
 );
 tap_tick(); spl0=(left+tap_left*0.5)*level; spl1=(right+tap_right*0.5)*level;

@@ -37,8 +37,8 @@ body_low=pf_reserve(7); mem_set_values(body_low,60,71.3,100.9,113.2,134.7,160.1,
 curve_hz=pf_reserve(15); mem_set_values(curve_hz,45,65,90,130,185,265,375,530,750,1060,1500,2120,3000,4500,7500);
 curve_db=pf_reserve(15); mem_set_values(curve_db,-20.0,-6.2,-9.3,0.0,-4.4,-14.2,-8.8,-12.2,-16.4,-13.9,-14.2,-22.6,-26.2,-28.7,-17.9);
 <? include("bowed.jsfx-inc"); ?>
-// Thick strings leave the finger just as sharply, and a bounced note fades even sooner than a plucked one.
-let_go=0.0005; bounce_loss=2*pluck_loss;
+// The soft side of the finger, high up over the fingerboard: a round, short note with a good deal of skin and wood in it.
+let_go=0.0015; pluck_place=0.3; pluck_loss=3.8; rustle=0.3; rustle_long=0.45; bounce_loss=4.6;
 
 @gfx 604 374
 strcpy(#ui_hint,"CC1 Vibrato    CC11 Bow    CC16 Bite    CC17 Pressure    CC18 Contact");
