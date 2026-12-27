@@ -70,8 +70,8 @@
 - [x] [Contrabass](DEVELOPMENT-HISTORY.md#contrabass2026-12-27) を Walk で試聴する。
 - [x] [Electric と Bass](DEVELOPMENT-HISTORY.md#electric-と-bass2026-12-27) は言うことなしの評価。
 - [x] [Guitar のハーモニクス](DEVELOPMENT-HISTORY.md#ギターのハーモニクス2026-12-27)は OK の評価。
-- [ ] [Saxophone](DEVELOPMENT-HISTORY.md#saxophone2026-12-27) を Dusk で試聴する。
-- [ ] 96 kHz で Saxophone が約 3 dB 大きくなる放射の計算を直す。評価済みの管楽器の音も動くので、試聴と一緒に進める。
+- [ ] [Saxophone の音色と CC](DEVELOPMENT-HISTORY.md#saxophone-の音色と吹き方2026-12-27) を Dusk で再試聴する。うなりは良い評価。
+- [ ] 管楽器の放射が最初の 1 サンプルを落とす件を、Saxophone 以外でも直す。評価済みの音が動くので、試聴と一緒に進める。
 - [ ] 生のドラム（キック、スネア、シンバル）を作る。
 - [ ] 次の楽器の候補にハンマーダルシマー。
 - [ ] [Cello の噛みと引き継ぎ](DEVELOPMENT-HISTORY.md#cello-の噛みと引き継ぎ2026-12-26)は、CC なしの PreludePlain で目標の 70 点。全 CC の Prelude は採点待ち。
