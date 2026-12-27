@@ -3,6 +3,7 @@
 // The host sets unrest, how much the fast shiver of the breath reaches the tone,
 // wind_drift, how much the pitch wanders, wind_scoop, how far below it a note starts, and
 // wind_rush and wind_chiff, how loud the air in the pipe is and how much it bursts.
+// wind_keys is how loud the pads are when they slap on their holes, 0 for an instrument without.
 // one_pipe=1 when a tongued note takes over the pipe that still rings, as on a real
 // instrument, and the fingers switch its length at once instead of bending it.
 @init
@@ -21,6 +22,7 @@ function wind_init(lines,factor) local(i) (
   wander_rate=pf_lowpass(3); wander_gain=sqrt(6/wander_rate);
   wind_shiver=0; shiver_rate=pf_lowpass(14); shiver_gain=unrest*sqrt(6/shiver_rate);
   level=pf_gain(slider6);
+  wind_pads=wind_pad=pad_dark=wind_slap=0; pad_fall=1-pf_slew(0.006); pad_rate=pf_lowpass(1100);
 );
 // The body of a wind instrument is a smooth radiation curve in octaves from 60 Hz.
 // The modes overlap and share one sign, so they add up instead of cancelling.
@@ -43,6 +45,8 @@ function wind_block() (
   level_target=pf_gain(slider6);
   pf_midi_block();
 );
+// The further the fingers go, the more pads move, and never two at the same moment.
+function wind_finger(leap) (wind_pads=min(5,floor(1.3+0.35*leap+rand(1.4))); wind_pad_wait=0;);
 function wind_begin(p,w) local(q,z,from,last,line,slur) (
   from=last=0; q=0; z=pipes;
   wind_clock-wind_pressed>0.03*srate ? loop(voices,
@@ -68,6 +72,7 @@ function wind_begin(p,w) local(q,z,from,last,line,slur) (
   );
   // The note speaks a little below its pitch and below full strength, never twice the same.
   one_pipe && !slur ? w[39]=wind_scoop*(rand(1)+rand(1));
+  wind_keys ? wind_finger(from ? 17.3*abs(log(pf_pitch(p)*w[37])) : 0);
   w[1]=p[3]; w[4]=0; wind_pressed=wind_clock;
 );
 // Sets breath, period, puff (tongue transient) and air (noise),
@@ -102,6 +107,10 @@ function wind_begin_sample() (
   level+=layer_slew*(level_target-level);
   wind_wander+=wander_rate*(pf_noise()*wander_gain-wind_wander);
   wind_shiver+=shiver_rate*(pf_noise()*shiver_gain-wind_shiver);
+  wind_pads>0 && (wind_pad_wait-=1)<=0 ? (
+    wind_pad=0.5+rand(0.8); wind_pads-=1; wind_pad_wait=(0.004+rand(0.016))*srate;
+  );
+  wind_pad*=pad_fall; pad_dark+=pad_rate*(pf_noise()*wind_pad-pad_dark); wind_slap=wind_keys*pad_dark;
 );
 // The returning wave. After a change of fingers the old length fades out while the new one fades in.
 function wind_return(w,length) local(q,x,f) (
