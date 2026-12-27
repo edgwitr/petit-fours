@@ -1,0 +1,97 @@
+desc:Petit Fours Conical reed - Bonbon Saxophone
+options:gmem=PetitFoursTheme
+tags: instrument conical reed
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Breath (%)",50,0,100,1,"");
+control(2,"Reed (%)",50,0,100,1,"");
+control(3,"Growl (%)",0,0,100,1,"");
+control(4,"Attack (ms)",35,5,500,1,":log");
+control(5,"Release (ms)",80,20,1000,1,":log");
+control(6,"Level (dB)",-12,-48,0,1,"");
+control(7,"Vibrato (%)",35,0,100,1,"");
+control(8,"Tongue (%)",40,0,100,1,"");
+control(9,"Instrument",0,0,1,1,"{Alto,Tenor}");
+?>
+import math.jsfx-inc
+import osc.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import waveguide.jsfx-inc
+import bank.jsfx-inc
+import wind.jsfx-inc
+import air.jsfx-inc
+import panel.jsfx-inc
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+// A cone cut off at the mouthpiece. The reed feels the long pipe and, beside it, a short
+// one as long as the missing tip. Both return the wave inverted, so all partials sound
+// and the pressure drops once a period for as long as a trip through the tip.
+@init
+unrest=0.05; wind_rush=0.03; wind_chiff=15; one_pipe=1; wind_scoop=0.01; wind_drift=0.4; wind_init(2,1); air_init(0.4);
+vibrato_swell=0.1; vibrato_cents=25; reed=pf_lowpass(6000); reed_lag=0.3+0.0000192*srate;
+curve=pf_reserve(9); board_init(58); kind=-1; hum=0;
+
+// The tenor is the alto a fourth lower.
+function sax_shape() local(i) (
+  kind=slider9; size=kind ? 4/3 : 1; tip_time=0.0008*srate*size; holes=900/size;
+  mem_set_values(curve,0,-5,-2,0,3,2,1,1,-1);
+  i=0; kind ? loop(8,curve[i]+=0.415*(curve[i+1]-curve[i]); i+=1;);
+  wind_radiate(58);
+);
+
+@slider
+kind!=slider9 ? sax_shape();
+
+@block
+wind_block();
+
+@sample
+wind_begin_sample();
+// The growl is the player's own voice, sung into the pipe along with the note.
+hum+=(118+6*wind_wander+10*wind_shiver)/size/srate; hum-=floor(hum); voiced=sin(2*$pi*hum)+0.5*sin(4*$pi*hum+1);
+p=sum=0; w=pipes;
+loop(voices,
+  p[0] ? (
+    wind_tick(p,w) || at==0 ? wind_loss(w,holes,0.95);
+    q=w+16; short=period/(2.8+period/tip_time);
+    w[26] ? w[26]+=layer_slew*(short-w[26]) : w[26]=short;
+    back=wind_return(w,max(2,1.0025*period-w[26]-w[14]-reed_lag));
+    w[20]+=w[13]*(back-w[20]); back=-0.95*w[20];
+    tip=-0.98*pf_path(w+23,w[0]+path_size,max(2,w[26]),period);
+    // The mouth is tuned to the note as well. Without that push a low note jumps to its octave.
+    press=(0.32+0.43*breath^1.3)*(0.75+0.005*slider1)*min(1,breath*12)*(1+0.0045*w[10]*voiced)
+      +0.3*breath*sin(turn)+0.004*breath*air+0.15*start;
+    w[21]+=reed*(w[22]-press-w[21]);
+    open=(0.4+0.006*(100-w[9]))*(1+0.12*wind_shiver)*max(0,1+w[21]);
+    drop=press-back-tip;
+    flow=0.5*sign(drop)*open*(sqrt(open*open+4*abs(drop))-open);
+    w[22]=back+tip+flow;
+    rush=wind_air(w);
+    pf_send(q,w[0],w[22]-back+0.3*rush); pf_send(w+23,w[0]+path_size,w[22]-tip);
+    // The open holes let out the wave in the pipe and the puffs of the reed. Blown softly,
+    // the reed never quite closes and its puffs lose their edges.
+    x=w[22]-tip+4*flow; w[19]+=min(1,(200+12000*breath^3)*2*$pi/srate)*(x-w[19]);
+    sum+=w[19]*min(1,3*breath)*(0.3+0.85*breath)+1.3*rush;
+  );
+  p+=stride; w+=40;
+);
+board_tick(sum); air_tick();
+spl0=left*level; spl1=right*level;
+
+@gfx 604 260
+strcpy(#ui_hint,"CC1 Vibrato    CC11 Breath    CC16 Tongue    CC17 Reed    CC18 Growl");
+ui_begin(604,260,"SAXOPHONE","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
+ui_choice(9,0,0,14,54,144,"Alto");
+ui_choice(9,1,0,158,54,144,"Tenor");
+ui_panel(14,94,576,128);
+<? knob(1,50,158,"Breath","%.0f %%",0); ?>;
+<? knob(2,122,158,"Reed","%.0f %%",0); ?>;
+<? knob(3,194,158,"Growl","%.0f %%",0); ?>;
+<? knob(4,266,158,"Attack","%.0f ms",1); ?>;
+<? knob(5,338,158,"Release","%.0f ms",1); ?>;
+<? knob(8,410,158,"Tongue","%.0f %%",0); ?>;
+<? knob(7,482,158,"Vibrato","%.0f %%",0); ?>;
+<? knob(6,554,158,"Level","%.0f dB",0); ?>;

@@ -4,7 +4,7 @@ FX 追加画面では全製品が `Petit Fours 機能名 - 採用名` の順で�
 
 旧 Fold からの移行では、旧 Batter の A・B を Hand Mixer の A + B モードの第 2・第 3 パラメーターに設定し直します。
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全103種。Init を除く259種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全104種。Init を除く263種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -34,7 +34,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全1
 | ドラムマシン | Macaron | MIDI や内蔵の 16 ステップでリズムを作る |
 | 物理モデリング | [Bonbon の合奏](#bonbon-の合奏) | 8 つの楽器を 1 曲で聴き比べる |
 | 物理モデリング | [Bonbon Brass、Bonbon Piano、Bonbon Drum](#金管と打弦と膜鳴) | 金管の吹き方、弦や膜を叩く位置を変える |
-| 物理モデリング | [Bonbon Flute、Bonbon Clarinet、Violin、Viola、Cello、Contrabass](#管と擦弦) | 息の強さや弓の動きを変えて持続音を作る |
+| 物理モデリング | [Bonbon Flute、Bonbon Clarinet、Bonbon Saxophone、Violin、Viola、Cello、Contrabass](#管と擦弦) | 息の強さや弓の動きを変えて持続音を作る |
 | 物理モデリング | [Bonbon Guitar、Electric、Bass、Mallet](#bonbon-guitar-と-bonbon-mallet) | 弦を弾く位置や打楽器の材質を変える |
 | 物理モデリング | [Bonbon Harpsichord](#bonbon-harpsichord) | 爪で弦を弾く鍵盤。弦の組を切り替える |
 | 専用シンセ | [Sugar Plum、Baklava](#sugar-plum-と-baklava) | FM の変調経路、加算合成の倍音を直接調整する |
@@ -297,10 +297,13 @@ Violin・Viola・Cello・Contrabass は CC を書かなくても弾き方から�
 
 管の独奏は 3 曲。[Allemande.RPP](Examples/Allemande.RPP) は Flute で、低い音から高い音への跳躍と息継ぎを聴く。[Capriccio.RPP](Examples/Capriccio.RPP) は Clarinet で、低音域と高音域を素早く行き来してもスラーがつながるかを聴く。[Napolitaine.RPP](Examples/Napolitaine.RPP) は Brass の Trumpet で、弱く軽い舌の切り方から最後の強い速吹きまでを聴く。[Quatuor.RPP](Examples/Quatuor.RPP) は金管 4 種の四重奏で、Trumpet、Horn、Trombone の順に主役が移り、最後に全員で締める。[Promenade.RPP](Examples/Promenade.RPP) は Trumpet のフォルテの独奏で始まり、金管五重奏が答える。強く吹いたときの輝きを聴く。[Triomphe.RPP](Examples/Triomphe.RPP) はフォルティシモの合奏。強さ 90 を超えるあたりから、音量だけでなく音色が割れるように明るくなる。CC11 も最大近くまで上げると、さらに高い帯域が煌めく。CC11 が息、CC1 が揺れ、CC16 が舌の強さ。
 
+[Dusk.RPP](Examples/Dusk.RPP) は Saxophone のためのバラード。前半はアルトで、しゃくり上げる長い音と音の終わりの落としを聴く。後半はテナーに交代し、0:24 と 0:30 の長い音に CC18 でうなりを混ぜる。最後の 2 小節は二声。
+
 [Serenade.RPP](Examples/Serenade.RPP) は 108 BPM の 4 小節。最初の旋律を 1 番の笛、次の小節で 2 番のシングルリードが同じ強弱で吹く。後半は二声に分かれる。3 番をソロにすると、弓の切り返しが聴き取りやすい。
 
 - **Bonbon Flute** は開いた管の端で息が左右に振れる。**Air** は息のざらつき、**Edge** は息の当て方のずれで、上げると偶数倍音が増える。
 - **Bonbon Clarinet** はリードが閉じかけながら振れ、奇数倍音が目立つ。強く吹くとリードが管を塞ぎ、上の倍音が増える。**Reed** は音の詰まり方、**Bore** は管の明るさ。
+- **Bonbon Saxophone** は Alto と Tenor を選べる。リードはクラリネットと同じ種類で、管が円錐なので偶数倍音も鳴る。弱く吹くと小さく丸い音になり、強く吹くと上の倍音が増える。**Reed** はリードの閉じやすさ。**Growl** は吹きながら声を出すうなりで、CC18 でも動かせる。しゃくりと音の終わりの落としはピッチベンドで書く。
 - **Bonbon Brass** は Trumpet、Trombone、Horn、Tuba を選べる。唇が 1 周期に 1 回だけ息を通し、強く吹くほど通る時間が短くなって輝きが増す。**Lips** は唇の締め方、**Bell** は管の明るさ。
 - **Violin、Viola、Cello** は弓の位置から駒と弦の端へ向かう二つの波を使う。Viola で Speed と Pressure を交互に動かす。Contact を下げるほど駒寄りになる。弓圧と速度の組み合わせによって音がかすれたり途切れたりする。
 
@@ -808,7 +811,7 @@ REAPER からは Output、グループ A の ADSR、Macro 1〜8 を操作でき�
 
 Glacerie 左下の Factory presets から Filter Bloom、Parallel Swings、Glass Ring、Warm Echo、Sidechain Duck、Folded Resonance、Worn Reel、Drum Punch、Reverse Scatter、Rotary Vowels、Stepped Filter、Beat Pump、Half Beat Gate、High Band Drive、Soft to Fold、Key Pump、MIDI Pump、Curve Sweep を選べる。Empty rack は全レーンを空にする。
 
-**77 製品・259 音色**は REAPER の FX 画面上部のプリセット欄から選ぶ。一覧の名前には `PF ` が付く。初期値に戻すには Reset to factory default を選ぶ。編集した音色は「+」の Save preset で別名保存しておくと、配布音色の更新と区別できる。
+**78 製品・263 音色**は REAPER の FX 画面上部のプリセット欄から選ぶ。一覧の名前には `PF ` が付く。初期値に戻すには Reset to factory default を選ぶ。編集した音色は「+」の Save preset で別名保存しておくと、配布音色の更新と区別できる。
 
 音色が表示されないときは JSFX と同じ場所に対応するファイル（例 `peanut-brittle.jsfx.rpl`）があるか確認し、「+」の Import preset library から読み込む。同名の自作音色を残すには Import with new name を選ぶ。
 
@@ -889,6 +892,7 @@ Glacerie 左下の Factory presets から Filter Bloom、Parallel Swings、Glass
 | Bonbon Drum | Tom, Skin, Kettle |
 | Bonbon Flute | Silver, Bamboo, Fife |
 | Bonbon Clarinet | Cane, Velvet Reed, Bite |
+| Bonbon Saxophone | Alto, Tenor, Subtone, Growl |
 | Bonbon Violin | Cantabile, Sul Tasto, Detache |
 | Bonbon Viola | Viola, Spiccato |
 | Bonbon Cello | Arco, Dolce, Marcato |

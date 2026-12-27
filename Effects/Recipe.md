@@ -116,6 +116,7 @@ Patisserie の Hand Mixer は Blend とその変調専用。単体では A/B の
 | [Bonbon Cello](bonbon-cello.jsfx) | Bowed string | — | — | — |
 | [Bonbon Contrabass](bonbon-contrabass.jsfx) | Bowed string | — | — | — |
 | [Bonbon Clarinet](bonbon-clarinet.jsfx) | Single reed | — | — | — |
+| [Bonbon Saxophone](bonbon-saxophone.jsfx) | Conical reed | — | — | — |
 | [Bonbon Guitar](bonbon-guitar.jsfx) | Plucked string | — | — | — |
 | [Bonbon Electric](bonbon-electric.jsfx) | Electric guitar | — | — | — |
 | [Bonbon Bass](bonbon-bass.jsfx) | Electric bass | — | — | — |

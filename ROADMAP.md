@@ -68,8 +68,11 @@
 - [x] Guitar の胴を叩く音は OK の評価。
 - [x] [Violin・Viola・Cello の胴を叩く音](DEVELOPMENT-HISTORY.md#弦楽器の胴を叩く2026-12-27)は実用に足る評価。
 - [x] [Contrabass](DEVELOPMENT-HISTORY.md#contrabass2026-12-27) を Walk で試聴する。
-- [ ] [Electric と Bass](DEVELOPMENT-HISTORY.md#electric-と-bass2026-12-27) のリズムギターの[カットの長さ](DEVELOPMENT-HISTORY.md#アンプを-lava-cake-に統合2026-12-27)を Volt で試聴する。
+- [x] [Electric と Bass](DEVELOPMENT-HISTORY.md#electric-と-bass2026-12-27) は言うことなしの評価。
 - [x] [Guitar のハーモニクス](DEVELOPMENT-HISTORY.md#ギターのハーモニクス2026-12-27)は OK の評価。
+- [ ] [Saxophone](DEVELOPMENT-HISTORY.md#saxophone2026-12-27) を Dusk で試聴する。
+- [ ] 96 kHz で Saxophone が約 3 dB 大きくなる放射の計算を直す。評価済みの管楽器の音も動くので、試聴と一緒に進める。
+- [ ] 生のドラム（キック、スネア、シンバル）を作る。
 - [ ] 次の楽器の候補にハンマーダルシマー。
 - [ ] [Cello の噛みと引き継ぎ](DEVELOPMENT-HISTORY.md#cello-の噛みと引き継ぎ2026-12-26)は、CC なしの PreludePlain で目標の 70 点。全 CC の Prelude は採点待ち。
 - [ ] [Violin・Viola](DEVELOPMENT-HISTORY.md#独奏曲と擦弦の音量差2026-12-26) は Bourree と Sarabande で試聴する。Viola は実録がなく、胴の特性は推定。音量を揃える仕組みが良ければ Cello にも使う。
