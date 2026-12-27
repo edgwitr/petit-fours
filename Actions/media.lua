@@ -205,7 +205,7 @@ end
 M.impulse=impulse
 local readers={truffle=tape,['rice-pudding']=tape,['rocky-road']=multisample,
   sweets=rack,patisserie=rack,['cream-horn']=function(s) return {wave(s:sub(5))} end}
-local irHosts={['baked-alaska']=true,['dobos-torte']=true,sweets=true}
+local irHosts={['baked-alaska']=true,['dobos-torte']=true}
 M.irHosts=irHosts
 local names={sweets='Sweets',patisserie='Patisserie',['dobos-torte']='Dobos Torte',
   truffle='Truffle',['rice-pudding']='Rice Pudding',['rocky-road']='Rocky Road',
@@ -223,15 +223,9 @@ function M.scan(path,visit)
       if (f:read('l') or ''):match('^%s*>') and (f:read('l') or ''):match('^%s*<JS_SER%s*$') then
         local data=decode(f:lines())
         if irHosts[host] then
-          local _,body=M.irLink(data)
-          data=body or data
-          local ir,rest=impulse(data)
-          if ir then
-            if visit(ir,host,number) then return end
-            data=rest
-          end
-        end
-        if reader then
+          local ir=impulse(data)
+          if ir and visit(ir,host,number) then return end
+        else
           for _,asset in ipairs(reader(data) or {}) do
             if visit(asset,host,number) then return end
           end

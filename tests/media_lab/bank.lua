@@ -7,7 +7,7 @@ end
 reaper={file_exists=function(path) return read(path)~=nil end}
 local m=dofile('Actions/pantry.lua')
 local function check(src,dest,want,pack)
-  assert(m.convert(dir..src..'.rpl',dir..dest..'.rpl',dir,'Pantry',pack,dir..'Pool')==4)
+  assert(m.convert(dir..src..'.rpl',dir..dest..'.rpl',dir,'Pantry',pack,dir..'Pool')==2)
   assert(read(dir..dest..'.rpl')==read(dir..want..'.rpl'))
 end
 -- Embedded data has no stem. Simulate EnumerateFiles for the known fixture entries.
@@ -24,4 +24,4 @@ check('Mixed','Packed','Portable',true)
 check('Mixed','Extracted','Light',false)
 check('Extracted','Repacked','Portable',true)
 check('Packed','Reextracted','Light',false)
-print('Four sample/IR combinations, both directions and round trips byte-identical')
+print('Embedded and linked samples, both directions and round trips byte-identical')

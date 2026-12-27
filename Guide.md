@@ -13,7 +13,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全1
 | 入口 | 内容 |
 | --- | --- |
 | [Examples](Examples/README.md) | Macaron や Bonbon のデモ曲と、目的別の操作例 |
-| [Recipe](Effects/Recipe.md) | 単体版、共通ラック、Sweets 発音部、Patisserie の対応と端子一覧 |
+| [Recipe](Effects/Recipe.md) | 単体版、Dobos Torte、Sweets 発音部、Patisserie の対応と端子一覧 |
 | [開発ロードマップ](ROADMAP.md) | 製品ごとの設計方針、開発順、完了条件、[実装記録](DEVELOPMENT-HISTORY.md) |
 | [GUI 確認リスト](GUI-CHECKS.md) | REAPER で試す操作と期待する結果 |
 | [エフェクト一覧と実装計画](Effects/FX.md) | 単体版、Dobos Torte、Sweets の機能差と追加候補 |
@@ -406,7 +406,7 @@ CC1 は弦を押さえた指の揺れで、上げるほど幅が広がり、少�
 
 ## 帯域とステレオ
 
-[GingerSnap.RPP](Examples/GingerSnap.RPP) は Macaron のビートに Dobos Torte の **Drum Punch** をかけたデモ。再生しながら Mix を 0% と 100% で切り替えて聴き比べる。Dobos Torte と Sweets の **Factory presets** からも呼び出せる。
+[GingerSnap.RPP](Examples/GingerSnap.RPP) は Macaron のビートに Dobos Torte の **Drum Punch** をかけたデモ。再生しながら Mix を 0% と 100% で切り替えて聴き比べる。Dobos Torte の **Factory presets** からも呼び出せる。
 
 | マクロ | 上げるとどうなるか |
 | --- | --- |
@@ -435,7 +435,7 @@ CC1 は弦を押さえた指の揺れで、上げるほど幅が広がり、少�
 
 - **Rainbow Cake** は左右のパワーを平均したスペクトラム。グラフにカーソルを置いて周波数とレベルを読む。Hold で表示を止め、Live で戻る。下限は −120、−96、−60 dBFS から選ぶ。
 - **Loudness Meter Peak/RMS/LUFS (Cockos)** で True Peak、LUFS-M・S・I を確認する。Soundcheck は再生開始時にリセットする設定。旧 Scale を使った曲では Scale をこの標準 FX に差し替え、Peak を true peak にする。
-- **Shortbread** は直流や超低域をカットする。**Hummingbird Cake** は電源ハムの基本波とその倍音を狙う。**Blancmange** は左右を連動させた 8 帯域のエキスパンダーで、小さな音を抑える。余韻が途切れる場合は Range を下げる。3 種とも単体、Dobos Torte、Sweets で使える。
+- **Shortbread** は直流や超低域をカットする。**Hummingbird Cake** は電源ハムの基本波とその倍音を狙う。**Blancmange** は左右を連動させた 8 帯域のエキスパンダーで、小さな音を抑える。余韻が途切れる場合は Range を下げる。3 種とも単体と Dobos Torte で使える。
 
 [名前と役割の一覧](Effects/Names.md) ・ [FX の対応表](Effects/FX.md)
 
@@ -453,7 +453,7 @@ Baked Alaska の IR、Truffle のサンプル、Cream Horn の編集波形は、
 
 ### Baked Alaska で外部 IR を使う
 
-単体版は波形表示、Dobos Torte と Sweets は選択した Baked Alaska の編集パネルに WAV をドロップする。Model が File に切り替わる。[Pantry Sync](Actions/README.md#pantry) が動いていれば、取り込んだ IR を Pantry に保存して、曲の保存後に Media にもコピーする。同期停止中や取り込み失敗時は元の WAV が必要。ラック内の File は同じ IR を共有する。
+単体版は波形表示、Dobos Torte は選択した Baked Alaska の編集パネルに WAV をドロップする。Model が File に切り替わる。[Pantry Sync](Actions/README.md#pantry) が動いていれば、取り込んだ IR を Pantry に保存して、曲の保存後に Media にもコピーする。同期停止中や取り込み失敗時は元の WAV が必要。ラック内の File は同じ IR を共有する。
 
 差し替えは新しい WAV を再ドロップする。読み込み失敗時は直前の素材を保持し、素材がなければ原音を通す。既存の埋め込み IR はそのまま開ける。Pantry に移すには同期を有効にして再ドロップする。
 
@@ -475,7 +475,7 @@ Baked Alaska の IR、Truffle のサンプル、Cream Horn の編集波形は、
 
 - 65 点の間は直線でつながる。中央は無音を保つため 0 に固定。ダブルクリックでその点を 0 に戻す。**Mirror right to left** で右半分の符号を反転して左半分に写す。
 - **Drive**（+6 dB）で入力を調整し、**Mix**（100%）で原音と混ぜ、**Output**（−6 dB）で全体の音量を合わせる。曲線の変更は 5 ms で切り替える。4 倍オーバーサンプリングと直流除去を使用し、原音も含めて 16 サンプル遅れる。
-- Dobos Torte と Sweets では **Shaper - Churro** を追加し、**Draw >** で描画、**< Main** でつまみに戻る。曲線はスロットごとに保存される。
+- Dobos Torte では **Shaper - Churro** を追加し、**Draw >** で描画、**< Main** でつまみに戻る。曲線はスロットごとに保存される。
 - **Shape → Copy A here / Copy B here** は選んだ 1 枚を端の曲線で上書きする。端を描き直しても 1、2 は変わらない。**Rebuild 1 and 2 from A and B** を選ぶと 1 と 2 の編集内容を捨て、現在の両端から作り直す。
 - **Curve Sweep** は Macro 1 を上げると Soft、Asymmetric、Linear、Fold を順に通る。
 - **Soft to Fold** は Macro 1 に Morph を割り当てたプリセット。0% から 100% へ上げると Soft から Fold へ移る。独自に割り当てる場合は **Draw >** の Morph の下の **+ Mod** からマクロや LFO を選ぶ。
@@ -501,7 +501,7 @@ Dobos Torte の Fudge を選び、REDUCTION で圧縮量を確認できる。Mac
 自分のトラックで試す手順
 
 1. 和音を鳴らすトラックを 4 チャンネルにする。低音側の 1/2 から和音側の 3/4 に音声を送り、MIDI は送らない。
-2. 単体の Fudge で **Duck** を選ぶ。Dobos Torte と Sweets では Fudge の名前の右にある **Main** を **Key 3/4** に切り替える。
+2. 単体の Fudge で **Duck** を選ぶ。Dobos Torte では Fudge の名前の右にある **Main** を **Key 3/4** に切り替える。
 3. Threshold を下げて沈み込みを深くし、Release で戻る速さを決める。デモの単体 Fudge は比較用にバイパスしてある。試すときはラック側の Fudge をオフにする。
 
 キックの頭からベースを下げるには、キックをベース側の 3/4 に送り、Fudge で **Instant 3/4** を選ぶ。単体では Duck を読み込んだ後で切り替える。ラックでは Fudge の検出メニューから選ぶ。キーの左右で大きい方のピークを使い、先読みなしでそのサンプルから両チャンネルを同じ量だけ下げる。
@@ -516,7 +516,7 @@ Instant では Attack の設定を保持したまま無効にする。Release �
 
 ## 音色と動き
 
-Dobos Torte と Sweets の **Factory presets** からも両方のラックを呼び出せる。
+Dobos Torte の **Factory presets** からも両方のラックを呼び出せる。
 
 | トラック | Macro 1 | Macro 2 | Macro 3 | Macro 4 |
 | --- | --- | --- | --- | --- |
@@ -539,11 +539,11 @@ Low より小さな音を Upward で持ち上げ、High より大きな音を Do
 
 120 Hz と 2.5 kHz で 3 帯域に分け、それぞれ −36 dB 以下を持ち上げ、−18 dB 以上を抑える。Depth は初期値 40%。余韻やノイズが目立つ場合は Upward を下げる。Tone を上げると低域が下がり高域が上がる。Depth 0% で Tone も無効になり、Output 0 dB なら原音に戻る。
 
-どちらも Time を上げると反応と戻りが遅くなる。Output は最後の音量調整に使う。Dobos Torte と Sweets では **Up-down comp - Marshmallow** と **OTT comp - Nanaimo Bar** を選ぶ。
+どちらも Time を上げると反応と戻りが遅くなる。Output は最後の音量調整に使う。Dobos Torte では **Up-down comp - Marshmallow** と **OTT comp - Nanaimo Bar** を選ぶ。
 
 ## Cotton Candy
 
-キックの立ち上がりやベースの輪郭を変える位相分散 FX。単体と Dobos Torte・Sweets の FX レーンで使える。**Center** で遅らせたい周波数を選び、**Q** を上げるとその周辺の遅れが長くなる。単体版の下段には中心周波数での群遅延を表示する。上限はサンプルレートの 45%。
+キックの立ち上がりやベースの輪郭を変える位相分散 FX。単体と Dobos Torte で使える。**Center** で遅らせたい周波数を選び、**Q** を上げるとその周辺の遅れが長くなる。単体版の下段には中心周波数での群遅延を表示する。上限はサンプルレートの 45%。
 
 初期値は 600 Hz、Q 1。まず原音を混ぜずに試す。設定が一定なら周波数ごとの振幅は保たれるが、波形のピークは変わる。並列で原音を足すと位相差で一部の帯域が弱まる。低域で余韻が長すぎる場合は Q を下げる。
 
@@ -578,11 +578,11 @@ Factory presets で Parallel Swings（A の後で B と C を並列処理）、G
 - A〜D の 4 レーンは左から右へ、各レーン内は上から下へ進む。上部の境界ボタンをクリックすると、その左右が **Serial**（直列）と **Parallel**（並列）で切り替わる。左下の SIGNAL FLOW で全体を確認できる。
 - 並列で結んだレーンは同じ入力を受け、次の直列レーンの手前で合流する。たとえば B+C と C+D を選ぶと A の出力が B、C、D に分かれる。空のレーンは原音を通す。
 - **Weight** は並列グループ内の混合比。100 と 100 は半々、100 と 50 は 2 対 1。全て 0 ならそのグループは無音。旧 2 レーン形式の内部設定は読み込めない。
-- **3 Band** は Dobos Torte と Sweets で共通。A が低域、B が中域、C が高域を受け持つ。3 つの出力を足し、D（Post）で全体を処理する。例えば A に Fudge、C に Creme Brulee、D に Florentine を置くと、低域を圧縮し、高域だけ歪ませ、最後に全体のピークを抑えられる。空の B は中域をそのまま通す。
+- **3 Band** では A が低域、B が中域、C が高域を受け持つ。3 つの出力を足し、D（Post）で全体を処理する。例えば A に Fudge、C に Creme Brulee、D に Florentine を置くと、低域を圧縮し、高域だけ歪ませ、最後に全体のピークを抑えられる。空の B は中域をそのまま通す。
 - 上部の **200 Hz** と **3600 Hz** を上下にドラッグして分割点を動かす。低側は 40〜1000 Hz、高側は 1200〜10800 Hz。緩やかに分けるので境界付近の音は隣の帯域にも入る。各レーン下の **Low / Mid / High** は 0〜200% の音量。0% でその帯域を消し、100% で等倍。ダブルクリックで初期値に戻る。
 - **3 Band** をオフにすると以前の Serial / Parallel と Weight に戻る。どちらのモードでも同じ FX を使う。分割点、各帯域の音量、モードはプロジェクトに保存される。Factory presets からラックを読み込むとその設定に切り替わる。
 - **+ Add mod** で Whisk（LFO）、Muffin Tin、Pastry Brush、Kitchen Scale を合計 6 基まで追加できる。A〜F の空き枠を順に使う。x で削除すると、その枠を参照する FX と Kitchen Scale の接続も外れる。
-- **LFO** は名前を押すと波形を拡大し、Hz / beats、Phase、Bi / Uni を編集できる。Sweets の Global と同じ操作で、全レーンが同じタイミングで揺れる。
+- **LFO** は名前を押すと波形を拡大し、Hz / beats、Phase、Bi / Uni を編集できる。全レーンが同じタイミングで揺れる。
 - **Muffin Tin** は 1〜16 ステップ、**Pastry Brush** は 64 点の曲線。名前で編集画面を開き、ドラッグで描く。ダブルクリックで 1 点、Clear で全体を中央に戻す。beats を上下にドラッグして 1 周を 0.25〜16 拍に設定する。初期設定の Song では再生中は曲位置に同期し、停止中も進む。Done で一覧に戻る。
 - **Kitchen Scale** の A と B は Zero、Macro 1〜8、自分より前の枠から選ぶ。掛け算、足し算、引き算、最小、最大、平均に対応。マクロは 0〜1、波形と演算結果は −1〜1。Kitchen Scale を重ねて複数の変調元を 1 つのノブに送れる。
 - **+ Mod** で変調元を選び、深さの右の **+** で最大 4 つまで重ねる。**Edit** で一覧を開き、各行の深さを正負の両方向にドラッグする。**Del** はその行だけ解除する。短い縦線は変調後の値を示す。数値は上下ドラッグ、Shift で微調整、ダブルクリックで初期化。
@@ -590,21 +590,21 @@ Factory presets で Parallel Swings（A の後で B と C を並列処理）、G
 
 ### Beat Pump と Half Beat Gate
 
-Dobos Torte の **Factory presets** または Sweets の **FX + Mods presets** で選ぶ。どちらも外部キーを使わず、曲の拍に合わせて Cream Puff の Gain を動かす。初期周期は四分音符 1 拍。
+Dobos Torte の **Factory presets** で選ぶ。どちらも外部キーを使わず、曲の拍に合わせて Cream Puff の Gain を動かす。初期周期は四分音符 1 拍。
 
 - **Beat Pump** は拍頭で音量を約 10% まで下げ、拍の 4 分の 3 をかけて元に戻す。Pastry Brush A の曲線を描き替えると戻り方が変わる。下がりすぎる場合は Cream Puff の変調量を −90% から 0% に近づける。
 - **Half Beat Gate** は拍の前半を通し、後半を閉じる。Muffin Tin A の 2 ステップを編集して開閉のパターンを変えられる。
 
 ### Key Pump と MIDI Pump
 
-不規則なキックに合わせるときは、両ラックで次のプリセットを使える。Pastry Brush A を開くと左上で **Song / Key 3/4 / MIDI** を選べる。外部入力の場合、指定した拍数だけ曲線を 1 回読み、変調量 0 で待つ。途中で次の入力を受けると先頭からやり直す。深さは Cream Puff の変調量で調整する。
+不規則なキックに合わせるときは、次のプリセットを使える。Pastry Brush A を開くと左上で **Song / Key 3/4 / MIDI** を選べる。外部入力の場合、指定した拍数だけ曲線を 1 回読み、変調量 0 で待つ。途中で次の入力を受けると先頭からやり直す。深さは Cream Puff の変調量で調整する。
 
 - **Key Pump** はキックのトラックからラックのあるトラックへ音声 1/2 → 3/4 のセンドを作る。左右どちらかのピークが −24 dBFS に達すると開始。両方が −40 dBFS 未満で 30 ms 続くと再び検出できる。長い余韻で次のキックを拾えない場合は短いキー信号か MIDI を使う。
-- **MIDI Pump** は全チャンネルのベロシティが正のノートオンで開始。Dobos Torte は MIDI を後段にも渡す。Sweets では同じノートで音源も鳴る。トリガーだけを別系統にしたいときは Key Pump を使う。
+- **MIDI Pump** は全チャンネルのベロシティが正のノートオンで開始。MIDI は後段にも渡す。音源と同じトラックなら、弾いたノートがそのままトリガーになる。トリガーだけを別系統にしたいときは Key Pump を使う。
 
 ### Stepped Filter で試す
 
-Dobos Torte の **Factory presets** または Sweets 右上の **FX + Mods presets** から **Stepped Filter** を選ぶ。音を通して Macro 1 をゆっくり上げる。Muffin Tin A の 8 ステップと Macro 1 を Kitchen Scale B で掛けた値が Chiffon Cake の Cutoff を動かす。Macro 1 を 0 に戻すとカットオフの動きだけが止まり、Pastry Brush C の曲線による Resonance の変化は残る。
+Dobos Torte の **Factory presets** から **Stepped Filter** を選ぶ。音を通して Macro 1 をゆっくり上げる。Muffin Tin A の 8 ステップと Macro 1 を Kitchen Scale B で掛けた値が Chiffon Cake の Cutoff を動かす。Macro 1 を 0 に戻すとカットオフの動きだけが止まり、Pastry Brush C の曲線による Resonance の変化は残る。
 
 ## 変調を試す
 
@@ -743,24 +743,35 @@ Butter、Cream、Sugar、Filo、Rice の間では Ring と Linear FM を使え�
 
 ### グループで音を重ねる
 
-**+ Group** で新しいグループを作る。行頭の文字で所属を変え、Up / Down で同じグループ内を並べ替える。Chiffon Cake、Financier、Crepe Suzette は同じグループ内で上にある音源にかかる。発振器の接続は別のグループに移しても残る。グループごとに ADSR、Gain、Pan と出力先を設定できる。To FX は共有ラックへ、Direct はラックを通さず出力する。
+**+ Group** で新しいグループを作る。行頭の文字で所属を変え、Up / Down で同じグループ内を並べ替える。Chiffon Cake、Financier、Crepe Suzette は同じグループ内で上にある音源にかかる。発振器の接続は別のグループに移しても残る。グループごとに ADSR、Gain、Pan と出力先を設定できる。**Out 1/2** と **Out 3/4** は別々の出力で、片方だけにエフェクトをかけられる。**Mod only** は音を出さず変調にだけ使う。
+
+### エフェクトをかける
+
+Sweets は音源だけを担当する。エフェクトは FX チェーンで Sweets の後ろに **Dobos Torte** か単体の FX を挿す。Sweets のマクロでエフェクトも動かすには、両方のマクロをつなぐ。
+
+1. Dobos Torte の Macro 1 を少し動かし、**Param → Parameter modulation/MIDI link** を開く。
+2. **Link from MIDI or FX parameter** で Sweets の **Macro 1** を選ぶ。
+3. Sweets の Macro 1 を回すと、音源のノブと Dobos Torte のノブが一緒に動く。
+
+組み合わせを保存するには FX Browser の **Save FX chain** を使う。リンクも一緒に入る。
+
+Out 3/4 はトラックを 4 チャンネルにすると使える。Dobos Torte は 1/2 だけを加工して 3/4 をそのまま通すので、原音のまま残したいグループを 3/4 に出し、別のトラックへセンドして混ぜる。
 
 ### 変調を割り当てる
 
 GEN のノブ下の **+ Mod** から変調元を選ぶ。リンクは各ノブ 4 本まで。編集画面で符号付きの深さを決め、Direct を別の変調元に変えると、その値で深さを調節できる。下段で変調元を選び **Assign** からノブを指定してもよい。Macros の targets で割り当て先に移動できる。
 
-REAPER からは Output、グループ A の ADSR、Macro 1〜8、Dobos Torte Mix と IR 設定を操作できる。行のパラメーターを自動化する場合はマクロに割り当てる。
+REAPER からは Output、グループ A の ADSR、Macro 1〜8 を操作できる。行のパラメーターを自動化する場合はマクロに割り当てる。
 
 ### LFO の選び方
 
 | 変調元 | 周期・同期 | 波形 | 位相・極性 | 打鍵時の動き | 送れる先 |
 | --- | --- | --- | --- | --- | --- |
 | RACK C〜H | 0.01〜32 Hz または 0.125〜16 拍 | 基本 5 種と Draw | Phase、Bi / Uni | Free または Voice / Note | 音源 |
-| GLOBAL + FX A〜F | 0.05〜20 Hz または 0.25〜16 拍 | 基本 5 種 | 同上 | Global。全声で連続 | 音源と合算後の FX |
 
 右下の一覧で LFO を選ぶ。速さは上下ドラッグ、波形は名前をクリック。単位を押すと Hz と beats が切り替わる。切り替え後は表示された値で周期を調整する。
 
-**Free** は全声が同じタイミングで揺れる。**Voice / Note** は和音をずらして弾くと音ごとに揺れ始める。**Global** は打鍵でリセットせず、同じ波形で音源と FX の両方を動かせる。どの LFO も beats はテンポに追従し、曲位置には固定しない。
+**Free** は全声が同じタイミングで揺れる。**Voice / Note** は和音をずらして弾くと音ごとに揺れ始める。合算後のエフェクトを揺らすには Dobos Torte の Whisk を使う。どの LFO も beats はテンポに追従し、曲位置には固定しない。
 
 **LFO IN** は RACK の LFO / Draw ごとに 1 入力。変調したい側を選び、**+ Source** から別の LFO、Draw、Step、ランダム Hold を選ぶ。Voice / Note なら Env や声別の LFO / Draw も使える。自己参照と循環する候補は表示しない。
 
@@ -792,11 +803,11 @@ REAPER からは Output、グループ A の ADSR、Macro 1〜8、Dobos Torte Mi
 
 ## FACTORY プリセット
 
-開発中のシンセは初期値から音を作り、REAPER の FX プリセットかプロジェクトに保存する。Sweets v16 では旧 Matrix の Output 変調を廃止した。全体の音量は Output を直接自動化する。
+開発中のシンセは初期値から音を作り、REAPER の FX プリセットかプロジェクトに保存する。Sweets v17 はエフェクトを持たず、以前のパッチは読み込まない。全体の音量は Output を直接自動化する。
 
-Dobos Torte 左下の Factory presets と Sweets 右上の FX + Mods presets から Filter Bloom、Parallel Swings、Glass Ring、Warm Echo、Sidechain Duck、Folded Resonance、Worn Reel、Drum Punch、Reverse Scatter、Rotary Vowels、Stepped Filter、Beat Pump、Half Beat Gate、High Band Drive、Soft to Fold、Key Pump、MIDI Pump、Curve Sweep を選べる。Empty rack は全レーンを空にする。
+Dobos Torte 左下の Factory presets から Filter Bloom、Parallel Swings、Glass Ring、Warm Echo、Sidechain Duck、Folded Resonance、Worn Reel、Drum Punch、Reverse Scatter、Rotary Vowels、Stepped Filter、Beat Pump、Half Beat Gate、High Band Drive、Soft to Fold、Key Pump、MIDI Pump、Curve Sweep を選べる。Empty rack は全レーンを空にする。
 
-**74 製品・222 音色**は REAPER の FX 画面上部のプリセット欄から選ぶ。一覧の名前には `PF ` が付く。初期値に戻すには Reset to factory default を選ぶ。編集した音色は「+」の Save preset で別名保存しておくと、配布音色の更新と区別できる。
+**77 製品・259 音色**は REAPER の FX 画面上部のプリセット欄から選ぶ。一覧の名前には `PF ` が付く。初期値に戻すには Reset to factory default を選ぶ。編集した音色は「+」の Save preset で別名保存しておくと、配布音色の更新と区別できる。
 
 音色が表示されないときは JSFX と同じ場所に対応するファイル（例 `peanut-brittle.jsfx.rpl`）があるか確認し、「+」の Import preset library から読み込む。同名の自作音色を残すには Import with new name を選ぶ。
 

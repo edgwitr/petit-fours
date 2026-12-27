@@ -82,7 +82,7 @@ def dependents(library):
 
 assert dependents('capture.jsfx-inc') == {'truffle.jsfx','rice-pudding.jsfx'}
 assert dependents('impulse.jsfx-inc') == {
-    'baked-alaska.jsfx', 'sweets.jsfx', 'dobos-torte.jsfx'}
+    'baked-alaska.jsfx', 'dobos-torte.jsfx'}
 for name in modules:
     source = native_source.source(fx / name)
     assert re.search(r'^options:.*gmem=PetitFoursTheme$',source,re.M), name

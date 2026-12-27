@@ -7,13 +7,13 @@ header='desc:Sweets Group QA'
 source=host_sections(fx/'sweets.jsfx')
 head,body=source.split('@block')
 block,body=body.split('@sample')
-sample,ui=body.split('@gfx 1330 830')
+sample,ui=body.split('@gfx 900 807')
 head=header+'\n'+head.split('\n',1)[1]
 # Run the actual block and sample paths deterministically, with no live MIDI.
 test=r'''
 @sample
 spl0=spl1=0;
-@gfx 1330 830
+@gfx 900 807
 function expect(ok,msg) (
   qa_total+=1;
   ok ? qa_pass+=1 : (strcat(#qa_error," "); strcat(#qa_error,msg););
@@ -35,7 +35,7 @@ function expect(ok,msg) (
     qa_l=qa_r=0;
     loop(floor(srate*0.10),
       SAMPLE
-      qa_l+=abs(spl0); qa_r+=abs(spl1);
+      qa_l+=abs(spl2); qa_r+=abs(spl1);
     );
     !qa_phase ? (
       expect(qa_l>0.01 && qa_r>0.01 && 0[0] && 0[32],"chord");
@@ -46,11 +46,11 @@ function expect(ok,msg) (
     ) : expect(0[0]==4 && qa_r>0.01,"release");
     qa_phase+=1;
   );
-  // Duo routes A direct and B through stereo Pavlova. Test voices before its tail.
+  // A goes to outputs 3/4 and B to 1/2.
   qa_l=qa_r=0;
   loop(256,
     SAMPLE
-    qa_l+=abs(bypass_l); qa_r+=abs(sum_r);
+    qa_l+=abs(sum_3); qa_r+=abs(sum_r);
   );
   expect(!qa_l && qa_r>0.001 && !group_states[0] && group_states[24]==4,"separate");
   loop(ceil(2*srate), SAMPLE );
@@ -60,14 +60,14 @@ function expect(ok,msg) (
   expect(0[1]==58 && group_states[26]==0[3],"steal");
   pf_midi_event(176,120,0);
   loop(1, SAMPLE );
-  expect(!bypass_l && !bypass_r && !sum_l && !sum_r && !display_age,"silence");
+  expect(!sum_3 && !sum_4 && !sum_l && !sum_r && !display_age,"silence");
   qa_a[5]=-22; qa_b[5]=20;
   gen_sel=2; sliderchange(-1);
 );
 '''
 code = (head+test.replace('BLOCK',block.replace('pf_midi_block();','')).replace('SAMPLE',sample)+ui+'''
 ui_ink(); sprintf(#qa_report,"Group QA %d/%d %s",qa_pass,qa_total,#qa_error);
-ui_text(512,813,#qa_report,3,1);
+ui_text(640,800,#qa_report,3,1);
 ''')
 trial = LocalProject('GroupQA')
 trial.muted('GroupQA', [trial.block('charlotte-groups-check.jsfx', code)])

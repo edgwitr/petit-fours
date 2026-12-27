@@ -1,6 +1,6 @@
 # Recipe ｜ モジュール対応表
 
-単体 JSFX と各ホストの対応一覧。数字はホストごとの保存 ID。共通ラックは Dobos Torte と Sweets で使える。
+単体 JSFX と各ホストの対応一覧。数字はホストごとの保存 ID。共通ラックは Dobos Torte で使える。
 Sweets 発音部は対応する行の種類を示す。Butter と Coconut は単体版と設定範囲が異なる。固定端子の Bowl、MIDI、Plate は表から除く。
 
 単体の Lamington、Cream Horn、Truffle に対応する素材名は Coconut、Cream、Chocolate。Sugar Plum、Baklava、Rice Pudding はそれぞれ Sugar、Filo、Rice の設定を細かく編集できる独立音源。[素材と楽器の対応](Names.md#音源の命名)も参照。

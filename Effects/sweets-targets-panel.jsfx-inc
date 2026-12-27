@@ -1,5 +1,5 @@
 function charlotte_targets_view() local(source,i,j,q,id,k,v,inputs,at) (
-  candy_targets_begin(249,170);
+  candy_targets_begin(34,170);
   source=targets_macro;
   source ? (
     i=0; loop(pf_stack_count(lane),
@@ -24,7 +24,7 @@ function charlotte_targets_view() local(source,i,j,q,id,k,v,inputs,at) (
       );
       i+=1;
     );
-    // Local rack use 9..16 for macros. FX use 1..8.
+    // The modules of the rack count macros from 9.
     i=0; loop(6,
       q=mods+68*i; inputs=charlotte_inputs(q[0]); j=1;
       loop(inputs,
@@ -37,7 +37,7 @@ function charlotte_targets_view() local(source,i,j,q,id,k,v,inputs,at) (
       );
       i+=1;
     );
-    candy_targets(source);
+    ui_targets_end("No targets for this macro.");
   );
 );
 // A clock change must never silently sever a link or mix voices.
@@ -69,7 +69,7 @@ function charlotte_grid() local(i,x,row,hot,j,n) (
       candy_button(660,562,206,#browse,0) ? (
         targets_macro=ui_selected-7; targets_page=table_zoom=0;
       );
-    ) : ui_text(684,575,ui_arm ? (ui_page==2 ? "Choose a GEN knob or FX badge" : "Synth only   /   FX receives Macros + Global") : "Select a source to assign",1,1);
+    ) : ui_text(684,575,ui_arm ? "Choose a GEN knob" : "Select a source to assign",1,1);
     ui_page!=3 ? (
       i=ui_page==2 ? 0 : 3; x=72;
       loop(8-i,

@@ -35,7 +35,7 @@ function pf_stack_unlink(base,first,last) local(v,at,i,src,via_id) (
     v+=8;
   );
 );
-function pf_stack_source(id) (id>=1 && id<=28 && (id<=14 || id>=18););
+function pf_stack_source(id) (id>=1 && id<=28 && (id<=8 || id>=18););
 function pf_stack_restore(base) local(v,i,seen) (
   v=base+144;
   loop(80,
@@ -113,13 +113,12 @@ function pf_stack_prepare(q,k) (
   <? stack_emit(stack_prepare_pass); ?>
 );
 // Snapshot once per block. Do not follow a partially edited list in @sample.
-// 1..8 macros, 9..14 shared FX sources, 18..22 synth sources, 23..28 rack.
-// Each row belongs to the fastest clock required by any of its links.
+// 1..8 macros, 18..22 synth sources, 23..28 rack.
 function pf_stack_watch_size() (1+16*48;);
 // The watch list snapshots only rows with moving sources. Each record
 // holds a plan pointer, seven raw controls and five groups of four source/depth pairs.
-function pf_stack_compile(base,plan,states,sources,watch) local(n,id,q,b,kind,v,w,list,last,j) (
-  watch[0]=watch[pf_stack_watch_size()]=0;
+function pf_stack_compile(base,plan,states,sources,watch) local(n,id,q,b,kind,v,w,last,j) (
+  watch[0]=0;
   n=0;
   while(n<16 && base[n]>=1 && base[n]<=16) (
     id=floor(base[n]); q=pf_stack_row(base,id); kind=q[0];
@@ -130,10 +129,9 @@ function pf_stack_compile(base,plan,states,sources,watch) local(n,id,q,b,kind,v,
     last=j=0;
     loop(20,last=max(last,max(v[j]&31,v[j]>>5)); j+=2;);
     last>8 ? (
-      list=watch+(last>14 ? pf_stack_watch_size() : 0);
-      w=list+1+48*list[0];
+      w=watch+1+48*watch[0];
       w[0]=plan; memcpy(w+1,q,7); memcpy(w+8,v,40);
-      list[0]+=1;
+      watch[0]+=1;
     );
     last ? pf_stack_modulate(plan,kind,v,sources);
     pf_stack_prepare(plan,kind);

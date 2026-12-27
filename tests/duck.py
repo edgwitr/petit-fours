@@ -1,10 +1,10 @@
-"""Compare PF Duck and instant detection in Fudge and both rack hosts."""
+"""Compare PF Duck and instant detection in Fudge and the rack."""
 from native_source import fx, probe_source
 from probe_project import LocalProject
 
 trial = LocalProject('Duck')
 blocks = []
-for stem in ('fudge', 'dobos-torte', 'sweets'):
+for stem in ('fudge', 'dobos-torte'):
     code = probe_source((fx/(stem+'.jsfx')).read_text(), 'desc:Duck QA '+stem)
     standalone = stem == 'fudge'
     setup = '''slider1=-32; slider2=8; slider3=1; slider4=210;
@@ -28,7 +28,7 @@ qa_bad+=!!qa_hidden!=(qa_mode==2);
 qa_mode==1 && qa_i>srate*0.22 ? (qa_mode=2; qa_i=0;);
 '''+setup,1)
     point = 'key_peak=' if standalone else 'box.pf_box_render('
-    audio = 'yl=0.25; yr=-0.125;' if stem=='sweets' else 'spl0=0.25; spl1=-0.125;'
+    audio = 'spl0=0.25; spl1=-0.125;'
     code = code.replace(point,'''
 spl2=qa_i==64 ? -0.5 : 0;
 spl3=qa_i==64 ? 1 : 0;

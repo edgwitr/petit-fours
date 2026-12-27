@@ -13,6 +13,13 @@ qa_case>=2 ? (
 );
 reset_state=1;
 '''
+# Eight held notes through 8 saws, then 8 more with a filter between them.
+layers = '''
+pf_midi_event(176,120,0); memset(lane,0,pf_stack_size());
+loop(8*qa_case,pf_stack_add(lane,1); qa_case==2 && pf_stack_count(lane)<16 ? pf_stack_add(lane,3););
+pf_groups_init(groups); lane_reset=1;
+qa_j=0; loop(8,pf_midi_event(144,48+qa_j,100); qa_j+=1;);
+'''
 pastry = '''
 !qa_case ? (
   pastry_empty(model); slider3=1; pastry_transport(1);
@@ -25,9 +32,10 @@ def bench(name, body):
     block, sample = tail.split('@sample')
     block = block.replace('pf_midi_block();','').replace('play_state&1','1')
     sample = re.sub(r'\bspl([01])\b',r'qa_s\1',sample)
-    setup = pastry if name=='patisserie' else rack
+    setup = {'patisserie':pastry,'sweets':layers}.get(name,rack)
     size = 'state+pf_box_cells()' if name=='dobos-torte' else 'pf_next_cell'
-    labels = ['Empty','12 loose','Reconnect'] if name=='patisserie' else ['Empty','F only','24 Chiffon Cake','24 Conversation Tart']
+    labels = {'patisserie':['Empty','12 loose','Reconnect'],'sweets':['Empty','8 saws','16 filtered saws']}.get(name,
+        ['Empty','F only','24 Chiffon Cake','24 Conversation Tart'])
     return init, f'''
 !qa_done ? (
   !qa_pass ? ({setup});

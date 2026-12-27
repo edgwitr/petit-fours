@@ -98,7 +98,7 @@ function charlotte_clock_input(i,y) local(v,j,n,pick) (
       v[2]=!v[2]; ui_click=0; ui_changed();
     );
     v[2] ? (ui_dim(); ui_text(808,y+13,"Rising edge",3,1);) :
-      candy_drag(v+1,754,y,110,-1,0,0);
+      candy_percent(v+1,754,y,110,-1,0);
   ) : (
     ui_dim(); ui_text(755,y+13,"Rate or restart from RACK",1,1);
   );

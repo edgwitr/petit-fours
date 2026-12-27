@@ -49,6 +49,7 @@ import dobos-torte-mod.jsfx-inc
 import dobos-torte.jsfx-inc
 import panel.jsfx-inc
 import link-panel.jsfx-inc
+import layer-panel.jsfx-inc
 import pattern-panel.jsfx-inc
 import impulse-panel.jsfx-inc
 import transfer-panel.jsfx-inc

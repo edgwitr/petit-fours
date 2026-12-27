@@ -17,7 +17,7 @@ qa_loaded &= pf_stack_row(lane,1)[6]==8 && pf_stack_row(lane,2)[6]==4;
 ''','''
 memset(lane,0,pf_stack_size()); charlotte_add(8+qa_j);
 pf_stack_row(lane,1)[6]=qa_code;
-qa_n=pf_stack_compile(lane,lane_plan,lane_states,fx_src+1,lane_watch);
+qa_n=pf_stack_compile(lane,lane_plan,lane_states,lane_src+1,lane_watch);
 qa_count=pf_osc_compile(osc_links,lane_plan,qa_n,osc_plan);
 ''','''
 pf_osc_render(osc_plan,qa_count,0,qa_case+1,pf_note_step(60,base_hz),table_base,smooth);

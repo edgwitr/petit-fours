@@ -1,18 +1,7 @@
-// Both hosts provide patch, reset_state and the panel helpers.
+// The host provides patch, reset_state and the panel helpers.
 @init
-function candy_button(x,y,w,label,on) (ui_button(x,y,w,25,label,on););
-function candy_drag(addr,x,y,w,lo,def,fmt) local(hot,n) (
-  hot=ui_hit(x,y,w,26);
-  ui_cell_drag(addr,hot,def);
-  ui_cell==addr ? (
-    n=ui_cell_start+(1-lo)*ui_cell_delta/(ui_cell_fine ? 1200 : 130);
-    addr[0]=max(lo,min(1,n));
-  );
-  n=(addr[0]-lo)/(1-lo);
-  ui_pair(0.94,0.87,0.79,0.27,0.21,0.22); ui_box(x,y+22,w,3);
-  lo<0 ? ui_orange() : ui_color();
-  ui_box(x+w*(lo<0 ? min(n,0.5) : 0),y+22,w*(lo<0 ? abs(n-0.5) : n),3);
-  hot || ui_cell==addr ? ui_color() : ui_ink();
+function candy_drag(addr,x,y,w,lo,def,fmt) (
+  candy_slide(addr,x,y,w,lo,def);
   fmt==-55 ? sprintf(#val,"%.0f Hz",pf_low_split(addr[0])) :
   fmt==-56 ? sprintf(#val,"%.0f Hz",pf_high_split(addr[0])) :
   fmt==-57 ? sprintf(#val,"%.0f %%",100*(1+addr[0])) :
@@ -94,54 +83,15 @@ function candy_source_menu(x,y,limit) local(j,m,n) (
   );
   m-1;
 );
-// Both hosts use the same four-route editor. Opening it suspends the
-// underlying panel until Done. Addresses never enter the project file.
-function candy_open(pair,extra,depth,synth,label) (
-  layer_pair=pair; layer_extra=extra; layer_depth=depth; layer_synth=synth;
-  strcpy(#layer_title,label); layer_warning=ui_click=0;
-);
-function candy_assign_layer(pair,extra,id,depth,synth,label) local(at) (
-  at=pf_layer_find(pair,extra,id);
-  at ? (pf_layer_drop(pair,extra,at); ui_changed();) : (
-    at=pf_layer_find(pair,extra,0);
-    at ? ui_link_assign(at,id,depth,0) : (
-      candy_open(pair,extra,depth,synth,label); layer_warning=1;
-    );
-  );
-  ui_click=0;
-);
-function candy_layers_begin(x,y) (
-  ui_panel(x,y,540,316);
-  ui_caption(x+22,y+29,#layer_title);
-  candy_button(x+429,y+16,88,"Done",1) ? (layer_pair=ui_click=0;);
-  ui_dim(); ui_text(x+22,y+66,"SOURCE",3,0);
-  ui_text(x+272,y+66,"SIGNED DEPTH",3,0);
-  layer_pair;
-);
 function candy_layer_row(at,x,y) local(hit) (
   hit=candy_button(x+22,y,232,#from,at[0]!=0);
   at[0] ? (
-    candy_drag(at+1,x+272,y,174,-1,0,0);
+    candy_percent(at+1,x+272,y,174,-1,0);
     candy_button(x+465,y,52,"Del",0) ? (
       pf_layer_drop(layer_pair,layer_extra,at); layer_warning=ui_click=0; ui_changed();
     );
   );
   hit;
-);
-function candy_layer_change(at,id) (
-  id>=0 ? (
-    layer_warning=0;
-    !id ? (
-      at[0] ? (pf_layer_drop(layer_pair,layer_extra,at); ui_changed(););
-    ) : at[0]!=id && pf_layer_find(layer_pair,layer_extra,id) ? layer_warning=2 :
-      ui_link_assign(at,id,layer_depth,0);
-  );
-);
-function candy_layers_end(x,y) (
-  layer_warning ? ui_warning() : ui_dim();
-  ui_text(x+22,y+284,layer_warning==1 ? "Four sources in use. Remove one to add another." :
-    layer_warning==2 ? "Already linked. Adjust its depth instead." :
-    "Drag up or down to set depth. Double-click to zero. Del removes a route.",1,0);
 );
 function candy_fx_layers(x,y) local(at,j,top) (
   candy_layers_begin(x,y) ? (
@@ -157,38 +107,16 @@ function candy_fx_layers(x,y) local(at,j,top) (
     candy_layers_end(x,y);
   );
 );
-// Keep direct drag and replacement for a single route. + opens all four.
-function candy_badge(pair,extra,x,y,w,depth,synth,label) local(n,badge,hit) (
-  n=(pair[0]!=0)+(extra[0]!=0)+(extra[2]!=0)+(extra[4]!=0);
-  n>1 ? sprintf(#from,"%d mods   /   Edit",n);
-  badge=n!=1 ? w : w>=120 ? 58 : pair[0]>8 ? 48 : 32;
-  hit=candy_button(x,y,badge,#from,n);
-  n==1 ? (
-    candy_drag(pair+1,x+badge+2,y,w-badge-23,-1,0,0);
-    candy_button(x+w-19,y,19,"+",0) ? candy_open(pair,extra,depth,synth,label);
-  );
-  hit && n>1 && !candy_assign ? (candy_open(pair,extra,depth,synth,label); hit=0;);
-  hit;
-);
 function candy_link(pair,extra,x,y,w,initial_depth,label) local(m) (
   pair[0] ? candy_source_label(pair[0]) : strcpy(#from,"+ Mod");
-  candy_badge(pair,extra,x,y,w,initial_depth,0,label) ? (
+  candy_badge(pair,extra,x,y,w,initial_depth,label) ? (
     candy_assign ? (
-      candy_assign_layer(pair,extra,candy_assign,initial_depth,0,label); candy_assign=0;
+      candy_assign_layer(pair,extra,candy_assign,initial_depth,label); candy_assign=0;
     ) : (
       m=candy_source_menu(x,y+25,6);
       ui_link_assign(pair,m,initial_depth,0);
     );
   );
-);
-// A voice can retrigger. A shared FX clock can only run continuously.
-function candy_lfo_options(v,x,y,shared) (
-  ui_pair(0.94,0.89,0.83,0.245,0.195,0.205); ui_box(x,y,124,25);
-  ui_integer_drag(v,ui_hit(x,y,124,25),0,0,359,0);
-  sprintf(#phase_label,"Phase   %d deg",v[0]); ui_ink(); ui_text(x+62,y+13,#phase_label,3,1);
-  shared ? (ui_dim(); ui_text(x+182,y+13,"Global",3,1);) :
-    candy_button(x+130,y,105,v[1]&1 ? "Voice / Note" : "Free",v[1]&1) ? (v[1]=v[1]~1; ui_changed(););
-  candy_button(x+241,y,126,v[1]&2 ? "Uni   0 ... 1" : "Bi   -1 ... 1",v[1]&2) ? (v[1]=v[1]~2; ui_changed(););
 );
 function candy_lfo_shape(q,x,y,w) local(m) (
   candy_button(x,y,w,pf_lfo_label(q[2]),0) ? (
@@ -373,19 +301,6 @@ function candy_factory(x,y,label) local(menu_pick) (
 );
 // Both rack hosts use the same selector, list and navigation. Sweets
 // emits its voice destinations before calling candy_targets().
-function candy_targets_begin(x,y) local(i) (
-  ui_panel(x,y,832,452);
-  ui_caption(x+16,y+26,"TARGETS");
-  i=1; loop(8,
-    sprintf(#target_button,"M%d",i);
-    candy_button(x+40+60*i,y+14,54,#target_button,targets_macro==i) ? (
-      targets_macro=i; targets_page=0;
-    );
-    i+=1;
-  );
-  candy_button(x+730,y+14,86,"Close",0) ? targets_macro=0;
-  ui_targets_begin(x+16,y+68,800,8);
-);
 function candy_targets(source) local(side,order,i,id,t,j,v,r) (
   side=0; loop(4,
     order=pf_box_lane(patch,side); i=0;
@@ -425,22 +340,21 @@ function candy_targets(source) local(side,order,i,id,t,j,v,r) (
   sprintf(#target_total,"%d linked",target_count);
   ui_dim(); ui_text(target_x+640,target_y-41,#target_total,3,1);
 );
-// Both panels show the same routing, with different button widths.
-function candy_routing(x,y,step,w,compact) local(i,flag) (
-  candy_button(compact ? 1152 : 664,13,compact ? 64 : 76,"3 Band",patch[7]) ? (
+function candy_routing(x,y,step,w) local(i,flag) (
+  candy_button(664,13,76,"3 Band",patch[7]) ? (
     patch[7]=!patch[7]; ui_changed();
   );
   patch[7] ? (
     strcpy(#flow,"A Low + B Mid + C High   >   D");
     candy_drag(patch+2,x,y,w,-1,0,-55);
     candy_drag(patch+3,x+step,y,w,-1,0,-56);
-    ui_dim(); ui_text(x+2*step+w/2,y+13,compact ? "D Post" : "D   /   Post",3,1);
+    ui_dim(); ui_text(x+2*step+w/2,y+13,"D   /   Post",3,1);
   ) : (
     i=0; strcpy(#flow,"A");
     loop(3,
       flag=1<<i;
       sprintf(#link,patch[1]&flag ? "%c + %c" : "%c > %c",65+i,66+i);
-      !compact ? strcat(#link,patch[1]&flag ? "   Parallel" : "   Serial");
+      strcat(#link,patch[1]&flag ? "   Parallel" : "   Serial");
       candy_button(x+step*i,y,w,#link,patch[1]&flag) ? (
         patch[1]=patch[1]~flag; ui_changed();
       );
@@ -449,13 +363,12 @@ function candy_routing(x,y,step,w,compact) local(i,flag) (
     );
   );
 );
-// Formatting is shared. Each host owns the caption, controls and placement.
 function candy_reduction(kind) (kind==10 || (kind>=16 && kind<=18););
-function candy_stats(kind,meter,compact) local(seconds,limit,q) (
+function candy_stats(kind,meter) local(seconds,limit,q) (
   candy_reduction(kind) ? (
-    sprintf(#stats,compact ? "Reduction    %.1f dB" : "%.1f dB",meter[14]);
+    sprintf(#stats,"%.1f dB",meter[14]);
   ) : kind==12 ? (
-    sprintf(#stats,compact ? "L %.1f dB    R %.1f dB    Corr %+.2f" : "L %.1f dB     R %.1f dB     Correlation %+.2f",
+    sprintf(#stats,"L %.1f dB     R %.1f dB     Correlation %+.2f",
       pf_db(max(0.000001,meter[9])),pf_db(max(0.000001,meter[10])),
       meter[13]/sqrt(max(10^-24,meter[11]*meter[12])));
   ) : kind==47 ? (
@@ -463,17 +376,17 @@ function candy_stats(kind,meter,compact) local(seconds,limit,q) (
     q[1] ? strcpy(#stats,"Bypassed") :
     !pf_box_uses_file(q) ? strcpy(#stats,pf_ir_name(pf_fx_model_value(q[2]))) :
     !pf_ir_length ? strcpy(#stats,"No IR    /    Dry") :
-    pf_ir_truncated ? sprintf(#stats,compact ? "IR truncated to %d samples" : "File truncated to %d samples.",pf_ir_limit()) :
+    pf_ir_truncated ? sprintf(#stats,"File truncated to %d samples.",pf_ir_limit()) :
     sprintf(#stats,"File    %s    %.3f s",ir_file.channels==2 ? "Stereo" : "Mono",pf_ir_length/srate);
   ) : kind==13 ? (
     seconds=pf_echo_beats(pf_box_extra(patch,selected)[0])*60/max(1,tempo);
     limit=(pf_echo_limit()-2)/srate;
-    sprintf(#stats,compact ? "Sync    %.1f ms" : "%.1f ms",1000*min(seconds,limit));
-    !compact && seconds>limit ? strcat(#stats,"   Rack time limit");
+    sprintf(#stats,"%.1f ms",1000*min(seconds,limit));
+    seconds>limit ? strcat(#stats,"   Rack time limit");
   ) : patch[7] ? strcpy(#stats,"Drag the two split frequencies above.") : strcpy(#stats,"Toggle > for serial or + for parallel.");
 );
 function candy_editor(first_macro,fx_state,sources) local(gu,gm,meter,kind) (
-  candy_routing(150,13,182,140,0);
+  candy_routing(178,13,162,150);
   !selected || !pf_box_row(patch,selected)[0] ? (
     selected=pf_box_first(patch,0,4);
   );
@@ -482,7 +395,7 @@ function candy_editor(first_macro,fx_state,sources) local(gu,gm,meter,kind) (
   ui_panel(14,439,409,65);
   kind=selected ? pf_box_row(patch,selected)[0] : 0;
   meter=fx_state+16+(selected-1)*20;
-  candy_stats(kind,meter,0);
+  candy_stats(kind,meter);
   candy_reduction(kind) ? (
     ui_caption(26,456,"REDUCTION");
     ui_ink(); ui_text(375,456,#stats,3,1);

@@ -57,12 +57,12 @@ pf_clip_commit();
   );
   qa=pf_stack_row(lane,1);
   verify(pf_stack_valid(lane) && qa[0]==7 && pf_clip_refs()[1]==1 && qa[4]==1,"lane");
-  qa_n=pf_stack_compile(lane,lane_plan,lane_states,fx_src+1,lane_watch);
+  qa_n=pf_stack_compile(lane,lane_plan,lane_states,lane_src+1,lane_watch);
   loop(300,qa_gen.pf_stack_render(lane_plan,qa_n,0,1,pf_note_step(60,base_hz),smooth););
   verify(qa_gen.left==0.375 && qa_gen.right==-0.1875,"stereo");
   qa_gen.pf_stack_render(lane_plan,qa_n,1,2,pf_note_step(72,base_hz),smooth);
   verify(abs(lane_plan[7][<? printf("%d",voice_cells+4); ?>]-2*48000/srate)<0.0001,"pitch");
-  pf_clip_drop(1); qa_n=pf_stack_compile(lane,lane_plan,lane_states,fx_src+1,lane_watch);
+  pf_clip_drop(1); qa_n=pf_stack_compile(lane,lane_plan,lane_states,lane_src+1,lane_watch);
   qa_gen.pf_stack_render(lane_plan,qa_n,0,3,pf_note_step(60,base_hz),smooth);
   verify(lane_plan[7][0]==57600,"cup"); pf_clip_refs()[1]=1;
 '''

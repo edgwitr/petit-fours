@@ -42,13 +42,13 @@ def patch(host, data):
         assert data[pos] == -2
         return
     if host == 'Sweets':
-        assert data[0] == 16
+        assert data[0] == 17
         order = data[charlotte.LANE:charlotte.ROWS]
         rows = data[charlotte.ROWS:charlotte.LINKS]
-        data = data[charlotte.RACK:]
         for slot in order:
             if slot:
                 yield voices[int(rows[8*(int(slot)-1)])]
+        return
     assert data[0] == 4
     for slot in data[296:320]:
         if slot:

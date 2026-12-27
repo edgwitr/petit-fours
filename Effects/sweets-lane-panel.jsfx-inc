@@ -39,7 +39,7 @@ function charlotte_link_button(v,x,y,size) local(top,id,extra,field,k,hit) (
   id ? (ui_orange(); ui_box(x-35,top-4,70,2););
   v[0] ? charlotte_name(v[0]&31) : strcpy(#from,"+ Mod");
   candy_assign=id;
-  hit=candy_badge(v,extra,x-49,top,98,0.25,1,#gen_target);
+  hit=candy_badge(v,extra,x-49,top,98,0.25,#gen_target);
   candy_assign=0;
   charlotte_assign_hit(id,x,y,size,hit) ? charlotte_assign(v,id,#gen_target) :
     hit ? ui_link_assign(v,charlotte_link_menu(x-49,top+25),0.25,0);
@@ -118,7 +118,7 @@ function charlotte_sift_view(id,q,base) local(j) (
 );
 function charlotte_coulis_view(id,q,base) local(j) (
   j=0; loop(4,
-    candy_button(460+101*j,58,99,pf_mode_label(7,j),q[4]==j) ? ui_dial_write(-q-4,j,1);
+    candy_button(460+101*j,58,99,!j ? "Bell" : j==1 ? "Low shelf" : j==2 ? "High shelf" : "Notch",q[4]==j) ? ui_dial_write(-q-4,j,1);
     j+=1;
   );
   0;
@@ -156,8 +156,8 @@ function charlotte_plain_view(id,q,base) (0;);
 function charlotte_adsr_controls(g,x,y,dx)
 local(v,first,step,a,d,s,r,pick) (
   v=pf_group_params(groups,g);
-  candy_button(344,313,94,v[6]==2 ? "Mod only" : v[6] ? "Direct" : "To FX",v[6]) ? (
-    pick=ui_popup(344,338,"To FX|Direct|Mod only");
+  candy_button(344,313,94,v[6]==2 ? "Mod only" : v[6] ? "Out 3/4" : "Out 1/2",v[6]) ? (
+    pick=ui_popup(344,338,"Out 1/2|Out 3/4|Mod only");
     pick && pick-1!=v[6] ? (v[6]=pick-1; ui_changed(););
   );
   first=g ? -v : 2; step=first<0 ? -1 : 1;

@@ -18,7 +18,7 @@ if '--check' in sys.argv:
     assert len(text.split('<PARMENV 5',1)[1].split('>',1)[0].split('PT '))==10
     states=[s for s in charlotte.read_states(text) if len(s)>160]
     state,=states
-    assert state[0]==16 and state[charlotte.LANE:charlotte.LANE+3]==[1,2,0]
+    assert state[0]==17 and state[charlotte.LANE:charlotte.LANE+3]==[1,2,0]
     assert state[charlotte.LINKS]==1
     sys.exit()
 
@@ -41,7 +41,7 @@ play_state&1 ? (
 );
 charlotte_lane();''')
 src+='''\nui_ink(); sprintf(#auto_status,"Macro   /   low %d/15   high %d/15    M1 %.0f    rows %d %d %d",qa_low,qa_high,slider6,lane[0],lane[1],lane[2]);
-ui_text(512,813,#auto_status,3,1);
+ui_text(640,800,#auto_status,3,1);
 '''
 points=''.join(f'        PT {t} {0 if t%2==0 else 100} 0\n' for t in range(9))
 env='''      <PARMENV 5 0 100 0

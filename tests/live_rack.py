@@ -16,21 +16,19 @@ with wave.open(str(ir),'wb') as out:
     # Opposite taps near the end keep both channels and the last partition.
     out.writeframes(struct.pack('<hh',16000,12000)+bytes(4*(frames-2))+struct.pack('<hh',-3000,4500))
 
-host = (fx/'sweets.jsfx').read_text().split('@gfx')[0]
+host = (fx/'dobos-torte.jsfx').read_text().split('@gfx')[0]
 reselect='--reselect' in sys.argv
 if reselect:
     host=host.replace('gmem=PetitFoursTheme','gmem=PFProbe'+trial.folder.name.split('-')[-1])
     assert 'gmem=PFProbe' in host
 init, body = host.split('@block')
 block, sample = body.split('@sample')
-block=block.replace('pf_ir_list(slider15,file_open(slider15),15);',
-    f'(qa_read=time_precise(); pf_ir_list(slider15,file_open("{ir}"),{15 if reselect else 0}); qa_switch ? qa_ir_ms=(time_precise()-qa_read)*1000;);')
+block=block.replace('pf_ir_list(slider12,file_open(slider12),12);',
+    f'(qa_read=time_precise(); pf_ir_list(slider15,file_open("{ir}"),{12 if reselect else 0}); qa_switch ? qa_ir_ms=(time_precise()-qa_read)*1000;);')
 init = init.split('@serialize')[0]
-code = 'desc:Sweets playback check\n'+init.split('\n',1)[1]+'''
+code = 'desc:Dobos Torte playback check\n'+init.split('\n',1)[1]+'''
 pf_box_patch(patch,4);
-pf_stack_add(lane,1); pf_stack_add(lane,3);
-pf_groups_init(groups);
-qa_stats=pf_reserve(64);
+qa_stats=8300000;
 memset(qa_stats,0,64);
 qa_pass=qa_pick=0;
 qa_loaded=qa_pos=qa_started=qa_bad=qa_gaps=qa_silent=qa_runmax=0;
@@ -91,7 +89,7 @@ qa_run ? (
     qa_pick ? (
       qa_pick[0]+=1; qa_pick[1]=max(qa_pick[1],qa_time);
       qa_pick[2]+=qa_time>1000*samplesblock/srate;
-      !ir_read && !ir_work && pf_ir_length && !listing.remaining && !fx_state[5341] && !fx_state[5342] ? (
+      !ir_read && !ir_work && pf_ir_length && !listing.remaining && !state[541] && !state[542] ? (
         qa_pick[3]=qa_pass==1 ? !gmem[5] : gmem[5]==1 && gmem[6]==ir_frames &&
           gmem[1024]==16000/32768 && gmem[1023+2*ir_frames]==4500/32768;
         qa_pick=0;
@@ -101,7 +99,7 @@ qa_run ? (
       qa_elapsed=qa_time+qa_switch*qa_setup;
       qa_worst=max(qa_worst,qa_elapsed); qa_over+=qa_elapsed>1000*samplesblock/srate;
       qa_count+=1;
-      !ir_read && !ir_work && pf_ir_length && !fx_state[5341] && !fx_state[5342] ? qa_pending=0;
+      !ir_read && !ir_work && pf_ir_length && !state[541] && !state[542] ? qa_pending=0;
     );
     qa_switch ? qa_change=qa_setup+qa_time : (
       qa_time>qa_row[7] ? qa_row[12]=play_position;
@@ -110,9 +108,6 @@ qa_run ? (
       qa_row[8]+=qa_time>1000*samplesblock/srate;
       qa_row[10]+=1;
     );
-    qa_j=qa_active=0;
-    loop(voices,qa_active+=(qa_j*stride)[0]!=0; qa_j+=1;);
-    qa_row[9]=max(qa_row[9],qa_active);
     qa_row[11]=qa_block_peak; qa_block_peak=0;
   );
 );
@@ -122,20 +117,20 @@ gfx_setfont(1,"Arial",17); gfx_set(1,1,1);
 gfx_x=12; gfx_y=12;
 gfx_printf("%d Hz / %d    %.2f s   IR %d x %d   Setup %.2f ms   Invalid %d   Gaps %d",srate,samplesblock,qa_pos/srate,pf_ir_length,ir_file.channels,qa_setup,qa_bad,qa_gaps);
 gfx_x=12; gfx_y=45;
-gfx_drawstr("Phase        Voices     RMS       Peak       Step       >.25      Key       Avg ms    Max ms    Late     Blocks     Max at (s)");
+gfx_drawstr("Phase        RMS       Peak       Step       >.25      Key       Avg ms    Max ms    Late     Blocks     Max at (s)");
 qa_i=0;
 loop(3,
   qa_a=qa_stats+16*qa_i;
   gfx_x=12; gfx_y=78+qa_i*34;
-  gfx_printf("%s",qa_i==0 ? "Synth" : qa_i==1 ? "24 FX" : "Tail");
+  gfx_printf("%s",qa_i==0 ? "Dry" : qa_i==1 ? "24 FX" : "Tail");
   gfx_x=118;
-  gfx_printf("%d        %.5f    %.5f    %.5f     %d        %.3f      %.3f       %.3f       %d        %d         %.3f",
-    qa_a[9],sqrt(qa_a[1]/max(2,2*qa_a[0])),qa_a[2],qa_a[3],qa_a[4],qa_a[5],
+  gfx_printf("%.5f    %.5f    %.5f     %d        %.3f      %.3f       %.3f       %d        %d         %.3f",
+    sqrt(qa_a[1]/max(2,2*qa_a[0])),qa_a[2],qa_a[3],qa_a[4],qa_a[5],
     qa_a[6]/max(1,qa_a[10]),qa_a[7],qa_a[8],qa_a[10],qa_a[12]);
   qa_i+=1;
 );
 gfx_x=12; gfx_y=192;
-gfx_printf("0-30 s synth   /   30-90 s rack   /   90-120 s release       End peak %.8f      Slots %d",qa_stats[43],qa_slots);
+gfx_printf("0-30 s dry   /   30-90 s rack   /   90-120 s release       End peak %.8f      Slots %d",qa_stats[43],qa_slots);
 gfx_x=12; gfx_y=222;
 gfx_printf("Switch incl. setup %.3f ms    Budget %.3f ms    Longest silent run (2-90 s) %d samples",qa_change,1000*samplesblock/srate,qa_runmax);
 gfx_x=12; gfx_y=256;
@@ -153,7 +148,7 @@ QA_RESELECT ? (
 );
 '''
 code=code.replace('QA_RESELECT',str(int(reselect)))
-# Independent test signal into the real 3/4 pins, silent after note-off.
+# Eight saws into 1/2 and an independent key into the real 3/4 pins, silent after 90 s.
 key = '''desc:External key probe
 in_pin:L
 in_pin:R
@@ -164,23 +159,25 @@ out_pin:Key R
 @block
 n=play_position*srate;
 @sample
-spl0=spl1=0;
+i=saw=0;
+n<90*srate ? loop(8,
+  p=n*261.625565*2^(i/12)/srate; saw+=p-floor(p)-0.5; i+=1;
+);
+spl0=spl1=0.1*saw;
 spl2=spl3=n<90*srate ? 0.2*sin(2*$pi*375*n/srate) : 0;
 n+=1;
 '''
 blocks = [trial.block('key.jsfx',key),trial.block('live.jsfx',code)]
 if reselect:
     trial.ir_menu(ir)
-# Simultaneous voice allocation test. No monitoring or master send.
-events=''.join(f'        E {0 if i else 1920} 90 {48+i:02x} 40\n' for i in range(8))
+# An empty item keeps the transport running for the whole test.
 items='''    <ITEM
       POSITION 0
-      LENGTH 120
+      LENGTH 122
       LOOP 0
       <SOURCE MIDI
         HASDATA 1 960 QN
-'''+events+'''        E 170880 b0 7b 00
-        E 57600 b0 7b 00
+        E 1920 b0 7b 00
       >
     >
 '''

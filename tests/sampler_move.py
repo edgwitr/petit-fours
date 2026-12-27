@@ -20,7 +20,7 @@ def saved(path):
     assert root.name.startswith('Samplers-') and path.name=='Samplers.RPP'
     assert (root/'results').read_text().endswith('PASS\n'), (root/'results').read_text()
     slots=re.findall(rb'<JS_SER\s+([^>]+)>',path.read_bytes())
-    assert len(slots)==len(hosts)
+    assert len(slots)==len(hosts)+(root/'mixed').exists()
     ice=(root/'ice').exists()
     refs=[]
     for slot in slots:
@@ -59,7 +59,8 @@ if '--check' in sys.argv:
         assert wav.read_bytes()==(b/'Pool'/wav.relative_to(a/'Media')).read_bytes()
     before,after=audio(a),audio(b)
     assert len(before)==len(after)
-    for i,host in enumerate(hosts):
+    for i,host in enumerate(hosts+(('dobos-torte',) if (a/'mixed').exists() else ())):
+        if host=='dobos-torte': continue
         start=(2*i*48000+12000)*6
         block=before[start:start+12000*6]
         peak=pcm_peak(block)
@@ -107,7 +108,7 @@ with wave.open(str(folder/'Original.wav'),'wb') as w:
     w.writeframes(b''.join(struct.pack('<hh',round(10000*math.sin(i*math.pi/64)),
                              round(5000*math.sin(i*math.pi/32))) for i in range(48000)))
 tracks=[]
-for i,host in enumerate(hosts):
+for i,host in enumerate(hosts+(('dobos-torte',) if mixed else ())):
     src=host_sections(fx/(host+'.jsfx')).split('@gfx ')[0]
     src=src.replace('gmem=PetitFoursTheme','gmem='+scope)
     assert 'gmem='+scope in src
@@ -148,15 +149,15 @@ for i,host in enumerate(hosts):
   gmem[956]=!overflow.pantry_ticket && overflow.pf_pantry_ready(#overflow) &&
     !strcmp(#overflow,"Seventh.wav") ? 1 : -1;
 );'''
-    if mixed and i==4:
-        stage+=f'''
+    if i==5:
+        stage=f'''
   pf_box_patch(patch,4); pf_lane_add(patch,patch+296,47);
   patch[1]=patch[10]=patch[16]=1; patch[13]=0.6666666865348816; // float32(2/3) after RPP serialization
   reset_state=1;
   pf_ir_drop("{folder}/Original.wav");'''
-        extra='gmem[955]=ir_pending && transfer.pantry_ticket;'
-        loaded+=' && pf_ir_needed && pf_ir_length==48000 && !strncmp(#ir_link,"Pantry/IR/",10)'
-    cancel='' if i<3 else f'''gmem[960]==1 && !qa_cancelled ? (
+        link='#ir_link'
+        loaded='pf_ir_needed && pf_ir_length==48000 && !strncmp(#ir_link,"Pantry/IR/",10)'
+    cancel='' if i not in (3,4) else f'''gmem[960]==1 && !qa_cancelled ? (
   pf_clip_stage(1,"{folder}/Original.wav");
   qa_slot=clip_transfer.slot; qa_ticket=clip_transfer.pantry_ticket;
   pf_clip_drop(1);
@@ -171,7 +172,7 @@ gmem[960]==2 && !qa_sent && strncmp({link},"Pantry/",7) ? (
 );
 {extra}
 ''').replace('\n@sample\n',f'''
-gmem[{950+i}]={"pending" if i<3 else "clip_pending"} ? 3 : strncmp({link},"Pantry/",7) ? 0 : ({loaded}) ? 2 : 1;
+gmem[{950+i}]={"pending" if i<3 else "clip_pending" if i<5 else "(ir_pending && transfer.pantry_ticket)"} ? 3 : strncmp({link},"Pantry/",7) ? 0 : ({loaded}) ? 2 : 1;
 @sample
 ''')
     assert src.count('\n@block\n')==src.count('\n@sample\n')==1

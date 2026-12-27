@@ -22,9 +22,9 @@ click(238,72,'lane[1]==2',menu=1)
 click(238,72,'lane[2]==3',menu=1)
 click(380,233,'pf_stack_links(lane,3)[0]==1',menu=2)
 click(420,233,'layer_pair==pf_stack_links(lane,3)')
-click(580,337,'layer_pair[0]==65',menu=3)
-click(475,377,'layer_pair[2]==3',menu=4)
-click(855,262,'!layer_pair')
+click(365,337,'layer_pair[0]==65',menu=3)
+click(260,377,'layer_pair[2]==3',menu=4)
+click(640,262,'!layer_pair')
 click(550,272,'osc_links[8]==2 && osc_links[9]==2',menu=7)
 click(287,103,'lane[0]==2 && lane[1]==3 && osc_links[8]==2 && pf_stack_links(lane,3)[0]==65')
 click(164,575,'ui_page==2')
@@ -52,19 +52,17 @@ click(540,72,'pf_stack_row(lane,2)[6]==7')
 src = probe_source(native_source.host_sections(fx/'sweets.jsfx'), 'desc:Sweets GUI check')
 src = src.replace('import cream-horn-panel.jsfx-inc','').replace('@init',(fx/'cream-horn-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import sample-bank-panel.jsfx-inc','').replace('@init',(fx/'sample-bank-panel.jsfx-inc').read_text()+'\n',1)
-src = src.replace('import dobos-torte-panel.jsfx-inc','').replace('@init',(fx/'dobos-torte-panel.jsfx-inc').read_text()+'\n',1)
-src=src.replace('import transfer-panel.jsfx-inc','').replace('@init',(fx/'transfer-panel.jsfx-inc').read_text()+'\n',1)
+src = src.replace('import layer-panel.jsfx-inc','').replace('@init',(fx/'layer-panel.jsfx-inc').read_text()+'\n',1)
 src=src.replace('import pattern-panel.jsfx-inc','').replace('@init',(fx/'pattern-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import wavetable-panel.jsfx-inc','').replace('@init',(fx/'wavetable-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import link-panel.jsfx-inc','').replace('@init',(fx/'link-panel.jsfx-inc').read_text()+'\n',1)
-src = src.replace('import impulse-panel.jsfx-inc','').replace('@init',(fx/'impulse-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import ingredient-panel.jsfx-inc','').replace('@init',(fx/'ingredient-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import panel.jsfx-inc','').replace('@init',(fx/'panel.jsfx-inc').read_text()+'\n',1)
 src=src.replace('gfx_showmenu(items)','qa_menu')
 src = src.replace('mouse_x','qa_x').replace('mouse_y','qa_y').replace('mouse_cap','qa_cap')
 start = ['qa_frame+=1; qa_x=mouse_x; qa_y=mouse_y; qa_cap=mouse_cap; qa_menu=0;',
          'mouse_cap&3 ? (qa_seen+=1; qa_lastx=mouse_x; qa_lasty=mouse_y;);',
-         'qa_s=min(gfx_w/1330,gfx_h/830);']
+         'qa_s=min(gfx_w/900,gfx_h/807);']
 end = []
 for i,(x,y,b,m,check) in enumerate(frames,10):
     start.append(f'qa_frame=={i} ? (qa_x={x}*qa_s; qa_y={y}*qa_s; qa_cap={b}; qa_menu={m};);')
@@ -238,7 +236,7 @@ qa_frame==3 ? (
   qa_count=pf_osc_compile(qa_links,qa_plan,qa_n,qa_order);
   qa_count==5 && abs(qa_plan[29]-sqrt(2))<0.00001 &&
     !pf_osc_accept(qa_lane,qa_links,5,2) ? qa_pass+=1 : strcat(#qa_fail," via");
-  qa_ext[18]=0; pf_stack_refresh(1210000+pf_stack_watch_size(),qa_ext);
+  qa_ext[18]=0; pf_stack_refresh(1210000,qa_ext);
   qa_plan[29]==1 ? qa_pass+=1 : strcat(#qa_fail," refresh");
   qa_ring=qa_fm=qa_grains=qa_leak=0; qa_phase=0; qa_dt=261.625565/srate;
   loop(4096,
@@ -258,14 +256,14 @@ qa_frame==3 ? (
   !qa_v[0] ? qa_pass+=1 : strcat(#qa_fail," dropVia");
 );
 """)
-src = src.replace('@gfx 1330 830','@gfx 1330 830\n'+'\n'.join(start))
+src = src.replace('@gfx 900 807','@gfx 900 807\n'+'\n'.join(start))
 src += '\n'+'\n'.join(end)+'''
 ui_ink();
 sprintf(#qa_msg,"QA %d/%d   Fail%s   Mouse %d,%d  presses %d at %d,%d",qa_pass,TOTAL,#qa_fail,mouse_x,mouse_y,qa_seen,qa_lastx,qa_lasty);
-ui_text(435,813,#qa_msg,3,1);
+ui_text(560,800,#qa_msg,3,1);
 '''.replace('TOTAL',str(sum(block.count('qa_pass+=1') for block in end)))
 src=src.replace('gmem=PetitFoursTheme','gmem=CharlotteRoutingQA'+str(int(light)))
-src=src.replace('@gfx 1330 830',('@gfx 985 615' if light else '@gfx 1330 830')+'\ngmem[0]='+str(2 if light else 1)+';')
+src=src.replace('@gfx 900 807',('@gfx 667 598' if light else '@gfx 900 807')+'\ngmem[0]='+str(2 if light else 1)+';')
 trial = LocalProject('CharlotteGUI')
 effect = 'charlotte-light-check.jsfx' if light else 'charlotte-routing-check.jsfx'
 trial.muted('CharlotteGUI', [trial.block(effect, src)])
