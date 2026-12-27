@@ -135,11 +135,11 @@ if name in ('guitar', 'steel'):
     # The white keys from C1 choose the way to play and make no sound themselves.
     ways = dict(finger=24, pick=26, slap=28, mute=29)
 
-    def strokes(setting, keys):
+    def strokes(setting, keys, velocity=100):
         events, found, clock = [], [], 0.2
         for key in keys:
             events += [(clock, ON, key, 100), (clock+0.05, OFF, key, 0)] if key else []
-            events += [(clock+0.3, ON, middle, 100), (clock+1.6, OFF, middle, 0)]
+            events += [(clock+0.3, ON, middle, velocity), (clock+1.6, OFF, middle, 0)]
             found.append(clock)
             clock += 3
         a, b = render('bonbon-guitar', setting, events, clock, rate)
@@ -148,7 +148,8 @@ if name in ('guitar', 'steel'):
         start = [level(track, t+0.3, t+0.5) for t in found]
         return {'silence': [level(track, t, t+0.28) for t in found], 'loudness': start,
                 'high': [level(high, t+0.3, t+0.5)-v for t, v in zip(found, start)],
-                'later': [level(track, t+1.2, t+1.5)-v for t, v in zip(found, start)]}
+                'later': [level(track, t+1.2, t+1.5)-v for t, v in zip(found, start)],
+                'blow': [level(track, t+0.3, t+0.32)-level(track, t+0.4, t+0.5) for t in found]}
 
     found = strokes(values, ways.values())
     for what, row in found.items():
@@ -159,5 +160,9 @@ if name in ('guitar', 'steel'):
     assert found['later'][mute] < found['later'][finger]-20
     soft, hard = (strokes(f'26 {v} '+values.split(' ', 2)[2], (0,))['high'][0] for v in (0, 100))
     print(f'Hardness 0/100, high partials: {soft:.1f} {hard:.1f}')
+    # A hard slap or mute cracks: the first moment stands out far more than in a soft one.
+    weak, strong = (strokes(values, (28, 29), v)['blow'] for v in (60, 120))
+    print('First moment, velocity 60/120:', *(f'{way} {a:.1f}/{b:.1f}' for way, a, b in zip(('slap', 'mute'), weak, strong)))
+    assert all(b > a+2 for a, b in zip(weak, strong))
     assert soft+3 < found['high'][finger] < hard-3
 print(f'Bonbon {name.title()} {rate} Hz: PASS')

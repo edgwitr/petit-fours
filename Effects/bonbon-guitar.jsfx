@@ -102,13 +102,26 @@ function fret_hit(w,touch,gap) local(s,t,v,sum) (
   );
   sum;
 );
+// A hard blow of the hand makes the string crack against the fingerboard. For some
+// hundredths of a second its partials near 3 kHz swell and fall back to the plucked tone.
+// Notes up to velocity 64 have none of it. A hard edge has those partials already.
+function crack(w,hz,from,to) local(k,s,g) (
+  k=1; s=w+8;
+  loop(w[0]/2,
+    g=(k*hz)^2; g*=1/((g+1200^2)*(1+g/6000^2)); g=(1+to*g)/(1+from*g);
+    s[0]*=g; s[1]*=g; s[2]*=g; s[3]*=g; s+=4; k+=1;
+  );
+);
+function crack_at(p,n) (
+  (p[7]==3 ? 8 : 5)*(slider8 ? 1 : 2)*min(1,soft)*max(0,2*p[4]*p[4]-1)*(1-exp(-n*crack_rise))*exp(-n*crack_fall);
+);
 // The heel of the hand rests on the strings and swallows high partials first.
 function palm(w,hz) local(s,g,step) (
   g=10^(-45*span/srate/20); step=10^(-0.055*hz*span/srate/20); s=w+8;
   loop(w[0]/2,g*=step; s[0]*=g; s[1]*=g; s[2]*=g; s[3]*=g; s+=4;);
 );
 // A pick or a fret is as hard on nylon as on steel, so its touch is about as loud on both.
-// Slots 6 loudness, 7 way to play, 8 distance to the fret, 9 key, 10 its frets.
+// Slots 6 loudness, 7 way to play, 8 distance to the fret, 9 key, 10 its frets, 15 crack.
 function voice_pluck(p,w) local(i,q,key,force,way) (
   i=0; loop(voices,i*16!=p && (i*16)[0] && (i*16)[1]==p[1] ? (i*16)[0]=5; i+=1;);
   key=max(lowest,min(lowest+keys-1,p[1])); q=banks+8*(key-lowest); way=p[7];
@@ -119,6 +132,7 @@ function voice_pluck(p,w) local(i,q,key,force,way) (
   knock+=w[3]*force^1.2*thump*(way==2 ? 3 : 1);
   p[6]=force^1.2*(way==2 ? 1.2 : 1); p[14]=p[3]; click=max(click,p[6]*force*1.4*nail*(way==3 ? 0.5 : way ? (slider8 ? 0.6 : 1.8) : 1));
   p[9]=key_hz(key); p[10]=frets+most*(key-lowest);
+  p[15]=way>1;
   p[8]=way==2 ? 0.05*abs(fret_swing(w,p[10]))/p[6] : 0;
 );
 
@@ -127,7 +141,7 @@ shape=slider7+128*slider9;
 shape!=room_size ? (board_shape(low,7,2^((50-slider7)*0.008),slider9); room_size=shape; built+=1;);
 settings=1+slider1+128*slider3+128*128*slider4+128*128*128*slider8+128*128*256*built;
 soft=exp(0.026*(50-slider2)); dark=2^((slider4-50)/16);
-thump=0.4; nail=(slider8 ? 0.9 : 0.3)*exp(0.02*(slider2-50)); click_fade=exp(-1/((slider8 ? 0.0012 : 0.002)*srate));
+thump=0.4; nail=(slider8 ? 0.9 : 0.3)*exp(0.02*(slider2-50)); crack_rise=span/(0.002*srate); crack_fall=span/(0.010*srate); crack_end=0.08*srate/span; click_fade=exp(-1/((slider8 ? 0.0012 : 0.002)*srate));
 
 @block
 level_target=pf_gain(slider6); fall=exp(-6.9/(srate*slider5*0.001));
@@ -158,6 +172,7 @@ board_tick(sum) ? (
       p[5]=p[6]; !choir_turn(w) || p[6]<0.0001 ? p[0]=0;
       p[8] && fret_hit(w,p[10],p[8]) ? p[8]*=1.15;
       p[7]==3 ? palm(w,p[9]);
+      p[15] ? (crack(w,p[9],crack_at(p,p[15]-1),crack_at(p,p[15])); p[15]=p[15]<crack_end ? p[15]+1 : 0;);
     );
     p+=16; w+=room;
   );
