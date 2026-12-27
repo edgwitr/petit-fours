@@ -24,13 +24,16 @@ function wind_init(lines,factor) local(i) (
 );
 // The body of a wind instrument is a smooth radiation curve in octaves from 60 Hz.
 // The modes overlap and share one sign, so they add up instead of cancelling.
-function wind_radiate(modes) local(k,hz,i,x,db,wide) (
-  bank_clear(board_l,modes); bank_clear(board_r,modes); k=0; hz=70;
+// near_l and near_r are the part that arrives at once. The board starts one sample later and
+// leaves it out, which weighs more at low sample rates. A host may add it to the sample before.
+function wind_radiate(modes) local(k,hz,i,x,db,wide,turn,gain) (
+  bank_clear(board_l,modes); bank_clear(board_r,modes); k=near_l=near_r=0; hz=70;
   loop(modes,
     x=max(0,min(7.9999,log(hz/60)/log(2))); i=floor(x); db=curve[i]+(x-i)*(curve[i+1]-curve[i]);
     wide=$pi*hz/5;
-    board_mode(k,min(hz,0.47*srate),8.686*wide,hz<0.45*srate ? wide/srate*10^(db/20) : 0,
-      $pi/4+max(0,min(1,log(hz/250)/log(8)))*1.2*(2*scatter(k,4)-1));
+    turn=$pi/4+max(0,min(1,log(hz/250)/log(8)))*1.2*(2*scatter(k,4)-1); gain=hz<0.45*srate ? wide/srate*10^(db/20) : 0;
+    board_mode(k,min(hz,0.47*srate),8.686*wide,gain,turn);
+    near_l+=0.5*gain*sin(turn); near_r+=0.5*gain*cos(turn);
     hz*=1.1; k+=1;
   );
 );
