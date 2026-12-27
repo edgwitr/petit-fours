@@ -51,7 +51,7 @@ function colour(k,f,fret) (10^(curve_at(box+9*steel,f)/20););
 function near(key) (0.7+0.3/(1+exp((78-key)/5)););
 function voiced(q,k,f) (k==1 ? board_voice(q,k,f) : 1;);
 function loudness(q,k,f) (k<=24 ? 10^((board_db(f,q[7])-board_mean)/10) : 1;);
-thump=0.4; edge_hz=1500; edges=pf_reserve(7); mem_set_values(edges,0,0.45,0.5,0,0,-0.4,0.45);
+play_at=10; thump=0.4; edge_hz=1500; edges=pf_reserve(7); mem_set_values(edges,0,0.45,0.5,0,0,-0.4,0.45);
 <? include("fretted.jsfx-inc"); ?>
 
 tap_tick(); left+=tap_left*3000; right+=tap_right*3000;

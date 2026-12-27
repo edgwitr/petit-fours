@@ -1,5 +1,5 @@
 // Strings stopped by frets or fingers, and the hands that play them. Shared by Bonbon Guitar,
-// Electric and Bass. Before this the host sets lowest, keys, top_hz, strings, open (their
+// Electric and Bass. Before this the host sets play_at (the slider that chooses the way to play), lowest, keys, top_hz, strings, open (their
 // notes), wire (see key_build), steel, and edges: how much brighter (+) or duller (-) each way
 // to play is from edge_hz up. A dull way grows duller when played softly. It defines
 //   colour(k,f,fret)  how strongly partial k at f Hz is heard,
@@ -42,7 +42,7 @@ function key_build(q,key) local(touch,at_fret,i,w,fret,hz,stiff,place,long,n,k,f
 );
 
 room=8+2*most; sound=pf_reserve(voices*room); memset(sound,0,voices*room);
-regrip=exp(-1/(0.004*srate)); level=0; level_rate=pf_slew(0.01); click=knock=shake=shaking=0; play=slider10; play_ways=7;
+regrip=exp(-1/(0.004*srate)); level=0; level_rate=pf_slew(0.01); click=knock=shake=shaking=0; play=slider(play_at); play_ways=7;
 // A hard edge leaves a sharper corner in the string than a finger does, at the same strength.
 function sharpen(w,hz,edge) local(k,s,g,before,after) (
   k=1; s=w+8; before=after=0;
@@ -182,7 +182,7 @@ function hands() (
 
 @block
 level_target=pf_gain(slider6); fall=exp(-6.9/(srate*slider5*0.001));
-play_block(slider10);
+play_block(slider(play_at));
 pf_midi_block();
 
 @sample

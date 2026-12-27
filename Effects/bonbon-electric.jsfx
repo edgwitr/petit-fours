@@ -11,7 +11,7 @@ control(5,"Release (ms)",80,20,3000,1,":log");
 control(6,"Level (dB)",-12,-48,0,1,"");
 control(7,"Tone (%)",70,0,100,1,"");
 control(8,"Pickup",1,0,2,1,"{Neck,Bridge,Both}");
-control(10,"Play",1,0,6,1,"{Finger,Pick,Slap,Mute,Harmonic,Legato,Slide}");
+control(9,"Play",1,0,6,1,"{Finger,Pick,Slap,Mute,Harmonic,Legato,Slide}");
 ?>
 import math.jsfx-inc
 import filter.jsfx-inc

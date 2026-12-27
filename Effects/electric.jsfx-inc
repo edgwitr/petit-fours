@@ -1,7 +1,7 @@
 // The pickups of Bonbon Electric and Bass. The host sets `spots`, where the two sit as shares
 // of the string from the bridge. The amplifier is a pedal of its own, Lava Cake. Include before fretted.
 // A solid body hardly takes or gives anything, so no wood sounds here.
-pluck_init(0); steel=1; thump=0;
+play_at=9; pluck_init(0); steel=1; thump=0;
 // A magnet hears the string move at one spot. The coil and the Tone knob round off the top.
 function pickup(k,place) (sin($pi*k*place););
 function colour(k,f,fret) local(x,y) (

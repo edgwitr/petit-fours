@@ -14,7 +14,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-electric.jsfx" ""
-        14 58 50 50 15 -12 72 1 - 1
+        14 58 50 50 15 -12 72 1 1
       >
       WAK 0 0
       BYPASS 0 0 0
@@ -536,7 +536,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-electric.jsfx" ""
-        17 54 50 50 15 -12 66 2 - 1
+        17 54 50 50 15 -12 66 2 1
       >
       WAK 0 0
       BYPASS 0 0 0
@@ -1058,7 +1058,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-electric.jsfx" ""
-        14 55 55 50 60 -12 72 1 - 1
+        14 55 55 50 60 -12 72 1 1
       >
       WAK 0 0
       BYPASS 0 0 0
@@ -1390,7 +1390,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-electric.jsfx" ""
-        20 50 50 50 60 -12 76 2 - 1
+        20 50 50 50 60 -12 76 2 1
       >
       WAK 0 0
       BYPASS 0 0 0
@@ -1807,7 +1807,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-bass.jsfx" ""
-        18 50 50 50 60 -12 64 2 - 1
+        18 50 50 50 60 -12 64 2 1
       >
       WAK 0 0
       BYPASS 0 0 0
