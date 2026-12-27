@@ -70,7 +70,7 @@
 - [x] [Contrabass](DEVELOPMENT-HISTORY.md#contrabass2026-12-27) を Walk で試聴する。
 - [x] [Electric と Bass](DEVELOPMENT-HISTORY.md#electric-と-bass2026-12-27) は言うことなしの評価。
 - [x] [Guitar のハーモニクス](DEVELOPMENT-HISTORY.md#ギターのハーモニクス2026-12-27)は OK の評価。
-- [ ] [アルトの重心と曲中のうなり](DEVELOPMENT-HISTORY.md#アルトの重心と曲中のうなり2026-12-27) を Dusk で再試聴する。Clarinet のキーの音も Capriccio で確かめる。
+- [ ] [Saxophone の Tone と Tango](DEVELOPMENT-HISTORY.md#saxophone-の-tone-と-tango2026-12-27) を Dusk と Tango で再試聴する。Clarinet のキーの音も Capriccio で確かめる。
 - [ ] 管楽器の放射が最初の 1 サンプルを落とす件を、Saxophone 以外でも直す。評価済みの音が動くので、試聴と一緒に進める。
 - [ ] 生のドラム（キック、スネア、シンバル）を作る。
 - [ ] 次の楽器の候補にハンマーダルシマー。

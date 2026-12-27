@@ -12,6 +12,7 @@ control(6,"Level (dB)",-12,-48,0,1,"");
 control(7,"Vibrato (%)",35,0,100,1,"");
 control(8,"Tongue (%)",40,0,100,1,"");
 control(9,"Instrument",0,0,1,1,"{Alto,Tenor}");
+control(10,"Tone (%)",50,0,100,1,"");
 ?>
 import math.jsfx-inc
 import osc.jsfx-inc
@@ -41,10 +42,12 @@ kind=-1;
 // The tenor is longer by a fourth. Its body answers around 1 kHz, where the
 // alto is hollow like an open vowel and answers above 2 kHz instead. The higher the note,
 // the darker both come out, or their tops would open up like a trumpet.
+// Tone moves that darkening, and tips the body around 700 Hz.
 size=slider9 ? 4/3 : 1; tip_time=0.00082*srate*size;
-kind!=slider9 ? (
-  kind=slider9; bare=kind ? 0 : 0.5;
-  kind ? mem_set_values(curve,8,10,6,3,6,14,5,-5,-11) : mem_set_values(curve,4,8,9,8,1,11,9,-1,-9);
+10*slider10+slider9!=kind ? (
+  kind=10*slider10+slider9; bare=slider9 ? 0 : 0.5; shade=0.016*(100-slider10);
+  slider9 ? mem_set_values(curve,8,10,6,3,6,14,5,-5,-11) : mem_set_values(curve,4,8,9,8,1,11,9,-1,-9);
+  k=0; loop(9,curve[k]+=0.03*(slider10-50)*(k-3.5); k+=1;);
   wind_radiate(58);
 );
 
@@ -86,7 +89,7 @@ loop(voices,
     // What rings inside the pipe gets out. The alto adds some of the bare puffs of its reed.
     // Blown softly, the wave loses its edges.
     x=w[22]-(0.5-0.2*bare)*tip+bare*flow;
-    w[19]+=min(1,(500+7000*breath^1.5)*min(1,period*165/srate)^0.8*2*$pi/srate)*(x-w[19]);
+    w[19]+=min(1,(500+7000*breath^1.5)*min(1,period*165/srate)^shade*2*$pi/srate)*(x-w[19]);
     sum+=w[19]*0.52*breath^0.65+0.42*size*rush*min(1,3*open);
   );
   p+=stride; w+=40;
@@ -103,10 +106,11 @@ ui_choice(9,0,0,14,54,144,"Alto");
 ui_choice(9,1,0,158,54,144,"Tenor");
 ui_panel(14,94,576,128);
 <? knob(1,50,158,"Breath","%.0f %%",0); ?>;
-<? knob(2,122,158,"Reed","%.0f %%",0); ?>;
-<? knob(3,194,158,"Growl","%.0f %%",0); ?>;
-<? knob(4,266,158,"Attack","%.0f ms",1); ?>;
-<? knob(5,338,158,"Release","%.0f ms",1); ?>;
-<? knob(8,410,158,"Tongue","%.0f %%",0); ?>;
-<? knob(7,482,158,"Vibrato","%.0f %%",0); ?>;
+<? knob(2,113,158,"Reed","%.0f %%",0); ?>;
+<? knob(10,176,158,"Tone","%.0f %%",0); ?>;
+<? knob(3,239,158,"Growl","%.0f %%",0); ?>;
+<? knob(4,302,158,"Attack","%.0f ms",1); ?>;
+<? knob(5,365,158,"Release","%.0f ms",1); ?>;
+<? knob(8,428,158,"Tongue","%.0f %%",0); ?>;
+<? knob(7,491,158,"Vibrato","%.0f %%",0); ?>;
 <? knob(6,554,158,"Level","%.0f dB",0); ?>;
