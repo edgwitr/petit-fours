@@ -59,7 +59,8 @@
 - [x] 金管のフォルティシモは Triomphe で完璧の評価。Clarinet と Timpani も完了。
 - [x] Piano は完成の評価。
 - [x] Harpsichord は文句なしの評価。
-- [ ] [6 本の弦を書き分けた Guitar](DEVELOPMENT-HISTORY.md#ギターの弦を-6-本に書き分ける2026-12-27)を Etude の Steel と Nylon で試聴する。直す前は 40 点。
+- [x] Guitar の Nylon は及第点。
+- [ ] [金属の響きを戻した Steel](DEVELOPMENT-HISTORY.md#金属弦に金属の響きを戻す2026-12-27)を Etude で試聴する。
 - [ ] 次の楽器の候補にハンマーダルシマー。
 - [ ] [Cello の噛みと引き継ぎ](DEVELOPMENT-HISTORY.md#cello-の噛みと引き継ぎ2026-12-26)は、CC なしの PreludePlain で目標の 70 点。全 CC の Prelude は採点待ち。
 - [ ] [Violin・Viola](DEVELOPMENT-HISTORY.md#独奏曲と擦弦の音量差2026-12-26) は Bourree と Sarabande で試聴する。Viola は実録がなく、胴の特性は推定。音量を揃える仕組みが良ければ Cello にも使う。
