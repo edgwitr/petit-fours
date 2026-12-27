@@ -54,7 +54,7 @@ k=0; loop(count,
   hz=plate[k]; far=k%4==3;
   life=max(0.012,min(0.45,0.2*(hz/300)^-0.35*10^(0.25*(2*scatter(k,2)-1))));
   far ? life=max(0.25,min(1.6,1.1*(hz/500)^-0.35));
-  gain=(far ? 0.05 : 1)*10^(board_db(hz)/20)*10^(0.2*(2*scatter(k,3)-1))*48000/srate;
+  gain=(far ? 0.15 : 1)*10^(board_db(hz)/20)*10^(0.2*(2*scatter(k,3)-1))*48000/srate;
   turn=2.6*(scatter(k,4)-0.5)+$pi*(k%2 ? 1.25 : 0.25);
   board_mode(k,hz,60/life,gain,turn);
   plate[k+460]=gain; plate[k+920]=2.2/life+4; plate[k+1380]=turn;
@@ -79,7 +79,10 @@ k=0; loop(228,
 function voicing(f) (exp(0.8*(smooth[max(0,min(227,floor(24*log(f/27.5)/log(2)+0.5)))]-board_reach(f))););
 
 // Hammer, string and loss laws along the keyboard.
-function key_loud(u) (exp(-1.1*(u-0.5)););
+// Short strings meet harder felt and give less sound, so the knock and the board
+// show through more and more towards the top.
+function key_short(u) (exp(4.6*(u-0.5)););
+function key_loud(u) (exp(-1.1*(u-0.5)-0.2*key_short(u)););
 function key_build(key) local(q,u,v,hz,stiff,n,k,f,phi,fast,slow,faint,mass,loud,long,even,sign) (
   q=banks+8*(key-21); u=(key-21)/87; v=(key-60)/30; hz=key_hz(key);
   stiff=key_stiff(key)*2^((slider4-50)/25); long=2^((slider3-50)/25);
@@ -115,7 +118,7 @@ halo_damp=1-exp(-span/(0.05*srate));
 strike_init(most,0.203,0.0007);
 strings=pf_reserve(span);
 ringing=halo_level=0; level=0.000028*pf_gain(slider6);
-thump_length=ceil(0.004*srate); regrip=exp(-1/(0.02*srate));
+thump_length=0.001*srate; regrip=exp(-1/(0.02*srate));
 function voice_strike(p,w) local(key,q,u,v,z) (
   key=max(21,min(108,p[1])); q=banks+8*(key-21); u=(key-21)/87; v=p[4]*p[4];
   q[6]!=settings ? key_build(key);
@@ -124,10 +127,10 @@ function voice_strike(p,w) local(key,q,u,v,z) (
   memset(w,0,room);
   w[0]=q[0]; w[1]=q; w[2]=1; w[8]=v^0.8; w[13]=1;
   w[4]=7.45*v;
-  w[9]=exp(19.31+6.58*(u-0.5))*2^((slider1-50)/12);
+  w[9]=exp(19.06+6.58*(u-0.5)+0.25*key_short(u))*2^((slider1-50)/12);
   w[10]=2.44+0.86*(u-0.5);
   w[11]=exp(-4.76-1.81*(u-0.5));
-  w[12]=9.0*w[4];
+  w[12]=4.5*w[4];
   p[14]=p[3]; p[5]=1;
 );
 @slider
@@ -152,7 +155,7 @@ loop(voices,
     w[8]*=w[13];
     x=bank_read(w[1],w+16+span,w[0]);
     w[2] ? x+=mem_multiply_sum(w+16,w[1][3]+span-1-at,at+1);
-    w[12] && w[6]<=thump_length ? x+=w[12]*(0.5-0.5*cos(2*$pi*w[6]/(thump_length+1)));
+    w[6]<thump_length ? x+=w[12]*(0.5-0.5*cos(2*$pi*w[6]/thump_length));
     sum+=x*w[8];
   );
   p+=16; w+=room;
