@@ -4,9 +4,9 @@
 
 | 目的 | コマンド | 確認するもの |
 | --- | --- | --- |
-| 全製品の棚卸し | `python3 -B tests/inventory.py` | Recipe と追跡中のファイルから各製品のホスト対応、スライダー、依存数、保存、RPL、曲中の配置を集計。Patisserie の v6 と Sweets の v17 はデモがなくても小さな保存データで確認。使い方は[全体監査](../Design/ProductAudit.md)を参照 |
+| 全製品の棚卸し | `python3 -B tests/inventory.py` | Recipe と追跡中のファイルから各製品のホスト対応、スライダー、依存数、保存、RPL、曲中の配置を集計。Patisserie の v6 と Confiserie の v17 はデモがなくても小さな保存データで確認。使い方は[全体監査](../Design/ProductAudit.md)を参照 |
 | Patisserie の保存 | `python3 -B tests/patisserie_file.py` | 一時 RPP を REAPER で再保存し、同じスクリプトに `--check 一時RPPのパス` を渡す。通常版と 64 枠版で計 66 件。Undo の操作順は [patisserie_undo.py](patisserie_undo.py) 冒頭を参照 |
-| サンプラーの移設 | `python3 -B tests/sampler_move.py` | 初回生成時に `--ice` を付けると両ラックの Rice、同名・異レートの素材と Rocky Road の 2 ゾーンを検査。`--mixed` でさらに Dobos Torte の Baked Alaska と満杯時の追加要求を検査。移設版では初回読込を意図的に失敗させ、編集中の再試行を確認する。停止中に Samplers.RPP で [receive.lua](media_lab/receive.lua) を実行。results が PASS なら同じ Python に `--move 元RPP` を渡す。移設版を開いて同じ Lua を実行後、`--check 元RPP 移設RPP` で全 PCM を比較。元と移設先の一時 RPP を保存し、各フォルダに Response.wav を生成する |
+| サンプラーの移設 | `python3 -B tests/sampler_move.py` | 初回生成時に `--ice` を付けると両ラックの Rice、同名・異レートの素材と Rocky Road の 2 ゾーンを検査。`--mixed` でさらに Glacerie の Baked Alaska と満杯時の追加要求を検査。移設版では初回読込を意図的に失敗させ、編集中の再試行を確認する。停止中に Samplers.RPP で [receive.lua](media_lab/receive.lua) を実行。results が PASS なら同じ Python に `--move 元RPP` を渡す。移設版を開いて同じ Lua を実行後、`--check 元RPP 移設RPP` で全 PCM を比較。元と移設先の一時 RPP を保存し、各フォルダに Response.wav を生成する |
 | 混在 RPL と別名保存 | `python3 -B tests/handoff.py 元Samplers.RPP lua` | 上記 `--mixed` の移設前の保存済み RPP と Lua 5.4 のコマンドを指定。Handoff.RPP の一時 FX で ＋ → Import preset library から Mixed.rpl を読み、FX 画面を閉じて [handoff.lua](media_lab/handoff.lua) を実行。別名保存時は作成済みの Copy フォルダで Handoff.RPP のまま保存する。results に PASS が出たら同じ Lua をもう一度実行。Edit と Close に保存し、検査タブを閉じる。native で収集数を確認。元の Handoff.RPP を開き一時 FX の QA 音色 4 件を削除する |
 | 4 ch ミキサー | `python3 -B tests/fold_mix.py` | FoldMix.RPP の表示で 65536 frames、PASS 1 と最大誤差を確認。`--panel` は Batter.RPP で A + B を選択する。Switched を確認し、曲を保存して開き直す。FX を再表示して Restored を確認 |
 | Pantry の受信と移設 | `python3 -B tests/ganache_hosts.py --pantry` | 新規 Walls.RPP を停止中に開き、REAPER の Run ReaScript で [receive.lua](media_lab/receive.lua) を実行。検査用の曲を 2 回保存する。隣の results 末尾が PASS になったら同じ Python スクリプトに `--check-pantry 一時RPPのパス` を渡し、出力された Pending と Restored を再起動後に開く。各 2 台で OK 1 を確認 |
@@ -19,16 +19,16 @@
 | ディレイの左右配置 | `python3 -B tests/echo_ring.py` | Echo が PASS。書き込み済みの長さ、分数遅延、テンポ変更、リング境界を従来の左右別計算と比較 |
 | 歪みの処理倍率 | `python3 -B tests/drive_cost.py` | Drive を 48 kHz で開き、実装と試作 2 案のピーク位置、基本波、残差 RMS、計算時間を比較 |
 | 実再生の複合負荷 | `python3 -B tests/live_rack.py` | Live.RPP を新規タブで開き、48 kHz、512 samples、リピートなしで先頭から 120 秒再生。下記手順を参照 |
-| ラック負荷 | `python3 -B tests/load.py` | 各 FX を Done まで表示。Dobos Torte で空、変調のみ、Chiffon Cake 24 個、Conversation Tart 24 個、Sweets で空と 8 声を比較。条件は [測定記録](../GUI-CHECKS.md) を参照 |
+| ラック負荷 | `python3 -B tests/load.py` | 各 FX を Done まで表示。Glacerie で空、変調のみ、Chiffon Cake 24 個、Conversation Tart 24 個、Confiserie で空と 8 声を比較。条件は [測定記録](../GUI-CHECKS.md) を参照 |
 | 統合試験 | `python3 -B tests/hosts.py` | 子プロジェクト削除後も検査 6 件とインストール済み 4 製品が開けること |
-| テープ停止と音量変調 | `python3 -B tests/tape.py` | 48 kHz、120 BPM、停止中に先頭の FX が 10/10。約 3 秒後に Dobos Torte で PASS を確認 |
-| 帯域別レーン | `python3 -B tests/band_lanes.py` | Dobos Torte が Case 9 で PASS。48 kHz、512 samples で検査。別途 `--stock` で同梱 3BandSplitter と 3BandJoiner を通し、最後の FX で Stock PASS を確認 |
+| テープ停止と音量変調 | `python3 -B tests/tape.py` | 48 kHz、120 BPM、停止中に先頭の FX が 10/10。約 3 秒後に Glacerie で PASS を確認 |
+| 帯域別レーン | `python3 -B tests/band_lanes.py` | Glacerie が Case 9 で PASS。48 kHz、512 samples で検査。別途 `--stock` で同梱 3BandSplitter と 3BandJoiner を通し、最後の FX で Stock PASS を確認 |
 | 帯域別レーンの保存 | `python3 -B tests/band_controls.py` | PASS を確認。一時 RPP を保存して開き直し、RESTORED を確認 |
 | 高速ダッキング | `python3 -B tests/duck.py` | 2 つの FX が PASS。通常と即時の初動、210 ms 後の減衰、左右連動を確認 |
 | 外部トリガー | `python3 -B tests/pump.py` | 2 段目で Audio 2/2、MIDI 2/2、Timing 1 を確認 |
 | 描画式 Waveshaper | `python3 -B tests/shaper.py` | Math は 14/14。Morph の 401 点、4 枚の位置、連続編集と高域の残差を含む。Draw の 2 つの FX を順に選び、すべて PASS になってから保存。開き直して各 FX が RESTORED になることを確認 |
-| ラック操作 | `python3 -B tests/assort_gui.py --stripe` | 最後に 305/305。Fudge の検出メニュー、Attack の表示条件、並列結合後のキーの遅延を含む |
-| 上下圧縮 | `python3 -B tests/compression.py` | 3 本を別タブで開く。Curve 18/18、Dobos Torte は PASS、Menu 1 を確認 |
+| ラック操作 | `python3 -B tests/glacerie_gui.py --stripe` | 最後に 305/305。Fudge の検出メニュー、Attack の表示条件、並列結合後のキーの遅延を含む |
+| 上下圧縮 | `python3 -B tests/compression.py` | 3 本を別タブで開く。Curve 18/18、Glacerie は PASS、Menu 1 を確認 |
 | Cotton Candy | `python3 -B tests/ribbon.py` | 3 本を別タブで開き各 PASS。左インパルスのエネルギー・中心応答・群遅延・右出力を確認。`--panel` はノブを逆方向に動かし 207 Hz、Q 2 を確認 |
 | 発振器 | `python3 -B tests/ingredients.py` | 両 FX を選択し、保存・再読込の前後で各 19/19 |
 | Gate と CV | `python3 -B tests/gate_design.py` | 全数値を開放した場合の接続候補、Level の前後、置換時の端子、平滑化・しきい値の反例。実機の遅延測定は含まない |
@@ -79,7 +79,7 @@ python3 -B tests/listen.py make bonbon-piano --label "低音の倍音を 40 本�
 
 ## 実再生の複合負荷
 
-live_rack.py は Dobos Torte のブロック処理とサンプル処理を一時 JSFX に取り込み、検査用の初期設定とメーターを加える。起動ごとに別の一時フォルダを作る。IR の絶対パスはこの検査内でだけ使用する。保存せず閉じ、再試験には新しい一時プロジェクトを使う。
+live_rack.py は Glacerie のブロック処理とサンプル処理を一時 JSFX に取り込み、検査用の初期設定とメーターを加える。起動ごとに別の一時フォルダを作る。IR の絶対パスはこの検査内でだけ使用する。保存せず閉じ、再試験には新しい一時プロジェクトを使う。
 
 1. Performance Meter で停止時、発音中、ラック作動後の CPU、FX CPU、RAM use を読む。プロジェクトを複数開いたままのメモリ比較は避ける。
 2. 先頭からノコギリ波 8 本を鳴らす。30 秒で外部キーを使う Conversation Tart、Churro、ステレオ WAV を読む Baked Alaska、1/2 同期の Checkerboard Cookie 21 個を追加する。90 秒で音とキーを止める。マスター送信は切り、計測後の出力もゼロにする。

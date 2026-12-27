@@ -49,7 +49,7 @@ click(80,134,'gen_sel==1')
 click(540,72,'pf_stack_row(lane,2)[6]==1',menu=2)
 click(780,72,'pf_stack_row(lane,2)[6]==7',menu=3)
 click(540,72,'pf_stack_row(lane,2)[6]==7')
-src = probe_source(native_source.host_sections(fx/'sweets.jsfx'), 'desc:Sweets GUI check')
+src = probe_source(native_source.host_sections(fx/'confiserie.jsfx'), 'desc:Confiserie GUI check')
 src = src.replace('import cream-horn-panel.jsfx-inc','').replace('@init',(fx/'cream-horn-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import sample-bank-panel.jsfx-inc','').replace('@init',(fx/'sample-bank-panel.jsfx-inc').read_text()+'\n',1)
 src = src.replace('import layer-panel.jsfx-inc','').replace('@init',(fx/'layer-panel.jsfx-inc').read_text()+'\n',1)
@@ -262,8 +262,8 @@ ui_ink();
 sprintf(#qa_msg,"QA %d/%d   Fail%s   Mouse %d,%d  presses %d at %d,%d",qa_pass,TOTAL,#qa_fail,mouse_x,mouse_y,qa_seen,qa_lastx,qa_lasty);
 ui_text(560,800,#qa_msg,3,1);
 '''.replace('TOTAL',str(sum(block.count('qa_pass+=1') for block in end)))
-src=src.replace('gmem=PetitFoursTheme','gmem=CharlotteRoutingQA'+str(int(light)))
+src=src.replace('gmem=PetitFoursTheme','gmem=ConfiserieRoutingQA'+str(int(light)))
 src=src.replace('@gfx 900 807',('@gfx 667 598' if light else '@gfx 900 807')+'\ngmem[0]='+str(2 if light else 1)+';')
-trial = LocalProject('CharlotteGUI')
-effect = 'charlotte-light-check.jsfx' if light else 'charlotte-routing-check.jsfx'
-trial.muted('CharlotteGUI', [trial.block(effect, src)])
+trial = LocalProject('ConfiserieGUI')
+effect = 'confiserie-light-check.jsfx' if light else 'confiserie-routing-check.jsfx'
+trial.muted('ConfiserieGUI', [trial.block(effect, src)])

@@ -196,4 +196,4 @@ def installed(name,values=None):
 trial.muted('Media',[trial.block(probe,source),
                      installed('truffle',[4,32000,0.5,-0.5,0.25,-0.25]),
                      installed('rice-pudding',[8,44100,1]),
-                     *(installed(name) for name in ('baked-alaska','dobos-torte','sweets'))])
+                     *(installed(name) for name in ('baked-alaska','glacerie','confiserie'))])

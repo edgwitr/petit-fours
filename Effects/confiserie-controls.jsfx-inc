@@ -1,0 +1,55 @@
+function confiserie_bipolar(id) (
+  id<=8 ? 0 :
+  id<=22 ? id>=21 : pf_rack_bipolar(rates,mods,id-23);
+);
+// Select a source or destination by name.
+function confiserie_menu(id,x,y,w,items) local(hot,pick) (
+  hot=ui_hit(x,y,w,27);
+  ui_pair(0.94,0.89,0.83,0.245,0.195,0.205);
+  ui_box(x,y,w,27);
+  hot ? ui_color() : ui_ink();
+  ui_text(x+8,y+14,#confiserie_label,3,0);
+  ui_line(x+w-17,y+11,x+w-13,y+16);
+  ui_line(x+w-13,y+16,x+w-9,y+11);
+  hot && ui_click ? (
+    pick=ui_popup(x,y+27,items);
+    pick>0 ? ui_dial_write(id,pick-1,1);
+  );
+);
+function confiserie_wave(id,x,y,w) local(v) (
+  v=ui_dial_value(id);
+  v==0 ? strcpy(#confiserie_label,"Off") :
+  v==1 ? strcpy(#confiserie_label,"Sine") :
+  v==2 ? strcpy(#confiserie_label,"Triangle") :
+  v==3 ? strcpy(#confiserie_label,"Saw") :
+  strcpy(#confiserie_label,"Square");
+  confiserie_menu(id,x,y,w,"Off|Sine|Triangle|Saw|Square");
+);
+function confiserie_source_label(v) (
+  v==0 ? strcpy(#confiserie_label,"Off") :
+  v==4 ? strcpy(#confiserie_label,"Amp A") :
+  v==5 ? strcpy(#confiserie_label,"Velocity") :
+  v==6 ? strcpy(#confiserie_label,"Wheel") :
+  strcpy(#confiserie_label,v==7 ? "Random" : "Key");
+);
+function confiserie_sources(menu) local(i) (
+  i=4; loop(5,
+    strcat(menu,"|");
+    confiserie_source_label(i); strcat(menu,#confiserie_label); i+=1;
+  );
+);
+function confiserie_position(v,delta,lo,hi,span,lg) (
+  !span ? v+=20*log10(max(0.0001,min(1,1+delta))) :
+  lg ? v=pf_mod_octaves(v,delta,span,lo,hi) : v=pf_mod_linear(v,delta,span,lo,hi);
+  lg ? log(v/lo)/log(hi/lo) : max(0,min(1,(v-lo)/(hi-lo)));
+);
+function confiserie_tab(page,x,label) local(hot) (
+  hot=ui_hit(x,561,97,27);
+  hot && ui_click ? (
+    ui_page=page; ui_selected=page==2 ? 8 : page==3 ? 16 : 3;
+    ui_arm=ui_click=0;
+  );
+  hot || page==ui_page ? ui_color() : ui_dim();
+  ui_text(x+48,575,label,3,1);
+  page==ui_page ? ui_box(x+3,586,91,2);
+);

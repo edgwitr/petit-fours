@@ -4,8 +4,8 @@ local media=dofile(root..'media.lua')
 local M={}
 local multi='Multisampler - Rocky Road'
 local convolution='Convolution Reverb / IR - Baked Alaska'
-local racks={['Rack Synth - Sweets']='sweets',['Modular synth - Patisserie']='patisserie',
-  ['Stereo FX rack - Dobos Torte']='dobos-torte'}
+local racks={['Rack Synth - Confiserie']='confiserie',['Modular synth - Patisserie']='patisserie',
+  ['Stereo FX rack - Glacerie']='glacerie'}
 local titles={[convolution]=true,[multi]=true,['Sampler - Truffle']=true,['Granular Sampler - Rice Pudding']=true}
 local function read(path,max)
   local f <close> = assert(io.open(path,'rb'))
@@ -154,7 +154,7 @@ local function convertIR(data,folder,dir,put,pack)
 end
 
 local function convertRack(data,host,folder,dir,put,pack)
-  if host=='dobos-torte' then
+  if host=='glacerie' then
     local body,tail=convertIR(data,folder,dir,put,pack)
     return body..tail
   end
@@ -223,7 +223,7 @@ function M.convert(src,dest,dataDir,folder,pack,custom)
       assert(header:sub(-#suffix)==suffix)
       local slots=header:sub(1,-#suffix-1)
       -- REAPER stores the amp_models file selector as a quoted name in the slider row.
-      local selector=({[convolution]=5,['dobos-torte']=12})[racks[product] or product]
+      local selector=({[convolution]=5,glacerie=12})[racks[product] or product]
       if selector then
         local before,after=slots:match('^([^"]*)"[^"%c]*"([^"]*)$')
         if before then
@@ -281,7 +281,7 @@ local function references(rpp,folder)
   local files={}
   for line in f:lines() do
     local fx=line:match('^%s*<JS "?petit%-fours[/\\]([%a-]+)%.jsfx"?%s')
-    if fx=='truffle' or fx=='rice-pudding' or fx=='rocky-road' or fx=='sweets' or fx=='patisserie' or media.irHosts[fx] then
+    if fx=='truffle' or fx=='rice-pudding' or fx=='rocky-road' or fx=='confiserie' or fx=='patisserie' or media.irHosts[fx] then
       assert(f:read('l'))
       assert(assert(f:read('l')):match('^%s*>%s*$'))
       if assert(f:read('l')):match('^%s*<JS_SER%s*$') then
@@ -292,7 +292,7 @@ local function references(rpp,folder)
         end
         if media.irHosts[fx] then
           collect((media.irLink(media.decode(f:lines()))))
-        elseif fx=='sweets' or fx=='patisserie' then
+        elseif fx=='confiserie' or fx=='patisserie' then
           media.rack(media.decode(f:lines()),collect)
         elseif fx=='rocky-road' then
           media.multisample(media.decode(f:lines()),function(path,n)

@@ -24,7 +24,7 @@ Actions → Show action list → New action → Load ReaScript で使いたい L
 
 ## Pantry
 
-Truffle・Rice Pudding・Rocky Road・Baked Alaska の直接ドロップとプリセットに対応する。Dobos Torte 内の Baked Alaska と Sweets・Patisserie の Chocolate・Rice はドロップと曲の同期に対応する。Pantry Bank は Sweets・Patisserie・Dobos Torte のラック全体も変換できる。配布元を信頼できる素材だけを使う。REAPER リソースの `Scripts/petit-fours/` に Actions 一式を置き、Effects も同じ版に更新する。
+Truffle・Rice Pudding・Rocky Road・Baked Alaska の直接ドロップとプリセットに対応する。Glacerie 内の Baked Alaska と Confiserie・Patisserie の Chocolate・Rice はドロップと曲の同期に対応する。Pantry Bank は Confiserie・Patisserie・Glacerie のラック全体も変換できる。配布元を信頼できる素材だけを使う。REAPER リソースの `Scripts/petit-fours/` に Actions 一式を置き、Effects も同じ版に更新する。
 
 1. 配布音色を使う場合は素材を埋め込んだ標準 RPL を **Pantry Bank** で選び、Yes で設定先（既定は `Data/Pantry/`） に展開する。入力と同じ場所にできた ` - Pantry.rpl` を FX の **＋ → Import preset library** で取り込む。以後は標準一覧で選ぶ。元の RPL と登録済みの音色は変換処理で変更しない。
 2. **Pantry Sync** をセッションごとに一度実行する。自動起動する場合は下記の設定を起動用 Lua に追加する。Waffle とは別アクションで動作する。
@@ -55,7 +55,7 @@ pantry = { path = "/Volumes/Samples/Pantry" },
 
 `pf.setup { pantry = false }` は次の監視周期で自動取り込みと曲の同期を止める。設定を省略すると実行中の同期は変わらない。いずれもファイルは削除しない。停止後も同一セッション中は指定済みの保存先を読み込める。再起動後にカスタム保存先を使うにはパスを再指定する。既定の Data/Pantry は同期なしでも参照できる。同期停止中は曲の Media から自動復旧しない。
 
-同期中に FX へ音声をドロップするか、Baked Alaska（Dobos Torte 内を含む）の一覧で IR を選ぶと、取り込んだ範囲を WAV にして保存する。Truffle・Rice Pudding はモノラル、Rocky Road・Baked Alaska・Chocolate・Rice はステレオにも対応。同じ音声は再利用する。同時に 6 件まで受け付ける。Lua が少しずつ順番に受信し、照合済みの WAV だけを参照に切り替える。一覧から読み込んだ IR の送信中に保存すると、その時点で読み込み済みの IR 本体が曲に入る。完了後の保存で短い参照に切り替わる。1 か所への複数ファイルの一括投入には対応しない。同期停止中、6 枠が使用中、転送が 5 秒間進まない場合、書き込み失敗時は元ファイルへのリンクを残す。元ファイルを移動せず、復旧後に再ドロップする。一覧からの IR は Data からの相対参照が残るので、同じ候補を Read list で取り込み直す。
+同期中に FX へ音声をドロップするか、Baked Alaska（Glacerie 内を含む）の一覧で IR を選ぶと、取り込んだ範囲を WAV にして保存する。Truffle・Rice Pudding はモノラル、Rocky Road・Baked Alaska・Chocolate・Rice はステレオにも対応。同じ音声は再利用する。同時に 6 件まで受け付ける。Lua が少しずつ順番に受信し、照合済みの WAV だけを参照に切り替える。一覧から読み込んだ IR の送信中に保存すると、その時点で読み込み済みの IR 本体が曲に入る。完了後の保存で短い参照に切り替わる。1 か所への複数ファイルの一括投入には対応しない。同期停止中、6 枠が使用中、転送が 5 秒間進まない場合、書き込み失敗時は元ファイルへのリンクを残す。元ファイルを移動せず、復旧後に再ドロップする。一覧からの IR は Data からの相対参照が残るので、同じ候補を Read list で取り込み直す。
 
 標準保存は通常 0.3 秒ごとに検出し、再生中は停止まで待つ。同期に失敗すると、約 1 秒、4 秒、16 秒の間隔で最大 3 回再試行する。未保存の編集があっても保存済みの曲を対象とし、再生中は停止まで待つ。最初と最後の失敗をコンソールに表示する。終了時にも把握済みの保存先を再確認する。初回保存・別名保存の直後に終了すると新しいパスを取得できないことがある。保存直後に編集を再開した場合も検出が遅れることがある。
 
@@ -216,7 +216,7 @@ end
 
 検索は空白で区切った全条件に一致する通常トラックを選ぶ。単語はトラック名の部分一致、`#番号` は 1 始まり、`fx:単語` は通常の FX チェーンの直下にある表示名の部分一致。英字の大小は区別しない。マスター、入力 FX、コンテナ内部は検索しない。セット名は 72 バイト以内。先頭の + と - は操作に使う。削除されたトラックは読み飛ばし、該当が 0 本なら現在の選択を保つ。自動録音待機など選択に連動する設定は REAPER に従う。
 
-条件検索には `pf.tracks.select("berry fx:dobos")`、保存セットには `pf.tracks.sets("Wet")` を使う。
+条件検索には `pf.tracks.select("berry fx:glacerie")`、保存セットには `pf.tracks.sets("Wet")` を使う。
 
 どちらも成功時は件数、該当なしは `false, メッセージ`、キャンセルや空入力は `nil` を返す。検索後に別の処理を続けるときは、結果が正の件数であることを確認する。
 
@@ -263,9 +263,9 @@ REAPER 7 の単体アクション。追加の拡張は不要。
 | 保存元 | 新規トラック |
 |---|---|
 | Truffle・Rice Pudding のモノ録音 | Truffle・Rice Pudding・Rocky Road |
-| Sweets・Patisserie 内の Chocolate・Rice、Rocky Road の埋め込みスロット | Rocky Road。モノの場合は Truffle・Rice Pudding も選べる |
-| Baked Alaska・Dobos Torte の IR | Baked Alaska。処理する音をこのトラックへ送る |
-| Cream Horn・Patisserie・Sweets の編集波形 | 選択すると直接 Cream Horn を追加 |
+| Confiserie・Patisserie 内の Chocolate・Rice、Rocky Road の埋め込みスロット | Rocky Road。モノの場合は Truffle・Rice Pudding も選べる |
+| Baked Alaska・Glacerie の IR | Baked Alaska。処理する音をこのトラックへ送る |
+| Cream Horn・Patisserie・Confiserie の編集波形 | 選択すると直接 Cream Horn を追加 |
 
 Rocky Road は 576,000 フレーム以内の素材を中央のド（MIDI 60）基準で全鍵に割り当てる。これを超える Truffle・Rice Pudding の録音はそのまま両者間で移せる。
 

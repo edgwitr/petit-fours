@@ -4,12 +4,12 @@ Run --check PROJECT with timestamped Backups, then close.
 """
 from pathlib import Path
 from native_source import fx, probe_source
-from charlotte import read_states, LANE, ROWS, LINKS
+from confiserie import read_states, LANE, ROWS, LINKS
 import sys
 from probe_project import LocalProject
 
 
-header='desc:Sweets Chiffon Cake Undo QA'
+header='desc:Confiserie Chiffon Cake Undo QA'
 
 if '--check' in sys.argv:
     path=Path(sys.argv[sys.argv.index('--check')+1])
@@ -24,14 +24,14 @@ if '--check' in sys.argv:
     print('Chiffon Cake removal, Undo and Redo preserved the second Chiffon Cake')
     sys.exit()
 
-src=probe_source((fx/'sweets.jsfx').read_text(), header)
-src=src.replace('charlotte_lane();','''qa_frame+=1;
+src=probe_source((fx/'confiserie.jsfx').read_text(), header)
+src=src.replace('confiserie_lane();','''qa_frame+=1;
 qa_frame==1 && !lane[0] ? (
-  charlotte_add(3); charlotte_add(3);
+  confiserie_add(3); confiserie_add(3);
   pf_stack_row(lane,1)[1]=760; pf_stack_row(lane,2)[1]=1200;
   pf_stack_links(lane,2)[0]=1; pf_stack_links(lane,2)[1]=-0.55;
 );
 qa_frame==120 && lane[0]==1 ? (ui_x=286; ui_y=103; ui_click=1;);
-charlotte_lane();''')
+confiserie_lane();''')
 trial = LocalProject('SiftUndo')
-trial.note('SiftUndo', 'charlotte-sift-undo-check.jsfx', src)
+trial.note('SiftUndo', 'confiserie-sift-undo-check.jsfx', src)

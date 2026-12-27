@@ -31,7 +31,7 @@ e8c0279 の追跡対象を集計。Init を除く 234 音色と共有ラック 1
 | 出力用 slider もある 10 製品 | 22 | 標準欄に移行済み。出力スロットは未指定 |
 | Macaron、Baked Alaska | 5 | キットや処理設定だけを替える操作を維持 |
 | Muffin Tin、Wafer、Pastry Brush、Rocky Road | 8 | パターン、描画、マップの変更範囲を個別に確認 |
-| Dobos Torte、Sweets の共有ラック | 別枠 11 | 音源や配線を保って FX と Mods を替える操作を維持 |
+| Glacerie、Confiserie の共有ラック | 別枠 11 | 音源や配線を保って FX と Mods を替える操作を維持 |
 
 出力の確認対象は cutter、milk、pearl、peel、ratio、sprinkle、sugar、syrup、whisk、yeast。全音色の実機での試聴は未実施。
 
@@ -64,7 +64,7 @@ macOS arm64、REAPER 7.86。製品とは別のファイル名と desc で試験�
 | --- | --- | ---: |
 | Macaron | 変更したステップを含むパターン | 640 B |
 | Truffle | 元ファイルのない 48 kHz モノラル 16,384 フレーム | 65,544 B |
-| Sweets | v16（分離前）、音源 5 個と FM・Ring 接続 | 13,144 B |
+| Confiserie | v16（分離前）、音源 5 個と FM・Ring 接続 | 13,144 B |
 
 取り込み済みのユーザー設定は残した。別環境での復元、出音の一致、リンク素材の持ち運びはこの試験の対象外。[素材管理](Media.md)の埋め込みと参照の区別は引き続き必要。
 

@@ -17,7 +17,7 @@
 ## 素材と負荷
 
 - [ ] [分割受信の実測](GUI-CHECKS.md#pantry-の分割受信と移設2026-12-25)を踏まえ、低速の素材庫で最終書込・検証と UI の応答を個別に測る。3 ホストで実ドロップ、一覧の読込失敗、同期停止を検証。途中保存での履歴量も確認する。
-- [ ] [別名保存と混在バンク](GUI-CHECKS.md#別名保存と混在バンク2026-12-25)に続き、未保存曲の初回保存直後の終了と、上書き保存直後に監視前に編集を再開した場合を確認する。Dobos Torte と Patisserie の RPL も標準メニューから取り込む。
+- [ ] [別名保存と混在バンク](GUI-CHECKS.md#別名保存と混在バンク2026-12-25)に続き、未保存曲の初回保存直後の終了と、上書き保存直後に監視前に編集を再開した場合を確認する。Glacerie と Patisserie の RPL も標準メニューから取り込む。
 - [ ] Cream Horn の Cream 波形置換、Rocky Road の Undo、最大長の複数素材と他 FX の編集を新しい一時プロジェクトで再測定。埋め込みと参照で履歴量、戻せた操作数、取り出し時間、RAM を分ける。
 - [ ] 両ラックを別々に起動し、空、軽い FX 24 個、長い遅延、複数 File、交換後で常駐量とブロック時間を比較。全音源は同一条件で和音、発音上限超え、ペダル連打、極端な音域と設定、短いバッファ、96 kHz を測る。
 
@@ -27,7 +27,9 @@
 - [x] [採用名を実装に反映](Effects/Recipe.md)。ファイル名も採用名に統一し、ホストの保存 ID は維持。
 - [ ] [Hand Mixer 統合後](GUI-CHECKS.md#batter-の統合2026-12-25)の Muffin Tin と SugarYeast を実再生し、変調範囲と 3/4 ch の消去を確認する。Egg Separator の分岐を標準ピン操作と比較する。
 - [ ] Checkerboard Cookie の単体とラックを実際のバッファ長で比較。48 / 96 kHz、1/2、60・72・120 BPM と上限の前後で初回タップ、テンポ変更、履歴再利用と狭い幅の表示を確認。Baumkuchen の保持長も調べる。
-- [ ] Madeleine と Palmier の初期音から同じ音色に到達する手数と 8 声の負荷を比較。Chiffon Cake は単体、共通ラック、Sweets 発音部、Patisserie の 4 経路で平滑化・保存・切替を検査。Financier と Crepe Suzette も発音前後の違いを確認する。
+- [ ] Glacerie の負荷対策。2026-12-27 に Linux のコンテナ、48 kHz、512 サンプルで [24 枠の実再生](tests/live_rack.py)を行い、処理が 10.667 ms に間に合わないブロックが 5624 中 423 あった。ほかの作業の後に取り組む。
+- [ ] [Slice の検査](tests/slice_hosts.py)で Patisserie の speed が 1 件失敗する。改名とラック分離より前から出ている。検査の期待値と処理のどちらが古いか調べる。
+- [ ] Madeleine と Palmier の初期音から同じ音色に到達する手数と 8 声の負荷を比較。Chiffon Cake は単体、共通ラック、Confiserie 発音部、Patisserie の 4 経路で平滑化・保存・切替を検査。Financier と Crepe Suzette も発音前後の違いを確認する。
 
 ## Patisserie と発音管理
 

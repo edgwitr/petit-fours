@@ -40,7 +40,7 @@ local function run()
     phase('rendered')
     return
   end
-  for _,host in ipairs({'baked-alaska','dobos-torte'}) do
+  for _,host in ipairs({'baked-alaska','glacerie'}) do
     open(host..(stage=='build' and '-empty' or ''))
     render(host)
     save(host..(stage=='build' and '' or '-cold'))
@@ -51,12 +51,12 @@ local function run()
   else
     local m=dofile(out..'media.lua')
     r.Main_OnCommand(40859,0)
-    for _,host in ipairs({'baked-alaska','dobos-torte'}) do
+    for _,host in ipairs({'baked-alaska','glacerie'}) do
       local count=0
       m.scan(out..host..'-cold.RPP',function(asset)
         count=count+1
         note(host..' / '..asset.fx)
-        if host=='dobos-torte' then
+        if host=='glacerie' then
           m.insert(asset)
           m.export(asset,out..'export.wav')
         end

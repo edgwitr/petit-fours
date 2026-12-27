@@ -5,13 +5,13 @@
 
 ## 発音部品の境界
 
-[ingredients](ingredients.jsfx-inc) が両ホスト用の FM の接続と倍音の初期配分を定義する。[共通メニュー](ingredient-panel.jsfx-inc) の左と右を 0 始まりの「左 + 3 × 右」で行に保存する（Sweets は q[6]、Patisserie は r[9]）。各ホストは起動時に 2 × 9 × 16 セルの係数表を作り、ボイスごとに発音状態だけを持つ。Rice は安定した行 ID から [素材バンク](sample-bank.jsfx-inc) を参照する。独立音源は個別の設定を直接 DSP に渡す。
+[ingredients](ingredients.jsfx-inc) が両ホスト用の FM の接続と倍音の初期配分を定義する。[共通メニュー](ingredient-panel.jsfx-inc) の左と右を 0 始まりの「左 + 3 × 右」で行に保存する（Confiserie は q[6]、Patisserie は r[9]）。各ホストは起動時に 2 × 9 × 16 セルの係数表を作り、ボイスごとに発音状態だけを持つ。Rice は安定した行 ID から [素材バンク](sample-bank.jsfx-inc) を参照する。独立音源は個別の設定を直接 DSP に渡す。
 
 `python3 -B tests/ingredients.py` で一時 RPP を作る。REAPER で両 FX を選び、各 19/19 を確認して保存する。再度開いて両方が Reload 19/19 なら 3 種の ID と Sugar・Filo の設定が復元され、再構築した各 9 通りの出力の絶対値の和に差があり、Rice も発音している。
 
 - 発音部品は 1 声の状態と音程・制御値を受け取り、1 サンプルを返す。MIDI、スライダー、画面、保存先を参照しない。倍音や各オペレーターの減衰は音色の一部なので発音部品が進める。
 - 独立シンセは打鍵を処理し、各声の領域を確保する。ノブの単位変換、全体の ADSR、合算、出力補正、プリセット、素材の読込と保存を担当する。
-- ホストは配線、変調、表示、保存 ID を決める。Sweets はグループ出力、Patisserie は明示配線を使う。Dobos Torte は入力音の処理に専念する。ホストに組み込むときも独立シンセの MIDI 処理を二重に呼ばない。
+- ホストは配線、変調、表示、保存 ID を決める。Confiserie はグループ出力、Patisserie は明示配線を使う。Glacerie は入力音の処理に専念する。ホストに組み込むときも独立シンセの MIDI 処理を二重に呼ばない。
 
 | 素材 | 呼び出し | 1 声の状態 |
 | --- | --- | --- |
@@ -35,13 +35,13 @@
 | math → stereo | pf_rotate はステレオ回転。pf_stereo は幅・極性・左右入替用に 4 セル。pf_meter はピークと相関の計算に 5 セル。pf_crush は 3 セルで先頭を 1 に初期化 |
 | filter の Cotton Candy | 2 次オールパス 12 段。1 段 2 セル、左 0〜23、右 24〜47。Marble Cake の 1 次 4 段と異なり Q で遅れの集中度を変える。中心角周波数 ω での群遅延は 48 Q / sin(ω) サンプル |
 | math → osc / filter | 発振器、ノイズ、状態変数フィルター。スタックに連続 3 スロット、フィルターにチャンネルごと 2 スロット |
-| osc → generator | 発振器間の位相変調、リング変調、FM、Sync、ステレオ加算。Sweets の GEN で使用 |
+| osc → generator | 発振器間の位相変調、リング変調、FM、Sync、ステレオ加算。Confiserie の GEN で使用 |
 | env / lfo | ADSR と周期変調。各ボイスのエンベロープと共通の位相を分ける |
 | wavetable | pf_table_build(base) が 6 種 × 25 フレーム × 5 帯域（第 16 / 8 / 4 / 2 / 1 倍音まで）× 129 セルを生成する。各楽器内で 96,750 セルを共有し、pf_table_bank(base,k) の戻り値を pf_table_tick に渡す。位相はボイスごとに保持する |
 | wavetable-user | 単体 Cream Horn の User は 1〜25 枚 × 64 点。pf_wave_import がモノ入力を第 1〜16 倍音へ射影し、pf_wave_build が編集点から共通の 5 帯域を再構築する。保存順は User 選択、枚数、点列。空なら選択のみ |
-| wavetable-host | Sweets と Patisserie の User はシンセ内で 1 つ。選択 0〜5 は内蔵、6 は User。Chocolate の作業領域の後ろに編集点と 2 バンクを配置し、WAV 読み込み時だけ Chocolate の一時領域を借りる。保存時は Chocolate の参照・音声の後ろに枚数と 64 点 × 枚数を 1 回書く。両方が空なら追加データなし |
+| wavetable-host | Confiserie と Patisserie の User はシンセ内で 1 つ。選択 0〜5 は内蔵、6 は User。Chocolate の作業領域の後ろに編集点と 2 バンクを配置し、WAV 読み込み時だけ Chocolate の一時領域を借りる。保存時は Chocolate の参照・音声の後ろに枚数と 64 点 × 枚数を 1 回書く。両方が空なら追加データなし |
 | cinnamon-panel | Pastry Brush と同じ ui_pattern_editor を使う。編集時は裏側のバンクに合成し、ブロック境界で切り替える。User の走査範囲は (枚数−1)/24 |
-| wavetable-panel | ui_table_select と ui_table_view で発音用テーブルを選択・表示する。Sweets は行の q[5]、Patisserie は Cream のレコードに選択を保存する |
+| wavetable-panel | ui_table_select と ui_table_view で発音用テーブルを選択・表示する。Confiserie は行の q[5]、Patisserie は Cream のレコードに選択を保存する |
 | voice / midi / env → layer-voice | Lamington、Cream Horn、Sugar Plum、Baklava の 8 音管理、ADSR、出力平滑化。各音の幅は順に 16、16、28、16 セル |
 | generator / wavetable → layer | Lamington、Cream Horn の共通発音処理。ボイスの 6〜7 番を発振位相またはノイズのフィルター状態に使用 |
 | math → voice → midi | 1 音源につき 1 プール。下記のメモリ配置を共用する |
@@ -64,7 +64,7 @@
 
 mod を filter-map より先に読み込む。pf_mod_linear は線形、pf_mod_octaves はオクターブ単位の変調を範囲内に制限する。pf_mod_span は表示用の low / high をゼロにしてから各経路の符号付きの深さを加算する。単極は 0 から深さまで、双極は正負の両側に広がる。
 
-Chiffon Cake と Financier は filter-map でラックの値を実単位へ変換する。Sweets の発音部の初期値は stack_defaults で生成する。発音部の Chiffon Cake は Resonance を 18% にする。単体とラックは 15%。変調範囲の描画と音声処理は同じ関数を呼ぶ。
+Chiffon Cake と Financier は filter-map でラックの値を実単位へ変換する。Confiserie の発音部の初期値は stack_defaults で生成する。発音部の Chiffon Cake は Resonance を 18% にする。単体とラックは 15%。変調範囲の描画と音声処理は同じ関数を呼ぶ。
 
 音の計算は単体、ラック、発音部から同じ関数を呼ぶ。ホスト側でスライダーの単位換算、変調、処理順、保存、バッファの割り当てを行う。状態は各ボイス・各 FX ごとに分ける。Checkerboard Cookie と Palmier の同期ディレイは 1 組の補間位置で左右交互に並べた履歴を読む。書き込み済みの長さを超えた部分をゼロと扱うため、初期化で全履歴を消去しない。たとえば Trifle と Palmier のコーラスは同じ pf_chorus を呼び、インスタンスの pos、phase、age を初期化する。ラック内で複数の Trifle を扱うときは各 ID の状態を呼び出し前に復元し、直後に保存する。
 
@@ -103,7 +103,7 @@ CC1 を使わない場合は pf_midi_sample(slew) の代わりに pf_midi_events
 拡張時は固定の pf_midi_end() をバッファの先頭に使わず、pf_reserve で確保する。
 MIDI はそのまま次段へ渡す。追加バッファは @init で pf_midi_init の後に pf_reserve(セル数) で順に確保する。
 固定長の正整数を指定し、合計がローカルメモリに収まることを呼び出し側で確認する。
-確保時に内容は消去しない。Sweets は @init より先に @serialize が呼ばれても復元できるよう、
+確保時に内容は消去しない。Confiserie は @init より先に @serialize が呼ばれても復元できるよう、
 最初の 452 セルを変調ラック専用にし、その先頭を pf_midi_end() で求める。
 
 Lamington、Cream Horn は pf_layer_sample の第 1 引数でノイズ (1)、テーブル (2) を選ぶ。
@@ -165,15 +165,15 @@ osc の pf_unison と pf_pwm、delay の pf_chorus と pf_echo を使用する�
 `python3 tests/mint.py` で操作子と行列の保存範囲を検査する。
 `python3 tests/mint_gui.py` が出力する RPP を別タブで開き、停止中に GUI 26/26（通常画面 14 件、埋め込み 3 配置 × 4 マクロ） を確認する。
 
-## Sweets の変調と保存形式
+## Confiserie の変調と保存形式
 
-v17 は 1 個のバージョン値、452 セルの変調ラック、784 セルの GEN、129 セルのグループ、64 セルの発振器接続の順で、最後に素材が続く。v16 以前のパッチは復元しない。Dobos Torte は 1856 セルの本体の直後に Churro の曲線を書く。Churro のあるスロットだけ ID 順に A、1、2、B の各 65 点を連続して書く。メモリ上の FX は 1856 + 24 × (260 点 + 更新番号 1 個) = 8120 セル。単体も同じ曲線形式。旧形式の曲線数や並び順は変換しない。
+v17 は 1 個のバージョン値、452 セルの変調ラック、784 セルの GEN、129 セルのグループ、64 セルの発振器接続の順で、最後に素材が続く。v16 以前のパッチは復元しない。Glacerie は 1856 セルの本体の直後に Churro の曲線を書く。Churro のあるスロットだけ ID 順に A、1、2、B の各 65 点を連続して書く。メモリ上の FX は 1856 + 24 × (260 点 + 更新番号 1 個) = 8120 セル。単体も同じ曲線形式。旧形式の曲線数や並び順は変換しない。
 
 GEN は表示順 16 個、ID ごとの 8 セル × 16 行、変調 40 セル × 16 行。各行の最大 5 項目に 4 組の「変調元と深さ」がある。変調元の下位 5 ビットに主入力、上位に Via を保存する。1〜8 はマクロ、18〜22 は演奏情報、23〜28 はボイスごとのラック。
 
 [発振器接続](oscillator-links.jsfx-inc) は入力 ID・方式・深さ・変調専用フラグを持つ。ブロック冒頭で依存順を求め、各ボイスで発振器を一度ずつ計算する。複数の行から同じ出力を参照しても位相は一度しか進まない。
 
-[画面と発音の試験](../tests/charlotte_gui.py) は空の状態から配線する。保存した RPP を python3 tests/charlotte.py に渡して ID と接続を確認する。[グループ試験](../tests/charlotte_groups.py) は別グループの発音・離鍵を調べる。
+[画面と発音の試験](../tests/confiserie_gui.py) は空の状態から配線する。保存した RPP を python3 tests/confiserie.py に渡して ID と接続を確認する。[グループ試験](../tests/confiserie_groups.py) は別グループの発音・離鍵を調べる。
 
 ## 単体 JSFX の生成
 
@@ -193,33 +193,33 @@ GEN は表示順 16 個、ID ごとの 8 セル × 16 行、変調 40 セル × 
 
 [panel](panel.jsfx-inc) の標準ノブは外径約 55、操作範囲 86 × 104。中型は外径約 37、操作範囲 80 × 80。どちらもラベルと値を含めてドラッグでき、等倍換算で全幅 150 px、Shift で 1500 px。標準は `knob(...)`、中型は Recipe の `sized_knob(...,1)` を使う。保存セルを扱う場合は `ui_knob_sized(...,size)`、割り当て時の判定には同じ中心とサイズを渡す `ui_knob_hit(x,y,size)` を使う。
 
-Sweets の Chocolate、Cream、Sugar、Filo、Rice は `generator` の直後に `stack_compact()` を指定する。追加行の変調幅と現在位置は `stack_field` の幅、上下限、カーブから求める。橙の弧は Macro では片極、LFO では Bi / Uni に応じた最大範囲。点は現在の入力による位置。AMP と MOD、RACK の ADSR は `ui_adsr` で概形を示す。時間は平方根で圧縮し、Sustain に表示幅の 30% を割り当てる。
+Confiserie の Chocolate、Cream、Sugar、Filo、Rice は `generator` の直後に `stack_compact()` を指定する。追加行の変調幅と現在位置は `stack_field` の幅、上下限、カーブから求める。橙の弧は Macro では片極、LFO では Bi / Uni に応じた最大範囲。点は現在の入力による位置。AMP と MOD、RACK の ADSR は `ui_adsr` で概形を示す。時間は平方根で圧縮し、Sustain に表示幅の 30% を割り当てる。
 
 ### 発振器とエフェクトのノブを共有する
 
 [recipe-voice.jsfx-inc](recipe-voice.jsfx-inc) の voice_field に表示名、書式、初期値、下限、上限、刻み、カーブを登録する。レコードはプリプロセッサ内だけで使う。各製品が保存番号と配置を決める。
 
 - 単体版は voice_slider にスライダー番号、定義、ホスト表示名、オートメーションのオプション、初期値を渡す。通常は定義の [2] を使う。voice_knob は GUI 用のカーブを参照する。Chiffon Cake の Cutoff はホストでは線形、ノブとラックでは対数。Chiffon Cake、Financier、Crepe Suzette のラックも同じ定義から初期位置を求める。
-- Sweets は stack_field に種類、スロット、保存セル、横位置、変調幅、定義、初期値を渡す。stack_defaults が挿入時の値、stack_fields がノブ列を生成する。stack_hide はモードによってノブと変調ボタンを一緒に隠し、割り当ては保持する。変調幅が 0 の Crepe Suzette の Tone は手動専用。
-- Patisserie は voice_dial で保存セルに結び付ける。既存の dial と同じ経路でマクロや保存値の検査にも反映される。Butter と Cream の Rate は 5 Hz、単体 Butter は 1 Hz。Chiffon Cake の Resonance は単体版と Patisserie で 15%、Sweets で 18%。
-- Lamington と Cream Horn の単体出力は dB。両者の layer_controls はスライダー 3〜7 の値域と初期値から ADSR と出力ノブを生成する。シンセ内の発振器は % で、Coconut は 20%、Cream は Sweets で 50%、Patisserie で 75%。
+- Confiserie は stack_field に種類、スロット、保存セル、横位置、変調幅、定義、初期値を渡す。stack_defaults が挿入時の値、stack_fields がノブ列を生成する。stack_hide はモードによってノブと変調ボタンを一緒に隠し、割り当ては保持する。変調幅が 0 の Crepe Suzette の Tone は手動専用。
+- Patisserie は voice_dial で保存セルに結び付ける。既存の dial と同じ経路でマクロや保存値の検査にも反映される。Butter と Cream の Rate は 5 Hz、単体 Butter は 1 Hz。Chiffon Cake の Resonance は単体版と Patisserie で 15%、Confiserie で 18%。
+- Lamington と Cream Horn の単体出力は dB。両者の layer_controls はスライダー 3〜7 の値域と初期値から ADSR と出力ノブを生成する。シンセ内の発振器は % で、Coconut は 20%、Cream は Confiserie で 50%、Patisserie で 75%。
 
 ### 発音部の追加と状態管理
 
 - [Patisserie](recipe-pastry.jsfx-inc) の定義から端子とパラメータの検索関数を展開する。詳しくは下の Patisserie 節を参照。
-- [Sweets の行定義](recipe-stack-rows.jsfx-inc) の generator には保存 ID、表示名、状態セル数、入力の要否、見出し、描画関数名の一部を指定する。標準ノブだけなら plain を使う。波形やモードボタンなどは [行ごとの描画関数](sweets-lane-panel.jsfx-inc) に置く。関数が 0 を返すと Recipe がノブと変調ボタンを描く。Cream の拡大中は 1 を返し、背面の操作も止める。最大幅と声数から行の領域を確保する。
+- [Confiserie の行定義](recipe-stack-rows.jsfx-inc) の generator には保存 ID、表示名、状態セル数、入力の要否、見出し、描画関数名の一部を指定する。標準ノブだけなら plain を使う。波形やモードボタンなどは [行ごとの描画関数](confiserie-lane-panel.jsfx-inc) に置く。関数が 0 を返すと Recipe がノブと変調ボタンを描く。Cream の拡大中は 1 を返し、背面の操作も止める。最大幅と声数から行の領域を確保する。
 
 ### 変調元の割り当て
 
 [links.jsfx-inc](links.jsfx-inc) は変調元と深さの組を扱う。接続の更新、値の検査、指定した変調元の件数集計、削除した変調元の一括解除を行う。組の間隔はGEN と Patisserie が 2 セル、ラックが 3 セル。ラックでは隣のパラメータ値を残す。
 
-Dobos Torte は Factory presets 横の Macro targets、Sweets は MACROS タブの Macro N targets から M1〜M8 を選ぶ。FX はレーン順に並び、行を選ぶと C/D の切り替えや More の選択も行う。Kitchen Scale の入力は Source と表示し、演算後の接続は件数に含めない。Sweets では GEN、RACK の入力、Via も表示する。Via の数字はマクロが制御する変調経路の深さ。
+Glacerie は Factory presets 横の Macro targets、Confiserie は MACROS タブの Macro N targets から M1〜M8 を選ぶ。FX はレーン順に並び、行を選ぶと C/D の切り替えや More の選択も行う。Kitchen Scale の入力は Source と表示し、演算後の接続は件数に含めない。Confiserie では GEN、RACK の入力、Via も表示する。Via の数字はマクロが制御する変調経路の深さ。
 
 Patisserie の Assign 右の数字を押すと、そのマクロの接続先をオブジェクトの表示順で 8 件ずつ確認できる。行を押すと対象のページに移り、Depth と Unlink が開く。深さ 0% も接続として数える。名前は Recipe から、深さは現在のパッチから読み取る。一覧専用の保存データはない。
 
-[link-panel.jsfx-inc](link-panel.jsfx-inc) の ui_link_assign は変調元と深さの 2 セルを更新する。キャンセル（−1）は何も変更せず、解除（0）は両方を消す。新規接続時だけ初期の深さを使い、変調元の差し替えでは 0 や負の深さも保つ。Sweets の追加行で Assign を使った場合は、同じマクロを再指定すると解除する。
+[link-panel.jsfx-inc](link-panel.jsfx-inc) の ui_link_assign は変調元と深さの 2 セルを更新する。キャンセル（−1）は何も変更せず、解除（0）は両方を消す。新規接続時だけ初期の深さを使い、変調元の差し替えでは 0 や負の深さも保つ。Confiserie の追加行で Assign を使った場合は、同じマクロを再指定すると解除する。
 
-Sweets の追加行と Dobos Torte の FX は [layer-panel](layer-panel.jsfx-inc) の candy_badge と 4 経路の編集画面を共有し、変調元メニューは各ホストが持つ。初期の深さは追加行で +25%、FX では現在値が中央を超えると −40%、それ以外で +40%。どちらも内部値は −1〜1。Patisserie は −100〜100 で保存し、Assign と Unlink から同じ更新処理を呼ぶ。
+Confiserie の追加行と Glacerie の FX は [layer-panel](layer-panel.jsfx-inc) の candy_badge と 4 経路の編集画面を共有し、変調元メニューは各ホストが持つ。初期の深さは追加行で +25%、FX では現在値が中央を超えると −40%、それ以外で +40%。どちらも内部値は −1〜1。Patisserie は −100〜100 で保存し、Assign と Unlink から同じ更新処理を呼ぶ。
 
 ### 単体版と対応表の検査
 
@@ -227,22 +227,22 @@ Sweets の追加行と Dobos Torte の FX は [layer-panel](layer-panel.jsfx-inc
 
 `python3 tests/products.py` は単体版の名前、スライダー、プリセットを検査する。`python3 tests/package.py` は Git 管理下の JSFX と両表を照合し、共通ラックの保存 ID、依存ファイル、デモの参照先も確認する。これらは開発用で、配布や実行には不要。
 
-## Dobos Torte 共通ラック
+## Glacerie 共通ラック
 
 1. [一覧](recipe-rack.jsfx-inc) に製品の include を保存 ID 順に追加する。unit は ID、名前、分類、初期化セル数、遅延、外部キー、IR を指定する。
 2. field はラックの枠（0〜5）を単体のスライダーに結びつける。modes と option は選択肢を定義する。
-3. rack_pass が 0 の単体ではスライダー、1 の [カタログ](rack-catalog.jsfx-inc) では表示用の情報、2 の [ラック](dobos-torte.jsfx-inc) では処理分岐を展開する。入力は x・y、出力は u・v。内部で Mix 済みなら w を 1 にする。登録処理はサンプルごとに走らない。
+3. rack_pass が 0 の単体ではスライダー、1 の [カタログ](rack-catalog.jsfx-inc) では表示用の情報、2 の [ラック](glacerie.jsfx-inc) では処理分岐を展開する。入力は x・y、出力は u・v。内部で Mix 済みなら w を 1 にする。登録処理はサンプルごとに走らない。
 4. 交換時に unit で指定したセル数だけスロット固有の状態を初期化する。24 段直列の遅延は pf_ring の 1160 サンプル未満に収める。
 
-[dobos-torte-layout.jsfx-inc](dobos-torte-layout.jsfx-inc) は共通ラック v4 の配置とレーン検査を担当する。FX の ID は 1 始まり、レーンと変調枠は 0 始まり。保存と復元は pf_box_file_fixed で本体、変調枠、変調層を順に処理する。最後に pf_box_file_curves を呼ぶ。レーン内の欠番、ID の範囲・重複、FX レコードとの対応、種類を確認し、異常なら初期プリセットに戻す。
+[glacerie-layout.jsfx-inc](glacerie-layout.jsfx-inc) は共通ラック v4 の配置とレーン検査を担当する。FX の ID は 1 始まり、レーンと変調枠は 0 始まり。保存と復元は pf_box_file_fixed で本体、変調枠、変調層を順に処理する。最後に pf_box_file_curves を呼ぶ。レーン内の欠番、ID の範囲・重複、FX レコードとの対応、種類を確認し、異常なら初期プリセットに戻す。
 
 3 Band では v4 の予約領域 2〜3 に分割点の対数位置、4〜6 に A〜C のゲインの 1 からの差（いずれも −1〜1）、7 に有効フラグを保存する。初期値はすべて 0。通常の接続ビットと Weight は保持する。分割点は 200 × 5^x Hz と 3600 × 3^y Hz。ブロック単位で目標係数を更新し、各サンプルで平滑化する。
 
 [bands.jsfx-inc](bands.jsfx-inc) の pf_three_band を Nanaimo Bar と共有する。一次ローパスで低域を取り出し、残りを中域と高域に分ける。A〜C は既存の並列遅延補正を使い、各出力にゲインを掛けて加算する。通常の並列処理だけが Weight の合計で割る。D は合流後の直列処理。状態 511 にモード、524〜531 にフィルター状態と係数を置き、切替時に初期化する。
 
-[dobos-torte-mod.jsfx-inc](dobos-torte-mod.jsfx-inc) が両ホストの変調を処理する。v4 の先頭 344 セルは基本設定、レーン、変調ヘッダー、並列ウェイト。320 から各枠に種類、速度、LFO 波形を持つ。584 からの 6 × 68 セルは pattern.jsfx-inc の共通形式。Global LFO はそのうち各枠の +1 に位相角、+2 に拍同期（1）と Uni（2）のフラグを持つ。Kitchen Scale は入力 A、B と演算番号を使う。入力 0 はゼロ、1〜8 はマクロ、9〜14 は先行する A〜F。削除時に参照を解除し、読み込み時に入力順とパターンを検査する。
+[glacerie-mod.jsfx-inc](glacerie-mod.jsfx-inc) が両ホストの変調を処理する。v4 の先頭 344 セルは基本設定、レーン、変調ヘッダー、並列ウェイト。320 から各枠に種類、速度、LFO 波形を持つ。584 からの 6 × 68 セルは pattern.jsfx-inc の共通形式。Global LFO はそのうち各枠の +1 に位相角、+2 に拍同期（1）と Uni（2）のフラグを持つ。Kitchen Scale は入力 A、B と演算番号を使う。入力 0 はゼロ、1〜8 はマクロ、9〜14 は先行する A〜F。削除時に参照を解除し、読み込み時に入力順とパターンを検査する。
 344 からの 24 × 10 セルは各 FX のモードと、追加 3 項目の値・変調元・深さ。
-`python3 tests/assort_gui.py` が出力する RPP を別タブで開き、QA 244/244 と空の Fail 欄を確認する。
+`python3 tests/glacerie_gui.py` が出力する RPP を別タブで開き、QA 244/244 と空の Fail 欄を確認する。
 
 各 FX の ID に 320512 セルのアドレス範囲を割り当てる。先頭は小さな状態、513 番目からを
 Trifle、Checkerboard Cookie または Pavlova のバッファに使う。交換時は書き込み済みサンプル数をリセットし、
@@ -255,7 +255,7 @@ Conversation Tart 用に後半へ左右平均の波形も保存する。Fudge �
 
 ### Baked Alaska のメモリと検証
 
-再生途中で File を切り替えると、単体と Dobos Torte は同じ作業位置を各インスタンス内で管理する。リストからは 1 ブロックにつき最大 98304 フレームを読む。初回は保存先に直接読み、選び直すときだけカーネル領域で検証してから PCM を置き換える。読込後、必要なレート変換・モノ化は 4096 フレームずつ、正規化と FFT は各 32768 フレームずつ進める。両チャンネルが揃うまで File はドライ。再選択でファイルを閉じて作業を置き換え、読込失敗時は保存中の PCM から作り直す。停止中と再生開始ブロックは同期処理する。
+再生途中で File を切り替えると、単体と Glacerie は同じ作業位置を各インスタンス内で管理する。リストからは 1 ブロックにつき最大 98304 フレームを読む。初回は保存先に直接読み、選び直すときだけカーネル領域で検証してから PCM を置き換える。読込後、必要なレート変換・モノ化は 4096 フレームずつ、正規化と FFT は各 32768 フレームずつ進める。両チャンネルが揃うまで File はドライ。再選択でファイルを閉じて作業を置き換え、読込失敗時は保存中の PCM から作り直す。停止中と再生開始ブロックは同期処理する。
 
 ラックのリセットと File の準備が重なったときだけ、準備中は遅延補正した原音を通す。完了ブロックの末尾最大 64 サンプルで枠の処理を始め、5 ms で設定した Mix に戻す。準備中の入力は各枠の履歴には入らない。既存ラックで IR だけを替えた場合、他の枠は動き続ける。
 
@@ -287,9 +287,9 @@ spl1=voice.right;
 
 開始時はループなし。フェード長は元音声のフレーム数で指定する。負で解除、0 で単純反復、正で末尾と先頭を重ねる。tick の第2引数は速度倍率。MIDI、音量、エンベロープはホストが担当する。
 
-[sample-bank](sample-bank.jsfx-inc) は Patisserie と Sweets の各 Chocolate に安定した ID で素材を割り当てる。ID の参照先 0 は内蔵 Cup。8,388,608 セル以降に Cup、ステレオ 4 素材、取り込み用 1 素材を置く。@gfx でレート・チャンネル・PCM を比較し、@block で参照を更新する。共有中の素材は上書きしない。使用中の素材があればパッチ末尾にタグ -1801、参照表、参照中の素材の長さ・レート・チャンネルを保存する。正の長さには従来の PCM、負の長さには file_string のリンクが続く。欠損時も元の長さとリンクを保持し、Pantry の補充後に再読込する。
+[sample-bank](sample-bank.jsfx-inc) は Patisserie と Confiserie の各 Chocolate に安定した ID で素材を割り当てる。ID の参照先 0 は内蔵 Cup。8,388,608 セル以降に Cup、ステレオ 4 素材、取り込み用 1 素材を置く。@gfx でレート・チャンネル・PCM を比較し、@block で参照を更新する。共有中の素材は上書きしない。使用中の素材があればパッチ末尾にタグ -1801、参照表、参照中の素材の長さ・レート・チャンネルを保存する。正の長さには従来の PCM、負の長さには file_string のリンクが続く。欠損時も元の長さとリンクを保持し、Pantry の補充後に再読込する。
 
-各声の 12 セルは Reader 8 セル、素材アドレス、世代、Scrub の直流除去用 2 セル。pf_clip_tick の戻り値はモノ、left と right はステレオ。Patisserie は立ち上がり検出と打鍵 ID にもう 2 セル、Sweets は打鍵 ID に 1 セル使う。
+各声の 12 セルは Reader 8 セル、素材アドレス、世代、Scrub の直流除去用 2 セル。pf_clip_tick の戻り値はモノ、left と right はステレオ。Patisserie は立ち上がり検出と打鍵 ID にもう 2 セル、Confiserie は打鍵 ID に 1 セル使う。
 
 ### 鍵域で素材を共有する
 
@@ -337,7 +337,7 @@ Rainbow Cake は 4096 点の Hann 窓を 1024 サンプルずつ移動する。�
 
 1. 新しいモジュールは共通 DSP と単体 JSFX を先に作る。入出力と両テーマを整え、[対応表を更新して検査する](#単体版と対応表の検査)。
 2. 単体で REAPER に読み込み、変調元は後段 FX で受信値を測る。音声を加工しない部品は入出力をそのまま通す。
-3. 動作を確認してから Patisserie、Sweets、Dobos Torte などに組み込む。共通のノブや選択肢は単体の slider 宣言から取得し、DSP と描画を共有する。Patisserie の追加メニューに登録する部品は、同名の単体版がないと生成検査に通らない。
+3. 動作を確認してから Patisserie、Confiserie、Glacerie などに組み込む。共通のノブや選択肢は単体の slider 宣言から取得し、DSP と描画を共有する。Patisserie の追加メニューに登録する部品は、同名の単体版がないと生成検査に通らない。
 
 単体の Cookie Cutter・Kitchen Timer・Measuring Spoon は `python3 tests/keys_gui.py` で作る一時プロジェクトを再生し、末尾の計測用 FX で PASS を確認する。タブを閉じたら一時フォルダごと破棄できる。RPP の PARAMBASE は接続先の実単位で指定する。Cream Horn の Tune は下限が −24 なので、全域を使うには −24 を指定する。
 
@@ -363,21 +363,21 @@ Replace は同じ ID のまま、配線候補のヘッダーと対象 1 枠の�
 
 [patisserie-patch.jsfx-inc](patisserie-patch.jsfx-inc) がオブジェクトの追加・削除、接続候補とメモリ上の配置を管理する。通常版の ID 1〜12 は共通枠、13 は Bowl、14 は MIDI Keyboard、15 は Plate。0 は未接続。表示順と実行順は別に管理する。送信元は ID + 16 × (出力番号 − 1) で表す。MIDI の Gate は 14、Pitch は 30、Velocity は 46。接続の可否は端子ごとに判定し、循環は部品 ID で検査する。
 
-[recipe-tables.jsfx-inc](recipe-tables.jsfx-inc) の table_entry が Cream Horn、Sweets、Patisserie の名前、選択範囲、必要なメモリ量、保存 ID の検査を決める。既存の ID を維持して末尾に追加し、波形そのものは wavetable.jsfx-inc の pf_partial などに実装する。
+[recipe-tables.jsfx-inc](recipe-tables.jsfx-inc) の table_entry が Cream Horn、Confiserie、Patisserie の名前、選択範囲、必要なメモリ量、保存 ID の検査を決める。既存の ID を維持して末尾に追加し、波形そのものは wavetable.jsfx-inc の pf_partial などに実装する。
 
 Coconut は pf_noise_tick のフィルター状態 2 セル、Cream は pf_table_tick の位相 1 セルをボイスと ID ごとに持つ。波形テーブルはインスタンス内で共有する。変調には Level 適用前の値を使う。
 
-Chiffon Cake は単体版、Sweets と同じ pf_sift_tick を呼ぶ。ボイスと ID ごとに 2 セルの積分器を持つ。発振器から Chiffon Cake を通って Bowl や Plate に直結する経路には出力時に MIDI ゲートを掛ける。Cream Puff の前後では Cream Puff 側が余韻を管理する。
+Chiffon Cake は単体版、Confiserie と同じ pf_sift_tick を呼ぶ。ボイスと ID ごとに 2 セルの積分器を持つ。発振器から Chiffon Cake を通って Bowl や Plate に直結する経路には出力時に MIDI ゲートを掛ける。Cream Puff の前後では Cream Puff 側が余韻を管理する。
 
 Kitchen Scale はセル 5 に pf_math の演算番号、6 と 7 に符号付きの入力倍率（%）を保存する。A と B は CV と Gate を受け付ける。MIDI Gate は Cream Puff と同じ平滑化済みの値を使う。出力は CV のみで、離鍵による制御は明示的に配線する。
 
-単体版、Sweets、Patisserie は pattern.jsfx-inc の読み出しと pattern-panel.jsfx-inc の描画・編集を共有する。レコードは種類（2 または 3）、予約 2 セル、長さ、符号付き 64 点。単体版は pattern-source.jsfx-inc で保存とプリセットを扱い、Out を 0〜100% に変換する。Patisserie の Song は全ボイス共通で 1 サンプルにつき 1 回だけ進み、Note は発音 ID ごとにリセットする。Sweets の Step は 1 ステップ単位で速度を指定する。
+単体版、Confiserie、Patisserie は pattern.jsfx-inc の読み出しと pattern-panel.jsfx-inc の描画・編集を共有する。レコードは種類（2 または 3）、予約 2 セル、長さ、符号付き 64 点。単体版は pattern-source.jsfx-inc で保存とプリセットを扱い、Out を 0〜100% に変換する。Patisserie の Song は全ボイス共通で 1 サンプルにつき 1 回だけ進み、Note は発音 ID ごとにリセットする。Confiserie の Step は 1 ステップ単位で速度を指定する。
 
 slider3 は MIDI（0）と Auto（1）を切り替える。Auto は試聴と排他的に同じ DSP 状態行を使い、MIDI の 3 出力をゼロにする。再生または手動 Run で始まり、停止時は出力を短くフェードする。Piping Bag は CV の正負を毎サンプル判定する。MIDI モードでは鍵盤を離すと CV が正でもリリースに入り、余韻中に再起動しない。
 
 [pitch.jsfx-inc](pitch.jsfx-inc) は MIDI ノート番号と正規化 CV の変換、音階の判定、Cookie Cutter の量子化を共有する。Cookie Cutter（種類 14）のセル 5〜8 は音階、ルート、中心音、幅。中心音 + CV × 幅から範囲内の最寄りの音を選び、同距離なら上を取る。音階かルートが変わったら各声のキャッシュをクリアする。[Pitch](Recipe.md#patisserie-の端子と信号) 接続時は入力を MIDI ノート番号に戻す。発振器は pf_note_step で位相増分を求め、Chocolate は C4 との差を再生速度に反映する。音名と音階の表示は pitch-panel、パルスと符号付きメーターは pulse-panel を共有する。
 
-[trigger.jsfx-inc](trigger.jsfx-inc) にパルス判定、比較、立ち上がり検出、値の保持をまとめた。Kitchen Timer（種類 15）は Muffin Tin と Pastry Brush の Note / Song 位相処理を使い、パターン用の保存領域は使わない。Measuring Spoon（16）は Signal 未接続時に 0 を出す。Cookie Scoop（17）は各声の 3 セルに前のゲート、保持値、発音 ID を持つ。入力の配線とモードの変更時には状態をクリアする。pf_sample_hold は単体版、Sweets、Patisserie で共有し、各ホストが更新のタイミングを決める。単体版はブロック単位で 0〜100% を出力する。
+[trigger.jsfx-inc](trigger.jsfx-inc) にパルス判定、比較、立ち上がり検出、値の保持をまとめた。Kitchen Timer（種類 15）は Muffin Tin と Pastry Brush の Note / Song 位相処理を使い、パターン用の保存領域は使わない。Measuring Spoon（16）は Signal 未接続時に 0 を出す。Cookie Scoop（17）は各声の 3 セルに前のゲート、保持値、発音 ID を持つ。入力の配線とモードの変更時には状態をクリアする。pf_sample_hold は単体版、Confiserie、Patisserie で共有し、各ホストが更新のタイミングを決める。単体版はブロック単位で 0〜100% を出力する。
 
 ### パッチの保存形式 v6
 

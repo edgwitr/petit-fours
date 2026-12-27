@@ -150,7 +150,7 @@ local tail=string.pack('<ffs4',7341022,1,ref)..string.rep('\0',-#ref%4)..string.
 write(dir..'ir',irBank(ir))
 assert(convert('ir','ir-mini')==1 and read(dir..'ir-mini')==irBank(tail))
 assert(convert('ir-mini','ir-pack',true)==1 and read(dir..'ir-pack')==irBank(ir))
-for _,host in ipairs({'baked-alaska','dobos-torte'}) do
+for _,host in ipairs({'baked-alaska','glacerie'}) do
   local path=dir..host..'.RPP'
   local body=host=='baked-alaska' and '' or string.rep('\0',132)
   write(path,'<JS petit-fours/'..host..'.jsfx ""\n-\n>\n<JS_SER\n'..media.encode(body..tail)..'\n>\n')
@@ -202,12 +202,12 @@ local function rackSong(host,path,label)
   return file
 end
 local sample='Samples/'..stereo
-local sweets=rackSong('sweets','Pantry/'..sample)
+local confiserie=rackSong('confiserie','Pantry/'..sample)
 local patisserie=rackSong('patisserie','Pantry/'..sample)
-assert(m.sync(sweets,dir,'Pantry',dir..'Media',false)==1)
+assert(m.sync(confiserie,dir,'Pantry',dir..'Media',false)==1)
 assert(m.sync(patisserie,dir,'Pantry',dir..'Media',false)==1)
 assert(os.remove(dir..'Pantry/'..sample))
-local total,restored=m.sync(sweets,dir,'Pantry',dir..'Media')
+local total,restored=m.sync(confiserie,dir,'Pantry',dir..'Media')
 assert(total==1 and restored==1)
 assert(read(dir..'Pantry/'..sample)==read(dir..'Pantry/IR/'..stereo))
 local flat=rackSong('patisserie','Pantry/'..stereo,'legacy')
@@ -228,9 +228,9 @@ local function rackBank(product,state,selector)
 end
 local body=rack('Pantry/'..sample)
 for _,case in ipairs{
-  {'Rack Synth - Sweets',body},
+  {'Rack Synth - Confiserie',body},
   {'Modular synth - Patisserie',body},
-  {'Stereo FX rack - Dobos Torte',string.rep('\0',132)..tail,12},
+  {'Stereo FX rack - Glacerie',string.rep('\0',132)..tail,12},
 } do
   local key=case[1]
   write(dir..key,rackBank(table.unpack(case)))
@@ -239,7 +239,7 @@ for _,case in ipairs{
   assert(convert(key..'-light',key..'-again',true)==1)
   assert(read(dir..key..'-portable')==read(dir..key..'-again'))
 end
-write(dir..'external',rackBank('Rack Synth - Sweets',rack('/tmp/outside.wav')))
+write(dir..'external',rackBank('Rack Synth - Confiserie',rack('/tmp/outside.wav')))
 assert(not pcall(convert,'external','unsafe',true) and not reaper.file_exists(dir..'unsafe'))
 print('Rack libraries, mixed sample storage, quoted selector and external path rejection OK')
 

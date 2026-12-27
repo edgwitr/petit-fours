@@ -2,9 +2,9 @@
 from probe_project import LocalProject
 from native_source import fx, host_sections
 
-header='desc:Sweets Group QA'
+header='desc:Confiserie Group QA'
 
-source=host_sections(fx/'sweets.jsfx')
+source=host_sections(fx/'confiserie.jsfx')
 head,body=source.split('@block')
 block,body=body.split('@sample')
 sample,ui=body.split('@gfx 900 807')
@@ -21,7 +21,7 @@ function expect(ok,msg) (
 !qa_done ? (
   qa_done=1;
   !lane[0] ? (
-    charlotte_add(7); charlotte_add(3); charlotte_insert(5,1);
+    confiserie_add(7); confiserie_add(3); confiserie_insert(5,1);
     pf_group_params(groups,0)[6]=1; pf_group_params(groups,1)[3]=1150;
     slider2=1; slider3=145; slider4=0; slider5=60;
   );
@@ -70,4 +70,4 @@ ui_ink(); sprintf(#qa_report,"Group QA %d/%d %s",qa_pass,qa_total,#qa_error);
 ui_text(640,800,#qa_report,3,1);
 ''')
 trial = LocalProject('GroupQA')
-trial.muted('GroupQA', [trial.block('charlotte-groups-check.jsfx', code)])
+trial.muted('GroupQA', [trial.block('confiserie-groups-check.jsfx', code)])

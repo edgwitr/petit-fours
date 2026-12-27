@@ -4,8 +4,8 @@
 REAPER 標準 FX や外部プラグインは含めない。保存 ID は [Recipe](Recipe.md) を参照。
 
 - **単体**は REAPER の FX チェーンに挿せる JSFX。共通ラックに対応するものは 55 種。
-- **ラック**は Dobos Torte のメニュー。単体 FX 全 55 種に対応。Sweets の全ボイスを合算した後にかけるときは、Sweets の後ろに挿す。
-- **発音部**は Sweets の GENERATORS 内。音ごとに処理できる。「同左」はラックと同じ操作項目を持つ発音部の行を示す。
+- **ラック**は Glacerie のメニュー。単体 FX 全 55 種に対応。Confiserie の全ボイスを合算した後にかけるときは、Confiserie の後ろに挿す。
+- **発音部**は Confiserie の GENERATORS 内。音ごとに処理できる。「同左」はラックと同じ操作項目を持つ発音部の行を示す。
 - **未搭載**はその場所で直接選べないという意味。ノブの有無と信号処理を確認した。単体版とラック版は全 55 種の代表設定で波形を比較済み。条件は [共通処理の検証](README.md#共通処理の追加と検証) を参照。
 
 ## ラック対応 FX と単体アナライザー
@@ -74,8 +74,8 @@ REAPER 標準 FX や外部プラグインは含めない。保存 ID は [Recipe
 | 用途 | 現在の方法 | 専用モジュールとの違い |
 | --- | --- | --- |
 | 音量の周期変調、リズムゲート | Whisk、Muffin Tin、Pastry Brush などで Cream Puff を変調 | 入力音量に追従するゲートには Fortune Cookie を使う |
-| オートフィルター、エンベロープワウ | Whisk や Thermometer で Chiffon Cake の Cutoff を変調 | 単体 FX 間のリンクが必要。Dobos Torte 内では 全モードの Cutoff を LFO で動かせる |
-| 並列処理、原音とのブレンド | Egg Separator で分岐し、Hand Mixer で加算またはクロスフェード。Dobos Torte はレーン間の並列と Weight を使う | 3 Band で低・中・高を並列にし、4 本目を合流後に使う |
+| オートフィルター、エンベロープワウ | Whisk や Thermometer で Chiffon Cake の Cutoff を変調 | 単体 FX 間のリンクが必要。Glacerie 内では 全モードの Cutoff を LFO で動かせる |
+| 並列処理、原音とのブレンド | Egg Separator で分岐し、Hand Mixer で加算またはクロスフェード。Glacerie はレーン間の並列と Weight を使う | 3 Band で低・中・高を並列にし、4 本目を合流後に使う |
 | サンプル再生・グラニュラー | Slice、Rice Pudding で録音した音を MIDI 演奏 | 連続入力には Granita を使用 |
 
 ## 追加と検査
@@ -83,5 +83,5 @@ REAPER 標準 FX や外部プラグインは含めない。保存 ID は [Recipe
 発音部には音ごとに処理する意味のあるものを選ぶ。残響や長いディレイを各ボイスに複製すると消費メモリが増える。[候補と採用条件](../ROADMAP.md#音作りに使うエフェクト)と[登録手順](README.md#recipe-への登録)を参照。
 
 - [共通フィルター](filter.jsfx-inc) に Chiffon Cake、Financier、Marble Cake の処理をまとめた。
-- [ラックの編集画面](dobos-torte-panel.jsfx-inc) はモードと最大 6 個の連続値を扱う。変調元と作業領域はホストごとに指定する。
+- [ラックの編集画面](glacerie-panel.jsfx-inc) はモードと最大 6 個の連続値を扱う。変調元と作業領域はホストごとに指定する。
 - [Recipe の対応表](Recipe.md) は単体版とホストの変更に合わせて更新する。機能の違いはこのページに記録する。

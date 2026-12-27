@@ -1,4 +1,4 @@
-// Buttons, bars and the four routes of a knob in Sweets and Dobos Torte. Import after links and link-panel.
+// Buttons, bars and the four routes of a knob in Confiserie and Glacerie. Import after links and link-panel.
 @init
 function candy_button(x,y,w,label,on) (ui_button(x,y,w,25,label,on););
 function candy_slide(addr,x,y,w,lo,def) local(hot,n) (

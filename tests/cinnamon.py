@@ -39,11 +39,11 @@ if set(sys.argv) & {'--demo','--hosts','--rates'}:
     if '--hosts' in sys.argv:
         points=frames()
         from patisserie import records,key_rows,links
-        from charlotte import empty,LANE,ROWS
+        from confiserie import empty,LANE,ROWS
         char=empty()
         char[LANE:LANE+2]=[1,2]
         char[ROWS:ROWS+16]=[5,8,0,50,-18,6,0,1,5,76,12,17,22,6,0,1]
-        for name,state in [('patisserie',records(key_rows,links=links,tables={1:6})),('sweets',char)]:
+        for name,state in [('patisserie',records(key_rows,links=links,tables={1:6})),('confiserie',char)]:
             song=make_project(name+'.jsfx',state='      <JS_SER\n      >\n',send=1)
             match=re.search(r'<JS_SER(.*?)>',song,re.S)
             state+=[-1801]+[0]*64+[9]+points

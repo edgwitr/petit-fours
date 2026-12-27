@@ -299,7 +299,7 @@ function candy_factory(x,y,label) local(menu_pick) (
     menu_pick ? (pf_box_patch(patch,menu_pick); box_removed=-1; selected=candy_page=box_edit=paint=ui_cell=0; reset_state=1; ui_changed(););
   );
 );
-// Both rack hosts use the same selector, list and navigation. Sweets
+// Both rack hosts use the same selector, list and navigation. Confiserie
 // emits its voice destinations before calling candy_targets().
 function candy_targets(source) local(side,order,i,id,t,j,v,r) (
   side=0; loop(4,

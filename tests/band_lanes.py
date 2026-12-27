@@ -34,7 +34,7 @@ gfx_printf("Stock %s   Error %.9f   Mid %.5f   High %.5f",
 # Run one test per block through each actual render call. Use dry Creme Brulee
 # stages for known 16-sample latency, two upstream and one after the sum.
 blocks=[]
-for stem in ('dobos-torte',):
+for stem in ('glacerie',):
     code=probe_source((fx/(stem+'.jsfx')).read_text(),'desc:Band lanes '+stem)
     code=code.replace('@block','''@block
 qa_case<9 ? (

@@ -1,4 +1,4 @@
-desc:Petit Fours Rack Synth - Sweets
+desc:Petit Fours Rack Synth - Confiserie
 options:maxmem=10485760 gmem=PetitFoursTheme
 tags: instrument synth polyphonic stereo
 <? include("recipe.jsfx-inc"); ?>
@@ -112,20 +112,20 @@ ext_tail_size = -1;
 // Slots 0..5: stage, note, channel, age, velocity, amp.
 // Generator phases and filter history live in lane_states.
 // 11 held, 12 pitch, 20 per-note random.
-<? include("sweets-controls.jsfx-inc"); ?>
-function charlotte_insert(kind,g) local(n) (
+<? include("confiserie-controls.jsfx-inc"); ?>
+function confiserie_insert(kind,g) local(n) (
   n=pf_stack_count(lane);
   pf_stack_add(lane,kind) ? (
     gen_sel=pf_group_move(groups,lane,n,g); ui_changed();
   );
 );
-function charlotte_add(kind) (
-  charlotte_insert(kind,lane[0] ? groups[lane[gen_sel]] : 0);
+function confiserie_add(kind) (
+  confiserie_insert(kind,lane[0] ? groups[lane[gen_sel]] : 0);
 );
-<? include("sweets-rack-panel.jsfx-inc"); ?>
-<? include("sweets-mod-panel.jsfx-inc"); ?>
-<? include("sweets-targets-panel.jsfx-inc"); ?>
-<? include("sweets-lane-panel.jsfx-inc"); ?>
+<? include("confiserie-rack-panel.jsfx-inc"); ?>
+<? include("confiserie-mod-panel.jsfx-inc"); ?>
+<? include("confiserie-targets-panel.jsfx-inc"); ?>
+<? include("confiserie-lane-panel.jsfx-inc"); ?>
 @serialize
 file_lane=pf_midi_end()+452; file_groups=file_lane+pf_stack_size();
 file_links=file_groups+pf_groups_size();
@@ -219,7 +219,7 @@ spl2=pf_soft(sum_3*out_gain*0.42); spl3=pf_soft(sum_4*out_gain*0.42);
 !ui_prev ? ui_cell=0;
 !ui_page ? (ui_page=1; ui_selected=3;);
 ui_edit_begin();
-ui_begin(900,807,"SWEETS","RACK SYNTH",0.43,0.93,0.76,0.06,0.38,0.29);
+ui_begin(900,807,"CONFISERIE","RACK SYNTH",0.43,0.93,0.76,0.06,0.38,0.29);
 rack_recalled ? (
   targets_macro=targets_page=paint=ui_arm=ui_cell=rack_recalled=0;
   gen_sel=table_zoom=0;
@@ -232,21 +232,21 @@ rack_recalled ? (
 );
 ui_read_drop();
 wave_dialog ? ui_wave_dialog() : layer_pair ? (
-  charlotte_layers(180,235);
-) : targets_macro ? charlotte_targets_view() : (
+  confiserie_layers(180,235);
+) : targets_macro ? confiserie_targets_view() : (
 ui_dim(); ui_text(445,26,"Select a row to edit its sound and modulation",1,1);
 memcpy(lane_live+1,lane_src+1,8);
 !display_age ? memset(lane_live+18,0,11);
-charlotte_lane();
+confiserie_lane();
 ui_panel(450,306,434,246);
 ui_kind=ui_page==3 ? mods[(ui_selected-16)*68] : 0;
-ui_kind==2 || ui_kind==3 ? charlotte_pattern_editor(ui_selected-16) :
-charlotte_add_source();
+ui_kind==2 || ui_kind==3 ? confiserie_pattern_editor(ui_selected-16) :
+confiserie_add_source();
 ui_panel(12,558,876,212);
-charlotte_tab(1,19,"SOURCES");
-charlotte_tab(2,116,"MACROS");
-charlotte_tab(3,213,"RACK");
-charlotte_grid();
+confiserie_tab(1,19,"SOURCES");
+confiserie_tab(2,116,"MACROS");
+confiserie_tab(3,213,"RACK");
+confiserie_grid();
 clock_warning>0 ? (
   clock_warning-=1; ui_warning();
   ui_text(663,782,"Free cannot follow Voice / Note. Disconnect LFO IN first.",1,1);

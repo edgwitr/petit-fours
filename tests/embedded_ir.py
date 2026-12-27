@@ -13,7 +13,7 @@ assert (root/'PF-LAB-ONLY').exists()
 repo=Path(__file__).resolve().parents[1]
 out=root/'embedded'
 fx=root/'Effects/petit-fours'
-hosts=['baked-alaska','dobos-torte']
+hosts=['baked-alaska','glacerie']
 n=48000
 pcm=struct.pack('<hhhh',8192,-4096,2048,1024)+bytes(4*(n-2))
 if '--check' in sys.argv:

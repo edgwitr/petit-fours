@@ -4,7 +4,7 @@ from probe_project import LocalProject
 
 trial = LocalProject('Duck')
 blocks = []
-for stem in ('fudge', 'dobos-torte'):
+for stem in ('fudge', 'glacerie'):
     code = probe_source((fx/(stem+'.jsfx')).read_text(), 'desc:Duck QA '+stem)
     standalone = stem == 'fudge'
     setup = '''slider1=-32; slider2=8; slider3=1; slider4=210;

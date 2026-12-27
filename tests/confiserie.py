@@ -1,4 +1,4 @@
-"""Validate v17, optionally with a saved charlotte_gui.py project."""
+"""Validate v17, optionally with a saved confiserie_gui.py project."""
 from pathlib import Path
 import base64, re, struct, sys
 import native_source
@@ -26,9 +26,9 @@ def verify(v):
     assert v[AUDIO:AUDIO+20]==[5,3,100,1, 1,3,100,0, 0,0,0,1, 3,2,100,0, 0,0,0,1]
 
 if __name__=='__main__':
-    src=native_source.source(Path(__file__).resolve().parents[1]/'Effects/sweets.jsfx')
+    src=native_source.source(Path(__file__).resolve().parents[1]/'Effects/confiserie.jsfx')
     assert list(map(int,re.findall(r'^slider(\d+):',src,re.M)))==list(range(1,14))
     assert len(empty())==END==1430
     for path in sys.argv[1:]:
         verify(next(read_states(Path(path).read_text())))
-    print('Sweets v17 layout checked')
+    print('Confiserie v17 layout checked')

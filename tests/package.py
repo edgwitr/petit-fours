@@ -82,13 +82,13 @@ def dependents(library):
 
 assert dependents('capture.jsfx-inc') == {'truffle.jsfx','rice-pudding.jsfx'}
 assert dependents('impulse.jsfx-inc') == {
-    'baked-alaska.jsfx', 'dobos-torte.jsfx'}
+    'baked-alaska.jsfx', 'glacerie.jsfx'}
 for name in modules:
     source = native_source.source(fx / name)
     assert re.search(r'^options:.*gmem=PetitFoursTheme$',source,re.M), name
     assert '>-Theme' not in source and 'ui_local_theme' not in source, name
     label = native_source.product_name(Path(name).stem)
-    if label in {"Patisserie", "Sweets", "Dobos Torte", "Macaron", "Palmier", "Pastry Brush", "Muffin Tin", "Churro", "Cream Horn", "Rocky Road"}:
+    if label in {"Patisserie", "Confiserie", "Glacerie", "Macaron", "Palmier", "Pastry Brush", "Muffin Tin", "Churro", "Cream Horn", "Rocky Road"}:
         gfx = source.split("@gfx")[-1]
         assert gfx.count("ui_edit_begin();") == gfx.count("ui_edit_end();") == 1, name
         assert gfx.index("ui_edit_begin();") < gfx.index("ui_begin(") < gfx.index("ui_edit_end();"), name
@@ -179,7 +179,7 @@ for filename in sorted(modules):
     assert names == row.split(', '), (label,names,row)
 assert not listed, listed
 print(len(banks), 'REAPER libraries,', native_count, 'native presets checked')
-rack = re.search(r'"(Filter Bloom\|[^"]+)"',(fx/'dobos-torte-panel.jsfx-inc').read_text())[1]
+rack = re.search(r'"(Filter Bloom\|[^"]+)"',(fx/'glacerie-panel.jsfx-inc').read_text())[1]
 presets = [n.split(' (')[0] for n in rack.split('|') if n and n!='Empty rack']
 assert '、'.join(presets) in catalog
 
@@ -196,15 +196,15 @@ for line in (root/'Design/NamingDecision.md').read_text().splitlines():
                              re.split(' → | ＋ ', title.strip(' *'))))
 assert len(decisions) == 93
 roles = {role.casefold(): name for role, name in decisions.items()}
-roles.update({'oscillator': decisions['基本波形素材'], 'stereo fx rack': decisions['ステレオ FX ラック'],
-              'drum machine': decisions['ドラムマシン'], 'rack synth': 'Sweets', 'modular synth': 'Patisserie'})
+roles.update({'oscillator': decisions['基本波形素材'], 'stereo fx rack': 'Glacerie',
+              'drum machine': decisions['ドラムマシン'], 'rack synth': 'Confiserie', 'modular synth': 'Patisserie'})
 for title, stem, role, *_ in native_source.catalog:
     if stem in native_source.PHYSICAL:
         assert title == decisions['物理モデル（11 楽器共通）']+' '+native_source.PHYSICAL[stem]
     else:
         assert title == roles[role.casefold().removesuffix(' source')], stem
 materials = [name for role, name in decisions.items() if role.endswith('素材')]
-for host, slots in [('Sweets', (1,2,5,7,8,9,10)), ('Patisserie', (1,7,8,18,19,20,21))]:
+for host, slots in [('Confiserie', (1,2,5,7,8,9,10)), ('Patisserie', (1,7,8,18,19,20,21))]:
     parts = native_source.host_parts(host)
     assert [parts[i] for i in slots] == materials
 for player in ('clip_player', 'clip_audio', 'clip_monitor'):
@@ -252,7 +252,7 @@ demo=(root/'Examples/SugarYeast.RPP').read_text()
 assert re.findall(r'<JS "petit-fours/([\w-]+)\.jsfx"',demo)==['butter','cream-horn','egg-separator','creme-brulee','piping-bag','hand-mixer']
 assert re.findall(r'PLINK 1 (\d+):-1 (\d+) 0',demo)==[('0','4'),('4','4')]
 demo = (root/'Examples/GingerSnap.RPP').read_text()
-assert demo.index('macaron.jsfx') < demo.index('dobos-torte.jsfx')
+assert demo.index('macaron.jsfx') < demo.index('glacerie.jsfx')
 patch=struct.unpack('<584f',base64.b64decode(demo.split('<JS_SER')[1].split('>')[0]))
 assert patch[0:2]==(4,0) and patch[296:320:6]==(1,2,3,4)
 assert [menu[int(t)-1] for t in patch[8:56:12]]==['Gingersnap','Whoopie Pie','Mousse','Mud Pie']

@@ -2,6 +2,25 @@
 
 以下の進捗、候補、保留事項は整理前のもの。現在の優先順位と未完了の作業は [開発ロードマップ](ROADMAP.md) を参照。
 
+## リズムギターのカットの弾き方（2026-12-27）
+
+- 前回は全部の音を短く切ったので、試聴の評価は「改善後が 0 点」。カットは 1 音目を伸ばし、2・3 音目をほぼミュートで鳴らす弾き方だった。
+- コードは次の音まで鳴らし切る。短い音は低い 2 弦の刻みをやめ、直前のコードと同じ 3 本の弦に手を置いたまま Mute で弱く弾く。
+- 歪みの強いアンプは弱い音も持ち上げる。強さ 50 前後ではコードとほぼ同じ音量になったため、強さを以前の 35% に下げた。短い音は 70 ms ほどで 10 dB 下がる。
+- 「派手で空間的であるべきなのはリズムギター」との評価から、左右とクリーンの歪み、残響を強め、左右にはコーラスとディレイを足した。リードは前の設定のまま。
+
+## 部品を組む 3 製品をお店の名前にする（2026-12-27）
+
+モジュラーの Patisserie だけがお店で、ラックシンセとラックエフェクトは普通のお菓子の名前だった。部品と、部品を組む場所を見分けられるように、3 つともお店の名前にした。
+
+| 役割 | 以前 | 今 | ファイル |
+| --- | --- | --- | --- |
+| モジュラー | Patisserie | Patisserie（洋菓子店） | patisserie.jsfx |
+| ラックシンセ | Sweets、その前は Charlotte | Confiserie（糖菓店） | confiserie.jsfx |
+| ラックエフェクト | Dobos Torte、その前は Assort | Glacerie（氷菓店） | glacerie.jsfx |
+
+共有ファイル、検査のファイル名、画面の表示も変えた。これより下の記録は当時の名前のまま。以前の名前で保存した曲と FX チェーンは FX が見つからなくなるので、差し替える。
+
 ## Sweets とエフェクトラックを分ける（2026-12-27）
 
 Sweets の中にあった Dobos Torte を外した。Sweets は音源と変調、Dobos Torte は音の加工だけを受け持つ。アンプを Lava Cake にまとめたのと同じ考え方で、つなぐ役目は REAPER の FX チェーンに任せる。
@@ -776,7 +795,7 @@ REAPER で旧版と新版を Inlay の同一旋律で比較。C4、velocity 100�
 - [x] **C3　発振処理を一本化する。** Pollen・Orchard・Parfait を GEN に移し、RACK の発振器、入力行、専用画面を撤去。[6 曲で PCM 一致を確認](GUI-CHECKS.md)。
 - [x] **必要な変調器だけ追加する。** Init は空の RACK。固定 LFO A/B と MOD ADSR を撤去し、[追加 LFO と Env](Guide.md#lfo-の選び方) に統一。31 音色と 13 デモを v14 に更新。AMP と演奏情報、マクロ、FX と共有する Global は残す。
 - [x] 最初の Flour の Tone と Sift の Mix に追加行と同じ変調を使う。White で Tone が隠れても接続を保持する。
-- [x] **GEN の専用枠を減らす。** Osc A/B・Flour・Sift のグリッドと追加行で変調先の定義を共有する。移動、削除、Undo、[ホスト自動化](tests/charlotte_automation.py) を[実機で確認](GUI-CHECKS.md)。
+- [x] **GEN の専用枠を減らす。** Osc A/B・Flour・Sift のグリッドと追加行で変調先の定義を共有する。移動、削除、Undo、[ホスト自動化](tests/confiserie_automation.py) を[実機で確認](GUI-CHECKS.md)。
 - [x] **グループ末尾の出力を選ぶ。** v15 で To FX・Direct・Mod only を保存。[Duo](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlotteDuo.RPP) の陶器音を直通にし、Cinnamon だけを Mousse に送る。Assort と遅延補正・原音の合成を共有。[実機で確認](GUI-CHECKS.md)。
 - [x] 8 声・16 グループで 48 kHz のオフラインレンダーを計測。実時間の 1.9 倍。連続的な送信量、任意位置の出力、Curve Out、Aux は具体的な音作りで必要になった時点で検討する。
 - [x] **変調元同士の接続。** RACK の LFO / Draw に Rate と Restart を追加。接続と復元時に自己参照・間接循環を拒否。外部音声からのトリガーは用途が決まった時点で検討。
@@ -1027,8 +1046,8 @@ REAPER で旧版と新版を Inlay の同一旋律で比較。C4、velocity 100�
 **実装**　[Prism](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlottePrism.RPP) の 2 台の Sift は、どちらも Cutoff・Reso のノブ下から変調を編集できる。専用枠では既存の変調表と MATRIX を直接編集し、追加枠では従来の最大 4 本を使う。保存形式とスライダー番号は維持する。
 
 - [x] ノブから接続を追加・調整・解除し、複数の接続を一覧で確認する。マクロの接続先から該当する Sift に移動できる。
-- [x] 移動では接続を保持し、削除後に置き直すと接続は空になる。[Undo](tests/charlotte_sift_undo.py) では接続も戻る。専用枠のパラメーターとオートメーションは枠に残す。
-- [x] Duo の Cutoff で移動・削除・再追加の前後にオートメーションを再生。Sorbet・Ribbon・Glaze と合わせて[再保存を検査](tests/charlotte_automation.py)。
+- [x] 移動では接続を保持し、削除後に置き直すと接続は空になる。[Undo](tests/confiserie_sift_undo.py) では接続も戻る。専用枠のパラメーターとオートメーションは枠に残す。
+- [x] Duo の Cutoff で移動・削除・再追加の前後にオートメーションを再生。Sorbet・Ribbon・Glaze と合わせて[再保存を検査](tests/confiserie_automation.py)。
 - [x] Osc A・B の Tune・Level・Pan と最初の Flour の Level に広げた。変調元の Voice・Global と AMP / GROUP・MOD ADSR / VOICE を区別する。追加行だけにある Flour の Tone と Sift の Mix の変調は従来どおり。
 
 ### 3. Assort と共通部品 ｜ 実演で確かめる（保存・復元を確認）
@@ -1085,7 +1104,7 @@ REAPER で旧版と新版を Inlay の同一旋律で比較。C4、velocity 100�
 
 2026-12-17。参考にした [Phase Plant の Generator Groups / Envelope Output](https://kilohearts.com/docs/phase_plant) ではグループ境界で自動加算が切れ、出力モジュールが受け取った音に音量カーブを掛けて送り出す。変調用の [Envelope](https://kilohearts.com/docs/modulation) とは別の役割。
 
-**変更前**　[Charlotte](Effects/sweets.jsfx) は打鍵ごとに [全行](Effects/stack.jsfx-inc) をステレオ 1 組にまとめ、AMP、ベロシティ、音量変調を掛けてから全声を合算し、共通 FX に送る。和音の各音は独立。同じ鍵の各層は AMP と後続の処理を共有する。MOD や RACK の Env で一部の Level を変調しても、AMP が閉じた後の余韻は残せない。
+**変更前**　[Charlotte](Effects/confiserie.jsfx) は打鍵ごとに [全行](Effects/stack.jsfx-inc) をステレオ 1 組にまとめ、AMP、ベロシティ、音量変調を掛けてから全声を合算し、共通 FX に送る。和音の各音は独立。同じ鍵の各層は AMP と後続の処理を共有する。MOD や RACK の Env で一部の Level を変調しても、AMP が閉じた後の余韻は残せない。
 
 | 案 | 操作と音の違い | 判断 |
 | --- | --- | --- |
@@ -1095,7 +1114,7 @@ REAPER で旧版と新版を Inlay の同一旋律で比較。C4、velocity 100�
 
 - [グループ出力](Effects/group-output.jsfx-inc) を導入。16 行をグループに分け、各グループ末尾に 1 出力を常設。Yeast を共用し、声ごと・グループごとに余韻を保持する。変調元 Amp A は A を参照する。
 - AMP / MOD は中央に高さ 100 で並べる。時間軸は圧縮し、減衰と余韻は指数曲線で示す。
-- [Charlotte Duo](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlotteDuo.RPP) と [検証](tests/charlotte_groups.py) で Slice と Sift、Cinnamon の分離を確認。実マウスの Undo、発音数上限での聴感、負荷比較は [確認リスト](GUI-CHECKS.md) に残す。
+- [Charlotte Duo](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlotteDuo.RPP) と [検証](tests/confiserie_groups.py) で Slice と Sift、Cinnamon の分離を確認。実マウスの Undo、発音数上限での聴感、負荷比較は [確認リスト](GUI-CHECKS.md) に残す。
 - 任意位置の複数出力、グループ単位の FX 送信先、Curve Out、グループ間の経路は保留。
 
 ### 2B. Charlotte のモジュレーターと LFO（進行中）
@@ -1104,7 +1123,7 @@ REAPER で旧版と新版を Inlay の同一旋律で比較。C4、velocity 100�
 
 [Phase Plant](https://kilohearts.com/docs/phase_plant) と[変調の仕様](https://kilohearts.com/docs/modulation)を参考に、追加、一覧、波形編集、割り当てを一続きにする。配線はリストと + Mod を活かす。
 
-2026-12-18。右下の[変調元一覧](Effects/sweets-mod-panel.jsfx-inc)と Assign を実装。追加行の接続は行 ID と項目に紐づき、Macro はブロックごと、Global と LFO A/B はサンプルごと、打鍵に依存する変調元や RACK を含む行は声ごとに更新。FX に割り当てられるのは Macro と Global。グループ出力と変調用 ADSR は独立させ、Patisserie は端子を自由に接続する構成のまま。
+2026-12-18。右下の[変調元一覧](Effects/confiserie-mod-panel.jsfx-inc)と Assign を実装。追加行の接続は行 ID と項目に紐づき、Macro はブロックごと、Global と LFO A/B はサンプルごと、打鍵に依存する変調元や RACK を含む行は声ごとに更新。FX に割り当てられるのは Macro と Global。グループ出力と変調用 ADSR は独立させ、Patisserie は端子を自由に接続する構成のまま。
 
 1. **変調元を一か所に集める（初回実装済み）。** 固定 LFO A/B、音源 RACK、GLOBAL、MOD MATRIX に分かれた操作を下段の一覧と選択中の編集部に整理。Macro は演奏と外部制御の入口に残す。RACK の発振器は GENERATORS との役割を再検討する。
 2. **追加 LFO（C〜H 実装済み）。** Hz / 拍同期、位相、連続 / 打鍵リセット、単極 / 双極、基本波形 / 自由描画を実装。[単体 Icing](Effects/pastry-brush.jsfx) と [共通処理](Effects/curve.jsfx-inc) を先に検証。[Charlotte Sorbet](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlotteSorbet.RPP) で Note と Free を比較できる。固定 A/B と FX 共有 Global の編集項目をどこまで揃えるかは別途検討。

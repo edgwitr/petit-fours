@@ -120,7 +120,7 @@ assert used_engines==set(engines)|{'fixed'} and used_panels==set(panels)
 stack = (fx/'recipe-stack-rows.jsfx-inc').read_text()
 rows = re.findall(r'^generator\((\d+),"([^"]+)",(\d+),([01]),"([^"]+)","(\w+)"\);',stack,re.M)
 assert [int(row[0]) for row in rows]==list(range(1,11))
-assert host_parts('Sweets') == {int(r[0]):r[1] for r in rows}
+assert host_parts('Confiserie') == {int(r[0]):r[1] for r in rows}
 assert len({row[1] for row in rows})==len(rows)
 # Check the public FX table against the actual per-voice processors.
 matrix = (fx/'FX.md').read_text().split('### 組み合わせて使えるもの')[0]
@@ -128,8 +128,8 @@ listed = re.findall(r'^\| [^|]+ \| \[([^]]+)\]\(([\w-]+)\.jsfx\)[^|]*\| [^|]+ \|
 assert sorted(name for name,_,_ in listed)==sorted(registry+['Rainbow Cake'])
 assert all(STEMS[name]==stem for name,stem,_ in listed)
 assert {name for name,_,gen in listed if gen=='同左'} == {r[1] for r in rows if r[3]=='1'}
-lane = (fx/'sweets-lane-panel.jsfx-inc').read_text()
-views = re.findall(r'^function charlotte_(\w+)_view\(id,q,base\)',lane,re.M)
+lane = (fx/'confiserie-lane-panel.jsfx-inc').read_text()
+views = re.findall(r'^function confiserie_(\w+)_view\(id,q,base\)',lane,re.M)
 assert {r[5] for r in rows}==set(views) and len(views)==len(set(views))
 assert all(r[1].upper()==r[4] for r in rows)
 for row,block in zip(rows,re.split(r'^generator\(',stack,flags=re.M)[1:]):
@@ -159,8 +159,8 @@ assert len(slots)==39 and {(k,s) for k,s in slots if s==3}=={(i,3) for i in rang
 for k,j in re.findall(r'^stack_hide\((\d+),(\d+),',stack,re.M):
     assert (int(k),int(j)) in slots
     assert stack.index(f'stack_field({k},{j},') < stack.index(f'stack_hide({k},{j},')
-host = source(fx/'sweets.jsfx')
+host = source(fx/'confiserie.jsfx')
 assert 'named_' not in host and 'slider17' not in host
 assert all(f'slider{i+6}:0<0,100,0.1>-Macro {i+1}' in host for i in range(8))
 assert 'slider' not in stack
-print(len(kinds),'Patisserie kinds and',len(rows),'uniform Sweets modules OK')
+print(len(kinds),'Patisserie kinds and',len(rows),'uniform Confiserie modules OK')

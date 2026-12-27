@@ -1,4 +1,4 @@
-"""Build an isolated Sweets preset and Save As check from sampler_move --ice."""
+"""Build an isolated Confiserie preset and Save As check from sampler_move --ice."""
 import base64
 from pathlib import Path
 import re
@@ -18,7 +18,7 @@ shutil.copytree(source.parent/'Media',root/'Pool')
 (root/'Copy').mkdir()
 scope='PF'+root.name.replace('-','')
 (root/'scope').write_text(scope)
-code=host_sections(fx/'sweets.jsfx').replace('gmem=PetitFoursTheme','gmem='+scope)
+code=host_sections(fx/'confiserie.jsfx').replace('gmem=PetitFoursTheme','gmem='+scope)
 code=code.split('@gfx ')[0]+'''
 gmem[950]=pf_clip(1)[0];
 '''
@@ -41,7 +41,7 @@ def preset(label,state):
     header=('-12 10 450 65 350 '+'0 '*8+'- '*51+'"'+label+'"\0').encode()
     data=base64.b64encode(header+state).decode()
     return '  <PRESET `'+label+'`\n'+''.join('    '+data[i:i+128]+'\n' for i in range(0,len(data),128))+'  >\n'
-title='<REAPER_PRESET_LIBRARY "JS: Petit Fours Rack Synth - Sweets"\n'
+title='<REAPER_PRESET_LIBRARY "JS: Petit Fours Rack Synth - Confiserie"\n'
 labels=['QA Embedded','QA Linked']
 for name,variants in [('Mixed',[embedded,raw]),('Portable',[embedded]*2),('Light',[raw]*2)]:
     (root/(name+'.rpl')).write_text(title+''.join(map(preset,labels,variants))+'>\n')

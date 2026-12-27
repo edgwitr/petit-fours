@@ -204,10 +204,10 @@ end
 
 M.impulse=impulse
 local readers={truffle=tape,['rice-pudding']=tape,['rocky-road']=multisample,
-  sweets=rack,patisserie=rack,['cream-horn']=function(s) return {wave(s:sub(5))} end}
-local irHosts={['baked-alaska']=true,['dobos-torte']=true}
+  confiserie=rack,patisserie=rack,['cream-horn']=function(s) return {wave(s:sub(5))} end}
+local irHosts={['baked-alaska']=true,glacerie=true}
 M.irHosts=irHosts
-local names={sweets='Sweets',patisserie='Patisserie',['dobos-torte']='Dobos Torte',
+local names={confiserie='Confiserie',patisserie='Patisserie',glacerie='Glacerie',
   truffle='Truffle',['rice-pudding']='Rice Pudding',['rocky-road']='Rocky Road',
   ['cream-horn']='Cream Horn',['baked-alaska']='Baked Alaska'}
 M.names=names

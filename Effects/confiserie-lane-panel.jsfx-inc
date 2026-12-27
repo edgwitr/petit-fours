@@ -1,4 +1,4 @@
-function charlotte_group_menu(pos) local(mask,i,m,g) (
+function confiserie_group_menu(pos) local(mask,i,m,g) (
   mask=pf_group_mask(groups,lane); i=0; strcpy(#group_menu,"");
   loop(16,
     mask & (1<<i) ? (
@@ -17,35 +17,35 @@ function charlotte_group_menu(pos) local(mask,i,m,g) (
     );
   );
 );
-function charlotte_range(v,x,y,value,lo,hi,span,lg,size) local(a,b,pos,at,j,extra) (
+function confiserie_range(v,x,y,value,lo,hi,span,lg,size) local(a,b,pos,at,j,extra) (
   v[0] ? (
     extra=v+2; at=v; j=0; arc.low=arc.high=0;
     loop(4,
-      at[0] ? arc.pf_mod_span(at[1],charlotte_bipolar(at[0]&31) || ((at[0]>>5) && charlotte_bipolar(at[0]>>5)));
+      at[0] ? arc.pf_mod_span(at[1],confiserie_bipolar(at[0]&31) || ((at[0]>>5) && confiserie_bipolar(at[0]>>5)));
       at=extra+j; j+=2;
     );
-    a=charlotte_position(value,arc.low,lo,hi,span,lg);
-    b=charlotte_position(value,arc.high,lo,hi,span,lg);
-    pos=charlotte_position(value,pf_stack_amount(v,lane_live+1),lo,hi,span,lg);
+    a=confiserie_position(value,arc.low,lo,hi,span,lg);
+    b=confiserie_position(value,arc.high,lo,hi,span,lg);
+    pos=confiserie_position(value,pf_stack_amount(v,lane_live+1),lo,hi,span,lg);
     ui_knob_range(x,y,size,a,b,pos);
   );
 );
-function charlotte_link_button(v,x,y,size) local(top,id,extra,field,k,hit) (
+function confiserie_link_button(v,x,y,size) local(top,id,extra,field,k,hit) (
   top=y+(size ? 44 : 61);
-  id=charlotte_armed();
+  id=confiserie_armed();
   extra=v+2;
   field=floor((v-lane-144)/8)%5; k=pf_stack_row(lane,lane[gen_sel])[0];
   sprintf(#gen_target,"%s    /    %s",pf_stack_name(k),pf_stack_field_name(k,field));
   id ? (ui_orange(); ui_box(x-35,top-4,70,2););
-  v[0] ? charlotte_name(v[0]&31) : strcpy(#from,"+ Mod");
+  v[0] ? confiserie_name(v[0]&31) : strcpy(#from,"+ Mod");
   candy_assign=id;
   hit=candy_badge(v,extra,x-49,top,98,0.25,#gen_target);
   candy_assign=0;
-  charlotte_assign_hit(id,x,y,size,hit) ? charlotte_assign(v,id,#gen_target) :
-    hit ? ui_link_assign(v,charlotte_link_menu(x-49,top+25),0.25,0);
+  confiserie_assign_hit(id,x,y,size,hit) ? confiserie_assign(v,id,#gen_target) :
+    hit ? ui_link_assign(v,confiserie_link_menu(x-49,top+25),0.25,0);
 );
-function charlotte_osc_view(id,q,base) local(j,y,a) (
-  charlotte_wave(base,494,57,146);
+function confiserie_osc_view(id,q,base) local(j,y,a) (
+  confiserie_wave(base,494,57,146);
   ui_knob(base-4,701,160,"Unison","%.0f",1,3,1,1,0);
   ui_knob(base-5,808,160,"Spread","%.1f ct",0,36,0.1,9,0);
   ui_color(); j=0;
@@ -56,7 +56,7 @@ function charlotte_osc_view(id,q,base) local(j,y,a) (
   );
   0;
 );
-function charlotte_audio(id,k) local(r,i,n,m,src,mode) (
+function confiserie_audio(id,k) local(r,i,n,m,src,mode) (
   r=pf_osc_link(osc_links,id);
   strcpy(#audio_in,"Audio in   /   Direct");
   r[0] ? (
@@ -92,7 +92,7 @@ function charlotte_audio(id,k) local(r,i,n,m,src,mode) (
   );
   candy_button(774,260,96,r[3] ? "Mod only" : "Mix",r[3]) ? (r[3]=!r[3]; ui_changed(););
 );
-function charlotte_flour_view(id,q,base) local(j,y,a,b) (
+function confiserie_flour_view(id,q,base) local(j,y,a,b) (
   j=0; loop(3,
     candy_button(490+96*j,58,94,j==0 ? "Soft" : j==1 ? "White" : "Air",q[3]==j) ?
       ui_dial_write(-q-3,j,1);
@@ -108,7 +108,7 @@ function charlotte_flour_view(id,q,base) local(j,y,a,b) (
   );
   0;
 );
-function charlotte_sift_view(id,q,base) local(j) (
+function confiserie_sift_view(id,q,base) local(j) (
   j=0; loop(3,
     candy_button(490+96*j,58,94,j==0 ? "Low" : j==1 ? "Band" : "High",
       q[3]==j) ? ui_dial_write(-q-3,j,1);
@@ -116,14 +116,14 @@ function charlotte_sift_view(id,q,base) local(j) (
   );
   0;
 );
-function charlotte_coulis_view(id,q,base) local(j) (
+function confiserie_coulis_view(id,q,base) local(j) (
   j=0; loop(4,
     candy_button(460+101*j,58,99,!j ? "Bell" : j==1 ? "Low shelf" : j==2 ? "High shelf" : "Notch",q[4]==j) ? ui_dial_write(-q-4,j,1);
     j+=1;
   );
   0;
 );
-function charlotte_cinnamon_view(id,q,base) local(a,b) (
+function confiserie_cinnamon_view(id,q,base) local(a,b) (
   ui_wave_select(q+5,q+1,487,58,192);
   candy_button(703,58,153,table_zoom==id ? "Controls" : "Expand table",table_zoom==id) ?
     table_zoom=table_zoom==id ? 0 : id;
@@ -133,7 +133,7 @@ function charlotte_cinnamon_view(id,q,base) local(a,b) (
     ui_wave_tile(q+5,a,345,207,500,46);
   table_zoom==id;
 );
-function charlotte_slice_view(id,q,base) local(j,b,mark) (
+function confiserie_slice_view(id,q,base) local(j,b,mark) (
   b=pf_stack_links(lane,id);
   mark=q[4]==4 ? q[6]*0.01+pf_stack_amount(b+32,lane_live+1) : q[5]*0.01+pf_stack_amount(b+24,lane_live+1);
   ui_clip(id,342,205,504,68,q[4]==2 || q[4]==3 ? 1-mark : mark);
@@ -143,17 +143,17 @@ function charlotte_slice_view(id,q,base) local(j,b,mark) (
   );
   0;
 );
-function charlotte_ice_view(id,q,base) (
+function confiserie_ice_view(id,q,base) (
   ui_clip(id,342,204,504,32,q[4]*0.01+pf_stack_amount(pf_stack_links(lane,id)+24,lane_live+1));
   0;
 );
-function charlotte_ingredient_view(id,q,base) (
+function confiserie_ingredient_view(id,q,base) (
   ui_ingredient(q+6,q[0]==8,454,57,416);
   0;
 );
-function charlotte_plain_view(id,q,base) (0;);
+function confiserie_plain_view(id,q,base) (0;);
 // Group A uses host sliders. Other groups use signed memory IDs.
-function charlotte_adsr_controls(g,x,y,dx)
+function confiserie_adsr_controls(g,x,y,dx)
 local(v,first,step,a,d,s,r,pick) (
   v=pf_group_params(groups,g);
   candy_button(344,313,94,v[6]==2 ? "Mod only" : v[6] ? "Out 3/4" : "Out 1/2",v[6]) ? (
@@ -173,7 +173,7 @@ local(v,first,step,a,d,s,r,pick) (
   ui_integer_drag(v+5,ui_hit(212,313,127,27),0,-100,100,0);
   sprintf(#pan,"Pan    %+.0f",v[5]); ui_color(); ui_text(279,327,#pan,1,1);
 );
-function charlotte_lane()
+function confiserie_lane()
 local(n,i,j,id,q,k,y,m,act,first,base,links,b,found,rows,p,start,g,move,old) (
   rows=5;
   n=pf_stack_count(lane);
@@ -181,12 +181,12 @@ local(n,i,j,id,q,k,y,m,act,first,base,links,b,found,rows,p,start,g,move,old) (
   sprintf(#gen_count,"GEN   %d/16",n); ui_caption(24,72,#gen_count);
   n && n<16 && candy_button(106,59,86,"+ Group",0) ? (
     m=ui_popup(106,84,"<? stack_menu(1); ?>");
-    m ? charlotte_insert(m,pf_group_free(groups,lane));
+    m ? confiserie_insert(m,pf_group_free(groups,lane));
     n=pf_stack_count(lane);
   );
   n<16 && candy_button(196,59,105,"+ Add",0) ? (
     m=ui_popup(196,84,n ? "<? stack_menu(0); ?>" : "<? stack_menu(1); ?>");
-    m ? charlotte_add(m);
+    m ? confiserie_add(m);
     n=pf_stack_count(lane);
   );
   gen_sel=max(0,min(n-1,gen_sel)); p=ui_page_for(gen_sel,rows);
@@ -194,7 +194,7 @@ local(n,i,j,id,q,k,y,m,act,first,base,links,b,found,rows,p,start,g,move,old) (
   start!=p*rows ? (gen_sel=start;);
   !n ? (
     ui_dim(); ui_text(162,149,"Start with a sound source",1,1);
-    candy_button(72,169,180,"+ Saw oscillator",0) ? charlotte_add(1);
+    candy_button(72,169,180,"+ Saw oscillator",0) ? confiserie_add(1);
   );
   j=0; act=move=0;
   loop(min(rows,n-start),
@@ -211,7 +211,7 @@ local(n,i,j,id,q,k,y,m,act,first,base,links,b,found,rows,p,start,g,move,old) (
     candy_button(274,y,27,"x",0) ? (act=2; first=i;);
     j+=1;
   );
-  move ? charlotte_group_menu(move-1);
+  move ? confiserie_group_menu(move-1);
   act==2 ? (pf_osc_drop(osc_links,lane[first]); pf_clip_drop(lane[first]); old=groups[lane[first]]; groups[lane[first]]=0;);
   act && pf_stack_edit(lane,first,act==2 ? 0 : act) ? (
     n=pf_stack_count(lane);
@@ -241,7 +241,7 @@ local(n,i,j,id,q,k,y,m,act,first,base,links,b,found,rows,p,start,g,move,old) (
   n ? (
     sprintf(#group_amp,"AMP   /   GROUP %c",65+g);
     ui_caption(28,327,#group_amp);
-    charlotte_adsr_controls(g,55,503,86);
+    confiserie_adsr_controls(g,55,503,86);
     ui_knob(1,399,392,"Output","%.1f dB",-48,0,0.1,-12,0);
   ) : (ui_dim(); ui_text(229,426,"No output",1,1););
 );

@@ -63,7 +63,7 @@ def probe_source(code, header):
 def host_parts(column):
     parts = {}
     for title,stem,role,rack,voice,node in catalog:
-        cell = {'Sweets':voice, 'Patisserie':node}[column]
+        cell = {'Confiserie':voice, 'Patisserie':node}[column]
         if cell == '—': continue
         number,label = cell.split(' · ')[0].split(maxsplit=1)
         assert int(number) not in parts

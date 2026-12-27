@@ -16,7 +16,7 @@ with wave.open(str(ir),'wb') as out:
     # Opposite taps near the end keep both channels and the last partition.
     out.writeframes(struct.pack('<hh',16000,12000)+bytes(4*(frames-2))+struct.pack('<hh',-3000,4500))
 
-host = (fx/'dobos-torte.jsfx').read_text().split('@gfx')[0]
+host = (fx/'glacerie.jsfx').read_text().split('@gfx')[0]
 reselect='--reselect' in sys.argv
 if reselect:
     host=host.replace('gmem=PetitFoursTheme','gmem=PFProbe'+trial.folder.name.split('-')[-1])
@@ -26,7 +26,7 @@ block, sample = body.split('@sample')
 block=block.replace('pf_ir_list(slider12,file_open(slider12),12);',
     f'(qa_read=time_precise(); pf_ir_list(slider15,file_open("{ir}"),{12 if reselect else 0}); qa_switch ? qa_ir_ms=(time_precise()-qa_read)*1000;);')
 init = init.split('@serialize')[0]
-code = 'desc:Dobos Torte playback check\n'+init.split('\n',1)[1]+'''
+code = 'desc:Glacerie playback check\n'+init.split('\n',1)[1]+'''
 pf_box_patch(patch,4);
 qa_stats=8300000;
 memset(qa_stats,0,64);

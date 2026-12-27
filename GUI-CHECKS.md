@@ -292,7 +292,7 @@ REAPER 7.86、48 kHz、512 samples。マスター送信なし。試聴は未実�
 REAPER 7.86、48 kHz、マスター送信なし。試聴は未実施。
 
 - [単体・Assort・Charlotte](tests/duck.py) で PF Duck と同じ設定（−32 dB、8:1、Attack 1 ms、Release 210 ms、Mix 100%）にし、3/4 に 1 サンプルだけ −0.5 と 1 を入力。最初の減衰は通常 0.57730 dB、Instant 28.00000 dB。Instant は 210 ms 後に 10.30062 dB。右を左の −0.5 倍に保ち、誤差は表示上 0.000000000。Charlotte は最終飽和の直前で比較。
-- [Assort の疑似操作](tests/assort_gui.py) は --stripe で 304/304。並列レーンの結合後に置いた Press は両モードとも 16 サンプル待ち、Instant は到達時に 12 dB 減衰。単体とラックの比較は 53/53、3 レートのストレス検査は 636/636。
+- [Assort の疑似操作](tests/glacerie_gui.py) は --stripe で 304/304。並列レーンの結合後に置いた Press は両モードとも 16 サンプル待ち、Instant は到達時に 12 dB 減衰。単体とラックの比較は 53/53、3 レートのストレス検査は 636/636。
 - 単体の Instant を Chocolat と Whipped Cream で各 660 × 302、460 × 210 の一時コピーで確認。切れや重なりなし。狭幅の補足文字は小さい。
 
 ## Meringue と Trifle（2026-12-25）
@@ -474,12 +474,12 @@ macOS、REAPER 7.86 の隔離環境。tests/empty_clips.py の EmptyClips.RPP（
 ## Cacao・Almond の共通メニュー
 
 - [x] 2026-12-21 REAPER 7.86 で [発音検査](tests/ingredients.py) は Charlotte、Patisserie とも新規・再読込で各 19/19。保存した Cacao と Almond の選択値を読み出してから全組み合わせを再構築し、各 4096 サンプルの絶対値の和を比較。聴感評価は含めない。
-- [x] Chocolat で Cacao、Whipped Cream で Almond を両ホストの通常幅・約 75% 幅で目視。縮小と配色は検査用コピーで指定。メニューの戻り値を模擬した操作検査は [Charlotte](tests/charlotte_gui.py) 66/66、[Patisserie](tests/patisserie_gui.py) 410/410。片方の変更で他方を保ち、キャンセルで値が変わらない。
+- [x] Chocolat で Cacao、Whipped Cream で Almond を両ホストの通常幅・約 75% 幅で目視。縮小と配色は検査用コピーで指定。メニューの戻り値を模擬した操作検査は [Charlotte](tests/confiserie_gui.py) 66/66、[Patisserie](tests/patisserie_gui.py) 410/410。片方の変更で他方を保ち、キャンセルで値が変わらない。
 
 ## Charlotte v16 と同梱音色の整理
 
-- [x] REAPER 7.86 の [接続検査](tests/charlotte_gui.py) は Chocolat と Whipped Cream の通常幅と縮小幅で各 63/63。メニューは模擬入力。FM と Ring の計算、16 行接続、循環拒否、移動・削除も検査した。
-- [x] [グループ](tests/charlotte_groups.py) は 9/9。[マクロ](tests/charlotte_automation.py) は行を移動・削除・再追加した 4 区間で低値と高値の双方を確認。保存した 5 種の発振器の接続を製品版で読み直し、再保存した値を照合した。
+- [x] REAPER 7.86 の [接続検査](tests/confiserie_gui.py) は Chocolat と Whipped Cream の通常幅と縮小幅で各 63/63。メニューは模擬入力。FM と Ring の計算、16 行接続、循環拒否、移動・削除も検査した。
+- [x] [グループ](tests/confiserie_groups.py) は 9/9。[マクロ](tests/confiserie_automation.py) は行を移動・削除・再追加した 4 区間で低値と高値の双方を確認。保存した 5 種の発振器の接続を製品版で読み直し、再保存した値を照合した。
 - [x] [単体検査](tests/standalone.py) で全 91 製品の設定変更後と再読込後の処理を確認。
 
 ## 検証記録
@@ -541,11 +541,11 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 - [x] [共通 MIDI](tests/midi.py) 12 製品で最初のサンプルに同音2回、離鍵1回、CC64 と CC1 を入力。保存した判定で離鍵順とペダル、Bloom・Charlotte・Cinnamon・Mint・Sprout のみ CC1 平滑化を確認。Tiramisu は専用のイベント処理を維持。
 - [x] [共通素材](tests/media.py) の旧版 --data で 44/44、再読込 2/2。ステレオの最終フレームだけ異なる同名 WAV と、取り込み後に変わった PCM を拒否。リンク、埋め込み、短いレコードの保存結果も --check で照合。Prism の Slice・Granita を通して試聴。
 - [x] [Tiramisu](tests/tiramisu_gui.py) 87/87、復元 9/9。声の再利用と無音の打鍵を含む同音連打を追加。v4 一括保存の変更前後で一時フォルダ名を揃えた保存データが一致。同梱 After Dinner は旧マップを含まない。
-- [x] [Patisserie](tests/patisserie_gui.py) 367/367、[Charlotte Duo](tests/charlotte_groups.py) 保存前後 9/9。グループの行数を現行の10セル単位で検査し、声の停止は Mousse の残響と分けて直通と FX 入口で判定。
+- [x] [Patisserie](tests/patisserie_gui.py) 367/367、[Charlotte Duo](tests/confiserie_groups.py) 保存前後 9/9。グループの行数を現行の10セル単位で検査し、声の停止は Mousse の残響と分けて直通と FX 入口で判定。
 - [x] 追跡中の JSFX と共通ファイルで、定義しか直接現れない関数は21個。18個は Recipe が生成する画面呼び出し、残り3個は検査・利用例に参照あり。Sift と Coulis の同じ形の変換式は生成時のパラメータ定義が異なるため保持。MIDI キューは32,768件を維持し、未離鍵数に2,048セルを追加。空の FX 変調枠と未接続部品は第4段階で計測する。
 - [x] [Tiramisu](tests/tiramisu_gui.py) 83/83。Carousel の MIDI 60 と画面鍵盤の模擬入力を交互に鳴らし、両方が独立に Cup → Walnut と進む。試奏で Follow を更新せず、Panic 後は両方が Cup に戻る。
 - [x] [Ganache](tests/ganache_hosts.py) 単体、Assort、Charlotte で検査用ステレオ IR の全 96,000 フレームを比較。保存・復元と差し替え後の再読込で最大誤差 0.000001 未満。両ラックで Cab + Room、Hall + バイパス中の File は読込不要、Hall + 有効な File は読込対象と判定。
-- [x] [Assort](tests/assort_gui.py) 290/290。初回は Room の FFT 比較のみ失敗。実行中のラックと重なっていた検査バッファをラックと IR の間へ移し、同じ許容誤差で再検査した。
+- [x] [Assort](tests/glacerie_gui.py) 290/290。初回は Room の FFT 比較のみ失敗。実行中のラックと重なっていた検査バッファをラックと IR の間へ移し、同じ許容誤差で再検査した。
 
 ## Ganache の内蔵 IR を Cab に限定 ｜ 2026-12-18、REAPER 7.35
 
@@ -647,19 +647,19 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 - [x] 4 トラック版 Prism を REAPER 7.35 で全 48 秒再生。6 個のマーカーと各トラックの出力を確認。初期設定でマスターのピークは左 −5.4 dB、右 −6.0 dB。
 
 - [x] 2026-12-18 REAPER 7.35、48 kHz。模擬入力 426/426。マクロから各 Sift への移動、順序交換、削除・再追加を検査。[Prism](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlottePrism.RPP) の再生出力を確認。
-- [x] [検証用コピー](tests/charlotte_sift_undo.py) の削除・Undo・Redo を保存して照合。最初の Sift の Macro 1 と MATRIX が Undo で戻り、2 台目は −55% を維持。
+- [x] [検証用コピー](tests/confiserie_sift_undo.py) の削除・Undo・Redo を保存して照合。最初の Sift の Macro 1 と MATRIX が Undo で戻り、2 台目は −55% を維持。
 - [x] REAPER 7.35、48 kHz。Charlotte 446/446。Osc A・B と Flour の 7 本の変調を同一マクロから操作し、行の移動と削除後の割り当てを確認。新版 Prism の Sift でも削除・Undo・Redo を保存して照合。
-- [x] [Duo の検証用コピー](tests/charlotte_automation.py) を先頭から再生。Cutoff の 400 Hz〜12 kHz のカーブで移動前・移動後・削除中・再追加後に low 15/15、high 15/15。各ビットは 1 区間を示す。検証用トラックはマスター出力を切ってパラメーター値を記録。
+- [x] [Duo の検証用コピー](tests/confiserie_automation.py) を先頭から再生。Cutoff の 400 Hz〜12 kHz のカーブで移動前・移動後・削除中・再追加後に low 15/15、high 15/15。各ビットは 1 区間を示す。検証用トラックはマスター出力を切ってパラメーター値を記録。
 
 ## Charlotte と Assort ｜ 複数の変調
 
 - [x] Glaze の FX で 2 本目が消える現象を再現。読み込み時に実際に読めたセル数で判定するよう修正し、Duo・Sorbet・Ribbon・Glaze を再保存して全セルを照合。Duo は置き直した Sift の世代番号だけ 1 増える。
-- [x] Assort 282/282 と Charlotte の `--shared` 335/335 を保存。通常版で開き直し `tests/charlotte.py --check-shared` で一致。Charlotte 単独の `--check-links` も合格。
-- [x] [Glaze](tests/charlotte_gui.py) の `--glaze` 67/67。Macro 1 の一覧から Slice Position −32%、FX Sift Cutoff +45% に変更。Position の 2 本目を削除し、REAPER の Undo で 4 本の順序と深さを復元。[Mille Stripe](tests/assort_gui.py) の `--stripe` 288/288。追加した Macro 2 から Sift Cutoff を −40% → −60% に変更。両方を[通常版で再読込・再保存](tests/macro_restore.py)して一致。
+- [x] Assort 282/282 と Charlotte の `--shared` 335/335 を保存。通常版で開き直し `tests/confiserie.py --check-shared` で一致。Charlotte 単独の `--check-links` も合格。
+- [x] [Glaze](tests/confiserie_gui.py) の `--glaze` 67/67。Macro 1 の一覧から Slice Position −32%、FX Sift Cutoff +45% に変更。Position の 2 本目を削除し、REAPER の Undo で 4 本の順序と深さを復元。[Mille Stripe](tests/glacerie_gui.py) の `--stripe` 288/288。追加した Macro 2 から Sift Cutoff を −40% → −60% に変更。両方を[通常版で再読込・再保存](tests/macro_restore.py)して一致。
 
 ## Charlotte v13 ｜ 追加式の変調器
 
-- [x] REAPER 7.35 の模擬操作・計算 472/472。音色の認識、LFO・ADSR の追加、削除、再割り当て、発音枠の再利用を確認。保存後の Env D、Draw C、Global A、グループ B を `tests/charlotte.py --check-links` で照合。
+- [x] REAPER 7.35 の模擬操作・計算 472/472。音色の認識、LFO・ADSR の追加、削除、再割り当て、発音枠の再利用を確認。保存後の Env D、Draw C、Global A、グループ B を `tests/confiserie.py --check-links` で照合。
 - [x] Sorbet、Glaze、Expression、Pollen、Orchard、Parfait は移行前後の 48 kHz、24 bit ステレオ PCM が全サンプル一致。
 
 ## Charlotte と Icing ｜ LFO（旧形式の検査記録）
@@ -677,12 +677,12 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 
 ## Charlotte ｜ グループと Envelope Out
 
-- [x] REAPER 7.35 で模擬操作 343/343。グループ追加・行移動・削除後の再利用・独立したパラメータ・AMP / MOD の拡大を検査。[発音検査](tests/charlotte_groups.py) は初回と再読込後に各 9/9。保存した Duo の音色データを照合。
+- [x] REAPER 7.35 で模擬操作 343/343。グループ追加・行移動・削除後の再利用・独立したパラメータ・AMP / MOD の拡大を検査。[発音検査](tests/confiserie_groups.py) は初回と再読込後に各 9/9。保存した Duo の音色データを照合。
 - [ ] [CharlotteDuo.RPP](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlotteDuo.RPP) で Sift を A から B へ移動し、グループと音の変化を聴く。Undo / Redo、ペダル、連打、9 音目の切り替えと最大負荷を確認する。
 
 ## Charlotte ｜ 中型ノブと波形
 
-- [x] REAPER 7.35 で [操作テスト](tests/charlotte_gui.py) を実行。Chocolat 等倍、Whipped Cream 80%（検査用に 1064 × 664 で開き slider40 を 1 に固定）とも模擬入力 326/326。Slice、Cinnamon、AMP / MOD、LFO の表示を確認。
+- [x] REAPER 7.35 で [操作テスト](tests/confiserie_gui.py) を実行。Chocolat 等倍、Whipped Cream 80%（検査用に 1064 × 664 で開き slider40 を 1 に固定）とも模擬入力 326/326。Slice、Cinnamon、AMP / MOD、LFO の表示を確認。
 - [ ] Charlotte Ribbon を開いて Cinnamon を選び、Position の変調範囲と現在位置を確認する。Slice を追加し、Position と直下の + Mod を交互に操作する。Shift 微調整、ダブルクリック、Undo / Redo が 1 操作ずつ効くか確認する。
 - [ ] いつもの表示倍率で、AMP と MOD の概形、LFO の波形選択、Macro とのサイズ差が見やすいか比較する。
 

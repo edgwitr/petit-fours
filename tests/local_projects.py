@@ -15,9 +15,9 @@ from probe_project import LocalProject, simulated_input
 tests = Path(__file__).resolve().parent
 cases = [
     'physical 48000', 'physical 96000',
-    'standalone', 'midi', 'load', 'source_parity HEAD', 'charlotte_groups',
-    'charlotte_automation', 'charlotte_sift_undo', 'charlotte_gui',
-    'charlotte_gui --light', 'assort_gui', 'assort_gui --stripe', 'cinnamon',
+    'standalone', 'midi', 'load', 'source_parity HEAD', 'confiserie_groups',
+    'confiserie_automation', 'confiserie_sift_undo', 'confiserie_gui',
+    'confiserie_gui --light', 'glacerie_gui', 'glacerie_gui --stripe', 'cinnamon',
     'mint_gui', 'sprout_gui', 'patisserie_gui', 'patisserie_gui --wide', 'patisserie_file',
     'keys_gui', 'sources_gui', 'sources_gui --audio', 'biscuit_gui',
     'meter_gui', 'nougat_gui', 'pattern_gui',
@@ -85,8 +85,8 @@ def check(case, folder):
             assert text.count('PLINK ') == (source.count('PLINK ')+4 if name == 'keys_gui' else 2)
             assert 'MAINSEND 1' not in text
             refs = [r for r in refs if '/' not in r]
-        installed = {'PFTir.RPP': ['rocky-road'], 'SliceQA.RPP': ['patisserie','sweets'],
-                     'Media.RPP': ['truffle','rice-pudding','baked-alaska','dobos-torte','sweets']}
+        installed = {'PFTir.RPP': ['rocky-road'], 'SliceQA.RPP': ['patisserie','confiserie'],
+                     'Media.RPP': ['truffle','rice-pudding','baked-alaska','glacerie','confiserie']}
         if path.name in installed:
             products = ['petit-fours/'+stem+'.jsfx' for stem in installed[path.name]]
             assert refs[-len(products):] == products, case
@@ -99,7 +99,7 @@ def check(case, folder):
             refs = refs[:1]+refs[3:]
         if name == 'hosts':
             assert len(refs)==10 and refs[6:]==['petit-fours/'+p+'.jsfx'
-                for p in ('patisserie','sweets','dobos-torte','baked-alaska')]
+                for p in ('patisserie','confiserie','glacerie','baked-alaska')]
             refs = refs[:6]
         assert refs and all(Path(ref).name == ref for ref in refs), case
         used.update(refs)
@@ -118,7 +118,7 @@ def check(case, folder):
         assert len(used) == len(PRODUCTS)
     for path in local.iterdir():
         for ref in re.findall(r'(?:^\s*import\s+|include\(")([^"\s]+)', path.read_text(), re.M):
-            if case in ('shaper', 'band_controls', 'hosts', 'assort_gui', 'assort_gui --stripe', 'pattern_gui', 'biscuit_gui', 'nougat_gui', 'ribbon --panel', 'fold_mix --panel') and ref == 'panel.jsfx-inc':
+            if case in ('shaper', 'band_controls', 'hosts', 'glacerie_gui', 'glacerie_gui --stripe', 'pattern_gui', 'biscuit_gui', 'nougat_gui', 'ribbon --panel', 'fold_mix --panel') and ref == 'panel.jsfx-inc':
                 panel = (local/ref).read_text()
                 assert panel == simulated_input((fx/ref).read_text()), case
                 assert 'qa_cap' in panel and 'mouse_cap' not in panel and 'gfx_showmenu(' not in panel

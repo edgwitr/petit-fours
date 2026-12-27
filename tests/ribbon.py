@@ -15,7 +15,7 @@ qa_y=(112+(qa_frame==5 ? 25 : qa_frame==10 ? -25 : 0))*qa_s;
     trial.muted('Panel',[fx_block('ribbon-panel-check.jsfx','-','')])
     sys.exit()
 
-for stem in ('cotton-candy', 'dobos-torte'):
+for stem in ('cotton-candy', 'glacerie'):
     code = probe_source((fx/(stem+'.jsfx')).read_text(), 'desc:Cotton Candy QA '+stem)
     if stem != 'cotton-candy':
         # Configure the actual host before its first routing plan.

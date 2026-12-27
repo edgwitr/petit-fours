@@ -5,7 +5,7 @@ from probe_project import LocalProject
 from native_source import fx, host_sections
 import math, re, struct, wave
 
-names = ('patisserie','sweets','cream-horn','truffle','rice-pudding','rocky-road')
+names = ('patisserie','confiserie','cream-horn','truffle','rice-pudding','rocky-road')
 trial = LocalProject('PetitDrops')
 folder = trial.folder
 for channels in (1,2):
@@ -23,14 +23,14 @@ for name in names:
     size,gui = gui.split('\n',1)
     head = head.split('@block')[0]
     setup = '0;'
-    if name in ('patisserie','sweets'):
+    if name in ('patisserie','confiserie'):
         if name=='patisserie':
             setup = 'pastry_empty(model); selected=pastry_add(8); qa_slot=pastry_tables(model);'
             switch = 'selected=pastry_add(18); qa_owner=selected;'
             back = 'selected=1;'
         else:
-            setup = 'memset(lane,0,pf_stack_size()); charlotte_add(5); qa_slot=pf_stack_row(lane,lane[gen_sel])+5;'
-            switch = 'charlotte_add(7); qa_owner=lane[gen_sel];'
+            setup = 'memset(lane,0,pf_stack_size()); confiserie_add(5); qa_slot=pf_stack_row(lane,lane[gen_sel])+5;'
+            switch = 'confiserie_add(7); qa_owner=lane[gen_sel];'
             back = 'gen_sel=0; table_zoom=lane[0];'
         setup += ' qa_slot[0]=2; cycle=64;'
         steps = [
@@ -38,9 +38,9 @@ for name in names:
             (0,400,225,'!wave[0]',''),
             (2,400,225,'wave_error==2 && qa_slot[0]==2 && !wave[0]',''),
             (1,400,225,'qa_slot[0]==pf_table_count() && wave[0]==1 && abs(wave[17]-0.5)<0.001 && !wave_dialog && cycle==64 && !ui_dropped','pf_wave_commit(); '+switch),
-            (2,400,225 if name=='sweets' else 165,'clip_pending==qa_owner && !ui_dropped',back),
-            (1,400,140 if name=='sweets' else 225,'wave_error==6 && pf_clip(5)[2]==2','pf_clip_commit();'),
-            (1,400,140 if name=='sweets' else 225,'!wave_error && wave_pending && pf_clip_refs()[qa_owner]','pf_wave_commit(); wave_dialog=qa_slot;'),
+            (2,400,225 if name=='confiserie' else 165,'clip_pending==qa_owner && !ui_dropped',back),
+            (1,400,140 if name=='confiserie' else 225,'wave_error==6 && pf_clip(5)[2]==2','pf_clip_commit();'),
+            (1,400,140 if name=='confiserie' else 225,'!wave_error && wave_pending && pf_clip_refs()[qa_owner]','pf_wave_commit(); wave_dialog=qa_slot;'),
             (1,400,225,'wave[0]==4 && !wave_error',''),
         ]
     elif name=='cream-horn':

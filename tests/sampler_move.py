@@ -12,7 +12,7 @@ import wave
 from native_source import fx,host_sections
 from probe_project import LocalProject
 
-hosts=('truffle','rice-pudding','rocky-road','patisserie','sweets')
+hosts=('truffle','rice-pudding','rocky-road','patisserie','confiserie')
 
 def saved(path):
     path=Path(path).resolve()
@@ -59,8 +59,8 @@ if '--check' in sys.argv:
         assert wav.read_bytes()==(b/'Pool'/wav.relative_to(a/'Media')).read_bytes()
     before,after=audio(a),audio(b)
     assert len(before)==len(after)
-    for i,host in enumerate(hosts+(('dobos-torte',) if (a/'mixed').exists() else ())):
-        if host=='dobos-torte': continue
+    for i,host in enumerate(hosts+(('glacerie',) if (a/'mixed').exists() else ())):
+        if host=='glacerie': continue
         start=(2*i*48000+12000)*6
         block=before[start:start+12000*6]
         peak=pcm_peak(block)
@@ -108,7 +108,7 @@ with wave.open(str(folder/'Original.wav'),'wb') as w:
     w.writeframes(b''.join(struct.pack('<hh',round(10000*math.sin(i*math.pi/64)),
                              round(5000*math.sin(i*math.pi/32))) for i in range(48000)))
 tracks=[]
-for i,host in enumerate(hosts+(('dobos-torte',) if mixed else ())):
+for i,host in enumerate(hosts+(('glacerie',) if mixed else ())):
     src=host_sections(fx/(host+'.jsfx')).split('@gfx ')[0]
     src=src.replace('gmem=PetitFoursTheme','gmem='+scope)
     assert 'gmem='+scope in src
@@ -126,7 +126,7 @@ for i,host in enumerate(hosts+(('dobos-torte',) if mixed else ())):
     else:
         stage=('pastry_empty(model); pastry_add(18); pastry_wire(model,1,3,midi_pitch); '
                'pastry_wire(model,pastry_bowl(),1,1); rebuild=1;' if i==3 else
-               'memset(lane,0,pf_stack_size()); charlotte_add(7); lane_reset=1;')
+               'memset(lane,0,pf_stack_size()); confiserie_add(7); lane_reset=1;')
         stage+=' pf_clip_stage(1,#qa_file);'
         link='901'
         loaded='pf_clip_refs()[1]==1 && pf_clip(1)[0]==48000'
@@ -140,7 +140,7 @@ for i,host in enumerate(hosts+(('dobos-torte',) if mixed else ())):
     if ice and i==3:
         stage=stage.replace('pastry_add(18); pastry_wire(model,1,3','pastry_add(21); pastry_wire(model,1,1')
     if ice and i==4:
-        stage=stage.replace('charlotte_add(7)','charlotte_add(10)')
+        stage=stage.replace('confiserie_add(7)','confiserie_add(10)')
         source=folder/'Second/Original.wav'
     if mixed and i==0:
         extra='''gmem[960]==3 && !gmem[956] ? (

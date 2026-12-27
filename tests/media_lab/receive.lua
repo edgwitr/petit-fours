@@ -16,7 +16,7 @@ local function write(name,bytes)
   assert(f:write(bytes))
 end
 local suffix=samplers and '-sampler-check.jsfx' or '-walls-check.jsfx'
-local hosts=samplers and {'truffle','rice-pudding','rocky-road','patisserie','sweets'} or {'baked-alaska','dobos-torte'}
+local hosts=samplers and {'truffle','rice-pudding','rocky-road','patisserie','confiserie'} or {'baked-alaska','glacerie'}
 for _,host in ipairs(hosts) do
   local name=host..suffix
   assert(read(path):find(name,1,true) and read(dir..'Effects/'..name):find('gmem='..scope,1,true))
@@ -69,7 +69,7 @@ local function render()
 end
 local function samples()
   local mixed=r.file_exists(dir..'mixed')
-  if mixed then hosts[6]='dobos-torte' end
+  if mixed then hosts[6]='glacerie' end
   local files=mixed and 4 or r.file_exists(dir..'ice') and 3 or 2
   local moved=not r.file_exists(dir..'Original.wav')
   if moved then

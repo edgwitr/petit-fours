@@ -7,7 +7,7 @@ from probe_project import LocalProject, fx_block
 
 stripe='--stripe' in sys.argv
 
-src = probe_source((fx/'dobos-torte.jsfx').read_text(), 'desc:Dobos Torte QA')
+src = probe_source((fx/'glacerie.jsfx').read_text(), 'desc:Glacerie QA')
 start = ['qa_sources=100000+pf_box_size(); qa_state=qa_sources+24; qa_frame+=1; qa_s=min(gfx_w/860,gfx_h/740); qa_menu=qa_cap=0;']
 end = []
 def click(x,y,check,menu=0,dy=0):
@@ -592,7 +592,7 @@ qa_frame==26 ? (
 ui_ink(); sprintf(#qa_msg,"QA %d/TOTAL   Fail%s",qa_pass,#qa_fail);
 ui_text(480,725,#qa_msg,1,1);
 '''.replace('TOTAL',str(len(end)+111))
-trial = LocalProject('AssortQA')
-effect = 'assort-stripe-panel.jsfx' if stripe else 'assort-ui-check.jsfx'
+trial = LocalProject('GlacerieQA')
+effect = 'glacerie-stripe-panel.jsfx' if stripe else 'glacerie-ui-check.jsfx'
 trial.mouse_probe(effect, src)
-trial.muted('AssortQA', [fx_block(effect, '0 0 100 0 0 0 0 0 0 0 0', '')])
+trial.muted('GlacerieQA', [fx_block(effect, '0 0 100 0 0 0 0 0 0 0 0', '')])

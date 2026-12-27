@@ -32,9 +32,9 @@ def bench(name, body):
     block, sample = tail.split('@sample')
     block = block.replace('pf_midi_block();','').replace('play_state&1','1')
     sample = re.sub(r'\bspl([01])\b',r'qa_s\1',sample)
-    setup = {'patisserie':pastry,'sweets':layers}.get(name,rack)
-    size = 'state+pf_box_cells()' if name=='dobos-torte' else 'pf_next_cell'
-    labels = {'patisserie':['Empty','12 loose','Reconnect'],'sweets':['Empty','8 saws','16 filtered saws']}.get(name,
+    setup = {'patisserie':pastry,'confiserie':layers}.get(name,rack)
+    size = 'state+pf_box_cells()' if name=='glacerie' else 'pf_next_cell'
+    labels = {'patisserie':['Empty','12 loose','Reconnect'],'confiserie':['Empty','8 saws','16 filtered saws']}.get(name,
         ['Empty','F only','24 Chiffon Cake','24 Conversation Tart'])
     return init, f'''
 !qa_done ? (
@@ -60,7 +60,7 @@ gfx_x=12; gfx_y=48; gfx_printf("Reserved low cells %d   sum %.5f",{size},qa_sum)
 
 trial = LocalProject('LoadQA')
 blocks = []
-for name in ('dobos-torte','sweets','patisserie'):
+for name in ('glacerie','confiserie','patisserie'):
     title='desc:Load QA '+name+'\n'
     body=(fx/(name+'.jsfx')).read_text().split('\n',1)[1].split('@gfx')[0]
     init,run=bench(name,body)

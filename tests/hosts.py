@@ -11,7 +11,7 @@ import sys
 import tempfile
 
 here = Path(__file__).resolve().parent
-cases = [('assort_gui',), ('charlotte_gui',), ('patisserie_gui',),
+cases = [('glacerie_gui',), ('confiserie_gui',), ('patisserie_gui',),
          ('patisserie_gui','--wide'), ('fx_parity',), ('rack_stress',)]
 
 
@@ -31,7 +31,7 @@ def build():
             for dep in (path.parent/'Effects').iterdir():
                 trial.copy(dep)
             blocks.append(block+'\n')
-    for name in ('patisserie','sweets','dobos-torte','baked-alaska'):
+    for name in ('patisserie','confiserie','glacerie','baked-alaska'):
         blocks.append(fx_block('petit-fours/'+name+'.jsfx', '-', ''))
     trial.muted('Hosts', blocks)
 

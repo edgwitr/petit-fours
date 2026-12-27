@@ -6,7 +6,7 @@ import subprocess
 from collections import Counter, defaultdict
 from pathlib import Path
 
-import charlotte
+import confiserie
 import native_source as ns
 from patisserie import honey_steps, records
 
@@ -41,10 +41,10 @@ def patch(host, data):
             pos += 1 + 2*bin(int(data[pos])).count('1')
         assert data[pos] == -2
         return
-    if host == 'Sweets':
+    if host == 'Confiserie':
         assert data[0] == 17
-        order = data[charlotte.LANE:charlotte.ROWS]
-        rows = data[charlotte.ROWS:charlotte.LINKS]
+        order = data[confiserie.LANE:confiserie.ROWS]
+        rows = data[confiserie.ROWS:confiserie.LINKS]
         for slot in order:
             if slot:
                 yield voices[int(rows[8*(int(slot)-1)])]
@@ -62,10 +62,10 @@ assert list(patch('Patisserie',honey_steps)) == [
     'Kitchen Timer','Pie Divider','Cookie Cutter','Cookie Cutter','Funnel','Spatula','Butter']
 graph = records([[8,0,0,0,75,25,0,0,5,1,0.5,50]])
 assert list(patch('Patisserie',graph)) == ['Cream Horn']
-state = charlotte.empty()
-state[charlotte.LANE] = 3
-state[charlotte.ROWS+16] = 7
-assert list(patch('Sweets',state)) == ['Truffle']
+state = confiserie.empty()
+state[confiserie.LANE] = 3
+state[confiserie.ROWS+16] = 7
+assert list(patch('Confiserie',state)) == ['Truffle']
 
 direct, nested = defaultdict(set), defaultdict(set)
 songs = [p for p in files if p.suffix == '.RPP']
@@ -76,7 +76,7 @@ for song in songs:
     for name, body in entries:
         host = ns.product_name(name)
         direct[host].add(song.stem)
-        if host not in ('Dobos Torte', 'Sweets', 'Patisserie'):
+        if host not in ('Glacerie', 'Confiserie', 'Patisserie'):
             continue
         if '<JS_SER' not in body:
             print('No stored patch:', song.stem, host)
@@ -97,7 +97,7 @@ for title,stem,role,r,v,p in ns.catalog:
 assert {name for name,cols in hosts.items() if 'R' in cols} == set(racks)
 serialized = {name for name,path in products.items() if '@serialize' in path.read_text()}
 banks = {name for name,path in products.items() if path.with_suffix('.jsfx.rpl') in files}
-print('Host combinations (R rack, M modulator, C Sweets GEN, P Patisserie):',sorted(Counter(hosts.values()).items()))
+print('Host combinations (R rack, M modulator, C Confiserie GEN, P Patisserie):',sorted(Counter(hosts.values()).items()))
 print('Libraries:',len(reach),'single consumer:',sum(n==1 for n in reach.values()))
 print('Most shared:',sorted(reach.items(),key=lambda item:(-item[1],item[0]))[:10])
 print('Serialize:',len(serialized),'RPL:',len(banks),'both:',sorted(banks & serialized))

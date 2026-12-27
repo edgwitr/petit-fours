@@ -1,4 +1,4 @@
-desc:Petit Fours Stereo FX rack - Dobos Torte
+desc:Petit Fours Stereo FX rack - Glacerie
 options:maxmem=66060288 gmem=PetitFoursTheme
 tags: stereo modulation rack
 <? include("recipe.jsfx-inc"); ?>
@@ -44,16 +44,16 @@ import impulse.jsfx-inc
 import cleanup.jsfx-inc
 import fx-map.jsfx-inc
 import rack-catalog.jsfx-inc
-import dobos-torte-layout.jsfx-inc
-import dobos-torte-mod.jsfx-inc
-import dobos-torte.jsfx-inc
+import glacerie-layout.jsfx-inc
+import glacerie-mod.jsfx-inc
+import glacerie.jsfx-inc
 import panel.jsfx-inc
 import link-panel.jsfx-inc
 import layer-panel.jsfx-inc
 import pattern-panel.jsfx-inc
 import impulse-panel.jsfx-inc
 import transfer-panel.jsfx-inc
-import dobos-torte-panel.jsfx-inc
+import glacerie-panel.jsfx-inc
 in_pin:Left
 in_pin:Right
 in_pin:Key L
@@ -119,7 +119,7 @@ spl1=outg*box.right;
 slider_show(slider12,pf_ir_needed && (!pf_ir_external() || ir_browse)); slider_show(slider13,pf_ir_needed);
 !ui_prev ? ui_cell=0;
 ui_edit_begin();
-ui_begin(860,740,"DOBOS TORTE","FX RACK",1,0.68,0.54,0.58,0.21,0.11);
+ui_begin(860,740,"GLACERIE","FX RACK",1,0.68,0.54,0.58,0.21,0.11);
 ui_read_drop();
 layer_pair ? candy_fx_layers(160,190) : targets_macro ? (
   candy_targets_begin(14,50);

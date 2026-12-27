@@ -1,7 +1,7 @@
 # Recipe ｜ モジュール対応表
 
-単体 JSFX と各ホストの対応一覧。数字はホストごとの保存 ID。共通ラックは Dobos Torte で使える。
-Sweets 発音部は対応する行の種類を示す。Butter と Coconut は単体版と設定範囲が異なる。固定端子の Bowl、MIDI、Plate は表から除く。
+単体 JSFX と各ホストの対応一覧。数字はホストごとの保存 ID。共通ラックは Glacerie で使える。
+Confiserie 発音部は対応する行の種類を示す。Butter と Coconut は単体版と設定範囲が異なる。固定端子の Bowl、MIDI、Plate は表から除く。
 
 単体の Lamington、Cream Horn、Truffle に対応する素材名は Coconut、Cream、Chocolate。Sugar Plum、Baklava、Rice Pudding はそれぞれ Sugar、Filo、Rice の設定を細かく編集できる独立音源。[素材と楽器の対応](Names.md#音源の命名)も参照。
 
@@ -26,9 +26,9 @@ Patisserie の Hand Mixer は Blend とその変調専用。単体では A/B の
 
 ## モジュール一覧
 
-| 単体版 | 役割 | 共通ラック | Sweets 発音部 | Patisserie 素材名と入力 → 出力 |
+| 単体版 | 役割 | 共通ラック | Confiserie 発音部 | Patisserie 素材名と入力 → 出力 |
 | --- | --- | --- | --- | --- |
-| [Dobos Torte](dobos-torte.jsfx) | Stereo FX rack | — | — | — |
+| [Glacerie](glacerie.jsfx) | Stereo FX rack | — | — | — |
 | [Hand Mixer](hand-mixer.jsfx) | Mixer / Crossfade | — | — | 13 Hand Mixer · Audio A (Audio), Audio B (Audio), Blend (CV) → Audio |
 | [Macaron](macaron.jsfx) | Drum machine | — | — | — |
 | [Doughnut](doughnut.jsfx) | Ring modulation | 4 Ring | — | — |
@@ -37,7 +37,7 @@ Patisserie の Hand Mixer は Blend とその変調専用。単体では A/B の
 | [Creme Brulee](creme-brulee.jsfx) | Drive | 15 Drive | — | — |
 | [Flan](flan.jsfx) | Wow + Flutter | 23 Wow + Flutter | — | — |
 | [Conversation Tart](conversation-tart.jsfx) | Vocoder | 46 Vocoder | — | — |
-| [Sweets](sweets.jsfx) | Rack Synth | — | — | — |
+| [Confiserie](confiserie.jsfx) | Rack Synth | — | — | — |
 | [Canele](canele.jsfx) | Resonator | 42 Resonator | — | — |
 | [Cream Horn](cream-horn.jsfx) | Wavetable Synth | — | 5 Cream | 8 Cream · Pitch (CV), Position (CV), FM (CV) → Out (Audio/CV), Raw (CV) |
 | [Blancmange](blancmange.jsfx) | Noise reduction | 50 Noise reduction | — | — |
