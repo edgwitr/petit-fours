@@ -18,7 +18,7 @@ paths=pf_reserve(strings*2*path);
 body=pf_reserve(modes*8);
 hand=pf_reserve(128);
 memset(string,0,strings*32); memset(paths,0,strings*2*path); memset(body,0,modes*8);
-level=pf_gain(slider6); body_size=-1;
+level=pf_gain(slider6); body_size=-1; tap_init(body_low,pitch);
 // Ways to play: 0 arco, 1 spiccato, 2 tremolo, 3 pizzicato, 4 harmonic, 5 glide.
 // The white keys from C1, below all three instruments, choose one for the next notes.
 play=slider12; last_string=0;
@@ -103,7 +103,7 @@ function body_shape(size) local(k,m,hz,placed,q,r,gain,spread,turn,scale,low) (
     ) : memset(m,0,8);
     m+=8; k+=1;
   );
-  body_size=size;
+  body_size=size; tap_shape(scale);
   hand_shape();
 );
 function path_read(line,at,distance) local(i,f,a,b,c,d) (
@@ -299,4 +299,4 @@ loop(modes,
   left+=m[5]*v; right+=m[6]*v; bridge+=m[7]*v;
   m+=8;
 );
-spl0=left*level; spl1=right*level;
+tap_tick(); spl0=(left+tap_left*0.5)*level; spl1=(right+tap_right*0.5)*level;

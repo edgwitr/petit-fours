@@ -17,11 +17,12 @@ control(10,"Play",0,0,3,1,"{Finger,Pick,Slap,Mute}");
 import math.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
-import play-keys.jsfx-inc
 import bank.jsfx-inc
 import air.jsfx-inc
 import pluck.jsfx-inc
 import panel.jsfx-inc
+import tap.jsfx-inc
+import play-keys.jsfx-inc
 in_pin:none
 out_pin:Left
 out_pin:Right
@@ -43,7 +44,7 @@ frets=pf_reserve(keys*most); // Two cells for each partial: how a string that hi
 pluck_init(460); memset(curve,0,9); room_size=-1;
 box=pf_reserve(18); mem_set_values(box,-6,5.5,8.5,7,7,6,3,0,-3); // The nylon guitar,
 mem_set_values(box+9,-6,5.5,8.5,7,5,11,15.5,16,15); // and the steel one, which is another instrument.
-low=pf_reserve(7); mem_set_values(low,98,190,225,290,360,410,460);
+low=pf_reserve(7); mem_set_values(low,98,190,225,290,360,410,460); tap_init(low,1);
 
 // Six strings, from the low E: the open note, then for nylon and for steel the stiffness
 // (x 0.00001), the loss of the string itself and of its overtones in dB per second, and
@@ -140,7 +141,7 @@ function voice_pluck(p,w) local(i,q,key,force,way,hard,soft,nail) (
 
 @slider
 shape=slider7+128*slider9;
-shape!=room_size ? (board_shape(low,7,2^((50-slider7)*0.008),slider9); room_size=shape; built+=1;);
+shape!=room_size ? (board_shape(low,7,2^((50-slider7)*0.008),slider9); tap_shape(2^((50-slider7)*0.008)); room_size=shape; built+=1;);
 settings=1+slider1+128*slider3+128*128*slider4+128*128*128*slider8+128*128*256*built;
 dark=2^((slider4-50)/16);
 thump=0.4; crack_most=(slider8 ? 1 : 2)*min(1,exp(0.026*(50-slider2))); crack_rise=span/(0.002*srate); crack_fall=span/(0.010*srate); crack_end=0.08*srate/span; click_fade=exp(-1/((slider8 ? 0.0012 : 0.002)*srate));
@@ -182,10 +183,11 @@ board_tick(sum) ? (
     p+=16; w+=room;
   );
 );
+tap_tick(); left+=tap_left*3000; right+=tap_right*3000;
 pluck_out(direct,slider9*0.01,level*0.0003);
 
-@gfx 604 298
-ui_begin(604,298,"GUITAR","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
+@gfx 604 320
+ui_begin(604,320,"GUITAR","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
 ui_choice(8,0,0,14,54,288,"Nylon");
 ui_choice(8,1,0,302,54,288,"Steel");
 ui_caption(24,107,"Play");
@@ -195,12 +197,13 @@ ui_choice(10,2,0,330,92,130,"E1 Slap");
 ui_choice(10,3,0,460,92,130,"F1 Mute");
 // A key has chosen another way than the button.
 play!=slider10 ? (ui_color(); ui_box(70+130*play,124,126,3););
-ui_panel(14,132,576,128);
-<? knob(1,50,196,"Position","%.0f %%",0); ?>;
-<? knob(2,122,196,"Hardness","%.0f %%",0); ?>;
-<? knob(3,194,196,"Decay","%.0f %%",0); ?>;
-<? knob(4,266,196,"Damping","%.0f %%",0); ?>;
-<? knob(5,338,196,"Release","%.0f ms",1); ?>;
-<? knob(7,410,196,"Body","%.0f %%",0); ?>;
-<? knob(9,482,196,"Room","%.0f %%",0); ?>;
-<? knob(6,554,196,"Level","%.0f dB",0); ?>;
+tap_names(145);
+ui_panel(14,160,576,128);
+<? knob(1,50,224,"Position","%.0f %%",0); ?>;
+<? knob(2,122,224,"Hardness","%.0f %%",0); ?>;
+<? knob(3,194,224,"Decay","%.0f %%",0); ?>;
+<? knob(4,266,224,"Damping","%.0f %%",0); ?>;
+<? knob(5,338,224,"Release","%.0f ms",1); ?>;
+<? knob(7,410,224,"Body","%.0f %%",0); ?>;
+<? knob(9,482,224,"Room","%.0f %%",0); ?>;
+<? knob(6,554,224,"Level","%.0f dB",0); ?>;
