@@ -14,6 +14,7 @@ control(8,"String",0,0,4,1,"{Auto,C,G,D,A}");
 control(9,"Bow",0,0,1,1,"{Auto,Separate}");
 control(10,"Vibrato (%)",50,0,100,1,"");
 control(11,"Bite (%)",50,0,100,1,"");
+control(12,"Play",0,0,5,1,"{Arco,Spiccato,Tremolo,Pizzicato,Harmonic,Glide}");
 ?>
 import math.jsfx-inc
 import osc.jsfx-inc
@@ -35,8 +36,8 @@ curve_hz=pf_reserve(15); mem_set_values(curve_hz,154,189,220,283,346,425,535,709
 curve_db=pf_reserve(15); mem_set_values(curve_db,-24.7,-13.0,-5.3,-9.8,2.5,4.4,-4.9,-0.5,-2.9,-11.0,-5.3,-4.1,-4.0,-12.4,-16.3);
 <? include("bowed.jsfx-inc"); ?>
 
-@gfx 604 310
+@gfx 604 348
 strcpy(#ui_hint,"CC1 Vibrato    CC11 Bow    CC16 Bite    CC17 Pressure    CC18 Contact");
-ui_begin(604,310,"VIOLA","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
+ui_begin(604,348,"VIOLA","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
 name_1="C"; name_2="G"; name_3="D"; name_4="A";
 <? include("bowed-panel.jsfx-inc"); ?>

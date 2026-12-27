@@ -127,4 +127,32 @@ assert min(pair) > 0.05*max(pair)
 side = sum((a-b)**2 for a, b in zip(left, right))/sum(a*a+b*b for a, b in zip(left, right))
 print(f'Stereo difference {side:.3f}, peak {max(map(abs, left+right)):.2f}, tail {level(length-0.5, length):.0f} dB')
 assert 0.01 < side < 1 and max(map(abs, left+right)) < 1 and level(length-0.5, length) < -60
+
+# The white keys from C1 choose the way to play. Every way starts from silence here.
+ways = dict(arco=24, spiccato=26, tremolo=28, pizzicato=29, harmonic=31, glide=33)
+events, starts = [], {}
+clock = 0.2
+for way, key in ways.items():
+    events += [(clock, ON, key, 100), (clock+0.05, OFF, key, 0)]
+    starts[way] = clock+0.1
+    # A harmonic is almost a pure tone. This one lies clear of the valleys of all three bodies.
+    note = 71 if way == 'harmonic' else 57
+    events += [(clock+0.1, ON, note+up, 90), (clock+1.1, ON, note+up+5, 90), (clock+1.15, OFF, note+up, 0), (clock+2.1, OFF, note+up+5, 0)]
+    clock += 4
+left, right = render('bonbon-'+name, still, events, clock, rate)
+mono = [(a+b)/2 for a, b in zip(left, right)]
+fades = {way: (level(t+0.02, t+0.1), level(t+0.6, t+0.9)) for way, t in starts.items()}
+print('Start and later level:', *(f'{way} {a:.0f}/{b:.0f}' for way, (a, b) in fades.items()))
+assert min(a for a, b in fades.values()) > -50
+for way, (a, b) in fades.items():
+    assert (a-b > 6) == (way in ('spiccato', 'pizzicato')), way
+off = {way: cents(t+0.3, hertz(71 if way == 'harmonic' else 57)) for way, t in starts.items() if way != 'spiccato'}
+print('Cents:', *(f'{way} {v:+.0f}' for way, v in off.items()))
+assert max(map(abs, off.values())) < 20
+part = lambda t, note: abs(partial(t, t+0.06, hertz(note)))
+slide = [part(starts[way]+1.02, 62)/(part(starts[way]+1.02, 57)+part(starts[way]+1.02, 59)) for way in ('arco', 'glide')]
+print(f'New note against the way there: arco {slide[0]:.1f}, glide {slide[1]:.1f}')
+assert slide[0] > 2*slide[1]
+print(f'Peak {max(map(abs, left+right)):.2f}, tail {level(clock-0.4, clock):.0f} dB')
+assert max(map(abs, left+right)) < 1 and level(clock-0.4, clock) < level(starts['glide']+1.4, starts['glide']+1.8)-25
 print(f'Bonbon {name.title()} {rate} Hz: PASS')
