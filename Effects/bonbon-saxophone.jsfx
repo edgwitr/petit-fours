@@ -39,12 +39,12 @@ kind=-1;
 
 @slider
 // The tenor is longer by a fourth. Its body answers around 1 kHz, where the
-// alto is hollow like an open vowel and answers above 2 kHz instead. The higher the note
-// on the tenor, the darker it comes out, or its top would open up like a trumpet.
+// alto is hollow like an open vowel and answers above 2 kHz instead. The higher the note,
+// the darker both come out, or their tops would open up like a trumpet.
 size=slider9 ? 4/3 : 1; tip_time=0.00082*srate*size;
 kind!=slider9 ? (
-  kind=slider9; bare=kind ? 0 : 0.5; shade=kind ? 0.8 : 0;
-  kind ? mem_set_values(curve,8,10,6,3,6,14,5,-5,-11) : mem_set_values(curve,4,8,9,3,-3,13,11,0,-8);
+  kind=slider9; bare=kind ? 0 : 0.5;
+  kind ? mem_set_values(curve,8,10,6,3,6,14,5,-5,-11) : mem_set_values(curve,4,8,9,8,1,11,9,-1,-9);
   wind_radiate(58);
 );
 
@@ -66,16 +66,18 @@ loop(voices,
     back=wind_return(w,max(2,period-w[26]-w[14]-reed_lag));
     // Air leaks out until the pads have closed.
     w[20]+=w[13]*(back-w[20]); back=-0.98*w[20]*(1-0.5*min(1,wind_pad));
+    // A high note leaves the rattle less time in each swing.
+    grip=0.01*w[10]*min(1,period*200/srate)^0.5;
     // The rattle spares the breath and the mouth, so the ground of the note stands still. It moves
     // the gap of the reed and the waves in the mouthpiece, which tears only the upper partials.
-    tip=-0.89*pf_path(w+23,w[0]+path_size,max(2,w[26]*(1+0.003*w[10]*rough)),period);
+    tip=-0.89*pf_path(w+23,w[0]+path_size,max(2,w[26]*(1+0.3*grip*rough)),period);
     // The reed always swings the same way, so one note equals the next. The breath decides
     // how loud and how bright it is further down, where the sound leaves the horn.
     // The mouth is tuned to the note as well. Without that push a low note jumps to its octave.
     press=0.53*(0.75+0.005*slider1)*min(1,breath*12)
       +0.65*min(1,8*breath)*sin(turn)+0.004*breath*air+0.15*start;
     w[21]+=reed*(w[22]-press-w[21]);
-    open=(1.28+0.01*w[10]*(0.85*voiced+0.4*rough)+0.006*(100-w[9]))*(1+0.12*wind_shiver)*max(0,1+w[21]);
+    open=(1.28+grip*(0.85*voiced+0.4*rough)+0.006*(100-w[9]))*(1+0.12*wind_shiver)*max(0,1+w[21]);
     drop=press-back-tip;
     flow=0.5*sign(drop)*open*(sqrt(open*open+4*abs(drop))-open);
     w[22]=back+tip+flow;
@@ -84,7 +86,7 @@ loop(voices,
     // What rings inside the pipe gets out. The alto adds some of the bare puffs of its reed.
     // Blown softly, the wave loses its edges.
     x=w[22]-(0.5-0.2*bare)*tip+bare*flow;
-    w[19]+=min(1,(500+7000*breath^1.5)*min(1,period*165/srate)^shade*2*$pi/srate)*(x-w[19]);
+    w[19]+=min(1,(500+7000*breath^1.5)*min(1,period*165/srate)^0.8*2*$pi/srate)*(x-w[19]);
     sum+=w[19]*0.52*breath^0.65+0.42*size*rush*min(1,3*open);
   );
   p+=stride; w+=40;
