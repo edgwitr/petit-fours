@@ -4,7 +4,7 @@ FX 追加画面では全製品が `Petit Fours 機能名 - 採用名` の順で�
 
 旧 Fold からの移行では、旧 Batter の A・B を Hand Mixer の A + B モードの第 2・第 3 パラメーターに設定し直します。
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全100種。Init を除く246種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全100種。Init を除く248種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -319,9 +319,20 @@ Violin・Viola・Cello は CC を書かなくても弾き方から表情を付�
 
 **Bonbon Guitar** は指が弦を離した瞬間に全部の倍音が鳴り、1 つの胴が応える。音はフレットが最も少ない弦で鳴り、6 本の弦はそれぞれ硬さと減り方が違う。上のボタンで **Nylon** と **Steel** の弦を選ぶ。Steel は Nylon より高い倍音が多く、長く残る。Decay・Damping・Body は 50% が実際のギターに近い値。
 
-- **Pick** は弾く位置。開放弦の長さに対する割合で、小さいほど駒寄りで細く硬い音、50% は中央で丸い音。高いフレットを押さえても手の位置は動かない。
-- **Hardness** は指やピックの硬さ。強く弾くほど弦を離すのも速くなり、音量と一緒に明るさが増す。
-- **Decay** は余韻、**Damping** は高い倍音の消える速さ。Mute プリセットは両方を使って弦を押さえた音にする。
+- **Play** は弾き方。演奏中は低い白鍵でも切り替えられる。鍵は音を鳴らさず、次に弾く音から効き、別の鍵を押すまで続く。C2 より低い鍵（MIDI 36 未満）は発音しない。
+
+| 鍵（MIDI） | 弾き方 | 音 |
+|---|---|---|
+| C1（24） | Finger | 指で弾く |
+| D1（26） | Pick | 硬いピックで弾く。音量は指と同じで、高い倍音が増える |
+| E1（28） | Slap | 弦を強く弾き、フレットに当てて鳴らす。強く弾くほど激しく当たる |
+| F1（29） | Mute | 手の付け根を弦に置いて、すぐに止める |
+
+再生を始めるか Play のボタンを変えると、ボタンの弾き方に戻る。鍵とボタンが違う間は、使用中の弾き方に印が付く。[Reel.RPP](Examples/Reel.RPP) は Pick で和音をかき鳴らし、続けて単音を速く弾く。[Slap.RPP](Examples/Slap.RPP) は低音の鍵で Slap と Mute を行き来する。3 小節目まではギターだけ、4 小節目の終わりからドラムが入る。
+
+- **Position** は弾く位置。開放弦の長さに対する割合で、小さいほど駒寄りで細く硬い音、50% は中央で丸い音。高いフレットを押さえても手の位置は動かない。
+- **Hardness** は指やピックの硬さ。上げると音量はほぼそのままで高い倍音が増え、下げると丸くなる。強く弾くほど弦を離すのも速くなり、音量と一緒に明るさが増す。
+- **Decay** は余韻、**Damping** は高い倍音の消える速さ。弦を押さえた短い音は Play の Mute で出す。
 - **Body** を上げると胴が大きくなったように響きが下がる。**Room** は胴と部屋に残る響き。
 
 **Bonbon Mallet** の [Inlay.RPP](Examples/Inlay.RPP) は 6 小節。1〜4 小節は同じ旋律をシロフォン、マリンバ（1 オクターブ下）、ヴィブラフォン、グロッケン（2 オクターブ上）の順に弾き、最後に 4 台が合流する。
@@ -839,7 +850,7 @@ Dobos Torte 左下の Factory presets と Sweets 右上の FX + Mods presets か
 | Bonbon Viola | Viola, Spiccato |
 | Bonbon Cello | Arco, Dolce, Marcato |
 | Bonbon Mallet | Xylophone, Marimba, Vibraphone, Glockenspiel, Felt Mallet, Xylophone Hard, Glockenspiel Hard |
-| Bonbon Guitar | Nylon, Wire, Mute |
+| Bonbon Guitar | Nylon, Wire, Mute, Flatpick, Slap String |
 | Bonbon Harpsichord | Single Eight, Double Eight, Full Stops, Lute Stop |
 | Pound Cake | Soft Trim, Half Level, Headroom, Quiet Check |
 | Lunettes | Mono Check, Side Check, Wide Glass, Narrow Bass, Swap LR |

@@ -20,6 +20,7 @@ import math.jsfx-inc
 import osc.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
+import play-keys.jsfx-inc
 import air.jsfx-inc
 import panel.jsfx-inc
 in_pin:none

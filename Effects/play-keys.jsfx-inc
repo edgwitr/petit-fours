@@ -1,0 +1,15 @@
+// Low white keys from C1 choose the way to play for the notes that follow. Import midi first.
+@init
+play=0; play_home=-1; rolling=0;
+function play_for(key,now) (
+  key==24 ? 0 : key==26 ? 1 : key==28 ? 2 : key==29 ? 3 : key==31 ? 4 : key==33 ? 5 : now;
+);
+// The button counts again when it moves or when playback starts.
+function play_block(button) (
+  play_home!=button || (play_state&1)>rolling ? play=play_home=button;
+  rolling=play_state&1;
+);
+// Takes the choosing keys out of the voices. Call after each new press.
+function play_keys() local(p) (
+  p=0; loop(voices,p[0] && p[1]<36 ? (play=play_for(p[1],play); p[0]=0;); p+=stride;);
+);

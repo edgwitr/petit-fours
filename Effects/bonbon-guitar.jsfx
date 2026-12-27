@@ -3,7 +3,7 @@ options:gmem=PetitFoursTheme
 tags: instrument plucked string
 <? include("recipe.jsfx-inc"); ?>
 <?
-control(1,"Pick (%)",26,3,50,1,"");
+control(1,"Position (%)",26,3,50,1,"");
 control(2,"Hardness (%)",50,0,100,1,"");
 control(3,"Decay (%)",50,0,100,1,"");
 control(4,"Damping (%)",50,0,100,1,"");
@@ -12,10 +12,12 @@ control(6,"Level (dB)",-14,-48,0,1,"");
 control(7,"Body (%)",50,0,100,1,"");
 control(8,"Strings",0,0,1,1,"{Nylon,Steel}");
 control(9,"Room (%)",50,0,100,1,"");
+control(10,"Play",0,0,3,1,"{Finger,Pick,Slap,Mute}");
 ?>
 import math.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
+import play-keys.jsfx-inc
 import bank.jsfx-inc
 import air.jsfx-inc
 import pluck.jsfx-inc
@@ -35,6 +37,7 @@ i=0; loop(keys,
   count=2*min(180,floor(top_hz/key_hz(lowest+i))); most=max(most,count);
   bank_room(banks+8*i,count); i+=1;
 );
+frets=pf_reserve(keys*most); // Two cells for each partial: how a string that hits a fret is seen and pushed.
 // Most of the sound reaches the ear at once with the colour of the box already in it, so the
 // colour lies on the strings. The board adds the single notes of the wood and the room.
 pluck_init(460); memset(curve,0,9); room_size=-1;
@@ -52,16 +55,17 @@ mem_set_values(wire+24,
   3.3,3.1,4,14.5,10,4.4, 6,4.5,5,8,13,20, 10,6.8,5.3,4.6,4.1,2.9, -1,0,0.5,1,1,0);
 // A note takes the string that needs the fewest frets. Six frets double the stiffness, and
 // the hand stays where it plucks.
-function key_build(q,key) local(i,w,fret,hz,stiff,place,long,n,k,f,phi,a,v,side,loss,sum) (
+function key_build(q,key) local(touch,at_fret,i,w,fret,hz,stiff,place,long,n,k,f,phi,a,v,side,loss,sum) (
   i=5; while(i && key<open[i]) (i-=1;); fret=key-open[i]; w=wire+i+24*slider8;
   hz=key_hz(key); stiff=0.00001*w[0]*2^(fret/6); hz/=sqrt(1+stiff);
   place=min(0.5,slider1*0.01*2^(fret/12));
-  long=2^((50-slider3)/20);
+  long=2^((50-slider3)/20); touch=frets+most*(key-lowest); at_fret=min(0.5,0.34*2^(fret/12));
   n=0; while(n<(slider8 ? 180 : 110) && hz*(n+1)*sqrt(1+stiff*(n+1)*(n+1))<top_hz) (n+=1;);
   bank_clear(q,2*n); q[7]=0.7+0.3/(1+exp((78-key)/5)); sum=0; k=1;
   loop(n,
     f=hz*k*sqrt(1+stiff*k*k); phi=sin($pi*k*place);
     a=sqrt(phi*phi+0.2)/k*(phi<0 ? -1 : 1)*(f/500)^(w[18]/6.02)*10^(curve_at(box+9*slider8,f)/20)*10^(0.15*(2*scatter(key,k)-1));
+    phi=sin($pi*k*at_fret); touch[2*k-2]=phi/abs(a); touch[2*k-1]=phi*abs(a)/(1+(f/(slider8 ? 12000 : 5000))^2);
     v=k==1 ? board_voice(q,k,f) : 1; side=scatter(key+0.1,k)<0.5 ? -0.18 : 0.18;
     loss=(w[6]*2^(fret*0.07)+w[12]*dark*(f/1000)^(slider8 ? 1.21 : 1.8))*long;
     // Up and down the string drives the wood. Sideways it hardly does, so that part stays.
@@ -74,15 +78,47 @@ function key_build(q,key) local(i,w,fret,hz,stiff,place,long,n,k,f,phi,a,v,side,
 );
 
 room=8+2*most; sound=pf_reserve(voices*room); memset(sound,0,voices*room);
-regrip=exp(-1/(0.004*srate)); level=0; level_rate=pf_slew(0.01); click=knock=0;
-// Slot 6 loudness.
-function voice_pluck(p,w) local(i,q,key,force) (
+regrip=exp(-1/(0.004*srate)); level=0; level_rate=pf_slew(0.01); click=knock=0; play=slider10;
+// A hard edge leaves a sharper corner in the string than a finger does, at the same strength.
+function sharpen(w,hz,edge) local(k,s,g,before,after) (
+  k=1; s=w+8; before=after=0;
+  loop(w[0]/2,
+    g=(1+(k*hz/1500)^2)^(edge*0.5); before+=s[1]*s[1]+s[3]*s[3];
+    s[1]*=g; s[3]*=g; after+=s[1]*s[1]+s[3]*s[3]; s+=4; k+=1;
+  );
+  g=sqrt(before/after); s=w+8;
+  loop(w[0]/2,s[1]*=g; s[3]*=g; s+=4;);
+);
+// Slapping throws the string against the last fret. While it swings that far the fret turns
+// it back, and every blow wakes all partials at once.
+function fret_swing(w,touch) local(k,s,x) (
+  k=1; x=0; s=w+9; loop(w[0]/2,x+=touch[0]*s[0]/k; touch+=2; s+=4; k+=1;); x;
+);
+// The stretch of string around the fret moves as one, so its slow partials count for the blow.
+function fret_hit(w,touch,gap) local(s,t,v,sum) (
+  sum=0; fret_swing(w,touch)<-gap ? (
+    v=0; s=w+8; t=touch; loop(min(12,w[0]/2),v+=t[0]*s[0]; sum+=t[0]*t[1]; s+=4; t+=2;);
+    v<0 ? (v*=-1.3/sum; s=w+8; t=touch; loop(w[0]/2,s[0]+=v*t[1]; s+=4; t+=2;);) : sum=0;
+  );
+  sum;
+);
+// The heel of the hand rests on the strings and swallows high partials first.
+function palm(w,hz) local(s,g,step) (
+  g=10^(-45*span/srate/20); step=10^(-0.055*hz*span/srate/20); s=w+8;
+  loop(w[0]/2,g*=step; s[0]*=g; s[1]*=g; s[2]*=g; s[3]*=g; s+=4;);
+);
+// Slots 6 loudness, 7 way to play, 8 distance to the fret, 9 key, 10 its frets.
+function voice_pluck(p,w) local(i,q,key,force,way) (
   i=0; loop(voices,i*16!=p && (i*16)[0] && (i*16)[1]==p[1] ? (i*16)[0]=5; i+=1;);
-  key=max(lowest,min(lowest+keys-1,p[1])); q=banks+8*(key-lowest);
+  key=max(lowest,min(lowest+keys-1,p[1])); q=banks+8*(key-lowest); way=p[7];
   q[6]!=settings ? key_build(q,key);
   memset(w,0,room); force=p[4]*p[4];
-  choir_pluck(w,q,10^(-0.05*key_hz(key)/1000*(slider8 ? 2 : 6)*soft*(1-force)^1.5),1); knock+=w[3]*force^1.2*thump;
-  p[6]=force^1.2; p[14]=p[3]; click=max(click,p[6]*force*1.4*nail);
+  choir_pluck(w,q,10^(-0.05*key_hz(key)/1000*(slider8 ? 2 : 6)*soft*(way==1 || way==2 ? 0.4 : 1)*(1-force)^1.5),1);
+  i=(slider2-50)*0.01+(way==1 ? 1 : way==2 ? 0.8 : 0); i ? sharpen(w,key_hz(key),i);
+  knock+=w[3]*force^1.2*thump*(way==2 ? 3 : 1);
+  p[6]=force^1.2*(way==2 ? 1.2 : 1); p[14]=p[3]; click=max(click,p[6]*force*1.4*nail*(way==1 ? 2.5 : way==3 ? 0.5 : 1));
+  p[9]=key_hz(key); p[10]=frets+most*(key-lowest);
+  p[8]=way==2 ? 0.05*abs(fret_swing(w,p[10]))/p[6] : 0;
 );
 
 @slider
@@ -94,11 +130,16 @@ thump=0.4; nail=(slider8 ? 0.9 : 0.3)*exp(0.02*(slider2-50)); click_fade=exp(-1/
 
 @block
 level_target=pf_gain(slider6); fall=exp(-6.9/(srate*slider5*0.001));
+play_block(slider10);
 pf_midi_block();
 
 @sample
 pf_midi_events();
 level+=level_rate*(level_target-level);
+age!=last_press ? (
+  play_keys(); last_press=age;
+  p=0; loop(voices,p[0] && p[14]!=p[3] ? p[7]=play; p+=16;);
+);
 sum=direct=p=0; w=sound;
 loop(voices,
   p[0] ? (
@@ -112,22 +153,33 @@ sum+=click*1.5*(rand(2)-1)-knock; click*=click_fade; knock*=let_go;
 board_tick(sum) ? (
   p=0; w=sound;
   loop(voices,
-    p[0] && p[14]==p[3] ? (p[5]=p[6]; !choir_turn(w) || p[6]<0.0001 ? p[0]=0;);
+    p[0] && p[14]==p[3] ? (
+      p[5]=p[6]; !choir_turn(w) || p[6]<0.0001 ? p[0]=0;
+      p[8] && fret_hit(w,p[10],p[8]) ? (p[8]*=1.15; click=max(click,p[6]*(slider8 ? 1.8 : 0.6)););
+      p[7]==3 ? palm(w,p[9]);
+    );
     p+=16; w+=room;
   );
 );
 pluck_out(direct,slider9*0.01,level*0.0003);
 
-@gfx 604 260
-ui_begin(604,260,"GUITAR","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
+@gfx 604 298
+ui_begin(604,298,"GUITAR","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
 ui_choice(8,0,0,14,54,288,"Nylon");
 ui_choice(8,1,0,302,54,288,"Steel");
-ui_panel(14,94,576,128);
-<? knob(1,50,158,"Pick","%.0f %%",0); ?>;
-<? knob(2,122,158,"Hardness","%.0f %%",0); ?>;
-<? knob(3,194,158,"Decay","%.0f %%",0); ?>;
-<? knob(4,266,158,"Damping","%.0f %%",0); ?>;
-<? knob(5,338,158,"Release","%.0f ms",1); ?>;
-<? knob(7,410,158,"Body","%.0f %%",0); ?>;
-<? knob(9,482,158,"Room","%.0f %%",0); ?>;
-<? knob(6,554,158,"Level","%.0f dB",0); ?>;
+ui_caption(24,107,"Play");
+ui_choice(10,0,0,70,92,130,"C1 Finger");
+ui_choice(10,1,0,200,92,130,"D1 Pick");
+ui_choice(10,2,0,330,92,130,"E1 Slap");
+ui_choice(10,3,0,460,92,130,"F1 Mute");
+// A key has chosen another way than the button.
+play!=slider10 ? (ui_color(); ui_box(70+130*play,124,126,3););
+ui_panel(14,132,576,128);
+<? knob(1,50,196,"Position","%.0f %%",0); ?>;
+<? knob(2,122,196,"Hardness","%.0f %%",0); ?>;
+<? knob(3,194,196,"Decay","%.0f %%",0); ?>;
+<? knob(4,266,196,"Damping","%.0f %%",0); ?>;
+<? knob(5,338,196,"Release","%.0f ms",1); ?>;
+<? knob(7,410,196,"Body","%.0f %%",0); ?>;
+<? knob(9,482,196,"Room","%.0f %%",0); ?>;
+<? knob(6,554,196,"Level","%.0f dB",0); ?>;

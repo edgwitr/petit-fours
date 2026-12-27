@@ -14,9 +14,11 @@ ON, OFF, CC = 0x90, 0x80, 0xb0
 # Values, notes, allowed cents, allowed jump between neighbours in dB, settings at both ends.
 CASES = {
     'guitar': ('26 50 50 50 120 -14 50 0', range(40, 85, 2), 5, 9, (
-        '3 100 100 0 20 -24 0 1', '50 0 0 100 3000 -24 100 0', '3 0 100 100 20 -24 100 1')),
+        '3 100 100 0 20 -24 0 1', '50 0 0 100 3000 -24 100 0', '3 0 100 100 20 -24 100 1',
+        '3 100 100 0 3000 -24 0 0 100 2', '50 0 0 100 20 -24 100 0 0 2', '3 100 100 0 3000 -24 100 0 100 1')),
     'steel': ('26 50 50 50 120 -14 50 1', range(40, 85, 2), 5, 9, (
-        '3 100 100 0 20 -24 0 1', '50 0 0 100 3000 -24 100 1', '3 0 100 100 20 -24 100 1')),
+        '3 100 100 0 20 -24 0 1', '50 0 0 100 3000 -24 100 1', '3 0 100 100 20 -24 100 1',
+        '3 100 100 0 3000 -24 0 1 100 2', '50 0 0 100 20 -24 100 1 0 2', '3 100 100 0 3000 -24 100 1 100 1')),
     'harpsichord': ('0 50 50 90 50 -12', range(29, 90, 3), 5, 9, (
         '2 100 0 30 0 -24', '2 0 100 3000 100 -24', '3 100 100 90 100 -24')),
     'flute': ('50 40 50 60 90 -12 0 35', range(60, 97, 3), 20, 9, (
@@ -129,4 +131,33 @@ for setting in ends:
     top = max(map(abs, a+b))
     print(f'{setting}: peak {top:.2f}')
     assert 0.0005 < top < 0.99
+if name in ('guitar', 'steel'):
+    # The white keys from C1 choose the way to play and make no sound themselves.
+    ways = dict(finger=24, pick=26, slap=28, mute=29)
+
+    def strokes(setting, keys):
+        events, found, clock = [], [], 0.2
+        for key in keys:
+            events += [(clock, ON, key, 100), (clock+0.05, OFF, key, 0)] if key else []
+            events += [(clock+0.3, ON, middle, 100), (clock+1.6, OFF, middle, 0)]
+            found.append(clock)
+            clock += 3
+        a, b = render('bonbon-guitar', setting, events, clock, rate)
+        track = [(x+y)/2 for x, y in zip(a, b)]
+        high = [track[i+1]-2*track[i]+track[i-1] for i in range(1, len(track)-1)]
+        start = [level(track, t+0.3, t+0.5) for t in found]
+        return {'silence': [level(track, t, t+0.28) for t in found], 'loudness': start,
+                'high': [level(high, t+0.3, t+0.5)-v for t, v in zip(found, start)],
+                'later': [level(track, t+1.2, t+1.5)-v for t, v in zip(found, start)]}
+
+    found = strokes(values, ways.values())
+    for what, row in found.items():
+        print(f'{what}:', *(f'{way} {v:.1f}' for way, v in zip(ways, row)))
+    finger, pick, slap, mute = range(4)
+    assert max(found['silence']) < -80 and max(found['loudness'])-min(found['loudness']) < 9
+    assert min(found['high'][pick], found['high'][slap]) > found['high'][finger]+5
+    assert found['later'][mute] < found['later'][finger]-20
+    soft, hard = (strokes(f'26 {v} '+values.split(' ', 2)[2], (0,))['high'][0] for v in (0, 100))
+    print(f'Hardness 0/100, high partials: {soft:.1f} {hard:.1f}')
+    assert soft+3 < found['high'][finger] < hard-3
 print(f'Bonbon {name.title()} {rate} Hz: PASS')
