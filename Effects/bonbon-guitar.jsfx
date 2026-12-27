@@ -176,7 +176,7 @@ board_tick(sum) ? (
       p[7]==3 ? palm(w,p[9]);
       p[15] ? (
         i=crack_most*(p[7]==3 ? 8 : 5); crack(w,p[9],i*crack_at(p,p[15]-1),i*crack_at(p,p[15]));
-        click=max(click,p[6]*2.2*crack_at(p,p[15])); p[15]=p[15]<crack_end ? p[15]+1 : 0;
+        click=max(click,p[6]*3.2*crack_at(p,p[15])); p[15]=p[15]<crack_end ? p[15]+1 : 0;
       );
     );
     p+=16; w+=room;
