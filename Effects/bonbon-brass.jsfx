@@ -30,6 +30,7 @@ out_pin:Right
 // bell the crest of a loud wave overtakes its foot, which is the brassy edge.
 @init
 unrest=0.1; wind_rush=0.05; wind_chiff=20; one_pipe=1; wind_scoop=0.01; wind_drift=0.8; wind_init(1,1); air_init(0.35); swell=pf_slew(0.012);
+edge_low=pf_lowpass(1500); edge_high=pf_lowpass(4000); edge_1=edge_2=edge_3=edge_4=0;
 vibrato_swell=0.06; vibrato_cents=12;
 curve=pf_reserve(9); board_init(58); kind=-1;
 
@@ -42,7 +43,7 @@ function brass_shape() (
   kind==1 ? (quick=4840; bloom=1.3; steep=300; mem_set_values(curve,-14.7,-14.8,-15.1,-6.2,-15.9,-32.8,-41.7,-48,-52.9);) :
   kind==2 ? (quick=1500; bloom=0.5; steep=150; mem_set_values(curve,-45.3,-33.1,-15,-4.6,-24.7,-30.3,-25.6,-24.9,-26.9);) :
             (quick=1024; bloom=0.6; steep=255; mem_set_values(curve,-24.9,-12.4,-9.4,-18.1,-28.9,-31.6,-27.4,-21.6,-18.3););
-  steep*=0.000001*srate; wind_radiate(58);
+  burst=0.001*steep; steep*=0.000001*srate; wind_radiate(58);
 );
 
 @slider
@@ -53,7 +54,7 @@ wind_block();
 
 @sample
 wind_begin_sample();
-p=sum=0; w=pipes;
+p=sum=edge=0; w=pipes;
 loop(voices,
   p[0] ? (
     wind_tick(p,w) || at==0 ? wind_loss(w,900+18*w[10],0.45);
@@ -64,6 +65,8 @@ loop(voices,
     // after the note has begun.
     w[24]+=swell*(breath-w[24]);
     sharp=quick*2^(0.012*(w[9]-50)+0.008*(slider1-50))*(w[24]+0.001)^bloom*(1+0.08*wind_shiver)*period/srate;
+    // Past forte the lips snap and the wave breaks on its way: a shock leaves the bell straight ahead.
+    blare=max(0,w[24]-0.68)/0.21; sharp*=1+blare;
     sharp=min(400,0.2+0.72*sharp*sharp);
     push=w[15]*1.37*breath*(1/sharp+1.3*sharp^0.28); mean=1/sqrt(1+6.283*sharp);
     // The crest runs ahead of the foot, up to the point where the wave would break.
@@ -72,11 +75,14 @@ loop(voices,
     w[25]=u-turn;
     wave=back+push*(exp(sharp*(cos(u)-1))-mean);
     rush=wind_air(w); pf_send(q,w[0],wave+0.3*rush);
-    sum+=wave*min(1,3*breath)+rush;
+    sum+=wave*min(1,3*breath)*(1+0.5*blare)+rush; edge+=blare*wave;
   );
   p+=stride; w+=40;
 );
-board_tick(sum); air_tick();
+board_tick(sum);
+edge-=edge_1+=edge_low*(edge-edge_1); edge-=edge_2+=edge_low*(edge-edge_2);
+edge_3+=edge_high*(edge-edge_3); edge_4+=edge_high*(edge_3-edge_4);
+left+=burst*edge_4; right+=burst*edge_4; air_tick();
 spl0=left*level; spl1=right*level;
 
 @gfx 604 260

@@ -234,7 +234,7 @@ Octet の 4 番（Piano）、5 番（Guitar）、7 番（Cello）を順にソロ
 
 - **Bonbon Brass**（1 番）は唇の振動と管から戻る波を使う。Fanfare で長い音を伸ばし、Breath で息の強さ、Lips で唇の閉じやすさを変える。Bell を下げると高域が丸くなる。
 - **Bonbon Piano**（2 番）はすべてのノブが中央のままで標準のグランド。**Hammer** はフェルトの硬さで、下げると丸く、上げると鋭くなる。**Strike** は弦を叩く位置。**Decay** は余韻の長さ。**Stiffness** を上げるほど高い倍音が上にずれ、鐘や古いアップライトに近づく。**Resonance** はペダル中にほかの弦が響く量、**Width** は左右の広がり。同時に 64 音まで鳴る。音色は Grand、柔らかい Felt、硬い Tack の 3 種。
-- **Bonbon Drum**（3 番）はばちが円い膜に沈み、跳ね返される。強く叩くほどばちが早く離れて鋭くなり、膜が張って音程が一瞬上がる。**Mallet** はばちの硬さ、**Rim** は中央から縁への打点、**Ring** は高い成分の残り方、**Glide** は音程の上がり幅。**Kettle** を上げると胴の空気で振動の比が 2:3:4 に近づき、ティンパニのように音程がはっきりする。Tom、Skin、Kettle のプリセットで差を聴き比べられる。4 番の Macaron をミュートすると聴き取りやすい。 Kettle を上げた太鼓は、強さ 110 を超えるあたりから皮の裂けるような破裂音が加わる。
+- **Bonbon Drum**（3 番）はばちが円い膜に沈み、跳ね返される。強く叩くほどばちが早く離れて鋭くなり、膜が張って音程が一瞬上がる。**Mallet** はばちの硬さ、**Rim** は中央から縁への打点、**Ring** は高い成分の残り方、**Glide** は音程の上がり幅。**Kettle** を上げると胴の空気で振動の比が 2:3:4 に近づき、ティンパニのように音程がはっきりする。Tom、Skin、Kettle のプリセットで差を聴き比べられる。4 番の Macaron をミュートすると聴き取りやすい。 Kettle を上げた太鼓は、強さ 110 を超えるあたりから面全体の響きが加わり、わずかに皮の裂ける音が混じる。
 
 独奏は、[Ragtime.RPP](Examples/Ragtime.RPP) がマリンバ、[Timpani.RPP](Examples/Timpani.RPP) がティンパニ 4 台、[Etude.RPP](Examples/Etude.RPP) がギター。表情はすべて打鍵の強さだけで付けてある。Ragtime は左手の低音と右手の旋律の分かれ方、Timpani は弱い連打が膨らむところと 19 小節目のロール、Etude は同じ弦の速い連打を聴く。
 
@@ -276,7 +276,7 @@ Violin・Viola・Cello は CC を書かなくても弾き方から表情を付�
 
 擦弦 3 種は弓に弦が付いて動く状態と、弓から滑る状態を行き来する。滑った直後は弦が弓に付きにくくなる。弦が駒を動かすと、胴の振動も駒を介して弦に戻る。
 
-管の独奏は 3 曲。[Allemande.RPP](Examples/Allemande.RPP) は Flute で、低い音から高い音への跳躍と息継ぎを聴く。[Capriccio.RPP](Examples/Capriccio.RPP) は Clarinet で、低音域と高音域を素早く行き来してもスラーがつながるかを聴く。[Napolitaine.RPP](Examples/Napolitaine.RPP) は Brass の Trumpet で、弱く軽い舌の切り方から最後の強い速吹きまでを聴く。[Quatuor.RPP](Examples/Quatuor.RPP) は金管 4 種の四重奏で、Trumpet、Horn、Trombone の順に主役が移り、最後に全員で締める。[Promenade.RPP](Examples/Promenade.RPP) は Trumpet のフォルテの独奏で始まり、金管五重奏が答える。強く吹いたときの輝きを聴く。CC11 が息、CC1 が揺れ、CC16 が舌の強さ。
+管の独奏は 3 曲。[Allemande.RPP](Examples/Allemande.RPP) は Flute で、低い音から高い音への跳躍と息継ぎを聴く。[Capriccio.RPP](Examples/Capriccio.RPP) は Clarinet で、低音域と高音域を素早く行き来してもスラーがつながるかを聴く。[Napolitaine.RPP](Examples/Napolitaine.RPP) は Brass の Trumpet で、弱く軽い舌の切り方から最後の強い速吹きまでを聴く。[Quatuor.RPP](Examples/Quatuor.RPP) は金管 4 種の四重奏で、Trumpet、Horn、Trombone の順に主役が移り、最後に全員で締める。[Promenade.RPP](Examples/Promenade.RPP) は Trumpet のフォルテの独奏で始まり、金管五重奏が答える。強く吹いたときの輝きを聴く。[Triomphe.RPP](Examples/Triomphe.RPP) はフォルティシモの合奏。強さ 90 を超えるあたりから、音量だけでなく音色が割れるように明るくなる。CC11 が息、CC1 が揺れ、CC16 が舌の強さ。
 
 [Serenade.RPP](Examples/Serenade.RPP) は 108 BPM の 4 小節。最初の旋律を 1 番の笛、次の小節で 2 番のシングルリードが同じ強弱で吹く。後半は二声に分かれる。3 番をソロにすると、弓の切り返しが聴き取りやすい。
 

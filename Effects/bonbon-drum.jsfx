@@ -29,7 +29,7 @@ pf_midi_init(16,16,0);
 drawn=24; heads=64; strike_init(heads,0.2,0.000001);
 banks=pf_reserve(voices*8); i=0; loop(voices,bank_room(banks+8*i,heads); i+=1;);
 level_rate=pf_slew(0.01); level=0.013*pf_gain(slider6); regrip=exp(-1/(0.012*srate)); stick=0.03;
-skins=pf_reserve(3*voices); memset(skins,0,3*voices); tear=pf_lowpass(4500); edge=pf_lowpass(900); tear_1=tear_2=tear_3=0; grit=pf_lowpass(500); grit_2=pf_lowpass(2500); rustle=sqrt(srate/48000); grain_1=grain_2=grain_3=0;
+skins=pf_reserve(3*voices); memset(skins,0,3*voices); tear=pf_lowpass(2500); edge=pf_lowpass(500); tear_1=tear_2=tear_3=0; grit=pf_lowpass(500); grit_2=pf_lowpass(2500); rustle=sqrt(srate/48000); grain_1=grain_2=grain_3=0;
 // Zeros of the Bessel functions, and how many diameters stay still in each mode.
 zeros=pf_reserve(heads); lines=pf_reserve(heads); shapes=pf_reserve(heads);
 mem_set_values(zeros,2.405,3.832,5.136,5.520,6.380,7.016,7.588,8.417,8.654,8.771,9.761,9.936,
@@ -53,6 +53,7 @@ function bessel(m,x) local(t,sum) (
 // mode that pumps this air sits near 125 Hz whatever the tuning, and thumps.
 function head_ratio(z) (z/sqrt(1+8*kettle/z););
 function head_build(w,hz) local(q,k,f,phi,mass,loss,rad,root) (
+  hard=max(0,min(1,(w[4]-3.7)/1.8));
   q=w[1]; bank_clear(q,heads); k=0; mass=2*(110/hz)^0.7; lean=kettle^3;
   root=head_ratio(2.405)^(1-lean)*head_ratio(3.832)^lean;
   loop(heads,
@@ -60,7 +61,8 @@ function head_build(w,hz) local(q,k,f,phi,mass,loss,rad,root) (
     // Modes that push the whole skin one way give their energy to the air first.
     loss=60/slider3*(lines[k] ? (k==1 ? 1 : 1+0.25*lean) : 1+5*lean)*(f/hz)^(1.5-0.014*slider4)*2^(k>2 ? (1.6*scatter(k,6)-0.8)*(1-lean) : 0);
     // The bowl favours the principal mode. The rest would ring like a sheet of iron.
-    rad=f*(lines[k] ? 0.8/(1+0.6*lines[k]) : 1)/(1+f/700)*(k>1 ? 1-0.6*lean : 1);
+    // The hardest blows still wake the whole surface for a moment.
+    rad=f*(lines[k] ? 0.8/(1+0.6*lines[k]) : 1)/(1+f/700)*(k>1 ? 1-0.6*lean : 1)*(1+3*lean*hard*max(0,min(1,(f/hz-2)/3)));
     f<0.45*srate ? bank_mode(q,k,f,loss,phi*rad,phi/(rad*mass*2*$pi*f),0) : bank_mode(q,k,100,1000,0,0,0);
     k+=1;
   );
@@ -114,8 +116,8 @@ loop(voices,
 // with the fourth power of the blow, and die first.
 grain_1+=grit*((rand(2)-1)*rustle*ripple-grain_1); grain_2+=grit_2*(grain_1-grain_2); grain_3+=0.4*grit*(grain_2-grain_3);
 sum+=grain_2-grain_3;
-// Past a certain force the skin cracks like torn paper: scattered snaps, only on the hardest blows.
-x=rand(1)<18000/srate ? (rand(2)-1)*torn*1600000*srate/48000 : 0;
+// Past a certain force the skin also cracks a little, under the slap of the whole surface.
+x=rand(1)<18000/srate ? (rand(2)-1)*torn*700000*srate/48000 : 0;
 tear_1+=tear*(x-tear_1); tear_2+=tear*(tear_1-tear_2); tear_3+=edge*(tear_2-tear_3);
 sum+=tear_2-tear_3;
 board_tick(knock+0.0001*sum) ? (

@@ -22,7 +22,7 @@
 
 [PreludePlain](PreludePlain.RPP) — 同じ曲を同じ強さ・一定のテンポで並べ、CC を書かない版。Cello の自動の表情だけで鳴らす。
 
-ほかの楽器も 1 台に 1 曲。どれも楽器 1 つと Pavlova の残響だけで鳴る。
+ほかの楽器も 1 台に 1 曲。合奏の 3 曲を除き、楽器 1 つと Pavlova の残響だけで鳴る。
 
 | プロジェクト | 楽器 | 曲 | 長さ |
 |---|---|---|---|
@@ -35,10 +35,11 @@
 | [Napolitaine](Napolitaine.RPP) | Brass | P. I. Tchaikovsky、《白鳥の湖》より〈ナポリの踊り〉のトランペット独奏部。伴奏なし | 1:02 |
 | [Quatuor](Quatuor.RPP) | Brass 4 種 | Trumpet、Horn、Trombone、Tuba のためのオリジナル | 1:08 |
 | [Promenade](Promenade.RPP) | Brass 5 本 | M. Mussorgsky、《展覧会の絵》より〈プロムナード〉を金管五重奏で。冒頭は Trumpet だけのフォルテ | 1:24 |
+| [Triomphe](Triomphe.RPP) | Brass 5 本、Drum | 金管五重奏とティンパニのためのオリジナル。フォルティシモのファンファーレ。中ほどに弱音の部分を挟む | 1:02 |
 | [Ragtime](Ragtime.RPP) | Mallet | S. Joplin、〈メイプルリーフ・ラグ〉をマリンバで。第 1・2・4 部を繰り返しなしで | 1:06 |
 | [Timpani](Timpani.RPP) | Drum | ティンパニ 4 台のためのオリジナル | 0:50 |
 
-Csardas、Quatuor、Timpani 以外の音符は [Mutopia Project](https://github.com/MutopiaProject/MutopiaProject) の楽譜（[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)）を MIDI に変換したもの。テンポ、強弱、CC はこのリポジトリで付けた。Flute のスラーと息継ぎも付け足した。
+Csardas、Quatuor、Triomphe、Timpani 以外の音符は [Mutopia Project](https://github.com/MutopiaProject/MutopiaProject) の楽譜（[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)）を MIDI に変換したもの。テンポ、強弱、CC はこのリポジトリで付けた。Flute のスラーと息継ぎも付け足した。
 
 ## Bonbon の合奏
 
