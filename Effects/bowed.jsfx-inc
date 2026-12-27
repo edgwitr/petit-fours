@@ -161,7 +161,7 @@ function string_press(p) local(i,s,held,chord) (
   s[19]=s[17] ? 0.0012*(rand(2)-1) : 0;
   s[29]=play; s[30]=0;
   // The bow drops onto the string already moving.
-  play==1 ? (s[27]=s[23]=s[20]=0; s[5]=s[7]*bow_speed*s[8]; s[6]=1.4;);
+  play==1 ? (s[27]=s[23]=s[20]=0; s[5]=s[7]*bow_speed*s[8];);
   play==3 ? (s[6]=0; s[31]=s[8];);
 );
 
@@ -220,17 +220,19 @@ loop(strings,
       step=(0.03+abs(goal))*attack_step*(s[18] || s[29]==2 ? 4 : 1+1.5*s[27]);
       s[5]+=max(-step,min(step,goal-s[5]));
     );
-    s[29]==3 || (s[29]==1 && s[15]>contact) ? s[6]*=1-turn_rate :
-      s[6]+=bow_rate*(0.65+0.5*strength-s[6]);
+    s[29]==3 ? s[6]*=1-turn_rate : s[6]+=bow_rate*(0.65+0.5*strength-s[6]);
   ) : (
-    s[5]*=1-lift; s[6]*=1-(s[29]==1 ? turn_rate : lift);
+    s[5]*=1-lift; s[6]*=1-lift;
   );
+  // A bouncing bow lands, weighs in and leaves by itself, however short the key.
+  bounce=s[29]==1;
+  bounce ? s[6]=(0.65+0.5*s[8]*s[22])*sin($pi*min(1,s[15]/contact));
   s[1]+=(s[29]==5 && s[18] && s[15]<0.25 ? glide_rate : finger_rate)*(s[2]-s[1]);
   nut_pole=open_pole+(finger_pole-open_pole)*s[9];
   period=s[1]-nut_pole/(1-nut_pole)-bridge_delay;
   // The bow follows the hand part of the way towards the bridge.
   place=min(0.24,0.060036*2^((s[26]-50)/60)*sqrt(rate/s[1]/s[0])*(1+0.035197*tremor));
-  corner=exp(-6.283*4000*2^(blunt*(s[6]-1))/rate)*(blunt>0);
+  corner=exp(-6.283*4000*2^(bounce ? 0 : blunt*(s[6]-1))/rate)*(blunt>0);
   // A harmonic swings in four parts, so a light, fast bow covers more of each, and the
   // touching finger soaks up the overtones. It takes nothing back from the body.
   soft=s[29]==4;
@@ -255,12 +257,14 @@ loop(strings,
       give=0.5*(1+twist);
       moving=down+up-0.5*twist*s[13];
       pull=(speed-moving)/give;
-      s[20]<9 && s[5]*s[7]>0 ? (
+      (bounce || s[20]<9) && s[5]*s[7]>0 ? (
         // A trained hand makes the string slip once a period from the very first
-        // one, then friction alone decides. Bite skips part of this help.
+        // one, then friction alone decides. Bite skips part of this help. A bounce is
+        // too short for friction to settle, and its light bow lets go of the string.
         s[20]+=1/s[1]; phase=s[20]-floor(s[20]);
         s[14]=phase<1-1.25*place;
-        s[14] ? 0 : pull=sign(speed-moving)*weight*sliding_grip;
+        pull=s[14] ? (bounce ? max(-static_grip*weight,min(static_grip*weight,pull)) : pull)
+          : sign(speed-moving)*weight*sliding_grip;
       ) : s[14] && abs(pull)<=static_grip*weight ? 0 : (
         gap=abs(moving-speed);
         b=slip_speed-gap+give*weight*sliding_grip;

@@ -145,7 +145,8 @@ fades = {way: (level(t+0.02, t+0.1), level(t+0.6, t+0.9)) for way, t in starts.i
 print('Start and later level:', *(f'{way} {a:.0f}/{b:.0f}' for way, (a, b) in fades.items()))
 assert min(a for a, b in fades.values()) > -50
 for way, (a, b) in fades.items():
-    assert (a-b > 6) == (way in ('spiccato', 'pizzicato')), way
+    # Bow turns make a tremolo waver by some 7 dB; the ways that die away lose 20 or more.
+    assert (a-b > 12) == (way in ('spiccato', 'pizzicato')), way
 off = {way: cents(t+0.3, hertz(71 if way == 'harmonic' else 57)) for way, t in starts.items() if way != 'spiccato'}
 print('Cents:', *(f'{way} {v:+.0f}' for way, v in off.items()))
 assert max(map(abs, off.values())) < 20
