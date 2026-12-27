@@ -1,10 +1,10 @@
 # Petit Fours 操作ガイド
 
-FX 追加画面では全製品が `Petit Fours 機能名 - 採用名` の順で並びます。例えば `Petit Fours Compressor - Fudge`、`Petit Fours Poly synth - Madeleine` です。古い名前が残るときは FX 追加画面で F5 を押して一覧を更新してください。ファイル名も採用名に揃えました。以前の曲や FX チェーンは旧ファイル名を参照しているため、[対応表](DEVELOPMENT-HISTORY.md#ファイル名を採用名に統一2026-12-26)を見て差し替えてください。[表示名とファイル名の対応表](Effects/Recipe.md) から確認できます。
+FX 追加画面では全製品が `Petit Fours 機能名 - 採用名` の順で並びます。例えば `Petit Fours Compressor - Fudge`、`Petit Fours Poly synth - Shortcake` です。古い名前が残るときは FX 追加画面で F5 を押して一覧を更新してください。ファイル名も採用名に揃えました。以前の曲や FX チェーンは旧ファイル名を参照しているため、[対応表](DEVELOPMENT-HISTORY.md#ファイル名を採用名に統一2026-12-26)を見て差し替えてください。[表示名とファイル名の対応表](Effects/Recipe.md) から確認できます。
 
 旧 Fold からの移行では、旧 Batter の A・B を Hand Mixer の A + B モードの第 2・第 3 パラメーターに設定し直します。
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全99種。Init を除く239種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全104種。Init を除く263種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -13,11 +13,11 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全9
 | 入口 | 内容 |
 | --- | --- |
 | [Examples](Examples/README.md) | Macaron や Bonbon のデモ曲と、目的別の操作例 |
-| [Recipe](Effects/Recipe.md) | 単体版、共通ラック、Sweets 発音部、Patisserie の対応と端子一覧 |
+| [Recipe](Effects/Recipe.md) | 単体版、Glacerie、Confiserie 発音部、Patisserie の対応と端子一覧 |
 | [開発ロードマップ](ROADMAP.md) | 製品ごとの設計方針、開発順、完了条件、[実装記録](DEVELOPMENT-HISTORY.md) |
 | [GUI 確認リスト](GUI-CHECKS.md) | REAPER で試す操作と期待する結果 |
-| [エフェクト一覧と実装計画](Effects/FX.md) | 単体版、Dobos Torte、Sweets の機能差と追加候補 |
-| [Dobos Torte](#dobos-torte) | ひとつの JSFX 内で FX を組み合わせ、マクロ、LFO、ステップ、描画、演算で変調するステレオラック |
+| [エフェクト一覧と実装計画](Effects/FX.md) | 単体版、Glacerie、Confiserie の機能差と追加候補 |
+| [Glacerie](#glacerie) | ひとつの JSFX 内で FX を組み合わせ、マクロ、LFO、ステップ、描画、演算で変調するステレオラック |
 | [Themes](Themes/README.md) | REAPER 7 本体の Chocolat と Whipped Cream |
 | [Actions](Actions/README.md) | Touch & Assign による LFO の割り当てと Flavours によるトラック配色 |
 | [Effects](Effects/README.md) | JSFX の共通ライブラリと実装例 |
@@ -34,11 +34,13 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全9
 | ドラムマシン | Macaron | MIDI や内蔵の 16 ステップでリズムを作る |
 | 物理モデリング | [Bonbon の合奏](#bonbon-の合奏) | 8 つの楽器を 1 曲で聴き比べる |
 | 物理モデリング | [Bonbon Brass、Bonbon Piano、Bonbon Drum](#金管と打弦と膜鳴) | 金管の吹き方、弦や膜を叩く位置を変える |
-| 物理モデリング | [Bonbon Flute、Bonbon Clarinet、Violin、Viola、Cello](#管と擦弦) | 息の強さや弓の動きを変えて持続音を作る |
-| 物理モデリング | [Bonbon Guitar、Bonbon Mallet](#bonbon-guitar-と-bonbon-mallet) | 弦を弾く位置や打楽器の材質を変える |
+| 物理モデリング | [Bonbon Flute、Bonbon Clarinet、Bonbon Saxophone、Violin、Viola、Cello、Contrabass](#管と擦弦) | 息の強さや弓の動きを変えて持続音を作る |
+| 物理モデリング | [Bonbon Guitar、Electric、Bass、Mallet](#bonbon-guitar-と-bonbon-mallet) | 弦を弾く位置や打楽器の材質を変える |
+| 物理モデリング | [Bonbon Harpsichord](#bonbon-harpsichord) | 爪で弦を弾く鍵盤。弦の組を切り替える |
 | 専用シンセ | [Sugar Plum、Baklava](#sugar-plum-と-baklava) | FM の変調経路、加算合成の倍音を直接調整する |
-| 減算シンセ | Madeleine、Palmier | それぞれの楽器に備わった発振器や変調機能で音色を作る |
-| お菓子の詰め合わせ | Dobos Torte、Sweets | レーンにモジュールを並べ、信号の流れと変調を組み立てる |
+| 減算シンセ | Shortcake、Palmier | それぞれの楽器に備わった発振器や変調機能で音色を作る |
+| ラックシンセ | [Confiserie](#confiserie) | 音源を行に並べ、変調を割り当てる |
+| ラックエフェクト | [Glacerie](#glacerie) | レーンに FX を並べ、信号の流れと変調を組み立てる |
 
 共通 MIDI 発音部では、同じチャンネルの同じ鍵を重ねたとき、押した順に1音ずつ離鍵する。古い声が既に消えていても、その離鍵で新しい声は止まらない。ペダル中は離した声をペダル解除まで保持する。重なった音が従来より長く鳴る場合がある。
 
@@ -57,7 +59,7 @@ Velocity は接続先だけに効く。Plate につながる Piping Bag の余�
 
 **Patisserie** では Objects の **+ Add** から素材を選び、右の **Bowl → Connect** を押して **Test A3** で試す。Pitch を Off にすると鍵盤を追う。Cookie Cutter などをつなぐと入力 CV が表す音程を使う。2 番目の入力に Piping Bag や Pastry Brush をつなぎ、CV amount で変化の向きと深さを決める。Out は Level 後の信号を音声にも変調にも送る。Level と独立して変調するには Raw を使う。
 
-**Sweets** では GEN の **+ Add** でグループへ加えて鍵盤を弾く。Tune、Level、Pan と下の 2 つのノブはすべて **+ Mod** に対応する。
+**Confiserie** では GEN の **+ Add** でグループへ加えて鍵盤を弾く。Tune、Level、Pan と下の 2 つのノブはすべて **+ Mod** に対応する。
 
 | 素材 | 音作りの例 | Patisserie の第 2 入力 |
 | --- | --- | --- |
@@ -67,7 +69,7 @@ Velocity は接続先だけに効く。Plate につながる Piping Bag の余�
 
 Rice は内蔵の Ceramic Cup ですぐに鳴る。波形に WAV を落とすとその部品の素材が変わる。C4 が原速。ステレオは左右を平均してから粒にする。Chocolate と同じ 4 素材の枠を共有し、1 素材は最大 192,000 フレーム。ドロップ時の保存方法は Chocolate と共通。
 
-Sweets で別々の発振器を組み合わせるなら Butter の Linear FM を使う。オペレーターの接続を編集するなら Sugar Plum、16 倍音を個別に調整するなら Baklava を選ぶ。
+Confiserie で別々の発振器を組み合わせるなら Butter の Linear FM を使う。オペレーターの接続を編集するなら Sugar Plum、16 倍音を個別に調整するなら Baklava を選ぶ。
 
 ### 部品と配線
 
@@ -81,8 +83,8 @@ Sweets で別々の発振器を組み合わせるなら Butter の Linear FM を
 | --- | --- | --- | --- |
 | Butter（発振器） | Piping Bag（ADSR） | Muffin Tin（ステップ） | Kitchen Scale（演算） |
 | Coconut（ノイズ） | Cream Puff（VCA） | Kitchen Timer（クロック） | Pastry Brush（描画 LFO） |
-| Cream（ウェーブテーブル） | Chiffon Cake（フィルター） | Measuring Spoon（比較器） | Cookie Cutter（音階補正） |
-| Sugar（FM） | Hand Mixer（クロスフェード） | Pie Divider（ユークリッドリズムと分周） | Cookie Scoop（サンプル＆ホールド） |
+| Cream（ウェーブテーブル） | Custard（フィルター） | Measuring Spoon（比較器） | Cookie Cutter（音階補正） |
+| Sugar（FM） | Hand Mixer（クロスフェード） | Pie Divider（ユークリッドリズムと分周） | Sugar Shaker（サンプル＆ホールド） |
 | Filo（加算） | Chocolate（サンプラー） | Sieve（論理演算） | Spatula（変化速度の制限） |
 | Rice（粒状合成） | Thermometer（音量追従） | Funnel（切替） | Decorating Pen（多段エンベロープ） |
 
@@ -105,9 +107,9 @@ Sweets で別々の発振器を組み合わせるなら Butter の Linear FM を
 
 ### CV と Gate を後段の FX に送る
 
-1. 同じトラックに Patisserie → Pavlova の順で追加し、Patisserie で **PF Clocked Steps** を選ぶ。
+1. 同じトラックに Patisserie → Angel Cake の順で追加し、Patisserie で **PF Clocked Steps** を選ぶ。
 2. **Plate / Output** の右で **CV → Spatula F**、**Gate → Pie Divider B** を選ぶ。送り手の **Route to...** から Plate の端子を選んでもよい。変調だけを使う場合は Audio を Off にする。
-3. Pavlova の Decay を触り、**Param → Parameter modulation/MIDI link → Link from MIDI or FX parameter** で Patisserie の **CV Out (%)** を選ぶ。Mix には同じ手順で **Gate Out (%)** を選ぶ。再生すると音程の滑りに沿って残響時間が動き、打点ごとに Mix が切り替わる。深さはリンク先の Scale で調整する。
+3. Angel Cake の Decay を触り、**Param → Parameter modulation/MIDI link → Link from MIDI or FX parameter** で Patisserie の **CV Out (%)** を選ぶ。Mix には同じ手順で **Gate Out (%)** を選ぶ。再生すると音程の滑りに沿って残響時間が動き、打点ごとに Mix が切り替わる。深さはリンク先の Scale で調整する。
 
 CV と Gate は同時に各 1 本。1 本を複数の FX で受けられる。どちらも Plate の音量から独立し、音声ブロックごとに更新する。
 
@@ -132,7 +134,7 @@ Muffin Tin を 2 台追加し、リズムと音程を別々に決める。
 
 - **Kitchen Timer A** は 0.25 拍ごとにパルスを送る。Cycle で間隔、Width で 1 周のうちゲートが開く割合を調整する。Song は曲の拍に同期し、Note は打鍵ごとに先頭から始まる。
 - **Measuring Spoon B** は Signal と「Ref + Threshold」を比べる。Above は上回る間、Below は下回る間だけ 1 を出す。同値なら 0。Ref を外すと Threshold だけで判定する。使用例では Muffin Tin C が Ref を動かす。
-- **Cookie Scoop E** は Clock がゼロ以下から正に変わった瞬間に、Hold なら Input の値、Random なら新しい乱数を取り込む。使用例では Butter D の三角波から拾った値を Cookie Cutter F が D マイナーペンタトニックに合わせる。Random に替えるとリズムを保ったまま音程が変わる。
+- **Sugar Shaker E** は Clock がゼロ以下から正に変わった瞬間に、Hold なら Input の値、Random なら新しい乱数を取り込む。使用例では Butter D の三角波から拾った値を Cookie Cutter F が D マイナーペンタトニックに合わせる。Random に替えるとリズムを保ったまま音程が変わる。
 
 ### 同じクロックから 2 つのリズムを作る
 
@@ -170,11 +172,11 @@ Hand Mixer の入力に Butter と Cream をつなぎ、Muffin Tin の出力で�
 - **Butter と Cream** は Note（鍵盤追従）、Free（Hz 指定）、Sync（1 周の拍数）を選べる。20 Hz 未満の Free / Sync は変調専用。Pitch 接続中は入力の音程を優先する。FM で音程の変調幅を半音単位で指定する。Butter の Contour は 2 つ目の音程入力で初期値は 0 st。
 - **Chocolate** は 1 台につき 1 素材。Trigger の立ち上がりで In〜Out の範囲を再生する。初期値は MIDI Gate。Auto では Kitchen Timer などをつなぐ。Pitch 未接続なら原速、MIDI Pitch なら C4 が原速。FM は変化幅を半音単位で指定する。出力はモノ。音量の形は Piping Bag と Cream Puff で作れる。
 - **Start** は発音時に読む開始位置。Once / Loop では先頭から、Reverse / Rev loop では末尾からの距離。**Scrub** では **Position** が読み取り位置そのものになる。Cup Keys を選び、Pastry Brush → Position をつないで鍵盤を押すと、描いた線に沿って波形をたどる。位置を止めると音も止まる。Start と Position の入力はノブに加算される。
-- **素材の変更** は波形に WAV をドロップ。Cup で内蔵音に戻す。Patisserie、Sweets とも各インスタンスで異なる WAV は最大 4 種類、各 192,000 フレームまで（48 kHz で 4 秒）。同じ音声は内部で共有する。[Pantry Sync](Actions/README.md#pantry) が有効なら Samples に取り込み、曲の保存後に Media/Samples へもコピーする。同期停止中や失敗時は元ファイルが必要。既存の埋め込み素材はそのまま開ける。差し替えは選んだ Chocolate だけに効く。旧 A〜D 方式の Chocolate パッチは作り直しが必要。
+- **素材の変更** は波形に WAV をドロップ。Cup で内蔵音に戻す。Patisserie、Confiserie とも各インスタンスで異なる WAV は最大 4 種類、各 192,000 フレームまで（48 kHz で 4 秒）。同じ音声は内部で共有する。[Pantry Sync](Actions/README.md#pantry) が有効なら Samples に取り込み、曲の保存後に Media/Samples へもコピーする。同期停止中や失敗時は元ファイルが必要。既存の埋め込み素材はそのまま開ける。差し替えは選んだ Chocolate だけに効く。旧 A〜D 方式の Chocolate パッチは作り直しが必要。
 - **Cream** の Position は波形の位置。右の Position 入力で変調元を選び、Scan で深さと方向を調整する。使用例では Scan を 0% にすると波形が止まる。
 - **Coconut** は Soft、White、Air の 3 色。Soft と Air は Tone で帯域を調整できる。White は全帯域を通す。
-- 接続済みの入力名を押して **Insert Chiffon Cake** を選ぶと、その入力の手前だけにフィルターが入る。他の分岐は残る。空き枠があり、接続できるときだけ表示される。
-- **Chiffon Cake** の Audio に音声または CV、Cutoff に変調元を選ぶ。Low pass / Band pass / High pass を切り替え、Depth で変調幅を ±4 オクターブまで指定できる。たとえば 600 Hz に Depth +2 で Piping Bag をつなぐと、最大 2400 Hz まで開く。曲線と右の周波数は発音中の 1 ボイスを表示する。Pastry Brush → Chiffon Cake → Cream FM のように変調にも使える。低域通過では直流も通るので、CV を処理した出力を Plate の Audio に送るときは注意する。
+- 接続済みの入力名を押して **Insert Custard** を選ぶと、その入力の手前だけにフィルターが入る。他の分岐は残る。空き枠があり、接続できるときだけ表示される。
+- **Custard** の Audio に音声または CV、Cutoff に変調元を選ぶ。Low pass / Band pass / High pass を切り替え、Depth で変調幅を ±4 オクターブまで指定できる。たとえば 600 Hz に Depth +2 で Piping Bag をつなぐと、最大 2400 Hz まで開く。曲線と右の周波数は発音中の 1 ボイスを表示する。Pastry Brush → Custard → Cream FM のように変調にも使える。低域通過では直流も通るので、CV を処理した出力を Plate の Audio に送るときは注意する。
 - **Kitchen Scale** は Input A と Input B に CV または Gate を選び、Amount A / B でそれぞれの強さと向きを調整する。未接続の入力は 0。積、和、差、最小、最大、平均のいずれかを選び、結果を −100〜+100% に収める。A、B、Out のメーターは発音中の 1 ボイスを表示する。出力は変調専用で、別の Kitchen Scale にも送れる。
   - 打鍵の強さで音量を変えるには、Butter Out → Cream Puff Audio、Cream Puff → Bowl をつなぐ。Kitchen Scale の Input A に MIDI Gate、Input B に MIDI Velocity を選び、A × B、両方 100% で Kitchen Scale Out → Cream Puff Control をつなぐ。A と B は交換できる。MIDI Gate は約 1 ms の時定数で滑らかに変化する。離鍵後に長い余韻が欲しい場合は Gate の代わりに Piping Bag Out を使う。
   - MIDI Gate を Kitchen Scale に直結したパッチは、この接続に対応する版で開く。以前の版では配線検査で拒否される。
@@ -200,9 +202,9 @@ Hand Mixer の入力に Butter と Cream をつなぎ、Muffin Tin の出力で�
 
 ## 音源の探し方
 
-鍵盤から弾く音源は REAPER の FX ブラウザで Madeleine（旧 Sprout）、Palmier（旧 Sorbet、Mint）、Lamington（旧 Coconut）、Cream Horn（旧 Cream）、Truffle（旧 Slice）を探す。旧名が残る場合は FX → Scan for new plugins で更新する。
+鍵盤から弾く音源は REAPER の FX ブラウザで Shortcake（旧 Sprout）、Palmier（旧 Sorbet、Mint）、Lamington（旧 Coconut）、Cream Horn（旧 Cream）、Truffle（旧 Slice）を探す。旧名が残る場合は FX → Scan for new plugins で更新する。
 
-Sweets と Patisserie の内部ではノイズは **Coconut**、ウェーブテーブルは **Cream**、サンプラーは **Chocolate**（旧 Slice）。保存パラメーターは同じ。
+Confiserie と Patisserie の内部ではノイズは **Coconut**、ウェーブテーブルは **Cream**、サンプラーは **Chocolate**（旧 Slice）。保存パラメーターは同じ。
 
 ## Bonbon の合奏
 
@@ -216,27 +218,27 @@ Sweets と Patisserie の内部ではノイズは **Coconut**、ウェーブテ�
 
 [Compass.RPP](Examples/Compass.RPP) は Bonbon Piano の音域別試奏。1〜8 小節は A0 から A7 まで毎小節 1 オクターブずつ上がる。ラを弱く、強く弾き、シ、ドへ進む。最高音は C8。9 小節目は和音に戻り、最後だけペダルを踏む。音域を代表する 24 鍵の比較で、全鍵の検査は別に行う。
 
-Piano は MIDI 21〜32 が単弦、33〜44 が二弦、45 以上が三弦の試作。複弦はわずかに調律をずらす。44 以下は低音駒、45 以上は中高音駒から同じ響板を鳴らす。鍵ごとに弦とハンマーの質量比、フェルトの接触幅が変わる。**Hammer**（初期値 74%）でフェルトの硬さ、**Strike** で打点を変える。強く打つほど早くハンマーが離れる。打鍵直後は衝撃と鍵盤の底打ちがフレームを鳴らし、弦の基音と第 2 成分が駒に強く伝わる。打点の反対側にある駒を通して共通の響板を鳴らし、響板の動きも発音中の弦に返す。これまでの 6 ノブのまま既存曲の音色と音量も変わる。
+Piano は全 88 鍵を同じ式で鳴らし、一枚の響板を共有する。強く打つほどフェルトが硬くなり、高い倍音が増える。CC64 が 64 以上の間は離鍵しても音が残り、ほかの弦も響く。MIDI 90（F♯6）以上はダンパーがなく、離鍵後も自然に消える。Release は MIDI 89 以下に効き、低い弦ほどゆっくり止まる。
 
-Piano は打鍵でダンパーが上がり、離鍵で戻る小さな機構音を響板に送る。ペダルを踏んでいる間は鍵ごとの機構音を止め、ペダル単体でも上下の動作音がする。MIDI 90（F♯6）以上はダンパーなしの設定で、離鍵後も Decay に沿って響く。Release は MIDI 89 以下の離鍵に効く。同じ設定でも低い弦ほどゆっくり止まる。
+[WinterWind.RPP](Examples/WinterWind.RPP) はショパンのエチュード Op. 25-11《木枯らし》全曲。同時に最大 56 鍵が響く。冒頭の静かな旋律、右手の速い下降、左手の主題の順に聴くと、弱音、高音の粒立ち、低音の太さを確かめられる。
 
-Piano は CC64 が 64 以上のチャンネルの音で、中音域 2 オクターブ分の 24 個の共振器を鳴らす。同じ Piano 内の全チャンネルで共振器と響板を共有する。管楽器はベロシティを下げるほど音の立ち上がりも柔らかくなる。ノブの追加はなく、保存済みの曲にもこれらの変化が反映される。
-
-Piano は Level の後で Florentine のピーク制御を使い、出力のサンプルピークを −1 dBFS に抑える。強い和音の直後は約 60 ms の時定数で音量が戻る。既存曲で強打の響きが詰まる場合は Level を少し下げ、トラック側で音量を調整する。
+管楽器はベロシティを下げるほど音の立ち上がりも柔らかくなる。
 
 ### 弦と胴の響きを聴く
 
-Octet の 4 番（Piano）、5 番（Guitar）、7 番（Cello）を順にソロにする。Piano では和音が切れた直後の響板、Guitar では弦を弾いた直後の丸み、Cello では低音の胴鳴りが聴きどころ。Release を短くして少し間を空けて弾くと、弦の音が消えたあとに残る短い響きを聴き取りやすい。
+Octet の 4 番（Piano）、5 番（Guitar）、7 番（Cello）を順にソロにする。Piano では和音が切れた直後に残る響き、Guitar では弦を弾いた直後の丸み、Cello では低音の胴鳴りが聴きどころ。Release を短くして少し間を空けて弾くと、弦の音が消えたあとに残る短い響きを聴き取りやすい。
 
 各音源で全弦が一つの響板または胴を鳴らす。響きの中心は鍵盤の高さに追従しない。擦弦 3 種では Body で胴の大きさを変えられる。従来の曲にもこの響きが加わる。ノブと保存済みの値はそのまま使える。
 
 ## 金管と打弦と膜鳴
 
-[Parade.RPP](Examples/Parade.RPP) は 108 BPM の 4 小節。冒頭は金管の合間に打弦の和音が入る。3 小節目の前半は打弦が旋律を引き継ぎ、最後は音程の違う太鼓を連打して全員で止まる。各音源は 8 音まで同時に演奏できる。
+[Parade.RPP](Examples/Parade.RPP) は 108 BPM の 4 小節。冒頭は金管の合間に打弦の和音が入る。3 小節目の前半は打弦が旋律を引き継ぎ、最後は音程の違う太鼓を連打して全員で止まる。Piano 以外は 8 音まで同時に演奏できる。
 
 - **Bonbon Brass**（1 番）は唇の振動と管から戻る波を使う。Fanfare で長い音を伸ばし、Breath で息の強さ、Lips で唇の閉じやすさを変える。Bell を下げると高域が丸くなる。
-- **Bonbon Piano**（2 番）は低音から順に 1・2・3 本の弦に計最大 48 成分を配分する。Decay は音域ごとの減衰時間の基準で、低音ほど長く響く。ハンマーのフェルトは深く潰れるほど硬くなり、戻るときは弦を押す力が弱まる。Hammer の初期値は 88%。Grand は 92%、柔らかい Felt は 42%。同じ強さで弾いて Hammer を下げると、弦に触れる時間が延びて打音が丸くなる。Strike は弦を叩く位置。Stiffness を上げるほど高い成分が整数倍より上にずれる。MIDI 76 より上では Hammer を上げるほどフレームの衝撃が強まり、フェルトの打音が短くなる。打鍵後は弦の振動が響板の高域にも徐々に伝わる。
-- **Bonbon Drum**（3 番）は円い膜の 6 つの振動を重ねる。Tom で Rim を上げながら同じ鍵盤を繰り返し叩くと、中央から縁へ打点が移る。Mallet はばちの硬さ、Ring は高い成分の残り方。4 番の Macaron をミュートすると聴き取りやすい。
+- **Bonbon Piano**（2 番）はすべてのノブが中央のままで標準のグランド。**Hammer** はフェルトの硬さで、下げると丸く、上げると鋭くなる。**Strike** は弦を叩く位置。**Decay** は余韻の長さ。**Stiffness** を上げるほど高い倍音が上にずれ、鐘や古いアップライトに近づく。**Resonance** はペダル中にほかの弦が響く量、**Width** は左右の広がり。同時に 64 音まで鳴る。音色は Grand、柔らかい Felt、硬い Tack の 3 種。
+- **Bonbon Drum**（3 番）はばちが円い膜に沈み、跳ね返される。強く叩くほどばちが早く離れて鋭くなり、膜が張って音程が一瞬上がる。**Mallet** はばちの硬さ、**Rim** は中央から縁への打点、**Ring** は高い成分の残り方、**Glide** は音程の上がり幅。**Kettle** を上げると胴の空気で振動の比が 2:3:4 に近づき、ティンパニのように音程がはっきりする。Tom、Skin、Kettle のプリセットで差を聴き比べられる。4 番の Macaron をミュートすると聴き取りやすい。 Kettle を上げた太鼓は、強さ 110 を超えるあたりから面全体の響きが加わり、わずかに皮の裂ける音が混じる。
+
+独奏は、[Ragtime.RPP](Examples/Ragtime.RPP) がマリンバ、[Timpani.RPP](Examples/Timpani.RPP) がティンパニ 4 台、[Etude.RPP](Examples/Etude.RPP) がギター。表情はすべて打鍵の強さだけで付けてある。Ragtime は左手の低音と右手の旋律の分かれ方、Timpani は弱い連打が膨らむところと 19 小節目のロール、Etude は同じ弦の速い連打を聴く。
 
 打弦と膜は打鍵時に硬さと位置が決まる。Decay は押鍵中の減衰、Release は離鍵後の余韻を調整する。
 
@@ -244,49 +246,151 @@ Octet の 4 番（Piano）、5 番（Guitar）、7 番（Cello）を順にソロ
 
 [BowStudy.RPP](Examples/BowStudy.RPP) は同じバッハの冒頭を **Bonbon Bow** で弾く。弦と弓の擦れが駒を介してひとつの胴を鳴らす。表板・裏板・胴内の空気などからの放射音だけを聴ける。駒の動きは発音中の各弦に戻り、弦を止めても胴の響きが少し残る。外部の残響は加えていない。打鍵の強さで弾き始めの弓速が変わる。同じチャンネルで十分に鳴った鍵を押したまま 1〜3 半音離れた音を弾くと、弦の振動と運弓を引き継ぐ。元の音は離鍵まで残る。冒頭のシ・ラ・シを 1 小節目の前半と後半で聴き比べる。**Speed** は弓速、**Pressure** は弓圧、**Position** は駒から弓までの距離を弦長に対する比率で指定する。最後のソで Speed 50%、Position 14% のまま Pressure を 45%、65%、80% と変えて弾き直す。滑りの回数や音程も変わり、極端な組み合わせでは安定した音が出ない。Attack と Release は音量の立ち上がりと余韻を調整する。
 
-[Prelude.RPP](Examples/Prelude.RPP) は J. S. Bach の無伴奏チェロ組曲第 1 番 BWV 1007〈プレリュード〉冒頭 4 小節を Bonbon Cello だけで演奏する。第 5 小節の頭の低いソを伸ばして試奏を終える。テンポは 72。最初のソからレ、シへの移弦と、4 小節目のラと最後のファ♯から低いソへの移り変わりを聴き比べる。Pavlova の Mix は 18%、Decay は 1.8 秒。FX チェーンで Pavlova 左のチェックを外すと、チェロ単体で聴ける。
+[Prelude.RPP](Examples/Prelude.RPP) は J. S. Bach の無伴奏チェロ組曲第 1 番 BWV 1007〈プレリュード〉全 42 小節を Bonbon Cello だけで演奏する（約 2 分 40 秒）。スラーは MIDI の音の重なり、抑揚・ビブラート・噛み・弓圧・弓の位置は CC で書いてある。テンポの揺れは音符の位置に含まれるので、小節線とは揃わない。22 小節のフェルマータ、31 小節からの長い高まり、39 小節以降の頂点を聴く。Angel Cake の Mix で響きの量を変えられる。[PreludePlain.RPP](Examples/PreludePlain.RPP) は同じ音符を同じ強さ・一定のテンポで並べ、CC を一つも書かない版。聴き比べると、音源の自動の表情と CC で書いた表情の違いが分かる。
 
-Cello の **String** は新しい音で優先する弦。Auto は開放音が指定音以下のうち最も高い弦を選ぶ。C / G / D / A を指定しても開放音より低い音は自動選択に戻る。発音中の弦は変わらない。Prelude のシを D 線と A 線で聴き比べるには、String を D と Auto に切り替えて曲頭から再生する。
+[Csardas.RPP](Examples/Csardas.RPP) と [Bourree.RPP](Examples/Bourree.RPP) は Violin、[Sarabande.RPP](Examples/Sarabande.RPP) は Viola の独奏。Bourree では和音から速い動きへ移るところと、最も高い弦に上がったときの音量を聴く。Sarabande では長い音の膨らみと、3〜4 音の和音を崩さずに鳴らせているかを聴く。どちらも抑揚、ビブラート、噛み、弓圧、弓の位置を CC で書いてある。
 
-**Bow** は同じ MIDI チャンネルで前の音の立ち上がりが終わってから、次の異なる音を少し重ねたときに効く。Auto は同じ弦の指替えをつなぎ、Separate は指替えでも弓を返す。Slur は移弦しても弓の向きを保ち、次の弦に弓速の一部を引き継ぐ。Prelude は String Auto、Bow Slur。プリセットは両方 Auto。従来の 7 項目は同じ順番だが、弦ごとの減衰や弓圧への応答が変わる。
+Violin・Viola・Cello・Contrabass は CC を書かなくても弾き方から表情を付ける。CC を書くと、その項目だけ自動をやめて値どおりに動く。書いた値は次の値まで続き、CC121 で全項目が自動に戻る。
 
-**Cello のレガート**を試すには、第 1 小節のシ・ラ・シを聴き比べる。前半は一音ずつ離し、後半は隣の音を約 20 ms 重ねた。同じ MIDI チャンネルで、アタックを終えた音を押したまま、同じ弦と推定される別の音を弾くと、弦の振動と弓の摩擦を保ったまま音程を変える。別の弦、同時打鍵、同音の再打鍵、ペダルだけで残った音は独立して鳴る。弦は C2・G2・D3・A3 のうち弾ける最高の弦と仮定する。重なりが長くてもレガートになるため、同じ弦に割り当てられる音をずらして重ねたいときは MIDI チャンネルを分ける。
+| CC | 項目 | 書かないとき | 0 | 127 |
+|---|---|---|---|---|
+| 1 | ビブラート | 長い音ほど遅れて深くなる | 揺れなし | 約 ±30 セント |
+| 11 | 弓の速さと重さ | 一弓ごとに膨らんで抜ける。周りより低い音と高い音は少し強い | 弓が止まる | 打鍵どおり |
+| 16 | 噛み | 重ねた音は滑らか。離して弾くか強く弾くと、弾き始めだけ噛む | 滑らかにつながる | 弦をひっかく雑音が出る |
+| 17 | 弓圧 | Pressure のつまみ | 薄い音 | 詰まった音 |
+| 18 | 弓の位置 | Contact のつまみ | 駒寄り。強く鋭い | 指板寄り。弱く柔らかい |
+
+まずは音符を重ねるか離すかと、打鍵の強さだけで試す。**Bite** は自動で噛む強さ。0 にすると離しても滑らかになる。CC16 を書いた音では Bite は働かない。
+
+**String** は新しい音で優先する弦。以下の弦の名前は Cello の例。Auto は開放音が指定音以下のうち最も高い弦を選ぶ。C / G / D / A を指定しても、開放音より低い音は低い弦に回る。発音中の弦は変わらない。和音は高い音から順に隣の弦へ割り当てるので、同時に鳴らす音は MIDI 上でも高い音を先に置く。
+
+**Bow** の Auto は、前の音を押したまま次の音を弾くとスラーになり、弓の向きと動きを保つ。弦をまたいでもつながる。音を離してから弾くと弓を返す。Separate は重ねても毎回弓を返す。
+
+**Play** は奏法。演奏中は低い白鍵でも切り替えられる。鍵は音を鳴らさず、次に弾く音から効き、別の鍵を押すまで続く。C2 より低い鍵（MIDI 36 未満）は発音しない。低い黒鍵は[胴を叩く](#bonbon-guitar-と-bonbon-mallet)。
+
+| 鍵（MIDI） | 奏法 | 弾き方 |
+|---|---|---|
+| C1（24） | Arco | 普通に弓で弾く |
+| D1（26） | Spiccato | 弓を弦に落として弾ませる。鍵の長さに関係なく短く切れる |
+| E1（28） | Tremolo | 弓を細かく往復させる |
+| F1（29） | Pizzicato | 指ではじく。弓の CC は効かず、打鍵の強さで決まる。押している間は余韻が残る |
+| G1（31） | Harmonic | 鍵の高さで鳴る笛のような音。最も低い開放弦の 2 オクターブ上から使う |
+| A1（33） | Glide | 音を重ねると、同じ弦の上を滑って移る |
+
+再生を始めるか Play のボタンを変えると、ボタンの奏法に戻る。曲の途中から再生すると手前の切り替え鍵は読まれないので、曲全体で使う奏法はボタンで選ぶ。鍵とボタンが違う間は、使用中の奏法に印が付く。鍵の名前は REAPER の表示（中央のド = C4）に合わせた。
+
+[Variations.RPP](Examples/Variations.RPP) は 1 つの主題を Violin の奏法で変奏する。順に弓、ピチカート、スピッカート、グライド、ハーモニクス、トレモロ、速いスピッカート、弓。
+
+**Vibrato** は押さえた音に自動で付く揺れの深さ。小さな揺れが胴の多数の共鳴を横切り、倍音ごとに強弱が動く。この動きが音色を作るので、0 にすると電子音に近づく。開放弦（Cello は C2・G2・D3・A3、Viola はその 1 オクターブ上、Violin は G3・D4・A4・E5）では揺れない。CC1 を書くと自動の揺れと入れ替わる。
 
 [Arco.RPP](Examples/Arco.RPP) は 1 小節目が **Bonbon Cello**、2 小節目が **Bonbon Viola**、3 小節目が **Bonbon Violin**。それぞれ低・中・高音で同じ音型を弾き、4 小節目から重なる。楽器はトラックごとに選ぶ。音域での自動切り替えや発音制限はない。
 
-Cello は太い弦の滑り出しを丸くし、Violin は弦の往復を 1 サンプルに 4 回計算して高域の減衰を抑える。Viola は従来の中音域の設定。各楽器の **Body** を上げると、その楽器の範囲で共鳴が低い帯域に移る。
+**Bonbon Contrabass** は E1・A1・D2・G2 の 4 度調弦。譜面ではなく実際に鳴る高さで弾く。最低音の E1 が Cello の奏法の鍵と重なるので、奏法と胴の鍵は 1 オクターブ下の C0（12）から始まる。[Walk.RPP](Examples/Walk.RPP) は Pizz で弾くウォーキングベース。2 小節はベースだけで、3 小節目からドラムとピアノが加わり、最後の 3 音だけ弓に持ち替える。
 
-旧 Bonbon Strings の後継は Viola。専用の Cello を試すには別トラックに追加し、Arco 音色で同じ MIDI を鳴らして比べる。
+3 つとも 4 本の弦が 1 つの駒と胴を共有し、弾いていない弦も響く。左右の音も異なる。同じ模型に、それぞれの弦の高さと太さ、胴の大きさと放射を与えている。**Body** を上げると胴が大きくなったように共鳴が下がる。
+
+旧 Bonbon Strings の後継は Viola。
 
 [Rosin.RPP](Examples/Rosin.RPP) の 1 小節目は Viola のまっすぐなロングトーン。2 小節目は同じ音を伸ばしながらモジュレーションホイール（CC1）を上げ、音を切る前に戻す。後半は Cello が別のタイミングで揺れる。自分で弾くときも、まずホイールを下げて弓が弦を捉える音を聴き、そこから少しずつ上げてみよう。
 
 擦弦 3 種は弓に弦が付いて動く状態と、弓から滑る状態を行き来する。滑った直後は弦が弓に付きにくくなる。弦が駒を動かすと、胴の振動も駒を介して弦に戻る。
 
-擦弦 3 種のビブラートはチャンネルごとに最大 ±28 セント。既存曲の CC1 にも反応する。弓の擦れは Pressure と音の立ち上がりに応じて変わり、同じ打鍵でも毎回少し違う。
+管の独奏は 3 曲。[Allemande.RPP](Examples/Allemande.RPP) は Flute で、低い音から高い音への跳躍と息継ぎを聴く。[Capriccio.RPP](Examples/Capriccio.RPP) は Clarinet で、低音域と高音域を素早く行き来してもスラーがつながるかを聴く。[Napolitaine.RPP](Examples/Napolitaine.RPP) は Brass の Trumpet で、弱く軽い舌の切り方から最後の強い速吹きまでを聴く。[Quatuor.RPP](Examples/Quatuor.RPP) は金管 4 種の四重奏で、Trumpet、Horn、Trombone の順に主役が移り、最後に全員で締める。[Promenade.RPP](Examples/Promenade.RPP) は Trumpet のフォルテの独奏で始まり、金管五重奏が答える。強く吹いたときの輝きを聴く。[Triomphe.RPP](Examples/Triomphe.RPP) はフォルティシモの合奏。強さ 90 を超えるあたりから、音量だけでなく音色が割れるように明るくなる。CC11 も最大近くまで上げると、さらに高い帯域が煌めく。CC11 が息、CC1 が揺れ、CC16 が舌の強さ。
+
+[Dusk.RPP](Examples/Dusk.RPP) は Saxophone のためのバラード。前半はアルトで、しゃくり上げる長い音と音の終わりの落としを聴く。後半はテナーに交代し、0:24 と 0:30 の長い音に CC18 でうなりを混ぜる。最後の 2 小節は二声。
 
 [Serenade.RPP](Examples/Serenade.RPP) は 108 BPM の 4 小節。最初の旋律を 1 番の笛、次の小節で 2 番のシングルリードが同じ強弱で吹く。後半は二声に分かれる。3 番をソロにすると、弓の切り返しが聴き取りやすい。
 
-- **Bonbon Flute** は開管を一周する波に息を加える。Silver で Breath を上げ、Air で息のざらつき、Edge で高音の明るさを調整する。
-- **Bonbon Clarinet** は半周期で反転する波とリードの開き具合で奇数倍音を強調する。Cane を長く伸ばし、Breath を保ったまま Reed で音の詰まり方、Bore で管の高域の減衰を変える。
+- **Bonbon Flute** は開いた管の端で息が左右に振れる。**Air** は息のざらつき、**Edge** は息の当て方のずれで、上げると偶数倍音が増える。
+- **Bonbon Clarinet** はリードが閉じかけながら振れ、奇数倍音が目立つ。強く吹くとリードが管を塞ぎ、上の倍音が増える。**Reed** は音の詰まり方、**Bore** は管の明るさ。
+- **Bonbon Saxophone** は Alto と Tenor を選べる。リードはクラリネットと同じ種類で、管が円錐なので偶数倍音も鳴る。弱く吹くと小さく丸い音になり、強く吹くと上の倍音が増える。**Reed** はリードの閉じやすさ。**Growl** は吹きながら声を出すうなりで、CC18 でも動かせる。しゃくりと音の終わりの落としはピッチベンドで書く。
+- **Bonbon Brass** は Trumpet、Trombone、Horn、Tuba を選べる。唇が 1 周期に 1 回だけ息を通し、強く吹くほど通る時間が短くなって輝きが増す。**Lips** は唇の締め方、**Bell** は管の明るさ。
 - **Violin、Viola、Cello** は弓の位置から駒と弦の端へ向かう二つの波を使う。Viola で Speed と Pressure を交互に動かす。Contact を下げるほど駒寄りになる。弓圧と速度の組み合わせによって音がかすれたり途切れたりする。
 
-各 8 音。Attack は息や弓が立ち上がる時間、Release は離鍵後の余韻。実楽器の寸法を簡略化したモデルなので、極端な高音や弱い入力では音程や発音が不安定になることがある。
+管の 3 種も CC を書かなくても表情が付く。打鍵の強さが息の強さになり、音量と音色が一緒に変わる。前の鍵を押したまま次を弾くとスラー、離して弾くと舌で切り直す。長い音は少しずつ膨らみ、Vibrato を上げた音は遅れて揺れる。CC を書いた項目だけが値どおりに動き、CC121 で自動に戻る。
+
+| CC | 管の項目 | 書かないとき |
+|---|---|---|
+| 1 | ビブラート | Vibrato のつまみ。0.25 秒から深くなる |
+| 11 | 息の強さ | 打鍵の強さと、長い音の膨らみ |
+| 16 | 舌の強さ | Tongue のつまみと打鍵の強さ |
+| 17 | 2 番目のつまみ | Air / Reed / Lips |
+| 18 | 3 番目のつまみ | Edge / Bore / Bell |
+
+擦弦は 4 本の弦で最大 4 音、管は 8 音。同時に押した鍵は和音として別々に鳴る。Attack は息や弓が立ち上がる時間、Release は離鍵後の余韻。
 
 ## Bonbon Guitar と Bonbon Mallet
 
-[Dulcet.RPP](Examples/Dulcet.RPP) は 108 BPM の 4 小節。1 小節目の弦と 2 小節目の打音が同じフレーズを弾く。3 番のベースをミュートすると、旋律の余韻を比べやすい。どちらも外部サンプル不要の 8 音ポリフォニック音源。
+[Dulcet.RPP](Examples/Dulcet.RPP) は 108 BPM の 4 小節。1 小節目の弦と 2 小節目の打音が同じフレーズを弾く。3 番のベースをミュートすると、旋律の余韻を比べやすい。どちらも外部サンプル不要。Guitar は 12 音、Mallet は 16 音まで重なる。
 
-**Bonbon Guitar** は弦の振動を短いディレイに循環させる。Wire で Pick を端から中央へ動かして弾き直すと、倍音のバランスが変わる。Hardness で弾き始めの硬さ、Damping で高音の減衰を調整する。
+**Bonbon Guitar** は指が弦を離した瞬間に全部の倍音が鳴り、1 つの胴が応える。音はフレットが最も少ない弦で鳴り、6 本の弦はそれぞれ硬さと減り方が違う。上のボタンで **Nylon** と **Steel** の弦を選ぶ。Steel は Nylon より高い倍音が多く、長く残る。Decay・Damping・Body は 50% が実際のギターに近い値。
+
+- **Play** は弾き方。演奏中は低い白鍵でも切り替えられる。鍵は音を鳴らさず、次に弾く音から効き、別の鍵を押すまで続く。C2 より低い鍵（MIDI 36 未満）は発音しない。
+
+| 鍵（MIDI） | 弾き方 | 音 |
+|---|---|---|
+| C1（24） | Finger | 指で弾く |
+| D1（26） | Pick | ピックで弾く。音量は指と同じで、高い倍音が増える。もっと硬い音は Hardness を上げる |
+| E1（28） | Slap | 弦を強く弾き、フレットに当てて鳴らす。強さ 64 を超えると、弦がバチンと鳴る音が加わる |
+| F1（29） | Mute | 手の付け根を弦に置いて、すぐに止める。弱く弾くほど早く止まり、強さ 50 以下では音程のほとんどない短い音になる。強く弾くと Slap と同じくバチンと鳴る |
+| G1（31） | Harmonic | 弦に軽く触れて弾く、鐘のように澄んだ音。弾いた鍵の高さで鳴る |
+| A1（33） | Legato | 弾き直さずに左手だけで次の音へつなぐ。高い音へはハンマリング、低い音へはプリング |
+| B1（35） | Slide | 押さえた指を滑らせて次の音へつなぐ。前の音がなければ 2 フレット下から滑り込む |
+
+再生を始めるか Play のボタンを変えると、ボタンの弾き方に戻る。鍵とボタンが違う間は、使用中の弾き方に印が付く。[Reel.RPP](Examples/Reel.RPP) は Pick で和音をかき鳴らし、続けて速い単音とアルペジオを弾く。[Slap.RPP](Examples/Slap.RPP) は低音の鍵で Slap と Mute を行き来する。3 小節目まではギターだけ、4 小節目の終わりからドラムが入る。
+
+Harmonic は、開放弦の 12・7・5 フレットで出せる高さならその弦で鳴り、余韻が長い。ほかの高さは、1 オクターブ下を押さえた弦に触れて鳴らす。強さ 100 を超えると、指で叩いて鳴らしたようにバチンという音が少し混じる。
+
+低い黒鍵は胴を手で叩く。Violin、Viola、Cello も同じ配置（Contrabass は 1 オクターブ下）で、音は胴の大きさに合わせて変わる。弦の奏法や鳴っている音はそのまま続くので、弾きながら叩ける。
+
+| 鍵（MIDI） | 叩き方 | ドラムに例えると |
+|---|---|---|
+| C#1（25） | Palm。手の付け根で表板を叩く | バスドラム |
+| D#1（27） | Thumb。親指の横で駒の近くを叩く | 低いタム |
+| F#1（30） | Fingers。3 本の指で表板の上の方を叩く | スネア |
+| G#1（32） | Knuckle。指の関節で側面を叩く | リムショット |
+| A#1（34） | Nail。爪で軽く叩く | ハイハット |
+
+Legato と Slide は、同じチャンネルで鳴っている音のうち、1 オクターブ以内でいちばん近い音から続ける。前の音が消えきらないうちに次の音を弾く。
+
+CC1 は弦を押さえた指の揺れで、上げるほど幅が広がり、少し速くなる。揺れは押さえた高さから上へ、チョーキング中は下へ動く。ピッチホイールは上下 2 半音のチョーキング。Electric と Bass でも同じように使える。
+
+**Bonbon Electric** と **Bonbon Bass** は、同じ弦と弾き方にピックアップを組み合わせたエレキギターとエレキベース。単体では素の弦の音だけが出る。後ろに [Lava Cake](#lava-cake) を挿すとアンプを通した音になる。胴はほとんど鳴らないので、胴を叩く鍵はない。
+
+- **Pickup** は弦のどこを拾うか。Neck は太く、Bridge は細く硬い。Both は両方を混ぜる。**Tone** を下げると高域が丸くなる。
+- **Level** はギター本体の音量つまみにあたる。上げるほどアンプが強く歪む。
+- Electric の奏法の鍵は Guitar と同じ C1（24）から。Bass は最低音の E1 と重なるため、1 オクターブ下の C0（12）から始まる。
+
+[Volt.RPP](Examples/Volt.RPP) は、左右で別々に弾いた歪んだギターのリフで始まる。リフは 1 音目を次の音まで伸ばし、続く短い音は同じ弦に手を置いた Mute で弱く弾いている。5 小節目からクリーンギターとスラップベースの上でソロが入り、Legato、Slide、チョーキング、CC1 の揺れを試せる。どのギターとベースにも Lava Cake を挿した。リフとクリーンは強めの歪みに Trifle のコーラス、Millefeuille のディレイ、長い残響を重ね、リードはディレイと短い残響だけにしている。最後の和音にはハーモニクスが重なる。
+
+強く叩くほど大きく、多くは明るくなる。叩く場所は毎回わずかにずれる。[Porch.RPP](Examples/Porch.RPP) は弦と胴を同時に使うギター 1 本の曲で、冒頭と 10・11 小節目、最後の音は Harmonic の和音、8・9 小節目は胴が中心になる。
+
+- **Position** は弾く位置。開放弦の長さに対する割合で、小さいほど駒寄りで細く硬い音、50% は中央で丸い音。高いフレットを押さえても手の位置は動かない。
+- **Hardness** は指やピックの硬さ。50% がそれぞれの弾き方の標準。上げると音量はほぼそのままで高い倍音が増え、下げると丸くなる。強く弾くほど弦を離すのも速くなり、音量と一緒に明るさが増す。
+- **Decay** は余韻、**Damping** は高い倍音の消える速さ。弦を押さえた短い音は Play の Mute で出す。
+- **Body** を上げると胴が大きくなったように響きが下がる。**Room** は胴と部屋に残る響き。
 
 **Bonbon Mallet** の [Inlay.RPP](Examples/Inlay.RPP) は 6 小節。1〜4 小節は同じ旋律をシロフォン、マリンバ（1 オクターブ下）、ヴィブラフォン、グロッケン（2 オクターブ上）の順に弾き、最後に 4 台が合流する。
 
-[Facets.RPP](Examples/Facets.RPP) は同じ旋律でばちの硬さを比べる。1〜2 小節目は Xylophone（74 → 100%）、3〜4 小節目は Glockenspiel（88 → 100%、C6〜E7）。Hard プリセットでは接触が短くなり、打撃直後だけ高い振動が加わる。
+[Facets.RPP](Examples/Facets.RPP) は同じ旋律でばちの硬さを比べる。1〜2 小節目は Xylophone（60 → 95%）、3〜4 小節目は Glockenspiel（65 → 95%、C6〜E7）。Hard プリセットでは接触が短くなり、打撃直後だけ高い振動が加わる。
 
-上のボタンは楽器の構造だけを切り替える。ばちや余韻も一緒に変えるには同名の REAPER プリセットを選ぶ。Felt Mallet はマリンバを柔らかいばちで弾く設定。Strike は打点。Hardness を上げるか強く弾くと、ばちが早く離れる。Tube は基音に合わせた共鳴管との結びつき。グロッケンのプリセットは 0% で音板だけを鳴らす。
+上のボタンは音板だけを切り替える。ばちや余韻も一緒に変えるには同名の REAPER プリセットを選ぶ。Felt Mallet はマリンバを柔らかいばちで弾く設定。
 
-旧 Metal は Instrument に変更。旧曲の Metal の値やオートメーションは引き継げない。Maple は Xylophone、Bronze は Vibraphone を選び直す。
+- **Hardness** はばちの硬さ。硬いほど、また強く叩くほど、ばちが早く離れて高い振動が加わる。
+- **Decay** は 50% でそれぞれの楽器らしい長さ。**Release** は離鍵後の余韻。
+- **Strike** は打点。50% が音板の中央。
+- **Tube** は共鳴管。上げると基音が太くなり、早く消える。グロッケンのプリセットは 0%。
+- **Width** は鍵盤の低音を左、高音を右へ広げる幅。
+- ヴィブラフォンは CC1 で共鳴管の羽根が回り、音が揺れる。
 
-両方とも Decay は鍵盤を押したままの減衰の目安。短いノートの余韻は Release で調整する。
+## Bonbon Harpsichord
+
+[Praeludium.RPP](Examples/Praeludium.RPP) は J. S. Bach の平均律第 1 巻、ハ短調の前奏曲。32 音ポリフォニックのチェンバロ。鍵を押すと爪が弦を引っかけて離す。強く弾いても音量はわずかしか変わらないので、鍵を押さえる長さとテンポで表情を付ける。
+
+- 上のボタンは鳴らす弦の組。**8'** は 1 組、**8' + 8'** は同じ高さの 2 組、**8' + 8' + 4'** は 1 オクターブ上を加える。**Lute** は弦をフェルトで押さえた短い音。
+- **Quill** は爪の硬さ。上げると高い倍音が増える。**Decay** は 50% が実際のチェンバロに近い余韻。
+- **Release** は離鍵後に弦が止まるまでの時間。
+- **Room** は響板と部屋に残る響き。0% にすると弦と響板の直接の音だけになる。
 
 ## Sugar Plum と Baklava
 
@@ -306,7 +410,7 @@ Cello は太い弦の滑り出しを丸くし、Violin は弦の往復を 1 サ�
 
 ## 帯域とステレオ
 
-[GingerSnap.RPP](Examples/GingerSnap.RPP) は Macaron のビートに Dobos Torte の **Drum Punch** をかけたデモ。再生しながら Mix を 0% と 100% で切り替えて聴き比べる。Dobos Torte と Sweets の **Factory presets** からも呼び出せる。
+[GingerSnap.RPP](Examples/GingerSnap.RPP) は Macaron のビートに Glacerie の **Drum Punch** をかけたデモ。再生しながら Mix を 0% と 100% で切り替えて聴き比べる。Glacerie の **Factory presets** からも呼び出せる。
 
 | マクロ | 上げるとどうなるか |
 | --- | --- |
@@ -315,7 +419,7 @@ Cello は太い弦の滑り出しを丸くし、Violin は弦の往復を 1 サ�
 | 3 | Mousse がハイハットなどの強い高域を抑える |
 | 4 | Mud Pie が 130 Hz を境に低域の左右差を減らす。広がりのある素材で試すと分かりやすい |
 
-- Banana Split は 1 次のクロスオーバー。Low と High が各 100% で原音になる。Dobos Torte で低域と高域を別々に加工するには、同じ Split の Banana Split を並列 2 レーンの先頭に置く。等ウェイトの平均を補うため、片方は Low 200%、High 0%、もう片方は Low 0%、High 200% にする。
+- Banana Split は 1 次のクロスオーバー。Low と High が各 100% で原音になる。Glacerie で低域と高域を別々に加工するには、同じ Split の Banana Split を並列 2 レーンの先頭に置く。等ウェイトの平均を補うため、片方は Low 200%、High 0%、もう片方は Low 0%、High 200% にする。
 - Whoopie Pie は 2 帯域で独立に圧縮し、Ratio と Release は共有する。Souffle は Frequency 付近がしきい値を超えたときに最大 Range だけ下げる。More で Q を調整できる。Mousse は高域だけを同様に抑える。
 - Battenberg は L/R と M/S を相互変換する。1 台目の First は Mid、Second は Side の出力ゲイン。2 台目ではそれぞれ L、R になる。両方を Init で直列にすると原音に戻る。
 - Sandwich Cookie は左右を個別に 0〜20 ms 遅らせる。広げた音はモノでも確認する。
@@ -323,11 +427,11 @@ Cello は太い弦の滑り出しを丸くし、Violin は弦の往復を 1 サ�
 ## 空間と特殊処理
 
 - Canele は Root とその 1.5 倍、2 倍の周波数に共鳴する。短い打音で Focus を上げると余韻を聴き取りやすい。
-- Eclair の Vowel は 0、25、50、75、100% で A、E、I、O、U を通る。Shift で 3 つの共鳴点をまとめて移動する。
+- Langue de Chat の Vowel は 0、25、50、75、100% で A、E、I、O、U を通る。Shift で 3 つの共鳴点をまとめて移動する。
 - Cinnamon Roll は Split の上下でドラムとホーンを別々の速度で回す。Depth は左右の音量と到達時間の揺れを変える。
-- Lava Cake は 4 倍オーバーサンプリングのアンプ。Bias で非対称な歪みを加える。単体とラックの両方で 16 サンプルを遅延補償する。
+- <a id="lava-cake"></a>Lava Cake はギターとベースのアンプ。真空管 2 段と電力段を順に歪ませ、スピーカーを通す。**Drive** を上げるほど音が伸び、和音が濁る。歪ませるときは 2 音か 3 音の和音が合う。**Speaker** で Guitar と Bass を選び、**Tone** でスピーカーの高域の上限、**Bias** で偶数倍音の量を決める。単体とラックの両方で 48 サンプルを遅延補償する。
 - Conversation Tart は 12 帯域のボコーダー。Key 0% では入力 1/2 の音量変化で内蔵のノコギリ波を鳴らす。別トラックの声を 3/4 に送り、Key を 100% にすると、声で 1/2 のシンセを喋らせられる。ラックでは **More > Key** を使う。3/4 が無音のときは外部キーの処理音も無音になる。
-- Baked Alaska は初期状態で短いキャビネット IR（Cab）をコード生成する。外部 IR は File、残響を合成するときは Pavlova を使う。モデルの変更時は残響をリセットする。ラックでは Model ボタンから選択し、変調先には Trim と Mix を使う。
+- Madeleine は初期状態で短いキャビネット IR（Cab）をコード生成する。外部 IR は File、残響を合成するときは Angel Cake を使う。モデルの変更時は残響をリセットする。ラックでは Model ボタンから選択し、変調先には Trim と Mix を使う。
 
 ### 音を測る、整える
 
@@ -335,13 +439,13 @@ Cello は太い弦の滑り出しを丸くし、Violin は弦の往復を 1 サ�
 
 - **Rainbow Cake** は左右のパワーを平均したスペクトラム。グラフにカーソルを置いて周波数とレベルを読む。Hold で表示を止め、Live で戻る。下限は −120、−96、−60 dBFS から選ぶ。
 - **Loudness Meter Peak/RMS/LUFS (Cockos)** で True Peak、LUFS-M・S・I を確認する。Soundcheck は再生開始時にリセットする設定。旧 Scale を使った曲では Scale をこの標準 FX に差し替え、Peak を true peak にする。
-- **Shortbread** は直流や超低域をカットする。**Hummingbird Cake** は電源ハムの基本波とその倍音を狙う。**Blancmange** は左右を連動させた 8 帯域のエキスパンダーで、小さな音を抑える。余韻が途切れる場合は Range を下げる。3 種とも単体、Dobos Torte、Sweets で使える。
+- **Shortbread** は直流や超低域をカットする。**Hummingbird Cake** は電源ハムの基本波とその倍音を狙う。**Blancmange** は左右を連動させた 8 帯域のエキスパンダーで、小さな音を抑える。余韻が途切れる場合は Range を下げる。3 種とも単体と Glacerie で使える。
 
 [名前と役割の一覧](Effects/Names.md) ・ [FX の対応表](Effects/FX.md)
 
 ### お気に入りを別の曲で使う
 
-Baked Alaska の IR、Truffle のサンプル、Cream Horn の編集波形は、単体版で音色設定と一緒に保存できる。
+Madeleine の IR、Truffle のサンプル、Cream Horn の編集波形は、単体版で音色設定と一緒に保存できる。
 
 素材の保存方式は自動で決まる。**Pantry** は共有素材庫、**Linked** は元ファイル、**Embedded** は FX 内に保存した音声を示す。表示を押して方式を変更する操作はない。
 
@@ -351,9 +455,9 @@ Baked Alaska の IR、Truffle のサンプル、Cream Horn の編集波形は、
 
 元の曲も Extract Media も開く必要はない。プリセットに残していなかった素材や、設定を含めず素材だけを取り出したい場合は [Extract Media](Actions/README.md#extract-media) を使う。
 
-### Baked Alaska で外部 IR を使う
+### Madeleine で外部 IR を使う
 
-単体版は波形表示、Dobos Torte と Sweets は選択した Baked Alaska の編集パネルに WAV をドロップする。Model が File に切り替わる。[Pantry Sync](Actions/README.md#pantry) が動いていれば、取り込んだ IR を Pantry に保存して、曲の保存後に Media にもコピーする。同期停止中や取り込み失敗時は元の WAV が必要。ラック内の File は同じ IR を共有する。
+単体版は波形表示、Glacerie は選択した Madeleine の編集パネルに WAV をドロップする。Model が File に切り替わる。[Pantry Sync](Actions/README.md#pantry) が動いていれば、取り込んだ IR を Pantry に保存して、曲の保存後に Media にもコピーする。同期停止中や取り込み失敗時は元の WAV が必要。ラック内の File は同じ IR を共有する。
 
 差し替えは新しい WAV を再ドロップする。読み込み失敗時は直前の素材を保持し、素材がなければ原音を通す。既存の埋め込み IR はそのまま開ける。Pantry に移すには同期を有効にして再ドロップする。
 
@@ -375,7 +479,7 @@ Baked Alaska の IR、Truffle のサンプル、Cream Horn の編集波形は、
 
 - 65 点の間は直線でつながる。中央は無音を保つため 0 に固定。ダブルクリックでその点を 0 に戻す。**Mirror right to left** で右半分の符号を反転して左半分に写す。
 - **Drive**（+6 dB）で入力を調整し、**Mix**（100%）で原音と混ぜ、**Output**（−6 dB）で全体の音量を合わせる。曲線の変更は 5 ms で切り替える。4 倍オーバーサンプリングと直流除去を使用し、原音も含めて 16 サンプル遅れる。
-- Dobos Torte と Sweets では **Shaper - Churro** を追加し、**Draw >** で描画、**< Main** でつまみに戻る。曲線はスロットごとに保存される。
+- Glacerie では **Shaper - Churro** を追加し、**Draw >** で描画、**< Main** でつまみに戻る。曲線はスロットごとに保存される。
 - **Shape → Copy A here / Copy B here** は選んだ 1 枚を端の曲線で上書きする。端を描き直しても 1、2 は変わらない。**Rebuild 1 and 2 from A and B** を選ぶと 1 と 2 の編集内容を捨て、現在の両端から作り直す。
 - **Curve Sweep** は Macro 1 を上げると Soft、Asymmetric、Linear、Fold を順に通る。
 - **Soft to Fold** は Macro 1 に Morph を割り当てたプリセット。0% から 100% へ上げると Soft から Fold へ移る。独自に割り当てる場合は **Draw >** の Morph の下の **+ Mod** からマクロや LFO を選ぶ。
@@ -384,24 +488,24 @@ Baked Alaska の IR、Truffle のサンプル、Cream Horn の編集波形は、
 ## 時間と音程
 
 - Millefeuille は ms 指定のディレイ。Croquembouche の More で 2、3 本目の時刻と左右の広がりを調整できる。Tarte Tatin は短い区間を逆向きに重ねる。Feedback は最大 92%。遅延の上限は 159998 サンプル、Tarte Tatin の Slice は最大 79998 サンプルなので、高いサンプルレートでは設定より短くなることがある。
-- Floating Island は単声、Cassata は 2〜4 声の移調。各声は ±12 半音（単体版は 0.1 半音刻み）。声数を選び、共通の Window と Mix を調整する。ラックでは More に Window と追加声がある。旧 Balance は Voice C に変更。以前の 2 声は均等配分になるため、旧 Balance のオートメーションは見直す。短い窓を重ねる方式で、フォルマント補正や調性の自動判定は行わない。Lemon Drop は各周波数に同じ Hz を足す。
-- **Tape Stop - Molasses Cookie** の **Stop** を押すと Brake（初期値 360 ms）で減速し、**Live** で Start（120 ms）をかけて現在の入力へ戻る。どちらも 20〜750 ms。画面上部で速度を確認できる。停止中も録音は続き、停止前の位置から続きを再生する機能はない。完全に無音にするには Mix を 100% にする。
-- ラックの Molasses Cookie は **Stop** を 50% 以上にすると減速し、下げると再始動する。**More >** で Start を調整できる。Stop をマクロに割り当てると、オートメーションで繰り返し操作できる。単体の Stop ボタンに比べてラックではつまみの平滑化が入る。
+- Floating Island は単声、Neapolitan は 2〜4 声の移調。各声は ±12 半音（単体版は 0.1 半音刻み）。声数を選び、共通の Window と Mix を調整する。ラックでは More に Window と追加声がある。旧 Balance は Voice C に変更。以前の 2 声は均等配分になるため、旧 Balance のオートメーションは見直す。短い窓を重ねる方式で、フォルマント補正や調性の自動判定は行わない。Lemon Drop は各周波数に同じ Hz を足す。
+- **Tape Stop - Taffy** の **Stop** を押すと Brake（初期値 360 ms）で減速し、**Live** で Start（120 ms）をかけて現在の入力へ戻る。どちらも 20〜750 ms。画面上部で速度を確認できる。停止中も録音は続き、停止前の位置から続きを再生する機能はない。完全に無音にするには Mix を 100% にする。
+- ラックの Taffy は **Stop** を 50% 以上にすると減速し、下げると再始動する。**More >** で Start を調整できる。Stop をマクロに割り当てると、オートメーションで繰り返し操作できる。単体の Stop ボタンに比べてラックではつまみの平滑化が入る。
 - Baumkuchen は 1 拍を四分音符として区間を反復。Sorbet は固定した断片を重ねて音を伸ばす。どちらも Hold が 50% 以上で録音済みの区間を保持する。履歴が短いときは必要な長さを待つ。長さの変更は次の捕捉時に反映。保持した音声はプロジェクトに保存されない。
 - Granita は入力を録音し続け、Lookback で指定した過去の位置から音の粒を取り出す。Scatter で読み出す時刻をばらつかせる。
 
 ## ダイナミクス
 
-Fudge・Fortune Cookie・Florentine・Biscotti の単体版は、画面の Reduction と同じ減衰量を REAPER 7 のゲインリダクションメーターにも送る。Fortune Cookie はゲートが閉じると無音でも減衰を示す。
+Fudge・Fortune Cookie・Fondant・Brownie の単体版は、画面の Reduction と同じ減衰量を REAPER 7 のゲインリダクションメーターにも送る。Fortune Cookie はゲートが閉じると無音でも減衰を示す。
 
-Dobos Torte の Fudge を選び、REDUCTION で圧縮量を確認できる。Macro 1 を 0% から 100% へ上げると
-原音に戻り、Macro 2 を上げると後段の Biscotti に強く入力する。REDUCTION は Mix で原音を戻す前の値。
+Glacerie の Fudge を選び、REDUCTION で圧縮量を確認できる。Macro 1 を 0% から 100% へ上げると
+原音に戻り、Macro 2 を上げると後段の Brownie に強く入力する。REDUCTION は Mix で原音を戻す前の値。
 ラックの **Factory presets → Sidechain Duck (key 3/4)** にもこの設定を収録した。
 
 自分のトラックで試す手順
 
 1. 和音を鳴らすトラックを 4 チャンネルにする。低音側の 1/2 から和音側の 3/4 に音声を送り、MIDI は送らない。
-2. 単体の Fudge で **Duck** を選ぶ。Dobos Torte と Sweets では Fudge の名前の右にある **Main** を **Key 3/4** に切り替える。
+2. 単体の Fudge で **Duck** を選ぶ。Glacerie では Fudge の名前の右にある **Main** を **Key 3/4** に切り替える。
 3. Threshold を下げて沈み込みを深くし、Release で戻る速さを決める。デモの単体 Fudge は比較用にバイパスしてある。試すときはラック側の Fudge をオフにする。
 
 キックの頭からベースを下げるには、キックをベース側の 3/4 に送り、Fudge で **Instant 3/4** を選ぶ。単体では Duck を読み込んだ後で切り替える。ラックでは Fudge の検出メニューから選ぶ。キーの左右で大きい方のピークを使い、先読みなしでそのサンプルから両チャンネルを同じ量だけ下げる。
@@ -411,12 +515,12 @@ Instant では Attack の設定を保持したまま無効にする。Release �
 | モジュール | 使いどころ |
 | --- | --- |
 | Fortune Cookie | Gate は小さい音を Range の分だけ下げる。Expand はしきい値を下回るほど Ratio に従って下げる。Hold で短い隙間をつなぐ |
-| Florentine | 左右連動でサンプルピークを Ceiling 以下に抑える。先読みなし。トゥルーピークは保証しない |
-| Biscotti | 左右独立で波形をクリップする。Softness が 0% なら硬く、上げるほど早く丸め始める。オーバーサンプリングなし |
+| Fondant | 左右連動でサンプルピークを Ceiling 以下に抑える。先読みなし。トゥルーピークは保証しない |
+| Brownie | 左右独立で波形をクリップする。Softness が 0% なら硬く、上げるほど早く丸め始める。オーバーサンプリングなし |
 
 ## 音色と動き
 
-Dobos Torte と Sweets の **Factory presets** からも両方のラックを呼び出せる。
+Glacerie の **Factory presets** からも両方のラックを呼び出せる。
 
 | トラック | Macro 1 | Macro 2 | Macro 3 | Macro 4 |
 | --- | --- | --- | --- | --- |
@@ -439,15 +543,15 @@ Low より小さな音を Upward で持ち上げ、High より大きな音を Do
 
 120 Hz と 2.5 kHz で 3 帯域に分け、それぞれ −36 dB 以下を持ち上げ、−18 dB 以上を抑える。Depth は初期値 40%。余韻やノイズが目立つ場合は Upward を下げる。Tone を上げると低域が下がり高域が上がる。Depth 0% で Tone も無効になり、Output 0 dB なら原音に戻る。
 
-どちらも Time を上げると反応と戻りが遅くなる。Output は最後の音量調整に使う。Dobos Torte と Sweets では **Up-down comp - Marshmallow** と **OTT comp - Nanaimo Bar** を選ぶ。
+どちらも Time を上げると反応と戻りが遅くなる。Output は最後の音量調整に使う。Glacerie では **Up-down comp - Marshmallow** と **OTT comp - Nanaimo Bar** を選ぶ。
 
 ## Cotton Candy
 
-キックの立ち上がりやベースの輪郭を変える位相分散 FX。単体と Dobos Torte・Sweets の FX レーンで使える。**Center** で遅らせたい周波数を選び、**Q** を上げるとその周辺の遅れが長くなる。単体版の下段には中心周波数での群遅延を表示する。上限はサンプルレートの 45%。
+キックの立ち上がりやベースの輪郭を変える位相分散 FX。単体と Glacerie で使える。**Center** で遅らせたい周波数を選び、**Q** を上げるとその周辺の遅れが長くなる。単体版の下段には中心周波数での群遅延を表示する。上限はサンプルレートの 45%。
 
 初期値は 600 Hz、Q 1。まず原音を混ぜずに試す。設定が一定なら周波数ごとの振幅は保たれるが、波形のピークは変わる。並列で原音を足すと位相差で一部の帯域が弱まる。低域で余韻が長すぎる場合は Q を下げる。
 
-## Dobos Torte
+## Glacerie
 
 **Factory presets → Warm Echo** からラックを呼び出せる。マクロの位置はホスト側に残る。
 
@@ -455,20 +559,20 @@ Low より小さな音を Upward で持ち上げ、High より大きな音を Do
 | --- | --- | --- |
 | 1 | Creme Brulee の Drive | 15% |
 | 2 | Checkerboard Cookie の Mix | 45% |
-| 3 | Pavlova の Mix | 35% |
+| 3 | Angel Cake の Mix | 35% |
 | 4 | Lunettes の Width | 12% |
 
 Checkerboard Cookie は音符ボタンで拍を選ぶ。ラック版では片側 159998 サンプルまで。48 kHz で約 3.33 秒、96 kHz で約 1.67 秒。たとえば 96 kHz・60 BPM の 1/2 は単体で 2 秒、ラックで約 1.67 秒になる。通常幅では上限に達すると Rack time limit と表示する。
 上限に達すると **Rack time limit** と実際の時間を表示する。長い反響には単体版を使える。
 Lunettes ではピークと相関を確認できる。Creme Brulee の遅延は並列レーンと全体の Mix で自動補正する。
 
-FX チェーンで Dobos Torte を選び、Macro 1 で低域を削り、Macro 2 で高域の明るさを調整できる。
-Chiffon Cake を選ぶと左下の名前の右にモードが出る。ここで **High pass** を選べる。
+FX チェーンで Glacerie を選び、Macro 1 で低域を削り、Macro 2 で高域の明るさを調整できる。
+Custard を選ぶと左下の名前の右にモードが出る。ここで **High pass** を選べる。
 Financier は Bell、Low shelf、High shelf、Notch を切り替えられる。複数帯域を調整するときは必要な数だけ並べる。
-Panna Cotta、Fudge、Marble Cake、Checkerboard Cookie、Pavlova、Creme Brulee、Fortune Cookie、Ribbon Candy、Crepe Suzette、Flan、Swiss Roll、Whoopie Pie、Souffle の追加パラメーターは **More >** から開く。
+Panna Cotta、Fudge、Marble Cake、Checkerboard Cookie、Angel Cake、Creme Brulee、Fortune Cookie、Ribbon Candy、Crepe Suzette、Flan、Swiss Roll、Whoopie Pie、Souffle の追加パラメーターは **More >** から開く。
 保存形式は v4。旧形式を読み込むと初期パッチに戻る。
 
-初期設定の Filter Bloom では Macro 1 を上げると Chiffon Cake のフィルターが開き、
+初期設定の Filter Bloom では Macro 1 を上げると Custard のフィルターが開き、
 Macro 2 を上げるとフィルターの原音が混ざる。Trifle の Depth は LFO A で動く。
 Factory presets で Parallel Swings（A の後で B と C を並列処理）、Glass Ring（リング変調）、Empty rack も選べる。
 プリセットを切り替えても外部のノブと配色は維持する。
@@ -478,11 +582,11 @@ Factory presets で Parallel Swings（A の後で B と C を並列処理）、G
 - A〜D の 4 レーンは左から右へ、各レーン内は上から下へ進む。上部の境界ボタンをクリックすると、その左右が **Serial**（直列）と **Parallel**（並列）で切り替わる。左下の SIGNAL FLOW で全体を確認できる。
 - 並列で結んだレーンは同じ入力を受け、次の直列レーンの手前で合流する。たとえば B+C と C+D を選ぶと A の出力が B、C、D に分かれる。空のレーンは原音を通す。
 - **Weight** は並列グループ内の混合比。100 と 100 は半々、100 と 50 は 2 対 1。全て 0 ならそのグループは無音。旧 2 レーン形式の内部設定は読み込めない。
-- **3 Band** は Dobos Torte と Sweets で共通。A が低域、B が中域、C が高域を受け持つ。3 つの出力を足し、D（Post）で全体を処理する。例えば A に Fudge、C に Creme Brulee、D に Florentine を置くと、低域を圧縮し、高域だけ歪ませ、最後に全体のピークを抑えられる。空の B は中域をそのまま通す。
+- **3 Band** では A が低域、B が中域、C が高域を受け持つ。3 つの出力を足し、D（Post）で全体を処理する。例えば A に Fudge、C に Creme Brulee、D に Fondant を置くと、低域を圧縮し、高域だけ歪ませ、最後に全体のピークを抑えられる。空の B は中域をそのまま通す。
 - 上部の **200 Hz** と **3600 Hz** を上下にドラッグして分割点を動かす。低側は 40〜1000 Hz、高側は 1200〜10800 Hz。緩やかに分けるので境界付近の音は隣の帯域にも入る。各レーン下の **Low / Mid / High** は 0〜200% の音量。0% でその帯域を消し、100% で等倍。ダブルクリックで初期値に戻る。
 - **3 Band** をオフにすると以前の Serial / Parallel と Weight に戻る。どちらのモードでも同じ FX を使う。分割点、各帯域の音量、モードはプロジェクトに保存される。Factory presets からラックを読み込むとその設定に切り替わる。
 - **+ Add mod** で Whisk（LFO）、Muffin Tin、Pastry Brush、Kitchen Scale を合計 6 基まで追加できる。A〜F の空き枠を順に使う。x で削除すると、その枠を参照する FX と Kitchen Scale の接続も外れる。
-- **LFO** は名前を押すと波形を拡大し、Hz / beats、Phase、Bi / Uni を編集できる。Sweets の Global と同じ操作で、全レーンが同じタイミングで揺れる。
+- **LFO** は名前を押すと波形を拡大し、Hz / beats、Phase、Bi / Uni を編集できる。全レーンが同じタイミングで揺れる。
 - **Muffin Tin** は 1〜16 ステップ、**Pastry Brush** は 64 点の曲線。名前で編集画面を開き、ドラッグで描く。ダブルクリックで 1 点、Clear で全体を中央に戻す。beats を上下にドラッグして 1 周を 0.25〜16 拍に設定する。初期設定の Song では再生中は曲位置に同期し、停止中も進む。Done で一覧に戻る。
 - **Kitchen Scale** の A と B は Zero、Macro 1〜8、自分より前の枠から選ぶ。掛け算、足し算、引き算、最小、最大、平均に対応。マクロは 0〜1、波形と演算結果は −1〜1。Kitchen Scale を重ねて複数の変調元を 1 つのノブに送れる。
 - **+ Mod** で変調元を選び、深さの右の **+** で最大 4 つまで重ねる。**Edit** で一覧を開き、各行の深さを正負の両方向にドラッグする。**Del** はその行だけ解除する。短い縦線は変調後の値を示す。数値は上下ドラッグ、Shift で微調整、ダブルクリックで初期化。
@@ -490,21 +594,21 @@ Factory presets で Parallel Swings（A の後で B と C を並列処理）、G
 
 ### Beat Pump と Half Beat Gate
 
-Dobos Torte の **Factory presets** または Sweets の **FX + Mods presets** で選ぶ。どちらも外部キーを使わず、曲の拍に合わせて Cream Puff の Gain を動かす。初期周期は四分音符 1 拍。
+Glacerie の **Factory presets** で選ぶ。どちらも外部キーを使わず、曲の拍に合わせて Cream Puff の Gain を動かす。初期周期は四分音符 1 拍。
 
 - **Beat Pump** は拍頭で音量を約 10% まで下げ、拍の 4 分の 3 をかけて元に戻す。Pastry Brush A の曲線を描き替えると戻り方が変わる。下がりすぎる場合は Cream Puff の変調量を −90% から 0% に近づける。
 - **Half Beat Gate** は拍の前半を通し、後半を閉じる。Muffin Tin A の 2 ステップを編集して開閉のパターンを変えられる。
 
 ### Key Pump と MIDI Pump
 
-不規則なキックに合わせるときは、両ラックで次のプリセットを使える。Pastry Brush A を開くと左上で **Song / Key 3/4 / MIDI** を選べる。外部入力の場合、指定した拍数だけ曲線を 1 回読み、変調量 0 で待つ。途中で次の入力を受けると先頭からやり直す。深さは Cream Puff の変調量で調整する。
+不規則なキックに合わせるときは、次のプリセットを使える。Pastry Brush A を開くと左上で **Song / Key 3/4 / MIDI** を選べる。外部入力の場合、指定した拍数だけ曲線を 1 回読み、変調量 0 で待つ。途中で次の入力を受けると先頭からやり直す。深さは Cream Puff の変調量で調整する。
 
 - **Key Pump** はキックのトラックからラックのあるトラックへ音声 1/2 → 3/4 のセンドを作る。左右どちらかのピークが −24 dBFS に達すると開始。両方が −40 dBFS 未満で 30 ms 続くと再び検出できる。長い余韻で次のキックを拾えない場合は短いキー信号か MIDI を使う。
-- **MIDI Pump** は全チャンネルのベロシティが正のノートオンで開始。Dobos Torte は MIDI を後段にも渡す。Sweets では同じノートで音源も鳴る。トリガーだけを別系統にしたいときは Key Pump を使う。
+- **MIDI Pump** は全チャンネルのベロシティが正のノートオンで開始。MIDI は後段にも渡す。音源と同じトラックなら、弾いたノートがそのままトリガーになる。トリガーだけを別系統にしたいときは Key Pump を使う。
 
 ### Stepped Filter で試す
 
-Dobos Torte の **Factory presets** または Sweets 右上の **FX + Mods presets** から **Stepped Filter** を選ぶ。音を通して Macro 1 をゆっくり上げる。Muffin Tin A の 8 ステップと Macro 1 を Kitchen Scale B で掛けた値が Chiffon Cake の Cutoff を動かす。Macro 1 を 0 に戻すとカットオフの動きだけが止まり、Pastry Brush C の曲線による Resonance の変化は残る。
+Glacerie の **Factory presets** から **Stepped Filter** を選ぶ。音を通して Macro 1 をゆっくり上げる。Muffin Tin A の 8 ステップと Macro 1 を Kitchen Scale B で掛けた値が Custard の Cutoff を動かす。Macro 1 を 0 に戻すとカットオフの動きだけが止まり、Pastry Brush C の曲線による Resonance の変化は残る。
 
 ## 変調を試す
 
@@ -564,14 +668,14 @@ TABLE から Classic、Harmonic Rise、Sine Bloom、Odd Harmonics、Peak Sweep�
 
 ### 自分の波形を作る
 
-Cream Horn 単体版、Sweets、Patisserie には、それぞれ内蔵 6 種とは別に編集用の **User** が 1 つある。ファクトリー波形はすべてコードで生成する。
+Cream Horn 単体版、Confiserie、Patisserie には、それぞれ内蔵 6 種とは別に編集用の **User** が 1 つある。ファクトリー波形はすべてコードで生成する。
 
 - **描く**　内蔵波形を Position で選び、**Draw copy** でその一断面をコピーする。ドラッグして離すと音が変わる。ダブルクリックで 1 点をゼロに、Clear で 1 枚を消音。Duplicate は末尾に複製し、Delete は選択中の 1 枚を取り除く。Done で立体表示に戻る。
 - **読み込む**　1 周期なら **Single cycle**（4〜4096 サンプル）。連結した波形なら 1 周期の長さを 32〜4096 の 2 の累乗から選び、モノ WAV を画面にドロップする。最大 25 枚、末尾の端数は unused に表示。たとえば 2,048 サンプル × 8 枚なら **2048 samples** を選ぶ。長い録音からの自動音程検出は行わない。
 - **弾く**　Position または CC1 で先頭から末尾までを連続的に動かす。**Edit frames** の左右ボタンで描きたい波形を選ぶと Position も移動する。1 枚だけなら Position で音は変わらない。
 - **単体版で切り替える**　**User > Factory** と **Return to User** で往復できる。新しい WAV の読み込み成功時と **Replace User** は、既存の User を置き換える。
 
-**Sweets と Patisserie** では Cream の波形表示にモノ WAV（4〜4096 サンプル）を直接ドロップできる。拡大表示でも常に 1 周期として取り込み、成功するとその発振器が User に切り替わる。失敗時は元の波形を保ち、理由を短く表示する。複数周期の取り込みや描画には波形メニュー横の **Edit** を開く。Draw copy または WAV のドロップで User を作成すると、同じシンセ内の別の Cream でも波形メニューから User を選べる。編集・差し替えは User を選んでいる全台に反映される。Position、変調、発振位相は個別。すべての Cream を外しても User は曲に残る。別のトラックやシンセとは連動しない。
+**Confiserie と Patisserie** では Cream の波形表示にモノ WAV（4〜4096 サンプル）を直接ドロップできる。拡大表示でも常に 1 周期として取り込み、成功するとその発振器が User に切り替わる。失敗時は元の波形を保ち、理由を短く表示する。複数周期の取り込みや描画には波形メニュー横の **Edit** を開く。Draw copy または WAV のドロップで User を作成すると、同じシンセ内の別の Cream でも波形メニューから User を選べる。編集・差し替えは User を選んでいる全台に反映される。Position、変調、発振位相は個別。すべての Cream を外しても User は曲に残る。別のトラックやシンセとは連動しない。
 
 曲には 1 枚あたり 64 点を保存する。元 WAV は不要。発音には DC を除いた第 16 倍音までを使い、高音ではさらに倍音を減らす。元の音声をそのまま再生したいときは Truffle を使う。
 
@@ -629,7 +733,7 @@ A/B st は音程、Wid はユニゾンの幅。Random は打鍵ごとに変わ�
 Tone は明るさ、Blend は A/B の混ざり方、Width は広がりを調整する。
 Motion は専用の「4 Motion x B」行に設定した変調の深さを変える。通常の LFO B 行は独立して動く。
 
-## Sweets を弾く
+## Confiserie を弾く
 
 新規インスタンスは空。**GEN → + Add** で Butter を追加し、鍵盤を弾く。16 行のどこに置いても、同じ種類の部品には同じノブと変調入力がある。旧版のパッチとオートメーションは引き継がない。
 
@@ -643,24 +747,35 @@ Butter、Cream、Sugar、Filo、Rice の間では Ring と Linear FM を使え�
 
 ### グループで音を重ねる
 
-**+ Group** で新しいグループを作る。行頭の文字で所属を変え、Up / Down で同じグループ内を並べ替える。Chiffon Cake、Financier、Crepe Suzette は同じグループ内で上にある音源にかかる。発振器の接続は別のグループに移しても残る。グループごとに ADSR、Gain、Pan と出力先を設定できる。To FX は共有ラックへ、Direct はラックを通さず出力する。
+**+ Group** で新しいグループを作る。行頭の文字で所属を変え、Up / Down で同じグループ内を並べ替える。Custard、Financier、Crepe Suzette は同じグループ内で上にある音源にかかる。発振器の接続は別のグループに移しても残る。グループごとに ADSR、Gain、Pan と出力先を設定できる。**Out 1/2** と **Out 3/4** は別々の出力で、片方だけにエフェクトをかけられる。**Mod only** は音を出さず変調にだけ使う。
+
+### エフェクトをかける
+
+Confiserie は音源だけを担当する。エフェクトは FX チェーンで Confiserie の後ろに **Glacerie** か単体の FX を挿す。Confiserie のマクロでエフェクトも動かすには、両方のマクロをつなぐ。
+
+1. Glacerie の Macro 1 を少し動かし、**Param → Parameter modulation/MIDI link** を開く。
+2. **Link from MIDI or FX parameter** で Confiserie の **Macro 1** を選ぶ。
+3. Confiserie の Macro 1 を回すと、音源のノブと Glacerie のノブが一緒に動く。
+
+組み合わせを保存するには FX Browser の **Save FX chain** を使う。リンクも一緒に入る。
+
+Out 3/4 はトラックを 4 チャンネルにすると使える。Glacerie は 1/2 だけを加工して 3/4 をそのまま通すので、原音のまま残したいグループを 3/4 に出し、別のトラックへセンドして混ぜる。
 
 ### 変調を割り当てる
 
 GEN のノブ下の **+ Mod** から変調元を選ぶ。リンクは各ノブ 4 本まで。編集画面で符号付きの深さを決め、Direct を別の変調元に変えると、その値で深さを調節できる。下段で変調元を選び **Assign** からノブを指定してもよい。Macros の targets で割り当て先に移動できる。
 
-REAPER からは Output、グループ A の ADSR、Macro 1〜8、Dobos Torte Mix と IR 設定を操作できる。行のパラメーターを自動化する場合はマクロに割り当てる。
+REAPER からは Output、グループ A の ADSR、Macro 1〜8 を操作できる。行のパラメーターを自動化する場合はマクロに割り当てる。
 
 ### LFO の選び方
 
 | 変調元 | 周期・同期 | 波形 | 位相・極性 | 打鍵時の動き | 送れる先 |
 | --- | --- | --- | --- | --- | --- |
 | RACK C〜H | 0.01〜32 Hz または 0.125〜16 拍 | 基本 5 種と Draw | Phase、Bi / Uni | Free または Voice / Note | 音源 |
-| GLOBAL + FX A〜F | 0.05〜20 Hz または 0.25〜16 拍 | 基本 5 種 | 同上 | Global。全声で連続 | 音源と合算後の FX |
 
 右下の一覧で LFO を選ぶ。速さは上下ドラッグ、波形は名前をクリック。単位を押すと Hz と beats が切り替わる。切り替え後は表示された値で周期を調整する。
 
-**Free** は全声が同じタイミングで揺れる。**Voice / Note** は和音をずらして弾くと音ごとに揺れ始める。**Global** は打鍵でリセットせず、同じ波形で音源と FX の両方を動かせる。どの LFO も beats はテンポに追従し、曲位置には固定しない。
+**Free** は全声が同じタイミングで揺れる。**Voice / Note** は和音をずらして弾くと音ごとに揺れ始める。合算後のエフェクトを揺らすには Glacerie の Whisk を使う。どの LFO も beats はテンポに追従し、曲位置には固定しない。
 
 **LFO IN** は RACK の LFO / Draw ごとに 1 入力。変調したい側を選び、**+ Source** から別の LFO、Draw、Step、ランダム Hold を選ぶ。Voice / Note なら Env や声別の LFO / Draw も使える。自己参照と循環する候補は表示しない。
 
@@ -692,15 +807,15 @@ REAPER からは Output、グループ A の ADSR、Macro 1〜8、Dobos Torte Mi
 
 ## FACTORY プリセット
 
-開発中のシンセは初期値から音を作り、REAPER の FX プリセットかプロジェクトに保存する。Sweets v16 では旧 Matrix の Output 変調を廃止した。全体の音量は Output を直接自動化する。
+開発中のシンセは初期値から音を作り、REAPER の FX プリセットかプロジェクトに保存する。Confiserie v17 はエフェクトを持たず、以前のパッチは読み込まない。全体の音量は Output を直接自動化する。
 
-Dobos Torte 左下の Factory presets と Sweets 右上の FX + Mods presets から Filter Bloom、Parallel Swings、Glass Ring、Warm Echo、Sidechain Duck、Folded Resonance、Worn Reel、Drum Punch、Reverse Scatter、Rotary Vowels、Stepped Filter、Beat Pump、Half Beat Gate、High Band Drive、Soft to Fold、Key Pump、MIDI Pump、Curve Sweep を選べる。Empty rack は全レーンを空にする。
+Glacerie 左下の Factory presets から Filter Bloom、Parallel Swings、Glass Ring、Warm Echo、Sidechain Duck、Folded Resonance、Worn Reel、Drum Punch、Reverse Scatter、Rotary Vowels、Stepped Filter、Beat Pump、Half Beat Gate、High Band Drive、Soft to Fold、Key Pump、MIDI Pump、Curve Sweep を選べる。Empty rack は全レーンを空にする。
 
-**74 製品・222 音色**は REAPER の FX 画面上部のプリセット欄から選ぶ。一覧の名前には `PF ` が付く。初期値に戻すには Reset to factory default を選ぶ。編集した音色は「+」の Save preset で別名保存しておくと、配布音色の更新と区別できる。
+**78 製品・263 音色**は REAPER の FX 画面上部のプリセット欄から選ぶ。一覧の名前には `PF ` が付く。初期値に戻すには Reset to factory default を選ぶ。編集した音色は「+」の Save preset で別名保存しておくと、配布音色の更新と区別できる。
 
 音色が表示されないときは JSFX と同じ場所に対応するファイル（例 `peanut-brittle.jsfx.rpl`）があるか確認し、「+」の Import preset library から読み込む。同名の自作音色を残すには Import with new name を選ぶ。
 
-**部分変更用の 13 種**は各製品内から選ぶ。Macaron のキットは打ち込みを保持し、Baked Alaska の設定は取り込んだ IR データを保持する。Muffin Tin・Pastry Brush はパターンや描画、Rocky Road はマップを切り替える。以下の表では標準音色の `PF ` を省略した。
+**部分変更用の 13 種**は各製品内から選ぶ。Macaron のキットは打ち込みを保持し、Madeleine の設定は取り込んだ IR データを保持する。Muffin Tin・Pastry Brush はパターンや描画、Rocky Road はマップを切り替える。以下の表では標準音色の `PF ` を省略した。
 
 更新前の画面が残っている場合は JSFX を再読み込みする。Midnight Send は残響のみのセンド用。
 
@@ -713,7 +828,7 @@ Dobos Torte 左下の Factory presets と Sweets 右上の FX + Mods presets か
 | Thermometer | Fast Trace, Silk |
 | Decorating Pen | Double, Swell |
 | Rocky Road | After Hours, Duet, Carousel, Velocity Layers |
-| Cookie Scoop | Scatter, Sample |
+| Sugar Shaker | Scatter, Sample |
 | Muffin Tin | Step Ramp, Step Gate |
 | Pastry Brush | Drawn Ramp, Drawn Gate |
 | Kitchen Scale | Sum, Average |
@@ -728,7 +843,7 @@ Dobos Torte 左下の Factory presets と Sweets 右上の FX + Mods presets か
 | Rolling Pin | Mist, Lagoon |
 | Fudge | Glue, Drum Snap, Parallel Punch, Duck |
 | Fortune Cookie | Tight Kit, Soft Room, Vocal Breath |
-| Florentine | Catch, Velvet Bus, Loud Bite |
+| Fondant | Catch, Velvet Bus, Loud Bite |
 | Ribbon Candy | Bright Jet, Hollow Sweep, Jet Sweep |
 | Jelly | Silk Bow, Wiggle, Slow Bend |
 | Honeycomb Toffee | Amber Strings, Glass Teeth, Hollow Key |
@@ -747,41 +862,46 @@ Dobos Torte 左下の Factory presets と Sweets 右上の FX + Mods presets か
 | Tarte Tatin | Turn Back, Glass Rain, Inhale |
 | Floating Island | Octave, Velvet Bass, Pitch Double |
 | Lemon Drop | Slow Spin, Tin Roof, Low Orbit |
-| Cassata | Minor, Open Fifth, Wide, Seventh, Velvet Choir |
+| Neapolitan | Minor, Open Fifth, Wide, Seventh, Velvet Choir |
 | Baumkuchen | Flutter, Skip, Bar Half |
 | Sorbet | Ice Bell, Snow, Deep Frost |
 | Granita | Sparks, Paper Sky, Dust |
 | Canele | Porcelain, Bronze, Tinkle |
-| Eclair | Ah, Icy, Ooh |
+| Langue de Chat | Ah, Icy, Ooh |
 | Cinnamon Roll | Chorale, Fast, Wobble |
-| Lava Cake | Clean, Crunch, Char |
+| Lava Cake | Clean, Crunch, Char, Bass Growl |
 | Conversation Tart | Choir, Robot, Key 3+4 |
-| Baked Alaska | Full Cab |
+| Madeleine | Full Cab |
 | Shortbread | Offset, Subsonic, Rumble |
 | Hummingbird Cake | East Japan, West Japan, Fundamental |
 | Blancmange | Room Tone, Amp Hiss, Short Tails |
 | Swiss Roll | Warm Reel, Hot Print, Soft Cassette |
-| Biscotti | Hard Clip, Round Edge, Crackle |
+| Brownie | Hard Clip, Round Edge, Crackle |
 | Financier | Body, Clear, Glisten, Hollow |
-| Chiffon Cake | Velvet Cutoff, Radio, Air |
+| Custard | Velvet Cutoff, Radio, Air |
 | Pinwheel Cookie | Lean Left, Lean Right, Side / Mid |
 | Peanut Brittle | Bit Dust, Pocket Radio, Arcade, Broken Clock |
-| Pavlova | Drum Booth, Velvet Room, Silver Plate, Long Chapel, Midnight Send |
+| Angel Cake | Drum Booth, Velvet Room, Silver Plate, Long Chapel, Midnight Send |
 | Marble Cake | Slow Orbit, Funk Keys, Low Tide, Laser Sweep |
 | Panna Cotta | Slow Drift, Eighth Pulse, Hard Switch, Soft Shuffle |
 | Trifle | Silk Doubler, Sea Glass, Worn Cassette, Deep Water |
 | Creme Brulee | Silk Bus, Warm Keys, Bass Ember, Drum Edge |
 | Checkerboard Cookie | Slapback, Triplet Run, Dotted Tape, Wide Quarter, Half Note Mist |
-| Bonbon Brass | Horn, Fanfare, Cup |
+| Bonbon Brass | Trumpet, Fanfare, Cup, Trombone, Horn, Tuba |
 | Bonbon Piano | Felt, Grand, Tack |
 | Bonbon Drum | Tom, Skin, Kettle |
 | Bonbon Flute | Silver, Bamboo, Fife |
 | Bonbon Clarinet | Cane, Velvet Reed, Bite |
+| Bonbon Saxophone | Alto, Tenor, Subtone, Growl |
 | Bonbon Violin | Cantabile, Sul Tasto, Detache |
 | Bonbon Viola | Viola, Spiccato |
 | Bonbon Cello | Arco, Dolce, Marcato |
+| Bonbon Contrabass | Low Bow, Walking Line, Heavy Rosin |
 | Bonbon Mallet | Xylophone, Marimba, Vibraphone, Glockenspiel, Felt Mallet, Xylophone Hard, Glockenspiel Hard |
-| Bonbon Guitar | Nylon, Wire, Mute |
+| Bonbon Electric | Bright Clean, Hollow Jazz, Crunch Chord, Singing Lead |
+| Bonbon Bass | Finger Groove, Pick Drive, Thumb Slap |
+| Bonbon Guitar | Nylon, Wire, Mute, Flatpick, Slap String |
+| Bonbon Harpsichord | Single Eight, Double Eight, Full Stops, Lute Stop |
 | Pound Cake | Soft Trim, Half Level, Headroom, Quiet Check |
 | Lunettes | Mono Check, Side Check, Wide Glass, Narrow Bass, Swap LR |
 
@@ -810,7 +930,7 @@ Ring Pulse は毎秒 4 回の音量変化、Glass は原音を残さず金属的
 
 - ノブを上にドラッグすると値が増え、下にドラッグすると減る。Shift を押しながら動かすと変化量が 1/10 になる。
 - 選択肢はクリックで直接切り替える。同じノブや選択肢をダブルクリック（0.4 秒以内）するとその項目だけ初期値に戻る。
-- Madeleine の折れ線は ADSR の概形。VOICES の数字は MIDI ノート番号で、青はリリース中の音。
+- Shortcake の折れ線は ADSR の概形。VOICES の数字は MIDI ノート番号で、青はリリース中の音。
 - Trifle、Panna Cotta、Marble Cake の線は左右の変調の概形で、色付きが左、灰色が右。Peanut Brittle は正弦波を処理した模式図。
 
 新しい JSFX では [Recipe](Effects/README.md#単体-jsfx-の生成) の control と knob でスライダーと GUI の値域を共有する。最小構成は [pound-cake.jsfx](Effects/pound-cake.jsfx) を参照。
@@ -839,7 +959,7 @@ Compensation は −12 dBFS の基準信号に対するレベル補正で、素�
 | Ember | 非対称の歪みで偶数次倍音を加える | Drive 11 dB、Mix 56% |
 | Edge | 強い入力で波形の頂点を平らにする | Drive 15 dB、Mix 25% |
 
-## Petit Fours Poly synth - Madeleine
+## Petit Fours Poly synth - Shortcake
 
 鍵盤を弾きながら一画面で音色を決める 8 音ポリシンセ。まず初期値で和音を伸ばし、
 Motion の Amount を 70% ほどに上げてボタンを切り替える。Rate は変化にかける拍数で、
@@ -858,7 +978,7 @@ Spread は主発振器間の音程差、Sub はサブの混合量。Cutoff を�
 MIDI ベロシティ、サステインペダル、ピッチベンド（上下 2 半音）に対応。音が重なる場合は Level を下げる。
 FX ブラウザに見当たらない場合は、一覧を更新して Petit Fours で検索する。
 
-### Madeleine でビブラートをかける
+### Shortcake でビブラートをかける
 
 MIDI エディタの CC レーンで「01 Mod Wheel」を選び、値を 0 → 127 → 0 と描く。
 ノートと同じ MIDI チャンネルにだけビブラートがかかる。ホイールが 0 のときは元の音程に戻る。
@@ -868,7 +988,7 @@ MIDI エディタの CC レーンで「01 Mod Wheel」を選び、値を 0 → 1
 ## Petit Fours Sync delay - Checkerboard Cookie
 
 [原音](Examples/Sprout.wav) と [Checkerboard Cookie を通した音](Examples/Popcorn.wav) をヘッドホンで聴き比べる。
-試聴版は Madeleine のステレオミックスに初期設定の処理を C に移して適用し、末尾に 4 秒の余韻を加えたもの。
+試聴版は Shortcake のステレオミックスに初期設定の処理を C に移して適用し、末尾に 4 秒の余韻を加えたもの。
 REAPER で同じ設定を試すには Master FX に Checkerboard Cookie を追加する。
 アルペジオだけを跳ねさせたいときは、代わりに Reed の Creme Brulee の後ろに置く。
 
@@ -883,7 +1003,7 @@ REAPER で同じ設定を試すには Master FX に Checkerboard Cookie を追�
 下のグラフは中央の単発音に対する最初の 8 回の反響の目安。上段の水色が左、下段のオレンジが右。
 Sync やテンポが変わると、25 ms かけて新しい間隔に切り替わる。
 
-## Petit Fours Reverb - Pavlova
+## Petit Fours Reverb - Angel Cake
 
 8 本の遅延を混ぜて左右に返す。
 Pre-delay は反響までの追加時間。Decay は低域の残響時間の目安で、Damping の周波数を下げると
@@ -891,7 +1011,7 @@ Pre-delay は反響までの追加時間。Decay は低域の残響時間の目�
 
 ## 共通 DSP — LFO
 
-Madeleine、Trifle、Marble Cake、Panna Cotta は [lfo.jsfx-inc](Effects/lfo.jsfx-inc) も読み込む。
+Shortcake、Trifle、Marble Cake、Panna Cotta は [lfo.jsfx-inc](Effects/lfo.jsfx-inc) も読み込む。
 手動で導入する場合は Effects 内のすべての jsfx-inc を同じ場所に置く。
 位相は呼び出し側で 0 以上 1 未満の周期として保持し、1 サンプルにつき一度だけ進める。
 下の例では右が左より 1/4 周期進む。

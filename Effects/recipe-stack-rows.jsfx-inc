@@ -27,7 +27,7 @@ y=pf_noise_tick(b,q[3],b[2])*q[1];
 left+=y; right+=y;
 <? stack_end();
 
-generator(3,"Chiffon Cake",4,1,"CHIFFON CAKE","sift");
+generator(3,"Custard",4,1,"CUSTARD","sift");
 stack_field(3,0,1,480,4,sift_cutoff,sift_cutoff[2]);
 stack_field(3,1,2,610,100,sift_reso,18);
 stack_field(3,2,4,740,100,sift_mix,sift_mix[2]);

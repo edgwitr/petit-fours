@@ -27,14 +27,16 @@ pdc_bot_ch=0; pdc_top_ch=2; pdc_delay=<? printf("%d",current[3]); ?>;
 
 @sample
 <? smooth_sliders(5); ?>
-fx.pf_amplifier(0,spl0,spl1,v1,v2,v3,v4,v5);
+fx.pf_amplifier(0,spl0,spl1,v1,v2,v3,v4,v5,slider6);
 spl0=fx.left; spl1=fx.right;
 
 @gfx 604 304
 ui_begin(604,304,"LAVA CAKE","AMP",0.88,0.68,1,0.48,0.20,0.57);
 ui_space(45);
+ui_choice(6,0,0,402,58,88,"Guitar");
+ui_choice(6,1,0,490,58,88,"Bass");
 ui_panel(14,150,576,120);
-<? knob(1,72,211,"Drive","%.1f dB",0); ?>;
+<? knob(1,72,211,"Drive","%.0f %%",0); ?>;
 <? knob(2,187,211,"Tone","%.0f Hz",1); ?>;
 <? knob(3,302,211,"Mix","%.0f %%",0); ?>;
 <? knob(4,417,211,"Bias","%.0f %%",0); ?>;

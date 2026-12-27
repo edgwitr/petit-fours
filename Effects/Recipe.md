@@ -1,7 +1,7 @@
 # Recipe ｜ モジュール対応表
 
-単体 JSFX と各ホストの対応一覧。数字はホストごとの保存 ID。共通ラックは Dobos Torte と Sweets で使える。
-Sweets 発音部は対応する行の種類を示す。Butter と Coconut は単体版と設定範囲が異なる。固定端子の Bowl、MIDI、Plate は表から除く。
+単体 JSFX と各ホストの対応一覧。数字はホストごとの保存 ID。共通ラックは Glacerie で使える。
+Confiserie 発音部は対応する行の種類を示す。Butter と Coconut は単体版と設定範囲が異なる。固定端子の Bowl、MIDI、Plate は表から除く。
 
 単体の Lamington、Cream Horn、Truffle に対応する素材名は Coconut、Cream、Chocolate。Sugar Plum、Baklava、Rice Pudding はそれぞれ Sugar、Filo、Rice の設定を細かく編集できる独立音源。[素材と楽器の対応](Names.md#音源の命名)も参照。
 
@@ -26,9 +26,9 @@ Patisserie の Hand Mixer は Blend とその変調専用。単体では A/B の
 
 ## モジュール一覧
 
-| 単体版 | 役割 | 共通ラック | Sweets 発音部 | Patisserie 素材名と入力 → 出力 |
+| 単体版 | 役割 | 共通ラック | Confiserie 発音部 | Patisserie 素材名と入力 → 出力 |
 | --- | --- | --- | --- | --- |
-| [Dobos Torte](dobos-torte.jsfx) | Stereo FX rack | — | — | — |
+| [Glacerie](glacerie.jsfx) | Stereo FX rack | — | — | — |
 | [Hand Mixer](hand-mixer.jsfx) | Mixer / Crossfade | — | — | 13 Hand Mixer · Audio A (Audio), Audio B (Audio), Blend (CV) → Audio |
 | [Macaron](macaron.jsfx) | Drum machine | — | — | — |
 | [Doughnut](doughnut.jsfx) | Ring modulation | 4 Ring | — | — |
@@ -37,24 +37,24 @@ Patisserie の Hand Mixer は Blend とその変調専用。単体では A/B の
 | [Creme Brulee](creme-brulee.jsfx) | Drive | 15 Drive | — | — |
 | [Flan](flan.jsfx) | Wow + Flutter | 23 Wow + Flutter | — | — |
 | [Conversation Tart](conversation-tart.jsfx) | Vocoder | 46 Vocoder | — | — |
-| [Sweets](sweets.jsfx) | Rack Synth | — | — | — |
+| [Confiserie](confiserie.jsfx) | Rack Synth | — | — | — |
 | [Canele](canele.jsfx) | Resonator | 42 Resonator | — | — |
 | [Cream Horn](cream-horn.jsfx) | Wavetable Synth | — | 5 Cream | 8 Cream · Pitch (CV), Position (CV), FM (CV) → Out (Audio/CV), Raw (CV) |
 | [Blancmange](blancmange.jsfx) | Noise reduction | 50 Noise reduction | — | — |
 | [Granita](granita.jsfx) | Live Granulator | 41 Live grains | — | — |
 | [Financier](financier.jsfx) | Single-band EQ | 7 EQ | 4 Financier | — |
-| [Florentine](florentine.jsfx) | Peak Limiter | 17 Limiter | — | — |
+| [Fondant](fondant.jsfx) | Peak Limiter | 17 Limiter | — | — |
 | [Peanut Brittle](peanut-brittle.jsfx) | Bitcrusher | 9 Crusher | — | — |
 | [Measuring Spoon](measuring-spoon.jsfx) | Comparator | — | — | 16 Measuring Spoon · Signal (CV/Gate), Ref (CV/Gate) → CV/Gate |
 | [Hummingbird Cake](hummingbird-cake.jsfx) | Hum removal | 49 Hum removal | — | — |
 | [Battenberg](battenberg.jsfx) | M/S matrix | 30 M/S matrix | — | — |
-| [Eclair](eclair.jsfx) | Formant Filter | 43 Formant | — | — |
+| [Langue de Chat](langue-de-chat.jsfx) | Formant Filter | 43 Formant | — | — |
 | [Lemon Drop](lemon-drop.jsfx) | Frequency Shifter | 37 Freq shift | — | — |
 | [Egg Separator](egg-separator.jsfx) | Splitter | — | — | — |
 | [Ribbon Candy](ribbon-candy.jsfx) | Flanger | 19 Flanger | — | — |
 | [Lamington](lamington.jsfx) | Noise layer | — | 2 Coconut | 7 Coconut · なし → Out (Audio/CV), Raw (CV) |
 | [Mud Pie](mud-pie.jsfx) | Mono bass | 31 Mono bass | — | — |
-| [Baked Alaska](baked-alaska.jsfx) | Convolution Reverb / IR | 47 Convolution | — | — |
+| [Madeleine](madeleine.jsfx) | Convolution Reverb / IR | 47 Convolution | — | — |
 | [Sorbet](sorbet.jsfx) | Freeze | 40 Freeze | — | — |
 | [Rolling Pin](rolling-pin.jsfx) | Macro source | — | — | — |
 | [Rice Pudding](rice-pudding.jsfx) | Granular Sampler | — | 10 Rice | 21 Rice · Pitch (CV), Position (CV) → Out (Audio/CV), Raw (CV) |
@@ -67,12 +67,12 @@ Patisserie の Hand Mixer は Blend とその変調専用。単体では A/B の
 | [Whisk](whisk.jsfx) | LFO source | — | — | — |
 | [Croquembouche](croquembouche.jsfx) | Multi-Tap Delay | 34 Multi tap | — | — |
 | [Palmier](palmier.jsfx) | Stereo synth | — | — | — |
-| [Pavlova](pavlova.jsfx) | Reverb | 14 Reverb | — | — |
-| [Molasses Cookie](molasses-cookie.jsfx) | Tape Stop | 54 Tape Stop | — | — |
+| [Angel Cake](angel-cake.jsfx) | Reverb | 14 Reverb | — | — |
+| [Taffy](taffy.jsfx) | Tape Stop | 54 Tape Stop | — | — |
 | [Marshmallow](marshmallow.jsfx) | Up-Down Compressor | 52 Up-down comp | — | — |
 | [Nanaimo Bar](nanaimo-bar.jsfx) | OTT-style 3-Band Compressor | 53 OTT comp | — | — |
 | [Whoopie Pie](whoopie-pie.jsfx) | Two-Band Compressor | 26 Two-band comp | — | — |
-| [Cassata](cassata.jsfx) | Harmonizer | 38 Harmony | — | — |
+| [Neapolitan](neapolitan.jsfx) | Harmonizer | 38 Harmony | — | — |
 | [Crepe Suzette](crepe-suzette.jsfx) | Wavefolder | 22 Wavefolder | 6 Crepe Suzette | — |
 | [Rainbow Cake](rainbow-cake.jsfx) | Spectrum Analyzer | — | — | — |
 | [Patisserie](patisserie.jsfx) | Modular synth | — | — | — |
@@ -88,15 +88,15 @@ Patisserie の Hand Mixer は Blend とその変調専用。単体では A/B の
 | [Trifle](trifle.jsfx) | Chorus | 2 Chorus | — | — |
 | [Cinnamon Roll](cinnamon-roll.jsfx) | Rotary | 44 Rotary | — | — |
 | [Cream Puff](cream-puff.jsfx) | VCA | 8 VCA | — | 3 Cream Puff · Audio (Audio), Control (CV/Gate) → Audio |
-| [Biscotti](biscotti.jsfx) | Clipper | 18 Clipper | — | — |
+| [Brownie](brownie.jsfx) | Clipper | 18 Clipper | — | — |
 | [Fortune Cookie](fortune-cookie.jsfx) | Gate / Expander | 16 Gate | — | — |
 | [Mousse](mousse.jsfx) | De-esser | 28 De-esser | — | — |
-| [Chiffon Cake](chiffon-cake.jsfx) | Stereo filter | 1 Filter | 3 Chiffon Cake | 9 Chiffon Cake · Audio (Audio/CV), Cutoff (CV) → Audio/CV |
+| [Custard](custard.jsfx) | Stereo filter | 1 Filter | 3 Custard | 9 Custard · Audio (Audio/CV), Cutoff (CV) → Audio/CV |
 | [Shortbread](shortbread.jsfx) | DC cut | 48 DC cut | — | — |
 | [Truffle](truffle.jsfx) | Sampler | — | 7 Chocolate | 18 Chocolate · Trigger (CV/Gate), FM (CV), Pitch (CV), Start (CV), Position (CV) → Out (Audio/CV), Raw (CV) |
 | [Lunettes](lunettes.jsfx) | Stereo Meter | 12 Stereo | — | — |
-| [Cookie Scoop](cookie-scoop.jsfx) | Random / hold | — | — | 17 Cookie Scoop · Input (CV/Gate), Clock (CV/Gate) → CV |
-| [Madeleine](madeleine.jsfx) | Poly synth | — | — | — |
+| [Sugar Shaker](sugar-shaker.jsfx) | Random / hold | — | — | 17 Sugar Shaker · Input (CV/Gate), Clock (CV/Gate) → CV |
+| [Shortcake](shortcake.jsfx) | Poly synth | — | — | — |
 | [Banana Split](banana-split.jsfx) | Crossover | 25 Crossover | — | — |
 | [Butter](butter.jsfx) | Oscillator | — | 1 Butter | 1 Butter · Pitch (CV), Contour (CV), FM (CV) → Out (Audio/CV), Raw (CV) |
 | [Pinwheel Cookie](pinwheel-cookie.jsfx) | Stereo rotation | 3 Rotate | — | — |
@@ -107,14 +107,19 @@ Patisserie の Hand Mixer は Blend とその変調専用。単体では A/B の
 | [Swiss Roll](swiss-roll.jsfx) | Tape | 24 Tape | — | — |
 | [Bonbon Brass](bonbon-brass.jsfx) | Lip brass | — | — | — |
 | [Bonbon Piano](bonbon-piano.jsfx) | Struck string | — | — | — |
+| [Bonbon Harpsichord](bonbon-harpsichord.jsfx) | Plucked keyboard | — | — | — |
 | [Bonbon Drum](bonbon-drum.jsfx) | Drum head | — | — | — |
 | [Bonbon Flute](bonbon-flute.jsfx) | Flute | — | — | — |
 | [Bonbon Violin](bonbon-violin.jsfx) | Bowed string | — | — | — |
 | [Bonbon Viola](bonbon-viola.jsfx) | Bowed string | — | — | — |
 | [Bonbon Bow](bonbon-bow.jsfx) | Modal bowed string | — | — | — |
 | [Bonbon Cello](bonbon-cello.jsfx) | Bowed string | — | — | — |
+| [Bonbon Contrabass](bonbon-contrabass.jsfx) | Bowed string | — | — | — |
 | [Bonbon Clarinet](bonbon-clarinet.jsfx) | Single reed | — | — | — |
+| [Bonbon Saxophone](bonbon-saxophone.jsfx) | Conical reed | — | — | — |
 | [Bonbon Guitar](bonbon-guitar.jsfx) | Plucked string | — | — | — |
+| [Bonbon Electric](bonbon-electric.jsfx) | Electric guitar | — | — | — |
+| [Bonbon Bass](bonbon-bass.jsfx) | Electric bass | — | — | — |
 | [Bonbon Mallet](bonbon-mallet.jsfx) | Modal bars | — | — | — |
 | [Baklava](baklava.jsfx) | Additive Synth | — | 9 Filo | 20 Filo · Pitch (CV), Even (CV) → Out (Audio/CV), Raw (CV) |
 | [Sugar Plum](sugar-plum.jsfx) | FM Synth | — | 8 Sugar | 19 Sugar · Pitch (CV), Depth (CV) → Out (Audio/CV), Raw (CV) |

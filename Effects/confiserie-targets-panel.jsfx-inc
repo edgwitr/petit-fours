@@ -1,0 +1,94 @@
+function confiserie_targets_view() local(source,i,j,q,id,k,v,inputs,at) (
+  candy_targets_begin(34,170);
+  source=targets_macro;
+  source ? (
+    i=0; loop(pf_stack_count(lane),
+      id=lane[i];
+      (
+        k=pf_stack_row(lane,id)[0]; v=pf_stack_links(lane,id); j=0;
+        loop(5,
+          at=confiserie_find(v,source);
+          at ? (
+            sprintf(#target_gen,"Row %02d   /   %s",i+1,pf_stack_name(k));
+            ui_target_percent(#target_gen,pf_stack_field_name(k,j),100*at[1]) ? (gen_sel=i;);
+          );
+          at=v; loop(4,
+            (at[0]>>5)==source ? (
+              sprintf(#target_gen,"Via %02d   /   %s",i+1,pf_stack_name(k));
+              ui_target_percent(#target_gen,pf_stack_field_name(k,j),100*at[1]) ? (gen_sel=i;);
+            );
+            at+=2;
+          );
+          v+=8; j+=1;
+        );
+      );
+      i+=1;
+    );
+    // The modules of the rack count macros from 9.
+    i=0; loop(6,
+      q=mods+68*i; inputs=confiserie_inputs(q[0]); j=1;
+      loop(inputs,
+        q[j]==source+8 ? (
+          confiserie_module_name(i);
+          strcpy(#target_field,inputs==1 ? "Sample" : j==1 ? "Input A" : "Input B");
+          ui_target(#mod_name,#target_field,"Source") ? (ui_page=3; ui_selected=16+i;);
+        );
+        j+=1;
+      );
+      i+=1;
+    );
+    ui_targets_end("No targets for this macro.");
+  );
+);
+// A clock change must never silently sever a link or mix voices.
+function confiserie_clock_options(i) local(q,prev,j,ok) (
+  q=mods+68*i; prev=q[2];
+  candy_lfo_options(q+1,504,562,0);
+  (prev~q[2])&1 ? (
+    ok=1; j=0;
+    loop(6,
+      rates[j]>0 && pf_rack_curve(mods+68*j) &&
+        !pf_clock_accept(rates,mods,rack_params,j,rack_params[4*j]) ? ok=0;
+      j+=1;
+    );
+    !ok ? (q[2]=prev; clock_warning=90;);
+  );
+);
+function confiserie_grid() local(i,x,row,hot,j,n) (
+  ui_page==3 ? confiserie_rack();
+  ui_page!=3 || rates[ui_selected-16]!=0 ? (
+    hot=ui_hit(407,561,82,27);
+    hot && ui_click ? (ui_arm=!ui_arm; ui_click=0;);
+    ui_arm || hot ? ui_orange() : ui_color();
+    ui_text(448,575,ui_arm ? "Cancel" : "Assign",3,1);
+    ui_dim();
+    ui_page==3 && !ui_arm && pf_rack_curve(mods+68*(ui_selected-16)) && rates[ui_selected-16]>0 ?
+      confiserie_clock_options(ui_selected-16) :
+    ui_page==2 && !ui_arm ? (
+      sprintf(#browse,"Macro %d targets",ui_selected-7);
+      candy_button(660,562,206,#browse,0) ? (
+        targets_macro=ui_selected-7; targets_page=table_zoom=0;
+      );
+    ) : ui_text(684,575,ui_arm ? "Choose a GEN knob" : "Select a source to assign",1,1);
+    ui_page!=3 ? (
+      i=ui_page==2 ? 0 : 3; x=72;
+      loop(8-i,
+        row=i+(ui_page==2 ? 8 : 0);
+        hot=ui_hit(x-48,594,96,103);
+        hot && ui_click ? (ui_selected=row; ui_arm=0;);
+        row==ui_selected || hot ? ui_color() : ui_dim();
+        row==ui_selected ? ui_box(x-40,697,80,2);
+        ui_page==2 ? (
+          sprintf(#confiserie_macro,"Macro %d",i+1);
+          ui_knob(6+i,x,642,#confiserie_macro,"%.1f %%",0,100,0.1,0,0);
+        ) : (
+          confiserie_source_label(i+1);
+          ui_text(x,631,#confiserie_label,3,1);
+        );
+        x+=108;
+        i+=1;
+      );
+    );
+    ui_dim(); ui_text(448,742,"Assign to any GEN knob. Open + or Edit below a knob to control its depth.",1,1);
+  ) : (ui_dim(); ui_text(450,748,"Add or select a module",1,1););
+);

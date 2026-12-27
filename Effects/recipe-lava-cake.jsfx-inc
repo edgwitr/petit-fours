@@ -1,17 +1,21 @@
 <?
-control(1,"Drive (dB)",12,0,36,0.1,"");
-control(2,"Tone (Hz)",3800,800,9000,1,":log");
+control(1,"Drive (%)",30,0,100,0.1,"");
+control(2,"Tone (Hz)",5400,1500,9000,1,":log");
 control(3,"Mix (%)",100,0,100,1,"");
 control(4,"Bias (%)",45,0,100,1,"");
-control(5,"Output (dB)",-2,-24,12,0.1,"");
-unit(45,"Lava Cake","Amp",367,16,0,0);
-field(0,1,"Drive",65,0);
+control(5,"Output (dB)",0,-24,12,0.1,"");
+control(6,"Speaker",0,0,1,1,"{Guitar,Bass}");
+unit(45,"Lava Cake","Amp",1045,48,0,0);
+field(0,1,"Drive",53,0);
 field(1,2,"Tone",66,1);
 field(2,3,"Mix",53,0);
 field(3,4,"Bias",53,0);
 field(4,5,"Output",67,0);
+modes(6,"Guitar|Bass");
+option(0,"Guitar");
+option(1,"Bass");
 _suppress=rack_pass!=2;
 ?>
-unit.pf_amplifier(slot,x,y,pf_fx_drive_value(a),pf_fx_tone_value(d),pf_fx_percent_value(w),pf_fx_percent_value(h1),pf_fx_trim_value(h2));
+unit.pf_amplifier(slot,x,y,pf_fx_percent_value(a),pf_fx_tone_value(d),pf_fx_percent_value(w),pf_fx_percent_value(h1),pf_fx_trim_value(h2),mode);
 u=unit.left; v=unit.right; w=1;
 <? _suppress=0; finish(); ?>

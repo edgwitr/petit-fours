@@ -32,7 +32,7 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/chiffon-cake.jsfx" "Sift original"
+      <JS "petit-fours/custard.jsfx" "Sift original"
         850 32 92 0 0
       >
       WAK 0 0
@@ -57,7 +57,7 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/chiffon-cake.jsfx" "Sift ref 0"
+      <JS "petit-fours/custard.jsfx" "Sift ref 0"
         1450 65 83 0 0
       >
       WAK 0 0
@@ -82,7 +82,7 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/chiffon-cake.jsfx" "Sift ref 1"
+      <JS "petit-fours/custard.jsfx" "Sift ref 1"
         1450 65 83 1 0
       >
       WAK 0 0
@@ -107,7 +107,7 @@
       >
       WAK 0 0
       BYPASS 0 0 0
-      <JS "petit-fours/chiffon-cake.jsfx" "Sift ref 2"
+      <JS "petit-fours/custard.jsfx" "Sift ref 2"
         1450 65 83 2 0
       >
       WAK 0 0

@@ -1,0 +1,31 @@
+// The air between a player and two ears. The sound also arrives by way of the floor and
+// the walls, and the player sways, so every partial swells and fades on its own.
+// Import midi first, call air_init in @init and air_tick once per sample.
+@init
+// Path: 0 delay, 1 step of the delay, 2 and 3 sway, 4 gain left, 5 gain right, 6 shortest delay.
+function air_init(amount) local(i,t,w,g) (
+  air_paths=10; air_size=ceil(0.08*srate); air_line=pf_reserve(air_size); memset(air_line,0,air_size);
+  air_path=pf_reserve(8*air_paths); memset(air_path,0,8*air_paths); air_at=air_turn=0;
+  air_slow=1-exp(-2*$pi*1.6*32/srate); air_sway=0.00022*srate*2.4/sqrt(air_slow);
+  i=0; w=air_path; t=0.0019;
+  loop(air_paths,
+    g=amount*exp(-t/0.028)*(sin(i*2.4)>0 ? 1 : -1);
+    w[6]=w[0]=t*srate; w[4]=g*(i%2 ? 0.35 : 1); w[5]=g*(i%2 ? 1 : 0.35);
+    t=t*1.31+0.0009; i+=1; w+=8;
+  );
+);
+// Adds the detours to left and right.
+function air_tick() local(w,d,k,x) (
+  air_line[air_at]=0.5*(left+right); w=air_path;
+  air_turn==0 ? loop(air_paths,
+    w[2]+=air_slow*(rand(2)-1-w[2]); w[3]+=air_slow*(w[2]-w[3]);
+    w[1]=(w[6]+max(-0.7*w[6],air_sway*w[3])-w[0])/32; w+=8;
+  );
+  air_turn=(air_turn+1)%32; w=air_path;
+  loop(air_paths,
+    w[0]+=w[1]; d=air_at-w[0]; d<0 ? d+=air_size; k=floor(d);
+    x=air_line[k]; x+=(d-k)*(air_line[k+1>=air_size ? 0 : k+1]-x);
+    left+=w[4]*x; right+=w[5]*x; w+=8;
+  );
+  air_at=air_at+1>=air_size ? 0 : air_at+1;
+);

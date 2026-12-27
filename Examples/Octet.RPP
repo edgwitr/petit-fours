@@ -14,7 +14,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-flute.jsfx" ""
-        62 22 36 30 180 -14
+        50 40 50 40 90 -16 50 35
       >
       WAK 0 0
     >
@@ -96,7 +96,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-clarinet.jsfx" ""
-        58 45 54 23 175 -14
+        50 50 50 45 90 -14 0 40
       >
       WAK 0 0
     >
@@ -184,7 +184,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-brass.jsfx" ""
-        59 42 35 35 210 -14
+        45 45 25 45 110 -2 0 25 2
       >
       WAK 0 0
     >
@@ -254,7 +254,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-piano.jsfx" ""
-        92 27 6.5 9 310 -14
+        50 50 50 50 180 -12 50 50
       >
       WAK 0 0
     >
@@ -452,7 +452,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-guitar.jsfx" ""
-        29 18 3.8 52 320 -12
+        22 45 50 50 120 -17 50 0
       >
       WAK 0 0
     >
@@ -558,7 +558,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-mallet.jsfx" ""
-        0 74 1.3 29 360 -16 72
+        0 60 50 40 360 -12 50 50
       >
       WAK 0 0
     >
@@ -638,7 +638,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-cello.jsfx" ""
-        72 70 16 44 330 -10 76
+        50 50 50 70 60 -10 50 0 0 50 50
       >
       WAK 0 0
     >
@@ -732,7 +732,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-drum.jsfx" ""
-        78 49 0.9 42 510 -15
+        60 45 0.9 45 510 -12 10 40
       >
       WAK 0 0
     >

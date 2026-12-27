@@ -3,64 +3,43 @@ options:gmem=PetitFoursTheme
 tags: instrument bowed string
 <? include("recipe.jsfx-inc"); ?>
 <?
-control(1,"Speed (%)",72,0,100,1,"");
-control(2,"Pressure (%)",70,0,100,1,"");
-control(3,"Contact (%)",16,10,45,1,"");
-control(4,"Attack (ms)",44,1,500,1,":log");
-control(5,"Release (ms)",330,20,3000,1,":log");
+control(1,"Speed (%)",50,0,100,1,"");
+control(2,"Pressure (%)",50,0,100,1,"");
+control(3,"Contact (%)",50,0,100,1,"");
+control(4,"Attack (ms)",70,5,500,1,":log");
+control(5,"Release (ms)",60,10,1000,1,":log");
 control(6,"Level (dB)",-10,-48,0,1,"");
-control(7,"Body (%)",76,0,100,1,"");
+control(7,"Body (%)",50,0,100,1,"");
 control(8,"String",0,0,4,1,"{Auto,C,G,D,A}");
-control(9,"Bow",0,0,2,1,"{Auto,Separate,Slur}");
+control(9,"Bow",0,0,1,1,"{Auto,Separate}");
+control(10,"Vibrato (%)",50,0,100,1,"");
+control(11,"Bite (%)",50,0,100,1,"");
+control(12,"Play",0,0,5,1,"{Arco,Spiccato,Tremolo,Pizzicato,Harmonic,Glide}");
 ?>
 import math.jsfx-inc
 import osc.jsfx-inc
-import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
-import layer-voice.jsfx-inc
-import waveguide.jsfx-inc
-import filter.jsfx-inc
 import panel.jsfx-inc
+import tap.jsfx-inc
+import play-keys.jsfx-inc
 in_pin:none
 out_pin:Left
 out_pin:Right
 
 @init
-pf_layer_init(slider6,32);
-plate_low=0; plate_rate=pf_lowpass(1500); plate_edge=2.65;
-// Slow pressure fluctuations share the hair excitation with stick/slip.
-wander_rate=pf_slew(0.105); wander_gain=0.021*sqrt(6/wander_rate);
-slip_noise=0.24; settle_rate=pf_slew(0.31);
-bow_motion=next_motion=0; motion_rate=pf_slew(0.032);
-open_strings=4; bow_start=5; lift_rate=pf_slew(0.004); grain_rate=pf_lowpass(580);
-steps=2;
-// Relative impedance, losses at bridge and fingerboard ends, contact width.
-// Starting estimates, normalized to the G string.
-function cello_wire(i,z,bridge_damp,nut_damp,width) local(w) (
-  w=wires+4*i;
-  w[0]=z; w[1]=bridge_damp; w[2]=nut_damp; w[3]=width;
-);
-bow_load=0.78; grip=0.8; heat_time=0.0025; hair_hz=2350;
-wires=pf_reserve(4*open_strings);
-cello_wire(0,1.10,0.195,0.110,0.0105);
-cello_wire(1,1.00,0.170,0.095,0.0090);
-cello_wire(2,0.94,0.150,0.087,0.0078);
-cello_wire(3,0.89,0.135,0.080,0.00585);
-air_q=11; scale_base=0.66; scale_range=0.0025; bridge_scale=0.52;
-mobility_gain=0.004; direct_gain=0.17; shell_gain=0.31; radiation_hz=4200;
+pf_midi_init(8,16,0);
+lowest=36; interval=7; pitch=1; modes=96;
+open_pole=0.11361; finger_pole=0.34583; bridge_pole=0.44825; // At 48 kHz.
+bow_weight=0.52941; evenness=0; fine=1; sway=1; flow=0; blunt=0; open_strings=1;
+string_impedance=pf_reserve(4); mem_set_values(string_impedance,1,0.72,0.52,0.4);
+body_low=pf_reserve(7); mem_set_values(body_low,98,132,176,198,224,262,295);
+curve_hz=pf_reserve(15); mem_set_values(curve_hz,90,110,160,230,330,470,660,940,1330,1880,2660,3760,5300,7500,10000);
+curve_db=pf_reserve(15); mem_set_values(curve_db,-20.8,-18.9,0.0,-4.4,-1.3,-9.8,-8.5,-3.1,-14.3,-9.7,-3.0,-9.6,-13.3,-12.3,-15.9);
 <? include("bowed.jsfx-inc"); ?>
 
-@gfx 604 300
-ui_begin(604,300,"CELLO","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
+@gfx 604 374
+strcpy(#ui_hint,"CC1 Vibrato    CC11 Bow    CC16 Bite    CC17 Pressure    CC18 Contact");
+ui_begin(604,374,"CELLO","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
+name_1="C"; name_2="G"; name_3="D"; name_4="A";
 <? include("bowed-panel.jsfx-inc"); ?>
-ui_caption(24,211,"String");
-ui_choice(8,0,0,100,196,98,"Auto");
-ui_choice(8,1,0,198,196,98,"C");
-ui_choice(8,2,0,296,196,98,"G");
-ui_choice(8,3,0,394,196,98,"D");
-ui_choice(8,4,0,492,196,98,"A");
-ui_caption(24,247,"Bow");
-ui_choice(9,0,0,100,232,164,"Auto");
-ui_choice(9,1,0,264,232,164,"Separate");
-ui_choice(9,2,0,428,232,162,"Slur");

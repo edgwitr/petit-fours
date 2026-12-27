@@ -34,7 +34,7 @@ local wave=floats(1)..zeros(64)
 local ir=floats(7341021,2,44100,1,0)..mono..floats(2,7341021)
 local bank=floats(4)..zeros(833)..floats(-2,48000,1)..string.pack('<I4',8)..'link.wav'..
   zeros(1)..floats(2,32000,2)..string.pack('<I4',7)..'音.wav\0'..stereo..zeros(4)
-local a=scan(record('sweets',rack..wave..ir)..record('patisserie',rack)..
+local a=scan(record('glacerie',ir)..record('confiserie',rack..wave)..record('patisserie',rack)..
   record('rocky-road',bank)..record('truffle',floats(-1))..record('rice-pudding',floats(2,48000)..mono))
 assert(#a==8 and a[1].state==ir and a[2].pcm==mono and a[3].pcm==stereo)
 assert(a[4].state==floats(1)..wave and a[5].pcm==mono and a[6].pcm==stereo)
@@ -45,7 +45,7 @@ reaper.ShowMessageBox=error
 local menus=0
 gfx={init=noop,quit=noop,showmenu=function(labels)
   menus=menus+1
-  assert(labels:find(menus==1 and 'Sweets' or 'New Rice Pudding track'))
+  assert(labels:find(menus==1 and 'Glacerie' or 'New Rice Pudding track'))
   return 2
 end}
 pf.extract()
@@ -72,6 +72,5 @@ print('Media audio OK')
 
 local link='Pantry/PF-0123456789abcdef.wav'
 local suffix=floats(7341022,0)..string.pack('<s4',link)..'\0\0'..floats(#link,7341022)
-local linked=scan(record('sweets',rack..wave..suffix))
-assert(#linked==3 and linked[1].pcm==mono and linked[2].pcm==stereo and linked[3].state==floats(1)..wave)
+assert(#scan(record('glacerie',suffix))==0)
 os.remove(path)

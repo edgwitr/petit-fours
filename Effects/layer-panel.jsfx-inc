@@ -1,0 +1,94 @@
+// Buttons, bars and the four routes of a knob in Confiserie and Glacerie. Import after links and link-panel.
+@init
+function candy_button(x,y,w,label,on) (ui_button(x,y,w,25,label,on););
+function candy_slide(addr,x,y,w,lo,def) local(hot,n) (
+  hot=ui_hit(x,y,w,26);
+  ui_cell_drag(addr,hot,def);
+  ui_cell==addr ? (
+    n=ui_cell_start+(1-lo)*ui_cell_delta/(ui_cell_fine ? 1200 : 130);
+    addr[0]=max(lo,min(1,n));
+  );
+  n=(addr[0]-lo)/(1-lo);
+  ui_pair(0.94,0.87,0.79,0.27,0.21,0.22); ui_box(x,y+22,w,3);
+  lo<0 ? ui_orange() : ui_color();
+  ui_box(x+w*(lo<0 ? min(n,0.5) : 0),y+22,w*(lo<0 ? abs(n-0.5) : n),3);
+  hot || ui_cell==addr ? ui_color() : ui_ink();
+);
+function candy_percent(addr,x,y,w,lo,def) (
+  candy_slide(addr,x,y,w,lo,def);
+  sprintf(#val,"%.0f %%",100*addr[0]); ui_text(x+w/2,y+10,#val,3,1);
+);
+// Four routes for one knob. Opening the editor suspends the
+// underlying panel until Done. Addresses never enter the project file.
+function candy_open(pair,extra,depth,label) (
+  layer_pair=pair; layer_extra=extra; layer_depth=depth;
+  strcpy(#layer_title,label); layer_warning=ui_click=0;
+);
+function candy_assign_layer(pair,extra,id,depth,label) local(at) (
+  at=pf_layer_find(pair,extra,id);
+  at ? (pf_layer_drop(pair,extra,at); ui_changed();) : (
+    at=pf_layer_find(pair,extra,0);
+    at ? ui_link_assign(at,id,depth,0) : (
+      candy_open(pair,extra,depth,label); layer_warning=1;
+    );
+  );
+  ui_click=0;
+);
+function candy_layers_begin(x,y) (
+  ui_panel(x,y,540,316);
+  ui_caption(x+22,y+29,#layer_title);
+  candy_button(x+429,y+16,88,"Done",1) ? (layer_pair=ui_click=0;);
+  ui_dim(); ui_text(x+22,y+66,"SOURCE",3,0);
+  ui_text(x+272,y+66,"SIGNED DEPTH",3,0);
+  layer_pair;
+);
+function candy_layer_change(at,id) (
+  id>=0 ? (
+    layer_warning=0;
+    !id ? (
+      at[0] ? (pf_layer_drop(layer_pair,layer_extra,at); ui_changed(););
+    ) : at[0]!=id && pf_layer_find(layer_pair,layer_extra,id) ? layer_warning=2 :
+      ui_link_assign(at,id,layer_depth,0);
+  );
+);
+function candy_layers_end(x,y) (
+  layer_warning ? ui_warning() : ui_dim();
+  ui_text(x+22,y+284,layer_warning==1 ? "Four sources in use. Remove one to add another." :
+    layer_warning==2 ? "Already linked. Adjust its depth instead." :
+    "Drag up or down to set depth. Double-click to zero. Del removes a route.",1,0);
+);
+// Keep direct drag and replacement for a single route. + opens all four.
+function candy_badge(pair,extra,x,y,w,depth,label) local(n,badge,hit) (
+  n=(pair[0]!=0)+(extra[0]!=0)+(extra[2]!=0)+(extra[4]!=0);
+  n>1 ? sprintf(#from,"%d mods   /   Edit",n);
+  badge=n!=1 ? w : w>=120 ? 58 : pair[0]>8 ? 48 : 32;
+  hit=candy_button(x,y,badge,#from,n);
+  n==1 ? (
+    candy_percent(pair+1,x+badge+2,y,w-badge-23,-1,0);
+    candy_button(x+w-19,y,19,"+",0) ? candy_open(pair,extra,depth,label);
+  );
+  hit && n>1 && !candy_assign ? (candy_open(pair,extra,depth,label); hit=0;);
+  hit;
+);
+// A voice can retrigger. The clock of the FX rack can only run continuously.
+function candy_lfo_options(v,x,y,shared) (
+  ui_pair(0.94,0.89,0.83,0.245,0.195,0.205); ui_box(x,y,124,25);
+  ui_integer_drag(v,ui_hit(x,y,124,25),0,0,359,0);
+  sprintf(#phase_label,"Phase   %d deg",v[0]); ui_ink(); ui_text(x+62,y+13,#phase_label,3,1);
+  shared ? (ui_dim(); ui_text(x+182,y+13,"Global",3,1);) :
+    candy_button(x+130,y,105,v[1]&1 ? "Voice / Note" : "Free",v[1]&1) ? (v[1]=v[1]~1; ui_changed(););
+  candy_button(x+241,y,126,v[1]&2 ? "Uni   0 ... 1" : "Bi   -1 ... 1",v[1]&2) ? (v[1]=v[1]~2; ui_changed(););
+);
+function candy_targets_begin(x,y) local(i) (
+  ui_panel(x,y,832,452);
+  ui_caption(x+16,y+26,"TARGETS");
+  i=1; loop(8,
+    sprintf(#target_button,"M%d",i);
+    candy_button(x+40+60*i,y+14,54,#target_button,targets_macro==i) ? (
+      targets_macro=i; targets_page=0;
+    );
+    i+=1;
+  );
+  candy_button(x+730,y+14,86,"Close",0) ? targets_macro=0;
+  ui_targets_begin(x+16,y+68,800,8);
+);

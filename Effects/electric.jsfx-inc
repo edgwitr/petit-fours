@@ -1,0 +1,22 @@
+// The pickups of Bonbon Electric and Bass. The host sets `spots`, where the two sit as shares
+// of the string from the bridge. The amplifier is a pedal of its own, Lava Cake. Include before fretted.
+// A solid body hardly takes or gives anything, so no wood sounds here.
+play_at=9; pluck_init(0); steel=1; thump=0;
+// A magnet hears the string move at one spot. The coil and the Tone knob round off the top.
+function pickup(k,place) (sin($pi*k*place););
+function colour(k,f,fret) local(x,y) (
+  y=2^(fret/12); x=slider8==0 ? pickup(k,spots[0]*y) : slider8==1 ? pickup(k,spots[1]*y) :
+    0.6*(pickup(k,spots[0]*y)+pickup(k,spots[1]*y));
+  y=f/coil; sqrt((x*x+0.01)/((1-y*y)^2+y*y/(coil_ring*coil_ring)));
+);
+function near(key) (1;);
+function voiced(q,k,f) (1;);
+function loudness(q,k,f) (1;);
+function electric_settings() (
+  settings=1+slider1+128*slider3+128*128*slider4+128*128*128*slider7+128*128*256*slider8;
+  dark=2^((slider4-50)/16); coil=700*2^(slider7*0.028); coil_ring=0.7+slider7*0.012;
+);
+// The magnets hear the string and nothing of the hand or the wood.
+function electric_out(x) (
+  spl0=spl1=level*0.5*x;
+);

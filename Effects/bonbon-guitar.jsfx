@@ -3,69 +3,89 @@ options:gmem=PetitFoursTheme
 tags: instrument plucked string
 <? include("recipe.jsfx-inc"); ?>
 <?
-control(1,"Pick (%)",22,5,50,1,"");
-control(2,"Hardness (%)",55,0,100,1,"");
-control(3,"Decay (s)",3,0.2,12,0.1,":log");
-control(4,"Damping (%)",30,0,100,1,"");
-control(5,"Release (ms)",240,20,3000,1,":log");
-control(6,"Level (dB)",-15,-48,0,1,"");
+control(1,"Position (%)",26,3,50,1,"");
+control(2,"Hardness (%)",50,0,100,1,"");
+control(3,"Decay (%)",50,0,100,1,"");
+control(4,"Damping (%)",50,0,100,1,"");
+control(5,"Release (ms)",120,20,3000,1,":log");
+control(6,"Level (dB)",-14,-48,0,1,"");
+control(7,"Body (%)",50,0,100,1,"");
+control(8,"Strings",0,0,1,1,"{Nylon,Steel}");
+control(9,"Room (%)",50,0,100,1,"");
+control(10,"Play",0,0,6,1,"{Finger,Pick,Slap,Mute,Harmonic,Legato,Slide}");
 ?>
 import math.jsfx-inc
-import osc.jsfx-inc
-import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
-import layer-voice.jsfx-inc
-import waveguide.jsfx-inc
-import modes.jsfx-inc
+import bank.jsfx-inc
+import air.jsfx-inc
+import pluck.jsfx-inc
 import panel.jsfx-inc
+import tap.jsfx-inc
+import play-keys.jsfx-inc
 in_pin:none
 out_pin:Left
 out_pin:Right
 
+// A finger pulls a string aside and lets it slip. The strings and the wood work as in the
+// harpsichord, but nobody evens out single partials: one that meets a note of the box is loud.
 @init
-pf_layer_init(slider6,28);
-dc=0; pole=pf_lowpass(16);
-strings=pf_path_init(1,1);
-pf_body_init(102,196,388,0.14);
+pf_midi_init(12,16,0);
+lowest=28; keys=69; strings=6; top_hz=min(15000,0.45*srate); steel=slider8;
+// Most of the sound reaches the ear at once with the colour of the box already in it, so the
+// colour lies on the strings. The board adds the single notes of the wood and the room.
+pluck_init(460); memset(curve,0,9); room_size=-1;
+box=pf_reserve(18); mem_set_values(box,-6,5.5,8.5,7,7,6,3,0,-3); // The nylon guitar,
+mem_set_values(box+9,-6,5.5,8.5,7,5,11,15.5,16,15); // and the steel one, which is another instrument.
+low=pf_reserve(7); mem_set_values(low,98,190,225,290,360,410,460); tap_init(low,1);
 
-@block
-pf_layer_block(1,10,100,slider5,slider6);
-pick=slider1*0.01;
-loss=0.005+0.245*slider4*0.01;
+// Six strings, from the low E: the open note, then for nylon and for steel the stiffness
+// (x 0.00001), the loss of the string itself and of its overtones in dB per second, and
+// the brightness in dB per octave. Wound strings bend easily, the plain third hardly.
+open=pf_reserve(6); mem_set_values(open,40,45,50,55,59,64);
+wires=pf_reserve(48); mem_set_values(wires,
+  3,1.8,1.9,14.5,7,4, 6,7,8,10,13,20, 10,6.5,5,9,6,3.5, -2,-1.3,-0.4,0.2,0.4,1.2);
+mem_set_values(wires+24,
+  3.3,3.1,4,14.5,10,4.4, 6,4.5,5,8,13,20, 10,6.8,5.3,4.6,4.1,2.9, -1,0,0.5,1,1,0);
+function colour(k,f,fret) (10^(curve_at(box+9*steel,f)/20););
+function near(key) (0.7+0.3/(1+exp((78-key)/5)););
+function voiced(q,k,f) (k==1 ? board_voice(q,k,f) : 1;);
+function loudness(q,k,f) (k<=24 ? 10^((board_db(f,q[7])-board_mean)/10) : 1;);
+play_at=10; thump=0.4; edge_hz=1500; edges=pf_reserve(7); mem_set_values(edges,0,0.45,0.5,0,0,-0.4,0.45);
+<? include("fretted.jsfx-inc"); ?>
 
-@sample
-pf_layer_begin(0);
-p=sum=0; buf=strings;
-loop(voices,
-  p[0] ? (
-    hit=p[14]!=p[3];
-    period=pf_path_period(p);
-    hit ? (
-      // One period of triangular displacement plus a short pick transient.
-      p[22]=slider2*0.01*p[4]; p[23]=pick;
-    );
-    v=pf_return(p+16,buf,period,loss,period);
-    u=p[21];
-    u<1 ? (
-      pluck=min(u/p[23],(1-u)/(1-p[23]));
-      v+=pluck-0.5+0.32*p[22]*pf_noise();
-      p[21]+=1/period;
-    );
-    pf_send(p+16,buf,v*exp(-6.908*period/(srate*slider3)));
-    sum+=v*pf_layer_envelope(p);
-  );
-  buf+=path_size; p+=stride;
-);
-dc+=pole*(sum-dc);
-spl0=spl1=pf_body_tick(sum-dc)*layer_gain;
+tap_tick(); left+=tap_left*3000; right+=tap_right*3000;
+pluck_out(direct,slider9*0.01,level*0.0003);
 
-@gfx 604 220
-ui_begin(604,220,"GUITAR","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
-ui_panel(14,56,576,128);
-<? knob(1,62,120,"Pick","%.0f %%",0); ?>;
-<? knob(2,158,120,"Hardness","%.0f %%",0); ?>;
-<? knob(3,254,120,"Decay","%.1f s",1); ?>;
-<? knob(4,350,120,"Damping","%.0f %%",0); ?>;
-<? knob(5,446,120,"Release","%.0f ms",1); ?>;
-<? knob(6,542,120,"Level","%.0f dB",0); ?>;
+@slider
+steel=slider8; wire=wires+24*steel; shape=slider7+128*slider9;
+shape!=room_size ? (board_shape(low,7,2^((50-slider7)*0.008),slider9); tap_shape(2^((50-slider7)*0.008)); room_size=shape; built+=1;);
+settings=1+slider1+128*slider3+128*128*slider4+128*128*128*slider8+128*128*256*built;
+dark=2^((slider4-50)/16);
+hands();
+
+@gfx 604 320
+strcpy(#ui_hint,"CC1 Vibrato    Pitch wheel Bend    Shift: fine    Double click: reset");
+ui_begin(604,320,"GUITAR","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
+ui_choice(8,0,0,14,54,288,"Nylon");
+ui_choice(8,1,0,302,54,288,"Steel");
+ui_caption(24,107,"Play");
+ui_choice(10,0,0,70,92,74,"C1 Finger");
+ui_choice(10,1,0,144,92,74,"D1 Pick");
+ui_choice(10,2,0,218,92,74,"E1 Slap");
+ui_choice(10,3,0,292,92,74,"F1 Mute");
+ui_choice(10,4,0,366,92,74,"G1 Harm.");
+ui_choice(10,5,0,440,92,74,"A1 Legato");
+ui_choice(10,6,0,514,92,74,"B1 Slide");
+// A key has chosen another way than the button.
+play!=slider10 ? (ui_color(); ui_box(70+74*play,124,70,3););
+tap_names(145);
+ui_panel(14,160,576,128);
+<? knob(1,50,224,"Position","%.0f %%",0); ?>;
+<? knob(2,122,224,"Hardness","%.0f %%",0); ?>;
+<? knob(3,194,224,"Decay","%.0f %%",0); ?>;
+<? knob(4,266,224,"Damping","%.0f %%",0); ?>;
+<? knob(5,338,224,"Release","%.0f ms",1); ?>;
+<? knob(7,410,224,"Body","%.0f %%",0); ?>;
+<? knob(9,482,224,"Room","%.0f %%",0); ?>;
+<? knob(6,554,224,"Level","%.0f dB",0); ?>;

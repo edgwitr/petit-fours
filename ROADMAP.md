@@ -1,6 +1,6 @@
 # Petit Fours 開発ロードマップ
 
-2026-12-25 更新。第一期の設計課題は完了。第二期は、素材の移設と復元を安定させ、Patisserie の配線と発音管理を見直す。試聴を再開したら Bonbon Piano の C6 から進める。
+2026-12-25 更新。第一期の設計課題は完了。第二期は、素材の移設と復元を安定させ、Patisserie の配線と発音管理を見直す。試聴は作り直した Bonbon Piano から進める。
 
 [第二次全体監査](Design/ProductAudit.md) ｜ [実装履歴](DEVELOPMENT-HISTORY.md#第二次全体監査までの到達点) ｜ [測定結果](GUI-CHECKS.md) ｜ [検査手順](tests/README.md) ｜ [製品と端子](Effects/Recipe.md)
 
@@ -17,7 +17,7 @@
 ## 素材と負荷
 
 - [ ] [分割受信の実測](GUI-CHECKS.md#pantry-の分割受信と移設2026-12-25)を踏まえ、低速の素材庫で最終書込・検証と UI の応答を個別に測る。3 ホストで実ドロップ、一覧の読込失敗、同期停止を検証。途中保存での履歴量も確認する。
-- [ ] [別名保存と混在バンク](GUI-CHECKS.md#別名保存と混在バンク2026-12-25)に続き、未保存曲の初回保存直後の終了と、上書き保存直後に監視前に編集を再開した場合を確認する。Dobos Torte と Patisserie の RPL も標準メニューから取り込む。
+- [ ] [別名保存と混在バンク](GUI-CHECKS.md#別名保存と混在バンク2026-12-25)に続き、未保存曲の初回保存直後の終了と、上書き保存直後に監視前に編集を再開した場合を確認する。Glacerie と Patisserie の RPL も標準メニューから取り込む。
 - [ ] Cream Horn の Cream 波形置換、Rocky Road の Undo、最大長の複数素材と他 FX の編集を新しい一時プロジェクトで再測定。埋め込みと参照で履歴量、戻せた操作数、取り出し時間、RAM を分ける。
 - [ ] 両ラックを別々に起動し、空、軽い FX 24 個、長い遅延、複数 File、交換後で常駐量とブロック時間を比較。全音源は同一条件で和音、発音上限超え、ペダル連打、極端な音域と設定、短いバッファ、96 kHz を測る。
 
@@ -27,12 +27,14 @@
 - [x] [採用名を実装に反映](Effects/Recipe.md)。ファイル名も採用名に統一し、ホストの保存 ID は維持。
 - [ ] [Hand Mixer 統合後](GUI-CHECKS.md#batter-の統合2026-12-25)の Muffin Tin と SugarYeast を実再生し、変調範囲と 3/4 ch の消去を確認する。Egg Separator の分岐を標準ピン操作と比較する。
 - [ ] Checkerboard Cookie の単体とラックを実際のバッファ長で比較。48 / 96 kHz、1/2、60・72・120 BPM と上限の前後で初回タップ、テンポ変更、履歴再利用と狭い幅の表示を確認。Baumkuchen の保持長も調べる。
-- [ ] Madeleine と Palmier の初期音から同じ音色に到達する手数と 8 声の負荷を比較。Chiffon Cake は単体、共通ラック、Sweets 発音部、Patisserie の 4 経路で平滑化・保存・切替を検査。Financier と Crepe Suzette も発音前後の違いを確認する。
+- [ ] Glacerie の負荷対策。2026-12-27 に Linux のコンテナ、48 kHz、512 サンプルで [24 枠の実再生](tests/live_rack.py)を行い、処理が 10.667 ms に間に合わないブロックが 5624 中 423 あった。ほかの作業の後に取り組む。
+- [ ] [Slice の検査](tests/slice_hosts.py)で Patisserie の speed が 1 件失敗する。改名とラック分離より前から出ている。検査の期待値と処理のどちらが古いか調べる。
+- [ ] Shortcake と Palmier の初期音から同じ音色に到達する手数と 8 声の負荷を比較。Custard は単体、共通ラック、Confiserie 発音部、Patisserie の 4 経路で平滑化・保存・切替を検査。Financier と Crepe Suzette も発音前後の違いを確認する。
 
 ## Patisserie と発音管理
 
 - [ ] [Lua の音色](Actions/README.md#patisserie-を-lua-で組む)のうち、画面で編集した音色の書き出しと、素材を入れた Chocolate の並び替えを実機で確認。作成、書き換え、Undo、再読込は合格。
-- [ ] Kitchen Scale の入力と Route to、ペダル、再打鍵、保存再読込、Chiffon Cake 経由の直流、切替の段差と実際の Undo / Redo を確認。
+- [ ] Kitchen Scale の入力と Route to、ペダル、再打鍵、保存再読込、Custard 経由の直流、切替の段差と実際の Undo / Redo を確認。
 - [ ] 通常版と検査用 64 枠版で満杯時の交換、取消、素材とマクロ、保存、履歴、余韻、下流の保持値を照合。Pie Divider の Follow は Song と声別で途中再生・ループ・途中打鍵・再開を比べる。配線図と一覧の使い勝手も確認。
 - [ ] [Gate と CV](Design/Patisserie.md#gate-と-cv-の統合を判断する)。48 / 96 kHz で 5 ms の切れ目、同一サンプルの再打鍵とペダルを使い、平滑前後、声の世代、Cream Puff・Chocolate・Piping Bag・Plate を記録。任意 CV → Plate Gate と Measuring Spoon 経由を試験版で比較し、型としきい値を別々に判断する。
 - [ ] [Notes](Design/Patisserie.md#第二期の設計案-notes-端子)。Keyboard → Voices の直結と切断、型・循環の拒否、保存を先に検査。次に和音生成、同音の逆順離鍵、声の再利用、ペダル、分散、確率、共通クロック、再配線時の消音を試す。単体 Cookie Cutter の MIDI Snap は既存曲で再打鍵を確認。
@@ -51,17 +53,36 @@
 
 ### 物理モデリング
 
-- [ ] **Piano は C6 が先。** [AT と AU〜AX](DEVELOPMENT-HISTORY.md#pudding-piano-c6-の試聴-auax)の評価を引き継ぎ、冒頭 80 ms の平均音量を揃えて最初の 10 ms だけを変える。C6 付近が良かった理由を絞るまで低音の調整は保留。
-- [ ] 次に C5・C7 以上へ広げ、巻線・裸線と 88 鍵の音量、音程、減衰、うなりを実録と比較。AA の E7、MIDI 77〜78、A4 と巻線の高域、C6 の減衰、A6 の 150 ms 付近と弱打、E6 の打鍵、E7 以上の打音を再確認。モノ合成、離鍵、ペダル、和音、《木枯らし》冒頭 14.4 秒のベル感と 8 声超・17 声目も確認する。
-- [ ] [Mallet と打撃モデル](Design/PhysicalModels.md)。4 音板の初期雑音と高次モードの減衰、ばちの離れ方、共鳴管の離調と損失を実録と比較。Piano・Drum と弱打／強打の接触時間を分けて評価。
-- [ ] 保留中の Bow は単音の捕捉・滑り・短音、Cello は C4 冒頭の第 4 倍音、低音の鼻声、左右差、A 線補正の有無、指替えと返弓を比較。Prelude の高域の異音は単音・持続でも調べ、運指最適化はその後。
-- [ ] 励振器と共鳴体の双方向結合を保ち、Guitar の弦と指・ピックの離れ方、Flute・Clarinet・Brass の息の強弱、管端反射と音のつながりを比較する。
+- [x] [作り直した Piano](DEVELOPMENT-HISTORY.md#piano-の作り直し2026-12-26)は《木枯らし》で 90 点。直すときも全鍵共通の式を変え、音域ごとの補正は足さない。
+- [ ] [独奏 8 曲](Examples/README.md#bonbon-の独奏)を楽器ごとに採点する。楽器の音と演奏（CC、テンポ）を分けて評価する。
+- [x] Violin は音を変えなくてよい評価。
+- [x] Violin はスピッカートを含む全奏法が言うことなしの評価。開発はここで止め、使いながら見つけた点だけ直す。
+- [ ] 擦弦の奏法を鍵で選んだときの印を実画面で確認する。
+- [x] 金管のフォルティシモは Triomphe で完璧の評価。Clarinet と Timpani も完了。
+- [x] Piano は完成の評価。
+- [x] Harpsichord は文句なしの評価。
+- [x] Guitar の Nylon は及第点。
+- [x] Guitar の Steel は及第点。指弾きの音は両方の弦とも変えない。
+- [x] Guitar のピックは Reel で 100 点。音を変えない。
+- [x] Guitar の指弾きは完璧の評価。音を変えない。スラップとミュートの雑音の量も決まった。
+- [x] Guitar の胴を叩く音は OK の評価。
+- [x] [Violin・Viola・Cello の胴を叩く音](DEVELOPMENT-HISTORY.md#弦楽器の胴を叩く2026-12-27)は実用に足る評価。
+- [x] [Contrabass](DEVELOPMENT-HISTORY.md#contrabass2026-12-27) を Walk で試聴する。
+- [x] [Electric と Bass](DEVELOPMENT-HISTORY.md#electric-と-bass2026-12-27) は言うことなしの評価。
+- [x] [Guitar のハーモニクス](DEVELOPMENT-HISTORY.md#ギターのハーモニクス2026-12-27)は OK の評価。
+- [ ] [Saxophone](DEVELOPMENT-HISTORY.md#saxophone2026-12-27) を Dusk で試聴する。
+- [ ] 96 kHz で Saxophone が約 3 dB 大きくなる放射の計算を直す。評価済みの管楽器の音も動くので、試聴と一緒に進める。
+- [ ] 生のドラム（キック、スネア、シンバル）を作る。
+- [ ] 次の楽器の候補にハンマーダルシマー。
+- [ ] [Cello の噛みと引き継ぎ](DEVELOPMENT-HISTORY.md#cello-の噛みと引き継ぎ2026-12-26)は、CC なしの PreludePlain で目標の 70 点。全 CC の Prelude は採点待ち。
+- [ ] [Violin・Viola](DEVELOPMENT-HISTORY.md#独奏曲と擦弦の音量差2026-12-26) は Bourree と Sarabande で試聴する。Viola は実録がなく、胴の特性は推定。音量を揃える仕組みが良ければ Cello にも使う。
+- [ ] 保留中の Bow は単音の捕捉・滑り・短音を比較。
 
 ### FX とラックの聴感
 
 - [ ] キックとベースで Cotton Candy の Center・Q・余韻・ピーク、Fudge の Instant 3/4 と Duck のクリックと Release を比較。
 - [ ] 音量を揃えたドラムと長い残響で Marshmallow・Nanaimo Bar のアタック、余韻、ノイズと初期値を確認。3 Band は漏れ、低域圧縮と高域歪みの境界、切替のクリックを確認。
-- [ ] Key Pump の検出漏れ、MIDI Pump の連打、Molasses Cookie の再始動、Beat Pump / Gate の拍頭と変調量、Curve Sweep の音量差を確認。
+- [ ] Key Pump の検出漏れ、MIDI Pump の連打、Taffy の再始動、Beat Pump / Gate の拍頭と変調量、Curve Sweep の音量差を確認。
 - [ ] Churro の強い Fold と自由描画で端点ゼロ、高域の折り返し、編集時のクリックを比べる。High Band Drive は音量を揃えて原音と比較。
 
 ## 設備・別環境が必要な検査
@@ -75,10 +96,10 @@
 
 | 用途 | 最初の比較 |
 | --- | --- |
-| 時間操作と歪み | ShaperBox・Gross Beat の時間操作を音量変調と分ける。RC-20・Faturator・Decapitator・Saturn 系は Flan、Peanut Brittle、Swiss Roll、Pavlova と帯域別ラックを先に試す |
-| フィルターと位相 | Ladder・Nonlinear Filter と Chiffon Cake の共振・自己発振、Phase Distortion の入力依存を試聴 |
+| 時間操作と歪み | ShaperBox・Gross Beat の時間操作を音量変調と分ける。RC-20・Faturator・Decapitator・Saturn 系は Flan、Peanut Brittle、Swiss Roll、Angel Cake と帯域別ラックを先に試す |
+| フィルターと位相 | Ladder・Nonlinear Filter と Custard の共振・自己発振、Phase Distortion の入力依存を試聴 |
 | 既存 FX の拡張 | Ensemble、Dual Delay、Channel Mixer、3-Band EQ を Trifle、Millefeuille、Lunettes、Financier で比較。Slice EQ・Carve EQ は ReaEQ で不足する編集を確認 |
-| 計算量と遅延の大きい候補 | Baked Alaska の 4 経路 True Stereo、Filter Table の応答補間、Supermassive 系の拡散、Soothe2 系の共振抑制、Gullfoss 系の自動補正を個別に計測 |
+| 計算量と遅延の大きい候補 | Madeleine の 4 経路 True Stereo、Filter Table の応答補間、Supermassive 系の拡散、Soothe2 系の共振抑制、Gullfoss 系の自動補正を個別に計測 |
 
 ## リリース前
 

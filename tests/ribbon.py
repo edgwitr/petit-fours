@@ -15,7 +15,7 @@ qa_y=(112+(qa_frame==5 ? 25 : qa_frame==10 ? -25 : 0))*qa_s;
     trial.muted('Panel',[fx_block('ribbon-panel-check.jsfx','-','')])
     sys.exit()
 
-for stem in ('cotton-candy', 'dobos-torte', 'sweets'):
+for stem in ('cotton-candy', 'glacerie'):
     code = probe_source((fx/(stem+'.jsfx')).read_text(), 'desc:Cotton Candy QA '+stem)
     if stem != 'cotton-candy':
         # Configure the actual host before its first routing plan.
@@ -26,9 +26,8 @@ for stem in ('cotton-candy', 'dobos-torte', 'sweets'):
   qa_started=1;
 );
 ''', 1)
-        # Measure at the rack boundary, before Sweets's output saturation.
         start = 'box.pf_box_render'
-        inputs = 'yl=qa_in; yr=0;' if stem=='sweets' else 'spl0=qa_in; spl1=0;'
+        inputs = 'spl0=qa_in; spl1=0;'
         outputs = 'qa_y=box.left; qa_r=box.right;'
     else:
         start = 'fx.pf_ribbon'

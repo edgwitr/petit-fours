@@ -3,9 +3,9 @@ local root=debug.getinfo(1,'S').source:match('^@(.+[/\\])')
 local media=dofile(root..'media.lua')
 local M={}
 local multi='Multisampler - Rocky Road'
-local convolution='Convolution Reverb / IR - Baked Alaska'
-local racks={['Rack Synth - Sweets']='sweets',['Modular synth - Patisserie']='patisserie',
-  ['Stereo FX rack - Dobos Torte']='dobos-torte'}
+local convolution='Convolution Reverb / IR - Madeleine'
+local racks={['Rack Synth - Confiserie']='confiserie',['Modular synth - Patisserie']='patisserie',
+  ['Stereo FX rack - Glacerie']='glacerie'}
 local titles={[convolution]=true,[multi]=true,['Sampler - Truffle']=true,['Granular Sampler - Rice Pudding']=true}
 local function read(path,max)
   local f <close> = assert(io.open(path,'rb'))
@@ -154,26 +154,26 @@ local function convertIR(data,folder,dir,put,pack)
 end
 
 local function convertRack(data,host,folder,dir,put,pack)
-  local tail=''
-  if host~='patisserie' then data,tail=convertIR(data,folder,dir,put,pack) end
-  local parts,at={},1
-  if host~='dobos-torte' then
-    local valid=media.rack(data,function(path,n,hz,ch,start,last)
-      local file=path and assert(relative(path,folder),'External sample: import into Pantry first')
-      if pack and path then
-        local tape,_,channels=fromWave(dir..file,file)
-        assert(channels==ch and tape:sub(1,8)==string.pack('<ff',-n,hz),'Changed sample')
-        parts[#parts+1]=data:sub(at,start-1)..string.pack('<fff',-n,hz,ch)..tape:sub(9)
-        at=last
-      elseif not pack and not path then
-        local link=folder..'/'..store(dir,put,data:sub(start+12,last-1),hz,ch)
-        parts[#parts+1]=data:sub(at,start-1)..string.pack('<fffs4',-n,hz,ch,link)..string.rep('\0',-#link%4)
-        at=last
-      end
-    end)
-    assert(valid or not data:find(string.pack('<f',-1801),1,true),'Invalid rack bank')
+  if host=='glacerie' then
+    local body,tail=convertIR(data,folder,dir,put,pack)
+    return body..tail
   end
-  return table.concat(parts)..data:sub(at)..tail
+  local parts,at={},1
+  local valid=media.rack(data,function(path,n,hz,ch,start,last)
+    local file=path and assert(relative(path,folder),'External sample: import into Pantry first')
+    if pack and path then
+      local tape,_,channels=fromWave(dir..file,file)
+      assert(channels==ch and tape:sub(1,8)==string.pack('<ff',-n,hz),'Changed sample')
+      parts[#parts+1]=data:sub(at,start-1)..string.pack('<fff',-n,hz,ch)..tape:sub(9)
+      at=last
+    elseif not pack and not path then
+      local link=folder..'/'..store(dir,put,data:sub(start+12,last-1),hz,ch)
+      parts[#parts+1]=data:sub(at,start-1)..string.pack('<fffs4',-n,hz,ch,link)..string.rep('\0',-#link%4)
+      at=last
+    end
+  end)
+  assert(valid or not data:find(string.pack('<f',-1801),1,true),'Invalid rack bank')
+  return table.concat(parts)..data:sub(at)
 end
 
 local function convertMap(data,folder,dir,put,pack)
@@ -223,7 +223,7 @@ function M.convert(src,dest,dataDir,folder,pack,custom)
       assert(header:sub(-#suffix)==suffix)
       local slots=header:sub(1,-#suffix-1)
       -- REAPER stores the amp_models file selector as a quoted name in the slider row.
-      local selector=({[convolution]=5,['dobos-torte']=12,sweets=15})[racks[product] or product]
+      local selector=({[convolution]=5,glacerie=12})[racks[product] or product]
       if selector then
         local before,after=slots:match('^([^"]*)"[^"%c]*"([^"]*)$')
         if before then
@@ -242,7 +242,7 @@ function M.convert(src,dest,dataDir,folder,pack,custom)
         data=convertRack(data,racks[product],folder,dir,put,pack)
       elseif product==convolution then
         local prefix,tail=convertIR(data,folder,dir,put,pack)
-        assert(prefix=='','Invalid Baked Alaska state')
+        assert(prefix=='','Invalid Madeleine state')
         data=tail
       elseif product==multi then
         data=convertMap(data,folder,dir,put,pack)
@@ -281,7 +281,7 @@ local function references(rpp,folder)
   local files={}
   for line in f:lines() do
     local fx=line:match('^%s*<JS "?petit%-fours[/\\]([%a-]+)%.jsfx"?%s')
-    if fx=='truffle' or fx=='rice-pudding' or fx=='rocky-road' or fx=='patisserie' or media.irHosts[fx] then
+    if fx=='truffle' or fx=='rice-pudding' or fx=='rocky-road' or fx=='confiserie' or fx=='patisserie' or media.irHosts[fx] then
       assert(f:read('l'))
       assert(assert(f:read('l')):match('^%s*>%s*$'))
       if assert(f:read('l')):match('^%s*<JS_SER%s*$') then
@@ -290,15 +290,10 @@ local function references(rpp,folder)
           local file=relative(path,folder)
           if file then files[file]=true end
         end
-        if media.irHosts[fx] or fx=='patisserie' then
-          local data=media.decode(f:lines())
-          if media.irHosts[fx] then
-            local path,body=media.irLink(data)
-            collect(path)
-            if not body and fx=='sweets' then body=select(2,media.impulse(data)) end
-            data=body or data
-          end
-          if fx=='sweets' or fx=='patisserie' then media.rack(data,collect) end
+        if media.irHosts[fx] then
+          collect((media.irLink(media.decode(f:lines()))))
+        elseif fx=='confiserie' or fx=='patisserie' then
+          media.rack(media.decode(f:lines()),collect)
         elseif fx=='rocky-road' then
           media.multisample(media.decode(f:lines()),function(path,n)
             if n<0 then collect(path) end

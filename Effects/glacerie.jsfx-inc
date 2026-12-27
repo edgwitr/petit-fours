@@ -1,0 +1,303 @@
+// Patch[8120]: version, three parallel link bits (AB, BC, CD), split controls,
+// 24 FX records at +8, four lists of six IDs at +296,
+// six modulator headers at +320 and four parallel weights at +340. At +344 each ID
+// owns a mode and three more value/source/depth triples.
+// Sources[15]: none, macros 1..8, modulators 9..14. State[pf_box_cells()]
+// follows FX identity, so moving a chorus preserves its delay line.
+@init
+function pf_box_set(p,id,t) local(j,q,e) (
+  q=pf_box_row(p,id); e=pf_box_extra(p,id);
+  memset(pf_box_more(p,id,0),0,36);
+  memset(e,0,10); e[0]=pf_mode_default(t);
+  pf_pool_reset(q,12,1);
+  j=0; loop(6,pf_box_field(p,id,j)[0]=pf_box_default(t,j); j+=1;);
+  t==55 ? pf_transfer_init(pf_box_curve(p,id));
+  q[0]=t;
+);
+function pf_lane_count(lane) (pf_order_count(lane,6););
+function pf_lane_add(p,lane,t) local(id,n) (
+  id=pf_pool_free(p+8,12,1,24);
+  n=pf_order_tail(lane,6,id);
+  n>=0 && t>=1 && t<=pf_fx_count() && t==floor(t) ? (
+    pf_box_set(p,id,t); lane[n]=id;
+  ) : 0;
+);
+function pf_lane_edit(p,lane,other,i,cmd) local(id) (
+  cmd==1 || cmd==2 ? pf_order_move(lane,6,i,cmd==1 ? -1 : 1) :
+  cmd==3 ? pf_order_send(lane,other,6,i) :
+  cmd==4 ? (
+    id=pf_order_remove(lane,6,i);
+    id ? (pf_pool_clear(pf_box_row(p,id),12,1); memset(pf_box_extra(p,id),0,10); memset(pf_box_more(p,id,0),0,36););
+    id;
+  ) : 0;
+);
+function pf_box_patch(p,n) local(a,b,r,i) (
+  memset(p,0,pf_box_size()); memset(pf_box_weights(p),1,4);
+  a=pf_box_lane(p,0); b=pf_box_lane(p,1);
+  n<4 ? (pf_box_mod(p,0,1); pf_box_mod(p,1,1); p[324]=0.6; p[325]=1;);
+  n==1 ? (
+    pf_lane_add(p,a,1); pf_lane_add(p,a,2);
+    p[11]=1; p[12]=0.31; p[17]=2; p[18]=-0.5;
+    p[26]=9; p[27]=0.23;
+  ) : n==2 ? (
+    pf_lane_add(p,a,5); pf_lane_add(p,b,2); pf_lane_add(p,b+6,3);
+    p[1]=2;
+    p[11]=1; p[12]=0.35; p[35]=10; p[36]=0.42;
+    p[29]=2; p[30]=0.5;
+  ) : n==3 ? (
+    pf_lane_add(p,a,4); pf_lane_add(p,a,1); pf_lane_add(p,b,5);
+    p[11]=1; p[12]=0.24; p[23]=9; p[24]=0.24; p[35]=2; p[36]=0.42;
+  ) : n==5 ? (
+    pf_lane_add(p,a,15); pf_lane_add(p,b,13); pf_lane_add(p,b+6,14); pf_lane_add(p,b+12,12);
+    p[1]=2; p[11]=1; p[12]=0.45;
+    p[29]=2; p[30]=0.55; p[41]=3; p[42]=0.55;
+    p[50]=4; p[51]=0.45;
+  ) : n==6 ? (
+    pf_lane_add(p,a,10); pf_lane_add(p,b,18); pf_lane_add(p,b+6,17);
+    p[344]=1; p[10]=1/3; p[13]=7/11;
+    p[345]=log(5)/log(400); p[348]=log(10.5)/log(40);
+    p[17]=1; p[18]=-1; p[23]=2; p[24]=0.4; p[28]=0.55;
+  ) : n==7 ? (
+    pf_lane_add(p,a,22); pf_lane_add(p,b,19); pf_lane_add(p,b+6,21);
+    pf_lane_add(p,b+12,24); p[1]=2;
+    p[11]=1; p[12]=0.5; p[26]=2; p[27]=0.35;
+    p[35]=3; p[36]=0.45; p[47]=4; p[48]=0.4;
+  ) : n==8 ? (
+    pf_lane_add(p,a,20); pf_lane_add(p,b,23); pf_lane_add(p,b+6,24);
+    p[13]=0.1; p[14]=1; p[15]=0.55;
+    p[26]=2; p[27]=0.55; p[356]=3; p[357]=0.55;
+    p[35]=4; p[36]=0.45;
+  ) : n==9 ? (
+    pf_lane_add(p,a,29); pf_lane_add(p,b,26); pf_lane_add(p,b+6,28); pf_lane_add(p,b+12,31);
+    p[10]=0.5; p[11]=1; p[12]=0.42;
+    p[25]=0.8; p[26]=2; p[27]=-0.55;
+    p[37]=0.65; p[38]=3; p[39]=-0.55;
+    p[49]=0; p[50]=4; p[51]=1;
+  ) : n==10 ? (
+    pf_lane_add(p,a,34); pf_lane_add(p,b,35); pf_lane_add(p,b+6,41); pf_lane_add(p,b+12,39);
+    p[1]=2;
+    p[16]=0.12; p[17]=1; p[18]=0.55;
+    p[28]=0.1; p[29]=2; p[30]=0.65;
+    p[40]=0.1; p[41]=3; p[42]=0.7;
+    p[50]=4; p[51]=1;
+  ) : n==11 ? (
+    pf_lane_add(p,a,45); pf_lane_add(p,b,43); pf_lane_add(p,b+6,44); pf_lane_add(p,b+12,47);
+    p[11]=1; p[12]=0.46;
+    p[22]=0; p[23]=2; p[24]=1;
+    p[34]=0.22; p[35]=3; p[36]=0.68;
+    p[52]=0.08; p[53]=4; p[54]=0.6;
+  ) : n==12 ? (
+    // Stepped Filter: Muffin Tin A x Macro 1 -> Custard, Pastry Brush C -> resonance.
+    pf_lane_add(p,a,1);
+    pf_box_mod(p,0,2); pf_box_mod(p,1,4); pf_box_mod(p,2,3);
+    p[10]=0.53; p[11]=10; p[12]=0.37;
+    p[13]=0.3; p[14]=11; p[15]=0.2;
+  ) : n==13 || n==14 || n==17 || n==18 ? (
+    // One beat of Pastry Brush gain recovery or one open/closed Muffin Tin pair.
+    pf_lane_add(p,a,8);
+    pf_box_mod(p,0,n==14 ? 2 : 3);
+    pf_box_header(p,0)[1]=3/63;
+    r=pf_box_record(p,0);
+    p[11]=9;
+    n!=14 ? (
+      pf_box_header(p,0)[2]=max(0,n-16);
+      p[10]=1; p[12]=-0.9;
+      i=0; loop(64,r[4+i]=max(0,1-i/48)^2; i+=1;);
+    ) : (
+      p[10]=p[12]=0.5;
+      r[3]=2; r[4]=1; r[5]=-1;
+    );
+  ) : n==15 ? (
+    // High Band Drive: keep bass and mids dry, add softened peaks above 3.6 kHz.
+    p[7]=1;
+    pf_lane_add(p,a+12,55);
+    p[16]=0.4;
+  ) : n==16 || n==19 ? (
+    // Soft to Fold: Macro 1 blends Soft into Fold.
+    pf_lane_add(p,a,55);
+    n==19 ? (
+      r=pf_box_curve(p,1);
+      pf_transfer_seed(r,1,4); pf_transfer_seed(r,2,1);
+    );
+    r=pf_box_field(p,1,3); r[1]=1; r[2]=1;
+  );
+  p[0]=pf_box_version();
+);
+// The same fixed records precede host-specific sections in both racks.
+function pf_box_file_fixed(p,fallback) local(n) (
+  n=pf_box_main_size();
+  file_avail(0)<0 ? file_mem(0,p,n) : (
+    file_mem(0,p,n)!=n || !pf_box_valid(p) ? pf_box_patch(p,fallback);
+  );
+  pf_box_file_mods(p);
+  pf_box_file_layers(p);
+);
+// Sum the primary and optional layers before clamping once.
+function pf_box_mixed(v,extra,src) local(value) (
+  value=v[0];
+  v[1] ? value+=src[max(0,min(14,floor(v[1])))]*v[2];
+  extra[0] ? value+=pf_layer_sum(extra,src,14);
+  max(0,min(1,value));
+);
+// 24 fixed slots. The first 512 cells of each hold small DSP state.
+// Five stereo rings cover four lane joins and the global dry signal. A sixth holds the key's
+// peaks and its waveform. Each is long enough for 24 Lava Cakes in a row.
+function pf_ring() (1160;);
+function pf_box_ring(st,i) (st+576+2*pf_ring()*i;);
+function pf_slot(st,id) (pf_box_ring(st,6)+id*320512;);
+function pf_box_cells() (pf_slot(0,24););
+function pf_echo_limit() (min(160000,ceil(8*srate)+2););
+function pf_box_uses_file(q) (!q[1] && pf_fx_ir(q[0]) && pf_fx_model_value(q[2]););
+function pf_box_plan(p,st,src) local(i,j,q,n,peak,first,total,links,lane,external) (
+  links=pf_box_links(p,p[7]);
+  st[13]=0; st[15]=links;
+  // After the modulator list: four filter states, two coefficients and targets.
+  p[7] ? (
+    st[530]=pf_band_coeff(pf_low_split(p[2]));
+    st[531]=pf_band_coeff(pf_high_split(p[3]));
+    !st[511] ? (
+      memset(st+524,0,4);
+      st[528]=st[530]; st[529]=st[531];
+    );
+  );
+  st[511]!=p[7] ? (
+    i=0; loop(4,st[6+i]=pf_box_weight(p,i,p[7]); i+=1;);
+    st[511]=p[7];
+  );
+  i=first=peak=total=0;
+  loop(4,
+    lane=pf_box_lane(p,i); n=j=0;
+    lane[0] ? st[15]=1;
+    while(j<6 && lane[j]) (
+      q=pf_box_row(p,lane[j]);
+      !q[1] ? (
+        n+=pf_fx_latency(q[0]);
+        pf_box_uses_file(q) ? st[13]=1;
+        (pf_fx_key(q[0])==2 || (pf_fx_key(q[0])==1 && pf_box_extra(p,lane[j])[0])) ? external=1;
+      );
+      j+=1;
+    );
+    peak=max(peak,n); st[496+i]=n;
+    !(links & (1<<i)) ? (
+      loop(i-first+1,st[496+first]=peak-st[496+first]; first+=1;);
+      total+=peak; peak=0;
+    );
+    i+=1;
+  );
+  // No lanes and no parallel joins: discard stale delay ages once per block.
+  !st[15] ? (st[12]=0; memset(st+506,0,5););
+  pf_box_clock(p,st,src);
+  st[500]=total; st[10]=external;
+  total;
+);
+function pf_box_align(st,i,x,y) (
+  this.pf_align(pf_box_ring(st,i),pf_ring(),st+501+i,st+506+i,st[496+i],x,y);
+);
+// Call on the rack instance after processing, with the unprocessed input.
+function pf_box_mix(st,x,y,wet) instance(left,right) (
+  this.dry.pf_box_align(st,4,x,y);
+  left=pf_fade(this.dry.left,left,wet);
+  right=pf_fade(this.dry.right,right,wet);
+);
+function pf_box_audio(p,st,src,size,k,l,r)
+instance(left,right)
+local(extra,i,id,lane,j,q,b,t,a,d,w,f,x,y,z,buf,u,v,al,ar,links,idx,weight,total,gl,gr,joined,e,mode,h1,h2,h3,step,elapsed,lag,keypos,keys,detector,slot,fresh,gain,trim,warm,hard,pole,makeup) (
+  // Key peaks follow the latency of preceding drive stages, even across joins.
+  elapsed=0;
+  st[10] ? (
+    keypos=st[11]; keys=pf_box_ring(st,5); keys[keypos]=pf_peak(spl2,spl3);
+    keys[pf_ring()+keypos]=(spl2+spl3)*0.5;
+    st[11]=pf_advance(keypos,pf_ring()); st[12]=min(pf_ring(),st[12]+1);
+  ) : st[12]=0;
+  // Each maximal connected run shares one input. Close the run before
+  // starting the next serial stage. Capture all links once per sample.
+  links=pf_box_links(p,st[511]);
+  st[511] ? (
+    st[528]+=k*(st[530]-st[528]);
+    st[529]+=k*(st[531]-st[529]);
+    split.pf_three_band(st+524,l,r,st[528],st[529]);
+  );
+  idx=0; lane=pf_box_lane(p,0);
+  gl=l; gr=r; al=ar=total=0;
+  loop(4,
+    x=gl; y=gr; lag=elapsed;
+    st[511] && idx<3 ? (
+      x=idx==0 ? split.ll : idx==1 ? split.ml : split.hl;
+      y=idx==0 ? split.lr : idx==1 ? split.mr : split.hr;
+    );
+    j=0;
+    while(j<6 && lane[j]) (
+      id=max(0,min(23,floor(lane[j])-1));
+      q=pf_box_row(p,id+1); b=st+16+id*20; t=q[1] ? 0 : q[0];
+      // Reusing a removed ID starts fresh even for the same FX type.
+      fresh=t!=b[0] || q[11]!=b[19];
+      fresh ? (
+        memset(b,0,20); b[0]=t; b[1]=1; b[19]=q[11];
+        b[15]=pf_fx_extended(t);
+      );
+      t ? (
+        f=b[1] ? 1 : k; b[1]=0;
+        extra=pf_box_more(p,id+1,0);
+        a=b[2]+=f*(pf_box_mixed(q+2,extra+0,src)-b[2]);
+        d=b[3]+=f*(pf_box_mixed(q+5,extra+6,src)-b[3]);
+        w=b[4]+=f*(pf_box_mixed(q+8,extra+12,src)-b[4]);
+        e=pf_box_extra(p,id+1); mode=e[0];
+        b[15] ? (
+          h1=b[16]+=f*(pf_box_mixed(e+1,extra+18,src)-b[16]);
+          h2=b[17]+=f*(pf_box_mixed(e+4,extra+24,src)-b[17]);
+          h3=b[18]+=f*(pf_box_mixed(e+7,extra+30,src)-b[18]);
+        );
+        u=x; v=y; slot=pf_slot(st,id);
+        <? include("recipe.jsfx-inc");
+           rack_pass=2; include("recipe-rack.jsfx-inc"); rack_pass=0;
+        ?>
+        0;
+        x=pf_fade(x,u,w); y=pf_fade(y,v,w);
+      );
+      j+=1;
+    );
+    st[500] ? (
+      align.pf_box_align(st,idx,x,y); x=align.left; y=align.right;
+    ) : st[506+idx]=0;
+    joined=links & (1<<idx);
+    st[6+idx]+=k*(pf_box_weight(p,idx,st[511])-st[6+idx]);
+    weight=joined || (links & ((1<<idx)>>1)) ? st[6+idx] : 1;
+    al+=x*weight; ar+=y*weight; total+=weight;
+    !joined ? (
+      elapsed=lag+st[496+idx];
+      st[511] && idx==2 ? total=1;
+      gl=total>0 ? al/total : 0;
+      gr=total>0 ? ar/total : 0;
+      al=ar=total=0;
+    );
+    lane+=6; idx+=1;
+  );
+  left=gl; right=gr;
+);
+// Both hosts keep modulation running even when no audio lane is present.
+// A newly reset rack can wait for a live File build. Keep the dry ring
+// running, then start the cold slots near the end of a fresh block.
+function pf_box_start(st) (
+  st[541]<0 ? (
+    st[13] && (ir_read || ir_work) ? st[541]=-2 : (
+      st[541]==-2 && ir_live ? (
+        st[541]=max(0,samplesblock-64);
+        st[542]=ceil(srate*0.005);
+      ) : st[541]=0;
+    );
+  );
+);
+function pf_box_render(p,st,src,size,k,l,r,dry_l,dry_r,wet) instance(left,right) (
+  st[15] ? (
+    st[541]==-2 || st[541]>0 ? (
+      st[541]>0 ? st[541]-=1;
+      left=right=wet=0;
+    ) : (
+      this.pf_box_audio(p,st,src,size,k,l,r);
+      st[542]>0 ? (wet*=1-st[542]/ceil(srate*0.005); st[542]-=1;);
+    );
+    this.pf_box_mix(st,dry_l,dry_r,wet);
+  ) : (
+    left=pf_fade(dry_l,l,wet); right=pf_fade(dry_r,r,wet);
+  );
+);

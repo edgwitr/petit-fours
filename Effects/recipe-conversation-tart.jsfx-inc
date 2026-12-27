@@ -12,7 +12,7 @@ field(3,4,"Key",53,0);
 field(4,5,"Output",67,0);
 _suppress=rack_pass!=2;
 ?>
-detector=st[10] && st[12]>lag ? st[4912+(keypos-lag+400)%400] : 0;
+detector=st[10] && st[12]>lag ? keys[pf_ring()+(keypos-lag+pf_ring())%pf_ring()] : 0;
 unit.pf_vocoder(slot,x,y,pf_fx_carrier_value(a),pf_fx_release_value(d),pf_fx_percent_value(w),pf_fx_percent_value(h1),pf_fx_trim_value(h2),detector);
 u=unit.left; v=unit.right; w=1;
 <? _suppress=0; finish(); ?>

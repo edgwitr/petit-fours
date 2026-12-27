@@ -67,7 +67,7 @@ gfx_printf("Compression  %d / %d    Neutral / stereo error %.9f",passed,total,er
 gfx_x=15; gfx_y=68; gfx_printf("Failed%s",#errors);
 ''')])
 
-for stem in ('dobos-torte','sweets'):
+for stem in ('glacerie',):
     code = probe_source((fx/(stem+'.jsfx')).read_text(),'desc:Dynamics QA '+stem)
     # Let the actual host configure, smooth and process both slots.
     code = code.replace('@block','''@block
@@ -78,11 +78,11 @@ for stem in ('dobos-torte','sweets'):
   qa_started=1;
 );
 ''',1)
-    inputs = 'yl=qa_x; yr=-qa_x/2;' if stem=='sweets' else 'spl0=qa_x; spl1=-qa_x/2;'
+    inputs = 'spl0=qa_x; spl1=-qa_x/2;'
     code = code.replace('box.pf_box_render(','''qa_n=floor(srate/3);
 qa_x=qa_i<qa_n ? pf_gain(-48) : pf_gain(-6);
 '''+inputs+'\nbox.pf_box_render(',1)
-    # -48 -> -42 -> -40.2, -6 -> -12 -> -13.92. For DC only the low band remains. Measure before Sweets's ceiling.
+    # -48 -> -42 -> -40.2, -6 -> -12 -> -13.92. For DC only the low band remains. Measure before Confiserie's ceiling.
     code = code.split('@gfx')[0]+'''
 spl0=spl1=0;
 qa_i<2*qa_n ? (

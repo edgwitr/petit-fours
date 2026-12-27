@@ -16,7 +16,7 @@ local function write(name,bytes)
   assert(f:write(bytes))
 end
 local suffix=samplers and '-sampler-check.jsfx' or '-walls-check.jsfx'
-local hosts=samplers and {'truffle','rice-pudding','rocky-road','patisserie','sweets'} or {'baked-alaska','dobos-torte','sweets'}
+local hosts=samplers and {'truffle','rice-pudding','rocky-road','patisserie','confiserie'} or {'madeleine','glacerie'}
 for _,host in ipairs(hosts) do
   local name=host..suffix
   assert(read(path):find(name,1,true) and read(dir..'Effects/'..name):find('gmem='..scope,1,true))
@@ -51,7 +51,7 @@ local function canonical(text)
   -- Use canonical FX names in a separate copy for the product RPP scanner.
   for _,host in ipairs(hosts) do
     local n
-    text,n=text:gsub(host..suffix:gsub('(%W)','%%%1'),'petit-fours/'..host..'.jsfx')
+    text,n=text:gsub((host..suffix):gsub('%W','%%%0'),'petit-fours/'..host..'.jsfx')
     assert(n>=1)
   end
   return text
@@ -69,6 +69,7 @@ local function render()
 end
 local function samples()
   local mixed=r.file_exists(dir..'mixed')
+  if mixed then hosts[6]='glacerie' end
   local files=mixed and 4 or r.file_exists(dir..'ice') and 3 or 2
   local moved=not r.file_exists(dir..'Original.wav')
   if moved then
@@ -89,13 +90,13 @@ local function samples()
     log[1]='Watcher retried unreadable RPP during editing'
     local n,restored=pantry.project(copy)
     assert(n==files and restored==0)
-    report('5 offline hosts, %d files restored',files)
+    report('%d offline hosts, %d files restored',#hosts,files)
   else
     set(960,1)
     while get(973)~=1 or get(974)~=1 do coroutine.yield() end
     report('Both rack drops cancelled and slots freed')
     set(960,2)
-    while not ready(3) or mixed and get(955)~=1 do coroutine.yield() end
+    while not ready(3) do coroutine.yield() end
     if mixed then
       local tickets={}
       for i=0,5 do
@@ -115,9 +116,9 @@ local function samples()
     for i=1,4 do coroutine.yield() end
     r.OnStopButtonEx(project)
     coroutine.yield()
-    assert(ready(3) and (not mixed or get(955)==1),'Starting transport lost a drop')
+    assert(ready(3),'Starting transport lost a drop')
     set(960,2)
-    report('%d pending drops survived playback start',mixed and 6 or 5)
+    report('%d pending drops survived playback start',#hosts)
   end
   while not ready(2) do tick() coroutine.yield() end
   set(960,0)
@@ -134,17 +135,17 @@ local function run()
   while not ready(1) do coroutine.yield() end
   -- Force reselection after one slice in each occupied slot.
   local tickets={}
-  for i=0,2 do
+  for i=0,#hosts-1 do
     tickets[i]=get(4+i*1154048)
     assert(tickets[i]~=0)
     tick()
   end
   set(953,1)
-  for i=0,2 do
+  for i=0,#hosts-1 do
     local b=i*1154048
     while get(b+4)==tickets[i] or get(b+5)~=1 do coroutine.yield() end
   end
-  report('3 new tickets after mid-transfer reselection')
+  report('2 new tickets after mid-transfer reselection')
   write('pending.rpp',save())
   local count,max,total=0,0,0
   while not ready(2) do
@@ -156,7 +157,7 @@ local function run()
     count=count+1
     coroutine.yield()
   end
-  report('3 hosts: %d ticks, %.3f ms total, %.3f ms max',count,total,max)
+  report('2 hosts: %d ticks, %.3f ms total, %.3f ms max',count,total,max)
   write('collect.rpp',canonical(save()))
   local at=now()
   assert(pantry.project(dir..'collect.rpp')==1)

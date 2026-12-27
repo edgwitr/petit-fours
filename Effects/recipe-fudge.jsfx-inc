@@ -20,7 +20,7 @@ option(2,"Instant 3/4");
 hidden_in(3,2);
 _suppress=rack_pass!=2;
 ?>
-detector=mode ? (st[10] && st[12]>lag ? st[4512+(keypos-lag+400)%400] : 0) : pf_peak(x,y);
+detector=mode ? (st[10] && st[12]>lag ? keys[(keypos-lag+pf_ring())%pf_ring()] : 0) : pf_peak(x,y);
 b[5]=pf_press(b[5],detector,48*(a-1),1-1/(1+11*d),pf_press_attack(mode,0.0002*400^h1),pf_slew(0.02*40^h2));
 b[14]=b[5];
 z=pf_gain(24*h3-12-b[5]); u=x*z; v=y*z;

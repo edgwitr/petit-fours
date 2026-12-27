@@ -6,6 +6,7 @@ import io
 import json
 import math
 from pathlib import Path
+import shutil
 import struct
 import subprocess
 import sys
@@ -64,7 +65,7 @@ with tempfile.TemporaryDirectory() as folder:
     session, = (folder/'S').iterdir()
     for name, values in ('Old', '88 35'), ('New', '40 35'):
         text = (session/name/'Render.RPP').read_text()
-        assert f'<JS "bonbon-piano.jsfx" ""\n        {values}\n' in text
+        assert f'<JS "<Project>/bonbon-piano.jsfx" ""\n        {values}\n' in text
         assert (session/name/'Effects/bonbon-piano.jsfx').is_file()
         ticks = [int(line.split()[1]) for line in text.splitlines() if line.startswith('        E ')]
         assert sum(ticks) == 2*3.5*960
@@ -74,6 +75,8 @@ with tempfile.TemporaryDirectory() as folder:
         assert same.returncode and 'No difference' in same.stderr
     refuses(lambda: listen.mix(session), 'in REAPER first')
     tone(session/'Old/Render.wav', [(.125, 130.8, .1), (3.625, 261.6, .1)], 8)
+    shutil.copy(session/'Old/Render.wav', session/'New/Render.wav')
+    refuses(lambda: listen.mix(session), 'identical')
     tone(session/'New/Render.wav', [(.125, 130.8, .4)], 8)
     with contextlib.redirect_stdout(io.StringIO()) as shown:
         refuses(lambda: listen.mix(session), 'New C4 v90 is silent')

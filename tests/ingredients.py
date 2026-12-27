@@ -4,7 +4,7 @@ from native_source import fx
 
 trial = LocalProject('Ingredients')
 blocks = []
-for host in ('sweets','patisserie'):
+for host in ('confiserie','patisserie'):
     title = 'desc:Ingredients QA '+host
     source = (fx/(host+'.jsfx')).read_text()
     source = title+'\n'+source.split('\n',1)[1]
@@ -15,18 +15,18 @@ qa_loaded=pf_stack_count(lane)==3 && pf_stack_valid(lane);
 qa_i=0; loop(3,qa_loaded &= pf_stack_row(lane,1+qa_i)[0]==8+qa_i; qa_i+=1;);
 qa_loaded &= pf_stack_row(lane,1)[6]==8 && pf_stack_row(lane,2)[6]==4;
 ''','''
-memset(lane,0,pf_stack_size()); charlotte_add(8+qa_j);
+memset(lane,0,pf_stack_size()); confiserie_add(8+qa_j);
 pf_stack_row(lane,1)[6]=qa_code;
-qa_n=pf_stack_compile(lane,lane_plan,lane_states,fx_src+1,lane_watch);
+qa_n=pf_stack_compile(lane,lane_plan,lane_states,lane_src+1,lane_watch);
 qa_count=pf_osc_compile(osc_links,lane_plan,qa_n,osc_plan);
 ''','''
 pf_osc_render(osc_plan,qa_count,0,qa_case+1,pf_note_step(60,base_hz),table_base,smooth);
 qa_gen.pf_stack_render(lane_plan,qa_n,0,qa_case+1,pf_note_step(60,base_hz),smooth);
 qa_v=qa_gen.left;
 ''','''
-memset(lane,0,pf_stack_size()); charlotte_add(8); charlotte_add(9); charlotte_add(10);
+memset(lane,0,pf_stack_size()); confiserie_add(8); confiserie_add(9); confiserie_add(10);
 pf_stack_row(lane,1)[6]=8; pf_stack_row(lane,2)[6]=4; gen_sel=0;
-''') if host=='sweets' else ('''
+''') if host=='confiserie' else ('''
 qa_loaded=pastry_count(model)==3 && pastry_valid(model);
 qa_i=0; loop(3,qa_loaded &= pastry_kind(model,1+qa_i)==19+qa_i; qa_i+=1;);
 qa_loaded &= pastry_row(model,1)[9]==8 && pastry_row(model,2)[9]==4;

@@ -31,7 +31,7 @@ function pantry.project(file)
   -- Only rewrite the private product name in a separate scanner copy.
   local target=assert(file:match('^(.*[/\\])[^/\\]+$'))
   assert((target==dir..'Copy/' or target==dir..'Edit/' or target==dir..'Close/') and not r.file_exists(target..'scan.rpp'),file)
-  local text,n=read(file):gsub(scope..'%.jsfx','petit-fours/sweets.jsfx')
+  local text,n=read(file):gsub(scope..'%.jsfx','petit-fours/confiserie.jsfx')
   assert(n==1)
   do
     local f <close> = assert(io.open(target..'scan.rpp','wb'))
@@ -71,8 +71,8 @@ local function standard()
       r.MarkProjectDirty(p)
       local start=r.time_precise()
       while not seen[file] and r.time_precise()-start<3 do tick() coroutine.yield() end
-      assert(seen[file]==2 and r.IsProjectDirty(p)~=0)
-      log('Edit: 2 collected while dirty')
+      assert(seen[file]==1 and r.IsProjectDirty(p)~=0)
+      log('Edit: 1 collected while dirty')
     else
       r.Main_OnCommand(40860,0) -- Close this saved test tab before the next poll.
       assert(r.EnumProjects(-1,'')~=project)
@@ -87,7 +87,7 @@ local function run()
   r.gmem_attach(scope)
   local bank <close> = assert(io.open(dir..'Mixed.rpl'))
   bank:read('l')
-  for _,label in ipairs({'QA Embedded','QA Sample link','QA IR link','QA Linked'}) do
+  for _,label in ipairs({'QA Embedded','QA Linked'}) do
     stopped()
     assert(bank:read('l'):find(label,1,true))
     local raw=media.decode(bank:lines())
@@ -96,8 +96,8 @@ local function run()
     for i=1,6 do coroutine.yield() end
     stopped()
     local get=r.gmem_read
-    log(('%s sample %d IR %d active %d'):format(label,get(950),get(951),get(952)))
-    assert(get(950)==48000 and get(951)==48000 and get(952)==1)
+    log(('%s sample %d'):format(label,get(950)))
+    assert(get(950)==48000)
     r.Main_SaveProject(project,false)
     local data=assert(read(path):match('<JS_SER%s+([^>]+)>'))
     local actual=media.decode((data..'\n>'):gmatch('[^\r\n]+'))
@@ -105,9 +105,9 @@ local function run()
   end
   stopped()
   local count=pantry.save(true)
-  assert(count==2,'Save into Copy/ under this fixture')
+  assert(count==1,'Save into Copy/ under this fixture')
   r.MarkProjectDirty(project)
-  log('PASS Save As collected both before editing resumed')
+  log('PASS Save As collected the sample before editing resumed')
 end
 local worker=coroutine.create(run)
 local function advance()

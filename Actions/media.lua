@@ -198,18 +198,18 @@ local function impulse(s)
   for i=start+20,#s-8,4 do
     assert(math.abs((string.unpack('<f',s,i)))<math.huge,'Invalid IR sample')
   end
-  return {fx='baked-alaska',state=s:sub(start),hz=hz,ch=ch,
+  return {fx='madeleine',state=s:sub(start),hz=hz,ch=ch,
     label=('%d ch, %d Hz, %.3f s'):format(ch,hz,n/hz)},s:sub(1,start-1)
 end
 
 M.impulse=impulse
 local readers={truffle=tape,['rice-pudding']=tape,['rocky-road']=multisample,
-  sweets=rack,patisserie=rack,['cream-horn']=function(s) return {wave(s:sub(5))} end}
-local irHosts={['baked-alaska']=true,['dobos-torte']=true,sweets=true}
+  confiserie=rack,patisserie=rack,['cream-horn']=function(s) return {wave(s:sub(5))} end}
+local irHosts={madeleine=true,glacerie=true}
 M.irHosts=irHosts
-local names={sweets='Sweets',patisserie='Patisserie',['dobos-torte']='Dobos Torte',
+local names={confiserie='Confiserie',patisserie='Patisserie',glacerie='Glacerie',
   truffle='Truffle',['rice-pudding']='Rice Pudding',['rocky-road']='Rocky Road',
-  ['cream-horn']='Cream Horn',['baked-alaska']='Baked Alaska'}
+  ['cream-horn']='Cream Horn',madeleine='Madeleine'}
 M.names=names
 function M.scan(path,visit)
   local f <close> = assert(io.open(path,'rb'))
@@ -223,15 +223,9 @@ function M.scan(path,visit)
       if (f:read('l') or ''):match('^%s*>') and (f:read('l') or ''):match('^%s*<JS_SER%s*$') then
         local data=decode(f:lines())
         if irHosts[host] then
-          local _,body=M.irLink(data)
-          data=body or data
-          local ir,rest=impulse(data)
-          if ir then
-            if visit(ir,host,number) then return end
-            data=rest
-          end
-        end
-        if reader then
+          local ir=impulse(data)
+          if ir and visit(ir,host,number) then return end
+        else
           for _,asset in ipairs(reader(data) or {}) do
             if visit(asset,host,number) then return end
           end
@@ -274,7 +268,7 @@ function M.insert(asset,target)
   local data=asset.pcm and instrument(asset,name) or asset.state
   local state=('<TRACK\nNAME "%s"\n<FXCHAIN\nSHOW 0\nBYPASS 0 0 0\n'..
     '<JS petit-fours/%s.jsfx ""\n%s\n>\n<JS_SER\n%s\n>\nWAK 0 0\n>\n>\n')
-    :format(names[name],name,name=='baked-alaska' and '1 -6 100' or '-',encode(data))
+    :format(names[name],name,name=='madeleine' and '1 -6 100' or '-',encode(data))
   local idx=r.CountTracks(0)
   r.Undo_BeginBlock2(0)
   r.InsertTrackAtIndex(idx,true)

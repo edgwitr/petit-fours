@@ -1,4 +1,4 @@
-"""Silent sample-offset trigger checks. Both racks receive the same MIDI stream."""
+"""Silent sample-offset trigger checks. The rack receives a MIDI stream."""
 from native_source import fx, probe_source
 from probe_project import LocalProject
 
@@ -15,7 +15,7 @@ blocks=[trial.block('trigger-input.jsfx','''desc:Trigger input QA
 @sample
 spl0=spl1=0;
 ''')]
-for stem,state,src in [('dobos-torte','state','src'),('sweets','fx_state','fx_src')]:
+for stem,state,src in [('glacerie','state','src')]:
     code=probe_source((fx/(stem+'.jsfx')).read_text(),'desc:Trigger QA '+stem)
     code=code.replace('@block','''@block
 !qa_init ? (

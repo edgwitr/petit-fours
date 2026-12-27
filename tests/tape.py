@@ -64,9 +64,9 @@ gfx_printf("Tape %d / %d    Handoff step %.7f    Error %.9f",passed,total,delta,
 gfx_x=12; gfx_y=58; gfx_printf("Failed%s",#errors);
 ''')]
 
-for stem in ('dobos-torte','sweets'):
+for stem in ('glacerie',):
     code=probe_source((fx/(stem+'.jsfx')).read_text(),'desc:Tape rack '+stem)
-    feed='spl0=0.5; spl1=-0.25;' if stem=='dobos-torte' else 'yl=0.5; yr=-0.25;'
+    feed='spl0=0.5; spl1=-0.25;'
     code=code.replace('@block','''@block
 !qa_phase || (qa_i>=qa_beat*2 && qa_phase<3) ? (
   qa_phase+=1; qa_i=0; reset_state=1;
@@ -103,7 +103,7 @@ qa_i<2*qa_beat ? (
 qa_ok=qa_phase==3 && qa_i==2*qa_beat && !qa_bad && qa_peak<=0.500001 &&
   qa_err<0.000001 && !qa_stop && qa_live==0.5 && abs(qa_min-0.05)<0.00001 &&
   qa_max>0.499 && qa_on>0.499 && qa_off<0.001 &&
-  match("*Tape Stop - Molasses Cookie*",pf_fx_menu());
+  match("*Tape Stop - Taffy*",pf_fx_menu());
 gfx_set(1,1,1); gfx_setfont(1,"Arial",18); gfx_x=12; gfx_y=18;
 gfx_printf("HOST   %s    Stop %.5f    Live %.5f    Peak %.5f",qa_ok?"PASS":"CHECK",qa_stop,qa_live,qa_peak);
 gfx_x=12; gfx_y=58; gfx_printf("Pump %.5f / %.5f    Gate %.5f / %.5f",qa_min,qa_max,qa_on,qa_off);

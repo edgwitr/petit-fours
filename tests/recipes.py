@@ -12,7 +12,7 @@ for i,name in enumerate(registry,1):
     params=re.findall(r'^unit\((\d+),"([^"]+)","[^"]+",(\d+),(\d+),(\d+),(\d+)\);',recipe,re.M)
     assert len(params)==1 and params[0][:2]==(str(i),name)
     clear,lag,key,ir=map(int,params[0][2:])
-    assert 0<=clear<=512 and 0<=lag*24<400 and key in (0,1,2)
+    assert 0<=clear<=1045 and 0<=lag*24<1160 and key in (0,1,2)
     assert bool(key)==('in_pin:Key L' in text)==('in_pin:Key R' in text)
     assert bool(ir)==('/amp_models:' in text)
     if clear: assert re.search(r'memset\(0,\s*0,\s*'+str(clear)+r'\)',text),name
@@ -22,12 +22,12 @@ for i,name in enumerate(registry,1):
         assert int(j)<6 and j not in cells and int(fmt)!=0,name
         assert re.search(rf'(?:control|voice_slider)\({n},',recipe,re.M)
         cells.add(j)
-    # Lunettes packs five switches into mode. Baked Alaska delegates file and
+    # Lunettes packs five switches into mode. Madeleine delegates file and
     # channel selection to the host. Rack-only controls use IDs above 59.
     standalone=set(map(int,re.findall(r'^slider(\d+):',text,re.M)))
     exposed=set(map(int,re.findall(r'^field\(\d+,(\d+),',recipe,re.M)))
     exposed.update(map(int,re.findall(r'^modes\((\d+),',recipe,re.M)))
-    assert standalone-exposed=={'Lunettes':{3,4,5,6,7},'Baked Alaska':{5,6}}.get(name,set()),name
+    assert standalone-exposed=={'Lunettes':{3,4,5,6,7},'Madeleine':{5,6}}.get(name,set()),name
     assert exposed-standalone=={'Panna Cotta':{60,62},'Pound Cake':{62}}.get(name,set()),name
     hidden = re.findall(r'^hidden_in\((\d+),(\d+)\);',recipe,re.M)
     assert len(set(hidden))==len(hidden)
@@ -120,7 +120,7 @@ assert used_engines==set(engines)|{'fixed'} and used_panels==set(panels)
 stack = (fx/'recipe-stack-rows.jsfx-inc').read_text()
 rows = re.findall(r'^generator\((\d+),"([^"]+)",(\d+),([01]),"([^"]+)","(\w+)"\);',stack,re.M)
 assert [int(row[0]) for row in rows]==list(range(1,11))
-assert host_parts('Sweets') == {int(r[0]):r[1] for r in rows}
+assert host_parts('Confiserie') == {int(r[0]):r[1] for r in rows}
 assert len({row[1] for row in rows})==len(rows)
 # Check the public FX table against the actual per-voice processors.
 matrix = (fx/'FX.md').read_text().split('### 組み合わせて使えるもの')[0]
@@ -128,8 +128,8 @@ listed = re.findall(r'^\| [^|]+ \| \[([^]]+)\]\(([\w-]+)\.jsfx\)[^|]*\| [^|]+ \|
 assert sorted(name for name,_,_ in listed)==sorted(registry+['Rainbow Cake'])
 assert all(STEMS[name]==stem for name,stem,_ in listed)
 assert {name for name,_,gen in listed if gen=='同左'} == {r[1] for r in rows if r[3]=='1'}
-lane = (fx/'sweets-lane-panel.jsfx-inc').read_text()
-views = re.findall(r'^function charlotte_(\w+)_view\(id,q,base\)',lane,re.M)
+lane = (fx/'confiserie-lane-panel.jsfx-inc').read_text()
+views = re.findall(r'^function confiserie_(\w+)_view\(id,q,base\)',lane,re.M)
 assert {r[5] for r in rows}==set(views) and len(views)==len(set(views))
 assert all(r[1].upper()==r[4] for r in rows)
 for row,block in zip(rows,re.split(r'^generator\(',stack,flags=re.M)[1:]):
@@ -159,8 +159,8 @@ assert len(slots)==39 and {(k,s) for k,s in slots if s==3}=={(i,3) for i in rang
 for k,j in re.findall(r'^stack_hide\((\d+),(\d+),',stack,re.M):
     assert (int(k),int(j)) in slots
     assert stack.index(f'stack_field({k},{j},') < stack.index(f'stack_hide({k},{j},')
-host = source(fx/'sweets.jsfx')
+host = source(fx/'confiserie.jsfx')
 assert 'named_' not in host and 'slider17' not in host
 assert all(f'slider{i+6}:0<0,100,0.1>-Macro {i+1}' in host for i in range(8))
 assert 'slider' not in stack
-print(len(kinds),'Patisserie kinds and',len(rows),'uniform Sweets modules OK')
+print(len(kinds),'Patisserie kinds and',len(rows),'uniform Confiserie modules OK')

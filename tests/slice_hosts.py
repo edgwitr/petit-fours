@@ -8,7 +8,7 @@ with wave.open(str(folder/'stereo.wav'),'wb') as wav:
     wav.setparams((2,2,48000,0,'NONE',''))
     wav.writeframes(struct.pack('<hh',16384,-8192)*256)
 blocks=[]
-for name in ('patisserie','sweets'):
+for name in ('patisserie','confiserie'):
     header='desc:Slice QA '+name
     src=host_sections(fx/(name+'.jsfx'))
     src=header+'\n'+src.split('\n',1)[1].replace('gmem=PetitFoursTheme','gmem=RackQA')
@@ -52,17 +52,17 @@ pf_clip_commit();
     else:
         src+='''
   !loaded ? (
-    memset(lane,0,pf_stack_size()); charlotte_add(7);
+    memset(lane,0,pf_stack_size()); confiserie_add(7);
     qa=pf_stack_row(lane,1); qa[4]=1;
   );
   qa=pf_stack_row(lane,1);
   verify(pf_stack_valid(lane) && qa[0]==7 && pf_clip_refs()[1]==1 && qa[4]==1,"lane");
-  qa_n=pf_stack_compile(lane,lane_plan,lane_states,fx_src+1,lane_watch);
+  qa_n=pf_stack_compile(lane,lane_plan,lane_states,lane_src+1,lane_watch);
   loop(300,qa_gen.pf_stack_render(lane_plan,qa_n,0,1,pf_note_step(60,base_hz),smooth););
   verify(qa_gen.left==0.375 && qa_gen.right==-0.1875,"stereo");
   qa_gen.pf_stack_render(lane_plan,qa_n,1,2,pf_note_step(72,base_hz),smooth);
   verify(abs(lane_plan[7][<? printf("%d",voice_cells+4); ?>]-2*48000/srate)<0.0001,"pitch");
-  pf_clip_drop(1); qa_n=pf_stack_compile(lane,lane_plan,lane_states,fx_src+1,lane_watch);
+  pf_clip_drop(1); qa_n=pf_stack_compile(lane,lane_plan,lane_states,lane_src+1,lane_watch);
   qa_gen.pf_stack_render(lane_plan,qa_n,0,3,pf_note_step(60,base_hz),smooth);
   verify(lane_plan[7][0]==57600,"cup"); pf_clip_refs()[1]=1;
 '''
@@ -88,6 +88,6 @@ gfx_set(1,1,1); gfx_x=gfx_y=10; gfx_setfont(2);
 gfx_printf("Slice %s %d/%d  %s",loaded?"reload":"new",passed,total,#errors);
 '''
     blocks.append(trial.block(name+'-slice-check.jsfx',src.replace('FOLDER',str(folder)).replace('OWNER','1')))
-for name in ('patisserie','sweets'):
+for name in ('patisserie','confiserie'):
     blocks.append(fx_block('petit-fours/'+name+'.jsfx','-',''))
 trial.muted('SliceQA',blocks)

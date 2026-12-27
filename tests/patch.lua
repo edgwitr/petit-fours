@@ -45,7 +45,7 @@ assert(patch.build(reload(source))==saved,'Preset round trip')
 -- The README example, value by value.
 local keys={
   osc={'Butter','Saw'},
-  filter={'Chiffon Cake',audio='osc',cutoff={'env',600}},
+  filter={'Custard',audio='osc',cutoff={'env',600}},
   env={'Piping Bag',release=330},
   vca={'Cream Puff',audio='filter',control='env'},
   out='vca',
@@ -87,7 +87,7 @@ fails({x={'Butterr'}},'unknown module')
 fails({x={'Butter',cutof=1}},'has no cutof')
 fails({x={'Butter','Square'}},'no choice Square')
 fails({x={'Butter',level=101}},'must be 0 to 100')
-fails({x={'Chiffon Cake',audio='y'}},'unknown source y')
+fails({x={'Custard',audio='y'}},'unknown source y')
 fails({a={'Butter'},x={'Cream Puff',audio='a.raw'}},'wrong signal type')
 fails({a={'Spatula',cv='b'},b={'Spatula',cv='a'}},'Feedback loop')
 fails({a={'Sugar',timbre=1.5}},'whole number')

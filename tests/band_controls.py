@@ -1,12 +1,11 @@
-"""Select both FX, save after both PASS, reopen and check both RESTORED."""
+"""Save after PASS, reopen and check RESTORED."""
 from native_source import fx, probe_source
 from probe_project import LocalProject, simulated_input
 
 trial = LocalProject('BandControls')
 blocks = []
 for stem, w, h, button, low, high, gain in (
-    ('dobos-torte',860,740,700,(210,24),(390,24),(140,255)),
-    ('sweets',1330,830,1180,(1100,62),(1180,62),(1025,287)),
+    ('glacerie',860,740,700,(210,24),(390,24),(140,255)),
 ):
     code = probe_source((fx/(stem+'.jsfx')).read_text(),'desc:Band controls '+stem)
     events = [(button,25,0), (*low,-26), (*high,13), (*gain,39),

@@ -13,7 +13,7 @@ assert (root/'PF-LAB-ONLY').exists()
 repo=Path(__file__).resolve().parents[1]
 out=root/'embedded'
 fx=root/'Effects/petit-fours'
-hosts=['baked-alaska','dobos-torte','sweets']
+hosts=['madeleine','glacerie']
 n=48000
 pcm=struct.pack('<hhhh',8192,-4096,2048,1024)+bytes(4*(n-2))
 if '--check' in sys.argv:
@@ -24,15 +24,13 @@ if '--check' in sys.argv:
             data=base64.b64decode(re.search(rb'<JS_SER\s+([^>]+)>',s)[1])
             raw=struct.pack('<5f',7341021,n,48000,2,0)+struct.pack('<4f',.25,-.125,.0625,.03125)+bytes(8*(n-2))+struct.pack('<2f',2*n,7341021)
             assert data.endswith(raw) and b'origin.wav' not in data,host
-            if host=='sweets':
-                assert data[:-len(raw)].endswith(struct.pack('<2f',1,.5)+bytes(63*4))
         for stage in ['build','cold']:
             with wave.open(str(out/(stage+host+'.wav')),'rb') as f:
                 assert f.readframes(1)==bytes.fromhex('0000200000f0'),host
     assert (out/'export.wav').read_bytes()[44:]==raw[20:-8]
     copied=re.findall(rb'<JS_SER\s+([^>]+)>',(out/'reuse.RPP').read_bytes())
-    assert [base64.b64decode(x) for x in copied]==[raw,struct.pack('<3f',1,1,.5)+bytes(63*4)]
-    print('Three hosts passed embedded stereo, mono, failed replacement, cold save and Sweets wave checks')
+    assert [base64.b64decode(x) for x in copied]==[raw]
+    print('Both hosts passed embedded stereo, mono, failed replacement and cold save checks')
     sys.exit()
 
 startup=root/'Scripts/__startup.lua'
@@ -50,7 +48,6 @@ for host in hosts:
     inject=f'''
 !ir_frames ? (
   pf_ir_select(0,file_open("{out}/origin.wav"));
-  {'pf_host_wave()[0]=1; pf_host_wave()[1]=0.5;' if host=='sweets' else ''}
 );
 '''
     source=source.replace('pf_ir_reset();','pf_ir_reset();'+inject)

@@ -142,7 +142,7 @@ assert(shared[3]==0 and shared[40]==#(dir..'Media'))
 print('Explicit false stops the watcher and preserves session lookup OK')
 
 local function irBank(payload)
-  return (bank(payload):gsub('Sampler %- Truffle','Convolution Reverb / IR - Baked Alaska'))
+  return (bank(payload):gsub('Sampler %- Truffle','Convolution Reverb / IR - Madeleine'))
 end
 local ir=string.pack('<fffff',7341021,2,48000,2,1)..pcm..string.pack('<ff',4,7341021)
 local ref='Pantry/IR/'..stereo
@@ -150,9 +150,9 @@ local tail=string.pack('<ffs4',7341022,1,ref)..string.rep('\0',-#ref%4)..string.
 write(dir..'ir',irBank(ir))
 assert(convert('ir','ir-mini')==1 and read(dir..'ir-mini')==irBank(tail))
 assert(convert('ir-mini','ir-pack',true)==1 and read(dir..'ir-pack')==irBank(ir))
-for _,host in ipairs({'baked-alaska','dobos-torte','sweets'}) do
+for _,host in ipairs({'madeleine','glacerie'}) do
   local path=dir..host..'.RPP'
-  local body=host=='baked-alaska' and '' or string.rep('\0',132)
+  local body=host=='madeleine' and '' or string.rep('\0',132)
   write(path,'<JS petit-fours/'..host..'.jsfx ""\n-\n>\n<JS_SER\n'..media.encode(body..tail)..'\n>\n')
   assert(m.sync(path,dir,'Pantry',dir..'Media',false)==1)
 end
@@ -168,7 +168,7 @@ end
 for _,case in ipairs{
   {'Sampler - Truffle',data,link},
   {'Granular Sampler - Rice Pudding',data,link},
-  {'Convolution Reverb / IR - Baked Alaska',ir,tail},
+  {'Convolution Reverb / IR - Madeleine',ir,tail},
 } do
   local product,full,light=table.unpack(case)
   local key=product:match("^%a+").."-mixed"
@@ -196,27 +196,27 @@ local function rack(path)
   assert(#assets==2 and assets[1].pcm==pcm and assets[2].fx=='cream-horn')
   return body
 end
-local function rackSong(host,path,extra,label)
+local function rackSong(host,path,label)
   local file=dir..(label or host)..'-rack.RPP'
-  write(file,'<JS petit-fours/'..host..'.jsfx ""\n-\n>\n<JS_SER\n'..media.encode(rack(path)..extra)..'\n>\n')
+  write(file,'<JS petit-fours/'..host..'.jsfx ""\n-\n>\n<JS_SER\n'..media.encode(rack(path))..'\n>\n')
   return file
 end
 local sample='Samples/'..stereo
-local charlotte=rackSong('sweets','Pantry/'..sample,tail)
-local patisserie=rackSong('patisserie','Pantry/'..sample,'')
-assert(m.sync(charlotte,dir,'Pantry',dir..'Media',false)==2)
+local confiserie=rackSong('confiserie','Pantry/'..sample)
+local patisserie=rackSong('patisserie','Pantry/'..sample)
+assert(m.sync(confiserie,dir,'Pantry',dir..'Media',false)==1)
 assert(m.sync(patisserie,dir,'Pantry',dir..'Media',false)==1)
-assert(os.remove(dir..'Pantry/'..sample) and os.remove(dir..'Pantry/IR/'..stereo))
-local total,restored=m.sync(charlotte,dir,'Pantry',dir..'Media')
-assert(total==2 and restored==2)
+assert(os.remove(dir..'Pantry/'..sample))
+local total,restored=m.sync(confiserie,dir,'Pantry',dir..'Media')
+assert(total==1 and restored==1)
 assert(read(dir..'Pantry/'..sample)==read(dir..'Pantry/IR/'..stereo))
-local flat=rackSong('patisserie','Pantry/'..stereo,'','legacy')
+local flat=rackSong('patisserie','Pantry/'..stereo,'legacy')
 write(dir..'Pantry/'..stereo,read(dir..'Pantry/'..sample))
 assert(m.sync(flat,dir,'Pantry',dir..'Media',false)==1)
 assert(read(dir..'Media/'..stereo)==read(dir..'Pantry/'..sample))
-local bad=rackSong('patisserie','Pantry/../'..stereo,'','bad')
+local bad=rackSong('patisserie','Pantry/../'..stereo,'bad')
 assert(m.sync(bad,dir,'Pantry',dir..'Media',false)==0)
-print('Rack links, mixed slots, wave and IR, flat paths, recovery and invalid subdirectory OK')
+print('Rack links, mixed slots and wave, flat paths, recovery and invalid subdirectory OK')
 
 local function rackBank(product,state,selector)
   local s=bank(state):gsub('Sampler %- Truffle',product)
@@ -228,9 +228,9 @@ local function rackBank(product,state,selector)
 end
 local body=rack('Pantry/'..sample)
 for _,case in ipairs{
-  {'Rack Synth - Sweets',body..tail,15},
+  {'Rack Synth - Confiserie',body},
   {'Modular synth - Patisserie',body},
-  {'Stereo FX rack - Dobos Torte',string.rep('\0',132)..tail,12},
+  {'Stereo FX rack - Glacerie',string.rep('\0',132)..tail,12},
 } do
   local key=case[1]
   write(dir..key,rackBank(table.unpack(case)))
@@ -239,7 +239,7 @@ for _,case in ipairs{
   assert(convert(key..'-light',key..'-again',true)==1)
   assert(read(dir..key..'-portable')==read(dir..key..'-again'))
 end
-write(dir..'external',rackBank('Rack Synth - Sweets',rack('/tmp/outside.wav')..tail,15))
+write(dir..'external',rackBank('Rack Synth - Confiserie',rack('/tmp/outside.wav')))
 assert(not pcall(convert,'external','unsafe',true) and not reaper.file_exists(dir..'unsafe'))
 print('Rack libraries, mixed sample storage, quoted selector and external path rejection OK')
 
@@ -260,7 +260,7 @@ assert(drop('別名.aiff',0.45)==first)
 assert(drop('ベル Room 01.wav',0.6)~=first)
 local long=drop('../'..('音'):rep(60)..'.wav',0.7)
 assert(utf8.len(long) and #long<=114 and not long:find('/'))
-local named=rackSong('patisserie','Pantry/Samples/'..first,'','named')
+local named=rackSong('patisserie','Pantry/Samples/'..first,'named')
 assert(m.sync(named,dir,'Pantry',dir..'Media',false)==1)
 assert(os.remove(custom..'/Samples/'..first))
 assert(m.sync(named,dir,'Pantry',dir..'Media',true)==1)

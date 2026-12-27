@@ -30,10 +30,10 @@ def libraries(name, code, directory=fx):
 
 
 # Former Theme slots stay vacant so automation and parameter links keep their IDs.
-HOLES = {'baked-alaska':[4], 'cream-horn':[8], 'macaron':[14],
+HOLES = {'madeleine':[4], 'cream-horn':[8], 'macaron':[14],
              'pastry-brush':[2], 'patisserie':[2], 'muffin-tin':[2], 'decorating-pen':[9], 'cookie-cutter':[6],
              'butter':[5], 'piping-bag':[5], 'whisk':[5], 'measuring-spoon':[5], 'rocky-road':[4],
-             'kitchen-scale':[4], 'kitchen-timer':[4], 'cookie-scoop':[4], 'truffle':[4], 'thermometer':[4]}
+             'kitchen-scale':[4], 'kitchen-timer':[4], 'sugar-shaker':[4], 'truffle':[4], 'thermometer':[4]}
 
 
 # The public table connects product titles, filenames and host-local names.
@@ -63,7 +63,7 @@ def probe_source(code, header):
 def host_parts(column):
     parts = {}
     for title,stem,role,rack,voice,node in catalog:
-        cell = {'Sweets':voice, 'Patisserie':node}[column]
+        cell = {'Confiserie':voice, 'Patisserie':node}[column]
         if cell == '—': continue
         number,label = cell.split(' · ')[0].split(maxsplit=1)
         assert int(number) not in parts
@@ -128,7 +128,7 @@ def host_sections(path):
     """Expose native host sections to simulated input and block instrumentation."""
     if path.stem in ('truffle','rice-pudding'):
         return path.read_text().replace('<? include("capture.jsfx-inc"); ?>', (path.parent/'capture.jsfx-inc').read_text())
-    if path.stem in ('bonbon-violin','bonbon-viola','bonbon-cello'):
+    if path.stem in ('bonbon-violin','bonbon-viola','bonbon-cello','bonbon-contrabass'):
         return re.sub(r'<\? include\("(bowed(?:-panel)?\.jsfx-inc)"\); \?>',
                       lambda m: (path.parent/m[1]).read_text(),path.read_text())
     pattern = r'<\? include\("(' + path.stem + r'-[a-z-]+\.jsfx-inc)"\); \?>'

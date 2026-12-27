@@ -1,0 +1,80 @@
+// Stack source IDs stay stable when the visible list skips empty slots.
+function confiserie_source_id() (
+  ui_page==1 ? 15+ui_selected : ui_page==2 ? ui_selected-7 :
+  ui_page==3 ? 23+ui_selected-16 : 0;
+);
+function confiserie_available(id) (
+  id<=8 ? 1 : id<=22 ? id>=18 :
+  rates[id-23]!=0;
+);
+function confiserie_armed() local(id) (
+  id=ui_arm && ui_page ? confiserie_source_id() : 0;
+  id && confiserie_available(id) ? id : 0;
+);
+function confiserie_assign_hit(id,x,y,size,hit) (
+  id && (hit || (ui_click && ui_knob_hit(x,y,size))) ? (ui_arm=ui_click=0; 1;) : 0;
+);
+function confiserie_name(id) (
+  id<=8 ? sprintf(#from,"M%d",id) :
+  id<=22 ? (confiserie_source_label(id-14); strcpy(#from,#confiserie_label);) :
+  (confiserie_module_name(id-23); strcpy(#from,#mod_name););
+);
+function confiserie_scope(id) local(i,q) (
+  id<=8 ? "Macro" :
+  id==20 ? "Channel" : id<=22 ? "Voice" : (
+    i=id-23; q=mods+68*i;
+    rates[i]<0 || q[0]==4 || (q[0]==1 && q[1]) ? "Voice" :
+    pf_rack_curve(q) && (q[2]&1) ? "Voice / Note" : "Free";
+  );
+);
+function confiserie_link_menu(x,y) local(id,n,m) (
+  strcpy(#sources,"None"); id=1; n=0;
+  loop(28,
+    confiserie_available(id) ? (
+      confiserie_name(id);
+      id<=8 ? sprintf(#entry,"|Macro %d",id) :
+        sprintf(#entry,"|%s    /    %s",#from,confiserie_scope(id));
+      strcat(#sources,#entry); n+=1; source_map[n]=id;
+    );
+    id+=1;
+  );
+  m=ui_popup(x,y,#sources);
+  m>1 && m<=n+1 ? source_map[m-1] : m==1 ? 0 : -1;
+);
+// Store the controller with its source so deleting a layer moves both.
+function confiserie_find(v,id) local(i) (
+  i=0; while(i<8 && (v[i]&31)!=id) (i+=2;);
+  i<8 ? v+i : 0;
+);
+function confiserie_assign(v,id,label) local(at) (
+  at=confiserie_find(v,id);
+  at ? (pf_layer_drop(v,v+2,at); ui_changed();) :
+    candy_assign_layer(v,v+2,id,0.25,label);
+);
+function confiserie_layers(x,y) local(at,j,top,m) (
+  candy_layers_begin(x,y) ? (
+    j=0;
+    while(j<4) (
+      at=layer_pair+2*j; top=y+87+44*j;
+      at[0] ? confiserie_name(at[0]&31) : strcpy(#from,"+ Mod");
+      candy_button(x+22,top,114,#from,at[0]) ? (
+        m=confiserie_link_menu(x+22,top+25);
+        m>0 && m!=(at[0]&31) && confiserie_find(layer_pair,m) ? layer_warning=2 :
+        m>=0 && m!=(at[0]&31) ? candy_layer_change(at,m);
+      );
+      at[0] ? (
+        at[0]>>5 ? (confiserie_name(at[0]>>5); sprintf(#via_label,"x %s",#from);) : strcpy(#via_label,"Direct");
+        candy_button(x+142,top,112,#via_label,at[0]>>5) ? (
+          m=confiserie_link_menu(x+142,top+25);
+          m>=0 ? (at[0]=(at[0]&31)+(m<<5); ui_changed(););
+        );
+        candy_percent(at+1,x+272,top,174,-1,0);
+        candy_button(x+465,top,52,"Del",0) ? (
+          pf_layer_drop(layer_pair,layer_extra,at); layer_warning=ui_click=0; ui_changed();
+        );
+      );
+      j+=1; !at[0] ? j=4;
+    );
+    candy_layers_end(x,y);
+  );
+);

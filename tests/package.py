@@ -55,7 +55,7 @@ assert 'ui_light=gmem[0]==2;' in (fx/'panel.jsfx-inc').read_text()
 modules = {Path(name).name for name in files if name.startswith('Effects/') and name.endswith('.jsfx')}
 # The test fixture is self-contained and carries the same graph as PF Clocked Steps.
 chain = (root/'tests/Honey Room.RfxChain').read_text()
-assert re.findall(r'<JS "petit-fours/(.+?\.jsfx)"', chain) == ['patisserie.jsfx', 'pavlova.jsfx']
+assert re.findall(r'<JS "petit-fours/(.+?\.jsfx)"', chain) == ['patisserie.jsfx', 'angel-cake.jsfx']
 bank = (fx/'patisserie.jsfx.rpl').read_text()
 preset = base64.b64decode(re.search(r'<PRESET `PF Clocked Steps`([^>]+)>', bank)[1])
 assert base64.b64decode(re.search(r'<JS_SER([^>]+)>', chain)[1]) == preset.split(b'\0', 1)[1]
@@ -82,13 +82,13 @@ def dependents(library):
 
 assert dependents('capture.jsfx-inc') == {'truffle.jsfx','rice-pudding.jsfx'}
 assert dependents('impulse.jsfx-inc') == {
-    'baked-alaska.jsfx', 'sweets.jsfx', 'dobos-torte.jsfx'}
+    'madeleine.jsfx', 'glacerie.jsfx'}
 for name in modules:
     source = native_source.source(fx / name)
     assert re.search(r'^options:.*gmem=PetitFoursTheme$',source,re.M), name
     assert '>-Theme' not in source and 'ui_local_theme' not in source, name
     label = native_source.product_name(Path(name).stem)
-    if label in {"Patisserie", "Sweets", "Dobos Torte", "Macaron", "Palmier", "Pastry Brush", "Muffin Tin", "Churro", "Cream Horn", "Rocky Road"}:
+    if label in {"Patisserie", "Confiserie", "Glacerie", "Macaron", "Palmier", "Pastry Brush", "Muffin Tin", "Churro", "Cream Horn", "Rocky Road"}:
         gfx = source.split("@gfx")[-1]
         assert gfx.count("ui_edit_begin();") == gfx.count("ui_edit_end();") == 1, name
         assert gfx.index("ui_edit_begin();") < gfx.index("ui_begin(") < gfx.index("ui_edit_end();"), name
@@ -134,7 +134,7 @@ for path in demos:
     assert chunks.count('<') == chunks.count('>') and project.rstrip().endswith('\n>'), path
     if path in ('Examples/Octet.RPP','Examples/Arco.RPP'):
         tracks = project.split('  <TRACK\n')[1:]
-        expected = (set(native_source.PHYSICAL)-{'bonbon-violin','bonbon-viola','bonbon-bow'} if path.endswith('Octet.RPP')
+        expected = (set(native_source.PHYSICAL)-{'bonbon-violin','bonbon-viola','bonbon-contrabass','bonbon-electric','bonbon-bass','bonbon-bow','bonbon-harpsichord','bonbon-saxophone'} if path.endswith('Octet.RPP')
                     else {'bonbon-violin','bonbon-viola','bonbon-cello'})
         assert len(tracks) == len(expected)
         for stem in expected:
@@ -179,7 +179,7 @@ for filename in sorted(modules):
     assert names == row.split(', '), (label,names,row)
 assert not listed, listed
 print(len(banks), 'REAPER libraries,', native_count, 'native presets checked')
-rack = re.search(r'"(Filter Bloom\|[^"]+)"',(fx/'dobos-torte-panel.jsfx-inc').read_text())[1]
+rack = re.search(r'"(Filter Bloom\|[^"]+)"',(fx/'glacerie-panel.jsfx-inc').read_text())[1]
 presets = [n.split(' (')[0] for n in rack.split('|') if n and n!='Empty rack']
 assert '、'.join(presets) in catalog
 
@@ -197,14 +197,14 @@ for line in (root/'Design/NamingDecision.md').read_text().splitlines():
 assert len(decisions) == 93
 roles = {role.casefold(): name for role, name in decisions.items()}
 roles.update({'oscillator': decisions['基本波形素材'], 'stereo fx rack': decisions['ステレオ FX ラック'],
-              'drum machine': decisions['ドラムマシン'], 'rack synth': 'Sweets', 'modular synth': 'Patisserie'})
+              'drum machine': decisions['ドラムマシン'], 'rack synth': 'Confiserie', 'modular synth': 'Patisserie'})
 for title, stem, role, *_ in native_source.catalog:
     if stem in native_source.PHYSICAL:
         assert title == decisions['物理モデル（11 楽器共通）']+' '+native_source.PHYSICAL[stem]
     else:
         assert title == roles[role.casefold().removesuffix(' source')], stem
 materials = [name for role, name in decisions.items() if role.endswith('素材')]
-for host, slots in [('Sweets', (1,2,5,7,8,9,10)), ('Patisserie', (1,7,8,18,19,20,21))]:
+for host, slots in [('Confiserie', (1,2,5,7,8,9,10)), ('Patisserie', (1,7,8,18,19,20,21))]:
     parts = native_source.host_parts(host)
     assert [parts[i] for i in slots] == materials
 for player in ('clip_player', 'clip_audio', 'clip_monitor'):
@@ -252,7 +252,7 @@ demo=(root/'Examples/SugarYeast.RPP').read_text()
 assert re.findall(r'<JS "petit-fours/([\w-]+)\.jsfx"',demo)==['butter','cream-horn','egg-separator','creme-brulee','piping-bag','hand-mixer']
 assert re.findall(r'PLINK 1 (\d+):-1 (\d+) 0',demo)==[('0','4'),('4','4')]
 demo = (root/'Examples/GingerSnap.RPP').read_text()
-assert demo.index('macaron.jsfx') < demo.index('dobos-torte.jsfx')
+assert demo.index('macaron.jsfx') < demo.index('glacerie.jsfx')
 patch=struct.unpack('<584f',base64.b64decode(demo.split('<JS_SER')[1].split('>')[0]))
 assert patch[0:2]==(4,0) and patch[296:320:6]==(1,2,3,4)
 assert [menu[int(t)-1] for t in patch[8:56:12]]==['Gingersnap','Whoopie Pie','Mousse','Mud Pie']
@@ -285,7 +285,7 @@ for name in ('pastry-brush','muffin-tin','sugar-plum','baklava'):
         return set(re.findall(r'\b(\w+)\s*[+*/-]?=(?!=)',code))
     shared=writes(dsp.split('@block')[-1])&writes(gui)
     assert not shared,(name,shared)
-for name in ('sugar-plum','baklava',*native_source.PHYSICAL,'butter','piping-bag','thermometer','decorating-pen','truffle','rice-pudding','pastry-brush','muffin-tin','cookie-cutter','kitchen-timer','measuring-spoon','cookie-scoop','kitchen-scale','cream-puff','egg-separator','hand-mixer','macaron','fudge','fortune-cookie','florentine','biscotti','ribbon-candy','jelly','honeycomb-toffee','crepe-suzette','flan','swiss-roll','banana-split','whoopie-pie','souffle','mousse','gingersnap','battenberg','mud-pie','sandwich-cookie',*(native_source.STEMS[n] for n in menu[32:])):
+for name in ('sugar-plum','baklava',*native_source.PHYSICAL,'butter','piping-bag','thermometer','decorating-pen','truffle','rice-pudding','pastry-brush','muffin-tin','cookie-cutter','kitchen-timer','measuring-spoon','sugar-shaker','kitchen-scale','cream-puff','egg-separator','hand-mixer','macaron','fudge','fortune-cookie','fondant','brownie','ribbon-candy','jelly','honeycomb-toffee','crepe-suzette','flan','swiss-roll','banana-split','whoopie-pie','souffle','mousse','gingersnap','battenberg','mud-pie','sandwich-cookie',*(native_source.STEMS[n] for n in menu[32:])):
     source=native_source.source(fx/(name+'.jsfx'))
     defaults=[]
     for i,value in re.findall(r'^slider(\d+):([^<]+)<',source,re.M):

@@ -354,7 +354,7 @@ qa_frame==1 ? (
   pf_midi_event(128,69,0); render(ceil(srate*0.03));
   check(!0[0] && !render(128),"bareOff");
 
-  // Same oscillator, now shaped by Butter -> Chiffon Cake -> Cream Puff -> Bowl.
+  // Same oscillator, now shaped by Butter -> Custard -> Cream Puff -> Bowl.
   pastry_add(9); pastry_add(2); pastry_add(3);
   qa_env=pastry_row(model,3); qa_env[8]=500;
   check(qa_env[1]==midi_gate && pastry_input(model,4,2)==midi_gate,"initialGates");
@@ -397,7 +397,7 @@ qa_frame==1 ? (
   check(!0[0] && !render(128),"unusedEnvelope");
   pastry_remove(4); pastry_try(pastry_plate(),1,pastry_bowl(),1);
   pastry_try(pastry_bowl(),1,1,1);
-  // Repeat the same note, moving Piping Bag past Chiffon Cake during the second tail.
+  // Repeat the same note, moving Piping Bag past Custard during the second tail.
   // Capture one second: 500 ms to -60 dB, then down to the voice cutoff.
   qa_pass_index=0; qa_max_error=0;
   loop(2,
