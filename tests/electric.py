@@ -17,6 +17,7 @@ bass = name == 'bass'
 low = 12 if bass else 24
 middle = 40 if bass else 57
 ways = dict(finger=low, pick=low+2, slap=low+4, mute=low+5, harmonic=low+7)
+left_hand = dict(legato=low+9, slide=low+11)
 
 
 def values(position=16, hardness=50, tone=65, pickup=2, drive=0, play=0, output=1, level=-12):
@@ -103,6 +104,26 @@ bent = [cents(track, t, n) for t, n in ((0.35, middle), (0.95, middle+2), (1.65,
 sway = [cents(track, 3+i*0.045, middle) for i in range(8)]
 print('Bend 0/+2/-2/0, cents off:', *(f'{v:+.1f}' for v in bent))
 assert max(map(abs, bent)) < 6
+
+# After a picked note the left hand goes on alone: hammer on, pull off, slide up, slide down.
+# Nothing jumps where they join, and a slide passes the frets between.
+events, joins = [(0.1, ON, ways['pick'], 100), (0.15, OFF, ways['pick'], 0)], []
+line = (middle, None), (middle+2, 'legato'), (middle, 'legato'), (middle+5, 'slide'), (middle-2, 'slide')
+for i, (n, way) in enumerate(line):
+    t = 0.3+0.7*i
+    if way:
+        events += [(t-0.1, ON, left_hand[way], 100), (t-0.05, OFF, left_hand[way], 0)]
+    events += [(t, ON, n, 90), (t+0.7, OFF, n, 0)]
+    joins.append(t)
+track = play(values(), events, 4.5)
+tune = [cents(track, t+0.25, n) for t, (n, _) in zip(joins, line)]
+before, after = ([level(track, t+a, t+b) for t in joins[1:]] for a, b in ((-0.105, -0.005), (0.005, 0.105)))
+step = [abs(track[i+1]-track[i]) for i in range(len(track)-1)]
+crack = [max(step[int((t-0.001)*rate):int((t+0.004)*rate)])/max(step[int(0.29*rate):int(0.9*rate)]) for t in joins[1:]]
+passing = level(track, joins[3]+0.05, joins[3]+0.1)-level(track, joins[3]-0.05, joins[3])
+print('Legato and slide, cents:', *(f'{v:+.1f}' for v in tune), '| level across the joins:',
+      *(f'{b-a:+.1f}' for a, b in zip(before, after)), '| steepest step against the pick:', *(f'{v:.2f}' for v in crack))
+assert max(map(abs, tune)) < 6 and all(-7 < b-a < 9 for a, b in zip(before, after)) and max(crack) < 2.5 and passing > -8
 
 # A neck pickup hears more of the slowest partial than one at the bridge. Tone closes the top.
 events, starts, length = notes((middle,))

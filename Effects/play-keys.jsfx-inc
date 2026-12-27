@@ -3,7 +3,7 @@
 @init
 play=0; play_home=-1; rolling=0; play_first=24;
 function play_for(key,now) (
-  key-=play_first; key==0 ? 0 : key==2 ? 1 : key==4 ? 2 : key==5 ? 3 : key==7 ? 4 : key==9 ? 5 : now;
+  key-=play_first; key==0 ? 0 : key==2 ? 1 : key==4 ? 2 : key==5 ? 3 : key==7 ? 4 : key==9 ? 5 : key==11 ? 6 : now;
 );
 // The button counts again when it moves or when playback starts.
 function play_block(button) (

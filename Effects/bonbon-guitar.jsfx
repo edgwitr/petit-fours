@@ -12,7 +12,7 @@ control(6,"Level (dB)",-14,-48,0,1,"");
 control(7,"Body (%)",50,0,100,1,"");
 control(8,"Strings",0,0,1,1,"{Nylon,Steel}");
 control(9,"Room (%)",50,0,100,1,"");
-control(10,"Play",0,0,4,1,"{Finger,Pick,Slap,Mute,Harmonic}");
+control(10,"Play",0,0,6,1,"{Finger,Pick,Slap,Mute,Harmonic,Legato,Slide}");
 ?>
 import math.jsfx-inc
 import voice.jsfx-inc
@@ -51,7 +51,7 @@ function colour(k,f,fret) (10^(curve_at(box+9*steel,f)/20););
 function near(key) (0.7+0.3/(1+exp((78-key)/5)););
 function voiced(q,k,f) (k==1 ? board_voice(q,k,f) : 1;);
 function loudness(q,k,f) (k<=24 ? 10^((board_db(f,q[7])-board_mean)/10) : 1;);
-thump=0.4; edge_hz=1500; edges=pf_reserve(5); mem_set_values(edges,0,0.45,0.5,0,0);
+thump=0.4; edge_hz=1500; edges=pf_reserve(7); mem_set_values(edges,0,0.45,0.5,0,0,-0.4,0.45);
 <? include("fretted.jsfx-inc"); ?>
 
 tap_tick(); left+=tap_left*3000; right+=tap_right*3000;
@@ -70,13 +70,15 @@ ui_begin(604,320,"GUITAR","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
 ui_choice(8,0,0,14,54,288,"Nylon");
 ui_choice(8,1,0,302,54,288,"Steel");
 ui_caption(24,107,"Play");
-ui_choice(10,0,0,70,92,104,"C1 Finger");
-ui_choice(10,1,0,174,92,104,"D1 Pick");
-ui_choice(10,2,0,278,92,104,"E1 Slap");
-ui_choice(10,3,0,382,92,104,"F1 Mute");
-ui_choice(10,4,0,486,92,104,"G1 Harmonic");
+ui_choice(10,0,0,70,92,74,"C1 Finger");
+ui_choice(10,1,0,144,92,74,"D1 Pick");
+ui_choice(10,2,0,218,92,74,"E1 Slap");
+ui_choice(10,3,0,292,92,74,"F1 Mute");
+ui_choice(10,4,0,366,92,74,"G1 Harm.");
+ui_choice(10,5,0,440,92,74,"A1 Legato");
+ui_choice(10,6,0,514,92,74,"B1 Slide");
 // A key has chosen another way than the button.
-play!=slider10 ? (ui_color(); ui_box(70+104*play,124,100,3););
+play!=slider10 ? (ui_color(); ui_box(70+74*play,124,70,3););
 tap_names(145);
 ui_panel(14,160,576,128);
 <? knob(1,50,224,"Position","%.0f %%",0); ?>;
