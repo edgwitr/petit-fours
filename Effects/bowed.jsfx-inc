@@ -21,7 +21,7 @@ memset(string,0,strings*32); memset(paths,0,strings*2*path); memset(body,0,modes
 level=pf_gain(slider6); body_size=-1; tap_init(body_low,pitch);
 // Ways to play: 0 arco, 1 spiccato, 2 tremolo, 3 pizzicato, 4 harmonic, 5 glide.
 // The white keys from C1, below all three instruments, choose one for the next notes.
-play=slider12; last_string=0;
+play=slider12; play_ways=6; last_string=0;
 glide_rate=pf_slew(0.05); contact=0.11*pitch^-0.25;
 pull_time=0.006; let_go=0.001/pitch; pluck_force=8; pluck_loss=2.8*pitch^0.4;
 stroke=-1; sounded_at=-srate; register=0; last_press=stroked_at=pressed_at=bridge=force_1=force_2=hair=tremor=clock=0;

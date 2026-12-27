@@ -18,7 +18,7 @@ CASES = {
         '3 100 100 0 3000 -24 0 0 100 2', '50 0 0 100 20 -24 100 0 0 2', '3 100 100 0 3000 -24 100 0 100 1')),
     'steel': ('26 50 50 50 120 -14 50 1', range(40, 85, 2), 5, 9, (
         '3 100 100 0 20 -24 0 1', '50 0 0 100 3000 -24 100 1', '3 0 100 100 20 -24 100 1',
-        '3 100 100 0 3000 -24 0 1 100 2', '50 0 0 100 20 -24 100 1 0 2', '3 100 100 0 3000 -24 100 1 100 1')),
+        '3 100 100 0 3000 -24 0 1 100 2', '50 0 0 100 20 -24 100 1 0 2', '3 100 100 0 3000 -24 100 1 100 1', '3 100 100 0 3000 -24 100 1 100 4')),
     'harpsichord': ('0 50 50 90 50 -12', range(29, 90, 3), 5, 9, (
         '2 100 0 30 0 -24', '2 0 100 3000 100 -24', '3 100 100 90 100 -24')),
     'flute': ('50 40 50 60 90 -12 0 35', range(60, 97, 3), 20, 9, (
@@ -133,7 +133,7 @@ for setting in ends:
     assert 0.0005 < top < 0.99
 if name in ('guitar', 'steel'):
     # The white keys from C1 choose the way to play and make no sound themselves.
-    ways = dict(finger=24, pick=26, slap=28, mute=29)
+    ways = dict(finger=24, pick=26, slap=28, mute=29, harmonic=31)
 
     def strokes(setting, keys, velocity=100):
         events, found, clock = [], [], 0.2
@@ -154,7 +154,7 @@ if name in ('guitar', 'steel'):
     found = strokes(values, ways.values())
     for what, row in found.items():
         print(f'{what}:', *(f'{way} {v:.1f}' for way, v in zip(ways, row)))
-    finger, pick, slap, mute = range(4)
+    finger, pick, slap, mute, harmonic = range(5)
     assert max(found['silence']) < -80 and max(found['loudness'])-min(found['loudness']) < 9
     assert min(found['high'][pick], found['high'][slap]) > found['high'][finger]+3
     assert found['later'][mute] < found['later'][finger]-20
@@ -165,4 +165,22 @@ if name in ('guitar', 'steel'):
     print('First moment, velocity 60/120:', *(f'{way} {a:.1f}/{b:.1f}' for way, a, b in zip(('slap', 'mute'), weak, strong)))
     assert all(b > a+2 for a, b in zip(weak, strong))
     assert soft+3 < found['high'][finger] < hard-3
+    # Open strings at a half, a third and a quarter, then two notes that need a stopped string.
+    touched = (52, 59, 64, 67, 76, 83, 88, 66, 73)
+    events = [(0.1, ON, ways['harmonic'], 100), (0.15, OFF, ways['harmonic'], 0)]
+    for i, n in enumerate(touched):
+        events += [(0.3+i*1.5, ON, n, 90), (1.4+i*1.5, OFF, n, 0)]
+    left, right = render('bonbon-guitar', values, events, 0.3+len(touched)*1.5, rate)
+    mono = [(a+b)/2 for a, b in zip(left, right)]
+    tune = [cents(0.5+i*1.5, 440*2**((n-69)/12)) for i, n in enumerate(touched)]
+
+    def strength(start, hz):
+        turn = [2*math.pi*hz*i/rate for i in range(int(0.6*rate))]
+        part = [v*(0.5-0.5*math.cos(2*math.pi*i/len(turn))) for i, v in enumerate(mono[int(start*rate):int(start*rate)+len(turn)])]
+        return math.hypot(sum(v*math.cos(t) for v, t in zip(part, turn)), sum(v*math.sin(t) for v, t in zip(part, turn)))
+
+    below = [20*math.log10(max(strength(0.4+i*1.5, h/m) for m in (2, 3, 4))/strength(0.4+i*1.5, h))
+             for i, h in enumerate(440*2**((n-69)/12) for n in touched)]
+    print('Harmonics, cents:', *(f'{v:+.1f}' for v in tune), '| what is left below, dB:', *(f'{v:.0f}' for v in below))
+    assert max(map(abs, tune)) < 5 and max(below) < -15
 print(f'Bonbon {name.title()} {rate} Hz: PASS')

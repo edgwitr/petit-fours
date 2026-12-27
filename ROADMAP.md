@@ -63,7 +63,9 @@
 - [x] Guitar の Steel は及第点。指弾きの音は両方の弦とも変えない。
 - [x] Guitar のピックは Reel で 100 点。音を変えない。
 - [x] Guitar の指弾きは完璧の評価。音を変えない。スラップとミュートの雑音の量も決まった。
-- [ ] [胴を叩く音](DEVELOPMENT-HISTORY.md#弦楽器の胴を叩く2026-12-27)を Porch で試聴する。
+- [x] Guitar の胴を叩く音は OK の評価。
+- [ ] [Violin・Viola・Cello の胴を叩く音](DEVELOPMENT-HISTORY.md#弦楽器の胴を叩く2026-12-27)を試聴する。
+- [ ] [Guitar のハーモニクス](DEVELOPMENT-HISTORY.md#ギターのハーモニクス2026-12-27)を Porch で試聴する。
 - [ ] 次の楽器の候補にハンマーダルシマー。
 - [ ] [Cello の噛みと引き継ぎ](DEVELOPMENT-HISTORY.md#cello-の噛みと引き継ぎ2026-12-26)は、CC なしの PreludePlain で目標の 70 点。全 CC の Prelude は採点待ち。
 - [ ] [Violin・Viola](DEVELOPMENT-HISTORY.md#独奏曲と擦弦の音量差2026-12-26) は Bourree と Sarabande で試聴する。Viola は実録がなく、胴の特性は推定。音量を揃える仕組みが良ければ Cello にも使う。

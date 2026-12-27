@@ -1,5 +1,5 @@
 // Low white keys from C1 choose the way to play for the notes that follow, the black ones
-// tap the body. Import midi and tap first.
+// tap the body. Import midi and tap first. The host sets play_ways, how many ways it knows.
 @init
 play=0; play_home=-1; rolling=0;
 function play_for(key,now) (
@@ -11,6 +11,6 @@ function play_block(button) (
   rolling=play_state&1;
 );
 // Takes the choosing keys out of the voices. Call after each new press.
-function play_keys() local(p) (
-  p=0; loop(voices,p[0] && p[1]<36 ? (play=play_for(p[1],play); tap_key(p[1],p[4]*p[4]); p[0]=0;); p+=stride;);
+function play_keys() local(p,i) (
+  p=0; loop(voices,p[0] && p[1]<36 ? (i=play_for(p[1],play); i<play_ways ? play=i; tap_key(p[1],p[4]*p[4]); p[0]=0;); p+=stride;);
 );

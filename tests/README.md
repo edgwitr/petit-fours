@@ -38,7 +38,7 @@
 | 物理モデル | `python3 -B tests/physical.py 48000` | 楽器ごとに出力された RPP を開き、FX の検査結果を見る |
 | Violin・Viola・Cello | `python3 -B tests/bowed.py violin 48000`（`viola`、`cello` も） | REAPER を終了してから実行。書き出した音の音程、強弱、CC11・16・17・18、スラー、和音、左右差、余韻を測る |
 | Guitar・Violin・Viola・Cello の胴 | `python3 -B tests/taps.py guitar 48000`（`violin`、`viola`、`cello` も） | REAPER を終了してから実行。低い黒鍵 5 つの明るさの順、強弱、連打、余韻を測る |
-| Guitar・Harpsichord・管 3 種・Mallet・Drum | `python3 -B tests/voices.py guitar 48000`（`steel`、`harpsichord`、`flute`、`clarinet`、`brass`、`mallet`、`drum` も） | REAPER を終了してから実行。音程、隣の音との音量差、強弱と明るさ、連打、左右差、余韻、つまみの両端での安定を測る。Guitar は 4 つの弾き方と Hardness も比べる。管は CC11 とスラーも見る |
+| Guitar・Harpsichord・管 3 種・Mallet・Drum | `python3 -B tests/voices.py guitar 48000`（`steel`、`harpsichord`、`flute`、`clarinet`、`brass`、`mallet`、`drum` も） | REAPER を終了してから実行。音程、隣の音との音量差、強弱と明るさ、連打、左右差、余韻、つまみの両端での安定を測る。Guitar は 5 つの弾き方、Hardness、ハーモニクスの音程も比べる。管は CC11 とスラーも見る |
 | Piano | `python3 -B tests/piano.py 48000` | REAPER を終了してから実行。全 88 鍵の音量の揃い、強弱、音程、減衰、連打、ペダルと 70 鍵の発音、ノブの両端での安定を測る |
 | Patisserie の Lua | `lua tests/patch.lua` | 同梱プリセットの往復がバイト単位で一致すること、24 素材、誤記と循環の拒否、書き換え、素材の引き継ぎ、失敗時の復元。REAPER の代わりに保存データだけを持つ模型を使う |
 | Patisserie の Lua（実機） | REAPER で [patch_reaper.lua](patch_reaper.lua) を実行 | Patch PASS。新規作成、書き換え、Undo / Redo、保存と再読込、全 24 素材。最後に不正な値を渡し、音源が拒否することも確認 |
