@@ -6,10 +6,11 @@ function pluck_init(modes) (
   plate_modes=modes; plate=pf_reserve(4*modes); // Hz, gain, bandwidth, angle
   curve=pf_reserve(9); board_init(modes); air_init(0.5); let_go=exp(-1/(0.02*srate));
 );
-function curve_db(hz) local(x,i) (
+function curve_at(table,hz) local(x,i) (
   x=max(0,min(7.9999,log(hz/60)/log(2))); i=floor(x);
-  curve[i]+(x-i)*(curve[i+1]-curve[i]);
+  table[i]+(x-i)*(table[i+1]-table[i]);
 );
+function curve_db(hz) (curve_at(curve,hz););
 // The answer in dB when `share` of the push goes straight to the ear.
 function board_db(hz,share) local(k,x,y,d,lr,li,rr,ri) (
   lr=li=rr=ri=k=0;
