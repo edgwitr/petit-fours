@@ -149,6 +149,8 @@ if name in ('guitar', 'steel'):
         return {'silence': [level(track, t, t+0.28) for t in found], 'loudness': start,
                 'high': [level(high, t+0.3, t+0.5)-v for t, v in zip(found, start)],
                 'later': [level(track, t+1.2, t+1.5)-v for t, v in zip(found, start)],
+                'snap': [level(high, t+0.3, t+0.32)-level(track, t+0.3, t+0.32) for t in found],
+                'rest': [level(track, t+0.46, t+0.54)-level(track, t+0.38, t+0.44) for t in found],
                 'blow': [level(track, t+0.3, t+0.32)-level(track, t+0.4, t+0.5) for t in found]}
 
     found = strokes(values, ways.values())
@@ -160,10 +162,12 @@ if name in ('guitar', 'steel'):
     assert found['later'][mute] < found['later'][finger]-20
     soft, hard = (strokes(f'26 {v} '+values.split(' ', 2)[2], (0,))['high'][0] for v in (0, 100))
     print(f'Hardness 0/100, high partials: {soft:.1f} {hard:.1f}')
-    # A hard slap or mute cracks: the first moment stands out far more than in a soft one.
-    weak, strong = (strokes(values, (28, 29), v)['blow'] for v in (60, 120))
-    print('First moment, velocity 60/120:', *(f'{way} {a:.1f}/{b:.1f}' for way, a, b in zip(('slap', 'mute'), weak, strong)))
-    assert all(b > a+2 for a, b in zip(weak, strong))
+    # A hard slap cracks: its first moment stands out far more than in a soft one. A hard mute
+    # cracks too and is brighter there, and a soft one is over sooner.
+    weak, strong = (strokes(values, (28, 29), v) for v in (60, 120))
+    print('Velocity 60/120, slap, first moment: {:.1f}/{:.1f}. Mute, high partials of it: {:.1f}/{:.1f}, then fades in 0.1 s by: {:.1f}/{:.1f}'.format(
+        weak['blow'][0], strong['blow'][0], weak['snap'][1], strong['snap'][1], weak['rest'][1], strong['rest'][1]))
+    assert strong['blow'][0] > weak['blow'][0]+2 and strong['snap'][1] > weak['snap'][1]+2 and strong['rest'][1] > weak['rest'][1]+3
     assert soft+3 < found['high'][finger] < hard-3
     # Open strings at a half, a third and a quarter, then two notes that need a stopped string.
     touched = (52, 59, 64, 67, 76, 83, 88, 66, 73)

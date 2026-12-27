@@ -42,7 +42,7 @@ function key_build(q,key) local(touch,at_fret,i,w,fret,hz,stiff,place,long,n,k,f
 );
 
 room=8+2*most; sound=pf_reserve(voices*room); memset(sound,0,voices*room);
-regrip=exp(-1/(0.004*srate)); level=0; level_rate=pf_slew(0.01); click=knock=shake=0; play=slider10; play_ways=7;
+regrip=exp(-1/(0.004*srate)); level=0; level_rate=pf_slew(0.01); click=knock=shake=shaking=0; play=slider10; play_ways=7;
 // A hard edge leaves a sharper corner in the string than a finger does, at the same strength.
 function sharpen(w,hz,edge) local(k,s,g,before,after) (
   k=1; s=w+8; before=after=0;
@@ -79,9 +79,11 @@ function crack(w,hz,from,to) local(k,s,g) (
 );
 // A harmonic only cracks when it is struck very hard.
 function crack_at(p,n) (max(0,p[7]==4 ? 5*p[4]*p[4]-4 : 2*p[4]*p[4]-1)*(1-exp(-n*crack_rise))*exp(-n*crack_fall););
-// The heel of the hand rests on the strings and swallows high partials first.
-function palm(w,hz) local(s,g,step) (
-  g=10^(-45*span/srate/20); step=10^(-0.055*hz*span/srate/20); s=w+8;
+// The heel of the hand rests on the strings and swallows high partials first. It lifts a
+// little under a hard stroke and lies heavy on a soft one, which leaves hardly any note.
+// `lean` also differs a little from stroke to stroke.
+function palm(w,hz,lean) local(s,g,step) (
+  g=10^(-45*lean*span/srate/20); step=10^(-0.055*lean*hz*span/srate/20); s=w+8;
   loop(w[0]/2,g*=step; s[0]*=g; s[1]*=g; s[2]*=g; s[3]*=g; s+=4;);
 );
 // A finger rests on a string at a half, a third or a quarter and stops every partial that
@@ -165,7 +167,7 @@ function voice_pluck(p,w) local(i,q,key,force,way,hard,soft,nail,before,blow) (
 function voice_turn(p,w) local(i) (
   p[5]=p[6]; !choir_turn(w) || p[6]<0.0001 ? p[0]=0;
   p[8] && fret_hit(w,p[10],p[8]) ? p[8]*=1.15;
-  p[7]==3 ? palm(w,p[9]);
+  p[7]==3 ? palm(w,p[9],2^(4*(0.72-p[4]*p[4]))*(0.8+0.4*scatter(p[3],3)));
   p[15] ? (
     i=crack_most*(p[7]==3 ? 8 : p[7]==4 ? 2 : 5); crack(w,p[9],i*crack_at(p,p[15]-1),i*crack_at(p,p[15]));
     click=max(click,p[6]*3.2*crack_at(p,p[15])); p[15]=p[15]<crack_end ? p[15]+1 : 0;
@@ -190,8 +192,10 @@ age!=last_press ? (
   play_keys(); last_press=age;
   p=0; loop(voices,p[0] && p[14]!=p[3] ? p[7]=play; p+=16;);
 );
-// CC1 shakes the finger on the string. The wheel bends all strings of its channel.
-shake+=5.5/srate; shake-=floor(shake);
+// CC1 shakes the finger on the string, wider and a little faster as it rises. A finger can
+// only pull a string sharp, or let a bent one go flat, so it starts from the note itself.
+// The wheel bends all strings of its channel.
+shaking ? (shake+=(4.7+1.3*shaking)/srate; shake-=floor(shake);) : shake=0; at==0 ? shaking=0;
 // All new notes start before any is heard, for one may take the string of another.
 at==0 ? (p=0; w=sound; loop(voices,p[0] && p[14]!=p[3] ? voice_pluck(p,w); p+=16; w+=room;););
 sum=direct=p=0; w=sound;
@@ -203,7 +207,8 @@ loop(voices,
       // A bent string runs through its bank a little faster.
       w[4]+=1; at==0 ? (
         w[6]=w[6]<0 ? min(0,w[6]+w[7]) : max(0,w[6]-w[7]);
-        w[5]=pf_semitones(floor(w[6]+0.5)+pf_bend(p[2])+0.35*pf_gesture(p[2],0,0)*sin(2*$pi*shake))-1;
+        i=pf_gesture(p[2],0,0); shaking=max(shaking,i);
+        w[5]=pf_semitones(floor(w[6]+0.5)+pf_bend(p[2])+(pf_bend(p[2])>0.5 ? -0.35 : 0.35)*i*(1-cos(2*$pi*shake)))-1;
       );
       w[4]+=w[5];
       w[4]>=span ? (w[4]-=span; voice_turn(p,w););
