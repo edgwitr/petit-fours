@@ -36,6 +36,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全9
 | 物理モデリング | [Bonbon Brass、Bonbon Piano、Bonbon Drum](#金管と打弦と膜鳴) | 金管の吹き方、弦や膜を叩く位置を変える |
 | 物理モデリング | [Bonbon Flute、Bonbon Clarinet、Violin、Viola、Cello](#管と擦弦) | 息の強さや弓の動きを変えて持続音を作る |
 | 物理モデリング | [Bonbon Guitar、Bonbon Mallet](#bonbon-guitar-と-bonbon-mallet) | 弦を弾く位置や打楽器の材質を変える |
+| 物理モデリング | [Bonbon Harpsichord](#bonbon-harpsichord) | 爪で弦を弾く鍵盤。弦の組を切り替える |
 | 専用シンセ | [Sugar Plum、Baklava](#sugar-plum-と-baklava) | FM の変調経路、加算合成の倍音を直接調整する |
 | 減算シンセ | Madeleine、Palmier | それぞれの楽器に備わった発振器や変調機能で音色を作る |
 | お菓子の詰め合わせ | Dobos Torte、Sweets | レーンにモジュールを並べ、信号の流れと変調を組み立てる |
@@ -335,6 +336,15 @@ Violin・Viola・Cello は CC を書かなくても弾き方から表情を付�
 - **Tube** は共鳴管。上げると基音が太くなり、早く消える。グロッケンのプリセットは 0%。
 - **Width** は鍵盤の低音を左、高音を右へ広げる幅。
 - ヴィブラフォンは CC1 で共鳴管の羽根が回り、音が揺れる。
+
+## Bonbon Harpsichord
+
+[Praeludium.RPP](Examples/Praeludium.RPP) は J. S. Bach の平均律第 1 巻、ハ短調の前奏曲。32 音ポリフォニックのチェンバロ。鍵を押すと爪が弦を引っかけて離す。強く弾いても音量はわずかしか変わらないので、鍵を押さえる長さとテンポで表情を付ける。
+
+- 上のボタンは鳴らす弦の組。**8'** は 1 組、**8' + 8'** は同じ高さの 2 組、**8' + 8' + 4'** は 1 オクターブ上を加える。**Lute** は弦をフェルトで押さえた短い音。
+- **Quill** は爪の硬さ。上げると高い倍音が増える。**Decay** は 50% が実際のチェンバロに近い余韻。
+- **Release** は離鍵後に弦が止まるまでの時間。
+- **Room** は響板と部屋に残る響き。0% にすると弦と響板の直接の音だけになる。
 
 ## Sugar Plum と Baklava
 
@@ -830,6 +840,7 @@ Dobos Torte 左下の Factory presets と Sweets 右上の FX + Mods presets か
 | Bonbon Cello | Arco, Dolce, Marcato |
 | Bonbon Mallet | Xylophone, Marimba, Vibraphone, Glockenspiel, Felt Mallet, Xylophone Hard, Glockenspiel Hard |
 | Bonbon Guitar | Nylon, Wire, Mute |
+| Bonbon Harpsichord | Single, Double, Tutti, Lute |
 | Pound Cake | Soft Trim, Half Level, Headroom, Quiet Check |
 | Lunettes | Mono Check, Side Check, Wide Glass, Narrow Bass, Swap LR |
 

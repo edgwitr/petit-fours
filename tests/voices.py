@@ -1,6 +1,6 @@
 """Render one Bonbon instrument in REAPER and measure the result.
 
-python3 -B tests/voices.py guitar|flute|clarinet|brass|tuba|mallet|drum [sample rate]
+python3 -B tests/voices.py guitar|harpsichord|flute|clarinet|brass|tuba|mallet|drum [sample rate]
 Close REAPER first. Set REAPER to the executable when it is not on PATH.
 These checks find broken notes. They do not judge how the instrument sounds.
 The bowed strings and the piano have their own files, bowed.py and piano.py.
@@ -15,6 +15,8 @@ ON, OFF, CC = 0x90, 0x80, 0xb0
 CASES = {
     'guitar': ('22 50 50 50 120 -14 50 0', range(40, 85, 2), 5, 9, (
         '3 100 100 0 20 -24 0 1', '50 0 0 100 3000 -24 100 0', '3 0 100 100 20 -24 100 1')),
+    'harpsichord': ('0 50 50 90 50 -12', range(29, 90, 3), 5, 9, (
+        '2 100 0 30 0 -24', '2 0 100 3000 100 -24', '3 100 100 90 100 -24')),
     'flute': ('50 40 50 60 90 -12 0 35', range(60, 97, 3), 20, 9, (
         '0 0 0 5 20 -24 0 0', '100 100 100 5 1000 -24 100 100', '100 0 0 500 20 -24 100 0')),
     'clarinet': ('50 50 50 60 90 -12 0 40', range(50, 92, 3), 20, 9, (
@@ -102,7 +104,11 @@ bite = 0.5 if name in WINDS else 0.1
 sharp = [mono[i+1]-2*mono[i]+mono[i-1] for i in range(1, len(mono)-1)]
 bright = [level(sharp, t, t+bite)-level(mono, t, t+bite) for t in ladder]
 print('Velocity 10/40/80/127:', *(f'{v:.1f}' for v in steps), '| high partials', *(f'{v:.1f}' for v in bright))
-assert all(b-a > 2 for a, b in zip(steps, steps[1:])) and bright[3] > bright[1]+2
+if name == 'harpsichord':
+    # The quill slips off the same way however fast the key goes down.
+    assert 0 < steps[3]-steps[0] < 6
+else:
+    assert all(b-a > 2 for a, b in zip(steps, steps[1:])) and bright[3] > bright[1]+2
 print('Twelve quick repeats:', *(f'{level(mono, t, t+0.08):.0f}' for t in repeats))
 if name in WINDS:
     before, quiet, after = (level(mono, swell+t, swell+t+0.4) for t in (0.5, 1.5, 2.5))
