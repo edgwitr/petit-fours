@@ -13,8 +13,7 @@ function pf_fx_root_value(v) (55*(1760/55)^v;);
 function pf_fx_quality_value(v) (2*(80/2)^v;);
 function pf_fx_speed_value(v) (0.2*(9/0.2)^v;);
 function pf_fx_split_value(v) (250*(1600/250)^v;);
-function pf_fx_drive_value(v) (0+36*v;);
-function pf_fx_tone_value(v) (800*(9000/800)^v;);
+function pf_fx_tone_value(v) (1500*(9000/1500)^v;);
 function pf_fx_trim_value(v) (-24+36*v;);
 function pf_fx_carrier_value(v) (55*(440/55)^v;);
 function pf_fx_release_value(v) (10*(350/10)^v;);
@@ -38,7 +37,6 @@ function pf_fx_label(fmt,v) (
   fmt==62 ? sprintf(#val,"%.1f Q",pf_fx_quality_value(v)) :
   fmt==63 ? sprintf(#val,"%.1f Hz",pf_fx_speed_value(v)) :
   fmt==64 ? sprintf(#val,"%.0f Hz",pf_fx_split_value(v)) :
-  fmt==65 ? sprintf(#val,"%.1f dB",pf_fx_drive_value(v)) :
   fmt==66 ? sprintf(#val,"%.0f Hz",pf_fx_tone_value(v)) :
   fmt==67 ? sprintf(#val,"%.1f dB",pf_fx_trim_value(v)) :
   fmt==68 ? sprintf(#val,"%.1f Hz",pf_fx_carrier_value(v)) :

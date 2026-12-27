@@ -90,7 +90,7 @@ pf_box_start(state);
 in_to=pf_gain(slider1); out_to=pf_gain(slider2); wet_to=slider3*0.01;
 // Store only trigger timestamps. Forward all incoming events unchanged.
 note_queue=state+pf_box_cells(); note_count=note_read=note_sample=0;
-state[5332]&2 ? (
+state[532]&2 ? (
   while(midirecv(offset,msg,data)) (
     midisend(offset,msg,data);
     (msg&240)==144 && (data&65280) && note_count<32768 ? (
@@ -102,10 +102,10 @@ mi=1; loop(8,src[mi]=slider(3+mi)*0.01; mi+=1;);
 
 @sample
 ing+=smooth*(in_to-ing); outg+=smooth*(out_to-outg); wet+=smooth*(wet_to-wet);
-state[5332]&2 ? (
-  state[5340]=0;
+state[532]&2 ? (
+  state[540]=0;
   while(note_read<note_count && note_queue[note_read]<=note_sample) (
-    state[5340]=1; note_read+=1;
+    state[540]=1; note_read+=1;
   );
   note_sample+=1;
 );

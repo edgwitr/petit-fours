@@ -555,11 +555,11 @@ qa_frame==26 ? (
   );
   !qa_err && qa_peak>0.01 && !qa_unit.right ? qa_pass+=1 : strcat(#qa_fail," vocoder");
   pf_box_patch(100000,11); memset(qa_state,0,512);
-  pf_box_plan(100000,qa_state,qa_sources)==16 && !qa_state[13] ? qa_pass+=1 : strcat(#qa_fail," amp");
-  memset(qa_bf,0,512); qa_i=qa_err=0;
-  loop(50,
-    qa_unit.pf_amplifier(qa_bf,!qa_i,0,12,3200,0,45,0);
-    qa_err+=abs(qa_unit.left-(qa_i==16)); qa_i+=1;
+  pf_box_plan(100000,qa_state,qa_sources)==48 && !qa_state[13] ? qa_pass+=1 : strcat(#qa_fail," amp");
+  memset(qa_bf,0,pf_amp_cells()); qa_i=qa_err=0;
+  loop(100,
+    qa_unit.pf_amplifier(qa_bf,!qa_i,0,50,5400,0,45,0,0);
+    qa_err+=abs(qa_unit.left-(qa_i==48)); qa_i+=1;
   );
   !qa_err ? qa_pass+=1 : strcat(#qa_fail," dryamp");
   pf_ir_reset(); qa_version=pf_ir_version;

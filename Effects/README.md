@@ -52,7 +52,7 @@
 | math / media / env / voice / midi / panel → capture | Truffle と Rice Pudding の録音、保存、8 声の MIDI と音量エンベロープを共有。MIDI キュー直後に 768002 セル、取り込み用に 1536000 セルを確保する |
 | route | REAPER の 3/4 への複製 |
 | math → delay | 書き込み位置とバッファを指定して小数サンプルの遅延を補間。Checkerboard Cookie と Trifle を参照 |
-| math → saturation | Creme Brulee、Churro、Lava Cake の 4 倍処理。各チャンネル 146 セル。25 タップと 17 タップの半帯域 FIR を往復し、遅延は 12 + 4 = 16 サンプル。係数は [halfband.py](../tests/halfband.py) で再計算 |
+| math → saturation | Creme Brulee、Churro、Lava Cake の 4 倍処理。各チャンネル 146 セル。25 タップと 17 タップの半帯域 FIR を往復し、遅延は 12 + 4 = 16 サンプル。Lava Cake は 3 段なので 48 サンプル。係数は [halfband.py](../tests/halfband.py) で再計算 |
 | math、lfo、delay、saturation → motion | ラック ID 19〜24 の共通処理。ホストは物理単位で値を渡し、Mix を適用する。状態は 10 セル、可変遅延用の 2 本のリングは別領域 |
 | math → dynamics | Fudge、Fortune Cookie、Florentine、Biscotti の共通処理。単体のメーターは panel の後に dynamics-panel を読み込む |
 | math → reverb | 8 本の帰還経路とステレオ出力。Pavlova が最小例 |
@@ -232,26 +232,26 @@ Sweets の追加行と Dobos Torte の FX は candy_link で変調元メニュ�
 1. [一覧](recipe-rack.jsfx-inc) に製品の include を保存 ID 順に追加する。unit は ID、名前、分類、初期化セル数、遅延、外部キー、IR を指定する。
 2. field はラックの枠（0〜5）を単体のスライダーに結びつける。modes と option は選択肢を定義する。
 3. rack_pass が 0 の単体ではスライダー、1 の [カタログ](rack-catalog.jsfx-inc) では表示用の情報、2 の [ラック](dobos-torte.jsfx-inc) では処理分岐を展開する。入力は x・y、出力は u・v。内部で Mix 済みなら w を 1 にする。登録処理はサンプルごとに走らない。
-4. 交換時にスロット固有の状態を最大 512 セル初期化する。24 段直列の遅延は合計 400 サンプル未満に収める。
+4. 交換時に unit で指定したセル数だけスロット固有の状態を初期化する。24 段直列の遅延は pf_ring の 1160 サンプル未満に収める。
 
 [dobos-torte-layout.jsfx-inc](dobos-torte-layout.jsfx-inc) は共通ラック v4 の配置とレーン検査を担当する。FX の ID は 1 始まり、レーンと変調枠は 0 始まり。保存と復元は pf_box_file_fixed で本体、変調枠、変調層を順に処理する。Sweets は続けて GEN と接続を処理し、最後に両ホストで pf_box_file_curves を呼ぶ。レーン内の欠番、ID の範囲・重複、FX レコードとの対応、種類を確認し、異常なら Dobos Torte は初期プリセット、Sweets は空ラックに戻す。
 
 3 Band では v4 の予約領域 2〜3 に分割点の対数位置、4〜6 に A〜C のゲインの 1 からの差（いずれも −1〜1）、7 に有効フラグを保存する。初期値はすべて 0。通常の接続ビットと Weight は保持する。分割点は 200 × 5^x Hz と 3600 × 3^y Hz。ブロック単位で目標係数を更新し、各サンプルで平滑化する。
 
-[bands.jsfx-inc](bands.jsfx-inc) の pf_three_band を Nanaimo Bar と共有する。一次ローパスで低域を取り出し、残りを中域と高域に分ける。A〜C は既存の並列遅延補正を使い、各出力にゲインを掛けて加算する。通常の並列処理だけが Weight の合計で割る。D は合流後の直列処理。状態 511 にモード、5324〜5331 にフィルター状態と係数を置き、切替時に初期化する。
+[bands.jsfx-inc](bands.jsfx-inc) の pf_three_band を Nanaimo Bar と共有する。一次ローパスで低域を取り出し、残りを中域と高域に分ける。A〜C は既存の並列遅延補正を使い、各出力にゲインを掛けて加算する。通常の並列処理だけが Weight の合計で割る。D は合流後の直列処理。状態 511 にモード、524〜531 にフィルター状態と係数を置き、切替時に初期化する。
 
 [dobos-torte-mod.jsfx-inc](dobos-torte-mod.jsfx-inc) が両ホストの変調を処理する。v4 の先頭 344 セルは基本設定、レーン、変調ヘッダー、並列ウェイト。320 から各枠に種類、速度、LFO 波形を持つ。584 からの 6 × 68 セルは pattern.jsfx-inc の共通形式。Global LFO はそのうち各枠の +1 に位相角、+2 に拍同期（1）と Uni（2）のフラグを持つ。Kitchen Scale は入力 A、B と演算番号を使う。入力 0 はゼロ、1〜8 はマクロ、9〜14 は先行する A〜F。削除時に参照を解除し、読み込み時に入力順とパターンを検査する。
 344 からの 24 × 10 セルは各 FX のモードと、追加 3 項目の値・変調元・深さ。
 `python3 tests/assort_gui.py` が出力する RPP を別タブで開き、QA 244/244 と空の Fail 欄を確認する。
 
-各 FX の ID に 320512 セルのアドレス範囲を割り当てる。先頭 512 は小さな状態、残りを
+各 FX の ID に 320512 セルのアドレス範囲を割り当てる。先頭は小さな状態、513 番目からを
 Trifle、Checkerboard Cookie または Pavlova のバッファに使う。交換時は書き込み済みサンプル数をリセットし、
 古い音が混ざらないようにする。Pavlova の各ラインは最大 32000 サンプル。
 ブロックの先頭で有効な Creme Brulee、Lava Cake、Churro の総数からレーンごとの遅延を求める。並列部分では最長レーンとの差を
-補い、直列部分の合計を原音と REAPER の PDC に適用する。全 24 段を直列にした場合は 384 サンプル。
+補い、直列部分の合計を原音と REAPER の PDC に適用する。Lava Cake 24 段を直列にした場合が最長で 1152 サンプル。
 
-外部キーは 3/4 の左右ピークを合成し、状態領域の 4512〜4911 に 400 サンプル保存する。
-Conversation Tart 用に 4912〜5311 に左右平均の波形も保存する。Fudge と Conversation Tart は手前の Creme Brulee、Lava Cake、Churro の累積遅延だけ過去のキーを参照する。並列合流後は最長経路に合わせる。
+外部キーは 3/4 の左右ピークを合成し、6 本目のリング（pf_box_ring の 5）の前半に保存する。
+Conversation Tart 用に後半へ左右平均の波形も保存する。Fudge と Conversation Tart は手前の Creme Brulee、Lava Cake、Churro の累積遅延だけ過去のキーを参照する。並列合流後は最長経路に合わせる。
 
 ### Baked Alaska のメモリと検証
 

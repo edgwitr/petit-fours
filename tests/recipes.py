@@ -12,7 +12,7 @@ for i,name in enumerate(registry,1):
     params=re.findall(r'^unit\((\d+),"([^"]+)","[^"]+",(\d+),(\d+),(\d+),(\d+)\);',recipe,re.M)
     assert len(params)==1 and params[0][:2]==(str(i),name)
     clear,lag,key,ir=map(int,params[0][2:])
-    assert 0<=clear<=512 and 0<=lag*24<400 and key in (0,1,2)
+    assert 0<=clear<=1045 and 0<=lag*24<1160 and key in (0,1,2)
     assert bool(key)==('in_pin:Key L' in text)==('in_pin:Key R' in text)
     assert bool(ir)==('/amp_models:' in text)
     if clear: assert re.search(r'memset\(0,\s*0,\s*'+str(clear)+r'\)',text),name

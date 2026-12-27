@@ -66,7 +66,7 @@
 - [x] Guitar の胴を叩く音は OK の評価。
 - [x] [Violin・Viola・Cello の胴を叩く音](DEVELOPMENT-HISTORY.md#弦楽器の胴を叩く2026-12-27)は実用に足る評価。
 - [x] [Contrabass](DEVELOPMENT-HISTORY.md#contrabass2026-12-27) を Walk で試聴する。
-- [ ] [Electric と Bass](DEVELOPMENT-HISTORY.md#electric-と-bass2026-12-27) の[歪みとリズムギター](DEVELOPMENT-HISTORY.md#歪みとリズムギター2026-12-27)を Volt で試聴する。
+- [ ] [Electric と Bass](DEVELOPMENT-HISTORY.md#electric-と-bass2026-12-27) のリズムギターの[カットの長さ](DEVELOPMENT-HISTORY.md#アンプを-lava-cake-に統合2026-12-27)を Volt で試聴する。
 - [x] [Guitar のハーモニクス](DEVELOPMENT-HISTORY.md#ギターのハーモニクス2026-12-27)は OK の評価。
 - [ ] 次の楽器の候補にハンマーダルシマー。
 - [ ] [Cello の噛みと引き継ぎ](DEVELOPMENT-HISTORY.md#cello-の噛みと引き継ぎ2026-12-26)は、CC なしの PreludePlain で目標の 70 点。全 CC の Prelude は採点待ち。

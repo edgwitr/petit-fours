@@ -1,4 +1,5 @@
-"""Render Bonbon Electric or Bass in REAPER and measure the strings, the hands and the amplifier.
+"""Render Bonbon Electric or Bass in REAPER and measure the strings, the hands and the pickups.
+Lava Cake follows for the amplifier.
 
 python3 -B tests/electric.py electric|bass [sample rate]
 Close REAPER first. Set REAPER to the executable when it is not on PATH.
@@ -20,13 +21,13 @@ ways = dict(finger=low, pick=low+2, slap=low+4, mute=low+5, harmonic=low+7)
 left_hand = dict(legato=low+9, slide=low+11)
 
 
-def values(position=16, hardness=50, tone=65, pickup=2, drive=0, play=0, output=1, level=-12):
-    return f'{position} {hardness} 50 50 80 {level} {tone} {pickup} {drive} {play} {output}'
+def values(position=16, hardness=50, tone=65, pickup=2, play=0, level=-12):
+    return f'{position} {hardness} 50 50 80 {level} {tone} {pickup} - {play}'
 
 
-def play(setting, events, length):
-    left, right = render('bonbon-'+name, setting, events, length, rate)
-    assert left == right, 'a guitar speaker is one source'
+def play(setting, events, length, amp=None):
+    left, right = render('bonbon-'+name, setting, events, length, rate, amp and [('lava-cake', amp)])
+    assert left == right, 'pickups and a speaker are one source'
     assert max(map(abs, left)) < 0.99
     return left
 
@@ -135,7 +136,7 @@ assert neck > bridge+2 and closed < wide-6
 
 # Drive adds partials and holds the note up, at about the same loudness.
 chord = [(0.2, ON, middle, 100), (0.2, ON, middle+7, 100), (3, OFF, middle, 0), (3, OFF, middle+7, 0)]
-clean, driven = (play(values(drive=v, output=0, pickup=1), chord, 4) for v in (0, 90))
+clean, driven = (play(values(pickup=1), chord, 4, f'{v} 5400 100 45 0 {int(bass)}') for v in (0, 90))
 fade = [level(t, 2.5, 2.9)-level(t, 0.3, 0.7) for t in (clean, driven)]
 rise = level(driven, 0.3, 0.7)-level(clean, 0.3, 0.7)
 extra = [abs(partial(t, 0.5, 440*2**((middle-69)/12)/2))/abs(partial(t, 0.5, 440*2**((middle-69)/12))) for t in (clean, driven)]
@@ -143,8 +144,8 @@ print(f'Drive 0/90: fades by {fade[0]:.0f}/{fade[1]:.0f} dB, loudness {rise:+.1f
 assert fade[1] > fade[0]+4 and abs(rise) < 8 and extra[1] > 2.5*extra[0] and level(driven, 3.8, 4) < -60
 
 chord = [(0.1, ON, n, 127) for n in (scale[0], middle, scale[-1])]+[(1, OFF, n, 0) for n in (scale[0], middle, scale[-1])]
-tops = [max(map(abs, play(f'{a} {b} {c} {d} {r} -20 {t} {p} {g} {w} {o}', chord, 2))) for a, b, c, d, r, t, p, g, w, o in
-        ((3, 100, 100, 0, 3000, 100, 2, 100, 2, 0), (50, 0, 0, 100, 20, 0, 0, 0, 3, 0), (3, 100, 100, 0, 20, 100, 1, 0, 4, 1), (3, 0, 0, 100, 20, 0, 1, 100, 1, 1))]
+tops = [max(map(abs, play(f'{a} {b} {c} {d} {r} -20 {t} {p} - {w}', chord, 2, g and f'{g} 9000 100 100 0 0'))) for a, b, c, d, r, t, p, w, g in
+        ((3, 100, 100, 0, 3000, 100, 2, 2, 100), (50, 0, 0, 100, 20, 0, 0, 3, 0), (3, 100, 100, 0, 20, 100, 1, 4, 0), (3, 0, 0, 100, 20, 0, 1, 1, 100))]
 print('Peaks at the ends of the knobs:', *(f'{v:.2f}' for v in tops))
 assert min(tops) > 0.0005
 print(f'Bonbon {name.title()} {rate} Hz: PASS')

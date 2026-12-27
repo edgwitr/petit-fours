@@ -56,7 +56,7 @@ REAPER 標準 FX や外部プラグインは含めない。保存 ID は [Recipe
 | レゾネーター | [Canele](canele.jsfx) | Root、Focus、Mix | 未搭載 |
 | フォルマントフィルター | [Eclair](eclair.jsfx) | Vowel、Focus、Mix、Shift | 未搭載 |
 | ロータリースピーカー | [Cinnamon Roll](cinnamon-roll.jsfx) | Speed、Depth、Mix、Split | 未搭載 |
-| アンプシミュレーター | [Lava Cake](lava-cake.jsfx) | Drive、Tone、Mix、Bias、Output | 未搭載 |
+| アンプシミュレーター | [Lava Cake](lava-cake.jsfx) | Drive、Tone、Mix、Bias、Output、Speaker | 未搭載 |
 | ボコーダー | [Conversation Tart](conversation-tart.jsfx) | Pitch、Release、Mix、Key、Output | 未搭載 |
 | DC カット | [Shortbread](shortbread.jsfx) | Cutoff、Mix | 未搭載 |
 | 電源ハム除去 | [Hummingbird Cake](hummingbird-cake.jsfx) | Mains、Focus、Mix、Harmonics | 未搭載 |

@@ -1,6 +1,5 @@
-// The pickups and the amplifier of Bonbon Electric and Bass. The host sets `spots`, where the
-// two pickups sit as shares of the string from the bridge, and `speaker`: the lowest and the
-// highest Hz the box plays, then the Hz, dB and width of its four humps and dips. Include before fretted.
+// The pickups of Bonbon Electric and Bass. The host sets `spots`, where the two sit as shares
+// of the string from the bridge. The amplifier is a pedal of its own, Lava Cake. Include before fretted.
 // A solid body hardly takes or gives anything, so no wood sounds here.
 pluck_init(0); steel=1; thump=0;
 // A magnet hears the string move at one spot. The coil and the Tone knob round off the top.
@@ -17,35 +16,7 @@ function electric_settings() (
   settings=1+slider1+128*slider3+128*128*slider4+128*128*128*slider7+128*128*256*slider8;
   dark=2^((slider4-50)/16); coil=700*2^(slider7*0.028); coil_ring=0.7+slider7*0.012;
 );
-stages=3; amp=pf_reserve(146*stages); memset(amp,0,146*stages); amp_at=amp_even=sag=0;
-humps=4; box=pf_reserve(5*humps); box_in=pf_reserve(6+2*humps); memset(box_in,0,6+2*humps); // Two cells for each filter.
-i=0; loop(humps,pf_eq_prepare(box+5*i,speaker[2+3*i],speaker[3+3*i],speaker[4+3*i],0); i+=1;);
-drive=slider9*0.01; tight=dark_1=low_2=0; sag_up=pf_slew(0.006); sag_down=pf_slew(0.12);
-function stage(n,x,gain,warm) (pf_sat_channel(x,amp+146*n,amp_at,gain,warm,0,1-pf_lowpass(10),1,1,1,0););
-// Two tubes and a power stage drive each other a little at a time. A hard driven amplifier
-// hears less bass before each tube, or chords would mumble. The power stage gives way under
-// a loud note and recovers as it fades, which holds the note up.
-function amplify(x) local(y) (
-  drive+=level_rate*(slider9*0.01-drive);
-  amp_at==0 ? (
-    gain_1=0.45*10^(1.4*drive); gain_2=0.7*10^(1.05*drive); gain_3=10^(0.25*drive);
-    y=0.25118864315; amp_even=y/pf_shape(gain_3*pf_shape(gain_2*pf_shape(gain_1*y,0.22,0),0.2,0),0,0);
-  );
-  tight+=pf_lowpass(speaker[0]*(0.3+1.4*drive))*(x-tight);
-  amp_at=(amp_at-1)&15;
-  y=stage(0,x-tight,gain_1,0.22);
-  dark_1+=pf_lowpass(9000)*(y-dark_1); low_2+=pf_lowpass(speaker[0]*(0.2+0.9*drive))*(dark_1-low_2);
-  y=stage(1,low_2-dark_1,gain_2,0.2);
-  x=abs(y); sag+=(x>sag ? sag_up : sag_down)*(x-sag);
-  -amp_even*stage(2,y,gain_3/(1+0.7*drive*sag),0);
-);
-// A guitar speaker is a filter with little below its box and nearly nothing above it.
-function speak(x) local(g,i) (
-  g=pf_warp(speaker[0],0.45); x=pf_svf(box_in,x,g,1.2,2);
-  g=pf_warp(speaker[1],0.45); x=pf_svf(box_in+2,x,g,0.77,0); x=pf_svf(box_in+4,x,g,1.85,0);
-  i=0; loop(humps,x=pf_eq_tick(box+5*i,box_in+6+2*i,x); i+=1;); x;
-);
 // The magnets hear the string and nothing of the hand or the wood.
 function electric_out(x) (
-  spl0=spl1=level*(slider11 ? 0.5*x : speak(amplify(x)));
+  spl0=spl1=level*0.5*x;
 );

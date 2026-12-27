@@ -11,13 +11,10 @@ control(5,"Release (ms)",80,20,3000,1,":log");
 control(6,"Level (dB)",-12,-48,0,1,"");
 control(7,"Tone (%)",60,0,100,1,"");
 control(8,"Pickup",2,0,2,1,"{Neck,Bridge,Both}");
-control(9,"Drive (%)",10,0,100,1,"");
 control(10,"Play",0,0,6,1,"{Finger,Pick,Slap,Mute,Harmonic,Legato,Slide}");
-control(11,"Output",0,0,1,1,"{Amp,Direct}");
 ?>
 import math.jsfx-inc
 import filter.jsfx-inc
-import saturation.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
 import bank.jsfx-inc
@@ -38,7 +35,6 @@ wire=pf_reserve(16); mem_set_values(wire,
   10,7,5,4, 4,5,6,7, 14,12,10,9, 0,0,0,0);
 edge_hz=400; edges=pf_reserve(7); mem_set_values(edges,-1,-0.3,0.45,-0.7,-0.5,-0.4,-0.3);
 spots=pf_reserve(2); mem_set_values(spots,0.18,0.09);
-speaker=pf_reserve(14); mem_set_values(speaker,38,6500, 90,2,0.9, 400,-2,0.8, 900,2,1, 2500,3,1);
 <? include("electric.jsfx-inc"); ?>
 <? include("fretted.jsfx-inc"); ?>
 electric_out(direct);

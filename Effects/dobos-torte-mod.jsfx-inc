@@ -62,54 +62,54 @@ function pf_box_bipolar(p,i) (
 // Plan only occupied IDs in source order. Clear removed outputs before
 // either host reads them, even when the last modulator was deleted.
 function pf_box_clock(p,st,src) local(i,q,beats,t) (
-  st[14]=st[5332]=0;
+  st[14]=st[532]=0;
   i=0; loop(6,
     q=pf_box_header(p,i);
-    q[0]!=3 ? st[5333+i]=0;
+    q[0]!=3 ? st[533+i]=0;
     q[0] ? (
-      st[5318+st[14]]=i; st[14]+=1;
+      st[518+st[14]]=i; st[14]+=1;
     ) : st[i]=src[9+i]=0;
     q[0]==1 ? (
-      st[5312+i]=pf_box_record(p,i)[2]&1 ? pf_lfo_sync(tempo,pf_box_cycle(q[1])) :
+      st[512+i]=pf_box_record(p,i)[2]&1 ? pf_lfo_sync(tempo,pf_box_cycle(q[1])) :
         pf_lfo_step(0.05*400^q[1]);
     ) : q[0]==2 || q[0]==3 ? (
       beats=pf_box_cycle(q[1]);
-      st[5312+i]=pf_lfo_sync(tempo,beats);
+      st[512+i]=pf_lfo_sync(tempo,beats);
       // Cache the trigger choice per block. A negative phase waits for a hit.
       t=q[0]==3 ? q[2] : 0;
-      t!=st[5333+i] ? st[i]=t ? -1 : 0;
-      st[5333+i]=t; st[5332]|=t;
+      t!=st[533+i] ? st[i]=t ? -1 : 0;
+      st[533+i]=t; st[532]|=t;
       !t && play_state&1 ? (t=beat_position/beats; st[i]=t-floor(t););
     );
     i+=1;
   );
-  !(st[5332]&1) ? st[5339]=0;
+  !(st[532]&1) ? st[539]=0;
 );
 // One detector for all audio-triggered curves. Require 30 ms below
 // -40 dB before rearming so individual cycles of a kick do not retrigger.
 function pf_box_hit(st,level) (
-  st[5339]>0 ? (st[5339]=level<0.01 ? st[5339]-1 : ceil(0.03*srate); 0;) :
-  level>=0.063095734 ? (st[5339]=ceil(0.03*srate); 1;) : 0;
+  st[539]>0 ? (st[539]=level<0.01 ? st[539]-1 : ceil(0.03*srate); 0;) :
+  level>=0.063095734 ? (st[539]=ceil(0.03*srate); 1;) : 0;
 );
 function pf_box_mod_tick(p,st,src) local(i,j,q,r,k,mode,hit) (
-  hit=st[5332]&1 ? pf_box_hit(st,pf_peak(spl2,spl3)) : 0;
+  hit=st[532]&1 ? pf_box_hit(st,pf_peak(spl2,spl3)) : 0;
   j=0; loop(st[14],
-    i=st[5318+j]; j+=1;
+    i=st[518+j]; j+=1;
     q=pf_box_header(p,i); k=q[0];
     k==1 ? (
-      st[i]=pf_lfo_tick(st[i],st[5312+i]);
+      st[i]=pf_lfo_tick(st[i],st[512+i]);
       src[9+i]=pf_lfo_wave(pf_box_lfo_phase(p,i,st[i]),q[2]);
       pf_box_record(p,i)[2]&2 ? src[9+i]=0.5+0.5*src[9+i];
     ) : k==2 || k==3 ? (
       r=pf_box_record(p,i);
-      mode=st[5333+i];
+      mode=st[533+i];
       mode ? (
-        (mode==1 ? hit : st[5340]) ? st[i]=0;
+        (mode==1 ? hit : st[540]) ? st[i]=0;
         src[9+i]=st[i]<0 ? 0 : pf_pattern(r,min(63/64,st[i]));
-        st[i]>=0 ? (st[i]+=st[5312+i]; st[i]>=1 ? st[i]=-1;);
+        st[i]>=0 ? (st[i]+=st[512+i]; st[i]>=1 ? st[i]=-1;);
       ) : (
         src[9+i]=pf_pattern(r,st[i]);
-        st[i]=pf_lfo_tick(st[i],st[5312+i]);
+        st[i]=pf_lfo_tick(st[i],st[512+i]);
       );
     ) : k==4 ? (
       r=pf_box_record(p,i);

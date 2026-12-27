@@ -52,15 +52,15 @@ done==COUNT && !tested ? (
     b.pf_vocoder(slot+256,0.25,-0.125,110,68,90,blend,6,key);
     err=max(err,pf_peak(a.left-b.left,a.right-b.right)); i+=1;
   );
-  tested=1; i=0; memset(slot,0,512);
+  tested=1; i=0; memset(slot,0,pf_amp_cells());
   loop(4096,
-    amp.pf_amplifier(slot,0,0.3*sin(i*0.17),12,3800,100,45,-2);
+    amp.pf_amplifier(slot,0,0.3*sin(i*0.17),50,5400,100,45,-2,0);
     bleed=max(bleed,abs(amp.left)); i+=1;
   );
-  i=0; memset(slot,0,512);
+  i=0; memset(slot,0,pf_amp_cells());
   loop(4096,
-    amp.pf_amplifier(slot,0.1,0.3*sin(i*0.17),12,3800,0,45,-2);
-    dry=max(dry,abs(amp.right-(i<16 ? 0 : 0.3*sin((i-16)*0.17)))); i+=1;
+    amp.pf_amplifier(slot,0.1,0.3*sin(i*0.17),50,5400,0,45,-2,0);
+    dry=max(dry,abs(amp.right-(i<48 ? 0 : 0.3*sin((i-48)*0.17)))); i+=1;
   );
 );
 gfx_set(0.09,0.07,0.08); gfx_rect(0,0,gfx_w,gfx_h);

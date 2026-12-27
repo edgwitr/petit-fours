@@ -4,7 +4,7 @@ FX 追加画面では全製品が `Petit Fours 機能名 - 採用名` の順で�
 
 旧 Fold からの移行では、旧 Batter の A・B を Hand Mixer の A + B モードの第 2・第 3 パラメーターに設定し直します。
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全103種。Init を除く258種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全103種。Init を除く259種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -351,14 +351,13 @@ Legato と Slide は、同じチャンネルで鳴っている音のうち、1 �
 
 CC1 は弦を押さえた指の揺れで、上げるほど幅が広がり、少し速くなる。揺れは押さえた高さから上へ、チョーキング中は下へ動く。ピッチホイールは上下 2 半音のチョーキング。Electric と Bass でも同じように使える。
 
-**Bonbon Electric** と **Bonbon Bass** は、同じ弦と弾き方にピックアップとアンプを組み合わせたエレキギターとエレキベース。胴はほとんど鳴らないので、胴を叩く鍵はない。
+**Bonbon Electric** と **Bonbon Bass** は、同じ弦と弾き方にピックアップを組み合わせたエレキギターとエレキベース。単体では素の弦の音だけが出る。後ろに [Lava Cake](#lava-cake) を挿すとアンプを通した音になる。胴はほとんど鳴らないので、胴を叩く鍵はない。
 
 - **Pickup** は弦のどこを拾うか。Neck は太く、Bridge は細く硬い。Both は両方を混ぜる。**Tone** を下げると高域が丸くなる。
-- **Drive** はアンプの歪み。真空管 2 段と電力段を順に歪ませる。上げるほど音が伸び、和音が濁る。歪ませるときは 2 音か 3 音の和音が合う。
-- **Amp** はアンプとスピーカーを通した音。**Direct** はピックアップの音をそのまま出すので、別のアンプシミュレーターへつなぐときに使う。
+- **Level** はギター本体の音量つまみにあたる。上げるほどアンプが強く歪む。
 - Electric の奏法の鍵は Guitar と同じ C1（24）から。Bass は最低音の E1 と重なるため、1 オクターブ下の C0（12）から始まる。
 
-[Volt.RPP](Examples/Volt.RPP) は、左右で別々に弾いた歪んだギターのリフで始まる。5 小節目からクリーンギターとスラップベースの上でソロが入り、Legato、Slide、チョーキング、CC1 の揺れを試せる。リードには Millefeuille のディレイ、クリーンには Trifle のコーラスを挿してある。最後の和音にはハーモニクスが重なる。
+[Volt.RPP](Examples/Volt.RPP) は、左右で別々に弾いた歪んだギターのリフで始まる。5 小節目からクリーンギターとスラップベースの上でソロが入り、Legato、Slide、チョーキング、CC1 の揺れを試せる。どのギターとベースにも Lava Cake を挿し、その後ろでリードには Millefeuille のディレイ、クリーンには Trifle のコーラスをかけている。最後の和音にはハーモニクスが重なる。
 
 強く叩くほど大きく、多くは明るくなる。叩く場所は毎回わずかにずれる。[Porch.RPP](Examples/Porch.RPP) は弦と胴を同時に使うギター 1 本の曲で、冒頭と 10・11 小節目、最後の音は Harmonic の和音、8・9 小節目は胴が中心になる。
 
@@ -426,7 +425,7 @@ CC1 は弦を押さえた指の揺れで、上げるほど幅が広がり、少�
 - Canele は Root とその 1.5 倍、2 倍の周波数に共鳴する。短い打音で Focus を上げると余韻を聴き取りやすい。
 - Eclair の Vowel は 0、25、50、75、100% で A、E、I、O、U を通る。Shift で 3 つの共鳴点をまとめて移動する。
 - Cinnamon Roll は Split の上下でドラムとホーンを別々の速度で回す。Depth は左右の音量と到達時間の揺れを変える。
-- Lava Cake は 4 倍オーバーサンプリングのアンプ。Bias で非対称な歪みを加える。単体とラックの両方で 16 サンプルを遅延補償する。
+- <a id="lava-cake"></a>Lava Cake はギターとベースのアンプ。真空管 2 段と電力段を順に歪ませ、スピーカーを通す。**Drive** を上げるほど音が伸び、和音が濁る。歪ませるときは 2 音か 3 音の和音が合う。**Speaker** で Guitar と Bass を選び、**Tone** でスピーカーの高域の上限、**Bias** で偶数倍音の量を決める。単体とラックの両方で 48 サンプルを遅延補償する。
 - Conversation Tart は 12 帯域のボコーダー。Key 0% では入力 1/2 の音量変化で内蔵のノコギリ波を鳴らす。別トラックの声を 3/4 に送り、Key を 100% にすると、声で 1/2 のシンセを喋らせられる。ラックでは **More > Key** を使う。3/4 が無音のときは外部キーの処理音も無音になる。
 - Baked Alaska は初期状態で短いキャビネット IR（Cab）をコード生成する。外部 IR は File、残響を合成するときは Pavlova を使う。モデルの変更時は残響をリセットする。ラックでは Model ボタンから選択し、変調先には Trim と Mix を使う。
 
@@ -855,7 +854,7 @@ Dobos Torte 左下の Factory presets と Sweets 右上の FX + Mods presets か
 | Canele | Porcelain, Bronze, Tinkle |
 | Eclair | Ah, Icy, Ooh |
 | Cinnamon Roll | Chorale, Fast, Wobble |
-| Lava Cake | Clean, Crunch, Char |
+| Lava Cake | Clean, Crunch, Char, Bass Growl |
 | Conversation Tart | Choir, Robot, Key 3+4 |
 | Baked Alaska | Full Cab |
 | Shortbread | Offset, Subsonic, Rumble |

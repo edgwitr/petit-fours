@@ -1,4 +1,4 @@
-"""Play one product offline in REAPER and return its two channels."""
+"""Play one product, and any effects behind it, offline in REAPER and return its two channels."""
 import os
 from pathlib import Path
 import shutil
@@ -9,8 +9,13 @@ from listen import audio
 from native_source import fx
 
 
-def render(product, values, events, length, rate):
+def render(product, values, events, length, rate, behind=None):
     """Events are (second, status, data 1, data 2). Releases come before blows at the same time."""
+    chain = '\n'.join(f'''      BYPASS 0 0 0
+      <JS "<Project>/{name}.jsfx" ""
+        {setting}
+      >
+      WAK 0 0''' for name, setting in [(product, values)]+(behind or []))
     tick, lines = 0, []
     for second, status, a, b in sorted(events, key=lambda e: (round(e[0]*1920), e[1] == 0x90)):
         at = round(second*1920)
@@ -32,11 +37,7 @@ def render(product, values, events, length, rate):
   >
   <TRACK
     <FXCHAIN
-      BYPASS 0 0 0
-      <JS "<Project>/{product}.jsfx" ""
-        {values}
-      >
-      WAK 0 0
+{chain}
     >
     <ITEM
       POSITION 0

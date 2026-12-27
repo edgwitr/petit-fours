@@ -107,7 +107,7 @@ qa_frame==TOTAL+1 ? (
   pf_ir_compile(pf_ir_kernel(1),qa_ir+96000,96000);
   pf_box_patch(p,4); pf_lane_add(p,p+296,47); p[10]=p[16]=1; p[13]=2/3;
   pf_box_reset(p,rs); pf_box_plan(p,rs,sources);
-  memset(0,0,512); 0[8]=23;
+  memset(0,0,1045); 0[8]=23;
   qa_i=qa_file_error=0;
   loop(97000,
     qa_l=qa_i==511; qa_r=qa_i==512;

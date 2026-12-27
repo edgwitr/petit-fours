@@ -140,9 +140,12 @@ function pf_box_mixed(v,extra,src) local(value) (
   max(0,min(1,value));
 );
 // 24 fixed slots. The first 512 cells of each hold small DSP state.
-// Five stereo rings cover four lane joins and the global dry signal.
-function pf_box_cells() (5376+24*320512;);
-function pf_slot(st,id) (st+5376+id*320512;);
+// Five stereo rings cover four lane joins and the global dry signal. A sixth holds the key's
+// peaks and its waveform. Each is long enough for 24 Lava Cakes in a row.
+function pf_ring() (1160;);
+function pf_box_ring(st,i) (st+576+2*pf_ring()*i;);
+function pf_slot(st,id) (pf_box_ring(st,6)+id*320512;);
+function pf_box_cells() (pf_slot(0,24););
 function pf_echo_limit() (min(160000,ceil(8*srate)+2););
 function pf_box_uses_file(q) (!q[1] && pf_fx_ir(q[0]) && pf_fx_model_value(q[2]););
 function pf_box_plan(p,st,src) local(i,j,q,n,peak,first,total,links,lane,external) (
@@ -150,11 +153,11 @@ function pf_box_plan(p,st,src) local(i,j,q,n,peak,first,total,links,lane,externa
   st[13]=0; st[15]=links;
   // After the modulator list: four filter states, two coefficients and targets.
   p[7] ? (
-    st[5330]=pf_band_coeff(pf_low_split(p[2]));
-    st[5331]=pf_band_coeff(pf_high_split(p[3]));
+    st[530]=pf_band_coeff(pf_low_split(p[2]));
+    st[531]=pf_band_coeff(pf_high_split(p[3]));
     !st[511] ? (
-      memset(st+5324,0,4);
-      st[5328]=st[5330]; st[5329]=st[5331];
+      memset(st+524,0,4);
+      st[528]=st[530]; st[529]=st[531];
     );
   );
   st[511]!=p[7] ? (
@@ -188,7 +191,7 @@ function pf_box_plan(p,st,src) local(i,j,q,n,peak,first,total,links,lane,externa
   total;
 );
 function pf_box_align(st,i,x,y) (
-  this.pf_align(st+512+800*i,400,st+501+i,st+506+i,st[496+i],x,y);
+  this.pf_align(pf_box_ring(st,i),pf_ring(),st+501+i,st+506+i,st[496+i],x,y);
 );
 // Call on the rack instance after processing, with the unprocessed input.
 function pf_box_mix(st,x,y,wet) instance(left,right) (
@@ -198,21 +201,21 @@ function pf_box_mix(st,x,y,wet) instance(left,right) (
 );
 function pf_box_audio(p,st,src,size,k,l,r)
 instance(left,right)
-local(extra,i,id,lane,j,q,b,t,a,d,w,f,x,y,z,buf,u,v,al,ar,links,idx,weight,total,gl,gr,joined,e,mode,h1,h2,h3,step,elapsed,lag,keypos,detector,slot,fresh,gain,trim,warm,hard,pole,makeup) (
+local(extra,i,id,lane,j,q,b,t,a,d,w,f,x,y,z,buf,u,v,al,ar,links,idx,weight,total,gl,gr,joined,e,mode,h1,h2,h3,step,elapsed,lag,keypos,keys,detector,slot,fresh,gain,trim,warm,hard,pole,makeup) (
   // Key peaks follow the latency of preceding drive stages, even across joins.
   elapsed=0;
   st[10] ? (
-    keypos=st[11]; st[4512+keypos]=pf_peak(spl2,spl3);
-    st[4912+keypos]=(spl2+spl3)*0.5;
-    st[11]=pf_advance(keypos,400); st[12]=min(400,st[12]+1);
+    keypos=st[11]; keys=pf_box_ring(st,5); keys[keypos]=pf_peak(spl2,spl3);
+    keys[pf_ring()+keypos]=(spl2+spl3)*0.5;
+    st[11]=pf_advance(keypos,pf_ring()); st[12]=min(pf_ring(),st[12]+1);
   ) : st[12]=0;
   // Each maximal connected run shares one input. Close the run before
   // starting the next serial stage. Capture all links once per sample.
   links=pf_box_links(p,st[511]);
   st[511] ? (
-    st[5328]+=k*(st[5330]-st[5328]);
-    st[5329]+=k*(st[5331]-st[5329]);
-    split.pf_three_band(st+5324,l,r,st[5328],st[5329]);
+    st[528]+=k*(st[530]-st[528]);
+    st[529]+=k*(st[531]-st[529]);
+    split.pf_three_band(st+524,l,r,st[528],st[529]);
   );
   idx=0; lane=pf_box_lane(p,0);
   gl=l; gr=r; al=ar=total=0;
@@ -275,23 +278,23 @@ local(extra,i,id,lane,j,q,b,t,a,d,w,f,x,y,z,buf,u,v,al,ar,links,idx,weight,total
 // A newly reset rack can wait for a live File build. Keep the dry ring
 // running, then start the cold slots near the end of a fresh block.
 function pf_box_start(st) (
-  st[5341]<0 ? (
-    st[13] && (ir_read || ir_work) ? st[5341]=-2 : (
-      st[5341]==-2 && ir_live ? (
-        st[5341]=max(0,samplesblock-64);
-        st[5342]=ceil(srate*0.005);
-      ) : st[5341]=0;
+  st[541]<0 ? (
+    st[13] && (ir_read || ir_work) ? st[541]=-2 : (
+      st[541]==-2 && ir_live ? (
+        st[541]=max(0,samplesblock-64);
+        st[542]=ceil(srate*0.005);
+      ) : st[541]=0;
     );
   );
 );
 function pf_box_render(p,st,src,size,k,l,r,dry_l,dry_r,wet) instance(left,right) (
   st[15] ? (
-    st[5341]==-2 || st[5341]>0 ? (
-      st[5341]>0 ? st[5341]-=1;
+    st[541]==-2 || st[541]>0 ? (
+      st[541]>0 ? st[541]-=1;
       left=right=wet=0;
     ) : (
       this.pf_box_audio(p,st,src,size,k,l,r);
-      st[5342]>0 ? (wet*=1-st[5342]/ceil(srate*0.005); st[5342]-=1;);
+      st[542]>0 ? (wet*=1-st[542]/ceil(srate*0.005); st[542]-=1;);
     );
     this.pf_box_mix(st,dry_l,dry_r,wet);
   ) : (
