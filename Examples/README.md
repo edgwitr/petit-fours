@@ -46,7 +46,7 @@
 | [Ragtime](Ragtime.RPP) | Mallet | S. Joplin、〈メイプルリーフ・ラグ〉をマリンバで。第 1・2・4 部を繰り返しなしで | 1:06 |
 | [Timpani](Timpani.RPP) | Drum | ティンパニ 4 台のためのオリジナル | 0:50 |
 
-Csardas、Variations、Reel、Slap、Porch、Quatuor、Triomphe、Timpani 以外の音符は [Mutopia Project](https://github.com/MutopiaProject/MutopiaProject) の楽譜（[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)）を MIDI に変換したもの。テンポ、強弱、CC はこのリポジトリで付けた。Flute のスラーと息継ぎも付け足した。
+Csardas、Variations、Reel、Walk、Volt、Slap、Porch、Quatuor、Triomphe、Timpani 以外の音符は [Mutopia Project](https://github.com/MutopiaProject/MutopiaProject) の楽譜（[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)）を MIDI に変換したもの。テンポ、強弱、CC はこのリポジトリで付けた。Flute のスラーと息継ぎも付け足した。
 
 ## Bonbon の合奏
 
