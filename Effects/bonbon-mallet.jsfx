@@ -93,7 +93,7 @@ loop(voices,
     w[2] ? (strike_blow(w); knock+=4*(w+16)[at]*w[8];);
     p[0]==4 ? w[8]*=fall;
     w[8]*=w[13];
-    x=bank_read(w[1],w+16+span,w[0]);
+    x=bank_read(w[1],w+16+span,w[0],at);
     w[2] ? x+=mem_multiply_sum(w+16,w[1][3]+span-1-at,at+1);
     // CC1 turns the fans in the tubes of the vibraphone.
     bar==2 ? x*=1-0.45*pf_gesture(p[2],0,0)*(0.5-0.5*cos(2*$pi*sway));

@@ -117,6 +117,8 @@ Patisserie の Hand Mixer は Blend とその変調専用。単体では A/B の
 | [Bonbon Contrabass](bonbon-contrabass.jsfx) | Bowed string | — | — | — |
 | [Bonbon Clarinet](bonbon-clarinet.jsfx) | Single reed | — | — | — |
 | [Bonbon Guitar](bonbon-guitar.jsfx) | Plucked string | — | — | — |
+| [Bonbon Electric](bonbon-electric.jsfx) | Electric guitar | — | — | — |
+| [Bonbon Bass](bonbon-bass.jsfx) | Electric bass | — | — | — |
 | [Bonbon Mallet](bonbon-mallet.jsfx) | Modal bars | — | — | — |
 | [Baklava](baklava.jsfx) | Additive Synth | — | 9 Filo | 20 Filo · Pitch (CV), Even (CV) → Out (Audio/CV), Raw (CV) |
 | [Sugar Plum](sugar-plum.jsfx) | FM Synth | — | 8 Sugar | 19 Sugar · Pitch (CV), Depth (CV) → Out (Audio/CV), Raw (CV) |

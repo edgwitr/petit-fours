@@ -1,0 +1,41 @@
+// The pickups and the amplifier of Bonbon Electric and Bass. The host sets `spots`, where the
+// two pickups sit as shares of the string from the bridge, and `speaker`: the lowest and the
+// highest Hz the box plays, the Hz and dB of its two humps. Include before fretted.
+// A solid body hardly takes or gives anything, so no wood sounds here.
+pluck_init(0); steel=1; thump=0;
+// A magnet hears the string move at one spot. The coil and the Tone knob round off the top.
+function pickup(k,place) (sin($pi*k*place););
+function colour(k,f,fret) local(x,y) (
+  y=2^(fret/12); x=slider8==0 ? pickup(k,spots[0]*y) : slider8==1 ? pickup(k,spots[1]*y) :
+    0.6*(pickup(k,spots[0]*y)+pickup(k,spots[1]*y));
+  y=f/coil; sqrt((x*x+0.01)/((1-y*y)^2+y*y/(coil_ring*coil_ring)));
+);
+function near(key) (1;);
+function voiced(q,k,f) (1;);
+function loudness(q,k,f) (1;);
+function electric_settings() (
+  settings=1+slider1+128*slider3+128*128*slider4+128*128*128*slider7+128*128*256*slider8;
+  dark=2^((slider4-50)/16); coil=700*2^(slider7*0.028); coil_ring=0.7+slider7*0.012;
+);
+amp=pf_reserve(146); memset(amp,0,146); amp_at=0;
+box=pf_reserve(10); // Two humps of the speaker,
+box_in=pf_reserve(12); memset(box_in,0,12); // its two cells for each filter.
+pf_eq_prepare(box,speaker[2],speaker[3],0.9,0); pf_eq_prepare(box+5,speaker[4],speaker[5],1.1,0);
+drive=slider9*0.01; tight=0;
+// A tube bends one side sooner. A hard driven amplifier hears less bass, or it would mumble.
+function amplify(x) local(gain) (
+  drive+=level_rate*(slider9*0.01-drive); gain=0.7*10^(2.3*drive);
+  tight+=pf_lowpass(speaker[0]*(0.3+2.7*drive))*(x-tight);
+  amp_at=(amp_at-1)&15;
+  pf_sat_channel(x-tight,amp,amp_at,gain,0.35,0,1-pf_lowpass(10),1,pf_sat_makeup(gain,0.35,0,1),1,0);
+);
+// A guitar speaker is a filter with little below its box and nearly nothing above 5 kHz.
+function speak(x) local(g) (
+  g=pf_warp(speaker[0],0.45); x=pf_svf(box_in,x,g,1.2,2);
+  g=pf_warp(speaker[1],0.45); x=pf_svf(box_in+2,x,g,0.77,0); x=pf_svf(box_in+4,x,g,1.85,0);
+  x=pf_eq_tick(box,box_in+6,x); pf_eq_tick(box+5,box_in+8,x);
+);
+// The magnets hear the string and nothing of the hand or the wood.
+function electric_out(x) (
+  spl0=spl1=level*(slider11 ? 0.5*x : speak(amplify(x)));
+);

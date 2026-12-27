@@ -4,7 +4,7 @@ FX 追加画面では全製品が `Petit Fours 機能名 - 採用名` の順で�
 
 旧 Fold からの移行では、旧 Batter の A・B を Hand Mixer の A + B モードの第 2・第 3 パラメーターに設定し直します。
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全101種。Init を除く251種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全103種。Init を除く258種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -35,7 +35,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全1
 | 物理モデリング | [Bonbon の合奏](#bonbon-の合奏) | 8 つの楽器を 1 曲で聴き比べる |
 | 物理モデリング | [Bonbon Brass、Bonbon Piano、Bonbon Drum](#金管と打弦と膜鳴) | 金管の吹き方、弦や膜を叩く位置を変える |
 | 物理モデリング | [Bonbon Flute、Bonbon Clarinet、Violin、Viola、Cello、Contrabass](#管と擦弦) | 息の強さや弓の動きを変えて持続音を作る |
-| 物理モデリング | [Bonbon Guitar、Bonbon Mallet](#bonbon-guitar-と-bonbon-mallet) | 弦を弾く位置や打楽器の材質を変える |
+| 物理モデリング | [Bonbon Guitar、Electric、Bass、Mallet](#bonbon-guitar-と-bonbon-mallet) | 弦を弾く位置や打楽器の材質を変える |
 | 物理モデリング | [Bonbon Harpsichord](#bonbon-harpsichord) | 爪で弦を弾く鍵盤。弦の組を切り替える |
 | 専用シンセ | [Sugar Plum、Baklava](#sugar-plum-と-baklava) | FM の変調経路、加算合成の倍音を直接調整する |
 | 減算シンセ | Madeleine、Palmier | それぞれの楽器に備わった発振器や変調機能で音色を作る |
@@ -344,6 +344,17 @@ Harmonic は、開放弦の 12・7・5 フレットで出せる高さならそ�
 | F#1（30） | Fingers。3 本の指で表板の上の方を叩く | スネア |
 | G#1（32） | Knuckle。指の関節で側面を叩く | リムショット |
 | A#1（34） | Nail。爪で軽く叩く | ハイハット |
+
+CC1 は弦を押さえた指の揺れ、ピッチホイールは上下 2 半音のチョーキング。Electric と Bass でも同じように使える。
+
+**Bonbon Electric** と **Bonbon Bass** は、同じ弦と弾き方にピックアップとアンプを組み合わせたエレキギターとエレキベース。胴はほとんど鳴らないので、胴を叩く鍵はない。
+
+- **Pickup** は弦のどこを拾うか。Neck は太く、Bridge は細く硬い。Both は両方を混ぜる。**Tone** を下げると高域が丸くなる。
+- **Drive** はアンプの歪み。上げるほど音が伸び、和音が濁る。歪ませるときは 2 音か 3 音の和音が合う。
+- **Amp** はアンプとスピーカーを通した音。**Direct** はピックアップの音をそのまま出すので、別のアンプシミュレーターへつなぐときに使う。
+- Electric の奏法の鍵は Guitar と同じ C1（24）から。Bass は最低音の E1 と重なるため、1 オクターブ下の C0（12）から始まる。
+
+[Volt.RPP](Examples/Volt.RPP) は歪んだギターのリフで始まる。5 小節目からクリーンギターとスラップベースの上でソロが入り、チョーキングと CC1 の揺れを試せる。最後の和音にはハーモニクスが重なる。
 
 強く叩くほど大きく、多くは明るくなる。叩く場所は毎回わずかにずれる。[Porch.RPP](Examples/Porch.RPP) は弦と胴を同時に使うギター 1 本の曲で、冒頭と 10・11 小節目、最後の音は Harmonic の和音、8・9 小節目は胴が中心になる。
 
@@ -868,6 +879,8 @@ Dobos Torte 左下の Factory presets と Sweets 右上の FX + Mods presets か
 | Bonbon Cello | Arco, Dolce, Marcato |
 | Bonbon Contrabass | Low Bow, Walking Line, Heavy Rosin |
 | Bonbon Mallet | Xylophone, Marimba, Vibraphone, Glockenspiel, Felt Mallet, Xylophone Hard, Glockenspiel Hard |
+| Bonbon Electric | Bright Clean, Hollow Jazz, Crunch Chord, Singing Lead |
+| Bonbon Bass | Finger Groove, Pick Drive, Thumb Slap |
 | Bonbon Guitar | Nylon, Wire, Mute, Flatpick, Slap String |
 | Bonbon Harpsichord | Single Eight, Double Eight, Full Stops, Lute Stop |
 | Pound Cake | Soft Trim, Half Level, Headroom, Quiet Check |

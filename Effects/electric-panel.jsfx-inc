@@ -1,0 +1,23 @@
+ui_caption(24,69,"Pickup");
+ui_choice(8,0,0,70,54,104,pick_1);
+ui_choice(8,1,0,174,54,104,pick_2);
+ui_choice(8,2,0,278,54,104,"Both");
+ui_choice(11,0,0,402,54,94,"Amp");
+ui_choice(11,1,0,496,54,94,"Direct");
+ui_caption(24,107,"Play");
+ui_choice(10,0,0,70,92,104,play_name("C%d Finger"));
+ui_choice(10,1,0,174,92,104,play_name("D%d Pick"));
+ui_choice(10,2,0,278,92,104,play_name("E%d Slap"));
+ui_choice(10,3,0,382,92,104,play_name("F%d Mute"));
+ui_choice(10,4,0,486,92,104,play_name("G%d Harmonic"));
+// A key has chosen another way than the button.
+play!=slider10 ? (ui_color(); ui_box(70+104*play,124,100,3););
+ui_panel(14,146,576,142);
+<? knob(1,50,210,"Position","%.0f %%",0); ?>;
+<? knob(2,122,210,"Hardness","%.0f %%",0); ?>;
+<? knob(3,194,210,"Decay","%.0f %%",0); ?>;
+<? knob(4,266,210,"Damping","%.0f %%",0); ?>;
+<? knob(5,338,210,"Release","%.0f ms",1); ?>;
+<? knob(7,410,210,"Tone","%.0f %%",0); ?>;
+<? knob(9,482,210,"Drive","%.0f %%",0); ?>;
+<? knob(6,554,210,"Level","%.0f dB",0); ?>;

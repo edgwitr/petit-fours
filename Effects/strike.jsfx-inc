@@ -28,7 +28,7 @@ function felt_force(from,to,give,k,e) local(y,start,stored,loss,f,slope,now) (
 function felt_for(seconds,mass,e) (mass*(2.9/seconds)^(e+1)*2^(1-e););
 function strike_blow(w) local(from,to,free,push,force) (
   push=w[1][4][span-1]/srate;
-  free=bank_read(w[1],w+16+span+2*strike_most,w[0])+mem_multiply_sum(w+16,w[1][4]+span-1-at,at);
+  free=bank_read(w[1],w+16+span+2*strike_most,w[0],at)+mem_multiply_sum(w+16,w[1][4]+span-1-at,at);
   from=w[3]-w[5]; to=w[3]+w[4]/srate-free; force=0;
   from>0 || to>0 ? (
     force=felt_force(from,to,1/(w[11]*srate*srate)+push,w[9],w[10]);

@@ -1,0 +1,53 @@
+desc:Petit Fours Electric bass - Bonbon Bass
+options:gmem=PetitFoursTheme
+tags: instrument plucked string
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Position (%)",18,3,50,1,"");
+control(2,"Hardness (%)",50,0,100,1,"");
+control(3,"Decay (%)",50,0,100,1,"");
+control(4,"Damping (%)",50,0,100,1,"");
+control(5,"Release (ms)",80,20,3000,1,":log");
+control(6,"Level (dB)",-12,-48,0,1,"");
+control(7,"Tone (%)",60,0,100,1,"");
+control(8,"Pickup",2,0,2,1,"{Neck,Bridge,Both}");
+control(9,"Drive (%)",10,0,100,1,"");
+control(10,"Play",0,0,4,1,"{Finger,Pick,Slap,Mute,Harmonic}");
+control(11,"Output",0,0,1,1,"{Amp,Direct}");
+?>
+import math.jsfx-inc
+import filter.jsfx-inc
+import saturation.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import bank.jsfx-inc
+import air.jsfx-inc
+import pluck.jsfx-inc
+import panel.jsfx-inc
+import tap.jsfx-inc
+import play-keys.jsfx-inc
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+@init
+pf_midi_init(8,16,0);
+lowest=24; keys=50; strings=4; top_hz=min(9000,0.45*srate); play_first=12;
+open=pf_reserve(4); mem_set_values(open,28,33,38,43);
+wire=pf_reserve(16); mem_set_values(wire,
+  10,7,5,4, 4,5,6,7, 14,12,10,9, 0,0,0,0);
+edge_hz=400; edges=pf_reserve(5); mem_set_values(edges,-1.7,-0.6,0.35,-0.7,-0.8);
+spots=pf_reserve(2); mem_set_values(spots,0.18,0.09);
+speaker=pf_reserve(6); mem_set_values(speaker,38,6500,90,2,900,1);
+<? include("electric.jsfx-inc"); ?>
+<? include("fretted.jsfx-inc"); ?>
+electric_out(direct);
+
+@slider
+electric_settings(); hands();
+
+@gfx 604 320
+strcpy(#ui_hint,"CC1 Vibrato    Pitch wheel Bend    Shift: fine    Double click: reset");
+ui_begin(604,320,"BASS","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
+pick_1="Neck"; pick_2="Bridge";
+<? include("electric-panel.jsfx-inc"); ?>

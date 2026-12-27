@@ -101,7 +101,7 @@ loop(voices,
     p[0]==4 ? p[6]*=fall : p[0]==5 ? p[6]*=regrip;
     p[14]==p[3] ? (
       x=straight_out=0; c=w;
-      loop(choirs,c[0] ? x+=choir_read(c); c+=choir_size;);
+      loop(choirs,c[0] ? x+=choir_read(c,at); c+=choir_size;);
       sum+=x*p[6]; direct+=straight_out*p[6];
     );
   );

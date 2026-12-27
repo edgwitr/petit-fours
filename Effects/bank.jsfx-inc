@@ -42,7 +42,7 @@ function bank_drive(q,state,input) local(kern) (
     state+=2; kern+=2*span;
   );
 );
-function bank_read(q,state,live) (mem_multiply_sum(state,q[1]+at*2*q[0],2*live););
+function bank_read(q,state,live,when) (mem_multiply_sum(state,q[1]+when*2*q[0],2*live););
 
 // One body for the whole instrument, heard from two sides. Each mode radiates
 // in a direction of its own.
@@ -60,8 +60,8 @@ function board_mode(k,hz,loss,gain,turn) (
 // Sets left and right. Returns true once per span, when the host turns its own banks.
 function board_tick(x) (
   board_in[at]=x;
-  left=bank_read(board_l,board_ls,board_l[0])+mem_multiply_sum(board_in,board_l[3]+span-1-at,at+1);
-  right=bank_read(board_r,board_rs,board_r[0])+mem_multiply_sum(board_in,board_r[3]+span-1-at,at+1);
+  left=bank_read(board_l,board_ls,board_l[0],at)+mem_multiply_sum(board_in,board_l[3]+span-1-at,at+1);
+  right=bank_read(board_r,board_rs,board_r[0],at)+mem_multiply_sum(board_in,board_r[3]+span-1-at,at+1);
   at+=1;
   at>=span ? (
     bank_turn(board_l,board_ls,board_l[0]); bank_drive(board_l,board_ls,board_in);

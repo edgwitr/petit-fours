@@ -47,7 +47,8 @@ function board_voice(q,k,hz) (k<=16 ? 10^(0.04*(curve_db(hz)+board_mean-board_db
 
 // A string bank keeps two modes for each partial. Slot 6 remembers its settings, slot 7 the
 // share that reaches the ear without the board's ringing: short strings speak at once.
-// Choir: 0 live modes, 1 bank, 2 dull, 3 pull before the slip, then the modes.
+// Choir: 0 live modes, 1 bank, 2 dull, 3 pull before the slip, then the modes from 8. The
+// host may keep 4 to 7. `when` is the place inside the span, between two samples if need be.
 // `dull` weakens each partial against the one below. `pull` is the push on the wood itself.
 function choir_pluck(w,q,dull,pull) local(k,s,g) (
   w[0]=q[0]; w[1]=q; w[3]=0; s=w+8; k=0; g=1;
@@ -56,8 +57,10 @@ function choir_pluck(w,q,dull,pull) local(k,s,g) (
   );
   w[3]*=pull;
 );
-function choir_read(c) local(y) (
-  y=bank_read(c[1],c+8,c[0])-c[3]; c[3]*=let_go; straight_out+=y*c[1][7]; y*(1-c[1][7]);
+function choir_read(c,when) local(y,k,f) (
+  k=floor(when); f=when-k; y=bank_read(c[1],c+8,c[0],k);
+  f ? y+=f*(bank_read(c[1],c+8,c[0],k+1)-y);
+  y-=c[3]; c[3]*=let_go; straight_out+=y*c[1][7]; y*(1-c[1][7]);
 );
 // Drops partials that have died away and returns how many remain.
 function choir_turn(c) local(e) (
