@@ -11,7 +11,7 @@ from rendered import render
 
 rate = int(sys.argv[1]) if len(sys.argv) > 1 else 48000
 ON, OFF = 0x90, 0x80
-FUNK, JAZZ, POP = '36 75 20 55 50 -12', '55 20 70 25 45 -12', '39 65 15 80 50 -12'
+FUNK, JAZZ, POP = '34 75 20 50 50 -12', '50 20 70 35 45 -12', '45 70 15 70 20 -10'
 
 
 def play(setting, blows, length):
@@ -29,8 +29,8 @@ def level(track, start, end):
 
 
 def tone(track, start, hz, size=0.2):
-    # Everything asked for lies below 1.3 kHz, so averages of a few samples will do.
-    step = rate//8000
+    # Averages of a few samples will do for a low tone.
+    step = max(1, rate//(8000 if hz < 1300 else 40000))
     first, n = int(start*rate), int(size*rate)//step
     part = [sum(track[first+i*step:first+(i+1)*step])*(0.5-0.5*math.cos(2*math.pi*i/n)) for i in range(n)]
     turn = 2*math.pi*hz*step/rate
@@ -50,6 +50,29 @@ tails = [level(track, 0.5, 0.6)-level(track, 0.1, 0.15) for track in (open_drum,
 print('Muffle 0/100, 0.4 s later: {:.0f}/{:.0f} dB'.format(*tails))
 assert tails[0] > tails[1]+8
 
+
+def sharp(track, start, end):
+    # The step from one moment to the next, 0.1 ms apart, leaves out the thump.
+    step = round(rate*0.0001)
+    part = track[int(start*rate):int(end*rate)]
+    return 10*math.log10(sum((b-a)**2 for a, b in zip(part, part[step:]))/len(part)+1e-20)
+
+
+# A soft blow stays in the felt. A hard one comes through to the wood, at once and then no more.
+soft, hard = (play(POP, [(0.1, v, 36)], 0.4) for v in (60, 120))
+share = [sharp(track, 0.1, 0.112)-level(track, 0.1, 0.15) for track in (soft, hard)]
+gone = sharp(hard, 0.1, 0.112)-sharp(hard, 0.15, 0.162)
+print(f'Share of the click, soft/hard: {share[0]:.0f}/{share[1]:.0f} dB, {gone:.0f} dB less after 50 ms')
+assert share[1] > share[0]+2 and gone > 10
+
+# The ripples lie so close that no single one rings out like a bell.
+bells = []
+track = play(POP, [(0.1+0.4*i, 110, 36) for i in range(4)], 1.7)
+for i in range(4):
+    ripples = [20*math.log10(tone(track, 0.12+0.4*i, 1500*2**(j/60), 0.06)) for j in range(121)]
+    bells.append(max(ripples[j]-sorted(ripples[j-15:j+16])[15] for j in range(15, 106)))
+print(f'Highest ripple of Pop above its neighbours, 1.5 to 6 kHz: {sum(bells)/4:.0f} dB')
+assert sum(bells)/4 < 17
 
 # After the thump many swings fade side by side. A single one left over would hum like a synthesizer.
 track = play(FUNK, [(0.1, 115, 36)], 0.6)

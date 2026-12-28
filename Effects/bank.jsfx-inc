@@ -4,6 +4,17 @@
 @init
 span=32;
 function scatter(a,b) local(x) (x=sin(a*12.9898+b*78.233)*43758.5453; x-floor(x););
+// Few corners on a row, and where a pitch lies between them.
+function between(row,x,most) local(i) (i=max(0,min(most-1,floor(x))); row[i]+(x-i)*(row[i+1]-row[i]););
+function corner(points,most,hz) local(i) (
+  i=0; while(i<most-1 && hz>points[i+1]) (i+=1;);
+  max(0,min(most,i+log(hz/points[i])/log(points[i+1]/points[i])));
+);
+// A swing loses its place a little at random and stands for its neighbours.
+function stray(y,by) local(re,keep) (
+  keep=sqrt(1-by*by); rand(2)<1 ? by=-by; re=y[0];
+  y[0]=keep*re-by*y[1]; y[1]=keep*y[1]+by*re;
+);
 
 // Bank: 0 modes, 1 rows (span+1) x modes x (im,re), 2 input weights modes x 2 x span,
 // 3 instant response, 4 hammer response, 5 hammer weights, 6 free for the host.
