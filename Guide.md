@@ -4,7 +4,7 @@ FX 追加画面では全製品が `Petit Fours 機能名 - 採用名` の順で�
 
 旧 Fold からの移行では、旧 Batter の A・B を Hand Mixer の A + B モードの第 2・第 3 パラメーターに設定し直します。
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全106種。Init を除く271種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全107種。Init を除く275種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -239,6 +239,7 @@ Octet の 4 番（Piano）、5 番（Guitar）、7 番（Cello）を順にソロ
 - **Bonbon Drum**（3 番）はばちが円い膜に沈み、跳ね返される。強く叩くほどばちが早く離れて鋭くなり、膜が張って音程が一瞬上がる。**Mallet** はばちの硬さ、**Rim** は中央から縁への打点、**Ring** は高い成分の残り方、**Glide** は音程の上がり幅。**Kettle** を上げると胴の空気で振動の比が 2:3:4 に近づき、ティンパニのように音程がはっきりする。Tom、Skin、Kettle のプリセットで差を聴き比べられる。4 番の Macaron をミュートすると聴き取りやすい。 Kettle を上げた太鼓は、強さ 110 を超えるあたりから面全体の響きが加わり、わずかに皮の裂ける音が混じる。
 - **Bonbon Kick** はドラムセットのバスドラム。フェルトのビーターが表の膜に沈み、胴の空気を通って前の膜も揺れる。鳴らすのは 36（C2）で、35（B1）はビーターを膜に押し付けたまま止める短い音。**Tune** は胴の音の高さ、**Muffle** は中の詰め物、**Front** は前の膜の響き、**Beater** は当たる面の硬さ、**Punch** は踏んだ瞬間の突きの強さ。詰め物の効いた Funk、開いた胴の Jazz、当たる音のはっきりした Pop のプリセットがある。[Strut.RPP](Examples/Strut.RPP) の Kick で鳴る。
 - **Bonbon Snare** はドラムセットのスネアドラム。スティックが表の膜を叩き、裏の膜がその下に張った鋼の線を跳ね飛ばす。線は落ちてきて何度も膜に当たり、これがザッという音になる。鳴らすのは 38（D2）と 40（E2）。38 は弱いとかすかに触れるだけで、強く叩くと縁にも当たって胴が鳴る。**Rim** は、強く叩いたときに縁へ当たる量で、0 ならどんなに強くても膜だけを叩く。40 は強さに関係なくいつも縁に当てる。**Tune** は膜の音の高さ、**Muffle** は膜を押さえて響きを短くする量、**Wires** は線の音の量で、0 にすると線を外した太鼓になる。**Tension** を上げると線の音が短く締まり、下げると長くだらしなくなる。**Stick** は当たる面の硬さと高音の量。リズムの合間の弱い音は 20〜45、しっかり叩く拍は 100 以上のベロシティが目安。
+- **Bonbon Hat** はドラムセットのハイハット。上下 2 枚の合金の板があり、上の板を叩く。鳴らすのは 42（F#2）がクローズ、46（A#2）がオープン、44（G#2）がフットクローズ。踏み込むと 2 枚がこすれて短く鳴り、少し緩めると上の板が揺れるたびに下の板へ当たってジャーッと続き、離しきると長く響く。オープンのあとに 42 か 44 を鳴らすと響きが止まる。**Closed** と **Open** はそれぞれのキーで開く量。**CC4** を送ると 46 の開き具合を足の動きどおりに変えられ、0 で全開、127 で踏み込みになる。44 と 42 は CC4 に関係なく踏んだ状態で鳴る。**Size** は直径で、大きいほど低い。**Ring** は余韻の長さ、**Stick** はチップの硬さと高音の量、**Edge** は強く叩いたときにスティックのショルダーでエッジを叩く量。8 分や 16 分の裏は 40〜60、表は 75〜100、アクセントは 110 以上のベロシティが目安。
 
 独奏は、[Ragtime.RPP](Examples/Ragtime.RPP) がマリンバ、[Timpani.RPP](Examples/Timpani.RPP) がティンパニ 4 台、[Etude.RPP](Examples/Etude.RPP) がギター。表情はすべて打鍵の強さだけで付けてある。Ragtime は左手の低音と右手の旋律の分かれ方、Timpani は弱い連打が膨らむところと 19 小節目のロール、Etude は同じ弦の速い連打を聴く。
 
@@ -898,6 +899,7 @@ Glacerie 左下の Factory presets から Filter Bloom、Parallel Swings、Glass
 | Bonbon Drum | Tom, Skin, Kettle |
 | Bonbon Kick | Funk, Jazz, Pop |
 | Bonbon Snare | Funk Snare, Jazz Snare, Pop Snare, Deep Snare |
+| Bonbon Hat | Funk Hat, Jazz Hat, Pop Hat, Dark Hat |
 | Bonbon Flute | Silver, Bamboo, Fife |
 | Bonbon Clarinet | Cane, Velvet Reed, Bite |
 | Bonbon Saxophone | Alto, Tenor, Baritone, Subtone, Growl |

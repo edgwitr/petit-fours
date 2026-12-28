@@ -79,7 +79,8 @@
 - [ ] 管楽器の放射が最初の 1 サンプルを落とす件を、Saxophone 以外でも直す。評価済みの音が動くので、試聴と一緒に進める。
 - [x] [Bonbon Kick](DEVELOPMENT-HISTORY.md#bonbon-kick2026-12-28) は良い評価。気になる所が出たら直す。
 - [x] [Bonbon Snare](DEVELOPMENT-HISTORY.md#bonbon-snare2026-12-28) は「史上最高傑作」の評価で完了。スティックを寝かせて縁だけを叩く音はまだない。
-- [ ] 生のドラムの続き。次はシンバル。
+- [ ] [Bonbon Hat](DEVELOPMENT-HISTORY.md#bonbon-hat2026-12-28) は試聴待ち。
+- [ ] 生のドラムの続き。Ride、Crash、そのあと Snare の 37 番にクローズドリムショット。
 - [ ] 次の楽器の候補にハンマーダルシマー。
 - [ ] [Cello の噛みと引き継ぎ](DEVELOPMENT-HISTORY.md#cello-の噛みと引き継ぎ2026-12-26)は、CC なしの PreludePlain で目標の 70 点。全 CC の Prelude は採点待ち。
 - [ ] [Violin・Viola](DEVELOPMENT-HISTORY.md#独奏曲と擦弦の音量差2026-12-26) は Bourree と Sarabande で試聴する。Viola は実録がなく、胴の特性は推定。音量を揃える仕組みが良ければ Cello にも使う。

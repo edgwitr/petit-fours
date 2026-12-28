@@ -18,6 +18,7 @@ import bank.jsfx-inc
 import strike.jsfx-inc
 import membrane.jsfx-inc
 import beaten.jsfx-inc
+import rattle.jsfx-inc
 import air.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
@@ -36,9 +37,8 @@ level_rate=pf_slew(0.01); level=pf_gain(slider7); air_init(0.35);
 board_init(48);
 // How far each swing moves the lower skin, and what a push does to it within the span.
 under=pf_reserve(heads); below=pf_reserve(2*heads); answer=pf_reserve(span); memset(below,0,2*heads);
-// Wire: 0 height, 1 speed, 2 stiffness, 3 how hard it is pulled against the skin.
-wires=24; wire=pf_reserve(4*wires); memset(wire,0,4*wires);
-skin=dull=sharp=dull_1=dull_2=dull_3=sharp_1=sharp_2=sharp_3=floor_1=0;
+rattle_init(24); bounce=1.29;
+dull_1=dull_2=dull_3=sharp_1=sharp_2=sharp_3=floor_1=0;
 // No two blows land on the same spot, so the skins are measured anew for each.
 function snare_build() local(k,m,f,loss,phi,rad,side,low,i,row,aim) (
   bank_clear(q,heads); memset(answer,0,span); k=0; aim=rand(1);
@@ -61,25 +61,12 @@ function snare_build() local(k,m,f,loss,phi,rad,side,low,i,row,aim) (
     k+=1;
   );
 );
-// Every wire is a weight on a long spring. The skin carries it, throws it and is hit by it.
-// It is a coil, so one hit runs along it as a short rattle. The fine part of it dies first.
-function wires_tick() local(y,z,speed,push,hit,noise) (
+// Every wire is a weight on a long spring. It is a coil, so one hit runs along it as a short
+// rattle. The fine part of it dies first.
+function wires_tick() local(z,noise) (
   z=mem_multiply_sum(below,q[1]+at*2*heads,2*heads);
   w[2] ? z+=mem_multiply_sum(w+16,answer+span-1-at,at+1);
-  speed=(z-skin)*srate; skin=z; hit=0; y=wire;
-  loop(wires,
-    y[1]-=y[2]*(y[0]+y[3])/srate; y[0]+=y[1]/srate;
-    y[0]<=z ? (
-      push=1.29*(speed-y[1]); push>0 ? (
-        y[1]+=push;
-        // A wire that only lies there falls and lands a little in every sample. That is no hit.
-        push-=2*y[2]*y[3]/srate; push>0 ? hit+=push*push;
-      );
-      y[0]=z;
-    );
-    y+=4;
-  );
-  dull=dull*dull_fall+hit; sharp=sharp*sharp_fall+hit;
+  rattle_tick(z);
   noise=(rand(2)-1)*sqrt(dull); dull_1+=dull_top*(noise-dull_1); dull_2+=dull_top*(dull_1-dull_2); dull_3+=sharp_top*(dull_2-dull_3);
   noise=1.64*(rand(2)-1)*sqrt(sharp); sharp_1+=sharp_top*(noise-sharp_1); sharp_2+=sharp_top*(sharp_1-sharp_2); sharp_3+=round_top*(sharp_2-sharp_3);
   noise=dull_3+sharp_3; floor_1+=wire_low*(noise-floor_1);
@@ -102,8 +89,8 @@ membrane_strike(one,0.22,-0.0015);
 wire_gain=0.0108*sqrt(srate/48000)*(slider3/50)^1.5;
 pull=3^(0.02*slider4-1); dull_fall=exp(-6.9*pull/0.226/srate); sharp_fall=exp(-6.9/0.036/srate);
 dull_top=pf_lowpass(1132); sharp_top=pf_lowpass(4800); round_top=pf_lowpass(7500); wire_low=pf_lowpass(1217);
-k=0; y=wire;
-loop(wires,
+k=0; y=weight;
+loop(weights,
   x=0.618034*k+0.37; y[2]=sqr(2*$pi*50*pull*(1+0.28*(x-floor(x)-0.5)));
   x=0.754877*k+0.3; y[3]=0.0000056*pull^2*(0.5+x-floor(x)); k+=1; y+=4;
 );
