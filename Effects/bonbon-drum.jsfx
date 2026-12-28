@@ -72,7 +72,7 @@ function drum_strike(p,w) local(q,z,v) (
 @slider
 kettle=slider7*0.01;
 // A blow near the centre or the rim keeps the level of one in between.
-even=14/sqrt(membrane_strike(heads,0.2+0.007*slider2))*(1+0.85*kettle^3);
+even=14/sqrt(membrane_strike(heads,0.2+0.007*slider2,0.0036))*(1+0.85*kettle^3);
 
 @block
 level_target=0.013*pf_gain(slider6); fall=exp(-6.9/(srate*slider5*0.001)); relax=exp(-span/(0.07*srate)); hush=10^(-60/20/srate); mend=10^(-360/20/srate);
