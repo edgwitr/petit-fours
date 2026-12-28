@@ -6,12 +6,7 @@
     DOCKED 0
     BYPASS 0 0 0
     <JS "petit-fours/financier.jsfx" ""
-      300 -2 0.6 0
-    >
-    WAK 0 0
-    BYPASS 0 0 0
-    <JS "petit-fours/financier.jsfx" ""
-      6500 4 0.7 2
+      7500 2 0.7 2
     >
     WAK 0 0
     BYPASS 0 0 0
@@ -61,7 +56,12 @@
       WAK 0 0
       BYPASS 0 0 0
       <JS "petit-fours/financier.jsfx" ""
-        5200 4 0.7 2
+        280 2.5 0.7 1
+      >
+      WAK 0 0
+      BYPASS 0 0 0
+      <JS "petit-fours/financier.jsfx" ""
+        5200 -1.5 0.7 2
       >
       WAK 0 0
     >
@@ -99,17 +99,12 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-saxophone.jsfx" ""
-        50 55 0 20 80 -17 0 40 0 50
+        50 55 0 20 80 -17 0 40 0 35
       >
       WAK 0 0
       BYPASS 0 0 0
       <JS "petit-fours/fudge.jsfx" ""
         -24 3 12 120 3 100 0
-      >
-      WAK 0 0
-      BYPASS 0 0 0
-      <JS "petit-fours/financier.jsfx" ""
-        2600 3 0.8 0
       >
       WAK 0 0
     >
@@ -1164,17 +1159,12 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-saxophone.jsfx" ""
-        50 50 0 20 80 -17.5 0 40 1 50
+        50 50 0 20 80 -17.5 0 40 1 35
       >
       WAK 0 0
       BYPASS 0 0 0
       <JS "petit-fours/fudge.jsfx" ""
         -24 3 12 120 3 100 0
-      >
-      WAK 0 0
-      BYPASS 0 0 0
-      <JS "petit-fours/financier.jsfx" ""
-        2600 3 0.8 0
       >
       WAK 0 0
     >
@@ -2084,17 +2074,12 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-saxophone.jsfx" ""
-        50 50 0 20 60 -18.5 0 40 2 50
+        50 50 0 20 60 -18.5 0 40 2 35
       >
       WAK 0 0
       BYPASS 0 0 0
       <JS "petit-fours/creme-brulee.jsfx" ""
         7 1 100 30 0
-      >
-      WAK 0 0
-      BYPASS 0 0 0
-      <JS "petit-fours/financier.jsfx" ""
-        260 -4 0.8 0
       >
       WAK 0 0
       BYPASS 0 0 0
@@ -7272,9 +7257,9 @@
     ISBUS 0 0
     NCHAN 2
     MAINSEND 1 0
-    AUXRECV 1 0 0.22387 0 0 0 0 0 0 -1:U 31 -1 ''
-    AUXRECV 2 0 0.19953 0 0 0 0 0 0 -1:U 31 -1 ''
-    AUXRECV 3 0 0.10000 0 0 0 0 0 0 -1:U 31 -1 ''
+    AUXRECV 1 0 0.07079 0 0 0 0 0 0 -1:U 31 -1 ''
+    AUXRECV 2 0 0.06310 0 0 0 0 0 0 -1:U 31 -1 ''
+    AUXRECV 3 0 0.02512 0 0 0 0 0 0 -1:U 31 -1 ''
     AUXRECV 4 0 1.00000 0 0 0 0 0 0 -1:U 31 -1 ''
       <AUXVOLENV
         ACT 1 -1
@@ -7297,7 +7282,7 @@
         PT 29.076923 0.177828 1
         PT 39.230769 0.501187 1
       >
-    AUXRECV 14 0 0.25119 0 0 0 0 0 0 -1:U 31 -1 ''
+    AUXRECV 14 0 0.15849 0 0 0 0 0 0 -1:U 31 -1 ''
     <FXCHAIN
       SHOW 0
       LASTSEL 0
@@ -7330,12 +7315,8 @@
         VIS 1 1 1
         ARM 0
         PT 0.000000 3.16228e-05 1
-        PT 17.884615 0.354813 1
-        PT 18.461538 3.16228e-05 1
-        PT 20.192308 0.354813 1
+        PT 20.192308 0.141254 1
         PT 21.634615 3.16228e-05 1
-        PT 33.750000 0.354813 1
-        PT 34.615385 3.16228e-05 1
       >
     AUXRECV 2 0 1.00000 0 0 0 0 0 0 -1:U 31 -1 ''
       <AUXVOLENV
@@ -7343,9 +7324,7 @@
         VIS 1 1 1
         ARM 0
         PT 0.000000 3.16228e-05 1
-        PT 24.807692 0.354813 1
-        PT 25.384615 3.16228e-05 1
-        PT 29.423077 0.354813 1
+        PT 29.423077 0.141254 1
         PT 30.000000 3.16228e-05 1
       >
     AUXRECV 4 0 1.00000 0 0 0 0 0 0 -1:U 31 -1 ''
