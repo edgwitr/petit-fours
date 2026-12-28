@@ -95,8 +95,8 @@ function wind_tick(p,w) local(ch,goal,shake,hit,settle) (
   w[3]+=(goal>w[3] ? min(1,wind_rise*(1+(one_pipe ? 1.5 : 3)*w[6]+4*w[31])) : wind_fall)*(goal-w[3]);
   puff=w[6]*exp(-w[5]*70);
   // The fingers never land together. The further they go, the longer it takes, and air leaks out meanwhile.
-  w[32]>0 ? w[32]=max(0,w[32]-1/(srate*(0.02+0.02*min(1,abs(log(pf_pitch(p)*w[37]))))));
-  breath=max(0,w[3]*(1+vibrato_swell*shake+0.04*wind_wander+0.05*wind_shiver+0.6*puff)*(1-1.2*w[32]*(1-w[32])));
+  w[32]>0 ? w[32]=max(0,w[32]-1/(srate*(0.03+0.03*min(1,abs(log(pf_pitch(p)*w[37]))))));
+  breath=max(0,w[3]*(1+vibrato_swell*shake+0.04*wind_wander+0.05*wind_shiver+0.6*puff)*(1-1.6*w[32]*(1-w[32])));
   // In a slur the lips stay with the old note until the pipe changes over.
   w[32]>0.5 && w[4]<w[5] ? 0 : w[2]+=(one_pipe && w[32]>0 ? min(1,4*layer_slew) : layer_slew)*(pf_pitch(p)*(1-w[39]*exp(-w[4]*22)+0.0006*vibrato_cents*shake+0.0012*wind_drift*wind_wander+0.0012*wind_drift*wind_shiver)-w[2]);
   period=max(4,1/w[2]);
