@@ -82,13 +82,13 @@ function hat_build() local(k,j,hz,c,gain,touch,scale) (
   // Swings come in pairs. No plate is quite round, so the two of a pair lie a few Hz apart and
   // swell against each other. The second is weaker, so they never cancel.
   k=1; loop(modes-1,
-    j=2*floor(k/2); hz=300+7*j+0.0062*j*j+14*(scatter(j,1)-0.5)*(1+j/500)+(k-j)*4*(0.2+scatter(j,7)); c=corner(hz);
+    j=2*floor(k/2); hz=300+7*j+0.0062*j*j+5*(scatter(j,1)-0.5)*(1+j/500)+(k-j)*4*(0.2+scatter(j,7)); c=corner(hz);
     gain=(scatter(k,2)<0.5 ? -1 : 1)*10^((between(loudness,c,8)+9*(scatter(k,3)+scatter(k,4)-1))/20);
-    gain*=k>j ? 0.45 : 1.3;
+    gain*=k>j ? 0.3 : 1.36;
     touch=k<low ? (scatter(k,6)<0.5 ? -1 : 1)*6.5/hz/gain : 0;
     place[k]=max(-1,min(1,hz<2500 ? log(hz/2500)/1.83 : log(hz/2500)/1.48));
     hz*=scale; hz>0.46*srate ? gain=touch=0;
-    bank_mode(q,k,min(hz,0.46*srate),60/(between(ring_time,c,8)*2^(1.2*scatter(k,5)-0.6))/ring,gain,touch,0);
+    bank_mode(q,k,min(hz,0.46*srate),60/(between(ring_time,c,8)*2^(0.7*scatter(k,5)-0.35))/ring,gain,touch,0);
     k+=1;
   );
   memcpy(ringing,q[1]+span*2*modes,2*modes); foot_was=-1;
@@ -170,7 +170,7 @@ noise=(rand(2)-1)*rough*(0.000065*sqrt(sharp)+2*(1-0.8*wide)*rough*sqrt(scrape))
 sharp_1+=sharp_top*(noise-sharp_1); sharp_2+=sharp_top*(sharp_1-sharp_2); sharp_3+=sharp_low*(sharp_2-sharp_3);
 noise=sharp_2-sharp_3; sharp_4+=sharp_low*(noise-sharp_4);
 // Plates that touch grind and sizzle more than they ring.
-x=x*(0.75+0.25*sqr(sqr(wide)))+dull_2-dull_3+noise-sharp_4+0.07*swing_tick(hole,holes,shut*tip_2+pump)+0.24*swing_tick(ping,pings,tip_2);
+x=x*(0.75+0.25*sqr(sqr(wide)))+dull_2-dull_3+noise-sharp_4+0.06*swing_tick(hole,holes,shut*tip_2+pump)+0.24*swing_tick(ping,pings,tip_2);
 pump=0;
 at+=1; at>=span ? (
   at=0; foot+=(1-exp(-span/srate/0.006))*(foot_goal-foot); abs(foot_goal-foot)<0.0005 ? foot=foot_goal;
