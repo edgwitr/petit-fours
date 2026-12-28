@@ -39,15 +39,14 @@ curve=pf_reserve(9); board_init(58); hum=boom=heard=0; gruff=1; rag=rough=0; rag
 kind=-1;
 
 @slider
-// The tenor is longer than the alto by a fourth, the baritone by an octave. The tenor's body
-// answers around 1 kHz, where the alto is hollow like an open vowel and answers above 2 kHz
-// instead. The baritone holds back its middle. The higher the note, the darker all come out,
-// or their tops would open up like a trumpet.
+// The tenor is longer than the alto by a fourth, the baritone by an octave. Each body is matched
+// to recordings of its own horn, partial by partial, soft and loud. The higher the note, the
+// darker all come out: up there almost everything is the ground of the note.
 // Tone moves that darkening, and tips the body around 700 Hz.
 size=slider9==2 ? 2 : slider9 ? 4/3 : 1; tip_time=0.00082*srate*size;
 10*slider10+slider9!=kind ? (
-  kind=10*slider10+slider9; bare=slider9 ? 0 : 0.5; shade=0.016*(100-slider10);
-  slider9==2 ? mem_set_values(curve,2.5,2,2,-2.5,-1,21,18,3,-4.5) : slider9 ? mem_set_values(curve,9,7,7,5,6,20,16,3,-6) : mem_set_values(curve,8,6,10,11,5.5,19,18,6,-4);
+  kind=10*slider10+slider9; bare=slider9 ? 0 : 0.5; shade=0.022*(100-slider10);
+  slider9==2 ? mem_set_values(curve,-7.5,1.4,2.3,-3.4,1,19,16.3,-2.3,-2.4) : slider9 ? mem_set_values(curve,13.2,4,-0.5,17.8,-4,18.2,5.7,17.1,8.2) : mem_set_values(curve,9.8,10.7,6.7,16.9,3.9,15.9,5.3,-19,-19);
   k=0; loop(9,curve[k]+=0.03*(slider10-50)*(k-3.5); k+=1;);
   wind_radiate(58);
 );
@@ -70,8 +69,8 @@ loop(voices,
     back=wind_return(w,max(2,period-w[26]-w[14]-reed_lag));
     // Air leaks out until the pads have closed.
     w[20]+=w[13]*(back-w[20]); back=-0.98*w[20]*(1-0.5*min(1,wind_pad));
-    // Blown hard, every horn turns rough by itself. A high note leaves the rattle less time in each swing.
-    grip=min(1,0.01*w[10]+0.2*breath^4)*min(1,period*200/srate)^0.5;
+    // A high note leaves the rattle less time in each swing.
+    grip=0.01*w[10]*min(1,period*200/srate)^0.5;
     // The rattle spares the breath and the mouth, so the ground of the note stands still. It moves
     // the gap of the reed and the waves in the mouthpiece, which tears only the upper partials.
     tip=-0.89*pf_path(w+23,w[0]+path_size,max(2,w[26]*(1+0.3*grip*rough)),period);
@@ -91,10 +90,10 @@ loop(voices,
     rush=wind_air(w);
     pf_send(q,w[0],w[22]-back+0.3*rush+0.5*wind_slap); pf_send(w+23,w[0]+path_size,w[22]-tip);
     // What rings inside the pipe gets out. The alto adds some of the bare puffs of its reed.
-    // Blown softly, the wave loses its edges. Blown hard, it tears open.
+    // Blown softly, the wave loses its edges. They follow the breath without its trembling, or the core would shake.
     x=w[22]-(0.5-0.2*bare)*tip+bare*flow;
-    w[19]+=min(1,(150+8000*breath^3)*min(1,period*165/srate)^shade*2*$pi/srate)*(x-w[19]);
-    sum+=w[19]*0.38*breath^0.65+0.8*breath*rush*min(1,3*open);
+    w[19]+=min(1,(150+8000*w[3]^3)*min(1,period*165/srate)^shade*2*$pi/srate)*(x-w[19]);
+    sum+=w[19]*0.52*breath^0.65+0.6*breath*rush*min(1,3*open);
   );
   p+=stride; w+=40;
 );

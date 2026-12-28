@@ -2,6 +2,15 @@
 
 以下の進捗、候補、保留事項は整理前のもの。現在の優先順位と未完了の作業は [開発ロードマップ](ROADMAP.md) を参照。
 
+## Saxophone の芯を録音に合わせる（2026-12-28）
+
+- 試聴の評価は、前回の変更で全体が薄くなった。Alto が特に目立つ。芯が安定しないまま要素を足したため。
+- 1 音ずつ録音と比べた。Alto の強い音は基音が録音より 2 dB 弱く、5〜12 番目の倍音が 5〜8 dB 強かった。強く吹いたときにリードを乱す処理と、息の揺らぎが明るさを動かす式が、音程の細かい揺れを増やしていた。
+- リードを乱す処理を外した。明るさは揺らぎを含まない息の強さで決める。弱い音の揺れは Alto が 2.4 から 1.3 セント、Tenor が 2.7 から 1.0 セントになった。
+- 胴の響きを、楽器ごとの録音に弱い音と強い音の両方で合わせた。Alto は [Weresax](https://github.com/sfzinstruments/karoryfer.weresax)、Baritone は [Bear Sax](https://github.com/sfzinstruments/karoryfer.bear-sax)、Tenor は [VCSL](https://github.com/sgossner/VCSL)。どれも CC0 で、録音は同梱しない。Tenor を録音と比べたのは今回が初めて。
+- 倍音の強さの平均のずれは、強い音で Alto が 6.2 から 3.6 dB、Tenor が 8.1 から 5.8 dB。Baritone は 4.5 dB のまま。息の雑音は録音と同じ量になった。
+- 強く吹くほど急に明るくなる式は残した。3 種とも音色が変わる。
+
 ## Saxophone の荒さと強奏（2026-12-28）
 
 - Strut の試聴の評価は、曲は味としてこのまま残す。Alto と Tenor は吹奏楽の伴奏のようで色がない。Baritone の荒さを入れ、Baritone も強奏ではもっと荒くする。
