@@ -1,0 +1,199 @@
+desc:Petit Fours Hi-hat - Bonbon Hat
+options:gmem=PetitFoursTheme
+tags: instrument drum cymbal
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Size (inch)",14,10,18,0.1,"");
+control(2,"Closed (%)",25,0,100,1,"");
+control(3,"Open (%)",60,0,100,1,"");
+control(4,"Ring (%)",50,0,100,1,"");
+control(5,"Stick (%)",50,0,100,1,"");
+control(6,"Edge (%)",50,0,100,1,"");
+control(7,"Level (dB)",-12,-48,0,1,"");
+?>
+import math.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import bank.jsfx-inc
+import rattle.jsfx-inc
+import air.jsfx-inc
+import panel.jsfx-inc
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+// Two thin plates of bronze on a stand. Struck, the upper one rings in hundreds of swings
+// and rocks slowly on its rod. The foot sets the gap to the lower one. A wide gap lets it ring.
+// A small one makes the plates meet at every rock, and a tight foot smothers them.
+// A light blow taps the top with the tip of the stick. A hard one lands on the edge with its
+// shoulder, rattles there and forces the plates apart for a moment, against the foot.
+// Keys: 42 closed, 46 open, 44 the foot alone. CC4 is the foot: 0 opens and 127 closes key 46.
+@init
+pf_midi_init(1,16,0); seen=0;
+level_rate=pf_slew(0.01); level=pf_gain(slider7); air_init(0.3);
+modes=1200; low=260; live=modes; q=pf_reserve(8); bank_room(q,modes);
+state=pf_reserve(2*modes); met=pf_reserve(2*low); drive=pf_reserve(span); ringing=pf_reserve(2*modes); place=pf_reserve(modes);
+memset(state,0,2*modes); memset(met,0,2*low); memset(drive,0,span);
+rattle_init(24); bounce=1.15; at=0;
+sharp_top=tip_1=tip_2=push=clash=clash_1=lift=echo=echo_push=shake=scrape=pump=dull_1=dull_2=dull_3=sharp_1=sharp_2=sharp_3=sharp_4=0; driven=0;
+// Corner pitches, and there: how strongly the plate is heard in dB, how long it rings in seconds.
+points=pf_reserve(9); loudness=pf_reserve(9); ring_time=pf_reserve(9);
+mem_set_values(points,350,630,1020,1690,2970,5290,8770,13300,17000);
+mem_set_values(loudness,-51.2,-36.2,-48.5,-51,-50.2,-44.4,-49,-44.5,-47);
+mem_set_values(ring_time,2.34,2.53,3.72,3.53,3.11,3.03,2.01,1.29,1.01);
+// The foot from tight to wide in six steps: gap, loss for the swings in dB per second (log 10).
+gaps=pf_reserve(6); smother=pf_reserve(6);
+mem_set_values(gaps,-1.84,-1.6,-1.6,-1.6,-0.6,1);
+mem_set_values(smother,2.45,2.15,1.25,1.1,0.6,-1);
+// Pressed together, the two cups shut in some air. A blow makes it sound low and short, like
+// a knock on a closed box. The least gap lets it out. Swing: 0 1 state, 2 3 turn, 4 pitch, 5 time.
+holes=5; hole=pf_reserve(6*holes); memset(hole,0,6*holes); shut=0;
+k=0; loop(holes,hole[6*k+4]=k==0 ? 215 : k==1 ? 262 : k==2 ? 338 : k==3 ? 405 : 830; hole[6*k+5]=k==0 ? 0.3 : k==4 ? 0.26 : 0.4; k+=1;);
+function hole_set() local(y,hold,turn) (
+  shut=exp(-sqr(sqr(4*wide))); y=hole;
+  loop(holes,
+    hold=exp(-6.9/(y[5]*(0.05+0.95*shut))/srate); turn=2*$pi*y[4]*(14/slider1)/srate;
+    y[2]=hold*sin(turn); y[3]=hold*cos(turn); y+=6;
+  );
+);
+function swing_tick(y,count,force) local(re,sum) (
+  sum=0;
+  loop(count,re=y[0]+force; y[0]=re*y[3]-y[1]*y[2]; y[1]=re*y[2]+y[1]*y[3]; sum+=y[1]; y+=6;);
+  sum;
+);
+// Where the stick lands, the metal rings high for a few milliseconds before the wave has reached
+// the rim. The spot is another one each time, and so is the pitch.
+pings=7; ping=pf_reserve(6*pings); memset(ping,0,6*pings);
+function ping_set() local(k,y,turn,hold) (
+  k=0; y=ping; loop(pings,
+    turn=2*$pi*min(0.45*srate,(5000+1300*k)*(0.96+0.08*rand(1)))/srate; hold=exp(-6.9/(0.02*(1-0.06*k))/srate);
+    y[2]=hold*sin(turn)*(k%2 ? -1 : 1); y[3]=hold*cos(turn); k+=1; y+=6;
+  );
+);
+function between(row,x,most) local(i) (i=max(0,min(most-1,floor(x))); row[i]+(x-i)*(row[i+1]-row[i]););
+function corner(hz) local(i) (
+  i=0; while(i<7 && hz>points[i+1]) (i+=1;);
+  max(0,min(8,i+log(hz/points[i])/log(points[i+1]/points[i])));
+);
+function hat_build() local(k,hz,c,gain,touch,scale) (
+  bank_clear(q,modes); scale=(14/slider1)^1.4;
+  // The rocking on the rod. It is too slow to hear, but it opens and shuts the gap.
+  bank_mode(q,0,14*scale,60/1.2,0.000001,1000000,0); place[0]=1;
+  // The swings lie close and out of order, and a few of them lead. Rows of even steps and even
+  // strength would sound like a synthesizer.
+  k=1; loop(modes-1,
+    hz=300+4.5*k+0.00785*k*k+(9+0.0314*k)*(scatter(k,101)-0.5); c=corner(hz);
+    gain=(scatter(k,2)<0.5 ? -1 : 1)*10^((between(loudness,c,8)+24*(scatter(k,103)+scatter(k,104)-1))/20);
+    touch=k<low ? (scatter(k,6)<0.5 ? -1 : 1)*5.4/hz/gain : 0;
+    place[k]=max(-1,min(1,hz<2500 ? log(hz/2500)/1.83 : log(hz/2500)/1.48));
+    hz*=scale; hz>0.46*srate ? gain=touch=0;
+    bank_mode(q,k,min(hz,0.46*srate),60/(between(ring_time,c,8)*2^(0.7*scatter(k,5)-0.35))/ring,gain,touch,0);
+    k+=1;
+  );
+  memcpy(ringing,q[1]+span*2*modes,2*modes); foot_was=-1;
+);
+// Between the plates every swing also loses to the other plate, and so does the rattle. Shut
+// plates stop the lowest and the highest swings first.
+function foot_set() local(k,row,loss,hold,c,a) (
+  foot_was=wide; dull_fall=sharp_fall=exp(-6.9/(0.02+1.1*wide*wide*wide)/srate); row=q[1]+span*2*modes; loss=between(smother,5*wide,5); hole_set(); k=0;
+  loop(modes,
+    hold=exp(-0.11513*span/srate*10^(loss-0.16*place[k]*(place[k]<0 ? 4+4*shut : 1-1.2*shut*sqr(sqr(place[k])))));
+    row[0]=hold*ringing[2*k]; row[1]=hold*ringing[2*k+1]; row+=2; k+=1;
+  );
+  c=10^between(gaps,5*wide,5); k=0; row=weight;
+  loop(weights,a=0.754877*k+0.3; row[0]+=row[3]; row[3]=-c*(1+0.6*(a-floor(a)-0.5)); row[0]-=row[3]; row+=4; k+=1;);
+);
+// A cymbal has thousands of swings that disturb each other, so none stays a pure tone. Here every
+// swing loses its place a little at random and stands for its neighbours. They lie further apart up high. More
+// than a little of it sounds like a synthesizer. The rocking stays as it is.
+// The shut in air is stirred by the plates and strays more.
+function stray(y,by) local(re,keep) (
+  keep=1-0.5*by*by; rand(2)<1 ? by=-by; re=y[0];
+  y[0]=keep*re-by*y[1]; y[1]=keep*y[1]+by*re;
+);
+function hat_blur() local(k,y,by) (
+  k=1; y=state+2; loop(live-1,by=blur*(0.18+0.28*k/modes); stray(y,by); k+=1; y+=2;);
+  y=hole; loop(holes,stray(y,3*blur); y+=6;);
+);
+// The stick never meets the plate twice in the same way. Soon after a blow every higher swing
+// goes on from a place of its own.
+function hat_shake() local(y,re,a) (
+  y=state+2*low; loop(modes-low,
+    a=2*$pi*rand(1); re=y[0]; y[0]=re*cos(a)-y[1]*sin(a); y[1]=re*sin(a)+y[1]*cos(a); y+=2;
+  );
+);
+// How hard the stick lands. A hard blow also stays in touch for a shorter time. No two land on
+// the same spot, so the ripple that comes back from the rim is late by another moment each time.
+function hat_strike(speed,edge) (
+  speed*=1+1.1*edge; tip=pf_lowpass(min(16000,11000*bright*speed^0.55)); sharp_top=pf_lowpass(min(16000,6000*sqrt(bright)*speed^0.14)); push+=speed*(1-0.55*edge);
+  echo=1+floor((0.00005+0.0004*rand(1))*srate); echo_push=speed*(1-0.55*edge)*0.45*(rand(2)-1);
+  clash+=1.1*speed*edge; ping_set(); shake=1+ceil(0.0015*srate/span); lift=max(lift,edge);
+);
+
+@slider
+ring=4^(0.02*slider4-1); bright=4^(0.01*slider5-0.5);
+rise=pf_lowpass(45); lift_fall=exp(-span/srate/0.07); clash_fall=exp(-6.9/0.03/srate);
+scrape_fall=exp(-6.9/0.02/srate);
+dull_top=pf_lowpass(3200); dull_low=pf_lowpass(600); sharp_low=pf_lowpass(3600);
+rough=sqrt(srate/48000); blur=0.095/rough;
+k=0; y=weight;
+loop(weights,x=0.618034*k+0.37; y[2]=sqr(2*$pi*82*(1+0.5*(x-floor(x)-0.5))); k+=1; y+=4;);
+closed=0.004*slider2; opened=0.5+0.005*slider3; foot_goal=foot=closed;
+hat_build();
+
+@block
+level_target=pf_gain(slider7);
+pf_midi_block();
+
+@sample
+pf_midi_events();
+level+=level_rate*(level_target-level);
+// The foot may move at any time. Until it does, each key has its own place for it.
+p=0; heel=pf_gesture(p[2],5,-1); heel!=heel_was ? (heel_was=heel; heel>=0 ? foot_goal=1-heel;);
+p[3]!=seen ? (seen=p[3]; speed=1.35*p[4]^4.6; edge=0.02*slider6*p[4]^6;
+  p[1]==42 ? (foot_goal=closed; hat_strike(speed,edge););
+  p[1]==46 ? (foot_goal=heel<0 ? opened : 1-heel; hat_strike(speed,edge););
+  // The foot alone. The rims meet all around within some milliseconds.
+  p[1]==44 ? (foot_goal=0; clash+=3*speed; pump=0.5*speed; tip=pf_lowpass(9000); sharp_top=pf_lowpass(9500*speed^0.1););
+);
+echo>0 ? (echo-=1; echo==0 ? push+=echo_push;);
+tip_1+=tip*(push-tip_1); push=0; tip_2+=tip*(tip_1-tip_2); touch=tip_2;
+clash*=clash_fall; clash_1+=rise*(clash-clash_1);
+clash_1>0.000001 ? touch+=0.05*clash_1*(rand(2)-1);
+drive[at]=touch; abs(touch)>0.00000001 ? driven=1;
+x=bank_read(q,state,live,at)+mem_multiply_sum(drive,q[3]+span-1-at,at+1);
+rattle_tick(mem_multiply_sum(met,q[1]+at*2*modes,2*low)+mem_multiply_sum(drive,q[4]+span-1-at,at+1));
+// The finest ripples are too many to count.
+scrape=scrape*scrape_fall+tip_2*tip_2;
+noise=0.0000225*(rand(2)-1)*rough*sqrt(dull); dull_1+=dull_top*(noise-dull_1); dull_2+=dull_top*(dull_1-dull_2); dull_3+=dull_low*(dull_2-dull_3);
+noise=(rand(2)-1)*rough*(0.000065*sqrt(sharp)+2*(1-0.8*wide)*rough*sqrt(scrape));
+sharp_1+=sharp_top*(noise-sharp_1); sharp_2+=sharp_top*(sharp_1-sharp_2); sharp_3+=sharp_low*(sharp_2-sharp_3);
+noise=sharp_2-sharp_3; sharp_4+=sharp_low*(noise-sharp_4);
+// Plates that touch grind and sizzle more than they ring. Far apart they hardly meet, and the
+// high swings die away clear.
+x=x*(0.75+0.25*sqr(sqr(wide)))+(1-0.75*sqr(sqr(wide)))*(dull_2-dull_3+noise-sharp_4)+0.06*swing_tick(hole,holes,shut*tip_2+pump)+0.24*swing_tick(ping,pings,tip_2);
+pump=0;
+at+=1; at>=span ? (
+  at=0; foot+=(1-exp(-span/srate/0.006))*(foot_goal-foot); abs(foot_goal-foot)<0.0005 ? foot=foot_goal;
+  lift*=lift_fall; wide=min(1,foot+0.3*lift*(1-foot)); abs(wide-foot_was)>0.004 || (wide==foot && foot!=foot_was) ? foot_set();
+  lift<0.01 ? lift=0;
+  bank_turn(q,state,live); hat_blur();
+  // High swings die first. Nobody needs to turn them until the next blow.
+  !driven && live>low && abs(state[2*live-2])+abs(state[2*live-1])<0.0000001 ? live-=2;
+  driven ? (live=modes; bank_drive(q,state,drive); memset(drive,0,span); driven=0;);
+  shake>0 ? (shake-=1; shake==0 ? hat_shake(););
+  k=0; y=met; s=state; loop(low,y[0]=s[0]*q[5][k]; y[1]=s[1]*q[5][k]; y+=2; s+=2; k+=1;);
+);
+left=right=x; air_tick();
+spl0=left*level; spl1=right*level;
+
+@gfx 604 220
+ui_begin(604,220,"HAT","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
+ui_panel(14,56,576,128);
+<? knob(1,54,120,"Size","%.1f in",0); ?>;
+<? knob(2,137,120,"Closed","%.0f %%",0); ?>;
+<? knob(3,220,120,"Open","%.0f %%",0); ?>;
+<? knob(4,303,120,"Ring","%.0f %%",0); ?>;
+<? knob(5,386,120,"Stick","%.0f %%",0); ?>;
+<? knob(6,469,120,"Edge","%.0f %%",0); ?>;
+<? knob(7,552,120,"Level","%.0f dB",0); ?>;
