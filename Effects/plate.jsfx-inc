@@ -4,10 +4,6 @@
 // A cymbal has thousands of swings that disturb each other, so none stays a pure tone. Here a
 // swing loses its place a little at random and stands for its neighbours. More than a little
 // of it sounds like a synthesizer.
-function stray(y,by) local(re,keep) (
-  keep=sqrt(1-by*by); rand(2)<1 ? by=-by; re=y[0];
-  y[0]=keep*re-by*y[1]; y[1]=keep*y[1]+by*re;
-);
 function plate_stray(y,count,modes,blur) local(k,by) (
   k=1; loop(count,by=blur*(0.18+0.28*k/modes); stray(y,by); k+=1; y+=2;);
 );

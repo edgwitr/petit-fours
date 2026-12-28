@@ -10,6 +10,11 @@ function corner(points,most,hz) local(i) (
   i=0; while(i<most-1 && hz>points[i+1]) (i+=1;);
   max(0,min(most,i+log(hz/points[i])/log(points[i+1]/points[i])));
 );
+// A swing loses its place a little at random and stands for its neighbours.
+function stray(y,by) local(re,keep) (
+  keep=sqrt(1-by*by); rand(2)<1 ? by=-by; re=y[0];
+  y[0]=keep*re-by*y[1]; y[1]=keep*y[1]+by*re;
+);
 
 // Bank: 0 modes, 1 rows (span+1) x modes x (im,re), 2 input weights modes x 2 x span,
 // 3 instant response, 4 hammer response, 5 hammer weights, 6 free for the host.
