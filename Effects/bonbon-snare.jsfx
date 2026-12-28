@@ -30,19 +30,26 @@ out_pin:Right
 // back and hit it again and again. That is the buzz.
 // A light blow only brushes the skin. A hard one also catches the rim, and the shell sings.
 // Key 38 catches as much of the rim as the strength of the blow brings along, 40 all of it.
+// Key 37 is the closed rimshot.
 @init
 pf_midi_init(1,16,0);
-beaten_init(80,0.078); one=heads/2; membrane_init(one); seen=0; rim=0;
+skins=80; beaten_init(skins+8,0.078); one=skins/2; membrane_init(one); seen=0; rim=laid=shell=0;
+// How loud the stick itself bends, from its slowest swing up.
+bends=pf_reserve(8); mem_set_values(bends,3.2,3.2,3.6,1.4,0.3,5.1,1.7,1.6);
 level_rate=pf_slew(0.01); level=pf_gain(slider7); air_init(0.35);
 board_init(48);
 // How far each swing moves the lower skin, and what a push does to it within the span.
 under=pf_reserve(heads); below=pf_reserve(2*heads); answer=pf_reserve(span); memset(below,0,2*heads);
 rattle_init(24); bounce=1.29;
 dull_1=dull_2=dull_3=sharp_1=sharp_2=sharp_3=floor_1=0;
+// A stick that bends freely: 330 Hz and the pitches of any even bar above it.
+function stick_mode(k,n) (
+  bank_mode(q,k,36.7*sqr(2*n+3)*(0.985+0.03*rand(1)),500*(1+1.5/sqr(n+1)),laid ? (n%2 ? -1 : 1)*bends[n] : 0,0,0); under[k]=0;
+);
 // No two blows land on the same spot, so the skins are measured anew for each.
 function snare_build() local(k,m,f,loss,phi,rad,side,low,i,row,aim) (
   bank_clear(q,heads); memset(answer,0,span); k=0; aim=rand(1);
-  loop(heads,
+  loop(skins,
     side=k>=one; m=side ? k-one : k; phi=shapes[m];
     k==0 ? (f=slider1; loss=60/ring; phi=1-0.65*rim; rad=low=1;) :
     k==one ? (f=slider1*1.743; loss=60/0.0326; phi=2.23*(1-0.65*rim); rad=0.66; low=-1;) : (
@@ -55,11 +62,14 @@ function snare_build() local(k,m,f,loss,phi,rad,side,low,i,row,aim) (
       ) : (loss=60/puff*(f/(2.4*slider1))^0.5; rad=-1.25; phi*=1-0.65*rim;);
       side ? rad*=0.577;
     );
+    // The hand that holds the stick lies on the skin.
+    laid ? (phi*=0.8; loss*=4;);
     bank_mode(q,k,f,loss,phi*rad,phi/(rad*mass*2*$pi*f),0);
     low/=mass*2*$pi*f; under[k]=low/rad;
     i=span; row=q[1]+2*k; loop(span,row+=2*heads; i-=1; answer[i]+=row[0]*low*phi;);
     k+=1;
   );
+  loop(8,stick_mode(k,k-skins); k+=1;);
 );
 // Every wire is a weight on a long spring. It is a coil, so one hit runs along it as a short
 // rattle. The fine part of it dies first.
@@ -74,8 +84,14 @@ function wires_tick() local(z,noise) (
 );
 // speed in metres per second. A blow across the rim has the whole arm behind it.
 function snare_strike(speed,catch) (
-  rim=catch; speed*=1+1.6*rim; snare_build();
+  rim=catch; laid=0; wash_fall=10^(-60/20/srate/0.45); speed*=1+1.6*rim; snare_build(); shell=1.33*(0.15+rim);
   beaten_strike(speed,0.031,felt_for(contact/(1+2*rim),0.031,1.489),1.489,scrape/speed*(1+10*rim));
+);
+// The closed rimshot. The stick lies on the skin under the hand, and its shoulder falls on the rim.
+// What rings is the stick itself. The hand stops the skin and whatever still rang in it.
+function snare_click(speed) (
+  rim=shell=0; laid=1; wash_fall=10^(-60/20/srate/0.3); snare_build();
+  beaten_strike(speed,0.031,felt_for(0.0675*contact,0.031,1.489),1.489,465*scrape/speed);
 );
 
 @slider
@@ -84,7 +100,7 @@ muffle=0.01*slider2; mass=0.182;
 ring=0.23*0.45^muffle*(1-0.0045*slider3); stand=0.5*0.3^muffle; puff=0.14*0.45^muffle; push_rate=pf_lowpass(0.218*slider1);
 contact=0.0033*exp(-0.0079*slider5);
 scrape=3*10^(0.012*(slider5-50)); fine=pf_lowpass(2200*4^(0.01*slider5-0.5)); coarse=pf_lowpass(700); murmur=pf_lowpass(1500); depth=0.03*stand/0.55; wash_share=0.2;
-burst_fall=10^(-60/20/srate/0.025); wash_fall=10^(-60/20/srate/0.45);
+burst_fall=10^(-60/20/srate/0.025);
 membrane_strike(one,0.22,-0.0015);
 wire_gain=0.0108*sqrt(srate/48000)*(slider3/50)^1.5;
 pull=3^(0.02*slider4-1); dull_fall=exp(-6.9*pull/0.226/srate); sharp_fall=exp(-6.9/0.036/srate);
@@ -111,10 +127,11 @@ pf_midi_events();
 level+=level_rate*(level_target-level);
 p=0; p[3]!=seen ? (seen=p[3];
   p[1]==38 ? snare_strike(8*p[4]^4.6,min(1,0.02*slider6*p[4]^20));
+  p[1]==37 ? snare_click(0.35*p[4]^4.6);
   p[1]==40 ? snare_strike(8*p[4]^4.6,1);
 );
 x=beaten_tick(0.0003); buzz=6*(wire_gain*wires_tick()+noise);
-turned=board_tick(1.33*(0.15+rim)*(w+16)[at]);
+turned=board_tick(shell*(w+16)[at]);
 // The skins come straight to the ear. The room answers the shell and the wires.
 left+=buzz; right+=buzz; air_tick(); x*=6;
 turned ? (

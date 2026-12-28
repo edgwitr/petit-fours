@@ -40,7 +40,7 @@
 | Electric・Bass | `python3 -B tests/electric.py electric 48000`（`bass` も） | REAPER を終了してから実行。音程、強弱、奏法、Legato と Slide のつなぎ目、ベンド、ピックアップ、Tone と、後ろに挿した Lava Cake の歪みの伸びを測る |
 | Guitar・Violin・Viola・Cello・Contrabass の胴 | `python3 -B tests/taps.py guitar 48000`（`violin`、`viola`、`cello`、`contrabass` も） | REAPER を終了してから実行。低い黒鍵 5 つの明るさの順、強弱、連打、余韻を測る |
 | Kick | `python3 -B tests/kick.py 48000` | REAPER を終了してから実行。ファンク、ジャズ、ポップの強弱、余韻、高さ、連打、つまみの両端での安定を測る |
-| Snare | `python3 -B tests/snare.py 48000` | REAPER を終了してから 1 つずつ実行。強弱、線の音の遅れと長さ、弱い音での線の残り、縁を叩いたときの胴の響き、高さ、連打、つまみの両端での安定を測る |
+| Snare | `python3 -B tests/snare.py 48000` | REAPER を終了してから 1 つずつ実行。強弱、線の音の遅れと長さ、弱い音での線の残り、縁を叩いたときの胴の響き、クローズドリムショットのスティックの響きと手で膜が止まること、高さ、連打、つまみの両端での安定を測る |
 | Hat | `python3 -B tests/hat.py 48000` | REAPER を終了してから 1 つずつ実行。強弱、強打ほど増える高音、開き具合ごとの余韻、フットクローズ、44 と CC4 での消音、連打、つまみの両端での安定を測る |
 | Cymbal | `python3 -B tests/cymbal.py 48000` | REAPER を終了してから 1 つずつ実行。強弱、強打ほど増える高音、ボウとベルの違い、エッジの強打で遅れて開く高音と割れ、チョーク、余韻、連打の積もり方、つまみの両端での安定を測る |
 | Guitar・Harpsichord・管 4 種・Mallet・Drum | `python3 -B tests/voices.py guitar 48000`（`steel`、`harpsichord`、`flute`、`clarinet`、`saxophone`、`tenor`、`brass`、`mallet`、`drum` も） | REAPER を終了してから実行。音程、隣の音との音量差、強弱と明るさ、連打、左右差、余韻、つまみの両端での安定を測る。Guitar は 5 つの弾き方、Hardness、ハーモニクスの音程も比べる。管は CC11 とスラーも見る |
