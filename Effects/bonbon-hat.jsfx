@@ -56,10 +56,19 @@ function hole_set() local(y,hold,turn) (
     y[2]=hold*sin(turn); y[3]=hold*cos(turn); y+=6;
   );
 );
-function hole_tick(force) local(y,re,sum) (
-  y=hole; sum=0;
-  loop(holes,re=y[0]+force; y[0]=re*y[3]-y[1]*y[2]; y[1]=re*y[2]+y[1]*y[3]; sum+=y[1]; y+=6;);
+function swing_tick(y,count,force) local(re,sum) (
+  sum=0;
+  loop(count,re=y[0]+force; y[0]=re*y[3]-y[1]*y[2]; y[1]=re*y[2]+y[1]*y[3]; sum+=y[1]; y+=6;);
   sum;
+);
+// Where the stick lands, the metal rings high for a few milliseconds before the wave has reached
+// the rim. The spot is another one each time, and so is the pitch.
+pings=7; ping=pf_reserve(6*pings); memset(ping,0,6*pings);
+function ping_set() local(k,y,turn,hold) (
+  k=0; y=ping; loop(pings,
+    turn=2*$pi*min(0.45*srate,(5000+1300*k)*(0.96+0.08*rand(1)))/srate; hold=exp(-6.9/(0.02*(1-0.06*k))/srate);
+    y[2]=hold*sin(turn)*(k%2 ? -1 : 1); y[3]=hold*cos(turn); k+=1; y+=6;
+  );
 );
 function between(row,x,most) local(i) (i=max(0,min(most-1,floor(x))); row[i]+(x-i)*(row[i+1]-row[i]););
 function corner(hz) local(i) (
@@ -71,10 +80,11 @@ function hat_build() local(k,j,hz,c,gain,touch,scale) (
   // The rocking on the rod. It is too slow to hear, but it opens and shuts the gap.
   bank_mode(q,0,14*scale,60/1.2,0.000001,1000000,0); place[0]=1;
   // Swings come in pairs. No plate is quite round, so the two of a pair lie a few Hz apart and
-  // swell against each other.
+  // swell against each other. The second is weaker, so they never cancel.
   k=1; loop(modes-1,
     j=2*floor(k/2); hz=300+7*j+0.0062*j*j+14*(scatter(j,1)-0.5)*(1+j/500)+(k-j)*4*(0.2+scatter(j,7)); c=corner(hz);
     gain=(scatter(k,2)<0.5 ? -1 : 1)*10^((between(loudness,c,8)+9*(scatter(k,3)+scatter(k,4)-1))/20);
+    gain*=k>j ? 0.45 : 1.3;
     touch=k<low ? (scatter(k,6)<0.5 ? -1 : 1)*6.5/hz/gain : 0;
     place[k]=max(-1,min(1,hz<2500 ? log(hz/2500)/1.83 : log(hz/2500)/1.48));
     hz*=scale; hz>0.46*srate ? gain=touch=0;
@@ -117,7 +127,7 @@ function hat_shake() local(y,re,a) (
 function hat_strike(speed,edge) (
   speed*=1+1.1*edge; tip=pf_lowpass(min(16000,11000*bright*speed^0.55)); sharp_top=pf_lowpass(min(16000,6000*sqrt(bright)*speed^0.14)); push+=speed*(1-0.55*edge);
   echo=1+floor((0.00005+0.0004*rand(1))*srate); echo_push=speed*(1-0.55*edge)*0.45*(rand(2)-1);
-  clash+=1.1*speed*edge; shake=1+ceil(0.0015*srate/span); lift=max(lift,edge);
+  clash+=1.1*speed*edge; ping_set(); shake=1+ceil(0.0015*srate/span); lift=max(lift,edge);
 );
 
 @slider
@@ -160,7 +170,7 @@ noise=(rand(2)-1)*rough*(0.000065*sqrt(sharp)+2*(1-0.8*wide)*rough*sqrt(scrape))
 sharp_1+=sharp_top*(noise-sharp_1); sharp_2+=sharp_top*(sharp_1-sharp_2); sharp_3+=sharp_low*(sharp_2-sharp_3);
 noise=sharp_2-sharp_3; sharp_4+=sharp_low*(noise-sharp_4);
 // Plates that touch grind and sizzle more than they ring.
-x=x*(0.75+0.25*sqr(sqr(wide)))+dull_2-dull_3+noise-sharp_4+0.09*hole_tick(shut*tip_2+pump);
+x=x*(0.75+0.25*sqr(sqr(wide)))+dull_2-dull_3+noise-sharp_4+0.07*swing_tick(hole,holes,shut*tip_2+pump)+0.24*swing_tick(ping,pings,tip_2);
 pump=0;
 at+=1; at>=span ? (
   at=0; foot+=(1-exp(-span/srate/0.006))*(foot_goal-foot); abs(foot_goal-foot)<0.0005 ? foot=foot_goal;
