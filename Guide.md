@@ -301,7 +301,7 @@ Violin・Viola・Cello・Contrabass は CC を書かなくても弾き方から�
 
 [Dusk.RPP](Examples/Dusk.RPP) は Saxophone のためのバラード。前半はアルトで、しゃくり上げる長い音と音の終わりの落としを聴く。後半はテナーが低い音域から入り、0:21 と 0:29 からのフレーズに CC18 でうなりを通してかける。最後の 2 小節は二声。
 
-[Strut.RPP](Examples/Strut.RPP) は 3 本の Saxophone のためのファンク。0:02 からバリトンのリフ、0:11 からアルト、0:21 から CC18 でうなるテナーを聴く。0:30 からは 3 本が重なる。エフェクトはすべて Petit Fours。最初の 2 小節は Custard でドラムの低音を抜き、3 小節目で全体が開く。奥行きは Near・Middle・Far の 3 つの残響で作る。ソロを吹くアルトとテナーは中央で、短い Near だけを薄くかける。動くのは伴奏のほうで、バリトンは Creme Brulee で歪ませ、Custard が音ごとに開いて閉じ、Cinnamon Roll で回る。低音は Mud Pie で中央に残す。左のギターは Marble Cake、右は Trifle で揺らし、0:21 からは Panna Cotta が左右に振る。バリトン、ギター、スネアはフレーズの終わりだけ Echo トラックの Millefeuille へ送る。サックスのトラックをソロにすると、CC11 の息、CC1 のビブラート、ピッチベンドのしゃくり上げを 1 本ずつ確かめられる。
+[Strut.RPP](Examples/Strut.RPP) は 3 本の Saxophone のためのファンク。0:02 からバリトンのリフ、0:11 からアルト、0:21 から CC18 でうなるテナーを聴く。0:30 からは 3 本が重なる。エフェクトはすべて Petit Fours。最初の 2 小節は Custard でドラムの低音を抜き、3 小節目で全体が開く。奥行きは Near・Middle・Far の 3 つの残響で作る。ソロを吹くアルトとテナーは中央で、短い Near だけを薄くかける。バリトンの原音も中央に残し、Swirl トラックで低域を抜いた写しを Creme Brulee で歪ませ、Trifle で左右に広げる。Swirl をミュートすると違いが分かる。左のギターは Marble Cake、右は Trifle で揺らし、0:21 からは Panna Cotta が左右に振る。バリトン、ギター、スネアはフレーズの終わりだけ Echo トラックの Millefeuille へ送る。サックスのトラックをソロにすると、CC11 の息、CC1 のビブラート、ピッチベンドのしゃくり上げを 1 本ずつ確かめられる。
 
 [Serenade.RPP](Examples/Serenade.RPP) は 108 BPM の 4 小節。最初の旋律を 1 番の笛、次の小節で 2 番のシングルリードが同じ強弱で吹く。後半は二声に分かれる。3 番をソロにすると、弓の切り返しが聴き取りやすい。
 
