@@ -40,7 +40,7 @@
 | [Allemande](Allemande.RPP) | Flute | J. S. Bach、無伴奏フルートのためのパルティータ BWV 1013 より〈アルマンド〉前半 | 1:08 |
 | [Capriccio](Capriccio.RPP) | Clarinet | E. Cavallini、カプリッチョ第 4 番。中間部を省いた短縮版 | 1:16 |
 | [Dusk](Dusk.RPP) | Saxophone 2 本、Contrabass、Piano、Macaron | アルトとテナーのためのオリジナルのバラード。前半はアルト、後半はうなりを混ぜるテナー、最後は二声 | 0:40 |
-| [Strut](Strut.RPP) | Saxophone 3 本、Electric、Bass、Macaron | バリトンのリフで始まるオリジナルのファンク。アルトの歌、うなるテナーと続き、最後は 3 本が重なる | 0:42 |
+| [Strut](Strut.RPP) | Saxophone 3 本、Electric、Bass、Macaron | バリトンのリフで始まるオリジナルのファンク。アルトの歌、うなるテナーと続き、最後は 3 本が重なる。フォルダ、送り、オートメーションまで組んだミックスの例 | 0:44 |
 | [Tango](Tango.RPP) | Viola、Piano | 1 つのテーマで通すオリジナルのタンゴ。低い弦の独奏、歌、ピアノの受け渡し、全音上の速い終わり | 1:56 |
 | [Napolitaine](Napolitaine.RPP) | Brass | P. I. Tchaikovsky、《白鳥の湖》より〈ナポリの踊り〉のトランペット独奏部。伴奏なし | 1:02 |
 | [Quatuor](Quatuor.RPP) | Brass 4 種 | Trumpet、Horn、Trombone、Tuba のためのオリジナル | 1:08 |

@@ -72,8 +72,8 @@
 - [x] [Guitar のハーモニクス](DEVELOPMENT-HISTORY.md#ギターのハーモニクス2026-12-27)は OK の評価。
 - [x] [Saxophone の Baritone と Alto](DEVELOPMENT-HISTORY.md#saxophone-の鳴り始めと揺れ2026-12-28) は文句なしの評価。
 - [x] [Saxophone の立ち上がり](DEVELOPMENT-HISTORY.md#saxophone-の立ち上がり2026-12-28)は OK の評価。
-- [ ] [管楽器の音の変わり目と Clarinet の強奏](DEVELOPMENT-HISTORY.md#管楽器の音の変わり目と-clarinet-の強奏2026-12-28) を試聴する。Saxophone の Tone と、Clarinet のキーの音も聴く。
-- [ ] Brass の部屋の反射の動きを 2 割にするか、聴き比べて決める。
+- [x] [管楽器の音の変わり目と Clarinet の強奏](DEVELOPMENT-HISTORY.md#管楽器の音の変わり目と-clarinet-の強奏2026-12-28)、Brass の部屋の反射は決まり。
+- [ ] [Strut のミックス](DEVELOPMENT-HISTORY.md#strut-のミックスと変わり目の決定2026-12-28) を試聴する。Saxophone の Tone と、Clarinet のキーの音も聴く。
 - [x] [擦弦の余韻](DEVELOPMENT-HISTORY.md#擦弦の余韻を元に戻して早く消す2026-12-28)は今の長さで決まり。
 - [ ] 管楽器の放射が最初の 1 サンプルを落とす件を、Saxophone 以外でも直す。評価済みの音が動くので、試聴と一緒に進める。
 - [ ] 生のドラム（キック、スネア、シンバル）を作る。
