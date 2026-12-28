@@ -47,7 +47,7 @@ kind=-1;
 size=slider9==2 ? 2 : slider9 ? 4/3 : 1; tip_time=0.00082*srate*size;
 10*slider10+slider9!=kind ? (
   kind=10*slider10+slider9; bare=slider9 ? 0 : 0.5; shade=0.016*(100-slider10); edge=slider9==2 ? 0.33 : 1;
-  slider9==2 ? mem_set_values(curve,5,8,5,-1,0,17,13,1,-6) : slider9 ? mem_set_values(curve,8,10,6,3,6,14,5,-5,-11) : mem_set_values(curve,4,8,9,8,1,11,9,-1,-9);
+  slider9==2 ? mem_set_values(curve,2.5,2,2,-2.5,-1,21,18,3,-4.5) : slider9 ? mem_set_values(curve,11,8.5,8.5,8,10.5,17,6,-5.5,-12) : mem_set_values(curve,9,7,11,12.5,5.5,14.5,10,-2,-10.5);
   k=0; loop(9,curve[k]+=0.03*(slider10-50)*(k-3.5); k+=1;);
   wind_radiate(58);
 );
@@ -78,8 +78,11 @@ loop(voices,
     // The reed always swings the same way, so one note equals the next. The breath decides
     // how loud and how bright it is further down, where the sound leaves the horn.
     // The mouth is tuned to the note as well. Without that push a low note jumps to its octave.
+    // It pushes in one narrow spot, so the reed shuts once in a period from the first one on. A wide
+    // push lets it shut twice, and the two clicks drift together for half a second like a flanger.
+    bite=0.5+0.5*sin(turn); bite*=bite; bite*=bite; bite*=bite;
     press=0.53*(0.75+0.005*slider1)*min(1,breath*12)
-      +0.65*min(1,8*breath)*sin(turn)+0.004*breath*air+0.15*start;
+      +1.3*min(1,8*breath)*(2*bite*bite*bite-0.229)+0.004*breath*air+0.15*start;
     w[21]+=reed*(w[22]-press-w[21]);
     open=(1.28+grip*(0.85*voiced+0.4*rough)+0.006*(100-w[9]))*(1+0.12*wind_shiver)*max(0,1+w[21]);
     drop=press-back-tip;
