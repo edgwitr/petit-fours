@@ -6375,7 +6375,7 @@
     PEAKCOL 20811515
     SEL 0
     NAME "Kick"
-    VOLPAN 1.0000 0 -1 -1 1
+    VOLPAN 2.5119 0 -1 -1 1
     ISBUS 0 0
     NCHAN 2
     MAINSEND 1 0
@@ -6384,13 +6384,8 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/macaron.jsfx" ""
-        93 79 57 50 49 77 71 57 46 47 2 0 -8.5 0 0 0
-      >
-      WAK 0 0
-      BYPASS 0 0 0
-      <JS "petit-fours/gingersnap.jsfx" ""
-        4 -2 100
+      <JS "petit-fours/bonbon-kick.jsfx" ""
+        46 75 20 55 50 -12
       >
       WAK 0 0
     >

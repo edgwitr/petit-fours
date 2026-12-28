@@ -1,0 +1,61 @@
+"""Render Bonbon Kick in REAPER and measure the blow, the skins and the muffling.
+
+python3 -B tests/kick.py [sample rate]
+Close REAPER first. Set REAPER to the executable when it is not on PATH.
+These checks find broken notes. They do not judge how the instrument sounds.
+"""
+import math
+import sys
+
+from rendered import render
+
+rate = int(sys.argv[1]) if len(sys.argv) > 1 else 48000
+ON, OFF = 0x90, 0x80
+FUNK, JAZZ, POP = '46 75 20 55 50 -12', '83 10 90 20 25 -12', '52 65 15 80 60 -12'
+
+
+def play(setting, blows, length):
+    events = []
+    for start, velocity, note in blows:
+        events += [(start, ON, note, velocity), (start+0.05, OFF, note, 0)]
+    left, right = render('bonbon-kick', setting, events, length, rate)
+    assert max(map(abs, left+right)) < 0.99, setting
+    return [(a+b)/2 for a, b in zip(left, right)]
+
+
+def level(track, start, end):
+    part = track[int(start*rate):int(end*rate)]
+    return 10*math.log10(sum(v*v for v in part)/len(part)+1e-20)
+
+
+def tone(track, start, hz, size=0.2):
+    n = int(size*rate)
+    part = [v*(0.5-0.5*math.cos(2*math.pi*i/n)) for i, v in enumerate(track[int(start*rate):int(start*rate)+n])]
+    turn = 2*math.pi*hz/rate
+    return math.hypot(sum(v*math.cos(turn*i) for i, v in enumerate(part)), sum(v*math.sin(turn*i) for i, v in enumerate(part)))
+
+
+tails = []
+for name, setting in dict(funk=FUNK, jazz=JAZZ, pop=POP).items():
+    track = play(setting, [(0.1+1.5*i, v, 36) for i, v in enumerate((20, 60, 127))]+[(4.6, 127, 60)], 6)
+    steps = [level(track, 0.1+1.5*i, 0.4+1.5*i) for i in range(3)]
+    fade = level(track, 3.3, 3.4)-level(track, 3.1, 3.2)
+    tails.append(fade)
+    tune = float(setting.split()[0])
+    # A long window, once the pitch has settled. Search a quarter tone at a time.
+    heard = max((tone(track, 3.25, tune*2**(i/24)), tune*2**(i/24)) for i in range(-14, 15))[1]
+    print(f'{name}: velocity 20/60/127 {steps[0]:.0f} {steps[1]:.0f} {steps[2]:.0f} dB, 0.2 s later {fade:.0f} dB, '
+          f'{heard:.0f} Hz, another key {level(track, 4.6, 5.6):.0f} dB, peak {max(map(abs, track)):.2f}')
+    assert steps[1]-steps[0] > 4 and steps[2]-steps[1] > 4
+    assert abs(math.log2(heard/tune)) < 0.4 and level(track, 4.6, 5.6) < -60
+assert tails[1] > tails[0]+8 and tails[1] > tails[2]+8
+
+quick = play(JAZZ, [(0.1+0.09*i, 100, 36) for i in range(24)], 5)
+first, last = level(quick, 0.1, 0.19), level(quick, 2.08, 2.17)
+print(f'24 quick blows: {first:.0f} to {last:.0f} dB, then {level(quick, 4.5, 5):.0f} dB')
+assert abs(last-first) < 6 and level(quick, 4.5, 5) < last-35
+for setting in ('30 0 0 0 0 -24', '120 0 100 100 100 -24', '30 100 100 0 100 -24', '120 100 0 100 0 -24'):
+    top = max(map(abs, play(setting, [(0.1, 127, 36), (0.6, 1, 35)], 1.5)))
+    print(f'{setting}: peak {top:.3f}')
+    assert 0.0005 < top
+print(f'Bonbon Kick {rate} Hz: PASS')

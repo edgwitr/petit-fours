@@ -1,0 +1,104 @@
+desc:Petit Fours Bass drum - Bonbon Kick
+options:gmem=PetitFoursTheme
+tags: instrument drum kick
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Tune (Hz)",46,30,120,1,":log");
+control(2,"Muffle (%)",75,0,100,1,"");
+control(3,"Front (%)",20,0,100,1,"");
+control(4,"Beater (%)",55,0,100,1,"");
+control(5,"Punch (%)",50,0,100,1,"");
+control(6,"Level (dB)",-12,-48,0,1,"");
+?>
+import math.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import bank.jsfx-inc
+import strike.jsfx-inc
+import membrane.jsfx-inc
+import panel.jsfx-inc
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+// Key 36 lets the beater bounce, 35 leaves it pressed into the skin.
+// One drum with two skins. A felt beater sinks into the first, the air inside passes the
+// blow on to the front one. There is a single drum, so a new blow meets the skin that still rings.
+@init
+pf_midi_init(1,16,0);
+heads=48; strike_init(heads,0.2,0.0000001); bank_room(q=pf_reserve(8),heads);
+w=sound; w[1]=q; membrane_init(heads); beater=0.12; stay=1; seen=tap=tap_1=tap_2=push_1=push_2=0;
+level_rate=pf_slew(0.01); level=pf_gain(slider6);
+board_init(40);
+function kick_build(hz) local(k,f,a,b,c,low,high,part,loss,gain,phi,live,part_out) (
+  bank_clear(q,heads); live=0.01*slider3; built=hz;
+  // The air ties the lowest swing of both skins together: once with each other, once against.
+  a=hz*hz; b=a*1.35; c=sqr(75*live);
+  low=0.5*(a+b)+c-sqrt(sqr(0.5*(a-b))+c*c); high=a+b+2*c-low;
+  part=c>0 ? sqr(c)/(sqr(c)+sqr(a+c-low)) : 1;
+  k=0;
+  loop(heads,
+    k==1 ? (f=sqrt(high); gain=(1-part)*1.4;) : (
+      f=k ? hz*zeros[k-1]/2.405 : sqrt(low); gain=k ? 1 : part;
+    );
+    phi=k<2 ? shapes[0]*sqrt(gain) : shapes[k-1];
+    loss=60/(ring*stay)*(1+0.5*muffle*(k>1))*(max(f,40)/80)^(0.35+0.25*muffle);
+    part_out=(k>1 && lines[k-1] ? 0.7 : 1)/(1+(f/110)^0.7);
+    bank_mode(q,k,f,loss*2^(k>2 ? 1.2*scatter(k,6)-0.6 : 0),phi*part_out,phi/(part_out*mass*2*$pi*f),0);
+    k+=1;
+  );
+);
+// The beater sets off from where the skin is at this moment. The new tuning waits for the next span.
+function kick_strike(v) local(i,s,t) (
+  s=w+16+span; memset(s+2*w[0],0,2*(heads-w[0])); w[0]=heads;
+  !w[2] ? (
+    t=s+2*heads; i=0;
+    loop(heads,t[0]=s[0]*q[5][i]; t[1]=s[1]*q[5][i]; t+=2; s+=2; i+=1;);
+    w[3]=w[5]=bank_read(q,s,heads,at);
+  );
+  w[2]=w[8]=1; w[6]=w[7]=0; w[4]=0.3+4.2*v;
+  w[10]=3.2-0.007*slider4; w[11]=beater; w[9]=felt_for(0.016*exp(-0.03*slider4),beater,w[10]);
+  tap=tap_gain*v; w[12]=0.05*slider5*v; built=0;
+);
+
+@slider
+// A hard beater wakes the shell by itself, so less of its force has to go there.
+knock=150000*10^(-0.013*slider4); muffle=0.01*slider2; tap_gain=55*10^(0.007*slider4); tap_soft=pf_lowpass(300+50*slider4); push_rate=pf_lowpass(0.7*slider1); tuned=slider1; mass=1.5; ring=1.1*0.07^muffle;
+membrane_strike(heads,0.22);
+k=0; hz=170;
+loop(40,
+  board_mode(k,min(hz,0.47*srate),150+0.1*hz+250*muffle,hz<0.45*srate ? 0.00008*(0.4+1.2*scatter(k,3))*(k%2 ? -1 : 1)*(hz/1500)^2/(1+(hz/3500)^3) : 0,2*$pi*scatter(k,4));
+  hz*=1.1+0.02*scatter(k,1); k+=1;
+);
+kick_build(tuned);
+
+@block
+level_target=pf_gain(slider6); relax=exp(-span/(0.035*srate));
+pf_midi_block();
+
+@sample
+pf_midi_events();
+level+=level_rate*(level_target-level);
+p=0; p[3]!=seen ? (seen=p[3]; stay=p[1]==35 ? 0.4 : 1; p[1]==35 || p[1]==36 ? kick_strike(p[4]^4););
+w[2] ? strike_blow(w);
+x=bank_read(q,w+16+span,w[0],at);
+w[2] ? x+=mem_multiply_sum(w+16,q[3]+span-1-at,at+1);
+// The nap of the felt slaps the skin before the beater sinks in.
+tap_1+=tap_soft*(tap-tap_1); tap_2+=tap_soft*(tap_1-tap_2); tap=0;
+// A slow push moves no air. Only what swings is heard.
+push_1+=push_rate*(x-push_1); x-=push_1; push_2+=push_rate*(x-push_2); x-=push_2;
+board_tick(knock*(w+16)[at]+tap_2) ? (
+  strike_turn(w); w[12]*=relax;
+  hz=tuned*pf_semitones(w[12]); abs(hz/built-1)>0.001 ? kick_build(hz);
+);
+spl0=(x+left)*level; spl1=(x+right)*level;
+
+@gfx 604 220
+ui_begin(604,220,"KICK","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
+ui_panel(14,56,576,128);
+<? knob(1,62,120,"Tune","%.0f Hz",1); ?>;
+<? knob(2,158,120,"Muffle","%.0f %%",0); ?>;
+<? knob(3,254,120,"Front","%.0f %%",0); ?>;
+<? knob(4,350,120,"Beater","%.0f %%",0); ?>;
+<? knob(5,446,120,"Punch","%.0f %%",0); ?>;
+<? knob(6,542,120,"Level","%.0f dB",0); ?>;

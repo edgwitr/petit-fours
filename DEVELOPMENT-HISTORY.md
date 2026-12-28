@@ -2,6 +2,16 @@
 
 以下の進捗、候補、保留事項は整理前のもの。現在の優先順位と未完了の作業は [開発ロードマップ](ROADMAP.md) を参照。
 
+## Bonbon Kick（2026-12-28）
+
+- 生のドラムの 1 台目。ファンク、ジャズ、ポップの 3 つを同じ仕組みで出す。
+- 録音を測って狙いを決めた。使ったのは [Big Rusty Drums](https://github.com/sfzinstruments/karoryfer.big-rusty-drums)（CC0）、[Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums)（CC0）、[MuldjordKit](https://github.com/sfzinstruments/drumgizmo.muldjordkit)（CC BY 4.0）。測定と試聴の比較だけに使い、同梱しない。
+- 表と前の 2 枚の膜の最も低い振動を胴の空気でつなぎ、2 つの高さに分ける。フェルトの接触は Drum と同じ部品。円い膜の計算は[小さな部品](Effects/membrane.jsfx-inc)に分けて Drum と共有した。Drum の音は 1 サンプルも変わらない。
+- 太鼓は 1 台分だけ。鳴っている間に踏むと、揺れている膜の今の位置から当たる。静止した位置から当てると、めり込んだ状態で始まって大きな音が出た。
+- 胴の音は当初 36 dB ほど強すぎ、200〜1000 Hz を短い音で埋めていた。フェルトの表面が膜を打つ短い音を加え、2 kHz 以上も録音に寄せた。
+- 強打を 1 オクターブごとに録音と比べると、63〜250 Hz の差は 3 種とも 2 dB 以内。500 Hz 以上はポップで 7 dB、ファンクで 9 dB 以内。ジャズは 500 Hz〜2 kHz が 9〜15 dB 弱い。弱く踏んだジャズは 4 kHz 以上が 14 dB 強い。余韻はジャズで約 0.7 秒、詰め物入りで 0.1〜0.2 秒と録音に近い。
+- [検査](tests/kick.py)は 44.1・48・96 kHz で合格。Strut の Kick に使った。
+
 ## Saxophone の完了と Strut の仕上げ（2026-12-28）
 
 - 試聴の評価は、サックスはかなり良くなった。奏者がそこにいるファンクに、ワウや重ねは合わない。響きは単純なリバーブにして、配置はパンで決める。
