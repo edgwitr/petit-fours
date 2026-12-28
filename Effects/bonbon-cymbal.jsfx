@@ -39,17 +39,17 @@ at=0; tip_1=tip_2=push=echo=echo_push=shake=swing=before=0; driven=0;
 points=pf_reserve(12); bow_loud=pf_reserve(12); bell_loud=pf_reserve(12); edge_loud=pf_reserve(12); ring_time=pf_reserve(12); dome_loud=pf_reserve(12); dome_time=pf_reserve(12);
 bands=11; rate=pf_reserve(bands); lift=pf_reserve(bands); inside=pf_reserve(bands); members=pf_reserve(bands); facing=pf_reserve(bands); rock=pf_reserve(4); memset(rock,0,4); memset(facing,0,bands);
 mem_set_values(points,120,270,480,800,1300,2000,3200,5000,7300,9700,12500,16500);
-mem_set_values(bow_loud,-62.2,-63.5,-53.6,-62.3,-54,-57.1,-51.3,-50.4,-53.4,-47.6,-46.6,-47.5);
+mem_set_values(bow_loud,-62.7,-63.7,-54.8,-63.2,-54.6,-56.6,-52,-49,-54.1,-46.3,-46,-49.1);
 mem_set_values(bell_loud,-79.9,-65.1,-62.6,-74.3,-59.2,-61.7,-54.6,-53.6,-51.5,-65.3,-67.4,-63);
-mem_set_values(edge_loud,-65.5,-49.9,-30.8,-47.5,-53.1,-41.1,-38.5,-43.1,-47.8,-51.4,-48.1,-43.6);
+mem_set_values(edge_loud,-54.6,-41.8,-22.9,-35.8,-55.1,-42,-40.8,-42.8,-44.7,-42.5,-39.3,-39.6);
 mem_set_values(ring_time,14,9.6,9.6,10,6.6,5.6,3.9,1.75,1.4,1.4,1.2,1.1);
 mem_set_values(dome_loud,-48.5,-48.5,-48.5,-48.5,-53.4,-41.8,-36.9,-32.1,-53,-26.3,-25.5,-38.2);
 mem_set_values(dome_time,2.5,2.5,2.5,2.5,2.2,1.6,1.7,0.9,0.8,0.7,0.8,0.9);
 // The bands lie between the corners. What part of its energy a band gives away in a second, for
 // the width of the swing, and how much louder it is heard one band higher.
 // So a sound of the same strength stands for less and less energy inside the plate.
-mem_set_values(rate,1.03,1.92,2.62,2.61,1.88,0.992,0.38,0.106,0.0216,0.00319,0.000344);
-mem_set_values(lift,0,0.104,0.191,0.353,0.652,1.2,2.22,4.09,7.55,13.9,25.7);
+mem_set_values(rate,5.99,6.77,12.3,8.27,18.7,15.9,33.2,27,39.5,89.6,162);
+mem_set_values(lift,0,1.08,0.663,0.222,2.29,6.44,3.7,0.788,0.468,0.394,0.712);
 k=inside[0]=1; loop(bands-1,inside[k]=inside[k-1]/lift[k]; k+=1;);
 // A spot: how a blow is heard while it lasts, then how strongly it stirs each swing.
 function spot_mode(spot,k,gain) local(i,row) (
@@ -123,14 +123,14 @@ function plate_pass() local(k,y,b,n,energy,sum,part,moved,keep,gain,by,turn,hold
     );
     b+=1;
   );
-  swing=sqrt(sum);
+  swing=sum^0.75;
 );
 // How hard the stick lands. A hard blow also stays in touch for a shorter time. No two land on
 // the same spot, so the ripple that comes back from the rim is late by another moment each time.
 function cymbal_strike(speed) (
   tip=pf_lowpass(min(16000,11000*bright*speed^0.55)); push+=speed;
-  echo=1+floor((0.00005+0.0004*rand(1))*srate); echo_push=speed*0.45*(rand(2)-1);
-  rock[0]+=0.3*p[4]*p[4]*(spot==edge ? 1 : spot==bow ? 0.5 : 0.1); rock[2]+=0.3*0.6*p[4]*p[4]*(rand(2)-1);
+  echo=1+floor((0.00005+0.0004*rand(1))*srate); echo_push=speed*0.18*(rand(2)-1);
+  lean=(spot==edge ? 0.45 : spot==bow ? 0.22 : 0.05)*p[4]*p[4]; rock[0]+=lean; rock[2]+=0.45*lean*(rand(2)-1);
   spot==edge ? ping_set(700,2250,0.022) : ping_set(3000,1600,0.014); before=high_force(); shake=1+ceil(0.0015*srate/span);
 );
 
@@ -146,7 +146,7 @@ pf_midi_block();
 @sample
 pf_midi_events();
 level+=level_rate*(level_target-level); p=0;
-p[3]!=seen ? (seen=p[3]; speed=1.35*p[4]^4.6;
+p[3]!=seen ? (seen=p[3]; speed=1.9*sqr(p[4])*exp(3.07*(sqr(p[4])-1));
   p[1]==51 ? (spot=bow; cymbal_strike(speed););
   p[1]==49 ? (spot=edge; cymbal_strike(speed););
   p[1]==53 ? (spot=bell; cymbal_strike(speed););

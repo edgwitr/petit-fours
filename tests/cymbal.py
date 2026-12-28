@@ -11,7 +11,7 @@ from rendered import render
 
 rate = int(sys.argv[1]) if len(sys.argv) > 1 else 48000
 ON, OFF = 0x90, 0x80
-STYLES = dict(jazz='20 50 50 50 -12', rock='21 35 35 70 -12', dark='22 60 60 25 -12', dry='20 15 20 55 -12', crash='17 57 40 50 -20')
+STYLES = dict(jazz='20 50 50 50 -12', rock='21 35 35 70 -12', dark='22 60 60 25 -12', dry='20 15 20 55 -12', crash='17 52 40 50 -24')
 
 
 def play(setting, blows, length, gestures=()):
@@ -56,10 +56,10 @@ late = [hiss(track, 2, 2.5) for track in (dry, ringing)]
 print('Highs after half a second, dry/wash: {:.0f}/{:.0f} dB, after two, dry/ring: {:.0f}/{:.0f} dB'.format(*soon, *late))
 assert soon[1] > soon[0]+6 and late[1] > late[0]+6
 
-# A hard crash blooms after the stick has landed. A hand on the plate stops it.
+# A hard crash swells for a tenth of a second after the stick has landed. A hand on the plate stops it.
 soft, hard, held = (play(STYLES['crash'], [(0.1, v, 49)], 1.2, g)
                     for v, g in ((60, ()), (127, ()), (127, ((0.4, 0xD0, 127, 0),))))
-bloom = [hiss(track, 0.2, 0.35)-hiss(track, 0.12, 0.15) for track in (soft, hard)]
+bloom = [hiss(track, 0.14, 0.21)-hiss(track, 0.11, 0.12) for track in (soft, hard)]
 print('Highs that come after the blow, soft/hard: {:.1f}/{:.1f} dB, choked {:.0f} dB'.format(
     *bloom, level(held, 0.7, 0.9)-level(hard, 0.7, 0.9)))
 # The stick itself is heard first.
