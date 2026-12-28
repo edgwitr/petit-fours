@@ -31,6 +31,9 @@ function pf_midi_event(status, d1, d2) local(ch, kind) (
   kind = status & 240;
   kind == 144 && d2 > 0 ? pf_voice_start(d1,ch,d2) :
   kind == 128 || kind == 144 ? pf_voice_release(ch,d1,0) :
+  // Pressure, for one key or for all.
+  kind == 160 ? pf_write(ch,6,d2) :
+  kind == 208 ? pf_write(ch,6,d1) :
   kind == 224 ? bends[ch] = (d1 + d2*128 - 8192) / 8192 :
   kind == 176 ? (
     d1 == 1 ? (wheel[ch] = d2 / 127; pf_write(ch,0,d2);) :

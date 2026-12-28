@@ -23,32 +23,50 @@ out_pin:Right
 // One plate of bronze on a stand. The stick lands on the bow or on the bell in the middle, and
 // each spot stirs the same swings in another measure. Low swings last for many seconds and high
 // ones for one. A plate that swings far passes its low swings on to the high ones, so a hard
-// blow keeps the wash alive.
-// Keys: 51 bow, 53 bell.
+// blow keeps the wash alive, and a crash on the edge blooms a moment after the stick has landed.
+// Keys: 49 edge, 51 bow, 53 bell. Pressure on a key is the hand that grabs the plate.
 @init
 pf_midi_init(1,16,0); seen=0; span=64;
 level_rate=pf_slew(0.01); level=pf_gain(slider5); air_init(0.3); plate_init();
-domes=52; modes=domes+900; live=modes; bow=pf_reserve(8); bell=pf_reserve(8); bank_room(bow,modes); bank_room(bell,modes); spot=bow;
-state=pf_reserve(2*modes); plate=state+2*domes; high_first=domes+160; high=state+2*high_first; drive=pf_reserve(span); spray=pf_reserve(modes);
+domes=52; modes=domes+900; live=modes; q=pf_reserve(8); bank_room(q,modes);
+bow=pf_reserve(span+modes); bell=pf_reserve(span+modes); edge=pf_reserve(span+modes); spot=bow;
+state=pf_reserve(2*modes); plate=state+2*domes; high_first=domes+160; high=state+2*high_first; drive=pf_reserve(span); spray=pf_reserve(modes); burst=pf_reserve(modes);
 memset(state,0,2*modes); memset(drive,0,span);
 at=0; tip_1=tip_2=push=echo=echo_push=shake=stir=before=0; driven=0;
-// Corner pitches, and there: how strongly either spot is heard in dB, how long it rings in
-// seconds, the same for the dome, and how much of the wash arrives.
-points=pf_reserve(12); bow_loud=pf_reserve(12); bell_loud=pf_reserve(12); ring_time=pf_reserve(12); dome_loud=pf_reserve(12); dome_time=pf_reserve(12); wash_loud=pf_reserve(12);
+// Corner pitches, and there: how strongly each spot is heard in dB, how long it rings in
+// seconds, the same for the dome, and how much of the wash and of the
+// bloom arrives.
+points=pf_reserve(12); bow_loud=pf_reserve(12); bell_loud=pf_reserve(12); edge_loud=pf_reserve(12); ring_time=pf_reserve(12); dome_loud=pf_reserve(12); dome_time=pf_reserve(12); wash_loud=pf_reserve(12); bloom_loud=pf_reserve(12);
 mem_set_values(points,120,270,480,800,1300,2000,3200,5000,7300,9700,12500,16500);
 mem_set_values(bow_loud,-68.6,-62.3,-53.6,-64.5,-54.1,-58.7,-51.2,-50.8,-53.1,-48.9,-49.1,-51.1);
 mem_set_values(bell_loud,-79.9,-65.1,-62.6,-74.3,-59.2,-61.7,-54.6,-53.6,-51.5,-65.3,-67.4,-63);
+mem_set_values(edge_loud,-59,-59,-28.5,-62,-49,-47,-45,-46.5,-48,-54.5,-52,-46);
 mem_set_values(ring_time,14,9.6,9.6,10,6.6,5.6,3.9,1.75,1.4,1.4,1.2,1.1);
 mem_set_values(dome_loud,-48.5,-48.5,-48.5,-48.5,-53.4,-41.8,-36.9,-32.1,-53,-26.3,-25.5,-38.2);
 mem_set_values(dome_time,2.5,2.5,2.5,2.5,2.2,1.6,1.7,0.9,0.8,0.7,0.8,0.9);
-mem_set_values(wash_loud,-60,-50,-44,-46,-38.5,-28.9,-24.7,-9.1,-19.9,-16,-19.9,-12);
+mem_set_values(wash_loud,-60,-50,-44,-46,-38.5,-28.9,-24.7,-9.1,-19.9,-19,-25,-18);
+mem_set_values(bloom_loud,-90,-90,-80,-52,-37,-20,-13,-16.5,-29,-38,-48,-54);
+// A spot: how a blow is heard while it lasts, then how strongly it stirs each swing.
+function spot_mode(spot,k,gain) local(i,row) (
+  spot[span+k]=gain; i=span-1; row=q[1]+2*modes+2*k;
+  gain!=0 ? loop(span,spot[i]+=gain*row[0]; i-=1; row+=2*modes;);
+);
+function spot_drive(spot) local(k,y,kern) (
+  k=0; y=state; kern=q[2]; loop(modes,
+    spot[span+k]!=0 ? (
+      y[0]+=spot[span+k]*mem_multiply_sum(drive,kern,span);
+      y[1]+=spot[span+k]*mem_multiply_sum(drive,kern+span,span);
+    );
+    k+=1; y+=2; kern+=2*span;
+  );
+);
 function near(hz,own,more) (abs(hz/own-1)<0.025 ? more : 0;);
 // One bank holds the whole cymbal, and a key only chooses what a blow stirs. First the bell, a small
 // stiff dome that rings higher and shorter than the plate, with a few pitches in the lead. The air
 // shut in below it answers with a dull knock, the first four swings.
 // Then the plate. Its swings lie close and out of order, and a few of them lead.
 function cymbal_build() local(k,hz,c,loss,sign,luck) (
-  bank_clear(bow,modes); bank_clear(bell,modes); k=0;
+  bank_clear(q,modes); memset(bow,0,span); memset(bell,0,span); memset(edge,0,span); k=0;
   loop(domes,
     k<4 ? (
       hz=k==0 ? 268 : k==1 ? 350 : k==2 ? 590 : 880; loss=300; luck=0.11*(k==0 ? 1 : k==1 ? 0.6 : 0.4);
@@ -57,7 +75,7 @@ function cymbal_build() local(k,hz,c,loss,sign,luck) (
       luck=12*(scatter(k,113)+scatter(k,114)-1)+near(hz,2350,9)+near(hz,2960,6)+near(hz,4830,9)+near(hz,5940,5)+near(hz,7290,7);
       loss=60/between(dome_time,c,11)/ring; luck=(scatter(k,112)<0.5 ? -1 : 1)*10^((between(dome_loud,c,11)+luck)/20);
     );
-    hz=min(hz*20/slider1,0.46*srate); bank_mode(bow,k,hz,loss,0,0,0); bank_mode(bell,k,hz,loss,luck,0,0); spray[k]=0;
+    hz=min(hz*20/slider1,0.46*srate); bank_mode(q,k,hz,loss,1,0,0); spot_mode(bow,k,0); spot_mode(edge,k,0); spot_mode(bell,k,luck); spray[k]=burst[k]=0;
     k+=1;
   );
   k=0; loop(modes-domes,
@@ -66,10 +84,13 @@ function cymbal_build() local(k,hz,c,loss,sign,luck) (
     sign=scatter(k,2)<0.5 ? -1 : 1; luck=scatter(k,103)+scatter(k,104)-1;
     hz*=(20/slider1)^1.4;
     hz>0.46*srate ? (sign=0; hz=0.46*srate;);
-    bank_mode(bow,domes+k,hz,loss,sign*10^((between(bow_loud,c,11)+24*luck)/20),0,0);
-    bank_mode(bell,domes+k,hz,loss,sign*10^((between(bell_loud,c,11)+24*luck)/20),0,0);
+    bank_mode(q,domes+k,hz,loss,1,0,0);
+    spot_mode(bow,domes+k,sign*10^((between(bow_loud,c,11)+24*luck)/20));
+    spot_mode(bell,domes+k,sign*10^((between(bell_loud,c,11)+24*luck)/20));
+    spot_mode(edge,domes+k,sign*10^((between(edge_loud,c,11)+24*luck)/20));
     // What a swing gets from the others is as much as it loses, times its share.
-    spray[domes+k]=abs(sign)*10^((between(wash_loud,c,11)+12*luck)/20)*sqrt(loss*span/srate);
+    loss=abs(sign)*sqrt(loss*span/srate)*10^(0.6*luck);
+    spray[domes+k]=loss*10^(between(wash_loud,c,11)/20); burst[domes+k]=loss*10^(between(bloom_loud,c,11)/20);
     k+=1;
   );
 );
@@ -96,20 +117,24 @@ pf_midi_events();
 level+=level_rate*(level_target-level); p=0;
 p[3]!=seen ? (seen=p[3]; speed=1.35*p[4]^4.6;
   p[1]==51 ? (spot=bow; cymbal_strike(speed););
+  p[1]==49 ? (spot=edge; cymbal_strike(speed););
   p[1]==53 ? (spot=bell; cymbal_strike(speed););
 );
 echo>0 ? (echo-=1; echo==0 ? push+=echo_push;);
 tip_1+=tip*(push-tip_1); push=0; tip_2+=tip*(tip_1-tip_2);
 drive[at]=tip_2; abs(tip_2)>0.00000001 ? driven=1;
-x=bank_read(bow,state,live,at)+mem_multiply_sum(drive,spot[3]+span-1-at,at+1);
-left=right=x+swing_tick(ping,pings,(spot==bow ? 0.32 : 0.53)*tip_2); air_tick();
+x=bank_read(q,state,live,at)+mem_multiply_sum(drive,spot+span-1-at,at+1);
+left=right=x+swing_tick(ping,pings,(spot==bow ? 0.32 : spot==bell ? 0.53 : 0.1)*tip_2); air_tick();
 at+=1; at>=span ? (
-  at=0; bank_turn(bow,state,live); plate_stray(plate,live-domes,modes,blur);
+  at=0; bank_turn(q,state,live); plate_stray(plate,live-domes,modes,blur);
+  choke=pf_gesture(p[2],6,0); choke>0 ? (keep=exp(-60*choke*choke*span/srate); y=state; loop(2*modes,y[0]*=keep; y+=1;););
   // High swings die first. Nobody needs to turn them until the next blow.
   stir+=stir_rise*(mem_multiply_sum(plate,plate,high-plate)-stir); passed=0.02*wash*sqrt(stir);
-  !driven && passed<0.000001 && live>high_first && abs(state[2*live-2])+abs(state[2*live-1])<0.0000001 ? live-=2;
-  driven ? (live=modes; bank_drive(spot,state,drive); memset(drive,0,span); driven=0;);
-  passed>0.000001 ? (k=high_first; y=high; loop(live-high_first,y[0]+=passed*spray[k]*(rand(2)-1); y[1]+=passed*spray[k]*(rand(2)-1); k+=1; y+=2;););
+  // What goes up is lost below.
+  stir>0.001 ? (keep=1/(1+8*span/srate*stir); y=plate; loop(high-plate,y[0]*=keep; y+=1;););
+  !driven && passed+stir<0.000001 && live>high_first && abs(state[2*live-2])+abs(state[2*live-1])<0.0000001 ? live-=2;
+  driven ? (live=modes; spot_drive(spot); memset(drive,0,span); driven=0;);
+  passed+stir>0.000001 ? (k=high_first; y=high; loop(live-high_first,gain=passed*spray[k]+stir*burst[k]; y[0]+=gain*(rand(2)-1); y[1]+=gain*(rand(2)-1); k+=1; y+=2;););
   shake>0 ? (shake-=1; shake==0 ? plate_shake(high,modes-high_first,max(0,1-before/(high_force()+0.0000000001))););
 );
 spl0=left*level; spl1=right*level;

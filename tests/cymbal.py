@@ -1,4 +1,4 @@
-"""Render Bonbon Cymbal in REAPER and measure its spots, its ring and repeated blows.
+"""Render Bonbon Cymbal in REAPER and measure its spots, its ring, its bloom and repeated blows.
 
 python3 -B tests/cymbal.py [sample rate]
 Close REAPER first. Set REAPER to the executable when it is not on PATH.
@@ -11,11 +11,11 @@ from rendered import render
 
 rate = int(sys.argv[1]) if len(sys.argv) > 1 else 48000
 ON, OFF = 0x90, 0x80
-STYLES = dict(jazz='20 50 50 50 -12', rock='21 30 35 70 -12', dark='22 65 60 25 -12', dry='20 15 20 55 -12')
+STYLES = dict(jazz='20 50 50 50 -12', rock='21 30 35 70 -12', dark='22 65 60 25 -12', dry='20 15 20 55 -12', crash='17 10 50 50 -12')
 
 
-def play(setting, blows, length):
-    events = [event for start, velocity, note in blows
+def play(setting, blows, length, gestures=()):
+    events = list(gestures)+[event for start, velocity, note in blows
               for event in ((start, ON, note, velocity), (start+0.05, OFF, note, 0))]
     left, right = render('bonbon-cymbal', setting, sorted(events), length, rate)
     assert max(map(abs, left+right)) < 0.99, setting
@@ -36,7 +36,7 @@ def hiss(track, start, end):
 
 
 for name, setting in STYLES.items():
-    single = [play(setting, [(0.1, v, 51)], 0.6) for v in (20, 60, 127)]
+    single = [play(setting, [(0.1, v, 49 if name == 'crash' else 51)], 0.6) for v in (20, 60, 127)]
     steps = [level(track, 0.1, 0.4) for track in single]
     share = [hiss(track, 0.1, 0.4)-level(track, 0.1, 0.4) for track in single]
     print(f'{name}: velocity 20/60/127 {steps[0]:.0f} {steps[1]:.0f} {steps[2]:.0f} dB, '
@@ -55,13 +55,21 @@ ends = [hiss(track, 2, 2.5)-hiss(track, 0.1, 0.3) for track in (dry, washed, rin
 print('Highs two seconds later, dry/wash/ring: {:.0f}/{:.0f}/{:.0f} dB'.format(*ends))
 assert min(ends[1:]) > ends[0]+6 and max(ends) < -6
 
+# A hard crash blooms after the stick has landed. A hand on the plate stops it.
+soft, hard, held = (play(STYLES['crash'], [(0.1, v, 49)], 1.2, g)
+                    for v, g in ((60, ()), (127, ()), (127, ((0.4, 0xD0, 127, 0),))))
+bloom = [hiss(track, 0.2, 0.35)-hiss(track, 0.102, 0.13) for track in (soft, hard)]
+print('Highs that come after the blow, soft/hard: {:.1f}/{:.1f} dB, choked {:.0f} dB'.format(
+    *bloom, level(held, 0.7, 0.9)-level(hard, 0.7, 0.9)))
+assert bloom[1] > bloom[0]+1.5 and level(held, 0.7, 0.9) < level(hard, 0.7, 0.9)-30
+
 # A pattern builds up a wash that settles, and falls silent in the end.
 quick = play(STYLES['dark'], [(0.1+0.1*i, 100, 51) for i in range(80)], 9)
 steps = [level(quick, 0.1+i, 1.1+i) for i in range(8)]
 print('80 blows, second by second:', ' '.join(f'{v:.1f}' for v in steps), 'dB')
 assert abs(steps[7]-steps[5]) < 1.5 and steps[7]-steps[0] < 8 and level(quick, 8.7, 9) < steps[7]-6
 for setting in ('12 0 0 0 -24', '24 100 100 100 -24', '12 100 100 100 -24', '24 0 0 0 -24'):
-    top = max(map(abs, play(setting, [(0.1, 127, 51), (0.15, 127, 53), (0.6, 1, 51)], 1.2)))
+    top = max(map(abs, play(setting, [(0.1, 127, 51), (0.15, 127, 53), (0.2, 127, 49), (0.6, 1, 51)], 1.2)))
     print(f'{setting}: peak {top:.3f}')
     assert 0.0005 < top
 print(f'Bonbon Cymbal {rate} Hz: PASS')
