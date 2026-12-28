@@ -22,7 +22,7 @@ memset(string,0,strings*32); memset(paths,0,strings*2*path); memset(body,0,modes
 // What is left in the wood and the air once the bow has gone: eight short paths that feed each other.
 // Cells: 0 length, 1 loss, 2 the sound coming back.
 box=pf_reserve(24); mem_set_values(box,11.3,0,0,13.7,0,0,16.1,0,0,18.3,0,0,20.9,0,0,23.3,0,0,26.3,0,0,29.9,0,0);
-box_size=0.0015*sqrt(1.95/pitch); box_ring=0.6; box_soft=pf_lowpass(7000); box_gain=0.32;
+box_size=0.0015*sqrt(1.95/pitch); box_ring=0.6; box_soft=pf_lowpass(7000); box_gain=0.23;
 box_path=1024; while(box_path<30*box_size*srate+2) (box_path*=2;);
 box_line=pf_reserve(8*box_path); memset(box_line,0,8*box_path); box_at=0;
 i=0; loop(8,s=box+3*i; s[0]=floor(s[0]*box_size*srate); s[1]=10^(-3*s[0]/srate/box_ring); i+=1;);
@@ -327,5 +327,5 @@ loop(4,
   line[box_at]=left+s[2]-0.25*a; line[box_path+box_at]=right+s[5]-0.25*a;
   v=s[2]-v; b=s[5]-b; s+=6; line+=2*box_path;
 );
-box_at=(box_at+1)&(box_path-1); left=0.72*left+box_gain*v; right=0.72*right+box_gain*b;
+box_at=(box_at+1)&(box_path-1); left=0.77*left+box_gain*v; right=0.77*right+box_gain*b;
 tap_tick(); spl0=(left+tap_left*0.5)*level; spl1=(right+tap_right*0.5)*level;
