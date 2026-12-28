@@ -11,7 +11,7 @@ from rendered import render
 
 rate = int(sys.argv[1]) if len(sys.argv) > 1 else 48000
 ON, OFF, CONTROL = 0x90, 0x80, 0xB0
-STYLES = dict(funk='14 20 40 50 50 70 -12', jazz='14 30 35 60 40 30 -12', pop='14 40 60 50 55 50 -12', dark='15.5 45 50 60 25 40 -12')
+STYLES = dict(funk='13 20 40 50 50 70 -12', jazz='14 30 35 60 40 30 -12', pop='13 40 60 50 55 50 -12', dark='15.5 45 50 60 25 40 -12')
 
 
 def play(setting, blows, length, foot=()):

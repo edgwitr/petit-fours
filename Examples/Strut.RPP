@@ -6709,7 +6709,7 @@
     PEAKCOL 20811515
     SEL 0
     NAME "Hat"
-    VOLPAN 1.0593 0.28 -1 -1 1
+    VOLPAN 1.2589 0.28 -1 -1 1
     ISBUS 0 0
     NCHAN 2
     MAINSEND 1 0
@@ -6719,7 +6719,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-hat.jsfx" ""
-        14 40 45 50 50 60 -12
+        13 40 45 50 50 60 -12
       >
       WAK 0 0
     >
