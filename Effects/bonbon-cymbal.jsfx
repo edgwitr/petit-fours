@@ -37,7 +37,7 @@ at=0; tip_1=tip_2=push=echo=echo_push=shake=swing=before=0; driven=0;
 // Corner pitches, and there: how strongly each spot is heard in dB, how long it rings in
 // seconds, and the same for the dome.
 points=pf_reserve(12); bow_loud=pf_reserve(12); bell_loud=pf_reserve(12); edge_loud=pf_reserve(12); ring_time=pf_reserve(12); dome_loud=pf_reserve(12); dome_time=pf_reserve(12);
-bands=11; rate=pf_reserve(bands); lift=pf_reserve(bands); inside=pf_reserve(bands); members=pf_reserve(bands);
+bands=11; rate=pf_reserve(bands); lift=pf_reserve(bands); inside=pf_reserve(bands); members=pf_reserve(bands); facing=pf_reserve(bands); rock=pf_reserve(4); memset(rock,0,4); memset(facing,0,bands);
 mem_set_values(points,120,270,480,800,1300,2000,3200,5000,7300,9700,12500,16500);
 mem_set_values(bow_loud,-62.2,-63.5,-53.6,-62.3,-54,-57.1,-51.3,-50.4,-53.4,-47.6,-46.6,-47.5);
 mem_set_values(bell_loud,-79.9,-65.1,-62.6,-74.3,-59.2,-61.7,-54.6,-53.6,-51.5,-65.3,-67.4,-63);
@@ -100,7 +100,13 @@ function cymbal_build() local(k,hz,c,loss,sign,luck) (
 function high_force() (mem_multiply_sum(high,high,state+2*modes-high););
 // Energy only moves, so no blow can run away. A band that gives much also loses its pitches: its
 // swings are thrown about, and a full blow turns to noise.
-function plate_pass() local(k,y,b,n,energy,sum,part,moved,keep,gain,by) (
+// The whole cymbal also rocks on its stand, a little faster one way than the other. Each band
+// throws its sound another way, so its loudness follows the tilt in its own time.
+function plate_pass() local(k,y,b,n,energy,sum,part,moved,keep,gain,by,turn,hold,re,face) (
+  k=0; y=rock; hold=exp(-span/(2.5*srate)); loop(2,
+    turn=2*$pi*(1.55+0.3*k)*(17/slider1)*span/srate; re=y[0];
+    y[0]=hold*(re*cos(turn)-y[1]*sin(turn)); y[1]=hold*(re*sin(turn)+y[1]*cos(turn)); k+=1; y+=2;
+  );
   k=b=0; y=plate; sum=moved=0;
   loop(bands,
     n=min(members[b],live-domes-k);
@@ -108,6 +114,7 @@ function plate_pass() local(k,y,b,n,energy,sum,part,moved,keep,gain,by) (
       energy=mem_multiply_sum(y,y,2*n); sum+=inside[b]*energy;
       part=1-exp(-wash*swing*rate[b]/ring*span/srate); keep=sqrt(1-part);
       gain=sqrt(1.5*moved*lift[b]/n); moved=energy*part;
+      face=cos(0.6*b)*rock[1]+sin(0.6*b)*rock[3]; keep*=exp(face-facing[b]); facing[b]=face;
       by=min(0.7,sqrt(sqr(blur*(0.18+0.28*k/modes))+2*part));
       loop(n,
         stray(y,by); y[0]=keep*y[0]+gain*spray[k]*(rand(2)-1); y[1]=keep*y[1]+gain*spray[k]*(rand(2)-1);
@@ -123,7 +130,8 @@ function plate_pass() local(k,y,b,n,energy,sum,part,moved,keep,gain,by) (
 function cymbal_strike(speed) (
   tip=pf_lowpass(min(16000,11000*bright*speed^0.55)); push+=speed;
   echo=1+floor((0.00005+0.0004*rand(1))*srate); echo_push=speed*0.45*(rand(2)-1);
-  spot==edge ? ping_set(700,1950,0.022) : ping_set(3000,1600,0.014); before=high_force(); shake=1+ceil(0.0015*srate/span);
+  rock[0]+=0.3*p[4]*p[4]*(spot==edge ? 1 : spot==bow ? 0.5 : 0.1); rock[2]+=0.3*0.6*p[4]*p[4]*(rand(2)-1);
+  spot==edge ? ping_set(700,2250,0.022) : ping_set(3000,1600,0.014); before=high_force(); shake=1+ceil(0.0015*srate/span);
 );
 
 @slider
