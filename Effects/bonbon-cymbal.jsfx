@@ -1,0 +1,107 @@
+desc:Petit Fours Cymbal - Bonbon Cymbal
+options:gmem=PetitFoursTheme
+tags: instrument drum cymbal
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Size (inch)",20,12,24,0.1,"");
+control(2,"Wash (%)",50,0,100,1,"");
+control(3,"Ring (%)",50,0,100,1,"");
+control(4,"Stick (%)",50,0,100,1,"");
+control(5,"Level (dB)",-12,-48,0,1,"");
+?>
+import math.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import bank.jsfx-inc
+import plate.jsfx-inc
+import air.jsfx-inc
+import panel.jsfx-inc
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+// One plate of bronze on a stand. The stick lands on the bow or on the bell in the middle, and
+// each spot stirs the same swings in another measure. Low swings last for many seconds and high
+// ones for one. A plate that swings far passes its low swings on to the high ones, so a hard
+// blow keeps the wash alive.
+// Keys: 51 bow, 53 bell.
+@init
+pf_midi_init(1,16,0); seen=0;
+level_rate=pf_slew(0.01); level=pf_gain(slider5); air_init(0.3); plate_init();
+modes=1200; live=modes; bow=pf_reserve(8); bell=pf_reserve(8); bank_room(bow,modes); bank_room(bell,modes); spot=bow;
+low=160; state=pf_reserve(2*modes); drive=pf_reserve(span); spray=pf_reserve(modes);
+memset(state,0,2*modes); memset(drive,0,span);
+at=0; tip_1=tip_2=push=echo=echo_push=shake=stir=before=0; driven=0;
+// Corner pitches, and there: how strongly either spot is heard in dB, how long it rings in
+// seconds, and how much of the wash arrives.
+points=pf_reserve(12); bow_loud=pf_reserve(12); bell_loud=pf_reserve(12); ring_time=pf_reserve(12); wash_loud=pf_reserve(12);
+mem_set_values(points,120,270,480,800,1300,2000,3200,5000,7300,9700,12500,16500);
+mem_set_values(bow_loud,-68.6,-62.3,-53.6,-64.5,-54.1,-58.7,-51.2,-50.8,-53.1,-48.9,-49.1,-51.1);
+mem_set_values(bell_loud,-80.2,-61.5,-63.7,-67.6,-59.3,-54.3,-46.3,-47.7,-53,-50.4,-48.4,-58.6);
+mem_set_values(ring_time,14,9.6,9.6,10,6.6,5.6,3.9,1.75,1.4,1.4,1.2,1.1);
+mem_set_values(wash_loud,-60,-50,-44,-46,-38.5,-28.9,-24.7,-9.1,-19.9,-16,-19.9,-12);
+function cymbal_build() local(k,hz,c,loss,sign,luck) (
+  bank_clear(bow,modes); bank_clear(bell,modes);
+  // The swings lie close and out of order, and a few of them lead.
+  k=0; loop(modes,
+    hz=70+4.2*k+0.0081*k*k+(8.4+0.0324*k)*(scatter(k,101)-0.5); c=corner(points,11,hz);
+    loss=60/(between(ring_time,c,11)*2^(0.7*scatter(k,5)-0.35))/ring;
+    sign=scatter(k,2)<0.5 ? -1 : 1; luck=scatter(k,103)+scatter(k,104)-1;
+    hz*=(20/slider1)^1.4;
+    hz>0.46*srate ? sign=0;
+    bank_mode(bow,k,min(hz,0.46*srate),loss,sign*10^((between(bow_loud,c,11)+24*luck)/20),0,0);
+    bank_mode(bell,k,min(hz,0.46*srate),loss,sign*10^((between(bell_loud,c,11)+18*luck+14*(scatter(k,105)+scatter(k,106)-1))/20),0,0);
+    // What a swing gets from the others is as much as it loses, times its share.
+    spray[k]=abs(sign)*10^((between(wash_loud,c,11)+12*luck)/20)*sqrt(loss*span/srate);
+    k+=1;
+  );
+);
+function high_force() (mem_multiply_sum(state+2*low,state+2*low,2*(modes-low)););
+// How hard the stick lands. A hard blow also stays in touch for a shorter time. No two land on
+// the same spot, so the ripple that comes back from the rim is late by another moment each time.
+function cymbal_strike(speed) (
+  tip=pf_lowpass(min(16000,11000*bright*speed^0.55)); push+=speed;
+  echo=1+floor((0.00005+0.0004*rand(1))*srate); echo_push=speed*0.45*(rand(2)-1);
+  ping_set(3000,1600,0.014); before=high_force(); shake=1+ceil(0.0015*srate/span);
+);
+
+@slider
+ring=4^(0.02*slider3-1); bright=4^(0.01*slider4-0.5); wash=0.0004*slider2*slider2;
+rough=sqrt(srate/48000); blur=0.095/rough; stir_rise=1-exp(-span/srate/0.03);
+cymbal_build();
+
+@block
+level_target=pf_gain(slider5);
+pf_midi_block();
+
+@sample
+pf_midi_events();
+level+=level_rate*(level_target-level); p=0;
+p[3]!=seen ? (seen=p[3]; speed=1.35*p[4]^4.6;
+  p[1]==51 ? (spot=bow; cymbal_strike(speed););
+  p[1]==53 ? (spot=bell; cymbal_strike(speed););
+);
+echo>0 ? (echo-=1; echo==0 ? push+=echo_push;);
+tip_1+=tip*(push-tip_1); push=0; tip_2+=tip*(tip_1-tip_2);
+drive[at]=tip_2; abs(tip_2)>0.00000001 ? driven=1;
+x=bank_read(bow,state,live,at)+mem_multiply_sum(drive,spot[3]+span-1-at,at+1);
+left=right=x+0.32*swing_tick(ping,pings,tip_2); air_tick();
+at+=1; at>=span ? (
+  at=0; bank_turn(bow,state,live); plate_stray(state+2,live-1,modes,blur);
+  // High swings die first. Nobody needs to turn them until the next blow.
+  stir+=stir_rise*(mem_multiply_sum(state,state,2*low)-stir); passed=0.02*wash*sqrt(stir);
+  !driven && passed<0.000001 && live>low && abs(state[2*live-2])+abs(state[2*live-1])<0.0000001 ? live-=2;
+  driven ? (live=modes; bank_drive(spot,state,drive); memset(drive,0,span); driven=0;);
+  passed>0.000001 ? (k=low; y=state+2*low; loop(live-low,y[0]+=passed*spray[k]*(rand(2)-1); y[1]+=passed*spray[k]*(rand(2)-1); k+=1; y+=2;););
+  shake>0 ? (shake-=1; shake==0 ? plate_shake(state+2*low,modes-low,max(0,1-before/(high_force()+0.0000000001))););
+);
+spl0=left*level; spl1=right*level;
+
+@gfx 440 220
+ui_begin(440,220,"CYMBAL","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
+ui_panel(14,56,412,128);
+<? knob(1,55,120,"Size","%.1f in",0); ?>;
+<? knob(2,137.5,120,"Wash","%.0f %%",0); ?>;
+<? knob(3,220,120,"Ring","%.0f %%",0); ?>;
+<? knob(4,302.5,120,"Stick","%.0f %%",0); ?>;
+<? knob(5,385,120,"Level","%.0f dB",0); ?>;

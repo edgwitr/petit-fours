@@ -1,0 +1,39 @@
+// A bronze plate and the stick that lands on it. Shared by Hat and Cymbal. Import midi and bank first
+// and call plate_init in @init.
+@init
+// Few corners on a row, and where a pitch lies between them.
+function between(row,x,most) local(i) (i=max(0,min(most-1,floor(x))); row[i]+(x-i)*(row[i+1]-row[i]););
+function corner(points,most,hz) local(i) (
+  i=0; while(i<most-1 && hz>points[i+1]) (i+=1;);
+  max(0,min(most,i+log(hz/points[i])/log(points[i+1]/points[i])));
+);
+// A cymbal has thousands of swings that disturb each other, so none stays a pure tone. Here a
+// swing loses its place a little at random and stands for its neighbours. More than a little
+// of it sounds like a synthesizer.
+function stray(y,by) local(re,keep) (
+  keep=1-0.5*by*by; rand(2)<1 ? by=-by; re=y[0];
+  y[0]=keep*re-by*y[1]; y[1]=keep*y[1]+by*re;
+);
+function plate_stray(y,count,modes,blur) local(k,by) (
+  k=1; loop(count,by=blur*(0.18+0.28*k/modes); stray(y,by); k+=1; y+=2;);
+);
+// The stick never meets the plate twice in the same way. Soon after a blow every higher swing
+// goes on from a place of its own. An amount below 1 spares what already rings.
+function plate_shake(y,count,amount) local(re,a) (
+  loop(count,a=2*$pi*amount*rand(1); re=y[0]; y[0]=re*cos(a)-y[1]*sin(a); y[1]=re*sin(a)+y[1]*cos(a); y+=2;);
+);
+// Swings the sample loop turns one by one. Swing: 0 1 state, 2 3 turn, 4 5 free for the host.
+function swing_tick(y,count,force) local(re,sum) (
+  sum=0;
+  loop(count,re=y[0]+force; y[0]=re*y[3]-y[1]*y[2]; y[1]=re*y[2]+y[1]*y[3]; sum+=y[1]; y+=6;);
+  sum;
+);
+// Where the stick lands, the metal rings high for a few milliseconds before the wave has reached
+// the rim. The spot is another one each time, and so is the pitch.
+function plate_init() (pings=7; ping=pf_reserve(6*pings); memset(ping,0,6*pings););
+function ping_set(low,step,time) local(k,y,turn,hold) (
+  k=0; y=ping; loop(pings,
+    turn=2*$pi*min(0.45*srate,(low+step*k)*(0.96+0.08*rand(1)))/srate; hold=exp(-6.9/(time*(1-0.06*k))/srate);
+    y[2]=hold*sin(turn)*(k%2 ? -1 : 1); y[3]=hold*cos(turn); k+=1; y+=6;
+  );
+);
