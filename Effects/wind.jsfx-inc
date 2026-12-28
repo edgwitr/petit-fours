@@ -19,7 +19,7 @@ function wind_init(lines,factor) local(i) (
   i=pf_path_init(lines,factor);
   pipes=pf_reserve(voices*40); spare=pf_reserve(40); memset(pipes,0,voices*40);
   loop(voices,pipes[0]=i; i+=lines*path_size; pipes+=40;); pipes-=voices*40;
-  switch_step=1/(0.012*srate); air_rise=pf_slew(0.003); air_dark=pf_lowpass(3500); wind_clock=wind_wander=0; wind_pressed=-srate;
+  air_rise=pf_slew(0.003); air_dark=pf_lowpass(3500); wind_clock=wind_wander=0; wind_pressed=-srate;
   wander_rate=pf_lowpass(3); wander_gain=sqrt(6/wander_rate);
   wind_shiver=0; shiver_rate=pf_lowpass(14); shiver_gain=unrest*sqrt(6/shiver_rate);
   level=pf_gain(slider6);
@@ -64,7 +64,7 @@ function wind_begin(p,w) local(q,z,from,last,line,slur) (
     from!=w ? (line[0]=0; line=w[0]; memcpy(w,from,40); from[0]=line; from[1]=0;);
     w[6]=0;
     slur ? 0 : (w[5]=0; w[6]=pf_gesture(p[2],2,slider8*0.01*(0.4+0.6*p[4]*p[4])); w[38]=1; w[31]=1;);
-    one_pipe ? (w[32]=1; w[33]=w[30]; w[36]=w[18]; w[37]=1/w[2]; w[2]=pf_pitch(p););
+    w[32]=1; w[33]=w[30]; w[36]=w[18]; w[37]=1/w[2];
   ) : (
     line=w[0]; memset(w,0,40); w[0]=line;
     w[2]=pf_pitch(p); w[6]=pf_gesture(p[2],2,slider8*0.01*(0.4+0.6*p[4]*p[4]));
@@ -72,7 +72,7 @@ function wind_begin(p,w) local(q,z,from,last,line,slur) (
     w[12]=pf_gesture(p[2],1,0.88);
   );
   // The note speaks a little below its pitch, never twice the same.
-  one_pipe && !slur ? w[39]=wind_scoop*(rand(1)+rand(1));
+  one_pipe ? w[39]=wind_scoop*(rand(1)+rand(1));
   // After a rest the fingers are already in place, and on a repeated note they stay there.
   wind_keys && from ? (line=17.3*abs(log(pf_pitch(p)*w[37])); line>0.5 ? wind_finger(line););
   w[1]=p[3]; w[4]=0; wind_pressed=wind_clock;
@@ -94,8 +94,11 @@ function wind_tick(p,w) local(ch,goal,shake,hit,settle) (
   w[38] ? (w[5]>0.012 ? w[38]=0 : w[3]+=2*layer_slew*(0.4*goal-w[3]);) :
   w[3]+=(goal>w[3] ? min(1,wind_rise*(1+(one_pipe ? 1.5 : 3)*w[6]+4*w[31])) : wind_fall)*(goal-w[3]);
   puff=w[6]*exp(-w[5]*70);
-  breath=max(0,w[3]*(1+vibrato_swell*shake+0.04*wind_wander+0.05*wind_shiver+0.6*puff));
-  w[2]+=layer_slew*(pf_pitch(p)*(1-w[39]*settle+0.0006*vibrato_cents*shake+0.0012*wind_drift*wind_wander+0.0012*wind_drift*wind_shiver)-w[2]);
+  // The fingers never land together. The further they go, the longer it takes, and air leaks out meanwhile.
+  w[32]>0 ? w[32]=max(0,w[32]-1/(srate*(0.02+0.02*min(1,abs(log(pf_pitch(p)*w[37]))))));
+  breath=max(0,w[3]*(1+vibrato_swell*shake+0.04*wind_wander+0.05*wind_shiver+0.6*puff)*(1-1.2*w[32]*(1-w[32])));
+  // In a slur the lips stay with the old note until the pipe changes over.
+  w[32]>0.5 && w[4]<w[5] ? 0 : w[2]+=(one_pipe && w[32]>0 ? min(1,4*layer_slew) : layer_slew)*(pf_pitch(p)*(1-w[39]*exp(-w[4]*22)+0.0006*vibrato_cents*shake+0.0012*wind_drift*wind_wander+0.0012*wind_drift*wind_shiver)-w[2]);
   period=max(4,1/w[2]);
   air=pf_noise();
   // A trained player is on the note from the first moment.
@@ -118,7 +121,7 @@ function wind_begin_sample() (
 function wind_return(w,length) local(q,x,f) (
   q=w+16; w[30]=length; x=pf_path(q,w[0],length,period);
   w[32]>0 ? (
-    w[34]=q[0]; w[35]=q[1]; f=w[32]; w[32]=max(0,f-switch_step);
+    w[34]=q[0]; w[35]=q[1]; f=w[32];
     x+=f*f*(3-2*f)*(pf_path(w+34,w[0],w[33],w[37])-x);
   );
   x;
