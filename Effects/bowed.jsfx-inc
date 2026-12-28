@@ -19,19 +19,12 @@ paths=pf_reserve(strings*2*path);
 body=pf_reserve(modes*8);
 hand=pf_reserve(128);
 memset(string,0,strings*32); memset(paths,0,strings*2*path); memset(body,0,modes*8);
-// What is left in the wood and the air once the bow has gone: eight short paths that feed each other.
-// Cells: 0 length, 1 loss, 2 the sound coming back.
-box=pf_reserve(24); mem_set_values(box,11.3,0,0,13.7,0,0,16.1,0,0,18.3,0,0,20.9,0,0,23.3,0,0,26.3,0,0,29.9,0,0);
-box_size=0.0015*sqrt(1.95/pitch); box_ring=0.6; box_soft=pf_lowpass(7000); box_gain=0.23;
-box_path=1024; while(box_path<30*box_size*srate+2) (box_path*=2;);
-box_line=pf_reserve(8*box_path); memset(box_line,0,8*box_path); box_at=0;
-i=0; loop(8,s=box+3*i; s[0]=floor(s[0]*box_size*srate); s[1]=10^(-3*s[0]/srate/box_ring); i+=1;);
 level=pf_gain(slider6); body_size=-1; tap_init(body_low,pitch);
 // Ways to play: 0 arco, 1 spiccato, 2 tremolo, 3 pizzicato, 4 harmonic, 5 glide.
 // The white keys below the instrument choose one for the next notes.
 play=slider12; play_ways=6; last_string=0;
 glide_rate=pf_slew(0.05); contact=0.11*pitch^-0.25; scrape=0.3*max(1,pitch^-2); // A thick string takes more to roughen.
-pull_time=0.006; let_go=0.001/pitch; pluck_force=8; pluck_loss=2.8*pitch^0.4; bounce_loss=3; pluck_place=0.2; rustle=rub_low=rub_top=0; rustle_long=0.3;
+pull_time=0.006; let_go=0.001/pitch; pluck_force=8; pluck_loss=2.8*pitch^0.4; bounce_loss=1; pluck_place=0.2; rustle=rub_low=rub_top=0; rustle_long=0.3;
 stroke=-1; sounded_at=-srate; register=0; last_press=stroked_at=pressed_at=bridge=force_1=force_2=hair=tremor=clock=0;
 function pole(a) (a^(48000/rate););
 static_grip=0.91306; sliding_grip=0.38561; slip_speed=0.15813; twist=0.7377; bend_loss=0.005377;
@@ -229,8 +222,7 @@ loop(strings,
     );
     s[29]==3 ? s[6]*=1-turn_rate : s[6]+=bow_rate*(0.65+0.5*strength-s[6]);
   ) : (
-    // The bow leaves while it still moves, so the string rings on: long when open, short under a finger that gives way.
-    s[5]*=1-lift; s[6]*=(1-lift)^4; s[17]=s[17] && s[2]<0.97*rate/s[0];
+    s[5]*=1-lift; s[6]*=1-lift;
   );
   // A bouncing bow lands, weighs in and leaves by itself, however short the key.
   bounce=s[29]==1;
@@ -240,18 +232,20 @@ loop(strings,
   period=s[1]-nut_pole/(1-nut_pole)-bridge_delay;
   // The bow follows the hand part of the way towards the bridge.
   place=min(0.24,0.060036*2^((s[26]-50)/60)*sqrt(rate/s[1]/s[0])*(1+0.035197*tremor));
-  corner=exp(-6.283*4000*2^(bounce ? 0 : blunt*((s[10] ? s[6] : 0.65+0.5*s[8]*s[22])-1))/rate)*(blunt>0);
+  corner=exp(-6.283*4000*2^(bounce ? 0 : blunt*(s[6]-1))/rate)*(blunt>0);
   // A harmonic swings in four parts, so a light, fast bow covers more of each, and the
   // touching finger soaks up the overtones. It takes nothing back from the body.
   soft=s[29]==4;
   soft ? (place=min(0.3,4*place); corner=exp(-3.5/s[1]);) : s[29]==3 ? (place=pluck_place; corner=0;);
+  // Every string that no key holds dies at the same rate, so all chords end alike.
+  quiet=s[10] ? 0 : 3*s[1]/rate;
   now=at;
   loop(fine,
     from_nut=path_read(line,now,period*(1-place)-1);
     from_bridge=path_read(line+path,now,period*place-1);
     s[11]=(1-nut_pole)*from_nut+nut_pole*s[11];
     s[12]=(1-bridge_pole)*from_bridge+bridge_pole*s[12];
-    down=-s[11]*(1-(s[29]==3 ? pluck_loss : bounce ? bounce_loss : s[10] ? 1 : 1+4*s[9])*bend_loss*(1+s[9])*65*pitch*s[1]/rate);
+    down=-s[11]*(1-quiet-(s[29]==3 ? pluck_loss : bounce ? bounce_loss : 1)*bend_loss*(1+s[9])*65*pitch*s[1]/rate);
     up=(soft ? 0 : bridge)-s[12];
     s[28]+=(1-corner)*(s[12]-s[28]);
     force+=2*string_impedance[i]*s[28];
@@ -320,12 +314,4 @@ rub || abs(rub_top)>0.0000001 ? (
   rub*=rustle*(rand(2)-1); rub_low+=pf_lowpass(1200)*(rub-rub_low); rub_top+=pf_lowpass(2500)*(rub-rub_low-rub_top);
   left+=rub_top; right+=rub_top;
 );
-a=0; s=box; line=box_line;
-loop(8,s[2]+=box_soft*(s[1]*line[(box_at-s[0])&(box_path-1)]-s[2]); a+=s[2]; s+=3; line+=box_path;);
-s=box; line=box_line; v=0; b=0;
-loop(4,
-  line[box_at]=left+s[2]-0.25*a; line[box_path+box_at]=right+s[5]-0.25*a;
-  v=s[2]-v; b=s[5]-b; s+=6; line+=2*box_path;
-);
-box_at=(box_at+1)&(box_path-1); left=0.77*left+box_gain*v; right=0.77*right+box_gain*b;
 tap_tick(); spl0=(left+tap_left*0.5)*level; spl1=(right+tap_right*0.5)*level;
