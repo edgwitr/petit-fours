@@ -11,7 +11,7 @@ from rendered import render
 
 rate = int(sys.argv[1]) if len(sys.argv) > 1 else 48000
 ON, OFF = 0x90, 0x80
-FUNK, JAZZ, POP = '36 75 20 55 50 -12', '55 20 70 25 45 -12', '39 65 15 80 50 -12'
+FUNK, JAZZ, POP = '34 75 20 50 50 -12', '50 20 70 25 45 -12', '27 65 15 80 50 -12'
 
 
 def play(setting, blows, length):
@@ -50,6 +50,20 @@ tails = [level(track, 0.5, 0.6)-level(track, 0.1, 0.15) for track in (open_drum,
 print('Muffle 0/100, 0.4 s later: {:.0f}/{:.0f} dB'.format(*tails))
 assert tails[0] > tails[1]+8
 
+
+def sharp(track, start, end):
+    # The step from one moment to the next, 0.1 ms apart, leaves out the thump.
+    step = round(rate*0.0001)
+    part = track[int(start*rate):int(end*rate)]
+    return 10*math.log10(sum((b-a)**2 for a, b in zip(part, part[step:]))/len(part)+1e-20)
+
+
+# A soft blow stays in the felt. A hard one comes through to the wood, at once and then no more.
+soft, hard = (play(POP, [(0.1, v, 36)], 0.4) for v in (60, 120))
+share = [sharp(track, 0.1, 0.112)-level(track, 0.1, 0.15) for track in (soft, hard)]
+gone = sharp(hard, 0.1, 0.112)-sharp(hard, 0.15, 0.162)
+print(f'Share of the click, soft/hard: {share[0]:.0f}/{share[1]:.0f} dB, {gone:.0f} dB less after 50 ms')
+assert share[1] > share[0]+2 and gone > 10
 
 # After the thump many swings fade side by side. A single one left over would hum like a synthesizer.
 track = play(FUNK, [(0.1, 115, 36)], 0.6)

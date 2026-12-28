@@ -7,18 +7,25 @@
 // Then come the force of one span, the modes, and their share of the contact point.
 // loss belongs to the felt; a mode below floor_level is dropped.
 function strike_init(modes,loss,floor_level) (
-  strike_most=modes; felt_loss=loss; strike_floor=floor_level;
+  strike_most=modes; felt_loss=loss; strike_floor=floor_level; felt_core=0; felt_deep=1;
   room=16+span+4*modes; sound=pf_reserve(voices*room); memset(sound,0,voices*room);
+);
+// The push of the felt when it is this deep, and in stored the work that went in. A host may
+// give it a core: from felt_deep on the hammer lands on something hard.
+function felt_push(y,k,e) local(push) (
+  y=max(y,0); push=k*y^e; stored=push*y/(e+1);
+  y>felt_deep ? (y-=felt_deep; push+=felt_core*y^1.5; stored+=0.4*felt_core*y^2.5;);
+  push;
 );
 // How far the hammer would sink in without this blow, and how far one newton holds it off.
 // The felt gives back exactly the work done on it between the two samples, less its loss,
 // so the contact cannot feed itself at any sampling rate.
-function felt_force(from,to,give,k,e) local(y,start,stored,loss,f,slope,now) (
-  y=to; start=k*max(from,0)^e; stored=start*max(from,0)/(e+1); loss=max(0,1+felt_loss*(to-from)*srate);
+function felt_force(from,to,give,k,e) local(y,start,before,loss,f,slope,now) (
+  y=to; start=felt_push(from,k,e); before=stored; loss=max(0,1+felt_loss*(to-from)*srate);
   loop(8,
-    now=k*max(y,0)^e;
+    now=felt_push(y,k,e);
     abs(y-from)>0.000000001 ? (
-      f=(now*max(y,0)/(e+1)-stored)/(y-from); slope=(now-f)/(y-from);
+      f=(stored-before)/(y-from); slope=(now-f)/(y-from);
     ) : (f=start; slope=0.5*e*start/max(from,0.000000001););
     y-=(y-to+give*loss*f)/(1+give*loss*max(0,slope));
   );
