@@ -80,7 +80,7 @@
 - [x] [Bonbon Kick](DEVELOPMENT-HISTORY.md#bonbon-kick2026-12-28) は良い評価。気になる所が出たら直す。
 - [x] [Bonbon Snare](DEVELOPMENT-HISTORY.md#bonbon-snare2026-12-28) は「史上最高傑作」の評価で完了。スティックを寝かせて縁だけを叩く音はまだない。
 - [x] [Bonbon Hat](DEVELOPMENT-HISTORY.md#bonbon-hat2026-12-28) は 12 回の試聴で合格。録音にある、シンバル本体が揺れることによる数 Hz の大きなうねりは、必要になったら加える。
-- [ ] [Bonbon Cymbal](DEVELOPMENT-HISTORY.md#bonbon-cymbal2026-12-28) のクラッシュは試聴待ち。
+- [x] [Bonbon Cymbal](DEVELOPMENT-HISTORY.md#bonbon-cymbal2026-12-28) はライドとクラッシュが試聴で合格。気になる点が出たら直す。
 - [ ] 旧音を守るために残した非効率な実装を見直す。Hat は済み。ほかの生楽器も、まとめて進める幅、モード数、重複したデータを点検する。
 - [ ] 生のドラムの続き。次は Snare の 37 番にクローズドリムショット。
 - [ ] 次の楽器の候補にハンマーダルシマー。
