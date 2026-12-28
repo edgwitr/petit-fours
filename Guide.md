@@ -4,7 +4,7 @@ FX 追加画面では全製品が `Petit Fours 機能名 - 採用名` の順で�
 
 旧 Fold からの移行では、旧 Batter の A・B を Hand Mixer の A + B モードの第 2・第 3 パラメーターに設定し直します。
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全104種。Init を除く263種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全104種。Init を除く264種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -305,7 +305,7 @@ Violin・Viola・Cello・Contrabass は CC を書かなくても弾き方から�
 
 - **Bonbon Flute** は開いた管の端で息が左右に振れる。**Air** は息のざらつき、**Edge** は息の当て方のずれで、上げると偶数倍音が増える。
 - **Bonbon Clarinet** はリードが閉じかけながら振れ、奇数倍音が目立つ。強く吹くとリードが管を塞ぎ、上の倍音が増える。**Reed** は音の詰まり方、**Bore** は管の明るさ。
-- **Bonbon Saxophone** は Alto と Tenor を選べる。リードはクラリネットと同じ種類で、管が円錐なので偶数倍音も鳴る。弱く吹くと小さく丸い音になり、強く吹くと上の倍音が増える。**Reed** はリードの閉じやすさ。**Tone** は音の明るさで、下げると重心が低く、上げると高くなる。**Growl** はのどを震わせて音を荒らすうなりで、CC18 でも動かせる。音の頭からフレーズの終わりまでかけ続けると自然に聞こえる。音が変わるとタンポの音が小さく混ざる。しゃくりと音の終わりの落としはピッチベンドで書く。
+- **Bonbon Saxophone** は Alto・Tenor・Baritone を選べる。Baritone は Alto の 1 オクターブ下で、最低音は C2（36）。弱く吹くほど丸くなる幅が一番大きい。リードはクラリネットと同じ種類で、管が円錐なので偶数倍音も鳴る。弱く吹くと小さく丸い音になり、強く吹くと上の倍音が増える。**Reed** はリードの閉じやすさ。**Tone** は音の明るさで、下げると重心が低く、上げると高くなる。**Growl** はのどを震わせて音を荒らすうなりで、CC18 でも動かせる。音の頭からフレーズの終わりまでかけ続けると自然に聞こえる。音が変わるとタンポの音が小さく混ざる。しゃくりと音の終わりの落としはピッチベンドで書く。
 - **Bonbon Brass** は Trumpet、Trombone、Horn、Tuba を選べる。唇が 1 周期に 1 回だけ息を通し、強く吹くほど通る時間が短くなって輝きが増す。**Lips** は唇の締め方、**Bell** は管の明るさ。
 - **Violin、Viola、Cello** は弓の位置から駒と弦の端へ向かう二つの波を使う。Viola で Speed と Pressure を交互に動かす。Contact を下げるほど駒寄りになる。弓圧と速度の組み合わせによって音がかすれたり途切れたりする。
 
@@ -813,7 +813,7 @@ REAPER からは Output、グループ A の ADSR、Macro 1〜8 を操作でき�
 
 Glacerie 左下の Factory presets から Filter Bloom、Parallel Swings、Glass Ring、Warm Echo、Sidechain Duck、Folded Resonance、Worn Reel、Drum Punch、Reverse Scatter、Rotary Vowels、Stepped Filter、Beat Pump、Half Beat Gate、High Band Drive、Soft to Fold、Key Pump、MIDI Pump、Curve Sweep を選べる。Empty rack は全レーンを空にする。
 
-**78 製品・263 音色**は REAPER の FX 画面上部のプリセット欄から選ぶ。一覧の名前には `PF ` が付く。初期値に戻すには Reset to factory default を選ぶ。編集した音色は「+」の Save preset で別名保存しておくと、配布音色の更新と区別できる。
+**78 製品・264 音色**は REAPER の FX 画面上部のプリセット欄から選ぶ。一覧の名前には `PF ` が付く。初期値に戻すには Reset to factory default を選ぶ。編集した音色は「+」の Save preset で別名保存しておくと、配布音色の更新と区別できる。
 
 音色が表示されないときは JSFX と同じ場所に対応するファイル（例 `peanut-brittle.jsfx.rpl`）があるか確認し、「+」の Import preset library から読み込む。同名の自作音色を残すには Import with new name を選ぶ。
 
@@ -894,7 +894,7 @@ Glacerie 左下の Factory presets から Filter Bloom、Parallel Swings、Glass
 | Bonbon Drum | Tom, Skin, Kettle |
 | Bonbon Flute | Silver, Bamboo, Fife |
 | Bonbon Clarinet | Cane, Velvet Reed, Bite |
-| Bonbon Saxophone | Alto, Tenor, Subtone, Growl |
+| Bonbon Saxophone | Alto, Tenor, Baritone, Subtone, Growl |
 | Bonbon Violin | Cantabile, Sul Tasto, Detache |
 | Bonbon Viola | Viola, Spiccato |
 | Bonbon Cello | Arco, Dolce, Marcato |
