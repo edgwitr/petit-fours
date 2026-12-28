@@ -1,0 +1,85 @@
+"""Render Bonbon Snare in REAPER and measure the skins, the wires and repeated blows.
+
+python3 -B tests/snare.py [sample rate]
+Close REAPER first. Set REAPER to the executable when it is not on PATH.
+These checks find broken notes. They do not judge how the instrument sounds.
+"""
+import math
+import sys
+
+from rendered import render
+
+rate = int(sys.argv[1]) if len(sys.argv) > 1 else 48000
+ON, OFF = 0x90, 0x80
+STYLES = dict(funk='255 45 40 57 60 -12', jazz='227 0 50 50 50 -12', pop='218 15 45 35 35 -12', deep='150 15 60 35 35 -12')
+
+
+def play(setting, blows, length):
+    events = []
+    for start, velocity, note in blows:
+        events += [(start, ON, note, velocity), (start+0.05, OFF, note, 0)]
+    left, right = render('bonbon-snare', setting, events, length, rate)
+    assert max(map(abs, left+right)) < 0.99, setting
+    return [(a+b)/2 for a, b in zip(left, right)]
+
+
+def level(track, start, end):
+    part = track[int(start*rate):int(end*rate)]
+    return 10*math.log10(sum(v*v for v in part)/len(part)+1e-20)
+
+
+def hiss(track, start, end):
+    # Two differences in a row leave little below 2 kHz. The step keeps the pitch at any rate.
+    step = rate//44100
+    part = track[int(start*rate):int(end*rate)]
+    part = [a-2*b+c for a, b, c in zip(part, part[step:], part[2*step:])]
+    return 10*math.log10(sum(v*v for v in part)/len(part)+1e-20)
+
+
+def tone(track, start, hz, size=0.1):
+    first, n = int(start*rate), int(size*rate)
+    part = [track[first+i]*(0.5-0.5*math.cos(2*math.pi*i/n)) for i in range(n)]
+    turn = 2*math.pi*hz/rate
+    return math.hypot(sum(v*math.cos(turn*i) for i, v in enumerate(part)), sum(v*math.sin(turn*i) for i, v in enumerate(part)))
+
+
+for name, setting in STYLES.items():
+    track = play(setting, [(0.1+i, v, 38) for i, v in enumerate((20, 60, 127))]+[(3.1, 127, 60)], 4)
+    steps = [level(track, 0.1+i, 0.3+i) for i in range(3)]
+    print(f'{name}: velocity 20/60/127 {steps[0]:.0f} {steps[1]:.0f} {steps[2]:.0f} dB, 0.8 s later '
+          f'{level(track, 2.9, 3):.0f} dB, another key {level(track, 3.2, 4):.0f} dB, peak {max(map(abs, track)):.2f}')
+    assert steps[1]-steps[0] > 4 and steps[2]-steps[1] > 4
+    assert level(track, 3.2, 4) < -60
+
+# The wires answer the stick a few milliseconds late and go on after it has gone.
+loose, bare = (play(f'227 0 {wires} 50 50 -12', [(0.1, 110, 38)], 1) for wires in (50, 0))
+late = [hiss(track, 0.12, 0.16) for track in (loose, bare)]
+print(f'Buzz 20 ms after the blow with and without wires: {late[0]:.0f}/{late[1]:.0f} dB')
+assert late[0] > late[1]+8
+# A soft blow keeps its buzz, because the wires lie on the skin and need little to fly.
+soft, hard = (play(STYLES['jazz'], [(0.1, v, 38)], 1) for v in (30, 127))
+share = [hiss(track, 0.12, 0.16)-level(track, 0.1, 0.16) for track in (soft, hard)]
+print('Share of buzz, soft/hard: {:.1f}/{:.1f} dB'.format(*share))
+assert share[0] > share[1]-2
+slack, tight = (play(f'227 0 50 {tension} 50 -12', [(0.1, 110, 38)], 1) for tension in (0, 100))
+fall = [hiss(track, 0.25, 0.3)-hiss(track, 0.12, 0.16) for track in (slack, tight)]
+print('Tension 0/100, buzz 0.13 s later: {:.0f}/{:.0f} dB'.format(*fall))
+assert fall[0] > fall[1]+6
+
+found = []
+for tune in (150, 300):
+    track = play(f'{tune} 10 0 50 20 -12', [(0.1, 100, 38)], 0.5)
+    found.append(max((tone(track, 0.12, 100*2**(i/12)), 100*2**(i/12)) for i in range(28))[1])
+print('Tune 150/300 sounds at {:.0f}/{:.0f} Hz'.format(*found))
+assert 0.8 < math.log2(found[1]/found[0]) < 1.2
+
+# Blows into skins and wires that still move.
+quick = play(STYLES['jazz'], [(0.1+0.06*i, 90, 38) for i in range(32)], 4)
+steps = [level(quick, 0.1+0.06*i, 0.16+0.06*i) for i in range(32)]
+print(f'32 quick blows: {min(steps):.0f} to {max(steps):.0f} dB, then {level(quick, 3.5, 4):.0f} dB')
+assert max(steps)-min(steps) < 8 and level(quick, 3.5, 4) < steps[-1]-35
+for setting in ('120 0 100 0 0 -24', '400 0 100 100 100 -24', '120 100 0 100 100 -24', '400 100 100 0 0 -24'):
+    top = max(map(abs, play(setting, [(0.1, 127, 38), (0.15, 127, 38), (0.6, 1, 38)], 1.2)))
+    print(f'{setting}: peak {top:.3f}')
+    assert 0.0005 < top
+print(f'Bonbon Snare {rate} Hz: PASS')

@@ -1,0 +1,114 @@
+desc:Petit Fours Snare drum - Bonbon Snare
+options:gmem=PetitFoursTheme
+tags: instrument drum snare
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Tune (Hz)",227,120,400,1,":log");
+control(2,"Muffle (%)",20,0,100,1,"");
+control(3,"Wires (%)",50,0,100,1,"");
+control(4,"Tension (%)",50,0,100,1,"");
+control(5,"Stick (%)",50,0,100,1,"");
+control(6,"Level (dB)",-12,-48,0,1,"");
+?>
+import math.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import bank.jsfx-inc
+import strike.jsfx-inc
+import membrane.jsfx-inc
+import beaten.jsfx-inc
+import air.jsfx-inc
+import panel.jsfx-inc
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+// Two skins on one shell, struck in the middle. As in a bass drum the lowest swings make a
+// pair, and the upper one is gone at once. Steel wires lie against the lower skin. It throws
+// them off, they fly, fall back and hit it again and again. That is all there is to the buzz.
+@init
+pf_midi_init(1,16,0);
+beaten_init(80,0.1); one=heads/2; membrane_init(one); seen=0;
+level_rate=pf_slew(0.01); level=pf_gain(slider6); air_init(0.35);
+// How far each swing moves the lower skin, and what a push does to it within the span.
+under=pf_reserve(heads); below=pf_reserve(2*heads); answer=pf_reserve(span); memset(below,0,2*heads);
+// Wire: 0 height, 1 speed, 2 stiffness, 3 how hard it is pulled against the skin, 4 which way it is heard.
+wires=24; wire=pf_reserve(5*wires); memset(wire,0,5*wires); skin=wire_1=wire_2=wire_3=0; at=0;
+function snare_build() local(k,m,f,loss,phi,rad,side,low,i) (
+  bank_clear(q,heads); memset(answer,0,span); k=0;
+  loop(heads,
+    side=k>=one; m=side ? k-one : k; phi=shapes[m];
+    k==0 ? (f=slider1; loss=60/ring; phi=rad=low=1;) :
+    k==one ? (f=slider1*1.61; loss=60/0.053; phi=2.46; rad=0.265; low=-1;) : (
+      low=(scatter(k,4)<0.5 ? -1 : 1)*(side ? 0.6 : 0.15);
+      f=slider1*(lines[m] ? 1.36*zeros[m]/3.832 : 2.38*zeros[m]/5.52)*(side ? 1.4 : 1)*(1+0.02*scatter(k,5));
+      lines[m] ? (loss=60/stand*(f/300)^0.3*2^(0.8*scatter(k,6)-0.4); rad=0.17*(f/500)^0.6*(scatter(k,13)<0.5 ? -1 : 1);)
+      : (loss=60/puff*(f/(2.4*slider1))^0.5; rad=-1.3;);
+      side ? rad*=0.4;
+    );
+    bank_mode(q,k,f,loss,phi*rad,phi/(rad*mass*2*$pi*f),0);
+    low/=mass*2*$pi*f; under[k]=low/rad;
+    i=0; loop(span,i+=1; answer[span-i]+=low*phi*10^(-loss/20*i/srate)*sin(2*$pi*f*i/srate););
+    k+=1;
+  );
+);
+// Every wire is a weight on a long spring. The skin carries it, throws it and is hit by it.
+function wires_tick() local(y,z,speed,push,hit) (
+  z=mem_multiply_sum(below,q[1]+at*2*heads,2*heads);
+  w[2] ? z+=mem_multiply_sum(w+16,answer+span-1-at,at+1);
+  speed=(z-skin)*srate; skin=z; hit=0; y=wire;
+  loop(wires,
+    y[1]-=y[2]*(y[0]+y[3])/srate; y[0]+=y[1]/srate;
+    y[0]<=z ? (
+      push=1.36*(speed-y[1]); push>0 ? (y[1]+=push; hit+=y[4]*push;);
+      y[0]=z;
+    );
+    y+=5;
+  );
+  wire_1+=wire_top*(hit-wire_1); wire_2+=wire_top*(wire_1-wire_2); wire_3+=wire_low*(wire_2-wire_3);
+  wire_2-wire_3;
+);
+
+@slider
+muffle=0.01*slider2; mass=0.295;
+// Wires lying on the skin also brake it.
+ring=0.21*0.45^muffle*(1-0.008*slider3); stand=0.5*0.3^muffle; puff=0.15*0.45^muffle; push_rate=pf_lowpass(0.148*slider1);
+felt=felt_for(0.0033*exp(-0.014*slider5),0.0455,2.04);
+scrape=6*10^(0.012*(slider5-50)); fine=pf_lowpass(2200*4^(0.01*slider5-0.5)); coarse=pf_lowpass(700); murmur=pf_lowpass(1500); depth=0.03*stand/0.5; wash_share=0.2;
+burst_fall=10^(-60/20/srate/0.05); wash_fall=10^(-60/20/srate/0.45);
+membrane_strike(one,0.22,-0.0015);
+// A hit lasts one sample, so at a higher rate it has to be taller.
+wire_gain=0.46*srate/48000*(slider3/50)^1.5; wire_top=pf_lowpass(3610); wire_low=pf_lowpass(1270);
+k=0; y=wire; pull=3^(0.02*slider4-1);
+loop(wires,
+  x=0.618034*k+0.37; y[2]=sqr(2*$pi*23.8*pull*(1+1.07*(x-floor(x)-0.5)));
+  x=0.754877*k+0.3; y[3]=0.000133*(0.5+x-floor(x)); y[4]=k%2 ? -1 : 1; k+=1; y+=5;
+);
+snare_build();
+
+@block
+level_target=pf_gain(slider6);
+pf_midi_block();
+
+@sample
+pf_midi_events();
+level+=level_rate*(level_target-level);
+p=0; p[3]!=seen ? (seen=p[3]; p[1]==38 ? beaten_strike(8*p[4]^3.26,0.0455,felt,2.04,scrape*p[4]^3););
+x=4.5*beaten_tick(0.0003); buzz=4.5*(wire_gain*wires_tick()+noise);
+at+=1; at>=span ? (
+  at=0; strike_turn(w);
+  k=0; s=w+16+span; loop(heads,below[2*k]=s[2*k]*under[k]; below[2*k+1]=s[2*k+1]*under[k]; k+=1;);
+);
+// The skins come straight to the ear. The room answers the wires.
+left=right=buzz; air_tick();
+spl0=(x+left)*level; spl1=(x+right)*level;
+
+@gfx 604 220
+ui_begin(604,220,"SNARE","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
+ui_panel(14,56,576,128);
+<? knob(1,62,120,"Tune","%.0f Hz",1); ?>;
+<? knob(2,158,120,"Muffle","%.0f %%",0); ?>;
+<? knob(3,254,120,"Wires","%.0f %%",0); ?>;
+<? knob(4,350,120,"Tension","%.0f %%",0); ?>;
+<? knob(5,446,120,"Stick","%.0f %%",0); ?>;
+<? knob(6,542,120,"Level","%.0f dB",0); ?>;
