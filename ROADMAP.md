@@ -79,7 +79,7 @@
 - [ ] 管楽器の放射が最初の 1 サンプルを落とす件を、Saxophone 以外でも直す。評価済みの音が動くので、試聴と一緒に進める。
 - [x] [Bonbon Kick](DEVELOPMENT-HISTORY.md#bonbon-kick2026-12-28) は良い評価。気になる所が出たら直す。
 - [x] [Bonbon Snare](DEVELOPMENT-HISTORY.md#bonbon-snare2026-12-28) は「史上最高傑作」の評価で完了。スティックを寝かせて縁だけを叩く音はまだない。
-- [ ] [Bonbon Hat](DEVELOPMENT-HISTORY.md#bonbon-hat2026-12-28) は試聴待ち。クローズは合格。録音にある、シンバル本体が揺れることによる数 Hz の大きなうねりは、必要になったら加える。
+- [x] [Bonbon Hat](DEVELOPMENT-HISTORY.md#bonbon-hat2026-12-28) は 12 回の試聴で合格。録音にある、シンバル本体が揺れることによる数 Hz の大きなうねりは、必要になったら加える。
 - [ ] 生のドラムの続き。Ride、Crash、そのあと Snare の 37 番にクローズドリムショット。
 - [ ] 次の楽器の候補にハンマーダルシマー。
 - [ ] [Cello の噛みと引き継ぎ](DEVELOPMENT-HISTORY.md#cello-の噛みと引き継ぎ2026-12-26)は、CC なしの PreludePlain で目標の 70 点。全 CC の Prelude は採点待ち。
