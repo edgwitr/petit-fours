@@ -11,7 +11,7 @@ from rendered import render
 
 rate = int(sys.argv[1]) if len(sys.argv) > 1 else 48000
 ON, OFF = 0x90, 0x80
-STYLES = dict(jazz='20 50 50 50 -12', rock='21 30 35 70 -12', dark='22 65 60 25 -12', dry='20 15 20 55 -12', crash='17 10 50 50 -12')
+STYLES = dict(jazz='20 50 50 50 -12', rock='21 30 35 70 -12', dark='22 65 60 25 -12', dry='20 15 20 55 -12', crash='17 10 50 50 -15')
 
 
 def play(setting, blows, length, gestures=()):
@@ -58,9 +58,13 @@ assert min(ends[1:]) > ends[0]+6 and max(ends) < -6
 # A hard crash blooms after the stick has landed. A hand on the plate stops it.
 soft, hard, held = (play(STYLES['crash'], [(0.1, v, 49)], 1.2, g)
                     for v, g in ((60, ()), (127, ()), (127, ((0.4, 0xD0, 127, 0),))))
-bloom = [hiss(track, 0.2, 0.35)-hiss(track, 0.102, 0.13) for track in (soft, hard)]
+bloom = [hiss(track, 0.2, 0.35)-hiss(track, 0.12, 0.15) for track in (soft, hard)]
 print('Highs that come after the blow, soft/hard: {:.1f}/{:.1f} dB, choked {:.0f} dB'.format(
     *bloom, level(held, 0.7, 0.9)-level(hard, 0.7, 0.9)))
+# The stick itself is heard first.
+stick = hiss(hard, 0.1, 0.102)-hiss(hard, 0.11, 0.13)
+print(f'Stick over the first ring: {stick:.1f} dB')
+assert stick > 6
 assert bloom[1] > bloom[0]+1.5 and level(held, 0.7, 0.9) < level(hard, 0.7, 0.9)-30
 
 # A pattern builds up a wash that settles, and falls silent in the end.

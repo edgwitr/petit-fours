@@ -100,7 +100,7 @@ function high_force() (mem_multiply_sum(high,high,state+2*modes-high););
 function cymbal_strike(speed) (
   tip=pf_lowpass(min(16000,11000*bright*speed^0.55)); push+=speed;
   echo=1+floor((0.00005+0.0004*rand(1))*srate); echo_push=speed*0.45*(rand(2)-1);
-  ping_set(3000,1600,0.014); before=high_force(); shake=1+ceil(0.0015*srate/span);
+  spot==edge ? ping_set(700,1950,0.022) : ping_set(3000,1600,0.014); before=high_force(); shake=1+ceil(0.0015*srate/span);
 );
 
 @slider
@@ -124,7 +124,7 @@ echo>0 ? (echo-=1; echo==0 ? push+=echo_push;);
 tip_1+=tip*(push-tip_1); push=0; tip_2+=tip*(tip_1-tip_2);
 drive[at]=tip_2; abs(tip_2)>0.00000001 ? driven=1;
 x=bank_read(q,state,live,at)+mem_multiply_sum(drive,spot+span-1-at,at+1);
-left=right=x+swing_tick(ping,pings,(spot==bow ? 0.32 : spot==bell ? 0.53 : 0.1)*tip_2); air_tick();
+left=right=x+swing_tick(ping,pings,(spot==bow ? 0.32 : spot==bell ? 0.53 : 0.6)*tip_2); air_tick();
 at+=1; at>=span ? (
   at=0; bank_turn(q,state,live); plate_stray(plate,live-domes,modes,blur);
   choke=pf_gesture(p[2],6,0); choke>0 ? (keep=exp(-60*choke*choke*span/srate); y=state; loop(2*modes,y[0]*=keep; y+=1;););
