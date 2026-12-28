@@ -16,6 +16,7 @@ import midi.jsfx-inc
 import bank.jsfx-inc
 import strike.jsfx-inc
 import membrane.jsfx-inc
+import beaten.jsfx-inc
 import air.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
@@ -30,8 +31,7 @@ out_pin:Right
 // quarters is weak, but the air takes little from it and it stays.
 @init
 pf_midi_init(1,16,0);
-heads=80; one=heads/2; strike_init(heads,0.14,0.0000001); bank_room(q=pf_reserve(8),heads);
-w=sound; w[1]=q; membrane_init(one); beater=0.12; stay=1; seen=push_1=push_2=burst=wash=fine_1=fine_2=coarse_1=murmur_1=murmur_2=0; shell=30;
+beaten_init(80,0.14); one=heads/2; membrane_init(one); stay=1; seen=0; shell=30;
 level_rate=pf_slew(0.01); level=pf_gain(slider6); air_init(0.45);
 board_init(40);
 function kick_build() local(k,m,f,loss,phi,rad,front) (
@@ -48,23 +48,12 @@ function kick_build() local(k,m,f,loss,phi,rad,front) (
     k+=1;
   );
 );
-// The beater sets off from where the skin is at this moment.
-function kick_strike(v) local(i,s,t) (
-  s=w+16+span; memset(s+2*w[0],0,2*(heads-w[0])); w[0]=heads;
-  !w[2] ? (
-    t=s+2*heads; i=0;
-    loop(heads,t[0]=s[0]*q[5][i]; t[1]=s[1]*q[5][i]; t+=2; s+=2; i+=1;);
-    w[3]=w[5]=bank_read(q,s,heads,at);
-  );
-  w[2]=w[8]=1; w[6]=w[7]=0; w[4]=0.1+4*v^4.8;
-  w[10]=1.81; w[11]=beater; w[9]=felt_for(0.0192*exp(-0.0107*slider4),beater,w[10]);
-  rub=scrape*v^7;
-);
 
 @slider
 knock=250000*10^(-0.009*slider4); muffle=0.01*slider2; live=0.01*slider3; mass=2.3; split=0.06;
 ring=0.2*0.3^muffle; stand=1.3*0.3^muffle; push_rate=pf_lowpass(1.25*slider1);
 scrape=1.5*10^(0.014*slider4); fine=pf_lowpass(1900*4^(0.01*slider4)); coarse=pf_lowpass(200); murmur=pf_lowpass(600); depth=0.75*10^(-0.006*slider4);
+felt=felt_for(0.0192*exp(-0.0107*slider4),0.12,1.81); wash_share=0.2;
 burst_fall=10^(-60/20/srate/0.1); wash_fall=10^(-60/20/srate/0.9);
 membrane_strike(one,0.22,-0.0036);
 // Wood. It knocks and is gone. If it rang on, it would sound like a sheet of iron.
@@ -82,20 +71,8 @@ pf_midi_block();
 @sample
 pf_midi_events();
 level+=level_rate*(level_target-level);
-p=0; p[3]!=seen ? (seen=p[3]; p[1]==35 || p[1]==36 ? (next=p[1]==35 ? 0.4 : 1; next!=stay ? (stay=next; kick_build();); kick_strike(p[4]);););
-// Once thrown back, the beater follows its pedal and does not touch the skin again.
-w[2] ? (strike_blow(w); w[6]>0.002*srate && w[4]<0 && w[6]>w[7]+1 ? w[9]=0;);
-x=bank_read(q,w+16+span,w[0],at);
-w[2] ? x+=mem_multiply_sum(w+16,q[3]+span-1-at,at+1);
-// A slow push moves no air. Only what swings is heard.
-push_1+=push_rate*(x-push_1); x-=push_1; push_2+=push_rate*(x-push_2); x=6*(x-push_2);
-rubbed=rub*(w+16)[at]*max(0,w[4]); burst+=rubbed; wash+=0.2*rubbed;
-// The finest ripples are too many to count. They rustle, first while the felt sinks in, then on.
-noise=(rand(2)-1)*sqrt(srate/48000);
-murmur_1+=murmur*(noise*wash-murmur_1); murmur_2+=murmur*(murmur_1-murmur_2);
-noise*=burst+wash; burst*=burst_fall; wash*=wash_fall;
-fine_1+=fine*(noise-fine_1); fine_2+=fine*(fine_1-fine_2); coarse_1+=coarse*(fine_2-coarse_1);
-noise=0.05*(fine_2-coarse_1)+depth*murmur_2;
+p=0; p[3]!=seen ? (seen=p[3]; p[1]==35 || p[1]==36 ? (next=p[1]==35 ? 0.4 : 1; next!=stay ? (stay=next; kick_build();); beaten_strike(0.1+4*p[4]^4.8,0.12,felt,1.81,scrape*p[4]^7);););
+x=6*beaten_tick(0.002);
 // The thump itself comes straight to the ear. The room answers the rest.
 turned=board_tick(knock*(w+16)[at]+shell*x); left+=noise; right+=noise; air_tick();
 turned ? strike_turn(w);
