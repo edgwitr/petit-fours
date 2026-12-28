@@ -29,9 +29,11 @@ def level(track, start, end):
 
 
 def tone(track, start, hz, size=0.2):
-    n = int(size*rate)
-    part = [v*(0.5-0.5*math.cos(2*math.pi*i/n)) for i, v in enumerate(track[int(start*rate):int(start*rate)+n])]
-    turn = 2*math.pi*hz/rate
+    # Everything asked for lies below 1.3 kHz, so averages of a few samples will do.
+    step = rate//8000
+    first, n = int(start*rate), int(size*rate)//step
+    part = [sum(track[first+i*step:first+(i+1)*step])*(0.5-0.5*math.cos(2*math.pi*i/n)) for i in range(n)]
+    turn = 2*math.pi*hz*step/rate
     return math.hypot(sum(v*math.cos(turn*i) for i, v in enumerate(part)), sum(v*math.sin(turn*i) for i, v in enumerate(part)))
 
 
@@ -55,6 +57,13 @@ bands = [tone(track, 0.18, 45*2**(i/12), 0.25)**2 for i in range(39)]
 even = math.exp(sum(map(math.log, bands))/len(bands))/(sum(bands)/len(bands))
 print(f'Ringing, even from 45 to 400 Hz: {even:.2f}')
 assert even > 0.03
+
+# Nor may a few high swings stand clear of the rest, or the drum turns to metal.
+track = play(JAZZ, [(0.1, 115, 36)], 0.6)
+bands = [20*math.log10(tone(track, 0.18, 300*2**(i/24), 0.3)) for i in range(49)]
+clear = max(max(bands[i:i+13])-sorted(bands[i:i+13])[6] for i in range(0, 37, 6))
+print(f'Highest swing of Jazz above its neighbours, 300 to 1200 Hz: {clear:.0f} dB')
+assert clear < 17
 
 # The swings of the whole skin follow Tune together.
 found = []
