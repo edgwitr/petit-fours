@@ -16,12 +16,12 @@ function bessel(m,x) local(t,sum) (
   t=sum=0; loop(48,t+=$pi/48; sum+=cos(m*(t-$pi/96)-x*sin(t-$pi/96)););
   sum/48;
 );
-// spot is 0 in the middle and 1 at the rim. The tip covers a small patch, too wide for the
-// finest ripples. Returns the sum of all squares, to even out the level of the spots.
-function membrane_strike(modes,spot) local(k,power) (
+// spot is 0 in the middle and 1 at the rim. A wide tip covers the finest ripples, so tip
+// is below 0 for it. A small hard one brings them out. Returns the sum of all squares, to even out the level of the spots.
+function membrane_strike(modes,spot,tip) local(k,power) (
   k=power=0;
   loop(modes,
-    shapes[k]=k>=drawn ? (scatter(k,9)<0.5 ? -0.6 : 0.6)*exp(-(0.06*zeros[k])^2) : bessel(lines[k],zeros[k]*spot)/abs(bessel(lines[k]+1,zeros[k]))*(lines[k] ? 1.414 : 1)*exp(-(0.06*zeros[k])^2);
+    shapes[k]=k>=drawn ? (scatter(k,9)<0.5 ? -0.6 : 0.6)*exp(tip*zeros[k]*zeros[k]) : bessel(lines[k],zeros[k]*spot)/abs(bessel(lines[k]+1,zeros[k]))*(lines[k] ? 1.414 : 1)*exp(tip*zeros[k]*zeros[k]);
     abs(shapes[k])<0.01 ? shapes[k]=0.01;
     power+=shapes[k]*shapes[k]; k+=1;
   );

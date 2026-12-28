@@ -11,7 +11,7 @@ from rendered import render
 
 rate = int(sys.argv[1]) if len(sys.argv) > 1 else 48000
 ON, OFF = 0x90, 0x80
-FUNK, JAZZ, POP = '46 75 20 55 50 -12', '83 10 90 20 25 -12', '52 65 15 80 60 -12'
+FUNK, JAZZ, POP = '36 75 20 55 50 -12', '55 20 70 25 45 -12', '39 65 15 80 50 -12'
 
 
 def play(setting, blows, length):
@@ -35,17 +35,18 @@ def tone(track, start, hz, size=0.2):
     return math.hypot(sum(v*math.cos(turn*i) for i, v in enumerate(part)), sum(v*math.sin(turn*i) for i, v in enumerate(part)))
 
 
-tails = []
 for name, setting in dict(funk=FUNK, jazz=JAZZ, pop=POP).items():
     track = play(setting, [(0.1+1.5*i, v, 36) for i, v in enumerate((20, 60, 127))]+[(4.6, 127, 60)], 6)
     steps = [level(track, 0.1+1.5*i, 0.4+1.5*i) for i in range(3)]
     fade = level(track, 3.3, 3.4)-level(track, 3.1, 3.2)
-    tails.append(fade)
     print(f'{name}: velocity 20/60/127 {steps[0]:.0f} {steps[1]:.0f} {steps[2]:.0f} dB, 0.2 s later {fade:.0f} dB, '
           f'another key {level(track, 4.6, 5.6):.0f} dB, peak {max(map(abs, track)):.2f}')
     assert steps[1]-steps[0] > 4 and steps[2]-steps[1] > 4
     assert level(track, 4.6, 5.6) < -60
-assert tails[1] > tails[0]+8 and tails[1] > tails[2]+8
+open_drum, stuffed = (play(f'50 {muffle} 50 40 50 -12', [(0.1, 110, 36)], 1) for muffle in (0, 100))
+tails = [level(track, 0.25, 0.35)-level(track, 0.1, 0.15) for track in (open_drum, stuffed)]
+print('Muffle 0/100, 0.2 s later: {:.0f}/{:.0f} dB'.format(*tails))
+assert tails[0] > tails[1]+8
 
 # The swings of the whole skin follow Tune together.
 found = []
@@ -59,7 +60,7 @@ quick = play(JAZZ, [(0.1+0.09*i, 100, 36) for i in range(24)], 5)
 first, last = level(quick, 0.1, 0.19), level(quick, 2.08, 2.17)
 print(f'24 quick blows: {first:.0f} to {last:.0f} dB, then {level(quick, 4.5, 5):.0f} dB')
 assert abs(last-first) < 6 and level(quick, 4.5, 5) < last-35
-for setting in ('30 0 0 0 0 -24', '120 0 100 100 100 -24', '30 100 100 0 100 -24', '120 100 0 100 0 -24'):
+for setting in ('20 0 0 0 0 -24', '90 0 100 100 100 -24', '20 100 100 0 100 -24', '90 100 0 100 0 -24'):
     top = max(map(abs, play(setting, [(0.1, 127, 36), (0.6, 1, 35)], 1.5)))
     print(f'{setting}: peak {top:.3f}')
     assert 0.0005 < top
