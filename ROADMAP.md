@@ -71,8 +71,8 @@
 - [x] [Electric と Bass](DEVELOPMENT-HISTORY.md#electric-と-bass2026-12-27) は言うことなしの評価。
 - [x] [Guitar のハーモニクス](DEVELOPMENT-HISTORY.md#ギターのハーモニクス2026-12-27)は OK の評価。
 - [x] [Saxophone の Baritone と Alto](DEVELOPMENT-HISTORY.md#saxophone-の鳴り始めと揺れ2026-12-28) は文句なしの評価。
-- [ ] Saxophone のデモ曲を作る。Tenor と Tone、Clarinet のキーの音（Capriccio）も試聴する。
-- [ ] [擦弦の余韻](DEVELOPMENT-HISTORY.md#擦弦の余韻を元に戻して早く消す2026-12-28)の長さを試聴する。
+- [ ] [Strut](Examples/Strut.RPP) を試聴する。Tenor と Tone、Clarinet のキーの音（Capriccio）も試聴する。
+- [x] [擦弦の余韻](DEVELOPMENT-HISTORY.md#擦弦の余韻を元に戻して早く消す2026-12-28)は今の長さで決まり。
 - [ ] 管楽器の放射が最初の 1 サンプルを落とす件を、Saxophone 以外でも直す。評価済みの音が動くので、試聴と一緒に進める。
 - [ ] 生のドラム（キック、スネア、シンバル）を作る。
 - [ ] 次の楽器の候補にハンマーダルシマー。

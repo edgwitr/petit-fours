@@ -9,6 +9,7 @@
 - 代わりに、鍵を離した弦すべてに同じ減り方を 1 つ足した。1 秒あたり約 26 dB 早く消える。Violin・Viola・Cello・Contrabass で同じ式を使う。
 - Viola の 3 つの和音は、離鍵の 0.7 秒後に 43〜51 dB 下がる。元の音は 26〜34 dB、前回は 27〜60 dB。Violin は元から早く消えるので、ほとんど変わらない。
 - 検査の合格基準は、前回ゆるめた 2 か所を元の値に戻した。
+- 試聴の評価は、今の長さが一番よい。ほんの少し残響があり、良い楽器の感がある。Tango の終わりもアコーディオンには聴こえない。
 
 ## Saxophone の鳴り始めと揺れ（2026-12-28）
 
@@ -18,7 +19,7 @@
 - 強い倍音の大きさが落ち着くまでの時間（調べた鍵の中央値の幅）は、Baritone が 52〜286 ms から 35〜88 ms、Tenor が 45〜352 ms から 25〜50 ms、Alto が 40〜272 ms から 25〜38 ms になった。Bear Sax の強い音は 23〜175 ms。
 - 胴の響きを合わせ直した。Baritone は [Bear Sax](https://github.com/sfzinstruments/karoryfer.bear-sax) の録音、Alto と Tenor は直前の音を目標にした。Baritone は 2 kHz 以上の不足（3〜6 dB）がほぼなくなった。125 Hz・500 Hz・1 kHz 付近はまだ録音より 3〜4 dB 多い。
 - 3 種とも音色が変わる。音程のずれは 2 セント以内。
-- 試聴の評価は、Baritone と Alto は文句なし。
+- 試聴の評価は、Baritone と Alto は文句なし。3 本と Electric・Bass・Macaron のためのファンク Strut.RPP を加えた。
 
 ## Saxophone の Baritone（2026-12-28）
 
