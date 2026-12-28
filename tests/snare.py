@@ -11,7 +11,7 @@ from rendered import render
 
 rate = int(sys.argv[1]) if len(sys.argv) > 1 else 48000
 ON, OFF = 0x90, 0x80
-STYLES = dict(funk='255 45 40 57 60 -12', jazz='227 0 50 50 50 -12', pop='218 15 45 35 35 -12', deep='150 15 60 35 35 -12')
+STYLES = dict(funk='255 40 45 60 60 100 -12', jazz='227 0 50 50 50 30 -12', pop='218 10 55 25 45 60 -12', deep='150 10 60 5 40 40 -12')
 
 
 def play(setting, blows, length):
@@ -48,11 +48,12 @@ for name, setting in STYLES.items():
     steps = [level(track, 0.1+i, 0.3+i) for i in range(3)]
     print(f'{name}: velocity 20/60/127 {steps[0]:.0f} {steps[1]:.0f} {steps[2]:.0f} dB, 0.8 s later '
           f'{level(track, 2.9, 3):.0f} dB, another key {level(track, 3.2, 4):.0f} dB, peak {max(map(abs, track)):.2f}')
-    assert steps[1]-steps[0] > 4 and steps[2]-steps[1] > 4
+    # From a touch that hardly sounds to a blow with the whole arm.
+    assert steps[1]-steps[0] > 15 and steps[2]-steps[1] > 12
     assert level(track, 3.2, 4) < -60
 
 # The wires answer the stick a few milliseconds late and go on after it has gone.
-loose, bare = (play(f'227 0 {wires} 50 50 -12', [(0.1, 110, 38)], 1) for wires in (50, 0))
+loose, bare = (play(f'227 0 {wires} 50 50 0 -12', [(0.1, 110, 38)], 1) for wires in (50, 0))
 late = [hiss(track, 0.12, 0.16) for track in (loose, bare)]
 print(f'Buzz 20 ms after the blow with and without wires: {late[0]:.0f}/{late[1]:.0f} dB')
 assert late[0] > late[1]+8
@@ -61,14 +62,21 @@ soft, hard = (play(STYLES['jazz'], [(0.1, v, 38)], 1) for v in (30, 127))
 share = [hiss(track, 0.12, 0.16)-level(track, 0.1, 0.16) for track in (soft, hard)]
 print('Share of buzz, soft/hard: {:.1f}/{:.1f} dB'.format(*share))
 assert share[0] > share[1]-2
-slack, tight = (play(f'227 0 50 {tension} 50 -12', [(0.1, 110, 38)], 1) for tension in (0, 100))
+slack, tight = (play(f'227 0 50 {tension} 50 0 -12', [(0.1, 60, 38)], 3) for tension in (0, 100))
 fall = [hiss(track, 0.25, 0.3)-hiss(track, 0.12, 0.16) for track in (slack, tight)]
 print('Tension 0/100, buzz 0.13 s later: {:.0f}/{:.0f} dB'.format(*fall))
 assert fall[0] > fall[1]+6
+assert level(tight, 2.5, 3) < -100, 'wires at rest must be silent'
+
+# The rim wakes the shell, which sings above the lowest swing of the skin and rings longer.
+middle, rim = (play('227 0 50 50 50 0 -12', [(0.1, 110, key)], 1) for key in (38, 40))
+rings = [max(tone(track, 0.2, 480*2**(i/24), 0.2) for i in range(30))/tone(track, 0.1, 227) for track in (middle, rim)]
+print(f'Rim against middle, 480 to 1100 Hz after 0.1 s: {20*math.log10(rings[1]/rings[0]):.0f} dB more')
+assert rings[1] > 2*rings[0]
 
 found = []
 for tune in (150, 300):
-    track = play(f'{tune} 10 0 50 20 -12', [(0.1, 100, 38)], 0.5)
+    track = play(f'{tune} 10 0 50 20 0 -12', [(0.1, 100, 38)], 0.5)
     found.append(max((tone(track, 0.12, 100*2**(i/12)), 100*2**(i/12)) for i in range(28))[1])
 print('Tune 150/300 sounds at {:.0f}/{:.0f} Hz'.format(*found))
 assert 0.8 < math.log2(found[1]/found[0]) < 1.2
@@ -78,7 +86,7 @@ quick = play(STYLES['jazz'], [(0.1+0.06*i, 90, 38) for i in range(32)], 4)
 steps = [level(quick, 0.1+0.06*i, 0.16+0.06*i) for i in range(32)]
 print(f'32 quick blows: {min(steps):.0f} to {max(steps):.0f} dB, then {level(quick, 3.5, 4):.0f} dB')
 assert max(steps)-min(steps) < 8 and level(quick, 3.5, 4) < steps[-1]-35
-for setting in ('120 0 100 0 0 -24', '400 0 100 100 100 -24', '120 100 0 100 100 -24', '400 100 100 0 0 -24'):
+for setting in ('120 0 100 0 0 100 -24', '400 0 100 100 100 0 -24', '120 100 0 100 100 100 -24', '400 100 100 0 0 0 -24'):
     top = max(map(abs, play(setting, [(0.1, 127, 38), (0.15, 127, 38), (0.6, 1, 38)], 1.2)))
     print(f'{setting}: peak {top:.3f}')
     assert 0.0005 < top
