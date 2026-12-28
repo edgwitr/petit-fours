@@ -77,7 +77,7 @@
 - [ ] Clarinet のキーの音を試聴する。
 - [x] [擦弦の余韻](DEVELOPMENT-HISTORY.md#擦弦の余韻を元に戻して早く消す2026-12-28)は今の長さで決まり。
 - [ ] 管楽器の放射が最初の 1 サンプルを落とす件を、Saxophone 以外でも直す。評価済みの音が動くので、試聴と一緒に進める。
-- [ ] [Bonbon Kick](DEVELOPMENT-HISTORY.md#bonbon-kick2026-12-28) は良い評価だったが、あとから作った太鼓とシンバルに比べて迫力が足りなかった。打撃を録音に合わせて作り直し、試聴待ち。
+- [x] [Bonbon Kick](DEVELOPMENT-HISTORY.md#bonbon-kick2026-12-28) は良い評価だったが、あとから作った太鼓とシンバルに比べて迫力が足りなかった。打撃を録音に合わせて作り直し、試聴で合格。
 - [x] [Bonbon Snare](DEVELOPMENT-HISTORY.md#bonbon-snare2026-12-28) は「史上最高傑作」の評価で完了。37 番のクローズドリムショットも試聴に合格。
 - [x] [Bonbon Hat](DEVELOPMENT-HISTORY.md#bonbon-hat2026-12-28) は 12 回の試聴で合格。録音にある、シンバル本体が揺れることによる数 Hz の大きなうねりは、必要になったら加える。
 - [x] [Bonbon Cymbal](DEVELOPMENT-HISTORY.md#bonbon-cymbal2026-12-28) はライドとクラッシュが試聴で合格。気になる点が出たら直す。
