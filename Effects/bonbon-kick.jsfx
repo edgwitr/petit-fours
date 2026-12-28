@@ -16,35 +16,36 @@ import midi.jsfx-inc
 import bank.jsfx-inc
 import strike.jsfx-inc
 import membrane.jsfx-inc
+import air.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
 out_pin:Right
 
 // Key 36 lets the beater bounce, 35 leaves it pressed into the skin.
-// One drum with two skins. A felt beater sinks into the first, the air inside passes the
-// blow on to the front one. There is a single drum, so a new blow meets the skin that still rings.
+// One drum with two skins, so a new blow meets the skins that still ring. A swing that moves
+// a whole skin one way gives its energy to the air at once. One that splits the skin into
+// halves and quarters is weak, but the air takes little from it and it stays.
 @init
 pf_midi_init(1,16,0);
-heads=48; strike_init(heads,0.2,0.0000001); bank_room(q=pf_reserve(8),heads);
-w=sound; w[1]=q; membrane_init(heads); beater=0.12; stay=1; seen=tap=tap_1=tap_2=push_1=push_2=0;
-level_rate=pf_slew(0.01); level=pf_gain(slider6);
-board_init(40);
-function kick_build(hz) local(k,f,a,b,c,low,high,part,loss,gain,phi,live,part_out) (
-  bank_clear(q,heads); live=0.01*slider3; built=hz;
-  // The air ties the lowest swing of both skins together: once with each other, once against.
-  a=hz*hz; b=a*1.35; c=sqr(75*live);
-  low=0.5*(a+b)+c-sqrt(sqr(0.5*(a-b))+c*c); high=a+b+2*c-low;
-  part=c>0 ? sqr(c)/(sqr(c)+sqr(a+c-low)) : 1;
-  k=0;
+heads=80; one=heads/2; strike_init(heads,0.2,0.0000001); bank_room(q=pf_reserve(8),heads);
+w=sound; w[1]=q; membrane_init(one); beater=0.12; stay=1; seen=push_1=push_2=click=burst=wash=fine_1=fine_2=coarse_1=0; shell=45;
+level_rate=pf_slew(0.01); level=pf_gain(slider6); air_init(0.6);
+board_init(24);
+// The air inside ties the lowest swings of the two skins into a pair. The upper one pumps the
+// drum in and out and fades like every other swing of a whole skin.
+function kick_build(hz) local(k,m,f,loss,phi,rad,front) (
+  bank_clear(q,heads); built=hz; k=0;
   loop(heads,
-    k==1 ? (f=sqrt(high); gain=(1-part)*1.4;) : (
-      f=k ? hz*zeros[k-1]/2.405 : sqrt(low); gain=k ? 1 : part;
+    front=k>=one; m=front ? k-one : k; phi=shapes[m];
+    k==0 ? (f=hz; loss=60/ring; rad=1+live;) :
+    k==one ? (f=hz*(1.55+0.25*live); phi=1.4*shapes[0]; loss=pump*(f/63)^0.7; rad=0.9;) : (
+      f=hz*zeros[m]/2.405*(front ? 1.13 : 1)*(1+0.02*scatter(k,5));
+      lines[m] ? (loss=60/stand*(f/100)^1.3*2^(1.6*scatter(k,6)-0.8); rad=split*(front ? 0.2+0.3*live : 1);)
+      : (loss=pump*(f/63)^0.7; rad=front ? 0.5*live+0.1 : 0.8;);
+      rad*=min(1,(300/f)^0.5);
     );
-    phi=k<2 ? shapes[0]*sqrt(gain) : shapes[k-1];
-    loss=60/(ring*stay)*(1+0.5*muffle*(k>1))*(max(f,40)/80)^(0.35+0.25*muffle);
-    part_out=(k>1 && lines[k-1] ? 0.7 : 1)/(1+(f/110)^0.7);
-    bank_mode(q,k,f,loss*2^(k>2 ? 1.2*scatter(k,6)-0.6 : 0),phi*part_out,phi/(part_out*mass*2*$pi*f),0);
+    bank_mode(q,k,f,loss/stay,phi*rad,phi/(rad*mass*2*$pi*f),0);
     k+=1;
   );
 );
@@ -57,18 +58,21 @@ function kick_strike(v) local(i,s,t) (
     w[3]=w[5]=bank_read(q,s,heads,at);
   );
   w[2]=w[8]=1; w[6]=w[7]=0; w[4]=0.3+4.2*v;
-  w[10]=3.2-0.007*slider4; w[11]=beater; w[9]=felt_for(0.016*exp(-0.03*slider4),beater,w[10]);
-  tap=tap_gain*v; w[12]=0.05*slider5*v; built=0;
+  w[10]=3.2-0.007*slider4; w[11]=beater; w[9]=felt_for(0.012*exp(-0.03*slider4),beater,w[10]);
+  rub=1.2*v^1.5; click+=snap*rub; burst+=scrape*rub; wash+=0.4*scrape*rub; w[12]=0.05*slider5*v; built=0;
 );
 
 @slider
-// A hard beater wakes the shell by itself, so less of its force has to go there.
-knock=150000*10^(-0.013*slider4); muffle=0.01*slider2; tap_gain=55*10^(0.007*slider4); tap_soft=pf_lowpass(300+50*slider4); push_rate=pf_lowpass(0.7*slider1); tuned=slider1; mass=1.5; ring=1.1*0.07^muffle;
-membrane_strike(heads,0.22);
+knock=90000*10^(-0.009*slider4); muffle=0.01*slider2; live=0.01*slider3; tuned=slider1; mass=1.8; pump=800; split=0.7;
+ring=0.65*0.14^muffle; stand=1.4*0.2^muffle; push_rate=pf_lowpass(0.7*slider1);
+scrape=3*10^(0.003*slider4); fine=pf_lowpass(1900*4^(0.01*slider4)); coarse=pf_lowpass(500);
+snap=2.5*10^(0.01*slider4); click_fall=10^(-60/20/srate/0.04);
+burst_fall=10^(-60/20/srate/0.17); wash_fall=10^(-60/20/srate/0.7);
+membrane_strike(one,0.22);
 k=0; hz=170;
-loop(40,
-  board_mode(k,min(hz,0.47*srate),150+0.1*hz+250*muffle,hz<0.45*srate ? 0.00008*(0.4+1.2*scatter(k,3))*(k%2 ? -1 : 1)*(hz/1500)^2/(1+(hz/3500)^3) : 0,2*$pi*scatter(k,4));
-  hz*=1.1+0.02*scatter(k,1); k+=1;
+loop(24,
+  board_mode(k,hz,150+0.1*hz+150*muffle,0.0001*(0.4+1.2*scatter(k,3))*(k%2 ? -1 : 1)*(hz/1000)^0.4,2*$pi*scatter(k,4));
+  hz*=1.085+0.02*scatter(k,1); k+=1;
 );
 kick_build(tuned);
 
@@ -83,15 +87,18 @@ p=0; p[3]!=seen ? (seen=p[3]; stay=p[1]==35 ? 0.4 : 1; p[1]==35 || p[1]==36 ? ki
 w[2] ? strike_blow(w);
 x=bank_read(q,w+16+span,w[0],at);
 w[2] ? x+=mem_multiply_sum(w+16,q[3]+span-1-at,at+1);
-// The nap of the felt slaps the skin before the beater sinks in.
-tap_1+=tap_soft*(tap-tap_1); tap_2+=tap_soft*(tap_1-tap_2); tap=0;
 // A slow push moves no air. Only what swings is heard.
 push_1+=push_rate*(x-push_1); x-=push_1; push_2+=push_rate*(x-push_2); x-=push_2;
-board_tick(knock*(w+16)[at]+tap_2) ? (
+// The finest ripples are too many to count. They rustle, first loud under the beater, then on.
+noise=(rand(2)-1)*sqrt(srate/48000)*(click+burst+wash); click*=click_fall; burst*=burst_fall; wash*=wash_fall;
+fine_1+=fine*(noise-fine_1); fine_2+=fine*(fine_1-fine_2); coarse_1+=coarse*(fine_2-coarse_1);
+x+=0.05*(fine_2-coarse_1);
+turned=board_tick(knock*(w+16)[at]+shell*x); left+=x; right+=x; air_tick();
+turned ? (
   strike_turn(w); w[12]*=relax;
   hz=tuned*pf_semitones(w[12]); abs(hz/built-1)>0.001 ? kick_build(hz);
 );
-spl0=(x+left)*level; spl1=(x+right)*level;
+spl0=left*level; spl1=right*level;
 
 @gfx 604 220
 ui_begin(604,220,"KICK","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);

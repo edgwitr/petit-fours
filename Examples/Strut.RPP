@@ -6375,7 +6375,7 @@
     PEAKCOL 20811515
     SEL 0
     NAME "Kick"
-    VOLPAN 2.5119 0 -1 -1 1
+    VOLPAN 1.1220 0 -1 -1 1
     ISBUS 0 0
     NCHAN 2
     MAINSEND 1 0

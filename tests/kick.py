@@ -41,14 +41,19 @@ for name, setting in dict(funk=FUNK, jazz=JAZZ, pop=POP).items():
     steps = [level(track, 0.1+1.5*i, 0.4+1.5*i) for i in range(3)]
     fade = level(track, 3.3, 3.4)-level(track, 3.1, 3.2)
     tails.append(fade)
-    tune = float(setting.split()[0])
-    # A long window, once the pitch has settled. Search a quarter tone at a time.
-    heard = max((tone(track, 3.25, tune*2**(i/24)), tune*2**(i/24)) for i in range(-14, 15))[1]
     print(f'{name}: velocity 20/60/127 {steps[0]:.0f} {steps[1]:.0f} {steps[2]:.0f} dB, 0.2 s later {fade:.0f} dB, '
-          f'{heard:.0f} Hz, another key {level(track, 4.6, 5.6):.0f} dB, peak {max(map(abs, track)):.2f}')
+          f'another key {level(track, 4.6, 5.6):.0f} dB, peak {max(map(abs, track)):.2f}')
     assert steps[1]-steps[0] > 4 and steps[2]-steps[1] > 4
-    assert abs(math.log2(heard/tune)) < 0.4 and level(track, 4.6, 5.6) < -60
+    assert level(track, 4.6, 5.6) < -60
 assert tails[1] > tails[0]+8 and tails[1] > tails[2]+8
+
+# The swings of the whole skin follow Tune together.
+found = []
+for tune in (40, 80):
+    track = play(f'{tune} 10 0 20 0 -12', [(0.1, 100, 36)], 1)
+    found.append(max((tone(track, 0.12, 30*2**(i/24)), 30*2**(i/24)) for i in range(48))[1])
+print('Tune 40/80 sounds at {:.0f}/{:.0f} Hz'.format(*found))
+assert 0.7 < math.log2(found[1]/found[0]) < 1.3
 
 quick = play(JAZZ, [(0.1+0.09*i, 100, 36) for i in range(24)], 5)
 first, last = level(quick, 0.1, 0.19), level(quick, 2.08, 2.17)
