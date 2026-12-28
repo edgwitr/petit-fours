@@ -1,7 +1,8 @@
 // Shared player for the wind instruments: breath, tongue, vibrato, slurs and the
 // air around the tone. Import math, osc, voice, midi, waveguide and bank first.
 // The host sets unrest, how much the fast shiver of the breath reaches the tone,
-// wind_drift, how much the pitch wanders, wind_scoop, how far below it a note starts, and
+// wind_drift, how much the pitch wanders, wind_scoop, how far below it a note starts,
+// wind_hold, how much breath it holds back there, and
 // wind_rush and wind_chiff, how loud the air in the pipe is and how much it bursts.
 // wind_keys is how loud the pads are when they slap on their holes, 0 for an instrument without.
 // one_pipe=1 when a tongued note takes over the pipe that still rings, as on a real
@@ -70,9 +71,10 @@ function wind_begin(p,w) local(q,z,from,last,line,slur) (
     w[9]=100*pf_gesture(p[2],3,slider2*0.01); w[10]=100*pf_gesture(p[2],4,slider3*0.01);
     w[12]=pf_gesture(p[2],1,0.88);
   );
-  // The note speaks a little below its pitch and below full strength, never twice the same.
+  // The note speaks a little below its pitch, never twice the same.
   one_pipe && !slur ? w[39]=wind_scoop*(rand(1)+rand(1));
-  wind_keys ? wind_finger(from ? 17.3*abs(log(pf_pitch(p)*w[37])) : 0);
+  // After a rest the fingers are already in place, and on a repeated note they stay there.
+  wind_keys && from ? (line=17.3*abs(log(pf_pitch(p)*w[37])); line>0.5 ? wind_finger(line););
   w[1]=p[3]; w[4]=0; wind_pressed=wind_clock;
 );
 // Sets breath, period, puff (tongue transient) and air (noise),
@@ -88,7 +90,7 @@ function wind_tick(p,w) local(ch,goal,shake,hit,settle) (
   shake=w[8]*sin(2*$pi*w[7]);
   // Between tongued notes the breath stays up, so the tone is back at once.
   settle=one_pipe ? exp(-w[5]*22)*(1-0.7*w[31]) : 0;
-  goal=p[0]==4 ? 0 : p[4]*p[4]*w[12]*(1-0.35*settle);
+  goal=p[0]==4 ? 0 : p[4]*p[4]*w[12]*(1-wind_hold*settle);
   w[38] ? (w[5]>0.012 ? w[38]=0 : w[3]+=2*layer_slew*(0.4*goal-w[3]);) :
   w[3]+=(goal>w[3] ? min(1,wind_rise*(1+(one_pipe ? 1.5 : 3)*w[6]+4*w[31])) : wind_fall)*(goal-w[3]);
   puff=w[6]*exp(-w[5]*70);

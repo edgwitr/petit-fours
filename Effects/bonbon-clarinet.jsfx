@@ -28,7 +28,7 @@ out_pin:Right
 // The reed closes against the mouthpiece as the bore pulls on it. Blowing harder
 // makes it beat, and the tone gains its upper partials.
 @init
-unrest=0.1; wind_rush=0.012; wind_chiff=40; one_pipe=1; wind_keys=0.15; wind_scoop=0.007; wind_drift=0.2; wind_init(1,1); air_init(0.5);
+unrest=0.1; wind_rush=0.012; wind_chiff=40; one_pipe=1; wind_keys=0.15; wind_scoop=0.007; wind_hold=0.35; wind_drift=0.2; wind_init(1,1); air_init(0.5);
 vibrato_swell=0.12; vibrato_cents=8; reed=pf_lowpass(3000); holes=pf_lowpass(1000); reed_lag=0.3+0.0000192*srate;
 small=pf_lowpass(1000); boom=0;
 curve=pf_reserve(9); mem_set_values(curve,-10.9,-1.8,10.6,12.4,4.2,-1.2,2.7,-0.3,-1.8);

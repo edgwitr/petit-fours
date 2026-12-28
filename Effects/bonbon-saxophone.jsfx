@@ -6,7 +6,7 @@ tags: instrument conical reed
 control(1,"Breath (%)",50,0,100,1,"");
 control(2,"Reed (%)",50,0,100,1,"");
 control(3,"Growl (%)",0,0,100,1,"");
-control(4,"Attack (ms)",35,5,500,1,":log");
+control(4,"Attack (ms)",20,5,500,1,":log");
 control(5,"Release (ms)",80,20,1000,1,":log");
 control(6,"Level (dB)",-12,-48,0,1,"");
 control(7,"Vibrato (%)",35,0,100,1,"");
@@ -31,7 +31,7 @@ out_pin:Right
 // one as long as the missing tip. Both return the wave inverted, so all partials sound
 // and the pressure drops once a period for as long as a trip through the tip.
 @init
-unrest=0.05; wind_rush=0.03; wind_chiff=15; one_pipe=1; wind_scoop=0.01; wind_drift=0.4; wind_keys=1; wind_init(2,1); air_init(0.35);
+unrest=0.05; wind_rush=0.03; wind_chiff=8; one_pipe=1; wind_scoop=0.004; wind_hold=-0.1; wind_drift=0.4; wind_keys=1; wind_init(2,1); air_init(0.35);
 // The player stands almost still. Swaying more would give every note another set of partials.
 air_sway*=0.2;
 vibrato_swell=0.15; vibrato_cents=22; reed=pf_lowpass(3600); reed_lag=0.39+0.000033*srate;
