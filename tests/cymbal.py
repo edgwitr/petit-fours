@@ -45,11 +45,11 @@ for name, setting in STYLES.items():
     assert steps[1]-steps[0] > 15 and steps[2]-steps[1] > 12 and share[2] > share[0]+3
 assert level(play(STYLES['jazz'], [(0.1, 127, 60)], 0.6), 0.1, 0.6) < -100
 
-# The bell has its weight around 2 to 6 kHz, so the very top has a smaller share. Wash and Ring both make the end longer.
-bow, bell = (play(STYLES['jazz'], [(0.1, 100, key)], 0.6) for key in (51, 53))
-share = [hiss(track, 0.2, 0.5)-level(track, 0.2, 0.5) for track in (bow, bell)]
-print('Share of highs, bow/bell: {:.1f}/{:.1f} dB'.format(*share))
-assert share[1] < share[0]-1
+# The bell dies sooner than the bow. Wash and Ring both make the end longer.
+bow, bell = (play(STYLES['jazz'], [(0.1, 100, key)], 1.3) for key in (51, 53))
+falls = [hiss(track, 0.11, 0.2)-hiss(track, 0.6, 0.9) for track in (bow, bell)]
+print('Highs lost in half a second, bow/bell: {:.1f}/{:.1f} dB'.format(*falls))
+assert falls[1] > falls[0]+1
 dry, washed, ringing = (play(f'20 {wash} {ring} 50 -12', [(0.1, 110, 51)], 2.6) for wash, ring in ((0, 30), (100, 30), (0, 90)))
 ends = [hiss(track, 2, 2.5)-hiss(track, 0.1, 0.3) for track in (dry, washed, ringing)]
 print('Highs two seconds later, dry/wash/ring: {:.0f}/{:.0f}/{:.0f} dB'.format(*ends))

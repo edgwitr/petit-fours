@@ -81,6 +81,7 @@
 - [x] [Bonbon Snare](DEVELOPMENT-HISTORY.md#bonbon-snare2026-12-28) は「史上最高傑作」の評価で完了。スティックを寝かせて縁だけを叩く音はまだない。
 - [x] [Bonbon Hat](DEVELOPMENT-HISTORY.md#bonbon-hat2026-12-28) は 12 回の試聴で合格。録音にある、シンバル本体が揺れることによる数 Hz の大きなうねりは、必要になったら加える。
 - [ ] [Bonbon Cymbal](DEVELOPMENT-HISTORY.md#bonbon-cymbal2026-12-28) のライドは試聴待ち。
+- [ ] 旧音を守るために残した非効率な実装を見直す。まず Bonbon Hat に、まとめて進める幅 64 とモード数の削減を試す。ほかの生楽器も同じ目で点検する。
 - [ ] 生のドラムの続き。同じ板で Crash、そのあと Snare の 37 番にクローズドリムショット。
 - [ ] 次の楽器の候補にハンマーダルシマー。
 - [ ] [Cello の噛みと引き継ぎ](DEVELOPMENT-HISTORY.md#cello-の噛みと引き継ぎ2026-12-26)は、CC なしの PreludePlain で目標の 70 点。全 CC の Prelude は採点待ち。
