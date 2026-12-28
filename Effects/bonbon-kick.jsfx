@@ -33,7 +33,7 @@ pf_midi_init(1,16,0);
 heads=80; one=heads/2; strike_init(heads,0.14,0.0000001); bank_room(q=pf_reserve(8),heads);
 w=sound; w[1]=q; membrane_init(one); beater=0.12; stay=1; seen=push_1=push_2=burst=wash=fine_1=fine_2=coarse_1=0; shell=30;
 level_rate=pf_slew(0.01); level=pf_gain(slider6); air_init(0.45);
-board_init(24);
+board_init(40);
 function kick_build() local(k,m,f,loss,phi,rad,front) (
   bank_clear(q,heads); k=0;
   loop(heads,
@@ -41,9 +41,8 @@ function kick_build() local(k,m,f,loss,phi,rad,front) (
     k==0 ? (f=slider1; loss=60/ring; phi=rad=1;) :
     k==one ? (f=slider1*2.94; loss=60/0.088; phi=1.13; rad=-0.0184*max(1,slider5);) : (
       f=slider1*zeros[m]/2.405*(front ? 1.13 : 1)*(1+0.02*scatter(k,5));
-      lines[m] ? (loss=60/stand*(f/100)^1.3*2^(1.6*scatter(k,6)-0.8); rad=split*(front ? 0.3+0.7*live : 1)*(scatter(k,13)<0.5 ? -1 : 1);)
+      lines[m] ? (loss=60/stand*(f/150)^0.2*2^(1.6*scatter(k,6)-0.8); rad=split*(front ? 0.3+0.7*live : 1)*(scatter(k,13)<0.5 ? -1 : 1)*sqr(f/90)/(1+(f/190)^4);)
       : (loss=800*(f/63)^0.7; rad=-0.14*(front ? 0.5*live+0.1 : 1););
-      rad*=min(1,(300/f)^0.5);
     );
     bank_mode(q,k,f,loss/stay,phi*rad,phi/(rad*mass*2*$pi*f),0);
     k+=1;
@@ -64,14 +63,14 @@ function kick_strike(v) local(i,s,t) (
 
 @slider
 knock=250000*10^(-0.009*slider4); muffle=0.01*slider2; live=0.01*slider3; mass=2.3; split=0.06;
-ring=0.4*0.12^muffle; stand=1.6*0.18^muffle; push_rate=pf_lowpass(1.25*slider1);
-scrape=1.5*10^(0.014*slider4); fine=pf_lowpass(1900*4^(0.01*slider4)); coarse=pf_lowpass(500);
-burst_fall=10^(-60/20/srate/0.1); wash_fall=10^(-60/20/srate/0.7);
+ring=0.2*0.3^muffle; stand=1.3*0.3^muffle; push_rate=pf_lowpass(1.25*slider1);
+scrape=1.5*10^(0.014*slider4); fine=pf_lowpass(1900*4^(0.01*slider4)); coarse=pf_lowpass(300);
+burst_fall=10^(-60/20/srate/0.1); wash_fall=10^(-60/20/srate/0.9);
 membrane_strike(one,0.22,-0.0036);
-k=0; hz=170;
-loop(24,
-  board_mode(k,hz,150+0.1*hz+150*muffle,0.00015*(0.4+1.2*scatter(k,3))*(k%2 ? -1 : 1)*(hz/1000)^1.2,2*$pi*scatter(k,4));
-  hz*=1.085+0.02*scatter(k,1); k+=1;
+k=0; hz=300;
+loop(40,
+  board_mode(k,hz,60/stand*(hz/150)^0.2*2^(1.6*scatter(k,5)-0.8),0.0006*(0.6+0.8*scatter(k,3))*(k%2 ? -1 : 1)*(hz/1000)^2.5/(1+(hz/1200)^2),2*$pi*scatter(k,4));
+  hz*=1.045+0.02*scatter(k,1); k+=1;
 );
 kick_build();
 

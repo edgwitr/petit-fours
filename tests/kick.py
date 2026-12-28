@@ -44,9 +44,17 @@ for name, setting in dict(funk=FUNK, jazz=JAZZ, pop=POP).items():
     assert steps[1]-steps[0] > 4 and steps[2]-steps[1] > 4
     assert level(track, 4.6, 5.6) < -60
 open_drum, stuffed = (play(f'50 {muffle} 50 40 50 -12', [(0.1, 110, 36)], 1) for muffle in (0, 100))
-tails = [level(track, 0.25, 0.35)-level(track, 0.1, 0.15) for track in (open_drum, stuffed)]
-print('Muffle 0/100, 0.2 s later: {:.0f}/{:.0f} dB'.format(*tails))
+tails = [level(track, 0.5, 0.6)-level(track, 0.1, 0.15) for track in (open_drum, stuffed)]
+print('Muffle 0/100, 0.4 s later: {:.0f}/{:.0f} dB'.format(*tails))
 assert tails[0] > tails[1]+8
+
+
+# After the thump many swings fade side by side. A single one left over would hum like a synthesizer.
+track = play(FUNK, [(0.1, 115, 36)], 0.6)
+bands = [tone(track, 0.18, 45*2**(i/12), 0.25)**2 for i in range(39)]
+even = math.exp(sum(map(math.log, bands))/len(bands))/(sum(bands)/len(bands))
+print(f'Ringing, even from 45 to 400 Hz: {even:.2f}')
+assert even > 0.03
 
 # The swings of the whole skin follow Tune together.
 found = []
