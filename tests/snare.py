@@ -85,6 +85,12 @@ rung, stopped = (play('150 0 0 50 50 0 -12', [(0.1, 110, 38)]+more, 1) for more 
 print(f'Hand on a ringing skin: {level(stopped, 0.2, 0.3)-level(rung, 0.2, 0.3):.0f} dB')
 assert level(stopped, 0.2, 0.3) < level(rung, 0.2, 0.3)-10
 
+# A click right after a blow, while that stick still sinks in, must not be thrown back by it.
+# Two sounds at once add up to twice the peak at most.
+near = [max(map(abs, play('227 0 50 50 50 50 -12', [(0.1, 110, 38), (0.1+gap, 96, 37)], 0.4))) for gap in (0.0011, 0.0021, 0.0032)]
+print(f'Closed rimshot 1 to 3 ms after a blow: peak {max(near):.2f}, the blow alone {max(map(abs, blow)):.2f}')
+assert max(near) < 2*max(map(abs, blow))
+
 found = []
 for tune in (150, 300):
     track = play(f'{tune} 10 0 50 20 0 -12', [(0.1, 100, 38)], 0.5)

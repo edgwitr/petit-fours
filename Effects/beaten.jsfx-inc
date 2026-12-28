@@ -9,11 +9,10 @@ function beaten_init(modes,loss) (
 // The stick sets off from where the skin is at this moment.
 function beaten_strike(speed,stick,felt,exponent,rough) local(i,s,t) (
   s=w+16+span; memset(s+2*w[0],0,2*(heads-w[0])); w[0]=heads;
-  !w[2] ? (
-    t=s+2*heads; i=0;
-    loop(heads,t[0]=s[0]*q[5][i]; t[1]=s[1]*q[5][i]; t+=2; s+=2; i+=1;);
-    w[3]=w[5]=bank_read(q,s,heads,at);
-  );
+  // The new stick starts on top of whatever it meets now, also when the last one still sinks in.
+  t=s+2*heads; i=0;
+  loop(heads,t[0]=s[0]*q[5][i]; t[1]=s[1]*q[5][i]; t+=2; s+=2; i+=1;);
+  w[3]=w[5]=bank_read(q,s,heads,at)+mem_multiply_sum(w+16,q[4]+span-1-at,at);
   w[2]=w[8]=1; w[6]=w[7]=0; w[4]=speed; w[9]=felt; w[10]=exponent; w[11]=stick; rub=rough;
 );
 // Returns the swing of the skin and leaves its rustle in noise. shortest is the least contact.
