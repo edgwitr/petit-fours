@@ -11,7 +11,7 @@ function corner(points,most,hz) local(i) (
 // swing loses its place a little at random and stands for its neighbours. More than a little
 // of it sounds like a synthesizer.
 function stray(y,by) local(re,keep) (
-  keep=1-0.5*by*by; rand(2)<1 ? by=-by; re=y[0];
+  keep=sqrt(1-by*by); rand(2)<1 ? by=-by; re=y[0];
   y[0]=keep*re-by*y[1]; y[1]=keep*y[1]+by*re;
 );
 function plate_stray(y,count,modes,blur) local(k,by) (
