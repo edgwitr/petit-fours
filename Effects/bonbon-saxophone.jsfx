@@ -11,7 +11,7 @@ control(5,"Release (ms)",80,20,1000,1,":log");
 control(6,"Level (dB)",-12,-48,0,1,"");
 control(7,"Vibrato (%)",35,0,100,1,"");
 control(8,"Tongue (%)",40,0,100,1,"");
-control(9,"Instrument",0,0,1,1,"{Alto,Tenor}");
+control(9,"Instrument",0,0,2,1,"{Alto,Tenor,Baritone}");
 control(10,"Tone (%)",50,0,100,1,"");
 ?>
 import math.jsfx-inc
@@ -39,14 +39,15 @@ curve=pf_reserve(9); board_init(58); hum=boom=heard=0; gruff=1; rag=rough=0; rag
 kind=-1;
 
 @slider
-// The tenor is longer by a fourth. Its body answers around 1 kHz, where the
-// alto is hollow like an open vowel and answers above 2 kHz instead. The higher the note,
-// the darker both come out, or their tops would open up like a trumpet.
+// The tenor is longer than the alto by a fourth, the baritone by an octave. The tenor's body
+// answers around 1 kHz, where the alto is hollow like an open vowel and answers above 2 kHz
+// instead. The baritone holds back its middle and needs more breath to turn bright. The higher
+// the note, the darker all come out, or their tops would open up like a trumpet.
 // Tone moves that darkening, and tips the body around 700 Hz.
-size=slider9 ? 4/3 : 1; tip_time=0.00082*srate*size;
+size=slider9==2 ? 2 : slider9 ? 4/3 : 1; tip_time=0.00082*srate*size;
 10*slider10+slider9!=kind ? (
-  kind=10*slider10+slider9; bare=slider9 ? 0 : 0.5; shade=0.016*(100-slider10);
-  slider9 ? mem_set_values(curve,8,10,6,3,6,14,5,-5,-11) : mem_set_values(curve,4,8,9,8,1,11,9,-1,-9);
+  kind=10*slider10+slider9; bare=slider9 ? 0 : 0.5; shade=0.016*(100-slider10); edge=slider9==2 ? 0.33 : 1;
+  slider9==2 ? mem_set_values(curve,5,8,5,-1,0,17,13,1,-6) : slider9 ? mem_set_values(curve,8,10,6,3,6,14,5,-5,-11) : mem_set_values(curve,4,8,9,8,1,11,9,-1,-9);
   k=0; loop(9,curve[k]+=0.03*(slider10-50)*(k-3.5); k+=1;);
   wind_radiate(58);
 );
@@ -89,7 +90,7 @@ loop(voices,
     // What rings inside the pipe gets out. The alto adds some of the bare puffs of its reed.
     // Blown softly, the wave loses its edges.
     x=w[22]-(0.5-0.2*bare)*tip+bare*flow;
-    w[19]+=min(1,(500+7000*breath^1.5)*min(1,period*165/srate)^shade*2*$pi/srate)*(x-w[19]);
+    w[19]+=min(1,edge*(500+7000*breath^1.5)*min(1,period*165/srate)^shade*2*$pi/srate)*(x-w[19]);
     sum+=w[19]*0.52*breath^0.65+0.42*size*rush*min(1,3*open);
   );
   p+=stride; w+=40;
@@ -102,8 +103,9 @@ spl0=left*level; spl1=right*level;
 @gfx 604 260
 strcpy(#ui_hint,"CC1 Vibrato    CC11 Breath    CC16 Tongue    CC17 Reed    CC18 Growl");
 ui_begin(604,260,"SAXOPHONE","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
-ui_choice(9,0,0,14,54,144,"Alto");
-ui_choice(9,1,0,158,54,144,"Tenor");
+ui_choice(9,0,0,14,54,110,"Alto");
+ui_choice(9,1,0,124,54,110,"Tenor");
+ui_choice(9,2,0,234,54,110,"Baritone");
 ui_panel(14,94,576,128);
 <? knob(1,50,158,"Breath","%.0f %%",0); ?>;
 <? knob(2,113,158,"Reed","%.0f %%",0); ?>;
