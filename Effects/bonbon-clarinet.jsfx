@@ -51,7 +51,7 @@ loop(voices,
     back=wind_return(w,max(2,0.5*period-w[14]-reed_lag*(1-0.45*(breath-0.35))));
     // The further the fingers leap, the less of the old wave fits the new pipe. Left in,
     // it would hold a low note on its third partial, a twelfth too high.
-    w[32]>0 ? back*=1-min(1,abs(log(w[33]/w[30])));
+    w[32]>0 ? back*=1-min(1,abs(log(w[33]/w[30])))*4*w[32]*(1-w[32]);
     w[20]+=w[13]*(back-w[20]); back=-0.96*w[20];
     // A short pipe loses more and needs more breath to speak at all.
     press=min(1.1,(0.29+1.8*w[15]+0.48*breath^1.3)*(0.75+0.005*slider1)*min(1,breath*60))+0.004*breath*air+0.15*start;
@@ -66,7 +66,9 @@ loop(voices,
     // The closed pipe cancels the even partials. The open holes hold back only what lies
     // below about 1000 Hz. Above it the puffs of the reed get out directly, even partials included.
     x=flow; x-=w[23]+=holes*(x-w[23]); x-=w[24]+=holes*(x-w[24]); x-=w[25]+=holes*(x-w[25]); x-=w[26]+=holes*(x-w[26]);
-    sum+=(0.5*w[22]+7*breath*x)*min(1,3*breath)*(0.65+0.45*breath)*0.65*(1+sqr(700*period/srate))^0.35+1.3*rush;
+    // Blown softly, the wave loses its edges. Blown hard, it opens up all the way to the loudest note.
+    x=0.5*w[22]+9*w[3]^1.5*x; w[19]+=min(1,(300+9000*w[3]^3)*2*$pi/srate)*(x-w[19]);
+    sum+=w[19]*min(1,3*breath)*(0.65+0.45*breath)*0.65*(1+sqr(700*period/srate))^0.35+1.3*rush;
   );
   p+=stride; w+=40;
 );
