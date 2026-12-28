@@ -74,6 +74,23 @@ rings = [max(tone(track, 0.2, 480*2**(i/24), 0.2) for i in range(30))/tone(track
 print(f'Rim against middle, 480 to 1100 Hz after 0.1 s: {20*math.log10(rings[1]/rings[0]):.0f} dB more')
 assert rings[1] > 2*rings[0]
 
+# In a closed rimshot the stick rings, not the skin, and the hand stops what rang before.
+click, blow = (play('227 0 50 50 50 50 -12', [(0.1, 110, key)], 1) for key in (37, 38))
+stick = [max(tone(track, 0.103, 330*2**(i/48), 0.05) for i in range(-3, 4))/tone(track, 0.103, 227, 0.05) for track in (click, blow)]
+print(f'Closed rimshot: {20*math.log10(stick[0]/stick[1]):.0f} dB more stick against skin than a plain blow, peak {max(map(abs, click)):.2f}')
+assert stick[0] > 4*stick[1] and level(click, 0.3, 0.4) < level(click, 0.1, 0.13)-25
+soft = play('227 0 50 50 50 50 -12', [(0.1, 20, 37)], 0.6)
+assert level(click, 0.1, 0.2)-level(soft, 0.1, 0.2) > 25
+rung, stopped = (play('150 0 0 50 50 0 -12', [(0.1, 110, 38)]+more, 1) for more in ([], [(0.14, 20, 37)]))
+print(f'Hand on a ringing skin: {level(stopped, 0.2, 0.3)-level(rung, 0.2, 0.3):.0f} dB')
+assert level(stopped, 0.2, 0.3) < level(rung, 0.2, 0.3)-10
+
+# A click right after a blow, while that stick still sinks in, must not be thrown back by it.
+# Two sounds at once add up to twice the peak at most.
+near = [max(map(abs, play('227 0 50 50 50 50 -12', [(0.1, 110, 38), (0.1+gap, 96, 37)], 0.4))) for gap in (0.0011, 0.0021, 0.0032)]
+print(f'Closed rimshot 1 to 3 ms after a blow: peak {max(near):.2f}, the blow alone {max(map(abs, blow)):.2f}')
+assert max(near) < 2*max(map(abs, blow))
+
 found = []
 for tune in (150, 300):
     track = play(f'{tune} 10 0 50 20 0 -12', [(0.1, 100, 38)], 0.5)
@@ -87,7 +104,7 @@ steps = [level(quick, 0.1+0.06*i, 0.16+0.06*i) for i in range(32)]
 print(f'32 quick blows: {min(steps):.0f} to {max(steps):.0f} dB, then {level(quick, 3.5, 4):.0f} dB')
 assert max(steps)-min(steps) < 8 and level(quick, 3.5, 4) < steps[-1]-35
 for setting in ('120 0 100 0 0 100 -24', '400 0 100 100 100 0 -24', '120 100 0 100 100 100 -24', '400 100 100 0 0 0 -24'):
-    top = max(map(abs, play(setting, [(0.1, 127, 38), (0.15, 127, 38), (0.6, 1, 38)], 1.2)))
+    top = max(map(abs, play(setting, [(0.1, 127, 38), (0.15, 127, 38), (0.2, 127, 37), (0.6, 1, 38)], 1.2)))
     print(f'{setting}: peak {top:.3f}')
     assert 0.0005 < top
 print(f'Bonbon Snare {rate} Hz: PASS')

@@ -9,7 +9,8 @@ control(3,"Open (%)",60,0,100,1,"");
 control(4,"Ring (%)",50,0,100,1,"");
 control(5,"Stick (%)",50,0,100,1,"");
 control(6,"Edge (%)",50,0,100,1,"");
-control(7,"Level (dB)",-12,-48,0,1,"");
+control(7,"Air (%)",50,0,100,1,"");
+control(8,"Level (dB)",-12,-48,0,1,"");
 ?>
 import math.jsfx-inc
 import voice.jsfx-inc
@@ -31,7 +32,7 @@ out_pin:Right
 // Keys: 42 closed, 46 open, 44 the foot alone. CC4 is the foot: 0 opens and 127 closes key 46.
 @init
 pf_midi_init(1,16,0); seen=0; span=64;
-level_rate=pf_slew(0.01); level=pf_gain(slider7); air_init(0.3);
+level_rate=pf_slew(0.01); level=pf_gain(slider8); air_init(0.3);
 modes=900; low=230; live=modes; q=pf_reserve(8); bank_room(q,modes);
 state=pf_reserve(2*modes); met=pf_reserve(2*low); drive=pf_reserve(span); ringing=pf_reserve(2*modes); place=pf_reserve(modes);
 memset(state,0,2*modes); memset(met,0,2*low); memset(drive,0,span);
@@ -110,7 +111,7 @@ closed=0.004*slider2; opened=0.5+0.005*slider3; foot_goal=foot=closed;
 hat_build();
 
 @block
-level_target=pf_gain(slider7);
+level_target=pf_gain(slider8);
 pf_midi_block();
 
 @sample
@@ -139,7 +140,7 @@ sharp_1+=sharp_top*(noise-sharp_1); sharp_2+=sharp_top*(sharp_1-sharp_2); sharp_
 noise=sharp_2-sharp_3; sharp_4+=sharp_low*(noise-sharp_4);
 // Plates that touch grind and sizzle more than they ring. Far apart they hardly meet, and the
 // high swings die away clear.
-x=x*(0.75+0.25*sqr(sqr(wide)))+(1-0.75*sqr(sqr(wide)))*(dull_2-dull_3+noise-sharp_4)+0.06*swing_tick(hole,holes,shut*tip_2+pump)+0.24*swing_tick(ping,pings,tip_2);
+x=x*(0.75+0.25*sqr(sqr(wide)))+(1-0.75*sqr(sqr(wide)))*(dull_2-dull_3+noise-sharp_4)+0.0006*slider7*swing_tick(hole,holes,shut*tip_2+pump)+0.24*swing_tick(ping,pings,tip_2);
 pump=0;
 at+=1; at>=span ? (
   at=0; foot+=(1-exp(-span/srate/0.006))*(foot_goal-foot); abs(foot_goal-foot)<0.0005 ? foot=foot_goal;
@@ -155,13 +156,14 @@ at+=1; at>=span ? (
 left=right=x; air_tick();
 spl0=left*level; spl1=right*level;
 
-@gfx 604 220
-ui_begin(604,220,"HAT","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
-ui_panel(14,56,576,128);
+@gfx 687 220
+ui_begin(687,220,"HAT","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
+ui_panel(14,56,659,128);
 <? knob(1,54,120,"Size","%.1f in",0); ?>;
 <? knob(2,137,120,"Closed","%.0f %%",0); ?>;
 <? knob(3,220,120,"Open","%.0f %%",0); ?>;
 <? knob(4,303,120,"Ring","%.0f %%",0); ?>;
 <? knob(5,386,120,"Stick","%.0f %%",0); ?>;
 <? knob(6,469,120,"Edge","%.0f %%",0); ?>;
-<? knob(7,552,120,"Level","%.0f dB",0); ?>;
+<? knob(7,552,120,"Air","%.0f %%",0); ?>;
+<? knob(8,635,120,"Level","%.0f dB",0); ?>;
