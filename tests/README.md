@@ -42,7 +42,7 @@
 | Kick | `python3 -B tests/kick.py 48000` | REAPER を終了してから実行。ファンク、ジャズ、ポップの強弱、余韻、高さ、連打、つまみの両端での安定を測る |
 | Snare | `python3 -B tests/snare.py 48000` | REAPER を終了してから 1 つずつ実行。強弱、線の音の遅れと長さ、弱い音での線の残り、縁を叩いたときの胴の響き、高さ、連打、つまみの両端での安定を測る |
 | Hat | `python3 -B tests/hat.py 48000` | REAPER を終了してから 1 つずつ実行。強弱、強打ほど増える高音、開き具合ごとの余韻、フットクローズ、44 と CC4 での消音、連打、つまみの両端での安定を測る |
-| Cymbal | `python3 -B tests/cymbal.py 48000` | REAPER を終了してから 1 つずつ実行。強弱、強打ほど増える高音、ボウとベルの違い、エッジの強打で遅れて開く高音、チョーク、余韻、連打の積もり方、つまみの両端での安定を測る |
+| Cymbal | `python3 -B tests/cymbal.py 48000` | REAPER を終了してから 1 つずつ実行。強弱、強打ほど増える高音、ボウとベルの違い、エッジの強打で遅れて開く高音と割れ、チョーク、余韻、連打の積もり方、つまみの両端での安定を測る |
 | Guitar・Harpsichord・管 4 種・Mallet・Drum | `python3 -B tests/voices.py guitar 48000`（`steel`、`harpsichord`、`flute`、`clarinet`、`saxophone`、`tenor`、`brass`、`mallet`、`drum` も） | REAPER を終了してから実行。音程、隣の音との音量差、強弱と明るさ、連打、左右差、余韻、つまみの両端での安定を測る。Guitar は 5 つの弾き方、Hardness、ハーモニクスの音程も比べる。管は CC11 とスラーも見る |
 | Piano | `python3 -B tests/piano.py 48000` | REAPER を終了してから実行。全 88 鍵の音量の揃い、強弱、音程、減衰、連打、ペダルと 70 鍵の発音、ノブの両端での安定を測る |
 | Patisserie の Lua | `lua tests/patch.lua` | 同梱プリセットの往復がバイト単位で一致すること、24 素材、誤記と循環の拒否、書き換え、素材の引き継ぎ、失敗時の復元。REAPER の代わりに保存データだけを持つ模型を使う |

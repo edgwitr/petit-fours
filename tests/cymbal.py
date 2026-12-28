@@ -11,7 +11,7 @@ from rendered import render
 
 rate = int(sys.argv[1]) if len(sys.argv) > 1 else 48000
 ON, OFF = 0x90, 0x80
-STYLES = dict(jazz='20 50 50 50 -12', rock='21 30 35 70 -12', dark='22 65 60 25 -12', dry='20 15 20 55 -12', crash='17 10 50 50 -15')
+STYLES = dict(jazz='20 50 50 50 -12', rock='21 30 35 70 -12', dark='22 65 60 25 -12', dry='20 15 20 55 -12', crash='17 10 50 50 -18')
 
 
 def play(setting, blows, length, gestures=()):
@@ -66,6 +66,15 @@ stick = hiss(hard, 0.1, 0.102)-hiss(hard, 0.11, 0.13)
 print(f'Stick over the first ring: {stick:.1f} dB')
 assert stick > 6
 assert bloom[1] > bloom[0]+1.5 and level(held, 0.7, 0.9) < level(hard, 0.7, 0.9)-30
+
+# At full force the plate cracks: the highs take over within a few hundredths of a second.
+crack = [hiss(track, 0.14, 0.2)-level(track, 0.14, 0.2) for track in (soft, hard)]
+print('Share of highs after 0.05 s, soft/hard: {:.1f}/{:.1f} dB'.format(*crack))
+assert crack[1] > crack[0]+8
+wild = play(STYLES['crash'], [(0.1+0.25*i, 127, 49) for i in range(16)], 5.5)
+steps = [level(wild, 0.1+i, 1.1+i) for i in range(5)]
+print('16 full crashes, second by second:', ' '.join(f'{v:.1f}' for v in steps), 'dB')
+assert max(steps)-steps[0] < 6 and level(wild, 5.2, 5.5) < steps[3]-12
 
 # A pattern builds up a wash that settles, and falls silent in the end.
 quick = play(STYLES['dark'], [(0.1+0.1*i, 100, 51) for i in range(80)], 9)

@@ -32,7 +32,7 @@ domes=52; modes=domes+900; live=modes; q=pf_reserve(8); bank_room(q,modes);
 bow=pf_reserve(span+modes); bell=pf_reserve(span+modes); edge=pf_reserve(span+modes); spot=bow;
 state=pf_reserve(2*modes); plate=state+2*domes; high_first=domes+160; high=state+2*high_first; drive=pf_reserve(span); spray=pf_reserve(modes); burst=pf_reserve(modes);
 memset(state,0,2*modes); memset(drive,0,span);
-at=0; tip_1=tip_2=push=echo=echo_push=shake=stir=before=0; driven=0;
+at=0; tip_1=tip_2=push=echo=echo_push=shake=stir=full=before=0; driven=0;
 // Corner pitches, and there: how strongly each spot is heard in dB, how long it rings in
 // seconds, the same for the dome, and how much of the wash and of the
 // bloom arrives.
@@ -45,7 +45,7 @@ mem_set_values(ring_time,14,9.6,9.6,10,6.6,5.6,3.9,1.75,1.4,1.4,1.2,1.1);
 mem_set_values(dome_loud,-48.5,-48.5,-48.5,-48.5,-53.4,-41.8,-36.9,-32.1,-53,-26.3,-25.5,-38.2);
 mem_set_values(dome_time,2.5,2.5,2.5,2.5,2.2,1.6,1.7,0.9,0.8,0.7,0.8,0.9);
 mem_set_values(wash_loud,-60,-50,-44,-46,-38.5,-28.9,-24.7,-9.1,-19.9,-19,-25,-18);
-mem_set_values(bloom_loud,-90,-90,-80,-52,-37,-20,-13,-16.5,-29,-38,-48,-54);
+mem_set_values(bloom_loud,-92,-92,-82,-54,-39,-22,-15,-18.5,-26,-30,-38,-44);
 // A spot: how a blow is heard while it lasts, then how strongly it stirs each swing.
 function spot_mode(spot,k,gain) local(i,row) (
   spot[span+k]=gain; i=span-1; row=q[1]+2*modes+2*k;
@@ -90,7 +90,7 @@ function cymbal_build() local(k,hz,c,loss,sign,luck) (
     spot_mode(edge,domes+k,sign*10^((between(edge_loud,c,11)+24*luck)/20));
     // What a swing gets from the others is as much as it loses, times its share.
     loss=abs(sign)*sqrt(loss*span/srate)*10^(0.6*luck);
-    spray[domes+k]=loss*10^(between(wash_loud,c,11)/20); burst[domes+k]=loss*10^(between(bloom_loud,c,11)/20);
+    spray[domes+k]=loss*10^(between(wash_loud,c,11)/20); burst[domes+k]=abs(sign)*sqrt(60*span/srate/between(ring_time,c,11))*10^(between(bloom_loud,c,11)/20);
     k+=1;
   );
 );
@@ -105,7 +105,7 @@ function cymbal_strike(speed) (
 
 @slider
 ring=4^(0.02*slider3-1); bright=4^(0.01*slider4-0.5); wash=0.0004*slider2*slider2;
-rough=sqrt(srate/48000); blur=0.134/rough; stir_rise=1-exp(-span/srate/0.03);
+rough=sqrt(srate/48000); blur=0.134/rough; stir_rise=1-exp(-span/srate/0.01);
 cymbal_build();
 
 @block
@@ -126,15 +126,17 @@ drive[at]=tip_2; abs(tip_2)>0.00000001 ? driven=1;
 x=bank_read(q,state,live,at)+mem_multiply_sum(drive,spot+span-1-at,at+1);
 left=right=x+swing_tick(ping,pings,(spot==bow ? 0.32 : spot==bell ? 0.53 : 0.6)*tip_2); air_tick();
 at+=1; at>=span ? (
-  at=0; bank_turn(q,state,live); plate_stray(plate,live-domes,modes,blur);
+  // A plate that swings farther than it is thick loses its pitches: every swing is thrown about, and
+  // the bloom comes at once and up to the top. This is the crack of a full blow.
+  at=0; bank_turn(q,state,live); plate_stray(plate,live-domes,modes,blur*(1+80*full));
   choke=pf_gesture(p[2],6,0); choke>0 ? (keep=exp(-60*choke*choke*span/srate); y=state; loop(2*modes,y[0]*=keep; y+=1;););
   // High swings die first. Nobody needs to turn them until the next blow.
-  stir+=stir_rise*(mem_multiply_sum(plate,plate,high-plate)-stir); passed=0.02*wash*sqrt(stir);
+  stir+=stir_rise*(mem_multiply_sum(plate,plate,high-plate)-stir); passed=0.02*wash*sqrt(stir); full=min(0.12,stir);
   // What goes up is lost below.
-  stir>0.001 ? (keep=1/(1+8*span/srate*stir); y=plate; loop(high-plate,y[0]*=keep; y+=1;););
+  stir>0.001 ? (keep=1/(1+20*span/srate*stir); y=plate; loop(high-plate,y[0]*=keep; y+=1;););
   !driven && passed+stir<0.000001 && live>high_first && abs(state[2*live-2])+abs(state[2*live-1])<0.0000001 ? live-=2;
   driven ? (live=modes; spot_drive(spot); memset(drive,0,span); driven=0;);
-  passed+stir>0.000001 ? (k=high_first; y=high; loop(live-high_first,gain=passed*spray[k]+stir*burst[k]; y[0]+=gain*(rand(2)-1); y[1]+=gain*(rand(2)-1); k+=1; y+=2;););
+  passed+stir>0.000001 ? (k=high_first; y=high; loop(live-high_first,gain=passed*spray[k]+full*(1+50*full*k/modes)*burst[k]; y[0]+=gain*(rand(2)-1); y[1]+=gain*(rand(2)-1); k+=1; y+=2;););
   shake>0 ? (shake-=1; shake==0 ? plate_shake(high,modes-high_first,max(0,1-before/(high_force()+0.0000000001))););
 );
 spl0=left*level; spl1=right*level;
