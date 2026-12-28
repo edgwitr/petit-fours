@@ -33,24 +33,23 @@ domes=52; modes=domes+900; live=modes; q=pf_reserve(8); bank_room(q,modes);
 bow=pf_reserve(span+modes); bell=pf_reserve(span+modes); edge=pf_reserve(span+modes); spot=bow;
 state=pf_reserve(2*modes); plate=state+2*domes; high_first=domes+160; high=state+2*high_first; drive=pf_reserve(span); spray=pf_reserve(modes);
 memset(state,0,2*modes); memset(drive,0,span);
-at=0; tip_1=tip_2=push=echo=echo_push=shake=total=before=0; driven=0;
+at=0; tip_1=tip_2=push=echo=echo_push=shake=swing=before=0; driven=0;
 // Corner pitches, and there: how strongly each spot is heard in dB, how long it rings in
 // seconds, and the same for the dome.
 points=pf_reserve(12); bow_loud=pf_reserve(12); bell_loud=pf_reserve(12); edge_loud=pf_reserve(12); ring_time=pf_reserve(12); dome_loud=pf_reserve(12); dome_time=pf_reserve(12);
-bands=11; slow_rate=pf_reserve(bands); fast_rate=pf_reserve(bands); lift=pf_reserve(bands); inside=pf_reserve(bands); members=pf_reserve(bands);
+bands=11; rate=pf_reserve(bands); lift=pf_reserve(bands); inside=pf_reserve(bands); members=pf_reserve(bands);
 mem_set_values(points,120,270,480,800,1300,2000,3200,5000,7300,9700,12500,16500);
-mem_set_values(bow_loud,-67.5,-64.2,-53.9,-63.8,-53.3,-57.2,-51.3,-51.2,-54.4,-49.3,-48.6,-49.8);
+mem_set_values(bow_loud,-62.2,-63.5,-53.6,-62.3,-54,-57.1,-51.3,-50.4,-53.4,-47.6,-46.6,-47.5);
 mem_set_values(bell_loud,-79.9,-65.1,-62.6,-74.3,-59.2,-61.7,-54.6,-53.6,-51.5,-65.3,-67.4,-63);
-mem_set_values(edge_loud,-55,-68.8,-29.7,-53.2,-57,-37.1,-43.6,-38.4,-48.1,-44.6,-46,-42.2);
+mem_set_values(edge_loud,-65.5,-49.9,-30.8,-47.5,-53.1,-41.1,-38.5,-43.1,-47.8,-51.4,-48.1,-43.6);
 mem_set_values(ring_time,14,9.6,9.6,10,6.6,5.6,3.9,1.75,1.4,1.4,1.2,1.1);
 mem_set_values(dome_loud,-48.5,-48.5,-48.5,-48.5,-53.4,-41.8,-36.9,-32.1,-53,-26.3,-25.5,-38.2);
 mem_set_values(dome_time,2.5,2.5,2.5,2.5,2.2,1.6,1.7,0.9,0.8,0.7,0.8,0.9);
-// The bands lie between the corners. What part of its energy a band gives away in a second, at rest
-// and for the energy in the plate, and how much louder it is heard one band higher.
+// The bands lie between the corners. What part of its energy a band gives away in a second, for
+// the width of the swing, and how much louder it is heard one band higher.
 // So a sound of the same strength stands for less and less energy inside the plate.
-mem_set_values(slow_rate,0.0109,0.0398,0.108,0.219,0.329,0.368,0.306,0.189,0.0868,0.0296,0.00753);
-mem_set_values(fast_rate,0.107,0.221,0.311,0.297,0.193,0.0853,0.0256,0.00521,0.000722,0.0000679,0.00000435);
-mem_set_values(lift,0,0.0655,0.138,0.29,0.61,1.28,2.7,5.69,12,25.2,53);
+mem_set_values(rate,1.03,1.92,2.62,2.61,1.88,0.992,0.38,0.106,0.0216,0.00319,0.000344);
+mem_set_values(lift,0,0.104,0.191,0.353,0.652,1.2,2.22,4.09,7.55,13.9,25.7);
 k=inside[0]=1; loop(bands-1,inside[k]=inside[k-1]/lift[k]; k+=1;);
 // A spot: how a blow is heard while it lasts, then how strongly it stirs each swing.
 function spot_mode(spot,k,gain) local(i,row) (
@@ -107,7 +106,7 @@ function plate_pass() local(k,y,b,n,energy,sum,part,moved,keep,gain,by) (
     n=min(members[b],live-domes-k);
     n>0 ? (
       energy=mem_multiply_sum(y,y,2*n); sum+=inside[b]*energy;
-      part=1-exp(-(wash*slow_rate[b]+total*fast_rate[b])/ring*span/srate); keep=sqrt(1-part);
+      part=1-exp(-wash*swing*rate[b]/ring*span/srate); keep=sqrt(1-part);
       gain=sqrt(1.5*moved*lift[b]/n); moved=energy*part;
       by=min(0.7,sqrt(sqr(blur*(0.18+0.28*k/modes))+2*part));
       loop(n,
@@ -117,7 +116,7 @@ function plate_pass() local(k,y,b,n,energy,sum,part,moved,keep,gain,by) (
     );
     b+=1;
   );
-  total=sum;
+  swing=sqrt(sum);
 );
 // How hard the stick lands. A hard blow also stays in touch for a shorter time. No two land on
 // the same spot, so the ripple that comes back from the rim is late by another moment each time.
@@ -128,7 +127,7 @@ function cymbal_strike(speed) (
 );
 
 @slider
-ring=4^(0.02*slider3-1); bright=4^(0.01*slider4-0.5); wash=0.0004*slider2*slider2;
+ring=4^(0.02*slider3-1); bright=4^(0.01*slider4-0.5); wash=(0.02*slider2)^3;
 rough=sqrt(srate/48000); blur=0.134/rough;
 cymbal_build();
 

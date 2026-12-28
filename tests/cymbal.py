@@ -11,7 +11,7 @@ from rendered import render
 
 rate = int(sys.argv[1]) if len(sys.argv) > 1 else 48000
 ON, OFF = 0x90, 0x80
-STYLES = dict(jazz='20 50 50 50 -12', rock='21 30 35 70 -12', dark='22 65 60 25 -12', dry='20 15 20 55 -12', crash='17 10 50 50 -20')
+STYLES = dict(jazz='20 50 50 50 -12', rock='21 35 35 70 -12', dark='22 60 60 25 -12', dry='20 15 20 55 -12', crash='17 57 40 50 -20')
 
 
 def play(setting, blows, length, gestures=()):
@@ -45,15 +45,16 @@ for name, setting in STYLES.items():
     assert steps[1]-steps[0] > 15 and steps[2]-steps[1] > 12 and share[2] > share[0]+3
 assert level(play(STYLES['jazz'], [(0.1, 127, 60)], 0.6), 0.1, 0.6) < -100
 
-# The bell dies sooner than the bow. Wash and Ring both make the end longer.
+# The bell dies sooner than the bow. Wash keeps the highs alive for a while, Ring for long.
 bow, bell = (play(STYLES['jazz'], [(0.1, 100, key)], 1.3) for key in (51, 53))
 falls = [hiss(track, 0.11, 0.2)-hiss(track, 0.6, 0.9) for track in (bow, bell)]
 print('Highs lost in half a second, bow/bell: {:.1f}/{:.1f} dB'.format(*falls))
 assert falls[1] > falls[0]+1
 dry, washed, ringing = (play(f'20 {wash} {ring} 50 -12', [(0.1, 110, 51)], 2.6) for wash, ring in ((0, 30), (100, 30), (0, 90)))
-ends = [hiss(track, 2, 2.5)-hiss(track, 0.1, 0.3) for track in (dry, washed, ringing)]
-print('Highs two seconds later, dry/wash/ring: {:.0f}/{:.0f}/{:.0f} dB'.format(*ends))
-assert min(ends[1:]) > ends[0]+6 and max(ends) < -6
+soon = [hiss(track, 0.5, 0.9) for track in (dry, washed)]
+late = [hiss(track, 2, 2.5) for track in (dry, ringing)]
+print('Highs after half a second, dry/wash: {:.0f}/{:.0f} dB, after two, dry/ring: {:.0f}/{:.0f} dB'.format(*soon, *late))
+assert soon[1] > soon[0]+6 and late[1] > late[0]+6
 
 # A hard crash blooms after the stick has landed. A hand on the plate stops it.
 soft, hard, held = (play(STYLES['crash'], [(0.1, v, 49)], 1.2, g)
