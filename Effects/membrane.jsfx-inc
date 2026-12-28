@@ -1,0 +1,29 @@
+// A round skin held at its rim: the pitch of each mode and how strongly a blow at one
+// spot wakes it. Import bank first. Shared by Drum and Kick.
+@init
+// Zeros of the Bessel functions, and how many diameters stay still in each mode.
+function membrane_init(modes) local(k) (
+  drawn=24; zeros=pf_reserve(modes); lines=pf_reserve(modes); shapes=pf_reserve(modes);
+  mem_set_values(zeros,2.405,3.832,5.136,5.520,6.380,7.016,7.588,8.417,8.654,8.771,9.761,9.936,
+    10.173,11.065,11.086,11.620,11.792,12.225,12.339,13.015,13.324,13.354,13.589,14.373);
+  mem_set_values(lines,0,1,2,0,3,1,4,2,0,5,3,6,1,4,7,2,0,8,5,3,1,9,6,4);
+  // Above those the modes crowd together. Their spacing follows the area of the skin.
+  k=drawn; loop(modes-drawn,
+    zeros[k]=zeros[k-1]+4/zeros[k-1]*(0.6+0.8*scatter(k,7)); lines[k]=2+floor(6*scatter(k,8)); k+=1;
+  );
+);
+function bessel(m,x) local(t,sum) (
+  t=sum=0; loop(48,t+=$pi/48; sum+=cos(m*(t-$pi/96)-x*sin(t-$pi/96)););
+  sum/48;
+);
+// spot is 0 in the middle and 1 at the rim. The tip covers a small patch, too wide for the
+// finest ripples. Returns the sum of all squares, to even out the level of the spots.
+function membrane_strike(modes,spot) local(k,power) (
+  k=power=0;
+  loop(modes,
+    shapes[k]=k>=drawn ? (scatter(k,9)<0.5 ? -0.6 : 0.6)*exp(-(0.06*zeros[k])^2) : bessel(lines[k],zeros[k]*spot)/abs(bessel(lines[k]+1,zeros[k]))*(lines[k] ? 1.414 : 1)*exp(-(0.06*zeros[k])^2);
+    abs(shapes[k])<0.01 ? shapes[k]=0.01;
+    power+=shapes[k]*shapes[k]; k+=1;
+  );
+  power;
+);

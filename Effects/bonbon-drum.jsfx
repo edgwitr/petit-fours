@@ -17,6 +17,7 @@ import voice.jsfx-inc
 import midi.jsfx-inc
 import bank.jsfx-inc
 import strike.jsfx-inc
+import membrane.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
@@ -26,29 +27,17 @@ out_pin:Right
 // skin, so the pitch starts high and falls. The shell answers the blow.
 @init
 pf_midi_init(16,16,0);
-drawn=24; heads=64; strike_init(heads,0.2,0.000001);
+heads=64; strike_init(heads,0.2,0.000001);
 banks=pf_reserve(voices*8); i=0; loop(voices,bank_room(banks+8*i,heads); i+=1;);
 level_rate=pf_slew(0.01); level=0.013*pf_gain(slider6); regrip=exp(-1/(0.012*srate)); stick=0.03;
 skins=pf_reserve(3*voices); memset(skins,0,3*voices); tear=pf_lowpass(2500); edge=pf_lowpass(500); tear_1=tear_2=tear_3=0; grit=pf_lowpass(500); grit_2=pf_lowpass(2500); rustle=sqrt(srate/48000); grain_1=grain_2=grain_3=0;
-// Zeros of the Bessel functions, and how many diameters stay still in each mode.
-zeros=pf_reserve(heads); lines=pf_reserve(heads); shapes=pf_reserve(heads);
-mem_set_values(zeros,2.405,3.832,5.136,5.520,6.380,7.016,7.588,8.417,8.654,8.771,9.761,9.936,
-  10.173,11.065,11.086,11.620,11.792,12.225,12.339,13.015,13.324,13.354,13.589,14.373);
-mem_set_values(lines,0,1,2,0,3,1,4,2,0,5,3,6,1,4,7,2,0,8,5,3,1,9,6,4);
-// Above those the modes crowd together. Their spacing follows the area of the skin.
-k=drawn; loop(heads-drawn,
-  zeros[k]=zeros[k-1]+4/zeros[k-1]*(0.6+0.8*scatter(k,7)); lines[k]=2+floor(6*scatter(k,8)); k+=1;
-);
+membrane_init(heads);
 board_init(48); k=0; hz=130;
 loop(48,
   board_mode(k,min(hz,0.47*srate),140+0.12*hz,hz<0.45*srate ? 1.2*(0.4+1.2*scatter(k,3))*(k%2 ? -1 : 1)*(hz/1000)^0.9 : 0,2*$pi*scatter(k,4));
   hz*=1.085+0.02*scatter(k,1); k+=1;
 );
 
-function bessel(m,x) local(t,sum) (
-  t=sum=0; loop(48,t+=$pi/48; sum+=cos(m*(t-$pi/96)-x*sin(t-$pi/96)););
-  sum/48;
-);
 // The air in a kettle weighs the low modes down until they line up as 2:3:4. The
 // mode that pumps this air sits near 125 Hz whatever the tuning, and thumps.
 function head_ratio(z) (z/sqrt(1+8*kettle/z););
@@ -81,15 +70,9 @@ function drum_strike(p,w) local(q,z,v) (
 );
 
 @slider
-// The tip of the stick covers a small patch, too wide for the finest ripples.
-kettle=slider7*0.01; k=power=0;
-loop(heads,
-  shapes[k]=k>=drawn ? (scatter(k,9)<0.5 ? -0.6 : 0.6)*exp(-(0.06*zeros[k])^2) : bessel(lines[k],zeros[k]*(0.2+0.007*slider2))/abs(bessel(lines[k]+1,zeros[k]))*(lines[k] ? 1.414 : 1)*exp(-(0.06*zeros[k])^2);
-  abs(shapes[k])<0.01 ? shapes[k]=0.01;
-  power+=shapes[k]*shapes[k]; k+=1;
-);
+kettle=slider7*0.01;
 // A blow near the centre or the rim keeps the level of one in between.
-even=14/sqrt(power)*(1+0.85*kettle^3);
+even=14/sqrt(membrane_strike(heads,0.2+0.007*slider2))*(1+0.85*kettle^3);
 
 @block
 level_target=0.013*pf_gain(slider6); fall=exp(-6.9/(srate*slider5*0.001)); relax=exp(-span/(0.07*srate)); hush=10^(-60/20/srate); mend=10^(-360/20/srate);
