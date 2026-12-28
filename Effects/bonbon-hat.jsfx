@@ -39,7 +39,7 @@ sharp_top=tip_1=tip_2=push=clash=clash_1=lift=echo=echo_push=scrape=dull_1=dull_
 // Corner pitches, and there: how strongly the plate is heard in dB, how long it rings in seconds.
 points=pf_reserve(9); loudness=pf_reserve(9); ring_time=pf_reserve(9);
 mem_set_values(points,350,630,1020,1690,2970,5290,8770,13300,17000);
-mem_set_values(loudness,-42.5,-34,-36.4,-44.3,-39.5,-33.9,-38.2,-36.1,-40.1);
+mem_set_values(loudness,-42.5,-33,-41,-47,-41,-33.9,-38.2,-36.1,-40.1);
 mem_set_values(ring_time,1.69,1.29,2.7,2.83,2.42,1.96,1.46,0.866,0.693);
 // The foot from tight to wide in six steps: gap, loss for the swings in dB per second (log 10).
 gaps=pf_reserve(6); smother=pf_reserve(6);
@@ -75,6 +75,14 @@ function foot_set() local(k,row,loss,hold,c,a) (
   c=10^between(gaps,5*wide,5); k=0; row=weight;
   loop(weights,a=0.754877*k+0.3; row[0]+=row[3]; row[3]=-c*(1+0.6*(a-floor(a)-0.5)); row[0]-=row[3]; row+=4; k+=1;);
 );
+// A cymbal has thousands of swings that disturb each other, so none stays a pure tone. Here every
+// swing loses its place a little at random and stands for its neighbours. They lie further apart up high. The rocking stays as it is.
+function hat_blur() local(k,y,re,by,keep) (
+  k=1; y=state+2; loop(modes-1,
+    by=blur*(1+k/modes); keep=1-0.5*by*by; rand(2)<1 ? by=-by; re=y[0];
+    y[0]=keep*re-by*y[1]; y[1]=keep*y[1]+by*re; k+=1; y+=2;
+  );
+);
 // How hard the stick lands. A hard blow also stays in touch for a shorter time. No two land on
 // the same spot, so the ripple that comes back from the rim is late by another moment each time.
 function hat_strike(speed,edge) (
@@ -88,7 +96,7 @@ ring=4^(0.02*slider4-1); bright=4^(0.01*slider5-0.5);
 rise=pf_lowpass(45); lift_fall=exp(-span/srate/0.09); clash_fall=exp(-6.9/0.03/srate);
 scrape_fall=exp(-6.9/0.02/srate);
 dull_top=pf_lowpass(3200); dull_low=pf_lowpass(600); sharp_low=pf_lowpass(3600);
-rough=sqrt(srate/48000);
+rough=sqrt(srate/48000); blur=0.095/rough;
 k=0; y=weight;
 loop(weights,x=0.618034*k+0.37; y[2]=sqr(2*$pi*82*(1+0.5*(x-floor(x)-0.5))); k+=1; y+=4;);
 closed=0.004*slider2; opened=0.5+0.005*slider3; foot_goal=foot=closed;
@@ -118,8 +126,8 @@ x=bank_read(q,state,q[0],at)+mem_multiply_sum(drive,q[3]+span-1-at,at+1);
 rattle_tick(mem_multiply_sum(met,q[1]+at*2*modes,2*low)+mem_multiply_sum(drive,q[4]+span-1-at,at+1));
 // The finest ripples are too many to count.
 scrape=scrape*scrape_fall+tip_2*tip_2;
-noise=0.000045*(rand(2)-1)*rough*sqrt(dull); dull_1+=dull_top*(noise-dull_1); dull_2+=dull_top*(dull_1-dull_2); dull_3+=dull_low*(dull_2-dull_3);
-noise=(rand(2)-1)*rough*(0.00013*sqrt(sharp)+2*(1-0.8*wide)*rough*sqrt(scrape));
+noise=0.0000225*(rand(2)-1)*rough*sqrt(dull); dull_1+=dull_top*(noise-dull_1); dull_2+=dull_top*(dull_1-dull_2); dull_3+=dull_low*(dull_2-dull_3);
+noise=(rand(2)-1)*rough*(0.000065*sqrt(sharp)+2*(1-0.8*wide)*rough*sqrt(scrape));
 sharp_1+=sharp_top*(noise-sharp_1); sharp_2+=sharp_top*(sharp_1-sharp_2); sharp_3+=sharp_low*(sharp_2-sharp_3);
 noise=sharp_2-sharp_3; sharp_4+=sharp_low*(noise-sharp_4);
 // Plates that touch grind and sizzle more than they ring.
@@ -128,7 +136,7 @@ at+=1; at>=span ? (
   at=0; foot+=(1-exp(-span/srate/0.006))*(foot_goal-foot); abs(foot_goal-foot)<0.0005 ? foot=foot_goal;
   lift*=lift_fall; wide=min(1,foot+0.3*lift*(1-foot)); abs(wide-foot_was)>0.004 || (wide==foot && foot!=foot_was) ? foot_set();
   lift<0.01 ? lift=0;
-  bank_turn(q,state,modes);
+  bank_turn(q,state,modes); hat_blur();
   driven ? (bank_drive(q,state,drive); memset(drive,0,span); driven=0;);
   k=0; y=met; s=state; loop(low,y[0]=s[0]*q[5][k]; y[1]=s[1]*q[5][k]; y+=2; s+=2; k+=1;);
 );
