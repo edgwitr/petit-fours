@@ -33,7 +33,10 @@ out_pin:Right
 // A jet of breath swings across the edge of an open pipe. It sits a little to one
 // side, which is where the even partials come from.
 @init
-wind_unlike=1; unrest=0.15; wind_rush=0.05; wind_chiff=80; wind_drift=0.5; wind_init(1,1); air_init(0.2); air_calm(0.2);
+wind_unlike=1; unrest=0.15; wind_rush=0.042; wind_chiff=95; wind_drift=0.5; wind_init(1,1); air_init(0.1); air_calm(0.2);
+// Breath hisses up to the top of hearing. Every player's jet moves on its own.
+air_dark=pf_lowpass(9000); jet=pf_reserve(6*pipe_most); memset(jet,0,6*pipe_most);
+quiver=pf_lowpass(30); quiver_gain=sqrt(6/quiver);
 vibrato_swell=0.5; vibrato_cents=24; hiss=pf_lowpass(2500);
 curve=pf_reserve(9); mem_set_values(curve,-32,-22,-1.3,-2.4,-2.3,-6.9,-12.3,-14.2,-16);
 board_init(58); board_pair(); wind_radiate(58);
@@ -57,16 +60,24 @@ loop(pipe_most,
     back=pf_path(q,w[0],period-w[14],period);
     w[20]+=w[13]*(back-w[20]); back=w[25]*w[20];
     w[23]+=hiss*(air-w[23]);
+    // The jet curls on its way to the edge, never the same way for long. So each partial comes and
+    // goes by itself while the first hardly moves. Partials that swell together sound like a machine.
+    // One of its six curves moves at a time, about 5 Hz each.
+    j=jet+6*(w-pipes)/pipe_size; one=j+wind_clock%6; one[0]+=quiver*(pf_noise()*quiver_gain-one[0]);
+    s1=sin(turn); c1=cos(turn); s2=2*s1*c1; c2=1-2*s1*s1;
+    curl=j[1]*s2+j[2]*c2+j[3]*(s1*c2+c1*s2)+j[4]*(c1*c2-s1*s2)+2*j[5]*s2*c2;
     // The flow switches sides once a period, and spends longer on one side of the edge. The
     // harder a low note is blown, the more the jet leans towards the octave above it.
     reach=sqrt(500/(w[2]*srate));
-    depth=(0.8+2.8*breath)*reach; lean=(0.012*w[10]-0.34+0.55*breath)*reach^0.8*(1+0.08*wind_shiver+0.15*wind_lips(w));
-    swing=sin(turn)+(0.27+(0.13+0.006*slider1)*breath)*reach^2.8*sin(2*turn-2.25)+(0.008+0.001*w[9])*w[23];
+    depth=(0.5+2*breath)*sqrt(reach);
+    lean=(0.012*w[10]-0.34+0.55*breath)*reach^0.8*(1+0.15*wind_lips(w))+0.06*j[0];
+    swing=s1+0.04*curl+(0.27+(0.13+0.006*slider1)*breath)*reach^2.8*(-0.6282*s2-0.7781*c2)+(0.008+0.001*w[9])*w[23];
     wave=back+w[15]*breath*(pf_soft(depth*swing+lean)-pf_soft(lean));
     pf_send(q,w[0],wave);
     // The breath is heard as strongly against a soft note as against a loud one. Its burst has a ceiling.
     rush=pf_soft((0.2+0.02*w[9])*sqrt(breath)*wind_air(w));
-    wind_out(w,(wave+rush*(1+0.5*swing))*min(1,3*breath));
+    // The open holes send out a high tone better than a low one.
+    wind_out(w,(wave+rush*(1+0.5*swing))*min(1,3*breath)/sqrt(reach));
   );
   w+=pipe_size;
 );
