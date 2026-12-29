@@ -33,9 +33,9 @@ out_pin:Right
 // A jet of breath swings across the edge of an open pipe. It sits a little to one
 // side, which is where the even partials come from.
 @init
-wind_unlike=1; unrest=0.15; wind_rush=0.042; wind_chiff=95; wind_drift=0.5; wind_init(1,1); air_init(0.1); air_calm(0.2);
+wind_unlike=1; unrest=0.15; wind_rush=0.047; wind_chiff=50; wind_drift=0.5; wind_init(1,1); air_init(0.1); air_calm(0.2);
 // Breath hisses up to the top of hearing. Every player's jet moves on its own.
-air_dark=pf_lowpass(9000); jet=pf_reserve(6*pipe_most); memset(jet,0,6*pipe_most);
+hush=pf_lowpass(1800); bright=pf_lowpass(9000)-hush; thin=pf_lowpass(900); jet=pf_reserve(6*pipe_most); memset(jet,0,6*pipe_most);
 quiver=pf_lowpass(30); quiver_gain=sqrt(6/quiver);
 vibrato_swell=0.5; vibrato_cents=24; hiss=pf_lowpass(2500);
 curve=pf_reserve(9); mem_set_values(curve,-32,-22,-1.3,-2.4,-2.3,-6.9,-12.3,-14.2,-16);
@@ -75,7 +75,10 @@ loop(pipe_most,
     wave=back+w[15]*breath*(pf_soft(depth*swing+lean)-pf_soft(lean));
     pf_send(q,w[0],wave);
     // The breath is heard as strongly against a soft note as against a loud one. Its burst has a ceiling.
-    rush=pf_soft((0.2+0.02*w[9])*sqrt(breath)*wind_air(w));
+    // What the tongue lets go is a dark puff. A bright one would sound like a snare drum.
+    // After that, the faster the breath, the higher it hisses.
+    air_dark=hush+bright*(1-exp(-w[5]*10))*min(1,0.2+1.6*breath);
+    rush=pf_soft((0.2+0.02*w[9])*sqrt(breath)*wind_air(w)); w[26]+=thin*(rush-w[26]); rush-=w[26];
     // The open holes send out a high tone better than a low one.
     wind_out(w,(wave+rush*(1+0.5*swing))*min(1,3*breath)/sqrt(reach));
   );
