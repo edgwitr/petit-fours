@@ -8,11 +8,12 @@
 // wind_keys is how loud the pads are when they slap on their holes, 0 for an instrument without.
 // one_pipe=1 when a tongued note takes over the pipe that still rings, as on a real
 // instrument, and the fingers switch its length at once instead of bending it.
+// wind_ground, the pitch in Hz below which one player of a section leads and the others hold back, 0 for none.
 // wind_unlike, 0 to 1, is how far apart the instruments, the tuning and the vibrato of a section's players are.
 // wind_players share the keys, wind_loose in percent says how far apart they are, wind_width how wide they sit.
 @init
 hand=0;
-wind_scoop=wind_hold=wind_rush=wind_chiff=wind_keys=one_pipe=wind_loose=wind_width=wind_unlike=0; wind_players=1;
+wind_scoop=wind_hold=wind_rush=wind_chiff=wind_keys=one_pipe=wind_loose=wind_width=wind_unlike=wind_ground=0; wind_players=1;
 // Pipe: 0 line, 1 stamp, 2 pitch, 3 breath, 4 seconds since the note, 5 seconds since
 // the tongue, 6 tongue, 7 vibrato phase, 8 vibrato, 9 second knob, 10 third knob,
 // 11 place in the period, 12 written or automatic breath, 13 loss, 14 loss delay, 15 what the loss takes at the played pitch.
@@ -23,14 +24,16 @@ wind_scoop=wind_hold=wind_rush=wind_chiff=wind_keys=one_pipe=wind_loose=wind_wid
 // 51 key that they play or -1, 52 its stamp, 53 tuning of this note, 54 strength, 55 place in the phrase,
 // 56..71 the key that sounds, 72..87 the one that comes next, copied since its voice may be gone by then.
 // 88 when its vibrato starts, 89..92 and 93..96 two bands that its own instrument favours or holds back: pace, gain, state.
+// 97 what it plays below wind_ground, 98 how much of that is heard, 99 how far this player leads the key.
 // A key keeps its number in 14 and the moment of its press in 15.
 function gauss() (rand(2)+rand(2)+rand(2)-3;); // One is the usual size.
 function wind_trait(b,hz,up) (b[0]=2*sin($pi*hz/srate); b[1]=10^((up ? 2+3*rand(1) : -4-4*rand(1))/20)-1;);
 function wind_init(lines,factor) local(i,w,n) (
   pf_midi_init(8,16,0);
   layer_slew=pf_slew(0.004); wind_rate=pf_slew(0.008);
+  ground_rate=0;
   i=pf_path_init(2*lines,factor);
-  pipe_size=97; pipe_most=16; pipes=pf_reserve(pipe_most*pipe_size); memset(pipes,0,pipe_most*pipe_size);
+  pipe_size=100; pipe_most=16; pipes=pf_reserve(pipe_most*pipe_size); memset(pipes,0,pipe_most*pipe_size);
   w=pipes; n=0; loop(pipe_most,
     w[0]=i; i+=lines*path_size; w[51]=-1; w[46]=gauss(); w[47]=1+0.07*gauss(); w[48]=max(0.4,1+0.25*gauss()); w[49]=gauss();
     // Neighbours favour opposite bands, so no two instruments of a small section are alike.
@@ -144,6 +147,15 @@ function wind_begin(w) local(p,line,slur,leap,held) (
   one_pipe ? w[39]=wind_scoop*(rand(1)+rand(1));
   w[1]=p[3]; w[4]=0; w[88]=0.25+(wind_players>1)*wind_unlike*0.6*rand(1);
 );
+// Low partials of two players beat so slowly that the body of a whole note can vanish, while the
+// edge of the reeds stays. So most of the ground comes from one player of each key. All of them
+// together stay as strong as before.
+function wind_leads(w) local(q,n,first) (
+  w[56]!=4 ? (
+    n=first=0; q=pipes; loop(pipe_most,q[56] && q[56]!=4 && q[57]==w[57] ? (n==0 ? first=q; n+=1;); q+=pipe_size;);
+    w[99]+=0.1*((first==w)-w[99]); w[98]+=0.1*((n<2 ? 1 : sqrt(first==w ? 0.95*n : 0.05*n/(n-1)))-w[98]);
+  );
+);
 // Sets breath, settle (how far wind_hold still holds it back), period, puff (tongue transient), air (noise),
 // shake (where the vibrato swings, -1 to 1), turn (the angle inside the period) and start (the first push at the played pitch). Returns true at a new note.
 function wind_tick(w) local(p,ch,goal,hit) (
@@ -181,8 +193,13 @@ function wind_lips(w) ((wind_players>1)*0.01*wind_loose*w[49];);
 // What each pipe sends out goes to the place where its player sits. One body then rings for all of
 // them: call wind_body once the pipes are done. `close` is what every ear gets alike.
 function wind_color(b,x) local(high) (b[2]+=b[0]*b[3]; high=x-b[2]-0.9*b[3]; b[3]+=b[0]*high; 0.9*b[1]*b[3];);
-function wind_out(w,x) (
+function wind_out(w,x) local(low) (
   wind_players>1 && wind_unlike ? x+=wind_unlike*min(1.5,0.02*wind_loose)*(wind_color(w+89,x)+wind_color(w+93,x));
+  wind_players>1 && wind_ground ? (
+    w[97]+=ground_rate*(x-w[97]); low=w[98]*w[97];
+    // The leader's ground stands in the middle, the rest stays where the player sits.
+    x+=low*(1-w[99])-w[97]; low*=w[99]/sqrt(wind_players); bus_l+=low; bus_r+=low;
+  );
   bus_l+=w[42]*x; bus_r+=w[43]*x;
 );
 function wind_body(close) (wind_players>1 ? board_sides(bus_l+close,bus_r+close) : board_tick(bus_l+close););

@@ -93,7 +93,7 @@ kind=-1;
 // to recordings of its own horn, partial by partial, soft and loud. The higher the note, the
 // darker all come out: up there almost everything is the ground of the note.
 // Tone moves that darkening, and tips the body around 700 Hz.
-size=slider9==2 ? 2 : slider9 ? 4/3 : 1; tip_time=0.00082*srate*size;
+size=slider9==2 ? 2 : slider9 ? 4/3 : 1; wind_ground=slider9 ? 1400/size : 0; ground_rate=pf_lowpass(wind_ground); tip_time=0.00082*srate*size;
 // The smaller the horn, the more of its tone is hiss.
 wind_rush=0.0000026*slider11*slider11/size^1.2;
 10*slider10+slider9!=kind ? (
@@ -113,7 +113,7 @@ w=pipes; g=throats;
 loop(pipe_most,
   w[56] ? (
     hit=wind_tick(w); hit ? (finger(g,w[57],pf_pitch(w+56)*srate); g[20] ? 0 : g[20]=evenness(w[57],0.55););
-    hit || at==0 ? (wind_loss(w,2500,0.98); g[21]=evenness(w[57],w[3]););
+    hit || at==0 ? (wind_players>1 && wind_ground ? wind_leads(w); wind_loss(w,2500,0.98); g[21]=evenness(w[57],w[3]););
     // The growl is a rattle in the player's throat, some thirty times a second on every note and
     // on every horn. It is uneven, and so is each swing of the reed under it.
     g[0]+=rag_rate*(air-g[0]); g[1]+=g[4]*(1+6*g[0])/srate; g[1]>=1 ? (g[1]-=1; g[2]=1+0.5*air;);
