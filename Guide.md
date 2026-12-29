@@ -200,7 +200,7 @@ Hand Mixer の入力に Butter と Cream をつなぎ、Muffin Tin の出力で�
 
 ### Bonbon の合奏
 
-[Octet](Examples/Octet.RPP) ・ [Arco](Examples/Arco.RPP) ・ [Rosin](Examples/Rosin.RPP) ・ [Nocturne](Examples/Nocturne.RPP) ・ [Inlay](Examples/Inlay.RPP) ・ [Dulcet](Examples/Dulcet.RPP) ・ [Serenade](Examples/Serenade.RPP) ・ [Romance](Examples/Romance.RPP) ・ [Jubilee](Examples/Jubilee.RPP) ・ [Parade](Examples/Parade.RPP)
+[Octet](Examples/Octet.RPP) ・ [Arco](Examples/Arco.RPP) ・ [Rosin](Examples/Rosin.RPP) ・ [Nocturne](Examples/Nocturne.RPP) ・ [Inlay](Examples/Inlay.RPP) ・ [Dulcet](Examples/Dulcet.RPP) ・ [Serenade](Examples/Serenade.RPP) ・ [Romance](Examples/Romance.RPP) ・ [Voliere](Examples/Voliere.RPP) ・ [Jubilee](Examples/Jubilee.RPP) ・ [Parade](Examples/Parade.RPP)
 
 ## 音源の探し方
 
@@ -441,6 +441,8 @@ CC1 は弦を押さえた指の揺れで、上げるほど幅が広がり、少�
 ## 木管の合奏
 
 **Bonbon Flute**、**Bonbon Oboe**、**Bonbon Clarinet**、**Bonbon Saxophone** にも Players・Looseness・Width がある。使い方は[金管の合奏](#金管の合奏)と同じで、1 がソロ、2〜8 が合奏。
+
+[Voliere.RPP](Examples/Voliere.RPP) は木管だけの短いオリジナル。0:00 から Oboe の独奏、0:08 から Flute 3 人、0:17 から Clarinet 3 人が最低音域で歌う。0:23 の音階は Clarinet から Oboe、Flute へ切れ目なく渡り、0:25 から全員。CC11 は中間部の歌と、その後の盛り上がりにだけ書き、CC121 で自動に戻している。ほかは音符とベロシティだけで、CC1 はどこにも書いていない。
 
 - オーケストラなら Flute、Oboe、Clarinet は 2〜3 人、吹奏楽の Clarinet は 8 人に近い。Saxophone は 2〜3 人にするとユニゾンのリフが厚くなる。
 - Saxophone の Growl と息の雑音も奏者ごとに揺れる。
