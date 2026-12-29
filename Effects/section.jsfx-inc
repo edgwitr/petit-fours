@@ -1,0 +1,130 @@
+// Many players of one bowed instrument. Everybody has two strings, a bow, a hand and a place in the
+// hall of their own, and hears the beat a little sooner or later. Import bow and play-keys first.
+@init
+// Player: 0 key that they play or -1, 1 its stamp, 2 when they start, 3 when they stop, 4 string in use,
+// 5 and 6 share left and right, 7 vibrato Hz, 8 its depth, 9 ear for the pitch, 10 calm noise, 11 hair,
+// 12 slur, 13 strength, 14 drift of the pitch, 15 slip of this note, 16..31 the key that
+// sounds, 32..47 the one that comes next, copied since its voice may be gone by then.
+function section_init(most) (
+  crowd=pf_reserve(48*most); crowd_most=most; memset(crowd,0,48*most);
+  string=pf_reserve(2*56*most); path_most=1024; while(path_most<4*srate/(5.7*2^(28/12))) (path_most*=2;);
+  paths=pf_reserve(4*path_most*most);
+  clock=0; bus_l=bus_r=0; players=0; stroke=-1; rested=0.1; // Seconds that a string keeps still before it sleeps.
+);
+function gauss() (rand(2)+rand(2)+rand(2)-3;); // One is the usual size.
+function section_family(n) local(i,q,s) (
+  // Light bows round the corner of the wave, all the more where nobody stands out.
+  bow_family(n,n==0 ? 2 : 1); evenness=1; blunt=n==0 ? 7 : 10; blunt_hz=n==0 ? 2600 : 7000; let_go*=0.4; pluck_loss*=1.25;
+  tremor_rate=pf_lowpass(11.543*turns); tremor_gain=sqrt(6/tremor_rate); drift_rate=pf_lowpass(0.7*turns); drift_gain=sqrt(6/drift_rate);
+  board_modes=modes; memset(string,0,2*cells*crowd_most); memset(crowd,0,48*crowd_most);
+  i=0; loop(crowd_most,
+    q=crowd+48*i; q[0]=q[3]=-1;
+    q[7]=5.5+0.35*gauss(); q[8]=max(0.5,1+0.22*gauss()); q[9]=0.0018*gauss();
+    s=string+2*cells*i; s[0]=s[cells]=440*2^((lowest-69)/12); s[1]=s[2]=s[cells+1]=s[cells+2]=rate/s[0]; s[46]=s[cells+46]=rested;
+    i+=1;
+  );
+  section_gain=n==0 ? 1.1 : n==1 ? 0.95 : n==2 ? 1.4 : 2;
+  body_size=-1; players=head=next=bridge=register=last_press=0; sounded_at=-srate; pressed_at=-srate;
+  tap_low=body_low; tap_pitch=pitch; memset(board_state,0,2*modes); memset(board_state_r,0,2*modes);
+);
+function section_seat(count) local(i,q,x) (
+  players=count; i=0;
+  loop(crowd_most,
+    // From left to right, more of them towards the sides.
+    q=crowd+48*i; x=2*(i+0.5)/players-1; x=$pi*0.25*(1+slider9*0.01*sign(x)*sqrt(abs(x)));
+    q[5]=cos(x)*1.4142/sqrt(players); q[6]=sin(x)*1.4142/sqrt(players);
+    i>=players ? (q[0]=-1; q[3]=clock;);
+    i+=1;
+  );
+);
+function key_down(p) (p[0] && p[0]!=4;);
+function player_busy(q) (q[0]>=0 && q[0][3]==q[1] && key_down(q[0]););
+function player_takes(q,p,slur) (
+  q[0]=p; q[1]=p[3]; q[12]=slur; memcpy(q+32,p,16);
+  q[2]=clock+srate*slider13*(play==1 || play==3 ? 0.0004 : 0.0007)*rand(1);
+);
+// A new key gets its fair share: first those who rest, then some from the fullest key.
+function section_shares(p) local(n,k,i,q,v,best,most,want,chord) (
+  chord=clock-pressed_at<0.03*srate;
+  !chord ? (stroke=-stroke; pressed_at=clock;);
+  p[14]=p[3]; p[15]=clock; n=0; v=0; loop(voices,key_down(v) && v[14] ? n+=1; v[10]=0; v+=stride;);
+  i=0; loop(players,q=crowd+48*i; player_busy(q) ? q[0][10]+=1; i+=1;);
+  want=max(1,floor(players/n+0.5)); k=0;
+  while(k<want) (
+    most=v=0; best=-1; loop(voices,key_down(v) && v!=p && v[10]>most ? (most=v[10]; best=v;); v+=stride;);
+    i=floor(rand(players)); q=0;
+    loop(players,
+      v=crowd+48*i; !q && !player_busy(v) ? q=v;
+      i=(i+1)%players;
+    );
+    // Whoever leaves a key that still sounds slides over, unless both came together.
+    !q && best>=0 && (most>1 || players<n) ? loop(players,
+      v=crowd+48*i; !q && v[0]==best ? q=v; i=(i+1)%players;
+    );
+    q ? (player_busy(q) ? (q[0][10]-=1; player_takes(q,p,!chord);) : player_takes(q,p,0);) : k=want;
+    p[10]+=1; k+=1;
+  );
+  register==0 ? register=p[1]; section_lean=0.97+0.006*min(14,abs(p[1]-register)); register+=0.2*(p[1]-register);
+);
+// The key went up: slide to one struck just before, or lift the bow.
+function player_leaves(q) local(v,best,late) (
+  best=-1; late=clock-0.25*srate; v=0;
+  loop(voices,key_down(v) && v[15]>late && v[3]>q[1] ? (best=v; late=v[15];); v+=stride;);
+  best>=0 ? player_takes(q,best,1) : (q[3]=max(clock,q[2])+(q[2]>clock ? 0.06*srate : 0.0005*srate*slider13*rand(1)); q[0]=-1;);
+);
+function player_starts(q) local(i,s,p,place) (
+  p=q+16; memcpy(p,q+32,16); q[2]=0; q[0]>=0 ? q[3]=1000000000000;
+  i=max(0,min(3,floor(((play==4 ? p[1]-24 : p[1])-lowest)/interval)));
+  place=2*floor((q-crowd)/48); s=string+cells*(place+q[4]);
+  // The hand changes to another string and leaves the last one to ring.
+  s[47]!=i ? (s[10]=0; q[4]=1-q[4]; s=string+cells*(place+q[4]);); place+=q[4];
+  s[47]!=i || s[46]>=rested ? (memset(s,0,cells); memset(paths+2*path*place,0,2*path););
+  s[47]=i; s[0]=440*2^((lowest+interval*i-69)/12); s[46]=0;
+  s[2]=rate/(p[12]*srate*pf_semitones(pf_bend(p[2]))); !s[1] ? s[1]=s[2]; s[45]=1;
+  s[18]=q[12] && play!=1 && play!=3;
+  s[3]=p; s[7]=stroke; s[8]=p[4]*p[4]*hand[p[1]]; s[10]=1; s[15]=-turn; s[53]=0; s[17]=1; !s[18] ? q[13]=clock;
+  s[23]=bite_for(p,s[18]); s[27]=pf_gesture(p[2],2,s[23]); s[20]=max(9*s[27],s[18] && abs(s[5])>0.02 ? 4 : 0);
+  s[24]=section_lean+0.12*(rand(1)-0.5); s[16]=rand(1);
+  q[15]=0.00003*slider13*gauss()+q[9]*slider13*0.02; s[29]=play; s[30]=0;
+  play==1 ? (s[27]=s[23]=s[20]=0; s[5]=s[7]*bow_speed*s[8];);
+  play==2 ? s[30]=0.07*rand(1);
+  play==3 ? (s[6]=0; s[31]=s[8];);
+);
+function section_block() (
+  slider1!=players || slider9!=section_width ? (section_width=slider9; section_seat(slider1););
+  bow_speed=0.37; play_block(slider12);
+  attack_step=1000*turn/slider4; lift=1-exp(-3000*turn/slider5); vibrato=slider10*0.02*8.98/30*sway;
+);
+function section_tick() local(p,q,s,i,k,f,line) (
+  clock+=1;
+  age!=last_press ? (
+    play_keys(); p=0; loop(voices,key_down(p) && p[14]!=p[3] ? section_shares(p); p+=stride;); last_press=age;
+  );
+  p=0; loop(voices,p[0]==4 ? p[0]=0; p+=stride;);
+  bus_l=bus_r=0; q=crowd; s=string; line=paths;
+  loop(crowd_most,
+    q[0]>=0 && !player_busy(q) ? player_leaves(q);
+    q[2] && clock>=q[2] ? player_starts(q);
+    q[11]+=hair_rate*(rand(2)-1-q[11]); grain=q[11]*hair_gain; k=0;
+    loop(2,
+      s[46]<rested ? (
+        s[10] && clock>=q[3] ? s[10]=0;
+        s[10] ? sounded_at=clock;
+        s[53]<=0 ? (
+          // Their hands are calm in their own way, and nobody holds the pitch for good.
+          q[10]+=tremor_rate*((rand(2)-1)*tremor_gain-q[10]); q[14]+=drift_rate*((rand(2)-1)*drift_gain-q[14]);
+          tremor=q[10]; vibrato_hz=q[7]; vibrato_deep=q[8]; s[19]=q[15]+0.00001*slider13*q[14];
+          string_turn(s,q+16,(clock-q[13])/srate);
+        );
+        s[53]-=1;
+        f=string_sound(s,line,string_impedance[s[47]]);
+        // A string that has rung out rests.
+        s[10] || abs(f)>0.0001 ? s[46]=0 : s[46]+=1/srate;
+        bus_l+=q[5]*f; bus_r+=q[6]*f;
+      );
+      s+=cells; line+=2*path; k+=1;
+    );
+    q+=48;
+  );
+  head=next;
+);

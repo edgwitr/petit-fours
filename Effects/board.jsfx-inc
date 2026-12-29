@@ -75,6 +75,38 @@ function board_tick(x) local(i,s,y,row,state,e) (
   ) : 0;
 );
 
+// For many players on one kind of wood: what sits on the left drives a body of its own, and so does
+// the right, so both sides swell apart. Call board_pair after board_init and board_sides in place of board_tick.
+function board_pair() (
+  board_state_r=pf_reserve(2*board_modes); memset(board_state_r,0,2*board_modes);
+  board_in_r=pf_reserve(span); memset(board_in_r,0,span); board_was_r=0;
+);
+function board_sides(x,y) local(i,s,a,b,row,e) (
+  board_in[at]=board_was; board_in_r[at]=board_was_r; abs(x)+abs(y)>board_hush ? board_awake=1;
+  board_was=x; board_was_r=y; left=right=0;
+  board_awake ? (
+    i=span-1-at; at+=1;
+    left=near_l*x+mem_multiply_sum(board_in,board_l+i,at); right=near_r*y+mem_multiply_sum(board_in_r,board_r+i,at);
+    s=board_seat; a=board_state; b=board_state_r; row=board[1]+(at-1)*2*board_modes;
+    loop(board_seats,
+      left+=s[1]*mem_multiply_sum(a,row,2*s[0]); right+=s[2]*mem_multiply_sum(b,row,2*s[0]);
+      i=2*s[0]; a+=i; b+=i; row+=i; s+=3;
+    );
+  ) : at+=1;
+  at>=span ? (
+    at=0;
+    board_awake ? (
+      bank_turn(board,board_state,board_modes); bank_turn(board,board_state_r,board_modes);
+      e=sqrt(mem_multiply_sum(board_in,board_in,span)+mem_multiply_sum(board_in_r,board_in_r,span)); board_hush=max(board_hush,0.0000001*e);
+      e>board_hush ? (bank_drive(board,board_state,board_in); bank_drive(board,board_state_r,board_in_r);) : (
+        e=mem_multiply_sum(board_state,board_state,2*board_modes)+mem_multiply_sum(board_state_r,board_state_r,2*board_modes); board_top=max(board_top,e);
+        e<=board_top*0.00000000000001 ? (memset(board_state,0,2*board_modes); memset(board_state_r,0,2*board_modes); board_awake=0;);
+      );
+    );
+    1;
+  ) : 0;
+);
+
 // A row of nine levels in dB, one for each octave from 60 Hz.
 function curve_at(table,hz) local(x) (x=log(hz/60)/log(2); between(table,max(0,min(7.9999,x)),8););
 // The answer in dB when `share` of the push goes straight to the ear. `soon` widens the modes

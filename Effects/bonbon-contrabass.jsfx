@@ -25,22 +25,14 @@ import board.jsfx-inc
 import panel.jsfx-inc
 import tap.jsfx-inc
 import play-keys.jsfx-inc
+import bow.jsfx-inc
 in_pin:none
 out_pin:Left
 out_pin:Right
 
 @init
-pf_midi_init(8,16,0);
-lowest=28; interval=5; pitch=0.6; modes=110; play_first=12;
-open_pole=0.2; finger_pole=0.45; bridge_pole=0.5; // At 48 kHz.
-bow_weight=0.33; evenness=0.7; fine=1; sway=1; flow=0; blunt=0; open_strings=1;
-string_impedance=pf_reserve(4); mem_set_values(string_impedance,0.75,0.72,0.68,0.64);
-body_low=pf_reserve(7); mem_set_values(body_low,60,71.3,100.9,113.2,134.7,160.1,179.7); // Between the keys, or a note fights the wood.
-curve_hz=pf_reserve(15); mem_set_values(curve_hz,45,65,90,130,185,265,375,530,750,1060,1500,2120,3000,4500,7500);
-curve_db=pf_reserve(15); mem_set_values(curve_db,-20.0,-6.2,-9.3,0.0,-4.4,-14.2,-8.8,-12.2,-16.4,-13.9,-14.2,-22.6,-26.2,-28.7,-17.9);
+pf_midi_init(8,16,0); bow_room(); bow_family(3,1);
 <? include("bowed.jsfx-inc"); ?>
-// The soft side of the finger, high up over the fingerboard: a round, short note with a good deal of skin and wood in it.
-let_go=0.0015; pluck_place=0.3; pluck_loss=3.2; rustle=0.18; rustle_long=0.3; bounce_loss=4.6;
 
 @gfx 604 374
 strcpy(#ui_hint,"CC1 Vibrato    CC11 Bow    CC16 Bite    CC17 Pressure    CC18 Contact");
