@@ -34,26 +34,25 @@ out_pin:Right
 // The lips open once a period and the bore keeps them in step. On the way to the
 // bell the crest of a loud wave overtakes its foot, which is the brassy edge.
 @init
-unrest=0.1; wind_rush=0.05; wind_chiff=20; one_pipe=1; wind_scoop=0.01; wind_drift=0.8; wind_init(1,1); air_init(0.2); air_calm(0.2); swell=pf_slew(0.006);
+unrest=0.1; wind_rush=0.03; wind_chiff=9; one_pipe=1; wind_scoop=0.01; wind_drift=0.8; wind_init(1,1); air_init(0.2); air_calm(0.2); swell=pf_slew(0.006);
 edges=pf_reserve(16); memset(edges,0,16); // Left edge and glint, then right.
 spread=pf_reserve(10); memset(spread,0,10); late=tan($pi*1000/srate); late=(late-1)/(late+1);
-flicker=pf_lowpass(30); flicker_gain=0.12*sqrt(6/flicker);
 vibrato_swell=0.06; vibrato_cents=12;
 curve=pf_reserve(9); board_init(58); board_pair(); kind=-1;
 
-// The four differ in how fast the lips open for a full breath (quick), how much
-// slower they get for a light one (bloom), how many microseconds the crest gains
-// (steep), how wide the bell opens against a trumpet's (mouth), how much glint it lets out
-// above the shine, and what the tube and the bell let out. A wide bell shines lower.
-// Fortissimo cries out: cry is how far the shine then runs away from the rest of the tone.
-// The horn is closed by a hand and points backwards: inside it blares like the others, and
-// that blare is heard from the wall behind.
+// Every note is a fortissimo behind a door. The lips always make the same bright wave, and the breath
+// says how far the door lets the upper partials out, so one rule serves every strength.
+// The four differ in how fast the lips open (quick), where the door stands (gate), how many
+// microseconds the crest gains (steep), how wide the bell opens against a trumpet's (mouth), how loud
+// the front is that breaks on its way (shine), how much glint lies above it, and what the tube and the
+// bell let out. A wide bell shines lower. The horn is closed by a hand and points backwards: inside it
+// blares like the others, and that blare is heard from the wall behind.
 function brass_shape() (
-  kind=slider9; hand=cry=0;
-  kind==0 ? (mouth=1; glint=1.4; quick=2300; bloom=0.7; steep=300; mem_set_values(curve,-17,-16,-14.5,-12.5,-11.5,-11,-19,-27,-32);) :
-  kind==1 ? (mouth=0.4; glint=1.3; cry=5; quick=1530; bloom=1.3; steep=140; mem_set_values(curve,-17,-19,-23,-10.5,-15.5,-35,-53,-57,-60);) :
-  kind==2 ? (mouth=0.9; glint=0.6; cry=12; quick=900; bloom=1; steep=75; hand=9; mem_set_values(curve,-52.5,-43.5,-43.5,-15.5,-22.5,-25.5,-49.5,-45.5,-50.5);) :
-            (mouth=0.6; glint=0.2; cry=9; quick=480; bloom=0.6; steep=200; mem_set_values(curve,-22.9,-11.9,-11.4,-21.6,-37,-36.5,-35,-29.3,-26););
+  kind=slider9; hand=0;
+  kind==0 ? (mouth=1; glint=2; quick=4900; gate=1000; shine=1.64; steep=300; mem_set_values(curve,-15,-14,-12.5,-10.5,-9.5,-9,-17,-25,-30);) :
+  kind==1 ? (mouth=0.4; glint=1.9; quick=3200; gate=500; shine=4.8; steep=140; mem_set_values(curve,-17,-19,-23,-10.5,-15.5,-35,-53,-57,-60);) :
+  kind==2 ? (mouth=0.9; glint=0.86; quick=1900; gate=340; shine=12; steep=75; hand=9; mem_set_values(curve,-52.5,-43.5,-43.5,-15.5,-22.5,-25.5,-49.5,-45.5,-50.5);) :
+            (mouth=0.6; glint=0.29; quick=1030; gate=260; shine=12; steep=200; mem_set_values(curve,-22.9,-11.9,-11.4,-21.6,-37,-36.5,-35,-29.3,-26););
   edge_low=pf_lowpass(1500*mouth); edge_high=pf_lowpass(4000*mouth); glint_low=pf_lowpass(2500*mouth); glint_high=pf_lowpass(12000*mouth);
   burst=0.001*steep; steep*=0.000001*srate; wind_radiate(58);
 );
@@ -72,7 +71,7 @@ function brass_spread(s,x) local(y) (
 );
 
 // The air gives way before the front gets steeper than this.
-function brass_shock(s,x,y) (x=burst*(brass_band(s,x,edge_low,edge_high)+glint*brass_band(s+4,y,glint_low,glint_high)); x/sqrt(1+0.6*x*x););
+function brass_shock(s,x) (x=burst*shine*(brass_band(s,x,edge_low,edge_high)+glint*brass_band(s+4,x,glint_low,glint_high)); x/sqrt(1+0.6*x*x););
 
 @slider
 kind!=slider9 ? brass_shape();
@@ -82,7 +81,7 @@ wind_players=slider10; wind_loose=slider11; wind_width=slider12; wind_block();
 
 @sample
 wind_begin_sample();
-shock_l=shock_r=spark_l=spark_r=0; w=pipes;
+shock_l=shock_r=0; w=pipes;
 loop(pipe_most,
   w[56] ? (
     // A quiet note swells out of the tongue. A loud one is there at once.
@@ -91,31 +90,28 @@ loop(pipe_most,
     q=w+16; back=wind_return(w,0.998*period-w[14]);
     w[20]+=w[13]*(back-w[20]); back=0.45*w[20];
     // The lips let air through in puffs. A puff lasts a time of its own, not a share
-    // of the period, so low notes are the richest. Harder blowing shortens it, a moment
-    // after the note has begun. The pressure that waited behind the tongue rushes out on top of the
-    // breath. It grows with the loudness of the note, so a fanfare flashes and a quiet entry does not.
-    flow=breath/(1-wind_hold*settle); w[24]+=swell*(flow+1.7*w[6]*flow^3*exp(-7*w[5])-w[24]);
-    sharp=quick*2^(0.4*wind_lips(w)+0.012*(w[9]-50)+0.008*(slider1-50))*(w[24]+0.001)^bloom*(1+0.08*wind_shiver)*period/srate;
-    // The harder the breath, the more the lips snap and the wave breaks on its way: a shock leaves the bell
-    // straight ahead. The shine grows without a step, so a held note keeps it. Only fortissimo adds the
-    // glint above, which grows with its cube.
-    // The lips never snap twice alike, so the shine flickers.
-    w[23]+=flicker*(pf_noise()*flicker_gain-w[23]);
-    blare=max(0,min(1,(w[24]-0.5)/0.45)); blare*=1.25*blare*(3-2*blare)*(1+w[23]); sharp*=1+blare;
-    sharp=min(400,0.2+0.72*sharp*sharp);
+    // of the period, so low notes are the richest.
+    sharp=quick*period/srate; sharp=min(400,0.2+0.72*sharp*sharp);
     push=w[15]*1.37*breath*(1/sharp+1.3*sharp^0.28); mean=1/sqrt(1+6.283*sharp);
     // The crest runs ahead of the foot, up to the point where the wave would break.
-    ahead=min(steep/period*6.283*push,0.9/(0.61*sqrt(sharp)+0.1)); u=turn+min(ahead,w[25]);
+    ahead=min(steep/period*6.283*w[15]*1.3*(1/sharp+1.3*sharp^0.28),0.9/(0.61*sqrt(sharp)+0.1)); u=turn+min(ahead,w[25]);
     loop(4,k=ahead*exp(sharp*(cos(u)-1)); u=max(turn,min(turn+ahead,u-(u-turn-k)/max(0.08,1+k*sharp*sin(u)))););
     w[25]=u-turn;
     wave=back+push*(exp(sharp*(cos(u)-1))-mean);
     rush=wind_air(w); pf_send(q,w[0],wave+0.3*rush);
-    wind_out(w,wave*min(1,3*breath)*(1+0.5*blare)+rush);
-    wave*=blare*(1+cry*min(1,max(0,w[3]-0.89)/0.09)^2); shock_l+=w[42]*wave; shock_r+=w[43]*wave; wave*=blare*blare; spark_l+=w[42]*wave; spark_r+=w[43]*wave;
+    // The door follows the breath the player means, not its shiver, or the edge of a held note would
+    // tremble. The pressure behind the tongue opens it for a moment, further the louder the note is.
+    flow=w[3]*(1+vibrato_swell*shake); w[24]+=swell*(flow+w[6]*flow^3*exp(-7*w[5])-w[24]);
+    // It takes nothing from the first partial, so the breath alone decides how loud a note is.
+    k=max(0.5,period/srate*gate*2^(0.4*wind_lips(w)+0.024*(w[9]-50)+0.016*(slider1-50))*(0.1+w[24]/max(0.04,1-w[24])));
+    wave*=sqr(1+1/(k*k)); k=1-exp(-6.283*k/period);
+    w[21]+=k*(wave-w[21]); w[22]+=k*(w[21]-w[22]); w[23]+=k*(w[22]-w[23]); w[26]+=k*(w[23]-w[26]); wave=w[26];
+    wind_out(w,1.6*wave+rush);
+    shock_l+=w[42]*wave; shock_r+=w[43]*wave;
   );
   w+=pipe_size;
 );
-wind_body(0); shock_l=brass_shock(edges,shock_l,spark_l); shock_r=wind_players>1 ? brass_shock(edges+8,shock_r,spark_r) : shock_l;
+wind_body(0); shock_l=brass_shock(edges,shock_l); shock_r=wind_players>1 ? brass_shock(edges+8,shock_r) : shock_l;
 kind==2 ? air_behind=1.75*(shock_l+shock_r) : (air_behind=0; left+=shock_l; right+=shock_r;);
 left=brass_spread(spread,left); right=brass_spread(spread+5,right);
 air_tick();
