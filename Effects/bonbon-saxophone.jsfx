@@ -37,7 +37,7 @@ out_pin:Right
 // one as long as the missing tip. Both return the wave inverted, so all partials sound
 // and the pressure drops once a period for as long as a trip through the tip.
 @init
-wind_unlike=0.7; unrest=0.05; wind_chiff=8; one_pipe=1; wind_scoop=0.004; wind_hold=-0.1; wind_drift=0.2; wind_keys=1; wind_init(2,1); air_init(0.35);
+wind_unlike=0.7; wind_ease=0.5; unrest=0.05; wind_chiff=8; one_pipe=1; wind_scoop=0.004; wind_hold=-0.1; wind_drift=0.2; wind_keys=1; wind_init(2,1); air_init(0.35);
 // The player stands almost still. Swaying more would give every note another set of partials.
 air_calm(0.2);
 haze_low=pf_lowpass(1600);
@@ -68,7 +68,8 @@ function even_keys(first) local(key,hz,k,f,a,b,re,im,low,power,n,mean) (
       f=k*hz; a=band_at(tint_a,f); b=band_at(tint_b,f);
       re=1+tint_a_gain*a+tint_b_gain*b; im=tint_a_gain*a*(tint_a/f-f/tint_a)/0.9+tint_b_gain*b*(tint_b/f-f/tint_b)/0.9;
       low=0.35/(1+(f/2500)^2); b=sin($pi*k/(4.5+1/(hz*tip_time)))/k;
-      power=(re*re+im*im)*((1-low)^2+(low*f/2500)^2)*b*b*10^((board_answer(f,0,4)+air_db(f))/10)*(1+1.5/(1+(1500/f)^4));
+      // The reed drives a long pipe harder than the partials alone tell.
+      power=(re*re+im*im)/sqrt(hz)*((1-low)^2+(low*f/2500)^2)*b*b*10^((board_answer(f,0,4)+air_db(f))/10)*(1+1.5/(1+(1500/f)^4));
       n=0; loop(3,a=edge(forces[n])*min(1,165/hz)^shade; even[3*key+n]+=power/(1+(f/a)^2); n+=1;);
       k+=1;
     );

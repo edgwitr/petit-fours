@@ -34,7 +34,7 @@ out_pin:Right
 // The lips open once a period and the bore keeps them in step. On the way to the
 // bell the crest of a loud wave overtakes its foot, which is the brassy edge.
 @init
-unrest=0.1; wind_rush=0.05; wind_chiff=20; one_pipe=1; wind_scoop=0.01; wind_drift=0.8; wind_init(1,1); air_init(0.35); air_calm(0.2); swell=pf_slew(0.006);
+wind_ease=1; unrest=0.1; wind_rush=0.05; wind_chiff=20; one_pipe=1; wind_scoop=0.01; wind_drift=0.8; wind_init(1,1); air_init(0.35); air_calm(0.2); swell=pf_slew(0.006);
 edges=pf_reserve(16); memset(edges,0,16); // Left edge and glint, then right.
 flicker=pf_lowpass(30); flicker_gain=0.12*sqrt(6/flicker);
 vibrato_swell=0.06; vibrato_cents=12;
