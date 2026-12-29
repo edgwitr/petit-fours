@@ -142,8 +142,8 @@ function wind_begin(w) local(p,line,slur,leap,held) (
   w[1]=p[3]; w[4]=0; w[88]=0.25+(wind_players>1)*wind_unlike*0.6*rand(1);
 );
 // Sets breath, settle (how far wind_hold still holds it back), period, puff (tongue transient), air (noise),
-// turn (the angle inside the period) and start (the first push at the played pitch). Returns true at a new note.
-function wind_tick(w) local(p,ch,goal,shake,hit) (
+// shake (where the vibrato swings, -1 to 1), turn (the angle inside the period) and start (the first push at the played pitch). Returns true at a new note.
+function wind_tick(w) local(p,ch,goal,hit) (
   p=w+56; hit=w[4]<=0;
   w[40]+=wander_rate*(pf_noise()*wander_gain-w[40]); w[41]+=shiver_rate*(pf_noise()*shiver_gain-w[41]);
   wind_wander=w[40]; wind_shiver=w[41];

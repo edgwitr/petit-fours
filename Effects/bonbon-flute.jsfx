@@ -59,7 +59,7 @@ loop(pipe_most,
     // The flow switches sides once a period, and spends longer on one side of the edge. The
     // harder a low note is blown, the more the jet leans towards the octave above it.
     reach=sqrt(500/(w[2]*srate));
-    depth=(0.8+2.8*breath)*reach; lean=(0.012*w[10]-0.34+0.55*breath)*reach^0.8*(1+0.08*wind_shiver+0.2*shake+0.15*wind_lips(w));
+    depth=(0.8+2.8*breath)*reach; lean=(0.012*w[10]-0.34+0.55*breath)*reach^0.8*(1+0.08*wind_shiver+0.15*wind_lips(w));
     swing=sin(turn)+(0.27+(0.13+0.006*slider1)*breath)*reach^2.8*sin(2*turn-2.25)+(0.02+0.0025*w[9])*w[23];
     wave=back+w[15]*breath*(pf_soft(depth*swing+lean)-pf_soft(lean));
     pf_send(q,w[0],wave);

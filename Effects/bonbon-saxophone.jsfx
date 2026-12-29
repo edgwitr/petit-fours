@@ -37,15 +37,22 @@ out_pin:Right
 // one as long as the missing tip. Both return the wave inverted, so all partials sound
 // and the pressure drops once a period for as long as a trip through the tip.
 @init
-wind_unlike=0.7; unrest=0.05; wind_chiff=8; one_pipe=1; wind_scoop=0.004; wind_hold=-0.1; wind_drift=0.4; wind_keys=1; wind_init(2,1); air_init(0.35);
+wind_unlike=0.7; unrest=0.05; wind_chiff=8; one_pipe=1; wind_scoop=0.004; wind_hold=-0.1; wind_drift=0.2; wind_keys=1; wind_init(2,1); air_init(0.35);
 // The player stands almost still. Swaying more would give every note another set of partials.
 air_calm(0.2);
-haze_low=pf_lowpass(1000);
-vibrato_swell=0.15; vibrato_cents=22; reed=pf_lowpass(3600); reed_lag=0.39+0.000033*srate;
+haze_low=pf_lowpass(1600);
+vibrato_swell=0.15; vibrato_cents=30; reed=pf_lowpass(3600); reed_lag=0.39+0.000033*srate;
 curve=pf_reserve(9); board_init(58); board_pair(); rag_rate=60/srate; rough_rate=pf_lowpass(300); small=pf_lowpass(2500);
-// The throat of each player: 0 wander and 1 place of the growl, 2 its strength, 3 its grit, 4 its pace, 5 low part of the hiss, 6 low part of the tone.
-throats=pf_reserve(8*pipe_most); memset(throats,0,8*pipe_most); g=throats;
-loop(pipe_most,g[1]=rand(1); g[2]=1; g[4]=31*(1+0.06*gauss()); g+=8;); throats[4]=31;
+// The throat of each player: 0 wander and 1 place of the growl, 2 its strength, 3 its grit, 4 its pace, 5 low part of the hiss, 6 low part of the tone,
+// 7 ground of the note. 8..11 and 12..15 two bands that the fingering favours or holds back, 16..19 where their pace and gain are heading.
+throats=pf_reserve(20*pipe_most); memset(throats,0,20*pipe_most); g=throats;
+loop(pipe_most,g[1]=rand(1); g[2]=1; g[4]=31*(1+0.06*gauss()); g+=20;);
+// Every key opens other holes, so no two neighbours have the same colour. A key always has its own.
+function chance(x) (x=sin(x*12.9898)*43758.5453; x-floor(x););
+function finger(g,key,hz) (
+  g[16]=2*sin($pi*min(0.2*srate,hz*2^(1+1.3*chance(key)))/srate); g[17]=10^((2*chance(key+40)-1)*0.3)-1;
+  g[18]=2*sin($pi*min(0.2*srate,hz*2^(2.4+1.3*chance(key+80)))/srate); g[19]=10^((2*chance(key+120)-1)*0.3)-1;
+); throats[4]=31;
 kind=-1;
 
 @slider
@@ -55,10 +62,10 @@ kind=-1;
 // Tone moves that darkening, and tips the body around 700 Hz.
 size=slider9==2 ? 2 : slider9 ? 4/3 : 1; tip_time=0.00082*srate*size;
 // The smaller the horn, the more of its tone is hiss.
-wind_rush=0.0000068*slider11*slider11/(size*size);
+wind_rush=0.0000026*slider11*slider11/size^1.2;
 10*slider10+slider9!=kind ? (
   kind=10*slider10+slider9; bare=slider9 ? 0 : 0.5; shade=0.022*(100-slider10);
-  slider9==2 ? mem_set_values(curve,-7.5,1.4,2.3,-3.4,1,19,16.3,-2.3,-2.4) : slider9 ? mem_set_values(curve,13.2,4,-0.5,17.8,-4,18.2,5.7,17.1,8.2) : mem_set_values(curve,9.8,10.7,6.7,16.9,3.9,15.9,5.3,-19,-19);
+  slider9==2 ? mem_set_values(curve,-7.5,1.4,2.3,-3.4,1,19,16.3,-2.3,-2.4) : slider9 ? mem_set_values(curve,8.5,0.2,-3.2,16.2,-5.1,18.4,5.2,15.3,5.7) : mem_set_values(curve,11.2,11.8,7.4,17,3,14.3,4.1,-19.8,-19.5);
   k=0; loop(9,curve[k]+=0.03*(slider10-50)*(k-3.5); k+=1;);
   wind_radiate(58);
 );
@@ -71,14 +78,14 @@ wind_begin_sample();
 w=pipes; g=throats;
 loop(pipe_most,
   w[56] ? (
-    wind_tick(w) || at==0 ? wind_loss(w,2500,0.98);
+    wind_tick(w) || at==0 ? (wind_loss(w,2500,0.98); finger(g,w[57],pf_pitch(w+56)*srate););
     // The growl is a rattle in the player's throat, some thirty times a second on every note and
     // on every horn. It is uneven, and so is each swing of the reed under it.
     g[0]+=rag_rate*(air-g[0]); g[1]+=g[4]*(1+6*g[0])/srate; g[1]>=1 ? (g[1]-=1; g[2]=1+0.5*air;);
     g[3]+=rough_rate*(air/sqrt(rough_rate)-g[3]); rough=g[3]; voiced=g[2]*sin(2*$pi*g[1]);
     // The hiss of the slit, strongest around 2 to 4 kHz.
     wind_air(w); g[5]+=haze_low*(w[29]-g[5]);
-    q=w+16; short=period/(4.5+period/tip_time);
+    q=w+16; short=period/(4.5+period/tip_time)*(1+0.4*shake);
     w[26] ? w[26]+=layer_slew*(short-w[26]) : w[26]=short;
     back=wind_return(w,max(2,period-w[26]-w[14]-reed_lag));
     // Air leaks out until the pads have closed.
@@ -105,14 +112,21 @@ loop(pipe_most,
     // What rings inside the pipe gets out. The alto adds some of the bare puffs of its reed.
     // Blown softly, the wave loses its edges. They follow the breath without its trembling, or the core would shake.
     x=w[22]-(0.5-0.2*bare)*tip+bare*flow;
-    w[19]+=min(1,(150+8000*w[3]^3)*min(1,period*165/srate)^shade*2*$pi/srate)*(x-w[19]);
+    // The jaw that makes the vibrato opens and shuts the tone far more than it bends the pitch.
+    w[19]+=min(1,(150+6500*w[3]^3+14000*w[3]^6*min(1,period*220/srate))*2^(3.5*pf_soft(1.5*shake)*min(1,period*330/srate))*min(1,period*165/srate)^shade*2*$pi/srate)*(x-w[19]);
     // The husk of the tone: air hisses where it squeezes past the reed, the faster the louder,
     // so the hiss beats with the note instead of lying beside it.
-    x=w[19]*0.52*breath^0.65+wind_rush*breath*w[28]*(w[29]-g[5])*max(0,drop)^2;
+    x=w[19]*0.4*breath^0.65+wind_rush*breath*min(1,1.5*breath*size)*w[28]*(w[29]-g[5])*max(0,drop)^2;
     // Small holes hold back what lies below about 2500 Hz, but not much: the body has to stay full.
-    g[6]+=small*(x-g[6]); wind_out(w,x-0.35*g[6]);
+    g[6]+=small*(x-g[6]); x-=0.35*g[6];
+    g[8]+=layer_slew*(g[16]-g[8]); g[9]+=layer_slew*(g[17]-g[9]); g[12]+=layer_slew*(g[18]-g[12]); g[13]+=layer_slew*(g[19]-g[13]);
+    x+=wind_color(g+8,x)+wind_color(g+12,x);
+    // The edge of a low note is there at once, its ground takes a while to fill the horn. Blown softly, all of it does.
+    late=(1-0.6*w[31])*exp(-14*w[5])/(1+(size*srate/(period*230))^6);
+    g[7]+=min(1,24/period)*(x-g[7]);
+    wind_out(w,(x-late*g[7])*(1-0.8*late*max(0,1-1.5*w[3])));
   );
-  w+=pipe_size; g+=8;
+  w+=pipe_size; g+=20;
 );
 wind_body(0.3*wind_slap);
 air_tick();
