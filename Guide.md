@@ -4,7 +4,7 @@ FX 追加画面では全製品が `Petit Fours 機能名 - 採用名` の順で�
 
 旧 Fold からの移行では、旧 Batter の A・B を Hand Mixer の A + B モードの第 2・第 3 パラメーターに設定し直します。
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全106種。Init を除く307種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全107種。Init を除く312種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -34,7 +34,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全1
 | ドラムマシン | Macaron | MIDI や内蔵の 16 ステップでリズムを作る |
 | 物理モデリング | [Bonbon の合奏](#bonbon-の合奏) | 8 つの楽器を 1 曲で聴き比べる |
 | 物理モデリング | [Bonbon Brass、Bonbon Piano、Bonbon Drum](#金管と打弦と膜鳴) | 金管の吹き方、弦や膜を叩く位置を変える |
-| 物理モデリング | [Bonbon Flute、Bonbon Clarinet、Bonbon Saxophone、Bonbon Strings](#管と擦弦) | 息の強さや弓の動きを変えて持続音を作る |
+| 物理モデリング | [Bonbon Flute、Bonbon Oboe、Bonbon Clarinet、Bonbon Saxophone、Bonbon Strings](#管と擦弦) | 息の強さや弓の動きを変えて持続音を作る |
 | 物理モデリング | [Bonbon Guitar、Electric、Bass、Mallet](#bonbon-guitar-と-bonbon-mallet) | 弦を弾く位置や打楽器の材質を変える |
 | 物理モデリング | [Bonbon Harpsichord](#bonbon-harpsichord) | 爪で弦を弾く鍵盤。弦の組を切り替える |
 | 物理モデリング | [Bonbon Harp](#bonbon-harp) | 指で弾き、離鍵後も鳴り続ける弦。グリッサンドとハーモニクス |
@@ -310,12 +310,13 @@ Violin・Viola・Cello・Contrabass は CC を書かなくても弾き方から�
 [Serenade.RPP](Examples/Serenade.RPP) は 108 BPM の 4 小節。最初の旋律を 1 番の笛、次の小節で 2 番のシングルリードが同じ強弱で吹く。後半は二声に分かれる。3 番をソロにすると、弓の切り返しが聴き取りやすい。
 
 - **Bonbon Flute** は開いた管の端で息が左右に振れる。**Air** は息のざらつき、**Edge** は息の当て方のずれで、上げると偶数倍音が増える。
+- **Bonbon Oboe** は 2 枚のリードが細い円錐の管の先で触れ合う。上の倍音が豊かで鼻にかかった音。強く吹くと大きくなるが、音色はほかの管ほど変わらない。**Reed** はリードの閉じる長さ、**Bore** は音の明るさ。音域は A♯3〜A6。
 - **Bonbon Clarinet** はリードが閉じかけながら振れ、奇数倍音が目立つ。強く吹くとリードが管を塞ぎ、上の倍音が増える。**Reed** は音の詰まり方、**Bore** は管の明るさ。
 - **Bonbon Saxophone** は Alto・Tenor・Baritone を選べる。Baritone は Alto の 1 オクターブ下で、最低音は C2（36）。リードはクラリネットと同じ種類で、管が円錐なので偶数倍音も鳴る。弱く吹くと小さく丸い音になり、強く吹くと上の倍音が急に増える。**Vibrato** は顎の動きで、音程より音の明るさが大きく揺れる。**Reed** はリードの閉じやすさ。**Tone** は音の明るさで、下げると重心が低く、上げると高くなる。**Husk** はリードの隙間を抜ける息の音で、ハスキーさを決める。0 で息なし、50 の約 4 倍が 100。**Growl** はのどを震わせて音を荒らすうなりで、CC18 でも動かせる。音の頭からフレーズの終わりまでかけ続けると自然に聞こえる。音が変わるとタンポの音が小さく混ざる。しゃくりと音の終わりの落としはピッチベンドで書く。
 - **Bonbon Brass** は Trumpet、Trombone、Horn、Tuba を選べる。唇が 1 周期に 1 回だけ息を通し、元の波はいつも最強奏の明るさで、弱く吹くほど上の倍音から閉じる。**Lips** はその開き具合、**Bell** は管の明るさ。
 - **Violin、Viola、Cello** は弓の位置から駒と弦の端へ向かう二つの波を使う。Viola を 1 人にして、CC11 と Pressure を交互に動かす。Contact を下げるほど駒寄りになる。弓圧と速度の組み合わせによって音がかすれたり途切れたりする。
 
-管の 3 種も CC を書かなくても表情が付く。打鍵の強さが息の強さになり、音量と音色が一緒に変わる。前の鍵を押したまま次を弾くとスラー、離して弾くと舌で切り直す。長い音は少しずつ膨らみ、Vibrato を上げた音は遅れて揺れる。CC を書いた項目だけが値どおりに動き、CC121 で自動に戻る。
+管の 5 種も CC を書かなくても表情が付く。打鍵の強さが息の強さになり、音量と音色が一緒に変わる。前の鍵を押したまま次を弾くとスラー、離して弾くと舌で切り直す。Vibrato を上げた音は遅れて揺れる。CC を書いた項目だけが値どおりに動き、CC121 で自動に戻る。
 
 | CC | 管の項目 | 書かないとき |
 |---|---|---|
@@ -439,9 +440,9 @@ CC1 は弦を押さえた指の揺れで、上げるほど幅が広がり、少�
 
 ## 木管の合奏
 
-**Bonbon Flute**、**Bonbon Clarinet**、**Bonbon Saxophone** にも Players・Looseness・Width がある。使い方は[金管の合奏](#金管の合奏)と同じで、1 がソロ、2〜8 が合奏。
+**Bonbon Flute**、**Bonbon Oboe**、**Bonbon Clarinet**、**Bonbon Saxophone** にも Players・Looseness・Width がある。使い方は[金管の合奏](#金管の合奏)と同じで、1 がソロ、2〜8 が合奏。
 
-- オーケストラなら Flute と Clarinet は 2〜3 人、吹奏楽の Clarinet は 8 人に近い。Saxophone は 2〜3 人にするとユニゾンのリフが厚くなる。
+- オーケストラなら Flute、Oboe、Clarinet は 2〜3 人、吹奏楽の Clarinet は 8 人に近い。Saxophone は 2〜3 人にするとユニゾンのリフが厚くなる。
 - Saxophone の Growl と息の雑音も奏者ごとに揺れる。
 - 1 人増えるごとの負荷は 1 コアの約 2〜4%。
 
@@ -948,6 +949,7 @@ Glacerie 左下の Factory presets から Filter Bloom、Parallel Swings、Glass
 | Bonbon Hat | Funk Hat, Jazz Hat, Pop Hat, Dark Hat |
 | Bonbon Cymbal | Jazz Ride, Rock Ride, Dark Ride, Dry Ride, Crash, Dark Crash, Short Crash |
 | Bonbon Flute | Silver, Bamboo, Fife, Flutes, Flute Choir |
+| Bonbon Oboe | Plain Reed, Pastoral, Musette, Oboes, Double Reed Band |
 | Bonbon Clarinet | Cane, Velvet Reed, Bite, Clarinets, Clarinet Choir |
 | Bonbon Saxophone | Alto, Tenor, Baritone, Subtone, Growl, Altos, Tenors, Bari Pack |
 | Bonbon Mallet | Xylophone, Marimba, Vibraphone, Glockenspiel, Felt Mallet, Xylophone Hard, Glockenspiel Hard |
