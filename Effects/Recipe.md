@@ -109,18 +109,14 @@ Patisserie の Hand Mixer は Blend とその変調専用。単体では A/B の
 | [Bonbon Piano](bonbon-piano.jsfx) | Struck string | — | — | — |
 | [Bonbon Harpsichord](bonbon-harpsichord.jsfx) | Plucked keyboard | — | — | — |
 | [Bonbon Harp](bonbon-harp.jsfx) | Concert harp | — | — | — |
-| [Bonbon Strings](bonbon-strings.jsfx) | Bowed string section | — | — | — |
+| [Bonbon Strings](bonbon-strings.jsfx) | Bowed strings | — | — | — |
 | [Bonbon Drum](bonbon-drum.jsfx) | Drum head | — | — | — |
 | [Bonbon Kick](bonbon-kick.jsfx) | Bass drum | — | — | — |
 | [Bonbon Snare](bonbon-snare.jsfx) | Snare drum | — | — | — |
 | [Bonbon Hat](bonbon-hat.jsfx) | Hi-hat | — | — | — |
 | [Bonbon Cymbal](bonbon-cymbal.jsfx) | Cymbal | — | — | — |
 | [Bonbon Flute](bonbon-flute.jsfx) | Flute | — | — | — |
-| [Bonbon Violin](bonbon-violin.jsfx) | Bowed string | — | — | — |
-| [Bonbon Viola](bonbon-viola.jsfx) | Bowed string | — | — | — |
 | [Bonbon Bow](bonbon-bow.jsfx) | Modal bowed string | — | — | — |
-| [Bonbon Cello](bonbon-cello.jsfx) | Bowed string | — | — | — |
-| [Bonbon Contrabass](bonbon-contrabass.jsfx) | Bowed string | — | — | — |
 | [Bonbon Clarinet](bonbon-clarinet.jsfx) | Single reed | — | — | — |
 | [Bonbon Saxophone](bonbon-saxophone.jsfx) | Conical reed | — | — | — |
 | [Bonbon Guitar](bonbon-guitar.jsfx) | Plucked string | — | — | — |

@@ -1,5 +1,5 @@
-// The bow, one string at a time, and the bodies of the four bowed instruments. Shared by the
-// solo ones (bowed.jsfx-inc) and Bonbon Strings. Import midi, bank, board, tap and play-keys first.
+// The bow, one string at a time, and the bodies of the four bowed instruments. Shared by
+// one player (solo.jsfx-inc) and many (section.jsfx-inc). Import midi, bank, board, tap and play-keys first.
 // Life in a held note comes from a narrow vibrato sweeping the partials across many sharp body
 // modes, not from added noise.
 @init

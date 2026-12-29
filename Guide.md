@@ -4,7 +4,7 @@ FX 追加画面では全製品が `Petit Fours 機能名 - 採用名` の順で�
 
 旧 Fold からの移行では、旧 Batter の A・B を Hand Mixer の A + B モードの第 2・第 3 パラメーターに設定し直します。
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全110種。Init を除く300種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全106種。Init を除く300種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -34,11 +34,11 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全1
 | ドラムマシン | Macaron | MIDI や内蔵の 16 ステップでリズムを作る |
 | 物理モデリング | [Bonbon の合奏](#bonbon-の合奏) | 8 つの楽器を 1 曲で聴き比べる |
 | 物理モデリング | [Bonbon Brass、Bonbon Piano、Bonbon Drum](#金管と打弦と膜鳴) | 金管の吹き方、弦や膜を叩く位置を変える |
-| 物理モデリング | [Bonbon Flute、Bonbon Clarinet、Bonbon Saxophone、Violin、Viola、Cello、Contrabass](#管と擦弦) | 息の強さや弓の動きを変えて持続音を作る |
+| 物理モデリング | [Bonbon Flute、Bonbon Clarinet、Bonbon Saxophone、Bonbon Strings](#管と擦弦) | 息の強さや弓の動きを変えて持続音を作る |
 | 物理モデリング | [Bonbon Guitar、Electric、Bass、Mallet](#bonbon-guitar-と-bonbon-mallet) | 弦を弾く位置や打楽器の材質を変える |
 | 物理モデリング | [Bonbon Harpsichord](#bonbon-harpsichord) | 爪で弦を弾く鍵盤。弦の組を切り替える |
 | 物理モデリング | [Bonbon Harp](#bonbon-harp) | 指で弾き、離鍵後も鳴り続ける弦。グリッサンドとハーモニクス |
-| 物理モデリング | [Bonbon Strings](#bonbon-strings) | 2〜16 人の弦楽合奏。和音は人数で分け合う |
+| 物理モデリング | [Bonbon Strings](#bonbon-strings) | 1 人の独奏から 16 人の合奏まで。Violin、Viola、Cello、Contrabass を選ぶ |
 | 専用シンセ | [Sugar Plum、Baklava](#sugar-plum-と-baklava) | FM の変調経路、加算合成の倍音を直接調整する |
 | 減算シンセ | Shortcake、Palmier | それぞれの楽器に備わった発振器や変調機能で音色を作る |
 | ラックシンセ | [Confiserie](#confiserie) | 音源を行に並べ、変調を割り当てる |
@@ -252,7 +252,7 @@ Octet の 4 番（Piano）、5 番（Guitar）、7 番（Cello）を順にソロ
 
 [BowStudy.RPP](Examples/BowStudy.RPP) は同じバッハの冒頭を **Bonbon Bow** で弾く。弦と弓の擦れが駒を介してひとつの胴を鳴らす。表板・裏板・胴内の空気などからの放射音だけを聴ける。駒の動きは発音中の各弦に戻り、弦を止めても胴の響きが少し残る。外部の残響は加えていない。打鍵の強さで弾き始めの弓速が変わる。同じチャンネルで十分に鳴った鍵を押したまま 1〜3 半音離れた音を弾くと、弦の振動と運弓を引き継ぐ。元の音は離鍵まで残る。冒頭のシ・ラ・シを 1 小節目の前半と後半で聴き比べる。**Speed** は弓速、**Pressure** は弓圧、**Position** は駒から弓までの距離を弦長に対する比率で指定する。最後のソで Speed 50%、Position 14% のまま Pressure を 45%、65%、80% と変えて弾き直す。滑りの回数や音程も変わり、極端な組み合わせでは安定した音が出ない。Attack と Release は音量の立ち上がりと余韻を調整する。
 
-[Prelude.RPP](Examples/Prelude.RPP) は J. S. Bach の無伴奏チェロ組曲第 1 番 BWV 1007〈プレリュード〉全 42 小節を Bonbon Cello だけで演奏する（約 2 分 40 秒）。スラーは MIDI の音の重なり、抑揚・ビブラート・噛み・弓圧・弓の位置は CC で書いてある。テンポの揺れは音符の位置に含まれるので、小節線とは揃わない。22 小節のフェルマータ、31 小節からの長い高まり、39 小節以降の頂点を聴く。Angel Cake の Mix で響きの量を変えられる。[PreludePlain.RPP](Examples/PreludePlain.RPP) は同じ音符を同じ強さ・一定のテンポで並べ、CC を一つも書かない版。聴き比べると、音源の自動の表情と CC で書いた表情の違いが分かる。
+[Prelude.RPP](Examples/Prelude.RPP) は J. S. Bach の無伴奏チェロ組曲第 1 番 BWV 1007〈プレリュード〉全 42 小節を Bonbon Strings の Cello 1 人だけで演奏する（約 2 分 40 秒）。スラーは MIDI の音の重なり、抑揚・ビブラート・噛み・弓圧・弓の位置は CC で書いてある。テンポの揺れは音符の位置に含まれるので、小節線とは揃わない。22 小節のフェルマータ、31 小節からの長い高まり、39 小節以降の頂点を聴く。Angel Cake の Mix で響きの量を変えられる。[PreludePlain.RPP](Examples/PreludePlain.RPP) は同じ音符を同じ強さ・一定のテンポで並べ、CC を一つも書かない版。聴き比べると、音源の自動の表情と CC で書いた表情の違いが分かる。
 
 [Csardas.RPP](Examples/Csardas.RPP) と [Bourree.RPP](Examples/Bourree.RPP) は Violin、[Sarabande.RPP](Examples/Sarabande.RPP) は Viola の独奏。Bourree では和音から速い動きへ移るところと、最も高い弦に上がったときの音量を聴く。Sarabande では長い音の膨らみと、3〜4 音の和音を崩さずに鳴らせているかを聴く。どちらも抑揚、ビブラート、噛み、弓圧、弓の位置を CC で書いてある。
 
@@ -268,9 +268,9 @@ Violin・Viola・Cello・Contrabass は CC を書かなくても弾き方から�
 
 まずは音符を重ねるか離すかと、打鍵の強さだけで試す。**Bite** は自動で噛む強さ。0 にすると離しても滑らかになる。CC16 を書いた音では Bite は働かない。
 
-**String** は新しい音で優先する弦。以下の弦の名前は Cello の例。Auto は開放音が指定音以下のうち最も高い弦を選ぶ。C / G / D / A を指定しても、開放音より低い音は低い弦に回る。発音中の弦は変わらない。和音は高い音から順に隣の弦へ割り当てるので、同時に鳴らす音は MIDI 上でも高い音を先に置く。
+弦は、開放音が弾く音以下のうち最も高いものを使う。和音は高い音から順に隣の弦へ割り当てるので、同時に鳴らす音は MIDI 上でも高い音を先に置く。
 
-**Bow** の Auto は、前の音を押したまま次の音を弾くとスラーになり、弓の向きと動きを保つ。弦をまたいでもつながる。音を離してから弾くと弓を返す。Separate は重ねても毎回弓を返す。
+前の音を押したまま次の音を弾くとスラーになり、弓の向きと動きを保つ。弦をまたいでもつながる。音を離してから弾くと弓を返す。
 
 **Play** は奏法。演奏中は低い白鍵でも切り替えられる。鍵は音を鳴らさず、次に弾く音から効き、別の鍵を押すまで続く。C2 より低い鍵（MIDI 36 未満）は発音しない。低い黒鍵は[胴を叩く](#bonbon-guitar-と-bonbon-mallet)。
 
@@ -291,13 +291,11 @@ Violin・Viola・Cello・Contrabass は CC を書かなくても弾き方から�
 
 **Vibrato** は押さえた音に自動で付く揺れの深さ。小さな揺れが胴の多数の共鳴を横切り、倍音ごとに強弱が動く。この動きが音色を作るので、0 にすると電子音に近づく。開放弦（Cello は C2・G2・D3・A3、Viola はその 1 オクターブ上、Violin は G3・D4・A4・E5）では揺れない。CC1 を書くと自動の揺れと入れ替わる。
 
-[Arco.RPP](Examples/Arco.RPP) は 1 小節目が **Bonbon Cello**、2 小節目が **Bonbon Viola**、3 小節目が **Bonbon Violin**。それぞれ低・中・高音で同じ音型を弾き、4 小節目から重なる。楽器はトラックごとに選ぶ。音域での自動切り替えや発音制限はない。
+[Arco.RPP](Examples/Arco.RPP) は **Bonbon Strings** を 1 人にして、1 小節目が Cello、2 小節目が Viola、3 小節目が Violin。それぞれ低・中・高音で同じ音型を弾き、4 小節目から重なる。楽器はトラックごとに選ぶ。音域での自動切り替えや発音制限はない。
 
-**Bonbon Contrabass** は E1・A1・D2・G2 の 4 度調弦。譜面ではなく実際に鳴る高さで弾く。最低音の E1 が Cello の奏法の鍵と重なるので、奏法と胴の鍵は 1 オクターブ下の C0（12）から始まる。[Walk.RPP](Examples/Walk.RPP) は Pizz で弾くウォーキングベース。2 小節はベースだけで、3 小節目からドラムとピアノが加わり、最後の 3 音だけ弓に持ち替える。
+**Contrabass** は E1・A1・D2・G2 の 4 度調弦。譜面ではなく実際に鳴る高さで弾く。最低音の E1 が Cello の奏法の鍵と重なるので、奏法と胴の鍵は 1 オクターブ下の C0（12）から始まる。[Walk.RPP](Examples/Walk.RPP) は Pizz で弾くウォーキングベース。2 小節はベースだけで、3 小節目からドラムとピアノが加わり、最後の 3 音だけ弓に持ち替える。
 
 3 つとも 4 本の弦が 1 つの駒と胴を共有し、弾いていない弦も響く。鍵を離すと弓が弦を離れ、弦の余韻が短く残って消える。消える速さは開放弦も押さえた弦も同じ。左右の音も異なる。同じ模型に、それぞれの弦の高さと太さ、胴の大きさと放射を与えている。**Body** を上げると胴が大きくなったように共鳴が下がる。
-
-旧 Bonbon Strings の後継は Viola。
 
 [Rosin.RPP](Examples/Rosin.RPP) の 1 小節目は Viola のまっすぐなロングトーン。2 小節目は同じ音を伸ばしながらモジュレーションホイール（CC1）を上げ、音を切る前に戻す。後半は Cello が別のタイミングで揺れる。自分で弾くときも、まずホイールを下げて弓が弦を捉える音を聴き、そこから少しずつ上げてみよう。
 
@@ -315,7 +313,7 @@ Violin・Viola・Cello・Contrabass は CC を書かなくても弾き方から�
 - **Bonbon Clarinet** はリードが閉じかけながら振れ、奇数倍音が目立つ。強く吹くとリードが管を塞ぎ、上の倍音が増える。**Reed** は音の詰まり方、**Bore** は管の明るさ。
 - **Bonbon Saxophone** は Alto・Tenor・Baritone を選べる。Baritone は Alto の 1 オクターブ下で、最低音は C2（36）。リードはクラリネットと同じ種類で、管が円錐なので偶数倍音も鳴る。弱く吹くと小さく丸い音になり、強く吹くと上の倍音が急に増える。**Reed** はリードの閉じやすさ。**Tone** は音の明るさで、下げると重心が低く、上げると高くなる。**Husk** はリードの隙間を抜ける息の音で、ハスキーさを決める。0 で息なし、50 の約 4 倍が 100。**Growl** はのどを震わせて音を荒らすうなりで、CC18 でも動かせる。音の頭からフレーズの終わりまでかけ続けると自然に聞こえる。音が変わるとタンポの音が小さく混ざる。しゃくりと音の終わりの落としはピッチベンドで書く。
 - **Bonbon Brass** は Trumpet、Trombone、Horn、Tuba を選べる。唇が 1 周期に 1 回だけ息を通し、強く吹くほど通る時間が短くなって輝きが増す。**Lips** は唇の締め方、**Bell** は管の明るさ。
-- **Violin、Viola、Cello** は弓の位置から駒と弦の端へ向かう二つの波を使う。Viola で Speed と Pressure を交互に動かす。Contact を下げるほど駒寄りになる。弓圧と速度の組み合わせによって音がかすれたり途切れたりする。
+- **Violin、Viola、Cello** は弓の位置から駒と弦の端へ向かう二つの波を使う。Viola を 1 人にして、CC11 と Pressure を交互に動かす。Contact を下げるほど駒寄りになる。弓圧と速度の組み合わせによって音がかすれたり途切れたりする。
 
 管の 3 種も CC を書かなくても表情が付く。打鍵の強さが息の強さになり、音量と音色が一緒に変わる。前の鍵を押したまま次を弾くとスラー、離して弾くと舌で切り直す。長い音は少しずつ膨らみ、Vibrato を上げた音は遅れて揺れる。CC を書いた項目だけが値どおりに動き、CC121 で自動に戻る。
 
@@ -414,19 +412,19 @@ CC1 は弦を押さえた指の揺れで、上げるほど幅が広がり、少�
 
 ## Bonbon Strings
 
-[Romance.RPP](Examples/Romance.RPP) は弦楽合奏のための短いオリジナル。5 台で第 1・第 2 Violin、Viola、Cello、Contrabass を受け持つ。1 台が 1 つのパートで、中に 2〜16 人の奏者がいる。それぞれが自分の弦と弓を持ち、音程、ビブラート、弾き始めが少しずつ違う。CC を書かなくても合奏になり、CC1 と CC11 を書けばビブラートと弓の強さを動かせる。
+[Romance.RPP](Examples/Romance.RPP) は弦楽合奏のための短いオリジナル。5 台で第 1・第 2 Violin、Viola、Cello、Contrabass を受け持つ。1 台が 1 つのパートで、中に 1〜16 人の奏者がいる。それぞれが自分の弦と弓を持ち、音程、ビブラート、弾き始めが少しずつ違う。CC を書かなくても合奏になり、CC1 と CC11 を書けばビブラートと弓の強さを動かせる。
 
-- **Section** はパート。Violins は G3、Violas は C3、Cellos は C2、Basses は E1 が最低音。
-- **Players** は人数。音量はほぼ変わらず、増やすほど厚く滑らかになる。負荷も人数に応じて増える。
+- **Instrument** はパート。最低音は Violin が G3、Viola が C3、Cello が C2、Contrabass が E1。
+- **Players** は人数。1 は独奏で、1 本の弓が 4 本の弦を弾く。重音も 1 人で鳴らし、離れた弦は響き続ける。Looseness と Width は 2 人以上で効く。音量はほぼ変わらず、増やすほど厚く滑らかになる。負荷も人数に応じて増える。
 - 和音は奏者が分け合う。10 人で 3 音を弾くと 3〜4 人ずつになる。人数より多い鍵は一部が鳴らない。
 - 前の鍵を少し重ねて次を弾くとスラーでつながる。間を空けると弓を返す。
 - **Looseness** は弾き始め、スラーで指を替える時刻、音程のばらつき。0% は全員が揃い、上げると大人数の緩い合奏になる。弾き始めは Arco より Spiccato と Pizzicato の方が揃う。
 - **Width** は席の広がり、**Room** は床と壁の反射。ホールの響きには Angel Cake などを足す。
 - **Attack** はゆっくりした弓の立ち上がり。パッドは 400 ms 以上が合う。速い刻みは **Spiccato** を使う。
 - **Tremolo** はトレモロで弓を返す回数。中央の 11 回／秒が録音に近い速さ。
-- **Play** は奏法。最低音より下の白鍵でも選べる。残りのつまみは擦弦のソロ 4 種と同じ。
+- **Play** は奏法。最低音より下の白鍵でも選べる。残りのつまみは[管と擦弦](#管と擦弦)を参照。
 
-ソロには Bonbon Violin などを使う。合奏に 1 台重ねると、首席奏者のように旋律が前に出る。
+合奏に Players を 1 にした 1 台を重ねると、首席奏者のように旋律が前に出る。
 
 ## 金管の合奏
 
@@ -944,17 +942,13 @@ Glacerie 左下の Factory presets から Filter Bloom、Parallel Swings、Glass
 | Bonbon Flute | Silver, Bamboo, Fife |
 | Bonbon Clarinet | Cane, Velvet Reed, Bite |
 | Bonbon Saxophone | Alto, Tenor, Baritone, Subtone, Growl |
-| Bonbon Violin | Cantabile, Sul Tasto, Detache |
-| Bonbon Viola | Viola, Spiccato |
-| Bonbon Cello | Arco, Dolce, Marcato |
-| Bonbon Contrabass | Low Bow, Walking Line, Heavy Rosin |
 | Bonbon Mallet | Xylophone, Marimba, Vibraphone, Glockenspiel, Felt Mallet, Xylophone Hard, Glockenspiel Hard |
 | Bonbon Electric | Bright Clean, Hollow Jazz, Crunch Chord, Singing Lead |
 | Bonbon Bass | Finger Groove, Pick Drive, Thumb Slap |
 | Bonbon Guitar | Nylon, Wire, Mute, Flatpick, Slap String |
 | Bonbon Harpsichord | Single Eight, Double Eight, Full Stops, Lute Stop |
 | Bonbon Harp | Concert Harp, Near Table, Harmonics, Damped |
-| Bonbon Strings | Violins, Violas, Cellos, Basses, Slow Pad, Section Spiccato, Section Tremolo, Section Pizzicato, Chamber |
+| Bonbon Strings | Violins, Violas, Cellos, Basses, Slow Pad, Section Spiccato, Section Tremolo, Section Pizzicato, Chamber, Cantabile, Sul Tasto, Detache, Solo Viola, Spiccato, Solo Cello, Dolce, Marcato, Solo Bass, Walking Line, Heavy Rosin |
 | Pound Cake | Soft Trim, Half Level, Headroom, Quiet Check |
 | Lunettes | Mono Check, Side Check, Wide Glass, Narrow Bass, Swap LR |
 

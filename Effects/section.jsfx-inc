@@ -13,10 +13,15 @@ function section_init(most) (
 );
 function gauss() (rand(2)+rand(2)+rand(2)-3;); // One is the usual size.
 function section_family(n) local(i,q,s) (
-  // Light bows round the corner of the wave, all the more where nobody stands out.
-  bow_family(n,n==0 ? 2 : 1); evenness=1; blunt=n==0 ? 7 : 10; blunt_hz=n==0 ? 2600 : 7000;
-  finger=let_go*(n==0 ? 1 : 0.45); pluck_loss*=1.25; n==2 ? (curve_db[0]=-6; curve_db[1]=-8;); // The lowest cello notes need their first partial.
-  tremor_rate=pf_lowpass(11.543*turns); tremor_gain=sqrt(6/tremor_rate); drift_rate=pf_lowpass(0.7*turns); drift_gain=sqrt(6/drift_rate);
+  alone=slider1==1;
+  alone ? (bow_family(n,n==0 ? 4 : 1); section_gain=n==3 ? 2.2 : 1;) : (
+    // Light bows round the corner of the wave, all the more where nobody stands out.
+    bow_family(n,n==0 ? 2 : 1); evenness=1; blunt=n==0 ? 7 : 10; blunt_hz=n==0 ? 2600 : 7000;
+    finger=let_go*(n==0 ? 1 : 0.45); pluck_loss*=1.25; n==2 ? (curve_db[0]=-6; curve_db[1]=-8;); // The lowest cello notes need their first partial.
+    tremor_rate=pf_lowpass(11.543*turns); tremor_gain=sqrt(6/tremor_rate); drift_rate=pf_lowpass(0.7*turns); drift_gain=sqrt(6/drift_rate);
+    // The ear is less strict down low, and players a hair apart there would beat for seconds.
+    ear=n==3 ? 2.2 : n==2 ? 1.4 : 1; section_gain=n==0 ? 1.1 : n==1 ? 0.95 : n==2 ? 1.4 : 2;
+  );
   board_modes=modes; memset(string,0,2*cells*crowd_most); memset(crowd,0,48*crowd_most);
   i=0; loop(crowd_most,
     q=crowd+48*i; q[0]=q[3]=-1;
@@ -24,8 +29,6 @@ function section_family(n) local(i,q,s) (
     s=string+2*cells*i; s[0]=s[cells]=440*2^((lowest-69)/12); s[1]=s[2]=s[cells+1]=s[cells+2]=rate/s[0]; s[46]=s[cells+46]=rested;
     i+=1;
   );
-  // The ear is less strict down low, and players a hair apart there would beat for seconds.
-  ear=n==3 ? 2.2 : n==2 ? 1.4 : 1; section_gain=n==0 ? 1.1 : n==1 ? 0.95 : n==2 ? 1.4 : 2;
   body_size=-1; players=head=next=bridge=register=last_press=0; sounded_at=-srate; pressed_at=-srate;
   tap_low=body_low; tap_pitch=pitch; memset(board_state,0,2*modes); memset(board_state_r,0,2*modes);
 );
@@ -103,7 +106,7 @@ function player_starts(q) local(i,s,p,place,last) (
 );
 function section_block() (
   slider1!=players || slider9!=section_width ? (section_width=slider9; section_seat(slider1););
-  bow_speed=0.37; play_block(slider12);
+  alone ? tremolo_hz=slider15; bow_speed=0.37; play_block(slider12);
   attack_step=1000*turn/slider4; lift=1-exp(-3000*turn/slider5); vibrato=slider10*0.02*8.98/30*sway;
 );
 function section_tick() local(p,q,s,i,k,f,line) (

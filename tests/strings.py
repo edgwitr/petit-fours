@@ -79,13 +79,14 @@ assert -12 < apart < 6 and top < 1 and tail < -55
 
 # The players share a chord. Every key sounds, however few they are.
 chord = [lowest+n for n in (12, 16, 19, 26)]
-for players in (2, 4, 10, 16):
+for players in (1, 2, 4, 10, 16):
     events = [(0.1, ON, n, 90) for n in chord]+[(2, OFF, n, 0) for n in chord]
     mono = sound(values(players, 0, 0, 0), events, 3)[2]
     found = [20*math.log10(max(abs(partial(mono, 0.7, hertz(n)*2**(c/1200), 1)) for c in range(-15, 16, 3))+1e-9) for n in chord]
     print(f'Chord of four, {players} players:', *(f'{v:.0f}' for v in found))
     heard = [v > max(found)-26 for v in found]
-    assert sum(heard) >= min(4, players)
+    # One player holds a chord across the strings.
+    assert sum(heard) >= (4 if players == 1 else min(4, players))
 
 # Every way to play, by its key, with very short keys as well.
 events, clock = [], 0.1

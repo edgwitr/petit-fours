@@ -1,4 +1,4 @@
-"""Render Bonbon Violin, Viola, Cello or Contrabass in REAPER and measure the result.
+"""Render Bonbon Strings with one player in REAPER and measure the result.
 
 python3 -B tests/bowed.py violin|viola|cello|contrabass [sample rate]
 Close REAPER first. Set REAPER to the executable when it is not on PATH.
@@ -13,7 +13,7 @@ name = sys.argv[1]
 up = dict(contrabass=-8, cello=0, viola=12, violin=19)[name]  # Every note is written for the cello.
 rate = int(sys.argv[2]) if len(sys.argv) > 2 else 48000
 ON, OFF, CC = 0x90, 0x80, 0xb0
-still = '50 50 50 70 60 -10 50 0 0 0 50'  # Vibrato 0
+still = f"1 50 50 70 60 -10 50 {('violin', 'viola', 'cello', 'contrabass').index(name)} 80 0 50 0 50 {50*(name == 'violin')} 11"  # Vibrato 0
 notes = (36, 43, 47, 50, 54, 57, 60, 64, 69, 76)
 events, clock = [], 0.2
 for note in notes:
@@ -27,7 +27,7 @@ swell = clock
 events += [(clock, ON, 57, 100), (clock+1, CC, 11, 0), (clock+2, CC, 11, 127), (clock+3.2, CC, 11, 30),
            (clock+4.2, CC, 121, 0), (clock+5.4, OFF, 57, 0)]
 clock += 6
-joins, pairs = clock, ((59, 60), (52, 54), (45, 47), (62, 64), (55, 57), (50, 59))
+joins, pairs = clock, ((59, 60), (52, 54), (45, 47), (62, 64), (55, 57), (50, 59), (57, 59), (54, 52), (47, 45), (64, 60), (52, 57), (48, 50))
 for pair in pairs:
     for overlap in (0.05, 0):
         first, second = pair
@@ -56,7 +56,7 @@ length = clock+10
 
 
 events = [(t, s, a+up if s in (ON, OFF) else a, b) for t, s, a, b in events]
-left, right = render('bonbon-'+name, still, events, length, rate)
+left, right = render('bonbon-strings', still, events, length, rate)
 mono = [(a+b)/2 for a, b in zip(left, right)]
 
 
@@ -147,7 +147,7 @@ for way, key in ways.items():
     note = 71 if way == 'harmonic' else 57
     events += [(clock+0.1, ON, note+up, 90), (clock+1.1, ON, note+up+5, 90), (clock+1.15, OFF, note+up, 0), (clock+2.1, OFF, note+up+5, 0)]
     clock += 4
-left, right = render('bonbon-'+name, still, events, clock, rate)
+left, right = render('bonbon-strings', still, events, clock, rate)
 mono = [(a+b)/2 for a, b in zip(left, right)]
 fades = {way: (level(t+0.02, t+0.1), level(t+0.6, t+0.9)) for way, t in starts.items()}
 print('Start and later level:', *(f'{way} {a:.0f}/{b:.0f}' for way, (a, b) in fades.items()))
@@ -165,4 +165,4 @@ print(f'New note against the way there: arco {slide[0]:.1f}, glide {slide[1]:.1f
 assert slide[0] > 2*slide[1]
 print(f'Peak {max(map(abs, left+right)):.2f}, tail {level(clock-0.4, clock):.0f} dB')
 assert max(map(abs, left+right)) < 1 and level(clock-0.4, clock) < level(starts['glide']+1.4, starts['glide']+1.8)-25
-print(f'Bonbon {name.title()} {rate} Hz: PASS')
+print(f'One {name} of Bonbon Strings {rate} Hz: PASS')
