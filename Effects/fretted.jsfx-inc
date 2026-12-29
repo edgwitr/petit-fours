@@ -4,7 +4,6 @@
 // to play is from edge_hz up. A dull way grows duller when played softly. It defines
 //   colour(k,f,fret)  how strongly partial k at f Hz is heard,
 //   near(key)         the share that is heard without the ringing of the wood,
-//   voiced(q,k,f)     a maker's correction of single partials,
 //   loudness(q,k,f)   how loud the wood makes a partial, as power.
 // After this the host continues in @sample with `direct`, and with left and right from the wood.
 most=0;
@@ -19,7 +18,7 @@ frets=pf_reserve(keys*most); // Two cells for each partial: how a string that hi
 // itself, then of its overtones in dB per second, then the brightness in dB per octave.
 // A note takes the string that needs the fewest frets. Six frets double the stiffness, and
 // the hand stays where it plucks.
-function key_build(q,key) local(touch,at_fret,i,w,fret,hz,stiff,place,long,n,k,f,phi,a,v,side,loss,sum) (
+function key_build(q,key) local(touch,at_fret,i,w,fret,hz,stiff,place,long,n,k,f,phi,a,side,loss,sum) (
   i=strings-1; while(i && key<open[i]) (i-=1;); fret=key-open[i]; w=wire+i;
   hz=key_hz(key); stiff=0.00001*w[0]*2^(fret/6); hz/=sqrt(1+stiff);
   place=min(0.5,slider1*0.01*2^(fret/12));
@@ -30,12 +29,12 @@ function key_build(q,key) local(touch,at_fret,i,w,fret,hz,stiff,place,long,n,k,f
     f=hz*k*sqrt(1+stiff*k*k); phi=sin($pi*k*place);
     a=sqrt(phi*phi+0.2)/k*(phi<0 ? -1 : 1)*(f/500)^(w[3*strings]/6.02)*colour(k,f,fret)*10^(0.15*(2*scatter(key,k)-1));
     phi=sin($pi*k*at_fret); touch[2*k-2]=phi/abs(a); touch[2*k-1]=phi*abs(a)/(1+(f/(steel ? 12000 : 5000))^2);
-    v=voiced(q,k,f); side=scatter(key+0.1,k)<0.5 ? -0.18 : 0.18;
+    side=scatter(key+0.1,k)<0.5 ? -0.18 : 0.18;
     loss=(w[strings]*2^(fret*0.07)+w[2*strings]*dark*(f/1000)^(steel ? 1.21 : 1.8))*long;
     // Up and down the string drives the wood. Sideways it hardly does, so that part stays.
-    bank_mode(q,2*k-2,f,1.15*loss*10^(0.2*(2*scatter(key+0.5,k)-1)),0,a*v,0);
-    bank_mode(q,2*k-1,f*(1+0.0008*(2*scatter(key+0.75,k)-1)),0.7*loss*10^(0.15*(2*scatter(key+0.25,k)-1)),0,a*v*side,0);
-    sum+=(a+a*side)^2*v*v*loudness(q,k,f); k+=1;
+    bank_mode(q,2*k-2,f,1.15*loss*10^(0.2*(2*scatter(key+0.5,k)-1)),0,a,0);
+    bank_mode(q,2*k-1,f*(1+0.0008*(2*scatter(key+0.75,k)-1)),0.7*loss*10^(0.15*(2*scatter(key+0.25,k)-1)),0,a*side,0);
+    sum+=(a+a*side)^2*loudness(q,k,f); k+=1;
   );
   k=0; loop(2*n,q[5][k]/=sqrt(sum); k+=1;);
   q[6]=settings;

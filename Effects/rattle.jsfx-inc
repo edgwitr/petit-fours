@@ -14,7 +14,7 @@ function rattle_tick(z) local(y,speed,push,hit) (
       push=bounce*(speed-y[1]); push>0 ? (
         y[1]+=push;
         // A weight that only lies there falls and lands a little in every sample. That is no hit.
-        push-=2*y[2]*max(0,y[3])/srate; push>0 ? hit+=push*push;
+        push-=12*y[2]*max(0,y[3])/srate; push>0 ? hit+=push*push;
       );
       y[0]=z;
     );

@@ -18,6 +18,7 @@ import voice.jsfx-inc
 import midi.jsfx-inc
 import waveguide.jsfx-inc
 import bank.jsfx-inc
+import board.jsfx-inc
 import wind.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
@@ -29,7 +30,7 @@ out_pin:Right
 @init
 unrest=wind_drift=1; wind_init(1,1);
 vibrato_swell=0.16; vibrato_cents=12; hiss=pf_lowpass(2500);
-curve=pf_reserve(9); mem_set_values(curve,-10.4,-8.6,-6.3,-2.5,1.4,1.1,-5.5,-11,-14.9);
+curve=pf_reserve(9); mem_set_values(curve,-13.2,-12,-9.3,-4.9,-0.6,-1.2,-7.5,-13,-15.5);
 board_init(58); wind_radiate(58);
 
 @block

@@ -3,9 +3,10 @@
 @init
 // A cymbal has thousands of swings that disturb each other, so none stays a pure tone. Here a
 // swing loses its place a little at random and stands for its neighbours. More than a little
-// of it sounds like a synthesizer.
+// of it sounds like a synthesizer. Every other swing has its turn, half the time and farther.
 function plate_stray(y,count,modes,blur) local(k,by) (
-  k=1; loop(count,by=blur*(0.18+0.28*k/modes); stray(y,by); k+=1; y+=2;);
+  k=1+plate_side; y+=2*plate_side; plate_side=1-plate_side; blur*=sqrt(2);
+  loop(floor((count+plate_side)*0.5),by=blur*(0.18+0.28*k/modes); stray(y,by); k+=2; y+=4;);
 );
 // The stick never meets the plate twice in the same way. Soon after a blow every higher swing
 // goes on from a place of its own. An amount below 1 spares what already rings.
@@ -20,7 +21,7 @@ function swing_tick(y,count,force) local(re,sum) (
 );
 // Where the stick lands, the metal rings high for a few milliseconds before the wave has reached
 // the rim. The spot is another one each time, and so is the pitch.
-function plate_init() (pings=7; ping=pf_reserve(6*pings); memset(ping,0,6*pings););
+function plate_init() (plate_side=0; pings=7; ping=pf_reserve(6*pings); memset(ping,0,6*pings););
 function ping_set(low,step,time) local(k,y,turn,hold) (
   k=0; y=ping; loop(pings,
     turn=2*$pi*min(0.45*srate,(low+step*k)*(0.96+0.08*rand(1)))/srate; hold=exp(-6.9/(time*(1-0.06*k))/srate);

@@ -16,6 +16,7 @@ import math.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
 import bank.jsfx-inc
+import board.jsfx-inc
 import strike.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
@@ -36,6 +37,7 @@ loop(72,
   board_mode(k,min(hz,0.47*srate),400+0.12*hz,hz<0.45*srate ? 0.3*(0.4+1.2*scatter(k,3))*(k%2 ? -1 : 1)*(hz/1000)^-0.4 : 0,2*$pi*scatter(k,4));
   hz*=1.06+0.015*scatter(k,1); k+=1;
 );
+board_ready();
 
 // Bars are cut so that the second mode is in tune, except the plain steel plate.
 // own and steep give the loss of the lowest mode, over and climb that of the rest.

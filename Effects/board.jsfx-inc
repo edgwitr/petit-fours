@@ -1,0 +1,114 @@
+// One body for a whole instrument: wood, brass or a room, heard from two sides. Every mode
+// swings once and sits in one of eight directions, so both ears read the same few sums.
+// Import midi and bank first. `at` is the place inside the span; board_tick moves it.
+@init
+board_seats=8;
+function board_init(modes) (
+  board_modes=modes; board=pf_reserve(8); bank_room(board,modes); bank_clear(board,modes);
+  board_state=pf_reserve(2*modes); memset(board_state,0,2*modes);
+  board_in=pf_reserve(span); memset(board_in,0,span);
+  board_l=pf_reserve(span); board_r=pf_reserve(span); // What the last pushes give at once.
+  board_plan=pf_reserve(4*modes); memset(board_plan,0,4*modes); // Hz, loss in dB per second, gain, direction
+  board_seat=pf_reserve(3*board_seats); memset(board_seat,0,3*board_seats); // How many modes, share left, share right
+  board_slot=pf_reserve(modes); board_top=board_hush=board_was=board_awake=foot_rows=foot=at=0;
+);
+function board_mode(k,hz,loss,gain,turn) (
+  board_plan[k]=hz; board_plan[k+board_modes]=loss; board_plan[k+2*board_modes]=gain; board_plan[k+3*board_modes]=turn;
+);
+// Call after the last board_mode. Opposite directions differ in sign only.
+function board_ready() local(i,k,m,s,place,hz,gain) (
+  memset(board_l,0,span); memset(board_r,0,span); near_l=near_r=i=m=0;
+  loop(board_seats,
+    s=board_seat+3*i; s[0]=k=0; s[1]=sin(i*$pi/board_seats); s[2]=cos(i*$pi/board_seats); bank_clear(board,board_modes);
+    loop(board_modes,
+      place=floor(board_plan[k+3*board_modes]*board_seats/$pi+0.5); board_plan[k+3*board_modes]=place*$pi/board_seats;
+      place-=2*board_seats*floor(place*0.5/board_seats);
+      place%board_seats==i ? (
+        hz=board_plan[k]; gain=board_plan[k+2*board_modes]*(place<board_seats ? 1 : -1);
+        bank_mode(board,m,hz,board_plan[k+board_modes],gain,0,1); board_slot[k]=m;
+        near_l+=0.5*gain*s[1]; near_r+=0.5*gain*s[2]; s[0]+=1; m+=1;
+      );
+      k+=1;
+    );
+    k=0; loop(span,board_l[k]+=s[1]*board[3][k]; board_r[k]+=s[2]*board[3][k]; k+=1;);
+    i+=1;
+  );
+);
+// Lets the player feel the body: `foot` is what the modes, `share` of each, give back to the bridge.
+function board_foot(share) local(i,k,a,row,to) (
+  !foot_rows ? (foot_rows=pf_reserve(2*span*board_modes); foot_in=pf_reserve(span););
+  memset(foot_in,0,span); near_foot=k=0;
+  loop(board_modes,
+    a=share[k]; row=board[1]+2*board_slot[k]; to=foot_rows+2*board_slot[k]; near_foot+=0.5*a*board_plan[k+2*board_modes]; i=span;
+    loop(span,
+      to[0]=a*row[0]; to[1]=a*row[1]; to+=2*board_modes; row+=2*board_modes; i-=1;
+      foot_in[i]+=a*board_plan[k+2*board_modes]*row[1];
+    );
+    k+=1;
+  );
+);
+// Sets left and right. Returns true once per span, when the host turns its own banks.
+// A push 140 dB below the loudest one counts as none. Without a push, a body that has rung
+// down as far rests, and `board_awake` tells the host that it may rest too.
+function board_tick(x) local(i,s,y,row,state,e) (
+  board_in[at]=board_was; abs(x)>board_hush ? board_awake=1; board_was=x; left=right=foot=0;
+  board_awake ? (
+    i=span-1-at; at+=1;
+    left=near_l*x+mem_multiply_sum(board_in,board_l+i,at); right=near_r*x+mem_multiply_sum(board_in,board_r+i,at);
+    s=board_seat; state=board_state; row=board[1]+(at-1)*2*board_modes;
+    foot_rows ? foot=near_foot*x+mem_multiply_sum(board_in,foot_in+i,at)+mem_multiply_sum(state,foot_rows+(at-1)*2*board_modes,2*board_modes);
+    loop(board_seats,
+      y=mem_multiply_sum(state,row,2*s[0]); left+=s[1]*y; right+=s[2]*y; state+=2*s[0]; row+=2*s[0]; s+=3;
+    );
+  ) : at+=1;
+  at>=span ? (
+    at=0;
+    board_awake ? (
+      bank_turn(board,board_state,board_modes);
+      e=sqrt(mem_multiply_sum(board_in,board_in,span)); board_hush=max(board_hush,0.0000001*e);
+      e>board_hush ? bank_drive(board,board_state,board_in) : (
+        e=mem_multiply_sum(board_state,board_state,2*board_modes); board_top=max(board_top,e);
+        e<=board_top*0.00000000000001 ? (memset(board_state,0,2*board_modes); board_awake=0;);
+      );
+    );
+    1;
+  ) : 0;
+);
+
+// A row of nine levels in dB, one for each octave from 60 Hz.
+function curve_at(table,hz) local(x) (x=log(hz/60)/log(2); between(table,max(0,min(7.9999,x)),8););
+// The answer in dB when `share` of the push goes straight to the ear. `soon` widens the modes
+// that a note would not have filled yet.
+function board_answer(hz,share,soon) local(k,x,y,d,lr,li,rr,ri) (
+  lr=li=rr=ri=k=0;
+  loop(board_modes,
+    x=board_plan[k]*board_plan[k]-hz*hz; y=hz*(board_plan[k+board_modes]*0.0367+soon); d=board_plan[k+2*board_modes]*srate/48000*hz/(x*x+y*y);
+    x*=d; y*=d; d=board_plan[k+3*board_modes]; lr+=x*sin(d); li+=y*sin(d); rr+=x*cos(d); ri+=y*cos(d); k+=1;
+  );
+  d=share*0.7*10^(board_mean*0.05); share=1-share; li=li*share+d; ri=ri*share+d;
+  10*log10((lr*lr+rr*rr)*share*share+li*li+ri*ri);
+);
+function board_db(hz,share) (board_answer(hz,share,4););
+// Wood that answers by `curve`. Every fourth mode belongs to the room, starts faintly and stays.
+// `known` low notes come first, the rest follow ever denser. 460 of them
+// reach 17 kHz. `pitch` moves all the wood together.
+function board_shape(known,count,pitch,size) local(k,hz,far,life,gap,gain,turn) (
+  k=0; hz=count ? known[0] : 48;
+  loop(board_modes,
+    far=k>=count && k%4==3; gap=max(9,min(0.03*hz,34+hz*0.0008));
+    life=far ? max(0.25,min(1.6,1.1*(hz/500)^-0.35)) :
+      max(0.012,min(0.45,0.2*(hz/300)^-0.35*10^(0.25*(2*scatter(k,2)-1))));
+    // Close and lasting modes add up, so each one gives less.
+    gain=hz*pitch<0.46*srate ? (far ? 0.01*size : 1)*10^(curve_at(curve,hz)/20+0.2*(2*scatter(k,3)-1))*sqrt((k<count ? 40 : gap)/life) : 0;
+    turn=$pi*(0.25+(k%2))+max(0.7,min(1.1,0.7+0.2*log(hz/250)))*(2*scatter(k,4)-1);
+    board_mode(k,min(hz*pitch,0.46*srate),60/life,gain*48000/srate,turn);
+    k+=1; hz=k<count ? known[k] : hz+gap*(0.7+0.6*scatter(k-1,1));
+  );
+  board_ready();
+  // How far the board as a whole lies above its curve.
+  gain=k=0; loop(60,hz=80*2^(k*0.11); gain+=(board_db(hz,0)-curve_at(curve,hz))/60; k+=1;);
+  board_mean=gain; straight=5400*10^(board_mean*0.05); // What reaches the ear without the wood.
+);
+// How loud the body makes a tone, as power beside its average. A partial may meet a peak or fall
+// between two and stays that way. A maker only evens out whole keys, by the sum of this.
+function board_power(hz,share) (10^((board_db(hz,share)-board_mean)/10););

@@ -15,6 +15,7 @@ import math.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
 import bank.jsfx-inc
+import board.jsfx-inc
 import strike.jsfx-inc
 import membrane.jsfx-inc
 import beaten.jsfx-inc
@@ -120,7 +121,7 @@ loop(48,
   board_mode(k,hz,60/0.092*(hz/1000)^0.4,8*(0.5+scatter(k,3))*(k%2 ? -1 : 1)*(hz/1000)^2.1/(1+(hz/2039)^4.2),2*$pi*scatter(k,4));
   hz*=1.045+0.01*scatter(k,1); k+=1;
 );
-snare_build();
+board_ready(); snare_build();
 
 @block
 level_target=pf_gain(slider7);
@@ -129,11 +130,13 @@ pf_midi_block();
 @sample
 pf_midi_events();
 level+=level_rate*(level_target-level);
-p=0; p[3]!=seen ? (seen=p[3]; due=p[1]; arm=p[4];);
+p=0; p[3]!=seen ? (seen=p[3]; air_left=air_size; due=p[1]; arm=p[4];);
+// A drum that has died away rests until the next blow.
+left=right=x=0; air_left>0 ? (
 x=beaten_tick(0.0003); buzz=6*(wire_gain*wires_tick()+noise);
 turned=board_tick(shell*(w+16)[at]);
 // The skins come straight to the ear. The room answers the shell and the wires.
-left+=buzz; right+=buzz; air_tick(); x*=6;
+left+=buzz; right+=buzz; abs(x)>0.0000005 ? air_left=air_size; air_tick(); x*=6;
 turned ? (
   strike_turn(w);
   // A blow waits for the next span. Skins that change in the middle of one would throw the wires.
@@ -142,6 +145,7 @@ turned ? (
   due==40 ? snare_strike(8*arm^4.6,1);
   due=0;
   k=0; s=w+16+span; loop(heads,below[2*k]=s[2*k]*under[k]; below[2*k+1]=s[2*k+1]*under[k]; k+=1;);
+);
 );
 spl0=(x+left)*level; spl1=(x+right)*level;
 

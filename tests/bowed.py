@@ -121,8 +121,14 @@ smooth, biting = (clarity(t, 0.02, 0.18) for t in written[:2])
 print(f'Clarity: automatic {plain:.1f} dB, CC16 0/127 {smooth:.1f}/{biting:.1f} dB')
 assert plain > 20 and smooth > biting+5
 loud = [level(t, t+0.23*len(repeated)) for t in written[2:]]
+# Weight on the bow makes the tone brighter more than louder. The third difference rises by 18 dB an octave.
+steep = mono
+for i in range(3):
+    steep = [b-a for a, b in zip(steep, steep[1:])]
+sharp = [10*math.log10(sum(v*v for v in steep[int(t*rate):int((t+0.23*len(repeated))*rate)])) for t in written[2:4]]
 print('Level, CC17 20/110, CC18 20/110:', *(f'{v:.1f}' for v in loud))
-assert loud[1] > loud[0]+0.5 and loud[2] > loud[3]+3
+print(f'Highs, CC17 20/110: {sharp[0]:.1f} {sharp[1]:.1f}')
+assert sharp[1] > sharp[0]+0.5 and loud[2] > loud[3]+3
 pair = [abs(partial(chord+0.5, chord+1.1, hertz(n))) for n in (59, 67)]
 assert min(pair) > 0.05*max(pair)
 side = sum((a-b)**2 for a, b in zip(left, right))/sum(a*a+b*b for a, b in zip(left, right))
@@ -149,7 +155,8 @@ assert min(a for a, b in fades.values()) > -50
 for way, (a, b) in fades.items():
     # Bow turns make a tremolo waver by some 7 dB; the ways that die away lose 20 or more.
     assert (a-b > 12) == (way in ('spiccato', 'pizzicato')), way
-off = {way: cents(t+0.3, hertz(71 if way == 'harmonic' else 57)) for way, t in starts.items() if way != 'spiccato'}
+# The bow of a tremolo turns some fourteen times a second, so one look at the pitch says little.
+off = {way: sum(cents(t+0.15+0.1*i, hertz(71 if way == 'harmonic' else 57)) for i in range(4))/4 for way, t in starts.items() if way != 'spiccato'}
 print('Cents:', *(f'{way} {v:+.0f}' for way, v in off.items()))
 assert max(map(abs, off.values())) < 20
 part = lambda t, note: abs(partial(t, t+0.06, hertz(note)))

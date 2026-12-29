@@ -5,7 +5,7 @@
 // Path: 0 delay, 1 step of the delay, 2 and 3 sway, 4 gain left, 5 gain right, 6 shortest delay.
 function air_init(amount) local(i,t,w,g) (
   air_paths=10; air_size=ceil(0.08*srate); air_line=pf_reserve(air_size); memset(air_line,0,air_size);
-  air_path=pf_reserve(8*air_paths); memset(air_path,0,8*air_paths); air_at=air_turn=0;
+  air_path=pf_reserve(8*air_paths); memset(air_path,0,8*air_paths); air_at=air_turn=0; air_left=air_size;
   air_slow=1-exp(-2*$pi*1.6*32/srate); air_sway=0.00022*srate*2.4/sqrt(air_slow);
   i=0; w=air_path; t=0.0019;
   loop(air_paths,
@@ -14,8 +14,20 @@ function air_init(amount) local(i,t,w,g) (
     t=t*1.31+0.0009; i+=1; w+=8;
   );
 );
-// Adds the detours to left and right.
+// How much louder in dB the detours make a steady tone. The sway blurs them for high ones.
+function air_db(hz) local(w,g,t,lr,li,rr,ri) (
+  g=exp(-0.5*(2*$pi*hz*0.00022)^2); w=air_path; lr=rr=1; li=ri=0;
+  loop(air_paths,
+    t=2*$pi*hz*w[6]/srate; lr+=g*w[4]*cos(t); li+=g*w[4]*sin(t); rr+=g*w[5]*cos(t); ri+=g*w[5]*sin(t); w+=8;
+  );
+  10*log10(0.5*(lr*lr+li*li+rr*rr+ri*ri));
+);
+// Adds the detours to left and right. air_left counts down once nothing louder than -110 dB
+// comes in. At 0 the last detour has passed, and a host whose own swings are heard may rest too.
 function air_tick() local(w,d,k,x) (
+  abs(left)+abs(right)>0.000003 ? air_left=air_size;
+  air_left>0 ? (
+  air_left-=1;
   air_line[air_at]=0.5*(left+right); w=air_path;
   air_turn==0 ? loop(air_paths,
     w[2]+=air_slow*(rand(2)-1-w[2]); w[3]+=air_slow*(w[2]-w[3]);
@@ -28,4 +40,5 @@ function air_tick() local(w,d,k,x) (
     left+=w[4]*x; right+=w[5]*x; w+=8;
   );
   air_at=air_at+1>=air_size ? 0 : air_at+1;
+  );
 );

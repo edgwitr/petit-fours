@@ -108,7 +108,7 @@ rough=sqrt(srate/48000); blur=0.134/rough;
 k=0; y=weight;
 loop(weights,x=0.618034*k+0.37; y[2]=sqr(2*$pi*82*(1+0.5*(x-floor(x)-0.5))); k+=1; y+=4;);
 closed=0.004*slider2; opened=0.5+0.005*slider3; foot_goal=foot=closed;
-hat_build();
+hat_build(); air_left=air_size;
 
 @block
 level_target=pf_gain(slider8);
@@ -118,18 +118,20 @@ pf_midi_block();
 pf_midi_events();
 level+=level_rate*(level_target-level);
 // The foot may move at any time. Until it does, each key has its own place for it.
-p=0; heel=pf_gesture(p[2],5,-1); heel!=heel_was ? (heel_was=heel; heel>=0 ? foot_goal=1-heel;);
-p[3]!=seen ? (seen=p[3]; speed=1.35*p[4]^4.6; edge=0.02*slider6*p[4]^6;
+p=0; heel=pf_gesture(p[2],5,-1); heel!=heel_was ? (heel_was=heel; air_left=air_size; heel>=0 ? foot_goal=1-heel;);
+p[3]!=seen ? (seen=p[3]; air_left=air_size; speed=1.35*p[4]^4.6; edge=0.02*slider6*p[4]^6;
   p[1]==42 ? (foot_goal=closed; hat_strike(speed,edge););
   p[1]==46 ? (foot_goal=heel<0 ? opened : 1-heel; hat_strike(speed,edge););
   // The foot alone. The rims meet all around within some milliseconds.
   p[1]==44 ? (foot_goal=0; clash+=3*speed; pump=0.5*speed; tip=pf_lowpass(9000); sharp_top=pf_lowpass(9500*speed^0.1););
 );
+// A drum that has died away rests until the next blow.
+left=right=x=0; air_left>0 ? (
 echo>0 ? (echo-=1; echo==0 ? push+=echo_push;);
 tip_1+=tip*(push-tip_1); push=0; tip_2+=tip*(tip_1-tip_2); touch=tip_2;
 clash*=clash_fall; clash_1+=rise*(clash-clash_1);
-clash_1>0.000001 ? touch+=0.05*clash_1*(rand(2)-1);
-drive[at]=touch; abs(touch)>0.00000001 ? driven=1;
+clash_1>0.0001 ? touch+=0.05*clash_1*(rand(2)-1);
+drive[at]=touch; abs(touch)>0.000001 ? driven=1;
 x=bank_read(q,state,live,at)+mem_multiply_sum(drive,q[3]+span-1-at,at+1);
 rattle_tick(mem_multiply_sum(met,q[1]+at*2*modes,2*low)+mem_multiply_sum(drive,q[4]+span-1-at,at+1));
 // The finest ripples are too many to count.
@@ -148,12 +150,13 @@ at+=1; at>=span ? (
   lift<0.01 ? lift=0;
   bank_turn(q,state,live); hat_blur();
   // High swings die first. Nobody needs to turn them until the next blow.
-  !driven && live>low && abs(state[2*live-2])+abs(state[2*live-1])<0.0000001 ? live-=2;
+  while(!driven && live>low && abs(state[2*live-2])+abs(state[2*live-1])<0.0000003) (live-=2;);
   driven ? (live=modes; bank_drive(q,state,drive); memset(drive,0,span); driven=0;);
   shake>0 ? (shake-=1; shake==0 ? plate_shake(state+2*low,modes-low,1););
   k=0; y=met; s=state; loop(low,y[0]=s[0]*q[5][k]; y[1]=s[1]*q[5][k]; y+=2; s+=2; k+=1;);
 );
 left=right=x; air_tick();
+);
 spl0=left*level; spl1=right*level;
 
 @gfx 687 220

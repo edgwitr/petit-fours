@@ -6561,7 +6561,13 @@
       NAME "Snare"
       <SOURCE MIDI
         HASDATA 1 960 QN
-        E 3636 90 26 38
+        E 0 90 25 56
+        E 80 80 25 00
+        E 880 90 25 59
+        E 83 80 25 00
+        E 875 90 25 56
+        E 83 80 25 00
+        E 1635 90 26 38
         E 83 80 26 00
         E 1083 90 26 6d
         E 83 80 26 00
@@ -7150,7 +7156,7 @@
     PEAKCOL 20811515
     SEL 0
     NAME "Cymbals"
-    VOLPAN 2.8184 0.28 -1 -1 1
+    VOLPAN 0.7943 0.28 -1 -1 1
     ISBUS 0 0
     NCHAN 2
     MAINSEND 1 0
@@ -7159,8 +7165,8 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/macaron.jsfx" ""
-        93 79 57 74 72 77 71 57 46 60 2 0 -8.5 0 0 0
+      <JS "petit-fours/bonbon-cymbal.jsfx" ""
+        17 50 50 50 -12
       >
       WAK 0 0
       BYPASS 0 0 0
@@ -7176,13 +7182,7 @@
       NAME "Cymbals"
       <SOURCE MIDI
         HASDATA 1 960 QN
-        E 0 90 25 56
-        E 80 80 25 00
-        E 880 90 25 59
-        E 83 80 25 00
-        E 875 90 25 56
-        E 83 80 25 00
-        E 17197 90 31 63
+        E 19198 90 31 63
         E 83 80 31 00
         E 15278 90 31 65
         E 83 80 31 00
@@ -7233,8 +7233,8 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/macaron.jsfx" ""
-        93 79 57 50 49 77 71 57 46 47 2 0 -8.5 0 0 0
+      <JS "petit-fours/bonbon-drum.jsfx" ""
+        60 45 0.9 45 510 -12 10 40
       >
       WAK 0 0
       BYPASS 0 0 0

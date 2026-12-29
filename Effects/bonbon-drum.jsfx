@@ -16,6 +16,7 @@ import math.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
 import bank.jsfx-inc
+import board.jsfx-inc
 import strike.jsfx-inc
 import membrane.jsfx-inc
 import panel.jsfx-inc
@@ -37,6 +38,7 @@ loop(48,
   board_mode(k,min(hz,0.47*srate),140+0.12*hz,hz<0.45*srate ? 1.2*(0.4+1.2*scatter(k,3))*(k%2 ? -1 : 1)*(hz/1000)^0.9 : 0,2*$pi*scatter(k,4));
   hz*=1.085+0.02*scatter(k,1); k+=1;
 );
+board_ready();
 
 // The air in a kettle weighs the low modes down until they line up as 2:3:4. The
 // mode that pumps this air sits near 125 Hz whatever the tuning, and thumps.
@@ -107,8 +109,9 @@ board_tick(knock+0.0001*sum) ? (
   p=0; w=sound;
   loop(voices,
     p[0] ? (
-      strike_turn(w); p[5]=w[8]; w[12]*=relax;
-      hz=drum_hz(p,w); abs(hz/w[14]-1)>0.0007 ? head_build(w,hz);
+      strike_turn(w); p[5]=w[8];
+      // The pitch falls once the stick is off. Moving the skin under it would kick it.
+      !w[2] ? (w[12]*=relax; hz=drum_hz(p,w); abs(hz/w[14]-1)>0.0007 ? head_build(w,hz););
       !w[2] && (w[0]<=0 || w[8]<0.0001) ? (p[0]=0; w[0]=0;);
     );
     p+=stride; w+=room;
