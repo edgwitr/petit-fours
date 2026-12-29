@@ -86,7 +86,7 @@
 - [x] [Bonbon Harp](DEVELOPMENT-HISTORY.md#bonbon-harp2026-12-29) は完璧の評価。
 - [x] [Bonbon Strings](DEVELOPMENT-HISTORY.md#bonbon-strings2026-12-29) は合格。
 - [x] [金管の合奏](DEVELOPMENT-HISTORY.md#金管の合奏2026-12-29)は [ff の叫び](DEVELOPMENT-HISTORY.md#金管の-ff-の叫び2026-12-29)まで合格。
-- [ ] [木管の合奏](DEVELOPMENT-HISTORY.md#木管の合奏2026-12-29)は Clarinet と Flute が合格。[Saxophone](DEVELOPMENT-HISTORY.md#saxophone-の鍵ごとの音量2026-12-29)も合格。Clarinet は鍵ごとの音量差（最大 6 dB）を揃えるか決める。次は Oboe を作り、木管の合奏のデモ曲を書く。
+- [ ] [木管の合奏](DEVELOPMENT-HISTORY.md#木管の合奏2026-12-29)は Clarinet・Flute・Saxophone が合格。次は Oboe を作り、木管の合奏のデモ曲を書く。
 - [ ] 次の候補はエレクトリックピアノ。Oboe はオーケストラを組めるようになってから。ハンマーダルシマーは見送り。
 - [ ] [Cello の噛みと引き継ぎ](DEVELOPMENT-HISTORY.md#cello-の噛みと引き継ぎ2026-12-26)は、CC なしの PreludePlain で目標の 70 点。全 CC の Prelude は採点待ち。
 - [ ] [Violin・Viola](DEVELOPMENT-HISTORY.md#独奏曲と擦弦の音量差2026-12-26) は Bourree と Sarabande で試聴する。Viola は実録がなく、胴の特性は推定。音量を揃える仕組みが良ければ Cello にも使う。
