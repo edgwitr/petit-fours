@@ -4,7 +4,7 @@
 // Player: 0 key that they play or -1, 1 its stamp, 2 when they start, 3 when they stop, 4 string in use,
 // 5 and 6 share left and right, 7 vibrato Hz, 8 its depth, 9 ear for the pitch, 10 calm noise, 11 hair,
 // 12 slur, 13 strength, 14 drift of the pitch, 15 slip of this note, 16..31 the key that
-// sounds, 32..47 the one that comes next, copied since its voice may be gone by then.
+// sounds (22 how fast the finger lets go), 32..47 the one that comes next, copied since its voice may be gone by then.
 function section_init(most) (
   crowd=pf_reserve(48*most); crowd_most=most; memset(crowd,0,48*most);
   string=pf_reserve(2*56*most); path_most=1024; while(path_most<4*srate/(5.7*2^(28/12))) (path_most*=2;);
@@ -14,7 +14,8 @@ function section_init(most) (
 function gauss() (rand(2)+rand(2)+rand(2)-3;); // One is the usual size.
 function section_family(n) local(i,q,s) (
   // Light bows round the corner of the wave, all the more where nobody stands out.
-  bow_family(n,n==0 ? 2 : 1); evenness=1; blunt=n==0 ? 7 : 10; blunt_hz=n==0 ? 2600 : 7000; let_go*=0.4; pluck_loss*=1.25;
+  bow_family(n,n==0 ? 2 : 1); evenness=1; blunt=n==0 ? 7 : 10; blunt_hz=n==0 ? 2600 : 7000;
+  finger=let_go*(n==0 ? 1 : 0.45); pluck_loss*=1.25; n==2 ? (curve_db[0]=-6; curve_db[1]=-8;); // The lowest cello notes need their first partial.
   tremor_rate=pf_lowpass(11.543*turns); tremor_gain=sqrt(6/tremor_rate); drift_rate=pf_lowpass(0.7*turns); drift_gain=sqrt(6/drift_rate);
   board_modes=modes; memset(string,0,2*cells*crowd_most); memset(crowd,0,48*crowd_most);
   i=0; loop(crowd_most,
@@ -40,11 +41,11 @@ function section_seat(count) local(i,q,x) (
 );
 function key_down(p) (p[0] && p[0]!=4;);
 function player_busy(q) (q[0]>=0 && q[0][3]==q[1] && key_down(q[0]););
-// A new stroke starts almost together. In a slur nobody hears an edge to agree on, so some
+// A new stroke starts almost together. Most plucks fall closer still, a few come late. In a slur nobody hears an edge to agree on, so some
 // lead and the others follow, though never so late that a quick run would blur.
 function player_takes(q,p,slur) (
   q[0]=p; q[1]=p[3]; q[12]=slur; memcpy(q+32,p,16);
-  q[2]=clock+(slur ? min(0.4*since,0.003*srate*slider13)*rand(1)*rand(1) : srate*slider13*(play==1 ? 0.0004 : 0.0007)*rand(1));
+  q[2]=clock+(slur ? min(0.4*since,0.003*srate*slider13)*rand(1)*rand(1) : srate*slider13*(play==3 ? 0.0015*rand(1) : play==1 ? 0.0004 : 0.0007)*rand(1));
 );
 // A new key gets its fair share: first those who rest, then some from the fullest key.
 function section_shares(p) local(n,k,i,q,v,best,most,want,chord) (
@@ -76,7 +77,8 @@ function player_leaves(q) local(v,best,late) (
   best>=0 ? player_takes(q,best,1) : (q[3]=max(clock,q[2])+(q[2]>clock ? 0.06*srate : 0.0005*srate*slider13*rand(1)); q[0]=-1;);
 );
 function player_starts(q) local(i,s,p,place,last) (
-  p=q+16; memcpy(p,q+32,16); q[2]=0; q[0]>=0 ? q[3]=1000000000000;
+  p=q+16; memcpy(p,q+32,16); p[6]=finger*2^(0.9*gauss()); // No two fingertips let go alike.
+  q[2]=0; q[0]>=0 ? q[3]=1000000000000;
   i=max(0,min(3,floor(((play==4 ? p[1]-24 : p[1])-lowest)/interval)));
   place=2*floor((q-crowd)/48); last=s=string+cells*(place+q[4]);
   // The hand changes to another string and leaves the last one to ring.
@@ -112,7 +114,7 @@ function section_tick() local(p,q,s,i,k,f,line) (
   loop(crowd_most,
     q[0]>=0 && !player_busy(q) ? player_leaves(q);
     q[2] && clock>=q[2] ? player_starts(q);
-    q[11]+=hair_rate*(rand(2)-1-q[11]); grain=q[11]*hair_gain; k=0;
+    q[11]+=hair_rate*(rand(2)-1-q[11]); grain=q[11]*hair_gain; let_go=q[22]; k=0;
     loop(2,
       s[46]<rested ? (
         s[10] && clock>=q[3] ? s[10]=0;
