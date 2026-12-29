@@ -8,9 +8,8 @@
 // After this the host continues in @sample with `direct`, and with left and right from the wood.
 most=0;
 banks=pf_reserve(keys*8); memset(banks,0,keys*8);
-function key_hz(key) (440*2^((key-69)/12););
 i=0; loop(keys,
-  count=2*min(180,floor(top_hz/key_hz(lowest+i))); most=max(most,count);
+  count=2*min(180,floor(top_hz/pf_hz(lowest+i))); most=max(most,count);
   bank_room(banks+8*i,count); i+=1;
 );
 frets=pf_reserve(keys*most); // Two cells for each partial: how a string that hits a fret is seen and pushed.
@@ -20,7 +19,7 @@ frets=pf_reserve(keys*most); // Two cells for each partial: how a string that hi
 // the hand stays where it plucks.
 function key_build(q,key) local(touch,at_fret,i,w,fret,hz,stiff,place,long,n,k,f,phi,heard,a,side,loss,sum) (
   i=strings-1; while(i && key<open[i]) (i-=1;); fret=key-open[i]; w=wire+i;
-  hz=key_hz(key); stiff=0.00001*w[0]*2^(fret/6); hz/=sqrt(1+stiff);
+  hz=pf_hz(key); stiff=0.00001*w[0]*2^(fret/6); hz/=sqrt(1+stiff);
   place=min(0.5,slider1*0.01*2^(fret/12));
   long=2^((50-slider3)/20); touch=frets+most*(key-lowest); at_fret=min(0.5,0.34*2^(fret/12));
   n=0; while(n<(steel ? 180 : 110) && hz*(n+1)*sqrt(1+stiff*(n+1)*(n+1))<top_hz) (n+=1;);
@@ -144,8 +143,8 @@ function voice_pluck(p,w) local(i,q,key,force,way,hard,soft,nail,before,blow) (
   // In the middle of the knob a finger is as hard as listening chose.
   hard=slider2+(way ? 0 : 10);
   soft=exp(0.026*(50-hard)); nail=(steel ? 0.9 : 0.3)*exp(0.02*(hard-50));
-  choir_pluck(w,q,10^(-0.05*key_hz(key)/1000*(steel ? 2 : 6)*soft*(way==1 || way==2 ? 0.4 : 1)*(1-force)^1.5),1);
-  i=(hard-50)*0.01+edges[way]*(edges[way]<0 ? 1.6-0.8*force : 1); i ? sharpen(w,key_hz(key),i);
+  choir_pluck(w,q,10^(-0.05*pf_hz(key)/1000*(steel ? 2 : 6)*soft*(way==1 || way==2 ? 0.4 : 1)*(1-force)^1.5),1);
+  i=(hard-50)*0.01+edges[way]*(edges[way]<0 ? 1.6-0.8*force : 1); i ? sharpen(w,pf_hz(key),i);
   way==4 ? harmonic_touch(w);
   // A magnet hears the string start from rest. In wood the small step belongs to the blow.
   !thump ? (w[3]=0; i=w+8; loop(w[0]/2,w[3]+=i[1]+i[3]; i+=4;););
@@ -157,7 +156,7 @@ function voice_pluck(p,w) local(i,q,key,force,way,hard,soft,nail,before,blow) (
   // One hand slaps all strings of a chord, so it lands on the body once.
   i=2*w[3]*force^1.2*thump; way==2 && abs(i)>abs(thud) ? thud=i;
   p[6]=blow ? force^1.2*(way==2 ? 1.2 : 1) : before[6]; p[14]=p[3]; click=max(click,blow*p[6]*force*1.4*nail*(way==3 ? 0.5 : way ? (steel ? 0.6 : 1.8) : 1));
-  p[9]=key_hz(key); p[10]=frets+most*(key-lowest);
+  p[9]=pf_hz(key); p[10]=frets+most*(key-lowest);
   p[15]=way>1 && way<5;
   // A slide starts where the string was, or two frets below, and passes every fret.
   way==6 ? (
@@ -185,7 +184,7 @@ function hands() (
 );
 
 @block
-level_target=pf_gain(slider6); fall=exp(-6.9/(srate*slider5*0.001));
+level_target=pf_gain(slider6); fall=pf_fall(slider5*0.001);
 play_block(slider(play_at));
 pf_midi_block();
 

@@ -60,7 +60,7 @@ scrape=1; fine=pf_lowpass(1900*4^(0.01*slider4)); coarse=pf_lowpass(200); murmur
 // A hard beater is lighter, touches the skin with less of its face and wakes the finest ripples most.
 beater=0.304*exp(-0.0101*slider4); felt=felt_for(0.0036*exp(0.0199*slider4),beater,2.92);
 felt_core=130000000*exp(-0.0421*slider4); felt_deep=0.0067;
-wash_share=1; burst_fall=0; wash_fall=10^(-60/20/srate/0.9);
+wash_share=1; burst_fall=0; wash_fall=pf_fall(0.9);
 membrane_strike(one,0.22,-0.0036);
 // Everything too fine to count one by one: ripples of the skins, the wood and the pedal. The
 // push of the beater sets them off. It is their only source, so a soft felt leaves them asleep.

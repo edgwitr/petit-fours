@@ -30,7 +30,6 @@ pf_midi_init(32,16,0);
 lowest=24; keys=73; sets=2; choirs=3; top_hz=min(16000,0.45*srate);
 choir_up=pf_reserve(3); mem_set_values(choir_up,0,0,12); choir_set=pf_reserve(3); mem_set_values(choir_set,0,1,1);
 knock=1; knock_back=0.15; // The jack falls back, brushes the string and the damper lands.
-function key_hz(key) (440*2^((key-69)/12););
 pluck_init(460,0.5); mem_set_values(curve,-5,0,2.5,2.5,-2,-1.5,2,4,1); room_size=-1;
 
 // Loss of a partial in dB per second.
@@ -38,7 +37,7 @@ function key_loss(u,hz) (5.5*exp(0.75*u)+2.6*(hz/1000)^1.35*exp(0.2*u););
 // The quill sits near the end of a long string and close to the middle of a short one. Its
 // width keeps any partial from vanishing. The second set is plucked closer to the nut.
 function key_build(q,key,near) local(u,hz,stiff,place,long,n,k,f,phi,a,loss,sum) (
-  u=(key-57)/30; hz=key_hz(key); stiff=0.000005+0.000012*exp(2.7*u);
+  u=(key-57)/30; hz=pf_hz(key); stiff=0.000005+0.000012*exp(2.7*u);
   place=min(0.5,0.1+0.0576*exp(2.58*u))*(near ? 0.75 : 1);
   long=2^((50-slider3)/25);
   n=0; while(n<110 && hz*(n+1)*sqrt(1+stiff*(n+1)*(n+1))<top_hz) (n+=1;);

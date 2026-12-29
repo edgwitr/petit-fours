@@ -1,5 +1,5 @@
 // Shared player for the wind instruments: breath, tongue, vibrato, slurs and the
-// air around the tone. Import math, osc, voice, midi, waveguide, bank and board first.
+// air around the tone. Import math, osc, voice, midi, waveguide, bank, board and air first.
 // The host sets unrest, how much the fast shiver of the breath reaches the tone,
 // wind_drift, how much the pitch wanders, wind_scoop, how far below it a note starts,
 // wind_hold, how much breath it holds back there, and
@@ -25,9 +25,8 @@ wind_scoop=wind_hold=wind_rush=wind_chiff=wind_keys=one_pipe=wind_loose=wind_wid
 // 88 how late its vibrato comes, 89..92 and 93..96 two bands that its own instrument favours or holds back: pace, gain, state.
 // 97 what it plays below wind_ground, 98 how much of that is heard, 99 how far this player leads the key.
 // A key keeps its number in 14 and the moment of its press in 15.
-function gauss() (rand(2)+rand(2)+rand(2)-3;); // One is the usual size.
 function wind_trait(b,hz,up) (b[0]=2*sin($pi*hz/srate); b[1]=10^((up ? 2+3*rand(1) : -4-4*rand(1))/20)-1;);
-function wind_init(lines,factor) local(i,w,n) (
+function wind_init(lines,factor,room) local(i,w,n) (
   pf_midi_init(8,16,0);
   layer_slew=pf_slew(0.004); wind_rate=pf_slew(0.008);
   ground_rate=0;
@@ -43,13 +42,15 @@ function wind_init(lines,factor) local(i,w,n) (
   shiver_rate=pf_lowpass(14); shiver_gain=unrest*sqrt(6/shiver_rate);
   level=pf_gain(slider6);
   wind_pads=wind_pad=pad_dark=wind_slap=0; pad_fall=1-pf_slew(0.006); pad_rate=pf_lowpass(1100);
+  // The player stands almost still. Swaying more would give every note another set of partials.
+  board_init(58); board_pair(); air_init(room); air_calm(0.2);
 );
 // The body of a wind instrument is a smooth radiation curve in octaves from 60 Hz.
 // The modes overlap and share one sign, so they add up instead of cancelling.
 // A hand in the bell shuts it and leaves one narrow peak, `hand` dB high.
-function wind_radiate(modes) local(k,hz,wide,turn,gain) (
+function wind_radiate() local(k,hz,wide,turn,gain) (
   k=0; hz=70;
-  loop(modes,
+  loop(board_modes,
     wide=$pi*hz/5;
     turn=$pi/4+max(0,min(1,log(hz/250)/log(8)))*1.2*(2*scatter(k,4)-1); gain=hz<0.45*srate ? wide/srate*10^((curve_at(curve,hz)+hand*exp(-8.4*log(hz/hand_hz)^2))/20) : 0;
     board_mode(k,min(hz,0.47*srate),8.686*wide,gain,turn);
@@ -57,7 +58,8 @@ function wind_radiate(modes) local(k,hz,wide,turn,gain) (
   );
   board_ready();
 );
-function wind_block() (
+function wind_block(count,loose,width) (
+  wind_players=count; wind_loose=loose; wind_width=width;
   // Attack and release are the times to reach nine tenths.
   wind_rise=pf_slew(slider4*0.00043); wind_fall=pf_slew(slider5*0.00043);
   level_target=pf_gain(slider6);
@@ -65,7 +67,6 @@ function wind_block() (
 );
 // The further the fingers go, the more pads move, and never two at the same moment.
 function wind_finger(leap) (wind_pads=min(5,floor(1.3+0.35*leap+rand(1.4))); wind_pad_wait=0;);
-function key_down(p) (p[0] && p[0]!=4;);
 function pipe_held(w) (w[51]>=0 && w[51][3]==w[52] && key_down(w[51]););
 function pipe_rings(w) (w[56] && w[3]>0.01;);
 function wind_seat() local(i,w,x) (
@@ -228,6 +229,19 @@ function wind_return(w,length) local(q,x,f) (
   );
   x;
 );
+// The end of the pipe takes the edge off the wave. Before the pads have closed, more leaks out.
+function wind_end(w,x) (w[20]+=w[13]*(x-w[20]););
+// A reed over a slit. It lags behind the pressure by `pace`, and what it lets in follows the root of the
+// pressure drop. `met` is the wave that returns to the mouth, twice what it was, and `rest` the
+// slit at rest. Slot 21 is where the reed stands, 22 the pressure behind it.
+function wind_reed(w,press,met,rest,pace) local(open) (
+  w[21]+=pace*(w[22]-press-w[21]);
+  open=rest*(1+0.12*wind_shiver+0.06*wind_lips(w))*max(0,1+w[21]);
+  drop=press-met; flow=0.5*sign(drop)*open*(sqrt(open*open+4*abs(drop))-open);
+  w[22]=met+flow;
+);
+// Small holes hold back `part` of what lies below the pace.
+function wind_holes(s,x,pace,part) (s[0]+=pace*(x-s[0]); x-part*s[0];);
 // Air rushing through the narrow pipe. It starts before the tone does, bursts when the
 // tongue lets go and stays under the note. It hardly grows with the breath, so soft notes are airier.
 function wind_air(w) local(goal) (

@@ -88,14 +88,14 @@ function wires_tick() local(z,noise) (
 );
 // speed in metres per second. A blow across the rim has the whole arm behind it.
 function snare_strike(speed,catch) (
-  rim=catch; laid=0; wash_fall=10^(-60/20/srate/0.45); speed*=1+1.6*rim; snare_build(); shell=1.33*(0.15+rim);
+  rim=catch; laid=0; wash_fall=pf_fall(0.45); speed*=1+1.6*rim; snare_build(); shell=1.33*(0.15+rim);
   beaten_strike(speed,0.031,felt_for(contact/(1+2*rim),0.031,1.489),1.489,scrape/speed*(1+10*rim));
 );
 // The closed rimshot. The stick lies on the skin under the hand, and its shoulder falls on the rim.
 // What rings is the stick itself. The hand stops the upper skin and whatever still rang in it,
 // but not the body below.
 function snare_click(speed) (
-  rim=shell=0; laid=1; wash_fall=10^(-60/20/srate/0.3); snare_build();
+  rim=shell=0; laid=1; wash_fall=pf_fall(0.3); snare_build();
   beaten_strike(speed,0.031,felt_for(0.05*contact,0.031,1.489),1.489,800*scrape/speed);
 );
 
@@ -105,10 +105,10 @@ muffle=0.01*slider2; mass=0.182;
 ring=0.23*0.45^muffle*(1-0.0045*slider3); stand=0.5*0.3^muffle; puff=0.14*0.45^muffle; push_rate=pf_lowpass(0.218*slider1);
 contact=0.0033*exp(-0.0079*slider5);
 scrape=3*10^(0.012*(slider5-50)); fine=pf_lowpass(2200*4^(0.01*slider5-0.5)); coarse=pf_lowpass(700); murmur=pf_lowpass(1500); depth=0.03*stand/0.55; wash_share=0.2;
-burst_fall=10^(-60/20/srate/0.025);
+burst_fall=pf_fall(0.025);
 membrane_strike(one,0.22,-0.0015);
 wire_gain=0.0108*sqrt(srate/48000)*(slider3/50)^1.5;
-pull=3^(0.02*slider4-1); dull_fall=exp(-6.9*pull/0.226/srate); sharp_fall=exp(-6.9/0.036/srate);
+pull=3^(0.02*slider4-1); dull_fall=pf_fall(0.226/pull); sharp_fall=pf_fall(0.036);
 dull_top=pf_lowpass(1132); sharp_top=pf_lowpass(4800); round_top=pf_lowpass(7500); wire_low=pf_lowpass(1217);
 k=0; y=weight;
 loop(weights,

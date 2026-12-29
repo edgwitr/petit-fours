@@ -4,6 +4,7 @@
 @init
 span=32;
 function scatter(a,b) local(x) (x=sin(a*12.9898+b*78.233)*43758.5453; x-floor(x););
+function gauss() (rand(2)+rand(2)+rand(2)-3;); // One is the usual size.
 // Few corners on a row, and where a pitch lies between them.
 function between(row,x,most) local(i) (i=max(0,min(most-1,floor(x))); row[i]+(x-i)*(row[i+1]-row[i]););
 function corner(points,most,hz) local(i) (

@@ -19,8 +19,7 @@ function beaten_strike(speed,stick,felt,exponent,rough) local(i,s,t) (
 function beaten_tick(shortest) local(x,rubbed) (
   // Once thrown back, the stick is lifted and does not touch the skin again.
   w[2] ? (strike_blow(w); w[6]>shortest*srate && w[4]<0 && w[6]>w[7]+1 ? w[9]=0;);
-  x=bank_read(q,w+16+span,w[0],at);
-  w[2] ? x+=mem_multiply_sum(w+16,q[3]+span-1-at,at+1);
+  x=strike_swing(w);
   // A slow push moves no air. Only what swings is heard.
   push_1+=push_rate*(x-push_1); x-=push_1; push_2+=push_rate*(x-push_2); x-=push_2;
   rubbed=rub*(w+16)[at]*max(0,w[4]); burst+=rubbed; wash+=wash_share*rubbed;
