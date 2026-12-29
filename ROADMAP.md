@@ -85,7 +85,7 @@
 - [ ] `tests/scores.py` は初期のデモしか知らず、譜面を外から取り込んだデモが増えてから失敗したままになっている。対象を見直す。
 - [x] [Bonbon Harp](DEVELOPMENT-HISTORY.md#bonbon-harp2026-12-29) は完璧の評価。
 - [x] [Bonbon Strings](DEVELOPMENT-HISTORY.md#bonbon-strings2026-12-29) は合格。
-- [ ] [金管の合奏](DEVELOPMENT-HISTORY.md#金管の合奏2026-12-29)を Jubilee で試聴する。合格したら Players・Looseness・Width を Flute・Clarinet・Saxophone にも付ける。
+- [ ] [金管の合奏](DEVELOPMENT-HISTORY.md#金管の合奏2026-12-29)は合格した。Players・Looseness・Width を Flute・Clarinet・Saxophone にも付ける。
 - [ ] 次の候補はエレクトリックピアノ。Oboe はオーケストラを組めるようになってから。ハンマーダルシマーは見送り。
 - [ ] [Cello の噛みと引き継ぎ](DEVELOPMENT-HISTORY.md#cello-の噛みと引き継ぎ2026-12-26)は、CC なしの PreludePlain で目標の 70 点。全 CC の Prelude は採点待ち。
 - [ ] [Violin・Viola](DEVELOPMENT-HISTORY.md#独奏曲と擦弦の音量差2026-12-26) は Bourree と Sarabande で試聴する。Viola は実録がなく、胴の特性は推定。音量を揃える仕組みが良ければ Cello にも使う。
