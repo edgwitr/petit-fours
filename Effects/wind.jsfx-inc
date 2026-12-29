@@ -72,8 +72,7 @@ function pipe_rings(w) (w[56] && w[3]>0.01;);
 function wind_seat() local(i,w,x) (
   wind_seats=wind_players*1000+wind_width; w=pipes; i=0;
   loop(pipe_most,
-    x=wind_players>1 ? 2*((i%wind_players)+0.5)/wind_players-1 : 0;
-    x=$pi*0.25*(1+wind_width*0.01*sign(x)*sqrt(abs(x)));
+    x=pf_seat(i%wind_players,wind_players,wind_width);
     w[42]=cos(x)*1.4142/sqrt(wind_players); w[43]=sin(x)*1.4142/sqrt(wind_players); i+=1; w+=pipe_size;
   );
 );
@@ -240,8 +239,6 @@ function wind_reed(w,press,met,rest,pace) local(open) (
   drop=press-met; flow=0.5*sign(drop)*open*(sqrt(open*open+4*abs(drop))-open);
   w[22]=met+flow;
 );
-// Small holes hold back `part` of what lies below the pace.
-function wind_holes(s,x,pace,part) (s[0]+=pace*(x-s[0]); x-part*s[0];);
 // Air rushing through the narrow pipe. It starts before the tone does, bursts when the
 // tongue lets go and stays under the note. It hardly grows with the breath, so soft notes are airier.
 function wind_air(w) local(goal) (

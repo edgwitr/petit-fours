@@ -58,7 +58,7 @@ loop(pipe_most,
     // The breath makes an oboe louder, but hardly brighter.
     x=wind_door(w+21,wave,3500*(period*440/srate)^-0.60*2^(0.02*(w[9]-50)+0.4*wind_lips(w))*(0.6+0.6*w[3]*(1+vibrato_swell*shake)));
     // Small holes hold back what is slower than about 1200 Hz, so the first partial of a low note is weak.
-    x=wind_holes(w+25,x,small,0.85);
+    w[25]+=small*(x-w[25]); x-=0.85*w[25];
     wind_out(w,breath^0.8*(1.7+0.022*slider1)*(period*440/srate)^0.5*x+2.5*wind_air(w)*(1+gap));
   );
   w+=pipe_size;

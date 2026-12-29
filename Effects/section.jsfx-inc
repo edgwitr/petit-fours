@@ -34,8 +34,7 @@ function section_family(n) local(i,q,s) (
 function section_seat(count) local(i,q,x) (
   players=count; i=0;
   loop(crowd_most,
-    // From left to right, more of them towards the sides.
-    q=crowd+48*i; x=2*(i+0.5)/players-1; x=$pi*0.25*(1+slider9*0.01*sign(x)*sqrt(abs(x)));
+    q=crowd+48*i; x=pf_seat(i,players,slider9);
     q[5]=cos(x)*1.4142/sqrt(players); q[6]=sin(x)*1.4142/sqrt(players);
     i>=players ? (q[0]=-1; q[3]=clock;);
     i+=1;
