@@ -134,6 +134,7 @@ class Product:
 
         made = {'pf_box_', 'pf_'} if 'rack-catalog.jsfx-inc' in self.seen else set()
         for section, module, text in self.pieces:
+            self.wrong += [f'{module}: a minus is squared away near {part}' for part in squared(text)]
             self.wrong += [f'{module}: && after || without parentheses near {part}' for part in mixed(text)]
             at = 0
             for match in re.finditer(r'\bfunction\s+([\w.]+)\s*(?=\()', text):
@@ -184,6 +185,21 @@ def mixed(text):
             either[-1] = False
         elif either[-1]:
             found.append(' '.join(text[max(0, match.start()-30):match.end()+20].split()))
+    return found
+
+
+def squared(text):
+    """Places like -(x)^2, which EEL2 reads as (-x)^2."""
+    found = []
+    for match in re.finditer(r'(?<=[(,=?:;*/+])\s*-(?=\()', text):
+        at, deep = match.end(), 0
+        while at < len(text):
+            deep += (text[at] == '(')-(text[at] == ')')
+            at += 1
+            if not deep:
+                break
+        if text[at:at+1] == '^':
+            found.append(' '.join(text[match.start():at+8].split()))
     return found
 
 
