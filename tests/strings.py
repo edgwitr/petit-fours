@@ -99,6 +99,25 @@ row = [(level(mono, 0.2+4*i, 0.9+4*i), level(mono, 1.5+4*i, 2.3+4*i), level(mono
 print('Arco, spiccato, tremolo, pizzicato, harmonic, glide: long/short/after', *('%.0f/%.0f/%.0f' % v for v in row))
 assert all(a > -50 and b > -60 and c < -45 for a, b, c in row)
 
+# A key and its button have to choose the same way. The course of one note tells the ways apart.
+def course(play, key=None):
+    events = [(0.1, ON, ways+key, 90), (0.15, OFF, ways+key, 0)] if key is not None else []
+    found = [0]*4
+    for i in range(6):
+        events += [(0.3+1.5*i, ON, lowest+12+2*i, 100), (1.2+1.5*i, OFF, lowest+12+2*i, 0)]
+    track = sound(values(play=play), events, 9.5)[2]
+    for i in range(6):
+        for k, (a, b) in enumerate(((0, 0.05), (0.05, 0.2), (0.3, 0.5), (0.6, 0.85))):
+            found[k] += level(track, 0.3+1.5*i+a, 0.3+1.5*i+b)/6
+    return found
+
+
+arco = course(0)
+for play, key, what in ((1, 2, 'spiccato'), (3, 5, 'pizzicato'), (4, 7, 'harmonic')):
+    button, by_key = course(play), course(0, key)
+    print(f'{what}, by button and by key:', *(f'{a:.0f}/{b:.0f}' for a, b in zip(button, by_key)), '| arco', *(f'{v:.0f}' for v in arco))
+    assert max(abs(a-b) for a, b in zip(button, by_key)) < 4 and max(abs(a-b) for a, b in zip(arco, by_key)) > 6
+
 for setting in ('2 0 0 5 10 -24 0 {} 0 0 0 0 0 0', '16 100 100 5 2000 -24 100 {} 100 100 100 0 100 100', '16 0 100 1000 10 -24 0 {} 100 100 100 1 100 100'):
     events = [(0.1, ON, lowest+n, 127) for n in range(0, 40, 4)]+[(1.2, OFF, lowest+n, 0) for n in range(0, 40, 4)]
     left, right, _ = sound(setting.format(section), events, 2)

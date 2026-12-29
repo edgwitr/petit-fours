@@ -9,7 +9,7 @@ memset(string,0,strings*cells); memset(paths,0,strings*2*path);
 level=pf_gain(slider6); body_size=-1; tap_init(body_low,pitch);
 // Ways to play: 0 arco, 1 spiccato, 2 tremolo, 3 pizzicato, 4 harmonic, 5 glide.
 // The white keys below the instrument choose one for the next notes.
-play=slider12; play_ways=6; last_string=rub_low=rub_top=0;
+play=slider12; last_string=rub_low=rub_top=0;
 stroke=-1; sounded_at=-srate; register=0; last_press=stroked_at=pressed_at=bridge=head=held_keys=hair=tremor=clock=0;
 i=0; loop(strings,
   s=string+cells*i;
