@@ -158,6 +158,16 @@ if name in ('brass', 'tuba'):
                  for i, v in enumerate(mono[int(0.5*rate):int(1.3*rate)]))) for c in (-9, -3, 3, 9))+1e-9) for n in chord]
         print(f'Chord of four, {players} players:', *(f'{v:.0f}' for v in found), f'| tail {level(mono, 2.6, 3):.0f} dB')
         assert min(found) > max(found)-26 and level(mono, 2.6, 3) < -60
+    # Air that waited behind the tongue brightens the start of a loud note, whatever the velocity, and not of a quiet one.
+    flash = []
+    for breath in (62, 120):
+        events = [(0, CC, 11, breath)]+[e for i in range(5) for e in ((0.1+1.2*i, ON, notes[4+i], 105), (1.0+1.2*i, OFF, notes[4+i], 0))]
+        mono = section(1, events, 6.2)[2]
+        edge = [mono[i+1]-2*mono[i]+mono[i-1] for i in range(1, len(mono)-1)]
+        share = lambda a, b: sum(level(edge, 0.1+1.2*i+a, 0.1+1.2*i+b)-level(mono, 0.1+1.2*i+a, 0.1+1.2*i+b) for i in range(5))/5
+        flash.append(share(0.03, 0.15)-share(0.5, 0.85))
+    print('High partials after the tongue against later, quiet and loud breath: {:.1f} {:.1f} dB'.format(*flash))
+    assert flash[1] > flash[0]+1 and flash[1] > 0.5
     # A run must sound the same whether each key goes up before the next one or after it, and end with it.
     runs = {}
     for held in (0.1, 0.17):

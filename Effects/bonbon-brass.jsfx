@@ -33,7 +33,7 @@ out_pin:Right
 // The lips open once a period and the bore keeps them in step. On the way to the
 // bell the crest of a loud wave overtakes its foot, which is the brassy edge.
 @init
-unrest=0.1; wind_rush=0.05; wind_chiff=20; one_pipe=1; wind_scoop=0.01; wind_hold=0.35; wind_drift=0.8; wind_init(1,1); air_init(0.35); air_calm(0.2); swell=pf_slew(0.012);
+unrest=0.1; wind_rush=0.05; wind_chiff=20; one_pipe=1; wind_scoop=0.01; wind_drift=0.8; wind_init(1,1); air_init(0.35); air_calm(0.2); swell=pf_slew(0.006);
 edges=pf_reserve(16); memset(edges,0,16); // Left edge and glint, then right.
 edge_low=pf_lowpass(1500); edge_high=pf_lowpass(4000); glint_low=pf_lowpass(2500); glint_high=pf_lowpass(12000);
 flicker=pf_lowpass(30); flicker_gain=0.12*sqrt(6/flicker);
@@ -71,13 +71,16 @@ wind_begin_sample();
 bus_l=bus_r=shock_l=shock_r=spark_l=spark_r=0; w=pipes;
 loop(pipe_most,
   w[56] ? (
+    // A quiet note swells out of the tongue. A loud one is there at once.
+    wind_hold=0.35*max(0,1-2*w[6]);
     wind_tick(w) || at==0 ? wind_loss(w,900+18*w[10],0.45);
     q=w+16; back=wind_return(w,0.998*period-w[14]);
     w[20]+=w[13]*(back-w[20]); back=0.45*w[20];
     // The lips let air through in puffs. A puff lasts a time of its own, not a share
     // of the period, so low notes are the richest. Harder blowing shortens it, a moment
-    // after the note has begun.
-    w[24]+=swell*(breath-w[24]);
+    // after the note has begun. The pressure that waited behind the tongue rushes out on top of the
+    // breath. It grows with the loudness of the note, so a fanfare flashes and a quiet entry does not.
+    flow=breath/(1-wind_hold*settle); w[24]+=swell*(flow+2.5*w[6]*flow^3*exp(-7*w[5])-w[24]);
     sharp=quick*2^((wind_players>1)*0.004*wind_loose*w[49]+0.012*(w[9]-50)+0.008*(slider1-50))*(w[24]+0.001)^bloom*(1+0.08*wind_shiver)*period/srate;
     // Past forte the lips snap and the wave breaks on its way: a shock leaves the bell straight ahead.
     // Forte shines with it. Only fortissimo adds the glint above, which grows with its cube.

@@ -112,19 +112,21 @@ function wind_leaves(w) local(q,best,late,n) (
   best>=0 && wind_count(best)<floor(wind_players/n+0.5) ? wind_takes(w,best,1) :
     w[45]=max(wind_clock,w[44])+(wind_players<2 ? 0 : 0.0004*srate*wind_loose*rand(1));
 );
+// The tongue follows how loud the note really is: the key and the breath together.
+function tongue_force(p) (pf_gesture(p[2],2,slider8*0.01*(0.4+0.6*min(1,p[4]*p[4]*pf_gesture(p[2],1,0.88)/0.88))););
 function wind_begin(w) local(p,line,slur,leap,held) (
   p=w+56; held=pipe_rings(w) && (one_pipe || p[0]!=4); slur=w[50] && held && p[0]!=4;
   memcpy(p,w+72,stride); w[44]=0;
   w[53]=wind_players>1 ? 0.00002*wind_loose*(w[46]+gauss()) : 0; w[54]=1+0.0012*wind_loose*(wind_players>1)*gauss();
   held ? (
     w[6]=0;
-    slur ? 0 : (w[5]=0; w[6]=pf_gesture(p[2],2,slider8*0.01*(0.4+0.6*p[4]*p[4])); w[38]=1; w[31]=1;);
+    slur ? 0 : (w[5]=0; w[6]=tongue_force(p); w[38]=1; w[31]=1;);
     // On the same note only the tongue moves. The fingers and the pipe stay as they are.
     leap=17.3*abs(log(pf_pitch(p)/w[2]));
     leap>0.5 ? (w[32]=1; w[33]=w[30]; w[36]=w[18]; w[37]=1/w[2]; wind_keys ? wind_finger(leap););
   ) : (
     line=w[0]; memset(w,0,40); w[0]=line; wind_players>1 ? w[7]=rand(1);
-    w[2]=pf_pitch(p); w[6]=pf_gesture(p[2],2,slider8*0.01*(0.4+0.6*p[4]*p[4]));
+    w[2]=pf_pitch(p); w[6]=tongue_force(p);
     w[9]=100*pf_gesture(p[2],3,slider2*0.01); w[10]=100*pf_gesture(p[2],4,slider3*0.01);
     w[12]=pf_gesture(p[2],1,0.88);
   );
@@ -132,9 +134,9 @@ function wind_begin(w) local(p,line,slur,leap,held) (
   one_pipe ? w[39]=wind_scoop*(rand(1)+rand(1));
   w[1]=p[3]; w[4]=0;
 );
-// Sets breath, period, puff (tongue transient) and air (noise),
+// Sets breath, settle (how far wind_hold still holds it back), period, puff (tongue transient), air (noise),
 // turn (the angle inside the period) and start (the first push at the played pitch). Returns true at a new note.
-function wind_tick(w) local(p,ch,goal,shake,hit,settle) (
+function wind_tick(w) local(p,ch,goal,shake,hit) (
   p=w+56; hit=w[4]<=0;
   w[40]+=wander_rate*(pf_noise()*wander_gain-w[40]); w[41]+=shiver_rate*(pf_noise()*shiver_gain-w[41]);
   wind_wander=w[40]; wind_shiver=w[41];
