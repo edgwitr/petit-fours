@@ -22,6 +22,7 @@ import midi.jsfx-inc
 import waveguide.jsfx-inc
 import bank.jsfx-inc
 import board.jsfx-inc
+import phrase.jsfx-inc
 import wind.jsfx-inc
 import air.jsfx-inc
 import panel.jsfx-inc
@@ -67,10 +68,10 @@ rag+=rag_rate*(air-rag); hum+=31*(1+6*rag)/srate; hum>=1 ? (hum-=1; gruff=1+0.5*
 rough+=rough_rate*(air/sqrt(rough_rate)-rough); voiced=gruff*sin(2*$pi*hum);
 // The hiss of the slit, strongest around 2 to 4 kHz.
 haze+=haze_high*(pf_noise()-haze); haze_dark+=haze_high*(haze-haze_dark); haze_deep+=haze_low*(haze_dark-haze_deep);
-p=sum=0; w=pipes;
-loop(voices,
-  p[0] ? (
-    wind_tick(p,w) || at==0 ? wind_loss(w,2500,0.98);
+sum=0; w=pipes;
+loop(pipe_most,
+  w[56] ? (
+    wind_tick(w) || at==0 ? wind_loss(w,2500,0.98);
     q=w+16; short=period/(4.5+period/tip_time);
     w[26] ? w[26]+=layer_slew*(short-w[26]) : w[26]=short;
     back=wind_return(w,max(2,period-w[26]-w[14]-reed_lag));
@@ -104,7 +105,7 @@ loop(voices,
     // so the hiss beats with the note instead of lying beside it.
     sum+=w[19]*0.52*breath^0.65+wind_rush*breath*w[28]*(haze_dark-haze_deep)*max(0,drop)^2;
   );
-  p+=stride; w+=40;
+  w+=pipe_size;
 );
 // Small holes hold back what lies below about 2500 Hz, but not much: the body has to stay full.
 boom+=small*(sum-boom); board_tick(sum-0.35*boom+0.3*wind_slap);

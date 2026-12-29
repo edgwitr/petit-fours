@@ -10,7 +10,8 @@ from rendered import render
 
 name = sys.argv[1]
 rate = int(sys.argv[2]) if len(sys.argv) > 2 else 48000
-values = '26 50 50 50 120 -14 50 1' if name == 'guitar' else '50 50 50 30 300 -13 50 0 0 50 50'
+bowed = ('violin', 'viola', 'cello', 'contrabass')
+values = '26 50 50 50 120 -14 50 1' if name == 'guitar' else f'1 50 50 30 300 -13 50 {bowed.index(name)} 80 50 50 0 50 50 11'
 taps = dict(palm=25, thumb=27, fingers=30, knuckle=32, nail=34)
 if name == 'contrabass':
     taps = {tap: key-12 for tap, key in taps.items()}
@@ -25,7 +26,7 @@ for i in range(16):
     events += [(clock, 0x90, taps['palm']+2*(i % 2), 127), (clock+0.05, 0x80, taps['palm']+2*(i % 2), 0)]
     clock += 0.07
 length = clock+1.5
-left, right = render('bonbon-'+name, values, events, length, rate)
+left, right = render('bonbon-guitar' if name == 'guitar' else 'bonbon-strings', values, events, length, rate)
 mono = [(a+b)/2 for a, b in zip(left, right)]
 
 

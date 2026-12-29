@@ -4,7 +4,7 @@ python3 tests/lint.py [name ...]
 
 It finds calls to a function that is missing, comes later, is there twice or takes another number of values,
 variables that are read but never set, empty modules and parameters of an instrument that the
-panel does not show. Code written by the preprocessor counts as unknown and is never reported.
+panel does not show, and a || b && c, which EEL2 reads as (a || b) && c. Code written by the preprocessor counts as unknown and is never reported.
 """
 from pathlib import Path
 import re
@@ -134,6 +134,7 @@ class Product:
 
         made = {'pf_box_', 'pf_'} if 'rack-catalog.jsfx-inc' in self.seen else set()
         for section, module, text in self.pieces:
+            self.wrong += [f'{module}: && after || without parentheses near {part}' for part in mixed(text)]
             at = 0
             for match in re.finditer(r'\bfunction\s+([\w.]+)\s*(?=\()', text):
                 if match.start() < at:
@@ -166,6 +167,24 @@ class Product:
 
 OUTPUT = {'midirecv', 'file_var', 'file_riff', 'gfx_measurestr', 'gfx_measurechar', 'gfx_getimgdim', 'gfx_getpixel', 'match', 'matchi',
           'mem_get_values', 'stack_pop', 'stack_exch', 'get_host_placement', 'atomic_get', 'midirecv_buf', 'file_string', 'memset'}
+
+
+def mixed(text):
+    """Places where && follows || without parentheses. Both weigh the same in EEL2."""
+    either, found = [False], []
+    for match in re.finditer(r'\|\||&&|[()\[\];,?:]|(?<![=!<>])=(?!=)', text):
+        mark = match[0]
+        if mark in '([':
+            either.append(False)
+        elif mark in ')]':
+            either = either[:-1] or [False]
+        elif mark == '||':
+            either[-1] = True
+        elif mark != '&&':
+            either[-1] = False
+        elif either[-1]:
+            found.append(' '.join(text[max(0, match.start()-30):match.end()+20].split()))
+    return found
 
 
 def hidden(path):

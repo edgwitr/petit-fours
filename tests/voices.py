@@ -5,6 +5,7 @@ Close REAPER first. Set REAPER to the executable when it is not on PATH.
 These checks find broken notes. They do not judge how the instrument sounds.
 The bowed strings and the piano have their own files, bowed.py and piano.py.
 """
+import cmath
 import math
 import sys
 
@@ -144,6 +145,43 @@ for setting in ends:
     top = max(map(abs, a+b))
     print(f'{setting}: peak {top:.2f}')
     assert 0.0005 < top < 0.99
+if name in ('brass', 'tuba'):
+    # A section shares the keys. Every key of a chord sounds, however few they are, and all fall silent.
+    def section(players, events, length, width=90):
+        a, b = render('bonbon-brass', values+f' {players} 50 {width}', events, length, rate)
+        return a, b, [(x+y)/2 for x, y in zip(a, b)]
+
+    chord = [notes[0]+n for n in (12, 16, 19, 24)]
+    for players in (2, 4, 8):
+        a, b, mono = section(players, [(0.1, ON, n, 90) for n in chord]+[(1.4, OFF, n, 0) for n in chord], 3)
+        found = [20*math.log10(max(abs(sum(v*cmath.exp(-2j*math.pi*440*2**((n-69+c/100)/12)*i/rate)
+                 for i, v in enumerate(mono[int(0.5*rate):int(1.3*rate)]))) for c in (-9, -3, 3, 9))+1e-9) for n in chord]
+        print(f'Chord of four, {players} players:', *(f'{v:.0f}' for v in found), f'| tail {level(mono, 2.6, 3):.0f} dB')
+        assert min(found) > max(found)-26 and level(mono, 2.6, 3) < -60
+    # Air that waited behind the tongue brightens the start of a loud note, whatever the velocity, and not of a quiet one.
+    flash = []
+    for breath in (62, 120):
+        events = [(0, CC, 11, breath)]+[e for i in range(5) for e in ((0.1+1.2*i, ON, notes[4+i], 105), (1.0+1.2*i, OFF, notes[4+i], 0))]
+        mono = section(1, events, 6.2)[2]
+        edge = [mono[i+1]-2*mono[i]+mono[i-1] for i in range(1, len(mono)-1)]
+        share = lambda a, b: sum(level(edge, 0.1+1.2*i+a, 0.1+1.2*i+b)-level(mono, 0.1+1.2*i+a, 0.1+1.2*i+b) for i in range(5))/5
+        flash.append(share(0.03, 0.15)-share(0.5, 0.85))
+    print('High partials after the tongue against later, quiet and loud breath: {:.1f} {:.1f} dB'.format(*flash))
+    assert flash[1] > flash[0]+1 and flash[1] > 0.5
+    # A run must sound the same whether each key goes up before the next one or after it, and end with it.
+    runs = {}
+    for held in (0.1, 0.17):
+        keys = [notes[0]+12+(0, 2, 4, 5, 7, 5, 4, 2)[i % 8] for i in range(16)]
+        a, b, mono = section(4, [e for i, n in enumerate(keys) for e in ((0.1+0.14*i, ON, n, 100), (0.1+0.14*i+held, OFF, n, 0))], 3.4)
+        runs[held] = [level(mono, 0.16+0.14*i, 0.2+0.14*i) for i in range(16)]
+        print(f'Run of a section, keys held {held} s:', *(f'{v:.0f}' for v in runs[held]), f'| tail {level(mono, 3, 3.4):.0f} dB')
+        assert min(runs[held]) > max(runs[held])-16 and level(mono, 3, 3.4) < -60
+    apart = []
+    for width in (0, 100):
+        a, b, mono = section(4, [(0.1, ON, middle, 90), (2, OFF, middle, 0)], 2, width)
+        apart.append(level([x-y for x, y in zip(a, b)], 0.5, 2)-level(mono, 0.5, 2))
+    print('Width 0 and 100, side against middle: {:.1f} {:.1f} dB'.format(*apart))
+    assert apart[1] > apart[0]+2
 if name in ('guitar', 'steel'):
     # The white keys from C1 choose the way to play and make no sound themselves.
     ways = dict(finger=24, pick=26, slap=28, mute=29, harmonic=31)

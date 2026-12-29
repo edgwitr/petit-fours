@@ -629,7 +629,7 @@
     TRACKHEIGHT 72 0 0 0 0 0
     PEAKCOL 28370285
     SEL 0
-    NAME "Bonbon Cello / Arco"
+    NAME "Bonbon Strings / Cello Arco"
     VOLPAN 0.4 0 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
@@ -637,8 +637,8 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/bonbon-cello.jsfx" ""
-        50 50 50 70 60 -10 50 0 0 50 50
+      <JS "petit-fours/bonbon-strings.jsfx" ""
+        1 50 50 70 60 -10 50 2 80 50 50 0 50 0 11
       >
       WAK 0 0
     >

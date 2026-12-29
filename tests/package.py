@@ -120,12 +120,12 @@ for path in demos:
     assert chunks.count('<') == chunks.count('>') and project.rstrip().endswith('\n>'), path
     if path in ('Examples/Octet.RPP','Examples/Arco.RPP'):
         tracks = project.split('  <TRACK\n')[1:]
-        expected = (set(native_source.PHYSICAL)-{'bonbon-violin','bonbon-viola','bonbon-contrabass','bonbon-electric','bonbon-bass','bonbon-bow','bonbon-harpsichord','bonbon-harp','bonbon-strings','bonbon-saxophone','bonbon-kick','bonbon-snare','bonbon-hat','bonbon-cymbal'} if path.endswith('Octet.RPP')
-                    else {'bonbon-violin','bonbon-viola','bonbon-cello'})
-        assert len(tracks) == len(expected)
+        expected = (set(native_source.PHYSICAL)-{'bonbon-electric','bonbon-bass','bonbon-bow','bonbon-harpsichord','bonbon-harp','bonbon-saxophone','bonbon-kick','bonbon-snare','bonbon-hat','bonbon-cymbal'} if path.endswith('Octet.RPP')
+                    else {'bonbon-strings'})
+        assert len(tracks) == (3 if path.endswith('Arco.RPP') else len(expected))
         for stem in expected:
-            track, = [t for t in tracks if f'<JS "petit-fours/{stem}.jsfx"' in t]
-            assert f'NAME "{native_source.product_name(stem)} / ' in track and ' 90 ' in track
+            for track in [t for t in tracks if f'<JS "petit-fours/{stem}.jsfx"' in t] or ['']:
+                assert f'NAME "{native_source.product_name(stem)} / ' in track and ' 90 ' in track
     for ref in re.findall(r'<JS "([^"]+)"', project):
         if path=='Examples/Soundcheck.RPP' and ref=='analysis/loudness_meter':
             continue

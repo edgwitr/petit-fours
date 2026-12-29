@@ -1,16 +1,16 @@
-desc:Petit Fours Bowed string section - Bonbon Strings
+desc:Petit Fours Bowed strings - Bonbon Strings
 options:gmem=PetitFoursTheme
 tags: instrument bowed string ensemble
 <? include("recipe.jsfx-inc"); ?>
 <?
-control(1,"Players",10,2,16,1,"");
+control(1,"Players",10,1,16,1,"");
 control(2,"Pressure (%)",50,0,100,1,"");
 control(3,"Contact (%)",50,0,100,1,"");
 control(4,"Attack (ms)",60,5,1000,1,":log");
 control(5,"Release (ms)",300,10,2000,1,":log");
 control(6,"Level (dB)",-13,-48,0,1,"");
 control(7,"Body (%)",50,0,100,1,"");
-control(8,"Section",0,0,3,1,"{Violins,Violas,Cellos,Basses}");
+control(8,"Instrument",0,0,3,1,"{Violin,Viola,Cello,Contrabass}");
 control(9,"Width (%)",80,0,100,1,"");
 control(10,"Vibrato (%)",50,0,100,1,"");
 control(11,"Bite (%)",50,0,100,1,"");
@@ -29,36 +29,39 @@ import air.jsfx-inc
 import panel.jsfx-inc
 import tap.jsfx-inc
 import play-keys.jsfx-inc
+import phrase.jsfx-inc
 import bow.jsfx-inc
 import section.jsfx-inc
+import solo.jsfx-inc
 in_pin:none
 out_pin:Left
 out_pin:Right
 
 @init
 pf_midi_init(24,16,0); bow_room(); air_init(0.3); board_init(110); board_pair();
-section_init(16); tap_init(body_low,1); section=body_size=-1; level=0;
+board_foot(yields); // Room for the largest body.
+section_init(16); tap_init(body_low,1); section=body_size=alone=-1; level=0;
 
 @block
-slider8!=section ? (section=slider8; section_family(section););
-slider7!=body_size ? body_shape(slider7);
+slider8!=section || (slider1==1)!=alone ? (section=slider8; section_family(section); alone ? solo_start(););
+slider7!=body_size ? (body_shape(slider7); alone ? board_foot(yields););
 level_target=pf_gain(slider6)*section_gain; section_block(); pf_midi_block();
 
 @sample
 pf_midi_events();
 level+=level_rate*(level_target-level); room+=level_rate*(slider14*0.02-room);
-section_tick(); board_sides(bus_l/fine,bus_r/fine); tap_tick();
+alone ? solo_tick() : (section_tick(); board_sides(bus_l/fine,bus_r/fine);); tap_tick();
 dry_l=left; dry_r=right; air_tick();
 spl0=(dry_l+room*(left-dry_l)+tap_left*0.5)*level; spl1=(dry_r+room*(right-dry_r)+tap_right*0.5)*level;
 
 @gfx 604 495
 strcpy(#ui_hint,"CC1 Vibrato    CC11 Bow    CC16 Bite    CC17 Pressure    CC18 Contact");
 ui_begin(604,495,"STRINGS","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
-ui_caption(24,72,"Section");
-ui_choice(8,0,0,100,56,122,"Violins");
-ui_choice(8,1,0,222,56,122,"Violas");
-ui_choice(8,2,0,344,56,122,"Cellos");
-ui_choice(8,3,0,466,56,122,"Basses");
+ui_caption(24,72,"Instrument");
+ui_choice(8,0,0,100,56,122,"Violin");
+ui_choice(8,1,0,222,56,122,"Viola");
+ui_choice(8,2,0,344,56,122,"Cello");
+ui_choice(8,3,0,466,56,122,"Contrabass");
 <?
 group("Ensemble"); dial(1,"Players","%.0f",0); dial(13,"Looseness","%.0f %%",0); dial(9,"Width","%.0f %%",0);
 group("Bow"); dial(2,"Pressure","%.0f %%",0); dial(3,"Contact","%.0f %%",0); dial(11,"Bite","%.0f %%",0); dial(15,"Tremolo","%.1f /s",0);

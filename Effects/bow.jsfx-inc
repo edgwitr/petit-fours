@@ -1,5 +1,5 @@
-// The bow, one string at a time, and the bodies of the four bowed instruments. Shared by the
-// solo ones (bowed.jsfx-inc) and Bonbon Strings. Import midi, bank, board, tap and play-keys first.
+// The bow, one string at a time, and the bodies of the four bowed instruments. Shared by
+// one player (solo.jsfx-inc) and many (section.jsfx-inc). Import midi, bank, board, tap and play-keys first.
 // Life in a held note comes from a narrow vibrato sweeping the partials across many sharp body
 // modes, not from added noise.
 @init
@@ -54,7 +54,7 @@ function bow_family(n,steps) (
     mem_set_values(curve_hz,45,65,90,130,185,265,375,530,750,1060,1500,2120,3000,4500,7500);
     mem_set_values(curve_db,-20.0,-6.2,-9.3,0.0,-4.4,-14.2,-8.8,-12.2,-16.4,-13.9,-14.2,-22.6,-26.2,-28.7,-17.9);
   );
-  cells=56; rate=srate*fine; path=1024; while(path<rate/(5.7*2^(lowest/12))) (path*=2;); wrap=path-1;
+  cells=56; rate=srate*fine; path=1024; while(path<rate/(5.7*2^(min(lowest,play_first+12)/12))) (path*=2;); wrap=path-1;
   static_grip=0.91306; sliding_grip=0.38561; slip_speed=0.15813; twist=0.7377; bend_loss=0.005377; bridge_gain=0.048817;
   open_pole=pole(open_pole); finger_pole=pole(finger_pole); bridge_pole=pole(bridge_pole); bridge_delay=bridge_pole/(1-bridge_pole);
   contact=0.11*pitch^-0.25; scrape=0.3*max(1,pitch^-2); // A thick string takes more to roughen.

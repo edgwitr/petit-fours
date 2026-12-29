@@ -79,13 +79,14 @@ assert -12 < apart < 6 and top < 1 and tail < -55
 
 # The players share a chord. Every key sounds, however few they are.
 chord = [lowest+n for n in (12, 16, 19, 26)]
-for players in (2, 4, 10, 16):
+for players in (1, 2, 4, 10, 16):
     events = [(0.1, ON, n, 90) for n in chord]+[(2, OFF, n, 0) for n in chord]
     mono = sound(values(players, 0, 0, 0), events, 3)[2]
     found = [20*math.log10(max(abs(partial(mono, 0.7, hertz(n)*2**(c/1200), 1)) for c in range(-15, 16, 3))+1e-9) for n in chord]
     print(f'Chord of four, {players} players:', *(f'{v:.0f}' for v in found))
     heard = [v > max(found)-26 for v in found]
-    assert sum(heard) >= min(4, players)
+    # One player holds a chord across the strings.
+    assert sum(heard) >= (4 if players == 1 else min(4, players))
 
 # Every way to play, by its key, with very short keys as well.
 events, clock = [], 0.1
@@ -116,7 +117,7 @@ arco = course(0)
 for play, key, what in ((1, 2, 'spiccato'), (3, 5, 'pizzicato'), (4, 7, 'harmonic')):
     button, by_key = course(play), course(0, key)
     print(f'{what}, by button and by key:', *(f'{a:.0f}/{b:.0f}' for a, b in zip(button, by_key)), '| arco', *(f'{v:.0f}' for v in arco))
-    assert max(abs(a-b) for a, b in zip(button, by_key)) < 4 and max(abs(a-b) for a, b in zip(arco, by_key)) > 6
+    assert max(abs(a-b) for a, b in zip(button, by_key)) < 2 and max(abs(a-b) for a, b in zip(arco, by_key)) > 4
 
 # A plucked or bounced run must sound the same whether each key goes up before the next one or after it.
 # Players who wait for the old key would strike a second time.

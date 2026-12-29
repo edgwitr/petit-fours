@@ -1,6 +1,6 @@
 # Petit Fours の名前と役割
 
-FX ブラウザでは全製品を `Petit Fours 機能名 - 採用名` で表示します。例えば `Petit Fours Compressor - Fudge`、`Petit Fours Rack Synth - Confiserie` です。物理モデルは `Petit Fours Bowed string - Bonbon Violin` のようにシリーズ名に楽器名を添えます。Waffle の補助 FX も同じ順序です。
+FX ブラウザでは全製品を `Petit Fours 機能名 - 採用名` で表示します。例えば `Petit Fours Compressor - Fudge`、`Petit Fours Rack Synth - Confiserie` です。物理モデルは `Petit Fours Bowed strings - Bonbon Strings` のようにシリーズ名に楽器名を添えます。Waffle の補助 FX も同じ順序です。
 
 [機能・ファイル・ラックと端子の対応](Recipe.md) の第 2 列が機能名です。JSFX の `desc:` と同梱プリセットのライブラリ名を一致させます。ファイル名は採用名を小文字にし、空白をハイフンに置き換えたものです。ホストの保存 ID は変えていません。例えば `butter.jsfx` は基本波形の Butter、FM 素材の Sugar を使う楽器は `sugar-plum.jsfx` の Sugar Plum です。旧表示名で検索する外部スクリプトやお気に入りは更新してください。
 
@@ -25,7 +25,7 @@ Sugar、Filo、Rice は Confiserie と Patisserie の両方で選べる。[発�
 | 役割 | モジュール |
 | --- | --- |
 | シンセ、ラック、ドラム | Shortcake、Palmier、Sugar Plum、Baklava、Confiserie、Glacerie、Macaron、Patisserie |
-| 物理モデリング | Bonbon Guitar、Bonbon Electric、Bonbon Bass、Bonbon Mallet、Bonbon Flute、Bonbon Violin、Bonbon Viola、Bonbon Cello、Bonbon Contrabass、Bonbon Strings、Bonbon Bow、Bonbon Clarinet、Bonbon Saxophone、Bonbon Brass、Bonbon Piano、Bonbon Harpsichord、Bonbon Harp、Bonbon Drum、Bonbon Kick、Bonbon Snare、Bonbon Hat、Bonbon Cymbal |
+| 物理モデリング | Bonbon Guitar、Bonbon Electric、Bonbon Bass、Bonbon Mallet、Bonbon Flute、Bonbon Strings、Bonbon Bow、Bonbon Clarinet、Bonbon Saxophone、Bonbon Brass、Bonbon Piano、Bonbon Harpsichord、Bonbon Harp、Bonbon Drum、Bonbon Kick、Bonbon Snare、Bonbon Hat、Bonbon Cymbal |
 | 発振、録音素材 | Butter、Lamington、Cream Horn、Truffle、Rice Pudding、Rocky Road |
 | 分岐、合流 | Egg Separator、Hand Mixer |
 | 変調、演算 | Rolling Pin、Whisk、Piping Bag、Sugar Shaker、Muffin Tin、Pastry Brush、Kitchen Scale、Cookie Cutter、Kitchen Timer、Pie Divider、Sieve、Spatula、Funnel、Measuring Spoon、Thermometer、Decorating Pen |

@@ -15,7 +15,7 @@ function ui_time(t) local(i,x,y,u,v,span,phase,at,n,ms,sign,shift,range) (
       i+=1;
     );
     ui_ink(); ui_text(32,67,t==33 ? "ECHOES" : "THREE TAPS",3,0);
-    ms*srate*0.001>n-2 && t==34 || slider1*srate*0.001>n-2 || t==34 && slider4*srate*0.001>n-2 ? (
+    (t==34 && max(ms,slider4)*srate*0.001>n-2) || slider1*srate*0.001>n-2 ? (
       ui_warning(); sprintf(#limit,"Buffer limit %.1f ms",(n-2)*1000/srate);
       ui_text(475,67,#limit,3,1);
     );
