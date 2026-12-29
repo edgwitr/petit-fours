@@ -11,7 +11,7 @@
 // wind_unlike, 0 to 1, is how far apart the instruments, the tuning and the vibrato of a section's players are.
 // wind_players share the keys, wind_loose in percent says how far apart they are, wind_width how wide they sit.
 @init
-hand=0;
+hand=0; hand_hz=540;
 wind_scoop=wind_hold=wind_rush=wind_chiff=wind_keys=one_pipe=wind_loose=wind_width=wind_unlike=wind_ground=0; wind_players=1;
 // Pipe: 0 line, 1 stamp, 2 pitch, 3 breath, 4 seconds since the note, 5 seconds since
 // the tongue, 6 tongue, 7 vibrato phase, 8 vibrato, 9 second knob, 10 third knob,
@@ -51,7 +51,7 @@ function wind_radiate(modes) local(k,hz,wide,turn,gain) (
   k=0; hz=70;
   loop(modes,
     wide=$pi*hz/5;
-    turn=$pi/4+max(0,min(1,log(hz/250)/log(8)))*1.2*(2*scatter(k,4)-1); gain=hz<0.45*srate ? wide/srate*10^((curve_at(curve,hz)+hand*exp(-8.4*log(hz/540)^2))/20) : 0;
+    turn=$pi/4+max(0,min(1,log(hz/250)/log(8)))*1.2*(2*scatter(k,4)-1); gain=hz<0.45*srate ? wide/srate*10^((curve_at(curve,hz)+hand*exp(-8.4*log(hz/hand_hz)^2))/20) : 0;
     board_mode(k,min(hz,0.47*srate),8.686*wide,gain,turn);
     hz*=1.1; k+=1;
   );
@@ -236,6 +236,14 @@ function wind_air(w) local(goal) (
   w[27]+=air_dark*(air-w[27]);
   w[29]+=air_dark*(w[27]-w[29]);
   wind_rush*w[28]*w[29];
+);
+// A steady bright wave behind a door that lets out what lies below hz, with four poles from `s`. It takes
+// nothing from the first partial, so the breath alone decides how loud a note is. Move hz with the
+// breath the player means, not with its shiver, or the edge of a held note trembles.
+function wind_door(s,x,hz) local(k) (
+  k=max(0.5,hz*period/srate); x*=sqr(1+1/(k*k)); k=1-exp(-6.283*k/period);
+  loop(4,x=s[0]+=k*(x-s[0]); s+=1;);
+  x;
 );
 // One-pole loss at the open end, with the delay it adds at the played pitch.
 function wind_loss(w,hz,keep) local(b,t) (
