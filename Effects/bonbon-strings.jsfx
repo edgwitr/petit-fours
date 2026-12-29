@@ -17,6 +17,7 @@ control(11,"Bite (%)",50,0,100,1,"");
 control(12,"Play",0,0,5,1,"{Arco,Spiccato,Tremolo,Pizzicato,Harmonic,Glide}");
 control(13,"Looseness (%)",50,0,100,1,"");
 control(14,"Room (%)",50,0,100,1,"");
+control(15,"Tremolo (/s)",11,5,17,0.5,"");
 ?>
 import math.jsfx-inc
 import osc.jsfx-inc
@@ -70,5 +71,6 @@ ui_panel(14,96,576,232);
 <? knob(11,139,272,"Bite","%.0f %%",0); ?>;
 <? knob(2,220,272,"Pressure","%.0f %%",0); ?>;
 <? knob(3,301,272,"Contact","%.0f %%",0); ?>;
-<? knob(7,382,272,"Body","%.0f %%",0); ?>;
+<? knob(15,382,272,"Tremolo","%.1f /s",0); ?>;
+<? knob(7,463,272,"Body","%.0f %%",0); ?>;
 play_row(352);
