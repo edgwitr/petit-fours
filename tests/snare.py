@@ -75,8 +75,10 @@ print(f'Rim against middle, 480 to 1100 Hz after 0.1 s: {20*math.log10(rings[1]/
 assert rings[1] > 2*rings[0]
 
 # In a closed rimshot the stick rings, not the skin, and the hand stops what rang before.
-click, blow = (play('227 0 50 50 50 50 -12', [(0.1, 110, key)], 1) for key in (37, 38))
-stick = [max(tone(track, 0.103, 330*2**(i/48), 0.05) for i in range(-3, 4))/tone(track, 0.103, 227, 0.05) for track in (click, blow)]
+# The stick is another one every time, so four blows count together.
+click, blow = (play('227 0 50 50 50 50 -12', [(0.1+0.5*i, 110, key) for i in range(4)], 2.1) for key in (37, 38))
+stick = [math.prod(max(tone(track, t+0.003, 330*2**(i/48), 0.05) for i in range(-3, 4))/tone(track, t+0.003, 227, 0.05)
+                   for t in (0.1, 0.6, 1.1, 1.6))**0.25 for track in (click, blow)]
 print(f'Closed rimshot: {20*math.log10(stick[0]/stick[1]):.0f} dB more stick against skin than a plain blow, peak {max(map(abs, click)):.2f}')
 assert stick[0] > 4*stick[1] and level(click, 0.3, 0.4) < level(click, 0.1, 0.13)-25
 soft = play('227 0 50 50 50 50 -12', [(0.1, 20, 37)], 0.6)

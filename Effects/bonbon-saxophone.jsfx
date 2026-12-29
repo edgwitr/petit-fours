@@ -21,6 +21,7 @@ import voice.jsfx-inc
 import midi.jsfx-inc
 import waveguide.jsfx-inc
 import bank.jsfx-inc
+import board.jsfx-inc
 import wind.jsfx-inc
 import air.jsfx-inc
 import panel.jsfx-inc
@@ -37,7 +38,7 @@ unrest=0.05; wind_chiff=8; one_pipe=1; wind_scoop=0.004; wind_hold=-0.1; wind_dr
 air_sway*=0.2;
 haze_high=pf_lowpass(3500); haze_low=pf_lowpass(1000); haze=haze_dark=haze_deep=0;
 vibrato_swell=0.15; vibrato_cents=22; reed=pf_lowpass(3600); reed_lag=0.39+0.000033*srate;
-curve=pf_reserve(9); board_init(58); hum=boom=heard=0; gruff=1; rag=rough=0; rag_rate=60/srate; rough_rate=pf_lowpass(300); small=pf_lowpass(2500);
+curve=pf_reserve(9); board_init(58); hum=boom=0; gruff=1; rag=rough=0; rag_rate=60/srate; rough_rate=pf_lowpass(300); small=pf_lowpass(2500);
 kind=-1;
 
 @slider
@@ -106,8 +107,8 @@ loop(voices,
   p+=stride; w+=40;
 );
 // Small holes hold back what lies below about 2500 Hz, but not much: the body has to stay full.
-boom+=small*(sum-boom); board_tick(heard); heard=sum-0.35*boom+0.3*wind_slap;
-left+=near_l*heard; right+=near_r*heard; air_tick();
+boom+=small*(sum-boom); board_tick(sum-0.35*boom+0.3*wind_slap);
+air_tick();
 spl0=left*level; spl1=right*level;
 
 @gfx 604 260

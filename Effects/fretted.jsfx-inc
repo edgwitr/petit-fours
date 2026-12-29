@@ -4,7 +4,6 @@
 // to play is from edge_hz up. A dull way grows duller when played softly. It defines
 //   colour(k,f,fret)  how strongly partial k at f Hz is heard,
 //   near(key)         the share that is heard without the ringing of the wood,
-//   voiced(q,k,f)     a maker's correction of single partials,
 //   loudness(q,k,f)   how loud the wood makes a partial, as power.
 // After this the host continues in @sample with `direct`, and with left and right from the wood.
 most=0;
@@ -19,7 +18,7 @@ frets=pf_reserve(keys*most); // Two cells for each partial: how a string that hi
 // itself, then of its overtones in dB per second, then the brightness in dB per octave.
 // A note takes the string that needs the fewest frets. Six frets double the stiffness, and
 // the hand stays where it plucks.
-function key_build(q,key) local(touch,at_fret,i,w,fret,hz,stiff,place,long,n,k,f,phi,a,v,side,loss,sum) (
+function key_build(q,key) local(touch,at_fret,i,w,fret,hz,stiff,place,long,n,k,f,phi,heard,a,side,loss,sum) (
   i=strings-1; while(i && key<open[i]) (i-=1;); fret=key-open[i]; w=wire+i;
   hz=key_hz(key); stiff=0.00001*w[0]*2^(fret/6); hz/=sqrt(1+stiff);
   place=min(0.5,slider1*0.01*2^(fret/12));
@@ -28,21 +27,22 @@ function key_build(q,key) local(touch,at_fret,i,w,fret,hz,stiff,place,long,n,k,f
   bank_clear(q,2*n); q[7]=near(key); sum=0; k=1;
   loop(n,
     f=hz*k*sqrt(1+stiff*k*k); phi=sin($pi*k*place);
-    a=sqrt(phi*phi+0.2)/k*(phi<0 ? -1 : 1)*(f/500)^(w[3*strings]/6.02)*colour(k,f,fret)*10^(0.15*(2*scatter(key,k)-1));
-    phi=sin($pi*k*at_fret); touch[2*k-2]=phi/abs(a); touch[2*k-1]=phi*abs(a)/(1+(f/(steel ? 12000 : 5000))^2);
-    v=voiced(q,k,f); side=scatter(key+0.1,k)<0.5 ? -0.18 : 0.18;
+    // A plucked string swings with 1/k of the speed. heard is what the ear gets of that swing.
+    heard=(f/500)^(w[3*strings]/6.02)*colour(k,f,fret)*10^(0.15*(2*scatter(key,k)-1)); a=sqrt(phi*phi+0.2)/k*(phi<0 ? -1 : 1)*heard;
+    phi=sin($pi*k*at_fret)/sqrt(1+(f/(steel ? 12000 : 5000))^2); touch[2*k-2]=phi/heard; touch[2*k-1]=phi*heard;
+    side=scatter(key+0.1,k)<0.5 ? -0.18 : 0.18;
     loss=(w[strings]*2^(fret*0.07)+w[2*strings]*dark*(f/1000)^(steel ? 1.21 : 1.8))*long;
     // Up and down the string drives the wood. Sideways it hardly does, so that part stays.
-    bank_mode(q,2*k-2,f,1.15*loss*10^(0.2*(2*scatter(key+0.5,k)-1)),0,a*v,0);
-    bank_mode(q,2*k-1,f*(1+0.0008*(2*scatter(key+0.75,k)-1)),0.7*loss*10^(0.15*(2*scatter(key+0.25,k)-1)),0,a*v*side,0);
-    sum+=(a+a*side)^2*v*v*loudness(q,k,f); k+=1;
+    bank_mode(q,2*k-2,f,1.15*loss*10^(0.2*(2*scatter(key+0.5,k)-1)),0,a,0);
+    bank_mode(q,2*k-1,f*(1+0.0008*(2*scatter(key+0.75,k)-1)),0.7*loss*10^(0.15*(2*scatter(key+0.25,k)-1)),0,a*side,0);
+    sum+=(a+a*side)^2*loudness(q,k,f); k+=1;
   );
   k=0; loop(2*n,q[5][k]/=sqrt(sum); k+=1;);
   q[6]=settings;
 );
 
 room=8+2*most; sound=pf_reserve(voices*room); memset(sound,0,voices*room);
-regrip=exp(-1/(0.004*srate)); level=0; level_rate=pf_slew(0.01); click=knock=shake=shaking=0; play=slider(play_at); play_ways=7;
+regrip=exp(-1/(0.004*srate)); level=0; level_rate=pf_slew(0.01); click=knock=thud=shake=shaking=0; play=slider(play_at); play_ways=7;
 // A hard edge leaves a sharper corner in the string than a finger does, at the same strength.
 function sharpen(w,hz,edge) local(k,s,g,before,after) (
   k=1; s=w+8; before=after=0;
@@ -58,10 +58,11 @@ function sharpen(w,hz,edge) local(k,s,g,before,after) (
 function fret_swing(w,touch) local(k,s,x) (
   k=1; x=0; s=w+9; loop(w[0]/2,x+=touch[0]*s[0]/k; touch+=2; s+=4; k+=1;); x;
 );
-// The stretch of string around the fret moves as one, so its slow partials count for the blow.
+// The speed that the fret stops, the weight it feels and the push it gives back belong to the
+// same partials, so a blow never leaves more swing than it met.
 function fret_hit(w,touch,gap) local(s,t,v,sum) (
   sum=0; fret_swing(w,touch)<-gap ? (
-    v=0; s=w+8; t=touch; loop(min(12,w[0]/2),v+=t[0]*s[0]; sum+=t[0]*t[1]; s+=4; t+=2;);
+    v=0; s=w+8; t=touch; loop(w[0]/2,v+=t[0]*s[0]; sum+=t[0]*t[1]; s+=4; t+=2;);
     v<0 ? (v*=-1.3/sum; s=w+8; t=touch; loop(w[0]/2,s[0]+=v*t[1]; s+=4; t+=2;);) : sum=0;
   );
   sum;
@@ -102,7 +103,8 @@ function harmonic_touch(w) local(k,s,before,after,g) (
     before+=s[1]*s[1]+s[3]*s[3]; k%touch_part ? (s[1]*=0.008; s[3]*=0.008;);
     after+=s[1]*s[1]+s[3]*s[3]; s+=4; k+=1;
   );
-  g=0.7*sqrt(before/after); s=w+8; loop(w[0]/2,s[1]*=g; s[3]*=g; s+=4;);
+  // The player makes up for what the finger takes away, but plucks no more than twice as hard.
+  g=min(2,0.7*sqrt(before/after)); s=w+8; loop(w[0]/2,s[1]*=g; s[3]*=g; s+=4;);
 );
 // The left hand goes on with a string that still sounds: the nearest note of the channel, up
 // to an octave away. Returns -1 when there is none or it has all but stopped. A harmonic has no fret to leave.
@@ -151,7 +153,9 @@ function voice_pluck(p,w) local(i,q,key,force,way,hard,soft,nail,before,blow) (
   // that slides does not at all.
   blow=way==5 ? 0.5 : before<0 ? 1 : 0;
   blow<1 ? (w[3]*=blow; i=w+8; loop(2*w[0],i[0]*=blow; i+=1;););
-  knock+=w[3]*force^1.2*thump*(way==2 ? 3 : 1);
+  knock+=w[3]*force^1.2*thump;
+  // One hand slaps all strings of a chord, so it lands on the body once.
+  i=2*w[3]*force^1.2*thump; way==2 && abs(i)>abs(thud) ? thud=i;
   p[6]=blow ? force^1.2*(way==2 ? 1.2 : 1) : before[6]; p[14]=p[3]; click=max(click,blow*p[6]*force*1.4*nail*(way==3 ? 0.5 : way ? (steel ? 0.6 : 1.8) : 1));
   p[9]=key_hz(key); p[10]=frets+most*(key-lowest);
   p[15]=way>1 && way<5;
@@ -216,5 +220,5 @@ loop(voices,
   );
   p+=16; w+=room;
 );
-sum+=click*1.5*(rand(2)-1)-knock; click*=click_fade; knock*=let_go;
+sum+=click*1.5*(rand(2)-1)-knock-thud; click*=click_fade; knock*=let_go; thud*=let_go;
 board_tick(sum);

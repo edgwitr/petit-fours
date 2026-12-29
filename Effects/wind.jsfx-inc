@@ -1,5 +1,5 @@
 // Shared player for the wind instruments: breath, tongue, vibrato, slurs and the
-// air around the tone. Import math, osc, voice, midi, waveguide and bank first.
+// air around the tone. Import math, osc, voice, midi, waveguide, bank and board first.
 // The host sets unrest, how much the fast shiver of the breath reaches the tone,
 // wind_drift, how much the pitch wanders, wind_scoop, how far below it a note starts,
 // wind_hold, how much breath it holds back there, and
@@ -27,18 +27,15 @@ function wind_init(lines,factor) local(i) (
 );
 // The body of a wind instrument is a smooth radiation curve in octaves from 60 Hz.
 // The modes overlap and share one sign, so they add up instead of cancelling.
-// near_l and near_r are the part that arrives at once. The board starts one sample later and
-// leaves it out, which weighs more at low sample rates. A host may add it to the sample before.
-function wind_radiate(modes) local(k,hz,i,x,db,wide,turn,gain) (
-  bank_clear(board_l,modes); bank_clear(board_r,modes); k=near_l=near_r=0; hz=70;
+function wind_radiate(modes) local(k,hz,wide,turn,gain) (
+  k=0; hz=70;
   loop(modes,
-    x=max(0,min(7.9999,log(hz/60)/log(2))); i=floor(x); db=curve[i]+(x-i)*(curve[i+1]-curve[i]);
     wide=$pi*hz/5;
-    turn=$pi/4+max(0,min(1,log(hz/250)/log(8)))*1.2*(2*scatter(k,4)-1); gain=hz<0.45*srate ? wide/srate*10^(db/20) : 0;
+    turn=$pi/4+max(0,min(1,log(hz/250)/log(8)))*1.2*(2*scatter(k,4)-1); gain=hz<0.45*srate ? wide/srate*10^(curve_at(curve,hz)/20) : 0;
     board_mode(k,min(hz,0.47*srate),8.686*wide,gain,turn);
-    near_l+=0.5*gain*sin(turn); near_r+=0.5*gain*cos(turn);
     hz*=1.1; k+=1;
   );
+  board_ready();
 );
 function wind_block() (
   // Attack and release are the times to reach nine tenths.

@@ -20,6 +20,8 @@ import math.jsfx-inc
 import osc.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
+import bank.jsfx-inc
+import board.jsfx-inc
 import panel.jsfx-inc
 import tap.jsfx-inc
 import play-keys.jsfx-inc

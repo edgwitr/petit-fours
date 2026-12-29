@@ -18,6 +18,7 @@ import math.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
 import bank.jsfx-inc
+import board.jsfx-inc
 import air.jsfx-inc
 import pluck.jsfx-inc
 import panel.jsfx-inc
@@ -49,13 +50,12 @@ mem_set_values(wires+24,
   3.3,3.1,4,14.5,10,4.4, 6,4.5,5,8,13,20, 10,6.8,5.3,4.6,4.1,2.9, -1,0,0.5,1,1,0);
 function colour(k,f,fret) (10^(curve_at(box+9*steel,f)/20););
 function near(key) (0.7+0.3/(1+exp((78-key)/5)););
-function voiced(q,k,f) (k==1 ? board_voice(q,k,f) : 1;);
-function loudness(q,k,f) (k<=24 ? 10^((board_db(f,q[7])-board_mean)/10) : 1;);
-play_at=10; thump=0.4; edge_hz=1500; edges=pf_reserve(7); mem_set_values(edges,0,0.45,0.5,0,0,-0.4,0.45);
+function loudness(q,k,f) (pluck_power(q,k,f););
+play_at=10; thump=0.4; edge_hz=1500; edges=pf_reserve(7); mem_set_values(edges,0,0.52,0.52,0,0,-0.4,0.45);
 <? include("fretted.jsfx-inc"); ?>
 
 tap_tick(); left+=tap_left*3000; right+=tap_right*3000;
-pluck_out(direct,slider9*0.01,level*0.0003);
+pluck_out(direct,slider9*0.01,level*0.00029);
 
 @slider
 steel=slider8; wire=wires+24*steel; shape=slider7+128*slider9;

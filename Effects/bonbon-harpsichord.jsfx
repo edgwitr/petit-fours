@@ -14,6 +14,7 @@ import math.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
 import bank.jsfx-inc
+import board.jsfx-inc
 import air.jsfx-inc
 import pluck.jsfx-inc
 import panel.jsfx-inc
@@ -40,7 +41,7 @@ pluck_init(460); mem_set_values(curve,-5,0,2.5,2.5,-2,-1.5,2,4,1); room_size=-1;
 function key_loss(u,hz) (5.5*exp(0.75*u)+2.6*(hz/1000)^1.35*exp(0.2*u););
 // The quill sits near the end of a long string and close to the middle of a short one. Its
 // width keeps any partial from vanishing. The second set is plucked closer to the nut.
-function key_build(q,key,near) local(u,hz,stiff,place,long,n,k,f,phi,a,v,loss,sum) (
+function key_build(q,key,near) local(u,hz,stiff,place,long,n,k,f,phi,a,loss,sum) (
   u=(key-57)/30; hz=key_hz(key); stiff=0.000005+0.000012*exp(2.7*u);
   place=min(0.5,0.1+0.0576*exp(2.58*u))*(near ? 0.75 : 1);
   long=2^((50-slider3)/25);
@@ -49,13 +50,12 @@ function key_build(q,key,near) local(u,hz,stiff,place,long,n,k,f,phi,a,v,loss,su
   loop(n,
     f=hz*k*sqrt(1+stiff*k*k); phi=sin($pi*k*place);
     a=sqrt(phi*phi+0.415)/k*(phi<0 ? -1 : 1)*(f/1000)^((slider2-50)*0.012)*10^(0.15*(2*scatter(key+near*100,k)-1));
-    v=board_voice(q,k,f);
     loss=key_loss(u,f)*long*(slider1==3 ? 1+4*(f/300)^0.8 : 1);
     // Up and down the string drives the board. Sideways it hardly does, so that part stays.
-    bank_mode(q,2*k-2,f,1.15*loss*10^(0.2*(2*scatter(key+0.5,k)-1)),0,a*v,0);
+    bank_mode(q,2*k-2,f,1.15*loss*10^(0.2*(2*scatter(key+0.5,k)-1)),0,a,0);
     bank_mode(q,2*k-1,f*(1+0.0008*(2*scatter(key+0.75,k)-1)),0.7*loss*10^(0.15*(2*scatter(key+0.25,k)-1)),0,
-      0.22*a*v*(scatter(key+0.1,k)<0.5 ? -1 : 1),0);
-    sum+=a*a*10^(curve_db(f)/10); k+=1;
+      0.22*a*(scatter(key+0.1,k)<0.5 ? -1 : 1),0);
+    sum+=a*a*pluck_power(q,k,f); k+=1;
   );
   k=0; loop(2*n,q[5][k]/=sqrt(sum); k+=1;);
   q[6]=settings;

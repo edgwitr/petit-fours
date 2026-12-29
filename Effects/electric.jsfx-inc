@@ -10,7 +10,6 @@ function colour(k,f,fret) local(x,y) (
   y=f/coil; sqrt((x*x+0.01)/((1-y*y)^2+y*y/(coil_ring*coil_ring)));
 );
 function near(key) (1;);
-function voiced(q,k,f) (1;);
 function loudness(q,k,f) (1;);
 function electric_settings() (
   settings=1+slider1+128*slider3+128*128*slider4+128*128*128*slider7+128*128*256*slider8;

@@ -146,23 +146,26 @@ pf_midi_block();
 @sample
 pf_midi_events();
 level+=level_rate*(level_target-level); p=0;
-p[3]!=seen ? (seen=p[3]; speed=1.9*sqr(p[4])*exp(3.07*(sqr(p[4])-1));
+p[3]!=seen ? (seen=p[3]; air_left=air_size; speed=1.9*sqr(p[4])*exp(3.07*(sqr(p[4])-1));
   p[1]==51 ? (spot=bow; cymbal_strike(speed););
   p[1]==49 ? (spot=edge; cymbal_strike(speed););
   p[1]==53 ? (spot=bell; cymbal_strike(speed););
 );
+// A drum that has died away rests until the next blow.
+left=right=x=0; air_left>0 ? (
 echo>0 ? (echo-=1; echo==0 ? push+=echo_push;);
 tip_1+=tip*(push-tip_1); push=0; tip_2+=tip*(tip_1-tip_2);
-drive[at]=tip_2; abs(tip_2)>0.00000001 ? driven=1;
+drive[at]=tip_2; abs(tip_2)>0.000001 ? driven=1;
 x=bank_read(q,state,live,at)+mem_multiply_sum(drive,spot+span-1-at,at+1);
 left=right=x+swing_tick(ping,pings,(spot==bow ? 0.32 : spot==bell ? 0.53 : 0.9)*tip_2); air_tick();
 at+=1; at>=span ? (
   at=0; bank_turn(q,state,live); plate_pass();
   choke=pf_gesture(p[2],6,0); choke>0 ? (keep=exp(-60*choke*choke*span/srate); y=state; loop(2*modes,y[0]*=keep; y+=1;););
   // High swings die first. Nobody needs to turn them until the next blow.
-  !driven && live>high_first && abs(state[2*live-2])+abs(state[2*live-1])<0.0000001 ? live-=2;
+  while(!driven && live>high_first && abs(state[2*live-2])+abs(state[2*live-1])<0.0000003) (live-=2;);
   driven ? (live=modes; spot_drive(spot); memset(drive,0,span); driven=0;);
   shake>0 ? (shake-=1; shake==0 ? plate_shake(high,modes-high_first,max(0,1-before/(high_force()+0.0000000001))););
+);
 );
 spl0=left*level; spl1=right*level;
 

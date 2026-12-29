@@ -14,6 +14,7 @@ import math.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
 import bank.jsfx-inc
+import board.jsfx-inc
 import strike.jsfx-inc
 import membrane.jsfx-inc
 import beaten.jsfx-inc
@@ -33,7 +34,7 @@ out_pin:Right
 pf_midi_init(1,16,0);
 beaten_init(80,0.02); one=heads/2; membrane_init(one); stay=1; seen=due=0;
 level_rate=pf_slew(0.01); level=pf_gain(slider6); air_init(0.45);
-ripples=220; board_init(ripples); blur=0.2*sqrt(48000/srate); corners=pf_reserve(6); knock=pf_reserve(6);
+ripples=320; board_init(ripples); blur=0.2*sqrt(48000/srate); corners=pf_reserve(6); knock=pf_reserve(6);
 mem_set_values(corners,150,330,1000,2200,4500,10000);
 mem_set_values(knock,-50.0,-74.0,-54.5,-32.0,-25.0,-20.0);
 function kick_build() local(k,m,f,loss,phi,rad,front) (
@@ -65,10 +66,10 @@ membrane_strike(one,0.22,-0.0036);
 // push of the beater sets them off. It is their only source, so a soft felt leaves them asleep.
 k=0; hz=130;
 loop(ripples,
-  board_mode(k,hz,554*(hz/1000)^-0.157*2^(0.8*(scatter(k,6)-0.5)),(k%2 ? -1 : 1)*(0.6+0.8*scatter(k,3))*10^((between(knock,corner(corners,5,hz),5)+(slider4-50)*(0.45*max(0,min(1,log(hz/900)/0.8))))/20),2*$pi*scatter(k,4));
-  hz+=0.9*sqrt(hz)*(0.6+0.8*scatter(k,1)); k+=1;
+  board_mode(k,hz,554*(hz/1000)^-0.157*2^(0.8*(scatter(k,6)-0.5)),(k%2 ? -0.83 : 0.83)*(0.6+0.8*scatter(k,3))*10^((between(knock,corner(corners,5,hz),5)+(slider4-50)*(0.45*max(0,min(1,log(hz/900)/0.8))))/20),2*$pi*scatter(k,4));
+  hz+=0.62*sqrt(hz)*(0.6+0.8*scatter(k,1)); k+=1;
 );
-kick_build();
+board_ready(); kick_build();
 
 @block
 level_target=pf_gain(slider6);
@@ -77,14 +78,16 @@ pf_midi_block();
 @sample
 pf_midi_events();
 level+=level_rate*(level_target-level);
-p=0; p[3]!=seen ? (seen=p[3]; due=p[1]; arm=p[4];);
+p=0; p[3]!=seen ? (seen=p[3]; air_left=air_size; due=p[1]; arm=p[4];);
+// A drum that has died away rests until the next blow.
+left=right=x=0; air_left>0 ? (
 x=3.2*beaten_tick(0.002);
 // The thump itself comes straight to the ear. The room answers the rest.
 board_tick(216*(w+16)[at]) ? (
   strike_turn(w);
   // The real ripples are denser still. A few that stood out would ring like a bell. Under the
   // beater they keep in step.
-  !w[2] ? (k=0; loop(ripples,stray(board_ls+k,blur); stray(board_rs+k,blur); k+=2;););
+  !w[2] ? (k=0; loop(ripples,stray(board_state+k,blur); k+=2;););
   // A blow waits for the next span. Skins that change in the middle of one would crack.
   due==35 || due==36 ? (
     next=due==35 ? 0.4 : 1; next!=stay ? (stay=next; kick_build(););
@@ -92,7 +95,8 @@ board_tick(216*(w+16)[at]) ? (
   );
   due=0;
 );
-left+=noise; right+=noise; air_tick();
+left+=noise; right+=noise; abs(x)>0.000003 ? air_left=air_size; air_tick();
+);
 spl0=(x+left)*level; spl1=(x+right)*level;
 
 @gfx 604 220
