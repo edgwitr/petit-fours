@@ -4,7 +4,7 @@ FX 追加画面では全製品が `Petit Fours 機能名 - 採用名` の順で�
 
 旧 Fold からの移行では、旧 Batter の A・B を Hand Mixer の A + B モードの第 2・第 3 パラメーターに設定し直します。
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全109種。Init を除く286種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全110種。Init を除く295種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -38,6 +38,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全1
 | 物理モデリング | [Bonbon Guitar、Electric、Bass、Mallet](#bonbon-guitar-と-bonbon-mallet) | 弦を弾く位置や打楽器の材質を変える |
 | 物理モデリング | [Bonbon Harpsichord](#bonbon-harpsichord) | 爪で弦を弾く鍵盤。弦の組を切り替える |
 | 物理モデリング | [Bonbon Harp](#bonbon-harp) | 指で弾き、離鍵後も鳴り続ける弦。グリッサンドとハーモニクス |
+| 物理モデリング | [Bonbon Strings](#bonbon-strings) | 2〜16 人の弦楽合奏。和音は人数で分け合う |
 | 専用シンセ | [Sugar Plum、Baklava](#sugar-plum-と-baklava) | FM の変調経路、加算合成の倍音を直接調整する |
 | 減算シンセ | Shortcake、Palmier | それぞれの楽器に備わった発振器や変調機能で音色を作る |
 | ラックシンセ | [Confiserie](#confiserie) | 音源を行に並べ、変調を割り当てる |
@@ -199,7 +200,7 @@ Hand Mixer の入力に Butter と Cream をつなぎ、Muffin Tin の出力で�
 
 ### Bonbon の合奏
 
-[Octet](Examples/Octet.RPP) ・ [Arco](Examples/Arco.RPP) ・ [Rosin](Examples/Rosin.RPP) ・ [Nocturne](Examples/Nocturne.RPP) ・ [Inlay](Examples/Inlay.RPP) ・ [Dulcet](Examples/Dulcet.RPP) ・ [Serenade](Examples/Serenade.RPP) ・ [Parade](Examples/Parade.RPP)
+[Octet](Examples/Octet.RPP) ・ [Arco](Examples/Arco.RPP) ・ [Rosin](Examples/Rosin.RPP) ・ [Nocturne](Examples/Nocturne.RPP) ・ [Inlay](Examples/Inlay.RPP) ・ [Dulcet](Examples/Dulcet.RPP) ・ [Serenade](Examples/Serenade.RPP) ・ [Romance](Examples/Romance.RPP) ・ [Parade](Examples/Parade.RPP)
 
 ## 音源の探し方
 
@@ -410,6 +411,22 @@ CC1 は弦を押さえた指の揺れで、上げるほど幅が広がり、少�
 - **Decay** は 50% が実際のハープに近い余韻。**Release** は離鍵後に消えるまでの時間。短くすると、弾いてすぐ手で止める音になる。
 - **Resonance** は、弾いていない弦が一緒に鳴る量。**Room** は響板と部屋に残る響き。
 - 和音が変わるところで響きが濁るときは Release を下げる。CC64（ペダル）を踏むと、離した音も自然に消えるまで残る。
+
+## Bonbon Strings
+
+[Romance.RPP](Examples/Romance.RPP) は弦楽合奏のための短いオリジナル。5 台で第 1・第 2 Violin、Viola、Cello、Contrabass を受け持つ。1 台が 1 つのパートで、中に 2〜16 人の奏者がいる。それぞれが自分の弦と弓を持ち、音程、ビブラート、弾き始めが少しずつ違う。CC を書かなくても合奏になり、CC1 と CC11 を書けばビブラートと弓の強さを動かせる。
+
+- **Section** はパート。Violins は G3、Violas は C3、Cellos は C2、Basses は E1 が最低音。
+- **Players** は人数。音量はほぼ変わらず、増やすほど厚く滑らかになる。負荷も人数に応じて増える。
+- 和音は奏者が分け合う。10 人で 3 音を弾くと 3〜4 人ずつになる。人数より多い鍵は一部が鳴らない。
+- 前の鍵を少し重ねて次を弾くとスラーでつながる。間を空けると弓を返す。
+- **Looseness** は弾き始め、スラーで指を替える時刻、音程のばらつき。0% は全員が揃い、上げると大人数の緩い合奏になる。弾き始めは Arco より Spiccato と Pizzicato の方が揃う。
+- **Width** は席の広がり、**Room** は床と壁の反射。ホールの響きには Angel Cake などを足す。
+- **Attack** はゆっくりした弓の立ち上がり。パッドは 400 ms 以上が合う。速い刻みは **Spiccato** を使う。
+- **Tremolo** はトレモロで弓を返す回数。中央の 11 回／秒が録音に近い速さ。
+- **Play** は奏法。最低音より下の白鍵でも選べる。残りのつまみは擦弦のソロ 4 種と同じ。
+
+ソロには Bonbon Violin などを使う。合奏に 1 台重ねると、首席奏者のように旋律が前に出る。
 
 ## Sugar Plum と Baklava
 
@@ -926,6 +943,7 @@ Glacerie 左下の Factory presets から Filter Bloom、Parallel Swings、Glass
 | Bonbon Guitar | Nylon, Wire, Mute, Flatpick, Slap String |
 | Bonbon Harpsichord | Single Eight, Double Eight, Full Stops, Lute Stop |
 | Bonbon Harp | Concert Harp, Near Table, Harmonics, Damped |
+| Bonbon Strings | Violins, Violas, Cellos, Basses, Slow Pad, Section Spiccato, Section Tremolo, Section Pizzicato, Chamber |
 | Pound Cake | Soft Trim, Half Level, Headroom, Quiet Check |
 | Lunettes | Mono Check, Side Check, Wide Glass, Narrow Bass, Swap LR |
 

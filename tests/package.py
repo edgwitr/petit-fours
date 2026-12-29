@@ -13,6 +13,7 @@ root = Path(__file__).resolve().parents[1]
 subprocess.run(["python3", "tests/halfband.py"], cwd=root, check=True)
 subprocess.run(["python3", "tests/recipes.py"], cwd=root, check=True)
 subprocess.run(["python3", "tests/products.py"], cwd=root, check=True)
+subprocess.run(["python3", "tests/lint.py"], cwd=root, check=True)
 files = set(subprocess.check_output(
     ['git', 'ls-files', '-z'], cwd=root, text=True).split('\0'))
 # Check literal UI calls before launching REAPER. Ignore commas inside
@@ -100,28 +101,13 @@ for name in modules:
     assert re.search(r'ui_begin\(\d+,\d+,"'+title+'"', source), name
     if "import dynamics-panel.jsfx-inc" in source:
         assert source.index("import panel.jsfx-inc") < source.index("import dynamics-panel.jsfx-inc"), name
-    # JSFX resolves shared DSP calls in import order. Detect missing or
-    # shadowed functions even when the affected instrument has no demo.
-    defined = set()
-    def check_functions(body, origin):
-        code = re.sub(r'//.*', '', body)
-        provided = re.findall(r'function\s+(pf_\w+)\s*\(',code)
-        assert len(provided)==len(set(provided)), origin
-        assert not defined.intersection(provided), (name,origin,defined.intersection(provided))
-        defined.update(provided)
-        if origin=='rack-catalog.jsfx-inc':
-            defined.update('pf_'+n for n in re.findall(r'^lookup\("(\w+)"',body,re.M))
-            defined.update('pf_box_'+n for n in re.findall(r'^fields\("(\w+)"',body,re.M))
-        missing = set(re.findall(r'\b(pf_\w+)\s*\(',code))-defined
-        assert not missing, (name,origin,missing)
     for part, _ in native_source.dependencies(source):
         if not part: continue
         assert part.endswith('.jsfx-inc') and 'Effects/' + part in files, (name, part)
-        check_functions((fx/part).read_text(), part)
-    check_functions(source, name)
     if name in ('truffle.jsfx','rice-pudding.jsfx'):
-        assert ('pf_grain_tick' in defined)==(name=='rice-pudding.jsfx'), name
-        assert ('pf_sampler_tick' in defined)==(name=='truffle.jsfx'), name
+        engines = {lib.name for lib in native_source.libraries(name, source)}
+        assert ('grain.jsfx-inc' in engines)==(name=='rice-pudding.jsfx'), name
+        assert ('sampler.jsfx-inc' in engines)==(name=='truffle.jsfx'), name
 assert '(Guide.md)' in (root/'README.md').read_text()
 readme = (root/'Guide.md').read_text()
 demos = sorted(path for path in files if path.endswith('.RPP'))
@@ -134,7 +120,7 @@ for path in demos:
     assert chunks.count('<') == chunks.count('>') and project.rstrip().endswith('\n>'), path
     if path in ('Examples/Octet.RPP','Examples/Arco.RPP'):
         tracks = project.split('  <TRACK\n')[1:]
-        expected = (set(native_source.PHYSICAL)-{'bonbon-violin','bonbon-viola','bonbon-contrabass','bonbon-electric','bonbon-bass','bonbon-bow','bonbon-harpsichord','bonbon-harp','bonbon-saxophone','bonbon-kick','bonbon-snare','bonbon-hat','bonbon-cymbal'} if path.endswith('Octet.RPP')
+        expected = (set(native_source.PHYSICAL)-{'bonbon-violin','bonbon-viola','bonbon-contrabass','bonbon-electric','bonbon-bass','bonbon-bow','bonbon-harpsichord','bonbon-harp','bonbon-strings','bonbon-saxophone','bonbon-kick','bonbon-snare','bonbon-hat','bonbon-cymbal'} if path.endswith('Octet.RPP')
                     else {'bonbon-violin','bonbon-viola','bonbon-cello'})
         assert len(tracks) == len(expected)
         for stem in expected:

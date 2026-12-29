@@ -169,11 +169,11 @@ at+=1; at>=span ? (
 );
 spl0=left*level; spl1=right*level;
 
-@gfx 440 220
-ui_begin(440,220,"CYMBAL","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
-ui_panel(14,56,412,128);
-<? knob(1,55,120,"Size","%.1f in",0); ?>;
-<? knob(2,137.5,120,"Wash","%.0f %%",0); ?>;
-<? knob(3,220,120,"Ring","%.0f %%",0); ?>;
-<? knob(4,302.5,120,"Stick","%.0f %%",0); ?>;
-<? knob(5,385,120,"Level","%.0f dB",0); ?>;
+@gfx 440 230
+ui_begin(440,230,"CYMBAL","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
+<?
+group("Strike"); dial(4,"Stick","%.0f %%",0);
+group("Cymbal"); dial(1,"Size","%.1f in",0); dial(2,"Wash","%.0f %%",0); dial(3,"Ring","%.0f %%",0);
+group("Sound"); dial(5,"Level","%.0f dB",0);
+groups(14,56,412);
+?>

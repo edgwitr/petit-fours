@@ -41,7 +41,7 @@ out_pin:Right
 pf_layer_init(slider7,16);
 pf_wave_init(pf_midi_end(),0);
 pf_next_cell=wave_raw+2*25*4096;
-bank=pf_reserve(pf_table_cells()); pf_table_build(bank);
+table_base=pf_reserve(pf_table_cells()); pf_table_build(table_base); clip_pending=0;
 position=slider1*0.01;
 control=pf_semitones(slider2);
 
@@ -61,7 +61,7 @@ pf_wave_commit();
 pf_layer_block(slider3,slider4,slider5,slider6,slider7);
 target=pf_semitones(slider2);
 using_wave=published && wave[pf_wave_size()]==1;
-active_bank=using_wave ? user_bank : pf_table_bank(bank,slider9);
+active_bank=using_wave ? user_bank : pf_table_bank(table_base,slider9);
 span=using_wave ? wave_span : 1;
 
 @sample
@@ -77,7 +77,7 @@ ui_begin(660,486,"CREAM HORN","WAVETABLE",0.81,0.7,1,0.35,0.2,0.6);
 ui_panel(14,50,632,270);
 ui_caption(30,77,"TABLE");
 ui_read_drop();
-ui_cinnamon(0,1,bank,layer_display);
+ui_cinnamon(0,1,table_base,layer_display);
 <? voice_knob(1,91,201); ?>;
 ui_orange(); sprintf(#scan,"LIVE   %.1f %%",100*layer_display);
 ui_text(91,282,#scan,3,1);

@@ -96,19 +96,16 @@ shock=burst*(brass_band(edge,shock,edge_low,edge_high)+1.4*brass_band(glint,spar
 left+=shock; right+=shock; air_tick();
 spl0=left*level; spl1=right*level;
 
-@gfx 604 260
+@gfx 604 270
 strcpy(#ui_hint,"CC1 Vibrato    CC11 Breath    CC16 Tongue    CC17 Lips    CC18 Bell");
-ui_begin(604,260,"BRASS","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
+ui_begin(604,270,"BRASS","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
 ui_choice(9,0,0,14,54,144,"Trumpet");
 ui_choice(9,1,0,158,54,144,"Trombone");
 ui_choice(9,2,0,302,54,144,"Horn");
 ui_choice(9,3,0,446,54,144,"Tuba");
-ui_panel(14,94,576,128);
-<? knob(1,50,158,"Breath","%.0f %%",0); ?>;
-<? knob(2,122,158,"Lips","%.0f %%",0); ?>;
-<? knob(3,194,158,"Bell","%.0f %%",0); ?>;
-<? knob(4,266,158,"Attack","%.0f ms",1); ?>;
-<? knob(5,338,158,"Release","%.0f ms",1); ?>;
-<? knob(8,410,158,"Tongue","%.0f %%",0); ?>;
-<? knob(7,482,158,"Vibrato","%.0f %%",0); ?>;
-<? knob(6,554,158,"Level","%.0f dB",0); ?>;
+<?
+group("Mouth"); dial(1,"Breath","%.0f %%",0); dial(2,"Lips","%.0f %%",0); dial(8,"Tongue","%.0f %%",0);
+group("Note"); dial(4,"Attack","%.0f ms",1); dial(5,"Release","%.0f ms",1); dial(7,"Vibrato","%.0f %%",0);
+group("Sound"); dial(3,"Bell","%.0f %%",0); dial(6,"Level","%.0f dB",0);
+groups(14,94,576);
+?>

@@ -13,6 +13,24 @@ function sized_knob(n,x,y,label,fmt,curve,size) local(row) (
 function knob(n,x,y,label,fmt,curve) (
   sized_knob(n,x,y,label,fmt,curve,0);
 );
+// Knobs in named boxes that share one row. Name a box with group, add its knobs with dial,
+// then draw the row with groups. Every knob gets the same room.
+dials=60000; boxes=60400; dial_count=box_count=0;
+function group(label) (boxes[box_count*2]=label; boxes[box_count*2+1]=0; box_count+=1;);
+function dial(n,label,fmt,curve) local(row) (
+  row=dials+dial_count*4; row[0]=n; row[1]=label; row[2]=fmt; row[3]=curve;
+  dial_count+=1; boxes[box_count*2-1]+=1;
+);
+function groups(x,y,w) local(i,row,room,left) (
+  room=(w-8*(box_count-1))/dial_count; row=dials; i=0;
+  loop(box_count,
+    left=boxes[i*2+1];
+    printf("ui_panel(%g,%g,%g,138); ui_caption(%g,%g,\"%s\");\n",x,y,room*left,x+12,y+15,boxes[i*2]);
+    loop(left,knob(row[0],x+room/2,y+78,row[1],row[2],row[3]); printf(";\n"); x+=room; row+=4;);
+    x+=8; i+=1;
+  );
+  dial_count=box_count=0;
+);
 function voice_slider(n,p,title,options,def) (
   control(n,title,def,p[3],p[4],p[5],options);
   (n*8)[5]=p;

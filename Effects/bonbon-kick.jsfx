@@ -99,12 +99,11 @@ left+=noise; right+=noise; abs(x)>0.000003 ? air_left=air_size; air_tick();
 );
 spl0=(x+left)*level; spl1=(x+right)*level;
 
-@gfx 604 220
-ui_begin(604,220,"KICK","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
-ui_panel(14,56,576,128);
-<? knob(1,62,120,"Tune","%.0f Hz",1); ?>;
-<? knob(2,158,120,"Muffle","%.0f %%",0); ?>;
-<? knob(3,254,120,"Front","%.0f %%",0); ?>;
-<? knob(4,350,120,"Beater","%.0f %%",0); ?>;
-<? knob(5,446,120,"Punch","%.0f %%",0); ?>;
-<? knob(6,542,120,"Level","%.0f dB",0); ?>;
+@gfx 604 230
+ui_begin(604,230,"KICK","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
+<?
+group("Strike"); dial(4,"Beater","%.0f %%",0); dial(5,"Punch","%.0f %%",0);
+group("Drum"); dial(1,"Tune","%.0f Hz",1); dial(2,"Muffle","%.0f %%",0); dial(3,"Front","%.0f %%",0);
+group("Sound"); dial(6,"Level","%.0f dB",0);
+groups(14,56,576);
+?>

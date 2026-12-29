@@ -193,12 +193,11 @@ loop(voices,
 );
 spl0=spl1=pf_soft(bow_radiate(sum)*layer_gain);
 
-@gfx 604 220
-ui_begin(604,220,"BOW","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
-ui_panel(14,56,576,128);
-<? knob(1,62,120,"Speed","%.0f %%",0); ?>;
-<? knob(2,158,120,"Pressure","%.0f %%",0); ?>;
-<? knob(3,254,120,"Position","%.0f %%",0); ?>;
-<? knob(4,350,120,"Attack","%.0f ms",1); ?>;
-<? knob(5,446,120,"Release","%.0f ms",1); ?>;
-<? knob(6,542,120,"Level","%.0f dB",0); ?>;
+@gfx 604 230
+ui_begin(604,230,"BOW","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
+<?
+group("Bow"); dial(1,"Speed","%.0f %%",0); dial(2,"Pressure","%.0f %%",0); dial(3,"Position","%.0f %%",0);
+group("Note"); dial(4,"Attack","%.0f ms",1); dial(5,"Release","%.0f ms",1);
+group("Sound"); dial(6,"Level","%.0f dB",0);
+groups(14,56,576);
+?>

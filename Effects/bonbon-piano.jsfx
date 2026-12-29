@@ -139,14 +139,11 @@ board_tick(sum) ? (
 middle=0.5*(left+right); side=0.5*(left-right)*wide;
 spl0=(middle+side)*level; spl1=(middle-side)*level;
 
-@gfx 604 220
-ui_begin(604,220,"PIANO","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
-ui_panel(14,56,576,128);
-<? knob(1,50,120,"Hammer","%.0f %%",0); ?>;
-<? knob(2,122,120,"Strike","%.0f %%",0); ?>;
-<? knob(3,194,120,"Decay","%.0f %%",0); ?>;
-<? knob(4,266,120,"Stiffness","%.0f %%",0); ?>;
-<? knob(5,338,120,"Release","%.0f ms",1); ?>;
-<? knob(7,410,120,"Resonance","%.0f %%",0); ?>;
-<? knob(8,482,120,"Width","%.0f %%",0); ?>;
-<? knob(6,554,120,"Level","%.0f dB",0); ?>;
+@gfx 604 230
+ui_begin(604,230,"PIANO","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
+<?
+group("Hammer"); dial(1,"Hammer","%.0f %%",0); dial(2,"Strike","%.0f %%",0);
+group("Strings"); dial(4,"Stiffness","%.0f %%",0); dial(3,"Decay","%.0f %%",0); dial(5,"Release","%.0f ms",1); dial(7,"Resonance","%.0f %%",0);
+group("Sound"); dial(8,"Width","%.0f %%",0); dial(6,"Level","%.0f dB",0);
+groups(14,56,576);
+?>

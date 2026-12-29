@@ -1,28 +1,17 @@
-ui_panel(14,56,576,128);
-<? knob(1,58,120,"Speed","%.0f %%",0); ?>;
-<? knob(2,139,120,"Pressure","%.0f %%",0); ?>;
-<? knob(3,220,120,"Contact","%.0f %%",0); ?>;
-<? knob(4,301,120,"Attack","%.0f ms",1); ?>;
-<? knob(5,382,120,"Release","%.0f ms",1); ?>;
-<? knob(7,463,120,"Body","%.0f %%",0); ?>;
-<? knob(6,544,120,"Level","%.0f dB",0); ?>;
-ui_caption(24,211,"String");
-ui_choice(8,0,0,100,196,60,"Auto");
-ui_choice(8,1,0,160,196,60,name_1);
-ui_choice(8,2,0,220,196,60,name_2);
-ui_choice(8,3,0,280,196,60,name_3);
-ui_choice(8,4,0,340,196,60,name_4);
-ui_caption(24,247,"Bow");
-ui_choice(9,0,0,100,232,150,"Auto");
-ui_choice(9,1,0,250,232,150,"Separate");
-<? knob(11,463,238,"Bite","%.0f %%",0); ?>;
-<? knob(10,544,238,"Vibrato","%.0f %%",0); ?>;
-ui_caption(24,283,"Play"); tap_names(322);
-ui_choice(12,0,0,100,268,78,play_name("C%d Arco"));
-ui_choice(12,1,0,178,268,82,play_name("D%d Spiccato"));
-ui_choice(12,2,0,260,268,82,play_name("E%d Tremolo"));
-ui_choice(12,3,0,342,268,82,play_name("F%d Pizz"));
-ui_choice(12,4,0,424,268,86,play_name("G%d Harmonic"));
-ui_choice(12,5,0,510,268,78,play_name("A%d Glide"));
-// A key has chosen another way than the button.
-play!=slider12 ? (ui_color(); ui_box((play==0 ? 100 : play==5 ? 510 : 96+82*play),300,74,3););
+<?
+group("Bow"); dial(1,"Speed","%.0f %%",0); dial(2,"Pressure","%.0f %%",0); dial(3,"Contact","%.0f %%",0); dial(11,"Bite","%.0f %%",0);
+group("Note"); dial(4,"Attack","%.0f ms",1); dial(5,"Release","%.0f ms",1); dial(10,"Vibrato","%.0f %%",0);
+groups(14,56,576);
+group("Sound"); dial(7,"Body","%.0f %%",0); dial(6,"Level","%.0f dB",0);
+groups(428,202,162);
+?>
+ui_caption(24,247,"String");
+ui_choice(8,0,0,100,232,64,"Auto");
+ui_choice(8,1,0,164,232,64,name_1);
+ui_choice(8,2,0,228,232,64,name_2);
+ui_choice(8,3,0,292,232,64,name_3);
+ui_choice(8,4,0,356,232,64,name_4);
+ui_caption(24,295,"Bow");
+ui_choice(9,0,0,100,280,160,"Auto");
+ui_choice(9,1,0,260,280,160,"Separate");
+play_row(364);

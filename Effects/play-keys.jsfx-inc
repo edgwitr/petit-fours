@@ -16,3 +16,15 @@ function play_keys() local(p,i) (
 );
 // A button's name with the octave of its key.
 function play_name(form) (sprintf(#play_name,form,play_first/12-1); #play_name;);
+// The six ways of a bowed instrument as buttons. Import panel and tap first, set the slider to 12.
+function play_row(y) (
+  ui_caption(24,y,"Play"); tap_names(y+39);
+  ui_choice(12,0,0,100,y-15,78,play_name("C%d Arco"));
+  ui_choice(12,1,0,178,y-15,82,play_name("D%d Spiccato"));
+  ui_choice(12,2,0,260,y-15,82,play_name("E%d Tremolo"));
+  ui_choice(12,3,0,342,y-15,82,play_name("F%d Pizz"));
+  ui_choice(12,4,0,424,y-15,86,play_name("G%d Harmonic"));
+  ui_choice(12,5,0,510,y-15,78,play_name("A%d Glide"));
+  // A key has chosen another way than the button.
+  play!=slider12 ? (ui_color(); ui_box((play==0 ? 100 : play==5 ? 510 : 96+82*play),y+17,74,3););
+);

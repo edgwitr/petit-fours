@@ -72,16 +72,14 @@ pluck_out(direct,slider5*0.02,level*0.00012);
 slider5!=room_size ? (board_shape(0,0,1,slider5); room_size=slider5; built+=1;);
 settings=1+slider1+128*slider2+128*128*slider3+128*128*128*slider8+128*128*256*built; halo_level=slider7*0.04;
 
-@gfx 604 260
+@gfx 604 270
 strcpy(#ui_hint,"CC64 Pedal: strings ring on    Shift: fine    Double click: reset");
-ui_begin(604,260,"HARP","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
+ui_begin(604,270,"HARP","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
 ui_choice(8,0,0,14,54,288,"Open");
 ui_choice(8,1,0,302,54,288,"Harmonic");
-ui_panel(14,94,576,128);
-<? knob(1,50,158,"Position","%.0f %%",0); ?>;
-<? knob(2,134,158,"Hardness","%.0f %%",0); ?>;
-<? knob(3,218,158,"Decay","%.0f %%",0); ?>;
-<? knob(4,302,158,"Release","%.0f ms",1); ?>;
-<? knob(7,386,158,"Resonance","%.0f %%",0); ?>;
-<? knob(5,470,158,"Room","%.0f %%",0); ?>;
-<? knob(6,554,158,"Level","%.0f dB",0); ?>;
+<?
+group("Pluck"); dial(1,"Position","%.0f %%",0); dial(2,"Hardness","%.0f %%",0);
+group("Note"); dial(3,"Decay","%.0f %%",0); dial(4,"Release","%.0f ms",1);
+group("Sound"); dial(7,"Resonance","%.0f %%",0); dial(5,"Room","%.0f %%",0); dial(6,"Level","%.0f dB",0);
+groups(14,94,576);
+?>
