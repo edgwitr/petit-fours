@@ -1,0 +1,87 @@
+desc:Petit Fours Concert harp - Bonbon Harp
+options:gmem=PetitFoursTheme
+tags: instrument plucked string harp
+<? include("recipe.jsfx-inc"); ?>
+<?
+control(1,"Position (%)",45,3,50,1,"");
+control(2,"Hardness (%)",50,0,100,1,"");
+control(3,"Decay (%)",50,0,100,1,"");
+control(4,"Release (ms)",5000,30,12000,1,":log");
+control(5,"Room (%)",50,0,100,1,"");
+control(6,"Level (dB)",-12,-48,0,1,"");
+control(7,"Resonance (%)",50,0,100,1,"");
+control(8,"Play",0,0,1,1,"{Open,Harmonic}");
+?>
+import math.jsfx-inc
+import voice.jsfx-inc
+import midi.jsfx-inc
+import bank.jsfx-inc
+import board.jsfx-inc
+import halo.jsfx-inc
+import air.jsfx-inc
+import pluck.jsfx-inc
+import panel.jsfx-inc
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+// A fingertip pulls a string near its middle and lets it slip. No string has a damper, so
+// all the others answer. The keyboard of strings is that of the harpsichord.
+@init
+pf_midi_init(32,16,0);
+lowest=23; keys=82; sets=choirs=1; top_hz=min(15000,0.45*srate);
+choir_up=pf_reserve(1); choir_set=pf_reserve(1); choir_up[0]=choir_set[0]=0;
+knock=0.06; knock_back=0;
+halo_init(24,69); halo_level=0;
+function key_hz(key) (440*2^((key-69)/12););
+pluck_init(460,0.25); mem_set_values(curve,-31,-14,-1.5,0,-3,9,11,8,0); room_size=-1;
+air_calm(0.2);
+
+// Wire up to the second G, then gut, which is stiffer and loses twice as much. A harmonic rings an
+// octave above the string: the hand rests on the middle and leaves only the even partials.
+function key_build(q,key,near) local(u,step,hz,wire,stiff,place,long,soft,n,k,f,phi,a,loss,sum) (
+  step=slider8 ? 2 : 1; hz=key_hz(key)/step; u=(key-60)/30-0.4*(step-1);
+  wire=key<44; stiff=wire ? 0.00005 : 0.00021+0.00021*(exp(max(0,key-74)/14)-1);
+  place=slider1*0.01*(step>1 ? 0.7 : 1); long=2^((50-slider3)/25);
+  soft=5.4*exp(-1.35*u)*2^((50-slider2)/25);
+  // What the finger takes away by 60 dB is not worth a mode.
+  a=min(top_hz,60000/soft); n=0; while(n<1 || (n<110 && hz*step*(n+1)*sqrt(1+stiff*step*step*(n+1)*(n+1))<a)) (n+=1;);
+  bank_clear(q,2*n); q[7]=1/(1+exp((72-key)/6)); sum=0; k=1;
+  loop(n,
+    f=hz*step*k*sqrt(1+stiff*step*step*k*k); phi=sin($pi*step*k*place);
+    a=sqrt(phi*phi+0.4)/k*(phi<0 ? -1 : 1)*10^(-0.05*soft*(f/1000)+0.15*(2*scatter(key+30,k)-1));
+    loss=(3+0.047*f)*(wire ? 0.45 : 1)*long;
+    // Up and down the string drives the board. Sideways it hardly does, so that part stays.
+    bank_mode(q,2*k-2,f,loss*10^(0.15*(2*scatter(key+0.5,k)-1)),0,a,0);
+    bank_mode(q,2*k-1,f*(1+0.0005*(2*scatter(key+0.75,k)-1)),0.35*loss*10^(0.15*(2*scatter(key+0.25,k)-1)),0,
+      0.18*a*(scatter(key+0.1,k)<0.5 ? -1 : 1),0);
+    sum+=a*a*pluck_power(q,k,f); k+=1;
+  );
+  sum=sqrt(sum)*10^(-0.15*u); k=0; loop(2*n,q[5][k]/=sum; k+=1;);
+);
+// A gentle fingertip rolls off the string slowly and leaves the fast partials behind.
+function touch(p) local(v) (
+  v=p[4]*p[4]; p[6]=v^1.4; dull=10^(-0.4*key_hz(p[1])/1000*(1-v)); slip=pf_slew(0.0012-0.0009*v); plucked=1;
+);
+<? include("pluck-keys.jsfx-inc"); ?>
+sum+=halo_level*halo_read(sum,board_awake);
+board_tick(sum) ? (pluck_turn(); halo_turn(board_awake););
+pluck_out(direct,slider5*0.02,level*0.00012);
+
+@slider
+slider5!=room_size ? (board_shape(0,0,1,slider5); room_size=slider5; built+=1;);
+settings=1+slider1+128*slider2+128*128*slider3+128*128*128*slider8+128*128*256*built; halo_level=slider7*0.04;
+
+@gfx 604 260
+strcpy(#ui_hint,"CC64 Pedal: strings ring on    Shift: fine    Double click: reset");
+ui_begin(604,260,"HARP","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
+ui_choice(8,0,0,14,54,288,"Open");
+ui_choice(8,1,0,302,54,288,"Harmonic");
+ui_panel(14,94,576,128);
+<? knob(1,50,158,"Position","%.0f %%",0); ?>;
+<? knob(2,134,158,"Hardness","%.0f %%",0); ?>;
+<? knob(3,218,158,"Decay","%.0f %%",0); ?>;
+<? knob(4,302,158,"Release","%.0f ms",1); ?>;
+<? knob(7,386,158,"Resonance","%.0f %%",0); ?>;
+<? knob(5,470,158,"Room","%.0f %%",0); ?>;
+<? knob(6,554,158,"Level","%.0f dB",0); ?>;

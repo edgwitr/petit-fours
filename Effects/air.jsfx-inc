@@ -6,7 +6,7 @@
 function air_init(amount) local(i,t,w,g) (
   air_paths=10; air_size=ceil(0.08*srate); air_line=pf_reserve(air_size); memset(air_line,0,air_size);
   air_path=pf_reserve(8*air_paths); memset(air_path,0,8*air_paths); air_at=air_turn=0; air_left=air_size;
-  air_slow=1-exp(-2*$pi*1.6*32/srate); air_sway=0.00022*srate*2.4/sqrt(air_slow);
+  air_slow=1-exp(-2*$pi*1.6*32/srate); air_loose=0.00022; air_sway=air_loose*srate*2.4/sqrt(air_slow);
   i=0; w=air_path; t=0.0019;
   loop(air_paths,
     g=amount*exp(-t/0.028)*(sin(i*2.4)>0 ? 1 : -1);
@@ -14,9 +14,11 @@ function air_init(amount) local(i,t,w,g) (
     t=t*1.31+0.0009; i+=1; w+=8;
   );
 );
+// A full sway would let the detours cancel a high pure note for a moment. Call after air_init.
+function air_calm(by) (air_loose*=by; air_sway*=by;);
 // How much louder in dB the detours make a steady tone. The sway blurs them for high ones.
 function air_db(hz) local(w,g,t,lr,li,rr,ri) (
-  g=exp(-0.5*(2*$pi*hz*0.00022)^2); w=air_path; lr=rr=1; li=ri=0;
+  g=exp(-0.5*(2*$pi*hz*air_loose)^2); w=air_path; lr=rr=1; li=ri=0;
   loop(air_paths,
     t=2*$pi*hz*w[6]/srate; lr+=g*w[4]*cos(t); li+=g*w[4]*sin(t); rr+=g*w[5]*cos(t); ri+=g*w[5]*sin(t); w+=8;
   );

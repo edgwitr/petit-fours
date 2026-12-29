@@ -17,6 +17,7 @@ import voice.jsfx-inc
 import midi.jsfx-inc
 import bank.jsfx-inc
 import board.jsfx-inc
+import halo.jsfx-inc
 import strike.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
@@ -28,7 +29,7 @@ out_pin:Right
 // key follows the same smooth laws; only a fixed scatter tells neighbours apart.
 @init
 pf_midi_init(64,16,0);
-banks=pf_reserve(89*8); memset(banks,0,89*8);
+banks=pf_reserve(88*8); memset(banks,0,88*8);
 
 // Room for the partials of each key, without stiffness.
 function key_hz(key) (440*2^((key-69)/12););
@@ -76,19 +77,10 @@ function key_build(key) local(q,u,v,hz,stiff,n,k,f,phi,fast,slow,faint,mass,loud
 );
 
 // With the pedal down, the free strings of every other key answer the bridge.
-halo=banks+8*88; bank_room(halo,138); bank_clear(halo,138);
-halo_state=pf_reserve(276); memset(halo_state,0,276);
-k=0; loop(138,
-  key=21+(k%69); n=1+floor(k/69);
-  bank_mode(halo,k,key_hz(key)*n*(1+0.0004*(scatter(key,n+40)-0.5)),12*10^(0.27*(key-60)/30),
-    0.000003*48000/srate*(scatter(key,n+50)<0.5 ? -1 : 1),0,0);
-  k+=1;
-);
-halo_damp=1-exp(-span/(0.05*srate));
+halo_init(21,69); halo_level=0;
 
 strike_init(most,0.203,0.0007);
-strings=pf_reserve(span);
-ringing=halo_level=0; level=0.000028*pf_gain(slider6);
+level=0.000028*pf_gain(slider6);
 thump_length=0.001*srate; regrip=exp(-1/(0.02*srate));
 function voice_strike(p,w) local(key,q,u,v,z) (
   key=max(21,min(108,p[1])); q=banks+8*(key-21); u=(key-21)/87; v=p[4]*p[4];
@@ -131,8 +123,7 @@ loop(voices,
   );
   p+=16; w+=room;
 );
-strings[at]=sum; // The halo must not hear itself.
-pedal || ringing ? sum+=halo_level*bank_read(halo,halo_state,halo[0],at);
+sum+=halo_level*halo_read(sum,pedal);
 board_tick(sum) ? (
   p=0; w=sound;
   loop(voices,
@@ -143,13 +134,7 @@ board_tick(sum) ? (
     );
     p+=16; w+=room;
   );
-  pedal || ringing ? (
-    bank_turn(halo,halo_state,halo[0]);
-    pedal ? (bank_drive(halo,halo_state,strings); ringing=ceil(0.5*srate/span);) : (
-      k=0; loop(2*halo[0],halo_state[k]*=1-halo_damp; k+=1;);
-      ringing-=1; !ringing ? memset(halo_state,0,2*halo[0]);
-    );
-  );
+  halo_turn(pedal);
 );
 middle=0.5*(left+right); side=0.5*(left-right)*wide;
 spl0=(middle+side)*level; spl1=(middle-side)*level;

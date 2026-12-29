@@ -2,8 +2,9 @@
 // strings and the wood; everything that sounds is a bank. Import bank, board and air first.
 @init
 // Call after pf_midi_init, then fill `curve`: how strongly the wood answers each octave from 60 Hz.
-function pluck_init(modes) (
-  curve=pf_reserve(9); board_init(modes); air_init(0.5); let_go=exp(-1/(0.02*srate)); straight=0;
+// `echo` is how much the floor and the walls give back.
+function pluck_init(modes,echo) (
+  curve=pf_reserve(9); board_init(modes); air_init(echo); let_go=exp(-1/(0.02*srate)); straight=0;
 );
 
 // The same in the room, which takes away as much from some notes as the wood does. The many

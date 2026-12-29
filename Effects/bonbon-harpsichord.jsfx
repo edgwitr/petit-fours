@@ -26,16 +26,12 @@ out_pin:Right
 // and one dense soundboard answers. Every key follows the same smooth laws.
 @init
 pf_midi_init(32,16,0);
-lowest=24; keys=73; choirs=3;
-top_hz=min(16000,0.45*srate); most=0;
 // Two sets of strings. The four foot stop borrows the string an octave higher.
-banks=pf_reserve(2*keys*8); memset(banks,0,2*keys*8);
+lowest=24; keys=73; sets=2; choirs=3; top_hz=min(16000,0.45*srate);
+choir_up=pf_reserve(3); mem_set_values(choir_up,0,0,12); choir_set=pf_reserve(3); mem_set_values(choir_set,0,1,1);
+knock=1; knock_back=0.15; // The jack falls back, brushes the string and the damper lands.
 function key_hz(key) (440*2^((key-69)/12););
-i=0; loop(2*keys,
-  count=2*min(110,floor(top_hz/key_hz(lowest+i%keys))); most=max(most,count);
-  bank_room(banks+8*i,count); i+=1;
-);
-pluck_init(460); mem_set_values(curve,-5,0,2.5,2.5,-2,-1.5,2,4,1); room_size=-1;
+pluck_init(460,0.5); mem_set_values(curve,-5,0,2.5,2.5,-2,-1.5,2,4,1); room_size=-1;
 
 // Loss of a partial in dB per second.
 function key_loss(u,hz) (5.5*exp(0.75*u)+2.6*(hz/1000)^1.35*exp(0.2*u););
@@ -58,68 +54,17 @@ function key_build(q,key,near) local(u,hz,stiff,place,long,n,k,f,phi,a,loss,sum)
     sum+=a*a*pluck_power(q,k,f); k+=1;
   );
   k=0; loop(2*n,q[5][k]/=sqrt(sum); k+=1;);
-  q[6]=settings;
 );
 
-choir_size=8+2*most; room=choirs*choir_size;
-sound=pf_reserve(voices*room); memset(sound,0,voices*room);
-regrip=exp(-1/(0.004*srate)); click_fade=exp(-1/(0.0012*srate));
-level=0; level_rate=pf_slew(0.01); click=0;
-function set_pluck(w,key,near) local(q) (
-  key=max(lowest,min(lowest+keys-1,key)); q=banks+8*(near*keys+key-lowest);
-  q[6]!=settings ? key_build(q,key,near);
-  choir_pluck(w,q,1,1);
-);
-// Slots 6 loudness, 7 release seen.
-function voice_pluck(p,w) local(i) (
-  i=0; loop(voices,i*16!=p && (i*16)[0] && (i*16)[1]==p[1] ? (i*16)[0]=5; i+=1;);
-  memset(w,0,room);
-  set_pluck(w,p[1],0);
-  slider1==1 || slider1==2 ? set_pluck(w+choir_size,p[1],1);
-  slider1==2 ? set_pluck(w+2*choir_size,p[1]+12,1);
-  // A faster key is barely louder.
-  p[6]=0.8+0.3*p[4]*p[4]; p[7]=0; p[14]=p[3]; click=max(click,p[6]);
-);
+// A faster key is barely louder.
+function touch(p) (p[6]=0.8+0.3*p[4]*p[4]; dull=slip=1; plucked=slider1==1 ? 2 : slider1==2 ? 3 : 1;);
+<? include("pluck-keys.jsfx-inc"); ?>
+board_tick(sum) ? pluck_turn();
+pluck_out(direct,slider5*0.02,level*0.000055);
 
 @slider
 slider5!=room_size ? (board_shape(0,0,1,slider5); room_size=slider5; built+=1;);
 settings=1+slider2+128*slider3+128*128*(slider1==3)+128*256*built;
-
-@block
-level_target=pf_gain(slider6); fall=exp(-6.9/(srate*slider4*0.001));
-pf_midi_block();
-
-@sample
-pf_midi_events();
-level+=level_rate*(level_target-level);
-sum=direct=p=0; w=sound;
-loop(voices,
-  p[0] ? (
-    at==0 && p[14]!=p[3] ? voice_pluck(p,w);
-    // The jack falls back, brushes the string and the damper lands.
-    p[0]==4 && !p[7] ? (p[7]=1; click=max(click,0.15););
-    p[0]==4 ? p[6]*=fall : p[0]==5 ? p[6]*=regrip;
-    p[14]==p[3] ? (
-      x=straight_out=0; c=w;
-      loop(choirs,c[0] ? x+=choir_read(c,at); c+=choir_size;);
-      sum+=x*p[6]; direct+=straight_out*p[6];
-    );
-  );
-  p+=16; w+=room;
-);
-sum+=click*1.5*(rand(2)-1); click*=click_fade;
-board_tick(sum) ? (
-  p=0; w=sound;
-  loop(voices,
-    p[0] && p[14]==p[3] ? (
-      c=w; loud=0;
-      loop(choirs,c[0] ? loud+=choir_turn(c); c+=choir_size;);
-      p[5]=p[6]; !loud || p[6]<0.0001 ? p[0]=0;
-    );
-    p+=16; w+=room;
-  );
-);
-pluck_out(direct,slider5*0.02,level*0.000055);
 
 @gfx 604 260
 ui_begin(604,260,"HARPSICHORD","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);

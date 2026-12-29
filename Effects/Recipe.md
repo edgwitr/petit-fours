@@ -108,6 +108,7 @@ Patisserie の Hand Mixer は Blend とその変調専用。単体では A/B の
 | [Bonbon Brass](bonbon-brass.jsfx) | Lip brass | — | — | — |
 | [Bonbon Piano](bonbon-piano.jsfx) | Struck string | — | — | — |
 | [Bonbon Harpsichord](bonbon-harpsichord.jsfx) | Plucked keyboard | — | — | — |
+| [Bonbon Harp](bonbon-harp.jsfx) | Concert harp | — | — | — |
 | [Bonbon Drum](bonbon-drum.jsfx) | Drum head | — | — | — |
 | [Bonbon Kick](bonbon-kick.jsfx) | Bass drum | — | — | — |
 | [Bonbon Snare](bonbon-snare.jsfx) | Snare drum | — | — | — |

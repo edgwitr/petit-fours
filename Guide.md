@@ -4,7 +4,7 @@ FX 追加画面では全製品が `Petit Fours 機能名 - 採用名` の順で�
 
 旧 Fold からの移行では、旧 Batter の A・B を Hand Mixer の A + B モードの第 2・第 3 パラメーターに設定し直します。
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全108種。Init を除く282種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全109種。Init を除く286種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -37,6 +37,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全1
 | 物理モデリング | [Bonbon Flute、Bonbon Clarinet、Bonbon Saxophone、Violin、Viola、Cello、Contrabass](#管と擦弦) | 息の強さや弓の動きを変えて持続音を作る |
 | 物理モデリング | [Bonbon Guitar、Electric、Bass、Mallet](#bonbon-guitar-と-bonbon-mallet) | 弦を弾く位置や打楽器の材質を変える |
 | 物理モデリング | [Bonbon Harpsichord](#bonbon-harpsichord) | 爪で弦を弾く鍵盤。弦の組を切り替える |
+| 物理モデリング | [Bonbon Harp](#bonbon-harp) | 指で弾き、離鍵後も鳴り続ける弦。グリッサンドとハーモニクス |
 | 専用シンセ | [Sugar Plum、Baklava](#sugar-plum-と-baklava) | FM の変調経路、加算合成の倍音を直接調整する |
 | 減算シンセ | Shortcake、Palmier | それぞれの楽器に備わった発振器や変調機能で音色を作る |
 | ラックシンセ | [Confiserie](#confiserie) | 音源を行に並べ、変調を割り当てる |
@@ -399,6 +400,16 @@ CC1 は弦を押さえた指の揺れで、上げるほど幅が広がり、少�
 - **Quill** は爪の硬さ。上げると高い倍音が増える。**Decay** は 50% が実際のチェンバロに近い余韻。
 - **Release** は離鍵後に弦が止まるまでの時間。
 - **Room** は響板と部屋に残る響き。0% にすると弦と響板の直接の音だけになる。
+
+## Bonbon Harp
+
+[Fontaine.RPP](Examples/Fontaine.RPP) は変ニ長調の短いオリジナル。分散和音、グリッサンドと続き、最後はハーモニクスが主題を返す。32 音ポリフォニックのコンサートハープ。実際のハープには弦を止めるダンパーがないので、鍵を離しても音はゆっくり消える。CC を書かなくても、ベロシティだけで音量と明るさが変わる。
+
+- **Open** はふつうの弾き方。**Harmonic** は弦の真ん中に手を触れ、1 オクターブ低い弦から弾いた鍵の高さの澄んだ音を出す。
+- **Position** は弾く位置。右端が弦の中央、下げると響板の近くを弾く硬い音になる。**Hardness** は指先の硬さ。
+- **Decay** は 50% が実際のハープに近い余韻。**Release** は離鍵後に消えるまでの時間。短くすると、弾いてすぐ手で止める音になる。
+- **Resonance** は、弾いていない弦が一緒に鳴る量。**Room** は響板と部屋に残る響き。
+- 和音が変わるところで響きが濁るときは Release を下げる。CC64（ペダル）を踏むと、離した音も自然に消えるまで残る。
 
 ## Sugar Plum と Baklava
 
@@ -914,6 +925,7 @@ Glacerie 左下の Factory presets から Filter Bloom、Parallel Swings、Glass
 | Bonbon Bass | Finger Groove, Pick Drive, Thumb Slap |
 | Bonbon Guitar | Nylon, Wire, Mute, Flatpick, Slap String |
 | Bonbon Harpsichord | Single Eight, Double Eight, Full Stops, Lute Stop |
+| Bonbon Harp | Concert Harp, Near Table, Harmonics, Damped |
 | Pound Cake | Soft Trim, Half Level, Headroom, Quiet Check |
 | Lunettes | Mono Check, Side Check, Wide Glass, Narrow Bass, Swap LR |
 
