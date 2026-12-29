@@ -41,11 +41,11 @@ function section_seat(count) local(i,q,x) (
 );
 function key_down(p) (p[0] && p[0]!=4;);
 function player_busy(q) (q[0]>=0 && q[0][3]==q[1] && key_down(q[0]););
-// A new stroke starts almost together. Most plucks fall closer still, a few come late. In a slur nobody hears an edge to agree on, so some
+// A new stroke starts almost together. Plucks fall closest, bowed notes widest. In a slur nobody hears an edge to agree on, so some
 // lead and the others follow, though never so late that a quick run would blur.
 function player_takes(q,p,slur) (
   q[0]=p; q[1]=p[3]; q[12]=slur; memcpy(q+32,p,16);
-  q[2]=clock+(slur ? min(0.4*since,0.003*srate*slider13)*rand(1)*rand(1) : srate*slider13*(play==3 ? 0.0015*rand(1) : play==1 ? 0.0004 : 0.0007)*rand(1));
+  q[2]=clock+(slur ? min(0.4*since,0.003*srate*slider13)*rand(1)*rand(1) : srate*(slider13/50)^2*(play==3 ? 0.01 : play==1 ? 0.02 : 0.035)*rand(1));
 );
 // A new key gets its fair share: first those who rest, then some from the fullest key.
 function section_shares(p) local(n,k,i,q,v,best,most,want,chord) (
