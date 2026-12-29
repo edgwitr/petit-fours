@@ -9,6 +9,7 @@
 // instrument, and the fingers switch its length at once instead of bending it.
 // wind_players share the keys, wind_loose in percent says how far apart they are, wind_width how wide they sit.
 @init
+hand=0;
 wind_scoop=wind_hold=wind_rush=wind_chiff=wind_keys=one_pipe=wind_loose=wind_width=0; wind_players=1;
 // Pipe: 0 line, 1 stamp, 2 pitch, 3 breath, 4 seconds since the note, 5 seconds since
 // the tongue, 6 tongue, 7 vibrato phase, 8 vibrato, 9 second knob, 10 third knob,
@@ -37,11 +38,12 @@ function wind_init(lines,factor) local(i,w) (
 );
 // The body of a wind instrument is a smooth radiation curve in octaves from 60 Hz.
 // The modes overlap and share one sign, so they add up instead of cancelling.
+// A hand in the bell shuts it and leaves one narrow peak, `hand` dB high.
 function wind_radiate(modes) local(k,hz,wide,turn,gain) (
   k=0; hz=70;
   loop(modes,
     wide=$pi*hz/5;
-    turn=$pi/4+max(0,min(1,log(hz/250)/log(8)))*1.2*(2*scatter(k,4)-1); gain=hz<0.45*srate ? wide/srate*10^(curve_at(curve,hz)/20) : 0;
+    turn=$pi/4+max(0,min(1,log(hz/250)/log(8)))*1.2*(2*scatter(k,4)-1); gain=hz<0.45*srate ? wide/srate*10^((curve_at(curve,hz)+hand*exp(-8.4*log(hz/540)^2))/20) : 0;
     board_mode(k,min(hz,0.47*srate),8.686*wide,gain,turn);
     hz*=1.1; k+=1;
   );
