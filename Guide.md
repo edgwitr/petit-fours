@@ -4,7 +4,7 @@ FX 追加画面では全製品が `Petit Fours 機能名 - 採用名` の順で�
 
 旧 Fold からの移行では、旧 Batter の A・B を Hand Mixer の A + B モードの第 2・第 3 パラメーターに設定し直します。
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全107種。Init を除く312種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全108種。Init を除く319種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -37,6 +37,7 @@ REAPER 用のシンセ、エフェクト、変調モジュール、計測器全1
 | 物理モデリング | [Bonbon Flute、Bonbon Oboe、Bonbon Clarinet、Bonbon Saxophone、Bonbon Strings](#管と擦弦) | 息の強さや弓の動きを変えて持続音を作る |
 | 物理モデリング | [Bonbon Guitar、Electric、Bass、Mallet](#bonbon-guitar-と-bonbon-mallet) | 弦を弾く位置や打楽器の材質を変える |
 | 物理モデリング | [Bonbon Harpsichord](#bonbon-harpsichord) | 爪で弦を弾く鍵盤。弦の組を切り替える |
+| 物理モデリング | [Bonbon EPiano](#bonbon-epiano) | 槌で叩いた金属棒をピックアップで拾う電気ピアノ。Tine と Reed |
 | 物理モデリング | [Bonbon Harp](#bonbon-harp) | 指で弾き、離鍵後も鳴り続ける弦。グリッサンドとハーモニクス |
 | 物理モデリング | [Bonbon Strings](#bonbon-strings) | 1 人の独奏から 16 人の合奏まで。Violin、Viola、Cello、Contrabass を選ぶ |
 | 専用シンセ | [Sugar Plum、Baklava](#sugar-plum-と-baklava) | FM の変調経路、加算合成の倍音を直接調整する |
@@ -327,6 +328,17 @@ Violin・Viola・Cello・Contrabass は CC を書かなくても弾き方から�
 | 18 | 3 番目のつまみ | Edge / Bore / Bell |
 
 擦弦は 4 本の弦で最大 4 音、管は 8 音。同時に押した鍵は和音として別々に鳴る。Attack は息や弓が立ち上がる時間、Release は離鍵後の余韻。
+
+## Bonbon EPiano
+
+槌で叩いた金属の棒を、すぐ横のピックアップで拾う電気ピアノ。棒はほぼ単純に揺れるだけで、倍音はピックアップの前を通り過ぎるときに生まれる。強く弾くほど揺れが広がり、丸い音から割れた音へ変わる。同時に 32 音まで鳴る。
+
+- 上のボタンで **Tine**（Rhodes 型、鈴のような細い棒とコイル）と **Reed**（Wurlitzer 型、平たいリードと帯電した板）を選ぶ。
+- **Hardness** は槌先の硬さ。上げると打った瞬間の金属音が増える。
+- **Offset** は棒とピックアップの中心のずれ。0% に近いほど 1 オクターブ上の音が目立ち、上げると基音が太くなる。
+- **Closeness** はピックアップの近さ。上げると弱く弾いても音が割れる。
+- **Depth** と **Speed** はトレモロ。Tine は左右に揺れ、Reed は音量が揺れる。CC1 を書くと Depth の代わりになる。
+- アンプの歪みやコーラスは付けていない。後ろにほかの FX を挿す。
 
 ## Bonbon Guitar と Bonbon Mallet
 
@@ -945,6 +957,7 @@ Glacerie 左下の Factory presets から Filter Bloom、Parallel Swings、Glass
 | Checkerboard Cookie | Slapback, Triplet Run, Dotted Tape, Wide Quarter, Half Note Mist |
 | Bonbon Brass | Trumpet, Fanfare, Cup, Trombone, Horn, Tuba, Trumpets, Trombones, Horns, Full Brass, Brass Swell |
 | Bonbon Piano | Felt, Grand, Tack |
+| Bonbon EPiano | Tine, Suitcase, Bell Tine, Barking Tine, Reed, Reed Tremolo, Growling Reed |
 | Bonbon Drum | Tom, Skin, Kettle |
 | Bonbon Kick | Funk, Jazz, Pop |
 | Bonbon Snare | Funk Snare, Jazz Snare, Pop Snare, Deep Snare |

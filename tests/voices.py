@@ -1,6 +1,6 @@
 """Render one Bonbon instrument in REAPER and measure the result.
 
-python3 -B tests/voices.py guitar|steel|harpsichord|harp|flute|oboe|clarinet|saxophone|tenor|baritone|brass|tuba|mallet|drum [sample rate]
+python3 -B tests/voices.py guitar|steel|harpsichord|harp|flute|oboe|clarinet|saxophone|tenor|baritone|brass|tuba|mallet|epiano|reed|drum [sample rate]
 Close REAPER first. Set REAPER to the executable when it is not on PATH.
 These checks find broken notes. They do not judge how the instrument sounds.
 The bowed strings and the piano have their own files, bowed.py and piano.py.
@@ -40,11 +40,14 @@ CASES = {
     'tuba': ('50 50 50 50 90 -12 0 45 3', range(29, 60, 3), 20, 9, ()),
     'mallet': ('2 50 50 40 500 -12 50 50', range(53, 90, 2), 5, 9, (
         '0 0 0 50 20 -24 0 0', '3 100 100 5 3000 -24 100 100', '1 100 100 50 3000 -24 100 100')),
+    'epiano': ('0 50 50 50 180 -12 50 30 0 5.5', range(29, 97, 3), 5, 9, (
+        '0 100 100 100 3000 -24 100 100 100 10', '0 100 100 0 20 -24 100 0 0 5', '0 0 0 50 20 -24 0 0 0 5', '1 100 100 100 3000 -24 100 100 100 10', '1 0 0 0 20 -24 0 0 0 5')),
+    'reed': ('1 50 50 50 180 -12 50 30 0 5.5', range(33, 97, 3), 5, 9, ()),
     'drum': ('60 45 0.9 45 510 -12 10 0', range(36, 61, 2), 20, 9, (
         '0 0 0.1 0 20 -24 0 0', '100 100 12 100 3000 -24 100 100', '100 0 12 0 3000 -24 0 100')),
 }
 WINDS = ('flute', 'oboe', 'clarinet', 'saxophone', 'tenor', 'baritone', 'brass', 'tuba')
-EFFECTS = {'tuba': 'brass', 'tenor': 'saxophone', 'baritone': 'saxophone', 'steel': 'guitar'}
+EFFECTS = {'tuba': 'brass', 'tenor': 'saxophone', 'baritone': 'saxophone', 'steel': 'guitar', 'reed': 'epiano'}
 name = sys.argv[1]
 values, notes, tuning, jump, ends = CASES[name]
 rate = int(sys.argv[2]) if len(sys.argv) > 2 else 48000
