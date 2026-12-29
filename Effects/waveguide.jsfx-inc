@@ -1,4 +1,4 @@
-// One return path. State: write head, valid samples, allpass.
+// One return path. State: write head, valid samples, last output.
 // Resetting the valid count keeps stolen voices out of the new note.
 @init
 function pf_path_init(count,factor) (
@@ -11,9 +11,10 @@ function pf_path(q,buf,length,period) local(delay,frac,coef,at,x,y) (
   period<64 ? frac=tan($pi*frac/period)/tan($pi/period);
   coef=(1-frac)/(1+frac);
   at=q[0]-delay; at<0 ? at+=path_size;
-  x=q[1]>=delay ? buf[at] : 0;
-  y=coef*x+q[2]; q[2]=x-coef*y;
-  y;
+  x=q[1]>=delay ? buf[at] : 0; at-=1; at<0 ? at+=path_size;
+  // Both samples come from the present place, so a length on the move does not click.
+  y=q[1]>delay ? buf[at] : 0;
+  q[2]=coef*(x-q[2])+y;
 );
 function pf_send(q,buf,v) (
   buf[q[0]]=v;

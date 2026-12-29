@@ -82,7 +82,6 @@
 - [x] [Bonbon Hat](DEVELOPMENT-HISTORY.md#bonbon-hat2026-12-28) は 12 回の試聴で合格。録音にある、シンバル本体が揺れることによる数 Hz の大きなうねりは、必要になったら加える。
 - [x] [Bonbon Cymbal](DEVELOPMENT-HISTORY.md#bonbon-cymbal2026-12-28) はライドとクラッシュが試聴で合格。気になる点が出たら直す。
 - [ ] 旧音を守るために残した非効率な実装を見直す。[胴の統合](DEVELOPMENT-HISTORY.md#生楽器の負荷と胴の統合2026-12-29)で生楽器の負荷は下がった。試聴で確かめる。次は Hat と Cymbal の振動の読み出し。
-- [ ] Clarinet の音孔からの放射を 1 つの仕組みに作り直す。今は 4 段のフィルターと、息の強さや音高ごとの音量補正を継ぎ足している。
 - [ ] `tests/scores.py` は初期のデモしか知らず、譜面を外から取り込んだデモが増えてから失敗したままになっている。対象を見直す。
 - [ ] 次の楽器の候補にハンマーダルシマー。
 - [ ] [Cello の噛みと引き継ぎ](DEVELOPMENT-HISTORY.md#cello-の噛みと引き継ぎ2026-12-26)は、CC なしの PreludePlain で目標の 70 点。全 CC の Prelude は採点待ち。

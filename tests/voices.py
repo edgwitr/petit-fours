@@ -119,6 +119,12 @@ if name == 'harpsichord':
 else:
     assert all(b-a > 2 for a, b in zip(steps, steps[1:])) and bright[3] > bright[1]+2
 print('Twelve quick repeats:', *(f'{level(mono, t, t+0.08):.0f}' for t in repeats))
+if name == 'clarinet':
+    # The tongue returns to the same pipe. A jump in its wave would click like a key.
+    edge = lambda t, u: max(abs(sum(c*mono[i+k] for k, c in enumerate((1, -6, 15, -20, 15, -6, 1)))) for i in range(int(t*rate), int(u*rate)))
+    clicks = [edge(t-0.002, t+0.004)/edge(t+0.05, t+0.08) for t in repeats[1:]]
+    print('Click at each repeat:', *(f'{v:.1f}' for v in clicks))
+    assert max(clicks) < 5
 if name in WINDS:
     before, quiet, after = (level(mono, swell+t, swell+t+0.4) for t in (0.5, 1.5, 2.5))
     dips = [min(level(mono, t+0.5+k*0.01, t+0.53+k*0.01) for k in range(15))-level(mono, t+0.3, t+0.5) for t in slurs]
