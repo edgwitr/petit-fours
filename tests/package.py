@@ -13,22 +13,9 @@ root = Path(__file__).resolve().parents[1]
 subprocess.run(["python3", "tests/halfband.py"], cwd=root, check=True)
 subprocess.run(["python3", "tests/recipes.py"], cwd=root, check=True)
 subprocess.run(["python3", "tests/products.py"], cwd=root, check=True)
+subprocess.run(["python3", "tests/lint.py"], cwd=root, check=True)
 files = set(subprocess.check_output(
     ['git', 'ls-files', '-z'], cwd=root, text=True).split('\0'))
-# An empty module still compiles, so a panel can vanish without an error.
-for name in sorted(files):
-    if name.startswith('Effects/') and (root/name).is_file():
-        assert (root/name).stat().st_size, ('empty file', name)
-# Every parameter of an instrument needs a knob or a button.
-for path in sorted((root/'Effects').glob('bonbon-*.jsfx')):
-    source = path.read_text()
-    shown = source.split('@gfx', 1)[1]
-    for module in re.findall(r'include\("([^"]+)"\)', shown):
-        shown += (root/'Effects'/module).read_text()
-    if 'play_row(' in shown:
-        shown += (root/'Effects/play-keys.jsfx-inc').read_text()
-    for number, label in re.findall(r'^control\((\d+),"([^"]*)"', source, re.M):
-        assert re.search(rf'\b(?:dial|knob|ui_choice)\({number},', shown), (path.name, 'has no control for', label)
 # Check literal UI calls before launching REAPER. Ignore commas inside
 # strings and nested calls. Generated calls are covered by host probes.
 def check_buttons(name, source):
@@ -114,28 +101,13 @@ for name in modules:
     assert re.search(r'ui_begin\(\d+,\d+,"'+title+'"', source), name
     if "import dynamics-panel.jsfx-inc" in source:
         assert source.index("import panel.jsfx-inc") < source.index("import dynamics-panel.jsfx-inc"), name
-    # JSFX resolves shared DSP calls in import order. Detect missing or
-    # shadowed functions even when the affected instrument has no demo.
-    defined = set()
-    def check_functions(body, origin):
-        code = re.sub(r'//.*', '', body)
-        provided = re.findall(r'function\s+(pf_\w+)\s*\(',code)
-        assert len(provided)==len(set(provided)), origin
-        assert not defined.intersection(provided), (name,origin,defined.intersection(provided))
-        defined.update(provided)
-        if origin=='rack-catalog.jsfx-inc':
-            defined.update('pf_'+n for n in re.findall(r'^lookup\("(\w+)"',body,re.M))
-            defined.update('pf_box_'+n for n in re.findall(r'^fields\("(\w+)"',body,re.M))
-        missing = set(re.findall(r'\b(pf_\w+)\s*\(',code))-defined
-        assert not missing, (name,origin,missing)
     for part, _ in native_source.dependencies(source):
         if not part: continue
         assert part.endswith('.jsfx-inc') and 'Effects/' + part in files, (name, part)
-        check_functions((fx/part).read_text(), part)
-    check_functions(source, name)
     if name in ('truffle.jsfx','rice-pudding.jsfx'):
-        assert ('pf_grain_tick' in defined)==(name=='rice-pudding.jsfx'), name
-        assert ('pf_sampler_tick' in defined)==(name=='truffle.jsfx'), name
+        engines = {lib.name for lib in native_source.libraries(name, source)}
+        assert ('grain.jsfx-inc' in engines)==(name=='rice-pudding.jsfx'), name
+        assert ('sampler.jsfx-inc' in engines)==(name=='truffle.jsfx'), name
 assert '(Guide.md)' in (root/'README.md').read_text()
 readme = (root/'Guide.md').read_text()
 demos = sorted(path for path in files if path.endswith('.RPP'))

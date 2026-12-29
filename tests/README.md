@@ -12,6 +12,7 @@
 | Pantry の受信と移設 | `python3 -B tests/ganache_hosts.py --pantry` | 新規 Walls.RPP を停止中に開き、REAPER の Run ReaScript で [receive.lua](media_lab/receive.lua) を実行。検査用の曲を 2 回保存する。隣の results 末尾が PASS になったら同じ Python スクリプトに `--check-pantry 一時RPPのパス` を渡し、出力された Pending と Restored を再起動後に開く。各 2 台で OK 1 を確認 |
 | リスト再選択と転送 | `python3 -B tests/ir_transfer.py` | Transfer.RPP を 48 kHz で開いて停止中に 24/24、Early publications 0、Guards 8/8。専用の共有メモリを使い、Lua・保存・実再生を含めない |
 | Pantry の失敗時と競合 | Lua 5.4 で `lua tests/media_lab/check_pantry.lua 一時ディレクトリ` | 空の Pantry と Media サブディレクトリを作ってから実行。転送取消、期限切れ、枠の再利用、不正 PCM、既存素材 ID、バンク変換と同期を照合 |
+| 静的検査 | `python3 tests/lint.py`（製品名を付けるとその製品だけ） | REAPER は不要で 1 秒ほど。全 JSFX を部品ごと読み、ない関数や後で定義される関数の呼び出し、引数の数の違い、二重定義、一度も設定しない変数、空の部品、画面にない楽器のつまみを見つける。配布内容の検査からも呼ぶ |
 | 配布内容 | `python3 -B tests/package.py` | 製品一覧、プリセット、依存ファイル、デモの参照 |
 | 検査用プロジェクトの分離 | `python3 -B tests/local_projects.py` | 一時フォルダに各条件を2回生成し、参照先と製品側の変更有無を検査。REAPER は起動しない |
 | FX の処理時間とメモリ配置 | `python3 -B tests/rack_profile.py` | 停止中に 55/55。Lava Cake の漏れと遅延、Conversation Tart の経路切り替えの各誤差がゼロ。セル数は最後に変更した位置までの範囲 |
@@ -43,7 +44,6 @@
 | Snare | `python3 -B tests/snare.py 48000` | REAPER を終了してから 1 つずつ実行。強弱、線の音の遅れと長さ、弱い音での線の残り、縁を叩いたときの胴の響き、クローズドリムショットのスティックの響きと手で膜が止まること、高さ、連打、つまみの両端での安定を測る |
 | Hat | `python3 -B tests/hat.py 48000` | REAPER を終了してから 1 つずつ実行。強弱、強打ほど増える高音、開き具合ごとの余韻、フットクローズ、44 と CC4 での消音、連打、つまみの両端での安定を測る |
 | Cymbal | `python3 -B tests/cymbal.py 48000` | REAPER を終了してから 1 つずつ実行。強弱、強打ほど増える高音、ボウとベルの違い、エッジの強打で遅れて開く高音と割れ、チョーク、余韻、連打の積もり方、つまみの両端での安定を測る |
-| 全楽器の発音 | `python3 -B tests/instruments.py`（楽器名を付けるとその楽器だけ） | REAPER を終了してから実行。Bonbon の全楽器で 1 音を鳴らし、無音と音割れを見つける。共有部品を変えたら実行する |
 | Strings | `python3 -B tests/strings.py violins 48000`（`violas`、`cellos`、`basses` も） | REAPER を終了してから実行。音程、スラーの谷、強弱、左右差、和音の人数配分、6 つの奏法、つまみの両端での安定を測る |
 | Guitar・Harpsichord・Harp・管 4 種・Mallet・Drum | `python3 -B tests/voices.py guitar 48000`（`steel`、`harpsichord`、`harp`、`flute`、`clarinet`、`saxophone`、`tenor`、`brass`、`mallet`、`drum` も） | REAPER を終了してから実行。音程、隣の音との音量差、強弱と明るさ、連打、左右差、余韻、つまみの両端での安定を測る。Guitar は 5 つの弾き方、Hardness、ハーモニクスの音程も比べる。管は CC11 とスラーも見る |
 | Piano | `python3 -B tests/piano.py 48000` | REAPER を終了してから実行。全 88 鍵の音量の揃い、強弱、音程、減衰、連打、ペダルと 70 鍵の発音、ノブの両端での安定を測る |

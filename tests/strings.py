@@ -118,6 +118,20 @@ for play, key, what in ((1, 2, 'spiccato'), (3, 5, 'pizzicato'), (4, 7, 'harmoni
     print(f'{what}, by button and by key:', *(f'{a:.0f}/{b:.0f}' for a, b in zip(button, by_key)), '| arco', *(f'{v:.0f}' for v in arco))
     assert max(abs(a-b) for a, b in zip(button, by_key)) < 4 and max(abs(a-b) for a, b in zip(arco, by_key)) > 6
 
+# A plucked or bounced run must sound the same whether each key goes up before the next one or after it.
+# Players who wait for the old key would strike a second time.
+def echo(play, held):
+    events = [e for i in range(16) for e in ((0.1+0.15*i, ON, lowest+24+(5, 1, 3, 0)[i % 4], 105), (0.1+0.15*i+held, OFF, lowest+24+(5, 1, 3, 0)[i % 4], 0))]
+    track = sound(values(play=play), events, 3)[2]
+    edge = [a-2*b+c for a, b, c in zip(track, track[1:], track[2:])]
+    return sum(level(edge, 0.17+0.15*i, 0.24+0.15*i)-level(edge, 0.1+0.15*i, 0.16+0.15*i) for i in range(2, 15))/13
+
+
+for play, what in ((1, 'spiccato'), (3, 'pizzicato')):
+    apart, over = echo(play, 0.1), echo(play, 0.2)
+    print(f'{what} run, late part of a note, keys apart {apart:.1f} dB and overlapping {over:.1f} dB')
+    assert abs(over-apart) < 3
+
 for setting in ('2 0 0 5 10 -24 0 {} 0 0 0 0 0 0', '16 100 100 5 2000 -24 100 {} 100 100 100 0 100 100', '16 0 100 1000 10 -24 0 {} 100 100 100 1 100 100'):
     events = [(0.1, ON, lowest+n, 127) for n in range(0, 40, 4)]+[(1.2, OFF, lowest+n, 0) for n in range(0, 40, 4)]
     left, right, _ = sound(setting.format(section), events, 2)

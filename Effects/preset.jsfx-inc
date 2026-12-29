@@ -1,5 +1,6 @@
 // Partial recalls only. Import after panel.jsfx-inc.
 @init
+ui_custom=0; // A host sets it while something outside the list has changed.
 // One list supplies both the menu and exact preset recognition.
 // Rebuild from live values so host recall and automation also update the label.
 function ui_bank() (

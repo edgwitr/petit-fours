@@ -41,17 +41,19 @@ function section_seat(count) local(i,q,x) (
 );
 function key_down(p) (p[0] && p[0]!=4;);
 function player_busy(q) (q[0]>=0 && q[0][3]==q[1] && key_down(q[0]););
-// A new stroke starts almost together. Plucks fall closest, bowed notes widest. In a slur nobody hears an edge to agree on, so some
+function struck() (play==1 || play==3;); // One blow and the string is on its own.
+// A new stroke starts almost together. Struck notes fall closer than bowed ones. In a slur nobody hears an edge to agree on, so some
 // lead and the others follow, though never so late that a quick run would blur.
 function player_takes(q,p,slur) (
   q[0]=p; q[1]=p[3]; q[12]=slur; memcpy(q+32,p,16);
-  q[2]=clock+(slur ? min(0.4*since,0.003*srate*slider13)*rand(1)*rand(1) : srate*(slider13/50)^2*(play==3 ? 0.01 : play==1 ? 0.02 : 0.035)*rand(1));
+  q[2]=clock+(slur ? min(0.4*since,0.003*srate*slider13)*rand(1)*rand(1) : srate*(slider13/50)^2*(struck() ? 0.02 : 0.035)*rand(1));
 );
-// A new key gets its fair share: first those who rest, then some from the fullest key.
+// A new key gets its fair share: first those who rest, then some from the fullest key. A bow stays with
+// a held key, but after a blow everyone is free for the next one, whether the key is still down or not.
 function section_shares(p) local(n,k,i,q,v,best,most,want,chord) (
   chord=clock-pressed_at<0.03*srate;
-  !chord ? (stroke=-stroke; since=clock-pressed_at; pressed_at=clock;);
-  p[14]=p[3]; p[15]=clock; n=0; v=0; loop(voices,key_down(v) && v[14] ? n+=1; v[10]=0; v+=stride;);
+  !chord ? (stroke=-stroke; since=clock-pressed_at; pressed_at=clock; struck() ? (q=crowd; loop(players,q[0]=-1; q+=48;)););
+  p[14]=p[3]; p[15]=clock; n=0; v=0; loop(voices,key_down(v) && v[14] && (!struck() || v[15]>=pressed_at) ? n+=1; v[10]=0; v+=stride;);
   i=0; loop(players,q=crowd+48*i; player_busy(q) ? q[0][10]+=1; i+=1;);
   want=max(1,floor(players/n+0.5)); k=0;
   while(k<want) (
@@ -73,7 +75,7 @@ function section_shares(p) local(n,k,i,q,v,best,most,want,chord) (
 // The key went up: slide to one struck just before, or lift the bow.
 function player_leaves(q) local(v,best,late) (
   best=-1; late=clock-0.25*srate; v=0;
-  loop(voices,key_down(v) && v[15]>late && v[3]>q[1] ? (best=v; late=v[15];); v+=stride;);
+  !struck() ? loop(voices,key_down(v) && v[15]>late && v[3]>q[1] ? (best=v; late=v[15];); v+=stride;);
   best>=0 ? player_takes(q,best,1) : (q[3]=max(clock,q[2])+(q[2]>clock ? 0.06*srate : 0.0005*srate*slider13*rand(1)); q[0]=-1;);
 );
 function player_starts(q) local(i,s,p,place,last) (
