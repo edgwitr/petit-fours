@@ -35,7 +35,7 @@ out_pin:Right
 @init
 unrest=0.05; wind_chiff=8; one_pipe=1; wind_scoop=0.004; wind_hold=-0.1; wind_drift=0.4; wind_keys=1; wind_init(2,1); air_init(0.35);
 // The player stands almost still. Swaying more would give every note another set of partials.
-air_sway*=0.2;
+air_calm(0.2);
 haze_high=pf_lowpass(3500); haze_low=pf_lowpass(1000); haze=haze_dark=haze_deep=0;
 vibrato_swell=0.15; vibrato_cents=22; reed=pf_lowpass(3600); reed_lag=0.39+0.000033*srate;
 curve=pf_reserve(9); board_init(58); hum=boom=0; gruff=1; rag=rough=0; rag_rate=60/srate; rough_rate=pf_lowpass(300); small=pf_lowpass(2500);

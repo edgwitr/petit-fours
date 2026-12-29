@@ -83,7 +83,9 @@
 - [x] [Bonbon Cymbal](DEVELOPMENT-HISTORY.md#bonbon-cymbal2026-12-28) はライドとクラッシュが試聴で合格。気になる点が出たら直す。
 - [ ] 旧音を守るために残した非効率な実装を見直す。[胴の統合](DEVELOPMENT-HISTORY.md#生楽器の負荷と胴の統合2026-12-29)で生楽器の負荷は下がった。試聴で確かめる。次は Hat と Cymbal の振動の読み出し。
 - [ ] `tests/scores.py` は初期のデモしか知らず、譜面を外から取り込んだデモが増えてから失敗したままになっている。対象を見直す。
-- [ ] 次の楽器の候補にハンマーダルシマー。
+- [ ] [Bonbon Harp](DEVELOPMENT-HISTORY.md#bonbon-harp2026-12-29) を Fontaine で試聴する。
+- [ ] ストリングスの合奏を 1 台で鳴らす楽器を試作する。奏者ごとに弦と弓を持ち、胴は共有する。実測では Violin の 1 音目が約 14%、弦を足すと 1 本 2〜4%。
+- [ ] 次の候補はエレクトリックピアノ。Oboe はオーケストラを組めるようになってから。ハンマーダルシマーは見送り。
 - [ ] [Cello の噛みと引き継ぎ](DEVELOPMENT-HISTORY.md#cello-の噛みと引き継ぎ2026-12-26)は、CC なしの PreludePlain で目標の 70 点。全 CC の Prelude は採点待ち。
 - [ ] [Violin・Viola](DEVELOPMENT-HISTORY.md#独奏曲と擦弦の音量差2026-12-26) は Bourree と Sarabande で試聴する。Viola は実録がなく、胴の特性は推定。音量を揃える仕組みが良ければ Cello にも使う。
 - [ ] 保留中の Bow は単音の捕捉・滑り・短音を比較。

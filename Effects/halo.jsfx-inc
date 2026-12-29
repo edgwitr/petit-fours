@@ -1,0 +1,27 @@
+// Strings that nobody plays but nobody holds either answer the bridge. Import midi and bank first.
+@init
+// Two partials of `keys` strings from `low`.
+function halo_init(low,keys) local(k,key,n) (
+  halo=pf_reserve(8); bank_room(halo,2*keys); bank_clear(halo,2*keys);
+  halo_state=pf_reserve(4*keys); memset(halo_state,0,4*keys); strings=pf_reserve(span);
+  k=ringing=0; loop(2*keys,
+    key=low+(k%keys); n=1+floor(k/keys);
+    bank_mode(halo,k,440*2^((key-69)/12)*n*(1+0.0004*(scatter(key,n+40)-0.5)),12*10^(0.27*(key-60)/30),
+      0.000003*48000/srate*(scatter(key,n+50)<0.5 ? -1 : 1),0,0);
+    k+=1;
+  );
+  halo_damp=1-exp(-span/(0.05*srate));
+);
+// What the free strings add to the push `x` of the played ones. They must not hear themselves.
+function halo_read(x,free) (
+  strings[at]=x; free || ringing ? bank_read(halo,halo_state,halo[0],at) : 0;
+);
+function halo_turn(free) local(k) (
+  free || ringing ? (
+    bank_turn(halo,halo_state,halo[0]);
+    free ? (bank_drive(halo,halo_state,strings); ringing=ceil(0.5*srate/span);) : (
+      k=0; loop(2*halo[0],halo_state[k]*=1-halo_damp; k+=1;);
+      ringing-=1; !ringing ? memset(halo_state,0,2*halo[0]);
+    );
+  );
+);

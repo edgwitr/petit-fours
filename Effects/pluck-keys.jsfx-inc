@@ -1,0 +1,66 @@
+// Every key has its own strings: shared by Bonbon Harpsichord and Harp. Import math, voice, midi,
+// bank, board, air and pluck first and call pf_midi_init and pluck_init. The host sets
+// lowest, keys, top_hz, sets (of strings), choirs (strings a key may pluck at once), choir_up (for each of
+// them the semitones above the key) and choir_set (its set), knock (how loud the start of a note taps
+// the wood) and knock_back (the same for its end). It defines
+//   key_hz(key), key_build(q,key,near)   the strings of a key, `near` for the second set,
+//   touch(p)   sets p[6], the loudness, dull (see choir_pluck), slip, how fast the string gets free
+//              (1 at once), and plucked, how many choirs sound.
+// Its @slider sets settings. Slider 4 is the release and slider 6 the level. After this it
+// continues in @sample with board_tick, pluck_turn and pluck_out.
+i=most=0; banks=pf_reserve(sets*keys*8); memset(banks,0,sets*keys*8);
+loop(sets*keys,
+  count=2*min(110,floor(top_hz/key_hz(lowest+i%keys))); most=max(most,count);
+  bank_room(banks+8*i,count); i+=1;
+);
+choir_size=8+2*most; room=choirs*choir_size;
+sound=pf_reserve(voices*room); memset(sound,0,voices*room);
+regrip=exp(-1/(0.004*srate)); click_fade=exp(-1/(0.0012*srate));
+level=0; level_rate=pf_slew(0.01); click=0;
+function set_pluck(w,key,near) local(q) (
+  key=max(lowest,min(lowest+keys-1,key)); q=banks+8*(near*keys+key-lowest);
+  q[6]!=settings ? (key_build(q,key,near); q[6]=settings;);
+  choir_pluck(w,q,dull,1);
+);
+// Slots 6 loudness, 7 release seen. The first choir keeps in 4 how free the string is and in 5 its slip.
+function voice_pluck(p,w) local(i) (
+  // The same string cannot ring twice.
+  i=0; loop(voices,i*16!=p && (i*16)[0] && (i*16)[1]==p[1] ? (i*16)[0]=5; i+=1;);
+  memset(w,0,room); touch(p);
+  i=0; loop(plucked,set_pluck(w+i*choir_size,p[1]+choir_up[i],choir_set[i]); i+=1;);
+  w[5]=slip; p[7]=0; p[14]=p[3]; click=max(click,knock*p[6]);
+);
+function pluck_turn() local(p,w,c,loud) (
+  p=0; w=sound;
+  loop(voices,
+    p[0] && p[14]==p[3] ? (
+      c=w; loud=0;
+      loop(choirs,c[0] ? loud+=choir_turn(c); c+=choir_size;);
+      p[5]=p[6]; !loud || p[6]<0.0001 ? p[0]=0;
+    );
+    p+=16; w+=room;
+  );
+);
+
+@block
+level_target=pf_gain(slider6); fall=exp(-6.9/(srate*slider4*0.001));
+pf_midi_block();
+
+@sample
+pf_midi_events();
+level+=level_rate*(level_target-level);
+sum=direct=p=0; w=sound;
+loop(voices,
+  p[0] ? (
+    at==0 && p[14]!=p[3] ? voice_pluck(p,w);
+    p[0]==4 && !p[7] ? (p[7]=1; click=max(click,knock_back););
+    p[0]==4 ? p[6]*=fall : p[0]==5 ? p[6]*=regrip;
+    p[14]==p[3] ? (
+      x=straight_out=0; c=w;
+      loop(choirs,c[0] ? x+=choir_read(c,at); c+=choir_size;);
+      w[4]+=w[5]*(1-w[4]); x*=w[4]*p[6]; sum+=x; direct+=straight_out*w[4]*p[6];
+    );
+  );
+  p+=16; w+=room;
+);
+click ? (sum+=click*1.5*(rand(2)-1); click*=click_fade; click<0.000001 ? click=0;);
