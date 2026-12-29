@@ -35,7 +35,7 @@ pf_midi_init(12,16,0);
 lowest=28; keys=69; strings=6; top_hz=min(15000,0.45*srate); steel=slider8;
 // Most of the sound reaches the ear at once with the colour of the box already in it, so the
 // colour lies on the strings. The board adds the single notes of the wood and the room.
-pluck_init(460,0.5); memset(curve,0,9); room_size=-1;
+pluck_init(460,0.35); memset(curve,0,9); room_size=-1;
 box=pf_reserve(18); mem_set_values(box,-6,5.5,8.5,7,7,6,3,0,-3); // The nylon guitar,
 mem_set_values(box+9,-6,5.5,8.5,7,5,11,15.5,16,15); // and the steel one, which is another instrument.
 low=pf_reserve(7); mem_set_values(low,98,190,225,290,360,410,460); tap_init(low,1);
@@ -55,7 +55,7 @@ play_at=10; thump=0.4; edge_hz=1500; edges=pf_reserve(7); mem_set_values(edges,0
 <? include("fretted.jsfx-inc"); ?>
 
 tap_tick(); left+=tap_left*3000; right+=tap_right*3000;
-pluck_out(direct,slider9*0.01,level*0.00029);
+pluck_out(direct,slider9*0.01,level*0.00022);
 
 @slider
 steel=slider8; wire=wires+24*steel; shape=slider7+128*slider9;

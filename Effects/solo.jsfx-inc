@@ -3,7 +3,7 @@
 @init
 strings=4;
 function solo_start() local(i,s) (
-  stroke=-1; last_string=rub_low=rub_top=stroked_at=held_keys=hair=tremor=0;
+  stroke=-1; last_string=rub_low=rub_top=held_keys=hair=tremor=0;
   memset(paths,0,2*strings*path);
   i=0; loop(strings,s=string+cells*i; s[0]=440*2^((lowest+interval*i-69)/12); s[1]=s[2]=rate/s[0]; s[45]=1; i+=1;);
 );
@@ -22,15 +22,15 @@ function string_press(p) local(i,s,held,chord) (
   play==5 && !chord && string[cells*last_string+10] && p[1]>=lowest+interval*last_string ? i=last_string;
   last_string=i; s=string+cells*i;
   s[18]=held && !chord && play!=1 && play!=3;
-  !chord && !s[18] ? (stroke=-stroke; stroked_at=clock;);
+  !chord && !s[18] ? stroke=-stroke;
   chord ? 0 : pressed_at=clock;
   s[3]=p; s[4]=p[14]=p[3]; s[7]=stroke; held_keys=1; s[8]=p[4]*p[4]*hand[p[1]]; s[10]=1; s[15]=-turn; s[53]=0;
   // A string that already sounds needs less help than one starting from rest.
   s[23]=bite_for(p,s[18]);
   s[27]=pf_gesture(p[2],2,s[23]);
   s[20]=max(9*s[27],s[18] && abs(s[5])>0.02 ? 4 : 0);
-  !chord ? phrase_note(p[1],clock/srate,(clock-sounded_at)/srate);
-  s[24]=phrase_lean+0.06*(rand(1)-0.5);
+  !chord ? auto_note(p[1],(clock-sounded_at)/srate);
+  s[24]=auto_breath+0.06*(rand(1)-0.5);
   s[17]=p[1]>lowest+interval*i*open_strings;
   s[19]=s[17] ? 0.0012*(rand(2)-1) : 0;
   s[29]=play; s[30]=0;
@@ -53,7 +53,7 @@ function solo_tick() local(p,s,i,line,age_s) (
     p=s[3];
     s[10]=string_alive(s);
     s[10] ? (held_keys=1; sounded_at=clock;);
-    s[53]<=0 ? string_turn(s,p,(clock-stroked_at)/srate); s[53]-=1;
+    s[53]<=0 ? string_turn(s,p); s[53]-=1;
     force+=string_sound(s,line,string_impedance[i]);
     // The skin rubs off the winding, then the string brushes the fingerboard as it swings by.
     rustle && s[10] && s[29]==3 && s[30]>=pull_time && s[15]<1 ? (
