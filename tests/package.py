@@ -15,6 +15,20 @@ subprocess.run(["python3", "tests/recipes.py"], cwd=root, check=True)
 subprocess.run(["python3", "tests/products.py"], cwd=root, check=True)
 files = set(subprocess.check_output(
     ['git', 'ls-files', '-z'], cwd=root, text=True).split('\0'))
+# An empty module still compiles, so a panel can vanish without an error.
+for name in sorted(files):
+    if name.startswith('Effects/') and (root/name).is_file():
+        assert (root/name).stat().st_size, ('empty file', name)
+# Every parameter of an instrument needs a knob or a button.
+for path in sorted((root/'Effects').glob('bonbon-*.jsfx')):
+    source = path.read_text()
+    shown = source.split('@gfx', 1)[1]
+    for module in re.findall(r'include\("([^"]+)"\)', shown):
+        shown += (root/'Effects'/module).read_text()
+    if 'play_row(' in shown:
+        shown += (root/'Effects/play-keys.jsfx-inc').read_text()
+    for number, label in re.findall(r'^control\((\d+),"([^"]*)"', source, re.M):
+        assert re.search(rf'\b(?:dial|knob|ui_choice)\({number},', shown), (path.name, 'has no control for', label)
 # Check literal UI calls before launching REAPER. Ignore commas inside
 # strings and nested calls. Generated calls are covered by host probes.
 def check_buttons(name, source):

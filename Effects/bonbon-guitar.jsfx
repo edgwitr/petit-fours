@@ -64,9 +64,9 @@ settings=1+slider1+128*slider3+128*128*slider4+128*128*128*slider8+128*128*256*b
 dark=2^((slider4-50)/16);
 hands();
 
-@gfx 604 320
+@gfx 604 330
 strcpy(#ui_hint,"CC1 Vibrato    Pitch wheel Bend    Shift: fine    Double click: reset");
-ui_begin(604,320,"GUITAR","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
+ui_begin(604,330,"GUITAR","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
 ui_choice(8,0,0,14,54,288,"Nylon");
 ui_choice(8,1,0,302,54,288,"Steel");
 ui_caption(24,107,"Play");
@@ -80,12 +80,9 @@ ui_choice(10,6,0,514,92,74,"B1 Slide");
 // A key has chosen another way than the button.
 play!=slider10 ? (ui_color(); ui_box(70+74*play,124,70,3););
 tap_names(145);
-ui_panel(14,160,576,128);
-<? knob(1,50,224,"Position","%.0f %%",0); ?>;
-<? knob(2,122,224,"Hardness","%.0f %%",0); ?>;
-<? knob(3,194,224,"Decay","%.0f %%",0); ?>;
-<? knob(4,266,224,"Damping","%.0f %%",0); ?>;
-<? knob(5,338,224,"Release","%.0f ms",1); ?>;
-<? knob(7,410,224,"Body","%.0f %%",0); ?>;
-<? knob(9,482,224,"Room","%.0f %%",0); ?>;
-<? knob(6,554,224,"Level","%.0f dB",0); ?>;
+<?
+group("Pluck"); dial(1,"Position","%.0f %%",0); dial(2,"Hardness","%.0f %%",0);
+group("Note"); dial(3,"Decay","%.0f %%",0); dial(4,"Damping","%.0f %%",0); dial(5,"Release","%.0f ms",1);
+group("Sound"); dial(7,"Body","%.0f %%",0); dial(9,"Room","%.0f %%",0); dial(6,"Level","%.0f dB",0);
+groups(14,160,576);
+?>

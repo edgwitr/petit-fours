@@ -159,14 +159,12 @@ left=right=x; air_tick();
 );
 spl0=left*level; spl1=right*level;
 
-@gfx 687 220
-ui_begin(687,220,"HAT","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
-ui_panel(14,56,659,128);
-<? knob(1,54,120,"Size","%.1f in",0); ?>;
-<? knob(2,137,120,"Closed","%.0f %%",0); ?>;
-<? knob(3,220,120,"Open","%.0f %%",0); ?>;
-<? knob(4,303,120,"Ring","%.0f %%",0); ?>;
-<? knob(5,386,120,"Stick","%.0f %%",0); ?>;
-<? knob(6,469,120,"Edge","%.0f %%",0); ?>;
-<? knob(7,552,120,"Air","%.0f %%",0); ?>;
-<? knob(8,635,120,"Level","%.0f dB",0); ?>;
+@gfx 687 230
+ui_begin(687,230,"HAT","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
+<?
+group("Strike"); dial(5,"Stick","%.0f %%",0); dial(6,"Edge","%.0f %%",0);
+group("Pedal"); dial(2,"Closed","%.0f %%",0); dial(3,"Open","%.0f %%",0);
+group("Cymbals"); dial(1,"Size","%.1f in",0); dial(4,"Ring","%.0f %%",0); dial(7,"Air","%.0f %%",0);
+group("Sound"); dial(8,"Level","%.0f dB",0);
+groups(14,56,659);
+?>

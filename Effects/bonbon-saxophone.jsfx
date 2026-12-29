@@ -111,20 +111,18 @@ boom+=small*(sum-boom); board_tick(sum-0.35*boom+0.3*wind_slap);
 air_tick();
 spl0=left*level; spl1=right*level;
 
-@gfx 604 260
+@gfx 604 416
 strcpy(#ui_hint,"CC1 Vibrato    CC11 Breath    CC16 Tongue    CC17 Reed    CC18 Growl");
-ui_begin(604,260,"SAXOPHONE","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
+ui_begin(604,416,"SAXOPHONE","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
 ui_choice(9,0,0,14,54,110,"Alto");
 ui_choice(9,1,0,124,54,110,"Tenor");
 ui_choice(9,2,0,234,54,110,"Baritone");
-ui_panel(14,94,576,128);
-<? knob(1,46,158,"Breath","%.0f %%",0); ?>;
-<? knob(2,103,158,"Reed","%.0f %%",0); ?>;
-<? knob(10,160,158,"Tone","%.0f %%",0); ?>;
-<? knob(11,217,158,"Husk","%.0f %%",0); ?>;
-<? knob(3,274,158,"Growl","%.0f %%",0); ?>;
-<? knob(4,331,158,"Attack","%.0f ms",1); ?>;
-<? knob(5,388,158,"Release","%.0f ms",1); ?>;
-<? knob(8,445,158,"Tongue","%.0f %%",0); ?>;
-<? knob(7,502,158,"Vibrato","%.0f %%",0); ?>;
-<? knob(6,559,158,"Level","%.0f dB",0); ?>;
+<?
+group("Mouth"); dial(1,"Breath","%.0f %%",0); dial(2,"Reed","%.0f %%",0); dial(11,"Husk","%.0f %%",0); dial(3,"Growl","%.0f %%",0); dial(8,"Tongue","%.0f %%",0);
+groups(14,94,576);
+?>
+<?
+group("Note"); dial(4,"Attack","%.0f ms",1); dial(5,"Release","%.0f ms",1); dial(7,"Vibrato","%.0f %%",0);
+group("Sound"); dial(10,"Tone","%.0f %%",0); dial(6,"Level","%.0f dB",0);
+groups(14,240,576);
+?>

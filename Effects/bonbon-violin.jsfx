@@ -36,8 +36,8 @@ pf_midi_init(8,16,0); bow_room(); bow_family(0,4); air_init(0.3);
 <? include("bowed.jsfx-inc"); ?>
 left=spl0; right=spl1; air_tick(); spl0=left; spl1=right;
 
-@gfx 604 374
+@gfx 604 455
 strcpy(#ui_hint,"CC1 Vibrato    CC11 Bow    CC16 Bite    CC17 Pressure    CC18 Contact");
-ui_begin(604,374,"VIOLIN","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
+ui_begin(604,455,"VIOLIN","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
 name_1="G"; name_2="D"; name_3="A"; name_4="E";
 <? include("bowed-panel.jsfx-inc"); ?>

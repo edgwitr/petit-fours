@@ -64,15 +64,12 @@ loop(voices,
 board_tick(sum);
 spl0=left*level; spl1=right*level;
 
-@gfx 604 220
+@gfx 604 230
 strcpy(#ui_hint,"CC1 Vibrato    CC11 Breath    CC16 Tongue    CC17 Air    CC18 Edge");
-ui_begin(604,220,"FLUTE","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
-ui_panel(14,56,576,128);
-<? knob(1,50,120,"Breath","%.0f %%",0); ?>;
-<? knob(2,122,120,"Air","%.0f %%",0); ?>;
-<? knob(3,194,120,"Edge","%.0f %%",0); ?>;
-<? knob(4,266,120,"Attack","%.0f ms",1); ?>;
-<? knob(5,338,120,"Release","%.0f ms",1); ?>;
-<? knob(8,410,120,"Tongue","%.0f %%",0); ?>;
-<? knob(7,482,120,"Vibrato","%.0f %%",0); ?>;
-<? knob(6,554,120,"Level","%.0f dB",0); ?>;
+ui_begin(604,230,"FLUTE","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
+<?
+group("Mouth"); dial(1,"Breath","%.0f %%",0); dial(2,"Air","%.0f %%",0); dial(3,"Edge","%.0f %%",0); dial(8,"Tongue","%.0f %%",0);
+group("Note"); dial(4,"Attack","%.0f ms",1); dial(5,"Release","%.0f ms",1); dial(7,"Vibrato","%.0f %%",0);
+group("Sound"); dial(6,"Level","%.0f dB",0);
+groups(14,56,576);
+?>
