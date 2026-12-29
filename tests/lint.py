@@ -134,6 +134,7 @@ class Product:
 
         made = {'pf_box_', 'pf_'} if 'rack-catalog.jsfx-inc' in self.seen else set()
         for section, module, text in self.pieces:
+            self.wrong += [f'{module}: {part} counts as rand(1)' for part in re.findall(r'\brand\(0?\.\d+\)', text)]
             self.wrong += [f'{module}: a minus is squared away near {part}' for part in squared(text)]
             self.wrong += [f'{module}: && after || without parentheses near {part}' for part in mixed(text)]
             at = 0

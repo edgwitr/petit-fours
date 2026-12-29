@@ -4,7 +4,7 @@ FX 追加画面では全製品が `Petit Fours 機能名 - 採用名` の順で�
 
 旧 Fold からの移行では、旧 Batter の A・B を Hand Mixer の A + B モードの第 2・第 3 パラメーターに設定し直します。
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全106種。Init を除く300種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全106種。Init を除く307種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -436,6 +436,14 @@ CC1 は弦を押さえた指の揺れで、上げるほど幅が広がり、少�
 - 舌を突いた直後は、たまった息が抜けて明るくなる。強い音ほど大きく、弱い音ではほとんど変わらない。強さは打鍵だけでなく CC11 でも決まり、量は **Tongue** か CC16 で変える。ソロでも同じ。
 - **Looseness** は吹き始めと音程のばらつき、**Width** は席の広がり。どちらも 2 人以上で効く。
 - Trumpet と Trombone は 3 人、Horn は 4 人、Tuba は 1 人がオーケストラの標準に近い。
+
+## 木管の合奏
+
+**Bonbon Flute**、**Bonbon Clarinet**、**Bonbon Saxophone** にも Players・Looseness・Width がある。使い方は[金管の合奏](#金管の合奏)と同じで、1 がソロ、2〜8 が合奏。
+
+- オーケストラなら Flute と Clarinet は 2〜3 人、吹奏楽の Clarinet は 8 人に近い。Saxophone は 2〜3 人にするとユニゾンのリフが厚くなる。
+- Saxophone の Growl と息の雑音も奏者ごとに揺れる。
+- 1 人増えるごとの負荷は 1 コアの約 2〜4%。
 
 ## Sugar Plum と Baklava
 
@@ -939,9 +947,9 @@ Glacerie 左下の Factory presets から Filter Bloom、Parallel Swings、Glass
 | Bonbon Snare | Funk Snare, Jazz Snare, Pop Snare, Deep Snare |
 | Bonbon Hat | Funk Hat, Jazz Hat, Pop Hat, Dark Hat |
 | Bonbon Cymbal | Jazz Ride, Rock Ride, Dark Ride, Dry Ride, Crash, Dark Crash, Short Crash |
-| Bonbon Flute | Silver, Bamboo, Fife |
-| Bonbon Clarinet | Cane, Velvet Reed, Bite |
-| Bonbon Saxophone | Alto, Tenor, Baritone, Subtone, Growl |
+| Bonbon Flute | Silver, Bamboo, Fife, Flutes, Flute Choir |
+| Bonbon Clarinet | Cane, Velvet Reed, Bite, Clarinets, Clarinet Choir |
+| Bonbon Saxophone | Alto, Tenor, Baritone, Subtone, Growl, Altos, Tenors, Bari Pack |
 | Bonbon Mallet | Xylophone, Marimba, Vibraphone, Glockenspiel, Felt Mallet, Xylophone Hard, Glockenspiel Hard |
 | Bonbon Electric | Bright Clean, Hollow Jazz, Crunch Chord, Singing Lead |
 | Bonbon Bass | Finger Groove, Pick Drive, Thumb Slap |

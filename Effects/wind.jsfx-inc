@@ -168,7 +168,14 @@ function wind_tick(w) local(p,ch,goal,shake,hit) (
   p[0]==4 && w[3]<0.0004 ? p[0]=0;
   hit;
 );
+// How much harder or looser than the others this player's lips or reed are. About 1 apart at full looseness.
+function wind_lips(w) ((wind_players>1)*0.01*wind_loose*w[49];);
+// What each pipe sends out goes to the place where its player sits. One body then rings for all of
+// them: call wind_body once the pipes are done. `close` is what every ear gets alike.
+function wind_out(w,x) (bus_l+=w[42]*x; bus_r+=w[43]*x;);
+function wind_body(close) (wind_players>1 ? board_sides(bus_l+close,bus_r+close) : board_tick(bus_l+close););
 function wind_begin_sample() local(p,w) (
+  bus_l=bus_r=0;
   pf_midi_events(); wind_clock+=1;
   wind_players*1000+wind_width!=wind_seats ? wind_seat();
   age!=last_press ? (p=0; loop(voices,key_down(p) && p[14]!=p[3] ? wind_press(p); p+=stride;); last_press=age;);
@@ -182,7 +189,7 @@ function wind_begin_sample() local(p,w) (
   p=0; loop(voices,p[0]==4 ? p[0]=0; p+=stride;);
   level+=layer_slew*(level_target-level);
   wind_pads>0 && (wind_pad_wait-=1)<=0 ? (
-    wind_pad=0.5+rand(0.8); wind_pads-=1; wind_pad_wait=(0.004+rand(0.016))*srate;
+    wind_pad=0.5+0.8*rand(1); wind_pads-=1; wind_pad_wait=(0.004+0.016*rand(1))*srate;
   );
   wind_pad*=pad_fall; pad_dark+=pad_rate*(pf_noise()*wind_pad-pad_dark); wind_slap=wind_keys*pad_dark;
 );
