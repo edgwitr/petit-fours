@@ -163,7 +163,10 @@ if name in ('guitar', 'steel'):
         print(f'{what}:', *(f'{way} {v:.1f}' for way, v in zip(ways, row)))
     finger, pick, slap, mute, harmonic = range(5)
     assert max(found['silence']) < -80 and max(found['loudness'])-min(found['loudness']) < 9
-    assert min(found['high'][pick], found['high'][slap]) > found['high'][finger]+3
+    # No two strokes are alike, so five of each are compared.
+    soft, *hard = (sum(strokes(values, (ways[way],)*5)['high'])/5 for way in ('finger', 'pick', 'slap'))
+    print(f'High partials of five strokes, finger, pick, slap: {soft:.1f}', *(f'{v:.1f}' for v in hard))
+    assert min(hard) > soft+3
     assert found['later'][mute] < found['later'][finger]-20
     soft, hard = (strokes(f'26 {v} '+values.split(' ', 2)[2], (0,))['high'][0] for v in (0, 100))
     print(f'Hardness 0/100, high partials: {soft:.1f} {hard:.1f}')

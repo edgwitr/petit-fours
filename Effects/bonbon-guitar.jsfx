@@ -51,11 +51,11 @@ mem_set_values(wires+24,
 function colour(k,f,fret) (10^(curve_at(box+9*steel,f)/20););
 function near(key) (0.7+0.3/(1+exp((78-key)/5)););
 function loudness(q,k,f) (pluck_power(q,k,f););
-play_at=10; thump=0.4; edge_hz=1500; edges=pf_reserve(7); mem_set_values(edges,0,0.7,0.52,0,0,-0.4,0.45);
+play_at=10; thump=0.4; edge_hz=1500; edges=pf_reserve(7); mem_set_values(edges,0,0.52,0.52,0,0,-0.4,0.45);
 <? include("fretted.jsfx-inc"); ?>
 
 tap_tick(); left+=tap_left*3000; right+=tap_right*3000;
-pluck_out(direct,slider9*0.01,level*0.00026);
+pluck_out(direct,slider9*0.01,level*0.00029);
 
 @slider
 steel=slider8; wire=wires+24*steel; shape=slider7+128*slider9;
