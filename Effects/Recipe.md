@@ -107,6 +107,7 @@ Patisserie の Hand Mixer は Blend とその変調専用。単体では A/B の
 | [Swiss Roll](swiss-roll.jsfx) | Tape | 24 Tape | — | — |
 | [Bonbon Brass](bonbon-brass.jsfx) | Lip brass | — | — | — |
 | [Bonbon Piano](bonbon-piano.jsfx) | Struck string | — | — | — |
+| [Bonbon EPiano](bonbon-epiano.jsfx) | Electric piano | — | — | — |
 | [Bonbon Harpsichord](bonbon-harpsichord.jsfx) | Plucked keyboard | — | — | — |
 | [Bonbon Harp](bonbon-harp.jsfx) | Concert harp | — | — | — |
 | [Bonbon Strings](bonbon-strings.jsfx) | Bowed strings | — | — | — |
