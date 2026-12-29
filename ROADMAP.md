@@ -87,7 +87,7 @@
 - [x] [Bonbon Strings](DEVELOPMENT-HISTORY.md#bonbon-strings2026-12-29) は合格。
 - [x] [金管の合奏](DEVELOPMENT-HISTORY.md#金管の合奏2026-12-29)は [ff の叫び](DEVELOPMENT-HISTORY.md#金管の-ff-の叫び2026-12-29)まで合格。
 - [ ] [木管の合奏](DEVELOPMENT-HISTORY.md#木管の合奏2026-12-29)は Clarinet・Flute・Saxophone が合格。[自動 CC の分離と反射の向き](DEVELOPMENT-HISTORY.md#自動-cc-の分離と反射の向き2026-12-29)も合格。[金管を ff から作り直し](DEVELOPMENT-HISTORY.md#金管を-ff-から作り直す2026-12-29)、合格。[Bonbon Oboe](DEVELOPMENT-HISTORY.md#bonbon-oboe2026-12-29) も合格。デモ曲 [Voliere](Examples/Voliere.RPP) は OK で、シンセっぽいと指摘された [Flute の息と反射](DEVELOPMENT-HISTORY.md#flute-の息と反射2026-12-29)は、そこそこ良くなったので一区切り。
-- [ ] Flute は独奏の音そのものがシンセっぽいという指摘が残っている。合奏ではなく、1 人の音を録音の独奏と比べるところから見直す。
+- [x] [Flute の独奏](DEVELOPMENT-HISTORY.md#flute-の独奏を作り直す2026-12-29)を、倍音が別々に揺れるように作り直した。試聴で「すごくよくなった」。スネアのように聞こえたタンギングの音も直した。
 - [ ] 次の候補はエレクトリックピアノ。ハンマーダルシマーは見送り。
 - [ ] [Cello の噛みと引き継ぎ](DEVELOPMENT-HISTORY.md#cello-の噛みと引き継ぎ2026-12-26)は、CC なしの PreludePlain で目標の 70 点。全 CC の Prelude は採点待ち。
 - [ ] [Violin・Viola](DEVELOPMENT-HISTORY.md#独奏曲と擦弦の音量差2026-12-26) は Bourree と Sarabande で試聴する。Viola は実録がなく、胴の特性は推定。音量を揃える仕組みが良ければ Cello にも使う。
