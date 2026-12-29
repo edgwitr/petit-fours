@@ -3,7 +3,7 @@
 @init
 // Player: 0 key that they play or -1, 1 its stamp, 2 when they start, 3 when they stop, 4 string in use,
 // 5 and 6 share left and right, 7 vibrato Hz, 8 its depth, 9 ear for the pitch, 10 calm noise, 11 hair,
-// 12 slur, 13 strength, 14 drift of the pitch, 15 slip of this note, 16..31 the key that
+// 12 slur, 13 free, 14 drift of the pitch, 15 slip of this note, 16..31 the key that
 // sounds (22 how fast the finger lets go), 32..47 the one that comes next, copied since its voice may be gone by then.
 function section_init(most) (
   crowd=pf_reserve(48*most); crowd_most=most; memset(crowd,0,48*most);
@@ -74,7 +74,7 @@ function section_shares(p) local(n,k,i,q,v,best,most,want,chord,rest) (
     q ? (player_busy(q) ? (q[0][10]-=1; player_takes(q,p,!chord);) : player_takes(q,p,0);) : k=want;
     p[10]+=1; k+=1;
   );
-  !chord ? phrase_note(p[1],clock/srate,rest);
+  !chord ? auto_note(p[1],rest);
 );
 // The key went up: slide to one struck just before, or lift the bow.
 function player_leaves(q) local(v,best,late) (
@@ -94,12 +94,12 @@ function player_starts(q) local(i,s,p,place,last) (
   s[2]=rate/(p[12]*srate*pf_semitones(pf_bend(p[2]))); !s[1] ? s[1]=s[2]; s[45]=1;
   s[18]=q[12] && play!=1 && play!=3;
   s[3]=p; s[7]=s[18] ? last[7] : stroke; s[8]=p[4]*p[4]*hand[p[1]]; s[10]=1;
-  s[54]=s[18] ? last[15]+last[54] : 0; s[55]=s[18] ? pf_slew((0.004+0.0005*slider13*rand(1)^2)/turns) : 0; s[15]=-turn; s[53]=0; s[17]=1; !s[18] ? q[13]=clock;
+  s[54]=s[18] ? last[15]+last[54] : 0; s[55]=s[18] ? pf_slew((0.004+0.0005*slider13*rand(1)^2)/turns) : 0; s[15]=-turn; s[53]=0; s[17]=1;
   s[23]=bite_for(p,s[18]); s[27]=pf_gesture(p[2],2,s[23]); s[20]=max(9*s[27],s[18] && abs(s[5])>0.02 ? 4 : 0);
   // The bow and the vibrato go on through a slur, on another string too.
   s[18] ? (
     s!=last ? (s[5]=last[5]; s[6]=last[6]; s[16]=last[16]; memcpy(s+21,last+21,7); last[5]=last[6]=0;);
-  ) : (s[24]=phrase_lean+0.12*(rand(1)-0.5); s[16]=rand(1););
+  ) : (s[24]=auto_breath+0.12*(rand(1)-0.5); s[16]=rand(1););
   q[15]=ear*slider13*(0.00003*gauss()+q[9]*0.02); s[29]=play; s[30]=0;
   play==1 ? (s[27]=s[23]=s[20]=0; s[5]=s[7]*bow_speed*s[8];);
   play==2 ? s[30]=rand(1)/tremolo_hz;
@@ -108,7 +108,7 @@ function player_starts(q) local(i,s,p,place,last) (
 function section_block() (
   slider1!=players || slider9!=section_width ? (section_width=slider9; section_seat(slider1););
   alone ? tremolo_hz=slider15; bow_speed=0.37; play_block(slider12);
-  attack_step=1000*turn/slider4; lift=1-exp(-3000*turn/slider5); vibrato=slider10*0.02*8.98/30*sway;
+  attack_step=1000*turn/slider4; lift=1-exp(-3000*turn/slider5); vibrato=1.2*slider10*0.02*8.98/30*sway;
 );
 function section_tick() local(p,q,s,i,k,f,line) (
   clock+=1;
@@ -129,7 +129,7 @@ function section_tick() local(p,q,s,i,k,f,line) (
           // Their hands are calm in their own way, and nobody holds the pitch for good.
           q[10]+=tremor_rate*((rand(2)-1)*tremor_gain-q[10]); q[14]+=drift_rate*((rand(2)-1)*drift_gain-q[14]);
           tremor=q[10]; vibrato_hz=q[7]; vibrato_deep=q[8]; tremolo_hz=slider15*q[7]/5.5; s[19]=q[15]+0.00001*ear*slider13*q[14];
-          string_turn(s,q+16,(clock-q[13])/srate);
+          string_turn(s,q+16);
         );
         s[53]-=1;
         f=string_sound(s,line,string_impedance[s[47]]);

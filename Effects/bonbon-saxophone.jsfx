@@ -25,7 +25,7 @@ import midi.jsfx-inc
 import waveguide.jsfx-inc
 import bank.jsfx-inc
 import board.jsfx-inc
-import phrase.jsfx-inc
+import auto-cc.jsfx-inc
 import wind.jsfx-inc
 import air.jsfx-inc
 import panel.jsfx-inc
@@ -37,7 +37,7 @@ out_pin:Right
 // one as long as the missing tip. Both return the wave inverted, so all partials sound
 // and the pressure drops once a period for as long as a trip through the tip.
 @init
-wind_unlike=0.7; wind_ease=0; wind_climb=0.1; unrest=0.05; wind_chiff=8; one_pipe=1; wind_scoop=0.004; wind_hold=-0.1; wind_drift=0.2; wind_keys=1; wind_init(2,1); air_init(0.2);
+wind_unlike=0.7; unrest=0.05; wind_chiff=8; one_pipe=1; wind_scoop=0.004; wind_hold=-0.1; wind_drift=0.2; wind_keys=1; wind_init(2,1); air_init(0.2);
 // The player stands almost still. Swaying more would give every note another set of partials.
 air_calm(0.2);
 haze_low=pf_lowpass(1600);

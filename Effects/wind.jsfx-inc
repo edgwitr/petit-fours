@@ -1,8 +1,6 @@
 // Shared player for the wind instruments: breath, tongue, vibrato, slurs and the
 // air around the tone. Import math, osc, voice, midi, waveguide, bank and board first.
 // The host sets unrest, how much the fast shiver of the breath reaches the tone,
-// wind_ease, how far the breath without CC gathers through phrase and note (1 for all of it),
-// wind_climb, how much more a note gets the higher it lies in its line,
 // wind_drift, how much the pitch wanders, wind_scoop, how far below it a note starts,
 // wind_hold, how much breath it holds back there, and
 // wind_rush and wind_chiff, how loud the air in the pipe is and how much it bursts.
@@ -14,7 +12,7 @@
 // wind_players share the keys, wind_loose in percent says how far apart they are, wind_width how wide they sit.
 @init
 hand=0;
-wind_scoop=wind_hold=wind_rush=wind_chiff=wind_keys=one_pipe=wind_loose=wind_width=wind_unlike=wind_ground=wind_climb=0; wind_players=1;
+wind_scoop=wind_hold=wind_rush=wind_chiff=wind_keys=one_pipe=wind_loose=wind_width=wind_unlike=wind_ground=0; wind_players=1;
 // Pipe: 0 line, 1 stamp, 2 pitch, 3 breath, 4 seconds since the note, 5 seconds since
 // the tongue, 6 tongue, 7 vibrato phase, 8 vibrato, 9 second knob, 10 third knob,
 // 11 place in the period, 12 written or automatic breath, 13 loss, 14 loss delay, 15 what the loss takes at the played pitch.
@@ -22,11 +20,10 @@ wind_scoop=wind_hold=wind_rush=wind_chiff=wind_keys=one_pipe=wind_loose=wind_wid
 // 31 is set when the tongue only touched a pipe that was sounding.
 // Its player: 40 slow and 41 fast unrest, 42 and 43 share left and right, 44 when the next key starts, 45 when
 // this one ends, 46 ear for the pitch, 47 vibrato rate, 48 its depth, 49 hardness of the lips or the reed, 50 slur,
-// 51 key that they play or -1, 52 its stamp, 53 tuning of this note, 54 strength, 55 place in the phrase,
+// 51 key that they play or -1, 52 its stamp, 53 tuning of this note, 54 strength, 55 breath without CC,
 // 56..71 the key that sounds, 72..87 the one that comes next, copied since its voice may be gone by then.
-// 88 when its vibrato starts, 89..92 and 93..96 two bands that its own instrument favours or holds back: pace, gain, state.
+// 88 how late its vibrato comes, 89..92 and 93..96 two bands that its own instrument favours or holds back: pace, gain, state.
 // 97 what it plays below wind_ground, 98 how much of that is heard, 99 how far this player leads the key.
-// 100 how high the note lies in its line.
 // A key keeps its number in 14 and the moment of its press in 15.
 function gauss() (rand(2)+rand(2)+rand(2)-3;); // One is the usual size.
 function wind_trait(b,hz,up) (b[0]=2*sin($pi*hz/srate); b[1]=10^((up ? 2+3*rand(1) : -4-4*rand(1))/20)-1;);
@@ -35,7 +32,7 @@ function wind_init(lines,factor) local(i,w,n) (
   layer_slew=pf_slew(0.004); wind_rate=pf_slew(0.008);
   ground_rate=0;
   i=pf_path_init(2*lines,factor);
-  pipe_size=101; pipe_most=16; pipes=pf_reserve(pipe_most*pipe_size); memset(pipes,0,pipe_most*pipe_size);
+  pipe_size=100; pipe_most=16; pipes=pf_reserve(pipe_most*pipe_size); memset(pipes,0,pipe_most*pipe_size);
   w=pipes; n=0; loop(pipe_most,
     w[0]=i; i+=lines*path_size; w[51]=-1; w[46]=gauss(); w[47]=1+0.07*gauss(); w[48]=max(0.4,1+0.25*gauss()); w[49]=gauss();
     // Neighbours favour opposite bands, so no two instruments of a small section are alike.
@@ -81,7 +78,7 @@ function wind_seat() local(i,w,x) (
 );
 // A tongued entry is close together. In a slur some lead and the others follow, never so late that a run would blur.
 function wind_takes(w,p,slur) (
-  w[51]=p; w[55]=phrase_lean; w[100]=phrase_high; w[52]=p[3]; w[50]=slur; w[45]=0; memcpy(w+72,p,stride);
+  w[51]=p; w[55]=auto_breath; w[52]=p[3]; w[50]=slur; w[45]=0; memcpy(w+72,p,stride);
   w[44]=wind_clock+(wind_players<2 ? 0 : slur ? min(0.3*wind_since,0.03*srate*wind_loose*0.02)*rand(1)*rand(1) : min(0.25*wind_since,0.035*srate*(wind_loose*0.02)^2)*rand(1));
 );
 function wind_count(p) local(w,n) (w=pipes; n=0; loop(pipe_most,pipe_held(w) && w[51]==p ? n+=1; w+=pipe_size;); n;);
@@ -99,7 +96,7 @@ function wind_rested(p) local(w,best,far,x) (
 );
 // A new key takes over everyone who played the last one that is still down. Keys pressed together share the players.
 function wind_press(p) local(q,from,last,n,k,want,busy,w,best,most) (
-  wind_clock-wind_pressed>=0.03*srate ? (phrase_note(p[1],wind_clock/srate,(wind_clock-wind_sounded)/srate); wind_since=wind_clock-wind_pressed; wind_pressed=wind_clock;);
+  wind_clock-wind_pressed>=0.03*srate ? (auto_note(p[1],(wind_clock-wind_sounded)/srate); wind_since=wind_clock-wind_pressed; wind_pressed=wind_clock;);
   p[14]=p[3]; p[15]=wind_clock; from=-1; last=q=0;
   loop(voices,q!=p && key_down(q) && q[14] && q[2]==p[2] && q[15]<wind_pressed && q[3]>last ? (from=q; last=q[3];); q+=stride;);
   from>=0 ? (w=pipes; loop(pipe_most,pipe_held(w) && w[51]==from ? wind_takes(w,p,1); w+=pipe_size;); from[0]=0;);
@@ -125,10 +122,8 @@ function wind_leaves(w) local(q,best,late,n) (
   best>=0 && wind_count(best)<floor(wind_players/n+0.5) ? wind_takes(w,best,1) :
     w[45]=max(wind_clock,w[44])+(wind_players<2 ? 0 : 0.0004*srate*wind_loose*rand(1));
 );
-// The breath without CC, from the lean of the phrase and the place in the note.
-function wind_shape(w,x) (1-wind_ease*(1-x*w[55])+wind_climb*(w[100]-0.5););
 // The tongue follows how loud the note really is: the key and the breath together.
-function tongue_force(w,p) (pf_gesture(p[2],2,slider8*0.01*(0.4+0.6*min(1,p[4]*p[4]*pf_gesture(p[2],1,wind_shape(w,0.88))/0.88))););
+function tongue_force(w,p) (pf_gesture(p[2],2,slider8*0.01*(0.4+0.6*min(1,p[4]*p[4]*pf_gesture(p[2],1,w[55])/0.95))););
 function wind_begin(w) local(p,line,slur,leap,held) (
   p=w+56; held=pipe_rings(w) && (one_pipe || p[0]!=4); slur=w[50] && held && p[0]!=4;
   memcpy(p,w+72,stride); w[44]=0;
@@ -143,11 +138,11 @@ function wind_begin(w) local(p,line,slur,leap,held) (
     line=w[0]; memset(w,0,40); w[0]=line; wind_players>1 ? w[7]=rand(1);
     w[2]=pf_pitch(p); w[6]=tongue_force(w,p);
     w[9]=100*pf_gesture(p[2],3,slider2*0.01); w[10]=100*pf_gesture(p[2],4,slider3*0.01);
-    w[12]=pf_gesture(p[2],1,wind_shape(w,0.88));
+    w[12]=pf_gesture(p[2],1,w[55]);
   );
   // The note speaks a little below its pitch, never twice the same.
   one_pipe ? w[39]=wind_scoop*(rand(1)+rand(1));
-  w[1]=p[3]; w[4]=0; w[88]=0.25+(wind_players>1)*wind_unlike*0.6*rand(1);
+  w[1]=p[3]; w[4]=0; slur ? 0 : w[88]=(wind_players>1)*wind_unlike*0.6*rand(1);
 );
 // Low partials of two players beat so slowly that the body of a whole note can vanish, while the
 // edge of the reeds stays. So most of the ground comes from one player of each key. All of them
@@ -165,8 +160,8 @@ function wind_tick(w) local(p,ch,goal,hit) (
   w[40]+=wander_rate*(pf_noise()*wander_gain-w[40]); w[41]+=shiver_rate*(pf_noise()*shiver_gain-w[41]);
   wind_wander=w[40]; wind_shiver=w[41];
   ch=p[2]; w[4]+=1/srate; w[5]+=1/srate;
-  w[12]+=wind_rate*(pf_gesture(ch,1,wind_shape(w,0.88+0.12*min(1,w[4]/1.2)-0.1*max(0,min(1,(w[4]-3)/2.5))))-w[12]);
-  w[8]+=wind_rate*(pf_gesture(ch,0,slider7*0.01*(wind_players>1 ? w[48]*(1-0.6*wind_unlike) : 1)*max(0,min(1,(w[4]-w[88])*2.2)))-w[8]);
+  w[12]+=wind_rate*(pf_gesture(ch,1,w[55])-w[12]);
+  w[8]+=wind_rate*(pf_gesture(ch,0,slider7*0.01*(wind_players>1 ? w[48]*(1-0.6*wind_unlike) : 1)*auto_vibrato(w[5]-w[88]))-w[8]);
   w[9]+=wind_rate*(100*pf_gesture(ch,3,slider2*0.01)-w[9]);
   w[10]+=wind_rate*(100*pf_gesture(ch,4,slider3*0.01)-w[10]);
   w[7]+=(5.2+0.3*wind_wander)*(wind_players>1 ? w[47] : 1)/srate; w[7]-=floor(w[7]);

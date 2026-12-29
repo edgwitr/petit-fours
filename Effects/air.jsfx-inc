@@ -9,7 +9,8 @@ function air_init(amount) local(i,t,w,g) (
   air_slow=1-exp(-2*$pi*1.6*32/srate); air_loose=0.00022; air_sway=air_loose*srate*2.4/sqrt(air_slow);
   i=0; w=air_path; t=0.0019;
   loop(air_paths,
-    g=amount*exp(-t/0.028)*(sin(i*2.4)>0 ? 1 : -1);
+    // A wall never turns the pressure over. If it did, a note whose period fits the first detours would lose all its partials at once.
+    g=amount*exp(-t/0.028);
     w[6]=w[0]=t*srate; w[4]=g*(i%2 ? 0.35 : 1); w[5]=g*(i%2 ? 1 : 0.35);
     t=t*1.31+0.0009; i+=1; w+=8;
   );

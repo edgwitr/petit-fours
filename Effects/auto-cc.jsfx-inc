@@ -1,0 +1,14 @@
+// What a player would write on CC1 and CC11 when nobody does. Music does not change with the
+// instrument, so everyone who bows or blows asks here and treats the answer like a written value.
+// Hand auto_breath or auto_vibrato to pf_gesture as its automatic value. No imports.
+@init
+auto_line=0; auto_breath=0.95;
+// CC11: the higher a note lies in its line, the stronger, 0.85 to 1.05 of a full CC. A held note stays as it began.
+// Call once for each new key that is not part of a chord. `rest` is the silence before it in seconds.
+function auto_note(key,rest) local(d) (
+  !auto_line || rest>0.4 ? auto_line=key;
+  d=key-auto_line; auto_line+=0.2*d;
+  auto_breath=0.95+0.1*max(-1,min(1,d/8));
+);
+// CC1: vibrato comes in once a note is held, 0 to 1. `age` in seconds goes on through a slur.
+function auto_vibrato(age) (max(0,min(1,(age-0.15)*2.5)););

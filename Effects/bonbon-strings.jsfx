@@ -29,7 +29,7 @@ import air.jsfx-inc
 import panel.jsfx-inc
 import tap.jsfx-inc
 import play-keys.jsfx-inc
-import phrase.jsfx-inc
+import auto-cc.jsfx-inc
 import bow.jsfx-inc
 import section.jsfx-inc
 import solo.jsfx-inc
