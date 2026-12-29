@@ -4,7 +4,7 @@ FX 追加画面では全製品が `Petit Fours 機能名 - 採用名` の順で�
 
 旧 Fold からの移行では、旧 Batter の A・B を Hand Mixer の A + B モードの第 2・第 3 パラメーターに設定し直します。
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全110種。Init を除く295種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全110種。Init を除く300種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -200,7 +200,7 @@ Hand Mixer の入力に Butter と Cream をつなぎ、Muffin Tin の出力で�
 
 ### Bonbon の合奏
 
-[Octet](Examples/Octet.RPP) ・ [Arco](Examples/Arco.RPP) ・ [Rosin](Examples/Rosin.RPP) ・ [Nocturne](Examples/Nocturne.RPP) ・ [Inlay](Examples/Inlay.RPP) ・ [Dulcet](Examples/Dulcet.RPP) ・ [Serenade](Examples/Serenade.RPP) ・ [Romance](Examples/Romance.RPP) ・ [Parade](Examples/Parade.RPP)
+[Octet](Examples/Octet.RPP) ・ [Arco](Examples/Arco.RPP) ・ [Rosin](Examples/Rosin.RPP) ・ [Nocturne](Examples/Nocturne.RPP) ・ [Inlay](Examples/Inlay.RPP) ・ [Dulcet](Examples/Dulcet.RPP) ・ [Serenade](Examples/Serenade.RPP) ・ [Romance](Examples/Romance.RPP) ・ [Jubilee](Examples/Jubilee.RPP) ・ [Parade](Examples/Parade.RPP)
 
 ## 音源の探し方
 
@@ -427,6 +427,16 @@ CC1 は弦を押さえた指の揺れで、上げるほど幅が広がり、少�
 - **Play** は奏法。最低音より下の白鍵でも選べる。残りのつまみは擦弦のソロ 4 種と同じ。
 
 ソロには Bonbon Violin などを使う。合奏に 1 台重ねると、首席奏者のように旋律が前に出る。
+
+## 金管の合奏
+
+[Jubilee.RPP](Examples/Jubilee.RPP) は金管とティンパニのための短いオリジナル。0:00 から Trumpet 3 人のファンファーレ、0:09 から Horn 4 人の歌、0:18 から全員。**Bonbon Brass** を 1 パートに 1 台使う。
+
+- **Players** は人数。1 はソロ、2〜8 は合奏。奏者ごとに唇と管を持ち、音程、息の揺れ、ビブラート、吹き始め、音の明るさが少しずつ違う。ベルから先の響きは共有する。負荷は 1 人増えるごとに 1 コアの約 4%。
+- 和音は奏者が分け合う。3 人で 3 音を弾くと 1 人ずつになる。人数より鍵が多いときは、足りない分だけ奏者が増える。
+- 前の鍵を少し重ねて次を弾くと、全員がスラーで移る。間を空けると舌を突く。
+- **Looseness** は吹き始めと音程のばらつき、**Width** は席の広がり。どちらも 2 人以上で効く。
+- Trumpet と Trombone は 3 人、Horn は 4 人、Tuba は 1 人がオーケストラの標準に近い。
 
 ## Sugar Plum と Baklava
 
@@ -923,7 +933,7 @@ Glacerie 左下の Factory presets から Filter Bloom、Parallel Swings、Glass
 | Trifle | Silk Doubler, Sea Glass, Worn Cassette, Deep Water |
 | Creme Brulee | Silk Bus, Warm Keys, Bass Ember, Drum Edge |
 | Checkerboard Cookie | Slapback, Triplet Run, Dotted Tape, Wide Quarter, Half Note Mist |
-| Bonbon Brass | Trumpet, Fanfare, Cup, Trombone, Horn, Tuba |
+| Bonbon Brass | Trumpet, Fanfare, Cup, Trombone, Horn, Tuba, Trumpets, Trombones, Horns, Full Brass, Brass Swell |
 | Bonbon Piano | Felt, Grand, Tack |
 | Bonbon Drum | Tom, Skin, Kettle |
 | Bonbon Kick | Funk, Jazz, Pop |
