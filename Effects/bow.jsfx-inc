@@ -141,14 +141,15 @@ function bite_for(p,slur) (
 // 30 seconds until the tremolo turns or since the finger took hold, 31 pluck,
 // 32 and 37 where the two paths are read, 42 loss at the nut, 43 rounding, 44 what comes back
 // from the nut, 45 set while somebody touches the string, 46 and 47 free for the host, 48 where the bow
-// touches, 49 grip, 50 roll, 51 how much the hair scrapes, 52 landing noise, 53 samples until the hand thinks.
+// touches, 49 grip, 50 roll, 51 how much the hair scrapes, 52 landing noise, 53 samples until the hand thinks,
+// 54 how long the vibrato went on before a slur, 55 how fast the finger slides if not 0.
 // What the player does with a held note: vibrato, bow speed and weight. `age_s` is how long the bow
 // has moved the same way.
 function string_hand(s,p,age_s) local(ch,hz,bow,strength,goal,step) (
   ch=p[2]; hz=p[12]*srate*pf_semitones(pf_bend(ch));
   // Long notes warm up and one bow swells, then eases, unless CC1 or CC11 say.
-  s[21]+=wheel_rate*(pf_gesture(ch,0,vibrato*max(0,min(1,(s[15]-0.08)*3.3*sway))
-    *(1+0.4*max(0,min(1,s[15]-0.5))))-s[21]);
+  s[21]+=wheel_rate*(pf_gesture(ch,0,vibrato*max(0,min(1,(s[15]+s[54]-0.08)*3.3*sway))
+    *(1+0.4*max(0,min(1,s[15]+s[54]-0.5))))-s[21]);
   bow=pf_gesture(ch,1,s[24]*(0.84+0.16*min(1,age_s/0.7)-0.12*max(0,min(1,(age_s-1.2)/2.5))));
   // A bow that CC11 stopped starts the note afresh.
   bow<0.02 ? s[20]=99 : s[20]==99 ? s[20]=0;
@@ -186,7 +187,7 @@ function string_turn(s,p,age_s) local(bounce,soft,bowed,place,round,period) (
   // A string that nobody touches keeps its length and its losses.
   bowed || s[10] || s[45] ? (
     s[45]=bowed || s[10];
-    s[1]+=(s[29]==5 && s[18] && s[15]<0.25 ? glide_rate : finger_rate)*(s[2]-s[1]);
+    s[1]+=(s[29]==5 && s[18] && s[15]<0.25 ? glide_rate : s[55] ? s[55] : finger_rate)*(s[2]-s[1]);
     s[42]=open_pole+(finger_pole-open_pole)*s[9];
     period=s[1]-s[42]/(1-s[42])-bridge_delay;
     // The bow follows the hand part of the way towards the bridge.

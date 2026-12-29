@@ -63,13 +63,14 @@ events = [(0.1, ON, lowest+12, 90)]
 for i, (a, b) in enumerate(((12, 16), (16, 19), (19, 14), (14, 12))):
     events += [(1+0.5*i, ON, lowest+b, 90), (1.05+0.5*i, OFF, lowest+a, 0)]
 events += [(3, OFF, lowest+12, 0)]
-for i, v in enumerate((20, 60, 127)):
-    events += [(4+1.5*i, ON, lowest+12, v), (5.2+1.5*i, OFF, lowest+12, 0)]
-left, right, mono = sound(values(), events, 11)
+# One held note of a section swells by itself, so each strength counts over four keys.
+for i in range(12):
+    events += [(4+1.2*i, ON, lowest+12+5*(i % 4), (20, 60, 127)[i//4]), (5+1.2*i, OFF, lowest+12+5*(i % 4), 0)]
+left, right, mono = sound(values(), events, 20.5)
 slur = [level(mono, 0.6+0.05*i, 0.65+0.05*i) for i in range(47)]
-steps = [level(mono, 4.4+1.5*i, 5.2+1.5*i) for i in range(3)]
-apart = level([a-b for a, b in zip(left, right)], 4, 8)-level(mono, 4, 8)
-tail, top = level(mono, 10.5, 11), max(map(abs, left+right))
+steps = [10*math.log10(sum(10**(level(mono, 4.2+1.2*(4*i+k), 5+1.2*(4*i+k))/10) for k in range(4))/4) for i in range(3)]
+apart = level([a-b for a, b in zip(left, right)], 4, 18)-level(mono, 4, 18)
+tail, top = level(mono, 20, 20.5), max(map(abs, left+right))
 print(f'Dip at slurs {min(slur)-sorted(slur)[23]:.1f} dB. Velocity 20/60/127:', *(f'{v:.1f}' for v in steps),
       f'| side against middle {apart:.1f} dB, peak {top:.2f}, tail {tail:.0f} dB')
 assert min(slur) > sorted(slur)[23]-14 and steps[0]+3 < steps[1] < steps[2]-2
