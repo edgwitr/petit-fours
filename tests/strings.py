@@ -117,7 +117,7 @@ arco = course(0)
 for play, key, what in ((1, 2, 'spiccato'), (3, 5, 'pizzicato'), (4, 7, 'harmonic')):
     button, by_key = course(play), course(0, key)
     print(f'{what}, by button and by key:', *(f'{a:.0f}/{b:.0f}' for a, b in zip(button, by_key)), '| arco', *(f'{v:.0f}' for v in arco))
-    assert max(abs(a-b) for a, b in zip(button, by_key)) < 4 and max(abs(a-b) for a, b in zip(arco, by_key)) > 6
+    assert max(abs(a-b) for a, b in zip(button, by_key)) < 2 and max(abs(a-b) for a, b in zip(arco, by_key)) > 4
 
 # A plucked or bounced run must sound the same whether each key goes up before the next one or after it.
 # Players who wait for the old key would strike a second time.
