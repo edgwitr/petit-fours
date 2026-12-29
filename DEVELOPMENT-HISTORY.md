@@ -2,6 +2,16 @@
 
 以下の進捗、候補、保留事項は整理前のもの。現在の優先順位と未完了の作業は [開発ロードマップ](ROADMAP.md) を参照。
 
+## Saxophone の鍵ごとの音量（2026-12-29）
+
+- 「音色が変わるのは生っぽいが、音量が変わるのは頂けない。Alto は特に」。半音ずつの音量（聴感補正つき）で、隣どうしの差は Alto が平均 2.0 dB・最大 6.4 dB。鍵ごとの色を足す前は 1.1 dB・3.9 dB だった。
+- 鍵ごとの色、管の長さ、胴の響き、部屋の反射を合わせて各鍵の音量を計算し、逆に補正する。色だけの補正では足りず、以前からあった鍵 73 の沈み（約 5 dB）は部屋の反射が原因だった。
+- 音量は吹く強さでも変わるので、3 つの強さで計算して間をつなぐ。計算は起動時と、Instrument か Tone を変えたときだけ。
+- 結果は Alto 平均 0.9 dB・最大 3.4 dB。鍵 51 より上では、ほぼ 1〜2 dB に収まる。
+- PF Baritone と PF Bari Pack は、鍵ごとの突出がなくなった分、吹き方を見直す前より 2 dB ほど小さい。
+- 同じ測り方で Flute は平均 0.2 dB・最大 1.3 dB、Clarinet は 2.2 dB・6.0 dB。Clarinet は合格した音なので変えていない。
+- 揺れの値が届かない問題は Clarinet と Brass には無い。その値を使っておらず、共有部品の中で音程と息を揺らす。Clarinet の Vibrato は初期値 0。
+
 ## Saxophone の吹き方の見直し（2026-12-29）
 
 - 「帯域だけじゃなく見直してほしい。壊してもよい」。Alto は [Weresax](https://github.com/sfzinstruments/karoryfer.weresax)、Tenor と Saxello は [VCSL](https://github.com/sgossner/VCSL)、Baritone は [Bear Sax](https://github.com/sfzinstruments/karoryfer.bear-sax)（どれも CC0、同梱しない）と、出だし・揺れ・雑音・強弱・鍵ごとの差を比べた。
@@ -11,7 +21,7 @@
 - **雑音**: 録音より 10 dB ほど多かった。Husk 50 の量を約 8 dB 減らし、Alto の弱い音ではさらに減らした。以前の量は Husk 80 前後。
 - **強弱**: f から ff でも明るくなり続けるようにした。胴の響きは Alto と Tenor を合わせ直した。
 - Alto の比較に使っていた 2 つの録音は、同じ演奏を加工したものだった。奏者 2 人の差としては使えない。
-- 未試聴。Strut・Dusk など Saxophone を使う曲の通しは確認していない。
+- 試聴でソロも合奏も OK。鍵ごとの音量差だけ不合格（上の節）。Strut・Dusk など Saxophone を使う曲の通しは確認していない。
 
 ## Flute の作り直しと奏者ごとの楽器（2026-12-29）
 
