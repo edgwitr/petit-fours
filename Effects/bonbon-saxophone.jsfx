@@ -22,6 +22,7 @@ import midi.jsfx-inc
 import waveguide.jsfx-inc
 import bank.jsfx-inc
 import board.jsfx-inc
+import phrase.jsfx-inc
 import wind.jsfx-inc
 import air.jsfx-inc
 import panel.jsfx-inc

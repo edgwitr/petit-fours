@@ -7,7 +7,7 @@
 // sounds (22 how fast the finger lets go), 32..47 the one that comes next, copied since its voice may be gone by then.
 function section_init(most) (
   crowd=pf_reserve(48*most); crowd_most=most; memset(crowd,0,48*most);
-  string=pf_reserve(2*56*most); path_most=1024; while(path_most<4*srate/(5.7*2^(28/12))) (path_most*=2;);
+  string=pf_reserve(2*56*most); path_most=1024; while(path_most<4*srate/(5.7*4)) (path_most*=2;);
   paths=pf_reserve(4*path_most*most);
   clock=0; bus_l=bus_r=0; players=0; stroke=-1; rested=0.1; // Seconds that a string keeps still before it sleeps.
 );
@@ -20,7 +20,7 @@ function section_family(n) local(i,q,s) (
     finger=let_go*(n==0 ? 1 : 0.45); pluck_loss*=1.25; n==2 ? (curve_db[0]=-6; curve_db[1]=-8;); // The lowest cello notes need their first partial.
     tremor_rate=pf_lowpass(11.543*turns); tremor_gain=sqrt(6/tremor_rate); drift_rate=pf_lowpass(0.7*turns); drift_gain=sqrt(6/drift_rate);
     // The ear is less strict down low, and players a hair apart there would beat for seconds.
-    ear=n==3 ? 2.2 : n==2 ? 1.4 : 1; section_gain=n==0 ? 1.1 : n==1 ? 0.95 : n==2 ? 1.4 : 2;
+    ear=n==3 ? 2.2 : n==2 ? 1.4 : 1; section_gain=n==0 ? 1.1 : n==1 ? 0.95 : n==2 ? 1.15 : 2;
   );
   board_modes=modes; memset(string,0,2*cells*crowd_most); memset(crowd,0,48*crowd_most);
   i=0; loop(crowd_most,
@@ -53,8 +53,9 @@ function player_takes(q,p,slur) (
 );
 // A new key gets its fair share: first those who rest, then some from the fullest key. A bow stays with
 // a held key, but after a blow everyone is free for the next one, whether the key is still down or not.
-function section_shares(p) local(n,k,i,q,v,best,most,want,chord) (
+function section_shares(p) local(n,k,i,q,v,best,most,want,chord,rest) (
   chord=clock-pressed_at<0.03*srate;
+  rest=(clock-sounded_at)/srate;
   !chord ? (stroke=-stroke; since=clock-pressed_at; pressed_at=clock; struck() ? (q=crowd; loop(players,q[0]=-1; q+=48;)););
   p[14]=p[3]; p[15]=clock; n=0; v=0; loop(voices,key_down(v) && v[14] && (!struck() || v[15]>=pressed_at) ? n+=1; v[10]=0; v+=stride;);
   i=0; loop(players,q=crowd+48*i; player_busy(q) ? q[0][10]+=1; i+=1;);
@@ -73,7 +74,7 @@ function section_shares(p) local(n,k,i,q,v,best,most,want,chord) (
     q ? (player_busy(q) ? (q[0][10]-=1; player_takes(q,p,!chord);) : player_takes(q,p,0);) : k=want;
     p[10]+=1; k+=1;
   );
-  register==0 ? register=p[1]; section_lean=0.97+0.006*min(14,abs(p[1]-register)); register+=0.2*(p[1]-register);
+  !chord ? phrase_note(p[1],clock/srate,rest);
 );
 // The key went up: slide to one struck just before, or lift the bow.
 function player_leaves(q) local(v,best,late) (
@@ -98,7 +99,7 @@ function player_starts(q) local(i,s,p,place,last) (
   // The bow and the vibrato go on through a slur, on another string too.
   s[18] ? (
     s!=last ? (s[5]=last[5]; s[6]=last[6]; s[16]=last[16]; memcpy(s+21,last+21,7); last[5]=last[6]=0;);
-  ) : (s[24]=section_lean+0.12*(rand(1)-0.5); s[16]=rand(1););
+  ) : (s[24]=phrase_lean+0.12*(rand(1)-0.5); s[16]=rand(1););
   q[15]=ear*slider13*(0.00003*gauss()+q[9]*0.02); s[29]=play; s[30]=0;
   play==1 ? (s[27]=s[23]=s[20]=0; s[5]=s[7]*bow_speed*s[8];);
   play==2 ? s[30]=rand(1)/tremolo_hz;

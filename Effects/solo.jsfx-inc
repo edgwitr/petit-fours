@@ -29,10 +29,8 @@ function string_press(p) local(i,s,held,chord) (
   s[23]=bite_for(p,s[18]);
   s[27]=pf_gesture(p[2],2,s[23]);
   s[20]=max(9*s[27],s[18] && abs(s[5])>0.02 ? 4 : 0);
-  // Notes far from the recent register, bass or peak, lean out a little.
-  register==0 ? register=p[1];
-  s[24]=0.97+0.06*rand(1)+0.006*min(14,abs(p[1]-register));
-  register+=0.2*(p[1]-register);
+  !chord ? phrase_note(p[1],clock/srate,(clock-sounded_at)/srate);
+  s[24]=phrase_lean+0.06*(rand(1)-0.5);
   s[17]=p[1]>lowest+interval*i*open_strings;
   s[19]=s[17] ? 0.0012*(rand(2)-1) : 0;
   s[29]=play; s[30]=0;
