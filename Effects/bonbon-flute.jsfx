@@ -33,7 +33,7 @@ out_pin:Right
 // A jet of breath swings across the edge of an open pipe. It sits a little to one
 // side, which is where the even partials come from.
 @init
-wind_unlike=1; unrest=0.15; wind_rush=0.047; wind_chiff=50; wind_drift=0.5; wind_init(1,1); air_init(0.1); air_calm(0.2);
+wind_unlike=1; unrest=0.15; wind_rush=0.047; wind_chiff=90; wind_drift=0.5; wind_init(1,1); air_init(0.1); air_calm(0.2);
 // Breath hisses up to the top of hearing. Every player's jet moves on its own.
 hush=pf_lowpass(1800); bright=pf_lowpass(9000)-hush; thin=pf_lowpass(900); jet=pf_reserve(6*pipe_most); memset(jet,0,6*pipe_most);
 quiver=pf_lowpass(30); quiver_gain=sqrt(6/quiver);
