@@ -15,7 +15,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-strings.jsfx" ""
-        1 50 50 52 187 -15 60 40 80 50 0 0 50 50 11
+        1 50 50 52 187 -15 60 40 80 50 0 0 50 50 12
       >
       WAK 0 0
     >
@@ -83,7 +83,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-strings.jsfx" ""
-        1 50 50 82 140 -18 50 50 80 50 1 0 50 50 11
+        1 50 50 82 140 -18 50 50 80 50 1 0 50 50 12
       >
       WAK 0 0
     >
@@ -143,7 +143,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-strings.jsfx" ""
-        1 50 50 105 140 -8.5 50 50 80 50 2 0 50 50 11
+        1 50 50 105 140 -8.5 50 50 80 50 2 0 50 50 12
       >
       WAK 0 0
     >

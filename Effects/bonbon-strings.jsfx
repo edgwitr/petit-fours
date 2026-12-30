@@ -17,7 +17,7 @@ control(11,"Instrument",0,0,3,1,"{Violin,Viola,Cello,Contrabass}");
 control(12,"Play",0,0,5,1,"{Arco,Spiccato,Tremolo,Pizzicato,Harmonic,Glide}");
 control(13,"Looseness (%)",70,0,100,1,"");
 control(14,"Room (%)",50,0,100,1,"");
-control(15,"Tremolo (/s)",11,5,17,0.5,"");
+control(15,"Tremolo (/s)",12,5,17,0.5,"");
 ?>
 import math.jsfx-inc
 import osc.jsfx-inc
@@ -90,19 +90,19 @@ function string_play(w) local(t,s,way,far,ring,hz) (
   );
   way=w[118]; w[32]=0; w[112]*=w[113]; // A slur does not lose air as a pipe does.
   w[114]+=t; s=max(0.001,w[60]*w[60]*w[12]*w[54]);
-  way==2 && w[114]>w[115] ? (w[114]=0; w[115]=(1+0.15*(rand(2)-1))/(slider15*(wind_players>1 ? w[47] : 1)););
+  way==2 && w[114]>w[115] ? (w[114]=0; w[115]=(1+0.08*(rand(2)-1))/slider15;);
   // After a blow string and wood ring out by themselves. The wood feels the pull of the finger end, or the bow land.
   ring=6.5*pitch^0.5; far=way==1 ? 0.035*pitch^-0.3 : 0;
   way==1 || way==3 ? (
     w[3]=s*(w[5]<far ? sin(0.5*$pi*w[5]/far) : exp(-ring*(w[5]-far)));
     wind_new && w[5]<1.5*t ? w[24]=(way==3 ? 3.2 : 1.2)*s*sqrt(s);
   );
-  w[116]=way==3 ? s*sqrt(s) : (way==1 ? 2.2*w[3] : breath)*sqrt(s)*(0.88+0.12*min(1,2*w[5]))*(way==2 && w[114]<0.012 ? 0.2 : 1)*2^((50-w[10])/40);
+  w[116]=way==3 ? s*sqrt(s) : (way==1 ? 2.2*w[3] : breath)*sqrt(s)*(0.88+0.12*min(1,2*w[5]))*(way==2 ? 1.5*sin($pi*min(1,w[114]/w[115])) : 1)*2^((50-w[10])/40);
   way==3 ? (
-    wind_loss(w,5000*pitch^0.8,1); w[15]=exp(-ring*period/srate); w[120]=pf_lowpass(900*pitch^0.6*(0.4+s));
+    wind_loss(w,3500*pitch^0.8,1); w[15]=exp(-ring*period/srate); w[120]=pf_lowpass(900*pitch^0.6*(0.4+s));
   ) : (
     w[119]=(way==1 ? (w[5]<far)*2.5 : 0.3)*sqrt(440*2^((lowest-69)/12)/hz)*(s/0.87)^-0.3*(1+70*w[19]^3*exp(-w[114]/0.03));
-    w[120]=pf_lowpass(way==4 ? 1.3*hz : min(0.4*srate,6500*(s/0.87)^0.65*2^((w[9]-50)/50+(50-w[10])/80)*(way==1 ? min(1,w[3]/s)^0.5 : 1)));
+    w[120]=pf_lowpass(way==4 ? 1.3*hz : min(0.4*srate,6500*(0.5*hz/pf_hz(lowest))^0.45*(s/0.87)^0.65*2^((w[9]-50)/50+(50-w[10])/80)*(way==1 ? min(1,w[3]/s)^0.5 : 1)));
     w[121]=min(0.3,0.09*2^((w[10]-50)/50))*(1+0.12*(w[40]+w[41]));
   );
 );
@@ -137,7 +137,7 @@ play_block(slider12); wind_block(slider1,slider13,slider9);
 
 @sample
 pf_midi_events(); age!=last_press ? (
-  play_keys(); wind_struck=play==1 || play==3;
+  play_keys(); wind_struck=play==1 || play==3; wind_apart=play && play<4 ? 0.4 : 1;
   // One player slurs on one string. A key on another string sounds together with the held one.
   wind_shift=play==5 || string_of(newest_key())==string_of(line_now);
 );

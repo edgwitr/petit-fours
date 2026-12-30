@@ -11,13 +11,13 @@
 // wind_unlike, 0 to 1, is how far apart the instruments, the tuning and the vibrato of a section's players are.
 // wind_shares=1 when a new key takes only its share of the players and older keys keep the rest. One player
 // alone then plays each key by itself, except where wind_shift is set. wind_struck=1 when a note is one
-// blow and rings by itself, so nobody stays with its key.
+// blow and rings by itself, so nobody stays with its key. wind_apart, 0 to 1, is how far apart the players then start.
 // wind_rest is how many samples were silent before the last key.
 // pipe_most is how many notes may sound, wind_modes how many modes the body has.
 // wind_players share the keys, wind_loose in percent says how far apart they are, wind_width how wide they sit.
 @init
 hand=0; hand_hz=540;
-wind_scoop=wind_hold=wind_rush=wind_chiff=wind_keys=one_pipe=wind_loose=wind_width=wind_unlike=wind_ground=wind_shares=wind_struck=wind_shift=0; wind_players=1; pipe_most=16; wind_modes=58;
+wind_scoop=wind_hold=wind_rush=wind_chiff=wind_keys=one_pipe=wind_loose=wind_width=wind_unlike=wind_ground=wind_shares=wind_struck=wind_shift=0; wind_apart=1; wind_players=1; pipe_most=16; wind_modes=58;
 // Pipe: 0 line, 1 stamp, 2 pitch, 3 breath, 4 seconds since the note, 5 seconds since
 // the tongue, 6 tongue, 7 vibrato phase, 8 vibrato, 9 second knob, 10 third knob,
 // 11 place in the period, 12 written or automatic breath, 13 loss, 14 loss delay, 15 what the loss takes at the played pitch.
@@ -88,7 +88,7 @@ function wind_seat() local(i,w,x) (
 // A tongued entry is close together. In a slur some lead and the others follow, never so late that a run would blur.
 function wind_takes(w,p,slur) (
   w[51]=p; w[55]=auto_breath; w[52]=p[3]; w[50]=slur; w[45]=0; memcpy(w+72,p,stride);
-  w[44]=wind_clock+(wind_players<2 ? 0 : slur ? min(0.3*wind_since,0.03*srate*wind_loose*0.02)*rand(1)*rand(1) : min(0.25*wind_since,0.035*srate*(wind_loose*0.02)^2)*rand(1));
+  w[44]=wind_clock+(wind_players<2 ? 0 : slur ? min(0.3*wind_since,0.03*srate*wind_loose*0.02)*rand(1)*rand(1) : min(0.25*wind_since,0.035*srate*wind_apart*(wind_loose*0.02)^2)*rand(1));
 );
 function wind_count(p) local(w,n) (w=pipes; n=0; loop(pipe_most,pipe_held(w) && w[51]==p ? n+=1; w+=pipe_size;); n;);
 // Nobody new comes in while there are enough. First whoever still rings nearest to the key, then a rested one.
