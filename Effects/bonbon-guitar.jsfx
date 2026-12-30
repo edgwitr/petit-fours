@@ -17,6 +17,7 @@ control(10,"Play",0,0,6,1,"{Finger,Pick,Slap,Mute,Harmonic,Legato,Slide}");
 import math.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
+import level.jsfx-inc
 import bank.jsfx-inc
 import board.jsfx-inc
 import air.jsfx-inc
@@ -55,7 +56,7 @@ play_at=10; thump=0.4; edge_hz=1500; edges=pf_reserve(7); mem_set_values(edges,0
 <? include("fretted.jsfx-inc"); ?>
 
 tap_tick(); left+=tap_left*3000; right+=tap_right*3000;
-pluck_out(direct,slider9*0.01,level*0.00022);
+pluck_out(direct,slider9*0.01,0.00022);
 
 @slider
 steel=slider8; wire=wires+24*steel; shape=slider7+128*slider9;

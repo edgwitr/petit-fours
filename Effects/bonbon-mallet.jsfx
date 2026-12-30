@@ -15,6 +15,7 @@ control(8,"Width (%)",50,0,100,1,"");
 import math.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
+import level.jsfx-inc
 import bank.jsfx-inc
 import board.jsfx-inc
 import strike.jsfx-inc
@@ -29,7 +30,7 @@ out_pin:Right
 pf_midi_init(16,16,0);
 bars=9; strike_init(bars,0.15,0.0000001); strike_banks();
 ratios=pf_reserve(bars); losses=pf_reserve(bars);
-level_rate=pf_slew(0.01); level=0.03*pf_gain(slider6); sway=0;
+sway=0;
 // Frame and room: short, dense and quiet.
 board_init(72); board_frame(170,1.06,0.015,400,0.3,-0.4);
 
@@ -73,12 +74,11 @@ bar=slider1; tube=slider7*0.01; long=2^((slider3-50)/20); place=0.3-slider4*0.00
 bar_shape(bar);
 
 @block
-level_target=0.03*pf_gain(slider6); fall=pf_fall(slider5*0.001); wide=slider8*0.01;
-pf_midi_block();
+fall=pf_fall(slider5*0.001); wide=slider8*0.01;
+level_block(slider6);
 
 @sample
-pf_midi_events();
-level+=level_rate*(level_target-level);
+level_sample();
 sway+=5.5/srate; sway-=floor(sway);
 knock=west=east=p=0; w=sound;
 loop(voices,
@@ -102,7 +102,7 @@ board_tick(knock) ? (
     p+=stride; w+=room;
   );
 );
-spl0=(west+left)*level; spl1=(east+right)*level;
+level_out(0.03*(west+left),0.03*(east+right));
 
 @gfx 604 270
 strcpy(#ui_hint,"CC1 Vibraphone fans");

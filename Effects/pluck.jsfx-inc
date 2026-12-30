@@ -36,5 +36,5 @@ function choir_turn(c) local(e) (
 );
 function pluck_out(share,near,gain) local(l,r) (
   left+=share*straight; right+=share*straight; l=left; r=right; air_tick();
-  spl0=(l+near*(left-l))*gain; spl1=(r+near*(right-r))*gain;
+  level_out((l+near*(left-l))*gain,(r+near*(right-r))*gain);
 );

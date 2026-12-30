@@ -49,7 +49,6 @@ function wind_init(lines,factor,room) local(i,w,n) (
   air_rise=pf_slew(0.003); air_dark=pf_lowpass(3500); wind_clock=1; wind_pressed=wind_sounded=-srate; wind_rest=last_press=wind_seats=0;
   wander_rate=wind_pace(pf_lowpass(3)); wander_gain=sqrt(6/wander_rate);
   shiver_rate=wind_pace(pf_lowpass(14)); shiver_gain=unrest*sqrt(6/shiver_rate);
-  level=pf_gain(slider6);
   wind_pads=wind_pad=pad_dark=wind_slap=0; pad_fall=1-pf_slew(0.006); pad_rate=pf_lowpass(1100);
   // The player stands almost still. Swaying more would give every note another set of partials.
   board_init(wind_modes); board_pair(); air_init(room); air_calm(0.2);
@@ -71,8 +70,7 @@ function wind_block(count,loose,width) (
   wind_players=count; wind_loose=loose; wind_width=width;
   // Attack and release are the times to reach nine tenths.
   wind_rise=pf_slew(slider4*0.00043); wind_fall=pf_slew(slider5*0.00043);
-  level_target=pf_gain(slider6);
-  pf_midi_block();
+  level_block(slider6);
 );
 // The further the fingers go, the more pads move, and never two at the same moment.
 function wind_finger(leap) (wind_pads=min(5,floor(1.3+0.35*leap+rand(1.4))); wind_pad_wait=0;);
@@ -231,11 +229,10 @@ function wind_share() local(p,w) (
   );
   p=0; loop(voices,p[0]==4 ? p[0]=0; p+=stride;);
 );
-// Call pf_midi_events first, once.
+// Call level_sample first.
 function wind_begin_sample() (
   bus_l=bus_r=0;
   wind_clock+=1;
-  level+=layer_slew*(level_target-level);
   wind_keys ? (
     wind_pads>0 && (wind_pad_wait-=1)<=0 ? (
       wind_pad=0.5+0.8*rand(1); wind_pads-=1; wind_pad_wait=(0.004+0.016*rand(1))*srate;

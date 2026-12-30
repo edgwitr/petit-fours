@@ -12,6 +12,7 @@ control(5,"Level (dB)",-12,-48,0,1,"");
 import math.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
+import level.jsfx-inc
 import bank.jsfx-inc
 import plate.jsfx-inc
 import air.jsfx-inc
@@ -28,7 +29,7 @@ out_pin:Right
 // Keys: 49 edge, 51 bow, 53 bell. Pressure on a key is the hand that grabs the plate.
 @init
 pf_midi_init(1,16,0); seen=0; span=64;
-level_rate=pf_slew(0.01); level=pf_gain(slider5); air_init(0.3); plate_init();
+air_init(0.3); plate_init();
 domes=52; modes=domes+900; live=modes; q=pf_reserve(8); bank_room(q,modes);
 bow=pf_reserve(span+modes); bell=pf_reserve(span+modes); edge=pf_reserve(span+modes); spot=bow;
 state=pf_reserve(2*modes); plate=state+2*domes; high_first=domes+160; high=state+2*high_first; drive=pf_reserve(span); spray=pf_reserve(modes);
@@ -140,12 +141,10 @@ rough=sqrt(srate/48000); blur=0.134/rough;
 cymbal_build();
 
 @block
-level_target=pf_gain(slider5);
-pf_midi_block();
+level_block(slider5);
 
 @sample
-pf_midi_events();
-level+=level_rate*(level_target-level); p=0;
+level_sample(); p=0;
 p[3]!=seen ? (seen=p[3]; air_left=air_size; speed=1.9*sqr(p[4])*exp(3.07*(sqr(p[4])-1));
   p[1]==51 ? (spot=bow; cymbal_strike(speed););
   p[1]==49 ? (spot=edge; cymbal_strike(speed););
@@ -167,7 +166,7 @@ at+=1; at>=span ? (
   shake>0 ? (shake-=1; shake==0 ? plate_shake(high,modes-high_first,max(0,1-before/(high_force()+0.0000000001))););
 );
 );
-spl0=left*level; spl1=right*level;
+level_out(left,right);
 
 @gfx 440 230
 ui_begin(440,230,"CYMBAL","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);

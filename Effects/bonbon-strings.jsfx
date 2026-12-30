@@ -23,6 +23,7 @@ import math.jsfx-inc
 import osc.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
+import level.jsfx-inc
 import waveguide.jsfx-inc
 import bank.jsfx-inc
 import board.jsfx-inc
@@ -136,7 +137,7 @@ slider10!=wood ? string_wood();
 play_block(slider12); wind_block(slider1,slider13,slider9);
 
 @sample
-pf_midi_events(); age!=last_press ? (
+level_sample(); age!=last_press ? (
   play_keys(); wind_struck=play==1 || play==3; wind_apart=play && play<4 ? 0.4 : 1;
   // One player slurs on one string. A key on another string sounds together with the held one.
   wind_shift=play==5 || string_of(newest_key())==string_of(line_now);
@@ -149,7 +150,7 @@ loop(pipe_most,
 wind_body(0);
 dry_l=left; dry_r=right; air_tick(); room+=layer_slew*(slider14*0.02-room);
 dry_l+=room*(left-dry_l); dry_r+=room*(right-dry_r); tap_tick();
-spl0=(dry_l+tap_left*0.5)*level; spl1=(dry_r+tap_right*0.5)*level;
+level_out(dry_l+tap_left*0.5,dry_r+tap_right*0.5);
 
 @gfx 604 495
 strcpy(#ui_hint,"CC1 Vibrato    CC11 Bow    CC16 Bite    CC17 Pressure    CC18 Contact");

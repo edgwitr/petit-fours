@@ -32,6 +32,7 @@ import fm.jsfx-inc
 import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
+import level.jsfx-inc
 import layer-voice.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
@@ -40,7 +41,7 @@ out_pin:Right
 
 @init
 // Per voice: 14..26 FM state, 27 note stamp.
-pf_layer_init(slider7,28);
+pf_layer_init(28);
 ops=pf_reserve(16);
 <? layer_defaults(12); ?>
 memset(ops,0,16);
@@ -78,7 +79,7 @@ loop(voices,
 );
 // Asymmetric FM spectra can carry a DC component.
 dc+=pole*(sum-dc);
-spl0=spl1=(sum-dc)*layer_gain;
+level_out(sum-dc,sum-dc);
 
 @gfx 660 568
 ui_begin(660,568,"SUGAR PLUM","FM",0.95,0.68,0.56,0.57,0.22,0.13);

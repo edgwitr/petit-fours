@@ -15,6 +15,7 @@ control(8,"Play",0,0,1,1,"{Open,Harmonic}");
 import math.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
+import level.jsfx-inc
 import bank.jsfx-inc
 import board.jsfx-inc
 import halo.jsfx-inc
@@ -65,7 +66,7 @@ function touch(p) local(v) (
 <? include("pluck-keys.jsfx-inc"); ?>
 sum+=halo_level*halo_read(sum,board_awake);
 board_tick(sum) ? (pluck_turn(); halo_turn(board_awake););
-pluck_out(direct,slider5*0.02,level*0.00012);
+pluck_out(direct,slider5*0.02,0.00012);
 
 @slider
 slider5!=room_size ? (board_shape(0,0,1,slider5); room_size=slider5; built+=1;);

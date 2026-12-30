@@ -17,5 +17,5 @@ function electric_settings() (
 );
 // The magnets hear the string and nothing of the hand or the wood.
 function electric_out(x) (
-  spl0=spl1=level*0.5*x;
+  level_out(0.5*x,0.5*x);
 );

@@ -22,6 +22,7 @@ import generator.jsfx-inc
 import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
+import level.jsfx-inc
 import wavetable.jsfx-inc
 import layer-voice.jsfx-inc
 import layer.jsfx-inc
@@ -38,7 +39,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-pf_layer_init(slider7,16);
+pf_layer_init(16);
 pf_wave_init(pf_midi_end(),0);
 pf_next_cell=wave_raw+2*25*4096;
 table_base=pf_reserve(pf_table_cells()); pf_table_build(table_base); clip_pending=0;

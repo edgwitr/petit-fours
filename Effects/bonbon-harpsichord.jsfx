@@ -13,6 +13,7 @@ control(6,"Level (dB)",-12,-48,0,1,"");
 import math.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
+import level.jsfx-inc
 import bank.jsfx-inc
 import board.jsfx-inc
 import air.jsfx-inc
@@ -59,7 +60,7 @@ function key_build(q,key,near) local(u,hz,stiff,place,long,n,k,f,phi,a,loss,sum)
 function touch(p) (p[6]=0.8+0.3*p[4]*p[4]; dull=slip=1; plucked=slider1==1 ? 2 : slider1==2 ? 3 : 1;);
 <? include("pluck-keys.jsfx-inc"); ?>
 board_tick(sum) ? pluck_turn();
-pluck_out(direct,slider5*0.02,level*0.000055);
+pluck_out(direct,slider5*0.02,0.000055);
 
 @slider
 slider5!=room_size ? (board_shape(0,0,1,slider5); room_size=slider5; built+=1;);

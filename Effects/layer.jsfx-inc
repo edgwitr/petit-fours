@@ -17,5 +17,5 @@ local(p,y,v,latest,u,step) (
     );
     p+=stride;
   );
-  y*layer_gain;
+  y*level;
 );

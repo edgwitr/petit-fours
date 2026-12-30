@@ -19,6 +19,7 @@ import math.jsfx-inc
 import osc.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
+import level.jsfx-inc
 import waveguide.jsfx-inc
 import bank.jsfx-inc
 import board.jsfx-inc
@@ -57,7 +58,7 @@ wind_radiate();
 wind_block(slider9,slider10,slider11);
 
 @sample
-pf_midi_events(); wind_begin_sample();
+level_sample(); wind_begin_sample();
 w=pipes;
 loop(pipe_most,
   w[56] ? (
@@ -84,7 +85,7 @@ loop(pipe_most,
   w+=pipe_size;
 );
 wind_body(0.6*wind_slap); air_tick();
-spl0=left*level; spl1=right*level;
+level_out(left,right);
 
 @gfx 604 376
 strcpy(#ui_hint,"CC1 Vibrato    CC11 Breath    CC16 Tongue    CC17 Reed    CC18 Bore");

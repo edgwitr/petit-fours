@@ -15,6 +15,7 @@ control(8,"Glide (%)",40,0,100,1,"");
 import math.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
+import level.jsfx-inc
 import bank.jsfx-inc
 import board.jsfx-inc
 import strike.jsfx-inc
@@ -29,7 +30,7 @@ out_pin:Right
 @init
 pf_midi_init(16,16,0);
 heads=64; strike_init(heads,0.2,0.000001); strike_banks();
-level_rate=pf_slew(0.01); level=0.013*pf_gain(slider6); stick=0.03;
+stick=0.03;
 skins=pf_reserve(3*voices); memset(skins,0,3*voices); tear=pf_lowpass(2500); edge=pf_lowpass(500); tear_1=tear_2=tear_3=0; grit=pf_lowpass(500); grit_2=pf_lowpass(2500); rustle=sqrt(srate/48000); grain_1=grain_2=grain_3=0;
 membrane_init(heads);
 board_init(48); board_frame(130,1.085,0.02,140,1.2,0.9);
@@ -69,12 +70,11 @@ kettle=slider7*0.01;
 even=14/sqrt(membrane_strike(heads,0.2+0.007*slider2,0.0036))*(1+0.85*kettle^3);
 
 @block
-level_target=0.013*pf_gain(slider6); fall=pf_fall(slider5*0.001); relax=exp(-span/(0.07*srate)); hush=pf_fall(1); mend=10^(-360/20/srate);
-pf_midi_block();
+fall=pf_fall(slider5*0.001); relax=exp(-span/(0.07*srate)); hush=pf_fall(1); mend=10^(-360/20/srate);
+level_block(slider6);
 
 @sample
-pf_midi_events();
-level+=level_rate*(level_target-level);
+level_sample();
 knock=sum=p=0; w=sound; s=skins; ripple=torn=0;
 loop(voices,
   p[0] ? (
@@ -104,7 +104,7 @@ board_tick(knock+0.0001*sum) ? (
     p+=stride; w+=room;
   );
 );
-spl0=(sum+left)*level; spl1=(sum+right)*level;
+level_out(0.013*(sum+left),0.013*(sum+right));
 
 @gfx 604 230
 ui_begin(604,230,"DRUM","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);

@@ -17,6 +17,7 @@ import math.jsfx-inc
 import filter.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
+import level.jsfx-inc
 import bank.jsfx-inc
 import board.jsfx-inc
 import air.jsfx-inc

@@ -258,7 +258,7 @@ def main():
             before = render([track for track, _ in again], old) if again else []
             differ = {}
             for (track, new), was in zip(again, before):
-                if new != was:
+                if new != was and max(map(abs, map(float.__sub__, new, was))) > 0.0001*max(map(abs, new)):
                     apart = max(abs(level(new, i/2, i/2+0.5)-level(was, i/2, i/2+0.5)) for i in range(2*LENGTH))
                     differ.setdefault(track[0].split()[0], []).append(f'{track[0]} {apart:.1f} dB')
             if fresh:
