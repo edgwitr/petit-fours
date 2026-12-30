@@ -12,6 +12,7 @@
 // wind_shares=1 when a new key takes only its share of the players and older keys keep the rest. One player
 // alone then plays each key by itself, except where wind_shift is set. wind_struck=1 when a note is one
 // blow and rings by itself, so nobody stays with its key.
+// wind_rest is how many samples were silent before the last key.
 // pipe_most is how many notes may sound, wind_modes how many modes the body has.
 // wind_players share the keys, wind_loose in percent says how far apart they are, wind_width how wide they sit.
 @init
@@ -45,7 +46,7 @@ function wind_init(lines,factor,room) local(i,w,n) (
     // Neighbours favour opposite bands, so no two instruments of a small section are alike.
     wind_trait(w+89,500*2^(1.2*rand(1)),n%2); wind_trait(w+93,1600*2^(1.2*rand(1)),(n+floor(n*0.5))%2); n+=1; w+=pipe_size;
   );
-  air_rise=pf_slew(0.003); air_dark=pf_lowpass(3500); wind_clock=1; wind_pressed=wind_sounded=-srate; last_press=wind_seats=0;
+  air_rise=pf_slew(0.003); air_dark=pf_lowpass(3500); wind_clock=1; wind_pressed=wind_sounded=-srate; wind_rest=last_press=wind_seats=0;
   wander_rate=wind_pace(pf_lowpass(3)); wander_gain=sqrt(6/wander_rate);
   shiver_rate=wind_pace(pf_lowpass(14)); shiver_gain=unrest*sqrt(6/shiver_rate);
   level=pf_gain(slider6);
@@ -105,7 +106,7 @@ function wind_rested(p) local(w,best,far,x) (
 // A new key takes over everyone who played the last one that is still down. Keys pressed together share the players.
 function wind_press(p) local(q,from,last,n,k,want,busy,w,best,most,chord) (
   chord=wind_clock-wind_pressed<0.03*srate;
-  !chord ? (auto_note(p[1],(wind_clock-wind_sounded)/srate); wind_since=wind_clock-wind_pressed; wind_pressed=wind_clock;);
+  !chord ? (wind_rest=wind_clock-wind_sounded; auto_note(p[1],wind_rest/srate); wind_since=wind_clock-wind_pressed; wind_pressed=wind_clock;);
   p[14]=p[3]; p[15]=wind_clock; from=-1; last=q=0;
   !wind_shares || (wind_players<2 && wind_shift) ? loop(voices,q!=p && key_down(q) && q[14] && q[2]==p[2] && q[15]<wind_pressed && q[3]>last ? (from=q; last=q[3];); q+=stride;);
   from>=0 ? (w=pipes; loop(pipe_most,pipe_held(w) && w[51]==from ? wind_takes(w,p,1); w+=pipe_size;); from[0]=0;);
