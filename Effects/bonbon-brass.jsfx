@@ -96,14 +96,14 @@ loop(pipe_most,
       w[115]=min(steep/period*5.962*k,0.9/(0.61*sqrt(sharp)+0.1));
       // The pressure behind the tongue opens the door for a moment, further the louder the note is.
       flow=w[3]*(1+vibrato_swell*shake); w[26]+=swell*(flow+w[6]*flow^3*exp(-7*w[5])-w[26]);
-      wind_door_set(w,gate*2^(0.4*wind_lips(w)+0.024*(w[9]-50)+0.016*(slider1-50))*(0.1+2.8*(w[26]/max(0.04,1-w[26]))^0.33));
+      wind_door_set(w,gate*2^(0.4*wind_lips(w)+0.024*(w[9]-50)+0.016*(slider1-50))*(0.1+3.1*(w[26]/max(0.04,1-w[26]))^0.55));
     );
     q=w+16; back=0.45*wind_end(w,wind_return(w,0.998*period-w[14]));
     sharp=w[112]; ahead=w[115]; u=turn+min(ahead,w[25]);
     loop(4,k=ahead*exp(sharp*(cos(u)-1)); u=max(turn,min(turn+ahead,u-(u-turn-k)/max(0.08,1+k*sharp*sin(u)))););
     w[25]=u-turn;
     // The lips can only swing so far, so more breath adds less and less.
-    wave=back+1.3*breath/(breath+0.3)*w[113]*(exp(sharp*(cos(u)-1))-w[114]);
+    wave=back+1.2*breath/(breath+0.2)*w[113]*(exp(sharp*(cos(u)-1))-w[114]);
     rush=wind_air(w); pf_send(q,w[0],wave+0.3*rush);
     wave=wind_door(w,w+21,wave);
     wind_out(w,1.6*wave+rush);
@@ -115,7 +115,7 @@ wind_body(0); shock_l=brass_shock(edges,shock_l); shock_r=wind_players>1 ? brass
 kind==2 ? air_behind=1.75*(shock_l+shock_r) : (air_behind=0; left+=shock_l; right+=shock_r;);
 left=brass_spread(spread,left); right=brass_spread(spread+5,right);
 air_tick();
-spl0=left*level*0.63; spl1=right*level*0.63; // As loud as the woodwinds in the same tune.
+spl0=left*level*0.56; spl1=right*level*0.56; // As loud as the woodwinds in the same tune.
 
 @gfx 604 416
 strcpy(#ui_hint,"CC1 Vibrato    CC11 Breath    CC16 Tongue    CC17 Lips    CC18 Bell");
