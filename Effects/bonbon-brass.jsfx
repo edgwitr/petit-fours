@@ -25,7 +25,6 @@ import bank.jsfx-inc
 import board.jsfx-inc
 import auto-cc.jsfx-inc
 import air.jsfx-inc
-import seats.jsfx-inc
 import wind.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
@@ -35,7 +34,7 @@ out_pin:Right
 // The lips open once a period and the bore keeps them in step. On the way to the
 // bell the crest of a loud wave overtakes its foot, which is the brassy edge.
 @init
-unrest=0.1; wind_rush=0.03; wind_chiff=9; one_pipe=1; wind_scoop=0.01; wind_drift=0.8; wind_init(1,1,0.2); wind_ring_2=seat_ring(); swell=pf_slew(0.006);
+unrest=0.1; wind_rush=0.03; wind_chiff=9; one_pipe=1; wind_scoop=0.01; wind_drift=0.8; wind_init(1,1,0.2); swell=pf_slew(0.006);
 edges=pf_reserve(16); memset(edges,0,16); // Left edge and glint, then right.
 spread=pf_reserve(10); memset(spread,0,10); late=tan($pi*1000/srate); late=(late-1)/(late+1);
 vibrato_swell=0.06; vibrato_cents=12;
@@ -82,7 +81,7 @@ wind_block(slider10,slider11,slider12);
 
 @sample
 wind_begin_sample();
-shock_l=shock_r=0; wind_players>1 ? (seat_take(wind_ring_2); shock_l=seat_l; shock_r=seat_r;); w=pipes;
+shock_l=shock_r=0; w=pipes;
 loop(pipe_most,
   w[56] ? (
     // A quiet note swells out of the tongue. A loud one is there at once.
@@ -103,12 +102,12 @@ loop(pipe_most,
     flow=w[3]*(1+vibrato_swell*shake); w[26]+=swell*(flow+w[6]*flow^3*exp(-7*w[5])-w[26]);
     wave=wind_door(w+21,wave,gate*2^(0.4*wind_lips(w)+0.024*(w[9]-50)+0.016*(slider1-50))*(0.1+w[26]/max(0.04,1-w[26])));
     wind_out(w,1.6*wave+rush);
-    wind_players<2 ? shock_l+=wave : seat_send(wind_ring_2,w[42],wave);
+    shock_l+=w[42]*wave; shock_r+=w[43]*wave;
   );
   w+=pipe_size;
 );
 wind_body(0); shock_l=brass_shock(edges,shock_l); shock_r=wind_players>1 ? brass_shock(edges+8,shock_r) : shock_l;
-kind==2 ? (air_behind_l=3.5*shock_l; air_behind_r=3.5*shock_r;) : (air_behind_l=air_behind_r=0; left+=shock_l; right+=shock_r;);
+kind==2 ? air_behind=1.75*(shock_l+shock_r) : (air_behind=0; left+=shock_l; right+=shock_r;);
 left=brass_spread(spread,left); right=brass_spread(spread+5,right);
 air_tick();
 spl0=left*level; spl1=right*level;

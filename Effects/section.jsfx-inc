@@ -2,13 +2,13 @@
 // hall of their own, and hears the beat a little sooner or later. Import bow and play-keys first.
 @init
 // Player: 0 key that they play or -1, 1 its stamp, 2 when they start, 3 when they stop, 4 string in use,
-// 5 its seat, 6 free, 7 vibrato Hz, 8 its depth, 9 ear for the pitch, 10 calm noise, 11 hair,
+// 5 and 6 share left and right, 7 vibrato Hz, 8 its depth, 9 ear for the pitch, 10 calm noise, 11 hair,
 // 12 slur, 13 free, 14 drift of the pitch, 15 slip of this note, 16..31 the key that
 // sounds (22 how fast the finger lets go), 32..47 the one that comes next, copied since its voice may be gone by then.
 function section_init(most) (
   crowd=pf_reserve(48*most); crowd_most=most; memset(crowd,0,48*most);
   string=pf_reserve(2*56*most); path_most=1024; while(path_most<4*srate/(5.7*4)) (path_most*=2;);
-  paths=pf_reserve(4*path_most*most); seat_init(most); section_ring=seat_ring();
+  paths=pf_reserve(4*path_most*most);
   clock=0; bus_l=bus_r=0; players=0; stroke=-1; rested=0.1; // Seconds that a string keeps still before it sleeps.
 );
 function section_family(n) local(i,q,s) (
@@ -31,10 +31,11 @@ function section_family(n) local(i,q,s) (
   body_size=-1; players=head=next=bridge=register=last_press=0; sounded_at=-srate; pressed_at=-srate;
   tap_low=body_low; tap_pitch=pitch; memset(board_state,0,2*modes); memset(board_state_r,0,2*modes);
 );
-function section_seat(count) local(i,q) (
-  players=count; seat_clear(section_ring); seat_place(players,slider9); i=0;
+function section_seat(count) local(i,q,x) (
+  players=count; i=0;
   loop(crowd_most,
-    q=crowd+48*i; q[5]=seats+4*i;
+    q=crowd+48*i; x=pf_seat(i,players,slider9);
+    q[5]=cos(x)*1.4142/sqrt(players); q[6]=sin(x)*1.4142/sqrt(players);
     i>=players ? (q[0]=-1; q[3]=clock;);
     i+=1;
   );
@@ -106,17 +107,17 @@ function section_block() (
   alone ? tremolo_hz=slider15; bow_speed=0.37; play_block(slider12);
   attack_step=1000*turn/slider4; lift=1-exp(-3000*turn/slider5); vibrato=1.2*slider10*0.02*8.98/30*sway;
 );
-function section_tick() local(p,q,s,i,k,f,sum,line) (
+function section_tick() local(p,q,s,i,k,f,line) (
   clock+=1;
   age!=last_press ? (
     play_keys(); p=0; loop(voices,key_down(p) && p[14]!=p[3] ? section_shares(p); p+=stride;); last_press=age;
   );
   p=0; loop(voices,p[0]==4 ? p[0]=0; p+=stride;);
-  seat_next(); seat_take(section_ring); bus_l=seat_l; bus_r=seat_r; q=crowd; s=string; line=paths;
+  bus_l=bus_r=0; q=crowd; s=string; line=paths;
   loop(crowd_most,
     q[0]>=0 && !player_busy(q) ? player_leaves(q);
     q[2] && clock>=q[2] ? player_starts(q);
-    q[11]+=hair_rate*(rand(2)-1-q[11]); grain=q[11]*hair_gain; let_go=q[22]; k=sum=0;
+    q[11]+=hair_rate*(rand(2)-1-q[11]); grain=q[11]*hair_gain; let_go=q[22]; k=0;
     loop(2,
       s[46]<rested ? (
         s[10] && clock>=q[3] ? s[10]=0;
@@ -131,11 +132,10 @@ function section_tick() local(p,q,s,i,k,f,sum,line) (
         f=string_sound(s,line,string_impedance[s[47]]);
         // A string that has rung out rests.
         s[10] || abs(f)>0.0001 ? s[46]=0 : s[46]+=1/srate;
-        sum+=f;
+        bus_l+=q[5]*f; bus_r+=q[6]*f;
       );
       s+=cells; line+=2*path; k+=1;
     );
-    sum!=0 ? seat_send(section_ring,q[5],sum);
     q+=48;
   );
   head=next;
