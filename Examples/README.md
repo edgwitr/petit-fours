@@ -38,7 +38,7 @@
 | [Praeludium](Praeludium.RPP) | Harpsichord | J. S. Bach、平均律クラヴィーア曲集第 1 巻 BWV 847 より〈前奏曲〉。全曲 | 1:33 |
 | [Jubilee](Jubilee.RPP) | Brass 4 台、Drum | 金管合奏とティンパニのためのオリジナル。Trumpet 3 人のファンファーレ、Horn 4 人の歌、全員の旋律、膨らんで断ち切る和音 | 0:32 |
 | [Voliere](Voliere.RPP) | Flute、Oboe 2 台、Clarinet、Saxophone 2 台 | 木管合奏のためのオリジナル。Oboe の独奏、Flute 3 人の変奏、Clarinet 3 人の低い歌、下から上へ受け渡す音階、全員の主題。最後は 1 人ずつ去る | 0:43 |
-| [Romance](Romance.RPP) | Strings 5 台 | 弦楽合奏のためのオリジナル。ゆっくりした旋律、全員のピチカート、スピッカートの上の長い歌、トレモロから長調の和音へ | 1:06 |
+| [Romance](Romance.RPP) | Strings 5 台 | 弦楽合奏のためのオリジナル。ゆっくりした旋律、全員のピチカート、スピッカートの上の長い歌、トレモロから長調の和音へ。最後は弱めずに押し切る | 1:06 |
 | [Fontaine](Fontaine.RPP) | Harp 2 台 | ハープのためのオリジナル。分散和音、グリッサンド、最後はハーモニクス | 0:36 |
 | [Allemande](Allemande.RPP) | Flute | J. S. Bach、無伴奏フルートのためのパルティータ BWV 1013 より〈アルマンド〉前半 | 1:08 |
 | [Capriccio](Capriccio.RPP) | Clarinet | E. Cavallini、カプリッチョ第 4 番。中間部を省いた短縮版 | 1:16 |
