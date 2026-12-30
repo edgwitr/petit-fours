@@ -47,19 +47,23 @@ wind_begin_sample();
 w=pipes;
 loop(pipe_most,
   w[56] ? (
-    wind_tick(w) || at==0 ? wind_loss(w,3000,0.3);
+    wind_tick(w) ? (
+      wind_loss(w,3000,0.3);
+      // How much of the period the blades are shut, and how steeply they open: always equally fast.
+      shut=min(0.4,1/(0.6+period/(0.00052*srate*2^(0.01*(w[10]-50))))); w[112]=1-2*shut;
+      w[113]=min(30,period/(0.0005*srate*sin($pi*shut))); w[114]=cos($pi*shut);
+      wind_door_set(w,3500*(period*440/srate)^-0.60*2^(0.02*(w[9]-50)+0.4*wind_lips(w))*(0.6+0.6*w[3]*(1+vibrato_swell*shake)));
+      // The breath makes an oboe louder, but hardly brighter.
+      w[115]=(1.7+0.022*slider1)*(period*440/srate)^0.5*max(0.001,breath)^-0.2;
+    );
     q=w+16; back=0.3*wind_end(w,wind_return(w,0.998*period-w[14]));
-    // How much of the period the blades are shut, and how steeply they open: always equally fast.
-    shut=min(0.4,1/(0.6+period/(0.00052*srate*2^(0.01*(w[10]-50)))));
-    steep=min(30,period/(0.0005*srate*sin($pi*shut)));
-    gap=pf_soft(steep*(cos($pi*shut)-cos(turn)));
-    wave=back+w[15]*(gap-1+2*shut);
+    gap=pf_soft(w[113]*(w[114]-cos(turn)));
+    wave=back+w[15]*(gap-w[112]);
     pf_send(q,w[0],wave);
-    // The breath makes an oboe louder, but hardly brighter.
-    x=wind_door(w+21,wave,3500*(period*440/srate)^-0.60*2^(0.02*(w[9]-50)+0.4*wind_lips(w))*(0.6+0.6*w[3]*(1+vibrato_swell*shake)));
+    x=wind_door(w,w+21,wave);
     // Small holes hold back what is slower than about 1200 Hz, so the first partial of a low note is weak.
     w[25]+=small*(x-w[25]); x-=0.85*w[25];
-    wind_out(w,breath^0.8*(1.7+0.022*slider1)*(period*440/srate)^0.5*x+2.5*wind_air(w)*(1+gap));
+    wind_out(w,breath*w[115]*x+2.5*wind_air(w)*(1+gap));
   );
   w+=pipe_size;
 );

@@ -12,6 +12,7 @@ out_pin:Left
 out_pin:Right
 
 @init
+ext_tail_size=-1;
 // 4x polyphase FIR. The shared dry path is delayed by 16 host samples.
 pdc_delay=<? printf("%d",current[3]); ?>;
 pdc_bot_ch = 0;

@@ -321,6 +321,41 @@ Bonbon の全音源を並べ、同じ役割の処理と、音源ごとに足し�
 - 弱い低音の偶数倍音は、まだ録音より約 11 dB 強い。
 - 互換性: つまみと保存値は変わらないが、Clarinet の音色は変わる。
 
+## 全体の負荷の見直し（2026-12-30）
+
+107 製品すべての負荷を同じ演奏で測り、重い順に原因を調べた。共有部品の側で直し、製品ごとの例外は足していない。
+
+- **ゆっくり変わるものは、ゆっくり計算する。** 奏者の息や唇、変調の行列、フィルターの係数を毎サンプル求め直していた。管楽器は約 3 kHz、Palmier と Shortcake は約 6 kHz に落とした。管楽器と Palmier では音量に関わる値の間を直線でつなぐ。Shortcake は全体の音量とフィルターをつなぐ。[wind](Effects/wind.jsfx-inc)、[osc](Effects/osc.jsfx-inc)、[poly](Effects/poly.jsfx-inc)
+- **まとめて計算できるものは REAPER の組み込み関数に渡す。** 振動を進める計算を `convolve_c`、弦の波を読む補間を `mem_multiply_sum` に替えた。[bank](Effects/bank.jsfx-inc)、[bow](Effects/bow.jsfx-inc)
+- **作り直さず、合わせ直す。** Drum の Glide とベンドは、音程が動くたびに振動の表を全部作っていた。鳴っている振動の速さだけを変える。[strike](Effects/strike.jsfx-inc)
+- **同じ和を 1 度で済ませる。** 左右別に鳴る合奏の胴は、向きごとの 8 回の和を左右 1 回ずつにした。Baklava の 16 倍音は、三角関数 16 回から 2 回になった。Sugar Plum は聞こえないオペレーターの正弦を省く。[board](Effects/board.jsfx-inc)、[additive](Effects/additive.jsfx-inc)、[fm](Effects/fm.jsfx-inc)
+- **無音の間は REAPER に休ませる。** 自前の休止を足さず、`ext_tail_size=-1` で本体の自動休止に対応した。プロジェクト側の設定が必要なので、[ガイド](Guide.md#負荷を減らす)に手順を書き、デモでは入れた。
+
+| 製品 | 前 (%) | 後 (%) |
+| --- | ---: | ---: |
+| Bonbon Strings | 36.1 | 25.6 |
+| Bonbon Brass | 27.5 | 13.3 |
+| Bonbon Flute | 23.7 | 11.7 |
+| Baklava | 23.1 | 8.7 |
+| Palmier | 21.1 | 10.2 |
+| Bonbon Saxophone | 20.4 | 12.2 |
+| Bonbon Harp | 19.7 | 15.8 |
+| Bonbon Drum | 19.2 | 8.3 |
+| Bonbon Hat | 18.0 | 13.7 |
+| Bonbon Harpsichord | 17.2 | 12.3 |
+| Bonbon Guitar | 15.8 | 10.5 |
+| Bonbon Cymbal | 15.7 | 11.0 |
+| Bonbon Clarinet | 15.1 | 7.6 |
+| Bonbon Piano | 14.9 | 11.0 |
+| Bonbon Oboe | 14.5 | 7.0 |
+| Lava Cake | 9.7 | 9.6 |
+| Shortcake | 8.9 | 5.1 |
+| Sugar Plum | 8.8 | 7.7 |
+
+- 48 kHz、512 サンプル、4 音同時（打楽器は 8 ビート）の演奏中。1 コアの実時間に対する割合の中央値で、測るたびに数ポイント動く。Lava Cake は真空管 3 段のオーバーサンプリングが負荷の本体で、下げる余地が小さいため変えていない。
+- 前後の書き出しの差は、独奏の管で各帯域 ±0.3 dB 以内。管の合奏は揺れの乱数が変わるので 6 回の平均で比べ、±0.5 dB 以内。Trumpets だけ 4 kHz より上が −1.8 dB、125 Hz の帯域が −2.0 dB。独奏の弦、撥弦、鍵盤、打楽器、Baklava は一致し、Kettle の帯域差が 0.2 dB 以内。合奏の弦は乱数が変わる。6 回の平均で全体の音量差は 0.3 dB 以内。Palmier は変調を深くかけても差が元の音より 39 dB 以上小さい。
+- 計算を休んだ時間の分だけ LFO の位相がずれるので、自動休止を入れると Doughnut などは再生ごとに揺れの位置が変わる。
+
 ## 生楽器の負荷と胴の統合（2026-12-29）
 
 - 旧音を守るために残した非効率を、生楽器すべてで点検した。負荷の中心は音源ごとの差ではなく、どの楽器にもある胴だった。左右の耳のために同じ振動を 2 組持ち、擦弦は胴をスクリプトで 1 個ずつ毎サンプル進め、Piano と撥弦は同じ響板の法則を別々のコードで持っていた。

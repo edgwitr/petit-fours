@@ -57,7 +57,7 @@ function bar_build(w,hz) local(q,k,f,phi,mass,loss,rad) (
   );
   phi=cos(1.5*$pi*place); rad=1.3*tube*hz/(1+hz/900);
   bank_mode(q,k,hz,own*(hz/392)^steep*(1+0.8*tube)/long+8.7*hz/5,-phi*rad,0,0);
-  w[14]=hz;
+  strike_tuned(w,hz);
 );
 function bar_strike(p,w) local(v,hz,e) (
   w[1][0]=bars; strike_start(p,w,w[1],p[1]);
@@ -97,7 +97,7 @@ board_tick(knock) ? (
   loop(voices,
     p[0] ? (
       strike_next(p,w,fall);
-      abs(pf_hz(p[1]+pf_bend(p[2]))-w[14])>0.01 ? bar_build(w,pf_hz(p[1]+pf_bend(p[2])));
+      strike_follow(w,pf_hz(p[1]+pf_bend(p[2])));
     );
     p+=stride; w+=room;
   );

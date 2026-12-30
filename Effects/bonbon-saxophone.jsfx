@@ -72,8 +72,19 @@ wind_begin_sample();
 w=pipes; g=throats;
 loop(pipe_most,
   w[56] ? (
-    hit=wind_tick(w); hit ? finger(g,w[57],pf_pitch(w+56)*srate);
-    hit || at==0 ? (wind_players>1 && wind_ground ? wind_leads(w); wind_loss(w,2500,0.98););
+    wind_tick(w) ? (
+      wind_new ? finger(g,w[57],pf_pitch(w+56)*srate);
+      wind_players>1 && wind_ground ? wind_leads(w);
+      wind_loss(w,2500,0.98);
+      // A high note leaves the rattle less time in each swing.
+      w[112]=0.01*w[10]*min(1,period*200/srate)^0.5;
+      // The jaw that makes the vibrato opens and shuts the tone far more than it bends the pitch.
+      wind_door_set(w,13500*sqr(w[3])*2^(0.02*(slider10-50)+0.4*wind_lips(w)+2.5*pf_soft(1.5*shake)));
+      w[113]=0.55*sqrt(breath);
+      // The edge of a low note is there at once, its ground takes a while to fill the horn. Blown softly, all of it does.
+      w[114]=(1-0.6*w[31])*exp(-14*w[5])/(1+(size*srate/(period*230))^6); w[115]=1-0.8*w[114]*max(0,1-1.5*w[3]);
+      g[8]+=wind_lead*(g[16]-g[8]); g[9]+=wind_lead*(g[17]-g[9]); g[12]+=wind_lead*(g[18]-g[12]); g[13]+=wind_lead*(g[19]-g[13]);
+    );
     // The growl is a rattle in the player's throat, some thirty times a second on every note and
     // on every horn. It is uneven, and so is each swing of the reed under it.
     g[0]+=rag_rate*(air-g[0]); g[1]+=g[4]*(1+6*g[0])/srate; g[1]>=1 ? (g[1]-=1; g[2]=1+0.5*air;);
@@ -85,8 +96,7 @@ loop(pipe_most,
     back=wind_return(w,max(2,period-w[26]-w[14]-reed_lag));
     // Air leaks out until the pads have closed.
     back=-0.98*wind_end(w,back)*(1-0.5*min(1,wind_pad));
-    // A high note leaves the rattle less time in each swing.
-    grip=0.01*w[10]*min(1,period*200/srate)^0.5;
+    grip=w[112];
     // The rattle spares the breath and the mouth, so the ground of the note stands still. It moves
     // the gap of the reed and the waves in the mouthpiece, which tears only the upper partials.
     tip=-0.89*pf_path(w+23,w[0]+path_size,max(2,w[26]*(1+0.3*grip*rough)),period);
@@ -101,17 +111,13 @@ loop(pipe_most,
     wind_reed(w,press,back+tip,1.28+grip*(0.85*voiced+0.4*rough)+0.006*(100-w[9]),reed);
     pf_send(q,w[0],w[22]-back+0.5*wind_slap); pf_send(w+23,w[0]+path_size,w[22]-tip);
     // What rings inside the pipe gets out. Blown softly, the wave loses its edges.
-    // The jaw that makes the vibrato opens and shuts the tone far more than it bends the pitch.
-    x=wind_door(g+20,w[22]-0.5*tip,13500*sqr(w[3])*2^(0.02*(slider10-50)+0.4*wind_lips(w)+2.5*pf_soft(1.5*shake)));
+    x=wind_door(w,g+20,w[22]-0.5*tip);
     // The husk of the tone: air hisses where it squeezes past the reed, the faster the louder,
     // so the hiss beats with the note instead of lying beside it.
-    x=x*0.55*breath^1.5+wind_rush*breath*min(1,1.5*breath*size)*w[28]*(w[29]-g[5])*max(0,drop)^2;
-    g[8]+=layer_slew*(g[16]-g[8]); g[9]+=layer_slew*(g[17]-g[9]); g[12]+=layer_slew*(g[18]-g[12]); g[13]+=layer_slew*(g[19]-g[13]);
+    x=x*breath*w[113]+wind_rush*breath*min(1,1.5*breath*size)*w[28]*(w[29]-g[5])*max(0,drop)^2;
     x+=wind_color(g+8,x)+wind_color(g+12,x);
-    // The edge of a low note is there at once, its ground takes a while to fill the horn. Blown softly, all of it does.
-    late=(1-0.6*w[31])*exp(-14*w[5])/(1+(size*srate/(period*230))^6);
     g[7]+=min(1,24/period)*(x-g[7]);
-    wind_out(w,(x-late*g[7])*(1-0.8*late*max(0,1-1.5*w[3])));
+    wind_out(w,(x-w[114]*g[7])*w[115]);
   );
   w+=pipe_size; g+=24;
 );

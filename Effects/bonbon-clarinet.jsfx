@@ -62,7 +62,10 @@ w=pipes;
 loop(pipe_most,
   w[56] ? (
     // The highest notes open more holes near the reed, so the pipe still holds the note itself.
-    wind_tick(w) || at==0 ? holes_set(w,max(850*2^(0.02*w[10]-1),2.1*srate*w[2]));
+    wind_tick(w) ? (
+      holes_set(w,max(850*2^(0.02*w[10]-1),2.1*srate*w[2]));
+      w[112]=(0.42+0.54*breath^1.75)*(0.75+0.005*slider1)*min(1,breath*60);
+    );
     q=w+16;
     // Closed end: the wave returns inverted after half a period.
     x=wind_return(w,max(2,0.5*period-w[14]-0.3-(1.4-0.85*breath*breath)*min(srate/48000,1100*period/48000)));
@@ -70,7 +73,7 @@ loop(pipe_most,
     // it would hold a low note on its third partial, a twelfth too high.
     w[32]>0 ? x*=1-min(1,abs(log(w[33]/w[30])))*4*w[32]*(1-w[32]);
     back=-0.985*holes_turn(w,x);
-    press=min(1.1,(0.42+0.54*breath^1.75)*(0.75+0.005*slider1)*min(1,breath*60))+0.004*breath*air+0.06*start;
+    press=min(1.1,w[112])+0.004*breath*air+0.06*start;
     wind_reed(w,press,2*back,0.2+0.004*(100-w[9]),w[15]);
     pf_send(q,w[0],back+flow+wind_air(w)+wind_slap);
     // Whoever blows harder also bites harder, so the reed shuts at a higher pressure and all grows.

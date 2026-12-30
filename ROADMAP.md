@@ -81,7 +81,7 @@
 - [x] [Bonbon Snare](DEVELOPMENT-HISTORY.md#bonbon-snare2026-12-28) は「史上最高傑作」の評価で完了。37 番のクローズドリムショットも試聴に合格。
 - [x] [Bonbon Hat](DEVELOPMENT-HISTORY.md#bonbon-hat2026-12-28) は 12 回の試聴で合格。録音にある、シンバル本体が揺れることによる数 Hz の大きなうねりは、必要になったら加える。
 - [x] [Bonbon Cymbal](DEVELOPMENT-HISTORY.md#bonbon-cymbal2026-12-28) はライドとクラッシュが試聴で合格。気になる点が出たら直す。
-- [ ] 旧音を守るために残した非効率な実装を見直す。[胴の統合](DEVELOPMENT-HISTORY.md#生楽器の負荷と胴の統合2026-12-29)で生楽器の負荷は下がった。試聴で確かめる。次は Hat と Cymbal の振動の読み出し。
+- [ ] 旧音を守るために残した非効率な実装を見直す。[胴の統合](DEVELOPMENT-HISTORY.md#生楽器の負荷と胴の統合2026-12-29)で生楽器の、[全体の見直し](DEVELOPMENT-HISTORY.md#全体の負荷の見直し2026-12-30)でシンセも含めた負荷は下がった。変わった管と弦の合奏を試聴で確かめる。残りで大きいのは、合奏の弦の本数と、Hat・Harp の振動の読み出し。振動を区間の中央で持って前後を 1 度に読めば半分になるが、閉じた Hat で −37 dB の誤差が出る。
 - [ ] `tests/scores.py` は初期のデモしか知らず、譜面を外から取り込んだデモが増えてから失敗したままになっている。対象を見直す。
 - [x] [Bonbon Harp](DEVELOPMENT-HISTORY.md#bonbon-harp2026-12-29) は完璧の評価。
 - [x] [Bonbon Strings](DEVELOPMENT-HISTORY.md#bonbon-strings2026-12-29) は合格。

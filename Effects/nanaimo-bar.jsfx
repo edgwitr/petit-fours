@@ -16,6 +16,7 @@ out_pin:Left
 out_pin:Right
 
 @init
+ext_tail_size=-1;
 memset(0,0,<? printf("%d",current[2]); ?>);
 slew=pf_slew(0.008); first=1;
 

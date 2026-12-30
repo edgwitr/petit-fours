@@ -51,7 +51,7 @@ function head_build(w,hz) local(q,k,f,phi,mass,loss,rad,root) (
     f<0.45*srate ? bank_mode(q,k,f,loss,phi*rad,phi/(rad*mass*2*$pi*f),0) : bank_mode(q,k,100,1000,0,0,0);
     k+=1;
   );
-  w[14]=hz;
+  strike_tuned(w,hz);
 );
 function drum_hz(p,w) (pf_hz(p[1]+pf_bend(p[2])+w[12]););
 function drum_strike(p,w) local(v) (
@@ -99,7 +99,7 @@ board_tick(knock+0.0001*sum) ? (
     p[0] ? (
       strike_next(p,w,fall);
       // The pitch falls once the stick is off. Moving the skin under it would kick it.
-      !w[2] ? (w[12]*=relax; hz=drum_hz(p,w); abs(hz/w[14]-1)>0.0007 ? head_build(w,hz););
+      !w[2] ? (w[12]*=relax; strike_follow(w,drum_hz(p,w)););
     );
     p+=stride; w+=room;
   );

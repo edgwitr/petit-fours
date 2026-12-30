@@ -5,11 +5,13 @@ function pf_additive_damping(percent) (exp(-percent*0.03/srate););
 function pf_additive_weight(harmonic,level,tilt) (
   level*harmonic^(tilt/6.0206);
 );
-function pf_additive_tick(v,weights,step,trigger,damping,even) local(i,amp,tone) (
+// Each harmonic follows from the two below it, so the sample takes one sine and one cosine.
+function pf_additive_tick(v,weights,step,trigger,damping,even) local(i,amp,tone,now,last,turn,next) (
   trigger ? v[1]=1;
-  i=0; amp=1; tone=0;
+  i=last=tone=0; amp=1; now=pf_lfo_sine(v[0],0); turn=2*pf_lfo_cosine(v[0]);
   step>0 ? loop(min(16,floor(0.5/step)),
-    tone+=weights[i]*(i&1 ? even : 1)*amp*pf_lfo_sine(v[0]*(i+1),0)*min(1,(0.5-step*(i+1))*20);
+    tone+=weights[i]*(i&1 ? even : 1)*amp*now*min(1,(0.5-step*(i+1))*20);
+    next=turn*now-last; last=now; now=next;
     amp*=v[1]; i+=1;
   );
   v[0]=pf_lfo_tick(v[0],step);

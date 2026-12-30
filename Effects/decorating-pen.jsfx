@@ -26,7 +26,6 @@ out_pin:A Right
 @init
 pf_midi_init(8,16,0);
 points=pf_reserve(8);
-ext_tail_size=-1;
 @block
 pf_midi_block();
 duration=idx=0;

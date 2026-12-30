@@ -73,12 +73,12 @@ function hat_build() local(k,hz,c,gain,touch,scale) (
     bank_mode(q,k,min(hz,0.46*srate),60/(between(ring_time,c,8)*2^(0.7*scatter(k,5)-0.35))/ring,gain,touch,0);
     k+=1;
   );
-  memcpy(ringing,q[1]+span*2*modes,2*modes); foot_was=-1;
+  memcpy(ringing,q[5]+modes,2*modes); foot_was=-1;
 );
 // Between the plates every swing also loses to the other plate, and so does the rattle. Shut
 // plates stop the lowest and the highest swings first.
 function foot_set() local(k,row,loss,hold,c,a) (
-  foot_was=wide; dull_fall=sharp_fall=pf_fall(0.02+1.1*wide*wide*wide); row=q[1]+span*2*modes; loss=between(smother,5*wide,5); hole_set(); k=0;
+  foot_was=wide; dull_fall=sharp_fall=pf_fall(0.02+1.1*wide*wide*wide); row=q[5]+modes; loss=between(smother,5*wide,5); hole_set(); k=0;
   loop(modes,
     hold=exp(-0.11513*span/srate*10^(loss-0.16*place[k]*(place[k]<0 ? 4+4*shut : 1-1.2*shut*sqr(sqr(place[k])))));
     row[0]=hold*ringing[2*k]; row[1]=hold*ringing[2*k+1]; row+=2; k+=1;

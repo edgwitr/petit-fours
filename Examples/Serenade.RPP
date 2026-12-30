@@ -1,4 +1,5 @@
 <REAPER_PROJECT 0.1 "7.35" 0
+  AUTOBYPASS 1 -90
   TEMPO 108 4 4
   <TRACK
     LAYOUTS "Waffle" "Waffle"

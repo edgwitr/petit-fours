@@ -60,7 +60,6 @@ selected=max(1,min(model[1],selected));
 rebind=1; revision+=1;
 tail_decay=pf_env_release(5);
 slew=pf_slew(0.008); gain=pf_gain(slider1);
-ext_tail_size=-1;
 
 @serialize
 tir_file();

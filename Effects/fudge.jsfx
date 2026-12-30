@@ -15,6 +15,7 @@ out_pin:Left
 out_pin:Right
 
 @init
+ext_tail_size=-1;
 ext_gr_meter=0;
 gr=0;
 smooth=pf_slew(0.008);

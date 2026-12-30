@@ -18,10 +18,11 @@ function stray(y,by) local(re,keep) (
 );
 
 // Bank: 0 modes, 1 rows (span+1) x modes x (im,re), 2 input weights modes x 2 x span,
-// 3 instant response, 4 hammer response, 5 hammer weights, 6 free for the host.
+// 3 instant response, 4 hammer response, 5 hammer weights, 6 and 7 free for the host.
+// Behind the hammer weights stand the turn over one span (re,im), the pitch as an angle per sample and what is left after it.
 function bank_room(q,modes) (
   q[1]=pf_reserve((span+1)*2*modes); q[2]=pf_reserve(2*span*modes);
-  q[3]=pf_reserve(span); q[4]=pf_reserve(span); q[5]=pf_reserve(modes);
+  q[3]=pf_reserve(span); q[4]=pf_reserve(span); q[5]=pf_reserve(5*modes);
 );
 function bank_clear(q,modes) (q[0]=modes; memset(q[3],0,span); memset(q[4],0,span););
 // hz, loss in dB per second, gain at the output, gain at the hammer relative to it.
@@ -34,17 +35,26 @@ function bank_mode(q,m,hz,loss,gain,touch,speed) local(r,c,s,re,im,t,k,row,kern,
     a=gain*(speed ? -im : re); b=gain*(speed ? re : im);
     k>1 ? (kern[span+1-k]=a; kern[2*span+1-k]=b;);
     k>0 && k<=span ? (q[3][span-k]+=b; q[4][span-k]+=touch*b;);
+    k==span ? (t=q[5]+q[0]+2*m; t[0]=re; t[1]=im;);
     t=re*c-im*s; im=re*s+im*c; re=t; k+=1;
   );
-  q[5][m]=touch;
+  q[5][m]=touch; (q[5]+3*q[0])[m]=2*$pi*hz/srate; (q[5]+4*q[0])[m]=r;
 );
-function bank_turn(q,state,live) local(turn,re,im) (
-  turn=q[1]+span*2*q[0];
-  loop(live,
-    re=state[0]; im=state[1];
-    state[0]=re*turn[1]-im*turn[0]; state[1]=re*turn[0]+im*turn[1];
-    state+=2; turn+=2;
+// Turns a row of (re,im) by another. convolve_c takes an even count that crosses no 65536 cells.
+function turn_row(row,by,count) local(n,re,im) (
+  while(count>0) (
+    n=2*floor(min(count,0.5*(65536-max(row%65536,by%65536)))*0.5);
+    n>0 ? convolve_c(row,by,n) : (n=1; re=row[0]; im=row[1]; row[0]=re*by[0]-im*by[1]; row[1]=re*by[1]+im*by[0];);
+    count-=n; row+=2*n; by+=2*n;
   );
+);
+function bank_turn(q,state,live) (turn_row(state,q[5]+q[0],live););
+// Moves all pitches together from where bank_mode put them. Only what already rings follows: build anew before a blow.
+function bank_tune(q,ratio) local(k,n,a,r,row,by) (
+  n=q[0]; by=q[5]+n; k=0;
+  loop(n,a=ratio*(by+2*n)[k]; r=(by+3*n)[k]; by[2*k]=r*cos(a); by[2*k+1]=-r*sin(a); k+=1;);
+  row=q[1]; loop(span,memcpy(row+2*n,row,2*n); row+=2*n; turn_row(row,by,n););
+  loop(n,by[0]=row[1]; by[1]=row[0]; by+=2; row+=2;);
 );
 function bank_drive(q,state,input) local(kern) (
   kern=q[2];

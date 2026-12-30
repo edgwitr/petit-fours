@@ -12,6 +12,7 @@ out_pin:Left
 out_pin:Right
 
 @init
+ext_tail_size=-1;
 slew=pf_slew(0.008);
 hz=slider1; db=slider2; quality=slider3;
 @sample
