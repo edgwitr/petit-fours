@@ -90,6 +90,7 @@
 - [x] [Flute の独奏](DEVELOPMENT-HISTORY.md#flute-の独奏を作り直す2026-12-29)を、倍音が別々に揺れるように作り直した。試聴で「すごくよくなった」。スネアのように聞こえたタンギングの音も直した。
 - [ ] [Bonbon EPiano](DEVELOPMENT-HISTORY.md#bonbon-epiano2026-12-29)（Tine と Reed）は合格。残りはデモ曲。ハンマーダルシマーは見送り。
 - [x] [共通化と個別調整の点検](DEVELOPMENT-HISTORY.md#共通化と個別調整の点検2026-12-29)は合格。
+- [ ] [合奏の席](DEVELOPMENT-HISTORY.md#合奏の席2026-12-30)は実装済み。空間感の試聴待ち。
 - [ ] [Cello の噛みと引き継ぎ](DEVELOPMENT-HISTORY.md#cello-の噛みと引き継ぎ2026-12-26)は、CC なしの PreludePlain で目標の 70 点。全 CC の Prelude は採点待ち。
 - [ ] [Violin・Viola](DEVELOPMENT-HISTORY.md#独奏曲と擦弦の音量差2026-12-26) は Bourree と Sarabande で試聴する。Viola は実録がなく、胴の特性は推定。音量を揃える仕組みが良ければ Cello にも使う。
 

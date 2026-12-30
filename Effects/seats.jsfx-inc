@@ -1,0 +1,22 @@
+// A place for each player of a section. The sound reaches the nearer ear sooner and stronger, so
+// everybody is heard from somewhere else. All sit equally far away: players in tune with each other
+// would cancel if some were heard milliseconds later. Import math first, call seat_init in @init and
+// seat_place when the seats change. The walls belong to air.jsfx-inc.
+@init
+// Seat: 0 and 2 how far ahead in the ring for the left and the right ear, 1 and 3 their shares.
+function seat_init(most) (seat_size=1; while(seat_size<0.001*srate+2) (seat_size*=2;); seat_mask=2*seat_size-1; seat_at=0; seats=pf_reserve(4*most););
+function seat_ring() (pf_reserve(2*seat_size););
+function seat_clear(ring) (memset(ring,0,2*seat_size););
+// The ears are 0.3 metres apart, like a pair of microphones.
+function seat_place(count,width) local(i,t,a,late) (
+  i=0; t=seats;
+  loop(count,
+    a=pf_seat(i,count,width); late=0.3*sin(a-$pi*0.25)/343*srate;
+    t[0]=2*floor(1.5+max(0,late)); t[2]=2*floor(1.5+max(0,-late))+1;
+    t[1]=cos(a)*1.4142/sqrt(count); t[3]=sin(a)*1.4142/sqrt(count); i+=1; t+=4;
+  );
+);
+function seat_send(ring,t,x) (ring[(seat_at+t[0])&seat_mask]+=t[1]*x; ring[(seat_at+t[2])&seat_mask]+=t[3]*x;);
+// Once per sample, before anybody sends: go on, then take both ears out of each ring.
+function seat_next() (seat_at=(seat_at+2)&seat_mask;);
+function seat_take(ring) (ring+=seat_at; seat_l=ring[0]; seat_r=ring[1]; ring[0]=ring[1]=0;);

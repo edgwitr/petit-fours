@@ -27,6 +27,7 @@ import bank.jsfx-inc
 import board.jsfx-inc
 import auto-cc.jsfx-inc
 import air.jsfx-inc
+import seats.jsfx-inc
 import wind.jsfx-inc
 import panel.jsfx-inc
 in_pin:none

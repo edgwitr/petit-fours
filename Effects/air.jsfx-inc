@@ -4,8 +4,8 @@
 @init
 // Path: 0 delay, 1 step of the delay, 2 and 3 sway, 4 gain left, 5 gain right, 6 shortest delay.
 function air_init(amount) local(i,t,w,g) (
-  air_paths=10; air_size=ceil(0.08*srate); air_line=pf_reserve(air_size); memset(air_line,0,air_size);
-  air_path=pf_reserve(8*air_paths); memset(air_path,0,8*air_paths); air_at=air_turn=air_behind=0; air_left=air_size;
+  air_paths=10; air_size=ceil(0.08*srate); air_line=pf_reserve(2*air_size); memset(air_line,0,2*air_size);
+  air_path=pf_reserve(8*air_paths); memset(air_path,0,8*air_paths); air_at=air_turn=air_behind_l=air_behind_r=air_wide=0; air_left=air_size;
   air_slow=1-exp(-2*$pi*1.6*32/srate); air_loose=0.00022; air_sway=air_loose*srate*2.4/sqrt(air_slow);
   i=0; w=air_path; t=0.0019;
   loop(air_paths,
@@ -25,14 +25,16 @@ function air_db(hz) local(w,g,t,lr,li,rr,ri) (
   );
   10*log10(0.5*(lr*lr+li*li+rr*rr+ri*ri));
 );
-// Adds the detours to left and right. What a player sends away from the listener goes into air_behind,
-// and only its detours are heard. air_left counts down once nothing louder than -110 dB
+// Adds the detours to left and right. What a player sends away from the listener goes into air_behind_l
+// and air_behind_r, and only its detours are heard. air_left counts down once nothing louder than -110 dB
 // comes in. At 0 the last detour has passed, and a host whose own swings are heard may rest too.
-function air_tick() local(w,d,k,x) (
+function air_tick() local(w,d,k,x,l,r,side,line) (
   abs(left)+abs(right)>0.000003 ? air_left=air_size;
   air_left>0 ? (
   air_left-=1;
-  air_line[air_at]=0.5*(left+right)+air_behind; w=air_path;
+  // One player is one source. With air_wide=1 the walls hear the left and the right of a section apart.
+  l=left+air_behind_l; r=right+air_behind_r; x=0.5*(1-air_wide)*(l-r);
+  air_line[2*air_at]=l-x; air_line[2*air_at+1]=r+x; w=air_path; side=0;
   air_turn==0 ? loop(air_paths,
     w[2]+=air_slow*(rand(2)-1-w[2]); w[3]+=air_slow*(w[2]-w[3]);
     w[1]=(w[6]+max(-0.7*w[6],air_sway*w[3])-w[0])/32; w+=8;
@@ -40,8 +42,8 @@ function air_tick() local(w,d,k,x) (
   air_turn=(air_turn+1)%32; w=air_path;
   loop(air_paths,
     w[0]+=w[1]; d=air_at-w[0]; d<0 ? d+=air_size; k=floor(d);
-    x=air_line[k]; x+=(d-k)*(air_line[k+1>=air_size ? 0 : k+1]-x);
-    left+=w[4]*x; right+=w[5]*x; w+=8;
+    line=air_line+((side+1)&2 ? 1 : 0); x=line[2*k]; x+=(d-k)*(line[k+1>=air_size ? 0 : 2*k+2]-x);
+    left+=w[4]*x; right+=w[5]*x; w+=8; side+=1;
   );
   air_at=air_at+1>=air_size ? 0 : air_at+1;
   );
