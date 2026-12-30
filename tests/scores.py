@@ -266,7 +266,6 @@ compass=part([[(0,3,a,48),(4,4,a,103),(9,1.6,a+2,70),(11,4,a+3,85)]
      (8,6,(33,52,59,60,67,76,81),80)]],roll=26,pedal=[(136,142)])
 scores={'Compass': [compass], 'Inlay': inlay, 'Facets': facets,
         'Prelude': [prelude()],
-        'BowStudy': [prelude()],
         'Arco': strings,
         'Rosin': rosin,
         'Nocturne': nocturne,

@@ -60,7 +60,7 @@ size=slider9==2 ? 2 : slider9 ? 4/3 : 1; wind_ground=slider9 ? 1400/size : 0; gr
 wind_rush=0.0000026*slider11*slider11/size^1.2;
 slider9!=kind ? (
   kind=slider9;
-  slider9==2 ? mem_set_values(curve,-12,-4,-2,-9,-4,15,14,-3,-2) : slider9 ? mem_set_values(curve,9,-1,-6,12,-10,14,2,14,5) : mem_set_values(curve,0,0,-1,11,4,11,4,-16,-13);
+  slider9==2 ? mem_set_values(curve,-12,-3,2,-6,-10,16,14,-3,-2) : slider9 ? mem_set_values(curve,8,-1,-6,13,-13,12,1,13,4) : mem_set_values(curve,0,0,-1,11,4,11,4,-16,-13);
   wind_radiate();
 );
 
