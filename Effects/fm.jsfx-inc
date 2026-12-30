@@ -5,7 +5,7 @@ function pf_fm_route(operator,destination) (
   min(operator,max(0,floor(destination+0.5)));
 );
 function pf_fm_tick(v,ops,step,trigger,depth,feedback)
-local(bus,i,freq,mod,value) (
+local(bus,i,freq,level,value) (
   // Retrigger envelopes and D feedback without interrupting phase.
   trigger ? (memset(v+4,1,4); v[8]=0;);
   bus=v+9;
@@ -13,9 +13,10 @@ local(bus,i,freq,mod,value) (
   i=3;
   loop(4,
     freq=step*ops[i];
-    mod=i==3 ? feedback*v[8] : bus[i+1];
-    value=pf_lfo_sine(v[i],0)*ops[4+i]*v[4+i]*min(1,max(0,(0.5-freq)*20));
-    v[i]=pf_lfo_tick(v[i],freq+step*depth*mod);
+    // An operator that is down or has died away only keeps its phase.
+    level=ops[4+i]*v[4+i];
+    value=level>0.00001 && freq<0.5 ? pf_lfo_sine(v[i],0)*level*min(1,(0.5-freq)*20) : 0;
+    v[i]=pf_lfo_tick(v[i],freq+step*depth*(i==3 ? feedback*v[8] : bus[i+1]));
     v[4+i]*=ops[8+i];
     i==3 ? v[8]=value;
     bus[ops[12+i]]+=value;

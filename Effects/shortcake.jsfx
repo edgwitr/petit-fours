@@ -31,10 +31,11 @@ out_pin:Left
 out_pin:Right
 
 @init
-// Common MIDI slots plus phases 6..8, filter 9..10, drift segments 14..19.
-pf_midi_init(8,20,0);
+// Common MIDI slots plus phases 6..8, filter 9..10, drift segments 14..19. What moves slowly is worked out
+// once in `turns` samples: 20..22 cycles per sample, 23 filter with 24 its change per sample, 25 note stamp.
+pf_midi_init(8,26,0); turns=max(4,floor(srate/6000)); at=-1;
 motion_phase=vib_phase=initialized=0;
-smooth=pf_slew(0.006);
+smooth=pf_slew(0.006/turns);
 
 // Independent random endpoints. Smoothstep joins segments with zero slope.
 function sprout_drift(q,step) local(t) (
@@ -47,8 +48,8 @@ function sprout_drift(q,step) local(t) (
 
 @block
 pf_midi_block();
-inc=pf_lfo_sync(tempo,slider13);
-vib_step=pf_lfo_step(5);
+inc=turns*pf_lfo_sync(tempo,slider13);
+vib_step=turns*pf_lfo_step(5);
 kind=slider1==0 ? 3 : slider1==1 ? 4 : 2;
 // Match pulse RMS to saw/triangle. Sub has a comparable level at full blend.
 wave_gain=kind==4 ? 0.58 : 1;
@@ -71,49 +72,57 @@ amount=slider14*0.01;
 );
 
 @sample
-pf_midi_sample(smooth);
-vib_phase=pf_lfo_tick(vib_phase,vib_step);
-vib=pf_lfo_sine(vib_phase,0)*0.025;
-spread+=(spread_to-spread)*smooth;
-sub+=(sub_to-sub)*smooth;
-cut+=(cut_to-cut)*smooth;
-res+=(res_to-res)*smooth;
-depth+=(depth_to-depth)*smooth;
-held+=(sustain_to-held)*smooth;
-volume+=(volume_to-volume)*smooth;
-
-// Crossfade the four gestures without resetting the tempo clock.
-motion_phase=pf_lfo_tick(motion_phase,inc);
-motion=pf_lfo_sine(motion_phase,0);
-breeze+=((slider12==0 ? amount : 0)-breeze)*smooth;
-sway+=((slider12==1 ? amount : 0)-sway)*smooth;
-pulse+=((slider12==2 ? amount : 0)-pulse)*smooth;
-drift+=((slider12==3 ? amount : 0)-drift)*smooth;
-dip=pulse*0.5*(1-motion);
-color=cut*2^(2.5*sway*motion-1.8*dip);
-width=spread*(1+0.0023*breeze*pf_lfo_cosine(motion_phase));
-pitch=1+0.0035*breeze*motion;
-damping=1.65-1.21*res;
-gain=volume*0.43*(1-0.36*res*res)*(1-0.88*dip)/sqrt(1+sub*sub);
+pf_midi_events();
+at=(at+1)%turns;
+at==0 ? (
+  i=0; loop(16,wheel_smooth[i]+=smooth*(wheel[i]-wheel_smooth[i]); i+=1;);
+  vib_phase=pf_lfo_tick(vib_phase,vib_step);
+  vib=pf_lfo_sine(vib_phase,0)*0.025;
+  spread+=(spread_to-spread)*smooth;
+  sub+=(sub_to-sub)*smooth;
+  cut+=(cut_to-cut)*smooth;
+  res+=(res_to-res)*smooth;
+  depth+=(depth_to-depth)*smooth;
+  held+=(sustain_to-held)*smooth;
+  volume+=(volume_to-volume)*smooth;
+  // Crossfade the four gestures without resetting the tempo clock.
+  motion_phase=pf_lfo_tick(motion_phase,inc);
+  motion=pf_lfo_sine(motion_phase,0);
+  breeze+=((slider12==0 ? amount : 0)-breeze)*smooth;
+  sway+=((slider12==1 ? amount : 0)-sway)*smooth;
+  pulse+=((slider12==2 ? amount : 0)-pulse)*smooth;
+  drift+=((slider12==3 ? amount : 0)-drift)*smooth;
+  dip=pulse*0.5*(1-motion);
+  color=cut*2^(2.5*sway*motion-1.8*dip);
+  width=spread*(1+0.0023*breeze*pf_lfo_cosine(motion_phase));
+  pitch=1+0.0035*breeze*motion;
+  damping=1.65-1.21*res;
+  gain_to=volume*0.43*(1-0.36*res*res)*(1-0.88*dip)/sqrt(1+sub*sub);
+  gain_step=gain ? (gain_to-gain)/turns : (gain=gain_to; 0);
+);
+gain+=gain_step;
 i=0; sum_l=sum_r=0;
 loop(voices,
   p=i*stride;
   p[0] ? (
     env=p[5]=pf_env_tick(p,p[5],attack,decay,held,release);
-    freq=wheel_smooth[p[2]]>0.00001 ? pf_pitch_offset(p,12*vib*wheel_smooth[p[2]]) : pf_pitch(p);
-    freq*=pitch;
-    da=freq/width; db=freq*width;
-    drift>0.00001 ? (
-      da*=1+0.005*drift*sprout_drift(p+14,inc*0.87);
-      db*=1+0.005*drift*sprout_drift(p+17,inc*1.13);
+    hit=p[25]!=p[3]; p[25]=p[3];
+    hit || at==0 ? (
+      freq=wheel_smooth[p[2]]>0.00001 ? pf_pitch_offset(p,12*vib*wheel_smooth[p[2]]) : pf_pitch(p);
+      freq*=pitch;
+      p[20]=freq/width; p[21]=freq*width; p[22]=freq*0.5;
+      drift>0.00001 ? (
+        p[20]*=1+0.005*drift*sprout_drift(p+14,inc*0.87);
+        p[21]*=1+0.005*drift*sprout_drift(p+17,inc*1.13);
+      );
+      // Stronger attacks brighten even negative-envelope patches.
+      g=pf_warp(max(25,color*2^(depth*env+1.6*(p[4]-0.8))),0.44);
+      p[24]=hit ? (p[23]=g; 0) : (g-p[23])/turns;
     );
-    x=0.5*wave_gain*(pf_osc_tick(p+6,kind,da)+pf_osc_tick(p+7,kind,db));
+    x=0.5*wave_gain*(pf_osc_tick(p+6,kind,p[20])+pf_osc_tick(p+7,kind,p[21]));
     sub>0.00001 ? x+=0.8*sub*pf_lfo_sine(p[8],0);
-    p[8]=pf_lfo_tick(p[8],freq*0.5);
-    // Stronger attacks brighten even negative-envelope patches.
-    hz=min(0.44*srate,max(25,color*2^(depth*env+1.6*(p[4]-0.8))));
-    lp=pf_svf(p+9,x,pf_warp(hz,0.44),damping,0);
-    sig=lp*env*p[4];
+    p[8]=pf_lfo_tick(p[8],p[22]);
+    sig=pf_svf(p+9,x,p[23]+=p[24],damping,0)*env*p[4];
     pan=((p[1]%7)-3)*0.045;
     sum_l+=sig*(1-pan); sum_r+=sig*(1+pan);
   );

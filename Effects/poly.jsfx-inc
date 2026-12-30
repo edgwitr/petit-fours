@@ -10,10 +10,10 @@ echo_size=min(3000000,ceil(4*srate)+2); echo_buf=pf_reserve(2*echo_size);
 memset(via,0,chorus_buf-via);
 chorus.age=echo.age=chorus.phase=chorus.pos=echo.pos=echo.a=echo.b=echo.fade=echo.lp_l=echo.lp_r=0;
 phase_a=phase_b=initialized=0;
-smooth=pf_slew(0.005);
+smooth=pf_slew(0.005); turns=max(4,floor(srate/6000)); turn_rate=pf_slew(0.005/turns); at=0;
 );
 function pf_poly_drive(x,g) (
-  x*g/sqrt(1+(g*g-1)*x*x);
+  g>1 ? x*g/sqrt(1+(g*g-1)*x*x) : x;
 );
 
 function pf_poly_block() (
@@ -21,8 +21,8 @@ function pf_poly_block() (
 route_count=pf_matrix_compile(grid,via,8,16,40,3,1,bias,routes);
 src[13]=1;
 a_inc=pf_env_attack(slider17); a_fall=pf_env_decay(slider18); a_tail=pf_env_release(slider20);
-m_inc=pf_env_attack(slider21); m_fall=pf_env_decay(slider22); m_tail=pf_env_release(slider24);
-step_a=pf_lfo_step(slider25); step_b=pf_lfo_sync(tempo,slider26);
+m_inc=turns*pf_env_attack(slider21); m_fall=1-(1-pf_env_decay(slider22))^turns; m_tail=pf_env_release(slider24)^turns;
+step_a=turns*pf_lfo_step(slider25); step_b=turns*pf_lfo_sync(tempo,slider26);
 count_a=slider5; count_b=slider11;
 pf_fan(fan_a,count_a,slider6); pf_fan(fan_b,count_b,slider12);
 out_to=pf_gain(slider16);
@@ -37,46 +37,65 @@ pf_midi_block();
 );
 function pf_poly_sample() (
 pf_midi_sample(smooth);
-phase_a=pf_lfo_tick(phase_a,step_a);
-phase_b=pf_lfo_tick(phase_b,step_b);
-src[1]=pf_lfo_wave(phase_a,slider38);
-src[2]=pf_lfo_wave(phase_b,slider39);
-src[12]=src[2]*slider43*0.01;
+at=(at+1)%turns;
+at==0 ? (
+  phase_a=pf_lfo_tick(phase_a,step_a);
+  phase_b=pf_lfo_tick(phase_b,step_b);
+  src[1]=pf_lfo_wave(phase_a,slider38);
+  src[2]=pf_lfo_wave(phase_b,slider39);
+  src[12]=src[2]*slider43*0.01;
+);
 out_gain+=smooth*(out_to-out_gain);
 sum_l=sum_r=voice_i=0;
 );
-function pf_poly_note(p) (
-    p[0]==4 && p[13] ? p[13]=4;
-    p[5]=pf_env_tick(p,p[5],a_inc,a_fall,slider19*0.01,a_tail);
-    p[14]=pf_env_tick(p+13,p[14],m_inc,m_fall,slider23*0.01,m_tail);
-    src[3]=p[14]; src[4]=p[5]; src[5]=p[4]*p[4];
-    src[6]=wheel_smooth[p[2]]; src[7]=p[20]; src[8]=(p[1]-60)/60;
-    pf_matrix_apply(src,dest,16,bias,routes,route_count);
-    dest[0]=max(40,min(18000,slider13*2^(4*dest[0])));
-    dest[1]=max(0,min(90,slider14+90*dest[1]));
-    dest[2]=slider2+12*dest[2]; dest[3]=slider8+12*dest[3];
-    dest[4]=max(0,min(1,slider3*0.01+dest[4]));
-    dest[5]=max(0,min(1,slider9*0.01+dest[5]));
-    dest[6]=max(-1,min(1,slider4*0.01+dest[6]));
-    dest[7]=max(-1,min(1,slider10*0.01+dest[7]));
-    dest[8]=max(0,min(1,slider27*0.01+dest[8]));
-    dest[9]=max(0,min(1,1+dest[9]));
-    dest[10]=max(0,min(1,slider28*0.01+dest[10]));
-    dest[11]=max(0,min(1,slider29*0.01+dest[11]));
-    dest[12]=max(0.05,min(0.95,slider30*0.01+dest[12]));
-    dest[13]=max(0.05,min(0.95,slider31*0.01+dest[13]));
-    dest[14]=max(0,min(1,slider32*0.01+dest[14]));
-    dest[15]=pf_gain(max(0,min(24,slider33+24*dest[15])));
+// The hand on the controls, once in `turns` samples. A voice's cells: 0..15 the destinations as they glide,
+// 16 damping, 17..20 filter, level, sub and drive with 21..24 how much they move per sample, then two banks.
+function pf_poly_turn(p,state) local(k,first,hz,to,i) (
+  first=!state[0];
+  p[0]==4 && p[13] ? p[13]=4;
+  p[14]=pf_env_tick(p+13,p[14],m_inc,m_fall,slider23*0.01,m_tail);
+  src[3]=p[14]; src[4]=p[5]; src[5]=p[4]*p[4];
+  src[6]=wheel_smooth[p[2]]; src[7]=p[20]; src[8]=(p[1]-60)/60;
+  pf_matrix_apply(src,dest,16,bias,routes,route_count);
+  dest[0]=max(40,min(18000,slider13*2^(4*dest[0])));
+  dest[1]=max(0,min(90,slider14+90*dest[1]));
+  dest[2]=slider2+12*dest[2]; dest[3]=slider8+12*dest[3];
+  dest[4]=max(0,min(1,slider3*0.01+dest[4]));
+  dest[5]=max(0,min(1,slider9*0.01+dest[5]));
+  dest[6]=max(-1,min(1,slider4*0.01+dest[6]));
+  dest[7]=max(-1,min(1,slider10*0.01+dest[7]));
+  dest[8]=max(0,min(1,slider27*0.01+dest[8]));
+  dest[9]=max(0,min(1,1+dest[9]));
+  dest[10]=max(0,min(1,slider28*0.01+dest[10]));
+  dest[11]=max(0,min(1,slider29*0.01+dest[11]));
+  dest[12]=max(0.05,min(0.95,slider30*0.01+dest[12]));
+  dest[13]=max(0.05,min(0.95,slider31*0.01+dest[13]));
+  dest[14]=max(0,min(1,slider32*0.01+dest[14]));
+  dest[15]=pf_gain(max(0,min(24,slider33+24*dest[15])));
+  first ? memcpy(state,dest,16) : (k=0; loop(16,state[k]+=turn_rate*(dest[k]-state[k]); k+=1;););
+  first ? turn=0 : turn=turns;
+  hz=pf_pitch(p); p[26]=hz*0.5;
+  pf_unison_turn(state+25,fan_a,hz*pf_semitones(state[2]),count_a,state[4],state[6],state[10],state[12],turn);
+  pf_unison_turn(state+47,fan_b,hz*pf_semitones(state[3]),count_b,state[5],state[7],state[11],state[13],turn);
+  state[16]=2-0.019*state[1];
+  i=17; loop(4,
+    to=i==17 ? pf_warp(state[0],0.44) : i==18 ? state[9] : i==19 ? state[14] : state[15];
+    turn ? state[i+4]=(to-state[i])/turn : (state[i]=to; state[i+4]=0;);
+    i+=1;
+  );
 );
-function pf_poly_output(p,state,left,right,fundamental) local(mono,g,damping,amp) (
-    mono=state[8]>0 ? pf_noise()*state[8] : 0;
-    mono+=state[14]*pf_lfo_sine(p[25],0);
-    p[25]=pf_lfo_tick(p[25],fundamental*0.5);
-    g=pf_warp(state[0],0.44);
-    damping=2-0.019*state[1];
-    amp=p[5]*p[4]*state[9];
-    sum_l+=amp*pf_svf(p+21,pf_poly_drive(left+mono,state[15]),g,damping,slider15);
-    sum_r+=amp*pf_svf(p+23,pf_poly_drive(right+mono,state[15]),g,damping,slider15);
+function pf_poly_note(p,state) local(mono,g,den,amp,band,low,dry,k) (
+  !state[0] || at==0 ? pf_poly_turn(p,state);
+  p[5]=pf_env_tick(p,p[5],a_inc,a_fall,slider19*0.01,a_tail);
+  k=state+17; loop(4,k[0]+=k[4]; k+=1;);
+  ua.pf_unison(p+6,state+25,fan_a,slider1,count_a);
+  ub.pf_unison(p+15,state+47,fan_b,slider7,count_b);
+  mono=(state[8]>0 ? pf_noise()*state[8] : 0)+(state[19]>0 ? state[19]*pf_lfo_sine(p[25],0) : 0);
+  p[25]=pf_lfo_tick(p[25],p[26]);
+  g=state[17]; den=pf_svf_den(g,state[16]); amp=p[5]*p[4]*state[18];
+  dry=slider15==2; band=slider15==0 ? 0 : slider15==1 ? state[16] : -state[16]; low=slider15==0 ? 1 : slider15==1 ? 0 : -1;
+  sum_l+=amp*pf_svf_mix(p+21,pf_poly_drive(ua.left+ub.left+mono,state[20]),g,den,dry,band,low);
+  sum_r+=amp*pf_svf_mix(p+23,pf_poly_drive(ua.right+ub.right+mono,state[20]),g,den,dry,band,low);
 );
 function pf_poly_fx() local(yl,yr) (
 wet_c+=smooth*(slider34*0.01-wet_c); wet_d+=smooth*(slider35*0.01-wet_d);

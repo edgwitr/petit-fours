@@ -41,20 +41,30 @@ function pf_fan(table,count,cents) local(i,pos) (
     i+=1;
   );
 );
-// Five phases per note per bank, shared pan for the centre of the fan.
-function pf_unison(buf,table,kind,step,count,level,pan,width,duty)
-instance(left,right) local(i,dt,t,x,lr) (
+// Up to five oscillators per note and bank. The host works out pitch and place once in `turns` samples,
+// and the gains move in a straight line until the next time. Cells: 0 cycles per sample, 1 pulse width,
+// 2..6 left, 7..11 right, 12..16 and 17..21 how much both move per sample.
+function pf_unison_cells() (22;);
+function pf_unison_turn(b,table,step,count,level,pan,width,duty,turns) local(i,lr,l,r) (
+  b[0]=step; b[1]=duty; level/=sqrt(count); i=0;
+  loop(count,
+    lr=pf_fan_pan(pan,width,table[5+i]); l=level*pf_pan_gain(-lr); r=level*pf_pan_gain(lr);
+    turns ? (b[12+i]=(l-b[2+i])/turns; b[17+i]=(r-b[7+i])/turns;)
+      : (b[2+i]=l; b[7+i]=r; b[12+i]=b[17+i]=0;);
+    i+=1;
+  );
+);
+function pf_unison(buf,b,table,kind,count) instance(left,right) local(i,dt,t,x,step,duty) (
   left=right=0;
   kind ? (
-    i=0; level/=sqrt(count);
+    i=0; step=b[0]; duty=b[1]; b+=2;
     loop(count,
       dt=max(0.000001,min(0.45,step*table[i]));
       t=buf[i];
-      x=level*(kind==4 ? 0.64*pf_pwm(t,dt,duty) : pf_wave(kind,t,dt));
-      lr=pf_fan_pan(pan,width,table[5+i]);
-      left+=x*pf_pan_gain(-lr); right+=x*pf_pan_gain(lr);
+      x=kind==4 ? 0.64*pf_pwm(t,dt,duty) : pf_wave(kind,t,dt);
+      left+=x*(b[0]+=b[10]); right+=x*(b[5]+=b[15]);
       t+=dt; buf[i]=t-floor(t);
-      i+=1;
+      b+=1; i+=1;
     );
   );
 );
