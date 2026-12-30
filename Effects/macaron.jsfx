@@ -44,7 +44,7 @@ out_pin:Right
 @init
 // 0..159 voices, 256..415 editable velocities, 512..521 pad requests.
 // The one-shot bank starts at 4096. The MIDI queue follows it.
-function biscuit_pattern(p,n) local(i) (
+function macaron_pattern(p,n) local(i) (
   memset(p,0,160);
   i=0;
   loop(4,
@@ -65,30 +65,30 @@ function biscuit_pattern(p,n) local(i) (
   n==4 ? memset(p,0,160);
 );
 // Resolve the kit at note-on. Playing tails keep their original sample.
-function biscuit_sound(i,kit) local(pick) (
+function macaron_sound(i,kit) local(pick) (
   pick=slider(17+i);
   pick>=1 ? floor(pick)-1 : floor(kit+0.5);
 );
-function biscuit_strike(i,vel,kit) (
-  biscuit_hit(i,vel,biscuit_sound(i,kit));
+function macaron_strike(i,vel,kit) (
+  macaron_hit(i,vel,macaron_sound(i,kit));
 );
-function biscuit_step(p,step,kit) local(i) (
+function macaron_step(p,step,kit) local(i) (
   i=0;
   loop(10,
-    p[step]>0 ? biscuit_strike(i,p[step],kit);
+    p[step]>0 ? macaron_strike(i,p[step],kit);
     i+=1; p+=16;
   );
 );
-function biscuit_clock(pos,swing) local(pair,within) (
+function macaron_clock(pos,swing) local(pair,within) (
   pair=floor(pos*2); within=pos*2-pair;
   (2*pair+(within>=0.5+swing*0.005))&15;
 );
 memset(0,0,160); memset(512,0,10);
-!pattern_ready ? (biscuit_pattern(256,2); pattern_ready=1;);
+!pattern_ready ? (macaron_pattern(256,2); pattern_ready=1;);
 540[0]=93; 540[1]=79; 540[2]=57; 540[3]=50; 540[4]=49; 540[5]=77; 540[6]=71; 540[7]=57; 540[8]=46; 540[9]=47;
 voice=0;
 loop(10,
-  k=0; loop(4,biscuit_build(voice,k); k+=1;);
+  k=0; loop(4,macaron_build(voice,k); k+=1;);
   0[voice*16+5]=slider(voice+1)*0.01;
   voice+=1;
 );
@@ -98,18 +98,18 @@ last_step=-1; ext_tail_size=-1;
 
 @serialize
 file_avail(0)<0 ? file_mem(0,256,160) : (
-  file_mem(0,256,160)!=160 ? biscuit_pattern(256,2);
+  file_mem(0,256,160)!=160 ? macaron_pattern(256,2);
   pattern_ready=1;
 );
 
 @block
-rd=wr=biscuit_base(0,4); frame=0;
+rd=wr=macaron_base(0,4); frame=0;
 while(midirecv(offset,status,note,vel)) (
   midisend(offset,status,note,vel);
   kind=status&240;
-  drum=kind==144 && vel>0 ? biscuit_note(note) :
+  drum=kind==144 && vel>0 ? macaron_note(note) :
     kind==176 && (note==120 || note==123) ? 10 : -1;
-  drum>=0 && wr<biscuit_base(0,4)+98304 ? (
+  drum>=0 && wr<macaron_base(0,4)+98304 ? (
     wr[0]=offset; wr[1]=drum; wr[2]=vel; wr+=3;
   );
 );
@@ -119,7 +119,7 @@ beat=beat_position; beat_inc=tempo/(60*srate);
 gain_to=pf_gain(slider13); pitch_to=24000/srate*pf_semitones(slider12);
 voice=0;
 loop(10,
-  512[voice] ? (biscuit_strike(voice,112,slider11); 512[voice]=0;);
+  512[voice] ? (macaron_strike(voice,112,slider11); 512[voice]=0;);
   voice+=1;
 );
 
@@ -127,17 +127,17 @@ loop(10,
 while(rd<wr && rd[0]<=frame) (
   rd[1]==10 ? (
     voice=0; loop(10,0[voice*16]=0; voice+=1;);
-  ) : !slider15 ? biscuit_strike(rd[1],rd[2],slider11);
+  ) : !slider15 ? macaron_strike(rd[1],rd[2],slider11);
   rd+=3;
 );
 frame+=1;
 running ? (
-  step=biscuit_clock(beat,slider16);
-  step!=last_step ? (biscuit_step(256,step,slider11); last_step=step;);
+  step=macaron_clock(beat,slider16);
+  step!=last_step ? (macaron_step(256,step,slider11); last_step=step;);
   beat+=beat_inc;
 );
 gain+=smooth*(gain_to-gain); pitch+=smooth*(pitch_to-pitch);
-kit.biscuit_render(pitch,smooth);
+kit.macaron_render(pitch,smooth);
 spl0=gain*kit.left; spl1=gain*kit.right;
 
 @gfx 782 464
@@ -151,7 +151,7 @@ ui_entry("Deep Pocket"); ui_param(94); ui_param(77); ui_param(63); ui_param(53);
 ui_entry("Night Drive"); ui_param(99); ui_param(68); ui_param(78); ui_param(60); ui_param(48); ui_param(68); ui_param(68); ui_param(66); ui_param(48); ui_param(53); ui_param(1); ui_param(-2); ui_param(-10); ui_end_entry();
 ui_factory(782);
 ui_panel(14,52,754,132);
-ui_i=0; loop(4,ui_choice(11,ui_i,0,25+52*ui_i,67,52,biscuit_name(ui_i)); ui_i+=1;);
+ui_i=0; loop(4,ui_choice(11,ui_i,0,25+52*ui_i,67,52,macaron_name(ui_i)); ui_i+=1;);
 ui_choice(15,0,0,25,110,104,"MIDI");
 ui_choice(15,1,0,129,110,104,"Pattern");
 shape_id=selected==0 ? 27 : selected==1 ? 28 : selected==3 || selected==4 ? 26+selected : 0;
@@ -174,7 +174,7 @@ ui_hot ? ui_color() : ui_pair(0.95,0.89,0.82,0.28,0.22,0.23);
 ui_praline(646,97,108,36); ui_ink(); ui_text(700,115,"Load ...",3,1);
 ui_hot && ui_click ? (
   pick_pattern=ui_popup(646,133,"Four Floor|Pocket|Fill|Clear");
-  pick_pattern ? (biscuit_pattern(256,pick_pattern); ui_patch_value(15,1); ui_changed(););
+  pick_pattern ? (macaron_pattern(256,pick_pattern); ui_patch_value(15,1); ui_changed(););
 );
 ui_panel(14,192,754,157);
 ui_i=0;
@@ -198,18 +198,18 @@ loop(10,
   selected==ui_i ? ui_color() : ui_pair(0.95,0.89,0.82,0.28,0.22,0.23);
   ui_praline(ui_x0,300,66,40);
   selected==ui_i ? ui_pair(1,1,1,0.1,0.1,0.1) : ui_ink();
-  ui_text(ui_x0+33,321,biscuit_label(ui_i),3,1);
+  ui_text(ui_x0+33,321,macaron_label(ui_i),3,1);
   slider(17+ui_i)>0 ? (
-    biscuit_sound(ui_i,slider11) ? ui_blue() : ui_orange();
+    macaron_sound(ui_i,slider11) ? ui_blue() : ui_orange();
     ui_box(ui_x0+6,334,54,3);
   );
   0[16*ui_i+4]>0.035 ? (ui_color(); ui_box(ui_x0+3,295,60,3););
   ui_i+=1;
 );
 ui_panel(14,356,754,74);
-ui_caption(25,373,biscuit_label(selected));
+ui_caption(25,373,macaron_label(selected));
 ui_choice(17+selected,0,0,310,354,60,"Kit");
-ui_i=0; loop(4,ui_choice(17+selected,ui_i+1,0,370+60*ui_i,354,60,biscuit_name(ui_i)); ui_i+=1;);
+ui_i=0; loop(4,ui_choice(17+selected,ui_i+1,0,370+60*ui_i,354,60,macaron_name(ui_i)); ui_i+=1;);
 ui_button(615,355,138,28,"All follow kit",0) ? (
   ui_i=0; loop(10,ui_patch_value(17+ui_i,0); ui_i+=1;);
 );

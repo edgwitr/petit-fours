@@ -18,7 +18,7 @@ cases = [
     'confiserie_automation', 'confiserie_sift_undo', 'confiserie_gui',
     'confiserie_gui --light', 'glacerie_gui', 'glacerie_gui --stripe', 'cinnamon',
     'mint_gui', 'sprout_gui', 'patisserie_gui', 'patisserie_gui --wide', 'patisserie_file',
-    'keys_gui', 'sources_gui', 'sources_gui --audio', 'biscuit_gui',
+    'keys_gui', 'sources_gui', 'sources_gui --audio', 'macaron_gui',
     'meter_gui', 'nougat_gui', 'pattern_gui',
     'cinnamon_undo', 'cinnamon_undo --replace', 'patisserie_undo', 'undo_media',
     'tiramisu_gui', 'tiramisu_gui --undo', 'drops', 'sampler_move', 'sampler_move --ice', 'sampler_move --mixed', 'slice_hosts', 'media',
@@ -117,7 +117,7 @@ def check(case, folder):
         assert len(used) == len(PRODUCTS)
     for path in local.iterdir():
         for ref in re.findall(r'(?:^\s*import\s+|include\(")([^"\s]+)', path.read_text(), re.M):
-            if case in ('shaper', 'band_controls', 'hosts', 'glacerie_gui', 'glacerie_gui --stripe', 'pattern_gui', 'biscuit_gui', 'nougat_gui', 'ribbon --panel', 'fold_mix --panel') and ref == 'panel.jsfx-inc':
+            if case in ('shaper', 'band_controls', 'hosts', 'glacerie_gui', 'glacerie_gui --stripe', 'pattern_gui', 'macaron_gui', 'nougat_gui', 'ribbon --panel', 'fold_mix --panel') and ref == 'panel.jsfx-inc':
                 panel = (local/ref).read_text()
                 assert panel == simulated_input((fx/ref).read_text()), case
                 assert 'qa_cap' in panel and 'mouse_cap' not in panel and 'gfx_showmenu(' not in panel

@@ -243,16 +243,16 @@ patch=struct.unpack('<584f',base64.b64decode(demo.split('<JS_SER')[1].split('>')
 assert patch[0:2]==(4,0) and patch[296:320:6]==(1,2,3,4)
 assert [menu[int(t)-1] for t in patch[8:56:12]]==['Gingersnap','Whoopie Pie','Mousse','Mud Pie']
 assert [patch[i] for i in (11,26,38,50)]==[1,2,3,4]
-for project, kit in [('Biscuit',0), ('Soundcheck',0)]:
+for project, kit in [('Macaron',0), ('Soundcheck',0)]:
     demo = (root/'Examples'/f'{project}.RPP').read_text()
     _, drums = demo.split('<JS "petit-fours/macaron.jsfx"')
     settings = list(map(float, drums.splitlines()[1].split()))
-    assert settings[10]==kit and settings[14]==(project=='Biscuit'), project
+    assert settings[10]==kit and settings[14]==(project=='Macaron'), project
     if project=='Soundcheck':
         assert settings[16:]==[2,1]+[0]*8
         assert re.findall(r'<JS "petit-fours/([\w-]+)\.jsfx"',demo)==['macaron','shortbread','hummingbird-cake','blancmange','rainbow-cake']
         assert demo.count('<JS "analysis/loudness_meter"')==1
-    if project=='Biscuit':
+    if project=='Macaron':
         continue
     tick = 0
     hits = set()

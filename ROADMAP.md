@@ -88,7 +88,7 @@
 - [x] [金管の合奏](DEVELOPMENT-HISTORY.md#金管の合奏2026-12-29)は [ff の叫び](DEVELOPMENT-HISTORY.md#金管の-ff-の叫び2026-12-29)まで合格。
 - [ ] [木管の合奏](DEVELOPMENT-HISTORY.md#木管の合奏2026-12-29)は Clarinet・Flute・Saxophone が合格。[自動 CC の分離と反射の向き](DEVELOPMENT-HISTORY.md#自動-cc-の分離と反射の向き2026-12-29)も合格。[金管を ff から作り直し](DEVELOPMENT-HISTORY.md#金管を-ff-から作り直す2026-12-29)、合格。[Bonbon Oboe](DEVELOPMENT-HISTORY.md#bonbon-oboe2026-12-29) も合格。デモ曲 [Voliere](Examples/Voliere.RPP) は OK で、シンセっぽいと指摘された [Flute の息と反射](DEVELOPMENT-HISTORY.md#flute-の息と反射2026-12-29)は、そこそこ良くなったので一区切り。
 - [x] [Flute の独奏](DEVELOPMENT-HISTORY.md#flute-の独奏を作り直す2026-12-29)を、倍音が別々に揺れるように作り直した。試聴で「すごくよくなった」。スネアのように聞こえたタンギングの音も直した。
-- [ ] [Bonbon EPiano](DEVELOPMENT-HISTORY.md#bonbon-epiano2026-12-29)（Tine と Reed）は合格。残りはデモ曲。ハンマーダルシマーは見送り。
+- [x] [Bonbon EPiano](DEVELOPMENT-HISTORY.md#bonbon-epiano2026-12-29)（Tine と Reed）とデモ曲 [Amber](Examples/Amber.RPP) は合格。ハンマーダルシマーは見送り。
 - [x] [共通化と個別調整の点検](DEVELOPMENT-HISTORY.md#共通化と個別調整の点検2026-12-29)は合格。
 - [ ] [Cello の噛みと引き継ぎ](DEVELOPMENT-HISTORY.md#cello-の噛みと引き継ぎ2026-12-26)は、CC なしの PreludePlain で目標の 70 点。全 CC の Prelude は採点待ち。
 - [ ] [Violin・Viola](DEVELOPMENT-HISTORY.md#独奏曲と擦弦の音量差2026-12-26) は Bourree と Sarabande で試聴する。Viola は実録がなく、胴の特性は推定。音量を揃える仕組みが良ければ Cello にも使う。

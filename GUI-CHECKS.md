@@ -573,7 +573,7 @@ macOS の制限付きシェルから REAPER の実行ファイルを直接起動
 
 ## Biscuit ｜ 4 キット
 
-- [x] 2026-12-18、REAPER 7.35。[模擬操作と DSP 検査](tests/biscuit_gui.py) 75/75。40 音の振幅と末尾、開閉ハットの消音、キット追従と固定、Swing、Fill、Shift での弱打を確認。
+- [x] 2026-12-18、REAPER 7.35。[模擬操作と DSP 検査](tests/macaron_gui.py) 75/75。40 音の振幅と末尾、開閉ハットの消音、キット追従と固定、Swing、Fill、Shift での弱打を確認。
 - [x] 検査用プロジェクトを通常版に差し替え、停止・再開を試聴。保存した 30 パラメータと 640 バイトのパターンが一致。Biscuit と CharlottePrism のコピーで従来の指定値が一致し、新しい 4 項目は 50%。KitFlight と Molasses を通して試聴。
 
 ## Cinnamon ｜ User

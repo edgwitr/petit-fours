@@ -2,6 +2,14 @@
 
 以下の進捗、候補、保留事項は整理前のもの。現在の優先順位と未完了の作業は [開発ロードマップ](ROADMAP.md) を参照。
 
+## 合奏の席の試作（2026-12-30、不採用）
+
+- 「どの楽器も合奏時にちょっと違和感がある。空間感がない」。今の奏者は音量差だけで左右に分かれ、反射は全員を 1 か所に混ぜてから作る。
+- 近い側の耳へ最大約 0.6 ms 早く届く席を奏者ごとに置き、反射に左右を別々に渡した。左右の差の成分は多くの楽器で 2〜5 dB 増え、負荷の増加は 0〜3 ポイントだった。
+- 試聴で「全体的にあまり変わらない」。取り消した。左右の差を増やすだけでは違和感は解けない。
+- 音源を変えずに Angel Cake（Mix 28%、Decay 2.2 秒）を足すと違和感は薄くなった。奏者どうしが似ている問題は残るが、残響で気にならなくなる。合奏ではリバーブを足すことをガイドに書き、音源はここで区切る。
+- 途中で試した形: 奏者ごとに反射を 6 本ずつ計算すると負荷が 1〜4 割増えた。前後 2 列にすると、Looseness 0 の低弦が打ち消し合って 5〜8 dB 弱くなった。
+
 ## 共通化と個別調整の点検（2026-12-29）
 
 Bonbon の全音源を並べ、同じ役割の処理と、音源ごとに足した補正を洗い直した。
@@ -25,6 +33,14 @@ Bonbon の全音源を並べ、同じ役割の処理と、音源ごとに足し�
   - 補正は足さず、2 本の胴の曲線を倍音ごとに録音へ合わせ直した。基音の割合は Tenor の高音で以前と 1 dB 以内、Baritone は 49〜66 で以前と 1 dB 以内かそれより多い。最上部の 3 音の弱い音だけ約 2 dB 少ない。強い音の録音との誤差は Tenor 7.8 → 7.0、Baritone 5.3 → 5.2 dB。
   - 試聴で「だいぶ良くなった」。
 - **Bonbon Bow を削除**: 弓の過程を見る試作で、役割は Bonbon Strings の Players 1 と重なっていた。BowStudy、専用の `modes`、検査 `physical.py` も消した。使っていた曲があれば Bonbon Strings に替える。
+
+## Amber（2026-12-30、合格）
+
+- EPiano のデモ曲。Tine が旋律と左手の和音、Reed が 7 小節目からの相づちを受け持つ。ベースと打楽器の音作りは Strut と同じ。
+- 書き出して音の高さの重なりを調べ、左手の和音と旋律が半音や短 9 度でぶつかる所の和音を組み替えた。
+- 400〜4000 Hz では、どの小節も Tine がほかの全部の合計より 1〜32 dB 大きい。書き出しのピークは 0.89。
+- 試聴で合格。リズム隊は、生楽器の曲なら物理モデリングの打楽器、エレクトロ系なら Macaron で組むと決めた。
+- 旧名 Biscuit が残っていたサンプル曲、検査、内部の関数名を Macaron に揃えた。書き出した音は変更前と完全に一致。`tests/local_projects.py` は変更前から live_rack の長さの確認で止まる。
 
 ## Bonbon EPiano（2026-12-29）
 
@@ -1522,7 +1538,7 @@ REAPER で旧版と新版を Inlay の同一旋律で比較。C4、velocity 100�
 
 - [x] 同じ MIDI で Crisp、Deep、短い打音の Dry、金属的な Alloy を比較。4 キットを採用。
 - [x] キックの減衰、スネアの胴鳴り、ハットの明るさをパッド単位で調整。既存の Kit 追従と固定指定、開閉ハットの消音、MIDI ノート番号を維持する。キット変更で打ち込みを消さない。
-- [x] MIDI と内蔵 Pattern の両方でゴーストノート、スウィング、フィル、停止・再開を検証。パッド別の指定を保存・復元し、過去の [Biscuit](Examples/Biscuit.RPP) と [CharlottePrism](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlottePrism.RPP) が同じ設定で鳴ることを確認する。
+- [x] MIDI と内蔵 Pattern の両方でゴーストノート、スウィング、フィル、停止・再開を検証。パッド別の指定を保存・復元し、過去の [Biscuit](Examples/Macaron.RPP) と [CharlottePrism](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlottePrism.RPP) が同じ設定で鳴ることを確認する。
 - [x] [KitFlight](Examples/KitFlight.RPP) は 1 小節ずつ 4 キットを比較。[Glasshouse](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/Glasshouse.RPP) に旧 Molasses の混成キットと Cinnamon ベースを統合。
 
 ## 4. Ganache の長い IR とステレオ

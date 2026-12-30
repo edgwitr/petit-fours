@@ -78,7 +78,7 @@ python3 -B tests/listen.py make bonbon-piano --label "低音の倍音を 40 本�
 
 ## 画面操作の保存と復元
 
-1. `python3 -B tests/biscuit_gui.py`、`pattern_gui.py`、`nougat_gui.py` をそれぞれ実行し、出力された RPP を REAPER で開く。順に 77/77、20/20、4/4 を確認し、FX チェーンを閉じて上書き保存する。
+1. `python3 -B tests/macaron_gui.py`、`pattern_gui.py`、`nougat_gui.py` をそれぞれ実行し、出力された RPP を REAPER で開く。順に 77/77、20/20、4/4 を確認し、FX チェーンを閉じて上書き保存する。
 2. `python3 -B tests/panel_restore.py 元の.RPP` で、保存値をそのままに自動操作のない製品コードで開くコピーを作る。元のプロジェクトを閉じ、コピーを開いて表示を確認する。FX チェーンを閉じてコピーを上書き保存する。
 3. `python3 -B tests/panel_restore.py --check 元の.RPP コピー.RPP` でノブとパターンを比較する。Pastry Brush の Out は再生位置で変わるので除く。
 
