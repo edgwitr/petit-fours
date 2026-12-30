@@ -24,8 +24,8 @@ import waveguide.jsfx-inc
 import bank.jsfx-inc
 import board.jsfx-inc
 import auto-cc.jsfx-inc
-import wind.jsfx-inc
 import air.jsfx-inc
+import wind.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
@@ -34,11 +34,11 @@ out_pin:Right
 // The lips open once a period and the bore keeps them in step. On the way to the
 // bell the crest of a loud wave overtakes its foot, which is the brassy edge.
 @init
-unrest=0.1; wind_rush=0.03; wind_chiff=9; one_pipe=1; wind_scoop=0.01; wind_drift=0.8; wind_init(1,1); air_init(0.2); air_calm(0.2); swell=pf_slew(0.006);
+unrest=0.1; wind_rush=0.03; wind_chiff=9; one_pipe=1; wind_scoop=0.01; wind_drift=0.8; wind_init(1,1,0.2); swell=pf_slew(0.006);
 edges=pf_reserve(16); memset(edges,0,16); // Left edge and glint, then right.
 spread=pf_reserve(10); memset(spread,0,10); late=tan($pi*1000/srate); late=(late-1)/(late+1);
 vibrato_swell=0.06; vibrato_cents=12;
-curve=pf_reserve(9); board_init(58); board_pair(); kind=-1;
+curve=pf_reserve(9); kind=-1;
 
 // Every note is a fortissimo behind a door. The lips always make the same bright wave, and the breath
 // says how far the door lets the upper partials out, so one rule serves every strength.
@@ -54,7 +54,7 @@ function brass_shape() (
   kind==2 ? (mouth=0.9; glint=0.86; quick=1900; gate=340; shine=12; steep=75; hand=9; mem_set_values(curve,-52.5,-43.5,-43.5,-15.5,-22.5,-25.5,-49.5,-45.5,-50.5);) :
             (mouth=0.6; glint=0.29; quick=1030; gate=260; shine=12; steep=200; mem_set_values(curve,-22.9,-11.9,-11.4,-21.6,-37,-36.5,-35,-29.3,-26););
   edge_low=pf_lowpass(1500*mouth); edge_high=pf_lowpass(4000*mouth); glint_low=pf_lowpass(2500*mouth); glint_high=pf_lowpass(12000*mouth);
-  burst=0.001*steep; steep*=0.000001*srate; wind_radiate(58);
+  burst=0.001*steep; steep*=0.000001*srate; wind_radiate();
 );
 
 // What lies between two corners, both of two poles.
@@ -77,7 +77,7 @@ function brass_shock(s,x) (x=burst*shine*(brass_band(s,x,edge_low,edge_high)+gli
 kind!=slider9 ? brass_shape();
 
 @block
-wind_players=slider10; wind_loose=slider11; wind_width=slider12; wind_block();
+wind_block(slider10,slider11,slider12);
 
 @sample
 wind_begin_sample();
@@ -87,8 +87,7 @@ loop(pipe_most,
     // A quiet note swells out of the tongue. A loud one is there at once.
     wind_hold=0.35*max(0,1-2*w[6]);
     wind_tick(w) || at==0 ? wind_loss(w,900+18*w[10],0.45);
-    q=w+16; back=wind_return(w,0.998*period-w[14]);
-    w[20]+=w[13]*(back-w[20]); back=0.45*w[20];
+    q=w+16; back=0.45*wind_end(w,wind_return(w,0.998*period-w[14]));
     // The lips let air through in puffs. A puff lasts a time of its own, not a share
     // of the period, so low notes are the richest.
     sharp=quick*period/srate; sharp=min(400,0.2+0.72*sharp*sharp);

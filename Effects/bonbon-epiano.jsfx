@@ -28,11 +28,10 @@ out_pin:Right
 // made by the pickup beside its tip: the bar leaves the field and comes back.
 @init
 pf_midi_init(32,16,0);
-bars=4; strike_init(bars,0.15,0.00000003);
-banks=pf_reserve(voices*8); i=0; loop(voices,bank_room(banks+8*i,bars); i+=1;);
+bars=4; strike_init(bars,0.15,0.00000003); strike_banks();
 ratios=pf_reserve(bars); mem_set_values(ratios,1,1.55,7.45,20.5); // The bar, its mount, and the bar bent once and twice more
 hammer=0.01; heavy=0.12;
-level_rate=pf_slew(0.01); level=pf_gain(slider6); regrip=exp(-1/(0.012*srate)); sway=0;
+level_rate=pf_slew(0.01); level=pf_gain(slider6); sway=0;
 
 function field(y) (1/sqrt(1+y*y););
 function bar_build(w,hz) local(q,k,f,loss) (
@@ -46,17 +45,15 @@ function bar_build(w,hz) local(q,k,f,loss) (
   );
   w[14]=hz;
 );
-function bar_strike(p,w) local(q,z,v,hz) (
-  z=sound; loop(voices,z!=w && z[15]==p[1] ? z[13]=regrip; z+=room;);
-  q=w[1]; memset(w,0,room); w[1]=q; w[0]=bars; w[2]=1; w[8]=1; w[13]=1; w[15]=p[1];
-  hz=440*pf_semitones(p[1]-69); bar_build(w,hz*pf_semitones(pf_bend(p[2])));
+function bar_strike(p,w) local(v,hz) (
+  w[1][0]=bars; strike_start(p,w,w[1],p[1]);
+  hz=pf_hz(p[1]); bar_build(w,hz*pf_semitones(pf_bend(p[2])));
   v=p[4]*p[4]; w[4]=0.05+4*v^1.8; w[11]=hammer;
   w[10]=1.7; w[9]=felt_for(0.0009*exp(-0.025*(slider2-50))*(262/hz)^0.95,hammer,1.7);
   // No two bars sit at the same place before their pickups.
   p[6]=offset*(262/hz)^0.2*(0.75+0.5*scatter(p[1],7)); p[7]=field(p[6]);
   // Short reeds sit closer to their plate.
   p[8]=near*(reed ? (hz/262)^0.35 : 1);
-  p[14]=p[3]; p[5]=1;
 );
 
 @slider
@@ -67,37 +64,30 @@ near=(reed ? 1350 : 600)*2^((slider7-50)/25);
 drain=reed ? pf_lowpass(320) : 1; loud=reed ? 0.9 : 0.0005*srate;
 
 @block
-level_target=pf_gain(slider6); fall=exp(-6.9/(srate*slider5*0.001)); wide=slider8*0.01;
+level_target=pf_gain(slider6); fall=pf_fall(slider5*0.001); wide=slider8*0.01;
 pf_midi_block();
 
 @sample
 pf_midi_events();
 level+=level_rate*(level_target-level);
 sway+=slider10/srate; sway-=floor(sway); dip=0.5-0.5*cos(2*$pi*sway);
-west=east=p=0; w=sound; q=banks;
+west=east=p=0; w=sound;
 loop(voices,
   p[0] ? (
-    p[14]!=p[3] ? (w[1]=q; bar_strike(p,w););
-    w[2] ? strike_blow(w);
+    p[14]!=p[3] ? bar_strike(p,w);
     // The damper stops the bar, so the overtones leave with its swing.
-    p[0]==4 ? w[8]*=fall;
-    w[8]*=w[13];
-    x=bank_read(w[1],w+16+span,w[0],at);
-    w[2] ? x+=mem_multiply_sum(w+16,w[1][3]+span-1-at,at+1);
-    x=field(p[6]+p[8]*x*w[8]); y=x-p[7]; p[7]+=drain*y;
+    x=field(p[6]+p[8]*strike_read(w)); y=x-p[7]; p[7]+=drain*y;
     pan=wide*max(-1,min(1,(p[1]-62)/34)); deep=pf_gesture(p[2],0,slider9*0.01);
     west+=y*(1-pan)*(1-deep*dip); east+=y*(1+pan)*(1-deep*(reed ? dip : 1-dip));
   );
-  p+=stride; w+=room; q+=8;
+  p+=stride; w+=room;
 );
 at+=1; at==span ? (
   at=p=0; w=sound;
   loop(voices,
     p[0] ? (
-      strike_turn(w);
-      p[5]=w[8];
-      abs(440*pf_semitones(p[1]-69+pf_bend(p[2]))-w[14])>0.01 ? bar_build(w,440*pf_semitones(p[1]-69+pf_bend(p[2])));
-      !w[2] && (w[0]<=0 || w[8]<0.0001) ? (p[0]=0; w[0]=0;);
+      strike_next(p,w,fall);
+      abs(pf_hz(p[1]+pf_bend(p[2]))-w[14])>0.01 ? bar_build(w,pf_hz(p[1]+pf_bend(p[2])));
     );
     p+=stride; w+=room;
   );

@@ -2,6 +2,7 @@
 @init
 // Each release consumes one press, even after the corresponding voice ended.
 function pf_voice_press(note,ch) (presses[ch*128+note]+=1;);
+function key_down(p) (p[0] && p[0]!=4;);
 function pf_voice_start(note, ch, vel) local(i, p, best, score, low) (
   low = age + 3;
   i = 0;

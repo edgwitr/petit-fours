@@ -54,7 +54,7 @@ k=0; loop(holes,hole[6*k+4]=k==0 ? 215 : k==1 ? 262 : k==2 ? 338 : k==3 ? 405 : 
 function hole_set() local(y,hold,turn) (
   shut=exp(-sqr(sqr(4*wide))); y=hole;
   loop(holes,
-    hold=exp(-6.9/(y[5]*(0.05+0.95*shut))/srate); turn=2*$pi*y[4]*(14/slider1)/srate;
+    hold=pf_fall(y[5]*(0.05+0.95*shut)); turn=2*$pi*y[4]*(14/slider1)/srate;
     y[2]=hold*sin(turn); y[3]=hold*cos(turn); y+=6;
   );
 );
@@ -78,7 +78,7 @@ function hat_build() local(k,hz,c,gain,touch,scale) (
 // Between the plates every swing also loses to the other plate, and so does the rattle. Shut
 // plates stop the lowest and the highest swings first.
 function foot_set() local(k,row,loss,hold,c,a) (
-  foot_was=wide; dull_fall=sharp_fall=exp(-6.9/(0.02+1.1*wide*wide*wide)/srate); row=q[1]+span*2*modes; loss=between(smother,5*wide,5); hole_set(); k=0;
+  foot_was=wide; dull_fall=sharp_fall=pf_fall(0.02+1.1*wide*wide*wide); row=q[1]+span*2*modes; loss=between(smother,5*wide,5); hole_set(); k=0;
   loop(modes,
     hold=exp(-0.11513*span/srate*10^(loss-0.16*place[k]*(place[k]<0 ? 4+4*shut : 1-1.2*shut*sqr(sqr(place[k])))));
     row[0]=hold*ringing[2*k]; row[1]=hold*ringing[2*k+1]; row+=2; k+=1;
@@ -101,8 +101,8 @@ function hat_strike(speed,edge) (
 
 @slider
 ring=4^(0.02*slider4-1); bright=4^(0.01*slider5-0.5);
-rise=pf_lowpass(45); lift_fall=exp(-span/srate/0.07); clash_fall=exp(-6.9/0.03/srate);
-scrape_fall=exp(-6.9/0.02/srate);
+rise=pf_lowpass(45); lift_fall=exp(-span/srate/0.07); clash_fall=pf_fall(0.03);
+scrape_fall=pf_fall(0.02);
 dull_top=pf_lowpass(3200); dull_low=pf_lowpass(600); sharp_low=pf_lowpass(3600);
 rough=sqrt(srate/48000); blur=0.134/rough;
 k=0; y=weight;

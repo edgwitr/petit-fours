@@ -28,17 +28,11 @@ out_pin:Right
 // skin, so the pitch starts high and falls. The shell answers the blow.
 @init
 pf_midi_init(16,16,0);
-heads=64; strike_init(heads,0.2,0.000001);
-banks=pf_reserve(voices*8); i=0; loop(voices,bank_room(banks+8*i,heads); i+=1;);
-level_rate=pf_slew(0.01); level=0.013*pf_gain(slider6); regrip=exp(-1/(0.012*srate)); stick=0.03;
+heads=64; strike_init(heads,0.2,0.000001); strike_banks();
+level_rate=pf_slew(0.01); level=0.013*pf_gain(slider6); stick=0.03;
 skins=pf_reserve(3*voices); memset(skins,0,3*voices); tear=pf_lowpass(2500); edge=pf_lowpass(500); tear_1=tear_2=tear_3=0; grit=pf_lowpass(500); grit_2=pf_lowpass(2500); rustle=sqrt(srate/48000); grain_1=grain_2=grain_3=0;
 membrane_init(heads);
-board_init(48); k=0; hz=130;
-loop(48,
-  board_mode(k,min(hz,0.47*srate),140+0.12*hz,hz<0.45*srate ? 1.2*(0.4+1.2*scatter(k,3))*(k%2 ? -1 : 1)*(hz/1000)^0.9 : 0,2*$pi*scatter(k,4));
-  hz*=1.085+0.02*scatter(k,1); k+=1;
-);
-board_ready();
+board_init(48); board_frame(130,1.085,0.02,140,1.2,0.9);
 
 // The air in a kettle weighs the low modes down until they line up as 2:3:4. The
 // mode that pumps this air sits near 125 Hz whatever the tuning, and thumps.
@@ -59,16 +53,14 @@ function head_build(w,hz) local(q,k,f,phi,mass,loss,rad,root) (
   );
   w[14]=hz;
 );
-function drum_hz(p,w) (440*pf_semitones(p[1]-69+pf_bend(p[2])+w[12]););
-function drum_strike(p,w) local(q,z,v) (
-  z=sound; loop(voices,z!=w && z[15]==p[1] ? z[13]=regrip; z+=room;);
-  q=w[1]; memset(w,0,room); w[1]=q; w[0]=heads; w[2]=1; w[8]=even; w[13]=1; w[15]=p[1];
+function drum_hz(p,w) (pf_hz(p[1]+pf_bend(p[2])+w[12]););
+function drum_strike(p,w) local(v) (
+  w[1][0]=heads; strike_start(p,w,w[1],p[1]); w[8]=even;
   v=p[4]*p[4]; w[4]=0.2+5.3*v^1.2; w[11]=stick; w[12]=0.05*slider8*v;
   head_build(w,drum_hz(p,w));
   w[10]=3.5-0.009*slider1;
   w[9]=felt_for(0.03*exp(-0.045*slider1),stick,w[10]);
-  (skins+3*(q-banks)/8)[1]=lean*0.0002/srate;
-  p[14]=p[3]; p[5]=1;
+  (skins+3*(w-sound)/room)[1]=lean*0.0002/srate;
 );
 
 @slider
@@ -77,25 +69,21 @@ kettle=slider7*0.01;
 even=14/sqrt(membrane_strike(heads,0.2+0.007*slider2,0.0036))*(1+0.85*kettle^3);
 
 @block
-level_target=0.013*pf_gain(slider6); fall=exp(-6.9/(srate*slider5*0.001)); relax=exp(-span/(0.07*srate)); hush=10^(-60/20/srate); mend=10^(-360/20/srate);
+level_target=0.013*pf_gain(slider6); fall=pf_fall(slider5*0.001); relax=exp(-span/(0.07*srate)); hush=pf_fall(1); mend=10^(-360/20/srate);
 pf_midi_block();
 
 @sample
 pf_midi_events();
 level+=level_rate*(level_target-level);
-knock=sum=p=0; w=sound; q=banks; s=skins; ripple=torn=0;
+knock=sum=p=0; w=sound; s=skins; ripple=torn=0;
 loop(voices,
   p[0] ? (
-    p[14]!=p[3] ? (w[1]=q; drum_strike(p,w););
-    w[2] ? (strike_blow(w); knock+=45*(w+16)[at]*w[8]; k=(w+16)[at]*srate; s[0]+=s[1]*sqr(sqr(k)); s[2]+=s[1]*sqr(max(0,k-115)););
+    p[14]!=p[3] ? drum_strike(p,w);
+    x=strike_read(w); w[2] ? (knock+=45*(w+16)[at]*w[8]; k=(w+16)[at]*srate; s[0]+=s[1]*sqr(sqr(k)); s[2]+=s[1]*sqr(max(0,k-115)););
     ripple+=s[0]/(1+s[0]/300)*w[8]; s[0]*=hush; torn+=s[2]/(1+s[2]*4000)*w[8]; s[2]*=mend;
-    p[0]==4 ? w[8]*=fall;
-    w[8]*=w[13];
-    x=bank_read(w[1],w+16+span,w[0],at);
-    w[2] ? x+=mem_multiply_sum(w+16,w[1][3]+span-1-at,at+1);
-    sum+=x*w[8];
+    sum+=x;
   );
-  p+=stride; w+=room; q+=8; s+=3;
+  p+=stride; w+=room; s+=3;
 );
 // The finest ripples of a kettle's skin are too many to count. They rustle, louder
 // with the fourth power of the blow, and die first.
@@ -109,10 +97,9 @@ board_tick(knock+0.0001*sum) ? (
   p=0; w=sound;
   loop(voices,
     p[0] ? (
-      strike_turn(w); p[5]=w[8];
+      strike_next(p,w,fall);
       // The pitch falls once the stick is off. Moving the skin under it would kick it.
       !w[2] ? (w[12]*=relax; hz=drum_hz(p,w); abs(hz/w[14]-1)>0.0007 ? head_build(w,hz););
-      !w[2] && (w[0]<=0 || w[8]<0.0001) ? (p[0]=0; w[0]=0;);
     );
     p+=stride; w+=room;
   );

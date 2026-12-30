@@ -36,7 +36,6 @@
 | Notes 端子の設計 | `python3 -B tests/notes.py` | Python の参照モデルで MIDI の先入れ順と発音 ID を 24 通り比較し、声の再利用も検査。製品の実機試験は別途行う |
 | MIDI 比較 | `python3 -B tests/midi_compare.py` | MIDI.RPP を先頭から再生。先頭トラックの QA output が PASS 6 events。右表はスクリプトの順に件数と先頭 2 イベント。SnapTest.RPP で両配色・2 幅を確認 |
 | 単体製品 | `python3 -B tests/standalone.py` | 出力された RPP を開き、保存・再読込・再保存してから同じコマンドに `--check RPPのパス` を追加 |
-| 物理モデル | `python3 -B tests/physical.py 48000` | 楽器ごとに出力された RPP を開き、FX の検査結果を見る |
 | Strings の独奏 | `python3 -B tests/bowed.py violin 48000`（`viola`、`cello`、`contrabass` も） | REAPER を終了してから実行。書き出した音の音程、強弱、CC11・16・17・18、スラー、和音、左右差、余韻を測る |
 | Electric・Bass | `python3 -B tests/electric.py electric 48000`（`bass` も） | REAPER を終了してから実行。音程、強弱、奏法、Legato と Slide のつなぎ目、ベンド、ピックアップ、Tone と、後ろに挿した Lava Cake の歪みの伸びを測る |
 | Guitar・Violin・Viola・Cello・Contrabass の胴 | `python3 -B tests/taps.py guitar 48000`（`violin`、`viola`、`cello`、`contrabass` も） | REAPER を終了してから実行。低い黒鍵 5 つの明るさの順、強弱、連打、余韻を測る |

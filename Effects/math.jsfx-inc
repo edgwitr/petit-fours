@@ -7,13 +7,17 @@ function pf_advance(pos,size) (
 function pf_gain(db) (10^(db/20););
 function pf_slew(seconds) (1-exp(-1/(seconds*srate)););
 function pf_lowpass(hz) (1-exp(-2*$pi*hz/srate););
+function pf_fall(seconds) (exp(-6.9/(seconds*srate));); // What a sound keeps per sample when it loses 60 dB in this time.
 function pf_db(v) (20*log10(max(0.000000001,v)););
 function pf_peak(l,r) (max(abs(l),abs(r)););
 function pf_semitones(st) (2^(st/12););
+function pf_hz(note) (440*pf_semitones(note-69););
 function pf_note_step(note,a4_step) (a4_step*pf_semitones(note-69););
 function pf_cents(ct) (2^(ct/1200););
 function pf_pan_gain(p) (sqrt(1+p););
 function pf_fan_pan(p,width,offset) (p+(1-abs(p))*width*offset;);
+// Where player i of a section sits, from left to right, as an angle. More of them sit towards the sides.
+function pf_seat(i,count,width) local(x) (x=2*(i+0.5)/count-1; $pi*0.25*(1+width*0.01*sign(x)*sqrt(abs(x))););
 function pf_mix(a,b,ga,gb) (a*ga+b*gb;);
 function pf_fade(a,b,x) (pf_mix(a,b,1-x,x););
 function pf_peak_hold(peak,sample,decay) (max(abs(sample),peak*decay););

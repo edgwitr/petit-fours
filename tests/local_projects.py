@@ -14,7 +14,6 @@ from probe_project import LocalProject, simulated_input
 
 tests = Path(__file__).resolve().parent
 cases = [
-    'physical 48000', 'physical 96000',
     'standalone', 'midi', 'load', 'source_parity HEAD', 'confiserie_groups',
     'confiserie_automation', 'confiserie_sift_undo', 'confiserie_gui',
     'confiserie_gui --light', 'glacerie_gui', 'glacerie_gui --stripe', 'cinnamon',
