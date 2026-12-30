@@ -15,7 +15,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-brass.jsfx" ""
-        50 50 50 45 110 -8 20 45 0
+        50 50 50 45 110 -9 20 45 0
       >
       WAK 0 0
       BYPASS 0 0 0
@@ -4143,7 +4143,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-brass.jsfx" ""
-        50 50 50 45 110 -12 20 45 0
+        50 50 50 45 110 -13 20 45 0
       >
       WAK 0 0
       BYPASS 0 0 0
@@ -6663,7 +6663,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-brass.jsfx" ""
-        50 50 50 45 110 -10 20 45 2
+        50 50 50 45 110 -11 20 45 2
       >
       WAK 0 0
       BYPASS 0 0 0
@@ -8755,7 +8755,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-brass.jsfx" ""
-        50 50 50 45 110 -12 20 45 1
+        50 50 50 45 110 -14 20 45 1
       >
       WAK 0 0
       BYPASS 0 0 0
@@ -12034,7 +12034,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-brass.jsfx" ""
-        50 50 50 45 110 -10 20 45 3
+        50 50 50 45 110 -12 20 45 3
       >
       WAK 0 0
       BYPASS 0 0 0
