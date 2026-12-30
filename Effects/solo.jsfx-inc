@@ -3,7 +3,7 @@
 @init
 strings=4;
 function solo_start() local(i,s) (
-  stroke=-1; last_string=rub_low=rub_top=held_keys=hair=tremor=0;
+  stroke=-1; last_string=rub_low=rub_top=held_keys=hair=tremor=corner=dull=dull_l=dull_r=0;
   memset(paths,0,strings*both);
   i=0; loop(strings,s=string+cells*i; s[0]=440*2^((lowest+interval*i-69)/12); s[1]=s[2]=rate/s[0]; s[45]=1; i+=1;);
 );
@@ -31,7 +31,8 @@ function string_press(p) local(i,s,held,chord) (
   s[20]=max(9*s[27],s[18] && abs(s[5])>0.02 ? 4 : 0);
   !chord ? auto_note(p[1],(clock-sounded_at)/srate);
   s[24]=auto_breath+0.06*(rand(1)-0.5);
-  s[17]=p[1]>lowest+interval*i*open_strings;
+  // Only the lowest string has to ring open. Any other open note is stopped on its neighbour, or it would stand still between notes that sing.
+  s[17]=p[1]>lowest;
   s[19]=s[17] ? 0.0012*(rand(2)-1) : 0;
   s[29]=play; s[30]=0;
   // The bow drops onto the string already moving.
@@ -53,7 +54,9 @@ function solo_tick() local(p,s,i,line,age_s) (
     p=s[3];
     s[10]=string_alive(s);
     s[10] ? (held_keys=1; sounded_at=clock;);
-    s[53]<=0 ? string_turn(s,p); s[53]-=1;
+    // The corner of the wave is rounded behind the body. In front of it the strings would feel their own push
+    // late, and that feeds a note until it never dies.
+    s[53]<=0 ? (string_turn(s,p); s[10] ? corner=s[43]^fine; s[43]=0;); s[53]-=1;
     force+=string_sound(s,line,string_impedance[i]);
     // The skin rubs off the winding, then the string brushes the fingerboard as it swings by.
     rustle && s[10] && s[29]==3 && s[30]>=pull_time && s[15]<1 ? (
@@ -64,6 +67,7 @@ function solo_tick() local(p,s,i,line,age_s) (
   );
   still ? 0 : head=next;
   board_tick(force/fine); bridge=foot;
+  dull+=level_rate*(corner-dull); left=dull_l=left+dull*(dull_l-left); right=dull_r=right+dull*(dull_r-right);
   rub || abs(rub_top)>0.0000001 ? (
     rub*=rustle*(rand(2)-1); rub_low+=pf_lowpass(1200)*(rub-rub_low); rub_top+=pf_lowpass(2500)*(rub-rub_low-rub_top);
     left+=rub_top; right+=rub_top;

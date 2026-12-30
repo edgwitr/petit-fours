@@ -135,6 +135,17 @@ side = sum((a-b)**2 for a, b in zip(left, right))/sum(a*a+b*b for a, b in zip(le
 print(f'Stereo difference {side:.3f}, peak {max(map(abs, left+right)):.2f}, tail {level(length-0.5, length):.0f} dB')
 assert 0.01 < side < 1 and max(map(abs, left+right)) < 1 and level(length-0.5, length) < -60
 
+# Strings and body push each other. Whatever they give back, a note that nobody holds has to die.
+events, clock = [], 0.1
+for note in range({'violin': 55, 'viola': 48, 'cello': 36, 'contrabass': 28}[name], 88 if name == 'violin' else 76, 4):
+    events += [(clock, ON, note, 100), (clock+0.5, OFF, note, 0)]
+    clock += 1.8
+left, right = render('bonbon-strings', still, events, clock, rate)
+mono = [(a+b)/2 for a, b in zip(left, right)]
+left_over = [level(0.1+1.8*i+1.6, 0.1+1.8*i+1.8)-level(0.1+1.8*i+0.2, 0.1+1.8*i+0.5) for i in range(len(events)//2)]
+print('Left of each note a second after it:', *(f'{v:.0f}' for v in left_over))
+assert max(left_over) < -35
+
 # The low white keys choose the way to play. Every way starts from silence here.
 low = 12 if name == 'contrabass' else 0
 ways = dict(arco=24, spiccato=26, tremolo=28, pizzicato=29, harmonic=31, glide=33)

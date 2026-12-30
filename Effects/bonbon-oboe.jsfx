@@ -54,7 +54,7 @@ loop(pipe_most,
       w[113]=min(30,period/(0.0005*srate*sin($pi*shut))); w[114]=cos($pi*shut);
       wind_door_set(w,3500*(period*440/srate)^-0.60*2^(0.02*(w[9]-50)+0.4*wind_lips(w))*(0.6+0.6*w[3]*(1+vibrato_swell*shake)));
       // The breath makes an oboe louder, but hardly brighter.
-      w[115]=(2+0.026*slider1)*sqrt(period*440/srate*breath);
+      w[115]=(2+0.026*slider1)*sqrt(period*440/srate*w[3]);
     );
     q=w+16; back=0.3*wind_end(w,wind_return(w,0.998*period-w[14]));
     gap=pf_soft(w[113]*(w[114]-cos(turn)));

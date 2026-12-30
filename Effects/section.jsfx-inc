@@ -15,7 +15,7 @@ function section_family(n) local(i,q,s) (
   alone=slider1==1;
   alone ? (bow_family(n,n==0 ? 4 : 1); section_gain=n==3 ? 2.2 : 1;) : (
     // Light bows round the corner of the wave, all the more where nobody stands out.
-    bow_family(n,n==0 ? 2 : 1); evenness=1; blunt=n==0 ? 7 : 10; blunt_hz=n==0 ? 2600 : 7000;
+    bow_family(n,n==0 ? 2 : 1); evenness=1; blunt=n==0 ? 7 : 10; blunt_hz=n==0 ? 5100 : 18500;
     finger=let_go*(n==0 ? 1 : 0.45); pluck_loss*=1.25; n==2 ? (curve_db[0]=-6; curve_db[1]=-8;); // The lowest cello notes need their first partial.
     tremor_rate=pf_lowpass(11.543*turns); tremor_gain=sqrt(6/tremor_rate); drift_rate=pf_lowpass(0.7*turns); drift_gain=sqrt(6/drift_rate);
     // The ear is less strict down low, and players a hair apart there would beat for seconds.

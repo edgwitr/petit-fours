@@ -65,7 +65,7 @@ loop(pipe_most,
     wind_tick(w) ? (
       holes_set(w,max(850*2^(0.02*w[10]-1),2.1*srate*w[2]));
       w[112]=(0.42+0.54*breath^1.75)*(0.75+0.005*slider1)*min(1,breath*60);
-      w[113]=1.35*sqrt(breath);
+      w[113]=1.35*w[3]*sqrt(w[3]);
     );
     q=w+16;
     // Closed end: the wave returns inverted after half a period.
@@ -78,7 +78,8 @@ loop(pipe_most,
     wind_reed(w,press,2*back,0.2+0.004*(100-w[9]),w[15]);
     pf_send(q,w[0],back+flow+wind_air(w)+wind_slap);
     // Whoever blows harder also bites harder, so the reed shuts at a higher pressure and all grows.
-    wind_out(w,(x+back)*breath*w[113]);
+    // The breath that the player means sets this, or its small wandering would swell the whole note.
+    w[114]+=layer_slew*(w[113]-w[114]); wind_out(w,(x+back)*w[114]);
   );
   w+=pipe_size;
 );
