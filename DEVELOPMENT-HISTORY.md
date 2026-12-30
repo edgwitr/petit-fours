@@ -2,6 +2,13 @@
 
 以下の進捗、候補、保留事項は整理前のもの。現在の優先順位と未完了の作業は [開発ロードマップ](ROADMAP.md) を参照。
 
+## 手で叩く太鼓（2026-12-31）
+
+- Conga、Bongos、Darbuka、Djembe、Frame Drum を Bonbon Drum の表に 5 行足した。膜、空気、縁の計算は Tom と同じで、2 枚目の膜の代わりに胴の空気が鳴る。
+- 叩き方（低い音、開いた音、鋭い音、止めた音）は、手の位置、触れている時間、速さ、残す余韻の表 1 枚で、5 種に共通。
+- Djembe 以外は VCSL（CC0）の録音に合わせた。平均のずれは Conga 3.4 dB、Bongos 4.5 dB、Darbuka 5.5 dB、Frame Drum 4.1 dB（叩き方の表を直す前の値）。録音は測定だけに使い、同梱しない。Djembe は手元に録音がなく、膜を約 370 Hz、空気を約 75 Hz とし、残りは Darbuka の数値を使った。
+- 釜のない Timpani だった音色 Skin は Frame Drum に替えた。
+
 ## Kick・Snare・Tom・Timpani の統合（2026-12-31）
 
 - Bonbon Kick と Bonbon Snare をなくし、Bonbon Drum 1 つにまとめた。どの太鼓も、ばち、膜、空気、それが動かすもの（もう 1 枚の膜、線、釜）の組み合わせで、違いは数値の表 1 枚にある。旧 Drum の単独の膜（Kettle 0）は Timpani の Kettle を 0 にした音として残る。
