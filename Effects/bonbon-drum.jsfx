@@ -5,7 +5,7 @@ tags: instrument drum percussion kick snare tom timpani
 <?
 control(1,"Drum",2,0,3,1,"{Kick,Snare,Tom,Timpani}");
 control(2,"Tune (semitones)",0,-24,24,0.1,"");
-control(3,"Muffle (%)",20,0,100,1,"");
+control(3,"Muffle (%)",55,0,100,1,"");
 control(4,"Hardness (%)",60,0,100,1,"");
 control(5,"Rim (%)",30,0,100,1,"");
 control(6,"Second skin, Wires, Kettle (%)",50,0,100,1,"");
@@ -41,23 +41,23 @@ trait=pf_reserve(4*32); corners=pf_reserve(6); mem_set_values(corners,150,330,10
 function drum_skin(k,a,b,c,d,e,f,g,h,i,j,l,m,n,o,q,r) (mem_set_values(trait+32*k,a,b,c,d,e,f,g,h,i,j,l,m,n,o,q,r););
 drum_skin(0, 34,3.53,0.0867,1.18,-0.0337,1.593,2.295,1.13, 0.2055,1.228,0.113, 0.1765,1,-0.178, 3.2,2.66);
 drum_skin(1,227,1.743,0.0326,2.23,0.66,1.482,2.391,1.395, 0.2355,0.542,0.14, 0.265,0,-1.25, 6,0.182);
-drum_skin(2,  0,1.3,0.05,2.76,1.95,1.5,2.35,1.09, 1.92,1.43,0.087, 0.268,0,-4, 1.7,0.72);
+drum_skin(2,  0,1.3,0.05,2.76,2.6,1.5,2.35,1.09, 1.92,1.43,0.087, 0.268,0,-4, 1.45,0.72);
 drum_skin(3,  0,0,0,0,0,0,0,0, 3.6,0,0, 0,0,0, 0.0085,2);
 // 16 fastest blow in m/s, 17 how it grows, 18 mass of the stick, 19 seconds on the skin, 20 how those shrink with Hardness, 21 felt.
 // The rustle: 22 loudness, 23 how it grows with the blow, 24 share that lasts, 25 top in Hz, 26 bottom, 27 seconds, 28 low murmur. 29 what the felt swallows.
 function drum_stick(k,a,b,c,d,e,f,g,h,i,j,l,m,n,o) (mem_set_values(trait+32*k+16,a,b,c,d,e,f,g,h,i,j,l,m,n,o););
 drum_stick(0,5,4.8,0.184,0.0097,0,2.92, 0.265,0.83,1,3800,200,0.9,0.376,0.02);
 drum_stick(1,8,4.6,0.031,0.0022,0.0079,1.489, 3,-1,0.2,2200,700,0.45,0.03,0.078);
-drum_stick(2,7,4,0.035,0.0014,0.011,2.49, 4.2,-0.16,0.14,1680,900,0.45,0.265,0.08);
+drum_stick(2,7,4,0.035,0.0014,0.011,2.49, 5.5,-0.16,0.14,1680,900,0.3,0.265,0.08);
 drum_stick(3,5.5,2.4,0.03,0.0032,0.045,3, 0.11,3,1,1000,300,1,0,0.2);
 // Everything too fine to count one by one, shell, wood and ripples: how many, the lowest in Hz, the gap to the next
 // and how it grows, loss at 1 kHz and how it grows, then six levels in dB.
 usual=pf_reserve(4*5); // Muffle, Hardness, Rim and the two dials that each drum names its own way.
-mem_set_values(usual,75,50,0,20,50, 20,50,50,50,50, 20,60,30,50,40, 20,50,70,100,5);
+mem_set_values(usual,75,50,0,20,50, 20,50,50,50,50, 55,60,30,50,40, 20,50,70,100,5);
 body=pf_reserve(4*12);
 mem_set_values(body,320,130,0.62,0.5,554,-0.157, -4.9,-28.9,-9.4,13.1,20.1,25.1);
 mem_set_values(body+12,48,400,0.05,1,652,0.4, -16.5,3,10,24.9,16.3,2);
-mem_set_values(body+24,160,130,0.6,0.6,320,0.07, -29.5,12.2,-9.3,8.8,-2.8,4);
+mem_set_values(body+24,160,130,0.6,0.6,480,0.07, -29.5,11,-5,11.5,1,6);
 mem_set_values(body+36,48,130,0.095,1,260,0.5, -18,-12,-3,3,9,16);
 
 // Zeros of the Bessel functions, and how many diameters stay still in each mode.
