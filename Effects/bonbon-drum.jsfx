@@ -1,16 +1,16 @@
-desc:Petit Fours Drum head - Bonbon Drum
+desc:Petit Fours Drums - Bonbon Drum
 options:gmem=PetitFoursTheme
-tags: instrument drum head
+tags: instrument drum percussion kick snare tom timpani
 <? include("recipe.jsfx-inc"); ?>
 <?
-control(1,"Mallet (%)",60,0,100,1,"");
-control(2,"Rim (%)",45,0,100,1,"");
-control(3,"Decay (s)",0.9,0.1,12,0.1,":log");
-control(4,"Ring (%)",45,0,100,1,"");
-control(5,"Release (ms)",510,20,3000,1,":log");
-control(6,"Level (dB)",-12,-48,0,1,"");
-control(7,"Kettle (%)",10,0,100,1,"");
-control(8,"Glide (%)",40,0,100,1,"");
+control(1,"Drum",2,0,3,1,"{Kick,Snare,Tom,Timpani}");
+control(2,"Tune (semitones)",0,-24,24,0.1,"");
+control(3,"Muffle (%)",20,0,100,1,"");
+control(4,"Hardness (%)",60,0,100,1,"");
+control(5,"Rim (%)",30,0,100,1,"");
+control(6,"Second skin, Wires, Kettle (%)",50,0,100,1,"");
+control(7,"Punch, Tension, Glide (%)",40,0,100,1,"");
+control(8,"Level (dB)",-12,-48,0,1,"");
 ?>
 import math.jsfx-inc
 import voice.jsfx-inc
@@ -19,98 +19,273 @@ import level.jsfx-inc
 import bank.jsfx-inc
 import board.jsfx-inc
 import strike.jsfx-inc
-import membrane.jsfx-inc
+import rattle.jsfx-inc
+import air.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
 out_pin:Right
 
-// A stick sinks into a round skin and is thrown back. A hard blow stretches the
-// skin, so the pitch starts high and falls. The shell answers the blow.
+// Every drum is a stick or a beater, a round skin, the air behind it, and what that air moves:
+// a second skin, wires, or nothing but itself. One row of numbers tells the drums apart.
+// Kick and Snare are one drum each. Tom and Timpani have a drum for every key.
 @init
-pf_midi_init(16,16,0);
-heads=64; strike_init(heads,0.2,0.000001); strike_banks();
-stick=0.03;
-skins=pf_reserve(3*voices); memset(skins,0,3*voices); tear=pf_lowpass(2500); edge=pf_lowpass(500); tear_1=tear_2=tear_3=0; grit=pf_lowpass(500); grit_2=pf_lowpass(2500); rustle=sqrt(srate/48000); grain_1=grain_2=grain_3=0;
-membrane_init(heads);
-board_init(48); board_frame(130,1.085,0.02,140,0.12,1.2,0.9);
+pf_midi_init(8,16,0);
+drums=8; skins=80; half=skins/2; strike_init(skins+2+8,0.05,0.0000001); strike_banks();
+air_init(0.4); ripples=320; board_init(ripples); board_modes=0;
+trait=pf_reserve(4*32); corners=pf_reserve(6); mem_set_values(corners,150,330,1000,2200,4500,10000);
+// 0 Hz, or 0 where the key says it. The pair, the lowest swings of two skins: 1 pitch and 2 life of the upper one,
+// 3 how the stick meets it, 4 how it sounds. 5 pitch of the swings that split the skin, 6 and of those that do not.
+// 7 pitch of the second skin. Seconds: 8 lowest swing, 9 splitting ones, 10 whole ones.
+// Loudness: 11 splitting ones, 12 how soon that falls with the pitch, 13 whole ones, 14 all skins, 15 their weight.
+function drum_skin(k,a,b,c,d,e,f,g,h,i,j,l,m,n,o,q,r) (mem_set_values(trait+32*k,a,b,c,d,e,f,g,h,i,j,l,m,n,o,q,r););
+drum_skin(0, 34,3.53,0.0867,1.18,-0.0337,1.593,2.295,1.13, 0.2055,1.228,0.113, 0.1765,1,-0.178, 3.2,2.66);
+drum_skin(1,227,1.743,0.0326,2.23,0.66,1.482,2.391,1.395, 0.2355,0.542,0.14, 0.265,0,-1.25, 6,0.182);
+drum_skin(2,  0,1.3,0.05,2.76,1.95,1.5,2.35,1.09, 1.92,1.43,0.087, 0.268,0,-4, 1.7,0.72);
+drum_skin(3,  0,0,0,0,0,0,0,0, 3.6,0,0, 0,0,0, 0.0085,2);
+// 16 fastest blow in m/s, 17 how it grows, 18 mass of the stick, 19 seconds on the skin, 20 how those shrink with Hardness, 21 felt.
+// The rustle: 22 loudness, 23 how it grows with the blow, 24 share that lasts, 25 top in Hz, 26 bottom, 27 seconds, 28 low murmur. 29 what the felt swallows.
+function drum_stick(k,a,b,c,d,e,f,g,h,i,j,l,m,n,o) (mem_set_values(trait+32*k+16,a,b,c,d,e,f,g,h,i,j,l,m,n,o););
+drum_stick(0,5,4.8,0.184,0.0097,0,2.92, 0.265,0.83,1,3800,200,0.9,0.376,0.02);
+drum_stick(1,8,4.6,0.031,0.0022,0.0079,1.489, 3,-1,0.2,2200,700,0.45,0.03,0.078);
+drum_stick(2,7,4,0.035,0.0014,0.011,2.49, 4.2,-0.16,0.14,1680,900,0.45,0.265,0.08);
+drum_stick(3,5.5,2.4,0.03,0.0032,0.045,3, 0.11,3,1,1000,300,1,0,0.2);
+// Everything too fine to count one by one, shell, wood and ripples: how many, the lowest in Hz, the gap to the next
+// and how it grows, loss at 1 kHz and how it grows, then six levels in dB.
+usual=pf_reserve(4*5); // Muffle, Hardness, Rim and the two dials that each drum names its own way.
+mem_set_values(usual,75,50,0,20,50, 20,50,50,50,50, 20,60,30,50,40, 20,50,70,100,5);
+body=pf_reserve(4*12);
+mem_set_values(body,320,130,0.62,0.5,554,-0.157, -4.9,-28.9,-9.4,13.1,20.1,25.1);
+mem_set_values(body+12,48,400,0.05,1,652,0.4, -16.5,3,10,24.9,16.3,2);
+mem_set_values(body+24,160,130,0.6,0.6,320,0.07, -29.5,12.2,-9.3,8.8,-2.8,4);
+mem_set_values(body+36,48,130,0.095,1,260,0.5, -18,-12,-3,3,9,16);
+
+// Zeros of the Bessel functions, and how many diameters stay still in each mode.
+zeros=pf_reserve(skins); lines=pf_reserve(skins); shapes=pf_reserve(skins); drawn=24;
+mem_set_values(zeros,2.405,3.832,5.136,5.520,6.380,7.016,7.588,8.417,8.654,8.771,9.761,9.936,
+  10.173,11.065,11.086,11.620,11.792,12.225,12.339,13.015,13.324,13.354,13.589,14.373);
+mem_set_values(lines,0,1,2,0,3,1,4,2,0,5,3,6,1,4,7,2,0,8,5,3,1,9,6,4);
+// Above those the modes crowd together. Their spacing follows the area of the skin.
+k=drawn; loop(skins-drawn,
+  zeros[k]=zeros[k-1]+4/zeros[k-1]*(0.6+0.8*scatter(k,7)); lines[k]=2+floor(6*scatter(k,8)); k+=1;
+);
+function bessel(m,x) local(t,sum) (
+  t=sum=0; loop(48,t+=$pi/48; sum+=cos(m*(t-$pi/96)-x*sin(t-$pi/96)););
+  sum/48;
+);
+// How strongly a blow wakes each mode. spot is 0 in the middle and 1 at the rim. A small hard tip brings out the
+// finest ripples. Returns the sum of all squares, to even out the level of the spots.
+function drum_spot(spot,tip) local(k,power) (
+  k=power=0;
+  loop(skins,
+    shapes[k]=(k>=drawn ? (scatter(k,9)<0.5 ? -0.6 : 0.6) : bessel(lines[k],zeros[k]*spot)/abs(bessel(lines[k]+1,zeros[k]))*(lines[k] ? 1.414 : 1))*exp(tip*zeros[k]*zeros[k]);
+    abs(shapes[k])<0.01 ? shapes[k]=0.01;
+    power+=shapes[k]*shapes[k]; k+=1;
+  );
+  power;
+);
+
+// The wires under a snare: how far each swing moves the lower skin, and what a push does to it within the span.
+under=pf_reserve(skins+10); below=pf_reserve(2*(skins+10)); answer=pf_reserve(span); memset(below,0,2*(skins+10));
+rattle_init(24); bounce=1.29;
+flex=pf_reserve(8); mem_set_values(flex,3,1,3.1,1.5,0.8,5,2.1,2.6); // How loud a stick itself bends.
+dull_1=dull_2=dull_3=sharp_1=sharp_2=sharp_3=floor_1=0;
+push_1=push_2=burst=wash=fine_1=fine_2=coarse_1=murmur_1=murmur_2=0; rim=laid=shell=0; stay=1; was=-1; wash_fall=0;
+low_end=pf_lowpass(48);
 
 // The air in a kettle weighs the low modes down until they line up as 2:3:4. The
 // mode that pumps this air sits near 125 Hz whatever the tuning, and thumps.
 function head_ratio(z) (z/sqrt(1+8*kettle/z););
-function head_build(w,hz) local(q,k,f,phi,mass,loss,rad,root) (
-  hard=max(0,min(1,(w[4]-3.7)/1.8));
-  q=w[1]; bank_clear(q,heads); k=0; mass=2*(110/hz)^0.7; lean=kettle^3;
-  root=head_ratio(2.405)^(1-lean)*head_ratio(3.832)^lean;
-  loop(heads,
-    f=hz*head_ratio(zeros[k])/root; k==0 ? f+=lean*(125-f); phi=shapes[k];
-    // Modes that push the whole skin one way give their energy to the air first.
-    loss=60/slider3*(lines[k] ? (k==1 ? 1 : 1+0.25*lean) : 1+5*lean)*(f/hz)^(1.5-0.014*slider4)*2^(k>2 ? (1.6*scatter(k,6)-0.8)*(1-lean) : 0);
-    // The bowl favours the principal mode. The rest would ring like a sheet of iron.
-    // The hardest blows still wake the whole surface for a moment.
-    rad=f*(lines[k] ? 0.8/(1+0.6*lines[k]) : 1)/(1+f/700)*(k>1 ? 1-0.6*lean : 1)*(1+3*lean*hard*max(0,min(1,(f/hz-2)/3)));
-    f<0.45*srate ? bank_mode(q,k,f,loss,phi*rad,phi/(rad*mass*2*$pi*f),0) : bank_mode(q,k,100,1000,0,0,0);
-    k+=1;
+function kettle_mode(q,k,hz,hard) local(f,phi,loss,rad) (
+  f=hz*head_ratio(zeros[k])/root; k==0 ? f+=lean^4*(125-f); phi=shapes[k];
+  // Modes that push the whole skin one way give their energy to the air first.
+  loss=60/ring*(lines[k] ? (k==1 ? 1 : 1+0.25*lean) : 1+5*lean)*(f/hz)^0.25*2^(k>2 ? (1.6*scatter(k,6)-0.8)*(1-lean) : 0);
+  // The bowl favours the principal mode. The hardest blows still wake the whole surface for a moment.
+  rad=f*(lines[k] ? 0.8/(1+0.6*lines[k]) : 1)/(1+f/700)*(k>1 ? 1-0.6*lean : 1)*(1+3*lean*hard*max(0,min(1,(f/hz-2)/3)));
+  f<0.45*srate ? bank_mode(q,k,f,loss,phi*rad,phi/(rad*mass*(110/hz)^0.7*2*$pi*f),0) : bank_mode(q,k,100,1000,0,0,0);
+);
+// Two skins on one shell. Their lowest swings make a pair. In the lower one they move together. In the upper
+// one they move against each other and pump the drum, and are gone at once. Those two make the thump.
+// A swing that splits a skin into halves and quarters is weak, but the air takes little from it and it stays.
+function shell_mode(q,k,hz,aim) local(far,m,f,loss,phi,rad,low,i,row) (
+  far=k>=half; m=far ? k-half : k; phi=shapes[m];
+  // Near the rim the swings that split the skin wake up, and those of the whole skin less.
+  k==0 ? (f=hz; loss=60/ring; phi=1-0.65*rim; rad=low=1;) :
+  k==half ? (f=hz*t[1]; loss=60/t[2]; phi=t[3]*(1-0.65*rim); rad=t[4]*(kind ? 1 : max(1,slider7)); low=-1;) : (
+    low=(scatter(k,4)<0.5 ? -1 : 1)*(far ? 0.6 : 0.15);
+    f=hz*(lines[m] ? t[5]*zeros[m]/3.832 : t[6]*zeros[m]/5.52)*(far ? t[7] : 1)*(1+0.02*scatter(k,5));
+    lines[m] ? (
+      loss=60/stand*(f/200)^0.2*2^(1.6*scatter(k,6)-0.8);
+      rad=t[11]*(sqr(f/190)/(1+(f/190)^4))^t[12]*(scatter(k,13)<0.5 ? -1 : 1)*(far ? 0.3+0.7*live : 1);
+      phi*=(1+rim*(1.9*(zeros[m]/3.832)^0.12-1))*(1+0.2*sin(2*$pi*(aim+scatter(k,11))));
+    ) : (loss=60/puff*(f/(2.4*hz))^0.5; rad=t[13]*(far ? 0.1+0.5*live : 1); phi*=1-0.65*rim;);
   );
+  // The hand that holds the stick lies on the skin, and the rim that it meets does not give.
+  laid ? (phi*=0.7; loss*=4;);
+  bank_mode(q,k,f,loss/stay,phi*rad,laid ? 0 : phi/(rad*mass*2*$pi*f),0);
+  low/=mass*2*$pi*f; under[k]=low/rad;
+  kind==1 ? (i=span; row=q[1]+2*k; loop(span,row+=2*q[0]; i-=1; answer[i]+=row[0]*low*phi;););
+);
+// What rings in a closed rimshot. The lower skin and the air ring on for a second below the hand. The stick
+// bends freely: 330 Hz and the pitches of any even bar above it.
+function click_mode(q,k,hz,n) (
+  n<2 ? bank_mode(q,k,hz*(n ? 1.273 : 0.797),65,laid ? (n ? 0.09 : 0.13) : 0,0,0) :
+    bank_mode(q,k,36.7*sqr(2*n-1)*(0.985+0.03*rand(1)),500*(1+1.5/sqr(n-1)),laid ? (n%2 ? -1 : 1)*flex[n-2] : 0,0,0);
+  under[k]=0;
+);
+// No two blows land on the same spot, so the skins are measured anew for each.
+function drum_build(w,hz,hard) local(q,k,aim) (
+  q=w[1]; bank_clear(q,kind==1 ? skins+10 : skins); memset(answer,0,span); aim=rand(1); k=0;
+  loop(skins,kind==3 ? kettle_mode(q,k,hz,hard) : shell_mode(q,k,hz,aim); k+=1;);
+  kind==1 ? loop(10,click_mode(q,k,hz,k-skins); k+=1;);
   strike_tuned(w,hz);
 );
-function drum_hz(p,w) (pf_hz(p[1]+pf_bend(p[2])+w[12]););
-function drum_strike(p,w) local(v) (
-  w[1][0]=heads; strike_start(p,w,w[1],p[1]); w[8]=even;
-  v=p[4]*p[4]; w[4]=0.2+5.3*v^1.2; w[11]=stick; w[12]=0.05*slider8*v;
-  head_build(w,drum_hz(p,w));
-  w[10]=3.5-0.009*slider1;
-  w[9]=felt_for(0.03*exp(-0.045*slider1),stick,w[10]);
-  (skins+3*(w-sound)/room)[1]=lean*0.0002/srate;
+function drum_hz(w) ((t[0] ? t[0] : pf_hz(w[15]))*2^((slider2+pf_bend(0)+w[12])/12););
+// A key that rings already is struck again. Otherwise the quietest drum gives way.
+function drum_find(key) local(w,s,best,least,x) (
+  w=sound; least=1000000000;
+  loop(drums,
+    s=w+16+span; x=w[0]<=0 ? 0 : w[15]==key ? -1 : w[8]*(abs(s[0])+abs(s[1])+abs(s[2])+abs(s[3]));
+    x<least ? (least=x; best=w;); w+=room;
+  );
+  best;
+);
+// The stick sets off from where the skin is at this moment, on top of whatever it meets now.
+function drum_strike(w,speed,rough) local(q,s,u,i,n) (
+  q=w[1]; n=q[0]; s=w+16+span; w[0]<=0 ? (memset(w+16,0,span); w[0]=0; w[8]=1;);
+  memset(s+2*w[0],0,2*(n-w[0])); w[0]=n; u=s+2*strike_most; i=0;
+  loop(n,s[0]*=w[8]; s[1]*=w[8]; u[0]=s[0]*q[5][i]; u[1]=s[1]*q[5][i]; u+=2; s+=2; i+=1;);
+  w[3]=w[5]=bank_read(q,w+16+span+2*strike_most,n,at)+mem_multiply_sum(w+16,q[4]+span-1-at,at);
+  w[2]=w[8]=w[13]=1; w[6]=w[7]=0; w[4]=speed; w[9]=felt; w[10]=t[21]; w[11]=stick; rub=rough;
+);
+function drum_play(p) local(w,key,arm,speed,i) (
+  key=p[1]; arm=p[4]; p[14]=p[3]; p[6]=0;
+  kind==0 ? key=key==35 || key==36 ? key : -1; kind==1 ? key=key==37 || key==38 || key==40 ? key : -1;
+  key>=0 ? (
+    w=t[0] ? sound : drum_find(key); w[15]=key;
+    i=0; loop(voices,i[6]==w ? i[6]=0; i+=stride;); p[6]=w;
+    stay=key==35 && !kind ? 0.4 : 1; laid=kind==1 && key==37;
+    rim=kind==1 && !laid ? (key==40 ? 1 : min(1,0.02*slider5*arm^20)) : 0;
+    speed=t[16]*(0.01+arm^t[17])*(laid ? 0.03 : 1+1.6*rim); shell=kind!=1 ? 1 : laid ? 0 : 1.33*(0.15+rim);
+    felt=felt_for(contact/(laid ? 20 : 1+2*rim),stick,t[21]);
+    w[12]=kind>1 ? 0.05*slider7*arm*arm : 0;
+    wash_fall=pf_fall(laid ? 0.3 : t[27]);
+    drum_build(w,drum_hz(w),max(0,min(1,(speed-3.7)/1.8)));
+    drum_strike(w,speed,scrape*speed^t[23]*(1+10*rim)*(laid ? 800 : 1));
+  );
+);
+// Every wire is a weight on a long spring. It is a coil, so one hit runs along it as a short
+// rattle. The fine part of it dies first.
+function wires_tick() local(z,noise) (
+  z=mem_multiply_sum(below,sound[1][1]+at*2*sound[1][0],2*sound[1][0]);
+  sound[2] ? z+=mem_multiply_sum(sound+16,answer+span-1-at,at+1);
+  rattle_tick(z);
+  noise=(rand(2)-1)*sqrt(dull); dull_1+=dull_top*(noise-dull_1); dull_2+=dull_top*(dull_1-dull_2); dull_3+=sharp_top*(dull_2-dull_3);
+  noise=1.64*(rand(2)-1)*sqrt(sharp); sharp_1+=sharp_top*(noise-sharp_1); sharp_2+=sharp_top*(sharp_1-sharp_2); sharp_3+=round_top*(sharp_2-sharp_3);
+  noise=dull_3+sharp_3; floor_1+=wire_low*(noise-floor_1);
+  noise-floor_1;
 );
 
 @slider
-kettle=slider7*0.01;
+kind=slider1; t=trait+32*kind; muffle=0.01*slider3; live=kind==1 ? 0.4 : 0.01*slider6; hardness=0.01*slider4-0.5;
+kind!=was ? (was=kind; memset(board_state,0,2*ripples); w=sound; loop(drums,w[0]=0; w+=room;););
+felt_loss=t[29]; mass=t[15]; ring=t[8]*0.4^muffle*(kind==1 ? 1-0.0045*slider6 : 1); stand=t[9]*0.3^muffle; puff=t[10]*0.45^muffle;
+kettle=0.01*slider6; lean=kettle^3; root=head_ratio(kettle>0.5 ? 3.832 : 2.405); // Which mode the ear takes for the pitch.
 // A blow near the centre or the rim keeps the level of one in between.
-even=14/sqrt(membrane_strike(heads,0.2+0.007*slider2,0.0036))*(1+0.85*kettle^3);
+x=drum_spot(0.22,0); x/=drum_spot(0.22+(kind==1 ? 0 : 0.007*slider5),kind==1 ? -0.0015 : -0.0036);
+loud=t[14]*(kind==3 ? sqrt(x)*(1+0.85*lean) : 1);
+stick=t[18]*(kind ? 1 : exp(-1.01*hardness)); contact=t[19]*exp(-100*t[20]*hardness)*(kind ? 1 : exp(1.99*hardness));
+// The felt of a beater is thin. A hard blow squeezes it flat and the core behind it lands on the skin.
+felt_core=kind ? 0 : 15840000*exp(-4.21*hardness); felt_deep=kind ? 1 : 0.0067;
+scrape=t[22]*(kind ? 10^(1.2*hardness) : 1); fine=pf_lowpass(t[25]*4^hardness); coarse=pf_lowpass(t[26]);
+murmur=pf_lowpass(kind ? 1500 : 600); depth=t[28]*(kind ? 1 : 10^(-0.6*hardness)); burst_fall=kind ? pf_fall(0.025) : 0; 
+wire_gain=0.0108*sqrt(srate/48000)*(slider6/50)^1.5;
+pull=3^(0.02*slider7-1); dull_fall=pf_fall(0.226/pull); sharp_fall=pf_fall(0.036);
+dull_top=pf_lowpass(1132); sharp_top=pf_lowpass(4800); round_top=pf_lowpass(7500); wire_low=pf_lowpass(1217);
+k=0; y=weight;
+loop(weights,
+  x=0.618034*k+0.37; y[2]=sqr(2*$pi*50*pull*(1+0.28*(x-floor(x)-0.5)));
+  x=0.754877*k+0.3; y[3]=0.0000056*pull^2*(0.5+x-floor(x)); k+=1; y+=4;
+);
+u=body+12*kind; memset(board_plan,0,4*ripples); board_modes=u[0]; k=0; hz=u[1];
+loop(board_modes,
+  board_mode(k,min(hz,0.47*srate),u[4]*(hz/1000)^u[5],hz>0.45*srate ? 0 : (k%2 ? -1 : 1)*(0.6+0.8*scatter(k,3))*10^((between(u+6,corner(corners,5,hz),5)+(kind ? 0 : 45*hardness*max(0,min(1,log(hz/900)/0.8))))/20),2*$pi*scatter(k,4));
+  hz+=u[2]*hz^u[3]*(0.6+0.8*scatter(k,1)); k+=1;
+);
+board_ready();
 
 @block
-fall=pf_fall(slider5*0.001); relax=exp(-span/(0.07*srate)); hush=pf_fall(1); mend=10^(-360/20/srate);
-level_block(slider6);
+level_block(slider8); fall=pf_fall(0.9); relax=exp(-span/(0.07*srate)); blur=0.2*sqrt(48000/srate);
 
 @sample
 level_sample();
-knock=sum=p=0; w=sound; s=skins; ripple=torn=0;
-loop(voices,
-  p[0] ? (
-    p[14]!=p[3] ? drum_strike(p,w);
-    x=strike_read(w); w[2] ? (knock+=45*(w+16)[at]*w[8]; k=(w+16)[at]*srate; s[0]+=s[1]*sqr(sqr(k)); s[2]+=s[1]*sqr(max(0,k-115)););
-    ripple+=s[0]/(1+s[0]/300)*w[8]; s[0]*=hush; torn+=s[2]/(1+s[2]*4000)*w[8]; s[2]*=mend;
-    sum+=x;
-  );
-  p+=stride; w+=room; s+=3;
-);
-// The finest ripples of a kettle's skin are too many to count. They rustle, louder
-// with the fourth power of the blow, and die first.
-grain_1+=grit*((rand(2)-1)*rustle*ripple-grain_1); grain_2+=grit_2*(grain_1-grain_2); grain_3+=0.4*grit*(grain_2-grain_3);
-sum+=grain_2-grain_3;
-// Past a certain force the skin also cracks a little, under the slap of the whole surface.
-x=rand(1)<18000/srate ? (rand(2)-1)*torn*700000*srate/48000 : 0;
-tear_1+=tear*(x-tear_1); tear_2+=tear*(tear_1-tear_2); tear_3+=edge*(tear_2-tear_3);
-sum+=tear_2-tear_3;
-board_tick(knock+0.0001*sum) ? (
-  p=0; w=sound;
-  loop(voices,
-    p[0] ? (
-      strike_next(p,w,fall);
-      // The pitch falls once the stick is off. Moving the skin under it would kick it.
-      !w[2] ? (w[12]*=relax; strike_follow(w,drum_hz(p,w)););
+p=0; loop(voices,p[0] && p[14]!=p[3] ? air_left=air_size; p+=stride;);
+// Drums that have died away rest until the next blow.
+left=right=x=0; air_left>0 ? (
+  knock=rubbed=0; w=sound;
+  loop(drums,
+    w[0]>0 ? (
+      x+=strike_read(w);
+      w[2] ? (
+        // Once thrown back, the stick is lifted and does not touch the skin again.
+        w[6]>0.0003*srate && w[4]<0 && w[6]>w[7]+1 ? w[9]=0;
+        knock+=(w+16)[at]; rubbed+=rub*(w+16)[at]*max(0,w[4]);
+      );
     );
-    p+=stride; w+=room;
+    w+=room;
   );
+  // A slow push moves no air. Only what swings is heard.
+  push_1+=low_end*(x-push_1); x-=push_1; push_2+=low_end*(x-push_2); x-=push_2;
+  // The finest ripples are too many to count. They rustle, first while the stick sinks in, then on.
+  burst+=rubbed; wash+=t[24]*rubbed; noise=(rand(2)-1)*sqrt(srate/48000);
+  murmur_1+=murmur*(noise*wash-murmur_1); murmur_2+=murmur*(murmur_1-murmur_2);
+  noise*=burst+wash; burst*=burst_fall; wash*=wash_fall;
+  fine_1+=fine*(noise-fine_1); fine_2+=fine*(fine_1-fine_2); coarse_1+=coarse*(fine_2-coarse_1);
+  noise=0.05*(fine_2-coarse_1)+depth*murmur_2;
+  kind ? noise*=6; kind==1 ? noise+=6*wire_gain*wires_tick();
+  // The skins come straight to the ear. The room answers the rest.
+  turned=board_tick(shell*knock);
+  turned ? (
+    w=sound; loop(drums,
+      w[0]>0 ? (strike_turn(w);
+        // The pitch falls once the stick is off. Moving the skin under it would kick it.
+        !w[2] ? (w[12]*=relax; strike_follow(w,drum_hz(w)); w[8]<0.0001 ? w[0]=0;););
+      w+=room;
+    );
+    // The real ripples are denser still. A few that stood out would ring like a bell. Under the
+    // beater they keep in step.
+    !kind && !sound[2] ? (k=0; loop(board_modes,stray(board_state+k,blur); k+=2;););
+    // A blow waits for the next span. Skins that change in the middle of one would crack.
+    p=0; loop(voices,
+      p[0] && p[14]!=p[3] ? drum_play(p);
+      // A hand stops a kettle when its key goes up. Other drums ring.
+      p[0]==4 ? (kind==3 && p[6] ? p[6][13]=fall; p[0]=0;);
+      p+=stride;
+    );
+    kind==1 ? (k=0; s=sound+16+span; loop(sound[1][0],below[2*k]=s[2*k]*under[k]; below[2*k+1]=s[2*k+1]*under[k]; k+=1;););
+  );
+  left+=noise; right+=noise; abs(x)>0.0000005 ? air_left=air_size; air_tick(); x*=loud;
 );
-level_out(0.013*(sum+left),0.013*(sum+right));
+level_out(x+left,x+right);
 
-@gfx 604 230
-ui_begin(604,230,"DRUM","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
+@gfx 604 268
+ui_begin(604,268,"DRUM","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
+chosen=slider1;
+ui_choice(1,0,2,14,54,144,"Kick");
+ui_choice(1,1,2,158,54,144,"Snare");
+ui_choice(1,2,2,302,54,144,"Tom");
+ui_choice(1,3,2,446,54,144,"Timpani");
+strcpy(#ui_hint,slider1==0 ? "C2 Kick    B1 Pressed" : slider1==1 ? "D2 Snare    E2 Rimshot    C#2 Side stick" : slider1==2 ? "Every key is a drum" : "Every key is a drum    CC64 Pedal");
+// Another drum brings its own usual settings.
+slider1!=chosen ? (
+  u=usual+5*slider1; i=0;
+  loop(5,ui_write(3+i,u[i],1); i+=1;); ui_write(2,0,1);
+);
+#second=slider1==0 ? "Front" : slider1==1 ? "Wires" : slider1==2 ? "Bottom" : "Kettle";
+#third=slider1==0 ? "Punch" : slider1==1 ? "Tension" : "Glide";
 <?
-group("Strike"); dial(1,"Mallet","%.0f %%",0); dial(2,"Rim","%.0f %%",0);
-group("Note"); dial(4,"Ring","%.0f %%",0); dial(8,"Glide","%.0f %%",0); dial(3,"Decay","%.1f s",1); dial(5,"Release","%.0f ms",1);
-group("Sound"); dial(7,"Kettle","%.0f %%",0); dial(6,"Level","%.0f dB",0);
-groups(14,56,576);
+group("Strike"); dial(4,"Hardness","%.0f %%",0); dial(5,"Rim","%.0f %%",0);
+group("Drum"); dial(2,"Tune","%+.1f st",0); dial(3,"Muffle","%.0f %%",0); dial(6,"#second","%.0f %%",-1); dial(7,"#third","%.0f %%",-1);
+group("Sound"); dial(8,"Level","%.0f dB",0);
+groups(14,94,576);
 ?>

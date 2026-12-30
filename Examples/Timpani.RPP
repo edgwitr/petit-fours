@@ -15,7 +15,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-drum.jsfx" ""
-        50 70 3 90 900 -8 100 5
+        3 0 20 50 70 100 5 -8
       >
       WAK 0 0
       BYPASS 0 0 0

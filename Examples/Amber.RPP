@@ -1505,8 +1505,8 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/bonbon-kick.jsfx" ""
-        34 75 20 50 50 -12
+      <JS "petit-fours/bonbon-drum.jsfx" ""
+        0 0 75 50 0 20 50 -12
       >
       WAK 0 0
     >
@@ -1670,8 +1670,8 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/bonbon-snare.jsfx" ""
-        255 40 45 60 60 100 -12
+      <JS "petit-fours/bonbon-drum.jsfx" ""
+        1 2 40 60 100 45 60 -12
       >
       WAK 0 0
     >
@@ -2265,7 +2265,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-drum.jsfx" ""
-        60 45 0.9 45 510 -12 10 40
+        2 0 20 60 30 50 40 -12
       >
       WAK 0 0
       BYPASS 0 0 0

@@ -6,9 +6,10 @@ function control(n,label,def,lo,hi,step,options) local(row) (
   row[0]=label; row[1]=def; row[2]=lo; row[3]=hi; row[4]=step;
   !rack_pass ? printf("slider%d:%g<%g,%g,%g%s>-%s\n",n,def,lo,hi,step,options,label);
 );
-function sized_knob(n,x,y,label,fmt,curve,size) local(row) (
-  row=n*8;
-  printf("ui_knob%s(%d,%g,%g,\"%s\",\"%s\",%g,%g,%g,%g,%d%s)",size?"_sized":"",n,x,y,label,fmt,row[2],row[3],row[4],row[1],curve,size?",1":"");
+// With a curve below 0 the label is a string variable of the panel, which may change while it runs.
+function sized_knob(n,x,y,label,fmt,curve,size) local(row,quote) (
+  row=n*8; quote=curve<0 ? "" : "\""; curve=max(0,curve);
+  printf("ui_knob%s(%d,%g,%g,%s%s%s,\"%s\",%g,%g,%g,%g,%d%s)",size?"_sized":"",n,x,y,quote,label,quote,fmt,row[2],row[3],row[4],row[1],curve,size?",1":"");
 );
 function knob(n,x,y,label,fmt,curve) (
   sized_knob(n,x,y,label,fmt,curve,0);
