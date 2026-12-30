@@ -24,7 +24,7 @@ function string_press(p) local(i,s,held,chord) (
   s[18]=held && !chord && play!=1 && play!=3;
   !chord && !s[18] ? stroke=-stroke;
   chord ? 0 : pressed_at=clock;
-  s[3]=p; s[4]=p[14]=p[3]; s[7]=stroke; held_keys=1; s[8]=p[4]*p[4]*hand[p[1]]; s[10]=1; s[15]=-turn; s[53]=0;
+  s[3]=p; s[4]=p[14]=p[3]; s[7]=stroke; held_keys=1; s[8]=string_strength(p); s[10]=1; s[15]=-turn; s[53]=0;
   // A string that already sounds needs less help than one starting from rest.
   s[23]=bite_for(p,s[18]);
   s[27]=pf_gesture(p[2],2,s[23]);

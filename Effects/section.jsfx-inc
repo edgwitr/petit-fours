@@ -90,7 +90,7 @@ function player_starts(q) local(i,s,p,place,last) (
   s[47]=i; s[0]=440*2^((lowest+interval*i-69)/12); s[46]=0;
   s[2]=rate/(p[12]*srate*pf_semitones(pf_bend(p[2]))); !s[1] ? s[1]=s[2]; s[45]=1;
   s[18]=q[12] && play!=1 && play!=3;
-  s[3]=p; s[7]=s[18] ? last[7] : stroke; s[8]=p[4]*p[4]*hand[p[1]]; s[10]=1;
+  s[3]=p; s[7]=s[18] ? last[7] : stroke; s[8]=string_strength(p); s[10]=1;
   s[54]=s[18] ? last[15]+last[54] : 0; s[55]=s[18] ? pf_slew((0.004+0.0005*slider13*rand(1)^2)/turns) : 0; s[15]=-turn; s[53]=0; s[17]=1;
   s[23]=bite_for(p,s[18]); s[27]=pf_gesture(p[2],2,s[23]); s[20]=max(9*s[27],s[18] && abs(s[5])>0.02 ? 4 : 0);
   // The bow and the vibrato go on through a slur, on another string too.
