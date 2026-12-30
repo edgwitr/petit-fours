@@ -10,14 +10,14 @@
 
 | 順 | 楽器 | 決まった日 | 状態と見直すところ |
 | --- | --- | --- | --- |
-| 1 | Mallet | 12-26 | Marimba は完璧の評価。Vibraphone、Glockenspiel、Xylophone を確かめる |
-| 2 | Drum（Timpani・Tom） | 12-27 | Timpani は文句なしの評価。後から作った Kick・Snare と並べて打撃の迫力を比べる |
-| 3 | Piano | 12-27 | 最高音の強打は、録音より打鍵音が小さい |
-| 4 | Harpsichord | 12-27 | 文句なしの評価 |
-| 5 | Guitar | 12-27 | Nylon と Steel の指弾き |
-| 6 | Electric・Bass | 12-27 | 言うことなしの評価 |
-| 7 | Kick・Snare・Hat・Cymbal | 12-28 | 気になる点が出たら |
-| 8 | Saxophone | 12-28 | Tenor と Baritone の合奏の胴は 12-29 |
-| 9 | Harp・Oboe・Flute・EPiano | 12-29 | 気になる点が出たら |
-| 10 | Clarinet・Brass | 12-30 | 気になる点が出たら |
-| 11 | Strings | 12-30 | 作り直して録音と比較済み。独奏と合奏は合格。合奏の高域は、また気になったら見直す。少人数では以前より負荷が高い |
+| 1 | Drum（Timpani・Tom） | 12-27 | Timpani は文句なしの評価。後から作った Kick・Snare と並べて打撃の迫力を比べる |
+| 2 | Piano | 12-27 | 最高音の強打は、録音より打鍵音が小さい |
+| 3 | Harpsichord | 12-27 | 文句なしの評価 |
+| 4 | Guitar | 12-27 | Nylon と Steel の指弾き |
+| 5 | Electric・Bass | 12-27 | 言うことなしの評価 |
+| 6 | Kick・Snare・Hat・Cymbal | 12-28 | 気になる点が出たら |
+| 7 | Saxophone | 12-28 | Tenor と Baritone の合奏の胴は 12-29 |
+| 8 | Harp・Oboe・Flute・EPiano | 12-29 | 気になる点が出たら |
+| 9 | Clarinet・Brass | 12-30 | 気になる点が出たら |
+| 10 | Strings | 12-30 | 作り直して録音と比較済み。独奏と合奏は合格。合奏の高域は、また気になったら見直す。少人数では以前より負荷が高い |
+| 11 | Mallet | 12-30 | 4 種とも作り直して録音と比較済み。合格。基準のばちは Hardness 50% |

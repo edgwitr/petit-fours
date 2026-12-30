@@ -20,6 +20,7 @@ import math.jsfx-inc
 import osc.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
+import level.jsfx-inc
 import waveguide.jsfx-inc
 import bank.jsfx-inc
 import board.jsfx-inc
@@ -80,7 +81,7 @@ kind!=slider9 ? brass_shape();
 wind_block(slider10,slider11,slider12);
 
 @sample
-pf_midi_events(); wind_begin_sample();
+level_sample(); wind_begin_sample();
 shock_l=shock_r=0; w=pipes;
 loop(pipe_most,
   w[56] ? (
@@ -114,7 +115,7 @@ wind_body(0); shock_l=brass_shock(edges,shock_l); shock_r=wind_players>1 ? brass
 kind==2 ? air_behind=1.75*(shock_l+shock_r) : (air_behind=0; left+=shock_l; right+=shock_r;);
 left=brass_spread(spread,left); right=brass_spread(spread+5,right);
 air_tick();
-spl0=left*level*0.56; spl1=right*level*0.56; // As loud as the woodwinds in the same tune.
+level_out(0.56*left,0.56*right); // As loud as the woodwinds in the same tune.
 
 @gfx 604 416
 strcpy(#ui_hint,"CC1 Vibrato    CC11 Breath    CC16 Tongue    CC17 Lips    CC18 Bell");

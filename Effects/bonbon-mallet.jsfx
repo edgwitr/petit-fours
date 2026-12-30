@@ -11,13 +11,19 @@ control(5,"Release (ms)",500,20,3000,1,":log");
 control(6,"Level (dB)",-12,-48,0,1,"");
 control(7,"Tube (%)",50,0,100,1,"");
 control(8,"Width (%)",50,0,100,1,"");
+control(9,"Play",0,0,2,1,"{Ring,Damp,Dead}");
+control(10,"Motor",0,0,1,1,"{Off,On}");
+control(11,"Motor speed (/s)",5,1,12,0.1,"");
 ?>
 import math.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
+import level.jsfx-inc
 import bank.jsfx-inc
 import board.jsfx-inc
+import air.jsfx-inc
 import strike.jsfx-inc
+import play-keys.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
@@ -27,45 +33,57 @@ out_pin:Right
 // the contact, so the upper modes wake up. The frame only adds the knock.
 @init
 pf_midi_init(16,16,0);
-bars=9; strike_init(bars,0.15,0.0000001); strike_banks();
+bars=8; strike_init(bars,0.15,0.0000001); strike_banks();
 ratios=pf_reserve(bars); losses=pf_reserve(bars);
-level_rate=pf_slew(0.01); level=0.03*pf_gain(slider6); sway=0;
+sway=fans=0; play=slider9; play_ways=3; swings=8;
 // Frame and room: short, dense and quiet.
-board_init(72); board_frame(170,1.06,0.015,400,0.3,-0.4);
+board_init(72); board_frame(170,1.06,0.015,150,0,5,1); air_init(0.35); air_calm(0.2);
 
-// Bars are cut so that the second mode is in tune, except the plain steel plate.
-// own and steep give the loss of the lowest mode, over and climb that of the rest.
+// Bars are cut so that the second mode is in tune, except the plain steel plate. The rest is
+// one law for all: only the length of the contact in ms and the level belong to the instrument.
+// From about `thick` Hz on, a wave is no longer long against a wooden bar and the bar gives way, so
+// high modes fall behind: a marimba tuned to 1:4 below rings near 1:3 at the top.
 function bar_shape(kind) (
-  kind==0 ? (mem_set_values(ratios,1,3,6.8,11.4,16.2,4.1,8.9,13.5); own=20; steep=0.85; over=45; climb=0.6; heavy=0.2; hammer=0.02; short=0.6; loud=1.7; twist=0.1;) :
-  kind==1 ? (mem_set_values(ratios,1,4,10.1,17.2,25,5.3,11.6,19); own=17; steep=0.75; over=26; climb=1.3; heavy=0.5; hammer=0.032; short=0.95; loud=1.1; twist=0.05;) :
-  kind==2 ? (mem_set_values(ratios,1,4,10.1,17.8,27,6.2,12.4,21); own=3; steep=0.5; over=13; climb=1; heavy=0.45; hammer=0.03; short=0.9; loud=0.75; twist=0.35;) :
-            (mem_set_values(ratios,1,2.756,5.404,8.933,13.34,3.9,7.3,11.2); own=1.8; steep=1.2; over=12; climb=0.9; heavy=0.16; hammer=0.02; short=0.6; loud=1.2; twist=0.35;);
+  kind==0 ? (mem_set_values(ratios,1,3,7,12,18.5,4.1,8.9,13.5); thick=5300; contact=0.28; loud=0.42; twist=0.1;) :
+  kind==1 ? (mem_set_values(ratios,1,4,10.2,19.4,33,5.3,11.6,19); thick=3500; contact=0.55; loud=0.65; twist=0.05;) :
+  kind==2 ? (mem_set_values(ratios,1,4,10.2,18,26,6.2,12.4,21); thick=0; contact=0.44; loud=0.65; twist=0.35;) :
+            (mem_set_values(ratios,1,2.88,5.45,9.1,13.7,3.9,7.3,11.2); thick=0; contact=0.18; loud=0.5; twist=0.35;);
+  wood=kind<2;
 );
-// The first five modes bend the bar, the next three twist it. The last one is the
-// air in the tube, which takes about five swings to fill and holds the tone back.
-function bar_build(w,hz) local(q,k,f,phi,mass,loss,rad) (
+// The first five modes bend the bar, the next three twist it.
+// The lowest mode loses the same share in every swing. In wood so do all others: what is high dies at once.
+function bar_build(w,hz,place) local(q,k,f,phi,mass,lowest,loss) (
   q=w[1]; bank_clear(q,bars); k=0;
-  mass=heavy*(523/hz)^0.7;
-  loop(bars-1,
-    f=hz*ratios[k];
+  mass=0.6*(523/hz)^0.7; lowest=(wood ? 0.056 : 0.006)*(1+0.8*tube)*hz/long;
+  loop(bars,
+    f=hz*ratios[k]; thick && k ? f*=(1+(f/thick)^3)^(-1/6);
     phi=k<5 ? (k%2 ? sin((k+1.5)*$pi*place) : cos((k+1.5)*$pi*place)) : twist*(k%2 ? cos((k-4)*$pi*place) : sin((k-4)*$pi*place));
     abs(phi)<0.03 ? phi=0.03;
-    loss=(k ? over*(f/523)^climb*(0.75+0.25*k) : own*(f/392)^steep*(1+0.8*tube))/long;
-    rad=f*(k ? 0.35 : 0.35+1.3*tube)/(1+f/900);
-    f<0.45*srate ? bank_mode(q,k,f,loss,phi*rad,phi/(rad*0.25*mass*2*$pi*f),0) : bank_mode(q,k,100,1000,0,0,0);
+    // The lower the bar, the thinner its middle, where the third mode swings.
+    k==2 ? phi*=1.5*(523/hz)^0.2;
+    loss=k==0 ? lowest : (wood ? 0.075*f : k==1 ? 0.021*f : 65*(f*0.001)^0.4)/long;
+    // In a dead stroke the mallet stays on the bar and soaks up most of what is high.
+    play==2 ? loss+=50+0.35*f;
+    f<0.45*srate ? bank_mode(q,k,f,loss,phi*0.2*f,phi/(0.05*f*mass*2*$pi*f),0) : bank_mode(q,k,100,1000,0,0,0);
     k+=1;
   );
-  phi=cos(1.5*$pi*place); rad=1.3*tube*hz/(1+hz/900);
-  bank_mode(q,k,hz,own*(hz/392)^steep*(1+0.8*tube)/long+8.7*hz/5,-phi*rad,0,0);
   strike_tuned(w,hz);
 );
-function bar_strike(p,w) local(v,hz,e) (
+// The air in the tube under the bar. It takes some swings to fill and as many to come to rest,
+// whatever has become of the bar. Slots of the pool: 7 and 8 swing, 9 and 10 turn for one sample.
+function tube_tune(p,w,hz) local(keep) (
+  keep=exp(-hz/(swings*srate)); p[9]=keep*cos(2*$pi*hz/srate); p[10]=keep*sin(2*$pi*hz/srate);
+  w[12]=2*(1-keep)*6.5*tube/(1+hz/5000);
+);
+function tube_tick(p,x) local(y) (y=p[7]*p[9]-p[8]*p[10]+x; p[8]=p[7]*p[10]+p[8]*p[9]; p[7]=y;);
+function bar_strike(p,w) local(hz) (
   w[1][0]=bars; strike_start(p,w,w[1],p[1]);
-  hz=pf_hz(p[1]); bar_build(w,hz*pf_semitones(pf_bend(p[2])));
-  v=p[4]*p[4]; w[8]=loud; w[4]=0.15+4.6*v^1.25; w[11]=hammer;
-  // Wound mallets stiffen as they are squeezed, bare ones hardly change.
-  e=2.6-0.009*slider2; w[10]=e;
-  w[9]=felt_for(0.0026*exp(-0.032*slider2)*(523/hz)^0.2*short,hammer,e);
+  hz=pf_hz(p[1]);
+  // No two blows land on the same spot.
+  bar_build(w,hz*pf_semitones(pf_bend(p[2])),place+0.015*(rand(2)-1));
+  p[7]=p[8]=0; tube_tune(p,w,hz);
+  w[8]=loud*pf_gain(-air_db(hz)); w[4]=0.2+4.6*p[4]^4; w[10]=2; w[11]=0.02;
+  w[9]=felt_for(0.001*contact*exp(0.02*(50-slider2))*(523/hz)^0.25,0.02,2);
 );
 
 @slider
@@ -73,20 +91,21 @@ bar=slider1; tube=slider7*0.01; long=2^((slider3-50)/20); place=0.3-slider4*0.00
 bar_shape(bar);
 
 @block
-level_target=0.03*pf_gain(slider6); fall=pf_fall(slider5*0.001); wide=slider8*0.01;
-pf_midi_block();
+fall=pf_fall(slider5*0.001); wide=slider8*0.01;
+level_block(slider6); play_block(slider9);
 
 @sample
-pf_midi_events();
-level+=level_rate*(level_target-level);
-sway+=5.5/srate; sway-=floor(sway);
+level_sample();
+sway+=slider11/srate; sway-=floor(sway); fans+=level_rate*(slider10-fans);
 knock=west=east=p=0; w=sound;
 loop(voices,
   p[0] ? (
-    p[14]!=p[3] ? bar_strike(p,w);
-    x=strike_read(w); w[2] ? knock+=4*(w+16)[at]*w[8];
-    // CC1 turns the fans in the tubes of the vibraphone.
-    bar==2 ? x*=1-0.45*pf_gesture(p[2],0,0)*(0.5-0.5*cos(2*$pi*sway));
+    p[14]!=p[3] && !play_key(p) ? bar_strike(p,w);
+  );
+  p[0] ? (
+    x=strike_read(w); w[2] ? knock+=(w+16)[at]*w[8];
+    // A motor opens and shuts the tubes of the vibraphone. CC1 says how far, instead of the button.
+    x+=tube_tick(p,x*w[12])*(bar==2 ? 1-0.8*pf_gesture(p[2],0,fans)*(0.5-0.5*cos(2*$pi*sway)) : 1);
     pan=wide*max(-1,min(1,(p[1]-72)/28));
     west+=x*(1-pan); east+=x*(1+pan);
   );
@@ -96,24 +115,41 @@ board_tick(knock) ? (
   p=0; w=sound;
   loop(voices,
     p[0] ? (
-      strike_next(p,w,fall);
-      strike_follow(w,pf_hz(p[1]+pf_bend(p[2])));
+      // No bar has a damper of its own: a key that goes up stops it only while Damp is on.
+      strike_next(p,w,play==1 ? fall : 1);
+      hz=pf_hz(p[1]+pf_bend(p[2])); strike_follow(w,hz); tube_tune(p,w,hz);
+      // A ringing bar gives way to a new one by what is left of its lowest mode. The air has the last word.
+      x=sqrt(p[7]^2+p[8]^2); !p[0] && x>0.0001 ? p[0]=4;
+      p[0]==4 ? p[5]=min(1,x+w[8]*sqrt((w+16+span)[0]^2+(w+16+span)[1]^2));
     );
     p+=stride; w+=room;
   );
 );
-spl0=(west+left)*level; spl1=(east+right)*level;
+left=0.03*(west+left); right=0.03*(east+right); air_tick();
+level_out(left,right);
 
-@gfx 604 270
-strcpy(#ui_hint,"CC1 Vibraphone fans");
-ui_begin(604,270,"MALLET","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
+@gfx 604 308
+strcpy(#ui_hint,"CC1 Motor depth    CC64 Pedal for Damp");
+ui_begin(604,308,"MALLET","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
+kind=slider1;
 ui_choice(1,0,0,14,54,144,"Xylophone");
 ui_choice(1,1,0,158,54,144,"Marimba");
 ui_choice(1,2,0,302,54,144,"Vibraphone");
 ui_choice(1,3,0,446,54,144,"Glockenspiel");
+// Only the vibraphone has dampers.
+slider1!=kind ? ui_write(9,slider1==2,1);
+ui_caption(24,107,"Play");
+// The tubes of the vibraphone alone have a motor.
+wide_play=slider1==2 ? 112 : 172;
+ui_choice(9,0,0,70,92,wide_play,"C1 Ring");
+ui_choice(9,1,0,70+wide_play,92,wide_play,"D1 Damp");
+ui_choice(9,2,0,70+2*wide_play,92,wide_play,"E1 Dead stroke");
+// A key has chosen another way than the button.
+play!=slider9 ? (ui_color(); ui_box(70+wide_play*play,124,wide_play-4,3););
+slider1==2 ? (ui_caption(424,107,"Motor"); ui_choice(10,0,0,478,92,55,"Off"); ui_choice(10,1,0,533,92,55,"On"););
 <?
 group("Strike"); dial(2,"Hardness","%.0f %%",0); dial(4,"Strike","%.0f %%",0);
 group("Note"); dial(3,"Decay","%.0f %%",0); dial(5,"Release","%.0f ms",1);
-group("Sound"); dial(7,"Tube","%.0f %%",0); dial(8,"Width","%.0f %%",0); dial(6,"Level","%.0f dB",0);
-groups(14,94,576);
+group("Sound"); dial(7,"Tube","%.0f %%",0); dial(11,"Motor","%.1f /s",0); dial(8,"Width","%.0f %%",0); dial(6,"Level","%.0f dB",0);
+groups(14,132,576);
 ?>

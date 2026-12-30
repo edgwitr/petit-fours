@@ -33,6 +33,7 @@ import additive.jsfx-inc
 import env.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
+import level.jsfx-inc
 import layer-voice.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
@@ -40,7 +41,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-pf_layer_init(slider7,16);
+pf_layer_init(16);
 weights=pf_reserve(32);
 <? layer_defaults(16); ?>
 memset(weights,0,32);
@@ -72,7 +73,7 @@ loop(voices,
   );
   p+=stride;
 );
-spl0=spl1=sum*layer_gain/sqrt(max(1,power));
+sum/=sqrt(max(1,power)); level_out(sum,sum);
 
 @gfx 660 568
 ui_begin(660,568,"BAKLAVA","ADDITIVE",0.95,0.68,0.56,0.57,0.22,0.13);

@@ -41,7 +41,7 @@ function key_build(q,key) local(touch,at_fret,i,w,fret,hz,stiff,place,long,n,k,f
 );
 
 room=8+2*most; sound=pf_reserve(voices*room); memset(sound,0,voices*room);
-regrip=exp(-1/(0.004*srate)); level=0; level_rate=pf_slew(0.01); click=knock=thud=shake=shaking=0; play=slider(play_at); play_ways=7;
+regrip=exp(-1/(0.004*srate)); click=knock=thud=shake=shaking=0; play=slider(play_at); play_ways=7;
 // A hard edge leaves a sharper corner in the string than a finger does, at the same strength.
 function sharpen(w,hz,edge) local(k,s,g,before,after) (
   k=1; s=w+8; before=after=0;
@@ -184,13 +184,12 @@ function hands() (
 );
 
 @block
-level_target=pf_gain(slider6); fall=pf_fall(slider5*0.001);
+fall=pf_fall(slider5*0.001);
 play_block(slider(play_at));
-pf_midi_block();
+level_block(slider6);
 
 @sample
-pf_midi_events();
-level+=level_rate*(level_target-level);
+level_sample();
 age!=last_press ? (
   play_keys(); last_press=age;
   p=0; loop(voices,p[0] && p[14]!=p[3] ? p[7]=play; p+=16;);

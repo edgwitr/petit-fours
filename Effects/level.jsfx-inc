@@ -1,0 +1,10 @@
+// What surrounds every instrument: the MIDI of the block, a Level that moves without a click,
+// and the two outputs. Import midi first.
+@init
+level=0; level_rate=pf_slew(0.01);
+// Once a block, with the knob in dB.
+function level_block(db) (level_target=pf_gain(db); level==0 ? level=level_target; pf_midi_block(););
+// First thing in a sample.
+function level_sample() (pf_midi_events(); level+=level_rate*(level_target-level););
+// Last thing in a sample.
+function level_out(l,r) (spl0=l*level; spl1=r*level;);

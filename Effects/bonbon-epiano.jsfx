@@ -17,6 +17,7 @@ control(10,"Speed (Hz)",5.5,0.5,10,0.1,"");
 import math.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
+import level.jsfx-inc
 import bank.jsfx-inc
 import strike.jsfx-inc
 import panel.jsfx-inc
@@ -31,7 +32,7 @@ pf_midi_init(32,16,0);
 bars=4; strike_init(bars,0.15,0.00000003); strike_banks();
 ratios=pf_reserve(bars); mem_set_values(ratios,1,1.55,7.45,20.5); // The bar, its mount, and the bar bent once and twice more
 hammer=0.01; heavy=0.12;
-level_rate=pf_slew(0.01); level=pf_gain(slider6); sway=0;
+sway=0;
 
 function field(y) (1/sqrt(1+y*y););
 function bar_build(w,hz) local(q,k,f,loss) (
@@ -64,12 +65,11 @@ near=(reed ? 1350 : 600)*2^((slider7-50)/25);
 drain=reed ? pf_lowpass(320) : 1; loud=reed ? 0.9 : 0.0005*srate;
 
 @block
-level_target=pf_gain(slider6); fall=pf_fall(slider5*0.001); wide=slider8*0.01;
-pf_midi_block();
+fall=pf_fall(slider5*0.001); wide=slider8*0.01;
+level_block(slider6);
 
 @sample
-pf_midi_events();
-level+=level_rate*(level_target-level);
+level_sample();
 sway+=slider10/srate; sway-=floor(sway); dip=0.5-0.5*cos(2*$pi*sway);
 west=east=p=0; w=sound;
 loop(voices,
@@ -92,7 +92,7 @@ at+=1; at==span ? (
     p+=stride; w+=room;
   );
 );
-spl0=west*loud*level; spl1=east*loud*level;
+level_out(west*loud,east*loud);
 
 @gfx 604 270
 strcpy(#ui_hint,"CC1 Tremolo");

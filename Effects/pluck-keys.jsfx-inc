@@ -16,7 +16,7 @@ loop(sets*keys,
 choir_size=8+2*most; room=choirs*choir_size;
 sound=pf_reserve(voices*room); memset(sound,0,voices*room);
 regrip=exp(-1/(0.004*srate)); click_fade=exp(-1/(0.0012*srate));
-level=0; level_rate=pf_slew(0.01); click=0;
+click=0;
 function set_pluck(w,key,near) local(q) (
   key=max(lowest,min(lowest+keys-1,key)); q=banks+8*(near*keys+key-lowest);
   q[6]!=settings ? (key_build(q,key,near); q[6]=settings;);
@@ -43,12 +43,11 @@ function pluck_turn() local(p,w,c,loud) (
 );
 
 @block
-level_target=pf_gain(slider6); fall=pf_fall(slider4*0.001);
-pf_midi_block();
+fall=pf_fall(slider4*0.001);
+level_block(slider6);
 
 @sample
-pf_midi_events();
-level+=level_rate*(level_target-level);
+level_sample();
 sum=direct=p=0; w=sound;
 loop(voices,
   p[0] ? (

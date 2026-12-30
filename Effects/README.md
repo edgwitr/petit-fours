@@ -42,6 +42,7 @@
 | wavetable-panel | ui_table_select と ui_table_view で発音用テーブルを選択・表示する。Confiserie は行の q[5]、Patisserie は Cream のレコードに選択を保存する |
 | voice / midi / env → layer-voice | Lamington、Cream Horn、Sugar Plum、Baklava の 8 音管理、ADSR、出力平滑化。各音の幅は順に 16、16、28、16 セル |
 | generator / wavetable → layer | Lamington、Cream Horn の共通発音処理。ボイスの 6〜7 番を発振位相またはノイズのフィルター状態に使用 |
+| midi → level | 楽器の前後の決まりごと。level_block(dB) が MIDI の受信と音量の目標、level_sample() がイベントの処理と音量の平滑化、level_out(左, 右) が出力。Bonbon 全台と、layer-voice を使う 4 台が共有 |
 | math → voice → midi | 1 音源につき 1 プール。下記のメモリ配置を共用する |
 | env / lfo / pattern → rack | C〜H の固定 ID、周期計算、位相、関連接続の解除。使用中の LFO だけを毎サンプル進める |
 | mod / matrix | 個別の深さの平滑化と、複数ルートの加算。matrix は順に変調元番号、変調先番号、深さ (%) を読む |

@@ -15,6 +15,7 @@ control(8,"Width (%)",50,0,100,1,"");
 import math.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
+import level.jsfx-inc
 import bank.jsfx-inc
 import board.jsfx-inc
 import halo.jsfx-inc
@@ -95,13 +96,11 @@ function voice_strike(p,w) local(key,q,u,v) (
 settings=1+slider2+128*slider3+128*128*slider4;
 
 @block
-level_target=0.000028*pf_gain(slider6); wide=slider8*0.016; halo_level=slider7*0.02;
-level_rate=pf_slew(0.01);
-pf_midi_block();
+wide=slider8*0.016; halo_level=slider7*0.02;
+level_block(slider6);
 
 @sample
-pf_midi_events();
-level+=level_rate*(level_target-level);
+level_sample();
 pedal=ch=0; loop(16,pedal|=pedals[ch]; ch+=1;);
 sum=p=0; w=sound;
 loop(voices,
@@ -124,8 +123,8 @@ board_tick(sum) ? (
   );
   halo_turn(pedal);
 );
-middle=0.5*(left+right); side=0.5*(left-right)*wide;
-spl0=(middle+side)*level; spl1=(middle-side)*level;
+middle=0.000014*(left+right); side=0.000014*(left-right)*wide;
+level_out(middle+side,middle-side);
 
 @gfx 604 230
 ui_begin(604,230,"PIANO","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);

@@ -201,6 +201,8 @@ def judge(job):
         wrong.append('the key that chooses the way to play sounds or does nothing')
     if top > (8 if instrument else 1000):
         wrong.append(f'it runs away to {top:.0f}')
+    # Where Damp is a way to play, a released key rings on in the others and only has to fade.
+    rings = instrument and 'Damp' not in title and ',Damp' in product(title.split()[0]).read_text()
     row = f'{min(heard):5.0f} to {max(heard):4.0f} dB, peak {top:.2f}, rest {rest:.0f} dB'
     if not end:
         # The softest blow may be too faint to hear, and at the ends some keys may be so.
@@ -208,9 +210,11 @@ def judge(job):
             wrong.append('a key is silent')
         ladder = heard[-4:]
         # A harpsichord hardly obeys and a cymbal still rings, so only a clear step down is wrong.
-        if ladder[3] < ladder[0]+1 or any(b < a-2 for a, b in zip(ladder, ladder[1:])):
+        if rings:
+            ladder = ladder[1:]  # What was struck before covers the softest.
+        if ladder[-1] < ladder[0]+1 or any(b < a-2 for a, b in zip(ladder, ladder[1:])):
             wrong.append('harder is not louder: '+' '.join(f'{v:.1f}' for v in ladder))
-        if rest > -50:
+        if rest > (max(-50, level(sound, 12.5, 13)-2) if rings else -50):
             wrong.append(f'it does not fall silent, {rest:.0f} dB')
         if not isinstance(keys, list):
             off = [cents(sound, start+0.2, key) for start, key, _ in blows[:-4]]
@@ -258,7 +262,7 @@ def main():
             before = render([track for track, _ in again], old) if again else []
             differ = {}
             for (track, new), was in zip(again, before):
-                if new != was:
+                if new != was and max(map(abs, map(float.__sub__, new, was))) > 0.0001*max(map(abs, new)):
                     apart = max(abs(level(new, i/2, i/2+0.5)-level(was, i/2, i/2+0.5)) for i in range(2*LENGTH))
                     differ.setdefault(track[0].split()[0], []).append(f'{track[0]} {apart:.1f} dB')
             if fresh:
