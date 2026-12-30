@@ -15,6 +15,7 @@ out_pin:Left
 out_pin:Right
 
 @init
+ext_tail_size=-1;
 cursor=hop=0; memset(0,0,20480);
 @sample
 8192[2*cursor]=spl0; 8192[2*cursor+1]=spl1;

@@ -10,7 +10,7 @@ echo_size=min(3000000,ceil(4*srate)+2); echo_buf=pf_reserve(2*echo_size);
 memset(via,0,chorus_buf-via);
 chorus.age=echo.age=chorus.phase=chorus.pos=echo.pos=echo.a=echo.b=echo.fade=echo.lp_l=echo.lp_r=0;
 phase_a=phase_b=initialized=0;
-smooth=pf_slew(0.005); ext_tail_size=-1;
+smooth=pf_slew(0.005);
 );
 function pf_poly_drive(x,g) (
   x*g/sqrt(1+(g*g-1)*x*x);

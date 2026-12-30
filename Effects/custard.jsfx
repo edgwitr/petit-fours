@@ -12,6 +12,7 @@ out_pin:Left
 out_pin:Right
 
 @init
+ext_tail_size=-1;
 slew=pf_slew(0.008);
 g=pf_sift_g(slider1);
 d=pf_sift_d(slider2);

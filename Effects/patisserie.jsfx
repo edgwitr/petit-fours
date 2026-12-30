@@ -64,7 +64,6 @@ out_pin:Right
 @init
 pf_clip_init(); pf_host_wave_init();
 pf_midi_init(8,16,0);
-ext_tail_size=-1;
 model=pf_reserve(pastry_size());
 model[0]!=pastry_layout() ? pastry_empty(model);
 archive_base=pf_reserve(pastry_archive_size());

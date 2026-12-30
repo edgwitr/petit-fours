@@ -35,7 +35,6 @@ out_pin:Right
 pf_midi_init(8,20,0);
 motion_phase=vib_phase=initialized=0;
 smooth=pf_slew(0.006);
-ext_tail_size=-1;
 
 // Independent random endpoints. Smoothstep joins segments with zero slope.
 function sprout_drift(q,step) local(t) (

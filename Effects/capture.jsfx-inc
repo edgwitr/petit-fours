@@ -10,7 +10,6 @@ function pf_capture_init() (
   cap_attack=pf_env_attack(4); cap_release=pf_env_release(160);
   // Starting transport preserves an in-flight drop. Loading a patch cancels it.
   recording=request=0;
-  ext_tail_size=-1;
 );
 function pf_tape_stage(path,ingest) local(n) (
   n=drop.pf_media_read(pf_pantry_open(path),staging,staging,pf_tape_limit(),0);

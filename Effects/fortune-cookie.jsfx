@@ -13,6 +13,7 @@ out_pin:Left
 out_pin:Right
 
 @init
+ext_tail_size=-1;
 ext_gr_meter=gr=0;
 memset(0,0,4); 0[2]=pf_gain(-slider2);
 @block

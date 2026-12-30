@@ -13,6 +13,7 @@ out_pin:Left
 out_pin:Right
 
 @init
+ext_tail_size=-1;
 pdc_delay=<? printf("%d",current[3]); ?>;
 pdc_bot_ch=0; pdc_top_ch=2;
 memset(0,0,<? printf("%d",current[2]); ?>);

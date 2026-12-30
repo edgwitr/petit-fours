@@ -107,7 +107,6 @@ ui_cell=ui_arm=ui_active=ui_prev=ui_candidate=0;
 src = 344;
 initialized = 0;
 smooth = pf_slew(0.006);
-ext_tail_size = -1;
 
 // Slots 0..5: stage, note, channel, age, velocity, amp.
 // Generator phases and filter history live in lane_states.

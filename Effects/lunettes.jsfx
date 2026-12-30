@@ -12,6 +12,7 @@ out_pin:Left
 out_pin:Right
 
 @init
+ext_tail_size=-1;
 // Four coefficients let all controls crossfade together.
 first = 1;
 slew = pf_slew(0.003);

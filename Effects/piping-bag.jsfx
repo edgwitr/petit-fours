@@ -21,7 +21,6 @@ out_pin:A Right
 
 @init
 pf_midi_init(8,16,0);
-ext_tail_size=-1;
 @block
 pf_midi_block();
 inc=pf_env_attack(slider1); fall=pf_env_decay(slider2); tail=pf_env_release(slider4);

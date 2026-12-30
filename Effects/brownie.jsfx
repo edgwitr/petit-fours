@@ -13,6 +13,7 @@ out_pin:Left
 out_pin:Right
 
 @init
+ext_tail_size=-1;
 ext_gr_meter=0;
 slew=pf_slew(0.005); drive=pf_gain(slider1); gain=1; gr=0;
 @block
