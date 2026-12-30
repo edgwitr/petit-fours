@@ -13,7 +13,7 @@ from probe_project import LocalProject
 panels = {
     'nougat-check.jsfx': ('whoopie-pie', range(1, 6), 0),
     'pattern-check.jsfx': ('pastry-brush', (1, 4, 5, 6, 7, 8), 68),
-    'biscuit-check.jsfx': ('macaron', range(1, 31), 160),
+    'macaron-check.jsfx': ('macaron', range(1, 31), 160),
 }
 
 

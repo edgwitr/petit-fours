@@ -2,7 +2,7 @@
 from native_source import fx, probe_source
 from probe_project import LocalProject
 
-trial = LocalProject("BiscuitQA")
+trial = LocalProject("MacaronQA")
 s=probe_source((fx/'macaron.jsfx').read_text(), 'desc:Macaron QA')
 before=['qa_frame+=1; qa_s=min(gfx_w/782,gfx_h/464); qa_menu=qa_cap=0;']
 after=[]
@@ -26,21 +26,21 @@ click(690,115,'!256[0] && !256[20]',4)
 click(690,115,'256[131]==68 && 256[6]==87',2)
 click(60,78,'!slider11 && 256[6]==87')
 click(55,320,'!selected')
-click(460,370,'slider17==2 && biscuit_sound(0,0)==1 && !biscuit_sound(1,0)')
+click(460,370,'slider17==2 && macaron_sound(0,0)==1 && !macaron_sound(1,0)')
 click(125,320,'selected==1')
-click(398,370,'slider18==1 && !biscuit_sound(1,1) && biscuit_sound(0,0)')
-click(101,81,'slider11 && !biscuit_sound(1,slider11) && biscuit_sound(2,slider11)')
-click(665,369,'!slider17 && !slider18 && biscuit_sound(1,1) && 256[6]==87')
+click(398,370,'slider18==1 && !macaron_sound(1,1) && macaron_sound(0,0)')
+click(101,81,'slider11 && !macaron_sound(1,slider11) && macaron_sound(2,slider11)')
+click(665,369,'!slider17 && !slider18 && macaron_sound(1,1) && 256[6]==87')
 # Trigger the same code used by the sequencer and MIDI, with a mixed kit.
 after.append(f"""qa_frame=={len(before)+1} ? (
-  biscuit_pattern(600,1); 600[16]=112;
-  biscuit_step(600,0,0);
-  0[2]==biscuit_base(0,1) && 0[3]==36000 && 16[2]==biscuit_base(1,0) ?
+  macaron_pattern(600,1); 600[16]=112;
+  macaron_step(600,0,0);
+  0[2]==macaron_base(0,1) && 0[3]==36000 && 16[2]==macaron_base(1,0) ?
     qa_pass+=1 : strcat(#qa_fail," mixed");
 );""")
 click(155,80,'slider11==2 && 256[6]==87')
 click(205,80,'slider11==3 && 256[6]==87')
-click(521,370,'slider18==3 && biscuit_sound(1,3)==2')
+click(521,370,'slider18==3 && macaron_sound(1,3)==2')
 click(182,163,'slider28>70')
 click(690,115,'256[23]==38 && 256[94]==103',3)
 click(45,405,'256[16]==40',shift=True)
@@ -48,7 +48,7 @@ click(55,320,'!selected')
 click(76,163,'slider27<30')
 click(280,320,'selected==3')
 click(158,163,'slider29>60')
-click(575,370,'slider20==4 && biscuit_sound(3,0)==3')
+click(575,370,'slider20==4 && macaron_sound(3,0)==3')
 click(350,320,'selected==4')
 click(95,163,'slider30<40')
 s=s.replace('@gfx 782 464','@gfx 782 464\n'+'\n'.join(before))
@@ -56,8 +56,8 @@ s+='\n'+'\n'.join(after)+'''
 qa_frame==2 ? (
   qa_i=0;
   loop(40,
-    qa_start=biscuit_base(qa_i%10,floor(qa_i/10));
-    qa_n=biscuit_length(qa_i%10,floor(qa_i/10));
+    qa_start=macaron_base(qa_i%10,floor(qa_i/10));
+    qa_n=macaron_length(qa_i%10,floor(qa_i/10));
     qa_v=qa_err=qa_j=0;
     loop(qa_n,
       qa_xv=qa_start[qa_j]; qa_v=max(qa_v,abs(qa_xv));
@@ -68,18 +68,18 @@ qa_frame==2 ? (
       qa_pass+=1 : strcat(#qa_fail," PCM");
     qa_i+=1;
   );
-  biscuit_note(36)==0 && biscuit_note(38)==1 && biscuit_note(56)==8 && biscuit_note(60)==-1 ?
+  macaron_note(36)==0 && macaron_note(38)==1 && macaron_note(56)==8 && macaron_note(60)==-1 ?
     qa_pass+=1 : strcat(#qa_fail," MIDI");
-  biscuit_clock(0,20)==0 && biscuit_clock(0.29,20)==0 && biscuit_clock(0.31,20)==1 &&
-    biscuit_clock(0.5,20)==2 && biscuit_clock(4,20)==0 ? qa_pass+=1 : strcat(#qa_fail," sync");
-  biscuit_hit(4,110,0); biscuit_hit(3,90,1);
-  !64[0] && 48[0]>0 && 48[2]==biscuit_base(3,1) ? qa_pass+=1 : strcat(#qa_fail," choke");
+  macaron_clock(0,20)==0 && macaron_clock(0.29,20)==0 && macaron_clock(0.31,20)==1 &&
+    macaron_clock(0.5,20)==2 && macaron_clock(4,20)==0 ? qa_pass+=1 : strcat(#qa_fail," sync");
+  macaron_hit(4,110,0); macaron_hit(3,90,1);
+  !64[0] && 48[0]>0 && 48[2]==macaron_base(3,1) ? qa_pass+=1 : strcat(#qa_fail," choke");
 );
 ui_ink(); sprintf(#qa_result,"QA %d/TOTAL  Fail%s",qa_pass,#qa_fail); ui_text(357,449,#qa_result,3,0);
 '''.replace('TOTAL',str(len(after)+43))
-trial.mouse_probe("biscuit-check.jsfx", s)
-song = (fx.parent/'Examples/Biscuit.RPP').read_text()
-s = song.replace('petit-fours/macaron.jsfx', 'biscuit-check.jsfx').replace('MAINSEND 1', 'MAINSEND 0')
-path = trial.folder/"BiscuitQA.RPP"
+trial.mouse_probe("macaron-check.jsfx", s)
+song = (fx.parent/'Examples/Macaron.RPP').read_text()
+s = song.replace('petit-fours/macaron.jsfx', 'macaron-check.jsfx').replace('MAINSEND 1', 'MAINSEND 0')
+path = trial.folder/"MacaronQA.RPP"
 path.write_text(s)
 print(path)

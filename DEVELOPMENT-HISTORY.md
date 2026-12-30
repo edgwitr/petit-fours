@@ -34,11 +34,13 @@ Bonbon の全音源を並べ、同じ役割の処理と、音源ごとに足し�
   - 試聴で「だいぶ良くなった」。
 - **Bonbon Bow を削除**: 弓の過程を見る試作で、役割は Bonbon Strings の Players 1 と重なっていた。BowStudy、専用の `modes`、検査 `physical.py` も消した。使っていた曲があれば Bonbon Strings に替える。
 
-## Amber（2026-12-30、試聴待ち）
+## Amber（2026-12-30、合格）
 
 - EPiano のデモ曲。Tine が旋律と左手の和音、Reed が 7 小節目からの相づちを受け持つ。ベースと打楽器の音作りは Strut と同じ。
 - 書き出して音の高さの重なりを調べ、左手の和音と旋律が半音や短 9 度でぶつかる所の和音を組み替えた。
 - 400〜4000 Hz では、どの小節も Tine がほかの全部の合計より 1〜32 dB 大きい。書き出しのピークは 0.89。
+- 試聴で合格。リズム隊は、生楽器の曲なら物理モデリングの打楽器、エレクトロ系なら Macaron で組むと決めた。
+- 旧名 Biscuit が残っていたサンプル曲、検査、内部の関数名を Macaron に揃えた。書き出した音は変更前と完全に一致。`tests/local_projects.py` は変更前から live_rack の長さの確認で止まる。
 
 ## Bonbon EPiano（2026-12-29）
 
@@ -1536,7 +1538,7 @@ REAPER で旧版と新版を Inlay の同一旋律で比較。C4、velocity 100�
 
 - [x] 同じ MIDI で Crisp、Deep、短い打音の Dry、金属的な Alloy を比較。4 キットを採用。
 - [x] キックの減衰、スネアの胴鳴り、ハットの明るさをパッド単位で調整。既存の Kit 追従と固定指定、開閉ハットの消音、MIDI ノート番号を維持する。キット変更で打ち込みを消さない。
-- [x] MIDI と内蔵 Pattern の両方でゴーストノート、スウィング、フィル、停止・再開を検証。パッド別の指定を保存・復元し、過去の [Biscuit](Examples/Biscuit.RPP) と [CharlottePrism](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlottePrism.RPP) が同じ設定で鳴ることを確認する。
+- [x] MIDI と内蔵 Pattern の両方でゴーストノート、スウィング、フィル、停止・再開を検証。パッド別の指定を保存・復元し、過去の [Biscuit](Examples/Macaron.RPP) と [CharlottePrism](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlottePrism.RPP) が同じ設定で鳴ることを確認する。
 - [x] [KitFlight](Examples/KitFlight.RPP) は 1 小節ずつ 4 キットを比較。[Glasshouse](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/Glasshouse.RPP) に旧 Molasses の混成キットと Cinnamon ベースを統合。
 
 ## 4. Ganache の長い IR とステレオ

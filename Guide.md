@@ -193,7 +193,7 @@ Hand Mixer の入力に Butter と Cream をつなぎ、Muffin Tin の出力で�
 
 ### Macaron とラック
 
-[Macaron](Examples/Biscuit.RPP) ・ [KitFlight](Examples/KitFlight.RPP) ・ [GingerSnap](Examples/GingerSnap.RPP) ・ [Soundcheck](Examples/Soundcheck.RPP) ・ [FXCheck](Examples/FXCheck.RPP)
+[Macaron](Examples/Macaron.RPP) ・ [KitFlight](Examples/KitFlight.RPP) ・ [GingerSnap](Examples/GingerSnap.RPP) ・ [Soundcheck](Examples/Soundcheck.RPP) ・ [FXCheck](Examples/FXCheck.RPP)
 
 ### 単体モジュールの接続
 
@@ -470,7 +470,7 @@ CC1 は弦を押さえた指の揺れで、上げるほど幅が広がり、少�
 
 [KitFlight.RPP](Examples/KitFlight.RPP) では同じ MIDI が 1 小節ずつ、粗い 8 ビットの **Crisp**、低音が長く残る **Deep**、木のように短く響く **Dry**、金属的な **Alloy** の順に鳴る。40 音すべてをコードで生成する。
 
-- [Biscuit.RPP](Examples/Biscuit.RPP) では内蔵ビートを再生しながら左上でキットを替えられる。パッドを押し、ステップ上の **Kit** で追従、音色名で固定。下線が固定の目印。**All follow kit** で固定を一括解除する。
+- [Macaron.RPP](Examples/Macaron.RPP) では内蔵ビートを再生しながら左上でキットを替えられる。パッドを押し、ステップ上の **Kit** で追従、音色名で固定。下線が固定の目印。**All follow kit** で固定を一括解除する。
 - **Kick / Snare / CH / OH** を選ぶと左上に調整バーが出る。左右ドラッグでキックの減衰、スネアの胴鳴り、開閉別のハットの明るさを調整し、ダブルクリックで 50% に戻す。次の打音から反映される。
 - **Pattern** は REAPER のテンポに同期する。パッドを押して音を選び、下のステップをクリックすると通常、アクセント、休符の順に変わる。Shift + クリックでゴーストノート。ステップを編集すると自動で Pattern に切り替わる。
 - **Load** で Four Floor、Pocket、Fill または Clear を選ぶと全パートを書き換える。FACTORY の音色変更では打ち込みを保持する。Swing は内蔵パターンにだけ効く。

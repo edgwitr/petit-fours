@@ -4,7 +4,7 @@
 
 ## Macaron とラック
 
-[Macaron](Biscuit.RPP) ・ [KitFlight](KitFlight.RPP) ・ [GingerSnap](GingerSnap.RPP) ・ [Soundcheck](Soundcheck.RPP) ・ [FXCheck](FXCheck.RPP)
+[Macaron](Macaron.RPP) ・ [KitFlight](KitFlight.RPP) ・ [GingerSnap](GingerSnap.RPP) ・ [Soundcheck](Soundcheck.RPP) ・ [FXCheck](FXCheck.RPP)
 
 ## 単体モジュールの接続
 

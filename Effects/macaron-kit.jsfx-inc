@@ -1,27 +1,27 @@
 // Original one-shots. Ten mono voices per kit at a fixed internal rate.
 // 0..9 = kick, snare, clap, closed/open hats, low/high tom, rim, bell, crash.
 @init
-function biscuit_note(n) (
+function macaron_note(n) (
   n==36 || n==35 ? 0 : n==38 || n==40 ? 1 : n==39 ? 2 :
   n==42 || n==44 ? 3 : n==46 ? 4 : n==41 || n==43 || n==45 ? 5 :
   n==47 || n==48 || n==50 ? 6 : n==37 ? 7 : n==56 ? 8 :
   n==49 || n==57 ? 9 : -1;
 );
-function biscuit_label(i) (
+function macaron_label(i) (
   i==0 ? "KICK" : i==1 ? "SNARE" : i==2 ? "CLAP" : i==3 ? "CH" :
   i==4 ? "OH" : i==5 ? "TOM L" : i==6 ? "TOM H" : i==7 ? "RIM" :
   i==8 ? "BELL" : "CRASH";
 );
-function biscuit_name(k) (k==0 ? "Crisp" : k==1 ? "Deep" : k==2 ? "Dry" : "Alloy";);
-function biscuit_decay(k) (k==0 ? 11 : k==1 ? 4.3 : k==2 ? 19 : 8;);
-function biscuit_length(i,kit) (
+function macaron_name(k) (k==0 ? "Crisp" : k==1 ? "Deep" : k==2 ? "Dry" : "Alloy";);
+function macaron_decay(k) (k==0 ? 11 : k==1 ? 4.3 : k==2 ? 19 : 8;);
+function macaron_length(i,kit) (
   i==0 ? (kit==1 ? 36000 : 14400) : i==3 || i==7 ? 4800 :
   i==9 ? 43200 : i==4 || i==5 || i==6 ? 24000 : 14400;
 );
-function biscuit_base(i,kit) (4096+(kit*10+i)*44000;);
-function biscuit_square(t,hz) (2*(sin(t*hz)>=0)-1;);
-function biscuit_build(i,kit) local(base,n,j,t,p,x,u,v,seed,low,high,metal,body,hz,tail,burst) (
-  base=biscuit_base(i,kit); n=biscuit_length(i,kit);
+function macaron_base(i,kit) (4096+(kit*10+i)*44000;);
+function macaron_square(t,hz) (2*(sin(t*hz)>=0)-1;);
+function macaron_build(i,kit) local(base,n,j,t,p,x,u,v,seed,low,high,metal,body,hz,tail,burst) (
+  base=macaron_base(i,kit); n=macaron_length(i,kit);
   seed=173+i*79+kit*101; low=j=0;
   loop(n,
     t=j/24000; p=2*$pi*t;
@@ -32,7 +32,7 @@ function biscuit_build(i,kit) local(base,n,j,t,p,x,u,v,seed,low,high,metal,body,
       body=sin(2*$pi*(hz*t+(kit==1 ? 1.05 : 1.52)*(1-exp(-t*115))));
       kit==2 ? body+=0.32*sin(p*181)*exp(-t*38);
       kit==3 ? body+=0.42*sin(p*791+3*sin(p*227))*exp(-t*105);
-      x=0.91*body*exp(-t*biscuit_decay(kit))+0.34*high*exp(-t*420);
+      x=0.91*body*exp(-t*macaron_decay(kit))+0.34*high*exp(-t*420);
     ) : i==1 ? (
       hz=kit==0 ? 194 : kit==1 ? 174 : kit==2 ? 237 : 201;
       body=sin(p*hz+0.65*(1-exp(-t*70)))+0.44*sin(p*hz*1.59);
@@ -49,8 +49,8 @@ function biscuit_build(i,kit) local(base,n,j,t,p,x,u,v,seed,low,high,metal,body,
     ) : i==3 || i==4 || i==9 ? (
       kit==2 ? metal=low*0.37 : kit==3 ?
         metal=(sin(p*3541)+sin(p*4927)+sin(p*6581)+sin(p*8233))/4 :
-        metal=(biscuit_square(p,3187)+biscuit_square(p,4231)+biscuit_square(p,5347)
-            +biscuit_square(p,6029)+biscuit_square(p,7193)+biscuit_square(p,8377))/6;
+        metal=(macaron_square(p,3187)+macaron_square(p,4231)+macaron_square(p,5347)
+            +macaron_square(p,6029)+macaron_square(p,7193)+macaron_square(p,8377))/6;
       tail=i==3 ? (kit ? 64 : 87) : i==4 ? 10 : 4;
       tail*=kit==2 ? 2.3 : kit==3 ? 0.8 : 1;
       x=((kit ? 0.64 : 1.15)*high+(kit ? 0.63 : 0.24)*metal)*exp(-tail*t);
@@ -73,29 +73,29 @@ function biscuit_build(i,kit) local(base,n,j,t,p,x,u,v,seed,low,high,metal,body,
     j+=1;
   );
 );
-function biscuit_hit(i,vel,kit) local(b) (
+function macaron_hit(i,vel,kit) local(b) (
   i>=0 && i<10 ? (
     // Both hats share a choke group. A new strike replaces the previous tail.
     i==3 || i==4 ? (48[0]=64[0]=0;);
     b=16*i;
-    b[0]=vel/127; b[1]=0; b[2]=biscuit_base(i,kit); b[3]=biscuit_length(i,kit);
+    b[0]=vel/127; b[1]=0; b[2]=macaron_base(i,kit); b[3]=macaron_length(i,kit);
     b[4]=1; b[7]=0;
-    b[6]=i==0 ? biscuit_decay(kit)*(1-2^((50-slider27)/40))/24000 :
+    b[6]=i==0 ? macaron_decay(kit)*(1-2^((50-slider27)/40))/24000 :
          i==1 ? (slider28-50)/50 : i==3 || i==4 ? (slider(26+i)-50)/50 : 0;
   );
 );
-function biscuit_sample(src,f) (src[0]+f*(src[1]-src[0]););
-function biscuit_render(increment,smooth) instance(left,right) local(i,b,idx,src,f,v,pan) (
+function macaron_sample(src,f) (src[0]+f*(src[1]-src[0]););
+function macaron_render(increment,smooth) instance(left,right) local(i,b,idx,src,f,v,pan) (
   i=b=left=right=0;
   loop(10,
     b[5]+=smooth*(slider(i+1)*0.01-b[5]);
     b[4]*=0.9995;
     b[0] ? (
       idx=floor(b[1]); src=b[2]+idx;
-      f=b[1]-idx; v=biscuit_sample(src,f);
+      f=b[1]-idx; v=macaron_sample(src,f);
       b[6] ? (
         i==0 ? v*=exp(b[1]*b[6]) :
-        i==1 ? v+=b[6]*biscuit_sample(src+b[3],f) : (
+        i==1 ? v+=b[6]*macaron_sample(src+b[3],f) : (
           b[7]+=min(1,0.46*increment)*(v-b[7]);
           v+=b[6]*(v-b[7]);
         );
