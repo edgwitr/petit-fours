@@ -27,15 +27,14 @@
 - [x] [採用名を実装に反映](Effects/Recipe.md)。ファイル名も採用名に統一し、ホストの保存 ID は維持。
 - [ ] [Hand Mixer 統合後](GUI-CHECKS.md#batter-の統合2026-12-25)の Muffin Tin と SugarYeast を実再生し、変調範囲と 3/4 ch の消去を確認する。Egg Separator の分岐を標準ピン操作と比較する。
 - [ ] Checkerboard Cookie の単体とラックを実際のバッファ長で比較。48 / 96 kHz、1/2、60・72・120 BPM と上限の前後で初回タップ、テンポ変更、履歴再利用と狭い幅の表示を確認。Baumkuchen の保持長も調べる。
-- [ ] Glacerie の負荷対策。2026-12-27 に Linux のコンテナ、48 kHz、512 サンプルで [24 枠の実再生](tests/live_rack.py)を行い、処理が 10.667 ms に間に合わないブロックが 5624 中 423 あった。ほかの作業の後に取り組む。
-- [ ] [Slice の検査](tests/slice_hosts.py)で Patisserie の speed が 1 件失敗する。改名とラック分離より前から出ている。検査の期待値と処理のどちらが古いか調べる。
+- [ ] Glacerie の負荷対策。2026-12-27 に Linux のコンテナ、48 kHz、512 サンプルで 24 枠の実再生を行い、処理が 10.667 ms に間に合わないブロックが 5624 中 423 あった。ほかの作業の後に取り組む。
 - [ ] Shortcake と Palmier の初期音から同じ音色に到達する手数と 8 声の負荷を比較。Custard は単体、共通ラック、Confiserie 発音部、Patisserie の 4 経路で平滑化・保存・切替を検査。Financier と Crepe Suzette も発音前後の違いを確認する。
 
 ## Patisserie と発音管理
 
 - [ ] [Lua の音色](Actions/README.md#patisserie-を-lua-で組む)のうち、画面で編集した音色の書き出しと、素材を入れた Chocolate の並び替えを実機で確認。作成、書き換え、Undo、再読込は合格。
 - [ ] Kitchen Scale の入力と Route to、ペダル、再打鍵、保存再読込、Custard 経由の直流、切替の段差と実際の Undo / Redo を確認。
-- [ ] 通常版と検査用 64 枠版で満杯時の交換、取消、素材とマクロ、保存、履歴、余韻、下流の保持値を照合。Pie Divider の Follow は Song と声別で途中再生・ループ・途中打鍵・再開を比べる。配線図と一覧の使い勝手も確認。
+- [ ] 満杯時の交換、取消、素材とマクロ、保存、履歴、余韻、下流の保持値を照合。Pie Divider の Follow は Song と声別で途中再生・ループ・途中打鍵・再開を比べる。配線図と一覧の使い勝手も確認。
 - [ ] [Gate と CV](Design/Patisserie.md#gate-と-cv-の統合を判断する)。48 / 96 kHz で 5 ms の切れ目、同一サンプルの再打鍵とペダルを使い、平滑前後、声の世代、Cream Puff・Chocolate・Piping Bag・Plate を記録。任意 CV → Plate Gate と Measuring Spoon 経由を試験版で比較し、型としきい値を別々に判断する。
 - [ ] [Notes](Design/Patisserie.md#第二期の設計案-notes-端子)。Keyboard → Voices の直結と切断、型・循環の拒否、保存を先に検査。次に和音生成、同音の逆順離鍵、声の再利用、ペダル、分散、確率、共通クロック、再配線時の消音を試す。単体 Cookie Cutter の MIDI Snap は既存曲で再打鍵を確認。
 - [ ] 部分回路の複製と入出力の公開を試し、1 / 8 声で計測。枠の拡張、ステレオ化、遅延付き帰還は具体的な回路が必要になってから決める。
@@ -87,7 +86,6 @@
 - [ ] 旧音を守るために残した非効率な実装を見直す。[胴の統合](DEVELOPMENT-HISTORY.md#生楽器の負荷と胴の統合2026-12-29)で生楽器の、[全体の見直し](DEVELOPMENT-HISTORY.md#全体の負荷の見直し2026-12-30)でシンセも含めた負荷は下がった。変わった管と弦の合奏を試聴で確かめる。残りで大きいのは、合奏の弦の本数と、Hat・Harp の振動の読み出し。振動を区間の中央で持って前後を 1 度に読めば半分になるが、閉じた Hat で −37 dB の誤差が出る。
 - [x] [金管の強弱](DEVELOPMENT-HISTORY.md#金管の強弱のいびつさ2026-12-30合格)は、倍音の開きに任せる形に作り直して合格。
 - [x] 強弱への反応が鈍かった Clarinet、独奏の弦、Oboe の[弱い側](DEVELOPMENT-HISTORY.md#木管と弦の強弱2026-12-30)を広げた。Clarinet の揺れは試聴で目立たなくなった。
-- [ ] `tests/scores.py` は初期のデモしか知らず、譜面を外から取り込んだデモが増えてから失敗したままになっている。対象を見直す。
 - [x] [Bonbon Harp](DEVELOPMENT-HISTORY.md#bonbon-harp2026-12-29) は完璧の評価。
 - [x] [Bonbon Strings](DEVELOPMENT-HISTORY.md#bonbon-strings2026-12-29) は合格。
 - [x] [金管の合奏](DEVELOPMENT-HISTORY.md#金管の合奏2026-12-29)は [ff の叫び](DEVELOPMENT-HISTORY.md#金管の-ff-の叫び2026-12-29)まで合格。
@@ -133,4 +131,4 @@
 
 - [ ] 仕様が固まった音源から音色と短いデモを作り直す。Glasshouse の旧作例を参考に主役、展開、締めを確認し、必要なら Macaron とベースを加える。単体とホストの接続、マクロ、再生中の音色変更、変調出力、ペダルと最大発音を実演する。
 - [ ] 元の曲を残す移設用コピーを検討。標準 Save As の不足、標準プリセットへの戻し方、配線・オートメーション、同名の自作音色を含む更新、RPL なしの復元を新規環境で試す。手順・制約・旧曲の扱いをガイドに反映。
-- [ ] [一括試験](tests/hosts.py)、[配布検査](tests/package.py)、[一時プロジェクト検査](tests/local_projects.py)を実行。作業用 RPP の混入を除き、初回導入からデモ再生、素材復旧、再保存・再読込まで確認する。
+- [ ] [全検査](tests/README.md)を実行。作業用 RPP の混入を除き、初回導入からデモ再生、素材復旧、再保存・再読込まで確認する。

@@ -755,8 +755,6 @@ Cream Horn 単体版、Confiserie、Patisserie には、それぞれ内蔵 6 種
 
 曲には 1 枚あたり 64 点を保存する。元 WAV は不要。発音には DC を除いた第 16 倍音までを使い、高音ではさらに倍音を減らす。元の音声をそのまま再生したいときは Truffle を使う。
 
-開発用の試奏版は python3 -B tests/cinnamon.py --demo で一時フォルダに生成できる。
-
 ## Whisk で Cream Horn の音色を動かす
 
 Whisk を Cream Horn の前に置き、REAPER のパラメーターリンクで Whisk の Out を Cream Horn の Position につなぐ。

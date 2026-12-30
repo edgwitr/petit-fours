@@ -7,8 +7,6 @@
 
 [ingredients](ingredients.jsfx-inc) が両ホスト用の FM の接続と倍音の初期配分を定義する。[共通メニュー](ingredient-panel.jsfx-inc) の左と右を 0 始まりの「左 + 3 × 右」で行に保存する（Confiserie は q[6]、Patisserie は r[9]）。各ホストは起動時に 2 × 9 × 16 セルの係数表を作り、ボイスごとに発音状態だけを持つ。Rice は安定した行 ID から [素材バンク](sample-bank.jsfx-inc) を参照する。独立音源は個別の設定を直接 DSP に渡す。
 
-`python3 -B tests/ingredients.py` で一時 RPP を作る。REAPER で両 FX を選び、各 19/19 を確認して保存する。再度開いて両方が Reload 19/19 なら 3 種の ID と Sugar・Filo の設定が復元され、再構築した各 9 通りの出力の絶対値の和に差があり、Rice も発音している。
-
 - 発音部品は 1 声の状態と音程・制御値を受け取り、1 サンプルを返す。MIDI、スライダー、画面、保存先を参照しない。倍音や各オペレーターの減衰は音色の一部なので発音部品が進める。
 - 独立シンセは打鍵を処理し、各声の領域を確保する。ノブの単位変換、全体の ADSR、合算、出力補正、プリセット、素材の読込と保存を担当する。
 - ホストは配線、変調、表示、保存 ID を決める。Confiserie はグループ出力、Patisserie は明示配線を使う。Glacerie は入力音の処理に専念する。ホストに組み込むときも独立シンセの MIDI 処理を二重に呼ばない。
@@ -19,7 +17,7 @@
 | [Filo](additive.jsfx-inc) | lfo の後に読み込む。`pf_additive_tick(v,weights,step,trigger,damping,even)`。even は偶数倍音の係数。Baklava は 1 に固定。16 個の係数は `pf_additive_weight` に倍音番号 1〜16、振幅、dB/oct を渡して作る。合算後の正規化は親が行う | 2 セル。位相と減衰 |
 | [Rice](grain.jsfx-inc) | math、media の後に読み込む。`pf_grain_tick(v,data,n,position,span,ratio,trigger,ch)`。PCM、フレーム数、位置 0〜1、粒長（出力サンプル数）、読取速度、再打鍵、チャンネル数を渡す。ステレオは交互配置で読み、左右を平均する | 3 セル。位相と 2 粒の開始点 |
 
-状態領域は初期化時にゼロにし、trigger は発音開始の 1 サンプルだけ 1 にする。step は 1 サンプルあたりの周期数。FM と加算では再打鍵時に位相を保つ。旧版との照合は `python3 -B tests/source_parity.py af2d8f2` で生成した無音 RPP を REAPER で開き、4 件の PASS を確認する。
+状態領域は初期化時にゼロにし、trigger は発音開始の 1 サンプルだけ 1 にする。step は 1 サンプルあたりの周期数。FM と加算では再打鍵時に位相を保つ。
 
 ## 共有部品一覧
 
@@ -71,7 +69,6 @@ Custard と Financier は filter-map でラックの値を実単位へ変換す�
 - pf_delay_pair は入力を書いてから読み、0 サンプルの遅延にも対応する。age は今回の書き込みより前の有効サンプル数。再利用時は 0 に戻す。帰還系の読み出しには書き込み前に pf_echo_read を使う。
 - pf_semitones と pf_cents は比率を返す。pf_pan_gain は左右にそれぞれ -pan と pan を渡す。中央で各チャンネルが 1 になる。
 - ルートで `python3 tests/package.py` を実行すると import 順に pf_ 関数の未定義と重複を検査する。
-- `python3 tests/fx_parity.py` が表示する一時 RPP を REAPER の別タブで開く。全件終了後に 55 of 55 を確認する。単体の初期化・ブロック・サンプル処理を抽出し、代表値を固定してラック 1 枠と左右の出力を先頭から比較する。最大絶対誤差の許容値は 0.000001 未満。Checkerboard Cookie は同じ短いタップとバッファ長で比較する。オートメーション時の平滑化と長い残響の一致はこの検査の対象外。
 
 ## MIDI とボイス
 
@@ -88,11 +85,11 @@ slew = pf_slew(0.006);
 pf_midi_block();
 
 @sample
-pf_midi_sample(slew);
+pf_midi_events(); pf_midi_wheels(slew);
 // この後にボイスを処理する。実装例は shortcake.jsfx を参照。
 ```
 
-CC1 を使わない場合は pf_midi_sample(slew) の代わりに pf_midi_events() を呼ぶ。CC1 の受信は両方で行い、平滑化は前者だけで行う。 CC1・11・16・17・18 は書かれたかどうかも記録する。`pf_gesture(ch,slot,自動の値)` は、書かれていれば 0〜1 の CC 値、なければ自動の値を返す。slot は順に 0〜4。CC121 で未記入に戻る。平滑化は使うホストが自分の弓や息の慣性で行う。
+pf_midi_events() は 1 サンプルに 1 回、1 か所で呼ぶ。2 回呼ぶと lint が止める。CC1 をなめらかに使う場合だけ、続けて pf_midi_wheels(slew) を呼ぶ。CC1・11・16・17・18 は書かれたかどうかも記録する。`pf_gesture(ch,slot,自動の値)` は、書かれていれば 0〜1 の CC 値、なければ自動の値を返す。slot は順に 0〜4。CC121 で未記入に戻る。平滑化は使うホストが自分の弓や息の慣性で行う。
 
 同じ鍵の Note Off はチャンネル別に先入れ先出しで処理する。各声の p[11] は離鍵までの残り回数。発音終了や声の再利用で未離鍵数を減らさない。Rocky Road はゾーンに当たらない Note On も数える。CC123 はペダルを尊重し、CC120 は声と未離鍵数を直ちに消す。
 
@@ -162,9 +159,6 @@ Recipe の smooth_sliders(n) は slider1〜n、smooth_targets(n) は @block で�
 pf_matrix_compile でブロックごとに加算分と有効な経路を分ける。
 osc の pf_unison と pf_pwm、delay の pf_chorus と pf_echo を使用する。
 
-`python3 tests/mint.py` で操作子と行列の保存範囲を検査する。
-`python3 tests/mint_gui.py` が出力する RPP を別タブで開き、停止中に GUI 26/26（通常画面 14 件、埋め込み 3 配置 × 4 マクロ） を確認する。
-
 ## Confiserie の変調と保存形式
 
 v17 は 1 個のバージョン値、452 セルの変調ラック、784 セルの GEN、129 セルのグループ、64 セルの発振器接続の順で、最後に素材が続く。v16 以前のパッチは復元しない。Glacerie は 1856 セルの本体の直後に Churro の曲線を書く。Churro のあるスロットだけ ID 順に A、1、2、B の各 65 点を連続して書く。メモリ上の FX は 1856 + 24 × (260 点 + 更新番号 1 個) = 8120 セル。単体も同じ曲線形式。旧形式の曲線数や並び順は変換しない。
@@ -173,7 +167,7 @@ GEN は表示順 16 個、ID ごとの 8 セル × 16 行、変調 40 セル × 
 
 [発振器接続](oscillator-links.jsfx-inc) は入力 ID・方式・深さ・変調専用フラグを持つ。ブロック冒頭で依存順を求め、各ボイスで発振器を一度ずつ計算する。複数の行から同じ出力を参照しても位相は一度しか進まない。
 
-[画面と発音の試験](../tests/confiserie_gui.py) は空の状態から配線する。保存した RPP を python3 tests/confiserie.py に渡して ID と接続を確認する。[グループ試験](../tests/confiserie_groups.py) は別グループの発音・離鍵を調べる。
+画面と発音の試験 は空の状態から配線する。保存した RPP を python3 tests/confiserie.py に渡して ID と接続を確認する。グループ試験 は別グループの発音・離鍵を調べる。
 
 ## 単体 JSFX の生成
 
@@ -242,7 +236,6 @@ Confiserie の追加行と Glacerie の FX は [layer-panel](layer-panel.jsfx-in
 
 [glacerie-mod.jsfx-inc](glacerie-mod.jsfx-inc) が両ホストの変調を処理する。v4 の先頭 344 セルは基本設定、レーン、変調ヘッダー、並列ウェイト。320 から各枠に種類、速度、LFO 波形を持つ。584 からの 6 × 68 セルは pattern.jsfx-inc の共通形式。Global LFO はそのうち各枠の +1 に位相角、+2 に拍同期（1）と Uni（2）のフラグを持つ。Kitchen Scale は入力 A、B と演算番号を使う。入力 0 はゼロ、1〜8 はマクロ、9〜14 は先行する A〜F。削除時に参照を解除し、読み込み時に入力順とパターンを検査する。
 344 からの 24 × 10 セルは各 FX のモードと、追加 3 項目の値・変調元・深さ。
-`python3 tests/glacerie_gui.py` が出力する RPP を別タブで開き、QA 244/244 と空の Fail 欄を確認する。
 
 各 FX の ID に 320512 セルのアドレス範囲を割り当てる。先頭は小さな状態、513 番目からを
 Trifle、Checkerboard Cookie または Angel Cake のバッファに使う。交換時は書き込み済みサンプル数をリセットし、
@@ -323,23 +316,13 @@ pf_zone_set(rows+pf_zone_width(),1,60,127,1,127,60,128,0);
 
 Rainbow Cake は 4096 点の Hann 窓を 1024 サンプルずつ移動する。左右を複素入力にまとめ、正負の周波数のパワーを合わせて逆相でも測れるようにする。
 
-48 kHz で `python3 tests/meter_gui.py` の一時 RPP を開き、20 フレーム以降に 7 of 7 と空の Failed 欄を確認する。逆相正弦波、DC、ハム、微小信号、Range 0 の初期出力を検査する。終了後は一時フォルダごと破棄できる。
-
-### ラックの安定性検査
-
-`python3 tests/rack_stress.py` が表示する一時 RPP を別タブで開く。660 / 660、Failed 0 を確認する。単体とラックの比較には別途 fx_parity.py を使う。
-
-- 55 種 × 3 レート × 4 条件。検査用のコード内だけで srate を 44100、48000、96000 に切り替える。ホストのレート変更やデバイス再初期化は対象外。
-- 各 4096 サンプルで無音、全ノブ下限、全ノブ上限、マクロ急変を試す。無音時の残留、絶対値 1000 以上や非数、隣接スロットの先頭への書き込みを検出する。長い残響や複数枠の組み合わせは別途検証する。
-- 最大所要時間は初回の DSP 初期化と検査コードを含む。描画スレッドでの目安で、再生時の CPU 使用率とは異なる。
-
 ## モジュールは単体版から作る
 
 1. 新しいモジュールは共通 DSP と単体 JSFX を先に作る。入出力と両テーマを整え、[対応表を更新して検査する](#単体版と対応表の検査)。
 2. 単体で REAPER に読み込み、変調元は後段 FX で受信値を測る。音声を加工しない部品は入出力をそのまま通す。
 3. 動作を確認してから Patisserie、Confiserie、Glacerie などに組み込む。共通のノブや選択肢は単体の slider 宣言から取得し、DSP と描画を共有する。Patisserie の追加メニューに登録する部品は、同名の単体版がないと生成検査に通らない。
 
-単体の Cookie Cutter・Kitchen Timer・Measuring Spoon は `python3 tests/keys_gui.py` で作る一時プロジェクトを再生し、末尾の計測用 FX で PASS を確認する。タブを閉じたら一時フォルダごと破棄できる。RPP の PARAMBASE は接続先の実単位で指定する。Cream Horn の Tune は下限が −24 なので、全域を使うには −24 を指定する。
+単体の Cookie Cutter・Kitchen Timer・Measuring Spoon は、RPP の PARAMBASE は接続先の実単位で指定する。Cream Horn の Tune は下限が −24 なので、全域を使うには −24 を指定する。
 
 ## Patisserie
 
@@ -359,7 +342,7 @@ Replace は同じ ID のまま、配線候補のヘッダーと対象 1 枠の�
 
 [patisserie-catalog.jsfx-inc](patisserie-catalog.jsfx-inc) の `pastry_slots` が収容数 N を決める。Bowl、MIDI、Plate は順に N+1、N+2、N+3。出力ごとの間隔は N+4。各領域の位置は初期化前にも計算できる。オブジェクト一覧は 6 件、Bowl は音声出力のある部品を 12 件ずつ表示する。
 
-通常版は N=12。保存形式は収容数に依存しない。別容量を試すには `python3 tests/patisserie_gui.py --wide` で独立した 64 枠の検証用 FX と RPP を作る。
+通常版は N=12。保存形式は収容数に依存しない。
 
 [patisserie-patch.jsfx-inc](patisserie-patch.jsfx-inc) がオブジェクトの追加・削除、接続候補とメモリ上の配置を管理する。通常版の ID 1〜12 は共通枠、13 は Bowl、14 は MIDI Keyboard、15 は Plate。0 は未接続。表示順と実行順は別に管理する。送信元は ID + 16 × (出力番号 − 1) で表す。MIDI の Gate は 14、Pitch は 30、Velocity は 46。接続の可否は端子ごとに判定し、循環は部品 ID で検査する。
 
@@ -391,11 +374,9 @@ v4 は Butter と Cream の第 3 入力に FM を追加。v2・v3 の第 1 入�
 
 部品数が上限を超える場合と未対応の版では発音と編集を止める。8192 セル以内なら元のデータを保持したまま再保存できる。Factory を選ぶと置き換わる。破損や退避領域を超える場合は上書きせずに閉じる。未対応の版は変換しない。
 
-容量間の検証は `python3 tests/patisserie_file.py` で作った一時 RPP を REAPER で開き、保存して閉じる。`python3 tests/patisserie_file.py --check <保存したRPP>` で各 JS_SER を照合する。検証用 FX は一時プロジェクト内に置く。
-
 Recipe の dial がマクロの対象。pastry_apply はブロックごとにオーディオ用のコピーへ変化量を加え、表示用にも同じ計算を行う。深さはノブの可動範囲に対する割合で、対数ノブは比率で変化する。上下限と刻みは dial の定義に従う。choice や入力端子は割り当てられない。部品を消すと該当 ID の割り当ても消える。
 
-リポジトリ直下で `python3 tests/patisserie_gui.py` を実行し、表示された一時 RPP を REAPER で開く。GUI の入力とメニュー選択を模擬して DSP を検査する。正常なら QA の合格数と総数が一致する。`python3 tests/patisserie.py --demo` は Patisserie のパッチを更新し、Marbling、Clockwork、TapiocaDrift、SugarPulse を生成する。
+`python3 tests/patisserie.py --demo` は Patisserie のパッチを更新し、Marbling、Clockwork、TapiocaDrift、SugarPulse を生成する。
 
 ### 配線表と実行順
 

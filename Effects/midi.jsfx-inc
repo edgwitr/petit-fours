@@ -70,8 +70,8 @@ function pf_midi_events() (
   );
   sample_at += 1;
 );
-function pf_midi_sample(smooth) local(ch_idx) (
-  pf_midi_events();
+// Every host calls pf_midi_events once a sample, in one place, and this after it if it hears the wheel.
+function pf_midi_wheels(smooth) local(ch_idx) (
   ch_idx=0;
   loop(16,
     wheel_smooth[ch_idx]+=smooth*(wheel[ch_idx]-wheel_smooth[ch_idx]);
