@@ -861,7 +861,7 @@
     PEAKCOL 25814201
     SEL 0
     NAME "Bonbon Strings / Violins II"
-    VOLPAN 0.75 -0.2 -1 -1 1
+    VOLPAN 0.8711 -0.2 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
       SHOW 0
@@ -1825,7 +1825,7 @@
     PEAKCOL 24158385
     SEL 0
     NAME "Bonbon Strings / Violas"
-    VOLPAN 0.75 0.15 -1 -1 1
+    VOLPAN 0.8711 0.15 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
       SHOW 0

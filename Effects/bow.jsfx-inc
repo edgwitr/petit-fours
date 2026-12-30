@@ -12,16 +12,15 @@ function bow_room() (
 // 0 violin, 1 viola, 2 cello, 3 contrabass. lowest is the lowest open string, interval the semitones
 // between strings, pitch how much higher the body lies than a cello. bow_weight counts at the default
 // pressure. evenness is how far the hand makes up for a weak note. steps is how often the string
-// moves in a sample: the bow has to catch and let go inside a few samples when notes are high. blunt is how
-// much a light bow rounds the corner of the wave, sway the depth of the automatic
-// vibrato. open_strings=0 lets a finger play the open notes. flow is the share of its speed that the
+// moves in a sample: the bow has to catch and let go inside a few samples when notes are high.
+// sway is the depth of the automatic vibrato. flow is the share of its speed that the
 // bow has at once after it turns. The losses of the string hold at 48 kHz.
 function bow_family(n,steps) (
   fine=steps;
   n==0 ? (
     lowest=55; interval=7; pitch=2.6; modes=84; play_first=24;
     open_pole=0.03; finger_pole=0.1; bridge_pole=0.16;
-    bow_weight=0.36; evenness=0.7; sway=1.5; flow=0.45; blunt=5; open_strings=0;
+    bow_weight=0.36; evenness=0.7; sway=1.5; flow=0.45;
     mem_set_values(string_impedance,1,0.85,0.72,0.65);
     mem_set_values(body_low,276,330,405,466,545,620,700);
     mem_set_values(curve_hz,195,240,280,360,440,540,680,900,1200,1600,2200,3000,4200,6000,9000);
@@ -30,7 +29,7 @@ function bow_family(n,steps) (
   n==1 ? (
     lowest=48; interval=7; pitch=1.95; modes=90; play_first=24;
     open_pole=0.05; finger_pole=0.16; bridge_pole=0.25;
-    bow_weight=0.42; evenness=0.7; sway=1; flow=0; blunt=0; open_strings=1;
+    bow_weight=0.42; evenness=0.7; sway=1; flow=0;
     mem_set_values(string_impedance,1,0.85,0.72,0.65);
     mem_set_values(body_low,222,265,325,381,453,500,560);
     mem_set_values(curve_hz,154,189,220,283,346,425,535,709,945,1260,1732,2362,3307,4724,7087);
@@ -39,7 +38,7 @@ function bow_family(n,steps) (
   n==2 ? (
     lowest=36; interval=7; pitch=1; modes=96; play_first=24;
     open_pole=0.11361; finger_pole=0.34583; bridge_pole=0.44825;
-    bow_weight=0.52941; evenness=0; sway=1; flow=0; blunt=0; open_strings=1;
+    bow_weight=0.52941; evenness=0; sway=1; flow=0;
     mem_set_values(string_impedance,1,0.72,0.52,0.4);
     mem_set_values(body_low,98,132,176,198,224,262,295);
     mem_set_values(curve_hz,90,110,160,230,330,470,660,940,1330,1880,2660,3760,5300,7500,10000);
@@ -48,7 +47,7 @@ function bow_family(n,steps) (
   n==3 ? (
     lowest=28; interval=5; pitch=0.6; modes=110; play_first=12;
     open_pole=0.2; finger_pole=0.45; bridge_pole=0.5;
-    bow_weight=0.33; evenness=0.7; sway=1; flow=0; blunt=0; open_strings=1;
+    bow_weight=0.33; evenness=0.7; sway=1; flow=0;
     mem_set_values(string_impedance,0.75,0.72,0.68,0.64);
     mem_set_values(body_low,60,71.3,100.9,113.2,134.7,160.1,179.7); // Between the keys, or a note fights the wood.
     mem_set_values(curve_hz,45,65,90,130,185,265,375,530,750,1060,1500,2120,3000,4500,7500);
@@ -66,7 +65,7 @@ function bow_family(n,steps) (
   wheel_rate=pf_slew(0.005/turns); bow_rate=pf_slew(0.03/turns); level_rate=pf_slew(0.005);
   hair_rate=1-(1-0.066774)^(48000/srate); hair_gain=1.7*sqrt((2-hair_rate)/hair_rate);
   tremor_rate=pf_lowpass(11.543); tremor_gain=sqrt(6/tremor_rate);
-  play_ways=6; give=0.5*(1+twist); tremolo_hz=n==3 ? 10 : 12; vibrato_hz=5.4; vibrato_deep=1; blunt_hz=4000;
+  play_ways=6; give=0.5*(1+twist); tremolo_hz=n==3 ? 10 : 12; vibrato_hz=5.4; vibrato_deep=1; blunt=5; blunt_hz=n==0 ? 5300 : 14000;
 );
 // Where a wave is read between the points of its path. The distance holds for one sample.
 function path_set(w,distance) local(f) (
@@ -123,6 +122,10 @@ function body_shape(size) local(k,j,hz,placed,q,gain,spread,turn,scale,low,l,r) 
   body_size=size; tap_shape(scale);
   hand_shape();
 );
+// How hard a key asks the bow or the finger to play. A soft note has to be really soft.
+function string_strength(p) (1.1*p[4]^3*hand[p[1]];);
+// The hand evens out a weak note with a faster bow, never with a heavier one, which would choke the string.
+function string_weight(s,p) (0.65+0.35*p[4]^3*s[22];);
 // Without CC16 the way of playing decides: overlapping notes connect, a gap
 // or a hard key bites as the note starts. Bite shortens the guided start and
 // roughens the hair, for as long as CC16 holds it.
@@ -169,7 +172,7 @@ function string_hand(s,p) local(ch,hz,bow,strength,goal,step) (
     step=(0.03+abs(goal))*attack_step*(s[18] || s[29]==2 ? 4 : 1+1.5*s[27]);
     s[5]+=max(-step,min(step,goal-s[5]));
   );
-  s[29]==3 ? s[6]*=1-turn_rate : s[6]+=bow_rate*(0.65+0.5*strength-s[6]);
+  s[29]==3 ? s[6]*=1-turn_rate : s[6]+=bow_rate*(string_weight(s,p)-s[6]);
 );
 // The slow part of a string: the hand while the key is held, then what the bow and the losses follow from.
 // A held string has its key in p. `lift` and `attack_step` come from the host, per turn.
@@ -178,7 +181,7 @@ function string_turn(s,p) local(bounce,soft,bowed,place,round,period) (
   s[10] ? string_hand(s,p) : (s[5]*=1-lift; s[6]*=1-lift;);
   // A bouncing bow lands, weighs in and leaves by itself, however short the key.
   bounce=s[29]==1;
-  bounce ? s[6]=(0.65+0.5*s[8]*s[22])*sin($pi*min(1,s[15]/contact));
+  bounce ? s[6]=string_weight(s,p)*sin($pi*min(1,s[15]/contact));
   soft=s[29]==4; bowed=s[6]>0.001;
   // A string that nobody touches keeps its length and its losses.
   bowed || s[10] || s[45] ? (
@@ -188,7 +191,8 @@ function string_turn(s,p) local(bounce,soft,bowed,place,round,period) (
     period=s[1]-s[42]/(1-s[42])-bridge_delay;
     // The bow follows the hand part of the way towards the bridge.
     place=min(0.24,0.060036*2^((s[26]-50)/60)*sqrt(rate/s[1]/s[0])*(1+0.035197*tremor));
-    round=exp(-6.283*blunt_hz*2^(bounce ? 0 : blunt*(s[6]-1))/rate)*(blunt>0);
+    // A light bow rounds the corner of the wave (blunt says how much), so a soft note is darker.
+    round=exp(-6.283*blunt_hz*2^(bounce ? 0 : blunt*(s[6]-1))/rate);
     // A harmonic swings in four parts, so a light, fast bow covers more of each, and the
     // touching finger soaks up the overtones. It takes nothing back from the body.
     soft ? (place=min(0.3,4*place); round=exp(-3.5/s[1]);) : s[29]==3 ? (place=pluck_place; round=0;);

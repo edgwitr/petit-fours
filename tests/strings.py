@@ -58,6 +58,20 @@ for i, n in enumerate(notes):
 print('Cents:', *(f'{v:+.1f}' for v in tune))
 assert max(map(abs, tune)) < 20
 
+# A bow pressed too hard no longer lets the string swing at its pitch. High and loud notes are the first to choke.
+notes = [lowest+n for n in range(24, 38, 3)]
+events = [e for i, n in enumerate(notes) for e in ((0.1+i, ON, n, 120), (0.8+i, OFF, n, 0))]
+mono = sound(values(2, 0, 0, 0), events, 5.2)[2]
+clean = []
+for i, n in enumerate(notes):
+    part = mono[int((0.4+i)*rate):int((0.7+i)*rate)]
+    whole = sum(v*v for v in part)
+    # A wave that swings at its pitch equals itself one period later.
+    turns = {round(rate/hertz(n)*2**(c/1200)) for c in range(-20, 21, 10)}
+    clean.append(max(sum(a*b for a, b in zip(part, part[turn:])) for turn in turns)/whole)
+print('How far loud high notes repeat from period to period:', *(f'{v:.2f}' for v in clean))
+assert min(clean) > 0.8
+
 # A slur of five notes, then louder strokes, then a rest.
 events = [(0.1, ON, lowest+12, 90)]
 for i, (a, b) in enumerate(((12, 16), (16, 19), (19, 14), (14, 12))):
