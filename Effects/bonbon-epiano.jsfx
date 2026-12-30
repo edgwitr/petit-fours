@@ -43,7 +43,7 @@ function bar_build(w,hz) local(q,k,f,loss) (
     f<0.45*srate ? bank_mode(q,k,f,loss,(k==1 ? 0.04*(262/hz)^0.7 : k ? 0.8 : 1)/(0.12*heavy*2*$pi*f),0.12,0) : bank_mode(q,k,100,1000,0,0,0);
     k+=1;
   );
-  w[14]=hz;
+  strike_tuned(w,hz);
 );
 function bar_strike(p,w) local(v,hz) (
   w[1][0]=bars; strike_start(p,w,w[1],p[1]);
@@ -87,7 +87,7 @@ at+=1; at==span ? (
   loop(voices,
     p[0] ? (
       strike_next(p,w,fall);
-      abs(pf_hz(p[1]+pf_bend(p[2]))-w[14])>0.01 ? bar_build(w,pf_hz(p[1]+pf_bend(p[2])));
+      strike_follow(w,pf_hz(p[1]+pf_bend(p[2])));
     );
     p+=stride; w+=room;
   );
