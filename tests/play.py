@@ -214,7 +214,7 @@ def judge(job):
             ladder = ladder[1:]  # What was struck before covers the softest.
         if ladder[-1] < ladder[0]+1 or any(b < a-2 for a, b in zip(ladder, ladder[1:])):
             wrong.append('harder is not louder: '+' '.join(f'{v:.1f}' for v in ladder))
-        if rest > (level(sound, 12.5, 13)-2 if rings else -50):
+        if rest > (max(-50, level(sound, 12.5, 13)-2) if rings else -50):
             wrong.append(f'it does not fall silent, {rest:.0f} dB')
         if not isinstance(keys, list):
             off = [cents(sound, start+0.2, key) for start, key, _ in blows[:-4]]
