@@ -33,7 +33,7 @@ out_pin:Right
 pf_midi_init(16,16,0);
 bars=8; strike_init(bars,0.15,0.0000001); strike_banks();
 ratios=pf_reserve(bars); losses=pf_reserve(bars);
-sway=0; play=slider9; play_ways=3; swings=8;
+sway=motor=0; play=slider9; play_ways=3; swings=8;
 // Frame and room: short, dense and quiet.
 board_init(72); board_frame(170,1.06,0.015,150,0,5,1); air_init(0.35); air_calm(0.2);
 
@@ -68,7 +68,7 @@ function bar_build(w,hz,place) local(q,k,f,phi,mass,lowest,loss) (
   strike_tuned(w,hz);
 );
 // The air in the tube under the bar. It takes some swings to fill and as many to come to rest,
-// whatever has become of the bar. Slots of the pool: 6 motor, 7 and 8 swing, 9 and 10 turn for one sample.
+// whatever has become of the bar. Slots of the pool: 7 and 8 swing, 9 and 10 turn for one sample.
 function tube_tune(p,w,hz) local(keep) (
   keep=exp(-hz/(swings*srate)); p[9]=keep*cos(2*$pi*hz/srate); p[10]=keep*sin(2*$pi*hz/srate);
   w[12]=2*(1-keep)*6.5*tube/(1+hz/5000);
@@ -79,7 +79,7 @@ function bar_strike(p,w) local(hz) (
   hz=pf_hz(p[1]);
   // No two blows land on the same spot.
   bar_build(w,hz*pf_semitones(pf_bend(p[2])),place+0.015*(rand(2)-1));
-  p[6]=pf_gesture(p[2],7,0); p[7]=p[8]=0; tube_tune(p,w,hz);
+  p[7]=p[8]=0; tube_tune(p,w,hz);
   w[8]=loud*pf_gain(-air_db(hz)); w[4]=0.2+4.6*p[4]^4; w[10]=2; w[11]=0.02;
   w[9]=felt_for(0.001*contact*exp(0.02*(50-slider2))*(523/hz)^0.25,0.02,2);
 );
@@ -94,7 +94,11 @@ level_block(slider6); play_block(slider9);
 
 @sample
 level_sample();
-sway+=5/srate; sway-=floor(sway);
+// One motor turns the fans in all tubes of the vibraphone, 1 to 9 times a second. Once it is off, they stop open.
+motor ? speed=1+8*motor;
+motor || sway ? sway+=speed/srate;
+sway>=1 ? sway=motor ? sway-1 : 0;
+fans=0.4-0.4*cos(2*$pi*sway); motor=0;
 knock=west=east=p=0; w=sound;
 loop(voices,
   p[0] ? (
@@ -102,9 +106,8 @@ loop(voices,
   );
   p[0] ? (
     x=strike_read(w); w[2] ? knock+=(w+16)[at]*w[8];
-    // A motor opens and shuts the tubes of the vibraphone. CC92, the tremolo of MIDI, says how far.
-    p[6]+=level_rate*(pf_gesture(p[2],7,0)-p[6]);
-    x+=tube_tick(p,x*w[12])*(bar==2 ? 1-0.8*p[6]*(0.5-0.5*cos(2*$pi*sway)) : 1);
+    bar==2 ? motor=max(motor,pf_gesture(p[2],0,0));
+    x+=tube_tick(p,x*w[12])*(1-fans);
     pan=wide*max(-1,min(1,(p[1]-72)/28));
     west+=x*(1-pan); east+=x*(1+pan);
   );
@@ -128,7 +131,7 @@ left=0.03*(west+left); right=0.03*(east+right); air_tick();
 level_out(left,right);
 
 @gfx 604 308
-strcpy(#ui_hint,slider1==2 ? "CC64 Pedal for Damp    CC92 Motor" : "CC64 Pedal for Damp");
+strcpy(#ui_hint,slider1==2 ? "CC1 Motor speed    CC64 Pedal for Damp" : "CC64 Pedal for Damp");
 ui_begin(604,308,"MALLET","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
 kind=slider1;
 ui_choice(1,0,0,14,54,144,"Xylophone");
