@@ -1,6 +1,6 @@
 // The low black keys tap the wood of a string instrument with the hand. Import voice,
-// midi and panel first. Call tap_init after pf_midi_init,
-// tap_shape when the body changes, tap_key for each new low key and tap_tick for each sample.
+// midi, panel and play-keys first. Call tap_init after pf_midi_init,
+// tap_shape when the body changes, play_keys after each new press and tap_tick for each sample.
 @init
 // Mode: 0 and 1 swing, 2 and 3 turn for one sample, 4 and 5 gain left and right, 6 Hz.
 function tap_spot(a,b) local(x) (x=sin(a*12.9898+b*78.233)*43758.5453; x-floor(x););
@@ -42,6 +42,10 @@ function tap_key(key,force) local(i) (
     tap_way=tap_ways+4*i; tap_force=force; tap_again=tap_way[3]-1; tap_wait=0.005*srate;
     tap_strike(tap_way,force);
   );
+);
+// The white keys of the low octave choose, the black ones tap.
+function play_keys() local(p) (
+  p=0; loop(voices,p[0] && play_key(p) ? tap_key(p[1]-play_first,p[4]*p[4]); p+=stride;);
 );
 function tap_tick() local(m,x) (
   tap_left=tap_right=0;

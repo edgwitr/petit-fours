@@ -229,8 +229,6 @@ def hidden(path):
     shown = source.split('@gfx', 1)[1]
     for module in re.findall(r'include\("([^"]+)"\)', shown):
         shown += (fx/module).read_text()
-    if 'play_row(' in shown:
-        shown += (fx/'play-keys.jsfx-inc').read_text()
     return [label for number, label in re.findall(r'^control\((\d+),"([^"]*)"', source, re.M)
             if not re.search(rf'\b(?:dial|knob|ui_choice)\({number},', shown)]
 
