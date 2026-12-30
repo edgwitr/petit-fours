@@ -4,7 +4,7 @@
 strings=4;
 function solo_start() local(i,s) (
   stroke=-1; last_string=rub_low=rub_top=held_keys=hair=tremor=0;
-  memset(paths,0,2*strings*path);
+  memset(paths,0,strings*both);
   i=0; loop(strings,s=string+cells*i; s[0]=440*2^((lowest+interval*i-69)/12); s[1]=s[2]=rate/s[0]; s[45]=1; i+=1;);
 );
 function string_for(note,chord) local(i,s) (
@@ -60,7 +60,7 @@ function solo_tick() local(p,s,i,line,age_s) (
       s[20]+=1/s[1]; age_s=s[15]-pull_time;
       rub+=s[31]*(exp(-age_s/0.006)+rustle_long*exp(-age_s/0.07)*max(0,cos(2*$pi*s[20]))^2);
     );
-    s+=cells; line+=2*path; i+=1;
+    s+=cells; line+=both; i+=1;
   );
   still ? 0 : head=next;
   board_tick(force/fine); bridge=foot;

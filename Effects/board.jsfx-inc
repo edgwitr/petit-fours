@@ -10,7 +10,7 @@ function board_init(modes) (
   board_l=pf_reserve(span); board_r=pf_reserve(span); // What the last pushes give at once.
   board_plan=pf_reserve(4*modes); memset(board_plan,0,4*modes); // Hz, loss in dB per second, gain, direction
   board_seat=pf_reserve(3*board_seats); memset(board_seat,0,3*board_seats); // How many modes, share left, share right
-  board_slot=pf_reserve(modes); board_top=board_hush=board_was=board_awake=foot_rows=foot=at=0;
+  board_slot=pf_reserve(modes); board_top=board_hush=board_was=board_awake=foot_rows=foot=board_rows=at=0;
 );
 function board_mode(k,hz,loss,gain,turn) (
   board_plan[k]=hz; board_plan[k+board_modes]=loss; board_plan[k+2*board_modes]=gain; board_plan[k+3*board_modes]=turn;
@@ -32,6 +32,13 @@ function board_ready() local(i,k,m,s,place,hz,gain) (
     );
     k=0; loop(span,board_l[k]+=s[1]*board[3][k]; board_r[k]+=s[2]*board[3][k]; k+=1;);
     i+=1;
+  );
+  board_rows ? (
+    i=board[1]; k=board_rows;
+    loop(span,
+      s=board_seat; loop(board_seats,loop(2*s[0],k[0]=s[1]*i[0]; k[2*board_modes]=s[2]*i[0]; i+=1; k+=1;); s+=3;);
+      k+=2*board_modes;
+    );
   );
 );
 // The frame and the room around a bar or a skin: short, dense and quiet.
@@ -88,18 +95,16 @@ function board_tick(x) local(i,s,y,row,state,e) (
 function board_pair() (
   board_state_r=pf_reserve(2*board_modes); memset(board_state_r,0,2*board_modes);
   board_in_r=pf_reserve(span); memset(board_in_r,0,span); board_was_r=0;
+  board_rows=pf_reserve(4*span*board_modes); // What each side hears of every mode, so one sum does for all directions.
 );
-function board_sides(x,y) local(i,s,a,b,row,e) (
+function board_sides(x,y) local(i,row,e) (
   board_in[at]=board_was; board_in_r[at]=board_was_r; abs(x)+abs(y)>board_hush ? board_awake=1;
   board_was=x; board_was_r=y; left=right=0;
   board_awake ? (
     i=span-1-at; at+=1;
     left=near_l*x+mem_multiply_sum(board_in,board_l+i,at); right=near_r*y+mem_multiply_sum(board_in_r,board_r+i,at);
-    s=board_seat; a=board_state; b=board_state_r; row=board[1]+(at-1)*2*board_modes;
-    loop(board_seats,
-      left+=s[1]*mem_multiply_sum(a,row,2*s[0]); right+=s[2]*mem_multiply_sum(b,row,2*s[0]);
-      i=2*s[0]; a+=i; b+=i; row+=i; s+=3;
-    );
+    i=2*board_modes; row=board_rows+(at-1)*2*i;
+    left+=mem_multiply_sum(board_state,row,i); right+=mem_multiply_sum(board_state_r,row+i,i);
   ) : at+=1;
   at>=span ? (
     at=0;
