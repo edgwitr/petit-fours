@@ -206,7 +206,9 @@ function wind_tick(w) local(now) (
 function wind_lips(w) ((wind_players>1)*0.01*wind_loose*w[49];);
 // What each pipe sends out goes to the place where its player sits. One body then rings for all of
 // them: call wind_body once the pipes are done. `close` is what every ear gets alike.
-function wind_color(b,x) local(high) (b[2]+=b[0]*b[3]; high=x-b[2]-0.9*b[3]; b[3]+=b[0]*high; 0.9*b[1]*b[3];);
+// The smaller `wide`, the narrower the band.
+function wind_band(b,x,wide) local(high) (b[2]+=b[0]*b[3]; high=x-b[2]-wide*b[3]; b[3]+=b[0]*high; wide*b[1]*b[3];);
+function wind_color(b,x) (wind_band(b,x,0.9););
 function wind_out(w,x) local(low) (
   wind_players>1 && wind_unlike ? x+=wind_unlike*min(1.5,0.02*wind_loose)*(wind_color(w+89,x)+wind_color(w+93,x));
   wind_players>1 && wind_ground ? (

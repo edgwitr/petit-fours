@@ -2,6 +2,14 @@
 
 以下の進捗、候補、保留事項は整理前のもの。現在の優先順位と未完了の作業は [開発ロードマップ](ROADMAP.md) を参照。
 
+## 笛と唇の楽器を足す（2026-12-30）
+
+- 楽器を「音の出し方」でまとめる案の最初の 2 つ。Bonbon Flute に Recorder、Ocarina、Shakuhachi、Pan Flute を、Bonbon Brass に Conch（法螺貝）と Didgeridoo を足した。どちらも元の計算のまま、違いは表の数値。元からある 5 種の音は変わらない。
+- 笛の違いは、息の流れが切り替わる鋭さ、片側への寄り、息の音の量と高さ、管の響き方、外へ出る音の曲線。Recorder と Ocarina は VCSL（CC0）、Shakuhachi と Pan Flute は FluidR3（CC BY 3.0）、Musyng Kite・FatBoy（CC BY-SA 3.0）の 3 つの音源の中央値に、倍音と息の量を合わせた。平均のずれは Recorder 6、Ocarina 5、Shakuhachi 5、Pan Flute 3 dB 前後。録音は測定だけに使い、同梱しない。
+- 新しい計算は Didgeridoo の口の響きだけ。録音は 280 Hz と 630 Hz あたりの倍音が飛び出していて、奏者の口の共鳴に当たる。帯域 2 つを `wind_band` で足し、Bell のつまみを母音（Vowel）にした。Tongue と Vibrato も母音を動かす。
+- 法螺貝は録音が手に入らなかった。広がり方がホルンに似るという公表の情報から、手で塞がないホルンに近い音にし、音の頭のずり上がりと息の音を多めにした。
+- Bonbon Flute のつまみは Brass と同じ並び（9 が Instrument、10〜12 が合奏）に変えた。以前の設定とは互換性がない。同梱曲とプリセットは移した。Shakuhachi の代わりだった Bamboo は外した。
+
 ## Cajon（2026-12-31）
 
 - Bonbon Drum の表に 1 行足した。新しい計算は、膜の代わりになる 30×47 cm の板の揺れの表だけ。箱の空気は Conga の胴、線は Snare の線、叩き方は手で叩く太鼓と共通。

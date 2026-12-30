@@ -28,11 +28,13 @@ Drum の統合で、違いを数値の表 1 枚にすれば、計算を増やさ
 
 | まとまり | 今ある楽器 | 足せそうな楽器 |
 | --- | --- | --- |
-| 笛（息が縁に当たる） | Flute | Piccolo、Recorder、尺八、Pan Flute、Ocarina |
+| 笛（息が縁に当たる） | Flute（Flute、Recorder、Ocarina、尺八、Pan Flute） | 篠笛、ケーナ。Piccolo は Flute の高い音域で足りる |
 | リード（葦が開閉する） | Clarinet、Oboe、Saxophone | Bassoon、English Horn、篳篥 |
-| 唇（バジング） | Brass（Trumpet、Trombone、Tuba、Horn） | 法螺貝、Alphorn、Didgeridoo |
+| 唇（バジング） | Brass（Trumpet、Trombone、Tuba、Horn、法螺貝、Didgeridoo） | Alphorn |
 | 弾く弦 | Guitar、Electric、Bass、Harp、Harpsichord | Ukulele、箏、三味線、Banjo |
 | 叩く金属の板 | Hat、Cymbal | Gong、Splash、China |
 | 叩く棒 | Mallet | Celesta、Kalimba、Tubular Bells |
 
 弓で擦る Strings、叩く弦の Piano、ピックアップの EPiano は、今は 1 台ずつのまま。
+
+2026-12-30、笛と唇に 6 種を足した。試聴はこれから。法螺貝だけは録音がなく、ホルンに似た広がり方という公表の情報が目安。
