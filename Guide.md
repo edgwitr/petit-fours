@@ -4,7 +4,7 @@ FX 追加画面では全製品が `Petit Fours 機能名 - 採用名` の順で�
 
 旧 Fold からの移行では、旧 Batter の A・B を Hand Mixer の A + B モードの第 2・第 3 パラメーターに設定し直します。
 
-REAPER 用のシンセ、エフェクト、変調モジュール、計測器全105種。Init を除く323種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
+REAPER 用のシンセ、エフェクト、変調モジュール、計測器全105種。Init を除く325種類の FACTORY プリセットと、18種類の共有ラックプリセットを収録。
 
 [導入手順](#インストール)に沿って Effects ディレクトリをまとめて配置する。標準プリセットの取り込みは REAPER 7.86（macOS）で確認。JSFX の編集・使用に Python や事前ビルドは不要。
 
@@ -249,13 +249,14 @@ Octet の 4 番（Piano）、5 番（Guitar）、7 番（Cello）を順にソロ
 
 - **Bonbon Brass**（1 番）は唇の振動と管から戻る波を使う。Fanfare で長い音を伸ばし、Breath で息の強さ、Lips で唇の閉じやすさを変える。Bell を下げると高域が丸くなる。
 - **Bonbon Piano**（2 番）はすべてのノブが中央のままで標準のグランド。**Hammer** はフェルトの硬さで、下げると丸く、上げると鋭くなる。**Strike** は弦を叩く位置。**Decay** は余韻の長さ。**Stiffness** を上げるほど高い倍音が上にずれ、鐘や古いアップライトに近づく。**Resonance** はペダル中にほかの弦が響く量、**Width** は左右の広がり。同時に 64 音まで鳴る。音色は Grand、柔らかい Felt、硬い Tack の 3 種。
-- **Bonbon Drum**（3 番）は、ばちが円い膜に沈み、跳ね返される太鼓。上のボタンで太鼓を選ぶ。上の段はばちで叩く Kick、Snare、Tom、Timpani、下の段は手で叩く Conga、Bongos、Darbuka、Djembe、Frame Drum。1 台で 1 つの太鼓を受け持つので、ドラムセットはトラックを分けて組む。どの太鼓も、鳴っている膜を打ち直すと、その揺れの上に次の音が乗る。
+- **Bonbon Drum**（3 番）は、ばちが円い膜に沈み、跳ね返される太鼓。上のボタンで太鼓を選ぶ。上の段はばちで叩く Kick、Snare、Tom、Timpani、下の段は手で叩く Conga、Bongos、Darbuka、Djembe、Frame Drum、Cajon。1 台で 1 つの太鼓を受け持つので、ドラムセットはトラックを分けて組む。どの太鼓も、鳴っている膜を打ち直すと、その揺れの上に次の音が乗る。
   - 共通のつまみは、ばちや手の硬さ **Hardness**、中央から縁への打点 **Rim**、高さ **Tune**（半音）、余韻を抑える **Muffle**。残る 2 つは太鼓に合わせて役割が変わる。太鼓のボタンを押すと、つまみもその太鼓の標準の値になる。
   - **Kick** は 36（C2）で鳴る。35（B1）はビーターを膜に押し付けたまま止める短い音。強く踏むとフェルトがつぶれ、奥の芯が膜を突いてカツッと鳴る。**Front** は前の膜の響き、**Punch** は踏んだ瞬間の突き。
   - **Snare** は 38（D2）で鳴る。弱いとかすかに触れるだけで、強く叩くと縁にも当たって胴が鳴る。40（E2）はいつも縁に当てるオープンリムショット、37（C#2）は膜にスティックを置いて肩で縁を打つクローズドリムショット。**Wires** は裏の膜の下に張った線の量、**Tension** はその張り。Snare の **Rim** は、強く叩いたときに縁へ当たる量。
   - **Tom** と **Timpani** は鍵が音程になり、鍵ごとに 1 つの太鼓が鳴る。Tom は鍵を離しても鳴り続ける。**Bottom** は裏の膜の響き、**Glide** は強打で音程が上がる幅。
   - **Timpani** は鍵を離すと手で止める。CC64 のペダルで伸ばせる。**Kettle** を上げると釜の空気で振動の比が 2:3:4 に近づき、音程がはっきりする。
-  - **手で叩く太鼓** は、鍵が叩き方になる。C が中央を手のひらで叩く低い音（Bass）、D が縁寄りの伸びる音（Open）、E が縁を鋭く叩く音（Slap）、F から B が手を膜に残して止める音（Muted）。36（C2）からのオクターブが基準の太鼓で、1 オクターブ上は同じ種類の小さい太鼓、下は大きい太鼓。Conga は低いほうと Quinto、Bongos は低いほうと高いほうになる。**Air** は胴や枠の中の空気が鳴らす低い音の量、**Rim** は打点を中央か縁へずらす量で、50% が普段の位置。Djembe だけは録音と比べず、公表されている音の高さから作った。
+  - **手で叩く太鼓** は、鍵が叩き方になる。C が中央を手のひらで叩く低い音（Bass）、D が縁寄りの伸びる音（Open）、E が縁を鋭く叩く音（Slap）、F から B が手を膜に残して止める音（Muted）。36（C2）からのオクターブが基準の太鼓で、1 オクターブ上は同じ種類の小さい太鼓、下は大きい太鼓。Conga は低いほうと Quinto、Bongos は低いほうと高いほうになる。**Air** は胴や枠の中の空気が鳴らす低い音の量、**Rim** は打点を中央か縁へずらす量で、50% が普段の位置。Djembe だけは録音と比べず、公表されている音の高さを目安に作った。
+  - **Cajon** は膜の代わりに四角い板を叩く箱。鍵と叩き方は手で叩く太鼓と同じで、箱は 1 台だけなのでオクターブを変えても同じ音になる。**Wires** は板の裏に触れる線の量、**Tension** はその張り。0 にすると線のないペルー式の箱になる。
 - **Bonbon Hat** はドラムセットのハイハット。上下 2 枚の合金の板があり、上の板を叩く。鳴らすのは 42（F#2）がクローズ、46（A#2）がオープン、44（G#2）がフットクローズ。踏み込むと 2 枚がこすれて短く鳴り、間に閉じ込めた空気がコツッと低く響く。少し緩めると上の板が揺れるたびに下の板へ当たってジャーッと続き、離しきると長く響く。オープンのあとに 42 か 44 を鳴らすと響きが止まる。**Closed** と **Open** はそれぞれのキーで開く量。**CC4** を送ると 46 の開き具合を足の動きどおりに変えられ、0 で全開、127 で踏み込みになる。44 と 42 は CC4 に関係なく踏んだ状態で鳴る。**Size** は直径で、小さいほど高く、銅鑼のような低い響きが減る。**Ring** は余韻の長さ、**Stick** はチップの硬さと高音の量、**Edge** は強く叩いたときにスティックのショルダーでエッジを叩く量、**Air** は閉じた 2 枚の間にこもる低い音の量。8 分や 16 分の裏は 40〜60、表は 75〜100、アクセントは 110 以上のベロシティが目安。
 - **Bonbon Cymbal** はスタンドに載せた 1 枚のシンバル。同じ板のどこを叩くかで音が変わり、49（C#3）がエッジ、51（D#3）がボウ、53（F3）がベル。前の響きの上に次の一打が重なる。低い揺れは 10 秒以上、高い揺れは 1 秒ほどで消える。大きく揺れるほど、低い揺れの力が速く高い揺れへ移るので、エッジの強打は叩いた少しあとに高音が開き、強いほど音程が崩れて割れるように鳴る。**Wash** は力の移る速さで、上げるほど刻みのあとのシャーが増え、クラッシュは明るく早く割れて早く消える。シンバル本体もスタンドの上で揺れ、余韻がゆっくりうねる。強く打つほど、また縁に近いほど大きく揺れる。**Size** は直径、**Ring** は余韻の長さ、**Stick** はチップの硬さ。チャンネルまたは鍵ごとのアフタータッチは板を手で握る強さで、クラッシュのチョークに使う。ライドのレガートは表を 90〜105、裏を 60〜80 のベロシティが目安。ライドとクラッシュは別々のトラックに 1 台ずつ置く。
 
@@ -977,7 +978,7 @@ Glacerie 左下の Factory presets から Filter Bloom、Parallel Swings、Glass
 | Bonbon Brass | Trumpet, Fanfare, Cup, Trombone, Horn, Tuba, Trumpets, Trombones, Horns, Full Brass, Brass Swell |
 | Bonbon Piano | Felt, Grand, Tack |
 | Bonbon EPiano | Tine, Suitcase, Bell Tine, Barking Tine, Reed, Reed Tremolo, Growling Reed |
-| Bonbon Drum | Funk Kick, Jazz Kick, Pop Kick, Funk Snare, Jazz Snare, Pop Snare, Deep Snare, Tom, Timpani, Conga, Bongos, Darbuka, Djembe, Frame Drum |
+| Bonbon Drum | Funk Kick, Jazz Kick, Pop Kick, Funk Snare, Jazz Snare, Pop Snare, Deep Snare, Tom, Timpani, Conga, Bongos, Darbuka, Djembe, High Djembe, Frame Drum, Cajon |
 | Bonbon Hat | Funk Hat, Jazz Hat, Pop Hat, Dark Hat |
 | Bonbon Cymbal | Jazz Ride, Rock Ride, Dark Ride, Dry Ride, Crash, Dark Crash, Short Crash |
 | Bonbon Flute | Silver, Bamboo, Fife, Flutes, Flute Choir |
