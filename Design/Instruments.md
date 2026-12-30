@@ -10,7 +10,7 @@
 
 | 順 | 楽器 | 決まった日 | 状態と見直すところ |
 | --- | --- | --- | --- |
-| 1 | Drum（Kick・Snare・Tom・Timpani と手で叩く太鼓） | — | 統合は合格（12-31）。Tom・Conga・Bongos も合格。作り直した Darbuka・Djembe・Frame Drum が試聴待ち。最後にカホン |
+| 1 | Drum（Kick・Snare・Tom・Timpani、手で叩く太鼓、Cajon） | 12-31 | 録音と比較済み（Djembe は録音なし、公表されている音域が目安）。Cajon だけ試聴待ち |
 | 2 | Piano | 12-27 | 最高音の強打は、録音より打鍵音が小さい |
 | 3 | Harpsichord | 12-27 | 文句なしの評価 |
 | 4 | Guitar | 12-27 | Nylon と Steel の指弾き |
@@ -21,3 +21,18 @@
 | 9 | Clarinet・Brass | 12-30 | 気になる点が出たら |
 | 10 | Strings | 12-30 | 作り直して録音と比較済み。独奏と合奏は合格。合奏の高域は、また気になったら見直す。少人数では以前より負荷が高い |
 | 11 | Mallet | 12-30 | 4 種とも作り直して録音と比較済み。合格。基準のばちは Hardness 50% |
+
+## 音の出し方でまとめる案
+
+Drum の統合で、違いを数値の表 1 枚にすれば、計算を増やさずに楽器を足せると分かった。ほかも「何が音を出しているか」で分ける。着手前に、つまみが共通の意味で通るかと、合格した音が保てるかを確かめる。
+
+| まとまり | 今ある楽器 | 足せそうな楽器 |
+| --- | --- | --- |
+| 笛（息が縁に当たる） | Flute | Piccolo、Recorder、尺八、Pan Flute、Ocarina |
+| リード（葦が開閉する） | Clarinet、Oboe、Saxophone | Bassoon、English Horn、篳篥 |
+| 唇（バジング） | Brass（Trumpet、Trombone、Tuba、Horn） | 法螺貝、Alphorn、Didgeridoo |
+| 弾く弦 | Guitar、Electric、Bass、Harp、Harpsichord | Ukulele、箏、三味線、Banjo |
+| 叩く金属の板 | Hat、Cymbal | Gong、Splash、China |
+| 叩く棒 | Mallet | Celesta、Kalimba、Tubular Bells |
+
+弓で擦る Strings、叩く弦の Piano、ピックアップの EPiano は、今は 1 台ずつのまま。
