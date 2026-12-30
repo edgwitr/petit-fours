@@ -16,7 +16,7 @@ function pf_midi_init(count,slots,random_slot) local(extra) (
   voices=count; stride=slots; pf_random_slot=random_slot;
   ext_tail_size=-1; // REAPER rests the synth once its output is silent.
   bends=256+extra; pedals=280+extra; wheel=304+extra; wheel_smooth=320+extra;
-  // Eight cells per channel: CC1, CC11, CC16, CC17, CC18, CC4, pressure, CC92. Zero means the
+  // Eight cells per channel: CC1, CC11, CC16, CC17, CC18, CC4, pressure. Zero means the
   // player has not written that gesture and the host may supply its own.
   written=384+extra;
   presses=512+extra; events=presses+16*128; event_limit=pf_next_cell=pf_midi_end()+extra; age=0; base_hz=440/srate;
@@ -40,7 +40,6 @@ function pf_midi_event(status, d1, d2) local(ch, kind) (
     d1 == 1 ? (wheel[ch] = d2 / 127; pf_write(ch,0,d2);) :
     d1 == 11 ? pf_write(ch,1,d2) :
     d1 == 4 ? pf_write(ch,5,d2) :
-    d1 == 92 ? pf_write(ch,7,d2) :
     d1 >= 16 && d1 <= 18 ? pf_write(ch,d1-14,d2) :
     d1 == 64 ? pf_voice_pedal(ch,d2 >= 64) :
     d1 == 123 ? pf_voice_release(ch,0,1) :
