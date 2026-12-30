@@ -120,7 +120,7 @@ for path in demos:
     assert chunks.count('<') == chunks.count('>') and project.rstrip().endswith('\n>'), path
     if path in ('Examples/Octet.RPP','Examples/Arco.RPP'):
         tracks = project.split('  <TRACK\n')[1:]
-        expected = (set(native_source.PHYSICAL)-{'bonbon-electric','bonbon-epiano','bonbon-bass','bonbon-harpsichord','bonbon-harp','bonbon-oboe','bonbon-saxophone','bonbon-kick','bonbon-snare','bonbon-hat','bonbon-cymbal'} if path.endswith('Octet.RPP')
+        expected = (set(native_source.PHYSICAL)-{'bonbon-electric','bonbon-epiano','bonbon-bass','bonbon-harpsichord','bonbon-harp','bonbon-oboe','bonbon-saxophone','bonbon-hat','bonbon-cymbal'} if path.endswith('Octet.RPP')
                     else {'bonbon-strings'})
         assert len(tracks) == (3 if path.endswith('Arco.RPP') else len(expected))
         for stem in expected:
