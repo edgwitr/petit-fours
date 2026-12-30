@@ -33,7 +33,7 @@ heads=64; strike_init(heads,0.2,0.000001); strike_banks();
 stick=0.03;
 skins=pf_reserve(3*voices); memset(skins,0,3*voices); tear=pf_lowpass(2500); edge=pf_lowpass(500); tear_1=tear_2=tear_3=0; grit=pf_lowpass(500); grit_2=pf_lowpass(2500); rustle=sqrt(srate/48000); grain_1=grain_2=grain_3=0;
 membrane_init(heads);
-board_init(48); board_frame(130,1.085,0.02,140,1.2,0.9);
+board_init(48); board_frame(130,1.085,0.02,140,0.12,1.2,0.9);
 
 // The air in a kettle weighs the low modes down until they line up as 2:3:4. The
 // mode that pumps this air sits near 125 Hz whatever the tuning, and thumps.

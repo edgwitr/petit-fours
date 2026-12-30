@@ -42,9 +42,9 @@ function board_ready() local(i,k,m,s,place,hz,gain) (
   );
 );
 // The frame and the room around a bar or a skin: short, dense and quiet.
-function board_frame(hz,step,spread,loss,gain,tilt) local(k) (
+function board_frame(hz,step,spread,loss,rise,gain,tilt) local(k) (
   k=0; loop(board_modes,
-    board_mode(k,min(hz,0.47*srate),loss+0.12*hz,hz<0.45*srate ? gain*(0.4+1.2*scatter(k,3))*(k%2 ? -1 : 1)*(hz/1000)^tilt : 0,2*$pi*scatter(k,4));
+    board_mode(k,min(hz,0.47*srate),loss+rise*hz,hz<0.45*srate ? gain*(0.4+1.2*scatter(k,3))*(k%2 ? -1 : 1)*(hz/1000)^tilt : 0,2*$pi*scatter(k,4));
     hz*=step+spread*scatter(k,1); k+=1;
   );
   board_ready();

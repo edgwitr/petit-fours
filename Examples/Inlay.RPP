@@ -16,7 +16,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-mallet.jsfx" ""
-        0 60 50 40 360 -15 50 50
+        0 50 50 40 360 -8 50 50
       >
       WAK 0 0
     >
@@ -78,7 +78,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-mallet.jsfx" ""
-        1 40 50 40 670 -16 60 50
+        1 50 50 40 670 -10 60 50
       >
       WAK 0 0
     >
@@ -140,7 +140,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-mallet.jsfx" ""
-        2 50 50 40 820 -17 60 50
+        2 50 50 40 820 -14 60 50
       >
       WAK 0 0
     >
@@ -204,7 +204,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-mallet.jsfx" ""
-        3 65 50 40 1500 -17 0 40
+        3 50 50 40 1500 -24 0 40
       >
       WAK 0 0
     >
