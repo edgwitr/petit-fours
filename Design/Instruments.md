@@ -10,7 +10,7 @@
 
 | 順 | 楽器 | 決まった日 | 状態と見直すところ |
 | --- | --- | --- | --- |
-| 1 | Drum（Kick・Snare・Tom・Timpani と手で叩く太鼓） | — | 統合は合格（12-31）。Tom の余韻を抑えた版と、コンガ・ボンゴ・ダルブッカ・ジャンベ・フレームドラムが試聴待ち。最後にカホン |
+| 1 | Drum（Kick・Snare・Tom・Timpani と手で叩く太鼓） | — | 統合は合格（12-31）。Tom・Conga・Bongos も合格。作り直した Darbuka・Djembe・Frame Drum が試聴待ち。最後にカホン |
 | 2 | Piano | 12-27 | 最高音の強打は、録音より打鍵音が小さい |
 | 3 | Harpsichord | 12-27 | 文句なしの評価 |
 | 4 | Guitar | 12-27 | Nylon と Steel の指弾き |

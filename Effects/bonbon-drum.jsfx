@@ -47,24 +47,25 @@ drum_skin(2,  0,1.3,0.05,2.76,2.6,1.5,2.35,1.09, 1.92,1.43,0.087, 0.268,0,-4, 1.
 drum_skin(3,  0,0,0,0,0,0,0,0, 3.6,0,0, 0,0,0, 0.0085,2);
 drum_skin(4,164,0.49,0.76,0.501,0.589,1.59,2.29,5,0.792,0.398,0.0612,0.133,0,0.888,2.9,0.383);
 drum_skin(5,264,0.5,0.0943,0.948,0.482,1.59,2.29,7,0.721,0.805,0.1,0.38,0,1.19,3.8,0.18);
-drum_skin(6,469,0.307,1.25,1.17,0.517,1.59,2.29,5,0.225,0.288,0.293,0.438,0,0.46,3.4,0.303);
-drum_skin(7,370,0.2,1.25,1.17,0.517,1.59,2.29,5,0.225,0.288,0.293,0.438,0,0.46,2.7,0.303);
-drum_skin(8,90,2.4,0.1,0.1,0.02,1.59,2.29,8,2,1.5,0.12,0.685,0,0.597,2.6,0.183);
+drum_skin(6,469,0.307,1.81,2.21,2.02,1.59,2.29,5,0.107,0.58,0.354,0.624,0.0479,5,4.93,0.0822);
+drum_skin(7,400,0.25,0.8,2.21,2.02,1.59,2.29,5,0.107,0.58,0.354,0.624,0.0479,5,4.93,0.0822);
+drum_skin(8,90,2.4,0.1,0.1,0.02,1.59,2.29,16,1.85,1.5,0.162,0.308,0.0655,0.525,5.72,0.179);
 // 16 fastest blow in m/s, 17 how it grows, 18 mass of the stick, 19 seconds on the skin, 20 how those shrink with Hardness, 21 felt.
 // The rustle: 22 loudness, 23 how it grows with the blow, 24 share that lasts, 25 top in Hz, 26 bottom, 27 seconds, 28 low murmur. 29 what the felt swallows.
-function drum_stick(k,a,b,c,d,e,f,g,h,i,j,l,m,n,o) (mem_set_values(trait+32*k+16,a,b,c,d,e,f,g,h,i,j,l,m,n,o););
-drum_stick(0,5,4.8,0.184,0.0097,0,2.92, 0.265,0.83,1,3800,200,0.9,0.376,0.02);
-drum_stick(1,8,4.6,0.031,0.0022,0.0079,1.489, 3,-1,0.2,2200,700,0.45,0.03,0.078);
-drum_stick(2,7,4,0.035,0.0014,0.011,2.49, 5.5,-0.16,0.14,1680,900,0.3,0.265,0.08);
-drum_stick(3,5.5,2.4,0.03,0.0032,0.045,3, 0.11,3,1,1000,300,1,0,0.2);
-drum_stick(4,5,3.5,0.0627,0.00214,0.012,1.6,3.74,-0.318,0.584,2518,212,0.05,0.0404,0.2);
-drum_stick(5,5,3.5,0.0536,0.00219,0.012,1.3,6.8,0.06,0.0957,1259,126,0.451,0.0185,0.2);
-drum_stick(6,5,3.5,0.015,0.0004,0.012,1.3,2.35,1.04,0.207,709,316,0.8,0.00991,0.2);
-drum_stick(7,5,3.5,0.03,0.0004,0.012,1.3,1.87,1.04,0.207,709,316,0.8,0.00991,0.2);
-drum_stick(8,5,3.5,0.0634,0.00263,0.012,1.58,13.5,-0.107,0.412,972,273,0.498,0.015,0.2);
+// 30 how much harder it is to move the air from the rim, for the drums played by hand.
+function drum_stick(k,a,b,c,d,e,f,g,h,i,j,l,m,n,o,q) (mem_set_values(trait+32*k+16,a,b,c,d,e,f,g,h,i,j,l,m,n,o,q););
+drum_stick(0,5,4.8,0.184,0.0097,0,2.92, 0.265,0.83,1,3800,200,0.9,0.376,0.02,0);
+drum_stick(1,8,4.6,0.031,0.0022,0.0079,1.489, 3,-1,0.2,2200,700,0.45,0.03,0.078,0);
+drum_stick(2,7,4,0.035,0.0014,0.011,2.49, 5.5,-0.16,0.14,1680,900,0.3,0.265,0.08,0);
+drum_stick(3,5.5,2.4,0.03,0.0032,0.045,3, 0.11,3,1,1000,300,1,0,0.2,0);
+drum_stick(4,5,3.5,0.0627,0.00214,0.012,1.6,3.74,-0.318,0.584,2518,212,0.05,0.0404,0.2,1);
+drum_stick(5,5,3.5,0.0536,0.00219,0.012,1.3,6.8,0.06,0.0957,1259,126,0.451,0.0185,0.2,1);
+drum_stick(6,5,3.5,0.0219,0.000443,0.012,1.39,14,0.481,0.339,899,292,0.334,0.00564,0.2,4.81);
+drum_stick(7,5,3.5,0.0219,0.0007,0.012,1.39,14,0.481,0.339,899,292,0.334,0.00564,0.2,3);
+drum_stick(8,5,3.5,0.0561,0.008,0.012,1.5,66,-0.416,0.366,700,118,0.536,0.002,0.2,1);
 // How a hand falls: 0 where, 1 how long it touches, 2 how fast, 3 how much ringing it leaves, 4 what the lowest swing
-// gets and 5 what the air gets. The palm in the middle, the open fingers near the rim, the slap, the hand that stays.
-hands=pf_reserve(4*6); mem_set_values(hands,0.1,2.5,1,0.2,0.45,1, 0.65,1,1,1,1,0.3, 0.85,0.35,1.4,0.4,0.4,0.3, 0.6,0.8,1,0.25,0.7,0.1);
+// gets, 5 what the air gets and 6 the seconds that the flesh of the palm adds. The palm in the middle, the open fingers near the rim, the slap, the hand that stays.
+hands=pf_reserve(4*7); mem_set_values(hands,0.1,1,1,0.2,0.45,1,0.0032, 0.65,1,1,1,1,0.3,0, 0.85,0.35,1.4,0.4,0.4,0.3,0, 0.6,0.8,1,0.25,0.7,0.1,0);
 // Everything too fine to count one by one, shell, wood and ripples: how many, the lowest in Hz, the gap to the next
 // and how it grows, loss at 1 kHz and how it grows, then six levels in dB.
 usual=pf_reserve(9*5); // Muffle, Hardness, Rim and the two dials that each drum names its own way.
@@ -77,9 +78,9 @@ mem_set_values(body+24,160,130,0.6,0.6,480,0.07, -29.5,11,-5,11.5,1,6);
 mem_set_values(body+36,48,130,0.095,1,260,0.5, -18,-12,-3,3,9,16);
 mem_set_values(body+48,64,300,0.08,0.95,300,0.9, -1.05,3.31,-2.55,1.98,4.12,5.68);
 mem_set_values(body+60,64,300,0.08,0.95,300,0.9, -9.6,1.4,-28.4,5.87,-28.4,1.6);
-mem_set_values(body+72,64,300,0.08,0.95,1532,0, -4.67,-0.47,3,-0.67,18.5,9.67);
-mem_set_values(body+84,64,300,0.08,0.95,1532,0, -6.67,-2.47,0.997,-2.67,16.5,7.67);
-mem_set_values(body+96,64,300,0.08,0.95,535,0.442, -6.6,7.64,4.2,8.25,21.4,9.71);
+mem_set_values(body+72,64,300,0.08,0.95,1584,0,-9.83,2.67,-17.9,0.579,16.8,-9.09);
+mem_set_values(body+84,64,300,0.08,0.95,1584,0,-9.83,2.67,-17.9,0.579,16.8,-9.09);
+mem_set_values(body+96,64,300,0.08,0.95,681,0,-4.82,11.2,18.7,-4.99,37.1,32.9);
 
 // Zeros of the Bessel functions, and how many diameters stay still in each mode.
 zeros=pf_reserve(skins); lines=pf_reserve(skins); shapes=pf_reserve(skins); drawn=24;
@@ -132,7 +133,7 @@ function shell_mode(q,k,hz,aim) local(far,m,f,loss,phi,rad,low,i,row) (
   far=k>=half; m=far ? k-half : k; phi=shapes[m];
   // Near the rim the swings that split the skin wake up, and those of the whole skin less.
   k==0 ? (f=hz; loss=60/ring; phi=hand ? phi*hand[4] : 1-0.65*rim; rad=low=1;) :
-  k==half ? (f=hz*t[1]; loss=60/t[2]; phi=t[3]*(hand ? hand[5] : 1-0.65*rim); rad=t[4]*(hand ? max(0.01,0.02*slider6) : kind ? 1 : max(1,slider7)); low=-1; hand ? loss*=stay;) : ( // The hand stops the skin, not the air.
+  k==half ? (f=hz*t[1]; loss=60/t[2]; phi=t[3]*(hand ? hand[5]^t[30] : 1-0.65*rim); rad=t[4]*(hand ? max(0.01,0.02*slider6) : kind ? 1 : max(1,slider7)); low=-1; hand ? loss*=stay;) : ( // The hand stops the skin, not the air.
     low=(scatter(k,4)<0.5 ? -1 : 1)*(far ? 0.6 : 0.15);
     f=hz*(lines[m] ? t[5]*zeros[m]/3.832 : t[6]*zeros[m]/5.52)*(far ? t[7] : 1)*(1+0.02*scatter(k,5));
     lines[m] ? (
@@ -183,7 +184,7 @@ function drum_play(p) local(w,key,arm,speed,i) (
   key=p[1]; arm=p[4]; p[14]=p[3]; p[6]=0;
   kind==0 ? key=key==35 || key==36 ? key : -1; kind==1 ? key=key==37 || key==38 || key==40 ? key : -1;
   hand ? (
-    i=key%12; i=i<2 ? 0 : i<4 ? 1 : i<5 ? 2 : 3; hand=hands+6*i; key=floor(key/12)-3;
+    i=key%12; i=i<2 ? 0 : i<4 ? 1 : i<5 ? 2 : 3; hand=hands+7*i; key=floor(key/12)-3;
     drum_spot(max(0.05,min(0.95,hand[0]+0.005*(slider5-50))),-0.0015);
   );
   hand || key>=0 ? (
@@ -192,7 +193,7 @@ function drum_play(p) local(w,key,arm,speed,i) (
     stay=hand ? hand[3] : key==35 && !kind ? 0.4 : 1; laid=kind==1 && key==37;
     rim=kind==1 && !laid ? (key==40 ? 1 : min(1,0.02*slider5*arm^20)) : 0;
     speed=t[16]*(0.01+arm^t[17])*(hand ? hand[2] : laid ? 0.03 : 1+1.6*rim); shell=kind!=1 ? 1 : laid ? 0 : 1.33*(0.15+rim);
-    felt=felt_for(contact*(hand ? hand[1] : 1/(laid ? 20 : 1+2*rim)),stick,t[21]);
+    felt=felt_for(hand ? contact*hand[1]+hand[6] : contact/(laid ? 20 : 1+2*rim),stick,t[21]);
     w[12]=kind>1 ? 0.05*slider7*arm*arm : 0;
     wash_fall=pf_fall(laid ? 0.3 : t[27]);
     drum_build(w,drum_hz(w),max(0,min(1,(speed-3.7)/1.8)));
