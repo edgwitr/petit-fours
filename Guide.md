@@ -203,6 +203,16 @@ Hand Mixer の入力に Butter と Cream をつなぎ、Muffin Tin の出力で�
 
 [Octet](Examples/Octet.RPP) ・ [Arco](Examples/Arco.RPP) ・ [Rosin](Examples/Rosin.RPP) ・ [Nocturne](Examples/Nocturne.RPP) ・ [Inlay](Examples/Inlay.RPP) ・ [Dulcet](Examples/Dulcet.RPP) ・ [Serenade](Examples/Serenade.RPP) ・ [Romance](Examples/Romance.RPP) ・ [Voliere](Examples/Voliere.RPP) ・ [Jubilee](Examples/Jubilee.RPP) ・ [Parade](Examples/Parade.RPP)
 
+## 負荷を減らす
+
+REAPER には、無音になった FX の処理を休ませる機能がある。Petit Fours の主な音源とエフェクトは対応済み。新しいプロジェクトでは切れているので、次の手順で入れる。同梱デモでは入れてある。
+
+1. **File > Project settings > Advanced** を開く。
+2. **Auto-bypass FX that report tail length or have auto-tail set, threshold:** にチェックを入れ、-90 dB にする。
+3. 今後のプロジェクトにも使うなら、同じ画面の **Save as default project settings** を押す。
+
+入力と出力の両方が無音の間だけ休み、次の音で戻る。FX の画面を開いている間は休まない。Bonbon の合奏は人数を減らすのも効く。
+
 ## 音源の探し方
 
 鍵盤から弾く音源は REAPER の FX ブラウザで Shortcake（旧 Sprout）、Palmier（旧 Sorbet、Mint）、Lamington（旧 Coconut）、Cream Horn（旧 Cream）、Truffle（旧 Slice）を探す。旧名が残る場合は FX → Scan for new plugins で更新する。
@@ -443,7 +453,7 @@ CC1 は弦を押さえた指の揺れで、上げるほど幅が広がり、少�
 
 [Jubilee.RPP](Examples/Jubilee.RPP) は金管とティンパニのための短いオリジナル。0:00 から Trumpet 3 人のファンファーレ、0:09 から Horn 4 人の歌、0:18 から全員。**Bonbon Brass** を 1 パートに 1 台使う。全員が 1 つのホールに座るミックスで、響きは Hall トラックの Angel Cake だけ。左右はパン、奥行きは Hall へ送る量で決める。後ろの壁へ吹く Horn と奥の Timpani を多めに送ってある。響き全体の量は Hall のフェーダーで変える。
 
-- **Players** は人数。1 はソロ、2〜8 は合奏。奏者ごとに唇と管を持ち、音程、息の揺れ、ビブラート、吹き始め、音の明るさが少しずつ違う。ベルから先の響きは共有する。負荷は 1 人増えるごとに 1 コアの約 4%。
+- **Players** は人数。1 はソロ、2〜8 は合奏。奏者ごとに唇と管を持ち、音程、息の揺れ、ビブラート、吹き始め、音の明るさが少しずつ違う。ベルから先の響きは共有する。負荷は 1 人増えるごとに 1 コアの約 2〜3%。
 - 和音は奏者が分け合う。3 人で 3 音を弾くと 1 人ずつになる。人数より鍵が多いときは、足りない分だけ奏者が増える。
 - 前の鍵を少し重ねて次を弾くと、全員がスラーで移る。間を空けると舌を突く。
 - 舌を突いた直後は、たまった息が抜けて明るくなる。強い音ほど大きく、弱い音ではほとんど変わらない。強さは打鍵だけでなく CC11 でも決まり、量は **Tongue** か CC16 で変える。ソロでも同じ。
@@ -458,7 +468,7 @@ CC1 は弦を押さえた指の揺れで、上げるほど幅が広がり、少�
 
 - オーケストラなら Flute、Oboe、Clarinet は 2〜3 人、吹奏楽の Clarinet は 8 人に近い。Saxophone は 2〜3 人にするとユニゾンのリフが厚くなる。
 - Saxophone の Growl と息の雑音も奏者ごとに揺れる。
-- 1 人増えるごとの負荷は 1 コアの約 2〜4%。
+- 1 人増えるごとの負荷は 1 コアの約 1〜3%。
 
 ## Sugar Plum と Baklava
 
