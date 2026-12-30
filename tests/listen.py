@@ -26,7 +26,6 @@ import tempfile
 import wave
 
 from native_source import PRODUCTS, fx, libraries
-from probe_project import fx_block
 
 ROOT = fx.parent
 LOG = ROOT/'Design/Listening.csv'
@@ -97,7 +96,12 @@ def write_render(folder, product, files, plan, settings):
     MAINSEND 1 0
     <FXCHAIN
       SHOW 0
-{fx_block(f'<Project>/{product}.jsfx', settings, '')}    >
+      BYPASS 0 0 0
+      <JS "<Project>/{product}.jsfx" ""
+        {settings}
+      >
+      WAK 0 0
+    >
     <ITEM
       POSITION 0
       LENGTH {length}

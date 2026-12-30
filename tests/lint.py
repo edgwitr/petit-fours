@@ -3,7 +3,7 @@
 python3 tests/lint.py [name ...]
 
 It finds calls to a function that is missing, comes later, is there twice or takes another number of values,
-variables that are read but never set, empty modules and parameters of an instrument that the
+variables that are read but never set, MIDI that is read twice in a sample, empty modules and parameters of an instrument that the
 panel does not show, and a || b && c, which EEL2 reads as (a || b) && c. Code written by the preprocessor counts as unknown and is never reported.
 """
 from pathlib import Path
@@ -107,8 +107,16 @@ class Product:
         parts.append(inside[last:])
         return parts if inside.strip() else []
 
+    def reads(self, name, bodies, chain=()):
+        """How many places reached from a section or a function step on in the MIDI of the block."""
+        if name == 'pf_midi_events':
+            return 1
+        if name in chain:
+            return 0
+        return sum(self.reads(call.lower(), bodies, (*chain, name)) for call in re.findall(r'([A-Za-z_][\w.]*)\s*\(', bodies.get(name, '')))
+
     def check(self):
-        known, assigned, reads = {}, set(self.written), {}
+        known, assigned, reads, bodies = {}, set(self.written), {}, {}
 
         def scan(text, module, own):
             for match in NAME.finditer(text):
@@ -134,10 +142,14 @@ class Product:
 
         made = {'pf_box_', 'pf_'} if 'rack-catalog.jsfx-inc' in self.seen else set()
         for section, module, text in self.pieces:
+            for opened, closed in ('()', '[]'):
+                if text.count(opened) != text.count(closed):
+                    self.wrong.append(f'{module}: @{section} has {text.count(opened)} {opened} and {text.count(closed)} {closed}')
             self.wrong += [f'{module}: {part} counts as rand(1)' for part in re.findall(r'\brand\(0?\.\d+\)', text)]
             self.wrong += [f'{module}: a minus is squared away near {part}' for part in squared(text)]
             self.wrong += [f'{module}: && after || without parentheses near {part}' for part in mixed(text)]
-            at = 0
+            at = last = 0
+            bare = []
             for match in re.finditer(r'\bfunction\s+([\w.]+)\s*(?=\()', text):
                 if match.start() < at:
                     continue
@@ -159,10 +171,17 @@ class Product:
                 start = text.index('(', end)
                 at = self.closing(text, start)+1
                 scan(text[start:at], module, own)
+                bodies[name] = text[start:at]
+                bare.append(text[last:match.start()])
+                last = at
                 if len(params) in known.setdefault(name, set()):
                     self.wrong.append(f'{module}: {name}() is defined twice')
                 known[name].add(len(params))
             scan(text[at:], module, set())
+            bodies[section] = bodies.get(section, '')+' '.join([*bare, text[last:]])
+        turns = self.reads('sample', bodies)
+        if turns > 1:
+            self.wrong.append(f'@sample reads MIDI {turns} times, so an event may come before the host is ready for it')
         self.wrong += [f'{module}: {name} is read but never set' for name, module in reads.items() if name not in assigned]
         return self
 

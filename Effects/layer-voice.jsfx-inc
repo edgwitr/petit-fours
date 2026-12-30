@@ -19,6 +19,6 @@ function pf_layer_envelope(p) (
   p[5]*p[4];
 );
 function pf_layer_begin(wheel_input) (
-  wheel_input ? pf_midi_sample(layer_slew) : pf_midi_events();
+  pf_midi_events(); wheel_input ? pf_midi_wheels(layer_slew);
   layer_gain+=layer_slew*(layer_target-layer_gain);
 );

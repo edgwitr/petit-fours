@@ -36,7 +36,7 @@ pf_midi_block();
 
 );
 function pf_poly_sample() (
-pf_midi_sample(smooth);
+pf_midi_events(); pf_midi_wheels(smooth);
 at=(at+1)%turns;
 at==0 ? (
   phase_a=pf_lfo_tick(phase_a,step_a);

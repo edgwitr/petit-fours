@@ -2,6 +2,16 @@
 
 以下の進捗、候補、保留事項は整理前のもの。現在の優先順位と未完了の作業は [開発ロードマップ](ROADMAP.md) を参照。
 
+## 検査の整理（2026-12-30）
+
+「そもそも検査自体が減らせる仕組みを作りたい」「linter に寄せるとか楽器の構造自体を工夫するとか」。tests は 167 ファイル。その多くは REAPER の画面で人が合否を読むもので、12 月 27 日の改名以降は動かしていなかった。
+
+- 楽器ごとの 10 本は、音程、強弱、余韻、つまみの両端という同じことを別々に書いたものと、試聴で決めた音色を数字で縛ったものの混在だった。前者は play.py の 1 本にまとめ、つまみと奏法を定義から読む。後者は消し、main と音が違う楽器を知らせる行に代えた。
+- MIDI を 1 サンプルに 2 回読む不具合は、300 通りの鍵を鳴らす検査で防いでいた。lint の規則にし、読み取りとホイールの平滑化を別の関数に分けた。
+- 保存と再読込は reopen.py が全製品を無人で行う。
+- わざと壊して確かめた。離鍵しても消えない、クラリネットの管を 2% 長くする、奏法を選ぶ鍵が鳴る、保存データの読み損ね、2 回読み、括弧の抜けはどれも見つかる。
+- 失ったもの：画面操作の模擬、処理時間の測定、楽器ごとの音色の数値。コードは `git show f018d88:tests/…` で取り出せる。
+
 ## 弦一般の規則づくり（2026-12-30）
 
 擦弦を作り直す前に、VSCO 2 CE の Violin 独奏と今の Violin を倍音ごとに比べた。同じ 9 音、強く弾いた音の平均。録音は分析だけに使う。
@@ -63,6 +73,8 @@
 - **スピッカート**も同じ一打にした。弓が落ちて胴を叩き、約 35 ms 擦れて盛り上がり、離れたあとは自由に消える。以前は 50 ms 平らに弾いてから消していた。擦れる音は独奏の録音の約 −4 dB に近づけた。
 - **余韻**はピチカートもスピッカートも 1 つの式（胴の高さの 0.5 乗）。鍵を押している間だけ長く残す処理はなくした。
 - 「前」の音は書き出すたびに揺らぎが変わり、最大 4 dB 違った。比較には前に送ったファイルをそのまま使う。
+
+Romance の最後は、弱めていく版と強いまま押し切る版を聴き比べ、押し切る方を採用。
 
 Romance の通し試聴：24 秒からの伴奏（ピチカート）の歯切れが悪い、トレモロらしくない、合奏の Violin で高域が消え過ぎ、との指摘。
 
@@ -589,7 +601,7 @@ Bonbon の全音源を並べ、同じ役割の処理と、音源ごとに足し�
 - 小さな重りが揺れる面に当たる計算は [rattle.jsfx-inc](Effects/rattle.jsfx-inc) に分けて Snare と共有した。Snare の音は 1 サンプルも変わらない。
 - [midi.jsfx-inc](Effects/midi.jsfx-inc) が CC4 を受け取るようになった。使うのは Hat だけ。
 - Strut のハイハットを Macaron から差し替え、弱い音まで使う強弱に打ち直した。
-- 1 分の音の計算に約 13 秒。[検査](tests/hat.py)は 44.1・48・96 kHz で合格。
+- 1 分の音の計算に約 13 秒。検査は 44.1・48・96 kHz で合格。
 
 ## Bonbon Snare（2026-12-28）
 
@@ -610,7 +622,7 @@ Bonbon の全音源を並べ、同じ役割の処理と、音源ごとに足し�
 - スティックのたわみ 8 個を膜のモードの並びの最後に足した。普段の打撃では音が 0 なので、すぐ計算から外れる。膜は手で押さえるため小さく短く鳴り、直前の響きも止まる。縁に張り付く胴の短い響きは入れなくても録音に合った。
 - 1 回目の試聴でスティックの音は「完璧」。録音には小さなボディの響きがあるとの指摘を受けた。どの強さの録音にも 181 と 289 Hz が 1 秒近く残る。手は表の膜だけを止めるので、裏の膜と中の空気の響きとしてこの 2 本を足した。
 - 38 のすぐあとに 37 を鳴らすと、沈んだスティックが硬い接触で跳ね返され、0 dB を振り切った。当たる相手を動かない縁に直し、どの打撃も次の計算の区切り（48 kHz で最大 0.7 ミリ秒後）に始めるようにした。普段の打撃の音は変わらない。
-- [検査](tests/snare.py)は 44.1・48・96 kHz で合格。Strut の Snare に使い、前にかけていた歪みと圧縮は外した。
+- 検査は 44.1・48・96 kHz で合格。Strut の Snare に使い、前にかけていた歪みと圧縮は外した。
 
 ## Bonbon Kick（2026-12-28）
 
@@ -635,7 +647,7 @@ Bonbon の全音源を並べ、同じ役割の処理と、音源ごとに足し�
 - こもりは 560〜2300 Hz の余りと 4.5 kHz 以上の不足。硬いビーターほど軽く、細かい振動を強く起こすように Beater を作り直し、ポップの膜を張り直した。帯域ごとの差は平均で約 3 dB。
 - Tune と Beater の値の意味が変わり、同じ Level で前より大きく鳴る。プリセットと Strut は更新した。以前の曲では Tune、Beater、Level を合わせ直す。
 - 太鼓は 1 台分だけ。鳴っている間に踏むと、揺れている膜の今の位置から当たる。静止した位置から当てると、めり込んだ状態で始まって大きな音が出た。
-- [検査](tests/kick.py)は 44.1・48・96 kHz で合格。Strut の Kick に使った。
+- 検査は 44.1・48・96 kHz で合格。Strut の Kick に使った。
 
 ## Saxophone の完了と Strut の仕上げ（2026-12-28）
 
@@ -1283,7 +1295,7 @@ Violin の《Bourree》は弾き方も直した。短い音にもビブラート
 
 どれも全音域で同じ式を使い、音域ごとの補正はない。比較には tonejs-instruments（CC BY 3.0）と、Marimba・Timpani・Tom・木琴類に [VCSL](https://github.com/sgossner/VCSL)（CC0）を使った。録音は同梱していない。
 
-Timpani の曲は連打が続いて余韻が聞こえなかったため書き直した。Etude はスチール弦にした。[voices.py](tests/voices.py) は 6 楽器を 44.1 / 48 / 96 kHz、[bowed.py](tests/bowed.py) は Violin を 48 / 96 kHz、Viola を 48 kHz で通過。同じつまみでも以前とは音が違う。未試聴。
+Timpani の曲は連打が続いて余韻が聞こえなかったため書き直した。Etude はスチール弦にした。voices.py は 6 楽器を 44.1 / 48 / 96 kHz、bowed.py は Violin を 48 / 96 kHz、Viola を 48 kHz で通過。同じつまみでも以前とは音が違う。未試聴。
 
 残る差は、Brass と Clarinet の倍音の揺れが実録音より小さいこと、2 倍音以上の細かい凹凸が録音ごとの個体差まで再現されないこと、Vibraphone と Glockenspiel を減衰だけしか合わせていないこと。
 
@@ -1307,7 +1319,7 @@ Cello にも同じ傾向がある（低音 −19 dB、最高音域 −29 dB）�
 - **Mallet**　音板ごとに曲げ 5、ねじれ 3 のモード。ばちの力で枠も短く鳴る。Decay は秒から割合に変え、50% を楽器ごとの標準にした。シロフォンの減衰は tonejs-instruments の [xylophone](https://www.npmjs.com/package/tonejs-instrument-xylophone-wav)（CC BY 3.0）の分析を参考にした。録音は同梱していない。ほかの 3 種は実録と比べていない。
 - **Drum**　円形膜の 24 モード。打点での揺れはベッセル関数から求める。強打は膜の張りで音程が上がってから落ち着く。Kettle は空気の重さで低いモードを下げ、振動の比を 1:1.47:1.95:2.43 にする（ティンパニは約 1:1.5:2:2.5）。実録とは比べていない。
 
-[voices.py](tests/voices.py) で 44.1 / 48 / 96 kHz の音程、強弱、連打、余韻、極端な設定での音割れを検査した。旧来のつまみの値とは互換性がない。未試聴。
+voices.py で 44.1 / 48 / 96 kHz の音程、強弱、連打、余韻、極端な設定での音割れを検査した。旧来のつまみの値とは互換性がない。未試聴。
 
 ## Flute・Clarinet・Brass の作り直し（2026-12-26）
 
@@ -1376,7 +1388,7 @@ Hammer・Strike・Decay・Stiffness は 50 が中央の値になり、Decay の�
 
 弓の下の弦の速さを調べると、弓の返しに約 60 ms、次の弓が乗るまでさらに約 50 ms かかり、その間は 1 周期に何度も細かく滑っていた。返しを時定数 8 ms に速め、最初の 9 周期だけ滑る時点を 1 周期に 1 回へ導く。以後は摩擦だけで決まる。鳴っている弦へのスラーでは残り 5 周期だけ導く。
 
-[cello.py（現 bowed.py）](tests/bowed.py) の短い連打で、発音 50〜140 ms の倍音と倍音間の比は平均 11.7 → 28.5 dB。導く長さを 7・8・10・12 周期とも比べた。短いと濁りが戻り、長いと YAMNet の Cello の値が下がったため 9 とした。検査は 24 dB を下限にする。改善後の音は未試聴。
+cello.py（現 bowed.py） の短い連打で、発音 50〜140 ms の倍音と倍音間の比は平均 11.7 → 28.5 dB。導く長さを 7・8・10・12 周期とも比べた。短いと濁りが戻り、長いと YAMNet の Cello の値が下がったため 9 とした。検査は 24 dB を下限にする。改善後の音は未試聴。
 
 ## Cello の作り直し（2026-12-26）
 
@@ -1394,7 +1406,7 @@ Hammer・Strike・Decay・Stiffness は 50 が中央の値になり、Decay の�
 
 [Prelude](Examples/Prelude.RPP) は全 42 小節に広げた。音符とスラーは [Jan Vogler 版](https://tonebase-cello-client.s3.amazonaws.com/enrichment/editions/bach_-_cello_suite_no._1_in_g_major_--_jan_vogler_-_tonebase_cello_edition.pdf#page=1)の音符の座標から読み取り、指番号は使っていない。抑揚とテンポは自作。
 
-bowed.jsfx-inc からチェロ専用の処理を外し、353 行を 117 行にした。Violin と Viola の出力は変更前と完全に一致。[cello.py（現 bowed.py）](tests/bowed.py) は 44.1・48・96 kHz で合格（Linux 版 REAPER 7.86）。画面は Chocolat と Whipped Cream の通常幅と狭い幅を確認した。
+bowed.jsfx-inc からチェロ専用の処理を外し、353 行を 117 行にした。Violin と Viola の出力は変更前と完全に一致。cello.py（現 bowed.py） は 44.1・48・96 kHz で合格（Linux 版 REAPER 7.86）。画面は Chocolat と Whipped Cream の通常幅と狭い幅を確認した。
 
 ## Cello の抑揚（2026-12-26）
 
@@ -1416,7 +1428,7 @@ Chocolate の In を 99.9% にして保存すると、32 ビットの丸めで�
 
 パターンを書き出す Macaron.lua（旧 Biscuit.lua）と Lua の入口 `pf.macaron()` を削除した。REAPER に登録済みなら Action List から外す。書き出し済みの MIDI とセルには影響しない。
 
-Lua 5.4 と Python の検査に加え、Linux 版 REAPER 7.86 で [patch_reaper.lua](tests/patch_reaper.lua) が合格。新規作成、書き換え、Undo / Redo、保存と再読込、全 24 素材、不正な値の拒否を確認した。Bonbon Piano と Cello の書き出しから Blind.RPP の作成まで通した。macOS での自動書き出し、実録の頭出し、画面で編集した音色の書き出しは未確認。
+Lua 5.4 と Python の検査に加え、Linux 版 REAPER 7.86 で patch_reaper.lua が合格。新規作成、書き換え、Undo / Redo、保存と再読込、全 24 素材、不正な値の拒否を確認した。Bonbon Piano と Cello の書き出しから Blind.RPP の作成まで通した。macOS での自動書き出し、実録の頭出し、画面で編集した音色の書き出しは未確認。
 
 ## ファイル名を採用名に統一（2026-12-26）
 
@@ -1547,7 +1559,7 @@ Lua 5.4 と Python の検査に加え、Linux 版 REAPER 7.86 で [patch_reaper.
 
 ### MIDI の標準機能との比較
 
-REAPER 7.86、[同一入力による無音比較](tests/midi_compare.py)。チャンネル 2 の 61・62 と 3 の 61 を保持し、離鍵と CC64 を送った。タイミング精度と確率の分布は対象外。
+REAPER 7.86、同一入力による無音比較。チャンネル 2 の 61・62 と 3 の 61 を保持し、離鍵と CC64 を送った。タイミング精度と確率の分布は対象外。
 
 | 用途 | 単体の判断と設定例 | Patisserie 内部での判断 |
 | --- | --- | --- |
@@ -1666,7 +1678,7 @@ REAPER で旧版と新版を Inlay の同一旋律で比較。C4、velocity 100�
 - [x] **C3　発振処理を一本化する。** Pollen・Orchard・Parfait を GEN に移し、RACK の発振器、入力行、専用画面を撤去。[6 曲で PCM 一致を確認](GUI-CHECKS.md)。
 - [x] **必要な変調器だけ追加する。** Init は空の RACK。固定 LFO A/B と MOD ADSR を撤去し、[追加 LFO と Env](Guide.md#lfo-の選び方) に統一。31 音色と 13 デモを v14 に更新。AMP と演奏情報、マクロ、FX と共有する Global は残す。
 - [x] 最初の Flour の Tone と Sift の Mix に追加行と同じ変調を使う。White で Tone が隠れても接続を保持する。
-- [x] **GEN の専用枠を減らす。** Osc A/B・Flour・Sift のグリッドと追加行で変調先の定義を共有する。移動、削除、Undo、[ホスト自動化](tests/confiserie_automation.py) を[実機で確認](GUI-CHECKS.md)。
+- [x] **GEN の専用枠を減らす。** Osc A/B・Flour・Sift のグリッドと追加行で変調先の定義を共有する。移動、削除、Undo、ホスト自動化 を[実機で確認](GUI-CHECKS.md)。
 - [x] **グループ末尾の出力を選ぶ。** v15 で To FX・Direct・Mod only を保存。[Duo](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlotteDuo.RPP) の陶器音を直通にし、Cinnamon だけを Mousse に送る。Assort と遅延補正・原音の合成を共有。[実機で確認](GUI-CHECKS.md)。
 - [x] 8 声・16 グループで 48 kHz のオフラインレンダーを計測。実時間の 1.9 倍。連続的な送信量、任意位置の出力、Curve Out、Aux は具体的な音作りで必要になった時点で検討する。
 - [x] **変調元同士の接続。** RACK の LFO / Draw に Rate と Restart を追加。接続と復元時に自己参照・間接循環を拒否。外部音声からのトリガーは用途が決まった時点で検討。
@@ -1692,8 +1704,8 @@ REAPER で旧版と新版を Inlay の同一旋律で比較。C4、velocity 100�
 - [x] **保存と演奏の検証。** 単体版で描画の Undo / Redo、44.1 kHz と 96 kHz での A4 とフレーム往復、両ホストで Slice と User の同時復元を確認。
 - [x] 9 枚から 1 枚への実 WAV 差し替えで Undo / Redo を照合。毎サンプルの位置変調で高音域の第 3 倍音を除去。25 枚のテーブル再構築は 5 回平均 2.08 ms。
 - [x] Finder からモノ WAV を直接ドロップし、[元 WAV なしでの再読込と保存データの一致](GUI-CHECKS.md)を確認。停止中も取り込んだ波形を表示する。
-- [x] 両ホストの波形表示で 1 周期を直接受け取る。Slice、Granita、Tiramisu とドロップ受付を共有し、[範囲外・不正な素材・取り込み中の動作を検査](tests/drops.py)。
-- [x] **両ホストへ展開する。** シンセごとに User を 1 つ共有し、選択・Position・位相は発振器ごとに独立。Patisserie で片方を削除後も発音を確認。両ホストの試奏版を [コードから生成](tests/cinnamon.py)。
+- [x] 両ホストの波形表示で 1 周期を直接受け取る。Slice、Granita、Tiramisu とドロップ受付を共有し、範囲外・不正な素材・取り込み中の動作を検査。
+- [x] **両ホストへ展開する。** シンセごとに User を 1 つ共有し、選択・Position・位相は発振器ごとに独立。Patisserie で片方を削除後も発音を確認。両ホストの試奏版を コードから生成。
 
 ## 3. Biscuit のキットと演奏性
 
@@ -1721,11 +1733,11 @@ REAPER で旧版と新版を Inlay の同一旋律で比較。C4、velocity 100�
 ### 素材をプロジェクトと一緒に持ち運ぶ
 
 - [x] [JSFX 単体の範囲](Design/Media.md)を確認。最大長のステレオ IR を検査用 FX で埋め込み、元 WAV を外して移動・再保存まで照合。
-- [x] [Save As の収集範囲](tests/media_collect.py)を実測。通常アイテムはコピー済みでも、同じ WAV を参照する Slice は移動後にリンク切れ。
+- [x] Save As の収集範囲を実測。通常アイテムはコピー済みでも、同じ WAV を参照する Slice は移動後にリンク切れ。
 - [x] [C++・Lua・標準機能の比較と試作計画](Design/Media.md)を整理。IR もサンプルも曲に取り込み、選んだ素材だけ独立したライブラリにも追加する方針。
 - [x] [REAPER 7.86 の Project Bay で明示コピーと移動を実測](Design/Media.md)。同じ WAV を参照する RS5k は移動先で波形を復元、Linked の Slice は原本を参照したまま。
-- [x] [直接保存と共有メモリを比較](tests/pantry/README.md)。別タブの参照が同じ ID で鳴る問題を確認し、直接保存を採用。C++ 拡張や Data の再構築は導入しない。
-- [x] [Ganache・Assort・Charlotte](tests/embedded_ir.py) で正規化前の IR を保存。元ファイルを外した再起動、再保存、Mono sum、差し替え失敗、Charlotte の波形との同時保存を検査。
+- [x] 直接保存と共有メモリを比較。別タブの参照が同じ ID で鳴る問題を確認し、直接保存を採用。C++ 拡張や Data の再構築は導入しない。
+- [x] Ganache・Assort・Charlotte で正規化前の IR を保存。元ファイルを外した再起動、再保存、Mono sum、差し替え失敗、Charlotte の波形との同時保存を検査。
 - [x] [Pantry](Actions/README.md) で別の曲から Ganache の IR と Cinnamon の編集点を新規トラックに取り込み、IR の WAV 出力と Undo / Redo を確認。
 - [x] [最大構成の Tiramisu 1 台で Undo を測定](Design/Media.md)。パンだけでも独立した履歴 1 件につき約 41 MB 増加。
 - [x] [履歴の増加範囲を確認](Design/Media.md)。通常スライダーと同じチェーンの別 FX でも増加。別トラックの FX 編集では初期状態 1 個分に収まった。
@@ -1750,7 +1762,7 @@ REAPER で旧版と新版を Inlay の同一旋律で比較。C4、velocity 100�
 ### 3. 単体モジュールの責務を確認する
 
 - [x] [80 本の役割と依存先](Effects/Recipe.md)を点検。23 本から不要な import を 42 件削除。Turntable の Depth は単体とラックで同じ初期値を使う。ラック 50 種の代表設定で波形を照合。
-- [x] 音色バンク・生成用定義を別に検査し、[単体 80 本の音声処理・パラメーター変更・保存復元](tests/standalone.py)を REAPER で確認。[検査の範囲](GUI-CHECKS.md)を記録。
+- [x] 音色バンク・生成用定義を別に検査し、単体 80 本の音声処理・パラメーター変更・保存復元を REAPER で確認。[検査の範囲](GUI-CHECKS.md)を記録。
 
 ### 4. ホストの負荷を測って整理する
 
@@ -1909,7 +1921,7 @@ REAPER で旧版と新版を Inlay の同一旋律で比較。C4、velocity 100�
 - [x] [初期配線と発音管理の設計](Design/Patisserie.md) に鍵盤追従、Gate、Velocity、声の解放の分担を記録。REAPER で Sugar → Bowl と Sugar → Sift → Salt → Bowl の離鍵を比較した。
 - [x] [FirstKeys](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/FirstKeys.RPP) で空の Init から Sugar 単体と Sugar ＋ Salt を選べる。Bowl で直結音と Release が合流したときの出力を検証した。
 - [x] Yeast の Gate が Off の場合と Wafer から受ける場合を MIDI と Auto で検証。並べ替えたパッチの端子を保存・再読込して比較した。
-- [x] 余韻の途中で Yeast を移動しても波形と声の解放時刻が一致。REAPER の [Undo と Redo](tests/patisserie_undo.py) で 2 枠追加、Salt Control の切断、Velocity への差し替えを往復し、各段階の保存内容を照合した。
+- [x] 余韻の途中で Yeast を移動しても波形と声の解放時刻が一致。REAPER の Undo と Redo で 2 枠追加、Salt Control の切断、Velocity への差し替えを往復し、各段階の保存内容を照合した。
 - [x] v2 も配線どおりに鳴らし、v3 で保存する。旧曲の自動ゲートと強弱は維持しない。
 
 ### 2. Charlotte ｜ 同じ部品は同じ手順で編集する（共通項目は完了）
@@ -1917,13 +1929,13 @@ REAPER で旧版と新版を Inlay の同一旋律で比較。C4、velocity 100�
 **実装**　[Prism](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlottePrism.RPP) の 2 台の Sift は、どちらも Cutoff・Reso のノブ下から変調を編集できる。専用枠では既存の変調表と MATRIX を直接編集し、追加枠では従来の最大 4 本を使う。保存形式とスライダー番号は維持する。
 
 - [x] ノブから接続を追加・調整・解除し、複数の接続を一覧で確認する。マクロの接続先から該当する Sift に移動できる。
-- [x] 移動では接続を保持し、削除後に置き直すと接続は空になる。[Undo](tests/confiserie_sift_undo.py) では接続も戻る。専用枠のパラメーターとオートメーションは枠に残す。
-- [x] Duo の Cutoff で移動・削除・再追加の前後にオートメーションを再生。Sorbet・Ribbon・Glaze と合わせて[再保存を検査](tests/confiserie_automation.py)。
+- [x] 移動では接続を保持し、削除後に置き直すと接続は空になる。Undo では接続も戻る。専用枠のパラメーターとオートメーションは枠に残す。
+- [x] Duo の Cutoff で移動・削除・再追加の前後にオートメーションを再生。Sorbet・Ribbon・Glaze と合わせて再保存を検査。
 - [x] Osc A・B の Tune・Level・Pan と最初の Flour の Level に広げた。変調元の Voice・Global と AMP / GROUP・MOD ADSR / VOICE を区別する。追加行だけにある Flour の Tone と Sift の Mix の変調は従来どおり。
 
 ### 3. Assort と共通部品 ｜ 実演で確かめる（保存・復元を確認）
 
-[Charlotte Glaze](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlotteGlaze.RPP) と Assort の Mille Stripe で、マクロから接続先へ移動し、深さを変えて[通常版で保存・復元を確認](tests/macro_restore.py)。両ホストで FX の 2 本目以降が消える読み込み処理を修正した。
+[Charlotte Glaze](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlotteGlaze.RPP) と Assort の Mille Stripe で、マクロから接続先へ移動し、深さを変えて通常版で保存・復元を確認。両ホストで FX の 2 本目以降が消える読み込み処理を修正した。
 
 新しい部品や増枠は、既存の組み合わせで作れない音や具体的な制約が見つかったときに検討する。
 
@@ -1948,7 +1960,7 @@ REAPER で旧版と新版を Inlay の同一旋律で比較。C4、velocity 100�
 | 3. モジュレーション接続管理 | 実装済み | 接続の更新、解除、一覧を共有。3 製品でマクロから編集先へ移動 |
 | 4. ホストの内部構造分割 | 初回分割済み | Charlotte の画面を 5 ファイルに分割。Patisserie は実行計画、発音、配線 UI、部品表示、マクロ・プリセットを分離 |
 | 5. Recipe の実行・描画登録 | 実装済み | Patisserie 全 18 種の実行・描画、係数準備・平滑化・共有クロック、共通 FX のモード別表示を登録。Charlotte 全 8 種の表示・24 項目のノブ・初期化・係数準備・発音を[行定義](Effects/recipe-stack-rows.jsfx-inc)に集約 |
-| 6. 素材管理・検証基盤 | 初回実装済み | Ganache と 2 ホストの IR 再読込、Slice と Granita の埋め込み・外部参照・欠損復旧を共通化。[素材検証](tests/media.py) と[一括検証](tests/hosts.py)を整備。実マウスの確認は [GUI-CHECKS](GUI-CHECKS.md) に記録 |
+| 6. 素材管理・検証基盤 | 初回実装済み | Ganache と 2 ホストの IR 再読込、Slice と Granita の埋め込み・外部参照・欠損復旧を共通化。素材検証 と一括検証を整備。実マウスの確認は [GUI-CHECKS](GUI-CHECKS.md) に記録 |
 
 ### [Tiramisu ／ Multisampler の設計案](Design/Tiramisu.md)
 
@@ -1958,7 +1970,7 @@ REAPER で旧版と新版を Inlay の同一旋律で比較。C4、velocity 100�
 - A 実装済み。単体 Tiramisu の内蔵音、鍵域・強弱分割、レイヤー、ペダル、8打鍵と試奏。共用の zones、voice、Yeast を使用。
 - B 初回実装済み。モノ素材の埋め込みとリンクの混在、欠損復旧、Sources、安定したゾーン ID、打鍵時の8マクロ、波形トリム。Undo と別レートでの復元を検証。実マウスでの確認は [GUI-CHECKS](GUI-CHECKS.md) に記録。ゾーン編集は右パネルに集約済み。マップは選択と試奏用。拡大と Follow が残る。
 - C ステレオ、ループと継ぎ目のフェード、鍵別のラウンドロビン、ワンショット、鍵域・強弱クロスフェード、リリースサンプルを実装。分割時のフェード幅の自動調整は今後検討。
-- D 実装済み。Slice を Patisserie と Charlotte の Recipe に登録。1 台 1 素材。Start と Scrub の Position を独立して変調できる。[両ホストの検証](tests/slice_hosts.py) を追加。
+- D 実装済み。Slice を Patisserie と Charlotte の Recipe に登録。1 台 1 素材。Start と Scrub の Position を独立して変調できる。両ホストの検証 を追加。
 - 長いステレオ素材の読込負荷とメモリ使用量を測り、相対パスと移動時の復旧方法を検討する。
 
 ## Charlotte の設計と実装記録
@@ -1985,7 +1997,7 @@ REAPER で旧版と新版を Inlay の同一旋律で比較。C4、velocity 100�
 
 - [グループ出力](Effects/group-output.jsfx-inc) を導入。16 行をグループに分け、各グループ末尾に 1 出力を常設。Yeast を共用し、声ごと・グループごとに余韻を保持する。変調元 Amp A は A を参照する。
 - AMP / MOD は中央に高さ 100 で並べる。時間軸は圧縮し、減衰と余韻は指数曲線で示す。
-- [Charlotte Duo](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlotteDuo.RPP) と [検証](tests/confiserie_groups.py) で Slice と Sift、Cinnamon の分離を確認。実マウスの Undo、発音数上限での聴感、負荷比較は [確認リスト](GUI-CHECKS.md) に残す。
+- [Charlotte Duo](https://github.com/edgwitr/petit-fours/blob/f6a902889fac7b0cdc084d57cfeef6dfe137808c/Examples/CharlotteDuo.RPP) と 検証 で Slice と Sift、Cinnamon の分離を確認。実マウスの Undo、発音数上限での聴感、負荷比較は [確認リスト](GUI-CHECKS.md) に残す。
 - 任意位置の複数出力、グループ単位の FX 送信先、Curve Out、グループ間の経路は保留。
 
 ### 2B. Charlotte のモジュレーターと LFO（進行中）

@@ -177,7 +177,7 @@ out_to=pf_gain(slider1);
 pf_midi_block();
 
 @sample
-pf_midi_sample(smooth);
+pf_midi_events(); pf_midi_wheels(smooth);
 clocks.free_n ? pf_rack_tick(clocks.free_n,free_plan,phases,shapes+2,src+17,mods,clocked,clock_edges);
 out_gain+=smooth*(out_to-out_gain);
 sum_l=sum_r=sum_3=sum_4=0;

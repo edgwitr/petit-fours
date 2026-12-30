@@ -2,7 +2,7 @@
 
 **現在の運用**　[操作ガイド](../Guide.md)と[一覧の IR と保存方式](#一覧の-ir-と保存方式)を参照。外部素材は Pantry Sync が動いていれば収集し、停止中なら元ファイルを参照する。録音や編集波形は曲に保持する。移設時は曲の Media も渡す。[移設と復旧](#pantry-の配布と曲の復旧)に試験条件を記す。
 
-以下は方式を選んだ経緯。2026-12-23 [曲内 JSFX と相対参照の比較](../tests/media_lab/Portable.md)。Truffle と Rice Pudding はフォルダ移動後も再生できた。標準の別名保存では素材が揃わないため試作に限定する。
+以下は方式を選んだ経緯。2026-12-23 曲内 JSFX と相対参照の比較。Truffle と Rice Pudding はフォルダ移動後も再生できた。標準の別名保存では素材が揃わないため試作に限定する。
 
 2026-12-19 採用方針。Madeleine は正規化前の PCM を直接埋め込み、[Extract Media](../Actions/Extract%20Media.lua) が保存済みの曲から IR と編集波形を取り出す。共有メモリと拡張への依存は避ける。以下は検討時点の記録。
 
@@ -10,7 +10,7 @@
 
 **取り込んだ音は曲の一部とする。** 同じ版の Petit Fours を導入した環境で、元の作業環境に依存せず、RPP と曲のメディアフォルダを一緒に移せば再生できることを目標にする。対象は Petit Fours が内部で使う素材。REAPER の通常のメディアアイテムや他社製 FX は各自の管理に従う。
 
-2026-12-19 追記。別ブランチで [7 方式の実機比較と再現手順](../tests/media_lab/README.md) を記録。C++ の登録で Project Bay と別名保存のコピーを確認した。拡張独自の素材庫は未導入環境での再保存で消失した。以下の事前案と測定結果は区別する。
+2026-12-19 追記。別ブランチで 7 方式の実機比較と再現手順 を記録。C++ の登録で Project Bay と別名保存のコピーを確認した。拡張独自の素材庫は未導入環境での再保存で消失した。以下の事前案と測定結果は区別する。
 
 ## JSFX でできること
 
@@ -112,7 +112,7 @@ REAPER を終了して 30 分の WAV を退避し、再起動後にプリセッ�
 
 ### 共通素材庫と曲内コピー
 
-2026-12-23、macOS、REAPER 7.86。Truffle の 48 kHz モノ 16 秒の埋め込みを標準の Save preset で保存。別の 1 秒の WAV をリンクした Truffle から開始。通常の TrackFX_SetPreset と、同じ呼び出しの直後に [pool.lua](../tests/media_lab/pool.lua) で展開した場合を比較した。
+2026-12-23、macOS、REAPER 7.86。Truffle の 48 kHz モノ 16 秒の埋め込みを標準の Save preset で保存。別の 1 秒の WAV をリンクした Truffle から開始。通常の TrackFX_SetPreset と、同じ呼び出しの直後に pool.lua で展開した場合を比較した。
 
 | 呼び出し方法 | 呼び出し直後 | Level を 3 回編集後 |
 | --- | ---: | ---: |
@@ -129,7 +129,7 @@ REAPER を終了して 30 分の WAV を退避し、再起動後にプリセッ�
 
 共通素材庫を Pantry と呼ぶ。候補は REAPER リソースの `Data/Pantry/`。旧版の曲から素材を選ぶ画面は復活させない。配布音色は取り込み時に一度だけ展開し、以降の音色選択は標準の一覧に任せる方針。
 
-2026-12-23、macOS、REAPER 7.86。上と同じ 16 秒の Truffle の標準プリセットを配布版と仮定し、使い捨ての曲で TrackFX_SetPreset、[pool.lua](../tests/media_lab/pool.lua) の pantry(track, "PantryQA231")、標準の Save preset で別名保存の順に実行した。生成先は検証専用の Data/PantryQA231。元の登録は自動で上書きしない。
+2026-12-23、macOS、REAPER 7.86。上と同じ 16 秒の Truffle の標準プリセットを配布版と仮定し、使い捨ての曲で TrackFX_SetPreset、pool.lua の pantry(track, "PantryQA231")、標準の Save preset で別名保存の順に実行した。生成先は検証専用の Data/PantryQA231。元の登録は自動で上書きしない。
 
 | INI の Len | 埋め込み版 | Pantry 参照版 |
 | --- | ---: | ---: |
@@ -156,7 +156,7 @@ REAPER を終了して 30 分の WAV を退避し、再起動後にプリセッ�
 
 - `convert(src, dest, dataDir, folder, false)` で素材を展開して別ファイルの軽量 RPL を作成。最後を true にすると再埋め込み。標準一覧への登録は REAPER で行う。
 - `sync(rpp, dataDir, folder, mediaDir, false)` は保存済み RPP から必要な素材を収集。最後を true にすると曲を開く前に Media から補充する。未保存の変更は読まない。
-- [回帰試験](../tests/media_lab/check_pantry.lua) は空の Pantry と Media を含む新規ディレクトリを引数にリポジトリ直下で Lua 5.4 から実行する。重複、既存ファイルの保護、不正な後続レコードで新規 WAV を巻き戻す動作を検査する。
+- 回帰試験 は空の Pantry と Media を含む新規ディレクトリを引数にリポジトリ直下で Lua 5.4 から実行する。重複、既存ファイルの保護、不正な後続レコードで新規 WAV を巻き戻す動作を検査する。
 
 対象は Truffle と Rice Pudding の単一形式のバンク。混在形式、外部制作の任意の RPL、他 OS、別 PC、既存の未保存曲、同時書き込みや強制終了時の復旧は未検証。ファイル名の数値は重複検出用で、信頼性の証明には使えない。試験用の信頼できる入力だけを扱う。保存や起動に常駐処理は追加していない。
 
@@ -230,7 +230,7 @@ Confiserie の同じ @gfx 呼び出しで異なる 4 秒の WAV をサンプル�
 
 ### 旧版での Rocky Road 単体試験
 
-2026-12-18、macOS、REAPER 7.35。[undo_media.py](../tests/undo_media.py) で Rocky Road の保存処理と変更通知を使い、48 kHz・ステレオ・576,000 フレームの疑似乱数素材を 7 本生成。各条件を新しい無音の曲で試し、FX チェーンを 1 回閉じた直後の Undo History を読んだ。履歴上限は 256 MB。件数は Edit FX のみ、容量は初期状態と Close FX chain を含む画面表示。
+2026-12-18、macOS、REAPER 7.35。undo_media.py で Rocky Road の保存処理と変更通知を使い、48 kHz・ステレオ・576,000 フレームの疑似乱数素材を 7 本生成。各条件を新しい無音の曲で試し、FX チェーンを 1 回閉じた直後の Undo History を読んだ。履歴上限は 256 MB。件数は Edit FX のみ、容量は初期状態と Close FX chain を含む画面表示。
 
 | 条件 | Edit FX | Undo 表示 |
 | --- | ---: | ---: |
@@ -260,7 +260,7 @@ PCM を変更しないパンでも独立した履歴 1 件あたり約 41 MB 増
 
 ## REAPER のメディア収集と JSFX の境界
 
-[media_collect.py](../tests/media_collect.py) で、無音の試験曲に Linked の Slice を 2 台置いた。macOS、REAPER 7.35 の Save project as で Copy all media into project directory を有効にし、移動・変換・トリミングは無効にした。保存前は両方で波形と 1.00 s を確認。原本フォルダを退避し、コピーしたフォルダを移して開き直した。
+media_collect.py で、無音の試験曲に Linked の Slice を 2 台置いた。macOS、REAPER 7.35 の Save project as で Copy all media into project directory を有効にし、移動・変換・トリミングは無効にした。保存前は両方で波形と 1.00 s を確認。原本フォルダを退避し、コピーしたフォルダを移して開き直した。
 
 | 参照 | コピー先 | 移動後 |
 | --- | --- | --- |
@@ -332,7 +332,7 @@ PCM を変更しないパンでも独立した履歴 1 件あたり約 41 MB 増
 
 ## 実測と合格条件
 
-[portable_ir.py](../tests/portable_ir.py) は無音の検査用 FX。REAPER 7.35、macOS で RPP と同じ場所の WAV は相対名で開けず、絶対パスで開けた。48 kHz、ステレオ、393,216 フレームで状態は 3,145,740 バイト、RPP 内の符号化部分は空白込み 4,522,008 バイト、試験曲全体は 4,524,707 バイト。元 WAV の名前を変え、RPP だけを別フォルダにコピー。両方のパスが開けない状態で全長を読み、正規化と FFT 構築を実行し、再保存した状態は元とバイト単位で一致した。
+portable_ir.py は無音の検査用 FX。REAPER 7.35、macOS で RPP と同じ場所の WAV は相対名で開けず、絶対パスで開けた。48 kHz、ステレオ、393,216 フレームで状態は 3,145,740 バイト、RPP 内の符号化部分は空白込み 4,522,008 バイト、試験曲全体は 4,524,707 バイト。元 WAV の名前を変え、RPP だけを別フォルダにコピー。両方のパスが開けない状態で全長を読み、正規化と FFT 構築を実行し、再保存した状態は元とバイト単位で一致した。
 
 2026-12-25 に REAPER 7.86 で再検査。プロジェクト内の JSFX で Import OK（relative 0、absolute 1）。保存した 3,145,740 バイトの状態は全サンプルが期待値と一致。元 WAV を退避し、RPP と検査コードだけを移設。FX 表示用に SHOW を 0 から 1 に変えたコピーで Restore OK（relative 0、absolute 0）、393,216 フレーム、48 kHz、2 ch を確認。
 
