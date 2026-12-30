@@ -7,7 +7,7 @@
     PEAKCOL 28370285
     SEL 1
     NAME "Bonbon Oboe / Solo"
-    VOLPAN 0.72 0.1 -1 -1 1
+    VOLPAN 0.8557 0.1 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
       SHOW 1

@@ -7,7 +7,7 @@
     PEAKCOL 20811515
     SEL 1
     NAME "Bonbon Strings / Violin Cantabile"
-    VOLPAN 0.76 -0.28 -1 -1 1
+    VOLPAN 0.9568 -0.28 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
       SHOW 1

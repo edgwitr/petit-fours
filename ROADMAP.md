@@ -83,7 +83,8 @@
 - [x] [Bonbon Cymbal](DEVELOPMENT-HISTORY.md#bonbon-cymbal2026-12-28) はライドとクラッシュが試聴で合格。気になる点が出たら直す。
 - [ ] 旧音を守るために残した非効率な実装を見直す。[胴の統合](DEVELOPMENT-HISTORY.md#生楽器の負荷と胴の統合2026-12-29)で生楽器の、[全体の見直し](DEVELOPMENT-HISTORY.md#全体の負荷の見直し2026-12-30)でシンセも含めた負荷は下がった。変わった管と弦の合奏を試聴で確かめる。残りで大きいのは、合奏の弦の本数と、Hat・Harp の振動の読み出し。振動を区間の中央で持って前後を 1 度に読めば半分になるが、閉じた Hat で −37 dB の誤差が出る。
 - [x] [金管の強弱](DEVELOPMENT-HISTORY.md#金管の強弱のいびつさ2026-12-30合格)は、倍音の開きに任せる形に作り直して合格。
-- [ ] 強弱への反応が鈍い Clarinet、独奏の弦、Oboe の弱い側を広げる。ベロシティ 104 → 70 で −6〜−7 phon、Oboe は −5 phon が目安。
+- [x] 強弱への反応が鈍かった Clarinet、独奏の弦、Oboe の[弱い側](DEVELOPMENT-HISTORY.md#木管と弦の強弱2026-12-30)を広げた。Clarinet の揺れは試聴で目立たなくなった。
+- [ ] **次の作業**: 弦の音を作り直す。特に Violin は高次倍音が目立ち、謎の胴の残響がある。12-27 の合格時から同じ印象なので、過去の版ではなく録音と並べて聴く。仮説は、特定の倍音の飛び出しと、84 個の鋭い共鳴で作る胴の粗さ。
 - [ ] `tests/scores.py` は初期のデモしか知らず、譜面を外から取り込んだデモが増えてから失敗したままになっている。対象を見直す。
 - [x] [Bonbon Harp](DEVELOPMENT-HISTORY.md#bonbon-harp2026-12-29) は完璧の評価。
 - [x] [Bonbon Strings](DEVELOPMENT-HISTORY.md#bonbon-strings2026-12-29) は合格。
