@@ -11,7 +11,7 @@ from rendered import render
 name = sys.argv[1]
 rate = int(sys.argv[2]) if len(sys.argv) > 2 else 48000
 bowed = ('violin', 'viola', 'cello', 'contrabass')
-values = '26 50 50 50 120 -14 50 1' if name == 'guitar' else f'1 50 50 30 300 -13 50 {bowed.index(name)} 80 50 50 0 50 50 11'
+values = '26 50 50 50 120 -14 50 1' if name == 'guitar' else f'1 50 50 90 140 -13 50 50 80 50 {bowed.index(name)} 0 50 50 11'
 taps = dict(palm=25, thumb=27, fingers=30, knuckle=32, nail=34)
 if name == 'contrabass':
     taps = {tap: key-12 for tap, key in taps.items()}

@@ -80,7 +80,7 @@ kind!=slider9 ? brass_shape();
 wind_block(slider10,slider11,slider12);
 
 @sample
-wind_begin_sample();
+pf_midi_events(); wind_begin_sample();
 shock_l=shock_r=0; w=pipes;
 loop(pipe_most,
   w[56] ? (

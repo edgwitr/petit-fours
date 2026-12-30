@@ -17,7 +17,7 @@ ON, OFF, CC = 0x90, 0x80, 0xb0
 
 
 def values(players=10, vibrato=50, play=0, loose=50):
-    return f'{players} 50 50 60 300 -13 50 {section} 80 {vibrato} 50 {play} {loose} 50'
+    return f'{players} 50 50 90 140 -16 {vibrato} 50 80 50 {section} {play} {loose} 50'
 
 
 def sound(setting, events, length):
@@ -133,6 +133,15 @@ for play, key, what in ((1, 2, 'spiccato'), (3, 5, 'pizzicato'), (4, 7, 'harmoni
     print(f'{what}, by button and by key:', *(f'{a:.0f}/{b:.0f}' for a, b in zip(button, by_key)), '| arco', *(f'{v:.0f}' for v in arco))
     assert max(abs(a-b) for a, b in zip(button, by_key)) < 2 and max(abs(a-b) for a, b in zip(arco, by_key)) > 4
 
+# A key that chooses the way must never sound as a note, at whatever moment it comes.
+events = []
+for i in range(300):
+    start = 0.1+0.0231*i
+    events += [(start, ON, ways+5*(i % 2), 90), (start+0.01, OFF, ways+5*(i % 2), 0)]
+loudest = level(sound(values(players=1), events, 7.5)[2], 0, 7.5)
+print(f'300 changes of the way without a note: {loudest:.0f} dB')
+assert loudest < -100
+
 # A plucked or bounced run must sound the same whether each key goes up before the next one or after it.
 # Players who wait for the old key would strike a second time.
 def echo(play, held):
@@ -147,7 +156,7 @@ for play, what in ((1, 'spiccato'), (3, 'pizzicato')):
     print(f'{what} run, late part of a note, keys apart {apart:.1f} dB and overlapping {over:.1f} dB')
     assert abs(over-apart) < 3
 
-for setting in ('2 0 0 5 10 -24 0 {} 0 0 0 0 0 0', '16 100 100 5 2000 -24 100 {} 100 100 100 0 100 100', '16 0 100 1000 10 -24 0 {} 100 100 100 1 100 100'):
+for setting in ('2 0 0 5 10 -24 0 0 0 0 {} 0 0 0', '16 100 100 5 2000 -24 100 100 100 100 {} 0 100 100', '16 0 100 1000 10 -24 100 100 100 0 {} 1 100 100'):
     events = [(0.1, ON, lowest+n, 127) for n in range(0, 40, 4)]+[(1.2, OFF, lowest+n, 0) for n in range(0, 40, 4)]
     left, right, _ = sound(setting.format(section), events, 2)
     top = max(map(abs, left+right))
