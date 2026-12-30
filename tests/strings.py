@@ -17,7 +17,7 @@ ON, OFF, CC = 0x90, 0x80, 0xb0
 
 
 def values(players=10, vibrato=50, play=0, loose=50):
-    return f'{players} 50 50 60 300 -13 50 {section} 80 {vibrato} 50 {play} {loose} 50'
+    return f'{players} 50 50 90 140 -13 {vibrato} 50 80 50 {section} {play} {loose} 50'
 
 
 def sound(setting, events, length):
@@ -147,7 +147,7 @@ for play, what in ((1, 'spiccato'), (3, 'pizzicato')):
     print(f'{what} run, late part of a note, keys apart {apart:.1f} dB and overlapping {over:.1f} dB')
     assert abs(over-apart) < 3
 
-for setting in ('2 0 0 5 10 -24 0 {} 0 0 0 0 0 0', '16 100 100 5 2000 -24 100 {} 100 100 100 0 100 100', '16 0 100 1000 10 -24 0 {} 100 100 100 1 100 100'):
+for setting in ('2 0 0 5 10 -24 0 0 0 0 {} 0 0 0', '16 100 100 5 2000 -24 100 100 100 100 {} 0 100 100', '16 0 100 1000 10 -24 100 100 100 0 {} 1 100 100'):
     events = [(0.1, ON, lowest+n, 127) for n in range(0, 40, 4)]+[(1.2, OFF, lowest+n, 0) for n in range(0, 40, 4)]
     left, right, _ = sound(setting.format(section), events, 2)
     top = max(map(abs, left+right))

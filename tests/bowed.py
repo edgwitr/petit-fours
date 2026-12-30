@@ -13,7 +13,7 @@ name = sys.argv[1]
 up = dict(contrabass=-8, cello=0, viola=12, violin=19)[name]  # Every note is written for the cello.
 rate = int(sys.argv[2]) if len(sys.argv) > 2 else 48000
 ON, OFF, CC = 0x90, 0x80, 0xb0
-still = f"1 50 50 70 60 -10 50 {('violin', 'viola', 'cello', 'contrabass').index(name)} 80 0 50 0 50 {50*(name == 'violin')} 11"  # Vibrato 0
+still = f"1 50 50 90 140 -10 0 50 80 50 {('violin', 'viola', 'cello', 'contrabass').index(name)} 0 50 {50*(name == 'violin')} 11"  # Vibrato 0
 notes = (36, 43, 47, 50, 54, 57, 60, 64, 69, 76)
 events, clock = [], 0.2
 for note in notes:
@@ -105,27 +105,22 @@ dips = [min(level(t+0.6+k*0.01, t+0.63+k*0.01) for k in range(12))-level(t+0.4, 
 slurred, turned = sum(dips[::2])/len(pairs), sum(dips[1::2])/len(pairs)
 print('Dip at each slur / new stroke:', *(f'{a:.1f}/{b:.1f}' for a, b in zip(dips[::2], dips[1::2])), f'mean {slurred:.1f}/{turned:.1f} dB')
 assert slurred > turned+1
-# Short strokes must ring at their pitch early on. A scraping start has weak, unsteady partials.
-def clarity(begin, start, length):
-    """Level at the partials against the level between them, averaged over the short strokes."""
-    clear = []
-    for i, note in enumerate(repeated):
-        at, hz = begin+0.23*i+start, hertz(note)
-        power = lambda shift: sum(abs(partial(at, at+length, (k+shift)*hz))**2 for k in range(1, 13))
-        clear.append(10*math.log10(3*power(0)/(power(0.4)+power(0.5)+power(0.6))))
-    return sum(clear)/len(clear)
-
-
-plain = clarity(strokes, 0.02, 0.18)
-smooth, biting = (clarity(t, 0.02, 0.18) for t in written[:2])
-print(f'Clarity: automatic {plain:.1f} dB, CC16 0/127 {smooth:.1f}/{biting:.1f} dB')
-assert plain > 20 and smooth > biting+5
-loud = [level(t, t+0.23*len(repeated)) for t in written[2:]]
-# Weight on the bow makes the tone brighter more than louder. The third difference rises by 18 dB an octave.
+# Short strokes must ring at their pitch early on.
+clear = []
+for i, note in enumerate(repeated):
+    power = lambda shift: sum(abs(partial(strokes+0.23*i+0.02, strokes+0.23*i+0.2, (k+shift)*hertz(note)))**2 for k in range(1, 13))
+    clear.append(10*math.log10(3*power(0)/(power(0.4)+power(0.5)+power(0.6))))
+# The third difference rises by 18 dB an octave, so it shows how much the hair scrapes and how bright a tone is.
 steep = mono
 for i in range(3):
     steep = [b-a for a, b in zip(steep, steep[1:])]
-sharp = [10*math.log10(sum(v*v for v in steep[int(t*rate):int((t+0.23*len(repeated))*rate)])) for t in written[2:4]]
+edge = lambda t, length: 10*math.log10(sum(v*v for i in range(len(repeated)) for v in steep[int((t+0.23*i)*rate):int((t+0.23*i+length)*rate)]))
+smooth, biting = (edge(t, 0.03) for t in written[:2])
+print(f'Clarity {sum(clear)/len(clear):.1f} dB, scrape at the start, CC16 0/127 {smooth:.1f}/{biting:.1f} dB')
+assert sum(clear)/len(clear) > 20 and biting > smooth+3
+loud = [level(t, t+0.23*len(repeated)) for t in written[2:]]
+# Weight on the bow makes the tone brighter more than louder.
+sharp = [edge(t, 0.23) for t in written[2:4]]
 print('Level, CC17 20/110, CC18 20/110:', *(f'{v:.1f}' for v in loud))
 print(f'Highs, CC17 20/110: {sharp[0]:.1f} {sharp[1]:.1f}')
 assert sharp[1] > sharp[0]+0.5 and loud[2] > loud[3]+3

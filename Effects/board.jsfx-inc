@@ -10,7 +10,7 @@ function board_init(modes) (
   board_l=pf_reserve(span); board_r=pf_reserve(span); // What the last pushes give at once.
   board_plan=pf_reserve(4*modes); memset(board_plan,0,4*modes); // Hz, loss in dB per second, gain, direction
   board_seat=pf_reserve(3*board_seats); memset(board_seat,0,3*board_seats); // How many modes, share left, share right
-  board_slot=pf_reserve(modes); board_top=board_hush=board_was=board_awake=foot_rows=foot=board_rows=at=0;
+  board_top=board_hush=board_was=board_awake=board_rows=at=0;
 );
 function board_mode(k,hz,loss,gain,turn) (
   board_plan[k]=hz; board_plan[k+board_modes]=loss; board_plan[k+2*board_modes]=gain; board_plan[k+3*board_modes]=turn;
@@ -25,7 +25,7 @@ function board_ready() local(i,k,m,s,place,hz,gain) (
       place-=2*board_seats*floor(place*0.5/board_seats);
       place%board_seats==i ? (
         hz=board_plan[k]; gain=board_plan[k+2*board_modes]*(place<board_seats ? 1 : -1);
-        bank_mode(board,m,hz,board_plan[k+board_modes],gain,0,1); board_slot[k]=m;
+        bank_mode(board,m,hz,board_plan[k+board_modes],gain,0,1);
         near_l+=0.5*gain*s[1]; near_r+=0.5*gain*s[2]; s[0]+=1; m+=1;
       );
       k+=1;
@@ -49,29 +49,15 @@ function board_frame(hz,step,spread,loss,gain,tilt) local(k) (
   );
   board_ready();
 );
-// Lets the player feel the body: `foot` is what the modes, `share` of each, give back to the bridge.
-function board_foot(share) local(i,k,a,row,to) (
-  !foot_rows ? (foot_rows=pf_reserve(2*span*board_modes); foot_in=pf_reserve(span););
-  memset(foot_in,0,span); near_foot=k=0;
-  loop(board_modes,
-    a=share[k]; row=board[1]+2*board_slot[k]; to=foot_rows+2*board_slot[k]; near_foot+=0.5*a*board_plan[k+2*board_modes]; i=span;
-    loop(span,
-      to[0]=a*row[0]; to[1]=a*row[1]; to+=2*board_modes; row+=2*board_modes; i-=1;
-      foot_in[i]+=a*board_plan[k+2*board_modes]*row[1];
-    );
-    k+=1;
-  );
-);
 // Sets left and right. Returns true once per span, when the host turns its own banks.
 // A push 140 dB below the loudest one counts as none. Without a push, a body that has rung
 // down as far rests, and `board_awake` tells the host that it may rest too.
 function board_tick(x) local(i,s,y,row,state,e) (
-  board_in[at]=board_was; abs(x)>board_hush ? board_awake=1; board_was=x; left=right=foot=0;
+  board_in[at]=board_was; abs(x)>board_hush ? board_awake=1; board_was=x; left=right=0;
   board_awake ? (
     i=span-1-at; at+=1;
     left=near_l*x+mem_multiply_sum(board_in,board_l+i,at); right=near_r*x+mem_multiply_sum(board_in,board_r+i,at);
     s=board_seat; state=board_state; row=board[1]+(at-1)*2*board_modes;
-    foot_rows ? foot=near_foot*x+mem_multiply_sum(board_in,foot_in+i,at)+mem_multiply_sum(state,foot_rows+(at-1)*2*board_modes,2*board_modes);
     loop(board_seats,
       y=mem_multiply_sum(state,row,2*s[0]); left+=s[1]*y; right+=s[2]*y; state+=2*s[0]; row+=2*s[0]; s+=3;
     );

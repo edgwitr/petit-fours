@@ -6,16 +6,16 @@ tags: instrument bowed string ensemble
 control(1,"Players",10,1,16,1,"");
 control(2,"Pressure (%)",50,0,100,1,"");
 control(3,"Contact (%)",50,0,100,1,"");
-control(4,"Attack (ms)",60,5,1000,1,":log");
-control(5,"Release (ms)",300,10,2000,1,":log");
+control(4,"Attack (ms)",90,5,1000,1,":log");
+control(5,"Release (ms)",140,10,2000,1,":log");
 control(6,"Level (dB)",-13,-48,0,1,"");
-control(7,"Body (%)",50,0,100,1,"");
-control(8,"Instrument",0,0,3,1,"{Violin,Viola,Cello,Contrabass}");
+control(7,"Vibrato (%)",50,0,100,1,"");
+control(8,"Bite (%)",50,0,100,1,"");
 control(9,"Width (%)",80,0,100,1,"");
-control(10,"Vibrato (%)",50,0,100,1,"");
-control(11,"Bite (%)",50,0,100,1,"");
+control(10,"Body (%)",50,0,100,1,"");
+control(11,"Instrument",0,0,3,1,"{Violin,Viola,Cello,Contrabass}");
 control(12,"Play",0,0,5,1,"{Arco,Spiccato,Tremolo,Pizzicato,Harmonic,Glide}");
-control(13,"Looseness (%)",50,0,100,1,"");
+control(13,"Looseness (%)",70,0,100,1,"");
 control(14,"Room (%)",50,0,100,1,"");
 control(15,"Tremolo (/s)",11,5,17,0.5,"");
 ?>
@@ -23,53 +23,145 @@ import math.jsfx-inc
 import osc.jsfx-inc
 import voice.jsfx-inc
 import midi.jsfx-inc
+import waveguide.jsfx-inc
 import bank.jsfx-inc
 import board.jsfx-inc
+import auto-cc.jsfx-inc
 import air.jsfx-inc
+import wind.jsfx-inc
 import panel.jsfx-inc
 import tap.jsfx-inc
 import play-keys.jsfx-inc
-import auto-cc.jsfx-inc
-import bow.jsfx-inc
-import section.jsfx-inc
-import solo.jsfx-inc
 in_pin:none
 out_pin:Left
 out_pin:Right
 
+// Under a bow the string is a corner that runs round once a period. It pulls the bridge like a
+// saw, and the hair scrapes for the short while in which the string slips. No friction is worked
+// out: a trained hand keeps this motion going, so it is given. The wood makes the rest.
 @init
-pf_midi_init(24,16,0); bow_room(); air_init(0.3); board_init(110); board_pair();
-board_foot(yields); // Room for the largest body.
-section_init(16); tap_init(body_low,1); section=body_size=alone=-1; level=0;
+pipe_most=32; wind_modes=460; wind_shares=1; unrest=1; wind_drift=1; wind_init(1,1,0.3); air_calm(3); // A violin moves more than a pipe.
+vibrato_swell=0; vibrato_cents=36; play_ways=6;
+curve=pf_reserve(18); body_low=pf_reserve(7); tap_init(body_low,1); kind=wood=-1; line_now=line_before=0; line_at=-srate;
+// lowest is the lowest open string, interval the semitones between strings, pitch how much higher the body lies
+// than a cello's, curve what the wood gives in half octaves from the lowest string, body_low what a hand on the wood wakes.
+function string_family() (
+  kind=slider11; play_first=kind==3 ? 12 : 24; interval=kind==3 ? 5 : 7;
+  kind==0 ? (lowest=55; pitch=2.6; mem_set_values(curve,-20,-2.7,-8,-1.4,-4.3,-2.8,-7.4,1.9,-2.9,2.5,-4.9,-10.5,-13.5,-15.5,-15.5,-15.5,-15.5,-15.5); mem_set_values(body_low,276,330,405,466,545,620,700);) :
+  kind==1 ? (lowest=48; pitch=1.95; mem_set_values(curve,-21.5,-21.5,-4.5,0.8,-0.6,-4.3,-4.8,-2.8,-4.1,-4.2,-5.9,-12.8,-16.6,-18.6,-20.1,-20.1,-20.1,-20.1); mem_set_values(body_low,222,265,325,381,453,500,560);) :
+  kind==2 ? (lowest=36; pitch=1; mem_set_values(curve,-23.8,-15.6,-5.9,-3.4,-3.6,-6.6,-8.1,-6.2,-9.4,-10.3,-8.9,-10.6,-16.9,-21.5,-21.2,-23.2,-24.7,-24.7); mem_set_values(body_low,98,132,176,198,224,262,295);) :
+            (lowest=28; pitch=0.6; mem_set_values(curve,-24,-15.5,-7.2,1.7,-0.3,-5.4,-8.1,-9.7,-13.1,-12.3,-10.2,-14.5,-19.1,-26.5,-27.8,-23.7,-24.7,-25.7); mem_set_values(body_low,60,71.3,100.9,113.2,134.7,160.1,179.7););
+  tap_pitch=pitch; wood=-1;
+);
+// Wood of close modes, each a little stronger or weaker than the smooth curve says. Where they happen to
+// lie decides which keys ring. Wood 210 was picked among many because all keys ring alike on it.
+function string_wood() local(k,hz,gap,q,gain,turn,open,size) (
+  wood=slider10; size=2^((50-wood)*0.006); k=0; hz=open=pf_hz(lowest);
+  loop(board_modes,
+    gap=max(14*open/196,min(0.015*hz,22+0.002*hz)); q=37+31*scatter(k,210.2);
+    gain=hz*size<0.46*srate ? 10^(between(curve,max(0,log(hz/open)/log(2)*2),17)/20+0.34*(2*scatter(k,210.3)-1))*sqrt(gap*hz/q)*0.0003*48000/srate : 0;
+    turn=$pi*0.25+(0.25+0.75*max(0,min(1,log(hz/open/1.5)/log(3))))*0.7*$pi*(scatter(k,210.5)-0.5);
+    board_mode(k,min(hz*size,0.47*srate),27.29*hz*size/q,scatter(k,210.4)<0.5 ? gain : -gain,turn);
+    hz+=gap*(0.6+0.8*scatter(k,210.1)); k+=1;
+  );
+  board_ready(); tap_shape(size);
+);
+function string_of(key) (max(0,min(3,floor((key-lowest)/interval))););
+// What the bow or the finger does, once a step. Slots: 19 bite, 21 and 22 round the corner, 23 makes the
+// scrape, 112 how far the finger still is from the note, 113 how fast it gets there,
+// 114 seconds since the bow turned, 115 until it turns again, 116 loudness meant, 117 in use, 118 way to
+// play, 119 scrape, 120 pace of the rounding, 121 place of the bow, 122 and 123 this period's length and strength, 124 last place, 125 pull left.
+function string_play(w) local(t,s,way,far,ring,hz) (
+  t=wind_step/srate; hz=w[2]*srate;
+  wind_new ? (
+    w[71]-line_at>0.03*srate ? (line_before=line_now; line_now=w[57]; line_at=w[71];);
+    w[5]<1.5*t ? (
+      w[118]=play; w[19]=w[50] ? 0 : w[6]; w[6]=0; // Bite scrapes but starts no faster. The bow crosses to another string without it.
+      w[112]=w[114]=w[115]=w[116]=w[117]=w[122]=w[124]=0; w[123]=1; w[88]-=0.3; // The hand sways at once.
+      w[125]=floor(period+0.5);
+      far=line_before-w[57]; way=play;
+      way!=1 && way!=3 && line_before && w[57]==line_now && abs(far)<13 && rand(1)<0.6 ? w[112]=pf_semitones(far)-1;
+      w[113]=exp(-55*t);
+      // After a blow the string is on its own.
+      way==1 || way==3 ? (w[51]=-1; w[56]=4;);
+    ) : w[118]==5 || rand(1)<0.6 ? (
+      far=pf_pitch(w+56); w[112]=(1+w[112])*w[2]/far-1; w[2]=far; w[103]=0; w[113]=exp((w[118]==5 ? -14 : -55)*t);
+    );
+  );
+  way=w[118]; w[32]=0; w[112]*=w[113]; // A slur does not lose air as a pipe does.
+  w[114]+=t; s=max(0.001,w[60]*w[60]*w[12]*w[54]);
+  way==2 && w[114]>w[115] ? (w[114]=0; w[115]=(1+0.15*(rand(2)-1))/(slider15*(wind_players>1 ? w[47] : 1)););
+  // A blow rings out by itself, a bounce after the bow has left again.
+  ring=way==3 ? 3.6*pitch^0.45+(presses[w[58]*128+w[57]] || pedals[w[58]] ? 0 : 3) : 9*pitch^0.6; far=way==1 ? 0.05 : 0;
+  way==1 || way==3 ? w[3]=s*exp(-ring*max(0,w[5]-far));
+  w[116]=way==3 ? 0.85*s*sqrt(s) : (way==1 ? 1.8*w[3] : breath)*sqrt(s)*(0.88+0.12*min(1,2*w[5]))*(way==2 && w[114]<0.012 ? 0.2 : 1)*2^((50-w[10])/40);
+  way==3 ? (
+    wind_loss(w,5000*pitch^0.8,1); w[15]=exp(-ring*period/srate); w[120]=pf_lowpass(900*pitch^0.6*(0.4+s));
+  ) : (
+    w[119]=(way==1 && w[5]>far ? 0 : 0.3)*sqrt(440*2^((lowest-69)/12)/hz)*(s/0.87)^-0.3*(1+70*w[19]^3*exp(-w[114]/0.03));
+    w[120]=pf_lowpass(way==4 ? 1.3*hz : min(0.4*srate,6500*(s/0.87)^0.65*2^((w[9]-50)/50+(50-w[10])/80)*(way==1 ? min(1,w[3]/s)^0.5 : 1)));
+    w[121]=min(0.3,0.09*2^((w[10]-50)/50))*(1+0.12*(w[40]+w[41]));
+  );
+);
+function string_bow(w) local(t,d,b,u,x) (
+  d=w[2]*(1+w[112]); w[11]+=w[2]*w[112]; w[11]-=floor(w[11]);
+  // No two periods are quite the same.
+  w[11]<w[124] ? (w[122]=0.0012*gauss(); w[123]=1+0.03*gauss();); w[124]=w[11];
+  t=w[11]+w[122]; t-=floor(t); b=w[121]; u=t-b; u-=floor(u);
+  x=w[123]*(1-2*t+pf_blep(t,d))-0.3*(1-2*u+pf_blep(u,d));
+  b=hair*air; w[23]+=scrape_rate*(b-w[23]);
+  t<w[121] ? x+=2*w[119]*sqrt(1-t/w[121])*(b-w[23]);
+  w[21]+=w[120]*(x-w[21]); w[22]+=w[120]*(w[21]-w[22]);
+  w[117]+=layer_slew*(w[116]-w[117]);
+  w[22]*w[117];
+);
+// A finger pulls the string aside and lets go: one period of what the bridge then feels goes round and fades.
+function string_pluck(w) local(x) (
+  x=0; w[125]>0 ? (w[125]-=1; x=w[116]*pf_pwm(w[11],w[2],0.2););
+  w[21]+=w[120]*(x-w[21]); w[22]+=w[120]*(w[21]-w[22]);
+  x=w[15]*wind_end(w,wind_return(w,max(2,period-w[14])))+w[22];
+  pf_send(w+16,w[0],x); x;
+);
+function newest_key() local(p,q) (p=q=0; loop(voices,p[3]>q[3] ? q=p; p+=stride;); q[1];);
+scrape_rate=pf_lowpass(4000); hair=0.866*sqrt(srate/48000);
 
 @block
-slider8!=section || (slider1==1)!=alone ? (section=slider8; section_family(section); alone ? solo_start(););
-slider7!=body_size ? (body_shape(slider7); alone ? board_foot(yields););
-level_target=pf_gain(slider6)*section_gain; section_block(); pf_midi_block();
+slider11!=kind ? string_family();
+slider10!=wood ? string_wood();
+play_block(slider12); wind_block(slider1,slider13,slider9);
 
 @sample
-pf_midi_events();
-level+=level_rate*(level_target-level); room+=level_rate*(slider14*0.02-room);
-alone ? solo_tick() : (section_tick(); board_sides(bus_l/fine,bus_r/fine);); tap_tick();
-dry_l=left; dry_r=right; air_tick();
-spl0=(dry_l+room*(left-dry_l)+tap_left*0.5)*level; spl1=(dry_r+room*(right-dry_r)+tap_right*0.5)*level;
+pf_midi_events(); age!=last_press ? (
+  play_keys(); wind_struck=play==1 || play==3;
+  // One player slurs on one string. A key on another string sounds together with the held one.
+  wind_shift=play==5 || string_of(newest_key())==string_of(line_now);
+);
+wind_begin_sample(); w=pipes;
+loop(pipe_most,
+  w[56] ? (wind_tick(w) ? string_play(w); wind_out(w,w[118]==3 ? string_pluck(w) : string_bow(w)););
+  w+=pipe_size;
+);
+wind_body(0);
+dry_l=left; dry_r=right; air_tick(); room+=layer_slew*(slider14*0.02-room);
+dry_l+=room*(left-dry_l); dry_r+=room*(right-dry_r); tap_tick();
+spl0=(dry_l+tap_left*0.5)*level; spl1=(dry_r+tap_right*0.5)*level;
 
 @gfx 604 495
 strcpy(#ui_hint,"CC1 Vibrato    CC11 Bow    CC16 Bite    CC17 Pressure    CC18 Contact");
 ui_begin(604,495,"STRINGS","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
 ui_caption(24,72,"Instrument");
-ui_choice(8,0,0,100,56,122,"Violin");
-ui_choice(8,1,0,222,56,122,"Viola");
-ui_choice(8,2,0,344,56,122,"Cello");
-ui_choice(8,3,0,466,56,122,"Contrabass");
+ui_choice(11,0,0,100,56,122,"Violin");
+ui_choice(11,1,0,222,56,122,"Viola");
+ui_choice(11,2,0,344,56,122,"Cello");
+ui_choice(11,3,0,466,56,122,"Contrabass");
 <?
 group("Ensemble"); dial(1,"Players","%.0f",0); dial(13,"Looseness","%.0f %%",0); dial(9,"Width","%.0f %%",0);
-group("Bow"); dial(2,"Pressure","%.0f %%",0); dial(3,"Contact","%.0f %%",0); dial(11,"Bite","%.0f %%",0); dial(15,"Tremolo","%.1f /s",0);
+group("Bow"); dial(2,"Pressure","%.0f %%",0); dial(3,"Contact","%.0f %%",0); dial(8,"Bite","%.0f %%",0); dial(15,"Tremolo","%.1f /s",0);
 groups(14,96,576);
 ?>
 <?
-group("Note"); dial(4,"Attack","%.0f ms",1); dial(5,"Release","%.0f ms",1); dial(10,"Vibrato","%.0f %%",0);
-group("Sound"); dial(7,"Body","%.0f %%",0); dial(14,"Room","%.0f %%",0); dial(6,"Level","%.0f dB",0);
+group("Note"); dial(4,"Attack","%.0f ms",1); dial(5,"Release","%.0f ms",1); dial(7,"Vibrato","%.0f %%",0);
+group("Sound"); dial(10,"Body","%.0f %%",0); dial(14,"Room","%.0f %%",0); dial(6,"Level","%.0f dB",0);
 groups(14,242,576);
 ?>
 play_row(404);

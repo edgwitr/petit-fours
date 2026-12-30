@@ -1,5 +1,5 @@
-// Shared player for the wind instruments: breath, tongue, vibrato, slurs and the
-// air around the tone. Import math, osc, voice, midi, waveguide, bank, board and air first.
+// Shared player for everyone who blows or bows: breath, tongue, vibrato, slurs and the
+// air around the tone. For a string the breath is the speed of the bow and the tongue its bite. Import math, osc, voice, midi, waveguide, bank, board and air first.
 // The host sets unrest, how much the fast shiver of the breath reaches the tone,
 // wind_drift, how much the pitch wanders, wind_scoop, how far below it a note starts,
 // wind_hold, how much breath it holds back there, and
@@ -9,10 +9,14 @@
 // instrument, and the fingers switch its length at once instead of bending it.
 // wind_ground, the pitch in Hz below which one player of a section leads and the others hold back, 0 for none.
 // wind_unlike, 0 to 1, is how far apart the instruments, the tuning and the vibrato of a section's players are.
+// wind_shares=1 when a new key takes only its share of the players and older keys keep the rest. One player
+// alone then plays each key by itself, except where wind_shift is set. wind_struck=1 when a note is one
+// blow and rings by itself, so nobody stays with its key.
+// pipe_most is how many notes may sound, wind_modes how many modes the body has.
 // wind_players share the keys, wind_loose in percent says how far apart they are, wind_width how wide they sit.
 @init
 hand=0; hand_hz=540;
-wind_scoop=wind_hold=wind_rush=wind_chiff=wind_keys=one_pipe=wind_loose=wind_width=wind_unlike=wind_ground=0; wind_players=1;
+wind_scoop=wind_hold=wind_rush=wind_chiff=wind_keys=one_pipe=wind_loose=wind_width=wind_unlike=wind_ground=wind_shares=wind_struck=wind_shift=0; wind_players=1; pipe_most=16; wind_modes=58;
 // Pipe: 0 line, 1 stamp, 2 pitch, 3 breath, 4 seconds since the note, 5 seconds since
 // the tongue, 6 tongue, 7 vibrato phase, 8 vibrato, 9 second knob, 10 third knob,
 // 11 place in the period, 12 written or automatic breath, 13 loss, 14 loss delay, 15 what the loss takes at the played pitch.
@@ -31,11 +35,11 @@ wind_scoop=wind_hold=wind_rush=wind_chiff=wind_keys=one_pipe=wind_loose=wind_wid
 function wind_trait(b,hz,up) (b[0]=2*sin($pi*hz/srate); b[1]=10^((up ? 2+3*rand(1) : -4-4*rand(1))/20)-1;);
 function wind_pace(k) (1-(1-min(0.999,k))^wind_step;); // What a smoothing per sample comes to in one step.
 function wind_init(lines,factor,room) local(i,w,n) (
-  pf_midi_init(8,16,0);
+  pf_midi_init(0.5*pipe_most,16,0);
   wind_step=max(1,floor(srate/3000)); layer_slew=pf_slew(0.004); wind_rate=wind_pace(pf_slew(0.008)); wind_lead=wind_pace(layer_slew);
   ground_rate=0;
   i=pf_path_init(2*lines,factor);
-  pipe_size=126; pipe_most=16; pipes=pf_reserve(pipe_most*pipe_size); memset(pipes,0,pipe_most*pipe_size);
+  pipe_size=126; pipes=pf_reserve(pipe_most*pipe_size); memset(pipes,0,pipe_most*pipe_size);
   w=pipes; n=0; loop(pipe_most,
     w[0]=i; i+=lines*path_size; w[51]=-1; w[46]=gauss(); w[47]=1+0.07*gauss(); w[48]=max(0.4,1+0.25*gauss()); w[49]=gauss();
     // Neighbours favour opposite bands, so no two instruments of a small section are alike.
@@ -47,7 +51,7 @@ function wind_init(lines,factor,room) local(i,w,n) (
   level=pf_gain(slider6);
   wind_pads=wind_pad=pad_dark=wind_slap=0; pad_fall=1-pf_slew(0.006); pad_rate=pf_lowpass(1100);
   // The player stands almost still. Swaying more would give every note another set of partials.
-  board_init(58); board_pair(); air_init(room); air_calm(0.2);
+  board_init(wind_modes); board_pair(); air_init(room); air_calm(0.2);
 );
 // The body of a wind instrument is a smooth radiation curve in octaves from 60 Hz.
 // The modes overlap and share one sign, so they add up instead of cancelling.
@@ -99,12 +103,13 @@ function wind_rested(p) local(w,best,far,x) (
   best;
 );
 // A new key takes over everyone who played the last one that is still down. Keys pressed together share the players.
-function wind_press(p) local(q,from,last,n,k,want,busy,w,best,most) (
-  wind_clock-wind_pressed>=0.03*srate ? (auto_note(p[1],(wind_clock-wind_sounded)/srate); wind_since=wind_clock-wind_pressed; wind_pressed=wind_clock;);
+function wind_press(p) local(q,from,last,n,k,want,busy,w,best,most,chord) (
+  chord=wind_clock-wind_pressed<0.03*srate;
+  !chord ? (auto_note(p[1],(wind_clock-wind_sounded)/srate); wind_since=wind_clock-wind_pressed; wind_pressed=wind_clock;);
   p[14]=p[3]; p[15]=wind_clock; from=-1; last=q=0;
-  loop(voices,q!=p && key_down(q) && q[14] && q[2]==p[2] && q[15]<wind_pressed && q[3]>last ? (from=q; last=q[3];); q+=stride;);
+  !wind_shares || (wind_players<2 && wind_shift) ? loop(voices,q!=p && key_down(q) && q[14] && q[2]==p[2] && q[15]<wind_pressed && q[3]>last ? (from=q; last=q[3];); q+=stride;);
   from>=0 ? (w=pipes; loop(pipe_most,pipe_held(w) && w[51]==from ? wind_takes(w,p,1); w+=pipe_size;); from[0]=0;);
-  n=busy=q=0; loop(voices,key_down(q) && q[14] ? n+=1; q+=stride;);
+  n=busy=q=0; loop(voices,key_down(q) && q[14] && (!wind_struck || q[15]>=wind_pressed) ? n+=1; q+=stride;);
   w=pipes; loop(pipe_most,pipe_held(w) ? busy+=1; w+=pipe_size;);
   want=max(1,floor(wind_players/n+0.5)); k=wind_count(p);
   while(k<want) (
@@ -115,7 +120,7 @@ function wind_press(p) local(q,from,last,n,k,want,busy,w,best,most) (
       from>=0 ? (w=pipes; loop(pipe_most,pipe_held(w) && w[51]==from ? best=w; w+=pipe_size;);) :
         !k ? best=wind_rested(p);
     );
-    best>=0 ? (wind_takes(best,p,0); k+=1;) : k=want;
+    best>=0 ? (wind_takes(best,p,wind_shares && !chord && n>1); k+=1;) : k=want;
   );
 );
 // The key went up: join one struck just before that still wants players, or let the breath go.
