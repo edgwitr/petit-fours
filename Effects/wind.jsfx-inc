@@ -231,9 +231,10 @@ function wind_share() local(p,w) (
   );
   p=0; loop(voices,p[0]==4 ? p[0]=0; p+=stride;);
 );
+// Call pf_midi_events first, once.
 function wind_begin_sample() (
   bus_l=bus_r=0;
-  pf_midi_events(); wind_clock+=1;
+  wind_clock+=1;
   level+=layer_slew*(level_target-level);
   wind_keys ? (
     wind_pads>0 && (wind_pad_wait-=1)<=0 ? (

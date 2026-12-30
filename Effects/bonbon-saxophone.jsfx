@@ -68,7 +68,7 @@ slider9!=kind ? (
 wind_block(slider12,slider13,slider14);
 
 @sample
-wind_begin_sample();
+pf_midi_events(); wind_begin_sample();
 w=pipes; g=throats;
 loop(pipe_most,
   w[56] ? (

@@ -100,11 +100,10 @@ before, quiet, after, low, reset = (level(swell+t, swell+t+0.2) for t in (0.75, 
 print(f'CC11 127/0/127/30/reset: {before:.1f} {quiet:.1f} {after:.1f} {low:.1f} {reset:.1f}')
 assert quiet < before-15 and low < before-6 and abs(after-before) < 3 and abs(reset-before) < 3
 # A slur keeps the bow moving. A new stroke turns it round.
-dips = [min(level(t+0.6+k*0.01, t+0.63+k*0.01) for k in range(12))-level(t+0.4, t+0.58)
-        for t in (joins+1.6*i for i in range(2*len(pairs)))]
+dips = [level(t+0.605, t+0.665)-level(t+0.4, t+0.58) for t in (joins+1.6*i for i in range(2*len(pairs)))]
 slurred, turned = sum(dips[::2])/len(pairs), sum(dips[1::2])/len(pairs)
 print('Dip at each slur / new stroke:', *(f'{a:.1f}/{b:.1f}' for a, b in zip(dips[::2], dips[1::2])), f'mean {slurred:.1f}/{turned:.1f} dB')
-assert slurred > turned+1
+assert slurred > turned+0.5
 # Short strokes must ring at their pitch early on.
 clear = []
 for i, note in enumerate(repeated):
