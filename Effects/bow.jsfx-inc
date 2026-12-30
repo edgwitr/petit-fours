@@ -65,7 +65,7 @@ function bow_family(n,steps) (
   wheel_rate=pf_slew(0.005/turns); bow_rate=pf_slew(0.03/turns); level_rate=pf_slew(0.005);
   hair_rate=1-(1-0.066774)^(48000/srate); hair_gain=1.7*sqrt((2-hair_rate)/hair_rate);
   tremor_rate=pf_lowpass(11.543); tremor_gain=sqrt(6/tremor_rate);
-  play_ways=6; give=0.5*(1+twist); tremolo_hz=n==3 ? 10 : 12; vibrato_hz=5.4; vibrato_deep=1; blunt=5; blunt_hz=n==0 ? 6500 : 14000;
+  play_ways=6; give=0.5*(1+twist); tremolo_hz=n==3 ? 10 : 12; vibrato_hz=5.4; vibrato_deep=1; blunt=5; blunt_hz=n==0 ? 5300 : 14000;
 );
 // Where a wave is read between the points of its path. The distance holds for one sample.
 function path_set(w,distance) local(f) (

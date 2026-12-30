@@ -55,8 +55,8 @@ function solo_tick() local(p,s,i,line,age_s) (
     s[10]=string_alive(s);
     s[10] ? (held_keys=1; sounded_at=clock;);
     // The corner of the wave is rounded behind the body. In front of it the strings would feel their own push
-    // late, and that feeds a note until it never dies.
-    s[53]<=0 ? (string_turn(s,p); s[10] ? corner=s[43]^fine; s[43]=0;); s[53]-=1;
+    // late, and that feeds a note until it never dies. It rounds on while the bow lifts, so a note darkens as it goes.
+    s[53]<=0 ? (string_turn(s,p); i==last_string ? corner=s[43]^fine; s[43]=0;); s[53]-=1;
     force+=string_sound(s,line,string_impedance[i]);
     // The skin rubs off the winding, then the string brushes the fingerboard as it swings by.
     rustle && s[10] && s[29]==3 && s[30]>=pull_time && s[15]<1 ? (
