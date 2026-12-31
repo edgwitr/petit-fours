@@ -38,21 +38,22 @@ out_pin:Right
 // feels its only pipe twice, after half a period, so its even partials stay weak. Reed and mouth are the same for all.
 @init
 unrest=0; wind_drift=0.2; one_pipe=1; wind_init(2,1,0.2);
-wind_scoop=0.004; wind_chiff=4; vibrato_swell=0.12; vibrato_cents=12; wind_unlike=0.7; wind_keys=0.002; shiver_gain=0.05*sqrt(6/shiver_rate);
+wind_scoop=0.004; wind_chiff=4; vibrato_swell=0.12; vibrato_cents=12; wind_unlike=0.7; wind_keys=0.18; shiver_gain=0.05*sqrt(6/shiver_rate);
 // What sets the instruments apart: 0 the missing tip in ms, 0 for a cylinder, 1 the pitch in Hz above which the open holes let the
 // sound out instead of sending it back, 2 how far the slit is open, 3 the pressure that just sounds and 4 the loudest one, both as shares of what shuts
 // the reed, 5 how gently it shuts, 6 the hiss of the slit, 7 the pitch in Hz
 // below which the body gives less and less, 8 level in dB and
 // 9 how many dB low notes get more with each octave,
-// 10 how much of a period the tip may take at most. Then what leaves the instrument.
-breeds=pf_reserve(7*20); function breed(k,a,b,c,d,e,f,g,h,i,j,l) (mem_set_values(breeds+20*k,a,b,c,d,e,f,g,h,i,j,l););
-breed(0,0,1523,0.1557,0.4605,0.6567,0.005365,0.01224,34,14.1,3.185,0.3); mem_set_values(breeds+11,-0.9,-3.9,-2.8,-2.7,-11.0,-2.6,12.2,2.1,-2.3); // Clarinet.
-breed(1,0.6621,649.8,0.3649,0.5198,0.7783,0.06446,0.007524,960,10.47,6.033,0.42); mem_set_values(breeds+31,0.2,0.2,-0.5,-2.5,4.6,-1.2,1.0,-8.8,-3.5); // Oboe.
-breed(2,2.396,621.3,0.195,0.5844,1.001,0.1023,0.006043,960,16.28,8.846,0.3); mem_set_values(breeds+51,-0.4,-2.6,-5.3,-11.8,-2.4,1.1,7.3,3.7,4.1); // English Horn.
-breed(3,2.378,428,0.5685,0.4628,0.6,0.2499,0.01899,523,3.564,3.187,0.3); mem_set_values(breeds+71,2.2,8.8,-4.7,7.2,-4.4,-16.9,-10.9,2.4,2.9); // Bassoon.
-breed(4,1.617,3284,0.5892,0.4731,0.6025,0.0063,0.005317,40,5.974,-0.8547,0.42); mem_set_values(breeds+91,1.5,3.6,8.6,8.1,-1.5,-8.2,-9.3,-7.3,-4.1); // Alto Sax.
-breed(5,2.155,2463,0.5892,0.4731,0.6025,0.0063,0.005317,30,5.974,-0.8547,0.42); mem_set_values(breeds+111,1.5,5.1,11.1,5.9,-6.8,-9.2,-9.4,-5.8,-3.0); // Tenor Sax.
-breed(6,3.233,1642,0.5892,0.4731,0.6025,0.0063,0.005317,20,5.974,-0.8547,0.42); mem_set_values(breeds+131,3.6,8.6,8.1,-1.5,-8.2,-9.3,-7.3,-4.1,-3.0); // Baritone Sax.
+// 10 how much of a period the tip may take at most, 11 the drag on the body where it begins to give less: the lower, the
+// more it rings there, as double reeds do near 1 kHz. Then what leaves the instrument.
+breeds=pf_reserve(7*21); function breed(k,a,b,c,d,e,f,g,h,i,j,l,m) (mem_set_values(breeds+21*k,a,b,c,d,e,f,g,h,i,j,l,m););
+breed(0,0,1523,0.1557,0.4605,0.6567,0.005365,0.01224,34,15.27,1.809,0.3,1.414); mem_set_values(breeds+12,-0.9,-3.9,-2.8,-2.7,-11.0,-2.6,12.2,2.1,-2.3); // Clarinet.
+breed(1,1.584,602.5,0.223,0.6121,0.82,0.006168,0.0075,1400,13.82,9.336,0.3593,0.5); mem_set_values(breeds+33,-0.7,-1.4,-2.3,1.6,5.0,1.1,3.7,-4.4,-2.6); // Oboe.
+breed(2,2.475,394.9,0.2419,0.5786,0.9235,0.06022,0.006,1100,11.63,10.63,0.3065,0.5); mem_set_values(breeds+54,-1.0,-1.9,-1.0,-2.7,2.9,1.4,5.3,-2.0,-1.1); // English Horn.
+breed(3,3.6,285.9,0.5431,0.5068,0.5916,0.2191,0.016,560,0.3189,5.67,0.2806,0.7); mem_set_values(breeds+75,-5.0,6.7,-1.6,3.4,3.7,-5.5,-2.2,0.3,0.3); // Bassoon.
+breed(4,3.528,5022,0.3859,0.5978,0.7752,0.1208,0.005,220,4.386,0.8999,0.45,0.5); mem_set_values(breeds+96,2.7,5.4,8.3,14.2,7.4,3.1,-12.6,-18.7,-9.6); // Alto Sax.
+breed(5,2.228,3554,0.7266,0.4647,0.5572,0.01807,0.005,80,-0.2477,0.778,0.3718,0.5); mem_set_values(breeds+117,4.0,8.2,14.9,16.4,0.8,-8.6,-13.5,-14.3,-7.9); // Tenor Sax.
+breed(6,2.953,3000,0.9,0.4574,0.55,0.01835,0.005,120,1.427,1.619,0.3812,0.5); mem_set_values(breeds+138,3.0,5.5,11.6,8.1,1.6,3.2,-8.7,-16.1,-8.1); // Baritone Sax.
 usual=pf_reserve(7*3); mem_set_values(usual,50,0,40, 100,45,40, 75,45,35, 10,25,45, 40,35,40, 40,35,40, 40,35,40); // Attack, vibrato and tongue.
 was=-1; reed_pull=sqr(2*sin($pi*min(5900,0.2*srate)/srate)); reed_drag=0.4*sqrt(reed_pull);
 tongue_shut=pf_slew(0.002); tongue_free=1/(0.006*srate); rag_rate=60/srate;
@@ -72,8 +73,8 @@ function holes_turn(w,x) local(y) (
 );
 
 @slider
-b=breeds+20*slider9;
-slider9!=was ? (was=slider9; cone=0.001*srate*b[0]; wind_rush=b[6]; body_low=2*sin($pi*b[7]/srate); loud=pf_gain(b[8]); curve=b+11; wind_radiate(););
+b=breeds+21*slider9;
+slider9!=was ? (was=slider9; cone=0.001*srate*b[0]; wind_rush=b[6]; body_low=2*sin($pi*b[7]/srate); loud=pf_gain(b[8]); curve=b+12; wind_radiate(););
 
 @block
 wind_block(slider10,slider11,slider12);
@@ -97,7 +98,7 @@ loop(pipe_most,
     // The growl is an uneven rattle in the player's throat, some thirty times a second on every note.
     slit=w[117]*sqr(w[121])*(3-2*w[121]);
     w[112] ? (g[0]+=rag_rate*(air-g[0]); g[1]+=g[3]*(1+6*g[0])/srate; g[1]>=1 ? (g[1]-=1; g[2]=1+0.5*air;); slit*=max(0.05,1+w[112]*g[2]*sin(2*$pi*g[1])););
-    wind_air(w); press=w[116]*breath/(1-1.6*w[32]*(1-w[32])); // The lips hold the breath up while the fingers move.
+    wind_air(w); press=w[116]*breath/(1-0.8*w[32]*(1-w[32])); // The lips hold the breath up while the fingers move.
     // What comes back from the holes. The rest of it has left the instrument.
     short=period*(cone ? min(b[10],1/(1+period/cone)) : 0.5);
     w[26] ? w[26]+=layer_slew*(short-w[26]) : w[26]=short;
@@ -115,12 +116,12 @@ loop(pipe_most,
     cone ? pf_send(w+23,w[0]+path_size,w[123]-tip);
     pf_send(w+16,w[0],w[123]-back);
     // The body is too small for the slowest waves.
-    x=(x+back)*w[113]; w[124]+=body_low*w[125]; x-=w[124]+1.414*w[125]; w[125]+=body_low*x;
+    x=(x+back)*w[113]; w[124]+=body_low*w[125]; x-=w[124]+b[11]*w[125]; w[125]+=body_low*x;
     wind_out(w,x);
   );
   w+=pipe_size; g+=4;
 );
-wind_body(wind_slap); air_tick();
+wind_body(0); left+=wind_slap; right+=wind_slap; air_tick();
 level_out(left,right);
 
 @gfx 604 416
