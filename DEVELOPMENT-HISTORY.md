@@ -6,8 +6,10 @@
 
 - 楽器を「音の出し方」でまとめる案の最初の 2 つ。Bonbon Flute に Recorder、Ocarina、Shakuhachi、Pan Flute を、Bonbon Brass に Conch（法螺貝）と Didgeridoo を足した。どちらも元の計算のまま、違いは表の数値。元からある 5 種の音は変わらない。
 - 笛の違いは、息の流れが切り替わる鋭さ、片側への寄り、息の音の量と高さ、管の響き方、外へ出る音の曲線。Recorder と Ocarina は VCSL（CC0）、Shakuhachi と Pan Flute は FluidR3（CC BY 3.0）、Musyng Kite・FatBoy（CC BY-SA 3.0）の 3 つの音源の中央値に、倍音と息の量を合わせた。平均のずれは Recorder 6、Ocarina 5、Shakuhachi 5、Pan Flute 3 dB 前後。録音は測定だけに使い、同梱しない。
-- 新しい計算は Didgeridoo の口の響きだけ。録音は 280 Hz と 630 Hz あたりの倍音が飛び出していて、奏者の口の共鳴に当たる。帯域 2 つを `wind_band` で足し、Bell のつまみを母音（Vowel）にした。Tongue と Vibrato も母音を動かす。
-- 法螺貝は録音が手に入らなかった。広がり方がホルンに似るという公表の情報から、手で塞がないホルンに近い音にし、音の頭のずり上がりと息の音を多めにした。
+- 1 回目の試聴は Shakuhachi と Pan Flute の低音が合格。Recorder と Ocarina は息の音を足した。Ocarina の息は 500〜1500 Hz に集まるのに、共通の低域カットで削れていたので、息の下端も表の数値にした。
+- Pan Flute の高音は、目標に入れていた FluidR3 が高音まで息の少ない 1 つの録音の移調だった。高音は Musyng Kite と FatBoy だけに合わせ直し、息の音と奇数倍音を強くした。
+- Didgeridoo は「高い周波数のレゾナンスを動かすフィルターの音」という指摘どおりだった。録音では 700〜2800 Hz の帯域が 1 秒ほどかけて上下し、[口の共鳴の研究](https://www.phys.unsw.edu.au/jw/reprints/Tarnopolskyetal.pdf)の 1〜2 kHz とも合う。最初に口の響きと見た 280 Hz と 630 Hz は動かず、管の側だった。動く帯域は Vowel が中心、Tongue が音の頭の動き、Vibrato がゆっくりした上下を決める。
+- 法螺貝は録音が手に入らない。最初のホルンに近い音は「もっと野太く、息も多い」と不合格。低い帯域を広げ、息を増やし、1 周期ごとの唇の強さをばらつかせた。
 - Bonbon Flute のつまみは Brass と同じ並び（9 が Instrument、10〜12 が合奏）に変えた。以前の設定とは互換性がない。同梱曲とプリセットは移した。Shakuhachi の代わりだった Bamboo は外した。
 
 ## Cajon（2026-12-31）
