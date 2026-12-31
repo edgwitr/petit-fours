@@ -90,7 +90,7 @@ loop(pipe_most,
       w[115]=b[4]*(0.27+(0.13+0.006*slider1)*breath)*reach^2.8; w[116]=pf_soft(w[114]);
       // What the tongue lets go is a dark puff. A bright one would sound like a snare drum.
       // After that, the faster the breath, the higher it hisses.
-      w[117]=hush+bright*(1-exp(-w[5]*10))*min(1,0.2+1.6*breath); w[118]=(0.2+0.02*w[9])*sqrt(breath); w[119]=min(12,rapid*rapid); w[112]/=sqrt(rapid); w[120]=b[17]*min(1,rapid-1);
+      w[117]=hush+bright*(1-exp(-w[5]*10))*min(1,0.2+1.6*breath); w[118]=(0.2+0.02*w[9])*sqrt(breath); w[119]=rapid; w[121]=b[6]*(0.008+0.001*w[9])/rapid; w[112]/=sqrt(rapid); w[120]=b[17]*min(1,0.5*(rapid-1));
     );
     q=w+16;
     back=pf_path(q,w[0],period-w[14],period);
@@ -99,7 +99,7 @@ loop(pipe_most,
     s1=sin(turn); c1=cos(turn); s2=2*s1*c1; c2=1-2*s1*s1;
     curl=j[1]*s2+j[2]*c2+j[3]*(s1*c2+c1*s2)+j[4]*(c1*c2-s1*s2)+2*j[5]*s2*c2;
     // The flow switches sides once a period, and spends longer on one side of the edge.
-    swing=s1+w[120]*(s1*c2+c1*s2)+b[5]*curl+w[115]*(-0.6282*s2-0.7781*c2)+b[6]*(0.008+0.001*w[9])*w[23];
+    swing=s1+w[120]*(s1*c2+c1*s2)+b[5]*curl+w[115]*(-0.6282*s2-0.7781*c2)+w[121]*w[23];
     wave=back+w[15]*breath*(pf_soft(w[113]*swing+w[114])-w[116]);
     pf_send(q,w[0],wave);
     // The breath is heard as strongly against a soft note as against a loud one. Its burst has a ceiling.
