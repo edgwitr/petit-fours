@@ -60,7 +60,7 @@ function brass_shape() (
   kind==1 ? (mouth=0.4; glint=1.9; quick=3200; gate=500; shine=0.67; mem_set_values(curve,-17,-19,-23,-10.5,-15.5,-35,-53,-57,-60);) :
   kind==2 ? (mouth=0.9; glint=0.86; quick=1900; gate=340; shine=0.9; hand=9; mem_set_values(curve,-52.5,-43.5,-43.5,-15.5,-22.5,-25.5,-49.5,-45.5,-50.5);) :
   kind==3 ? (mouth=0.6; glint=0.29; quick=1030; gate=260; shine=2.4; mem_set_values(curve,-22.9,-11.9,-11.4,-21.6,-37,-36.5,-35,-29.3,-26);) :
-  kind==4 ? (mouth=0.3; glint=0.2; quick=2200; gate=420; shine=0.12; rush_level=0.9; rough=0.5; scoop=0.06; hand=6; hand_hz=600; wind_drift=6; wind_bend=0.03; mem_set_values(curve,-14,-7,-4,-7,-19,-32,-44,-52,-58);) :
+  kind==4 ? (mouth=0.3; glint=0.2; quick=2200; gate=420; shine=0.07; rush_level=0.9; rough=0.5; scoop=0.06; hand=6; hand_hz=600; wind_drift=6; wind_bend=0.03; mem_set_values(curve,-19,-12,-9,-12,-24,-37,-49,-57,-63);) :
             (mouth=0.4; glint=0.3; quick=3000; gate=700; shine=0.1; vowel=4; wind_ring=30; rush_level=0.15; rough=0.1; mem_set_values(curve,6,-8,-6,-11,-27,-23,-6,0,-6););
   wind_rush=rush_level; wind_scoop=scoop;
   edge_low=pf_lowpass(1500*mouth); edge_high=pf_lowpass(4000*mouth); glint_low=pf_lowpass(2500*mouth); glint_high=pf_lowpass(12000*mouth);
