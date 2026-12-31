@@ -39,7 +39,7 @@ unrest=0.1; wind_chiff=9; one_pipe=1; wind_drift=0.8; wind_init(1,1,0.2); swell=
 edges=pf_reserve(16); memset(edges,0,16); // Left edge and glint, then right.
 spread=pf_reserve(10); memset(spread,0,10); late=tan($pi*1000/srate); late=(late-1)/(late+1);
 vibrato_swell=0.06; vibrato_cents=12;
-curve=pf_reserve(9); kind=-1; vowels=pf_reserve(12*pipe_most); memset(vowels,0,12*pipe_most);
+curve=pf_reserve(9); kind=-1; vowels=pf_reserve(16*pipe_most); memset(vowels,0,16*pipe_most);
 usual=pf_reserve(6*3); mem_set_values(usual,50,25,45, 55,20,45, 65,0,30, 60,0,40, 120,15,30, 60,30,60); // Attack, vibrato and tongue.
 
 // Every note is a fortissimo behind a door. The lips always make the same bright wave, and the breath
@@ -48,18 +48,20 @@ usual=pf_reserve(6*3); mem_set_values(usual,50,25,45, 55,20,45, 65,0,30, 60,0,40
 // front that breaks on its way (glint), how fast the lips open (quick), where the door stands (gate), how loud that
 // front is (shine), and what the tube and the bell let out. A wide bell shines lower. Then come the breath that is
 // heard (rush), how unevenly the lips beat (rough) and how far below its pitch a note starts (scoop).
-// A conch has no cup to hold the lips, so they beat the most unevenly and leak the most breath.
+// A conch has no cup to hold the lips, and the player forces them away from the few notes the shell would give by itself. So the
+// breath comes before the tone, the pitch drags and shakes, and every other beat falls weaker, now more, now less.
 // The horn is closed by a hand and points backwards: inside it blares like the others, and that blare is heard from the wall behind.
-// A didgeridoo has no bell. The pipe itself favours two bands. Above them the player's mouth rings, `vowel` strong, and
-// the tongue moves that band between about 700 and 2800 Hz.
+// A didgeridoo has no bell. The pipe favours the fourth and the ninth partial and has small bumps of its own above
+// them, all of which stand still. The player's mouth rings before the breath reaches the pipe, `vowel` strong. The tongue moves
+// that band between about 700 and 2800 Hz, and it takes a little from both of its sides.
 function brass_shape() (
-  kind=slider9; hand=vowel=rough=0; rush_level=0.03; scoop=0.01;
+  kind=slider9; hand=vowel=rough=wind_bend=0; hand_hz=540; wind_drift=0.8; wind_ring=5; rush_level=0.03; scoop=0.01;
   kind==0 ? (mouth=1; glint=2; quick=4900; gate=1000; shine=0.49; mem_set_values(curve,-15,-14,-12.5,-10.5,-9.5,-9,-17,-25,-30);) :
   kind==1 ? (mouth=0.4; glint=1.9; quick=3200; gate=500; shine=0.67; mem_set_values(curve,-17,-19,-23,-10.5,-15.5,-35,-53,-57,-60);) :
   kind==2 ? (mouth=0.9; glint=0.86; quick=1900; gate=340; shine=0.9; hand=9; mem_set_values(curve,-52.5,-43.5,-43.5,-15.5,-22.5,-25.5,-49.5,-45.5,-50.5);) :
   kind==3 ? (mouth=0.6; glint=0.29; quick=1030; gate=260; shine=2.4; mem_set_values(curve,-22.9,-11.9,-11.4,-21.6,-37,-36.5,-35,-29.3,-26);) :
-  kind==4 ? (mouth=0.3; glint=0.4; quick=2600; gate=560; shine=0.5; rush_level=0.6; rough=0.5; scoop=0.035; mem_set_values(curve,-10,-4,-4,-11,-20,-26,-32,-37,-42);) :
-            (mouth=0.4; glint=0.3; quick=3000; gate=700; shine=0.1; vowel=6; rush_level=0.15; rough=0.1; mem_set_values(curve,1,-24,-25,-25,-27,-25,-21,-13,-13););
+  kind==4 ? (mouth=0.3; glint=0.4; quick=3600; gate=800; shine=0.3; rush_level=0.6; rough=0.5; scoop=0.06; hand=9; hand_hz=950; wind_drift=6; wind_bend=0.07; mem_set_values(curve,-14,-12,-11,-8,-14,-20,-28,-34,-40);) :
+            (mouth=0.4; glint=0.3; quick=3000; gate=700; shine=0.1; vowel=4; wind_ring=30; rush_level=0.15; rough=0.1; mem_set_values(curve,6,-8,-6,-11,-27,-23,-6,0,-6););
   wind_rush=rush_level; wind_scoop=scoop;
   edge_low=pf_lowpass(1500*mouth); edge_high=pf_lowpass(4000*mouth); glint_low=pf_lowpass(2500*mouth); glint_high=pf_lowpass(12000*mouth);
   wind_radiate();
@@ -111,17 +113,18 @@ loop(pipe_most,
       vowel ? (
         // Bell is the vowel. A tongued note throws the mouth open from low to high within a fifth of a second and lets it
         // sink back for a second or two. Vibrato keeps it going up and down, slower than the pitch.
-        g=vowels+12*(w-pipes)/pipe_size; k=0.02*(w[10]-50)+w[6]*(2.4*exp(-1.3*w[5])-4.8*exp(-12*w[5]))+0.15*w[40]+2.5*w[8]*sin(5*w[5]);
-        g[0]=2*sin($pi*280/srate); g[4]=2*sin($pi*630/srate); g[1]=g[5]=2; g[8]=2*sin($pi*min(0.2*srate,1300*2^max(-1.2,min(1.4,k)))/srate); g[9]=vowel;
+        g=vowels+16*(w-pipes)/pipe_size; k=0.02*(w[10]-50)+w[6]*(2.4*exp(-1.3*w[5])-4.8*exp(-12*w[5]))+0.15*w[40]+2.5*w[8]*sin(5*w[5]);
+        g[0]=2*sin(4*$pi/period); g[1]=4; g[4]=2*sin(9*$pi/period); g[5]=3.5; g[8]=g[12]=2*sin($pi*min(0.2*srate,1300*2^max(-1.2,min(1.4,k)))/srate); g[9]=vowel; g[13]=-0.4;
       );
     );
     q=w+16; back=0.45*wind_end(w,wind_return(w,0.998*period-w[14]));
-    w[11]<w[117] ? w[116]=rough*air; w[117]=w[11];
-    wave=back+(1+w[116])*breath*w[113]*(exp(w[112]*(cos(turn)-1))-w[114]);
-    rush=wind_air(w); pf_send(q,w[0],wave+0.3*rush);
+    w[11]<w[117] ? (w[118]=1-w[118]; w[116]=rough*((0.3+2*exp(-6*w[5]))*air-w[118]*max(0,min(1.6,0.9+0.5*w[40]))););
+    w[117]=w[11];
+    wave=(1+w[116])*breath*w[113]*(exp(w[112]*(cos(turn)-1))-w[114]); rush=wind_air(w);
+    vowel ? (g=vowels+16*(w-pipes)/pipe_size; wave+=rush; rush=0; wave+=wind_band(g+8,wave,0.2)+wind_band(g+12,wave,1.2););
+    wave+=back; pf_send(q,w[0],wave+0.3*rush);
     wave=wind_door(w,w+21,wave);
-    // The breath goes through the mouth as well.
-    vowel ? (wave+=rush; g=vowels+12*(w-pipes)/pipe_size; wave+=wind_band(g,wave,0.17)+wind_band(g+4,wave,0.12)+wind_band(g+8,wave,0.14););
+    vowel ? wave+=wind_band(g,wave,0.1)+wind_band(g+4,wave,0.04);
     wind_out(w,1.6*wave+rush);
     shock_l+=w[42]*wave; shock_r+=w[43]*wave;
   );

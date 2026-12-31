@@ -39,18 +39,19 @@ wind_unlike=1; unrest=0.15; wind_drift=0.5; wind_init(1,1,0.1);
 // What sets the instruments apart: 0 how sharply the jet switches sides and 1 how much more so with the breath,
 // 2 how far it leans to one side and 3 how much further with the breath, 4 how far it jumps towards the octave,
 // 5 how much it curls, 6 its hiss, 7 the breath beside the tone, 8 the puff of the tongue, 9 top of the breath in Hz,
-// 10 how much the pipe rings and 11 up to where, 12 how fast it speaks, 13 swell and 14 cents of the vibrato, 15 bottom of the breath in Hz. Then what leaves it.
-breeds=pf_reserve(5*25); function breed(k,a,b,c,d,e,f,g,h,i,j,l,m,n,o,q,s) (mem_set_values(breeds+25*k,a,b,c,d,e,f,g,h,i,j,l,m,n,o,q,s););
-breed(0,0.5,2,0.26,0.55,1,0.04,1,0.047,90,9000,0.55,7000,0.45,0.5,24,900);
-mem_set_values(breeds+16,-32,-22,-1.3,-2.4,-2.3,-6.9,-12.3,-14.2,-16);
-breed(1,1.89,2.53,-0.0739,0.437,0,0.0135,1.28,0.11,60,4500,0.587,2000,0.8,0.15,20,600);
-mem_set_values(breeds+41,-32,-22,-15.3,-5.3,0.3,-9.2,-8.6,-21.8,-21.5);
-breed(2,0.44,0,-0.0893,0.133,0,0.00308,0.0919,0.06,20,2600,0.1,2000,0.8,0.2,20,300);
-mem_set_values(breeds+66,-32,-22,-9.9,6.4,3.0,6.4,4.5,8.6,-7.1);
-breed(3,0.42,1.69,-0.0321,0.6,0,0.0516,0.785,0.246,120,6700,0.159,3500,0.6,0.5,35,900);
-mem_set_values(breeds+91,-32,-22,-8.1,-2.4,-3.6,1.1,-5.2,-1.6,-11.1);
-breed(4,1.63,1.86,-0.202,0.26,0,0.0131,4,0.133,100,2800,0.424,3300,0.8,0.4,20,2500);
-mem_set_values(breeds+116,-32,-22,-13.3,-9.8,-9.9,-0.3,-3.0,6.3,-10.4);
+// 10 how much the pipe rings and 11 up to where, 12 how fast it speaks, 13 swell and 14 cents of the vibrato, 15 bottom of the breath in Hz,
+// 16 how much more the jet of a short pipe hisses and snaps, since its player has to blow faster. Then what leaves it.
+breeds=pf_reserve(5*26); function breed(k,a,b,c,d,e,f,g,h,i,j,l,m,n,o,q,s,u) (mem_set_values(breeds+26*k,a,b,c,d,e,f,g,h,i,j,l,m,n,o,q,s,u););
+breed(0,0.5,2,0.26,0.55,1,0.04,1,0.047,90,9000,0.55,7000,0.45,0.5,24,900,0);
+mem_set_values(breeds+17,-32,-22,-1.3,-2.4,-2.3,-6.9,-12.3,-14.2,-16);
+breed(1,1.89,2.53,-0.0739,0.437,0,0.0135,1.28,0.11,60,4500,0.587,2000,0.8,0.15,20,600,0);
+mem_set_values(breeds+43,-32,-22,-15.3,-5.3,0.3,-9.2,-8.6,-21.8,-21.5);
+breed(2,0.44,0,-0.0893,0.133,0,0.00308,0.0919,0.00624,20,4900,0.1,2000,0.8,0.2,20,900,0);
+mem_set_values(breeds+69,-32,-22,-9.9,6.4,3.0,6.4,4.5,8.6,-7.1);
+breed(3,0.42,1.69,-0.0321,0.6,0,0.0516,0.785,0.246,120,6700,0.159,3500,0.6,0.5,35,900,0);
+mem_set_values(breeds+95,-32,-22,-8.1,-2.4,-3.6,1.1,-5.2,-1.6,-11.1);
+breed(4,1.63,1.86,-0.202,0.26,0,0.0131,4,0.133,100,2800,0.424,3300,0.8,0.4,20,2500,0.85);
+mem_set_values(breeds+121,-32,-22,-13.3,-9.8,-9.9,-0.3,-3.0,6.3,-10.4);
 usual=pf_reserve(5*3); mem_set_values(usual,60,50,35, 30,15,40, 40,20,25, 70,60,50, 40,35,50); // Attack, vibrato and tongue.
 // Breath hisses up to the top of hearing. Every player's jet moves on its own.
 hush=pf_lowpass(1800); jet=pf_reserve(6*pipe_most); memset(jet,0,6*pipe_most);
@@ -58,10 +59,10 @@ quiver=wind_pace(pf_lowpass(5)); quiver_gain=sqrt(6/quiver);
 hiss=pf_lowpass(2500); was=-1;
 
 @slider
-b=breeds+25*slider9;
+b=breeds+26*slider9;
 slider9!=was ? (
   was=slider9; wind_rush=b[7]; wind_chiff=b[8]; bright=pf_lowpass(b[9])-hush; vibrato_swell=b[13]; vibrato_cents=b[14];
-  curve=b+16; thin=pf_lowpass(b[15]); wind_radiate();
+  curve=b+17; thin=pf_lowpass(b[15]); wind_radiate();
 );
 
 @block
@@ -84,11 +85,11 @@ loop(pipe_most,
       k=0; loop(6,j[k]+=quiver*(pf_noise()*quiver_gain-j[k]); k+=1;);
       // The harder a low note is blown, the more the jet leans towards the octave above it.
       reach=500/(w[2]*srate); w[112]=1/reach^0.25; reach=sqrt(reach);
-      w[113]=(b[0]+b[1]*breath)*sqrt(reach); w[114]=(0.012*(w[10]-50)+b[2]+b[3]*breath)*reach^0.8*(1+0.15*wind_lips(w))+0.06*j[0];
+      rapid=max(1,w[2]*srate/330)^b[16]; w[113]=(b[0]+b[1]*breath)*sqrt(reach)*rapid; w[114]=(0.012*(w[10]-50)+b[2]+b[3]*breath)*reach^0.8*(1+0.15*wind_lips(w))+0.06*j[0];
       w[115]=b[4]*(0.27+(0.13+0.006*slider1)*breath)*reach^2.8; w[116]=pf_soft(w[114]);
       // What the tongue lets go is a dark puff. A bright one would sound like a snare drum.
       // After that, the faster the breath, the higher it hisses.
-      w[117]=hush+bright*(1-exp(-w[5]*10))*min(1,0.2+1.6*breath); w[118]=(0.2+0.02*w[9])*sqrt(breath);
+      w[117]=hush+bright*(1-exp(-w[5]*10))*min(1,0.2+1.6*breath); w[118]=(0.2+0.02*w[9])*sqrt(breath); w[119]=min(12,rapid*rapid); w[112]/=sqrt(rapid);
     );
     q=w+16;
     back=pf_path(q,w[0],period-w[14],period);
@@ -103,7 +104,7 @@ loop(pipe_most,
     // The breath is heard as strongly against a soft note as against a loud one. Its burst has a ceiling.
     air_dark=w[117]; rush=pf_soft(w[118]*wind_air(w)); w[26]+=thin*(rush-w[26]); rush-=w[26];
     // The open holes send out a high tone better than a low one.
-    wind_out(w,(wave+rush*(1+0.5*swing))*min(1,3*breath)*w[112]);
+    wind_out(w,(wave+w[119]*rush*(1+0.5*swing))*min(1,3*breath)*w[112]);
   );
   w+=pipe_size;
 );

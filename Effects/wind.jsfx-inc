@@ -12,12 +12,13 @@
 // wind_shares=1 when a new key takes only its share of the players and older keys keep the rest. One player
 // alone then plays each key by itself, except where wind_shift is set. wind_struck=1 when a note is one
 // blow and rings by itself, so nobody stays with its key. wind_apart, 0 to 1, is how far apart the players then start.
+// wind_bend is how many seconds the lips take to drag a slur to its new note, 0 when the fingers do it at once.
 // wind_rest is how many samples were silent before the last key.
 // pipe_most is how many notes may sound, wind_modes how many modes the body has.
 // wind_players share the keys, wind_loose in percent says how far apart they are, wind_width how wide they sit.
 @init
 hand=0; hand_hz=540;
-wind_scoop=wind_hold=wind_rush=wind_chiff=wind_keys=one_pipe=wind_loose=wind_width=wind_unlike=wind_ground=wind_shares=wind_struck=wind_shift=0; wind_apart=1; wind_players=1; pipe_most=16; wind_modes=58;
+wind_scoop=wind_hold=wind_rush=wind_chiff=wind_keys=one_pipe=wind_loose=wind_width=wind_unlike=wind_ground=wind_shares=wind_struck=wind_shift=wind_bend=0; wind_apart=1; wind_ring=5; wind_players=1; pipe_most=16; wind_modes=58;
 // Pipe: 0 line, 1 stamp, 2 pitch, 3 breath, 4 seconds since the note, 5 seconds since
 // the tongue, 6 tongue, 7 vibrato phase, 8 vibrato, 9 second knob, 10 third knob,
 // 11 place in the period, 12 written or automatic breath, 13 loss, 14 loss delay, 15 what the loss takes at the played pitch.
@@ -55,11 +56,12 @@ function wind_init(lines,factor,room) local(i,w,n) (
 );
 // The body of a wind instrument is a smooth radiation curve in octaves from 60 Hz.
 // The modes overlap and share one sign, so they add up instead of cancelling.
+// wind_ring says how sharply they stand out: 5 is smooth, 20 gives a pipe with its own bumps.
 // A hand in the bell shuts it and leaves one narrow peak, `hand` dB high.
 function wind_radiate() local(k,hz,wide,turn,gain) (
   k=0; hz=70;
   loop(board_modes,
-    wide=$pi*hz/5;
+    wide=$pi*hz/wind_ring;
     turn=$pi/4+max(0,min(1,log(hz/250)/log(8)))*1.2*(2*scatter(k,4)-1); gain=hz<0.45*srate ? wide/srate*10^((curve_at(curve,hz)+hand*exp(-8.4*log(hz/hand_hz)^2))/20) : 0;
     board_mode(k,min(hz,0.47*srate),8.686*wide,gain,turn);
     hz*=1.1; k+=1;
@@ -186,7 +188,7 @@ function wind_play(w) local(p,ch,goal,dt,puff,rate,settle) (
   w[108]=w[5]<0.25 && w[32]==0 ? goal*exp(-w[5]*25) : 0;
   w[109]=min(1,8*goal)*sqrt(goal)*(1+wind_chiff*w[6]*exp(-w[5]*28)*(w[31] ? 0.4 : 1));
   // In a slur the lips stay with the old note until the pipe changes over.
-  w[103]=w[32]>0.5 && w[4]<w[5] ? 0 : (one_pipe && w[32]>0 ? wind_pace(4*layer_slew) : wind_lead)*(pf_pitch(p)*(1+w[53]-w[39]*exp(-w[4]*22)+0.0006*vibrato_cents*w[105]+0.0012*wind_drift*(w[40]+w[41]))-w[2])/wind_step;
+  w[103]=w[32]>0.5 && w[4]<w[5] ? 0 : (wind_bend ? wind_pace(pf_slew(wind_bend)) : one_pipe && w[32]>0 ? wind_pace(4*layer_slew) : wind_lead)*(pf_pitch(p)*(1+w[53]-w[39]*exp(-w[4]*22)+0.0006*vibrato_cents*w[105]+0.0012*wind_drift*(w[40]+w[41]))-w[2])/wind_step;
   p[0]==4 && w[3]<0.0004 ? p[0]=0;
 );
 // Sets breath, period, air (noise), shake (where the vibrato swings, -1 to 1), turn (the angle inside the period) and
