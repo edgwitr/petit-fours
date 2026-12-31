@@ -30,7 +30,7 @@ Drum の統合で、違いを数値の表 1 枚にすれば、計算を増やさ
 | まとまり | 今ある楽器 | 足せそうな楽器 |
 | --- | --- | --- |
 | 笛（息が縁に当たる） | Flute（Flute、Recorder、Ocarina、尺八、Pan Flute） | 篠笛、ケーナ。Piccolo は Flute の高い音域で足りる |
-| リード（葦が開閉する） | Clarinet、Oboe、Saxophone | Bassoon、English Horn、篳篥 |
+| リード（葦が開閉する。[調整の表](Reed.md)） | Clarinet、Oboe、Saxophone | Bassoon、English Horn、篳篥 |
 | 唇（バジング） | Brass（Trumpet、Trombone、Tuba、Horn、法螺貝、Didgeridoo） | Alphorn |
 | 弾く弦 | Guitar、Electric、Bass、Harp、Harpsichord | Ukulele、箏、三味線、Banjo |
 | 叩く金属の板 | Hat、Cymbal | Gong、Splash、China |
