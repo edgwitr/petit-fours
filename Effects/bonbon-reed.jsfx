@@ -32,49 +32,62 @@ in_pin:none
 out_pin:Left
 out_pin:Right
 
-// A reed shuts once in a period, and the pipe decides for how long. A cone lacks its tip, and the reed stays shut
-// for as long as a trip through that tip would take: the same time on every note. In a cylinder closed at one end
-// the wave comes back after half a period, so the reed is shut as long as it is open and the even partials vanish.
+// A reed closes against the mouthpiece as the pipe pulls on it. It feels the long pipe and, beside it, a short one as long
+// as the tip that a cone lacks. Both return the wave inverted, so all partials sound and the pressure drops once a period
+// for as long as a trip through the tip. A cylinder lacks nothing: it is its own second pipe, and the wave comes back
+// after half a period, so the even partials stay weak.
 @init
-wind_unlike=0.7; unrest=0.05; wind_drift=0.3; one_pipe=1; wind_init(1,1,0.2);
-// What sets the instruments apart: 0 how long the reed is shut in ms, below zero how much it falls short of half a period,
-// 1 how many ms it takes to open, 2 where the door of a middling breath stands in Hz, 3 how far the breath moves it,
-// 4 how far a low note opens it, 5 level in dB, 6 more of it for each octave and 7 for each doubling of the breath,
-// 8 its hiss, 9 the burst of the tongue, 10 swell and 11 cents of the vibrato, 12 how far that opens the door,
-// 13 how much the colour changes from key to key, 14 how far below its pitch a note starts, 15 the slap of its pads,
-// 16 height in dB and 17 place in Hz of the hump that stands still, 18 how fast it speaks. Below 19 Hz the edge of a note is there at
-// once while its ground takes a while to fill the horn. Then what leaves the instrument.
-breeds=pf_reserve(7*29); function breed(k,a,b,c,d,e,f,g,h,i,j,l,m,n,o,q,s,u,v,x,y) (mem_set_values(breeds+29*k,a,b,c,d,e,f,g,h,i,j,l,m,n,o,q,s,u,v,x,y););
-breed(0,-0.0564,0.188,10947,2.68,0.583,-35.8,1.11,13.3,0.00493,20,0.12,8,0.3,0.1,0.007,0.03,6.97,1192,0.4,0); mem_set_values(breeds+20,-20.5,-7.4,6.7,21.2,14.0,4.4,-2.0,2.0,5.9); // Clarinet.
-breed(1,0.522,0.473,5378,0.577,0.947,-16.5,-2.04,9.26,0.00356,6,0.5,18,0.4,0,0.004,0.05,12.4,1489,1,0); mem_set_values(breeds+49,2.0,-7.1,-15.1,-17.5,-7.7,3.3,8.2,3.6,-0.2); // Oboe.
-breed(2,0.42,0.481,5086,0.194,-0.294,-21.9,-3.03,9,0.005,6,0.45,18,0.4,0.1,0.004,0.05,16.9,1178,1,0); mem_set_values(breeds+78,-9.6,-7.3,-5.5,-5.1,-2.2,6.6,14.0,19.3,25.3); // English Horn.
-breed(3,0.428,0.137,2038,0.736,0.456,-16.8,-5,5.71,0.00114,6,0.3,15,0.4,0.15,0.004,0.06,20,657,0.8,110); mem_set_values(breeds+107,-40.3,-24.1,-14.9,-7.2,-6.6,0.0,6.7,14.3,18.8); // Bassoon.
-breed(4,0.05,0.355,3338,1.53,0.352,-5.63,-3.39,9.42,0.0238,8,0.15,30,3.3,0.23,0.004,0.08,9.89,441,1,230); mem_set_values(breeds+136,7.4,5.8,4.0,1.6,-0.8,-6.9,-12.0,-12.5,-9.2); // Alto Sax.
-breed(5,0.298,0.103,3872,1.67,0.291,-22.7,-3.48,9.23,0.00662,8,0.15,30,3.3,0.23,0.004,0.05,20,456,1,172); mem_set_values(breeds+165,15.9,10.5,4.2,-4.4,-8.5,0.6,8.2,12.2,14.5); // Tenor Sax.
-breed(6,0.0521,1.5,4788,1.94,0.0965,-1.46,-2.03,9.99,0.012,8,0.15,30,3.3,0.23,0.004,0.03,0,350,1,115); mem_set_values(breeds+194,-0.8,2.0,-0.5,-7.4,-14.7,-10.6,-8.0,6.0,18.2); // Baritone Sax.
+unrest=0; wind_drift=0.2; one_pipe=1; wind_init(2,1,0.2);
+// What sets the instruments apart: 0 the missing tip in ms, 0 for a cylinder, 1 where the door of the bell stands in Hz, 2 how far the
+// breath moves it and 3 how far a low note opens it, 4 the hiss and 5 its burst under the tongue, 6 swell and 7 cents of the vibrato,
+// 8 how far that opens the door, 9 how much the colour changes from key to key, 10 how far below its pitch a note starts and
+// 11 how much breath it holds back there, 12 the slap of the pads, 13 Hz below which the ground of a note fills the horn slowly,
+// 14 how unsteady the breath is, 15 level in dB, 16 height in dB and 17 place in Hz of a hump that stands still. Then what leaves the instrument.
+breeds=pf_reserve(7*27); function breed(k,a,b,c,d,e,f,g,h,i,j,l,m,n,o,q,s,u,v) (mem_set_values(breeds+27*k,a,b,c,d,e,f,g,h,i,j,l,m,n,o,q,s,u,v););
+breed(0,0,0,0,0,0.007,40,0.12,8,0,0,0.007,0.35,0.09,0,0.1,0,0,540); mem_set_values(breeds+18,-5,-3,1,3,5,9,10,6,4); // Clarinet.
+breed(1,0.45,6000,1.2,0.3,0.002447,8,0.5,18,0.5,0,0.004,-0.1,0.05,0,0.03,2.486,15.4,1517); mem_set_values(breeds+45,-37.3,-33.7,-27.4,-14.0,6.8,-10.5,10.0,1.3,5.7); // Oboe.
+breed(2,0.7,6000,1.2,0.3,0.003282,8,0.45,18,0.5,0.1,0.004,-0.1,0.05,0,0.03,6.894,12,950); mem_set_values(breeds+72,-38.4,-29.3,-12.6,-17.2,-2.9,0.2,7.5,1.2,10.0); // English Horn.
+breed(3,1.4,5000,1.2,0.3,0.000774,8,0.3,15,1,0.15,0.004,-0.1,0.03,110,0.05,14.07,8,550); mem_set_values(breeds+99,-40.0,-40.0,-27.4,-12.3,-2.0,-24.3,-14.9,-1.0,10.0); // Bassoon.
+breed(4,0.82,13500,2,0,0.0065,8,0.15,30,2.5,0.23,0.004,-0.1,0.3,230,0.05,0,0,540); mem_set_values(breeds+126,0,0,-1,11,4,11,4,-16,-13); // Alto Sax.
+breed(5,1.0933,13500,2,0,0.0046,8,0.15,30,2.5,0.23,0.004,-0.1,0.3,172.5,0.05,0,0,540); mem_set_values(breeds+153,8,-1,-6,13,-13,12,1,13,4); // Tenor Sax.
+breed(6,1.64,13500,2,0,0.00283,8,0.15,30,2.5,0.23,0.004,-0.1,0.3,115,0.05,0,0,540); mem_set_values(breeds+180,-12,-3,2,-6,-10,16,14,-3,-2); // Baritone Sax.
 usual=pf_reserve(7*3); mem_set_values(usual,60,0,40, 30,45,40, 40,45,35, 40,25,45, 20,35,40, 20,35,40, 20,35,40); // Attack, vibrato and tongue.
-was=-1; rag_rate=60/srate; rough_rate=pf_lowpass(300);
-// The throat of each player: 0 wander and 1 place of the growl, 2 its strength, 3 its grit, 4 its pace. 7 ground of the note. 8..11 and 12..15 are
-// two bands that the fingering favours or holds back, 16..19 where their pace and gain are heading.
-throats=pf_reserve(20*pipe_most); memset(throats,0,20*pipe_most); g=throats;
-loop(pipe_most,g[1]=rand(1); g[2]=1; g[4]=31*(1+0.06*gauss()); g+=20;); throats[4]=31;
+was=-1; reed=pf_lowpass(3600); reed_lag=0.39+0.000033*srate; haze_low=pf_lowpass(1600); rag_rate=60/srate; rough_rate=pf_lowpass(300);
+// The throat of each player: 0 wander and 1 place of the growl, 2 its strength, 3 its grit, 4 its pace, 5 low part of the hiss,
+// 7 ground of the note. 8..11 and 12..15 two bands that the fingering favours or holds back, 16..19 where their pace and gain are heading. 20..23 the door.
+throats=pf_reserve(24*pipe_most); memset(throats,0,24*pipe_most); g=throats;
+loop(pipe_most,g[1]=rand(1); g[2]=1; g[4]=31*(1+0.06*gauss()); g+=24;); throats[4]=31;
 // Every key opens other holes, so no two neighbours have the same colour. A key always has its own.
 function finger(g,key,hz) (
-  g[16]=2*sin($pi*min(0.2*srate,hz*2^(1+1.3*scatter(key,0)))/srate); g[17]=10^((2*scatter(key+40,0)-1)*b[13])-1;
-  g[18]=2*sin($pi*min(0.2*srate,hz*2^(2.4+1.3*scatter(key+80,0)))/srate); g[19]=10^((2*scatter(key+120,0)-1)*b[13])-1;
+  g[16]=2*sin($pi*min(0.2*srate,hz*2^(1+1.3*scatter(key,0)))/srate); g[17]=10^((2*scatter(key+40,0)-1)*b[9])-1;
+  g[18]=2*sin($pi*min(0.2*srate,hz*2^(2.4+1.3*scatter(key+80,0)))/srate); g[19]=10^((2*scatter(key+120,0)-1)*b[9])-1;
+);
+// The open holes of a cylinder throw slow waves back into the pipe and let those faster than hz out, with two poles. Slots 19, 23, 24
+// are the filter, 25 and 26 its memory. As in wind_loss, 14 is the delay at the played pitch, 15 the pace of the reed.
+function holes_set(w,hz) local(c,s,g,a,b,d) (
+  c=2*$pi*min(0.45,hz/srate); s=0.806*sin(c); c=cos(c); g=1/(1+s);
+  w[19]=0.5*(1-c)*g; w[23]=-2*c*g; w[24]=(1-s)*g;
+  // The numerator is 1+z in square: its delay is one sample.
+  c=2*$pi/period; a=1+w[23]*cos(c)+w[24]*cos(2*c); b=-w[23]*sin(c)-w[24]*sin(2*c);
+  d=atan2(b,a); w[14]=1+d/c;
+  // Lips that hold a high note let the reed follow it.
+  w[15]=pf_lowpass(max(2750,2.5*srate*w[2]));
+);
+function holes_turn(w,x) local(y) (
+  y=w[19]*x+w[25]; w[25]=2*w[19]*x-w[23]*y+w[26]; w[26]=w[19]*x-w[24]*y; y;
 );
 
 @slider
-b=breeds+29*slider9;
+b=breeds+27*slider9;
 slider9!=was ? (
-  was=slider9; wind_rush=b[8]; wind_chiff=b[9]; vibrato_swell=b[10]; vibrato_cents=b[11]; wind_scoop=b[14]; wind_keys=b[15];
-  wind_ground=6.1*b[19]; ground_rate=pf_lowpass(wind_ground);
-  curve=b+20; hand=b[16]; hand_hz=b[17]; wind_radiate();
+  was=slider9; cone=0.001*srate*b[0]; size=b[0]/0.82; wind_unlike=cone ? 0.7 : 0; shiver_gain=b[14]*sqrt(6/shiver_rate);
+  wind_rush=b[4]; wind_chiff=b[5]; vibrato_swell=b[6]; vibrato_cents=b[7]; wind_scoop=b[10]; wind_hold=b[11]; wind_keys=b[12];
+  wind_ground=b[13]<200 ? 6.1*b[13] : 0; ground_rate=pf_lowpass(wind_ground); loud=pf_gain(b[15]);
+  curve=b+18; hand=b[16]; hand_hz=b[17]; wind_radiate();
 );
 
 @block
 wind_block(slider10,slider11,slider12);
-wind_rise*=b[18];
 
 @sample
 level_sample(); wind_begin_sample();
@@ -82,37 +95,80 @@ w=pipes; g=throats;
 loop(pipe_most,
   w[56] ? (
     wind_tick(w) ? (
-      wind_new ? finger(g,w[57],pf_pitch(w+56)*srate);
-      wind_players>1 && wind_ground ? wind_leads(w);
-      // How much of the period the reed is shut, and how steeply it opens: always equally fast.
-      x=0.001*srate*b[0]; shut=x<0 ? max(0.05,0.5+x/period) : min(0.4,1/(0.6+period/x));
-      w[112]=1-2*shut; w[113]=min(400,1000*period/(b[1]*srate*sin($pi*shut))); w[114]=cos($pi*shut);
-      // The jaw that makes the vibrato opens and shuts the tone.
-      x=period*440/srate;
-      wind_door_set(w,b[2]*x^(-b[4])*(2*w[3])^b[3]*2^(0.02*(w[9]-50)+0.012*(slider1-50)+0.4*wind_lips(w)+b[12]*shake));
-      w[115]=2*10^(0.05*b[5]+0.003*(slider1-50))*x^(-0.166*b[6])*max(0.02,2*w[3])^(0.166*b[7]-1);
-      // A high note leaves the growl less time in each swing.
-      w[116]=0.01*w[10]*min(1,period*200/srate)^0.5;
-      w[117]=b[19] ? (1-0.6*w[31])*exp(-14*w[5])/(1+(w[2]*srate/b[19])^6) : 0;
-      k=8; loop(2,g[k]+=wind_lead*(g[k+8]-g[k]); g[k+1]+=wind_lead*(g[k+9]-g[k+1]); k+=4;);
+      // A high note leaves the rattle less time in each swing.
+      w[112]=0.01*w[10]*min(1,period*200/srate)^0.5;
+      cone ? (
+        wind_new ? finger(g,w[57],pf_pitch(w+56)*srate);
+        wind_players>1 && wind_ground ? wind_leads(w);
+        wind_loss(w,2500,0.98);
+        // The jaw that makes the vibrato opens and shuts the tone far more than it bends the pitch.
+        wind_door_set(w,b[1]*w[3]^b[2]*(period*440/srate)^(-b[3])*2^(0.02*(slider1-50)+0.4*wind_lips(w)+b[8]*pf_soft(1.5*shake)));
+        w[113]=0.55*sqrt(breath);
+        // The edge of a low note is there at once, its ground takes a while to fill the horn. Blown softly, all of it does.
+        w[114]=b[13] ? (1-0.6*w[31])*exp(-14*w[5])/(1+(w[2]*srate/b[13])^6) : 0; w[115]=loud*(1-0.8*w[114]*max(0,1-1.5*w[3]));
+        g[8]+=wind_lead*(g[16]-g[8]); g[9]+=wind_lead*(g[17]-g[9]); g[12]+=wind_lead*(g[18]-g[12]); g[13]+=wind_lead*(g[19]-g[13]);
+      ) : (
+        // The highest notes open more holes near the reed, so the pipe still holds the note itself.
+        holes_set(w,max(850,2.1*srate*w[2]));
+        w[116]=(0.42+0.54*breath^1.75)*(0.75+0.005*slider1)*min(1,breath*60);
+        w[113]=1.35*w[3]*sqrt(w[3]);
+      );
     );
-    gap=pf_soft(w[113]*(w[114]-cos(turn)));
-    x=w[115]*wind_door(w,w+21,gap-w[112]);
-    x+=wind_color(g+8,x)+wind_color(g+12,x);
-    g[7]+=min(1,24/period)*(x-g[7]);
-    // The growl is a rattle in the player's throat, some thirty times a second on every note. It is uneven, and so is
-    // each swing of the reed under it. It tears the upper partials and leaves the ground of the note alone.
-    w[116]>0.001 ? (
+    // The growl is a rattle in the player's throat, some thirty times a second on every note and
+    // on every horn. It is uneven, and so is each swing of the reed under it.
+    grip=w[112]; rattle=rough=0;
+    grip ? (
       g[0]+=rag_rate*(air-g[0]); g[1]+=g[4]*(1+6*g[0])/srate; g[1]>=1 ? (g[1]-=1; g[2]=1+0.5*air;);
-      g[3]+=rough_rate*(air/sqrt(rough_rate)-g[3]); x+=w[116]*(g[2]*sin(2*$pi*g[1])+0.3*g[3])*(x-g[7]);
+      g[3]+=rough_rate*(air/sqrt(rough_rate)-g[3]); rough=g[3]; rattle=grip*(0.85*g[2]*sin(2*$pi*g[1])+0.4*rough);
     );
-    x-=w[117]*g[7];
-    // Air hisses through the slit while it is open.
-    wind_out(w,breath*(x+wind_air(w)*(1+gap)));
+    q=w+16; rush=wind_air(w);
+    cone ? (
+      // The hiss of the slit, strongest around 2 to 4 kHz.
+      g[5]+=haze_low*(w[29]-g[5]);
+      short=period/(4.5+period/cone)*(1+0.4*shake);
+      w[26] ? w[26]+=layer_slew*(short-w[26]) : w[26]=short;
+      back=wind_return(w,max(2,period-w[26]-w[14]-reed_lag));
+      // Air leaks out until the pads have closed.
+      back=-0.98*wind_end(w,back)*(1-0.5*min(1,wind_pad));
+      // The rattle spares the breath and the mouth, so the ground of the note stands still. It moves
+      // the gap of the reed and the waves in the mouthpiece, which tears only the upper partials.
+      tip=-0.89*pf_path(w+23,w[0]+path_size,max(2,w[26]*(1+0.3*grip*rough)),period);
+      // The reed always swings the same way, so one note equals the next. The breath decides
+      // how loud and how bright it is further down, where the sound leaves the horn.
+      // The mouth is tuned to the note as well. Without that push a low note jumps to its octave.
+      // It pushes in one narrow spot, so the reed shuts once in a period from the first one on. A wide
+      // push lets it shut twice, and the two clicks drift together for half a second like a flanger.
+      bite=0.5+0.5*sin(turn); bite*=bite; bite*=bite; bite*=bite;
+      wind_reed(w,0.53*(0.75+0.005*slider1)*min(1,breath*12)+1.3*min(1,8*breath)*(2*bite*bite*bite-0.229)+0.15*start,back+tip,1.28+rattle+0.006*(100-w[9]),reed);
+      pf_send(w+23,w[0]+path_size,w[22]-tip); rush=0;
+    ) : (
+      // Closed end: the wave returns inverted after half a period.
+      x=wind_return(w,max(2,0.5*period-w[14]-0.3-(1.4-0.85*breath*breath)*min(srate/48000,1100*period/48000)));
+      // The further the fingers leap, the less of the old wave fits the new pipe. Left in,
+      // it would hold a low note on its third partial, a twelfth too high.
+      w[32]>0 ? x*=1-min(1,abs(log(w[33]/w[30])))*4*w[32]*(1-w[32]);
+      back=-0.985*holes_turn(w,x);
+      wind_reed(w,min(1.1,w[116])+0.004*breath*air+0.06*start,2*back,0.4+0.3*rattle+0.004*(50-w[9]),w[15]);
+    );
+    pf_send(q,w[0],w[22]-back+rush+1.67*wind_slap);
+    cone ? (
+      // What rings inside the pipe gets out. Blown softly, the wave loses its edges.
+      x=wind_door(w,g+20,w[22]-0.5*tip);
+      // The husk of the tone: air hisses where it squeezes past the reed, the faster the louder,
+      // so the hiss beats with the note instead of lying beside it.
+      x=x*breath*w[113]+wind_rush*breath*min(1,1.5*breath*size)*w[28]*(w[29]-g[5])*max(0,drop)^2;
+      x+=wind_color(g+8,x)+wind_color(g+12,x);
+      g[7]+=min(1,24/period)*(x-g[7]);
+      wind_out(w,(x-w[114]*g[7])*w[115]);
+    ) : (
+      // Whoever blows harder also bites harder, so the reed shuts at a higher pressure and all grows.
+      // The breath that the player means sets this, or its small wandering would swell the whole note.
+      w[114]+=layer_slew*(w[113]-w[114]); wind_out(w,(x+back)*w[114]);
+    );
   );
-  w+=pipe_size; g+=20;
+  w+=pipe_size; g+=24;
 );
-wind_body(wind_slap); air_tick();
+wind_body(cone ? loud*wind_slap : wind_slap); air_tick();
 level_out(left,right);
 
 @gfx 604 416
