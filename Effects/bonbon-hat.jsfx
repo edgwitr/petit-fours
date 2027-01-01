@@ -19,7 +19,6 @@ import level.jsfx-inc
 import bank.jsfx-inc
 import plate.jsfx-inc
 import rattle.jsfx-inc
-import air.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
@@ -33,7 +32,6 @@ out_pin:Right
 // Keys: 42 closed, 46 open, 44 the foot alone. CC4 is the foot: 0 opens and 127 closes key 46.
 @init
 pf_midi_init(1,16,0); seen=0; span=64;
-air_init(0.3);
 modes=900; low=230; live=modes; q=pf_reserve(8); bank_room(q,modes);
 state=pf_reserve(2*modes); met=pf_reserve(2*low); drive=pf_reserve(span); ringing=pf_reserve(2*modes); place=pf_reserve(modes);
 memset(state,0,2*modes); memset(met,0,2*low); memset(drive,0,span);
@@ -109,7 +107,7 @@ rough=sqrt(srate/48000); blur=0.134/rough;
 k=0; y=weight;
 loop(weights,x=0.618034*k+0.37; y[2]=sqr(2*$pi*82*(1+0.5*(x-floor(x)-0.5))); k+=1; y+=4;);
 closed=0.004*slider2; opened=0.5+0.005*slider3; foot_goal=foot=closed;
-hat_build(); air_left=air_size;
+hat_build(); hushed=0;
 
 @block
 level_block(slider8);
@@ -117,15 +115,16 @@ level_block(slider8);
 @sample
 level_sample();
 // The foot may move at any time. Until it does, each key has its own place for it.
-p=0; heel=pf_gesture(p[2],5,-1); heel!=heel_was ? (heel_was=heel; air_left=air_size; heel>=0 ? foot_goal=1-heel;);
-p[3]!=seen ? (seen=p[3]; air_left=air_size; speed=1.35*p[4]^4.6; edge=0.02*slider6*p[4]^6;
+p=0; heel=pf_gesture(p[2],5,-1); heel!=heel_was ? (heel_was=heel; hushed=0; heel>=0 ? foot_goal=1-heel;);
+p[3]!=seen ? (seen=p[3]; hushed=0; speed=1.35*p[4]^4.6; edge=0.02*slider6*p[4]^6;
   p[1]==42 ? (foot_goal=closed; hat_strike(speed,edge););
   p[1]==46 ? (foot_goal=heel<0 ? opened : 1-heel; hat_strike(speed,edge););
   // The foot alone. The rims meet all around within some milliseconds.
   p[1]==44 ? (foot_goal=0; clash+=3*speed; pump=0.5*speed; tip=pf_lowpass(9000); sharp_top=pf_lowpass(9500*speed^0.1););
 );
 // A drum that has died away rests until the next blow.
-left=right=x=0; air_left>0 ? (
+left=right=x=0; hushed<0.08*srate ? (
+hushed+=1;
 echo>0 ? (echo-=1; echo==0 ? push+=echo_push;);
 tip_1+=tip*(push-tip_1); push=0; tip_2+=tip*(tip_1-tip_2); touch=tip_2;
 clash*=clash_fall; clash_1+=rise*(clash-clash_1);
@@ -154,7 +153,7 @@ at+=1; at>=span ? (
   shake>0 ? (shake-=1; shake==0 ? plate_shake(state+2*low,modes-low,1););
   k=0; y=met; s=state; loop(low,y[0]=s[0]*q[5][k]; y[1]=s[1]*q[5][k]; y+=2; s+=2; k+=1;);
 );
-left=right=x; air_tick();
+left=right=x; abs(x)>0.000003 ? hushed=0;
 );
 level_out(left,right);
 

@@ -25,7 +25,6 @@ import waveguide.jsfx-inc
 import bank.jsfx-inc
 import board.jsfx-inc
 import auto-cc.jsfx-inc
-import air.jsfx-inc
 import wind.jsfx-inc
 import bore.jsfx-inc
 import panel.jsfx-inc
@@ -39,7 +38,7 @@ out_pin:Right
 // the pipe, the other through a short one as long as the tip that a cone lacks. A cylinder lacks nothing and
 // feels its only pipe twice, after half a period, so its even partials stay weak. Reed, breath and tongue are the same for all.
 @init
-unrest=0; wind_drift=0.2; one_pipe=1; wind_init(2,1,0.2); bore_init(pipe_most+1);
+unrest=0; wind_drift=0.2; one_pipe=1; wind_init(2,1); bore_init(pipe_most+1);
 wind_scoop=0.004; wind_chiff=4; vibrato_swell=0.35; vibrato_cents=12; wind_unlike=0.7; wind_keys=0.18; shiver_gain=0.05*sqrt(6/shiver_rate); wander_gain*=2;
 // What sets the instruments apart: 0 the missing tip in ms, 0 for a cylinder, 1 the pitch in Hz above which the open holes let the
 // sound out instead of sending it back, 2 how far the slit is open, 3 the pressure that just sounds and 4 the loudest one, both as shares of what shuts
@@ -182,7 +181,7 @@ loop(pipe_most,
   );
   w+=pipe_size; g+=6; v+=bore_size;
 );
-shape ? (left=bus_l; right=bus_r;) : wind_body(0); left+=wind_slap; right+=wind_slap; air_tick();
+shape ? (left=bus_l; right=bus_r;) : wind_body(0); left+=wind_slap; right+=wind_slap;
 level_out(left,right);
 
 @gfx 604 416

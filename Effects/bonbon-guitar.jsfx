@@ -11,8 +11,7 @@ control(5,"Release (ms)",120,20,3000,1,":log");
 control(6,"Level (dB)",-14,-48,0,1,"");
 control(7,"Body (%)",50,0,100,1,"");
 control(8,"Strings",0,0,1,1,"{Nylon,Steel}");
-control(9,"Room (%)",50,0,100,1,"");
-control(10,"Play",0,0,6,1,"{Finger,Pick,Slap,Mute,Harmonic,Legato,Slide}");
+control(9,"Play",0,0,6,1,"{Finger,Pick,Slap,Mute,Harmonic,Legato,Slide}");
 ?>
 import math.jsfx-inc
 import voice.jsfx-inc
@@ -20,7 +19,6 @@ import midi.jsfx-inc
 import level.jsfx-inc
 import bank.jsfx-inc
 import board.jsfx-inc
-import air.jsfx-inc
 import pluck.jsfx-inc
 import panel.jsfx-inc
 import play-keys.jsfx-inc
@@ -35,8 +33,8 @@ out_pin:Right
 pf_midi_init(12,16,0);
 lowest=28; keys=69; strings=6; top_hz=min(15000,0.45*srate); steel=slider8;
 // Most of the sound reaches the ear at once with the colour of the box already in it, so the
-// colour lies on the strings. The board adds the single notes of the wood and the room.
-pluck_init(460,0.35); memset(curve,0,9); room_size=-1;
+// colour lies on the strings. The board adds the single notes of the wood.
+pluck_init(460); memset(curve,0,9); body_size=-1;
 box=pf_reserve(18); mem_set_values(box,-6,5.5,8.5,7,7,6,3,0,-3); // The nylon guitar,
 mem_set_values(box+9,-6,5.5,8.5,7,5,11,15.5,16,15); // and the steel one, which is another instrument.
 low=pf_reserve(7); mem_set_values(low,98,190,225,290,360,410,460); tap_init(low,1);
@@ -52,15 +50,15 @@ mem_set_values(wires+24,
 function colour(k,f,fret) (10^(curve_at(box+9*steel,f)/20););
 function near(key) (0.7+0.3/(1+exp((78-key)/5)););
 function loudness(q,k,f) (pluck_power(q,k,f););
-play_at=10; thump=0.4; edge_hz=1500; edges=pf_reserve(7); mem_set_values(edges,0,0.52,0.52,0,0,-0.4,0.45);
+play_at=9; thump=0.4; edge_hz=1500; edges=pf_reserve(7); mem_set_values(edges,0,0.52,0.52,0,0,-0.4,0.45);
 <? include("fretted.jsfx-inc"); ?>
 
 tap_tick(); left+=tap_left*3000; right+=tap_right*3000;
-pluck_out(direct,slider9*0.01,0.00022);
+pluck_out(direct,0.00022);
 
 @slider
-steel=slider8; wire=wires+24*steel; shape=slider7+128*slider9;
-shape!=room_size ? (board_shape(low,7,2^((50-slider7)*0.008),slider9); tap_shape(2^((50-slider7)*0.008)); room_size=shape; built+=1;);
+steel=slider8; wire=wires+24*steel;
+slider7!=body_size ? (body_size=slider7; board_shape(low,7,2^((50-slider7)*0.008)); tap_shape(2^((50-slider7)*0.008)); built+=1;);
 settings=1+slider1+128*slider3+128*128*slider4+128*128*128*slider8+128*128*256*built;
 dark=2^((slider4-50)/16);
 hands();
@@ -71,19 +69,19 @@ ui_begin(604,330,"GUITAR","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
 ui_choice(8,0,0,14,54,288,"Nylon");
 ui_choice(8,1,0,302,54,288,"Steel");
 ui_caption(24,107,"Play");
-ui_choice(10,0,0,70,92,74,"C1 Finger");
-ui_choice(10,1,0,144,92,74,"D1 Pick");
-ui_choice(10,2,0,218,92,74,"E1 Slap");
-ui_choice(10,3,0,292,92,74,"F1 Mute");
-ui_choice(10,4,0,366,92,74,"G1 Harm.");
-ui_choice(10,5,0,440,92,74,"A1 Legato");
-ui_choice(10,6,0,514,92,74,"B1 Slide");
+ui_choice(9,0,0,70,92,74,"C1 Finger");
+ui_choice(9,1,0,144,92,74,"D1 Pick");
+ui_choice(9,2,0,218,92,74,"E1 Slap");
+ui_choice(9,3,0,292,92,74,"F1 Mute");
+ui_choice(9,4,0,366,92,74,"G1 Harm.");
+ui_choice(9,5,0,440,92,74,"A1 Legato");
+ui_choice(9,6,0,514,92,74,"B1 Slide");
 // A key has chosen another way than the button.
-play!=slider10 ? (ui_color(); ui_box(70+74*play,124,70,3););
+play!=slider9 ? (ui_color(); ui_box(70+74*play,124,70,3););
 tap_names(145);
 <?
 group("Pluck"); dial(1,"Position","%.0f %%",0); dial(2,"Hardness","%.0f %%",0);
 group("Note"); dial(3,"Decay","%.0f %%",0); dial(4,"Damping","%.0f %%",0); dial(5,"Release","%.0f ms",1);
-group("Sound"); dial(7,"Body","%.0f %%",0); dial(9,"Room","%.0f %%",0); dial(6,"Level","%.0f dB",0);
+group("Sound"); dial(7,"Body","%.0f %%",0); dial(6,"Level","%.0f dB",0);
 groups(14,160,576);
 ?>

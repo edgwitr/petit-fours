@@ -1,12 +1,13 @@
 // A conical pipe built in the order of the real one: mouthpiece, cone, register hole, the first four open holes, end.
 // Times the distance from its tip, a wave in a cone obeys the same law as in a plain pipe. Where a hole joins the bore, part of the wave
 // turns off into a side path: the mass of the air in the hole, its resistance and the room outside. The joint of mouthpiece and
-// cone acts like one more hole. Outward waves pass every joint at once; each piece delays the returning wave by twice its length.
+// cone acts like one more hole. Outward waves pass every joint at once; each piece delays the returning wave by twice its length,
+// in whole samples but for the one before the first open hole, which alone is tuned and bent.
 // A shape is 0 the lowest key, 1 the radius at the crook in m and 2 how fast it widens. The host sets what all its pipes have
 // in common: bore_room, the room in the mouthpiece as a share of what the cone asks for, bore_hole, the radius of a hole as a share of the bore, bore_deep, its
 // depth in m, bore_tail, the way from the last hole to the end in m, and bore_walls, how much the walls take. What leaves the holes is the sound.
 @init
-// Bore: 0 line, 1 place in it, 2 stretch and 3 where that goes, 4 how much of the old fingering is left, 5 and 6 rushing air.
+// Bore: 0 line, 1 place in it, 2 stretch and 3 where that goes, 4 how much of the old fingering is left, 5 and 6 rushing air, 7 the samples to the end and back.
 // Each of 7 pieces has 16 slots from 8 on: 0 delay, 1 the old one, 2 pole and 3 gain of its loss, 9 state, 10 returning wave. Then the joint after it: 4 one over
 // the mass, 5 resistance, 6 resistance and 7 one over the mass of the room outside, 8 how loud it is heard, 11 and 12 its flows, 13 the
 // solution of its step. Where the fingers lead 2..8 stands 112 slots on.
@@ -16,7 +17,7 @@ function bore_init(count) local(v) (
   bore_rush=pf_lowpass(1500); bore_sound=346; bore_air=1.18;
 );
 function bore_piece(c,length,r) (
-  c[0]=max(2,2*length*srate/bore_sound);
+  c[0]=max(2,floor(2*length*srate/bore_sound+0.5));
   c[114]=min(0.6,0.00072*bore_walls*length/r)^(48000/srate); c[115]=exp(-0.00104*bore_walls*length/r);
 );
 // A side path of mass m, resistance rs and a mouth of radius h, in units of the bore of radius r.
@@ -31,7 +32,7 @@ function bore_hz(s,key) (440*2^((s[0]+max(0,min(32,key-s[0]))-69)/12););
 function bore_glide(v,pace) local(c,i) (c=v+8; loop(7,i=2; loop(7,c[i]+=pace*(c[i+112]-c[i]); i+=1;); bore_solve(c); c+=16;););
 // The fingering of a key. `move` lengthens the cone by samples until the key is in tune.
 function bore_finger(v,s,key,move) local(c,k,n,hz,tip,first,pos,x,r,closed,vent) (
-  c=v+8; loop(7,c[1]=c[0]*v[2]; c+=16;);
+  c=v+8; loop(7,c[1]=c[0]; c+=16;); v[41]+=v[7]*(v[2]-1);
   hz=bore_hz(s,key); n=max(0,min(32,floor(key+0.5)-s[0])); tip=s[1]/s[2]; vent=n>15;
   first=0.4875*bore_sound/hz*(vent ? 2 : 1)-tip;
   c=v+8; bore_piece(c,0.31*bore_room*tip,s[1]); bore_side(c,0,0,0,0,0); c[116]=bore_sound/(tip*srate);
@@ -46,6 +47,7 @@ function bore_finger(v,s,key,move) local(c,k,n,hz,tip,first,pos,x,r,closed,vent)
     k ? 0 : c[0]=max(2,c[0]+move-closed); pos=x; k+=1; c+=16;
   );
   x=pos+bore_tail; r=s[1]+s[2]*x; bore_piece(c,x-pos,s[1]+s[2]*pos); c[116]=bore_sound/(0.61*r*srate); c[120]=1+x/tip;
+  v[7]=0; c=v+8; loop(7,v[7]+=c[0]; c+=16;);
 );
 function bore_read(buf,place,d) local(e,f,i,p,r,s,t) (
   d=max(2,min(d,bore_line-4)); e=floor(d); f=d-e; i=place-e+bore_line; e=bore_line-1;
@@ -53,10 +55,14 @@ function bore_read(buf,place,d) local(e,f,i,p,r,s,t) (
   ((0.5*(t-p)+1.5*(r-s))*f+p-2.5*r+2*s-0.5*t)*f*f+0.5*(s-p)*f+r;
 );
 // What comes back to the reed.
-function bore_back(v) local(c,x,buf,f) (
-  v[2]+=layer_slew*(v[3]-v[2]); c=v+8; buf=v[0]; f=v[4]; f=f*f*(3-2*f);
+function bore_back(v) local(c,x,buf,f,i,e,main) (
+  v[2]+=layer_slew*(v[3]-v[2]); c=v+8; main=c+32; buf=v[0]; i=v[1]; e=bore_line-1; f=v[4]; f=f*f*(3-2*f);
   loop(7,
-    x=bore_read(buf,v[1],c[0]*v[2]); f ? x+=f*(bore_read(buf,v[1],c[1])-x);
+    c==main ? (
+      x=bore_read(buf,i,c[0]+v[7]*(v[2]-1)); f ? x+=f*(bore_read(buf,i,c[1])-x);
+    ) : (
+      x=buf[(i-c[0]+bore_line)&e]; f ? x+=f*(buf[(i-c[1]+bore_line)&e]-x);
+    );
     c[9]=x+c[2]*(c[9]-x); c[10]=c[3]*c[9]; c+=16; buf+=bore_line;
   );
   v[18];

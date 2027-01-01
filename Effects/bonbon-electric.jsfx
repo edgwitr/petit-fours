@@ -20,7 +20,6 @@ import midi.jsfx-inc
 import level.jsfx-inc
 import bank.jsfx-inc
 import board.jsfx-inc
-import air.jsfx-inc
 import pluck.jsfx-inc
 import panel.jsfx-inc
 import play-keys.jsfx-inc

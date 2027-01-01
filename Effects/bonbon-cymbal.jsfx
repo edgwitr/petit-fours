@@ -15,7 +15,6 @@ import midi.jsfx-inc
 import level.jsfx-inc
 import bank.jsfx-inc
 import plate.jsfx-inc
-import air.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
@@ -29,7 +28,7 @@ out_pin:Right
 // Keys: 49 edge, 51 bow, 53 bell. Pressure on a key is the hand that grabs the plate.
 @init
 pf_midi_init(1,16,0); seen=0; span=64;
-air_init(0.3); plate_init();
+plate_init();
 domes=52; modes=domes+900; live=modes; q=pf_reserve(8); bank_room(q,modes);
 bow=pf_reserve(span+modes); bell=pf_reserve(span+modes); edge=pf_reserve(span+modes); spot=bow;
 state=pf_reserve(2*modes); plate=state+2*domes; high_first=domes+160; high=state+2*high_first; drive=pf_reserve(span); spray=pf_reserve(modes);
@@ -145,18 +144,19 @@ level_block(slider5);
 
 @sample
 level_sample(); p=0;
-p[3]!=seen ? (seen=p[3]; air_left=air_size; speed=1.9*sqr(p[4])*exp(3.07*(sqr(p[4])-1));
+p[3]!=seen ? (seen=p[3]; hushed=0; speed=1.9*sqr(p[4])*exp(3.07*(sqr(p[4])-1));
   p[1]==51 ? (spot=bow; cymbal_strike(speed););
   p[1]==49 ? (spot=edge; cymbal_strike(speed););
   p[1]==53 ? (spot=bell; cymbal_strike(speed););
 );
 // A drum that has died away rests until the next blow.
-left=right=x=0; air_left>0 ? (
+left=right=x=0; hushed<0.08*srate ? (
+hushed+=1;
 echo>0 ? (echo-=1; echo==0 ? push+=echo_push;);
 tip_1+=tip*(push-tip_1); push=0; tip_2+=tip*(tip_1-tip_2);
 drive[at]=tip_2; abs(tip_2)>0.000001 ? driven=1;
 x=bank_read(q,state,live,at)+mem_multiply_sum(drive,spot+span-1-at,at+1);
-left=right=x+swing_tick(ping,pings,(spot==bow ? 0.32 : spot==bell ? 0.53 : 0.9)*tip_2); air_tick();
+left=right=x+swing_tick(ping,pings,(spot==bow ? 0.32 : spot==bell ? 0.53 : 0.9)*tip_2); abs(left)>0.000003 ? hushed=0;
 at+=1; at>=span ? (
   at=0; bank_turn(q,state,live); plate_pass();
   choke=pf_gesture(p[2],6,0); choke>0 ? (keep=exp(-60*choke*choke*span/srate); y=state; loop(2*modes,y[0]*=keep; y+=1;););

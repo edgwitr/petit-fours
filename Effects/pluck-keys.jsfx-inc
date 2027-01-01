@@ -6,7 +6,7 @@
 //   pf_hz(key), key_build(q,key,near)   the strings of a key, `near` for the second set,
 //   touch(p)   sets p[6], the loudness, dull (see choir_pluck), slip, how fast the string gets free
 //              (1 at once), and plucked, how many choirs sound.
-// Its @slider sets settings. Slider 4 is the release and slider 6 the level. After this it
+// Its @slider sets settings. Slider 4 is the release and slider 5 the level. After this it
 // continues in @sample with board_tick, pluck_turn and pluck_out.
 i=most=0; banks=pf_reserve(sets*keys*8); memset(banks,0,sets*keys*8);
 loop(sets*keys,
@@ -44,7 +44,7 @@ function pluck_turn() local(p,w,c,loud) (
 
 @block
 fall=pf_fall(slider4*0.001);
-level_block(slider6);
+level_block(slider5);
 
 @sample
 level_sample();
