@@ -53,11 +53,11 @@ breed(0,0,1523,0.1557,0.4605,0.6567,0.005365,0.01224,34,15.24,1.86,0.3,1.414); m
 breed(1,1.584,602.5,0.223,0.6121,0.82,0.006168,0.0075,1400,13.82,9.352,0.3593,0.5); mem_set_values(breeds+33,-0.7,-1.4,-2.3,1.6,5.0,1.1,3.7,-4.4,-2.6); // Oboe.
 breed(2,2.475,394.9,0.2419,0.5786,0.9235,0.06022,0.006,1100,11.63,10.62,0.3065,0.5); mem_set_values(breeds+54,-1.0,-1.9,-1.0,-2.7,2.9,1.4,5.3,-2.0,-1.1); // English Horn.
 breed(3,3.6,285.9,0.5431,0.5068,0.5916,0.2191,0.016,560,0.2553,5.719,0.2806,0.7); mem_set_values(breeds+75,-5.0,6.7,-1.6,3.4,3.7,-5.5,-2.2,0.3,0.3); // Bassoon.
-breed(4,0,0,1.024,0.472,0.712,0.468,0.05,0,11.47,-2.41,0,0); // Alto Sax.
-breed(5,0,0,1.024,0.472,0.712,0.468,0.05,0,14.8,-3.8,0,0); // Tenor Sax.
-breed(6,0,0,1.024,0.472,0.712,0.468,0.05,0,18.04,-3.15,0,0); // Baritone Sax.
-shapes=pf_reserve(3*3); mem_set_values(shapes,49,0.0062,0.030, 44,0.0064,0.0262, 36,0.0078,0.022); // The saxophones are one instrument in three sizes.
-usual=pf_reserve(7*3); mem_set_values(usual,50,0,40, 100,45,40, 75,45,35, 10,25,45, 40,35,40, 40,35,40, 40,35,40); // Attack, vibrato and tongue.
+breed(4,0,0,0.3684,0.4935,0.6151,0.1684,0.05946,0,17.88,-3.51,0,0); // Alto Sax.
+breed(5,0,0,0.8501,0.6,0.6745,0.35,0.03436,0,14.15,-2.73,0,0); // Tenor Sax.
+breed(6,0,0,1.024,0.472,0.712,0.468,0.05,0,17.95,-3.35,0,0); // Baritone Sax.
+shapes=pf_reserve(3*12); mem_set_values(shapes,49,0.0062,0.03,1.031,0.882,0.004037,0.05124,0.7525,0.3174,2489,0.4311,2, 44,0.0064,0.0262,1.163,0.8959,0.001746,0.1641,0.9025,0.7739,3407,0.4629,0.5819, 36,0.0078,0.022,0.966,0.621,0.005,0.08,0.6214,0.742,1494,0.802,0.02);
+usual=pf_reserve(7*3); mem_set_values(usual,50,0,40, 100,45,40, 75,45,35, 10,25,45, 40,35,30, 40,35,30, 40,35,90); // Attack, vibrato and tongue.
 was=-1; tuned=pf_reserve(33); trial=pf_reserve(pipe_size);
 tongue_shut=pf_slew(0.002); tongue_free=1/(0.006*srate); rag_rate=60/srate; hold_rate=pf_slew(0.0015); force=1;
 // The throat of each player: 0 wander and 1 place of the growl, 2 its strength, 3 its pace. 4 is the breath that just sounds.
@@ -78,33 +78,35 @@ function holes_turn(w,x) local(y) (
 function reed_flow(w,press,slit,met) local(x,drop) (
   w[22]+=reed_pull*(press-w[123]-w[21])-reed_drag*w[22]; w[21]+=w[22];
   x=1-w[21]; slit*=0.5*(x+sqrt(x*x+b[5]*b[5]));
-  drop=press-met; 0.5*sign(drop)*slit*(sqrt(slit*slit+4*abs(drop))-slit);
+  drop=press-met+slit_mass*w[122]; x=(1+slit_mass)*slit; 0.5*sign(drop)*slit*(sqrt(x*x+4*abs(drop))-x);
 );
 // The mouth is tuned to the note and holds it back from jumping to its octave. Like any cavity it gives less to high notes.
 function mouth_ring(w) local(pull) (pull=2*sin($pi*min(0.2,w[2])); w[115]+=pull*w[114]; w[114]+=pull*(1.2*w[122]-w[115]-0.2*w[114]); min(0.2,15/(srate*w[2]))*w[114];);
 // Plays every key in silence for a moment and moves the cone until the key is in tune. The error shows in how far the first
 // partial turns from one stretch of four periods to the next.
-function saxophone_tune() local(v,w,k,move,turn,wait,span,error,t,x,a1,b1,a2,b2) (
-  v=bores+pipe_most*bore_size; w=trial; k=move=0;
+function saxophone_tune() local(v,w,k,move,near,turn,wait,span,error,t,x,a1,b1,a2,b2) (
+  // From the middle down and then up, each from what its neighbour needed. A key that will not settle takes that over.
+  v=bores+pipe_most*bore_size; w=trial; k=12; move=near=0;
   loop(33,
-    turn=2*$pi*bore_hz(shape,shape[0]+k)/srate; span=floor(8*$pi/turn); wait=floor((k<2 ? 64 : 28)*$pi/turn); error=99; // The lowest notes speak slowly.
-    loop(6, abs(error)>1 ? (
+    turn=2*$pi*bore_hz(shape,shape[0]+k)/srate; span=floor(8*$pi/turn); wait=floor(60*$pi/turn); error=99;
+    loop(12, abs(error)>2 ? (
       memset(v[0],0,7*bore_line); memset(v+1,0,bore_size-1); memset(w,0,pipe_size); w[2]=turn/(2*$pi); v[2]=v[3]=1;
       bore_finger(v,shape,shape[0]+k,move); bore_settle(v); t=a1=b1=a2=b2=0;
       loop(wait+2*span,
-        x=2*bore_back(v)+mouth_ring(w); w[122]=reed_flow(w,b[3]+0.3*(b[4]-b[3]),b[2],x); w[123]=x+w[122]; bore_forth(v,w[123]);
+        x=2*bore_back(v)+mouth_ring(w); w[122]=reed_flow(w,b[3]+0.5*(b[4]-b[3]),b[2],x); w[123]=x+w[122]; bore_forth(v,w[123]);
         t>=wait ? (x=w[123]; t<wait+span ? (a1+=x*cos(turn*t); b1-=x*sin(turn*t);) : (a2+=x*cos(turn*t); b2-=x*sin(turn*t););); t+=1;
       );
       x=atan2(b2*a1-a2*b1,a2*a1+b2*b1)/(span*turn); error=1731*log(1+x); move+=max(-12*srate/48000,min(12*srate/48000,2*$pi/turn*x));
     ););
-    tuned[k]=move; k+=1;
+    abs(error)<15 ? near=move : move=near;
+    tuned[k]=move; k ? (k<13 ? k-=1 : k+=1;) : (k=13; move=near=tuned[12];);
   );
 );
 
 @slider
 b=breeds+21*slider9;
 slider9!=was ? (was=slider9; cone=0.001*srate*b[0]; wind_rush=b[6]; body_low=2*sin($pi*b[7]/srate); loud=pf_gain(b[8]); curve=b+12;
-  shape=slider9>3 ? shapes+3*(slider9-4) : 0; reed_pull=sqr(2*sin($pi*(shape ? 1494 : min(5900,0.2*srate))/srate)); reed_drag=(shape ? 1.25 : 0.4)*sqrt(reed_pull);
+  shape=slider9>3 ? shapes+12*(slider9-4) : 0; reed_pull=sqr(2*sin($pi*(shape ? shape[9] : min(5900,0.2*srate))/srate)); slit_mass=shape ? shape[11] : 0; reed_drag=(shape ? 1/shape[10] : 0.4)*sqrt(reed_pull);
   shape ? saxophone_tune() : wind_radiate();
 );
 
@@ -118,8 +120,11 @@ v=bores;
 loop(pipe_most,
   w[56] ? (
     wind_tick(w) ? (
-      // A new note begins with the tongue on the reed.
-      wind_new && !w[38] && w[5]<0.001 ? w[121]=0;
+      // A new note begins with the tongue on the reed. Behind it the breath that just sounds already waits.
+      wind_new && !w[38] && w[5]<0.001 ? (w[121]=0; w[6] ? g[4]=b[3];);
+      // Between tongued notes the fingers move while the tongue holds the reed, so the new pipe is there when it lets go.
+      w[32]>0 && w[5]<=w[4] ? w[104]=1/(0.008*srate);
+      wind_new && w[5]<=w[4] ? w[24]=12/max(0.05,sqr(1-tongue_force(w,w+56)));
       strength=w[60]*w[60]*w[12];
       shape ? (
         // Other fingers, other holes. In a slur the old fingering fades while the new one comes.
@@ -132,18 +137,21 @@ loop(pipe_most,
       ) : holes_set(w,sqrt(sqrt(b[1]^4+(2*srate*w[2])^4)));
       w[113]+=wind_lead*(loud*strength*(w[2]*srate/440)^(-0.166*b[9])-w[113]);
       // The breath that just sounds comes with the note and stays. Whatever sways or swells moves only what lies above it.
-      w[116]=b[3]*min(1,w[3]/max(0.001,strength*w[54])); force=0.8+0.004*slider1;
+      w[116]=b[3]*(w[6] && w[5]<0.05 ? 1 : min(1,w[3]/max(0.001,strength*w[54]))); force=0.8+0.004*slider1;
       w[117]=b[2]*2^(0.01*(w[9]-50)+0.2*wind_lips(w));
       w[112]=0.006*w[10]*min(1,period*200/srate)^0.5;
     );
     w[121]=w[38] ? w[121]*(1-tongue_shut) : min(1,w[121]+tongue_free);
     // The growl is an uneven rattle in the player's throat, some thirty times a second on every note.
     slit=w[117]*sqr(w[121])*(3-2*w[121]);
+    // The reed is free only after a while, the softer the tongue the later, so the high partials come last.
+    // The lips never hold quite still, which moves every partial in its own way.
+    shape ? slit*=(1-0.65*exp(-w[5]*w[24]))*(1+0.07*w[40]);
     w[112] ? (g[0]+=rag_rate*(air-g[0]); g[1]+=g[3]*(1+6*g[0])/srate; g[1]>=1 ? (g[1]-=1; g[2]=1+0.5*air;); slit*=max(0.05,1+w[112]*g[2]*sin(2*$pi*g[1])););
-    wind_air(w); g[4]+=hold_rate*(w[116]-g[4]); press=force*(g[4]+(b[4]-b[3])*breath);
+    wind_air(w); g[4]+=hold_rate*(w[116]-g[4]); press=force*(g[4]+(b[4]-b[3])*breath)*(1+0.5*w[6]*w[6]*exp(-w[5]*50)); // What the tongue held back comes first.
     shape ? (
-      v[4]=w[32]; v[6]+=bore_rush*(air-v[6]); v[7]+=bore_rush*(v[6]-v[7]);
-      met=2*bore_back(v)+mouth_ring(w); flow=reed_flow(w,press,slit,met); flow+=wind_rush*(1+wind_chiff*w[6]*exp(-w[5]*28))*v[7]*abs(flow);
+      v[4]=w[32]; v[5]+=bore_rush*(air-v[5]); v[6]+=bore_rush*(v[5]-v[6]);
+      met=2*bore_back(v)+mouth_ring(w); flow=reed_flow(w,press,slit,met); flow+=wind_rush*(1+wind_chiff*w[6]*exp(-w[5]*28))*v[6]*abs(flow);
       w[122]=flow; w[123]=met+flow; wind_out(w,bore_forth(v,w[123])*w[113]);
     ) : (
       // What comes back from the holes. The rest of it has left the instrument.
