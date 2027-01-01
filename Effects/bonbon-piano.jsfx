@@ -42,7 +42,7 @@ key=21; loop(88,
 );
 // One soundboard for all keys: a dense plate and a faint room.
 curve=pf_reserve(9); mem_set_values(curve,-33,-19,-22.9,-17,-14.8,-10.5,-7.8,-5.3,-2.6);
-board_init(460); board_life=0.1; board_fall=0.8; board_shape(0,0,1,37);
+board_init(460); board_life=0.16; board_fall=0.55; board_shape(0,0,1,70);
 
 // Hammer, string and loss laws along the keyboard.
 // Short strings meet harder felt and give less sound, so the knock and the board
@@ -51,7 +51,7 @@ function key_short(u) (exp(4.6*(u-0.5)););
 function key_loud(u) (exp(-1.1*(u-0.5)-0.15*key_short(u)););
 // How strongly a partial takes the blow. The felt has a width: on a short string it covers
 // several waves of the higher partials at once and wipes them out.
-function key_blow(u,k) (sin($pi*k*max(0.02,0.00244*slider2))*exp(-min(4,blunt*exp(18*(u-0.5)))*(k-1)););
+function key_blow(u,k) (sin($pi*k*max(0.02,0.00244*slider2))*k^-min(5.8,blunt*exp(18*(u-0.5))););
 function key_build(key) local(q,u,hz,stiff,n,k,f,phi,steel,bridge,faint,mass,loud,long,even,sign) (
   q=banks+8*(key-21); u=(key-21)/87; hz=pf_hz(key);
   stiff=key_stiff(key)*2^((slider4-50)/25); long=2^((slider3-50)/25);
@@ -61,10 +61,11 @@ function key_build(key) local(q,u,hz,stiff,n,k,f,phi,steel,bridge,faint,mass,lou
   bridge=pull*hz; faint=10^(-(10+14*u)/20); // dB per second
   // The keys are evened out as a whole, by what the board makes of a string under a felt
   // that is too slow for much above 800 Hz.
+  // A fading tone never falls into the narrow gaps of the board, hence three places.
   even=gain=0; k=1;
-  loop(min(n,24),
+  loop(min(n,12),
     f=hz*k*sqrt(1+stiff*k*k); phi=key_blow(u,k)/(k*(1+(f/800)^3));
-    even+=phi*phi*10^(0.1*curve_at(curve,f)); gain+=phi*phi*10^(0.1*(board_answer(f,0,4+0.0367*bridge)-board_mean)); k+=1;
+    even+=phi*phi*10^(0.1*curve_at(curve,f)); gain+=phi*phi*(board_power(0.985*f,0)+board_power(f,0)+board_power(1.015*f,0))/3; k+=1;
   );
   loud*=sqrt(even/gain); k=1; sign=1;
   loop(n,
@@ -73,7 +74,7 @@ function key_build(key) local(q,u,hz,stiff,n,k,f,phi,steel,bridge,faint,mass,lou
     gain=sign*4*hz*phi*loud;
     steel=1.25+1.81*(f/1000)^1.44;
     bank_mode(q,2*k-2,f,(steel+bridge*10^(0.25*(2*scatter(key,k)-1)))/long,gain,sign*phi/(4*$pi*f*hz*mass*loud),0);
-    bank_mode(q,2*k-1,f*(1+0.00116*(2*scatter(key+0.75,k)-1)),(steel+0.04*bridge)*10^(0.15*(2*scatter(key+0.5,k)-1))/long,
+    bank_mode(q,2*k-1,f*(1+0.00116*(2*scatter(key+0.75,k)-1)),(steel+0.08*bridge)*10^(0.15*(2*scatter(key+0.5,k)-1))/long,
       gain*faint*10^(0.45*(2*scatter(key+0.25,k)-1)),0,0);
     sign=-sign; k+=1;
   );
@@ -84,7 +85,7 @@ function key_build(key) local(q,u,hz,stiff,n,k,f,phi,steel,bridge,faint,mass,lou
 halo_init(21,69); halo_level=0;
 
 strike_init(most,0.203,0.0007);
-knock=0.05; stretch=0.003; pull=0.085; blunt=0.024; felt=19.35; felt_rise=6.25; weight=-4.57;
+knock=0.05; stretch=0.004; pull=0.085; blunt=0.045; felt=19.35; felt_rise=6.25; weight=-4.57;
 // The key lands on the wood below it, which answers with the same few notes for all keys.
 bed_notes=8; bed=pf_reserve(5*bed_notes); bed_rings=0; bed_level=0.0018;
 function bed_note(k,hz,life) local(r) (r=10^(-3/(life*srate)); k=bed+5*k; k[0]=2*r*cos(2*$pi*hz/srate); k[1]=r*r; k[2]=k[3]=0; k[4]=sin(2*$pi*hz/srate););
