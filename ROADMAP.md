@@ -61,7 +61,7 @@
 - [ ] 擦弦の奏法を鍵で選んだときの印を実画面で確認する。
 - [ ] Bonbon Strings の胴（460 モード）を減らし、少人数の負荷を下げられるか試す。
 - [x] 金管のフォルティシモは Triomphe で完璧の評価。Clarinet と Timpani も完了。
-- [x] Piano は完成の評価。
+- [x] Piano は完成の評価。2 周目で[録音に合わせて作り直し](DEVELOPMENT-HISTORY.md#piano-の作り直しと部屋の撤去2027-01-01)、全楽器から部屋の響きを外した。次は [一覧](Design/Instruments.md)の古い順に Harpsichord から。
 - [x] Harpsichord は文句なしの評価。
 - [x] Guitar の Nylon は及第点。
 - [x] Guitar の Steel は及第点。指弾きの音は両方の弦とも変えない。
