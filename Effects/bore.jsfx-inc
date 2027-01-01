@@ -3,9 +3,9 @@
 // turns off into a side path: the mass of the air in the hole, its resistance and the room outside. The joint of mouthpiece and
 // cone acts like one more hole. Outward waves pass every joint at once; each piece delays the returning wave by twice its length.
 // A shape is 0 the lowest key, 1 the radius at the crook in m, 2 how fast it widens, 3 the room in the mouthpiece and 4 the radius of a hole, both
-// as shares of what the cone asks for, 5 the depth of a hole and 6 the way from the last hole to the end in m, 7 the mouth of the bell as a
-// share of its bore, 8 how much the walls take, 9 the pace of the reed in Hz, 10 its sharpness
-// and 11 the mass of the air in its slit. What leaves the holes is the sound.
+// as shares of what the cone asks for, 5 the depth of a hole and 6 the way from the last hole to the end in m,
+// 7 how much the walls take, 8 the pace of the reed in Hz, 9 its sharpness
+// and 10 the mass of the air in its slit. What leaves the holes is the sound.
 @init
 // Bore: 0 line, 1 place in it, 2 stretch and 3 where that goes, 4 how much of the old fingering is left, 5 and 6 rushing air.
 // Each of 7 pieces has 16 slots from 8 on: 0 delay, 1 the old one, 2 pole and 3 gain of its loss, 9 state, 10 returning wave. Then the joint after it: 4 one over
@@ -31,27 +31,22 @@ function bore_hz(s,key) (440*2^((s[0]+max(0,min(32,key-s[0]))-69)/12););
 // One step of the fingers from the old joints to the new ones.
 function bore_glide(v,pace) local(c,i) (c=v+8; loop(7,i=2; loop(7,c[i]+=pace*(c[i+112]-c[i]); i+=1;); bore_solve(c); c+=16;););
 // The fingering of a key. `move` lengthens the cone by samples until the key is in tune.
-function bore_finger(v,s,key,move) local(c,k,n,hz,tip,first,end,top,pos,x,r,q,closed,vent) (
+function bore_finger(v,s,key,move) local(c,k,n,hz,tip,first,pos,x,r,closed,vent) (
   c=v+8; loop(7,c[1]=c[0]*v[2]; c+=16;);
-  hz=bore_hz(s,key); bore_walls=s[8]; n=max(0,min(32,floor(key+0.5)-s[0])); tip=s[1]/s[2]; vent=n>15;
-  first=0.4875*bore_sound/hz*(vent ? 2 : 1)-tip; end=0.504*bore_sound/bore_hz(s,s[0])-tip; top=end-0.05;
+  hz=bore_hz(s,key); bore_walls=s[7]; n=max(0,min(32,floor(key+0.5)-s[0])); tip=s[1]/s[2]; vent=n>15;
+  first=0.4875*bore_sound/hz*(vent ? 2 : 1)-tip;
   c=v+8; bore_piece(c,0.31*s[3]*tip,s[1]); bore_side(c,0,0,0,0,0); c[116]=bore_sound/(tip*srate);
   c+=16; closed=0;
   // The register hole lies where the sounding note has no pressure, a little short of it. For the highest keys that is inside the mouthpiece.
   pos=0.472*bore_sound/hz-tip; vent && pos>0.001 ? (r=s[1]+s[2]*pos; bore_piece(c,pos,0.5*(s[1]+r)); bore_side(c,r,543,500000,0,0);) :
     (bore_piece(c,0,1); bore_side(c,1,0,0,0,0); closed=2; pos=0;);
-  c+=16; k=q=0; vent ? n-=12;
+  // Four open holes and the rest of the pipe, for the lowest key too: an end right behind the last closed hole lets it jump to a twelfth.
+  c+=16; k=0;
   loop(4,
-    x=(first+tip)*2^(k/12)-tip;
-    k<n && x<top ? (
-      r=s[1]+s[2]*x; bore_piece(c,x-pos,r-0.5*s[2]*(x-pos)); bore_side(c,r,bore_air*s[5]/($pi*sqr(s[4]*r)),0,s[4]*r,1+x/tip);
-      !q ? (c[0]=max(2,c[0]+move-closed); closed=0;); q+=1; pos=x;
-    ) : (bore_piece(c,0,1); bore_side(c,1,0,0,0,0); closed+=2;);
-    k+=1; c+=16;
+    x=(first+tip)*2^(k/12)-tip; r=s[1]+s[2]*x; bore_piece(c,x-pos,r-0.5*s[2]*(x-pos)); bore_side(c,r,bore_air*s[5]/($pi*sqr(s[4]*r)),0,s[4]*r,1+x/tip);
+    k ? 0 : c[0]=max(2,c[0]+move-closed); pos=x; k+=1; c+=16;
   );
-  q<4 ? x=end : x=pos+s[6];
-  r=s[1]+s[2]*x; bore_piece(c,x-pos,s[1]+s[2]*pos); c[0]=max(2,c[0]-closed+(q ? 0 : move));
-  q<4 ? r*=s[7]; c[116]=bore_sound/(0.61*r*srate); c[120]=1+x/tip;
+  x=pos+s[6]; r=s[1]+s[2]*x; bore_piece(c,x-pos,s[1]+s[2]*pos); c[116]=bore_sound/(0.61*r*srate); c[120]=1+x/tip;
 );
 function bore_read(buf,place,d) local(e,f,i,p,r,s,t) (
   d=max(2,min(d,bore_line-4)); e=floor(d); f=d-e; i=place-e+bore_line; e=bore_line-1;
