@@ -146,6 +146,8 @@ loop(pipe_most,
       w[116]=b[3]*(w[6] && w[5]<0.05 ? 1 : min(1,w[3]/max(0.001,strength*w[54]))); force=0.9+0.002*slider1;
       w[117]=b[2]*2^(0.01*(w[9]-50)+0.2*wind_lips(w));
       w[112]=0.006*w[10]*min(1,period*200/srate)^0.5;
+      // Left alone, a softly blown reed takes long to get going. A good player's tongue starts it on the note, as quickly as a loud one.
+      w[108]=w[5]<0.25 && w[32]==0 ? 0.06*w[6]*exp(-w[5]*25) : 0;
     );
     w[121]=w[38] ? w[121]*(1-tongue_shut) : min(1,w[121]+tongue_free);
     // The growl is an uneven rattle in the player's throat, some thirty times a second on every note.
@@ -159,7 +161,7 @@ loop(pipe_most,
     shape ? (
       v[4]=w[32]; v[5]+=bore_rush*(air-v[5]); v[6]+=bore_rush*(v[5]-v[6]);
       met=2*bore_back(v)+mouth_ring(w); flow=reed_flow(w,press,slit,met); flow+=wind_rush*(1+wind_chiff*w[6]*exp(-w[5]*28))*v[6]*abs(flow);
-      w[122]=flow; w[123]=met+flow; wind_out(w,bore_forth(v,w[123])*w[113]);
+      w[108] ? flow+=w[108]*w[121]*sin(turn); w[122]=flow; w[123]=met+flow; wind_out(w,bore_forth(v,w[123])*w[113]);
     ) : (
       // What comes back from the holes. The rest of it has left the instrument.
       short=period*(cone ? min(b[10],1/(1+period/cone)) : 0.5);
@@ -170,7 +172,7 @@ loop(pipe_most,
       met=back+tip+mouth_ring(w);
       flow=reed_flow(w,press*(1+0.01*w[29]),slit,met);
       flow+=wind_rush*(1+wind_chiff*w[6]*exp(-w[5]*28))*w[29]*abs(flow);
-      w[122]=flow; w[123]=met+flow;
+      w[108] ? flow+=w[108]*w[121]*sin(turn); w[122]=flow; w[123]=met+flow;
       cone ? pf_send(w+23,w[0]+path_size,w[123]-tip);
       pf_send(w+16,w[0],w[123]-back);
       // The body is too small for the slowest waves.

@@ -30,7 +30,7 @@ wind_scoop=wind_hold=wind_rush=wind_chiff=wind_keys=one_pipe=wind_loose=wind_wid
 // 88 how late its vibrato comes, 89..92 and 93..96 two bands that its own instrument favours or holds back: pace, gain, state.
 // A player moves slowly, so all of that is worked out once in wind_step samples: 100 samples until then. Straight lines
 // lead there: 101 breath and 102 its step, 103 step of the pitch, 104 of the fade, 105 vibrato and 106 its step.
-// 108 first push, 109 air. 110 and 111 are the pace and the gain of wind_door. The host owns 112..125.
+// 109 air. 110 and 111 are the pace and the gain of wind_door. The host owns 108 and 112..125.
 // A key keeps its number in 14 and the moment of its press in 15.
 function wind_trait(b,hz,up) (b[0]=2*sin($pi*hz/srate); b[1]=10^((up ? 2+3*rand(1) : -4-4*rand(1))/20)-1;);
 function wind_pace(k) (1-(1-min(0.999,k))^wind_step;); // What a smoothing per sample comes to in one step.
@@ -175,14 +175,13 @@ function wind_play(w) local(p,ch,goal,dt,puff,rate,settle) (
   w[104]=w[32]>0 ? 1/(srate*(0.03+0.03*min(1,abs(log(pf_pitch(p)*w[37]))))) : 0;
   goal=max(0,w[3]*(1+vibrato_swell*w[105]+0.04*w[40]+0.05*w[41]+0.6*puff)*(1-1.6*w[32]*(1-w[32])));
   w[102]=(goal-w[101])/wind_step;
-  w[108]=w[5]<0.25 && w[32]==0 ? goal*exp(-w[5]*25) : 0;
   w[109]=min(1,8*goal)*sqrt(goal)*(1+wind_chiff*w[6]*exp(-w[5]*28)*(w[31] ? 0.4 : 1));
   // In a slur the lips stay with the old note until the pipe changes over.
   w[103]=w[32]>0.5 && w[4]<w[5] ? 0 : (wind_bend ? wind_pace(pf_slew(wind_bend)) : one_pipe && w[32]>0 ? wind_pace(4*layer_slew) : wind_lead)*(pf_pitch(p)*(1+w[53]-w[39]*exp(-w[4]*22)+0.0006*vibrato_cents*w[105]+0.0012*wind_drift*(w[40]+w[41]))-w[2])/wind_step;
   p[0]==4 && w[3]<0.0004 ? p[0]=0;
 );
-// Sets breath, period, air (noise), shake (where the vibrato swings, -1 to 1), turn (the angle inside the period) and
-// start (the first push at the played pitch). Returns true once per step, when the host works out what follows from
+// Sets breath, period, air (noise), shake (where the vibrato swings, -1 to 1) and turn (the angle
+// inside the period). Returns true once per step, when the host works out what follows from
 // the player, and leaves wind_new true at a new note. wind_hold belongs to the step as well.
 function wind_tick(w) local(now) (
   wind_new=w[4]<=0; now=wind_new || w[100]<=0; now ? wind_play(w);
@@ -191,7 +190,6 @@ function wind_tick(w) local(now) (
   air=pf_noise();
   // A trained player is on the note from the first moment.
   w[11]+=w[2]; w[11]-=floor(w[11]); turn=2*$pi*w[11];
-  start=w[108] ? w[108]*sin(turn) : 0;
   now;
 );
 // How much harder or looser than the others this player's lips or reed are. About 1 apart at full looseness.
