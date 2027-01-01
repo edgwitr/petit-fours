@@ -41,7 +41,7 @@ key=21; loop(88,
   bank_room(banks+8*(key-21),count); key+=1;
 );
 // One soundboard for all keys: a dense plate and a faint room.
-curve=pf_reserve(9); mem_set_values(curve,-44.4,-19.0,-23.6,-17.7,-13.7,-11.9,-6.0,-5.1,-4.3);
+curve=pf_reserve(9); mem_set_values(curve,-33,-19,-22.9,-17,-14.8,-10.5,-7.8,-5.3,-2.6);
 board_init(460); board_life=0.5; board_shape(0,0,1,37);
 
 // Hammer, string and loss laws along the keyboard.
@@ -55,7 +55,7 @@ function key_build(key) local(q,u,hz,stiff,n,k,f,phi,steel,bridge,faint,mass,lou
   mass=exp(-1.71-6.18*u+0.9*u*u); loud=key_loud(u);
   n=0; while(n<110 && hz*(n+1)*sqrt(1+stiff*(n+1)*(n+1))<top_hz) (n+=1;);
   bank_clear(q,2*n);
-  bridge=drain+pull*hz; faint=10^(-(10+14*u)/20); // dB per second
+  bridge=pull*hz; faint=10^(-(10+14*u)/20); // dB per second
   // The keys are evened out as a whole, by what the board makes of a string under a felt
   // that is too slow for much above 800 Hz.
   even=gain=0; k=1;
@@ -81,7 +81,7 @@ function key_build(key) local(q,u,hz,stiff,n,k,f,phi,steel,bridge,faint,mass,lou
 halo_init(21,69); halo_level=0;
 
 strike_init(most,0.203,0.0007);
-knock=0.021; stretch=0.0054; drain=14; pull=0.068; felt=19.75; felt_rise=6.25; weight=-4.57;
+knock=0.021; stretch=0.0054; pull=0.085; felt=19.75; felt_rise=6.25; weight=-4.57;
 // The key lands on the wood below it, which answers with a few low notes for all keys alike.
 bed=pf_reserve(4*4); bed_rings=0; bed_level=0.0000032;
 function bed_note(k,hz,life) local(r) (r=10^(-3/(life*srate)); k=bed+4*k; k[0]=2*r*cos(2*$pi*hz/srate); k[1]=r*r; k[2]=k[3]=0;);
@@ -103,7 +103,7 @@ function voice_strike(p,w) local(key,q,u,v) (
 settings=1+slider2+128*slider3+128*128*slider4;
 
 @block
-wide=slider8*0.016; halo_level=slider7*0.02;
+wide=slider8*0.02; halo_level=slider7*0.02;
 level_block(slider6);
 
 @sample
