@@ -25,9 +25,10 @@ in_pin:none
 out_pin:Left
 out_pin:Right
 
-// A felt hammer meets the partials of a stiff string. Each partial rings twice:
-// a loud part that the board drains quickly and a faint part that stays. Every
-// key follows the same smooth laws; only a fixed scatter tells neighbours apart.
+// A felt hammer meets the partials of a stiff string. Each partial rings twice: a loud part that the bridge drains quickly and a
+// faint part that keeps what the steel itself does not use up. How fast they fade hangs on the pitch of the partial and hardly on the key.
+// A swinging string also stretches, which pulls at the bridge with the square of the swing. That is the metal in a low string: its
+// pitches are the sums of two partials. Every key follows the same smooth laws; only a fixed scatter tells neighbours apart.
 @init
 pf_midi_init(64,16,0);
 banks=pf_reserve(88*8); memset(banks,0,88*8);
@@ -40,22 +41,21 @@ key=21; loop(88,
   bank_room(banks+8*(key-21),count); key+=1;
 );
 // One soundboard for all keys: a dense plate and a faint room.
-curve=pf_reserve(9); mem_set_values(curve,-45,-23.1,-18.4,-21.3,-19.7,-13.2,-7,-8.5,-11.8);
-board_init(460); board_shape(0,0,1,37);
+curve=pf_reserve(9); mem_set_values(curve,-44.4,-19.0,-24.2,-19.5,-14.3,-15.2,-1.7,-8.0,-11.0);
+board_init(460); board_life=0.5; board_shape(0,0,1,37);
 
 // Hammer, string and loss laws along the keyboard.
 // Short strings meet harder felt and give less sound, so the knock and the board
 // show through more and more towards the top.
 function key_short(u) (exp(4.6*(u-0.5)););
-function key_loud(u) (exp(-1.1*(u-0.5)-0.2*key_short(u)););
-function key_build(key) local(q,u,v,hz,stiff,n,k,f,phi,fast,slow,faint,mass,loud,long,even,sign) (
-  q=banks+8*(key-21); u=(key-21)/87; v=(key-60)/30; hz=pf_hz(key);
+function key_loud(u) (exp(-1.1*(u-0.5)-0.15*key_short(u)););
+function key_build(key) local(q,u,hz,stiff,n,k,f,phi,steel,bridge,faint,mass,loud,long,even,sign) (
+  q=banks+8*(key-21); u=(key-21)/87; hz=pf_hz(key);
   stiff=key_stiff(key)*2^((slider4-50)/25); long=2^((slider3-50)/25);
   mass=exp(-1.71-6.18*u+0.9*u*u); loud=key_loud(u);
   n=0; while(n<110 && hz*(n+1)*sqrt(1+stiff*(n+1)*(n+1))<top_hz) (n+=1;);
   bank_clear(q,2*n);
-  fast=28.3*10^(0.19*v+0.096*v*v)/long; slow=6.6*10^(0.17*v)/long;
-  faint=10^(-(18+6.5*v)/20);
+  bridge=drain+pull*hz; faint=10^(-(10+14*u)/20); // dB per second
   // The keys are evened out as a whole, by what the board makes of a string under a felt
   // that is too slow for much above 800 Hz.
   even=gain=0; k=1;
@@ -68,8 +68,9 @@ function key_build(key) local(q,u,v,hz,stiff,n,k,f,phi,fast,slow,faint,mass,loud
     f=hz*k*sqrt(1+stiff*k*k);
     phi=sin($pi*k*max(0.02,0.00244*slider2));
     gain=sign*4*hz*phi*loud;
-    bank_mode(q,2*k-2,f,fast*(f/1000)^0.24*10^(0.3*(2*scatter(key,k)-1)),gain,sign*phi/(4*$pi*f*hz*mass*loud),0);
-    bank_mode(q,2*k-1,f*(1+0.00116*(2*scatter(key+0.75,k)-1)),slow*10^(0.3*(2*scatter(key+0.5,k)-1)),
+    steel=1.25+1.81*(f/1000)^1.44;
+    bank_mode(q,2*k-2,f,(steel+bridge*10^(0.25*(2*scatter(key,k)-1)))/long,gain,sign*phi/(4*$pi*f*hz*mass*loud),0);
+    bank_mode(q,2*k-1,f*(1+0.00116*(2*scatter(key+0.75,k)-1)),(steel+0.04*bridge)*10^(0.15*(2*scatter(key+0.5,k)-1))/long,
       gain*faint*10^(0.45*(2*scatter(key+0.25,k)-1)),0,0);
     sign=-sign; k+=1;
   );
@@ -80,17 +81,23 @@ function key_build(key) local(q,u,v,hz,stiff,n,k,f,phi,fast,slow,faint,mass,loud
 halo_init(21,69); halo_level=0;
 
 strike_init(most,0.203,0.0007);
-level=0.000028*pf_gain(slider6);
-thump_length=0.001*srate;
+knock=0.021; stretch=0.0054; touch=1.5; drain=14; pull=0.068; felt=19.75; felt_rise=6.25; weight=-4.57;
+// The key lands on the wood below it, which answers with a few low notes for all keys alike.
+bed=pf_reserve(4*4); bed_rings=0; bed_level=0.0000045;
+function bed_note(k,hz,life) local(r) (r=10^(-3/(life*srate)); k=bed+4*k; k[0]=2*r*cos(2*$pi*hz/srate); k[1]=r*r; k[2]=k[3]=0;);
+bed_note(0,52,0.35); bed_note(1,83,0.45); bed_note(2,118,0.35); bed_note(3,205,0.25);
+function bed_push(x) local(k) (k=bed; loop(4,k[2]+=x; x=-x; k+=4;); bed_rings=srate;);
+function bed_tick() local(k,y,out) (
+  out=0; bed_rings ? (bed_rings-=1; k=bed; loop(4,y=k[0]*k[2]-k[1]*k[3]; k[3]=k[2]; k[2]=y; out+=y; k+=4;);); out;
+);
 function voice_strike(p,w) local(key,q,u,v) (
   key=max(21,min(108,p[1])); q=banks+8*(key-21); u=(key-21)/87; v=p[4]*p[4];
   q[6]!=settings ? key_build(key);
-  strike_start(p,w,q,key); w[8]=v^0.8;
-  w[4]=7.45*v;
-  w[9]=exp(19.06+6.58*(u-0.5)+0.25*key_short(u))*2^((slider1-50)/12);
+  // The speed of the hammer alone makes a note loud and bright.
+  strike_start(p,w,q,key); w[4]=7.45*v^touch; bed_push(bed_level*w[4]*w[4]*48000/srate);
+  w[9]=exp(felt+felt_rise*(u-0.5)+0.5*key_short(u))*2^((slider1-50)/12);
   w[10]=2.44+0.86*(u-0.5);
-  w[11]=exp(-4.76-1.81*(u-0.5));
-  w[12]=4.5*w[4];
+  w[11]=exp(weight-1.81*(u-0.5));
 );
 @slider
 settings=1+slider2+128*slider3+128*128*slider4;
@@ -106,8 +113,9 @@ sum=p=0; w=sound;
 loop(voices,
   p[0] ? (
     p[14]!=p[3] ? voice_strike(p,w);
-    sum+=strike_read(w);
-    w[6]<thump_length ? sum+=w[8]*w[12]*pf_hann(w[6]/thump_length);
+    x=strike_read(w); sum+=x+stretch*x*x;
+    // The blow itself goes through the string into the wood.
+    w[2] ? sum+=knock*srate*(w+16)[at];
   );
   p+=16; w+=room;
 );
@@ -123,7 +131,7 @@ board_tick(sum) ? (
   );
   halo_turn(pedal);
 );
-middle=0.000014*(left+right); side=0.000014*(left-right)*wide;
+middle=0.00001*(left+right)+bed_tick(); side=0.00001*(left-right)*wide;
 level_out(middle+side,middle-side);
 
 @gfx 604 230
