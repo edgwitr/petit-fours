@@ -84,9 +84,9 @@ function key_build(key) local(q,u,hz,stiff,n,k,f,phi,steel,bridge,faint,mass,lou
 halo_init(21,69); halo_level=0;
 
 strike_init(most,0.203,0.0007);
-knock=0.05; stretch=0.0054; pull=0.085; blunt=0.024; felt=19.35; felt_rise=6.25; weight=-4.57;
+knock=0.05; stretch=0.003; pull=0.085; blunt=0.024; felt=19.35; felt_rise=6.25; weight=-4.57;
 // The key lands on the wood below it, which answers with the same few notes for all keys.
-bed_notes=8; bed=pf_reserve(5*bed_notes); bed_rings=0; bed_level=0.0025;
+bed_notes=8; bed=pf_reserve(5*bed_notes); bed_rings=0; bed_level=0.0018;
 function bed_note(k,hz,life) local(r) (r=10^(-3/(life*srate)); k=bed+5*k; k[0]=2*r*cos(2*$pi*hz/srate); k[1]=r*r; k[2]=k[3]=0; k[4]=sin(2*$pi*hz/srate););
 bed_note(0,52,0.35); bed_note(1,83,0.45); bed_note(2,118,0.35); bed_note(3,205,0.3);
 bed_note(4,330,0.25); bed_note(5,520,0.2); bed_note(6,790,0.2); bed_note(7,1300,0.16);
@@ -135,7 +135,7 @@ board_tick(sum) ? (
   );
   halo_turn(pedal);
 );
-middle=0.000009*(left+right)+bed_tick(); side=0.000009*(left-right)*wide;
+middle=0.0000065*(left+right)+bed_tick(); side=0.0000065*(left-right)*wide;
 level_out(middle+side,middle-side);
 
 @gfx 604 230
