@@ -1,4 +1,4 @@
-// One body for a whole instrument: wood, brass or a room, heard from two sides. Every mode
+// One body for a whole instrument: wood or brass, heard from two sides. Every mode
 // swings once and sits in one of eight directions, so both ears read the same few sums.
 // Import midi and bank first. `at` is the place inside the span; board_tick moves it.
 @init
@@ -41,7 +41,7 @@ function board_ready() local(i,k,m,s,place,hz,gain) (
     );
   );
 );
-// The frame and the room around a bar or a skin: short, dense and quiet.
+// The frame around a bar or a skin: short, dense and quiet.
 function board_frame(hz,step,spread,loss,rise,gain,tilt) local(k) (
   k=0; loop(board_modes,
     board_mode(k,min(hz,0.47*srate),loss+rise*hz,hz<0.45*srate ? gain*(0.4+1.2*scatter(k,3))*(k%2 ? -1 : 1)*(hz/1000)^tilt : 0,2*$pi*scatter(k,4));
@@ -120,18 +120,17 @@ function board_answer(hz,share,soon) local(k,x,y,d,lr,li,rr,ri) (
   10*log10((lr*lr+rr*rr)*share*share+li*li+ri*ri);
 );
 function board_db(hz,share) (board_answer(hz,share,4););
-// Wood that answers by `curve`. Every fourth mode belongs to the room, starts faintly and stays, unless `size` is zero.
+// Wood that answers by `curve`. What the walls of a room add is the business of a reverb.
 // `known` low notes come first, the rest follow ever denser. 460 of them
 // reach 17 kHz. `pitch` moves all the wood together, and
 // board_life is how long it rings at 300 Hz, in seconds to -60 dB; board_fall is how much shorter higher up.
-function board_shape(known,count,pitch,size) local(k,hz,far,life,gap,gain,turn) (
+function board_shape(known,count,pitch) local(k,hz,life,gap,gain,turn) (
   k=0; hz=count ? known[0] : 48;
   loop(board_modes,
-    far=size && k>=count && k%4==3; gap=max(9,min(0.03*hz,34+hz*0.0008));
-    life=far ? max(0.25,min(1.6,1.1*(hz/500)^-0.35)) :
-      max(0.006,min(0.45,board_life*(hz/300)^-board_fall*10^(0.25*(2*scatter(k,2)-1))));
+    gap=max(9,min(0.03*hz,34+hz*0.0008));
+    life=max(0.006,min(0.45,board_life*(hz/300)^-board_fall*10^(0.25*(2*scatter(k,2)-1))));
     // Close and lasting modes add up, so each one gives less.
-    gain=hz*pitch<0.46*srate ? (far ? 0.01*size : 1)*10^(curve_at(curve,hz)/20+0.2*(2*scatter(k,3)-1))*sqrt((k<count ? 40 : gap)/life) : 0;
+    gain=hz*pitch<0.46*srate ? 10^(curve_at(curve,hz)/20+0.2*(2*scatter(k,3)-1))*sqrt((k<count ? 40 : gap)/life) : 0;
     turn=$pi*(0.25+(k%2))+max(0.7,min(1.1,0.7+0.2*log(hz/250)))*(2*scatter(k,4)-1);
     board_mode(k,min(hz*pitch,0.46*srate),60/life,gain*48000/srate,turn);
     k+=1; hz=k<count ? known[k] : hz+gap*(0.7+0.6*scatter(k-1,1));

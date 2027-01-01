@@ -7,10 +7,9 @@ control(1,"Position (%)",45,3,50,1,"");
 control(2,"Hardness (%)",50,0,100,1,"");
 control(3,"Decay (%)",50,0,100,1,"");
 control(4,"Release (ms)",5000,30,12000,1,":log");
-control(5,"Room (%)",50,0,100,1,"");
-control(6,"Level (dB)",-12,-48,0,1,"");
-control(7,"Resonance (%)",50,0,100,1,"");
-control(8,"Play",0,0,1,1,"{Open,Harmonic}");
+control(5,"Level (dB)",-12,-48,0,1,"");
+control(6,"Resonance (%)",50,0,100,1,"");
+control(7,"Play",0,0,1,1,"{Open,Harmonic}");
 ?>
 import math.jsfx-inc
 import voice.jsfx-inc
@@ -19,7 +18,6 @@ import level.jsfx-inc
 import bank.jsfx-inc
 import board.jsfx-inc
 import halo.jsfx-inc
-import air.jsfx-inc
 import pluck.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
@@ -34,13 +32,12 @@ lowest=23; keys=82; sets=choirs=1; top_hz=min(15000,0.45*srate);
 choir_up=pf_reserve(1); choir_set=pf_reserve(1); choir_up[0]=choir_set[0]=0;
 knock=0.06; knock_back=0;
 strings=pf_reserve(span); halo=halo_init(24,69,2); halo_level=0;
-pluck_init(460,0.25); mem_set_values(curve,-31,-14,-1.5,0,-3,9,11,8,0); room_size=-1;
-air_calm(0.2);
+pluck_init(460); mem_set_values(curve,-31,-14,-1.5,0,-3,9,11,8,0); board_shape(0,0,1);
 
 // Wire up to the second G, then gut, which is stiffer and loses twice as much. A harmonic rings an
 // octave above the string: the hand rests on the middle and leaves only the even partials.
 function key_build(q,key,near) local(u,step,hz,wire,stiff,place,long,soft,n,k,f,phi,a,loss,sum) (
-  step=slider8 ? 2 : 1; hz=pf_hz(key)/step; u=(key-60)/30-0.4*(step-1);
+  step=slider7 ? 2 : 1; hz=pf_hz(key)/step; u=(key-60)/30-0.4*(step-1);
   wire=key<44; stiff=wire ? 0.00005 : 0.00021+0.00021*(exp(max(0,key-74)/14)-1);
   place=slider1*0.01*(step>1 ? 0.7 : 1); long=2^((50-slider3)/25);
   soft=5.4*exp(-1.35*u)*2^((50-slider2)/25);
@@ -66,20 +63,19 @@ function touch(p) local(v) (
 <? include("pluck-keys.jsfx-inc"); ?>
 strings[at]=sum; sum+=halo_level*halo_read(halo,board_awake);
 board_tick(sum) ? (pluck_turn(); halo_turn(halo,board_awake););
-pluck_out(direct,slider5*0.02,0.00012);
+pluck_out(direct,0.00012);
 
 @slider
-slider5!=room_size ? (board_shape(0,0,1,slider5); room_size=slider5; built+=1;);
-settings=1+slider1+128*slider2+128*128*slider3+128*128*128*slider8+128*128*256*built; halo_level=slider7*0.04;
+settings=1+slider1+128*slider2+128*128*slider3+128*128*128*slider7; halo_level=slider6*0.04;
 
 @gfx 604 270
 strcpy(#ui_hint,"CC64 Pedal: strings ring on    Shift: fine    Double click: reset");
 ui_begin(604,270,"HARP","BONBON",0.94,0.67,0.52,0.55,0.20,0.10);
-ui_choice(8,0,0,14,54,288,"Open");
-ui_choice(8,1,0,302,54,288,"Harmonic");
+ui_choice(7,0,0,14,54,288,"Open");
+ui_choice(7,1,0,302,54,288,"Harmonic");
 <?
 group("Pluck"); dial(1,"Position","%.0f %%",0); dial(2,"Hardness","%.0f %%",0);
 group("Note"); dial(3,"Decay","%.0f %%",0); dial(4,"Release","%.0f ms",1);
-group("Sound"); dial(7,"Resonance","%.0f %%",0); dial(5,"Room","%.0f %%",0); dial(6,"Level","%.0f dB",0);
+group("Sound"); dial(6,"Resonance","%.0f %%",0); dial(5,"Level","%.0f dB",0);
 groups(14,94,576);
 ?>

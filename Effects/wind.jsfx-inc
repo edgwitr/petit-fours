@@ -34,7 +34,7 @@ wind_scoop=wind_hold=wind_rush=wind_chiff=wind_keys=one_pipe=wind_loose=wind_wid
 // A key keeps its number in 14 and the moment of its press in 15.
 function wind_trait(b,hz,up) (b[0]=2*sin($pi*hz/srate); b[1]=10^((up ? 2+3*rand(1) : -4-4*rand(1))/20)-1;);
 function wind_pace(k) (1-(1-min(0.999,k))^wind_step;); // What a smoothing per sample comes to in one step.
-function wind_init(lines,factor,room) local(i,w,n) (
+function wind_init(lines,factor) local(i,w,n) (
   pf_midi_init(0.5*pipe_most,16,0);
   wind_step=max(1,floor(srate/3000)); layer_slew=pf_slew(0.004); wind_rate=wind_pace(pf_slew(0.008)); wind_lead=wind_pace(layer_slew);
   i=pf_path_init(2*lines,factor);
@@ -48,8 +48,7 @@ function wind_init(lines,factor,room) local(i,w,n) (
   wander_rate=wind_pace(pf_lowpass(3)); wander_gain=sqrt(6/wander_rate);
   shiver_rate=wind_pace(pf_lowpass(14)); shiver_gain=unrest*sqrt(6/shiver_rate);
   wind_pads=wind_pad=pad_dark=wind_slap=0; pad_fall=1-pf_slew(0.006); pad_rate=pf_lowpass(1100);
-  // The player stands almost still. Swaying more would give every note another set of partials.
-  board_init(wind_modes); board_pair(); air_init(room); air_calm(0.2);
+  board_init(wind_modes); board_pair();
 );
 // The body of a wind instrument is a smooth radiation curve in octaves from 60 Hz.
 // The modes overlap and share one sign, so they add up instead of cancelling.

@@ -20,7 +20,6 @@ import bank.jsfx-inc
 import board.jsfx-inc
 import strike.jsfx-inc
 import rattle.jsfx-inc
-import air.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
@@ -33,7 +32,7 @@ out_pin:Right
 @init
 pf_midi_init(8,16,0);
 drums=8; skins=80; strike_init(skins+2+8,0.05,0.0000001); strike_banks();
-air_init(0.4); ripples=320; board_init(ripples); board_modes=0;
+ripples=320; board_init(ripples); board_modes=0;
 trait=pf_reserve(10*40); corners=pf_reserve(6); mem_set_values(corners,150,330,1000,2200,4500,10000);
 // 0 Hz, or 0 where the key says it. The pair, the lowest swings of two skins: 1 pitch and 2 life of the upper one,
 // 3 how the stick meets it, 4 how it sounds. 5 pitch of the swings that split the skin, 6 and of those that do not.
@@ -256,9 +255,10 @@ level_block(slider8); fall=pf_fall(0.9); relax=exp(-span/(0.07*srate)); blur=0.2
 
 @sample
 level_sample();
-p=0; loop(voices,p[0] && p[14]!=p[3] ? air_left=air_size; p+=stride;);
+p=0; loop(voices,p[0] && p[14]!=p[3] ? hushed=0; p+=stride;);
 // Drums that have died away rest until the next blow.
-left=right=x=0; air_left>0 ? (
+left=right=x=0; hushed<0.08*srate ? (
+  hushed+=1;
   knock=rubbed=0; w=sound;
   loop(drums,
     w[0]>0 ? (
@@ -280,7 +280,7 @@ left=right=x=0; air_left>0 ? (
   fine_1+=fine*(noise-fine_1); fine_2+=fine*(fine_1-fine_2); coarse_1+=coarse*(fine_2-coarse_1);
   noise=0.05*(fine_2-coarse_1)+depth*murmur_2;
   kind ? noise*=6; wired ? noise+=6*wire_gain*wires_tick();
-  // The skins come straight to the ear. The room answers the rest.
+  // The skins come straight to the ear. The shell answers the rest.
   turned=board_tick(shell*knock);
   turned ? (
     w=sound; loop(drums,
@@ -301,7 +301,7 @@ left=right=x=0; air_left>0 ? (
     );
     wired ? (k=0; s=sound+16+span; loop(sound[1][0],below[2*k]=s[2*k]*under[k]; below[2*k+1]=s[2*k+1]*under[k]; k+=1;););
   );
-  left+=noise; right+=noise; abs(x)>0.0000005 ? air_left=air_size; air_tick(); x*=loud;
+  left+=noise; right+=noise; abs(x)>0.0000005 ? hushed=0; x*=loud;
 );
 level_out(x+left,x+right);
 

@@ -1,15 +1,13 @@
 // Strings that are lifted and let go, heard through one dense board. The host describes the
-// strings and the wood; everything that sounds is a bank. Import bank, board and air first.
+// strings and the wood; everything that sounds is a bank. Import bank and board first.
 @init
 // Call after pf_midi_init, then fill `curve`: how strongly the wood answers each octave from 60 Hz.
-// `echo` is how much the floor and the walls give back.
-function pluck_init(modes,echo) (
-  curve=pf_reserve(9); board_init(modes); air_init(echo); let_go=exp(-1/(0.02*srate)); straight=0;
+function pluck_init(modes) (
+  curve=pf_reserve(9); board_init(modes); let_go=exp(-1/(0.02*srate)); straight=0;
 );
 
-// The same in the room, which takes away as much from some notes as the wood does. The many
-// partials above the 24th fill the peaks and the gaps alike.
-function pluck_power(q,k,hz) (k<=24 ? board_power(hz,q[7])*10^(0.1*air_db(hz)) : 10^(0.1*curve_at(curve,hz)););
+// The many partials above the 24th fill the peaks and the gaps of the wood alike.
+function pluck_power(q,k,hz) (k<=24 ? board_power(hz,q[7]) : 10^(0.1*curve_at(curve,hz)););
 
 // A string bank keeps two modes for each partial. Slot 6 remembers its settings, slot 7 the
 // share that reaches the ear without the board's ringing: short strings speak at once.
@@ -34,7 +32,4 @@ function choir_turn(c) local(e) (
   while(e=c+8+2*c[0]; c[0]>0 && abs(e[-1])+abs(e[-2])+abs(e[-3])+abs(e[-4])<0.00005) (c[0]-=2;);
   c[0];
 );
-function pluck_out(share,near,gain) local(l,r) (
-  left+=share*straight; right+=share*straight; l=left; r=right; air_tick();
-  level_out((l+near*(left-l))*gain,(r+near*(right-r))*gain);
-);
+function pluck_out(share,gain) (level_out((left+share*straight)*gain,(right+share*straight)*gain););

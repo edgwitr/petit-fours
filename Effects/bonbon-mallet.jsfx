@@ -19,7 +19,6 @@ import midi.jsfx-inc
 import level.jsfx-inc
 import bank.jsfx-inc
 import board.jsfx-inc
-import air.jsfx-inc
 import strike.jsfx-inc
 import play-keys.jsfx-inc
 import panel.jsfx-inc
@@ -35,7 +34,7 @@ bars=8; strike_init(bars,0.15,0.0000001); strike_banks();
 ratios=pf_reserve(bars); losses=pf_reserve(bars);
 sway=motor=0; play=slider9; play_ways=3; swings=8;
 // Frame and room: short, dense and quiet.
-board_init(72); board_frame(170,1.06,0.015,150,0,5,1); air_init(0.35); air_calm(0.2);
+board_init(72); board_frame(170,1.06,0.015,150,0,5,1);
 
 // Bars are cut so that the second mode is in tune, except the plain steel plate. The rest is
 // one law for all: only the length of the contact in ms and the level belong to the instrument.
@@ -80,7 +79,7 @@ function bar_strike(p,w) local(hz) (
   // No two blows land on the same spot.
   bar_build(w,hz*pf_semitones(pf_bend(p[2])),place+0.015*(rand(2)-1));
   p[7]=p[8]=0; tube_tune(p,w,hz);
-  w[8]=loud*pf_gain(-air_db(hz)); w[4]=0.2+4.6*p[4]^4; w[10]=2; w[11]=0.02;
+  w[8]=loud; w[4]=0.2+4.6*p[4]^4; w[10]=2; w[11]=0.02;
   w[9]=felt_for(0.001*contact*exp(0.02*(50-slider2))*(523/hz)^0.25,0.02,2);
 );
 
@@ -120,14 +119,14 @@ board_tick(knock) ? (
       // No bar has a damper of its own: a key that goes up stops it only while Damp is on.
       strike_next(p,w,play==1 ? fall : 1);
       hz=pf_hz(p[1]+pf_bend(p[2])); strike_follow(w,hz); tube_tune(p,w,hz);
-      // A ringing bar gives way to a new one by what is left of its lowest mode. The air has the last word.
+      // A ringing bar gives way to a new one by what is left of its lowest mode.
       x=sqrt(p[7]^2+p[8]^2); !p[0] && x>0.0001 ? p[0]=4;
       p[0]==4 ? p[5]=min(1,x+w[8]*sqrt((w+16+span)[0]^2+(w+16+span)[1]^2));
     );
     p+=stride; w+=room;
   );
 );
-left=0.03*(west+left); right=0.03*(east+right); air_tick();
+left=0.03*(west+left); right=0.03*(east+right);
 level_out(left,right);
 
 @gfx 604 308

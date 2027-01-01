@@ -25,7 +25,6 @@ import waveguide.jsfx-inc
 import bank.jsfx-inc
 import board.jsfx-inc
 import auto-cc.jsfx-inc
-import air.jsfx-inc
 import wind.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
@@ -35,7 +34,7 @@ out_pin:Right
 // A jet of breath swings across the edge of an open pipe. It sits a little to one
 // side, which is where the even partials come from.
 @init
-wind_unlike=1; unrest=0.15; wind_drift=0.5; wind_init(1,1,0.1);
+wind_unlike=1; unrest=0.15; wind_drift=0.5; wind_init(1,1);
 // What sets the instruments apart: 0 how sharply the jet switches sides and 1 how much more so with the breath,
 // 2 how far it leans to one side and 3 how much further with the breath, 4 how far it jumps towards the octave,
 // 5 how much it curls, 6 its hiss, 7 the breath beside the tone, 8 the puff of the tongue, 9 top of the breath in Hz,
@@ -109,7 +108,7 @@ loop(pipe_most,
   );
   w+=pipe_size;
 );
-wind_body(0); air_tick();
+wind_body(0);
 level_out(left,right);
 
 @gfx 604 416
