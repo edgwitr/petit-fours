@@ -77,7 +77,7 @@ function holes_turn(w,x) local(y) (
 // The reed follows the pressure that shuts it. Returns what flows through the slit when `met` comes back from the pipe.
 function reed_flow(w,press,slit,met) local(x,drop) (
   w[22]+=reed_pull*(press-w[123]-w[21])-reed_drag*w[22]; w[21]+=w[22];
-  x=1-w[21]; slit*=0.5*(x+sqrt(x*x+b[5]*b[5]));
+  x=1-w[21]; slit*=0.5*(x+sqrt(x*x+gentle*gentle));
   drop=press-met+slit_mass*w[122]; x=(1+slit_mass)*slit; 0.5*sign(drop)*slit*(sqrt(x*x+4*abs(drop))-x);
 );
 // The mouth is tuned to the note and holds it back from jumping to its octave. Like any cavity it gives less to high notes.
@@ -86,14 +86,14 @@ function mouth_ring(w) local(pull) (pull=2*sin($pi*min(0.2,w[2])); w[115]+=pull*
 // partial turns from one stretch of four periods to the next.
 function saxophone_tune() local(v,w,k,move,near,turn,wait,span,error,t,x,a1,b1,a2,b2) (
   // From the middle down and then up, each from what its neighbour needed. A key that will not settle takes that over.
-  v=bores+pipe_most*bore_size; w=trial; k=12; move=near=0;
+  v=bores+pipe_most*bore_size; w=trial; k=12; move=near=0; gentle=b[5]+0.5*b[10];
   loop(33,
     turn=2*$pi*bore_hz(shape,shape[0]+k)/srate; span=floor(8*$pi/turn); wait=floor(120*$pi/turn); error=99;
     memset(v[0],0,7*bore_line); memset(v+1,0,bore_size-1); memset(w,0,pipe_size); w[2]=turn/(2*$pi); v[2]=v[3]=1;
     loop(12, abs(error)>2 ? (
       bore_finger(v,shape,shape[0]+k,move); bore_settle(v); t=a1=b1=a2=b2=0;
       loop(wait+2*span,
-        x=2*bore_back(v)+mouth_ring(w); w[122]=reed_flow(w,b[3]+0.5*(b[4]-b[3]),b[2]*(1-0.5*b[10]),x); w[123]=x+w[122]; bore_forth(v,w[123]);
+        x=2*bore_back(v)+mouth_ring(w); w[122]=reed_flow(w,b[3]+0.5*(b[4]-b[3]),b[2],x); w[123]=x+w[122]; bore_forth(v,w[123]);
         t>=wait ? (x=w[123]; t<wait+span ? (a1+=x*cos(turn*t); b1-=x*sin(turn*t);) : (a2+=x*cos(turn*t); b2-=x*sin(turn*t););); t+=1;
       );
       x=atan2(b2*a1-a2*b1,a2*a1+b2*b1)/(span*turn); error=1731*log(1+x); move+=max(-12*srate/48000,min(12*srate/48000,2*$pi/turn*x)); wait=floor(40*$pi/turn); // The note goes on while the cone moves.
@@ -145,8 +145,8 @@ loop(pipe_most,
     w[121]=w[38] ? w[121]*(1-tongue_shut) : min(1,w[121]+tongue_free);
     // The growl is an uneven rattle in the player's throat, some thirty times a second on every note.
     slit=w[117]*sqr(w[121])*(3-2*w[121]);
-    // For a loud note the player gives the reed more room, and the sound turns bright.
-    shape ? slit*=1-b[10]*max(0,1-breath);
+    // Softly blown the reed rolls shut, blown hard it slaps, and the sound turns bright and raspy.
+    gentle=shape ? b[5]+b[10]*max(0,1-breath) : b[5];
     // Once the tongue has left, the reed is free only after a while, the softer the tongue the later, so the high partials come last.
     // The lips drift too, over seconds and not as a tremble, so every partial of a held note goes its own way. High notes would go out of tune and get less.
     shape ? (g[5]+=lip_rate*(pf_noise()*lip_gain-g[5]); w[38] ? 0 : slit*=1-0.65*exp(-w[5]*w[24]); slit*=(1+g[5]*(1-0.03*max(0,w[57]-shape[0]))););
