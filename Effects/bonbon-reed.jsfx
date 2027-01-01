@@ -53,8 +53,8 @@ breeds=pf_reserve(7*21); function breed(k,a,b,c,d,e,f,g,h,i,j,l,m) (mem_set_valu
 breed(0,0,1523,0.1557,0.4605,0.6567,0.005365,0.01224,34,15.24,1.86,0.3,1.414); mem_set_values(breeds+12,-0.9,-3.9,-2.8,-2.7,-11.0,-2.6,12.2,2.1,-2.3); // Clarinet.
 // One reed and one way to blow it for every double reed: only the pipe, the slit, the body and the level differ.
 function double_reed(k,tip,holes,slit,low,level,slope) (breed(k,tip,holes,slit,0.495,0.596,0.063,0.0118,low,level,slope,0.406,0.388););
-double_reed(1,1.584,602.5,0.338,1400,10.31,6.1); mem_set_values(breeds+33,-1.6,-2.3,1.3,1.7,4.9,-0.8,2.4,-4.8,-2.6); // Oboe.
-double_reed(2,2.475,394.9,0.338,1100,7.64,8.37); mem_set_values(breeds+54,-0.9,-1.8,-0.3,-4.5,4.7,-0.8,5.5,-2.4,0.5); // English Horn.
+double_reed(1,1.584,602.5,0.338,1400,6.3,6.1); mem_set_values(breeds+33,-1.6,-2.3,1.3,1.7,4.9,-0.8,2.4,-4.8,-2.6); // Oboe.
+double_reed(2,2.475,394.9,0.338,1100,5.6,8.37); mem_set_values(breeds+54,-0.9,-1.8,-0.3,-4.5,4.7,-0.8,5.5,-2.4,0.5); // English Horn.
 double_reed(3,3.6,285.9,0.47,560,-2.477,5.34); mem_set_values(breeds+75,-3.1,8.6,2.6,5.2,0.4,-5.5,-7.4,-0.2,3.1); // Bassoon.
 // One player with one reed for every saxophone: only the pipe, the slit and the level differ.
 function saxophone(k,slit,level,slope) (breed(k,0,0,slit,0.564,0.614,0.0857,0.0248,0,level,slope,0.265,0););

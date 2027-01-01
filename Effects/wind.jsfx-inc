@@ -7,7 +7,6 @@
 // wind_keys is how loud the pads are when they slap on their holes, 0 for an instrument without.
 // one_pipe=1 when a tongued note takes over the pipe that still rings, as on a real
 // instrument, and the fingers switch its length at once instead of bending it.
-// wind_ground, the pitch in Hz below which one player of a section leads and the others hold back, 0 for none.
 // wind_unlike, 0 to 1, is how far apart the instruments, the tuning and the vibrato of a section's players are.
 // wind_shares=1 when a new key takes only its share of the players and older keys keep the rest. One player
 // alone then plays each key by itself, except where wind_shift is set. wind_struck=1 when a note is one
@@ -18,7 +17,7 @@
 // wind_players share the keys, wind_loose in percent says how far apart they are, wind_width how wide they sit.
 @init
 hand=0; hand_hz=540;
-wind_scoop=wind_hold=wind_rush=wind_chiff=wind_keys=one_pipe=wind_loose=wind_width=wind_unlike=wind_ground=wind_shares=wind_struck=wind_shift=wind_bend=0; wind_apart=1; wind_ring=5; wind_players=1; pipe_most=16; wind_modes=58;
+wind_scoop=wind_hold=wind_rush=wind_chiff=wind_keys=one_pipe=wind_loose=wind_width=wind_unlike=wind_shares=wind_struck=wind_shift=wind_bend=0; wind_apart=1; wind_ring=5; wind_players=1; pipe_most=16; wind_modes=58;
 // Pipe: 0 line, 1 stamp, 2 pitch, 3 breath, 4 seconds since the note, 5 seconds since
 // the tongue, 6 tongue, 7 vibrato phase, 8 vibrato, 9 second knob, 10 third knob,
 // 11 place in the period, 12 written or automatic breath, 13 loss, 14 loss delay, 15 what the loss takes at the played pitch.
@@ -29,7 +28,6 @@ wind_scoop=wind_hold=wind_rush=wind_chiff=wind_keys=one_pipe=wind_loose=wind_wid
 // 51 key that they play or -1, 52 its stamp, 53 tuning of this note, 54 strength, 55 breath without CC,
 // 56..71 the key that sounds, 72..87 the one that comes next, copied since its voice may be gone by then.
 // 88 how late its vibrato comes, 89..92 and 93..96 two bands that its own instrument favours or holds back: pace, gain, state.
-// 97 what it plays below wind_ground, 98 how much of that is heard, 99 how far this player leads the key.
 // A player moves slowly, so all of that is worked out once in wind_step samples: 100 samples until then. Straight lines
 // lead there: 101 breath and 102 its step, 103 step of the pitch, 104 of the fade, 105 vibrato and 106 its step.
 // 108 first push, 109 air. 110 and 111 are the pace and the gain of wind_door. The host owns 112..125.
@@ -39,7 +37,6 @@ function wind_pace(k) (1-(1-min(0.999,k))^wind_step;); // What a smoothing per s
 function wind_init(lines,factor,room) local(i,w,n) (
   pf_midi_init(0.5*pipe_most,16,0);
   wind_step=max(1,floor(srate/3000)); layer_slew=pf_slew(0.004); wind_rate=wind_pace(pf_slew(0.008)); wind_lead=wind_pace(layer_slew);
-  ground_rate=0;
   i=pf_path_init(2*lines,factor);
   pipe_size=126; pipes=pf_reserve(pipe_most*pipe_size); memset(pipes,0,pipe_most*pipe_size);
   w=pipes; n=0; loop(pipe_most,
@@ -154,15 +151,6 @@ function wind_begin(w) local(p,line,slur,leap,held) (
   one_pipe ? w[39]=wind_scoop*(rand(1)+rand(1));
   w[1]=p[3]; w[4]=0; slur ? 0 : w[88]=(wind_players>1)*wind_unlike*0.6*rand(1);
 );
-// Low partials of two players beat so slowly that the body of a whole note can vanish, while the
-// edge of the reeds stays. So most of the ground comes from one player of each key. All of them
-// together stay as strong as before.
-function wind_leads(w) local(q,n,first) (
-  w[56]!=4 ? (
-    n=first=0; q=pipes; loop(pipe_most,q[56] && q[56]!=4 && q[57]==w[57] ? (n==0 ? first=q; n+=1;); q+=pipe_size;);
-    w[99]+=0.1*((first==w)-w[99]); w[98]+=0.1*((n<2 ? 1 : sqrt(first==w ? 0.95*n : 0.05*n/(n-1)))-w[98]);
-  );
-);
 // One step of the player: gestures, vibrato, breath, tongue and pitch.
 function wind_play(w) local(p,ch,goal,dt,puff,rate,settle) (
   p=w+56; ch=p[2]; dt=wind_step/srate; w[100]=wind_step;
@@ -211,13 +199,8 @@ function wind_lips(w) ((wind_players>1)*0.01*wind_loose*w[49];);
 // The smaller `wide`, the narrower the band.
 function wind_band(b,x,wide) local(high) (b[2]+=b[0]*b[3]; high=x-b[2]-wide*b[3]; b[3]+=b[0]*high; wide*b[1]*b[3];);
 function wind_color(b,x) (wind_band(b,x,0.9););
-function wind_out(w,x) local(low) (
+function wind_out(w,x) (
   wind_players>1 && wind_unlike ? x+=wind_unlike*min(1.5,0.02*wind_loose)*(wind_color(w+89,x)+wind_color(w+93,x));
-  wind_players>1 && wind_ground ? (
-    w[97]+=ground_rate*(x-w[97]); low=w[98]*w[97];
-    // The leader's ground stands in the middle, the rest stays where the player sits.
-    x+=low*(1-w[99])-w[97]; low*=w[99]/sqrt(wind_players); bus_l+=low; bus_r+=low;
-  );
   bus_l+=w[42]*x; bus_r+=w[43]*x;
 );
 function wind_body(close) (wind_players>1 ? board_sides(bus_l+close,bus_r+close) : board_tick(bus_l+close););
@@ -256,15 +239,6 @@ function wind_return(w,length) local(q,x,f) (
 );
 // The end of the pipe takes the edge off the wave. Before the pads have closed, more leaks out.
 function wind_end(w,x) (w[20]+=w[13]*(x-w[20]););
-// A reed over a slit. It lags behind the pressure by `pace`, and what it lets in follows the root of the
-// pressure drop. `met` is the wave that returns to the mouth, twice what it was, and `rest` the
-// slit at rest. Slot 21 is where the reed stands, 22 the pressure behind it.
-function wind_reed(w,press,met,rest,pace) local(open) (
-  w[21]+=pace*(w[22]-press-w[21]);
-  open=rest*(1+0.12*w[41]+0.06*wind_lips(w))*max(0,1+w[21]);
-  drop=press-met; flow=0.5*sign(drop)*open*(sqrt(open*open+4*abs(drop))-open);
-  w[22]=met+flow;
-);
 // Air rushing through the narrow pipe. It starts before the tone does, bursts when the
 // tongue lets go and stays under the note. It hardly grows with the breath, so soft notes are airier.
 function wind_air(w) (

@@ -25,7 +25,7 @@ Sugar、Filo、Rice は Confiserie と Patisserie の両方で選べる。[発�
 | 役割 | モジュール |
 | --- | --- |
 | シンセ、ラック、ドラム | Shortcake、Palmier、Sugar Plum、Baklava、Confiserie、Glacerie、Macaron、Patisserie |
-| 物理モデリング | Bonbon Guitar、Bonbon Electric、Bonbon Bass、Bonbon Mallet、Bonbon Flute、Bonbon Strings、Bonbon Oboe、Bonbon Clarinet、Bonbon Saxophone、Bonbon Brass、Bonbon Piano、Bonbon EPiano、Bonbon Harpsichord、Bonbon Harp、Bonbon Drum、Bonbon Hat、Bonbon Cymbal |
+| 物理モデリング | Bonbon Guitar、Bonbon Electric、Bonbon Bass、Bonbon Mallet、Bonbon Flute、Bonbon Strings、Bonbon Reed、Bonbon Brass、Bonbon Piano、Bonbon EPiano、Bonbon Harpsichord、Bonbon Harp、Bonbon Drum、Bonbon Hat、Bonbon Cymbal |
 | 発振、録音素材 | Butter、Lamington、Cream Horn、Truffle、Rice Pudding、Rocky Road |
 | 分岐、合流 | Egg Separator、Hand Mixer |
 | 変調、演算 | Rolling Pin、Whisk、Piping Bag、Sugar Shaker、Muffin Tin、Pastry Brush、Kitchen Scale、Cookie Cutter、Kitchen Timer、Pie Divider、Sieve、Spatula、Funnel、Measuring Spoon、Thermometer、Decorating Pen |

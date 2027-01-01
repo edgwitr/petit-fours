@@ -6,7 +6,7 @@
 - 音の作りを変えて試聴に合格したら、その回に日付と状態を書き換え、古い順に並べ直す。聴き直してそのままでよいと決まった楽器は、日付を変えずに状態へ「録音と比較済み」と日付を書く。
 - 評価は当時のもの。詳しい経緯は[実装履歴](../DEVELOPMENT-HISTORY.md)、2 周目の楽器の調整と手本は[別の表](Tuning.md)にある。
 
-2026-12-31 更新。
+2027-01-01 更新。
 
 | 順 | 楽器 | 決まった日 | 状態と見直すところ |
 | --- | --- | --- | --- |
@@ -15,13 +15,13 @@
 | 3 | Guitar | 12-27 | Nylon と Steel の指弾き |
 | 4 | Electric・Bass | 12-27 | 言うことなしの評価 |
 | 5 | Hat・Cymbal | 12-28 | 気になる点が出たら |
-| 6 | Saxophone | 12-28 | Tenor と Baritone の合奏の胴は 12-29 |
-| 7 | Harp・Oboe・Flute・EPiano | 12-29 | 気になる点が出たら |
-| 8 | Clarinet・Brass | 12-30 | 気になる点が出たら |
-| 9 | Strings | 12-30 | 作り直して録音と比較済み。独奏と合奏は合格。合奏の高域は、また気になったら見直す。少人数では以前より負荷が高い |
-| 10 | Mallet | 12-30 | 4 種とも作り直して録音と比較済み。合格。基準のばちは Hardness 50% |
-| 11 | Drum（Kick・Snare・Tom・Timpani、手で叩く太鼓、Cajon） | 12-31 | 1 台に統合し、録音と比較済み。合格。Djembe だけは録音がなく、公表されている音域が目安 |
-| 12 | Recorder・Ocarina・Shakuhachi・Pan Flute（Flute）、Conch・Didgeridoo（Brass） | 12-31 | 録音と比較済み（Conch を除く）。合格 |
+| 6 | Harp・Flute・EPiano | 12-29 | 気になる点が出たら |
+| 7 | Brass | 12-30 | 気になる点が出たら |
+| 8 | Strings | 12-30 | 作り直して録音と比較済み。独奏と合奏は合格。合奏の高域は、また気になったら見直す。少人数では以前より負荷が高い |
+| 9 | Mallet | 12-30 | 4 種とも作り直して録音と比較済み。合格。基準のばちは Hardness 50% |
+| 10 | Drum（Kick・Snare・Tom・Timpani、手で叩く太鼓、Cajon） | 12-31 | 1 台に統合し、録音と比較済み。合格。Djembe だけは録音がなく、公表されている音域が目安 |
+| 11 | Recorder・Ocarina・Shakuhachi・Pan Flute（Flute）、Conch・Didgeridoo（Brass） | 12-31 | 録音と比較済み（Conch を除く）。合格 |
+| 12 | Reed（Clarinet、Oboe、English Horn、Bassoon、Alto・Tenor・Baritone Sax） | 01-01 | 1 台に統合し、録音と比較済み。「楽器としては完璧」。吹き方に人間味が足りないのは全楽器の課題として[ロードマップ](../ROADMAP.md#奏者の人間味)に置く |
 
 ## 音の出し方でまとめる案
 
@@ -30,7 +30,7 @@ Drum の統合で、違いを数値の表 1 枚にすれば、計算を増やさ
 | まとまり | 今ある楽器 | 足せそうな楽器 |
 | --- | --- | --- |
 | 笛（息が縁に当たる） | Flute（Flute、Recorder、Ocarina、尺八、Pan Flute） | 篠笛、ケーナ。Piccolo は Flute の高い音域で足りる |
-| リード（葦が開閉する。[調整の表](Reed.md)） | Clarinet、Oboe、Saxophone | Bassoon、English Horn、篳篥 |
+| リード（葦が開閉する。[調整の表](Reed.md)） | Reed（Clarinet、Oboe、English Horn、Bassoon、Saxophone 3 種） | 篳篥、Soprano Sax、Bass Clarinet |
 | 唇（バジング） | Brass（Trumpet、Trombone、Tuba、Horn、法螺貝、Didgeridoo） | Alphorn |
 | 弾く弦 | Guitar、Electric、Bass、Harp、Harpsichord | Ukulele、箏、三味線、Banjo |
 | 叩く金属の板 | Hat、Cymbal | Gong、Splash、China |

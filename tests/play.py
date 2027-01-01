@@ -28,10 +28,10 @@ root = Path(__file__).resolve().parents[1]
 RATE = 48000
 # Keys that sound. Drums name each key, the others their lowest and highest.
 KEYS = {
-    'bass': (28, 60), 'brass': (52, 82), 'clarinet': (50, 90), 'cymbal': [49, 51, 53], 'drum': (36, 60), 'Kick': [35, 36], 'Snare': [37, 38, 40], **dict.fromkeys(('Conga', 'Bongos', 'Darbuka', 'Djembe', 'Frame drum', 'Cajon'), [36, 38, 40, 41, 50]), 'electric': (40, 84),
+    'bass': (28, 60), 'brass': (52, 82), 'cymbal': [49, 51, 53], 'drum': (36, 60), 'Kick': [35, 36], 'Snare': [37, 38, 40], **dict.fromkeys(('Conga', 'Bongos', 'Darbuka', 'Djembe', 'Frame drum', 'Cajon'), [36, 38, 40, 41, 50]), 'electric': (40, 84),
     'epiano': (33, 93), 'flute': (60, 94), 'guitar': (40, 84), 'harp': (31, 95), 'harpsichord': (31, 86), 'hat': [42, 44, 46],
-    'mallet': (53, 89), 'oboe': (58, 88), 'piano': (24, 104), 'saxophone': (49, 80), 'strings': (55, 88),
-    'Viola': (48, 81), 'Cello': (36, 72), 'Contrabass': (28, 55), 'Tenor': (44, 75), 'Baritone': (36, 66), 'Trombone': (40, 70), 'Tuba': (29, 58), 'Horn': (41, 74), 'Conch': (53, 77), 'Didgeridoo': (28, 48),
+    'mallet': (53, 89), 'piano': (24, 104), 'reed': (52, 82), 'Oboe': (58, 88), 'English Horn': (52, 80), 'Bassoon': (34, 65), 'Alto Sax': (49, 80), 'Tenor Sax': (44, 75), 'Baritone Sax': (36, 66), 'strings': (55, 88),
+    'Viola': (48, 81), 'Cello': (36, 72), 'Contrabass': (28, 55), 'Trombone': (40, 70), 'Tuba': (29, 58), 'Horn': (41, 74), 'Conch': (53, 77), 'Didgeridoo': (28, 48),
 }
 WAYS = (0, 2, 4, 5, 7, 9, 11)
 CHANCE = '\n@init\nchance_now=0.37;\nfunction chance(top) (chance_now=chance_now*997.13+0.1234; chance_now-=floor(chance_now); chance_now*top;);\n'
