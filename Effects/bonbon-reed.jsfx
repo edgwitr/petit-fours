@@ -59,6 +59,7 @@ function saxophone(k,slit,level,slope) (breed(k,0,0,slit,0.564,0.614,0.0857,0.02
 saxophone(4,0.45,15.07,-2.8); saxophone(5,0.45,15.39,-1.96); saxophone(6,1,14.37,-1.26); // Alto, tenor and baritone.
 shapes=pf_reserve(3*3); mem_set_values(shapes,49,0.0062,0.03, 44,0.0064,0.0262, 36,0.0078,0.022);
 bore_room=1.35; bore_hole=0.925; bore_deep=0.00617; bore_tail=0.0755; bore_walls=0.583;
+lowest=pf_reserve(7); mem_set_values(lowest,50, 58,52,34, 49,44,36);
 usual=pf_reserve(7*3); mem_set_values(usual,50,0,40, 100,45,40, 75,45,35, 10,25,45, 40,35,30, 40,35,30, 40,35,60); // Attack, vibrato and tongue.
 was=-1; tuned=pf_reserve(33); trial=pf_reserve(pipe_size);
 tongue_shut=pf_slew(0.002); tongue_free=1/(0.006*srate); rag_rate=60/srate; hold_rate=pf_slew(0.0015); lip_rate=pf_lowpass(0.25); lip_gain=0.08*sqrt(6/lip_rate); force=1;
@@ -84,7 +85,7 @@ function reed_flow(w,press,slit,met) local(x,drop) (
 );
 // The mouth is tuned to the note and keeps it from starting on, or jumping to, a higher partial. The lowest notes of an instrument need it
 // most. Like any cavity it gives less to high notes.
-function mouth_ring(w) local(pull,x) (pull=2*sin($pi*min(0.2,w[2])); w[115]+=pull*w[114]; w[114]+=pull*(1.2*w[122]-w[115]-0.2*w[114]); x=mouth_low/w[2]; (shape ? 2*x*x*x : min(0.4,x*x))*w[114];);
+function mouth_ring(w) local(pull,x) (pull=2*sin($pi*min(0.2,w[2])); w[115]+=pull*w[114]; w[114]+=pull*(1.2*w[122]-w[115]-0.2*w[114]); x=mouth_low/w[2]; mouth_hold*x*x*x*w[114];);
 // Plays every key in silence for a moment and moves the cone until the key is in tune. The error shows in how far the first
 // partial turns from one stretch of four periods to the next.
 function saxophone_tune() local(v,w,k,move,near,turn,wait,span,error,t,x,a1,b1,a2,b2) (
@@ -109,7 +110,7 @@ function saxophone_tune() local(v,w,k,move,near,turn,wait,span,error,t,x,a1,b1,a
 @slider
 b=breeds+21*slider9;
 slider9!=was ? (was=slider9; cone=0.001*srate*b[0]; wind_rush=b[6]; body_low=2*sin($pi*b[7]/srate); loud=pf_gain(b[8]); curve=b+12;
-  shape=slider9>3 ? shapes+3*(slider9-4) : 0; reed_pull=sqr(2*sin($pi*(shape ? 3010 : min(5900,0.2*srate))/srate)); mouth_low=(shape ? bore_hz(shape,shape[0]) : 65)/srate; slit_mass=shape ? 0.728 : 0; reed_drag=(shape ? 1.76 : 0.4)*sqrt(reed_pull);
+  shape=slider9>3 ? shapes+3*(slider9-4) : 0; reed_pull=sqr(2*sin($pi*(shape ? 3010 : min(5900,0.2*srate))/srate)); mouth_low=440*2^((lowest[slider9]-69)/12)/srate; mouth_hold=shape ? 2 : 0.5; slit_mass=shape ? 0.728 : 0; reed_drag=(shape ? 1.76 : 0.4)*sqrt(reed_pull);
   shape ? saxophone_tune() : wind_radiate();
 );
 
