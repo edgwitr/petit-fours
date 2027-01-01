@@ -115,9 +115,7 @@ Patisserie の Hand Mixer は Blend とその変調専用。単体では A/B の
 | [Bonbon Hat](bonbon-hat.jsfx) | Hi-hat | — | — | — |
 | [Bonbon Cymbal](bonbon-cymbal.jsfx) | Cymbal | — | — | — |
 | [Bonbon Flute](bonbon-flute.jsfx) | Flute | — | — | — |
-| [Bonbon Oboe](bonbon-oboe.jsfx) | Double reed | — | — | — |
-| [Bonbon Clarinet](bonbon-clarinet.jsfx) | Single reed | — | — | — |
-| [Bonbon Saxophone](bonbon-saxophone.jsfx) | Conical reed | — | — | — |
+| [Bonbon Reed](bonbon-reed.jsfx) | Reed | — | — | — |
 | [Bonbon Guitar](bonbon-guitar.jsfx) | Plucked string | — | — | — |
 | [Bonbon Electric](bonbon-electric.jsfx) | Electric guitar | — | — | — |
 | [Bonbon Bass](bonbon-bass.jsfx) | Electric bass | — | — | — |

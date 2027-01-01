@@ -90,7 +90,7 @@ loop(pipe_most,
       w[115]=b[4]*(0.27+(0.13+0.006*slider1)*breath)*reach^2.8; w[116]=pf_soft(w[114]);
       // What the tongue lets go is a dark puff. A bright one would sound like a snare drum.
       // After that, the faster the breath, the higher it hisses.
-      w[117]=hush+bright*(1-exp(-w[5]*10))*min(1,0.2+1.6*breath); w[118]=(0.2+0.02*w[9])*sqrt(breath); w[119]=rapid; w[121]=b[6]*(0.008+0.001*w[9])/rapid; w[112]/=sqrt(rapid); w[120]=b[17]*min(1,0.42*(rapid-1));
+      w[117]=hush+bright*(1-exp(-w[5]*10))*min(1,0.2+1.6*breath); w[118]=(0.2+0.02*w[9])*sqrt(breath); w[119]=rapid^1.5; w[121]=b[6]*(0.008+0.001*w[9])/rapid; w[112]/=sqrt(rapid); w[120]=b[17]*min(1,0.42*(rapid-1));
     );
     q=w+16;
     back=pf_path(q,w[0],period-w[14],period);

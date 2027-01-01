@@ -91,8 +91,8 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/bonbon-saxophone.jsfx" ""
-        50 55 0 20 80 -17 0 40 0 50 50
+      <JS "petit-fours/bonbon-reed.jsfx" ""
+        50 55 0 40 80 -18 0 30 4 1 50 90
       >
       WAK 0 0
       BYPASS 0 0 0
@@ -1245,8 +1245,8 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/bonbon-saxophone.jsfx" ""
-        50 50 0 20 80 -17.5 0 40 1 35 50
+      <JS "petit-fours/bonbon-reed.jsfx" ""
+        50 50 0 40 80 -17 0 30 5 1 50 90
       >
       WAK 0 0
       BYPASS 0 0 0
@@ -2169,8 +2169,8 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/bonbon-saxophone.jsfx" ""
-        50 50 0 20 60 -18.5 0 40 2 35 55
+      <JS "petit-fours/bonbon-reed.jsfx" ""
+        50 50 0 40 60 -18.5 0 60 6 1 50 90
       >
       WAK 0 0
       BYPASS 0 0 0

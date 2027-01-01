@@ -6,7 +6,7 @@
     TRACKHEIGHT 72 0 0 0 0 0
     PEAKCOL 28370285
     SEL 1
-    NAME "Bonbon Oboe / Solo"
+    NAME "Bonbon Reed / Oboe"
     VOLPAN 0.8557 0.1 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
@@ -14,8 +14,8 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/bonbon-oboe.jsfx" ""
-        50 50 50 30 90 -12 45 40 1 50 50
+      <JS "petit-fours/bonbon-reed.jsfx" ""
+        50 50 0 100 90 -13 45 40 1 1 50 50
       >
       WAK 0 0
     >
@@ -350,7 +350,7 @@
     TRACKHEIGHT 72 0 0 0 0 0
     PEAKCOL 24158385
     SEL 0
-    NAME "Bonbon Oboe / Oboes"
+    NAME "Bonbon Reed / Oboes"
     VOLPAN 0.56 0.24 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
@@ -358,8 +358,8 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/bonbon-oboe.jsfx" ""
-        50 50 45 25 100 -12 40 40 2 50 50
+      <JS "petit-fours/bonbon-reed.jsfx" ""
+        50 50 0 100 100 -12.5 40 40 1 2 50 50
       >
       WAK 0 0
     >
@@ -452,7 +452,7 @@
     TRACKHEIGHT 72 0 0 0 0 0
     PEAKCOL 28370285
     SEL 0
-    NAME "Bonbon Clarinet / Clarinets"
+    NAME "Bonbon Reed / Clarinets"
     VOLPAN 0.7 -0.42 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
@@ -460,8 +460,8 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/bonbon-clarinet.jsfx" ""
-        50 50 50 30 100 -12 0 40 3 50 55
+      <JS "petit-fours/bonbon-reed.jsfx" ""
+        50 50 0 50 100 -13.5 0 40 0 3 50 55
       >
       WAK 0 0
     >
@@ -960,7 +960,7 @@
     TRACKHEIGHT 72 0 0 0 0 0
     PEAKCOL 25814201
     SEL 0
-    NAME "Bonbon Saxophone / Altos"
+    NAME "Bonbon Reed / Altos"
     VOLPAN 0.8 0.42 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
@@ -968,8 +968,8 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/bonbon-saxophone.jsfx" ""
-        40 45 0 25 90 -14 25 40 0 40 35 2 50 50
+      <JS "petit-fours/bonbon-reed.jsfx" ""
+        40 45 0 40 90 -15.5 25 30 4 2 50 50
       >
       WAK 0 0
     >
@@ -1094,7 +1094,7 @@
     TRACKHEIGHT 72 0 0 0 0 0
     PEAKCOL 24158385
     SEL 0
-    NAME "Bonbon Saxophone / Baritone"
+    NAME "Bonbon Reed / Baritone"
     VOLPAN 0.62 0.5 -1 -1 1
     MAINSEND 1 0
     <FXCHAIN
@@ -1102,8 +1102,8 @@
       LASTSEL 0
       DOCKED 0
       BYPASS 0 0 0
-      <JS "petit-fours/bonbon-saxophone.jsfx" ""
-        40 45 0 25 100 -12 15 40 2 40 35 1 50 50
+      <JS "petit-fours/bonbon-reed.jsfx" ""
+        40 45 0 40 100 -15 15 60 6 1 50 50
       >
       WAK 0 0
     >
