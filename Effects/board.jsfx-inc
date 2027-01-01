@@ -120,14 +120,14 @@ function board_answer(hz,share,soon) local(k,x,y,d,lr,li,rr,ri) (
   10*log10((lr*lr+rr*rr)*share*share+li*li+ri*ri);
 );
 function board_db(hz,share) (board_answer(hz,share,4););
-// Wood that answers by `curve`. Every fourth mode belongs to the room, starts faintly and stays.
+// Wood that answers by `curve`. Every fourth mode belongs to the room, starts faintly and stays, unless `size` is zero.
 // `known` low notes come first, the rest follow ever denser. 460 of them
 // reach 17 kHz. `pitch` moves all the wood together, and
 // board_life is how long it rings at 300 Hz, in seconds to -60 dB; board_fall is how much shorter higher up.
 function board_shape(known,count,pitch,size) local(k,hz,far,life,gap,gain,turn) (
   k=0; hz=count ? known[0] : 48;
   loop(board_modes,
-    far=k>=count && k%4==3; gap=max(9,min(0.03*hz,34+hz*0.0008));
+    far=size && k>=count && k%4==3; gap=max(9,min(0.03*hz,34+hz*0.0008));
     life=far ? max(0.25,min(1.6,1.1*(hz/500)^-0.35)) :
       max(0.006,min(0.45,board_life*(hz/300)^-board_fall*10^(0.25*(2*scatter(k,2)-1))));
     // Close and lasting modes add up, so each one gives less.

@@ -33,7 +33,7 @@ pf_midi_init(32,16,0);
 lowest=23; keys=82; sets=choirs=1; top_hz=min(15000,0.45*srate);
 choir_up=pf_reserve(1); choir_set=pf_reserve(1); choir_up[0]=choir_set[0]=0;
 knock=0.06; knock_back=0;
-halo_init(24,69); halo_level=0;
+strings=pf_reserve(span); halo=halo_init(24,69,2); halo_level=0;
 pluck_init(460,0.25); mem_set_values(curve,-31,-14,-1.5,0,-3,9,11,8,0); room_size=-1;
 air_calm(0.2);
 
@@ -64,8 +64,8 @@ function touch(p) local(v) (
   v=p[4]*p[4]; p[6]=v^1.4; dull=10^(-0.4*pf_hz(p[1])/1000*(1-v)); slip=pf_slew(0.0012-0.0009*v); plucked=1;
 );
 <? include("pluck-keys.jsfx-inc"); ?>
-sum+=halo_level*halo_read(sum,board_awake);
-board_tick(sum) ? (pluck_turn(); halo_turn(board_awake););
+strings[at]=sum; sum+=halo_level*halo_read(halo,board_awake);
+board_tick(sum) ? (pluck_turn(); halo_turn(halo,board_awake););
 pluck_out(direct,slider5*0.02,0.00012);
 
 @slider
