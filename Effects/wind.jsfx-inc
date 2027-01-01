@@ -18,7 +18,7 @@
 // wind_players share the keys, wind_loose in percent says how far apart they are, wind_width how wide they sit.
 @init
 hand=0; hand_hz=540;
-wind_scoop=wind_hold=wind_rush=wind_chiff=wind_keys=one_pipe=wind_loose=wind_width=wind_unlike=wind_ground=wind_shares=wind_struck=wind_shift=wind_bend=0; wind_apart=1; wind_ring=5; wind_spread=1.2; wind_players=1; pipe_most=16; wind_modes=58;
+wind_scoop=wind_hold=wind_rush=wind_chiff=wind_keys=one_pipe=wind_loose=wind_width=wind_unlike=wind_ground=wind_shares=wind_struck=wind_shift=wind_bend=0; wind_apart=1; wind_ring=5; wind_players=1; pipe_most=16; wind_modes=58;
 // Pipe: 0 line, 1 stamp, 2 pitch, 3 breath, 4 seconds since the note, 5 seconds since
 // the tongue, 6 tongue, 7 vibrato phase, 8 vibrato, 9 second knob, 10 third knob,
 // 11 place in the period, 12 written or automatic breath, 13 loss, 14 loss delay, 15 what the loss takes at the played pitch.
@@ -57,13 +57,12 @@ function wind_init(lines,factor,room) local(i,w,n) (
 // The body of a wind instrument is a smooth radiation curve in octaves from 60 Hz.
 // The modes overlap and share one sign, so they add up instead of cancelling.
 // wind_ring says how sharply they stand out: 5 is smooth, 20 gives a pipe with its own bumps.
-// wind_spread says how far their directions differ, in radians. Above pi/2 some push against others, which spreads each pulse in time.
 // A hand in the bell shuts it and leaves one narrow peak, `hand` dB high.
 function wind_radiate() local(k,hz,wide,turn,gain) (
   k=0; hz=70;
   loop(board_modes,
     wide=$pi*hz/wind_ring;
-    turn=$pi/4+max(0,min(1,log(hz/250)/log(8)))*wind_spread*(2*scatter(k,4)-1); gain=hz<0.45*srate ? wide/srate*10^((curve_at(curve,hz)+hand*exp(-8.4*log(hz/hand_hz)^2))/20) : 0;
+    turn=$pi/4+max(0,min(1,log(hz/250)/log(8)))*1.2*(2*scatter(k,4)-1); gain=hz<0.45*srate ? wide/srate*10^((curve_at(curve,hz)+hand*exp(-8.4*log(hz/hand_hz)^2))/20) : 0;
     board_mode(k,min(hz,0.47*srate),8.686*wide,gain,turn);
     hz*=1.1; k+=1;
   );
