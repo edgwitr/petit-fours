@@ -4,12 +4,11 @@ tags: instrument drum cymbal
 <? include("recipe.jsfx-inc"); ?>
 <?
 control(1,"Size (inch)",20,12,24,0.1,"");
-control(2,"Wash (%)",50,0,100,1,"");
-control(3,"Ring (%)",50,0,100,1,"");
-control(4,"Stick (%)",50,0,100,1,"");
-control(5,"Level (dB)",-12,-48,0,1,"");
-control(6,"Tone (%)",50,0,100,1,"");
-control(7,"Pitched (%)",50,0,100,1,"");
+control(2,"Ring (%)",50,0,100,1,"");
+control(3,"Stick (%)",50,0,100,1,"");
+control(4,"Level (dB)",-12,-48,0,1,"");
+control(5,"Tone (%)",50,0,100,1,"");
+control(6,"Pitched (%)",50,0,100,1,"");
 ?>
 import math.jsfx-inc
 import voice.jsfx-inc
@@ -28,21 +27,29 @@ out_pin:Right
 // Keys: 49 edge, 51 bow, 53 bell. Pressure on a key is the hand that grabs the plate.
 @init
 pf_midi_init(1,16,0); seen=0; hushed=0;
-domes=52; plate_init(domes,900,160);
-hand=span+modes; bow=pf_reserve(hand+6); bell=pf_reserve(hand+6); edge=pf_reserve(hand+6); spot=bow;
-// How each spot takes the stick: 0 how far a blow tilts the cymbal, 1 lowest ring of the tip in Hz, 2 step to the next, 3 how long it
-// rings, 4 how loud, 5 how much duller a light blow is. The edge is thin and gives way to any blow alike.
-mem_set_values(bow+hand,0.22,3000,1600,0.014,0.32,0.55); mem_set_values(bell+hand,0.05,3000,1600,0.014,0.53,0.55); mem_set_values(edge+hand,0.45,700,2250,0.022,0.9,0.35);
+domes=52; plate_init(domes,1200,160);
+hand=span+modes; bow=pf_reserve(hand+2); bell=pf_reserve(hand+2); edge=pf_reserve(hand+2); spot=bow;
+// How each spot takes the stick: how loud the metal rings under it, and how much duller a light blow is. The edge is thin and gives
+// way to any blow alike.
+bow[hand]=0.32; bow[hand+1]=bell[hand+1]=0.55; bell[hand]=0.53; edge[hand]=0; edge[hand+1]=0.35;
 air=pf_reserve(4); mem_set_values(air,268,350,590,880); knock=pf_reserve(4); mem_set_values(knock,0.11,0.066,0.044,0.044); // Below the bell.
 // Corner pitches, and there: how strongly each spot is heard in dB, how long it rings in
 // seconds, and the same for the dome.
-bow_loud=pf_reserve(12); bell_loud=pf_reserve(12); edge_loud=pf_reserve(12); ring_time=pf_reserve(12); dome_loud=pf_reserve(12); dome_time=pf_reserve(12);
-mem_set_values(bow_loud,-62.7,-63.7,-54.8,-63.2,-54.6,-56.6,-52,-49,-54.1,-46.3,-46,-49.1);
+bow_loud=pf_reserve(12); bell_loud=pf_reserve(12); edge_loud=pf_reserve(12); dome_loud=pf_reserve(12); dome_time=pf_reserve(12);
+mem_set_values(bow_loud,-66,-60,-55,-62,-59,-61.5,-53,-52,-52,-49,-46,-40.5);
 mem_set_values(bell_loud,-79.9,-65.1,-62.6,-74.3,-59.2,-61.7,-54.6,-53.6,-51.5,-65.3,-67.4,-63);
-mem_set_values(edge_loud,-56,-47,-32,-36,-48,-38,-36,-38,-40.5,-39,-36,-36);
-mem_set_values(ring_time,14,9.6,9.6,10,6.6,5.6,3.9,1.75,1.4,1.4,1.2,1.1);
+mem_set_values(edge_loud,-50,-42,-30,-37.5,-39,-37.5,-31,-33,-36.5,-38.5,-38,-35.5);
 mem_set_values(dome_loud,-48.5,-48.5,-48.5,-48.5,-53.4,-41.8,-36.9,-32.1,-53,-26.3,-25.5,-38.2);
 mem_set_values(dome_time,2.5,2.5,2.5,2.5,2.2,1.6,1.7,0.9,0.8,0.7,0.8,0.9);
+pings=7; ping=pf_reserve(6*pings); memset(ping,0,6*pings);
+// Where the stick lands, the metal rings high for a few milliseconds before the wave has reached
+// the rim. The spot is another one each time, and so is the pitch.
+function ping_set() local(k,y,turn,hold) (
+  k=0; y=ping; loop(pings,
+    turn=2*$pi*min(0.45*srate,(3000+1600*(k+rand(1)-0.5)))/srate; hold=pf_fall(0.014*(1-0.06*k));
+    y[2]=hold*sin(turn)*(k%2 ? -1 : 1); y[3]=hold*cos(turn); k+=1; y+=6;
+  );
+);
 // A spot: how a blow is heard while it lasts, then how strongly it stirs each swing.
 function spot_mode(spot,k,gain) local(i,row) (
   spot[span+k]=gain; i=span-1; row=q[1]+2*modes+2*k;
@@ -76,8 +83,8 @@ function cymbal_build() local(k,hz,c,loss,luck) (
     k+=1;
   );
   k=0; loop(modes-domes,
-    hz=plate_mode(k,70,4.2,0.0145); loss=plate_loss(k,ring_time,hz);
-    c=hz*(20/slider1)^1.4; luck=c<0.46*srate; luck ? 0 : spray[k]=0;
+    hz=plate_mode(k,70); loss=plate_loss(k,9,10,hz);
+    c=hz*(20/slider1)^1.4; luck=c<0.46*srate;
     bank_mode(q,domes+k,min(c,0.46*srate),loss,1,0,0);
     spot_mode(bow,domes+k,luck*plate_loud(k,bow_loud,hz));
     spot_mode(bell,domes+k,luck*plate_loud(k,bell_loud,hz));
@@ -85,17 +92,16 @@ function cymbal_build() local(k,hz,c,loss,luck) (
     k+=1;
   );
 );
-function cymbal_strike(key,speed) local(h) (
-  spot=key; h=key+hand; plate_strike(speed,1,h[5],0.18); ping_set(h[1],h[2],h[3]);
-  lean=h[0]*p[4]*p[4]; rock[0]+=lean; rock[2]+=0.45*lean*(rand(2)-1);
+function cymbal_strike(key,speed) (
+  spot=key; plate_strike(speed,1,key[hand+1]); ping_set();
 );
 
 @slider
-plate_set(slider1,slider3,slider4,slider2,slider6,slider7);
+plate_set(slider1,slider2,slider3,slider5,slider6);
 cymbal_build();
 
 @block
-level_block(slider5);
+level_block(slider4);
 
 @sample
 level_sample(); p=0;
@@ -109,7 +115,7 @@ left=right=x=0; hushed<0.08*srate ? (
 hushed+=1;
 plate_tip(); plate_hit(tip_2);
 x=bank_read(q,state,live,at)+mem_multiply_sum(drive,spot+span-1-at,at+1);
-left=right=x+swing_tick(ping,pings,spot[hand+4]*tip_2); abs(left)>0.000003 ? hushed=0;
+left=right=x+swing_tick(ping,pings,spot[hand]*tip_2); abs(left)>0.000003 ? hushed=0;
 at+=1; at>=span ? (
   at=0; plate_turn();
   choke=pf_gesture(p[2],6,0); choke>0 ? (keep=exp(-60*choke*choke*span/srate); y=state; loop(2*modes,y[0]*=keep; y+=1;););
@@ -122,10 +128,10 @@ level_out(left,right);
 @gfx 440 376
 ui_begin(440,376,"CYMBAL","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
 <?
-group("Strike"); dial(4,"Stick","%.0f %%",0);
-group("Cymbal"); dial(1,"Size","%.1f in",0); dial(3,"Ring","%.0f %%",0); dial(2,"Wash","%.0f %%",0);
+group("Strike"); dial(3,"Stick","%.0f %%",0);
+group("Cymbal"); dial(1,"Size","%.1f in",0); dial(2,"Ring","%.0f %%",0);
 groups(14,56,412);
-group("Timbre"); dial(6,"Tone","%.0f %%",0); dial(7,"Pitched","%.0f %%",0);
-group("Sound"); dial(5,"Level","%.0f dB",0);
+group("Timbre"); dial(5,"Tone","%.0f %%",0); dial(6,"Pitched","%.0f %%",0);
+group("Sound"); dial(4,"Level","%.0f dB",0);
 groups(14,202,412);
 ?>
