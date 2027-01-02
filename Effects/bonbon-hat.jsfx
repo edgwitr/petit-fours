@@ -9,8 +9,9 @@ control(3,"Open (%)",100,0,100,1,"");
 control(4,"Ring (%)",50,0,100,1,"");
 control(5,"Stick (%)",50,0,100,1,"");
 control(6,"Level (dB)",-12,-48,0,1,"");
-control(7,"Variation",4,1,8,1,"");
-control(8,"Ping (%)",50,0,100,1,"");
+control(7,"Place (%)",50,0,100,1,"");
+control(8,"Thickness (%)",50,0,100,1,"");
+control(9,"Curve (%)",30,0,100,1,"");
 ?>
 import math.jsfx-inc
 import voice.jsfx-inc
@@ -29,12 +30,12 @@ out_pin:Right
 @init
 pf_midi_init(1,16,0); seen=0;
 // How loud a swing starts and how soon it dies, each against its pitch, as Design/plates.py read them from Virtuosity Drums (CC0).
-hat_shut=pf_reserve(29); mem_set_values(hat_shut,-52.8,-27.1,-44.5,-43.1,-33.6,-42.3,-41.5,-43.0,-42.2,-37.4,-37.4,-38.3,-41.0,-32.2,67,281,394,304,269,237,149,133,161,176,174,188,256,298,0.35);
-hat_half=pf_reserve(29); mem_set_values(hat_half,-46.6,-49.8,-33.3,-37.1,-38.8,-40.6,-40.9,-39.6,-36.2,-34.7,-36.7,-38.1,-39.9,-33.7,49,46,72,82,67,54,40,39,44,46,43,44,62,54,0.35);
-hat_open=pf_reserve(29); mem_set_values(hat_open,-54.8,-56.4,-45.0,-33.2,-30.7,-32.0,-35.9,-36.2,-35.9,-34.9,-38.3,-36.5,-38.4,-38.9,3,7,13,17,22,11,8,9,15,18,26,46,97,130,0.35);
-hat_foot=pf_reserve(29); mem_set_values(hat_foot,-37.8,-20.4,-40.7,-33.9,-36.8,-42.9,-42.8,-43.0,-40.8,-36.1,-37.8,-37.7,-40.0,-29.2,198,219,294,376,269,227,226,174,133,143,199,262,354,317,0.35);
-plate_init(4); shut=plate_new(0,hat_shut,399,0.219); half=plate_new(1,hat_half,399,0.281); wide=plate_new(2,hat_open,399,0.385);
-foot=plate_new(3,hat_foot,249,0.0658); gap=0;
+hat_shut=pf_reserve(30); mem_set_values(hat_shut,-27.8,-22.4,-23.4,-28.9,-26.7,-33.9,-34.6,-37.3,-33.6,-30.5,-30.0,-30.7,-32.6,-27.1,126,135,146,194,211,191,190,206,163,156,219,233,205,322,0.95,39);
+hat_half=pf_reserve(30); mem_set_values(hat_half,-38.5,-30.8,-23.9,-23.4,-30.8,-30.1,-34.7,-33.5,-29.7,-28.0,-29.2,-30.2,-31.8,-28.2,40,41,45,67,53,53,48,58,47,44,56,56,53,64,0.95,39);
+hat_open=pf_reserve(30); mem_set_values(hat_open,-50.2,-44.1,-35.6,-24.7,-20.8,-23.1,-28.8,-29.3,-30.1,-27.2,-31.0,-29.2,-28.1,-36.1,2,4,8,14,17,11,10,14,14,17,36,58,74,138,0.95,39);
+hat_foot=pf_reserve(30); mem_set_values(hat_foot,-26.7,-22.4,-22.9,-20.3,-37.2,-33.7,-33.7,-35.9,-34.0,-31.4,-32.9,-31.8,-30.4,-27.5,179,141,141,202,241,190,219,253,188,168,223,277,317,312,0.95,39);
+plate_init(4); shut=plate_new(0,hat_shut,400,0.219); half=plate_new(1,hat_half,400,0.281); wide=plate_new(2,hat_open,400,0.385);
+foot=plate_new(3,hat_foot,250,0.0658); gap=0;
 function hat_strike(speed) local(x,z) (
   x=max(0,min(1,(gap-0.05)/0.25)); z=max(0,(gap-0.3)/0.7);
   x<1 ? plate_strike(shut,speed*sqrt(1-x));
@@ -45,7 +46,7 @@ function hat_strike(speed) local(x,z) (
 function hat_stop(y,own) (y[11]=300*max(0,1-gap/own)^6;);
 
 @slider
-plate_set((14/slider1)^1.4,4^(0.02*slider4-1),slider5,slider7,slider8);
+plate_set((14/slider1)^1.4,4^(0.02*slider4-1),slider5,slider7,slider8,slider9);
 
 @block
 level_block(slider6);
@@ -63,12 +64,13 @@ hat_stop(shut,0.05); hat_stop(half,0.3); hat_stop(wide,1);
 left=plate_read();
 level_out(left,left);
 
-@gfx 794 230
-ui_begin(794,230,"HAT","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
+@gfx 604 376
+ui_begin(604,376,"HAT","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
 <?
 group("Pedal"); dial(2,"Closed","%.0f %%",0); dial(3,"Open","%.0f %%",0);
-group("Cymbals"); dial(1,"Size","%.1f in",0); dial(4,"Ring","%.0f %%",0); dial(8,"Ping","%.0f %%",0); dial(7,"Variation","%.0f",0);
-group("Strike"); dial(5,"Stick","%.0f %%",0);
+group("Strike"); dial(7,"Place","%.0f %%",0); dial(5,"Stick","%.0f %%",0);
 group("Sound"); dial(6,"Level","%.0f dB",0);
-groups(14,56,766);
+groups(14,56,576);
+group("Cymbals"); dial(1,"Size","%.1f in",0); dial(8,"Thickness","%.0f %%",0); dial(9,"Curve","%.0f %%",0); dial(4,"Ring","%.0f %%",0);
+groups(14,202,576);
 ?>
