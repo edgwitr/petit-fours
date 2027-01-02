@@ -142,7 +142,7 @@ function voice_pluck(p,w) local(i,q,key,force,way,before,blow) (
   q[6]!=settings ? key_build(q,key);
   memset(w,0,room); force=p[4]*p[4];
   // A soft touch rounds the corner of the string, in dB per kHz. Haste leaves it less time.
-  choir_pluck(w,q,10^(-0.05*pf_hz(key)/1000*blunt*exp(0.04*(50-slider2)-2.8*force-1.3*edges[way])),1);
+  choir_pluck(w,q,10^(-0.05*pf_hz(key)/1000*blunt*exp(0.04*(50-slider2)-2.8*force-1.3*edges[way])));
   way==4 ? harmonic_touch(w); sharpen(w,pf_hz(key),edges[way]);
   // A finger that hammers on or pulls off wakes the string half as strongly as a pluck. One
   // that slides does not at all.

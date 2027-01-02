@@ -55,7 +55,8 @@ function key_build(q,key,near) local(u,hz,stiff,place,long,n,k,f,phi,a,loss,sum)
 );
 
 // A faster key is barely louder.
-function touch(p) (p[6]=0.8+0.3*p[4]*p[4]; dull=slip=1; plucked=slider1==1 ? 2 : slider1==2 ? 3 : 1;);
+function touch(p) (p[6]=0.8+0.3*p[4]*p[4]; slip=1; plucked=slider1==1 ? 2 : slider1==2 ? 3 : 1;);
+function key_pluck(w,q,key) (choir_pluck(w,q,1););
 <? include("pluck-keys.jsfx-inc"); ?>
 board_tick(sum) ? pluck_turn();
 pluck_out(direct,0.000055);
