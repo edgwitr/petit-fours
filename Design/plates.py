@@ -34,11 +34,12 @@ def cast(count, level, loss, variation=1):
     j = k//3
     place = (j+(0.618034*j+0.37*variation) % 1)*3/count
     hz = (6.16+24.1*place)**(1/0.35)
-    fast = 0.25+0.75*2**(1.46*np.clip(0.8*bell(0.7548777*j+0.31*variation)+0.6*bell(scatter(k, variation)), -3, 2.2))
-    hz = abs(hz+1.2*bell(scatter(k, variation+20))*np.where(fast > 1, 1+0.11*np.minimum(fast, 4)**1.5*np.sqrt(hz), 1))+20
     at = np.log2(hz/200)*2
-    gain = np.interp(at, range(14), level)+(2.7+5/(1+(hz/1800)**1.5))*bell(0.5698403*j+0.17*variation)+2.5*bell(scatter(k, variation+40))
-    return hz, fast*np.interp(at, range(14), loss), 10**(gain/20)*np.sqrt(fast), 2*np.pi*scatter(k, variation+60)
+    fast = 0.8*bell(0.7548777*j+0.31*variation)+0.6*bell(scatter(k, variation))
+    fast = (0.25+0.75*2**(1.46*np.clip(fast, -3, 2.2)))*np.interp(at, range(14), loss)
+    gain = np.interp(at, range(14), level)+(1+7/(1+fast/20))*bell(0.5698403*j+0.17*variation)+2.5*bell(scatter(k, variation+40))
+    hz = 20+abs(hz+1.2*bell(scatter(k, variation+20))*(1+0.5*np.sqrt(hz)*np.minimum(fast/30, 4)**1.5))
+    return hz, fast, 10**(gain/20)*np.sqrt(fast), 2*np.pi*scatter(k, variation+60)
 
 
 def ring(swings, length):

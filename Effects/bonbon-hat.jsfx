@@ -4,7 +4,7 @@ tags: instrument drum cymbal
 <? include("recipe.jsfx-inc"); ?>
 <?
 control(1,"Size (inch)",14,10,18,0.1,"");
-control(2,"Closed (%)",50,0,100,1,"");
+control(2,"Closed (%)",0,0,100,1,"");
 control(3,"Open (%)",100,0,100,1,"");
 control(4,"Ring (%)",50,0,100,1,"");
 control(5,"Stick (%)",50,0,100,1,"");
@@ -28,20 +28,20 @@ out_pin:Right
 @init
 pf_midi_init(1,16,0); seen=0;
 // How loud a swing starts and how soon it dies, each against its pitch, as Design/plates.py read them from Virtuosity Drums (CC0).
-hat_shut=pf_reserve(28); mem_set_values(hat_shut,-10.5,-16.4,-14.9,-28.4,-12.0,-26.3,-23.0,-17.8,-20.0,-17.9,-13.0,-11.7,-25.4,-1.0,151,196,152,210,224,178,176,222,209,138,177,239,238,336);
-hat_half=pf_reserve(28); mem_set_values(hat_half,-23.3,-39.7,-16.0,-22.3,-27.8,-27.7,-28.5,-21.6,-21.8,-19.1,-18.3,-16.7,-28.8,-11.7,56,36,47,70,48,42,47,59,50,41,46,61,54,73);
-hat_open=pf_reserve(28); mem_set_values(hat_open,-45.2,-56.3,-38.7,-31.1,-23.5,-22.1,-30.7,-24.6,-27.7,-24.0,-22.9,-16.8,-21.2,-20.6,4,5,7,12,17,13,12,15,17,16,29,64,86,131);
-hat_foot=pf_reserve(28); mem_set_values(hat_foot,-2.0,-16.8,-1.8,-20.5,-8.3,-32.3,-23.7,-17.7,-23.6,-15.1,-17.2,-16.2,-18.7,-2.5,181,185,183,209,262,147,177,164,160,184,243,210,243,395);
+hat_shut=pf_reserve(28); mem_set_values(hat_shut,-83.0,-19.5,-70.2,-50.5,-33.7,-52.9,-43.3,-44.0,-43.6,-39.9,-37.3,-40.8,-46.8,-30.2,47,162,108,162,228,162,198,222,183,149,187,231,239,380);
+hat_half=pf_reserve(28); mem_set_values(hat_half,-48.5,-45.2,-33.2,-37.7,-41.7,-38.0,-43.3,-39.5,-37.9,-35.5,-35.0,-37.1,-44.8,-32.8,54,42,52,71,56,60,62,63,53,42,50,59,60,67);
+hat_open=pf_reserve(28); mem_set_values(hat_open,-54.4,-65.4,-43.7,-37.4,-32.9,-31.8,-41.1,-36.4,-40.6,-35.1,-37.9,-36.5,-40.1,-41.4,3,4,8,15,19,15,13,16,19,17,31,60,83,155);
+hat_foot=pf_reserve(28); mem_set_values(hat_foot,-41.7,-24.0,-35.5,-33.4,-36.1,-43.4,-45.5,-37.1,-44.0,-37.4,-38.4,-39.4,-40.7,-28.7,220,205,185,262,253,177,176,185,212,223,215,214,296,359);
 plate_init(4); shut=plate_new(0,hat_shut,399,0.219); half=plate_new(1,hat_half,399,0.281); wide=plate_new(2,hat_open,399,0.385);
-foot=plate_new(3,hat_foot,249,0.0658); gap=0.25;
+foot=plate_new(3,hat_foot,249,0.0658); gap=0;
 function hat_strike(speed) local(x,z) (
-  x=max(0,min(1,(gap-0.25)/0.35)); z=max(0,(gap-0.6)/0.4);
+  x=max(0,min(1,(gap-0.05)/0.25)); z=max(0,(gap-0.3)/0.7);
   x<1 ? plate_strike(shut,speed*sqrt(1-x));
   x>0 && z<1 ? plate_strike(half,speed*sqrt(x*(1-z)));
   z>0 ? plate_strike(wide,speed*sqrt(z));
 );
 // What the lower plate takes from a blow when the foot closes further than it was for that blow.
-function hat_stop(y,own) (y[11]=600*sqr(max(0,1-gap/own)););
+function hat_stop(y,own) (y[11]=600*max(0,1-gap/own)^6;);
 
 @slider
 plate_set((14/slider1)^1.4,4^(0.02*slider4-1),slider5,slider7);
@@ -58,7 +58,7 @@ p[3]!=seen ? (seen=p[3]; speed=p[4]^5.4;
   p[1]==46 ? (gap=heel<0 ? 0.25+0.0075*slider3 : 1-heel; hat_strike(speed););
   p[1]==44 ? (gap=0; plate_strike(foot,speed););
 );
-hat_stop(shut,0.25); hat_stop(half,0.6); hat_stop(wide,1);
+hat_stop(shut,0.05); hat_stop(half,0.3); hat_stop(wide,1);
 left=plate_read();
 level_out(left,left);
 

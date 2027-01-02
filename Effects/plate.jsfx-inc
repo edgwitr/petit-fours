@@ -1,10 +1,9 @@
 // Bronze that is struck. Shared by Hat and Cymbal. Import midi and bank first.
-// A blow starts a few hundred swings at once, and each dies at its own rate. Four rules make them a cymbal, found by breaking
-// one trait at a time of swings read out of recordings:
-// - A plate is nearly round, so a swing has companions within about 1 Hz that last as long. Without them the ring sounds like FM.
-// - What dies soon is scattered instead. It makes the dense hiss of the blow.
+// A blow starts a few hundred swings at once, and each dies at its own rate. How soon a swing dies decides the rest. This makes
+// them a cymbal, found by breaking one trait at a time of swings read out of recordings:
+// - A plate is nearly round, so a swing that lasts has companions within about 1 Hz. Without them the ring sounds like FM.
+// - What dies soon is scattered and a crowd of equals: the hiss of the blow. Of what lasts, a few lead.
 // - What gives its force away fast is heard louder, and is gone sooner.
-// - A few low swings lead. High ones are a crowd of equals.
 // A plate is one place to strike. What is struck while it rings adds to it, so no two blows come out the same.
 // The host calls plate_init and plate_new in @init, plate_set when a dial moves, plate_strike for a blow and plate_read in
 // every sample. It writes a loss in dB per second to plate[11] for a hand or a foot that stops the plate.
@@ -23,12 +22,13 @@ function plate_deal(x) (x=0.02+0.96*(x-floor(x)); log(x/(1-x))/1.7;);
 function plate_cast(y,piece) local(k,j,t,hz,fast,at,gain,turn) (
   k=0; t=y[8]; loop(y[0],
     j=floor(k/3); hz=0.618034*j+0.37*piece; hz=(6.16+24.1*(j+hz-floor(hz))*3/y[0])^(1/0.35);
-    fast=0.8*plate_deal(0.7548777*j+0.31*piece)+0.6*plate_deal(scatter(k,piece)); fast=0.25+0.75*2^(1.46*max(-3,min(2.2,fast)));
-    hz=20+abs(hz+1.2*plate_deal(scatter(k,piece+20))*(fast>1 ? 1+0.11*min(fast,4)^1.5*sqrt(hz) : 1));
     at=max(0,min(13,2*log(hz/200)/log(2)));
-    gain=between(y[14],at,13)+(2.7+5/(1+(hz/1800)^1.5))*plate_deal(0.5698403*j+0.17*piece)+2.5*plate_deal(scatter(k,piece+40));
+    fast=0.8*plate_deal(0.7548777*j+0.31*piece)+0.6*plate_deal(scatter(k,piece));
+    fast=(0.25+0.75*2^(1.46*max(-3,min(2.2,fast))))*between(y[14]+14,at,13);
+    gain=between(y[14],at,13)+(1+7/(1+fast/20))*plate_deal(0.5698403*j+0.17*piece)+2.5*plate_deal(scatter(k,piece+40));
     gain=10^(gain/20)*sqrt(fast); turn=2*$pi*scatter(k,piece+60);
-    t[0]=hz; t[1]=fast*between(y[14]+14,at,13); t[2]=gain*cos(turn); t[3]=-gain*sin(turn); t+=4; k+=1;
+    hz=20+abs(hz+1.2*plate_deal(scatter(k,piece+20))*(1+0.5*sqrt(hz)*min(4,fast/30)^1.5));
+    t[0]=hz; t[1]=fast; t[2]=gain*cos(turn); t[3]=-gain*sin(turn); t+=4; k+=1;
   );
 );
 // pitch and ring as factors, stick from a soft mallet to a hard tip in per cent, piece which one of many alike.
