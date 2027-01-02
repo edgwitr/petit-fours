@@ -5961,7 +5961,7 @@
       DOCKED 0
       BYPASS 0 0 0
       <JS "petit-fours/bonbon-bass.jsfx" ""
-        18 50 50 50 60 -15 64 2 1
+        18 50 50 50 60 -13.5 64 2 1
       >
       WAK 0 0
       BYPASS 0 0 0
