@@ -1,14 +1,14 @@
 """Fits the curves in Effects/bonbon-hat.jsfx and bonbon-cymbal.jsfx to a recording of one blow.
 The recordings are from Virtuosity Drums (CC0): python plates.py NAME COUNT recording.flac
 COUNT swings follow the rules of plate_cast in Effects/plate.jsfx-inc. Only how loud a swing starts and how soon it dies,
-both against its pitch, are read from the recording, at 13 pitches half an octave apart."""
+both against its pitch, are read from the recording, at 14 pitches half an octave apart."""
 import sys
 import numpy as np
 import soundfile
 from scipy.signal import butter, resample_poly, sosfiltfilt
 
 RATE = 48000
-PITCH = 200*2**(np.arange(13)/2)
+PITCH = 200*2**(np.arange(14)/2)
 TIMES = np.array([(0, 0.02), (0.02, 0.08), (0.08, 0.25), (0.3, 0.7), (0.9, 1.5), (1.8, 2.4)])/2.5
 
 
@@ -36,8 +36,8 @@ def cast(count, level, loss, variation=1):
     hz = (6.16+24.1*place)**(1/0.35)
     at = np.log2(hz/200)*2
     fast = 0.8*bell(0.7548777*j+0.31*variation)+0.6*bell(scatter(k, variation))
-    fast = (0.25+0.75*2**(0.9*np.clip(fast, -3, 2.2)))*np.interp(at, range(13), loss)
-    gain = np.interp(at, range(13), level)+(1+7/(1+fast/20))*bell(0.5698403*j+0.17*variation)+2.5*bell(scatter(k, variation+40))
+    fast = (0.25+0.75*2**(1.46*np.clip(fast, -3, 2.2)))*np.interp(at, range(14), loss)
+    gain = np.interp(at, range(14), level)+(1+7/(1+fast/20))*bell(0.5698403*j+0.17*variation)+2.5*bell(scatter(k, variation+40))
     hz = 20+abs(hz+1.2*bell(scatter(k, variation+20))*(1+0.5*np.sqrt(hz)*np.minimum(fast/30, 4)**1.5))
     return hz, fast, 10**(gain/20)*np.sqrt(fast), 2*np.pi*scatter(k, variation+60)
 
@@ -58,14 +58,13 @@ def levels(sound):
 
 def fit(sound, count):
     goal = levels(sound)
-    level, loss = goal[:, 1]-10, np.full(13, 60/len(sound)*RATE)
+    heard = goal > goal.max(1)[:, None]-45
+    level, loss = goal[:, 1]-10, np.full(14, 60/len(sound)*RATE)
     for _ in range(14):
         off = levels(ring(cast(count, level, loss), len(sound)))-goal
-        # Later a recording turns into a faint murmur. Followed there, a few clear high tones ring on and it is no cymbal.
-        heard = goal+np.maximum(off, 0) > goal.max(1)[:, None]-28
         early = off[:, :3]@[0.1, 0.4, 0.5]
         late = np.array([np.mean(o[3:][h[3:]]) if h[3:].any() else 2*o[2]-o[1] for o, h in zip(off, heard)])
-        level = np.convolve(np.pad(level-np.clip(0.7*early, -12, 12), 1, 'edge'), [0.05, 0.9, 0.05], 'valid')
+        level = level-np.clip(0.7*early, -12, 12)
         loss = loss*2**np.clip(0.05*(late-early), -0.5, 0.5)
         loss = np.exp(np.convolve(np.pad(np.log(loss), 1, 'edge'), [0.1, 0.8, 0.1], 'valid'))
     return level, loss, off
@@ -77,5 +76,5 @@ if __name__ == '__main__':
     level, loss, off = fit(blow, int(count))
     first = ring(cast(int(count), level, loss), int(0.15*RATE))
     level -= 10*np.log10(np.mean(first**2))
-    print(f'{name}=pf_reserve(26); mem_set_values({name},{",".join(f"{v:.1f}" for v in level)},{",".join(f"{v:.0f}" for v in loss)});')
+    print(f'{name}=pf_reserve(28); mem_set_values({name},{",".join(f"{v:.1f}" for v in level)},{",".join(f"{v:.0f}" for v in loss)});')
     print(name, 'off by dB in each spell', np.sqrt((off[2:13]**2).mean(0)).round(1), file=sys.stderr)

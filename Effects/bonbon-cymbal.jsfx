@@ -25,9 +25,9 @@ out_pin:Right
 @init
 pf_midi_init(1,16,0); seen=0;
 // How loud a swing starts and how soon it dies, each against its pitch, as Design/plates.py read them from Virtuosity Drums (CC0).
-ride_bow=pf_reserve(26); mem_set_values(ride_bow,-35.9,-51.8,-32.9,-36.1,-44.4,-38.5,-40.4,-37.0,-36.5,-37.0,-35.5,-35.6,-36.5,4,4,5,8,7,9,10,13,20,25,39,53,64);
-ride_bell=pf_reserve(26); mem_set_values(ride_bell,-51.2,-46.6,-45.1,-52.4,-51.2,-52.6,-34.0,-29.8,-30.5,-36.2,-36.9,-40.4,-45.3,6,27,16,9,8,9,10,14,20,19,35,60,72);
-crash=pf_reserve(26); mem_set_values(crash,-47.6,-41.4,-28.2,-37.9,-38.3,-38.1,-37.2,-31.6,-29.5,-33.3,-36.3,-44.5,-53.0,8,14,15,13,11,10,7,8,10,10,13,22,36);
+ride_bow=pf_reserve(28); mem_set_values(ride_bow,-31.5,-61.8,-29.7,-34.1,-47.1,-36.2,-39.9,-35.8,-35.3,-36.4,-35.0,-35.0,-39.5,-35.7,5,5,5,8,7,10,13,17,25,24,34,42,35,16);
+ride_bell=pf_reserve(28); mem_set_values(ride_bell,-52.6,-45.1,-45.4,-55.5,-50.2,-61.9,-32.3,-30.7,-30.0,-37.5,-37.6,-41.6,-51.3,-43.9,7,17,12,8,7,9,11,20,25,22,33,41,30,13);
+crash=pf_reserve(28); mem_set_values(crash,-49.7,-42.7,-27.2,-41.5,-38.9,-40.3,-37.7,-32.9,-30.1,-35.1,-36.1,-46.7,-53.6,-51.8,10,15,15,15,13,12,9,10,14,13,18,33,50,85);
 plate_init(3); bow=plate_new(0,ride_bow,399,0.269); bell=plate_new(1,ride_bell,399,0.271); edge=plate_new(2,crash,399,1.72);
 
 @slider
