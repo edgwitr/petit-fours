@@ -1,4 +1,4 @@
-// Every key has its own strings: shared by Bonbon Harpsichord and Harp. Import math, voice, midi,
+// Every key has its own strings. Import math, voice, midi,
 // bank, board and pluck first and call pf_midi_init and pluck_init. The host sets
 // lowest, keys, top_hz, sets (of strings), choirs (strings a key may pluck at once), choir_up (for each of
 // them the semitones above the key) and choir_set (its set), knock (how loud the start of a note taps

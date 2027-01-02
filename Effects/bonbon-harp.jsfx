@@ -17,56 +17,99 @@ import midi.jsfx-inc
 import level.jsfx-inc
 import bank.jsfx-inc
 import board.jsfx-inc
-import halo.jsfx-inc
-import pluck.jsfx-inc
+import ringing.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
 out_pin:Right
 
 // A fingertip pulls a string near its middle and lets it slip. No string has a damper, so
-// all the others answer. The keyboard of strings is that of the harpsichord.
+// all the others answer.
 @init
 pf_midi_init(32,16,0);
-lowest=23; keys=82; sets=choirs=1; top_hz=min(15000,0.45*srate);
-choir_up=pf_reserve(1); choir_set=pf_reserve(1); choir_up[0]=choir_set[0]=0;
-knock=0.06; knock_back=slack=0;
-strings=pf_reserve(span); halo=halo_init(24,69,2); halo_level=0;
-pluck_init(460); mem_set_values(curve,-31,-14,-1.5,0,-3,9,11,8,0); board_shape(0,0,1);
+lowest=23; keys=82; top_hz=min(15000,0.45*srate); let_go=exp(-1/(0.02*srate)); tap_fall=exp(-1/(0.0012*srate)); regrip=exp(-1/(0.004*srate));
+curve=pf_reserve(9); mem_set_values(curve,-31,-14,-1.5,0,-3,9,11,8,0); ringing_init();
+board_init(460); board_shape(0,0,1); body_listen(); others_init(24,69,2);
+harp=pf_reserve(8*keys); memset(harp,0,8*keys); most=i=0;
+loop(keys,count=min(110,floor(top_hz/pf_hz(lowest+i))); most=max(most,count); string_room(harp+8*i,count); i+=1;);
+note_size=8+4*most; notes=pf_reserve(voices*note_size); memset(notes,0,voices*note_size);
 
+// A string swings in two directions, and each partial has its own two. One moves the board, is heard at once and dies soon. The
+// finger pulls across it, so both start against each other and a partial grows as they drift apart, each in its own time.
+// Sets how strong the two are, and how late the second is, for the board pushes back a little late.
+function part_ways(key,k,pull) local(u) (
+  u=cos(pull-2*$pi*scatter(key+0.1,k)); up=cos(pull)+u; side=cos(pull)-u; late=2.8*(scatter(key+0.3,k)-0.5);
+);
+// What both give together in the first quarter of a second.
+function pair_power(loss_up,loss_side,split) local(a,b) (
+  a=4+loss_up/8.7; b=4+loss_side/8.7; split*=2*$pi;
+  up*up/a+side*side/b+4*up*side*((a+b)*cos(late)-split*sin(late))/(sqr(a+b)+sqr(split));
+);
+function comb(k,place) local(x) (x=sin($pi*k*place); (x<0 ? -1 : 1)*sqrt(x*x+0.01););
 // Wire up to the second G, then gut, which is stiffer and loses twice as much. A harmonic rings an
 // octave above the string: the hand rests on the middle and leaves only the even partials.
-function key_build(q,key,near) local(u,step,hz,wire,stiff,place,long,soft,n,k,f,phi,a,loss,sum) (
-  step=slider7 ? 2 : 1; hz=pf_hz(key)/step; u=(key-60)/30-0.4*(step-1);
-  wire=key<44; stiff=wire ? 0.00005 : 0.00021+0.00021*(exp(max(0,key-74)/14)-1);
-  place=slider1*0.01*(step>1 ? 0.7 : 1); long=2^((50-slider3)/25);
-  soft=5.4*exp(-1.35*u)*2^((50-slider2)/25);
+function key_build(q,key) local(u,hz,split,up_loss,side_loss,wire,stiff,long,soft,n,k,f,a,sum) (
+  step=slider7 ? 2 : 1; place=slider1*0.01*(slider7 ? 0.7 : 1); hz=pf_hz(key)/step; u=(key-60)/30-0.4*(step-1);
+  wire=key<44; stiff=step*step*(wire ? 0.00005 : 0.00021+0.00021*(exp(max(0,key-74)/14)-1)); hz*=step;
+  long=2^((50-slider3)/25)*(wire ? 0.45 : 1); soft=5.4*exp(-1.35*u)*2^((50-slider2)/25);
   // What the finger takes away by 60 dB is not worth a mode.
-  a=min(top_hz,60000/soft); n=0; while(n<1 || (n<110 && hz*step*(n+1)*sqrt(1+stiff*step*step*(n+1)*(n+1))<a)) (n+=1;);
-  bank_clear(q,2*n); q[7]=1/(1+exp((72-key)/6)); sum=0; k=1;
+  a=min(top_hz,60000/soft); n=0; while(n<1 || (n<110 && hz*(n+1)*sqrt(1+stiff*(n+1)*(n+1))<a)) (n+=1;);
+  q[0]=n; q[7]=1/(1+exp((72-key)/6)); sum=0; k=1;
   loop(n,
-    f=hz*step*k*sqrt(1+stiff*step*step*k*k); phi=sin($pi*step*k*place);
-    a=sqrt(phi*phi+0.4)/k*(phi<0 ? -1 : 1)*10^(-0.05*soft*(f/1000)+0.15*(2*scatter(key+30,k)-1));
-    loss=(3+0.047*f)*(wire ? 0.45 : 1)*long;
-    // Up and down the string drives the board. Sideways it hardly does, so that part stays.
-    bank_mode(q,2*k-2,f,loss*10^(0.15*(2*scatter(key+0.5,k)-1)),0,a,0);
-    bank_mode(q,2*k-1,f*(1+0.0005*(2*scatter(key+0.75,k)-1)),0.35*loss*10^(0.15*(2*scatter(key+0.25,k)-1)),0,
-      0.18*a*(scatter(key+0.1,k)<0.5 ? -1 : 1),0);
-    sum+=a*a*pluck_power(q,k,f); k+=1;
+    f=hz*k*sqrt(1+stiff*k*k); a=10^(-0.05*soft*(f/1000))/k;
+    split=(0.8+0.0032*f)*scatter(key+0.75,k); up_loss=(20+0.075*f)*long; side_loss=(4+0.026*f)*long;
+    string_partial(q,k-1,f+split,up_loss,f,side_loss,a);
+    part_ways(key,k,1.31); sum+=sqr(a*comb(k*step,place))*pair_power(up_loss,side_loss,split)*string_power(q,f); k+=1;
   );
-  sum=sqrt(sum)*10^(-0.15*u); k=0; loop(2*n,q[5][k]/=sum; k+=1;);
+  sum=3*sqrt(sum)*10^(-0.15*u); k=0; loop(n,q[5][k]/=sum; k+=1;);
 );
-// A gentle fingertip rolls off the string slowly and leaves the fast partials behind.
-function touch(p) local(v) (
-  v=p[4]*p[4]; p[6]=v^1.4; dull=10^(-0.4*pf_hz(p[1])/1000*(1-v)); slip=pf_slew(0.0012-0.0009*v); plucked=1;
+// Where on the string and which way the finger pulls changes a little with every pluck, and with it which partials lead.
+function voice_pluck(p,w) local(key,q,k,a,at,pull,fade,dull,v) (
+  key=max(lowest,min(lowest+keys-1,p[1])); q=harp+8*(key-lowest); q[6]!=settings ? (key_build(q,key); q[6]=settings;);
+  // The same string cannot ring twice.
+  k=0; loop(voices,k*16!=p && (k*16)[0] && (k*16)[1]==p[1] ? (k*16)[0]=5; k+=1;);
+  // A gentle fingertip rolls off the string slowly and leaves the fast partials behind.
+  v=p[4]*p[4]; p[6]=v^1.4; dull=10^(-0.4*pf_hz(key)/1000*(1-v));
+  at=max(0.02,min(0.5,place+0.03*gauss())); pull=1.31+0.08*gauss();
+  w[0]=q[0]; w[1]=q; w[2]=0; w[3]=pf_slew(0.0012-0.0009*v); fade=k=1;
+  loop(q[0],
+    a=q[5][k-1]*comb(k*step,at)*fade; part_ways(key,k,pull); w[2]+=a*(up+side*cos(late));
+    note_swing(w,2*k-2,0,a*up); note_swing(w,2*k-1,a*side*sin(late),a*side*cos(late)); fade*=dull; k+=1;
+  );
+  note_start(w,p[6],0.06*p[6]); p[14]=p[3];
 );
-<? include("pluck-keys.jsfx-inc"); ?>
-strings[at]=sum; sum+=halo_level*halo_read(halo,board_awake);
-board_tick(sum) ? (pluck_turn(); halo_turn(halo,board_awake););
-pluck_out(direct,0.00012);
+// Returns whether any note still sounds.
+function notes_draw() local(p,w,drawn) (
+  canvas_clear(); drawn=p=0; w=notes;
+  loop(voices,
+    p[0] && p[14]==p[3] ? (
+      note_draw(w,p[6]*(p[0]==4 ? fall^hop : p[0]==5 ? regrip^hop : 1)); note_turn(w); drawn=1;
+      p[5]=p[6]; !note_fades(w) || p[6]<0.001 ? p[0]=0;
+    );
+    p+=16; w+=note_size;
+  );
+  drawn;
+);
+
+@block
+fall=pf_fall(slider4*0.001); level_block(slider5);
+
+@sample
+level_sample();
+!cursor ? ring_on(notes_draw(),resonance);
+p=0; w=notes;
+loop(voices,
+  p[0] ? (
+    p[14]!=p[3] ? voice_pluck(p,w);
+    p[0]==4 ? p[6]*=fall : p[0]==5 ? p[6]*=regrip;
+  );
+  p+=16; w+=note_size;
+);
+left=out[2*cursor]; right=out[2*cursor+1]; cursor+=1; cursor>=hop ? cursor=0;
+level_out(left*0.00012,right*0.00012);
 
 @slider
-settings=1+slider1+128*slider2+128*128*slider3+128*128*128*slider7; halo_level=slider6*0.04;
+settings=1+slider1+128*slider2+128*128*slider3+128*128*128*slider7; resonance=slider6*0.04;
 
 @gfx 604 270
 strcpy(#ui_hint,"CC64 Pedal: strings ring on    Shift: fine    Double click: reset");
