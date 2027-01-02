@@ -54,16 +54,19 @@ drum_skin(9,133,0.6,0.36,0.555,7.42,3.83,5.52,0,0.255,0.27,0.211,0.73,0.135,1.16
 // The rustle: 22 loudness, 23 how it grows with the blow, 24 share that lasts, 25 top in Hz, 26 bottom, 27 seconds, 28 low murmur. 29 what the felt swallows.
 // 30 how much harder it is to move the air from the rim, for the drums played by hand. 31 loudness of the wires, 32 how bright they are.
 function drum_stick(k,a,b,c,d,e,f,g,h,i,j,l,m,n,o,q,r,s) (mem_set_values(trait+40*k+16,a,b,c,d,e,f,g,h,i,j,l,m,n,o,q,r,s););
-drum_stick(0,5,4.8,0.184,0.0097,0,2.92, 0.265,0.83,1,3800,200,0.9,0.376,0.02,0,0,1);
-drum_stick(1,8,4.6,0.031,0.0022,0.0079,1.489, 3,-1,0.2,2200,700,0.45,0.03,0.078,0,1,1);
-drum_stick(2,7,4,0.035,0.0014,0.011,2.49, 5.5,-0.16,0.14,1680,900,0.3,0.265,0.08,0,0,1);
-drum_stick(3,5.5,2.4,0.03,0.0032,0.045,3, 0.11,3,1,1000,300,1,0,0.2,0,0,1);
-drum_stick(4,5,3.5,0.0627,0.00214,0.012,1.6,3.74,-0.318,0.584,2518,212,0.05,0.0404,0.2,1,0,1);
-drum_stick(5,5,3.5,0.0536,0.00219,0.012,1.3,6.8,0.06,0.0957,1259,126,0.451,0.0185,0.2,1,0,1);
-drum_stick(6,5,3.5,0.0219,0.000443,0.012,1.39,14,0.481,0.339,899,292,0.334,0.00564,0.2,4.81,0,1);
-drum_stick(7,5,3.5,0.0219,0.001,0.012,1.39,8,0.481,0.339,899,292,0.334,0.00564,0.2,6,0,1);
-drum_stick(8,5,3.5,0.0561,0.008,0.012,1.5,66,-0.416,0.366,700,118,0.536,0.002,0.2,1,0,1);
-drum_stick(9,5,3.5,0.0444,0.0004,0.012,3,5.3,0.0499,0.08,4000,754,0.469,0.00213,0.2,1.48,0.675,2.15);
+drum_stick(0,5,4.8,0.184,0.0097,-0.0199,2.92, 0.265,0.83,1,3800,200,0.9,0.376,0.02,0,0,1);
+drum_stick(1,8,4.6,0.031,0.0022,0.0079,1.489, 18,-1,0.2,2200,700,0.45,0.03,0.078,0,1,1);
+drum_stick(2,7,4,0.035,0.0014,0.011,2.49, 33,-0.16,0.14,1680,900,0.3,0.265,0.08,0,0,1);
+drum_stick(3,5.5,2.4,0.03,0.0032,0.045,3, 0.66,3,1,1000,300,1,0,0.2,0,0,1);
+drum_stick(4,5,3.5,0.0627,0.00214,0.012,1.6,22.44,-0.318,0.584,2518,212,0.05,0.0404,0.2,1,0,1);
+drum_stick(5,5,3.5,0.0536,0.00219,0.012,1.3,40.8,0.06,0.0957,1259,126,0.451,0.0185,0.2,1,0,1);
+drum_stick(6,5,3.5,0.0219,0.000443,0.012,1.39,84,0.481,0.339,899,292,0.334,0.00564,0.2,4.81,0,1);
+drum_stick(7,5,3.5,0.0219,0.001,0.012,1.39,48,0.481,0.339,899,292,0.334,0.00564,0.2,6,0,1);
+drum_stick(8,5,3.5,0.0561,0.008,0.012,1.5,396,-0.416,0.366,700,118,0.536,0.002,0.2,1,0,1);
+drum_stick(9,5,3.5,0.0444,0.0004,0.012,3,31.8,0.0499,0.08,4000,754,0.469,0.00213,0.2,1.48,0.675,2.15);
+// What is thin or fine: 33 seconds of the first rustle after the blow, 34 top of the murmur in Hz, 35 how hard the core is that a hard blow finds
+// under the felt, 36 how deep it lies, 37 how soon the ripples fall out of step and 38 how many dB Hardness adds to the high ones.
+i=0; loop(10,mem_set_values(trait+40*i+33,0.025,1500,0,1,0,0); i+=1;); mem_set_values(trait+33,0,600,15840000,0.0067,0.2,45);
 // How a hand falls: 0 where, 1 how long it touches, 2 how fast, 3 how much ringing it leaves, 4 what the lowest swing
 // gets, 5 what the air gets and 6 the seconds that the flesh of the palm adds. The palm in the middle, the open fingers near the rim, the slap, the hand that stays.
 hands=pf_reserve(4*7); mem_set_values(hands,0.1,1,1,0.2,0.45,1,0.0032, 0.65,1,1,1,1,0.3,0, 0.85,0.35,1.4,0.4,0.4,0.3,0, 0.6,0.8,1,0.25,0.7,0.1,0);
@@ -230,11 +233,11 @@ kettle=0.01*slider6; lean=kettle^3; root=head_ratio(kettle>0.5 ? 3.832 : 2.405);
 // A blow near the centre or the rim keeps the level of one in between.
 x=drum_spot(0.22,0); x/=drum_spot(0.22+(kind==1 ? 0 : 0.007*slider5),kind==1 ? -0.0015 : -0.0036);
 loud=t[14]*(kind==3 ? sqrt(x)*(1+0.85*lean) : 1);
-stick=t[18]*(kind ? 1 : exp(-1.01*hardness)); contact=t[19]*exp(-100*t[20]*hardness)*(kind ? 1 : exp(1.99*hardness));
+stick=t[18]; contact=t[19]*exp(-100*t[20]*hardness);
 // The felt of a beater is thin. A hard blow squeezes it flat and the core behind it lands on the skin.
-felt_core=kind ? 0 : 15840000*exp(-4.21*hardness); felt_deep=kind ? 1 : 0.0067;
-scrape=t[22]*(kind ? 10^(1.2*hardness) : 1); fine=pf_lowpass(t[25]*4^hardness); coarse=pf_lowpass(t[26]);
-murmur=pf_lowpass(kind ? 1500 : 600); depth=t[28]*(kind ? 1 : 10^(-0.6*hardness)); burst_fall=kind ? pf_fall(0.025) : 0; 
+felt_core=t[35]*exp(-4.21*hardness); felt_deep=t[36];
+scrape=t[22]*10^(1.2*hardness); fine=pf_lowpass(t[25]*4^hardness); coarse=pf_lowpass(t[26]);
+murmur=pf_lowpass(t[34]); depth=t[28]; burst_fall=t[33] ? pf_fall(t[33]) : 0;
 wire_gain=0.0108*t[31]*sqrt(srate/48000)*(slider6/50)^1.5;
 pull=3^(0.02*slider7-1); dull_fall=pf_fall(0.226/pull); sharp_fall=pf_fall(0.036);
 dull_top=pf_lowpass(1132*t[32]); sharp_top=pf_lowpass(4800*t[32]); round_top=pf_lowpass(7500*t[32]); wire_low=pf_lowpass(1217*t[32]);
@@ -245,13 +248,13 @@ loop(weights,
 );
 u=body+12*kind; memset(board_plan,0,4*ripples); board_modes=u[0]; k=0; hz=u[1];
 loop(board_modes,
-  board_mode(k,min(hz,0.47*srate),u[4]*(hz/1000)^u[5],hz>0.45*srate ? 0 : (k%2 ? -1 : 1)*(0.6+0.8*scatter(k,3))*10^((between(u+6,corner(corners,5,hz),5)+(kind ? 0 : 45*hardness*max(0,min(1,log(hz/900)/0.8))))/20),2*$pi*scatter(k,4));
+  board_mode(k,min(hz,0.47*srate),u[4]*(hz/1000)^u[5],hz>0.45*srate ? 0 : (k%2 ? -1 : 1)*(0.6+0.8*scatter(k,3))*10^((between(u+6,corner(corners,5,hz),5)+t[38]*hardness*max(0,min(1,log(hz/900)/0.8)))/20),2*$pi*scatter(k,4));
   hz+=u[2]*hz^u[3]*(0.6+0.8*scatter(k,1)); k+=1;
 );
 board_ready();
 
 @block
-level_block(slider8); fall=pf_fall(0.9); relax=exp(-span/(0.07*srate)); blur=0.2*sqrt(48000/srate);
+level_block(slider8); fall=pf_fall(0.9); relax=exp(-span/(0.07*srate)); blur=t[37]*sqrt(48000/srate);
 
 @sample
 level_sample();
@@ -279,7 +282,7 @@ left=right=x=0; hushed<0.08*srate ? (
   noise*=burst+wash; burst*=burst_fall; wash*=wash_fall;
   fine_1+=fine*(noise-fine_1); fine_2+=fine*(fine_1-fine_2); coarse_1+=coarse*(fine_2-coarse_1);
   noise=0.05*(fine_2-coarse_1)+depth*murmur_2;
-  kind ? noise*=6; wired ? noise+=6*wire_gain*wires_tick();
+  wired ? noise+=6*wire_gain*wires_tick();
   // The skins come straight to the ear. The shell answers the rest.
   turned=board_tick(shell*knock);
   turned ? (
@@ -291,7 +294,7 @@ left=right=x=0; hushed<0.08*srate ? (
     );
     // The real ripples are denser still. A few that stood out would ring like a bell. Under the
     // beater they keep in step.
-    !kind && !sound[2] ? (k=0; loop(board_modes,stray(board_state+k,blur); k+=2;););
+    blur && !sound[2] ? (k=0; loop(board_modes,stray(board_state+k,blur); k+=2;););
     // A blow waits for the next span. Skins that change in the middle of one would crack.
     p=0; loop(voices,
       p[0] && p[14]!=p[3] ? drum_play(p);

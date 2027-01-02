@@ -59,12 +59,12 @@ usual=pf_reserve(6*3); mem_set_values(usual,50,25,45, 55,20,45, 65,0,30, 60,0,40
 // that band between about 700 and 2800 Hz, and it takes a little from both of its sides.
 function brass_shape() (
   kind=slider9; hand=vowel=rough=wind_bend=slack=0; hand_hz=540; wind_drift=0.8; wind_ring=5; rush_level=0.03; scoop=0.01;
-  kind==0 ? (mouth=1; glint=2; quick=4900; gate=1000; shine=0.49; mem_set_values(curve,-15,-14,-12.5,-10.5,-9.5,-9,-17,-25,-30);) :
-  kind==1 ? (mouth=0.4; glint=1.9; quick=3200; gate=500; shine=0.67; mem_set_values(curve,-17,-19,-23,-10.5,-15.5,-35,-53,-57,-60);) :
+  kind==0 ? (mouth=1; glint=0.35; quick=4900; gate=1000; shine=0.49; mem_set_values(curve,-15,-14,-12.5,-10.5,-9.5,-9,-17,-25,-30);) :
+  kind==1 ? (mouth=0.4; glint=0.4; quick=3200; gate=500; shine=0.67; mem_set_values(curve,-17,-19,-23,-10.5,-15.5,-35,-53,-57,-60);) :
   kind==2 ? (mouth=2.4; glint=3.5; quick=1900; gate=340; shine=0.45; hand=9; mem_set_values(curve,-52,-45.5,-20,-11,-42.5,-48,-37,-41,-50);) :
-  kind==3 ? (mouth=0.6; glint=0.29; quick=1030; gate=260; shine=2.4; mem_set_values(curve,-22.9,-11.9,-11.4,-21.6,-37,-36.5,-35,-29.3,-26);) :
+  kind==3 ? (mouth=0.6; glint=0.04; quick=1030; gate=260; shine=2.4; mem_set_values(curve,-22.9,-11.9,-11.4,-21.6,-37,-36.5,-35,-29.3,-26);) :
   kind==4 ? (mouth=0.3; glint=0.2; quick=1500; gate=230; shine=0.02; slack=0.7; rush_level=0.9; rough=0.5; scoop=0.06; hand=6; hand_hz=600; wind_drift=6; wind_bend=0.03; mem_set_values(curve,-15,-8,-8,-18,-35,-49,-59,-65,-65);) :
-            (mouth=0.4; glint=0.3; quick=3000; gate=700; shine=0.1; vowel=4; wind_ring=30; rush_level=0.15; rough=0.1; mem_set_values(curve,6,-8,-6,-11,-27,-23,-6,0,-6););
+            (mouth=0.4; glint=0.03; quick=3000; gate=700; shine=0.1; vowel=4; wind_ring=30; rush_level=0.15; rough=0.1; mem_set_values(curve,6,-8,-6,-11,-27,-23,-6,0,-6););
   wind_rush=rush_level; wind_scoop=scoop;
   edge_low=pf_lowpass(1500*mouth); edge_high=pf_lowpass(4000*mouth); glint_low=pf_lowpass(2500*mouth); glint_high=pf_lowpass(12000*mouth);
   wind_radiate();
@@ -95,10 +95,9 @@ function brass_tube(t,x) local(i,b,y) (
 // A hand in the bell takes the edge in, and only the glint gets past it.
 function brass_give(x) (x/sqrt(1+0.6*x*x););
 function brass_shock(s,t,x) local(edge) (
-  edge=shine*brass_band(s,x,edge_low,edge_high);
-  // The front grows with the square of the wave on its way through a long tube.
-  hand ? (shut=brass_give(edge); brass_tube(t,brass_give(shine*glint*brass_band(s+4,x*x,glint_low,glint_high)));) :
-    (shut=0; brass_give(edge+shine*glint*brass_band(s+4,x,glint_low,glint_high)););
+  // The front grows with the square of the wave on its way through the tube.
+  edge=shine*brass_band(s,x,edge_low,edge_high); x=shine*glint*brass_band(s+4,x*x,glint_low,glint_high);
+  hand ? (shut=brass_give(edge); brass_tube(t,brass_give(x));) : (shut=0; brass_give(edge+x););
 );
 
 @slider

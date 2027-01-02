@@ -10,18 +10,17 @@
 
 | 順 | 楽器 | 決まった日 | 状態と見直すところ |
 | --- | --- | --- | --- |
-| 1 | Guitar | 12-27 | Nylon と Steel の指弾き |
-| 2 | Electric・Bass | 12-27 | 言うことなしの評価 |
-| 3 | Hat・Cymbal | 12-28 | 気になる点が出たら |
-| 4 | Harp・Flute・EPiano | 12-29 | 気になる点が出たら |
-| 5 | Brass | 12-30 | 気になる点が出たら。Horn は手の籠りと強奏の金属音を作り直し、録音と比較済み。合格（01-01） |
-| 6 | Strings | 12-30 | 作り直して録音と比較済み。独奏と合奏は合格。合奏の高域は、また気になったら見直す。少人数では以前より負荷が高い |
-| 7 | Mallet | 12-30 | 4 種とも作り直して録音と比較済み。合格。基準のばちは Hardness 50% |
-| 8 | Drum（Kick・Snare・Tom・Timpani、手で叩く太鼓、Cajon） | 12-31 | 1 台に統合し、録音と比較済み。合格。Djembe だけは録音がなく、公表されている音域が目安 |
-| 9 | Recorder・Ocarina・Shakuhachi・Pan Flute（Flute）、Conch・Didgeridoo（Brass） | 12-31 | 録音と比較済み（Conch を除く）。合格 |
-| 10 | Reed（Clarinet、Oboe、English Horn、Bassoon、Alto・Tenor・Baritone Sax） | 01-01 | 1 台に統合し、録音と比較済み。「楽器としては完璧」。吹き方に人間味が足りないのは全楽器の課題として[ロードマップ](../ROADMAP.md#奏者の人間味)に置く |
-| 11 | Piano | 01-01 | 録音 2 台と比較して作り直し済み。合格。[調整の表](Tuning.md#piano) |
-| 12 | Harpsichord | 01-02 | 離鍵の残りときらめきを録音に合わせた。合格（01-02） |
+| 1 | Hat・Cymbal | 12-28 | 気になる点が出たら |
+| 2 | Harp・Flute・EPiano | 12-29 | 気になる点が出たら |
+| 3 | Brass | 12-30 | 気になる点が出たら。Horn は手の籠りと強奏の金属音を作り直し、録音と比較済み。合格（01-01）。**ほかの楽器より質が低いとの評価（01-02）。作り直す** |
+| 4 | Strings | 12-30 | 作り直して録音と比較済み。独奏と合奏は合格。合奏の高域は、また気になったら見直す。少人数では以前より負荷が高い |
+| 5 | Mallet | 12-30 | 4 種とも作り直して録音と比較済み。合格。基準のばちは Hardness 50% |
+| 6 | Drum（Kick・Snare・Tom・Timpani、手で叩く太鼓、Cajon） | 12-31 | 1 台に統合し、録音と比較済み。合格。Djembe だけは録音がなく、公表されている音域が目安 |
+| 7 | Recorder・Ocarina・Shakuhachi・Pan Flute（Flute）、Conch・Didgeridoo（Brass） | 12-31 | 録音と比較済み（Conch を除く）。合格 |
+| 8 | Reed（Clarinet、Oboe、English Horn、Bassoon、Alto・Tenor・Baritone Sax） | 01-01 | 1 台に統合し、録音と比較済み。「楽器としては完璧」。吹き方に人間味が足りないのは全楽器の課題として[ロードマップ](../ROADMAP.md#奏者の人間味)に置く |
+| 9 | Piano | 01-01 | 録音 2 台と比較して作り直し済み。合格。[調整の表](Tuning.md#piano) |
+| 10 | Harpsichord | 01-02 | 離鍵の残りときらめきを録音に合わせた。合格（01-02） |
+| 11 | Guitar・Electric・Bass | 01-02 | 録音と比較済み。Guitar は胴の鳴りと弾き方を作り直し、3 台の奏法の硬さを 1 つの表に統一。合格（01-02） |
 
 ## 音の出し方でまとめる案
 

@@ -45,11 +45,11 @@ curve=pf_reserve(18); body_low=pf_reserve(7); tap_init(body_low,1); kind=wood=-1
 // lowest is the lowest open string, interval the semitones between strings, pitch how much higher the body lies
 // than a cello's, curve what the wood gives in half octaves from the lowest string, body_low what a hand on the wood wakes.
 function string_family() (
-  kind=slider11; play_first=kind==3 ? 12 : 24; interval=kind==3 ? 5 : 7;
+  kind=slider11; play_first=24; interval=7;
   kind==0 ? (lowest=55; pitch=2.6; mem_set_values(curve,-20,-2.7,-8,-1.4,-4.3,-2.8,-7.4,1.9,-2.9,2.5,-4.9,-10.5,-13.5,-15.5,-15.5,-15.5,-15.5,-15.5); mem_set_values(body_low,276,330,405,466,545,620,700);) :
   kind==1 ? (lowest=48; pitch=1.95; mem_set_values(curve,-21.5,-21.5,-4.5,0.8,-0.6,-4.3,-4.8,-2.8,-4.1,-4.2,-5.9,-12.8,-16.6,-18.6,-20.1,-20.1,-20.1,-20.1); mem_set_values(body_low,222,265,325,381,453,500,560);) :
   kind==2 ? (lowest=36; pitch=1; mem_set_values(curve,-23.8,-15.6,-5.9,-3.4,-3.6,-6.6,-8.1,-6.2,-9.4,-10.3,-8.9,-10.6,-16.9,-21.5,-21.2,-23.2,-24.7,-24.7); mem_set_values(body_low,98,132,176,198,224,262,295);) :
-            (lowest=28; pitch=0.6; mem_set_values(curve,-24,-15.5,-7.2,1.7,-0.3,-5.4,-8.1,-9.7,-13.1,-12.3,-10.2,-14.5,-19.1,-26.5,-27.8,-23.7,-24.7,-25.7); mem_set_values(body_low,60,71.3,100.9,113.2,134.7,160.1,179.7););
+            (lowest=28; interval=5; play_first=12; pitch=0.6; mem_set_values(curve,-24,-15.5,-7.2,1.7,-0.3,-5.4,-8.1,-9.7,-13.1,-12.3,-10.2,-14.5,-19.1,-26.5,-27.8,-23.7,-24.7,-25.7); mem_set_values(body_low,60,71.3,100.9,113.2,134.7,160.1,179.7););
   tap_pitch=pitch; wood=-1;
 );
 // Wood of close modes, each a little stronger or weaker than the smooth curve says. Where they happen to

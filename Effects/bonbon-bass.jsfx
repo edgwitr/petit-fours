@@ -33,8 +33,8 @@ pf_midi_init(8,16,0);
 lowest=24; keys=50; strings=4; top_hz=min(9000,0.45*srate); play_first=12;
 open=pf_reserve(4); mem_set_values(open,28,33,38,43);
 wire=pf_reserve(16); mem_set_values(wire,
-  10,7,5,4, 4,5,6,7, 14,12,10,9, 0,0,0,0);
-edge_hz=400; edges=pf_reserve(7); mem_set_values(edges,-1,-0.3,0.45,-0.7,-0.5,-0.4,-0.3);
+  10,7,5,4, 4,5,6,7, 14,12,10,9, -2.5,-2.5,-2.5,-2.5);
+blunt=16; // Thick strings take a wide touch.
 spots=pf_reserve(2); mem_set_values(spots,0.18,0.09);
 <? include("electric.jsfx-inc"); ?>
 <? include("fretted.jsfx-inc"); ?>
