@@ -36,9 +36,9 @@ air=pf_reserve(4); mem_set_values(air,268,350,590,880); knock=pf_reserve(4); mem
 // Corner pitches, and there: how strongly each spot is heard in dB, how long it rings in
 // seconds, and the same for the dome.
 bow_loud=pf_reserve(12); bell_loud=pf_reserve(12); edge_loud=pf_reserve(12); dome_loud=pf_reserve(12); dome_time=pf_reserve(12);
-mem_set_values(bow_loud,-66,-60,-55,-62,-59,-61.5,-53,-52,-52,-49,-46,-40.5);
+mem_set_values(bow_loud,-70.5,-57.5,-48.5,-56.5,-59.5,-61.5,-53,-52,-52,-49,-46,-40.5);
 mem_set_values(bell_loud,-79.9,-65.1,-62.6,-74.3,-59.2,-61.7,-54.6,-53.6,-51.5,-65.3,-67.4,-63);
-mem_set_values(edge_loud,-50,-42,-30,-37.5,-39,-37.5,-31,-33,-36.5,-38.5,-38,-35.5);
+mem_set_values(edge_loud,-49,-46,-25,-35,-39.5,-41.5,-35,-32.5,-35,-34.5,-39,-35.5);
 mem_set_values(dome_loud,-48.5,-48.5,-48.5,-48.5,-53.4,-41.8,-36.9,-32.1,-53,-26.3,-25.5,-38.2);
 mem_set_values(dome_time,2.5,2.5,2.5,2.5,2.2,1.6,1.7,0.9,0.8,0.7,0.8,0.9);
 pings=7; ping=pf_reserve(6*pings); memset(ping,0,6*pings);
@@ -83,7 +83,7 @@ function cymbal_build() local(k,hz,c,loss,luck) (
     k+=1;
   );
   k=0; loop(modes-domes,
-    hz=plate_mode(k,70); loss=plate_loss(k,9,5.5,hz);
+    hz=plate_mode(k,70); loss=plate_loss(k,7,5.5,hz);
     c=hz*(20/slider1)^1.4; luck=c<0.46*srate;
     bank_mode(q,domes+k,min(c,0.46*srate),loss,1,0,0);
     spot_mode(bow,domes+k,luck*plate_loud(k,bow_loud,hz));

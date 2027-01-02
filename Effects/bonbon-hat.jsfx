@@ -39,7 +39,7 @@ memset(met,0,2*low); rattle_init(24); bounce=1.15;
 sharp_top=clash=clash_1=lift=scrape=pump=dull_1=dull_2=dull_3=sharp_1=sharp_2=sharp_3=sharp_4=0;
 // Corner pitches, and there: how strongly the plate is heard in dB.
 loudness=pf_reserve(12);
-mem_set_values(loudness,-75.5,-69.5,-47.5,-43.5,-50,-53.5,-47.5,-43.5,-45.5,-43.5,-44,-45);
+mem_set_values(loudness,-74,-63.5,-47.5,-39.5,-49.5,-51,-47.5,-43.5,-45.5,-43.5,-44,-45);
 // The foot from tight to wide in six steps: gap, loss for the swings in dB per second (log 10).
 gaps=pf_reserve(6); smother=pf_reserve(6);
 mem_set_values(gaps,-1.84,-1.6,-1.6,-1.6,-0.6,1);
@@ -64,7 +64,7 @@ function hat_build() local(k,hz,loss,gain,touch,scale) (
     hz=plate_mode(k-1,300); gain=plate_loud(k-1,loudness,hz);
     touch=k<low ? (scatter(k,6)<0.5 ? -1 : 1)*2.5/hz/plate_level(loudness,hz) : 0;
     place[k]=max(-1,min(1,hz<2500 ? log(hz/2500)/1.83 : log(hz/2500)/1.48));
-    loss=plate_loss(k-1,12,5,hz); hz*=scale; hz>0.46*srate ? gain=touch=0;
+    loss=plate_loss(k-1,10.5,5,hz); hz*=scale; hz>0.46*srate ? gain=touch=0;
     bank_mode(q,k,min(hz,0.46*srate),loss,gain,touch,0);
     k+=1;
   );

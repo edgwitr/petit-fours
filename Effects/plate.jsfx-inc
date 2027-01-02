@@ -28,9 +28,9 @@ function plate_level(row,hz) (10^((between(row,corner(points,11,hz),11)+plate_to
 function plate_loud(k,row,hz) (
   (scatter(k,2)<0.5 ? -1 : 1)*10^(0.05*(plate_luck*(scatter(k,103)+scatter(k,104)-1)+plate_even))*plate_level(row,hz);
 );
-// Loss in dB per second. What the metal and the stand take, twice as much at 400 Hz, differs from swing to swing. What goes
+// Loss in dB per second. What the metal and the stand take, twice as much at 800 Hz, differs from swing to swing. What goes
 // into the air grows with the pitch and is alike for neighbours, so many of them share the ring to its end.
-function plate_loss(k,metal,air,hz) ((metal*(1+400/hz)*2^(2.4*scatter(k,5)-1.2)+air*(hz/4000)^1.5)/plate_ring;);
+function plate_loss(k,metal,air,hz) ((metal*(1+800/hz)*2^(2.4*scatter(k,5)-1.2)+air*(hz/4000)^1.5)/plate_ring;);
 // How hard the stick lands, and what part of that stirs the whole plate. A hard blow stays in touch for a shorter time, and dull is how
 // much that matters.
 function plate_force() (mem_multiply_sum(state+2*loose,state+2*loose,2*(modes-loose)););
