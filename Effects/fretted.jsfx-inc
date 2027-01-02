@@ -1,7 +1,7 @@
 // Strings stopped by frets or fingers, and the hands that play them. Shared by Bonbon Guitar,
 // Electric and Bass. Before this the host sets play_at (the slider that chooses the way to play), lowest, keys, top_hz, strings, open (their
 // notes), wire (see key_build), steel, blunt (what a finger takes from the corner of a string, in dB
-// per kHz), thump (its pull on the wood) and edges: how much brighter (+) or duller (-) each way to play is from edge_hz up. A dull way grows duller when played softly. It defines
+// per kHz) and thump (its pull on the wood). It defines
 //   colour(k,f,fret)  how strongly partial k at f Hz is heard,
 //   near(key)         the share that is heard without the ringing of the wood,
 //   loudness(q,k,f)   how loud the wood makes a partial, as power.
@@ -22,7 +22,7 @@ function key_build(q,key) local(touch,at_fret,i,w,fret,hz,stiff,place,long,n,k,f
   hz=pf_hz(key); stiff=0.00001*w[0]*2^(fret/6); hz/=sqrt(1+stiff);
   place=min(0.5,slider1*0.01*2^(fret/12));
   long=2^((50-slider3)/20); touch=frets+most*(key-lowest); at_fret=min(0.5,0.34*2^(fret/12));
-  n=0; while(n<(steel ? 180 : 110) && hz*(n+1)*sqrt(1+stiff*(n+1)*(n+1))<top_hz) (n+=1;);
+  n=0; while(n<180 && hz*(n+1)*sqrt(1+stiff*(n+1)*(n+1))<top_hz) (n+=1;);
   bank_clear(q,2*n); q[7]=near(key); sum=0; k=1;
   loop(n,
     f=hz*k*sqrt(1+stiff*k*k); phi=sin($pi*k*place);
@@ -41,16 +41,19 @@ function key_build(q,key) local(touch,at_fret,i,w,fret,hz,stiff,place,long,n,k,f
 );
 
 room=8+2*most; sound=pf_reserve(voices*room); memset(sound,0,voices*room);
-blow_rate=1-exp(-2*$pi*230/srate); thud_fall=exp(-1/(0.02*srate)); regrip=exp(-1/(0.004*srate)); click=push=recoil=knock=thud=shake=shaking=0; play=slider(play_at); play_ways=7;
+blow_rate=1-exp(-2*$pi*230/srate); thud_fall=exp(-1/(0.02*srate)); click_fade=exp(-1/(0.0015*srate)); regrip=exp(-1/(0.004*srate)); click=push=recoil=knock=thud=shake=shaking=0; play=slider(play_at); play_ways=7;
 // A hard edge leaves a sharper corner in the string than a finger does, at the same strength.
+// The string starts from rest, so w[3] takes the step that its partials would begin with.
+// Here is how much harder (+) or softer (-) than a finger each way to play is, from about 1 kHz up.
+edges=pf_reserve(7); mem_set_values(edges,0,0.7,1,0,0,-0.4,0.45);
 function sharpen(w,hz,edge) local(k,s,g,before,after) (
   k=1; s=w+8; before=after=0;
   loop(w[0]/2,
-    g=(1+(k*hz/edge_hz)^2)^(edge*0.5); before+=s[1]*s[1]+s[3]*s[3];
+    g=(1+(k*hz/1000)^2)^(edge*0.5); before+=s[1]*s[1]+s[3]*s[3];
     s[1]*=g; s[3]*=g; after+=s[1]*s[1]+s[3]*s[3]; s+=4; k+=1;
   );
-  g=sqrt(before/after); s=w+8;
-  loop(w[0]/2,s[1]*=g; s[3]*=g; s+=4;);
+  g=sqrt(before/after); s=w+8; w[3]=0;
+  loop(w[0]/2,s[1]*=g; s[3]*=g; w[3]+=s[1]+s[3]; s+=4;);
 );
 // Slapping throws the string against the last fret. While it swings that far the fret turns
 // it back, and every blow wakes all partials at once.
@@ -69,7 +72,7 @@ function fret_hit(w,touch,gap) local(s,t,v,sum) (
 // A hard blow of the hand makes the string crack against the fingerboard. For some
 // hundredths of a second its partials near 3 kHz swell and fall back to the plucked tone,
 // with a little noise from the touch.
-// Notes up to velocity 64 have none of it. A hard edge has those partials already.
+// Notes up to velocity 90 have none of it.
 function crack(w,hz,from,to) local(k,s,g) (
   k=1; s=w+8;
   loop(w[0]/2,
@@ -77,8 +80,7 @@ function crack(w,hz,from,to) local(k,s,g) (
     s[0]*=g; s[1]*=g; s[2]*=g; s[3]*=g; s+=4; k+=1;
   );
 );
-// A harmonic only cracks when it is struck very hard.
-function crack_at(p,n) (max(0,p[7]==4 ? 5*p[4]*p[4]-4 : 2*p[4]*p[4]-1)*(1-exp(-n*crack_rise))*exp(-n*crack_fall););
+function crack_at(p,n) (max(0,2*p[4]*p[4]-1)*(1-exp(-n*crack_rise))*exp(-n*crack_fall););
 // The heel of the hand rests on the strings and swallows high partials first. It lifts a
 // little under a hard stroke and lies heavy on a soft one, which leaves hardly any note.
 // `lean` also differs a little from stroke to stroke.
@@ -132,21 +134,16 @@ function string_carry(v,w,share) local(o,turn,s,t,k,g,x,y) (
   );
   v[0]=0;
 );
-// A pick or a fret is as hard on nylon as on steel, so its touch is about as loud on both.
 // Slots 6 loudness, 7 way to play, 8 distance to the fret, 9 key, 10 its frets, 15 crack.
-function voice_pluck(p,w) local(i,q,key,force,way,nail,before,blow) (
+function voice_pluck(p,w) local(i,q,key,force,way,before,blow) (
   i=0; loop(voices,i*16!=p && (i*16)[0] && (i*16)[1]==p[1] ? (i*16)[0]=5; i+=1;);
   key=max(lowest,min(lowest+keys-1,p[1])); way=p[7]; before=way>4 ? string_before(p) : -1;
   way==4 ? (harmonic_find(key); key=touch_key;); q=banks+8*(key-lowest);
   q[6]!=settings ? key_build(q,key);
   memset(w,0,room); force=p[4]*p[4];
-  // A soft finger rounds the corner of the string, in dB per kHz. Haste leaves it less time.
-  nail=(steel ? 0.9 : 0.3)*exp(0.02*(slider2-50));
-  choir_pluck(w,q,10^(-0.05*pf_hz(key)/1000*blunt*exp(0.04*(50-slider2)-2.8*force)*(way==1 || way==2 ? 0.4 : 1)),1);
-  i=edges[way]*(edges[way]<0 ? 1.6-0.8*force : 1); i ? sharpen(w,pf_hz(key),i);
-  way==4 ? harmonic_touch(w);
-  // A magnet hears the string start from rest. In wood the small step belongs to the blow.
-  !thump ? (w[3]=0; i=w+8; loop(w[0]/2,w[3]+=i[1]+i[3]; i+=4;););
+  // A soft touch rounds the corner of the string, in dB per kHz. Haste leaves it less time.
+  choir_pluck(w,q,10^(-0.05*pf_hz(key)/1000*blunt*exp(0.04*(50-slider2)-2.8*force-1.3*edges[way])),1);
+  way==4 ? harmonic_touch(w); sharpen(w,pf_hz(key),edges[way]);
   // A finger that hammers on or pulls off wakes the string half as strongly as a pluck. One
   // that slides does not at all.
   blow=way==5 ? 0.5 : before<0 ? 1 : 0;
@@ -155,10 +152,9 @@ function voice_pluck(p,w) local(i,q,key,force,way,nail,before,blow) (
   knock+=blow*force^1.2*thump;
   // One hand slaps all strings of a chord, so it lands on the body once.
   i=blow*force^1.2*thump; way==2 && i>thud ? (knock+=i-thud; thud=i;);
-  // Only a string that meets the fingerboard makes a noise of its own in wood. A magnet hears every touch.
-  p[6]=blow ? force^1.2*(way==2 ? 1.2 : 1) : before[6]; p[14]=p[3]; click=max(click,blow*p[6]*force*1.4*nail*(way==3 ? 0.5 : way==2 ? (steel ? 0.6 : 1.8) : thump ? 0 : way ? 0.6 : 1));
+  p[6]=blow ? force^1.2 : before[6]; p[14]=p[3];
   p[9]=pf_hz(key); p[10]=frets+most*(key-lowest);
-  p[15]=way>1 && way<5;
+  p[15]=way==2 || way==3;
   // A slide starts where the string was, or two frets below, and passes every fret.
   way==6 ? (
     w[6]=before<0 ? -2 : before[1]+(sound+before/16*room)[6]-p[1]; w[7]=abs(w[6])*span/srate/min(0.2,0.03+0.03*abs(w[6]));
@@ -173,15 +169,14 @@ function voice_turn(p,w) local(i) (
   p[8] && fret_hit(w,p[10],p[8]) ? p[8]*=1.15;
   p[7]==3 ? palm(w,p[9],2^(4*(0.72-p[4]*p[4]))*(0.8+0.4*scatter(p[3],3)));
   p[15] ? (
-    i=crack_most*(p[7]==3 ? 8 : p[7]==4 ? 2 : 5); crack(w,p[9],i*crack_at(p,p[15]-1),i*crack_at(p,p[15]));
+    i=5*crack_most; crack(w,p[9],i*crack_at(p,p[15]-1),i*crack_at(p,p[15]));
     click=max(click,p[6]*3.2*crack_at(p,p[15])); p[15]=p[15]<crack_end ? p[15]+1 : 0;
   );
 );
 // Call at the end of @slider.
 function hands() (
-  crack_most=(steel ? 1 : 2)*min(1,exp(0.026*(50-slider2)));
+  crack_most=min(1,exp(0.026*(50-slider2)));
   crack_rise=span/(0.002*srate); crack_fall=span/(0.010*srate); crack_end=0.08*srate/span;
-  click_fade=exp(-1/((steel ? 0.0012 : 0.002)*srate));
 );
 
 @block
