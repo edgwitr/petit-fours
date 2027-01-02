@@ -1,7 +1,7 @@
 // Strings stopped by frets or fingers, and the hands that play them. Shared by Bonbon Guitar,
 // Electric and Bass. Before this the host sets play_at (the slider that chooses the way to play), lowest, keys, top_hz, strings, open (their
-// notes), wire (see key_build), steel, and edges: how much brighter (+) or duller (-) each way
-// to play is from edge_hz up. A dull way grows duller when played softly. It defines
+// notes), wire (see key_build), steel, blunt (what a finger takes from the corner of a string, in dB
+// per kHz), thump (its pull on the wood) and edges: how much brighter (+) or duller (-) each way to play is from edge_hz up. A dull way grows duller when played softly. It defines
 //   colour(k,f,fret)  how strongly partial k at f Hz is heard,
 //   near(key)         the share that is heard without the ringing of the wood,
 //   loudness(q,k,f)   how loud the wood makes a partial, as power.
@@ -134,17 +134,16 @@ function string_carry(v,w,share) local(o,turn,s,t,k,g,x,y) (
 );
 // A pick or a fret is as hard on nylon as on steel, so its touch is about as loud on both.
 // Slots 6 loudness, 7 way to play, 8 distance to the fret, 9 key, 10 its frets, 15 crack.
-function voice_pluck(p,w) local(i,q,key,force,way,hard,soft,nail,before,blow) (
+function voice_pluck(p,w) local(i,q,key,force,way,nail,before,blow) (
   i=0; loop(voices,i*16!=p && (i*16)[0] && (i*16)[1]==p[1] ? (i*16)[0]=5; i+=1;);
   key=max(lowest,min(lowest+keys-1,p[1])); way=p[7]; before=way>4 ? string_before(p) : -1;
   way==4 ? (harmonic_find(key); key=touch_key;); q=banks+8*(key-lowest);
   q[6]!=settings ? key_build(q,key);
   memset(w,0,room); force=p[4]*p[4];
-  // In the middle of the knob a finger is as hard as listening chose.
-  hard=slider2+(way ? 0 : 10);
-  soft=exp(0.026*(50-hard)); nail=(steel ? 0.9 : 0.3)*exp(0.02*(hard-50));
-  choir_pluck(w,q,10^(-0.05*pf_hz(key)/1000*(steel ? 2 : 6)*soft*(way==1 || way==2 ? 0.4 : 1)*(1-force)^1.5),1);
-  i=(hard-50)*0.01+edges[way]*(edges[way]<0 ? 1.6-0.8*force : 1); i ? sharpen(w,pf_hz(key),i);
+  // A soft finger rounds the corner of the string, in dB per kHz. Haste leaves it less time.
+  nail=(steel ? 0.9 : 0.3)*exp(0.02*(slider2-50));
+  choir_pluck(w,q,10^(-0.05*pf_hz(key)/1000*blunt*exp(0.04*(50-slider2)-2.8*force)*(way==1 || way==2 ? 0.4 : 1)),1);
+  i=edges[way]*(edges[way]<0 ? 1.6-0.8*force : 1); i ? sharpen(w,pf_hz(key),i);
   way==4 ? harmonic_touch(w);
   // A magnet hears the string start from rest. In wood the small step belongs to the blow.
   !thump ? (w[3]=0; i=w+8; loop(w[0]/2,w[3]+=i[1]+i[3]; i+=4;););
@@ -152,9 +151,10 @@ function voice_pluck(p,w) local(i,q,key,force,way,hard,soft,nail,before,blow) (
   // that slides does not at all.
   blow=way==5 ? 0.5 : before<0 ? 1 : 0;
   blow<1 ? (w[3]*=blow; i=w+8; loop(2*w[0],i[0]*=blow; i+=1;););
-  knock+=w[3]*force^1.2*thump;
+  // It takes about the same pull on every string to get it free.
+  knock+=blow*force^1.2*thump;
   // One hand slaps all strings of a chord, so it lands on the body once.
-  i=2*w[3]*force^1.2*thump; way==2 && abs(i)>abs(thud) ? thud=i;
+  i=2*blow*force^1.2*thump; way==2 && abs(i)>abs(thud) ? thud=i;
   p[6]=blow ? force^1.2*(way==2 ? 1.2 : 1) : before[6]; p[14]=p[3]; click=max(click,blow*p[6]*force*1.4*nail*(way==3 ? 0.5 : way ? (steel ? 0.6 : 1.8) : 1));
   p[9]=pf_hz(key); p[10]=frets+most*(key-lowest);
   p[15]=way>1 && way<5;
