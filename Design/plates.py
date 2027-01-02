@@ -1,5 +1,5 @@
 """Fits the curves in Effects/bonbon-hat.jsfx and bonbon-cymbal.jsfx to a recording of one blow.
-The recordings are from Virtuosity Drums (CC0): python plates.py NAME COUNT PLACE REACH recording.flac
+The recordings are from Virtuosity Drums (CC0): python plates.py NAME COUNT PLACE REACH TOUCH recording.flac
 COUNT swings follow the rules of plate_cast in Effects/plate.jsfx-inc. Only how loud a swing starts and how soon it dies,
 both against its pitch, are read from the recording, at 14 pitches half an octave apart."""
 import sys
@@ -46,7 +46,7 @@ def shapes():
 WAVE, LINES = shapes()
 
 
-def cast(count, place, reach, level, loss):
+def cast(count, place, reach, touch, level, loss):
     """plate_cast, line by line, with its dials at their defaults."""
     i = np.arange((WAVE < reach).sum())
     x, m = WAVE[i], LINES[i]
@@ -60,7 +60,7 @@ def cast(count, place, reach, level, loss):
     k = np.sort(np.argsort(-moves**2*hz**-0.6)[:count])
     hz, moves = hz[k], moves[k]
     at = np.log2(hz/200)*2
-    fast = (0.25+0.75*2**(1.46*np.clip(bell(scatter(k, 61)), -3, 2.2)))*np.interp(at, range(14), loss)
+    fast = (0.25+0.75*2**(1.46*(1-touch)*np.clip(bell(scatter(k, 61)), -3, 2.2)))*np.interp(at, range(14), loss)
     hz = abs(hz+0.6*bell(scatter(k, 81))*np.sqrt(hz)*np.minimum(fast/30, 4)**1.5)
     return hz, fast, 10**(np.interp(at, range(14), level)/20)*moves*np.sqrt(fast), 2*np.pi*scatter(k, 101)
 
@@ -99,11 +99,11 @@ def fit(sound, *plate):
 
 
 if __name__ == '__main__':
-    name, count, place, reach, path = sys.argv[1:]
+    name, count, place, reach, touch, path = sys.argv[1:]
     blow = load(path)
-    plate = int(count), float(place), float(reach)
+    plate = int(count), float(place), float(reach), float(touch)
     level, loss, off = fit(blow, *plate)
     first = ring(cast(*plate, level, loss), int(0.15*RATE))
     level -= 10*np.log10(np.mean(first**2))
-    print(f'{name}=pf_reserve(30); mem_set_values({name},{",".join(f"{v:.1f}" for v in level)},{",".join(f"{v:.0f}" for v in loss)},{place},{reach});')
+    print(f'{name}=pf_reserve(31); mem_set_values({name},{",".join(f"{v:.1f}" for v in level)},{",".join(f"{v:.0f}" for v in loss)},{place},{reach},{touch});')
     print(name, 'off by dB in each spell', np.sqrt((off[2:13]**2).mean(0)).round(1), file=sys.stderr)

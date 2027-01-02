@@ -31,7 +31,8 @@ function plate_init(count) (
 // How far shape (x,m) moves at r, from 0 in the centre to 1 at the edge.
 function plate_moves(x,m,r) (r*=x; r>m ? cos(plate_turned(r,m)-$pi/4)*((x*x-m*m)/(r*r-m*m+(m+1)^(2/3)))^0.25;);
 // curves: how loud a swing starts in dB, then how soon it dies in dB per second, both at 14 pitches from 200 Hz half an
-// octave apart, then where a blow lands and the wave number that reaches 17 kHz.
+// octave apart, then where a blow lands, the wave number that reaches 17 kHz and
+// whether another plate touches this one. Then the contact takes the force, from all swings alike, and throws them about: a sizzle.
 function plate_new(k,curves,modes,loud) local(y) (
   y=plates+15*k; y[0]=modes; y[8]=pf_reserve(6*modes); y[9]=pf_reserve(2*modes); memset(y[9],0,2*modes); y[12]=1; y[13]=loud; y[14]=curves;
   bank_room(y,modes); y;
@@ -41,7 +42,8 @@ function plate_deal(x) (x=0.02+0.96*(x-floor(x)); log(x/(1-x))/1.7;);
 // Swing: pitch in Hz, loss in dB per second, cosine and sine at the start, how far it is turned from the blow, lines through the centre.
 function plate_cast(y,place,thick,curve) local(i,j,k,t,hz,fast,at,gain,turn,bend,reach,low,high,key,x,count,r) (
   t=y[14]; reach=t[29]*2^(0.01*(50-thick)); bend=2.125-0.0075*curve; place*=0.02;
-  r=place<1 ? 0.1+(t[28]-0.1)*place : t[28]+(1-t[28])*(place-1);
+  low=max(0.15,0.3*t[28]); // The edge of the cup.
+  r=place<1 ? low+(t[28]-low)*place : t[28]+(1-t[28])*(place-1);
   // The bank holds the loudest. Halving finds how loud a swing must be to belong to them.
   i=0; x=plate_shapes; key=plate_keys; while(i<plate_all && x[0]<reach) (
     gain=sqr(plate_moves(x[0],x[1],r))*(x[0]/reach)^(-0.6*bend); turn=$pi*scatter(i,21);
@@ -55,7 +57,7 @@ function plate_cast(y,place,thick,curve) local(i,j,k,t,hz,fast,at,gain,turn,bend
       i=floor(k/2); x=plate_shapes+2*i; turn=2*$pi*scatter(k,101);
       hz=17000*(x[0]/reach)^bend*(1+0.012*plate_deal(scatter(i,1)))*(1+(k%2 ? -0.0006 : 0.0006)*plate_deal(scatter(i,41)));
       at=max(0,min(13,2*log(hz/200)/log(2)));
-      fast=(0.25+0.75*2^(1.46*max(-3,min(2.2,plate_deal(scatter(k,61))))))*between(y[14]+14,at,13);
+      fast=(0.25+0.75*2^(1.46*(1-y[14][30])*max(-3,min(2.2,plate_deal(scatter(k,61))))))*between(y[14]+14,at,13);
       gain=plate_moves(x[0],x[1],r)*10^(between(y[14],at,13)/20)*sqrt(fast);
       t[0]=abs(hz+0.6*plate_deal(scatter(k,81))*sqrt(hz)*min(4,fast/30)^1.5);
       t[1]=fast; t[2]=gain*cos(turn); t[3]=-gain*sin(turn); t[4]=$pi*(scatter(i,21)-0.5*(k%2)); t[5]=x[1]; t+=6;
@@ -63,7 +65,7 @@ function plate_cast(y,place,thick,curve) local(i,j,k,t,hz,fast,at,gain,turn,bend
     k+=1;
   );
 );
-// pitch and ring as factors, stick from a soft mallet to a hard tip, place from the centre to the edge with 50 where each plate
+// pitch and ring as factors, stick from a soft mallet to a hard tip, place from the cup to the edge with 50 where each plate
 // is struck by itself, thick from a thin plate to a bell, curve from a flat plate to a deep bow, all in per cent.
 function plate_set(pitch,ring,stick,place,thick,curve) local(y,k,t,cast) (
   plate_pitch=pitch; plate_tip=12000*4^(0.02*stick-1); k=1+place+101*(thick+101*curve); cast=k!=plate_cast_as; plate_cast_as=k;
@@ -74,10 +76,12 @@ function plate_set(pitch,ring,stick,place,thick,curve) local(y,k,t,cast) (
   );
 );
 // Brings every plate to this sample, so that the next block starts here.
-function plate_turn() local(y,s,row,re,k) (
+function plate_turn() local(y,s,row,re,k,by) (
   y=plates; while(y<plates_end) (
     y[10]>0 ? (
-      plate_at==span ? bank_turn(y,y[9],y[10]) : (
+      plate_at==span ? (
+        bank_turn(y,y[9],y[10]); by=y[14][30]*sqrt(4300/srate); s=y[9]; by>0 ? loop(y[10],stray(s,by); s+=2;);
+      ) : (
         s=y[9]; row=y[1]+plate_at*2*y[0]; loop(y[10],re=s[0]; s[0]=re*row[1]-s[1]*row[0]; s[1]=re*row[0]+s[1]*row[1]; s+=2; row+=2;);
       );
       y[12]!=1 ? (s=y[9]; loop(2*y[10],s[0]*=y[12]; s+=1;); y[12]=1;);
