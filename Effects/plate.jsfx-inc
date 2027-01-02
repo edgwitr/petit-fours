@@ -1,50 +1,111 @@
 // Bronze that is struck. Shared by Hat and Cymbal. Import midi and bank first.
-// One blow is a few hundred swings read out of a recording: where each starts, its pitch and how soon it dies.
-// A plate is one such blow. What is struck while it rings adds to it, so no two blows come out the same.
+// A round plate can swing in many shapes, and how each one lies on the metal decides the rest: lines of rest through the centre
+// and rings of rest around it. Shape, thickness and curve set its pitch. A blow on a line of rest leaves that swing silent, so
+// the place of the blow decides which tones lead. No metal is even: every swing is two, turned against each other, a little apart
+// in pitch. What gives its force away fast is heard louder, and is gone sooner.
+// A plate is one place to strike. What is struck while it rings adds to it, so no two blows come out the same.
 // The host calls plate_init and plate_new in @init, plate_set when a dial moves, plate_strike for a blow and plate_read in
 // every sample. It writes a loss in dB per second to plate[11] for a hand or a foot that stops the plate.
 @init
-// Plate: 0-7 the bank, 8 table, 9 state, 10 how many still ring, 11 loss from outside, 12 what that has left, 13 how loud it was recorded.
-function plate_init(count) (span=64; plates=pf_reserve(14*count); plates_end=plates+14*count; memset(plates,0,14*count); plate_at=0;);
-function plate_new(k,table,modes,loud) local(y) (
-  y=plates+14*k; y[0]=modes; y[8]=table; y[9]=pf_reserve(2*modes); memset(y[9],0,2*modes); y[12]=1; y[13]=loud; bank_room(y,modes); y;
+// Plate: 0-7 the bank, 8 swings, 9 state, 10 how many still ring, 11 loss from outside, 12 what that has left, 13 loudness,
+// 14 curves. Shape: wave number, lines through the centre.
+// How far a wave has turned at x from the centre, when it has to go round it m times.
+function plate_turned(x,m) (sqrt(x*x-m*m)-m*acos(m/x););
+// Every shape up to the thinnest plate, by pitch. A shape fits when the edge is free, which needs this much of a turn.
+function plate_table() local(m,n,x,t,at) (
+  plate_all=m=0; loop(77,
+    n=m>1 ? 0 : 1; while(
+      t=$pi*(n+0.25); x=t+m*$pi/2; loop(9,x-=(plate_turned(x,m)-t)*x/sqrt(x*x-m*m););
+      x<77 ? (
+        at=plate_shapes+2*plate_all; while(at>plate_shapes && at[-2]>x) (at[0]=at[-2]; at[1]=at[-1]; at-=2;);
+        at[0]=x; at[1]=m; plate_all+=1; n+=1;
+      );
+    );
+    m+=1;
+  );
 );
-// pitch and ring as factors, stick from a soft mallet to a hard tip in per cent.
-function plate_set(pitch,ring,stick) local(y,k,t) (
-  plate_pitch=pitch; plate_tip=12000*4^(0.02*stick-1);
+function plate_init(count) (
+  span=64; plates=pf_reserve(15*count); plates_end=plates+15*count; memset(plates,0,15*count); plate_at=plate_cast_as=0;
+  plate_shapes=pf_reserve(1600); plate_keys=pf_reserve(1600); plate_table();
+);
+// How far shape (x,m) moves at r, from 0 in the centre to 1 at the edge.
+function plate_moves(x,m,r) (r*=x; r>m ? cos(plate_turned(r,m)-$pi/4)*((x*x-m*m)/(r*r-m*m+(m+1)^(2/3)))^0.25;);
+// curves: how loud a swing starts in dB, then how soon it dies in dB per second, both at 14 pitches from 200 Hz half an
+// octave apart, then where a blow lands, the wave number that reaches 17 kHz and
+// whether another plate touches this one. Then the contact takes the force, from all swings alike, and throws them about: a sizzle.
+function plate_new(k,curves,modes,loud) local(y) (
+  y=plates+15*k; y[0]=modes; y[8]=pf_reserve(6*modes); y[9]=pf_reserve(2*modes); memset(y[9],0,2*modes); y[12]=1; y[13]=loud; y[14]=curves;
+  bank_room(y,modes); y;
+);
+// Deals x between 0 and 1 to both sides of zero, mostly near it.
+function plate_deal(x) (x=0.02+0.96*(x-floor(x)); log(x/(1-x))/1.7;);
+// Swing: pitch in Hz, loss in dB per second, cosine and sine at the start, how far it is turned from the blow, lines through the centre.
+function plate_cast(y,place,thick,curve) local(i,j,k,t,hz,fast,at,gain,turn,bend,reach,low,high,key,x,count,r) (
+  t=y[14]; reach=t[29]*2^(0.01*(50-thick)); bend=2.125-0.0075*curve; place*=0.02;
+  low=max(0.15,0.3*t[28]); // The edge of the cup.
+  r=place<1 ? low+(t[28]-low)*place : t[28]+(1-t[28])*(place-1);
+  // The bank holds the loudest. Halving finds how loud a swing must be to belong to them.
+  i=0; x=plate_shapes; key=plate_keys; while(i<plate_all && x[0]<reach) (
+    gain=sqr(plate_moves(x[0],x[1],r))*(x[0]/reach)^(-0.6*bend); turn=$pi*scatter(i,21);
+    key[0]=gain*sqr(cos(turn)); key[1]=gain*sqr(sin(turn)); key+=2; x+=2; i+=1;
+  );
+  count=2*i; low=0; high=100; loop(40,
+    gain=0.5*(low+high); k=j=0; loop(count,k+=plate_keys[j]>gain; j+=1;); k>y[0] ? low=gain : high=gain;
+  );
+  memset(y[8],0,6*y[0]); t=y[8]; k=0; loop(count,
+    plate_keys[k]>high ? (
+      i=floor(k/2); x=plate_shapes+2*i; turn=2*$pi*scatter(k,101);
+      hz=17000*(x[0]/reach)^bend*(1+0.012*plate_deal(scatter(i,1)))*(1+(k%2 ? -0.0006 : 0.0006)*plate_deal(scatter(i,41)));
+      at=max(0,min(13,2*log(hz/200)/log(2)));
+      fast=(0.25+0.75*2^(1.46*(1-y[14][30])*max(-3,min(2.2,plate_deal(scatter(k,61))))))*between(y[14]+14,at,13);
+      gain=plate_moves(x[0],x[1],r)*10^(between(y[14],at,13)/20)*sqrt(fast);
+      t[0]=abs(hz+0.6*plate_deal(scatter(k,81))*sqrt(hz)*min(4,fast/30)^1.5);
+      t[1]=fast; t[2]=gain*cos(turn); t[3]=-gain*sin(turn); t[4]=$pi*(scatter(i,21)-0.5*(k%2)); t[5]=x[1]; t+=6;
+    );
+    k+=1;
+  );
+);
+// pitch and ring as factors, stick from a soft mallet to a hard tip, place from the cup to the edge with 50 where each plate
+// is struck by itself, thick from a thin plate to a bell, curve from a flat plate to a deep bow, all in per cent.
+function plate_set(pitch,ring,stick,place,thick,curve) local(y,k,t,cast) (
+  plate_pitch=pitch; plate_tip=12000*4^(0.02*stick-1); k=1+place+101*(thick+101*curve); cast=k!=plate_cast_as; plate_cast_as=k;
   y=plates; while(y<plates_end) (
-    bank_clear(y,y[0]); k=0; t=y[8]; loop(y[0],bank_mode(y,k,min(t[0]*pitch,0.46*srate),t[1]/ring,1,0,0); k+=1; t+=4;);
-    y+=14;
+    cast ? plate_cast(y,place,thick,curve);
+    bank_clear(y,y[0]); k=0; t=y[8]; loop(y[0],bank_mode(y,k,min(t[0]*pitch,0.46*srate),t[1]/ring,1,0,0); k+=1; t+=6;);
+    y+=15;
   );
 );
 // Brings every plate to this sample, so that the next block starts here.
-function plate_turn() local(y,s,row,re,k) (
+function plate_turn() local(y,s,row,re,k,by) (
   y=plates; while(y<plates_end) (
     y[10]>0 ? (
-      plate_at==span ? bank_turn(y,y[9],y[10]) : (
+      plate_at==span ? (
+        bank_turn(y,y[9],y[10]); by=y[14][30]*sqrt(4300/srate); s=y[9]; by>0 ? loop(y[10],stray(s,by); s+=2;);
+      ) : (
         s=y[9]; row=y[1]+plate_at*2*y[0]; loop(y[10],re=s[0]; s[0]=re*row[1]-s[1]*row[0]; s[1]=re*row[0]+s[1]*row[1]; s+=2; row+=2;);
       );
       y[12]!=1 ? (s=y[9]; loop(2*y[10],s[0]*=y[12]; s+=1;); y[12]=1;);
-      // The swings that die first stand last. Nobody needs to turn them until the next blow.
+      // High swings die first and stand last. Nobody needs to turn them until the next blow.
       s=y[9]+2*y[10]-2; while(y[10]>0 && abs(s[0])+abs(s[1])<0.0000003) (y[10]-=1; s[0]=s[1]=0; s-=2;);
     );
-    y+=14;
+    y+=15;
   );
   plate_at=0;
 );
-// A light blow stays in touch for longer and stirs the high swings less.
-function plate_strike(y,speed) local(s,t,tip,hz,gain) (
-  plate_turn(); s=y[9]; t=y[8]; tip=plate_tip*sqrt(speed); speed*=y[13]; y[10]=y[0];
+// A light blow stays in touch for longer and stirs the high swings less. The cymbal sways on its stand, so the next blow meets it
+// turned a little, which hands the lead to other swings.
+function plate_strike(y,speed) local(s,t,tip,hz,gain,round) (
+  plate_turn(); s=y[9]; t=y[8]; tip=plate_tip*sqrt(speed); speed*=y[13]; y[10]=y[0]; round=0.1*gauss();
   loop(y[0],
-    hz=t[0]*plate_pitch; gain=hz<0.46*srate ? speed*(1+0.15*gauss())*sqrt((1+sqr(hz/12000))/(1+sqr(hz/tip)));
-    s[0]+=gain*t[3]; s[1]+=gain*t[2]; s+=2; t+=4;
+    hz=t[0]*plate_pitch; gain=hz<0.46*srate ? speed*cos(t[4]+t[5]*round)*sqrt((1+sqr(hz/12000))/(1+sqr(hz/tip)));
+    s[0]+=gain*t[3]; s[1]+=gain*t[2]; s+=2; t+=6;
   );
 );
 function plate_read() local(y,sum) (
   plate_at==span ? plate_turn();
   sum=0; y=plates; while(y<plates_end) (
     y[10]>0 ? (sum+=y[12]*bank_read(y,y[9],y[10],plate_at); y[11]>0 ? y[12]*=10^(-y[11]/20/srate););
-    y+=14;
+    y+=15;
   );
   plate_at+=1; sum;
 );

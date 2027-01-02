@@ -4,11 +4,14 @@ tags: instrument drum cymbal
 <? include("recipe.jsfx-inc"); ?>
 <?
 control(1,"Size (inch)",14,10,18,0.1,"");
-control(2,"Closed (%)",50,0,100,1,"");
+control(2,"Closed (%)",0,0,100,1,"");
 control(3,"Open (%)",100,0,100,1,"");
 control(4,"Ring (%)",50,0,100,1,"");
 control(5,"Stick (%)",50,0,100,1,"");
 control(6,"Level (dB)",-12,-48,0,1,"");
+control(7,"Place (%)",50,0,100,1,"");
+control(8,"Thickness (%)",50,0,100,1,"");
+control(9,"Curve (%)",30,0,100,1,"");
 ?>
 import math.jsfx-inc
 import voice.jsfx-inc
@@ -16,30 +19,34 @@ import midi.jsfx-inc
 import level.jsfx-inc
 import bank.jsfx-inc
 import plate.jsfx-inc
-import hat-swings.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
 out_pin:Right
 
-// Two thin plates of bronze on a stand, and a foot that sets the gap between them. They were recorded at three gaps. A blow
+// Two thin plates of bronze on a stand, and a foot that sets the gap between them. Their sound is known at three gaps. A blow
 // stirs the two nearest to where the foot is, and a foot that closes further stops them.
 // Keys: 42 closed, 46 open, 44 the foot alone. CC4 is the foot: 0 opens and 127 closes key 46.
 @init
-pf_midi_init(1,16,0); seen=0; hat_swings();
-plate_init(4); shut=plate_new(0,hat_shut,400,0.000036); half=plate_new(1,hat_half,400,0.000078); wide=plate_new(2,hat_open,400,0.0001);
-foot=plate_new(3,hat_foot,250,0.000012); gap=0.25;
+pf_midi_init(1,16,0); seen=0;
+// How loud a swing starts and how soon it dies, each against its pitch, as Design/plates.py read them from Virtuosity Drums (CC0).
+hat_shut=pf_reserve(31); mem_set_values(hat_shut,-34.8,-19.2,-22.8,-29.3,-26.9,-35.4,-34.8,-36.2,-33.7,-31.1,-29.9,-31.3,-32.9,-27.7,73,120,136,147,151,143,122,114,111,112,124,131,163,233,0.95,39,1);
+hat_half=pf_reserve(31); mem_set_values(hat_half,-38.0,-30.3,-24.2,-24.4,-28.8,-31.6,-33.4,-32.0,-28.9,-27.1,-28.7,-29.4,-31.3,-27.7,34,36,43,55,43,41,40,38,37,37,37,37,40,46,0.95,39,1);
+hat_open=pf_reserve(31); mem_set_values(hat_open,-50.2,-44.1,-35.6,-24.7,-20.8,-23.1,-28.8,-29.3,-30.1,-27.2,-31.0,-29.2,-28.1,-36.1,2,4,8,14,17,11,10,14,14,17,36,58,74,138,0.95,39,0);
+hat_foot=pf_reserve(31); mem_set_values(hat_foot,-30.3,-17.2,-21.7,-23.0,-36.6,-34.7,-35.9,-36.2,-34.5,-31.9,-32.5,-32.6,-33.1,-26.4,147,105,126,143,148,122,118,112,109,107,110,127,164,236,0.95,39,1);
+plate_init(4); shut=plate_new(0,hat_shut,400,0.219); half=plate_new(1,hat_half,400,0.281); wide=plate_new(2,hat_open,400,0.385);
+foot=plate_new(3,hat_foot,250,0.0658); gap=0;
 function hat_strike(speed) local(x,z) (
-  x=max(0,min(1,(gap-0.25)/0.35)); z=max(0,(gap-0.6)/0.4);
+  x=max(0,min(1,(gap-0.05)/0.25)); z=max(0,(gap-0.3)/0.7);
   x<1 ? plate_strike(shut,speed*sqrt(1-x));
   x>0 && z<1 ? plate_strike(half,speed*sqrt(x*(1-z)));
   z>0 ? plate_strike(wide,speed*sqrt(z));
 );
 // What the lower plate takes from a blow when the foot closes further than it was for that blow.
-function hat_stop(y,own) (y[11]=600*sqr(max(0,1-gap/own)););
+function hat_stop(y,own) (y[11]=300*max(0,1-gap/own)^6;);
 
 @slider
-plate_set((14/slider1)^1.4,4^(0.02*slider4-1),slider5);
+plate_set((14/slider1)^1.4,4^(0.02*slider4-1),slider5,slider7,slider8,slider9);
 
 @block
 level_block(slider6);
@@ -49,20 +56,21 @@ level_sample();
 // The foot may move at any time. Until it does, each key has its own place for it.
 p=0; heel=pf_gesture(p[2],5,-1); heel!=heel_was ? (heel_was=heel; heel>=0 ? gap=1-heel;);
 p[3]!=seen ? (seen=p[3]; speed=p[4]^5.4;
-  p[1]==42 ? (gap=0.005*slider2; hat_strike(speed););
+  p[1]==42 ? (gap=0.003*slider2; hat_strike(speed););
   p[1]==46 ? (gap=heel<0 ? 0.25+0.0075*slider3 : 1-heel; hat_strike(speed););
   p[1]==44 ? (gap=0; plate_strike(foot,speed););
 );
-hat_stop(shut,0.25); hat_stop(half,0.6); hat_stop(wide,1);
+hat_stop(shut,0.05); hat_stop(half,0.3); hat_stop(wide,1);
 left=plate_read();
 level_out(left,left);
 
-@gfx 604 230
-ui_begin(604,230,"HAT","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
+@gfx 604 376
+ui_begin(604,376,"HAT","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
 <?
 group("Pedal"); dial(2,"Closed","%.0f %%",0); dial(3,"Open","%.0f %%",0);
-group("Cymbals"); dial(1,"Size","%.1f in",0); dial(4,"Ring","%.0f %%",0);
-group("Strike"); dial(5,"Stick","%.0f %%",0);
+group("Strike"); dial(7,"Place","%.0f %%",0); dial(5,"Stick","%.0f %%",0);
 group("Sound"); dial(6,"Level","%.0f dB",0);
 groups(14,56,576);
+group("Cymbals"); dial(1,"Size","%.1f in",0); dial(8,"Thickness","%.0f %%",0); dial(9,"Curve","%.0f %%",0); dial(4,"Ring","%.0f %%",0);
+groups(14,202,576);
 ?>

@@ -209,9 +209,10 @@ def judge(job):
         if min(v for v, (_, _, velocity) in zip(heard, blows) if velocity > 10) < -90:
             wrong.append('a key is silent')
         ladder = heard[-4:]
-        # A harpsichord hardly obeys and a cymbal still rings, so only a clear step down is wrong.
-        if rings:
-            ladder = ladder[1:]  # What was struck before covers the softest.
+        # A harpsichord hardly obeys, so only a clear step down is wrong.
+        first = blows[-4][0]
+        if level(sound, first-0.2, first) > ladder[0]-6:
+            ladder = ladder[1:]  # What was struck before still rings over the softest.
         if ladder[-1] < ladder[0]+1 or any(b < a-2 for a, b in zip(ladder, ladder[1:])):
             wrong.append('harder is not louder: '+' '.join(f'{v:.1f}' for v in ladder))
         if rest > (max(-50, level(sound, 12.5, 13)-2) if rings else -50):
