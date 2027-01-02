@@ -11,7 +11,7 @@ python3 -B tests/all.py --quick   # REAPER を使わない分だけ。数秒
 
 | 検査 | 確かめること |
 | --- | --- |
-| [lint.py](lint.py) | 全 JSFX を部品ごと読む。ない関数、引数の数、二重定義、設定されない変数、括弧の数、1 サンプルに 2 回読まれる MIDI、画面にない楽器のパラメーターなど |
+| [lint.py](lint.py) | 全 JSFX を部品ごと読む。ない関数、引数の数、二重定義、設定されない変数、ほかの部品に上書きされる表、括弧の数、1 サンプルに 2 回読まれる MIDI、画面にない楽器のパラメーターなど |
 | [play.py](play.py) | 全製品を 1 回の REAPER でまとめて鳴らす。楽器は全奏法・全機種で、鳴る、音程が合う、強く弾くと大きい、消える。すべての製品をつまみの両端に振り、暴走しない |
 | [reopen.py](reopen.py) | 全製品のつまみを動かして保存し、開き直して値と保存データを比べる |
 | [package.py](package.py) | 配布内容、リンク、プリセット、依存ファイル。[products.py](products.py)、[recipes.py](recipes.py)、[halfband.py](halfband.py)、lint もここから実行する |

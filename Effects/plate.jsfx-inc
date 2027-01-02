@@ -1,30 +1,108 @@
-// A bronze plate and the stick that lands on it. Shared by Hat and Cymbal. Import midi and bank first
-// and call plate_init in @init.
+// A bronze plate and the stick that lands on it. Shared by Hat and Cymbal. Import midi and bank first. The host calls
+// plate_init in @init and plate_set when a dial moves, builds the swings into bank q, reads plate_tip in every sample and
+// plate_turn and then plate_land once per span. What strikes the plate goes through drive.
+// The plate passes energy up: every band of swings gives some to the next higher band, and the farther the plate
+// swings, the faster. A light stroke keeps its wash that way, a crash blooms a moment after the stick has landed, and a
+// full blow cracks at once. Energy only moves, so no blow can run away.
 @init
-// A cymbal has thousands of swings that disturb each other, so none stays a pure tone. Here a
-// swing loses its place a little at random and stands for its neighbours. More than a little
-// of it sounds like a synthesizer. Every other swing has its turn, half the time and farther.
-function plate_stray(y,count,modes,blur) local(k,by) (
-  k=1+plate_side; y+=2*plate_side; plate_side=1-plate_side; blur*=sqrt(2);
-  loop(floor((count+plate_side)*0.5),by=blur*(0.18+0.28*k/modes); stray(y,by); k+=2; y+=4;);
-);
-// The stick never meets the plate twice in the same way. Soon after a blow every higher swing
-// goes on from a place of its own. An amount below 1 spares what already rings.
-function plate_shake(y,count,amount) local(re,a) (
-  loop(count,a=2*$pi*amount*rand(1); re=y[0]; y[0]=re*cos(a)-y[1]*sin(a); y[1]=re*sin(a)+y[1]*cos(a); y+=2;);
-);
 // Swings the sample loop turns one by one. Swing: 0 1 state, 2 3 turn, 4 5 free for the host.
 function swing_tick(y,count,force) local(re,sum) (
   sum=0;
   loop(count,re=y[0]+force; y[0]=re*y[3]-y[1]*y[2]; y[1]=re*y[2]+y[1]*y[3]; sum+=y[1]; y+=6;);
   sum;
 );
+// The bands lie between the corners. What part of its energy a band gives away in a second, for
+// the width of the swing, and how much louder it is heard one band higher.
+// So a sound of the same strength stands for less and less energy inside the plate.
+// A host may keep swings of its own in front of those of the plate. The lowest `deep` of the plate stay in place.
+function plate_init(own,most,deep) local(k) (
+  span=64; modes=live=own+most; q=pf_reserve(8); bank_room(q,modes); state=pf_reserve(2*modes); drive=pf_reserve(span);
+  memset(state,0,2*modes); memset(drive,0,span); bronze=own; loose=own+deep; at=driven=shake=before=push=echo=echo_push=tip_1=tip_2=0;
+  points=pf_reserve(12); mem_set_values(points,120,270,480,800,1300,2000,3200,5000,7300,9700,12500,16500);
+  bands=11; rate=pf_reserve(bands); louder=pf_reserve(bands); inside=pf_reserve(bands); members=pf_reserve(bands);
+  mem_set_values(rate,5.99,6.77,12.3,8.27,18.7,15.9,33.2,27,39.5,89.6,162);
+  mem_set_values(louder,0,1.08,0.663,0.222,2.29,6.44,3.7,0.788,0.468,0.394,0.712);
+  k=inside[0]=1; loop(bands-1,inside[k]=inside[k-1]/louder[k]; k+=1;);
+  spray=pf_reserve(most); facing=pf_reserve(bands); rock=pf_reserve(4); memset(rock,0,4); memset(facing,0,bands); swing=0;
+  pings=7; ping=pf_reserve(6*pings); memset(ping,0,6*pings);
+);
+// The swings of a plate lie close and out of order, the closer the lower, and a few of them lead. Rows of even steps and
+// even strength would sound like a synthesizer. tone tilts them around 2 kHz, body is what lies below 1 kHz and
+// pitched how far the few stand out, all in per cent.
+function plate_set(size,ring,stick,wash,tone,body,pitched) local(a) (
+  plate_size=size; plate_ring=4^(0.02*ring-1); plate_bright=4^(0.01*stick-0.5); plate_wash=(0.02*wash)^3; blur=0.134*sqrt(48000/srate);
+  bank_clear(q,modes); memset(members,0,bands); plate_tone=0.06*(tone-50); plate_body=0.24*(body-50); plate_luck=max(0.1,0.48*pitched);
+  a=0.230259*plate_luck; plate_even=9.1-10*log10((exp(a)+exp(-a)-2)/(a*a)); // The same power for any spread.
+);
+// Returns the pitch of swing k and sets how far it leads, plate_gain.
+function plate_mode(k,low,gap) local(hz,x) (
+  hz=low+gap*k+0.0145*k*k; members[min(bands-1,floor(corner(points,11,hz)))]+=1;
+  x=scatter(k,103)+scatter(k,104)-1; spray[k]=0.92*10^(0.0125*(plate_luck*x+plate_even));
+  plate_gain=plate_luck*x+plate_even; hz+(2*gap+0.058*k)*(scatter(k,101)-0.5);
+);
+function plate_level(row,hz) (10^((between(row,corner(points,11,hz),11)+plate_tone*log(hz/2000)*1.4427+plate_body*max(0,min(1,2-hz/800)))/20););
+function plate_loud(k,row,hz) ((scatter(k,2)<0.5 ? -1 : 1)*10^(0.05*plate_gain)*plate_level(row,hz););
+// Loss in dB per second. Each rings a little longer or shorter than the row says.
+function plate_loss(k,row,hz) (60/(between(row,corner(points,11,hz),11)*2^(0.7*scatter(k,5)-0.35))/plate_ring;);
+// A band that gives much also loses its pitches: its swings are thrown about, and a full blow turns to noise. A real plate
+// has thousands of swings that disturb each other, so even at rest each loses its place a little and stands for its neighbours.
+// A plate may also rock on its stand, a little faster one way than the other. Each band throws its sound another way,
+// so its loudness follows the tilt in its own time.
+function plate_pass() local(y,k,r,b,n,energy,sum,part,moved,keep,gain,by,turn,hold,re,face) (
+  k=0; r=rock; hold=exp(-span/(2.5*srate)); loop(2,
+    turn=2*$pi*(1.55+0.3*k)*(17/plate_size)*span/srate; re=r[0];
+    r[0]=hold*(re*cos(turn)-r[1]*sin(turn)); r[1]=hold*(re*sin(turn)+r[1]*cos(turn)); k+=1; r+=2;
+  );
+  y=state+2*bronze; k=b=sum=moved=0;
+  loop(bands,
+    n=min(members[b],live-bronze-k);
+    n>0 ? (
+      energy=mem_multiply_sum(y,y,2*n); sum+=inside[b]*energy;
+      part=1-exp(-plate_wash*swing*rate[b]/plate_ring*span/srate); keep=sqrt(1-part);
+      gain=sqrt(1.5*moved*louder[b]/n); moved=energy*part;
+      face=cos(0.6*b)*rock[1]+sin(0.6*b)*rock[3]; keep*=exp(face-facing[b]); facing[b]=face;
+      by=min(0.7,sqrt(sqr(blur*(0.18+0.28*k/modes))+2*part));
+      loop(n,
+        stray(y,by); y[0]=keep*y[0]+gain*spray[k]*(rand(2)-1); y[1]=keep*y[1]+gain*spray[k]*(rand(2)-1);
+        k+=1; y+=2;
+      );
+    );
+    b+=1;
+  );
+  swing=sum^0.75;
+);
 // Where the stick lands, the metal rings high for a few milliseconds before the wave has reached
 // the rim. The spot is another one each time, and so is the pitch.
-function plate_init() (plate_side=0; pings=7; ping=pf_reserve(6*pings); memset(ping,0,6*pings););
 function ping_set(low,step,time) local(k,y,turn,hold) (
   k=0; y=ping; loop(pings,
     turn=2*$pi*min(0.45*srate,(low+step*k)*(0.96+0.08*rand(1)))/srate; hold=pf_fall(time*(1-0.06*k));
     y[2]=hold*sin(turn)*(k%2 ? -1 : 1); y[3]=hold*cos(turn); k+=1; y+=6;
   );
+);
+// How hard the stick lands, and what part of that stirs the whole plate. A hard blow stays in touch for a shorter time, and dull is how
+// much that matters. No two land on the same spot, so the ripple that comes back from the rim is late by another moment each time.
+function plate_force() (mem_multiply_sum(state+2*loose,state+2*loose,2*(modes-loose)););
+function plate_strike(speed,share,dull,back) (
+  tip=pf_lowpass(min(16000,11000*plate_bright*speed^dull)); push+=speed*share;
+  echo=1+floor((0.00005+0.0004*rand(1))*srate); echo_push=speed*share*back*(rand(2)-1);
+  before=plate_force(); shake=1+ceil(0.0015*srate/span);
+);
+function plate_tip() (
+  echo>0 ? (echo-=1; echo==0 ? push+=echo_push;);
+  tip_1+=tip*(push-tip_1); push=0; tip_2+=tip*(tip_1-tip_2);
+);
+function plate_hit(x) (drive[at]=x; abs(x)>0.000001 ? driven=1;);
+// High swings die first. Nobody needs to turn them until the next blow.
+function plate_turn() local(y) (
+  bank_turn(q,state,live); plate_pass(); y=state+2*live-2;
+  while(!driven && live>loose && abs(y[0])+abs(y[1])<0.0000003) (live-=2; y-=4;);
+);
+// The stick never meets the plate twice in the same way. Soon after a blow every higher swing
+// goes on from a place of its own, but what already rang keeps its.
+function plate_land() local(y,a,re,amount) (
+  driven ? (memset(drive,0,span); driven=0;);
+  shake>0 ? (shake-=1; shake==0 ? (
+    amount=max(0,1-before/(plate_force()+0.0000000001)); y=state+2*loose;
+    loop(modes-loose,a=2*$pi*amount*rand(1); re=y[0]; y[0]=re*cos(a)-y[1]*sin(a); y[1]=re*sin(a)+y[1]*cos(a); y+=2;);
+  ););
 );

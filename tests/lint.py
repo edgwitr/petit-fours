@@ -3,7 +3,7 @@
 python3 tests/lint.py [name ...]
 
 It finds calls to a function that is missing, comes later, is there twice or takes another number of values,
-variables that are read but never set, MIDI that is read twice in a sample, empty modules and parameters of an instrument that the
+variables that are read but never set, a table whose name another module writes over, MIDI that is read twice in a sample, empty modules and parameters of an instrument that the
 panel does not show, and a || b && c, which EEL2 reads as (a || b) && c. Code written by the preprocessor counts as unknown and is never reported.
 """
 from pathlib import Path
@@ -117,6 +117,7 @@ class Product:
 
     def check(self):
         known, assigned, reads, bodies = {}, set(self.written), {}, {}
+        tables, setters = {}, {}  # Who reserves memory under a name and who else writes that name.
 
         def scan(text, module, own):
             for match in NAME.finditer(text):
@@ -137,6 +138,9 @@ class Product:
                         self.wrong.append(f'{module}: {name}() takes {" or ".join(map(str, sorted(known[tail])))} values, not {len(parts)}')
                 elif SETS.match(text, after):
                     assigned.add(tail)
+                    if tail not in own:
+                        table = re.match(r'\s*=\s*pf_reserve\b', text[after:after+40])
+                        (tables if table else setters).setdefault(tail, set()).add(module)
                 elif tail not in own and not HOST.match(tail):
                     reads.setdefault(tail, module)
 
@@ -182,6 +186,8 @@ class Product:
         turns = self.reads('sample', bodies)
         if turns > 1:
             self.wrong.append(f'@sample reads MIDI {turns} times, so an event may come before the host is ready for it')
+        self.wrong += [f'{module}: {name} is a table of {owner}' for name, owners in tables.items() for owner in owners
+                       for module in setters.get(name, set())-owners]
         self.wrong += [f'{module}: {name} is read but never set' for name, module in reads.items() if name not in assigned]
         return self
 
