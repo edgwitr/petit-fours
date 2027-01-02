@@ -13,12 +13,13 @@ function pluck_power(q,k,hz) (k<=24 ? board_power(hz,q[7]) : 10^(0.1*curve_at(cu
 // share that reaches the ear without the board's ringing: short strings speak at once.
 // Choir: 0 live modes, 1 bank, 2 dull, 3 pull before the slip, then the modes from 8. The
 // host may keep 4 to 7. `when` is the place inside the span, between two samples if need be.
-// `dull` weakens each partial against the one below.
-function choir_pluck(w,q,dull) local(k,s,g) (
+// `dull` weakens each partial against the one below. `pull` is the push on the wood itself.
+function choir_pluck(w,q,dull,pull) local(k,s,g) (
   w[0]=q[0]; w[1]=q; w[3]=0; s=w+8; k=0; g=1;
   loop(q[0]/2,
     s[0]=s[2]=0; s[1]=q[5][k]*g; s[3]=q[5][k+1]*g; w[3]+=s[1]+s[3]; s+=4; k+=2; g*=dull;
   );
+  w[3]*=pull;
 );
 function choir_read(c,when) local(y,k,f) (
   k=floor(when); f=when-k; y=bank_read(c[1],c+8,c[0],k);

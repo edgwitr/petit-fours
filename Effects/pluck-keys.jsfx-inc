@@ -1,12 +1,11 @@
-// Every key has its own strings: shared by Bonbon Harpsichord and Harp. Import math, voice, midi,
+// Every key has its own strings. Import math, voice, midi,
 // bank, board and pluck first and call pf_midi_init and pluck_init. The host sets
 // lowest, keys, top_hz, sets (of strings), choirs (strings a key may pluck at once), choir_up (for each of
 // them the semitones above the key) and choir_set (its set), knock (how loud the start of a note taps
 // the wood), knock_back (the same for its end) and slack (what a damper cannot hold: below this share of the
 // note's last loudness the string dies away slowly). It defines
 //   pf_hz(key), key_build(q,key,near)   the strings of a key, `near` for the second set,
-//   key_pluck(w,q,key)   how a pluck starts the choir w on the strings q
-//   touch(p)   sets p[6], the loudness, slip, how fast the string gets free
+//   touch(p)   sets p[6], the loudness, dull (see choir_pluck), slip, how fast the string gets free
 //              (1 at once), and plucked, how many choirs sound.
 // Its @slider sets settings. Slider 4 is the release and slider 5 the level. After this it
 // continues in @sample with board_tick, pluck_turn and pluck_out.
@@ -22,7 +21,7 @@ click=0;
 function set_pluck(w,key,near) local(q) (
   key=max(lowest,min(lowest+keys-1,key)); q=banks+8*(near*keys+key-lowest);
   q[6]!=settings ? (key_build(q,key,near); q[6]=settings;);
-  key_pluck(w,q,key);
+  choir_pluck(w,q,dull,1);
 );
 // Slots 6 loudness, 7 where the damper loses its grip, 0 while the key is down.
 // The first choir keeps in 4 how free the string is and in 5 its slip.

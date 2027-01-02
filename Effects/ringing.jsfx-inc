@@ -1,0 +1,166 @@
+// Strings that are let go and ring through one body. Nothing touches a free string, so all that follows is known: each partial
+// swings in two directions and each of them falls at its own rate. All of them are drawn into one spectrum, once per hop, and
+// what they push goes through the body as a whole. Only the hop in which a string is let go is worked out at that moment.
+// Import midi, bank and board first and call ringing_init after pf_midi_init.
+@init
+function sinc(x) (abs(x)<0.0001 ? 1 : sin($pi*x)/($pi*x););
+// The picture of the window in a spectrum, as far as x bins from its middle.
+function lobe_at(x) (0.35875*sinc(x)+0.244145*(sinc(x-1)+sinc(x+1))+0.07064*(sinc(x-2)+sinc(x+2))+0.00584*(sinc(x-3)+sinc(x+3)););
+function ringing_init() local(i,k,x) (
+  hop=srate<64000 ? 512 : srate<128000 ? 1024 : 2048; frame=4*hop; body_hops=24; cursor=slot=lift=lift_near=awake=0;
+  // A transform must not cross 65536 cells.
+  pf_next_cell=ceil(pf_next_cell/65536)*65536; body_line=pf_reserve(65536);
+  canvas=pf_reserve(2*frame); work=pf_reserve(frame); each=pf_reserve(4*frame);
+  body_parts=pf_reserve(body_hops*frame); pushes=pf_reserve(body_hops*frame); memset(pushes,0,body_hops*frame);
+  tail=pf_reserve(2*hop); memset(tail,0,2*hop); answer=pf_reserve(2*hop); memset(answer,0,2*hop); // real: on the body, imaginary: straight to the ear
+  push=pf_reserve(hop); memset(push,0,hop); out=pf_reserve(4*hop); memset(out,0,4*hop);
+  // Eight bins for each partial, and the same for what changes while the window passes.
+  lobe=pf_reserve(8*513); lean=pf_reserve(8*513); thin=pf_reserve(hop+1);
+  i=0; loop(513,k=0; loop(8,x=k-3-i/512; lobe[8*i+k]=lobe_at(x); lean[8*i+k]=(lobe_at(x-0.001)-lobe_at(x+0.001))*500; k+=1;); i+=1;);
+  // Hann halves overlap. The window itself is divided out.
+  i=0; loop(hop+1,
+    x=2*$pi*i/frame; thin[i]=sqr(cos(0.5*$pi*i/hop))/(0.35875+0.48829*cos(x)+0.14128*cos(2*x)+0.01168*cos(3*x)); i+=1;
+  );
+);
+// Call after board_shape: taps the board once and keeps what both ears hear, as left + i right.
+function body_listen() local(k,p,x) (
+  memset(body_line,0,65536); memset(body_parts,0,body_hops*frame); k=0;
+  loop(min(32768,body_hops*hop),
+    board_tick(k==0); x=min(1,(body_hops-k/hop)*0.25); body_line[2*k]=left; body_line[2*k+1]=right;
+    p=body_parts+floor(k/hop)*frame+2*(k%hop); p[0]=left*x/(2*hop); p[1]=right*x/(2*hop); k+=1;
+  );
+  p=body_parts; loop(body_hops,fft(p,2*hop); p+=frame;);
+  fft(body_line,32768); fft_permute(body_line,32768);
+);
+// What a spectrum holds at a pitch that falls by `loss` dB per second, as re and im. That lies as far beside the line of
+// steady tones as the loss says, so the curve through four places is read there.
+function line_at(line,size,hz,loss) local(x,b,i,k,p,c,d,t,s) (
+  x=hz/srate*size; b=floor(x); x-=b; s=loss*log(10)/20/srate*size/(2*$pi); re=im=0; i=-1;
+  loop(4,
+    c=1; d=0; k=-1;
+    loop(4,k!=i ? (t=(c*(x-k)-d*s)/(i-k); d=(d*(x-k)+c*s)/(i-k); c=t;); k+=1;);
+    p=line+2*((b+i)&(size-1)); re+=c*p[0]-d*p[1]; im+=c*p[1]+d*p[0]; i+=1;
+  );
+);
+// A tone (re,im) in the middle of the window that changes by (a,b).
+function draw(x,re,im,a,b) local(k,w,v,p) (
+  k=floor(x); w=8*floor((x-k)*512+0.5); v=lean+w; w+=lobe; k-=3;
+  loop(8,
+    p=canvas+2*(k&(frame-1)); p[0]+=re*w[0]+a*v[0]; p[1]+=im*w[0]+b*v[0]; w+=1; v+=1; k+=1;
+  );
+);
+function canvas_clear() (memset(canvas,0,2*frame););
+function canvas_play() (fft_ipermute(canvas,frame); ifft(canvas,frame););
+// Puts the half of the canvas before its middle into `a` and the half behind it into `b`.
+function canvas_halves(a,b) local(c,d,k,x,y) (
+  canvas_play(); c=canvas+2*(frame-hop); d=canvas; k=0;
+  loop(hop,x=thin[hop-k]; y=thin[k]; a[0]+=c[0]*x; a[1]+=c[1]*x; b[0]+=d[0]*y; b[1]+=d[1]*y; a+=2; b+=2; c+=2; d+=2; k+=1;);
+);
+// Runs the push in `work` through the first `count` parts of the body, along with what came before.
+function body_run(count) local(i,k,p,y) (
+  fft(work,2*hop); p=pushes+slot*frame; y=work; loop(frame,p[0]+=y[0]; p+=1; y+=1;);
+  memcpy(each,work,frame); convolve_c(each,body_parts,2*hop); memset(work,0,frame); i=0;
+  loop(ceil(count/4),
+    k=0;
+    loop(4,
+      i+k ? (p=each+k*frame; count>1 ? (memcpy(p,pushes+((slot-i-k+body_hops)%body_hops)*frame,frame); convolve_c(p,body_parts+(i+k)*frame,2*hop);) : memset(p,0,frame););
+      k+=1;
+    );
+    p=each; y=work; loop(frame,y[0]+=p[0]+p[frame]+p[2*frame]+p[3*frame]; p+=1; y+=1;); i+=4;
+  );
+  ifft(work,2*hop);
+  p=out; y=work; loop(frame,p[0]+=y[0]; p+=1; y+=1;);
+);
+
+// Strings of a key: 0 how many partials, 1 to 5 rows for all of them, 6 settings, 7 the share that reaches the ear past the body.
+function string_room(q,most) (
+  q[1]=pf_reserve(4*most); // both swings over one hop, as (re,im)
+  q[2]=pf_reserve(4*most); // angle and loss per sample of both
+  q[3]=pf_reserve(4*most); // how both change while the window passes, as pitch beside the second and loss, in bins
+  q[4]=pf_reserve(most); q[5]=pf_reserve(most); // place in the spectrum, strength
+);
+function string_partial(q,k,hz,loss,hz_2,loss_2,gain) local(i,a,r,t) (
+  i=0;
+  loop(2,
+    a=2*$pi*hz/srate; r=loss*log(10)/20/srate; t=q[2]+4*k+2*i; t[0]=a; t[1]=r;
+    t=q[3]+4*k+2*i; t[0]=(hz-hz_2)/srate*frame; t[1]=r*frame/(2*$pi);
+    t=q[1]+4*k+2*i; r=exp(-r*hop); t[0]=r*cos(a*hop); t[1]=r*sin(a*hop); hz=hz_2; loss=loss_2; i+=1;
+  );
+  q[4][k]=hz/srate*frame; q[5][k]=gain;
+);
+// How loud the body makes a tone, as power beside its average. A short note has not filled its narrow modes yet.
+function string_power(q,hz) local(s,x) (
+  s=q[7]*straight; line_at(body_line,32768,hz,-35); x=sqr((1-q[7])*re+s)+sqr((1-q[7])*im+s);
+  line_at(body_line,32768,-hz,-35); (x+sqr((1-q[7])*re+s)+sqr((1-q[7])*im+s))*0.25/sqr(straight);
+);
+// A note: 0 partials left, 1 strings, 2 lift, 3 slip, then from 8 two swings (re,im) for each partial.
+function note_swing(w,i,re,im) local(t,c,d,r) (
+  // Back to the start of the hop.
+  t=w[1][2]+2*i; r=exp(t[1]*cursor); c=r*cos(t[0]*cursor); d=-r*sin(t[0]*cursor); t=w+8+2*i; t[0]=re*c-im*d; t[1]=re*d+im*c;
+);
+function note_turn(w) (turn_row(w+8,w[1][1],2*w[0]););
+function note_draw(w,level) local(s,x,g,a,b,c,d,near,far) (
+  s=w+8; x=w[1][4]; g=w[1][3]; level*=0.5; near=w[1][7]*level; far=level-near;
+  loop(w[0],
+    a=s[1]+s[3]; b=s[0]+s[2]; c=s[1]*g[0]+s[0]*g[1]+s[3]*g[2]+s[2]*g[3]; d=s[1]*g[1]-s[0]*g[0]+s[3]*g[3]-s[2]*g[2];
+    draw(x[0],a*far+b*near,a*near-b*far,c*far-d*near,c*near+d*far);
+    draw(-x[0],a*far-b*near,a*near+b*far,-c*far-d*near,d*far-c*near);
+    s+=4; g+=4; x+=1;
+  );
+);
+// Lets a string go in the middle of a hop. The rest of this hop is heard at once, the spectrum draws the ones after.
+function note_start(w,level,tap) local(k,p,t,free,x,y,near) (
+  memset(each,0,4*hop); canvas_clear(); note_draw(w,level); canvas_play(); p=each; t=canvas; k=0;
+  loop(hop,p[0]=t[0]*thin[k]; p[1]=t[1]*thin[k]; p+=2; t+=2; k+=1;);
+  note_turn(w); canvas_clear(); note_draw(w,level); canvas_halves(each,each+2*hop); note_turn(w);
+  memset(work,0,frame); free=1; x=w[2]*level; near=w[1][7]; k=cursor; p=each+2*k;
+  loop(2*hop-k,
+    free*=1-w[3];
+    k<hop ? (
+      p[0]=(p[0]-x*(1-near))*(1-free); p[1]=(p[1]-x*near)*(1-free); x*=let_go;
+      tap>0.000001 ? (p[0]+=tap*1.5*(rand(2)-1); tap*=tap_fall;);
+      work[2*k]=p[0]; push[k]+=p[0]; y=p[1]*straight; out[2*k]+=y; out[2*k+1]+=y;
+    ) : (t=tail+2*(k-hop); t[0]+=p[0]*(1-free); t[1]+=p[1]*(1-free););
+    p+=2; k+=1;
+  );
+  lift+=x*(1-near); lift_near+=x*near;
+  body_run(1);
+);
+// Drops partials that have died away and returns how many remain.
+function note_fades(w) local(e) (
+  while(e=w+8+4*w[0]; w[0]>0 && abs(e[-1])+abs(e[-2])+abs(e[-3])+abs(e[-4])<0.00005) (w[0]-=1;);
+  w[0];
+);
+// Strings that nobody plays answer the push of the others through the body. They are one long note that never stops being plucked.
+function others_init(low,count,partials) local(k,key,n) (
+  others_q=pf_reserve(8); memset(others_q,0,8); string_room(others_q,count*partials); others=pf_reserve(8+4*count*partials); memset(others,0,8+4*count*partials);
+  others[0]=count*partials; others[1]=others_q; k=0;
+  loop(others[0],
+    key=low+k%count; n=1+floor(k/count);
+    string_partial(others_q,k,pf_hz(key)*n*(1+0.0004*(scatter(key,n+40)-0.5)),12*10^(0.27*(key-60)/30),0,0,
+      0.000003*48000/srate*(scatter(key,n+50)<0.5 ? -1 : 1)); k+=1;
+  );
+);
+function others_hear() local(k,s,g) (
+  note_turn(others); canvas_clear(); k=0;
+  loop(hop,canvas[2*((k-hop/2)&(frame-1))]=push[k]; k+=1;);
+  fft(canvas,frame); fft_permute(canvas,frame); s=others+8; g=others_q[5]; k=0;
+  loop(others[0],line_at(canvas,frame,others_q[4][k]*srate/frame,0); s[0]+=re*g[k]; s[1]+=im*g[k]; s+=4; k+=1;);
+);
+// Once per hop, after the host has drawn its notes on a clear canvas: fills `out` for the next one. Rests when all is silent.
+function ring_on(drawn,resonance) local(k,x,y,p) (
+  drawn || mem_multiply_sum(others+8,others+8,4*others[0])>0.000000000001 ? awake=body_hops+2;
+  memcpy(out,out+2*hop,2*hop); memset(out+2*hop,0,2*hop);
+  awake ? (
+    awake-=1; memcpy(each,tail,2*hop); memset(tail,0,2*hop); canvas_halves(each,tail);
+    memset(work,0,frame); resonance ? (
+      memcpy(each+2*hop,answer,2*hop); memset(answer,0,2*hop); others_hear(); canvas_clear(); note_draw(others,resonance); canvas_halves(each+2*hop,answer);
+    ) : memset(each+2*hop,0,2*hop);
+    k=0; p=each;
+    loop(hop,
+      x=p[0]-lift; y=(p[1]-lift_near)*straight; lift*=let_go; lift_near*=let_go;
+      push[k]=x; work[2*k]=x+p[2*hop]; out[2*k]+=y; out[2*k+1]+=y; p+=2; k+=1;
+    );
+    slot=(slot+1)%body_hops; memset(pushes+slot*frame,0,frame); body_run(body_hops);
+  );
+);
