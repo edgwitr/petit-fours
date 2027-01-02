@@ -1,5 +1,5 @@
-// Loose metal against a swinging skin or plate: many small weights on springs. Whatever
-// they lie on carries them, throws them and is hit by them. Shared by Snare and Hat.
+// Loose metal against a swinging skin: many small weights on springs. Whatever
+// they lie on carries them, throws them and is hit by them. The Snare uses it.
 // Import midi first.
 @init
 // Weight: 0 height, 1 speed, 2 stiffness, 3 how far it is pulled into the plate, below 0 a gap.
