@@ -6,22 +6,22 @@
 - 音の作りを変えて試聴に合格したら、その回に日付と状態を書き換え、古い順に並べ直す。聴き直してそのままでよいと決まった楽器は、日付を変えずに状態へ「録音と比較済み」と日付を書く。
 - 評価は当時のもの。詳しい経緯は[実装履歴](../DEVELOPMENT-HISTORY.md)、2 周目の楽器の調整と手本は[別の表](Tuning.md)にある。
 
-2027-01-01 更新。
+2027-01-02 更新。
 
 | 順 | 楽器 | 決まった日 | 状態と見直すところ |
 | --- | --- | --- | --- |
-| 1 | Harpsichord | 12-27 | 文句なしの評価 |
-| 2 | Guitar | 12-27 | Nylon と Steel の指弾き |
-| 3 | Electric・Bass | 12-27 | 言うことなしの評価 |
-| 4 | Hat・Cymbal | 12-28 | 気になる点が出たら |
-| 5 | Harp・Flute・EPiano | 12-29 | 気になる点が出たら |
-| 6 | Brass | 12-30 | 気になる点が出たら。Horn は手の籠りと強奏の金属音を作り直し、録音と比較済み。合格（01-01） |
-| 7 | Strings | 12-30 | 作り直して録音と比較済み。独奏と合奏は合格。合奏の高域は、また気になったら見直す。少人数では以前より負荷が高い |
-| 8 | Mallet | 12-30 | 4 種とも作り直して録音と比較済み。合格。基準のばちは Hardness 50% |
-| 9 | Drum（Kick・Snare・Tom・Timpani、手で叩く太鼓、Cajon） | 12-31 | 1 台に統合し、録音と比較済み。合格。Djembe だけは録音がなく、公表されている音域が目安 |
-| 10 | Recorder・Ocarina・Shakuhachi・Pan Flute（Flute）、Conch・Didgeridoo（Brass） | 12-31 | 録音と比較済み（Conch を除く）。合格 |
-| 11 | Reed（Clarinet、Oboe、English Horn、Bassoon、Alto・Tenor・Baritone Sax） | 01-01 | 1 台に統合し、録音と比較済み。「楽器としては完璧」。吹き方に人間味が足りないのは全楽器の課題として[ロードマップ](../ROADMAP.md#奏者の人間味)に置く |
-| 12 | Piano | 01-01 | 録音 2 台と比較して作り直し済み。合格。[調整の表](Tuning.md#piano) |
+| 1 | Guitar | 12-27 | Nylon と Steel の指弾き |
+| 2 | Electric・Bass | 12-27 | 言うことなしの評価 |
+| 3 | Hat・Cymbal | 12-28 | 気になる点が出たら |
+| 4 | Harp・Flute・EPiano | 12-29 | 気になる点が出たら |
+| 5 | Brass | 12-30 | 気になる点が出たら。Horn は手の籠りと強奏の金属音を作り直し、録音と比較済み。合格（01-01） |
+| 6 | Strings | 12-30 | 作り直して録音と比較済み。独奏と合奏は合格。合奏の高域は、また気になったら見直す。少人数では以前より負荷が高い |
+| 7 | Mallet | 12-30 | 4 種とも作り直して録音と比較済み。合格。基準のばちは Hardness 50% |
+| 8 | Drum（Kick・Snare・Tom・Timpani、手で叩く太鼓、Cajon） | 12-31 | 1 台に統合し、録音と比較済み。合格。Djembe だけは録音がなく、公表されている音域が目安 |
+| 9 | Recorder・Ocarina・Shakuhachi・Pan Flute（Flute）、Conch・Didgeridoo（Brass） | 12-31 | 録音と比較済み（Conch を除く）。合格 |
+| 10 | Reed（Clarinet、Oboe、English Horn、Bassoon、Alto・Tenor・Baritone Sax） | 01-01 | 1 台に統合し、録音と比較済み。「楽器としては完璧」。吹き方に人間味が足りないのは全楽器の課題として[ロードマップ](../ROADMAP.md#奏者の人間味)に置く |
+| 11 | Piano | 01-01 | 録音 2 台と比較して作り直し済み。合格。[調整の表](Tuning.md#piano) |
+| 12 | Harpsichord | 01-02 | 離鍵の残りときらめきを録音に合わせた。合格（01-02） |
 
 ## 音の出し方でまとめる案
 
