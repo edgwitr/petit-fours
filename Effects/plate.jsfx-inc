@@ -27,20 +27,19 @@ function plate_init(own,most,deep) local(k) (
   pings=7; ping=pf_reserve(6*pings); memset(ping,0,6*pings);
 );
 // The swings of a plate lie close and out of order, the closer the lower, and a few of them lead. Rows of even steps and
-// even strength would sound like a synthesizer. tone tilts them around 2 kHz, body is what lies below 1 kHz and
-// pitched how far the few stand out, all in per cent.
-function plate_set(size,ring,stick,wash,tone,body,pitched) local(a) (
+// even strength would sound like a synthesizer. tone tilts them around 2 kHz and pitched says how far the few stand out.
+function plate_set(size,ring,stick,wash,tone,pitched) local(a) (
   plate_size=size; plate_ring=4^(0.02*ring-1); plate_bright=4^(0.01*stick-0.5); plate_wash=(0.02*wash)^3; blur=0.134*sqrt(48000/srate);
-  bank_clear(q,modes); memset(members,0,bands); plate_tone=0.06*(tone-50); plate_body=0.24*(body-50); plate_luck=max(0.1,0.48*pitched);
+  bank_clear(q,modes); memset(members,0,bands); plate_tone=0.06*(tone-50); plate_luck=max(0.1,0.36*pitched);
   a=0.230259*plate_luck; plate_even=9.1-10*log10((exp(a)+exp(-a)-2)/(a*a)); // The same power for any spread.
 );
 // Returns the pitch of swing k and sets how far it leads, plate_gain.
-function plate_mode(k,low,gap) local(hz,x) (
-  hz=low+gap*k+0.0145*k*k; members[min(bands-1,floor(corner(points,11,hz)))]+=1;
+function plate_mode(k,low,gap,curve) local(hz,x) (
+  hz=low+gap*k+curve*k*k; members[min(bands-1,floor(corner(points,11,hz)))]+=1;
   x=scatter(k,103)+scatter(k,104)-1; spray[k]=0.92*10^(0.0125*(plate_luck*x+plate_even));
-  plate_gain=plate_luck*x+plate_even; hz+(2*gap+0.058*k)*(scatter(k,101)-0.5);
+  plate_gain=plate_luck*x+plate_even; hz+(2*gap+4*curve*k)*(scatter(k,101)-0.5);
 );
-function plate_level(row,hz) (10^((between(row,corner(points,11,hz),11)+plate_tone*log(hz/2000)*1.4427+plate_body*max(0,min(1,2-hz/800)))/20););
+function plate_level(row,hz) (10^((between(row,corner(points,11,hz),11)+plate_tone*log(hz/2000)*1.4427)/20););
 function plate_loud(k,row,hz) ((scatter(k,2)<0.5 ? -1 : 1)*10^(0.05*plate_gain)*plate_level(row,hz););
 // Loss in dB per second. Each rings a little longer or shorter than the row says.
 function plate_loss(k,row,hz) (60/(between(row,corner(points,11,hz),11)*2^(0.7*scatter(k,5)-0.35))/plate_ring;);
@@ -75,7 +74,7 @@ function plate_pass() local(y,k,r,b,n,energy,sum,part,moved,keep,gain,by,turn,ho
 // the rim. The spot is another one each time, and so is the pitch.
 function ping_set(low,step,time) local(k,y,turn,hold) (
   k=0; y=ping; loop(pings,
-    turn=2*$pi*min(0.45*srate,(low+step*k)*(0.96+0.08*rand(1)))/srate; hold=pf_fall(time*(1-0.06*k));
+    turn=2*$pi*min(0.45*srate,(low+step*k+step*(rand(1)-0.5)))/srate; hold=pf_fall(time*(1-0.06*k));
     y[2]=hold*sin(turn)*(k%2 ? -1 : 1); y[3]=hold*cos(turn); k+=1; y+=6;
   );
 );

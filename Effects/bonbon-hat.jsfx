@@ -12,9 +12,8 @@ control(6,"Edge (%)",50,0,100,1,"");
 control(7,"Air (%)",50,0,100,1,"");
 control(8,"Level (dB)",-12,-48,0,1,"");
 control(9,"Tone (%)",50,0,100,1,"");
-control(10,"Body (%)",50,0,100,1,"");
-control(11,"Pitched (%)",50,0,100,1,"");
-control(12,"Wash (%)",50,0,100,1,"");
+control(10,"Pitched (%)",50,0,100,1,"");
+control(11,"Wash (%)",50,0,100,1,"");
 ?>
 import math.jsfx-inc
 import voice.jsfx-inc
@@ -36,13 +35,13 @@ out_pin:Right
 // Keys: 42 closed, 46 open, 44 the foot alone. CC4 is the foot: 0 opens and 127 closes key 46.
 @init
 pf_midi_init(1,16,0); seen=0;
-low=230; plate_init(1,899,low-1); met=pf_reserve(2*low); ringing=pf_reserve(2*modes); place=pf_reserve(modes);
+low=330; plate_init(1,1499,low-1); met=pf_reserve(2*low); ringing=pf_reserve(2*modes); place=pf_reserve(modes);
 memset(met,0,2*low); rattle_init(24); bounce=1.15;
 sharp_top=clash=clash_1=lift=scrape=pump=dull_1=dull_2=dull_3=sharp_1=sharp_2=sharp_3=sharp_4=0;
 // Corner pitches, and there: how strongly the plate is heard in dB, how long it rings in seconds.
 loudness=pf_reserve(12); ring_time=pf_reserve(12);
-mem_set_values(loudness,-70,-62,-43.5,-40.5,-49,-50,-48.5,-43,-44,-43.5,-42,-44);
-mem_set_values(ring_time,2.3,2.3,2.4,3.2,3.6,3.6,3.5,3.4,2.9,2.3,1.7,1.3);
+mem_set_values(loudness,-72.5,-64.5,-49,-51,-53.5,-56.5,-52,-45.5,-45.5,-43,-40.5,-38.5);
+mem_set_values(ring_time,2.3,2.3,2.4,3.2,3.6,3.6,3.6,3.7,3.7,3.5,2.8,2);
 // The foot from tight to wide in six steps: gap, loss for the swings in dB per second (log 10).
 gaps=pf_reserve(6); smother=pf_reserve(6);
 mem_set_values(gaps,-1.84,-1.6,-1.6,-1.6,-0.6,1);
@@ -64,7 +63,7 @@ function hat_build() local(k,hz,loss,gain,touch,scale) (
   // The rocking on the rod. It is too slow to hear, but it opens and shuts the gap.
   bank_mode(q,0,14*scale,60/1.2,0.000001,1000000,0); place[0]=1;
   k=1; loop(modes-1,
-    hz=plate_mode(k-1,300,4.5); gain=plate_loud(k-1,loudness,hz);
+    hz=plate_mode(k-1,300,3,0.0066); gain=plate_loud(k-1,loudness,hz);
     touch=k<low ? (scatter(k,6)<0.5 ? -1 : 1)*2.5/hz/plate_level(loudness,hz) : 0;
     place[k]=max(-1,min(1,hz<2500 ? log(hz/2500)/1.83 : log(hz/2500)/1.48));
     loss=plate_loss(k-1,ring_time,hz); hz*=scale; hz>0.46*srate ? gain=touch=spray[k-1]=0;
@@ -90,7 +89,7 @@ function hat_strike(speed,edge) (
 );
 
 @slider
-plate_set(slider1,slider4,slider5,slider12,slider9,slider10,slider11);
+plate_set(slider1,slider4,slider5,slider11,slider9,slider10);
 rise=pf_lowpass(45); lift_fall=exp(-span/srate/0.07); clash_fall=pf_fall(0.03);
 scrape_fall=pf_fall(0.02);
 dull_top=pf_lowpass(3200); dull_low=pf_lowpass(600); sharp_low=pf_lowpass(3600);
@@ -111,7 +110,7 @@ p[3]!=seen ? (seen=p[3]; hushed=0; speed=1.35*p[4]^4.6; edge=0.02*slider6*p[4]^6
   p[1]==42 ? (foot_goal=closed; hat_strike(speed,edge););
   p[1]==46 ? (foot_goal=heel<0 ? opened : 1-heel; hat_strike(speed,edge););
   // The foot alone. The rims meet all around within some milliseconds.
-  p[1]==44 ? (foot_goal=0; clash+=3*speed; pump=1.1*speed; tip=pf_lowpass(9000); sharp_top=pf_lowpass(9500*speed^0.1););
+  p[1]==44 ? (foot_goal=0; clash+=1.8*speed; pump=1.1*speed; tip=pf_lowpass(9000); sharp_top=pf_lowpass(9500*speed^0.1););
 );
 // A drum that has died away rests until the next blow.
 left=right=x=0; hushed<0.08*srate ? (
@@ -130,7 +129,7 @@ sharp_1+=sharp_top*(noise-sharp_1); sharp_2+=sharp_top*(sharp_1-sharp_2); sharp_
 noise=sharp_2-sharp_3; sharp_4+=sharp_low*(noise-sharp_4);
 // Plates that touch grind and sizzle more than they ring. Far apart they hardly meet, and the
 // high swings die away clear.
-x=x*(0.75+0.25*sqr(sqr(wide)))+(1-0.75*sqr(sqr(wide)))*(dull_2-dull_3+noise-sharp_4)+0.0006*slider7*swing_tick(hole,holes,shut*tip_2+pump)+0.24*swing_tick(ping,pings,tip_2);
+x=x*(0.75+0.25*sqr(sqr(wide)))+(1-0.75*sqr(sqr(wide)))*(dull_2-dull_3+noise-sharp_4)+0.0006*slider7*swing_tick(hole,holes,shut*tip_2+pump)+0.15*swing_tick(ping,pings,tip_2);
 pump=0;
 at+=1; at>=span ? (
   at=0; foot+=(1-exp(-span/srate/0.006))*(foot_goal-foot); abs(foot_goal-foot)<0.0005 ? foot=foot_goal;
@@ -151,9 +150,9 @@ ui_begin(604,376,"HAT","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
 <?
 group("Strike"); dial(5,"Stick","%.0f %%",0); dial(6,"Edge","%.0f %%",0);
 group("Pedal"); dial(2,"Closed","%.0f %%",0); dial(3,"Open","%.0f %%",0);
-group("Cymbals"); dial(1,"Size","%.1f in",0); dial(4,"Ring","%.0f %%",0); dial(12,"Wash","%.0f %%",0);
+group("Cymbals"); dial(1,"Size","%.1f in",0); dial(4,"Ring","%.0f %%",0); dial(11,"Wash","%.0f %%",0);
 groups(14,56,576);
-group("Timbre"); dial(9,"Tone","%.0f %%",0); dial(10,"Body","%.0f %%",0); dial(11,"Pitched","%.0f %%",0); dial(7,"Air","%.0f %%",0);
+group("Timbre"); dial(9,"Tone","%.0f %%",0); dial(10,"Pitched","%.0f %%",0); dial(7,"Air","%.0f %%",0);
 group("Sound"); dial(8,"Level","%.0f dB",0);
 groups(14,202,576);
 ?>

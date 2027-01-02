@@ -9,8 +9,7 @@ control(3,"Ring (%)",50,0,100,1,"");
 control(4,"Stick (%)",50,0,100,1,"");
 control(5,"Level (dB)",-12,-48,0,1,"");
 control(6,"Tone (%)",50,0,100,1,"");
-control(7,"Body (%)",50,0,100,1,"");
-control(8,"Pitched (%)",50,0,100,1,"");
+control(7,"Pitched (%)",50,0,100,1,"");
 ?>
 import math.jsfx-inc
 import voice.jsfx-inc
@@ -40,7 +39,7 @@ air=pf_reserve(4); mem_set_values(air,268,350,590,880); knock=pf_reserve(4); mem
 bow_loud=pf_reserve(12); bell_loud=pf_reserve(12); edge_loud=pf_reserve(12); ring_time=pf_reserve(12); dome_loud=pf_reserve(12); dome_time=pf_reserve(12);
 mem_set_values(bow_loud,-62.7,-63.7,-54.8,-63.2,-54.6,-56.6,-52,-49,-54.1,-46.3,-46,-49.1);
 mem_set_values(bell_loud,-79.9,-65.1,-62.6,-74.3,-59.2,-61.7,-54.6,-53.6,-51.5,-65.3,-67.4,-63);
-mem_set_values(edge_loud,-54.6,-41.8,-22.9,-35.8,-55.1,-42,-40.8,-42.8,-44.7,-42.5,-39.3,-39.6);
+mem_set_values(edge_loud,-56,-47,-32,-36,-48,-38,-36,-38,-40.5,-39,-36,-36);
 mem_set_values(ring_time,14,9.6,9.6,10,6.6,5.6,3.9,1.75,1.4,1.4,1.2,1.1);
 mem_set_values(dome_loud,-48.5,-48.5,-48.5,-48.5,-53.4,-41.8,-36.9,-32.1,-53,-26.3,-25.5,-38.2);
 mem_set_values(dome_time,2.5,2.5,2.5,2.5,2.2,1.6,1.7,0.9,0.8,0.7,0.8,0.9);
@@ -77,7 +76,7 @@ function cymbal_build() local(k,hz,c,loss,luck) (
     k+=1;
   );
   k=0; loop(modes-domes,
-    hz=plate_mode(k,70,4.2); loss=plate_loss(k,ring_time,hz);
+    hz=plate_mode(k,70,4.2,0.0145); loss=plate_loss(k,ring_time,hz);
     c=hz*(20/slider1)^1.4; luck=c<0.46*srate; luck ? 0 : spray[k]=0;
     bank_mode(q,domes+k,min(c,0.46*srate),loss,1,0,0);
     spot_mode(bow,domes+k,luck*plate_loud(k,bow_loud,hz));
@@ -92,7 +91,7 @@ function cymbal_strike(key,speed) local(h) (
 );
 
 @slider
-plate_set(slider1,slider3,slider4,slider2,slider6,slider7,slider8);
+plate_set(slider1,slider3,slider4,slider2,slider6,slider7);
 cymbal_build();
 
 @block
@@ -126,7 +125,7 @@ ui_begin(440,376,"CYMBAL","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
 group("Strike"); dial(4,"Stick","%.0f %%",0);
 group("Cymbal"); dial(1,"Size","%.1f in",0); dial(3,"Ring","%.0f %%",0); dial(2,"Wash","%.0f %%",0);
 groups(14,56,412);
-group("Timbre"); dial(6,"Tone","%.0f %%",0); dial(7,"Body","%.0f %%",0); dial(8,"Pitched","%.0f %%",0);
+group("Timbre"); dial(6,"Tone","%.0f %%",0); dial(7,"Pitched","%.0f %%",0);
 group("Sound"); dial(5,"Level","%.0f dB",0);
 groups(14,202,412);
 ?>
