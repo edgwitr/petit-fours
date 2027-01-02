@@ -3,7 +3,7 @@
 python3 tests/lint.py [name ...]
 
 It finds calls to a function that is missing, comes later, is there twice or takes another number of values,
-variables that are read but never set, a table whose name another module writes over, MIDI that is read twice in a sample, empty modules and parameters of an instrument that the
+variables that are read but never set, a table whose name another module writes over, MIDI that is read twice in a sample, unknown sections, empty modules and parameters of an instrument that the
 panel does not show, and a || b && c, which EEL2 reads as (a || b) && c. Code written by the preprocessor counts as unknown and is never reported.
 """
 from pathlib import Path
@@ -79,6 +79,8 @@ class Product:
                 self.read(fx/name)
         for match in re.finditer(r'^@(\w+)[^\n]*\n(.*?)(?=^@\w|\Z)', text, re.M | re.S):
             self.pieces.append((match[1], path.name, clean(match[2])))
+        self.wrong += [f'{path.name}: REAPER knows no section {line}' for line in re.findall(r'^@.*', text, re.M)
+                       if not re.fullmatch(r'@(init|slider|block|sample|serialize|gfx( +\d+ +\d+)?)\s*', line)]
         self.written.update(re.findall(r'^slider\d+:(\w+)=', head, re.M))
         if self.written & {'smooth_sliders', 'smooth_targets'}:
             self.written.update(f'v{i}' for i in range(1, 65))

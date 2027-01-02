@@ -9,6 +9,7 @@ control(3,"Open (%)",100,0,100,1,"");
 control(4,"Ring (%)",50,0,100,1,"");
 control(5,"Stick (%)",50,0,100,1,"");
 control(6,"Level (dB)",-12,-48,0,1,"");
+control(7,"Variation",1,1,8,1,"");
 ?>
 import math.jsfx-inc
 import voice.jsfx-inc
@@ -16,19 +17,23 @@ import midi.jsfx-inc
 import level.jsfx-inc
 import bank.jsfx-inc
 import plate.jsfx-inc
-import hat-swings.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
 out_pin:Right
 
-// Two thin plates of bronze on a stand, and a foot that sets the gap between them. They were recorded at three gaps. A blow
+// Two thin plates of bronze on a stand, and a foot that sets the gap between them. Their sound is known at three gaps. A blow
 // stirs the two nearest to where the foot is, and a foot that closes further stops them.
 // Keys: 42 closed, 46 open, 44 the foot alone. CC4 is the foot: 0 opens and 127 closes key 46.
 @init
-pf_midi_init(1,16,0); seen=0; hat_swings();
-plate_init(4); shut=plate_new(0,hat_shut,400,0.000036); half=plate_new(1,hat_half,400,0.000078); wide=plate_new(2,hat_open,400,0.0001);
-foot=plate_new(3,hat_foot,250,0.000012); gap=0.25;
+pf_midi_init(1,16,0); seen=0;
+// How loud a swing starts and how soon it dies, each against its pitch, as Design/plates.py read them from Virtuosity Drums (CC0).
+hat_shut=pf_reserve(28); mem_set_values(hat_shut,-10.5,-16.4,-14.9,-28.4,-12.0,-26.3,-23.0,-17.8,-20.0,-17.9,-13.0,-11.7,-25.4,-1.0,151,196,152,210,224,178,176,222,209,138,177,239,238,336);
+hat_half=pf_reserve(28); mem_set_values(hat_half,-23.3,-39.7,-16.0,-22.3,-27.8,-27.7,-28.5,-21.6,-21.8,-19.1,-18.3,-16.7,-28.8,-11.7,56,36,47,70,48,42,47,59,50,41,46,61,54,73);
+hat_open=pf_reserve(28); mem_set_values(hat_open,-45.2,-56.3,-38.7,-31.1,-23.5,-22.1,-30.7,-24.6,-27.7,-24.0,-22.9,-16.8,-21.2,-20.6,4,5,7,12,17,13,12,15,17,16,29,64,86,131);
+hat_foot=pf_reserve(28); mem_set_values(hat_foot,-2.0,-16.8,-1.8,-20.5,-8.3,-32.3,-23.7,-17.7,-23.6,-15.1,-17.2,-16.2,-18.7,-2.5,181,185,183,209,262,147,177,164,160,184,243,210,243,395);
+plate_init(4); shut=plate_new(0,hat_shut,399,0.219); half=plate_new(1,hat_half,399,0.281); wide=plate_new(2,hat_open,399,0.385);
+foot=plate_new(3,hat_foot,249,0.0658); gap=0.25;
 function hat_strike(speed) local(x,z) (
   x=max(0,min(1,(gap-0.25)/0.35)); z=max(0,(gap-0.6)/0.4);
   x<1 ? plate_strike(shut,speed*sqrt(1-x));
@@ -39,7 +44,7 @@ function hat_strike(speed) local(x,z) (
 function hat_stop(y,own) (y[11]=600*sqr(max(0,1-gap/own)););
 
 @slider
-plate_set((14/slider1)^1.4,4^(0.02*slider4-1),slider5);
+plate_set((14/slider1)^1.4,4^(0.02*slider4-1),slider5,slider7);
 
 @block
 level_block(slider6);
@@ -57,12 +62,12 @@ hat_stop(shut,0.25); hat_stop(half,0.6); hat_stop(wide,1);
 left=plate_read();
 level_out(left,left);
 
-@gfx 604 230
-ui_begin(604,230,"HAT","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
+@gfx 700 230
+ui_begin(700,230,"HAT","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
 <?
 group("Pedal"); dial(2,"Closed","%.0f %%",0); dial(3,"Open","%.0f %%",0);
-group("Cymbals"); dial(1,"Size","%.1f in",0); dial(4,"Ring","%.0f %%",0);
+group("Cymbals"); dial(1,"Size","%.1f in",0); dial(4,"Ring","%.0f %%",0); dial(7,"Variation","%.0f",0);
 group("Strike"); dial(5,"Stick","%.0f %%",0);
 group("Sound"); dial(6,"Level","%.0f dB",0);
-groups(14,56,576);
+groups(14,56,672);
 ?>

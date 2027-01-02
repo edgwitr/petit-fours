@@ -7,6 +7,7 @@ control(1,"Size (inch)",20,12,24,0.1,"");
 control(2,"Ring (%)",50,0,100,1,"");
 control(3,"Stick (%)",50,0,100,1,"");
 control(4,"Level (dB)",-12,-48,0,1,"");
+control(5,"Variation",1,1,8,1,"");
 ?>
 import math.jsfx-inc
 import voice.jsfx-inc
@@ -14,7 +15,6 @@ import midi.jsfx-inc
 import level.jsfx-inc
 import bank.jsfx-inc
 import plate.jsfx-inc
-import cymbal-swings.jsfx-inc
 import panel.jsfx-inc
 in_pin:none
 out_pin:Left
@@ -23,11 +23,15 @@ out_pin:Right
 // A ride and a crash on their stands. The stick lands on the bow or the bell of the ride or on the edge of the crash.
 // Keys: 49 edge, 51 bow, 53 bell. Pressure on a key is the hand that grabs the cymbal.
 @init
-pf_midi_init(1,16,0); seen=0; cymbal_swings();
-plate_init(3); bow=plate_new(0,ride_bow,400,0.000027); bell=plate_new(1,ride_bell,400,0.00004); edge=plate_new(2,crash,400,0.000164);
+pf_midi_init(1,16,0); seen=0;
+// How loud a swing starts and how soon it dies, each against its pitch, as Design/plates.py read them from Virtuosity Drums (CC0).
+ride_bow=pf_reserve(28); mem_set_values(ride_bow,-20.9,-45.3,-29.0,-24.9,-41.8,-26.2,-29.7,-23.4,-21.7,-23.1,-19.5,-17.1,-22.6,-23.2,5,5,4,7,6,9,12,16,23,24,33,43,34,15);
+ride_bell=pf_reserve(28); mem_set_values(ride_bell,-35.2,-31.7,-38.9,-39.2,-42.3,-38.6,-33.5,-21.6,-23.2,-17.2,-16.6,-16.5,-20.5,-18.1,5,11,10,10,11,16,16,27,31,36,55,90,83,44);
+crash=pf_reserve(28); mem_set_values(crash,-38.8,-35.8,-18.5,-31.4,-31.0,-29.0,-29.3,-22.1,-17.5,-24.0,-23.0,-28.7,-36.0,-30.5,10,14,12,13,12,11,8,10,13,13,17,35,51,90);
+plate_init(3); bow=plate_new(0,ride_bow,399,0.269); bell=plate_new(1,ride_bell,399,0.271); edge=plate_new(2,crash,399,1.72);
 
 @slider
-plate_set((20/slider1)^1.4,4^(0.02*slider2-1),slider3);
+plate_set((20/slider1)^1.4,4^(0.02*slider2-1),slider3,slider5);
 
 @block
 level_block(slider4);
@@ -42,11 +46,11 @@ bow[11]=bell[11]=edge[11]=60*sqr(pf_gesture(p[2],6,0));
 left=plate_read();
 level_out(left,left);
 
-@gfx 440 230
-ui_begin(440,230,"CYMBAL","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
+@gfx 520 230
+ui_begin(520,230,"CYMBAL","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
 <?
 group("Strike"); dial(3,"Stick","%.0f %%",0);
-group("Cymbal"); dial(1,"Size","%.1f in",0); dial(2,"Ring","%.0f %%",0);
+group("Cymbal"); dial(1,"Size","%.1f in",0); dial(2,"Ring","%.0f %%",0); dial(5,"Variation","%.0f",0);
 group("Sound"); dial(4,"Level","%.0f dB",0);
-groups(14,56,412);
+groups(14,56,492);
 ?>
