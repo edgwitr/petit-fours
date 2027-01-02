@@ -28,8 +28,8 @@ pf_midi_init(32,16,0);
 // Two sets of strings. The four foot stop borrows the string an octave higher.
 lowest=24; keys=73; sets=2; choirs=3; top_hz=min(16000,0.45*srate);
 choir_up=pf_reserve(3); mem_set_values(choir_up,0,0,12); choir_set=pf_reserve(3); mem_set_values(choir_set,0,1,1);
-knock=1; knock_back=0.15; // The jack falls back, brushes the string and the damper lands.
-pluck_init(460); mem_set_values(curve,-5,0,2.5,2.5,-2,-1.5,2,4,1); board_shape(0,0,1);
+knock=1; knock_back=0.25; slack=0.1; // The jack falls back, brushes the string and the damper lands.
+pluck_init(460); mem_set_values(curve,-5,0,2.5,2.5,-2,0,5.5,7.5,4); board_shape(0,0,1);
 
 // Loss of a partial in dB per second.
 function key_loss(u,hz) (5.5*exp(0.75*u)+2.6*(hz/1000)^1.35*exp(0.2*u););

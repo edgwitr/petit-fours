@@ -1,8 +1,9 @@
 // Every key has its own strings: shared by Bonbon Harpsichord and Harp. Import math, voice, midi,
-// bank, board, air and pluck first and call pf_midi_init and pluck_init. The host sets
+// bank, board and pluck first and call pf_midi_init and pluck_init. The host sets
 // lowest, keys, top_hz, sets (of strings), choirs (strings a key may pluck at once), choir_up (for each of
 // them the semitones above the key) and choir_set (its set), knock (how loud the start of a note taps
-// the wood) and knock_back (the same for its end). It defines
+// the wood), knock_back (the same for its end) and slack (what a damper cannot hold: below this share of the
+// note's last loudness the string dies away slowly). It defines
 //   pf_hz(key), key_build(q,key,near)   the strings of a key, `near` for the second set,
 //   touch(p)   sets p[6], the loudness, dull (see choir_pluck), slip, how fast the string gets free
 //              (1 at once), and plucked, how many choirs sound.
@@ -22,7 +23,8 @@ function set_pluck(w,key,near) local(q) (
   q[6]!=settings ? (key_build(q,key,near); q[6]=settings;);
   choir_pluck(w,q,dull,1);
 );
-// Slots 6 loudness, 7 release seen. The first choir keeps in 4 how free the string is and in 5 its slip.
+// Slots 6 loudness, 7 where the damper loses its grip, 0 while the key is down.
+// The first choir keeps in 4 how free the string is and in 5 its slip.
 function voice_pluck(p,w) local(i) (
   // The same string cannot ring twice.
   i=0; loop(voices,i*16!=p && (i*16)[0] && (i*16)[1]==p[1] ? (i*16)[0]=5; i+=1;);
@@ -36,14 +38,14 @@ function pluck_turn() local(p,w,c,loud) (
     p[0] && p[14]==p[3] ? (
       c=w; loud=0;
       loop(choirs,c[0] ? loud+=choir_turn(c); c+=choir_size;);
-      p[5]=p[6]; !loud || p[6]<0.0001 ? p[0]=0;
+      p[5]=p[6]; !loud || p[6]<0.001 ? p[0]=0;
     );
     p+=16; w+=room;
   );
 );
 
 @block
-fall=pf_fall(slider4*0.001);
+fall=pf_fall(slider4*0.001); fade=max(fall,pf_fall(1));
 level_block(slider5);
 
 @sample
@@ -52,8 +54,8 @@ sum=direct=p=0; w=sound;
 loop(voices,
   p[0] ? (
     at==0 && p[14]!=p[3] ? voice_pluck(p,w);
-    p[0]==4 && !p[7] ? (p[7]=1; click=max(click,knock_back););
-    p[0]==4 ? p[6]*=fall : p[0]==5 ? p[6]*=regrip;
+    p[0]==4 && !p[7] ? (p[7]=max(0.000001,slack*p[6]); click=max(click,knock_back););
+    p[0]==4 ? p[6]*=p[6]>p[7] ? fall : fade : p[0]==5 ? p[6]*=regrip;
     p[14]==p[3] ? (
       x=straight_out=0; c=w;
       loop(choirs,c[0] ? x+=choir_read(c,at); c+=choir_size;);
