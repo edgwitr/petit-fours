@@ -83,7 +83,7 @@ function cymbal_build() local(k,hz,c,loss,luck) (
     k+=1;
   );
   k=0; loop(modes-domes,
-    hz=plate_mode(k,70); loss=plate_loss(k,9,10,hz);
+    hz=plate_mode(k,70); loss=plate_loss(k,9,5.5,hz);
     c=hz*(20/slider1)^1.4; luck=c<0.46*srate;
     bank_mode(q,domes+k,min(c,0.46*srate),loss,1,0,0);
     spot_mode(bow,domes+k,luck*plate_loud(k,bow_loud,hz));

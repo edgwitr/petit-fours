@@ -19,7 +19,7 @@ function plate_init(own,most,deep) (
 // tone tilts the plate around 2 kHz and pitched says how far some swings stand out, all in per cent.
 function plate_set(size,ring,stick,tone,pitched) local(a) (
   plate_size=size; plate_ring=4^(0.02*ring-1); plate_bright=4^(0.01*stick-0.5);
-  bank_clear(q,modes); plate_tone=0.06*(tone-50); plate_luck=max(0.1,0.36*pitched);
+  bank_clear(q,modes); plate_tone=0.06*(tone-50); plate_luck=max(0.1,0.24*pitched);
   a=0.230259*plate_luck; plate_even=9.1-10*log10((exp(a)+exp(-a)-2)/(a*a)); // The same power for any spread.
 );
 // Returns the pitch of swing k. They lie close and out of order, the closer the lower. Even steps would sound like a synthesizer.
@@ -28,9 +28,9 @@ function plate_level(row,hz) (10^((between(row,corner(points,11,hz),11)+plate_to
 function plate_loud(k,row,hz) (
   (scatter(k,2)<0.5 ? -1 : 1)*10^(0.05*(plate_luck*(scatter(k,103)+scatter(k,104)-1)+plate_even))*plate_level(row,hz);
 );
-// Loss in dB per second: what the metal takes, twice as much at 400 Hz, where the stand takes its part, and what goes into
-// the air, which grows with the pitch.
-function plate_loss(k,metal,air,hz) ((metal*(1+400/hz)+air*(hz/4000)^1.5)*2^(2.4*scatter(k,5)-1.2)/plate_ring;);
+// Loss in dB per second. What the metal and the stand take, twice as much at 400 Hz, differs from swing to swing. What goes
+// into the air grows with the pitch and is alike for neighbours, so many of them share the ring to its end.
+function plate_loss(k,metal,air,hz) ((metal*(1+400/hz)*2^(2.4*scatter(k,5)-1.2)+air*(hz/4000)^1.5)/plate_ring;);
 // How hard the stick lands, and what part of that stirs the whole plate. A hard blow stays in touch for a shorter time, and dull is how
 // much that matters.
 function plate_force() (mem_multiply_sum(state+2*loose,state+2*loose,2*(modes-loose)););

@@ -64,7 +64,7 @@ function hat_build() local(k,hz,loss,gain,touch,scale) (
     hz=plate_mode(k-1,300); gain=plate_loud(k-1,loudness,hz);
     touch=k<low ? (scatter(k,6)<0.5 ? -1 : 1)*2.5/hz/plate_level(loudness,hz) : 0;
     place[k]=max(-1,min(1,hz<2500 ? log(hz/2500)/1.83 : log(hz/2500)/1.48));
-    loss=plate_loss(k-1,12,8,hz); hz*=scale; hz>0.46*srate ? gain=touch=0;
+    loss=plate_loss(k-1,12,5,hz); hz*=scale; hz>0.46*srate ? gain=touch=0;
     bank_mode(q,k,min(hz,0.46*srate),loss,gain,touch,0);
     k+=1;
   );
