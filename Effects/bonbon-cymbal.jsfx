@@ -7,7 +7,8 @@ control(1,"Size (inch)",20,12,24,0.1,"");
 control(2,"Ring (%)",50,0,100,1,"");
 control(3,"Stick (%)",50,0,100,1,"");
 control(4,"Level (dB)",-12,-48,0,1,"");
-control(5,"Variation",1,1,8,1,"");
+control(5,"Variation",4,1,8,1,"");
+control(6,"Ping (%)",50,0,100,1,"");
 ?>
 import math.jsfx-inc
 import voice.jsfx-inc
@@ -25,13 +26,13 @@ out_pin:Right
 @init
 pf_midi_init(1,16,0); seen=0;
 // How loud a swing starts and how soon it dies, each against its pitch, as Design/plates.py read them from Virtuosity Drums (CC0).
-ride_bow=pf_reserve(28); mem_set_values(ride_bow,-31.5,-61.8,-29.7,-34.1,-47.1,-36.2,-39.9,-35.8,-35.3,-36.4,-35.0,-35.0,-39.5,-35.7,5,5,5,8,7,10,13,17,25,24,34,42,35,16);
-ride_bell=pf_reserve(28); mem_set_values(ride_bell,-52.6,-45.1,-45.4,-55.5,-50.2,-61.9,-32.3,-30.7,-30.0,-37.5,-37.6,-41.6,-51.3,-43.9,7,17,12,8,7,9,11,20,25,22,33,41,30,13);
-crash=pf_reserve(28); mem_set_values(crash,-49.7,-42.7,-27.2,-41.5,-38.9,-40.3,-37.7,-32.9,-30.1,-35.1,-36.1,-46.7,-53.6,-51.8,10,15,15,15,13,12,9,10,14,13,18,33,50,85);
+ride_bow=pf_reserve(29); mem_set_values(ride_bow,-33.9,-44.9,-32.0,-29.0,-41.2,-35.7,-35.4,-34.7,-33.4,-34.9,-36.3,-35.6,-35.4,-35.1,4,6,7,9,7,11,9,9,20,25,30,34,36,11,0.4);
+ride_bell=pf_reserve(29); mem_set_values(ride_bell,-51.9,-48.9,-43.3,-48.3,-49.0,-49.6,-30.1,-28.4,-28.3,-34.8,-38.5,-41.5,-45.8,-43.5,5,17,16,8,7,9,9,10,19,22,29,35,29,9,0.4);
+crash=pf_reserve(29); mem_set_values(crash,-52.3,-42.6,-26.5,-39.2,-36.6,-36.4,-34.9,-29.9,-28.4,-32.2,-37.2,-44.7,-48.4,-49.3,7,18,20,17,12,7,6,8,10,12,17,30,56,73,0.2);
 plate_init(3); bow=plate_new(0,ride_bow,399,0.269); bell=plate_new(1,ride_bell,399,0.271); edge=plate_new(2,crash,399,1.72);
 
 @slider
-plate_set((20/slider1)^1.4,4^(0.02*slider2-1),slider3,slider5);
+plate_set((20/slider1)^1.4,4^(0.02*slider2-1),slider3,slider5,slider6);
 
 @block
 level_block(slider4);
@@ -46,11 +47,11 @@ bow[11]=bell[11]=edge[11]=60*sqr(pf_gesture(p[2],6,0));
 left=plate_read();
 level_out(left,left);
 
-@gfx 520 230
-ui_begin(520,230,"CYMBAL","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
+@gfx 614 230
+ui_begin(614,230,"CYMBAL","BONBON",0.95,0.77,0.43,0.52,0.26,0.08);
 <?
 group("Strike"); dial(3,"Stick","%.0f %%",0);
-group("Cymbal"); dial(1,"Size","%.1f in",0); dial(2,"Ring","%.0f %%",0); dial(5,"Variation","%.0f",0);
+group("Cymbal"); dial(1,"Size","%.1f in",0); dial(2,"Ring","%.0f %%",0); dial(6,"Ping","%.0f %%",0); dial(5,"Variation","%.0f",0);
 group("Sound"); dial(4,"Level","%.0f dB",0);
-groups(14,56,492);
+groups(14,56,586);
 ?>
