@@ -154,8 +154,9 @@ function voice_pluck(p,w) local(i,q,key,force,way,nail,before,blow) (
   // It takes about the same pull on every string to get it free.
   knock+=blow*force^1.2*thump;
   // One hand slaps all strings of a chord, so it lands on the body once.
-  i=2*blow*force^1.2*thump; way==2 && i>thud ? (knock+=i-thud; thud=i;);
-  p[6]=blow ? force^1.2*(way==2 ? 1.2 : 1) : before[6]; p[14]=p[3]; click=max(click,blow*p[6]*force*1.4*nail*(way==3 ? 0.5 : way ? (steel ? 0.6 : 1.8) : thump ? 0 : 1));
+  i=blow*force^1.2*thump; way==2 && i>thud ? (knock+=i-thud; thud=i;);
+  // Only a string that meets the fingerboard makes a noise of its own in wood. A magnet hears every touch.
+  p[6]=blow ? force^1.2*(way==2 ? 1.2 : 1) : before[6]; p[14]=p[3]; click=max(click,blow*p[6]*force*1.4*nail*(way==3 ? 0.5 : way==2 ? (steel ? 0.6 : 1.8) : thump ? 0 : way ? 0.6 : 1));
   p[9]=pf_hz(key); p[10]=frets+most*(key-lowest);
   p[15]=way>1 && way<5;
   // A slide starts where the string was, or two frets below, and passes every fret.
